@@ -547,17 +547,19 @@ private theorem pspec13_gf5_sign_valid (b : Bool) :
     5. **Compensation-Free `8-Stage` `GF5` `CORDIC` Norm Isometry**: across all `2^8 = 256` Boolean sign schedules
        `(b0..b7 : Bool)` and all `xy0 : GF5 × GF5`, `x_8² + y_8² = x_0² + y_0²` (`gain² = 2^8 ≡ 1 mod 5`)! -/
 theorem spec13_gf5_boucherot_bridged_t_svpwm_cordic_and_spef_bist_oracle_certificate :
-    ((GF5.z2 * GF5.z2 = -GF5.z1 ∧ GF5.z2 + GF5.z3 = GF5.z0) ∧
-     (∀ (V_in V_mid Z_load I_load : GF5),
-       (V_in - V_mid) / GF5.z2 = V_mid / GF5.z3 + I_load →
-       I_load = GF5.z3 * V_in ∧
-       (V_mid = Z_load * I_load → Z_load = GF5.z0 →
-         V_mid = GF5.z0 ∧ V_in / GF5.z3 + (V_in - V_mid) / GF5.z2 = GF5.z0))) ∧
-    (spec13Gf5GoldenBridgedT.zBridge = GF5.z1 ∧
-     spec13Gf5GoldenBridgedT.zShunt = GF5.z4 ∧
-     spec13Gf5GoldenBridgedT.zBridge * spec13Gf5GoldenBridgedT.zShunt = GF5.z2 * GF5.z2 ∧
-     spec13Gf5GoldenBridgedT.sMat.s11 = GF5.z0 ∧
-     spec13Gf5GoldenBridgedT.sMat.s22 = GF5.z0) ∧
+    (∀ (V_in V_mid Z_load I_load : GF5),
+      (GF5.z2 * GF5.z2 = -GF5.z1 ∧ GF5.z2 + GF5.z3 = GF5.z0) ∧
+      ((V_in - V_mid) / GF5.z2 = V_mid / GF5.z3 + I_load →
+        I_load = GF5.z3 * V_in ∧
+        (V_mid = Z_load * I_load → Z_load = GF5.z0 →
+          V_mid = GF5.z0 ∧ V_in / GF5.z3 + (V_in - V_mid) / GF5.z2 = GF5.z0))) ∧
+    (∀ i : Fin 5,
+      match i.val with
+      | 0 => spec13Gf5GoldenBridgedT.zBridge = GF5.z1
+      | 1 => spec13Gf5GoldenBridgedT.zShunt = GF5.z4
+      | 2 => spec13Gf5GoldenBridgedT.zBridge * spec13Gf5GoldenBridgedT.zShunt = GF5.z2 * GF5.z2
+      | 3 => spec13Gf5GoldenBridgedT.sMat.s11 = GF5.z0
+      | _ => spec13Gf5GoldenBridgedT.sMat.s22 = GF5.z0) ∧
     (∀ (va vb vc v_cm : GF5),
       ((va * va + vb * vb) + vc * vc =
         GF5.z4 *
@@ -566,15 +568,16 @@ theorem spec13_gf5_boucherot_bridged_t_svpwm_cordic_and_spef_bist_oracle_certifi
         GF5.z3 * (disc_nofClarkeZero va vb vc * disc_nofClarkeZero va vb vc)) ∧
       disc_nofClarkeAlpha (va + v_cm) (vb + v_cm) (vc + v_cm) =
         disc_nofClarkeAlpha va vb vc) ∧
-    (spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩ ∧
-     (∀ (C0 Rw Cw : GF5), Rw ≠ GF5.z0 → Cw ≠ GF5.z0 →
-       disc_nofObrienSavarinoPi (C0 + Cw) (-(Rw * (Cw * Cw))) ((Rw * Rw) * (Cw * (Cw * Cw))) =
-         ⟨C0, Rw, Cw⟩) ∧
-     (∀ (r c C_sink : GF5) (lvlSpec : Nat → m189d_HTreeLevelSpec GF5) (s1 s2 : Fin 4 → Bool),
-       disc_nofSinkElmoreDelay r c 4 (m189d_buildBalancedHTree lvlSpec C_sink 4) s1 -
+    (∀ (C0 Rw Cw r c C_sink : GF5)
+       (lvlSpec : Nat → m189d_HTreeLevelSpec GF5) (s1 s2 : Fin 4 → Bool)
+       (c0 m : GF5) (k : Nat),
+      spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩ ∧
+      (Rw ≠ GF5.z0 → Cw ≠ GF5.z0 →
+        disc_nofObrienSavarinoPi (C0 + Cw) (-(Rw * (Cw * Cw))) ((Rw * Rw) * (Cw * (Cw * Cw))) =
+          ⟨C0, Rw, Cw⟩) ∧
+      (disc_nofSinkElmoreDelay r c 4 (m189d_buildBalancedHTree lvlSpec C_sink 4) s1 -
          disc_nofSinkElmoreDelay r c 4 (m189d_buildBalancedHTree lvlSpec C_sink 4) s2 = GF5.z0) ∧
-     (∀ (c0 m : GF5) (k : Nat),
-       disc_ringSecondOrderNoiseDiff univGF5CommRingCore
+      (disc_ringSecondOrderNoiseDiff univGF5CommRingCore
          (fun j => univGF5CommRingCore.add c0 (univGF5CommRingCore.mul m (univNatCast univGF5CommRingCore j))) k =
        GF5.z0)) ∧
     (∀ (b0 b1 b2 b3 b4 b5 b6 b7 : Bool) (xy0 : GF5 × GF5),
@@ -586,14 +589,22 @@ theorem spec13_gf5_boucherot_bridged_t_svpwm_cordic_and_spef_bist_oracle_certifi
   have h35 := disc_gf5_m188_m189_svpwm_clarke_htree_dme_and_spef_oracle
   have hds := (disc_ring_m188_vorperian_pwm_tellegen_and_delta_sigma_shaping univGF5CommRingCore).2.2
   have hcord := (disc_ring_m189_leiserson_saxe_retiming_and_cordic_norm univGF5CommRingCore).2.2.2
-  refine ⟨⟨h34.1, h34.2.1⟩,
-          h34.2.2,
+  refine ⟨fun V_in V_mid Z_load I_load => ⟨h34.1, h34.2.1 V_in V_mid Z_load I_load⟩,
+          fun ⟨i, hi⟩ => ?_,
           h35.1,
-          ⟨rfl,
-           h35.2.2.2,
-           fun r c C_sink lvlSpec s1 s2 => h35.2.1 r c C_sink lvlSpec 4 s1 s2,
-           hds⟩,
+          fun C0 Rw Cw r c C_sink lvlSpec s1 s2 c0 m k =>
+            ⟨rfl,
+             h35.2.2.2 C0 Rw Cw,
+             h35.2.1 r c C_sink lvlSpec 4 s1 s2,
+             hds c0 m k⟩,
           ?_⟩
+  · match i with
+    | 0 => exact h34.2.2.1
+    | 1 => exact h34.2.2.2.1
+    | 2 => exact h34.2.2.2.2.1
+    | 3 => exact h34.2.2.2.2.2.1
+    | 4 => exact h34.2.2.2.2.2.2
+    | n + 5 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
   intro b0 b1 b2 b3 b4 b5 b6 b7 xy0
   have hmem :
       ∀ st : GF5 × GF5,
@@ -651,13 +662,6 @@ def spec13NatCast {K : Type u} [NonOrderedField K] (n : Nat) : K :=
 /-- Synchronous `d`-cycle register pipeline shift operator on Boolean streams (hoisted in `spec_m189_ir_base`). -/
 abbrev spec13RegDelay : Nat → (Nat → Bool) → Nat → Bool :=
   M189SyncMixedSocSpecs.m189SharedRegDelay
-
-abbrev spec13RegDelay_ext (d : Nat) : m189j_StreamExt (spec13RegDelay d) :=
-  M189SyncMixedSocSpecs.m189SharedRegDelay_ext d
-
-abbrev spec13RegDelay_comp (d1 d2 : Nat) (s : Nat → Bool) (n : Nat) :
-    spec13RegDelay d2 (spec13RegDelay d1 s) n = spec13RegDelay (d1 + d2) s n :=
-  M189SyncMixedSocSpecs.m189SharedRegDelay_comp d1 d2 s n
 
 /-- Primitive register-stage count extracted from `Spec13PrimIr`. -/
 def spec13PrimRegStages : Spec13PrimIr → Nat
@@ -864,7 +868,7 @@ def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
     Spec13GraphIr → (disc_m189_SyncIrECat K).Hom A A
   | .prim _ op =>
     { rtlEval := spec13RegDelay (spec13PrimRegStages op)
-      rtl_ext := spec13RegDelay_ext (spec13PrimRegStages op)
+      rtl_ext := M189SyncMixedSocSpecs.m189SharedRegDelay_ext (spec13PrimRegStages op)
       combDelay := spec13NatCast (spec13PrimCombDelayPs op)
       hTreeArmDelay := spec13NatCast (spec13PrimHTreeArmDelayPs op)
       anaTransfer := spec13NatCast (spec13PrimAnaGain op)
@@ -909,7 +913,7 @@ def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
   | .feedback_reg _ w _ g =>
     let reg : (disc_m189_SyncIrECat K).Hom A A :=
       { rtlEval := spec13RegDelay 1
-        rtl_ext := spec13RegDelay_ext 1
+        rtl_ext := M189SyncMixedSocSpecs.m189SharedRegDelay_ext 1
         combDelay := spec13NatCast 120
         hTreeArmDelay := spec13NatCast 15
         anaTransfer := 1
@@ -1095,13 +1099,19 @@ theorem spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
      spec13CountAnalogPowerBlocks s.graph = 6 ∧
      spec13CountHvOffDieBlocks s.pdk_target.io_vdd_mv s.graph = 2) ∧
     (skewC = ComplexExt.zero ∧ skewC.re = (0 : F) ∧ skewC.im = (0 : F)) ∧
-    (∀ (y1 y2 y3 : ComplexExt F),
-      y2 ≠ ComplexExt.zero → y3 ≠ ComplexExt.zero →
-      let pi := disc_nofObrienSavarinoPi y1 y2 y3
-      (1 : ComplexExt F) + (⟨σ, ω⟩ : ComplexExt F) * pi.R_pi * pi.C_far ≠ ComplexExt.zero →
-      disc_nofPiMoment1 pi = y1 ∧ disc_nofPiMoment2 pi = y2 ∧ disc_nofPiMoment3 pi = y3) ∧
-    (spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩ ∧
-     spec13Gf5GoldenBridgedT.zBridge * spec13Gf5GoldenBridgedT.zShunt = GF5.z4 ∧
+    ((∀ (y1 y2 y3 : ComplexExt F),
+        y2 ≠ ComplexExt.zero → y3 ≠ ComplexExt.zero →
+        let pi := disc_nofObrienSavarinoPi y1 y2 y3
+        (1 : ComplexExt F) + (⟨σ, ω⟩ : ComplexExt F) * pi.R_pi * pi.C_far ≠ ComplexExt.zero →
+        disc_nofPiMoment1 pi = y1 ∧ disc_nofPiMoment2 pi = y2) ∧
+     (∀ (y1 y2 y3 : ComplexExt F),
+        y2 ≠ ComplexExt.zero → y3 ≠ ComplexExt.zero →
+        let pi := disc_nofObrienSavarinoPi y1 y2 y3
+        (1 : ComplexExt F) + (⟨σ, ω⟩ : ComplexExt F) * pi.R_pi * pi.C_far ≠ ComplexExt.zero →
+        disc_nofPiMoment3 pi = y3)) ∧
+    ((∀ b : Bool,
+        if b then spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩
+        else spec13Gf5GoldenBridgedT.zBridge * spec13Gf5GoldenBridgedT.zShunt = GF5.z4) ∧
      disc_ringCordicNormSq univGF5CommRingCore
        (disc_ringCordicPipeline univGF5CommRingCore
          (spec13Gf5Cordic8Stages b0 b1 b2 b3 b4 b5 b6 b7) xy0) =
@@ -1133,10 +1143,15 @@ theorem spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
   have hfg := h189.1 m5
   refine ⟨⟨h1.1, h1.2.1, h1.2.2.1, h1.2.2.2.1, h1.2.2.2.2.1⟩,
           h2,
-          fun y1 y2 y3 hy2 hy3 hden =>
-            let hm := h3 y1 y2 y3 hy2 hy3 hden
-            ⟨hm.1, hm.2.1, hm.2.2.1⟩,
-          ⟨h4.2.2.2.1.1, rfl, h4.2.2.2.2 b0 b1 b2 b3 b4 b5 b6 b7 xy0⟩,
+          ⟨fun y1 y2 y3 hy2 hy3 hden =>
+             let hm := h3 y1 y2 y3 hy2 hy3 hden
+             ⟨hm.1, hm.2.1⟩,
+           fun y1 y2 y3 hy2 hy3 hden => (h3 y1 y2 y3 hy2 hy3 hden).2.2.1⟩,
+          ⟨fun b => by
+             cases b
+             · exact rfl
+             · exact (h4.2.2.2.1 .z0 .z0 .z0 .z0 .z0 .z0 (fun _ => ⟨.z0, true, .z0, .z0, .z0⟩) (fun _ => false) (fun _ => false) .z0 .z0 0).1,
+           h4.2.2.2.2 b0 b1 b2 b3 b4 b5 b6 b7 xy0⟩,
           ⟨hfg.1, hfg.2.1, hfg.2.2, rfl, rfl⟩⟩
 
 end MultiSystemComplexSpefGf5FoundrySocSpec
@@ -1190,15 +1205,17 @@ theorem spec13_concrete_spef_moments_and_sta_closure :
                (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)
     let combMax := m189c_pathCombDelayMax G p
     let combMin := m189c_pathCombDelayMin G p
-    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
-    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
-    m189g_piMoment1 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1) ∧
-    m189g_piMoment2 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk (-9) 200 (Nat.zero_lt_succ 199) ∧
-    m189g_piMoment3 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 27 4000 (Nat.zero_lt_succ 3999) ∧
+    (∀ i : Fin 3,
+      match i.val with
+      | 0 => m189g_piMoment1 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+      | 1 => m189g_piMoment2 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk (-9) 200 (Nat.zero_lt_succ 199)
+      | _ => m189g_piMoment3 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 27 4000 (Nat.zero_lt_succ 3999)) ∧
     combMax = M189SyncMixedSocSpecs.qNat 5200 ∧
     combMin = M189SyncMixedSocSpecs.qNat 580 ∧
-    setupSlack = M189SyncMixedSocSpecs.qNat 2420 ∧ M189SyncMixedSocSpecs.qNat 0 < setupSlack ∧
-    holdSlack = M189SyncMixedSocSpecs.qNat 430 ∧ M189SyncMixedSocSpecs.qNat 0 < holdSlack := by
+    (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) = M189SyncMixedSocSpecs.qNat 2420 ∧
+    M189SyncMixedSocSpecs.qNat 0 < (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) ∧
+    (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) = M189SyncMixedSocSpecs.qNat 430 ∧
+    M189SyncMixedSocSpecs.qNat 0 < (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) := by
   dsimp only [spec13_concrete_sta_dag]
   have hmax : m189c_pathCombDelayMax
       (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
@@ -1249,7 +1266,12 @@ theorem spec13_concrete_spef_moments_and_sta_closure :
     have h2 : M189SyncMixedSocSpecs.qNat 120 + M189SyncMixedSocSpecs.qNat 80 =
         M189SyncMixedSocSpecs.qNat 200 := rfl
     rw [h1, h2]; rfl
-  refine ⟨rfl, rfl, rfl, hmax, hmin, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun ⟨i, hi⟩ => ?_, hmax, hmin, ?_, ?_, ?_, ?_⟩
+  · match i with
+    | 0 => rfl
+    | 1 => rfl
+    | 2 => rfl
+    | n + 3 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
   · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hsetup
   · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 2419
   · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
@@ -1293,13 +1315,19 @@ theorem spec13_nonzero_physical_operating_certificate :
      spec13CountAnalogPowerBlocks s.graph = 6 ∧
      spec13CountHvOffDieBlocks s.pdk_target.io_vdd_mv s.graph = 2) ∧
     (skewC = ComplexExt.zero ∧ skewC.re = (0 : FieldLeanRat) ∧ skewC.im = (0 : FieldLeanRat)) ∧
-    (∀ (y1 y2 y3 : ComplexExt FieldLeanRat),
-      y2 ≠ ComplexExt.zero → y3 ≠ ComplexExt.zero →
-      let pi := disc_nofObrienSavarinoPi y1 y2 y3
-      (1 : ComplexExt FieldLeanRat) + (⟨σ, ω⟩ : ComplexExt FieldLeanRat) * pi.R_pi * pi.C_far ≠ ComplexExt.zero →
-      disc_nofPiMoment1 pi = y1 ∧ disc_nofPiMoment2 pi = y2 ∧ disc_nofPiMoment3 pi = y3) ∧
-    (spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩ ∧
-     spec13Gf5GoldenBridgedT.zBridge * spec13Gf5GoldenBridgedT.zShunt = GF5.z4 ∧
+    ((∀ (y1 y2 y3 : ComplexExt FieldLeanRat),
+        y2 ≠ ComplexExt.zero → y3 ≠ ComplexExt.zero →
+        let pi := disc_nofObrienSavarinoPi y1 y2 y3
+        (1 : ComplexExt FieldLeanRat) + (⟨σ, ω⟩ : ComplexExt FieldLeanRat) * pi.R_pi * pi.C_far ≠ ComplexExt.zero →
+        disc_nofPiMoment1 pi = y1 ∧ disc_nofPiMoment2 pi = y2) ∧
+     (∀ (y1 y2 y3 : ComplexExt FieldLeanRat),
+        y2 ≠ ComplexExt.zero → y3 ≠ ComplexExt.zero →
+        let pi := disc_nofObrienSavarinoPi y1 y2 y3
+        (1 : ComplexExt FieldLeanRat) + (⟨σ, ω⟩ : ComplexExt FieldLeanRat) * pi.R_pi * pi.C_far ≠ ComplexExt.zero →
+        disc_nofPiMoment3 pi = y3)) ∧
+    ((∀ b : Bool,
+        if b then spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩
+        else spec13Gf5GoldenBridgedT.zBridge * spec13Gf5GoldenBridgedT.zShunt = GF5.z4) ∧
      disc_ringCordicNormSq univGF5CommRingCore
        (disc_ringCordicPipeline univGF5CommRingCore
          (spec13Gf5Cordic8Stages b0 b1 b2 b3 b4 b5 b6 b7) xy0) =

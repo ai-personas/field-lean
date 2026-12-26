@@ -1,5 +1,6 @@
 import FieldLean.Analysis.RationalModel
 import FieldLean.Hardware.PcbTileGuardBandDrc
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -122,27 +123,27 @@ structure FormalHardwareSpec where
 /-- Lower PCB board outline from `FabRuleSpec` (`mm`) to `Module_187`'s `m187a_Rect2D F` (`um`). -/
 def fabBoardOutlineRect {F : Type u} [OrderedField F] (f : FabRuleSpec) : m187a_Rect2D F where
   xLo := 0
-  xHi := m187i_natCast (f.board_w_mm * 1000)
+  xHi := m187e_natCast (f.board_w_mm * 1000)
   yLo := 0
-  yHi := m187i_natCast (f.board_h_mm * 1000)
+  yHi := m187e_natCast (f.board_h_mm * 1000)
 
 /-- Lower Excellon via rule parameters from `FabRuleSpec` (`um`) to `m187a_ExcellonViaSpec F`. -/
 def fabExcellonViaSpec {F : Type u} [OrderedField F] (f : FabRuleSpec) : m187a_ExcellonViaSpec F where
-  dPad := m187i_natCast f.min_via_pad_um
-  dDrill := m187i_natCast f.min_via_drill_um
-  tPcb := m187i_natCast f.pcb_thickness_um
+  dPad := m187e_natCast f.min_via_pad_um
+  dDrill := m187e_natCast f.min_via_drill_um
+  tPcb := m187e_natCast f.pcb_thickness_um
 
 /-- Minimum copper-to-copper DRC clearance (`um`) lifted into any `OrderedField F`. -/
 def fabMinClearance {F : Type u} [OrderedField F] (f : FabRuleSpec) : F :=
-  m187i_natCast f.min_clearance_um
+  m187e_natCast f.min_clearance_um
 
 /-- Minimum annular ring (`um`) lifted into any `OrderedField F`. -/
 def fabMinAnnularRing {F : Type u} [OrderedField F] (f : FabRuleSpec) : F :=
-  m187i_natCast f.min_annular_ring_um
+  m187e_natCast f.min_annular_ring_um
 
 /-- Minimum HV creepage (`um`) lifted into any `OrderedField F`. -/
 def fabMinHvCreepage {F : Type u} [OrderedField F] (f : FabRuleSpec) : F :=
-  m187i_natCast f.hv_creepage_min_um
+  m187e_natCast f.hv_creepage_min_um
 
 /-- Lower a top-level `FormalHardwareSpec` board outline directly to `m187a_Rect2D F`. -/
 def specBoardOutlineRect {F : Type u} [OrderedField F] (s : FormalHardwareSpec) : m187a_Rect2D F :=
@@ -266,23 +267,7 @@ def m187_cDiv {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
   let d := m187_cNormSq w
   ((z.1 * w.1 + z.2 * w.2) / d, (z.2 * w.1 - z.1 * w.2) / d)
 
-private theorem m187_sq_nonneg {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
-  unfold sq
-  cases OrderedField.lt_trichotomy 0 x with
-  | inl hpos => exact le_of_lt (OrderedField.mul_pos hpos hpos)
-  | inr hor =>
-    cases hor with
-    | inl hzero =>
-      rw [← hzero, zero_mul]
-      exact le_refl 0
-    | inr hneg =>
-      have hn : (0 : F) < -x := neg_pos_of_neg hneg
-      rw [← neg_mul_neg x x]
-      exact le_of_lt (OrderedField.mul_pos hn hn)
 
-private theorem m187_mul_div_self_cancel {F : Type u} [OrderedField F] {a b : F} (hb : b ≠ 0) :
-    (a * b) / b = a := by
-  rw [div_eq_mul_inv, mul_assoc, mul_inv_cancel hb, mul_one]
 
 /-- **All-Frequency Zobel Constant-Resistance Diplexer Invariance (`[OrderedField F]`)**:
     For every `R0 > 0` and every normalized frequency reactance `x = ω L / R0 ≠ 0`,
@@ -337,7 +322,7 @@ theorem m187_zobel_diplexer_constant_resistance_all_freq
     rw [hSum]
     have h2R0 : (0 : F) < R0 + R0 := add_pos hR0 hR0
     exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (ne_of_gt h2R0))
-      (m187_sq_nonneg (R0 * x + -(R0 / x)))
+      (_root_.AxiomaticCircuits.sq_nonneg (R0 * x + -(R0 / x)))
   have hNormNe : m187_cNormSq zSum ≠ 0 := ne_of_gt hNormPos
   have hDiv : m187_cDiv zProd zSum = (R0, 0) := by
     rw [hPoly]
@@ -351,13 +336,28 @@ theorem m187_zobel_diplexer_constant_resistance_all_freq
         unfold sq
         rw [mul_assoc R0 zSum.1 zSum.1, mul_assoc R0 zSum.2 zSum.2, ← mul_add]
       rw [hnum]
-      exact m187_mul_div_self_cancel hNormNe
+      exact (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hNormNe
     have hIm : ((R0 * zSum.2) * zSum.1 - (R0 * zSum.1) * zSum.2) / m187_cNormSq zSum = 0 := by
       have hnum : (R0 * zSum.2) * zSum.1 - (R0 * zSum.1) * zSum.2 = 0 := by
         rw [mul_assoc R0 zSum.2 zSum.1, mul_assoc R0 zSum.1 zSum.2, mul_comm zSum.2 zSum.1, sub_self]
       rw [hnum, div_eq_mul_inv, zero_mul]
     exact Prod.ext hRe hIm
   exact ⟨hPoly, hNormPos, hDiv⟩
+
+/-- Universal Core `UScatter2Port` & `uMat2_det_mul_and_cramer` bridge for `M187FormalSpecs` PCB tile IR. -/
+theorem pcbTileIr_universal_core_scatter_and_cramer
+    (r : RationalVal) (A B : FieldLean.Core.UMat2 (FieldLean.Core.UGrothPair Nat)) :
+    r.den ≠ 0 ∧
+    (m187j_scatterId (K := FieldLeanRat)).s12 * (m187j_scatterId (K := FieldLeanRat)).s21 = (1 : FieldLeanRat) ∧
+    FieldLean.Core.UGrothIntSetoid.equiv
+      (FieldLean.Core.uMat2Det FieldLean.Core.UGrothIntRing
+        (FieldLean.Core.uMat2Mul FieldLean.Core.UGrothIntRing A B))
+      (FieldLean.Core.UGrothIntRing.mul
+        (FieldLean.Core.uMat2Det FieldLean.Core.UGrothIntRing A)
+        (FieldLean.Core.uMat2Det FieldLean.Core.UGrothIntRing B)) :=
+  ⟨fun h0 => Nat.lt_irrefl 0 (h0 ▸ r.den_pos),
+   one_mul (1 : FieldLeanRat),
+   (FieldLean.Core.uMat2_det_mul_and_cramer FieldLean.Core.UGrothIntRing A B).1⟩
 
 end M187FormalSpecs
 

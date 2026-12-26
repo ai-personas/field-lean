@@ -311,7 +311,7 @@ Module~149 comprises \textbf{1,551 lines} of Stock Lean~4.15.0 (\texttt{Init}-on
 Three constructive techniques replace classical tactics (\texttt{ring}, \texttt{linarith}, \texttt{field\_\allowbreak{}simp}, \texttt{simp}):
 \begin{enumerate}
   \setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
-  \item \emph{Difference-of-Squares Bottleneck Cancellation:} Private lemmas \code{m149\ub inductor\ub kinetic\ub energy\ub bottleneck\ub deficit\ub identity} and \code{m149\ub diff\ub squares} clear $(1-D_0)^2(1-D_1)^2$ denominators explicitly via \code{div\ub eq\ub iff} without invoking decidable equality or classical choice.
+  \item \emph{Difference-of-Squares Bottleneck Cancellation:} Theorems \code{m149\ub inductor\ub kinetic\ub energy\ub bottleneck\ub deficit\ub identity} and \code{shared\ub 528\ub p09\ub diff\ub of\ub sq} clear $(1-D_0)^2(1-D_1)^2$ denominators explicitly via \code{eq\ub div\ub iff\ub mul\ub eq} without invoking decidable equality or classical choice.
   \item \emph{Bidirectional Timescale Equivalence:} In Theorem~\ref{thm:undershoot}, \code{m149\ub duty\ub step\ub cycle1\ub capacitor\ub current\ub factorization} isolates $2L - (1-D_0)(1-D_1)R_{\mathrm{load}}\Delta t$ as a linear factor of $V_0 - V_1$, allowing both directions of~\eqref{eq:rhpz_bound} to be proved via \code{OrderHelpers.pos\ub of\ub mul\ub pos\ub left}.
   \item \emph{Telescoping Midpoint Quadratic Identity:} Theorem~\ref{thm:energy} applies \code{midpoint\ub quadratic\ub diff} ($\frac{1}{2}M(x_1^2 - x_0^2) = M\bar{x}(x_1 - x_0)$) across each of the three PWM subintervals and telescopes $(E_A - E_0) + (E_B - E_A) + (E_C - E_B) = E_C - E_0$ directly over \texttt{OrderedField F}.
 \end{enumerate}
@@ -486,5 +486,5 @@ L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25638017}).}\par
 \end{document}

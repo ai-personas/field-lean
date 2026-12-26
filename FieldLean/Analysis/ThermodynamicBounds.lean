@@ -34,23 +34,7 @@ and ZERO axioms (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`)
 
 /-! ### Part 0: Zero-Axiom `Nat` and `m88_natCast` Helpers (`Init`-Only) -/
 
-/-- Zero-axiom trichotomy for `Nat` (`a < b ∨ a = b ∨ b < a`). -/
-private theorem nat_trichotomy_bu : ∀ (a b : Nat), a < b ∨ a = b ∨ b < a
-  | 0, 0 => Or.inr (Or.inl rfl)
-  | 0, b + 1 => Or.inl (Nat.zero_lt_succ b)
-  | a + 1, 0 => Or.inr (Or.inr (Nat.zero_lt_succ a))
-  | a + 1, b + 1 =>
-    match nat_trichotomy_bu a b with
-    | Or.inl h => Or.inl (Nat.succ_lt_succ h)
-    | Or.inr (Or.inl h) => Or.inr (Or.inl (congrArg Nat.succ h))
-    | Or.inr (Or.inr h) => Or.inr (Or.inr (Nat.succ_lt_succ h))
 
-/-- Zero-axiom totality `a ≤ b ∨ b < a` for `Nat`. -/
-private theorem nat_le_or_gt_bu (a b : Nat) : a ≤ b ∨ b < a :=
-  match nat_trichotomy_bu a b with
-  | Or.inl h => Or.inl (Nat.le_of_lt h)
-  | Or.inr (Or.inl h) => Or.inl (h ▸ Nat.le_refl a)
-  | Or.inr (Or.inr h) => Or.inr h
 
 /-- Zero-axiom `m88_natCast (n + 1) - 1 = m88_natCast n`. -/
 private theorem natCast_succ_sub_one {F : Type u} [OrderedField F] (n : Nat) :
@@ -85,23 +69,8 @@ private theorem dite_eq_else {p : Prop} {inst : Decidable p} {α : Type u}
   | isTrue h => exact False.elim (hn h)
   | isFalse _ => rfl
 
-/-- Zero-axiom `Nat` subtraction helpers (replacing `Init` lemmas that depend on `propext`). -/
-private theorem nat_succ_sub_succ : ∀ (n m : Nat), (n + 1) - (m + 1) = n - m
-  | _, 0 => rfl
-  | n, m + 1 => congrArg Nat.pred (nat_succ_sub_succ n m)
 
-private theorem nat_le_sub_of_add_le : ∀ {a b c : Nat}, a + b ≤ c → a ≤ c - b
-  | a, 0, c, h => h
-  | a, b + 1, 0, h => False.elim (Nat.not_lt_zero (a + b) h)
-  | a, b + 1, c + 1, h => by
-    rw [nat_succ_sub_succ c b]
-    exact nat_le_sub_of_add_le (Nat.le_of_succ_le_succ h)
 
-private theorem nat_sub_sub : ∀ (n m k : Nat), n - (m + k) = n - m - k
-  | n, m, 0 => rfl
-  | n, m, k + 1 => by
-    show n - ((m + k) + 1) = (n - m - k) - 1
-    exact congrArg Nat.pred (nat_sub_sub n m k)
 
 private theorem nat_sub_eq_of_eq_add : ∀ {a b c : Nat}, a = c + b → a - b = c
   | a, b, c, h => by
@@ -116,7 +85,7 @@ private def finSkip {m : Nat} (y0 y : Fin (m + 1)) (hne : y.val ≠ y0.val) : Fi
   | isTrue hlt => ⟨y.val, Nat.lt_of_lt_of_le hlt (Nat.le_of_lt_succ y0.isLt)⟩
   | isFalse hnot =>
     have hgt : y0.val < y.val :=
-      match nat_trichotomy_bu y.val y0.val with
+      match _root_.AxiomaticCircuits.shared_665_ee_nat_trichotomy y.val y0.val with
       | Or.inl hl => False.elim (hnot hl)
       | Or.inr (Or.inl he) => False.elim (hne he)
       | Or.inr (Or.inr hg) => hg
@@ -143,18 +112,18 @@ private theorem finSkip_inj {m : Nat} (y0 y1 y2 : Fin (m + 1))
       have h_v2 : (finSkip y0 y2 h2).val = y2.val - 1 := by
         unfold finSkip; rw [hd2]
       have hg2 : y0.val < y2.val :=
-        match nat_trichotomy_bu y2.val y0.val with
+        match _root_.AxiomaticCircuits.shared_665_ee_nat_trichotomy y2.val y0.val with
         | Or.inl hl => False.elim (hn2 hl)
         | Or.inr (Or.inl he) => False.elim (h2 he)
         | Or.inr (Or.inr hg) => hg
       have hv' : y1.val = y2.val - 1 := h_v1.symm.trans (hv.trans h_v2)
-      have h_ge : y0.val ≤ y2.val - 1 := nat_le_sub_of_add_le hg2
+      have h_ge : y0.val ≤ y2.val - 1 := _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le hg2
       exact False.elim (Nat.lt_irrefl y0.val (Nat.lt_of_le_of_lt (hv' ▸ h_ge) hl1))
   | isFalse hn1 =>
     have h_v1 : (finSkip y0 y1 h1).val = y1.val - 1 := by
       unfold finSkip; rw [hd1]
     have hg1 : y0.val < y1.val :=
-      match nat_trichotomy_bu y1.val y0.val with
+      match _root_.AxiomaticCircuits.shared_665_ee_nat_trichotomy y1.val y0.val with
       | Or.inl hl => False.elim (hn1 hl)
       | Or.inr (Or.inl he) => False.elim (h1 he)
       | Or.inr (Or.inr hg) => hg
@@ -163,13 +132,13 @@ private theorem finSkip_inj {m : Nat} (y0 y1 y2 : Fin (m + 1))
       have h_v2 : (finSkip y0 y2 h2).val = y2.val := by
         unfold finSkip; rw [hd2]
       have hv' : y1.val - 1 = y2.val := h_v1.symm.trans (hv.trans h_v2)
-      have h_ge : y0.val ≤ y1.val - 1 := nat_le_sub_of_add_le hg1
+      have h_ge : y0.val ≤ y1.val - 1 := _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le hg1
       exact False.elim (Nat.lt_irrefl y0.val (Nat.lt_of_le_of_lt (hv' ▸ h_ge) hl2))
     | isFalse hn2 =>
       have h_v2 : (finSkip y0 y2 h2).val = y2.val - 1 := by
         unfold finSkip; rw [hd2]
       have hg2 : y0.val < y2.val :=
-        match nat_trichotomy_bu y2.val y0.val with
+        match _root_.AxiomaticCircuits.shared_665_ee_nat_trichotomy y2.val y0.val with
         | Or.inl hl => False.elim (hn2 hl)
         | Or.inr (Or.inl he) => False.elim (h2 he)
         | Or.inr (Or.inr hg) => hg
@@ -180,30 +149,6 @@ private theorem finSkip_inj {m : Nat} (y0 y1 y2 : Fin (m + 1))
         nat_sub_add_cancel (Nat.le_trans (Nat.succ_le_succ (Nat.zero_le y0.val)) hg2)
       exact ha1.symm.trans ((congrArg Nat.succ hv').trans hb1)
 
-/-- **Constructive Finite Pigeonhole / Injection Cardinality Lemma (`Init`-Only, Zero Axioms)**:
-    If there exists an injective map `f : Fin n → Fin m`, then `n ≤ m`. -/
-theorem fin_inj_card_le : ∀ {n m : Nat} (f : Fin n → Fin m),
-    (∀ a b : Fin n, f a = f b → a = b) → n ≤ m
-  | 0, m, _, _ => Nat.zero_le m
-  | n + 1, 0, f, _ => Fin.elim0 (f ⟨0, Nat.zero_lt_succ n⟩)
-  | n + 1, m + 1, f, hf => by
-    let last : Fin (n + 1) := ⟨n, Nat.lt_succ_self n⟩
-    let y0 : Fin (m + 1) := f last
-    have h_ne : ∀ i : Fin n, (f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩).val ≠ y0.val := by
-      intro i heq
-      have h_idx : (⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ : Fin (n + 1)) = last :=
-        hf _ _ (Fin.ext heq)
-      exact Nat.ne_of_lt i.isLt (congrArg Fin.val h_idx)
-    let g : Fin n → Fin m := fun i =>
-      finSkip y0 (f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) (h_ne i)
-    have hg : ∀ a b : Fin n, g a = g b → a = b := by
-      intro a b hab
-      have h_f_eq : f ⟨a.val, Nat.lt_succ_of_lt a.isLt⟩ = f ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩ :=
-        finSkip_inj y0 _ _ (h_ne a) (h_ne b) hab
-      have h_in_eq : (⟨a.val, Nat.lt_succ_of_lt a.isLt⟩ : Fin (n + 1)) =
-                     ⟨b.val, Nat.lt_succ_of_lt b.isLt⟩ := hf _ _ h_f_eq
-      exact Fin.ext (congrArg (fun x : Fin (n + 1) => x.val) h_in_eq)
-    exact Nat.succ_le_succ (fin_inj_card_le g hg)
 
 /-- Zero-axiom encoder for `Fin (M + M) → Fin M_out` splitting at `M`. -/
 private def splitDoubleEnc {M M_out : Nat}
@@ -212,7 +157,7 @@ private def splitDoubleEnc {M M_out : Nat}
   | isTrue hlt => (step (false, ⟨i.val, hlt⟩)).2
   | isFalse hnot =>
     have hge : M ≤ i.val :=
-      match nat_le_or_gt_bu M i.val with
+      match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt M i.val with
       | Or.inl hg => hg
       | Or.inr hl => False.elim (hnot hl)
     (step (true, ⟨i.val - M,
@@ -257,7 +202,7 @@ theorem landauer_1bit_microstate_doubling
         exact Fin.ext (show a.val = b.val from congrArg (fun p : Bool × Fin M => p.2.val) hp)
       | isFalse hnb =>
         have hgb : M ≤ b.val :=
-          match nat_le_or_gt_bu M b.val with | Or.inl hg => hg | Or.inr hl => False.elim (hnb hl)
+          match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt M b.val with | Or.inl hg => hg | Or.inr hl => False.elim (hnb hl)
         have h_eb : splitDoubleEnc step b = (step (true, ⟨b.val - M,
             Nat.lt_of_add_lt_add_right (by rw [nat_sub_add_cancel hgb]; exact b.isLt)⟩)).2 := by
           unfold splitDoubleEnc; rw [hb]
@@ -266,7 +211,7 @@ theorem landauer_1bit_microstate_doubling
         cases hb_contra
     | isFalse hna =>
       have hga : M ≤ a.val :=
-        match nat_le_or_gt_bu M a.val with | Or.inl hg => hg | Or.inr hl => False.elim (hna hl)
+        match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt M a.val with | Or.inl hg => hg | Or.inr hl => False.elim (hna hl)
       have h_ea : splitDoubleEnc step a = (step (true, ⟨a.val - M,
           Nat.lt_of_add_lt_add_right (by rw [nat_sub_add_cancel hga]; exact a.isLt)⟩)).2 := by
         unfold splitDoubleEnc; rw [ha]
@@ -279,7 +224,7 @@ theorem landauer_1bit_microstate_doubling
         cases hb_contra
       | isFalse hnb =>
         have hgb : M ≤ b.val :=
-          match nat_le_or_gt_bu M b.val with | Or.inl hg => hg | Or.inr hl => False.elim (hnb hl)
+          match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt M b.val with | Or.inl hg => hg | Or.inr hl => False.elim (hnb hl)
         have h_eb : splitDoubleEnc step b = (step (true, ⟨b.val - M,
             Nat.lt_of_add_lt_add_right (by rw [nat_sub_add_cancel hgb]; exact b.isLt)⟩)).2 := by
           unfold splitDoubleEnc; rw [hb]
@@ -306,30 +251,7 @@ theorem landauer_no_reversible_1bit_reset_same_bath
     exact Nat.lt_add_of_pos_right hM
   exact Nat.not_lt_of_ge h_le h_lt
 
-/-- **Positive power-of-two helper (`Init`-only)**. -/
-private theorem two_pow_pos_nat : ∀ k : Nat, 0 < 2 ^ k
-  | 0 => Nat.zero_lt_one
-  | k + 1 => by
-    rw [Nat.pow_succ]
-    exact Nat.mul_pos (two_pow_pos_nat k) (Nat.zero_lt_succ 1)
 
-/-- **Strict monotonicity of `2 ^ ·` (`Init`-only)**: if `a < b` then `2^a < 2^b`. -/
-theorem two_pow_lt_of_lt {a b : Nat} (h : a < b) : 2 ^ a < 2 ^ b := by
-  induction b with
-  | zero => cases h
-  | succ k ih =>
-    have ha_le : a ≤ k := Nat.le_of_lt_succ h
-    rw [Nat.pow_succ]
-    have h_double : 2 ^ k < 2 ^ k * 2 := by
-      have hk := two_pow_pos_nat k
-      rw [Nat.mul_succ, Nat.mul_one]
-      exact Nat.lt_add_of_pos_right hk
-    cases nat_trichotomy_bu a k with
-    | inl hlt => exact Nat.lt_trans (ih hlt) h_double
-    | inr hrest =>
-      cases hrest with
-      | inl heq => rw [heq]; exact h_double
-      | inr hgt => exact False.elim (Nat.not_lt_of_ge ha_le hgt)
 
 /-- Zero-axiom constructive product-to-Fin equivalence `Fin (A * B) → Fin A × Fin B` by recursion on `A`. -/
 private def finSplitProd : ∀ {A B : Nat}, Fin (A * B) → Fin A × Fin B
@@ -342,7 +264,7 @@ private def finSplitProd : ∀ {A B : Nat}, Fin (A * B) → Fin A × Fin B
       (⟨p.1.val, Nat.lt_succ_of_lt p.1.isLt⟩, p.2)
     | isFalse hnot =>
       have hge : A * B ≤ i.val :=
-        match nat_le_or_gt_bu (A * B) i.val with
+        match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt (A * B) i.val with
         | Or.inl hg => hg
         | Or.inr hl => False.elim (hnot hl)
       (⟨A, Nat.lt_succ_self A⟩,
@@ -363,7 +285,7 @@ private theorem finSplitProd_lt {A B : Nat} (i : Fin ((A + 1) * B)) (hlt : i.val
             ((⟨p.1.val, Nat.lt_succ_of_lt p.1.isLt⟩, p.2) : Fin (A + 1) × Fin B)
           | isFalse hnot =>
             have hge : A * B ≤ i.val :=
-              match nat_le_or_gt_bu (A * B) i.val with
+              match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt (A * B) i.val with
               | Or.inl hg => hg
               | Or.inr hl => False.elim (hnot hl)
             ((⟨A, Nat.lt_succ_self A⟩,
@@ -372,7 +294,7 @@ private theorem finSplitProd_lt {A B : Nat} (i : Fin ((A + 1) * B)) (hlt : i.val
 
 private theorem finSplitProd_ge {A B : Nat} (i : Fin ((A + 1) * B)) (hnot : ¬ i.val < A * B) :
     have hge : A * B ≤ i.val :=
-      match nat_le_or_gt_bu (A * B) i.val with
+      match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt (A * B) i.val with
       | Or.inl hg => hg
       | Or.inr hl => False.elim (hnot hl)
     finSplitProd i =
@@ -388,7 +310,7 @@ private theorem finSplitProd_ge {A B : Nat} (i : Fin ((A + 1) * B)) (hnot : ¬ i
             ((⟨p.1.val, Nat.lt_succ_of_lt p.1.isLt⟩, p.2) : Fin (A + 1) × Fin B)
           | isFalse hnot' =>
             have hge : A * B ≤ i.val :=
-              match nat_le_or_gt_bu (A * B) i.val with
+              match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt (A * B) i.val with
               | Or.inl hg => hg
               | Or.inr hl => False.elim (hnot' hl)
             ((⟨A, Nat.lt_succ_self A⟩,
@@ -423,7 +345,7 @@ private theorem finSplitProd_inj : ∀ {A B : Nat} (a b : Fin (A * B)),
         exact False.elim (Nat.ne_of_lt (finSplitProd (⟨a.val, hla⟩ : Fin (A * B))).1.isLt hf)
     | isFalse hna =>
       have hga : A * B ≤ a.val :=
-        match nat_le_or_gt_bu (A * B) a.val with | Or.inl hg => hg | Or.inr hl => False.elim (hna hl)
+        match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt (A * B) a.val with | Or.inl hg => hg | Or.inr hl => False.elim (hna hl)
       have h_pa := finSplitProd_ge a hna
       cases hb : Nat.decLt b.val (A * B) with
       | isTrue hlb =>
@@ -434,7 +356,7 @@ private theorem finSplitProd_inj : ∀ {A B : Nat} (a b : Fin (A * B)),
         exact False.elim (Nat.ne_of_lt (finSplitProd (⟨b.val, hlb⟩ : Fin (A * B))).1.isLt hf.symm)
       | isFalse hnb =>
         have hgb : A * B ≤ b.val :=
-          match nat_le_or_gt_bu (A * B) b.val with | Or.inl hg => hg | Or.inr hl => False.elim (hnb hl)
+          match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt (A * B) b.val with | Or.inl hg => hg | Or.inr hl => False.elim (hnb hl)
         have h_pb := finSplitProd_ge b hnb
         have h_eq' := h_pa.symm.trans (heq.trans h_pb)
         have hs : a.val - A * B = b.val - A * B :=
@@ -449,7 +371,7 @@ theorem landauer_kbit_microstate_expansion
     {k M M_out : Nat}
     (step : Fin (2 ^ k) × Fin M → Fin (2 ^ k) × Fin M_out)
     (h_inj : ∀ s1 s2, step s1 = step s2 → s1 = s2)
-    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, two_pow_pos_nat k⟩) :
+    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, _root_.AxiomaticCircuits.ee_two_pow_pos k⟩) :
     2 ^ k * M ≤ M_out := by
   let enc : Fin (2 ^ k * M) → Fin M_out := fun i => (step (finSplitProd i)).2
   have h_enc_inj : ∀ a b : Fin (2 ^ k * M), enc a = enc b → a = b := by
@@ -460,10 +382,10 @@ theorem landauer_kbit_microstate_expansion
     | mk x1 w1 =>
       cases h2 : step (finSplitProd b) with
       | mk x2 w2 =>
-        have hx1 : x1 = ⟨0, two_pow_pos_nat k⟩ := by
+        have hx1 : x1 = ⟨0, _root_.AxiomaticCircuits.ee_two_pow_pos k⟩ := by
           have := h_reset (finSplitProd a).1 (finSplitProd a).2
           rw [h1] at this; exact this
-        have hx2 : x2 = ⟨0, two_pow_pos_nat k⟩ := by
+        have hx2 : x2 = ⟨0, _root_.AxiomaticCircuits.ee_two_pow_pos k⟩ := by
           have := h_reset (finSplitProd b).1 (finSplitProd b).2
           rw [h2] at this; exact this
         have hw : w1 = w2 := by
@@ -506,7 +428,7 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
     (hn : 0 < n) (hM : 0 < M) (hE : (0 : F) < E_bit)
     (step : Fin (2 ^ n) × Fin M → Fin (2 ^ n) × Fin M_out)
     (h_inj : ∀ s1 s2, step s1 = step s2 → s1 = s2)
-    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, two_pow_pos_nat n⟩)
+    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, _root_.AxiomaticCircuits.ee_two_pow_pos n⟩)
     (h_bath_cap : M_out ≤ 2 ^ d_bath * M) :
     let N_bits : F := m88_natCast n
     let W_erase : F := m88_natCast d_bath * E_bit
@@ -520,7 +442,7 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
   have h_expand : 2 ^ n * M ≤ M_out := landauer_kbit_microstate_expansion step h_inj h_reset
   have h_pow_le : 2 ^ n * M ≤ 2 ^ d_bath * M := Nat.le_trans h_expand h_bath_cap
   have h_nd : n ≤ d_bath :=
-    match nat_le_or_gt_bu n d_bath with
+    match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt n d_bath with
     | Or.inl hle => hle
     | Or.inr hgt =>
       False.elim (Nat.not_lt_of_ge h_pow_le (Nat.mul_lt_mul_of_pos_right (two_pow_lt_of_lt hgt) hM))
@@ -540,14 +462,6 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
 
 /-! ### Part 2: Bottom-Up Constructive Single-Bath Detailed-Balance Perpetual-Motion No-Go -/
 
-/-- Non-negativity of `sq x` in any `OrderedField F` (`Init`-only). -/
-private theorem sq_nonneg_of_ordered {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
-  cases OrderedField.lt_trichotomy 0 x with
-  | inl hp => exact le_of_lt (sq_pos_of_ne_zero (ne_of_gt hp))
-  | inr hrest =>
-    cases hrest with
-    | inl h0 => unfold sq; rw [← h0, mul_zero]; exact le_refl 0
-    | inr hn => exact le_of_lt (sq_pos_of_ne_zero (by intro hx; rw [hx] at hn; exact OrderedField.lt_irrefl 0 hn))
 
 /-- **Bottom-Up Constructive Single-Bath Perpetual-Motion No-Go (ZERO `h_second_law` hypothesis!)**:
     Starting ONLY from an arbitrary `CircuitGraph V E`, passive branch conductances `g ≥ 0`,
@@ -588,7 +502,7 @@ theorem bottom_up_single_bath_clausius_perpetual_motion_nogo {F : Type u} [Order
   have h_diss_nn : (0 : F) ≤ dot (coboundary G φ) i := by
     rw [h_power_eq]
     exact finSum_nonneg E (fun e => g e * sq (coboundary G φ e))
-      (fun e => mul_nonneg (hg e) (sq_nonneg_of_ordered (coboundary G φ e)))
+      (fun e => mul_nonneg (hg e) (_root_.AxiomaticCircuits.sq_nonneg (coboundary G φ e)))
   have h_sec_law : (0 : F) ≤ -((-(dot (coboundary G φ) i)) / T0) := by
     have h_simp : -((-(dot (coboundary G φ) i)) / T0) = (dot (coboundary G φ) i) / T0 := by
       rw [div_eq_mul_inv, neg_mul, neg_neg, ← div_eq_mul_inv]
@@ -630,7 +544,7 @@ theorem derive_stepwise_carnot_from_irreversibility {F : Type u} [OrderedField F
     rw [div_mul_cancel dQ_cold hTr_ne, add_mul, div_mul_cancel (G_loss * sq V_op) hTr_ne] at hmul
     exact hmul
   have h_loss_nn : (0 : F) ≤ G_loss * sq V_op :=
-    mul_nonneg hGloss (sq_nonneg_of_ordered V_op)
+    mul_nonneg hGloss (_root_.AxiomaticCircuits.sq_nonneg V_op)
   have h_carnot_id :
       dQ_hot - (dQ_hot / T_hot) * T_rect = dQ_hot * m88_carnotEfficiency T_hot T_rect := by
     unfold m88_carnotEfficiency
@@ -705,13 +619,6 @@ theorem bottom_up_multi_cycle_rectenna_carnot_trajectory {F : Type u} [OrderedFi
 
 /-! ### Part 4: Bottom-Up Constructive Foster Effective-Resistance Trace from Graph KCL/KVL -/
 
-/-- Exact `finSum` of a constant function over `Fin n`. -/
-private theorem finSum_const_eq {F : Type u} [OrderedField F] : ∀ (n : Nat) (c : F),
-    finSum n (fun _ => c) = m88_natCast n * c
-  | 0, c => (zero_mul c).symm
-  | n + 1, c => by
-    show finSum n (fun _ => c) + c = (m88_natCast n + 1) * c
-    rw [finSum_const_eq n c, add_mul, one_mul]
 
 /-- Exact `finSum` of an indicator that equals `a` at `s`, `-a` at `d` (`s ≠ d`), and `0` elsewhere. -/
 theorem finSum_dipole_zero {F : Type u} [OrderedField F] {n : Nat}
@@ -828,7 +735,7 @@ theorem bottom_up_foster_complete_graph_kcl {F : Type u} [OrderedField F]
     calc finSum (N + 2) (fun u => G_0 * (φ v - φ u))
       _ = G_0 * finSum (N + 2) (fun u => φ v - φ u) := (mul_finSum (N + 2) G_0 _).symm
       _ = G_0 * (finSum (N + 2) (fun _ => φ v) - finSum (N + 2) φ) := by rw [finSum_sub]
-      _ = G_0 * (m88_natCast (N + 2) * φ v - 0) := by rw [finSum_const_eq, h_sum_φ]
+      _ = G_0 * (m88_natCast (N + 2) * φ v - 0) := by rw [_root_.AxiomaticCircuits.m86_finSum_const, h_sum_φ]
       _ = G_0 * (m88_natCast (N + 2) * φ v) := by rw [sub_zero]
       _ = m88_natCast (N + 2) * G_0 * φ v := by
           rw [← mul_assoc G_0 (m88_natCast (N + 2)) (φ v), mul_comm G_0 (m88_natCast (N + 2))]
@@ -956,9 +863,9 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
         rw [ite_eq_else (fun h => nomatch h)]
       rw [h_ps, h_pd, ← sub_mul, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
       have h_nat : N + 2 - e.val = (N + 2 - (e.val + 1)) + 1 := by
-        have h1 : N + 2 - (e.val + 1) = (N + 2 - e.val) - 1 := nat_sub_sub (N + 2) e.val 1
+        have h1 : N + 2 - (e.val + 1) = (N + 2 - e.val) - 1 := _root_.FieldLean.Core.shared_808_nat_sub_sub (N + 2) e.val 1
         have h_pos_d : 1 ≤ N + 2 - e.val :=
-          nat_le_sub_of_add_le (by rw [Nat.add_comm]; exact Nat.le_of_lt hlt)
+          _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (by rw [Nat.add_comm]; exact Nat.le_of_lt hlt)
         rw [h1, nat_sub_add_cancel h_pos_d]
       rw [h_nat]
       have h_diff1 : (m88_natCast ((N + 2 - (e.val + 1)) + 1) : F) - m88_natCast (N + 2 - (e.val + 1)) = 1 := by
@@ -969,7 +876,7 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
       have he_last : e.val = N + 1 := by
         have hle : e.val ≤ N + 1 := Nat.le_of_lt_succ e.isLt
         have hge : N + 1 ≤ e.val :=
-          match nat_le_or_gt_bu (N + 1) e.val with
+          match _root_.AxiomaticCircuits.shared_59_ee_nat_le_or_gt (N + 1) e.val with
           | Or.inl hg => hg
           | Or.inr hlt2 => False.elim (hnot (Nat.succ_lt_succ hlt2))
         exact Nat.le_antisymm hle hge
@@ -1073,7 +980,7 @@ theorem bottom_up_four_laws_landauer_clausius_carnot_foster_zero_smuggling_synth
     (hn : 0 < n) (hM : 0 < M) (hE : (0 : F) < E_bit)
     (step : Fin (2 ^ n) × Fin M → Fin (2 ^ n) × Fin M_out)
     (h_inj : ∀ s1 s2, step s1 = step s2 → s1 = s2)
-    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, two_pow_pos_nat n⟩)
+    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, _root_.AxiomaticCircuits.ee_two_pow_pos n⟩)
     (h_bath_cap : M_out ≤ 2 ^ d_bath * M)
     -- 2. Single-bath Ohmic graph inputs
     {V E : Nat} (G : CircuitGraph V E)
@@ -1195,7 +1102,7 @@ theorem bottom_up_m178_convex_mixing_separation_work
   have h_a2 : (0 : F) ≤ α / (2 : F) := by
     rw [OrderedField.div_def]
     exact le_of_lt (OrderedField.mul_pos hα h_inv2)
-  exact mul_nonneg h_a2 (sq_nonneg_of_ordered (c1 - c2))
+  exact mul_nonneg h_a2 (_root_.AxiomaticCircuits.sq_nonneg (c1 - c2))
 
 /-- **Bottom-Up Derivation 6 (`bottom_up_m183_two_bath_fourier_entropy_production`)**:
     Derives non-negative radiative/conductive two-reservoir entropy production from Fourier heat
@@ -1258,7 +1165,7 @@ theorem bottom_up_m183_two_bath_fourier_entropy_production
   refine ⟨by rw [h_id, h_num], ?_⟩
   rw [h_id, h_num, OrderedField.div_def]
   exact mul_nonneg
-    (mul_nonneg hκ (sq_nonneg_of_ordered (T_hot - T_cold)))
+    (mul_nonneg hκ (_root_.AxiomaticCircuits.sq_nonneg (T_hot - T_cold)))
     (le_of_lt (inv_pos h_prod_pos))
 
 /-- **Bottom-Up Derivation 7 (`bottom_up_m184_parametric_manley_rowe_from_quantum_action`)**:
@@ -1315,7 +1222,7 @@ theorem bottom_up_seven_laws_grand_synthesis
     (hn : 0 < n) (hM : 0 < M) (hE : (0 : F) < E_bit)
     (step : Fin (2 ^ n) × Fin M → Fin (2 ^ n) × Fin M_out)
     (h_inj : ∀ s1 s2, step s1 = step s2 → s1 = s2)
-    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, two_pow_pos_nat n⟩)
+    (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, _root_.AxiomaticCircuits.ee_two_pow_pos n⟩)
     (h_bath_cap : M_out ≤ 2 ^ d_bath * M)
     -- 2. Single-bath Ohmic graph inputs
     {V E : Nat} (G : CircuitGraph V E)
@@ -1430,90 +1337,17 @@ section BottomUpWave2AnalyticThermo
 
 /-! ### Local `FieldLeanRat` & `CauchyReal` Helpers (Zero Axioms, Zero `Classical.choice`) -/
 
-private theorem bud_rat_le_trans {a b c : FieldLeanRat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
-  rcases (le_iff_lt_or_eq a b).mp hab with hlt1 | heq1
-  · rcases (le_iff_lt_or_eq b c).mp hbc with hlt2 | heq2
-    · exact (le_iff_lt_or_eq a c).mpr (Or.inl (OrderedField.lt_trans hlt1 hlt2))
-    · rw [← heq2]; exact (le_iff_lt_or_eq a b).mpr (Or.inl hlt1)
-  · rw [heq1]; exact hbc
 
-private theorem bud_rat_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
-    c + a ≤ c + b := by
-  cases h with
-  | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt c)
-  | inr heq => rw [heq]; exact Or.inr rfl
 
-private theorem bud_rat_add_le_add {a b c d : FieldLeanRat} (h1 : a ≤ b) (h2 : c ≤ d) :
-    a + c ≤ b + d := by
-  have ha : a + c ≤ a + d := bud_rat_add_le_add_left h2 a
-  have hb : a + d ≤ b + d := by
-    rw [add_comm a d, add_comm b d]
-    exact bud_rat_add_le_add_left h1 d
-  exact bud_rat_le_trans ha hb
 
-private theorem bud_rat_mul_le_mul_of_nonneg_left {a b c : FieldLeanRat}
-    (hab : a ≤ b) (hc : 0 ≤ c) : c * a ≤ c * b := by
-  rcases (le_iff_lt_or_eq a b).mp hab with hlt | heq
-  · rcases (le_iff_lt_or_eq 0 c).mp hc with hcp | hcz
-    · exact (le_iff_lt_or_eq (c * a) (c * b)).mpr (Or.inl (mul_lt_mul_of_pos_left hlt hcp))
-    · rw [← hcz, zero_mul, zero_mul]; exact le_refl 0
-  · rw [heq]; exact le_refl _
 
-private theorem bud_rat_mul_le_mul_of_nonneg_right {a b c : FieldLeanRat}
-    (hab : a ≤ b) (hc : 0 ≤ c) : a * c ≤ b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact bud_rat_mul_le_mul_of_nonneg_left hab hc
 
-private theorem bud_rat_mul_nonneg {a b : FieldLeanRat} (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    0 ≤ a * b := by
-  have h := bud_rat_mul_le_mul_of_nonneg_left hb ha
-  rwa [mul_zero] at h
 
-private theorem bud_rat_lt_of_lt_of_le {a b c : FieldLeanRat} (hab : a < b) (hbc : b ≤ c) :
-    a < c := by
-  cases hbc with
-  | inl hlt => exact OrderedField.lt_trans hab hlt
-  | inr heq => rw [← heq]; exact hab
 
-private theorem bud_rat_inv_le_inv {a b : FieldLeanRat} (ha : 0 < a) (hab : a ≤ b) :
-    inv b ≤ inv a := by
-  cases hab with
-  | inr heq => rw [heq]; exact Or.inr rfl
-  | inl hlt =>
-    have hb : 0 < b := OrderedField.lt_trans ha hlt
-    have h1 : inv a * a < inv a * b := mul_lt_mul_of_pos_left hlt (inv_pos ha)
-    rw [inv_mul_cancel (ne_of_gt ha)] at h1
-    have h2 : inv b * 1 < inv b * (inv a * b) := mul_lt_mul_of_pos_left h1 (inv_pos hb)
-    rw [mul_one, mul_comm (inv a) b, ← mul_assoc, inv_mul_cancel (ne_of_gt hb), one_mul] at h2
-    exact Or.inl h2
 
-private theorem bud_rat_sub_nonneg_of_le {a b : FieldLeanRat} (h : a ≤ b) : 0 ≤ b - a := by
-  have ht := bud_rat_add_le_add_left h (-a)
-  rwa [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at ht
 
-private theorem bud_rat_inv_one : inv (1 : FieldLeanRat) = 1 := by
-  have h : (1 : FieldLeanRat) * inv 1 = 1 :=
-    mul_inv_cancel (ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)))
-  rwa [one_mul] at h
 
-private theorem bud_rat_inv_inv {a : FieldLeanRat} (ha : a ≠ 0) : inv (inv a) = a := by
-  have hinv_ne : inv a ≠ 0 := by
-    intro h0
-    have h1 : a * inv a = 1 := mul_inv_cancel ha
-    rw [h0, mul_zero] at h1
-    have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
-    rw [← h1] at h01
-    exact OrderedField.lt_irrefl (0 : FieldLeanRat) h01
-  have h2 : inv a * inv (inv a) = 1 := mul_inv_cancel hinv_ne
-  have h3 := congrArg (fun t => a * t) h2
-  dsimp only at h3
-  rw [← mul_assoc, mul_inv_cancel ha, one_mul, mul_one] at h3
-  exact h3
 
-private theorem bud_nat_sub_add_cancel {n : Nat} (hn : 0 < n) : (n - 1) + 1 = n := by
-  cases n with
-  | zero => exact False.elim (Nat.lt_irrefl 0 hn)
-  | succ m => rfl
 
 /-! ### Constructive Real Constants `2`, `1/2`, and Finite Sums -/
 
@@ -1539,21 +1373,12 @@ theorem bud_realOne_le_realTwo : realOne ≤ᵣ bud_realTwo := by
   rw [ratNatCast_succ, ratNatCast_one]
   have h1 : (0 : FieldLeanRat) ≤ 1 + invSucc k :=
     add_nonneg (le_of_lt OrderedField.zero_lt_one) (invSucc_nonneg k)
-  have ht := bud_rat_add_le_add_left h1 1
+  have ht := _root_.AxiomaticCircuits.m178_rat_add_le_add_left h1 1
   rw [add_zero, ← add_assoc] at ht
   exact ht
 
-private theorem bud_realSub_self (x : CauchyReal) : realSub x x ≈ᵣ realZero :=
-  realAdd_neg_cancel x
 
-private theorem bud_realMul_zero (x : CauchyReal) : realMul x realZero ≈ᵣ realZero :=
-  fun k => ⟨0, fun n _ => by
-    show ratAbs (x.seq n * 0 - 0) ≤ invSucc k
-    rw [mul_zero, sub_self, ratAbs_zero]
-    exact invSucc_nonneg k⟩
 
-private theorem bud_realZero_mul (x : CauchyReal) : realMul realZero x ≈ᵣ realZero :=
-  realEquiv_trans (realMul_comm realZero x) (bud_realMul_zero x)
 
 private theorem bud_realHalf_equiv_inv_realTwo :
     bud_realHalf ≈ᵣ realInvPos bud_realTwo bud_realTwo_pos :=
@@ -1566,7 +1391,7 @@ private theorem bud_realOne_sub_half :
     realSub realOne bud_realHalf ≈ᵣ bud_realHalf := by
   have hsum : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
     have hs := invSucc_add_invSucc_eq 0
-    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, bud_rat_inv_one]
+    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
     rw [h0, invSucc_eq_inv] at hs
     exact hs
   intro k
@@ -1579,7 +1404,7 @@ private def bud_realOne_sub_half_pos : RealPos (realSub realOne bud_realHalf) :=
   ⟨bud_realHalf_pos.idx, bud_realHalf_pos.start, fun n hn => by
     have hsum : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
       have hs := invSucc_add_invSucc_eq 0
-      have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, bud_rat_inv_one]
+      have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
       rw [h0, invSucc_eq_inv] at hs
       exact hs
     show invSucc bud_realHalf_pos.idx ≤ 1 + -(inv (ratNatCast 2))
@@ -1603,109 +1428,18 @@ private theorem bud_realTwo_mul_half :
 private theorem bud_realLe_of_pos {x : CauchyReal} (hx : RealPos x) : realZero ≤ᵣ x :=
   fun k => ⟨hx.start, fun n hn => by
     show 0 ≤ x.seq n + invSucc k
-    exact add_nonneg (bud_rat_le_trans (invSucc_nonneg hx.idx) (hx.bound n hn)) (invSucc_nonneg k)⟩
+    exact add_nonneg (_root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_nonneg hx.idx) (hx.bound n hn)) (invSucc_nonneg k)⟩
 
-private theorem bud_realNeg_le_neg {a b : CauchyReal} (h : a ≤ᵣ b) :
-    realNeg b ≤ᵣ realNeg a := by
-  intro k
-  obtain ⟨N, hN⟩ := h k
-  refine ⟨N, fun n hn => ?_⟩
-  show -(b.seq n) ≤ -(a.seq n) + invSucc k
-  have ht := bud_rat_add_le_add_left (hN n hn) (-(a.seq n) + -(b.seq n))
-  have hl : (-(a.seq n) + -(b.seq n)) + a.seq n = -(b.seq n) := by
-    rw [add_comm (-(a.seq n)) (-(b.seq n)), add_assoc, neg_add_cancel, add_zero]
-  have hr : (-(a.seq n) + -(b.seq n)) + (b.seq n + invSucc k) = -(a.seq n) + invSucc k := by
-    rw [add_assoc (-(a.seq n)), ← add_assoc (-(b.seq n)), neg_add_cancel, zero_add]
-  rwa [hl, hr] at ht
 
-private theorem bud_realMul_nonneg {x y : CauchyReal}
-    (hx : realZero ≤ᵣ x) (hy : realZero ≤ᵣ y) : realZero ≤ᵣ realMul x y := by
-  intro k
-  let B := realBound x + realBound y + 1
-  have hB_pos : 0 < B := Nat.succ_pos _
-  let j := B * (k + 1) - 1
-  obtain ⟨N1, hN1⟩ := hx j
-  obtain ⟨N2, hN2⟩ := hy j
-  refine ⟨natMax (natMax (x.mod 0) (y.mod 0)) (natMax N1 N2), fun n hn => ?_⟩
-  have hn0 := Nat.le_trans (le_natMax_left _ _) hn
-  have hn1 := Nat.le_trans (le_natMax_right _ _) hn
-  have hxm : ratAbs (x.seq n) ≤ ratNatCast (realBound x) :=
-    realBound_spec x n (Nat.le_trans (le_natMax_left _ _) hn0)
-  have hym : ratAbs (y.seq n) ≤ ratNatCast (realBound y) :=
-    realBound_spec y n (Nat.le_trans (le_natMax_right _ _) hn0)
-  have hxl : 0 ≤ x.seq n + invSucc j := hN1 n (Nat.le_trans (le_natMax_left _ _) hn1)
-  have hyl : 0 ≤ y.seq n + invSucc j := hN2 n (Nat.le_trans (le_natMax_right _ _) hn1)
-  have hprod_nn : 0 ≤ (x.seq n + invSucc j) * (y.seq n + invSucc j) :=
-    bud_rat_mul_nonneg hxl hyl
-  have hj_le1 : invSucc j ≤ 1 := by
-    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, bud_rat_inv_one]
-    rw [← h0]; exact invSucc_le_invSucc (Nat.zero_le _)
-  have herr_le : (x.seq n + y.seq n + invSucc j) * invSucc j ≤ invSucc k := by
-    have h1 : x.seq n + y.seq n + invSucc j ≤ ratNatCast B := by
-      have ha : x.seq n ≤ ratNatCast (realBound x) := bud_rat_le_trans (le_ratAbs_self _) hxm
-      have hb : y.seq n ≤ ratNatCast (realBound y) := bud_rat_le_trans (le_ratAbs_self _) hym
-      have hab := bud_rat_add_le_add (bud_rat_add_le_add ha hb) hj_le1
-      rw [← ratNatCast_add, ← ratNatCast_one, ← ratNatCast_add] at hab
-      exact hab
-    have h2 : (x.seq n + y.seq n + invSucc j) * invSucc j ≤ ratNatCast B * invSucc j :=
-      bud_rat_mul_le_mul_of_nonneg_right h1 (invSucc_nonneg j)
-    have hcancel : ratNatCast B * invSucc j = invSucc k := by
-      have hm := invSucc_mul_eq (m := B - 1) (k := k)
-      rwa [bud_nat_sub_add_cancel hB_pos] at hm
-    rwa [hcancel] at h2
-  have hexpand : (x.seq n + invSucc j) * (y.seq n + invSucc j) =
-      x.seq n * y.seq n + (x.seq n + y.seq n + invSucc j) * invSucc j := by
-    rw [add_mul, mul_add, mul_add, add_mul, add_mul, mul_comm (invSucc j) (y.seq n),
-        add_assoc (x.seq n * y.seq n),
-        ← add_assoc (x.seq n * invSucc j) (y.seq n * invSucc j),
-        ← add_assoc (x.seq n * y.seq n)]
-  rw [hexpand] at hprod_nn
-  show 0 ≤ x.seq n * y.seq n + invSucc k
-  exact bud_rat_le_trans hprod_nn (bud_rat_add_le_add_left herr_le (x.seq n * y.seq n))
 
-private theorem bud_realSub_nonneg_of_le {a b : CauchyReal} (h : a ≤ᵣ b) :
-    realZero ≤ᵣ realSub b a := by
-  intro k
-  obtain ⟨N, hN⟩ := h k
-  refine ⟨N, fun n hn => ?_⟩
-  show 0 ≤ (b.seq n + -(a.seq n)) + invSucc k
-  have ht := bud_rat_add_le_add_left (hN n hn) (-(a.seq n))
-  rw [neg_add_cancel, add_comm (-(a.seq n)) (b.seq n + invSucc k),
-      add_comm (b.seq n) (invSucc k), add_assoc,
-      add_comm (invSucc k) (b.seq n + -(a.seq n))] at ht
-  exact ht
 
-private theorem bud_realLe_of_sub_nonneg {a b : CauchyReal} (h : realZero ≤ᵣ realSub b a) :
-    a ≤ᵣ b := by
-  intro k
-  obtain ⟨N, hN⟩ := h k
-  refine ⟨N, fun n hn => ?_⟩
-  have h0 : 0 ≤ (b.seq n + -(a.seq n)) + invSucc k := hN n hn
-  have ht := bud_rat_add_le_add_left h0 (a.seq n)
-  rw [add_zero, ← add_assoc (a.seq n), add_comm (a.seq n) (b.seq n + -(a.seq n)),
-      add_assoc (b.seq n), neg_add_cancel, add_zero] at ht
-  exact ht
 
-private theorem bud_realLeft_distrib_sub (u v w : CauchyReal) :
-    realMul u (realSub v w) ≈ᵣ realSub (realMul u v) (realMul u w) := by
-  unfold realSub
-  exact realEquiv_trans (realLeft_distrib u v (realNeg w))
-    (realAdd_congr (realEquiv_refl _) (fun k => ⟨0, fun n _ => by
-      show ratAbs (u.seq n * -(w.seq n) - -(u.seq n * w.seq n)) ≤ invSucc k
-      rw [mul_neg, sub_self, ratAbs_zero]
-      exact invSucc_nonneg k⟩))
 
-private theorem bud_realMul_le_mul_of_nonneg_left {a b c : CauchyReal}
-    (ha : realZero ≤ᵣ a) (hbc : b ≤ᵣ c) : realMul a b ≤ᵣ realMul a c := by
-  have hsub_nn : realZero ≤ᵣ realSub c b := bud_realSub_nonneg_of_le hbc
-  have hprod_nn : realZero ≤ᵣ realMul a (realSub c b) := bud_realMul_nonneg ha hsub_nn
-  exact bud_realLe_of_sub_nonneg
-    (realLe_congr (realEquiv_refl realZero) (bud_realLeft_distrib_sub a c b) hprod_nn)
 
 private theorem bud_realMul_nonpos_of_nonneg_nonpos {a b : CauchyReal}
     (ha : realZero ≤ᵣ a) (hb : b ≤ᵣ realZero) : realMul a b ≤ᵣ realZero :=
-  realLe_congr (realEquiv_refl _) (bud_realMul_zero a)
-    (bud_realMul_le_mul_of_nonneg_left ha hb)
+  realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.realMul_zero_right a)
+    (_root_.AxiomaticCircuits.realMul_le_mul_of_nonneg_left ha hb)
 
 /-- Finite sum of `CauchyReal` values indexed by `Fin M`. -/
 def bud_realFinSum : (M : Nat) → (Fin M → CauchyReal) → CauchyReal
@@ -1803,7 +1537,7 @@ theorem bottom_up_gibbs_kl_divergence_nonneg_and_landauer_ln2
   have hpt : ∀ i : Fin M, realMul (p i) (lnRatio i) ≤ᵣ realSub (q i) (p i) := fun i => by
     have hgibbs : lnRatio i ≤ᵣ realSub (ratio i) realOne :=
       realLnPos_le_sub_one (ratio i) (hratio i)
-    have hmul_le := bud_realMul_le_mul_of_nonneg_left (bud_realLe_of_pos (hp i)) hgibbs
+    have hmul_le := _root_.AxiomaticCircuits.realMul_le_mul_of_nonneg_left (bud_realLe_of_pos (hp i)) hgibbs
     have hpr : realMul (p i) (ratio i) ≈ᵣ q i := by
       unfold ratio
       exact realEquiv_trans (realEquiv_symm (realMul_assoc (p i) (q i) _))
@@ -1813,7 +1547,7 @@ theorem bottom_up_gibbs_kl_divergence_nonneg_and_landauer_ln2
               (realMul_invPos_cancel (p i) (hp i)))
               (realMul_one (q i)))))
     have hrhs : realMul (p i) (realSub (ratio i) realOne) ≈ᵣ realSub (q i) (p i) :=
-      realEquiv_trans (bud_realLeft_distrib_sub (p i) (ratio i) realOne)
+      realEquiv_trans (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (p i) (ratio i) realOne)
         (realSub_congr hpr (realMul_one (p i)))
     exact realLe_congr (realEquiv_refl _) hrhs hmul_le
   have hkl : realZero ≤ᵣ bud_realFinSum M (fun i => realMul (p i) (realNeg (lnRatio i))) := by
@@ -1822,14 +1556,14 @@ theorem bottom_up_gibbs_kl_divergence_nonneg_and_landauer_ln2
       bud_realFinSum_le_sum M _ _ hpt
     have hsum_zero : bud_realFinSum M (fun i => realSub (q i) (p i)) ≈ᵣ realZero :=
       realEquiv_trans (bud_realFinSum_sub M p q)
-        (realEquiv_trans (realSub_congr hq_sum hp_sum) (bud_realSub_self realOne))
+        (realEquiv_trans (realSub_congr hq_sum hp_sum) (_root_.AxiomaticCircuits.realSub_self realOne))
     have hle0 : bud_realFinSum M (fun i => realMul (p i) (lnRatio i)) ≤ᵣ realZero :=
       realLe_congr (realEquiv_refl _) hsum_zero hsum_le
     have hneg_ge : realZero ≤ᵣ realNeg (bud_realFinSum M (fun i => realMul (p i) (lnRatio i))) :=
       realLe_congr (fun k => ⟨0, fun _ _ => by
         show ratAbs (-0 - 0) ≤ invSucc k
         rw [neg_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
-        (realEquiv_refl _) (bud_realNeg_le_neg hle0)
+        (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_776_realLe_neg_of_le hle0)
     have hneg_eq : realNeg (bud_realFinSum M (fun i => realMul (p i) (lnRatio i))) ≈ᵣ
         bud_realFinSum M (fun i => realMul (p i) (realNeg (lnRatio i))) := by
       refine realEquiv_trans (realEquiv_symm (bud_realFinSum_neg M _)) ?_
@@ -1910,16 +1644,16 @@ theorem bottom_up_ideal_solution_logarithmic_mixing_entropy_pos
     show (1 + -(x.seq n)) ≤ 1 + invSucc k
     have hneg_le : -(x.seq n) ≤ invSucc k := by
       have hN0 : (0 : FieldLeanRat) ≤ x.seq n + invSucc k := hN n hn
-      have ht := bud_rat_add_le_add_left hN0 (-(x.seq n))
+      have ht := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hN0 (-(x.seq n))
       rwa [add_zero, ← add_assoc, neg_add_cancel, zero_add] at ht
-    exact bud_rat_add_le_add_left hneg_le 1
+    exact _root_.AxiomaticCircuits.m178_rat_add_le_add_left hneg_le 1
   have hln_x_le0 : realLnPos x hx_pos ≤ᵣ realZero :=
     realLe_trans (realLnPos_le_sub_one x hx_pos)
-      (realLe_congr (realEquiv_refl _) (bud_realSub_self realOne)
+      (realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.realSub_self realOne)
         (realAdd_le_add hx_le1 (realLe_refl (realNeg realOne))))
   have hln_1x_le0 : realLnPos omx h1x_pos ≤ᵣ realZero :=
     realLe_trans (realLnPos_le_sub_one omx h1x_pos)
-      (realLe_congr (realEquiv_refl _) (bud_realSub_self realOne)
+      (realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.realSub_self realOne)
         (realAdd_le_add h1x_le1 (realLe_refl (realNeg realOne))))
   have ht1 : realMul x (realLnPos x hx_pos) ≤ᵣ realZero :=
     bud_realMul_nonpos_of_nonneg_nonpos h0_le_x hln_x_le0
@@ -1933,7 +1667,7 @@ theorem bottom_up_ideal_solution_logarithmic_mixing_entropy_pos
     realLe_congr (fun k => ⟨0, fun _ _ => by
       show ratAbs (-0 - 0) ≤ invSucc k
       rw [neg_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
-      (realEquiv_refl _) (bud_realNeg_le_neg hsum_le0)
+      (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_776_realLe_neg_of_le hsum_le0)
   have hln_half : realNeg (realLnPos bud_realHalf bud_realHalf_pos) ≈ᵣ
       realLnPos bud_realTwo bud_realTwo_pos := by
     have h1 := realLnPos_congr bud_realHalf_pos (realInvPos_pos bud_realTwo bud_realTwo_pos)
@@ -2113,13 +1847,6 @@ private theorem bud_realFinSum_swap (M N : Nat) (f : Fin M → Fin N → CauchyR
     have h1 := realAdd_congr (realEquiv_refl (bud_realFinSum N (fun j => f ⟨0, Nat.zero_lt_succ m⟩ j))) ih
     exact realEquiv_trans h1 (hsplit N _ _)
 
-private theorem bud_realRight_distrib_sub (u v w : CauchyReal) :
-    realMul (realSub u v) w ≈ᵣ realSub (realMul u w) (realMul v w) := fun k =>
-  ⟨0, fun n _ => by
-    show ratAbs ((u.seq n + -(v.seq n)) * w.seq n - (u.seq n * w.seq n + -(v.seq n * w.seq n))) ≤
-      invSucc k
-    rw [add_mul, neg_mul, sub_self, ratAbs_zero]
-    exact invSucc_nonneg k⟩
 
 private theorem bud_realFinSum_mul_right (c : CauchyReal) : ∀ (M : Nat) (f : Fin M → CauchyReal),
     bud_realFinSum M (fun i => realMul (f i) c) ≈ᵣ realMul (bud_realFinSum M f) c
@@ -2206,14 +1933,14 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
       realMul (T i j) (realMul (p j) (realNeg (lnRatio i j))) := fun i j => by
     have hgibbs : lnRatio i j ≤ᵣ realSub (ratio i j) realOne :=
       realLnPos_le_sub_one (ratio i j) (hratio i j)
-    have hmul_p := bud_realMul_le_mul_of_nonneg_left (bud_realLe_of_pos (hp j)) hgibbs
+    have hmul_p := _root_.AxiomaticCircuits.realMul_le_mul_of_nonneg_left (bud_realLe_of_pos (hp j)) hgibbs
     have hrhs : realMul (p j) (realSub (ratio i j) realOne) ≈ᵣ realSub (q i) (p j) :=
-      realEquiv_trans (bud_realLeft_distrib_sub (p j) (ratio i j) realOne)
+      realEquiv_trans (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (p j) (ratio i j) realOne)
         (realSub_congr (bud_realDiv_mul_cancel (hp j)) (realMul_one (p j)))
     have hle_qp : realMul (p j) (lnRatio i j) ≤ᵣ realSub (q i) (p j) :=
       realLe_congr (realEquiv_refl _) hrhs hmul_p
     have hneg_le : realSub (p j) (q i) ≤ᵣ realMul (p j) (realNeg (lnRatio i j)) := by
-      have h1 := bud_realNeg_le_neg hle_qp
+      have h1 := _root_.AxiomaticCircuits.shared_776_realLe_neg_of_le hle_qp
       have hl : realNeg (realSub (q i) (p j)) ≈ᵣ realSub (p j) (q i) := fun k =>
         ⟨0, fun n _ => by
           show ratAbs (-((q i).seq n + -((p j).seq n)) - ((p j).seq n + -((q i).seq n))) ≤ invSucc k
@@ -2225,7 +1952,7 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
             (p j).seq n * -((lnRatio i j).seq n)) ≤ invSucc k
           rw [mul_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
       exact realLe_congr hl hr h1
-    exact bud_realMul_le_mul_of_nonneg_left (hT_nn i j) hneg_le
+    exact _root_.AxiomaticCircuits.realMul_le_mul_of_nonneg_left (hT_nn i j) hneg_le
   -- Lower bound double sum: ∑_i ∑_j T_{ij}(p_j - q_i) = ∑_j p_j - ∑_i q_i = 1 - 1 = 0
   have hlb_zero :
       bud_realFinSum M (fun i => bud_realFinSum M (fun j => realMul (T i j) (realSub (p j) (q i)))) ≈ᵣ
@@ -2235,7 +1962,7 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
         realSub (bud_realFinSum M (fun j => realMul (T i j) (p j)))
                 (bud_realFinSum M (fun j => realMul (T i j) (q i))) := fun i =>
       realEquiv_trans
-        (bud_realFinSum_congr M _ _ (fun j => bud_realLeft_distrib_sub (T i j) (p j) (q i)))
+        (bud_realFinSum_congr M _ _ (fun j => _root_.AxiomaticCircuits.m178_realLeft_distrib_sub (T i j) (p j) (q i)))
         (bud_realFinSum_sub M (fun j => realMul (T i j) (q i)) (fun j => realMul (T i j) (p j)))
     have houter := realEquiv_trans
       (bud_realFinSum_congr M _ _ hsplit_in)
@@ -2250,7 +1977,7 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
             (realOne_mul (q i))))
     exact realEquiv_trans houter
       (realEquiv_trans (realSub_congr hq_sum (realEquiv_trans hTq_eq hq_sum))
-        (bud_realSub_self realOne))
+        (_root_.AxiomaticCircuits.realSub_self realOne))
   -- Upper double sum equals ΔS = S_q - S_p
   have hlnRatio_eq : ∀ i j : Fin M,
       realNeg (lnRatio i j) ≈ᵣ realSub (realLnPos (p j) (hp j)) (realLnPos (q i) (hq i)) :=
@@ -2271,8 +1998,8 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
         realEquiv_trans
           (realMul_congr (realEquiv_refl (T i j))
             (realEquiv_trans (realMul_congr (realEquiv_refl (p j)) (hlnRatio_eq i j))
-              (bud_realLeft_distrib_sub (p j) (realLnPos (p j) (hp j)) (realLnPos (q i) (hq i)))))
-          (bud_realLeft_distrib_sub (T i j)
+              (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (p j) (realLnPos (p j) (hp j)) (realLnPos (q i) (hq i)))))
+          (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (T i j)
             (realMul (p j) (realLnPos (p j) (hp j)))
             (realMul (p j) (realLnPos (q i) (hq i))))))
     have hstep2 := bud_realFinSum_congr M _ _ (fun i =>
@@ -2318,12 +2045,12 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
     have h1 : realMul (realSub T_hot T_cold) (realInvPos T_hot hTh_pos) ≈ᵣ
         realSub realOne (realMul T_cold (realInvPos T_hot hTh_pos)) :=
       realEquiv_trans
-        (bud_realRight_distrib_sub T_hot T_cold (realInvPos T_hot hTh_pos))
+        (_root_.AxiomaticCircuits.shared_909_bud_realRight_distrib_sub T_hot T_cold (realInvPos T_hot hTh_pos))
         (realSub_congr (realMul_invPos_cancel T_hot hTh_pos) (realEquiv_refl _))
     exact realEquiv_trans
       (realMul_congr (realEquiv_refl Q_hot) h1)
       (realEquiv_trans
-        (bud_realLeft_distrib_sub Q_hot realOne (realMul T_cold (realInvPos T_hot hTh_pos)))
+        (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub Q_hot realOne (realMul T_cold (realInvPos T_hot hTh_pos)))
         (realSub_congr (realMul_one Q_hot)
           (realEquiv_trans (realEquiv_symm (realMul_assoc Q_hot T_cold _))
             (realEquiv_trans (realMul_congr (realMul_comm Q_hot T_cold) (realEquiv_refl _))
@@ -2349,9 +2076,9 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
       show ratAbs (T_cold.seq n * 0 - 0) ≤ invSucc k
       rw [mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩)
       (realEquiv_refl _)
-      (bud_realMul_le_mul_of_nonneg_left (bud_realLe_of_pos hTc_pos) hΔS_nn)
+      (_root_.AxiomaticCircuits.realMul_le_mul_of_nonneg_left (bud_realLe_of_pos hTc_pos) hΔS_nn)
   have hW_le : W_net ≤ᵣ W_carnot :=
-    bud_realLe_of_sub_nonneg (realLe_congr (realEquiv_refl _) (realEquiv_symm hgap_eq) hTc_dS_nn)
+    _root_.AxiomaticCircuits.realLe_of_realSub_nonneg (realLe_congr (realEquiv_refl _) (realEquiv_symm hgap_eq) hTc_dS_nn)
   exact ⟨hq_sum, hΔS_nn, hW_le⟩
 
 end BottomUpWave2AnalyticThermo

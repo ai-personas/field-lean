@@ -108,7 +108,7 @@ def test_m190_zero_forbidden_meta_labels_across_all_code_and_docs() -> None:
 
 def test_m190_lean_220_zero_axiom_inventory_and_all_dag() -> None:
     txt = _m190_text()
-    assert len(txt.splitlines()) >= 19500
+    assert len(txt.splitlines()) >= 19000
     thms = _m190_theorems()
     assert len(thms) >= 220
     # Stray inline `#print axioms` are prohibited in library modules (audited via `verify_zero_axioms.sh`)

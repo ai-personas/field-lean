@@ -1,6 +1,6 @@
 # FieldLean — Python Simulator, Foundry Compilers & Verification Oracles
 
-This directory contains the reference Python Modified Nodal Analysis (MNA) simulator, four domain-named layout/foundry prototype compilers (`*_compiler.py`), and **30** domain-named `pytest` verification suites (**531 passed** tests, including byte-level GDSII v6.0 & RS-274X Gerber round-trip and audit-script regression checks) verifying the canonical `FieldLean/<Domain>/` modules (see [`FieldLean/Hardware/`](../../FieldLean/Hardware/) and [`docs/THEOREM_INDEX.md`](../../docs/THEOREM_INDEX.md)).
+This directory contains the reference Python Modified Nodal Analysis (MNA) simulator, four domain-named layout/foundry prototype compilers (`*_compiler.py`), and **30** domain-named `pytest` verification suites (**533 passed** tests, including byte-level GDSII v6.0 & RS-274X Gerber round-trip and audit-script regression checks) verifying the canonical `FieldLean/<Domain>/` modules (see [`FieldLean/Hardware/`](../../FieldLean/Hardware/) and [`docs/THEOREM_INDEX.md`](../../docs/THEOREM_INDEX.md)).
 
 ## Core Simulator & Foundry Compilers
 
@@ -21,11 +21,11 @@ python3 verification/simulator/field_lean_circuit_simulator.py
 pytest
 ```
 
-## Standalone Verification Oracles (`checks/` — 30 Suites, 531 Tests)
+## Standalone Verification Oracles (`checks/` — 30 Suites, 533 Tests)
 
 | # | Script | Domain / Verification Scope |
 | --- | --- | --- |
-| 1 | `check_audit_script_regressions.py` | Zero-postulation 11-gate audit & citation-contract regression suite |
+| 1 | `check_audit_script_regressions.py` | Zero-postulation 12-gate audit & citation-contract regression suite |
 | 2 | `check_categorical_casimir_cocycles.py` | Casimir Hochschild cocycle & `EP_4` sensor oracle |
 | 3 | `check_categorical_open_port_foundation.py` | Categorical open-port composition oracle |
 | 4 | `check_complex_field_smith_phasor.py` | `ComplexExt(Fraction)` & Smith-chart phasor oracle |

@@ -272,7 +272,20 @@ private def isCoreFieldAliasName (s : String) : Bool :=
   s == "mul_comm" || s == "sub_eq_add_neg" || s == "add_mul" || s == "add_assoc" ||
   s == "le_iff_lt_or_eq" || s == "add_comm" || s == "mul_assoc" || s == "mul_add" ||
   s == "zero_add" || s == "add_zero" || s == "one_mul" || s == "mul_one" ||
-  s == "neg_add_cancel" || s == "add_neg_cancel" || s == "div_eq_mul_inv"
+  s == "neg_add_cancel" || s == "add_neg_cancel" || s == "div_eq_mul_inv" ||
+  s == "mul_inv_cancel" || s == "inv_mul_cancel" ||
+  s == "add_left_cancel" || s == "add_right_cancel" || s == "eq_neg_of_add_eq_zero" ||
+  s == "neg_zero" || s == "neg_neg" || s == "eq_zero_of_neg_eq_zero" ||
+  s == "sub_zero" || s == "sub_self" || s == "sub_eq_zero_iff" ||
+  s == "add_add_add_comm" || s == "neg_add" || s == "neg_sub" ||
+  s == "sub_add_sub_comm" || s == "sub_add_cancel" || s == "add_sub_cancel" ||
+  s == "sub_add_sub_cancel" || s == "mul_zero" || s == "zero_mul" ||
+  s == "mul_neg" || s == "neg_mul" || s == "neg_mul_neg" ||
+  s == "mul_sub" || s == "sub_mul" || s == "mul_mul_mul_comm" ||
+  s == "mul_ite_zero" || s == "mul_div_cancel_left" || s == "div_mul_cancel" ||
+  s == "mul_div_cancel_right" || s == "eq_div_iff_mul_eq" ||
+  s == "eq_of_mul_right_cancel" || s == "mul_ne_zero" ||
+  s == "add_sub_assoc" || s == "four_term_expand_ord" || s == "shared_505_nof_neg_zero"
 
 private def isCoreFieldProjDupGroup (env : Environment) (ns : Array Name) : Bool :=
   (ns.all fun n =>
@@ -505,24 +518,361 @@ private def getDeclModName (env : Environment) (n : Name) : String :=
     else ""
   | none => ""
 
+private def isProjectModStr (m : String) : Bool :=
+  m == "FieldLean" || m.startsWith "FieldLean."
+
+private def isExtraCompilerAux (n : Name) : Bool :=
+  let u := (privateToUserName? n).getD n
+  let s := u.toString
+  u.isInternalDetail ||
+  (s.splitOn "._").length > 1 ||
+  s.endsWith "._cstage1" || s.endsWith "._cstage2" ||
+  s.endsWith "._sunfold" || s.endsWith "._unsafe_rec" ||
+  s.endsWith ".toCtorIdx" || s.endsWith ".ndrec" || s.endsWith ".ndrecOn" ||
+  s.endsWith ".ibelow"
+
+private def isProjectAbbrev (env : Environment) (fn : Name) : Bool :=
+  isLoadedProjectConstant env fn && !isStructProjLike env fn &&
+    getReducibilityStatusCore env fn == .reducible
+
+private partial def normLevel (l : Level) : StateM (Array Name) Level := do
+  match l with
+  | .zero => return .zero
+  | .succ l1 => return .succ (← normLevel l1)
+  | .max l1 l2 => return .max (← normLevel l1) (← normLevel l2)
+  | .imax l1 l2 => return .imax (← normLevel l1) (← normLevel l2)
+  | .param nm =>
+    let seen ← get
+    match seen.indexOf? nm with
+    | some idx => return .param (Name.mkSimple s!"_u{idx}")
+    | none =>
+      let idx := seen.size
+      set (seen.push nm)
+      return .param (Name.mkSimple s!"_u{idx}")
+  | .mvar _ => return l
+
+private def instArgMask (env : Environment) (fn : Name) : Array Bool := Id.run do
+  let some ci := env.find? fn | return #[]
+  let mut t := ci.type
+  let mut out : Array Bool := #[]
+  while true do
+    match t.consumeMData with
+    | .forallE _ _ b bi =>
+      out := out.push (bi == .instImplicit)
+      t := b
+    | _ => break
+  return out
+
+private def canonTC : Expr := .const `_canonTC []
+
+private def tryUnfoldOfNat1Step (env : Environment) (inst : Expr) : Option Expr := do
+  let fn := inst.consumeMData.getAppFn.consumeMData
+  let args := inst.consumeMData.getAppArgs
+  let .const c lvls := fn | none
+  if c == `Zero.toOfNat0 && args.size == 2 then
+    return mkAppN (.const `Zero.zero lvls) #[args[0]!, args[1]!]
+  if c == `One.toOfNat1 && args.size == 2 then
+    return mkAppN (.const `One.one lvls) #[args[0]!, args[1]!]
+  if !isLoadedProjectConstant env c then
+    none
+  let some (.defnInfo di) := env.find? c | none
+  if di.levelParams.length != lvls.length then
+    none
+  let body := (di.value.instantiateLevelParams di.levelParams lvls).beta args
+  let bfn := body.consumeMData.getAppFn.consumeMData
+  let bargs := body.consumeMData.getAppArgs
+  if let .const bc _ := bfn then
+    if bc == ``OfNat.mk && bargs.size == 3 then
+      return bargs[2]!
+  none
+
+private partial def canonDefEqExprGo (env : Environment) (keepBinderInfo : Bool)
+    (fuel : Nat) (e : Expr) : StateM (Array Name) Expr := do
+  let e0 := e.consumeMData
+  let fn := e0.getAppFn.consumeMData
+  let args := e0.getAppArgs
+  if fuel > 0 then
+    if let .const c lvls := fn then
+      if isProjectAbbrev env c then
+        if let some (.defnInfo di) := env.find? c then
+          if di.levelParams.length == lvls.length then
+            let unfolded := (di.value.instantiateLevelParams di.levelParams lvls).beta args
+            return ← canonDefEqExprGo env keepBinderInfo (fuel - 1) unfolded
+      if c == ``OfNat.ofNat && args.size == 3 then
+        if let some val := tryUnfoldOfNat1Step env args[2]! then
+          return ← canonDefEqExprGo env keepBinderInfo (fuel - 1) val
+  if let .const c lvls := fn then
+    if c == ``OfNat.ofNat && args.size == 3 then
+      let lvls' ← lvls.mapM normLevel
+      let t' ← canonDefEqExprGo env keepBinderInfo fuel args[0]!
+      let n' ← canonDefEqExprGo env keepBinderInfo fuel args[1]!
+      let i' ← canonDefEqExprGo env keepBinderInfo fuel args[2]!
+      return mkAppN (.const c lvls') #[t', n', i']
+    let mask := instArgMask env c
+    let lvls' ← lvls.mapM normLevel
+    let mut args' : Array Expr := #[]
+    for h : i in [:args.size] do
+      let isInst := if h2 : i < mask.size then mask[i] else false
+      if isInst then
+        args' := args'.push canonTC
+      else
+        args' := args'.push (← canonDefEqExprGo env keepBinderInfo fuel args[i])
+    return mkAppN (.const c lvls') args'
+  match e0 with
+  | .sort lvl => return .sort (← normLevel lvl)
+  | .const c lvls => return .const c (← lvls.mapM normLevel)
+  | .app f a =>
+    return .app (← canonDefEqExprGo env keepBinderInfo fuel f)
+                (← canonDefEqExprGo env keepBinderInfo fuel a)
+  | .lam _ d b bi =>
+    return .lam `_ (← canonDefEqExprGo env keepBinderInfo fuel d)
+                   (← canonDefEqExprGo env keepBinderInfo fuel b)
+                   (if keepBinderInfo then bi else .default)
+  | .forallE _ d b bi =>
+    let d' ← canonDefEqExprGo env keepBinderInfo fuel d
+    let b' ← canonDefEqExprGo env keepBinderInfo fuel b
+    if keepBinderInfo then
+      let tag : Expr := match bi with
+        | .default => .const `_bi_exp []
+        | .implicit => .const `_bi_imp []
+        | .strictImplicit => .const `_bi_simp []
+        | .instImplicit => .const `_bi_inst []
+      return .forallE `_ (.app tag d') b' bi
+    else
+      return .forallE `_ d' b' (if bi == .instImplicit then .instImplicit else .default)
+  | .letE _ t v b _ =>
+    return .letE `_ (← canonDefEqExprGo env keepBinderInfo fuel t)
+                    (← canonDefEqExprGo env keepBinderInfo fuel v)
+                    (← canonDefEqExprGo env keepBinderInfo fuel b) false
+  | .proj s i inner =>
+    return .proj s i (← canonDefEqExprGo env keepBinderInfo fuel inner)
+  | _ => return e0
+
+private def canonDefEqType (env : Environment) (e : Expr) : Expr :=
+  (canonDefEqExprGo env true 14 e).run' #[]
+
+private def canonDefEqVal (env : Environment) (e : Expr) : Expr :=
+  (canonDefEqExprGo env false 14 e).run' #[]
+
+private partial def exprSize : Expr → Nat
+  | .app f a => 1 + exprSize f + exprSize a
+  | .lam _ d b _ => 1 + exprSize d + exprSize b
+  | .forallE _ d b _ => 1 + exprSize d + exprSize b
+  | .letE _ t v b _ => 1 + exprSize t + exprSize v + exprSize b
+  | .proj _ _ inner => 1 + exprSize inner
+  | .mdata _ inner => exprSize inner
+  | _ => 1
+
+private partial def countExplicitForallArityGo (env : Environment) (fuel : Nat) (x : Expr) (acc : Nat) : Nat :=
+  match x.consumeMData with
+  | .forallE _ _ b bi =>
+    countExplicitForallArityGo env fuel b (if bi == .default then acc + 1 else acc)
+  | x0 =>
+    if fuel > 0 then
+      if let .const c lvls := x0.getAppFn then
+        if isProjectAbbrev env c then
+          if let some (.defnInfo di) := env.find? c then
+            if di.levelParams.length == lvls.length then
+              countExplicitForallArityGo env (fuel - 1)
+                ((di.value.instantiateLevelParams di.levelParams lvls).beta x0.getAppArgs) acc
+            else acc
+          else acc
+        else acc
+      else acc
+    else acc
+
+private def countExplicitForallArity (env : Environment) (e : Expr) : Nat :=
+  countExplicitForallArityGo env 8 e 0
+
+private partial def stripForallsExpr (x : Expr) : Expr :=
+  match x.consumeMData with
+  | .forallE _ _ b _ => stripForallsExpr b
+  | y => y
+
+private partial def stripLamsExpr (x : Expr) : Expr :=
+  match x.consumeMData with
+  | .lam _ _ b _ => stripLamsExpr b
+  | y => y
+
+private def touchesAuditedCarrierOrRecursor (di : DefinitionVal) : Bool :=
+  let used := di.type.getUsedConstants ++ di.value.getUsedConstants
+  used.any fun u =>
+    u == ``Nat.brecOn || u == ``Nat.rec || u == ``Bool.casesOn ||
+    u == ``Char || u == ``List.rec ||
+    u == `AxiomaticCircuits.GF5 || u == `AxiomaticCircuits.GF5.casesOn ||
+    (let us := u.toString
+     us.startsWith "FieldLean.Core.UQuat" || us.startsWith "FieldLean.Core.UOct" ||
+     us.startsWith "FieldLean.Core.UJet2" || us.startsWith "FieldLean.Core.UDual" ||
+     us.startsWith "FieldLean.Core.UScatter2Port" || us.startsWith "FieldLean.Core.UGrothPair")
+
+private def isGF5UnaryOrBinaryOp (ty : Expr) : Bool :=
+  let gf5 := Expr.const `AxiomaticCircuits.GF5 []
+  match ty.consumeMData with
+  | .forallE _ d1 b1 .default =>
+    if d1.consumeMData != gf5 then false
+    else match b1.consumeMData with
+    | .const `AxiomaticCircuits.GF5 [] => true
+    | .forallE _ d2 b2 .default =>
+      d2.consumeMData == gf5 && b2.consumeMData == gf5
+    | _ => false
+  | _ => false
+
+private partial def extractNatLit (env : Environment) (fuel : Nat) (e : Expr) : Option Nat := do
+  if fuel == 0 then none
+  match e.consumeMData with
+  | .lit (.natVal k) => some k
+  | .const ``Nat.zero _ => some 0
+  | .app (.const ``Nat.succ _) a => return (← extractNatLit env (fuel - 1) a) + 1
+  | e0 =>
+    let fn := e0.getAppFn.consumeMData
+    let args := e0.getAppArgs
+    if let .const c _ := fn then
+      if c == ``OfNat.ofNat && args.size >= 2 then
+        extractNatLit env (fuel - 1) args[1]!
+      else if let some (.defnInfo di) := env.find? c then
+        extractNatLit env (fuel - 1) (di.value.beta args)
+      else none
+    else none
+
+private def isNatCastHelperName (cs : String) : Bool :=
+  (cs.splitOn "NatCast").length > 1 || (cs.splitOn "natCast").length > 1 ||
+  cs.endsWith "natF" || cs.endsWith "natScalar"
+
+private partial def evalFieldIntGo (env : Environment) (fuel : Nat) (e : Expr) :
+    StateM (Std.HashMap Expr (Option Int)) (Option Int) := do
+  if fuel == 0 then return none
+  let e0 := stripLamsExpr e
+  if let some cached := (← get)[e0]? then
+    return cached
+  let res : Option Int ← (do
+    match e0 with
+    | .lit (.natVal k) => return some (Int.ofNat k)
+    | .proj _ 0 inner => evalFieldIntGo env (fuel - 1) inner
+    | _ =>
+      let fn := e0.getAppFn.consumeMData
+      let args := e0.getAppArgs
+      let .const c _ := fn | return none
+      let cs := c.toString
+      if c == ``OfNat.ofNat && args.size == 3 then
+        evalFieldIntGo env (fuel - 1) args[2]!
+      else if cs.endsWith "OfNat.mk" && args.size >= 2 then
+        evalFieldIntGo env (fuel - 1) args[args.size - 1]!
+      else if cs.endsWith ".zero" || cs == "Zero.zero" || cs.endsWith ".z0" ||
+              cs == "Nat.zero" || cs == "Bool.false" then
+        return some 0
+      else if cs.endsWith ".one" || cs == "One.one" || cs.endsWith ".z1" || cs == "Bool.true" then
+        return some 1
+      else if cs.endsWith ".z2" then return some 2
+      else if cs.endsWith ".z3" then return some 3
+      else if cs.endsWith ".z4" then return some 4
+      else if cs == "Nat.succ" && args.size == 1 then
+        let some a ← evalFieldIntGo env (fuel - 1) args[0]! | return none
+        return some (a + 1)
+      else if cs == "Int.ofNat" && args.size == 1 then
+        evalFieldIntGo env (fuel - 1) args[0]!
+      else if cs == "Int.negSucc" && args.size == 1 then
+        let some a ← evalFieldIntGo env (fuel - 1) args[0]! | return none
+        return some (-(a + 1))
+      else if cs.endsWith "TropNat.fin" && args.size >= 1 then
+        evalFieldIntGo env (fuel - 1) args[args.size - 1]!
+      else if (cs.endsWith "ComplexExt.mk" || cs.endsWith "QuadExt.mk" || cs.endsWith "UDual.mk") &&
+              args.size >= 2 then
+        let some re ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+        let some im ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+        return if im == 0 then some re else none
+      else if cs.endsWith "UJet2.mk" && args.size >= 3 then
+        let some c0 ← evalFieldIntGo env (fuel - 1) args[args.size - 3]! | return none
+        let some c1 ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+        let some c2 ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+        return if c1 == 0 && c2 == 0 then some c0 else none
+      else if (cs == "HAdd.hAdd" || cs == "Add.add" || cs.endsWith ".add") && args.size >= 2 then
+        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+        let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+        return some (a + b)
+      else if (cs == "HMul.hMul" || cs == "Mul.mul" || cs.endsWith ".mul") && args.size >= 2 then
+        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+        let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+        return some (a * b)
+      else if (cs == "HSub.hSub" || cs == "Sub.sub" || cs.endsWith ".sub") && args.size >= 2 then
+        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+        let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+        return some (a - b)
+      else if (cs == "Neg.neg" || cs.endsWith ".neg") && args.size >= 1 then
+        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+        return some (-a)
+      else if isNatCastHelperName cs && args.size >= 1 then
+        if let some k := extractNatLit env 14 args[args.size - 1]! then
+          return some (Int.ofNat k)
+        else if let some (.defnInfo di) := env.find? c then
+          evalFieldIntGo env (fuel - 1) (di.value.beta args)
+        else
+          return none
+      else if let some (.defnInfo di) := env.find? c then
+        evalFieldIntGo env (fuel - 1) (di.value.beta args)
+      else
+        return none)
+  modify fun m => m.insert e0 res
+  return res
+
+private def evalFieldInt (env : Environment) (fuel : Nat) (e : Expr) : Option Int :=
+  (evalFieldIntGo env fuel e).run' {}
+
+private def stripOptionalSuitePrefix (s : String) : String :=
+  match s.splitOn "_" with
+  | p :: rest =>
+    if !rest.isEmpty && (p.startsWith "m" || p.startsWith "p" || p.startsWith "b" ||
+        p.startsWith "s" || p.startsWith "t" || p.startsWith "spec" ||
+        p.startsWith "lift" || p.startsWith "cross" || p == "ct") &&
+       p.toList.any Char.isDigit then
+      String.intercalate "_" rest
+    else s
+  | _ => s
+
+private def isDiscreteNonMathScalarType (ty : Expr) : Bool :=
+  let concl := stripForallsExpr ty
+  match concl.getAppFn.consumeMData with
+  | .const c _ =>
+    c == ``Nat || c == ``String || c == ``Bool || c == ``Char || c == ``UInt8 || c == ``UInt32
+  | _ => false
+
+private def isSpecialAngleOrRadicalConst (n : Name) (ty : Expr) : Bool :=
+  if isDiscreteNonMathScalarType ty then
+    false
+  else
+    let lastSeg := (shortName n).splitOn "." |>.getLastD (shortName n)
+    let base := stripOptionalSuitePrefix lastSeg
+    if base == "goldenPhi" || base == "sqrt2" || base == "sqrt3" || base == "sqrt5" then
+      true
+    else if base.startsWith "cos" || base.startsWith "sin" || base.startsWith "tan" then
+      let deg := base.drop 3
+      !deg.isEmpty && deg.all Char.isDigit
+    else
+      false
+
+private def reachesTarget (env : Environment) (start target : Name) (maxNodes : Nat := 10000) : Bool := Id.run do
+  if !(env.contains start) || !(env.contains target) then
+    return false
+  let mut visited : Std.HashSet Name := {}
+  let mut queue : Array Name := #[start]
+  let mut qIdx : Nat := 0
+  while qIdx < queue.size && visited.size < maxNodes do
+    let cur := queue[qIdx]!
+    qIdx := qIdx + 1
+    if cur == target then
+      return true
+    if !visited.contains cur then
+      visited := visited.insert cur
+      if let some ci := env.find? cur then
+        let deps := collectDirectDeps ci
+        for d in deps do
+          if isProjectModStr (getDeclModName env d) && !visited.contains d then
+            queue := queue.push d
+  return false
+
 private def isClosedArithTargetMod (env : Environment) (n : Name) : Bool :=
   let mn := getDeclModName env n
   mn == "FieldLean.All" || mn.startsWith "FieldLean.Synthesis." ||
     mn.startsWith "FieldLean.WeilJets." || mn.startsWith "FieldLean.Hardware.Specs."
-
-private def isLegacyDisjointWallExempt (n : Name) : Bool :=
-  let s := shortName n
-  if s.startsWith "field_lean_all_" || s.startsWith "b10_" then
-    true
-  else
-    match s.splitOn "_" with
-    | p :: _ :: _ =>
-      if p.startsWith "m" && p.length >= 2 then
-        match (p.drop 1).toNat? with
-        | some num => num >= 1 && num <= 192
-        | none => false
-      else false
-    | _ => false
 
 private def isCrossBridgeDecl (env : Environment) (n : Name) : Bool :=
   let sn := shortName n
@@ -761,6 +1111,7 @@ def main (args : List String) : IO UInt32 := do
   let mut publicDefs : Array (Name × ConstantInfo) := #[]
   let mut publicAll : Array (Name × ConstantInfo) := #[]
   let mut privateTheorems : Array (Name × ConstantInfo) := #[]
+  let mut privateDefs : Array (Name × ConstantInfo) := #[]
   let mut privateCount : Nat := 0
   let mut compilerAuxSkipped : Nat := 0
 
@@ -773,6 +1124,7 @@ def main (args : List String) : IO UInt32 := do
           privateCount := privateCount + 1
           match ci with
           | .thmInfo _ => privateTheorems := privateTheorems.push (n, ci)
+          | .defnInfo _ => privateDefs := privateDefs.push (n, ci)
           | _ => pure PUnit.unit
       if isPublicProjectDecl env n then
         if isCompilerAux n then
@@ -788,6 +1140,7 @@ def main (args : List String) : IO UInt32 := do
   publicDefs := publicDefs.qsort (fun a b => a.1.toString < b.1.toString)
   publicAll := publicAll.qsort (fun a b => a.1.toString < b.1.toString)
   privateTheorems := privateTheorems.qsort (fun a b => a.1.toString < b.1.toString)
+  privateDefs := privateDefs.qsort (fun a b => a.1.toString < b.1.toString)
 
   IO.println s!"Loaded project constants (all namespaces, public + private): {projectAllConstants.size} ({privateCount} private)"
   IO.println s!"Public user project constants: {publicAll.size} ({publicTheorems.size} theorems, {publicDefs.size} definitions; {compilerAuxSkipped} compiler-aux skipped)"
@@ -959,7 +1312,7 @@ def main (args : List String) : IO UInt32 := do
     let sn := shortName n
     if !isCompilerDupNoise n then
       let tKey := stripMeta ci.type
-      if (cfg.strictSemanticWalls || !isLegacyDisjointWallExempt n) && isDisjointConjWall tKey then
+      if isDisjointConjWall tKey then
         disjointConjWalls := disjointConjWalls.push sn
       if let some v := ci.value? then
         let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
@@ -971,8 +1324,9 @@ def main (args : List String) : IO UInt32 := do
         if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
-      byType := byType.insert tKey ((byType.getD tKey #[]).push n)
-      byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
+      let cKey := canonDefEqType env ci.type
+      byType := byType.insert cKey ((byType.getD cKey #[]).push n)
+      byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
     if let some pfx := extractTrackPrefix n then
       prefixSeen := prefixSeen.insert pfx
       if !(prefixCrossIn.contains pfx) then
@@ -986,7 +1340,7 @@ def main (args : List String) : IO UInt32 := do
         if isPropDef then
           if !isStructProjLike env n then
             let tKey := stripMeta ci.type
-            if (cfg.strictSemanticWalls || !isLegacyDisjointWallExempt n) && isDisjointConjWall tKey then
+            if isDisjointConjWall tKey then
               disjointConjWalls := disjointConjWalls.push sn
             if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
               pointerLedgerDecls := pointerLedgerDecls.push sn
@@ -997,8 +1351,9 @@ def main (args : List String) : IO UInt32 := do
             if hasTaut then tautologyConjs := tautologyConjs.push sn
             if hasClosedArith then closedArithConjs := closedArithConjs.push sn
             if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
-            byType := byType.insert tKey ((byType.getD tKey #[]).push n)
-            byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
+            let cKey := canonDefEqType env ci.type
+            byType := byType.insert cKey ((byType.getD cKey #[]).push n)
+            byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
         else
           if isNonPropDefPointerLedger v then
             pointerLedgerDecls := pointerLedgerDecls.push sn
@@ -1007,7 +1362,7 @@ def main (args : List String) : IO UInt32 := do
     let sn := s!"[priv]{shortName n}"
     if !isCompilerDupNoise n then
       let tKey := stripMeta ci.type
-      if (cfg.strictSemanticWalls || !isLegacyDisjointWallExempt n) && isDisjointConjWall tKey then
+      if isDisjointConjWall tKey then
         disjointConjWalls := disjointConjWalls.push sn
       if let some v := ci.value? then
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
@@ -1018,7 +1373,8 @@ def main (args : List String) : IO UInt32 := do
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
         if hasClosedArith then closedArithConjs := closedArithConjs.push sn
-      byTypeWithPriv := byTypeWithPriv.insert tKey ((byTypeWithPriv.getD tKey #[]).push n)
+      let cKey := canonDefEqType env ci.type
+      byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
 
   for (n, ci) in publicAll do
     let srcMod := modIdxOf n
@@ -1053,6 +1409,157 @@ def main (args : List String) : IO UInt32 := do
       zeroCrossEdgePrefixes := zeroCrossEdgePrefixes.push pfx
   zeroCrossEdgePrefixes := sortStrings zeroCrossEdgePrefixes
 
+  -- Hardened Gate 5b: Non-Prop carrier/recursive/GF5 def body deduplication, OfNat symbolic honesty,
+  -- shadowed concrete field/ring instances, special-angle & continuum analytic witness DAG, and dead Core imports
+  let mut sameModDefMap : Std.HashMap (String × Expr × Expr) (Array Name) := {}
+  let mut crossGf5DefMap : Std.HashMap (Expr × Expr) (Array Name) := {}
+  let mut ofNatTotalCount : Nat := 0
+  let mut ofNatVerifiedCount : Nat := 0
+  let mut ofNatViolations : Array String := #[]
+  let mut gf5NofInstances : Array String := #[]
+  let mut gf5RingCoreDefs : Array String := #[]
+  let mut modDirectCoreEdges : Std.HashMap String Nat := {}
+
+  for (n, ci) in projectAllConstants do
+    let mn := getDeclModName env n
+    if isProjectModStr mn && !isExtraCompilerAux n then
+      for u in collectDirectDeps ci do
+        if (getDeclModName env u).startsWith "FieldLean.Core." then
+          modDirectCoreEdges := modDirectCoreEdges.insert mn (modDirectCoreEdges.getD mn 0 + 1)
+
+  let allAuditedDefs := publicDefs ++ privateDefs
+  for (n, ci) in allAuditedDefs do
+    if !isExtraCompilerAux n && !isCompilerDupNoise n then
+      if let .defnInfo di := ci then
+        let mn := getDeclModName env n
+        let tagName := if isPrivateName n then s!"{mn}:[priv]{shortName n}" else s!"{mn}:{shortName n}"
+        let concl := stripForallsExpr di.type
+        -- (1) Symbolic OfNat honesty check across 100% of loaded OfNat instances
+        if let .const c _ := concl.getAppFn.consumeMData then
+          if c == ``OfNat && concl.getAppArgs.size == 2 then
+            ofNatTotalCount := ofNatTotalCount + 1
+            let tyArg := concl.getAppArgs[0]!
+            let tyStr := toString tyArg
+            match extractNatLit env 14 concl.getAppArgs[1]! with
+            | none =>
+              ofNatViolations := ofNatViolations.push s!"{tagName}: unresolved OfNat numeral index"
+            | some targetN =>
+              match evalFieldInt env 140 di.value with
+              | none =>
+                ofNatViolations := ofNatViolations.push s!"{tagName}: unresolved symbolic OfNat {targetN} body ({tyStr})"
+              | some actual =>
+                let target := Int.ofNat targetN
+                let isGF5 := (tyStr.splitOn "GF5").length > 1 || (tyStr.splitOn "ZMod5").length > 1
+                let isMod2 := (tyStr.splitOn "GF2").length > 1 || (tyStr.splitOn "Z2").length > 1 || tyStr == "Bool"
+                let isMod3 := (tyStr.splitOn "GF3").length > 1 || (tyStr.splitOn "Z3").length > 1
+                let isMod4 := (tyStr.splitOn "Z4").length > 1
+                let honest :=
+                  actual == target ||
+                  (isGF5 && actual.emod 5 == target.emod 5) ||
+                  (isMod2 && actual.emod 2 == target.emod 2) ||
+                  (isMod3 && actual.emod 3 == target.emod 3) ||
+                  (isMod4 && actual.emod 4 == target.emod 4)
+                if honest then
+                  ofNatVerifiedCount := ofNatVerifiedCount + 1
+                else
+                  ofNatViolations := ofNatViolations.push
+                    s!"{tagName}: OfNat {targetN} evaluates symbolically to {actual} ({tyStr})"
+          -- (2) Concrete GF5 NonOrderedField / CommRingCore shadowing check
+          if !isProjectAbbrev env n then
+            if c == `AxiomaticCircuits.NonOrderedField && concl.getAppArgs.size == 1 &&
+               concl.getAppArgs[0]!.consumeMData == .const `AxiomaticCircuits.GF5 [] then
+              gf5NofInstances := gf5NofInstances.push tagName
+            if c == `AxiomaticCircuits.m177_CommRingCore && concl.getAppArgs.size == 1 &&
+               concl.getAppArgs[0]!.consumeMData == .const `AxiomaticCircuits.GF5 [] then
+              gf5RingCoreDefs := gf5RingCoreDefs.push tagName
+        -- (3) Non-Prop carrier / recursive / discrete / GF5 def body deduplication
+        if !isStructProjLike env n && !isProjectAbbrev env n && !isPropositionExpr env [] di.type then
+          let ar := countExplicitForallArity env di.type
+          let sz := exprSize di.value
+          if !mn.startsWith "FieldLean.Hardware.Specs." && ar >= 1 && sz >= 10 &&
+             touchesAuditedCarrierOrRecursor di then
+            let tk := canonDefEqVal env di.type
+            let vk := canonDefEqVal env di.value
+            sameModDefMap := sameModDefMap.insert (mn, tk, vk) ((sameModDefMap.getD (mn, tk, vk) #[]).push n)
+          if isGF5UnaryOrBinaryOp di.type && !mn.startsWith "FieldLean.Core." then
+            let tk := canonDefEqVal env di.type
+            let vk := canonDefEqVal env di.value
+            crossGf5DefMap := crossGf5DefMap.insert (tk, vk) ((crossGf5DefMap.getD (tk, vk) #[]).push n)
+
+  let mut duplicateCarrierOrLocalDefs : Array (Array String) := #[]
+  for (_, grp) in sameModDefMap.toList do
+    if grp.size >= 2 then
+      let fmt := sortStrings (grp.map fun nm =>
+        let p := if isPrivateName nm then "[priv]" else ""
+        s!"{getDeclModName env nm}:{p}{shortName nm}")
+      duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.push fmt
+  for (_, grp) in crossGf5DefMap.toList do
+    if grp.size >= 2 then
+      let fmt := sortStrings (grp.map fun nm =>
+        let p := if isPrivateName nm then "[priv]" else ""
+        s!"{getDeclModName env nm}:{p}{shortName nm}")
+      duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.push fmt
+  duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.qsort (fun a b => a[0]! < b[0]!)
+  ofNatViolations := sortStrings ofNatViolations
+
+  let mut shadowedConcreteFields : Array String := #[]
+  if gf5NofInstances.size > 1 then
+    for x in sortStrings gf5NofInstances do
+      shadowedConcreteFields := shadowedConcreteFields.push s!"NonOrderedField GF5: {x}"
+  if gf5RingCoreDefs.size > 1 then
+    for x in sortStrings gf5RingCoreDefs do
+      shadowedConcreteFields := shadowedConcreteFields.push s!"m177_CommRingCore GF5: {x}"
+
+  let mut semanticBridgeViolations : Array String := #[]
+  if targetModNames.contains "FieldLean.All" then
+    let mut bridgedConsts : Std.HashSet Name := {}
+    for (_, ci) in projectAllConstants do
+      if let .thmInfo _ := ci then
+        let used := ci.type.getUsedConstants
+        if used.contains `AxiomaticCircuits.RealEquiv &&
+           (used.contains `AxiomaticCircuits.realCos ||
+            used.contains `AxiomaticCircuits.realSin ||
+            used.contains `AxiomaticCircuits.realSqrt) then
+          for u in used do
+            bridgedConsts := bridgedConsts.insert u
+    for (n, ci) in allAuditedDefs do
+      if !isExtraCompilerAux n && !isStructProjLike env n && !isPropositionExpr env [] ci.type then
+        if countExplicitForallArity env ci.type == 0 && isSpecialAngleOrRadicalConst n ci.type then
+          if !bridgedConsts.contains n then
+            semanticBridgeViolations := semanticBridgeViolations.push
+              s!"Unbridged 0-ary special-angle/radical constant {getDeclModName env n}:{shortName n}"
+    let lawReachChecks : List (Name × Name) :=
+      [ (`AxiomaticCircuits.uRealConvexBoltzmannExpLaw_witness, `AxiomaticCircuits.realExp)
+      , (`AxiomaticCircuits.realShockleyCurrent_is_diode, `AxiomaticCircuits.realExp)
+      , (`AxiomaticCircuits.uRealBrillouinTanhLaw_witness, `AxiomaticCircuits.realTanh)
+      , (`AxiomaticCircuits.uRealCosSinAdditionLaw_witness, `AxiomaticCircuits.realCos)
+      , (`AxiomaticCircuits.uRealCosSinAdditionLaw_witness, `AxiomaticCircuits.realSin)
+      , (`AxiomaticCircuits.realJosephsonTrigLaw_witness, `AxiomaticCircuits.realCos)
+      , (`AxiomaticCircuits.realJosephsonTrigLaw_witness, `AxiomaticCircuits.realSin)
+      , (`AxiomaticCircuits.uRealIntercalationGibbsLaw_witness, `AxiomaticCircuits.realLnPos)
+      , (`AxiomaticCircuits.uRealBertottiExcessLaw_witness, `AxiomaticCircuits.realSqrt)
+      ]
+    for (src, dst) in lawReachChecks do
+      if !reachesTarget env src dst then
+        semanticBridgeViolations := semanticBridgeViolations.push
+          s!"Continuum witness {shortName src} does not transitively reach analytic series {shortName dst}"
+  semanticBridgeViolations := sortStrings semanticBridgeViolations
+
+  let mut deadCoreImports : Array String := #[]
+  for h : i in [:env.header.moduleNames.size] do
+    let ms := env.header.moduleNames[i].toString
+    if isProjectModStr ms && ms != "FieldLean.All" && !ms.startsWith "FieldLean.Audit." then
+      let coreRefs := modDirectCoreEdges.getD ms 0
+      if h2 : i < env.header.moduleData.size then
+        let md := env.header.moduleData[i]
+        let importsCore := md.imports.any fun imp => imp.module.toString.startsWith "FieldLean.Core."
+        if importsCore && coreRefs == 0 then
+          deadCoreImports := deadCoreImports.push s!"{ms}: imports FieldLean.Core.* with 0 kernel constant references"
+      if (ms.startsWith "FieldLean.Synthesis." ||
+          (ms.startsWith "FieldLean.Hardware.Specs." && ms.endsWith "IrBase")) && coreRefs == 0 then
+        deadCoreImports := deadCoreImports.push s!"{ms}: missing live kernel constant reference to FieldLean.Core.*"
+  deadCoreImports := sortStrings deadCoreImports
+
   IO.println ""
   IO.println s!"[Pass 5: KernelAuditPass (Hardened)]"
   IO.println s!"  unusedPropHyps             : {unusedPropHyps.size}"
@@ -1065,6 +1572,11 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"  privateDuplicateTypeGroups : {privateDuplicateTypeGroups.size}"
   IO.println s!"  zeroCrossEdgePrefixes      : {zeroCrossEdgePrefixes.size}"
   IO.println s!"  pointerLedgerDecls         : {pointerLedgerDecls.size}"
+  IO.println s!"  duplicateCarrierOrLocalDefs: {duplicateCarrierOrLocalDefs.size}"
+  IO.println s!"  ofNatViolations            : {ofNatViolations.size} (verified {ofNatVerifiedCount}/{ofNatTotalCount})"
+  IO.println s!"  shadowedConcreteFields     : {shadowedConcreteFields.size}"
+  IO.println s!"  semanticBridgeViolations   : {semanticBridgeViolations.size}"
+  IO.println s!"  deadCoreImports            : {deadCoreImports.size}"
   for nm in unusedPropHyps.take (min cfg.maxListPrint 15) do
     IO.println s!"    [unusedPropHyp] {nm}"
   for nm in echoedHyps.take (min cfg.maxListPrint 15) do
@@ -1085,6 +1597,16 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"    [zeroCrossEdge] {pfx}"
   for nm in pointerLedgerDecls.take (min cfg.maxListPrint 15) do
     IO.println s!"    [pointerLedger] {nm}"
+  for grp in duplicateCarrierOrLocalDefs.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [defDupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
+  for v in ofNatViolations.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [ofNatViolation] {v}"
+  for v in shadowedConcreteFields.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [shadowedConcreteField] {v}"
+  for v in semanticBridgeViolations.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [semanticBridgeViolation] {v}"
+  for v in deadCoreImports.take (min cfg.maxListPrint 15) do
+    IO.println s!"    [deadCoreImport] {v}"
 
   if let some path := cfg.jsonPath then
     let carrierEntries := carrierSpecs.map fun (lbl, _) =>
@@ -1102,6 +1624,7 @@ def main (args : List String) : IO UInt32 := do
     let topOutEntries := topOut.map fun (nm, deg) =>
       s!"    \{\"name\": {jsonStr (shortName nm)}, \"out_degree\": {deg}}"
     let dupEntries := duplicateTypeGroups.map jsonStrArray
+    let defDupEntries := duplicateCarrierOrLocalDefs.map jsonStrArray
     let elapsedMs := (← IO.monoMsNow) - startMs
     let jsonHeader :=
       "{\n" ++
@@ -1163,6 +1686,13 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"private_duplicate_type_groups_count\": {privateDuplicateTypeGroups.size},\n" ++
       s!"    \"zero_cross_edge_prefixes_count\": {zeroCrossEdgePrefixes.size},\n" ++
       s!"    \"pointer_ledger_decls_count\": {pointerLedgerDecls.size},\n" ++
+      s!"    \"duplicate_carrier_or_local_defs_count\": {duplicateCarrierOrLocalDefs.size},\n" ++
+      s!"    \"ofnat_total_count\": {ofNatTotalCount},\n" ++
+      s!"    \"ofnat_verified_count\": {ofNatVerifiedCount},\n" ++
+      s!"    \"ofnat_violations_count\": {ofNatViolations.size},\n" ++
+      s!"    \"shadowed_concrete_fields_count\": {shadowedConcreteFields.size},\n" ++
+      s!"    \"semantic_bridge_violations_count\": {semanticBridgeViolations.size},\n" ++
+      s!"    \"dead_core_imports_count\": {deadCoreImports.size},\n" ++
       s!"    \"unused_prop_hyps\": {jsonStrArray unusedPropHyps},\n" ++
       s!"    \"echoed_hyps\": {jsonStrArray echoedHyps},\n" ++
       s!"    \"tautology_conjs\": {jsonStrArray tautologyConjs},\n" ++
@@ -1170,6 +1700,11 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"single_axiom_aliases\": {jsonStrArray singleAxiomAliases},\n" ++
       s!"    \"disjoint_conj_walls\": {jsonStrArray disjointConjWalls},\n" ++
       s!"    \"duplicate_type_groups\": [{String.intercalate ", " dupEntries.toList}],\n" ++
+      s!"    \"duplicate_carrier_or_local_defs\": [{String.intercalate ", " defDupEntries.toList}],\n" ++
+      s!"    \"ofnat_violations\": {jsonStrArray ofNatViolations},\n" ++
+      s!"    \"shadowed_concrete_fields\": {jsonStrArray shadowedConcreteFields},\n" ++
+      s!"    \"semantic_bridge_violations\": {jsonStrArray semanticBridgeViolations},\n" ++
+      s!"    \"dead_core_imports\": {jsonStrArray deadCoreImports},\n" ++
       s!"    \"zero_cross_edge_prefixes\": {jsonStrArray zeroCrossEdgePrefixes},\n" ++
       s!"    \"pointer_ledger_decls\": {jsonStrArray pointerLedgerDecls}\n" ++
       "  }\n}\n"
@@ -1181,13 +1716,13 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"Total elapsed: {endMs - startMs} ms"
   if !axiomViolations.isEmpty then
     return 1
-  let privDupFail := cfg.strictPrivateDups && !targetPrivateDuplicateTypeGroups.isEmpty
+  let privDupFail := cfg.strictPrivateDups && !privateDuplicateTypeGroups.isEmpty
   let wallFail := cfg.strictSemanticWalls && !disjointConjWalls.isEmpty
-  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !closedArithConjs.isEmpty || !singleAxiomAliases.isEmpty || wallFail || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail) then
+  if cfg.strictAudit && (!unusedPropHyps.isEmpty || !echoedHyps.isEmpty || !tautologyConjs.isEmpty || !closedArithConjs.isEmpty || !singleAxiomAliases.isEmpty || wallFail || !duplicateTypeGroups.isEmpty || !zeroCrossEdgePrefixes.isEmpty || !pointerLedgerDecls.isEmpty || privDupFail || !duplicateCarrierOrLocalDefs.isEmpty || !ofNatViolations.isEmpty || !shadowedConcreteFields.isEmpty || !semanticBridgeViolations.isEmpty || !deadCoreImports.isEmpty) then
     if privDupFail then
-      IO.println s!"  targetPrivateDuplicateTypeGroups : {targetPrivateDuplicateTypeGroups.size}"
-      for grp in targetPrivateDuplicateTypeGroups.take (min cfg.maxListPrint 15) do
-        IO.println s!"    [targetPrivDupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
+      IO.println s!"  privateDuplicateTypeGroups : {privateDuplicateTypeGroups.size}"
+      for grp in privateDuplicateTypeGroups.take (min cfg.maxListPrint 15) do
+        IO.println s!"    [privDupGroup:{grp.size}] {String.intercalate ", " grp.toList}"
     IO.println "FAIL (--strict-audit): Hardened kernel hygiene gate violations detected."
     return 1
   IO.println s!"PASS: 0 axioms across 100% of loaded project constants ({projectAllConstants.size} total: {publicAll.size} public user, {privateCount} private, all namespaces)."

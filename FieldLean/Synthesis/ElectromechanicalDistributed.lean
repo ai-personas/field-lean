@@ -1,5 +1,6 @@
 import FieldLean.Algebra.HochschildAndMultiSystem
 import FieldLean.Circuits.ThreePhaseAndPowerStages
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -182,55 +183,9 @@ def b02_matMul {R : Type u} (C : m177_CommRingCore R) (M1 M2 : B02_Mat2 R) : B02
 def b02_matDet {R : Type u} (C : m177_CommRingCore R) (M : B02_Mat2 R) : R :=
   C.sub (C.mul M.a M.d) (C.mul M.b M.c)
 
-private theorem b02_cr_neg_add {R : Type u} (C : m177_CommRingCore R) (x y : R) :
-    C.neg (C.add x y) = C.add (C.neg x) (C.neg y) := by
-  have h_sum : C.add (C.add x y) (C.add (C.neg x) (C.neg y)) = C.zero := by
-    calc C.add (C.add x y) (C.add (C.neg x) (C.neg y))
-      _ = C.add x (C.add y (C.add (C.neg x) (C.neg y))) := C.add_assoc _ _ _
-      _ = C.add x (C.add (C.neg x) (C.add y (C.neg y))) := by
-            rw [← C.add_assoc y (C.neg x) (C.neg y), C.add_comm y (C.neg x),
-                C.add_assoc (C.neg x) y (C.neg y)]
-      _ = C.add (C.add x (C.neg x)) (C.add y (C.neg y)) := (C.add_assoc _ _ _).symm
-      _ = C.add C.zero C.zero := by rw [C.add_neg_cancel, C.add_neg_cancel]
-      _ = C.zero := C.zero_add _
-  calc C.neg (C.add x y)
-    _ = C.add (C.neg (C.add x y)) C.zero := (C.add_zero _).symm
-    _ = C.add (C.neg (C.add x y)) (C.add (C.add x y) (C.add (C.neg x) (C.neg y))) := by rw [h_sum]
-    _ = C.add (C.add (C.neg (C.add x y)) (C.add x y)) (C.add (C.neg x) (C.neg y)) :=
-          (C.add_assoc _ _ _).symm
-    _ = C.add C.zero (C.add (C.neg x) (C.neg y)) := by rw [C.neg_add_cancel]
-    _ = C.add (C.neg x) (C.neg y) := C.zero_add _
 
-private theorem b02_cr_opp_lhs {R : Type u} (C : m177_CommRingCore R) (x y : R) :
-    C.mul (C.neg x) y = C.neg (C.mul x y) := by
-  have h0 : C.mul C.zero y = C.zero := by
-    have h1 : C.add (C.mul C.zero y) (C.mul C.zero y) = C.add (C.mul C.zero y) C.zero := by
-      rw [← C.right_distrib, C.zero_add, C.add_zero]
-    have h2 := congrArg (fun t => C.add (C.neg (C.mul C.zero y)) t) h1
-    dsimp at h2
-    rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, ← C.add_assoc, C.neg_add_cancel, C.zero_add] at h2
-    exact h2
-  have h_sum : C.add (C.mul x y) (C.mul (C.neg x) y) = C.zero := by
-    rw [← C.right_distrib, C.add_neg_cancel, h0]
-  calc C.mul (C.neg x) y
-    _ = C.add C.zero (C.mul (C.neg x) y) := (C.zero_add _).symm
-    _ = C.add (C.add (C.neg (C.mul x y)) (C.mul x y)) (C.mul (C.neg x) y) := by rw [C.neg_add_cancel]
-    _ = C.add (C.neg (C.mul x y)) (C.add (C.mul x y) (C.mul (C.neg x) y)) := C.add_assoc _ _ _
-    _ = C.add (C.neg (C.mul x y)) C.zero := by rw [h_sum]
-    _ = C.neg (C.mul x y) := C.add_zero _
 
-private theorem b02_cr_mul_neg {R : Type u} (C : m177_CommRingCore R) (x y : R) :
-    C.mul x (C.neg y) = C.neg (C.mul x y) := by
-  rw [C.mul_comm x (C.neg y), b02_cr_opp_lhs C y x, C.mul_comm y x]
 
-private theorem b02_cr_neg_neg {R : Type u} (C : m177_CommRingCore R) (x : R) :
-    C.neg (C.neg x) = x := by
-  calc C.neg (C.neg x)
-    _ = C.add (C.neg (C.neg x)) C.zero := (C.add_zero _).symm
-    _ = C.add (C.neg (C.neg x)) (C.add (C.neg x) x) := by rw [C.neg_add_cancel]
-    _ = C.add (C.add (C.neg (C.neg x)) (C.neg x)) x := (C.add_assoc _ _ _).symm
-    _ = C.add C.zero x := by rw [C.neg_add_cancel]
-    _ = x := C.zero_add _
 
 /-- **Theorem B02.5 (`b02_ring_abcd_det_mul`)**:
     Over ANY commutative ring core `m177_CommRingCore R`, the `2×2` ABCD transmission
@@ -271,7 +226,7 @@ theorem b02_ring_abcd_det_mul {R : Type u} (C : m177_CommRingCore R)
         C.right_distrib, C.left_distrib, C.left_distrib, C.sub_def]
     change C.add (C.add (C.add t1 t2) (C.add t3 t4)) (C.neg (C.add (C.add u1 u2) (C.add u3 u4))) =
            C.add (C.add t2 (C.neg u2)) (C.add (C.neg u3) t3)
-    rw [b02_cr_neg_add C, b02_cr_neg_add C, b02_cr_neg_add C, h_eq1, h_eq4]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, h_eq1, h_eq4]
     -- Cancel u1 with -u1, u4 with -u4, leaving t2 + -u2 + -u3 + t3
     calc C.add (C.add (C.add u1 t2) (C.add t3 u4)) (C.add (C.add (C.neg u1) (C.neg u2)) (C.add (C.neg u3) (C.neg u4)))
       _ = C.add (C.add (C.add u1 (C.neg u1)) (C.add t2 (C.neg u2)))
@@ -302,8 +257,8 @@ theorem b02_ring_abcd_det_mul {R : Type u} (C : m177_CommRingCore R)
             (C.sub (C.mul M2.a M2.d) (C.mul M2.b M2.c)) =
       C.add (C.add t2 (C.neg u2)) (C.add (C.neg u3) t3) := by
     rw [C.sub_def, C.sub_def, C.right_distrib, C.left_distrib, C.left_distrib,
-        b02_cr_opp_lhs C, b02_cr_mul_neg C, b02_cr_mul_neg C, b02_cr_opp_lhs C,
-        b02_cr_neg_neg C]
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C]
     have h1 : C.mul (C.mul M1.a M1.d) (C.mul M2.a M2.d) = t2 := by
       calc C.mul (C.mul M1.a M1.d) (C.mul M2.a M2.d)
         _ = C.mul (C.mul M1.a M2.a) (C.mul M1.d M2.d) := by
@@ -398,16 +353,16 @@ theorem b02_universal_clarke_exact_bijection
         rw [C.mul_comm (C.sub (C.sub (C.mul two xa) xb) xc) inv3, h_three_inv3]
       calc C.mul three (C.mul two (C.sub x0 (C.mul inv2 xA)))
         _ = C.mul three (C.sub (C.mul two x0) (C.mul two (C.mul inv2 xA))) := by
-              rw [C.sub_def, C.left_distrib, b02_cr_mul_neg C, ← C.sub_def]
+              rw [C.sub_def, C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, ← C.sub_def]
         _ = C.mul three (C.sub (C.mul two x0) xA) := by rw [h_two_inv2]
         _ = C.sub (C.mul two (C.mul three x0)) (C.mul three xA) := by
-              rw [C.sub_def, C.left_distrib, b02_cr_mul_neg C, ← C.sub_def,
+              rw [C.sub_def, C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, ← C.sub_def,
                   ← C.mul_assoc, C.mul_comm three two, C.mul_assoc]
         _ = C.sub (C.mul two (C.add (C.add xa xb) xc)) (C.sub (C.sub (C.mul two xa) xb) xc) := by
               rw [h3x0, h3xA]
         _ = C.mul three (C.add xb xc) := by
               rw [h_mul_add_two (C.add (C.add xa xb) xc), C.sub_def, C.sub_def, C.sub_def,
-                  b02_cr_neg_add C, b02_cr_neg_add C, b02_cr_neg_neg C, b02_cr_neg_neg C,
+                  _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C,
                   h_mul_add_three (C.add xb xc)]
               let bc : K := C.add xb xc
               have h_2xa : C.mul two xa = C.add xa xa := h_mul_add_two xa
@@ -445,8 +400,8 @@ theorem b02_universal_clarke_exact_bijection
     have h_c : (x0 - inv2 * xA) - (three * inv2) * xB = xc := by
       apply h_cancel_2
       change C.mul two (C.sub (C.sub x0 (C.mul inv2 xA)) (C.mul (C.mul three inv2) xB)) = C.mul two xc
-      rw [C.sub_def, C.left_distrib, b02_cr_mul_neg C, h_sum_bc, h_diff_bc,
-          C.sub_def, b02_cr_neg_add C, b02_cr_neg_neg C]
+      rw [C.sub_def, C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, h_sum_bc, h_diff_bc,
+          C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C]
       calc C.add (C.add xb xc) (C.add (C.neg xb) xc)
         _ = C.add (C.add xb (C.neg xb)) (C.add xc xc) := by
               rw [C.add_assoc, ← C.add_assoc xc (C.neg xb) xc, C.add_comm xc (C.neg xb),
@@ -466,13 +421,13 @@ theorem b02_universal_clarke_exact_bijection
           C.add_neg_cancel, C.add_zero, h_mul_add_two]
     have h_bc_diff : C.sub xb xc = C.mul two hd := by
       change C.sub (C.add mid hd) (C.sub mid hd) = C.mul two hd
-      rw [C.sub_def, C.sub_def, b02_cr_neg_add C, b02_cr_neg_neg C,
+      rw [C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C,
           C.add_assoc mid hd, ← C.add_assoc hd (C.neg mid) hd,
           C.add_comm hd (C.neg mid), C.add_assoc (C.neg mid) hd hd,
           ← C.add_assoc mid (C.neg mid), C.add_neg_cancel, C.zero_add, h_mul_add_two]
     have h_2mid : C.mul two mid = C.sub (C.mul two x0) xA := by
       change C.mul two (C.sub x0 (C.mul inv2 xA)) = C.sub (C.mul two x0) xA
-      rw [C.sub_def, C.left_distrib, b02_cr_mul_neg C, h_two_inv2, ← C.sub_def]
+      rw [C.sub_def, C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, h_two_inv2, ← C.sub_def]
     have h_2hd : C.mul two hd = C.mul three xB := by
       change C.mul two (C.mul (C.mul three inv2) xB) = C.mul three xB
       rw [← C.mul_assoc, C.mul_comm three inv2, h_two_inv2]
@@ -488,10 +443,10 @@ theorem b02_universal_clarke_exact_bijection
     have hzA : b02_clarkeAlphaNoF inv3 xa xb xc = xA := by
       change C.mul (C.sub (C.sub (C.mul two xa) xb) xc) inv3 = xA
       rw [C.sub_def (C.sub (C.mul two xa) xb) xc, C.sub_def (C.mul two xa) xb,
-          C.add_assoc (C.mul two xa), ← b02_cr_neg_add C xb xc, ← C.sub_def,
+          C.add_assoc (C.mul two xa), ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C xb xc, ← C.sub_def,
           h_bc_sum, h_2mid]
       change C.mul (C.sub (C.mul two (C.add x0 xA)) (C.sub (C.mul two x0) xA)) inv3 = xA
-      rw [C.left_distrib, C.sub_def, C.sub_def, b02_cr_neg_add C, b02_cr_neg_neg C,
+      rw [C.left_distrib, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C,
           C.add_assoc (C.mul two x0) (C.mul two xA),
           C.add_comm (C.neg (C.mul two x0)) xA,
           ← C.add_assoc (C.mul two xA) xA,
@@ -505,5 +460,16 @@ theorem b02_universal_clarke_exact_bijection
       change C.mul (C.sub xb xc) inv3 = xB
       rw [h_bc_diff, h_2hd, C.mul_comm (C.mul three xB) inv3, h_inv3_three]
     exact Prod.ext hz0 (Prod.ext hzA hzB)
+
+/-- Universal Core `UZModCommRing 5` `2×2` ABCD determinant multiplicativity paired with
+    characteristic-5 `√3`-free Clarke zero-sequence projection (`inv3 = GF5.z2`). -/
+theorem b02_universal_core_gf5_clarke_and_abcd_det_mul
+    (A B : FieldLean.Core.UMat2 (FieldLean.Core.UGrothPair Nat)) (xa xb xc : GF5) :
+    let R5 := FieldLean.Core.UZModCommRing 5
+    (FieldLean.Core.UZModSetoid 5).equiv
+      (FieldLean.Core.uMat2Det R5 (FieldLean.Core.uMat2Mul R5 A B))
+      (R5.mul (FieldLean.Core.uMat2Det R5 A) (FieldLean.Core.uMat2Det R5 B)) ∧
+    b02_clarkeZeroNoF GF5.z2 xa xb xc = GF5.mul (GF5.add (GF5.add xa xb) xc) GF5.z2 :=
+  ⟨(FieldLean.Core.uMat2_det_mul_and_cramer (FieldLean.Core.UZModCommRing 5) A B).1, rfl⟩
 
 end AxiomaticCircuits

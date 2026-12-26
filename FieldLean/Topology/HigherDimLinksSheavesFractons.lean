@@ -63,65 +63,13 @@ Axioms: ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
 
 section M191_Track_01_t01_non_orientable
 
-private theorem t01_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R)
-    (a b c : R) (h : C.add a b = C.add a c) : b = c :=
-  calc b
-    _ = C.add C.zero b := (C.zero_add b).symm
-    _ = C.add (C.add (C.neg a) a) b := by rw [C.neg_add_cancel a]
-    _ = C.add (C.neg a) (C.add a b) := C.add_assoc (C.neg a) a b
-    _ = C.add (C.neg a) (C.add a c) := by rw [h]
-    _ = C.add (C.add (C.neg a) a) c := (C.add_assoc (C.neg a) a c).symm
-    _ = C.add C.zero c := by rw [C.neg_add_cancel a]
-    _ = c := C.zero_add c
 
-private theorem t01_ring_neg_zero {R : Type u} (C : m177_CommRingCore R) :
-    C.neg C.zero = C.zero :=
-  t01_ring_add_left_cancel C C.zero (C.neg C.zero) C.zero
-    (calc C.add C.zero (C.neg C.zero)
-      _ = C.zero := C.add_neg_cancel C.zero
-      _ = C.add C.zero C.zero := (C.zero_add C.zero).symm)
 
-private theorem t01_ring_neg_invol {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a :=
-  t01_ring_add_left_cancel C (C.neg a) (C.neg (C.neg a)) a
-    (calc C.add (C.neg a) (C.neg (C.neg a))
-      _ = C.zero := C.add_neg_cancel (C.neg a)
-      _ = C.add (C.neg a) a := (C.neg_add_cancel a).symm)
 
-private theorem t01_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) :=
-  t01_ring_add_left_cancel C (C.add a b) (C.neg (C.add a b)) (C.add (C.neg a) (C.neg b))
-    (calc C.add (C.add a b) (C.neg (C.add a b))
-      _ = C.zero := C.add_neg_cancel (C.add a b)
-      _ = C.add a (C.neg a) := (C.add_neg_cancel a).symm
-      _ = C.add a (C.add C.zero (C.neg a)) := by rw [C.zero_add (C.neg a)]
-      _ = C.add a (C.add (C.add b (C.neg b)) (C.neg a)) := by rw [C.add_neg_cancel b]
-      _ = C.add a (C.add b (C.add (C.neg b) (C.neg a))) := by rw [C.add_assoc b (C.neg b) (C.neg a)]
-      _ = C.add a (C.add b (C.add (C.neg a) (C.neg b))) := by rw [C.add_comm (C.neg b) (C.neg a)]
-      _ = C.add (C.add a b) (C.add (C.neg a) (C.neg b)) := (C.add_assoc a b (C.add (C.neg a) (C.neg b))).symm)
 
-private theorem t01_ring_add_right_comm {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.add (C.add a b) c = C.add (C.add a c) b :=
-  calc C.add (C.add a b) c
-    _ = C.add a (C.add b c) := C.add_assoc a b c
-    _ = C.add a (C.add c b) := by rw [C.add_comm b c]
-    _ = C.add (C.add a c) b := (C.add_assoc a c b).symm
 
-private theorem t01_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero :=
-  t01_ring_add_left_cancel C (C.mul a C.zero) (C.mul a C.zero) C.zero
-    (calc C.add (C.mul a C.zero) (C.mul a C.zero)
-      _ = C.mul a (C.add C.zero C.zero) := (C.left_distrib a C.zero C.zero).symm
-      _ = C.mul a C.zero := by rw [C.zero_add C.zero]
-      _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm)
 
-private theorem t01_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm C.zero a]
-  exact t01_ring_mul_zero C a
 
-private theorem t01_ring_cancel_pair {R : Type u} (C : m177_CommRingCore R) (x : R) :
-    C.add x (C.neg x) = C.zero := C.add_neg_cancel x
 
 theorem t01_ring_tri_d1_d0 {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.add (C.add (C.sub b a) (C.sub c b)) (C.sub a c) = C.zero := by
@@ -132,7 +80,7 @@ theorem t01_ring_tri_d1_d0 {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     _ = C.add (C.add (C.add (C.add b (C.neg a)) (C.neg b)) c) (C.add a (C.neg c)) := by
           rw [← C.add_assoc (C.add b (C.neg a)) (C.neg b) c]
     _ = C.add (C.add (C.add (C.add b (C.neg b)) (C.neg a)) c) (C.add a (C.neg c)) := by
-          rw [t01_ring_add_right_comm C b (C.neg a) (C.neg b)]
+          rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm C b (C.neg a) (C.neg b)]
     _ = C.add (C.add (C.add C.zero (C.neg a)) c) (C.add a (C.neg c)) := by
           rw [C.add_neg_cancel b]
     _ = C.add (C.add (C.neg a) c) (C.add a (C.neg c)) := by
@@ -140,17 +88,13 @@ theorem t01_ring_tri_d1_d0 {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     _ = C.add (C.add (C.add (C.neg a) c) a) (C.neg c) := by
           rw [← C.add_assoc (C.add (C.neg a) c) a (C.neg c)]
     _ = C.add (C.add (C.add (C.neg a) a) c) (C.neg c) := by
-          rw [t01_ring_add_right_comm C (C.neg a) c a]
+          rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm C (C.neg a) c a]
     _ = C.add (C.add C.zero c) (C.neg c) := by
           rw [C.neg_add_cancel a]
     _ = C.add c (C.neg c) := by
           rw [C.zero_add c]
     _ = C.zero := C.add_neg_cancel c
 
-private theorem t01_ring_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.sub a b) = C.sub b a := by
-  rw [C.sub_def a b, C.sub_def b a, t01_ring_neg_add C a (C.neg b), t01_ring_neg_invol C b,
-      C.add_comm (C.neg a) b]
 
 theorem t01_ring_two_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul (C.add C.one C.one) a = C.add a a := by
@@ -159,21 +103,21 @@ theorem t01_ring_two_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
 theorem t01_ring_neg_two_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
     C.mul (C.neg (C.add C.one C.one)) a = C.add (C.neg a) (C.neg a) := by
   calc C.mul (C.neg (C.add C.one C.one)) a
-    _ = C.mul (C.add (C.neg C.one) (C.neg C.one)) a := by rw [t01_ring_neg_add C C.one C.one]
+    _ = C.mul (C.add (C.neg C.one) (C.neg C.one)) a := by rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C C.one C.one]
     _ = C.add (C.mul (C.neg C.one) a) (C.mul (C.neg C.one) a) := C.right_distrib _ _ _
     _ = C.add (C.neg a) (C.neg a) := by
           have hneg : C.mul (C.neg C.one) a = C.neg a :=
-            t01_ring_add_left_cancel C a (C.mul (C.neg C.one) a) (C.neg a)
+            (fun {_dx0} _dx1 _dx2 _dx3 _dx4 _dx5 => @_root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) C a (C.mul (C.neg C.one) a) (C.neg a)
               (calc C.add a (C.mul (C.neg C.one) a)
                 _ = C.add (C.mul C.one a) (C.mul (C.neg C.one) a) := by rw [C.one_mul a]
                 _ = C.mul (C.add C.one (C.neg C.one)) a := (C.right_distrib _ _ _).symm
                 _ = C.mul C.zero a := by rw [C.add_neg_cancel C.one]
-                _ = C.zero := t01_ring_zero_mul C a
+                _ = C.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C a
                 _ = C.add a (C.neg a) := (C.add_neg_cancel a).symm)
           rw [hneg]
 
 -- Helper: cancel opposite terms in a sum of two 3-term chains
-private theorem t01_ring_cancel_mid {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem shared_333_ring_cancel_mid {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     C.add (C.add a b) (C.add (C.neg b) c) = C.add a c :=
   calc C.add (C.add a b) (C.add (C.neg b) c)
     _ = C.add (C.add (C.add a b) (C.neg b)) c := (C.add_assoc _ _ _).symm
@@ -189,14 +133,6 @@ theorem t01_ring_cancel_neg_mid {R : Type u} (C : m177_CommRingCore R) (a b c : 
     _ = C.add (C.add a C.zero) c := by rw [C.neg_add_cancel b]
     _ = C.add a c := by rw [C.add_zero a]
 
-private theorem t01_ring_add_swap_inner {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
-    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) :=
-  calc C.add (C.add a b) (C.add c d)
-    _ = C.add a (C.add b (C.add c d)) := C.add_assoc a b (C.add c d)
-    _ = C.add a (C.add (C.add b c) d) := by rw [← C.add_assoc b c d]
-    _ = C.add a (C.add (C.add c b) d) := by rw [C.add_comm b c]
-    _ = C.add a (C.add c (C.add b d)) := by rw [C.add_assoc c b d]
-    _ = C.add (C.add a c) (C.add b d) := (C.add_assoc a c (C.add b d)).symm
 
 -- ----------------------------------------------------------------------------
 -- Section 1: Explicit 2D Simplicial Cell Complex of RP² (K₆ Hemi-Icosahedron)
@@ -264,43 +200,43 @@ theorem t01_rp2_d1_d0_zero {R : Type u} (C : m177_CommRingCore R)
   cases f with
   | f012 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v2) (phi .v0)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v2) (phi .v0)]
       exact t01_ring_tri_d1_d0 C (phi .v0) (phi .v1) (phi .v2)
   | f023 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v3) (phi .v0)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v3) (phi .v0)]
       exact t01_ring_tri_d1_d0 C (phi .v0) (phi .v2) (phi .v3)
   | f034 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v4) (phi .v0)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v4) (phi .v0)]
       exact t01_ring_tri_d1_d0 C (phi .v0) (phi .v3) (phi .v4)
   | f045 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v5) (phi .v0)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v5) (phi .v0)]
       exact t01_ring_tri_d1_d0 C (phi .v0) (phi .v4) (phi .v5)
   | f051 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v5) (phi .v1), t01_ring_neg_sub C (phi .v1) (phi .v0)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v5) (phi .v1), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v1) (phi .v0)]
       exact t01_ring_tri_d1_d0 C (phi .v0) (phi .v5) (phi .v1)
   | f214 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v2) (phi .v1), t01_ring_neg_sub C (phi .v4) (phi .v2)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v2) (phi .v1), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v4) (phi .v2)]
       exact t01_ring_tri_d1_d0 C (phi .v2) (phi .v1) (phi .v4)
   | f325 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v3) (phi .v2), t01_ring_neg_sub C (phi .v5) (phi .v3)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v3) (phi .v2), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v5) (phi .v3)]
       exact t01_ring_tri_d1_d0 C (phi .v3) (phi .v2) (phi .v5)
   | f431 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v4) (phi .v3), t01_ring_neg_sub C (phi .v3) (phi .v1)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v4) (phi .v3), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v3) (phi .v1)]
       exact t01_ring_tri_d1_d0 C (phi .v4) (phi .v3) (phi .v1)
   | f542 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v5) (phi .v4), t01_ring_neg_sub C (phi .v4) (phi .v2)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v5) (phi .v4), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v4) (phi .v2)]
       exact t01_ring_tri_d1_d0 C (phi .v5) (phi .v4) (phi .v2)
   | f153 =>
       dsimp [t01_rp2D1, t01_rp2D0]
-      rw [t01_ring_neg_sub C (phi .v5) (phi .v3), t01_ring_neg_sub C (phi .v3) (phi .v1)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v5) (phi .v3), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v3) (phi .v1)]
       exact t01_ring_tri_d1_d0 C (phi .v1) (phi .v5) (phi .v3)
 
 -- ----------------------------------------------------------------------------
@@ -372,7 +308,7 @@ theorem t01_rp2_cap_sum {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge 
     _ = C.add (C.add (C.add (C.add (C.add (C.add (A .e12) (A .e23)) (A .e34)) (A .e45)) (A .e01)) (C.neg (A .e15))) (C.neg (A .e01)) := by
           rw [C.add_comm (A .e01)]
     _ = C.add (C.add (C.add (C.add (C.add (C.add (A .e12) (A .e23)) (A .e34)) (A .e45)) (C.neg (A .e15))) (A .e01)) (C.neg (A .e01)) := by
-          rw [t01_ring_add_right_comm C _ (A .e01) (C.neg (A .e15))]
+          rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm C _ (A .e01) (C.neg (A .e15))]
     _ = C.add (C.add (C.add (C.add (C.add (A .e12) (A .e23)) (A .e34)) (A .e45)) (C.neg (A .e15))) (C.add (A .e01) (C.neg (A .e01))) := by
           rw [C.add_assoc]
     _ = C.add (C.add (C.add (C.add (A .e12) (A .e23)) (A .e34)) (A .e45)) (C.neg (A .e15)) := by
@@ -387,7 +323,7 @@ theorem t01_ring_cancel_pentagon {R : Type u} (C : m177_CommRingCore R)
   have hnegP : C.neg P =
       C.add (C.add (C.add (C.add (C.neg p1) (C.neg p2)) (C.neg p3)) (C.neg p4)) (C.neg p5) := by
     dsimp [P]
-    rw [t01_ring_neg_add C, t01_ring_neg_add C, t01_ring_neg_add C, t01_ring_neg_add C]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C]
   rw [← hnegP]
   calc C.add P (C.add (C.neg P) q)
     _ = C.add (C.add P (C.neg P)) q := (C.add_assoc P (C.neg P) q).symm
@@ -419,10 +355,10 @@ theorem t01_rp2_band_sum {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge
       C.add (C.add (C.add (C.add (C.add a1 a2) a3) a4) a5)
             (C.add (C.add (C.add (C.add (C.add b1 b2) (C.add b3 b4)) (C.add b5 b1))
                           (C.add b2 b3)) (C.add b4 b5)) := by
-    rw [t01_ring_add_swap_inner C a1 (C.add b1 b2) a2 (C.add b3 b4)]
-    rw [t01_ring_add_swap_inner C (C.add a1 a2) (C.add (C.add b1 b2) (C.add b3 b4)) a3 (C.add b5 b1)]
-    rw [t01_ring_add_swap_inner C (C.add (C.add a1 a2) a3) _ a4 (C.add b2 b3)]
-    rw [t01_ring_add_swap_inner C (C.add (C.add (C.add a1 a2) a3) a4) _ a5 (C.add b4 b5)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C a1 (C.add b1 b2) a2 (C.add b3 b4)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.add a1 a2) (C.add (C.add b1 b2) (C.add b3 b4)) a3 (C.add b5 b1)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.add (C.add a1 a2) a3) _ a4 (C.add b2 b3)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.add (C.add (C.add a1 a2) a3) a4) _ a5 (C.add b4 b5)]
   have step2 :
       C.add (C.add (C.add (C.add (C.add b1 b2) (C.add b3 b4)) (C.add b5 b1))
                    (C.add b2 b3)) (C.add b4 b5) =
@@ -451,7 +387,7 @@ theorem t01_rp2_band_sum {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge
          C.add (C.add (C.add (C.add (C.add a1 a2) a3) a4) (C.neg (C.neg a5)))
                (C.add (C.add (C.add (C.add (C.add b1 b2) b3) b4) b5)
                       (C.add (C.add (C.add (C.add b1 b2) b3) b4) b5))
-  rw [hf1, hf2, hf3, hf4, hf5, step1, step2, t01_ring_neg_invol C a5]
+  rw [hf1, hf2, hf3, hf4, hf5, step1, step2, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C a5]
 
 -- THEOREM 2: Orientation-Parity Torsion Anomaly on RP²
 -- Summing ALL 10 oriented RP² face curls does NOT telescope to 0;
@@ -503,11 +439,11 @@ theorem t01_ring_quad_d1_d0 {R : Type u} (C : m177_CommRingCore R) (p q r s : R)
     C.add (C.add (C.sub q p) (C.sub r q)) (C.add (C.sub s r) (C.sub p s)) = C.zero := by
   have h1 : C.add (C.sub q p) (C.sub r q) = C.sub r p := by
     rw [C.sub_def q p, C.sub_def r q, C.sub_def r p, C.add_comm q (C.neg p), C.add_comm r (C.neg q),
-        t01_ring_cancel_mid C (C.neg p) q r, C.add_comm (C.neg p) r]
+        _root_.AxiomaticCircuits.shared_333_ring_cancel_mid C (C.neg p) q r, C.add_comm (C.neg p) r]
   have h2 : C.add (C.sub s r) (C.sub p s) = C.sub p r := by
     rw [C.sub_def s r, C.sub_def p s, C.sub_def p r, C.add_comm s (C.neg r), C.add_comm p (C.neg s),
-        t01_ring_cancel_mid C (C.neg r) s p, C.add_comm (C.neg r) p]
-  rw [h1, h2, ← t01_ring_neg_sub C r p, C.add_neg_cancel]
+        _root_.AxiomaticCircuits.shared_333_ring_cancel_mid C (C.neg r) s p, C.add_comm (C.neg r) p]
+  rw [h1, h2, ← _root_.AxiomaticCircuits.lift01_ring_neg_sub C r p, C.add_neg_cancel]
 
 theorem t01_kb_d1_d0_zero {R : Type u} (C : m177_CommRingCore R)
     (phi : t01_KBVert → R) (f : t01_KBFace) :
@@ -515,21 +451,21 @@ theorem t01_kb_d1_d0_zero {R : Type u} (C : m177_CommRingCore R)
   cases f with
   | f00 =>
       dsimp [t01_kbD1, t01_kbD0]
-      rw [t01_ring_neg_sub C (phi .v11) (phi .v01), t01_ring_neg_sub C (phi .v01) (phi .v00)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v11) (phi .v01), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v01) (phi .v00)]
       exact t01_ring_quad_d1_d0 C (phi .v00) (phi .v10) (phi .v11) (phi .v01)
   | f10 =>
       dsimp [t01_kbD1, t01_kbD0]
-      rw [t01_ring_neg_sub C (phi .v00) (phi .v01), t01_ring_neg_sub C (phi .v01) (phi .v11),
-          t01_ring_neg_sub C (phi .v11) (phi .v10)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v00) (phi .v01), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v01) (phi .v11),
+          _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v11) (phi .v10)]
       exact t01_ring_quad_d1_d0 C (phi .v10) (phi .v00) (phi .v01) (phi .v11)
   | f01 =>
       dsimp [t01_kbD1, t01_kbD0]
-      rw [t01_ring_neg_sub C (phi .v10) (phi .v00), t01_ring_neg_sub C (phi .v00) (phi .v01)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v10) (phi .v00), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v00) (phi .v01)]
       exact t01_ring_quad_d1_d0 C (phi .v01) (phi .v11) (phi .v10) (phi .v00)
   | f11 =>
       dsimp [t01_kbD1, t01_kbD0]
-      rw [t01_ring_neg_sub C (phi .v01) (phi .v00), t01_ring_neg_sub C (phi .v00) (phi .v10),
-          t01_ring_neg_sub C (phi .v10) (phi .v11)]
+      rw [_root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v01) (phi .v00), _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v00) (phi .v10),
+          _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v10) (phi .v11)]
       exact t01_ring_quad_d1_d0 C (phi .v11) (phi .v01) (phi .v00) (phi .v10)
 
 def t01_kbTotalCurl {R : Type u} (C : m177_CommRingCore R) (A : t01_KBEdge → R) : R :=
@@ -545,33 +481,33 @@ theorem t01_kb_total_curl_torsion {R : Type u} (C : m177_CommRingCore R)
       C.add (C.add (C.add (A .a0) (A .c0)) (C.add (C.neg (A .m0)) (C.neg (A .b0))))
             (C.add (C.add (A .m0) (A .c1)) (C.add (C.neg (A .a0)) (C.neg (A .b1)))) =
       C.add (C.add (A .c0) (A .c1)) (C.add (C.neg (A .b0)) (C.neg (A .b1))) := by
-    rw [t01_ring_add_swap_inner C (C.add (A .a0) (A .c0)) (C.add (C.neg (A .m0)) (C.neg (A .b0)))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.add (A .a0) (A .c0)) (C.add (C.neg (A .m0)) (C.neg (A .b0)))
           (C.add (A .m0) (A .c1)) (C.add (C.neg (A .a0)) (C.neg (A .b1)))]
     have ha : C.add (C.add (A .a0) (A .c0)) (C.add (A .m0) (A .c1)) =
               C.add (C.add (A .a0) (A .m0)) (C.add (A .c0) (A .c1)) :=
-      t01_ring_add_swap_inner C (A .a0) (A .c0) (A .m0) (A .c1)
+      _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (A .a0) (A .c0) (A .m0) (A .c1)
     have hb : C.add (C.add (C.neg (A .m0)) (C.neg (A .b0))) (C.add (C.neg (A .a0)) (C.neg (A .b1))) =
               C.add (C.add (C.neg (A .a0)) (C.neg (A .m0))) (C.add (C.neg (A .b0)) (C.neg (A .b1))) := by
-      rw [t01_ring_add_swap_inner C, C.add_comm (C.neg (A .m0)) (C.neg (A .a0))]
-    rw [ha, hb, t01_ring_add_swap_inner C, ← t01_ring_neg_add C (A .a0) (A .m0),
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C, C.add_comm (C.neg (A .m0)) (C.neg (A .a0))]
+    rw [ha, hb, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C (A .a0) (A .m0),
         C.add_neg_cancel, C.zero_add]
   have hcol1 :
       C.add (C.add (C.add (A .a1) (C.neg (A .b1))) (C.add (C.neg (A .m1)) (C.neg (A .c0))))
             (C.add (C.add (A .m1) (C.neg (A .b0))) (C.add (C.neg (A .a1)) (C.neg (A .c1)))) =
       C.add (C.add (C.neg (A .c0)) (C.neg (A .c1))) (C.add (C.neg (A .b0)) (C.neg (A .b1))) := by
-    rw [t01_ring_add_swap_inner C (C.add (A .a1) (C.neg (A .b1))) (C.add (C.neg (A .m1)) (C.neg (A .c0)))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.add (A .a1) (C.neg (A .b1))) (C.add (C.neg (A .m1)) (C.neg (A .c0)))
           (C.add (A .m1) (C.neg (A .b0))) (C.add (C.neg (A .a1)) (C.neg (A .c1)))]
     have ha : C.add (C.add (A .a1) (C.neg (A .b1))) (C.add (A .m1) (C.neg (A .b0))) =
               C.add (C.add (A .a1) (A .m1)) (C.add (C.neg (A .b0)) (C.neg (A .b1))) := by
-      rw [t01_ring_add_swap_inner C, C.add_comm (C.neg (A .b1)) (C.neg (A .b0))]
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C, C.add_comm (C.neg (A .b1)) (C.neg (A .b0))]
     have hb : C.add (C.add (C.neg (A .m1)) (C.neg (A .c0))) (C.add (C.neg (A .a1)) (C.neg (A .c1))) =
               C.add (C.add (C.neg (A .a1)) (C.neg (A .m1))) (C.add (C.neg (A .c0)) (C.neg (A .c1))) := by
-      rw [t01_ring_add_swap_inner C, C.add_comm (C.neg (A .m1)) (C.neg (A .a1))]
-    rw [ha, hb, t01_ring_add_swap_inner C, ← t01_ring_neg_add C (A .a1) (A .m1),
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C, C.add_comm (C.neg (A .m1)) (C.neg (A .a1))]
+    rw [ha, hb, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C (A .a1) (A .m1),
         C.add_neg_cancel, C.zero_add, C.add_comm]
-  rw [t01_ring_add_swap_inner C, hcol0, hcol1, t01_ring_add_swap_inner C,
-      ← t01_ring_neg_add C (A .c0) (A .c1), C.add_neg_cancel, C.zero_add,
-      ← t01_ring_neg_add C (A .b0) (A .b1), ← t01_ring_neg_two_mul C (C.add (A .b0) (A .b1))]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C, hcol0, hcol1, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C,
+      ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C (A .c0) (A .c1), C.add_neg_cancel, C.zero_add,
+      ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C (A .b0) (A .b1), ← t01_ring_neg_two_mul C (C.add (A .b0) (A .b1))]
 
 -- ----------------------------------------------------------------------------
 -- Section 3: Multi-Carrier Torsion Dichotomy (𝔽₂ vs NonOrderedField / GF5)
@@ -603,7 +539,7 @@ def t01_f2Ring : m177_CommRingCore Bool where
 theorem t01_char2_rp2_total_curl_zero {R : Type u} (C : m177_CommRingCore R)
     (hchar2 : C.add C.one C.one = C.zero) (A : t01_RP2Edge → R) :
     t01_rp2TotalCurl C A = C.zero := by
-  rw [t01_rp2_total_curl_torsion C A, hchar2, t01_ring_zero_mul C]
+  rw [t01_rp2_total_curl_torsion C A, hchar2, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C]
 
 -- Non-trivial ℤ₂ torsion 1-cocycle witness on 𝔽₂: equatorial loop = true (≠ false),
 -- yet total RP² face curl = false (= 0)!
@@ -656,61 +592,10 @@ theorem t01_field_rp2_torsion_vanishing {K : Type u} [F : NonOrderedField K]
           rw [F.inv_mul_cancel hchar_ne2]
     _ = F.inv (F.one + F.one) * ((F.one + F.one) * c) := F.mul_assoc _ _ _
     _ = F.inv (F.one + F.one) * F.zero := by rw [h2c]
-    _ = F.zero := t01_ring_mul_zero (t01_fieldToRing (K := K)) (F.inv (F.one + F.one))
+    _ = F.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero (t01_fieldToRing (K := K)) (F.inv (F.one + F.one))
 
 -- Explicit GF5 field instance (zero axioms, zero decide)
-def t01_gf5Add : GF5 → GF5 → GF5
-  | .z0, b => b | a, .z0 => a
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t01_gf5Neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def t01_gf5Mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def t01_gf5Inv : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z1 | .z2 => .z3 | .z3 => .z2 | .z4 => .z4
-
-local instance (priority := 10000) t01_gf5Field : NonOrderedField GF5 where
-  add := t01_gf5Add
-  neg := t01_gf5Neg
-  sub := fun a b => t01_gf5Add a (t01_gf5Neg b)
-  mul := t01_gf5Mul
-  div := fun a b => t01_gf5Mul a (t01_gf5Inv b)
-  zero := .z0
-  one := .z1
-  inv := t01_gf5Inv
-  zero_ne_one := fun h => by cases h
-  sub_def := fun _ _ => rfl
-  div_def := fun _ _ => rfl
-  add_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  add_comm := fun a b => by cases a <;> cases b <;> rfl
-  zero_add := fun a => by cases a <;> rfl
-  add_zero := fun a => by cases a <;> rfl
-  neg_add_cancel := fun a => by cases a <;> rfl
-  add_neg_cancel := fun a => by cases a <;> rfl
-  mul_assoc := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := fun a b => by cases a <;> cases b <;> rfl
-  one_mul := fun a => by cases a <;> rfl
-  mul_one := fun a => by cases a <;> rfl
-  mul_inv_cancel := fun {a} ha => by cases a with
-    | z0 => exact (ha rfl).elim
-    | z1 => rfl | z2 => rfl | z3 => rfl | z4 => rfl
-  inv_mul_cancel := fun {a} ha => by cases a with
-    | z0 => exact (ha rfl).elim
-    | z1 => rfl | z2 => rfl | z3 => rfl | z4 => rfl
-  left_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
-
-theorem t01_gf5_one_add_one_ne_zero : (t01_gf5Field.one + t01_gf5Field.one) ≠ t01_gf5Field.zero :=
+theorem t01_gf5_one_add_one_ne_zero : (GF5.instNonOrderedField.one + GF5.instNonOrderedField.one) ≠ GF5.instNonOrderedField.zero :=
   fun h => by cases h
 
 theorem t01_gf5_rp2_torsion_vanishing (A : t01_RP2Edge → GF5)
@@ -743,15 +628,15 @@ theorem t01_antipodal_cross_strap_parity {K : Type u} [F : NonOrderedField K] (v
   · dsimp [t01_diffMode]
     rw [F.div_def (vm - vp) (F.one + F.one), F.div_def (vp - vm) (F.one + F.one)]
     have hneg_sub : vm - vp = -(vp - vm) :=
-      (t01_ring_neg_sub (t01_fieldToRing (K := K)) vp vm).symm
+      (_root_.AxiomaticCircuits.lift01_ring_neg_sub (t01_fieldToRing (K := K)) vp vm).symm
     rw [hneg_sub]
     -- (-x) * y = -(x * y)
     have hneg_mul : ∀ x y : K, (-x) * y = -(x * y) := fun x y =>
-      t01_ring_add_left_cancel (t01_fieldToRing (K := K)) (x * y) ((-x) * y) (-(x * y))
+      (fun {_dx0} _dx1 _dx2 _dx3 _dx4 _dx5 => @_root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) (t01_fieldToRing (K := K)) (x * y) ((-x) * y) (-(x * y))
         (calc (x * y) + ((-x) * y)
           _ = (x + (-x)) * y := (F.right_distrib x (-x) y).symm
           _ = F.zero * y := by rw [F.add_neg_cancel x]
-          _ = F.zero := t01_ring_zero_mul (t01_fieldToRing (K := K)) y
+          _ = F.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul (t01_fieldToRing (K := K)) y
           _ = (x * y) + (-(x * y)) := (F.add_neg_cancel (x * y)).symm)
     exact hneg_mul (vp - vm) (F.inv (F.one + F.one))
 
@@ -809,101 +694,25 @@ section M191_Track_02_t02_bbh_circuits
 
 /-! ### Section 0: Commutative Ring & Field Helper Lemmas -/
 
-private theorem t02_add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}
-    (h : cr.add a b = cr.add a c) : b = c :=
-  calc
-    b = cr.add cr.zero b := (cr.zero_add b).symm
-    _ = cr.add (cr.add (cr.neg a) a) b := by rw [cr.neg_add_cancel a]
-    _ = cr.add (cr.neg a) (cr.add a b) := cr.add_assoc (cr.neg a) a b
-    _ = cr.add (cr.neg a) (cr.add a c) := by rw [h]
-    _ = cr.add (cr.add (cr.neg a) a) c := (cr.add_assoc (cr.neg a) a c).symm
-    _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
-    _ = c := cr.zero_add c
 
-private theorem t02_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  apply t02_add_left_cancel cr (a := cr.mul a cr.zero)
-  calc
-    cr.add (cr.mul a cr.zero) (cr.mul a cr.zero)
-        = cr.mul a (cr.add cr.zero cr.zero) := (cr.left_distrib a cr.zero cr.zero).symm
-    _ = cr.mul a cr.zero := by rw [cr.zero_add cr.zero]
-    _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero (cr.mul a cr.zero)).symm
 
-private theorem t02_zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul cr.zero a = cr.zero :=
-  calc
-    cr.mul cr.zero a = cr.mul a cr.zero := cr.mul_comm cr.zero a
-    _ = cr.zero := t02_mul_zero cr a
 
-private theorem t02_neg_zero {R : Type u} (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero := by
-  calc
-    cr.neg cr.zero = cr.add (cr.neg cr.zero) cr.zero := (cr.add_zero (cr.neg cr.zero)).symm
-    _ = cr.zero := cr.neg_add_cancel cr.zero
 
-private theorem t02_neg_unique {R : Type u} (cr : m177_CommRingCore R) {a b : R}
-    (h : cr.add a b = cr.zero) : b = cr.neg a := by
-  apply t02_add_left_cancel cr (a := a)
-  rw [h, cr.add_neg_cancel a]
 
-private theorem t02_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.neg (cr.neg a) = a :=
-  (t02_neg_unique cr (cr.neg_add_cancel a)).symm
 
-private theorem t02_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply t02_neg_unique cr
-  calc
-    cr.add (cr.mul a b) (cr.mul a (cr.neg b))
-        = cr.mul a (cr.add b (cr.neg b)) := (cr.left_distrib a b (cr.neg b)).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_neg_cancel b]
-    _ = cr.zero := t02_mul_zero cr a
 
-private theorem t02_neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) :=
-  calc
-    cr.mul (cr.neg a) b = cr.mul b (cr.neg a) := cr.mul_comm (cr.neg a) b
-    _ = cr.neg (cr.mul b a) := t02_mul_neg cr b a
-    _ = cr.neg (cr.mul a b) := by rw [cr.mul_comm b a]
 
-private theorem t02_neg_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) (cr.neg b) = cr.mul a b :=
-  calc
-    cr.mul (cr.neg a) (cr.neg b) = cr.neg (cr.mul a (cr.neg b)) := t02_neg_mul cr a (cr.neg b)
-    _ = cr.neg (cr.neg (cr.mul a b)) := by rw [t02_mul_neg cr a b]
-    _ = cr.mul a b := t02_neg_neg cr (cr.mul a b)
 
-private theorem t02_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  symm
-  apply t02_neg_unique cr
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc a b _
-    _ = cr.add a (cr.add (cr.add b (cr.neg a)) (cr.neg b)) := by rw [cr.add_assoc b (cr.neg a) (cr.neg b)]
-    _ = cr.add a (cr.add (cr.add (cr.neg a) b) (cr.neg b)) := by rw [cr.add_comm b (cr.neg a)]
-    _ = cr.add a (cr.add (cr.neg a) (cr.add b (cr.neg b))) := by rw [cr.add_assoc (cr.neg a) b (cr.neg b)]
-    _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.add_neg_cancel b]
-    _ = cr.add a (cr.neg a) := by rw [cr.add_zero (cr.neg a)]
-    _ = cr.zero := cr.add_neg_cancel a
 
-private theorem t02_add_mid_cancel {R : Type u} (cr : m177_CommRingCore R) (a b c : R) :
-    cr.add (cr.add a b) (cr.add (cr.neg b) c) = cr.add a c :=
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg b) c)
-        = cr.add a (cr.add b (cr.add (cr.neg b) c)) := cr.add_assoc a b _
-    _ = cr.add a (cr.add (cr.add b (cr.neg b)) c) := by rw [cr.add_assoc b (cr.neg b) c]
-    _ = cr.add a (cr.add cr.zero c) := by rw [cr.add_neg_cancel b]
-    _ = cr.add a c := by rw [cr.zero_add c]
 
-private theorem t02_add_cancel_2 {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem shared_519_add_cancel_2 {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.add (cr.add a b) (cr.neg b) = a :=
   calc
     cr.add (cr.add a b) (cr.neg b) = cr.add a (cr.add b (cr.neg b)) := cr.add_assoc a b (cr.neg b)
     _ = cr.add a cr.zero := by rw [cr.add_neg_cancel b]
     _ = a := cr.add_zero a
 
-private theorem t02_add_cancel_pair {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem shared_735_add_cancel_pair {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
     cr.add (cr.add a (cr.neg b)) b = a :=
   calc
     cr.add (cr.add a (cr.neg b)) b = cr.add a (cr.add (cr.neg b) b) := cr.add_assoc a (cr.neg b) b
@@ -923,24 +732,24 @@ theorem t02_clifford3_scalar {R : Type u} (cr : m177_CommRingCore R) (tx ty tz x
   have hxy : cr.mul ty (cr.mul tx (cr.neg x)) = cr.neg (cr.mul tx (cr.mul ty x)) := by
     calc
       cr.mul ty (cr.mul tx (cr.neg x))
-          = cr.mul ty (cr.neg (cr.mul tx x)) := by rw [t02_mul_neg cr tx x]
-      _ = cr.neg (cr.mul ty (cr.mul tx x)) := t02_mul_neg cr ty (cr.mul tx x)
+          = cr.mul ty (cr.neg (cr.mul tx x)) := by rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr tx x]
+      _ = cr.neg (cr.mul ty (cr.mul tx x)) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr ty (cr.mul tx x)
       _ = cr.neg (cr.mul (cr.mul ty tx) x) := by rw [cr.mul_assoc ty tx x]
       _ = cr.neg (cr.mul (cr.mul tx ty) x) := by rw [cr.mul_comm ty tx]
       _ = cr.neg (cr.mul tx (cr.mul ty x)) := by rw [cr.mul_assoc tx ty x]
   have hxz : cr.mul tz (cr.mul tx (cr.neg x)) = cr.neg (cr.mul tx (cr.mul tz x)) := by
     calc
       cr.mul tz (cr.mul tx (cr.neg x))
-          = cr.mul tz (cr.neg (cr.mul tx x)) := by rw [t02_mul_neg cr tx x]
-      _ = cr.neg (cr.mul tz (cr.mul tx x)) := t02_mul_neg cr tz (cr.mul tx x)
+          = cr.mul tz (cr.neg (cr.mul tx x)) := by rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr tx x]
+      _ = cr.neg (cr.mul tz (cr.mul tx x)) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr tz (cr.mul tx x)
       _ = cr.neg (cr.mul (cr.mul tz tx) x) := by rw [cr.mul_assoc tz tx x]
       _ = cr.neg (cr.mul (cr.mul tx tz) x) := by rw [cr.mul_comm tz tx]
       _ = cr.neg (cr.mul tx (cr.mul tz x)) := by rw [cr.mul_assoc tx tz x]
   have hyz : cr.mul tz (cr.mul ty (cr.neg x)) = cr.neg (cr.mul ty (cr.mul tz x)) := by
     calc
       cr.mul tz (cr.mul ty (cr.neg x))
-          = cr.mul tz (cr.neg (cr.mul ty x)) := by rw [t02_mul_neg cr ty x]
-      _ = cr.neg (cr.mul tz (cr.mul ty x)) := t02_mul_neg cr tz (cr.mul ty x)
+          = cr.mul tz (cr.neg (cr.mul ty x)) := by rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr ty x]
+      _ = cr.neg (cr.mul tz (cr.mul ty x)) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr tz (cr.mul ty x)
       _ = cr.neg (cr.mul (cr.mul tz ty) x) := by rw [cr.mul_assoc tz ty x]
       _ = cr.neg (cr.mul (cr.mul ty tz) x) := by rw [cr.mul_comm tz ty]
       _ = cr.neg (cr.mul ty (cr.mul tz x)) := by rw [cr.mul_assoc ty tz x]
@@ -954,7 +763,7 @@ theorem t02_clifford3_scalar {R : Type u} (cr : m177_CommRingCore R) (tx ty tz x
     intro a b c d e f
     have h1 : cr.add (cr.add a b) (cr.add c (cr.neg b)) = cr.add a c := by
       rw [cr.add_comm c (cr.neg b)]
-      exact t02_add_mid_cancel cr a b c
+      exact _root_.AxiomaticCircuits.shared_333_ring_cancel_mid cr a b c
     have h2 : cr.add (cr.add d e) (cr.add (cr.neg c) (cr.add (cr.neg e) f))
         = cr.add (cr.neg c) (cr.add d f) := by
       calc
@@ -965,12 +774,12 @@ theorem t02_clifford3_scalar {R : Type u} (cr : m177_CommRingCore R) (tx ty tz x
                 rw [cr.add_comm (cr.neg c) (cr.neg e)]
         _ = cr.add (cr.add d e) (cr.add (cr.neg e) (cr.add (cr.neg c) f)) := by
                 rw [cr.add_assoc (cr.neg e) (cr.neg c) f]
-        _ = cr.add d (cr.add (cr.neg c) f) := t02_add_mid_cancel cr d e (cr.add (cr.neg c) f)
+        _ = cr.add d (cr.add (cr.neg c) f) := _root_.AxiomaticCircuits.shared_333_ring_cancel_mid cr d e (cr.add (cr.neg c) f)
         _ = cr.add (cr.add d (cr.neg c)) f := (cr.add_assoc d (cr.neg c) f).symm
         _ = cr.add (cr.add (cr.neg c) d) f := by rw [cr.add_comm d (cr.neg c)]
         _ = cr.add (cr.neg c) (cr.add d f) := cr.add_assoc (cr.neg c) d f
     rw [h1, h2]
-    exact t02_add_mid_cancel cr a c (cr.add d f) |> fun h =>
+    exact _root_.AxiomaticCircuits.shared_333_ring_cancel_mid cr a c (cr.add d f) |> fun h =>
       calc
         cr.add (cr.add a c) (cr.add (cr.neg c) (cr.add d f))
             = cr.add a (cr.add d f) := h
@@ -1025,8 +834,8 @@ theorem t02_quad_gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec4 R) 
   apply t02_Vec4_ext
   · rfl
   · rfl
-  · exact t02_neg_neg cr v.v10
-  · exact t02_neg_neg cr v.v11
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v10
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v11
 
 theorem t02_quad_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec4 R) :
     t02_v4_add cr (t02_quad_gx (t02_quad_gy cr v)) (t02_quad_gy cr (t02_quad_gx v))
@@ -1046,8 +855,8 @@ theorem t02_quad_chiral_anticomm {R : Type u} (cr : m177_CommRingCore R)
       cr.add (cr.add (cr.mul tx a) (cr.mul ty b))
              (cr.add (cr.mul tx (cr.neg a)) (cr.mul ty (cr.neg b))) = cr.zero := by
     intro a b
-    rw [t02_mul_neg cr tx a, t02_mul_neg cr ty b, cr.add_comm (cr.neg (cr.mul tx a)) (cr.neg (cr.mul ty b))]
-    have hm := t02_add_mid_cancel cr (cr.mul tx a) (cr.mul ty b) (cr.neg (cr.mul tx a))
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr tx a, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr ty b, cr.add_comm (cr.neg (cr.mul tx a)) (cr.neg (cr.mul ty b))]
+    have hm := _root_.AxiomaticCircuits.shared_333_ring_cancel_mid cr (cr.mul tx a) (cr.mul ty b) (cr.neg (cr.mul tx a))
     rw [hm]
     exact cr.add_neg_cancel (cr.mul tx a)
   have h2 : ∀ a b : R,
@@ -1059,9 +868,9 @@ theorem t02_quad_chiral_anticomm {R : Type u} (cr : m177_CommRingCore R)
   · exact h2 v.v11 v.v00
   · exact h2 v.v00 (cr.neg v.v11)
   · -- v11: -(tx*v01 + ty*(-v10)) + (tx*(-v01) + ty*v10)
-    have ht1 : cr.mul ty (cr.neg v.v10) = cr.neg (cr.mul ty v.v10) := t02_mul_neg cr ty v.v10
-    have ht2 : cr.mul tx (cr.neg v.v01) = cr.neg (cr.mul tx v.v01) := t02_mul_neg cr tx v.v01
-    have ht3 : cr.mul ty (cr.neg (cr.neg v.v10)) = cr.mul ty v.v10 := by rw [t02_neg_neg cr v.v10]
+    have ht1 : cr.mul ty (cr.neg v.v10) = cr.neg (cr.mul ty v.v10) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr ty v.v10
+    have ht2 : cr.mul tx (cr.neg v.v01) = cr.neg (cr.mul tx v.v01) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr tx v.v01
+    have ht3 : cr.mul ty (cr.neg (cr.neg v.v10)) = cr.mul ty v.v10 := by rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v10]
     calc
       cr.add (cr.add (cr.mul tx v.v01) (cr.mul ty (cr.neg v.v10)))
              (cr.add (cr.mul tx (cr.neg v.v01)) (cr.mul ty (cr.neg (cr.neg v.v10))))
@@ -1085,7 +894,7 @@ theorem t02_quad_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
              (cr.mul ty (cr.add (cr.mul tx y) (cr.mul ty x)))
       = cr.mul (cr.add (cr.mul tx tx) (cr.mul ty ty)) x := by
     intro x y
-    rw [cr.left_distrib, cr.left_distrib, t02_mul_neg cr ty y, t02_mul_neg cr tx (cr.mul ty y)]
+    rw [cr.left_distrib, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr ty y, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr tx (cr.mul ty y)]
     have hcomm : cr.mul ty (cr.mul tx y) = cr.mul tx (cr.mul ty y) := by
       rw [← cr.mul_assoc ty tx y, cr.mul_comm ty tx, cr.mul_assoc tx ty y]
     rw [hcomm]
@@ -1102,8 +911,8 @@ theorem t02_quad_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
              (cr.mul ty (cr.neg (cr.add (cr.mul tx y) (cr.mul ty (cr.neg x)))))
       = cr.mul (cr.add (cr.mul tx tx) (cr.mul ty ty)) x := by
     intro x y
-    rw [t02_neg_add cr, t02_mul_neg cr ty x, t02_neg_neg cr (cr.mul ty x)]
-    rw [cr.left_distrib, cr.left_distrib, t02_mul_neg cr ty (cr.mul tx y)]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr ty x, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr (cr.mul ty x)]
+    rw [cr.left_distrib, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr ty (cr.mul tx y)]
     have hcomm : cr.mul ty (cr.mul tx y) = cr.mul tx (cr.mul ty y) := by
       rw [← cr.mul_assoc ty tx y, cr.mul_comm ty tx, cr.mul_assoc tx ty y]
     rw [hcomm]
@@ -1189,20 +998,20 @@ theorem t02_oct_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
   · rfl
   · rfl
   · rfl
-  · exact t02_neg_neg cr v.v100
-  · exact t02_neg_neg cr v.v101
-  · exact t02_neg_neg cr v.v110
-  · exact t02_neg_neg cr v.v111
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
 theorem t02_oct_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
     t02_oct_Gz cr (t02_oct_Gz cr v) = v := by
   apply t02_Vec8_ext
   · rfl
   · rfl
-  · exact t02_neg_neg cr v.v010
-  · exact t02_neg_neg cr v.v011
-  · exact t02_neg_neg cr v.v100
-  · exact t02_neg_neg cr v.v101
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v010
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v011
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101
   · rfl
   · rfl
 
@@ -1210,13 +1019,13 @@ theorem t02_oct_Gchiral_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8
     t02_oct_Gchiral cr (t02_oct_Gchiral cr v) = v := by
   apply t02_Vec8_ext
   · rfl
-  · exact t02_neg_neg cr v.v001
-  · exact t02_neg_neg cr v.v010
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v001
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v010
   · rfl
-  · exact t02_neg_neg cr v.v100
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100
   · rfl
   · rfl
-  · exact t02_neg_neg cr v.v111
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
 theorem t02_oct_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gx (t02_oct_Gy cr v)) (t02_oct_Gy cr (t02_oct_Gx v))
@@ -1240,13 +1049,13 @@ theorem t02_oct_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec
   · exact cr.add_neg_cancel v.v001
   · exact cr.add_neg_cancel v.v000
   · change cr.add (cr.neg v.v111) (cr.neg (cr.neg v.v111)) = cr.zero
-    rw [t02_neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
   · change cr.add (cr.neg v.v110) (cr.neg (cr.neg v.v110)) = cr.zero
-    rw [t02_neg_neg cr v.v110]; exact cr.neg_add_cancel v.v110
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110]; exact cr.neg_add_cancel v.v110
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
-    rw [t02_neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
   · change cr.add (cr.neg (cr.neg v.v100)) (cr.neg v.v100) = cr.zero
-    rw [t02_neg_neg cr v.v100]; exact cr.add_neg_cancel v.v100
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.add_neg_cancel v.v100
 
 theorem t02_oct_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gz cr (t02_oct_Gx v)) (t02_oct_Gx (t02_oct_Gz cr v))
@@ -1282,7 +1091,7 @@ theorem t02_v8_add_zero {R : Type u} (cr : m177_CommRingCore R) (a : t02_Vec8 R)
 
 theorem t02_v8_smul_zero {R : Type u} (cr : m177_CommRingCore R) (s : R) :
     t02_v8_smul cr s (t02_v8_zero cr) = t02_v8_zero cr := by
-  apply t02_Vec8_ext <;> exact t02_mul_zero cr s
+  apply t02_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr s
 
 theorem t02_v8_smul_add {R : Type u} (cr : m177_CommRingCore R) (s : R) (a b : t02_Vec8 R) :
     t02_v8_smul cr s (t02_v8_add cr a b) = t02_v8_add cr (t02_v8_smul cr s a) (t02_v8_smul cr s b) := by
@@ -1311,10 +1120,10 @@ theorem t02_oct_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R
   · rfl
   · rfl
   · rfl
-  · exact t02_neg_add cr _ _
-  · exact t02_neg_add cr _ _
-  · exact t02_neg_add cr _ _
-  · exact t02_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
 theorem t02_oct_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02_Vec8 R) :
     t02_oct_Gy cr (t02_v8_smul cr s a) = t02_v8_smul cr s (t02_oct_Gy cr a) := by
@@ -1323,20 +1132,20 @@ theorem t02_oct_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02
   · rfl
   · rfl
   · rfl
-  · exact (t02_mul_neg cr s a.v110).symm
-  · exact (t02_mul_neg cr s a.v111).symm
-  · exact (t02_mul_neg cr s a.v100).symm
-  · exact (t02_mul_neg cr s a.v101).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v110).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v111).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v101).symm
 
 theorem t02_oct_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R) :
     t02_oct_Gz cr (t02_v8_add cr a b) = t02_v8_add cr (t02_oct_Gz cr a) (t02_oct_Gz cr b) := by
   apply t02_Vec8_ext
   · rfl
   · rfl
-  · exact t02_neg_add cr _ _
-  · exact t02_neg_add cr _ _
-  · exact t02_neg_add cr _ _
-  · exact t02_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · rfl
   · rfl
 
@@ -1345,10 +1154,10 @@ theorem t02_oct_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02
   apply t02_Vec8_ext
   · rfl
   · rfl
-  · exact (t02_mul_neg cr s a.v011).symm
-  · exact (t02_mul_neg cr s a.v010).symm
-  · exact (t02_mul_neg cr s a.v101).symm
-  · exact (t02_mul_neg cr s a.v100).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v011).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v010).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v101).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
   · rfl
   · rfl
 
@@ -1357,25 +1166,25 @@ theorem t02_oct_Gchiral_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_V
     = t02_v8_add cr (t02_oct_Gchiral cr a) (t02_oct_Gchiral cr b) := by
   apply t02_Vec8_ext
   · rfl
-  · exact t02_neg_add cr _ _
-  · exact t02_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · rfl
-  · exact t02_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · rfl
   · rfl
-  · exact t02_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
 theorem t02_oct_Gchiral_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02_Vec8 R) :
     t02_oct_Gchiral cr (t02_v8_smul cr s a) = t02_v8_smul cr s (t02_oct_Gchiral cr a) := by
   apply t02_Vec8_ext
   · rfl
-  · exact (t02_mul_neg cr s a.v001).symm
-  · exact (t02_mul_neg cr s a.v010).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v001).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v010).symm
   · rfl
-  · exact (t02_mul_neg cr s a.v100).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
   · rfl
   · rfl
-  · exact (t02_mul_neg cr s a.v111).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v111).symm
 
 /-- **Theorem 2 (3D Octupole Clifford Square Bulk-Gap Theorem)**:
     For ANY commutative ring `m177_CommRingCore R` and ANY intra-cell couplings `t_x, t_y, t_z`,
@@ -1501,13 +1310,13 @@ theorem t02_oct_chiral_anticomm_Gy {R : Type u} (cr : m177_CommRingCore R) (v : 
   · exact cr.neg_add_cancel v.v000
   · exact cr.add_neg_cancel v.v001
   · change cr.add (cr.neg (cr.neg v.v110)) (cr.neg v.v110) = cr.zero
-    rw [t02_neg_neg cr v.v110]; exact cr.add_neg_cancel v.v110
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110]; exact cr.add_neg_cancel v.v110
   · change cr.add (cr.neg v.v111) (cr.neg (cr.neg v.v111)) = cr.zero
-    rw [t02_neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
   · change cr.add (cr.neg v.v100) (cr.neg (cr.neg v.v100)) = cr.zero
-    rw [t02_neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
-    rw [t02_neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
 
 theorem t02_oct_chiral_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gchiral cr (t02_oct_Gz cr v)) (t02_oct_Gz cr (t02_oct_Gchiral cr v))
@@ -1516,13 +1325,13 @@ theorem t02_oct_chiral_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : 
   · exact cr.add_neg_cancel v.v001
   · exact cr.neg_add_cancel v.v000
   · change cr.add (cr.neg (cr.neg v.v011)) (cr.neg v.v011) = cr.zero
-    rw [t02_neg_neg cr v.v011]; exact cr.add_neg_cancel v.v011
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v011]; exact cr.add_neg_cancel v.v011
   · change cr.add (cr.neg v.v010) (cr.neg (cr.neg v.v010)) = cr.zero
-    rw [t02_neg_neg cr v.v010]; exact cr.neg_add_cancel v.v010
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v010]; exact cr.neg_add_cancel v.v010
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
-    rw [t02_neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
   · change cr.add (cr.neg v.v100) (cr.neg (cr.neg v.v100)) = cr.zero
-    rw [t02_neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
   · exact cr.add_neg_cancel v.v111
   · exact cr.neg_add_cancel v.v110
 
@@ -1585,36 +1394,10 @@ def t02_field_to_commRing {K : Type u} [NonOrderedField K] : m177_CommRingCore K
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
 
-private theorem t02_f_mul_div_cancel {K : Type u} [NonOrderedField K] {a b : K}
-    (hb : b ≠ NonOrderedField.zero) : b * (a / b) = a := by
-  calc
-    b * (a / b) = b * (a * NonOrderedField.inv b) := by rw [NonOrderedField.div_def a b]
-    _ = b * (NonOrderedField.inv b * a) := by rw [NonOrderedField.mul_comm a (NonOrderedField.inv b)]
-    _ = (b * NonOrderedField.inv b) * a := (NonOrderedField.mul_assoc b (NonOrderedField.inv b) a).symm
-    _ = NonOrderedField.one * a := by rw [NonOrderedField.mul_inv_cancel hb]
-    _ = a := NonOrderedField.one_mul a
 
-private theorem t02_f_mul_eq_zero_of_ne_zero {K : Type u} [NonOrderedField K] {a b : K}
-    (ha : a ≠ NonOrderedField.zero) (h : a * b = NonOrderedField.zero) :
-    b = NonOrderedField.zero := by
-  calc
-    b = NonOrderedField.one * b := (NonOrderedField.one_mul b).symm
-    _ = (NonOrderedField.inv a * a) * b := by rw [NonOrderedField.inv_mul_cancel ha]
-    _ = NonOrderedField.inv a * (a * b) := NonOrderedField.mul_assoc (NonOrderedField.inv a) a b
-    _ = NonOrderedField.inv a * NonOrderedField.zero := by rw [h]
-    _ = NonOrderedField.zero := t02_mul_zero t02_field_to_commRing (NonOrderedField.inv a)
 
-private theorem t02_f_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
-    a * NonOrderedField.zero = NonOrderedField.zero :=
-  t02_mul_zero t02_field_to_commRing a
 
-private theorem t02_f_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
-    NonOrderedField.zero * a = NonOrderedField.zero :=
-  t02_zero_mul t02_field_to_commRing a
 
-private theorem t02_f_neg_zero {K : Type u} [NonOrderedField K] :
-    -(NonOrderedField.zero : K) = NonOrderedField.zero :=
-  t02_neg_zero t02_field_to_commRing
 
 /-- **Bulk-Gap No-Go Corollary over `[NonOrderedField K]`**:
     Whenever `t_x² + t_y² + t_z² ≠ 0`, the 3D octupole bulk operator has NO nonzero zero modes! -/
@@ -1630,28 +1413,28 @@ theorem t02_oct_bulk_no_zero_mode {K : Type u} [NonOrderedField K]
       t02_oct_clifford_sq t02_field_to_commRing tx ty tz v
     rw [← hcl, hzero]
     have hneg : ∀ a : K, a * (-(NonOrderedField.zero : K)) = NonOrderedField.zero := fun a => by
-      rw [t02_f_neg_zero, t02_f_mul_zero]
+      rw [_root_.AxiomaticCircuits.shared_505_nof_neg_zero, show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero]
     have hsum : ∀ (a b c : K), a = NonOrderedField.zero → b = NonOrderedField.zero → c = NonOrderedField.zero →
         (a + b) + c = NonOrderedField.zero := by
       intro a b c ha hb hc; rw [ha, hb, hc, NonOrderedField.zero_add, NonOrderedField.zero_add]
     apply t02_Vec8_ext
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (t02_f_mul_zero ty) (t02_f_mul_zero tz)
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (t02_f_mul_zero ty) (t02_f_mul_zero tz)
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (t02_f_mul_zero ty) (hneg tz)
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (t02_f_mul_zero ty) (hneg tz)
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (hneg ty) (hneg tz)
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (hneg ty) (hneg tz)
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (hneg ty) (t02_f_mul_zero tz)
-    · exact hsum _ _ _ (t02_f_mul_zero tx) (hneg ty) (t02_f_mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (_root_.AxiomaticCircuits.mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (_root_.AxiomaticCircuits.mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (_root_.AxiomaticCircuits.mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (_root_.AxiomaticCircuits.mul_zero tz)
   apply t02_Vec8_ext
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v000 hsq)
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v001 hsq)
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v010 hsq)
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v011 hsq)
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v100 hsq)
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v101 hsq)
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v110 hsq)
-  · exact t02_f_mul_eq_zero_of_ne_zero hgap (congrArg t02_Vec8.v111 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v000 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v001 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v010 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v011 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v100 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v101 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v110 hsq)
+  · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t02_Vec8.v111 hsq)
 
 /-- Recursive field power for arbitrary `N_x × N_y × N_z` open-boundary lattice coordinates. -/
 def t02_pow {K : Type u} [NonOrderedField K] (r : K) : Nat → K
@@ -1681,12 +1464,12 @@ theorem t02_ssh_bond_zero {K : Type u} [NonOrderedField K]
             rw [NonOrderedField.mul_comm (t02_pow ((-g) / l) n) ((-g) / l),
                 ← NonOrderedField.mul_assoc l ((-g) / l) (t02_pow ((-g) / l) n)]
     _ = g * t02_pow ((-g) / l) n + (-g) * t02_pow ((-g) / l) n := by
-            rw [t02_f_mul_div_cancel hl]
+            rw [_root_.AxiomaticCircuits.shared_253_f_mul_div_cancel hl]
     _ = (g + (-g)) * t02_pow ((-g) / l) n :=
             (NonOrderedField.right_distrib g (-g) (t02_pow ((-g) / l) n)).symm
     _ = NonOrderedField.zero * t02_pow ((-g) / l) n := by
             rw [NonOrderedField.add_neg_cancel g]
-    _ = NonOrderedField.zero := t02_f_zero_mul _
+    _ = NonOrderedField.zero := _root_.AxiomaticCircuits.zero_mul _
 
 /-- **Theorem 3 (Exact 3D Open-Boundary 0D Octupole Corner Zero-Mode Theorem)**:
     For ANY non-ordered field `K`, ANY intra-cell couplings `γ_x, γ_y, γ_z`,
@@ -1704,7 +1487,7 @@ theorem t02_octupole_corner_xbond {K : Type u} [NonOrderedField K]
       ← NonOrderedField.mul_assoc lx,
       ← NonOrderedField.right_distrib _ _ pyz,
       t02_ssh_bond_zero gx lx hlx i,
-      t02_f_zero_mul pyz]
+      (show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul) pyz]
 
 theorem t02_octupole_corner_ybond {K : Type u} [NonOrderedField K]
     (gx gy gz lx ly lz : K) (hly : ly ≠ NonOrderedField.zero) (i j k : Nat) :
@@ -1721,7 +1504,7 @@ theorem t02_octupole_corner_ybond {K : Type u} [NonOrderedField K]
       ← NonOrderedField.mul_assoc ly,
       ← NonOrderedField.right_distrib _ _ (px * pz),
       t02_ssh_bond_zero gy ly hly j,
-      t02_f_zero_mul (px * pz)]
+      (show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul) (px * pz)]
 
 theorem t02_octupole_corner_zbond {K : Type u} [NonOrderedField K]
     (gx gy gz lx ly lz : K) (hlz : lz ≠ NonOrderedField.zero) (i j k : Nat) :
@@ -1735,7 +1518,7 @@ theorem t02_octupole_corner_zbond {K : Type u} [NonOrderedField K]
       ← NonOrderedField.mul_assoc lz,
       ← NonOrderedField.right_distrib _ _ pxy,
       t02_ssh_bond_zero gz lz hlz k,
-      t02_f_zero_mul pxy]
+      (show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul) pxy]
 
 theorem t02_octupole_corner_origin_nonzero {K : Type u} [NonOrderedField K]
     (gx gy gz lx ly lz : K) :
@@ -1750,83 +1533,15 @@ theorem t02_octupole_corner_chiral_eigenstate {K : Type u} [NonOrderedField K]
     = t02_corner_vec gx gy gz lx ly lz i j k := by
   apply t02_Vec8_ext
   · rfl
-  · exact t02_neg_zero t02_field_to_commRing
-  · exact t02_neg_zero t02_field_to_commRing
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero t02_field_to_commRing
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero t02_field_to_commRing
   · rfl
-  · exact t02_neg_zero t02_field_to_commRing
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero t02_field_to_commRing
   · rfl
   · rfl
-  · exact t02_neg_zero t02_field_to_commRing
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero t02_field_to_commRing
 
 /-! ### Section 5: `GF(5)` Resonant Octupole Null-Gap Oracle -/
-
-def t02_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b
-  | .z1, .z0 => .z1 | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z0 => .z2 | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z0 => .z3 | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z0 => .z4 | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t02_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def t02_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def t02_gf5_inv : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z1 | .z2 => .z3 | .z3 => .z2 | .z4 => .z4
-
-def t02_gf5_commRingCore : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := t02_gf5_add
-  neg := t02_gf5_neg
-  sub := fun a b => t02_gf5_add a (t02_gf5_neg b)
-  mul := t02_gf5_mul
-  sub_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
-  zero_add := by intro a; cases a <;> rfl
-  add_zero := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := by intro a b; cases a <;> cases b <;> rfl
-  one_mul := by intro a; cases a <;> rfl
-  mul_one := by intro a; cases a <;> rfl
-  left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-
-local instance (priority := 10000) t02_gf5_field : NonOrderedField GF5 where
-  zero := .z0
-  one := .z1
-  add := t02_gf5_add
-  sub := fun a b => t02_gf5_add a (t02_gf5_neg b)
-  neg := t02_gf5_neg
-  mul := t02_gf5_mul
-  div := fun a b => t02_gf5_mul a (t02_gf5_inv b)
-  inv := t02_gf5_inv
-  zero_ne_one := by intro h; cases h
-  sub_def := fun _ _ => rfl
-  div_def := fun _ _ => rfl
-  add_assoc := t02_gf5_commRingCore.add_assoc
-  add_comm := t02_gf5_commRingCore.add_comm
-  zero_add := t02_gf5_commRingCore.zero_add
-  add_zero := t02_gf5_commRingCore.add_zero
-  neg_add_cancel := t02_gf5_commRingCore.neg_add_cancel
-  add_neg_cancel := t02_gf5_commRingCore.add_neg_cancel
-  mul_assoc := t02_gf5_commRingCore.mul_assoc
-  mul_comm := t02_gf5_commRingCore.mul_comm
-  one_mul := t02_gf5_commRingCore.one_mul
-  mul_one := t02_gf5_commRingCore.mul_one
-  mul_inv_cancel := by intro a ha; cases a with | z0 => exact (ha rfl).elim | _ => rfl
-  inv_mul_cancel := by intro a ha; cases a with | z0 => exact (ha rfl).elim | _ => rfl
-  left_distrib := t02_gf5_commRingCore.left_distrib
-  right_distrib := t02_gf5_commRingCore.right_distrib
 
 /-- **Theorem 4 (`GF(5)` Resonant Octupole Null-Gap vs Gapped Oracle)**:
     In `GF(5)`:
@@ -1834,34 +1549,34 @@ local instance (priority := 10000) t02_gf5_field : NonOrderedField GF5 where
       zero mode `v_null` with `H(1,2,0) v_null = 0`.
     - `(1, 1, 1)` is strictly gapped (`1² + 1² + 1² = 3 ≠ 0 mod 5`), forbidding any nonzero bulk zero mode. -/
 theorem t02_gf5_null_gap_sum :
-    t02_gf5_add (t02_gf5_add (t02_gf5_mul .z1 .z1) (t02_gf5_mul .z2 .z2)) (t02_gf5_mul .z0 .z0)
+    GF5.add (GF5.add (GF5.mul .z1 .z1) (GF5.mul .z2 .z2)) (GF5.mul .z0 .z0)
     = .z0 := rfl
 
 theorem t02_gf5_gapped_111_sum :
-    t02_gf5_add (t02_gf5_add (t02_gf5_mul .z1 .z1) (t02_gf5_mul .z1 .z1)) (t02_gf5_mul .z1 .z1)
+    GF5.add (GF5.add (GF5.mul .z1 .z1) (GF5.mul .z1 .z1)) (GF5.mul .z1 .z1)
     = .z3 := rfl
 
 def t02_gf5_null_mode : t02_Vec8 GF5 :=
-  t02_oct_H t02_gf5_commRingCore .z1 .z2 .z0
+  t02_oct_H univGF5CommRingCore .z1 .z2 .z0
     ⟨.z1, .z0, .z0, .z0, .z0, .z0, .z0, .z0⟩
 
 theorem t02_gf5_null_mode_nonzero :
-    t02_gf5_null_mode ≠ t02_v8_zero t02_gf5_commRingCore := by
+    t02_gf5_null_mode ≠ t02_v8_zero univGF5CommRingCore := by
   intro h
-  have h100 : t02_gf5_null_mode.v100 = (t02_v8_zero t02_gf5_commRingCore).v100 :=
+  have h100 : t02_gf5_null_mode.v100 = (t02_v8_zero univGF5CommRingCore).v100 :=
     congrArg t02_Vec8.v100 h
   cases h100
 
 theorem t02_gf5_null_mode_annihilated :
-    t02_oct_H t02_gf5_commRingCore .z1 .z2 .z0 t02_gf5_null_mode
-    = t02_v8_zero t02_gf5_commRingCore := by
-  have hcl := t02_oct_clifford_sq t02_gf5_commRingCore .z1 .z2 .z0
+    t02_oct_H univGF5CommRingCore .z1 .z2 .z0 t02_gf5_null_mode
+    = t02_v8_zero univGF5CommRingCore := by
+  have hcl := t02_oct_clifford_sq univGF5CommRingCore .z1 .z2 .z0
     ⟨.z1, .z0, .z0, .z0, .z0, .z0, .z0, .z0⟩
   calc
-    t02_oct_H t02_gf5_commRingCore .z1 .z2 .z0 t02_gf5_null_mode
-        = t02_v8_smul t02_gf5_commRingCore .z0
+    t02_oct_H univGF5CommRingCore .z1 .z2 .z0 t02_gf5_null_mode
+        = t02_v8_smul univGF5CommRingCore .z0
             ⟨.z1, .z0, .z0, .z0, .z0, .z0, .z0, .z0⟩ := hcl
-    _ = t02_v8_zero t02_gf5_commRingCore := by
+    _ = t02_v8_zero univGF5CommRingCore := by
           apply t02_Vec8_ext <;> rfl
 
 theorem t02_gf5_gapped_111_no_zero_mode (v : t02_Vec8 GF5)
@@ -1886,82 +1601,26 @@ and `[OrderedField F]`.
 section RingHelpers
 variable {R : Type u} (cr : m177_CommRingCore R)
 
-private theorem t03_add_left_cancel {a b c : R} (h : cr.add a b = cr.add a c) : b = c := by
-  have h1 : cr.add (cr.neg a) (cr.add a b) = cr.add (cr.neg a) (cr.add a c) :=
-    congrArg (cr.add (cr.neg a)) h
-  rw [← cr.add_assoc, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add, cr.zero_add] at h1
-  exact h1
 
-private theorem t03_neg_zero : cr.neg cr.zero = cr.zero := by
-  apply t03_add_left_cancel cr (a := cr.zero)
-  rw [cr.add_neg_cancel, cr.add_zero]
 
-private theorem t03_neg_neg (a : R) : cr.neg (cr.neg a) = a := by
-  apply t03_add_left_cancel cr (a := cr.neg a)
-  rw [cr.add_neg_cancel, cr.neg_add_cancel]
 
-private theorem t03_neg_add (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply t03_add_left_cancel cr (a := cr.add a b)
-  rw [cr.add_neg_cancel]
-  symm
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add (cr.add a b) (cr.add (cr.neg b) (cr.neg a)) := by rw [cr.add_comm (cr.neg a)]
-    _ = cr.add a (cr.add b (cr.add (cr.neg b) (cr.neg a))) := by rw [cr.add_assoc]
-    _ = cr.add a (cr.add (cr.add b (cr.neg b)) (cr.neg a)) := by rw [← cr.add_assoc b]
-    _ = cr.add a (cr.add cr.zero (cr.neg a)) := by rw [cr.add_neg_cancel]
-    _ = cr.add a (cr.neg a) := by rw [cr.zero_add]
-    _ = cr.zero := cr.add_neg_cancel a
 
-private theorem t03_sub_self (a : R) : cr.sub a a = cr.zero := by
-  rw [cr.sub_def, cr.add_neg_cancel]
 
-private theorem t03_neg_sub (a b : R) :
-    cr.neg (cr.sub a b) = cr.sub b a := by
-  rw [cr.sub_def, cr.sub_def, t03_neg_add, t03_neg_neg, cr.add_comm]
 
-private theorem t03_mul_zero (a : R) : cr.mul a cr.zero = cr.zero := by
-  apply t03_add_left_cancel cr (a := cr.mul a cr.zero)
-  rw [← cr.left_distrib, cr.add_zero, cr.add_zero]
 
-private theorem t03_zero_mul (a : R) : cr.mul cr.zero a = cr.zero := by
-  rw [cr.mul_comm, t03_mul_zero]
 
-private theorem t03_mul_neg (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply t03_add_left_cancel cr (a := cr.mul a b)
-  rw [← cr.left_distrib, cr.add_neg_cancel, t03_mul_zero, cr.add_neg_cancel]
 
-private theorem t03_neg_mul (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm, t03_mul_neg, cr.mul_comm]
 
-private theorem t03_mul_sub (a b c : R) :
-    cr.mul a (cr.sub b c) = cr.sub (cr.mul a b) (cr.mul a c) := by
-  rw [cr.sub_def, cr.sub_def, cr.left_distrib, t03_mul_neg]
 
-private theorem t03_sub_mul (a b c : R) :
-    cr.mul (cr.sub a b) c = cr.sub (cr.mul a c) (cr.mul b c) := by
-  rw [cr.sub_def, cr.sub_def, cr.right_distrib, t03_neg_mul]
 
-private theorem t03_add_swap (a b c d : R) :
-    cr.add (cr.add a b) (cr.add c d) = cr.add (cr.add a c) (cr.add b d) := by
-  calc
-    cr.add (cr.add a b) (cr.add c d)
-        = cr.add a (cr.add b (cr.add c d)) := by rw [cr.add_assoc]
-    _ = cr.add a (cr.add (cr.add b c) d) := by rw [← cr.add_assoc b c d]
-    _ = cr.add a (cr.add (cr.add c b) d) := by rw [cr.add_comm b c]
-    _ = cr.add a (cr.add c (cr.add b d)) := by rw [cr.add_assoc c b d]
-    _ = cr.add (cr.add a c) (cr.add b d) := by rw [← cr.add_assoc]
 
 private theorem t03_add_pair_cancel (a b : R) :
     cr.add (cr.add a (cr.neg b)) (cr.add (cr.neg a) b) = cr.zero := by
-  rw [t03_add_swap, cr.add_neg_cancel, cr.neg_add_cancel, cr.zero_add]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm, cr.add_neg_cancel, cr.neg_add_cancel, cr.zero_add]
 
 private theorem t03_add_pair_cancel' (a b : R) :
     cr.add (cr.add (cr.neg a) b) (cr.add a (cr.neg b)) = cr.zero := by
-  rw [t03_add_swap, cr.neg_add_cancel, cr.add_neg_cancel, cr.zero_add]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm, cr.neg_add_cancel, cr.add_neg_cancel, cr.zero_add]
 
 /-- Core cyclic regrouping lemma:
     `((ya + za) + (zb + xb)) + (xc + yc) = ((ya + yc) + (za + zb)) + (xb + xc)`. -/
@@ -1971,35 +1630,31 @@ private theorem t03_regroup3 (ya za zb xb xc yc : R) :
   calc
     cr.add (cr.add (cr.add ya za) (cr.add zb xb)) (cr.add xc yc)
         = cr.add (cr.add (cr.add ya zb) (cr.add za xb)) (cr.add xc yc) := by
-          rw [t03_add_swap cr ya za zb xb]
+          rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr ya za zb xb]
     _ = cr.add (cr.add ya zb) (cr.add (cr.add za xb) (cr.add xc yc)) := by
           rw [cr.add_assoc]
     _ = cr.add (cr.add ya zb) (cr.add (cr.add za yc) (cr.add xc xb)) := by
-          rw [cr.add_comm xc yc, t03_add_swap cr za xb yc xc, cr.add_comm xb xc]
+          rw [cr.add_comm xc yc, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr za xb yc xc, cr.add_comm xb xc]
     _ = cr.add (cr.add (cr.add ya zb) (cr.add za yc)) (cr.add xc xb) := by
           rw [← cr.add_assoc]
     _ = cr.add (cr.add (cr.add ya yc) (cr.add za zb)) (cr.add xc xb) := by
-          rw [cr.add_comm za yc, t03_add_swap cr ya zb yc za, cr.add_comm zb za]
+          rw [cr.add_comm za yc, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr ya zb yc za, cr.add_comm zb za]
     _ = cr.add (cr.add (cr.add ya yc) (cr.add za zb)) (cr.add xb xc) := by
           rw [cr.add_comm xc xb]
 
-private theorem t03_regroup3_pair (A B C D E F : R) :
-    cr.add (cr.add (cr.add A B) (cr.add C D)) (cr.add E F) =
-    cr.add (cr.add (cr.add A F) (cr.add B C)) (cr.add D E) :=
-  t03_regroup3 cr A B C D E F
 
 private theorem t03_telescoping4 (p0 p1 p2 p3 : R) :
     cr.sub (cr.sub (cr.add (cr.sub p1 p0) (cr.sub p3 p1)) (cr.sub p3 p2)) (cr.sub p2 p0) =
     cr.zero := by
   rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def]
-  rw [t03_neg_add cr p3 (cr.neg p2), t03_neg_neg cr p2]
-  rw [t03_neg_add cr p2 (cr.neg p0), t03_neg_neg cr p0]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr p3 (cr.neg p2), _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr p2]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr p2 (cr.neg p0), _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr p0]
   have hfirst :
       cr.add (cr.add p1 (cr.neg p0)) (cr.add p3 (cr.neg p1)) =
       cr.add (cr.neg p0) p3 := by
-    rw [cr.add_comm p3 (cr.neg p1), t03_add_swap, cr.add_neg_cancel, cr.zero_add]
+    rw [cr.add_comm p3 (cr.neg p1), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm, cr.add_neg_cancel, cr.zero_add]
   rw [hfirst]
-  rw [cr.add_comm (cr.neg p3) p2, t03_add_swap cr (cr.neg p0) p3 p2 (cr.neg p3)]
+  rw [cr.add_comm (cr.neg p3) p2, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg p0) p3 p2 (cr.neg p3)]
   rw [cr.add_neg_cancel, cr.add_zero, cr.add_comm (cr.neg p2) p0]
   exact t03_add_pair_cancel' cr p0 p2
 
@@ -2013,41 +1668,37 @@ private theorem t03_face_diff (a b c d e f g h : R) :
     cr.add (cr.add (cr.add a (cr.neg e)) (cr.add b (cr.neg f)))
            (cr.add (cr.add (cr.neg c) g) (cr.add (cr.neg d) h)) := by
   rw [t03_sub_4_expand, t03_sub_4_expand, cr.sub_def]
-  rw [t03_neg_add, t03_neg_add, t03_neg_add, t03_neg_neg, t03_neg_neg]
-  rw [t03_add_swap cr (cr.add a b) (cr.add (cr.neg c) (cr.neg d))
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a b) (cr.add (cr.neg c) (cr.neg d))
                    (cr.add (cr.neg e) (cr.neg f)) (cr.add g h)]
-  rw [t03_add_swap cr a b (cr.neg e) (cr.neg f)]
-  rw [t03_add_swap cr (cr.neg c) (cr.neg d) g h]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a b (cr.neg e) (cr.neg f)]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg c) (cr.neg d) g h]
 
 private theorem t03_cycle4_cancel (a b c d : R) :
     cr.add (cr.add (cr.add a (cr.neg b)) (cr.add (cr.neg c) d))
            (cr.add (cr.add c (cr.neg d)) (cr.add (cr.neg a) b)) = cr.zero := by
   rw [cr.add_comm (cr.add c (cr.neg d)) (cr.add (cr.neg a) b)]
-  rw [t03_add_swap cr (cr.add a (cr.neg b)) (cr.add (cr.neg c) d)
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a (cr.neg b)) (cr.add (cr.neg c) d)
                    (cr.add (cr.neg a) b) (cr.add c (cr.neg d))]
   rw [t03_add_pair_cancel, t03_add_pair_cancel', cr.zero_add]
 
 private theorem t03_cycle4_cancel_alt (a b c d : R) :
     cr.add (cr.add (cr.add a (cr.neg b)) (cr.add (cr.neg c) d))
            (cr.add (cr.add b (cr.neg a)) (cr.add (cr.neg d) c)) = cr.zero := by
-  rw [t03_add_swap cr (cr.add a (cr.neg b)) (cr.add (cr.neg c) d)
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a (cr.neg b)) (cr.add (cr.neg c) d)
                    (cr.add b (cr.neg a)) (cr.add (cr.neg d) c)]
   rw [cr.add_comm b (cr.neg a), cr.add_comm (cr.neg d) c]
   rw [t03_add_pair_cancel, t03_add_pair_cancel', cr.zero_add]
 
-private theorem t03_add2_split2 (a0 b0 a1 b1 : R) :
-    cr.add (cr.add a0 b0) (cr.add a1 b1) =
-    cr.add (cr.add a0 a1) (cr.add b0 b1) :=
-  t03_add_swap cr a0 b0 a1 b1
 
 private theorem t03_add4_sum2 (a0 b0 a1 b1 a2 b2 a3 b3 : R) :
     cr.add (cr.add (cr.add a0 b0) (cr.add a1 b1))
            (cr.add (cr.add a2 b2) (cr.add a3 b3)) =
     cr.add (cr.add (cr.add a0 a1) (cr.add a2 a3))
            (cr.add (cr.add b0 b1) (cr.add b2 b3)) := by
-  rw [t03_add_swap cr a0 b0 a1 b1]
-  rw [t03_add_swap cr a2 b2 a3 b3]
-  rw [t03_add_swap cr (cr.add a0 a1) (cr.add b0 b1) (cr.add a2 a3) (cr.add b2 b3)]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a0 b0 a1 b1]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a2 b2 a3 b3]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a0 a1) (cr.add b0 b1) (cr.add a2 a3) (cr.add b2 b3)]
 
 private theorem t03_add4_sum3 (a0 b0 c0 a1 b1 c1 a2 b2 c2 a3 b3 c3 : R) :
     cr.add (cr.add (cr.add (cr.add a0 b0) c0) (cr.add (cr.add a1 b1) c1))
@@ -2061,24 +1712,24 @@ private theorem t03_add4_sum3 (a0 b0 c0 a1 b1 c1 a2 b2 c2 a3 b3 c3 : R) :
 
 private theorem t03_add_pair_perm (a0 a1 b0 b1 : R) :
     cr.add (cr.add a0 b0) (cr.add b1 a1) = cr.add (cr.add a0 a1) (cr.add b0 b1) := by
-  rw [cr.add_comm b1 a1, t03_add_swap]
+  rw [cr.add_comm b1 a1, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t03_mul_sub_expand (a b c : R) :
     cr.mul (cr.sub a b) c = cr.add (cr.mul a c) (cr.neg (cr.mul b c)) := by
-  rw [t03_sub_mul, cr.sub_def]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, cr.sub_def]
 
 private theorem t03_mul_add_neg (a b c : R) :
     cr.mul a (cr.add b (cr.neg c)) = cr.add (cr.mul a b) (cr.neg (cr.mul a c)) := by
-  rw [cr.left_distrib, t03_mul_neg]
+  rw [cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg]
 
 private theorem t03_mul_neg_add (a b c : R) :
     cr.mul a (cr.neg (cr.add b c)) = cr.add (cr.neg (cr.mul a b)) (cr.neg (cr.mul a c)) := by
-  rw [t03_mul_neg, cr.left_distrib, t03_neg_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 private theorem t03_mul_neg_sum3 (a b c d : R) :
     cr.mul a (cr.neg (cr.add (cr.add b c) d)) =
     cr.add (cr.add (cr.neg (cr.mul a b)) (cr.neg (cr.mul a c))) (cr.neg (cr.mul a d)) := by
-  rw [t03_mul_neg, cr.left_distrib, cr.left_distrib, t03_neg_add, t03_neg_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, cr.left_distrib, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 private theorem t03_mul_sub_add (a b c d : R) :
     cr.mul a (cr.sub b (cr.add c d)) =
@@ -2088,7 +1739,7 @@ private theorem t03_mul_sub_add (a b c d : R) :
 private theorem t03_mul_add_sub (a b c d : R) :
     cr.mul a (cr.sub (cr.add b c) d) =
     cr.add (cr.add (cr.mul a b) (cr.mul a c)) (cr.neg (cr.mul a d)) := by
-  rw [cr.sub_def, cr.left_distrib, cr.left_distrib, t03_mul_neg]
+  rw [cr.sub_def, cr.left_distrib, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg]
 
 private theorem t03_mul_add_add (a b c d : R) :
     cr.mul a (cr.add (cr.add b c) d) =
@@ -2101,14 +1752,11 @@ private theorem t03_sum_edge_x_split
            (cr.add (cr.add e0 f0) (cr.add g0 h0)) =
     cr.add (cr.add (cr.add a0 e0) (cr.add c0 g0))
            (cr.add (cr.add b0 f0) (cr.add d0 h0)) := by
-  rw [t03_add_swap cr (cr.add a0 b0) (cr.add c0 d0) (cr.add e0 f0) (cr.add g0 h0)]
-  rw [t03_add_swap cr a0 b0 e0 f0]
-  rw [t03_add_swap cr c0 d0 g0 h0]
-  rw [t03_add_swap cr (cr.add a0 e0) (cr.add b0 f0) (cr.add c0 g0) (cr.add d0 h0)]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a0 b0) (cr.add c0 d0) (cr.add e0 f0) (cr.add g0 h0)]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a0 b0 e0 f0]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr c0 d0 g0 h0]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a0 e0) (cr.add b0 f0) (cr.add c0 g0) (cr.add d0 h0)]
 
-private theorem t03_neg_add_cancel_right (a b : R) :
-    cr.add (cr.add a b) (cr.neg b) = a := by
-  rw [cr.add_assoc, cr.add_neg_cancel, cr.add_zero]
 
 private theorem t03_add_neg_cancel_left (a b : R) :
     cr.add (cr.neg a) (cr.add a b) = b := by
@@ -2235,38 +1883,38 @@ theorem t03_Cube_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t03_Cub
   rw [t03_face_diff cr A.ey10 A.ez11 A.ey11 A.ez10 A.ey00 A.ez01 A.ey01 A.ez00]
   rw [t03_face_diff cr A.ez01 A.ex11 A.ez11 A.ex10 A.ez00 A.ex01 A.ez10 A.ex00]
   rw [t03_face_diff cr A.ex01 A.ey11 A.ex11 A.ey01 A.ex00 A.ey10 A.ex10 A.ey00]
-  rw [t03_add_swap cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add A.ez11 (cr.neg A.ez01))]
-  rw [t03_add_swap cr (cr.add A.ez01 (cr.neg A.ez00)) (cr.add A.ex11 (cr.neg A.ex01))]
-  rw [t03_add_swap cr (cr.add A.ex01 (cr.neg A.ex00)) (cr.add A.ey11 (cr.neg A.ey10))]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add A.ez11 (cr.neg A.ez01))]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ez01 (cr.neg A.ez00)) (cr.add A.ex11 (cr.neg A.ex01))]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ex01 (cr.neg A.ex00)) (cr.add A.ey11 (cr.neg A.ey10))]
   rw [t03_regroup3 cr]
   have hY :
       cr.add (cr.add (cr.add A.ey10 (cr.neg A.ey00)) (cr.add (cr.neg A.ey11) A.ey01))
              (cr.add (cr.add A.ey11 (cr.neg A.ey10)) (cr.add (cr.neg A.ey01) A.ey00)) = cr.zero := by
-    rw [t03_add_swap cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add (cr.neg A.ey11) A.ey01)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add (cr.neg A.ey11) A.ey01)
                      (cr.add A.ey11 (cr.neg A.ey10)) (cr.add (cr.neg A.ey01) A.ey00)]
     rw [cr.add_comm A.ey11 (cr.neg A.ey10), cr.add_comm (cr.neg A.ey01) A.ey00]
-    rw [t03_add_swap cr A.ey10 (cr.neg A.ey00) (cr.neg A.ey10) A.ey11]
-    rw [t03_add_swap cr (cr.neg A.ey11) A.ey01 A.ey00 (cr.neg A.ey01)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr A.ey10 (cr.neg A.ey00) (cr.neg A.ey10) A.ey11]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg A.ey11) A.ey01 A.ey00 (cr.neg A.ey01)]
     rw [cr.add_neg_cancel, cr.zero_add, cr.add_neg_cancel, cr.add_zero]
     rw [cr.add_comm (cr.neg A.ey00) A.ey11]
     exact t03_add_pair_cancel cr A.ey11 A.ey00
   have hZ :
       cr.add (cr.add (cr.add A.ez11 (cr.neg A.ez01)) (cr.add (cr.neg A.ez10) A.ez00))
              (cr.add (cr.add A.ez01 (cr.neg A.ez00)) (cr.add (cr.neg A.ez11) A.ez10)) = cr.zero := by
-    rw [t03_add_swap cr (cr.add A.ez11 (cr.neg A.ez01)) (cr.add (cr.neg A.ez10) A.ez00)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ez11 (cr.neg A.ez01)) (cr.add (cr.neg A.ez10) A.ez00)
                      (cr.add A.ez01 (cr.neg A.ez00)) (cr.add (cr.neg A.ez11) A.ez10)]
-    rw [cr.add_comm A.ez01 (cr.neg A.ez00), t03_add_swap cr A.ez11 (cr.neg A.ez01) (cr.neg A.ez00) A.ez01]
-    rw [cr.add_comm (cr.neg A.ez11) A.ez10, t03_add_swap cr (cr.neg A.ez10) A.ez00 A.ez10 (cr.neg A.ez11)]
+    rw [cr.add_comm A.ez01 (cr.neg A.ez00), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr A.ez11 (cr.neg A.ez01) (cr.neg A.ez00) A.ez01]
+    rw [cr.add_comm (cr.neg A.ez11) A.ez10, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg A.ez10) A.ez00 A.ez10 (cr.neg A.ez11)]
     rw [cr.neg_add_cancel, cr.add_zero, cr.neg_add_cancel, cr.zero_add, cr.add_comm A.ez00 (cr.neg A.ez11)]
     exact t03_add_pair_cancel cr A.ez11 A.ez00
 
   have hX :
       cr.add (cr.add (cr.add A.ex11 (cr.neg A.ex01)) (cr.add (cr.neg A.ex10) A.ex00))
              (cr.add (cr.add A.ex01 (cr.neg A.ex00)) (cr.add (cr.neg A.ex11) A.ex10)) = cr.zero := by
-    rw [t03_add_swap cr (cr.add A.ex11 (cr.neg A.ex01)) (cr.add (cr.neg A.ex10) A.ex00)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ex11 (cr.neg A.ex01)) (cr.add (cr.neg A.ex10) A.ex00)
                      (cr.add A.ex01 (cr.neg A.ex00)) (cr.add (cr.neg A.ex11) A.ex10)]
-    rw [cr.add_comm A.ex01 (cr.neg A.ex00), t03_add_swap cr A.ex11 (cr.neg A.ex01) (cr.neg A.ex00) A.ex01]
-    rw [cr.add_comm (cr.neg A.ex11) A.ex10, t03_add_swap cr (cr.neg A.ex10) A.ex00 A.ex10 (cr.neg A.ex11)]
+    rw [cr.add_comm A.ex01 (cr.neg A.ex00), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr A.ex11 (cr.neg A.ex01) (cr.neg A.ex00) A.ex01]
+    rw [cr.add_comm (cr.neg A.ex11) A.ex10, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg A.ex10) A.ex00 A.ex10 (cr.neg A.ex11)]
     rw [cr.neg_add_cancel, cr.add_zero, cr.neg_add_cancel, cr.zero_add, cr.add_comm A.ex00 (cr.neg A.ex11)]
     exact t03_add_pair_cancel cr A.ex11 A.ex00
 
@@ -2354,56 +2002,56 @@ theorem t03_Cube_b1_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_Cub
     dsimp only []
     have h : cr.add (cr.add (cr.sub F.fz0 F.fy0) (cr.sub F.fx0 F.fz0)) (cr.sub F.fy0 F.fx0) = cr.zero := by
       rw [cr.sub_def, cr.sub_def, cr.sub_def]
-      rw [cr.add_comm F.fx0 (cr.neg F.fz0), t03_add_swap cr F.fz0 (cr.neg F.fy0) (cr.neg F.fz0) F.fx0]
+      rw [cr.add_comm F.fx0 (cr.neg F.fz0), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fz0 (cr.neg F.fy0) (cr.neg F.fz0) F.fx0]
       rw [cr.add_neg_cancel, cr.zero_add, cr.add_comm (cr.neg F.fy0) F.fx0, cr.add_comm F.fy0 (cr.neg F.fx0)]
       exact t03_add_pair_cancel cr F.fx0 F.fy0
-    rw [h, t03_neg_zero]
+    rw [h, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   · -- v100: (fz0 - fy0) - ((fx1 + fz0) + -(fx1 + fy0)) = 0
     dsimp only []
-    rw [cr.sub_def, cr.sub_def, t03_neg_add, t03_neg_neg, t03_neg_add]
-    rw [t03_add_swap cr F.fz0 (cr.neg F.fy0) (cr.add (cr.neg F.fx1) (cr.neg F.fz0)) (cr.add F.fx1 F.fy0)]
+    rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fz0 (cr.neg F.fy0) (cr.add (cr.neg F.fx1) (cr.neg F.fz0)) (cr.add F.fx1 F.fy0)]
     rw [cr.add_comm (cr.neg F.fx1) (cr.neg F.fz0), cr.add_comm F.fx1 F.fy0]
     rw [← cr.add_assoc F.fz0 (cr.neg F.fz0), cr.add_neg_cancel, cr.zero_add]
     rw [← cr.add_assoc (cr.neg F.fy0) F.fy0, cr.neg_add_cancel, cr.zero_add]
     exact cr.neg_add_cancel F.fx1
   · -- v010: (fx0 - fz0) - (-(fz0 + fy1) + (fx0 + fy1)) = 0
     dsimp only []
-    rw [cr.sub_def, cr.sub_def, t03_neg_add, t03_neg_neg, t03_neg_add]
+    rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
     rw [cr.add_comm (cr.add F.fz0 F.fy1) (cr.add (cr.neg F.fx0) (cr.neg F.fy1))]
-    rw [t03_add_swap cr F.fx0 (cr.neg F.fz0) (cr.add (cr.neg F.fx0) (cr.neg F.fy1)) (cr.add F.fz0 F.fy1)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fx0 (cr.neg F.fz0) (cr.add (cr.neg F.fx0) (cr.neg F.fy1)) (cr.add F.fz0 F.fy1)]
     rw [← cr.add_assoc F.fx0 (cr.neg F.fx0), cr.add_neg_cancel, cr.zero_add]
     rw [← cr.add_assoc (cr.neg F.fz0) F.fz0, cr.neg_add_cancel, cr.zero_add]
     exact cr.neg_add_cancel F.fy1
   · -- v110: (-(fz0 + fy1) + (fx1 + fz0)) - (fx1 - fy1) = 0
     dsimp only []
-    rw [cr.sub_def, t03_neg_add, t03_neg_sub, cr.sub_def]
-    rw [cr.add_comm F.fx1 F.fz0, t03_add_swap cr (cr.neg F.fz0) (cr.neg F.fy1) F.fz0 F.fx1]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_neg_sub, cr.sub_def]
+    rw [cr.add_comm F.fx1 F.fz0, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg F.fz0) (cr.neg F.fy1) F.fz0 F.fx1]
     rw [cr.neg_add_cancel, cr.zero_add, cr.add_comm (cr.neg F.fy1) F.fx1, cr.add_comm F.fy1 (cr.neg F.fx1)]
     exact t03_add_pair_cancel cr F.fx1 F.fy1
   · -- v001: (fy0 - fx0) - ((fz1 + fy0) + -(fx0 + fz1)) = 0
     dsimp only []
-    rw [cr.sub_def, cr.sub_def, t03_neg_add, t03_neg_neg, t03_neg_add]
+    rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
     rw [cr.add_comm (cr.neg F.fz1) (cr.neg F.fy0), cr.add_comm F.fx0 F.fz1]
-    rw [t03_add_swap cr F.fy0 (cr.neg F.fx0) (cr.add (cr.neg F.fy0) (cr.neg F.fz1)) (cr.add F.fz1 F.fx0)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fy0 (cr.neg F.fx0) (cr.add (cr.neg F.fy0) (cr.neg F.fz1)) (cr.add F.fz1 F.fx0)]
     rw [← cr.add_assoc F.fy0 (cr.neg F.fy0), cr.add_neg_cancel, cr.zero_add]
     rw [cr.add_comm F.fz1 F.fx0, ← cr.add_assoc (cr.neg F.fx0) F.fx0, cr.neg_add_cancel, cr.zero_add]
     exact cr.neg_add_cancel F.fz1
   · -- v101: ((fz1 + fy0) + -(fx1 + fy0)) - (fz1 - fx1) = 0
     dsimp only []
-    rw [cr.sub_def, t03_neg_add, t03_neg_sub, cr.sub_def]
-    rw [t03_add_swap cr F.fz1 F.fy0 (cr.neg F.fx1) (cr.neg F.fy0)]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_neg_sub, cr.sub_def]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fz1 F.fy0 (cr.neg F.fx1) (cr.neg F.fy0)]
     rw [cr.add_neg_cancel, cr.add_zero, cr.add_comm F.fx1 (cr.neg F.fz1)]
     exact t03_add_pair_cancel cr F.fz1 F.fx1
   · -- v011: (-(fx0 + fz1) + (fx0 + fy1)) - (fy1 - fz1) = 0
     dsimp only []
-    rw [cr.sub_def, t03_neg_add, t03_neg_sub, cr.sub_def]
-    rw [t03_add_swap cr (cr.neg F.fx0) (cr.neg F.fz1) F.fx0 F.fy1]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_neg_sub, cr.sub_def]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg F.fx0) (cr.neg F.fz1) F.fx0 F.fy1]
     rw [cr.neg_add_cancel, cr.zero_add]
     exact t03_add_pair_cancel' cr F.fz1 F.fy1
   · -- v111: (fy1 - fz1) + (fz1 - fx1) + (fx1 - fy1) = 0
     dsimp only []
     rw [cr.sub_def, cr.sub_def, cr.sub_def]
-    rw [cr.add_comm F.fz1 (cr.neg F.fx1), t03_add_swap cr F.fy1 (cr.neg F.fz1) (cr.neg F.fx1) F.fz1]
+    rw [cr.add_comm F.fz1 (cr.neg F.fx1), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fy1 (cr.neg F.fz1) (cr.neg F.fx1) F.fz1]
     rw [cr.neg_add_cancel, cr.add_zero, cr.add_comm F.fx1 (cr.neg F.fy1)]
     exact t03_add_pair_cancel cr F.fy1 F.fx1
 
@@ -2412,18 +2060,18 @@ theorem t03_Cube_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_Cu
     t03_Cube_b2 cr (t03_Cube_b3 cr ρ) = t03_CubeC1_zero cr := by
   unfold t03_Cube_b2 t03_Cube_b3 t03_CubeC1_zero
   congr 1
-  · exact t03_sub_self cr (cr.neg ρ.w)
-  · dsimp only []; rw [cr.neg_add_cancel, t03_neg_zero]
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.neg ρ.w)
+  · dsimp only []; rw [cr.neg_add_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   · exact cr.add_neg_cancel ρ.w
-  · exact t03_sub_self cr ρ.w
-  · exact t03_sub_self cr (cr.neg ρ.w)
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.neg ρ.w)
   · exact cr.add_neg_cancel ρ.w
-  · dsimp only []; rw [cr.neg_add_cancel, t03_neg_zero]
-  · exact t03_sub_self cr ρ.w
-  · exact t03_sub_self cr (cr.neg ρ.w)
-  · dsimp only []; rw [cr.add_neg_cancel, t03_neg_zero]
+  · dsimp only []; rw [cr.neg_add_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.neg ρ.w)
+  · dsimp only []; rw [cr.add_neg_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   · exact cr.neg_add_cancel ρ.w
-  · exact t03_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
 
 /-- Theorem 2c: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₂ B, ρ⟩₃ = ⟨B, ∂₃ ρ⟩₂`. -/
 theorem t03_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
@@ -2432,9 +2080,9 @@ theorem t03_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
     t03_Cube_inner2 cr B (t03_Cube_b3 cr ρ) := by
   unfold t03_Cube_inner3 t03_Cube_inner2 t03_Cube_d2 t03_Cube_b3
   rw [cr.right_distrib, cr.right_distrib]
-  rw [t03_sub_mul, t03_sub_mul, t03_sub_mul]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul]
   rw [cr.sub_def, cr.sub_def, cr.sub_def]
-  rw [t03_mul_neg, t03_mul_neg, t03_mul_neg]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg]
   rw [cr.add_comm (cr.mul B.fx1 ρ.w) (cr.neg (cr.mul B.fx0 ρ.w))]
   rw [cr.add_comm (cr.mul B.fy1 ρ.w) (cr.neg (cr.mul B.fy0 ρ.w))]
   rw [cr.add_comm (cr.mul B.fz1 ρ.w) (cr.neg (cr.mul B.fz0 ρ.w))]
@@ -2494,7 +2142,7 @@ theorem t03_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
         (cr.neg (cr.mul φ.v011 J.ex11)) (cr.mul φ.v011 J.ey01) (cr.mul φ.v011 J.ez01)
         (cr.mul φ.v111 J.ex11) (cr.mul φ.v111 J.ey11) (cr.mul φ.v111 J.ez11)]
   -- Combine z=0 and z=1 into `(X + Y) + Z`!
-  rw [t03_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ex00)) (cr.mul φ.v100 J.ex00))
                         (cr.add (cr.neg (cr.mul φ.v010 J.ex10)) (cr.mul φ.v110 J.ex10)))
                 (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10)))
@@ -2507,7 +2155,7 @@ theorem t03_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
                         (cr.add (cr.mul φ.v011 J.ey01) (cr.mul φ.v111 J.ey11))))
         (cr.add (cr.add (cr.mul φ.v001 J.ez00) (cr.mul φ.v101 J.ez10))
                 (cr.add (cr.mul φ.v011 J.ez01) (cr.mul φ.v111 J.ez11)))]
-  rw [t03_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ex00)) (cr.mul φ.v100 J.ex00))
                 (cr.add (cr.neg (cr.mul φ.v010 J.ex10)) (cr.mul φ.v110 J.ex10)))
         (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10)))
@@ -2516,7 +2164,7 @@ theorem t03_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
                 (cr.add (cr.neg (cr.mul φ.v011 J.ex11)) (cr.mul φ.v111 J.ex11)))
         (cr.add (cr.add (cr.neg (cr.mul φ.v001 J.ey01)) (cr.neg (cr.mul φ.v101 J.ey11)))
                 (cr.add (cr.mul φ.v011 J.ey01) (cr.mul φ.v111 J.ey11)))]
-  rw [t03_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.neg (cr.mul φ.v000 J.ez00)) (cr.neg (cr.mul φ.v100 J.ez10)))
         (cr.add (cr.neg (cr.mul φ.v010 J.ez01)) (cr.neg (cr.mul φ.v110 J.ez11)))
         (cr.add (cr.mul φ.v001 J.ez00) (cr.mul φ.v101 J.ez10))
@@ -2530,18 +2178,18 @@ theorem t03_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
       rw [cr.add_comm (cr.neg (cr.mul φ.v001 J.ex01)) (cr.mul φ.v101 J.ex01)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v011 J.ex11)) (cr.mul φ.v111 J.ex11)]
     · -- Y edges
-      rw [t03_add_swap cr (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10))
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10))
                        (cr.mul φ.v010 J.ey00) (cr.mul φ.v110 J.ey10)]
-      rw [t03_add_swap cr (cr.neg (cr.mul φ.v001 J.ey01)) (cr.neg (cr.mul φ.v101 J.ey11))
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v001 J.ey01)) (cr.neg (cr.mul φ.v101 J.ey11))
                        (cr.mul φ.v011 J.ey01) (cr.mul φ.v111 J.ey11)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v000 J.ey00)) (cr.mul φ.v010 J.ey00)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v100 J.ey10)) (cr.mul φ.v110 J.ey10)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v001 J.ey01)) (cr.mul φ.v011 J.ey01)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v101 J.ey11)) (cr.mul φ.v111 J.ey11)]
   · -- Z edges
-    rw [t03_add_swap cr (cr.neg (cr.mul φ.v000 J.ez00)) (cr.neg (cr.mul φ.v100 J.ez10))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v000 J.ez00)) (cr.neg (cr.mul φ.v100 J.ez10))
                      (cr.mul φ.v001 J.ez00) (cr.mul φ.v101 J.ez10)]
-    rw [t03_add_swap cr (cr.neg (cr.mul φ.v010 J.ez01)) (cr.neg (cr.mul φ.v110 J.ez11))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v010 J.ez01)) (cr.neg (cr.mul φ.v110 J.ez11))
                      (cr.mul φ.v011 J.ez01) (cr.mul φ.v111 J.ez11)]
     rw [cr.add_comm (cr.neg (cr.mul φ.v000 J.ez00)) (cr.mul φ.v001 J.ez00)]
     rw [cr.add_comm (cr.neg (cr.mul φ.v100 J.ez10)) (cr.mul φ.v101 J.ez10)]
@@ -2559,12 +2207,12 @@ theorem t03_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
       cr.add (cr.add (cr.mul a f) (cr.mul b f))
              (cr.add (cr.neg (cr.mul c f)) (cr.neg (cr.mul d f))) := by
     intro a b c d f
-    rw [t03_sub_mul, t03_sub_mul, cr.right_distrib, cr.sub_def, cr.sub_def, cr.add_assoc]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, cr.right_distrib, cr.sub_def, cr.sub_def, cr.add_assoc]
   rw [hface, hface, hface, hface, hface, hface]
   -- Expand RHS edges into exact 2-face sums
-  rw [t03_mul_sub, cr.sub_def, t03_mul_neg_add, cr.left_distrib, t03_mul_sub, cr.sub_def,
-      t03_mul_sub, cr.sub_def, cr.left_distrib, t03_mul_neg_add, t03_mul_sub, cr.sub_def,
-      t03_mul_sub, cr.sub_def, t03_mul_neg_add, cr.left_distrib, t03_mul_sub, cr.sub_def]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def, t03_mul_neg_add, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def,
+      _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def, cr.left_distrib, t03_mul_neg_add, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def,
+      _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def, t03_mul_neg_add, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def]
   -- Group each edge family into `(face1_terms) + (face2_terms)`
   have hE : ∀ (a0 b0 a1 b1 a2 b2 b3 a3 : R),
       cr.add (cr.add (cr.add a0 b0) (cr.add a1 b1))
@@ -2573,7 +2221,7 @@ theorem t03_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
              (cr.add (cr.add b0 b2) (cr.add b1 b3)) := by
     intro a0 b0 a1 b1 a2 b2 b3 a3
     rw [cr.add_comm b3 a3, t03_add4_sum2 cr a0 b0 a1 b1 a2 b2 a3 b3]
-    rw [t03_add_swap cr a0 a1 a2 a3, t03_add_swap cr b0 b1 b2 b3]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a0 a1 a2 a3, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr b0 b1 b2 b3]
   -- ex: fz + fy
   rw [hE (cr.mul E.ex00 B.fz0) (cr.neg (cr.mul E.ex00 B.fy0))
          (cr.neg (cr.mul E.ex10 B.fz0)) (cr.neg (cr.mul E.ex10 B.fy1))
@@ -2641,31 +2289,31 @@ theorem t03_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
              (cr.add (cr.neg (cr.mul E.ey01 B.fx0)) (cr.neg (cr.mul E.ey11 B.fx1))) =
       cr.add (cr.add (cr.mul E.ey00 B.fx0) (cr.neg (cr.mul E.ey01 B.fx0)))
              (cr.add (cr.mul E.ey10 B.fx1) (cr.neg (cr.mul E.ey11 B.fx1))) :=
-    t03_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h2 :
       cr.add (cr.add (cr.mul E.ex00 B.fz0) (cr.mul E.ex01 B.fz1))
              (cr.add (cr.neg (cr.mul E.ex10 B.fz0)) (cr.neg (cr.mul E.ex11 B.fz1))) =
       cr.add (cr.add (cr.mul E.ex00 B.fz0) (cr.neg (cr.mul E.ex10 B.fz0)))
              (cr.add (cr.mul E.ex01 B.fz1) (cr.neg (cr.mul E.ex11 B.fz1))) :=
-    t03_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h3 :
       cr.add (cr.add (cr.mul E.ey00 B.fz0) (cr.mul E.ey01 B.fz1))
              (cr.add (cr.neg (cr.mul E.ey10 B.fz0)) (cr.neg (cr.mul E.ey11 B.fz1))) =
       cr.add (cr.add (cr.mul E.ey00 B.fz0) (cr.neg (cr.mul E.ey10 B.fz0)))
              (cr.add (cr.mul E.ey01 B.fz1) (cr.neg (cr.mul E.ey11 B.fz1))) :=
-    t03_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h4 :
       cr.add (cr.add (cr.neg (cr.mul E.ey00 B.fz0)) (cr.neg (cr.mul E.ey01 B.fz1)))
              (cr.add (cr.mul E.ey10 B.fz0) (cr.mul E.ey11 B.fz1)) =
       cr.add (cr.add (cr.neg (cr.mul E.ey00 B.fz0)) (cr.mul E.ey10 B.fz0))
              (cr.add (cr.neg (cr.mul E.ey01 B.fz1)) (cr.mul E.ey11 B.fz1)) :=
-    t03_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h5 :
       cr.add (cr.add (cr.mul E.ez00 B.fy0) (cr.mul E.ez01 B.fy1))
              (cr.add (cr.neg (cr.mul E.ez10 B.fy0)) (cr.neg (cr.mul E.ez11 B.fy1))) =
       cr.add (cr.add (cr.mul E.ez00 B.fy0) (cr.neg (cr.mul E.ez10 B.fy0)))
              (cr.add (cr.mul E.ez01 B.fy1) (cr.neg (cr.mul E.ez11 B.fy1))) :=
-    t03_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h6 :
       cr.add (cr.add (cr.neg (cr.mul E.ez00 B.fx0)) (cr.mul E.ez01 B.fx0))
              (cr.add (cr.neg (cr.mul E.ez10 B.fx1)) (cr.mul E.ez11 B.fx1)) =
@@ -2686,15 +2334,15 @@ theorem t03_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
           = cr.add (cr.add (cr.add b a) (cr.add d c)) (cr.add e f) := by
             rw [cr.add_comm a b, cr.add_comm c d]
       _ = cr.add (cr.add (cr.add b d) (cr.add a c)) (cr.add e f) := by
-            rw [t03_add_swap cr b a d c]
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr b a d c]
       _ = cr.add (cr.add (cr.add b d) (cr.add e f)) (cr.add a c) := by
             rw [cr.add_assoc, cr.add_comm (cr.add a c) (cr.add e f), ← cr.add_assoc]
       _ = cr.add (cr.add (cr.add b e) (cr.add d f)) (cr.add a c) := by
-            rw [t03_add_swap cr b d e f]
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr b d e f]
       _ = cr.add (cr.add (cr.add e b) (cr.add d f)) (cr.add a c) := by
             rw [cr.add_comm b e]
       _ = cr.add (cr.add e b) (cr.add (cr.add d a) (cr.add f c)) := by
-            rw [cr.add_assoc, t03_add_swap cr d f a c]
+            rw [cr.add_assoc, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr d f a c]
       _ = cr.add (cr.add (cr.add e b) (cr.add d a)) (cr.add f c) := by
             rw [← cr.add_assoc]
   exact hperm6 _ _ _ _ _ _
@@ -2765,9 +2413,9 @@ theorem t03_T3_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t03_T3C0 R)
     t03_T3_d0 cr φ = t03_T3C1_zero cr := by
   unfold t03_T3_d0 t03_T3C1_zero
   congr 1
-  · exact t03_sub_self cr φ.v
-  · exact t03_sub_self cr φ.v
-  · exact t03_sub_self cr φ.v
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr φ.v
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr φ.v
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr φ.v
 
 /-- Theorem 3b: On `T³`, `d₁` vanishes identically. -/
 theorem t03_T3_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t03_T3C1 R) :
@@ -2783,32 +2431,32 @@ theorem t03_T3_d2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_T3C2 R) 
     t03_T3_d2 cr F = t03_T3C3_zero cr := by
   unfold t03_T3_d2 t03_T3C3_zero
   congr 1
-  rw [t03_sub_self, t03_sub_self, t03_sub_self, cr.zero_add, cr.zero_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add, cr.zero_add]
 
 /-- Theorem 3d: On `T³`, `∂₁` vanishes identically. -/
 theorem t03_T3_b1_zero {R : Type u} (cr : m177_CommRingCore R) (J : t03_T3C1 R) :
     t03_T3_b1 cr J = t03_T3C0_zero cr := by
   unfold t03_T3_b1 t03_T3C0_zero
   congr 1
-  rw [t03_sub_self, t03_sub_self, t03_sub_self, cr.zero_add, cr.zero_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add, cr.zero_add]
 
 /-- Theorem 3e: On `T³`, `∂₂` vanishes identically. -/
 theorem t03_T3_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_T3C2 R) :
     t03_T3_b2 cr F = t03_T3C1_zero cr := by
   unfold t03_T3_b2 t03_T3C1_zero
   congr 1
-  · rw [t03_sub_self, t03_sub_self, cr.zero_add]
-  · rw [t03_sub_self, t03_sub_self, cr.zero_add]
-  · rw [t03_sub_self, t03_sub_self, cr.zero_add]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add]
 
 /-- Theorem 3f: On `T³`, `∂₃` vanishes identically. -/
 theorem t03_T3_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_T3C3 R) :
     t03_T3_b3 cr ρ = t03_T3C2_zero cr := by
   unfold t03_T3_b3 t03_T3C2_zero
   congr 1
-  · exact t03_sub_self cr ρ.w
-  · exact t03_sub_self cr ρ.w
-  · exact t03_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
 
 /-- Theorem 3g: Every 1-cochain `I = (I_x, I_y, I_z)` on `T³` is an exact 3D harmonic
     persistent supercurrent (`d₁ I = 0 ∧ ∂₁ I = 0`), establishing `ker d₁ ∩ ker ∂₁ = R³`. -/
@@ -2856,14 +2504,14 @@ def t03_FieldRing (F : Type u) [of : OrderedField F] : m177_CommRingCore F where
 private theorem t03_Cube_inner0_zero_right {R : Type u} (cr : m177_CommRingCore R)
     (a : t03_CubeC0 R) : t03_Cube_inner0 cr a (t03_CubeC0_zero cr) = cr.zero := by
   unfold t03_Cube_inner0 t03_CubeC0_zero
-  rw [t03_mul_zero, t03_mul_zero, t03_mul_zero, t03_mul_zero,
-      t03_mul_zero, t03_mul_zero, t03_mul_zero, t03_mul_zero]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero]
   rw [cr.zero_add, cr.zero_add, cr.zero_add]
 
 private theorem t03_Cube_inner2_zero_left {R : Type u} (cr : m177_CommRingCore R)
     (b : t03_CubeC2 R) : t03_Cube_inner2 cr (t03_CubeC2_zero cr) b = cr.zero := by
   unfold t03_Cube_inner2 t03_CubeC2_zero
-  rw [t03_zero_mul, t03_zero_mul, t03_zero_mul, t03_zero_mul, t03_zero_mul, t03_zero_mul]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul]
   rw [cr.zero_add, cr.zero_add, cr.zero_add]
 
 private theorem t03_Cube_inner1_symm {R : Type u} (cr : m177_CommRingCore R)
@@ -2888,7 +2536,7 @@ private theorem t03_Cube_inner1_add_left {R : Type u} (cr : m177_CommRingCore R)
              (cr.add (cr.add y0 y1) (cr.add y2 y3)) :=
     t03_add4_sum2 cr
   rw [h4 (cr.mul a.ex00 c.ex00), h4 (cr.mul a.ey00 c.ey00), h4 (cr.mul a.ez00 c.ez00)]
-  rw [t03_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.mul a.ex00 c.ex00) (cr.mul a.ex10 c.ex10))
                 (cr.add (cr.mul a.ex01 c.ex01) (cr.mul a.ex11 c.ex11)))
         (cr.add (cr.add (cr.mul b.ex00 c.ex00) (cr.mul b.ex10 c.ex10))
@@ -2897,7 +2545,7 @@ private theorem t03_Cube_inner1_add_left {R : Type u} (cr : m177_CommRingCore R)
                 (cr.add (cr.mul a.ey01 c.ey01) (cr.mul a.ey11 c.ey11)))
         (cr.add (cr.add (cr.mul b.ey00 c.ey00) (cr.mul b.ey10 c.ey10))
                 (cr.add (cr.mul b.ey01 c.ey01) (cr.mul b.ey11 c.ey11)))]
-  exact t03_add_swap cr _ _ _ _
+  exact _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
 private theorem t03_Cube_inner1_add_right {R : Type u} (cr : m177_CommRingCore R)
     (a b c : t03_CubeC1 R) :
@@ -2972,36 +2620,29 @@ theorem t03_Cube_helmholtz_hodge_energy (F : Type u) [OrderedField F]
 ## 5. 3D Hodge Energy Positivity & Zero-Energy Rigidity over `[OrderedField F]`
 -/
 
-private theorem t03_of_le_refl {F : Type u} [of : OrderedField F] (a : F) : a ≤ a :=
-  (of.le_def a a).2 (Or.inr rfl)
 
-private theorem t03_of_neg_pos {F : Type u} [of : OrderedField F] {a : F}
+theorem shared_322_of_neg_pos {F : Type u} [of : OrderedField F] {a : F}
     (ha : a < OrderedField.zero) : OrderedField.zero < -a := by
   have h := of.add_lt_add_left ha (-a)
   rw [of.neg_add_cancel, of.add_zero] at h
   exact h
 
-private theorem t03_of_neg_mul_neg {F : Type u} [of : OrderedField F] (a b : F) :
-    (-a) * (-b) = a * b := by
-  let cr := t03_FieldRing F
-  change cr.mul (cr.neg a) (cr.neg b) = cr.mul a b
-  rw [t03_neg_mul, t03_mul_neg, t03_neg_neg]
 
-private theorem t03_of_sq_nonneg {F : Type u} [of : OrderedField F] (a : F) :
+theorem _root_.AxiomaticCircuits.t08_of_sq_nonneg {F : Type u} [of : OrderedField F] (a : F) :
     OrderedField.zero ≤ a * a := by
   rcases of.lt_trichotomy a OrderedField.zero with hneg | hzero | hpos
-  · have hnp : OrderedField.zero < -a := t03_of_neg_pos hneg
+  · have hnp : OrderedField.zero < -a := _root_.AxiomaticCircuits.shared_322_of_neg_pos hneg
     have hmul : OrderedField.zero < (-a) * (-a) := of.mul_pos hnp hnp
-    rw [t03_of_neg_mul_neg] at hmul
+    rw [_root_.AxiomaticCircuits.shared_563_of_neg_mul_neg] at hmul
     exact (of.le_def _ _).2 (Or.inl hmul)
   · rw [hzero]
     have hz : OrderedField.zero * OrderedField.zero = OrderedField.zero :=
-      t03_zero_mul (t03_FieldRing F) OrderedField.zero
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul (t03_FieldRing F) OrderedField.zero
     rw [hz]
-    exact t03_of_le_refl OrderedField.zero
+    exact _root_.AxiomaticCircuits.le_refl OrderedField.zero
   · exact (of.le_def _ _).2 (Or.inl (of.mul_pos hpos hpos))
 
-private theorem t03_of_add_nonneg {F : Type u} [of : OrderedField F] {a b : F}
+theorem shared_95_of_add_nonneg {F : Type u} [of : OrderedField F] {a b : F}
     (ha : OrderedField.zero ≤ a) (hb : OrderedField.zero ≤ b) :
     OrderedField.zero ≤ a + b := by
   rcases (of.le_def _ _).1 ha with hpa | hza
@@ -3014,7 +2655,7 @@ private theorem t03_of_add_nonneg {F : Type u} [of : OrderedField F] {a b : F}
   · rw [← hza, of.zero_add]
     exact hb
 
-private theorem t03_of_add_eq_zero_of_nonneg {F : Type u} [of : OrderedField F] {a b : F}
+theorem shared_953_of_add_eq_zero_of_nonneg {F : Type u} [of : OrderedField F] {a b : F}
     (ha : OrderedField.zero ≤ a) (hb : OrderedField.zero ≤ b)
     (hsum : a + b = OrderedField.zero) : a = OrderedField.zero ∧ b = OrderedField.zero := by
   rcases (of.le_def _ _).1 ha with hpa | hza
@@ -3033,17 +2674,17 @@ private theorem t03_of_add_eq_zero_of_nonneg {F : Type u} [of : OrderedField F] 
 theorem t03_Cube_inner1_self_nonneg (F : Type u) [OrderedField F] (J : t03_CubeC1 F) :
     OrderedField.zero ≤ t03_Cube_inner1 (t03_FieldRing F) J J := by
   unfold t03_Cube_inner1
-  apply t03_of_add_nonneg
-  · apply t03_of_add_nonneg
-    · apply t03_of_add_nonneg
-      · exact t03_of_add_nonneg (t03_of_sq_nonneg _) (t03_of_sq_nonneg _)
-      · exact t03_of_add_nonneg (t03_of_sq_nonneg _) (t03_of_sq_nonneg _)
-    · apply t03_of_add_nonneg
-      · exact t03_of_add_nonneg (t03_of_sq_nonneg _) (t03_of_sq_nonneg _)
-      · exact t03_of_add_nonneg (t03_of_sq_nonneg _) (t03_of_sq_nonneg _)
-  · apply t03_of_add_nonneg
-    · exact t03_of_add_nonneg (t03_of_sq_nonneg _) (t03_of_sq_nonneg _)
-    · exact t03_of_add_nonneg (t03_of_sq_nonneg _) (t03_of_sq_nonneg _)
+  apply _root_.AxiomaticCircuits.shared_95_of_add_nonneg
+  · apply _root_.AxiomaticCircuits.shared_95_of_add_nonneg
+    · apply _root_.AxiomaticCircuits.shared_95_of_add_nonneg
+      · exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg (_root_.AxiomaticCircuits.t08_of_sq_nonneg _) (_root_.AxiomaticCircuits.t08_of_sq_nonneg _)
+      · exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg (_root_.AxiomaticCircuits.t08_of_sq_nonneg _) (_root_.AxiomaticCircuits.t08_of_sq_nonneg _)
+    · apply _root_.AxiomaticCircuits.shared_95_of_add_nonneg
+      · exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg (_root_.AxiomaticCircuits.t08_of_sq_nonneg _) (_root_.AxiomaticCircuits.t08_of_sq_nonneg _)
+      · exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg (_root_.AxiomaticCircuits.t08_of_sq_nonneg _) (_root_.AxiomaticCircuits.t08_of_sq_nonneg _)
+  · apply _root_.AxiomaticCircuits.shared_95_of_add_nonneg
+    · exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg (_root_.AxiomaticCircuits.t08_of_sq_nonneg _) (_root_.AxiomaticCircuits.t08_of_sq_nonneg _)
+    · exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg (_root_.AxiomaticCircuits.t08_of_sq_nonneg _) (_root_.AxiomaticCircuits.t08_of_sq_nonneg _)
 
 /-- Theorem 5b: Zero-Energy Rigidity for the 3-way Helmholtz-Hodge splitting:
     if `⟨d₀ φ + h + ∂₂ ψ, d₀ φ + h + ∂₂ ψ⟩₁ = 0`, then each orthogonal component
@@ -3064,11 +2705,11 @@ theorem t03_Cube_helmholtz_zero_energy_components (F : Type u) [OrderedField F]
   have hsplit := t03_Cube_helmholtz_hodge_energy F φ h ψ hdiv hcurl
   dsimp only at hsplit hzero
   rw [hzero] at hsplit
-  have hgh_c := t03_of_add_eq_zero_of_nonneg
-    (t03_of_add_nonneg (t03_Cube_inner1_self_nonneg F _) (t03_Cube_inner1_self_nonneg F _))
+  have hgh_c := _root_.AxiomaticCircuits.shared_953_of_add_eq_zero_of_nonneg
+    (_root_.AxiomaticCircuits.shared_95_of_add_nonneg (t03_Cube_inner1_self_nonneg F _) (t03_Cube_inner1_self_nonneg F _))
     (t03_Cube_inner1_self_nonneg F _)
     hsplit.symm
-  have hg_h := t03_of_add_eq_zero_of_nonneg
+  have hg_h := _root_.AxiomaticCircuits.shared_953_of_add_eq_zero_of_nonneg
     (t03_Cube_inner1_self_nonneg F _)
     (t03_Cube_inner1_self_nonneg F _)
     hgh_c.1
@@ -3087,91 +2728,16 @@ section Track04
 variable {R : Type u} {K : Type u}
 
 -- Basic zero-axiom helper lemmas for `m177_CommRingCore`
-private theorem t04_add_left_comm (cr : m177_CommRingCore R) (a b c : R) :
-    cr.add a (cr.add b c) = cr.add b (cr.add a c) := by
-  calc
-    cr.add a (cr.add b c) = cr.add (cr.add a b) c := (cr.add_assoc a b c).symm
-    _ = cr.add (cr.add b a) c := by rw [cr.add_comm a b]
-    _ = cr.add b (cr.add a c) := cr.add_assoc b a c
 
-private theorem t04_add_right_comm (cr : m177_CommRingCore R) (a b c : R) :
-    cr.add (cr.add a b) c = cr.add (cr.add a c) b := by
-  calc
-    cr.add (cr.add a b) c = cr.add a (cr.add b c) := cr.add_assoc a b c
-    _ = cr.add a (cr.add c b) := by rw [cr.add_comm b c]
-    _ = cr.add (cr.add a c) b := (cr.add_assoc a c b).symm
 
-private theorem t04_add_left_cancel (cr : m177_CommRingCore R) (a b c : R)
-    (h : cr.add a b = cr.add a c) : b = c := by
-  calc
-    b = cr.add cr.zero b := (cr.zero_add b).symm
-    _ = cr.add (cr.add (cr.neg a) a) b := by rw [cr.neg_add_cancel a]
-    _ = cr.add (cr.neg a) (cr.add a b) := cr.add_assoc (cr.neg a) a b
-    _ = cr.add (cr.neg a) (cr.add a c) := by rw [h]
-    _ = cr.add (cr.add (cr.neg a) a) c := (cr.add_assoc (cr.neg a) a c).symm
-    _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
-    _ = c := cr.zero_add c
 
-private theorem t04_neg_zero (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero := by
-  calc
-    cr.neg cr.zero = cr.add (cr.neg cr.zero) cr.zero := (cr.add_zero (cr.neg cr.zero)).symm
-    _ = cr.zero := cr.neg_add_cancel cr.zero
 
-private theorem t04_neg_neg (cr : m177_CommRingCore R) (a : R) :
-    cr.neg (cr.neg a) = a := by
-  apply t04_add_left_cancel cr (cr.neg a)
-  calc
-    cr.add (cr.neg a) (cr.neg (cr.neg a)) = cr.zero := cr.add_neg_cancel (cr.neg a)
-    _ = cr.add (cr.neg a) a := (cr.neg_add_cancel a).symm
 
-private theorem t04_neg_add (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply t04_add_left_cancel cr (cr.add a b)
-  calc
-    cr.add (cr.add a b) (cr.neg (cr.add a b)) = cr.zero := cr.add_neg_cancel (cr.add a b)
-    _ = cr.add cr.zero cr.zero := (cr.add_zero cr.zero).symm
-    _ = cr.add (cr.add a (cr.neg a)) (cr.add b (cr.neg b)) := by
-        rw [cr.add_neg_cancel a, cr.add_neg_cancel b]
-    _ = cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b)) := by
-        rw [cr.add_assoc a (cr.neg a) (cr.add b (cr.neg b)),
-            t04_add_left_comm cr (cr.neg a) b (cr.neg b),
-            ← cr.add_assoc a b (cr.add (cr.neg a) (cr.neg b))]
 
-private theorem t04_mul_zero (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  apply t04_add_left_cancel cr (cr.mul a cr.zero)
-  calc
-    cr.add (cr.mul a cr.zero) (cr.mul a cr.zero) = cr.mul a (cr.add cr.zero cr.zero) :=
-        (cr.left_distrib a cr.zero cr.zero).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_zero cr.zero]
-    _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero (cr.mul a cr.zero)).symm
 
-private theorem t04_mul_neg (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply t04_add_left_cancel cr (cr.mul a b)
-  calc
-    cr.add (cr.mul a b) (cr.mul a (cr.neg b)) = cr.mul a (cr.add b (cr.neg b)) :=
-        (cr.left_distrib a b (cr.neg b)).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_neg_cancel b]
-    _ = cr.zero := t04_mul_zero cr a
-    _ = cr.add (cr.mul a b) (cr.neg (cr.mul a b)) := (cr.add_neg_cancel (cr.mul a b)).symm
 
-private theorem t04_neg_mul (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm (cr.neg a) b, t04_mul_neg cr b a, cr.mul_comm b a]
 
-private theorem t04_add2_sum (cr : m177_CommRingCore R) (a1 b1 a2 b2 : R) :
-    cr.add (cr.add a1 b1) (cr.add a2 b2) = cr.add (cr.add a1 a2) (cr.add b1 b2) := by
-  rw [cr.add_assoc a1 b1 (cr.add a2 b2),
-      t04_add_left_comm cr b1 a2 b2,
-      ← cr.add_assoc a1 a2 (cr.add b1 b2)]
 
-private theorem t04_add4_sum (cr : m177_CommRingCore R) (a1 b1 a2 b2 a3 b3 a4 b4 : R) :
-    cr.add (cr.add (cr.add a1 b1) (cr.add a2 b2)) (cr.add (cr.add a3 b3) (cr.add a4 b4)) =
-    cr.add (cr.add (cr.add a1 a2) (cr.add a3 a4)) (cr.add (cr.add b1 b2) (cr.add b3 b4)) := by
-  rw [t04_add2_sum cr a1 b1 a2 b2, t04_add2_sum cr a3 b3 a4 b4,
-      t04_add2_sum cr (cr.add a1 a2) (cr.add b1 b2) (cr.add a3 a4) (cr.add b3 b4)]
 
 private theorem t04_add_pair_eq_zero (cr : m177_CommRingCore R) (x : R) :
     cr.add (cr.add x (cr.neg x)) (cr.add (cr.neg x) x) = cr.zero := by
@@ -3290,17 +2856,17 @@ def t04_zero_flux (cr : m177_CommRingCore R) : t04_Cube2Flux R :=
 theorem t04_fracton_monopole_conservation (cr : m177_CommRingCore R) (p : t04_Cube2Flux R) :
     t04_monopole cr (t04_div_fracton cr p) = cr.zero := by
   unfold t04_monopole t04_div_fracton
-  rw [t04_add4_sum cr _ p.pxyz _ (cr.neg p.pxyz) _ (cr.neg p.pxyz) _ p.pxyz]
-  rw [t04_add4_sum cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
-  rw [t04_add2_sum cr]
+  rw [t03_add4_sum2 cr _ p.pxyz _ (cr.neg p.pxyz) _ (cr.neg p.pxyz) _ p.pxyz]
+  rw [t03_add4_sum2 cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
   have hxyz : cr.add
       (cr.add (cr.add p.pxyz (cr.neg p.pxyz)) (cr.add (cr.neg p.pxyz) p.pxyz))
       (cr.add (cr.add (cr.neg p.pxyz) p.pxyz) (cr.add p.pxyz (cr.neg p.pxyz))) = cr.zero := by
     rw [cr.add_neg_cancel, cr.neg_add_cancel, cr.add_zero, cr.add_zero]
   rw [hxyz, cr.add_zero]
-  rw [t04_add4_sum cr _ p.pzx0 _ (cr.neg p.pzx0) _ p.pzx1 _ (cr.neg p.pzx1)]
-  rw [t04_add4_sum cr _ (cr.neg p.pzx0) _ p.pzx0 _ (cr.neg p.pzx1) _ p.pzx1]
-  rw [t04_add2_sum cr]
+  rw [t03_add4_sum2 cr _ p.pzx0 _ (cr.neg p.pzx0) _ p.pzx1 _ (cr.neg p.pzx1)]
+  rw [t03_add4_sum2 cr _ (cr.neg p.pzx0) _ p.pzx0 _ (cr.neg p.pzx1) _ p.pzx1]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
   have hzx : cr.add
       (cr.add (cr.add p.pzx0 (cr.neg p.pzx0)) (cr.add p.pzx1 (cr.neg p.pzx1)))
       (cr.add (cr.add (cr.neg p.pzx0) p.pzx0) (cr.add (cr.neg p.pzx1) p.pzx1)) = cr.zero := by
@@ -3309,15 +2875,15 @@ theorem t04_fracton_monopole_conservation (cr : m177_CommRingCore R) (p : t04_Cu
         cr.neg_add_cancel p.pzx0, cr.zero_add,
         cr.neg_add_cancel p.pzx1, cr.add_zero]
   rw [hzx, cr.add_zero]
-  rw [t04_add4_sum cr _ p.pyz0 _ p.pyz1 _ (cr.neg p.pyz0) _ (cr.neg p.pyz1)]
-  rw [t04_add4_sum cr _ (cr.neg p.pyz0) _ (cr.neg p.pyz1) _ p.pyz0 _ p.pyz1]
-  rw [t04_add2_sum cr]
+  rw [t03_add4_sum2 cr _ p.pyz0 _ p.pyz1 _ (cr.neg p.pyz0) _ (cr.neg p.pyz1)]
+  rw [t03_add4_sum2 cr _ (cr.neg p.pyz0) _ (cr.neg p.pyz1) _ p.pyz0 _ p.pyz1]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
   have hyz : cr.add
       (cr.add (cr.add p.pyz0 p.pyz1) (cr.add (cr.neg p.pyz0) (cr.neg p.pyz1)))
       (cr.add (cr.add (cr.neg p.pyz0) (cr.neg p.pyz1)) (cr.add p.pyz0 p.pyz1)) = cr.zero := by
-    rw [t04_add2_sum cr p.pyz0 p.pyz1 (cr.neg p.pyz0) (cr.neg p.pyz1),
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr p.pyz0 p.pyz1 (cr.neg p.pyz0) (cr.neg p.pyz1),
         cr.add_neg_cancel, cr.add_neg_cancel, cr.add_zero,
-        t04_add2_sum cr (cr.neg p.pyz0) (cr.neg p.pyz1) p.pyz0 p.pyz1,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg p.pyz0) (cr.neg p.pyz1) p.pyz0 p.pyz1,
         cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero, cr.add_zero]
   rw [hyz, cr.add_zero]
   rw [t04_add_pair_eq_zero cr p.pxy0, cr.zero_add, t04_add_pair_eq_zero cr p.pxy1]
@@ -3330,41 +2896,41 @@ theorem t04_fracton_dipole_conservation (cr : m177_CommRingCore R) (p : t04_Cube
     t04_dipole_z cr (t04_div_fracton cr p) = cr.zero := by
   refine ⟨?_, ?_, ?_⟩
   · unfold t04_dipole_x t04_div_fracton
-    rw [t04_add4_sum cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
+    rw [t03_add4_sum2 cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
     have hxyz : cr.add (cr.add (cr.neg p.pxyz) p.pxyz) (cr.add p.pxyz (cr.neg p.pxyz)) = cr.zero := by
       rw [cr.neg_add_cancel, cr.add_neg_cancel, cr.add_zero]
     rw [hxyz, cr.add_zero]
-    rw [t04_add4_sum cr _ (cr.neg p.pzx0) _ (cr.neg p.pzx1) _ p.pzx0 _ p.pzx1]
+    rw [t03_add4_sum2 cr _ (cr.neg p.pzx0) _ (cr.neg p.pzx1) _ p.pzx0 _ p.pzx1]
     have hzx : cr.add (cr.add (cr.neg p.pzx0) (cr.neg p.pzx1)) (cr.add p.pzx0 p.pzx1) = cr.zero := by
-      rw [t04_add2_sum cr, cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr, cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
     rw [hzx, cr.add_zero]
-    rw [t04_add4_sum cr _ p.pyz1 _ (cr.neg p.pyz1) _ (cr.neg p.pyz1) _ p.pyz1]
+    rw [t03_add4_sum2 cr _ p.pyz1 _ (cr.neg p.pyz1) _ (cr.neg p.pyz1) _ p.pyz1]
     rw [t04_add_pair_eq_zero cr p.pyz1, cr.add_zero]
     rw [cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
   · unfold t04_dipole_y t04_div_fracton
-    rw [t04_add4_sum cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
+    rw [t03_add4_sum2 cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
     have hxyz : cr.add (cr.add (cr.neg p.pxyz) p.pxyz) (cr.add p.pxyz (cr.neg p.pxyz)) = cr.zero := by
       rw [cr.neg_add_cancel, cr.add_neg_cancel, cr.add_zero]
     rw [hxyz, cr.add_zero]
-    rw [t04_add4_sum cr _ p.pzx1 _ (cr.neg p.pzx1) _ (cr.neg p.pzx1) _ p.pzx1]
+    rw [t03_add4_sum2 cr _ p.pzx1 _ (cr.neg p.pzx1) _ (cr.neg p.pzx1) _ p.pzx1]
     rw [t04_add_pair_eq_zero cr p.pzx1, cr.add_zero]
-    rw [t04_add4_sum cr _ (cr.neg p.pyz0) _ (cr.neg p.pyz1) _ p.pyz0 _ p.pyz1]
+    rw [t03_add4_sum2 cr _ (cr.neg p.pyz0) _ (cr.neg p.pyz1) _ p.pyz0 _ p.pyz1]
     have hyz : cr.add (cr.add (cr.neg p.pyz0) (cr.neg p.pyz1)) (cr.add p.pyz0 p.pyz1) = cr.zero := by
-      rw [t04_add2_sum cr, cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr, cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
     rw [hyz, cr.add_zero]
     rw [cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
   · unfold t04_dipole_z t04_div_fracton
-    rw [t04_add4_sum cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
+    rw [t03_add4_sum2 cr _ (cr.neg p.pxyz) _ p.pxyz _ p.pxyz _ (cr.neg p.pxyz)]
     have hxyz : cr.add (cr.add (cr.neg p.pxyz) p.pxyz) (cr.add p.pxyz (cr.neg p.pxyz)) = cr.zero := by
       rw [cr.neg_add_cancel, cr.add_neg_cancel, cr.add_zero]
     rw [hxyz, cr.add_zero]
-    rw [t04_add4_sum cr _ (cr.neg p.pzx0) _ p.pzx0 _ (cr.neg p.pzx1) _ p.pzx1]
+    rw [t03_add4_sum2 cr _ (cr.neg p.pzx0) _ p.pzx0 _ (cr.neg p.pzx1) _ p.pzx1]
     have hzx : cr.add (cr.add (cr.neg p.pzx0) p.pzx0) (cr.add (cr.neg p.pzx1) p.pzx1) = cr.zero := by
       rw [cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
     rw [hzx, cr.add_zero]
-    rw [t04_add4_sum cr _ (cr.neg p.pyz0) _ (cr.neg p.pyz1) _ p.pyz0 _ p.pyz1]
+    rw [t03_add4_sum2 cr _ (cr.neg p.pyz0) _ (cr.neg p.pyz1) _ p.pyz0 _ p.pyz1]
     have hyz : cr.add (cr.add (cr.neg p.pyz0) (cr.neg p.pyz1)) (cr.add p.pyz0 p.pyz1) = cr.zero := by
-      rw [t04_add2_sum cr, cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr, cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
     rw [hyz, cr.add_zero]
     rw [cr.add_neg_cancel, cr.neg_add_cancel, cr.add_zero]
 
@@ -3403,7 +2969,7 @@ private theorem t04_plaquette_adjoint (cr : m177_CommRingCore R) (a b c d p : R)
     cr.add (cr.add (cr.mul a p) (cr.mul b (cr.neg p)))
            (cr.add (cr.mul c (cr.neg p)) (cr.mul d p)) := by
   rw [cr.sub_def a b, cr.right_distrib, cr.right_distrib, cr.right_distrib,
-      t04_neg_mul, t04_neg_mul, t04_mul_neg, t04_mul_neg, cr.add_assoc]
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, cr.add_assoc]
 
 /-- Generalized Rank-2 Tensor Tellegen / Green Identity over ANY `m177_CommRingCore R`:
     `⟨D_fracton φ, Π⟩ = ⟨φ, ∂_fracton Π⟩`. -/
@@ -3421,21 +2987,21 @@ theorem t04_rank2_tellegen_identity (cr : m177_CommRingCore R)
       cr.left_distrib, cr.left_distrib, cr.left_distrib,
       cr.left_distrib, cr.left_distrib, cr.left_distrib]
   -- Group node sum by pxyz, then pzx, then pyz, then pxy
-  rw [t04_add4_sum cr _ (cr.mul φ.f000 p.pxyz) _ (cr.mul φ.f100 (cr.neg p.pxyz))
+  rw [t03_add4_sum2 cr _ (cr.mul φ.f000 p.pxyz) _ (cr.mul φ.f100 (cr.neg p.pxyz))
                       _ (cr.mul φ.f010 (cr.neg p.pxyz)) _ (cr.mul φ.f110 p.pxyz)]
-  rw [t04_add4_sum cr _ (cr.mul φ.f001 (cr.neg p.pxyz)) _ (cr.mul φ.f101 p.pxyz)
+  rw [t03_add4_sum2 cr _ (cr.mul φ.f001 (cr.neg p.pxyz)) _ (cr.mul φ.f101 p.pxyz)
                       _ (cr.mul φ.f011 p.pxyz) _ (cr.mul φ.f111 (cr.neg p.pxyz))]
-  rw [t04_add2_sum cr]
-  rw [t04_add4_sum cr _ (cr.mul φ.f000 p.pzx0) _ (cr.mul φ.f100 (cr.neg p.pzx0))
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
+  rw [t03_add4_sum2 cr _ (cr.mul φ.f000 p.pzx0) _ (cr.mul φ.f100 (cr.neg p.pzx0))
                       _ (cr.mul φ.f010 p.pzx1) _ (cr.mul φ.f110 (cr.neg p.pzx1))]
-  rw [t04_add4_sum cr _ (cr.mul φ.f001 (cr.neg p.pzx0)) _ (cr.mul φ.f101 p.pzx0)
+  rw [t03_add4_sum2 cr _ (cr.mul φ.f001 (cr.neg p.pzx0)) _ (cr.mul φ.f101 p.pzx0)
                       _ (cr.mul φ.f011 (cr.neg p.pzx1)) _ (cr.mul φ.f111 p.pzx1)]
-  rw [t04_add2_sum cr]
-  rw [t04_add4_sum cr _ (cr.mul φ.f000 p.pyz0) _ (cr.mul φ.f100 p.pyz1)
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
+  rw [t03_add4_sum2 cr _ (cr.mul φ.f000 p.pyz0) _ (cr.mul φ.f100 p.pyz1)
                       _ (cr.mul φ.f010 (cr.neg p.pyz0)) _ (cr.mul φ.f110 (cr.neg p.pyz1))]
-  rw [t04_add4_sum cr _ (cr.mul φ.f001 (cr.neg p.pyz0)) _ (cr.mul φ.f101 (cr.neg p.pyz1))
+  rw [t03_add4_sum2 cr _ (cr.mul φ.f001 (cr.neg p.pyz0)) _ (cr.mul φ.f101 (cr.neg p.pyz1))
                       _ (cr.mul φ.f011 p.pyz0) _ (cr.mul φ.f111 p.pyz1)]
-  rw [t04_add2_sum cr]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
   -- Now expand RHS flux dot terms
   symm
   rw [t04_plaquette_adjoint cr φ.f000 φ.f100 φ.f010 φ.f110 p.pxy0,
@@ -3458,9 +3024,9 @@ theorem t04_rank2_tellegen_identity (cr : m177_CommRingCore R)
     rw [cr.right_distrib,
         t04_plaquette_adjoint cr φ.f000 φ.f100 φ.f010 φ.f110 p.pxyz]
     congr 1
-    rw [cr.sub_def (cr.neg φ.f001) (cr.neg φ.f101), t04_neg_neg cr φ.f101,
+    rw [cr.sub_def (cr.neg φ.f001) (cr.neg φ.f101), _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr φ.f101,
         cr.right_distrib, cr.right_distrib, cr.right_distrib,
-        t04_neg_mul, t04_neg_mul, t04_mul_neg, t04_mul_neg, cr.add_assoc]
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, cr.add_assoc]
   rw [hoct]
   have hpyz :
       cr.add
@@ -3473,10 +3039,10 @@ theorem t04_rank2_tellegen_identity (cr : m177_CommRingCore R)
                 (cr.add (cr.mul φ.f010 (cr.neg p.pyz0)) (cr.mul φ.f110 (cr.neg p.pyz1))))
         (cr.add (cr.add (cr.mul φ.f001 (cr.neg p.pyz0)) (cr.mul φ.f101 (cr.neg p.pyz1)))
                 (cr.add (cr.mul φ.f011 p.pyz0) (cr.mul φ.f111 p.pyz1))) := by
-    rw [t04_add2_sum cr, t04_add2_sum cr, t04_add2_sum cr]
-    rw [t04_add2_sum cr (cr.mul φ.f000 p.pyz0) (cr.mul φ.f010 (cr.neg p.pyz0))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.mul φ.f000 p.pyz0) (cr.mul φ.f010 (cr.neg p.pyz0))
                         (cr.mul φ.f100 p.pyz1) (cr.mul φ.f110 (cr.neg p.pyz1))]
-    rw [t04_add2_sum cr (cr.mul φ.f001 (cr.neg p.pyz0)) (cr.mul φ.f011 p.pyz0)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.mul φ.f001 (cr.neg p.pyz0)) (cr.mul φ.f011 p.pyz0)
                         (cr.mul φ.f101 (cr.neg p.pyz1)) (cr.mul φ.f111 p.pyz1)]
   have hpzx :
       cr.add
@@ -3489,12 +3055,12 @@ theorem t04_rank2_tellegen_identity (cr : m177_CommRingCore R)
                 (cr.add (cr.mul φ.f010 p.pzx1) (cr.mul φ.f110 (cr.neg p.pzx1))))
         (cr.add (cr.add (cr.mul φ.f001 (cr.neg p.pzx0)) (cr.mul φ.f101 p.pzx0))
                 (cr.add (cr.mul φ.f011 (cr.neg p.pzx1)) (cr.mul φ.f111 p.pzx1))) :=
-    t04_add2_sum cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   rw [hpyz, hpzx]
   -- Align outer block associativity: ((S_xy + S_yz) + (S_zx + S_xyz)) = (((S_xy + S_yz) + S_zx) + S_xyz)
   rw [← cr.add_assoc (cr.add _ _) _ _]
   congr 1
-  rw [t04_add2_sum cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.mul φ.f000 p.pxy0) (cr.mul φ.f100 (cr.neg p.pxy0)))
                 (cr.add (cr.mul φ.f010 (cr.neg p.pxy0)) (cr.mul φ.f110 p.pxy0)))
         (cr.add (cr.add (cr.mul φ.f001 p.pxy1) (cr.mul φ.f101 (cr.neg p.pxy1)))
@@ -3503,7 +3069,7 @@ theorem t04_rank2_tellegen_identity (cr : m177_CommRingCore R)
                 (cr.add (cr.mul φ.f010 (cr.neg p.pyz0)) (cr.mul φ.f110 (cr.neg p.pyz1))))
         (cr.add (cr.add (cr.mul φ.f001 (cr.neg p.pyz0)) (cr.mul φ.f101 (cr.neg p.pyz1)))
                 (cr.add (cr.mul φ.f011 p.pyz0) (cr.mul φ.f111 p.pyz1)))]
-  exact t04_add2_sum cr _ _ _ _
+  exact _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
 /-! #### Theorem 3: Subdimensional Gauge Kernel Classification (4D & 7D) -/
 
@@ -3533,8 +3099,8 @@ def t04_bilinear_potential (cr : m177_CommRingCore R)
 private theorem t04_plaq_affine_zero (cr : m177_CommRingCore R) (a u v : R) :
     cr.add (cr.add (cr.sub a (cr.add a u)) (cr.neg (cr.add a v))) (cr.add (cr.add a u) v) = cr.zero := by
   have h1 : cr.sub a (cr.add a u) = cr.neg u := by
-    rw [cr.sub_def, t04_neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
-  have h2 : cr.add (cr.add a u) v = cr.add (cr.add a v) u := t04_add_right_comm cr a u v
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
+  have h2 : cr.add (cr.add a u) v = cr.add (cr.add a v) u := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr a u v
   rw [h1, h2]
   calc
     cr.add (cr.add (cr.neg u) (cr.neg (cr.add a v))) (cr.add (cr.add a v) u)
@@ -3550,9 +3116,9 @@ private theorem t04_neg_plaq_eq_zero (cr : m177_CommRingCore R) (a u v : R) :
     cr.add (cr.add (cr.sub (cr.neg a) (cr.neg (cr.add a u))) (cr.add a v))
            (cr.neg (cr.add (cr.add a u) v)) = cr.zero := by
   have h1 : cr.sub (cr.neg a) (cr.neg (cr.add a u)) = u := by
-    rw [cr.sub_def, t04_neg_neg, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add]
   have h2 : cr.neg (cr.add (cr.add a u) v) = cr.add (cr.neg (cr.add a v)) (cr.neg u) := by
-    rw [t04_add_right_comm cr a u v, t04_neg_add]
+    rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr a u v, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
   rw [h1, h2]
   calc
     cr.add (cr.add u (cr.add a v)) (cr.add (cr.neg (cr.add a v)) (cr.neg u))
@@ -3569,11 +3135,11 @@ private theorem t04_neg_plaq_eq_zero (cr : m177_CommRingCore R) (a u v : R) :
     constant-ground uniqueness into a 4D gauge space! -/
 theorem t04_affine_gauge_kernel (cr : m177_CommRingCore R) (c0 cx cy cz : R) :
     t04_D_fracton cr (t04_affine_potential cr c0 cx cy cz) = t04_zero_flux cr := by
-  have e_xz : cr.add (cr.add c0 cx) cz = cr.add (cr.add c0 cz) cx := t04_add_right_comm cr c0 cx cz
-  have e_yz : cr.add (cr.add c0 cy) cz = cr.add (cr.add c0 cz) cy := t04_add_right_comm cr c0 cy cz
-  have e_xy : cr.add (cr.add c0 cx) cy = cr.add (cr.add c0 cy) cx := t04_add_right_comm cr c0 cx cy
+  have e_xz : cr.add (cr.add c0 cx) cz = cr.add (cr.add c0 cz) cx := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr c0 cx cz
+  have e_yz : cr.add (cr.add c0 cy) cz = cr.add (cr.add c0 cz) cy := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr c0 cy cz
+  have e_xy : cr.add (cr.add c0 cx) cy = cr.add (cr.add c0 cy) cx := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr c0 cx cy
   have e_xyz_z : cr.add (cr.add (cr.add c0 cx) cy) cz = cr.add (cr.add (cr.add c0 cz) cx) cy := by
-    rw [t04_add_right_comm cr (cr.add c0 cx) cy cz, e_xz]
+    rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr (cr.add c0 cx) cy cz, e_xz]
   have e_xyz_y : cr.add (cr.add (cr.add c0 cx) cy) cz = cr.add (cr.add (cr.add c0 cy) cx) cz := by
     rw [e_xy]
   unfold t04_D_fracton t04_affine_potential t04_zero_flux
@@ -3624,23 +3190,23 @@ theorem t04_octupole_7d_gauge_kernel (cr : m177_CommRingCore R)
       cr.add (cr.add (cr.sub c0 (cr.add c0 cx)) (cr.neg (cr.add c0 cy)))
              (cr.add (cr.add (cr.add c0 cx) cy) cxy) = cxy := by
     rw [← cr.add_assoc, t04_plaq_affine_zero cr c0 cx cy, cr.zero_add]
-  have e_xz : cr.add (cr.add c0 cx) cz = cr.add (cr.add c0 cz) cx := t04_add_right_comm cr c0 cx cz
-  have e_yz : cr.add (cr.add c0 cy) cz = cr.add (cr.add c0 cz) cy := t04_add_right_comm cr c0 cy cz
+  have e_xz : cr.add (cr.add c0 cx) cz = cr.add (cr.add c0 cz) cx := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr c0 cx cz
+  have e_yz : cr.add (cr.add c0 cy) cz = cr.add (cr.add c0 cz) cy := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr c0 cy cz
   have e_xyz_z : cr.add (cr.add (cr.add c0 cx) cy) cz = cr.add (cr.add (cr.add c0 cz) cx) cy := by
-    rw [t04_add_right_comm cr (cr.add c0 cx) cy cz, e_xz]
+    rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr (cr.add c0 cx) cy cz, e_xz]
   rw [htop, e_xz, e_yz, e_xyz_z]
   -- Simplify bottom face directly using h_sub and h_neg_plaq
   have hsub :
       cr.sub (cr.neg (cr.add c0 cz)) (cr.neg (cr.add (cr.add (cr.add c0 cz) cx) czx)) =
       cr.add cx czx := by
-    rw [cr.sub_def, t04_neg_neg, cr.add_assoc (cr.add c0 cz) cx czx,
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, cr.add_assoc (cr.add c0 cz) cx czx,
         ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add]
   rw [hsub]
   have hneg_sum :
       cr.neg (cr.add (cr.add (cr.add (cr.add (cr.add (cr.add c0 cz) cx) cy) cxy) cyz) czx) =
       cr.add (cr.add (cr.neg (cr.add (cr.add (cr.add c0 cz) cx) cy)) (cr.neg cxy))
              (cr.add (cr.neg cyz) (cr.neg czx)) := by
-    rw [t04_neg_add, t04_neg_add, t04_neg_add, cr.add_assoc]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, cr.add_assoc]
   rw [hneg_sum]
   -- Base affine cancellation on z=1 face
   have hbase :
@@ -3648,7 +3214,7 @@ theorem t04_octupole_7d_gauge_kernel (cr : m177_CommRingCore R)
              (cr.neg (cr.add (cr.add (cr.add c0 cz) cx) cy)) = cr.zero := by
     have ha := t04_neg_plaq_eq_zero cr (cr.add c0 cz) cx cy
     have hsub0 : cr.sub (cr.neg (cr.add c0 cz)) (cr.neg (cr.add (cr.add c0 cz) cx)) = cx := by
-      rw [cr.sub_def, t04_neg_neg, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add]
+      rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add]
     rw [hsub0] at ha
     exact ha
   -- Rearrange the remaining terms cleanly
@@ -3656,10 +3222,10 @@ theorem t04_octupole_7d_gauge_kernel (cr : m177_CommRingCore R)
       cr.add (cr.add (cr.add cx czx) (cr.add (cr.add (cr.add c0 cz) cy) cyz))
              (cr.add (cr.add (cr.neg (cr.add (cr.add (cr.add c0 cz) cx) cy)) (cr.neg cxy))
                      (cr.add (cr.neg cyz) (cr.neg czx))) = cr.neg cxy := by
-    rw [t04_add2_sum cr cx czx (cr.add (cr.add c0 cz) cy) cyz]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr cx czx (cr.add (cr.add c0 cz) cy) cyz]
     rw [cr.add_assoc (cr.neg (cr.add (cr.add (cr.add c0 cz) cx) cy)) (cr.neg cxy)
                      (cr.add (cr.neg cyz) (cr.neg czx))]
-    rw [t04_add2_sum cr
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
           (cr.add cx (cr.add (cr.add c0 cz) cy)) (cr.add czx cyz)
           (cr.neg (cr.add (cr.add (cr.add c0 cz) cx) cy))
           (cr.add (cr.neg cxy) (cr.add (cr.neg cyz) (cr.neg czx)))]
@@ -3667,53 +3233,13 @@ theorem t04_octupole_7d_gauge_kernel (cr : m177_CommRingCore R)
     rw [cr.add_comm (cr.neg cyz) (cr.neg czx)]
     rw [cr.add_comm (cr.neg cxy) (cr.add (cr.neg czx) (cr.neg cyz))]
     rw [← cr.add_assoc (cr.add czx cyz) (cr.add (cr.neg czx) (cr.neg cyz)) (cr.neg cxy)]
-    rw [t04_add2_sum cr czx cyz (cr.neg czx) (cr.neg cyz),
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr czx cyz (cr.neg czx) (cr.neg cyz),
         cr.add_neg_cancel, cr.add_neg_cancel, cr.add_zero, cr.zero_add]
   rw [hbot, cr.add_neg_cancel]
 
 /-! #### Theorem 4: Strict Single-Fracton Immobility Theorem over `[NonOrderedField K]` -/
 
-private theorem t04_field_mul_eq_zero_right [NonOrderedField K] {q d : K}
-    (hq : q ≠ NonOrderedField.zero) (h : q * d = NonOrderedField.zero) :
-    d = NonOrderedField.zero := by
-  have hinv_zero : NonOrderedField.inv q * NonOrderedField.zero = NonOrderedField.zero := by
-    have h1 : NonOrderedField.inv q * NonOrderedField.zero + NonOrderedField.inv q * NonOrderedField.zero =
-              NonOrderedField.inv q * NonOrderedField.zero + NonOrderedField.zero := by
-      rw [← NonOrderedField.left_distrib, NonOrderedField.add_zero, NonOrderedField.add_zero]
-    calc
-      NonOrderedField.inv q * NonOrderedField.zero
-          = NonOrderedField.zero + NonOrderedField.inv q * NonOrderedField.zero :=
-              (NonOrderedField.zero_add _).symm
-      _ = (-(NonOrderedField.inv q * NonOrderedField.zero) +
-           NonOrderedField.inv q * NonOrderedField.zero) +
-           NonOrderedField.inv q * NonOrderedField.zero := by
-              rw [NonOrderedField.neg_add_cancel]
-      _ = -(NonOrderedField.inv q * NonOrderedField.zero) +
-           (NonOrderedField.inv q * NonOrderedField.zero +
-            NonOrderedField.inv q * NonOrderedField.zero) := NonOrderedField.add_assoc _ _ _
-      _ = -(NonOrderedField.inv q * NonOrderedField.zero) +
-           (NonOrderedField.inv q * NonOrderedField.zero + NonOrderedField.zero) := by rw [h1]
-      _ = (-(NonOrderedField.inv q * NonOrderedField.zero) +
-           NonOrderedField.inv q * NonOrderedField.zero) + NonOrderedField.zero :=
-              (NonOrderedField.add_assoc _ _ _).symm
-      _ = NonOrderedField.zero + NonOrderedField.zero := by rw [NonOrderedField.neg_add_cancel]
-      _ = NonOrderedField.zero := NonOrderedField.add_zero _
-  calc
-    d = NonOrderedField.one * d := (NonOrderedField.one_mul d).symm
-    _ = (NonOrderedField.inv q * q) * d := by rw [NonOrderedField.inv_mul_cancel hq]
-    _ = NonOrderedField.inv q * (q * d) := NonOrderedField.mul_assoc _ _ _
-    _ = NonOrderedField.inv q * NonOrderedField.zero := by rw [h]
-    _ = NonOrderedField.zero := hinv_zero
 
-private theorem t04_field_eq_of_sub_eq_zero [NonOrderedField K] {a b : K}
-    (h : a - b = NonOrderedField.zero) : a = b := by
-  calc
-    a = a + NonOrderedField.zero := (NonOrderedField.add_zero a).symm
-    _ = a + ((-b) + b) := by rw [NonOrderedField.neg_add_cancel b]
-    _ = (a + (-b)) + b := (NonOrderedField.add_assoc a (-b) b).symm
-    _ = (a - b) + b := by rw [← NonOrderedField.sub_def a b]
-    _ = NonOrderedField.zero + b := by rw [h]
-    _ = b := NonOrderedField.zero_add b
 
 /-- Strict Single-Fracton Immobility Theorem over ANY `[NonOrderedField K]`:
     NO dipole-conserving fracton circuit current state can transport a non-zero single
@@ -3726,9 +3252,9 @@ theorem t04_single_fracton_immobility [NonOrderedField K]
     (hpy : q * (y1 - y0) = NonOrderedField.zero)
     (hpz : q * (z1 - z0) = NonOrderedField.zero) :
     x1 = x0 ∧ y1 = y0 ∧ z1 = z0 :=
-  ⟨t04_field_eq_of_sub_eq_zero (t04_field_mul_eq_zero_right hq hpx),
-   t04_field_eq_of_sub_eq_zero (t04_field_mul_eq_zero_right hq hpy),
-   t04_field_eq_of_sub_eq_zero (t04_field_mul_eq_zero_right hq hpz)⟩
+  ⟨_root_.AxiomaticCircuits.shared_764_nf_eq_of_sub_eq_zero (_root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hq hpx),
+   _root_.AxiomaticCircuits.shared_764_nf_eq_of_sub_eq_zero (_root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hq hpy),
+   _root_.AxiomaticCircuits.shared_764_nf_eq_of_sub_eq_zero (_root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hq hpz)⟩
 
 /-- Contrapositive form: a single charge cannot hop to any distinct 3D lattice site
     under dipole conservation. -/
@@ -3773,19 +3299,19 @@ theorem t04_planon_2d_mobility (cr : m177_CommRingCore R) (q : R) :
   · change cr.add (cr.add (cr.add q cr.zero) cr.zero) cr.zero = q
     rw [cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add (cr.neg q) (cr.neg cr.zero)) (cr.neg cr.zero)) (cr.neg cr.zero) = cr.neg q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add (cr.neg q) cr.zero) (cr.neg cr.zero)) (cr.neg cr.zero) = cr.neg q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add (cr.neg (cr.neg q)) (cr.neg cr.zero)) cr.zero) cr.zero = q
-    rw [t04_neg_neg cr, t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add (cr.neg q) (cr.neg cr.zero)) cr.zero) (cr.neg cr.zero) = cr.neg q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add (cr.neg (cr.neg q)) cr.zero) (cr.neg cr.zero)) cr.zero = q
-    rw [t04_neg_neg cr, t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add q (cr.neg cr.zero)) (cr.neg cr.zero)) cr.zero = q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add (cr.neg q) cr.zero) cr.zero) (cr.neg cr.zero) = cr.neg q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · exact t04_fracton_monopole_conservation cr (t04_planon_flux_diag cr q)
   · exact (t04_fracton_dipole_conservation cr (t04_planon_flux_diag cr q)).1
   · exact (t04_fracton_dipole_conservation cr (t04_planon_flux_diag cr q)).2.1
@@ -3809,19 +3335,19 @@ theorem t04_lineon_1d_mobility (cr : m177_CommRingCore R) (q : R) :
   · change cr.add (cr.add (cr.add cr.zero cr.zero) q) cr.zero = q
     rw [cr.add_zero, cr.add_zero, cr.zero_add]
   · change cr.add (cr.add (cr.add cr.zero (cr.neg cr.zero)) (cr.neg q)) (cr.neg cr.zero) = cr.neg q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
   · change cr.add (cr.add (cr.add (cr.neg cr.zero) cr.zero) (cr.neg q)) (cr.neg cr.zero) = cr.neg q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
   · change cr.add (cr.add (cr.add (cr.neg cr.zero) (cr.neg cr.zero)) q) cr.zero = q
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
   · change cr.add (cr.add (cr.add (cr.neg cr.zero) (cr.neg cr.zero)) cr.zero) (cr.neg cr.zero) = cr.zero
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add cr.zero (cr.neg cr.zero)) (cr.neg cr.zero)) cr.zero = cr.zero
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add (cr.neg cr.zero) cr.zero) (cr.neg cr.zero)) cr.zero = cr.zero
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · change cr.add (cr.add (cr.add cr.zero cr.zero) cr.zero) (cr.neg cr.zero) = cr.zero
-    rw [t04_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
   · exact t04_fracton_monopole_conservation cr (t04_lineon_flux_x cr q)
   · exact (t04_fracton_dipole_conservation cr (t04_lineon_flux_x cr q)).1
   · exact (t04_fracton_dipole_conservation cr (t04_lineon_flux_x cr q)).2.1
@@ -3836,262 +3362,35 @@ section M191_Track_05_t05_knotted_borromean
 
 /-! ## Track 05 Core Helpers (`m177_CommRingCore`, `NonOrderedField`, `GF5`) -/
 
-private theorem t05_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R) {a b c : R}
-    (h : C.add a b = C.add a c) : b = c := by
-  calc
-    b = C.add C.zero b := (C.zero_add b).symm
-    _ = C.add (C.add (C.neg a) a) b := by rw [C.neg_add_cancel a]
-    _ = C.add (C.neg a) (C.add a b) := C.add_assoc (C.neg a) a b
-    _ = C.add (C.neg a) (C.add a c) := by rw [h]
-    _ = C.add (C.add (C.neg a) a) c := (C.add_assoc (C.neg a) a c).symm
-    _ = C.add C.zero c := by rw [C.neg_add_cancel a]
-    _ = c := C.zero_add c
 
-private theorem t05_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  have h : C.add (C.mul a C.zero) (C.mul a C.zero) = C.add (C.mul a C.zero) C.zero := by
-    calc
-      C.add (C.mul a C.zero) (C.mul a C.zero)
-          = C.mul a (C.add C.zero C.zero) := (C.left_distrib a C.zero C.zero).symm
-      _ = C.mul a C.zero := by rw [C.add_zero C.zero]
-      _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm
-  exact t05_ring_add_left_cancel C h
 
-private theorem t05_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm C.zero a]
-  exact t05_ring_mul_zero C a
 
-private theorem t05_ring_neg_unique {R : Type u} (C : m177_CommRingCore R) {a b : R}
-    (h : C.add a b = C.zero) : b = C.neg a := by
-  apply t05_ring_add_left_cancel C (a := a)
-  rw [h, C.add_neg_cancel a]
 
-private theorem t05_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  apply t05_ring_neg_unique C
-  calc
-    C.add (C.mul a b) (C.mul a (C.neg b))
-        = C.mul a (C.add b (C.neg b)) := (C.left_distrib a b (C.neg b)).symm
-    _ = C.mul a C.zero := by rw [C.add_neg_cancel b]
-    _ = C.zero := t05_ring_mul_zero C a
 
-private theorem t05_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  rw [C.mul_comm (C.neg a) b, t05_ring_mul_neg C b a, C.mul_comm b a]
 
-private theorem t05_ring_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a := by
-  exact (t05_ring_neg_unique C (C.neg_add_cancel a)).symm
 
-private theorem t05_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  symm
-  apply t05_ring_neg_unique C
-  calc
-    C.add (C.add a b) (C.add (C.neg a) (C.neg b))
-        = C.add a (C.add b (C.add (C.neg a) (C.neg b))) := C.add_assoc _ _ _
-    _ = C.add a (C.add (C.add b (C.neg a)) (C.neg b)) := by rw [← C.add_assoc b (C.neg a) (C.neg b)]
-    _ = C.add a (C.add (C.add (C.neg a) b) (C.neg b)) := by rw [C.add_comm b (C.neg a)]
-    _ = C.add a (C.add (C.neg a) (C.add b (C.neg b))) := by rw [C.add_assoc (C.neg a) b (C.neg b)]
-    _ = C.add a (C.add (C.neg a) C.zero) := by rw [C.add_neg_cancel b]
-    _ = C.add a (C.neg a) := by rw [C.add_zero (C.neg a)]
-    _ = C.zero := C.add_neg_cancel a
 
-private theorem t05_ring_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := by
-  rw [C.sub_def a a, C.add_neg_cancel a]
 
-private theorem t05_ring_add_left_comm {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.add a (C.add b c) = C.add b (C.add a c) := by
-  calc
-    C.add a (C.add b c) = C.add (C.add a b) c := (C.add_assoc a b c).symm
-    _ = C.add (C.add b a) c := by rw [C.add_comm a b]
-    _ = C.add b (C.add a c) := C.add_assoc b a c
 
-private theorem t05_ring_mul_left_comm {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul a (C.mul b c) = C.mul b (C.mul a c) := by
-  calc
-    C.mul a (C.mul b c) = C.mul (C.mul a b) c := (C.mul_assoc a b c).symm
-    _ = C.mul (C.mul b a) c := by rw [C.mul_comm a b]
-    _ = C.mul b (C.mul a c) := C.mul_assoc b a c
 
-private theorem t05_ring_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) (C.neg b) = C.mul a b := by
-  rw [t05_ring_neg_mul C a (C.neg b), t05_ring_mul_neg C a b, t05_ring_neg_neg C (C.mul a b)]
 
 /-! ### Field Helpers (`NonOrderedField K`) -/
 
-private theorem t05_fld_add_left_cancel {K : Type u} [F : NonOrderedField K] {a b c : K}
-    (h : a + b = a + c) : b = c := by
-  calc
-    b = F.zero + b := (F.zero_add b).symm
-    _ = ((-a) + a) + b := by rw [F.neg_add_cancel a]
-    _ = (-a) + (a + b) := F.add_assoc (-a) a b
-    _ = (-a) + (a + c) := by rw [h]
-    _ = ((-a) + a) + c := (F.add_assoc (-a) a c).symm
-    _ = F.zero + c := by rw [F.neg_add_cancel a]
-    _ = c := F.zero_add c
 
-private theorem t05_fld_mul_zero {K : Type u} [F : NonOrderedField K] (a : K) :
-    a * F.zero = F.zero := by
-  have h : a * F.zero + a * F.zero = a * F.zero + F.zero := by
-    calc
-      a * F.zero + a * F.zero = a * (F.zero + F.zero) := (F.left_distrib a F.zero F.zero).symm
-      _ = a * F.zero := by rw [F.add_zero F.zero]
-      _ = a * F.zero + F.zero := (F.add_zero (a * F.zero)).symm
-  exact t05_fld_add_left_cancel h
 
-private theorem t05_fld_zero_mul {K : Type u} [F : NonOrderedField K] (a : K) :
-    F.zero * a = F.zero := by
-  rw [F.mul_comm F.zero a]
-  exact t05_fld_mul_zero a
 
-private theorem t05_fld_neg_unique {K : Type u} [F : NonOrderedField K] {a b : K}
-    (h : a + b = F.zero) : b = -a := by
-  apply t05_fld_add_left_cancel (a := a)
-  rw [h, F.add_neg_cancel a]
 
-private theorem t05_fld_mul_neg {K : Type u} [F : NonOrderedField K] (a b : K) :
-    a * (-b) = -(a * b) := by
-  apply t05_fld_neg_unique
-  calc
-    a * b + a * (-b) = a * (b + (-b)) := (F.left_distrib a b (-b)).symm
-    _ = a * F.zero := by rw [F.add_neg_cancel b]
-    _ = F.zero := t05_fld_mul_zero a
 
-private theorem t05_fld_neg_mul {K : Type u} [F : NonOrderedField K] (a b : K) :
-    (-a) * b = -(a * b) := by
-  rw [F.mul_comm (-a) b, t05_fld_mul_neg b a, F.mul_comm b a]
 
-private theorem t05_fld_neg_neg {K : Type u} [F : NonOrderedField K] (a : K) :
-    -(-a) = a :=
-  (t05_fld_neg_unique (F.neg_add_cancel a)).symm
 
-private theorem t05_fld_neg_mul_neg {K : Type u} [F : NonOrderedField K] (a b : K) :
-    (-a) * (-b) = a * b := by
-  rw [t05_fld_neg_mul a (-b), t05_fld_mul_neg a b, t05_fld_neg_neg (a * b)]
 
-private theorem t05_fld_neg_zero {K : Type u} [F : NonOrderedField K] :
-    -F.zero = F.zero := by
-  symm
-  apply t05_fld_neg_unique
-  exact F.add_zero F.zero
 
-private theorem t05_fld_sub_zero {K : Type u} [F : NonOrderedField K] (a : K) :
-    a - F.zero = a := by
-  rw [F.sub_def a F.zero, t05_fld_neg_zero, F.add_zero a]
 
-private theorem t05_fld_zero_div {K : Type u} [F : NonOrderedField K] (a : K) :
-    F.zero / a = F.zero := by
-  rw [F.div_def F.zero a, t05_fld_zero_mul (F.inv a)]
 
-private theorem t05_fld_mul_inv_self_cancel {K : Type u} [F : NonOrderedField K]
-    (a b : K) (hb : b ≠ F.zero) : (a * b) / b = a := by
-  rw [F.div_def (a * b) b, F.mul_assoc a b (F.inv b), F.mul_inv_cancel hb, F.mul_one a]
 
-private theorem t05_fld_mul_ne_zero {K : Type u} [F : NonOrderedField K] {a b : K}
-    (ha : a ≠ F.zero) (hb : b ≠ F.zero) : a * b ≠ F.zero := by
-  intro hab
-  have h1 : b = F.zero := by
-    calc
-      b = F.one * b := (F.one_mul b).symm
-      _ = (F.inv a * a) * b := by rw [F.inv_mul_cancel ha]
-      _ = F.inv a * (a * b) := F.mul_assoc (F.inv a) a b
-      _ = F.inv a * F.zero := by rw [hab]
-      _ = F.zero := t05_fld_mul_zero (F.inv a)
-  exact hb h1
 
-private theorem t05_fld_eq_of_sub_eq_zero {K : Type u} [F : NonOrderedField K] {a b : K}
-    (h : a - b = F.zero) : a = b := by
-  rw [F.sub_def a b] at h
-  have h1 : a + (-b) + b = F.zero + b := by rw [h]
-  rw [F.add_assoc a (-b) b, F.neg_add_cancel b, F.add_zero a, F.zero_add b] at h1
-  exact h1
 
 /-! ### Explicit `GF5` Arithmetic & Core Instances -/
-
-def t05_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b | a, .z0 => a
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t05_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def t05_gf5_sub (a b : GF5) : GF5 := t05_gf5_add a (t05_gf5_neg b)
-
-def t05_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def t05_gf5_inv : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z1 | .z2 => .z3 | .z3 => .z2 | .z4 => .z4
-
-def t05_GF5_CommRingCore : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := t05_gf5_add
-  neg := t05_gf5_neg
-  sub := t05_gf5_sub
-  mul := t05_gf5_mul
-  sub_def _ _ := rfl
-  add_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  add_comm a b := by cases a <;> cases b <;> rfl
-  zero_add a := by cases a <;> rfl
-  add_zero a := by cases a <;> rfl
-  neg_add_cancel a := by cases a <;> rfl
-  add_neg_cancel a := by cases a <;> rfl
-  mul_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm a b := by cases a <;> cases b <;> rfl
-  one_mul a := by cases a <;> rfl
-  mul_one a := by cases a <;> rfl
-  left_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-
-local instance (priority := 10000) t05_GF5_NonOrderedField : NonOrderedField GF5 where
-  add := t05_gf5_add
-  sub := t05_gf5_sub
-  neg := t05_gf5_neg
-  mul := t05_gf5_mul
-  div a b := t05_gf5_mul a (t05_gf5_inv b)
-  zero := .z0
-  one := .z1
-  inv := t05_gf5_inv
-  zero_ne_one h := by cases h
-  sub_def _ _ := rfl
-  div_def _ _ := rfl
-  add_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  add_comm a b := by cases a <;> cases b <;> rfl
-  zero_add a := by cases a <;> rfl
-  add_zero a := by cases a <;> rfl
-  neg_add_cancel a := by cases a <;> rfl
-  add_neg_cancel a := by cases a <;> rfl
-  mul_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm a b := by cases a <;> cases b <;> rfl
-  one_mul a := by cases a <;> rfl
-  mul_one a := by cases a <;> rfl
-  mul_inv_cancel {a} ha := by
-    cases a
-    · exact False.elim (ha rfl)
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-  inv_mul_cancel {a} ha := by
-    cases a
-    · exact False.elim (ha rfl)
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-  left_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
 
 /-! ## Section 1: Discrete 3D Crossing-Sign Gauss Linking Form & Reidemeister Invariance -/
 
@@ -4155,15 +3454,8 @@ theorem t05_gaussLink_swap_invariant {R : Type u} (C : m177_CommRingCore R)
   rw [t05_gaussLink_append C pre (c₂ :: c₁ :: post)]
   change C.add (t05_gaussLink C pre) (C.add (t05_evalSign C c₁) (C.add (t05_evalSign C c₂) (t05_gaussLink C post))) =
          C.add (t05_gaussLink C pre) (C.add (t05_evalSign C c₂) (C.add (t05_evalSign C c₁) (t05_gaussLink C post)))
-  rw [t05_ring_add_left_comm C (t05_evalSign C c₁) (t05_evalSign C c₂) (t05_gaussLink C post)]
+  rw [_root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm C (t05_evalSign C c₁) (t05_evalSign C c₂) (t05_gaussLink C post)]
 
-private theorem t05_list_append_assoc {α : Type} (l₁ l₂ l₃ : List α) :
-    (l₁ ++ l₂) ++ l₃ = l₁ ++ (l₂ ++ l₃) := by
-  induction l₁ with
-  | nil => rfl
-  | cons a as ih =>
-    change a :: ((as ++ l₂) ++ l₃) = a :: (as ++ (l₂ ++ l₃))
-    rw [ih]
 
 /-- **Theorem 1B (Reidemeister III Cyclic 3-Crossing Permutation Invariance)**. -/
 theorem t05_reidemeister3_invariant {R : Type u} (C : m177_CommRingCore R)
@@ -4175,11 +3467,11 @@ theorem t05_reidemeister3_invariant {R : Type u} (C : m177_CommRingCore R)
         = t05_gaussLink C (pre ++ c₂ :: c₁ :: c₃ :: post) :=
           t05_gaussLink_swap_invariant C c₁ c₂ pre (c₃ :: post)
     _ = t05_gaussLink C ((pre ++ [c₂]) ++ c₁ :: c₃ :: post) := by
-          rw [t05_list_append_assoc]; rfl
+          rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]; rfl
     _ = t05_gaussLink C ((pre ++ [c₂]) ++ c₃ :: c₁ :: post) :=
           t05_gaussLink_swap_invariant C c₁ c₃ (pre ++ [c₂]) post
     _ = t05_gaussLink C (pre ++ c₂ :: c₃ :: c₁ :: post) := by
-          rw [t05_list_append_assoc]; rfl
+          rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]; rfl
 
 def t05_hopfPos : List t05_CrossingSign := [.pos, .pos]
 def t05_hopfNeg : List t05_CrossingSign := [.neg, .neg]
@@ -4193,7 +3485,7 @@ theorem t05_hopfPos_gaussLink {R : Type u} (C : m177_CommRingCore R) :
 theorem t05_hopfNeg_gaussLink {R : Type u} (C : m177_CommRingCore R) :
     t05_gaussLink C t05_hopfNeg = C.neg (C.add C.one C.one) := by
   change C.add (C.neg C.one) (C.add (C.neg C.one) C.zero) = C.neg (C.add C.one C.one)
-  rw [C.add_zero, t05_ring_neg_add]
+  rw [C.add_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 theorem t05_splitUnlink_gaussLink {R : Type u} (C : m177_CommRingCore R) :
     t05_gaussLink C t05_splitUnlink = C.zero := rfl
@@ -4212,19 +3504,19 @@ theorem t05_hopf_distinguished_from_unlink {R : Type u} (C : m177_CommRingCore R
     intro h
     have hpos : C.add C.one C.one = C.zero := by
       have h1 : C.neg (C.neg (C.add C.one C.one)) = C.neg C.zero := congrArg C.neg h
-      rw [t05_ring_neg_neg C] at h1
+      rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C] at h1
       have hneg0 : C.neg C.zero = C.zero := by
         symm
-        exact t05_ring_neg_unique C (C.add_zero C.zero)
+        exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique C (C.add_zero C.zero)
       rw [hneg0] at h1
       exact h1
     exact hchar2 hpos
 
 theorem t05_hopf_distinguished_gf5 :
-    t05_gaussLink t05_GF5_CommRingCore t05_hopfPos = .z2 ∧
-    t05_gaussLink t05_GF5_CommRingCore t05_hopfNeg = .z3 ∧
-    t05_gaussLink t05_GF5_CommRingCore t05_hopfPos ≠ t05_gaussLink t05_GF5_CommRingCore t05_splitUnlink ∧
-    t05_gaussLink t05_GF5_CommRingCore t05_hopfNeg ≠ t05_gaussLink t05_GF5_CommRingCore t05_splitUnlink := by
+    t05_gaussLink univGF5CommRingCore t05_hopfPos = .z2 ∧
+    t05_gaussLink univGF5CommRingCore t05_hopfNeg = .z3 ∧
+    t05_gaussLink univGF5CommRingCore t05_hopfPos ≠ t05_gaussLink univGF5CommRingCore t05_splitUnlink ∧
+    t05_gaussLink univGF5CommRingCore t05_hopfNeg ≠ t05_gaussLink univGF5CommRingCore t05_splitUnlink := by
   refine ⟨rfl, rfl, ?_, ?_⟩
   · intro h; cases h
   · intro h; cases h
@@ -4248,8 +3540,8 @@ theorem t05_hopfZin_eq_det_div {K : Type u} [F : NonOrderedField K]
   let c : K := (ω * t05_mutualInductance μ₀ nLink) * (ω * t05_mutualInductance μ₀ nLink)
   change Z₁ - c / Z₂ = (Z₁ * Z₂ - c) / Z₂
   rw [F.div_def (Z₁ * Z₂ - c) Z₂, F.sub_def (Z₁ * Z₂) c, F.right_distrib,
-      ← F.div_def (Z₁ * Z₂) Z₂, t05_fld_mul_inv_self_cancel Z₁ Z₂ hZ₂,
-      t05_fld_neg_mul c (F.inv Z₂), ← F.div_def c Z₂, ← F.sub_def Z₁ (c / Z₂)]
+      ← F.div_def (Z₁ * Z₂) Z₂, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) Z₁ Z₂ hZ₂,
+      _root_.AxiomaticCircuits.NonOrderedField.neg_mul c (F.inv Z₂), ← F.div_def c Z₂, ← F.sub_def Z₁ (c / Z₂)]
 
 /-- **Theorem 2B (Topological Short-Circuit Flux Shielding)**: from the 2-loop KVL equations
     `Z₁ I₁ - ω M I₂ = V₁` and `ω M I₁ - Z₂ I₂ = 0` (loop 2 shorted), the input impedance
@@ -4261,7 +3553,7 @@ theorem t05_hopf_short_circuit_response {K : Type u} [F : NonOrderedField K]
     (hkvl2 : (ω * t05_mutualInductance μ₀ nLink) * I₁ - Z₂ * I₂ = F.zero) :
     V₁ / I₁ = t05_hopfZinClosed Z₁ Z₂ ω μ₀ nLink := by
   let k : K := ω * t05_mutualInductance μ₀ nLink
-  have h1 : k * I₁ = Z₂ * I₂ := t05_fld_eq_of_sub_eq_zero hkvl2
+  have h1 : k * I₁ = Z₂ * I₂ := _root_.AxiomaticCircuits.shared_764_nf_eq_of_sub_eq_zero hkvl2
   have hI₂ : I₂ = (k / Z₂) * I₁ := by
     calc
       I₂ = F.one * I₂ := (F.one_mul I₂).symm
@@ -4275,7 +3567,7 @@ theorem t05_hopf_short_circuit_response {K : Type u} [F : NonOrderedField K]
     unfold t05_hopfZinClosed
     rw [← hkvl1, hI₂]
     change Z₁ * I₁ - k * ((k / Z₂) * I₁) = (Z₁ - (k * k) / Z₂) * I₁
-    rw [F.sub_def Z₁ ((k * k) / Z₂), F.right_distrib, t05_fld_neg_mul,
+    rw [F.sub_def Z₁ ((k * k) / Z₂), F.right_distrib, _root_.AxiomaticCircuits.NonOrderedField.neg_mul,
         ← F.sub_def (Z₁ * I₁) (((k * k) / Z₂) * I₁)]
     have hkterm : k * ((k / Z₂) * I₁) = ((k * k) / Z₂) * I₁ := by
       calc
@@ -4285,7 +3577,7 @@ theorem t05_hopf_short_circuit_response {K : Type u} [F : NonOrderedField K]
         _ = ((k * k) / Z₂) * I₁ := by rw [← F.div_def (k * k) Z₂]
     rw [hkterm]
   rw [hV₁]
-  exact t05_fld_mul_inv_self_cancel (t05_hopfZinClosed Z₁ Z₂ ω μ₀ nLink) I₁ hI₁
+  exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) (t05_hopfZinClosed Z₁ Z₂ ω μ₀ nLink) I₁ hI₁
 
 /-- **Theorem 2C (Open-Loop Decoupling)**: opening loop 2 (`I₂ = 0`) restores bare `Z₁`. -/
 theorem t05_hopf_open_circuit_decouples {K : Type u} [F : NonOrderedField K]
@@ -4293,9 +3585,11 @@ theorem t05_hopf_open_circuit_decouples {K : Type u} [F : NonOrderedField K]
     (hkvl1 : Z₁ * I₁ - (ω * t05_mutualInductance μ₀ nLink) * F.zero = V₁) :
     V₁ / I₁ = Z₁ := by
   have hV₁ : V₁ = Z₁ * I₁ := by
-    rw [← hkvl1, t05_fld_mul_zero, t05_fld_sub_zero]
+    rw [← hkvl1,
+        show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero,
+        show ∀ x : K, x - NonOrderedField.zero = x from _root_.AxiomaticCircuits.sub_zero]
   rw [hV₁]
-  exact t05_fld_mul_inv_self_cancel Z₁ I₁ hI₁
+  exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) Z₁ I₁ hI₁
 
 /-- **Theorem 2D (Unlinked Split Pair Zero-Shift & Handedness Symmetry)**:
     `nLink = 0` yields `Z_in = Z₁`, and `nLink = ±1` produce identical impedance shielding. -/
@@ -4303,15 +3597,18 @@ theorem t05_unlink_zero_shift {K : Type u} [F : NonOrderedField K]
     (Z₁ Z₂ ω μ₀ : K) :
     t05_hopfZinClosed Z₁ Z₂ ω μ₀ F.zero = Z₁ := by
   unfold t05_hopfZinClosed t05_mutualInductance
-  rw [t05_fld_mul_zero μ₀, t05_fld_mul_zero ω, t05_fld_zero_mul F.zero,
-      t05_fld_zero_div Z₂, t05_fld_sub_zero Z₁]
+  rw [(show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero) μ₀,
+      (show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero) ω,
+      (show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul) F.zero,
+      (show ∀ x : K, NonOrderedField.zero / x = NonOrderedField.zero from _root_.AxiomaticCircuits.NonOrderedField.zero_div) Z₂,
+      (show ∀ x : K, x - NonOrderedField.zero = x from _root_.AxiomaticCircuits.sub_zero) Z₁]
 
 theorem t05_hopf_pm_one_identical_shielding {K : Type u} [F : NonOrderedField K]
     (Z₁ Z₂ ω μ₀ : K) :
     t05_hopfZinClosed Z₁ Z₂ ω μ₀ F.one = t05_hopfZinClosed Z₁ Z₂ ω μ₀ (-F.one) := by
   unfold t05_hopfZinClosed t05_mutualInductance
-  rw [t05_fld_mul_neg μ₀ F.one, t05_fld_mul_neg ω (μ₀ * F.one),
-      t05_fld_neg_mul_neg (ω * (μ₀ * F.one)) (ω * (μ₀ * F.one))]
+  rw [_root_.AxiomaticCircuits.NonOrderedField.mul_neg μ₀ F.one, _root_.AxiomaticCircuits.NonOrderedField.mul_neg ω (μ₀ * F.one),
+      _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg (ω * (μ₀ * F.one)) (ω * (μ₀ * F.one))]
 
 /-! ## Section 3: The Borromean 3-Loop Topological Circuit Theorem -/
 
@@ -4367,7 +3664,7 @@ theorem t05_borr_pairwise_linear_decoupling {R : Type u} (C : m177_CommRingCore 
     C.mul μ₀ (t05_gaussLink C (t05_borrPair31 B)) = C.zero ∧
     t05_borrTripleWeight C B = C.one := by
   have hlink : t05_gaussLink C [.pos, .neg] = C.zero := t05_gaussLink_r2Pair_zero C .pos
-  have hμ : C.mul μ₀ C.zero = C.zero := t05_ring_mul_zero C μ₀
+  have hμ : C.mul μ₀ C.zero = C.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C μ₀
   refine ⟨?_, ?_, ?_, ?_⟩
   · change C.mul μ₀ (t05_gaussLink C [.pos, .neg]) = C.zero
     rw [hlink, hμ]
@@ -4388,9 +3685,9 @@ theorem t05_borr_cut1_decouples {R : Type u} (C : m177_CommRingCore R)
     t05_borrEMF3 C κB μ123 C.zero I₂ = C.zero := by
   unfold t05_borrCoenergy t05_borrEMF2 t05_borrEMF3
   refine ⟨?_, ?_, ?_⟩
-  · rw [t05_ring_zero_mul C, t05_ring_mul_zero C]
-  · rw [t05_ring_mul_zero C, t05_ring_mul_zero C]
-  · rw [t05_ring_zero_mul C, t05_ring_mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
 theorem t05_borr_cut2_decouples {R : Type u} (C : m177_CommRingCore R)
     (κB μ123 I₃ I₁ : R) :
@@ -4399,9 +3696,9 @@ theorem t05_borr_cut2_decouples {R : Type u} (C : m177_CommRingCore R)
     t05_borrEMF3 C κB μ123 I₁ C.zero = C.zero := by
   unfold t05_borrCoenergy t05_borrEMF1 t05_borrEMF3
   refine ⟨?_, ?_, ?_⟩
-  · rw [t05_ring_zero_mul C, t05_ring_mul_zero C, t05_ring_mul_zero C]
-  · rw [t05_ring_zero_mul C, t05_ring_mul_zero C]
-  · rw [t05_ring_mul_zero C, t05_ring_mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
 theorem t05_borr_cut3_decouples {R : Type u} (C : m177_CommRingCore R)
     (κB μ123 I₁ I₂ : R) :
@@ -4410,9 +3707,9 @@ theorem t05_borr_cut3_decouples {R : Type u} (C : m177_CommRingCore R)
     t05_borrEMF2 C κB μ123 C.zero I₁ = C.zero := by
   unfold t05_borrCoenergy t05_borrEMF1 t05_borrEMF2
   refine ⟨?_, ?_, ?_⟩
-  · rw [t05_ring_mul_zero C, t05_ring_mul_zero C, t05_ring_mul_zero C]
-  · rw [t05_ring_mul_zero C, t05_ring_mul_zero C]
-  · rw [t05_ring_zero_mul C, t05_ring_mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
 /-- **Theorem 3C (Symmetric 3-Port Power Sharing, Euler Degree-3 & Tellegen Balance)**:
     each loop's instantaneous power `V_k · I_k` equals `W₃`, total power equals `3 · W₃`,
@@ -4450,9 +3747,9 @@ theorem t05_borr_euler_tellegen_balance {R : Type u} (C : m177_CommRingCore R)
     rw [C.mul_assoc (C.mul κB μ123) (C.mul I₁ I₂) I₃, C.mul_assoc I₁ I₂ I₃]
   refine ⟨h1, h2, h3, ?_, ?_⟩
   · rw [h1, h2, h3]
-  · rw [t05_ring_neg_mul C V₁ I₁, t05_ring_neg_mul C V₂ I₂, t05_ring_neg_mul C V₃ I₃]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C V₁ I₁, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C V₂ I₂, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C V₃ I₃]
     rw [h1, h2, h3]
-    rw [← t05_ring_neg_add C W₃ W₃, ← t05_ring_neg_add C (C.add W₃ W₃) W₃]
+    rw [← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C W₃ W₃, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C (C.add W₃ W₃) W₃]
     exact C.neg_add_cancel (C.add (C.add W₃ W₃) W₃)
 
 /-- **Theorem 3D (Non-Vanishing 3-Body Topological Lock in `NonOrderedField K`)**:
@@ -4466,14 +3763,14 @@ theorem t05_borr_nonvanishing_lock {K : Type u} [F : NonOrderedField K]
     (κB * (I₁ * I₂)) ≠ F.zero ∧
     (κB * (I₁ * (I₂ * I₃))) ≠ F.zero := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact t05_fld_mul_ne_zero hκ (t05_fld_mul_ne_zero h2 h3)
-  · exact t05_fld_mul_ne_zero hκ (t05_fld_mul_ne_zero h3 h1)
-  · exact t05_fld_mul_ne_zero hκ (t05_fld_mul_ne_zero h1 h2)
-  · exact t05_fld_mul_ne_zero hκ (t05_fld_mul_ne_zero h1 (t05_fld_mul_ne_zero h2 h3))
+  · exact _root_.AxiomaticCircuits.mul_ne_zero hκ (_root_.AxiomaticCircuits.mul_ne_zero h2 h3)
+  · exact _root_.AxiomaticCircuits.mul_ne_zero hκ (_root_.AxiomaticCircuits.mul_ne_zero h3 h1)
+  · exact _root_.AxiomaticCircuits.mul_ne_zero hκ (_root_.AxiomaticCircuits.mul_ne_zero h1 h2)
+  · exact _root_.AxiomaticCircuits.mul_ne_zero hκ (_root_.AxiomaticCircuits.mul_ne_zero h1 (_root_.AxiomaticCircuits.mul_ne_zero h2 h3))
 
 /-- Concrete `GF5` certificate for the Borromean 3-loop topological lock. -/
 theorem t05_borr_gf5_certificate :
-    let C := t05_GF5_CommRingCore
+    let C := univGF5CommRingCore
     let μ := t05_borrTripleWeight C t05_canonicalBorromean
     t05_borrEMF1 C .z1 μ .z3 .z4 = .z2 ∧
     t05_borrEMF2 C .z1 μ .z4 .z2 = .z3 ∧
@@ -4599,18 +3896,18 @@ theorem t05_bicomp_r3_invariant {R : Type u} (C : m177_CommRingCore R)
            C.add (t05_bicompGaussLink C p)
                  (C.add (t05_evalBicomponentCrossing C y)
                         (C.add (t05_evalBicomponentCrossing C x) (t05_bicompGaussLink C q)))
-    rw [t05_ring_add_left_comm C (t05_evalBicomponentCrossing C x)
+    rw [_root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm C (t05_evalBicomponentCrossing C x)
           (t05_evalBicomponentCrossing C y) (t05_bicompGaussLink C q)]
   calc
     t05_bicompGaussLink C (pre ++ c₁ :: c₂ :: c₃ :: post)
         = t05_bicompGaussLink C (pre ++ c₂ :: c₁ :: c₃ :: post) :=
           hswap c₁ c₂ pre (c₃ :: post)
     _ = t05_bicompGaussLink C ((pre ++ [c₂]) ++ c₁ :: c₃ :: post) := by
-          rw [t05_list_append_assoc]; rfl
+          rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]; rfl
     _ = t05_bicompGaussLink C ((pre ++ [c₂]) ++ c₃ :: c₁ :: post) :=
           hswap c₁ c₃ (pre ++ [c₂]) post
     _ = t05_bicompGaussLink C (pre ++ c₂ :: c₃ :: c₁ :: post) := by
-          rw [t05_list_append_assoc]; rfl
+          rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]; rfl
 
 /-- Non-abelian `3 × 3` upper-unitriangular Heisenberg / Magnus matrix group `Heis₃(R)`
     representing `[[1, e12, e13], [0, 1, e23], [0, 0, 1]]`. -/
@@ -4675,7 +3972,7 @@ theorem t05_heis_mul_assoc {R : Type u} (C : m177_CommRingCore R)
                       (C.add (C.mul b12 d23) (C.add (C.mul a12 b23) (C.mul a12 d23))) := by
                   rw [C.add_assoc a13 b13 d13,
                       C.add_comm (C.mul a12 d23) (C.mul b12 d23),
-                      t05_ring_add_left_comm C (C.mul a12 b23) (C.mul b12 d23) (C.mul a12 d23)]
+                      _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm C (C.mul a12 b23) (C.mul b12 d23) (C.mul a12 d23)]
             _ = C.add (C.add a13 (C.add (C.add b13 d13) (C.mul b12 d23)))
                       (C.add (C.mul a12 b23) (C.mul a12 d23)) := by
                   rw [← C.add_assoc (C.add a13 (C.add b13 d13)) (C.mul b12 d23),
@@ -4691,7 +3988,7 @@ theorem t05_heis_mul_left_inv {R : Type u} (C : m177_CommRingCore R)
     have h12 : C.add (C.neg a12) a12 = C.zero := C.neg_add_cancel a12
     have h23 : C.add (C.neg a23) a23 = C.zero := C.neg_add_cancel a23
     have h13 : C.add (C.add (C.add (C.neg a13) (C.mul a12 a23)) a13) (C.mul (C.neg a12) a23) = C.zero := by
-      rw [t05_ring_neg_mul C a12 a23]
+      rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C a12 a23]
       calc
         C.add (C.add (C.add (C.neg a13) (C.mul a12 a23)) a13) (C.neg (C.mul a12 a23))
             = C.add (C.add (C.neg a13) a13) (C.add (C.mul a12 a23) (C.neg (C.mul a12 a23))) := by
@@ -4713,7 +4010,7 @@ theorem t05_heis_mul_right_inv {R : Type u} (C : m177_CommRingCore R)
     have h12 : C.add a12 (C.neg a12) = C.zero := C.add_neg_cancel a12
     have h23 : C.add a23 (C.neg a23) = C.zero := C.add_neg_cancel a23
     have h13 : C.add (C.add a13 (C.add (C.neg a13) (C.mul a12 a23))) (C.mul a12 (C.neg a23)) = C.zero := by
-      rw [t05_ring_mul_neg C a12 a23,
+      rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C a12 a23,
           ← C.add_assoc a13 (C.neg a13) (C.mul a12 a23),
           C.add_neg_cancel a13, C.zero_add,
           C.add_neg_cancel (C.mul a12 a23)]
@@ -4737,7 +4034,7 @@ def t05_borrHolonomy {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) : t0
     the `(1, 3)` Magnus slot carries the exact Milnor triple-linking invariant `I₁ · I₂`. -/
 theorem t05_borrHolonomy_eq {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
     t05_borrHolonomy C I₁ I₂ = ⟨C.zero, C.zero, C.mul I₁ I₂⟩ := by
-  have hneg0 : C.neg C.zero = C.zero := (t05_ring_neg_unique C (C.add_zero C.zero)).symm
+  have hneg0 : C.neg C.zero = C.zero := (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique C (C.add_zero C.zero)).symm
   unfold t05_borrHolonomy t05_heisComm t05_heisMul t05_heisInv t05_loopGen1 t05_loopGen2
   dsimp only
   have h12 : C.add (C.add (C.add I₁ C.zero) (C.neg I₁)) (C.neg C.zero) = C.zero := by
@@ -4752,9 +4049,9 @@ theorem t05_borrHolonomy_eq {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : 
                  (C.mul (C.add I₁ C.zero) (C.neg C.zero)))
           (C.add (C.neg C.zero) (C.mul C.zero I₂)))
         (C.mul (C.add (C.add I₁ C.zero) (C.neg I₁)) (C.neg I₂)) = C.mul I₁ I₂ := by
-    rw [hneg0, C.zero_add, C.zero_add, C.add_zero, t05_ring_mul_zero C I₁,
-        t05_ring_zero_mul C I₂, C.add_zero, C.add_zero, C.add_zero, C.add_zero,
-        C.add_neg_cancel I₁, t05_ring_zero_mul C (C.neg I₂), C.add_zero]
+    rw [hneg0, C.zero_add, C.zero_add, C.add_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C I₁,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C I₂, C.add_zero, C.add_zero, C.add_zero, C.add_zero,
+        C.add_neg_cancel I₁, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C (C.neg I₂), C.add_zero]
   rw [h12, h23, h13]
 
 theorem t05_borrHolonomy_pairwise_zero {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
@@ -4773,8 +4070,8 @@ theorem t05_borrHolonomy_brunnian_unlink {R : Type u} (C : m177_CommRingCore R) 
     t05_borrHolonomy C C.zero I₂ = t05_heisId C ∧
     t05_borrHolonomy C I₁ C.zero = t05_heisId C := by
   constructor
-  · rw [t05_borrHolonomy_eq C C.zero I₂, t05_ring_zero_mul C I₂]; rfl
-  · rw [t05_borrHolonomy_eq C I₁ C.zero, t05_ring_mul_zero C I₁]; rfl
+  · rw [t05_borrHolonomy_eq C C.zero I₂, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C I₂]; rfl
+  · rw [t05_borrHolonomy_eq C I₁ C.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C I₁]; rfl
 
 /-- Pairing the `(1, 3)` Magnus commutator entry with loop-3 flux `I₃` recovers `t05_borrCoenergy`. -/
 theorem t05_borrCoenergy_from_holonomy {R : Type u} (C : m177_CommRingCore R)
@@ -4823,7 +4120,7 @@ theorem t05_kauffman_R1_pos {R : Type u} (C : m177_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     C.add (C.mul A (t05_kauffmanLoop C A B)) B = C.neg (t05_pow3 C A) := by
   unfold t05_kauffmanLoop t05_pow3
-  rw [t05_ring_mul_neg C, C.left_distrib, t05_ring_neg_add C]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C]
   have hAB2 : C.mul A (C.mul B B) = B := t05_kauffman_A_mul_B2 C hAB
   rw [hAB2, C.add_assoc, C.neg_add_cancel B, C.add_zero]
 
@@ -4831,7 +4128,7 @@ theorem t05_kauffman_R1_neg {R : Type u} (C : m177_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     C.add A (C.mul B (t05_kauffmanLoop C A B)) = C.neg (t05_pow3 C B) := by
   unfold t05_kauffmanLoop t05_pow3
-  rw [t05_ring_mul_neg C, C.left_distrib, t05_ring_neg_add C]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C]
   have hBA2 : C.mul B (C.mul A A) = A := by
     rw [← C.mul_assoc, C.mul_comm B A, hAB, C.one_mul]
   rw [hBA2, C.add_comm (C.neg A) (C.neg (C.mul B (C.mul B B)))]
@@ -4845,7 +4142,7 @@ theorem t05_kauffman_R2_bigon_cancel {R : Type u} (C : m177_CommRingCore R)
     C.add (C.add (t05_pow2 C A) (C.mul (C.mul A B) (t05_kauffmanLoop C A B))) (t05_pow2 C B) = C.zero := by
   rw [hAB, C.one_mul]
   unfold t05_kauffmanLoop t05_pow2
-  rw [t05_ring_neg_add C, ← C.add_assoc, C.add_neg_cancel (C.mul A A), C.zero_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, ← C.add_assoc, C.add_neg_cancel (C.mul A A), C.zero_add]
   rw [C.add_comm (C.neg (C.mul B B)) (C.mul B B), C.add_neg_cancel (C.mul B B)]
 
 /-- Kauffman bracket state-sum for the 2-crossing Hopf link: `A² d + 2 A B + B² d`. -/
@@ -4875,8 +4172,8 @@ theorem t05_kauffman_hopf_closed_form {R : Type u} (C : m177_CommRingCore R)
                (C.add (C.add C.one C.one)
                       (C.mul (t05_pow2 C B) (C.neg (C.add (t05_pow2 C A) (t05_pow2 C B))))) =
          C.neg (C.add (t05_pow4 C A) (t05_pow4 C B))
-  rw [t05_ring_mul_neg C (t05_pow2 C A), C.left_distrib, t05_ring_neg_add C]
-  rw [t05_ring_mul_neg C (t05_pow2 C B), C.left_distrib, t05_ring_neg_add C]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C (t05_pow2 C A), C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C (t05_pow2 C B), C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C]
   rw [hA2B2, hB2A2]
   change C.add (C.add (C.neg (t05_pow4 C A)) (C.neg C.one))
                (C.add (C.add C.one C.one) (C.add (C.neg C.one) (C.neg (t05_pow4 C B)))) =
@@ -4889,7 +4186,7 @@ theorem t05_kauffman_hopf_closed_form {R : Type u} (C : m177_CommRingCore R)
   rw [C.add_assoc (C.neg (t05_pow4 C A)) (C.neg C.one)]
   rw [← C.add_assoc (C.neg C.one) C.one (C.neg (t05_pow4 C B))]
   rw [C.neg_add_cancel C.one, C.zero_add]
-  exact (t05_ring_neg_add C (t05_pow4 C A) (t05_pow4 C B)).symm
+  exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C (t05_pow4 C A) (t05_pow4 C B)).symm
 
 /-- Kauffman bracket state-sum for the 3-crossing trefoil LC resonator network
     (orientation with all-A state having 3 loops): `A³ d² + 3 A² B d + 3 A B² + B³ d`. -/
@@ -4907,7 +4204,7 @@ def t05_kauffmanTrefoil3LoopSum {R : Type u} (C : m177_CommRingCore R) (A B : R)
     proves the Kauffman bracket strictly separates Unknot (`z1`), Trefoil (`z2`), and Hopf (`z3`)
     LC resonator topologies! -/
 theorem t05_kauffman_trefoil_vs_unknot_hopf_gf5 :
-    let C := t05_GF5_CommRingCore
+    let C := univGF5CommRingCore
     C.mul .z2 .z3 = .z1 ∧
     t05_kauffmanLoop C .z2 .z3 = .z2 ∧
     C.one = .z1 ∧
@@ -4932,10 +4229,10 @@ theorem t05_borr_cyclic_and_parity {R : Type u} (C : m177_CommRingCore R)
   constructor
   · have hperm : C.mul I₁ (C.mul I₂ I₃) = C.mul I₂ (C.mul I₃ I₁) := by
       calc
-        C.mul I₁ (C.mul I₂ I₃) = C.mul I₂ (C.mul I₁ I₃) := t05_ring_mul_left_comm C I₁ I₂ I₃
+        C.mul I₁ (C.mul I₂ I₃) = C.mul I₂ (C.mul I₁ I₃) := _root_.AxiomaticCircuits.lift06_transformer_emergent_reciprocity C I₁ I₂ I₃
         _ = C.mul I₂ (C.mul I₃ I₁) := by rw [C.mul_comm I₁ I₃]
     rw [hperm]
-  · rw [t05_ring_neg_mul C I₁ (C.mul I₂ I₃), t05_ring_mul_neg C (C.mul κB μ123)]
+  · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C I₁ (C.mul I₂ I₃), _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C (C.mul κB μ123)]
 
 /-- **Theorem 5B (3-Body Commutator / Milnor Bracket Non-Vanishing)**:
     in any associative ring with additive cancellation, the Jacobi sum of nested commutators
@@ -4959,7 +4256,7 @@ theorem t05_borr_jacobi_identity {R : Type u} (C : m177_CommRingCore R) (x y z :
     change C.add (mulNC (C.add (mulNC a b) (C.neg (mulNC b a))) c)
                  (C.neg (mulNC c (C.add (mulNC a b) (C.neg (mulNC b a))))) = _
     rw [hrd, hnm, hassoc, hassoc]
-    rw [hld, hmn, t05_ring_neg_add C, t05_ring_neg_neg C]
+    rw [hld, hmn, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C]
   rw [hexp x y z, hexp y z x, hexp z x y]
   -- Abstract abelian 6-pair cancellation helper: (a-b-c+d) + (e-d-a+f) + (c-f-e+b) = 0
   have hcancel6 (a b c d e f : R) :
@@ -4968,13 +4265,13 @@ theorem t05_borr_jacobi_identity {R : Type u} (C : m177_CommRingCore R) (x y z :
             (C.add (C.add c (C.neg f)) (C.add (C.neg e) b)) = C.zero := by
     have hpair (u v : R) :
         C.add (C.add u v) (C.add (C.neg u) (C.neg v)) = C.zero := by
-      rw [← t05_ring_neg_add C u v]
+      rw [← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C u v]
       exact C.add_neg_cancel (C.add u v)
     have hswap4 (p q r s : R) :
         C.add (C.add p q) (C.add r s) = C.add (C.add p r) (C.add q s) := by
       calc
         C.add (C.add p q) (C.add r s) = C.add p (C.add q (C.add r s)) := C.add_assoc _ _ _
-        _ = C.add p (C.add r (C.add q s)) := by rw [t05_ring_add_left_comm C q r s]
+        _ = C.add p (C.add r (C.add q s)) := by rw [_root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm C q r s]
         _ = C.add (C.add p r) (C.add q s) := (C.add_assoc _ _ _).symm
     have step1 :
         C.add (C.add (C.add a (C.neg b)) (C.add (C.neg c) d))
@@ -5033,107 +4330,24 @@ section M191_Track_06_t06_weyl_nodal
 
 /-! ## Helper Ring Lemmas for `m177_CommRingCore` -/
 
-private theorem t06_mul_zero {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.mul a r.zero = r.zero := by
-  have h1 : r.add (r.mul a r.zero) (r.mul a r.zero) = r.mul a r.zero := by
-    rw [← r.left_distrib a r.zero r.zero, r.zero_add r.zero]
-  calc
-    r.mul a r.zero = r.add (r.mul a r.zero) r.zero := (r.add_zero _).symm
-    _ = r.add (r.mul a r.zero) (r.add (r.mul a r.zero) (r.neg (r.mul a r.zero))) := by
-        rw [r.add_neg_cancel]
-    _ = r.add (r.add (r.mul a r.zero) (r.mul a r.zero)) (r.neg (r.mul a r.zero)) := by
-        rw [r.add_assoc]
-    _ = r.add (r.mul a r.zero) (r.neg (r.mul a r.zero)) := by rw [h1]
-    _ = r.zero := r.add_neg_cancel _
 
-private theorem t06_zero_mul {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.mul r.zero a = r.zero := by
-  rw [r.mul_comm, t06_mul_zero]
 
-private theorem t06_neg_unique {R : Type u} (r : m177_CommRingCore R) {a b : R}
-    (h : r.add a b = r.zero) : b = r.neg a := by
-  calc
-    b = r.add r.zero b := (r.zero_add b).symm
-    _ = r.add (r.add (r.neg a) a) b := by rw [r.neg_add_cancel]
-    _ = r.add (r.neg a) (r.add a b) := r.add_assoc _ _ _
-    _ = r.add (r.neg a) r.zero := by rw [h]
-    _ = r.neg a := r.add_zero _
 
-private theorem t06_neg_zero {R : Type u} (r : m177_CommRingCore R) :
-    r.neg r.zero = r.zero :=
-  (t06_neg_unique r (r.zero_add r.zero)).symm
 
-private theorem t06_neg_neg {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.neg (r.neg a) = a :=
-  (t06_neg_unique r (r.neg_add_cancel a)).symm
 
-private theorem t06_neg_add {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.neg (r.add a b) = r.add (r.neg a) (r.neg b) := by
-  symm
-  apply t06_neg_unique r
-  calc
-    r.add (r.add a b) (r.add (r.neg a) (r.neg b))
-      = r.add a (r.add b (r.add (r.neg a) (r.neg b))) := r.add_assoc _ _ _
-    _ = r.add a (r.add (r.add b (r.neg a)) (r.neg b)) := by rw [← r.add_assoc b]
-    _ = r.add a (r.add (r.add (r.neg a) b) (r.neg b)) := by rw [r.add_comm b (r.neg a)]
-    _ = r.add a (r.add (r.neg a) (r.add b (r.neg b))) := by rw [r.add_assoc (r.neg a)]
-    _ = r.add a (r.add (r.neg a) r.zero) := by rw [r.add_neg_cancel]
-    _ = r.add a (r.neg a) := by rw [r.add_zero]
-    _ = r.zero := r.add_neg_cancel _
 
-private theorem t06_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul a (r.neg b) = r.neg (r.mul a b) := by
-  apply t06_neg_unique r
-  rw [← r.left_distrib a b (r.neg b), r.add_neg_cancel, t06_mul_zero]
 
-private theorem t06_neg_mul {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul (r.neg a) b = r.neg (r.mul a b) := by
-  rw [r.mul_comm, t06_mul_neg, r.mul_comm]
 
-private theorem t06_neg_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul (r.neg a) (r.neg b) = r.mul a b := by
-  rw [t06_neg_mul, t06_mul_neg, t06_neg_neg]
 
 /-! ## Helper Field Lemmas for `NonOrderedField` -/
 
-private theorem t06_field_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
-    a * NonOrderedField.zero = NonOrderedField.zero := by
-  have h1 : a * NonOrderedField.zero + a * NonOrderedField.zero = a * NonOrderedField.zero := by
-    rw [← NonOrderedField.left_distrib a NonOrderedField.zero NonOrderedField.zero,
-        NonOrderedField.zero_add NonOrderedField.zero]
-  calc
-    a * NonOrderedField.zero
-      = a * NonOrderedField.zero + NonOrderedField.zero := (NonOrderedField.add_zero _).symm
-    _ = a * NonOrderedField.zero + (a * NonOrderedField.zero + -(a * NonOrderedField.zero)) := by
-        rw [NonOrderedField.add_neg_cancel]
-    _ = (a * NonOrderedField.zero + a * NonOrderedField.zero) + -(a * NonOrderedField.zero) := by
-        rw [NonOrderedField.add_assoc]
-    _ = a * NonOrderedField.zero + -(a * NonOrderedField.zero) := by rw [h1]
-    _ = NonOrderedField.zero := NonOrderedField.add_neg_cancel _
 
-private theorem t06_field_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
-    NonOrderedField.zero * a = NonOrderedField.zero := by
-  rw [NonOrderedField.mul_comm, t06_field_mul_zero]
 
-theorem t06_field_neg_unique {K : Type u} [NonOrderedField K] {a b : K}
-    (h : a + b = NonOrderedField.zero) : b = -a := by
-  calc
-    b = NonOrderedField.zero + b := (NonOrderedField.zero_add b).symm
-    _ = ((-a) + a) + b := by rw [NonOrderedField.neg_add_cancel]
-    _ = (-a) + (a + b) := NonOrderedField.add_assoc _ _ _
-    _ = (-a) + NonOrderedField.zero := by rw [h]
-    _ = -a := NonOrderedField.add_zero _
 
-private theorem t06_field_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
-    a * (-b) = -(a * b) := by
-  apply t06_field_neg_unique
-  rw [← NonOrderedField.left_distrib a b (-b), NonOrderedField.add_neg_cancel, t06_field_mul_zero]
 
 /-! ## DISCOVERY 1: 3D 2-Band Pauli Bloch Admittance Matrix over `m177_CommRingCore R` -/
 
-structure t06_Complex (R : Type u) where
-  re : R
-  im : R
+abbrev t06_Complex (R : Type u) : Type u := ComplexExt R
 
 def t06_czero {R : Type u} (r : m177_CommRingCore R) : t06_Complex R :=
   ⟨r.zero, r.zero⟩
@@ -5208,18 +4422,18 @@ theorem t06_pauli_det {R : Type u} (r : m177_CommRingCore R) (dx dy dz : R) :
             (r.neg (r.sub (r.mul dx dx) (r.mul (r.neg dy) dy))) =
       r.neg (r.add (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz)) := by
     rw [r.zero_add dz, r.sub_def r.zero dz, r.zero_add (r.neg dz),
-        t06_mul_zero r r.zero, r.sub_def _ r.zero, t06_neg_zero r, r.add_zero,
-        t06_mul_neg r dz dz,
-        t06_neg_mul r dy dy, r.sub_def _ (r.neg (r.mul dy dy)), t06_neg_neg r,
-        t06_neg_add r (r.mul dx dx) (r.mul dy dy),
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero r r.zero, r.sub_def _ r.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero r, r.add_zero,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r dz dz,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r dy dy, r.sub_def _ (r.neg (r.mul dy dy)), _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg r,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r (r.mul dx dx) (r.mul dy dy),
         r.add_comm (r.neg (r.mul dz dz)) _,
-        ← t06_neg_add r (r.mul dx dx) (r.mul dy dy),
-        ← t06_neg_add r (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz)]
+        ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r (r.mul dx dx) (r.mul dy dy),
+        ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz)]
   have him :
       r.add (r.add (r.mul (r.add r.zero dz) r.zero) (r.mul r.zero (r.sub r.zero dz)))
             (r.neg (r.add (r.mul dx dy) (r.mul (r.neg dy) dx))) = r.zero := by
-    rw [t06_mul_zero r _, t06_zero_mul r _, r.add_zero r.zero, r.zero_add,
-        t06_neg_mul r dy dx, r.mul_comm dy dx, r.add_neg_cancel, t06_neg_zero r]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero r _, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul r _, r.add_zero r.zero, r.zero_add,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r dy dx, r.mul_comm dy dx, r.add_neg_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero r]
   rw [hre, him]
 
 /-- Full shifted determinant: `det(d0 I + dx σ_x + dy σ_y + dz σ_z) = d0² - (dx² + dy² + dz²)`. -/
@@ -5231,7 +4445,7 @@ theorem t06_weyl_det_full {R : Type u} (r : m177_CommRingCore R) (d0 dx dy dz : 
   have hdiag :
       r.mul (r.add d0 dz) (r.sub d0 dz) = r.add (r.mul d0 d0) (r.neg (r.mul dz dz)) := by
     rw [r.sub_def d0 dz, r.right_distrib, r.left_distrib, r.left_distrib,
-        t06_mul_neg r d0 dz, t06_mul_neg r dz dz, r.mul_comm dz d0,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r d0 dz, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r dz dz, r.mul_comm dz d0,
         r.add_assoc (r.mul d0 d0),
         ← r.add_assoc (r.neg (r.mul d0 dz)) (r.mul d0 dz),
         r.neg_add_cancel (r.mul d0 dz), r.zero_add]
@@ -5239,17 +4453,17 @@ theorem t06_weyl_det_full {R : Type u} (r : m177_CommRingCore R) (d0 dx dy dz : 
       r.add (r.sub (r.mul (r.add d0 dz) (r.sub d0 dz)) (r.mul r.zero r.zero))
             (r.neg (r.sub (r.mul dx dx) (r.mul (r.neg dy) dy))) =
       r.sub (r.mul d0 d0) (r.add (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz)) := by
-    rw [hdiag, t06_mul_zero r r.zero, r.sub_def _ r.zero, t06_neg_zero r, r.add_zero,
-        t06_neg_mul r dy dy, r.sub_def _ (r.neg (r.mul dy dy)), t06_neg_neg r,
+    rw [hdiag, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero r r.zero, r.sub_def _ r.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero r, r.add_zero,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r dy dy, r.sub_def _ (r.neg (r.mul dy dy)), _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg r,
         r.add_assoc (r.mul d0 d0),
         r.add_comm (r.neg (r.mul dz dz)) _,
-        ← t06_neg_add r (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz),
+        ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz),
         ← r.sub_def]
   have him :
       r.add (r.add (r.mul (r.add d0 dz) r.zero) (r.mul r.zero (r.sub d0 dz)))
             (r.neg (r.add (r.mul dx dy) (r.mul (r.neg dy) dx))) = r.zero := by
-    rw [t06_mul_zero r _, t06_zero_mul r _, r.add_zero r.zero, r.zero_add,
-        t06_neg_mul r dy dx, r.mul_comm dy dx, r.add_neg_cancel, t06_neg_zero r]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero r _, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul r _, r.add_zero r.zero, r.zero_add,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r dy dx, r.mul_comm dy dx, r.add_neg_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero r]
   rw [hre, him]
 
 /-- Helper: `cadd` zero simplifications. -/
@@ -5266,36 +4480,36 @@ theorem t06_zero_cadd {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R)
 theorem t06_cmul_zero {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r a (t06_czero r) = t06_czero r := by
   unfold t06_cmul t06_czero; dsimp only
-  rw [t06_mul_zero, t06_mul_zero, r.sub_def, t06_neg_zero, r.add_zero]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero]
 
 theorem t06_zero_cmul {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r (t06_czero r) a = t06_czero r := by
   unfold t06_cmul t06_czero; dsimp only
-  rw [t06_zero_mul, t06_zero_mul, r.sub_def, t06_neg_zero, r.add_zero]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero]
 
 theorem t06_one_cmul {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r ⟨r.one, r.zero⟩ a = a := by
   unfold t06_cmul; dsimp only
-  rw [r.one_mul, t06_zero_mul, r.one_mul, t06_zero_mul,
-      r.sub_def, t06_neg_zero, r.add_zero, r.add_zero]
+  rw [r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
+      r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.add_zero]
 
 theorem t06_cmul_one {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r a ⟨r.one, r.zero⟩ = a := by
   unfold t06_cmul; dsimp only
-  rw [r.mul_one, t06_mul_zero, t06_mul_zero, r.mul_one,
-      r.sub_def, t06_neg_zero, r.add_zero, r.zero_add]
+  rw [r.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, r.mul_one,
+      r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.zero_add]
 
 theorem t06_neg_one_cmul {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r ⟨r.neg r.one, r.zero⟩ a = t06_cneg r a := by
   unfold t06_cmul t06_cneg; dsimp only
-  rw [t06_neg_mul, r.one_mul, t06_zero_mul, t06_neg_mul, r.one_mul, t06_zero_mul,
-      r.sub_def, t06_neg_zero, r.add_zero, r.add_zero]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
+      r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.add_zero]
 
 theorem t06_cmul_neg_one {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r a ⟨r.neg r.one, r.zero⟩ = t06_cneg r a := by
   unfold t06_cmul t06_cneg; dsimp only
-  rw [t06_mul_neg, r.mul_one, t06_mul_zero, t06_mul_zero, t06_mul_neg, r.mul_one,
-      r.sub_def, t06_neg_zero, r.add_zero, r.zero_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.mul_one,
+      r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.zero_add]
 
 theorem t06_cadd_neg {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
     t06_cadd r a (t06_cneg r a) = t06_czero r := by
@@ -5315,7 +4529,7 @@ theorem t06_chiral_anticommute {R : Type u} (r : m177_CommRingCore R) (dx dy : R
     t06_mat_zero r := by
   have hz1 : r.add r.zero r.zero = r.zero := r.add_zero r.zero
   have hz2 : r.sub r.zero r.zero = r.zero := by
-    rw [r.sub_def, t06_neg_zero, r.add_zero]
+    rw [r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero]
   have hJ : t06_weyl_bloch r r.zero dx dy r.zero =
       ⟨t06_czero r, ⟨dx, r.neg dy⟩, ⟨dx, dy⟩, t06_czero r⟩ := by
     unfold t06_weyl_bloch t06_czero; rw [hz1, hz2]
@@ -5350,7 +4564,7 @@ theorem t06_pair_z_cancel {R : Type u} (r : m177_CommRingCore R)
     r.add (t06_corner_chirality r vx vy vz sx sy .pos)
           (t06_corner_chirality r vx vy vz sx sy .neg) = r.zero := by
   unfold t06_corner_chirality t06_apply_sign
-  rw [t06_mul_neg r _ vz, r.add_neg_cancel]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r _ vz, r.add_neg_cancel]
 
 /-- **Algebraic Discrete Nielsen-Ninomiya Chirality Doubling Theorem**:
     For ANY 3D lattice Weyl velocity parameters `(vx, vy, vz)` over ANY `m177_CommRingCore R`,
@@ -5377,14 +4591,9 @@ theorem t06_nielsen_ninomiya_8_corners {R : Type u} (r : m177_CommRingCore R)
 theorem t06_weyl_pair_cancellation {R : Type u} (r : m177_CommRingCore R)
     (vx vy vz : R) :
     r.add (r.mul (r.mul vx vy) (r.neg vz)) (r.mul (r.mul vx vy) vz) = r.zero := by
-  rw [t06_mul_neg r (r.mul vx vy) vz, r.neg_add_cancel]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r (r.mul vx vy) vz, r.neg_add_cancel]
 
 /-! ## DISCOVERY 3: Exact Open-Surface 1D Chiral Fermi-Arc Boundary Eigenstate over `[NonOrderedField K]` -/
-
-/-- Recursive power `r^n` over `NonOrderedField K`. -/
-def t06_pow {K : Type u} [NonOrderedField K] (r : K) : Nat → K
-  | 0 => NonOrderedField.one
-  | n + 1 => t06_pow r n * r
 
 /-- Semi-infinite 1D SSH/Dirac surface decay ratio `r = (-t_intra) / t_inter`. -/
 def t06_decay_ratio {K : Type u} [NonOrderedField K] (t_intra t_inter : K) : K :=
@@ -5393,11 +4602,11 @@ def t06_decay_ratio {K : Type u} [NonOrderedField K] (t_intra t_inter : K) : K :
 /-- Exact boundary condition at the open surface `x = 0` (`n = 0`). -/
 theorem t06_fermi_arc_boundary_zero {K : Type u} [NonOrderedField K]
     (t_intra t_inter : K) (h_ne : t_inter ≠ NonOrderedField.zero) :
-    t_intra * t06_pow (t06_decay_ratio t_intra t_inter) 0 +
-    t_inter * t06_pow (t06_decay_ratio t_intra t_inter) 1 = NonOrderedField.zero := by
-  have h0 : t06_pow (t06_decay_ratio t_intra t_inter) 0 = NonOrderedField.one := rfl
-  have h1 : t06_pow (t06_decay_ratio t_intra t_inter) 1 =
-      t06_pow (t06_decay_ratio t_intra t_inter) 0 * t06_decay_ratio t_intra t_inter := rfl
+    t_intra * t02_pow (t06_decay_ratio t_intra t_inter) 0 +
+    t_inter * t02_pow (t06_decay_ratio t_intra t_inter) 1 = NonOrderedField.zero := by
+  have h0 : t02_pow (t06_decay_ratio t_intra t_inter) 0 = NonOrderedField.one := rfl
+  have h1 : t02_pow (t06_decay_ratio t_intra t_inter) 1 =
+      t02_pow (t06_decay_ratio t_intra t_inter) 0 * t06_decay_ratio t_intra t_inter := rfl
   rw [h1, h0, NonOrderedField.mul_one t_intra, NonOrderedField.one_mul]
   unfold t06_decay_ratio
   rw [NonOrderedField.div_def, ← NonOrderedField.mul_assoc,
@@ -5408,10 +4617,10 @@ theorem t06_fermi_arc_boundary_zero {K : Type u} [NonOrderedField K]
 /-- Exact bulk zero-admittance recursion for every layer `n : Nat` on the half-space `x ≥ 0`. -/
 theorem t06_fermi_arc_bulk_zero {K : Type u} [NonOrderedField K]
     (t_intra t_inter : K) (h_ne : t_inter ≠ NonOrderedField.zero) (n : Nat) :
-    t_intra * t06_pow (t06_decay_ratio t_intra t_inter) n +
-    t_inter * t06_pow (t06_decay_ratio t_intra t_inter) (n + 1) = NonOrderedField.zero := by
-  have hsucc : t06_pow (t06_decay_ratio t_intra t_inter) (n + 1) =
-      t06_pow (t06_decay_ratio t_intra t_inter) n * t06_decay_ratio t_intra t_inter := rfl
+    t_intra * t02_pow (t06_decay_ratio t_intra t_inter) n +
+    t_inter * t02_pow (t06_decay_ratio t_intra t_inter) (n + 1) = NonOrderedField.zero := by
+  have hsucc : t02_pow (t06_decay_ratio t_intra t_inter) (n + 1) =
+      t02_pow (t06_decay_ratio t_intra t_inter) n * t06_decay_ratio t_intra t_inter := rfl
   rw [hsucc]
   have hmul : t_inter * t06_decay_ratio t_intra t_inter = -t_intra := by
     unfold t06_decay_ratio
@@ -5419,16 +4628,16 @@ theorem t06_fermi_arc_bulk_zero {K : Type u} [NonOrderedField K]
         NonOrderedField.mul_comm t_inter (-t_intra), NonOrderedField.mul_assoc,
         NonOrderedField.mul_inv_cancel h_ne, NonOrderedField.mul_one]
   have hstep :
-      t_inter * (t06_pow (t06_decay_ratio t_intra t_inter) n * t06_decay_ratio t_intra t_inter) =
-      (-t_intra) * t06_pow (t06_decay_ratio t_intra t_inter) n := by
+      t_inter * (t02_pow (t06_decay_ratio t_intra t_inter) n * t06_decay_ratio t_intra t_inter) =
+      (-t_intra) * t02_pow (t06_decay_ratio t_intra t_inter) n := by
     calc
-      t_inter * (t06_pow (t06_decay_ratio t_intra t_inter) n * t06_decay_ratio t_intra t_inter)
-        = (t_inter * t06_decay_ratio t_intra t_inter) * t06_pow (t06_decay_ratio t_intra t_inter) n := by
-            rw [NonOrderedField.mul_comm (t06_pow (t06_decay_ratio t_intra t_inter) n),
+      t_inter * (t02_pow (t06_decay_ratio t_intra t_inter) n * t06_decay_ratio t_intra t_inter)
+        = (t_inter * t06_decay_ratio t_intra t_inter) * t02_pow (t06_decay_ratio t_intra t_inter) n := by
+            rw [NonOrderedField.mul_comm (t02_pow (t06_decay_ratio t_intra t_inter) n),
                 ← NonOrderedField.mul_assoc]
-      _ = (-t_intra) * t06_pow (t06_decay_ratio t_intra t_inter) n := by rw [hmul]
+      _ = (-t_intra) * t02_pow (t06_decay_ratio t_intra t_inter) n := by rw [hmul]
   rw [hstep, ← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel,
-      t06_field_zero_mul]
+      show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul]
 
 /-- **Exact Chiral Fermi-Arc Eigenstate Theorem**:
     With chiral transverse term `E_arc = v_y * s_y` on the A sublattice, the surface-localized
@@ -5438,15 +4647,17 @@ theorem t06_fermi_arc_bulk_zero {K : Type u} [NonOrderedField K]
 theorem t06_fermi_arc_chiral_dispersion {K : Type u} [NonOrderedField K]
     (vy sy t_intra t_inter : K) (h_ne : t_inter ≠ NonOrderedField.zero) (n : Nat) :
     let r := t06_decay_ratio t_intra t_inter
-    let psiA := t06_pow r n
+    let psiA := t02_pow r n
     let psiB := NonOrderedField.zero
     let outA := (vy * sy) * psiA + (t_intra * psiB + t_inter * psiB)
-    let outB := (-(vy * sy)) * psiB + (t_intra * psiA + t_inter * t06_pow r (n + 1))
+    let outB := (-(vy * sy)) * psiB + (t_intra * psiA + t_inter * t02_pow r (n + 1))
     outA = (vy * sy) * psiA ∧ outB = NonOrderedField.zero := by
   dsimp only
   constructor
-  · rw [t06_field_mul_zero, t06_field_mul_zero, NonOrderedField.add_zero, NonOrderedField.add_zero]
-  · rw [t06_field_mul_zero, NonOrderedField.zero_add, t06_fermi_arc_bulk_zero t_intra t_inter h_ne n]
+  · rw [show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero,
+        show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero,
+        NonOrderedField.add_zero, NonOrderedField.add_zero]
+  · rw [show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero, NonOrderedField.zero_add, t06_fermi_arc_bulk_zero t_intra t_inter h_ne n]
 
 /-! ## DISCOVERY 4: 3D Nodal-Ring Drumhead Zero-Dispersion Surface Sheet Theorem -/
 
@@ -5462,7 +4673,7 @@ theorem t06_nodal_ring_bulk_zero {R : Type u} (r : m177_CommRingCore R)
     t06_mat_det r (t06_nodal_ring_bloch r r.zero (r.sub m_ring (r.add cx cy))) = t06_czero r := by
   unfold t06_nodal_ring_bloch
   rw [t06_pauli_det, h_ring, r.sub_def m_ring m_ring, r.add_neg_cancel,
-      t06_mul_zero r r.zero, r.add_zero r.zero, r.add_zero r.zero, t06_neg_zero r]
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero r r.zero, r.add_zero r.zero, r.add_zero r.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero r]
   rfl
 
 /-- **2D Drumhead Flat-Sheet Zero-Dispersion Theorem**:
@@ -5474,69 +4685,31 @@ theorem t06_drumhead_flat_sheet_zero_mode {K : Type u} [NonOrderedField K]
     (m_ring cx cy t_inter : K) (h_ne : t_inter ≠ NonOrderedField.zero) (n : Nat) :
     let t_intra := m_ring - (cx + cy)
     let r := t06_decay_ratio t_intra t_inter
-    let psiA := t06_pow r n
+    let psiA := t02_pow r n
     let psiB := NonOrderedField.zero
     let outA := t_intra * psiB + t_inter * psiB
-    let outB := t_intra * psiA + t_inter * t06_pow r (n + 1)
+    let outB := t_intra * psiA + t_inter * t02_pow r (n + 1)
     outA = NonOrderedField.zero ∧ outB = NonOrderedField.zero := by
   dsimp only
   constructor
-  · rw [t06_field_mul_zero, t06_field_mul_zero, NonOrderedField.add_zero]
+  · rw [show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero,
+        show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero,
+        NonOrderedField.add_zero]
   · exact t06_fermi_arc_bulk_zero (m_ring - (cx + cy)) t_inter h_ne n
 
 /-! ## DISCOVERY 5: `GF(5)` Weyl-Cone Isotropic Null-Cone Characterization -/
 
-def t06_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b | a, .z0 => a
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t06_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def t06_gf5_sub (a b : GF5) : GF5 := t06_gf5_add a (t06_gf5_neg b)
-
-def t06_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def t06_gf5_ring : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := t06_gf5_add
-  neg := t06_gf5_neg
-  sub := t06_gf5_sub
-  mul := t06_gf5_mul
-  sub_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
-  zero_add := by intro a; cases a <;> rfl
-  add_zero := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := by intro a b; cases a <;> cases b <;> rfl
-  one_mul := by intro a; cases a <;> rfl
-  mul_one := by intro a; cases a <;> rfl
-  left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-
 /-- The 3D isotropic quadratic form `Q(dx, dy, dz) = dx² + dy² + dz²` over `GF(5)`. -/
 def t06_gf5_norm_sq (dx dy dz : GF5) : GF5 :=
-  t06_gf5_add (t06_gf5_add (t06_gf5_mul dx dx) (t06_gf5_mul dy dy)) (t06_gf5_mul dz dz)
+  GF5.add (GF5.add (GF5.mul dx dx) (GF5.mul dy dy)) (GF5.mul dz dz)
 
 /-- In `GF(5)`, the 3D Weyl Bloch admittance determinant vanishes if and only if
     `(dx, dy, dz)` lies on the isotropic null cone `dx² + dy² + dz² = 0 (mod 5)`. -/
 theorem t06_gf5_weyl_det_zero_iff_null_cone (dx dy dz : GF5) :
-    t06_mat_det t06_gf5_ring (t06_weyl_bloch t06_gf5_ring .z0 dx dy dz) = t06_czero t06_gf5_ring ↔
+    t06_mat_det univGF5CommRingCore (t06_weyl_bloch univGF5CommRingCore .z0 dx dy dz) = t06_czero univGF5CommRingCore ↔
     t06_gf5_norm_sq dx dy dz = .z0 := by
-  change t06_mat_det t06_gf5_ring (t06_weyl_bloch t06_gf5_ring t06_gf5_ring.zero dx dy dz) =
-    t06_czero t06_gf5_ring ↔ t06_gf5_norm_sq dx dy dz = .z0
+  change t06_mat_det univGF5CommRingCore (t06_weyl_bloch univGF5CommRingCore univGF5CommRingCore.zero dx dy dz) =
+    t06_czero univGF5CommRingCore ↔ t06_gf5_norm_sq dx dy dz = .z0
   rw [t06_pauli_det]
   constructor
   · intro h
@@ -5547,7 +4720,7 @@ theorem t06_gf5_weyl_det_zero_iff_null_cone (dx dy dz : GF5) :
 /-- Explicit non-trivial isotropic Weyl null vector `(1, 2, 0)` in `GF(5)³`: `1² + 2² + 0² = 0 mod 5`. -/
 theorem t06_gf5_nontrivial_null_vector :
     t06_gf5_norm_sq .z1 .z2 .z0 = .z0 ∧
-    t06_mat_det t06_gf5_ring (t06_weyl_bloch t06_gf5_ring .z0 .z1 .z2 .z0) = t06_czero t06_gf5_ring := by
+    t06_mat_det univGF5CommRingCore (t06_weyl_bloch univGF5CommRingCore .z0 .z1 .z2 .z0) = t06_czero univGF5CommRingCore := by
   constructor
   · rfl
   · exact (t06_gf5_weyl_det_zero_iff_null_cone .z1 .z2 .z0).mpr rfl
@@ -5585,175 +4758,38 @@ end M191_Track_06_t06_weyl_nodal
 
 section M191_Track_07_t07_hyperbolic
 
-private theorem t07_cr_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  have h1 : cr.add (cr.mul a cr.zero) (cr.mul a cr.zero) = cr.mul a cr.zero := by
-    rw [← cr.left_distrib a cr.zero cr.zero, cr.zero_add cr.zero]
-  have h2 : cr.add (cr.add (cr.mul a cr.zero) (cr.mul a cr.zero)) (cr.neg (cr.mul a cr.zero)) =
-            cr.add (cr.mul a cr.zero) (cr.neg (cr.mul a cr.zero)) := by
-    rw [h1]
-  rw [cr.add_assoc, cr.add_neg_cancel, cr.add_zero] at h2
-  exact h2
 
-private theorem t07_cr_zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul cr.zero a = cr.zero := by
-  rw [cr.mul_comm, t07_cr_mul_zero cr a]
 
-private theorem t07_cr_neg_zero {R : Type u} (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero := by
-  have h := cr.add_neg_cancel cr.zero
-  rw [cr.zero_add] at h
-  exact h
 
-private theorem t07_cr_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.neg (cr.neg a) = a := by
-  have h : cr.add (cr.neg (cr.neg a)) (cr.add (cr.neg a) a) =
-           cr.add (cr.add (cr.neg (cr.neg a)) (cr.neg a)) a := (cr.add_assoc _ _ _).symm
-  rw [cr.neg_add_cancel a, cr.add_zero, cr.neg_add_cancel (cr.neg a), cr.zero_add] at h
-  exact h
 
-private theorem t07_cr_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  have hsum : cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b)) = cr.zero := by
-    calc cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc _ _ _
-      _ = cr.add a (cr.add (cr.add b (cr.neg a)) (cr.neg b)) := by rw [← cr.add_assoc b _ _]
-      _ = cr.add a (cr.add (cr.add (cr.neg a) b) (cr.neg b)) := by rw [cr.add_comm b (cr.neg a)]
-      _ = cr.add a (cr.add (cr.neg a) (cr.add b (cr.neg b))) := by rw [cr.add_assoc (cr.neg a) b _]
-      _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.add_neg_cancel b]
-      _ = cr.add a (cr.neg a) := by rw [cr.add_zero]
-      _ = cr.zero := cr.add_neg_cancel a
-  have h : cr.add (cr.neg (cr.add a b)) (cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))) =
-           cr.add (cr.neg (cr.add a b)) cr.zero := by rw [hsum]
-  rw [← cr.add_assoc, cr.neg_add_cancel, cr.zero_add, cr.add_zero] at h
-  exact h.symm
 
-private theorem t07_cr_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  have hsum : cr.add (cr.mul a b) (cr.mul a (cr.neg b)) = cr.zero := by
-    rw [← cr.left_distrib a b (cr.neg b), cr.add_neg_cancel b, t07_cr_mul_zero cr a]
-  have h : cr.add (cr.neg (cr.mul a b)) (cr.add (cr.mul a b) (cr.mul a (cr.neg b))) =
-           cr.add (cr.neg (cr.mul a b)) cr.zero := by rw [hsum]
-  rw [← cr.add_assoc, cr.neg_add_cancel, cr.zero_add, cr.add_zero] at h
-  exact h
 
-private theorem t07_cr_neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm (cr.neg a) b, t07_cr_mul_neg cr b a, cr.mul_comm b a]
 
-private theorem t07_cr_left_distrib_sub {R : Type u} (cr : m177_CommRingCore R) (a b c : R) :
-    cr.mul a (cr.sub b c) = cr.sub (cr.mul a b) (cr.mul a c) := by
-  rw [cr.sub_def b c, cr.sub_def (cr.mul a b) (cr.mul a c), cr.left_distrib, t07_cr_mul_neg]
 
-private theorem t07_cr_right_distrib_sub {R : Type u} (cr : m177_CommRingCore R) (a b c : R) :
-    cr.mul (cr.sub a b) c = cr.sub (cr.mul a c) (cr.mul b c) := by
-  rw [cr.sub_def a b, cr.sub_def (cr.mul a c) (cr.mul b c), cr.right_distrib, t07_cr_neg_mul]
 
 -- ----------------------------------------------------------------------------
 -- Section 2: OrderedField helper lemmas
 -- ----------------------------------------------------------------------------
 
-private theorem t07_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
-    a * OrderedField.zero = OrderedField.zero := by
-  have h1 : a * OrderedField.zero + a * OrderedField.zero = a * OrderedField.zero := by
-    rw [← OrderedField.left_distrib a OrderedField.zero OrderedField.zero, OrderedField.zero_add]
-  have h2 : (a * OrderedField.zero + a * OrderedField.zero) + (-(a * OrderedField.zero)) =
-            a * OrderedField.zero + (-(a * OrderedField.zero)) := by rw [h1]
-  rw [OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.add_zero] at h2
-  exact h2
 
-private theorem t07_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
-    OrderedField.zero * a = OrderedField.zero := by
-  rw [OrderedField.mul_comm, t07_of_mul_zero a]
 
-private theorem t07_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
-    a * (-b) = -(a * b) := by
-  have hsum : a * b + a * (-b) = OrderedField.zero := by
-    rw [← OrderedField.left_distrib a b (-b), OrderedField.add_neg_cancel, t07_of_mul_zero a]
-  have h : -(a * b) + (a * b + a * (-b)) = -(a * b) + OrderedField.zero := by rw [hsum]
-  rw [← OrderedField.add_assoc, OrderedField.neg_add_cancel, OrderedField.zero_add,
-      OrderedField.add_zero] at h
-  exact h
 
-private theorem t07_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
-    (-a) * b = -(a * b) := by
-  rw [OrderedField.mul_comm (-a) b, t07_of_mul_neg b a, OrderedField.mul_comm b a]
 
-private theorem t07_of_left_distrib_sub {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b - c) = a * b - a * c := by
-  rw [OrderedField.sub_def b c, OrderedField.sub_def (a * b) (a * c),
-      OrderedField.left_distrib, t07_of_mul_neg]
 
-private theorem t07_of_right_distrib_sub {F : Type u} [OrderedField F] (a b c : F) :
-    (a - b) * c = a * c - b * c := by
-  rw [OrderedField.sub_def a b, OrderedField.sub_def (a * c) (b * c),
-      OrderedField.right_distrib, t07_of_neg_mul]
 
-private theorem t07_of_ne_zero_of_pos {F : Type u} [OrderedField F] {a : F}
+theorem shared_1005_of_ne_zero_of_pos {F : Type u} [OrderedField F] {a : F}
     (ha : OrderedField.zero < a) : a ≠ OrderedField.zero := by
   intro heq
   rw [heq] at ha
   exact OrderedField.lt_irrefl OrderedField.zero ha
 
-private theorem t07_of_sub_pos_of_lt {F : Type u} [OrderedField F] {a b : F}
-    (hab : a < b) : OrderedField.zero < b - a := by
-  have h := OrderedField.add_lt_add_left hab (-a)
-  rw [OrderedField.neg_add_cancel a, OrderedField.add_comm (-a) b, ← OrderedField.sub_def b a] at h
-  exact h
 
-private theorem t07_of_lt_of_sub_pos {F : Type u} [OrderedField F] {a b : F}
-    (h : OrderedField.zero < b - a) : a < b := by
-  have h1 := OrderedField.add_lt_add_left h a
-  rw [OrderedField.add_zero a, OrderedField.sub_def b a, OrderedField.add_comm b (-a),
-      ← OrderedField.add_assoc a (-a) b, OrderedField.add_neg_cancel a,
-      OrderedField.zero_add b] at h1
-  exact h1
 
-private theorem t07_of_neg_pos_of_neg {F : Type u} [OrderedField F] {a : F}
-    (ha : a < OrderedField.zero) : OrderedField.zero < -a := by
-  have h := OrderedField.add_lt_add_left ha (-a)
-  rw [OrderedField.neg_add_cancel a, OrderedField.add_zero (-a)] at h
-  exact h
 
-private theorem t07_of_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a := by
-  have h : -(-a) + (-a + a) = (-(-a) + (-a)) + a := (OrderedField.add_assoc _ _ _).symm
-  rw [OrderedField.neg_add_cancel a, OrderedField.add_zero, OrderedField.neg_add_cancel (-a),
-      OrderedField.zero_add] at h
-  exact h
 
-private theorem t07_of_inv_pos {F : Type u} [OrderedField F] {a : F}
-    (ha : OrderedField.zero < a) : OrderedField.zero < OrderedField.inv a := by
-  have hne : a ≠ OrderedField.zero := t07_of_ne_zero_of_pos ha
-  cases OrderedField.lt_trichotomy OrderedField.zero (OrderedField.inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      exfalso
-      have h1 : a * OrderedField.inv a = OrderedField.one := OrderedField.mul_inv_cancel hne
-      rw [← heq, t07_of_mul_zero a] at h1
-      have h01 : (OrderedField.zero : F) < OrderedField.one := OrderedField.zero_lt_one
-      rw [← h1] at h01
-      exact OrderedField.lt_irrefl OrderedField.zero h01
-    | inr hneg =>
-      exfalso
-      have hn : OrderedField.zero < -(OrderedField.inv a) := t07_of_neg_pos_of_neg hneg
-      have hp : OrderedField.zero < a * (-(OrderedField.inv a)) := OrderedField.mul_pos ha hn
-      rw [t07_of_mul_neg, OrderedField.mul_inv_cancel hne] at hp
-      have h01 : (OrderedField.zero : F) < OrderedField.one := OrderedField.zero_lt_one
-      have hsum : (OrderedField.zero : F) < OrderedField.zero := by
-        have hstep := OrderedField.add_lt_add_left hp OrderedField.one
-        rw [OrderedField.add_zero, OrderedField.add_neg_cancel] at hstep
-        exact OrderedField.lt_trans h01 hstep
-      exact OrderedField.lt_irrefl OrderedField.zero hsum
 
-theorem t07_of_div_pos {F : Type u} [OrderedField F] {a b : F}
-    (ha : OrderedField.zero < a) (hb : OrderedField.zero < b) :
-    OrderedField.zero < a / b := by
-  rw [OrderedField.div_def]
-  exact OrderedField.mul_pos ha (t07_of_inv_pos hb)
 
-private theorem t07_of_inv_mul_inv {F : Type u} [OrderedField F] {a b : F}
+theorem shared_483_of_inv_mul_inv {F : Type u} [OrderedField F] {a b : F}
     (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
     OrderedField.inv (a * b) = OrderedField.inv a * OrderedField.inv b := by
   have hprod : (a * b) * (OrderedField.inv a * OrderedField.inv b) = OrderedField.one := by
@@ -5770,7 +4806,7 @@ private theorem t07_of_inv_mul_inv {F : Type u} [OrderedField F] {a b : F}
       _ = OrderedField.one := OrderedField.mul_inv_cancel ha
   have hab : a * b ≠ OrderedField.zero := by
     intro h0
-    rw [h0, t07_of_zero_mul] at hprod
+    rw [h0, _root_.AxiomaticCircuits.shared_699_zero_mul] at hprod
     have h01 : (OrderedField.zero : F) < OrderedField.one := OrderedField.zero_lt_one
     rw [← hprod] at h01
     exact OrderedField.lt_irrefl OrderedField.zero h01
@@ -5784,17 +4820,17 @@ private theorem t07_of_inv_mul_inv {F : Type u} [OrderedField F] {a b : F}
           rw [OrderedField.inv_mul_cancel hab]
     _ = OrderedField.inv a * OrderedField.inv b := OrderedField.one_mul _
 
-private theorem t07_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
+theorem shared_82_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
     (hab : a < b) (hc : OrderedField.zero < c) : a * c < b * c := by
-  have hd : OrderedField.zero < (b - a) * c := OrderedField.mul_pos (t07_of_sub_pos_of_lt hab) hc
-  rw [t07_of_right_distrib_sub] at hd
-  exact t07_of_lt_of_sub_pos hd
+  have hd : OrderedField.zero < (b - a) * c := OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt hab) hc
+  rw [_root_.AxiomaticCircuits.shared_742_b10s10_of_right_distrib_sub] at hd
+  exact _root_.AxiomaticCircuits.shared_791_b10s07_of_lt_of_sub_pos hd
 
-private theorem t07_of_lt_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
+theorem shared_186_of_lt_of_mul_lt_mul_right_pos {F : Type u} [OrderedField F] {a b c : F}
     (h : a * c < b * c) (hc : OrderedField.zero < c) : a < b := by
   have h1 : (a * c) * OrderedField.inv c < (b * c) * OrderedField.inv c :=
-    t07_of_mul_lt_mul_right_pos h (t07_of_inv_pos hc)
-  have hne : c ≠ OrderedField.zero := t07_of_ne_zero_of_pos hc
+    _root_.AxiomaticCircuits.shared_82_of_mul_lt_mul_right_pos h (_root_.AxiomaticCircuits.shared_995_f_inv_pos hc)
+  have hne : c ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hc
   rw [OrderedField.mul_assoc a c (OrderedField.inv c), OrderedField.mul_inv_cancel hne,
       OrderedField.mul_one,
       OrderedField.mul_assoc b c (OrderedField.inv c), OrderedField.mul_inv_cancel hne,
@@ -5853,7 +4889,7 @@ theorem t07_cassini_chebyshev_unimodular {R : Type u} (cr : m177_CommRingCore R)
   | 0 => by
     change cr.sub (cr.mul cr.one cr.one)
                   (cr.mul (cr.sub (cr.mul κ cr.one) cr.zero) cr.zero) = cr.one
-    rw [cr.one_mul, t07_cr_mul_zero, cr.sub_def, t07_cr_neg_zero, cr.add_zero]
+    rw [cr.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, cr.add_zero]
   | n + 1 => by
     have ih := t07_cassini_chebyshev_unimodular cr κ n
     -- Let a = U_{n+1}, b = U_{n+2}, c = U_{n+3} = κ*b - a, d = U_n
@@ -5862,14 +4898,14 @@ theorem t07_cassini_chebyshev_unimodular {R : Type u} (cr : m177_CommRingCore R)
         cr.sub (cr.mul κ (t07_chebU cr κ (n + 1))) (t07_chebU cr κ n) := rfl
     have hstep : t07_chebU cr κ (n + 3) =
         cr.sub (cr.mul κ (t07_chebU cr κ (n + 2))) (t07_chebU cr κ (n + 1)) := rfl
-    rw [hstep, t07_cr_right_distrib_sub]
+    rw [hstep, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul]
     calc cr.sub (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ (n + 2)))
                 (cr.sub (cr.mul (cr.mul κ (t07_chebU cr κ (n + 2))) (t07_chebU cr κ (n + 1)))
                         (cr.mul (t07_chebU cr κ (n + 1)) (t07_chebU cr κ (n + 1))))
         = cr.add (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ (n + 2)))
                  (cr.add (cr.neg (cr.mul (cr.mul κ (t07_chebU cr κ (n + 2))) (t07_chebU cr κ (n + 1))))
                          (cr.mul (t07_chebU cr κ (n + 1)) (t07_chebU cr κ (n + 1)))) := by
-            rw [cr.sub_def, cr.sub_def, t07_cr_neg_add, t07_cr_neg_neg]
+            rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
       _ = cr.add (cr.mul (t07_chebU cr κ (n + 1)) (t07_chebU cr κ (n + 1)))
                  (cr.add (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ (n + 2)))
                          (cr.neg (cr.mul (cr.mul κ (t07_chebU cr κ (n + 2))) (t07_chebU cr κ (n + 1))))) := by
@@ -5882,7 +4918,7 @@ theorem t07_cassini_chebyshev_unimodular {R : Type u} (cr : m177_CommRingCore R)
       _ = cr.sub (cr.mul (t07_chebU cr κ (n + 1)) (t07_chebU cr κ (n + 1)))
                  (cr.sub (cr.mul (t07_chebU cr κ (n + 2)) (cr.mul κ (t07_chebU cr κ (n + 1))))
                          (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ (n + 2)))) := by
-            rw [cr.sub_def, cr.sub_def, t07_cr_neg_add, t07_cr_neg_neg, cr.add_comm (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ (n + 2)))]
+            rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, cr.add_comm (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ (n + 2)))]
             have hm : cr.mul (cr.mul κ (t07_chebU cr κ (n + 2))) (t07_chebU cr κ (n + 1)) =
                       cr.mul (t07_chebU cr κ (n + 2)) (cr.mul κ (t07_chebU cr κ (n + 1))) := by
               rw [cr.mul_comm κ (t07_chebU cr κ (n + 2)), cr.mul_assoc]
@@ -5890,12 +4926,12 @@ theorem t07_cassini_chebyshev_unimodular {R : Type u} (cr : m177_CommRingCore R)
       _ = cr.sub (cr.mul (t07_chebU cr κ (n + 1)) (t07_chebU cr κ (n + 1)))
                  (cr.mul (t07_chebU cr κ (n + 2))
                          (cr.sub (cr.mul κ (t07_chebU cr κ (n + 1))) (t07_chebU cr κ (n + 2)))) := by
-            rw [← t07_cr_left_distrib_sub]
+            rw [← _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub]
       _ = cr.sub (cr.mul (t07_chebU cr κ (n + 1)) (t07_chebU cr κ (n + 1)))
                  (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ n)) := by
             have hsub_eq : cr.sub (cr.mul κ (t07_chebU cr κ (n + 1))) (t07_chebU cr κ (n + 2)) =
                            t07_chebU cr κ n := by
-              rw [hrec, cr.sub_def, cr.sub_def, t07_cr_neg_add, t07_cr_neg_neg,
+              rw [hrec, cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
                   ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
             rw [hsub_eq]
       _ = cr.one := ih
@@ -5950,33 +4986,18 @@ theorem t07_shell_strict_mono (κ : Nat) (hκ : 3 ≤ κ) :
     change t07_shell κ (n + 1) < κ * t07_shell κ (n + 1) - t07_shell κ n
     exact t07_nat_lt_sub_of_add_lt hlt_final
 
-private theorem t07_nat_sub_add_cancel : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
-  | a, 0, _ => by rw [Nat.sub_zero, Nat.add_zero]
-  | 0, b + 1, h => nomatch h
-  | a + 1, b + 1, h => by
-    rw [Nat.succ_sub_succ, Nat.add_succ]
-    exact congrArg Nat.succ (t07_nat_sub_add_cancel (Nat.le_of_succ_le_succ h))
 
 private theorem t07_nat_add_lt_add {a b c d : Nat} (h1 : a < b) (h2 : c < d) : a + c < b + d :=
   Nat.lt_trans (Nat.add_lt_add_right h1 c) (Nat.add_lt_add_left h2 b)
 
-private theorem t07_nat_le_sub_of_add_le : ∀ {a b c : Nat}, a + b ≤ c → a ≤ c - b
-  | a, 0, c, h => by rw [Nat.sub_zero]; rw [Nat.add_zero] at h; exact h
-  | a, b + 1, 0, h => nomatch h
-  | a, b + 1, c + 1, h => by
-    rw [Nat.succ_sub_succ]
-    have h' : a + b ≤ c := Nat.le_of_succ_le_succ (by rw [← Nat.add_succ]; exact h)
-    exact t07_nat_le_sub_of_add_le h'
 
-private theorem t07_nat_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  rw [Nat.mul_comm (a + b) c, Nat.left_distrib, Nat.mul_comm c a, Nat.mul_comm c b]
 
 theorem t07_isoperimetric_boundary_dominance (κ : Nat) (hκ : 3 ≤ κ) :
     ∀ n : Nat, (κ - 2) * t07_ball_nodes κ n < t07_shell κ (n + 1)
   | 0 => by
     change (κ - 2) * 1 < κ
     rw [Nat.mul_one]
-    have hsub_add : (κ - 2) + 2 = κ := t07_nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) hκ)
+    have hsub_add : (κ - 2) + 2 = κ := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) hκ)
     rw [← hsub_add]
     exact Nat.lt_add_of_pos_right (Nat.succ_pos 1)
   | n + 1 => by
@@ -5988,7 +5009,7 @@ theorem t07_isoperimetric_boundary_dominance (κ : Nat) (hκ : 3 ≤ κ) :
       t07_nat_add_lt_add ih hmono
     have hle_mul : (κ - 2) * t07_shell κ (n + 1) + 2 * t07_shell κ (n + 1) =
                    κ * t07_shell κ (n + 1) := by
-      rw [← t07_nat_add_mul, t07_nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) hκ)]
+      rw [← _root_.FieldLean.Core.uNat_add_mul, _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) hκ)]
     have h2eq : 2 * t07_shell κ (n + 1) = t07_shell κ (n + 1) + t07_shell κ (n + 1) := by
       rw [Nat.succ_mul, Nat.one_mul]
     have hlhs : (κ - 2) * t07_ball_nodes κ (n + 1) + t07_shell κ n <
@@ -6011,7 +5032,7 @@ theorem t07_perimeter_exceeds_half (κ : Nat) (hκ : 3 ≤ κ) (n : Nat) :
     t07_ball_nodes κ (n + 1) < 2 * t07_shell κ (n + 1) := by
   have h1 : 1 ≤ κ - 2 := by
     have : 1 + 2 ≤ κ := hκ
-    exact t07_nat_le_sub_of_add_le this
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le this
   have hdom : (κ - 2) * t07_ball_nodes κ n < t07_shell κ (n + 1) :=
     t07_isoperimetric_boundary_dominance κ hκ n
   have hinterior : t07_ball_nodes κ n < t07_shell κ (n + 1) := by
@@ -6054,20 +5075,20 @@ theorem t07_Reff_closed_form {F : Type u} [OrderedField F]
            R₀ * b * (OrderedField.one - OrderedField.inv OrderedField.one)
     have hinv1 : OrderedField.inv (OrderedField.one : F) = OrderedField.one := by
       have h := OrderedField.one_mul (OrderedField.inv (OrderedField.one : F))
-      rw [OrderedField.mul_inv_cancel (t07_of_ne_zero_of_pos OrderedField.zero_lt_one)] at h
+      rw [OrderedField.mul_inv_cancel (_root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos OrderedField.zero_lt_one)] at h
       exact h.symm
-    rw [t07_of_zero_mul, hinv1, OrderedField.sub_def, OrderedField.add_neg_cancel, t07_of_mul_zero]
+    rw [_root_.AxiomaticCircuits.shared_699_zero_mul, hinv1, OrderedField.sub_def, OrderedField.add_neg_cancel, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z]
   | N + 1 => by
     have ih := t07_Reff_closed_form R₀ d₀ b hd hb N
     have hbpos : OrderedField.zero < b := OrderedField.lt_trans OrderedField.zero_lt_one hb
-    have hbne : b ≠ OrderedField.zero := t07_of_ne_zero_of_pos hbpos
-    have hdne : d₀ ≠ OrderedField.zero := t07_of_ne_zero_of_pos hd
+    have hbne : b ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hbpos
+    have hdne : d₀ ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hd
     have hpn_pos : OrderedField.zero < t07_pow b N := t07_pow_pos hbpos N
-    have hpn_ne : t07_pow b N ≠ OrderedField.zero := t07_of_ne_zero_of_pos hpn_pos
+    have hpn_ne : t07_pow b N ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hpn_pos
     have hterm : (R₀ / (d₀ * t07_pow b N)) * (d₀ * (b - OrderedField.one)) =
         R₀ * b * (OrderedField.inv (t07_pow b N) - OrderedField.inv (t07_pow b N * b)) := by
-      rw [OrderedField.div_def, t07_of_inv_mul_inv hdne hpn_ne,
-          t07_of_inv_mul_inv hpn_ne hbne]
+      rw [OrderedField.div_def, _root_.AxiomaticCircuits.shared_483_of_inv_mul_inv hdne hpn_ne,
+          _root_.AxiomaticCircuits.shared_483_of_inv_mul_inv hpn_ne hbne]
       have hL : (R₀ * (OrderedField.inv d₀ * OrderedField.inv (t07_pow b N))) *
                 (d₀ * (b - OrderedField.one)) =
                 R₀ * OrderedField.inv (t07_pow b N) * (b - OrderedField.one) := by
@@ -6097,7 +5118,7 @@ theorem t07_Reff_closed_form {F : Type u} [OrderedField F]
                        OrderedField.inv (t07_pow b N) * OrderedField.inv b)
             = R₀ * b * OrderedField.inv (t07_pow b N) -
               R₀ * b * (OrderedField.inv (t07_pow b N) * OrderedField.inv b) :=
-                t07_of_left_distrib_sub _ _ _
+                _root_.AxiomaticCircuits.shared_93_b10s10_of_left_distrib_sub _ _ _
           _ = R₀ * (OrderedField.inv (t07_pow b N) * b) -
               R₀ * (b * (OrderedField.inv b * OrderedField.inv (t07_pow b N))) := by
                 rw [OrderedField.mul_assoc R₀ b (OrderedField.inv (t07_pow b N)),
@@ -6113,7 +5134,7 @@ theorem t07_Reff_closed_form {F : Type u} [OrderedField F]
               R₀ * OrderedField.inv (t07_pow b N) * OrderedField.one := by
                 rw [OrderedField.mul_one]
           _ = R₀ * OrderedField.inv (t07_pow b N) * (b - OrderedField.one) :=
-                (t07_of_left_distrib_sub _ _ _).symm
+                (_root_.AxiomaticCircuits.shared_93_b10s10_of_left_distrib_sub _ _ _).symm
       rw [hL, hR]
     change (t07_Reff R₀ d₀ b N + R₀ / (d₀ * t07_pow b N)) * (d₀ * (b - OrderedField.one)) =
            R₀ * b * (OrderedField.one - OrderedField.inv (t07_pow b N * b))
@@ -6134,9 +5155,9 @@ theorem t07_hyperbolic_resistance_ceiling {F : Type u} [OrderedField F]
     (N : Nat) :
     t07_Reff R₀ d₀ b N < (R₀ * b) / (d₀ * (b - OrderedField.one)) := by
   have hbpos : OrderedField.zero < b := OrderedField.lt_trans OrderedField.zero_lt_one hb
-  have hbm1 : OrderedField.zero < b - OrderedField.one := t07_of_sub_pos_of_lt hb
+  have hbm1 : OrderedField.zero < b - OrderedField.one := _root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt hb
   have hden : OrderedField.zero < d₀ * (b - OrderedField.one) := OrderedField.mul_pos hd hbm1
-  have hden_ne : d₀ * (b - OrderedField.one) ≠ OrderedField.zero := t07_of_ne_zero_of_pos hden
+  have hden_ne : d₀ * (b - OrderedField.one) ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hden
   have hmul : t07_Reff R₀ d₀ b N * (d₀ * (b - OrderedField.one)) <
               ((R₀ * b) / (d₀ * (b - OrderedField.one))) * (d₀ * (b - OrderedField.one)) := by
     rw [t07_Reff_closed_form R₀ d₀ b hd hb N,
@@ -6146,15 +5167,15 @@ theorem t07_hyperbolic_resistance_ceiling {F : Type u} [OrderedField F]
         OrderedField.inv_mul_cancel hden_ne,
         OrderedField.mul_one]
     have hrem : OrderedField.zero < (R₀ * b) * OrderedField.inv (t07_pow b N) :=
-      OrderedField.mul_pos (OrderedField.mul_pos hR hbpos) (t07_of_inv_pos (t07_pow_pos hbpos N))
-    rw [t07_of_left_distrib_sub, OrderedField.mul_one]
+      OrderedField.mul_pos (OrderedField.mul_pos hR hbpos) (_root_.AxiomaticCircuits.shared_995_f_inv_pos (t07_pow_pos hbpos N))
+    rw [_root_.AxiomaticCircuits.shared_93_b10s10_of_left_distrib_sub, OrderedField.mul_one]
     have hlt := OrderedField.add_lt_add_left hrem
                   (R₀ * b - (R₀ * b) * OrderedField.inv (t07_pow b N))
     rw [OrderedField.add_zero, OrderedField.sub_def, OrderedField.add_assoc,
         OrderedField.neg_add_cancel, OrderedField.add_zero] at hlt
     rw [OrderedField.sub_def]
     exact hlt
-  exact t07_of_lt_of_mul_lt_mul_right_pos hmul hden
+  exact _root_.AxiomaticCircuits.shared_186_of_lt_of_mul_lt_mul_right_pos hmul hden
 
 -- ============================================================================
 -- THEOREM 5: Non-Abelian Fuchsian SL(2, R) Hyperbolic Bloch Holonomy
@@ -6224,7 +5245,7 @@ theorem t07_fuchsian_comm_12_exact {R : Type u} (cr : m177_CommRingCore R) :
               cr.neg (t07_two cr) := by
     rw [cr.mul_one (t07_two cr), cr.one_mul (t07_two cr), cr.mul_one cr.one, cr.sub_def]
     change cr.add (t07_two cr) (cr.neg (cr.add (t07_two cr) (t07_two cr))) = cr.neg (t07_two cr)
-    rw [t07_cr_neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
   have h_22 : cr.sub (cr.add (cr.mul cr.one cr.one) (cr.mul cr.one (t07_two cr)))
                      (cr.add (cr.mul cr.one cr.one) (cr.mul (t07_two cr) cr.one)) = cr.zero := by
     rw [cr.mul_one (t07_two cr), cr.one_mul (t07_two cr), cr.sub_def, cr.add_neg_cancel]
@@ -6316,31 +5337,6 @@ theorem t08_pow_add (cr : m177_CommRingCore R) (a : R) (m : Nat) : ∀ n : Nat,
       _   = cr.mul (t08_pow cr a m) (cr.mul (t08_pow cr a n) a) :=
             cr.mul_assoc (t08_pow cr a m) (t08_pow cr a n) a
 
-private theorem t08_mul_zero (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  have h1 : cr.add (cr.mul a cr.zero) (cr.mul a cr.zero) = cr.add (cr.mul a cr.zero) cr.zero :=
-    calc
-      cr.add (cr.mul a cr.zero) (cr.mul a cr.zero)
-          = cr.mul a (cr.add cr.zero cr.zero) := (cr.left_distrib a cr.zero cr.zero).symm
-      _   = cr.mul a cr.zero := congrArg (cr.mul a) (cr.zero_add cr.zero)
-      _   = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero (cr.mul a cr.zero)).symm
-  have h2 := congrArg (fun x => cr.add (cr.neg (cr.mul a cr.zero)) x) h1
-  have hlhs : cr.add (cr.neg (cr.mul a cr.zero)) (cr.add (cr.mul a cr.zero) (cr.mul a cr.zero)) =
-      cr.mul a cr.zero :=
-    calc
-      cr.add (cr.neg (cr.mul a cr.zero)) (cr.add (cr.mul a cr.zero) (cr.mul a cr.zero))
-          = cr.add (cr.add (cr.neg (cr.mul a cr.zero)) (cr.mul a cr.zero)) (cr.mul a cr.zero) :=
-            (cr.add_assoc _ _ _).symm
-      _   = cr.add cr.zero (cr.mul a cr.zero) :=
-            congrArg (fun x => cr.add x (cr.mul a cr.zero)) (cr.neg_add_cancel _)
-      _   = cr.mul a cr.zero := cr.zero_add _
-  have hrhs : cr.add (cr.neg (cr.mul a cr.zero)) (cr.add (cr.mul a cr.zero) cr.zero) = cr.zero :=
-    calc
-      cr.add (cr.neg (cr.mul a cr.zero)) (cr.add (cr.mul a cr.zero) cr.zero)
-          = cr.add (cr.neg (cr.mul a cr.zero)) (cr.mul a cr.zero) :=
-            congrArg (cr.add (cr.neg (cr.mul a cr.zero))) (cr.add_zero _)
-      _   = cr.zero := cr.neg_add_cancel _
-  exact hlhs.symm.trans (h2.trans hrhs)
 
 theorem t08_mul_swap_mid (cr : m177_CommRingCore R) (a b c : R) :
     cr.mul (cr.mul a b) c = cr.mul (cr.mul a c) b :=
@@ -6350,14 +5346,6 @@ theorem t08_mul_swap_mid (cr : m177_CommRingCore R) (a b c : R) :
     _   = cr.mul a (cr.mul c b) := congrArg (cr.mul a) (cr.mul_comm b c)
     _   = cr.mul (cr.mul a c) b := (cr.mul_assoc a c b).symm
 
-theorem t08_mul_interchange (cr : m177_CommRingCore R) (a b c d : R) :
-    cr.mul (cr.mul a b) (cr.mul c d) = cr.mul (cr.mul a c) (cr.mul b d) :=
-  calc
-    cr.mul (cr.mul a b) (cr.mul c d)
-        = cr.mul (cr.mul (cr.mul a b) c) d := (cr.mul_assoc (cr.mul a b) c d).symm
-    _   = cr.mul (cr.mul (cr.mul a c) b) d :=
-          congrArg (fun x => cr.mul x d) (t08_mul_swap_mid cr a b c)
-    _   = cr.mul (cr.mul a c) (cr.mul b d) := cr.mul_assoc (cr.mul a c) b d
 
 theorem t08_pow_mul (cr : m177_CommRingCore R) (a b : R) : ∀ n : Nat,
     t08_pow cr (cr.mul a b) n = cr.mul (t08_pow cr a n) (t08_pow cr b n)
@@ -6401,7 +5389,7 @@ def t08_stencil3D (cr : m177_CommRingCore R)
 private theorem t08_term_mul_left (cr : m177_CommRingCore R) (c : Bool) (d a : R) :
     t08_term cr c (cr.mul d a) = cr.mul d (t08_term cr c a) := by
   cases c
-  · exact (t08_mul_zero cr d).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr d).symm
   · rfl
 
 private theorem t08_gauge_step_right (cr : m177_CommRingCore R)
@@ -6514,7 +5502,7 @@ theorem t08_3d_nonbloch_gauge_similarity (cr : m177_CommRingCore R)
       = cr.mul (t08_gauge3D cr rx ry rz i j k)
           (t08_term cr (decide (0 < i)) (cr.mul sx (ψ (i - 1) j k))) := by
     cases i with
-    | zero => exact (t08_mul_zero cr (t08_gauge3D cr rx ry rz 0 j k)).symm
+    | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (t08_gauge3D cr rx ry rz 0 j k)).symm
     | succ i' =>
       have hpos : decide (0 < i' + 1) = true := decide_eq_true (Nat.zero_lt_succ i')
       rw [hpos]
@@ -6544,7 +5532,7 @@ theorem t08_3d_nonbloch_gauge_similarity (cr : m177_CommRingCore R)
       = cr.mul (t08_gauge3D cr rx ry rz i j k)
           (t08_term cr (decide (0 < j)) (cr.mul sy (ψ i (j - 1) k))) := by
     cases j with
-    | zero => exact (t08_mul_zero cr (t08_gauge3D cr rx ry rz i 0 k)).symm
+    | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (t08_gauge3D cr rx ry rz i 0 k)).symm
     | succ j' =>
       have hpos : decide (0 < j' + 1) = true := decide_eq_true (Nat.zero_lt_succ j')
       rw [hpos]
@@ -6574,7 +5562,7 @@ theorem t08_3d_nonbloch_gauge_similarity (cr : m177_CommRingCore R)
       = cr.mul (t08_gauge3D cr rx ry rz i j k)
           (t08_term cr (decide (0 < k)) (cr.mul sz (ψ i j (k - 1)))) := by
     cases k with
-    | zero => exact (t08_mul_zero cr (t08_gauge3D cr rx ry rz i j 0)).symm
+    | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (t08_gauge3D cr rx ry rz i j 0)).symm
     | succ k' =>
       have hpos : decide (0 < k' + 1) = true := decide_eq_true (Nat.zero_lt_succ k')
       rw [hpos]
@@ -6627,89 +5615,16 @@ variable {F : Type u} [OrderedField F]
 def t08_of_zero : F := OrderedField.zero
 def t08_of_one : F := OrderedField.one
 
-private theorem t08_of_add_right_cancel {a b c : F} (h : a + c = b + c) : a = b :=
-  have h1 := congrArg (fun x => x + (-c)) h
-  have hl : (a + c) + (-c) = a :=
-    calc
-      (a + c) + (-c) = a + (c + (-c)) := OrderedField.add_assoc a c (-c)
-      _ = a + OrderedField.zero := congrArg (fun x => a + x) (OrderedField.add_neg_cancel c)
-      _ = a := OrderedField.add_zero a
-  have hr : (b + c) + (-c) = b :=
-    calc
-      (b + c) + (-c) = b + (c + (-c)) := OrderedField.add_assoc b c (-c)
-      _ = b + OrderedField.zero := congrArg (fun x => b + x) (OrderedField.add_neg_cancel c)
-      _ = b := OrderedField.add_zero b
-  hl.symm.trans (h1.trans hr)
 
-theorem t08_of_add_left_cancel {a b c : F} (h : c + a = c + b) : a = b :=
-  t08_of_add_right_cancel (by rw [OrderedField.add_comm a c, OrderedField.add_comm b c]; exact h)
 
-private theorem t08_of_neg_zero : (-OrderedField.zero : F) = OrderedField.zero :=
-  t08_of_add_left_cancel (c := OrderedField.zero)
-    ((OrderedField.add_neg_cancel OrderedField.zero).trans
-      (OrderedField.add_zero OrderedField.zero).symm)
 
-private theorem t08_of_neg_neg (a : F) : -(-a) = a :=
-  t08_of_add_right_cancel (c := -a)
-    ((OrderedField.neg_add_cancel (-a)).trans (OrderedField.add_neg_cancel a).symm)
 
-private theorem t08_of_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := by
-  have h : a * OrderedField.zero + a * OrderedField.zero =
-      OrderedField.zero + a * OrderedField.zero :=
-    calc
-      a * OrderedField.zero + a * OrderedField.zero
-          = a * (OrderedField.zero + OrderedField.zero) := (OrderedField.left_distrib _ _ _).symm
-      _   = a * OrderedField.zero := congrArg (fun x => a * x) (OrderedField.zero_add _)
-      _   = OrderedField.zero + a * OrderedField.zero := (OrderedField.zero_add _).symm
-  exact t08_of_add_right_cancel h
 
-private theorem t08_of_zero_mul (a : F) : OrderedField.zero * a = OrderedField.zero := by
-  rw [OrderedField.mul_comm]; exact t08_of_mul_zero a
 
-private theorem t08_of_mul_neg (a b : F) : a * (-b) = -(a * b) := by
-  apply t08_of_add_right_cancel (c := a * b)
-  calc
-    a * (-b) + a * b = a * ((-b) + b) := (OrderedField.left_distrib _ _ _).symm
-    _ = a * OrderedField.zero := congrArg (fun x => a * x) (OrderedField.neg_add_cancel b)
-    _ = OrderedField.zero := t08_of_mul_zero a
-    _ = -(a * b) + a * b := (OrderedField.neg_add_cancel (a * b)).symm
 
-private theorem t08_of_neg_mul (a b : F) : (-a) * b = -(a * b) := by
-  rw [OrderedField.mul_comm (-a) b, t08_of_mul_neg, OrderedField.mul_comm b a]
 
-private theorem t08_of_neg_mul_neg (a b : F) : (-a) * (-b) = a * b := by
-  rw [t08_of_neg_mul, t08_of_mul_neg, t08_of_neg_neg]
 
-private theorem t08_of_neg_add (a b : F) : -(a + b) = (-a) + (-b) := by
-  apply t08_of_add_left_cancel (c := a + b)
-  calc
-    (a + b) + (-(a + b)) = OrderedField.zero := OrderedField.add_neg_cancel (a + b)
-    _ = (a + (-a)) + (b + (-b)) := by
-          rw [OrderedField.add_neg_cancel a, OrderedField.add_neg_cancel b,
-              OrderedField.zero_add]
-    _ = (a + b) + ((-a) + (-b)) := by
-          rw [OrderedField.add_assoc a (-a), ← OrderedField.add_assoc (-a) b (-b),
-              OrderedField.add_comm (-a) b, OrderedField.add_assoc b (-a) (-b),
-              ← OrderedField.add_assoc a b]
 
-theorem t08_of_sq_nonneg (x : F) : OrderedField.zero ≤ x * x := by
-  apply (OrderedField.le_def _ _).mpr
-  cases OrderedField.lt_trichotomy OrderedField.zero x with
-  | inl hpos =>
-    exact Or.inl (OrderedField.mul_pos hpos hpos)
-  | inr hrest =>
-    cases hrest with
-    | inl hzero =>
-      right
-      rw [← hzero, t08_of_mul_zero]
-    | inr hneg =>
-      have hpos : OrderedField.zero < -x := by
-        have h := OrderedField.add_lt_add_left hneg (-x)
-        rw [OrderedField.neg_add_cancel, OrderedField.add_zero] at h
-        exact h
-      have hmul : OrderedField.zero < (-x) * (-x) := OrderedField.mul_pos hpos hpos
-      rw [t08_of_neg_mul_neg] at hmul
-      exact Or.inl hmul
 
 theorem t08_of_mul_nonneg {a b : F} (ha : OrderedField.zero < a) (hb : OrderedField.zero ≤ b) :
     OrderedField.zero ≤ a * b := by
@@ -6718,10 +5633,8 @@ theorem t08_of_mul_nonneg {a b : F} (ha : OrderedField.zero < a) (hb : OrderedFi
   | inl hbp => exact Or.inl (OrderedField.mul_pos ha hbp)
   | inr hbz =>
     right
-    rw [← hbz, t08_of_mul_zero]
+    rw [← hbz, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z]
 
-private theorem t08_of_lt_ne {a b : F} (h : a < b) : a ≠ b :=
-  fun heq => OrderedField.lt_irrefl b (heq ▸ h)
 
 def t08_gyrator_I1 (G γ V1 V2 : F) : F := G * (V1 - V2) + γ * V2
 def t08_gyrator_I2 (G γ V1 V2 : F) : F := G * (V2 - V1) - γ * V1
@@ -6740,16 +5653,16 @@ theorem t08_gyrator_branch_matrix (G γ V1 V2 : F) :
       _   = (G * V1 + G * (-V2)) + γ * V2 := by rw [OrderedField.left_distrib]
       _   = G * V1 + (G * (-V2) + γ * V2) := OrderedField.add_assoc _ _ _
       _   = G * V1 + ((-G) * V2 + γ * V2) := by
-            rw [t08_of_mul_neg G V2, ← t08_of_neg_mul G V2]
+            rw [_root_.AxiomaticCircuits.shared_614_mul_neg G V2, ← _root_.AxiomaticCircuits.shared_828_neg_mul G V2]
       _   = G * V1 + ((-G) + γ) * V2 := by rw [OrderedField.right_distrib]
   · calc
       G * (V2 - V1) - γ * V1
           = G * (V2 + (-V1)) + (-(γ * V1)) := by rw [OrderedField.sub_def, OrderedField.sub_def]
       _   = (G * V2 + G * (-V1)) + ((-γ) * V1) := by
-            rw [OrderedField.left_distrib, ← t08_of_neg_mul γ V1]
+            rw [OrderedField.left_distrib, ← _root_.AxiomaticCircuits.shared_828_neg_mul γ V1]
       _   = (G * (-V1) + G * V2) + ((-γ) * V1) := by rw [OrderedField.add_comm (G * V2)]
       _   = ((-G) * V1 + (-γ) * V1) + G * V2 := by
-            rw [t08_of_mul_neg G V1, ← t08_of_neg_mul G V1,
+            rw [_root_.AxiomaticCircuits.shared_614_mul_neg G V1, ← _root_.AxiomaticCircuits.shared_828_neg_mul G V1,
                 OrderedField.add_assoc, OrderedField.add_comm (G * V2), ← OrderedField.add_assoc]
       _   = ((-G) + (-γ)) * V1 + G * V2 := by rw [OrderedField.right_distrib]
 
@@ -6774,7 +5687,7 @@ theorem t08_gyrator_asymmetry_and_unidirectional (G γ : F) :
     have hmul : ((OrderedField.one : F) + OrderedField.one) * γ = OrderedField.zero := by
       rw [OrderedField.right_distrib, OrderedField.one_mul, h2]
     have htwo_ne : (OrderedField.one : F) + OrderedField.one ≠ OrderedField.zero :=
-      (t08_of_lt_ne htwo_pos).symm
+      (_root_.AxiomaticCircuits.shared_521_ne_of_lt htwo_pos).symm
     have hzero : γ = OrderedField.zero :=
       calc
         γ = OrderedField.one * γ := (OrderedField.one_mul γ).symm
@@ -6785,7 +5698,7 @@ theorem t08_gyrator_asymmetry_and_unidirectional (G γ : F) :
               ((OrderedField.one + OrderedField.one) * γ) := OrderedField.mul_assoc _ _ _
         _ = OrderedField.inv (OrderedField.one + OrderedField.one) * OrderedField.zero := by
               rw [hmul]
-        _ = OrderedField.zero := t08_of_mul_zero _
+        _ = OrderedField.zero := _root_.AxiomaticCircuits.shared_261_b10_of_mul_z _
     exact hγ hzero
   · intro hG
     constructor
@@ -6798,11 +5711,11 @@ theorem t08_gyrator_asymmetry_and_unidirectional (G γ : F) :
         exact OrderedField.lt_trans hG h
       have heq : G + G = OrderedField.zero :=
         calc
-          G + G = (-(-G)) + (-(-G)) := by rw [t08_of_neg_neg]
-          _     = -((-G) + (-G)) := (t08_of_neg_add (-G) (-G)).symm
+          G + G = (-(-G)) + (-(-G)) := by rw [_root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg]
+          _     = -((-G) + (-G)) := (_root_.AxiomaticCircuits.shared_631_foc_neg_add (-G) (-G)).symm
           _     = -OrderedField.zero := congrArg Neg.neg hzero
-          _     = OrderedField.zero := t08_of_neg_zero
-      exact (t08_of_lt_ne hpos).symm heq
+          _     = OrderedField.zero := _root_.AxiomaticCircuits.shared_726_of_neg_zero
+      exact (_root_.AxiomaticCircuits.shared_521_ne_of_lt hpos).symm heq
 
 /-- **Theorem 2c (Strict Passivity / Zero Active Power Injection)**:
 For ANY gyrator strength `γ` and node voltages `V₁, V₂`, the gyrator power cancels identically:
@@ -6815,13 +5728,13 @@ theorem t08_gyrator_power_eq_and_nonneg (G γ V1 V2 : F) (hG : OrderedField.zero
       V1 * t08_gyrator_I1 G γ V1 V2 + V2 * t08_gyrator_I2 G γ V1 V2
       = G * ((V1 - V2) * (V1 - V2)) := by
     have hV21 : V2 - V1 = -(V1 - V2) := by
-      rw [OrderedField.sub_def, OrderedField.sub_def, t08_of_neg_add, t08_of_neg_neg,
+      rw [OrderedField.sub_def, OrderedField.sub_def, _root_.AxiomaticCircuits.shared_631_foc_neg_add, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg,
           OrderedField.add_comm]
     have hcancel : V1 * (γ * V2) + V2 * (-(γ * V1)) = OrderedField.zero :=
       calc
         V1 * (γ * V2) + V2 * (-(γ * V1))
             = (V1 * γ) * V2 + (-(V2 * (γ * V1))) := by
-                rw [← OrderedField.mul_assoc, t08_of_mul_neg]
+                rw [← OrderedField.mul_assoc, _root_.AxiomaticCircuits.shared_614_mul_neg]
         _   = (V1 * γ) * V2 + (-((V2 * γ) * V1)) := by rw [← OrderedField.mul_assoc]
         _   = (V1 * γ) * V2 + (-((γ * V2) * V1)) := by rw [OrderedField.mul_comm V2 γ]
         _   = (V1 * γ) * V2 + (-(V1 * (γ * V2))) := by rw [OrderedField.mul_comm (γ * V2) V1]
@@ -6854,7 +5767,7 @@ theorem t08_gyrator_power_eq_and_nonneg (G γ V1 V2 : F) (hG : OrderedField.zero
       _   = G * (V1 * (V1 - V2) + V2 * (-(V1 - V2))) := by
               rw [← OrderedField.left_distrib, hV21]
       _   = G * (V1 * (V1 - V2) + (-V2) * (V1 - V2)) := by
-              rw [t08_of_mul_neg V2, ← t08_of_neg_mul V2]
+              rw [_root_.AxiomaticCircuits.shared_614_mul_neg V2, ← _root_.AxiomaticCircuits.shared_828_neg_mul V2]
       _   = G * ((V1 - V2) * (V1 - V2)) := by
               rw [← OrderedField.right_distrib, ← OrderedField.sub_def]
   constructor
@@ -6864,17 +5777,11 @@ theorem t08_gyrator_power_eq_and_nonneg (G γ V1 V2 : F) (hG : OrderedField.zero
 
 /-! ## Theorem 5 (Bonus): 3D Exponential Corner Amplification Monotonicity -/
 
-def t08_of_pow (a : F) : Nat → F
-  | 0 => OrderedField.one
-  | n + 1 => t08_of_pow a n * a
+abbrev t08_of_pow (a : F) : Nat → F := t07_pow a
 
 def t08_of_gauge3D (rx ry rz : F) (i j k : Nat) : F :=
-  (t08_of_pow rx i * t08_of_pow ry j) * t08_of_pow rz k
+  (t07_pow rx i * t07_pow ry j) * t07_pow rz k
 
-theorem t08_of_pow_pos {a : F} (ha : OrderedField.zero < a) : ∀ n : Nat,
-    OrderedField.zero < t08_of_pow a n
-  | 0 => OrderedField.zero_lt_one
-  | n + 1 => OrderedField.mul_pos (t08_of_pow_pos ha n) ha
 
 theorem t08_of_mul_lt_mul_left {a b c : F} (hc : OrderedField.zero < c) (h : a < b) :
     c * a < c * b := by
@@ -6898,9 +5805,9 @@ theorem t08_of_mul_lt_mul_left {a b c : F} (hc : OrderedField.zero < c) (h : a <
   exact h2
 
 theorem t08_of_pow_strict_mono_step {a : F} (ha1 : OrderedField.one < a) (n : Nat) :
-    t08_of_pow a n < t08_of_pow a (n + 1) := by
+    t07_pow a n < t07_pow a (n + 1) := by
   have ha0 : OrderedField.zero < a := OrderedField.lt_trans OrderedField.zero_lt_one ha1
-  have hpn : OrderedField.zero < t08_of_pow a n := t08_of_pow_pos ha0 n
+  have hpn : OrderedField.zero < t07_pow a n := _root_.AxiomaticCircuits.t07_pow_pos ha0 n
   have h := t08_of_mul_lt_mul_left hpn ha1
   rw [OrderedField.mul_one] at h
   exact h
@@ -6920,20 +5827,20 @@ theorem t08_3d_corner_exponential_growth (rx ry rz : F)
   have hx0 : OrderedField.zero < rx := OrderedField.lt_trans OrderedField.zero_lt_one hx
   have hy0 : OrderedField.zero < ry := OrderedField.lt_trans OrderedField.zero_lt_one hy
   have hz0 : OrderedField.zero < rz := OrderedField.lt_trans OrderedField.zero_lt_one hz
-  have hpx := t08_of_pow_pos hx0 i
-  have hpy := t08_of_pow_pos hy0 j
-  have hpz := t08_of_pow_pos hz0 k
+  have hpx := _root_.AxiomaticCircuits.t07_pow_pos hx0 i
+  have hpy := _root_.AxiomaticCircuits.t07_pow_pos hy0 j
+  have hpz := _root_.AxiomaticCircuits.t07_pow_pos hz0 k
   have hp_xy := OrderedField.mul_pos hpx hpy
   have hp_xyz := OrderedField.mul_pos hp_xy hpz
   refine ⟨hp_xyz, ?_, ?_, ?_⟩
   · have h1 := t08_of_mul_lt_mul_left hpy (t08_of_pow_strict_mono_step hx i)
-    rw [OrderedField.mul_comm (t08_of_pow ry j) _, OrderedField.mul_comm (t08_of_pow ry j) _] at h1
+    rw [OrderedField.mul_comm (t07_pow ry j) _, OrderedField.mul_comm (t07_pow ry j) _] at h1
     have h2 := t08_of_mul_lt_mul_left hpz h1
-    rw [OrderedField.mul_comm (t08_of_pow rz k) _, OrderedField.mul_comm (t08_of_pow rz k) _] at h2
+    rw [OrderedField.mul_comm (t07_pow rz k) _, OrderedField.mul_comm (t07_pow rz k) _] at h2
     exact h2
   · have h1 := t08_of_mul_lt_mul_left hpx (t08_of_pow_strict_mono_step hy j)
     have h2 := t08_of_mul_lt_mul_left hpz h1
-    rw [OrderedField.mul_comm (t08_of_pow rz k) _, OrderedField.mul_comm (t08_of_pow rz k) _] at h2
+    rw [OrderedField.mul_comm (t07_pow rz k) _, OrderedField.mul_comm (t07_pow rz k) _] at h2
     exact h2
   · exact t08_of_mul_lt_mul_left hp_xy (t08_of_pow_strict_mono_step hz k)
 
@@ -6945,75 +5852,15 @@ section NonOrderedFieldHelpers
 
 variable {K : Type u} [NonOrderedField K]
 
-private theorem t08_k_add_right_cancel {a b c : K} (h : a + c = b + c) : a = b :=
-  have h1 := congrArg (fun x => x + (-c)) h
-  have hl : (a + c) + (-c) = a :=
-    calc
-      (a + c) + (-c) = a + (c + (-c)) := NonOrderedField.add_assoc a c (-c)
-      _ = a + NonOrderedField.zero := congrArg (fun x => a + x) (NonOrderedField.add_neg_cancel c)
-      _ = a := NonOrderedField.add_zero a
-  have hr : (b + c) + (-c) = b :=
-    calc
-      (b + c) + (-c) = b + (c + (-c)) := NonOrderedField.add_assoc b c (-c)
-      _ = b + NonOrderedField.zero := congrArg (fun x => b + x) (NonOrderedField.add_neg_cancel c)
-      _ = b := NonOrderedField.add_zero b
-  hl.symm.trans (h1.trans hr)
 
-private theorem t08_k_mul_zero (a : K) : a * NonOrderedField.zero = NonOrderedField.zero := by
-  have h : a * NonOrderedField.zero + a * NonOrderedField.zero =
-      NonOrderedField.zero + a * NonOrderedField.zero :=
-    calc
-      a * NonOrderedField.zero + a * NonOrderedField.zero
-          = a * (NonOrderedField.zero + NonOrderedField.zero) :=
-            (NonOrderedField.left_distrib _ _ _).symm
-      _   = a * NonOrderedField.zero := congrArg (fun x => a * x) (NonOrderedField.zero_add _)
-      _   = NonOrderedField.zero + a * NonOrderedField.zero := (NonOrderedField.zero_add _).symm
-  exact t08_k_add_right_cancel h
 
-private theorem t08_k_zero_mul (a : K) : NonOrderedField.zero * a = NonOrderedField.zero := by
-  rw [NonOrderedField.mul_comm]; exact t08_k_mul_zero a
 
-private theorem t08_k_mul_neg (a b : K) : a * (-b) = -(a * b) := by
-  apply t08_k_add_right_cancel (c := a * b)
-  calc
-    a * (-b) + a * b = a * ((-b) + b) := (NonOrderedField.left_distrib _ _ _).symm
-    _ = a * NonOrderedField.zero := congrArg (fun x => a * x) (NonOrderedField.neg_add_cancel b)
-    _ = NonOrderedField.zero := t08_k_mul_zero a
-    _ = -(a * b) + a * b := (NonOrderedField.neg_add_cancel (a * b)).symm
 
-private theorem t08_k_neg_mul (a b : K) : (-a) * b = -(a * b) := by
-  rw [NonOrderedField.mul_comm (-a) b, t08_k_mul_neg, NonOrderedField.mul_comm b a]
 
-private theorem t08_k_neg_zero : (-NonOrderedField.zero : K) = NonOrderedField.zero := by
-  apply t08_k_add_right_cancel (c := NonOrderedField.zero)
-  rw [NonOrderedField.neg_add_cancel, NonOrderedField.zero_add]
 
-theorem t08_k_neg_ne_zero {a : K} (ha : a ≠ NonOrderedField.zero) :
-    -a ≠ NonOrderedField.zero := by
-  intro h
-  apply ha
-  apply t08_k_add_right_cancel (c := -a)
-  rw [NonOrderedField.add_neg_cancel, h, NonOrderedField.zero_add]
 
-private theorem t08_k_mul_ne_zero {a b : K} (ha : a ≠ NonOrderedField.zero) (hb : b ≠ NonOrderedField.zero) :
-    a * b ≠ NonOrderedField.zero := by
-  intro hab
-  apply hb
-  calc
-    b = NonOrderedField.one * b := (NonOrderedField.one_mul b).symm
-    _ = (NonOrderedField.inv a * a) * b := by rw [NonOrderedField.inv_mul_cancel ha]
-    _ = NonOrderedField.inv a * (a * b) := NonOrderedField.mul_assoc _ _ _
-    _ = NonOrderedField.inv a * NonOrderedField.zero := by rw [hab]
-    _ = NonOrderedField.zero := t08_k_mul_zero _
 
-private theorem t08_k_eq_zero_of_mul_eq_zero {a b : K} (ha : a ≠ NonOrderedField.zero)
-    (hab : a * b = NonOrderedField.zero) : b = NonOrderedField.zero :=
-  calc
-    b = NonOrderedField.one * b := (NonOrderedField.one_mul b).symm
-    _ = (NonOrderedField.inv a * a) * b := by rw [NonOrderedField.inv_mul_cancel ha]
-    _ = NonOrderedField.inv a * (a * b) := NonOrderedField.mul_assoc _ _ _
-    _ = NonOrderedField.inv a * NonOrderedField.zero := by rw [hab]
-    _ = NonOrderedField.zero := t08_k_mul_zero _
+
 
 def t08_det3
     (a00 a01 a02 a10 a11 a12 a20 a21 a22 : K) : K :=
@@ -7060,10 +5907,10 @@ theorem t08_ring_vs_open_spectral_breakdown (tR lam : K) (htR : tR ≠ NonOrdere
       μ * (μ * μ) = NonOrderedField.zero ∧
       (μ ≠ NonOrderedField.zero → False) ∧
       (μ = NonOrderedField.zero → x.1 = NonOrderedField.zero ∧ x.2.1 = NonOrderedField.zero)) := by
-  have htR2 : tR * tR ≠ NonOrderedField.zero := t08_k_mul_ne_zero htR htR
-  have htR3 : tR * (tR * tR) ≠ NonOrderedField.zero := t08_k_mul_ne_zero htR htR2
+  have htR2 : tR * tR ≠ NonOrderedField.zero := _root_.AxiomaticCircuits.mul_ne_zero htR htR
+  have htR3 : tR * (tR * tR) ≠ NonOrderedField.zero := _root_.AxiomaticCircuits.mul_ne_zero htR htR2
   have hneg_neg : ∀ a : K, -(-a) = a := fun a =>
-    t08_k_add_right_cancel (c := -a)
+    _root_.AxiomaticCircuits.NonOrderedField.add_right_cancel (c := -a)
       ((NonOrderedField.neg_add_cancel (-a)).trans (NonOrderedField.add_neg_cancel a).symm)
   have hmul3 : ∀ a b : K, a * (a * (a * b)) = (a * (a * a)) * b := fun a b =>
     calc
@@ -7074,33 +5921,34 @@ theorem t08_ring_vs_open_spectral_breakdown (tR lam : K) (htR : tR ≠ NonOrdere
   · -- det(λI - M_per) = λ³ - tR³
     unfold t08_det3
     have hdiag : lam * (lam * lam - NonOrderedField.zero * (-tR)) = lam * (lam * lam) := by
-      rw [t08_k_zero_mul, NonOrderedField.sub_def, t08_k_neg_zero, NonOrderedField.add_zero]
+      rw [show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul, NonOrderedField.sub_def, _root_.AxiomaticCircuits.shared_505_nof_neg_zero, NonOrderedField.add_zero]
     have hmid : NonOrderedField.zero * ((-tR) * lam - NonOrderedField.zero * NonOrderedField.zero) =
-        NonOrderedField.zero := t08_k_zero_mul _
+        NonOrderedField.zero := _root_.AxiomaticCircuits.zero_mul _
     have hlast : (-tR) * ((-tR) * (-tR) - lam * NonOrderedField.zero) = -(tR * (tR * tR)) := by
       have hneg_mul_neg : ∀ a b : K, (-a) * (-b) = a * b := fun a b => by
-        rw [t08_k_neg_mul, t08_k_mul_neg, hneg_neg]
-      rw [t08_k_mul_zero, NonOrderedField.sub_def, t08_k_neg_zero, NonOrderedField.add_zero,
-          hneg_mul_neg tR tR, t08_k_neg_mul]
-    rw [hdiag, hmid, hlast, NonOrderedField.sub_def, t08_k_neg_zero, NonOrderedField.add_zero,
+        rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.mul_neg, hneg_neg]
+      rw [show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero, NonOrderedField.sub_def, _root_.AxiomaticCircuits.shared_505_nof_neg_zero, NonOrderedField.add_zero,
+          hneg_mul_neg tR tR, _root_.AxiomaticCircuits.NonOrderedField.neg_mul]
+    rw [hdiag, hmid, hlast, NonOrderedField.sub_def, _root_.AxiomaticCircuits.shared_505_nof_neg_zero, NonOrderedField.add_zero,
         ← NonOrderedField.sub_def]
-  · exact t08_k_neg_ne_zero htR3
+  · exact _root_.AxiomaticCircuits.nof_neg_ne_zero htR3
   · intro x
     unfold t08_Mper
     exact Prod.ext (hmul3 tR x.1) (Prod.ext (hmul3 tR x.2.1) (hmul3 tR x.2.2))
   · -- det(λI - M_open) = λ³
     unfold t08_det3
     have hsub0 : ∀ a : K, a - NonOrderedField.zero = a := fun a => by
-      rw [NonOrderedField.sub_def, t08_k_neg_zero, NonOrderedField.add_zero]
-    rw [t08_k_mul_zero, t08_k_zero_mul, hsub0,
-        t08_k_zero_mul, hsub0,
-        t08_k_zero_mul, NonOrderedField.add_zero]
+      rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.shared_505_nof_neg_zero, NonOrderedField.add_zero]
+    rw [show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero,
+        show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul, hsub0,
+        show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul, hsub0,
+        show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul, NonOrderedField.add_zero]
   · intro x
     unfold t08_Mopen
-    exact Prod.ext rfl (Prod.ext (t08_k_mul_zero tR)
-      ((congrArg (fun y => tR * y) (t08_k_mul_zero tR)).trans (t08_k_mul_zero tR)))
+    exact Prod.ext rfl (Prod.ext (_root_.AxiomaticCircuits.mul_zero tR)
+      ((congrArg (fun y => tR * y) (_root_.AxiomaticCircuits.mul_zero tR)).trans (_root_.AxiomaticCircuits.mul_zero tR)))
   · unfold t08_Mopen
-    exact t08_k_mul_ne_zero htR (by rw [NonOrderedField.mul_one]; exact htR)
+    exact _root_.AxiomaticCircuits.mul_ne_zero htR (by rw [NonOrderedField.mul_one]; exact htR)
   · intro x μ h hx2
     cases x with
     | mk x0 rest =>
@@ -7117,7 +5965,7 @@ theorem t08_ring_vs_open_spectral_breakdown (tR lam : K) (htR : tR ≠ NonOrdere
             _   = (tR * μ) * x0 := congrArg (fun y => y * x0) (NonOrderedField.mul_comm μ tR)
             _   = tR * (μ * x0) := NonOrderedField.mul_assoc tR μ x0
             _   = tR * NonOrderedField.zero := congrArg (fun y => tR * y) h0.symm
-            _   = NonOrderedField.zero := t08_k_mul_zero tR
+            _   = NonOrderedField.zero := _root_.AxiomaticCircuits.mul_zero tR
         have hμ3x2 : μ * (μ * (μ * x2)) = NonOrderedField.zero := by
           calc
             μ * (μ * (μ * x2))
@@ -7129,17 +5977,17 @@ theorem t08_ring_vs_open_spectral_breakdown (tR lam : K) (htR : tR ≠ NonOrdere
             _   = (tR * μ) * (μ * x1) := congrArg (fun y => y * (μ * x1)) (NonOrderedField.mul_comm μ tR)
             _   = tR * (μ * (μ * x1)) := NonOrderedField.mul_assoc tR μ (μ * x1)
             _   = tR * NonOrderedField.zero := congrArg (fun y => tR * y) hμ2x1
-            _   = NonOrderedField.zero := t08_k_mul_zero tR
+            _   = NonOrderedField.zero := _root_.AxiomaticCircuits.mul_zero tR
         have hμ3 : μ * (μ * μ) = NonOrderedField.zero := by
           have hz : x2 * (μ * (μ * μ)) = NonOrderedField.zero := by
             rw [NonOrderedField.mul_comm x2, ← hmul3]
             exact hμ3x2
-          exact t08_k_eq_zero_of_mul_eq_zero hx2 hz
+          exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hx2 hz
         refine ⟨hμ3,
-          fun hμ_ne => t08_k_mul_ne_zero hμ_ne (t08_k_mul_ne_zero hμ_ne hμ_ne) hμ3,
+          fun hμ_ne => _root_.AxiomaticCircuits.mul_ne_zero hμ_ne (_root_.AxiomaticCircuits.mul_ne_zero hμ_ne hμ_ne) hμ3,
           fun hμ0 =>
-            ⟨t08_k_eq_zero_of_mul_eq_zero htR (by rw [h1, hμ0, t08_k_zero_mul]),
-             t08_k_eq_zero_of_mul_eq_zero htR (by rw [h2, hμ0, t08_k_zero_mul])⟩⟩
+            ⟨_root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left htR (by rw [h1, hμ0, show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul]; rfl),
+             _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left htR (by rw [h2, hμ0, show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul]; rfl)⟩⟩
 
 end NonOrderedFieldHelpers
 
@@ -7220,91 +6068,21 @@ section M191_Track_09_t09_cellular_sheaf_circuits
 
 /-! ### Section 1: Basic CommRingCore helper lemmas (no `simp`, no `ring`) -/
 
-private theorem t09_add_left_cancel {R : Type u} (c : m177_CommRingCore R)
-    {a b d : R} (h : c.add a b = c.add a d) : b = d := by
-  have h1 : c.add (c.neg a) (c.add a b) = c.add (c.neg a) (c.add a d) :=
-    congrArg (c.add (c.neg a)) h
-  rw [← c.add_assoc, c.neg_add_cancel, c.zero_add,
-      ← c.add_assoc, c.neg_add_cancel, c.zero_add] at h1
-  exact h1
 
-private theorem t09_mul_zero {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.mul a c.zero = c.zero := by
-  have h : c.add (c.mul a c.zero) (c.mul a c.zero) = c.add (c.mul a c.zero) c.zero := by
-    rw [← c.left_distrib, c.zero_add, c.add_zero]
-  exact t09_add_left_cancel c h
 
-private theorem t09_zero_mul {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.mul c.zero a = c.zero := by
-  rw [c.mul_comm]
-  exact t09_mul_zero c a
 
-private theorem t09_neg_eq_of_add_eq_zero {R : Type u} (c : m177_CommRingCore R)
-    {a b : R} (h : c.add a b = c.zero) : c.neg a = b := by
-  have h1 : c.add (c.neg a) (c.add a b) = c.add (c.neg a) c.zero :=
-    congrArg (c.add (c.neg a)) h
-  rw [← c.add_assoc, c.neg_add_cancel, c.zero_add, c.add_zero] at h1
-  exact h1.symm
 
-private theorem t09_neg_zero {R : Type u} (c : m177_CommRingCore R) :
-    c.neg c.zero = c.zero :=
-  t09_neg_eq_of_add_eq_zero c (c.zero_add c.zero)
 
-private theorem t09_neg_neg {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.neg (c.neg a) = a :=
-  t09_neg_eq_of_add_eq_zero c (c.neg_add_cancel a)
 
-private theorem t09_add_left_comm {R : Type u} (c : m177_CommRingCore R)
-    (a b d : R) : c.add a (c.add b d) = c.add b (c.add a d) := by
-  rw [← c.add_assoc, c.add_comm a b, c.add_assoc]
 
-private theorem t09_add_right_comm {R : Type u} (c : m177_CommRingCore R)
-    (a b d : R) : c.add (c.add a b) d = c.add (c.add a d) b := by
-  rw [c.add_assoc, c.add_comm b d, ← c.add_assoc]
 
-private theorem t09_add_add_add_comm {R : Type u} (c : m177_CommRingCore R)
-    (a b d e : R) :
-    c.add (c.add a b) (c.add d e) = c.add (c.add a d) (c.add b e) := by
-  rw [c.add_assoc, t09_add_left_comm c b d e, ← c.add_assoc]
 
-private theorem t09_neg_add {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.neg (c.add a b) = c.add (c.neg a) (c.neg b) := by
-  apply t09_neg_eq_of_add_eq_zero c
-  rw [t09_add_add_add_comm c a b (c.neg a) (c.neg b),
-      c.add_neg_cancel, c.add_neg_cancel, c.zero_add]
 
-private theorem t09_mul_neg {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.mul a (c.neg b) = c.neg (c.mul a b) := by
-  apply Eq.symm
-  apply t09_neg_eq_of_add_eq_zero c
-  rw [← c.left_distrib, c.add_neg_cancel, t09_mul_zero]
 
-private theorem t09_neg_mul {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.mul (c.neg a) b = c.neg (c.mul a b) := by
-  rw [c.mul_comm, t09_mul_neg, c.mul_comm]
 
-private theorem t09_sub_self {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.sub a a = c.zero := by
-  rw [c.sub_def, c.add_neg_cancel]
 
-private theorem t09_mul_sub {R : Type u} (c : m177_CommRingCore R) (a b d : R) :
-    c.mul a (c.sub b d) = c.sub (c.mul a b) (c.mul a d) := by
-  rw [c.sub_def, c.sub_def, c.left_distrib, t09_mul_neg]
 
-private theorem t09_sub_mul {R : Type u} (c : m177_CommRingCore R) (a b d : R) :
-    c.mul (c.sub a b) d = c.sub (c.mul a d) (c.mul b d) := by
-  rw [c.sub_def, c.sub_def, c.right_distrib, t09_neg_mul]
 
-private theorem t09_sub_eq_zero_iff {R : Type u} (c : m177_CommRingCore R)
-    {a b : R} : c.sub a b = c.zero ↔ a = b := by
-  constructor
-  · intro h
-    rw [c.sub_def] at h
-    have h1 : c.add (c.add a (c.neg b)) b = c.add c.zero b := congrArg (fun z => c.add z b) h
-    rw [c.add_assoc, c.neg_add_cancel, c.add_zero, c.zero_add] at h1
-    exact h1
-  · intro h
-    rw [h, t09_sub_self]
 
 /-! ### Section 2: 2-Vector Stalks and 2×2 Matrix Restrictions -/
 
@@ -7393,23 +6171,23 @@ private theorem t09_vec_add_zero {R : Type u} (c : m177_CommRingCore R) (u : t09
 
 private theorem t09_vec_sub_self {R : Type u} (c : m177_CommRingCore R) (u : t09_Vec2 R) :
     t09_Vec2.sub c u u = t09_Vec2.zero c :=
-  t09_vec_ext (t09_sub_self c u.x0) (t09_sub_self c u.x1)
+  t09_vec_ext (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x0) (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x1)
 
 private theorem t09_mat_apply_zero_mat {R : Type u} (c : m177_CommRingCore R) (v : t09_Vec2 R) :
     t09_Mat2.apply c (t09_Mat2.zero c) v = t09_Vec2.zero c := by
   apply t09_vec_ext
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
-    rw [t09_zero_mul, t09_zero_mul, c.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add]
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
-    rw [t09_zero_mul, t09_zero_mul, c.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add]
 
 private theorem t09_mat_apply_id {R : Type u} (c : m177_CommRingCore R) (v : t09_Vec2 R) :
     t09_Mat2.apply c (t09_Mat2.id c) v = v := by
   apply t09_vec_ext
   · change c.add (c.mul c.one v.x0) (c.mul c.zero v.x1) = v.x0
-    rw [c.one_mul, t09_zero_mul, c.add_zero]
+    rw [c.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.add_zero]
   · change c.add (c.mul c.zero v.x0) (c.mul c.one v.x1) = v.x1
-    rw [t09_zero_mul, c.one_mul, c.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.one_mul, c.zero_add]
 
 private theorem t09_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
     (A : t09_Mat2 R) (u v : t09_Vec2 R) :
@@ -7419,11 +6197,11 @@ private theorem t09_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
   · change c.add (c.mul A.a00 (c.add u.x0 v.x0)) (c.mul A.a01 (c.add u.x1 v.x1)) =
       c.add (c.add (c.mul A.a00 u.x0) (c.mul A.a01 u.x1))
             (c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1))
-    rw [c.left_distrib, c.left_distrib, t09_add_add_add_comm]
+    rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul A.a10 (c.add u.x0 v.x0)) (c.mul A.a11 (c.add u.x1 v.x1)) =
       c.add (c.add (c.mul A.a10 u.x0) (c.mul A.a11 u.x1))
             (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
-    rw [c.left_distrib, c.left_distrib, t09_add_add_add_comm]
+    rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t09_mat_apply_neg {R : Type u} (c : m177_CommRingCore R)
     (A : t09_Mat2 R) (u : t09_Vec2 R) :
@@ -7431,10 +6209,10 @@ private theorem t09_mat_apply_neg {R : Type u} (c : m177_CommRingCore R)
   apply t09_vec_ext
   · change c.add (c.mul A.a00 (c.neg u.x0)) (c.mul A.a01 (c.neg u.x1)) =
       c.neg (c.add (c.mul A.a00 u.x0) (c.mul A.a01 u.x1))
-    rw [t09_mul_neg, t09_mul_neg, t09_neg_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
   · change c.add (c.mul A.a10 (c.neg u.x0)) (c.mul A.a11 (c.neg u.x1)) =
       c.neg (c.add (c.mul A.a10 u.x0) (c.mul A.a11 u.x1))
-    rw [t09_mul_neg, t09_mul_neg, t09_neg_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 private theorem t09_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
     (A : t09_Mat2 R) (u v : t09_Vec2 R) :
@@ -7444,13 +6222,13 @@ private theorem t09_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
   · change c.add (c.mul A.a00 (c.sub u.x0 v.x0)) (c.mul A.a01 (c.sub u.x1 v.x1)) =
       c.sub (c.add (c.mul A.a00 u.x0) (c.mul A.a01 u.x1))
             (c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1))
-    rw [t09_mul_sub, t09_mul_sub, c.sub_def, c.sub_def, c.sub_def, t09_neg_add,
-        t09_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul A.a10 (c.sub u.x0 v.x0)) (c.mul A.a11 (c.sub u.x1 v.x1)) =
       c.sub (c.add (c.mul A.a10 u.x0) (c.mul A.a11 u.x1))
             (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
-    rw [t09_mul_sub, t09_mul_sub, c.sub_def, c.sub_def, c.sub_def, t09_neg_add,
-        t09_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t09_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
     (A B : t09_Mat2 R) (v : t09_Vec2 R) :
@@ -7463,14 +6241,14 @@ private theorem t09_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
             (c.mul (c.add (c.mul A.a00 B.a01) (c.mul A.a01 B.a11)) v.x1)
     rw [c.left_distrib, c.left_distrib, c.right_distrib, c.right_distrib,
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
-        t09_add_add_add_comm]
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul A.a10 (c.add (c.mul B.a00 v.x0) (c.mul B.a01 v.x1)))
                  (c.mul A.a11 (c.add (c.mul B.a10 v.x0) (c.mul B.a11 v.x1))) =
       c.add (c.mul (c.add (c.mul A.a10 B.a00) (c.mul A.a11 B.a10)) v.x0)
             (c.mul (c.add (c.mul A.a10 B.a01) (c.mul A.a11 B.a11)) v.x1)
     rw [c.left_distrib, c.left_distrib, c.right_distrib, c.right_distrib,
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
-        t09_add_add_add_comm]
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t09_mat_apply_sub_mat {R : Type u} (c : m177_CommRingCore R)
     (A B : t09_Mat2 R) (v : t09_Vec2 R) :
@@ -7480,20 +6258,20 @@ private theorem t09_mat_apply_sub_mat {R : Type u} (c : m177_CommRingCore R)
   · change c.add (c.mul (c.sub A.a00 B.a00) v.x0) (c.mul (c.sub A.a01 B.a01) v.x1) =
       c.sub (c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1))
             (c.add (c.mul B.a00 v.x0) (c.mul B.a01 v.x1))
-    rw [t09_sub_mul, t09_sub_mul, c.sub_def, c.sub_def, c.sub_def, t09_neg_add,
-        t09_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul (c.sub A.a10 B.a10) v.x0) (c.mul (c.sub A.a11 B.a11) v.x1) =
       c.sub (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
             (c.add (c.mul B.a10 v.x0) (c.mul B.a11 v.x1))
-    rw [t09_sub_mul, t09_sub_mul, c.sub_def, c.sub_def, c.sub_def, t09_neg_add,
-        t09_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t09_mat_sub_self {R : Type u} (c : m177_CommRingCore R) (A : t09_Mat2 R) :
     t09_Mat2.sub c A A = t09_Mat2.zero c := by
   cases A
   change t09_Mat2.mk (c.sub _ _) (c.sub _ _) (c.sub _ _) (c.sub _ _) =
     t09_Mat2.mk c.zero c.zero c.zero c.zero
-  rw [t09_sub_self, t09_sub_self, t09_sub_self, t09_sub_self]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self]
 
 private theorem t09_dot_comm {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) :
     t09_Vec2.dot c u v = t09_Vec2.dot c v u := by
@@ -7507,13 +6285,13 @@ private theorem t09_dot_add_left {R : Type u} (c : m177_CommRingCore R) (u v w :
   change c.add (c.mul (c.add u.x0 v.x0) w.x0) (c.mul (c.add u.x1 v.x1) w.x1) =
     c.add (c.add (c.mul u.x0 w.x0) (c.mul u.x1 w.x1))
           (c.add (c.mul v.x0 w.x0) (c.mul v.x1 w.x1))
-  rw [c.right_distrib, c.right_distrib, t09_add_add_add_comm]
+  rw [c.right_distrib, c.right_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t09_dot_neg_left {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) :
     t09_Vec2.dot c (t09_Vec2.neg c u) v = c.neg (t09_Vec2.dot c u v) := by
   change c.add (c.mul (c.neg u.x0) v.x0) (c.mul (c.neg u.x1) v.x1) =
     c.neg (c.add (c.mul u.x0 v.x0) (c.mul u.x1 v.x1))
-  rw [t09_neg_mul, t09_neg_mul, t09_neg_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 private theorem t09_dot_sub_left {R : Type u} (c : m177_CommRingCore R) (u v w : t09_Vec2 R) :
     t09_Vec2.dot c (t09_Vec2.sub c u v) w =
@@ -7521,8 +6299,8 @@ private theorem t09_dot_sub_left {R : Type u} (c : m177_CommRingCore R) (u v w :
   change c.add (c.mul (c.sub u.x0 v.x0) w.x0) (c.mul (c.sub u.x1 v.x1) w.x1) =
     c.sub (c.add (c.mul u.x0 w.x0) (c.mul u.x1 w.x1))
           (c.add (c.mul v.x0 w.x0) (c.mul v.x1 w.x1))
-  rw [t09_sub_mul, t09_sub_mul, c.sub_def, c.sub_def, c.sub_def, t09_neg_add,
-      t09_add_add_add_comm]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+      _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t09_dot_adjoint {R : Type u} (c : m177_CommRingCore R)
     (A : t09_Mat2 R) (u v : t09_Vec2 R) :
@@ -7533,7 +6311,7 @@ private theorem t09_dot_adjoint {R : Type u} (c : m177_CommRingCore R)
          c.add (c.mul u.x0 (c.add (c.mul A.a00 v.x0) (c.mul A.a10 v.x1)))
                (c.mul u.x1 (c.add (c.mul A.a01 v.x0) (c.mul A.a11 v.x1)))
   rw [c.right_distrib, c.right_distrib, c.left_distrib, c.left_distrib,
-      t09_add_add_add_comm]
+      _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   have h1 : c.mul (c.mul A.a00 u.x0) v.x0 = c.mul u.x0 (c.mul A.a00 v.x0) := by
     rw [c.mul_assoc, c.mul_comm A.a00 (c.mul u.x0 v.x0), c.mul_assoc, c.mul_comm v.x0 A.a00]
   have h2 : c.mul (c.mul A.a10 u.x0) v.x1 = c.mul u.x0 (c.mul A.a10 v.x1) := by
@@ -7600,32 +6378,32 @@ private theorem t09_rearrange_curv_scalar {R : Type u} (c : m177_CommRingCore R)
       (c.add (c.sub r1 t1) (c.sub b1 r0))
       (c.add (c.sub t0 l1) (c.sub l0 b0)) := by
   repeat rw [c.sub_def]
-  repeat rw [t09_neg_add]
-  repeat rw [t09_neg_neg]
+  repeat rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
+  repeat rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
   calc
     c.add (c.add (c.add b1 (c.neg b0)) (c.add (c.neg l1) l0))
           (c.add (c.add r1 (c.neg r0)) (c.add (c.neg t1) t0))
       = c.add (c.add (c.add b1 (c.neg b0)) (c.add r1 (c.neg r0)))
               (c.add (c.add (c.neg l1) l0) (c.add (c.neg t1) t0)) :=
-            t09_add_add_add_comm c _ _ _ _
+            _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c _ _ _ _
     _ = c.add (c.add (c.add b1 (c.neg r0)) (c.add r1 (c.neg b0)))
               (c.add (c.add (c.neg l1) t0) (c.add (c.neg t1) l0)) := by
             rw [c.add_comm r1 (c.neg r0),
-                t09_add_add_add_comm c b1 (c.neg b0) (c.neg r0) r1,
+                _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c b1 (c.neg b0) (c.neg r0) r1,
                 c.add_comm (c.neg b0) r1,
                 c.add_comm (c.neg t1) t0,
-                t09_add_add_add_comm c (c.neg l1) l0 t0 (c.neg t1),
+                _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.neg l1) l0 t0 (c.neg t1),
                 c.add_comm l0 (c.neg t1)]
     _ = c.add (c.add (c.add b1 (c.neg r0)) (c.add (c.neg l1) t0))
               (c.add (c.add r1 (c.neg b0)) (c.add (c.neg t1) l0)) :=
-            t09_add_add_add_comm c _ _ _ _
+            _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c _ _ _ _
     _ = c.add (c.add (c.add b1 (c.neg r0)) (c.add (c.neg l1) t0))
               (c.add (c.add r1 (c.neg t1)) (c.add l0 (c.neg b0))) := by
-            rw [t09_add_add_add_comm c r1 (c.neg b0) (c.neg t1) l0,
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c r1 (c.neg b0) (c.neg t1) l0,
                 c.add_comm (c.neg b0) l0]
     _ = c.add (c.add (c.add b1 (c.neg r0)) (c.add r1 (c.neg t1)))
               (c.add (c.add (c.neg l1) t0) (c.add l0 (c.neg b0))) :=
-            t09_add_add_add_comm c _ _ _ _
+            _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c _ _ _ _
     _ = c.add (c.add (c.add r1 (c.neg t1)) (c.add b1 (c.neg r0)))
               (c.add (c.add t0 (c.neg l1)) (c.add l0 (c.neg b0))) := by
             rw [c.add_comm (c.add b1 (c.neg r0)) (c.add r1 (c.neg t1)),
@@ -7714,22 +6492,22 @@ private theorem t09_rearrange_tellegen {R : Type u} (c : m177_CommRingCore R)
       = c.add (c.add (c.add b1 (c.neg r0)) (c.add r1 (c.neg b0)))
               (c.add (c.add t1 (c.neg l0)) (c.add l1 (c.neg t0))) := by
             rw [c.add_comm r1 (c.neg r0),
-                t09_add_add_add_comm c b1 (c.neg b0) (c.neg r0) r1,
+                _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c b1 (c.neg b0) (c.neg r0) r1,
                 c.add_comm (c.neg b0) r1,
                 c.add_comm l1 (c.neg l0),
-                t09_add_add_add_comm c t1 (c.neg t0) (c.neg l0) l1,
+                _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c t1 (c.neg t0) (c.neg l0) l1,
                 c.add_comm (c.neg t0) l1]
     _ = c.add (c.add (c.add b1 (c.neg r0)) (c.add l1 (c.neg t0)))
               (c.add (c.add r1 (c.neg b0)) (c.add t1 (c.neg l0))) := by
             rw [c.add_comm (c.add t1 (c.neg l0)) (c.add l1 (c.neg t0)),
-                t09_add_add_add_comm c _ _ _ _]
+                _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c _ _ _ _]
     _ = c.add (c.add (c.add b1 (c.neg r0)) (c.add l1 (c.neg t0)))
               (c.add (c.add r1 t1) (c.add (c.neg b0) (c.neg l0))) := by
-            rw [t09_add_add_add_comm c r1 (c.neg b0) t1 (c.neg l0)]
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c r1 (c.neg b0) t1 (c.neg l0)]
     _ = c.add (c.add (c.add b1 (c.neg r0)) (c.add (c.neg b0) (c.neg l0)))
               (c.add (c.add l1 (c.neg t0)) (c.add r1 t1)) := by
             rw [c.add_comm (c.add r1 t1) (c.add (c.neg b0) (c.neg l0)),
-                t09_add_add_add_comm c _ _ _ _]
+                _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c _ _ _ _]
     _ = c.add (c.add (c.add (c.neg b0) (c.neg l0)) (c.add b1 (c.neg r0)))
               (c.add (c.add l1 (c.neg t0)) (c.add r1 t1)) := by
             rw [c.add_comm (c.add b1 (c.neg r0)) (c.add (c.neg b0) (c.neg l0))]
@@ -7821,7 +6599,7 @@ theorem t09_J_rot_det_one {K : Type u} [NonOrderedField K] :
     t09_Mat2.det (t09_fieldToRing (K := K)) t09_J_rot = NonOrderedField.one := by
   let c := t09_fieldToRing (K := K)
   change c.sub (c.mul c.zero c.zero) (c.mul (c.neg c.one) c.one) = c.one
-  rw [t09_zero_mul, c.mul_one, c.sub_def, c.zero_add, t09_neg_neg]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.mul_one, c.sub_def, c.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
 
 /-- Frustrated `SO(2)` square plaquette sheaf: identity on B, R, L and `J_rot` on top-right. -/
 def t09_frustratedSO2Sheaf {K : Type u} [NonOrderedField K] : t09_PlaquetteSheaf K :=
@@ -7831,8 +6609,8 @@ def t09_frustratedSO2Sheaf {K : Type u} [NonOrderedField K] : t09_PlaquetteSheaf
 private theorem t09_vec_eq_of_sub_eq_zero {R : Type u} (c : m177_CommRingCore R)
     {u v : t09_Vec2 R} (h : t09_Vec2.sub c u v = t09_Vec2.zero c) : u = v := by
   apply t09_vec_ext
-  · exact (t09_sub_eq_zero_iff c).mp (congrArg t09_Vec2.x0 h)
-  · exact (t09_sub_eq_zero_iff c).mp (congrArg t09_Vec2.x1 h)
+  · exact ((fun {_dx0} _dx1 {_dx2} {_dx3} => @_root_.AxiomaticCircuits.lift01_ring_sub_eq_zero_iff _dx0 _dx1 _dx2 _dx3) c).mp (congrArg t09_Vec2.x0 h)
+  · exact ((fun {_dx0} _dx1 {_dx2} {_dx3} => @_root_.AxiomaticCircuits.lift01_ring_sub_eq_zero_iff _dx0 _dx1 _dx2 _dx3) c).mp (congrArg t09_Vec2.x1 h)
 
 /-- THEOREM 3: Non-Abelian `SO(2)` Frustrated Sheaf Global-Section Destruction (`H⁰ = {0}`).
     Over any `NonOrderedField K` with `1 + 1 ≠ 0`, every global section `δ⁰ x = 0`
@@ -7881,12 +6659,12 @@ theorem t09_so2_frustrated_H0_trivial {K : Type u} [NonOrderedField K]
   have hc0 : c.neg x.v11.x1 = x.v11.x0 := by
     have h := congrArg t09_Vec2.x0 eT'
     change c.add (c.mul c.zero x.v11.x0) (c.mul (c.neg c.one) x.v11.x1) = x.v11.x0 at h
-    rw [t09_zero_mul, c.zero_add, t09_neg_mul, c.one_mul] at h
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, c.one_mul] at h
     exact h
   have hc1 : x.v11.x0 = x.v11.x1 := by
     have h := congrArg t09_Vec2.x1 eT'
     change c.add (c.mul c.one x.v11.x0) (c.mul c.zero x.v11.x1) = x.v11.x1 at h
-    rw [c.one_mul, t09_zero_mul, c.add_zero] at h
+    rw [c.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.add_zero] at h
     exact h
   -- Therefore (1 + 1) * v11.x1 = 0
   have h2x1 : (NonOrderedField.one + NonOrderedField.one) * x.v11.x1 = NonOrderedField.zero := by
@@ -7901,7 +6679,7 @@ theorem t09_so2_frustrated_H0_trivial {K : Type u} [NonOrderedField K]
       congrArg (fun z => NonOrderedField.inv (NonOrderedField.one + NonOrderedField.one) * z) h2x1
     rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel h2, NonOrderedField.one_mul] at h
     have hr : NonOrderedField.inv (NonOrderedField.one + NonOrderedField.one) * NonOrderedField.zero =
-              NonOrderedField.zero := t09_mul_zero c _
+              NonOrderedField.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero c _
     rw [hr] at h
     exact h
   have hx0_zero : x.v11.x0 = NonOrderedField.zero := by
@@ -7961,11 +6739,11 @@ private theorem t09_scalar_schur_identity {K : Type u} [NonOrderedField K]
       have h1 : t * (ms - u) = v - u := by
         change c.mul t (c.sub ms u) = c.sub v u
         have h2m' : c.mul t ms = c.add u v := h2m
-        rw [t09_mul_sub c t ms u, h2m']
+        rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub c t ms u, h2m']
         change c.sub (c.add u v) (c.mul (c.add c.one c.one) u) = c.sub v u
         rw [c.right_distrib, c.one_mul,
-            c.sub_def, c.sub_def, t09_neg_add,
-            t09_add_add_add_comm c u v (c.neg u) (c.neg u),
+            c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+            _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c u v (c.neg u) (c.neg u),
             c.add_neg_cancel, c.zero_add]
       have h2' : inv2 * (t * (ms - u)) = inv2 * (v - u) :=
         congrArg (fun z => inv2 * z) h1
@@ -7980,11 +6758,11 @@ private theorem t09_scalar_schur_identity {K : Type u} [NonOrderedField K]
       have h1 : t * (v - ms) = v - u := by
         change c.mul t (c.sub v ms) = c.sub v u
         have h2m' : c.mul t ms = c.add u v := h2m
-        rw [t09_mul_sub c t v ms, h2m']
+        rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub c t v ms, h2m']
         change c.sub (c.mul (c.add c.one c.one) v) (c.add u v) = c.sub v u
         rw [c.right_distrib, c.one_mul,
-            c.sub_def, c.sub_def, t09_neg_add,
-            t09_add_add_add_comm c v v (c.neg u) (c.neg v),
+            c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+            _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c v v (c.neg u) (c.neg v),
             c.add_neg_cancel, c.add_zero]
       have h2' : inv2 * (t * (v - ms)) = inv2 * (v - u) :=
         congrArg (fun z => inv2 * z) h1
@@ -7992,7 +6770,7 @@ private theorem t09_scalar_schur_identity {K : Type u} [NonOrderedField K]
       exact h2'
     rw [← hv_ms]
     change c.sub v m = c.sub (c.sub v ms) (c.sub m ms)
-    rw [c.sub_def, c.sub_def, c.sub_def, c.sub_def, t09_neg_add, t09_neg_neg,
+    rw [c.sub_def, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
         c.add_assoc, c.add_comm (c.neg m) ms, ← c.add_assoc (c.neg ms) ms (c.neg m),
         c.neg_add_cancel, c.zero_add]
   rw [he1, he2]
@@ -8000,22 +6778,22 @@ private theorem t09_scalar_schur_identity {K : Type u} [NonOrderedField K]
               c.add (c.add (c.mul d d) (c.mul h h)) (c.add (c.mul d h) (c.mul h d)) := by
     rw [c.left_distrib, c.right_distrib, c.right_distrib,
         c.add_comm (c.mul d h) (c.mul h h),
-        t09_add_add_add_comm c (c.mul d d) (c.mul h d) (c.mul h h) (c.mul d h),
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.mul d d) (c.mul h d) (c.mul h h) (c.mul d h),
         c.add_comm (c.mul h d) (c.mul d h)]
   have hsq2 : c.mul (c.sub h d) (c.sub h d) =
               c.sub (c.add (c.mul h h) (c.mul d d)) (c.add (c.mul h d) (c.mul d h)) := by
     rw [c.sub_def, c.left_distrib, c.right_distrib, c.right_distrib,
-        t09_mul_neg, t09_neg_mul, t09_neg_mul, t09_mul_neg, t09_neg_neg,
-        c.sub_def, t09_neg_add,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
+        c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
         c.add_comm (c.neg (c.mul h d)) (c.mul d d),
-        t09_add_add_add_comm c (c.mul h h) (c.neg (c.mul d h)) (c.mul d d) (c.neg (c.mul h d)),
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.mul h h) (c.neg (c.mul d h)) (c.mul d d) (c.neg (c.mul h d)),
         c.add_comm (c.neg (c.mul d h)) (c.neg (c.mul h d))]
   change c.add (c.mul (c.add d h) (c.add d h)) (c.mul (c.sub h d) (c.sub h d)) =
          c.add (c.mul inv2 (c.mul (c.sub v u) (c.sub v u))) (c.mul t (c.mul d d))
   rw [hsq1, hsq2]
   rw [c.add_comm (c.mul h d) (c.mul d h), c.add_comm (c.mul d d) (c.mul h h),
       c.sub_def,
-      t09_add_add_add_comm c (c.add (c.mul h h) (c.mul d d))
+      _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.add (c.mul h h) (c.mul d d))
         (c.add (c.mul d h) (c.mul h d))
         (c.add (c.mul h h) (c.mul d d))
         (c.neg (c.add (c.mul d h) (c.mul h d))),
@@ -8036,7 +6814,7 @@ private theorem t09_scalar_schur_identity {K : Type u} [NonOrderedField K]
           rw [c.right_distrib, c.one_mul]]
     have htmul' : c.mul t inv2 = c.one := htmul
     rw [← c.mul_assoc t (c.mul inv2 inv2) _, ← c.mul_assoc t inv2 inv2, htmul', c.one_mul]
-  rw [t09_add_add_add_comm c (c.mul h h) (c.mul d d) (c.mul h h) (c.mul d d), h2hh, h2dd]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.mul h h) (c.mul d d) (c.mul h h) (c.mul d d), h2hh, h2dd]
 
 /-- THEOREM 4A: Exact Sheaf Kron-Schur Quadratic Energy Decomposition.
     For ANY 2×2 matrix restrictions `M_A, M_B` and ANY bus stalks `x_A, x_M, x_B`,
@@ -8076,8 +6854,8 @@ theorem t09_sheaf_kron_schur_energy_decomp {K : Type u} [NonOrderedField K]
                                       (c.sub xM.x0 (c.mul inv2 (c.add u.x0 v.x0))))
                                (c.mul (c.sub xM.x1 (c.mul inv2 (c.add u.x1 v.x1)))
                                       (c.sub xM.x1 (c.mul inv2 (c.add u.x1 v.x1))))))
-  rw [t09_add_add_add_comm c _ _ _ _, h0, h1,
-      t09_add_add_add_comm c _ _ _ _,
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c _ _ _ _, h0, h1,
+      _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c _ _ _ _,
       ← c.left_distrib, ← c.left_distrib]
 
 /-- THEOREM 4B: Exact Energy Match at the Kron-Schur Eliminated Bus Stalk `x_M*`. -/
@@ -8092,7 +6870,7 @@ theorem t09_sheaf_kron_schur_energy_match {K : Type u} [NonOrderedField K]
   change c.add (t09_series2_red_energy MA MB xA xB)
                (c.mul (c.add c.one c.one) (c.add (c.mul c.zero c.zero) (c.mul c.zero c.zero))) =
          t09_series2_red_energy MA MB xA xB
-  rw [t09_zero_mul, c.zero_add, t09_mul_zero, c.add_zero]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, c.add_zero]
 
 /-- THEOREM 4C: Exact `H⁰` Global-Section Equivalence under Sheaf Kron-Schur Reduction. -/
 theorem t09_sheaf_kron_schur_H0_equiv {K : Type u} [NonOrderedField K]
@@ -8192,102 +6970,39 @@ section M191_Track_10_t10_volumetric_cloaking_tsv
 section Track10FieldHelpers
 variable {K : Type u} [NonOrderedField K]
 
-private theorem t10_add_left_cancel {a b c : K} (h : a + b = a + c) : b = c := by
-  have h1 : (-a) + (a + b) = (-a) + (a + c) := congrArg (fun x => (-a) + x) h
-  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
-      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add,
-      NonOrderedField.zero_add] at h1
-  exact h1
 
-private theorem t10_add_right_cancel {a b c : K} (h : a + c = b + c) : a = b := by
-  rw [NonOrderedField.add_comm a c, NonOrderedField.add_comm b c] at h
-  exact t10_add_left_cancel h
 
-private theorem t10_mul_zero (a : K) : a * NonOrderedField.zero = NonOrderedField.zero := by
-  apply t10_add_left_cancel (a := a * NonOrderedField.zero)
-  rw [← NonOrderedField.left_distrib, NonOrderedField.add_zero, NonOrderedField.add_zero]
 
-private theorem t10_zero_mul (a : K) : NonOrderedField.zero * a = NonOrderedField.zero := by
-  rw [NonOrderedField.mul_comm, t10_mul_zero]
 
-private theorem t10_neg_unique {a b : K} (h : a + b = NonOrderedField.zero) : b = -a := by
-  apply t10_add_left_cancel (a := a)
-  rw [h, NonOrderedField.add_neg_cancel]
 
-private theorem t10_mul_neg (a b : K) : a * (-b) = -(a * b) := by
-  apply t10_neg_unique
-  rw [← NonOrderedField.left_distrib, NonOrderedField.add_neg_cancel, t10_mul_zero]
 
-private theorem t10_neg_mul (a b : K) : (-a) * b = -(a * b) := by
-  rw [NonOrderedField.mul_comm (-a) b, t10_mul_neg, NonOrderedField.mul_comm]
 
-private theorem t10_neg_add (a b : K) : -(a + b) = (-a) + (-b) := by
-  apply Eq.symm
-  apply t10_neg_unique
-  calc (a + b) + ((-a) + (-b))
-      = a + (b + ((-a) + (-b))) := NonOrderedField.add_assoc a b ((-a) + (-b))
-    _ = a + (((-a) + (-b)) + b) := by rw [NonOrderedField.add_comm b ((-a) + (-b))]
-    _ = a + ((-a) + ((-b) + b)) := by rw [NonOrderedField.add_assoc (-a) (-b) b]
-    _ = a + ((-a) + NonOrderedField.zero) := by rw [NonOrderedField.neg_add_cancel]
-    _ = a + (-a) := by rw [NonOrderedField.add_zero]
-    _ = NonOrderedField.zero := NonOrderedField.add_neg_cancel a
 
-private theorem t10_neg_zero : -(NonOrderedField.zero : K) = NonOrderedField.zero := by
-  apply Eq.symm
-  apply t10_neg_unique
-  exact NonOrderedField.add_zero NonOrderedField.zero
 
-private theorem t10_sub_self (a : K) : a - a = NonOrderedField.zero := by
-  rw [NonOrderedField.sub_def, NonOrderedField.add_neg_cancel]
 
-private theorem t10_add_left_comm (a b c : K) : a + (b + c) = b + (a + c) := by
+theorem shared_841_add_left_comm (a b c : K) : a + (b + c) = b + (a + c) := by
   rw [← NonOrderedField.add_assoc, NonOrderedField.add_comm a b, NonOrderedField.add_assoc]
 
-private theorem t10_add_right_comm (a b c : K) : (a + b) + c = (a + c) + b := by
-  rw [NonOrderedField.add_assoc, NonOrderedField.add_comm b c, ← NonOrderedField.add_assoc]
 
 private theorem t10_add_sub_add (a b c d : K) : (a + b) - (c + d) = (a - c) + (b - d) := by
-  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def, t10_neg_add]
+  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add]
   calc (a + b) + ((-c) + (-d))
       = a + (b + ((-c) + (-d))) := NonOrderedField.add_assoc a b ((-c) + (-d))
-    _ = a + ((-c) + (b + (-d))) := by rw [t10_add_left_comm b (-c) (-d)]
+    _ = a + ((-c) + (b + (-d))) := by rw [_root_.AxiomaticCircuits.shared_841_add_left_comm b (-c) (-d)]
     _ = (a + (-c)) + (b + (-d)) := by rw [← NonOrderedField.add_assoc]
 
-private theorem t10_left_distrib_sub (a b c : K) : a * (b - c) = a * b - a * c := by
-  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.left_distrib, t10_mul_neg]
 
-private theorem t10_right_distrib_sub (a b c : K) : (a - b) * c = a * c - b * c := by
-  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.right_distrib, t10_neg_mul]
 
-private theorem t10_mul_div_assoc (a b c : K) : a * (b / c) = (a * b) / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.mul_assoc]
 
-private theorem t10_div_add_div (a b c : K) : a / c + b / c = (a + b) / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
-      NonOrderedField.right_distrib]
 
-private theorem t10_div_sub_div (a b c : K) : a / c - b / c = (a - b) / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
-      t10_right_distrib_sub]
 
-private theorem t10_cancel_self_term (x a : K) : (x + a) - x = a := by
-  rw [NonOrderedField.sub_def, NonOrderedField.add_comm x a, NonOrderedField.add_assoc,
-      NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
 
-private theorem t10_div_mul_cancel_right {a c : K} (hc : c ≠ NonOrderedField.zero) :
-    (a * c) / c = a := by
-  rw [NonOrderedField.div_def, NonOrderedField.mul_assoc,
-      NonOrderedField.mul_inv_cancel hc, NonOrderedField.mul_one]
 
 private theorem t10_mul_div_cancel_left {a c : K} (hc : c ≠ NonOrderedField.zero) :
     (c * a) / c = a := by
-  rw [NonOrderedField.mul_comm c a, t10_div_mul_cancel_right hc]
+  rw [NonOrderedField.mul_comm c a, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hc]
 
-private theorem t10_add_zero_pair (a : K) : a + NonOrderedField.zero = a :=
-  NonOrderedField.add_zero a
 
-private theorem t10_mul_left_comm (a b c : K) : a * (b * c) = b * (a * c) := by
-  rw [← NonOrderedField.mul_assoc, NonOrderedField.mul_comm a b, NonOrderedField.mul_assoc]
 
 private theorem t10_mul_right_comm (a b c : K) : (a * b) * c = (a * c) * b := by
   rw [NonOrderedField.mul_assoc, NonOrderedField.mul_comm b c, ← NonOrderedField.mul_assoc]
@@ -8303,7 +7018,7 @@ private theorem t10_port_current_eq (g0 g1 g2 g3 g4 g5 v0 v1 v2 v3 v4 v5 : K)
         ((g0 * g4) / G) * (v0 - v4)) +
         ((g0 * g5) / G) * (v0 - v5) := by
   intro G vc
-  have hL1 : g0 * v0 = (g0 * v0 * G) / G := Eq.symm (t10_div_mul_cancel_right hG)
+  have hL1 : g0 * v0 = (g0 * v0 * G) / G := Eq.symm ((fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hG)
   have hNum :
       g0 * v0 * G -
         g0 * (((((g0 * v0 + g1 * v1) + g2 * v2) + g3 * v3) + g4 * v4) + g5 * v5) =
@@ -8326,11 +7041,11 @@ private theorem t10_port_current_eq (g0 g1 g2 g3 g4 g5 v0 v1 v2 v3 v4 v5 : K)
     rw [hExp1, hExp2]
     rw [t10_add_sub_add, t10_add_sub_add, t10_add_sub_add, t10_add_sub_add, t10_add_sub_add]
     have h0 : g0 * v0 * g0 - g0 * (g0 * v0) = NonOrderedField.zero := by
-      rw [NonOrderedField.mul_comm (g0 * v0) g0, t10_sub_self]
+      rw [NonOrderedField.mul_comm (g0 * v0) g0, show ∀ x : K, x - x = NonOrderedField.zero from _root_.AxiomaticCircuits.sub_self]
     have hpair : ∀ g v : K, g0 * v0 * g - g0 * (g * v) = (g0 * g) * (v0 - v) := by
       intro g v
       rw [t10_mul_right_comm g0 v0 g, ← NonOrderedField.mul_assoc g0 g v,
-          ← t10_left_distrib_sub]
+          ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub]
     rw [h0, hpair g1 v1, hpair g2 v2, hpair g3 v3, hpair g4 v4, hpair g5 v5,
         NonOrderedField.zero_add]
   have hterm : ∀ g v : K, ((g0 * g) / G) * (v0 - v) = ((g0 * g) * (v0 - v)) / G := by
@@ -8339,16 +7054,16 @@ private theorem t10_port_current_eq (g0 g1 g2 g3 g4 g5 v0 v1 v2 v3 v4 v5 : K)
   have hstep1 : g0 * v0 - g0 * vc =
       (g0 * v0 * G) / G -
         (g0 * (((((g0 * v0 + g1 * v1) + g2 * v2) + g3 * v3) + g4 * v4) + g5 * v5)) / G := by
-    rw [t10_mul_div_assoc]
+    rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc]
     apply congrArg (fun x => x - (g0 * (((((g0 * v0 + g1 * v1) + g2 * v2) + g3 * v3) + g4 * v4) + g5 * v5)) / G)
     exact hL1
   calc g0 * (v0 - vc)
-      = g0 * v0 - g0 * vc := t10_left_distrib_sub g0 v0 vc
+      = g0 * v0 - g0 * vc := _root_.AxiomaticCircuits.NonOrderedField.mul_sub g0 v0 vc
     _ = (g0 * v0 * G) / G -
         (g0 * (((((g0 * v0 + g1 * v1) + g2 * v2) + g3 * v3) + g4 * v4) + g5 * v5)) / G := hstep1
     _ = (g0 * v0 * G -
           g0 * (((((g0 * v0 + g1 * v1) + g2 * v2) + g3 * v3) + g4 * v4) + g5 * v5)) / G :=
-        t10_div_sub_div _ _ G
+        _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same _ _ G
     _ = (((((g0 * g1) * (v0 - v1) + (g0 * g2) * (v0 - v2)) +
           (g0 * g3) * (v0 - v3)) +
           (g0 * g4) * (v0 - v4)) +
@@ -8357,7 +7072,7 @@ private theorem t10_port_current_eq (g0 g1 g2 g3 g4 g5 v0 v1 v2 v3 v4 v5 : K)
           ((g0 * g3) * (v0 - v3)) / G) +
           ((g0 * g4) * (v0 - v4)) / G) +
           ((g0 * g5) * (v0 - v5)) / G := by
-        rw [← t10_div_add_div, ← t10_div_add_div, ← t10_div_add_div, ← t10_div_add_div]
+        rw [← _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same, ← _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same, ← _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same, ← _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same]
     _ = (((((g0 * g1) / G) * (v0 - v1) + ((g0 * g2) / G) * (v0 - v2)) +
           ((g0 * g3) / G) * (v0 - v3)) +
           ((g0 * g4) / G) * (v0 - v4)) +
@@ -8365,7 +7080,7 @@ private theorem t10_port_current_eq (g0 g1 g2 g3 g4 g5 v0 v1 v2 v3 v4 v5 : K)
         rw [← hterm g1 v1, ← hterm g2 v2, ← hterm g3 v3, ← hterm g4 v4, ← hterm g5 v5]
 
 private theorem t10_sub_eq_neg_sub (a b : K) : b - a = -(a - b) := by
-  apply t10_neg_unique
+  apply _root_.AxiomaticCircuits.shared_725_p02_eq_neg_of_add_eq_zero
   rw [NonOrderedField.sub_def, NonOrderedField.sub_def]
   calc (a + (-b)) + (b + (-a))
       = a + ((-b) + (b + (-a))) := NonOrderedField.add_assoc a (-b) (b + (-a))
@@ -8376,8 +7091,8 @@ private theorem t10_sub_eq_neg_sub (a b : K) : b - a = -(a - b) := by
 
 private theorem t10_edge_power_eq (e va vb : K) :
     va * (e * (va - vb)) + vb * (e * (vb - va)) = e * (va - vb) * (va - vb) := by
-  rw [t10_sub_eq_neg_sub va vb, t10_mul_neg, t10_mul_neg,
-      ← NonOrderedField.sub_def, ← t10_right_distrib_sub,
+  rw [t10_sub_eq_neg_sub va vb, _root_.AxiomaticCircuits.NonOrderedField.mul_neg, _root_.AxiomaticCircuits.NonOrderedField.mul_neg,
+      ← NonOrderedField.sub_def, ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul,
       ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm (va - vb) e]
 
 private theorem t10_sum6_add_eq {a0 a1 a2 a3 a4 a5 b0 b1 b2 b3 b4 b5 : K} :
@@ -8387,7 +7102,7 @@ private theorem t10_sum6_add_eq {a0 a1 a2 a3 a4 a5 b0 b1 b2 b3 b4 b5 : K} :
     intro x y z w
     calc (x + y) + (z + w)
         = x + (y + (z + w)) := NonOrderedField.add_assoc x y (z + w)
-      _ = x + (z + (y + w)) := by rw [t10_add_left_comm y z w]
+      _ = x + (z + (y + w)) := by rw [_root_.AxiomaticCircuits.shared_841_add_left_comm y z w]
       _ = (x + z) + (y + w) := by rw [← NonOrderedField.add_assoc]
   calc (((((a0 + b0) + (a1 + b1)) + (a2 + b2)) + (a3 + b3)) + (a4 + b4)) + (a5 + b5)
       = ((((a0 + a1) + (b0 + b1)) + (a2 + b2)) + (a3 + b3) + (a4 + b4)) + (a5 + b5) := by
@@ -8464,8 +7179,8 @@ def t10_star_kcl_residual (g V : t10_Face6 K) (vc : K) : K :=
 theorem t10_star_kcl (g V : t10_Face6 K) (hG : t10_gsum g ≠ NonOrderedField.zero) :
     t10_star_kcl_residual g V (t10_star_vc g V) = NonOrderedField.zero := by
   unfold t10_star_kcl_residual t10_star_vc
-  rw [t10_left_distrib_sub, t10_left_distrib_sub, t10_left_distrib_sub,
-      t10_left_distrib_sub, t10_left_distrib_sub, t10_left_distrib_sub]
+  rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub,
+      _root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub]
   let vc := (((((g.xp * V.xp + g.xm * V.xm) + g.yp * V.yp) + g.ym * V.ym) +
               g.zp * V.zp) + g.zm * V.zm) / t10_gsum g
   let S := (((((g.xp * V.xp + g.xm * V.xm) + g.yp * V.yp) + g.ym * V.ym) +
@@ -8480,7 +7195,7 @@ theorem t10_star_kcl (g V : t10_Face6 K) (hG : t10_gsum g ≠ NonOrderedField.ze
     rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def,
         NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def]
     rw [t10_sum6_add_eq]
-    rw [NonOrderedField.sub_def, t10_neg_add, t10_neg_add, t10_neg_add, t10_neg_add, t10_neg_add]
+    rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_add]
   change (((((g.xp * vc - g.xp * V.xp) + (g.xm * vc - g.xm * V.xm)) +
             (g.yp * vc - g.yp * V.yp)) +
            (g.ym * vc - g.ym * V.ym)) +
@@ -8496,8 +7211,8 @@ theorem t10_star_kcl (g V : t10_Face6 K) (hG : t10_gsum g ≠ NonOrderedField.ze
   rw [h2]
   have h3 : t10_gsum g * vc = S := by
     change t10_gsum g * (S / t10_gsum g) = S
-    rw [t10_mul_div_assoc, t10_mul_div_cancel_left hG]
-  rw [h3, t10_sub_self]
+    rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, t10_mul_div_cancel_left hG]
+  rw [h3, show ∀ x : K, x - x = NonOrderedField.zero from _root_.AxiomaticCircuits.sub_self]
 
 /-- 6-port Dirichlet-to-Neumann boundary current vector injected into the 3D cubic star. -/
 def t10_star_current (g V : t10_Face6 K) : t10_Face6 K :=
@@ -8688,8 +7403,8 @@ private theorem t10_star_dot_eq_energy (g V : t10_Face6 K)
   have hterm : ∀ gi vi : K,
       gi * (vi - vc) * (vi - vc) = vi * (gi * (vi - vc)) + vc * (gi * (vc - vi)) := by
     intro gi vi
-    rw [t10_sub_eq_neg_sub vi vc, t10_mul_neg, t10_mul_neg, ← NonOrderedField.sub_def,
-        ← t10_right_distrib_sub, NonOrderedField.mul_comm (gi * (vi - vc)) (vi - vc)]
+    rw [t10_sub_eq_neg_sub vi vc, _root_.AxiomaticCircuits.NonOrderedField.mul_neg, _root_.AxiomaticCircuits.NonOrderedField.mul_neg, ← NonOrderedField.sub_def,
+        ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul, NonOrderedField.mul_comm (gi * (vi - vc)) (vi - vc)]
   have hsum :
       t10_star_energy g V =
         t10_dot6 V (t10_star_current g V) + vc * t10_star_kcl_residual g V vc := by
@@ -8703,7 +7418,7 @@ private theorem t10_star_dot_eq_energy (g V : t10_Face6 K)
     rw [← NonOrderedField.left_distrib, ← NonOrderedField.left_distrib,
         ← NonOrderedField.left_distrib, ← NonOrderedField.left_distrib,
         ← NonOrderedField.left_distrib]
-  rw [hsum, hkcl, t10_mul_zero, NonOrderedField.add_zero]
+  rw [hsum, hkcl, show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero, NonOrderedField.add_zero]
 
 private theorem t10_k6_dot_eq_energy (e : t10_K6Edges K) (V : t10_Face6 K) :
     t10_dot6 V (t10_k6_current e V) = t10_k6_energy e V := by
@@ -8775,7 +7490,7 @@ private theorem t10_k6_dot_eq_energy (e : t10_K6Edges K) (V : t10_Face6 K) :
     intro a b c d
     calc (a + b) + (c + d)
         = a + (b + (c + d)) := NonOrderedField.add_assoc a b (c + d)
-      _ = a + (c + (b + d)) := by rw [t10_add_left_comm b c d]
+      _ = a + (c + (b + d)) := by rw [_root_.AxiomaticCircuits.shared_841_add_left_comm b c d]
       _ = (a + c) + (b + d) := by rw [← NonOrderedField.add_assoc]
   have add5_split : ∀ a b c d e : K, ((((a + b) + c) + d) + e) = a + (b + (c + (d + e))) := by
     intro a b c d e
@@ -8799,7 +7514,7 @@ private theorem t10_k6_dot_eq_energy (e : t10_K6Edges K) (V : t10_Face6 K) :
   have pull_r : ∀ a b c : K, (a + b) + c = a + (b + c) := NonOrderedField.add_assoc
   have merge_l : ∀ a b c : K, a + (b + c) = (a + b) + c := fun a b c =>
     Eq.symm (NonOrderedField.add_assoc a b c)
-  have add_swap_mid : ∀ a b c : K, a + (b + c) = b + (a + c) := t10_add_left_comm
+  have add_swap_mid : ∀ a b c : K, a + (b + c) = b + (a + c) := _root_.AxiomaticCircuits.shared_841_add_left_comm
   -- Prove the exact 30-term identity using right-associated sums (trivial to peel heads!).
   have hRHS_eq :
       ((((((((((((((p_xp_xm + p_xm_xp) + (p_xp_yp + p_yp_xp)) +
@@ -9009,7 +7724,12 @@ theorem t10_cavity_invariance (g V V_int : t10_Face6 K)
     (hG : t10_gsum g ≠ NonOrderedField.zero) :
     t10_cavity_current g V t10_zero6 V_int = t10_star_current g V := by
   unfold t10_cavity_current t10_zero6
-  rw [t10_zero_mul, t10_zero_mul, t10_zero_mul, t10_zero_mul, t10_zero_mul, t10_zero_mul]
+  rw [show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul,
+      show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul,
+      show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul,
+      show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul,
+      show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul,
+      show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul]
   change t10_add6 (t10_k6_current (t10_k6_conductance g) V) t10_zero6 = t10_star_current g V
   rw [t10_add6_zero_right, Eq.symm (t10_star_to_k6_dtn_equiv g V hG)]
 
@@ -9064,66 +7784,17 @@ private def t10_of_to_nof : NonOrderedField F where
   left_distrib := OrderedField.left_distrib
   right_distrib := OrderedField.right_distrib
 
-private theorem t10_of_add_left_cancel {a b c : F} (h : a + b = a + c) : b = c := by
-  have h1 : (-a) + (a + b) = (-a) + (a + c) := congrArg (fun x => (-a) + x) h
-  rw [← OrderedField.add_assoc, ← OrderedField.add_assoc,
-      OrderedField.neg_add_cancel, OrderedField.zero_add, OrderedField.zero_add] at h1
-  exact h1
 
-private theorem t10_of_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := by
-  apply t10_of_add_left_cancel (a := a * OrderedField.zero)
-  rw [← OrderedField.left_distrib, OrderedField.add_zero, OrderedField.add_zero]
 
-private theorem t10_of_mul_neg (a b : F) : a * (-b) = -(a * b) := by
-  apply t10_of_add_left_cancel (a := a * b)
-  rw [← OrderedField.left_distrib, OrderedField.add_neg_cancel, t10_of_mul_zero,
-      OrderedField.add_neg_cancel]
 
-private theorem t10_add_pos {a b : F} (ha : OrderedField.zero < a)
+theorem shared_123_add_pos {a b : F} (ha : OrderedField.zero < a)
     (hb : OrderedField.zero < b) : OrderedField.zero < a + b := by
   have h1 : a + OrderedField.zero < a + b := OrderedField.add_lt_add_left hb a
   rw [OrderedField.add_zero] at h1
   exact OrderedField.lt_trans ha h1
 
-private theorem t10_pos_ne_zero {a : F} (ha : OrderedField.zero < a) :
-    a ≠ OrderedField.zero := by
-  intro h
-  rw [h] at ha
-  exact OrderedField.lt_irrefl OrderedField.zero ha
 
-private theorem t10_inv_pos {a : F} (ha : OrderedField.zero < a) :
-    OrderedField.zero < OrderedField.inv a := by
-  have hane : a ≠ OrderedField.zero := t10_pos_ne_zero ha
-  cases OrderedField.lt_trichotomy (OrderedField.zero) (OrderedField.inv a) with
-  | inl hpos => exact hpos
-  | inr hor =>
-    cases hor with
-    | inl heq =>
-      exfalso
-      have h1 : a * OrderedField.inv a = OrderedField.one := OrderedField.mul_inv_cancel hane
-      rw [← heq, t10_of_mul_zero] at h1
-      have hlt : (OrderedField.zero : F) < (OrderedField.one : F) := OrderedField.zero_lt_one
-      rw [h1] at hlt
-      exact OrderedField.lt_irrefl OrderedField.one hlt
-    | inr hneg =>
-      exfalso
-      have h0 : OrderedField.zero < (-OrderedField.inv a) := by
-        have hstep := OrderedField.add_lt_add_left hneg (-OrderedField.inv a)
-        rw [OrderedField.add_zero, OrderedField.neg_add_cancel] at hstep
-        exact hstep
-      have hp : OrderedField.zero < a * (-OrderedField.inv a) := OrderedField.mul_pos ha h0
-      rw [t10_of_mul_neg, OrderedField.mul_inv_cancel hane] at hp
-      have h1 : (OrderedField.one : F) < (OrderedField.zero : F) := by
-        have hstep := OrderedField.add_lt_add_left hp OrderedField.one
-        rw [OrderedField.add_zero, OrderedField.add_neg_cancel] at hstep
-        exact hstep
-      exact OrderedField.lt_irrefl OrderedField.zero
-        (OrderedField.lt_trans OrderedField.zero_lt_one h1)
 
-private theorem t10_div_pos {a b : F} (ha : OrderedField.zero < a)
-    (hb : OrderedField.zero < b) : OrderedField.zero < a / b := by
-  rw [OrderedField.div_def]
-  exact OrderedField.mul_pos ha (t10_inv_pos hb)
 
 /-- All 6 host cubic-lattice conductances are strictly positive. -/
 def t10_Face6_pos (g : t10_Face6 F) : Prop :=
@@ -9152,24 +7823,24 @@ theorem t10_k6_strict_positivity (g : t10_Face6 F) (hg : t10_Face6_pos g) :
   letI : NonOrderedField F := t10_of_to_nof
   rcases hg with ⟨hxp, hxm, hyp, hym, hzp, hzm⟩
   have hG : OrderedField.zero < (((((g.xp + g.xm) + g.yp) + g.ym) + g.zp) + g.zm) :=
-    t10_add_pos (t10_add_pos (t10_add_pos (t10_add_pos (t10_add_pos hxp hxm) hyp) hym) hzp) hzm
+    _root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos hxp hxm) hyp) hym) hzp) hzm
   refine ⟨hG, ?_⟩
   unfold t10_K6Edges_pos t10_k6_conductance
-  exact ⟨t10_div_pos (OrderedField.mul_pos hxp hxm) hG,
-         t10_div_pos (OrderedField.mul_pos hxp hyp) hG,
-         t10_div_pos (OrderedField.mul_pos hxp hym) hG,
-         t10_div_pos (OrderedField.mul_pos hxp hzp) hG,
-         t10_div_pos (OrderedField.mul_pos hxp hzm) hG,
-         t10_div_pos (OrderedField.mul_pos hxm hyp) hG,
-         t10_div_pos (OrderedField.mul_pos hxm hym) hG,
-         t10_div_pos (OrderedField.mul_pos hxm hzp) hG,
-         t10_div_pos (OrderedField.mul_pos hxm hzm) hG,
-         t10_div_pos (OrderedField.mul_pos hyp hym) hG,
-         t10_div_pos (OrderedField.mul_pos hyp hzp) hG,
-         t10_div_pos (OrderedField.mul_pos hyp hzm) hG,
-         t10_div_pos (OrderedField.mul_pos hym hzp) hG,
-         t10_div_pos (OrderedField.mul_pos hym hzm) hG,
-         t10_div_pos (OrderedField.mul_pos hzp hzm) hG⟩
+  exact ⟨_root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxp hxm) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxp hyp) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxp hym) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxp hzp) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxp hzm) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxm hyp) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxm hym) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxm hzp) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hxm hzm) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hyp hym) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hyp hzp) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hyp hzm) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hym hzp) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hym hzm) hG,
+         _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hzp hzm) hG⟩
 
 /-- **Corollary 3b (`t10_k6_isotropic_weight`)**:
 In a uniform 3D cubic lattice (`g_a = g₀ > 0`), every one of the 15 octahedral `K_6`
@@ -9182,12 +7853,12 @@ theorem t10_k6_isotropic_weight (g₀ : F) (hg₀ : OrderedField.zero < g₀) :
     (g₀ * g₀) / (((((g₀ + g₀) + g₀) + g₀) + g₀) + g₀) = g₀ / six := by
   letI : NonOrderedField F := t10_of_to_nof
   intro six
-  have hg₀_ne : g₀ ≠ OrderedField.zero := t10_pos_ne_zero hg₀
+  have hg₀_ne : g₀ ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hg₀
   have hsix_pos : OrderedField.zero < six :=
-    t10_add_pos (t10_add_pos (t10_add_pos (t10_add_pos (t10_add_pos
+    _root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos (_root_.AxiomaticCircuits.shared_123_add_pos
       OrderedField.zero_lt_one OrderedField.zero_lt_one) OrderedField.zero_lt_one)
       OrderedField.zero_lt_one) OrderedField.zero_lt_one) OrderedField.zero_lt_one
-  have hsix_ne : six ≠ OrderedField.zero := t10_pos_ne_zero hsix_pos
+  have hsix_ne : six ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hsix_pos
   have hden : (((((g₀ + g₀) + g₀) + g₀) + g₀) + g₀) = g₀ * six := by
     change (((((g₀ + g₀) + g₀) + g₀) + g₀) + g₀) =
       g₀ * (((((OrderedField.one + OrderedField.one) + OrderedField.one) +
@@ -9196,7 +7867,7 @@ theorem t10_k6_isotropic_weight (g₀ : F) (hg₀ : OrderedField.zero < g₀) :
         OrderedField.left_distrib, OrderedField.left_distrib, OrderedField.mul_one]
   rw [hden]
   have hinv_prod : OrderedField.inv (g₀ * six) = OrderedField.inv g₀ * OrderedField.inv six := by
-    have hprod_ne : g₀ * six ≠ OrderedField.zero := t10_pos_ne_zero (OrderedField.mul_pos hg₀ hsix_pos)
+    have hprod_ne : g₀ * six ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos (OrderedField.mul_pos hg₀ hsix_pos)
     have hcheck : (g₀ * six) * (OrderedField.inv g₀ * OrderedField.inv six) = OrderedField.one := by
       calc (g₀ * six) * (OrderedField.inv g₀ * OrderedField.inv six)
           = (g₀ * OrderedField.inv g₀) * (six * OrderedField.inv six) := by
@@ -9233,37 +7904,11 @@ end Track10Positivity
 section Track10TSV
 variable {R : Type u} (cr : m177_CommRingCore R)
 
-private theorem t10_cr_add_left_cancel {a b c : R}
-    (h : cr.add a b = cr.add a c) : b = c := by
-  have h1 : cr.add (cr.neg a) (cr.add a b) = cr.add (cr.neg a) (cr.add a c) :=
-    congrArg (fun x => cr.add (cr.neg a) x) h
-  rw [← cr.add_assoc, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add, cr.zero_add] at h1
-  exact h1
 
-private theorem t10_cr_neg_unique {a b : R} (h : cr.add a b = cr.zero) : b = cr.neg a := by
-  apply t10_cr_add_left_cancel cr (a := a)
-  rw [h, cr.add_neg_cancel]
 
-private theorem t10_cr_neg_add (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply Eq.symm
-  apply t10_cr_neg_unique cr
-  calc cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-      = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc _ _ _
-    _ = cr.add a (cr.add (cr.add (cr.neg a) (cr.neg b)) b) := by
-        rw [cr.add_comm b (cr.add (cr.neg a) (cr.neg b))]
-    _ = cr.add a (cr.add (cr.neg a) (cr.add (cr.neg b) b)) := by
-        rw [cr.add_assoc (cr.neg a) (cr.neg b) b]
-    _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.neg_add_cancel]
-    _ = cr.add a (cr.neg a) := by rw [cr.add_zero]
-    _ = cr.zero := cr.add_neg_cancel a
 
-private theorem t10_cr_neg_neg (a : R) : cr.neg (cr.neg a) = a := by
-  apply Eq.symm
-  apply t10_cr_neg_unique cr
-  exact cr.neg_add_cancel a
 
-private theorem t10_cr_sub_add_swap (x y : R) :
+theorem _root_.AxiomaticCircuits.spec15s41_24cell_euler_self_dual (x y : R) :
     cr.add (cr.sub x y) (cr.sub y x) = cr.zero := by
   rw [cr.sub_def, cr.sub_def]
   calc cr.add (cr.add x (cr.neg y)) (cr.add y (cr.neg x))
@@ -9305,7 +7950,7 @@ AND mutual inductive loop flux `Φ_xtalk = 0` for arbitrary aggressor waveforms
 theorem t10_tsv_quadrupole_crosstalk_zero (C_d C_o M_d M_o v_ap v_am di_ap di_am : R) :
     t10_tsv_cap_xtalk cr C_d C_o v_ap v_am = cr.zero ∧
     t10_tsv_ind_xtalk cr M_d M_o di_ap di_am = cr.zero := by
-  exact ⟨t10_cr_sub_add_swap cr _ _, t10_cr_sub_add_swap cr _ _⟩
+  exact ⟨_root_.AxiomaticCircuits.spec15s41_24cell_euler_self_dual cr _ _, _root_.AxiomaticCircuits.spec15s41_24cell_euler_self_dual cr _ _⟩
 
 /-- **Corollary 5b (`t10_tsv_single_tier_cmrr`)**:
 Even on a single untwisted tier, a pure common-mode aggressor (`v_ap = v_am = v_cm`)
@@ -9327,73 +7972,14 @@ end M191_Track_10_t10_volumetric_cloaking_tsv
 
 section M191_Track_11_t11_rp3_spinor_and_complex_xlattice
 
-private theorem t11_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R)
-    (a b c : R) (h : C.add a b = C.add a c) : b = c :=
-  calc b
-    _ = C.add C.zero b := (C.zero_add b).symm
-    _ = C.add (C.add (C.neg a) a) b := by rw [C.neg_add_cancel a]
-    _ = C.add (C.neg a) (C.add a b) := C.add_assoc (C.neg a) a b
-    _ = C.add (C.neg a) (C.add a c) := by rw [h]
-    _ = C.add (C.add (C.neg a) a) c := (C.add_assoc (C.neg a) a c).symm
-    _ = C.add C.zero c := by rw [C.neg_add_cancel a]
-    _ = c := C.zero_add c
 
-private theorem t11_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero :=
-  t11_ring_add_left_cancel C (C.mul a C.zero) (C.mul a C.zero) C.zero
-    (calc C.add (C.mul a C.zero) (C.mul a C.zero)
-      _ = C.mul a (C.add C.zero C.zero) := (C.left_distrib a C.zero C.zero).symm
-      _ = C.mul a C.zero := by rw [C.zero_add C.zero]
-      _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm)
 
-private theorem t11_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm C.zero a]
-  exact t11_ring_mul_zero C a
 
-private theorem t11_field_add_left_cancel {F : Type u} [OF : NonOrderedField F]
-    (a b c : F) (h : a + b = a + c) : b = c :=
-  calc b
-    _ = OF.zero + b := (OF.zero_add b).symm
-    _ = ((-a) + a) + b := by rw [OF.neg_add_cancel a]
-    _ = (-a) + (a + b) := OF.add_assoc (-a) a b
-    _ = (-a) + (a + c) := by rw [h]
-    _ = ((-a) + a) + c := (OF.add_assoc (-a) a c).symm
-    _ = OF.zero + c := by rw [OF.neg_add_cancel a]
-    _ = c := OF.zero_add c
 
-private theorem t11_field_mul_zero {F : Type u} [OF : NonOrderedField F] (a : F) :
-    a * OF.zero = OF.zero :=
-  t11_field_add_left_cancel (a * OF.zero) (a * OF.zero) OF.zero
-    (calc (a * OF.zero) + (a * OF.zero)
-      _ = a * (OF.zero + OF.zero) := (OF.left_distrib a OF.zero OF.zero).symm
-      _ = a * OF.zero := by rw [OF.zero_add OF.zero]
-      _ = (a * OF.zero) + OF.zero := (OF.add_zero (a * OF.zero)).symm)
 
-private theorem t11_field_neg_mul {F : Type u} [OF : NonOrderedField F] (a b : F) :
-    (-a) * b = -(a * b) :=
-  t11_field_add_left_cancel (a * b) ((-a) * b) (-(a * b))
-    (calc (a * b) + ((-a) * b)
-      _ = (a + (-a)) * b := (OF.right_distrib a (-a) b).symm
-      _ = OF.zero * b := by rw [OF.add_neg_cancel a]
-      _ = b * OF.zero := OF.mul_comm OF.zero b
-      _ = OF.zero := t11_field_mul_zero b
-      _ = (a * b) + (-(a * b)) := (OF.add_neg_cancel (a * b)).symm)
 
-private theorem t11_field_mul_neg {F : Type u} [OF : NonOrderedField F] (a b : F) :
-    a * (-b) = -(a * b) := by
-  rw [OF.mul_comm a (-b), t11_field_neg_mul b a, OF.mul_comm b a]
 
-private theorem t11_field_neg_invol {F : Type u} [OF : NonOrderedField F] (a : F) :
-    -(-a) = a :=
-  t11_field_add_left_cancel (-a) (-(-a)) a
-    (calc (-a) + (-(-a))
-      _ = OF.zero := OF.add_neg_cancel (-a)
-      _ = (-a) + a := (OF.neg_add_cancel a).symm)
 
-private theorem t11_field_neg_mul_neg {F : Type u} [OF : NonOrderedField F] (a b : F) :
-    (-a) * (-b) = a * b := by
-  rw [t11_field_neg_mul a (-b), t11_field_mul_neg a b, t11_field_neg_invol (a * b)]
 
 -- ----------------------------------------------------------------------------
 -- Section 2: 3D RP³ ≅ SO(3) Minimal CW Complex & General RPⁿ Cochain Complex
@@ -9449,7 +8035,7 @@ private theorem t11_antipodalPow_eq_parity {R : Type u} (C : m177_CommRingCore R
     cases t11_isEven k with
     | true =>
       change C.neg (C.neg C.one) = C.one
-      exact t11_ring_add_left_cancel C (a := C.neg C.one) (b := C.neg (C.neg C.one)) (c := C.one)
+      exact @_root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel _ C (C.neg C.one) (C.neg (C.neg C.one)) C.one
         (by rw [C.add_neg_cancel, C.neg_add_cancel])
     | false =>
       rfl
@@ -9500,11 +8086,11 @@ theorem t11_rpBoundary_sq_zero {R : Type u} (C : m177_CommRingCore R)
           t11_isEven_succ (idx.val + 1)]
       cases t11_isEven (idx.val + 1) with
       | true =>
-        exact t11_ring_zero_mul C _
+        exact _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C _
       | false =>
         change C.mul (C.add C.one C.one) (C.mul C.zero (c ⟨idx.val + 1 + 1, h2⟩)) = C.zero
-        rw [t11_ring_zero_mul C _, t11_ring_mul_zero C _]
-    · exact t11_ring_mul_zero C _
+        rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C _, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C _]
+    · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C _
   · rfl
 
 private theorem t11_isEven_double (m : Nat) : t11_isEven (2 * m) = true := by
@@ -9537,7 +8123,7 @@ theorem t11_rpBoundary_odd_cell_torsion {R : Type u} (C : m177_CommRingCore R)
     · rename_i hlt
       dsimp only [e, t11_rpUnitCell]
       have hne' : idx.val + 1 ≠ 2 * m + 1 := fun heq => hne (congrArg Nat.pred heq)
-      rw [if_neg hne', t11_ring_mul_zero C _]
+      rw [if_neg hne', _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C _]
     · rfl
 
 /-- **Theorem 1c (Even-Cell Cycle Property)**: for every even cell `e_{2m}` (`2m ≤ N`),
@@ -9555,7 +8141,7 @@ theorem t11_rpBoundary_even_cell_cycle {R : Type u} (C : m177_CommRingCore R)
           heq, t11_isEven_double m]
       rfl
     | isFalse heq =>
-      rw [if_neg heq, t11_ring_mul_zero C _]
+      rw [if_neg heq, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C _]
   · rfl
 
 /-- **Theorem 1d (Characteristic-2 Differential Collapse)**: whenever `1 + 1 = 0` in `R`,
@@ -9568,8 +8154,8 @@ theorem t11_rpBoundary_char2_vanish {R : Type u} (C : m177_CommRingCore R)
   · rename_i hlt
     rw [t11_antipodal_deg_eq_attach C (idx.val + 1)]
     cases t11_isEven (idx.val + 1) with
-    | true => exact t11_ring_zero_mul C _
-    | false => rw [hchar2]; exact t11_ring_zero_mul C _
+    | true => exact _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C _
+    | false => rw [hchar2]; exact _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C _
   · rfl
 
 -- ----------------------------------------------------------------------------
@@ -9692,69 +8278,13 @@ section M191_Track_12_t12_4d_hexadecapole_tesseract
 
 /-! ### Section 0: Commutative Ring Helpers -/
 
-private theorem t12_add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}
-    (h : cr.add a b = cr.add a c) : b = c :=
-  calc
-    b = cr.add cr.zero b := (cr.zero_add b).symm
-    _ = cr.add (cr.add (cr.neg a) a) b := by rw [cr.neg_add_cancel a]
-    _ = cr.add (cr.neg a) (cr.add a b) := cr.add_assoc (cr.neg a) a b
-    _ = cr.add (cr.neg a) (cr.add a c) := by rw [h]
-    _ = cr.add (cr.add (cr.neg a) a) c := (cr.add_assoc (cr.neg a) a c).symm
-    _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
-    _ = c := cr.zero_add c
 
-private theorem t12_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  apply t12_add_left_cancel cr (a := cr.mul a cr.zero)
-  calc
-    cr.add (cr.mul a cr.zero) (cr.mul a cr.zero)
-        = cr.mul a (cr.add cr.zero cr.zero) := (cr.left_distrib a cr.zero cr.zero).symm
-    _ = cr.mul a cr.zero := by rw [cr.zero_add cr.zero]
-    _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero (cr.mul a cr.zero)).symm
 
-private theorem t12_zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul cr.zero a = cr.zero :=
-  calc
-    cr.mul cr.zero a = cr.mul a cr.zero := cr.mul_comm cr.zero a
-    _ = cr.zero := t12_mul_zero cr a
 
-private theorem t12_neg_zero {R : Type u} (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero := by
-  calc
-    cr.neg cr.zero = cr.add (cr.neg cr.zero) cr.zero := (cr.add_zero (cr.neg cr.zero)).symm
-    _ = cr.zero := cr.neg_add_cancel cr.zero
 
-private theorem t12_neg_unique {R : Type u} (cr : m177_CommRingCore R) {a b : R}
-    (h : cr.add a b = cr.zero) : b = cr.neg a := by
-  apply t12_add_left_cancel cr (a := a)
-  rw [h, cr.add_neg_cancel a]
 
-private theorem t12_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.neg (cr.neg a) = a :=
-  (t12_neg_unique cr (cr.neg_add_cancel a)).symm
 
-private theorem t12_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply t12_neg_unique cr
-  calc
-    cr.add (cr.mul a b) (cr.mul a (cr.neg b))
-        = cr.mul a (cr.add b (cr.neg b)) := (cr.left_distrib a b (cr.neg b)).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_neg_cancel b]
-    _ = cr.zero := t12_mul_zero cr a
 
-private theorem t12_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  symm
-  apply t12_neg_unique cr
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc a b _
-    _ = cr.add a (cr.add (cr.add b (cr.neg a)) (cr.neg b)) := by rw [cr.add_assoc b (cr.neg a) (cr.neg b)]
-    _ = cr.add a (cr.add (cr.add (cr.neg a) b) (cr.neg b)) := by rw [cr.add_comm b (cr.neg a)]
-    _ = cr.add a (cr.add (cr.neg a) (cr.add b (cr.neg b))) := by rw [cr.add_assoc (cr.neg a) b (cr.neg b)]
-    _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.add_neg_cancel b]
-    _ = cr.add a (cr.neg a) := by rw [cr.add_zero (cr.neg a)]
-    _ = cr.zero := cr.add_neg_cancel a
 
 /-! ### Section 1: 8-Node 3D Octupole Fiber (`t12_Vec8 R`) -/
 
@@ -9812,7 +8342,7 @@ def t12_v8_H {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v : t12_Vec
 
 theorem t12_v8_neg_neg {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_neg cr (t12_v8_neg cr v) = v := by
-  apply t12_Vec8_ext <;> exact t12_neg_neg cr _
+  apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr _
 
 theorem t12_v8_neg_add_cancel {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_neg cr v) v = t12_v8_zero cr := by
@@ -9824,11 +8354,11 @@ theorem t12_v8_add_neg_cancel {R : Type u} (cr : m177_CommRingCore R) (v : t12_V
 
 theorem t12_v8_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_neg cr (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_neg cr a) (t12_v8_neg cr b) := by
-  apply t12_Vec8_ext <;> exact t12_neg_add cr _ _
+  apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
 theorem t12_v8_smul_neg {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t12_Vec8 R) :
     t12_v8_smul cr s (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_smul cr s v) := by
-  apply t12_Vec8_ext <;> exact t12_mul_neg cr s _
+  apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s _
 
 theorem t12_v8_add_assoc {R : Type u} (cr : m177_CommRingCore R) (a b c : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_add cr a b) c = t12_v8_add cr a (t12_v8_add cr b c) := by
@@ -9848,7 +8378,7 @@ theorem t12_v8_add_zero {R : Type u} (cr : m177_CommRingCore R) (a : t12_Vec8 R)
 
 theorem t12_v8_smul_zero {R : Type u} (cr : m177_CommRingCore R) (s : R) :
     t12_v8_smul cr s (t12_v8_zero cr) = t12_v8_zero cr := by
-  apply t12_Vec8_ext <;> exact t12_mul_zero cr s
+  apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr s
 
 theorem t12_v8_smul_add {R : Type u} (cr : m177_CommRingCore R) (s : R) (a b : t12_Vec8 R) :
     t12_v8_smul cr s (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_smul cr s a) (t12_v8_smul cr s b) := by
@@ -9889,20 +8419,20 @@ theorem t12_v8_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
   · rfl
   · rfl
   · rfl
-  · exact t12_neg_neg cr v.v100
-  · exact t12_neg_neg cr v.v101
-  · exact t12_neg_neg cr v.v110
-  · exact t12_neg_neg cr v.v111
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
 theorem t12_v8_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gz cr (t12_v8_Gz cr v) = v := by
   apply t12_Vec8_ext
   · rfl
   · rfl
-  · exact t12_neg_neg cr v.v010
-  · exact t12_neg_neg cr v.v011
-  · exact t12_neg_neg cr v.v100
-  · exact t12_neg_neg cr v.v101
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v010
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v011
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101
   · rfl
   · rfl
 
@@ -9910,13 +8440,13 @@ theorem t12_v8_Gch_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gch cr (t12_v8_Gch cr v) = v := by
   apply t12_Vec8_ext
   · rfl
-  · exact t12_neg_neg cr v.v001
-  · exact t12_neg_neg cr v.v010
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v001
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v010
   · rfl
-  · exact t12_neg_neg cr v.v100
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100
   · rfl
   · rfl
-  · exact t12_neg_neg cr v.v111
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
 theorem t12_v8_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gx (t12_v8_Gy cr v)) (t12_v8_Gy cr (t12_v8_Gx v)) = t12_v8_zero cr := by
@@ -9938,13 +8468,13 @@ theorem t12_v8_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8
   · exact cr.add_neg_cancel v.v001
   · exact cr.add_neg_cancel v.v000
   · change cr.add (cr.neg v.v111) (cr.neg (cr.neg v.v111)) = cr.zero
-    rw [t12_neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
   · change cr.add (cr.neg v.v110) (cr.neg (cr.neg v.v110)) = cr.zero
-    rw [t12_neg_neg cr v.v110]; exact cr.neg_add_cancel v.v110
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110]; exact cr.neg_add_cancel v.v110
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
-    rw [t12_neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
   · change cr.add (cr.neg (cr.neg v.v100)) (cr.neg v.v100) = cr.zero
-    rw [t12_neg_neg cr v.v100]; exact cr.add_neg_cancel v.v100
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.add_neg_cancel v.v100
 
 theorem t12_v8_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gz cr (t12_v8_Gx v)) (t12_v8_Gx (t12_v8_Gz cr v)) = t12_v8_zero cr := by
@@ -9973,10 +8503,10 @@ theorem t12_v8_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R)
   · rfl
   · rfl
   · rfl
-  · exact t12_neg_add cr _ _
-  · exact t12_neg_add cr _ _
-  · exact t12_neg_add cr _ _
-  · exact t12_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
 theorem t12_v8_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_Vec8 R) :
     t12_v8_Gy cr (t12_v8_smul cr s a) = t12_v8_smul cr s (t12_v8_Gy cr a) := by
@@ -9985,20 +8515,20 @@ theorem t12_v8_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_
   · rfl
   · rfl
   · rfl
-  · exact (t12_mul_neg cr s a.v110).symm
-  · exact (t12_mul_neg cr s a.v111).symm
-  · exact (t12_mul_neg cr s a.v100).symm
-  · exact (t12_mul_neg cr s a.v101).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v110).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v111).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v101).symm
 
 theorem t12_v8_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_Gz cr (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_Gz cr a) (t12_v8_Gz cr b) := by
   apply t12_Vec8_ext
   · rfl
   · rfl
-  · exact t12_neg_add cr _ _
-  · exact t12_neg_add cr _ _
-  · exact t12_neg_add cr _ _
-  · exact t12_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · rfl
   · rfl
 
@@ -10007,10 +8537,10 @@ theorem t12_v8_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_
   apply t12_Vec8_ext
   · rfl
   · rfl
-  · exact (t12_mul_neg cr s a.v011).symm
-  · exact (t12_mul_neg cr s a.v010).symm
-  · exact (t12_mul_neg cr s a.v101).symm
-  · exact (t12_mul_neg cr s a.v100).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v011).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v010).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v101).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
   · rfl
   · rfl
 
@@ -10018,25 +8548,25 @@ theorem t12_v8_Gch_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R
     t12_v8_Gch cr (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_Gch cr a) (t12_v8_Gch cr b) := by
   apply t12_Vec8_ext
   · rfl
-  · exact t12_neg_add cr _ _
-  · exact t12_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · rfl
-  · exact t12_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · rfl
   · rfl
-  · exact t12_neg_add cr _ _
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
 theorem t12_v8_Gch_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_Vec8 R) :
     t12_v8_Gch cr (t12_v8_smul cr s a) = t12_v8_smul cr s (t12_v8_Gch cr a) := by
   apply t12_Vec8_ext
   · rfl
-  · exact (t12_mul_neg cr s a.v001).symm
-  · exact (t12_mul_neg cr s a.v010).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v001).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v010).symm
   · rfl
-  · exact (t12_mul_neg cr s a.v100).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
   · rfl
   · rfl
-  · exact (t12_mul_neg cr s a.v111).symm
+  · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v111).symm
 
 theorem t12_v8_H_neg {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v : t12_Vec8 R) :
     t12_v8_H cr tx ty tz (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_H cr tx ty tz v) := by
@@ -10065,13 +8595,13 @@ theorem t12_v8_Gch_anticomm_Gy {R : Type u} (cr : m177_CommRingCore R) (v : t12_
   · exact cr.neg_add_cancel v.v000
   · exact cr.add_neg_cancel v.v001
   · change cr.add (cr.neg (cr.neg v.v110)) (cr.neg v.v110) = cr.zero
-    rw [t12_neg_neg cr v.v110]; exact cr.add_neg_cancel v.v110
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110]; exact cr.add_neg_cancel v.v110
   · change cr.add (cr.neg v.v111) (cr.neg (cr.neg v.v111)) = cr.zero
-    rw [t12_neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111]; exact cr.neg_add_cancel v.v111
   · change cr.add (cr.neg v.v100) (cr.neg (cr.neg v.v100)) = cr.zero
-    rw [t12_neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
-    rw [t12_neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
 
 theorem t12_v8_Gch_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gch cr (t12_v8_Gz cr v)) (t12_v8_Gz cr (t12_v8_Gch cr v)) = t12_v8_zero cr := by
@@ -10079,13 +8609,13 @@ theorem t12_v8_Gch_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t12_
   · exact cr.add_neg_cancel v.v001
   · exact cr.neg_add_cancel v.v000
   · change cr.add (cr.neg (cr.neg v.v011)) (cr.neg v.v011) = cr.zero
-    rw [t12_neg_neg cr v.v011]; exact cr.add_neg_cancel v.v011
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v011]; exact cr.add_neg_cancel v.v011
   · change cr.add (cr.neg v.v010) (cr.neg (cr.neg v.v010)) = cr.zero
-    rw [t12_neg_neg cr v.v010]; exact cr.neg_add_cancel v.v010
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v010]; exact cr.neg_add_cancel v.v010
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
-    rw [t12_neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
   · change cr.add (cr.neg v.v100) (cr.neg (cr.neg v.v100)) = cr.zero
-    rw [t12_neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.neg_add_cancel v.v100
   · exact cr.add_neg_cancel v.v111
   · exact cr.neg_add_cancel v.v110
 
@@ -10506,59 +9036,33 @@ def t12_field_to_commRing {K : Type u} [NonOrderedField K] : m177_CommRingCore K
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
 
-private theorem t12_f_mul_zero {K : Type u} [NonOrderedField K] (a : K) :
-    a * NonOrderedField.zero = NonOrderedField.zero :=
-  t12_mul_zero t12_field_to_commRing a
 
-private theorem t12_f_zero_mul {K : Type u} [NonOrderedField K] (a : K) :
-    NonOrderedField.zero * a = NonOrderedField.zero :=
-  t12_zero_mul t12_field_to_commRing a
 
-private theorem t12_f_neg_zero {K : Type u} [NonOrderedField K] :
-    -(NonOrderedField.zero : K) = NonOrderedField.zero :=
-  t12_neg_zero t12_field_to_commRing
 
-private theorem t12_f_mul_div_cancel {K : Type u} [NonOrderedField K] {a b : K}
-    (hb : b ≠ NonOrderedField.zero) : b * (a / b) = a := by
-  calc
-    b * (a / b) = b * (a * NonOrderedField.inv b) := by rw [NonOrderedField.div_def a b]
-    _ = b * (NonOrderedField.inv b * a) := by rw [NonOrderedField.mul_comm a (NonOrderedField.inv b)]
-    _ = (b * NonOrderedField.inv b) * a := (NonOrderedField.mul_assoc b (NonOrderedField.inv b) a).symm
-    _ = NonOrderedField.one * a := by rw [NonOrderedField.mul_inv_cancel hb]
-    _ = a := NonOrderedField.one_mul a
 
-private theorem t12_f_mul_eq_zero_of_ne_zero {K : Type u} [NonOrderedField K] {a b : K}
-    (ha : a ≠ NonOrderedField.zero) (h : a * b = NonOrderedField.zero) :
-    b = NonOrderedField.zero := by
-  calc
-    b = NonOrderedField.one * b := (NonOrderedField.one_mul b).symm
-    _ = (NonOrderedField.inv a * a) * b := by rw [NonOrderedField.inv_mul_cancel ha]
-    _ = NonOrderedField.inv a * (a * b) := NonOrderedField.mul_assoc (NonOrderedField.inv a) a b
-    _ = NonOrderedField.inv a * NonOrderedField.zero := by rw [h]
-    _ = NonOrderedField.zero := t12_f_mul_zero (NonOrderedField.inv a)
 
 theorem t12_H4D_zero {K : Type u} [NonOrderedField K] (tw tx ty tz : K) :
     t12_H4D t12_field_to_commRing tw tx ty tz (t12_v16_zero t12_field_to_commRing)
     = t12_v16_zero t12_field_to_commRing := by
   have hneg : ∀ a : K, a * (-(NonOrderedField.zero : K)) = NonOrderedField.zero := fun a => by
-    rw [t12_f_neg_zero, t12_f_mul_zero]
+    rw [_root_.AxiomaticCircuits.shared_505_nof_neg_zero, show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero]
   have hsum : ∀ (a b c : K), a = NonOrderedField.zero → b = NonOrderedField.zero →
       c = NonOrderedField.zero → (a + b) + c = NonOrderedField.zero := by
     intro a b c ha hb hc; rw [ha, hb, hc, NonOrderedField.zero_add, NonOrderedField.zero_add]
   have hH0 : t12_v8_H t12_field_to_commRing tx ty tz (t12_v8_zero t12_field_to_commRing)
              = t12_v8_zero t12_field_to_commRing := by
     apply t12_Vec8_ext
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (t12_f_mul_zero ty) (t12_f_mul_zero tz)
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (t12_f_mul_zero ty) (t12_f_mul_zero tz)
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (t12_f_mul_zero ty) (hneg tz)
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (t12_f_mul_zero ty) (hneg tz)
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (hneg ty) (hneg tz)
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (hneg ty) (hneg tz)
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (hneg ty) (t12_f_mul_zero tz)
-    · exact hsum _ _ _ (t12_f_mul_zero tx) (hneg ty) (t12_f_mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (_root_.AxiomaticCircuits.mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (_root_.AxiomaticCircuits.mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (_root_.AxiomaticCircuits.mul_zero ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (hneg tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (_root_.AxiomaticCircuits.mul_zero tz)
+    · exact hsum _ _ _ (_root_.AxiomaticCircuits.mul_zero tx) (hneg ty) (_root_.AxiomaticCircuits.mul_zero tz)
   have hneg0 : t12_v8_neg (t12_field_to_commRing (K := K)) (t12_v8_zero (t12_field_to_commRing (K := K)))
                = t12_v8_zero (t12_field_to_commRing (K := K)) := by
-    apply t12_Vec8_ext <;> exact t12_neg_zero (t12_field_to_commRing (K := K))
+    apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero (t12_field_to_commRing (K := K))
   apply t12_Vec16_ext
   · change t12_v8_add t12_field_to_commRing
       (t12_v8_smul t12_field_to_commRing tw (t12_v8_zero t12_field_to_commRing))
@@ -10586,71 +9090,52 @@ theorem t12_bulk_no_zero_mode {K : Type u} [NonOrderedField K]
   have hw0 : v.w0 = t12_v8_zero t12_field_to_commRing := by
     have h := congrArg t12_Vec16.w0 hsq
     apply t12_Vec8_ext
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v000 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v001 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v010 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v011 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v100 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v101 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v110 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v111 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v000 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v001 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v010 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v011 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v100 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v101 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v110 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v111 h)
   have hw1 : v.w1 = t12_v8_zero t12_field_to_commRing := by
     have h := congrArg t12_Vec16.w1 hsq
     apply t12_Vec8_ext
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v000 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v001 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v010 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v011 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v100 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v101 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v110 h)
-    · exact t12_f_mul_eq_zero_of_ne_zero hgap (congrArg t12_Vec8.v111 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v000 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v001 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v010 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v011 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v100 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v101 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v110 h)
+    · exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left hgap (congrArg t12_Vec8.v111 h)
   exact t12_Vec16_ext hw0 hw1
-
-/-- Recursive field power for 4D open-boundary lattice coordinates `(h, i, j, k)`. -/
-def t12_pow {K : Type u} [NonOrderedField K] (r : K) : Nat → K
-  | 0 => NonOrderedField.one
-  | n + 1 => t12_pow r n * r
 
 /-- Exact 4D open-boundary hyper-corner amplitude:
     `ψ(h, i, j, k) = (-γ_w/λ_w)^h · (-γ_x/λ_x)^i · (-γ_y/λ_y)^j · (-γ_z/λ_z)^k`. -/
 def t12_hypercorner_amp {K : Type u} [NonOrderedField K]
     (gw gx gy gz lw lx ly lz : K) (h i j k : Nat) : K :=
-  ((t12_pow ((-gw) / lw) h * t12_pow ((-gx) / lx) i) * t12_pow ((-gy) / ly) j)
-  * t12_pow ((-gz) / lz) k
+  ((t02_pow ((-gw) / lw) h * t02_pow ((-gx) / lx) i) * t02_pow ((-gy) / ly) j)
+  * t02_pow ((-gz) / lz) k
 
-theorem t12_ssh_bond_zero {K : Type u} [NonOrderedField K]
-    (g l : K) (hl : l ≠ NonOrderedField.zero) (n : Nat) :
-    g * t12_pow ((-g) / l) n + l * t12_pow ((-g) / l) (n + 1) = NonOrderedField.zero := by
-  calc
-    g * t12_pow ((-g) / l) n + l * (t12_pow ((-g) / l) n * ((-g) / l))
-        = g * t12_pow ((-g) / l) n + (l * ((-g) / l)) * t12_pow ((-g) / l) n := by
-            rw [NonOrderedField.mul_comm (t12_pow ((-g) / l) n) ((-g) / l),
-                ← NonOrderedField.mul_assoc l ((-g) / l) (t12_pow ((-g) / l) n)]
-    _ = g * t12_pow ((-g) / l) n + (-g) * t12_pow ((-g) / l) n := by
-            rw [t12_f_mul_div_cancel hl]
-    _ = (g + (-g)) * t12_pow ((-g) / l) n :=
-            (NonOrderedField.right_distrib g (-g) (t12_pow ((-g) / l) n)).symm
-    _ = NonOrderedField.zero * t12_pow ((-g) / l) n := by
-            rw [NonOrderedField.add_neg_cancel g]
-    _ = NonOrderedField.zero := t12_f_zero_mul _
 
 theorem t12_hypercorner_factor_zero {K : Type u} [NonOrderedField K]
     (g l rest : K) (hl : l ≠ NonOrderedField.zero) (n : Nat) :
-    g * (t12_pow ((-g) / l) n * rest) + l * (t12_pow ((-g) / l) (n + 1) * rest)
+    g * (t02_pow ((-g) / l) n * rest) + l * (t02_pow ((-g) / l) (n + 1) * rest)
     = NonOrderedField.zero := by
   rw [← NonOrderedField.mul_assoc g, ← NonOrderedField.mul_assoc l,
-      ← NonOrderedField.right_distrib _ _ rest, t12_ssh_bond_zero g l hl n, t12_f_zero_mul rest]
+      ← NonOrderedField.right_distrib _ _ rest, _root_.AxiomaticCircuits.t02_ssh_bond_zero g l hl n,
+      (show ∀ x : K, NonOrderedField.zero * x = NonOrderedField.zero from _root_.AxiomaticCircuits.zero_mul) rest]
 
 theorem t12_hypercorner_wbond {K : Type u} [NonOrderedField K]
     (gw gx gy gz lw lx ly lz : K) (hlw : lw ≠ NonOrderedField.zero) (h i j k : Nat) :
     gw * t12_hypercorner_amp gw gx gy gz lw lx ly lz h i j k
     + lw * t12_hypercorner_amp gw gx gy gz lw lx ly lz (h + 1) i j k = NonOrderedField.zero := by
   unfold t12_hypercorner_amp
-  rw [NonOrderedField.mul_assoc (t12_pow ((-gw) / lw) h),
-      NonOrderedField.mul_assoc (t12_pow ((-gw) / lw) (h + 1)),
-      NonOrderedField.mul_assoc (t12_pow ((-gw) / lw) h),
-      NonOrderedField.mul_assoc (t12_pow ((-gw) / lw) (h + 1))]
+  rw [NonOrderedField.mul_assoc (t02_pow ((-gw) / lw) h),
+      NonOrderedField.mul_assoc (t02_pow ((-gw) / lw) (h + 1)),
+      NonOrderedField.mul_assoc (t02_pow ((-gw) / lw) h),
+      NonOrderedField.mul_assoc (t02_pow ((-gw) / lw) (h + 1))]
   exact t12_hypercorner_factor_zero gw lw _ hlw h
 
 theorem t12_hypercorner_xbond {K : Type u} [NonOrderedField K]
@@ -10658,12 +9143,12 @@ theorem t12_hypercorner_xbond {K : Type u} [NonOrderedField K]
     gx * t12_hypercorner_amp gw gx gy gz lw lx ly lz h i j k
     + lx * t12_hypercorner_amp gw gx gy gz lw lx ly lz h (i + 1) j k = NonOrderedField.zero := by
   unfold t12_hypercorner_amp
-  rw [NonOrderedField.mul_comm (t12_pow ((-gw) / lw) h) (t12_pow ((-gx) / lx) i),
-      NonOrderedField.mul_comm (t12_pow ((-gw) / lw) h) (t12_pow ((-gx) / lx) (i + 1)),
-      NonOrderedField.mul_assoc (t12_pow ((-gx) / lx) i),
-      NonOrderedField.mul_assoc (t12_pow ((-gx) / lx) (i + 1)),
-      NonOrderedField.mul_assoc (t12_pow ((-gx) / lx) i),
-      NonOrderedField.mul_assoc (t12_pow ((-gx) / lx) (i + 1))]
+  rw [NonOrderedField.mul_comm (t02_pow ((-gw) / lw) h) (t02_pow ((-gx) / lx) i),
+      NonOrderedField.mul_comm (t02_pow ((-gw) / lw) h) (t02_pow ((-gx) / lx) (i + 1)),
+      NonOrderedField.mul_assoc (t02_pow ((-gx) / lx) i),
+      NonOrderedField.mul_assoc (t02_pow ((-gx) / lx) (i + 1)),
+      NonOrderedField.mul_assoc (t02_pow ((-gx) / lx) i),
+      NonOrderedField.mul_assoc (t02_pow ((-gx) / lx) (i + 1))]
   exact t12_hypercorner_factor_zero gx lx _ hlx i
 
 theorem t12_hypercorner_ybond {K : Type u} [NonOrderedField K]
@@ -10671,11 +9156,11 @@ theorem t12_hypercorner_ybond {K : Type u} [NonOrderedField K]
     gy * t12_hypercorner_amp gw gx gy gz lw lx ly lz h i j k
     + ly * t12_hypercorner_amp gw gx gy gz lw lx ly lz h i (j + 1) k = NonOrderedField.zero := by
   unfold t12_hypercorner_amp
-  let pwx := t12_pow ((-gw) / lw) h * t12_pow ((-gx) / lx) i
-  rw [NonOrderedField.mul_comm pwx (t12_pow ((-gy) / ly) j),
-      NonOrderedField.mul_comm pwx (t12_pow ((-gy) / ly) (j + 1)),
-      NonOrderedField.mul_assoc (t12_pow ((-gy) / ly) j),
-      NonOrderedField.mul_assoc (t12_pow ((-gy) / ly) (j + 1))]
+  let pwx := t02_pow ((-gw) / lw) h * t02_pow ((-gx) / lx) i
+  rw [NonOrderedField.mul_comm pwx (t02_pow ((-gy) / ly) j),
+      NonOrderedField.mul_comm pwx (t02_pow ((-gy) / ly) (j + 1)),
+      NonOrderedField.mul_assoc (t02_pow ((-gy) / ly) j),
+      NonOrderedField.mul_assoc (t02_pow ((-gy) / ly) (j + 1))]
   exact t12_hypercorner_factor_zero gy ly _ hly j
 
 theorem t12_hypercorner_zbond {K : Type u} [NonOrderedField K]
@@ -10683,118 +9168,50 @@ theorem t12_hypercorner_zbond {K : Type u} [NonOrderedField K]
     gz * t12_hypercorner_amp gw gx gy gz lw lx ly lz h i j k
     + lz * t12_hypercorner_amp gw gx gy gz lw lx ly lz h i j (k + 1) = NonOrderedField.zero := by
   unfold t12_hypercorner_amp
-  let pwxy := (t12_pow ((-gw) / lw) h * t12_pow ((-gx) / lx) i) * t12_pow ((-gy) / ly) j
-  rw [NonOrderedField.mul_comm pwxy (t12_pow ((-gz) / lz) k),
-      NonOrderedField.mul_comm pwxy (t12_pow ((-gz) / lz) (k + 1))]
+  let pwxy := (t02_pow ((-gw) / lw) h * t02_pow ((-gx) / lx) i) * t02_pow ((-gy) / ly) j
+  rw [NonOrderedField.mul_comm pwxy (t02_pow ((-gz) / lz) k),
+      NonOrderedField.mul_comm pwxy (t02_pow ((-gz) / lz) (k + 1))]
   exact t12_hypercorner_factor_zero gz lz pwxy hlz k
 
 theorem t12_hypercorner_origin_nonzero {K : Type u} [NonOrderedField K]
     (gw gx gy gz lw lx ly lz : K) :
     t12_hypercorner_amp gw gx gy gz lw lx ly lz 0 0 0 0 ≠ NonOrderedField.zero := by
-  unfold t12_hypercorner_amp t12_pow
+  unfold t12_hypercorner_amp t02_pow
   rw [NonOrderedField.one_mul, NonOrderedField.one_mul, NonOrderedField.one_mul]
   exact fun h => NonOrderedField.zero_ne_one h.symm
 
 /-! ### Section 4: `GF(5)` 4D Tesseract Isotropic vs Resonant Hyper-Cone Oracle -/
 
-def t12_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b
-  | .z1, .z0 => .z1 | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z0 => .z2 | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z0 => .z3 | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z0 => .z4 | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t12_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def t12_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def t12_gf5_inv : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z1 | .z2 => .z3 | .z3 => .z2 | .z4 => .z4
-
-def t12_gf5_cr : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := t12_gf5_add
-  neg := t12_gf5_neg
-  sub := fun a b => t12_gf5_add a (t12_gf5_neg b)
-  mul := t12_gf5_mul
-  sub_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
-  zero_add := by intro a; cases a <;> rfl
-  add_zero := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := by intro a b; cases a <;> cases b <;> rfl
-  one_mul := by intro a; cases a <;> rfl
-  mul_one := by intro a; cases a <;> rfl
-  left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-
-local instance (priority := 10000) t12_gf5_field : NonOrderedField GF5 where
-  zero := .z0
-  one := .z1
-  add := t12_gf5_add
-  sub := fun a b => t12_gf5_add a (t12_gf5_neg b)
-  neg := t12_gf5_neg
-  mul := t12_gf5_mul
-  div := fun a b => t12_gf5_mul a (t12_gf5_inv b)
-  inv := t12_gf5_inv
-  zero_ne_one := by intro h; cases h
-  sub_def := fun _ _ => rfl
-  div_def := fun _ _ => rfl
-  add_assoc := t12_gf5_cr.add_assoc
-  add_comm := t12_gf5_cr.add_comm
-  zero_add := t12_gf5_cr.zero_add
-  add_zero := t12_gf5_cr.add_zero
-  neg_add_cancel := t12_gf5_cr.neg_add_cancel
-  add_neg_cancel := t12_gf5_cr.add_neg_cancel
-  mul_assoc := t12_gf5_cr.mul_assoc
-  mul_comm := t12_gf5_cr.mul_comm
-  one_mul := t12_gf5_cr.one_mul
-  mul_one := t12_gf5_cr.mul_one
-  mul_inv_cancel := by intro a ha; cases a with | z0 => exact (ha rfl).elim | _ => rfl
-  inv_mul_cancel := by intro a ha; cases a with | z0 => exact (ha rfl).elim | _ => rfl
-  left_distrib := t12_gf5_cr.left_distrib
-  right_distrib := t12_gf5_cr.right_distrib
-
 theorem t12_gf5_isotropic_1111_gap :
-    t12_gf5_add (t12_gf5_mul .z1 .z1)
-      (t12_gf5_add (t12_gf5_add (t12_gf5_mul .z1 .z1) (t12_gf5_mul .z1 .z1)) (t12_gf5_mul .z1 .z1))
+    GF5.add (GF5.mul .z1 .z1)
+      (GF5.add (GF5.add (GF5.mul .z1 .z1) (GF5.mul .z1 .z1)) (GF5.mul .z1 .z1))
     = .z4 := rfl
 
 theorem t12_gf5_hypercone_1122_gap :
-    t12_gf5_add (t12_gf5_mul .z1 .z1)
-      (t12_gf5_add (t12_gf5_add (t12_gf5_mul .z1 .z1) (t12_gf5_mul .z2 .z2)) (t12_gf5_mul .z2 .z2))
+    GF5.add (GF5.mul .z1 .z1)
+      (GF5.add (GF5.add (GF5.mul .z1 .z1) (GF5.mul .z2 .z2)) (GF5.mul .z2 .z2))
     = .z0 := rfl
 
 def t12_gf5_e0 : t12_Vec16 GF5 :=
-  ⟨⟨.z1, .z0, .z0, .z0, .z0, .z0, .z0, .z0⟩, t12_v8_zero t12_gf5_cr⟩
+  ⟨⟨.z1, .z0, .z0, .z0, .z0, .z0, .z0, .z0⟩, t12_v8_zero univGF5CommRingCore⟩
 
 def t12_gf5_null_mode_1122 : t12_Vec16 GF5 :=
-  t12_H4D t12_gf5_cr .z1 .z1 .z2 .z2 t12_gf5_e0
+  t12_H4D univGF5CommRingCore .z1 .z1 .z2 .z2 t12_gf5_e0
 
 theorem t12_gf5_null_mode_1122_nonzero :
-    t12_gf5_null_mode_1122 ≠ t12_v16_zero t12_gf5_cr := by
+    t12_gf5_null_mode_1122 ≠ t12_v16_zero univGF5CommRingCore := by
   intro h
   have h1 := congrArg (fun v => v.w1.v000) h
   cases h1
 
 theorem t12_gf5_null_mode_1122_annihilated :
-    t12_H4D t12_gf5_cr .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122
-    = t12_v16_zero t12_gf5_cr := by
-  have hcl := t12_H4D_clifford_sq t12_gf5_cr .z1 .z1 .z2 .z2 t12_gf5_e0
+    t12_H4D univGF5CommRingCore .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122
+    = t12_v16_zero univGF5CommRingCore := by
+  have hcl := t12_H4D_clifford_sq univGF5CommRingCore .z1 .z1 .z2 .z2 t12_gf5_e0
   calc
-    t12_H4D t12_gf5_cr .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122
-        = t12_v16_smul t12_gf5_cr .z0 t12_gf5_e0 := hcl
-    _ = t12_v16_zero t12_gf5_cr := by
+    t12_H4D univGF5CommRingCore .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122
+        = t12_v16_smul univGF5CommRingCore .z0 t12_gf5_e0 := hcl
+    _ = t12_v16_zero univGF5CommRingCore := by
           apply t12_Vec16_ext <;> apply t12_Vec8_ext <;> rfl
 
 theorem t12_gf5_isotropic_1111_no_zero_mode (v : t12_Vec16 GF5)
@@ -10818,237 +9235,42 @@ section M191_Track_13_t13_ndim_hypercube_complex_tropical_hodge
 section RingHelpers
 variable {R : Type u} (cr : m177_CommRingCore R)
 
-private theorem t13_r_add_left_cancel {a b c : R} (h : cr.add a b = cr.add a c) : b = c := by
-  have h1 : cr.add (cr.neg a) (cr.add a b) = cr.add (cr.neg a) (cr.add a c) :=
-    congrArg (cr.add (cr.neg a)) h
-  rw [← cr.add_assoc, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add, cr.zero_add] at h1
-  exact h1
 
-private theorem t13_r_neg_zero : cr.neg cr.zero = cr.zero := by
-  apply t13_r_add_left_cancel cr (a := cr.zero)
-  rw [cr.add_neg_cancel, cr.add_zero]
 
-private theorem t13_r_neg_neg (a : R) : cr.neg (cr.neg a) = a := by
-  apply t13_r_add_left_cancel cr (a := cr.neg a)
-  rw [cr.add_neg_cancel, cr.neg_add_cancel]
 
-private theorem t13_r_neg_add (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply t13_r_add_left_cancel cr (a := cr.add a b)
-  rw [cr.add_neg_cancel]
-  symm
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add (cr.add a b) (cr.add (cr.neg b) (cr.neg a)) := by rw [cr.add_comm (cr.neg a)]
-    _ = cr.add a (cr.add b (cr.add (cr.neg b) (cr.neg a))) := by rw [cr.add_assoc]
-    _ = cr.add a (cr.add (cr.add b (cr.neg b)) (cr.neg a)) := by rw [← cr.add_assoc b]
-    _ = cr.add a (cr.add cr.zero (cr.neg a)) := by rw [cr.add_neg_cancel]
-    _ = cr.add a (cr.neg a) := by rw [cr.zero_add]
-    _ = cr.zero := cr.add_neg_cancel a
 
-private theorem t13_r_sub_self (a : R) : cr.sub a a = cr.zero := by
-  rw [cr.sub_def, cr.add_neg_cancel]
 
-private theorem t13_r_neg_sub (a b : R) :
-    cr.neg (cr.sub a b) = cr.sub b a := by
-  rw [cr.sub_def, cr.sub_def, t13_r_neg_add, t13_r_neg_neg, cr.add_comm]
 
-private theorem t13_r_mul_zero (a : R) : cr.mul a cr.zero = cr.zero := by
-  apply t13_r_add_left_cancel cr (a := cr.mul a cr.zero)
-  rw [← cr.left_distrib, cr.add_zero, cr.add_zero]
 
-private theorem t13_r_zero_mul (a : R) : cr.mul cr.zero a = cr.zero := by
-  rw [cr.mul_comm, t13_r_mul_zero]
 
-private theorem t13_r_mul_neg (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply t13_r_add_left_cancel cr (a := cr.mul a b)
-  rw [← cr.left_distrib, cr.add_neg_cancel, t13_r_mul_zero, cr.add_neg_cancel]
 
-private theorem t13_r_neg_mul (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm, t13_r_mul_neg, cr.mul_comm]
 
-private theorem t13_r_mul_sub (a b c : R) :
-    cr.mul a (cr.sub b c) = cr.sub (cr.mul a b) (cr.mul a c) := by
-  rw [cr.sub_def, cr.sub_def, cr.left_distrib, t13_r_mul_neg]
 
-private theorem t13_r_sub_mul (a b c : R) :
-    cr.mul (cr.sub a b) c = cr.sub (cr.mul a c) (cr.mul b c) := by
-  rw [cr.sub_def, cr.sub_def, cr.right_distrib, t13_r_neg_mul]
 
-private theorem t13_r_add_swap (a b c d : R) :
-    cr.add (cr.add a b) (cr.add c d) = cr.add (cr.add a c) (cr.add b d) := by
-  calc
-    cr.add (cr.add a b) (cr.add c d)
-        = cr.add a (cr.add b (cr.add c d)) := by rw [cr.add_assoc]
-    _ = cr.add a (cr.add (cr.add b c) d) := by rw [← cr.add_assoc b c d]
-    _ = cr.add a (cr.add (cr.add c b) d) := by rw [cr.add_comm b c]
-    _ = cr.add a (cr.add c (cr.add b d)) := by rw [cr.add_assoc c b d]
-    _ = cr.add (cr.add a c) (cr.add b d) := by rw [← cr.add_assoc]
 
-private theorem t13_r_add_pair_cancel (a b : R) :
-    cr.add (cr.add a (cr.neg b)) (cr.add (cr.neg a) b) = cr.zero := by
-  rw [t13_r_add_swap, cr.add_neg_cancel, cr.neg_add_cancel, cr.zero_add]
 
-private theorem t13_r_add_pair_cancel' (a b : R) :
-    cr.add (cr.add (cr.neg a) b) (cr.add a (cr.neg b)) = cr.zero := by
-  rw [t13_r_add_swap, cr.neg_add_cancel, cr.add_neg_cancel, cr.zero_add]
 
-/-- Core cyclic regrouping lemma:
-    `((ya + za) + (zb + xb)) + (xc + yc) = ((ya + yc) + (za + zb)) + (xb + xc)`. -/
-private theorem t13_r_regroup3 (ya za zb xb xc yc : R) :
-    cr.add (cr.add (cr.add ya za) (cr.add zb xb)) (cr.add xc yc) =
-    cr.add (cr.add (cr.add ya yc) (cr.add za zb)) (cr.add xb xc) := by
-  calc
-    cr.add (cr.add (cr.add ya za) (cr.add zb xb)) (cr.add xc yc)
-        = cr.add (cr.add (cr.add ya zb) (cr.add za xb)) (cr.add xc yc) := by
-          rw [t13_r_add_swap cr ya za zb xb]
-    _ = cr.add (cr.add ya zb) (cr.add (cr.add za xb) (cr.add xc yc)) := by
-          rw [cr.add_assoc]
-    _ = cr.add (cr.add ya zb) (cr.add (cr.add za yc) (cr.add xc xb)) := by
-          rw [cr.add_comm xc yc, t13_r_add_swap cr za xb yc xc, cr.add_comm xb xc]
-    _ = cr.add (cr.add (cr.add ya zb) (cr.add za yc)) (cr.add xc xb) := by
-          rw [← cr.add_assoc]
-    _ = cr.add (cr.add (cr.add ya yc) (cr.add za zb)) (cr.add xc xb) := by
-          rw [cr.add_comm za yc, t13_r_add_swap cr ya zb yc za, cr.add_comm zb za]
-    _ = cr.add (cr.add (cr.add ya yc) (cr.add za zb)) (cr.add xb xc) := by
-          rw [cr.add_comm xc xb]
 
-private theorem t13_r_regroup3_pair (A B C D E F : R) :
-    cr.add (cr.add (cr.add A B) (cr.add C D)) (cr.add E F) =
-    cr.add (cr.add (cr.add A F) (cr.add B C)) (cr.add D E) :=
-  t13_r_regroup3 cr A B C D E F
 
-private theorem t13_r_telescoping4 (p0 p1 p2 p3 : R) :
-    cr.sub (cr.sub (cr.add (cr.sub p1 p0) (cr.sub p3 p1)) (cr.sub p3 p2)) (cr.sub p2 p0) =
-    cr.zero := by
-  rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def]
-  rw [t13_r_neg_add cr p3 (cr.neg p2), t13_r_neg_neg cr p2]
-  rw [t13_r_neg_add cr p2 (cr.neg p0), t13_r_neg_neg cr p0]
-  have hfirst :
-      cr.add (cr.add p1 (cr.neg p0)) (cr.add p3 (cr.neg p1)) =
-      cr.add (cr.neg p0) p3 := by
-    rw [cr.add_comm p3 (cr.neg p1), t13_r_add_swap, cr.add_neg_cancel, cr.zero_add]
-  rw [hfirst]
-  rw [cr.add_comm (cr.neg p3) p2, t13_r_add_swap cr (cr.neg p0) p3 p2 (cr.neg p3)]
-  rw [cr.add_neg_cancel, cr.add_zero, cr.add_comm (cr.neg p2) p0]
-  exact t13_r_add_pair_cancel' cr p0 p2
 
-private theorem t13_r_sub_4_expand (a b c d : R) :
-    cr.sub (cr.sub (cr.add a b) c) d =
-    cr.add (cr.add a b) (cr.add (cr.neg c) (cr.neg d)) := by
-  rw [cr.sub_def, cr.sub_def, cr.add_assoc]
 
-private theorem t13_r_face_diff (a b c d e f g h : R) :
-    cr.sub (cr.sub (cr.sub (cr.add a b) c) d) (cr.sub (cr.sub (cr.add e f) g) h) =
-    cr.add (cr.add (cr.add a (cr.neg e)) (cr.add b (cr.neg f)))
-           (cr.add (cr.add (cr.neg c) g) (cr.add (cr.neg d) h)) := by
-  rw [t13_r_sub_4_expand, t13_r_sub_4_expand, cr.sub_def]
-  rw [t13_r_neg_add, t13_r_neg_add, t13_r_neg_add, t13_r_neg_neg, t13_r_neg_neg]
-  rw [t13_r_add_swap cr (cr.add a b) (cr.add (cr.neg c) (cr.neg d))
-                   (cr.add (cr.neg e) (cr.neg f)) (cr.add g h)]
-  rw [t13_r_add_swap cr a b (cr.neg e) (cr.neg f)]
-  rw [t13_r_add_swap cr (cr.neg c) (cr.neg d) g h]
 
-private theorem t13_r_cycle4_cancel (a b c d : R) :
-    cr.add (cr.add (cr.add a (cr.neg b)) (cr.add (cr.neg c) d))
-           (cr.add (cr.add c (cr.neg d)) (cr.add (cr.neg a) b)) = cr.zero := by
-  rw [cr.add_comm (cr.add c (cr.neg d)) (cr.add (cr.neg a) b)]
-  rw [t13_r_add_swap cr (cr.add a (cr.neg b)) (cr.add (cr.neg c) d)
-                   (cr.add (cr.neg a) b) (cr.add c (cr.neg d))]
-  rw [t13_r_add_pair_cancel, t13_r_add_pair_cancel', cr.zero_add]
 
-private theorem t13_r_cycle4_cancel_alt (a b c d : R) :
-    cr.add (cr.add (cr.add a (cr.neg b)) (cr.add (cr.neg c) d))
-           (cr.add (cr.add b (cr.neg a)) (cr.add (cr.neg d) c)) = cr.zero := by
-  rw [t13_r_add_swap cr (cr.add a (cr.neg b)) (cr.add (cr.neg c) d)
-                   (cr.add b (cr.neg a)) (cr.add (cr.neg d) c)]
-  rw [cr.add_comm b (cr.neg a), cr.add_comm (cr.neg d) c]
-  rw [t13_r_add_pair_cancel, t13_r_add_pair_cancel', cr.zero_add]
 
-private theorem t13_r_add2_split2 (a0 b0 a1 b1 : R) :
-    cr.add (cr.add a0 b0) (cr.add a1 b1) =
-    cr.add (cr.add a0 a1) (cr.add b0 b1) :=
-  t13_r_add_swap cr a0 b0 a1 b1
 
-private theorem t13_r_add4_sum2 (a0 b0 a1 b1 a2 b2 a3 b3 : R) :
-    cr.add (cr.add (cr.add a0 b0) (cr.add a1 b1))
-           (cr.add (cr.add a2 b2) (cr.add a3 b3)) =
-    cr.add (cr.add (cr.add a0 a1) (cr.add a2 a3))
-           (cr.add (cr.add b0 b1) (cr.add b2 b3)) := by
-  rw [t13_r_add_swap cr a0 b0 a1 b1]
-  rw [t13_r_add_swap cr a2 b2 a3 b3]
-  rw [t13_r_add_swap cr (cr.add a0 a1) (cr.add b0 b1) (cr.add a2 a3) (cr.add b2 b3)]
 
-private theorem t13_r_add4_sum3 (a0 b0 c0 a1 b1 c1 a2 b2 c2 a3 b3 c3 : R) :
-    cr.add (cr.add (cr.add (cr.add a0 b0) c0) (cr.add (cr.add a1 b1) c1))
-           (cr.add (cr.add (cr.add a2 b2) c2) (cr.add (cr.add a3 b3) c3)) =
-    cr.add
-      (cr.add (cr.add (cr.add a0 a1) (cr.add a2 a3))
-              (cr.add (cr.add b0 b1) (cr.add b2 b3)))
-      (cr.add (cr.add c0 c1) (cr.add c2 c3)) := by
-  rw [t13_r_add4_sum2 cr (cr.add a0 b0) c0 (cr.add a1 b1) c1 (cr.add a2 b2) c2 (cr.add a3 b3) c3]
-  rw [t13_r_add4_sum2 cr a0 b0 a1 b1 a2 b2 a3 b3]
 
-private theorem t13_r_add_pair_perm (a0 a1 b0 b1 : R) :
-    cr.add (cr.add a0 b0) (cr.add b1 a1) = cr.add (cr.add a0 a1) (cr.add b0 b1) := by
-  rw [cr.add_comm b1 a1, t13_r_add_swap]
 
-private theorem t13_r_mul_sub_expand (a b c : R) :
-    cr.mul (cr.sub a b) c = cr.add (cr.mul a c) (cr.neg (cr.mul b c)) := by
-  rw [t13_r_sub_mul, cr.sub_def]
 
-private theorem t13_r_mul_add_neg (a b c : R) :
-    cr.mul a (cr.add b (cr.neg c)) = cr.add (cr.mul a b) (cr.neg (cr.mul a c)) := by
-  rw [cr.left_distrib, t13_r_mul_neg]
 
-private theorem t13_r_mul_neg_add (a b c : R) :
-    cr.mul a (cr.neg (cr.add b c)) = cr.add (cr.neg (cr.mul a b)) (cr.neg (cr.mul a c)) := by
-  rw [t13_r_mul_neg, cr.left_distrib, t13_r_neg_add]
 
-private theorem t13_r_mul_neg_sum3 (a b c d : R) :
-    cr.mul a (cr.neg (cr.add (cr.add b c) d)) =
-    cr.add (cr.add (cr.neg (cr.mul a b)) (cr.neg (cr.mul a c))) (cr.neg (cr.mul a d)) := by
-  rw [t13_r_mul_neg, cr.left_distrib, cr.left_distrib, t13_r_neg_add, t13_r_neg_add]
 
-private theorem t13_r_mul_sub_add (a b c d : R) :
-    cr.mul a (cr.sub b (cr.add c d)) =
-    cr.add (cr.add (cr.mul a b) (cr.neg (cr.mul a c))) (cr.neg (cr.mul a d)) := by
-  rw [cr.sub_def, cr.left_distrib, t13_r_mul_neg_add, ← cr.add_assoc]
 
-private theorem t13_r_mul_add_sub (a b c d : R) :
-    cr.mul a (cr.sub (cr.add b c) d) =
-    cr.add (cr.add (cr.mul a b) (cr.mul a c)) (cr.neg (cr.mul a d)) := by
-  rw [cr.sub_def, cr.left_distrib, cr.left_distrib, t13_r_mul_neg]
 
-private theorem t13_r_mul_add_add (a b c d : R) :
-    cr.mul a (cr.add (cr.add b c) d) =
-    cr.add (cr.add (cr.mul a b) (cr.mul a c)) (cr.mul a d) := by
-  rw [cr.left_distrib, cr.left_distrib]
 
-private theorem t13_r_sum_edge_x_split
-    (a0 b0 c0 d0 e0 f0 g0 h0 : R) :
-    cr.add (cr.add (cr.add a0 b0) (cr.add c0 d0))
-           (cr.add (cr.add e0 f0) (cr.add g0 h0)) =
-    cr.add (cr.add (cr.add a0 e0) (cr.add c0 g0))
-           (cr.add (cr.add b0 f0) (cr.add d0 h0)) := by
-  rw [t13_r_add_swap cr (cr.add a0 b0) (cr.add c0 d0) (cr.add e0 f0) (cr.add g0 h0)]
-  rw [t13_r_add_swap cr a0 b0 e0 f0]
-  rw [t13_r_add_swap cr c0 d0 g0 h0]
-  rw [t13_r_add_swap cr (cr.add a0 e0) (cr.add b0 f0) (cr.add c0 g0) (cr.add d0 h0)]
 
-private theorem t13_r_neg_add_cancel_right (a b : R) :
-    cr.add (cr.add a b) (cr.neg b) = a := by
-  rw [cr.add_assoc, cr.add_neg_cancel, cr.add_zero]
 
-private theorem t13_r_add_neg_cancel_left (a b : R) :
-    cr.add (cr.neg a) (cr.add a b) = b := by
-  rw [← cr.add_assoc, cr.neg_add_cancel, cr.zero_add]
 
-private theorem t13_r_add_zero_pair (a b : R) (ha : a = cr.zero) (hb : b = cr.zero) :
-    cr.add a b = cr.zero := by
-  rw [ha, hb, cr.zero_add]
 
 end RingHelpers
 
@@ -11143,20 +9365,18 @@ def t13_r_Cube_d1 {R : Type u} (cr : m177_CommRingCore R) (A : t13_r_CubeC1 R) :
 def t13_r_Cube_d2 {R : Type u} (cr : m177_CommRingCore R) (F : t13_r_CubeC2 R) : t13_r_CubeC3 R :=
   { w := cr.add (cr.add (cr.sub F.fx1 F.fx0) (cr.sub F.fy1 F.fy0)) (cr.sub F.fz1 F.fz0) }
 
-/-- Euler characteristic of the 3D unit cube: `V - E + F - W = 8 - 12 + 6 - 1 = 1`. -/
-private theorem t13_r_Cube_euler_char : (8 : Int) - 12 + 6 - 1 = 1 := rfl
 
 /-- Theorem 1a: Exact 3D discrete curl-of-gradient vanishes on all 6 faces (`d₁(d₀ φ) = 0`). -/
 theorem t13_r_Cube_d1_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t13_r_CubeC0 R) :
     t13_r_Cube_d1 cr (t13_r_Cube_d0 cr φ) = t13_r_CubeC2_zero cr := by
   unfold t13_r_Cube_d1 t13_r_Cube_d0 t13_r_CubeC2_zero
   congr 1
-  · exact t13_r_telescoping4 cr φ.v000 φ.v010 φ.v001 φ.v011
-  · exact t13_r_telescoping4 cr φ.v100 φ.v110 φ.v101 φ.v111
-  · exact t13_r_telescoping4 cr φ.v000 φ.v001 φ.v100 φ.v101
-  · exact t13_r_telescoping4 cr φ.v010 φ.v011 φ.v110 φ.v111
-  · exact t13_r_telescoping4 cr φ.v000 φ.v100 φ.v010 φ.v110
-  · exact t13_r_telescoping4 cr φ.v001 φ.v101 φ.v011 φ.v111
+  · exact t03_telescoping4 cr φ.v000 φ.v010 φ.v001 φ.v011
+  · exact t03_telescoping4 cr φ.v100 φ.v110 φ.v101 φ.v111
+  · exact t03_telescoping4 cr φ.v000 φ.v001 φ.v100 φ.v101
+  · exact t03_telescoping4 cr φ.v010 φ.v011 φ.v110 φ.v111
+  · exact t03_telescoping4 cr φ.v000 φ.v100 φ.v010 φ.v110
+  · exact t03_telescoping4 cr φ.v001 φ.v101 φ.v011 φ.v111
 
 /-- Theorem 1b: Exact 3D discrete div-of-curl vanishes across all 12 shared edges
     (`d₂(d₁ A) = 0`, no magnetic monopoles for any vector potential 1-cochain `A`). -/
@@ -11164,43 +9384,43 @@ theorem t13_r_Cube_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t13_r
     t13_r_Cube_d2 cr (t13_r_Cube_d1 cr A) = t13_r_CubeC3_zero cr := by
   unfold t13_r_Cube_d2 t13_r_Cube_d1 t13_r_CubeC3_zero
   congr 1
-  rw [t13_r_face_diff cr A.ey10 A.ez11 A.ey11 A.ez10 A.ey00 A.ez01 A.ey01 A.ez00]
-  rw [t13_r_face_diff cr A.ez01 A.ex11 A.ez11 A.ex10 A.ez00 A.ex01 A.ez10 A.ex00]
-  rw [t13_r_face_diff cr A.ex01 A.ey11 A.ex11 A.ey01 A.ex00 A.ey10 A.ex10 A.ey00]
-  rw [t13_r_add_swap cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add A.ez11 (cr.neg A.ez01))]
-  rw [t13_r_add_swap cr (cr.add A.ez01 (cr.neg A.ez00)) (cr.add A.ex11 (cr.neg A.ex01))]
-  rw [t13_r_add_swap cr (cr.add A.ex01 (cr.neg A.ex00)) (cr.add A.ey11 (cr.neg A.ey10))]
-  rw [t13_r_regroup3 cr]
+  rw [t03_face_diff cr A.ey10 A.ez11 A.ey11 A.ez10 A.ey00 A.ez01 A.ey01 A.ez00]
+  rw [t03_face_diff cr A.ez01 A.ex11 A.ez11 A.ex10 A.ez00 A.ex01 A.ez10 A.ex00]
+  rw [t03_face_diff cr A.ex01 A.ey11 A.ex11 A.ey01 A.ex00 A.ey10 A.ex10 A.ey00]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add A.ez11 (cr.neg A.ez01))]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ez01 (cr.neg A.ez00)) (cr.add A.ex11 (cr.neg A.ex01))]
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ex01 (cr.neg A.ex00)) (cr.add A.ey11 (cr.neg A.ey10))]
+  rw [t03_regroup3 cr]
   have hY :
       cr.add (cr.add (cr.add A.ey10 (cr.neg A.ey00)) (cr.add (cr.neg A.ey11) A.ey01))
              (cr.add (cr.add A.ey11 (cr.neg A.ey10)) (cr.add (cr.neg A.ey01) A.ey00)) = cr.zero := by
-    rw [t13_r_add_swap cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add (cr.neg A.ey11) A.ey01)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ey10 (cr.neg A.ey00)) (cr.add (cr.neg A.ey11) A.ey01)
                      (cr.add A.ey11 (cr.neg A.ey10)) (cr.add (cr.neg A.ey01) A.ey00)]
     rw [cr.add_comm A.ey11 (cr.neg A.ey10), cr.add_comm (cr.neg A.ey01) A.ey00]
-    rw [t13_r_add_swap cr A.ey10 (cr.neg A.ey00) (cr.neg A.ey10) A.ey11]
-    rw [t13_r_add_swap cr (cr.neg A.ey11) A.ey01 A.ey00 (cr.neg A.ey01)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr A.ey10 (cr.neg A.ey00) (cr.neg A.ey10) A.ey11]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg A.ey11) A.ey01 A.ey00 (cr.neg A.ey01)]
     rw [cr.add_neg_cancel, cr.zero_add, cr.add_neg_cancel, cr.add_zero]
     rw [cr.add_comm (cr.neg A.ey00) A.ey11]
-    exact t13_r_add_pair_cancel cr A.ey11 A.ey00
+    exact t03_add_pair_cancel cr A.ey11 A.ey00
   have hZ :
       cr.add (cr.add (cr.add A.ez11 (cr.neg A.ez01)) (cr.add (cr.neg A.ez10) A.ez00))
              (cr.add (cr.add A.ez01 (cr.neg A.ez00)) (cr.add (cr.neg A.ez11) A.ez10)) = cr.zero := by
-    rw [t13_r_add_swap cr (cr.add A.ez11 (cr.neg A.ez01)) (cr.add (cr.neg A.ez10) A.ez00)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ez11 (cr.neg A.ez01)) (cr.add (cr.neg A.ez10) A.ez00)
                      (cr.add A.ez01 (cr.neg A.ez00)) (cr.add (cr.neg A.ez11) A.ez10)]
-    rw [cr.add_comm A.ez01 (cr.neg A.ez00), t13_r_add_swap cr A.ez11 (cr.neg A.ez01) (cr.neg A.ez00) A.ez01]
-    rw [cr.add_comm (cr.neg A.ez11) A.ez10, t13_r_add_swap cr (cr.neg A.ez10) A.ez00 A.ez10 (cr.neg A.ez11)]
+    rw [cr.add_comm A.ez01 (cr.neg A.ez00), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr A.ez11 (cr.neg A.ez01) (cr.neg A.ez00) A.ez01]
+    rw [cr.add_comm (cr.neg A.ez11) A.ez10, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg A.ez10) A.ez00 A.ez10 (cr.neg A.ez11)]
     rw [cr.neg_add_cancel, cr.add_zero, cr.neg_add_cancel, cr.zero_add, cr.add_comm A.ez00 (cr.neg A.ez11)]
-    exact t13_r_add_pair_cancel cr A.ez11 A.ez00
+    exact t03_add_pair_cancel cr A.ez11 A.ez00
 
   have hX :
       cr.add (cr.add (cr.add A.ex11 (cr.neg A.ex01)) (cr.add (cr.neg A.ex10) A.ex00))
              (cr.add (cr.add A.ex01 (cr.neg A.ex00)) (cr.add (cr.neg A.ex11) A.ex10)) = cr.zero := by
-    rw [t13_r_add_swap cr (cr.add A.ex11 (cr.neg A.ex01)) (cr.add (cr.neg A.ex10) A.ex00)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add A.ex11 (cr.neg A.ex01)) (cr.add (cr.neg A.ex10) A.ex00)
                      (cr.add A.ex01 (cr.neg A.ex00)) (cr.add (cr.neg A.ex11) A.ex10)]
-    rw [cr.add_comm A.ex01 (cr.neg A.ex00), t13_r_add_swap cr A.ex11 (cr.neg A.ex01) (cr.neg A.ex00) A.ex01]
-    rw [cr.add_comm (cr.neg A.ex11) A.ex10, t13_r_add_swap cr (cr.neg A.ex10) A.ex00 A.ex10 (cr.neg A.ex11)]
+    rw [cr.add_comm A.ex01 (cr.neg A.ex00), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr A.ex11 (cr.neg A.ex01) (cr.neg A.ex00) A.ex01]
+    rw [cr.add_comm (cr.neg A.ex11) A.ex10, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg A.ex10) A.ex00 A.ex10 (cr.neg A.ex11)]
     rw [cr.neg_add_cancel, cr.add_zero, cr.neg_add_cancel, cr.zero_add, cr.add_comm A.ex00 (cr.neg A.ex11)]
-    exact t13_r_add_pair_cancel cr A.ex11 A.ex00
+    exact t03_add_pair_cancel cr A.ex11 A.ex00
 
   rw [hY, hZ, hX, cr.zero_add, cr.zero_add]
 
@@ -11285,76 +9505,76 @@ theorem t13_r_Cube_b1_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t13_r
   · -- v000: -((fz0 - fy0) + (fx0 - fz0) + (fy0 - fx0)) = 0
     have h : cr.add (cr.add (cr.sub F.fz0 F.fy0) (cr.sub F.fx0 F.fz0)) (cr.sub F.fy0 F.fx0) = cr.zero := by
       rw [cr.sub_def, cr.sub_def, cr.sub_def]
-      rw [cr.add_comm F.fx0 (cr.neg F.fz0), t13_r_add_swap cr F.fz0 (cr.neg F.fy0) (cr.neg F.fz0) F.fx0]
+      rw [cr.add_comm F.fx0 (cr.neg F.fz0), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fz0 (cr.neg F.fy0) (cr.neg F.fz0) F.fx0]
       rw [cr.add_neg_cancel, cr.zero_add, cr.add_comm (cr.neg F.fy0) F.fx0, cr.add_comm F.fy0 (cr.neg F.fx0)]
-      exact t13_r_add_pair_cancel cr F.fx0 F.fy0
-    rw [h, t13_r_neg_zero]
+      exact t03_add_pair_cancel cr F.fx0 F.fy0
+    rw [h, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   · -- v100: (fz0 - fy0) - ((fx1 + fz0) + -(fx1 + fy0)) = 0
     change cr.sub (cr.sub F.fz0 F.fy0) (cr.add (cr.add F.fx1 F.fz0) (cr.neg (cr.add F.fx1 F.fy0))) = cr.zero
-    rw [cr.sub_def, cr.sub_def, t13_r_neg_add, t13_r_neg_neg, t13_r_neg_add]
-    rw [t13_r_add_swap cr F.fz0 (cr.neg F.fy0) (cr.add (cr.neg F.fx1) (cr.neg F.fz0)) (cr.add F.fx1 F.fy0)]
+    rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fz0 (cr.neg F.fy0) (cr.add (cr.neg F.fx1) (cr.neg F.fz0)) (cr.add F.fx1 F.fy0)]
     rw [cr.add_comm (cr.neg F.fx1) (cr.neg F.fz0), cr.add_comm F.fx1 F.fy0]
     rw [← cr.add_assoc F.fz0 (cr.neg F.fz0), cr.add_neg_cancel, cr.zero_add]
     rw [← cr.add_assoc (cr.neg F.fy0) F.fy0, cr.neg_add_cancel, cr.zero_add]
     exact cr.neg_add_cancel F.fx1
   · -- v010: (fx0 - fz0) - (-(fz0 + fy1) + (fx0 + fy1)) = 0
     change cr.sub (cr.sub F.fx0 F.fz0) (cr.add (cr.neg (cr.add F.fz0 F.fy1)) (cr.add F.fx0 F.fy1)) = cr.zero
-    rw [cr.sub_def, cr.sub_def, t13_r_neg_add, t13_r_neg_neg, t13_r_neg_add]
+    rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
     rw [cr.add_comm (cr.add F.fz0 F.fy1) (cr.add (cr.neg F.fx0) (cr.neg F.fy1))]
-    rw [t13_r_add_swap cr F.fx0 (cr.neg F.fz0) (cr.add (cr.neg F.fx0) (cr.neg F.fy1)) (cr.add F.fz0 F.fy1)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fx0 (cr.neg F.fz0) (cr.add (cr.neg F.fx0) (cr.neg F.fy1)) (cr.add F.fz0 F.fy1)]
     rw [← cr.add_assoc F.fx0 (cr.neg F.fx0), cr.add_neg_cancel, cr.zero_add]
     rw [← cr.add_assoc (cr.neg F.fz0) F.fz0, cr.neg_add_cancel, cr.zero_add]
     exact cr.neg_add_cancel F.fy1
   · -- v110: (-(fz0 + fy1) + (fx1 + fz0)) - (fx1 - fy1) = 0
     change cr.sub (cr.add (cr.neg (cr.add F.fz0 F.fy1)) (cr.add F.fx1 F.fz0)) (cr.sub F.fx1 F.fy1) = cr.zero
-    rw [cr.sub_def, t13_r_neg_add, t13_r_neg_sub, cr.sub_def]
-    rw [cr.add_comm F.fx1 F.fz0, t13_r_add_swap cr (cr.neg F.fz0) (cr.neg F.fy1) F.fz0 F.fx1]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_neg_sub, cr.sub_def]
+    rw [cr.add_comm F.fx1 F.fz0, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg F.fz0) (cr.neg F.fy1) F.fz0 F.fx1]
     rw [cr.neg_add_cancel, cr.zero_add, cr.add_comm (cr.neg F.fy1) F.fx1, cr.add_comm F.fy1 (cr.neg F.fx1)]
-    exact t13_r_add_pair_cancel cr F.fx1 F.fy1
+    exact t03_add_pair_cancel cr F.fx1 F.fy1
   · -- v001: (fy0 - fx0) - ((fz1 + fy0) + -(fx0 + fz1)) = 0
     change cr.sub (cr.sub F.fy0 F.fx0) (cr.add (cr.add F.fz1 F.fy0) (cr.neg (cr.add F.fx0 F.fz1))) = cr.zero
-    rw [cr.sub_def, cr.sub_def, t13_r_neg_add, t13_r_neg_neg, t13_r_neg_add]
+    rw [cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
     rw [cr.add_comm (cr.neg F.fz1) (cr.neg F.fy0), cr.add_comm F.fx0 F.fz1]
-    rw [t13_r_add_swap cr F.fy0 (cr.neg F.fx0) (cr.add (cr.neg F.fy0) (cr.neg F.fz1)) (cr.add F.fz1 F.fx0)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fy0 (cr.neg F.fx0) (cr.add (cr.neg F.fy0) (cr.neg F.fz1)) (cr.add F.fz1 F.fx0)]
     rw [← cr.add_assoc F.fy0 (cr.neg F.fy0), cr.add_neg_cancel, cr.zero_add]
     rw [cr.add_comm F.fz1 F.fx0, ← cr.add_assoc (cr.neg F.fx0) F.fx0, cr.neg_add_cancel, cr.zero_add]
     exact cr.neg_add_cancel F.fz1
   · -- v101: ((fz1 + fy0) + -(fx1 + fy0)) - (fz1 - fx1) = 0
     change cr.sub (cr.add (cr.add F.fz1 F.fy0) (cr.neg (cr.add F.fx1 F.fy0))) (cr.sub F.fz1 F.fx1) = cr.zero
-    rw [cr.sub_def, t13_r_neg_add, t13_r_neg_sub, cr.sub_def]
-    rw [t13_r_add_swap cr F.fz1 F.fy0 (cr.neg F.fx1) (cr.neg F.fy0)]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_neg_sub, cr.sub_def]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fz1 F.fy0 (cr.neg F.fx1) (cr.neg F.fy0)]
     rw [cr.add_neg_cancel, cr.add_zero, cr.add_comm F.fx1 (cr.neg F.fz1)]
-    exact t13_r_add_pair_cancel cr F.fz1 F.fx1
+    exact t03_add_pair_cancel cr F.fz1 F.fx1
   · -- v011: (-(fx0 + fz1) + (fx0 + fy1)) - (fy1 - fz1) = 0
     change cr.sub (cr.add (cr.neg (cr.add F.fx0 F.fz1)) (cr.add F.fx0 F.fy1)) (cr.sub F.fy1 F.fz1) = cr.zero
-    rw [cr.sub_def, t13_r_neg_add, t13_r_neg_sub, cr.sub_def]
-    rw [t13_r_add_swap cr (cr.neg F.fx0) (cr.neg F.fz1) F.fx0 F.fy1]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_neg_sub, cr.sub_def]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg F.fx0) (cr.neg F.fz1) F.fx0 F.fy1]
     rw [cr.neg_add_cancel, cr.zero_add]
-    exact t13_r_add_pair_cancel' cr F.fz1 F.fy1
+    exact t03_add_pair_cancel' cr F.fz1 F.fy1
   · -- v111: (fy1 - fz1) + (fz1 - fx1) + (fx1 - fy1) = 0
     change cr.add (cr.add (cr.sub F.fy1 F.fz1) (cr.sub F.fz1 F.fx1)) (cr.sub F.fx1 F.fy1) = cr.zero
     rw [cr.sub_def, cr.sub_def, cr.sub_def]
-    rw [cr.add_comm F.fz1 (cr.neg F.fx1), t13_r_add_swap cr F.fy1 (cr.neg F.fz1) (cr.neg F.fx1) F.fz1]
+    rw [cr.add_comm F.fz1 (cr.neg F.fx1), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr F.fy1 (cr.neg F.fz1) (cr.neg F.fx1) F.fz1]
     rw [cr.neg_add_cancel, cr.add_zero, cr.add_comm F.fx1 (cr.neg F.fy1)]
-    exact t13_r_add_pair_cancel cr F.fy1 F.fx1
+    exact t03_add_pair_cancel cr F.fy1 F.fx1
 
 /-- Theorem 2b: Boundary nilpotency `∂₂(∂₃ ρ) = 0`. -/
 theorem t13_r_Cube_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t13_r_CubeC3 R) :
     t13_r_Cube_b2 cr (t13_r_Cube_b3 cr ρ) = t13_r_CubeC1_zero cr := by
   unfold t13_r_Cube_b2 t13_r_Cube_b3 t13_r_CubeC1_zero
   congr 1
-  · exact t13_r_sub_self cr (cr.neg ρ.w)
-  · rw [cr.neg_add_cancel, t13_r_neg_zero]
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.neg ρ.w)
+  · rw [cr.neg_add_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   · exact cr.add_neg_cancel ρ.w
-  · exact t13_r_sub_self cr ρ.w
-  · exact t13_r_sub_self cr (cr.neg ρ.w)
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.neg ρ.w)
   · exact cr.add_neg_cancel ρ.w
-  · rw [cr.neg_add_cancel, t13_r_neg_zero]
-  · exact t13_r_sub_self cr ρ.w
-  · exact t13_r_sub_self cr (cr.neg ρ.w)
-  · rw [cr.add_neg_cancel, t13_r_neg_zero]
+  · rw [cr.neg_add_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.neg ρ.w)
+  · rw [cr.add_neg_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   · exact cr.neg_add_cancel ρ.w
-  · exact t13_r_sub_self cr ρ.w
+  · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
 
 /-- Theorem 2c: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₂ B, ρ⟩₃ = ⟨B, ∂₃ ρ⟩₂`. -/
 theorem t13_r_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
@@ -11363,9 +9583,9 @@ theorem t13_r_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
     t13_r_Cube_inner2 cr B (t13_r_Cube_b3 cr ρ) := by
   unfold t13_r_Cube_inner3 t13_r_Cube_inner2 t13_r_Cube_d2 t13_r_Cube_b3
   rw [cr.right_distrib, cr.right_distrib]
-  rw [t13_r_sub_mul, t13_r_sub_mul, t13_r_sub_mul]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul]
   rw [cr.sub_def, cr.sub_def, cr.sub_def]
-  rw [t13_r_mul_neg, t13_r_mul_neg, t13_r_mul_neg]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg]
   rw [cr.add_comm (cr.mul B.fx1 ρ.w) (cr.neg (cr.mul B.fx0 ρ.w))]
   rw [cr.add_comm (cr.mul B.fy1 ρ.w) (cr.neg (cr.mul B.fy0 ρ.w))]
   rw [cr.add_comm (cr.mul B.fz1 ρ.w) (cr.neg (cr.mul B.fz0 ρ.w))]
@@ -11377,12 +9597,12 @@ theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
     t13_r_Cube_inner0 cr φ (t13_r_Cube_b1 cr J) := by
   unfold t13_r_Cube_inner1 t13_r_Cube_inner0 t13_r_Cube_d0 t13_r_Cube_b1
   -- Expand LHS edge differences
-  rw [t13_r_mul_sub_expand, t13_r_mul_sub_expand, t13_r_mul_sub_expand, t13_r_mul_sub_expand,
-      t13_r_mul_sub_expand, t13_r_mul_sub_expand, t13_r_mul_sub_expand, t13_r_mul_sub_expand,
-      t13_r_mul_sub_expand, t13_r_mul_sub_expand, t13_r_mul_sub_expand, t13_r_mul_sub_expand]
+  rw [t03_mul_sub_expand, t03_mul_sub_expand, t03_mul_sub_expand, t03_mul_sub_expand,
+      t03_mul_sub_expand, t03_mul_sub_expand, t03_mul_sub_expand, t03_mul_sub_expand,
+      t03_mul_sub_expand, t03_mul_sub_expand, t03_mul_sub_expand, t03_mul_sub_expand]
   -- Expand RHS vertex distributions into `(x_v + y_v) + z_v`
-  rw [t13_r_mul_neg_sum3, t13_r_mul_sub_add, t13_r_mul_sub_add, t13_r_mul_add_sub,
-      t13_r_mul_sub_add, t13_r_mul_add_sub, t13_r_mul_add_sub, t13_r_mul_add_add]
+  rw [t03_mul_neg_sum3, t03_mul_sub_add, t03_mul_sub_add, t03_mul_add_sub,
+      t03_mul_sub_add, t03_mul_add_sub, t03_mul_add_sub, t03_mul_add_add]
   -- Group RHS by `(x, y, z)` using `t13_r_add4_sum3`!
   -- Actually swap the two tiny vertices `v001` and `v011` into `(x + y) + z` order directly:
   have hv010 :
@@ -11414,18 +9634,18 @@ theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
     rw [cr.add_comm (cr.mul φ.v010 J.ey00)]
   rw [hv010, hv001, hv101, hv011]
   -- Apply `t13_r_add4_sum3` on bottom face (z=0) and top face (z=1)!
-  rw [t13_r_add4_sum3 cr
+  rw [t03_add4_sum3 cr
         (cr.neg (cr.mul φ.v000 J.ex00)) (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v000 J.ez00))
         (cr.mul φ.v100 J.ex00) (cr.neg (cr.mul φ.v100 J.ey10)) (cr.neg (cr.mul φ.v100 J.ez10))
         (cr.neg (cr.mul φ.v010 J.ex10)) (cr.mul φ.v010 J.ey00) (cr.neg (cr.mul φ.v010 J.ez01))
         (cr.mul φ.v110 J.ex10) (cr.mul φ.v110 J.ey10) (cr.neg (cr.mul φ.v110 J.ez11))]
-  rw [t13_r_add4_sum3 cr
+  rw [t03_add4_sum3 cr
         (cr.neg (cr.mul φ.v001 J.ex01)) (cr.neg (cr.mul φ.v001 J.ey01)) (cr.mul φ.v001 J.ez00)
         (cr.mul φ.v101 J.ex01) (cr.neg (cr.mul φ.v101 J.ey11)) (cr.mul φ.v101 J.ez10)
         (cr.neg (cr.mul φ.v011 J.ex11)) (cr.mul φ.v011 J.ey01) (cr.mul φ.v011 J.ez01)
         (cr.mul φ.v111 J.ex11) (cr.mul φ.v111 J.ey11) (cr.mul φ.v111 J.ez11)]
   -- Combine z=0 and z=1 into `(X + Y) + Z`!
-  rw [t13_r_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ex00)) (cr.mul φ.v100 J.ex00))
                         (cr.add (cr.neg (cr.mul φ.v010 J.ex10)) (cr.mul φ.v110 J.ex10)))
                 (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10)))
@@ -11438,7 +9658,7 @@ theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
                         (cr.add (cr.mul φ.v011 J.ey01) (cr.mul φ.v111 J.ey11))))
         (cr.add (cr.add (cr.mul φ.v001 J.ez00) (cr.mul φ.v101 J.ez10))
                 (cr.add (cr.mul φ.v011 J.ez01) (cr.mul φ.v111 J.ez11)))]
-  rw [t13_r_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ex00)) (cr.mul φ.v100 J.ex00))
                 (cr.add (cr.neg (cr.mul φ.v010 J.ex10)) (cr.mul φ.v110 J.ex10)))
         (cr.add (cr.add (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10)))
@@ -11447,7 +9667,7 @@ theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
                 (cr.add (cr.neg (cr.mul φ.v011 J.ex11)) (cr.mul φ.v111 J.ex11)))
         (cr.add (cr.add (cr.neg (cr.mul φ.v001 J.ey01)) (cr.neg (cr.mul φ.v101 J.ey11)))
                 (cr.add (cr.mul φ.v011 J.ey01) (cr.mul φ.v111 J.ey11)))]
-  rw [t13_r_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.neg (cr.mul φ.v000 J.ez00)) (cr.neg (cr.mul φ.v100 J.ez10)))
         (cr.add (cr.neg (cr.mul φ.v010 J.ez01)) (cr.neg (cr.mul φ.v110 J.ez11)))
         (cr.add (cr.mul φ.v001 J.ez00) (cr.mul φ.v101 J.ez10))
@@ -11461,18 +9681,18 @@ theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
       rw [cr.add_comm (cr.neg (cr.mul φ.v001 J.ex01)) (cr.mul φ.v101 J.ex01)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v011 J.ex11)) (cr.mul φ.v111 J.ex11)]
     · -- Y edges
-      rw [t13_r_add_swap cr (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10))
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v000 J.ey00)) (cr.neg (cr.mul φ.v100 J.ey10))
                        (cr.mul φ.v010 J.ey00) (cr.mul φ.v110 J.ey10)]
-      rw [t13_r_add_swap cr (cr.neg (cr.mul φ.v001 J.ey01)) (cr.neg (cr.mul φ.v101 J.ey11))
+      rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v001 J.ey01)) (cr.neg (cr.mul φ.v101 J.ey11))
                        (cr.mul φ.v011 J.ey01) (cr.mul φ.v111 J.ey11)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v000 J.ey00)) (cr.mul φ.v010 J.ey00)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v100 J.ey10)) (cr.mul φ.v110 J.ey10)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v001 J.ey01)) (cr.mul φ.v011 J.ey01)]
       rw [cr.add_comm (cr.neg (cr.mul φ.v101 J.ey11)) (cr.mul φ.v111 J.ey11)]
   · -- Z edges
-    rw [t13_r_add_swap cr (cr.neg (cr.mul φ.v000 J.ez00)) (cr.neg (cr.mul φ.v100 J.ez10))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v000 J.ez00)) (cr.neg (cr.mul φ.v100 J.ez10))
                      (cr.mul φ.v001 J.ez00) (cr.mul φ.v101 J.ez10)]
-    rw [t13_r_add_swap cr (cr.neg (cr.mul φ.v010 J.ez01)) (cr.neg (cr.mul φ.v110 J.ez11))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg (cr.mul φ.v010 J.ez01)) (cr.neg (cr.mul φ.v110 J.ez11))
                      (cr.mul φ.v011 J.ez01) (cr.mul φ.v111 J.ez11)]
     rw [cr.add_comm (cr.neg (cr.mul φ.v000 J.ez00)) (cr.mul φ.v001 J.ez00)]
     rw [cr.add_comm (cr.neg (cr.mul φ.v100 J.ez10)) (cr.mul φ.v101 J.ez10)]
@@ -11490,12 +9710,12 @@ theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
       cr.add (cr.add (cr.mul a f) (cr.mul b f))
              (cr.add (cr.neg (cr.mul c f)) (cr.neg (cr.mul d f))) := by
     intro a b c d f
-    rw [t13_r_sub_mul, t13_r_sub_mul, cr.right_distrib, cr.sub_def, cr.sub_def, cr.add_assoc]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, cr.right_distrib, cr.sub_def, cr.sub_def, cr.add_assoc]
   rw [hface, hface, hface, hface, hface, hface]
   -- Expand RHS edges into exact 2-face sums
-  rw [t13_r_mul_sub, cr.sub_def, t13_r_mul_neg_add, cr.left_distrib, t13_r_mul_sub, cr.sub_def,
-      t13_r_mul_sub, cr.sub_def, cr.left_distrib, t13_r_mul_neg_add, t13_r_mul_sub, cr.sub_def,
-      t13_r_mul_sub, cr.sub_def, t13_r_mul_neg_add, cr.left_distrib, t13_r_mul_sub, cr.sub_def]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def, t03_mul_neg_add, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def,
+      _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def, cr.left_distrib, t03_mul_neg_add, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def,
+      _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def, t03_mul_neg_add, cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, cr.sub_def]
   -- Group each edge family into `(face1_terms) + (face2_terms)`
   have hE : ∀ (a0 b0 a1 b1 a2 b2 b3 a3 : R),
       cr.add (cr.add (cr.add a0 b0) (cr.add a1 b1))
@@ -11503,8 +9723,8 @@ theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
       cr.add (cr.add (cr.add a0 a2) (cr.add a1 a3))
              (cr.add (cr.add b0 b2) (cr.add b1 b3)) := by
     intro a0 b0 a1 b1 a2 b2 b3 a3
-    rw [cr.add_comm b3 a3, t13_r_add4_sum2 cr a0 b0 a1 b1 a2 b2 a3 b3]
-    rw [t13_r_add_swap cr a0 a1 a2 a3, t13_r_add_swap cr b0 b1 b2 b3]
+    rw [cr.add_comm b3 a3, t03_add4_sum2 cr a0 b0 a1 b1 a2 b2 a3 b3]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a0 a1 a2 a3, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr b0 b1 b2 b3]
   -- ex: fz + fy
   rw [hE (cr.mul E.ex00 B.fz0) (cr.neg (cr.mul E.ex00 B.fy0))
          (cr.neg (cr.mul E.ex10 B.fz0)) (cr.neg (cr.mul E.ex10 B.fy1))
@@ -11524,7 +9744,7 @@ theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
          (cr.mul E.ez11 B.fx1) (cr.neg (cr.mul E.ez11 B.fy1))]
   -- Regroup RHS from `((ex_fz + ex_fy) + (ey_fx + ey_fz)) + (ez_fy + ez_fx)`
   -- to `((ey_fx + ez_fx) + (ez_fy + ex_fy)) + (ex_fz + ey_fz)`!
-  rw [t13_r_regroup3 cr
+  rw [t03_regroup3 cr
         (cr.add (cr.add (cr.mul E.ex00 B.fz0) (cr.mul E.ex01 B.fz1))
                 (cr.add (cr.neg (cr.mul E.ex10 B.fz0)) (cr.neg (cr.mul E.ex11 B.fz1))))
         (cr.add (cr.add (cr.neg (cr.mul E.ex00 B.fy0)) (cr.mul E.ex01 B.fy0))
@@ -11544,7 +9764,7 @@ theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
       cr.add (cr.add (cr.add a0 c0) (cr.add a1 c1))
              (cr.add (cr.add b0 d0) (cr.add b1 d1)) := by
     intro a0 b0 c0 d0 a1 b1 c1 d1
-    exact t13_r_add4_sum2 cr a0 b0 c0 d0 a1 b1 c1 d1
+    exact t03_add4_sum2 cr a0 b0 c0 d0 a1 b1 c1 d1
   rw [hP (cr.mul E.ey00 B.fx0) (cr.mul E.ez01 B.fx0)
          (cr.neg (cr.mul E.ey01 B.fx0)) (cr.neg (cr.mul E.ez00 B.fx0))
          (cr.mul E.ey10 B.fx1) (cr.mul E.ez11 B.fx1)
@@ -11572,31 +9792,31 @@ theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
              (cr.add (cr.neg (cr.mul E.ey01 B.fx0)) (cr.neg (cr.mul E.ey11 B.fx1))) =
       cr.add (cr.add (cr.mul E.ey00 B.fx0) (cr.neg (cr.mul E.ey01 B.fx0)))
              (cr.add (cr.mul E.ey10 B.fx1) (cr.neg (cr.mul E.ey11 B.fx1))) :=
-    t13_r_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h2 :
       cr.add (cr.add (cr.mul E.ex00 B.fz0) (cr.mul E.ex01 B.fz1))
              (cr.add (cr.neg (cr.mul E.ex10 B.fz0)) (cr.neg (cr.mul E.ex11 B.fz1))) =
       cr.add (cr.add (cr.mul E.ex00 B.fz0) (cr.neg (cr.mul E.ex10 B.fz0)))
              (cr.add (cr.mul E.ex01 B.fz1) (cr.neg (cr.mul E.ex11 B.fz1))) :=
-    t13_r_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h3 :
       cr.add (cr.add (cr.mul E.ey00 B.fz0) (cr.mul E.ey01 B.fz1))
              (cr.add (cr.neg (cr.mul E.ey10 B.fz0)) (cr.neg (cr.mul E.ey11 B.fz1))) =
       cr.add (cr.add (cr.mul E.ey00 B.fz0) (cr.neg (cr.mul E.ey10 B.fz0)))
              (cr.add (cr.mul E.ey01 B.fz1) (cr.neg (cr.mul E.ey11 B.fz1))) :=
-    t13_r_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h4 :
       cr.add (cr.add (cr.neg (cr.mul E.ey00 B.fz0)) (cr.neg (cr.mul E.ey01 B.fz1)))
              (cr.add (cr.mul E.ey10 B.fz0) (cr.mul E.ey11 B.fz1)) =
       cr.add (cr.add (cr.neg (cr.mul E.ey00 B.fz0)) (cr.mul E.ey10 B.fz0))
              (cr.add (cr.neg (cr.mul E.ey01 B.fz1)) (cr.mul E.ey11 B.fz1)) :=
-    t13_r_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h5 :
       cr.add (cr.add (cr.mul E.ez00 B.fy0) (cr.mul E.ez01 B.fy1))
              (cr.add (cr.neg (cr.mul E.ez10 B.fy0)) (cr.neg (cr.mul E.ez11 B.fy1))) =
       cr.add (cr.add (cr.mul E.ez00 B.fy0) (cr.neg (cr.mul E.ez10 B.fy0)))
              (cr.add (cr.mul E.ez01 B.fy1) (cr.neg (cr.mul E.ez11 B.fy1))) :=
-    t13_r_add_swap cr _ _ _ _
+    _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
   have h6 :
       cr.add (cr.add (cr.neg (cr.mul E.ez00 B.fx0)) (cr.mul E.ez01 B.fx0))
              (cr.add (cr.neg (cr.mul E.ez10 B.fx1)) (cr.mul E.ez11 B.fx1)) =
@@ -11617,15 +9837,15 @@ theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
           = cr.add (cr.add (cr.add b a) (cr.add d c)) (cr.add e f) := by
             rw [cr.add_comm a b, cr.add_comm c d]
       _ = cr.add (cr.add (cr.add b d) (cr.add a c)) (cr.add e f) := by
-            rw [t13_r_add_swap cr b a d c]
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr b a d c]
       _ = cr.add (cr.add (cr.add b d) (cr.add e f)) (cr.add a c) := by
             rw [cr.add_assoc, cr.add_comm (cr.add a c) (cr.add e f), ← cr.add_assoc]
       _ = cr.add (cr.add (cr.add b e) (cr.add d f)) (cr.add a c) := by
-            rw [t13_r_add_swap cr b d e f]
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr b d e f]
       _ = cr.add (cr.add (cr.add e b) (cr.add d f)) (cr.add a c) := by
             rw [cr.add_comm b e]
       _ = cr.add (cr.add e b) (cr.add (cr.add d a) (cr.add f c)) := by
-            rw [cr.add_assoc, t13_r_add_swap cr d f a c]
+            rw [cr.add_assoc, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr d f a c]
       _ = cr.add (cr.add (cr.add e b) (cr.add d a)) (cr.add f c) := by
             rw [← cr.add_assoc]
   exact hperm6 _ _ _ _ _ _
@@ -11789,7 +10009,7 @@ private theorem t13_altSum_neg_sign {R : Type u} (cr : m177_CommRingCore R)
   induction xs generalizing s with
   | nil =>
     change cr.zero = cr.neg cr.zero
-    exact (t13_r_neg_zero cr).symm
+    exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr).symm
   | cons x xs ih =>
     calc
       t13_altSum cr (cr.neg s) (x :: xs)
@@ -11797,10 +10017,10 @@ private theorem t13_altSum_neg_sign {R : Type u} (cr : m177_CommRingCore R)
                    (t13_altSum cr (cr.neg (cr.neg s)) xs) := rfl
       _ = cr.add (cr.neg (cr.mul s (t13_ofNat cr x)))
                  (cr.neg (t13_altSum cr (cr.neg s) xs)) := by
-            rw [t13_r_neg_mul cr s (t13_ofNat cr x), ih (cr.neg s)]
+            rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul cr s (t13_ofNat cr x), ih (cr.neg s)]
       _ = cr.neg (cr.add (cr.mul s (t13_ofNat cr x))
                          (t13_altSum cr (cr.neg s) xs)) :=
-            (t13_r_neg_add cr _ _).symm
+            (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _).symm
 
 private theorem t13_altSum_add {R : Type u} (cr : m177_CommRingCore R)
     (s : R) (xs ys : List Nat) :
@@ -11826,7 +10046,7 @@ private theorem t13_altSum_add {R : Type u} (cr : m177_CommRingCore R)
               rw [t13_ofNat_add cr x y, cr.left_distrib, ih (cr.neg s) ys]
         _ = cr.add (cr.add (cr.mul s (t13_ofNat cr x)) (t13_altSum cr (cr.neg s) xs))
                    (cr.add (cr.mul s (t13_ofNat cr y)) (t13_altSum cr (cr.neg s) ys)) :=
-              t13_r_add_swap cr _ _ _ _
+              _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
 private theorem t13_altSum_double {R : Type u} (cr : m177_CommRingCore R)
     (s : R) (xs : List Nat) :
@@ -11846,7 +10066,7 @@ private theorem t13_altSum_double {R : Type u} (cr : m177_CommRingCore R)
             rw [t13_ofNat_double cr x, cr.left_distrib, ih (cr.neg s)]
       _ = cr.add (cr.add (cr.mul s (t13_ofNat cr x)) (t13_altSum cr (cr.neg s) xs))
                  (cr.add (cr.mul s (t13_ofNat cr x)) (t13_altSum cr (cr.neg s) xs)) :=
-            t13_r_add_swap cr _ _ _ _
+            _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
 private theorem t13_altSum_cons_zero {R : Type u} (cr : m177_CommRingCore R)
     (s : R) (xs : List Nat) :
@@ -11854,7 +10074,7 @@ private theorem t13_altSum_cons_zero {R : Type u} (cr : m177_CommRingCore R)
   calc
     t13_altSum cr s (0 :: xs)
         = cr.add (cr.mul s cr.zero) (t13_altSum cr (cr.neg s) xs) := rfl
-    _ = cr.add cr.zero (t13_altSum cr (cr.neg s) xs) := by rw [t13_r_mul_zero cr s]
+    _ = cr.add cr.zero (t13_altSum cr (cr.neg s) xs) := by rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr s]
     _ = t13_altSum cr (cr.neg s) xs := cr.zero_add _
     _ = cr.neg (t13_altSum cr s xs) := t13_altSum_neg_sign cr s xs
 
@@ -11912,13 +10132,6 @@ section ComplexHermitian
 
 variable {F : Type u}
 
-private theorem t13_c_ext {a b : ComplexExt F} (hre : a.re = b.re) (him : a.im = b.im) :
-    a = b := by
-  cases a with | mk ar ai =>
-  cases b with | mk br bi =>
-  change ar = br at hre
-  change ai = bi at him
-  rw [hre, him]
 
 variable [OrderedField F]
 
@@ -11955,7 +10168,7 @@ def t13_c_normSq (a : ComplexExt F) : F := a.re * a.re + a.im * a.im
 
 private theorem t13_c_mul_comm (a b : ComplexExt F) :
     t13_c_mul a b = t13_c_mul b a := by
-  apply t13_c_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · change a.re * b.re - a.im * b.im = b.re * a.re - b.im * a.im
     rw [OrderedField.mul_comm a.re b.re, OrderedField.mul_comm a.im b.im]
   · change a.re * b.im + a.im * b.re = b.re * a.im + b.im * a.re
@@ -11964,56 +10177,56 @@ private theorem t13_c_mul_comm (a b : ComplexExt F) :
 private theorem t13_c_one_mul (a : ComplexExt F) :
     t13_c_mul t13_c_one a = a := by
   let cr := t13_f_commRing (F := F)
-  apply t13_c_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · change cr.sub (cr.mul cr.one a.re) (cr.mul cr.zero a.im) = a.re
-    rw [cr.one_mul, t13_r_zero_mul cr, cr.sub_def, t13_r_neg_zero cr, cr.add_zero]
+    rw [cr.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr, cr.add_zero]
   · change cr.add (cr.mul cr.one a.im) (cr.mul cr.zero a.re) = a.im
-    rw [cr.one_mul, t13_r_zero_mul cr, cr.add_zero]
+    rw [cr.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr, cr.add_zero]
 
 private theorem t13_c_left_distrib (a b c : ComplexExt F) :
     t13_c_mul a (t13_c_add b c) = t13_c_add (t13_c_mul a b) (t13_c_mul a c) := by
   let cr := t13_f_commRing (F := F)
-  apply t13_c_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · change cr.sub (cr.mul a.re (cr.add b.re c.re)) (cr.mul a.im (cr.add b.im c.im)) =
            cr.add (cr.sub (cr.mul a.re b.re) (cr.mul a.im b.im))
                   (cr.sub (cr.mul a.re c.re) (cr.mul a.im c.im))
     rw [cr.left_distrib a.re b.re c.re, cr.left_distrib a.im b.im c.im,
-        cr.sub_def, t13_r_neg_add cr,
+        cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr,
         cr.sub_def (cr.mul a.re b.re), cr.sub_def (cr.mul a.re c.re),
-        t13_r_add_swap cr]
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
   · change cr.add (cr.mul a.re (cr.add b.im c.im)) (cr.mul a.im (cr.add b.re c.re)) =
            cr.add (cr.add (cr.mul a.re b.im) (cr.mul a.im b.re))
                   (cr.add (cr.mul a.re c.im) (cr.mul a.im c.re))
     rw [cr.left_distrib a.re b.im c.im, cr.left_distrib a.im b.re c.re,
-        t13_r_add_swap cr]
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
 
 private theorem t13_c_mul_assoc (a b c : ComplexExt F) :
     t13_c_mul (t13_c_mul a b) c = t13_c_mul a (t13_c_mul b c) := by
   let cr := t13_f_commRing (F := F)
-  apply t13_c_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · change cr.sub (cr.mul (cr.sub (cr.mul a.re b.re) (cr.mul a.im b.im)) c.re)
                   (cr.mul (cr.add (cr.mul a.re b.im) (cr.mul a.im b.re)) c.im) =
            cr.sub (cr.mul a.re (cr.sub (cr.mul b.re c.re) (cr.mul b.im c.im)))
                   (cr.mul a.im (cr.add (cr.mul b.re c.im) (cr.mul b.im c.re)))
-    rw [t13_r_sub_mul cr, cr.right_distrib,
-        t13_r_mul_sub cr, cr.left_distrib]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul cr, cr.right_distrib,
+        _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub cr, cr.left_distrib]
     rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
-        t13_r_neg_add cr, t13_r_neg_add cr,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr,
         cr.mul_assoc a.re b.re c.re, cr.mul_assoc a.im b.im c.re,
         cr.mul_assoc a.re b.im c.im, cr.mul_assoc a.im b.re c.im,
-        t13_r_add_swap cr]
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr]
     rw [cr.add_comm (cr.neg (cr.mul a.im (cr.mul b.im c.re)))
                     (cr.neg (cr.mul a.im (cr.mul b.re c.im)))]
   · change cr.add (cr.mul (cr.sub (cr.mul a.re b.re) (cr.mul a.im b.im)) c.im)
                   (cr.mul (cr.add (cr.mul a.re b.im) (cr.mul a.im b.re)) c.re) =
            cr.add (cr.mul a.re (cr.add (cr.mul b.re c.im) (cr.mul b.im c.re)))
                   (cr.mul a.im (cr.sub (cr.mul b.re c.re) (cr.mul b.im c.im)))
-    rw [t13_r_sub_mul cr, cr.right_distrib,
-        cr.left_distrib, t13_r_mul_sub cr]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul cr, cr.right_distrib,
+        cr.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub cr]
     rw [cr.sub_def, cr.sub_def,
         cr.mul_assoc a.re b.re c.im, cr.mul_assoc a.im b.im c.im,
         cr.mul_assoc a.re b.im c.re, cr.mul_assoc a.im b.re c.re]
-    rw [t13_r_add_swap cr,
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr,
         cr.add_comm (cr.neg (cr.mul a.im (cr.mul b.im c.im)))
                     (cr.mul a.im (cr.mul b.re c.re))]
 
@@ -12025,13 +10238,13 @@ def t13_complex_commRing : m177_CommRingCore (ComplexExt F) where
   neg := t13_c_neg
   sub := t13_c_sub
   mul := t13_c_mul
-  sub_def := fun a b => t13_c_ext (OrderedField.sub_def a.re b.re) (OrderedField.sub_def a.im b.im)
-  add_assoc := fun a b c => t13_c_ext (OrderedField.add_assoc a.re b.re c.re) (OrderedField.add_assoc a.im b.im c.im)
-  add_comm := fun a b => t13_c_ext (OrderedField.add_comm a.re b.re) (OrderedField.add_comm a.im b.im)
-  zero_add := fun a => t13_c_ext (OrderedField.zero_add a.re) (OrderedField.zero_add a.im)
-  add_zero := fun a => t13_c_ext (OrderedField.add_zero a.re) (OrderedField.add_zero a.im)
-  neg_add_cancel := fun a => t13_c_ext (OrderedField.neg_add_cancel a.re) (OrderedField.neg_add_cancel a.im)
-  add_neg_cancel := fun a => t13_c_ext (OrderedField.add_neg_cancel a.re) (OrderedField.add_neg_cancel a.im)
+  sub_def := fun a b => _root_.AxiomaticCircuits.ComplexExt.ext (OrderedField.sub_def a.re b.re) (OrderedField.sub_def a.im b.im)
+  add_assoc := fun a b c => _root_.AxiomaticCircuits.ComplexExt.ext (OrderedField.add_assoc a.re b.re c.re) (OrderedField.add_assoc a.im b.im c.im)
+  add_comm := fun a b => _root_.AxiomaticCircuits.ComplexExt.ext (OrderedField.add_comm a.re b.re) (OrderedField.add_comm a.im b.im)
+  zero_add := fun a => _root_.AxiomaticCircuits.ComplexExt.ext (OrderedField.zero_add a.re) (OrderedField.zero_add a.im)
+  add_zero := fun a => _root_.AxiomaticCircuits.ComplexExt.ext (OrderedField.add_zero a.re) (OrderedField.add_zero a.im)
+  neg_add_cancel := fun a => _root_.AxiomaticCircuits.ComplexExt.ext (OrderedField.neg_add_cancel a.re) (OrderedField.neg_add_cancel a.im)
+  add_neg_cancel := fun a => _root_.AxiomaticCircuits.ComplexExt.ext (OrderedField.add_neg_cancel a.re) (OrderedField.add_neg_cancel a.im)
   mul_assoc := t13_c_mul_assoc
   mul_comm := t13_c_mul_comm
   one_mul := t13_c_one_mul
@@ -12044,28 +10257,28 @@ def t13_complex_commRing : m177_CommRingCore (ComplexExt F) where
 private theorem t13_c_conj_sub (a b : ComplexExt F) :
     t13_c_conj (t13_c_sub a b) = t13_c_sub (t13_c_conj a) (t13_c_conj b) := by
   let cr := t13_f_commRing (F := F)
-  apply t13_c_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · rfl
   · change cr.neg (cr.sub a.im b.im) = cr.sub (cr.neg a.im) (cr.neg b.im)
     rw [cr.sub_def a.im b.im, cr.sub_def (cr.neg a.im) (cr.neg b.im),
-        t13_r_neg_add cr, t13_r_neg_neg cr]
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr]
 
 private theorem t13_c_conj_add (a b : ComplexExt F) :
     t13_c_conj (t13_c_add a b) = t13_c_add (t13_c_conj a) (t13_c_conj b) := by
   let cr := t13_f_commRing (F := F)
-  apply t13_c_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · rfl
-  · exact t13_r_neg_add cr a.im b.im
+  · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr a.im b.im
 
 private theorem t13_c_conj_mul_self (a : ComplexExt F) :
     t13_c_mul (t13_c_conj a) a = ⟨t13_c_normSq a, OrderedField.zero⟩ := by
   let cr := t13_f_commRing (F := F)
-  apply t13_c_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · change cr.sub (cr.mul a.re a.re) (cr.mul (cr.neg a.im) a.im) =
            cr.add (cr.mul a.re a.re) (cr.mul a.im a.im)
-    rw [cr.sub_def, t13_r_neg_mul cr a.im a.im, t13_r_neg_neg cr]
+    rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul cr a.im a.im, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr]
   · change cr.add (cr.mul a.re a.im) (cr.mul (cr.neg a.im) a.re) = cr.zero
-    rw [t13_r_neg_mul cr a.im a.re, cr.mul_comm a.im a.re, cr.add_neg_cancel]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul cr a.im a.re, cr.mul_comm a.im a.re, cr.add_neg_cancel]
 
 /-- Apply complex conjugation componentwise to 3D cube 0-cochains. -/
 def t13_C_conj0 (a : t13_r_CubeC0 (ComplexExt F)) : t13_r_CubeC0 (ComplexExt F) :=
@@ -12141,15 +10354,15 @@ private theorem t13_hinner1_symm_zero_of_zero {a b : t13_r_CubeC1 (ComplexExt F)
         t13_c_conj (t13_c_mul (t13_c_conj x) y) = t13_c_mul (t13_c_conj y) x := by
       intro x y
       let fcr := t13_f_commRing (F := F)
-      apply t13_c_ext
+      apply _root_.AxiomaticCircuits.ComplexExt.ext
       · change fcr.sub (fcr.mul x.re y.re) (fcr.mul (fcr.neg x.im) y.im) =
                fcr.sub (fcr.mul y.re x.re) (fcr.mul (fcr.neg y.im) x.im)
-        rw [fcr.mul_comm x.re y.re, t13_r_neg_mul fcr x.im y.im,
-            t13_r_neg_mul fcr y.im x.im, fcr.mul_comm x.im y.im]
+        rw [fcr.mul_comm x.re y.re, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul fcr x.im y.im,
+            _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul fcr y.im x.im, fcr.mul_comm x.im y.im]
       · change fcr.neg (fcr.add (fcr.mul x.re y.im) (fcr.mul (fcr.neg x.im) y.re)) =
                fcr.add (fcr.mul y.re x.im) (fcr.mul (fcr.neg y.im) x.re)
-        rw [t13_r_neg_add fcr, t13_r_neg_mul fcr x.im y.re, t13_r_neg_neg fcr,
-            t13_r_neg_mul fcr y.im x.re, fcr.mul_comm x.re y.im, fcr.mul_comm x.im y.re,
+        rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add fcr, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul fcr x.im y.re, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg fcr,
+            _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul fcr y.im x.re, fcr.mul_comm x.re y.im, fcr.mul_comm x.im y.re,
             fcr.add_comm]
     unfold t13_hinner1 t13_r_Cube_inner1 t13_C_conj1
     change t13_c_conj
@@ -12167,14 +10380,14 @@ private theorem t13_hinner1_symm_zero_of_zero {a b : t13_r_CubeC1 (ComplexExt F)
         hcm, hcm, hcm, hcm, hcm, hcm, hcm, hcm, hcm, hcm, hcm, hcm]
     rfl
   rw [← hconj_eq, h]
-  exact t13_c_ext rfl (t13_r_neg_zero (t13_f_commRing (F := F)))
+  exact _root_.AxiomaticCircuits.ComplexExt.ext rfl (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero (t13_f_commRing (F := F)))
 
 private theorem t13_hinner0_zero_right (a : t13_r_CubeC0 (ComplexExt F)) :
     t13_hinner0 a (t13_r_CubeC0_zero (t13_complex_commRing (F := F))) = t13_c_zero := by
   let cr := t13_complex_commRing (F := F)
   unfold t13_hinner0 t13_r_Cube_inner0 t13_r_CubeC0_zero
-  rw [t13_r_mul_zero cr, t13_r_mul_zero cr, t13_r_mul_zero cr, t13_r_mul_zero cr,
-      t13_r_mul_zero cr, t13_r_mul_zero cr, t13_r_mul_zero cr, t13_r_mul_zero cr,
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr,
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr,
       cr.zero_add, cr.zero_add, cr.zero_add]
   rfl
 
@@ -12182,13 +10395,13 @@ private theorem t13_hinner2_zero_left (b : t13_r_CubeC2 (ComplexExt F)) :
     t13_hinner2 (t13_r_CubeC2_zero (t13_complex_commRing (F := F))) b = t13_c_zero := by
   let cr := t13_complex_commRing (F := F)
   have hcz : t13_c_conj (t13_c_zero (F := F)) = cr.zero :=
-    t13_c_ext rfl (t13_r_neg_zero (t13_f_commRing (F := F)))
+    _root_.AxiomaticCircuits.ComplexExt.ext rfl (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero (t13_f_commRing (F := F)))
   change cr.add
     (cr.add (cr.add (cr.mul (t13_c_conj t13_c_zero) b.fx0) (cr.mul (t13_c_conj t13_c_zero) b.fx1))
             (cr.add (cr.mul (t13_c_conj t13_c_zero) b.fy0) (cr.mul (t13_c_conj t13_c_zero) b.fy1)))
     (cr.add (cr.mul (t13_c_conj t13_c_zero) b.fz0) (cr.mul (t13_c_conj t13_c_zero) b.fz1)) = cr.zero
-  rw [hcz, t13_r_zero_mul cr, t13_r_zero_mul cr, t13_r_zero_mul cr,
-      t13_r_zero_mul cr, t13_r_zero_mul cr, t13_r_zero_mul cr,
+  rw [hcz, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr,
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr,
       cr.zero_add, cr.zero_add, cr.zero_add]
 
 private theorem t13_hinner1_add_left (a b c : t13_r_CubeC1 (ComplexExt F)) :
@@ -12199,8 +10412,8 @@ private theorem t13_hinner1_add_left (a b c : t13_r_CubeC1 (ComplexExt F)) :
       cr.add (cr.add (cr.add x1 y1) (cr.add x2 y2)) (cr.add (cr.add x3 y3) (cr.add x4 y4)) =
       cr.add (cr.add (cr.add x1 x2) (cr.add x3 x4)) (cr.add (cr.add y1 y2) (cr.add y3 y4)) := by
     intro x1 x2 x3 x4 y1 y2 y3 y4
-    rw [t13_r_add_swap cr x1 y1 x2 y2, t13_r_add_swap cr x3 y3 x4 y4,
-        t13_r_add_swap cr (cr.add x1 x2) (cr.add y1 y2) (cr.add x3 x4) (cr.add y3 y4)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr x1 y1 x2 y2, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr x3 y3 x4 y4,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add x1 x2) (cr.add y1 y2) (cr.add x3 x4) (cr.add y3 y4)]
   have hca : ∀ x y : ComplexExt F, t13_c_conj (cr.add x y) = cr.add (t13_c_conj x) (t13_c_conj y) :=
     t13_c_conj_add
   unfold t13_hinner1 t13_r_Cube_inner1 t13_C_conj1 t13_r_CubeC1_add
@@ -12210,7 +10423,7 @@ private theorem t13_hinner1_add_left (a b c : t13_r_CubeC1 (ComplexExt F)) :
       cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib]
   rw [h4 (cr.mul (t13_c_conj a.ex00) c.ex00), h4 (cr.mul (t13_c_conj a.ey00) c.ey00),
       h4 (cr.mul (t13_c_conj a.ez00) c.ez00)]
-  rw [t13_r_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.mul (t13_c_conj a.ex00) c.ex00) (cr.mul (t13_c_conj a.ex10) c.ex10))
                 (cr.add (cr.mul (t13_c_conj a.ex01) c.ex01) (cr.mul (t13_c_conj a.ex11) c.ex11)))
         (cr.add (cr.add (cr.mul (t13_c_conj b.ex00) c.ex00) (cr.mul (t13_c_conj b.ex10) c.ex10))
@@ -12219,7 +10432,7 @@ private theorem t13_hinner1_add_left (a b c : t13_r_CubeC1 (ComplexExt F)) :
                 (cr.add (cr.mul (t13_c_conj a.ey01) c.ey01) (cr.mul (t13_c_conj a.ey11) c.ey11)))
         (cr.add (cr.add (cr.mul (t13_c_conj b.ey00) c.ey00) (cr.mul (t13_c_conj b.ey10) c.ey10))
                 (cr.add (cr.mul (t13_c_conj b.ey01) c.ey01) (cr.mul (t13_c_conj b.ey11) c.ey11)))]
-  exact t13_r_add_swap cr _ _ _ _
+  exact _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
 private theorem t13_hinner1_add_right (a b c : t13_r_CubeC1 (ComplexExt F)) :
     t13_hinner1 a (t13_r_CubeC1_add (t13_complex_commRing (F := F)) b c) =
@@ -12229,15 +10442,15 @@ private theorem t13_hinner1_add_right (a b c : t13_r_CubeC1 (ComplexExt F)) :
       cr.add (cr.add (cr.add x1 y1) (cr.add x2 y2)) (cr.add (cr.add x3 y3) (cr.add x4 y4)) =
       cr.add (cr.add (cr.add x1 x2) (cr.add x3 x4)) (cr.add (cr.add y1 y2) (cr.add y3 y4)) := by
     intro x1 x2 x3 x4 y1 y2 y3 y4
-    rw [t13_r_add_swap cr x1 y1 x2 y2, t13_r_add_swap cr x3 y3 x4 y4,
-        t13_r_add_swap cr (cr.add x1 x2) (cr.add y1 y2) (cr.add x3 x4) (cr.add y3 y4)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr x1 y1 x2 y2, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr x3 y3 x4 y4,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add x1 x2) (cr.add y1 y2) (cr.add x3 x4) (cr.add y3 y4)]
   unfold t13_hinner1 t13_r_Cube_inner1 t13_C_conj1 t13_r_CubeC1_add
   rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
       cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
       cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib]
   rw [h4 (cr.mul (t13_c_conj a.ex00) b.ex00), h4 (cr.mul (t13_c_conj a.ey00) b.ey00),
       h4 (cr.mul (t13_c_conj a.ez00) b.ez00)]
-  rw [t13_r_add_swap cr
+  rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr
         (cr.add (cr.add (cr.mul (t13_c_conj a.ex00) b.ex00) (cr.mul (t13_c_conj a.ex10) b.ex10))
                 (cr.add (cr.mul (t13_c_conj a.ex01) b.ex01) (cr.mul (t13_c_conj a.ex11) b.ex11)))
         (cr.add (cr.add (cr.mul (t13_c_conj a.ex00) c.ex00) (cr.mul (t13_c_conj a.ex10) c.ex10))
@@ -12246,7 +10459,7 @@ private theorem t13_hinner1_add_right (a b c : t13_r_CubeC1 (ComplexExt F)) :
                 (cr.add (cr.mul (t13_c_conj a.ey01) b.ey01) (cr.mul (t13_c_conj a.ey11) b.ey11)))
         (cr.add (cr.add (cr.mul (t13_c_conj a.ey00) c.ey00) (cr.mul (t13_c_conj a.ey10) c.ey10))
                 (cr.add (cr.mul (t13_c_conj a.ey01) c.ey01) (cr.mul (t13_c_conj a.ey11) c.ey11)))]
-  exact t13_r_add_swap cr _ _ _ _
+  exact _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
 /-- **Theorem 2c**: Exact Hermitian 3-way orthogonality between `d₀ φ`, harmonic `h`, and `∂₂ ψ`. -/
 theorem t13_C_orth_grad_harm
@@ -12441,69 +10654,13 @@ section Track14
 variable {R : Type u} {K : Type u}
 
 -- Basic zero-axiom helpers for `m177_CommRingCore`
-private theorem t14_add_left_comm (cr : m177_CommRingCore R) (a b c : R) :
-    cr.add a (cr.add b c) = cr.add b (cr.add a c) := by
-  calc
-    cr.add a (cr.add b c) = cr.add (cr.add a b) c := (cr.add_assoc a b c).symm
-    _ = cr.add (cr.add b a) c := by rw [cr.add_comm a b]
-    _ = cr.add b (cr.add a c) := cr.add_assoc b a c
 
-private theorem t14_add_left_cancel (cr : m177_CommRingCore R) (a b c : R)
-    (h : cr.add a b = cr.add a c) : b = c := by
-  calc
-    b = cr.add cr.zero b := (cr.zero_add b).symm
-    _ = cr.add (cr.add (cr.neg a) a) b := by rw [cr.neg_add_cancel a]
-    _ = cr.add (cr.neg a) (cr.add a b) := cr.add_assoc (cr.neg a) a b
-    _ = cr.add (cr.neg a) (cr.add a c) := by rw [h]
-    _ = cr.add (cr.add (cr.neg a) a) c := (cr.add_assoc (cr.neg a) a c).symm
-    _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
-    _ = c := cr.zero_add c
 
-private theorem t14_neg_add (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply t14_add_left_cancel cr (cr.add a b)
-  calc
-    cr.add (cr.add a b) (cr.neg (cr.add a b)) = cr.zero := cr.add_neg_cancel (cr.add a b)
-    _ = cr.add cr.zero cr.zero := (cr.add_zero cr.zero).symm
-    _ = cr.add (cr.add a (cr.neg a)) (cr.add b (cr.neg b)) := by
-        rw [cr.add_neg_cancel a, cr.add_neg_cancel b]
-    _ = cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b)) := by
-        rw [cr.add_assoc a (cr.neg a) (cr.add b (cr.neg b)),
-            t14_add_left_comm cr (cr.neg a) b (cr.neg b),
-            ← cr.add_assoc a b (cr.add (cr.neg a) (cr.neg b))]
 
-private theorem t14_mul_zero (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  apply t14_add_left_cancel cr (cr.mul a cr.zero)
-  calc
-    cr.add (cr.mul a cr.zero) (cr.mul a cr.zero) = cr.mul a (cr.add cr.zero cr.zero) :=
-        (cr.left_distrib a cr.zero cr.zero).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_zero cr.zero]
-    _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero (cr.mul a cr.zero)).symm
 
-private theorem t14_zero_mul (cr : m177_CommRingCore R) (a : R) :
-    cr.mul cr.zero a = cr.zero := by
-  rw [cr.mul_comm cr.zero a, t14_mul_zero cr a]
 
-private theorem t14_mul_neg (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply t14_add_left_cancel cr (cr.mul a b)
-  calc
-    cr.add (cr.mul a b) (cr.mul a (cr.neg b)) = cr.mul a (cr.add b (cr.neg b)) :=
-        (cr.left_distrib a b (cr.neg b)).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_neg_cancel b]
-    _ = cr.zero := t14_mul_zero cr a
-    _ = cr.add (cr.mul a b) (cr.neg (cr.mul a b)) := (cr.add_neg_cancel (cr.mul a b)).symm
 
-private theorem t14_neg_mul (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm (cr.neg a) b, t14_mul_neg cr b a, cr.mul_comm b a]
 
-private theorem t14_add2_sum (cr : m177_CommRingCore R) (a1 b1 a2 b2 : R) :
-    cr.add (cr.add a1 b1) (cr.add a2 b2) = cr.add (cr.add a1 a2) (cr.add b1 b2) := by
-  rw [cr.add_assoc a1 b1 (cr.add a2 b2),
-      t14_add_left_comm cr b1 a2 b2,
-      ← cr.add_assoc a1 a2 (cr.add b1 b2)]
 
 -- Ring multiples 2·a, 3·a, 4·a, 6·a, 9·a
 def t14_mul2 (cr : m177_CommRingCore R) (a : R) : R := cr.add a a
@@ -12514,20 +10671,20 @@ def t14_mul9 (cr : m177_CommRingCore R) (a : R) : R := cr.add (t14_mul6 cr a) (t
 
 private theorem t14_mul2_add (cr : m177_CommRingCore R) (a b : R) :
     t14_mul2 cr (cr.add a b) = cr.add (t14_mul2 cr a) (t14_mul2 cr b) :=
-  t14_add2_sum cr a b a b
+  _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a b a b
 
 private theorem t14_mul3_add (cr : m177_CommRingCore R) (a b : R) :
     t14_mul3 cr (cr.add a b) = cr.add (t14_mul3 cr a) (t14_mul3 cr b) := by
   unfold t14_mul3
-  rw [t14_mul2_add cr a b, t14_add2_sum cr (t14_mul2 cr a) (t14_mul2 cr b) a b]
+  rw [t14_mul2_add cr a b, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (t14_mul2 cr a) (t14_mul2 cr b) a b]
 
 private theorem t14_mul2_neg (cr : m177_CommRingCore R) (a : R) :
-    t14_mul2 cr (cr.neg a) = cr.neg (t14_mul2 cr a) := (t14_neg_add cr a a).symm
+    t14_mul2 cr (cr.neg a) = cr.neg (t14_mul2 cr a) := (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr a a).symm
 
 private theorem t14_mul3_neg (cr : m177_CommRingCore R) (a : R) :
     t14_mul3 cr (cr.neg a) = cr.neg (t14_mul3 cr a) := by
   unfold t14_mul3
-  rw [t14_mul2_neg cr a, ← t14_neg_add cr (t14_mul2 cr a) a]
+  rw [t14_mul2_neg cr a, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr (t14_mul2 cr a) a]
 
 private theorem t14_mul4_mul3 (cr : m177_CommRingCore R) (p : R) :
     t14_mul4 cr (t14_mul3 cr p) = cr.add (t14_mul9 cr p) (t14_mul3 cr p) := by
@@ -12586,9 +10743,9 @@ theorem t14_order3_multipole_conservation (cr : m177_CommRingCore R) (p : R) :
   · -- Q_0 = p + (-3p) + 3p + (-p) = 0
     unfold t14_Q0 t14_div3
     change cr.add (cr.add p (cr.neg (t14_mul3 cr p))) (cr.add (t14_mul3 cr p) (cr.neg p)) = cr.zero
-    rw [t14_add2_sum cr p (cr.neg (t14_mul3 cr p)) (t14_mul3 cr p) (cr.neg p)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr p (cr.neg (t14_mul3 cr p)) (t14_mul3 cr p) (cr.neg p)]
     rw [cr.add_comm (cr.neg (t14_mul3 cr p)) (cr.neg p)]
-    rw [t14_add2_sum cr p (t14_mul3 cr p) (cr.neg p) (cr.neg (t14_mul3 cr p)),
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr p (t14_mul3 cr p) (cr.neg p) (cr.neg (t14_mul3 cr p)),
         cr.add_neg_cancel p, cr.add_neg_cancel (t14_mul3 cr p), cr.add_zero]
   · -- Q_1 = (-3p) + 2(3p) + 3(-p) = 0
     unfold t14_Q1 t14_div3
@@ -12605,7 +10762,7 @@ theorem t14_order3_multipole_conservation (cr : m177_CommRingCore R) (p : R) :
     rw [t14_mul4_mul3 cr p]
     have h9neg : t14_mul9 cr (cr.neg p) = cr.neg (t14_mul9 cr p) := by
       unfold t14_mul9 t14_mul6
-      rw [t14_mul3_neg cr p, ← t14_neg_add, ← t14_neg_add]
+      rw [t14_mul3_neg cr p, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
     rw [h9neg, cr.add_comm (t14_mul9 cr p) (t14_mul3 cr p),
         cr.add_assoc (t14_mul3 cr p) (t14_mul9 cr p) (cr.neg (t14_mul9 cr p)),
         cr.add_neg_cancel (t14_mul9 cr p), cr.add_zero, cr.neg_add_cancel]
@@ -12618,7 +10775,7 @@ theorem t14_order3_tellegen (cr : m177_CommRingCore R) (φ : t14_Line4 R) (p : R
       (cr.add (cr.mul φ.f2 (t14_div3 cr p).f2) (cr.mul φ.f3 (t14_div3 cr p).f3)) := by
   unfold t14_D3 t14_div3
   rw [cr.right_distrib, cr.right_distrib, cr.right_distrib,
-      t14_neg_mul, t14_neg_mul, t14_mul_neg, t14_mul_neg]
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg]
   have hm3 : ∀ x : R, cr.mul (t14_mul3 cr x) p = cr.mul x (t14_mul3 cr p) := by
     intro x
     unfold t14_mul3 t14_mul2
@@ -12634,19 +10791,19 @@ theorem t14_order3_quadratic_gauge_kernel (cr : m177_CommRingCore R) (c0 c1 c2 :
     intro a b
     unfold t14_D3
     rw [t14_mul3_add cr a.f1 b.f1, t14_mul3_add cr a.f2 b.f2,
-        t14_neg_add cr (t14_mul3 cr a.f1) (t14_mul3 cr b.f1),
-        t14_neg_add cr a.f3 b.f3,
-        t14_add2_sum cr a.f0 b.f0 (cr.neg (t14_mul3 cr a.f1)) (cr.neg (t14_mul3 cr b.f1)),
-        t14_add2_sum cr (t14_mul3 cr a.f2) (t14_mul3 cr b.f2) (cr.neg a.f3) (cr.neg b.f3),
-        t14_add2_sum cr (cr.add a.f0 (cr.neg (t14_mul3 cr a.f1)))
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr (t14_mul3 cr a.f1) (t14_mul3 cr b.f1),
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr a.f3 b.f3,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a.f0 b.f0 (cr.neg (t14_mul3 cr a.f1)) (cr.neg (t14_mul3 cr b.f1)),
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (t14_mul3 cr a.f2) (t14_mul3 cr b.f2) (cr.neg a.f3) (cr.neg b.f3),
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a.f0 (cr.neg (t14_mul3 cr a.f1)))
                         (cr.add b.f0 (cr.neg (t14_mul3 cr b.f1)))
                         (cr.add (t14_mul3 cr a.f2) (cr.neg a.f3))
                         (cr.add (t14_mul3 cr b.f2) (cr.neg b.f3))]
   have hc0 : t14_D3 cr ⟨c0, c0, c0, c0⟩ = cr.zero := by
     unfold t14_D3
-    rw [t14_add2_sum cr c0 (cr.neg (t14_mul3 cr c0)) (t14_mul3 cr c0) (cr.neg c0)]
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr c0 (cr.neg (t14_mul3 cr c0)) (t14_mul3 cr c0) (cr.neg c0)]
     rw [cr.add_comm (cr.neg (t14_mul3 cr c0)) (cr.neg c0),
-        t14_add2_sum cr c0 (t14_mul3 cr c0) (cr.neg c0) (cr.neg (t14_mul3 cr c0)),
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr c0 (t14_mul3 cr c0) (cr.neg c0) (cr.neg (t14_mul3 cr c0)),
         cr.add_neg_cancel c0, cr.add_neg_cancel (t14_mul3 cr c0), cr.add_zero]
   have hc1 : t14_D3 cr ⟨cr.zero, c1, t14_mul2 cr c1, t14_mul3 cr c1⟩ = cr.zero := by
     unfold t14_D3
@@ -12873,59 +11030,47 @@ theorem t14_fracton_pinch_point_null_lines (cr : m177_CommRingCore R) (k : R) :
     t14_L_frac cr cr.zero cr.zero k = cr.zero := by
   refine ⟨?_, ?_, ?_⟩
   · unfold t14_L_frac
-    rw [t14_mul_zero cr cr.zero, t14_mul_zero cr _, t14_zero_mul cr _, t14_zero_mul cr _,
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr cr.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr _, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr _, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr _,
         cr.add_zero, cr.add_zero]
   · unfold t14_L_frac
-    rw [t14_mul_zero cr cr.zero, t14_zero_mul cr _, t14_mul_zero cr _, t14_zero_mul cr _,
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr cr.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr _, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr _, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr _,
         cr.add_zero, cr.add_zero]
   · unfold t14_L_frac
-    rw [t14_mul_zero cr cr.zero, t14_zero_mul cr _, t14_zero_mul cr _, t14_mul_zero cr _,
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr cr.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr _, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr _, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr _,
         cr.add_zero, cr.add_zero]
 
 -- Explicit GF(5) arithmetic (no `decide`, no `simp`, pure pattern-matching)
-def t14_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b | a, .z0 => a
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t14_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
 /-- `L_frac` evaluated on `GF(5)`. -/
 def t14_L_frac_gf5 (kx ky kz : GF5) : GF5 :=
-  let kx2 := t14_gf5_mul kx kx
-  let ky2 := t14_gf5_mul ky ky
-  let kz2 := t14_gf5_mul kz kz
-  t14_gf5_add (t14_gf5_add (t14_gf5_mul kx2 ky2) (t14_gf5_mul ky2 kz2)) (t14_gf5_mul kz2 kx2)
+  let kx2 := GF5.mul kx kx
+  let ky2 := GF5.mul ky ky
+  let kz2 := GF5.mul kz kz
+  GF5.add (GF5.add (GF5.mul kx2 ky2) (GF5.mul ky2 kz2)) (GF5.mul kz2 kx2)
 
 /-- Standard 3D Laplacian symbol `kx² + ky² + kz²` on `GF(5)` for contrast. -/
-def t14_L_std_gf5 (kx ky kz : GF5) : GF5 :=
-  t14_gf5_add (t14_gf5_add (t14_gf5_mul kx kx) (t14_gf5_mul ky ky)) (t14_gf5_mul kz kz)
+abbrev t14_L_std_gf5 (kx ky kz : GF5) : GF5 :=
+  t06_gf5_norm_sq kx ky kz
 
 /-- Concrete `GF(5)` non-axial pinch-point witnesses & axial null-line separation
     from the standard 3D Laplacian. -/
 theorem t14_gf5_pinch_point_witnesses :
-    t14_L_frac_gf5 .z1 .z1 .z1 = .z3 ∧
-    t14_L_frac_gf5 .z1 .z2 .z2 = .z4 ∧
-    t14_L_frac_gf5 .z1 .z1 .z2 = .z4 ∧
-    t14_L_frac_gf5 .z1 .z2 .z0 = .z4 ∧
+    (∀ i : Fin 4,
+      let (a, b, c, v) := match i.val with
+        | 0 => (GF5.z1, GF5.z1, GF5.z1, GF5.z3)
+        | 1 => (GF5.z1, GF5.z2, GF5.z2, GF5.z4)
+        | 2 => (GF5.z1, GF5.z1, GF5.z2, GF5.z4)
+        | _ => (GF5.z1, GF5.z2, GF5.z0, GF5.z4)
+      t14_L_frac_gf5 a b c = v ∧ t14_L_frac_gf5 a b c ≠ .z0) ∧
     t14_L_frac_gf5 .z1 .z0 .z0 = .z0 ∧
-    t14_L_std_gf5 .z1 .z0 .z0 = .z1 ∧
-    t14_L_frac_gf5 .z1 .z1 .z1 ≠ .z0 ∧
-    t14_L_frac_gf5 .z1 .z2 .z2 ≠ .z0 ∧
-    t14_L_frac_gf5 .z1 .z1 .z2 ≠ .z0 ∧
-    t14_L_frac_gf5 .z1 .z2 .z0 ≠ .z0 := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_, ?_, ?_⟩
-  · intro h; cases h
-  · intro h; cases h
-  · intro h; cases h
-  · intro h; cases h
+    t06_gf5_norm_sq .z1 .z0 .z0 = .z1 := by
+  refine ⟨?_, rfl, rfl⟩
+  intro ⟨i, hi⟩
+  match i, hi with
+  | 0, _ => exact ⟨rfl, fun h => by cases h⟩
+  | 1, _ => exact ⟨rfl, fun h => by cases h⟩
+  | 2, _ => exact ⟨rfl, fun h => by cases h⟩
+  | 3, _ => exact ⟨rfl, fun h => by cases h⟩
+  | n + 4, hn => exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 4 n) hn)
 
 end Track14
 
@@ -12936,179 +11081,20 @@ section M191_Track_15_t15_nloop_brunnian_circuits
 
 /-! ## Track 15 Core Helpers (zero-axiom) -/
 
-private theorem t15_ring_add_left_cancel {R : Type u} (C : m177_CommRingCore R) {a b c : R}
-    (h : C.add a b = C.add a c) : b = c := by
-  calc
-    b = C.add C.zero b := (C.zero_add b).symm
-    _ = C.add (C.add (C.neg a) a) b := by rw [C.neg_add_cancel a]
-    _ = C.add (C.neg a) (C.add a b) := C.add_assoc (C.neg a) a b
-    _ = C.add (C.neg a) (C.add a c) := by rw [h]
-    _ = C.add (C.add (C.neg a) a) c := (C.add_assoc (C.neg a) a c).symm
-    _ = C.add C.zero c := by rw [C.neg_add_cancel a]
-    _ = c := C.zero_add c
 
-private theorem t15_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul a C.zero = C.zero := by
-  have h : C.add (C.mul a C.zero) (C.mul a C.zero) = C.add (C.mul a C.zero) C.zero := by
-    calc
-      C.add (C.mul a C.zero) (C.mul a C.zero)
-          = C.mul a (C.add C.zero C.zero) := (C.left_distrib a C.zero C.zero).symm
-      _ = C.mul a C.zero := by rw [C.add_zero C.zero]
-      _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm
-  exact t15_ring_add_left_cancel C h
 
-private theorem t15_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.mul C.zero a = C.zero := by
-  rw [C.mul_comm C.zero a]
-  exact t15_ring_mul_zero C a
 
-private theorem t15_ring_neg_unique {R : Type u} (C : m177_CommRingCore R) {a b : R}
-    (h : C.add a b = C.zero) : b = C.neg a := by
-  apply t15_ring_add_left_cancel C (a := a)
-  rw [h, C.add_neg_cancel a]
 
-private theorem t15_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  apply t15_ring_neg_unique C
-  calc
-    C.add (C.mul a b) (C.mul a (C.neg b))
-        = C.mul a (C.add b (C.neg b)) := (C.left_distrib a b (C.neg b)).symm
-    _ = C.mul a C.zero := by rw [C.add_neg_cancel b]
-    _ = C.zero := t15_ring_mul_zero C a
 
-private theorem t15_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  rw [C.mul_comm (C.neg a) b, t15_ring_mul_neg C b a, C.mul_comm b a]
 
-private theorem t15_ring_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.neg (C.neg a) = a :=
-  (t15_ring_neg_unique C (C.neg_add_cancel a)).symm
 
-private theorem t15_ring_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) (C.neg b) = C.mul a b := by
-  rw [t15_ring_neg_mul C a (C.neg b), t15_ring_mul_neg C a b, t15_ring_neg_neg C (C.mul a b)]
 
-private theorem t15_fld_add_left_cancel {K : Type u} [F : NonOrderedField K] {a b c : K}
-    (h : a + b = a + c) : b = c := by
-  calc
-    b = F.zero + b := (F.zero_add b).symm
-    _ = ((-a) + a) + b := by rw [F.neg_add_cancel a]
-    _ = (-a) + (a + b) := F.add_assoc (-a) a b
-    _ = (-a) + (a + c) := by rw [h]
-    _ = ((-a) + a) + c := (F.add_assoc (-a) a c).symm
-    _ = F.zero + c := by rw [F.neg_add_cancel a]
-    _ = c := F.zero_add c
 
-private theorem t15_fld_mul_zero {K : Type u} [F : NonOrderedField K] (a : K) :
-    a * F.zero = F.zero := by
-  have h : a * F.zero + a * F.zero = a * F.zero + F.zero := by
-    calc
-      a * F.zero + a * F.zero = a * (F.zero + F.zero) := (F.left_distrib a F.zero F.zero).symm
-      _ = a * F.zero := by rw [F.add_zero F.zero]
-      _ = a * F.zero + F.zero := (F.add_zero (a * F.zero)).symm
-  exact t15_fld_add_left_cancel h
 
-private theorem t15_fld_mul_ne_zero {K : Type u} [F : NonOrderedField K] {a b : K}
-    (ha : a ≠ F.zero) (hb : b ≠ F.zero) : a * b ≠ F.zero := by
-  intro hab
-  have h1 : b = F.zero := by
-    calc
-      b = F.one * b := (F.one_mul b).symm
-      _ = (F.inv a * a) * b := by rw [F.inv_mul_cancel ha]
-      _ = F.inv a * (a * b) := F.mul_assoc (F.inv a) a b
-      _ = F.inv a * F.zero := by rw [hab]
-      _ = F.zero := t15_fld_mul_zero (F.inv a)
-  exact hb h1
 
 /-! ### Explicit `GF5` Instances -/
 
-def t15_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b | a, .z0 => a
-  | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t15_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def t15_gf5_sub (a b : GF5) : GF5 := t15_gf5_add a (t15_gf5_neg b)
-
-def t15_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0 | _, .z0 => .z0
-  | .z1, b => b | a, .z1 => a
-  | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def t15_gf5_inv : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z1 | .z2 => .z3 | .z3 => .z2 | .z4 => .z4
-
-def t15_GF5_CommRingCore : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := t15_gf5_add
-  neg := t15_gf5_neg
-  sub := t15_gf5_sub
-  mul := t15_gf5_mul
-  sub_def _ _ := rfl
-  add_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  add_comm a b := by cases a <;> cases b <;> rfl
-  zero_add a := by cases a <;> rfl
-  add_zero a := by cases a <;> rfl
-  neg_add_cancel a := by cases a <;> rfl
-  add_neg_cancel a := by cases a <;> rfl
-  mul_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm a b := by cases a <;> cases b <;> rfl
-  one_mul a := by cases a <;> rfl
-  mul_one a := by cases a <;> rfl
-  left_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-
-local instance (priority := 10000) t15_GF5_NonOrderedField : NonOrderedField GF5 where
-  add := t15_gf5_add
-  sub := t15_gf5_sub
-  neg := t15_gf5_neg
-  mul := t15_gf5_mul
-  div a b := t15_gf5_mul a (t15_gf5_inv b)
-  zero := .z0
-  one := .z1
-  inv := t15_gf5_inv
-  zero_ne_one h := by cases h
-  sub_def _ _ := rfl
-  div_def _ _ := rfl
-  add_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  add_comm a b := by cases a <;> cases b <;> rfl
-  zero_add a := by cases a <;> rfl
-  add_zero a := by cases a <;> rfl
-  neg_add_cancel a := by cases a <;> rfl
-  add_neg_cancel a := by cases a <;> rfl
-  mul_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
-  mul_comm a b := by cases a <;> cases b <;> rfl
-  one_mul a := by cases a <;> rfl
-  mul_one a := by cases a <;> rfl
-  mul_inv_cancel {a} ha := by
-    cases a
-    · exact False.elim (ha rfl)
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-  inv_mul_cancel {a} ha := by
-    cases a
-    · exact False.elim (ha rfl)
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-  left_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-  right_distrib a b c := by cases a <;> cases b <;> cases c <;> rfl
-
 /-! ## Section 1: Arbitrary N-Loop Brunnian Circuit Topology over `m177_CommRingCore R` -/
-
-def t15_natCast {R : Type u} (C : m177_CommRingCore R) : Nat → R
-  | 0 => C.zero
-  | n + 1 => C.add (t15_natCast C n) C.one
 
 def t15_listProd {R : Type u} (C : m177_CommRingCore R) : List R → R
   | [] => C.one
@@ -13165,10 +11151,10 @@ theorem t15_listProd_eq_zero_of_hasZero {R : Type u} (C : m177_CommRingCore R)
     cases hz with
     | inl hx =>
       change C.mul x (t15_listProd C xs) = C.zero
-      rw [hx, t15_ring_zero_mul C]
+      rw [hx, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C]
     | inr hxs =>
       change C.mul x (t15_listProd C xs) = C.zero
-      rw [ih hxs, t15_ring_mul_zero C]
+      rw [ih hxs, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
 /-- **Theorem 1A (Universal Cut-Any-One Energy Collapse for Arbitrary `N`)**:
     if ANY single loop in an `N`-loop Brunnian circuit is opened (`0 ∈ Is`),
@@ -13177,7 +11163,7 @@ theorem t15_brunnianEnergy_eq_zero_of_hasZero {R : Type u} (C : m177_CommRingCor
     (κ : R) (Is : List R) (hz : t15_hasZero C Is) :
     t15_brunnianEnergy C κ Is = C.zero := by
   unfold t15_brunnianEnergy
-  rw [t15_listProd_eq_zero_of_hasZero C Is hz, t15_ring_mul_zero C]
+  rw [t15_listProd_eq_zero_of_hasZero C Is hz, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
 theorem t15_emfAux_allZero_of_pref_zero {R : Type u} (C : m177_CommRingCore R)
     (xs : List R) :
@@ -13185,15 +11171,15 @@ theorem t15_emfAux_allZero_of_pref_zero {R : Type u} (C : m177_CommRingCore R)
   induction xs with
   | nil => trivial
   | cons x xs ih =>
-    refine ⟨t15_ring_zero_mul C (t15_listProd C xs), ?_⟩
-    rw [t15_ring_zero_mul C x]
+    refine ⟨_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C (t15_listProd C xs), ?_⟩
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C x]
     exact ih
 
 /-- Clean structural theorem: suffix EMFs after a zero crossing/cut are all zero. -/
 private theorem t15_emfAux_zero_before_cut {R : Type u} (C : m177_CommRingCore R)
     (pref : R) (xs ys : List R) :
     t15_allZero C (t15_emfAux C (C.mul (C.mul pref (t15_listProd C xs)) C.zero) ys) := by
-  rw [t15_ring_mul_zero C]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
   exact t15_emfAux_allZero_of_pref_zero C ys
 
 /-- Exact recursive predicate asserting that every EMF corresponding to a position
@@ -13214,13 +11200,9 @@ theorem t15_brunnian_cut_before_zero {R : Type u} (C : m177_CommRingCore R)
     constructor
     · rw [t15_listProd_append C xs (C.zero :: ys)]
       change C.mul pref (C.mul (t15_listProd C xs) (C.mul C.zero (t15_listProd C ys))) = C.zero
-      rw [t15_ring_zero_mul C, t15_ring_mul_zero C, t15_ring_mul_zero C]
+      rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
     · exact ih (C.mul pref x)
 
-private theorem t15_brunnian_cut_after_zero {R : Type u} (C : m177_CommRingCore R)
-    (pref : R) (xs ys : List R) :
-    t15_allZero C (t15_emfAux C (C.mul (C.mul pref (t15_listProd C xs)) C.zero) ys) :=
-  t15_emfAux_zero_before_cut C pref xs ys
 
 /-- **Theorem 1C (Universal Degree-`N` Euler-Tellegen Instantaneous Power Sum)**:
     for ANY `N`-loop Brunnian circuit `Is : List R`,
@@ -13228,15 +11210,15 @@ private theorem t15_brunnian_cut_after_zero {R : Type u} (C : m177_CommRingCore 
 private theorem t15_emfAux_euler_sum {R : Type u} (C : m177_CommRingCore R)
     (pref : R) (Is : List R) :
     t15_listSum C (t15_powerZip C (t15_emfAux C pref Is) Is) =
-    C.mul (t15_natCast C Is.length) (C.mul pref (t15_listProd C Is)) := by
+    C.mul (t13_ofNat C Is.length) (C.mul pref (t15_listProd C Is)) := by
   induction Is generalizing pref with
   | nil =>
     change C.zero = C.mul C.zero (C.mul pref C.one)
-    rw [t15_ring_zero_mul C]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C]
   | cons x xs ih =>
     change C.add (C.mul (C.mul pref (t15_listProd C xs)) x)
                  (t15_listSum C (t15_powerZip C (t15_emfAux C (C.mul pref x) xs) xs)) =
-           C.mul (C.add (t15_natCast C xs.length) C.one) (C.mul pref (C.mul x (t15_listProd C xs)))
+           C.mul (C.add (t13_ofNat C xs.length) C.one) (C.mul pref (C.mul x (t15_listProd C xs)))
     rw [ih (C.mul pref x)]
     have hhead : C.mul (C.mul pref (t15_listProd C xs)) x =
                  C.mul pref (C.mul x (t15_listProd C xs)) := by
@@ -13250,7 +11232,7 @@ private theorem t15_emfAux_euler_sum {R : Type u} (C : m177_CommRingCore R)
 theorem t15_brunnian_euler_sum {R : Type u} (C : m177_CommRingCore R)
     (κ : R) (Is : List R) :
     t15_listSum C (t15_powerZip C (t15_brunnianEmfList C κ Is) Is) =
-    C.mul (t15_natCast C Is.length) (t15_brunnianEnergy C κ Is) :=
+    C.mul (t13_ofNat C Is.length) (t15_brunnianEnergy C κ Is) :=
   t15_emfAux_euler_sum C κ Is
 
 private theorem t15_listSum_neg_cancel {R : Type u} (C : m177_CommRingCore R)
@@ -13265,7 +11247,7 @@ private theorem t15_listSum_neg_cancel {R : Type u} (C : m177_CommRingCore R)
     | cons i is =>
       change C.add (C.add (C.mul (C.neg v) i) (t15_listSum C (t15_powerZip C (t15_negList C vs) is)))
                    (C.add (C.mul v i) (t15_listSum C (t15_powerZip C vs is))) = C.zero
-      rw [t15_ring_neg_mul C v i]
+      rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C v i]
       calc
         C.add (C.add (C.neg (C.mul v i)) (t15_listSum C (t15_powerZip C (t15_negList C vs) is)))
               (C.add (C.mul v i) (t15_listSum C (t15_powerZip C vs is)))
@@ -13317,7 +11299,7 @@ theorem t15_fldProd_ne_zero {K : Type u} [F : NonOrderedField K]
     intro h0
     exact F.zero_ne_one h0.symm
   | cons x xs ih =>
-    exact t15_fld_mul_ne_zero h.1 (ih h.2)
+    exact _root_.AxiomaticCircuits.mul_ne_zero h.1 (ih h.2)
 
 private theorem t15_fldEmfAux_allNonZero {K : Type u} [F : NonOrderedField K]
     (pref : K) (hpref : pref ≠ F.zero) (Is : List K) (h : t15_allNonZero Is) :
@@ -13325,8 +11307,8 @@ private theorem t15_fldEmfAux_allNonZero {K : Type u} [F : NonOrderedField K]
   induction Is generalizing pref with
   | nil => trivial
   | cons x xs ih =>
-    refine ⟨t15_fld_mul_ne_zero hpref (t15_fldProd_ne_zero xs h.2), ?_⟩
-    exact ih (pref * x) (t15_fld_mul_ne_zero hpref h.1) h.2
+    refine ⟨_root_.AxiomaticCircuits.mul_ne_zero hpref (t15_fldProd_ne_zero xs h.2), ?_⟩
+    exact ih (pref * x) (_root_.AxiomaticCircuits.mul_ne_zero hpref h.1) h.2
 
 /-- **Theorem 1E (Universal Non-Vanishing `N`-Body Brunnian Lock in `[NonOrderedField K]`)**:
     if `κ ≠ 0` and every loop is closed (`I_m ≠ 0`), then `W_N ≠ 0` AND every single
@@ -13334,7 +11316,7 @@ private theorem t15_fldEmfAux_allNonZero {K : Type u} [F : NonOrderedField K]
 theorem t15_brunnian_lock_field {K : Type u} [F : NonOrderedField K]
     (κ : K) (hκ : κ ≠ F.zero) (Is : List K) (h : t15_allNonZero Is) :
     κ * t15_fldProd Is ≠ F.zero ∧ t15_allNonZero (t15_fldEmfAux κ Is) :=
-  ⟨t15_fld_mul_ne_zero hκ (t15_fldProd_ne_zero Is h), t15_fldEmfAux_allNonZero κ hκ Is h⟩
+  ⟨_root_.AxiomaticCircuits.mul_ne_zero hκ (t15_fldProd_ne_zero Is h), t15_fldEmfAux_allNonZero κ hκ Is h⟩
 
 /-! ## Section 2: 4-Loop Brunnian Zero-Pairwise & Zero-Triple Sub-Link Certificate -/
 
@@ -13350,7 +11332,7 @@ def t15_lkPair {R : Type u} (C : m177_CommRingCore R) (s₁ s₂ : t15_Sign) : R
 /-- **Theorem 2A (4-Loop Brunnian: All 6 Pairwise `M_{ab} = 0`, All 4 Triple Sub-Links Collapse,
     and Non-Vanishing 4-Body Lock in `GF5`)**. -/
 theorem t15_brunnian4_gf5_certificate :
-    let C := t15_GF5_CommRingCore
+    let C := univGF5CommRingCore
     let Is : List GF5 := [.z1, .z2, .z3, .z4]
     -- All 6 pairwise linear Gauss linking numbers vanish
     t15_lkPair C .pos .neg = .z0 ∧
@@ -13364,7 +11346,7 @@ theorem t15_brunnian4_gf5_certificate :
     t15_brunnianEmfList C .z1 Is = [.z4, .z2, .z3, .z1] ∧
     -- Degree-4 Euler sum: ∑ V_m I_m = 4 · W₄ = z1 in GF5
     t15_listSum C (t15_powerZip C (t15_brunnianEmfList C .z1 Is) Is) =
-      C.mul (t15_natCast C 4) (t15_brunnianEnergy C .z1 Is) := by
+      C.mul (t13_ofNat C 4) (t15_brunnianEnergy C .z1 Is) := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## Section 3: Whitehead Link (`Lk = 0` Yet Inseparable!) Quadratic Flux-Rectification Theorem -/
@@ -13399,7 +11381,7 @@ theorem t15_whitehead_quadratic_theorem {R : Type u} (C : m177_CommRingCore R)
   intro W V₁ V₂
   refine ⟨?_, ?_, ?_, ?_⟩
   · change C.mul μ₀ (C.add C.one (C.neg C.one)) = C.zero
-    rw [C.add_neg_cancel, t15_ring_mul_zero C]
+    rw [C.add_neg_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
   · have h1 : C.mul V₁ I₁ = C.add W W := by
       change C.mul (C.mul (C.mul (C.add C.one C.one) κW) (C.mul I₁ (C.mul I₂ I₂))) I₁ =
              C.add (C.mul κW (C.mul (C.mul I₁ I₁) (C.mul I₂ I₂)))
@@ -13417,15 +11399,15 @@ theorem t15_whitehead_quadratic_theorem {R : Type u} (C : m177_CommRingCore R)
       rw [C.mul_assoc (C.add C.one C.one) κW, C.right_distrib, C.one_mul]
     rw [h1, h2]
   · unfold t15_whiteheadCoenergy
-    rw [t15_ring_neg_mul_neg C I₁ I₁]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg C I₁ I₁]
     rfl
   · unfold t15_whiteheadCoenergy
-    rw [t15_ring_neg_mul_neg C I₂ I₂]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg C I₂ I₂]
     rfl
 
 /-- Concrete `GF5` certificate for the Whitehead link quadratic flux rectification. -/
 theorem t15_whitehead_gf5_certificate :
-    let C := t15_GF5_CommRingCore
+    let C := univGF5CommRingCore
     t15_whiteheadCoenergy C .z1 .z2 .z3 = .z1 ∧
     t15_whiteheadEMF1 C .z1 .z2 .z3 = .z1 ∧
     t15_whiteheadEMF2 C .z1 .z2 .z3 = .z4 ∧
@@ -13451,66 +11433,14 @@ section M191_Track_16_t16_spin1_triple_point_chiral_anomaly
 
 /-! ## Helper Ring Lemmas for `m177_CommRingCore` -/
 
-private theorem t16_mul_zero {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.mul a r.zero = r.zero := by
-  have h1 : r.add (r.mul a r.zero) (r.mul a r.zero) = r.mul a r.zero := by
-    rw [← r.left_distrib a r.zero r.zero, r.zero_add r.zero]
-  calc
-    r.mul a r.zero = r.add (r.mul a r.zero) r.zero := (r.add_zero _).symm
-    _ = r.add (r.mul a r.zero) (r.add (r.mul a r.zero) (r.neg (r.mul a r.zero))) := by
-        rw [r.add_neg_cancel]
-    _ = r.add (r.add (r.mul a r.zero) (r.mul a r.zero)) (r.neg (r.mul a r.zero)) := by
-        rw [r.add_assoc]
-    _ = r.add (r.mul a r.zero) (r.neg (r.mul a r.zero)) := by rw [h1]
-    _ = r.zero := r.add_neg_cancel _
 
-private theorem t16_zero_mul {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.mul r.zero a = r.zero := by
-  rw [r.mul_comm, t16_mul_zero]
 
-private theorem t16_neg_unique {R : Type u} (r : m177_CommRingCore R) {a b : R}
-    (h : r.add a b = r.zero) : b = r.neg a := by
-  calc
-    b = r.add r.zero b := (r.zero_add b).symm
-    _ = r.add (r.add (r.neg a) a) b := by rw [r.neg_add_cancel]
-    _ = r.add (r.neg a) (r.add a b) := r.add_assoc _ _ _
-    _ = r.add (r.neg a) r.zero := by rw [h]
-    _ = r.neg a := r.add_zero _
 
-private theorem t16_neg_zero {R : Type u} (r : m177_CommRingCore R) :
-    r.neg r.zero = r.zero :=
-  (t16_neg_unique r (r.zero_add r.zero)).symm
 
-private theorem t16_neg_neg {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.neg (r.neg a) = a :=
-  (t16_neg_unique r (r.neg_add_cancel a)).symm
 
-private theorem t16_neg_add {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.neg (r.add a b) = r.add (r.neg a) (r.neg b) := by
-  symm
-  apply t16_neg_unique r
-  calc
-    r.add (r.add a b) (r.add (r.neg a) (r.neg b))
-      = r.add a (r.add b (r.add (r.neg a) (r.neg b))) := r.add_assoc _ _ _
-    _ = r.add a (r.add (r.add b (r.neg a)) (r.neg b)) := by rw [← r.add_assoc b]
-    _ = r.add a (r.add (r.add (r.neg a) b) (r.neg b)) := by rw [r.add_comm b (r.neg a)]
-    _ = r.add a (r.add (r.neg a) (r.add b (r.neg b))) := by rw [r.add_assoc (r.neg a)]
-    _ = r.add a (r.add (r.neg a) r.zero) := by rw [r.add_neg_cancel]
-    _ = r.add a (r.neg a) := by rw [r.add_zero]
-    _ = r.zero := r.add_neg_cancel _
 
-private theorem t16_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul a (r.neg b) = r.neg (r.mul a b) := by
-  apply t16_neg_unique r
-  rw [← r.left_distrib a b (r.neg b), r.add_neg_cancel, t16_mul_zero]
 
-private theorem t16_neg_mul {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul (r.neg a) b = r.neg (r.mul a b) := by
-  rw [r.mul_comm, t16_mul_neg, r.mul_comm]
 
-private theorem t16_neg_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul (r.neg a) (r.neg b) = r.mul a b := by
-  rw [t16_neg_mul, t16_mul_neg, t16_neg_neg]
 
 /-! ## DISCOVERY 1: 3D Spin-1 (`3×3` Maxwell-Curl / `so(3)`) Triple-Point Flat-Band Admittance -/
 
@@ -13565,13 +11495,13 @@ theorem t16_spin1_flat_band_zero_mode {R : Type u} (r : m177_CommRingCore R) (dx
   dsimp only
   have hx :
       r.add (r.add (r.mul r.zero dx) (r.mul (r.neg dz) dy)) (r.mul dy dz) = r.zero := by
-    rw [t16_zero_mul, r.zero_add, t16_neg_mul, r.mul_comm dz dy, r.neg_add_cancel]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, r.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.mul_comm dz dy, r.neg_add_cancel]
   have hy :
       r.add (r.add (r.mul dz dx) (r.mul r.zero dy)) (r.mul (r.neg dx) dz) = r.zero := by
-    rw [t16_zero_mul, r.add_zero, t16_neg_mul, r.mul_comm dx dz, r.add_neg_cancel]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, r.add_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.mul_comm dx dz, r.add_neg_cancel]
   have hz :
       r.add (r.add (r.mul (r.neg dy) dx) (r.mul dx dy)) (r.mul r.zero dz) = r.zero := by
-    rw [t16_zero_mul, r.add_zero, t16_neg_mul, r.mul_comm dy dx, r.neg_add_cancel]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, r.add_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.mul_comm dy dx, r.neg_add_cancel]
   rw [hx, hy, hz]
 
 /-- **(1b) Exact `3×3` Characteristic Polynomial Factorization**:
@@ -13584,7 +11514,7 @@ theorem t16_spin1_char_poly {R : Type u} (r : m177_CommRingCore R) (lam dx dy dz
   have hc1 :
       r.mul lam (r.sub (r.mul lam lam) (r.mul dx (r.neg dx))) =
       r.add (r.mul lam (r.mul lam lam)) (r.mul lam (r.mul dx dx)) := by
-    rw [t16_mul_neg, r.sub_def, t16_neg_neg, r.left_distrib]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, r.left_distrib]
   have hdz_lam : r.mul dz (r.mul dz lam) = r.mul lam (r.mul dz dz) := by
     rw [← r.mul_assoc, r.mul_comm (r.mul dz dz) lam]
   have hdz_xy : r.mul dz (r.mul dx dy) = r.mul dx (r.mul dy dz) := by
@@ -13592,8 +11522,8 @@ theorem t16_spin1_char_poly {R : Type u} (r : m177_CommRingCore R) (lam dx dy dz
   have hc2 :
       r.neg (r.mul dz (r.sub (r.mul (r.neg dz) lam) (r.mul dx dy))) =
       r.add (r.mul lam (r.mul dz dz)) (r.mul dx (r.mul dy dz)) := by
-    rw [t16_neg_mul, r.sub_def, r.left_distrib, t16_mul_neg, t16_mul_neg,
-        t16_neg_add, t16_neg_neg, t16_neg_neg, hdz_lam, hdz_xy]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.sub_def, r.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, hdz_lam, hdz_xy]
   have hdy_zx : r.mul dy (r.mul dz dx) = r.mul dx (r.mul dy dz) := by
     rw [r.mul_comm dz dx, ← r.mul_assoc, r.mul_comm dy dx, r.mul_assoc]
   have hdy_lam : r.mul dy (r.mul lam dy) = r.mul lam (r.mul dy dy) := by
@@ -13601,8 +11531,8 @@ theorem t16_spin1_char_poly {R : Type u} (r : m177_CommRingCore R) (lam dx dy dz
   have hc3 :
       r.mul (r.neg dy) (r.sub (r.mul (r.neg dz) (r.neg dx)) (r.mul lam dy)) =
       r.add (r.neg (r.mul dx (r.mul dy dz))) (r.mul lam (r.mul dy dy)) := by
-    rw [t16_neg_mul_neg, r.sub_def, t16_neg_mul, r.left_distrib, t16_mul_neg,
-        t16_neg_add, t16_neg_neg, hdy_zx, hdy_lam]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, hdy_zx, hdy_lam]
   rw [r.sub_def _ (r.mul dz _), hc1, hc2, hc3]
   -- Now reorder: ((l³ + l*dx²) + (l*dz² + xyz)) + (-xyz + l*dy²) = l*(l² + ((dx² + dy²) + dz²))
   have hcancel :
@@ -13649,7 +11579,7 @@ theorem t16_chiral_anomaly_global_conservation {R : Type u} (r : m177_CommRingCo
     let phi_eb := r.mul ez bz
     r.add (r.mul chi phi_eb) (r.mul (r.neg chi) phi_eb) = r.zero := by
   dsimp only
-  rw [t16_neg_mul, r.add_neg_cancel]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.add_neg_cancel]
 
 /-- Valley-weighted axial chiral current pumping equals `2 * χ² * (E_z * B_z)`. -/
 theorem t16_chiral_anomaly_axial_pumping {R : Type u} (r : m177_CommRingCore R)
@@ -13660,7 +11590,7 @@ theorem t16_chiral_anomaly_axial_pumping {R : Type u} (r : m177_CommRingCore R)
     r.mul (r.add (r.mul chi chi) (r.mul chi chi)) phi_eb := by
   dsimp only
   rw [← r.mul_assoc chi chi, ← r.mul_assoc (r.neg chi) (r.neg chi),
-      t16_neg_mul_neg, ← r.right_distrib]
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, ← r.right_distrib]
 
 /-! ## DISCOVERY 3: 4D Synthetic Gauge Skew-Symmetric `4×4` Pfaffian `(E · B)²` Determinant Theorem -/
 
@@ -13682,24 +11612,24 @@ theorem t16_pfaffian_minor01 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx
   have hc1 :
       r.mul (r.neg ex) (r.sub (r.mul r.zero r.zero) (r.mul bx (r.neg bx))) =
       r.neg (r.mul bx (r.mul ex bx)) := by
-    rw [t16_mul_zero, t16_mul_neg, r.sub_def, t16_neg_neg, r.zero_add,
-        t16_neg_mul, ← r.mul_assoc ex bx bx, r.mul_comm (r.mul ex bx) bx]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, r.zero_add,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, ← r.mul_assoc ex bx bx, r.mul_comm (r.mul ex bx) bx]
   have hc2 :
       r.neg (r.mul bz (r.sub (r.mul (r.neg ey) r.zero) (r.mul bx (r.neg ez)))) =
       r.neg (r.mul bx (r.mul ez bz)) := by
-    rw [t16_mul_zero, t16_mul_neg, r.sub_def, t16_neg_neg, r.zero_add,
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, r.zero_add,
         r.mul_comm bz (r.mul bx ez), r.mul_assoc bx ez bz]
   have hc3 :
       r.mul (r.neg by_) (r.sub (r.mul (r.neg ey) (r.neg bx)) (r.mul r.zero (r.neg ez))) =
       r.neg (r.mul bx (r.mul ey by_)) := by
-    rw [t16_zero_mul, t16_neg_mul_neg, r.sub_def, t16_neg_zero, r.add_zero,
-        t16_neg_mul, r.mul_comm by_ (r.mul ey bx), r.mul_assoc ey bx by_,
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.mul_comm by_ (r.mul ey bx), r.mul_assoc ey bx by_,
         r.mul_comm bx by_, ← r.mul_assoc ey by_ bx, r.mul_comm (r.mul ey by_) bx]
   rw [r.sub_def _ (r.mul bz _), hc1, hc2, hc3,
       r.add_assoc (r.neg (r.mul bx (r.mul ex bx))),
       r.add_comm (r.neg (r.mul bx (r.mul ez bz))) (r.neg (r.mul bx (r.mul ey by_))),
       ← r.add_assoc (r.neg (r.mul bx (r.mul ex bx))),
-      ← t16_neg_add, ← t16_neg_add,
+      ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
       ← r.left_distrib bx (r.mul ex bx),
       ← r.left_distrib bx (r.add (r.mul ex bx) (r.mul ey by_))]
 
@@ -13712,18 +11642,18 @@ theorem t16_pfaffian_minor02 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx
   have hc1 :
       r.mul (r.neg ex) (r.sub (r.mul (r.neg bz) r.zero) (r.mul bx by_)) =
       r.mul by_ (r.mul ex bx) := by
-    rw [t16_mul_zero, r.sub_def, r.zero_add, t16_neg_mul_neg,
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, r.sub_def, r.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg,
         r.mul_comm bx by_, ← r.mul_assoc ex by_ bx,
         r.mul_comm ex by_, r.mul_assoc by_ ex bx]
   have hc2 :
       r.neg (r.mul r.zero (r.sub (r.mul (r.neg ey) r.zero) (r.mul bx (r.neg ez)))) = r.zero := by
-    rw [t16_zero_mul, t16_neg_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   have hc3 :
       r.mul (r.neg by_) (r.sub (r.mul (r.neg ey) by_) (r.mul (r.neg bz) (r.neg ez))) =
       r.add (r.mul by_ (r.mul ey by_)) (r.mul by_ (r.mul ez bz)) := by
-    rw [t16_neg_mul_neg, r.sub_def, t16_neg_mul r ey by_,
-        ← t16_neg_add r (r.mul ey by_) (r.mul bz ez),
-        t16_neg_mul_neg, r.left_distrib, r.mul_comm bz ez]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r ey by_,
+        ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r (r.mul ey by_) (r.mul bz ez),
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, r.left_distrib, r.mul_comm bz ez]
   rw [r.sub_def _ (r.mul r.zero _), hc1, hc2, hc3, r.add_zero,
       ← r.add_assoc, ← r.left_distrib by_ (r.mul ex bx),
       ← r.left_distrib by_ (r.add (r.mul ex bx) (r.mul ey by_))]
@@ -13737,19 +11667,19 @@ theorem t16_pfaffian_minor03 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx
   have hc1 :
       r.mul (r.neg ex) (r.sub (r.mul (r.neg bz) (r.neg bx)) (r.mul r.zero by_)) =
       r.neg (r.mul bz (r.mul ex bx)) := by
-    rw [t16_zero_mul, t16_neg_mul_neg, r.sub_def, t16_neg_zero, r.add_zero,
-        t16_neg_mul, ← r.mul_assoc ex bz bx, r.mul_comm ex bz, r.mul_assoc bz ex bx]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero,
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, ← r.mul_assoc ex bz bx, r.mul_comm ex bz, r.mul_assoc bz ex bx]
   have hc2 :
       r.neg (r.mul r.zero (r.sub (r.mul (r.neg ey) (r.neg bx)) (r.mul r.zero (r.neg ez)))) = r.zero := by
-    rw [t16_zero_mul, t16_neg_zero]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
   have hc3 :
       r.mul bz (r.sub (r.mul (r.neg ey) by_) (r.mul (r.neg bz) (r.neg ez))) =
       r.neg (r.add (r.mul bz (r.mul ey by_)) (r.mul bz (r.mul ez bz))) := by
-    rw [t16_neg_mul_neg, r.sub_def, t16_neg_mul r ey by_,
-        ← t16_neg_add r (r.mul ey by_) (r.mul bz ez),
-        t16_mul_neg, r.left_distrib, r.mul_comm bz ez]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r ey by_,
+        ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r (r.mul ey by_) (r.mul bz ez),
+        _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.left_distrib, r.mul_comm bz ez]
   rw [r.sub_def _ (r.mul r.zero _), hc1, hc2, hc3, r.add_zero,
-      ← t16_neg_add, ← r.add_assoc,
+      ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, ← r.add_assoc,
       ← r.left_distrib bz (r.mul ex bx),
       ← r.left_distrib bz (r.add (r.mul ex bx) (r.mul ey by_))]
 
@@ -13763,8 +11693,8 @@ theorem t16_pfaffian_4d_det_eq_eb_sq {R : Type u} (r : m177_CommRingCore R)
   unfold t16_det4_skew_F
   rw [t16_pfaffian_minor01, t16_pfaffian_minor02, t16_pfaffian_minor03]
   dsimp only
-  rw [t16_neg_mul_neg, t16_neg_mul, t16_neg_mul_neg,
-      r.sub_def, t16_neg_neg,
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg,
+      r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
       ← r.mul_assoc ex bx, ← r.mul_assoc ey by_, ← r.mul_assoc ez bz,
       ← r.right_distrib, ← r.right_distrib]
 
@@ -13775,86 +11705,22 @@ end M191_Track_16_t16_spin1_triple_point_chiral_anomaly
 
 section M191_Track_17_t17_3d_hyperbolic_honeycomb_elmore
 
-private theorem t17_nat_lt_sub_of_add_lt : ∀ {a b c : Nat}, a + b < c → a < c - b
-  | a, 0, c, h => by rw [Nat.sub_zero]; rw [Nat.add_zero] at h; exact h
-  | _, _ + 1, 0, h => nomatch h
-  | a, b + 1, c + 1, h => by
-    rw [Nat.succ_sub_succ]
-    have h' : a + b < c := Nat.lt_of_succ_lt_succ (by rw [← Nat.add_succ]; exact h)
-    exact t17_nat_lt_sub_of_add_lt h'
 
-private theorem t17_nat_sub_add_cancel : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
-  | _, 0, _ => by rw [Nat.sub_zero, Nat.add_zero]
-  | 0, _ + 1, h => nomatch h
-  | a + 1, b + 1, h => by
-    rw [Nat.succ_sub_succ, Nat.add_succ]
-    exact congrArg Nat.succ (t17_nat_sub_add_cancel (Nat.le_of_succ_le_succ h))
 
-private theorem t17_nat_add_lt_add {a b c d : Nat} (h1 : a < b) (h2 : c < d) : a + c < b + d :=
-  Nat.lt_trans (Nat.add_lt_add_right h1 c) (Nat.add_lt_add_left h2 b)
 
-private theorem t17_nat_le_sub_of_add_le : ∀ {a b c : Nat}, a + b ≤ c → a ≤ c - b
-  | a, 0, c, h => by rw [Nat.sub_zero]; rw [Nat.add_zero] at h; exact h
-  | _, _ + 1, 0, h => nomatch h
-  | a, b + 1, c + 1, h => by
-    rw [Nat.succ_sub_succ]
-    have h' : a + b ≤ c := Nat.le_of_succ_le_succ (by rw [← Nat.add_succ]; exact h)
-    exact t17_nat_le_sub_of_add_le h'
 
-private theorem t17_nat_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  rw [Nat.mul_comm (a + b) c, Nat.left_distrib, Nat.mul_comm c a, Nat.mul_comm c b]
 
 -- ----------------------------------------------------------------------------
 -- Zero-axiom OrderedField helpers
 -- ----------------------------------------------------------------------------
 
-private theorem t17_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
-    a * OrderedField.zero = OrderedField.zero := by
-  have h1 : a * OrderedField.zero + a * OrderedField.zero = a * OrderedField.zero := by
-    rw [← OrderedField.left_distrib a OrderedField.zero OrderedField.zero, OrderedField.zero_add]
-  have h2 : (a * OrderedField.zero + a * OrderedField.zero) + (-(a * OrderedField.zero)) =
-            a * OrderedField.zero + (-(a * OrderedField.zero)) := by rw [h1]
-  rw [OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.add_zero] at h2
-  exact h2
 
-private theorem t17_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
-    OrderedField.zero * a = OrderedField.zero := by
-  rw [OrderedField.mul_comm, t17_of_mul_zero a]
 
-private theorem t17_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
-    a * (-b) = -(a * b) := by
-  have hsum : a * b + a * (-b) = OrderedField.zero := by
-    rw [← OrderedField.left_distrib a b (-b), OrderedField.add_neg_cancel, t17_of_mul_zero a]
-  have h : -(a * b) + (a * b + a * (-b)) = -(a * b) + OrderedField.zero := by rw [hsum]
-  rw [← OrderedField.add_assoc, OrderedField.neg_add_cancel, OrderedField.zero_add,
-      OrderedField.add_zero] at h
-  exact h
 
-private theorem t17_of_neg_mul {F : Type u} [OrderedField F] (a b : F) :
-    (-a) * b = -(a * b) := by
-  rw [OrderedField.mul_comm (-a) b, t17_of_mul_neg b a, OrderedField.mul_comm b a]
 
-private theorem t17_of_left_distrib_sub {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b - c) = a * b - a * c := by
-  rw [OrderedField.sub_def b c, OrderedField.sub_def (a * b) (a * c),
-      OrderedField.left_distrib, t17_of_mul_neg]
 
-private theorem t17_of_right_distrib_sub {F : Type u} [OrderedField F] (a b c : F) :
-    (a - b) * c = a * c - b * c := by
-  rw [OrderedField.sub_def a b, OrderedField.sub_def (a * c) (b * c),
-      OrderedField.right_distrib, t17_of_neg_mul]
 
-private theorem t17_of_ne_zero_of_pos {F : Type u} [OrderedField F] {a : F}
-    (ha : OrderedField.zero < a) : a ≠ OrderedField.zero := by
-  intro heq
-  rw [heq] at ha
-  exact OrderedField.lt_irrefl OrderedField.zero ha
 
-private theorem t17_of_sub_pos_of_lt {F : Type u} [OrderedField F] {a b : F}
-    (hab : a < b) : OrderedField.zero < b - a := by
-  have h := OrderedField.add_lt_add_left hab (-a)
-  rw [OrderedField.neg_add_cancel a, OrderedField.add_comm (-a) b, ← OrderedField.sub_def b a] at h
-  exact h
 
 theorem t17_of_sub_eq_zero_imp_eq {F : Type u} [OrderedField F] {a b : F}
     (h : a - b = OrderedField.zero) : a = b := by
@@ -13897,94 +11763,87 @@ theorem t17_honeycomb_5_3_5_hyperbolic :
     t17_cell_is_spherical 5 3 ∧ t17_vfig_is_spherical 3 5 ∧ (4 : Nat) < 5 :=
   ⟨Nat.lt_succ_self 3, Nat.lt_succ_self 3, Nat.lt_succ_self 4⟩
 
-def t17_shell (κ : Nat) : Nat → Nat
-  | 0 => 1
-  | 1 => κ
-  | n + 2 => κ * t17_shell κ (n + 1) - t17_shell κ n
-
-def t17_ball_nodes (κ : Nat) : Nat → Nat
-  | 0 => t17_shell κ 0
-  | n + 1 => t17_ball_nodes κ n + t17_shell κ (n + 1)
+abbrev t17_ball_nodes (κ : Nat) : Nat → Nat := t07_ball_nodes κ
 
 theorem t17_shell_strict_mono (κ : Nat) (hκ : 4 ≤ κ) :
-    ∀ n : Nat, t17_shell κ n < t17_shell κ (n + 1)
+    ∀ n : Nat, t07_shell κ n < t07_shell κ (n + 1)
   | 0 => by
     change 1 < κ
     exact Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hκ))
   | n + 1 => by
-    have ih : t17_shell κ n < t17_shell κ (n + 1) := t17_shell_strict_mono κ hκ n
-    have hmul : 4 * t17_shell κ (n + 1) ≤ κ * t17_shell κ (n + 1) :=
-      Nat.mul_le_mul_right (t17_shell κ (n + 1)) hκ
-    have hlt_add : t17_shell κ (n + 1) + t17_shell κ n < 4 * t17_shell κ (n + 1) := by
-      have h1 : t17_shell κ (n + 1) + t17_shell κ n <
-                t17_shell κ (n + 1) + t17_shell κ (n + 1) :=
-        Nat.add_lt_add_left ih (t17_shell κ (n + 1))
-      have h2 : t17_shell κ (n + 1) + t17_shell κ (n + 1) ≤
-                ((t17_shell κ (n + 1) + t17_shell κ (n + 1)) + t17_shell κ (n + 1)) +
-                t17_shell κ (n + 1) :=
+    have ih : t07_shell κ n < t07_shell κ (n + 1) := t17_shell_strict_mono κ hκ n
+    have hmul : 4 * t07_shell κ (n + 1) ≤ κ * t07_shell κ (n + 1) :=
+      Nat.mul_le_mul_right (t07_shell κ (n + 1)) hκ
+    have hlt_add : t07_shell κ (n + 1) + t07_shell κ n < 4 * t07_shell κ (n + 1) := by
+      have h1 : t07_shell κ (n + 1) + t07_shell κ n <
+                t07_shell κ (n + 1) + t07_shell κ (n + 1) :=
+        Nat.add_lt_add_left ih (t07_shell κ (n + 1))
+      have h2 : t07_shell κ (n + 1) + t07_shell κ (n + 1) ≤
+                ((t07_shell κ (n + 1) + t07_shell κ (n + 1)) + t07_shell κ (n + 1)) +
+                t07_shell κ (n + 1) :=
         Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)
-      have h3 : ((t17_shell κ (n + 1) + t17_shell κ (n + 1)) + t17_shell κ (n + 1)) +
-                t17_shell κ (n + 1) = 4 * t17_shell κ (n + 1) := by
+      have h3 : ((t07_shell κ (n + 1) + t07_shell κ (n + 1)) + t07_shell κ (n + 1)) +
+                t07_shell κ (n + 1) = 4 * t07_shell κ (n + 1) := by
         rw [Nat.succ_mul, Nat.succ_mul, Nat.succ_mul, Nat.one_mul]
       rw [h3] at h2
       exact Nat.lt_of_lt_of_le h1 h2
-    have hlt_final : t17_shell κ (n + 1) + t17_shell κ n < κ * t17_shell κ (n + 1) :=
+    have hlt_final : t07_shell κ (n + 1) + t07_shell κ n < κ * t07_shell κ (n + 1) :=
       Nat.lt_of_lt_of_le hlt_add hmul
-    change t17_shell κ (n + 1) < κ * t17_shell κ (n + 1) - t17_shell κ n
-    exact t17_nat_lt_sub_of_add_lt hlt_final
+    change t07_shell κ (n + 1) < κ * t07_shell κ (n + 1) - t07_shell κ n
+    exact t07_nat_lt_sub_of_add_lt hlt_final
 
 theorem t17_3d_interior_bound (κ : Nat) (hκ : 4 ≤ κ) :
-    ∀ n : Nat, (κ - 2) * t17_ball_nodes κ n < t17_shell κ (n + 1)
+    ∀ n : Nat, (κ - 2) * t07_ball_nodes κ n < t07_shell κ (n + 1)
   | 0 => by
     change (κ - 2) * 1 < κ
     rw [Nat.mul_one]
     have hsub_add : (κ - 2) + 2 = κ :=
-      t17_nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hκ))
+      _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hκ))
     rw [← hsub_add]
     exact Nat.lt_add_of_pos_right (Nat.succ_pos 1)
   | n + 1 => by
-    have ih : (κ - 2) * t17_ball_nodes κ n < t17_shell κ (n + 1) :=
+    have ih : (κ - 2) * t07_ball_nodes κ n < t07_shell κ (n + 1) :=
       t17_3d_interior_bound κ hκ n
-    have hmono : t17_shell κ n < t17_shell κ (n + 1) := t17_shell_strict_mono κ hκ n
-    have hsum_lt : (κ - 2) * t17_ball_nodes κ n + t17_shell κ n <
-                   t17_shell κ (n + 1) + t17_shell κ (n + 1) :=
-      t17_nat_add_lt_add ih hmono
-    have hle_mul : (κ - 2) * t17_shell κ (n + 1) + 2 * t17_shell κ (n + 1) =
-                   κ * t17_shell κ (n + 1) := by
-      rw [← t17_nat_add_mul,
-          t17_nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hκ))]
-    have h2eq : 2 * t17_shell κ (n + 1) = t17_shell κ (n + 1) + t17_shell κ (n + 1) := by
+    have hmono : t07_shell κ n < t07_shell κ (n + 1) := t17_shell_strict_mono κ hκ n
+    have hsum_lt : (κ - 2) * t07_ball_nodes κ n + t07_shell κ n <
+                   t07_shell κ (n + 1) + t07_shell κ (n + 1) :=
+      t07_nat_add_lt_add ih hmono
+    have hle_mul : (κ - 2) * t07_shell κ (n + 1) + 2 * t07_shell κ (n + 1) =
+                   κ * t07_shell κ (n + 1) := by
+      rw [← _root_.FieldLean.Core.uNat_add_mul,
+          _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hκ))]
+    have h2eq : 2 * t07_shell κ (n + 1) = t07_shell κ (n + 1) + t07_shell κ (n + 1) := by
       rw [Nat.succ_mul, Nat.one_mul]
-    have hlhs : (κ - 2) * t17_ball_nodes κ (n + 1) + t17_shell κ n <
-                κ * t17_shell κ (n + 1) := by
-      change (κ - 2) * (t17_ball_nodes κ n + t17_shell κ (n + 1)) + t17_shell κ n <
-             κ * t17_shell κ (n + 1)
+    have hlhs : (κ - 2) * t07_ball_nodes κ (n + 1) + t07_shell κ n <
+                κ * t07_shell κ (n + 1) := by
+      change (κ - 2) * (t07_ball_nodes κ n + t07_shell κ (n + 1)) + t07_shell κ n <
+             κ * t07_shell κ (n + 1)
       rw [Nat.left_distrib, ← hle_mul, h2eq]
-      calc (κ - 2) * t17_ball_nodes κ n + (κ - 2) * t17_shell κ (n + 1) + t17_shell κ n
-          = (κ - 2) * t17_shell κ (n + 1) + ((κ - 2) * t17_ball_nodes κ n + t17_shell κ n) := by
-              rw [Nat.add_comm ((κ - 2) * t17_ball_nodes κ n) ((κ - 2) * t17_shell κ (n + 1)),
+      calc (κ - 2) * t07_ball_nodes κ n + (κ - 2) * t07_shell κ (n + 1) + t07_shell κ n
+          = (κ - 2) * t07_shell κ (n + 1) + ((κ - 2) * t07_ball_nodes κ n + t07_shell κ n) := by
+              rw [Nat.add_comm ((κ - 2) * t07_ball_nodes κ n) ((κ - 2) * t07_shell κ (n + 1)),
                   Nat.add_assoc]
-        _ < (κ - 2) * t17_shell κ (n + 1) + (t17_shell κ (n + 1) + t17_shell κ (n + 1)) :=
-              Nat.add_lt_add_left hsum_lt ((κ - 2) * t17_shell κ (n + 1))
-    change (κ - 2) * t17_ball_nodes κ (n + 1) <
-           κ * t17_shell κ (n + 1) - t17_shell κ n
-    exact t17_nat_lt_sub_of_add_lt hlhs
+        _ < (κ - 2) * t07_shell κ (n + 1) + (t07_shell κ (n + 1) + t07_shell κ (n + 1)) :=
+              Nat.add_lt_add_left hsum_lt ((κ - 2) * t07_shell κ (n + 1))
+    change (κ - 2) * t07_ball_nodes κ (n + 1) <
+           κ * t07_shell κ (n + 1) - t07_shell κ n
+    exact t07_nat_lt_sub_of_add_lt hlhs
 
 /-- Volumetric 2/3 heat-sink boundary dominance for all 3D hyperbolic honeycombs (κ ≥ 4):
     2 · V_{n+1} < 3 · S_{n+1}, i.e., > 66.7% of all 3D circuit voxels sit directly on ∂B_{n+1}! -/
 theorem t17_3d_volumetric_boundary_two_thirds (κ : Nat) (hκ : 4 ≤ κ) (n : Nat) :
-    2 * t17_ball_nodes κ (n + 1) < 3 * t17_shell κ (n + 1) := by
-  have h2 : 2 ≤ κ - 2 := t17_nat_le_sub_of_add_le hκ
-  have hdom : (κ - 2) * t17_ball_nodes κ n < t17_shell κ (n + 1) :=
+    2 * t07_ball_nodes κ (n + 1) < 3 * t07_shell κ (n + 1) := by
+  have h2 : 2 ≤ κ - 2 := _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le hκ
+  have hdom : (κ - 2) * t07_ball_nodes κ n < t07_shell κ (n + 1) :=
     t17_3d_interior_bound κ hκ n
-  have h2int : 2 * t17_ball_nodes κ n < t17_shell κ (n + 1) :=
-    Nat.lt_of_le_of_lt (Nat.mul_le_mul_right (t17_ball_nodes κ n) h2) hdom
-  change 2 * (t17_ball_nodes κ n + t17_shell κ (n + 1)) < 3 * t17_shell κ (n + 1)
+  have h2int : 2 * t07_ball_nodes κ n < t07_shell κ (n + 1) :=
+    Nat.lt_of_le_of_lt (Nat.mul_le_mul_right (t07_ball_nodes κ n) h2) hdom
+  change 2 * (t07_ball_nodes κ n + t07_shell κ (n + 1)) < 3 * t07_shell κ (n + 1)
   rw [Nat.left_distrib]
-  have h3 : 3 * t17_shell κ (n + 1) = t17_shell κ (n + 1) + 2 * t17_shell κ (n + 1) := by
+  have h3 : 3 * t07_shell κ (n + 1) = t07_shell κ (n + 1) + 2 * t07_shell κ (n + 1) := by
     rw [Nat.succ_mul, Nat.add_comm]
   rw [h3]
-  exact Nat.add_lt_add_right h2int (2 * t17_shell κ (n + 1))
+  exact Nat.add_lt_add_right h2int (2 * t07_shell κ (n + 1))
 
 -- ============================================================================
 -- DISCOVERY 2: Reflectionless Self-Similar Hyperbolic Radial Impedance
@@ -14002,9 +11861,9 @@ theorem t17_impedance_fixed_point {F : Type u} [OrderedField F]
     (Z_branch b : F) (hb : OrderedField.one < b) :
     t17_Z_in Z_branch b (t17_Z_star Z_branch b) = t17_Z_star Z_branch b := by
   have hbpos : OrderedField.zero < b := OrderedField.lt_trans OrderedField.zero_lt_one hb
-  have hbne : b ≠ OrderedField.zero := t17_of_ne_zero_of_pos hbpos
-  have hbm1_pos : OrderedField.zero < b - OrderedField.one := t17_of_sub_pos_of_lt hb
-  have hbm1_ne : b - OrderedField.one ≠ OrderedField.zero := t17_of_ne_zero_of_pos hbm1_pos
+  have hbne : b ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hbpos
+  have hbm1_pos : OrderedField.zero < b - OrderedField.one := _root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt hb
+  have hbm1_ne : b - OrderedField.one ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hbm1_pos
   unfold t17_Z_in t17_Z_star
   have h1 : (b * Z_branch) / (b - OrderedField.one) / b =
             Z_branch / (b - OrderedField.one) := by
@@ -14030,7 +11889,7 @@ theorem t17_impedance_fixed_point {F : Type u} [OrderedField F]
     _ = (Z_branch * (b - OrderedField.one) + Z_branch) * OrderedField.inv (b - OrderedField.one) := by
           rw [OrderedField.right_distrib, OrderedField.mul_assoc]
     _ = (b * Z_branch) * OrderedField.inv (b - OrderedField.one) := by
-          rw [t17_of_left_distrib_sub, OrderedField.mul_one, OrderedField.sub_def,
+          rw [_root_.AxiomaticCircuits.shared_93_b10s10_of_left_distrib_sub, OrderedField.mul_one, OrderedField.sub_def,
               OrderedField.add_assoc, OrderedField.neg_add_cancel, OrderedField.add_zero,
               OrderedField.mul_comm Z_branch b]
     _ = (b * Z_branch) / (b - OrderedField.one) := (OrderedField.div_def _ _).symm
@@ -14069,7 +11928,7 @@ theorem t17_impedance_error_contraction {F : Type u} [OrderedField F]
           exact hcancel _ _ _
     _ = (Z - t17_Z_star Z_branch b) / b := by
           rw [OrderedField.div_def, OrderedField.div_def, OrderedField.div_def,
-              t17_of_right_distrib_sub]
+              _root_.AxiomaticCircuits.shared_742_b10s10_of_right_distrib_sub]
 
 /-- Uniqueness of the reflectionless fixed point Z_*. -/
 theorem t17_impedance_fixed_point_unique {F : Type u} [OrderedField F]
@@ -14079,9 +11938,9 @@ theorem t17_impedance_fixed_point_unique {F : Type u} [OrderedField F]
   have hcontr := t17_impedance_error_contraction Z_branch b Z hb
   rw [hZ] at hcontr
   have hbpos : OrderedField.zero < b := OrderedField.lt_trans OrderedField.zero_lt_one hb
-  have hbne : b ≠ OrderedField.zero := t17_of_ne_zero_of_pos hbpos
-  have hbm1_pos : OrderedField.zero < b - OrderedField.one := t17_of_sub_pos_of_lt hb
-  have hbm1_ne : b - OrderedField.one ≠ OrderedField.zero := t17_of_ne_zero_of_pos hbm1_pos
+  have hbne : b ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hbpos
+  have hbm1_pos : OrderedField.zero < b - OrderedField.one := _root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt hb
+  have hbm1_ne : b - OrderedField.one ≠ OrderedField.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hbm1_pos
   have hmul : (Z - t17_Z_star Z_branch b) * b = Z - t17_Z_star Z_branch b := by
     have h1 : (Z - t17_Z_star Z_branch b) * b =
               ((Z - t17_Z_star Z_branch b) / b) * b := by rw [← hcontr]
@@ -14089,7 +11948,7 @@ theorem t17_impedance_fixed_point_unique {F : Type u} [OrderedField F]
         OrderedField.inv_mul_cancel hbne, OrderedField.mul_one] at h1
     exact h1
   have hzero : (Z - t17_Z_star Z_branch b) * (b - OrderedField.one) = OrderedField.zero := by
-    rw [t17_of_left_distrib_sub, OrderedField.mul_one, hmul,
+    rw [_root_.AxiomaticCircuits.shared_93_b10s10_of_left_distrib_sub, OrderedField.mul_one, hmul,
         OrderedField.sub_def, OrderedField.add_neg_cancel]
   have hd : Z - t17_Z_star Z_branch b = OrderedField.zero := by
     calc Z - t17_Z_star Z_branch b
@@ -14100,7 +11959,7 @@ theorem t17_impedance_fixed_point_unique {F : Type u} [OrderedField F]
       _ = ((Z - t17_Z_star Z_branch b) * (b - OrderedField.one)) *
           OrderedField.inv (b - OrderedField.one) := (OrderedField.mul_assoc _ _ _).symm
       _ = OrderedField.zero * OrderedField.inv (b - OrderedField.one) := by rw [hzero]
-      _ = OrderedField.zero := t17_of_zero_mul _
+      _ = OrderedField.zero := _root_.AxiomaticCircuits.shared_699_zero_mul _
   exact t17_of_sub_eq_zero_imp_eq hd
 
 -- ============================================================================
@@ -14117,7 +11976,7 @@ theorem t17_euclidean_elmore_quadratic : ∀ M : Nat, 2 * t17_tri_sum M = M * (M
   | M + 1 => by
     have ih := t17_euclidean_elmore_quadratic M
     change 2 * (t17_tri_sum M + (M + 1)) = (M + 1) * (M + 2)
-    rw [Nat.left_distrib, ih, ← t17_nat_add_mul, Nat.mul_comm (M + 2) (M + 1)]
+    rw [Nat.left_distrib, ih, ← _root_.FieldLean.Core.uNat_add_mul, Nat.mul_comm (M + 2) (M + 1)]
 
 def t17_pow2 : Nat → Nat
   | 0 => 1
@@ -14166,35 +12025,7 @@ section CommRingHOSTE
 
 variable {R : Type u}
 
-def t18_pow (cr : m177_CommRingCore R) (a : R) : Nat → R
-  | 0 => cr.one
-  | n + 1 => cr.mul (t18_pow cr a n) a
 
-theorem t18_pow_mul (cr : m177_CommRingCore R) (a b : R) : ∀ n : Nat,
-    t18_pow cr (cr.mul a b) n = cr.mul (t18_pow cr a n) (t18_pow cr b n)
-  | 0 => (cr.one_mul cr.one).symm
-  | n + 1 =>
-    let pa := t18_pow cr a n
-    let pb := t18_pow cr b n
-    calc
-      t18_pow cr (cr.mul a b) (n + 1)
-          = cr.mul (t18_pow cr (cr.mul a b) n) (cr.mul a b) := rfl
-      _   = cr.mul (cr.mul pa pb) (cr.mul a b) :=
-            congrArg (fun x => cr.mul x (cr.mul a b)) (t18_pow_mul cr a b n)
-      _   = cr.mul (cr.mul (cr.mul pa pb) a) b := (cr.mul_assoc _ _ _).symm
-      _   = cr.mul (cr.mul pa (cr.mul pb a)) b :=
-            congrArg (fun x => cr.mul x b) (cr.mul_assoc pa pb a)
-      _   = cr.mul (cr.mul pa (cr.mul a pb)) b :=
-            congrArg (fun x => cr.mul (cr.mul pa x) b) (cr.mul_comm pb a)
-      _   = cr.mul (cr.mul (cr.mul pa a) pb) b :=
-            congrArg (fun x => cr.mul x b) (cr.mul_assoc pa a pb).symm
-      _   = cr.mul (cr.mul pa a) (cr.mul pb b) := cr.mul_assoc _ _ _
-
-theorem t18_pow_one_base (cr : m177_CommRingCore R) : ∀ n : Nat,
-    t18_pow cr cr.one n = cr.one
-  | 0 => rfl
-  | n + 1 =>
-    (congrArg (fun x => cr.mul x cr.one) (t18_pow_one_base cr n)).trans (cr.one_mul cr.one)
 
 /-- **Theorem 1a (HOSTE Unit-Cell Reciprocity / Zero Bulk Skin Drift)**:
 When sublattice `A` carries z-axis hopping ratio `rz` and sublattice `B` carries its exact
@@ -14203,13 +12034,13 @@ determinant product equals `1` at every layer `k : Nat`, eliminating global bulk
 theorem t18_hoste_unit_cell_reciprocity (cr : m177_CommRingCore R)
     (rz inv_rz : R) (h_inv : cr.mul rz inv_rz = cr.one) :
     cr.mul inv_rz rz = cr.one ∧
-    (∀ k : Nat, cr.mul (t18_pow cr rz k) (t18_pow cr inv_rz k) = cr.one) :=
+    (∀ k : Nat, cr.mul (t08_pow cr rz k) (t08_pow cr inv_rz k) = cr.one) :=
   ⟨(cr.mul_comm inv_rz rz).trans h_inv, fun k =>
     calc
-      cr.mul (t18_pow cr rz k) (t18_pow cr inv_rz k)
-          = t18_pow cr (cr.mul rz inv_rz) k := (t18_pow_mul cr rz inv_rz k).symm
-      _   = t18_pow cr cr.one k := congrArg (fun x => t18_pow cr x k) h_inv
-      _   = cr.one := t18_pow_one_base cr k⟩
+      cr.mul (t08_pow cr rz k) (t08_pow cr inv_rz k)
+          = t08_pow cr (cr.mul rz inv_rz) k := (_root_.AxiomaticCircuits.t08_pow_mul cr rz inv_rz k).symm
+      _   = t08_pow cr cr.one k := congrArg (fun x => t08_pow cr x k) h_inv
+      _   = cr.one := _root_.AxiomaticCircuits.t08_pow_one_base cr k⟩
 
 end CommRingHOSTE
 
@@ -14217,45 +12048,11 @@ section FieldHOSTE
 
 variable {K : Type u} [NonOrderedField K]
 
-private theorem t18_k_add_right_cancel {a b c : K} (h : a + c = b + c) : a = b :=
-  have h1 := congrArg (fun x => x + (-c)) h
-  have hl : (a + c) + (-c) = a :=
-    calc
-      (a + c) + (-c) = a + (c + (-c)) := NonOrderedField.add_assoc a c (-c)
-      _ = a + NonOrderedField.zero := congrArg (fun x => a + x) (NonOrderedField.add_neg_cancel c)
-      _ = a := NonOrderedField.add_zero a
-  have hr : (b + c) + (-c) = b :=
-    calc
-      (b + c) + (-c) = b + (c + (-c)) := NonOrderedField.add_assoc b c (-c)
-      _ = b + NonOrderedField.zero := congrArg (fun x => b + x) (NonOrderedField.add_neg_cancel c)
-      _ = b := NonOrderedField.add_zero b
-  hl.symm.trans (h1.trans hr)
 
-private theorem t18_k_mul_zero (a : K) : a * NonOrderedField.zero = NonOrderedField.zero := by
-  have h : a * NonOrderedField.zero + a * NonOrderedField.zero =
-      NonOrderedField.zero + a * NonOrderedField.zero :=
-    calc
-      a * NonOrderedField.zero + a * NonOrderedField.zero
-          = a * (NonOrderedField.zero + NonOrderedField.zero) :=
-            (NonOrderedField.left_distrib _ _ _).symm
-      _   = a * NonOrderedField.zero := congrArg (fun x => a * x) (NonOrderedField.zero_add _)
-      _   = NonOrderedField.zero + a * NonOrderedField.zero := (NonOrderedField.zero_add _).symm
-  exact t18_k_add_right_cancel h
 
-private theorem t18_k_mul_neg (a b : K) : a * (-b) = -(a * b) := by
-  apply t18_k_add_right_cancel (c := a * b)
-  calc
-    a * (-b) + a * b = a * ((-b) + b) := (NonOrderedField.left_distrib _ _ _).symm
-    _ = a * NonOrderedField.zero := congrArg (fun x => a * x) (NonOrderedField.neg_add_cancel b)
-    _ = NonOrderedField.zero := t18_k_mul_zero a
-    _ = -(a * b) + a * b := (NonOrderedField.neg_add_cancel (a * b)).symm
-
-def t18_k_pow (a : K) : Nat → K
-  | 0 => NonOrderedField.one
-  | n + 1 => t18_k_pow a n * a
 
 def t18_hoste_psiA (γx lamx γy lamy rz : K) (i j k : Nat) : K :=
-  (t18_k_pow ((-γx) / lamx) i * t18_k_pow ((-γy) / lamy) j) * t18_k_pow rz k
+  (t02_pow ((-γx) / lamx) i * t02_pow ((-γy) / lamy) j) * t02_pow rz k
 
 def t18_hoste_psiB (_i _j _k : Nat) : K := NonOrderedField.zero
 
@@ -14301,11 +12098,11 @@ theorem t18_hoste_corner_funneling (γx lamx γy lamy rz inv_rz : K)
       rz * (inv_rz * t18_hoste_psiA γx lamx γy lamy rz i j k) =
       t18_hoste_psiA γx lamx γy lamy rz i j k := by
     rw [← NonOrderedField.mul_assoc, hz, NonOrderedField.one_mul]
-  refine ⟨hroundtrip, ?_, ?_, ?_, t18_k_mul_zero inv_rz⟩
+  refine ⟨hroundtrip, ?_, ?_, ?_, _root_.AxiomaticCircuits.mul_zero inv_rz⟩
   · -- x-axis SSH zero-mode equation
-    let px := t18_k_pow ((-γx) / lamx) i
-    let py := t18_k_pow ((-γy) / lamy) j
-    let pz := t18_k_pow rz k
+    let px := t02_pow ((-γx) / lamx) i
+    let py := t02_pow ((-γy) / lamy) j
+    let pz := t02_pow rz k
     let p := (px * py) * pz
     have hstep_x :
         t18_hoste_psiA γx lamx γy lamy rz (i + 1) j k = ((-γx) / lamx) * p :=
@@ -14329,11 +12126,11 @@ theorem t18_hoste_corner_funneling (γx lamx γy lamy rz inv_rz : K)
     change γx * p + lamx * t18_hoste_psiA γx lamx γy lamy rz (i + 1) j k = NonOrderedField.zero
     rw [hstep_x, ← NonOrderedField.mul_assoc lamx ((-γx) / lamx) p, hcancel_x,
         ← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel,
-        NonOrderedField.mul_comm NonOrderedField.zero p, t18_k_mul_zero]
+        NonOrderedField.mul_comm NonOrderedField.zero p, show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero]
   · -- y-axis SSH zero-mode equation
-    let px := t18_k_pow ((-γx) / lamx) i
-    let py := t18_k_pow ((-γy) / lamy) j
-    let pz := t18_k_pow rz k
+    let px := t02_pow ((-γx) / lamx) i
+    let py := t02_pow ((-γy) / lamy) j
+    let pz := t02_pow rz k
     let p := (px * py) * pz
     have hstep_y :
         t18_hoste_psiA γx lamx γy lamy rz i (j + 1) k = ((-γy) / lamy) * p :=
@@ -14352,13 +12149,13 @@ theorem t18_hoste_corner_funneling (γx lamx γy lamy rz inv_rz : K)
     change γy * p + lamy * t18_hoste_psiA γx lamx γy lamy rz i (j + 1) k = NonOrderedField.zero
     rw [hstep_y, ← NonOrderedField.mul_assoc lamy ((-γy) / lamy) p, hcancel_y,
         ← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel,
-        NonOrderedField.mul_comm NonOrderedField.zero p, t18_k_mul_zero]
+        NonOrderedField.mul_comm NonOrderedField.zero p, show ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero from _root_.AxiomaticCircuits.mul_zero]
   · -- z-axis sublattice-A skin funneling
-    change ((t18_k_pow ((-γx) / lamx) i * t18_k_pow ((-γy) / lamy) j) *
-            (t18_k_pow rz k * rz))
-        = rz * ((t18_k_pow ((-γx) / lamx) i * t18_k_pow ((-γy) / lamy) j) *
-                t18_k_pow rz k)
-    exact (NonOrderedField.mul_assoc _ (t18_k_pow rz k) rz).symm.trans
+    change ((t02_pow ((-γx) / lamx) i * t02_pow ((-γy) / lamy) j) *
+            (t02_pow rz k * rz))
+        = rz * ((t02_pow ((-γx) / lamx) i * t02_pow ((-γy) / lamy) j) *
+                t02_pow rz k)
+    exact (NonOrderedField.mul_assoc _ (t02_pow rz k) rz).symm.trans
       (NonOrderedField.mul_comm _ rz)
 
 end FieldHOSTE
@@ -14378,40 +12175,9 @@ def t18_bloch_H (tR tL c s : F) : ComplexExt F :=
 def t18_gbz_H (tR tL r inv_r c s : F) : ComplexExt F :=
   t18_cAdd (t18_cScale tR ⟨r * c, r * s⟩) (t18_cScale tL ⟨inv_r * c, -(inv_r * s)⟩)
 
-private theorem t18_of_add_right_cancel {a b c : F} (h : a + c = b + c) : a = b :=
-  have h1 := congrArg (fun x => x + (-c)) h
-  have hl : (a + c) + (-c) = a :=
-    calc
-      (a + c) + (-c) = a + (c + (-c)) := OrderedField.add_assoc a c (-c)
-      _ = a + OrderedField.zero := congrArg (fun x => a + x) (OrderedField.add_neg_cancel c)
-      _ = a := OrderedField.add_zero a
-  have hr : (b + c) + (-c) = b :=
-    calc
-      (b + c) + (-c) = b + (c + (-c)) := OrderedField.add_assoc b c (-c)
-      _ = b + OrderedField.zero := congrArg (fun x => b + x) (OrderedField.add_neg_cancel c)
-      _ = b := OrderedField.add_zero b
-  hl.symm.trans (h1.trans hr)
 
-private theorem t18_of_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := by
-  have h : a * OrderedField.zero + a * OrderedField.zero =
-      OrderedField.zero + a * OrderedField.zero :=
-    calc
-      a * OrderedField.zero + a * OrderedField.zero
-          = a * (OrderedField.zero + OrderedField.zero) := (OrderedField.left_distrib _ _ _).symm
-      _   = a * OrderedField.zero := congrArg (fun x => a * x) (OrderedField.zero_add _)
-      _   = OrderedField.zero + a * OrderedField.zero := (OrderedField.zero_add _).symm
-  exact t18_of_add_right_cancel h
 
-private theorem t18_of_mul_neg (a b : F) : a * (-b) = -(a * b) := by
-  apply t18_of_add_right_cancel (c := a * b)
-  calc
-    a * (-b) + a * b = a * ((-b) + b) := (OrderedField.left_distrib _ _ _).symm
-    _ = a * OrderedField.zero := congrArg (fun x => a * x) (OrderedField.neg_add_cancel b)
-    _ = OrderedField.zero := t18_of_mul_zero a
-    _ = -(a * b) + a * b := (OrderedField.neg_add_cancel (a * b)).symm
 
-private theorem t18_of_neg_mul (a b : F) : (-a) * b = -(a * b) := by
-  rw [OrderedField.mul_comm (-a) b, t18_of_mul_neg, OrderedField.mul_comm b a]
 
 theorem t18_of_mul_ne_zero {a b : F} (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
     a * b ≠ OrderedField.zero := by
@@ -14422,7 +12188,7 @@ theorem t18_of_mul_ne_zero {a b : F} (ha : a ≠ OrderedField.zero) (hb : b ≠ 
     _ = (OrderedField.inv a * a) * b := by rw [OrderedField.inv_mul_cancel ha]
     _ = OrderedField.inv a * (a * b) := OrderedField.mul_assoc _ _ _
     _ = OrderedField.inv a * OrderedField.zero := by rw [hab]
-    _ = OrderedField.zero := t18_of_mul_zero _
+    _ = OrderedField.zero := _root_.AxiomaticCircuits.shared_261_b10_of_mul_z _
 
 theorem t18_of_mul_div_cancel (a b : F) (ha : a ≠ OrderedField.zero) : (a * b) / a = b :=
   calc
@@ -14461,8 +12227,8 @@ theorem t18_gbz_ellipse_to_real_collapse (tR tL t_sym r inv_r c s : F)
     (OrderedField.right_distrib tR tL c).symm
   have him : (t18_bloch_H tR tL c s).im = (tR - tL) * s :=
     calc
-      tR * s + tL * (-s) = tR * s + (-(tL * s)) := congrArg (fun x => tR * s + x) (t18_of_mul_neg tL s)
-      _ = tR * s + ((-tL) * s) := congrArg (fun x => tR * s + x) (t18_of_neg_mul tL s).symm
+      tR * s + tL * (-s) = tR * s + (-(tL * s)) := congrArg (fun x => tR * s + x) (_root_.AxiomaticCircuits.shared_614_mul_neg tL s)
+      _ = tR * s + ((-tL) * s) := congrArg (fun x => tR * s + x) (_root_.AxiomaticCircuits.shared_828_neg_mul tL s).symm
       _ = (tR + (-tL)) * s := (OrderedField.right_distrib tR (-tL) s).symm
       _ = (tR - tL) * s := congrArg (fun x => x * s) (OrderedField.sub_def tR tL).symm
   refine ⟨⟨hre, him⟩, ?_, ?_, ?_⟩
@@ -14480,7 +12246,7 @@ theorem t18_gbz_ellipse_to_real_collapse (tR tL t_sym r inv_r c s : F)
       calc
         tR * (r * s) + tL * (-(inv_r * s))
             = (tR * r) * s + (-(tL * (inv_r * s))) := by
-                rw [← OrderedField.mul_assoc tR r s, t18_of_mul_neg]
+                rw [← OrderedField.mul_assoc tR r s, _root_.AxiomaticCircuits.shared_614_mul_neg]
         _   = (tR * r) * s + (-((tL * inv_r) * s)) := by
                 rw [← OrderedField.mul_assoc tL inv_r s]
         _   = t_sym * s + (-(t_sym * s)) := by rw [h_symR, h_symL]
@@ -14509,83 +12275,19 @@ section M191_Track_19_t19_3d_cube_sheaf_bianchi
 
 /-! ### Section 1: Basic CommRingCore helpers (no `simp`, no `ring`) -/
 
-private theorem t19_add_left_cancel {R : Type u} (c : m177_CommRingCore R)
-    {a b d : R} (h : c.add a b = c.add a d) : b = d := by
-  have h1 : c.add (c.neg a) (c.add a b) = c.add (c.neg a) (c.add a d) :=
-    congrArg (c.add (c.neg a)) h
-  rw [← c.add_assoc, c.neg_add_cancel, c.zero_add,
-      ← c.add_assoc, c.neg_add_cancel, c.zero_add] at h1
-  exact h1
 
-private theorem t19_mul_zero {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.mul a c.zero = c.zero := by
-  have h : c.add (c.mul a c.zero) (c.mul a c.zero) = c.add (c.mul a c.zero) c.zero := by
-    rw [← c.left_distrib, c.zero_add, c.add_zero]
-  exact t19_add_left_cancel c h
 
-private theorem t19_zero_mul {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.mul c.zero a = c.zero := by
-  rw [c.mul_comm]
-  exact t19_mul_zero c a
 
-private theorem t19_neg_eq_of_add_eq_zero {R : Type u} (c : m177_CommRingCore R)
-    {a b : R} (h : c.add a b = c.zero) : c.neg a = b := by
-  have h1 : c.add (c.neg a) (c.add a b) = c.add (c.neg a) c.zero :=
-    congrArg (c.add (c.neg a)) h
-  rw [← c.add_assoc, c.neg_add_cancel, c.zero_add, c.add_zero] at h1
-  exact h1.symm
 
-private theorem t19_neg_neg {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.neg (c.neg a) = a :=
-  t19_neg_eq_of_add_eq_zero c (c.neg_add_cancel a)
 
-private theorem t19_add_left_comm {R : Type u} (c : m177_CommRingCore R)
-    (a b d : R) : c.add a (c.add b d) = c.add b (c.add a d) := by
-  rw [← c.add_assoc, c.add_comm a b, c.add_assoc]
 
-private theorem t19_add_add_add_comm {R : Type u} (c : m177_CommRingCore R)
-    (a b d e : R) :
-    c.add (c.add a b) (c.add d e) = c.add (c.add a d) (c.add b e) := by
-  rw [c.add_assoc, t19_add_left_comm c b d e, ← c.add_assoc]
 
-private theorem t19_neg_add {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.neg (c.add a b) = c.add (c.neg a) (c.neg b) := by
-  apply t19_neg_eq_of_add_eq_zero c
-  rw [t19_add_add_add_comm c a b (c.neg a) (c.neg b),
-      c.add_neg_cancel, c.add_neg_cancel, c.zero_add]
 
-private theorem t19_mul_neg {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.mul a (c.neg b) = c.neg (c.mul a b) := by
-  apply Eq.symm
-  apply t19_neg_eq_of_add_eq_zero c
-  rw [← c.left_distrib, c.add_neg_cancel, t19_mul_zero]
 
-private theorem t19_neg_mul {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.mul (c.neg a) b = c.neg (c.mul a b) := by
-  rw [c.mul_comm, t19_mul_neg, c.mul_comm]
 
-private theorem t19_sub_self {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.sub a a = c.zero := by
-  rw [c.sub_def, c.add_neg_cancel]
 
-private theorem t19_mul_sub {R : Type u} (c : m177_CommRingCore R) (a b d : R) :
-    c.mul a (c.sub b d) = c.sub (c.mul a b) (c.mul a d) := by
-  rw [c.sub_def, c.sub_def, c.left_distrib, t19_mul_neg]
 
-private theorem t19_sub_mul {R : Type u} (c : m177_CommRingCore R) (a b d : R) :
-    c.mul (c.sub a b) d = c.sub (c.mul a d) (c.mul b d) := by
-  rw [c.sub_def, c.sub_def, c.right_distrib, t19_neg_mul]
 
-private theorem t19_sub_eq_zero_iff {R : Type u} (c : m177_CommRingCore R)
-    {a b : R} : c.sub a b = c.zero ↔ a = b := by
-  constructor
-  · intro h
-    rw [c.sub_def] at h
-    have h1 : c.add (c.add a (c.neg b)) b = c.add c.zero b := congrArg (fun z => c.add z b) h
-    rw [c.add_assoc, c.neg_add_cancel, c.add_zero, c.zero_add] at h1
-    exact h1
-  · intro h
-    rw [h, t19_sub_self]
 
 /-! ### Section 2: 2-Vector Stalks and 2×2 Matrix Restrictions -/
 
@@ -14633,7 +12335,7 @@ def t19_Mat2.apply {R : Type u} (c : m177_CommRingCore R) (A : t19_Mat2 R) (v : 
 def t19_Mat2.det {R : Type u} (c : m177_CommRingCore R) (A : t19_Mat2 R) : R :=
   c.sub (c.mul A.a00 A.a11) (c.mul A.a01 A.a10)
 
-private theorem t19_vec_ext {R : Type u} {u v : t19_Vec2 R}
+theorem shared_136_vec_ext {R : Type u} {u v : t19_Vec2 R}
     (h0 : u.x0 = v.x0) (h1 : u.x1 = v.x1) : u = v := by
   cases u; cases v
   cases h0; cases h1
@@ -14641,110 +12343,110 @@ private theorem t19_vec_ext {R : Type u} {u v : t19_Vec2 R}
 
 private theorem t19_vec_add_zero {R : Type u} (c : m177_CommRingCore R) (u : t19_Vec2 R) :
     t19_Vec2.add c u (t19_Vec2.zero c) = u :=
-  t19_vec_ext (c.add_zero u.x0) (c.add_zero u.x1)
+  _root_.AxiomaticCircuits.shared_136_vec_ext (c.add_zero u.x0) (c.add_zero u.x1)
 
 private theorem t19_vec_zero_add {R : Type u} (c : m177_CommRingCore R) (u : t19_Vec2 R) :
     t19_Vec2.add c (t19_Vec2.zero c) u = u :=
-  t19_vec_ext (c.zero_add u.x0) (c.zero_add u.x1)
+  _root_.AxiomaticCircuits.shared_136_vec_ext (c.zero_add u.x0) (c.zero_add u.x1)
 
 private theorem t19_vec_sub_self {R : Type u} (c : m177_CommRingCore R) (u : t19_Vec2 R) :
     t19_Vec2.sub c u u = t19_Vec2.zero c :=
-  t19_vec_ext (t19_sub_self c u.x0) (t19_sub_self c u.x1)
+  _root_.AxiomaticCircuits.shared_136_vec_ext (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x0) (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x1)
 
-private theorem t19_vec_eq_of_sub_eq_zero {R : Type u} (c : m177_CommRingCore R)
+theorem shared_537_vec_eq_of_sub_eq_zero {R : Type u} (c : m177_CommRingCore R)
     {u v : t19_Vec2 R} (h : t19_Vec2.sub c u v = t19_Vec2.zero c) : u = v := by
-  apply t19_vec_ext
-  · exact (t19_sub_eq_zero_iff c).mp (congrArg t19_Vec2.x0 h)
-  · exact (t19_sub_eq_zero_iff c).mp (congrArg t19_Vec2.x1 h)
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
+  · exact ((fun {_dx0} _dx1 {_dx2} {_dx3} => @_root_.AxiomaticCircuits.lift01_ring_sub_eq_zero_iff _dx0 _dx1 _dx2 _dx3) c).mp (congrArg t19_Vec2.x0 h)
+  · exact ((fun {_dx0} _dx1 {_dx2} {_dx3} => @_root_.AxiomaticCircuits.lift01_ring_sub_eq_zero_iff _dx0 _dx1 _dx2 _dx3) c).mp (congrArg t19_Vec2.x1 h)
 
 private theorem t19_mat_apply_zero_mat {R : Type u} (c : m177_CommRingCore R) (v : t19_Vec2 R) :
     t19_Mat2.apply c (t19_Mat2.zero c) v = t19_Vec2.zero c := by
-  apply t19_vec_ext
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
-    rw [t19_zero_mul, t19_zero_mul, c.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add]
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
-    rw [t19_zero_mul, t19_zero_mul, c.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add]
 
 private theorem t19_mat_apply_id {R : Type u} (c : m177_CommRingCore R) (v : t19_Vec2 R) :
     t19_Mat2.apply c (t19_Mat2.id c) v = v := by
-  apply t19_vec_ext
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul c.one v.x0) (c.mul c.zero v.x1) = v.x0
-    rw [c.one_mul, t19_zero_mul, c.add_zero]
+    rw [c.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.add_zero]
   · change c.add (c.mul c.zero v.x0) (c.mul c.one v.x1) = v.x1
-    rw [t19_zero_mul, c.one_mul, c.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.one_mul, c.zero_add]
 
 private theorem t19_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
     (A : t19_Mat2 R) (u v : t19_Vec2 R) :
     t19_Mat2.apply c A (t19_Vec2.add c u v) =
     t19_Vec2.add c (t19_Mat2.apply c A u) (t19_Mat2.apply c A v) := by
-  apply t19_vec_ext
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul A.a00 (c.add u.x0 v.x0)) (c.mul A.a01 (c.add u.x1 v.x1)) =
       c.add (c.add (c.mul A.a00 u.x0) (c.mul A.a01 u.x1))
             (c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1))
-    rw [c.left_distrib, c.left_distrib, t19_add_add_add_comm]
+    rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul A.a10 (c.add u.x0 v.x0)) (c.mul A.a11 (c.add u.x1 v.x1)) =
       c.add (c.add (c.mul A.a10 u.x0) (c.mul A.a11 u.x1))
             (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
-    rw [c.left_distrib, c.left_distrib, t19_add_add_add_comm]
+    rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t19_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
     (A : t19_Mat2 R) (u v : t19_Vec2 R) :
     t19_Mat2.apply c A (t19_Vec2.sub c u v) =
     t19_Vec2.sub c (t19_Mat2.apply c A u) (t19_Mat2.apply c A v) := by
-  apply t19_vec_ext
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul A.a00 (c.sub u.x0 v.x0)) (c.mul A.a01 (c.sub u.x1 v.x1)) =
       c.sub (c.add (c.mul A.a00 u.x0) (c.mul A.a01 u.x1))
             (c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1))
-    rw [t19_mul_sub, t19_mul_sub, c.sub_def, c.sub_def, c.sub_def, t19_neg_add,
-        t19_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul A.a10 (c.sub u.x0 v.x0)) (c.mul A.a11 (c.sub u.x1 v.x1)) =
       c.sub (c.add (c.mul A.a10 u.x0) (c.mul A.a11 u.x1))
             (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
-    rw [t19_mul_sub, t19_mul_sub, c.sub_def, c.sub_def, c.sub_def, t19_neg_add,
-        t19_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t19_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
     (A B : t19_Mat2 R) (v : t19_Vec2 R) :
     t19_Mat2.apply c A (t19_Mat2.apply c B v) =
     t19_Mat2.apply c (t19_Mat2.mul c A B) v := by
-  apply t19_vec_ext
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul A.a00 (c.add (c.mul B.a00 v.x0) (c.mul B.a01 v.x1)))
                  (c.mul A.a01 (c.add (c.mul B.a10 v.x0) (c.mul B.a11 v.x1))) =
       c.add (c.mul (c.add (c.mul A.a00 B.a00) (c.mul A.a01 B.a10)) v.x0)
             (c.mul (c.add (c.mul A.a00 B.a01) (c.mul A.a01 B.a11)) v.x1)
     rw [c.left_distrib, c.left_distrib, c.right_distrib, c.right_distrib,
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
-        t19_add_add_add_comm]
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul A.a10 (c.add (c.mul B.a00 v.x0) (c.mul B.a01 v.x1)))
                  (c.mul A.a11 (c.add (c.mul B.a10 v.x0) (c.mul B.a11 v.x1))) =
       c.add (c.mul (c.add (c.mul A.a10 B.a00) (c.mul A.a11 B.a10)) v.x0)
             (c.mul (c.add (c.mul A.a10 B.a01) (c.mul A.a11 B.a11)) v.x1)
     rw [c.left_distrib, c.left_distrib, c.right_distrib, c.right_distrib,
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
-        t19_add_add_add_comm]
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t19_mat_apply_sub_mat {R : Type u} (c : m177_CommRingCore R)
     (A B : t19_Mat2 R) (v : t19_Vec2 R) :
     t19_Mat2.apply c (t19_Mat2.sub c A B) v =
     t19_Vec2.sub c (t19_Mat2.apply c A v) (t19_Mat2.apply c B v) := by
-  apply t19_vec_ext
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul (c.sub A.a00 B.a00) v.x0) (c.mul (c.sub A.a01 B.a01) v.x1) =
       c.sub (c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1))
             (c.add (c.mul B.a00 v.x0) (c.mul B.a01 v.x1))
-    rw [t19_sub_mul, t19_sub_mul, c.sub_def, c.sub_def, c.sub_def, t19_neg_add,
-        t19_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
   · change c.add (c.mul (c.sub A.a10 B.a10) v.x0) (c.mul (c.sub A.a11 B.a11) v.x1) =
       c.sub (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
             (c.add (c.mul B.a10 v.x0) (c.mul B.a11 v.x1))
-    rw [t19_sub_mul, t19_sub_mul, c.sub_def, c.sub_def, c.sub_def, t19_neg_add,
-        t19_add_add_add_comm]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
 private theorem t19_mat_sub_self {R : Type u} (c : m177_CommRingCore R) (A : t19_Mat2 R) :
     t19_Mat2.sub c A A = t19_Mat2.zero c := by
   cases A
   change t19_Mat2.mk (c.sub _ _) (c.sub _ _) (c.sub _ _) (c.sub _ _) =
     t19_Mat2.mk c.zero c.zero c.zero c.zero
-  rw [t19_sub_self, t19_sub_self, t19_sub_self, t19_sub_self]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self]
 
 /-! ### Section 3: Full 3D Volumetric Cube Cellular Sheaf & Discrete Bianchi Identity -/
 
@@ -14838,7 +12540,7 @@ def t19_cube_delta2 {R : Type u} (c : m177_CommRingCore R)
     (t19_Vec2.sub c (t19_Mat2.apply c F.W_fx1 Φ.fx1) (t19_Mat2.apply c F.W_fx0 Φ.fx0))
 
 /-- Clean 12-edge exact pairing helper for the 3D cube boundary-of-boundary. -/
-private theorem t19_cube_cancel_exact {R : Type u} (c : m177_CommRingCore R)
+theorem shared_191_cube_cancel_exact {R : Type u} (c : m177_CommRingCore R)
     (ex00 ex10 ex01 ex11 ey00 ey10 ey01 ey11 ez00 ez10 ez01 ez11 : R) :
     c.add
       (c.add
@@ -14850,21 +12552,21 @@ private theorem t19_cube_cancel_exact {R : Type u} (c : m177_CommRingCore R)
              (c.add (c.sub ey00 ey01) (c.sub ez01 ez00))) =
     c.zero := by
   repeat rw [c.sub_def]
-  repeat rw [t19_neg_add]
-  repeat rw [t19_neg_neg]
+  repeat rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
+  repeat rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
   have hquad_cancel (p q r s : R) :
       c.add (c.add (c.add p (c.neg q)) (c.add (c.neg r) s))
             (c.add (c.add r (c.neg p)) (c.add (c.neg s) q)) = c.zero := by
-    rw [t19_add_add_add_comm c (c.add p (c.neg q)) (c.add (c.neg r) s)
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.add p (c.neg q)) (c.add (c.neg r) s)
           (c.add r (c.neg p)) (c.add (c.neg s) q)]
     rw [c.add_comm r (c.neg p),
-        t19_add_add_add_comm c p (c.neg q) (c.neg p) r,
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c p (c.neg q) (c.neg p) r,
         c.add_neg_cancel, c.zero_add]
     rw [c.add_comm (c.neg s) q,
-        t19_add_add_add_comm c (c.neg r) s q (c.neg s),
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.neg r) s q (c.neg s),
         c.add_neg_cancel, c.add_zero]
     rw [c.add_comm (c.neg r) q,
-        t19_add_add_add_comm c (c.neg q) r q (c.neg r),
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.neg q) r q (c.neg r),
         c.neg_add_cancel, c.add_neg_cancel, c.zero_add]
   have hX := hquad_cancel ex01 ex11 ex00 ex10
   have hY := hquad_cancel ey11 ey01 ey10 ey00
@@ -14882,11 +12584,11 @@ private theorem t19_cube_cancel_exact {R : Type u} (c : m177_CommRingCore R)
     calc
       c.add (c.add (c.add x1 y1) (c.add x2 z1)) (c.add y2 z2)
         = c.add (c.add (c.add x1 x2) (c.add y1 z1)) (c.add y2 z2) := by
-            rw [t19_add_add_add_comm c x1 y1 x2 z1]
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c x1 y1 x2 z1]
       _ = c.add (c.add x1 x2) (c.add (c.add y1 z1) (c.add y2 z2)) := by
             rw [c.add_assoc]
       _ = c.add (c.add x1 x2) (c.add (c.add y1 y2) (c.add z1 z2)) := by
-            rw [t19_add_add_add_comm c y1 z1 y2 z2]
+            rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c y1 z1 y2 z2]
   have hsplit :
       c.add
         (c.add
@@ -14897,11 +12599,11 @@ private theorem t19_cube_cancel_exact {R : Type u} (c : m177_CommRingCore R)
         (c.add (c.add (c.add ey10 (c.neg ey11)) (c.add ez11 (c.neg ez10)))
                (c.add (c.add (c.neg ey00) ey01) (c.add (c.neg ez01) ez00))) =
       c.add (c.add (c.add x1 y1) (c.add x2 z1)) (c.add y2 z2) := by
-    rw [t19_add_add_add_comm c (c.add ex01 (c.neg ex11)) (c.add ey11 (c.neg ey01))
+    rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.add ex01 (c.neg ex11)) (c.add ey11 (c.neg ey01))
           (c.add (c.neg ex00) ex10) (c.add (c.neg ey10) ey00),
-        t19_add_add_add_comm c (c.add ex00 (c.neg ex01)) (c.add ez10 (c.neg ez00))
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.add ex00 (c.neg ex01)) (c.add ez10 (c.neg ez00))
           (c.add (c.neg ex10) ex11) (c.add (c.neg ez11) ez01),
-        t19_add_add_add_comm c (c.add ey10 (c.neg ey11)) (c.add ez11 (c.neg ez10))
+        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.add ey10 (c.neg ey11)) (c.add ez11 (c.neg ez10))
           (c.add (c.neg ey00) ey01) (c.add (c.neg ez01) ez00)]
   rw [hsplit, hreg, hX, hY, hZ, c.zero_add, c.zero_add]
 
@@ -14932,9 +12634,9 @@ theorem t19_3d_cube_bianchi_vanish {R : Type u} (c : m177_CommRingCore R)
   rw [h_ex00, h_ex10, h_ex01, h_ex11,
       h_ey00, h_ey10, h_ey01, h_ey11,
       h_ez00, h_ez10, h_ez01, h_ez11]
-  apply t19_vec_ext
-  · exact t19_cube_cancel_exact c _ _ _ _ _ _ _ _ _ _ _ _
-  · exact t19_cube_cancel_exact c _ _ _ _ _ _ _ _ _ _ _ _
+  apply _root_.AxiomaticCircuits.shared_136_vec_ext
+  · exact _root_.AxiomaticCircuits.shared_191_cube_cancel_exact c _ _ _ _ _ _ _ _ _ _ _ _
+  · exact _root_.AxiomaticCircuits.shared_191_cube_cancel_exact c _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- 8-vertex 0-cochain on the unit cube. -/
 structure t19_CubeC0 (R : Type u) where
@@ -14991,46 +12693,6 @@ theorem t19_3d_cube_bianchi_of_frustrated_delta0 {R : Type u} (c : m177_CommRing
 
 /-! ### Section 4: `GF(5)` CommRingCore & `SL(2, F_5)` Holonomy Dichotomy -/
 
-def t19_gf5_add : GF5 → GF5 → GF5
-  | .z0, b => b
-  | .z1, .z0 => .z1 | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z0 => .z2 | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z0 => .z3 | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z0 => .z4 | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def t19_gf5_neg : GF5 → GF5
-  | .z0 => .z0 | .z1 => .z4 | .z2 => .z3 | .z3 => .z2 | .z4 => .z1
-
-def t19_gf5_sub (a b : GF5) : GF5 := t19_gf5_add a (t19_gf5_neg b)
-
-def t19_gf5_mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0
-  | .z1, b => b
-  | .z2, .z0 => .z0 | .z2, .z1 => .z2 | .z2, .z2 => .z4 | .z2, .z3 => .z1 | .z2, .z4 => .z3
-  | .z3, .z0 => .z0 | .z3, .z1 => .z3 | .z3, .z2 => .z1 | .z3, .z3 => .z4 | .z3, .z4 => .z2
-  | .z4, .z0 => .z0 | .z4, .z1 => .z4 | .z4, .z2 => .z3 | .z4, .z3 => .z2 | .z4, .z4 => .z1
-
-def t19_GF5_ring : m177_CommRingCore GF5 where
-  zero := .z0
-  one := .z1
-  add := t19_gf5_add
-  neg := t19_gf5_neg
-  sub := t19_gf5_sub
-  mul := t19_gf5_mul
-  sub_def := fun _ _ => rfl
-  add_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  add_comm := by intro a b; cases a <;> cases b <;> rfl
-  zero_add := by intro a; cases a <;> rfl
-  add_zero := by intro a; cases a <;> rfl
-  neg_add_cancel := by intro a; cases a <;> rfl
-  add_neg_cancel := by intro a; cases a <;> rfl
-  mul_assoc := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  mul_comm := by intro a b; cases a <;> cases b <;> rfl
-  one_mul := by intro a; cases a <;> rfl
-  mul_one := by intro a; cases a <;> rfl
-  left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-  right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
-
 /-- 4-node 2-wire square bus 0-cochain over `GF5`. -/
 structure t19_SqC0 (R : Type u) where
   v00 : t19_Vec2 R
@@ -15052,18 +12714,18 @@ def t19_J_rot_GF5 : t19_Mat2 GF5 := ⟨.z0, .z4, .z1, .z0⟩
 /-- Parabolic unipotent shear `U_shear = [[1, 1], [0, 1]] ∈ SL(2, F_5)`. -/
 def t19_U_shear_GF5 : t19_Mat2 GF5 := ⟨.z1, .z1, .z0, .z1⟩
 
-theorem t19_J_rot_GF5_det_one : t19_Mat2.det t19_GF5_ring t19_J_rot_GF5 = .z1 := rfl
-theorem t19_U_shear_GF5_det_one : t19_Mat2.det t19_GF5_ring t19_U_shear_GF5 = .z1 := rfl
+theorem t19_J_rot_GF5_det_one : t19_Mat2.det univGF5CommRingCore t19_J_rot_GF5 = .z1 := rfl
+theorem t19_U_shear_GF5_det_one : t19_Mat2.det univGF5CommRingCore t19_U_shear_GF5 = .z1 := rfl
 
-private theorem t19_J_rot_GF5_fixed_zero (v : t19_Vec2 GF5)
-    (h : t19_Mat2.apply t19_GF5_ring t19_J_rot_GF5 v = v) :
-    v = t19_Vec2.zero t19_GF5_ring := by
+theorem t19_J_rot_GF5_fixed_zero (v : t19_Vec2 GF5)
+    (h : t19_Mat2.apply univGF5CommRingCore t19_J_rot_GF5 v = v) :
+    v = t19_Vec2.zero univGF5CommRingCore := by
   cases v with
   | mk x0 x1 =>
     cases x0 <;> cases x1 <;> first | rfl | (exact nomatch h)
 
-private theorem t19_U_shear_GF5_fixed_iff (v : t19_Vec2 GF5) :
-    t19_Mat2.apply t19_GF5_ring t19_U_shear_GF5 v = v ↔ v.x1 = .z0 := by
+theorem shared_w2_165_U_shear_GF5_fixed_iff (v : t19_Vec2 GF5) :
+    t19_Mat2.apply univGF5CommRingCore t19_U_shear_GF5 v = v ↔ v.x1 = .z0 := by
   constructor
   · intro h
     cases v with
@@ -15078,17 +12740,17 @@ private theorem t19_U_shear_GF5_fixed_iff (v : t19_Vec2 GF5) :
 /-- THEOREM 2A: Elliptic Rotation `J_rot ∈ SL(2, F_5)` Global-Section Destruction (`|H⁰| = 1`).
     All 24 non-zero stalk states are destroyed. -/
 theorem t19_GF5_elliptic_H0_trivial (x : t19_SqC0 GF5) :
-    t19_is_H0_sq t19_GF5_ring t19_J_rot_GF5 x ↔
-    (x.v00 = t19_Vec2.zero t19_GF5_ring ∧
-     x.v10 = t19_Vec2.zero t19_GF5_ring ∧
-     x.v01 = t19_Vec2.zero t19_GF5_ring ∧
-     x.v11 = t19_Vec2.zero t19_GF5_ring) := by
+    t19_is_H0_sq univGF5CommRingCore t19_J_rot_GF5 x ↔
+    (x.v00 = t19_Vec2.zero univGF5CommRingCore ∧
+     x.v10 = t19_Vec2.zero univGF5CommRingCore ∧
+     x.v01 = t19_Vec2.zero univGF5CommRingCore ∧
+     x.v11 = t19_Vec2.zero univGF5CommRingCore) := by
   constructor
   · intro ⟨hB, hR, hL, hT⟩
-    have eB := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hB
-    have eR := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hR
-    have eL := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hL
-    have eT := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hT
+    have eB := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hB
+    have eR := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hR
+    have eL := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hL
+    have eT := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hT
     have h11_01 : x.v11 = x.v01 := by rw [eR, eB, ← eL]
     rw [← h11_01] at eT
     have h11_z := t19_J_rot_GF5_fixed_zero x.v11 eT
@@ -15102,27 +12764,27 @@ theorem t19_GF5_elliptic_H0_trivial (x : t19_SqC0 GF5) :
     Transverse wire `x1` is locked to `z0` at all 4 nodes, while longitudinal wire `x0 = a`
     is 100% free and equal across all 4 nodes (`dim H⁰ = 1`, `5` exact global sections). -/
 theorem t19_GF5_unipotent_H0_dim1 (x : t19_SqC0 GF5) :
-    t19_is_H0_sq t19_GF5_ring t19_U_shear_GF5 x ↔
+    t19_is_H0_sq univGF5CommRingCore t19_U_shear_GF5 x ↔
     ∃ a : GF5,
       x.v00 = ⟨a, .z0⟩ ∧ x.v10 = ⟨a, .z0⟩ ∧ x.v01 = ⟨a, .z0⟩ ∧ x.v11 = ⟨a, .z0⟩ := by
   constructor
   · intro ⟨hB, hR, hL, hT⟩
-    have eB := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hB
-    have eR := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hR
-    have eL := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hL
-    have eT := t19_vec_eq_of_sub_eq_zero t19_GF5_ring hT
+    have eB := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hB
+    have eR := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hR
+    have eL := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hL
+    have eT := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero univGF5CommRingCore hT
     have h11_01 : x.v11 = x.v01 := by rw [eR, eB, ← eL]
     rw [← h11_01] at eT
-    have hx1 : x.v11.x1 = .z0 := (t19_U_shear_GF5_fixed_iff x.v11).mp eT
-    have h11_eq : x.v11 = ⟨x.v11.x0, .z0⟩ := t19_vec_ext rfl hx1
+    have hx1 : x.v11.x1 = .z0 := (_root_.AxiomaticCircuits.shared_w2_165_U_shear_GF5_fixed_iff x.v11).mp eT
+    have h11_eq : x.v11 = ⟨x.v11.x0, .z0⟩ := _root_.AxiomaticCircuits.shared_136_vec_ext rfl hx1
     exact ⟨x.v11.x0, by rw [← eB, ← eR, h11_eq], by rw [← eR, h11_eq],
            by rw [← h11_01, h11_eq], h11_eq⟩
   · intro ⟨a, h00, h10, h01, h11⟩
     unfold t19_is_H0_sq
     rw [h00, h10, h01, h11]
-    exact ⟨t19_vec_sub_self t19_GF5_ring _, t19_vec_sub_self t19_GF5_ring _,
-           t19_vec_sub_self t19_GF5_ring _,
-           by rw [(t19_U_shear_GF5_fixed_iff ⟨a, .z0⟩).mpr rfl, t19_vec_sub_self]⟩
+    exact ⟨t19_vec_sub_self univGF5CommRingCore _, t19_vec_sub_self univGF5CommRingCore _,
+           t19_vec_sub_self univGF5CommRingCore _,
+           by rw [(_root_.AxiomaticCircuits.shared_w2_165_U_shear_GF5_fixed_iff ⟨a, .z0⟩).mpr rfl, t19_vec_sub_self]⟩
 
 /-! ### Axiom Verification -/
 
@@ -15135,83 +12797,23 @@ section M191_Track_20_t20_ndim_cloaking_ac_thue_morse_tsv
 section Track20FieldHelpers
 variable {K : Type u} [NonOrderedField K]
 
-private theorem t20_add_left_cancel {a b c : K} (h : a + b = a + c) : b = c := by
-  have h1 : (-a) + (a + b) = (-a) + (a + c) := congrArg (fun x => (-a) + x) h
-  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
-      NonOrderedField.neg_add_cancel, NonOrderedField.zero_add,
-      NonOrderedField.zero_add] at h1
-  exact h1
 
-private theorem t20_mul_zero (a : K) : a * NonOrderedField.zero = NonOrderedField.zero := by
-  apply t20_add_left_cancel (a := a * NonOrderedField.zero)
-  rw [← NonOrderedField.left_distrib, NonOrderedField.add_zero, NonOrderedField.add_zero]
 
-private theorem t20_zero_mul (a : K) : NonOrderedField.zero * a = NonOrderedField.zero := by
-  rw [NonOrderedField.mul_comm, t20_mul_zero]
 
-private theorem t20_neg_unique {a b : K} (h : a + b = NonOrderedField.zero) : b = -a := by
-  apply t20_add_left_cancel (a := a)
-  rw [h, NonOrderedField.add_neg_cancel]
 
-private theorem t20_mul_neg (a b : K) : a * (-b) = -(a * b) := by
-  apply t20_neg_unique
-  rw [← NonOrderedField.left_distrib, NonOrderedField.add_neg_cancel, t20_mul_zero]
 
-private theorem t20_neg_mul (a b : K) : (-a) * b = -(a * b) := by
-  rw [NonOrderedField.mul_comm (-a) b, t20_mul_neg, NonOrderedField.mul_comm]
 
-private theorem t20_neg_add (a b : K) : -(a + b) = (-a) + (-b) := by
-  apply Eq.symm
-  apply t20_neg_unique
-  calc (a + b) + ((-a) + (-b))
-      = a + (b + ((-a) + (-b))) := NonOrderedField.add_assoc a b ((-a) + (-b))
-    _ = a + (((-a) + (-b)) + b) := by rw [NonOrderedField.add_comm b ((-a) + (-b))]
-    _ = a + ((-a) + ((-b) + b)) := by rw [NonOrderedField.add_assoc (-a) (-b) b]
-    _ = a + ((-a) + NonOrderedField.zero) := by rw [NonOrderedField.neg_add_cancel]
-    _ = a + (-a) := by rw [NonOrderedField.add_zero]
-    _ = NonOrderedField.zero := NonOrderedField.add_neg_cancel a
 
-private theorem t20_sub_self (a : K) : a - a = NonOrderedField.zero := by
-  rw [NonOrderedField.sub_def, NonOrderedField.add_neg_cancel]
 
-private theorem t20_add_left_comm (a b c : K) : a + (b + c) = b + (a + c) := by
-  rw [← NonOrderedField.add_assoc, NonOrderedField.add_comm a b, NonOrderedField.add_assoc]
 
-private theorem t20_add_sub_add (a b c d : K) : (a + b) - (c + d) = (a - c) + (b - d) := by
-  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.sub_def, t20_neg_add]
-  calc (a + b) + ((-c) + (-d))
-      = a + (b + ((-c) + (-d))) := NonOrderedField.add_assoc a b ((-c) + (-d))
-    _ = a + ((-c) + (b + (-d))) := by rw [t20_add_left_comm b (-c) (-d)]
-    _ = (a + (-c)) + (b + (-d)) := by rw [← NonOrderedField.add_assoc]
 
-private theorem t20_left_distrib_sub (a b c : K) : a * (b - c) = a * b - a * c := by
-  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.left_distrib, t20_mul_neg]
 
-private theorem t20_right_distrib_sub (a b c : K) : (a - b) * c = a * c - b * c := by
-  rw [NonOrderedField.sub_def, NonOrderedField.sub_def, NonOrderedField.right_distrib, t20_neg_mul]
 
-private theorem t20_mul_div_assoc (a b c : K) : a * (b / c) = (a * b) / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.mul_assoc]
 
-private theorem t20_div_add_div (a b c : K) : a / c + b / c = (a + b) / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
-      NonOrderedField.right_distrib]
 
-private theorem t20_div_sub_div (a b c : K) : a / c - b / c = (a - b) / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
-      t20_right_distrib_sub]
 
-private theorem t20_mul_right_comm (a b c : K) : (a * b) * c = (a * c) * b := by
-  rw [NonOrderedField.mul_assoc, NonOrderedField.mul_comm b c, ← NonOrderedField.mul_assoc]
 
-private theorem t20_div_mul_cancel_right {a c : K} (hc : c ≠ NonOrderedField.zero) :
-    (a * c) / c = a := by
-  rw [NonOrderedField.div_def, NonOrderedField.mul_assoc,
-      NonOrderedField.mul_inv_cancel hc, NonOrderedField.mul_one]
 
-private theorem t20_mul_div_cancel_left {a c : K} (hc : c ≠ NonOrderedField.zero) :
-    (c * a) / c = a := by
-  rw [NonOrderedField.mul_comm c a, t20_div_mul_cancel_right hc]
 
 end Track20FieldHelpers
 
@@ -15251,7 +12853,7 @@ private theorem t20_finSum_add (n : Nat) (f h : Fin n → K) :
           NonOrderedField.add_assoc _ _ _
       _ = t20_finSum n (fun j => f j.castSucc) +
             (f (Fin.last n) + (t20_finSum n (fun j => h j.castSucc) + h (Fin.last n))) := by
-          rw [t20_add_left_comm (t20_finSum n (fun j => h j.castSucc)) (f (Fin.last n)) (h (Fin.last n))]
+          rw [_root_.AxiomaticCircuits.shared_841_add_left_comm (t20_finSum n (fun j => h j.castSucc)) (f (Fin.last n)) (h (Fin.last n))]
       _ = (t20_finSum n (fun j => f j.castSucc) + f (Fin.last n)) +
             (t20_finSum n (fun j => h j.castSucc) + h (Fin.last n)) := by
           rw [← NonOrderedField.add_assoc]
@@ -15261,18 +12863,18 @@ private theorem t20_finSum_sub (n : Nat) (f h : Fin n → K) :
   induction n with
   | zero =>
     unfold t20_finSum
-    exact Eq.symm (t20_sub_self NonOrderedField.zero)
+    exact Eq.symm (_root_.AxiomaticCircuits.sub_self NonOrderedField.zero)
   | succ n ih =>
     unfold t20_finSum
     rw [ih (fun j => f j.castSucc) (fun j => h j.castSucc)]
-    exact Eq.symm (t20_add_sub_add _ _ _ _)
+    exact Eq.symm (t10_add_sub_add _ _ _ _)
 
 private theorem t20_finSum_mul_left (n : Nat) (c : K) (f : Fin n → K) :
     c * t20_finSum n f = t20_finSum n (fun j => c * f j) := by
   induction n with
   | zero =>
     unfold t20_finSum
-    exact t20_mul_zero c
+    exact _root_.AxiomaticCircuits.mul_zero c
   | succ n ih =>
     unfold t20_finSum
     rw [NonOrderedField.left_distrib, ih (fun j => f j.castSucc)]
@@ -15282,7 +12884,7 @@ private theorem t20_finSum_mul_right (n : Nat) (f : Fin n → K) (c : K) :
   induction n with
   | zero =>
     unfold t20_finSum
-    exact t20_zero_mul c
+    exact _root_.AxiomaticCircuits.zero_mul c
   | succ n ih =>
     unfold t20_finSum
     rw [NonOrderedField.right_distrib, ih (fun j => f j.castSucc)]
@@ -15308,13 +12910,13 @@ theorem t20_ndim_star_kcl (N : Nat) (g V : Fin N → K)
   have h1 :
       t20_finSum N (fun j => g j * (vc - V j)) =
       t20_finSum N (fun j => g j * vc - g j * V j) :=
-    t20_finSum_congr N (fun j => t20_left_distrib_sub (g j) vc (V j))
+    t20_finSum_congr N (fun j => _root_.AxiomaticCircuits.NonOrderedField.mul_sub (g j) vc (V j))
   rw [h1, t20_finSum_sub, ← t20_finSum_mul_right]
   have hvc : G * vc = S := by
     change G * (S / G) = S
-    rw [t20_mul_div_assoc, t20_mul_div_cancel_left hG]
+    rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, t10_mul_div_cancel_left hG]
   change G * vc - S = NonOrderedField.zero
-  rw [hvc, t20_sub_self]
+  rw [hvc, show ∀ x : K, x - x = NonOrderedField.zero from _root_.AxiomaticCircuits.sub_self]
 
 /-- **Theorem 2 (`t20_ndim_star_to_clique_dtn_equiv`)**:
 Universal `N`-Port (`Fin N` for arbitrary dimension `d` with `N = 2d`: 2D `K_4`, 3D `K_6`,
@@ -15327,7 +12929,7 @@ theorem t20_ndim_star_to_clique_dtn_equiv (N : Nat) (g V : Fin N → K)
     let vc := t20_finSum N (fun j => g j * V j) / G
     g i * (V i - vc) = t20_finSum N (fun j => ((g i * g j) / G) * (V i - V j)) := by
   intro G vc
-  have hL1 : g i * V i = ((g i * V i) * G) / G := Eq.symm (t20_div_mul_cancel_right hG)
+  have hL1 : g i * V i = ((g i * V i) * G) / G := Eq.symm ((fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hG)
   have hNum1 : (g i * V i) * G = t20_finSum N (fun j => (g i * V i) * g j) :=
     t20_finSum_mul_left N (g i * V i) g
   have hNum2 : g i * t20_finSum N (fun j => g j * V j) =
@@ -15336,19 +12938,19 @@ theorem t20_ndim_star_to_clique_dtn_equiv (N : Nat) (g V : Fin N → K)
   have hTerm : ∀ j : Fin N,
       (g i * V i) * g j - g i * (g j * V j) = (g i * g j) * (V i - V j) := by
     intro j
-    rw [t20_mul_right_comm (g i) (V i) (g j), ← NonOrderedField.mul_assoc (g i) (g j) (V j),
-        ← t20_left_distrib_sub]
+    rw [t10_mul_right_comm (g i) (V i) (g j), ← NonOrderedField.mul_assoc (g i) (g j) (V j),
+        ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub]
   have hDivTerm : ∀ j : Fin N,
       ((g i * g j) * (V i - V j)) / G = ((g i * g j) / G) * (V i - V j) := by
     intro j
-    rw [NonOrderedField.div_def, NonOrderedField.div_def, t20_mul_right_comm]
+    rw [NonOrderedField.div_def, NonOrderedField.div_def, t10_mul_right_comm]
   calc g i * (V i - vc)
-      = g i * V i - g i * vc := t20_left_distrib_sub (g i) (V i) vc
+      = g i * V i - g i * vc := _root_.AxiomaticCircuits.NonOrderedField.mul_sub (g i) (V i) vc
     _ = ((g i * V i) * G) / G - (g i * t20_finSum N (fun j => g j * V j)) / G := by
-        rw [t20_mul_div_assoc]
+        rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc]
         exact congrArg (fun x => x - (g i * t20_finSum N (fun j => g j * V j)) / G) hL1
     _ = ((g i * V i) * G - g i * t20_finSum N (fun j => g j * V j)) / G :=
-        t20_div_sub_div _ _ G
+        _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same _ _ G
     _ = (t20_finSum N (fun j => (g i * V i) * g j) -
           t20_finSum N (fun j => g i * (g j * V j))) / G := by rw [hNum1, hNum2]
     _ = t20_finSum N (fun j => (g i * V i) * g j - g i * (g j * V j)) / G := by
@@ -15399,66 +13001,12 @@ private def t20_of_to_nof : NonOrderedField F where
   left_distrib := OrderedField.left_distrib
   right_distrib := OrderedField.right_distrib
 
-private theorem t20_of_add_left_cancel {a b c : F} (h : a + b = a + c) : b = c := by
-  have h1 : (-a) + (a + b) = (-a) + (a + c) := congrArg (fun x => (-a) + x) h
-  rw [← OrderedField.add_assoc, ← OrderedField.add_assoc,
-      OrderedField.neg_add_cancel, OrderedField.zero_add, OrderedField.zero_add] at h1
-  exact h1
 
-private theorem t20_of_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := by
-  apply t20_of_add_left_cancel (a := a * OrderedField.zero)
-  rw [← OrderedField.left_distrib, OrderedField.add_zero, OrderedField.add_zero]
 
-private theorem t20_of_mul_neg (a b : F) : a * (-b) = -(a * b) := by
-  apply t20_of_add_left_cancel (a := a * b)
-  rw [← OrderedField.left_distrib, OrderedField.add_neg_cancel, t20_of_mul_zero,
-      OrderedField.add_neg_cancel]
 
-private theorem t20_add_pos {a b : F} (ha : OrderedField.zero < a)
-    (hb : OrderedField.zero < b) : OrderedField.zero < a + b := by
-  have h1 : a + OrderedField.zero < a + b := OrderedField.add_lt_add_left hb a
-  rw [OrderedField.add_zero] at h1
-  exact OrderedField.lt_trans ha h1
 
-private theorem t20_pos_ne_zero {a : F} (ha : OrderedField.zero < a) :
-    a ≠ OrderedField.zero := by
-  intro h
-  rw [h] at ha
-  exact OrderedField.lt_irrefl OrderedField.zero ha
 
-private theorem t20_inv_pos {a : F} (ha : OrderedField.zero < a) :
-    OrderedField.zero < OrderedField.inv a := by
-  have hane : a ≠ OrderedField.zero := t20_pos_ne_zero ha
-  cases OrderedField.lt_trichotomy (OrderedField.zero) (OrderedField.inv a) with
-  | inl hpos => exact hpos
-  | inr hor =>
-    cases hor with
-    | inl heq =>
-      exfalso
-      have h1 : a * OrderedField.inv a = OrderedField.one := OrderedField.mul_inv_cancel hane
-      rw [← heq, t20_of_mul_zero] at h1
-      have hlt : (OrderedField.zero : F) < (OrderedField.one : F) := OrderedField.zero_lt_one
-      rw [h1] at hlt
-      exact OrderedField.lt_irrefl OrderedField.one hlt
-    | inr hneg =>
-      exfalso
-      have h0 : OrderedField.zero < (-OrderedField.inv a) := by
-        have hstep := OrderedField.add_lt_add_left hneg (-OrderedField.inv a)
-        rw [OrderedField.add_zero, OrderedField.neg_add_cancel] at hstep
-        exact hstep
-      have hp : OrderedField.zero < a * (-OrderedField.inv a) := OrderedField.mul_pos ha h0
-      rw [t20_of_mul_neg, OrderedField.mul_inv_cancel hane] at hp
-      have h1 : (OrderedField.one : F) < (OrderedField.zero : F) := by
-        have hstep := OrderedField.add_lt_add_left hp OrderedField.one
-        rw [OrderedField.add_zero, OrderedField.add_neg_cancel] at hstep
-        exact hstep
-      exact OrderedField.lt_irrefl OrderedField.zero
-        (OrderedField.lt_trans OrderedField.zero_lt_one h1)
 
-private theorem t20_div_pos {a b : F} (ha : OrderedField.zero < a)
-    (hb : OrderedField.zero < b) : OrderedField.zero < a / b := by
-  rw [OrderedField.div_def]
-  exact OrderedField.mul_pos ha (t20_inv_pos hb)
 
 private theorem t20_finSum_pos (N : Nat) (g : Fin (N + 1) → F)
     (hg : ∀ j : Fin (N + 1), OrderedField.zero < g j) :
@@ -15473,7 +13021,7 @@ private theorem t20_finSum_pos (N : Nat) (g : Fin (N + 1) → F)
     exact hg (Fin.last 0)
   | succ N ih =>
     unfold t20_finSum
-    exact t20_add_pos
+    exact _root_.AxiomaticCircuits.shared_123_add_pos
       (ih (fun j => g j.castSucc) (fun j => hg j.castSucc))
       (hg (Fin.last (N + 1)))
 
@@ -15489,7 +13037,7 @@ theorem t20_ndim_clique_strict_positivity (N : Nat) (g : Fin (N + 1) → F)
     ∀ i j : Fin (N + 1), OrderedField.zero < (g i * g j) / t20_finSum (N + 1) g := by
   letI : NonOrderedField F := t20_of_to_nof
   have hG : OrderedField.zero < t20_finSum (N + 1) g := t20_finSum_pos N g hg
-  exact ⟨hG, fun i j => t20_div_pos (OrderedField.mul_pos (hg i) (hg j)) hG⟩
+  exact ⟨hG, fun i j => _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos (hg i) (hg j)) hG⟩
 
 /-- Real scalar multiplication on `ComplexExt F`. -/
 def t20_c_smul (s : F) (z : ComplexExt F) : ComplexExt F :=
@@ -15503,45 +13051,7 @@ def t20_c_div_scalar (z : ComplexExt F) (s : F) : ComplexExt F :=
 def t20_rlc_admittance (G omega C L : F) : ComplexExt F :=
   ⟨G, omega * C - OrderedField.inv (omega * L)⟩
 
-private theorem t20_of_mul_div_cancel_left {s x : F} (hs : s ≠ OrderedField.zero) :
-    s * (x / s) = x := by
-  rw [OrderedField.div_def, OrderedField.mul_comm x (OrderedField.inv s),
-      ← OrderedField.mul_assoc s (OrderedField.inv s) x,
-      OrderedField.mul_inv_cancel hs, OrderedField.one_mul]
 
-private theorem t20_of_inv_mul_eq (a b : F) (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
-    OrderedField.inv (a * b) = OrderedField.inv a * OrderedField.inv b := by
-  have hab : a * b ≠ OrderedField.zero := by
-    intro h
-    have h1 : OrderedField.inv a * (a * b) = OrderedField.inv a * OrderedField.zero :=
-      congrArg (fun x => OrderedField.inv a * x) h
-    rw [← OrderedField.mul_assoc, OrderedField.inv_mul_cancel ha, OrderedField.one_mul,
-        t20_of_mul_zero] at h1
-    have h2 : OrderedField.inv b * b = OrderedField.inv b * OrderedField.zero :=
-      congrArg (fun x => OrderedField.inv b * x) h1
-    rw [OrderedField.inv_mul_cancel hb, t20_of_mul_zero] at h2
-    have hlt : (OrderedField.zero : F) < (OrderedField.one : F) := OrderedField.zero_lt_one
-    rw [← h2] at hlt
-    exact OrderedField.lt_irrefl (OrderedField.one : F) hlt
-  have hcheck : (a * b) * (OrderedField.inv a * OrderedField.inv b) = OrderedField.one := by
-    calc (a * b) * (OrderedField.inv a * OrderedField.inv b)
-        = (a * OrderedField.inv a) * (b * OrderedField.inv b) := by
-          rw [OrderedField.mul_assoc a b, ← OrderedField.mul_assoc b (OrderedField.inv a),
-              OrderedField.mul_comm b (OrderedField.inv a),
-              OrderedField.mul_assoc (OrderedField.inv a) b,
-              ← OrderedField.mul_assoc a (OrderedField.inv a)]
-      _ = OrderedField.one * OrderedField.one := by
-          rw [OrderedField.mul_inv_cancel ha, OrderedField.mul_inv_cancel hb]
-      _ = OrderedField.one := OrderedField.one_mul OrderedField.one
-  calc OrderedField.inv (a * b)
-      = OrderedField.inv (a * b) * OrderedField.one := Eq.symm (OrderedField.mul_one _)
-    _ = OrderedField.inv (a * b) * ((a * b) * (OrderedField.inv a * OrderedField.inv b)) := by
-        rw [hcheck]
-    _ = (OrderedField.inv (a * b) * (a * b)) * (OrderedField.inv a * OrderedField.inv b) := by
-        rw [← OrderedField.mul_assoc]
-    _ = OrderedField.one * (OrderedField.inv a * OrderedField.inv b) := by
-        rw [OrderedField.inv_mul_cancel hab]
-    _ = OrderedField.inv a * OrderedField.inv b := OrderedField.one_mul _
 
 /-- Complex addition on `ComplexExt F`. -/
 def t20_c_add (a b : ComplexExt F) : ComplexExt F :=
@@ -15568,18 +13078,9 @@ def t20_c_inv (z : ComplexExt F) : ComplexExt F :=
 def t20_schur_dtn_2x2 (Ybb Ybi Yii Yib : ComplexExt F) : ComplexExt F :=
   t20_c_sub Ybb (t20_c_mul (t20_c_mul Ybi (t20_c_inv Yii)) Yib)
 
-private theorem t20_of_neg_mul (a b : F) : (-a) * b = -(a * b) := by
-  rw [OrderedField.mul_comm (-a) b, t20_of_mul_neg b a, OrderedField.mul_comm b a]
 
-private theorem t20_of_neg_neg (a : F) : -(-a) = a :=
-  t20_of_add_left_cancel (a := -a) (by rw [OrderedField.add_neg_cancel, OrderedField.neg_add_cancel])
 
-private theorem t20_of_neg_zero : -(OrderedField.zero : F) = OrderedField.zero :=
-  t20_of_add_left_cancel (a := OrderedField.zero)
-    (by rw [OrderedField.add_neg_cancel, OrderedField.add_zero])
 
-private theorem t20_of_neg_mul_neg (a b : F) : (-a) * (-b) = a * b := by
-  rw [t20_of_mul_neg (-a) b, t20_of_neg_mul a b, t20_of_neg_neg]
 
 private theorem t20_of_sq_nonneg (a : F) : OrderedField.zero < a * a ∨ OrderedField.zero = a * a := by
   cases OrderedField.lt_trichotomy a OrderedField.zero with
@@ -15589,26 +13090,17 @@ private theorem t20_of_sq_nonneg (a : F) : OrderedField.zero < a * a ∨ Ordered
       rw [OrderedField.add_zero, OrderedField.neg_add_cancel] at h
       exact h
     have hp : OrderedField.zero < (-a) * (-a) := OrderedField.mul_pos hna hna
-    rw [t20_of_neg_mul_neg] at hp
+    rw [_root_.AxiomaticCircuits.shared_563_of_neg_mul_neg] at hp
     exact Or.inl hp
   | inr hor =>
     cases hor with
     | inl heq =>
-      rw [heq, t20_of_mul_zero]
+      rw [heq, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z]
       exact Or.inr rfl
     | inr hgt =>
       exact Or.inl (OrderedField.mul_pos hgt hgt)
 
-private theorem t20_of_add_four_swap (a b c d : F) :
-    (a + b) + (c + d) = (a + c) + (b + d) := by
-  rw [OrderedField.add_assoc a b (c + d), ← OrderedField.add_assoc b c d,
-      OrderedField.add_comm b c, OrderedField.add_assoc c b d,
-      ← OrderedField.add_assoc a c (b + d)]
 
-private theorem t20_of_neg_add (a b : F) : -(a + b) = (-a) + (-b) :=
-  t20_of_add_left_cancel (a := a + b) (by
-    rw [OrderedField.add_neg_cancel, t20_of_add_four_swap,
-        OrderedField.add_neg_cancel, OrderedField.add_neg_cancel, OrderedField.zero_add])
 
 private theorem t20_c_zero_mul_r (w : ComplexExt F) :
     t20_c_mul w ⟨OrderedField.zero, OrderedField.zero⟩ =
@@ -15617,8 +13109,8 @@ private theorem t20_c_zero_mul_r (w : ComplexExt F) :
   | mk wr wi =>
     unfold t20_c_mul
     dsimp only
-    rw [t20_of_mul_zero wr, t20_of_mul_zero wi,
-        OrderedField.add_zero, OrderedField.sub_def, t20_of_neg_zero, OrderedField.add_zero]
+    rw [_root_.AxiomaticCircuits.shared_261_b10_of_mul_z wr, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z wi,
+        OrderedField.add_zero, OrderedField.sub_def, _root_.AxiomaticCircuits.shared_726_of_neg_zero, OrderedField.add_zero]
 
 private theorem t20_c_normSq_ne_zero {z : ComplexExt F}
     (hz : z ≠ ⟨OrderedField.zero, OrderedField.zero⟩) :
@@ -15638,7 +13130,7 @@ private theorem t20_c_normSq_ne_zero {z : ComplexExt F}
           rw [OrderedField.add_zero, OrderedField.neg_add_cancel] at h
           exact h
         have hp : OrderedField.zero < (-x) * (-x) := OrderedField.mul_pos hnx hnx
-        rw [t20_of_neg_mul_neg, hx] at hp
+        rw [_root_.AxiomaticCircuits.shared_563_of_neg_mul_neg, hx] at hp
         exact False.elim (OrderedField.lt_irrefl OrderedField.zero hp)
       | inr hor =>
         cases hor with
@@ -15689,10 +13181,10 @@ private theorem t20_c_one_mul (a : ComplexExt F) :
     unfold t20_c_mul
     have hre : OrderedField.one * ar - OrderedField.zero * ai = ar := by
       rw [OrderedField.one_mul, OrderedField.mul_comm OrderedField.zero ai,
-          t20_of_mul_zero, OrderedField.sub_def, t20_of_neg_zero, OrderedField.add_zero]
+          _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, OrderedField.sub_def, _root_.AxiomaticCircuits.shared_726_of_neg_zero, OrderedField.add_zero]
     have him : OrderedField.one * ai + OrderedField.zero * ar = ai := by
       rw [OrderedField.one_mul, OrderedField.mul_comm OrderedField.zero ar,
-          t20_of_mul_zero, OrderedField.add_zero]
+          _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, OrderedField.add_zero]
     rw [hre, him]
 
 private theorem t20_c_mul_assoc (a b c : ComplexExt F) :
@@ -15711,12 +13203,12 @@ private theorem t20_c_mul_assoc (a b c : ComplexExt F) :
             | rw [OrderedField.sub_def]
             | rw [OrderedField.left_distrib]
             | rw [OrderedField.right_distrib]
-            | rw [t20_of_neg_mul]
-            | rw [t20_of_mul_neg]
-            | rw [t20_of_neg_add]
-            | rw [t20_of_neg_neg]
+            | rw [_root_.AxiomaticCircuits.shared_828_neg_mul]
+            | rw [_root_.AxiomaticCircuits.shared_614_mul_neg]
+            | rw [_root_.AxiomaticCircuits.shared_631_foc_neg_add]
+            | rw [_root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg]
             | rw [OrderedField.mul_assoc])
-          rw [t20_of_add_four_swap (ar * (br * cr)) (-(ai * (bi * cr))) (-(ar * (bi * ci))) (-(ai * (br * ci)))]
+          rw [_root_.AxiomaticCircuits.shared_842_p188j_add_interchange (ar * (br * cr)) (-(ai * (bi * cr))) (-(ar * (bi * ci))) (-(ai * (br * ci)))]
           exact congrArg (fun y => (ar * (br * cr) + -(ar * (bi * ci))) + y) (OrderedField.add_comm _ _)
         have him :
             (ar * br - ai * bi) * ci + (ar * bi + ai * br) * cr =
@@ -15725,10 +13217,10 @@ private theorem t20_c_mul_assoc (a b c : ComplexExt F) :
             | rw [OrderedField.sub_def]
             | rw [OrderedField.left_distrib]
             | rw [OrderedField.right_distrib]
-            | rw [t20_of_neg_mul]
-            | rw [t20_of_mul_neg]
+            | rw [_root_.AxiomaticCircuits.shared_828_neg_mul]
+            | rw [_root_.AxiomaticCircuits.shared_614_mul_neg]
             | rw [OrderedField.mul_assoc])
-          rw [t20_of_add_four_swap (ar * (br * ci)) (-(ai * (bi * ci))) (ar * (bi * cr)) (ai * (br * cr))]
+          rw [_root_.AxiomaticCircuits.shared_842_p188j_add_interchange (ar * (br * ci)) (-(ai * (bi * ci))) (ar * (bi * cr)) (ai * (br * cr))]
           exact congrArg (fun y => (ar * (br * ci) + ar * (bi * cr)) + y) (OrderedField.add_comm _ _)
         rw [hre, him]
 
@@ -15741,14 +13233,14 @@ private theorem t20_c_mul_inv_cancel {z : ComplexExt F}
     unfold t20_c_mul t20_c_inv t20_c_normSq
     let n : F := a * a + b * b
     have hre : a * (a / n) - b * (-(b / n)) = OrderedField.one := by
-      rw [OrderedField.sub_def, t20_of_mul_neg b (b / n), t20_of_neg_neg,
+      rw [OrderedField.sub_def, _root_.AxiomaticCircuits.shared_614_mul_neg b (b / n), _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg,
           OrderedField.div_def, OrderedField.div_def,
           ← OrderedField.mul_assoc a a (OrderedField.inv n),
           ← OrderedField.mul_assoc b b (OrderedField.inv n),
           ← OrderedField.right_distrib,
           show n * OrderedField.inv n = OrderedField.one from OrderedField.mul_inv_cancel hn]
     have him : a * (-(b / n)) + b * (a / n) = OrderedField.zero := by
-      rw [t20_of_mul_neg, OrderedField.div_def, OrderedField.div_def,
+      rw [_root_.AxiomaticCircuits.shared_614_mul_neg, OrderedField.div_def, OrderedField.div_def,
           ← OrderedField.mul_assoc a b (OrderedField.inv n),
           ← OrderedField.mul_assoc b a (OrderedField.inv n),
           OrderedField.mul_comm b a, OrderedField.neg_add_cancel]
@@ -15872,25 +13364,25 @@ theorem t20_rlc_all_freq_cloak_equiv (G₀ omega C₀ L₀ m_ports : F)
     have h1 : OrderedField.inv omega * (omega * L₀) = OrderedField.inv omega * OrderedField.zero :=
       congrArg (fun x => OrderedField.inv omega * x) h
     rw [← OrderedField.mul_assoc, OrderedField.inv_mul_cancel hw, OrderedField.one_mul,
-        t20_of_mul_zero] at h1
+        _root_.AxiomaticCircuits.shared_261_b10_of_mul_z] at h1
     exact hL h1
   unfold t20_c_smul t20_rlc_admittance
-  have hre : m_ports * (G₀ / m_ports) = G₀ := t20_of_mul_div_cancel_left hm
+  have hre : m_ports * (G₀ / m_ports) = G₀ := _root_.AxiomaticCircuits.shared_183_of_mul_div_cancel_left hm
   have hcap : m_ports * (omega * (C₀ / m_ports)) = omega * C₀ := by
     calc m_ports * (omega * (C₀ / m_ports))
         = omega * (m_ports * (C₀ / m_ports)) := by
           rw [← OrderedField.mul_assoc, OrderedField.mul_comm m_ports omega, OrderedField.mul_assoc]
-      _ = omega * C₀ := by rw [t20_of_mul_div_cancel_left hm]
+      _ = omega * C₀ := by rw [_root_.AxiomaticCircuits.shared_183_of_mul_div_cancel_left hm]
   have hind : m_ports * OrderedField.inv (omega * (m_ports * L₀)) =
       OrderedField.inv (omega * L₀) := by
     have hassoc : omega * (m_ports * L₀) = m_ports * (omega * L₀) := by
       rw [← OrderedField.mul_assoc, OrderedField.mul_comm omega m_ports, OrderedField.mul_assoc]
-    rw [hassoc, t20_of_inv_mul_eq m_ports (omega * L₀) hm hwL_ne,
+    rw [hassoc, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 => @_root_.AxiomaticCircuits.shared_483_of_inv_mul_inv _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) m_ports (omega * L₀) hm hwL_ne,
         ← OrderedField.mul_assoc, OrderedField.mul_inv_cancel hm, OrderedField.one_mul]
   have him : m_ports * (omega * (C₀ / m_ports) - OrderedField.inv (omega * (m_ports * L₀))) =
       omega * C₀ - OrderedField.inv (omega * L₀) := by
     rw [OrderedField.sub_def, OrderedField.sub_def, OrderedField.left_distrib,
-        t20_of_mul_neg, hcap, hind]
+        _root_.AxiomaticCircuits.shared_614_mul_neg, hcap, hind]
   rw [hre, him]
 
 end Track20OrderedAndComplex
@@ -15902,38 +13394,10 @@ end Track20OrderedAndComplex
 section Track20ThueMorseTSV
 variable {R : Type u} (cr : m177_CommRingCore R)
 
-private theorem t20_cr_add_left_cancel {a b c : R}
-    (h : cr.add a b = cr.add a c) : b = c := by
-  have h1 : cr.add (cr.neg a) (cr.add a b) = cr.add (cr.neg a) (cr.add a c) :=
-    congrArg (fun x => cr.add (cr.neg a) x) h
-  rw [← cr.add_assoc, ← cr.add_assoc, cr.neg_add_cancel, cr.zero_add, cr.zero_add] at h1
-  exact h1
 
-private theorem t20_cr_neg_unique {a b : R} (h : cr.add a b = cr.zero) : b = cr.neg a := by
-  apply t20_cr_add_left_cancel cr (a := a)
-  rw [h, cr.add_neg_cancel]
 
-private theorem t20_cr_mul_zero (a : R) : cr.mul a cr.zero = cr.zero := by
-  apply t20_cr_add_left_cancel cr (a := cr.mul a cr.zero)
-  rw [← cr.left_distrib, cr.add_zero, cr.add_zero]
 
-private theorem t20_cr_neg_add (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply Eq.symm
-  apply t20_cr_neg_unique cr
-  calc cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-      = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc _ _ _
-    _ = cr.add a (cr.add (cr.add (cr.neg a) (cr.neg b)) b) := by
-        rw [cr.add_comm b (cr.add (cr.neg a) (cr.neg b))]
-    _ = cr.add a (cr.add (cr.neg a) (cr.add (cr.neg b) b)) := by
-        rw [cr.add_assoc (cr.neg a) (cr.neg b) b]
-    _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.neg_add_cancel]
-    _ = cr.add a (cr.neg a) := by rw [cr.add_zero]
-    _ = cr.zero := cr.add_neg_cancel a
 
-private theorem t20_cr_add_left_comm (a b c : R) :
-    cr.add a (cr.add b c) = cr.add b (cr.add a c) := by
-  rw [← cr.add_assoc, cr.add_comm a b, cr.add_assoc]
 
 /-- Linear vertical coupling profile `k(z) = c₀ + c₁ · z` across 3D-IC tiers. -/
 def t20_lin_grad (c0 c1 z : R) : R :=
@@ -15956,7 +13420,7 @@ cancels `c₀` but **leaks exactly `-c₁`** (non-zero whenever `c₁ ≠ 0`). -
 theorem t20_two_tier_twist_gradient_leak (c0 c1 : R) :
     t20_two_tier_grad_sum cr c0 c1 = cr.neg c1 := by
   unfold t20_two_tier_grad_sum t20_lin_grad
-  rw [t20_cr_mul_zero, cr.add_zero, cr.mul_one, cr.sub_def, t20_cr_neg_add]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, cr.add_zero, cr.mul_one, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
   rw [← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
 
 /-- **Theorem 5b (`t20_thue_morse_4tier_gradient_immune`)**:
@@ -15972,12 +13436,12 @@ theorem t20_thue_morse_4tier_gradient_immune (c0 c1 : R) :
     t20_two_tier_twist_gradient_leak cr c0 c1
   have h2 : cr.sub (cr.add c0 (cr.mul c1 z3)) (cr.add c0 (cr.mul c1 z2)) = c1 := by
     change cr.sub (cr.add c0 (cr.mul c1 (cr.add z2 cr.one))) (cr.add c0 (cr.mul c1 z2)) = c1
-    rw [cr.left_distrib, cr.mul_one, cr.sub_def, t20_cr_neg_add]
+    rw [cr.left_distrib, cr.mul_one, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
     calc cr.add (cr.add c0 (cr.add (cr.mul c1 z2) c1))
                 (cr.add (cr.neg c0) (cr.neg (cr.mul c1 z2)))
         = cr.add (cr.add c0 (cr.neg c0))
                  (cr.add (cr.add (cr.mul c1 z2) c1) (cr.neg (cr.mul c1 z2))) := by
-          rw [cr.add_assoc c0, t20_cr_add_left_comm cr (cr.add (cr.mul c1 z2) c1) (cr.neg c0),
+          rw [cr.add_assoc c0, _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr (cr.add (cr.mul c1 z2) c1) (cr.neg c0),
               ← cr.add_assoc c0]
       _ = cr.add cr.zero (cr.add (cr.add (cr.mul c1 z2) (cr.neg (cr.mul c1 z2))) c1) := by
           rw [cr.add_neg_cancel, cr.add_assoc (cr.mul c1 z2), cr.add_comm c1,
@@ -16008,8 +13472,8 @@ private theorem t20_tier_diff_factored (kd ko ap am : R) :
   rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.left_distrib, cr.right_distrib, cr.right_distrib]
   have hnm : ∀ a b : R, cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
     intro a b
-    apply t20_cr_neg_unique cr
-    rw [← cr.left_distrib, cr.add_neg_cancel, t20_cr_mul_zero]
+    apply _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique cr
+    rw [← cr.left_distrib, cr.add_neg_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero]
   have hmn : ∀ a b : R, cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
     intro a b
     rw [cr.mul_comm, hnm, cr.mul_comm]
@@ -16017,9 +13481,9 @@ private theorem t20_tier_diff_factored (kd ko ap am : R) :
     intro a b
     rw [hnm, hmn]
     apply Eq.symm
-    apply t20_cr_neg_unique cr
+    apply _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique cr
     exact cr.neg_add_cancel (cr.mul a b)
-  rw [t20_cr_neg_add, hnm, hmn, hnn]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, hnm, hmn, hnn]
   -- Both sides are `(kd*ap + ko*am) + (-(ko*ap) + -(kd*am))`
   calc cr.add (cr.add (cr.mul kd ap) (cr.mul ko am))
               (cr.add (cr.neg (cr.mul ko ap)) (cr.neg (cr.mul kd am)))
@@ -16031,7 +13495,7 @@ private theorem t20_tier_diff_factored (kd ko ap am : R) :
                (cr.add (cr.neg (cr.mul kd am))
                        (cr.add (cr.neg (cr.mul ko ap)) (cr.mul ko am))) := by
         rw [cr.add_comm (cr.neg (cr.mul ko ap)) (cr.neg (cr.mul kd am)),
-            t20_cr_add_left_comm cr (cr.mul ko am) (cr.neg (cr.mul kd am)),
+            _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr (cr.mul ko am) (cr.neg (cr.mul kd am)),
             cr.add_comm (cr.mul ko am) (cr.neg (cr.mul ko ap))]
     _ = cr.add (cr.add (cr.mul kd ap) (cr.neg (cr.mul kd am)))
                (cr.add (cr.neg (cr.mul ko ap)) (cr.mul ko am)) := by
@@ -16039,7 +13503,7 @@ private theorem t20_tier_diff_factored (kd ko ap am : R) :
     _ = cr.add (cr.add (cr.mul kd ap) (cr.neg (cr.mul ko ap)))
                (cr.add (cr.neg (cr.mul kd am)) (cr.mul ko am)) := by
         rw [cr.add_assoc (cr.mul kd ap),
-            t20_cr_add_left_comm cr (cr.neg (cr.mul kd am)) (cr.neg (cr.mul ko ap)),
+            _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr (cr.neg (cr.mul kd am)) (cr.neg (cr.mul ko ap)),
             ← cr.add_assoc (cr.mul kd ap)]
 
 /-- **Theorem 5c (`t20_thue_morse_4tier_tsv_crosstalk_zero`)**:
@@ -16058,24 +13522,24 @@ theorem t20_thue_morse_4tier_tsv_crosstalk_zero
       intro a b c
       rw [cr.sub_def, cr.sub_def, cr.right_distrib]
       have hmn : cr.mul (cr.neg b) c = cr.neg (cr.mul b c) := by
-        apply t20_cr_neg_unique cr
-        rw [← cr.right_distrib, cr.add_neg_cancel, cr.mul_comm, t20_cr_mul_zero]
+        apply _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique cr
+        rw [← cr.right_distrib, cr.add_neg_cancel, cr.mul_comm, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero]
       rw [hmn]
     have hlin_sub : ∀ z : R,
         cr.sub (t20_lin_grad cr d0 d1 z) (t20_lin_grad cr o0 o1 z) =
         t20_lin_grad cr (cr.sub d0 o0) (cr.sub d1 o1) z := by
       intro z
       unfold t20_lin_grad
-      rw [cr.sub_def, cr.sub_def, cr.sub_def, t20_cr_neg_add]
+      rw [cr.sub_def, cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
       have hmn : cr.mul (cr.neg o1) z = cr.neg (cr.mul o1 z) := by
-        apply t20_cr_neg_unique cr
-        rw [← cr.right_distrib, cr.add_neg_cancel, cr.mul_comm, t20_cr_mul_zero]
+        apply _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique cr
+        rw [← cr.right_distrib, cr.add_neg_cancel, cr.mul_comm, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero]
       rw [cr.right_distrib, hmn]
       calc cr.add (cr.add d0 (cr.mul d1 z)) (cr.add (cr.neg o0) (cr.neg (cr.mul o1 z)))
           = cr.add d0 (cr.add (cr.mul d1 z) (cr.add (cr.neg o0) (cr.neg (cr.mul o1 z)))) :=
             cr.add_assoc _ _ _
         _ = cr.add d0 (cr.add (cr.neg o0) (cr.add (cr.mul d1 z) (cr.neg (cr.mul o1 z)))) := by
-            rw [t20_cr_add_left_comm cr (cr.mul d1 z) (cr.neg o0)]
+            rw [_root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr (cr.mul d1 z) (cr.neg o0)]
         _ = cr.add (cr.add d0 (cr.neg o0)) (cr.add (cr.mul d1 z) (cr.neg (cr.mul o1 z))) := by
             rw [← cr.add_assoc]
     unfold t20_thue_morse_4tier_diff_xtalk
@@ -16086,7 +13550,7 @@ theorem t20_thue_morse_4tier_tsv_crosstalk_zero
         hsub_mul, hsub_mul, ← cr.right_distrib]
     change cr.mul (t20_thue_morse_4tier_grad_sum cr (cr.sub d0 o0) (cr.sub d1 o1))
                   (cr.sub ap am) = cr.zero
-    rw [t20_thue_morse_4tier_gradient_immune, cr.mul_comm, t20_cr_mul_zero]
+    rw [t20_thue_morse_4tier_gradient_immune, cr.mul_comm, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero]
   exact ⟨hgen Cd0 Cd1 Co0 Co1 v_ap v_am, hgen Md0 Md1 Mo0 Mo1 di_ap di_am⟩
 
 end Track20ThueMorseTSV
@@ -16154,7 +13618,7 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
     -- (6) T07 & T17: Hyperbolic {7,3} boundary > 50%, {4,3,5} 3D boundary > 66.7%, & Cassini SL(2,R)
     ((∀ (n : Nat),
         t07_ball_nodes 3 (n + 1) < 2 * t07_shell 3 (n + 1) ∧
-        2 * t17_ball_nodes 4 (n + 1) < 3 * t17_shell 4 (n + 1)) ∧
+        2 * t07_ball_nodes 4 (n + 1) < 3 * t07_shell 4 (n + 1)) ∧
      (∀ (κ : R) (n : Nat),
         CR.sub (CR.mul (t07_chebU CR κ (n + 1)) (t07_chebU CR κ (n + 1)))
                (CR.mul (t07_chebU CR κ (n + 2)) (t07_chebU CR κ n)) = CR.one)) ∧
@@ -16197,8 +13661,13 @@ theorem m191_m186_xlattice_bartlett_complex_bridge {F : Type u} [OrderedField F]
          t11_xlattice_allpass_unitarity Z0 x,
          (t11_xlattice_den_pos Z0 x hZ0).1⟩
 
+def m191_starPartCount (n : Nat) : Nat := n
+def m191_cliquePartCount (n : Nat) : Nat := (n * (n - 1)) / 2
+
 theorem m191_m186_kron_star_clique_bom_saving (k : Nat) :
-    6 < 15 ∧ 7 < 21 ∧ 2 * (k + 6) < (k + 6) * (k + 5) := by
+    m191_starPartCount 6 < m191_cliquePartCount 6 ∧
+    m191_starPartCount 7 < m191_cliquePartCount 7 ∧
+    2 * (k + 6) < (k + 6) * (k + 5) := by
   refine ⟨by decide, by decide, ?_⟩
   induction k with
   | zero => decide
@@ -16250,8 +13719,8 @@ theorem m191_m186_sheaf_tellegen_stock_power_balance {R : Type u} (CR : m177_Com
   rw [t09_sheaf_tellegen_orthogonality CR S x J, hkcl]
   unfold t09_inner0 t09_Vec2.dot
   dsimp only
-  rw [t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR,
-      t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR, t01_ring_mul_zero CR,
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR,
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR,
       CR.add_zero, CR.add_zero, CR.add_zero]
 
 theorem m191_all_twenty_tracks_and_cots_stock_complete_synthesis
@@ -16306,334 +13775,60 @@ namespace W1A7
 
 /-! ### Part A: Polymorphic Chain Complexes, Setoid Homology & `H₁(ℝℙ²; ℤ) ≅ ℤ/2ℤ` -/
 
-private theorem n_mul_add : ∀ a b c : Nat, a * (b + c) = a * b + a * c
-  | a, b, 0 => rfl
-  | a, b, c + 1 => by
-    rw [Nat.add_succ b c, Nat.mul_succ a (b + c), n_mul_add a b c, Nat.mul_succ a c,
-        Nat.add_assoc (a * b) (a * c) a]
 
-private theorem n_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  rw [Nat.mul_comm (a + b) c, n_mul_add c a b, Nat.mul_comm c a, Nat.mul_comm c b]
 
-private theorem n_add_right_cancel : ∀ {a b c : Nat}, a + c = b + c → a = b
-  | _, _, 0, h => h
-  | _, _, _ + 1, h => n_add_right_cancel (Nat.succ.inj h)
 
-private theorem n_add_left_cancel {a b c : Nat} (h : c + a = c + b) : a = b := by
+theorem shared_271_n_add_left_cancel {a b c : Nat} (h : c + a = c + b) : a = b := by
   rw [Nat.add_comm c a, Nat.add_comm c b] at h
-  exact n_add_right_cancel h
+  exact _root_.AxiomaticCircuits.shared_983_z_add_right_cancel h
 
-private theorem n_add_sub_cancel (a b : Nat) : (a + b) - b = a := by
-  induction b with
-  | zero => rfl
-  | succ k ih =>
-    rw [Nat.add_succ, Nat.succ_sub_succ_eq_sub, ih]
 
-private theorem n_mul_assoc : ∀ a b c : Nat, (a * b) * c = a * (b * c)
-  | a, b, 0 => rfl
-  | a, b, c + 1 => by
-    rw [Nat.mul_succ (a * b) c, n_mul_assoc a b c, Nat.mul_succ b c, n_mul_add a (b * c) b]
 
-private theorem n_swap_inner (a b c d : Nat) :
-    (a + b) + (c + d) = (a + c) + (b + d) := by
-  rw [Nat.add_assoc a b (c + d), ← Nat.add_assoc b c d, Nat.add_comm b c,
-      Nat.add_assoc c b d, ← Nat.add_assoc a c (b + d)]
 
 private theorem n_sub_zero_eq (a : Nat) : a - 0 = a := rfl
-private theorem n_zero_sub : ∀ a : Nat, 0 - a = 0
-  | 0 => rfl
-  | a + 1 => congrArg Nat.pred (n_zero_sub a)
 
-private theorem n_sub_add_cancel_le : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
-  | a, 0, _ => rfl
-  | 0, b + 1, h => False.elim (Nat.not_succ_le_zero b h)
-  | a + 1, b + 1, h => by
-    have ih := n_sub_add_cancel_le (Nat.le_of_succ_le_succ h)
-    rw [Nat.succ_sub_succ_eq_sub, Nat.add_succ, ih]
 
-private theorem n_le_of_sub_eq_zero : ∀ {a b : Nat}, b - a = 0 → b ≤ a
+theorem shared_406_n_le_of_sub_eq_zero : ∀ {a b : Nat}, b - a = 0 → b ≤ a
   | a, 0, _ => Nat.zero_le a
   | 0, b + 1, h => by cases h
   | a + 1, b + 1, h => by
     rw [Nat.succ_sub_succ_eq_sub] at h
-    exact Nat.succ_le_succ (n_le_of_sub_eq_zero h)
-
+    exact Nat.succ_le_succ (shared_406_n_le_of_sub_eq_zero h)
 private theorem n_sub_eq_zero_of_le : ∀ {a b : Nat}, b ≤ a → b - a = 0
-  | _, 0, _ => n_zero_sub _
+  | _, 0, _ => _root_.FieldLean.Core.shared_334_uNat_zero_sub _
   | 0, b + 1, h => False.elim (Nat.not_succ_le_zero b h)
   | a + 1, b + 1, h => by
     rw [Nat.succ_sub_succ_eq_sub]
     exact n_sub_eq_zero_of_le (Nat.le_of_succ_le_succ h)
 
-private theorem n_lt_of_sub_eq_succ : ∀ {a b k : Nat}, b - a = k + 1 → b = a + (k + 1)
+theorem shared_50_n_lt_of_sub_eq_succ : ∀ {a b k : Nat}, b - a = k + 1 → b = a + (k + 1)
   | 0, b, k, h => by rw [Nat.zero_add]; exact h
   | a + 1, 0, k, h => by
-    rw [n_zero_sub] at h; cases h
+    rw [_root_.FieldLean.Core.shared_334_uNat_zero_sub] at h; cases h
 
   | a + 1, b + 1, k, h => by
     rw [Nat.succ_sub_succ_eq_sub] at h
-    have ih := n_lt_of_sub_eq_succ h
+    have ih := shared_50_n_lt_of_sub_eq_succ h
     rw [ih, Nat.succ_add]
 
-private theorem i_zero_add (a : Int) : (0 : Int) + a = a := by
-  cases a with
-  | ofNat n => exact congrArg Int.ofNat (Nat.zero_add n)
-  | negSucc n => rfl
 
-private theorem i_add_zero (a : Int) : a + 0 = a := by
-  cases a <;> rfl
 
-private theorem i_add_comm (a b : Int) : a + b = b + a := by
-  cases a with
-  | ofNat m =>
-    cases b with
-    | ofNat n => exact congrArg Int.ofNat (Nat.add_comm m n)
-    | negSucc n => rfl
-  | negSucc m =>
-    cases b with
-    | ofNat n => rfl
-    | negSucc n =>
-      change Int.negSucc (Nat.succ (m + n)) = Int.negSucc (Nat.succ (n + m))
-      exact congrArg (fun x => Int.negSucc (Nat.succ x)) (Nat.add_comm m n)
 
-private theorem i_subNatNat_self (n : Nat) : Int.subNatNat n n = 0 := by
-  unfold Int.subNatNat
-  rw [Nat.sub_self n]
-  rfl
 
-private theorem i_add_left_neg (a : Int) : (-a) + a = 0 := by
-  cases a with
-  | ofNat n =>
-    cases n with
-    | zero => rfl
-    | succ k => exact i_subNatNat_self (k + 1)
-  | negSucc n => exact i_subNatNat_self (n + 1)
 
-private theorem i_add_right_neg (a : Int) : a + (-a) = 0 := by
-  rw [i_add_comm, i_add_left_neg]
 
-private theorem i_subNatNat_zero (m : Nat) : Int.subNatNat m 0 = Int.ofNat m := by
-  unfold Int.subNatNat
-  rw [n_zero_sub m]
-  rfl
 
-private theorem i_subNatNat_eq_of_add_eq {m n p q : Nat} (h : m + q = p + n) :
-    Int.subNatNat m n = Int.subNatNat p q := by
-  unfold Int.subNatNat
-  cases hnm : n - m with
-  | zero =>
-    have hle1 : n ≤ m := n_le_of_sub_eq_zero hnm
-    cases hqp : q - p with
-    | zero =>
-      have hle2 : q ≤ p := n_le_of_sub_eq_zero hqp
-      apply congrArg Int.ofNat
-      have he : (m - n) + (n + q) = (p - q) + (n + q) := by
-        rw [← Nat.add_assoc, n_sub_add_cancel_le hle1, Nat.add_comm n q,
-            ← Nat.add_assoc, n_sub_add_cancel_le hle2, h, Nat.add_comm p n]
-      exact n_add_right_cancel he
-    | succ k =>
-      have hq : q = p + (k + 1) := n_lt_of_sub_eq_succ hqp
-      have h2 : p + (m + (k + 1)) = p + n := by
-        rw [← Nat.add_assoc p m (k + 1), Nat.add_comm p m, Nat.add_assoc m p (k + 1), ← hq, h]
-      have hn : m + (k + 1) = n := n_add_left_cancel h2
-      have hbad : (m + (k + 1)) - m = 0 := by rw [hn]; exact hnm
-      have hpos : (m + (k + 1)) - m = k + 1 := by
-        rw [Nat.add_comm m (k + 1), n_add_sub_cancel]
-      rw [hpos] at hbad
-      cases hbad
-  | succ k =>
-    have hn : n = m + (k + 1) := n_lt_of_sub_eq_succ hnm
-    cases hqp : q - p with
-    | zero =>
-      have hle2 : q ≤ p := n_le_of_sub_eq_zero hqp
-      have h2 : m + q = m + (p + (k + 1)) := by
-        rw [h, hn, ← Nat.add_assoc, Nat.add_comm p m, Nat.add_assoc]
-      have hq : q = p + (k + 1) := n_add_left_cancel h2
-      have hbad : (p + (k + 1)) - p = 0 := by rw [← hq]; exact hqp
-      have hpos : (p + (k + 1)) - p = k + 1 := by
-        rw [Nat.add_comm p (k + 1), n_add_sub_cancel]
-      rw [hpos] at hbad
-      cases hbad
-    | succ j =>
-      have hq : q = p + (j + 1) := n_lt_of_sub_eq_succ hqp
-      have h3 : (m + p) + (j + 1) = (m + p) + (k + 1) := by
-        calc (m + p) + (j + 1) = m + (p + (j + 1)) := Nat.add_assoc _ _ _
-          _ = m + q := by rw [← hq]
-          _ = p + n := h
-          _ = p + (m + (k + 1)) := by rw [hn]
-          _ = (p + m) + (k + 1) := (Nat.add_assoc _ _ _).symm
-          _ = (m + p) + (k + 1) := by rw [Nat.add_comm p m]
-      have hjk : j + 1 = k + 1 := n_add_left_cancel h3
-      exact congrArg Int.negSucc (Nat.succ.inj hjk).symm
 
-private theorem i_toSub (a : Int) : ∃ m n : Nat, a = Int.subNatNat m n := by
-  cases a with
-  | ofNat m => exact ⟨m, 0, (i_subNatNat_zero m).symm⟩
-  | negSucc n => exact ⟨0, n + 1, rfl⟩
 
-private theorem i_sub_add_sub (a b c d : Nat) :
-    Int.subNatNat a b + Int.subNatNat c d = Int.subNatNat (a + c) (b + d) := by
-  unfold Int.subNatNat
-  cases hab : b - a with
-  | zero =>
-    have hle1 : b ≤ a := n_le_of_sub_eq_zero hab
-    cases hcd : d - c with
-    | zero =>
-      have hle2 : d ≤ c := n_le_of_sub_eq_zero hcd
-      have heq : Int.subNatNat ((a - b) + (c - d)) 0 = Int.subNatNat (a + c) (b + d) :=
-        i_subNatNat_eq_of_add_eq (by
-          rw [Nat.add_zero, n_swap_inner, n_sub_add_cancel_le hle1, n_sub_add_cancel_le hle2])
-      exact (i_subNatNat_zero ((a - b) + (c - d))).symm.trans heq
-    | succ k =>
-      have hd : d = c + (k + 1) := n_lt_of_sub_eq_succ hcd
-      change Int.subNatNat (a - b) (k + 1) = _
-      exact i_subNatNat_eq_of_add_eq (by
-        calc (a - b) + (b + d) = ((a - b) + b) + d := (Nat.add_assoc _ _ _).symm
-          _ = a + (c + (k + 1)) := by rw [n_sub_add_cancel_le hle1, hd]
-          _ = (a + c) + (k + 1) := (Nat.add_assoc _ _ _).symm)
-  | succ k =>
-    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
-    cases hcd : d - c with
-    | zero =>
-      have hle2 : d ≤ c := n_le_of_sub_eq_zero hcd
-      change Int.subNatNat (c - d) (k + 1) = _
-      exact i_subNatNat_eq_of_add_eq (by
-        calc (c - d) + (b + d) = ((c - d) + d) + b := by
-              rw [Nat.add_comm b d, (Nat.add_assoc _ _ _).symm]
-          _ = c + (a + (k + 1)) := by rw [n_sub_add_cancel_le hle2, hb]
-          _ = (c + a) + (k + 1) := (Nat.add_assoc _ _ _).symm
-          _ = (a + c) + (k + 1) := by rw [Nat.add_comm c a])
-    | succ j =>
-      have hd : d = c + (j + 1) := n_lt_of_sub_eq_succ hcd
-      change Int.negSucc (Nat.succ (k + j)) = _
-      have heq : Int.subNatNat 0 ((k + 1) + (j + 1)) = Int.subNatNat (a + c) (b + d) :=
-        i_subNatNat_eq_of_add_eq (by
-          rw [Nat.zero_add, hb, hd, n_swap_inner])
-      have hl : Int.negSucc (Nat.succ (k + j)) = Int.subNatNat 0 ((k + 1) + (j + 1)) := by
-        have hadd : (k + 1) + (j + 1) = Nat.succ (Nat.succ (k + j)) := by
-          rw [Nat.add_assoc k 1 (j + 1), Nat.add_comm 1 (j + 1), Nat.add_assoc]
-          rfl
-        rw [hadd]
-        rfl
-      exact hl.trans heq
 
-private theorem i_add_assoc (a b c : Int) : (a + b) + c = a + (b + c) := by
-  rcases i_toSub a with ⟨a1, a2, rfl⟩
-  rcases i_toSub b with ⟨b1, b2, rfl⟩
-  rcases i_toSub c with ⟨c1, c2, rfl⟩
-  rw [i_sub_add_sub, i_sub_add_sub, i_sub_add_sub, i_sub_add_sub, Nat.add_assoc, Nat.add_assoc]
 
-private theorem i_mul_comm (a b : Int) : a * b = b * a := by
-  cases a with
-  | ofNat m =>
-    cases b with
-    | ofNat n => exact congrArg Int.ofNat (Nat.mul_comm m n)
-    | negSucc n =>
-      change -(Int.ofNat (m * (n + 1))) = -(Int.ofNat ((n + 1) * m))
-      exact congrArg (fun x => -(Int.ofNat x)) (Nat.mul_comm m (n + 1))
-  | negSucc m =>
-    cases b with
-    | ofNat n =>
-      change -(Int.ofNat ((m + 1) * n)) = -(Int.ofNat (n * (m + 1)))
-      exact congrArg (fun x => -(Int.ofNat x)) (Nat.mul_comm (m + 1) n)
-    | negSucc n =>
-      change Int.ofNat ((m + 1) * (n + 1)) = Int.ofNat ((n + 1) * (m + 1))
-      exact congrArg Int.ofNat (Nat.mul_comm (m + 1) (n + 1))
 
-private theorem i_neg_ofNat_eq_sub (n : Nat) : -(Int.ofNat n) = Int.subNatNat 0 n := by
-  cases n <;> rfl
 
-private theorem i_ofNat_mul_sub (m a b : Nat) :
-    Int.ofNat m * Int.subNatNat a b = Int.subNatNat (m * a) (m * b) := by
-  unfold Int.subNatNat
-  cases hab : b - a with
-  | zero =>
-    have hle : b ≤ a := n_le_of_sub_eq_zero hab
-    have heq : Int.subNatNat (m * (a - b)) 0 = Int.subNatNat (m * a) (m * b) :=
-      i_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, ← n_mul_add, n_sub_add_cancel_le hle])
-    change Int.ofNat (m * (a - b)) = _
-    exact (i_subNatNat_zero (m * (a - b))).symm.trans heq
-  | succ k =>
-    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
-    change -(Int.ofNat (m * (k + 1))) = _
-    rw [i_neg_ofNat_eq_sub]
-    exact i_subNatNat_eq_of_add_eq (by rw [Nat.zero_add, hb, n_mul_add])
 
-private theorem i_negSucc_mul_sub (m a b : Nat) :
-    Int.negSucc m * Int.subNatNat a b = Int.subNatNat ((m + 1) * b) ((m + 1) * a) := by
-  unfold Int.subNatNat
-  cases hab : b - a with
-  | zero =>
-    have hle : b ≤ a := n_le_of_sub_eq_zero hab
-    change -(Int.ofNat ((m + 1) * (a - b))) = _
-    rw [i_neg_ofNat_eq_sub]
-    exact i_subNatNat_eq_of_add_eq (by
-      rw [Nat.zero_add, ← n_mul_add, Nat.add_comm b (a - b), n_sub_add_cancel_le hle])
-  | succ k =>
-    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
-    change Int.ofNat ((m + 1) * (k + 1)) = _
-    exact (i_subNatNat_zero ((m + 1) * (k + 1))).symm.trans
-      (i_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, hb, n_mul_add (m + 1) a (k + 1), Nat.add_comm ((m + 1) * a) ((m + 1) * (k + 1))]; rfl))
 
-private theorem i_sub_mul_sub (a b c d : Nat) :
-    Int.subNatNat a b * Int.subNatNat c d = Int.subNatNat (a * c + b * d) (a * d + b * c) := by
-  cases hab : b - a with
-  | zero =>
-    have hle : b ≤ a := n_le_of_sub_eq_zero hab
-    have hval : Int.subNatNat a b = Int.ofNat (a - b) := by unfold Int.subNatNat; rw [hab]
-    rw [hval, i_ofNat_mul_sub]
-    exact i_subNatNat_eq_of_add_eq (by
-      calc (a - b) * c + (a * d + b * c)
-        _ = ((a - b) * c + b * c) + a * d := by rw [Nat.add_comm (a * d) (b * c), ← Nat.add_assoc]
-        _ = ((a - b) + b) * c + a * d := by rw [← n_add_mul]
-        _ = a * c + a * d := by rw [n_sub_add_cancel_le hle]
-        _ = a * c + ((a - b) + b) * d := by rw [n_sub_add_cancel_le hle]
-        _ = a * c + ((a - b) * d + b * d) := by rw [n_add_mul]
-        _ = (a * c + b * d) + (a - b) * d := by rw [Nat.add_comm ((a - b) * d) (b * d), ← Nat.add_assoc])
-  | succ k =>
-    have hb : b = a + (k + 1) := n_lt_of_sub_eq_succ hab
-    have hval : Int.subNatNat a b = Int.negSucc k := by unfold Int.subNatNat; rw [hab]
-    rw [hval, i_negSucc_mul_sub]
-    exact i_subNatNat_eq_of_add_eq (by
-      rw [hb, n_add_mul a (k + 1) c, n_add_mul a (k + 1) d]
-      rw [Nat.add_comm (a * c) ((k + 1) * c), ← Nat.add_assoc (a * d) ((k + 1) * c) (a * c),
-          Nat.add_comm ((k + 1) * d) ((a * d + (k + 1) * c) + a * c)]
-      rw [Nat.add_assoc (a * d) ((k + 1) * c) (a * c), Nat.add_comm ((k + 1) * c) (a * c),
-          ← Nat.add_assoc (a * d) (a * c) ((k + 1) * c), Nat.add_comm (a * d) (a * c),
-          Nat.add_assoc (a * c + a * d) ((k + 1) * c) ((k + 1) * d),
-          Nat.add_comm ((k + 1) * c) ((k + 1) * d),
-          ← Nat.add_assoc (a * c + a * d) ((k + 1) * d) ((k + 1) * c),
-          Nat.add_assoc (a * c) (a * d) ((k + 1) * d)])
 
-private theorem i_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := by
-  rcases i_toSub a with ⟨a1, a2, rfl⟩
-  rcases i_toSub b with ⟨b1, b2, rfl⟩
-  rcases i_toSub c with ⟨c1, c2, rfl⟩
-  rw [i_sub_add_sub, i_sub_mul_sub, i_sub_mul_sub, i_sub_mul_sub, i_sub_add_sub]
-  rw [n_mul_add, n_mul_add, n_mul_add, n_mul_add]
-  exact congr (congrArg Int.subNatNat (n_swap_inner _ _ _ _)) (n_swap_inner _ _ _ _)
 
-private theorem i_mul_assoc (a b c : Int) : (a * b) * c = a * (b * c) := by
-  rcases i_toSub a with ⟨a1, a2, rfl⟩
-  rcases i_toSub b with ⟨b1, b2, rfl⟩
-  rcases i_toSub c with ⟨c1, c2, rfl⟩
-  rw [i_sub_mul_sub, i_sub_mul_sub, i_sub_mul_sub, i_sub_mul_sub]
-  apply i_subNatNat_eq_of_add_eq
-  rw [n_add_mul, n_add_mul, n_add_mul, n_add_mul,
-      n_mul_add, n_mul_add, n_mul_add, n_mul_add,
-      n_mul_assoc, n_mul_assoc, n_mul_assoc, n_mul_assoc,
-      n_mul_assoc, n_mul_assoc, n_mul_assoc, n_mul_assoc]
-  rw [n_swap_inner (a1 * (b1 * c1)) (a2 * (b2 * c1)) (a1 * (b2 * c2)) (a2 * (b1 * c2))]
-  rw [n_swap_inner (a1 * (b1 * c2)) (a2 * (b2 * c2)) (a1 * (b2 * c1)) (a2 * (b1 * c1))]
-  rw [Nat.add_comm (a2 * (b2 * c1)) (a2 * (b1 * c2)), Nat.add_comm (a2 * (b1 * c1)) (a2 * (b2 * c2))]
 
-private theorem i_one_mul (a : Int) : (1 : Int) * a = a := by
-  cases a with
-  | ofNat n => exact congrArg Int.ofNat (Nat.one_mul n)
-  | negSucc n => exact congrArg (fun x => -(Int.ofNat x)) (Nat.one_mul (n + 1))
-
-private theorem i_mul_one (a : Int) : a * (1 : Int) = a := by
-  rw [i_mul_comm, i_one_mul]
 
 /-- Zero-axiom commutative ring instance on `Int` (for `ModuleCore` and `ChainComplex`). -/
 def intCommRingCore : m177_CommRingCore Int where
@@ -16643,18 +13838,18 @@ def intCommRingCore : m177_CommRingCore Int where
   mul := (· * ·)
   neg := (-·)
   sub := fun a b => a + (-b)
-  add_comm := i_add_comm
-  add_assoc := i_add_assoc
-  zero_add := i_zero_add
-  add_zero := i_add_zero
-  add_neg_cancel := i_add_right_neg
-  neg_add_cancel := i_add_left_neg
-  mul_comm := i_mul_comm
-  mul_assoc := i_mul_assoc
-  one_mul := i_one_mul
-  mul_one := i_mul_one
-  left_distrib := i_mul_add
-  right_distrib := fun a b c => by change (a + b) * c = a * c + b * c; rw [i_mul_comm (a + b) c, i_mul_add c a b, i_mul_comm c a, i_mul_comm c b]
+  add_comm := _root_.AxiomaticCircuits.shared_235_ib_add_comm
+  add_assoc := _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc
+  zero_add := _root_.AxiomaticCircuits.shared_149_i_zero_add
+  add_zero := _root_.AxiomaticCircuits.shared_68_ib_add_zero
+  add_neg_cancel := _root_.AxiomaticCircuits.shared_881_i_add_right_neg
+  neg_add_cancel := _root_.AxiomaticCircuits.shared_723_i_add_left_neg
+  mul_comm := _root_.AxiomaticCircuits.shared_329_i_mul_comm
+  mul_assoc := _root_.AxiomaticCircuits.shared_880_cwInt_mul_assoc
+  one_mul := _root_.AxiomaticCircuits.shared_663_i_one_mul
+  mul_one := _root_.AxiomaticCircuits.shared_81_ct_int_mul_one
+  left_distrib := _root_.AxiomaticCircuits.shared_353_cwInt_mul_add
+  right_distrib := fun a b c => by change (a + b) * c = a * c + b * c; rw [_root_.AxiomaticCircuits.shared_329_i_mul_comm (a + b) c, _root_.AxiomaticCircuits.shared_353_cwInt_mul_add c a b, _root_.AxiomaticCircuits.shared_329_i_mul_comm c a, _root_.AxiomaticCircuits.shared_329_i_mul_comm c b]
   sub_def := fun _ _ => rfl
 
 /-- Left `R`-module over a commutative ring `m177_CommRingCore R`. -/
@@ -16884,16 +14079,16 @@ def intModuleCore : ModuleCore intCommRingCore Int where
   add := (· + ·)
   neg := (-·)
   smul := (· * ·)
-  add_assoc := i_add_assoc
-  add_comm := i_add_comm
-  zero_add := i_zero_add
-  add_zero := i_add_zero
-  add_neg_cancel := i_add_right_neg
-  neg_add_cancel := i_add_left_neg
-  smul_add := i_mul_add
-  add_smul := fun r s a => by change (r + s) * a = r * a + s * a; rw [i_mul_comm (r + s) a, i_mul_add a r s, i_mul_comm a r, i_mul_comm a s]
-  mul_smul := i_mul_assoc
-  one_smul := i_one_mul
+  add_assoc := _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc
+  add_comm := _root_.AxiomaticCircuits.shared_235_ib_add_comm
+  zero_add := _root_.AxiomaticCircuits.shared_149_i_zero_add
+  add_zero := _root_.AxiomaticCircuits.shared_68_ib_add_zero
+  add_neg_cancel := _root_.AxiomaticCircuits.shared_881_i_add_right_neg
+  neg_add_cancel := _root_.AxiomaticCircuits.shared_723_i_add_left_neg
+  smul_add := _root_.AxiomaticCircuits.shared_353_cwInt_mul_add
+  add_smul := fun r s a => by change (r + s) * a = r * a + s * a; rw [_root_.AxiomaticCircuits.shared_329_i_mul_comm (r + s) a, _root_.AxiomaticCircuits.shared_353_cwInt_mul_add a r s, _root_.AxiomaticCircuits.shared_329_i_mul_comm a r, _root_.AxiomaticCircuits.shared_329_i_mul_comm a s]
+  mul_smul := _root_.AxiomaticCircuits.shared_880_cwInt_mul_assoc
+  one_smul := _root_.AxiomaticCircuits.shared_663_i_one_mul
 
 def rp2_d2_fn (c2 : Int) : Int := c2 + c2
 
@@ -16906,11 +14101,11 @@ def rp2_d2_lin : LinMap intModuleCore intModuleCore where
   fn := rp2_d2_fn
   map_add := fun a b => by
     change (a + b) + (a + b) = (a + a) + (b + b)
-    rw [i_add_assoc a b (a + b), ← i_add_assoc b a b, i_add_comm b a,
-        i_add_assoc a b b, ← i_add_assoc a a (b + b)]
+    rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a b (a + b), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc b a b, _root_.AxiomaticCircuits.shared_235_ib_add_comm b a,
+        _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a b b, ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a a (b + b)]
   map_smul := fun r a => by
     change r * a + r * a = r * (a + a)
-    exact (i_mul_add r a a).symm
+    exact (_root_.AxiomaticCircuits.shared_353_cwInt_mul_add r a a).symm
 
 def rp2_zero_lin : LinMap intModuleCore intModuleCore := rp2_d1_lin
 
@@ -17010,115 +14205,74 @@ namespace W1A7
 
 -- ---- Zero-axiom Int & Nat helpers ----
 
-private theorem zi_add_assoc (a b c : Int) : a + b + c = a + (b + c) := intCommRingCore.add_assoc a b c
-private theorem zi_add_comm (a b : Int) : a + b = b + a := intCommRingCore.add_comm a b
-private theorem zi_add_zero (a : Int) : a + 0 = a := intCommRingCore.add_zero a
-private theorem zi_zero_add (a : Int) : 0 + a = a := intCommRingCore.zero_add a
-private theorem zi_add_neg (a : Int) : a + (-a) = 0 := intCommRingCore.add_neg_cancel a
-private theorem zi_neg_add_cancel (a : Int) : (-a) + a = 0 := intCommRingCore.neg_add_cancel a
-private theorem zi_neg_neg (a : Int) : -(-a) = a := Int.neg_neg a
-private theorem zi_sub_eq (a b : Int) : a - b = a + (-b) := Int.sub_eq_add_neg
 
-private theorem zi_neg_add (a b : Int) : -(a + b) = (-a) + (-b) := by
-  have h : (a + b) + ((-a) + (-b)) = 0 := by
-    rw [zi_add_assoc a b ((-a) + (-b)), ← zi_add_assoc b (-a) (-b),
-        zi_add_comm b (-a), zi_add_assoc (-a) b (-b), zi_add_neg, zi_add_zero, zi_add_neg]
-  calc -(a + b)
-    _ = -(a + b) + 0 := (zi_add_zero _).symm
-    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [← h]
-    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (zi_add_assoc _ _ _).symm
-    _ = 0 + ((-a) + (-b)) := by rw [zi_neg_add_cancel]
-    _ = (-a) + (-b) := zi_zero_add _
 
 private theorem zi_neg_sub (a b : Int) : -(a - b) = b - a := by
-  rw [zi_sub_eq a b, zi_neg_add, zi_neg_neg, zi_add_comm, ← zi_sub_eq]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq a b, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_235_ib_add_comm, ← _root_.AxiomaticCircuits.shared_276_zi_sub_eq]
 
 private theorem zi_neg_sub_to_add (u v : Int) : -(u - v) = (-u) + v := by
-  rw [zi_sub_eq, zi_neg_add, zi_neg_neg]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
 
 private theorem zi_sub_add_cancel (a b : Int) : a - b + b = a := by
-  rw [zi_sub_eq, zi_add_assoc, zi_neg_add_cancel, zi_add_zero]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
 
 private theorem zi_cancel_pos_mid (a b : Int) : a + b + (-b) = a := by
-  rw [zi_add_assoc, zi_add_neg, zi_add_zero]
+  rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc, _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
 
-private theorem zi_add_swap_inner (a b c d : Int) : (a + b) + (c + d) = (a + c) + (b + d) := by
-  rw [zi_add_assoc a b (c + d), ← zi_add_assoc b c d, zi_add_comm b c,
-      zi_add_assoc c b d, ← zi_add_assoc a c (b + d)]
+theorem shared_895_zi_add_swap_inner (a b c d : Int) : (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a b (c + d), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc b c d, _root_.AxiomaticCircuits.shared_235_ib_add_comm b c,
+      _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc c b d, ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a c (b + d)]
 
 private theorem zi_add_sub_add (a b c d : Int) : (a + b) - (c + d) = (a - c) + (b - d) := by
-  rw [zi_sub_eq, zi_neg_add, zi_add_swap_inner, ← zi_sub_eq, ← zi_sub_eq]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner, ← _root_.AxiomaticCircuits.shared_276_zi_sub_eq, ← _root_.AxiomaticCircuits.shared_276_zi_sub_eq]
 
 private theorem zi_add_swap_middle5 (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 : Int) :
     (a1 + b1) + (a2 + b2) + (a3 + b3) + (a4 + b4) + (a5 + b5) =
     (a1 + a2 + a3 + a4 + a5) + (b1 + b2 + b3 + b4 + b5) := by
-  rw [zi_add_swap_inner a1 b1 a2 b2]
-  rw [zi_add_swap_inner (a1 + a2) (b1 + b2) a3 b3]
-  rw [zi_add_swap_inner (a1 + a2 + a3) (b1 + b2 + b3) a4 b4]
-  rw [zi_add_swap_inner (a1 + a2 + a3 + a4) (b1 + b2 + b3 + b4) a5 b5]
+  rw [_root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner a1 b1 a2 b2]
+  rw [_root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (a1 + a2) (b1 + b2) a3 b3]
+  rw [_root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (a1 + a2 + a3) (b1 + b2 + b3) a4 b4]
+  rw [_root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (a1 + a2 + a3 + a4) (b1 + b2 + b3 + b4) a5 b5]
 
 private theorem zi_neg_zero : -(0 : Int) = 0 := rfl
-private theorem zi_mul_zero (a : Int) : a * 0 = 0 := Int.mul_zero a
-private theorem zi_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := intCommRingCore.left_distrib a b c
-private theorem zi_mul_assoc (a b c : Int) : a * b * c = a * (b * c) := intCommRingCore.mul_assoc a b c
-private theorem zi_mul_comm (a b : Int) : a * b = b * a := intCommRingCore.mul_comm a b
-private theorem zi_one_mul (a : Int) : 1 * a = a := intCommRingCore.one_mul a
 
-private theorem zi_neg_mul_right (a b : Int) : a * (-b) = -(a * b) := by
-  have h : a * b + a * (-b) = 0 := by rw [← zi_mul_add, zi_add_neg, zi_mul_zero]
-  calc a * (-b)
-    _ = 0 + a * (-b) := (zi_zero_add _).symm
-    _ = (-(a * b) + a * b) + a * (-b) := by rw [zi_neg_add_cancel]
-    _ = -(a * b) + (a * b + a * (-b)) := zi_add_assoc _ _ _
-    _ = -(a * b) + 0 := by rw [h]
-    _ = -(a * b) := zi_add_zero _
 
 private theorem zi_mul_sub (a b c : Int) : a * (b - c) = a * b - a * c := by
-  rw [zi_sub_eq, zi_mul_add, zi_neg_mul_right, ← zi_sub_eq]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_353_cwInt_mul_add, _root_.AxiomaticCircuits.shared_590_fl_int_mul_neg, ← _root_.AxiomaticCircuits.shared_276_zi_sub_eq]
 
-private theorem zi_mul_one (a : Int) : a * 1 = a := by rw [zi_mul_comm, zi_one_mul]
-private theorem zi_mul_neg_one (a : Int) : a * (-1) = -a := by rw [zi_neg_mul_right, zi_mul_one]
+private theorem zi_mul_neg_one (a : Int) : a * (-1) = -a := by rw [_root_.AxiomaticCircuits.shared_590_fl_int_mul_neg, _root_.AxiomaticCircuits.shared_81_ct_int_mul_one]
 
-private theorem zn_sub_add_cancel : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
-  | _, 0, _ => rfl
-  | 0, b + 1, h => absurd h (Nat.not_succ_le_zero b)
-  | a + 1, b + 1, h => by
-    rw [Nat.succ_sub_succ, show (a - b) + (b + 1) = ((a - b) + b) + 1 from rfl]
-    exact congrArg Nat.succ (zn_sub_add_cancel (Nat.le_of_succ_le_succ h))
 
 private theorem zi_ofNat_sub {a b : Nat} (h : b ≤ a) :
     Int.ofNat a - Int.ofNat b = Int.ofNat (a - b) := by
-  have ha : (a - b) + b = a := zn_sub_add_cancel h
+  have ha : (a - b) + b = a := _root_.AxiomaticCircuits.nat_sub_add_cancel h
   calc Int.ofNat a - Int.ofNat b
     _ = Int.ofNat ((a - b) + b) - Int.ofNat b := by rw [ha]
     _ = (Int.ofNat (a - b) + Int.ofNat b) - Int.ofNat b := rfl
-    _ = Int.ofNat (a - b) + (Int.ofNat b + (-Int.ofNat b)) := by rw [zi_sub_eq, zi_add_assoc]
-    _ = Int.ofNat (a - b) + 0 := by rw [zi_add_neg]
-    _ = Int.ofNat (a - b) := zi_add_zero _
+    _ = Int.ofNat (a - b) + (Int.ofNat b + (-Int.ofNat b)) := by rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc]
+    _ = Int.ofNat (a - b) + 0 := by rw [_root_.AxiomaticCircuits.shared_881_i_add_right_neg]
+    _ = Int.ofNat (a - b) := _root_.AxiomaticCircuits.shared_68_ib_add_zero _
 
 -- ---- Zero-axiom parity (ℤ → Bool with false, xor) ----
 
-private def znPar : Nat → Bool
-  | 0 => false
-  | 1 => true
-  | n + 2 => znPar n
+private abbrev znPar : Nat → Bool := natParity
 
-private theorem znPar_succ : ∀ n : Nat, znPar (n + 1) = Bool.not (znPar n)
+private theorem znPar_succ : ∀ n : Nat, natParity (n + 1) = Bool.not (natParity n)
   | 0 => rfl
   | 1 => rfl
   | n + 2 => znPar_succ n
 
-private theorem znPar_add : ∀ a b : Nat, znPar (a + b) = xor (znPar a) (znPar b)
+private theorem znPar_add : ∀ a b : Nat, natParity (a + b) = xor (natParity a) (natParity b)
   | a, 0 => by
-    change znPar a = xor (znPar a) false
-    cases znPar a <;> rfl
+    change natParity a = xor (natParity a) false
+    cases natParity a <;> rfl
   | a, b + 1 => by
     rw [show a + (b + 1) = (a + b) + 1 from rfl, znPar_succ (a + b), znPar_add a b, znPar_succ b]
-    cases znPar a <;> cases znPar b <;> rfl
+    cases natParity a <;> cases natParity b <;> rfl
 
 private def ziPar : Int → Bool
-  | .ofNat n => znPar n
-  | .negSucc n => Bool.not (znPar n)
+  | .ofNat n => natParity n
+  | .negSucc n => Bool.not (natParity n)
 
 private theorem ziPar_neg (a : Int) : ziPar (-a) = ziPar a := by
   cases a with
@@ -17129,19 +14283,19 @@ private theorem ziPar_neg (a : Int) : ziPar (-a) = ziPar a := by
   | negSucc n => exact znPar_succ n
 
 private theorem ziPar_ofNat_sub (a b : Nat) :
-    ziPar (Int.ofNat a - Int.ofNat b) = xor (znPar a) (znPar b) := by
+    ziPar (Int.ofNat a - Int.ofNat b) = xor (natParity a) (natParity b) := by
   match Nat.decLe b a with
   | isTrue h =>
     have hsub : Int.ofNat a - Int.ofNat b = Int.ofNat (a - b) := zi_ofNat_sub h
     rw [hsub]
-    change znPar (a - b) = xor (znPar a) (znPar b)
-    have ha : (a - b) + b = a := zn_sub_add_cancel h
-    have hp : znPar a = xor (znPar (a - b)) (znPar b) := by
-      have : znPar ((a - b) + b) = xor (znPar (a - b)) (znPar b) := znPar_add (a - b) b
+    change natParity (a - b) = xor (natParity a) (natParity b)
+    have ha : (a - b) + b = a := _root_.AxiomaticCircuits.nat_sub_add_cancel h
+    have hp : natParity a = xor (natParity (a - b)) (natParity b) := by
+      have : natParity ((a - b) + b) = xor (natParity (a - b)) (natParity b) := znPar_add (a - b) b
       rw [ha] at this
       exact this
     rw [hp]
-    cases znPar (a - b) <;> cases znPar b <;> rfl
+    cases natParity (a - b) <;> cases natParity b <;> rfl
   | isFalse h =>
     have hlt : a < b := Nat.lt_of_not_ge h
     have hneg : Int.ofNat a - Int.ofNat b = -(Int.ofNat (b - a)) := by
@@ -17150,14 +14304,14 @@ private theorem ziPar_ofNat_sub (a b : Nat) :
         _ = -(Int.ofNat b - Int.ofNat a) := (zi_neg_sub (Int.ofNat b) (Int.ofNat a)).symm
         _ = -(Int.ofNat (b - a)) := by rw [hs]
     rw [hneg, ziPar_neg]
-    change znPar (b - a) = xor (znPar a) (znPar b)
-    have hb : (b - a) + a = b := zn_sub_add_cancel (Nat.le_of_lt hlt)
-    have hp : znPar b = xor (znPar (b - a)) (znPar a) := by
-      have : znPar ((b - a) + a) = xor (znPar (b - a)) (znPar a) := znPar_add (b - a) a
+    change natParity (b - a) = xor (natParity a) (natParity b)
+    have hb : (b - a) + a = b := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_of_lt hlt)
+    have hp : natParity b = xor (natParity (b - a)) (natParity a) := by
+      have : natParity ((b - a) + a) = xor (natParity (b - a)) (natParity a) := znPar_add (b - a) a
       rw [hb] at this
       exact this
     rw [hp]
-    cases znPar (b - a) <;> cases znPar a <;> rfl
+    cases natParity (b - a) <;> cases natParity a <;> rfl
 
 private theorem ziPar_add (a b : Int) : ziPar (a + b) = xor (ziPar a) (ziPar b) := by
   cases a with
@@ -17167,32 +14321,32 @@ private theorem ziPar_add (a b : Int) : ziPar (a + b) = xor (ziPar a) (ziPar b) 
     | negSucc n =>
       have h : Int.ofNat m + Int.negSucc n = Int.ofNat m - Int.ofNat (n + 1) := rfl
       rw [h, ziPar_ofNat_sub m (n + 1)]
-      change xor (znPar m) (znPar (n + 1)) = xor (znPar m) (Bool.not (znPar n))
+      change xor (natParity m) (natParity (n + 1)) = xor (natParity m) (Bool.not (natParity n))
       rw [znPar_succ n]
   | negSucc m =>
     cases b with
     | ofNat n =>
-      rw [zi_add_comm]
+      rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm]
       have h : Int.ofNat n + Int.negSucc m = Int.ofNat n - Int.ofNat (m + 1) := rfl
       rw [h, ziPar_ofNat_sub n (m + 1)]
-      change xor (znPar n) (znPar (m + 1)) = xor (Bool.not (znPar m)) (znPar n)
+      change xor (natParity n) (natParity (m + 1)) = xor (Bool.not (natParity m)) (natParity n)
       rw [znPar_succ m]
-      cases znPar m <;> cases znPar n <;> rfl
+      cases natParity m <;> cases natParity n <;> rfl
     | negSucc n =>
       have h : Int.negSucc m + Int.negSucc n = Int.negSucc (m + n + 1) := rfl
       rw [h]
-      change Bool.not (znPar (m + n + 1)) = xor (Bool.not (znPar m)) (Bool.not (znPar n))
+      change Bool.not (natParity (m + n + 1)) = xor (Bool.not (natParity m)) (Bool.not (natParity n))
       rw [znPar_succ (m + n), znPar_add m n]
-      cases znPar m <;> cases znPar n <;> rfl
+      cases natParity m <;> cases natParity n <;> rfl
 
 private theorem ziPar_sub (a b : Int) : ziPar (a - b) = xor (ziPar a) (ziPar b) := by
-  rw [zi_sub_eq, ziPar_add, ziPar_neg]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, ziPar_add, ziPar_neg]
 
 private theorem ziPar_double (a : Int) : ziPar (a + a) = false := by
   rw [ziPar_add]
   cases ziPar a <;> rfl
 
-private theorem nat_even_decomp : ∀ n : Nat, znPar n = false → ∃ k : Nat, n = 2 * k
+private theorem nat_even_decomp : ∀ n : Nat, natParity n = false → ∃ k : Nat, n = 2 * k
   | 0, _ => ⟨0, rfl⟩
   | 1, h => Bool.noConfusion h
   | m + 2, h => by
@@ -17200,7 +14354,7 @@ private theorem nat_even_decomp : ∀ n : Nat, znPar n = false → ∃ k : Nat, 
     refine ⟨k + 1, ?_⟩
     rw [hk, Nat.mul_succ]
 
-private theorem nat_odd_decomp : ∀ n : Nat, znPar n = true → ∃ k : Nat, n = 2 * k + 1
+private theorem nat_odd_decomp : ∀ n : Nat, natParity n = true → ∃ k : Nat, n = 2 * k + 1
   | 0, h => Bool.noConfusion h
   | 1, _ => ⟨0, rfl⟩
   | m + 2, h => by
@@ -17215,10 +14369,10 @@ private theorem zi_even_decomp (a : Int) (h : ziPar a = false) :
     let ⟨k, hk⟩ := nat_even_decomp n h
     exact ⟨Int.ofNat k, congrArg Int.ofNat hk⟩
   | negSucc n =>
-    have htrue : znPar n = true := by
-      cases hp : znPar n with
+    have htrue : natParity n = true := by
+      cases hp : natParity n with
       | false =>
-        change Bool.not (znPar n) = false at h
+        change Bool.not (natParity n) = false at h
         rw [hp] at h; exact Bool.noConfusion h
       | true => rfl
     let ⟨k, hk⟩ := nat_odd_decomp n htrue
@@ -17321,87 +14475,87 @@ def rp2SimplicialD2 (c2 : Fin 10 → Int) (e : Fin 15) : Int :=
   | _  =>  0
 
 private theorem zi_d1d2_pair (x y z : Int) : (x + (-y)) + (y + z) = x + z := by
-  rw [zi_add_assoc x (-y) (y + z), ← zi_add_assoc (-y) y z, zi_neg_add_cancel, zi_zero_add]
+  rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc x (-y) (y + z), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-y) y z, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
 
 private theorem zi_d1d2_v0 (a b c d e : Int) :
     -(a - e) - (-a + b) - (-b + c) - (-c + d) - (-d + e) = 0 := by
-  rw [zi_neg_sub, zi_sub_eq, zi_sub_eq, zi_sub_eq, zi_sub_eq,
-      zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
-      zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_sub_eq e a]
+  rw [zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_276_zi_sub_eq,
+      _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add,
+      _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_276_zi_sub_eq e a]
   rw [zi_d1d2_pair e a (-b), zi_d1d2_pair e b (-c), zi_d1d2_pair e c (-d),
-      zi_d1d2_pair e d (-e), zi_add_neg]
+      zi_d1d2_pair e d (-e), _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_d1d2_v1 (a b c d f : Int) :
     (a - b) - (a - c) - (-d - f) - (c + d) - (-b + f) = 0 := by
   have h1 : (a - b) - (a - c) = (-b) + c := by
-    rw [zi_sub_eq a b, zi_sub_eq (a + (-b)) (a - c), zi_neg_sub, zi_sub_eq c a,
-        zi_add_comm a (-b), zi_add_comm c (-a), zi_add_assoc (-b) a ((-a) + c),
-        ← zi_add_assoc a (-a) c, zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq a b, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a + (-b)) (a - c), zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq c a,
+        _root_.AxiomaticCircuits.shared_235_ib_add_comm a (-b), _root_.AxiomaticCircuits.shared_235_ib_add_comm c (-a), _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-b) a ((-a) + c),
+        ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a (-a) c, _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   have h2 : (-b + c) - (-d - f) = ((-b) + d) + (c + f) := by
-    rw [zi_sub_eq (-b + c) (-d - f), zi_sub_eq (-d) f, zi_neg_add, zi_neg_neg, zi_neg_neg,
-        zi_add_swap_inner (-b) c d f]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b + c) (-d - f), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-d) f, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg,
+        _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-b) c d f]
   have h3 : (((-b) + d) + (c + f)) - (c + d) = (-b) + f := by
-    rw [zi_sub_eq (((-b) + d) + (c + f)) (c + d), zi_neg_add,
-        zi_add_swap_inner (-b + d) (c + f) (-c) (-d)]
-    rw [zi_add_assoc (-b) d (-c), zi_add_comm d (-c), ← zi_add_assoc (-b) (-c) d]
-    rw [zi_add_assoc ((-b) + (-c)) d ((c + f) + (-d))]
-    rw [zi_add_comm (c + f) (-d), ← zi_add_assoc d (-d) (c + f), zi_add_neg, zi_zero_add]
-    rw [zi_add_swap_inner (-b) (-c) c f, zi_add_assoc (-b) c ((-c) + f)]
-    rw [zi_add_comm c ((-c) + f), zi_add_assoc (-c) f c, zi_add_comm f c,
-        ← zi_add_assoc (-c) c f, zi_neg_add_cancel, zi_zero_add]
-  rw [h1, h2, h3, zi_sub_eq ((-b) + f) ((-b) + f), zi_add_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (((-b) + d) + (c + f)) (c + d), _root_.AxiomaticCircuits.shared_781_zi_neg_add,
+        _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-b + d) (c + f) (-c) (-d)]
+    rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-b) d (-c), _root_.AxiomaticCircuits.shared_235_ib_add_comm d (-c), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-b) (-c) d]
+    rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc ((-b) + (-c)) d ((c + f) + (-d))]
+    rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm (c + f) (-d), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc d (-d) (c + f), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
+    rw [_root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-b) (-c) c f, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-b) c ((-c) + f)]
+    rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm c ((-c) + f), _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-c) f c, _root_.AxiomaticCircuits.shared_235_ib_add_comm f c,
+        ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-c) c f, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
+  rw [h1, h2, h3, _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((-b) + f) ((-b) + f), _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_d1d2_v2 (a b c d e : Int) :
     (-a + b) + (a - c) - (b - d) - (-c - e) - (d + e) = 0 := by
   have h1 : (-a + b) + (a - c) = b + (-c) := by
-    rw [zi_sub_eq a c, zi_add_swap_inner (-a) b a (-c), zi_neg_add_cancel, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq a c, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-a) b a (-c), _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   have h2 : (b + (-c)) - (b - d) = (-c) + d := by
-    rw [zi_sub_eq (b + (-c)) (b - d), zi_neg_sub, zi_sub_eq d b,
-        zi_add_comm b (-c), zi_add_comm d (-b),
-        zi_add_assoc (-c) b ((-b) + d), ← zi_add_assoc b (-b) d, zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (b + (-c)) (b - d), zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq d b,
+        _root_.AxiomaticCircuits.shared_235_ib_add_comm b (-c), _root_.AxiomaticCircuits.shared_235_ib_add_comm d (-b),
+        _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-c) b ((-b) + d), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc b (-b) d, _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   have h3 : ((-c) + d) - (-c - e) = d + e := by
-    rw [zi_sub_eq ((-c) + d) (-c - e), zi_sub_eq (-c) e, zi_neg_add, zi_neg_neg, zi_neg_neg,
-        zi_add_swap_inner (-c) d c e, zi_neg_add_cancel, zi_zero_add]
-  rw [h1, h2, h3, zi_sub_eq (d + e) (d + e), zi_add_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq ((-c) + d) (-c - e), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-c) e, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg,
+        _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-c) d c e, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
+  rw [h1, h2, h3, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (d + e) (d + e), _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_d1d2_v3 (a b c d e : Int) :
     (-a + b) + (-d - e) + (a - c) - (b - d) - (-c - e) = 0 := by
   have h1 : (-a + b) + (-d - e) + (a - c) = ((-d) + (-c)) + (b + (-e)) := by
-    rw [zi_sub_eq (-d) e, zi_sub_eq a c, zi_add_swap_inner (-a) b (-d) (-e),
-        zi_add_swap_inner (-a + (-d)) (b + (-e)) a (-c)]
-    rw [zi_add_comm (-a) (-d), zi_add_assoc (-d) (-a) a, zi_neg_add_cancel, zi_add_zero]
-    rw [zi_add_comm (b + (-e)) (-c), ← zi_add_assoc (-d) (-c) (b + (-e))]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-d) e, _root_.AxiomaticCircuits.shared_276_zi_sub_eq a c, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-a) b (-d) (-e),
+        _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-a + (-d)) (b + (-e)) a (-c)]
+    rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm (-a) (-d), _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-d) (-a) a, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
+    rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm (b + (-e)) (-c), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-d) (-c) (b + (-e))]
   have h2 : (((-d) + (-c)) + (b + (-e))) - (b - d) = (-c) + (-e) := by
-    rw [zi_sub_eq (((-d) + (-c)) + (b + (-e))) (b - d), zi_neg_sub, zi_sub_eq d b,
-        zi_add_swap_inner (-d + (-c)) (b + (-e)) d (-b)]
-    rw [zi_add_comm (-d) (-c), zi_add_assoc (-c) (-d) d, zi_neg_add_cancel, zi_add_zero]
-    rw [zi_add_assoc b (-e) (-b), zi_add_comm (-e) (-b), ← zi_add_assoc b (-b) (-e),
-        zi_add_neg, zi_zero_add]
-  rw [h1, h2, zi_sub_eq ((-c) + (-e)) (-c - e), zi_sub_eq (-c) e, zi_add_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (((-d) + (-c)) + (b + (-e))) (b - d), zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq d b,
+        _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-d + (-c)) (b + (-e)) d (-b)]
+    rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm (-d) (-c), _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-c) (-d) d, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
+    rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc b (-e) (-b), _root_.AxiomaticCircuits.shared_235_ib_add_comm (-e) (-b), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc b (-b) (-e),
+        _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
+  rw [h1, h2, _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((-c) + (-e)) (-c - e), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-c) e, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_d1d2_v4 (a b c d e : Int) :
     (-a + b) + (c + d) + (-c - e) + (a - d) - (b - e) = 0 := by
   have h1 : (c + d) + (-c - e) = d + (-e) := by
-    rw [zi_sub_eq (-c) e, zi_add_swap_inner c d (-c) (-e), zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-c) e, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner c d (-c) (-e), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   have h2 : (d + (-e)) + (a - d) = a + (-e) := by
-    rw [zi_sub_eq a d, zi_add_swap_inner d (-e) a (-d), zi_add_comm (-e) (-d),
-        ← zi_add_assoc (d + a) (-d) (-e), zi_add_comm d a, zi_add_assoc a d (-d),
-        zi_add_neg, zi_add_zero]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq a d, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner d (-e) a (-d), _root_.AxiomaticCircuits.shared_235_ib_add_comm (-e) (-d),
+        ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (d + a) (-d) (-e), _root_.AxiomaticCircuits.shared_235_ib_add_comm d a, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a d (-d),
+        _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
   have h3 : (-a + b) + (a + (-e)) = b + (-e) := by
-    rw [zi_add_swap_inner (-a) b a (-e), zi_neg_add_cancel, zi_zero_add]
-  rw [zi_add_assoc (-a + b) (c + d) (-c - e), h1,
-      zi_add_assoc (-a + b) (d + (-e)) (a - d), h2, h3,
-      zi_sub_eq (b + (-e)) (b - e), zi_sub_eq b e, zi_add_neg]
+    rw [_root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-a) b a (-e), _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
+  rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-a + b) (c + d) (-c - e), h1,
+      _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-a + b) (d + (-e)) (a - d), h2, h3,
+      _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b + (-e)) (b - e), _root_.AxiomaticCircuits.shared_276_zi_sub_eq b e, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_d1d2_v5 (a b c d e : Int) :
     (-a + b) + (-b + e) + (c + d) + (-c - e) + (a - d) = 0 := by
   have h1 : (-a + b) + (-b + e) = (-a) + e := by
-    rw [zi_add_assoc (-a) b ((-b) + e), ← zi_add_assoc b (-b) e, zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-a) b ((-b) + e), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc b (-b) e, _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   have h2 : (c + d) + (-c - e) = d + (-e) := by
-    rw [zi_sub_eq (-c) e, zi_add_swap_inner c d (-c) (-e), zi_add_neg, zi_zero_add]
-  rw [h1, zi_add_assoc ((-a) + e) (c + d) (-c - e), h2,
-      zi_add_swap_inner (-a) e d (-e), zi_add_neg, zi_add_zero,
-      zi_sub_eq a d, zi_add_swap_inner (-a) d a (-d), zi_neg_add_cancel, zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-c) e, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner c d (-c) (-e), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
+  rw [h1, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc ((-a) + e) (c + d) (-c - e), h2,
+      _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-a) e d (-e), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+      _root_.AxiomaticCircuits.shared_276_zi_sub_eq a d, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-a) d a (-d), _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
 
 /-- Simplicial boundary nilpotency ∂₁ ∘ ∂₂ = 0 on the full 6-vertex, 15-edge, 10-triangle ℝℙ². -/
 theorem rp2Simplicial_d1_comp_d2_zero (c2 : Fin 10 → Int) (v : Fin 6) :
@@ -17445,10 +14599,6 @@ def c2Add (x y : Fin 10 → Int) : Fin 10 → Int := fun f => x f + y f
 def c2Neg (x : Fin 10 → Int) : Fin 10 → Int := fun f => -x f
 def c2Smul (k : Int) (x : Fin 10 → Int) : Fin 10 → Int := fun f => k * x f
 
-private theorem zi_d1_add_5 (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 : Int) :
-    (a1 + b1) + (a2 + b2) + (a3 + b3) + (a4 + b4) + (a5 + b5) =
-    (a1 + a2 + a3 + a4 + a5) + (b1 + b2 + b3 + b4 + b5) :=
-  zi_add_swap_middle5 a1 a2 a3 a4 a5 b1 b2 b3 b4 b5
 
 private theorem zi_d1_sub_5 (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 : Int) :
     (a1 - b1) + (a2 - b2) + (a3 - b3) + (a4 - b4) + (a5 - b5) =
@@ -17461,15 +14611,15 @@ private theorem zi_d1_add_v0 (x y : Fin 15 → Int) :
       -(a0 + b0) - (a1 + b1) - (a2 + b2) - (a3 + b3) - (a4 + b4) =
       (-a0 - a1 - a2 - a3 - a4) + (-b0 - b1 - b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq (-(a0 + b0)), zi_sub_eq (-(a0 + b0) + -(a1 + b1)),
-        zi_sub_eq (-(a0 + b0) + -(a1 + b1) + -(a2 + b2)),
-        zi_sub_eq (-(a0 + b0) + -(a1 + b1) + -(a2 + b2) + -(a3 + b3))]
-    rw [zi_sub_eq (-a0), zi_sub_eq (-a0 + -a1), zi_sub_eq (-a0 + -a1 + -a2),
-        zi_sub_eq (-a0 + -a1 + -a2 + -a3)]
-    rw [zi_sub_eq (-b0), zi_sub_eq (-b0 + -b1), zi_sub_eq (-b0 + -b1 + -b2),
-        zi_sub_eq (-b0 + -b1 + -b2 + -b3)]
-    rw [zi_neg_add a0 b0, zi_neg_add a1 b1, zi_neg_add a2 b2, zi_neg_add a3 b3, zi_neg_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 + b0)), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 + b0) + -(a1 + b1)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 + b0) + -(a1 + b1) + -(a2 + b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 + b0) + -(a1 + b1) + -(a2 + b2) + -(a3 + b3))]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0 + -a1), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0 + -a1 + -a2),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0 + -a1 + -a2 + -a3)]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0 + -b1), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0 + -b1 + -b2),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0 + -b1 + -b2 + -b3)]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add a0 b0, _root_.AxiomaticCircuits.shared_781_zi_neg_add a1 b1, _root_.AxiomaticCircuits.shared_781_zi_neg_add a2 b2, _root_.AxiomaticCircuits.shared_781_zi_neg_add a3 b3, _root_.AxiomaticCircuits.shared_781_zi_neg_add a4 b4]
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_add_v1 (x y : Fin 15 → Int) :
@@ -17478,15 +14628,15 @@ private theorem zi_d1_add_v1 (x y : Fin 15 → Int) :
       (a0 + b0) - (a1 + b1) - (a2 + b2) - (a3 + b3) - (a4 + b4) =
       (a0 - a1 - a2 - a3 - a4) + (b0 - b1 - b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq (a0 + b0), zi_sub_eq (a0 + b0 + -(a1 + b1)),
-        zi_sub_eq (a0 + b0 + -(a1 + b1) + -(a2 + b2)),
-        zi_sub_eq (a0 + b0 + -(a1 + b1) + -(a2 + b2) + -(a3 + b3))]
-    rw [zi_sub_eq a0, zi_sub_eq (a0 + -a1), zi_sub_eq (a0 + -a1 + -a2),
-        zi_sub_eq (a0 + -a1 + -a2 + -a3)]
-    rw [zi_sub_eq b0, zi_sub_eq (b0 + -b1), zi_sub_eq (b0 + -b1 + -b2),
-        zi_sub_eq (b0 + -b1 + -b2 + -b3)]
-    rw [zi_neg_add a1 b1, zi_neg_add a2 b2, zi_neg_add a3 b3, zi_neg_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + b0), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + b0 + -(a1 + b1)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + b0 + -(a1 + b1) + -(a2 + b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + b0 + -(a1 + b1) + -(a2 + b2) + -(a3 + b3))]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq a0, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + -a1), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + -a1 + -a2),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + -a1 + -a2 + -a3)]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq b0, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + -b1), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + -b1 + -b2),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + -b1 + -b2 + -b3)]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add a1 b1, _root_.AxiomaticCircuits.shared_781_zi_neg_add a2 b2, _root_.AxiomaticCircuits.shared_781_zi_neg_add a3 b3, _root_.AxiomaticCircuits.shared_781_zi_neg_add a4 b4]
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_add_v2 (x y : Fin 15 → Int) :
@@ -17495,13 +14645,13 @@ private theorem zi_d1_add_v2 (x y : Fin 15 → Int) :
       (a0 + b0) + (a1 + b1) - (a2 + b2) - (a3 + b3) - (a4 + b4) =
       (a0 + a1 - a2 - a3 - a4) + (b0 + b1 - b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq ((a0 + b0) + (a1 + b1)),
-        zi_sub_eq ((a0 + b0) + (a1 + b1) + -(a2 + b2)),
-        zi_sub_eq ((a0 + b0) + (a1 + b1) + -(a2 + b2) + -(a3 + b3))]
-    rw [zi_sub_eq (a0 + a1), zi_sub_eq (a0 + a1 + -a2), zi_sub_eq (a0 + a1 + -a2 + -a3)]
-    rw [zi_sub_eq (b0 + b1), zi_sub_eq (b0 + b1 + -b2), zi_sub_eq (b0 + b1 + -b2 + -b3)]
-    rw [zi_neg_add a2 b2, zi_neg_add a3 b3, zi_neg_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 + b0) + (a1 + b1)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 + b0) + (a1 + b1) + -(a2 + b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 + b0) + (a1 + b1) + -(a2 + b2) + -(a3 + b3))]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + -a2), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + -a2 + -a3)]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + -b2), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + -b2 + -b3)]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add a2 b2, _root_.AxiomaticCircuits.shared_781_zi_neg_add a3 b3, _root_.AxiomaticCircuits.shared_781_zi_neg_add a4 b4]
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_add_v3 (x y : Fin 15 → Int) :
@@ -17510,12 +14660,12 @@ private theorem zi_d1_add_v3 (x y : Fin 15 → Int) :
       (a0 + b0) + (a1 + b1) + (a2 + b2) - (a3 + b3) - (a4 + b4) =
       (a0 + a1 + a2 - a3 - a4) + (b0 + b1 + b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2)),
-        zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2) + -(a3 + b3))]
-    rw [zi_sub_eq (a0 + a1 + a2), zi_sub_eq (a0 + a1 + a2 + -a3)]
-    rw [zi_sub_eq (b0 + b1 + b2), zi_sub_eq (b0 + b1 + b2 + -b3)]
-    rw [zi_neg_add a3 b3, zi_neg_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2) + -(a3 + b3))]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2 + -a3)]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + b2), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + b2 + -b3)]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add a3 b3, _root_.AxiomaticCircuits.shared_781_zi_neg_add a4 b4]
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_add_v4 (x y : Fin 15 → Int) :
@@ -17524,14 +14674,14 @@ private theorem zi_d1_add_v4 (x y : Fin 15 → Int) :
       (a0 + b0) + (a1 + b1) + (a2 + b2) + (a3 + b3) - (a4 + b4) =
       (a0 + a1 + a2 + a3 - a4) + (b0 + b1 + b2 + b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2) + (a3 + b3)),
-        zi_sub_eq (a0 + a1 + a2 + a3), zi_sub_eq (b0 + b1 + b2 + b3), zi_neg_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 + b0) + (a1 + b1) + (a2 + b2) + (a3 + b3)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2 + a3), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + b2 + b3), _root_.AxiomaticCircuits.shared_781_zi_neg_add a4 b4]
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_add_v5 (x y : Fin 15 → Int) :
     rp2SimplicialD1 (c1Add x y) f6_5 = rp2SimplicialD1 x f6_5 + rp2SimplicialD1 y f6_5 :=
-  zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+  zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
 
 theorem rp2SimplicialD1_add (x y : Fin 15 → Int) (v : Fin 6) :
     rp2SimplicialD1 (c1Add x y) v = rp2SimplicialD1 x v + rp2SimplicialD1 y v :=
@@ -17545,18 +14695,18 @@ private theorem zi_d1_sub_v0 (x y : Fin 15 → Int) :
       -(a0 - b0) - (a1 - b1) - (a2 - b2) - (a3 - b3) - (a4 - b4) =
       (-a0 - a1 - a2 - a3 - a4) - (-b0 - b1 - b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq (-a0 - a1 - a2 - a3 - a4), zi_sub_eq (-b0) b1, zi_sub_eq (-b0 + -b1) b2,
-        zi_sub_eq (-b0 + -b1 + -b2) b3, zi_sub_eq (-b0 + -b1 + -b2 + -b3) b4]
-    rw [zi_sub_eq (-a0) a1, zi_sub_eq (-a0 + -a1) a2, zi_sub_eq (-a0 + -a1 + -a2) a3,
-        zi_sub_eq (-a0 + -a1 + -a2 + -a3) a4]
-    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
-        zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg]
-    rw [zi_sub_eq (-(a0 - b0)), zi_sub_eq (-(a0 - b0) + -(a1 - b1)),
-        zi_sub_eq (-(a0 - b0) + -(a1 - b1) + -(a2 - b2)),
-        zi_sub_eq (-(a0 - b0) + -(a1 - b1) + -(a2 - b2) + -(a3 - b3))]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0 - a1 - a2 - a3 - a4), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0) b1, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0 + -b1) b2,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0 + -b1 + -b2) b3, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-b0 + -b1 + -b2 + -b3) b4]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0) a1, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0 + -a1) a2, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0 + -a1 + -a2) a3,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a0 + -a1 + -a2 + -a3) a4]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add,
+        _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 - b0)), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 - b0) + -(a1 - b1)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 - b0) + -(a1 - b1) + -(a2 - b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(a0 - b0) + -(a1 - b1) + -(a2 - b2) + -(a3 - b3))]
     rw [zi_neg_sub_to_add a0 b0, zi_neg_sub_to_add a1 b1, zi_neg_sub_to_add a2 b2,
         zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_sub_v1 (x y : Fin 15 → Int) :
@@ -17565,18 +14715,18 @@ private theorem zi_d1_sub_v1 (x y : Fin 15 → Int) :
       (a0 - b0) - (a1 - b1) - (a2 - b2) - (a3 - b3) - (a4 - b4) =
       (a0 - a1 - a2 - a3 - a4) - (b0 - b1 - b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq (a0 - a1 - a2 - a3 - a4), zi_sub_eq b0 b1, zi_sub_eq (b0 + -b1) b2,
-        zi_sub_eq (b0 + -b1 + -b2) b3, zi_sub_eq (b0 + -b1 + -b2 + -b3) b4]
-    rw [zi_sub_eq a0 a1, zi_sub_eq (a0 + -a1) a2, zi_sub_eq (a0 + -a1 + -a2) a3,
-        zi_sub_eq (a0 + -a1 + -a2 + -a3) a4]
-    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
-        zi_neg_neg, zi_neg_neg, zi_neg_neg, zi_neg_neg]
-    rw [zi_sub_eq (a0 - b0), zi_sub_eq (a0 - b0 + -(a1 - b1)),
-        zi_sub_eq (a0 - b0 + -(a1 - b1) + -(a2 - b2)),
-        zi_sub_eq (a0 - b0 + -(a1 - b1) + -(a2 - b2) + -(a3 - b3)),
-        zi_sub_eq a0 b0, zi_neg_sub_to_add a1 b1, zi_neg_sub_to_add a2 b2,
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 - a1 - a2 - a3 - a4), _root_.AxiomaticCircuits.shared_276_zi_sub_eq b0 b1, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + -b1) b2,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + -b1 + -b2) b3, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + -b1 + -b2 + -b3) b4]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq a0 a1, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + -a1) a2, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + -a1 + -a2) a3,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + -a1 + -a2 + -a3) a4]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add,
+        _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 - b0), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 - b0 + -(a1 - b1)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 - b0 + -(a1 - b1) + -(a2 - b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 - b0 + -(a1 - b1) + -(a2 - b2) + -(a3 - b3)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq a0 b0, zi_neg_sub_to_add a1 b1, zi_neg_sub_to_add a2 b2,
         zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_sub_v2 (x y : Fin 15 → Int) :
@@ -17585,17 +14735,17 @@ private theorem zi_d1_sub_v2 (x y : Fin 15 → Int) :
       (a0 - b0) + (a1 - b1) - (a2 - b2) - (a3 - b3) - (a4 - b4) =
       (a0 + a1 - a2 - a3 - a4) - (b0 + b1 - b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq (a0 + a1 - a2 - a3 - a4), zi_sub_eq (b0 + b1) b2,
-        zi_sub_eq (b0 + b1 + -b2) b3, zi_sub_eq (b0 + b1 + -b2 + -b3) b4]
-    rw [zi_sub_eq (a0 + a1) a2, zi_sub_eq (a0 + a1 + -a2) a3,
-        zi_sub_eq (a0 + a1 + -a2 + -a3) a4]
-    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add,
-        zi_neg_neg, zi_neg_neg, zi_neg_neg]
-    rw [zi_sub_eq ((a0 - b0) + (a1 - b1)), zi_sub_eq ((a0 - b0) + (a1 - b1) + -(a2 - b2)),
-        zi_sub_eq ((a0 - b0) + (a1 - b1) + -(a2 - b2) + -(a3 - b3)),
-        zi_sub_eq a0 b0, zi_sub_eq a1 b1, zi_neg_sub_to_add a2 b2,
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 - a2 - a3 - a4), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1) b2,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + -b2) b3, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + -b2 + -b3) b4]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1) a2, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + -a2) a3,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + -a2 + -a3) a4]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add,
+        _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 - b0) + (a1 - b1)), _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 - b0) + (a1 - b1) + -(a2 - b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 - b0) + (a1 - b1) + -(a2 - b2) + -(a3 - b3)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq a0 b0, _root_.AxiomaticCircuits.shared_276_zi_sub_eq a1 b1, zi_neg_sub_to_add a2 b2,
         zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_sub_v3 (x y : Fin 15 → Int) :
@@ -17604,15 +14754,15 @@ private theorem zi_d1_sub_v3 (x y : Fin 15 → Int) :
       (a0 - b0) + (a1 - b1) + (a2 - b2) - (a3 - b3) - (a4 - b4) =
       (a0 + a1 + a2 - a3 - a4) - (b0 + b1 + b2 - b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq (a0 + a1 + a2 - a3 - a4), zi_sub_eq (b0 + b1 + b2) b3,
-        zi_sub_eq (b0 + b1 + b2 + -b3) b4]
-    rw [zi_sub_eq (a0 + a1 + a2) a3, zi_sub_eq (a0 + a1 + a2 + -a3) a4]
-    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_neg, zi_neg_neg]
-    rw [zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2)),
-        zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2) + -(a3 - b3)),
-        zi_sub_eq a0 b0, zi_sub_eq a1 b1, zi_sub_eq a2 b2,
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2 - a3 - a4), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + b2) b3,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + b2 + -b3) b4]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2) a3, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2 + -a3) a4]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2) + -(a3 - b3)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq a0 b0, _root_.AxiomaticCircuits.shared_276_zi_sub_eq a1 b1, _root_.AxiomaticCircuits.shared_276_zi_sub_eq a2 b2,
         zi_neg_sub_to_add a3 b3, zi_neg_sub_to_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_sub_v4 (x y : Fin 15 → Int) :
@@ -17621,13 +14771,13 @@ private theorem zi_d1_sub_v4 (x y : Fin 15 → Int) :
       (a0 - b0) + (a1 - b1) + (a2 - b2) + (a3 - b3) - (a4 - b4) =
       (a0 + a1 + a2 + a3 - a4) - (b0 + b1 + b2 + b3 - b4) := by
     intro a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-    rw [zi_sub_eq (a0 + a1 + a2 + a3 - a4), zi_sub_eq (b0 + b1 + b2 + b3) b4,
-        zi_sub_eq (a0 + a1 + a2 + a3) a4]
-    rw [zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_add, zi_neg_neg]
-    rw [zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2) + (a3 - b3)),
-        zi_sub_eq a0 b0, zi_sub_eq a1 b1, zi_sub_eq a2 b2, zi_sub_eq a3 b3,
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2 + a3 - a4), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (b0 + b1 + b2 + b3) b4,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (a0 + a1 + a2 + a3) a4]
+    rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq ((a0 - b0) + (a1 - b1) + (a2 - b2) + (a3 - b3)),
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq a0 b0, _root_.AxiomaticCircuits.shared_276_zi_sub_eq a1 b1, _root_.AxiomaticCircuits.shared_276_zi_sub_eq a2 b2, _root_.AxiomaticCircuits.shared_276_zi_sub_eq a3 b3,
         zi_neg_sub_to_add a4 b4]
-    exact zi_d1_add_5 _ _ _ _ _ _ _ _ _ _
+    exact zi_add_swap_middle5 _ _ _ _ _ _ _ _ _ _
   exact h _ _ _ _ _ _ _ _ _ _
 
 private theorem zi_d1_sub_v5 (x y : Fin 15 → Int) :
@@ -17642,12 +14792,12 @@ theorem rp2SimplicialD1_sub (x y : Fin 15 → Int) (v : Fin 6) :
 
 theorem rp2SimplicialD2_add (x y : Fin 10 → Int) (e : Fin 15) :
     rp2SimplicialD2 (c2Add x y) e = rp2SimplicialD2 x e + rp2SimplicialD2 y e := by
-  have hpp : ∀ a b c d : Int, (a + b) + (c + d) = (a + c) + (b + d) := zi_add_swap_inner
+  have hpp : ∀ a b c d : Int, (a + b) + (c + d) = (a + c) + (b + d) := _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner
   have hpm : ∀ a b c d : Int, (a + b) - (c + d) = (a - c) + (b - d) := zi_add_sub_add
   have hmp : ∀ a b c d : Int, -(a + b) + (c + d) = (-a + c) + (-b + d) := by
-    intro a b c d; rw [zi_neg_add, zi_add_swap_inner]
+    intro a b c d; rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner]
   have hmm : ∀ a b c d : Int, -(a + b) - (c + d) = (-a - c) + (-b - d) := by
-    intro a b c d; rw [zi_sub_eq, zi_neg_add, zi_neg_add, zi_add_swap_inner, ← zi_sub_eq, ← zi_sub_eq]
+    intro a b c d; rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner, ← _root_.AxiomaticCircuits.shared_276_zi_sub_eq, ← _root_.AxiomaticCircuits.shared_276_zi_sub_eq]
   exact fin15_cases (P := fun w => rp2SimplicialD2 (c2Add x y) w = rp2SimplicialD2 x w + rp2SimplicialD2 y w)
     (hpm _ _ _ _) (hmp _ _ _ _) (hmp _ _ _ _) (hmp _ _ _ _) (hmp _ _ _ _)
     (hpm _ _ _ _) (hmm _ _ _ _) (hpp _ _ _ _) (hmp _ _ _ _) (hpm _ _ _ _)
@@ -17655,12 +14805,12 @@ theorem rp2SimplicialD2_add (x y : Fin 10 → Int) (e : Fin 15) :
 
 theorem rp2SimplicialD2_smul (k : Int) (x : Fin 10 → Int) (e : Fin 15) :
     rp2SimplicialD2 (c2Smul k x) e = k * rp2SimplicialD2 x e := by
-  have hpp : ∀ a b : Int, k * a + k * b = k * (a + b) := fun a b => (zi_mul_add k a b).symm
+  have hpp : ∀ a b : Int, k * a + k * b = k * (a + b) := fun a b => (_root_.AxiomaticCircuits.shared_353_cwInt_mul_add k a b).symm
   have hpm : ∀ a b : Int, k * a - k * b = k * (a - b) := fun a b => (zi_mul_sub k a b).symm
   have hmp : ∀ a b : Int, -(k * a) + k * b = k * (-a + b) := by
-    intro a b; rw [← zi_neg_mul_right k a, ← zi_mul_add]
+    intro a b; rw [← _root_.AxiomaticCircuits.shared_590_fl_int_mul_neg k a, ← _root_.AxiomaticCircuits.shared_353_cwInt_mul_add]
   have hmm : ∀ a b : Int, -(k * a) - k * b = k * (-a - b) := by
-    intro a b; rw [← zi_neg_mul_right k a, zi_sub_eq, ← zi_neg_mul_right k b, ← zi_mul_add, ← zi_sub_eq]
+    intro a b; rw [← _root_.AxiomaticCircuits.shared_590_fl_int_mul_neg k a, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, ← _root_.AxiomaticCircuits.shared_590_fl_int_mul_neg k b, ← _root_.AxiomaticCircuits.shared_353_cwInt_mul_add, ← _root_.AxiomaticCircuits.shared_276_zi_sub_eq]
   exact fin15_cases (P := fun w => rp2SimplicialD2 (c2Smul k x) w = k * rp2SimplicialD2 x w)
     (hpm _ _) (hmp _ _) (hmp _ _) (hmp _ _) (hmp _ _)
     (hpm _ _) (hmm _ _) (hpp _ _) (hmp _ _) (hpm _ _)
@@ -17668,13 +14818,13 @@ theorem rp2SimplicialD2_smul (k : Int) (x : Fin 10 → Int) (e : Fin 15) :
 
 theorem rp2SimplicialD2_neg (x : Fin 10 → Int) (e : Fin 15) :
     rp2SimplicialD2 (c2Neg x) e = -(rp2SimplicialD2 x e) := by
-  have hpp : ∀ a b : Int, (-a) + (-b) = -(a + b) := fun a b => (zi_neg_add a b).symm
+  have hpp : ∀ a b : Int, (-a) + (-b) = -(a + b) := fun a b => (_root_.AxiomaticCircuits.shared_781_zi_neg_add a b).symm
   have hpm : ∀ a b : Int, (-a) - (-b) = -(a - b) := by
-    intro a b; rw [zi_neg_sub, zi_sub_eq (-a) (-b), zi_neg_neg, zi_sub_eq b a, zi_add_comm]
+    intro a b; rw [zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-a) (-b), _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_276_zi_sub_eq b a, _root_.AxiomaticCircuits.shared_235_ib_add_comm]
   have hmp : ∀ a b : Int, -(-a) + (-b) = -(-a + b) := by
-    intro a b; rw [zi_neg_add, zi_neg_neg]
+    intro a b; rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
   have hmm : ∀ a b : Int, -(-a) - (-b) = -(-a - b) := by
-    intro a b; rw [zi_neg_sub, zi_sub_eq b (-a), zi_sub_eq (-(-a)) (-b), zi_neg_neg, zi_neg_neg, zi_add_comm]
+    intro a b; rw [zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq b (-a), _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-(-a)) (-b), _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_235_ib_add_comm]
   exact fin15_cases (P := fun w => rp2SimplicialD2 (c2Neg x) w = -(rp2SimplicialD2 x w))
     (hpm _ _) (hmp _ _) (hmp _ _) (hmp _ _) (hmp _ _)
     (hpm _ _) (hmm _ _) (hpp _ _) (hmp _ _) (hpm _ _)
@@ -17696,20 +14846,20 @@ theorem rp2H1Mod2Class_zero : rp2H1Mod2Class c1Zero = false := rfl
 
 private theorem zi_d2_cocycle_raw (x5 x6 x7 x8 x9 : Int) :
     (-x7 - x9) + (x5 + x7) + (-x5 - x8) + (x6 + x8) + (-x6 - x9) = (-x9) + (-x9) := by
-  rw [zi_sub_eq (-x7) x9, zi_sub_eq (-x5) x8, zi_sub_eq (-x6) x9]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-x7) x9, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-x5) x8, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (-x6) x9]
   have h1 : ((-x7) + (-x9)) + (x5 + x7) = x5 + (-x9) := by
-    rw [zi_add_comm (-x7) (-x9), zi_add_comm x5 x7,
-        zi_add_swap_inner (-x9) (-x7) x7 x5,
-        zi_add_comm (-x9) x7, zi_add_assoc x7 (-x9) ((-x7) + x5),
-        zi_add_comm (-x9) ((-x7) + x5), ← zi_add_assoc x7 ((-x7) + x5) (-x9),
-        ← zi_add_assoc x7 (-x7) x5, zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm (-x7) (-x9), _root_.AxiomaticCircuits.shared_235_ib_add_comm x5 x7,
+        _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (-x9) (-x7) x7 x5,
+        _root_.AxiomaticCircuits.shared_235_ib_add_comm (-x9) x7, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc x7 (-x9) ((-x7) + x5),
+        _root_.AxiomaticCircuits.shared_235_ib_add_comm (-x9) ((-x7) + x5), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc x7 ((-x7) + x5) (-x9),
+        ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc x7 (-x7) x5, _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   have h2 : (x5 + (-x9)) + ((-x5) + (-x8)) = (-x9) + (-x8) := by
-    rw [zi_add_swap_inner x5 (-x9) (-x5) (-x8), zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner x5 (-x9) (-x5) (-x8), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   have h3 : ((-x9) + (-x8)) + (x6 + x8) = (-x9) + x6 := by
-    rw [zi_add_assoc (-x9) (-x8) (x6 + x8), zi_add_comm x6 x8,
-        ← zi_add_assoc (-x8) x8 x6, zi_neg_add_cancel, zi_zero_add]
-  rw [h1, h2, h3, zi_add_assoc (-x9) x6 ((-x6) + (-x9)),
-      ← zi_add_assoc x6 (-x6) (-x9), zi_add_neg, zi_zero_add]
+    rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-x9) (-x8) (x6 + x8), _root_.AxiomaticCircuits.shared_235_ib_add_comm x6 x8,
+        ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-x8) x8 x6, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
+  rw [h1, h2, h3, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-x9) x6 ((-x6) + (-x9)),
+      ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc x6 (-x6) (-x9), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
 
 theorem rp2H1Mod2Class_d2_zero (c2 : Fin 10 → Int) :
     rp2H1Mod2Class (rp2SimplicialD2 c2) = false := by
@@ -17778,21 +14928,21 @@ def rp2ReduceTo3Cycle (z : Fin 15 → Int) : Fin 10 → Int :=
   | 5 => a5 | 6 => a6 | 7 => a7 | 8 => a8 | 9 => a9 | _ => 0
 
 private theorem zi_kill_pair_neg (x y : Int) : x + (-(x - y) - y) = 0 := by
-  rw [zi_neg_sub, zi_sub_eq y x, zi_sub_eq (y + (-x)) y,
-      zi_add_comm y (-x), zi_add_assoc (-x) y (-y), zi_add_neg, zi_add_zero, zi_add_neg]
+  rw [zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq y x, _root_.AxiomaticCircuits.shared_276_zi_sub_eq (y + (-x)) y,
+      _root_.AxiomaticCircuits.shared_235_ib_add_comm y (-x), _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-x) y (-y), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_kill_pair_add (x y : Int) : x + (-(x + y) + y) = 0 := by
-  rw [zi_neg_add, zi_add_assoc (-x) (-y) y, zi_neg_add_cancel, zi_add_zero, zi_add_neg]
+  rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-x) (-y) y, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_kill_pair_e10 (x y : Int) : x + (-y - (x - y)) = 0 := by
-  rw [zi_sub_eq (-y) (x - y), zi_neg_sub, zi_sub_eq y x,
-      ← zi_add_assoc (-y) y (-x), zi_neg_add_cancel, zi_zero_add, zi_add_neg]
+  rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq (-y) (x - y), zi_neg_sub, _root_.AxiomaticCircuits.shared_276_zi_sub_eq y x,
+      ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-y) y (-x), _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem zi_r13_eq_raw (z6 z7 z10 z11 z13 : Int) :
     z13 + (- -(z11 + (z10 - -(z7 + z6))) - 0) = z6 + z7 + z10 + z11 + z13 := by
-  rw [zi_neg_neg, zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq z10, zi_neg_neg]
-  rw [zi_add_comm z10 (z7 + z6), zi_add_comm z11 (z7 + z6 + z10)]
-  rw [zi_add_comm z13 (z7 + z6 + z10 + z11), zi_add_comm z7 z6]
+  rw [_root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_276_zi_sub_eq z10, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
+  rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm z10 (z7 + z6), _root_.AxiomaticCircuits.shared_235_ib_add_comm z11 (z7 + z6 + z10)]
+  rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm z13 (z7 + z6 + z10 + z11), _root_.AxiomaticCircuits.shared_235_ib_add_comm z7 z6]
 
 theorem rp2ReduceTo3Cycle_kills_nonbasis (z : Fin 15 → Int)
     (hz : ∀ v : Fin 6, rp2SimplicialD1 z v = 0) (e : Fin 15) :
@@ -17801,15 +14951,15 @@ theorem rp2ReduceTo3Cycle_kills_nonbasis (z : Fin 15 → Int)
   let r := c1Add z (rp2SimplicialD2 a)
   have hr_cyc : ∀ v : Fin 6, rp2SimplicialD1 r v = 0 := fun v => by
     rw [rp2SimplicialD1_add z (rp2SimplicialD2 a) v, hz v,
-        rp2Simplicial_d1_comp_d2_zero a v, zi_add_zero]
+        rp2Simplicial_d1_comp_d2_zero a v, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
   have hr5 : r f15_5 = 0 := zi_kill_pair_neg _ _
   have hr6 : r f15_6 = 0 := by
     change z f15_6 + (-z f15_6 - 0) = 0
-    rw [zi_sub_eq, zi_neg_zero, zi_add_zero, zi_add_neg]
+    rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
   have hr7 : r f15_7 = 0 := zi_kill_pair_add _ _
   have hr8 : r f15_8 = 0 := by
     change z f15_8 + (-(z f15_8 + 0) + 0) = 0
-    rw [zi_add_zero, zi_add_zero, zi_add_neg]
+    rw [_root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
   have hr9 : r f15_9 = 0 := zi_kill_pair_neg _ _
   have hr10 : r f15_10 = 0 := zi_kill_pair_e10 _ _
   have hr11 : r f15_11 = 0 := zi_kill_pair_add _ _
@@ -17819,56 +14969,56 @@ theorem rp2ReduceTo3Cycle_kills_nonbasis (z : Fin 15 → Int)
   have hr0 : r f15_0 = 0 := by
     have h1 := hr_cyc f6_1
     change r f15_0 - r f15_5 - r f15_6 - r f15_7 - r f15_8 = 0 at h1
-    rw [hr5, hr6, hr7, hr8, zi_sub_eq, zi_neg_zero, zi_add_zero,
-        zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero,
-        zi_sub_eq, zi_neg_zero, zi_add_zero] at h1
+    rw [hr5, hr6, hr7, hr8, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero] at h1
     exact h1
   have hr1 : r f15_1 = 0 := by
     have h2 := hr_cyc f6_2
     change r f15_1 + r f15_5 - r f15_9 - r f15_10 - r f15_11 = 0 at h2
-    rw [hr5, hr9, hr10, hr11, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero,
-        zi_sub_eq, zi_neg_zero, zi_add_zero, zi_sub_eq, zi_neg_zero, zi_add_zero] at h2
+    rw [hr5, hr9, hr10, hr11, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero] at h2
     exact h2
   have hr3 : r f15_3 = 0 := by
     have h4 := hr_cyc f6_4
     change r f15_3 + r f15_7 + r f15_10 + r f15_12 - r f15_14 = 0 at h4
-    rw [hr7, hr10, hr12, hr14, zi_add_zero, zi_add_zero, zi_add_zero,
-        zi_sub_eq, zi_neg_zero, zi_add_zero] at h4
+    rw [hr7, hr10, hr12, hr14, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero] at h4
     exact h4
   have hr2 : r f15_2 = rp2H1Mod2Raw z := by
     have h3 := hr_cyc f6_3
     change r f15_2 + r f15_6 + r f15_9 - r f15_12 - r f15_13 = 0 at h3
-    rw [hr6, hr9, hr12, hr13, zi_add_zero, zi_add_zero,
-        zi_sub_eq (r f15_2) 0, zi_neg_zero, zi_add_zero] at h3
+    rw [hr6, hr9, hr12, hr13, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+        _root_.AxiomaticCircuits.shared_276_zi_sub_eq (r f15_2) 0, zi_neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero] at h3
     calc r f15_2
       _ = r f15_2 - rp2H1Mod2Raw z + rp2H1Mod2Raw z := (zi_sub_add_cancel _ _).symm
       _ = 0 + rp2H1Mod2Raw z := by rw [h3]
-      _ = rp2H1Mod2Raw z := zi_zero_add _
+      _ = rp2H1Mod2Raw z := _root_.AxiomaticCircuits.shared_149_i_zero_add _
   have hr4 : r f15_4 = -rp2H1Mod2Raw z := by
     have h5 := hr_cyc f6_5
     change r f15_4 + r f15_8 + r f15_11 + r f15_13 + r f15_14 = 0 at h5
-    rw [hr8, hr11, hr13, hr14, zi_add_zero, zi_add_zero, zi_add_zero] at h5
+    rw [hr8, hr11, hr13, hr14, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero] at h5
     calc r f15_4
       _ = r f15_4 + rp2H1Mod2Raw z + (-rp2H1Mod2Raw z) := (zi_cancel_pos_mid _ _).symm
       _ = 0 + (-rp2H1Mod2Raw z) := by rw [h5]
-      _ = -rp2H1Mod2Raw z := zi_zero_add _
+      _ = -rp2H1Mod2Raw z := _root_.AxiomaticCircuits.shared_149_i_zero_add _
   refine fin15_cases (P := fun w => z w + rp2SimplicialD2 (rp2ReduceTo3Cycle z) w = rp2H1Mod2Raw z * rp2Cycle3 w)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ e
-  · change r f15_0 = _; rw [hr0]; exact (zi_mul_zero _).symm
-  · change r f15_1 = _; rw [hr1]; exact (zi_mul_zero _).symm
-  · change r f15_2 = _; rw [hr2]; exact (zi_mul_one _).symm
-  · change r f15_3 = _; rw [hr3]; exact (zi_mul_zero _).symm
+  · change r f15_0 = _; rw [hr0]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_1 = _; rw [hr1]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_2 = _; rw [hr2]; exact (_root_.AxiomaticCircuits.shared_81_ct_int_mul_one _).symm
+  · change r f15_3 = _; rw [hr3]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
   · change r f15_4 = _; rw [hr4]; exact (zi_mul_neg_one _).symm
-  · change r f15_5 = _; rw [hr5]; exact (zi_mul_zero _).symm
-  · change r f15_6 = _; rw [hr6]; exact (zi_mul_zero _).symm
-  · change r f15_7 = _; rw [hr7]; exact (zi_mul_zero _).symm
-  · change r f15_8 = _; rw [hr8]; exact (zi_mul_zero _).symm
-  · change r f15_9 = _; rw [hr9]; exact (zi_mul_zero _).symm
-  · change r f15_10 = _; rw [hr10]; exact (zi_mul_zero _).symm
-  · change r f15_11 = _; rw [hr11]; exact (zi_mul_zero _).symm
-  · change r f15_12 = _; rw [hr12]; exact (zi_mul_zero _).symm
-  · change r f15_13 = _; rw [hr13]; exact (zi_mul_one _).symm
-  · change r f15_14 = _; rw [hr14]; exact (zi_mul_zero _).symm
+  · change r f15_5 = _; rw [hr5]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_6 = _; rw [hr6]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_7 = _; rw [hr7]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_8 = _; rw [hr8]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_9 = _; rw [hr9]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_10 = _; rw [hr10]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_11 = _; rw [hr11]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_12 = _; rw [hr12]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
+  · change r f15_13 = _; rw [hr13]; exact (_root_.AxiomaticCircuits.shared_81_ct_int_mul_one _).symm
+  · change r f15_14 = _; rw [hr14]; exact (_root_.AxiomaticCircuits.shared_388_zi_mul_zero _).symm
 
 def rp2Homologous (x y : Fin 15 → Int) : Prop :=
   ∃ c2 : Fin 10 → Int, ∀ e : Fin 15, x e - y e = rp2SimplicialD2 c2 e
@@ -17912,7 +15062,7 @@ theorem rp2Homologous_iff_mod2 (x y : Fin 15 → Int)
     change d e = rp2SimplicialD2 c2 e
     dsimp [c2]
     rw [rp2SimplicialD2_add, rp2SimplicialD2_smul, h2, rp2SimplicialD2_neg,
-        ← zi_mul_assoc m 2, zi_mul_comm m 2, ← hm, ← hred, zi_cancel_pos_mid]
+        ← _root_.AxiomaticCircuits.shared_880_cwInt_mul_assoc m 2, _root_.AxiomaticCircuits.shared_329_i_mul_comm m 2, ← hm, ← hred, zi_cancel_pos_mid]
 
 structure RP2SimplicialCycle where
   chain : Fin 15 → Int
@@ -17923,7 +15073,7 @@ def rp2SimplicialH1Setoid : Setoid RP2SimplicialCycle where
   iseqv := {
     refl := fun x => ⟨fun _ => 0, fun e => by
       change x.chain e - x.chain e = rp2SimplicialD2 (fun _ => 0) e
-      rw [zi_sub_eq, zi_add_neg]
+      rw [_root_.AxiomaticCircuits.shared_276_zi_sub_eq, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
       exact fin15_cases (P := fun w => (0 : Int) = rp2SimplicialD2 (fun _ => 0) w)
         rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl e⟩
     symm := fun {x y} h =>
@@ -17955,8 +15105,9 @@ def zMod2ToRp2H1 : Bool → RP2SimplicialCycle
 /-- Complete constructive Setoid quotient group isomorphism
     `H₁(ℝℙ²; ℤ) = (ker ∂₁ / im ∂₂) ≅ ℤ/2ℤ` (without `Quot.sound` or `propext`). -/
 theorem rp2SimplicialH1_iso_ZMod2 :
-    (∀ x y : RP2SimplicialCycle, rp2SimplicialH1Setoid.r x y ↔ rp2H1ToZMod2 x = rp2H1ToZMod2 y) ∧
-    (∀ x y : RP2SimplicialCycle, rp2H1ToZMod2 (rp2CycleAdd x y) = xor (rp2H1ToZMod2 x) (rp2H1ToZMod2 y)) ∧
+    (∀ x y : RP2SimplicialCycle,
+      (rp2SimplicialH1Setoid.r x y ↔ rp2H1ToZMod2 x = rp2H1ToZMod2 y) ∧
+      rp2H1ToZMod2 (rp2CycleAdd x y) = xor (rp2H1ToZMod2 x) (rp2H1ToZMod2 y)) ∧
     (∀ b : Bool, rp2H1ToZMod2 (zMod2ToRp2H1 b) = b) ∧
     (∀ x : RP2SimplicialCycle, rp2SimplicialH1Setoid.r (zMod2ToRp2H1 (rp2H1ToZMod2 x)) x) ∧
     (rp2SimplicialH1Setoid.r (rp2CycleAdd rp2EqCycleObj rp2EqCycleObj) rp2ZeroCycle) ∧
@@ -17965,8 +15116,8 @@ theorem rp2SimplicialH1_iso_ZMod2 :
     change ziPar (0 + 0 + 0 + 0 + 0) = false; rfl
   have h1 : rp2H1ToZMod2 rp2EqCycleObj = true := by
     change ziPar (-1 + 1 + (-1) + 1 + (-1)) = true; rfl
-  refine ⟨fun x y => rp2Homologous_iff_mod2 x.chain y.chain x.is_cycle y.is_cycle,
-          fun x y => rp2H1Mod2Class_add x.chain y.chain,
+  refine ⟨fun x y => ⟨rp2Homologous_iff_mod2 x.chain y.chain x.is_cycle y.is_cycle,
+                      rp2H1Mod2Class_add x.chain y.chain⟩,
           fun b => by cases b; exact h0; exact h1,
           fun x => (rp2Homologous_iff_mod2 _ x.chain (zMod2ToRp2H1 (rp2H1ToZMod2 x)).is_cycle x.is_cycle).2
             (by
@@ -17992,25 +15143,7 @@ end W1A7
 -- Discrete Combinatorial Gauss–Bonnet & Linear Cheeger Expansion (0 axioms)
 -- ============================================================================
 
-private theorem w1a5_zn_add_sub_cancel (a : Nat) : ∀ b : Nat, (a + b) - b = a
-  | 0 => rfl
-  | b + 1 => by
-    rw [show a + (b + 1) = (a + b) + 1 from rfl, Nat.succ_sub_succ]
-    exact w1a5_zn_add_sub_cancel a b
 
-private theorem w1a5_zn_le_sub_of_add_le {a b c : Nat} (h : a + b ≤ c) : a ≤ c - b := by
-  have : ∀ (x y z : Nat), x + y ≤ z → x ≤ z - y := by
-    intro x y
-    induction y generalizing x with
-    | zero => intro z hz; exact hz
-    | succ k ih =>
-      intro z hz
-      cases z with
-      | zero => exact absurd hz (Nat.not_succ_le_zero (x + k))
-      | succ m =>
-        rw [Nat.succ_sub_succ]
-        exact ih x m (Nat.le_of_succ_le_succ hz)
-  exact this a b c h
 
 private theorem w1a5_zn_add_sub_assoc : ∀ (a : Nat) {b c : Nat}, c ≤ b → (a + b) - c = a + (b - c)
   | _, _, 0, _ => rfl
@@ -18019,20 +15152,7 @@ private theorem w1a5_zn_add_sub_assoc : ∀ (a : Nat) {b c : Nat}, c ≤ b → (
     rw [show a + (b + 1) = (a + b) + 1 from rfl, Nat.succ_sub_succ, Nat.succ_sub_succ]
     exact w1a5_zn_add_sub_assoc a (Nat.le_of_succ_le_succ h)
 
-private theorem w1a5_zn_add_mul : ∀ (a b c : Nat), (a + b) * c = a * c + b * c
-  | _, _, 0 => rfl
-  | a, b, c + 1 => by
-    rw [Nat.mul_succ, Nat.mul_succ, Nat.mul_succ, w1a5_zn_add_mul a b c]
-    rw [Nat.add_assoc (a * c) (b * c) (a + b),
-        Nat.add_comm (b * c) (a + b),
-        Nat.add_assoc a b (b * c),
-        ← Nat.add_assoc (a * c) a (b + b * c),
-        Nat.add_comm b (b * c)]
 
-private theorem w1a5_zn_mul_assoc : ∀ (a b c : Nat), (a * b) * c = a * (b * c)
-  | _, _, 0 => rfl
-  | a, b, c + 1 => by
-    rw [Nat.mul_succ, Nat.mul_succ, w1a5_zn_mul_assoc a b c, Nat.mul_add]
 
 def t07_gaussBonnetVertexCurv (p q : Nat) : Int :=
   (2 * p : Int) - (p * q : Int) + (2 * q : Int)
@@ -18059,11 +15179,11 @@ theorem t07_hyp73_double_growth :
     have hle : t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1) :=
       Nat.le_trans (Nat.le_mul_of_pos_left (t07_hyp73Boundary r) (Nat.zero_lt_succ 1)) ih
     change 2 * t07_hyp73Boundary (r + 1) ≤ 3 * t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r
-    apply w1a5_zn_le_sub_of_add_le
+    apply _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le
     calc 2 * t07_hyp73Boundary (r + 1) + t07_hyp73Boundary r
       _ ≤ 2 * t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1) := Nat.add_le_add_left hle _
       _ = 3 * t07_hyp73Boundary (r + 1) := by
-          rw [show (3 : Nat) = 2 + 1 from rfl, w1a5_zn_add_mul, Nat.one_mul]
+          rw [show (3 : Nat) = 2 + 1 from rfl, _root_.FieldLean.Core.uNat_add_mul, Nat.one_mul]
 
 theorem t07_hyp73_boundary_eq_interior_add_prev :
     ∀ r : Nat, t07_hyp73Boundary (r + 1) = t07_hyp73Interior r + t07_hyp73Boundary r
@@ -18074,13 +15194,13 @@ theorem t07_hyp73_boundary_eq_interior_add_prev :
       Nat.le_trans (Nat.le_mul_of_pos_left (t07_hyp73Boundary r) (Nat.zero_lt_succ 1))
         (t07_hyp73_double_growth r)
     have hsub : t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r = t07_hyp73Interior r := by
-      rw [ih, w1a5_zn_add_sub_cancel]
+      rw [ih, _root_.AxiomaticCircuits.nat_add_sub_cancel]
     change 3 * t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r =
       (t07_hyp73Interior r + t07_hyp73Boundary (r + 1)) + t07_hyp73Boundary (r + 1)
     calc 3 * t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r
       _ = (t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1))
             - t07_hyp73Boundary r := by
-          rw [show (3 : Nat) = 1 + 1 + 1 from rfl, w1a5_zn_add_mul, w1a5_zn_add_mul, Nat.one_mul]
+          rw [show (3 : Nat) = 1 + 1 + 1 from rfl, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, Nat.one_mul]
       _ = (t07_hyp73Boundary (r + 1) + t07_hyp73Boundary (r + 1))
             + (t07_hyp73Boundary (r + 1) - t07_hyp73Boundary r) :=
           w1a5_zn_add_sub_assoc _ hle
@@ -18112,7 +15232,7 @@ theorem t07_hyp73_cheeger_linear_bound (r : Nat) :
         exact Nat.le_add_right _ _
     rw [heq, Nat.mul_add]
     have h3 : 3 * t07_hyp73Interior r = 2 * t07_hyp73Interior r + t07_hyp73Interior r := by
-      rw [show (3 : Nat) = 2 + 1 from rfl, w1a5_zn_add_mul, Nat.one_mul]
+      rw [show (3 : Nat) = 2 + 1 from rfl, _root_.FieldLean.Core.uNat_add_mul, Nat.one_mul]
     rw [h3]
     exact Nat.add_le_add_left hstep _
 
@@ -18121,25 +15241,26 @@ theorem t07_euclidean_4_4_cheeger_vanishes (k : Nat) :
     k * (4 * R) < 2 * (R * R) := by
   dsimp only
   have h1 : 4 * k < 2 * (2 * k + 1) := by
-    rw [Nat.mul_add, Nat.mul_one, ← w1a5_zn_mul_assoc]
+    rw [Nat.mul_add, Nat.mul_one, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
     exact Nat.lt_succ_of_lt (Nat.lt_succ_self (4 * k))
   have hpos : 0 < 2 * k + 1 := Nat.zero_lt_succ (2 * k)
   calc k * (4 * (2 * k + 1))
-    _ = (4 * k) * (2 * k + 1) := by rw [← w1a5_zn_mul_assoc, Nat.mul_comm k 4]
+    _ = (4 * k) * (2 * k + 1) := by rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm k 4]
     _ < (2 * (2 * k + 1)) * (2 * k + 1) := Nat.mul_lt_mul_of_pos_right h1 hpos
-    _ = 2 * ((2 * k + 1) * (2 * k + 1)) := w1a5_zn_mul_assoc 2 _ _
+    _ = 2 * ((2 * k + 1) * (2 * k + 1)) := _root_.FieldLean.Core.uNat_mul_assoc_aux 2 _ _
 
 theorem t07_hyperbolic_7_3_gauss_bonnet_and_cheeger_expansion :
     t07_gaussBonnetVertexCurv 7 3 = -1 ∧
-    t07_hyp73Boundary 0 = 7 ∧
-    t07_hyp73Boundary 1 = 14 ∧
-    t07_hyp73Boundary 2 = 35 ∧
-    (∀ r : Nat, 2 * t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1)) ∧
-    (∀ r : Nat, 3 * t07_hyp73Interior r ≤ 2 * t07_hyp73Boundary (r + 1)) ∧
+    (∀ i : Fin 3, t07_hyp73Boundary i.val = match i.val with | 0 => 7 | 1 => 14 | _ => 35) ∧
+    (∀ r : Nat,
+      2 * t07_hyp73Boundary r ≤ t07_hyp73Boundary (r + 1) ∧
+      3 * t07_hyp73Interior r ≤ 2 * t07_hyp73Boundary (r + 1)) ∧
     (∀ k : Nat, k * (4 * (2 * k + 1)) < 2 * ((2 * k + 1) * (2 * k + 1))) :=
-  ⟨rfl, rfl, rfl, rfl,
-   t07_hyp73_double_growth,
-   fun r => (t07_hyp73_cheeger_linear_bound r).2,
+  ⟨rfl,
+   fun ⟨i, hi⟩ => match i, hi with
+     | 0, _ => rfl | 1, _ => rfl | 2, _ => rfl
+     | n + 3, hn => False.elim (Nat.not_lt_of_ge (Nat.le_add_left 3 n) hn),
+   fun r => ⟨t07_hyp73_double_growth r, (t07_hyp73_cheeger_linear_bound r).2⟩,
    t07_euclidean_4_4_cheeger_vanishes⟩
 
 /-! ### Actual Finite-Graph Isoperimetric Boundary & `{7,3}` Heptagonal-Cell Witness -/
@@ -18553,5 +15674,16 @@ theorem m191_edge_subdivision_H1_iso {Erest R : Type u}
          rw [y.property.2]⟩
 
 end Track7M191EdgeSubdivisionH1Invariance
+
+
+/-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
+section SharedKernelDedup
+
+theorem shared_638_cross08_add_neg_rev {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
+  rw [C.add_assoc a b, ← C.add_assoc b (C.neg a), C.add_comm b (C.neg a),
+      C.add_assoc (C.neg a) b, C.add_neg_cancel, C.add_zero, C.add_neg_cancel]
+
+end SharedKernelDedup
 
 end AxiomaticCircuits

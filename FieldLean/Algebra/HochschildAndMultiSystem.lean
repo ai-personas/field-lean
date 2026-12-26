@@ -714,51 +714,26 @@ def univRingDivergence {R : Type u} (C : m177_CommRingCore R)
       (univRingFinSum C E (fun e => if (G.dst e).val = v.val then J e else C.zero))
       (univRingFinSum C E (fun e => if (G.src e).val = v.val then J e else C.zero))
 
-private theorem univ_ring_fin_sum_congr {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift_finSum_congr {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) {f g : Fin n → R} (h : ∀ i : Fin n, f i = g i) :
     univRingFinSum C n f = univRingFinSum C n g :=
   univ_semiring_fin_sum_congr (univCommRingToSemiring C) n h
 
-private theorem univ_ring_fin_sum_add {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift_finSum_add {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) (f g : Fin n → R) :
     univRingFinSum C n (fun i => C.add (f i) (g i)) =
       C.add (univRingFinSum C n f) (univRingFinSum C n g) :=
   univ_semiring_fin_sum_add (univCommRingToSemiring C) n f g
 
-private theorem univ_ring_fin_sum_mul_left {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift03_mul_finSum {R : Type u} (C : m177_CommRingCore R)
     (a : R) (n : Nat) (f : Fin n → R) :
     C.mul a (univRingFinSum C n f) =
       univRingFinSum C n (fun i => C.mul a (f i)) :=
   univ_semiring_fin_sum_mul_left (univCommRingToSemiring C) a n f
 
-private theorem univ_ring_neg_mul_left {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  let S := univCommRingToSemiring C
-  have h0 : C.add (C.mul a b) (C.mul (C.neg a) b) = C.zero := by
-    rw [← C.right_distrib, C.add_neg_cancel]
-    exact S.zero_mul b
-  have h1 := congrArg (fun t => C.add (C.neg (C.mul a b)) t) h0
-  dsimp at h1
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h1
-  exact h1
 
-private theorem univ_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
-  have h_sum : C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
-    calc C.add (C.add a b) (C.add (C.neg a) (C.neg b))
-      _ = C.add a (C.add b (C.add (C.neg a) (C.neg b))) := C.add_assoc _ _ _
-      _ = C.add a (C.add (C.add b (C.neg a)) (C.neg b)) := by rw [← C.add_assoc b _ _]
-      _ = C.add a (C.add (C.add (C.neg a) b) (C.neg b)) := by rw [C.add_comm b (C.neg a)]
-      _ = C.add a (C.add (C.neg a) (C.add b (C.neg b))) := by rw [C.add_assoc (C.neg a) b _]
-      _ = C.add a (C.add (C.neg a) C.zero) := by rw [C.add_neg_cancel]
-      _ = C.add a (C.neg a) := by rw [C.add_zero]
-      _ = C.zero := C.add_neg_cancel a
-  have h2 := congrArg (fun t => C.add (C.neg (C.add a b)) t) h_sum
-  dsimp at h2
-  rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h2
-  exact h2.symm
 
-private theorem univ_ring_fin_sum_neg {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift_finSum_neg {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) (f : Fin n → R) :
     univRingFinSum C n (fun i => C.neg (f i)) = C.neg (univRingFinSum C n f) := by
   induction n with
@@ -774,7 +749,7 @@ private theorem univ_ring_fin_sum_neg {R : Type u} (C : m177_CommRingCore R)
                  (C.neg (f ⟨k, Nat.lt_succ_self k⟩)) =
            C.neg (C.add (univRingFinSum C k (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
                         (f ⟨k, Nat.lt_succ_self k⟩))
-    rw [ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩), ← univ_ring_neg_add]
+    rw [ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩), ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 /-- **Theorem UM.14 (`univ_ring_green_gauss_tellegen`)**:
     **Universal Discrete Green-Gauss / Tellegen Duality over ANY `m177_CommRingCore R`**
@@ -800,8 +775,8 @@ theorem univ_ring_green_gauss_tellegen {R : Type u} (C : m177_CommRingCore R)
     have h_pt : ∀ e : Fin E,
         C.mul (C.sub (φ (G.src e)) (φ (G.dst e))) (J e) =
           C.add (C.mul (φ (G.src e)) (J e)) (C.neg (C.mul (φ (G.dst e)) (J e))) := fun e => by
-      rw [C.sub_def, C.right_distrib, univ_ring_neg_mul_left]
-    rw [univ_ring_fin_sum_congr C E h_pt, univ_ring_fin_sum_add, univ_ring_fin_sum_neg]
+      rw [C.sub_def, C.right_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul]
+    rw [_root_.AxiomaticCircuits.lift_finSum_congr C E h_pt, _root_.AxiomaticCircuits.lift_finSum_add, _root_.AxiomaticCircuits.lift_finSum_neg]
   have h_fub : ∀ (endpt : Fin E → Fin V),
       univRingFinSum C V (fun v =>
         C.mul (φ v) (univRingFinSum C E (fun e => if (endpt e).val = v.val then J e else C.zero))) =
@@ -811,9 +786,9 @@ theorem univ_ring_green_gauss_tellegen {R : Type u} (C : m177_CommRingCore R)
         C.mul (φ v) (univRingFinSum C E (fun e => if (endpt e).val = v.val then J e else C.zero))) =
       univRingFinSum C V (fun v =>
         univRingFinSum C E (fun e => if v.val = (endpt e).val then C.mul (φ (endpt e)) (J e) else C.zero)) := by
-      refine univ_ring_fin_sum_congr C V (fun v => ?_)
-      rw [univ_ring_fin_sum_mul_left C (φ v) E]
-      refine univ_ring_fin_sum_congr C E (fun e => ?_)
+      refine _root_.AxiomaticCircuits.lift_finSum_congr C V (fun v => ?_)
+      rw [_root_.AxiomaticCircuits.lift03_mul_finSum C (φ v) E]
+      refine _root_.AxiomaticCircuits.lift_finSum_congr C E (fun e => ?_)
       rw [h_ite_mul]
       cases Nat.decEq (endpt e).val v.val with
       | isTrue hEq =>
@@ -839,8 +814,8 @@ theorem univ_ring_green_gauss_tellegen {R : Type u} (C : m177_CommRingCore R)
               (C.neg (C.mul (φ v) (univRingFinSum C E (fun e => if (G.src e).val = v.val then J e else C.zero)))) := by
       intro v
       rw [C.sub_def, C.left_distrib, C.mul_comm (φ v) (C.neg _),
-          univ_ring_neg_mul_left, C.mul_comm _ (φ v)]
-    rw [univ_ring_fin_sum_congr C V h_pt, univ_ring_fin_sum_add, univ_ring_fin_sum_neg,
+          _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, C.mul_comm _ (φ v)]
+    rw [_root_.AxiomaticCircuits.lift_finSum_congr C V h_pt, _root_.AxiomaticCircuits.lift_finSum_add, _root_.AxiomaticCircuits.lift_finSum_neg,
         h_fub G.dst, h_fub G.src]
   rw [h_edge, h_vert]
   let A := univRingFinSum C E (fun e => C.mul (φ (G.src e)) (J e))
@@ -918,10 +893,9 @@ def uNatMin : Nat → Nat → Nat
   | _ + 1, 0 => 0
   | a + 1, b + 1 => (uNatMin a b) + 1
 
-private theorem uNatAdd_zero_right : ∀ a : Nat, uNatAdd a 0 = a
+theorem shared_980_uNatAdd_zero_right : ∀ a : Nat, uNatAdd a 0 = a
   | 0 => rfl
-  | a + 1 => congrArg Nat.succ (uNatAdd_zero_right a)
-
+  | a + 1 => congrArg Nat.succ (shared_980_uNatAdd_zero_right a)
 private theorem uNatAdd_succ_right : ∀ a b : Nat, uNatAdd a (b + 1) = (uNatAdd a b) + 1
   | 0, _ => rfl
   | a + 1, b => congrArg Nat.succ (uNatAdd_succ_right a b)
@@ -930,10 +904,9 @@ private theorem uNatAdd_assoc : ∀ a b c : Nat, uNatAdd (uNatAdd a b) c = uNatA
   | 0, _, _ => rfl
   | a + 1, b, c => congrArg Nat.succ (uNatAdd_assoc a b c)
 
-private theorem uNatAdd_comm : ∀ a b : Nat, uNatAdd a b = uNatAdd b a
-  | 0, b => (uNatAdd_zero_right b).symm
-  | a + 1, b => (congrArg Nat.succ (uNatAdd_comm a b)).trans (uNatAdd_succ_right b a).symm
-
+theorem shared_46_uNatAdd_comm : ∀ a b : Nat, uNatAdd a b = uNatAdd b a
+  | 0, b => (_root_.AxiomaticCircuits.shared_980_uNatAdd_zero_right b).symm
+  | a + 1, b => (congrArg Nat.succ (shared_46_uNatAdd_comm a b)).trans (uNatAdd_succ_right b a).symm
 private theorem uNatAdd_cancel_left : ∀ c a b : Nat, uNatAdd c a = uNatAdd c b → a = b
   | 0, _, _, h => h
   | c + 1, a, b, h => uNatAdd_cancel_left c a b (Nat.succ.inj h)
@@ -957,8 +930,8 @@ private theorem uNatAdd_min_left : ∀ a b c : Nat,
 
 private theorem uNatAdd_min_right (a b c : Nat) :
     uNatAdd (uNatMin a b) c = uNatMin (uNatAdd a c) (uNatAdd b c) := by
-  rw [uNatAdd_comm (uNatMin a b) c, uNatAdd_min_left c a b,
-      uNatAdd_comm c a, uNatAdd_comm c b]
+  rw [_root_.AxiomaticCircuits.shared_46_uNatAdd_comm (uNatMin a b) c, uNatAdd_min_left c a b,
+      _root_.AxiomaticCircuits.shared_46_uNatAdd_comm c a, _root_.AxiomaticCircuits.shared_46_uNatAdd_comm c b]
 
 /-- Tropical Min-Plus Timing & Routing Semiring `(ℕ ∪ {+∞}, min, +)`. -/
 inductive TropNat : Type
@@ -995,7 +968,7 @@ def univTropNatSemiring : UnivSemiringCore TropNat where
   mul_one := fun x => by
     cases x with
     | inf => rfl
-    | fin a => exact congrArg TropNat.fin (uNatAdd_zero_right a)
+    | fin a => exact congrArg TropNat.fin (_root_.AxiomaticCircuits.shared_980_uNatAdd_zero_right a)
   zero_mul := fun x => by cases x <;> rfl
   mul_zero := fun x => by cases x <;> rfl
   left_distrib := fun x y z => by
@@ -1033,9 +1006,8 @@ theorem univ_bool_trop_adjunction_retract :
 
 /-! #### System 3: Constructive Signed Integers (`ZPair`, Grothendieck Group `(ℕ × ℕ, ≈)`) -/
 
-structure ZPair : Type where
-  pos : Nat
-  neg : Nat
+/-- Constructive signed integer pair `(pos, neg)`, canonically unified onto `FieldLean.Core.UGrothPair Nat`. -/
+abbrev ZPair : Type := FieldLean.Core.UGrothPair Nat
 
 def zPairEquiv (a b : ZPair) : Prop :=
   uNatAdd a.pos b.neg = uNatAdd b.pos a.neg
@@ -1050,7 +1022,7 @@ private theorem uNatAdd_add_add_comm (a b c d : Nat) :
   calc uNatAdd (uNatAdd a b) (uNatAdd c d)
     _ = uNatAdd a (uNatAdd b (uNatAdd c d)) := uNatAdd_assoc a b _
     _ = uNatAdd a (uNatAdd (uNatAdd b c) d) := by rw [← uNatAdd_assoc b c d]
-    _ = uNatAdd a (uNatAdd (uNatAdd c b) d) := by rw [uNatAdd_comm b c]
+    _ = uNatAdd a (uNatAdd (uNatAdd c b) d) := by rw [_root_.AxiomaticCircuits.shared_46_uNatAdd_comm b c]
     _ = uNatAdd a (uNatAdd c (uNatAdd b d)) := by rw [uNatAdd_assoc c b d]
     _ = uNatAdd (uNatAdd a c) (uNatAdd b d) := (uNatAdd_assoc a c _).symm
 
@@ -1068,17 +1040,17 @@ theorem univ_zpair_setoid_group_laws :
     apply uNatAdd_cancel_left (uNatAdd b.pos b.neg)
     calc uNatAdd (uNatAdd b.pos b.neg) (uNatAdd a.pos c.neg)
       _ = uNatAdd (uNatAdd b.pos a.pos) (uNatAdd b.neg c.neg) := uNatAdd_add_add_comm _ _ _ _
-      _ = uNatAdd (uNatAdd a.pos b.pos) (uNatAdd b.neg c.neg) := by rw [uNatAdd_comm b.pos a.pos]
+      _ = uNatAdd (uNatAdd a.pos b.pos) (uNatAdd b.neg c.neg) := by rw [_root_.AxiomaticCircuits.shared_46_uNatAdd_comm b.pos a.pos]
       _ = uNatAdd (uNatAdd a.pos b.neg) (uNatAdd b.pos c.neg) := uNatAdd_add_add_comm _ _ _ _
       _ = uNatAdd (uNatAdd b.pos a.neg) (uNatAdd c.pos b.neg) := by rw [hab, hbc]
       _ = uNatAdd (uNatAdd b.pos c.pos) (uNatAdd a.neg b.neg) := uNatAdd_add_add_comm _ _ _ _
-      _ = uNatAdd (uNatAdd b.pos c.pos) (uNatAdd b.neg a.neg) := by rw [uNatAdd_comm a.neg b.neg]
+      _ = uNatAdd (uNatAdd b.pos c.pos) (uNatAdd b.neg a.neg) := by rw [_root_.AxiomaticCircuits.shared_46_uNatAdd_comm a.neg b.neg]
       _ = uNatAdd (uNatAdd b.pos b.neg) (uNatAdd c.pos a.neg) := uNatAdd_add_add_comm _ _ _ _
   · intro a
     unfold zPairEquiv zPairAdd zPairNeg zPairZero
     dsimp [uNatAdd]
-    rw [uNatAdd_zero_right]
-    exact uNatAdd_comm a.pos a.neg
+    rw [_root_.AxiomaticCircuits.shared_980_uNatAdd_zero_right]
+    exact _root_.AxiomaticCircuits.shared_46_uNatAdd_comm a.pos a.neg
 
 /-- Canonical `ℕ → R` cast into ANY `m177_CommRingCore R`. -/
 def univNatCast {R : Type u} (C : m177_CommRingCore R) : Nat → R
@@ -1149,7 +1121,7 @@ theorem univ_zpair_initial_ring_eval_well_defined_and_additive {R : Type u}
     unfold univZPairEval zPairAdd
     dsimp
     rw [univ_nat_cast_add C z1.pos z2.pos, univ_nat_cast_add C z1.neg z2.neg,
-        C.sub_def, C.sub_def, C.sub_def, univ_ring_neg_add]
+        C.sub_def, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
     let p1 := univNatCast C z1.pos
     let p2 := univNatCast C z2.pos
     let n1 := univNatCast C z1.neg
@@ -1227,14 +1199,6 @@ theorem univ_six_math_systems_unified_cohomology_and_functors
 
 /-! ### Part 7: Wave 2 Canonical `m177_CommRingCore` & Open-Relation Stock Coherence API -/
 
-/-- Private left-cancellation helper in any `m177_CommRingCore R` (kept `private` to avoid
-    duplicating existing public `add_left_cancel` theorems in `proj_dup_groups.txt` `G34`). -/
-private theorem univ_cr_add_left_cancel {R : Type u} (C : m177_CommRingCore R) {a b c : R}
-    (h : C.add a b = C.add a c) : b = c := by
-  have h1 : C.add (C.neg a) (C.add a b) = C.add (C.neg a) (C.add a c) :=
-    congrArg (C.add (C.neg a)) h
-  rw [← C.add_assoc, ← C.add_assoc, C.neg_add_cancel, C.zero_add, C.zero_add] at h1
-  exact h1
 
 /-- Canonical `mul_zero` / `zero_mul` / `neg_zero` / `neg_neg` / `neg_add` / `neg_mul`
     bundle over ANY `m177_CommRingCore R`. -/
@@ -1246,17 +1210,17 @@ theorem univ_cr_ring_core_bundle {R : Type u} (C : m177_CommRingCore R) :
     (∀ a b : R, C.neg (C.add a b) = C.add (C.neg a) (C.neg b)) ∧
     (∀ a b : R, C.mul (C.neg a) b = C.neg (C.mul a b)) := by
   have h_mz : ∀ a : R, C.mul a C.zero = C.zero := fun a =>
-    univ_cr_add_left_cancel C (a := C.mul a C.zero) (by
+    _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel C (a := C.mul a C.zero) (by
       rw [← C.left_distrib, C.add_zero, C.add_zero])
   have h_zm : ∀ a : R, C.mul C.zero a = C.zero := fun a => by
     rw [C.mul_comm]; exact h_mz a
   have h_nz : C.neg C.zero = C.zero := by
     have h := C.neg_add_cancel C.zero; rw [C.add_zero] at h; exact h
   have h_nn : ∀ a : R, C.neg (C.neg a) = a := fun a =>
-    univ_cr_add_left_cancel C (a := C.neg a) (by
+    _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel C (a := C.neg a) (by
       rw [C.add_neg_cancel, C.neg_add_cancel])
   have h_na : ∀ a b : R, C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := fun a b =>
-    univ_cr_add_left_cancel C (a := C.add a b) (by
+    _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel C (a := C.add a b) (by
       rw [C.add_neg_cancel]
       have h1 : C.add (C.add a b) (C.add (C.neg a) (C.neg b)) =
                 C.add (C.add a (C.neg a)) (C.add b (C.neg b)) := by
@@ -1265,72 +1229,19 @@ theorem univ_cr_ring_core_bundle {R : Type u} (C : m177_CommRingCore R) :
             ← C.add_assoc a (C.neg a) _]
       rw [h1, C.add_neg_cancel, C.add_neg_cancel, C.add_zero])
   have h_nm : ∀ a b : R, C.mul (C.neg a) b = C.neg (C.mul a b) := fun a b =>
-    univ_cr_add_left_cancel C (a := C.mul a b) (by
+    _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel C (a := C.mul a b) (by
       rw [← C.right_distrib, C.add_neg_cancel, h_zm, C.add_neg_cancel])
   exact ⟨h_mz, h_zm, h_nz, h_nn, h_na, h_nm⟩
 
-private theorem univ_cr_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul a (C.neg b) = C.neg (C.mul a b) := by
-  have ⟨_, _, _, _, _, hnm⟩ := univ_cr_ring_core_bundle C
-  rw [C.mul_comm a (C.neg b), hnm b a, C.mul_comm b a]
 
-private theorem univ_cr_left_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
-  rw [C.sub_def, C.left_distrib, univ_cr_mul_neg, ← C.sub_def]
 
-private theorem univ_cr_right_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
-  have ⟨_, _, _, _, _, hnm⟩ := univ_cr_ring_core_bundle C
-  rw [C.sub_def, C.right_distrib, hnm, ← C.sub_def]
 
-private theorem univ_cr_add4_swap {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
-    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
-  rw [C.add_assoc a b (C.add c d), ← C.add_assoc b c d, C.add_comm b c,
-      C.add_assoc c b d, ← C.add_assoc a c (C.add b d)]
 
-private theorem univ_cr_mul4_swap {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+theorem _root_.AxiomaticCircuits.t08_mul_interchange {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
     C.mul (C.mul a b) (C.mul c d) = C.mul (C.mul a c) (C.mul b d) := by
   rw [C.mul_assoc a b (C.mul c d), ← C.mul_assoc b c d, C.mul_comm b c,
       C.mul_assoc c b d, ← C.mul_assoc a c (C.mul b d)]
 
-/-- Canonical Brahmagupta-Fibonacci 2-square identity over ANY `m177_CommRingCore R`. -/
-theorem univ_cr_brahmagupta_two_square {R : Type u} (C : m177_CommRingCore R)
-    (a b c d : R) :
-    C.mul (C.add (C.mul a a) (C.mul b b)) (C.add (C.mul c c) (C.mul d d)) =
-    C.add
-      (C.mul (C.sub (C.mul a c) (C.mul b d)) (C.sub (C.mul a c) (C.mul b d)))
-      (C.mul (C.add (C.mul a d) (C.mul b c)) (C.add (C.mul a d) (C.mul b c))) := by
-  have ⟨_, _, _, hnn, hna, _⟩ := univ_cr_ring_core_bundle C
-  have h1 : C.mul (C.sub (C.mul a c) (C.mul b d)) (C.sub (C.mul a c) (C.mul b d)) =
-      C.add (C.add (C.mul (C.mul a c) (C.mul a c)) (C.mul (C.mul b d) (C.mul b d)))
-            (C.neg (C.add (C.mul (C.mul a c) (C.mul b d)) (C.mul (C.mul a c) (C.mul b d)))) := by
-    rw [univ_cr_right_sub, univ_cr_left_sub, univ_cr_left_sub, C.sub_def, C.sub_def, C.sub_def,
-        hna, hnn, C.mul_comm (C.mul b d) (C.mul a c), univ_cr_add4_swap,
-        C.add_comm (C.neg (C.mul (C.mul a c) (C.mul b d))) (C.mul (C.mul b d) (C.mul b d)),
-        univ_cr_add4_swap, ← hna]
-  have h2 : C.mul (C.add (C.mul a d) (C.mul b c)) (C.add (C.mul a d) (C.mul b c)) =
-      C.add (C.add (C.mul (C.mul a d) (C.mul a d)) (C.mul (C.mul b c) (C.mul b c)))
-            (C.add (C.mul (C.mul a c) (C.mul b d)) (C.mul (C.mul a c) (C.mul b d))) := by
-    have hcross : C.mul (C.mul a d) (C.mul b c) = C.mul (C.mul a c) (C.mul b d) := by
-      rw [univ_cr_mul4_swap C a d b c, C.mul_comm d c, univ_cr_mul4_swap C a b c d]
-    rw [C.right_distrib, C.left_distrib, C.left_distrib,
-        C.mul_comm (C.mul b c) (C.mul a d), hcross,
-        univ_cr_add4_swap,
-        C.add_comm (C.mul (C.mul a c) (C.mul b d)) (C.mul (C.mul b c) (C.mul b c)),
-        univ_cr_add4_swap]
-  rw [h1, h2]
-  have hcancel : ∀ x y z : R,
-      C.add (C.add x (C.neg z)) (C.add y z) = C.add x y := fun x y z => by
-    rw [C.add_assoc x (C.neg z) _, C.add_comm y z, ← C.add_assoc (C.neg z) z y,
-        C.neg_add_cancel, C.zero_add]
-  rw [hcancel]
-  rw [C.right_distrib, C.left_distrib, C.left_distrib,
-      univ_cr_mul4_swap C a a c c, univ_cr_mul4_swap C a a d d,
-      univ_cr_mul4_swap C b b c c, univ_cr_mul4_swap C b b d d]
-  rw [univ_cr_add4_swap,
-      C.add_comm (C.mul (C.mul a d) (C.mul a d)) (C.mul (C.mul b d) (C.mul b d)),
-      univ_cr_add4_swap,
-      C.add_comm (C.mul (C.mul b c) (C.mul b c)) (C.mul (C.mul a d) (C.mul a d))]
 
 /-- Traced-monoidal-to-open-port categorical stock coherence under `UnivOpenRelDagger`. -/
 theorem univ_traced_open_port_stock_coherence {K : Type u} {m n k U : Nat}
@@ -1555,5 +1466,463 @@ def UnivOpenRelCoherentSymMonoidal (S : Type u) :
             | .inl b => ((hb2 b).trans (h2 (.inl b))).trans (h3L b)
             | .inr d => ((h1R d).trans (h2 (.inr (.inr d)))).trans (hd d)⟩,
           fun q => by cases q with | inl b => rfl | inr da => cases da <;> rfl⟩⟩⟩ }
+
+
+/-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
+section SharedKernelDedup
+
+theorem lift01_ring_sub_eq_zero_iff {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
+    CR.sub a b = CR.zero ↔ a = b := by
+  constructor
+  · intro h
+    calc a
+      _ = CR.add a CR.zero := (CR.add_zero a).symm
+      _ = CR.add a (CR.add (CR.neg b) b) := by rw [CR.neg_add_cancel b]
+      _ = CR.add (CR.add a (CR.neg b)) b := (CR.add_assoc a (CR.neg b) b).symm
+      _ = CR.add (CR.sub a b) b := by rw [← CR.sub_def a b]
+      _ = CR.add CR.zero b := by rw [h]
+      _ = b := CR.zero_add b
+  · intro h
+    rw [h, CR.sub_def, CR.add_neg_cancel]
+
+theorem shared_31_ib_subNatNat_self (n : Nat) : Int.subNatNat n n = 0 := by
+  unfold Int.subNatNat; rw [Nat.sub_self n]; rfl
+
+section
+variable {R : Type u} {F : Type u}
+theorem shared_53_sub_add_sub (cr : m177_CommRingCore R) (a b c d : R) :
+    cr.sub (cr.add a b) (cr.add c d) = cr.add (cr.sub a c) (cr.sub b d) := by
+  rw [cr.sub_def, cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
+end
+
+theorem shared_68_ib_add_zero (a : Int) : a + 0 = a := by cases a <;> rfl
+
+theorem shared_81_ct_int_mul_one : ∀ x : Int, x * (1 : Int) = x
+  | Int.ofNat n => by change Int.ofNat (n * 1) = Int.ofNat n; rw [Nat.mul_one]
+  | Int.negSucc n => by change Int.negOfNat (Nat.succ n * 1) = Int.negSucc n; rw [Nat.mul_one]; rfl
+
+section
+variable {R : Type u}
+theorem lift01_ring_add_right_cancel (cr : m177_CommRingCore R) {a b c : R}
+    (h : cr.add a c = cr.add b c) : a = b :=
+  have h1 := congrArg (fun x => cr.add x (cr.neg c)) h
+  have hl : cr.add (cr.add a c) (cr.neg c) = a :=
+    calc
+      cr.add (cr.add a c) (cr.neg c)
+          = cr.add a (cr.add c (cr.neg c)) := cr.add_assoc a c (cr.neg c)
+      _   = cr.add a cr.zero := congrArg (cr.add a) (cr.add_neg_cancel c)
+      _   = a := cr.add_zero a
+  have hr : cr.add (cr.add b c) (cr.neg c) = b :=
+    calc
+      cr.add (cr.add b c) (cr.neg c)
+          = cr.add b (cr.add c (cr.neg c)) := cr.add_assoc b c (cr.neg c)
+      _   = cr.add b cr.zero := congrArg (cr.add b) (cr.add_neg_cancel c)
+      _   = b := cr.add_zero b
+  hl.symm.trans (h1.trans hr)
+end
+
+theorem shared_149_i_zero_add (a : Int) : (0 : Int) + a = a := by
+  cases a with
+  | ofNat n => exact congrArg Int.ofNat (Nat.zero_add n)
+  | negSucc n => rfl
+
+theorem shared_164_spec15s49_neg_neg {F : Type u} [O : OrderedField F] (a : F) :
+    -(-a) = a := by
+  have h1 : (-a) + a = O.zero := O.neg_add_cancel a
+  have h2 : -(-a) + ((-a) + a) = -(-a) + O.zero :=
+    congrArg (fun x => -(-a) + x) h1
+  rw [← O.add_assoc, O.neg_add_cancel, O.zero_add, O.add_zero] at h2
+  exact h2.symm
+
+theorem nat_add_sub_cancel : ∀ (n m : Nat), n + m - m = n
+  | n, 0 => by rw [Nat.add_zero, Nat.sub_zero]
+  | n, m + 1 => by
+    rw [Nat.add_succ, Nat.succ_sub_succ]
+    exact nat_add_sub_cancel n m
+
+section
+variable {F : Type u} [OrderedField F]
+theorem shared_183_of_mul_div_cancel_left {s x : F} (hs : s ≠ OrderedField.zero) :
+    s * (x / s) = x := by
+  rw [OrderedField.div_def, OrderedField.mul_comm x (OrderedField.inv s),
+      ← OrderedField.mul_assoc s (OrderedField.inv s) x,
+      OrderedField.mul_inv_cancel hs, OrderedField.one_mul]
+end
+
+theorem t08_of_add_left_cancel {F : Type u} [OrderedField F] {a b c : F}
+    (h : c + a = c + b) : a = b := by
+  have h1 := congrArg (fun x => (-c) + x) h
+  dsimp only at h1
+  rw [← OrderedField.add_assoc (-c) c a, ← OrderedField.add_assoc (-c) c b,
+      OrderedField.neg_add_cancel, OrderedField.zero_add, OrderedField.zero_add] at h1
+  exact h1
+
+theorem shared_235_ib_add_comm (a b : Int) : a + b = b + a := by
+  cases a with
+  | ofNat m => cases b with
+    | ofNat n => exact congrArg Int.ofNat (Nat.add_comm m n)
+    | negSucc n => rfl
+  | negSucc m => cases b with
+    | ofNat n => rfl
+    | negSucc n =>
+      change Int.negSucc (Nat.succ (m + n)) = Int.negSucc (Nat.succ (n + m))
+      exact congrArg (fun x => Int.negSucc (Nat.succ x)) (Nat.add_comm m n)
+
+section
+variable {R : Type u}
+theorem shared_238_cr_add4_rev (cr : m177_CommRingCore R) (a b c d : R) :
+    cr.add (cr.add (cr.add a b) c) d = cr.add (cr.add (cr.add d c) b) a := by
+  rw [cr.add_comm (cr.add (cr.add a b) c) d,
+      cr.add_comm (cr.add a b) c,
+      cr.add_comm a b,
+      ← cr.add_assoc d c,
+      ← cr.add_assoc (cr.add d c) b a]
+end
+
+theorem shared_253_f_mul_div_cancel {K : Type u} [NonOrderedField K] {a b : K}
+    (hb : b ≠ NonOrderedField.zero) : b * (a / b) = a := by
+  calc
+    b * (a / b) = b * (a * NonOrderedField.inv b) := by rw [NonOrderedField.div_def a b]
+    _ = b * (NonOrderedField.inv b * a) := by rw [NonOrderedField.mul_comm a (NonOrderedField.inv b)]
+    _ = (b * NonOrderedField.inv b) * a := (NonOrderedField.mul_assoc b (NonOrderedField.inv b) a).symm
+    _ = NonOrderedField.one * a := by rw [NonOrderedField.mul_inv_cancel hb]
+    _ = a := NonOrderedField.one_mul a
+
+theorem shared_261_b10_of_mul_z {F : Type u} [OF : OrderedField F] (a : F) :
+    a * OF.zero = OF.zero := mul_zero a
+
+theorem shared_272_cwInt_neg_ofNat_eq_sub (n : Nat) : -(Int.ofNat n) = Int.subNatNat 0 n := by
+  cases n <;> rfl
+
+theorem shared_276_zi_sub_eq (a b : Int) : a - b = a + (-b) := Int.sub_eq_add_neg
+
+theorem shared_329_i_mul_comm (a b : Int) : a * b = b * a := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n => exact congrArg Int.ofNat (Nat.mul_comm m n)
+    | negSucc n =>
+      change -(Int.ofNat (m * (n + 1))) = -(Int.ofNat ((n + 1) * m))
+      exact congrArg (fun x => -(Int.ofNat x)) (Nat.mul_comm m (n + 1))
+  | negSucc m =>
+    cases b with
+    | ofNat n =>
+      change -(Int.ofNat ((m + 1) * n)) = -(Int.ofNat (n * (m + 1)))
+      exact congrArg (fun x => -(Int.ofNat x)) (Nat.mul_comm (m + 1) n)
+    | negSucc n =>
+      change Int.ofNat ((m + 1) * (n + 1)) = Int.ofNat ((n + 1) * (m + 1))
+      exact congrArg Int.ofNat (Nat.mul_comm (m + 1) (n + 1))
+
+theorem shared_578_i_toSub (a : Int) : ∃ m n : Nat, a = Int.subNatNat m n := by
+  cases a with
+  | ofNat m => exact ⟨m, 0, (_root_.FieldLean.Core.shared_593_subNatNat_zero_right m).symm⟩
+  | negSucc n => exact ⟨0, n + 1, rfl⟩
+
+theorem shared_353_cwInt_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := by
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub a with ⟨a1, a2, rfl⟩
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub b with ⟨b1, b2, rfl⟩
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub c with ⟨c1, c2, rfl⟩
+  rw [_root_.FieldLean.Core.uInt_subNatNat_add, _root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul,
+      _root_.FieldLean.Core.uInt_subNatNat_add, Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_add]
+  exact congr (congrArg Int.subNatNat (_root_.AxiomaticCircuits.shared_248_n_swap_inner_b _ _ _ _)) (_root_.AxiomaticCircuits.shared_248_n_swap_inner_b _ _ _ _)
+
+theorem lift01_ring_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.add (C.sub a b) b = a := by
+  rw [C.sub_def, C.add_assoc, C.neg_add_cancel, C.add_zero]
+
+theorem shared_388_zi_mul_zero (a : Int) : a * 0 = 0 := Int.mul_zero a
+
+theorem shared_392_b10s07_of_sub_pos_of_lt {F : Type u} [OrderedField F] {a b : F}
+    (hab : a < b) : OrderedField.zero < b - a := by
+  have h := OrderedField.add_lt_add_left hab (-a)
+  rw [OrderedField.neg_add_cancel a, OrderedField.add_comm (-a) b, ← OrderedField.sub_def b a] at h
+  exact h
+
+theorem shared_472_fl_int_add_assoc (x y z : Int) : (x + y) + z = x + (y + z) := by
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub x with ⟨a, b, rfl⟩
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub y with ⟨c, d, rfl⟩
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub z with ⟨e, f, rfl⟩
+  rw [_root_.FieldLean.Core.uInt_subNatNat_add, _root_.FieldLean.Core.uInt_subNatNat_add, _root_.FieldLean.Core.uInt_subNatNat_add, _root_.FieldLean.Core.uInt_subNatNat_add,
+      Nat.add_assoc, Nat.add_assoc]
+
+theorem shared_512_w1a5_zn_le_sub_of_add_le {a b c : Nat} (h : a + b ≤ c) : a ≤ c - b := by
+  have : ∀ (x y z : Nat), x + y ≤ z → x ≤ z - y := by
+    intro x y
+    induction y generalizing x with
+    | zero => intro z hz; exact hz
+    | succ k ih =>
+      intro z hz
+      cases z with
+      | zero => exact absurd hz (Nat.not_succ_le_zero (x + k))
+      | succ m =>
+        rw [Nat.succ_sub_succ]
+        exact ih x m (Nat.le_of_succ_le_succ hz)
+  exact this a b c h
+
+theorem lift_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
+    univRingFinSum C n (fun _ => C.zero) = C.zero := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    show C.add (univRingFinSum C k (fun _ => C.zero)) C.zero = C.zero
+    rw [ih, C.add_zero]
+
+section
+variable {R : Type u} {K : Type u}
+theorem lift01_ring_eq_zero_of_neg_eq_zero (cr : m177_CommRingCore R) {a : R}
+    (h : cr.neg a = cr.zero) : a = cr.zero := by
+  calc
+    a = cr.neg (cr.neg a) := (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr a).symm
+    _ = cr.neg cr.zero := by rw [h]
+    _ = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr
+end
+
+theorem shared_563_of_neg_mul_neg {F : Type u} [O : OrderedField F] (a b : F) :
+    (-a) * (-b) = a * b := by
+  have hmul_zero : ∀ x : F, x * O.zero = O.zero := fun x => by
+    have hsum : x * O.zero + x * O.zero = x * O.zero + O.zero := by
+      rw [← O.left_distrib, O.zero_add, O.add_zero]
+    have h2 := congrArg (fun z => -(x * O.zero) + z) hsum
+    dsimp only at h2
+    rw [← O.add_assoc, O.neg_add_cancel, O.zero_add,
+        ← O.add_assoc, O.neg_add_cancel, O.zero_add] at h2
+    exact h2
+  have hmul_neg : ∀ x y : F, x * (-y) = -(x * y) := fun x y => by
+    have h1 : x * y + x * (-y) = O.zero := by
+      rw [← O.left_distrib, O.add_neg_cancel, hmul_zero]
+    have h2 := congrArg (fun z => -(x * y) + z) h1
+    dsimp only at h2
+    rw [← O.add_assoc, O.neg_add_cancel, O.zero_add, O.add_zero] at h2
+    exact h2
+  have hneg_mul : ∀ x y : F, (-x) * y = -(x * y) := fun x y => by
+    rw [O.mul_comm, hmul_neg, O.mul_comm]
+  have hneg_neg : ∀ x : F, -(-x) = x := fun x => by
+    have h2 := congrArg (fun z => z + x) (O.neg_add_cancel (-x))
+    dsimp only at h2
+    rw [O.add_assoc, O.neg_add_cancel, O.add_zero, O.zero_add] at h2
+    exact h2
+  rw [hneg_mul, hmul_neg, hneg_neg]
+
+theorem shared_581_b10_of_add_left_cancel {F : Type u} [OF : OrderedField F]
+    {a b c : F} (h : a + b = a + c) : b = c :=
+  calc b
+    _ = OF.zero + b := (OF.zero_add b).symm
+    _ = ((-a) + a) + b := by rw [OF.neg_add_cancel a]
+    _ = (-a) + (a + b) := OF.add_assoc (-a) a b
+    _ = (-a) + (a + c) := by rw [h]
+    _ = ((-a) + a) + c := (OF.add_assoc (-a) a c).symm
+    _ = OF.zero + c := by rw [OF.neg_add_cancel a]
+    _ = c := OF.zero_add c
+
+theorem shared_590_fl_int_mul_neg (x y : Int) : x * (-y) = -(x * y) := by
+  rw [_root_.AxiomaticCircuits.shared_329_i_mul_comm, _root_.FieldLean.Core.uInt_neg_mul, _root_.AxiomaticCircuits.shared_329_i_mul_comm]
+
+section
+variable {K : Type u} [NonOrderedField K]
+end
+
+theorem shared_614_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
+  rw [mul_comm a (-b), neg_mul, mul_comm b a]
+
+theorem shared_618_pdisc_nof_eq_of_mul_left_cancel {K : Type u} [NonOrderedField K]
+    {c x y : K} (hc : c ≠ 0) (h : c * x = c * y) : x = y := by
+  have h1 := congrArg (NonOrderedField.inv c * ·) h
+  dsimp only at h1
+  rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_assoc, ← _root_.AxiomaticCircuits.NonOrderedField.mul_assoc,
+      NonOrderedField.inv_mul_cancel hc,
+      NonOrderedField.one_mul, NonOrderedField.one_mul] at h1
+  exact h1
+
+theorem shared_631_foc_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b) = (-a) + (-b) := by
+  have hcancel : (a + b) + ((-a) + (-b)) = 0 := by
+    calc (a + b) + ((-a) + (-b))
+      _ = a + (b + ((-a) + (-b))) := add_assoc a b _
+      _ = a + ((b + (-a)) + (-b)) := by rw [← add_assoc b (-a) (-b)]
+      _ = a + (((-a) + b) + (-b)) := by rw [add_comm b (-a)]
+      _ = a + ((-a) + (b + (-b))) := by rw [add_assoc (-a) b (-b)]
+      _ = a + ((-a) + 0) := by rw [add_neg_cancel b]
+      _ = a + (-a) := by rw [add_zero (-a)]
+      _ = 0 := add_neg_cancel a
+  calc -(a + b)
+    _ = -(a + b) + 0 := (add_zero _).symm
+    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [hcancel]
+    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (add_assoc _ _ _).symm
+    _ = 0 + ((-a) + (-b)) := by rw [neg_add_cancel]
+    _ = (-a) + (-b) := zero_add _
+
+section
+variable {R : Type u} (cr : m177_CommRingCore R)
+theorem shared_660_spec15s42_add_right_comm (a b c : R) :
+    cr.add (cr.add a b) c = cr.add (cr.add a c) b := by
+  rw [cr.add_assoc, cr.add_comm b c, ← cr.add_assoc]
+end
+
+theorem shared_663_i_one_mul (a : Int) : (1 : Int) * a = a := by
+  cases a with
+  | ofNat n => exact congrArg Int.ofNat (Nat.one_mul n)
+  | negSucc n => exact congrArg (fun x => -(Int.ofNat x)) (Nat.one_mul (n + 1))
+
+section
+variable {F : Type u} [OrderedField F]
+theorem m190_s04_sub_eq_zero_mp {a b : F} (h : a - b = 0) : a = b := by
+  have h1 := congrArg (fun t => t + b) h
+  dsimp at h1
+  rw [sub_add_cancel, zero_add] at h1
+  exact h1
+end
+
+theorem shared_699_zero_mul {F : Type u} [O : OrderedField F] (a : F) :
+    O.zero * a = O.zero := by
+  have h1 : O.zero * a + O.zero * a = O.zero * a := by
+    rw [← O.right_distrib, O.zero_add]
+  have h2 : (O.zero * a + O.zero * a) + (-(O.zero * a)) = O.zero * a + (-(O.zero * a)) :=
+    congrArg (fun x => x + (-(O.zero * a))) h1
+  rw [O.add_assoc, O.add_neg_cancel, O.add_zero] at h2
+  exact h2
+
+theorem shared_713_zi_neg_neg (a : Int) : -(-a) = a := Int.neg_neg a
+
+theorem shared_714_ecg_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 := by
+  have h : (0 : F) * a + (0 : F) * a = (0 : F) * a + 0 := by
+    rw [← add_mul, zero_add, add_zero]
+  calc (0 : F) * a
+    _ = 0 + (0 : F) * a := (zero_add _).symm
+    _ = (-((0 : F) * a) + (0 : F) * a) + (0 : F) * a := by rw [neg_add_cancel]
+    _ = -((0 : F) * a) + ((0 : F) * a + (0 : F) * a) := add_assoc _ _ _
+    _ = -((0 : F) * a) + ((0 : F) * a + 0) := by rw [h]
+    _ = (-((0 : F) * a) + (0 : F) * a) + 0 := (add_assoc _ _ _).symm
+    _ = 0 + 0 := by rw [neg_add_cancel]
+    _ = 0 := add_zero 0
+
+section
+variable {F : Type u} [OrderedField F]
+theorem shared_995_f_inv_pos {a : F} (ha : OrderedField.zero < a) :
+    OrderedField.zero < OrderedField.inv a := by
+  have ha_ne : a ≠ OrderedField.zero := fun h => OrderedField.lt_irrefl _ (h ▸ ha)
+  match OrderedField.lt_trichotomy OrderedField.zero (OrderedField.inv a) with
+  | Or.inl h => exact h
+  | Or.inr (Or.inl h) =>
+    exfalso
+    have h01 : (OrderedField.one : F) = OrderedField.zero := by
+      rw [← OrderedField.mul_inv_cancel ha_ne, ← h, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z]
+    exact OrderedField.lt_irrefl _ (h01 ▸ OrderedField.zero_lt_one)
+  | Or.inr (Or.inr h) =>
+    exfalso
+    have hneg : OrderedField.zero < -OrderedField.inv a := by
+      have h1 := OrderedField.add_lt_add_left h (-OrderedField.inv a)
+      rw [OrderedField.neg_add_cancel, OrderedField.add_zero] at h1
+      exact h1
+    have hp : OrderedField.zero < a * (-OrderedField.inv a) := OrderedField.mul_pos ha hneg
+    rw [_root_.AxiomaticCircuits.shared_614_mul_neg, OrderedField.mul_inv_cancel ha_ne] at hp
+    have h1 := OrderedField.add_lt_add_left hp OrderedField.one
+    rw [OrderedField.add_zero, OrderedField.add_neg_cancel] at h1
+    exact OrderedField.lt_irrefl _ (OrderedField.lt_trans OrderedField.zero_lt_one h1)
+end
+
+theorem t07_of_div_pos {F : Type u} [OrderedField F] {a b : F}
+    (ha : OrderedField.zero < a) (hb : OrderedField.zero < b) :
+    OrderedField.zero < a / b := by
+  rw [OrderedField.div_def]
+  exact OrderedField.mul_pos ha (_root_.AxiomaticCircuits.shared_995_f_inv_pos hb)
+
+theorem shared_723_i_add_left_neg (a : Int) : (-a) + a = 0 := by
+  cases a with
+  | ofNat n =>
+    cases n with
+    | zero => rfl
+    | succ k => exact _root_.AxiomaticCircuits.shared_31_ib_subNatNat_self (k + 1)
+  | negSucc n => exact _root_.AxiomaticCircuits.shared_31_ib_subNatNat_self (n + 1)
+
+theorem shared_726_of_neg_zero {F : Type u} [OrderedField F] :
+    -(OrderedField.zero : F) = OrderedField.zero := by
+  have h := OrderedField.add_neg_cancel (OrderedField.zero : F)
+  rw [OrderedField.zero_add] at h
+  exact h
+
+section
+variable {K : Type u} [NonOrderedField K]
+theorem shared_764_nf_eq_of_sub_eq_zero {a b : K} (h : a - b = 0) : a = b := by
+  calc a = a + 0 := (_root_.AxiomaticCircuits.add_zero a).symm
+    _ = a + ((-b) + b) := by rw [_root_.AxiomaticCircuits.neg_add_cancel]
+    _ = (a + (-b)) + b := (NonOrderedField.add_assoc a (-b) b).symm
+    _ = (a - b) + b := by rw [← NonOrderedField.sub_def]
+    _ = 0 + b := by rw [h]
+    _ = b := _root_.AxiomaticCircuits.zero_add b
+end
+
+section
+variable {K : Type u} [NonOrderedField K]
+end
+
+theorem shared_881_i_add_right_neg (a : Int) : a + (-a) = 0 := by
+  rw [_root_.AxiomaticCircuits.shared_235_ib_add_comm, _root_.AxiomaticCircuits.shared_723_i_add_left_neg]
+
+theorem shared_781_zi_neg_add (a b : Int) : -(a + b) = (-a) + (-b) := by
+  have h : (a + b) + ((-a) + (-b)) = 0 := by
+    rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a b ((-a) + (-b)), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc b (-a) (-b),
+        _root_.AxiomaticCircuits.shared_235_ib_add_comm b (-a), _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (-a) b (-b), _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
+  calc -(a + b)
+    _ = -(a + b) + 0 := (_root_.AxiomaticCircuits.shared_68_ib_add_zero _).symm
+    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [← h]
+    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc _ _ _).symm
+    _ = 0 + ((-a) + (-b)) := by rw [_root_.AxiomaticCircuits.shared_723_i_add_left_neg]
+    _ = (-a) + (-b) := _root_.AxiomaticCircuits.shared_149_i_zero_add _
+
+theorem shared_791_b10s07_of_lt_of_sub_pos {F : Type u} [OrderedField F] {a b : F}
+    (h : OrderedField.zero < b - a) : a < b := by
+  have h1 := OrderedField.add_lt_add_left h a
+  rw [OrderedField.add_zero a, OrderedField.sub_def b a, OrderedField.add_comm b (-a),
+      ← OrderedField.add_assoc a (-a) b, OrderedField.add_neg_cancel a,
+      OrderedField.zero_add b] at h1
+  exact h1
+
+theorem shared_809_list_append_assoc {α : Type} (l₁ l₂ l₃ : List α) :
+    (l₁ ++ l₂) ++ l₃ = l₁ ++ (l₂ ++ l₃) := by
+  induction l₁ with
+  | nil => rfl
+  | cons a as ih =>
+    change a :: ((as ++ l₂) ++ l₃) = a :: (as ++ (l₂ ++ l₃))
+    rw [ih]
+
+theorem shared_828_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) :=
+  neg_mul a b
+
+abbrev OrderedField.mul_nonneg {F : Type u} [self : OrderedField F] {a b : F}
+    (ha : OrderedField.zero ≤ a) (hb : OrderedField.zero ≤ b) :
+    OrderedField.zero ≤ a * b :=
+  _root_.AxiomaticCircuits.mul_nonneg ha hb
+
+theorem lift01_ring_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+    C.neg (C.sub a b) = C.sub b a := by
+  rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.add_comm, ← C.sub_def]
+
+theorem shared_880_cwInt_mul_assoc (a b c : Int) : (a * b) * c = a * (b * c) := by
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub a with ⟨a1, a2, rfl⟩
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub b with ⟨b1, b2, rfl⟩
+  rcases _root_.AxiomaticCircuits.shared_578_i_toSub c with ⟨c1, c2, rfl⟩
+  rw [_root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul]
+  apply (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4)
+  rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul,
+      Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_add,
+      _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux,
+      _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux]
+  rw [_root_.AxiomaticCircuits.shared_248_n_swap_inner_b (a1 * (b1 * c1)) (a2 * (b2 * c1)) (a1 * (b2 * c2)) (a2 * (b1 * c2))]
+  rw [_root_.AxiomaticCircuits.shared_248_n_swap_inner_b (a1 * (b1 * c2)) (a2 * (b2 * c2)) (a1 * (b2 * c1)) (a2 * (b1 * c1))]
+  rw [Nat.add_comm (a2 * (b2 * c1)) (a2 * (b1 * c2)),
+      Nat.add_comm (a2 * (b1 * c1)) (a2 * (b2 * c2))]
+
+section
+variable {F : Type u} [OrderedField F]
+theorem shared_974_b10s10_of_sub_self (a : F) : a - a = OrderedField.zero := by
+  rw [OrderedField.sub_def, OrderedField.add_neg_cancel]
+end
+
+theorem shared_983_z_add_right_cancel {a b c : Nat} (h : a + c = b + c) : a = b := by
+  induction c with
+  | zero => exact h
+  | succ k ih =>
+    exact ih (Nat.succ.inj h)
+
+end SharedKernelDedup
 
 end AxiomaticCircuits

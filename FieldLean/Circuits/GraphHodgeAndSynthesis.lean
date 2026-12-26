@@ -18,65 +18,12 @@ variable {F : Type u} [OrderedField F]
 theorem m97_add_sub_add_cancel (x y z : F) : (x + y) - (y + z) = x - z := by
   rw [add_comm y z, ← sub_add_sub_comm x z y y, sub_self, add_zero]
 
-/-- Non-negativity of a quotient `a / b` when `0 ≤ a` and `0 < b`. -/
-private theorem m97_div_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
-  rw [div_eq_mul_inv]; exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-/-- Common-denominator subtraction of fractions: `a / b - c / d = (a * d - c * b) / (b * d)`. -/
-theorem m97_div_sub_div {a c b d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
-    a / b - c / d = (a * d - c * b) / (b * d) := by
-  have hbd : b * d ≠ 0 := mul_ne_zero hb hd
-  apply eq_of_mul_right_cancel hbd
-  calc (a / b - c / d) * (b * d)
-    _ = ((a / b) * b) * d - ((c / d) * d) * b := by
-        rw [sub_mul, ← mul_assoc (a / b) b d, mul_comm b d, ← mul_assoc (c / d) d b]
-    _ = a * d - c * b := by rw [div_mul_cancel a hb, div_mul_cancel c hd]
-    _ = ((a * d - c * b) / (b * d)) * (b * d) := (div_mul_cancel _ hbd).symm
 
-/-- Strict division monotonicity in the numerator for positive denominator `0 < c`. -/
-private theorem m97_div_lt_div_right {a b c : F} (hab : a < b) (hc : (0 : F) < c) : a / c < b / c := by
-  rw [div_eq_mul_inv a c, div_eq_mul_inv b c]; exact mul_lt_mul_of_pos_right hab (inv_pos hc)
 
-/-- Equivalence `a < b / c ↔ a * c < b` for positive denominator `0 < c`. -/
-private theorem m97_lt_div_iff_mul_lt {a b c : F} (hc : (0 : F) < c) : a < b / c ↔ a * c < b := by
-  have hc_ne : c ≠ 0 := ne_of_gt hc
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · have hm := mul_lt_mul_of_pos_right h hc
-    rw [div_mul_cancel b hc_ne] at hm
-    exact hm
-  · have hd := m97_div_lt_div_right h hc
-    rw [mul_div_cancel_right a hc_ne] at hd
-    exact hd
 
-/-- Equivalence `a / b < c ↔ a < c * b` for positive denominator `0 < b`. -/
-private theorem m97_div_lt_iff_lt_mul {a b c : F} (hb : (0 : F) < b) : a / b < c ↔ a < c * b := by
-  have hb_ne : b ≠ 0 := ne_of_gt hb
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · have hm := mul_lt_mul_of_pos_right h hb
-    rw [div_mul_cancel a hb_ne] at hm
-    exact hm
-  · have hd := m97_div_lt_div_right h hb
-    rw [mul_div_cancel_right c hb_ne] at hd
-    exact hd
 
-/-- Strict reciprocal-denominator reversal: for `0 < a` and `0 < b1 < b2`, `a / b2 < a / b1`. -/
-private theorem m97_div_lt_div_of_pos_of_lt_denom {a b1 b2 : F}
-    (ha : (0 : F) < a) (hb1 : (0 : F) < b1) (h12 : b1 < b2) : a / b2 < a / b1 := by
-  have hb2 : (0 : F) < b2 := OrderedField.lt_trans hb1 h12
-  apply lt_of_sub_pos
-  rw [m97_div_sub_div (ne_of_gt hb1) (ne_of_gt hb2), ← mul_sub a b2 b1]
-  exact div_pos (OrderedField.mul_pos ha (sub_pos_of_lt h12)) (OrderedField.mul_pos hb1 hb2)
 
-/-- Weak reciprocal-denominator reversal: for `0 ≤ a` and `0 < b1 ≤ b2`, `a / b2 ≤ a / b1`. -/
-private theorem m97_div_le_div_of_nonneg_of_le_denom {a b1 b2 : F}
-    (ha : (0 : F) ≤ a) (hb1 : (0 : F) < b1) (h12 : b1 ≤ b2) : a / b2 ≤ a / b1 := by
-  have hb2 : (0 : F) < b2 := by
-    cases (le_iff_lt_or_eq b1 b2).mp h12 with
-    | inl hlt => exact OrderedField.lt_trans hb1 hlt
-    | inr heq => rw [← heq]; exact hb1
-  apply hyst_sub_nonneg_iff.mp
-  rw [m97_div_sub_div (ne_of_gt hb1) (ne_of_gt hb2), ← mul_sub a b2 b1]
-  exact m97_div_nonneg (mul_nonneg ha (hyst_sub_nonneg_iff.mpr h12)) (OrderedField.mul_pos hb1 hb2)
 
 /-! ### Part II: 5-Branch Wheatstone Diamond Nodal Solution, Schur Complement, & Rayleigh Baseline -/
 
@@ -357,9 +304,9 @@ theorem invented_m97_rayleigh_two_terminal_linear_bridge_monotonicity_baseline
   have h_le : m97_wheatstoneDrivingConductance w_0 ≤ m97_wheatstoneDrivingConductance w_m := by
     apply hyst_sub_nonneg_iff.mp
     rw [h_schur_m, h_open_eq, h_g0_eq, add_comm (m97_wheatstoneOpenConductance w_0) _, add_sub_cancel]
-    exact m97_div_nonneg (mul_nonneg hm (sq_nonneg _)) (OrderedField.mul_pos hdet_pos hd0_pos)
+    exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (mul_nonneg hm (sq_nonneg _)) (OrderedField.mul_pos hdet_pos hd0_pos)
   refine ⟨h_g0_pos, h_le,
-    m97_div_le_div_of_nonneg_of_le_denom (le_of_lt OrderedField.zero_lt_one) h_g0_pos h_le, ?_⟩
+    _root_.AxiomaticCircuits.shared_654_p188e_div_le_div_of_nonneg_of_le (le_of_lt OrderedField.zero_lt_one) h_g0_pos h_le, ?_⟩
   intro hGm_pos hne
   have h_diff_sq_ne : G_a * G_a - G_b * G_b ≠ 0 := by
     have h_fac : G_a * G_a - G_b * G_b = (G_a - G_b) * (G_a + G_b) := by
@@ -375,7 +322,7 @@ theorem invented_m97_rayleigh_two_terminal_linear_bridge_monotonicity_baseline
     rw [h_schur_m, h_open_eq, h_g0_eq, add_comm (m97_wheatstoneOpenConductance w_0) _, add_sub_cancel]
     exact div_pos (OrderedField.mul_pos hGm_pos (sq_pos_of_ne_zero h_diff_sq_ne))
       (OrderedField.mul_pos hdet_pos hd0_pos)
-  exact ⟨h_lt, m97_div_lt_div_of_pos_of_lt_denom OrderedField.zero_lt_one h_g0_pos h_lt⟩
+  exact ⟨h_lt, _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left OrderedField.zero_lt_one h_g0_pos h_lt⟩
 
 /-- **Flagship 2 (`invented_m97_wheatstone_bridge_exact_cross_product_nullity_iff`)**:
     For ANY 5-branch Wheatstone diamond `(G_1..G_4 > 0, G_m > 0)` driven by `V_in ≠ 0`:
@@ -492,14 +439,14 @@ theorem m97_braess_bridged_all_five_currents_strictly_pos {R V_z I_tot : F}
   have hRI2_pos : (0 : F) < (R * I_tot) / 2 := div_pos (OrderedField.mul_pos hR hI) two_pos
   have hi_R : (0 : F) < V_z / R := div_pos (OrderedField.lt_trans hRI2_pos h_low) hR
   have h_vz_lt_I : V_z / R < I_tot := by
-    apply (m97_div_lt_iff_lt_mul hR).mpr
+    apply (_root_.AxiomaticCircuits.shared_992_div_lt_iff_of_pos hR).mpr
     rw [mul_comm I_tot R]
     exact h_high
   have hi_Z : (0 : F) < I_tot - V_z / R := sub_pos_of_lt h_vz_lt_I
   have h_I_lt_2vz : I_tot < 2 * (V_z / R) := by
     have hm := mul_lt_mul_of_pos_left h_low two_pos
     rw [mul_comm 2 ((R * I_tot) / 2), div_mul_cancel _ two_ne_zero] at hm
-    have hd := m97_div_lt_div_right hm hR
+    have hd := _root_.AxiomaticCircuits.ord_div_lt_div_right hm hR
     rw [mul_comm R I_tot, mul_div_cancel_right I_tot (ne_of_gt hR),
         div_eq_mul_inv (2 * V_z) R, mul_assoc 2 V_z (inv R), ← div_eq_mul_inv V_z R] at hd
     exact hd
@@ -617,7 +564,7 @@ theorem invented_m97_braess_maximum_fractional_voltage_and_power_penalty_bound
     rw [div_mul_cancel _ hPcut_ne, hbr_p, hcut_p,
         ← mul_assoc (sb.v_Top / sc.v_Top) sc.v_Top I_tot, div_mul_cancel _ hVcut_ne]
   have h_gt1 : (1 : F) < sb.v_Top / sc.v_Top := by
-    apply (m97_lt_div_iff_mul_lt hVcut_pos).mpr; rw [one_mul]; exact hpar.2.2.2.2.1
+    apply (_root_.AxiomaticCircuits.shared_319_lt_div_iff_of_pos hVcut_pos).mpr; rw [one_mul]; exact hpar.2.2.2.2.1
   have h4_eq : (4 : F) = 2 * 2 := by
     calc (4 : F) = 1 * (1 + 1) + 1 * (1 + 1) := by rw [one_mul]; rfl
       _ = (1 + 1) * (1 + 1) := (add_mul 1 1 (1 + 1)).symm
@@ -778,7 +725,7 @@ theorem m97_wheatstone_skew_bridge_target_arm_current_drop
     apply lt_of_sub_pos
     rw [hvB_0, hvB_m, sub_eq_add_neg (G_3 * V_in), neg_add, ← add_assoc, add_neg_cancel, zero_add]
     exact h_neg_im_pos
-  have hd := m97_div_lt_div_right h_mul_lt hsR_pos
+  have hd := _root_.AxiomaticCircuits.ord_div_lt_div_right h_mul_lt hsR_pos
   rw [mul_comm (G_3 + G_4) (m97_wheatstoneNodeB w_m V_in), mul_div_cancel_right _ (ne_of_gt hsR_pos),
       mul_comm (G_3 + G_4) (m97_wheatstoneNodeB w_0 V_in),
       mul_div_cancel_right _ (ne_of_gt hsR_pos)] at hd
@@ -817,7 +764,7 @@ theorem invented_m97_purely_linear_transfer_current_braess_paradox
     rw [h_sub]; exact OrderedField.mul_pos (OrderedField.mul_pos hRs hRt) hGn
   have hIt_lt : m97_linearDividerTargetCurrent V_s R_s R_target G_base G_new <
       m97_linearDividerTargetCurrent V_s R_s R_target G_base 0 :=
-    m97_div_lt_div_of_pos_of_lt_denom hVs hD0_pos hD_lt
+    _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left hVs hD0_pos hD_lt
   have hIt1_pos : (0 : F) < m97_linearDividerTargetCurrent V_s R_s R_target G_base G_new :=
     div_pos hVs (OrderedField.lt_trans hD0_pos hD_lt)
   have hIt0_pos : (0 : F) < m97_linearDividerTargetCurrent V_s R_s R_target G_base 0 :=
@@ -830,7 +777,7 @@ theorem invented_m97_purely_linear_transfer_current_braess_paradox
   have hIs_lt : m97_linearDividerSourceCurrent V_s R_s R_target G_base 0 <
       m97_linearDividerSourceCurrent V_s R_s R_target G_base G_new := by
     unfold m97_linearDividerSourceCurrent
-    refine m97_div_lt_div_right ?_ hRs
+    refine _root_.AxiomaticCircuits.ord_div_lt_div_right ?_ hRs
     rw [hkcl0.1, hkcl1.1]; apply lt_of_sub_pos
     rw [sub_eq_add_neg (V_s - _) (V_s - _), neg_sub, add_comm (V_s - _) _, sub_add_sub_cancel _ V_s _]
     exact sub_pos_of_lt (mul_lt_mul_of_pos_left hIt_lt hRt)
@@ -1203,10 +1150,10 @@ theorem invented_m97_blumlein_symmetric_lattice_allpass_constant_impedance_topol
 
 /-! ### Part VII: Carey Foster & Maxwell–Wien AC/DC Bridge Duality, Bridged-T Synthesis, & Witness -/
 
-/-- Minimal zero-axiom complex AC impedance / admittance phasor `re + j im` over `OrderedField F`. -/
-structure m97_ComplexPhasor (F : Type u) where
-  re : F
-  im : F
+/-- Minimal zero-axiom complex AC impedance / admittance phasor `re + j im`,
+    unified onto `ComplexExt F`. -/
+abbrev m97_ComplexPhasor (F : Type u) : Type u := ComplexExt F
+
 
 /-- Complex multiplication `(a + j b) * (c + j d) = (a c - b d) + j (a d + b c)`. -/
 def m97_cMul (z w : m97_ComplexPhasor F) : m97_ComplexPhasor F :=
@@ -1310,8 +1257,8 @@ theorem invented_m97_carey_foster_and_maxwell_wien_ac_dc_topological_bridge_dual
     rw [h_rhs_eval omega]; unfold m97_maxwellUnknownCoilZ
     constructor
     · intro heq
-      have hre : R_x = (R_1 * R_4) / R_s := congrArg m97_ComplexPhasor.re heq
-      have him : omega * L_x = (R_1 * R_4) * (omega * C_s) := congrArg m97_ComplexPhasor.im heq
+      have hre : R_x = (R_1 * R_4) / R_s := congrArg ComplexExt.re heq
+      have him : omega * L_x = (R_1 * R_4) * (omega * C_s) := congrArg ComplexExt.im heq
       have hL : L_x = (R_1 * R_4) * C_s := by
         apply eq_of_mul_right_cancel homega
         calc L_x * omega = omega * L_x := mul_comm L_x omega
@@ -1568,14 +1515,6 @@ theorem m98_finSum_const : ∀ (n : Nat) (c : F),
     show finSum n (fun _ => c) + c = (m98_natToF n + 1) * c
     rw [m98_finSum_const n c, add_mul, one_mul]
 
-/-- **Theorem 98.7 (`m98_finSum_mul_right`)**: Right-distributivity of scalar multiplication across `finSum n`. -/
-private theorem m98_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
-    finSum n f * c = finSum n (fun i => f i * c)
-  | 0, _, c => zero_mul c
-  | n + 1, f, c => by
-    show (finSum n (fun i => f (castSuccFin i)) + f (lastFin n)) * c =
-         finSum n (fun i => f (castSuccFin i) * c) + f (lastFin n) * c
-    rw [add_mul, m98_finSum_mul_right n]
 
 /-- **Theorem 98.8 (`m98_ite_one_mul`)**: Constructive zero-axiom Kronecker left-indicator collapse
     `(if p then 1 else 0) * x = if p then x else 0` and `(-(if p then 1 else 0)) * x = if p then -x else 0`. -/
@@ -1592,41 +1531,8 @@ theorem m98_ite_one_mul (p : Prop) [inst : Decidable p] (x : F) :
     show (-(1 : F)) * x = -x
     rw [neg_mul, one_mul]
 
-/-- **Theorem 98.9 (`m98_finSum_eq_zero_of_nonneg`)**:
-    Constructive zero-sum vanishing lemma: if `∀ i, 0 ≤ f i` and `finSum n f = 0`, then `∀ i, f i = 0`
-    (zero `Classical.choice`). -/
-private theorem m98_finSum_eq_zero_of_nonneg {n : Nat} {f : Fin n → F}
-    (hf : ∀ i : Fin n, (0 : F) ≤ f i) (hsum : finSum n f = 0) :
-    ∀ i : Fin n, f i = 0 := by
-  intro i
-  cases (le_iff_lt_or_eq 0 (f i)).mp (hf i) with
-  | inl hpos =>
-    have hsum_pos : (0 : F) < finSum n f := finSum_pos_of_pos_at n f hf i hpos
-    rw [hsum] at hsum_pos
-    exact False.elim (OrderedField.lt_irrefl 0 hsum_pos)
-  | inr heq => exact heq.symm
 
-/-- **Theorem 98.10 (`m98_one_div_div`)**: Reciprocal quotient identity `1 / (a / b) = b / a` for `a ≠ 0, b ≠ 0`. -/
-private theorem m98_one_div_div {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (1 : F) / (a / b) = b / a := by
-  have hinv_b : inv b ≠ 0 := by
-    intro h0
-    have h1 : (1 : F) = 0 := by rw [← inv_mul_cancel hb, h0, zero_mul]
-    exact ne_of_gt OrderedField.zero_lt_one h1
-  have hab_ne : a / b ≠ 0 := by
-    rw [div_eq_mul_inv]
-    exact mul_ne_zero ha hinv_b
-  apply eq_of_mul_right_cancel hab_ne
-  rw [div_mul_cancel 1 hab_ne]
-  apply eq_of_mul_right_cancel hb
-  rw [one_mul, mul_assoc (b / a) (a / b) b, div_mul_cancel a hb, div_mul_cancel b ha]
 
-/-- **Theorem 98.11 (`m98_div_cancel_common_right`)**: Common-factor cancellation `(a * k) / (b * k) = a / b`. -/
-private theorem m98_div_cancel_common_right (a : F) {b k : F} (hb : b ≠ 0) (hk : k ≠ 0) :
-    (a * k) / (b * k) = a / b := by
-  have hbk : b * k ≠ 0 := mul_ne_zero hb hk
-  apply eq_of_mul_right_cancel hbk
-  rw [div_mul_cancel (a * k) hbk, ← mul_assoc (a / b) b k, div_mul_cancel a hb]
 
 
 /-! ### Part 2: Cut-Space (`im d⁰`), Cycle-Space (`ker ∂₁`), & Universal Tellegen Orthogonality -/
@@ -1646,73 +1552,14 @@ theorem m98_coboundary_add {V E : Nat} (G : CircuitGraph V E)
   unfold coboundary
   exact (sub_add_sub_comm (phi (G.src e)) (phi (G.dst e)) (psi (G.src e)) (psi (G.dst e))).symm
 
-/-- **Theorem 98.13 (`m98_coboundary_sub`)**: Difference linearity `d⁰(phi - psi) = d⁰ phi - d⁰ psi`. -/
-private theorem m98_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
-    (phi psi : Fin V → F) (e : Fin E) :
-    coboundary G (fun w => phi w - psi w) e = coboundary G phi e - coboundary G psi e := by
-  unfold coboundary
-  have h_lhs :
-      (phi (G.src e) - psi (G.src e)) - (phi (G.dst e) - psi (G.dst e)) =
-      (phi (G.src e) + (-phi (G.dst e))) + ((-psi (G.src e)) + psi (G.dst e)) := by
-    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg]
-    exact add_add_add_comm _ _ _ _
-  have h_rhs :
-      (phi (G.src e) - phi (G.dst e)) - (psi (G.src e) - psi (G.dst e)) =
-      (phi (G.src e) + (-phi (G.dst e))) + ((-psi (G.src e)) + psi (G.dst e)) := by
-    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg]
-  exact h_lhs.trans h_rhs.symm
 
+omit [OrderedField F] in
 /-- **Theorem 98.14 (`m98_coboundary_const_zero`)**: Constant datum potential lies in `ker d⁰`. -/
-theorem m98_coboundary_const_zero {V E : Nat} (G : CircuitGraph V E) (c : F) (e : Fin E) :
+theorem m98_coboundary_const_zero [NonOrderedField F] {V E : Nat} (G : CircuitGraph V E) (c : F) (e : Fin E) :
     coboundary G (fun _ => c) e = 0 :=
   sub_self c
 
-/-- **Theorem 98.15 (`m98_divergence_add`)**: Additivity of discrete divergence `∂₁(i + j) = ∂₁ i + ∂₁ j`. -/
-private theorem m98_divergence_add {V E : Nat} (G : CircuitGraph V E)
-    (i j : Fin E → F) (w : Fin V) :
-    divergence G (fun e => i e + j e) w = divergence G i w + divergence G j w := by
-  have h_ite_add : ∀ (p : Prop) [inst : Decidable p] (a b : F),
-      (if p then a + b else 0) = (if p then a else 0) + (if p then b else 0) := by
-    intro p inst a b
-    cases inst with
-    | isFalse _ => exact (add_zero 0).symm
-    | isTrue _ => rfl
-  unfold divergence
-  rw [← finSum_add]
-  apply finSum_congr
-  intro e
-  rw [h_ite_add (G.src e = w) (i e) (j e), h_ite_add (G.dst e = w) (i e) (j e)]
-  exact (sub_add_sub_comm _ _ _ _).symm
 
-/-- **Theorem 98.16 (`m98_divergence_sub`)**: Difference linearity `∂₁(i - j) = ∂₁ i - ∂₁ j`. -/
-private theorem m98_divergence_sub {V E : Nat} (G : CircuitGraph V E)
-    (i j : Fin E → F) (w : Fin V) :
-    divergence G (fun e => i e - j e) w = divergence G i w - divergence G j w := by
-  have h_ite_sub : ∀ (p : Prop) [inst : Decidable p] (a b : F),
-      (if p then a - b else 0) = (if p then a else 0) - (if p then b else 0) := by
-    intro p inst a b
-    cases inst with
-    | isFalse _ => exact (sub_zero 0).symm
-    | isTrue _ => rfl
-  unfold divergence
-  rw [← finSum_sub]
-  apply finSum_congr
-  intro e
-  rw [h_ite_sub (G.src e = w) (i e) (j e), h_ite_sub (G.dst e = w) (i e) (j e)]
-  have h_lhs :
-      ((if G.src e = w then i e else 0) - (if G.src e = w then j e else 0)) -
-      ((if G.dst e = w then i e else 0) - (if G.dst e = w then j e else 0)) =
-      ((if G.src e = w then i e else 0) + (-(if G.dst e = w then i e else 0))) +
-      ((-(if G.src e = w then j e else 0)) + (if G.dst e = w then j e else 0)) := by
-    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg]
-    exact add_add_add_comm _ _ _ _
-  have h_rhs :
-      ((if G.src e = w then i e else 0) - (if G.dst e = w then i e else 0)) -
-      ((if G.src e = w then j e else 0) - (if G.dst e = w then j e else 0)) =
-      ((if G.src e = w then i e else 0) + (-(if G.dst e = w then i e else 0))) +
-      ((-(if G.src e = w then j e else 0)) + (if G.dst e = w then j e else 0)) := by
-    rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg]
-  exact h_lhs.trans h_rhs.symm
 
 /-- **Flagship Theorem 98.17 (`invented_m98_cutspace_cyclespace_universal_tellegen_orthogonality`)**:
     **Universal Cut-Space / Cycle-Space Cohomological Orthogonality (`im d⁰ ⊥ ker ∂₁`)**:
@@ -1806,26 +1653,6 @@ theorem m98_weightedInner_eq_dot_flux {E : Nat} (g x y : Fin E → F) :
   intro e
   rw [← mul_assoc (g e) (x e) (y e), mul_comm (g e) (x e), mul_assoc (x e) (g e) (y e)]
 
-/-- **Theorem 98.21 (`m98_sq_eq_zero_iff`)**: Constructive `sq x = 0 ↔ x = 0` (zero `Classical.choice`). -/
-private theorem m98_sq_eq_zero_iff (x : F) : sq x = 0 ↔ x = 0 := by
-  constructor
-  · intro hsq
-    cases OrderedField.lt_trichotomy x 0 with
-    | inl hlt =>
-      have hne : x ≠ 0 := fun h => OrderedField.lt_irrefl 0 (h ▸ hlt)
-      have hpos : (0 : F) < sq x := sq_pos_of_ne_zero hne
-      rw [hsq] at hpos
-      exact False.elim (OrderedField.lt_irrefl 0 hpos)
-    | inr hrest =>
-      cases hrest with
-      | inl heq => exact heq
-      | inr hgt =>
-        have hpos : (0 : F) < sq x := sq_pos_of_ne_zero (ne_of_gt hgt)
-        rw [hsq] at hpos
-        exact False.elim (OrderedField.lt_irrefl 0 hpos)
-  · intro hx
-    unfold sq
-    rw [hx, mul_zero]
 
 /-- **Theorem 98.22 (`m98_weightedNormSq_nonneg_and_zero_iff`)**:
     Positive-definiteness of `‖x‖_g^2` when `∀ e, 0 < g e`: `0 ≤ ‖x‖_g^2` and `‖x‖_g^2 = 0 ↔ ∀ e, x e = 0`. -/
@@ -1838,13 +1665,13 @@ theorem m98_weightedNormSq_nonneg_and_zero_iff {E : Nat} {g : Fin E → F}
   refine ⟨finSum_nonneg E _ hterm_nn, ?_⟩
   constructor
   · intro hzero e
-    have hge_zero : g e * (x e * x e) = 0 := m98_finSum_eq_zero_of_nonneg hterm_nn hzero e
+    have hge_zero : g e * (x e * x e) = 0 := _root_.AxiomaticCircuits.shared_98_finSum_eq_zero_of_nonneg hterm_nn hzero e
     have hsq_zero : sq (x e) = 0 := by
       unfold sq
       apply eq_of_mul_right_cancel (ne_of_gt (hg e))
       rw [zero_mul, mul_comm (x e * x e) (g e)]
       exact hge_zero
-    exact (m98_sq_eq_zero_iff (x e)).mp hsq_zero
+    exact ((fun {_dx0} [_dx1 : _] _dx2 => @_root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff _dx0 _dx1 _dx2) (x e)).mp hsq_zero
   · intro hx0
     unfold m98_weightedNormSq m98_weightedInner
     calc finSum E (fun e => g e * (x e * x e))
@@ -1926,7 +1753,7 @@ theorem invented_m98_weighted_hodge_helmholtz_unique_orthogonal_decomposition
       (hd1 e).symm.trans (hd2 e)
     calc coboundary G dphi e + dr e
       _ = (coboundary G phi_1 e - coboundary G phi_2 e) + (r_1 e - r_2 e) := by
-          rw [m98_coboundary_sub]
+          rw [_root_.AxiomaticCircuits.shared_795_coboundary_sub]
       _ = (coboundary G phi_1 e + r_1 e) - (coboundary G phi_2 e + r_2 e) :=
           sub_add_sub_comm _ _ _ _
       _ = 0 := sub_eq_zero_iff.mpr heq
@@ -1941,7 +1768,7 @@ theorem invented_m98_weighted_hodge_helmholtz_unique_orthogonal_decomposition
              (if G.src e = w then g e * r_1 e - g e * r_2 e else 0) -
              (if G.dst e = w then g e * r_1 e - g e * r_2 e else 0)
         rw [mul_sub])
-    rw [h_flux_sub, m98_divergence_sub, hdiv1 w, hdiv2 w, sub_self]
+    rw [h_flux_sub, _root_.AxiomaticCircuits.shared_100_divergence_sub, hdiv1 w, hdiv2 w, sub_self]
   have h_orth_d : m98_weightedInner g (coboundary G dphi) dr = 0 := by
     rw [m98_weightedInner_eq_dot_flux]
     exact invented_m98_cutspace_cyclespace_universal_tellegen_orthogonality
@@ -1966,7 +1793,7 @@ theorem invented_m98_weighted_hodge_helmholtz_unique_orthogonal_decomposition
   have hdr_zero := ((m98_weightedNormSq_nonneg_and_zero_iff hg dr).2).mp h_n2_zero
   refine ⟨fun e => ?_, fun e => sub_eq_zero_iff.mp (hdr_zero e)⟩
   have hsub := hdphi_zero e
-  rw [m98_coboundary_sub] at hsub
+  rw [_root_.AxiomaticCircuits.shared_795_coboundary_sub] at hsub
   exact sub_eq_zero_iff.mp hsub
 
 /-- **Flagship Theorem 98.25 (`invented_m98_dual_thomson_dirichlet_variational_saddle_equality`)**:
@@ -2026,7 +1853,7 @@ theorem invented_m98_dual_thomson_dirichlet_variational_saddle_equality
         finSum_congr (fun e => by
           have he : coboundary G psi e = coboundary G phi e + coboundary G dpsi e := by
             show coboundary G psi e = coboundary G phi e + coboundary G (fun v => psi v - phi v) e
-            rw [m98_coboundary_sub, add_comm (coboundary G phi e), sub_add_cancel]
+            rw [_root_.AxiomaticCircuits.shared_795_coboundary_sub, add_comm (coboundary G phi e), sub_add_cancel]
           rw [he])
       rw [h_congr]
       exact m98_weightedNormSq_add_pythagorean g (coboundary G phi) (coboundary G dpsi) h_orth
@@ -2041,7 +1868,7 @@ theorem invented_m98_dual_thomson_dirichlet_variational_saddle_equality
         apply add_left_cancel (a := m98_weightedNormSq g (coboundary G phi))
         rw [add_zero, ← h_split, heq]
       have hd0 := ((m98_weightedNormSq_nonneg_and_zero_iff hg (coboundary G dpsi)).2).mp h_rem_zero e
-      rw [m98_coboundary_sub] at hd0
+      rw [_root_.AxiomaticCircuits.shared_795_coboundary_sub] at hd0
       exact sub_eq_zero_iff.mp hd0
     · intro heq_e
       exact finSum_congr (fun e => by rw [heq_e e])
@@ -2055,7 +1882,7 @@ theorem invented_m98_dual_thomson_dirichlet_variational_saddle_equality
     have h_j_div : ∀ v : Fin V, divergence G j_cyc v = 0 := by
       intro v
       show divergence G (fun e => i e - m98_ohmicCurrent g G phi e) v = 0
-      rw [m98_divergence_sub, h_kcl_i v, h_kcl_eq v, sub_self]
+      rw [_root_.AxiomaticCircuits.shared_100_divergence_sub, h_kcl_i v, h_kcl_eq v, sub_self]
     have h_orth_i :
         m98_weightedInner (fun e => inv (g e)) (m98_ohmicCurrent g G phi) j_cyc = 0 := by
       unfold m98_weightedInner m98_ohmicCurrent
@@ -2221,7 +2048,7 @@ theorem m98_groundedLaplacian_quadratic_form {n E : Nat}
     let S : F := finSum n (fun j => B e j * phi_red j)
     calc g e * (finSum n (fun i => B e i * phi_red i) * S)
       _ = g e * finSum n (fun i => (B e i * phi_red i) * S) := by
-          rw [m98_finSum_mul_right n (fun i => B e i * phi_red i) S]
+          rw [_root_.AxiomaticCircuits.shared_166_finSum_mul n (fun i => B e i * phi_red i) S]
       _ = finSum n (fun i => g e * ((B e i * phi_red i) * S)) := mul_finSum n (g e) _
       _ = finSum n (fun i => finSum n (fun j => g e * ((B e i * phi_red i) * (B e j * phi_red j)))) := by
           apply finSum_congr
@@ -2237,7 +2064,7 @@ theorem m98_groundedLaplacian_quadratic_form {n E : Nat}
         rw [mul_finSum]
         apply finSum_congr
         intro j
-        rw [m98_finSum_mul_right, mul_finSum]
+        rw [_root_.AxiomaticCircuits.shared_166_finSum_mul, mul_finSum]
         apply finSum_congr
         intro e
         rw [mul_assoc (g e) (B e i) (B e j),
@@ -2309,7 +2136,7 @@ theorem invented_m98_fosters_first_topological_theorem_general_grounded_green_tr
         apply finSum_congr
         intro i
         unfold m98_groundedLaplacian
-        exact (m98_finSum_mul_right E (fun e => g e * B e j * B e i) (R_green i j)).symm
+        exact (_root_.AxiomaticCircuits.shared_166_finSum_mul E (fun e => g e * B e j * B e i) (R_green i j)).symm
     _ = finSum n (fun j => finSum n (fun k =>
           if j = k then finSum n (fun i => m98_groundedLaplacian B g j i * R_green i k) else 0)) :=
         finSum_congr (fun j => (finSum_ite_eq n j
@@ -2360,7 +2187,7 @@ theorem m98_k3_effective_resistance_spanning_tree_ratio
     apply eq_of_mul_right_cancel hs12_ne
     rw [add_mul, div_mul_cancel _ hs12_ne, div_mul_cancel _ hs12_ne, mul_add g_direct g_s1 g_s2]
   rw [h_denom]
-  exact m98_one_div_div hD_ne hs12_ne
+  exact _root_.AxiomaticCircuits.shared_586_one_div_div hD_ne hs12_ne
 
 /-- **Flagship Theorem 98.31 (`invented_m98_foster_theorem_arbitrary_conductance_triangle_k3_exact_two`)**:
     **Explicit Zero-Matrix-Inversion Verification of Foster's Theorem on Arbitrary `K_3` (`V = 3, E = 3`)**:
@@ -2450,7 +2277,7 @@ theorem invented_m98_foster_theorem_arbitrary_tree_topology_bridge_edge_unity
     unfold m98_groundedLaplacian
     calc finSum n (fun j => finSum n (fun e => g e * B e i * B e j) * R_green j k)
       _ = finSum n (fun j => finSum n (fun e => (g e * B e i * B e j) * R_green j k)) :=
-          finSum_congr (fun j => m98_finSum_mul_right n _ (R_green j k))
+          finSum_congr (fun j => _root_.AxiomaticCircuits.shared_166_finSum_mul n _ (R_green j k))
       _ = finSum n (fun e => finSum n (fun j => (g e * B e i * B e j) * R_green j k)) :=
           finSum_comm n n _
       _ = finSum n (fun e => (g e * B e i) * finSum n (fun j => B e j * R_green j k)) := by
@@ -2470,7 +2297,7 @@ theorem invented_m98_foster_theorem_arbitrary_tree_topology_bridge_edge_unity
               _ = finSum n (fun c => finSum n (fun j => (B e j * B_inv j c) * ((1 / g c) * B_inv k c))) :=
                   finSum_comm n n _
               _ = finSum n (fun c => (if e = c then (1 : F) else 0) * ((1 / g c) * B_inv k c)) :=
-                  finSum_congr (fun c => by rw [← m98_finSum_mul_right, h_right_inv e c])
+                  finSum_congr (fun c => by rw [← _root_.AxiomaticCircuits.shared_166_finSum_mul, h_right_inv e c])
               _ = finSum n (fun c => if e = c then (1 / g c) * B_inv k c else 0) :=
                   finSum_congr (fun c => (m98_ite_one_mul (e = c) ((1 / g c) * B_inv k c)).1)
               _ = (1 / g e) * B_inv k e := finSum_ite_eq n e _
@@ -2499,7 +2326,7 @@ theorem invented_m98_foster_theorem_arbitrary_tree_topology_bridge_edge_unity
       calc finSum n (fun j => finSum n (fun c => B_inv i c * ((1 / g c) * B_inv j c)) * B e j)
         _ = finSum n (fun j => finSum n (fun c => (B_inv i c * (1 / g c)) * (B e j * B_inv j c))) :=
             finSum_congr (fun j => by
-              rw [m98_finSum_mul_right]
+              rw [_root_.AxiomaticCircuits.shared_166_finSum_mul]
               exact finSum_congr (fun c => by
                 rw [← mul_assoc (B_inv i c) (1 / g c) (B_inv j c),
                     mul_assoc (B_inv i c * (1 / g c)) (B_inv j c) (B e j),
@@ -2515,7 +2342,7 @@ theorem invented_m98_foster_theorem_arbitrary_tree_topology_bridge_edge_unity
       _ = finSum n (fun i => (B e i * B_inv i e) * (1 / g e)) :=
           finSum_congr (fun i => by rw [h_j_sum i, mul_assoc])
       _ = finSum n (fun i => B e i * B_inv i e) * (1 / g e) :=
-          (m98_finSum_mul_right n _ (1 / g e)).symm
+          (_root_.AxiomaticCircuits.shared_166_finSum_mul n _ (1 / g e)).symm
       _ = 1 / g e := by rw [h_right_inv e e, if_pos rfl, one_mul]
   have h_unit : ∀ e : Fin n, g e * m98_effectiveResistance B R_green e = 1 :=
     fun e => by rw [h_reff e]; exact mul_div_cancel_left 1 (ne_of_gt (hg e))
@@ -2662,7 +2489,7 @@ theorem m98_tree_cotree_partitioned_tellegen_orthogonality
       finSum r (fun t => finSum m (fun l => (P.F_loop t l * v_T t) * i_L l)) := by
     calc finSum m (fun l => v_L l * i_L l)
       _ = finSum m (fun l => finSum r (fun t => (P.F_loop t l * v_T t) * i_L l)) :=
-          finSum_congr (fun l => by rw [h_kvl_link l, m98_finSum_mul_right])
+          finSum_congr (fun l => by rw [h_kvl_link l, _root_.AxiomaticCircuits.shared_166_finSum_mul])
       _ = finSum r (fun t => finSum m (fun l => (P.F_loop t l * v_T t) * i_L l)) :=
           finSum_comm m r _
   rw [h1, h2, neg_add_cancel]
@@ -2807,11 +2634,11 @@ theorem invented_m98_adjoint_network_topological_sensitivity_gradient_theorem
     have h_dv : ∀ e : Fin E, dv e = coboundary G dphi e := by
       intro e
       show v_pert e - v e = coboundary G (fun w => phi_pert w - phi w) e
-      rw [h_kvl_p e, h_kvl e, m98_coboundary_sub]
+      rw [h_kvl_p e, h_kvl e, _root_.AxiomaticCircuits.shared_795_coboundary_sub]
     have h_di_div : ∀ w : Fin V, divergence G di w = 0 := by
       intro w
       show divergence G (fun e => i_pert e - i e) w = 0
-      rw [m98_divergence_sub, h_kcl_p w, h_kcl w, sub_self]
+      rw [_root_.AxiomaticCircuits.shared_100_divergence_sub, h_kcl_p w, h_kcl w, sub_self]
     have h_vadj_di : dot v_adj di = 0 :=
       invented_m98_cutspace_cyclespace_universal_tellegen_orthogonality
         G phi_adj v_adj di h_kvl_adj h_di_div
@@ -2934,7 +2761,7 @@ theorem invented_m98_concrete_platonic_icosahedron_petersen_and_k3_foster_witnes
     have h13 : (m98_natToF 3 : F) = m98_natToF 1 * m98_natToF 3 := m98_natToF_mul 1 3
     have h23 : (m98_natToF 6 : F) = m98_natToF 2 * m98_natToF 3 := m98_natToF_mul 2 3
     rw [h13, h23,
-        m98_div_cancel_common_right (m98_natToF 1) (ne_of_gt hpos2) (ne_of_gt hpos3),
+        (fun {_dx0} [_dx1 : _] _dx2 {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (m98_natToF 1) (ne_of_gt hpos2) (ne_of_gt hpos3),
         hn1, hn2]
   have hcube : m98_symmetricGraphReff 8 12 (1 : F) = m98_natToF 7 / m98_natToF 12 := by
     unfold m98_symmetricGraphReff
@@ -2945,7 +2772,7 @@ theorem invented_m98_concrete_platonic_icosahedron_petersen_and_k3_foster_witnes
     have h9 : (m98_natToF 9 : F) = m98_natToF 3 * m98_natToF 3 := m98_natToF_mul 3 3
     have h15 : (m98_natToF 15 : F) = m98_natToF 5 * m98_natToF 3 := m98_natToF_mul 5 3
     rw [h9, h15]
-    exact m98_div_cancel_common_right (m98_natToF 3) (ne_of_gt hpos5) (ne_of_gt hpos3)
+    exact (fun {_dx0} [_dx1 : _] _dx2 {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (m98_natToF 3) (ne_of_gt hpos5) (ne_of_gt hpos3)
   have hicosa : m98_symmetricGraphReff 12 30 (1 : F) = m98_natToF 11 / m98_natToF 30 := by
     unfold m98_symmetricGraphReff
     rw [m98_natToF_succ_sub_one 11, mul_one]
@@ -2957,14 +2784,9 @@ end HodgeHelmholtzGraphCohomologyCutspaceCyclespaceAndFosterTraceIdentityModule
 section PlanarNonPlanarKuratowskiCircuitDualityAndSelfDualConstantResistanceModule
 
 /-! ### Part I: Constructive 2D Complex Phasor Impedance & Admittance Field (`m99_Complex F`) -/
-/-- Ordered-pair 2D complex impedance/admittance phasor `r + j x`. -/
-structure m99_Complex (F : Type u) where
-  re : F
-  im : F
-/-- **Helper Theorem 99.1 (`m99_complex_ext`)**: Componentwise extensionality for `m99_Complex F`. -/
-theorem m99_complex_ext {F : Type u} {z w : m99_Complex F}
-    (hre : z.re = w.re) (him : z.im = w.im) : z = w := by
-  cases z with | mk zr zi => cases w with | mk wr wi => dsimp only at hre him; rw [hre, him]
+/-- Ordered-pair 2D complex impedance/admittance phasor `r + j x`, unified onto `ComplexExt F`. -/
+abbrev m99_Complex (F : Type u) : Type u := ComplexExt F
+
 variable {F : Type u} [OrderedField F]
 /-- Complex zero phasor `0 + j 0`. -/
 def m99_cZero : m99_Complex F := ⟨0, 0⟩
@@ -2995,17 +2817,17 @@ def m99_cDualImpedance (R_0 : F) (z : m99_Complex F) : m99_Complex F := m99_cDiv
 /-- Parallel combination `(z · w) / (z + w)` of two complex impedances. -/
 def m99_cParallel (z w : m99_Complex F) : m99_Complex F := m99_cDiv (m99_cMul z w) (m99_cAdd z w)
 /-- **Helper Theorem 99.2 (`m99_cAdd_comm`)**: Commutativity of `m99_cAdd`. -/
-theorem m99_cAdd_comm (z w : m99_Complex F) : m99_cAdd z w = m99_cAdd w z := m99_complex_ext (add_comm z.re w.re) (add_comm z.im w.im)
+theorem m99_cAdd_comm (z w : m99_Complex F) : m99_cAdd z w = m99_cAdd w z := _root_.AxiomaticCircuits.ComplexExt.ext (add_comm z.re w.re) (add_comm z.im w.im)
 /-- **Helper Theorem 99.3 (`m99_cAdd_assoc`)**: Associativity of `m99_cAdd`. -/
 theorem m99_cAdd_assoc (a b c : m99_Complex F) :
-    m99_cAdd (m99_cAdd a b) c = m99_cAdd a (m99_cAdd b c) := m99_complex_ext (add_assoc a.re b.re c.re) (add_assoc a.im b.im c.im)
+    m99_cAdd (m99_cAdd a b) c = m99_cAdd a (m99_cAdd b c) := _root_.AxiomaticCircuits.ComplexExt.ext (add_assoc a.re b.re c.re) (add_assoc a.im b.im c.im)
 /-- **Helper Theorem 99.4 (`m99_cAdd_right_cancel`)**: Right additive cancellation in `m99_Complex F`. -/
 theorem m99_cAdd_right_cancel {a b c : m99_Complex F}
-    (h : m99_cAdd a c = m99_cAdd b c) : a = b := m99_complex_ext (add_right_cancel (congrArg m99_Complex.re h))
-                  (add_right_cancel (congrArg m99_Complex.im h))
+    (h : m99_cAdd a c = m99_cAdd b c) : a = b := _root_.AxiomaticCircuits.ComplexExt.ext (add_right_cancel (congrArg ComplexExt.re h))
+                  (add_right_cancel (congrArg ComplexExt.im h))
 /-- **Helper Theorem 99.5 (`m99_cMul_comm`)**: Commutativity of `m99_cMul`. -/
 theorem m99_cMul_comm (z w : m99_Complex F) : m99_cMul z w = m99_cMul w z := by
-  apply m99_complex_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · show z.re * w.re - z.im * w.im = w.re * z.re - w.im * z.im
     rw [mul_comm z.re w.re, mul_comm z.im w.im]
   · show z.re * w.im + z.im * w.re = w.re * z.im + w.im * z.re
@@ -3013,7 +2835,7 @@ theorem m99_cMul_comm (z w : m99_Complex F) : m99_cMul z w = m99_cMul w z := by
 /-- **Helper Theorem 99.6 (`m99_cMul_assoc`)**: Associativity of `m99_cMul`. -/
 theorem m99_cMul_assoc (a b c : m99_Complex F) :
     m99_cMul (m99_cMul a b) c = m99_cMul a (m99_cMul b c) := by
-  apply m99_complex_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · show (a.re * b.re - a.im * b.im) * c.re - (a.re * b.im + a.im * b.re) * c.im =
          a.re * (b.re * c.re - b.im * c.im) - a.im * (b.re * c.im + b.im * c.re)
     rw [sub_mul, add_mul, mul_sub, mul_add, mul_assoc a.re b.re c.re, mul_assoc a.im b.im c.re,
@@ -3038,13 +2860,13 @@ theorem m99_cMul_cAdd_and_cAdd_cMul (a b c : m99_Complex F) :
     m99_cMul a (m99_cAdd b c) = m99_cAdd (m99_cMul a b) (m99_cMul a c) ∧
     m99_cMul (m99_cAdd a b) c = m99_cAdd (m99_cMul a c) (m99_cMul b c) := by
   have h_l : m99_cMul a (m99_cAdd b c) = m99_cAdd (m99_cMul a b) (m99_cMul a c) := by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show a.re * (b.re + c.re) - a.im * (b.im + c.im) = (a.re * b.re - a.im * b.im) + (a.re * c.re - a.im * c.im)
       rw [mul_add, mul_add, sub_add_sub_comm]
     · show a.re * (b.im + c.im) + a.im * (b.re + c.re) = (a.re * b.im + a.im * b.re) + (a.re * c.im + a.im * c.re)
       rw [mul_add, mul_add, add_add_add_comm]
   have h_r : m99_cMul (m99_cAdd a b) c = m99_cAdd (m99_cMul a c) (m99_cMul b c) := by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show (a.re + b.re) * c.re - (a.im + b.im) * c.im = (a.re * c.re - a.im * c.im) + (b.re * c.re - b.im * c.im)
       rw [add_mul, add_mul, sub_add_sub_comm]
     · show (a.re + b.re) * c.im + (a.im + b.im) * c.re = (a.re * c.im + a.im * c.re) + (b.re * c.im + b.im * c.re)
@@ -3065,13 +2887,13 @@ theorem m99_cNormSq_pos_of_ne_zero {z : m99_Complex F} (hz : z ≠ m99_cZero) :
       | inr hir =>
         cases hir with
         | inr hip => exact add_pos_of_nonneg_of_pos (sq_nonneg z.re) (sq_pos_of_ne_zero (ne_of_gt hip))
-        | inl hi0 => exact False.elim (hz (m99_complex_ext h0 hi0))
+        | inl hi0 => exact False.elim (hz (_root_.AxiomaticCircuits.ComplexExt.ext h0 hi0))
 /-- **Helper Theorem 99.9 (`m99_cMul_cInv_cancel`)**: Complex multiplicative inverse and identity laws. -/
 theorem m99_cMul_cInv_cancel {z : m99_Complex F} (hz : z ≠ m99_cZero) :
     m99_cMul z (m99_cInv z) = m99_cOne ∧ (∀ u : m99_Complex F, m99_cMul u m99_cOne = u) ∧ (∀ u : m99_Complex F, m99_cMul m99_cOne u = u) := by
   have hN_ne : m99_cNormSq z ≠ 0 := ne_of_gt (m99_cNormSq_pos_of_ne_zero hz)
   have h_inv : m99_cMul z (m99_cInv z) = m99_cOne := by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show z.re * (z.re / m99_cNormSq z) - z.im * ((-z.im) / m99_cNormSq z) = 1
       apply eq_of_mul_right_cancel hN_ne
       rw [one_mul, sub_mul, mul_assoc z.re _ (m99_cNormSq z), div_mul_cancel z.re hN_ne,
@@ -3082,7 +2904,7 @@ theorem m99_cMul_cInv_cancel {z : m99_Complex F} (hz : z ≠ m99_cZero) :
       rw [zero_mul, add_mul, mul_assoc z.re _ (m99_cNormSq z), div_mul_cancel (-z.im) hN_ne,
           mul_assoc z.im _ (m99_cNormSq z), div_mul_cancel z.re hN_ne, mul_neg, mul_comm z.im z.re, neg_add_cancel]
   have h1r : ∀ u : m99_Complex F, m99_cMul u m99_cOne = u := fun u => by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show u.re * 1 - u.im * 0 = u.re; rw [mul_one, mul_zero, sub_zero]
     · show u.re * 0 + u.im * 1 = u.im; rw [mul_zero, mul_one, zero_add]
   exact ⟨h_inv, h1r, fun u => (m99_cMul_comm m99_cOne u).trans (h1r u)⟩
@@ -3195,17 +3017,17 @@ theorem invented_m99_cross_graph_cut_cycle_duality_product_law {E : Nat}
     exact h_l.trans h_r.symm
   refine ⟨⟨h_td, h_pport⟩, h_prod, fun V_c I_c hVc hIc => ?_⟩
   dsimp only
-  have hRc_ne : m99_cReal P.R_0 ≠ m99_cZero := fun hc => hR0_ne (congrArg m99_Complex.re hc)
+  have hRc_ne : m99_cReal P.R_0 ≠ m99_cZero := fun hc => hR0_ne (congrArg ComplexExt.re hc)
   have hIcd_ne : m99_cDiv V_c (m99_cReal P.R_0) ≠ m99_cZero := fun h0 => by
     have hm := congrArg (fun x => m99_cMul x (m99_cReal P.R_0)) h0; dsimp only at hm
     rw [(m99_cDiv_mul_cancel_and_right_cancel hRc_ne).1 V_c] at hm
     have hz0 : m99_cMul m99_cZero (m99_cReal P.R_0) = m99_cZero := by
-      apply m99_complex_ext
+      apply _root_.AxiomaticCircuits.ComplexExt.ext
       · show (0 : F) * P.R_0 - 0 * 0 = 0; rw [zero_mul, zero_mul, sub_self]
       · show (0 : F) * 0 + 0 * P.R_0 = 0; rw [zero_mul, zero_mul, add_zero]
     rw [hz0] at hm; exact hVc hm
   have hRc2 : m99_cMul (m99_cReal P.R_0) (m99_cReal P.R_0) = m99_cReal (sq P.R_0) := by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show P.R_0 * P.R_0 - 0 * 0 = sq P.R_0; rw [mul_zero, sub_zero]; rfl
     · show P.R_0 * 0 + 0 * P.R_0 = 0; rw [mul_zero, zero_mul, add_zero]
   apply (m99_cDiv_mul_cancel_and_right_cancel hIc).2.1
@@ -3232,19 +3054,19 @@ theorem m99_reactive_rlc_branch_duality_swap {R_0 ω R_e L_e C_e : F}
     m99_cDualImpedance R_0 (m99_cImag (-(1 / (ω * C_e)))) = m99_cImag (ω * (sq R_0 * C_e)) := by
   have hR02_pos : (0 : F) < sq R_0 := sq_pos_of_ne_zero (ne_of_gt hR0)
   have hR02_ne : sq R_0 ≠ 0 := ne_of_gt hR02_pos
-  have hRe_c : m99_cReal R_e ≠ m99_cZero := fun h => hRe (congrArg m99_Complex.re h)
+  have hRe_c : m99_cReal R_e ≠ m99_cZero := fun h => hRe (congrArg ComplexExt.re h)
   have h_res : m99_cDualImpedance R_0 (m99_cReal R_e) = m99_cReal (sq R_0 / R_e) := by
     apply (m99_cDiv_mul_cancel_and_right_cancel hRe_c).2.2
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show sq R_0 = (sq R_0 / R_e) * R_e - 0 * 0; rw [mul_zero, sub_zero, div_mul_cancel _ hRe]
     · show (0 : F) = (sq R_0 / R_e) * 0 + 0 * R_e; rw [mul_zero, zero_mul, add_zero]
-  have hLe_c : m99_cImag (ω * L_e) ≠ m99_cZero := fun h => mul_ne_zero hω hLe (congrArg m99_Complex.im h)
+  have hLe_c : m99_cImag (ω * L_e) ≠ m99_cZero := fun h => mul_ne_zero hω hLe (congrArg ComplexExt.im h)
   have h_cd : ω * (L_e / sq R_0) ≠ 0 := by
     rw [div_eq_mul_inv]
     exact mul_ne_zero hω (mul_ne_zero hLe (ne_of_gt (inv_pos hR02_pos)))
   have h_ind : m99_cDualImpedance R_0 (m99_cImag (ω * L_e)) = m99_cImag (-(1 / (ω * (L_e / sq R_0)))) := by
     apply (m99_cDiv_mul_cancel_and_right_cancel hLe_c).2.2
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show sq R_0 = 0 * 0 - (-(1 / (ω * (L_e / sq R_0)))) * (ω * L_e)
       rw [zero_mul, sub_eq_add_neg, zero_add, neg_mul, neg_neg]
       apply eq_of_mul_right_cancel h_cd
@@ -3256,13 +3078,13 @@ theorem m99_reactive_rlc_branch_duality_swap {R_0 ω R_e L_e C_e : F}
     · show (0 : F) = 0 * (ω * L_e) + _ * 0; rw [zero_mul, mul_zero, add_zero]
   have hωC_ne : ω * C_e ≠ 0 := mul_ne_zero hω hCe
   have hCe_c : m99_cImag (-(1 / (ω * C_e))) ≠ m99_cZero := fun h => by
-    have h10 : 1 / (ω * C_e) = 0 := eq_zero_of_neg_eq_zero (congrArg m99_Complex.im h)
+    have h10 : 1 / (ω * C_e) = 0 := eq_zero_of_neg_eq_zero (congrArg ComplexExt.im h)
     have hm := congrArg (fun x => x * (ω * C_e)) h10; dsimp only at hm
     rw [div_mul_cancel 1 hωC_ne, zero_mul] at hm
     exact ne_of_gt OrderedField.zero_lt_one hm
   have h_cap : m99_cDualImpedance R_0 (m99_cImag (-(1 / (ω * C_e)))) = m99_cImag (ω * (sq R_0 * C_e)) := by
     apply (m99_cDiv_mul_cancel_and_right_cancel hCe_c).2.2
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show sq R_0 = 0 * 0 - (ω * (sq R_0 * C_e)) * (-(1 / (ω * C_e)))
       rw [zero_mul, sub_eq_add_neg, zero_add, mul_neg, neg_neg, ← mul_assoc ω (sq R_0) C_e, mul_comm ω (sq R_0), mul_assoc (sq R_0) ω C_e,
           mul_assoc (sq R_0) (ω * C_e) _, mul_div_cancel_left 1 hωC_ne, mul_one]
@@ -3288,8 +3110,8 @@ theorem invented_m99_self_dual_one_port_exact_frequency_independent_constant_res
       (∀ ω : F, m99_cMul (Z_in ω) (Z_in ω) = m99_cReal (sq R_0)) → ∀ ω : F, Z_in ω = m99_cReal R_0) := by
   have h_core : ∀ (r x : F), (0 : F) ≤ r → m99_cMul ⟨r, x⟩ ⟨r, x⟩ = m99_cReal (sq R_0) → ((0 : F) < r ∧ x = 0 ∧ r = R_0) := by
     intro r x hr_nn hmul
-    have h_re : sq r - sq x = sq R_0 := congrArg m99_Complex.re hmul
-    have h_im_raw : r * x + x * r = 0 := congrArg m99_Complex.im hmul
+    have h_re : sq r - sq x = sq R_0 := congrArg ComplexExt.re hmul
+    have h_im_raw : r * x + x * r = 0 := congrArg ComplexExt.im hmul
     have h_im : r * x + r * x = 0 := by rw [mul_comm x r] at h_im_raw; exact h_im_raw
     have hr_pos : (0 : F) < r := by
       cases (le_iff_lt_or_eq 0 r).mp hr_nn with
@@ -3313,11 +3135,11 @@ theorem invented_m99_self_dual_one_port_exact_frequency_independent_constant_res
       rw [hx2, sub_zero] at h_re; exact h_re
     exact ⟨hr_pos, hx0, m99_sq_eq_sq_of_nonneg_pos hr_nn hR0 hr_sq⟩
   refine ⟨h_core R_in X_in hRin_nn h_self_dual_sq, fun Z_in h_pass h_sd ω => ?_⟩
-  have h_eta : (⟨(Z_in ω).re, (Z_in ω).im⟩ : m99_Complex F) = Z_in ω := m99_complex_ext rfl rfl
+  have h_eta : (⟨(Z_in ω).re, (Z_in ω).im⟩ : m99_Complex F) = Z_in ω := _root_.AxiomaticCircuits.ComplexExt.ext rfl rfl
   have hm : m99_cMul ⟨(Z_in ω).re, (Z_in ω).im⟩ ⟨(Z_in ω).re, (Z_in ω).im⟩ = m99_cReal (sq R_0) := by
     rw [h_eta]; exact h_sd ω
   have hc := h_core (Z_in ω).re (Z_in ω).im (h_pass ω) hm
-  exact m99_complex_ext hc.2.2 hc.2.1
+  exact _root_.AxiomaticCircuits.ComplexExt.ext hc.2.2 hc.2.1
 
 /-! ### Part III: Direct Rational Proof of 5-Branch Self-Dual Wheatstone Bridge & Zobel Bridged-T / m-Derived Equalizer -/
 /-- Exact 5-branch Wheatstone bridge numerator `z₁ z₂ (z₃ + z₄) + z₃ z₄ (z₁ + z₂) + z₅ (z₁ + z₃)(z₂ + z₄)`. -/
@@ -3345,7 +3167,7 @@ theorem m99_cDualImpedance_mul_self {R_0 : F} {z : m99_Complex F}
   have hR02_pos : (0 : F) < sq R_0 := sq_pos_of_ne_zero (ne_of_gt hR0)
   have h_ne : m99_cDualImpedance R_0 z ≠ m99_cZero := fun h0 => by
     have hm := congrArg (fun w => m99_cMul z w) h0; dsimp only at hm; rw [hp] at hm
-    have hre : sq R_0 = z.re * 0 - z.im * 0 := congrArg m99_Complex.re hm
+    have hre : sq R_0 = z.re * 0 - z.im * 0 := congrArg ComplexExt.re hm
     rw [mul_zero, mul_zero, sub_self] at hre; exact ne_of_gt hR02_pos hre
   have hN_pos : (0 : F) < m99_cNormSq z := m99_cNormSq_pos_of_ne_zero hz
   have h_re : (m99_cDualImpedance R_0 z).re = sq R_0 * (z.re / m99_cNormSq z) := by
@@ -3366,13 +3188,13 @@ theorem m99_wheatstone_bartlett_factor_nonzero {R_0 : F} {z_1 : m99_Complex F}
   have hz2 := m99_cDualImpedance_mul_self hR0 hz1
   have h_fac_ne : m99_cAdd (m99_cAdd z_1 z_2) (m99_cReal (2 * R_0)) ≠ m99_cZero := fun h0 =>
     ne_of_gt (add_pos_of_nonneg_of_pos (add_nonneg h_pass (hz2.2.2.1 h_pass))
-      (OrderedField.mul_pos two_pos hR0)) (congrArg m99_Complex.re h0)
+      (OrderedField.mul_pos two_pos hR0)) (congrArg ComplexExt.re h0)
   have h_s_pos : (0 : F) < z_1.re → m99_cAdd z_1 z_2 ≠ m99_cZero := fun hp h0 =>
-    ne_of_gt (add_pos hp (hz2.2.2.2 hp)) (congrArg m99_Complex.re h0)
+    ne_of_gt (add_pos hp (hz2.2.2.2 hp)) (congrArg ComplexExt.re h0)
   refine ⟨h_fac_ne, h_s_pos, fun hS_ne hden0 => ?_⟩
   let S := m99_cAdd z_1 z_2
   have h2R : m99_cMul (m99_cReal R_0) (m99_cAdd S S) = m99_cMul S (m99_cReal (2 * R_0)) := by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show R_0 * (S.re + S.re) - 0 * (S.im + S.im) = S.re * (2 * R_0) - S.im * 0
       rw [zero_mul, mul_zero, sub_zero, sub_zero, mul_add]
       show R_0 * S.re + R_0 * S.re = S.re * ((1 + 1) * R_0)
@@ -3387,7 +3209,7 @@ theorem m99_wheatstone_bartlett_factor_nonzero {R_0 : F} {z_1 : m99_Complex F}
     rw [h2R, ← (m99_cMul_cAdd_and_cAdd_cMul S S (m99_cReal (2 * R_0))).1]
   rw [hden_f] at hden0
   have hz0 : m99_cMul m99_cZero (m99_cAdd S (m99_cReal (2 * R_0))) = m99_cZero := by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show (0 : F) * _ - 0 * _ = 0; rw [zero_mul, zero_mul, sub_self]
     · show (0 : F) * _ + 0 * _ = 0; rw [zero_mul, zero_mul, add_zero]
   rw [← hz0] at hden0
@@ -3411,7 +3233,7 @@ theorem m99_wheatstone_five_branch_nodal_kcl_kvl_invariance
   let z_2 := m99_cDualImpedance R_0 z_1
   have hz12 : m99_cMul z_1 z_2 = m99_cMul R R := by
     rw [(m99_cDualImpedance_mul_self hR0 hz1).1]
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show sq R_0 = R_0 * R_0 - 0 * 0; rw [mul_zero, sub_zero]; rfl
     · show (0 : F) = R_0 * 0 + 0 * R_0; rw [mul_zero, zero_mul, add_zero]
   have h_eq1 : V_in = m99_cAdd (m99_cMul z_1 I_in) (m99_cMul (m99_cAdd z_1 R) i_5) := by
@@ -3448,7 +3270,7 @@ theorem m99_wheatstone_five_branch_nodal_kcl_kvl_invariance
         m99_cMul_assoc z_1 R I_in, m99_cMul_assoc R R I_in, ← (m99_cMul_cAdd_and_cAdd_cMul z_1 R (m99_cMul R I_in)).2]
   have h_fac_eq := m99_cAdd_right_cancel h_comb
   refine ⟨h_fac_eq, fun h_pass => ?_⟩
-  have hz1R_ne : m99_cAdd z_1 R ≠ m99_cZero := fun h0 => ne_of_gt (add_pos_of_nonneg_of_pos h_pass hR0) (congrArg m99_Complex.re h0)
+  have hz1R_ne : m99_cAdd z_1 R ≠ m99_cZero := fun h0 => ne_of_gt (add_pos_of_nonneg_of_pos h_pass hR0) (congrArg ComplexExt.re h0)
   have h_comm_eq := h_fac_eq
   rw [m99_cMul_comm (m99_cAdd z_1 R) V_in, m99_cMul_comm (m99_cAdd z_1 R) (m99_cMul R I_in)] at h_comm_eq
   exact (m99_cDiv_mul_cancel_and_right_cancel hz1R_ne).2.1 V_in (m99_cMul R I_in) h_comm_eq
@@ -3476,7 +3298,7 @@ theorem invented_m99_self_dual_wheatstone_five_branch_bridge_exact_verification
   let S := m99_cAdd z_1 w
   have hzw : m99_cMul z_1 w = m99_cMul R R := by
     rw [(m99_cDualImpedance_mul_self hR0 hz1).1]
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show sq R_0 = R_0 * R_0 - 0 * 0; rw [mul_zero, sub_zero]; rfl
     · show (0 : F) = R_0 * 0 + 0 * R_0; rw [mul_zero, zero_mul, add_zero]
   have hwz : m99_cMul w z_1 = m99_cMul R R := (m99_cMul_comm w z_1).trans hzw
@@ -3512,7 +3334,7 @@ theorem m99_zobel_hybrid_denominator_nonzero_all_freq {R_0 : F} (B : F) (hR0 : (
     m99_zobelBridgedTDen R_0 (m99_cImag (sq R_0 * B)) (m99_cImag B) ≠ m99_cZero := by
   intro h0
   have h_case_ne : B ≠ 0 → False := fun hB_ne => by
-    have him : (m99_zobelBridgedTDen R_0 (m99_cImag (sq R_0 * B)) (m99_cImag B)).im = 0 := congrArg m99_Complex.im h0
+    have him : (m99_zobelBridgedTDen R_0 (m99_cImag (sq R_0 * B)) (m99_cImag B)).im = 0 := congrArg ComplexExt.im h0
     unfold m99_zobelBridgedTDen m99_cAdd m99_cMul m99_cOne m99_cReal m99_cImag at him
     dsimp only at him
     repeat (first
@@ -3534,7 +3356,7 @@ theorem m99_zobel_hybrid_denominator_nonzero_all_freq {R_0 : F} (B : F) (hR0 : (
     | inr hp => exact h_case_ne (ne_of_gt hp)
     | inl hB0 =>
       rw [hB0, mul_zero] at h0
-      have hre : (m99_zobelBridgedTDen R_0 (m99_cImag 0) (m99_cImag 0)).re = 0 := congrArg m99_Complex.re h0
+      have hre : (m99_zobelBridgedTDen R_0 (m99_cImag 0) (m99_cImag 0)).re = 0 := congrArg ComplexExt.re h0
       unfold m99_zobelBridgedTDen m99_cAdd m99_cMul m99_cOne m99_cReal m99_cImag at hre
       dsimp only at hre
       repeat (first
@@ -3556,7 +3378,7 @@ theorem invented_m99_zobel_bridged_t_and_m_derived_self_dual_equalizer_invarianc
   let R := m99_cReal R_0
   have hC_ne : C ≠ 0 := ne_of_gt hC
   have hL_eq : L = sq R_0 * C := ((div_mul_cancel L hC_ne).symm).trans (congrArg (fun x => x * C) hLC)
-  have h1_ne : (m99_cOne : m99_Complex F) ≠ m99_cZero := fun h => ne_of_gt OrderedField.zero_lt_one (congrArg m99_Complex.re h)
+  have h1_ne : (m99_cOne : m99_Complex F) ≠ m99_cZero := fun h => ne_of_gt OrderedField.zero_lt_one (congrArg ComplexExt.re h)
   have h_one_r := (m99_cMul_cInv_cancel h1_ne).2.1
   have h_hyb_poly : ∀ (Za Yb : m99_Complex F), Za = m99_cMul (m99_cMul R R) Yb →
       m99_zobelBridgedTNum R_0 Za Yb = m99_cMul R (m99_zobelBridgedTDen R_0 Za Yb) := by
@@ -3581,7 +3403,7 @@ theorem invented_m99_zobel_bridged_t_and_m_derived_self_dual_equalizer_invarianc
     rw [h_mid, m99_cMul_assoc R P (m99_cAdd R Za), m99_cMul_comm P (m99_cAdd R Za), m99_cAdd_comm _ (m99_cMul R (m99_cMul (m99_cAdd R Za) P)),
         ← (m99_cMul_cAdd_and_cAdd_cMul R (m99_cMul (m99_cAdd R Za) P) _).1]
   have hZa_form : ∀ x : F, m99_cImag (sq R_0 * x) = m99_cMul (m99_cMul R R) (m99_cImag x) := fun x => by
-    apply m99_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · show (0 : F) = (R_0 * R_0 - 0 * 0) * 0 - (R_0 * 0 + 0 * R_0) * x
       rw [mul_zero, mul_zero, zero_mul, add_zero, zero_mul, sub_self]
     · show sq R_0 * x = (R_0 * R_0 - 0 * 0) * x + (R_0 * 0 + 0 * R_0) * 0
@@ -3600,7 +3422,7 @@ theorem invented_m99_zobel_bridged_t_and_m_derived_self_dual_equalizer_invarianc
   let Zb := m99_cDiv m99_cOne Yb
   have hωL : ω * L = sq R_0 * (ω * C) := by
     rw [hL_eq, ← mul_assoc ω (sq R_0) C, mul_comm ω (sq R_0), mul_assoc (sq R_0) ω C]
-  have hYb_ne : Yb ≠ m99_cZero := fun h => mul_ne_zero hω hC_ne (congrArg m99_Complex.im h)
+  have hYb_ne : Yb ≠ m99_cZero := fun h => mul_ne_zero hω hC_ne (congrArg ComplexExt.im h)
   have hZbYb : m99_cMul Zb Yb = m99_cOne := (m99_cDiv_mul_cancel_and_right_cancel hYb_ne).1 m99_cOne
   have h_ZbR_Yb : m99_cMul (m99_cAdd Zb R) Yb = m99_cAdd m99_cOne (m99_cMul R Yb) := by
     rw [(m99_cMul_cAdd_and_cAdd_cMul Zb R Yb).2, hZbYb]
@@ -3625,7 +3447,7 @@ theorem invented_m99_zobel_bridged_t_and_m_derived_self_dual_equalizer_invarianc
   have hD5_ne : m99_wheatstone5Den R Za Zb R R ≠ m99_cZero := fun h0 => by
     have hm : m99_cMul m99_cZero Yb = m99_zobelBridgedTDen R_0 Za Yb := by rw [← h0]; exact hD5_Yb
     have hz0 : m99_cMul m99_cZero Yb = m99_cZero := by
-      apply m99_complex_ext
+      apply _root_.AxiomaticCircuits.ComplexExt.ext
       · show (0 : F) * 0 - 0 * (ω * C) = 0; rw [zero_mul, zero_mul, sub_self]
       · show (0 : F) * (ω * C) + 0 * 0 = 0; rw [zero_mul, zero_mul, add_zero]
     rw [hz0] at hm; exact hD_hyb_ne hm.symm
@@ -4041,14 +3863,14 @@ theorem m99_natFinSum_lower_bound_const (n d : Nat) :
     graphic dual `G^\star` (`V^\star = 5, E^\star = 9`) to obey `deg(v^\star) ≥ 4` for all `5` vertices,
     yielding `20 = 5 * 4 ≤ ∑ deg = 2 * 9 = 18` — proving **`K₃,₃` has NO transformerless graphic dual**! -/
 theorem invented_m99_whitney_algebraic_graphic_dual_impossibility_for_k33_cut_cycle :
-    (6 - 1 = 5 ∧ 9 - (6 - 1) = 4 ∧ 5 * 4 = 20 ∧ 2 * 9 = 18 ∧ ¬ (20 ≤ 18)) ∧
+    (9 - (6 - 1) = 4 ∧ 5 * 4 = 20 ∧ ¬ (20 ≤ 2 * 9)) ∧
     (∀ G_star : CircuitGraph 5 9, (∀ v_star : Fin 5, 4 ≤ m99_vertexDegree G_star v_star) → False) ∧
     (m99_WhitneyGraphicDualCandidate 9 4 4 → False) := by
-  have hno : ¬ (20 ≤ 18) := fun h => nomatch h
+  have hno : ¬ (20 ≤ 2 * 9) := fun h => nomatch h
   have h59 : ∀ G_star : CircuitGraph 5 9, (∀ v_star : Fin 5, 4 ≤ m99_vertexDegree G_star v_star) → False := fun G_star hdeg => by
     have hl := m99_natFinSum_lower_bound_const 5 4 (m99_vertexDegree G_star) hdeg
     rw [m99_circuit_graph_handshaking_theorem G_star] at hl; exact hno hl
-  refine ⟨⟨rfl, rfl, rfl, rfl, hno⟩, h59, fun cand => ?_⟩
+  refine ⟨⟨rfl, rfl, hno⟩, h59, fun cand => ?_⟩
   have hl := m99_natFinSum_lower_bound_const cand.V_dual 4 (m99_vertexDegree cand.G_dual) cand.h_cut_girth
   rw [m99_circuit_graph_handshaking_theorem cand.G_dual, cand.h_rank_eq, cand.h_edge_eq] at hl
   exact hno hl
@@ -4057,14 +3879,14 @@ theorem invented_m99_whitney_algebraic_graphic_dual_impossibility_for_k33_cut_cy
     graphic dual `G^\star` (`V^\star = 7, E^\star = 10`) to obey `deg(v^\star) ≥ 3` for all `7` vertices,
     yielding `21 = 7 * 3 ≤ ∑ deg = 2 * 10 = 20` — proving **`K₅` has NO transformerless graphic dual**! -/
 theorem invented_m99_whitney_algebraic_graphic_dual_impossibility_for_k5_cut_cycle :
-    (5 - 1 = 4 ∧ 10 - (5 - 1) = 6 ∧ 7 * 3 = 21 ∧ 2 * 10 = 20 ∧ ¬ (21 ≤ 20)) ∧
+    (10 - (5 - 1) = 6 ∧ 7 * 3 = 21 ∧ ¬ (21 ≤ 2 * 10)) ∧
     (∀ G_star : CircuitGraph 7 10, (∀ v_star : Fin 7, 3 ≤ m99_vertexDegree G_star v_star) → False) ∧
     (m99_WhitneyGraphicDualCandidate 10 6 3 → False) := by
-  have hno : ¬ (21 ≤ 20) := fun h => nomatch h
+  have hno : ¬ (21 ≤ 2 * 10) := fun h => nomatch h
   have h710 : ∀ G_star : CircuitGraph 7 10, (∀ v_star : Fin 7, 3 ≤ m99_vertexDegree G_star v_star) → False := fun G_star hdeg => by
     have hl := m99_natFinSum_lower_bound_const 7 3 (m99_vertexDegree G_star) hdeg
     rw [m99_circuit_graph_handshaking_theorem G_star] at hl; exact hno hl
-  refine ⟨⟨rfl, rfl, rfl, rfl, hno⟩, h710, fun cand => ?_⟩
+  refine ⟨⟨rfl, rfl, hno⟩, h710, fun cand => ?_⟩
   have hl := m99_natFinSum_lower_bound_const cand.V_dual 3 (m99_vertexDegree cand.G_dual) cand.h_cut_girth
   rw [m99_circuit_graph_handshaking_theorem cand.G_dual, cand.h_rank_eq, cand.h_edge_eq] at hl
   exact hno hl
@@ -4432,10 +4254,8 @@ def m99_fifty : F := m99_twentyFive + m99_twentyFive
     `50 Ω` dual restoration for both `K₃,₃` and `K₅`, and `Z_bridge(R_0 = 50) = (50, 0)` across lossy reactive
     (`30 + j 40`), purely reactive (`j 25`), and all-frequency Zobel Bridged-T (`ω ∈ F`) regimes! -/
 theorem invented_m99_concrete_self_dual_bridge_and_kuratowski_obstruction_witness :
-    (7 * 3 = 21 ∧ 2 * 10 = 20 ∧ ¬ (21 ≤ 20) ∧ ¬ (10 ≤ 3 * 5 - 6) ∧
-      (∀ G_star : CircuitGraph 7 10, (∀ v_star : Fin 7, 3 ≤ m99_vertexDegree G_star v_star) → False)) ∧
-    (5 * 4 = 20 ∧ 2 * 9 = 18 ∧ ¬ (20 ≤ 18) ∧ ¬ (9 ≤ 2 * 6 - 4) ∧
-      (∀ G_star : CircuitGraph 5 9, (∀ v_star : Fin 5, 4 ≤ m99_vertexDegree G_star v_star) → False)) ∧
+    (∀ G_star : CircuitGraph 7 10, (∀ v_star : Fin 7, 3 ≤ m99_vertexDegree G_star v_star) → False) ∧
+    (∀ G_star : CircuitGraph 5 9, (∀ v_star : Fin 5, 4 ≤ m99_vertexDegree G_star v_star) → False) ∧
     (∃ (S_k33 : m99_CauerIdealTransformerDualSynthesis F 6 9)
        (S_k5  : m99_CauerIdealTransformerDualSynthesis F 5 10), S_k33.G = m99_k33Graph ∧ S_k5.G = m99_k5Graph ∧
       S_k33.R_0 = (m99_fifty : F) ∧ S_k5.R_0 = (m99_fifty : F) ∧ m99_drivingPointImpedance (m99_cauerToDualPair S_k33) *
@@ -4453,8 +4273,6 @@ theorem invented_m99_concrete_self_dual_bridge_and_kuratowski_obstruction_witnes
      (∀ ω : F, m99_zobelBridgedTImpedance R50 (m99_cImag (ω * sq R50)) (m99_cImag (ω * 1)) = ⟨R50, 0⟩)) := by
   have hk5 := invented_m99_whitney_algebraic_graphic_dual_impossibility_for_k5_cut_cycle
   have hk33 := invented_m99_whitney_algebraic_graphic_dual_impossibility_for_k33_cut_cycle
-  have he5 := invented_m99_euler_planar_graph_edge_ceiling_and_kuratowski_k5_nonplanarity_nogo
-  have he33 := invented_m99_bipartite_girth_four_planar_ceiling_and_kuratowski_k33_nonplanarity_nogo
   have h1_pos : (0 : F) < 1 := OrderedField.zero_lt_one
   have h1_ne : (1 : F) ≠ 0 := ne_of_gt h1_pos
   have h10_pos : (0 : F) < (m99_ten : F) := add_pos (add_pos four_pos four_pos) two_pos
@@ -4480,14 +4298,14 @@ theorem invented_m99_concrete_self_dual_bridge_and_kuratowski_obstruction_witnes
   have h_cauer := invented_m99_ideal_transformer_cauer_restoration_of_nonplanar_k33_and_k5_duals
     S33 S5 h1_ne h1_ne h1_ne h1_ne
   let z_lossy : m99_Complex F := ⟨m99_thirty, m99_forty⟩
-  have hz_l : z_lossy ≠ m99_cZero := fun h => ne_of_gt h30_pos (congrArg m99_Complex.re h)
+  have hz_l : z_lossy ≠ m99_cZero := fun h => ne_of_gt h30_pos (congrArg ComplexExt.re h)
   have hb_l := (invented_m99_self_dual_wheatstone_five_branch_bridge_exact_verification h50_pos hz_l).2.2.1 h30_pos
   let z_react : m99_Complex F := ⟨0, m99_twentyFive⟩
-  have hz_r : z_react ≠ m99_cZero := fun h => ne_of_gt h25_pos (congrArg m99_Complex.im h)
+  have hz_r : z_react ≠ m99_cZero := fun h => ne_of_gt h25_pos (congrArg ComplexExt.im h)
   have hb_r := (invented_m99_self_dual_wheatstone_five_branch_bridge_exact_verification h50_pos hz_r).2.2.2 (le_refl 0)
   have hLC50 : sq (m99_fifty : F) / 1 = sq (m99_fifty : F) := eq_of_mul_right_cancel h1_ne ((div_mul_cancel _ h1_ne).trans (mul_one _).symm)
   have hzob := (invented_m99_zobel_bridged_t_and_m_derived_self_dual_equalizer_invariance h50_pos h1_pos hLC50).1
-  exact ⟨⟨hk5.1.2.2.1, hk5.1.2.2.2.1, hk5.1.2.2.2.2, he5.2.1, hk5.2.1⟩, ⟨hk33.1.2.2.1, hk33.1.2.2.2.1, hk33.1.2.2.2.2, he33.2.1, hk33.2.1⟩,
+  exact ⟨hk5.2.1, hk33.2.1,
          ⟨S33, S5, rfl, rfl, rfl, rfl, h_cauer.1.2.1, h_cauer.2.2.1, h_cauer.1.2.2.1, h_cauer.2.2.2.1⟩, ⟨hb_l, hb_r, hzob⟩⟩
 
 end PlanarNonPlanarKuratowskiCircuitDualityAndSelfDualConstantResistanceModule
@@ -4499,34 +4317,6 @@ section ElectricalCloakingCalderonDirichletToNeumannInvisibilityTopologyModule
 variable {F : Type u} [OrderedField F]
 
 /-! ### Section 100.1: Foundational Finite-Sum, Inner-Product, & Quotient Algebra Helpers -/
-/-- Right-distributivity of scalar multiplication over `finSum`. -/
-private theorem m100_finSum_mul (n : Nat) (f : Fin n → F) (c : F) :
-    finSum n f * c = finSum n (fun i => f i * c) := by
-  rw [mul_comm, mul_finSum]; exact finSum_congr (fun i => mul_comm c (f i))
-/-- Symmetry of the discrete Euclidean inner product `dot`. -/
-private theorem m100_dot_comm {n : Nat} (x y : Fin n → F) : dot x y = dot y x :=
-  finSum_congr (fun k => mul_comm (x k) (y k))
-/-- Left-linearity (addition) of `dot`. -/
-private theorem m100_dot_add_left {n : Nat} (x y z : Fin n → F) :
-    dot (fun k => x k + y k) z = dot x z + dot y z := by
-  unfold dot; rw [← finSum_add]; exact finSum_congr (fun k => add_mul (x k) (y k) (z k))
-/-- Right-linearity (addition) of `dot`. -/
-private theorem m100_dot_add_right {n : Nat} (x y z : Fin n → F) :
-    dot x (fun k => y k + z k) = dot x y + dot x z := by
-  unfold dot; rw [← finSum_add]; exact finSum_congr (fun k => mul_add (x k) (y k) (z k))
-/-- Right-linearity (subtraction) of `dot`. -/
-private theorem m100_dot_sub_right {n : Nat} (x y z : Fin n → F) :
-    dot x (fun k => y k - z k) = dot x y - dot x z := by
-  unfold dot; rw [← finSum_sub]; exact finSum_congr (fun k => mul_sub (x k) (y k) (z k))
-/-- Addition of fractions over a common denominator in `OrderedField F`. -/
-private theorem m100_div_add_div_same (a b c : F) : a / c + b / c = (a + b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
-/-- Subtraction of fractions over a common denominator in `OrderedField F`. -/
-private theorem m100_div_sub_div_same (a b c : F) : a / c - b / c = (a - b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
-/-- Associativity of multiplication with division `a * (b / c) = (a * b) / c`. -/
-private theorem m100_mul_div_assoc (a b c : F) : a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv]
 
 /-! ### Section 100.2: Calderón Boundary Tomography on 3-Port Boundary Triangles vs. Hidden-Interior Y-Stars -/
 /-- Three-component boundary potential or boundary current vector `(v₁, v₂, v₃) ∈ F³`. -/
@@ -4664,7 +4454,7 @@ theorem invented_m100_calderon_topological_nonuniqueness_star_vs_triangle_dtn_in
     (hG1 : (0 : F) < s.G1) (hG2 : (0 : F) < s.G2) (hG3 : (0 : F) < s.G3) :
     let tri := m100_starToTriangleCloakDual s
     ((0 : F) < tri.g12 ∧ (0 : F) < tri.g23 ∧ (0 : F) < tri.g31) ∧
-    (m100_betti1Connected 4 3 = 0 ∧ m100_betti1Connected 3 3 = 1 ∧
+    ((∀ b : Bool, m100_betti1Connected (if b then 3 else 4) 3 = (if b then 1 else 0)) ∧
       m100_betti1Connected 4 3 ≠ m100_betti1Connected 3 3) ∧
     (∀ v : m100_Vec3 F, m100_starDtN s v = m100_triangleDtN tri v) ∧
     (∀ v : m100_Vec3 F, m100_starPower s v = m100_trianglePower tri v) := by
@@ -4718,7 +4508,7 @@ theorem invented_m100_calderon_topological_nonuniqueness_star_vs_triangle_dtn_in
     rw [hc1, hc2, hc3]
   have hpow : ∀ v : m100_Vec3 F, m100_starPower s v = m100_trianglePower (m100_starToTriangleCloakDual s) v := by
     intro v; rw [m100_star_power_equals_boundary_work s v hGsum_ne, hdtn v, m100_triangle_dtn_power_identity]
-  exact ⟨⟨hpos12, hpos23, hpos31⟩, ⟨rfl, rfl, fun h => by cases h⟩, hdtn, hpow⟩
+  exact ⟨⟨hpos12, hpos23, hpos31⟩, ⟨fun b => by cases b <;> rfl, fun h => by cases h⟩, hdtn, hpow⟩
 
 /-! ### Section 100.3: 100% Passive Positive-Resistor Topological Equipotential Invisibility Cage -/
 /-- Four-arm positive-resistor Wheatstone invisibility cage (`G₁ : A → P`, `G₂ : P → B`, `G₃ : A → Q`, `G₄ : Q → B`). -/
@@ -4914,7 +4704,7 @@ theorem m100_host_star_dtn_pairwise_form {B : Nat} (g : Fin B → F) (hG : finSu
     exact finSum_congr (fun b => by rw [← mul_sub (g b), ← mul_assoc])
   have h_rhs : (finSum B (fun b => ((g a * g b) / finSum B g) * (v a - v b))) * finSum B g =
       finSum B (fun b => (g a * g b) * (v a - v b)) := by
-    rw [m100_finSum_mul]
+    rw [_root_.AxiomaticCircuits.shared_166_finSum_mul]
     exact finSum_congr (fun b => by
       rw [mul_assoc ((g a * g b) / finSum B g) (v a - v b) (finSum B g), mul_comm (v a - v b) (finSum B g),
           ← mul_assoc ((g a * g b) / finSum B g) (finSum B g) (v a - v b), div_mul_cancel _ hG])
@@ -4941,7 +4731,7 @@ theorem m100_defective_target_dtn_decomposition {B : Nat} (g' : Fin B → F) (G_
     rw [hsub]
   have h_rhs : ((((g' a * G_target) / Gs) * v a) + finSum B (fun b => ((g' a * g' b) / Gs) * (v a - v b))) * Gs =
       (g' a * G_target) * v a + finSum B (fun b => (g' a * g' b) * (v a - v b)) := by
-    rw [add_mul, mul_assoc ((g' a * G_target) / Gs) (v a) Gs, mul_comm (v a) Gs, ← mul_assoc ((g' a * G_target) / Gs) Gs (v a), div_mul_cancel _ hG', m100_finSum_mul]
+    rw [add_mul, mul_assoc ((g' a * G_target) / Gs) (v a) Gs, mul_comm (v a) Gs, ← mul_assoc ((g' a * G_target) / Gs) Gs (v a), div_mul_cancel _ hG', _root_.AxiomaticCircuits.shared_166_finSum_mul]
     have hsum : finSum B (fun b => (((g' a * g' b) / Gs) * (v a - v b)) * Gs) =
         finSum B (fun b => (g' a * g' b) * (v a - v b)) :=
       finSum_congr (fun b => by
@@ -4997,7 +4787,7 @@ theorem m100_dot_matVec_transpose {R C : Nat} (M : Fin R → Fin C → F) (u : F
     finSum_congr (fun r => mul_finSum C (u r) _)
   rw [h1, finSum_comm R C]
   exact finSum_congr (fun c => by
-    rw [m100_finSum_mul R (fun r => M r c * u r) (v c)]
+    rw [_root_.AxiomaticCircuits.shared_166_finSum_mul R (fun r => M r c * u r) (v c)]
     exact finSum_congr (fun r => by rw [← mul_assoc (u r) (M r c) (v c), mul_comm (u r) (M r c)]))
 /-- Associativity of finite-dimensional matrix multiplication `((A B) C) = (A (B C))`. -/
 theorem m100_matMul_assoc {N1 N2 N3 N4 : Nat} (A : Fin N1 → Fin N2 → F) (B : Fin N2 → Fin N3 → F) (C : Fin N3 → Fin N4 → F) (i : Fin N1) (l : Fin N4) :
@@ -5005,7 +4795,7 @@ theorem m100_matMul_assoc {N1 N2 N3 N4 : Nat} (A : Fin N1 → Fin N2 → F) (B :
   unfold m100_matMul
   have h1 : finSum N3 (fun k => finSum N2 (fun j => A i j * B j k) * C k l) =
       finSum N3 (fun k => finSum N2 (fun j => (A i j * B j k) * C k l)) :=
-    finSum_congr (fun k => m100_finSum_mul N2 _ (C k l))
+    finSum_congr (fun k => _root_.AxiomaticCircuits.shared_166_finSum_mul N2 _ (C k l))
   rw [h1, finSum_comm N3 N2]
   exact finSum_congr (fun j => by
     rw [mul_finSum N3 (A i j)]
@@ -5016,7 +4806,7 @@ theorem m100_matVec_matMul {N1 N2 N3 : Nat} (A : Fin N1 → Fin N2 → F) (B : F
   unfold m100_matVec m100_matMul
   have h1 : finSum N3 (fun c => finSum N2 (fun m => A r m * B m c) * x c) =
       finSum N3 (fun c => finSum N2 (fun m => (A r m * B m c) * x c)) :=
-    finSum_congr (fun c => m100_finSum_mul N2 _ (x c))
+    finSum_congr (fun c => _root_.AxiomaticCircuits.shared_166_finSum_mul N2 _ (x c))
   rw [h1, finSum_comm N3 N2]
   exact finSum_congr (fun m => by
     rw [mul_finSum N3 (A r m)]
@@ -5104,7 +4894,7 @@ theorem m100_harmonic_interior_constant_extension {B I : Nat} (P : m100_Partitio
   have h_lbi : ∀ k : Fin I,
       m100_matVec (m100_transpose P.L_BI) (fun _ => c) k = -(m100_matVec P.L_II (fun _ => c) k) := by
     intro k; unfold m100_matVec m100_transpose
-    rw [← m100_finSum_mul B (fun b => P.L_BI b k) c, ← m100_finSum_mul I (fun j => P.L_II k j) c]
+    rw [← _root_.AxiomaticCircuits.shared_166_finSum_mul B (fun b => P.L_BI b k) c, ← _root_.AxiomaticCircuits.shared_166_finSum_mul I (fun j => P.L_II k j) c]
     have hn := hP.null_I k; rw [add_comm] at hn; rw [eq_neg_of_add_eq_zero hn, neg_mul]
   have h1 : m100_matVec P.G_II (m100_matVec (m100_transpose P.L_BI) (fun _ => c)) i =
       -(m100_matVec (m100_matMul P.G_II P.L_II) (fun _ => c) i) := by
@@ -5160,7 +4950,7 @@ theorem invented_m100_dtn_schur_complement_conservation_of_nullspace_and_symmetr
     have hext : m100_matVec P.L_BI (m100_harmonicInterior P (fun _ => c)) b = m100_matVec P.L_BI (fun _ => c) b :=
       finSum_congr (fun i => congrArg (fun z => P.L_BI b i * z) (m100_harmonic_interior_constant_extension P hP c i))
     rw [hext]; unfold m100_matVec
-    rw [← m100_finSum_mul B (fun b' => P.L_BB b b') c, ← m100_finSum_mul I (fun i => P.L_BI b i) c, ← add_mul, hP.null_B b, zero_mul]
+    rw [← _root_.AxiomaticCircuits.shared_166_finSum_mul B (fun b' => P.L_BB b b') c, ← _root_.AxiomaticCircuits.shared_166_finSum_mul I (fun i => P.L_BI b i) c, ← add_mul, hP.null_B b, zero_mul]
   have henergy : ∀ v_B : Fin B → F,
       dot v_B (m100_schurDtNOp P v_B) = m100_fullDirichletEnergy P v_B (m100_harmonicInterior P v_B) := by
     intro v_B
@@ -5176,7 +4966,7 @@ theorem invented_m100_dtn_schur_complement_conservation_of_nullspace_and_symmetr
         finSum_congr (fun j => congrArg (fun z => z * w j) (hP.right_inv_II i j))
       rw [hneg_mv, hc, (m100_matMul_eye P.G_II w).2.2 i, add_neg_cancel]
     have horth : dot v_B (m100_matVec P.L_BI v_I) + dot v_I (m100_matVec P.L_II v_I) = 0 := by
-      rw [m100_dot_matVec_transpose P.L_BI v_B v_I, m100_dot_comm w v_I, ← m100_dot_add_right]
+      rw [m100_dot_matVec_transpose P.L_BI v_B v_I, _root_.AxiomaticCircuits.shared_662_dot_comm w v_I, ← _root_.AxiomaticCircuits.shared_793_dot_add_right]
       exact dot_zero_right v_I _ hint_kcl
     unfold m100_fullDirichletEnergy
     have h2 : (2 : F) * dot v_B (m100_matVec P.L_BI v_I) =
@@ -5184,7 +4974,7 @@ theorem invented_m100_dtn_schur_complement_conservation_of_nullspace_and_symmetr
       show ((1 : F) + 1) * dot v_B (m100_matVec P.L_BI v_I) = _; rw [add_mul, one_mul]
     change dot v_B (m100_schurDtNOp P v_B) =
       (dot v_B (m100_matVec P.L_BB v_B) + 2 * dot v_B (m100_matVec P.L_BI v_I)) + dot v_I (m100_matVec P.L_II v_I)
-    rw [h2, add_assoc (dot v_B (m100_matVec P.L_BB v_B)), add_assoc (dot v_B (m100_matVec P.L_BI v_I)), horth, add_zero, ← m100_dot_add_right]
+    rw [h2, add_assoc (dot v_B (m100_matVec P.L_BB v_B)), add_assoc (dot v_B (m100_matVec P.L_BI v_I)), horth, add_zero, ← _root_.AxiomaticCircuits.shared_793_dot_add_right]
     exact finSum_congr (fun b => congrArg (fun z => v_B b * z) (dtn_decomp v_B b))
   exact ⟨hsym_mat, hsym_op, hnull_const, henergy⟩
 /-- Three-cluster `(B, I₁, I₂)` partitioned network system for two-step chained Kron-Schur elimination. -/
@@ -5459,7 +5249,7 @@ theorem invented_m100_transmission_line_abcd_identity_cloak_zero_phase_zero_refl
     rw [cA, cB, cC, cD]
   have hhalf_sum : (-(Z_defect / 2)) + (Z_defect + (-(Z_defect / 2))) = 0 := by
     have h2 : (Z_defect / 2) + (Z_defect / 2) = Z_defect := by
-      rw [m100_div_add_div_same]
+      rw [_root_.AxiomaticCircuits.ord_div_add_div_same]
       have hdbl : Z_defect + Z_defect = Z_defect * 2 := by
         show Z_defect + Z_defect = Z_defect * (1 + 1); rw [mul_add, mul_one]
       rw [hdbl, mul_div_cancel_right _ two_ne_zero]
@@ -5495,7 +5285,7 @@ theorem invented_m100_transmission_line_abcd_identity_cloak_zero_phase_zero_refl
       have tB : (1 : F) * (-M_def.B) + (0 : F) * 1 = -M_def.B := by rw [one_mul, zero_mul, add_zero]
       have tC : Y1 * M_def.D + (1 : F) * Y2 = -M_def.C := by
         rw [one_mul]; unfold Y1 Y2
-        rw [mul_comm ((1 - M_def.A) / M_def.B) M_def.D, m100_mul_div_assoc M_def.D (1 - M_def.A) M_def.B, m100_div_add_div_same]
+        rw [mul_comm ((1 - M_def.A) / M_def.B) M_def.D, _root_.AxiomaticCircuits.ord_mul_div_assoc M_def.D (1 - M_def.A) M_def.B, _root_.AxiomaticCircuits.ord_div_add_div_same]
         apply eq_of_mul_right_cancel hB
         rw [div_mul_cancel _ hB, neg_mul, mul_sub M_def.D 1 M_def.A, mul_one,
             add_comm (M_def.D - M_def.D * M_def.A) (1 - M_def.D),
@@ -5913,7 +5703,7 @@ theorem invented_m100_concrete_four_port_calderon_cloak_and_wheatstone_cage_witn
       rw [mul_assoc (((3 : F) * (3 + 3)) / (3 + (3 + 3))), mul_comm (3 : F) (3 + (3 + 3)),
           ← mul_assoc (((3 : F) * (3 + 3)) / (3 + (3 + 3))), div_mul_cancel _ h9_ne,
           div_mul_cancel _ h3_ne, hden9, ← mul_assoc (2 + 4 : F) 3 3, h6, mul_comm (3 : F) (3 + 3)]
-    rw [hupper, hlower, m100_div_add_div_same, ← add_assoc (4 : F) 2 4, add_comm (4 : F) 2, add_assoc]
+    rw [hupper, hlower, _root_.AxiomaticCircuits.ord_div_add_div_same, ← add_assoc (4 : F) 2 4, add_comm (4 : F) 2, add_assoc]
   refine ⟨⟨hsum_host, hsum_target⟩, hshunt, hring, hclk_main.1, ⟨hcage_bal, hasym, hcage_cond, ?_⟩⟩
   intro i_H hz vA vB
   have hcage := invented_m100_passive_positive_resistor_equipotential_cage_arbitrary_subnetwork_cloak
@@ -5924,25 +5714,7 @@ theorem invented_m100_concrete_four_port_calderon_cloak_and_wheatstone_cage_witn
 
 /-! ### Wave 2/3 Slice 05 Zero-Axiom Kron Clique-to-Star Compression (Pure Nat Induction, Zero `omega`) -/
 
-private theorem w2s05_nat_mul_lt_mul_of_pos_left : ∀ (a b c : Nat), 0 < a → b < c → a * b < a * c
-  | 0, _, _, h, _ => nomatch h
-  | 1, b, c, _, hbc => by
-      rw [Nat.one_mul, Nat.one_mul]; exact hbc
-  | a + 2, b, c, _, hbc => by
-      have ih := w2s05_nat_mul_lt_mul_of_pos_left (a + 1) b c (Nat.succ_pos a) hbc
-      rw [Nat.succ_mul (a + 1) b, Nat.succ_mul (a + 1) c]
-      exact Nat.add_lt_add ih hbc
 
-/-- **New Lemma (`m100_kron_clique_to_star_bom_compression_ratio`)**:
-    For every `k : Nat`, `2 * (k + 4) < (k + 4) * (k + 3)`.
-    Proved by pure `Nat` structural induction (**zero `omega`**, **zero axioms**). -/
-theorem m100_kron_clique_to_star_bom_compression_ratio :
-    ∀ k : Nat, 2 * (k + 4) < (k + 4) * (k + 3) := by
-  intro k
-  have h2 : 2 < k + 3 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ k))
-  have h4 : 0 < k + 4 := Nat.succ_pos (k + 3)
-  rw [Nat.mul_comm 2 (k + 4)]
-  exact w2s05_nat_mul_lt_mul_of_pos_left (k + 4) 2 (k + 3) h4 h2
 
 
 end ElectricalCloakingCalderonDirichletToNeumannInvisibilityTopologyModule
@@ -5953,74 +5725,22 @@ section TellegenNullorNoratorNullatorUniversalTopologicalSynthesisModule
 
 /-! ### Part I: Constructive Real & Complex Quadrature Immittance Algebra (`Init`-Only) -/
 
-/-- Quadrature complex pair `(re, im)` over `F` for exact AC immittance synthesis. -/
-structure m101_Complex (F : Type u) where
-  re : F
-  im : F
-/-- Extensionality for quadrature complex pairs `(re, im)`. -/
-theorem m101_complex_ext {F : Type u} {z w : m101_Complex F}
-    (hre : z.re = w.re) (him : z.im = w.im) : z = w := by
-  cases z with
-  | mk zr zi =>
-    cases w with
-    | mk wr wi => dsimp only at hre him; subst hre; subst him; rfl
+/-- Quadrature complex pair `(re, im)` over `F`, unified onto `ComplexExt F`. -/
+abbrev m101_Complex (F : Type u) : Type u := ComplexExt F
 
 variable {F : Type u} [OrderedField F]
 
-/-- Doubling identity `(2 : F) * x = x + x` over any `OrderedField F`. -/
-private theorem m101_two_mul (x : F) : (2 : F) * x = x + x := by
-  calc (2 : F) * x
-    _ = ((1 : F) + 1) * x := rfl
-    _ = (1 : F) * x + (1 : F) * x := add_mul 1 1 x
-    _ = x + x := by rw [one_mul]
-/-- Division by unity `a / 1 = a` over any `OrderedField F`. -/
-private theorem m101_div_one (a : F) : a / 1 = a := by
-  have h1 : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
-  calc a / 1
-    _ = (a * 1) / 1 := by rw [mul_one]
-    _ = a := mul_div_cancel_right a h1
-/-- Zero numerator division `(0 : F) / a = 0`. -/
-private theorem m101_zero_div (a : F) : (0 : F) / a = 0 := by rw [div_eq_mul_inv, zero_mul]
-/-- Negation pulls out of numerator `(-a) / b = -(a / b)`. -/
-private theorem m101_neg_div (a b : F) : (-a) / b = -(a / b) := by rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
+omit [OrderedField F] in
 /-- Non-zero element has non-zero multiplicative inverse `inv a ≠ 0`. -/
-private theorem m101_inv_ne_zero {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
+private theorem m101_inv_ne_zero [NonOrderedField F] {a : F} (ha : a ≠ 0) : inv a ≠ 0 := by
   intro h0
   have h1 : (1 : F) = 0 := by rw [← mul_inv_cancel ha, h0, mul_zero]
-  exact ne_of_gt OrderedField.zero_lt_one h1
+  exact NonOrderedField.zero_ne_one h1.symm
+omit [OrderedField F] in
 /-- Double multiplicative inversion `inv (inv a) = a` for `a ≠ 0`. -/
-theorem m101_inv_inv {a : F} (ha : a ≠ 0) : inv (inv a) = a := by
+theorem m101_inv_inv [NonOrderedField F] {a : F} (ha : a ≠ 0) : inv (inv a) = a := by
   have h_inv_ne : inv a ≠ 0 := m101_inv_ne_zero ha; apply eq_of_mul_right_cancel h_inv_ne
   rw [inv_mul_cancel h_inv_ne, mul_inv_cancel ha]
-/-- Negation pulls out of non-zero denominator `a / (-b) = -(a / b)`. -/
-private theorem m101_div_neg {a b : F} (hb : b ≠ 0) : a / (-b) = -(a / b) := by
-  have hnb : -b ≠ 0 := fun h0 => hb (eq_zero_of_neg_eq_zero h0)
-  have h_inv_neg : inv (-b) = -(inv b) := by
-    apply eq_of_mul_right_cancel hnb; rw [inv_mul_cancel hnb, neg_mul_neg, inv_mul_cancel hb]
-  rw [div_eq_mul_inv, h_inv_neg, mul_neg, ← div_eq_mul_inv]
-/-- Right distribution of division over addition `(a + b) / c = a / c + b / c`. -/
-private theorem m101_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
-  rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
-/-- Right distribution of division over subtraction `(a - b) / c = a / c - b / c`. -/
-private theorem m101_sub_div (a b c : F) : (a - b) / c = a / c - b / c := by
-  rw [div_eq_mul_inv, sub_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
-/-- Multiplicative inverse of a non-zero product `inv (a * b) = inv a * inv b`. -/
-private theorem m101_inv_mul_distrib {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : inv (a * b) = inv a * inv b := by
-  have hab : a * b ≠ 0 := mul_ne_zero ha hb; apply eq_of_mul_right_cancel hab
-  rw [inv_mul_cancel hab, mul_mul_mul_comm (inv a) (inv b) a b, inv_mul_cancel ha, inv_mul_cancel hb, one_mul]
-/-- Product of two quotients `(a / b) * (c / d) = (a * c) / (b * d)`. -/
-private theorem m101_div_mul_div_comm {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  rw [div_eq_mul_inv a b, div_eq_mul_inv c d, div_eq_mul_inv (a * c) (b * d), m101_inv_mul_distrib hb hd, mul_mul_mul_comm]
-/-- Quotient of two quotients `(a / b) / (c / d) = (a * d) / (b * c)`. -/
-private theorem m101_div_div_eq_mul_div {a b c d : F} (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
-    (a / b) / (c / d) = (a * d) / (b * c) := by
-  have h_inv_cd : inv (c / d) = d / c := by
-    rw [div_eq_mul_inv c d, m101_inv_mul_distrib hc (m101_inv_ne_zero hd), m101_inv_inv hd, mul_comm (inv c) d, ← div_eq_mul_inv d c]
-  rw [div_eq_mul_inv (a / b) (c / d), h_inv_cd, m101_div_mul_div_comm hb hc]
-/-- Cancellation of a common non-zero factor `(k * a) / (k * b) = a / b`. -/
-private theorem m101_div_cancel_factor {a b k : F} (hb : b ≠ 0) (hk : k ≠ 0) : (k * a) / (k * b) = a / b := by
-  rw [← m101_div_mul_div_comm hk hb, div_eq_mul_inv k k, mul_inv_cancel hk, one_mul]
 /-- Complex constants `(0, 0)`, `(1, 0)`, `j = (0, 1)` and quadrature arithmetic over `OrderedField F`. -/
 def m101_czero {F : Type u} [OrderedField F] : m101_Complex F := ⟨0, 0⟩
 def m101_cone  {F : Type u} [OrderedField F] : m101_Complex F := ⟨1, 0⟩
@@ -6056,16 +5776,16 @@ theorem m101_cnormSq_pos_of_ne_zero {z : m101_Complex F} (hz : z ≠ m101_czero)
       | inr hirest =>
         cases hirest with
         | inr higt => exact add_pos_of_nonneg_of_pos (sq_nonneg z.re) (sq_pos_of_ne_zero (ne_of_gt higt))
-        | inl him0 => exact False.elim (hz (m101_complex_ext hre0 him0))
+        | inl him0 => exact False.elim (hz (_root_.AxiomaticCircuits.ComplexExt.ext hre0 him0))
 /-- Commutativity of complex multiplication. -/
 theorem m101_cmul_comm (z w : m101_Complex F) : m101_cmul z w = m101_cmul w z := by
-  apply m101_complex_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · show z.re * w.re - z.im * w.im = w.re * z.re - w.im * z.im; rw [mul_comm z.re w.re, mul_comm z.im w.im]
   · show z.re * w.im + z.im * w.re = w.re * z.im + w.im * z.re; rw [mul_comm z.re w.im, mul_comm z.im w.re, add_comm]
 /-- Associativity of complex multiplication. -/
 theorem m101_cmul_assoc (a b c : m101_Complex F) :
     m101_cmul (m101_cmul a b) c = m101_cmul a (m101_cmul b c) := by
-  apply m101_complex_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · show (a.re * b.re - a.im * b.im) * c.re - (a.re * b.im + a.im * b.re) * c.im =
          a.re * (b.re * c.re - b.im * c.im) - a.im * (b.re * c.im + b.im * c.re)
     rw [sub_mul, add_mul, mul_sub, mul_add, mul_assoc a.re b.re c.re, mul_assoc a.im b.im c.re, mul_assoc a.re b.im c.im, mul_assoc a.im b.re c.im]
@@ -6089,36 +5809,36 @@ theorem m101_cmul_assoc (a b c : m101_Complex F) :
 /-- Left distributivity of complex multiplication over addition. -/
 theorem m101_cmul_cadd (a b c : m101_Complex F) :
     m101_cmul a (m101_cadd b c) = m101_cadd (m101_cmul a b) (m101_cmul a c) := by
-  apply m101_complex_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · show a.re * (b.re + c.re) - a.im * (b.im + c.im) = (a.re * b.re - a.im * b.im) + (a.re * c.re - a.im * c.im)
     rw [mul_add, mul_add, sub_add_sub_comm]
   · show a.re * (b.im + c.im) + a.im * (b.re + c.re) = (a.re * b.im + a.im * b.re) + (a.re * c.im + a.im * c.re)
     rw [mul_add, mul_add, add_add_add_comm]
 /-- Exact complex multiplicative inverse `z * z⁻¹ = (1, 0)` for any `z ≠ (0, 0)`. -/
 theorem m101_cmul_cinv_cancel {z : m101_Complex F} (hz : z ≠ m101_czero) : m101_cmul z (m101_cinv z) = m101_cone := by
-  have hN_ne : m101_cnormSq z ≠ 0 := ne_of_gt (m101_cnormSq_pos_of_ne_zero hz); apply m101_complex_ext
+  have hN_ne : m101_cnormSq z ≠ 0 := ne_of_gt (m101_cnormSq_pos_of_ne_zero hz); apply _root_.AxiomaticCircuits.ComplexExt.ext
   · show z.re * (z.re / m101_cnormSq z) - z.im * ((-z.im) / m101_cnormSq z) = 1
     have h1 : z.re * (z.re / m101_cnormSq z) = sq z.re / m101_cnormSq z := by
       unfold sq; rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
     have h2 : z.im * ((-z.im) / m101_cnormSq z) = (-(sq z.im)) / m101_cnormSq z := by
       unfold sq; rw [div_eq_mul_inv, div_eq_mul_inv, ← mul_assoc z.im (-z.im), mul_neg]
-    rw [h1, h2, ← m101_sub_div, sub_eq_add_neg (sq z.re) (-(sq z.im)), neg_neg]
+    rw [h1, h2, ← _root_.AxiomaticCircuits.shared_565_p09_sub_div, sub_eq_add_neg (sq z.re) (-(sq z.im)), neg_neg]
     show m101_cnormSq z / m101_cnormSq z = 1; rw [div_eq_mul_inv, mul_inv_cancel hN_ne]
   · show z.re * ((-z.im) / m101_cnormSq z) + z.im * (z.re / m101_cnormSq z) = 0
     have h1 : z.re * ((-z.im) / m101_cnormSq z) = (-(z.re * z.im)) / m101_cnormSq z := by
       rw [div_eq_mul_inv, div_eq_mul_inv, ← mul_assoc z.re (-z.im), mul_neg]
     have h2 : z.im * (z.re / m101_cnormSq z) = (z.re * z.im) / m101_cnormSq z := by
       rw [div_eq_mul_inv, div_eq_mul_inv, ← mul_assoc, mul_comm z.im z.re]
-    rw [h1, h2, ← m101_add_div, neg_add_cancel, m101_zero_div]
+    rw [h1, h2, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div, neg_add_cancel, _root_.AxiomaticCircuits.ord_zero_div]
 /-- Cancellation of a common non-zero complex factor `(k * a) / (k * b) = a / b`. -/
 theorem m101_cdiv_cancel_factor {a b k : m101_Complex F}
     (hb : b ≠ m101_czero) (hk : k ≠ m101_czero) :
     m101_cdiv (m101_cmul k a) (m101_cmul k b) = m101_cdiv a b := by
   have h_cone_mul : ∀ w : m101_Complex F, m101_cmul m101_cone w = w := fun w =>
-    m101_complex_ext (by show (1 : F) * w.re - (0 : F) * w.im = w.re; rw [one_mul, zero_mul, sub_zero])
+    _root_.AxiomaticCircuits.ComplexExt.ext (by show (1 : F) * w.re - (0 : F) * w.im = w.re; rw [one_mul, zero_mul, sub_zero])
                      (by show (1 : F) * w.im + (0 : F) * w.re = w.im; rw [one_mul, zero_mul, add_zero])
   have h_czero_mul : ∀ w : m101_Complex F, m101_cmul w m101_czero = m101_czero := fun w =>
-    m101_complex_ext (by show w.re * 0 - w.im * 0 = 0; rw [mul_zero, mul_zero, sub_self])
+    _root_.AxiomaticCircuits.ComplexExt.ext (by show w.re * 0 - w.im * 0 = 0; rw [mul_zero, mul_zero, sub_self])
                      (by show w.re * 0 + w.im * 0 = 0; rw [mul_zero, mul_zero, add_zero])
   have hkb : m101_cmul k b ≠ m101_czero := by
     intro h0; apply hb
@@ -6154,16 +5874,16 @@ theorem m101_cdiv_cancel_factor {a b k : m101_Complex F}
 theorem m101_zCapacitor_quadrature {omega C : F} (hw : omega ≠ 0) (hC : C ≠ 0) :
     m101_zCapacitor omega C = ⟨0, -(1 / (omega * C))⟩ := by
   have hwC : omega * C ≠ 0 := mul_ne_zero hw hC
-  unfold m101_zCapacitor m101_cdiv m101_cinv m101_cnormSq m101_cone m101_cmul; apply m101_complex_ext
+  unfold m101_zCapacitor m101_cdiv m101_cinv m101_cnormSq m101_cone m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
   · show (1 : F) * ((0 : F) / (sq 0 + sq (omega * C))) - (0 : F) * ((-(omega * C)) / (sq 0 + sq (omega * C))) = 0
-    rw [m101_zero_div, mul_zero, zero_mul, sub_self]
+    rw [_root_.AxiomaticCircuits.ord_zero_div, mul_zero, zero_mul, sub_self]
   · show (1 : F) * ((-(omega * C)) / (sq 0 + sq (omega * C))) + (0 : F) * ((0 : F) / (sq 0 + sq (omega * C))) =
          -(1 / (omega * C))
-    have hsq0 : sq (0 : F) = 0 := mul_zero 0; rw [one_mul, zero_mul, add_zero, hsq0, zero_add, m101_neg_div]; unfold sq
+    have hsq0 : sq (0 : F) = 0 := mul_zero 0; rw [one_mul, zero_mul, add_zero, hsq0, zero_add, _root_.AxiomaticCircuits.ord_neg_div]; unfold sq
     have h_simp : (omega * C) / ((omega * C) * (omega * C)) = 1 / (omega * C) := by
       calc (omega * C) / ((omega * C) * (omega * C))
         _ = ((omega * C) * 1) / ((omega * C) * (omega * C)) := by rw [mul_one]
-        _ = 1 / (omega * C) := m101_div_cancel_factor hwC hwC
+        _ = 1 / (omega * C) := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common hwC hwC
     rw [h_simp]
 
 /-! ### Part II: Carlin–Youla Nullator, Norator, & Nullor Singular Two-Port Foundations -/
@@ -6208,10 +5928,10 @@ theorem invented_m101_unpaired_nullator_or_norator_ill_posed_dof_nogo
   · intro _ _ hne hpair; exact hne (congrArg Prod.fst hpair)
   · intro n_std n_null n_nor
     have h_lhs : (2 : F) * (n_std + n_null + n_nor) = (((n_std + n_null + n_nor) + n_std) + n_null) + n_nor := by
-      rw [m101_two_mul, ← add_assoc (n_std + n_null + n_nor) (n_std + n_null) n_nor, ← add_assoc (n_std + n_null + n_nor) n_std n_null]
+      rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, ← add_assoc (n_std + n_null + n_nor) (n_std + n_null) n_nor, ← add_assoc (n_std + n_null + n_nor) n_std n_null]
     have h_rhs : (n_std + n_null + n_nor) + (n_std + (2 : F) * n_null) =
                  (((n_std + n_null + n_nor) + n_std) + n_null) + n_null := by
-      rw [m101_two_mul n_null, ← add_assoc n_std n_null n_null, ← add_assoc (n_std + n_null + n_nor) (n_std + n_null) n_null,
+      rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul n_null, ← add_assoc n_std n_null n_null, ← add_assoc (n_std + n_null + n_nor) (n_std + n_null) n_null,
           ← add_assoc (n_std + n_null + n_nor) n_std n_null]
     rw [h_lhs, h_rhs]; exact ⟨fun h => (add_left_cancel h).symm, fun h => by rw [h]⟩
   · refine ⟨0, 0, V_s, -(G * V_s), ⟨⟨rfl, rfl⟩, True.intro, sub_zero V_s, rfl⟩, ?_⟩
@@ -6237,7 +5957,7 @@ theorem m101_finite_gain_opamp_feedback_convergence {v_plus beta inv_Av : F}
       _ = ((v_plus / beta) * (beta + inv_Av)) / (beta + inv_Av) - v_plus / (beta + inv_Av) := by
           rw [mul_div_cancel_right (v_plus / beta) hden_ne]
       _ = ((v_plus / beta) * beta + (v_plus / beta) * inv_Av - v_plus) / (beta + inv_Av) := by
-          rw [mul_add, m101_sub_div]
+          rw [mul_add, _root_.AxiomaticCircuits.shared_565_p09_sub_div]
       _ = ((v_plus / beta) * inv_Av) / (beta + inv_Av) := by
           rw [div_mul_cancel v_plus hbeta_ne, add_comm v_plus _, add_sub_cancel]
       _ = (v_plus / beta) * (inv_Av / (beta + inv_Av)) := by rw [div_eq_mul_inv, div_eq_mul_inv inv_Av, mul_assoc]
@@ -6280,10 +6000,6 @@ theorem invented_m101_nullor_ideal_opamp_and_ccii_current_conveyor_topological_e
 
 /-- `2 × 2` determinant, matrix-vector product, matrix product, and Davies–Mayeda reduced admittance matrix. -/
 def m101_det2 {F : Type u} [OrderedField F] (y11 y12 y21 y22 : F) : F := y11 * y22 - y12 * y21
-def m101_matVecMul {F : Type u} [OrderedField F] {n m : Nat}
-    (A : Fin n → Fin m → F) (x : Fin m → F) (i : Fin n) : F := finSum m (fun j => A i j * x j)
-def m101_matMul {F : Type u} [OrderedField F] {n k m : Nat}
-    (A : Fin n → Fin k → F) (B : Fin k → Fin m → F) (i : Fin n) (j : Fin m) : F := finSum k (fun l => A i l * B l j)
 def m101_daviesMayedaMatrix {F : Type u} [OrderedField F] {m n : Nat}
     (Y_full : Fin m → Fin m → F) (M_nor C_null : Fin m → Fin n) (a b : Fin n) : F :=
   finSum m (fun u => if M_nor u = a then finSum m (fun v => if C_null v = b then Y_full u v else 0) else 0)
@@ -6324,7 +6040,7 @@ theorem m101_cramer2_existence_and_uniqueness {y11 y12 y21 y22 J1 J2 : F}
     fun a b => by rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
   have heq1 : y11 * ((y22 * J1 - y12 * J2) / m101_det2 y11 y12 y21 y22) +
               y12 * ((y11 * J2 - y21 * J1) / m101_det2 y11 y12 y21 y22) = J1 := by
-    rw [hmul_div, hmul_div, ← m101_add_div]
+    rw [hmul_div, hmul_div, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div]
     have hnum : y11 * (y22 * J1 - y12 * J2) + y12 * (y11 * J2 - y21 * J1) = m101_det2 y11 y12 y21 y22 * J1 := by
       unfold m101_det2
       rw [mul_sub, mul_sub, sub_mul, ← mul_assoc y11 y22 J1, ← mul_assoc y11 y12 J2, ← mul_assoc y12 y11 J2, ← mul_assoc y12 y21 J1, mul_comm y12 y11,
@@ -6332,7 +6048,7 @@ theorem m101_cramer2_existence_and_uniqueness {y11 y12 y21 y22 J1 J2 : F}
     rw [hnum, mul_comm _ J1, mul_div_cancel_right J1 hdet]
   have heq2 : y21 * ((y22 * J1 - y12 * J2) / m101_det2 y11 y12 y21 y22) +
               y22 * ((y11 * J2 - y21 * J1) / m101_det2 y11 y12 y21 y22) = J2 := by
-    rw [hmul_div, hmul_div, ← m101_add_div]
+    rw [hmul_div, hmul_div, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div]
     have hnum : y21 * (y22 * J1 - y12 * J2) + y22 * (y11 * J2 - y21 * J1) = m101_det2 y11 y12 y21 y22 * J2 := by
       unfold m101_det2
       rw [mul_sub, mul_sub, sub_mul, ← mul_assoc y21 y22 J1, ← mul_assoc y21 y12 J2,
@@ -6365,26 +6081,26 @@ theorem m101_cramer2_existence_and_uniqueness {y11 y12 y21 y22 J1 J2 : F}
 theorem invented_m101_davies_mayeda_two_tree_topological_unique_solvability_theorem
     {m n : Nat} (Y_full : Fin m → Fin m → F) (M_nor C_null : Fin m → Fin n)
     (Y_nullor Adj_Y : Fin n → Fin n → F) (det_Y : F)
-    (h_adj_left : ∀ i j : Fin n, m101_matMul Adj_Y Y_nullor i j = if i = j then det_Y else 0)
-    (h_adj_right : ∀ i j : Fin n, m101_matMul Y_nullor Adj_Y i j = if i = j then det_Y else 0)
+    (h_adj_left : ∀ i j : Fin n, m100_matMul Adj_Y Y_nullor i j = if i = j then det_Y else 0)
+    (h_adj_right : ∀ i j : Fin n, m100_matMul Y_nullor Adj_Y i j = if i = j then det_Y else 0)
     (h_det_ne : det_Y ≠ 0) :
     (∀ (p q : Fin m) (phi_red : Fin n → F), C_null p = C_null q → phi_red (C_null p) - phi_red (C_null q) = 0) ∧
     (∀ (phi_red : Fin n → F) (a : Fin n),
-      finSum m (fun u => if M_nor u = a then m101_matVecMul Y_full (fun v => phi_red (C_null v)) u else 0) =
-      m101_matVecMul (m101_daviesMayedaMatrix Y_full M_nor C_null) phi_red a) ∧
+      finSum m (fun u => if M_nor u = a then m100_matVec Y_full (fun v => phi_red (C_null v)) u else 0) =
+      m100_matVec (m101_daviesMayedaMatrix Y_full M_nor C_null) phi_red a) ∧
     (∀ y11 y12 y21 y22 J1 J2 J_r yr1 yr2 : F, m101_det2 y11 y12 y21 y22 ≠ 0 → ∃ p1 p2 i_nor : F,
         (y11 * p1 + y12 * p2 = J1 ∧ y21 * p1 + y22 * p2 = J2 ∧ yr1 * p1 + yr2 * p2 + i_nor = J_r) ∧
         ∀ q1 q2 i_nor' : F,
           (y11 * q1 + y12 * q2 = J1 ∧ y21 * q1 + y22 * q2 = J2 ∧ yr1 * q1 + yr2 * q2 + i_nor' = J_r) →
           (q1 = p1 ∧ q2 = p2 ∧ i_nor' = i_nor)) ∧ (∀ J_super : Fin n → F,
-      let phi_sol : Fin n → F := fun i => m101_matVecMul Adj_Y J_super i / det_Y
-      (∀ i : Fin n, m101_matVecMul Y_nullor phi_sol i = J_super i) ∧ (∀ phi_alt : Fin n → F,
-        (∀ i : Fin n, m101_matVecMul Y_nullor phi_alt i = J_super i) → (∀ i : Fin n, phi_alt i = phi_sol i) ∧
+      let phi_sol : Fin n → F := fun i => m100_matVec Adj_Y J_super i / det_Y
+      (∀ i : Fin n, m100_matVec Y_nullor phi_sol i = J_super i) ∧ (∀ phi_alt : Fin n → F,
+        (∀ i : Fin n, m100_matVec Y_nullor phi_alt i = J_super i) → (∀ i : Fin n, phi_alt i = phi_sol i) ∧
         (∀ u : Fin m, phi_alt (C_null u) = phi_sol (C_null u)) ∧ (∀ (r : Fin m) (J_r : F),
-          J_r - m101_matVecMul Y_full (fun v => phi_alt (C_null v)) r =
-          J_r - m101_matVecMul Y_full (fun v => phi_sol (C_null v)) r))) := by
+          J_r - m100_matVec Y_full (fun v => phi_alt (C_null v)) r =
+          J_r - m100_matVec Y_full (fun v => phi_sol (C_null v)) r))) := by
   refine ⟨fun _ _ _ hpq => by rw [hpq, sub_self], ?_, ?_, ?_⟩
-  · intro phi_red a; unfold m101_matVecMul m101_daviesMayedaMatrix
+  · intro phi_red a; unfold m100_matVec m101_daviesMayedaMatrix
     have h_inner : ∀ u : Fin m,
         (if M_nor u = a then finSum m (fun v => Y_full u v * phi_red (C_null v)) else 0) =
         finSum n (fun b =>
@@ -6446,8 +6162,8 @@ theorem invented_m101_davies_mayeda_two_tree_topological_unique_solvability_theo
       exact ⟨hqp.1, hqp.2, hinor⟩
   · intro J_super; dsimp only
     have h_assoc : ∀ (A B : Fin n → Fin n → F) (x : Fin n → F) (i : Fin n),
-        m101_matVecMul A (m101_matVecMul B x) i = m101_matVecMul (m101_matMul A B) x i := fun A B x i => by
-      unfold m101_matVecMul m101_matMul
+        m100_matVec A (m100_matVec B x) i = m100_matVec (m100_matMul A B) x i := fun A B x i => by
+      unfold m100_matVec m100_matMul
       calc finSum n (fun l => A i l * finSum n (fun j => B l j * x j))
         _ = finSum n (fun l => finSum n (fun j => (A i l * B l j) * x j)) :=
             finSum_congr (fun l => by rw [mul_finSum]; exact finSum_congr (fun _ => (mul_assoc _ _ _).symm))
@@ -6455,16 +6171,16 @@ theorem invented_m101_davies_mayeda_two_tree_topological_unique_solvability_theo
         _ = finSum n (fun j => finSum n (fun l => A i l * B l j) * x j) :=
             finSum_congr (fun j => by rw [mul_comm _ (x j), mul_finSum]; exact finSum_congr (fun _ => mul_comm _ (x j)))
     have h_exist : ∀ i : Fin n,
-        m101_matVecMul Y_nullor (fun k => m101_matVecMul Adj_Y J_super k / det_Y) i = J_super i := fun i => by
-      have h_pull : m101_matVecMul Y_nullor (fun k => m101_matVecMul Adj_Y J_super k / det_Y) i =
-                    m101_matVecMul Y_nullor (m101_matVecMul Adj_Y J_super) i / det_Y := by
-        show finSum n (fun k => Y_nullor i k * (m101_matVecMul Adj_Y J_super k / det_Y)) =
-             finSum n (fun k => Y_nullor i k * m101_matVecMul Adj_Y J_super k) / det_Y
+        m100_matVec Y_nullor (fun k => m100_matVec Adj_Y J_super k / det_Y) i = J_super i := fun i => by
+      have h_pull : m100_matVec Y_nullor (fun k => m100_matVec Adj_Y J_super k / det_Y) i =
+                    m100_matVec Y_nullor (m100_matVec Adj_Y J_super) i / det_Y := by
+        show finSum n (fun k => Y_nullor i k * (m100_matVec Adj_Y J_super k / det_Y)) =
+             finSum n (fun k => Y_nullor i k * m100_matVec Adj_Y J_super k) / det_Y
         rw [div_eq_mul_inv _ det_Y, mul_comm _ (inv det_Y), mul_finSum]
         exact finSum_congr (fun _ => by rw [div_eq_mul_inv, mul_comm (inv det_Y) _, mul_assoc])
-      rw [h_pull, h_assoc Y_nullor Adj_Y J_super i]; unfold m101_matVecMul
+      rw [h_pull, h_assoc Y_nullor Adj_Y J_super i]; unfold m100_matVec
       have h_kr : ∀ j : Fin n,
-          m101_matMul Y_nullor Adj_Y i j * J_super j = if i = j then det_Y * J_super j else 0 := fun j => by
+          m100_matMul Y_nullor Adj_Y i j * J_super j = if i = j then det_Y * J_super j else 0 := fun j => by
         rw [h_adj_right i j]
         cases (inferInstance : Decidable (i = j)) with
         | isTrue hij => rw [if_pos hij, if_pos hij]
@@ -6472,26 +6188,26 @@ theorem invented_m101_davies_mayeda_two_tree_topological_unique_solvability_theo
       rw [finSum_congr h_kr, finSum_ite_eq n i (fun j => det_Y * J_super j), mul_comm det_Y (J_super i), mul_div_cancel_right (J_super i) h_det_ne]
     refine ⟨h_exist, ?_⟩
     intro phi_alt h_alt
-    have h_uniq : ∀ i : Fin n, phi_alt i = m101_matVecMul Adj_Y J_super i / det_Y := fun i => by
-      have h_lhs : m101_matVecMul Adj_Y (m101_matVecMul Y_nullor phi_alt) i = det_Y * phi_alt i := by
-        rw [h_assoc Adj_Y Y_nullor phi_alt i]; unfold m101_matVecMul
+    have h_uniq : ∀ i : Fin n, phi_alt i = m100_matVec Adj_Y J_super i / det_Y := fun i => by
+      have h_lhs : m100_matVec Adj_Y (m100_matVec Y_nullor phi_alt) i = det_Y * phi_alt i := by
+        rw [h_assoc Adj_Y Y_nullor phi_alt i]; unfold m100_matVec
         have h_kr : ∀ j : Fin n,
-            m101_matMul Adj_Y Y_nullor i j * phi_alt j = if i = j then det_Y * phi_alt j else 0 := fun j => by
+            m100_matMul Adj_Y Y_nullor i j * phi_alt j = if i = j then det_Y * phi_alt j else 0 := fun j => by
           rw [h_adj_left i j]
           cases (inferInstance : Decidable (i = j)) with
           | isTrue hij => rw [if_pos hij, if_pos hij]
           | isFalse hij => rw [if_neg hij, if_neg hij, zero_mul]
         rw [finSum_congr h_kr, finSum_ite_eq n i (fun j => det_Y * phi_alt j)]
-      have h_rhs : m101_matVecMul Adj_Y (m101_matVecMul Y_nullor phi_alt) i = m101_matVecMul Adj_Y J_super i := by
-        show finSum n (fun j => Adj_Y i j * m101_matVecMul Y_nullor phi_alt j) = finSum n (fun j => Adj_Y i j * J_super j)
+      have h_rhs : m100_matVec Adj_Y (m100_matVec Y_nullor phi_alt) i = m100_matVec Adj_Y J_super i := by
+        show finSum n (fun j => Adj_Y i j * m100_matVec Y_nullor phi_alt j) = finSum n (fun j => Adj_Y i j * J_super j)
         exact finSum_congr (fun j => by rw [h_alt j])
       exact (eq_div_iff_mul_eq h_det_ne).mpr (h_lhs.symm.trans h_rhs)
     refine ⟨h_uniq, fun u => h_uniq (C_null u), ?_⟩
     intro r J_r
-    have h_vec : m101_matVecMul Y_full (fun v => phi_alt (C_null v)) r =
-                 m101_matVecMul Y_full (fun v => m101_matVecMul Adj_Y J_super (C_null v) / det_Y) r := by
+    have h_vec : m100_matVec Y_full (fun v => phi_alt (C_null v)) r =
+                 m100_matVec Y_full (fun v => m100_matVec Adj_Y J_super (C_null v) / det_Y) r := by
       show finSum m (fun v => Y_full r v * phi_alt (C_null v)) =
-           finSum m (fun v => Y_full r v * (m101_matVecMul Adj_Y J_super (C_null v) / det_Y))
+           finSum m (fun v => Y_full r v * (m100_matVec Adj_Y J_super (C_null v) / det_Y))
       exact finSum_congr (fun v => by rw [h_uniq (C_null v)])
     rw [h_vec]
 
@@ -6541,7 +6257,7 @@ theorem invented_m101_antoniou_generalized_immittance_converter_inductorless_ind
       rw [hvB, hnull1.2, hnull2.2, add_zero, add_zero] at hkclB; exact hkclB
     have hvD_diff : V_in - v_D = Z_2 * ((v_E - V_in) / Z_3) := by
       have h_neg : (V_in - v_D) / Z_2 = (v_E - V_in) / Z_3 := by
-        rw [← neg_sub v_D V_in, m101_neg_div, hB_clean, ← m101_neg_div, neg_sub V_in v_E]
+        rw [← neg_sub v_D V_in, _root_.AxiomaticCircuits.ord_neg_div, hB_clean, ← _root_.AxiomaticCircuits.ord_neg_div, neg_sub V_in v_E]
       rw [← h_neg, mul_div_cancel_left (V_in - v_D) hZ2]
     have hZ1_I : Z_1 * I_in = V_in - v_D := by
       rw [hvA, hnull1.2, add_zero] at hkclA; rw [hkclA, mul_div_cancel_left (V_in - v_D) hZ1]
@@ -6563,20 +6279,20 @@ theorem invented_m101_antoniou_generalized_immittance_converter_inductorless_ind
   · intro V_in I_in v_A v_B v_C v_D v_E Z_1 Z_2 Z_3 Z_4 Z_5
           hZ1 hZ2 hZ3 hZ4 hZ5 hvA hvB hvC hkclA hkclB hkclC
     have h_cone_mul : ∀ w : m101_Complex F, m101_cmul m101_cone w = w := fun w =>
-      m101_complex_ext (by show (1 : F) * w.re - (0 : F) * w.im = w.re; rw [one_mul, zero_mul, sub_zero])
+      _root_.AxiomaticCircuits.ComplexExt.ext (by show (1 : F) * w.re - (0 : F) * w.im = w.re; rw [one_mul, zero_mul, sub_zero])
                        (by show (1 : F) * w.im + (0 : F) * w.re = w.im; rw [one_mul, zero_mul, add_zero])
     have h_cdiv_mul : ∀ (w z : m101_Complex F), z ≠ m101_czero → m101_cmul z (m101_cdiv w z) = w := fun w z hz => by
       unfold m101_cdiv
       rw [m101_cmul_comm w (m101_cinv z), ← m101_cmul_assoc z (m101_cinv z) w, m101_cmul_cinv_cancel hz, h_cone_mul]
     have h_csub_neg : ∀ (x y : m101_Complex F), m101_csub x y = m101_cneg (m101_csub y x) :=
-      fun x y => m101_complex_ext (neg_sub y.re x.re).symm (neg_sub y.im x.im).symm
+      fun x y => _root_.AxiomaticCircuits.ComplexExt.ext (neg_sub y.re x.re).symm (neg_sub y.im x.im).symm
     have h_cmul_cneg : ∀ (x y : m101_Complex F), m101_cmul (m101_cneg x) y = m101_cneg (m101_cmul x y) :=
-      fun x y => m101_complex_ext
+      fun x y => _root_.AxiomaticCircuits.ComplexExt.ext
         (by show (-x.re) * y.re - (-x.im) * y.im = -(x.re * y.re - x.im * y.im)
             rw [neg_mul, neg_mul, sub_eq_add_neg (-(x.re * y.re)), sub_eq_add_neg (x.re * y.re), neg_add])
         (by show (-x.re) * y.im + (-x.im) * y.re = -(x.re * y.im + x.im * y.re); rw [neg_mul, neg_mul, ← neg_add])
     have h_cneg_cneg : ∀ x : m101_Complex F, m101_cneg (m101_cneg x) = x :=
-      fun x => m101_complex_ext (neg_neg x.re) (neg_neg x.im)
+      fun x => _root_.AxiomaticCircuits.ComplexExt.ext (neg_neg x.re) (neg_neg x.im)
     have hvB_in : v_B = V_in := hvB.trans hvA; have hvC_in : v_C = V_in := hvC.trans hvB_in
     rw [hvA] at hkclA; rw [hvB_in] at hkclB; rw [hvC_in] at hkclC
     have h_vA_vD : m101_csub V_in v_D = m101_cmul Z_1 I_in := by rw [hkclA, h_cdiv_mul _ Z_1 hZ1]
@@ -6604,7 +6320,7 @@ theorem invented_m101_antoniou_generalized_immittance_converter_inductorless_ind
             rw [m101_cmul_comm (m101_cinv Z_2) Z_2, m101_cmul_cinv_cancel hZ2]
         _ = m101_cmul (m101_cinv Z_2) (m101_cmul Z_2 Z_4) := m101_cmul_assoc _ _ _
         _ = m101_czero := by
-            rw [h0]; exact m101_complex_ext
+            rw [h0]; exact _root_.AxiomaticCircuits.ComplexExt.ext
               (by show (m101_cinv Z_2).re * 0 - (m101_cinv Z_2).im * 0 = 0; rw [mul_zero, mul_zero, sub_self])
               (by show (m101_cinv Z_2).re * 0 + (m101_cinv Z_2).im * 0 = 0; rw [mul_zero, mul_zero, add_zero])
     unfold m101_antoniouGICImpedanceComplex m101_cdiv
@@ -6629,26 +6345,26 @@ theorem invented_m101_antoniou_generalized_immittance_converter_inductorless_ind
         ⟨0, omega * ((R_1 * R_3 * R_5 * C_4) / R_2)⟩ := by
       unfold m101_antoniouGICImpedanceComplex; rw [m101_zCapacitor_quadrature hw hC4_ne]; unfold m101_zResistor
       have h_num : m101_cmul (m101_cmul ⟨R_1, 0⟩ ⟨R_3, 0⟩) ⟨R_5, 0⟩ = ⟨R_1 * R_3 * R_5, 0⟩ := by
-        unfold m101_cmul; apply m101_complex_ext
+        unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
         · dsimp only; rw [mul_zero, sub_zero, mul_zero, sub_zero]
         · dsimp only; rw [mul_zero, zero_mul, add_zero, mul_zero, zero_mul, add_zero]
       have h_den : m101_cmul ⟨R_2, 0⟩ ⟨0, -(1 / (omega * C_4))⟩ = ⟨0, -(R_2 / (omega * C_4))⟩ := by
-        unfold m101_cmul; apply m101_complex_ext
+        unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
         · dsimp only; rw [mul_zero, zero_mul, sub_self]
         · dsimp only; rw [zero_mul, add_zero, mul_neg, div_eq_mul_inv (1 : F) _, one_mul, ← div_eq_mul_inv R_2 _]
       rw [h_num, h_den]; unfold m101_cdiv m101_cinv m101_cnormSq m101_cmul
       have h_q_ne : R_2 / (omega * C_4) ≠ 0 := by rw [div_eq_mul_inv]; exact mul_ne_zero hR2_ne (m101_inv_ne_zero hwC4_ne)
       have h_norm : sq (0 : F) + sq (-(R_2 / (omega * C_4))) = sq (R_2 / (omega * C_4)) := by
         unfold sq; rw [mul_zero, zero_add, neg_mul_neg]
-      apply m101_complex_ext
-      · dsimp only; rw [h_norm, m101_zero_div, mul_zero, zero_mul, sub_self]
-      · dsimp only; rw [h_norm, neg_neg, m101_zero_div, zero_mul, add_zero]; unfold sq
+      apply _root_.AxiomaticCircuits.ComplexExt.ext
+      · dsimp only; rw [h_norm, _root_.AxiomaticCircuits.ord_zero_div, mul_zero, zero_mul, sub_self]
+      · dsimp only; rw [h_norm, neg_neg, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, add_zero]; unfold sq
         have h_inv_q : (R_2 / (omega * C_4)) / ((R_2 / (omega * C_4)) * (R_2 / (omega * C_4))) = (omega * C_4) / R_2 := by
           calc (R_2 / (omega * C_4)) / ((R_2 / (omega * C_4)) * (R_2 / (omega * C_4)))
             _ = ((R_2 / (omega * C_4)) * 1) / ((R_2 / (omega * C_4)) * (R_2 / (omega * C_4))) := by rw [mul_one]
-            _ = 1 / (R_2 / (omega * C_4)) := m101_div_cancel_factor h_q_ne h_q_ne
-            _ = ((1 : F) / 1) / (R_2 / (omega * C_4)) := by rw [m101_div_one]
-            _ = (omega * C_4) / R_2 := by rw [m101_div_div_eq_mul_div h1_ne hR2_ne hwC4_ne, one_mul, one_mul]
+            _ = 1 / (R_2 / (omega * C_4)) := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common h_q_ne h_q_ne
+            _ = ((1 : F) / 1) / (R_2 / (omega * C_4)) := by rw [_root_.AxiomaticCircuits.ord_div_one]
+            _ = (omega * C_4) / R_2 := by rw [_root_.AxiomaticCircuits.NonOrderedField.div_div_eq_mul_div h1_ne hR2_ne hwC4_ne, one_mul, one_mul]
         rw [h_inv_q, div_eq_mul_inv (omega * C_4) R_2, div_eq_mul_inv (R_1 * R_3 * R_5 * C_4) R_2,
             ← mul_assoc (R_1 * R_3 * R_5) (omega * C_4), ← mul_assoc (R_1 * R_3 * R_5) omega C_4,
             mul_comm (R_1 * R_3 * R_5) omega, mul_assoc omega (R_1 * R_3 * R_5) C_4,
@@ -6694,18 +6410,18 @@ theorem invented_m101_bruton_fdnr_supercapacitor_eliminating_floating_inductors_
     rw [m101_zCapacitor_quadrature hw hC1_ne, m101_zCapacitor_quadrature hw hC3_ne]; unfold m101_zResistor
     have hwC1 : omega * C_1 ≠ 0 := mul_ne_zero hw hC1_ne; have hwC3 : omega * C_3 ≠ 0 := mul_ne_zero hw hC3_ne
     have h_c13 : m101_cmul ⟨0, -(1 / (omega * C_1))⟩ ⟨0, -(1 / (omega * C_3))⟩ = ⟨-(1 / (sq omega * (C_1 * C_3))), 0⟩ := by
-      unfold m101_cmul; apply m101_complex_ext
+      unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
       · dsimp only
-        rw [mul_zero, neg_mul_neg, sub_eq_add_neg 0 _, zero_add, m101_div_mul_div_comm hwC1 hwC3, one_mul]
+        rw [mul_zero, neg_mul_neg, sub_eq_add_neg 0 _, zero_add, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.ord_div_eq_div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) hwC1 hwC3, one_mul]
         unfold sq; rw [mul_mul_mul_comm omega C_1 omega C_3]
       · dsimp only; rw [zero_mul, mul_zero, add_zero]
     rw [h_c13]
     have h_num : m101_cmul ⟨-(1 / (sq omega * (C_1 * C_3))), 0⟩ ⟨R_5, 0⟩ = ⟨-(R_5 / (sq omega * (C_1 * C_3))), 0⟩ := by
-      unfold m101_cmul; apply m101_complex_ext
+      unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
       · dsimp only; rw [mul_zero, sub_zero, neg_mul, div_eq_mul_inv (1 : F) _, one_mul, mul_comm _ R_5, ← div_eq_mul_inv R_5 _]
       · dsimp only; rw [mul_zero, zero_mul, add_zero]
     have h_den : m101_cmul ⟨R_2, 0⟩ ⟨R_4, 0⟩ = ⟨R_2 * R_4, 0⟩ := by
-      unfold m101_cmul; apply m101_complex_ext
+      unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
       · dsimp only; rw [mul_zero, sub_zero]
       · dsimp only; rw [mul_zero, zero_mul, add_zero]
     rw [h_num, h_den]; unfold m101_cdiv m101_cinv m101_cnormSq m101_cmul
@@ -6714,17 +6430,17 @@ theorem invented_m101_bruton_fdnr_supercapacitor_eliminating_floating_inductors_
     have h_inv_den : (R_2 * R_4) / ((R_2 * R_4) * (R_2 * R_4)) = 1 / (R_2 * R_4) := by
       calc (R_2 * R_4) / ((R_2 * R_4) * (R_2 * R_4))
         _ = ((R_2 * R_4) * 1) / ((R_2 * R_4) * (R_2 * R_4)) := by rw [mul_one]
-        _ = 1 / (R_2 * R_4) := m101_div_cancel_factor hR24_ne hR24_ne
-    apply m101_complex_ext
+        _ = 1 / (R_2 * R_4) := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common hR24_ne hR24_ne
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · dsimp only
-      rw [h_norm, h_inv_den, neg_zero, m101_zero_div, mul_zero, sub_zero, neg_mul,
-          m101_div_mul_div_comm (mul_ne_zero hw_sq_ne (mul_ne_zero hC1_ne hC3_ne)) hR24_ne, mul_one,
+      rw [h_norm, h_inv_den, neg_zero, _root_.AxiomaticCircuits.ord_zero_div, mul_zero, sub_zero, neg_mul,
+          (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.ord_div_eq_div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) (mul_ne_zero hw_sq_ne (mul_ne_zero hC1_ne hC3_ne)) hR24_ne, mul_one,
           mul_assoc (sq omega) (C_1 * C_3) (R_2 * R_4), ← mul_assoc (C_1 * C_3) R_2 R_4]
-    · dsimp only; rw [h_norm, neg_zero, m101_zero_div, mul_zero, zero_mul, add_zero]
+    · dsimp only; rw [h_norm, neg_zero, _root_.AxiomaticCircuits.ord_zero_div, mul_zero, zero_mul, add_zero]
   have h_fdnr_D :
       (⟨-(R_5 / (sq omega * (C_1 * C_3 * R_2 * R_4))), 0⟩ : m101_Complex F) =
       m101_zFDNR omega ((C_1 * C_3 * R_2 * R_4) / R_5) := by
-    unfold m101_zFDNR; apply m101_complex_ext
+    unfold m101_zFDNR; apply _root_.AxiomaticCircuits.ComplexExt.ext
     · dsimp only
       have h_den_eq : sq omega * ((C_1 * C_3 * R_2 * R_4) / R_5) = (sq omega * (C_1 * C_3 * R_2 * R_4)) / R_5 := by
         rw [div_eq_mul_inv (C_1 * C_3 * R_2 * R_4) R_5, div_eq_mul_inv (sq omega * (C_1 * C_3 * R_2 * R_4)) R_5, ← mul_assoc]
@@ -6732,9 +6448,9 @@ theorem invented_m101_bruton_fdnr_supercapacitor_eliminating_floating_inductors_
                 R_5 / (sq omega * (C_1 * C_3 * R_2 * R_4)) := by
         rw [h_den_eq]
         calc (1 : F) / ((sq omega * (C_1 * C_3 * R_2 * R_4)) / R_5)
-          _ = ((1 : F) / 1) / ((sq omega * (C_1 * C_3 * R_2 * R_4)) / R_5) := by rw [m101_div_one]
+          _ = ((1 : F) / 1) / ((sq omega * (C_1 * C_3 * R_2 * R_4)) / R_5) := by rw [_root_.AxiomaticCircuits.ord_div_one]
           _ = R_5 / (sq omega * (C_1 * C_3 * R_2 * R_4)) := by
-              rw [m101_div_div_eq_mul_div h1_ne (mul_ne_zero hw_sq_ne h_prod4_ne) hR5_ne, one_mul, one_mul]
+              rw [_root_.AxiomaticCircuits.NonOrderedField.div_div_eq_mul_div h1_ne (mul_ne_zero hw_sq_ne h_prod4_ne) hR5_ne, one_mul, one_mul]
       rw [h1]
     · rfl
   have h_re_neg :
@@ -6754,21 +6470,21 @@ theorem invented_m101_bruton_fdnr_supercapacitor_eliminating_floating_inductors_
   have h_om : omega / (omega * omega) = 1 / omega := by
     calc omega / (omega * omega)
       _ = (omega * 1) / (omega * omega) := by rw [mul_one]
-      _ = 1 / omega := m101_div_cancel_factor hw hw
+      _ = 1 / omega := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common hw hw
   have h_L_map : m101_brutonScale omega (m101_zInductor omega L) = m101_zResistor L := by
     unfold m101_brutonScale m101_zInductor m101_zResistor m101_cdiv m101_cinv m101_cnormSq m101_cmul
-    apply m101_complex_ext
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
     · dsimp only
-      rw [h_norm_w, zero_mul, m101_neg_div, mul_neg, sub_eq_add_neg 0 _, zero_add, neg_neg,
+      rw [h_norm_w, zero_mul, _root_.AxiomaticCircuits.ord_neg_div, mul_neg, sub_eq_add_neg 0 _, zero_add, neg_neg,
           h_om, mul_comm omega L, mul_assoc L omega (1 / omega), mul_div_cancel_left 1 hw, mul_one]
-    · dsimp only; rw [h_norm_w, m101_zero_div, zero_mul, mul_zero, add_zero]
+    · dsimp only; rw [h_norm_w, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, mul_zero, add_zero]
   have h_R_map : m101_brutonScale omega (m101_zResistor R) = m101_zCapacitor omega ((1 : F) / R) := by
     have h_invR_ne : (1 : F) / R ≠ 0 := by rw [div_eq_mul_inv, one_mul]; exact m101_inv_ne_zero hR_ne
     rw [m101_zCapacitor_quadrature hw h_invR_ne]
-    unfold m101_brutonScale m101_zResistor m101_cdiv m101_cinv m101_cnormSq m101_cmul; apply m101_complex_ext
-    · dsimp only; rw [h_norm_w, m101_zero_div, mul_zero, zero_mul, sub_self]
+    unfold m101_brutonScale m101_zResistor m101_cdiv m101_cinv m101_cnormSq m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
+    · dsimp only; rw [h_norm_w, _root_.AxiomaticCircuits.ord_zero_div, mul_zero, zero_mul, sub_self]
     · dsimp only
-      rw [h_norm_w, m101_zero_div, zero_mul, add_zero, m101_neg_div, h_om, mul_neg]
+      rw [h_norm_w, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, add_zero, _root_.AxiomaticCircuits.ord_neg_div, h_om, mul_neg]
       have h_eq : R * (1 / omega) = 1 / (omega * ((1 : F) / R)) := by
         have h_den : omega * ((1 : F) / R) = omega / R := by
           rw [div_eq_mul_inv (1 : F) R, one_mul, ← div_eq_mul_inv omega R]
@@ -6776,24 +6492,24 @@ theorem invented_m101_bruton_fdnr_supercapacitor_eliminating_floating_inductors_
         calc R * (1 / omega)
           _ = R / omega := by rw [div_eq_mul_inv (1 : F) omega, one_mul, ← div_eq_mul_inv]
           _ = ((1 : F) * R) / ((1 : F) * omega) := by rw [one_mul, one_mul]
-          _ = ((1 : F) / 1) / (omega / R) := (m101_div_div_eq_mul_div h1_ne hw hR_ne).symm
-          _ = 1 / (omega / R) := by rw [m101_div_one]
+          _ = ((1 : F) / 1) / (omega / R) := (_root_.AxiomaticCircuits.NonOrderedField.div_div_eq_mul_div h1_ne hw hR_ne).symm
+          _ = 1 / (omega / R) := by rw [_root_.AxiomaticCircuits.ord_div_one]
       rw [h_eq]
   have h_C_map : m101_brutonScale omega (m101_zCapacitor omega C) = m101_zFDNR omega C := by
     rw [m101_zCapacitor_quadrature hw hC_ne]
-    unfold m101_brutonScale m101_zFDNR m101_cdiv m101_cinv m101_cnormSq m101_cmul; apply m101_complex_ext
+    unfold m101_brutonScale m101_zFDNR m101_cdiv m101_cinv m101_cnormSq m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
     · dsimp only
-      rw [h_norm_w, m101_zero_div, zero_mul, m101_neg_div, h_om, neg_mul_neg,
-          sub_eq_add_neg 0 _, zero_add, m101_div_mul_div_comm (mul_ne_zero hw hC_ne) hw, mul_one]
+      rw [h_norm_w, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, _root_.AxiomaticCircuits.ord_neg_div, h_om, neg_mul_neg,
+          sub_eq_add_neg 0 _, zero_add, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.ord_div_eq_div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) (mul_ne_zero hw hC_ne) hw, mul_one]
       unfold sq; rw [mul_comm (omega * C) omega, ← mul_assoc omega omega C]
-    · dsimp only; rw [h_norm_w, m101_zero_div, zero_mul, mul_zero, add_zero]
+    · dsimp only; rw [h_norm_w, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, mul_zero, add_zero]
   refine ⟨⟨hD_pos, h_fdnr_eval, h_fdnr_eval.trans h_fdnr_D, h_re_neg, h_im_zero⟩,
           ⟨h_L_map, hL⟩, ⟨h_R_map, div_pos OrderedField.zero_lt_one hR⟩, ⟨h_C_map, hC⟩, ?_⟩
   intro Z_s Z_p hsum_ne; unfold m101_voltageDividerComplex m101_brutonScale
-  have hjw_ne : (⟨0, omega⟩ : m101_Complex F) ≠ m101_czero := fun h0 => hw (congrArg m101_Complex.im h0)
+  have hjw_ne : (⟨0, omega⟩ : m101_Complex F) ≠ m101_czero := fun h0 => hw (congrArg ComplexExt.im h0)
   have hk_ne : m101_cinv (⟨0, omega⟩ : m101_Complex F) ≠ m101_czero := by
     intro h0; have h1 := m101_cmul_cinv_cancel hjw_ne; rw [h0] at h1
-    have hr := congrArg m101_Complex.re h1; dsimp only [m101_cmul, m101_czero, m101_cone] at hr
+    have hr := congrArg ComplexExt.re h1; dsimp only [m101_cmul, m101_czero, m101_cone] at hr
     rw [mul_zero, mul_zero, sub_self] at hr; exact ne_of_gt OrderedField.zero_lt_one hr.symm
   have h_scale_eq : ∀ W : m101_Complex F, m101_cdiv W ⟨0, omega⟩ = m101_cmul (m101_cinv ⟨0, omega⟩) W :=
     fun W => m101_cmul_comm W (m101_cinv ⟨0, omega⟩)
@@ -6816,10 +6532,10 @@ theorem m101_bruton_twostage_ladder_transfer_invariance
     (m101_cmul (m101_voltageDividerComplex (m101_brutonScale omega Z_s1) Z_eff_scaled)
                (m101_voltageDividerComplex (m101_brutonScale omega Z_s2) (m101_brutonScale omega Z_p2)) =
      m101_cmul (m101_voltageDividerComplex Z_s1 Z_eff) (m101_voltageDividerComplex Z_s2 Z_p2)) := by
-  dsimp only; have hjw_ne : (⟨0, omega⟩ : m101_Complex F) ≠ m101_czero := fun h0 => hw (congrArg m101_Complex.im h0)
+  dsimp only; have hjw_ne : (⟨0, omega⟩ : m101_Complex F) ≠ m101_czero := fun h0 => hw (congrArg ComplexExt.im h0)
   have hk_ne : m101_cinv (⟨0, omega⟩ : m101_Complex F) ≠ m101_czero := by
     intro h0; have h1 := m101_cmul_cinv_cancel hjw_ne; rw [h0] at h1
-    have hr := congrArg m101_Complex.re h1; dsimp only [m101_cmul, m101_czero, m101_cone] at hr
+    have hr := congrArg ComplexExt.re h1; dsimp only [m101_cmul, m101_czero, m101_cone] at hr
     rw [mul_zero, mul_zero, sub_self] at hr; exact ne_of_gt OrderedField.zero_lt_one hr.symm
   have h_scale_eq : ∀ W : m101_Complex F, m101_brutonScale omega W = m101_cmul (m101_cinv ⟨0, omega⟩) W :=
     fun W => m101_cmul_comm W (m101_cinv ⟨0, omega⟩)
@@ -6875,7 +6591,7 @@ theorem invented_m101_riordan_two_nullor_lossless_nonreciprocal_gyrator_synthesi
     have hsum0 : (V_1 - V_2) + (V_1 - v_X) = 0 := by
       apply eq_of_mul_right_cancel hG_ne; rw [zero_mul, mul_comm _ G_gyr]; exact hkclM1
     have h_rearr : (V_1 - V_2) + (V_1 - v_X) = ((2 : F) * V_1 - V_2) - v_X := by
-      rw [m101_two_mul, sub_add_sub_comm V_1 V_2 V_1 v_X, sub_eq_add_neg (V_1 + V_1) (V_2 + v_X),
+      rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, sub_add_sub_comm V_1 V_2 V_1 v_X, sub_eq_add_neg (V_1 + V_1) (V_2 + v_X),
           neg_add, ← add_assoc (V_1 + V_1) (-V_2) (-v_X), ← sub_eq_add_neg, ← sub_eq_add_neg]
     rw [h_rearr] at hsum0; exact (sub_eq_zero_iff.mp hsum0).symm
   have hvY : v_Y = (2 : F) * V_2 := by
@@ -6883,21 +6599,21 @@ theorem invented_m101_riordan_two_nullor_lossless_nonreciprocal_gyrator_synthesi
     have hsum0 : V_2 + (V_2 - v_Y) = 0 := by
       apply eq_of_mul_right_cancel hG_ne; rw [zero_mul, mul_comm _ G_gyr]; exact hkclM2
     have h_rearr : V_2 + (V_2 - v_Y) = (2 : F) * V_2 - v_Y := by
-      rw [m101_two_mul, sub_eq_add_neg V_2 v_Y, ← add_assoc V_2 V_2 (-v_Y), ← sub_eq_add_neg]
+      rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, sub_eq_add_neg V_2 v_Y, ← add_assoc V_2 V_2 (-v_Y), ← sub_eq_add_neg]
     rw [h_rearr] at hsum0; exact (sub_eq_zero_iff.mp hsum0).symm
   have hI1 : I_1 = G_gyr * V_2 := by
     rw [hkcl1, hnull1.2, add_zero, hvX, ← mul_add]
     have h_alg : V_1 + (V_1 - ((2 : F) * V_1 - V_2)) = V_2 := by
       calc V_1 + (V_1 - ((2 : F) * V_1 - V_2))
         _ = (V_1 + V_1) + (V_2 - (V_1 + V_1)) := by
-            rw [m101_two_mul, sub_eq_add_neg V_1 _, neg_sub (V_1 + V_1) V_2, ← add_assoc]
+            rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, sub_eq_add_neg V_1 _, neg_sub (V_1 + V_1) V_2, ← add_assoc]
         _ = V_2 := by rw [add_comm (V_1 + V_1) _, sub_add_cancel]
     rw [h_alg]
   have hI2 : I_2 = -(G_gyr * V_1) := by
     rw [hkcl2, hvM1, hnull2.2, add_zero, hvY, ← mul_add]
     have h_alg2 : (V_2 - V_1) + (V_2 - (2 : F) * V_2) = -V_1 := by
       calc (V_2 - V_1) + (V_2 - (2 : F) * V_2)
-        _ = (V_2 + V_2) - (V_1 + (V_2 + V_2)) := by rw [m101_two_mul, sub_add_sub_comm]
+        _ = (V_2 + V_2) - (V_1 + (V_2 + V_2)) := by rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, sub_add_sub_comm]
         _ = ((V_2 + V_2) - (V_2 + V_2)) - V_1 := by
             rw [add_comm V_1 (V_2 + V_2), sub_eq_add_neg, neg_add, ← add_assoc, ← sub_eq_add_neg, ← sub_eq_add_neg]
         _ = -V_1 := by rw [sub_self, sub_eq_add_neg, zero_add]
@@ -7012,7 +6728,7 @@ theorem invented_m101_nullor_vnic_and_inic_negative_impedance_converter_synthesi
     have h_diff1 : V_1 - v_X = R_1 * I_1 := by
       rw [hnull.2, add_zero] at hk1; rw [hk1, mul_div_cancel_left (V_1 - v_X) hR1_ne]
     have hI_load : I_load = -((R_1 / R_2) * I_1) := by
-      rw [hnull.2, add_zero, ← hv12, ← neg_sub V_1 v_X, h_diff1, m101_neg_div] at hk2
+      rw [hnull.2, add_zero, ← hv12, ← neg_sub V_1 v_X, h_diff1, _root_.AxiomaticCircuits.ord_neg_div] at hk2
       rw [hk2, div_eq_mul_inv (R_1 * I_1) R_2, mul_comm (R_1 * I_1) (inv R_2),
           ← mul_assoc (inv R_2) R_1 I_1, mul_comm (inv R_2) R_1, ← div_eq_mul_inv R_1 R_2]
     have hV1 : V_1 = (-((R_1 / R_2) * Z_load)) * I_1 := by
@@ -7061,19 +6777,19 @@ theorem invented_m101_floating_inductor_dual_gic_kcl_symmetry_preservation
   intro V_left V_right
   have h_kcl_float : ∀ (K W : m101_Complex F), m101_cadd (m101_cmul K W) (m101_cmul K (m101_cneg W)) = m101_czero := by
     intro K W; rw [← m101_cmul_cadd]
-    have h_wn : m101_cadd W (m101_cneg W) = m101_czero := m101_complex_ext (add_neg_cancel W.re) (add_neg_cancel W.im)
-    rw [h_wn]; exact m101_complex_ext (by show K.re * 0 - K.im * 0 = 0; rw [mul_zero, mul_zero, sub_self])
+    have h_wn : m101_cadd W (m101_cneg W) = m101_czero := _root_.AxiomaticCircuits.ComplexExt.ext (add_neg_cancel W.re) (add_neg_cancel W.im)
+    rw [h_wn]; exact _root_.AxiomaticCircuits.ComplexExt.ext (by show K.re * 0 - K.im * 0 = 0; rw [mul_zero, mul_zero, sub_self])
                            (by show K.re * 0 + K.im * 0 = 0; rw [mul_zero, mul_zero, add_zero])
   have hK_eval : m101_cdiv (m101_cmul (m101_zResistor R_2) (m101_zCapacitor omega C_4))
                            (m101_cmul (m101_zResistor R_1) (m101_zResistor R_3)) =
                  ⟨0, -(R_2 / (omega * C_4 * (R_1 * R_3)))⟩ := by
     rw [m101_zCapacitor_quadrature hw hC4_ne]; unfold m101_zResistor
     have h_num : m101_cmul ⟨R_2, 0⟩ ⟨0, -(1 / (omega * C_4))⟩ = ⟨0, -(R_2 / (omega * C_4))⟩ := by
-      unfold m101_cmul; apply m101_complex_ext
+      unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
       · dsimp only; rw [mul_zero, zero_mul, sub_self]
       · dsimp only; rw [zero_mul, add_zero, mul_neg, div_eq_mul_inv (1 : F) _, one_mul, ← div_eq_mul_inv]
     have h_den : m101_cmul ⟨R_1, 0⟩ ⟨R_3, 0⟩ = ⟨R_1 * R_3, 0⟩ := by
-      unfold m101_cmul; apply m101_complex_ext
+      unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
       · dsimp only; rw [mul_zero, sub_zero]
       · dsimp only; rw [mul_zero, zero_mul, add_zero]
     rw [h_num, h_den]; unfold m101_cdiv m101_cinv m101_cnormSq m101_cmul
@@ -7082,31 +6798,31 @@ theorem invented_m101_floating_inductor_dual_gic_kcl_symmetry_preservation
     have h_inv13 : (R_1 * R_3) / ((R_1 * R_3) * (R_1 * R_3)) = 1 / (R_1 * R_3) := by
       calc (R_1 * R_3) / ((R_1 * R_3) * (R_1 * R_3))
         _ = ((R_1 * R_3) * 1) / ((R_1 * R_3) * (R_1 * R_3)) := by rw [mul_one]
-        _ = 1 / (R_1 * R_3) := m101_div_cancel_factor hR13_ne hR13_ne
-    apply m101_complex_ext
-    · dsimp only; rw [h_norm, neg_zero, m101_zero_div, zero_mul, mul_zero, sub_self]
-    · dsimp only; rw [h_norm, h_inv13, neg_zero, m101_zero_div, zero_mul, zero_add, neg_mul,
-                      m101_div_mul_div_comm (mul_ne_zero hw hC4_ne) hR13_ne, mul_one]
+        _ = 1 / (R_1 * R_3) := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common hR13_ne hR13_ne
+    apply _root_.AxiomaticCircuits.ComplexExt.ext
+    · dsimp only; rw [h_norm, neg_zero, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, mul_zero, sub_self]
+    · dsimp only; rw [h_norm, h_inv13, neg_zero, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, zero_add, neg_mul,
+                      (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.ord_div_eq_div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) (mul_ne_zero hw hC4_ne) hR13_ne, mul_one]
   have hIf_eval : ∀ ΔV : m101_Complex F, m101_cdiv ΔV (m101_zResistor R_f) = m101_cmul ⟨1 / R_f, 0⟩ ΔV := by
     intro ΔV; unfold m101_zResistor m101_cdiv m101_cinv m101_cnormSq
     have h_norm : sq R_f + sq (0 : F) = R_f * R_f := by unfold sq; rw [mul_zero, add_zero]
     have h_invf : R_f / (R_f * R_f) = 1 / R_f := by
       calc R_f / (R_f * R_f)
         _ = (R_f * 1) / (R_f * R_f) := by rw [mul_one]
-        _ = 1 / R_f := m101_div_cancel_factor hRf_ne hRf_ne
+        _ = 1 / R_f := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common hRf_ne hRf_ne
     have h_cinv : (⟨R_f / (sq R_f + sq 0), (-0) / (sq R_f + sq 0)⟩ : m101_Complex F) = ⟨1 / R_f, 0⟩ := by
-      apply m101_complex_ext
+      apply _root_.AxiomaticCircuits.ComplexExt.ext
       · dsimp only; rw [h_norm, h_invf]
-      · dsimp only; rw [neg_zero, m101_zero_div]
+      · dsimp only; rw [neg_zero, _root_.AxiomaticCircuits.ord_zero_div]
     rw [h_cinv, m101_cmul_comm]
   have h_coeff : m101_cmul ⟨0, -(R_2 / (omega * C_4 * (R_1 * R_3)))⟩ ⟨1 / R_f, 0⟩ =
                  ⟨0, -(1 / (omega * ((R_1 * R_3 * R_f * C_4) / R_2)))⟩ := by
-    unfold m101_cmul; apply m101_complex_ext
+    unfold m101_cmul; apply _root_.AxiomaticCircuits.ComplexExt.ext
     · dsimp only; rw [zero_mul, mul_zero, sub_self]
     · dsimp only
       have h_big_ne : (omega * C_4 * (R_1 * R_3)) * R_f ≠ 0 :=
         mul_ne_zero (mul_ne_zero (mul_ne_zero hw hC4_ne) (mul_ne_zero hR1_ne hR3_ne)) hRf_ne
-      rw [zero_mul, zero_add, neg_mul, m101_div_mul_div_comm (mul_ne_zero (mul_ne_zero hw hC4_ne) (mul_ne_zero hR1_ne hR3_ne)) hRf_ne, mul_one]
+      rw [zero_mul, zero_add, neg_mul, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.ord_div_eq_div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) (mul_ne_zero (mul_ne_zero hw hC4_ne) (mul_ne_zero hR1_ne hR3_ne)) hRf_ne, mul_one]
       have h_eq : R_2 / ((omega * C_4 * (R_1 * R_3)) * R_f) = 1 / (omega * ((R_1 * R_3 * R_f * C_4) / R_2)) := by
         have h_den_rearr : omega * ((R_1 * R_3 * R_f * C_4) / R_2) = ((omega * C_4 * (R_1 * R_3)) * R_f) / R_2 := by
           rw [div_eq_mul_inv (R_1 * R_3 * R_f * C_4) R_2, div_eq_mul_inv ((omega * C_4 * (R_1 * R_3)) * R_f) R_2, ← mul_assoc omega _ (inv R_2)]
@@ -7120,8 +6836,8 @@ theorem invented_m101_floating_inductor_dual_gic_kcl_symmetry_preservation
         calc R_2 / ((omega * C_4 * (R_1 * R_3)) * R_f)
           _ = ((1 : F) * R_2) / ((1 : F) * ((omega * C_4 * (R_1 * R_3)) * R_f)) := by rw [one_mul, one_mul]
           _ = ((1 : F) / 1) / (((omega * C_4 * (R_1 * R_3)) * R_f) / R_2) :=
-              (m101_div_div_eq_mul_div h1_ne h_big_ne hR2_ne).symm
-          _ = 1 / (((omega * C_4 * (R_1 * R_3)) * R_f) / R_2) := by rw [m101_div_one]
+              (_root_.AxiomaticCircuits.NonOrderedField.div_div_eq_mul_div h1_ne h_big_ne hR2_ne).symm
+          _ = 1 / (((omega * C_4 * (R_1 * R_3)) * R_f) / R_2) := by rw [_root_.AxiomaticCircuits.ord_div_one]
       rw [h_eq]
   have h_I_left_Y :
       m101_cmul (m101_cdiv (m101_cmul (m101_zResistor R_2) (m101_zCapacitor omega C_4))
@@ -7139,22 +6855,22 @@ theorem invented_m101_floating_inductor_dual_gic_kcl_symmetry_preservation
       have h_simp : wL / (wL * wL) = 1 / wL := by
         calc wL / (wL * wL)
           _ = (wL * 1) / (wL * wL) := by rw [mul_one]
-          _ = 1 / wL := m101_div_cancel_factor hwL_ne hwL_ne
-      apply m101_complex_ext
-      · dsimp only; rw [m101_zero_div]
-      · dsimp only; rw [h_norm, m101_neg_div, h_simp]
+          _ = 1 / wL := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common hwL_ne hwL_ne
+      apply _root_.AxiomaticCircuits.ComplexExt.ext
+      · dsimp only; rw [_root_.AxiomaticCircuits.ord_zero_div]
+      · dsimp only; rw [h_norm, _root_.AxiomaticCircuits.ord_neg_div, h_simp]
     rw [h_inv_ind]
   refine ⟨h_kcl_float _ _, h_I_left_Y, h_I_left_Y.trans (h_Y_to_div _), ?_⟩
   intro h_cm
   have h_sub0 : m101_csub V_left V_right = m101_czero := by
-    rw [h_cm]; exact m101_complex_ext (sub_self V_right.re) (sub_self V_right.im)
+    rw [h_cm]; exact _root_.AxiomaticCircuits.ComplexExt.ext (sub_self V_right.re) (sub_self V_right.im)
   have h_if0 : m101_cdiv (m101_csub V_left V_right) (m101_zResistor R_f) = m101_czero := by
     rw [h_sub0, hIf_eval m101_czero]
-    exact m101_complex_ext (by show (1 / R_f) * 0 - 0 * 0 = 0; rw [mul_zero, mul_zero, sub_self])
+    exact _root_.AxiomaticCircuits.ComplexExt.ext (by show (1 / R_f) * 0 - 0 * 0 = 0; rw [mul_zero, mul_zero, sub_self])
                            (by show (1 / R_f) * 0 + 0 * 0 = 0; rw [mul_zero, mul_zero, add_zero])
-  have h_cneg0 : m101_cneg (m101_czero : m101_Complex F) = m101_czero := m101_complex_ext neg_zero neg_zero
+  have h_cneg0 : m101_cneg (m101_czero : m101_Complex F) = m101_czero := _root_.AxiomaticCircuits.ComplexExt.ext neg_zero neg_zero
   have h_mul0 : ∀ K : m101_Complex F, m101_cmul K m101_czero = m101_czero := fun K =>
-    m101_complex_ext (by show K.re * 0 - K.im * 0 = 0; rw [mul_zero, mul_zero, sub_self])
+    _root_.AxiomaticCircuits.ComplexExt.ext (by show K.re * 0 - K.im * 0 = 0; rw [mul_zero, mul_zero, sub_self])
                      (by show K.re * 0 + K.im * 0 = 0; rw [mul_zero, mul_zero, add_zero])
   rw [h_if0, h_cneg0, h_mul0]; exact ⟨rfl, rfl⟩
 /-- **Darlington / Nullor Series-Pass Precision Current-Sink Helper**: `I_sink = V_in / R_sense`
@@ -7201,16 +6917,16 @@ theorem invented_m101_nullor_darlington_and_howland_precision_current_pump_topol
         apply add_left_cancel (a := -V_load)
         have h1 : (-V_load) + v_X = -(V_load - v_X) := by rw [neg_sub, sub_eq_add_neg, add_comm]
         rw [h1, h_mul2, neg_neg, ← add_assoc (-V_load) V_load _, neg_add_cancel, zero_add]
-      rw [hvX_sum, m101_add_div R_1 R_2 R_1, div_eq_mul_inv R_1 R_1, mul_inv_cancel hR1_ne, add_mul, one_mul,
+      rw [hvX_sum, _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div R_1 R_2 R_1, div_eq_mul_inv R_1 R_1, mul_inv_cancel hR1_ne, add_mul, one_mul,
           div_eq_mul_inv R_2 R_1, div_eq_mul_inv V_load R_1, mul_assoc R_2 (inv R_1) V_load,
           mul_comm (inv R_1) V_load, ← mul_assoc R_2 V_load (inv R_1)]
     have hI : I_load = m101_howlandOutputCurrent R_1 R_2 R_3 R_4 V_in V_load := by
-      unfold m101_howlandOutputCurrent; rw [hk_out, hvp, hnull.2, sub_zero, hvX, m101_sub_div V_in V_load R_3]
+      unfold m101_howlandOutputCurrent; rw [hk_out, hvp, hnull.2, sub_zero, hvX, _root_.AxiomaticCircuits.shared_565_p09_sub_div V_in V_load R_3]
       have h_vX_sub : (((R_1 + R_2) / R_1) * V_load - V_load) / R_4 = V_load * (R_2 / (R_1 * R_4)) := by
         have h_num : ((R_1 + R_2) / R_1) * V_load - V_load = V_load * (R_2 / R_1) := by
-          rw [m101_add_div R_1 R_2 R_1, div_eq_mul_inv R_1 R_1, mul_inv_cancel hR1_ne, add_mul, one_mul, add_comm V_load _, add_sub_cancel, mul_comm]
+          rw [_root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div R_1 R_2 R_1, div_eq_mul_inv R_1 R_1, mul_inv_cancel hR1_ne, add_mul, one_mul, add_comm V_load _, add_sub_cancel, mul_comm]
         rw [h_num, div_eq_mul_inv R_2 R_1, div_eq_mul_inv _ R_4, div_eq_mul_inv R_2 (R_1 * R_4),
-            m101_inv_mul_distrib hR1_ne hR4_ne, mul_assoc V_load (R_2 * inv R_1) (inv R_4),
+            _root_.AxiomaticCircuits.shared_701_inv_mul hR1_ne hR4_ne, mul_assoc V_load (R_2 * inv R_1) (inv R_4),
             mul_assoc R_2 (inv R_1) (inv R_4)]
       rw [h_vX_sub]; have h_comb : -(V_load / R_3) + V_load * (R_2 / (R_1 * R_4)) =
                     V_load * ((R_2 * R_3 - R_1 * R_4) / (R_1 * R_3 * R_4)) := by
@@ -7219,17 +6935,17 @@ theorem invented_m101_nullor_darlington_and_howland_precision_current_pump_topol
             calc (R_1 * R_4) / ((R_1 * R_3) * R_4)
               _ = ((R_1 * R_4) * 1) / ((R_1 * R_4) * R_3) := by
                   rw [mul_one, mul_assoc R_1 R_3 R_4, mul_comm R_3 R_4, ← mul_assoc]
-              _ = 1 / R_3 := m101_div_cancel_factor hR3_ne (mul_ne_zero hR1_ne hR4_ne)
+              _ = 1 / R_3 := _root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common hR3_ne (mul_ne_zero hR1_ne hR4_ne)
           rw [hc, mul_neg, div_eq_mul_inv (1 : F) R_3, one_mul, ← div_eq_mul_inv V_load R_3]
         have h2 : R_2 / (R_1 * R_4) = (R_2 * R_3) / (R_1 * R_3 * R_4) := by
           calc R_2 / (R_1 * R_4)
-            _ = (R_3 * R_2) / (R_3 * (R_1 * R_4)) := (m101_div_cancel_factor (mul_ne_zero hR1_ne hR4_ne) hR3_ne).symm
+            _ = (R_3 * R_2) / (R_3 * (R_1 * R_4)) := (_root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common (mul_ne_zero hR1_ne hR4_ne) hR3_ne).symm
             _ = (R_2 * R_3) / (R_1 * R_3 * R_4) := by rw [mul_comm R_3 R_2, ← mul_assoc R_3 R_1 R_4, mul_comm R_3 R_1]
-        rw [h1, h2, ← mul_add V_load _ _, add_comm (-((R_1 * R_4) / _)) _, ← sub_eq_add_neg, ← m101_sub_div]
+        rw [h1, h2, ← mul_add V_load _ _, add_comm (-((R_1 * R_4) / _)) _, ← sub_eq_add_neg, ← _root_.AxiomaticCircuits.shared_565_p09_sub_div]
       rw [sub_eq_add_neg (V_in / R_3) (V_load / R_3), add_assoc, h_comb]
     exact ⟨hvX, hI⟩
   · intro h_bal
-    have hG0 : (R_2 * R_3 - R_1 * R_4) / (R_1 * R_3 * R_4) = 0 := by rw [h_bal, sub_self, m101_zero_div]
+    have hG0 : (R_2 * R_3 - R_1 * R_4) / (R_1 * R_3 * R_4) = 0 := by rw [h_bal, sub_self, _root_.AxiomaticCircuits.ord_zero_div]
     have h_eval : ∀ V_in VL : F, m101_howlandOutputCurrent R_1 R_2 R_3 R_4 V_in VL = V_in / R_3 :=
       fun V_in VL => by unfold m101_howlandOutputCurrent; rw [hG0, mul_zero, add_zero]
     exact ⟨hG0, fun V_in V1 V2 => ⟨h_eval V_in V1, (h_eval V_in V1).trans (h_eval V_in V2).symm⟩⟩
@@ -7240,7 +6956,7 @@ theorem invented_m101_nullor_darlington_and_howland_precision_current_pump_topol
           _ = ((R_2 * R_3 - R_1 * R_4) / (R_1 * R_3 * R_4)) * (R_1 * R_3 * R_4) := (div_mul_cancel _ hR134_ne).symm
           _ = 0 := by rw [hG0, zero_mul]
       exact (sub_eq_zero_iff.mp h_num0).symm
-    · intro h_bal; rw [h_bal, sub_self, m101_zero_div]
+    · intro h_bal; rw [h_bal, sub_self, _root_.AxiomaticCircuits.ord_zero_div]
 /-- **Electrostatic Nullor-Graph Tellegen Orthogonality Helper**: `dot v i = 0` on any `CircuitGraph V E`. -/
 theorem m101_tellegen_nullor_graph_orthogonality {V E : Nat}
     (G : CircuitGraph V E) (phi : Fin V → F) (v i : Fin E → F)
@@ -7370,11 +7086,11 @@ theorem invented_m101_concrete_antoniou_1henry_cmos_inductor_and_fdnr_rational_w
       m101_antoniouGICImpedanceComplex
         (m101_zCapacitor k1 C_100nF) (m101_zResistor k10) (m101_zCapacitor k1 C_100nF)
         (m101_zResistor k10) (m101_zResistor k1) = ⟨-k1, 0⟩ := by
-    rw [h_fdnr.2.1]; apply m101_complex_ext
+    rw [h_fdnr.2.1]; apply _root_.AxiomaticCircuits.ComplexExt.ext
     · dsimp only
       have h_ck : C_100nF * k10 = (1 : F) / k1 := by
         show ((1 : F) / (k1 * k10)) * k10 = (1 : F) / k1
-        rw [div_eq_mul_inv (1 : F) (k1 * k10), one_mul, m101_inv_mul_distrib hk1_ne hk10_ne,
+        rw [div_eq_mul_inv (1 : F) (k1 * k10), one_mul, _root_.AxiomaticCircuits.shared_701_inv_mul hk1_ne hk10_ne,
             mul_assoc (inv k1) (inv k10) k10, inv_mul_cancel hk10_ne, mul_one,
             ← one_mul (inv k1), ← div_eq_mul_inv (1 : F) k1]
       have h_4 : C_100nF * C_100nF * k10 * k10 = (C_100nF * k10) * (C_100nF * k10) := by
@@ -7383,7 +7099,7 @@ theorem invented_m101_concrete_antoniou_1henry_cmos_inductor_and_fdnr_rational_w
       have h_c_prod : sq k1 * (C_100nF * C_100nF * k10 * k10) = 1 := by
         unfold sq
         rw [h_4, h_ck, mul_mul_mul_comm k1 k1 ((1 : F) / k1) ((1 : F) / k1), mul_div_cancel_left 1 hk1_ne, one_mul]
-      rw [h_c_prod, m101_div_one]
+      rw [h_c_prod, _root_.AxiomaticCircuits.ord_div_one]
     · rfl
   have h_how := (invented_m101_nullor_darlington_and_howland_precision_current_pump_topology
       hk1_pos hk1_pos hk1_pos hk1_pos).2.1 rfl
@@ -7393,7 +7109,7 @@ theorem invented_m101_concrete_antoniou_1henry_cmos_inductor_and_fdnr_rational_w
   have hb2 : (1 : F) * 1 + (0 : F) * 0 + (0 : F) * 0 = 1 := by rw [one_mul, zero_mul, add_zero, add_zero]
   have hb3 : (0 : F) * 1 + (1 : F) * 0 + (0 : F) * 0 = 0 := by rw [zero_mul, mul_zero, zero_mul, add_zero, add_zero]
   have h_0db : sq ((1 : F) * 1 + (0 : F) * 0 + (0 : F) * 0) / sq (1 : F) = 1 := by
-    rw [hb2]; unfold sq; rw [one_mul, m101_div_one]
+    rw [hb2]; unfold sq; rw [one_mul, _root_.AxiomaticCircuits.ord_div_one]
   exact ⟨⟨hL_one, hZ_ind⟩, hZ_fdnr,
          ⟨(h_how.2 2 0 n10).1, (h_how.2 2 n10 0).1, h_how.1⟩,
          ⟨hR50_pos, hb1, hb2, hb3, h_0db⟩⟩
@@ -7408,25 +7124,6 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### Part 1: Algebraic, Order, & Finite-Sum Primitives for Non-Reciprocal & Non-Hermitian Lattices -/
 
-/-- Left and right doubling identities `2 * x = x + x` and `x * 2 = x + x` over any `OrderedField F`. -/
-private theorem m102_two_mul_laws (x : F) : (2 : F) * x = x + x ∧ x * (2 : F) = x + x := by
-  have hL : (2 : F) * x = x + x := by
-    show (1 + 1) * x = x + x; rw [add_mul, one_mul]
-  refine ⟨hL, ?_⟩
-  rw [mul_comm, hL]
-/-- Characteristic-zero skew cancellation: `x = -x → x = 0` over any `OrderedField F`. -/
-private theorem m102_eq_zero_of_eq_neg_self {x : F} (h : x = -x) : x = 0 := by
-  apply eq_of_mul_right_cancel two_ne_zero
-  have h_sum : x + x = 0 := (congrArg (fun z => x + z) h).trans (add_neg_cancel x)
-  rw [(m102_two_mul_laws x).2, h_sum, zero_mul]
-/-- Right-distributivity of scalar multiplication across `finSum`. -/
-private theorem m102_finSum_mul_right : ∀ (n : Nat) (f : Fin n → F) (c : F),
-    finSum n f * c = finSum n (fun i => f i * c)
-  | 0, _, c => zero_mul c
-  | n + 1, f, c => by
-    show (finSum n (fun i => f (castSuccFin i)) + f (lastFin n)) * c =
-         finSum n (fun i => f (castSuccFin i) * c) + f (lastFin n) * c
-    rw [add_mul, m102_finSum_mul_right n]
 /-- Non-negative left and right multiplication preserve `≤` over `OrderedField F`. -/
 theorem m102_mul_le_mul_of_nonneg {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
     c * a ≤ c * b ∧ a * c ≤ b * c := by
@@ -7538,7 +7235,7 @@ def m102_plaquette4GyratorMatrix (g : F) (i j : Fin 4) : F :=
 theorem m102_gyrator2Port_lossless_and_nonreciprocal (g v1 v2 : F) :
     v1 * m102_gyrator2PortCurrent1 g v1 v2 + v2 * m102_gyrator2PortCurrent2 g v1 v2 = 0 ∧
     (g ≠ 0 → g ≠ -g) := by
-  refine ⟨?_, fun hg heq => hg (m102_eq_zero_of_eq_neg_self heq)⟩
+  refine ⟨?_, fun hg heq => hg (_root_.AxiomaticCircuits.shared_772_eq_zero_of_eq_neg_self heq)⟩
   unfold m102_gyrator2PortCurrent1 m102_gyrator2PortCurrent2
   have h_comm : v2 * (g * v1) = v1 * (g * v2) := by
     calc v2 * (g * v1)
@@ -7556,7 +7253,7 @@ theorem m102_antisymmetrizeCoupling_isSkew {N : Nat} (W : Fin N → Fin N → F)
 theorem m102_skew_quadBilinearForm_self_zero {N : Nat}
     {G_skew : Fin N → Fin N → F} (h_skew : m102_isSkewSymmetricMatrix G_skew) (v : Fin N → F) :
     finSum N (fun i => v i * finSum N (fun j => G_skew i j * v j)) = 0 := by
-  apply m102_eq_zero_of_eq_neg_self
+  apply _root_.AxiomaticCircuits.shared_772_eq_zero_of_eq_neg_self
   have h_swap := m102_quadBilinearForm_transpose_swap G_skew v v
   unfold m102_quadBilinearForm at h_swap
   calc finSum N (fun i => v i * finSum N (fun j => G_skew i j * v j))
@@ -7594,7 +7291,7 @@ theorem m102_plaquette4GyratorMatrix_flux_and_nonreciprocity (g : F) :
   refine ⟨h_skew, h01, h10, ?_, ?_, ?_⟩
   · intro hg heq
     rw [h01, h10] at heq
-    exact hg (m102_eq_zero_of_eq_neg_self heq)
+    exact hg (_root_.AxiomaticCircuits.shared_772_eq_zero_of_eq_neg_self heq)
   · unfold m102_plaquetteCWTransfer
     rw [h01, h12, h23, h30, add_assoc (g + g) g g]
   · unfold m102_plaquetteCCWTransfer
@@ -7621,7 +7318,7 @@ theorem invented_m102_2d_plaquette_gyrator_flux_skew_hermitian_lossless_conserva
   intro i j hij hne heq
   have hji : G_skew j i = -g_gyr := by rw [h_skew j i, hij]
   rw [hij, hji] at heq
-  exact hne (m102_eq_zero_of_eq_neg_self heq)
+  exact hne (_root_.AxiomaticCircuits.shared_772_eq_zero_of_eq_neg_self heq)
 
 /-! ### Part 3: Discrete Stokes' Theorem on 2D Plaquette Grids, `L`-Corner Detour, Polarity Flip, & Domain-Wall Highways -/
 
@@ -7986,7 +7683,7 @@ theorem invented_m102_heterojunction_chern_domain_wall_one_way_interior_highway
     (∀ v : Fin 9, divergence m102_grid2x2Graph i_dw2x2 v = 0) ∧
     (∀ x y : Nat, m102_lattice2DVertexDivergence P_dw x y = 0) := by
   have h_double : g - (-g) = (2 : F) * g := by
-    rw [sub_eq_add_neg, neg_neg, ← (m102_two_mul_laws g).1]
+    rw [sub_eq_add_neg, neg_neg, ← (_root_.AxiomaticCircuits.shared_0_two_mul g).1]
   refine ⟨?_, ?_, ?_, ⟨h_double, h_double, sub_self g, sub_self (-g)⟩,
           m102_grid2x2_divergence_zero g (-g) (-g) g,
           m102_lattice2D_vertex_kcl_zero _⟩
@@ -8028,9 +7725,7 @@ def m102_natDist : Nat → Nat → Nat
   | a + 1, 0 => a + 1
   | a + 1, b + 1 => m102_natDist a b
 /-- Canonical embedding of `Nat` into `OrderedField F`. -/
-def m102_natCast : Nat → F
-  | 0 => 0
-  | n + 1 => m102_natCast n + 1
+abbrev m102_natCast : Nat → F := m98_natToF
 /-- Steady-state Non-Hermitian Topological Signal Funnel voltage profile centered at interior apex `K`: `v(k) = r^{|k - K|} * v_apex`. -/
 def m102_funnelProfile (K : Nat) (r v_apex : F) (k : Nat) : F := m102_powF r (m102_natDist k K) * v_apex
 /-- Asymmetric inward-pointing bond current on bond `b ↔ b + 1` of a `2 K + 1`-node funnel centered at `K`. -/
@@ -8097,7 +7792,7 @@ theorem m102_powF_strict_anti {r : F} (hr0 : (0 : F) < r) (hr1 : r < 1) :
   | step _ ih => exact OrderedField.lt_trans (h_step _) ih
 /-- Explicit quantitative Bernoulli decay envelope `r^d ≤ inv (1 + d * ((1 - r) / r))` over any `OrderedField F`. -/
 theorem m102_powF_bernoulli_decay_bound {r : F} (hr0 : (0 : F) < r) (hr1 : r < 1) (d : Nat) :
-    m102_powF r d ≤ inv (1 + m102_natCast d * ((1 - r) / r)) := by
+    m102_powF r d ≤ inv (1 + m98_natToF d * ((1 - r) / r)) := by
   let eps := (1 - r) / r
   have heps : (0 : F) < eps := div_pos (sub_pos_of_lt hr1) hr0
   have h1eps_pos : (0 : F) < 1 + eps := add_pos OrderedField.zero_lt_one heps
@@ -8109,32 +7804,32 @@ theorem m102_powF_bernoulli_decay_bound {r : F} (hr0 : (0 : F) < r) (hr1 : r < 1
     | zero => exact mul_one 1
     | succ n' ih =>
       show (r * m102_powF r n') * ((1 + eps) * m102_powF (1 + eps) n') = 1; rw [mul_mul_mul_comm, h_pair_one, ih, mul_one]
-  have h_cast_nn : ∀ n : Nat, (0 : F) ≤ m102_natCast n := fun n => by
+  have h_cast_nn : ∀ n : Nat, (0 : F) ≤ m98_natToF n := fun n => by
     induction n with
     | zero => exact le_refl 0
     | succ _ ih => exact add_nonneg ih (le_of_lt OrderedField.zero_lt_one)
-  have h_bern : ∀ n : Nat, 1 + m102_natCast n * eps ≤ m102_powF (1 + eps) n := fun n => by
+  have h_bern : ∀ n : Nat, 1 + m98_natToF n * eps ≤ m102_powF (1 + eps) n := fun n => by
     induction n with
     | zero =>
       show 1 + 0 * eps ≤ 1; rw [zero_mul, add_zero]; exact le_refl 1
     | succ n' ih =>
       have h_mul := (m102_mul_le_mul_of_nonneg ih (le_of_lt h1eps_pos)).1
-      have h_low : 1 + m102_natCast (n' + 1) * eps ≤ (1 + eps) * (1 + m102_natCast n' * eps) := by
-        show 1 + (m102_natCast n' + 1) * eps ≤ (1 + eps) * (1 + m102_natCast n' * eps)
-        have h_expand : (1 + eps) * (1 + m102_natCast n' * eps) =
-            (1 + (m102_natCast n' + 1) * eps) + eps * (m102_natCast n' * eps) := by
+      have h_low : 1 + m98_natToF (n' + 1) * eps ≤ (1 + eps) * (1 + m98_natToF n' * eps) := by
+        show 1 + (m98_natToF n' + 1) * eps ≤ (1 + eps) * (1 + m98_natToF n' * eps)
+        have h_expand : (1 + eps) * (1 + m98_natToF n' * eps) =
+            (1 + (m98_natToF n' + 1) * eps) + eps * (m98_natToF n' * eps) := by
           rw [add_mul 1 eps _, one_mul, mul_add eps 1 _, mul_one,
-              add_mul (m102_natCast n') 1 eps, one_mul,
-              ← add_assoc (1 + m102_natCast n' * eps) eps _, add_assoc 1 (m102_natCast n' * eps) eps]
+              add_mul (m98_natToF n') 1 eps, one_mul,
+              ← add_assoc (1 + m98_natToF n' * eps) eps _, add_assoc 1 (m98_natToF n' * eps) eps]
         rw [h_expand]
-        have h0 := hyst_add_le_add (le_refl (1 + (m102_natCast n' + 1) * eps))
+        have h0 := hyst_add_le_add (le_refl (1 + (m98_natToF n' + 1) * eps))
           (mul_nonneg (le_of_lt heps) (mul_nonneg (h_cast_nn n') (le_of_lt heps)))
         rw [add_zero] at h0
         exact h0
       exact hyst_le_trans h_low h_mul
-  have hA_pos : (0 : F) < 1 + m102_natCast d * eps :=
+  have hA_pos : (0 : F) < 1 + m98_natToF d * eps :=
     add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (mul_nonneg (h_cast_nn d) (le_of_lt heps))
-  have h_rd_A : m102_powF r d * (1 + m102_natCast d * eps) ≤ 1 := by
+  have h_rd_A : m102_powF r d * (1 + m98_natToF d * eps) ≤ 1 := by
     have hm := (m102_mul_le_mul_of_nonneg (h_bern d) (le_of_lt (m102_powF_pos hr0 d))).1
     rw [h_pow_pair d] at hm
     exact hm
@@ -8177,7 +7872,7 @@ theorem invented_m102_non_hermitian_topological_funnel_universal_interior_harves
     (v K = v_apex ∧ ∀ k : Fin (2 * K + 1), k.val ≠ K → (0 : F) < v k.val ∧ v k.val < v K) ∧
     (∀ d : Nat,
       m102_powF r (d + 1) * v_apex < m102_powF r d * v_apex ∧
-      m102_powF r d * v_apex ≤ inv (1 + m102_natCast d * ((1 - r) / r)) * v_apex) := by
+      m102_powF r d * v_apex ≤ inv (1 + m98_natToF d * ((1 - r) / r)) * v_apex) := by
   have hs_pos : (0 : F) < t_strong := OrderedField.lt_trans hw_pos hw_lt_s
   have hs_ne : t_strong ≠ 0 := ne_of_gt hs_pos
   let r := t_weak / t_strong
@@ -8218,7 +7913,7 @@ theorem m102_pow2_four_and_half_four_identities : m102_powF (2 : F) 4 = (4 : F) 
     m102_powF ((1 : F) / 2) 4 * ((4 : F) * 4) = 1 ∧
     (1 : F) < 2 ∧
     (1 : F) < sq ((4 : F) * 4) := by
-  have h22 : (2 : F) * 2 = 4 := by rw [(m102_two_mul_laws (2 : F)).1]; rfl
+  have h22 : (2 : F) * 2 = 4 := by rw [(_root_.AxiomaticCircuits.shared_0_two_mul (2 : F)).1]; rfl
   have h_pow2_4 : m102_powF (2 : F) 4 = (4 : F) * 4 := by
     show 2 * (2 * (2 * (2 * 1))) = (4 : F) * 4; rw [mul_one, h22, ← mul_assoc 2 2 4, h22]
   have h_pair : ∀ n : Nat, m102_powF ((1 : F) / 2) n * m102_powF (2 : F) n = 1 := fun n => by
@@ -8593,13 +8288,13 @@ theorem invented_m102_2d_corner_skin_hybrid_exponential_area_compression
       unfold m102_cornerSkin2DMode
       calc finSum Nx (fun x => finSum Ny (fun y => (m102_powF rx x.val * m102_powF ry y.val) * v00))
         _ = finSum Nx (fun x => finSum Ny (fun y => m102_powF rx x.val * m102_powF ry y.val) * v00) :=
-            finSum_congr (fun x => (m102_finSum_mul_right Ny _ v00).symm)
+            finSum_congr (fun x => (_root_.AxiomaticCircuits.shared_166_finSum_mul Ny _ v00).symm)
         _ = finSum Nx (fun x => finSum Ny (fun y => m102_powF rx x.val * m102_powF ry y.val)) * v00 :=
-            (m102_finSum_mul_right Nx _ v00).symm
+            (_root_.AxiomaticCircuits.shared_166_finSum_mul Nx _ v00).symm
         _ = finSum Nx (fun x => m102_powF rx x.val * finSum Ny (fun y => m102_powF ry y.val)) * v00 :=
             congrArg (fun s => s * v00) (finSum_congr (fun x => (mul_finSum Ny (m102_powF rx x.val) _).symm))
         _ = (finSum Nx (fun x => m102_powF rx x.val) * finSum Ny (fun y => m102_powF ry y.val)) * v00 :=
-            congrArg (fun s => s * v00) ((m102_finSum_mul_right Nx _ _).symm)
+            congrArg (fun s => s * v00) ((_root_.AxiomaticCircuits.shared_166_finSum_mul Nx _ _).symm)
     refine ⟨h_fact, ?_⟩
     rw [h_fact, hv00_eq]
     have hSy_nn : (0 : F) ≤ finSum Ny (fun y => m102_powF ry y.val) :=
@@ -8633,9 +8328,9 @@ theorem m102_passive_symmetric_ohmic_identity {N : Nat}
     unfold m102_passiveBondOhmicPower
     have h_rhs2 : finSum N (fun i => finSum N (fun j => (G_pass i j * sq (v i - v j)) / 2)) * 2 =
         finSum N (fun i => finSum N (fun j => G_pass i j * sq (v i - v j))) := by
-      rw [m102_finSum_mul_right]
+      rw [_root_.AxiomaticCircuits.shared_166_finSum_mul]
       exact finSum_congr (fun i => by
-        rw [m102_finSum_mul_right]
+        rw [_root_.AxiomaticCircuits.shared_166_finSum_mul]
         exact finSum_congr (fun j => div_mul_cancel _ two_ne_zero))
     have h_lhs1 : finSum N (fun i => v i * finSum N (fun j => G_pass i j * (v i - v j))) =
         finSum N (fun i => finSum N (fun j => v i * (G_pass i j * (v i - v j)))) :=
@@ -8657,7 +8352,7 @@ theorem m102_passive_symmetric_ohmic_identity {N : Nat}
         (congrArg (fun b => finSum N (fun i => finSum N (fun j => v i * (G_pass i j * (v i - v j)))) + b) h_lhs_swap)
     calc finSum N (fun i => v i * finSum N (fun j => G_pass i j * (v i - v j))) * 2
       _ = finSum N (fun i => v i * finSum N (fun j => G_pass i j * (v i - v j))) +
-          finSum N (fun i => v i * finSum N (fun j => G_pass i j * (v i - v j))) := (m102_two_mul_laws _).2
+          finSum N (fun i => v i * finSum N (fun j => G_pass i j * (v i - v j))) := (_root_.AxiomaticCircuits.shared_0_two_mul _).2
       _ = finSum N (fun i => finSum N (fun j => v i * (G_pass i j * (v i - v j)))) +
           finSum N (fun i => finSum N (fun j => -(v j * (G_pass i j * (v i - v j))))) := h_both
       _ = finSum N (fun i =>
@@ -8821,7 +8516,7 @@ theorem invented_m102_concrete_l_shaped_corner_bypass_and_16x_funnel_rational_wi
     4 (OrderedField.zero_lt_one (F := F)) h_id.2.2.1 h16_pos
   have h_gain := invented_m102_exponential_funnel_concentration_gain_over_uniform_chain h16_ne
   have h_0m3 : (0 : F) - 3 = -3 := by rw [sub_eq_add_neg, zero_add]
-  have h_dw2 : (3 : F) - (-3) = (2 : F) * 3 := by rw [sub_eq_add_neg, neg_neg, ← (m102_two_mul_laws (3 : F)).1]
+  have h_dw2 : (3 : F) - (-3) = (2 : F) * 3 := by rw [sub_eq_add_neg, neg_neg, ← (_root_.AxiomaticCircuits.shared_0_two_mul (3 : F)).1]
   have h_dw_add : (3 : F) - (-3) = (3 : F) + 3 := by rw [sub_eq_add_neg, neg_neg]
   have hv0 : m102_funnelProfile 4 ((1 : F) / 2) ((4 : F) * 4) 0 = 1 := h_id.2.1
   have hv8 : m102_funnelProfile 4 ((1 : F) / 2) ((4 : F) * 4) 8 = 1 := h_id.2.1
@@ -9970,8 +9665,8 @@ theorem invented_m104_rc_vs_rl_monotonicity_topological_separation
     Whenever `Z(s) = Z_1(s) + Z_2(s)` splits into two non-negative real-part branches (`0 ≤ Re Z_1`, `0 ≤ Re Z_2`),
     the series cascade is unconditionally passive (`0 ≤ Re Z_1 + Re Z_2`)! -/
 theorem invented_m104_miyata_additive_series_passivity_closure
-    {re1 re2 : F} (h1 : (0 : F) ≤ re1) (h2 : (0 : F) ≤ re2) :
-    (0 : F) ≤ re1 + re2 :=
+    (z1 z2 : ComplexExt F) (h1 : (0 : F) ≤ z1.re) (h2 : (0 : F) ≤ z2.re) :
+    (0 : F) ≤ (z1 + z2).re :=
   add_nonneg h1 h2
 
 /-- **Theorem 104.13 (Constructive Bott–Duffin & Canonical `LC` Topological Rational Witness)**:
@@ -10861,14 +10556,6 @@ theorem invented_m106_flatband_midpoint_time_evolution_exact_spatial_support_con
     | succ t ih => exact (hv_step t).trans ih
   exact ⟨sub_eq_zero_iff.mp h_en_diff, h_zero_ext⟩
 
-/-- **Theorem 106.12 (Stub-Tuned `1D` Metamaterial Flat-Band Resonant Zero-Transmission Notch)**:
-    At the exact resonant frequency where a side-coupled lossless resonator stub presents infinite
-    shunt admittance (clamping hub node `v_hub = 0`), forward current transmission into the downstream
-    guide `g_out * v_hub = 0` vanishes identically! -/
-theorem invented_m106_resonant_stub_hub_clamping_exact_transmission_zero
-    (g_out : F) :
-    g_out * 0 = 0 :=
-  mul_zero g_out
 
 /-- **Theorem 106.13 (Macroscopic Flat-Band Degeneracy Scaling — `N` Cells Yield `N` Degenerate Modes)**:
     Adding one unit cell to an `N`-cell Diamond/Kagome/Lieb flat-band array increases the total energy
@@ -12109,10 +11796,11 @@ theorem invented_m108_calderon_dtn_topological_indistinguishability_equivalence_
   intro L1 L2 L3 h12 h23 v b
   exact (h12 v b).trans (h23 v b)
 
+omit [OrderedField F] in
 /-- **Theorem 108.10 (DtN Equivalence Guarantees Exact Boundary Multi-Port Power Equality)**:
     Whenever two arbitrarily different interior topologies have `∀ v b, Λ_1 v b = Λ_2 v b`, their total
     multi-port dissipated/stored power `dot v (Λ_1 v) = dot v (Λ_2 v)` matches identically for ALL `v`! -/
-theorem invented_m108_dtn_equivalence_implies_identical_multiport_power
+theorem invented_m108_dtn_equivalence_implies_identical_multiport_power [NonOrderedField F]
     {B : Nat} (L1 L2 : (Fin B → F) → (Fin B → F))
     (h_eq : ∀ (v : Fin B → F) (b : Fin B), L1 v b = L2 v b) :
     ∀ v : Fin B → F, dot v (L1 v) = dot v (L2 v) := by

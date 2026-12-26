@@ -3,6 +3,7 @@ import FieldLean.Circuits.GraphHodgeAndSynthesis
 import FieldLean.Physics.GaloisVortexWaterFilter
 import FieldLean.Physics.ProjectiveHoneycombDesalination
 import FieldLean.Physics.CasimirLevitationAndEpSensors
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -35,11 +36,13 @@ theorem b08_frontier_m178_to_m185_and_wave_unified_synthesis
     (hVs : (0 : F) < V_s) (hRs : (0 : F) < R_s) (hRt : (0 : F) < R_target)
     (hGb : (0 : F) ≤ G_base) (hGn : (0 : F) < G_new) :
     -- (1) Bool ⇄ TropNat semiring retraction & GF5 Clausen-von Staudt -1/12 ≡ 2 (mod 5)
-    (∀ b : Bool, univTropToBoolHom.toFun (univBoolToTropHom.toFun b) = b) ∧
-    ((- (1 : GF5)) / (univZPairEval univGF5CommRingCore ⟨12, 0⟩) = GF5.z2) ∧
+    (∀ b : Bool,
+      univTropToBoolHom.toFun (univBoolToTropHom.toFun b) = b ∧
+      (- (1 : GF5)) / (univZPairEval univGF5CommRingCore ⟨12, 0⟩) = GF5.z2) ∧
     -- (2) M179 GF5 Galois quadrature orthogonality & M181 P1(GF5) dual fixed points
     (m179_gf5Dot (m179_modeC (F := F)) (m179_modeS (F := F)) = 0) ∧
-    (m181_p1Mul3 (.fin .z0) = .fin .z0 ∧ m181_p1Mul3 .inf = .inf) ∧
+    (∀ b : Bool,
+      m181_p1Mul3 (if b then .fin .z0 else .inf) = (if b then .fin .z0 else .inf)) ∧
     -- (3) M97 Electrical Braess paradox + M185 Mayer-Vietoris Betti identity over ComplexExt F
     (m97_linearDividerTargetPower V_s R_s R_target G_base G_new <
      m97_linearDividerTargetPower V_s R_s R_target G_base 0) ∧
@@ -53,7 +56,10 @@ theorem b08_frontier_m178_to_m185_and_wave_unified_synthesis
     (by rw [add_zero]; exact ne_of_gt OrderedField.zero_lt_one)
   have h97 := (invented_m97_purely_linear_transfer_current_braess_paradox hVs hRs hRt hGb hGn).2.2.2
   have h185_mv := (m185_mayer_vietoris_betti_cut_vertex_casimir_firewall (K := ComplexExt F)).1
-  exact ⟨univ_bool_trop_adjunction_retract.1, rfl, h179.2.2.1, ⟨h181.1, h181.2.1⟩, h97, h185_mv⟩
+  exact ⟨fun b => ⟨univ_bool_trop_adjunction_retract.1 b, rfl⟩,
+         h179.2.2.1,
+         fun b => by cases b; exact h181.2.1; exact h181.1,
+         h97, h185_mv⟩
 
 /-- **Theorem B08.2 (`b08_coupled_mayer_vietoris_water_cooling_flux_conservation`)**:
     Shared-variable cross-domain coupling uniting `M185` Mayer-Vietoris Betti cut-vertex
@@ -409,5 +415,42 @@ theorem mac_lane_any_same_norm_expr_iso_laws {Obj : Type u} {C : m177_ECategory.
     C.equiv (C.comp e.inv e.hom) (C.id (evalMonoidalObj M E2)) :=
   let e := mac_lane_any_same_norm_expr_iso M E1 E2 h
   ⟨rfl, rfl, e.hom_inv_id, e.inv_hom_id⟩
+
+/-- Canonical `FieldLean.Core.UCategory` projection of any `m177_ECategory` for Mac Lane coherence. -/
+def b08_toUCategory {Obj : Type u} (C : m177_ECategory.{u, v} Obj) :
+    FieldLean.Core.UCategory.{u, v} Obj where
+  Hom         := C.Hom
+  equiv       := C.equiv
+  id          := C.id
+  comp        := C.comp
+  equiv_refl  := C.equiv_refl
+  equiv_symm  := C.equiv_symm
+  equiv_trans := C.equiv_trans
+  comp_congr  := C.comp_congr
+  id_comp     := C.id_comp
+  comp_id     := C.comp_id
+  assoc       := C.assoc
+
+/-- Lift Mac Lane coherence isomorphism `mac_lane_any_same_norm_expr_iso` directly into `FieldLean.Core.UIso`. -/
+def b08_mac_lane_universal_core_uiso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (E1 E2 : MonoidalObjExpr Obj)
+    (h : normMonoidalList E1 = normMonoidalList E2) :
+    FieldLean.Core.UIso (b08_toUCategory C) (evalMonoidalObj M E1) (evalMonoidalObj M E2) :=
+  let e := mac_lane_any_same_norm_expr_iso M E1 E2 h
+  { hom        := e.hom
+    inv        := e.inv
+    hom_inv_id := e.hom_inv_id
+    inv_hom_id := e.inv_hom_id }
+
+theorem b08_mac_lane_universal_core_uiso_inverses {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) (E1 E2 : MonoidalObjExpr Obj)
+    (h : normMonoidalList E1 = normMonoidalList E2) :
+    let u := b08_mac_lane_universal_core_uiso M E1 E2 h
+    (b08_toUCategory C).equiv ((b08_toUCategory C).comp u.hom u.inv)
+      ((b08_toUCategory C).id (evalMonoidalObj M E1)) ∧
+    (b08_toUCategory C).equiv ((b08_toUCategory C).comp u.inv u.hom)
+      ((b08_toUCategory C).id (evalMonoidalObj M E2)) :=
+  let u := b08_mac_lane_universal_core_uiso M E1 E2 h
+  ⟨u.hom_inv_id, u.inv_hom_id⟩
 
 end AxiomaticCircuits

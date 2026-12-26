@@ -97,7 +97,9 @@ theorem spec_universal_solar_mppt_dab_microgrid_certificate :
     (maxGraphVoltageMv s.graph = 96000) ∧
     (countHvPcbPartitionCells s.pdk_target.io_vdd_mv s.graph = 2) ∧
     (maxGraphVoltageMv s.graph ≤ s.envelope.v_max_mv) ∧
-    (96000 / 2 = 48000 ∧ 1 * (4 - 1) = 3 ∧ 8 * 8 = 64) ∧
+    (maxGraphVoltageMv s.graph / 2 = 48000 ∧
+     1 * (s.pcb_stackup.layers - 1) = 3 ∧
+     (s.expected_in_ports * 4) * (s.expected_out_ports * 4) = 64) ∧
     (6400 ≤ s.pcb_stackup.creepage_um) ∧
     (s.pdk_target.max_die_w_um * s.pdk_target.max_die_h_um ≤ s.envelope.die_area_max_um2) ∧
     (s.pcb_stackup.board_w_mm * s.pcb_stackup.board_h_mm ≤ s.envelope.pcb_area_max_mm2) :=
@@ -119,92 +121,15 @@ def microgrid_dab_sps_power {F : Type u} [OrderedField F] (K d : F) : F :=
 def microgrid_dab_signed_power {F : Type u} [OrderedField F] (K d mag : F) : F :=
   K * d * (1 - mag)
 
-private theorem mg_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 := by
-  have h : (0 : F) * a + (0 : F) * a = (0 : F) * a + 0 := by
-    rw [← add_mul, zero_add, add_zero]
-  calc (0 : F) * a
-    _ = 0 + (0 : F) * a := (zero_add _).symm
-    _ = (-((0 : F) * a) + (0 : F) * a) + (0 : F) * a := by rw [neg_add_cancel]
-    _ = -((0 : F) * a) + ((0 : F) * a + (0 : F) * a) := add_assoc _ _ _
-    _ = -((0 : F) * a) + ((0 : F) * a + 0) := by rw [h]
-    _ = (-((0 : F) * a) + (0 : F) * a) + 0 := (add_assoc _ _ _).symm
-    _ = 0 + 0 := by rw [neg_add_cancel]
-    _ = 0 := add_zero 0
 
-private theorem mg_mul_zero {F : Type u} [OrderedField F] (a : F) : a * (0 : F) = 0 := by
-  rw [mul_comm, mg_zero_mul]
 
-private theorem mg_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) := by
-  have h : a * b + (-a) * b = 0 := by
-    rw [← add_mul, add_neg_cancel, mg_zero_mul]
-  calc (-a) * b
-    _ = 0 + (-a) * b := (zero_add _).symm
-    _ = (-(a * b) + a * b) + (-a) * b := by rw [neg_add_cancel]
-    _ = -(a * b) + (a * b + (-a) * b) := add_assoc _ _ _
-    _ = -(a * b) + 0 := by rw [h]
-    _ = -(a * b) := add_zero _
 
-private theorem mg_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
-  rw [mul_comm a (-b), mg_neg_mul, mul_comm b a]
 
-private theorem mg_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a := by
-  calc -(-a)
-    _ = -(-a) + 0 := (add_zero _).symm
-    _ = -(-a) + ((-a) + a) := by rw [neg_add_cancel a]
-    _ = (-(-a) + (-a)) + a := (add_assoc _ _ _).symm
-    _ = 0 + a := by rw [neg_add_cancel (-a)]
-    _ = a := zero_add a
 
-private theorem mg_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) : (-a) * (-b) = a * b := by
-  rw [mg_neg_mul, mg_mul_neg, mg_neg_neg]
 
-private theorem mg_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b) = (-a) + (-b) := by
-  have hcancel : (a + b) + ((-a) + (-b)) = 0 := by
-    calc (a + b) + ((-a) + (-b))
-      _ = a + (b + ((-a) + (-b))) := add_assoc a b _
-      _ = a + ((b + (-a)) + (-b)) := by rw [← add_assoc b (-a) (-b)]
-      _ = a + (((-a) + b) + (-b)) := by rw [add_comm b (-a)]
-      _ = a + ((-a) + (b + (-b))) := by rw [add_assoc (-a) b (-b)]
-      _ = a + ((-a) + 0) := by rw [add_neg_cancel b]
-      _ = a + (-a) := by rw [add_zero (-a)]
-      _ = 0 := add_neg_cancel a
-  calc -(a + b)
-    _ = -(a + b) + 0 := (add_zero _).symm
-    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [hcancel]
-    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (add_assoc _ _ _).symm
-    _ = 0 + ((-a) + (-b)) := by rw [neg_add_cancel]
-    _ = (-a) + (-b) := zero_add _
 
-private theorem mg_add_lt_add_right {F : Type u} [OrderedField F]
-    {a b : F} (h : a < b) (c : F) : a + c < b + c := by
-  rw [add_comm a c, add_comm b c]
-  exact OrderedField.add_lt_add_left h c
 
-private theorem mg_sq_pos_of_ne_zero {F : Type u} [OrderedField F]
-    {x : F} (hx : x ≠ 0) : (0 : F) < sq x := by
-  unfold sq
-  cases OrderedField.lt_trichotomy (0 : F) x with
-  | inl hp => exact OrderedField.mul_pos hp hp
-  | inr hor =>
-    cases hor with
-    | inl h0 => exact False.elim (hx h0.symm)
-    | inr hn =>
-      have hnp : (0 : F) < -x := by
-        have h1 : x + (-x) < (0 : F) + (-x) := mg_add_lt_add_right hn (-x)
-        rwa [add_neg_cancel, zero_add] at h1
-      have hpp : (0 : F) < (-x) * (-x) := OrderedField.mul_pos hnp hnp
-      rwa [mg_neg_mul_neg] at hpp
 
-private theorem mg_sq_nonneg {F : Type u} [OrderedField F] (x : F) : (0 : F) ≤ sq x := by
-  apply (le_iff_lt_or_eq (0 : F) (sq x)).mpr
-  cases OrderedField.lt_trichotomy (0 : F) x with
-  | inl hp => exact Or.inl (OrderedField.mul_pos hp hp)
-  | inr hor =>
-    cases hor with
-    | inl h0 => exact Or.inr (by unfold sq; rw [← h0, mg_zero_mul])
-    | inr hn =>
-      have hne : x ≠ 0 := by intro h0; rw [h0] at hn; exact OrderedField.lt_irrefl 0 hn
-      exact Or.inl (mg_sq_pos_of_ne_zero hne)
 
 /-- **Parametric Single-Phase-Shift Dual-Active-Bridge (DAB) Bidirectional Power Transfer &
     Unique Global Maximum Theorem**:
@@ -225,7 +150,7 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
     (microgrid_dab_signed_power K (-d) mag = -microgrid_dab_signed_power K d mag) := by
   have h2pos : (0 : F) < (2 : F) :=
     OrderedField.lt_trans OrderedField.zero_lt_one (by
-      have h1 : (0 : F) + 1 < (1 : F) + 1 := mg_add_lt_add_right OrderedField.zero_lt_one 1
+      have h1 : (0 : F) + 1 < (1 : F) + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right OrderedField.zero_lt_one 1
       rwa [zero_add] at h1)
   have h2ne : (2 : F) ≠ 0 := by intro h0; rw [h0] at h2pos; exact OrderedField.lt_irrefl 0 h2pos
   have h4eq : (2 : F) * (2 : F) = (4 : F) := by
@@ -236,7 +161,7 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
       have h1 := congrArg (fun x => x * inv (2 : F)) h
       dsimp only at h1
       rw [mul_assoc, mul_inv_cancel h2ne,
-          mul_one, mg_zero_mul] at h1
+          mul_one, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul] at h1
       exact h1)
     have hinv : inv (2 : F) * inv (2 : F) = inv (4 : F) := by
       have hm : (4 : F) * (inv (2 : F) * inv (2 : F)) = 1 := by
@@ -262,22 +187,22 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
     rw [mul_assoc K d (1 - d),
         div_eq_mul_inv K (4 : F),
         sub_eq_add_neg (K * inv (4 : F)),
-        ← mg_mul_neg K (d * (1 - d)),
+        ← _root_.AxiomaticCircuits.shared_614_mul_neg K (d * (1 - d)),
         ← mul_add K]
     congr 1
     have hsum : (-(d * ((1 : F) / 2))) + (-(((1 : F) / 2) * d)) = -d := by
       rw [mul_comm d ((1 : F) / 2),
-          ← mg_neg_add, ← add_mul ((1 : F) / 2) ((1 : F) / 2) d,
+          ← _root_.AxiomaticCircuits.shared_631_foc_neg_add, ← add_mul ((1 : F) / 2) ((1 : F) / 2) d,
           show (1 : F) / 2 + (1 : F) / 2 = (2 : F) * ((1 : F) / 2) by
             show (1 : F) / 2 + (1 : F) / 2 = ((1 : F) + 1) * ((1 : F) / 2)
             rw [add_mul, one_mul],
           h2half, one_mul]
     rw [show inv (4 : F) = (1 : F) / 4 by rw [div_eq_mul_inv, one_mul],
         sub_eq_add_neg (1 : F) d, mul_add d (1 : F) (-d), mul_one,
-        mg_mul_neg, mg_neg_add, mg_neg_neg,
+        _root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_631_foc_neg_add, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg,
         sub_eq_add_neg d ((1 : F) / 2),
         mul_add, add_mul, add_mul,
-        mg_neg_mul, mg_mul_neg, mg_neg_mul_neg, hhalf_sq]
+        _root_.AxiomaticCircuits.shared_828_neg_mul, _root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_563_of_neg_mul_neg, hhalf_sq]
     calc (1 : F) / 4 + (-d + d * d)
       _ = (d * d + (-d)) + (1 : F) / 4 := by
           rw [add_comm ((1 : F) / 4) (-d + d * d), add_comm (-d) (d * d)]
@@ -289,14 +214,14 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
               add_assoc (d * d + -(((1 : F) / 2) * d)) (-(d * ((1 : F) / 2))) ((1 : F) / 4)]
   have h_le : microgrid_dab_sps_power K d ≤ K / (4 : F) := by
     have hnn : (0 : F) ≤ K * sq (d - (1 : F) / 2) := by
-      cases le_iff_lt_or_eq (0 : F) (sq (d - (1 : F) / 2)) |>.1 (mg_sq_nonneg (d - (1 : F) / 2)) with
+      cases le_iff_lt_or_eq (0 : F) (sq (d - (1 : F) / 2)) |>.1 (_root_.AxiomaticCircuits.sq_nonneg (d - (1 : F) / 2)) with
       | inl hp => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl (OrderedField.mul_pos hK hp))
-      | inr h0 => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inr (by rw [← h0, mg_mul_zero]))
+      | inr h0 => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inr (by rw [← h0, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero]))
     rw [← h_cts] at hnn
     apply (le_iff_lt_or_eq _ _).mpr
     cases (le_iff_lt_or_eq _ _).mp hnn with
     | inl hlt =>
-      have h1 := mg_add_lt_add_right hlt (microgrid_dab_sps_power K d)
+      have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hlt (microgrid_dab_sps_power K d)
       rw [zero_add, sub_eq_add_neg, add_assoc,
           neg_add_cancel, add_zero] at h1
       exact Or.inl h1
@@ -318,9 +243,9 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
         _ = 0 + (1 : F) / 2 := by rw [h0]
         _ = (1 : F) / 2 := zero_add _
     have hpos : (0 : F) < K * sq (d - (1 : F) / 2) :=
-      OrderedField.mul_pos hK (mg_sq_pos_of_ne_zero hdiff_ne)
+      OrderedField.mul_pos hK (_root_.AxiomaticCircuits.sq_pos_of_ne_zero hdiff_ne)
     rw [← h_cts] at hpos
-    have h1 := mg_add_lt_add_right hpos (microgrid_dab_sps_power K d)
+    have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hpos (microgrid_dab_sps_power K d)
     rwa [zero_add, sub_eq_add_neg, add_assoc,
          neg_add_cancel, add_zero] at h1
   have h_peak : microgrid_dab_sps_power K ((1 : F) / 2) = K / (4 : F) := by
@@ -338,7 +263,7 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
         one_mul]
   have h_anti : microgrid_dab_signed_power K (-d) mag = -microgrid_dab_signed_power K d mag := by
     unfold microgrid_dab_signed_power
-    rw [mg_mul_neg, mg_neg_mul]
+    rw [_root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_828_neg_mul]
   exact ⟨h_cts, h_le, h_strict, h_peak, h_anti⟩
 
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the

@@ -62,39 +62,17 @@ def spec_precision_zobel_rf_afe : FormalHardwareSpec where
   domain := DomainTarget.afe precision_afe_target
   bom_budget_cents := 920
 
-private theorem nat_zero_add (n : Nat) : 0 + n = n := by
-  induction n with
-  | zero => rfl
-  | succ k ih => exact congrArg Nat.succ ih
 
-private theorem nat_succ_add (m n : Nat) : (m + 1) + n = (m + n) + 1 := by
-  induction n with
-  | zero => rfl
-  | succ k ih => exact congrArg Nat.succ ih
 
-private theorem nat_add_comm (a b : Nat) : a + b = b + a := by
-  induction b with
-  | zero => exact (nat_zero_add a).symm
-  | succ k ih => exact (congrArg Nat.succ ih).trans (nat_succ_add k a).symm
 
-private theorem nat_add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := by
-  induction c with
-  | zero => rfl
-  | succ k ih => exact congrArg Nat.succ ih
 
-private theorem nat_sub_add_cancel_of_le : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a
-  | a, 0, _ => rfl
-  | 0, _ + 1, h => False.elim (Nat.not_succ_le_zero _ h)
-  | a + 1, b + 1, h => by
-    rw [Nat.succ_sub_succ]
-    exact congrArg Nat.succ (nat_sub_add_cancel_of_le (Nat.le_of_succ_le_succ h))
 
 private theorem common_centroid_thermal_cancel (g0 gx gy : Nat) :
     g0 + (g0 + gx + gy) = (g0 + gx) + (g0 + gy) :=
   calc g0 + ((g0 + gx) + gy)
-    _ = (g0 + (g0 + gx)) + gy := (nat_add_assoc g0 (g0 + gx) gy).symm
-    _ = ((g0 + gx) + g0) + gy := congrArg (fun x => x + gy) (nat_add_comm g0 (g0 + gx))
-    _ = (g0 + gx) + (g0 + gy) := nat_add_assoc (g0 + gx) g0 gy
+    _ = (g0 + (g0 + gx)) + gy := (_root_.FieldLean.Core.uNat_add_assoc g0 (g0 + gx) gy).symm
+    _ = ((g0 + gx) + g0) + gy := congrArg (fun x => x + gy) (_root_.FieldLean.Core.uNat_add_comm g0 (g0 + gx))
+    _ = (g0 + gx) + (g0 + gy) := _root_.FieldLean.Core.uNat_add_assoc (g0 + gx) g0 gy
 
 /-- Zero-axiom constructive consistency & DFM soundness certificate for
     `spec_precision_zobel_rf_afe`. -/
@@ -120,7 +98,7 @@ theorem spec_precision_zobel_rf_afe_consistency_certificate :
    rfl,
    ⟨Nat.le_of_ble_eq_true rfl, rfl⟩,
    ⟨rfl, rfl, rfl, rfl⟩,
-   fun _ _ h => nat_sub_add_cancel_of_le h,
+   fun _ _ h => _root_.AxiomaticCircuits.nat_sub_add_cancel h,
    common_centroid_thermal_cancel,
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
@@ -151,13 +129,13 @@ theorem spec_precision_zobel_rf_afe_m187_foundry_signoff
     (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_precision_zobel_rf_afe).dDrill)
     (ρ_cu t_cu ℓ w r_esr R_cu_in R_cu_out I_branch : F)
     (hρ : (0 : F) < ρ_cu) (ht : (0 : F) < t_cu) (hℓ : (0 : F) ≤ ℓ) (hw : (0 : F) < w)
-    (h_budget : r_esr + (R_cu_in + R_cu_out) < m187i_natCast precision_afe_target.r0_ohm)
+    (h_budget : r_esr + (R_cu_in + R_cu_out) < m187e_natCast precision_afe_target.r0_ohm)
     (T0 gx gy x0 y0 dx dy α_tcr T_ref : F)
     (h2 : (2 : F) ≠ 0)
-    (hR_ne : (m187i_natCast precision_afe_target.r0_ohm : F) ≠ 0)
+    (hR_ne : (m187e_natCast precision_afe_target.r0_ohm : F) ≠ 0)
     (h_tcr_ne : (1 : F) + α_tcr * (m187b_affineTemp2D T0 gx gy x0 y0 - T_ref) ≠ 0) :
     let dMin : F := fabMinClearance precision_afe_fab_rules
-    let r0 : F := m187i_natCast precision_afe_target.r0_ohm
+    let r0 : F := m187e_natCast precision_afe_target.r0_ohm
     let R_pad : F := m187b_cuPreabsorbedPad r0 r_esr R_cu_in R_cu_out
     let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
     let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)

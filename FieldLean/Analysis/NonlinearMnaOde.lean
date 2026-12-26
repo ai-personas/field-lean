@@ -43,18 +43,7 @@ Closes Frontier Gap 3 in zero-axiom stock Lean 4.15.0 (`Init`-only, `0` `simp`, 
    autonomous damped-spiral convergence witness (`twoNodeAutonomousSpiral_converges_order2`).
 -/
 
-private theorem cmo_mul_sub_l (x y z : CauchyReal) :
-    realMul x (realSub y z) ≈ᵣ realSub (realMul x y) (realMul x z) :=
-  realEquiv_trans (realMul_congr (realEquiv_refl x) (realSub_eq_add_neg y z))
-    (realEquiv_trans (realLeft_distrib x y (realNeg z))
-      (realEquiv_trans (realAdd_congr (realEquiv_refl _) (realMul_neg_right x z))
-        (realEquiv_symm (realSub_eq_add_neg (realMul x y) (realMul x z)))))
 
-private theorem cmo_mul_sub_r (x y z : CauchyReal) :
-    realMul (realSub x y) z ≈ᵣ realSub (realMul x z) (realMul y z) :=
-  realEquiv_trans (realMul_comm (realSub x y) z)
-    (realEquiv_trans (cmo_mul_sub_l z x y)
-      (realSub_congr (realMul_comm z x) (realMul_comm z y)))
 
 private theorem cmo_le_of_sub_nonpos {a b : CauchyReal}
     (h : realSub a b ≤ᵣ realZero) : a ≤ᵣ b := by
@@ -67,43 +56,12 @@ private theorem cmo_le_of_sub_nonpos {a b : CauchyReal}
           (realAdd_zero a)))
   exact realLe_congr hL (realZero_add b) h1
 
-private theorem cmo_sub_zero_imp_equiv {a b : CauchyReal}
-    (h : realSub a b ≈ᵣ realZero) : a ≈ᵣ b := by
-  have h1 : realAdd (realSub a b) b ≈ᵣ realAdd realZero b :=
-    realAdd_congr h (realEquiv_refl b)
-  have hL : a ≈ᵣ realAdd (realSub a b) b :=
-    realEquiv_symm
-      (realEquiv_trans (realAdd_congr (realSub_eq_add_neg a b) (realEquiv_refl b))
-        (realEquiv_trans (realAdd_assoc a (realNeg b) b)
-          (realEquiv_trans (realAdd_congr (realEquiv_refl a) (realNeg_add_cancel b))
-            (realAdd_zero a))))
-  exact realEquiv_trans hL (realEquiv_trans h1 (realZero_add b))
 
-private theorem cmo_equiv_imp_sub_zero {a b : CauchyReal}
-    (h : a ≈ᵣ b) : realSub a b ≈ᵣ realZero :=
-  realEquiv_trans (realSub_congr h (realEquiv_refl b)) (realSub_self b)
 
-private theorem cmo_zero_le_one : realZero ≤ᵣ realOne :=
-  realLe_congr (realEquiv_refl realZero) (realMul_one realOne) (realSq_nonneg realOne)
 
-private theorem cmo_rat_le_trans {a b c : FieldLeanRat}
-    (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c :=
-  (realOfRat_le_iff a c).mp
-    (realLe_trans ((realOfRat_le_iff a b).mpr h1) ((realOfRat_le_iff b c).mpr h2))
 
-private theorem cmo_realOfNat_nonneg (n : Nat) : realZero ≤ᵣ realOfNat n :=
-  (realOfRat_le_iff 0 (ratNatCast n)).mpr (ratNatCast_nonneg n)
 
-private theorem cmo_realOfNat_add (a b : Nat) :
-    realAdd (realOfNat a) (realOfNat b) ≈ᵣ realOfNat (a + b) := by
-  intro k
-  refine ⟨0, fun _ _ => ?_⟩
-  show ratAbs ((ratNatCast a + ratNatCast b) - ratNatCast (a + b)) ≤ invSucc k
-  rw [← ratNatCast_add, sub_self, ratAbs_zero]
-  exact invSucc_nonneg k
 
-private theorem cmo_one_eq_realOfNat_one : realOne ≈ᵣ realOfNat 1 :=
-  (realOfRat_equiv_iff 1 (ratNatCast 1)).mpr (Eq.symm ratNatCast_one)
 
 private theorem cmo_realOfNat_succ_mul_invSucc_cancel (b m : Nat) :
     realMul (realOfNat (b + 1)) (realOfRat (invSucc ((b + 1) * (m + 1) - 1))) ≈ᵣ
@@ -120,10 +78,10 @@ private theorem cmo_pos_and_invPos_nonneg {x : CauchyReal} (hx : RealPos x) :
     intro k
     refine ⟨hx.start, fun n hn => ?_⟩
     have h0 : (0 : FieldLeanRat) ≤ x.seq n :=
-      cmo_rat_le_trans (invSucc_nonneg hx.idx) (hx.bound n hn)
+      _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_nonneg hx.idx) (hx.bound n hn)
     have h1 := ord_add_le_add_right (invSucc_nonneg k) (x.seq n)
     rw [zero_add, add_comm] at h1
-    exact cmo_rat_le_trans h0 h1
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans h0 h1
   have hProd : realZero ≤ᵣ realMul x (realMul (realInvPos x hx) (realInvPos x hx)) :=
     realMul_nonneg hxNn (realSq_nonneg (realInvPos x hx))
   have hId : realMul x (realMul (realInvPos x hx) (realInvPos x hx)) ≈ᵣ realInvPos x hx :=
@@ -157,7 +115,7 @@ private def cmoHalf : CauchyReal :=
 
 private theorem cmoTwo_nonneg : realZero ≤ᵣ cmoTwo :=
   realLe_congr (realZero_add realZero) (realEquiv_refl cmoTwo)
-    (realAdd_le_add cmo_zero_le_one cmo_zero_le_one)
+    (realAdd_le_add _root_.AxiomaticCircuits.shared_754_realZero_le_one _root_.AxiomaticCircuits.shared_754_realZero_le_one)
 
 private theorem cmoFour_nonneg : realZero ≤ᵣ cmoFour :=
   realLe_congr (realZero_add realZero) (realEquiv_refl cmoFour)
@@ -241,8 +199,8 @@ private theorem cmo_sq_zero_le_zero {x : CauchyReal}
     have h1 : realMul (realSub y realOne) (realSub y realOne) ≈ᵣ
         realSub (realSub (realMul y y) (realMul y realOne))
           (realSub (realMul realOne y) (realMul realOne realOne)) :=
-      realEquiv_trans (cmo_mul_sub_r y realOne (realSub y realOne))
-        (realSub_congr (cmo_mul_sub_l y y realOne) (cmo_mul_sub_l realOne y realOne))
+      realEquiv_trans (_root_.AxiomaticCircuits.shared_909_bud_realRight_distrib_sub y realOne (realSub y realOne))
+        (realSub_congr (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub y y realOne) (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub realOne y realOne))
     have hA : realSub (realMul y y) (realMul y realOne) ≈ᵣ realNeg y :=
       realEquiv_trans (realSub_congr hy2 (realMul_one y)) (realZero_sub y)
     have hB : realSub (realMul realOne y) (realMul realOne realOne) ≈ᵣ realSub y realOne :=
@@ -284,20 +242,6 @@ private theorem cmo_sq_zero_le_zero {x : CauchyReal}
     (realLe_congr (realEquiv_refl _) (realOne_mul eps)
       (realMul_le_mul_of_nonneg_right hEpsNn cmo_half_le_one))
 
-private theorem cmo_sq_eq_zero_imp_zero {x : CauchyReal}
-    (hx2 : realMul x x ≈ᵣ realZero) : x ≈ᵣ realZero := by
-  have hLe : x ≤ᵣ realZero := cmo_sq_zero_le_zero hx2
-  have hNegSq : realMul (realNeg x) (realNeg x) ≈ᵣ realZero :=
-    realEquiv_trans (realMul_neg_left x (realNeg x))
-      (realEquiv_trans (realNeg_congr (realMul_neg_right x x))
-        (realEquiv_trans (realNeg_neg (realMul x x)) hx2))
-  have hNegLe : realNeg x ≤ᵣ realZero := cmo_sq_zero_le_zero hNegSq
-  have hGe : realZero ≤ᵣ x :=
-    realLe_congr
-      (realNeg_add_cancel x)
-      (realZero_add x)
-      (realAdd_le_add hNegLe (realLe_refl x))
-  exact realLe_antisymm hLe hGe
 
 private theorem cmo_self_le_abs (x : CauchyReal) : x ≤ᵣ realAbs x := by
   intro k
@@ -307,19 +251,8 @@ private theorem cmo_self_le_abs (x : CauchyReal) : x ≤ᵣ realAbs x := by
     have hAdd := ord_add_le_add_right (invSucc_nonneg k) ((realAbs x).seq n)
     rw [zero_add, add_comm] at hAdd
     exact hAdd
-  exact cmo_rat_le_trans h0 h1
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans h0 h1
 
-private theorem cmo_abs_sub_bound {u v : CauchyReal} {Bu Bv : Nat}
-    (hu : realAbs u ≤ᵣ realOfNat Bu) (hv : realAbs v ≤ᵣ realOfNat Bv) :
-    realAbs (realSub u v) ≤ᵣ realOfNat (Bu + Bv) := by
-  have h1 : realAbs (realSub u v) ≤ᵣ realAdd (realAbs u) (realAbs v) :=
-    realLe_trans
-      (realLe_of_equiv (realAbs_congr (realSub_eq_add_neg u v)))
-      (realLe_congr (realEquiv_refl _)
-        (realAdd_congr (realEquiv_refl (realAbs u)) (realAbs_neg v))
-        (realAbs_add_le u (realNeg v)))
-  exact realLe_trans h1
-    (realLe_congr (realEquiv_refl _) (cmo_realOfNat_add Bu Bv) (realAdd_le_add hu hv))
 
 private theorem cmo_diff_sq_factor (a b : CauchyReal) :
     realSub (realMul a a) (realMul b b) ≈ᵣ
@@ -327,7 +260,7 @@ private theorem cmo_diff_sq_factor (a b : CauchyReal) :
   have hR : realMul (realAdd a b) (realSub a b) ≈ᵣ
       realSub (realAdd (realMul a a) (realMul b a))
         (realAdd (realMul a b) (realMul b b)) :=
-    realEquiv_trans (cmo_mul_sub_l (realAdd a b) a b)
+    realEquiv_trans (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (realAdd a b) a b)
       (realSub_congr (realRight_distrib a b a) (realRight_distrib a b b))
   have hMid :
       realSub (realAdd (realMul a a) (realMul b a))
@@ -353,7 +286,7 @@ private theorem cmo_diff_sq_factor (a b : CauchyReal) :
                 (realEquiv_symm (realSub_eq_add_neg (realMul a a) (realMul b b)))
                 (realEquiv_refl _))))))
   have hCancel : realSub (realMul b a) (realMul a b) ≈ᵣ realZero :=
-    cmo_equiv_imp_sub_zero (realMul_comm b a)
+    _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv (realMul_comm b a)
   exact realEquiv_symm
     (realEquiv_trans hR
       (realEquiv_trans hMid
@@ -452,8 +385,8 @@ theorem cmoFinSum_const :
   | n + 1, c => by
       have hNat : realOfNat (n + 1) ≈ᵣ realAdd (realOfNat n) realOne :=
         realEquiv_trans
-          (realEquiv_symm (cmo_realOfNat_add n 1))
-          (realAdd_congr (realEquiv_refl _) (realEquiv_symm cmo_one_eq_realOfNat_one))
+          (realEquiv_symm (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add n 1))
+          (realAdd_congr (realEquiv_refl _) (realEquiv_symm _root_.AxiomaticCircuits.shared_18_cc_one_eq_realOfNat_one))
       have hR : realAdd (realMul (realOfNat n) c) c ≈ᵣ realMul (realOfNat (n + 1)) c :=
         realEquiv_trans
           (realAdd_congr (realEquiv_refl _) (realEquiv_symm (realOne_mul c)))
@@ -627,7 +560,7 @@ theorem mnaReal_tellegen_adjoint {V E : Nat} (G : MnaRealGraph V E)
       unfold mnaIncEntry mnaBranchDrop
       exact realEquiv_trans
         (cmoFinSum_congr V (fun i =>
-          cmo_mul_sub_r (mnaNodeIndicator (G.src e) i) (mnaNodeIndicator (G.dst e) i) (v i)))
+          _root_.AxiomaticCircuits.shared_909_bud_realRight_distrib_sub (mnaNodeIndicator (G.src e) i) (mnaNodeIndicator (G.dst e) i) (v i)))
         (realEquiv_trans
           (cmoFinSum_sub V
             (fun i => realMul (mnaNodeIndicator (G.src e) i) (v i))
@@ -819,9 +752,9 @@ theorem hasUniformDeriv_nonpos_antitone
       have h2 : realOfNat (realBound (realSub b a)) ≤ᵣ
           realAdd (realOfNat (realBound (realSub b a))) (realOfNat 1) :=
         realLe_congr (realAdd_zero _) (realEquiv_refl _)
-          (realAdd_le_add (realLe_refl _) (cmo_realOfNat_nonneg 1))
+          (realAdd_le_add (realLe_refl _) (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 1))
       exact realLe_trans h1
-        (realLe_congr (realEquiv_refl _) (cmo_realOfNat_add _ 1) h2)
+        (realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add _ 1) h2)
     have hStep1 := hDiffLe k
     have hStep2 :
         realMul (realOfRat (invSucc k)) (realSub b a) ≤ᵣ
@@ -866,7 +799,7 @@ private theorem mnaMatVec_sub {V : Nat} (A : Fin V → Fin V → CauchyReal)
     (realEquiv_symm (cmoFinSum_sub V
       (fun k => realMul (A i k) (u k))
       (fun k => realMul (A i k) (w k))))
-    (cmoFinSum_congr V (fun k => realEquiv_symm (cmo_mul_sub_l (A i k) (u k) (w k))))
+    (cmoFinSum_congr V (fun k => realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (A i k) (u k) (w k))))
 
 private theorem mnaBranchDrop_sub {V E : Nat} (G : MnaRealGraph V E)
     (u w : Fin V → CauchyReal) (e : Fin E) :
@@ -919,7 +852,7 @@ private theorem mnaKclDiv_sub {V E : Nat} (G : MnaRealGraph V E)
     (realEquiv_symm (cmoFinSum_sub E
       (fun e => realMul (mnaIncEntry G i e) (j1 e))
       (fun e => realMul (mnaIncEntry G i e) (j2 e))))
-    (cmoFinSum_congr E (fun e => realEquiv_symm (cmo_mul_sub_l (mnaIncEntry G i e) (j1 e) (j2 e))))
+    (cmoFinSum_congr E (fun e => realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (mnaIncEntry G i e) (j1 e) (j2 e))))
 
 private theorem cmo_sub_add_distrib (a1 b1 a2 b2 : CauchyReal) :
     realSub (realAdd a1 b1) (realAdd a2 b2) ≈ᵣ realAdd (realSub a1 a2) (realSub b1 b2) :=
@@ -962,7 +895,7 @@ theorem mnaPassiveCurrent_monotone_dissipation {V E : Nat}
         (realEquiv_trans
           (cmo_sub_add_distrib _ _ _ _)
           (realAdd_congr
-            (realEquiv_symm (cmo_mul_sub_l (net.nodalLeak i) (u i) (w i)))
+            (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.nodalLeak i) (u i) (w i)))
             (mnaKclDiv_sub net.graph _ _ i))))
   have hDotDecomp :
       cmoDot V d (fun i => realSub (mnaPassiveCurrent net u i) (mnaPassiveCurrent net w i)) ≈ᵣ
@@ -1102,7 +1035,7 @@ theorem continuumMna_lyapunov_deriv_nonpos {V E : Nat}
           realSub (realSub (src i s) (mnaPassiveCurrent net (fun k => v k s) i))
             (realSub (src i s) (mnaPassiveCurrent net (fun k => w k s) i)) :=
         realEquiv_trans
-          (cmo_mul_sub_l (net.cap i) (dv i s) (dw i s))
+          (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) (dv i s) (dw i s))
             (realSub_congr (hv.kclOde i s hs0 hs1) (hw.kclOde i s hs0 hs1))
       have hCancelSrc :
           realSub (realSub (src i s) (mnaPassiveCurrent net (fun k => v k s) i))
@@ -1214,10 +1147,10 @@ theorem continuumMna_contraction_and_ivp_unique {V E : Nat}
     fun i => hasUniformDeriv_sub (hv.hasDeriv i) (hw.hasDeriv i)
   have hSubBd : ∀ (i : Fin V) (t : CauchyReal),
       t0 ≤ᵣ t → t ≤ᵣ t1 → realAbs (d i t) ≤ᵣ realOfNat (Bv + Bw) :=
-    fun i t ht0 ht1 => cmo_abs_sub_bound (hv.boundState i t ht0 ht1) (hw.boundState i t ht0 ht1)
+    fun i t ht0 ht1 => _root_.AxiomaticCircuits.shared_947_cc_abs_sub_bound (hv.boundState i t ht0 ht1) (hw.boundState i t ht0 ht1)
   have hSubBdd : ∀ (i : Fin V) (t : CauchyReal),
       t0 ≤ᵣ t → t ≤ᵣ t1 → realAbs (dd i t) ≤ᵣ realOfNat (Bdv + Bdw) :=
-    fun i t ht0 ht1 => cmo_abs_sub_bound (hv.boundDeriv i t ht0 ht1) (hw.boundDeriv i t ht0 ht1)
+    fun i t ht0 ht1 => _root_.AxiomaticCircuits.shared_947_cc_abs_sub_bound (hv.boundDeriv i t ht0 ht1) (hw.boundDeriv i t ht0 ht1)
   obtain ⟨_, hEDeriv⟩ :=
     cmoWeightedEnergy_hasUniformDeriv V net.cap d dd t0 t1 ωSub (Bv + Bw) (Bdv + Bdw)
       hSubDeriv hSubBd hSubBdd
@@ -1240,7 +1173,7 @@ theorem continuumMna_contraction_and_ivp_unique {V E : Nat}
   have hEtLeE0 := hGeneral t ht0 ht1
   have hE0Zero : cmoWeightedEnergy V net.cap (fun k => d k t0) ≈ᵣ realZero := by
     refine realEquiv_trans (cmoFinSum_congr V (fun k => ?_)) (cmoFinSum_zero V)
-    have hd0 : d k t0 ≈ᵣ realZero := cmo_equiv_imp_sub_zero (hInit k)
+    have hd0 : d k t0 ≈ᵣ realZero := _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv (hInit k)
     exact realEquiv_trans
       (realMul_congr (realEquiv_refl _)
         (realEquiv_trans (realMul_congr hd0 hd0) (realMul_zero_right realZero)))
@@ -1278,7 +1211,7 @@ theorem continuumMna_contraction_and_ivp_unique {V E : Nat}
       (realMul_le_mul_of_nonneg_left hInvNn hLowerSqLe0)
   have hSqEq0 : realMul (d i t) (d i t) ≈ᵣ realZero :=
     realLe_antisymm hSqLe0 (realSq_nonneg (d i t))
-  exact cmo_sub_zero_imp_equiv (cmo_sq_eq_zero_imp_zero hSqEq0)
+  exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv (_root_.AxiomaticCircuits.realSq_eq_zero_imp hSqEq0)
 
 /-! ## Section 3: Unconditional Itoh-Abe / Implicit-Midpoint Step Energy Dissipation -/
 
@@ -1353,7 +1286,7 @@ theorem itohAbe_midpoint_step_energy_balance {V E : Nat}
         realMul (realAdd (uNext i) (uPrev i))
           (realMul (net.cap i) (realSub (uNext i) (uPrev i))) :=
       realEquiv_trans
-        (realEquiv_symm (cmo_mul_sub_l (net.cap i) _ _))
+        (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) _ _))
         (realEquiv_trans
           (realMul_congr (realEquiv_refl _) (cmo_diff_sq_factor (uNext i) (uPrev i)))
           (realEquiv_trans
@@ -1388,7 +1321,7 @@ theorem itohAbe_midpoint_step_energy_balance {V E : Nat}
       (realEquiv_trans h2
         (realEquiv_trans h3
           (realMul_congr (realEquiv_refl _)
-            (cmo_mul_sub_l (uMid i) (srcMid i) (mnaPassiveCurrent net uMid i)))))
+            (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (uMid i) (srcMid i) (mnaPassiveCurrent net uMid i)))))
   have hBalance :
       realSub (cmoWeightedEnergy V net.cap uNext) (cmoWeightedEnergy V net.cap uPrev) ≈ᵣ
         realMul (realMul cmoTwo h)
@@ -1749,11 +1682,11 @@ theorem itohAbe_midpoint_converges_to_continuumMna {V E : Nat}
       exact realEquiv_trans
         (realMul_congr (realEquiv_refl _) hDiffSwap)
         (realEquiv_trans
-          (cmo_mul_sub_l (net.cap i) _ _)
+          (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) _ _)
           (realEquiv_trans
             (realSub_congr (hDStep.stepKcl i) (hRun.exactConsistency n hn i))
             (realEquiv_trans
-              (realEquiv_symm (cmo_mul_sub_l h _ _))
+              (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub h _ _))
               (realMul_congr (realEquiv_refl h) hSubRhs))))
     have hEnergyIdentity :
         realSub (scaledE (n + 1)) (scaledE n) ≈ᵣ
@@ -1774,7 +1707,7 @@ theorem itohAbe_midpoint_converges_to_continuumMna {V E : Nat}
             realMul (realMul cmoTwo (eMid i))
               (realMul h (realAdd (realNeg (dPassive i)) (realNeg (tau n i)))) :=
           realEquiv_trans
-            (realEquiv_symm (cmo_mul_sub_l (net.cap i) _ _))
+            (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) _ _))
             (realEquiv_trans
               (realMul_congr (realEquiv_refl _) (cmo_diff_sq_factor (eNext i) (ePrev i)))
               (realEquiv_trans
@@ -1831,7 +1764,7 @@ theorem itohAbe_midpoint_converges_to_continuumMna {V E : Nat}
                 (realSub (realMul (net.cap i) (realMul (eNext i) (eNext i)))
                   (realMul (net.cap i) (realMul (ePrev i) (ePrev i))))) :=
         realEquiv_trans
-          (realEquiv_symm (cmo_mul_sub_l cmoTwo _ _))
+          (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub cmoTwo _ _))
           (realEquiv_trans
             (realMul_congr (realEquiv_refl cmoTwo) (realEquiv_symm (cmoFinSum_sub V _ _)))
             (realEquiv_symm (cmoFinSum_scale V cmoTwo _)))
@@ -1925,7 +1858,7 @@ theorem itohAbe_midpoint_converges_to_continuumMna {V E : Nat}
   have hInitZero : scaledE 0 ≈ᵣ realZero := by
     have hE0 : cmoWeightedEnergy V net.cap (err 0) ≈ᵣ realZero := by
       refine realEquiv_trans (cmoFinSum_congr V (fun i => ?_)) (cmoFinSum_zero V)
-      have hi0 : err 0 i ≈ᵣ realZero := cmo_equiv_imp_sub_zero (hRun.initMatch i)
+      have hi0 : err 0 i ≈ᵣ realZero := _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv (hRun.initMatch i)
       exact realEquiv_trans
         (realMul_congr (realEquiv_refl _)
           (realEquiv_trans (realMul_congr hi0 hi0) (realMul_zero_right realZero)))
@@ -1940,7 +1873,7 @@ theorem itohAbe_midpoint_converges_to_continuumMna {V E : Nat}
         (realSub_zero (scaledE N)))
   have hStepFactorNn : realZero ≤ᵣ stepFactor :=
     realMul_nonneg ((cmo_pos_and_invPos_nonneg hgPos).2)
-      (realMul_nonneg (cmo_realOfNat_nonneg V)
+      (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg V)
         (realMul_nonneg hRun.truncNonneg
           (realMul_nonneg (realSq_nonneg h) (realSq_nonneg h))))
   have hRhsLe :
@@ -2045,12 +1978,12 @@ def twoNodeExpGyratorNet : ContinuumMnaNetwork 2 1 where
   gyrator := twoNodeSkewMat
   branchLaw := fun _ u => u
   nodalLeak := fun _ => realOne
-  capLowerNonneg := cmo_zero_le_one
+  capLowerNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
   capBoundedBelow := fun _ => realLe_refl realOne
   gyratorSkew := twoNodeSkewMat_isSkew
   branchCongr := fun _ _ _ h => h
   branchMonotone := fun _ u w => realSq_nonneg (realSub u w)
-  nodalLeakNonneg := fun _ => cmo_zero_le_one
+  nodalLeakNonneg := fun _ => _root_.AxiomaticCircuits.shared_754_realZero_le_one
 
 def twoNodeExpSource (i : Fin 2) (t : CauchyReal) : CauchyReal :=
   if i.val = 0 then realAdd (realExp t) (realAdd (realExp t) (realExp t))
@@ -2078,7 +2011,7 @@ theorem twoNodeExpGyrator_isContinuumMnaSolution :
     exact realLe_trans h1
       (realLe_trans (cmo_self_le_abs (realExp realOne)) (realAbs_le_realBound (realExp realOne)))
   refine
-    { intervalOrd := cmo_zero_le_one
+    { intervalOrd := _root_.AxiomaticCircuits.shared_754_realZero_le_one
       hasDeriv := fun _ => hasUniformDeriv_exp realZero realOne
       boundState := fun _ t ht0 ht1 => hExpBd t ht0 ht1
       boundDeriv := fun _ t ht0 ht1 => hExpBd t ht0 ht1
@@ -2173,7 +2106,7 @@ theorem twoNodeEquilibrium_isItohAbeMidpointStep :
       (fun _ => realZero) := by
   have hPass0 := mnaPassiveCurrent_zero twoNodeExpGyratorNet (fun _ => realEquiv_refl realZero)
   refine
-    { stepNonneg := cmo_zero_le_one
+    { stepNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
       midpointRel := fun _ => realEquiv_refl _
       stepKcl := fun i => ?_ }
   have hL : realMul realOne (realSub realZero realZero) ≈ᵣ realZero :=
@@ -2205,12 +2138,12 @@ theorem twoNodeZero_isItohAbeConvergenceRun :
       (fun _ _ => realZero) := by
   have hPass0 := mnaPassiveCurrent_zero twoNodeExpGyratorNet (fun _ => realEquiv_refl realZero)
   refine
-    { stepNonneg := cmo_zero_le_one
+    { stepNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
       truncNonneg := realLe_refl realZero
       horizonBound :=
         realLe_of_equiv
           (realEquiv_trans
-            (realMul_congr (realEquiv_symm cmo_one_eq_realOfNat_one) (realEquiv_refl realOne))
+            (realMul_congr (realEquiv_symm _root_.AxiomaticCircuits.shared_18_cc_one_eq_realOfNat_one) (realEquiv_refl realOne))
             (realOne_mul realOne))
       leakCoercive := fun _ => realLe_refl realOne
       initMatch := fun _ => realEquiv_refl realZero
@@ -2261,43 +2194,17 @@ private theorem cmo_poly_seq_eq (env : Nat → FieldLeanRat)
       AlgebraStd.evalPolyExpr cmoRatSeqRing env q :=
   AlgebraStd.poly_eq_of_norm_eq cmoRatSeqRing env p q h
 
-private theorem cmo_realEquiv_of_seq_eq {x y : CauchyReal}
-    (h : ∀ n : Nat, x.seq n = y.seq n) : x ≈ᵣ y := fun k =>
-  ⟨0, fun n _ => by
-    rw [h n, sub_self, ratAbs_zero]
-    exact invSucc_nonneg k⟩
 
 private theorem cmo_realLe_of_seq_le {x y : CauchyReal}
     (h : ∀ n : Nat, x.seq n ≤ y.seq n) : x ≤ᵣ y := fun k =>
   ⟨0, fun n _ => by
     have h1 := ord_add_le_add_right (invSucc_nonneg k) (y.seq n)
     rw [zero_add, add_comm] at h1
-    exact cmo_rat_le_trans (h n) h1⟩
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans (h n) h1⟩
 
-private theorem cmo_rat_mul_nonneg {a b : FieldLeanRat}
-    (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b := by
-  have hProd : realZero ≤ᵣ realMul (realOfRat a) (realOfRat b) :=
-    realMul_nonneg ((realOfRat_le_iff 0 a).mpr ha) ((realOfRat_le_iff 0 b).mpr hb)
-  have hEq : realMul (realOfRat a) (realOfRat b) ≈ᵣ realOfRat (a * b) :=
-    cmo_realEquiv_of_seq_eq (fun _ => rfl)
-  exact (realOfRat_le_iff 0 (a * b)).mp (realLe_congr (realEquiv_refl realZero) hEq hProd)
 
-private theorem cmo_le_realMax_right (x y : CauchyReal) : y ≤ᵣ ccRealMax x y :=
-  cmo_realLe_of_seq_le (fun n => le_ratMax_right (x.seq n) (y.seq n))
 
-private theorem cmo_realMax_le {x y z : CauchyReal}
-    (hxz : x ≤ᵣ z) (hyz : y ≤ᵣ z) : ccRealMax x y ≤ᵣ z := by
-  intro k
-  obtain ⟨N1, hN1⟩ := hxz k
-  obtain ⟨N2, hN2⟩ := hyz k
-  refine ⟨natMax N1 N2, fun n hn => ?_⟩
-  exact ratMax_le_iff.mpr
-    ⟨hN1 n (Nat.le_trans (le_natMax_left N1 N2) hn),
-     hN2 n (Nat.le_trans (le_natMax_right N1 N2) hn)⟩
 
-private theorem cmo_realMax_eq_right {x y : CauchyReal} (hxy : x ≤ᵣ y) :
-    ccRealMax x y ≈ᵣ y :=
-  realLe_antisymm (cmo_realMax_le hxy (realLe_refl y)) (cmo_le_realMax_right x y)
 
 private theorem cmo_bounds_of_abs_le {x M : CauchyReal}
     (h : realAbs x ≤ᵣ M) : x ≤ᵣ M ∧ realNeg x ≤ᵣ M :=
@@ -2305,39 +2212,16 @@ private theorem cmo_bounds_of_abs_le {x M : CauchyReal}
    realLe_trans (cmo_self_le_abs (realNeg x))
      (realLe_congr (realEquiv_symm (realAbs_neg x)) (realEquiv_refl M) h)⟩
 
-private theorem cmo_zero_of_abs_le_zero {x : CauchyReal}
-    (h : realAbs x ≤ᵣ realZero) : x ≈ᵣ realZero := by
-  have hb := cmo_bounds_of_abs_le h
-  have hge : realZero ≤ᵣ x :=
-    realLe_congr (realNeg_add_cancel x) (realZero_add x)
-      (realAdd_le_add hb.2 (realLe_refl x))
-  exact realLe_antisymm hb.1 hge
 
 private theorem cmo_neg_sub (x y : CauchyReal) :
     realNeg (realSub x y) ≈ᵣ realSub y x :=
-  cmo_realEquiv_of_seq_eq (fun n =>
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
     cmo_poly_seq_eq (fun k => match k with | 0 => x.seq n | _ => y.seq n)
       (.neg (.sub (cmoPVar 0) (cmoPVar 1)))
       (.sub (cmoPVar 1) (cmoPVar 0)) rfl)
 
-private theorem cmo_abs_sub_le_triangle (x y z : CauchyReal) :
-    realAbs (realSub x z) ≤ᵣ realAdd (realAbs (realSub x y)) (realAbs (realSub y z)) := by
-  have hId : realSub x z ≈ᵣ realAdd (realSub x y) (realSub y z) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
-      cmo_poly_seq_eq
-        (fun k => match k with | 0 => x.seq n | 1 => y.seq n | _ => z.seq n)
-        (.sub (cmoPVar 0) (cmoPVar 2))
-        (.add (.sub (cmoPVar 0) (cmoPVar 1)) (.sub (cmoPVar 1) (cmoPVar 2))) rfl)
-  exact realLe_trans (realLe_of_equiv (realAbs_congr hId)) (realAbs_add_le _ _)
 
-private theorem cmo_abs_sub_comm (x y : CauchyReal) :
-    realAbs (realSub x y) ≈ᵣ realAbs (realSub y x) :=
-  realEquiv_trans (realEquiv_symm (realAbs_neg (realSub x y)))
-    (realAbs_congr (cmo_neg_sub x y))
 
-private theorem cmo_abs_mul (x y : CauchyReal) :
-    realAbs (realMul x y) ≈ᵣ realMul (realAbs x) (realAbs y) :=
-  cmo_realEquiv_of_seq_eq (fun n => ratAbs_mul (x.seq n) (y.seq n))
 
 private theorem cmo_nat_le_total_add :
     ∀ (p q : Nat), (∃ s : Nat, q = p + s) ∨ (∃ s : Nat, p = q + s)
@@ -2455,13 +2339,13 @@ theorem itohAbe_midpoint_step_unique {V E : Nat}
     intro i
     have hSubMid : realSub (realAdd (uMid1 i) (uMid1 i)) (realAdd (uMid2 i) (uMid2 i)) ≈ᵣ
         realMul cmoTwo (dMid i) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq (fun k => match k with | 0 => (uMid1 i).seq n | _ => (uMid2 i).seq n)
           (.sub (.add (cmoPVar 0) (cmoPVar 0)) (.add (cmoPVar 1) (cmoPVar 1)))
           (.mul cmoPTwo (.sub (cmoPVar 0) (cmoPVar 1))) rfl)
     have hSubRhs : realSub (realAdd (uNext1 i) (uPrev i)) (realAdd (uNext2 i) (uPrev i)) ≈ᵣ
         dNext i :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with | 0 => (uNext1 i).seq n | 1 => (uNext2 i).seq n | _ => (uPrev i).seq n)
           (.sub (.add (cmoPVar 0) (cmoPVar 2)) (.add (cmoPVar 1) (cmoPVar 2)))
@@ -2477,7 +2361,7 @@ theorem itohAbe_midpoint_step_unique {V E : Nat}
       have hL : realSub (realMul (net.cap i) (realSub (uNext1 i) (uPrev i)))
           (realMul (net.cap i) (realSub (uNext2 i) (uPrev i))) ≈ᵣ
           realMul (net.cap i) (dNext i) :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => (net.cap i).seq n | 1 => (uNext1 i).seq n
@@ -2488,7 +2372,7 @@ theorem itohAbe_midpoint_step_unique {V E : Nat}
       have hR : realSub (realMul h (realSub (srcMid i) (mnaPassiveCurrent net uMid1 i)))
           (realMul h (realSub (srcMid i) (mnaPassiveCurrent net uMid2 i))) ≈ᵣ
           realNeg (realMul h (dPass i)) :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => h.seq n | 1 => (srcMid i).seq n
@@ -2504,14 +2388,14 @@ theorem itohAbe_midpoint_step_unique {V E : Nat}
       realEquiv_trans
         (realMul_congr (realEquiv_refl (dMid i))
           (realMul_congr (realEquiv_refl (net.cap i)) (hRel i)))
-        (cmo_realEquiv_of_seq_eq (fun n =>
+        (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with | 0 => (dMid i).seq n | _ => (net.cap i).seq n)
             (.mul (cmoPVar 0) (.mul (cmoPVar 1) (.mul cmoPTwo (cmoPVar 0))))
             (.mul cmoPTwo (.mul (cmoPVar 1) (.mul (cmoPVar 0) (cmoPVar 0)))) rfl))
     have h2 : realMul (dMid i) (realNeg (realMul h (dPass i))) ≈ᵣ
         realNeg (realMul h (realMul (dMid i) (dPass i))) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with | 0 => (dMid i).seq n | 1 => h.seq n | _ => (dPass i).seq n)
           (.mul (cmoPVar 0) (.neg (.mul (cmoPVar 1) (cmoPVar 2))))
@@ -2573,14 +2457,14 @@ theorem itohAbe_midpoint_step_unique {V E : Nat}
         (realMul_le_mul_of_nonneg_left hInvNn hSingle)
     have hSqEq0 : realMul (dMid i) (dMid i) ≈ᵣ realZero :=
       realLe_antisymm hSqLe0 (realSq_nonneg (dMid i))
-    exact cmo_sub_zero_imp_equiv (cmo_sq_eq_zero_imp_zero hSqEq0)
+    exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv (_root_.AxiomaticCircuits.realSq_eq_zero_imp hSqEq0)
   have hNextEq : ∀ i : Fin V, uNext1 i ≈ᵣ uNext2 i := by
     intro i
-    have hd0 : dMid i ≈ᵣ realZero := cmo_equiv_imp_sub_zero (hMidEq i)
+    have hd0 : dMid i ≈ᵣ realZero := _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv (hMidEq i)
     have hdn0 : dNext i ≈ᵣ realZero :=
       realEquiv_trans (hRel i)
         (realEquiv_trans (realMul_congr (realEquiv_refl cmoTwo) hd0) (realMul_zero_right cmoTwo))
-    exact cmo_sub_zero_imp_equiv hdn0
+    exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv hdn0
   exact ⟨hNextEq, hMidEq⟩
 
 /-- `l^∞`-Lipschitz continuity specification for `mnaPassiveCurrent net` with constant `lipF ≥ᵣ 0`. -/
@@ -2600,11 +2484,11 @@ def cmoSafeCap {V E : Nat} (net : ContinuumMnaNetwork V E) (i : Fin V) : CauchyR
 def cmoSafeCapPos {V E : Nat} (net : ContinuumMnaNetwork V E)
     (hCapPos : RealPos net.capLower) (i : Fin V) : RealPos (cmoSafeCap net i) :=
   ⟨hCapPos.idx, hCapPos.start, fun n hn =>
-    cmo_rat_le_trans (hCapPos.bound n hn) (le_ratMax_left _ _)⟩
+    _root_.AxiomaticCircuits.m178_rat_le_trans (hCapPos.bound n hn) (le_ratMax_left _ _)⟩
 
 private theorem cmoSafeCap_eq_cap {V E : Nat} (net : ContinuumMnaNetwork V E) (i : Fin V) :
     cmoSafeCap net i ≈ᵣ net.cap i :=
-  cmo_realMax_eq_right (net.capBoundedBelow i)
+  _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (net.capBoundedBelow i)
 
 /-- Implicit-midpoint Picard fixed-point operator `T(u)_i = uPrev_i + (h / (2 C_i)) (srcMid_i - F_i(u))`. -/
 def picardStepMap {V E : Nat}
@@ -2643,7 +2527,7 @@ private theorem picardStepMap_contraction {V E : Nat}
         (picardStepMap net hCapPos h srcMid uPrev w i) ≈ᵣ
       realMul (realMul cmoHalf ciInv)
         (realMul h (realSub (mnaPassiveCurrent net w i) (mnaPassiveCurrent net u i))) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq
         (fun k => match k with
           | 0 => (uPrev i).seq n | 1 => cmoHalf.seq n | 2 => ciInv.seq n
@@ -2665,8 +2549,8 @@ private theorem picardStepMap_contraction {V E : Nat}
     realEquiv_trans (realAbs_congr hDiffId)
       (realEquiv_trans
         (realAbs_congr (realEquiv_symm (realMul_assoc (realMul cmoHalf ciInv) h _)))
-        (realEquiv_trans (cmo_abs_mul _ _)
-          (realMul_congr hAbsCoeff (cmo_abs_sub_comm _ _))))
+        (realEquiv_trans (_root_.AxiomaticCircuits.realAbs_mul _ _)
+          (realMul_congr hAbsCoeff (_root_.AxiomaticCircuits.realAbs_sub_comm _ _))))
   have hFLe : realAbs (realSub (mnaPassiveCurrent net u i) (mnaPassiveCurrent net w i)) ≤ᵣ
       realMul lipF d := hLip.lipBound u w d hd huw i
   have h1 :
@@ -2684,7 +2568,7 @@ private theorem picardStepMap_contraction {V E : Nat}
   have hAssocL :
       realMul (realMul (realMul cmoHalf ciInv) h) (realMul lipF d) ≈ᵣ
       realMul (realMul cmoHalf ciInv) (realMul (realMul h lipF) d) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq
         (fun k => match k with
           | 0 => cmoHalf.seq n | 1 => ciInv.seq n | 2 => h.seq n
@@ -2694,7 +2578,7 @@ private theorem picardStepMap_contraction {V E : Nat}
   have hCancelCi :
       realMul (realMul cmoHalf ciInv) (realMul ci d) ≈ᵣ realMul cmoHalf d :=
     realEquiv_trans
-      (@cmo_realEquiv_of_seq_eq
+      (@_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq
         (realMul (realMul cmoHalf ciInv) (realMul ci d))
         (realMul cmoHalf (realMul (realMul ci ciInv) d)) (fun n =>
         cmo_poly_seq_eq
@@ -2715,18 +2599,18 @@ private def cmoHalfPow : Nat → CauchyReal
   | m + 1 => realMul cmoHalf (cmoHalfPow m)
 
 private theorem cmoHalfPow_nonneg : ∀ m : Nat, realZero ≤ᵣ cmoHalfPow m
-  | 0 => cmo_zero_le_one
+  | 0 => _root_.AxiomaticCircuits.shared_754_realZero_le_one
   | m + 1 => realMul_nonneg cmoHalf_nonneg (cmoHalfPow_nonneg m)
 
 private theorem cmoHalfPow_le_invSucc : ∀ m : Nat, cmoHalfPow m ≤ᵣ realOfRat (invSucc m)
   | 0 =>
-      realLe_of_equiv (cmo_realEquiv_of_seq_eq (fun _ => by change (1 : FieldLeanRat) = invSucc 0; decide))
+      realLe_of_equiv (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by change (1 : FieldLeanRat) = invSucc 0; decide))
   | m + 1 => by
       have hIH := realMul_le_mul_of_nonneg_left cmoHalf_nonneg (cmoHalfPow_le_invSucc m)
       have hDouble :
           realAdd (realOfRat (invSucc (2 * m + 1))) (realOfRat (invSucc (2 * m + 1))) ≈ᵣ
             realOfRat (invSucc m) :=
-        cmo_realEquiv_of_seq_eq (fun _ => invSucc_add_invSucc_eq m)
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => invSucc_add_invSucc_eq m)
       have hHalfInv :
           realMul cmoHalf (realOfRat (invSucc m)) ≈ᵣ realOfRat (invSucc (2 * m + 1)) :=
         realEquiv_trans
@@ -2785,7 +2669,7 @@ private theorem picardIter_step_diff {V E : Nat}
       let D0 := picardInitDispBound net hCapPos h srcMid uPrev
       have hIH := fun j => picardIter_step_diff net hCapPos hh hLip hStepCond srcMid uPrev m j
       have hdNn : realZero ≤ᵣ realMul (cmoHalfPow m) (realOfNat D0) :=
-        realMul_nonneg (cmoHalfPow_nonneg m) (cmo_realOfNat_nonneg D0)
+        realMul_nonneg (cmoHalfPow_nonneg m) (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg D0)
       have hStep := picardStepMap_contraction net hCapPos hh hLip hStepCond srcMid uPrev
         (picardIter net hCapPos h srcMid uPrev (m + 1))
         (picardIter net hCapPos h srcMid uPrev m)
@@ -2819,7 +2703,7 @@ private theorem picardIter_telescope_diff {V E : Nat}
       have hR : realZero ≈ᵣ
           realMul (realSub (realMul cmoTwo (cmoHalfPow p)) (realMul cmoTwo (cmoHalfPow p)))
             (realOfNat D0) :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => (realMul cmoTwo (cmoHalfPow p)).seq n | _ => (realOfNat D0).seq n)
@@ -2828,7 +2712,7 @@ private theorem picardIter_telescope_diff {V E : Nat}
       exact realLe_of_equiv (realEquiv_trans hL hR)
   | s + 1, i => by
       let D0 := picardInitDispBound net hCapPos h srcMid uPrev
-      have hTri := cmo_abs_sub_le_triangle
+      have hTri := _root_.AxiomaticCircuits.realAbs_sub_le
         (picardIter net hCapPos h srcMid uPrev (p + (s + 1)) i)
         (picardIter net hCapPos h srcMid uPrev (p + s) i)
         (picardIter net hCapPos h srcMid uPrev p i)
@@ -2859,7 +2743,7 @@ private theorem picardIter_telescope_diff {V E : Nat}
       have hAlg2 :
           realAdd (realMul X D) (realMul (realSub B (realAdd X X)) D) ≈ᵣ
           realMul (realSub B X) D :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with | 0 => X.seq n | 1 => B.seq n | _ => D.seq n)
             (.add (.mul (cmoPVar 0) (cmoPVar 2))
@@ -2897,7 +2781,7 @@ private theorem picardIter_isCauchy {V E : Nat}
     have hTel := picardIter_telescope_diff net hCapPos hh hLip hStepCond srcMid uPrev p s i
     have hDropNn : realZero ≤ᵣ realMul (realMul cmoTwo (cmoHalfPow (p + s))) (realOfNat D0) :=
       realMul_nonneg (realMul_nonneg cmoTwo_nonneg (cmoHalfPow_nonneg (p + s)))
-        (cmo_realOfNat_nonneg D0)
+        (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg D0)
     have hSubLe :
         realMul (realSub (realMul cmoTwo (cmoHalfPow p)) (realMul cmoTwo (cmoHalfPow (p + s))))
           (realOfNat D0) ≤ᵣ
@@ -2908,7 +2792,7 @@ private theorem picardIter_isCauchy {V E : Nat}
               (realOfNat D0))
             (realMul (realMul cmoTwo (cmoHalfPow (p + s))) (realOfNat D0)) ≈ᵣ
           realMul (realMul cmoTwo (cmoHalfPow p)) (realOfNat D0) :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun r => match r with
               | 0 => (realMul cmoTwo (cmoHalfPow p)).seq n
@@ -2922,13 +2806,13 @@ private theorem picardIter_isCauchy {V E : Nat}
       have hEq : realMul cmoTwo (realOfNat D0) ≈ᵣ realOfNat (D0 + D0) :=
         realEquiv_trans
           (realEquiv_symm (cmo_double_as_two_prod (realOfNat D0)))
-          (cmo_realOfNat_add D0 D0)
+          (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add D0 D0)
       exact realLe_trans (realLe_of_equiv hEq)
         (cmo_realOfNat_le_mono (Nat.le_succ (D0 + D0)))
     have hRearr :
         realMul (realMul cmoTwo (cmoHalfPow p)) (realOfNat D0) ≈ᵣ
         realMul (realMul cmoTwo (realOfNat D0)) (cmoHalfPow p) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun r => match r with
             | 0 => cmoTwo.seq n | 1 => (cmoHalfPow p).seq n | _ => (realOfNat D0).seq n)
@@ -2941,7 +2825,7 @@ private theorem picardIter_isCauchy {V E : Nat}
         realMul (realOfNat ((D0 + D0) + 1)) (realOfRat (invSucc (M k))) :=
       realLe_trans
         (realMul_le_mul_of_nonneg_right (cmoHalfPow_nonneg p) hTwoD0)
-        (realMul_le_mul_of_nonneg_left (cmo_realOfNat_nonneg ((D0 + D0) + 1)) hPowLe)
+        (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg ((D0 + D0) + 1)) hPowLe)
     exact realLe_trans hTel
       (realLe_trans hSubLe
         (realLe_congr (realEquiv_symm hRearr)
@@ -3050,22 +2934,22 @@ theorem solveItohAbeMidpointStep_picard_spec {V E : Nat}
         realLe_trans hMapDiff
           (realLe_congr (realEquiv_refl _) (realOne_mul _)
             (realMul_le_mul_of_nonneg_right (realOfRat_invSucc_nonneg k) cmo_half_le_one))
-      have hTri := cmo_abs_sub_le_triangle
+      have hTri := _root_.AxiomaticCircuits.realAbs_sub_le
         (uMid i)
         (picardIter net hCapPos h srcMid uPrev (p + 1) i)
         (picardStepMap net hCapPos h srcMid uPrev uMid i)
       have hSumInv :
           realAdd (realOfRat (invSucc k)) (realOfRat (invSucc k)) ≈ᵣ
             realOfRat (invSucc m) :=
-        cmo_realEquiv_of_seq_eq (fun _ => invSucc_add_invSucc_eq m)
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => invSucc_add_invSucc_eq m)
       exact realLe_trans hTri
         (realLe_congr (realEquiv_refl _) hSumInv (realAdd_le_add hConvP1 hMapLe))
-    exact cmo_sub_zero_imp_equiv (cmo_zero_of_abs_le_zero hAbsZero)
+    exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv (_root_.AxiomaticCircuits.realEquiv_of_realAbs_le_zero hAbsZero)
   have hIsStep : IsItohAbeMidpointStep net h srcMid uPrev uNext uMid := by
     refine
       { stepNonneg := hh
         midpointRel := fun i =>
-          cmo_realEquiv_of_seq_eq (fun n =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq
               (fun k => match k with | 0 => (uMid i).seq n | _ => (uPrev i).seq n)
               (.add (cmoPVar 0) (cmoPVar 0))
@@ -3077,7 +2961,7 @@ theorem solveItohAbeMidpointStep_picard_spec {V E : Nat}
     let rhs := realMul h (realSub (srcMid i) (mnaPassiveCurrent net uMid i))
     have hSubNext :
         realSub (uNext i) (uPrev i) ≈ᵣ realMul cmoTwo (realSub (uMid i) (uPrev i)) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with | 0 => (uMid i).seq n | _ => (uPrev i).seq n)
           (.sub (.sub (.add (cmoPVar 0) (cmoPVar 0)) (cmoPVar 1)) (cmoPVar 1))
@@ -3086,7 +2970,7 @@ theorem solveItohAbeMidpointStep_picard_spec {V E : Nat}
         realSub (uMid i) (uPrev i) ≈ᵣ realMul cmoHalf (realMul ciInv rhs) :=
       realEquiv_trans
         (realSub_congr (hFixed i) (realEquiv_refl (uPrev i)))
-        (cmo_realEquiv_of_seq_eq (fun n =>
+        (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => (uPrev i).seq n | _ => (realMul cmoHalf (realMul ciInv rhs)).seq n)
@@ -3130,7 +3014,7 @@ theorem twoNodeExpGyratorNet_isPassiveCurrentLInfLipschitz :
             realSub (mnaPassiveCurrent twoNodeExpGyratorNet u cmoFin2Zero)
               (mnaPassiveCurrent twoNodeExpGyratorNet w cmoFin2Zero) ≈ᵣ
             realAdd d0 d0 :=
-          cmo_realEquiv_of_seq_eq (fun n =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq
               (fun k => match k with
                 | 0 => (u cmoFin2Zero).seq n | 1 => (u cmoFin2One).seq n
@@ -3147,7 +3031,7 @@ theorem twoNodeExpGyratorNet_isPassiveCurrentLInfLipschitz :
           realLe_trans (realAbs_add_le d0 d0) (realAdd_le_add (huw cmoFin2Zero) (huw cmoFin2Zero))
         have h2le4 : realAdd d d ≤ᵣ realMul cmoFour d := by
           have hDiff : realSub (realMul cmoFour d) (realAdd d d) ≈ᵣ realMul cmoTwo d :=
-            cmo_realEquiv_of_seq_eq (fun n =>
+            _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
               cmo_poly_seq_eq (fun _ => d.seq n)
                 (.sub (.mul cmoPFour (cmoPVar 0)) (.add (cmoPVar 0) (cmoPVar 0)))
                 (.mul cmoPTwo (cmoPVar 0)) rfl)
@@ -3161,7 +3045,7 @@ theorem twoNodeExpGyratorNet_isPassiveCurrentLInfLipschitz :
             realSub (mnaPassiveCurrent twoNodeExpGyratorNet u cmoFin2One)
               (mnaPassiveCurrent twoNodeExpGyratorNet w cmoFin2One) ≈ᵣ
             realAdd (realAdd d1 d1) (realNeg (realAdd d0 d0)) :=
-          cmo_realEquiv_of_seq_eq (fun n =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq
               (fun k => match k with
                 | 0 => (u cmoFin2Zero).seq n | 1 => (u cmoFin2One).seq n
@@ -3182,7 +3066,7 @@ theorem twoNodeExpGyratorNet_isPassiveCurrentLInfLipschitz :
             (realAdd_le_add (realAbs_add_le d1 d1)
               (realLe_trans (realLe_of_equiv (realAbs_neg _)) (realAbs_add_le d0 d0)))
         have h4Eq : realAdd (realAdd d d) (realAdd d d) ≈ᵣ realMul cmoFour d :=
-          cmo_realEquiv_of_seq_eq (fun n =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq (fun _ => d.seq n)
               (.add (.add (cmoPVar 0) (cmoPVar 0)) (.add (cmoPVar 0) (cmoPVar 0)))
               (.mul cmoPFour (cmoPVar 0)) rfl)
@@ -3294,7 +3178,7 @@ theorem trueItohAbe_nonlinearCap_step_energy_balance {V E : Nat}
         realMul (vBar i) (realMul h (realSub (srcMid i) (mnaPassiveCurrent nlNet.base vBar i))) ≈ᵣ
         realMul h (realSub (realMul (vBar i) (srcMid i))
           (realMul (vBar i) (mnaPassiveCurrent nlNet.base vBar i))) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (vBar i).seq n | 1 => h.seq n
@@ -3379,15 +3263,15 @@ def quarticVaractorBaseNet : ContinuumMnaNetwork 2 1 where
   gyrator := twoNodeSkewMat
   branchLaw := fun _ u => u
   nodalLeak := fun i => if i.val = 0 then realOne else realOfNat 5
-  capLowerNonneg := cmo_zero_le_one
+  capLowerNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
   capBoundedBelow := fun _ => realLe_refl realOne
   gyratorSkew := twoNodeSkewMat_isSkew
   branchCongr := fun _ _ _ h => h
   branchMonotone := fun _ u w => realSq_nonneg (realSub u w)
   nodalLeakNonneg := fun i => by
     cases cmo_fin2_cases i with
-    | inl hi0 => rw [hi0]; exact cmo_zero_le_one
-    | inr hi1 => rw [hi1]; exact cmo_realOfNat_nonneg 5
+    | inl hi0 => rw [hi0]; exact _root_.AxiomaticCircuits.shared_754_realZero_le_one
+    | inr hi1 => rw [hi1]; exact _root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 5
 
 /-- Concrete constructive witness of `NonlinearCapMnaNetwork 2 1` with non-quadratic quartic
     varactor charge energy `E(q) = q^2 + q^4`. -/
@@ -3403,14 +3287,14 @@ def quarticVaractorNet : NonlinearCapMnaNetwork 2 1 where
       (realAdd_congr (realEquiv_refl realOne)
         (realAdd_congr (realMul_congr hb hb) (realMul_congr ha ha)))
   gradSymm := fun _ q0 q1 =>
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq (fun k => match k with | 0 => q0.seq n | _ => q1.seq n)
         (.mul (.add (cmoPVar 1) (cmoPVar 0))
               (.add cmoPOne (.add (.mul (cmoPVar 1) (cmoPVar 1)) (.mul (cmoPVar 0) (cmoPVar 0)))))
         (.mul (.add (cmoPVar 0) (cmoPVar 1))
               (.add cmoPOne (.add (.mul (cmoPVar 0) (cmoPVar 0)) (.mul (cmoPVar 1) (cmoPVar 1))))) rfl)
   secantGradLaw := fun _ q0 q1 =>
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq (fun k => match k with | 0 => q0.seq n | _ => q1.seq n)
         (.sub (.add (.mul (cmoPVar 1) (cmoPVar 1))
                     (.mul (.mul (cmoPVar 1) (cmoPVar 1)) (.mul (cmoPVar 1) (cmoPVar 1))))
@@ -3424,7 +3308,7 @@ def quarticVaractorNet : NonlinearCapMnaNetwork 2 1 where
     realLe_congr (realZero_add realZero) (realEquiv_refl _)
       (realAdd_le_add (realSq_nonneg q) (realSq_nonneg (realMul q q)))
   energyZero := fun _ =>
-    cmo_realEquiv_of_seq_eq (fun _ => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by
       change (0 : FieldLeanRat) * 0 + (0 * 0) * (0 * 0) = 0; decide)
 
 /-- Non-zero autonomous dissipating step witness on `quarticVaractorNet`:
@@ -3448,26 +3332,26 @@ theorem quarticVaractor_nonzero_dissipative_step :
         cases cmo_fin2_cases i with
         | inl hi0 =>
             rw [hi0]
-            exact cmo_realEquiv_of_seq_eq (fun _ => by
+            exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by
               change ratNatCast 18 = (1 + (1 + 1)) * (1 + (1 * 1 + (1 + 1) * (1 + 1)))
               decide)
         | inr hi1 =>
             rw [hi1]
-            exact cmo_realEquiv_of_seq_eq (fun _ => by
+            exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by
               change ratNatCast 6 = (1 + 1) * (1 + (1 * 1 + 1 * 1))
               decide)
       chargeStepKcl := fun i => by
         cases cmo_fin2_cases i with
         | inl hi0 =>
             rw [hi0]
-            exact cmo_realEquiv_of_seq_eq (fun _ => by
+            exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by
               change (1 : FieldLeanRat) + -(1 + 1) =
                 invSucc 35 * (0 + -(((0 + 0 * ratNatCast 18) + 1 * ratNatCast 6) +
                   (1 * ratNatCast 18 + (0 + (1 + -0) * (ratNatCast 18 + -(ratNatCast 6))))))
               decide)
         | inr hi1 =>
             rw [hi1]
-            exact cmo_realEquiv_of_seq_eq (fun _ => by
+            exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by
               change (1 : FieldLeanRat) + -1 =
                 invSucc 35 * (0 + -(((0 + (-1) * ratNatCast 18) + 0 * ratNatCast 6) +
                   (ratNatCast 5 * ratNatCast 6 + (0 + (0 + -1) * (ratNatCast 18 + -(ratNatCast 6))))))
@@ -3475,7 +3359,7 @@ theorem quarticVaractor_nonzero_dissipative_step :
   have hGapEq :
       realSub (nonlinearCapTotalEnergy quarticVaractorNet qPrev)
         (nonlinearCapTotalEnergy quarticVaractorNet qNext) ≈ᵣ realOfNat 18 :=
-    cmo_realEquiv_of_seq_eq (fun _ => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by
       change ((0 + ((1 + 1) * (1 + 1) + ((1 + 1) * (1 + 1)) * ((1 + 1) * (1 + 1)))) +
               (1 * 1 + (1 * 1) * (1 * 1))) +
              -(((0 + (1 * 1 + (1 * 1) * (1 * 1))) + (1 * 1 + (1 * 1) * (1 * 1)))) =
@@ -3506,7 +3390,7 @@ theorem quarticVaractor_midpoint_violates_secant_energy :
   have hGap8 :
       realSub (realSub (quarticCapEnergy q1) (quarticCapEnergy q0))
         (realMul (quarticDeriv qMid) (realSub q1 q0)) ≈ᵣ realOfNat 8 :=
-    cmo_realEquiv_of_seq_eq (fun _ => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => by
       change (((1 + 1) * (1 + 1) + ((1 + 1) * (1 + 1)) * ((1 + 1) * (1 + 1))) +
               -(0 * 0 + (0 * 0) * (0 * 0))) +
              -((((1 + 1) * 1 + ((1 + 1) + (1 + 1)) * (1 * (1 * 1))) * ((1 + 1) + -0))) =
@@ -3547,7 +3431,7 @@ theorem cmoDot_sq_le_mul_dot (n : Nat) (x y : Fin n → CauchyReal) :
             (realMul (realMul (x i) (x i)) (realMul (y j) (y j)))
             (realMul (realMul (y i) (y i)) (realMul (x j) (x j))))
           (realMul (realMul cmoTwo (realMul (x i) (y i))) (realMul (x j) (y j))) :=
-      fun j => cmo_realEquiv_of_seq_eq (fun m =>
+      fun j => _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (x i).seq m | 1 => (y i).seq m
@@ -3604,7 +3488,7 @@ theorem cmoDot_sq_le_mul_dot (n : Nat) (x y : Fin n → CauchyReal) :
     exact realEquiv_trans h1
       (realEquiv_trans h2
         (realEquiv_trans (realSub_congr hPosPart hNegPart)
-          (realEquiv_symm (cmo_mul_sub_l cmoTwo _ _))))
+          (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub cmoTwo _ _))))
   have hDiffNn :
       realZero ≤ᵣ
         realSub (realMul (cmoDot n x x) (cmoDot n y y))
@@ -3663,7 +3547,7 @@ private theorem cmo_sqrt_step_le {a b σ : CauchyReal}
   have hFactor :
       realAdd (realMul u u) (realMul u w) ≈ᵣ
         realSub (realSub (realMul a a) (realMul b b)) (realMul (realAdd a b) σ) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq
         (fun k => match k with | 0 => a.seq n | 1 => b.seq n | _ => σ.seq n)
         cmoSqrtStepLhsP cmoSqrtStepRhsP cmoSqrtStep_norm_eq)
@@ -3672,7 +3556,7 @@ private theorem cmo_sqrt_step_le {a b σ : CauchyReal}
       (realAdd_le_add hStep (realLe_refl (realNeg (realMul (realAdd a b) σ))))
   let uPos := ccRealMax realZero u
   let wPos := ccRealMax realZero w
-  have hwPosEq : wPos ≈ᵣ w := cmo_realMax_eq_right hwNn
+  have hwPosEq : wPos ≈ᵣ w := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hwNn
   have hQuadWPosLe0 : realAdd (realMul u u) (realMul u wPos) ≤ᵣ realZero :=
     realLe_congr
       (realAdd_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl u) (realEquiv_symm hwPosEq)))
@@ -3680,7 +3564,7 @@ private theorem cmo_sqrt_step_le {a b σ : CauchyReal}
       hQuadLe0
   have hClampedLe0 :
       ccRealMax realZero (realAdd (realMul u u) (realMul u wPos)) ≤ᵣ realZero :=
-    cmo_realMax_le (realLe_refl realZero) hQuadWPosLe0
+    _root_.AxiomaticCircuits.shared_926_cc_realMax_le (realLe_refl realZero) hQuadWPosLe0
   have hSeqSqLe :
       realMul uPos uPos ≤ᵣ ccRealMax realZero (realAdd (realMul u u) (realMul u wPos)) :=
     cmo_realLe_of_seq_le (fun n => by
@@ -3691,10 +3575,10 @@ private theorem cmo_sqrt_step_le {a b σ : CauchyReal}
           rw [hpos.2]
           have h0w : (0 : FieldLeanRat) ≤ ratMax 0 (w.seq n) := le_ratMax_left 0 (w.seq n)
           have hprod : (0 : FieldLeanRat) ≤ u.seq n * ratMax 0 (w.seq n) :=
-            cmo_rat_mul_nonneg hpos.1 h0w
+            _root_.AxiomaticCircuits.m178_rat_mul_nonneg hpos.1 h0w
           have hadd := ord_add_le_add_right hprod (u.seq n * u.seq n)
           rw [zero_add, add_comm] at hadd
-          exact cmo_rat_le_trans hadd
+          exact _root_.AxiomaticCircuits.m178_rat_le_trans hadd
             (le_ratMax_right 0 (u.seq n * u.seq n + u.seq n * ratMax 0 (w.seq n)))
       | inr hzero =>
           rw [hzero, zero_mul]
@@ -3702,7 +3586,7 @@ private theorem cmo_sqrt_step_le {a b σ : CauchyReal}
   have huPosSqEq0 : realMul uPos uPos ≈ᵣ realZero :=
     realLe_antisymm (realLe_trans hSeqSqLe hClampedLe0) (realSq_nonneg uPos)
   have huLe0 : u ≤ᵣ realZero :=
-    realLe_trans (cmo_le_realMax_right realZero u) (cmo_sq_zero_le_zero huPosSqEq0)
+    realLe_trans (_root_.AxiomaticCircuits.shared_3_cc_le_realMax_right realZero u) (cmo_sq_zero_le_zero huPosSqEq0)
   exact cmo_le_of_sub_nonpos huLe0
 
 private theorem cmo_le_of_sq_le_sq {a b : CauchyReal}
@@ -3774,7 +3658,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
   let R : Nat → CauchyReal := fun n => realSqrt (E n) (hENn n)
   let W : CauchyReal := realMul cInv (realMul (realOfNat V) mTruncSq)
   have hWNn : realZero ≤ᵣ W :=
-    realMul_nonneg hcInvNn (realMul_nonneg (cmo_realOfNat_nonneg V) hRun.truncNonneg)
+    realMul_nonneg hcInvNn (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg V) hRun.truncNonneg)
   let wSqrt : CauchyReal := realSqrt W hWNn
   have hwSqrtNn : realZero ≤ᵣ wSqrt := realSqrt_nonneg W hWNn
   let hSq : CauchyReal := realMul h h
@@ -3828,7 +3712,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
           realSub (eNext i) (ePrev i) ≈ᵣ
             realSub (realSub (uGrid (n + 1) i) (uGrid n i))
               (realSub (vGrid (n + 1) i) (vGrid n i)) :=
-        cmo_realEquiv_of_seq_eq (fun m =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => (uGrid (n + 1) i).seq m | 1 => (vGrid (n + 1) i).seq m
@@ -3839,7 +3723,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
           realSub (realSub (srcMid n i) (mnaPassiveCurrent net (uMid n) i))
             (realAdd (realSub (srcMid n i) (mnaPassiveCurrent net (vMid n) i)) (tau n i)) ≈ᵣ
           realAdd (realNeg (dPass i)) (negTau i) :=
-        cmo_realEquiv_of_seq_eq (fun m =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => (srcMid n i).seq m
@@ -3849,10 +3733,10 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
             (.sub (.sub (cmoPVar 0) (cmoPVar 1)) (.add (.sub (cmoPVar 0) (cmoPVar 2)) (cmoPVar 3)))
             (.add (.neg (.sub (cmoPVar 1) (cmoPVar 2))) (.neg (cmoPVar 3))) rfl)
       exact realEquiv_trans (realMul_congr (realEquiv_refl _) hDiffSwap)
-        (realEquiv_trans (cmo_mul_sub_l (net.cap i) _ _)
+        (realEquiv_trans (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) _ _)
           (realEquiv_trans
             (realSub_congr (hDStep.stepKcl i) (hRun.exactConsistency n hn i))
-            (realEquiv_trans (realEquiv_symm (cmo_mul_sub_l h _ _))
+            (realEquiv_trans (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub h _ _))
               (realMul_congr (realEquiv_refl h) hSubRhs))))
     have hEDiff :
         realSub (E (n + 1)) (E n) ≈ᵣ
@@ -3872,11 +3756,11 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
             realMul (realAdd (eNext i) (ePrev i))
               (realMul h (realAdd (realNeg (dPass i)) (negTau i))) :=
           realEquiv_trans
-            (realEquiv_symm (cmo_mul_sub_l (net.cap i) _ _))
+            (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) _ _))
             (realEquiv_trans
               (realMul_congr (realEquiv_refl _) (cmo_diff_sq_factor (eNext i) (ePrev i)))
               (realEquiv_trans
-                (@cmo_realEquiv_of_seq_eq
+                (@_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq
                   (realMul (net.cap i) (realMul (realAdd (eNext i) (ePrev i)) (realSub (eNext i) (ePrev i))))
                   (realMul (realAdd (eNext i) (ePrev i)) (realMul (net.cap i) (realSub (eNext i) (ePrev i))))
                   (fun m =>
@@ -3905,7 +3789,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
             realAdd
               (realNeg (realMul (realMul cmoTwo h) (realMul (eMid i) (dPass i))))
               (realMul h (realAdd (realMul (eNext i) (negTau i)) (realMul (ePrev i) (negTau i)))) :=
-          cmo_realEquiv_of_seq_eq (fun m =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
             cmo_poly_seq_eq
               (fun k => match k with
                 | 0 => (eMid i).seq m | 1 => (eNext i).seq m | 2 => (ePrev i).seq m
@@ -3982,7 +3866,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
         have hStep1 :
             realMul (realMul cInv (E k)) (realMul (realMul (realOfNat V) mTruncSq) hPow4) ≈ᵣ
             realMul (E k) (realMul W hPow4) :=
-          cmo_realEquiv_of_seq_eq (fun m =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
             cmo_poly_seq_eq
               (fun r => match r with
                 | 0 => cInv.seq m | 1 => (E k).seq m
@@ -3997,7 +3881,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
         have hStep3 :
             realMul (realMul (R k) (R k)) (realMul (realMul wSqrt wSqrt) (realMul hSq hSq)) ≈ᵣ
             realMul (realMul (R k) (realMul wSqrt hSq)) (realMul (R k) (realMul wSqrt hSq)) :=
-          cmo_realEquiv_of_seq_eq (fun m =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
             cmo_poly_seq_eq
               (fun r => match r with | 0 => (R k).seq m | 1 => wSqrt.seq m | _ => hSq.seq m)
               (.mul (.mul (cmoPVar 0) (cmoPVar 0))
@@ -4021,7 +3905,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
               (realAdd (realMul (R (n + 1)) (realMul wSqrt hSq))
                 (realMul (R n) (realMul wSqrt hSq))) ≈ᵣ
             realMul (realAdd (R (n + 1)) (R n)) σ :=
-          cmo_realEquiv_of_seq_eq (fun m =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
             cmo_poly_seq_eq
               (fun r => match r with
                 | 0 => h.seq m | 1 => (R (n + 1)).seq m | 2 => (R n).seq m
@@ -4042,7 +3926,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
     have hRNextLe := cmo_sqrt_step_le (realSqrt_nonneg (E n) (hENn n)) hσNn hRSqStep
     exact realLe_congr
       (realEquiv_refl _)
-      (cmo_realEquiv_of_seq_eq (fun m =>
+      (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq (fun r => match r with | 0 => (R n).seq m | _ => σ.seq m)
           (.add (.add (cmoPVar 0) (cmoPVar 1)) (.neg (cmoPVar 0)))
           (cmoPVar 1) rfl))
@@ -4051,14 +3935,14 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
   have hR0Zero : R 0 ≈ᵣ realZero := by
     have hE0Zero : E 0 ≈ᵣ realZero := by
       refine realEquiv_trans (cmoFinSum_congr V (fun i => ?_)) (cmoFinSum_zero V)
-      have hi0 : err 0 i ≈ᵣ realZero := cmo_equiv_imp_sub_zero (hRun.initMatch i)
+      have hi0 : err 0 i ≈ᵣ realZero := _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv (hRun.initMatch i)
       exact realEquiv_trans
         (realMul_congr (realEquiv_refl _)
           (realEquiv_trans (realMul_congr hi0 hi0) (realMul_zero_right realZero)))
         (realMul_zero_right _)
     have hR0Sq : realMul (R 0) (R 0) ≈ᵣ realZero :=
       realEquiv_trans (realSqrt_mul_self (E 0) (hENn 0)) hE0Zero
-    exact cmo_sq_eq_zero_imp_zero hR0Sq
+    exact _root_.AxiomaticCircuits.realSq_eq_zero_imp hR0Sq
   have hRN_le_Nσ : R N ≤ᵣ realMul (realOfNat N) σ :=
     realLe_congr
       (realEquiv_trans (realSum_telescope R N)
@@ -4067,7 +3951,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
       hTel
   have hRN_le_T : R N ≤ᵣ realMul T (realMul wSqrt hSq) := by
     have h1 : realMul (realOfNat N) σ ≈ᵣ realMul (realMul (realOfNat N) h) (realMul wSqrt hSq) :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq
           (fun r => match r with
             | 0 => (realOfNat N).seq m | 1 => wSqrt.seq m | 2 => h.seq m | _ => hSq.seq m)
@@ -4083,7 +3967,7 @@ theorem itohAbe_midpoint_converges_unconditional_zero_leak {V E : Nat}
     have hRearr :
         realMul (realMul T (realMul wSqrt hSq)) (realMul T (realMul wSqrt hSq)) ≈ᵣ
         realMul (realMul (realMul T T) (realMul wSqrt wSqrt)) hPow4 :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq
           (fun r => match r with | 0 => T.seq m | 1 => wSqrt.seq m | _ => hSq.seq m)
           (.mul (.mul (cmoPVar 0) (.mul (cmoPVar 1) (cmoPVar 2)))
@@ -4163,7 +4047,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
           realSub (eNext i) (ePrev i) ≈ᵣ
             realSub (realSub (uGrid (n + 1) i) (uGrid n i))
               (realSub (vGrid (n + 1) i) (vGrid n i)) :=
-        cmo_realEquiv_of_seq_eq (fun m =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => (uGrid (n + 1) i).seq m | 1 => (vGrid (n + 1) i).seq m
@@ -4174,7 +4058,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
           realSub (realSub (srcMid n i) (mnaPassiveCurrent net (uMid n) i))
             (realAdd (realSub (srcMid n i) (mnaPassiveCurrent net (vMid n) i)) (tau n i)) ≈ᵣ
           realAdd (realNeg (dPassive i)) (realNeg (tau n i)) :=
-        cmo_realEquiv_of_seq_eq (fun m =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => (srcMid n i).seq m
@@ -4184,10 +4068,10 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
             (.sub (.sub (cmoPVar 0) (cmoPVar 1)) (.add (.sub (cmoPVar 0) (cmoPVar 2)) (cmoPVar 3)))
             (.add (.neg (.sub (cmoPVar 1) (cmoPVar 2))) (.neg (cmoPVar 3))) rfl)
       exact realEquiv_trans (realMul_congr (realEquiv_refl _) hDiffSwap)
-        (realEquiv_trans (cmo_mul_sub_l (net.cap i) _ _)
+        (realEquiv_trans (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) _ _)
           (realEquiv_trans
             (realSub_congr (hDStep.stepKcl i) (hRun.exactConsistency n hn i))
-            (realEquiv_trans (realEquiv_symm (cmo_mul_sub_l h _ _))
+            (realEquiv_trans (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub h _ _))
               (realMul_congr (realEquiv_refl h) hSubRhs))))
     have hEnergyIdentity :
         realSub (scaledE (n + 1)) (scaledE n) ≈ᵣ
@@ -4208,7 +4092,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
             realMul (realMul cmoTwo (eMid i))
               (realMul h (realAdd (realNeg (dPassive i)) (realNeg (tau n i)))) :=
           realEquiv_trans
-            (realEquiv_symm (cmo_mul_sub_l (net.cap i) _ _))
+            (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (net.cap i) _ _))
             (realEquiv_trans
               (realMul_congr (realEquiv_refl _) (cmo_diff_sq_factor (eNext i) (ePrev i)))
               (realEquiv_trans
@@ -4228,7 +4112,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
             realMul h
               (realAdd (realNeg (realMul cmoFour (realMul (eMid i) (dPassive i))))
                 (realNeg (realMul cmoFour (realMul (eMid i) (tau n i))))) :=
-          cmo_realEquiv_of_seq_eq (fun m =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
             cmo_poly_seq_eq
               (fun k => match k with
                 | 0 => (eMid i).seq m | 1 => h.seq m
@@ -4246,7 +4130,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
                 (realSub (realMul (net.cap i) (realMul (eNext i) (eNext i)))
                   (realMul (net.cap i) (realMul (ePrev i) (ePrev i))))) :=
         realEquiv_trans
-          (realEquiv_symm (cmo_mul_sub_l cmoTwo _ _))
+          (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub cmoTwo _ _))
           (realEquiv_trans
             (realMul_congr (realEquiv_refl cmoTwo) (realEquiv_symm (cmoFinSum_sub V _ _)))
             (realEquiv_symm (cmoFinSum_scale V cmoTwo _)))
@@ -4282,7 +4166,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
       let B := realMul cmoFour (cmoDot V eMid dPassive)
       have hSub : realZero ≤ᵣ realSub B A := realSub_nonneg_of_realLe hDissLower
       have hEq : realSub B A ≈ᵣ realSub (realNeg A) (realNeg B) :=
-        cmo_realEquiv_of_seq_eq (fun m =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
           cmo_poly_seq_eq (fun k => match k with | 0 => A.seq m | _ => B.seq m)
             (.sub (cmoPVar 1) (cmoPVar 0))
             (.sub (.neg (cmoPVar 0)) (.neg (cmoPVar 1))) rfl)
@@ -4312,7 +4196,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
         have hConstEq :
             cmoFinSum V (fun _ => realMul cInv (realMul mTruncSq hPow4)) ≈ᵣ stepFactor :=
           realEquiv_trans (cmoFinSum_const V _)
-            (cmo_realEquiv_of_seq_eq (fun m =>
+            (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
               cmo_poly_seq_eq
                 (fun k => match k with
                   | 0 => (realOfNat V).seq m | 1 => cInv.seq m
@@ -4329,7 +4213,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
   have hInitZero : scaledE 0 ≈ᵣ realZero := by
     have hE0 : cmoWeightedEnergy V net.cap (err 0) ≈ᵣ realZero := by
       refine realEquiv_trans (cmoFinSum_congr V (fun i => ?_)) (cmoFinSum_zero V)
-      have hi0 : err 0 i ≈ᵣ realZero := cmo_equiv_imp_sub_zero (hRun.initMatch i)
+      have hi0 : err 0 i ≈ᵣ realZero := _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv (hRun.initMatch i)
       exact realEquiv_trans
         (realMul_congr (realEquiv_refl _)
           (realEquiv_trans (realMul_congr hi0 hi0) (realMul_zero_right realZero)))
@@ -4341,7 +4225,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
       (realEquiv_trans (realSub_congr (realEquiv_refl _) hInitZero) (realSub_zero (scaledE N)))
   have hStepFactorNn : realZero ≤ᵣ stepFactor :=
     realMul_nonneg ((cmo_pos_and_invPos_nonneg hcPos).2)
-      (realMul_nonneg (cmo_realOfNat_nonneg V)
+      (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg V)
         (realMul_nonneg hRun.truncNonneg (realMul_nonneg (realSq_nonneg h) (realSq_nonneg h))))
   have hRhsLe :
       realSum (fun _ => realMul h stepFactor) N ≤ᵣ realMul errConst hPow4 := by
@@ -4354,7 +4238,7 @@ theorem itohAbe_midpoint_converges_of_graphCoercive {V E : Nat}
         realMul (realMul (realOfNat N) h) stepFactor ≤ᵣ realMul T stepFactor :=
       realMul_le_mul_of_nonneg_right hStepFactorNn hRun.horizonBound
     have h3 : realMul T stepFactor ≈ᵣ realMul errConst hPow4 :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => T.seq m | 1 => cInv.seq m | 2 => (realOfNat V).seq m
@@ -4389,14 +4273,14 @@ def twoNodeFloatingInteriorNet : ContinuumMnaNetwork 2 1 where
   gyrator := twoNodeSkewMat
   branchLaw := fun _ u => u
   nodalLeak := fun i => if i.val = 0 then realOne else realZero
-  capLowerNonneg := cmo_zero_le_one
+  capLowerNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
   capBoundedBelow := fun _ => realLe_refl realOne
   gyratorSkew := twoNodeSkewMat_isSkew
   branchCongr := fun _ _ _ h => h
   branchMonotone := fun _ u w => realSq_nonneg (realSub u w)
   nodalLeakNonneg := fun i => by
     cases cmo_fin2_cases i with
-    | inl hi0 => rw [hi0]; exact cmo_zero_le_one
+    | inl hi0 => rw [hi0]; exact _root_.AxiomaticCircuits.shared_754_realZero_le_one
     | inr hi1 => rw [hi1]; exact realLe_refl realZero
 
 private def cmoPoincareSosLhsP : AlgebraStd.PolyExpr :=
@@ -4467,7 +4351,7 @@ theorem twoNodeFloatingInteriorNet_hasGraphPoincareCoercivity :
           (realAdd
             (realMul cmoTwo (realMul (realSub d0 d1) (realSub d0 d1)))
             (realMul d0 d0)) :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq (fun k => match k with | 0 => d0.seq m | _ => d1.seq m)
           cmoPoincareSosLhsP cmoPoincareSosRhsP cmoPoincareSos_norm_eq)
     have hSosNn :
@@ -4491,7 +4375,7 @@ theorem twoNodeFloatingInteriorNet_hasGraphPoincareCoercivity :
         realMul fInv (cmoDot 2 d d) ≤ᵣ
           realAdd (realMul d0 d0) (realMul (realSub d0 d1) (realSub d0 d1)) := by
       have hDot2 : cmoDot 2 d d ≈ᵣ realAdd (realMul d0 d0) (realMul d1 d1) :=
-        cmo_realEquiv_of_seq_eq (fun m =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
           cmo_poly_seq_eq (fun k => match k with | 0 => d0.seq m | _ => d1.seq m)
             (.add (.add cmoPZero (.mul (cmoPVar 0) (cmoPVar 0))) (.mul (cmoPVar 1) (cmoPVar 1)))
             (.add (.mul (cmoPVar 0) (cmoPVar 0)) (.mul (cmoPVar 1) (cmoPVar 1))) rfl)
@@ -4514,7 +4398,7 @@ theorem twoNodeFloatingInteriorNet_hasGraphPoincareCoercivity :
         cmoDot 2 d (fun i =>
           realSub (mnaPassiveCurrent twoNodeFloatingInteriorNet u i)
             (mnaPassiveCurrent twoNodeFloatingInteriorNet w i)) :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (u cmoFin2Zero).seq m | 1 => (u cmoFin2One).seq m
@@ -4528,7 +4412,7 @@ theorem twoNodeFloatingInteriorNet_hasGraphPoincareCoercivity :
     have hLo : invSucc hgPos.idx ≤ gMin.seq m := hgPos.bound m (le_natMax_left _ _)
     have hHi : gMin.seq m ≤ 0 + invSucc (2 * hgPos.idx + 1) := hN m (le_natMax_right _ _)
     rw [zero_add] at hHi
-    have hLe : invSucc hgPos.idx ≤ invSucc (2 * hgPos.idx + 1) := cmo_rat_le_trans hLo hHi
+    have hLe : invSucc hgPos.idx ≤ invSucc (2 * hgPos.idx + 1) := _root_.AxiomaticCircuits.m178_rat_le_trans hLo hHi
     have hDouble := invSucc_add_invSucc_eq hgPos.idx
     have hPos : 0 < invSucc (2 * hgPos.idx + 1) := invSucc_pos (2 * hgPos.idx + 1)
     have hLt : invSucc (2 * hgPos.idx + 1) < invSucc hgPos.idx := by
@@ -4577,7 +4461,7 @@ private theorem cmo_hasUniformDeriv_affine
   have hcLe : realAbs c ≤ᵣ realOfNat (Bc + 1) :=
     realLe_trans (realAbs_le_realBound c) (cmo_realOfNat_le_mono (Nat.le_succ Bc))
   have hyxId : realSub y x ≈ᵣ realMul c (realSub s2 s1) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq
         (fun r => match r with
           | 0 => tm.seq n | 1 => c.seq n | 2 => s1.seq n | _ => s2.seq n)
@@ -4585,7 +4469,7 @@ private theorem cmo_hasUniformDeriv_affine
               (.add (cmoPVar 0) (.mul (cmoPVar 1) (cmoPVar 2))))
         (.mul (cmoPVar 1) (.sub (cmoPVar 3) (cmoPVar 2))) rfl)
   have hAbsYx : realAbs (realSub y x) ≈ᵣ realMul (realAbs c) (realAbs (realSub s2 s1)) :=
-    realEquiv_trans (realAbs_congr hyxId) (cmo_abs_mul c (realSub s2 s1))
+    realEquiv_trans (realAbs_congr hyxId) (_root_.AxiomaticCircuits.realAbs_mul c (realSub s2 s1))
   have hAbsDsNn : realZero ≤ᵣ realAbs (realSub s2 s1) :=
     cmo_realLe_of_seq_le (fun _ => ratAbs_nonneg _)
   have hYxLeBc : realAbs (realSub y x) ≤ᵣ realMul (realOfNat (Bc + 1)) (realAbs (realSub s2 s1)) :=
@@ -4595,12 +4479,12 @@ private theorem cmo_hasUniformDeriv_affine
     realLe_trans hYxLeBc
       (realLe_congr (realEquiv_refl _)
         (cmo_realOfNat_succ_mul_invSucc_cancel Bc (ω (kScaled k)))
-        (realMul_le_mul_of_nonneg_left (cmo_realOfNat_nonneg (Bc + 1)) hds))
+        (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg (Bc + 1)) hds))
   have hEst := hd (kScaled k) x y hx.1 hx.2 hy.1 hy.2 hYxMod
   have hRemId :
       realSub (realSub (f y) (f x)) (realMul (realMul c (f' x)) (realSub s2 s1)) ≈ᵣ
       realSub (realSub (f y) (f x)) (realMul (f' x) (realSub y x)) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq
         (fun r => match r with
           | 0 => (f y).seq n | 1 => (f x).seq n | 2 => (f' x).seq n
@@ -4620,7 +4504,7 @@ private theorem cmo_hasUniformDeriv_affine
           (realMul (realOfNat (Bc + 1)) (realAbs (realSub s2 s1))) ≈ᵣ
         realMul (realMul (realOfNat (Bc + 1)) (realOfRat (invSucc (kScaled k))))
           (realAbs (realSub s2 s1)) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun r => match r with
             | 0 => (realOfRat (invSucc (kScaled k))).seq n
@@ -4661,7 +4545,7 @@ private theorem cmo_midpoint_rays_in_interval
         (realEquiv_trans (realAdd_congr (realEquiv_refl tn) hTwoη) (realEquiv_symm htn1)))
   have hMinusEnd : realAdd tm (realNeg η) ≈ᵣ tn :=
     realEquiv_trans (realAdd_congr htm (realEquiv_refl (realNeg η)))
-      (cmo_realEquiv_of_seq_eq (fun n =>
+      (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq (fun k => match k with | 0 => tn.seq n | _ => η.seq n)
           (.add (.add (cmoPVar 0) (cmoPVar 1)) (.neg (cmoPVar 1)))
           (cmoPVar 0) rfl))
@@ -4687,7 +4571,7 @@ private theorem cmo_midpoint_rays_in_interval
     have hleη : realMul η s ≤ᵣ η :=
       realLe_congr (realEquiv_refl _) (realMul_one η) (realMul_le_mul_of_nonneg_left hηNn hs1)
     have hEqSub : realAdd tm (realMul (realNeg η) s) ≈ᵣ realSub tm (realMul η s) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with | 0 => tm.seq n | 1 => η.seq n | _ => s.seq n)
           (.add (cmoPVar 0) (.mul (.neg (cmoPVar 1)) (cmoPVar 2)))
@@ -4696,7 +4580,7 @@ private theorem cmo_midpoint_rays_in_interval
       have hNegLe : realNeg η ≤ᵣ realNeg (realMul η s) := by
         have hSub := realSub_nonneg_of_realLe hleη
         have hId : realSub η (realMul η s) ≈ᵣ realSub (realNeg (realMul η s)) (realNeg η) :=
-          cmo_realEquiv_of_seq_eq (fun n =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq (fun k => match k with | 0 => η.seq n | _ => (realMul η s).seq n)
               (.sub (cmoPVar 0) (cmoPVar 1))
               (.sub (.neg (cmoPVar 1)) (.neg (cmoPVar 0))) rfl)
@@ -4849,7 +4733,7 @@ theorem cmo_c2_midpoint_avg_error_ftc
     hasUniformDeriv_congr
       (fun _ _ _ => realEquiv_refl _)
       (fun s _ _ =>
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => cmoHalf.seq n | 1 => η.seq n | 2 => s.seq n
@@ -4857,25 +4741,25 @@ theorem cmo_c2_midpoint_avg_error_ftc
               | 5 => (f2 (φp s)).seq n | _ => (f2 (φm s)).seq n)
             cmoPeanoKLhsP cmoPeanoKRhsP cmoPeanoK_norm_eq))
       hRawK
-  have hFtc := ftc_constructive_of_pos cmo_zero_le_one cmoUnitIntervalPos hDerivK
+  have hFtc := ftc_constructive_of_pos _root_.AxiomaticCircuits.shared_754_realZero_le_one cmoUnitIntervalPos hDerivK
   have htnIn : t0 ≤ᵣ tn ∧ tn ≤ᵣ t1 := by
-    have h0 := hRays.2.2.2 realOne cmo_zero_le_one (realLe_refl realOne)
+    have h0 := hRays.2.2.2 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
     have hEq1 : realAdd tm (realMul (realNeg η) realOne) ≈ᵣ tn :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_one _)) hRays.2.1
     exact ⟨ht0, realLe_congr hEq1 (realEquiv_refl t1) h0.2⟩
   have htn1In : t0 ≤ᵣ tn1 ∧ tn1 ≤ᵣ t1 := by
-    have h0 := hRays.2.2.1 realOne cmo_zero_le_one (realLe_refl realOne)
+    have h0 := hRays.2.2.1 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
     have hEq1 : realAdd tm (realMul η realOne) ≈ᵣ tn1 :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_one η)) hRays.1
     exact ⟨realLe_congr (realEquiv_refl t0) hEq1 h0.1, ht1⟩
   have htmIn : t0 ≤ᵣ tm ∧ tm ≤ᵣ t1 := by
-    have h0 := hRays.2.2.1 realZero (realLe_refl realZero) cmo_zero_le_one
+    have h0 := hRays.2.2.1 realZero (realLe_refl realZero) _root_.AxiomaticCircuits.shared_754_realZero_le_one
     have hEq0 : realAdd tm (realMul η realZero) ≈ᵣ tm :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_zero_right η)) (realAdd_zero tm)
     exact ⟨realLe_congr (realEquiv_refl t0) hEq0 h0.1, realLe_congr hEq0 (realEquiv_refl t1) h0.2⟩
   have hK1 : K realOne ≈ᵣ realMul cmoHalf (realAdd (f tn1) (f tn)) := by
-    have hp1In := hRays.2.2.1 realOne cmo_zero_le_one (realLe_refl realOne)
-    have hm1In := hRays.2.2.2 realOne cmo_zero_le_one (realLe_refl realOne)
+    have hp1In := hRays.2.2.1 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
+    have hm1In := hRays.2.2.2 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
     have hp1Eq : φp realOne ≈ᵣ tn1 :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_one η)) hRays.1
     have hm1Eq : φm realOne ≈ᵣ tn :=
@@ -4888,7 +4772,7 @@ theorem cmo_c2_midpoint_avg_error_ftc
         realMul (realMul cmoHalf η)
           (realMul (realSub realOne realOne) (realSub (f1 (φp realOne)) (f1 (φm realOne)))) ≈ᵣ
         realZero :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (realMul cmoHalf η).seq n
@@ -4901,8 +4785,8 @@ theorem cmo_c2_midpoint_avg_error_ftc
         hZeroTail)
       (realAdd_zero _)
   have hK0 : K realZero ≈ᵣ f tm := by
-    have hp0In := hRays.2.2.1 realZero (realLe_refl realZero) cmo_zero_le_one
-    have hm0In := hRays.2.2.2 realZero (realLe_refl realZero) cmo_zero_le_one
+    have hp0In := hRays.2.2.1 realZero (realLe_refl realZero) _root_.AxiomaticCircuits.shared_754_realZero_le_one
+    have hm0In := hRays.2.2.2 realZero (realLe_refl realZero) _root_.AxiomaticCircuits.shared_754_realZero_le_one
     have hp0Eq : φp realZero ≈ᵣ tm :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_zero_right η)) (realAdd_zero tm)
     have hm0Eq : φm realZero ≈ᵣ tm :=
@@ -4960,7 +4844,7 @@ theorem cmo_c2_midpoint_avg_error_ftc
       realEquiv_trans
         (realAbs_congr
           (realEquiv_symm (realMul_assoc (realMul cmoHalf (realMul η η)) (realSub realOne s) _)))
-        (realEquiv_trans (cmo_abs_mul _ _)
+        (realEquiv_trans (_root_.AxiomaticCircuits.realAbs_mul _ _)
           (realMul_congr (realAbs_of_nonneg hCoeffNn) (realEquiv_refl _)))
     have hSumF2 :
         realAbs (realAdd (f2 (φp s)) (f2 (φm s))) ≤ᵣ realMul cmoTwo B2 :=
@@ -4979,7 +4863,7 @@ theorem cmo_c2_midpoint_avg_error_ftc
       have hStep1 :
           realMul (realMul cmoHalf (realMul η η)) (realMul cmoTwo B2) ≈ᵣ
           realMul (realMul cmoTwo cmoHalf) M :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with | 0 => cmoHalf.seq n | 1 => h.seq n | _ => B2.seq n)
             cmoPeanoKBoundLhsP cmoPeanoKBoundRhsP cmoPeanoKBound_norm_eq)
@@ -4987,11 +4871,11 @@ theorem cmo_c2_midpoint_avg_error_ftc
         (realEquiv_trans (realMul_congr cmoTwo_mul_half (realEquiv_refl M)) (realOne_mul M))
     exact realLe_trans (realLe_of_equiv hAbsSplit)
       (realLe_congr (realEquiv_refl _) hCancelTwo hProdLe)
-  have hIntLe := constructiveIntegral_abs_le cmo_zero_le_one
+  have hIntLe := constructiveIntegral_abs_le _root_.AxiomaticCircuits.shared_754_realZero_le_one
     (hasUniformDeriv_imp_deriv_uniformlyContinuousOn cmoUnitIntervalPos hDerivK)
     hK'Bound
   have hLhsEq :
-      realAbs (constructiveIntegral K' realZero realOne cmo_zero_le_one
+      realAbs (constructiveIntegral K' realZero realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one
         (hasUniformDeriv_imp_deriv_uniformlyContinuousOn cmoUnitIntervalPos hDerivK)) ≈ᵣ
       realAbs (realSub (realMul cmoHalf (realAdd (f tn1) (f tn))) (f tm)) :=
     realAbs_congr (realEquiv_trans hFtc (realSub_congr hK1 hK0))
@@ -5055,7 +4939,7 @@ theorem cmo_c3_midpoint_deriv_error_ftc
     hasUniformDeriv_congr
       (fun _ _ _ => realEquiv_refl _)
       (fun s _ _ =>
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => η.seq n | 1 => s.seq n
@@ -5064,25 +4948,25 @@ theorem cmo_c3_midpoint_deriv_error_ftc
               | 6 => (f3 (φp s)).seq n | _ => (f3 (φm s)).seq n)
             cmoPeanoH2LhsP cmoPeanoH2RhsP cmoPeanoH2_norm_eq))
       hRawH2
-  have hFtc := ftc_constructive_of_pos cmo_zero_le_one cmoUnitIntervalPos hDerivH2
+  have hFtc := ftc_constructive_of_pos _root_.AxiomaticCircuits.shared_754_realZero_le_one cmoUnitIntervalPos hDerivH2
   have htnIn : t0 ≤ᵣ tn ∧ tn ≤ᵣ t1 := by
-    have h0 := hRays.2.2.2 realOne cmo_zero_le_one (realLe_refl realOne)
+    have h0 := hRays.2.2.2 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
     have hEq1 : realAdd tm (realMul (realNeg η) realOne) ≈ᵣ tn :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_one _)) hRays.2.1
     exact ⟨ht0, realLe_congr hEq1 (realEquiv_refl t1) h0.2⟩
   have htn1In : t0 ≤ᵣ tn1 ∧ tn1 ≤ᵣ t1 := by
-    have h0 := hRays.2.2.1 realOne cmo_zero_le_one (realLe_refl realOne)
+    have h0 := hRays.2.2.1 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
     have hEq1 : realAdd tm (realMul η realOne) ≈ᵣ tn1 :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_one η)) hRays.1
     exact ⟨realLe_congr (realEquiv_refl t0) hEq1 h0.1, ht1⟩
   have htmIn : t0 ≤ᵣ tm ∧ tm ≤ᵣ t1 := by
-    have h0 := hRays.2.2.1 realZero (realLe_refl realZero) cmo_zero_le_one
+    have h0 := hRays.2.2.1 realZero (realLe_refl realZero) _root_.AxiomaticCircuits.shared_754_realZero_le_one
     have hEq0 : realAdd tm (realMul η realZero) ≈ᵣ tm :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_zero_right η)) (realAdd_zero tm)
     exact ⟨realLe_congr (realEquiv_refl t0) hEq0 h0.1, realLe_congr hEq0 (realEquiv_refl t1) h0.2⟩
   have hH2_1 : H2 realOne ≈ᵣ realMul cmoTwo (realSub (f tn1) (f tn)) := by
-    have hp1In := hRays.2.2.1 realOne cmo_zero_le_one (realLe_refl realOne)
-    have hm1In := hRays.2.2.2 realOne cmo_zero_le_one (realLe_refl realOne)
+    have hp1In := hRays.2.2.1 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
+    have hm1In := hRays.2.2.2 realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
     have hp1Eq : φp realOne ≈ᵣ tn1 :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_one η)) hRays.1
     have hm1Eq : φm realOne ≈ᵣ tn :=
@@ -5099,7 +4983,7 @@ theorem cmo_c3_midpoint_deriv_error_ftc
         realMul (realMul cmoTwo η)
           (realMul (realSub realOne realOne) (realAdd (f1 (φp realOne)) (f1 (φm realOne)))) ≈ᵣ
         realZero :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (realMul cmoTwo η).seq n
@@ -5109,7 +4993,7 @@ theorem cmo_c3_midpoint_deriv_error_ftc
         realMul (realMul η η)
           (realMul (realMul (realSub realOne realOne) (realSub realOne realOne))
             (realSub (f2 (φp realOne)) (f2 (φm realOne)))) ≈ᵣ realZero :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (realMul η η).seq n
@@ -5122,8 +5006,8 @@ theorem cmo_c3_midpoint_deriv_error_ftc
         hZero3)
       (realAdd_zero _)
   have hH2_0 : H2 realZero ≈ᵣ realMul cmoTwo (realMul h (f1 tm)) := by
-    have hp0In := hRays.2.2.1 realZero (realLe_refl realZero) cmo_zero_le_one
-    have hm0In := hRays.2.2.2 realZero (realLe_refl realZero) cmo_zero_le_one
+    have hp0In := hRays.2.2.1 realZero (realLe_refl realZero) _root_.AxiomaticCircuits.shared_754_realZero_le_one
+    have hm0In := hRays.2.2.2 realZero (realLe_refl realZero) _root_.AxiomaticCircuits.shared_754_realZero_le_one
     have hp0Eq : φp realZero ≈ᵣ tm :=
       realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_zero_right η)) (realAdd_zero tm)
     have hm0Eq : φm realZero ≈ᵣ tm :=
@@ -5156,7 +5040,7 @@ theorem cmo_c3_midpoint_deriv_error_ftc
         realEquiv_trans
           (realMul_congr (realEquiv_refl _)
             (realMul_congr (realSub_zero realOne) (realAdd_congr hf1p0 hf1m0)))
-          (cmo_realEquiv_of_seq_eq (fun n =>
+          (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq
               (fun k => match k with | 0 => cmoHalf.seq n | 1 => h.seq n | _ => (f1 tm).seq n)
               (.mul (.mul cmoPTwo (.mul (cmoPVar 0) (cmoPVar 1)))
@@ -5214,7 +5098,7 @@ theorem cmo_c3_midpoint_deriv_error_ftc
             (realAbs (realAdd (f3 (φp s)) (f3 (φm s)))) :=
       realEquiv_trans
         (realAbs_congr (realEquiv_symm (realMul_assoc cEta _ _)))
-        (realEquiv_trans (cmo_abs_mul _ _)
+        (realEquiv_trans (_root_.AxiomaticCircuits.realAbs_mul _ _)
           (realMul_congr (realAbs_of_nonneg hCoeffNn) (realEquiv_refl _)))
     have hSumF3 : realAbs (realAdd (f3 (φp s)) (f3 (φm s))) ≤ᵣ realMul cmoTwo B3 :=
       realLe_trans (realAbs_add_le _ _)
@@ -5227,20 +5111,20 @@ theorem cmo_c3_midpoint_deriv_error_ftc
         (realMul_le_mul_of_nonneg_left hCoeffNn hSumF3)
         (realMul_le_mul_of_nonneg_right (realMul_nonneg cmoTwo_nonneg hB3Nn) hCoeffLe)
     exact realLe_trans (realLe_of_equiv hAbsSplit) hProdLe
-  have hIntLe := constructiveIntegral_abs_le cmo_zero_le_one
+  have hIntLe := constructiveIntegral_abs_le _root_.AxiomaticCircuits.shared_754_realZero_le_one
     (hasUniformDeriv_imp_deriv_uniformlyContinuousOn cmoUnitIntervalPos hDerivH2)
     hH2'Bound
   let target := realSub (realSub (f tn1) (f tn)) (realMul h (f1 tm))
   have hDoubleEq :
-      realAbs (constructiveIntegral H2' realZero realOne cmo_zero_le_one
+      realAbs (constructiveIntegral H2' realZero realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one
         (hasUniformDeriv_imp_deriv_uniformlyContinuousOn cmoUnitIntervalPos hDerivH2)) ≈ᵣ
       realMul cmoTwo (realAbs target) :=
     realEquiv_trans
       (realAbs_congr
         (realEquiv_trans hFtc
           (realEquiv_trans (realSub_congr hH2_1 hH2_0)
-            (realEquiv_symm (cmo_mul_sub_l cmoTwo _ _)))))
-      (realEquiv_trans (cmo_abs_mul cmoTwo target)
+            (realEquiv_symm (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub cmoTwo _ _)))))
+      (realEquiv_trans (_root_.AxiomaticCircuits.realAbs_mul cmoTwo target)
         (realMul_congr (realAbs_of_nonneg cmoTwo_nonneg) (realEquiv_refl _)))
   have hDoubleBound : realMul cmoTwo (realAbs target) ≤ᵣ M2 :=
     realLe_congr hDoubleEq
@@ -5255,7 +5139,7 @@ theorem cmo_c3_midpoint_deriv_error_ftc
   let M := realMul (realMul cmoEighth B3) (realMul h (realMul h h))
   have hHalfRhs : realMul cmoHalf M2 ≈ᵣ M := by
     have hStep1 : realMul cmoHalf M2 ≈ᵣ realMul (realMul cmoTwo cmoHalf) M :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with | 0 => cmoHalf.seq n | 1 => h.seq n | _ => B3.seq n)
           cmoPeanoH2BoundLhsP cmoPeanoH2BoundRhsP cmoPeanoH2Bound_norm_eq)
@@ -5335,9 +5219,9 @@ theorem cmo_c3_compact_bounds {V E : Nat}
     ⟨realOfNat (cmoFinNatMax V capFn),
      realOfNat (cmoFinNatMax V b2Fn),
      realOfNat (cmoFinNatMax V b3Fn),
-     cmo_realOfNat_nonneg _,
-     cmo_realOfNat_nonneg _,
-     cmo_realOfNat_nonneg _,
+     _root_.AxiomaticCircuits.shared_161_realOfNat_nonneg _,
+     _root_.AxiomaticCircuits.shared_161_realOfNat_nonneg _,
+     _root_.AxiomaticCircuits.shared_161_realOfNat_nonneg _,
      fun i => realLe_trans (realAbs_le_realBound (net.cap i))
        (cmo_realOfNat_le_mono (cmo_le_finNatMax V capFn i)),
      fun i t ht0 ht1 =>
@@ -5388,7 +5272,7 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
         (realMul_nonneg hLip.lipNonneg (realMul_nonneg cmoQuarter_nonneg hB2Nn)))
   have hHorizon : realMul (realOfNat N) h ≤ᵣ realSub t1 t0 := by
     have hId : realSub (cmoGridTime t0 h N) t0 ≈ᵣ realMul (realOfNat N) h :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq
           (fun k => match k with | 0 => t0.seq m | _ => (realMul (realOfNat N) h).seq m)
           (.sub (.add (cmoPVar 0) (cmoPVar 1)) (cmoPVar 0)) (cmoPVar 1) rfl)
@@ -5414,7 +5298,7 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
     intro n hn
     have hLo : t0 ≤ᵣ cmoGridTime t0 h n :=
       realLe_congr (realAdd_zero t0) (realEquiv_refl _)
-        (realAdd_le_add (realLe_refl t0) (realMul_nonneg (cmo_realOfNat_nonneg n) hhNn))
+        (realAdd_le_add (realLe_refl t0) (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg n) hhNn))
     have hHi : cmoGridTime t0 h (n + 1) ≤ᵣ t1 :=
       realLe_trans
         (realAdd_le_add (realLe_refl t0)
@@ -5423,8 +5307,8 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
     have hStepEq : cmoGridTime t0 h (n + 1) ≈ᵣ realAdd (cmoGridTime t0 h n) h := by
       have hNat1 : realOfNat (n + 1) ≈ᵣ realAdd (realOfNat n) realOne :=
         realEquiv_trans
-          (realEquiv_symm (cmo_realOfNat_add n 1))
-          (realAdd_congr (realEquiv_refl _) (realEquiv_symm cmo_one_eq_realOfNat_one))
+          (realEquiv_symm (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add n 1))
+          (realAdd_congr (realEquiv_refl _) (realEquiv_symm _root_.AxiomaticCircuits.shared_18_cc_one_eq_realOfNat_one))
       exact realEquiv_trans
         (realAdd_congr (realEquiv_refl t0)
           (realEquiv_trans (realMul_congr hNat1 (realEquiv_refl h))
@@ -5451,7 +5335,7 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
       (realEquiv_refl (cmoMidTime t0 h n))
     let tm := cmoMidTime t0 h n
     have htmIn : t0 ≤ᵣ tm ∧ tm ≤ᵣ t1 := by
-      have h0 := hRays.2.2.1 realZero (realLe_refl realZero) cmo_zero_le_one
+      have h0 := hRays.2.2.1 realZero (realLe_refl realZero) _root_.AxiomaticCircuits.shared_754_realZero_le_one
       have hEq0 : realAdd tm (realMul (realMul cmoHalf h) realZero) ≈ᵣ tm :=
         realEquiv_trans (realAdd_congr (realEquiv_refl tm) (realMul_zero_right _)) (realAdd_zero tm)
       exact ⟨realLe_congr (realEquiv_refl t0) hEq0 h0.1, realLe_congr hEq0 (realEquiv_refl t1) h0.2⟩
@@ -5462,7 +5346,7 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
     have hCancelH :
         realMul h (realMul (net.cap i) (realMul hInv rem1)) ≈ᵣ realMul (net.cap i) rem1 :=
       realEquiv_trans
-        (@cmo_realEquiv_of_seq_eq
+        (@_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq
           (realMul h (realMul (net.cap i) (realMul hInv rem1)))
           (realMul (realMul h hInv) (realMul (net.cap i) rem1))
           (fun m =>
@@ -5483,7 +5367,7 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
         realAdd
           (realMul h (realSub (src i tm) (mnaPassiveCurrent net (fun k => v k tm) i)))
           (realMul h (realMul (net.cap i) (realMul hInv rem1))) :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => h.seq m | 1 => (src i tm).seq m
@@ -5504,7 +5388,7 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
         (realAdd_congr
           (realMul_congr (realEquiv_refl h) (realEquiv_symm hOde))
           hCancelH)
-        (cmo_realEquiv_of_seq_eq (fun m =>
+        (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => h.seq m | 1 => (net.cap i).seq m | 2 => (v1 i tm).seq m | _ => dvDiff.seq m)
@@ -5531,14 +5415,14 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
     let hInv := realInvPos h hhPos
     have hInvRemLe : realAbs (realMul hInv rem1) ≤ᵣ realMul (realMul cmoEighth B3) hSq := by
       have h1 : realAbs (realMul hInv rem1) ≈ᵣ realMul hInv (realAbs rem1) :=
-        realEquiv_trans (cmo_abs_mul hInv rem1)
+        realEquiv_trans (_root_.AxiomaticCircuits.realAbs_mul hInv rem1)
           (realMul_congr (realAbs_of_nonneg hhInvNn) (realEquiv_refl _))
       have h2 := realMul_le_mul_of_nonneg_left hhInvNn hDerivErr
       have hCancel :
           realMul hInv (realMul (realMul cmoEighth B3) (realMul h hSq)) ≈ᵣ
           realMul (realMul cmoEighth B3) hSq :=
         realEquiv_trans
-          (@cmo_realEquiv_of_seq_eq
+          (@_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq
             (realMul hInv (realMul (realMul cmoEighth B3) (realMul h hSq)))
             (realMul (realMul h hInv) (realMul (realMul cmoEighth B3) hSq))
             (fun m =>
@@ -5561,7 +5445,7 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
         (realMul_le_mul_of_nonneg_right hAbsRemNn (hCapBound i))
         (realMul_le_mul_of_nonneg_left hCapMaxNn hInvRemLe)
       exact realLe_congr
-        (realEquiv_symm (cmo_abs_mul (net.cap i) (realMul hInv rem1)))
+        (realEquiv_symm (_root_.AxiomaticCircuits.realAbs_mul (net.cap i) (realMul hInv rem1)))
         (realEquiv_symm (realMul_assoc capMax (realMul cmoEighth B3) hSq))
         h1
     have hdMidNn : realZero ≤ᵣ realMul (realMul cmoQuarter B2) hSq :=
@@ -5590,12 +5474,12 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
         realMul (cmoC3TruncResidual net v v1 t0 h hhPos n i)
           (cmoC3TruncResidual net v v1 t0 h hhPos n i) :=
       realEquiv_trans
-        (realEquiv_symm (cmo_abs_mul _ _))
+        (realEquiv_symm (_root_.AxiomaticCircuits.realAbs_mul _ _))
         (realAbs_of_nonneg (realSq_nonneg _))
     have hRhsSq :
         realMul (realMul mAmp hSq) (realMul mAmp hSq) ≈ᵣ
         realMul (realMul mAmp mAmp) (realMul hSq hSq) :=
-      cmo_realEquiv_of_seq_eq (fun m =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun m =>
         cmo_poly_seq_eq (fun k => match k with | 0 => mAmp.seq m | _ => hSq.seq m)
           (.mul (.mul (cmoPVar 0) (cmoPVar 1)) (.mul (cmoPVar 0) (cmoPVar 1)))
           (.mul (.mul (cmoPVar 0) (cmoPVar 0)) (.mul (cmoPVar 1) (cmoPVar 1))) rfl)
@@ -5776,12 +5660,12 @@ theorem cubicResistorLaw_monotone (u w : CauchyReal) :
           (realAdd
             (realMul (realAdd (realAdd u u) w) (realAdd (realAdd u u) w))
             (realMul (realAdd cmoTwo realOne) (realMul w w)))) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq (fun k => match k with | 0 => u.seq n | _ => w.seq n)
         cmoCubicMonoLhsP cmoCubicMonoRhsP cmoCubicMono_norm_eq)
   have h3Nn : realZero ≤ᵣ realAdd cmoTwo realOne :=
     realLe_congr (realZero_add realZero) (realEquiv_refl _)
-      (realAdd_le_add cmoTwo_nonneg cmo_zero_le_one)
+      (realAdd_le_add cmoTwo_nonneg _root_.AxiomaticCircuits.shared_754_realZero_le_one)
   have hRhsNn :
       realZero ≤ᵣ
         realMul (realMul (realSub u w) (realSub u w))
@@ -5819,13 +5703,13 @@ def twoNodeCubicExpGyratorNet : ContinuumMnaNetwork 2 1 where
   gyrator := twoNodeSkewMat
   branchLaw := fun _ u => cubicResistorLaw u
   nodalLeak := fun _ => realOne
-  capLowerNonneg := cmo_zero_le_one
+  capLowerNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
   capBoundedBelow := fun _ => realLe_refl realOne
   gyratorSkew := twoNodeSkewMat_isSkew
   branchCongr := fun _ _ _ h =>
     realAdd_congr h (realMul_congr h (realMul_congr h h))
   branchMonotone := fun _ u w => cubicResistorLaw_monotone u w
-  nodalLeakNonneg := fun _ => cmo_zero_le_one
+  nodalLeakNonneg := fun _ => _root_.AxiomaticCircuits.shared_754_realZero_le_one
 
 def twoNodeCubicExpState (i : Fin 2) (t : CauchyReal) : CauchyReal :=
   if i.val = 0 then realExp t else realZero
@@ -5873,7 +5757,7 @@ private theorem cmo_hasUniformDeriv_const_any (c a b : CauchyReal) (ω : Nat →
   have hL : realAbs (realSub (realSub c c) (realMul realZero (realSub y x))) ≈ᵣ realZero :=
     realEquiv_trans
       (realAbs_congr
-        (@cmo_realEquiv_of_seq_eq (realSub (realSub c c) (realMul realZero (realSub y x))) realZero (fun n =>
+        (@_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (realSub (realSub c c) (realMul realZero (realSub y x))) realZero (fun n =>
           cmo_poly_seq_eq (fun r => match r with | 0 => c.seq n | _ => (realSub y x).seq n)
             (.sub (.sub (cmoPVar 0) (cmoPVar 0)) (.mul cmoPZero (cmoPVar 1)))
             cmoPZero rfl)))
@@ -5896,7 +5780,7 @@ theorem twoNodeCubicExpGyrator_isContinuumMnaSolutionAuto :
           ⟨0, Nat.zero_lt_one⟩))) := by
   refine ⟨?_, ?_⟩
   · refine
-      { intervalOrd := cmo_zero_le_one
+      { intervalOrd := _root_.AxiomaticCircuits.shared_754_realZero_le_one
         hasDeriv := fun i => by
           cases cmo_fin2_cases i with
           | inl hi0 =>
@@ -5909,12 +5793,12 @@ theorem twoNodeCubicExpGyrator_isContinuumMnaSolutionAuto :
           cases cmo_fin2_cases i with
           | inl hi0 =>
               rw [hi0]
-              exact cmo_realEquiv_of_seq_eq (fun n =>
+              exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
                 cmo_poly_seq_eq (fun _ => (realExp t).seq n)
                   (.mul cmoPOne (cmoPVar 0)) cmoCubicOde0RhsP cmoCubicOde0_norm_eq)
           | inr hi1 =>
               rw [hi1]
-              exact cmo_realEquiv_of_seq_eq (fun n =>
+              exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
                 cmo_poly_seq_eq (fun _ => (realExp t).seq n)
                   (.mul cmoPOne cmoPZero) cmoCubicOde1RhsP cmoCubicOde1_norm_eq) }
   · intro t
@@ -5939,12 +5823,12 @@ def twoNodeAutonomousSpiralNet : ContinuumMnaNetwork 2 0 where
   gyrator := twoNodeSkewMat
   branchLaw := fun e => nomatch e
   nodalLeak := fun _ => realOne
-  capLowerNonneg := cmo_zero_le_one
+  capLowerNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
   capBoundedBelow := fun _ => realLe_refl realOne
   gyratorSkew := twoNodeSkewMat_isSkew
   branchCongr := fun e => nomatch e
   branchMonotone := fun e => nomatch e
-  nodalLeakNonneg := fun _ => cmo_zero_le_one
+  nodalLeakNonneg := fun _ => _root_.AxiomaticCircuits.shared_754_realZero_le_one
 
 theorem twoNodeAutonomousSpiralNet_isLipschitz :
     IsPassiveCurrentLInfLipschitz twoNodeAutonomousSpiralNet cmoTwo where
@@ -5961,7 +5845,7 @@ theorem twoNodeAutonomousSpiralNet_isLipschitz :
             realSub (mnaPassiveCurrent twoNodeAutonomousSpiralNet u cmoFin2Zero)
               (mnaPassiveCurrent twoNodeAutonomousSpiralNet w cmoFin2Zero) ≈ᵣ
             realAdd d0 d1 :=
-          cmo_realEquiv_of_seq_eq (fun n =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq
               (fun k => match k with
                 | 0 => (u cmoFin2Zero).seq n | 1 => (u cmoFin2One).seq n
@@ -5982,7 +5866,7 @@ theorem twoNodeAutonomousSpiralNet_isLipschitz :
             realSub (mnaPassiveCurrent twoNodeAutonomousSpiralNet u cmoFin2One)
               (mnaPassiveCurrent twoNodeAutonomousSpiralNet w cmoFin2One) ≈ᵣ
             realAdd (realNeg d0) d1 :=
-          cmo_realEquiv_of_seq_eq (fun n =>
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
             cmo_poly_seq_eq
               (fun k => match k with
                 | 0 => (u cmoFin2Zero).seq n | 1 => (u cmoFin2One).seq n
@@ -6012,13 +5896,13 @@ private theorem cmo_hasUniformDeriv_exp_neg (a b : CauchyReal) :
   have hNegLe : ∀ {u v : CauchyReal}, u ≤ᵣ v → realNeg v ≤ᵣ realNeg u := fun {u v} huv => by
     have hSub := realSub_nonneg_of_realLe huv
     have hId : realSub v u ≈ᵣ realSub (realNeg u) (realNeg v) :=
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq (fun r => match r with | 0 => u.seq n | _ => v.seq n)
           (.sub (cmoPVar 1) (cmoPVar 0))
           (.sub (.neg (cmoPVar 0)) (.neg (cmoPVar 1))) rfl)
     exact realLe_of_realSub_nonneg (realLe_congr (realEquiv_refl realZero) hId hSub)
   have hNegSubId : realSub (realNeg y) (realNeg x) ≈ᵣ realNeg (realSub y x) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq (fun r => match r with | 0 => x.seq n | _ => y.seq n)
         (.sub (.neg (cmoPVar 1)) (.neg (cmoPVar 0)))
         (.neg (.sub (cmoPVar 1) (cmoPVar 0))) rfl)
@@ -6032,7 +5916,7 @@ private theorem cmo_hasUniformDeriv_exp_neg (a b : CauchyReal) :
         (realMul (realNeg (realExp (realNeg x))) (realSub y x)) ≈ᵣ
       realSub (realSub (realExp (realNeg y)) (realExp (realNeg x)))
         (realMul (realExp (realNeg x)) (realSub (realNeg y) (realNeg x))) :=
-    cmo_realEquiv_of_seq_eq (fun n =>
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
       cmo_poly_seq_eq
         (fun r => match r with
           | 0 => (realExp (realNeg y)).seq n
@@ -6082,14 +5966,14 @@ private theorem twoNodeAutonomousSpiral_kcl_algebra (v : Fin 2 → CauchyReal) :
       realSub realZero (mnaPassiveCurrent twoNodeAutonomousSpiralNet v cmoFin2Zero)) ∧
     (realMul realOne (realSub (v cmoFin2Zero) (v cmoFin2One)) ≈ᵣ
       realSub realZero (mnaPassiveCurrent twoNodeAutonomousSpiralNet v cmoFin2One)) :=
-  ⟨cmo_realEquiv_of_seq_eq (fun n =>
+  ⟨_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
      cmo_poly_seq_eq
        (fun k => match k with | 0 => (v cmoFin2Zero).seq n | _ => (v cmoFin2One).seq n)
        (.mul cmoPOne (.neg (.add (cmoPVar 0) (cmoPVar 1))))
        (.sub cmoPZero
          (.add (.add (.add cmoPZero (.mul cmoPZero (cmoPVar 0))) (.mul cmoPOne (cmoPVar 1)))
                (.add (.mul cmoPOne (cmoPVar 0)) cmoPZero))) rfl),
-   cmo_realEquiv_of_seq_eq (fun n =>
+   _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
      cmo_poly_seq_eq
        (fun k => match k with | 0 => (v cmoFin2Zero).seq n | _ => (v cmoFin2One).seq n)
        (.mul cmoPOne (.sub (cmoPVar 0) (cmoPVar 1)))
@@ -6122,7 +6006,7 @@ theorem twoNodeAutonomousSpiral_isC3Solution :
     (twoNodeSpiralExact cmoFin2Zero) (twoNodeSpiralD1 cmoFin2Zero)
     (fun _ _ _ => realEquiv_refl _)
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (realExp (realNeg t)).seq n
@@ -6134,7 +6018,7 @@ theorem twoNodeAutonomousSpiral_isC3Solution :
     (twoNodeSpiralExact cmoFin2One) (twoNodeSpiralD1 cmoFin2One)
     (fun _ _ _ => realEquiv_refl _)
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (realExp (realNeg t)).seq n
@@ -6146,7 +6030,7 @@ theorem twoNodeAutonomousSpiral_isC3Solution :
     (twoNodeSpiralD1 cmoFin2Zero) (twoNodeSpiralD2 cmoFin2Zero)
     (fun _ _ _ => realEquiv_refl _)
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (twoNodeSpiralExact cmoFin2Zero t).seq n
@@ -6158,7 +6042,7 @@ theorem twoNodeAutonomousSpiral_isC3Solution :
     (twoNodeSpiralD1 cmoFin2One) (twoNodeSpiralD2 cmoFin2One)
     (fun _ _ _ => realEquiv_refl _)
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (twoNodeSpiralExact cmoFin2Zero t).seq n
@@ -6169,12 +6053,12 @@ theorem twoNodeAutonomousSpiral_isC3Solution :
   have hD3_0 := cmo_deriv_congr (hasUniformDeriv_add hD1_1 hD1_1)
     (twoNodeSpiralD2 cmoFin2Zero) (twoNodeSpiralD3 cmoFin2Zero)
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq (fun _ => (twoNodeSpiralExact cmoFin2One t).seq n)
           (.add (cmoPVar 0) (cmoPVar 0))
           (.mul cmoPTwo (cmoPVar 0)) rfl))
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (twoNodeSpiralExact cmoFin2Zero t).seq n
@@ -6184,12 +6068,12 @@ theorem twoNodeAutonomousSpiral_isC3Solution :
   have hD3_1 := cmo_deriv_congr (hasUniformDeriv_neg (hasUniformDeriv_add hD1_0 hD1_0))
     (twoNodeSpiralD2 cmoFin2One) (twoNodeSpiralD3 cmoFin2One)
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq (fun _ => (twoNodeSpiralExact cmoFin2Zero t).seq n)
           (.neg (.add (cmoPVar 0) (cmoPVar 0)))
           (.neg (.mul cmoPTwo (cmoPVar 0))) rfl))
     (fun t _ _ =>
-      cmo_realEquiv_of_seq_eq (fun n =>
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
         cmo_poly_seq_eq
           (fun k => match k with
             | 0 => (twoNodeSpiralExact cmoFin2Zero t).seq n
@@ -6205,7 +6089,7 @@ theorem twoNodeAutonomousSpiral_isC3Solution :
     ⟨fun i => if i.val = 0 then ω1_0 else ω1_1,
      fun i => if i.val = 0 then ω2_0 else ω2_1,
      fun i => if i.val = 0 then ω3_0 else ω3_1,
-     { intervalOrd := cmo_zero_le_one
+     { intervalOrd := _root_.AxiomaticCircuits.shared_754_realZero_le_one
        hasDeriv1 := fun i => by
          cases cmo_fin2_cases i with
          | inl hi0 => rw [hi0]; exact hD1_0
@@ -6249,17 +6133,17 @@ def twoNodeSpiralDetPos (h : CauchyReal) : RealPos (twoNodeSpiralDet h) :=
     have hSqNn : (0 : FieldLeanRat) ≤ (q + 1) * (q + 1) :=
       (realOfRat_le_iff 0 ((q + 1) * (q + 1))).mp
         (realLe_congr (realEquiv_refl realZero)
-          (cmo_realEquiv_of_seq_eq (fun _ => rfl))
+          (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => rfl))
           (realSq_nonneg (realOfRat (q + 1))))
     have h2SqNn : (0 : FieldLeanRat) ≤ (q + 1) * (q + 1) + (q + 1) * (q + 1) := by
       have ha := ord_add_le_add_right hSqNn ((q + 1) * (q + 1))
       rw [zero_add] at ha
-      exact cmo_rat_le_trans hSqNn ha
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hSqNn ha
     have h1le2 : invSucc 0 ≤ (1 : FieldLeanRat) + 1 :=
       @of_decide_eq_true _ (instDecidableLeFieldLeanRat (invSucc 0) ((1 : FieldLeanRat) + 1)) rfl
     have hAdd := ord_add_le_add_right h2SqNn ((1 : FieldLeanRat) + 1)
     rw [zero_add] at hAdd
-    exact cmo_rat_le_trans h1le2 hAdd⟩
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans h1le2 hAdd⟩
 
 /-- Exact closed-form implicit-midpoint stage `(uNext, uMid)` for `twoNodeAutonomousSpiralNet`. -/
 def twoNodeSpiralStep (h : CauchyReal) (uPrev : Fin 2 → CauchyReal) :
@@ -6335,11 +6219,11 @@ theorem twoNodeSpiralStep_isMidpointStep {h : CauchyReal}
   let det := twoNodeSpiralDet h
   let detInv := realInvPos det (twoNodeSpiralDetPos h)
   have hDetCancel : realSub (realMul det detInv) realOne ≈ᵣ realZero :=
-    cmo_equiv_imp_sub_zero (realMul_invPos_cancel det (twoNodeSpiralDetPos h))
+    _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv (realMul_invPos_cancel det (twoNodeSpiralDetPos h))
   refine
     { stepNonneg := hh
       midpointRel := fun i =>
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with | 0 => (st.2 i).seq n | _ => (uPrev i).seq n)
             (.add (cmoPVar 0) (cmoPVar 0))
@@ -6354,13 +6238,13 @@ theorem twoNodeSpiralStep_isMidpointStep {h : CauchyReal}
             (realMul h (realSub realZero
               (mnaPassiveCurrent twoNodeAutonomousSpiralNet st.2 cmoFin2Zero))) ≈ᵣ
           realMul (realMul cmoTwo (uPrev cmoFin2Zero)) (realSub (realMul det detInv) realOne) :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => h.seq n | 1 => (uPrev cmoFin2Zero).seq n
               | 2 => (uPrev cmoFin2One).seq n | _ => detInv.seq n)
             cmoSpiralCramer0LhsP cmoSpiralCramer0RhsP cmoSpiralCramer0_norm_eq)
-      exact cmo_sub_zero_imp_equiv
+      exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
         (realEquiv_trans hId0
           (realEquiv_trans (realMul_congr (realEquiv_refl _) hDetCancel)
             (realMul_zero_right _)))
@@ -6372,13 +6256,13 @@ theorem twoNodeSpiralStep_isMidpointStep {h : CauchyReal}
             (realMul h (realSub realZero
               (mnaPassiveCurrent twoNodeAutonomousSpiralNet st.2 cmoFin2One))) ≈ᵣ
           realMul (realMul cmoTwo (uPrev cmoFin2One)) (realSub (realMul det detInv) realOne) :=
-        cmo_realEquiv_of_seq_eq (fun n =>
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
           cmo_poly_seq_eq
             (fun k => match k with
               | 0 => h.seq n | 1 => (uPrev cmoFin2Zero).seq n
               | 2 => (uPrev cmoFin2One).seq n | _ => detInv.seq n)
             cmoSpiralCramer1LhsP cmoSpiralCramer1RhsP cmoSpiralCramer1_norm_eq)
-      exact cmo_sub_zero_imp_equiv
+      exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
         (realEquiv_trans hId1
           (realEquiv_trans (realMul_congr (realEquiv_refl _) hDetCancel)
             (realMul_zero_right _)))
@@ -6447,11 +6331,11 @@ theorem twoNodeAutonomousSpiral_converges_order2
     hGridEnd hInit hSteps
   let T := realSub realOne realZero
   let errConst := realMul T (realMul (realInvPos realOne hOnePos) (realMul (realOfNat 2) mTruncSq))
-  have hTNn : realZero ≤ᵣ T := realSub_nonneg_of_realLe cmo_zero_le_one
+  have hTNn : realZero ≤ᵣ T := realSub_nonneg_of_realLe _root_.AxiomaticCircuits.shared_754_realZero_le_one
   have hConstNn : realZero ≤ᵣ errConst :=
     realMul_nonneg hTNn
       (realMul_nonneg ((cmo_pos_and_invPos_nonneg hOnePos).2)
-        (realMul_nonneg (cmo_realOfNat_nonneg 2) hmNn))
+        (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 2) hmNn))
   exact ⟨errConst, hConstNn, hConv⟩
 
 end AxiomaticCircuits

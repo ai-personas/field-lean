@@ -1,7 +1,7 @@
 # `FieldLean.Hardware.Rv32iFiveStagePipeline`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Hardware/Rv32iFiveStagePipeline.lean`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean)
-- **Verified Metrics:** `3,744` lines · `22` public theorems · `49` private theorems · `43` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `3,716` lines · `22` public theorems · `42` private theorems · `43` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -19,19 +19,19 @@ FieldLean.VerifiedRv32iPipeline — Full 37-Instruction Control-Flow & Memory RV
 | [`L1254`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1254) | `rv32i_full_control_memory_pipeline_matches_sequential` | **Theorem 2B (Full 37-Instruction Control-Flow & Memory RV32I 5-Stage Pipeline Sequential Equivalence)**: For ANY initial architectural state… |
 | [`L1344`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1344) | `demoControlMemProg_8cycle_validPipe` | — |
 | [`L1350`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1350) | `demoControlMemProg_8cycle_validDataLatches` | — |
-| [`L1587`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1587) | `rv32i_pipeline_linear_forward_progress_no_livelock` | **R1 — Sharp Linear Forward-Progress / Non-Livelock Equivalence Theorem**: Extends `rv32i_full_control_memory_pipeline_matches_sequential` with… |
-| [`L1694`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1694) | `demoResetState_wellFormed` | Concrete constructive witness for `WellFormedRv32iState` (Gate 8). |
-| [`L1729`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1729) | `stepArchRv32i_preserves_wellFormed` | `stepArchRv32i` preserves `WellFormedRv32iState` across all 37 opcodes without needing instruction preconditions. |
-| [`L1792`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1792) | `stepArchAtPc_preserves_wellFormed` | — |
-| [`L1842`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1842) | `stepForwardPipe_preserves_wellFormed_arch` | `stepForwardPipe` preserves `WellFormedRv32iState` on `.arch` under ANY `fetch`. |
-| [`L2068`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L2068) | `initMemStagePipe_valid` | — |
-| [`L2592`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L2592) | `stepMemStagePipe_burch_dill_commutes` | **R2 — 1-Cycle Burch–Dill Commuting Diagram for the True `MEM`-Stage Pipeline**: `load` reads and `store` writes occur in `EX/MEM` (`MEM` stage), `memWbFwd`… |
-| [`L3145`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3145) | `rv32i_memStage_pipeline_full_state_matches_sequential` | **R2 & R3 — Full-State (`pc` + `regs` + `mem`) Sequential Equivalence for the True `MEM`-Stage Pipeline**: After any `n` active cycles + 5 PC-preserving… |
-| [`L3213`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3213) | `stepMemStagePipe_preserves_wellFormed_arch` | `stepMemStagePipe` preserves `WellFormedRv32iState` on `.arch` under ANY `fetch` (`R6`). |
-| [`L3375`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3375) | `fence_is_nop_checked_and_pipe` | `FENCE` executes as an exact architectural/pipeline NOP preserving `.regs` and `.mem`. |
-| [`L3382`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3382) | `checkedSysPipe_trap_halts_permanently` | Halting property: once `trapLatch` is set, `stepCheckedSysPipe` performs zero further mutations. |
-| [`L3400`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3400) | `rv32i_checked_40inst_pipeline_trap_and_commit_sound` | **R4 — 40-Instruction Checked RV32I Trap & Commit Soundness**: 1. Every trap raised by `stepArchRv32iChecked` or `IALIGN = 32` (`checkTargetAlign`) latches… |
-| [`L3479`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3479) | `rv32i_binary_imem_decoded_pipeline_matches_sequential` | — |
-| [`L3697`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3697) | `demoBinaryImem_decodes_pc0` | — |
-| [`L3712`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3712) | `demoBinaryImem_decodes_pc12` | — |
-| [`L3732`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3732) | `demoControlMemProg_8cycle_exact_outcome` | **R7 — Concrete Witness Exact Outcome Certificate**: Certifies that after 8 active cycles + 5 drain cycles on `demoControlMemProg`: - `pn.stalls = 1`… |
+| [`L1584`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1584) | `rv32i_pipeline_linear_forward_progress_no_livelock` | **R1 — Sharp Linear Forward-Progress / Non-Livelock Equivalence Theorem**: Extends `rv32i_full_control_memory_pipeline_matches_sequential` with… |
+| [`L1691`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1691) | `demoResetState_wellFormed` | Concrete constructive witness for `WellFormedRv32iState` (Gate 8). |
+| [`L1726`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1726) | `stepArchRv32i_preserves_wellFormed` | `stepArchRv32i` preserves `WellFormedRv32iState` across all 37 opcodes without needing instruction preconditions. |
+| [`L1789`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1789) | `stepArchAtPc_preserves_wellFormed` | — |
+| [`L1839`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L1839) | `stepForwardPipe_preserves_wellFormed_arch` | `stepForwardPipe` preserves `WellFormedRv32iState` on `.arch` under ANY `fetch`. |
+| [`L2065`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L2065) | `initMemStagePipe_valid` | — |
+| [`L2589`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L2589) | `stepMemStagePipe_burch_dill_commutes` | **R2 — 1-Cycle Burch–Dill Commuting Diagram for the True `MEM`-Stage Pipeline**: `load` reads and `store` writes occur in `EX/MEM` (`MEM` stage), `memWbFwd`… |
+| [`L3142`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3142) | `rv32i_memStage_pipeline_full_state_matches_sequential` | **R2 & R3 — Full-State (`pc` + `regs` + `mem`) Sequential Equivalence for the True `MEM`-Stage Pipeline**: After any `n` active cycles + 5 PC-preserving… |
+| [`L3210`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3210) | `stepMemStagePipe_preserves_wellFormed_arch` | `stepMemStagePipe` preserves `WellFormedRv32iState` on `.arch` under ANY `fetch` (`R6`). |
+| [`L3372`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3372) | `fence_is_nop_checked_and_pipe` | `FENCE` executes as an exact architectural/pipeline NOP preserving `.regs` and `.mem`. |
+| [`L3379`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3379) | `checkedSysPipe_trap_halts_permanently` | Halting property: once `trapLatch` is set, `stepCheckedSysPipe` performs zero further mutations. |
+| [`L3397`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3397) | `rv32i_checked_40inst_pipeline_trap_and_commit_sound` | **R4 — 40-Instruction Checked RV32I Trap & Commit Soundness**: 1. Every trap raised by `stepArchRv32iChecked` or `IALIGN = 32` (`checkTargetAlign`) latches… |
+| [`L3476`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3476) | `rv32i_binary_imem_decoded_pipeline_matches_sequential` | — |
+| [`L3669`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3669) | `demoBinaryImem_decodes_pc0` | — |
+| [`L3684`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3684) | `demoBinaryImem_decodes_pc12` | — |
+| [`L3704`](../../../FieldLean/Hardware/Rv32iFiveStagePipeline.lean#L3704) | `demoControlMemProg_8cycle_exact_outcome` | **R7 — Concrete Witness Exact Outcome Certificate**: Certifies that after 8 active cycles + 5 drain cycles on `demoControlMemProg`: - `pn.stalls = 1`… |

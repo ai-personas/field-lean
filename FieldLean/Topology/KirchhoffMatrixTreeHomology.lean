@@ -61,105 +61,16 @@ section OrderedFieldHelpers
 
 variable {F : Type u} [OrderedField F]
 
-private theorem ckh_ne_of_lt {a b : F} (h : a < b) : a ≠ b :=
-  fun heq => OrderedField.lt_irrefl a (heq ▸ h)
 
-private theorem ckh_add_left_comm (a b c : F) : a + (b + c) = b + (a + c) := by
-  rw [← add_assoc, add_comm a b, add_assoc]
 
-private theorem ckh_mul_left_comm (a b c : F) : a * (b * c) = b * (a * c) := by
-  rw [← mul_assoc, mul_comm a b, mul_assoc]
 
-private theorem ckh_sq_add (a b : F) : sq (a + b) = sq a + (2 * (a * b) + sq b) := by
-  unfold sq
-  have h2 : (2 : F) * (a * b) = a * b + a * b := by
-    change (1 + 1) * (a * b) = a * b + a * b
-    rw [add_mul, one_mul]
-  rw [h2, mul_add, add_mul, add_mul, mul_comm b a, add_assoc, add_assoc]
 
-private theorem ckh_sq_zero : sq (0 : F) = 0 :=
-  mul_zero 0
 
-private theorem ckh_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
-  rcases OrderedField.lt_trichotomy x 0 with hlt | heq | hgt
-  · have hpos : (0 : F) < sq x := sq_pos_of_ne_zero (ckh_ne_of_lt hlt)
-    rw [h] at hpos
-    exact False.elim (OrderedField.lt_irrefl 0 hpos)
-  · exact heq
-  · have hpos : (0 : F) < sq x := sq_pos_of_ne_zero (ne_of_gt hgt)
-    rw [h] at hpos
-    exact False.elim (OrderedField.lt_irrefl 0 hpos)
 
-private theorem ckh_mul_le_mul_of_nonneg_left {a b c : F}
-    (hc : (0 : F) ≤ c) (hab : a ≤ b) : c * a ≤ c * b := by
-  rcases (le_iff_lt_or_eq 0 c).mp hc with hcPos | hcZero
-  · rcases (le_iff_lt_or_eq a b).mp hab with habLt | habEq
-    · exact le_of_lt (mul_lt_mul_of_pos_left habLt hcPos)
-    · rw [habEq]; exact le_refl _
-  · rw [← hcZero, zero_mul, zero_mul]; exact le_refl 0
 
-private theorem ckh_inv_le_inv_of_pos {a b : F}
-    (ha : (0 : F) < a) (hab : a ≤ b) : inv b ≤ inv a := by
-  have hb : (0 : F) < b := by
-    rcases (le_iff_lt_or_eq a b).mp hab with hlt | heq
-    · exact OrderedField.lt_trans ha hlt
-    · rw [← heq]; exact ha
-  rcases (le_iff_lt_or_eq a b).mp hab with hlt | heq
-  · have h1 : a * (inv a * inv b) < b * (inv a * inv b) :=
-      mul_lt_mul_of_pos_right hlt (OrderedField.mul_pos (inv_pos ha) (inv_pos hb))
-    rw [← mul_assoc a (inv a) (inv b), mul_inv_cancel (ne_of_gt ha), one_mul,
-        ckh_mul_left_comm b (inv a) (inv b), mul_inv_cancel (ne_of_gt hb), mul_one] at h1
-    exact le_of_lt h1
-  · rw [heq]; exact le_refl _
 
-private theorem ckh_finSum_le :
-    ∀ (n : Nat) (f g : Fin n → F),
-      (∀ i : Fin n, f i ≤ g i) → finSum n f ≤ finSum n g
-  | 0, _, _, _ => le_refl 0
-  | n + 1, f, g, hle =>
-    hyst_add_le_add
-      (ckh_finSum_le n (fun i => f (castSuccFin i)) (fun i => g (castSuccFin i))
-        (fun i => hle (castSuccFin i)))
-      (hle (lastFin n))
 
-private theorem ckh_finSum_eq_zero_imp_all_zero :
-    ∀ (n : Nat) (f : Fin n → F),
-      (∀ i : Fin n, (0 : F) ≤ f i) →
-      finSum n f = 0 →
-      ∀ i : Fin n, f i = 0
-  | 0, _, _, _, i => nomatch i
-  | n + 1, f, hnn, hsum, i => by
-    have hInitNn : (0 : F) ≤ finSum n (fun k => f (castSuccFin k)) :=
-      finSum_nonneg n (fun k => f (castSuccFin k)) (fun k => hnn (castSuccFin k))
-    have hLastNn : (0 : F) ≤ f (lastFin n) := hnn (lastFin n)
-    have hLastZero : f (lastFin n) = 0 := by
-      rcases (le_iff_lt_or_eq 0 (f (lastFin n))).mp hLastNn with hPos | hEq
-      · have hSumPos : (0 : F) < finSum n (fun k => f (castSuccFin k)) + f (lastFin n) :=
-          add_pos_of_nonneg_of_pos hInitNn hPos
-        change (0 : F) < finSum (n + 1) f at hSumPos
-        rw [hsum] at hSumPos
-        exact False.elim (OrderedField.lt_irrefl 0 hSumPos)
-      · exact hEq.symm
-    have hInitZero : finSum n (fun k => f (castSuccFin k)) = 0 := by
-      change finSum n (fun k => f (castSuccFin k)) + f (lastFin n) = 0 at hsum
-      rw [hLastZero, add_zero] at hsum
-      exact hsum
-    rcases lt_or_eq_of_lt_succ i.isLt with hlt | heq
-    · have hiEq : i = castSuccFin ⟨i.val, hlt⟩ := fin_eq_of_val_eq rfl
-      rw [hiEq]
-      exact ckh_finSum_eq_zero_imp_all_zero n (fun k => f (castSuccFin k))
-        (fun k => hnn (castSuccFin k)) hInitZero ⟨i.val, hlt⟩
-    · have hiEq : i = lastFin n := fin_eq_of_val_eq heq
-      rw [hiEq]; exact hLastZero
 
-private theorem ckh_finSum_ite_right
-    (n : Nat) (p : Fin n) (f : Fin n → F) :
-    finSum n (fun v => if v = p then f v else 0) = f p :=
-  (finSum_congr (fun v => by
-    by_cases h : p = v
-    · rw [if_pos h.symm, if_pos h]
-    · have h' : v ≠ p := fun e => h e.symm
-      rw [if_neg h', if_neg h])).trans (finSum_ite_eq n p f)
 
 end OrderedFieldHelpers
 
@@ -179,28 +90,28 @@ theorem VecEq.trans {F : Type u} {n : Nat} {x y z : Fin n → F}
     (h1 : VecEq x y) (h2 : VecEq y z) : VecEq x z :=
   fun i => (h1 i).trans (h2 i)
 
-def vecZero {F : Type u} [OrderedField F] {n : Nat} : Fin n → F :=
+def vecZero {F : Type u} [NonOrderedField F] {n : Nat} : Fin n → F :=
   fun _ => 0
 
-def vecAdd {F : Type u} [OrderedField F] {n : Nat} (x y : Fin n → F) : Fin n → F :=
+def vecAdd {F : Type u} [NonOrderedField F] {n : Nat} (x y : Fin n → F) : Fin n → F :=
   fun i => x i + y i
 
-def vecNeg {F : Type u} [OrderedField F] {n : Nat} (x : Fin n → F) : Fin n → F :=
+def vecNeg {F : Type u} [NonOrderedField F] {n : Nat} (x : Fin n → F) : Fin n → F :=
   fun i => -(x i)
 
-def vecSub {F : Type u} [OrderedField F] {n : Nat} (x y : Fin n → F) : Fin n → F :=
+def vecSub {F : Type u} [NonOrderedField F] {n : Nat} (x y : Fin n → F) : Fin n → F :=
   fun i => x i - y i
 
 /-- Pointwise additive operator law between finite-dimensional chain spaces (`0 funext`);
     see `IsFLinearVecOp` for full `F`-linearity including `map_smul`. -/
-structure IsLinearVecOp {F : Type u} [OrderedField F] {m n : Nat}
+structure IsLinearVecOp {F : Type u} [NonOrderedField F] {m n : Nat}
     (T : (Fin m → F) → (Fin n → F)) : Prop where
   congr    : ∀ {x y : Fin m → F}, VecEq x y → VecEq (T x) (T y)
   map_zero : VecEq (T vecZero) vecZero
   map_add  : ∀ x y : Fin m → F, VecEq (T (vecAdd x y)) (vecAdd (T x) (T y))
   map_neg  : ∀ x : Fin m → F, VecEq (T (vecNeg x)) (vecNeg (T x))
 
-theorem IsLinearVecOp.map_sub {F : Type u} [OrderedField F] {m n : Nat}
+theorem IsLinearVecOp.map_sub {F : Type u} [NonOrderedField F] {m n : Nat}
     {T : (Fin m → F) → (Fin n → F)} (hT : IsLinearVecOp T)
     (x y : Fin m → F) : VecEq (T (vecSub x y)) (vecSub (T x) (T y)) := by
   intro i
@@ -213,11 +124,11 @@ theorem IsLinearVecOp.map_sub {F : Type u} [OrderedField F] {m n : Nat}
     _ = vecSub (T x) (T y) i := (sub_eq_add_neg (T x i) (T y i)).symm
 
 /-- Matrix-induced linear operator `(A x)_i = ∑_j A_{i,j} x_j`. -/
-def matVecOp {F : Type u} [OrderedField F] {m n : Nat}
+def matVecOp {F : Type u} [NonOrderedField F] {m n : Nat}
     (A : Fin n → Fin m → F) (x : Fin m → F) (i : Fin n) : F :=
   finSum m (fun j => A i j * x j)
 
-theorem matVecOp_isLinear {F : Type u} [OrderedField F] {m n : Nat}
+theorem matVecOp_isLinear {F : Type u} [NonOrderedField F] {m n : Nat}
     (A : Fin n → Fin m → F) : IsLinearVecOp (matVecOp A) where
   congr := fun hxy i => finSum_congr (fun j => by rw [hxy j])
   map_zero := fun i => by
@@ -241,7 +152,7 @@ theorem matVecOp_isLinear {F : Type u} [OrderedField F] {m n : Nat}
 
 /-- All-degree $\mathbb{N}$-graded finite-dimensional cellular CW chain complex over `F`:
     $C_{k+2} \xrightarrow{d_{k+1}} C_{k+1} \xrightarrow{d_k} C_k$ with $d_k \circ d_{k+1} = 0$. -/
-structure ChainComplex (F : Type u) [OrderedField F] where
+structure ChainComplex (F : Type u) [NonOrderedField F] where
   dim       : Nat → Nat
   d         : (k : Nat) → (Fin (dim (k + 1)) → F) → (Fin (dim k) → F)
   d_linear  : ∀ k : Nat, IsLinearVecOp (d k)
@@ -249,14 +160,14 @@ structure ChainComplex (F : Type u) [OrderedField F] where
                 d k (d (k + 1) x) i = 0
 
 /-- All-degree cellular chain map $f_\bullet : C_\bullet \to D_\bullet$ commuting with boundary operators. -/
-structure ChainMap {F : Type u} [OrderedField F] (C D : ChainComplex F) where
+structure ChainMap {F : Type u} [NonOrderedField F] (C D : ChainComplex F) where
   f        : (k : Nat) → (Fin (C.dim k) → F) → (Fin (D.dim k) → F)
   f_linear : ∀ k : Nat, IsLinearVecOp (f k)
   comm     : ∀ (k : Nat) (x : Fin (C.dim (k + 1)) → F),
                VecEq (f k (C.d k x)) (D.d k (f (k + 1) x))
 
 /-- Identity cellular chain map on `C`. -/
-def ChainMap.id {F : Type u} [OrderedField F] (C : ChainComplex F) : ChainMap C C where
+def ChainMap.id {F : Type u} [NonOrderedField F] (C : ChainComplex F) : ChainMap C C where
   f := fun _ x => x
   f_linear := fun _ =>
     { congr := fun h => h
@@ -266,7 +177,7 @@ def ChainMap.id {F : Type u} [OrderedField F] (C : ChainComplex F) : ChainMap C 
   comm := fun _ _ _ => rfl
 
 /-- Composition `g ∘ f` of cellular chain maps. -/
-def ChainMap.comp {F : Type u} [OrderedField F] {A B E : ChainComplex F}
+def ChainMap.comp {F : Type u} [NonOrderedField F] {A B E : ChainComplex F}
     (g : ChainMap B E) (f : ChainMap A B) : ChainMap A E where
   f := fun k x => g.f k (f.f k x)
   f_linear := fun k =>
@@ -284,7 +195,7 @@ def ChainMap.comp {F : Type u} [OrderedField F] {A B E : ChainComplex F}
 /-- All-degree chain homotopy $s_k : C_k \to D_{k+1}$ between chain maps $f, g : C_\bullet \to D_\bullet$:
     - Degree $0$: $f_0(x) - g_0(x) = d^D_0(s_0(x))$,
     - Degree $k + 1$: $f_{k+1}(x) - g_{k+1}(x) = d^D_{k+1}(s_{k+1}(x)) + s_k(d^C_k(x))$. -/
-structure ChainHomotopy {F : Type u} [OrderedField F] {C D : ChainComplex F}
+structure ChainHomotopy {F : Type u} [NonOrderedField F] {C D : ChainComplex F}
     (f g : ChainMap C D) where
   s         : (k : Nat) → (Fin (C.dim k) → F) → (Fin (D.dim (k + 1)) → F)
   s_congr   : ∀ (k : Nat) {x y : Fin (C.dim k) → F}, VecEq x y → VecEq (s k x) (s k y)
@@ -297,58 +208,58 @@ structure ChainHomotopy {F : Type u} [OrderedField F] {C D : ChainComplex F}
 
 /-- Chain-homotopy equivalence $C_\bullet \simeq D_\bullet$ (models cellular homotopy equivalence
     and elementary CW cellular subdivision). -/
-structure ChainHomotopyEquiv {F : Type u} [OrderedField F] (C D : ChainComplex F) where
+structure ChainHomotopyEquiv {F : Type u} [NonOrderedField F] (C D : ChainComplex F) where
   toMap      : ChainMap C D
   invMap     : ChainMap D C
   left_htpy  : ChainHomotopy (ChainMap.comp invMap toMap) (ChainMap.id C)
   right_htpy : ChainHomotopy (ChainMap.comp toMap invMap) (ChainMap.id D)
 
 /-- Finite tower of elementary cellular subdivisions / chain-homotopy equivalences. -/
-inductive ChainEquivTower {F : Type u} [OrderedField F] :
+inductive ChainEquivTower {F : Type u} [NonOrderedField F] :
     ChainComplex F → ChainComplex F → Type u where
   | refl (C : ChainComplex F) : ChainEquivTower C C
   | step {A B E : ChainComplex F} (e : ChainHomotopyEquiv A B)
       (rest : ChainEquivTower B E) : ChainEquivTower A E
 
-def ChainEquivTower.forwardMap {F : Type u} [OrderedField F] {C D : ChainComplex F} :
+def ChainEquivTower.forwardMap {F : Type u} [NonOrderedField F] {C D : ChainComplex F} :
     ChainEquivTower C D → ChainMap C D
   | .refl C => ChainMap.id C
   | .step e rest => ChainMap.comp rest.forwardMap e.toMap
 
-def ChainEquivTower.backwardMap {F : Type u} [OrderedField F] {C D : ChainComplex F} :
+def ChainEquivTower.backwardMap {F : Type u} [NonOrderedField F] {C D : ChainComplex F} :
     ChainEquivTower C D → ChainMap D C
   | .refl C => ChainMap.id C
   | .step e rest => ChainMap.comp e.invMap rest.backwardMap
 
 /-- Degree-`0` Setoid homology relation: $z_1 \sim_0 z_2 \iff \exists b \in C_1,\ z_1 - z_2 = \partial_1 b$. -/
-def Homologous0 {F : Type u} [OrderedField F] (C : ChainComplex F)
+def Homologous0 {F : Type u} [NonOrderedField F] (C : ChainComplex F)
     (z1 z2 : Fin (C.dim 0) → F) : Prop :=
   ∃ b : Fin (C.dim 1) → F, VecEq (vecSub z1 z2) (C.d 0 b)
 
 /-- Degree-`(k + 1)` cycle predicate: $z \in \ker(\partial_{k+1})$. -/
-def IsCycleSucc {F : Type u} [OrderedField F] (C : ChainComplex F) (k : Nat)
+def IsCycleSucc {F : Type u} [NonOrderedField F] (C : ChainComplex F) (k : Nat)
     (z : Fin (C.dim (k + 1)) → F) : Prop :=
   VecEq (C.d k z) vecZero
 
 /-- Degree-`(k + 1)` Setoid homology relation: $z_1 \sim_{k+1} z_2 \iff \exists b \in C_{k+2},\ z_1 - z_2 = \partial_{k+2} b$. -/
-def HomologousSucc {F : Type u} [OrderedField F] (C : ChainComplex F) (k : Nat)
+def HomologousSucc {F : Type u} [NonOrderedField F] (C : ChainComplex F) (k : Nat)
     (z1 z2 : Fin (C.dim (k + 1)) → F) : Prop :=
   ∃ b : Fin (C.dim (k + 2)) → F, VecEq (vecSub z1 z2) (C.d (k + 1) b)
 
-theorem zero_isCycleSucc {F : Type u} [OrderedField F] (C : ChainComplex F) (k : Nat) :
+theorem zero_isCycleSucc {F : Type u} [NonOrderedField F] (C : ChainComplex F) (k : Nat) :
     IsCycleSucc C k vecZero :=
   (C.d_linear k).map_zero
 
-theorem boundary_isCycleSucc {F : Type u} [OrderedField F] (C : ChainComplex F) (k : Nat)
+theorem boundary_isCycleSucc {F : Type u} [NonOrderedField F] (C : ChainComplex F) (k : Nat)
     (b : Fin (C.dim (k + 2)) → F) :
     IsCycleSucc C k (C.d (k + 1) b) :=
   fun i => C.d_sq_zero k b i
 
-theorem homologous0_refl {F : Type u} [OrderedField F] (C : ChainComplex F)
+theorem homologous0_refl {F : Type u} [NonOrderedField F] (C : ChainComplex F)
     (z : Fin (C.dim 0) → F) : Homologous0 C z z :=
   ⟨vecZero, fun i => (sub_self (z i)).trans ((C.d_linear 0).map_zero i).symm⟩
 
-theorem homologous0_symm {F : Type u} [OrderedField F] (C : ChainComplex F)
+theorem homologous0_symm {F : Type u} [NonOrderedField F] (C : ChainComplex F)
     {z1 z2 : Fin (C.dim 0) → F} (h : Homologous0 C z1 z2) : Homologous0 C z2 z1 := by
   obtain ⟨b, hb⟩ := h
   refine ⟨vecNeg b, fun i => ?_⟩
@@ -357,7 +268,7 @@ theorem homologous0_symm {F : Type u} [OrderedField F] (C : ChainComplex F)
     _ = -(C.d 0 b i) := congrArg Neg.neg (hb i)
     _ = C.d 0 (vecNeg b) i := ((C.d_linear 0).map_neg b i).symm
 
-theorem homologous0_trans {F : Type u} [OrderedField F] (C : ChainComplex F)
+theorem homologous0_trans {F : Type u} [NonOrderedField F] (C : ChainComplex F)
     {z1 z2 z3 : Fin (C.dim 0) → F}
     (h12 : Homologous0 C z1 z2) (h23 : Homologous0 C z2 z3) : Homologous0 C z1 z3 := by
   obtain ⟨b1, hb1⟩ := h12
@@ -371,11 +282,11 @@ theorem homologous0_trans {F : Type u} [OrderedField F] (C : ChainComplex F)
         rw [e1, e2]
     _ = C.d 0 (vecAdd b1 b2) i := ((C.d_linear 0).map_add b1 b2 i).symm
 
-theorem homologousSucc_refl {F : Type u} [OrderedField F] (C : ChainComplex F) (k : Nat)
+theorem homologousSucc_refl {F : Type u} [NonOrderedField F] (C : ChainComplex F) (k : Nat)
     (z : Fin (C.dim (k + 1)) → F) : HomologousSucc C k z z :=
   ⟨vecZero, fun i => (sub_self (z i)).trans ((C.d_linear (k + 1)).map_zero i).symm⟩
 
-theorem homologousSucc_symm {F : Type u} [OrderedField F] (C : ChainComplex F) (k : Nat)
+theorem homologousSucc_symm {F : Type u} [NonOrderedField F] (C : ChainComplex F) (k : Nat)
     {z1 z2 : Fin (C.dim (k + 1)) → F} (h : HomologousSucc C k z1 z2) :
     HomologousSucc C k z2 z1 := by
   obtain ⟨b, hb⟩ := h
@@ -385,7 +296,7 @@ theorem homologousSucc_symm {F : Type u} [OrderedField F] (C : ChainComplex F) (
     _ = -(C.d (k + 1) b i) := congrArg Neg.neg (hb i)
     _ = C.d (k + 1) (vecNeg b) i := ((C.d_linear (k + 1)).map_neg b i).symm
 
-theorem homologousSucc_trans {F : Type u} [OrderedField F] (C : ChainComplex F) (k : Nat)
+theorem homologousSucc_trans {F : Type u} [NonOrderedField F] (C : ChainComplex F) (k : Nat)
     {z1 z2 z3 : Fin (C.dim (k + 1)) → F}
     (h12 : HomologousSucc C k z1 z2) (h23 : HomologousSucc C k z2 z3) :
     HomologousSucc C k z1 z3 := by
@@ -400,7 +311,7 @@ theorem homologousSucc_trans {F : Type u} [OrderedField F] (C : ChainComplex F) 
         rw [e1, e2]
     _ = C.d (k + 1) (vecAdd b1 b2) i := ((C.d_linear (k + 1)).map_add b1 b2 i).symm
 
-theorem chainMap_preserves_cycleSucc {F : Type u} [OrderedField F] {C D : ChainComplex F}
+theorem chainMap_preserves_cycleSucc {F : Type u} [NonOrderedField F] {C D : ChainComplex F}
     (phi : ChainMap C D) (k : Nat) {z : Fin (C.dim (k + 1)) → F}
     (hz : IsCycleSucc C k z) : IsCycleSucc D k (phi.f (k + 1) z) := by
   intro i
@@ -409,7 +320,7 @@ theorem chainMap_preserves_cycleSucc {F : Type u} [OrderedField F] {C D : ChainC
     _ = phi.f k vecZero i := (phi.f_linear k).congr hz i
     _ = 0 := (phi.f_linear k).map_zero i
 
-theorem chainMap_respects_homologous0 {F : Type u} [OrderedField F] {C D : ChainComplex F}
+theorem chainMap_respects_homologous0 {F : Type u} [NonOrderedField F] {C D : ChainComplex F}
     (phi : ChainMap C D) {z1 z2 : Fin (C.dim 0) → F}
     (h : Homologous0 C z1 z2) : Homologous0 D (phi.f 0 z1) (phi.f 0 z2) := by
   obtain ⟨b, hb⟩ := h
@@ -419,7 +330,7 @@ theorem chainMap_respects_homologous0 {F : Type u} [OrderedField F] {C D : Chain
     _ = phi.f 0 (C.d 0 b) i := (phi.f_linear 0).congr hb i
     _ = D.d 0 (phi.f 1 b) i := phi.comm 0 b i
 
-theorem chainMap_respects_homologousSucc {F : Type u} [OrderedField F] {C D : ChainComplex F}
+theorem chainMap_respects_homologousSucc {F : Type u} [NonOrderedField F] {C D : ChainComplex F}
     (phi : ChainMap C D) (k : Nat) {z1 z2 : Fin (C.dim (k + 1)) → F}
     (h : HomologousSucc C k z1 z2) :
     HomologousSucc D k (phi.f (k + 1) z1) (phi.f (k + 1) z2) := by
@@ -437,7 +348,7 @@ theorem chainMap_respects_homologousSucc {F : Type u} [OrderedField F] {C D : Ch
     2. Well-definedness on homology equivalence classes in degrees `0` and `k + 1`, and
     3. Exact round-trip homology inverse laws `(inv ∘ fwd)(z) ∼ z` and `(fwd ∘ inv)(w) ∼ w`. -/
 theorem chainHomotopyEquiv_induces_homology_bijection
-    {F : Type u} [OrderedField F] {C D : ChainComplex F}
+    {F : Type u} [NonOrderedField F] {C D : ChainComplex F}
     (e : ChainHomotopyEquiv C D) :
     (∀ (k : Nat) (z : Fin (C.dim (k + 1)) → F),
       IsCycleSucc C k z → IsCycleSucc D k (e.toMap.f (k + 1) z)) ∧
@@ -486,7 +397,7 @@ theorem chainHomotopyEquiv_induces_homology_bijection
     Any finite tower `T : ChainEquivTower C D` of elementary CW subdivisions / chain-homotopy
     equivalences induces a Setoid homology bijection in degree `0` and all positive degrees `k + 1`. -/
 theorem chainEquivTower_induces_homology_bijection
-    {F : Type u} [OrderedField F] {C D : ChainComplex F}
+    {F : Type u} [NonOrderedField F] {C D : ChainComplex F}
     (T : ChainEquivTower C D) :
     (∀ (k : Nat) (z : Fin (C.dim (k + 1)) → F),
       IsCycleSucc C k z → IsCycleSucc D k (T.forwardMap.f (k + 1) z)) ∧
@@ -965,7 +876,7 @@ private theorem isSymPosDef_pivot_pos {F : Type u} [OrderedField F] {n : Nat}
               by_cases hj : j = p
               · rw [if_pos hj, if_pos hj, mul_one]
               · rw [if_neg hj, if_neg hj, mul_zero])
-      _ = A i p := ckh_finSum_ite_right (n + 1) p (fun j => A i j)
+      _ = A i p := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) p (fun j => A i j)
   have hQuadEq : quadFormMat (n + 1) A ep = A p p := by
     unfold quadFormMat
     calc finSum (n + 1) (fun i => ep i * matVecOp A ep i)
@@ -976,7 +887,7 @@ private theorem isSymPosDef_pivot_pos {F : Type u} [OrderedField F] {n : Nat}
               by_cases hi : i = p
               · rw [if_pos hi, if_pos hi, one_mul]
               · rw [if_neg hi, if_neg hi, zero_mul])
-      _ = A p p := ckh_finSum_ite_right (n + 1) p (fun i => A i p)
+      _ = A p p := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) p (fun i => A i p)
   rw [hQuadEq] at hq
   exact hq
 
@@ -1141,7 +1052,7 @@ theorem kronSolve_spec_and_unique {F : Type u} [OrderedField F] :
               finSum_congr (fun k => by rw [hAdZero k]; exact mul_zero (d k))
         _ = 0 := finSum_zero (n + 1)
     rcases OrderedField.lt_trichotomy (d i) 0 with hlt | heq | hgt
-    · have hPos := hA.quad_pos d ⟨i, ckh_ne_of_lt hlt⟩
+    · have hPos := hA.quad_pos d ⟨i, _root_.AxiomaticCircuits.shared_521_ne_of_lt hlt⟩
       rw [hQuadZero] at hPos
       exact False.elim (OrderedField.lt_irrefl 0 hPos)
     · exact (sub_eq_zero_iff.mp heq)
@@ -1201,8 +1112,8 @@ theorem hodge_cut_cycle_weighted_orthog {F : Type u} [OrderedField F] {V E : Nat
           (g e * sq (coboundary G phi e) + g e * sq (c e)) +
           2 * (g e * (coboundary G phi e * c e))) :=
           finSum_congr (fun e => by
-            rw [ckh_sq_add, mul_add, mul_add,
-                ckh_mul_left_comm (g e) 2 (coboundary G phi e * c e),
+            rw [_root_.AxiomaticCircuits.shared_604_ckh_sq_add, mul_add, mul_add,
+                _root_.AxiomaticCircuits.shared_931_w02_mul_left_comm (g e) 2 (coboundary G phi e * c e),
                 add_comm (2 * (g e * (coboundary G phi e * c e))) (g e * sq (c e)),
                 ← add_assoc])
     _ = finSum E (fun e => g e * sq (coboundary G phi e) + g e * sq (c e)) +
@@ -1240,7 +1151,7 @@ private theorem connected_energy_pos_of_grounded_nonzero
   | step_fwd e _ ih =>
     intro hSrcNe
     rcases OrderedField.lt_trichotomy (phi (G.dst e)) 0 with hlt | heq | hgt
-    · exact ih (ckh_ne_of_lt hlt)
+    · exact ih (_root_.AxiomaticCircuits.shared_521_ne_of_lt hlt)
     · have hEdgeNe : coboundary G phi e ≠ 0 := by
         unfold coboundary; rw [heq, sub_zero]; exact hSrcNe
       exact finSum_pos_of_pos_at E _
@@ -1250,7 +1161,7 @@ private theorem connected_energy_pos_of_grounded_nonzero
   | step_rev e _ ih =>
     intro hDstNe
     rcases OrderedField.lt_trichotomy (phi (G.src e)) 0 with hlt | heq | hgt
-    · exact ih (ckh_ne_of_lt hlt)
+    · exact ih (_root_.AxiomaticCircuits.shared_521_ne_of_lt hlt)
     · have hEdgeNe : coboundary G phi e ≠ 0 := by
         unfold coboundary; rw [heq]
         intro h0
@@ -1287,7 +1198,7 @@ private theorem extendVec_zero_eq_linComb_basis {F : Type u} [OrderedField F] {n
               · rw [if_pos hik, if_pos hik.symm, mul_one]
               · have hne : i ≠ k := fun h => hik h.symm
                 rw [if_neg hik, if_neg hne, mul_zero])
-      _ = y k := ckh_finSum_ite_right n k y
+      _ = y k := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n k y
   · have hv : v = lastFin n := fin_eq_of_val_eq heq
     rw [hv, extendVec_last]
     symm
@@ -1359,7 +1270,7 @@ private theorem matVecOp_groundedLaplacian_eq_divergence {F : Type u} [OrderedFi
                     · rw [if_pos hk, if_pos hk, one_mul]
                     · rw [if_neg hk, if_neg hk, zero_mul])
             _ = divergence G (fun e => g e * coboundary G (extendVec y 0) e) (castSuccFin i) :=
-                  ckh_finSum_ite_right n i _
+                  (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n i _
 
 private theorem quadForm_groundedLaplacian_eq_energy {F : Type u} [OrderedField F] {n E : Nat}
     (G : CircuitGraph (n + 1) E) (g : Fin E → F) (y : Fin n → F) :
@@ -1406,36 +1317,6 @@ theorem groundedLaplacian_isSymPosDef {F : Type u} [OrderedField F] {n E : Nat}
     exact connected_energy_pos_of_grounded_nonzero hg (extendVec_last y 0)
       (hConn (castSuccFin i0)) hVal
 
-private theorem divergence_sub {F : Type u} [OrderedField F] {V E : Nat}
-    (G : CircuitGraph V E) (j1 j2 : Fin E → F) (v : Fin V) :
-    divergence G (fun e => j1 e - j2 e) v = divergence G j1 v - divergence G j2 v := by
-  unfold divergence
-  rw [← finSum_sub]
-  apply finSum_congr; intro e
-  have h1 : (if G.src e = v then j1 e - j2 e else 0) =
-      (if G.src e = v then j1 e else 0) - (if G.src e = v then j2 e else 0) := by
-    by_cases hs : G.src e = v
-    · rw [if_pos hs, if_pos hs, if_pos hs]
-    · rw [if_neg hs, if_neg hs, if_neg hs, sub_zero]
-  have h2 : (if G.dst e = v then j1 e - j2 e else 0) =
-      (if G.dst e = v then j1 e else 0) - (if G.dst e = v then j2 e else 0) := by
-    by_cases hd : G.dst e = v
-    · rw [if_pos hd, if_pos hd, if_pos hd]
-    · rw [if_neg hd, if_neg hd, if_neg hd, sub_zero]
-  rw [h1, h2]
-  -- (a - b) - (c - d) = (a - c) - (b - d)
-  let a := if G.src e = v then j1 e else 0
-  let b := if G.src e = v then j2 e else 0
-  let c := if G.dst e = v then j1 e else 0
-  let d := if G.dst e = v then j2 e else 0
-  calc (a - b) - (c - d)
-      = (a + (-b)) + ((-c) + d) := by
-          rw [sub_eq_add_neg (a - b), sub_eq_add_neg a b,
-              neg_sub c d, sub_eq_add_neg d c, add_comm d (-c)]
-    _ = (a + (-c)) + ((-b) + d) := add_add_add_comm a (-b) (-c) d
-    _ = (a - c) - (b - d) := by
-          rw [← sub_eq_add_neg a c, add_comm (-b) d, ← sub_eq_add_neg d b,
-              ← neg_sub b d, ← sub_eq_add_neg (a - c) (b - d)]
 
 private theorem divergence_zero_at_ground_of_interior_zero {F : Type u} [OrderedField F] {n E : Nat}
     (G : CircuitGraph (n + 1) E) (j : Fin E → F)
@@ -1508,7 +1389,7 @@ theorem finGraph_hodge_cut_cycle_orthogonal_decomposition
       exact finSum_congr (fun e => by
         dsimp only [c]
         rw [mul_sub (g e) (ω e) (coboundary G phi e)])
-    rw [hPointSub, divergence_sub,
+    rw [hPointSub, _root_.AxiomaticCircuits.shared_100_divergence_sub,
         ← matVecOp_groundedLaplacian_eq_divergence G g y i,
         hSol i]
     exact sub_self (rhs i)
@@ -1544,7 +1425,7 @@ theorem finGraph_hodge_cut_cycle_orthogonal_decomposition
         unfold divergence
         exact finSum_congr (fun e => by dsimp only; rw [hCEq e])
       rw [hCong]; exact hDivC' (castSuccFin i)
-    rw [divergence_sub] at hDivZeroI
+    rw [_root_.AxiomaticCircuits.shared_100_divergence_sub] at hDivZeroI
     exact (sub_eq_zero_iff.mp hDivZeroI).symm
   have hYEq : VecEq y' y := hUniq y' hY'Sol
   have hPhiEq : VecEq phi' (solveHodgePotential G g ω) := by
@@ -1751,7 +1632,7 @@ private theorem effectiveResistance_kcl_and_thomson
     change finSum n (fun i => divergence G iStar (castSuccFin i)) +
              divergence G iStar (lastFin n) = 0 at hTot
     have hSum1 : finSum n (fun i => divergence G iStar (castSuccFin i)) = 1 :=
-      (finSum_congr hDivInt).trans (ckh_finSum_ite_right n s (fun _ => (1 : F)))
+      (finSum_congr hDivInt).trans ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun _ => (1 : F)))
     rw [hSum1] at hTot
     exact eq_neg_of_add_eq_zero hTot
   have hDotDiv : ∀ η : Fin (n + 1) → F,
@@ -1768,7 +1649,7 @@ private theorem effectiveResistance_kcl_and_thomson
         by_cases hi : i = s
         · rw [if_pos hi, if_pos hi, mul_one]
         · rw [if_neg hi, if_neg hi, mul_zero])).trans
-          (ckh_finSum_ite_right n s (fun i => η (castSuccFin i)))
+          ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun i => η (castSuccFin i)))
     rw [h1, hDivGround, mul_neg, mul_one, ← sub_eq_add_neg]
   have hEnergyEqReff : weightedEdgeEnergy g (coboundary G phiStar) = R_eff := by
     calc weightedEdgeEnergy g (coboundary G phiStar)
@@ -1776,7 +1657,7 @@ private theorem effectiveResistance_kcl_and_thomson
             finSum_congr (fun e => by
               dsimp only [iStar, effectiveResistanceFlow]
               unfold sq
-              rw [ckh_mul_left_comm (g e) (coboundary G phiStar e) (coboundary G phiStar e)])
+              rw [_root_.AxiomaticCircuits.shared_931_w02_mul_left_comm (g e) (coboundary G phiStar e) (coboundary G phiStar e)])
       _ = dot phiStar (divergence G iStar) := discrete_green_gauss G phiStar iStar
       _ = phiStar (castSuccFin s) - phiStar (lastFin n) := hDotDiv phiStar
       _ = R_eff := by
@@ -1802,7 +1683,7 @@ private theorem effectiveResistance_kcl_and_thomson
     rcases (le_iff_lt_or_eq 0 R_eff).mp hNonneg with hPos | hZero
     · exact hPos
     · have hEn0 : weightedEdgeEnergy g (coboundary G phiStar) = 0 := hEnergyEqReff.trans hZero.symm
-      have hAll0 := ckh_finSum_eq_zero_imp_all_zero E
+      have hAll0 := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_98_finSum_eq_zero_of_nonneg _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) E
         (fun e => g e * sq (coboundary G phiStar e))
         (fun e => mul_nonneg (le_of_lt (hg e)) (sq_nonneg _)) hEn0
       have hiStar0 : ∀ e : Fin E, iStar e = 0 := by
@@ -1813,7 +1694,7 @@ private theorem effectiveResistance_kcl_and_thomson
           rw [← mul_assoc, inv_mul_cancel (ne_of_gt (hg e)), one_mul, mul_zero] at hm
           exact hm
         dsimp only [iStar, effectiveResistanceFlow]
-        rw [ckh_eq_zero_of_sq_eq_zero hsq0, mul_zero]
+        rw [_root_.AxiomaticCircuits.shared_847_p177f1_eq_zero_of_sq_eq_zero hsq0, mul_zero]
       have hDivS0 : divergence G iStar (castSuccFin s) = 0 := by
         unfold divergence
         calc finSum E (fun e =>
@@ -1838,7 +1719,7 @@ private theorem effectiveResistance_kcl_and_thomson
   have hδDiv : ∀ v : Fin (n + 1), divergence G δ v = 0 :=
     divergence_zero_at_ground_of_interior_zero G δ (fun i => by
       change divergence G (fun e => j e - iStar e) (castSuccFin i) = 0
-      rw [divergence_sub, hjInt i, hDivInt i]
+      rw [_root_.AxiomaticCircuits.shared_100_divergence_sub, hjInt i, hDivInt i]
       exact sub_self _)
   have hCross0 : finSum E (fun e => inv (g e) * (iStar e * δ e)) = 0 := by
     calc finSum E (fun e => inv (g e) * (iStar e * δ e))
@@ -1859,8 +1740,8 @@ private theorem effectiveResistance_kcl_and_thomson
             finSum_congr (fun e => by
               have hjDecomp : j e = iStar e + δ e := by
                 dsimp only [δ, vecSub]; rw [add_comm, sub_add_cancel]
-              rw [hjDecomp, ckh_sq_add, mul_add, mul_add,
-                  ckh_mul_left_comm (inv (g e)) 2 (iStar e * δ e),
+              rw [hjDecomp, _root_.AxiomaticCircuits.shared_604_ckh_sq_add, mul_add, mul_add,
+                  _root_.AxiomaticCircuits.shared_931_w02_mul_left_comm (inv (g e)) 2 (iStar e * δ e),
                   add_comm (2 * (inv (g e) * (iStar e * δ e))) (inv (g e) * sq (δ e)),
                   ← add_assoc])
       _ = (finSum E (fun e => inv (g e) * sq (iStar e)) +
@@ -1882,7 +1763,7 @@ private theorem effectiveResistance_kcl_and_thomson
       have h1 : R_eff + resistanceFlowEnergy g δ = R_eff + 0 := by
         rw [← hGap, hEq, add_zero]
       exact add_left_cancel h1
-    have hAll0 := ckh_finSum_eq_zero_imp_all_zero E
+    have hAll0 := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_98_finSum_eq_zero_of_nonneg _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) E
       (fun e => inv (g e) * sq (δ e))
       (fun e => mul_nonneg (le_of_lt (inv_pos (hg e))) (sq_nonneg (δ e))) hδEn0
     intro e
@@ -1891,7 +1772,7 @@ private theorem effectiveResistance_kcl_and_thomson
       have hm : g e * (inv (g e) * sq (δ e)) = g e * 0 := by rw [hge]
       rw [← mul_assoc, mul_inv_cancel (ne_of_gt (hg e)), one_mul, mul_zero] at hm
       exact hm
-    exact sub_eq_zero_iff.mp (ckh_eq_zero_of_sq_eq_zero hsq0)
+    exact sub_eq_zero_iff.mp (_root_.AxiomaticCircuits.shared_847_p177f1_eq_zero_of_sq_eq_zero hsq0)
   · rw [hGap]
     have h0 : resistanceFlowEnergy g δ = 0 := by
       unfold resistanceFlowEnergy
@@ -1899,7 +1780,7 @@ private theorem effectiveResistance_kcl_and_thomson
           = finSum E (fun _ => (0 : F)) :=
               finSum_congr (fun e => by
                 have hd0 : δ e = 0 := sub_eq_zero_iff.mpr (hVec e)
-                rw [hd0, ckh_sq_zero, mul_zero])
+                rw [hd0, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, mul_zero])
         _ = 0 := finSum_zero E
     rw [h0, add_zero]
 
@@ -1967,7 +1848,7 @@ theorem kirchhoff_universal_effective_resistance_and_thomson_rayleigh
                 unfold sq
                 rw [mul_mul_mul_comm (inv R_eff) (coboundary G phiStar e)
                       (inv R_eff) (coboundary G phiStar e),
-                    ckh_mul_left_comm (g e)])
+                    _root_.AxiomaticCircuits.shared_931_w02_mul_left_comm (g e)])
         _ = sq (inv R_eff) * weightedEdgeEnergy g (coboundary G phiStar) :=
               (mul_finSum E (sq (inv R_eff)) _).symm
         _ = inv R_eff := by
@@ -1986,7 +1867,7 @@ theorem kirchhoff_universal_effective_resistance_and_thomson_rayleigh
           by_cases hi : i = s
           · rw [if_pos hi, if_pos hi, mul_one]
           · rw [if_neg hi, if_neg hi, mul_zero])).trans
-            (ckh_finSum_ite_right n s (fun i => η (castSuccFin i)))
+            ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun i => η (castSuccFin i)))
       rw [h1, hDivGround, mul_neg, mul_one, ← sub_eq_add_neg]
       dsimp only [η, phiHat]
       have hLast0 : phiStar (lastFin n) = 0 :=
@@ -2039,8 +1920,8 @@ theorem kirchhoff_universal_effective_resistance_and_thomson_rayleigh
                     _ = (phiHat (G.src e) - phiHat (G.dst e)) +
                         ((ψ (G.src e) - phiHat (G.src e)) - (ψ (G.dst e) - phiHat (G.dst e))) :=
                           (sub_add_sub_comm _ _ _ _).symm
-                rw [hCobDecomp, ckh_sq_add, mul_add, mul_add,
-                    ckh_mul_left_comm (g e) 2 (coboundary G phiHat e * coboundary G η e),
+                rw [hCobDecomp, _root_.AxiomaticCircuits.shared_604_ckh_sq_add, mul_add, mul_add,
+                    _root_.AxiomaticCircuits.shared_931_w02_mul_left_comm (g e) 2 (coboundary G phiHat e * coboundary G η e),
                     add_comm (2 * (g e * (coboundary G phiHat e * coboundary G η e)))
                       (g e * sq (coboundary G η e)),
                     ← add_assoc])
@@ -2065,10 +1946,10 @@ theorem kirchhoff_universal_effective_resistance_and_thomson_rayleigh
       · rw [← heq]; exact hg e
     have hThomsonG' := (effectiveResistance_kcl_and_thomson G hConn g' hg'Pos s).2 iStar hDivInt
     have hFlowMono : resistanceFlowEnergy g' iStar ≤ resistanceFlowEnergy g iStar :=
-      ckh_finSum_le E _ _ (fun e => by
+      _root_.AxiomaticCircuits.shared_816_finSum_le E _ _ (fun e => by
         rw [mul_comm (inv (g' e)) (sq (iStar e)), mul_comm (inv (g e)) (sq (iStar e))]
-        exact ckh_mul_le_mul_of_nonneg_left (sq_nonneg (iStar e))
-          (ckh_inv_le_inv_of_pos (hg e) (hgLe e)))
+        exact _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left (sq_nonneg (iStar e))
+          (_root_.AxiomaticCircuits.shared_138_inv_le_inv_of_pos (hg e) (hgLe e)))
     rw [hResEnergyStar] at hFlowMono
     exact hyst_le_trans hThomsonG'.2.1 hFlowMono
 
@@ -2207,7 +2088,7 @@ theorem matVecOp_isFLinear {F : Type u} [OrderedField F] {m n : Nat}
     unfold matVecOp vecSmul
     calc finSum m (fun j => A i j * (c * x j))
         = finSum m (fun j => c * (A i j * x j)) :=
-            finSum_congr (fun j => ckh_mul_left_comm (A i j) c (x j))
+            finSum_congr (fun j => _root_.AxiomaticCircuits.shared_931_w02_mul_left_comm (A i j) c (x j))
       _ = c * finSum m (fun j => A i j * x j) := (mul_finSum m c _).symm
 
 /-- **Strengthened Theorem 4A (Full Bidirectional Setoid Homology Bijection, `H5`)**:
@@ -2426,9 +2307,6 @@ def RingHomologousSucc {R : Type u} (CR : m177_CommRingCore R) (C : RingChainCom
     (z1 z2 : Fin (C.dim (k + 1)) → R) : Prop :=
   ∃ b : Fin (C.dim (k + 2)) → R, VecEq (ringVecSub CR z1 z2) (C.d (k + 1) b)
 
-private theorem ckh_cr_sub_self {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.sub a a = CR.zero :=
-  (CR.sub_def a a).trans (CR.add_neg_cancel a)
 
 private theorem ckh_cr_neg_sub {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
     CR.sub b a = CR.neg (CR.sub a b) := by
@@ -2450,20 +2328,10 @@ private theorem ckh_cr_neg_sub {R : Type u} (CR : m177_CommRingCore R) (a b : R)
     _ = CR.add CR.zero (CR.neg (CR.sub a b)) := by rw [hZero]
     _ = CR.neg (CR.sub a b) := CR.zero_add _
 
-private theorem ckh_cr_sub_add_sub {R : Type u} (CR : m177_CommRingCore R) (a b c : R) :
-    CR.add (CR.sub a b) (CR.sub b c) = CR.sub a c := by
-  calc CR.add (CR.sub a b) (CR.sub b c)
-      = CR.add (CR.add a (CR.neg b)) (CR.add b (CR.neg c)) := by
-          rw [CR.sub_def a b, CR.sub_def b c]
-    _ = CR.add a (CR.add (CR.neg b) (CR.add b (CR.neg c))) := CR.add_assoc _ _ _
-    _ = CR.add a (CR.add (CR.add (CR.neg b) b) (CR.neg c)) := by rw [← CR.add_assoc (CR.neg b)]
-    _ = CR.add a (CR.add CR.zero (CR.neg c)) := by rw [CR.neg_add_cancel b]
-    _ = CR.add a (CR.neg c) := by rw [CR.zero_add]
-    _ = CR.sub a c := (CR.sub_def a c).symm
 
 theorem ringHomologous0_refl {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
     (z : Fin (C.dim 0) → R) : RingHomologous0 CR C z z :=
-  ⟨ringVecZero CR, fun i => (ckh_cr_sub_self CR (z i)).trans ((C.d_linear 0).map_zero i).symm⟩
+  ⟨ringVecZero CR, fun i => (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR (z i)).trans ((C.d_linear 0).map_zero i).symm⟩
 
 theorem ringHomologous0_symm {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
     {z1 z2 : Fin (C.dim 0) → R} (h : RingHomologous0 CR C z1 z2) : RingHomologous0 CR C z2 z1 := by
@@ -2483,7 +2351,7 @@ theorem ringHomologous0_trans {R : Type u} (CR : m177_CommRingCore R) (C : RingC
   refine ⟨ringVecAdd CR b1 b2, fun i => ?_⟩
   calc CR.sub (z1 i) (z3 i)
       = CR.add (CR.sub (z1 i) (z2 i)) (CR.sub (z2 i) (z3 i)) :=
-          (ckh_cr_sub_add_sub CR (z1 i) (z2 i) (z3 i)).symm
+          (_root_.AxiomaticCircuits.lift01_ring_sub_add_sub_cancel CR (z1 i) (z2 i) (z3 i)).symm
     _ = CR.add (C.d 0 b1 i) (C.d 0 b2 i) := by
           have e1 : CR.sub (z1 i) (z2 i) = C.d 0 b1 i := hb1 i
           have e2 : CR.sub (z2 i) (z3 i) = C.d 0 b2 i := hb2 i
@@ -2492,7 +2360,7 @@ theorem ringHomologous0_trans {R : Type u} (CR : m177_CommRingCore R) (C : RingC
 
 theorem ringHomologousSucc_refl {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
     (k : Nat) (z : Fin (C.dim (k + 1)) → R) : RingHomologousSucc CR C k z z :=
-  ⟨ringVecZero CR, fun i => (ckh_cr_sub_self CR (z i)).trans ((C.d_linear (k + 1)).map_zero i).symm⟩
+  ⟨ringVecZero CR, fun i => (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR (z i)).trans ((C.d_linear (k + 1)).map_zero i).symm⟩
 
 theorem ringHomologousSucc_symm {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
     (k : Nat) {z1 z2 : Fin (C.dim (k + 1)) → R} (h : RingHomologousSucc CR C k z1 z2) :
@@ -2513,7 +2381,7 @@ theorem ringHomologousSucc_trans {R : Type u} (CR : m177_CommRingCore R) (C : Ri
   refine ⟨ringVecAdd CR b1 b2, fun i => ?_⟩
   calc CR.sub (z1 i) (z3 i)
       = CR.add (CR.sub (z1 i) (z2 i)) (CR.sub (z2 i) (z3 i)) :=
-          (ckh_cr_sub_add_sub CR (z1 i) (z2 i) (z3 i)).symm
+          (_root_.AxiomaticCircuits.lift01_ring_sub_add_sub_cancel CR (z1 i) (z2 i) (z3 i)).symm
     _ = CR.add (C.d (k + 1) b1 i) (C.d (k + 1) b2 i) := by
           have e1 : CR.sub (z1 i) (z2 i) = C.d (k + 1) b1 i := hb1 i
           have e2 : CR.sub (z2 i) (z3 i) = C.d (k + 1) b2 i := hb2 i
@@ -2675,184 +2543,55 @@ theorem ringChainEquivTower_induces_full_homology_bijection
 
 /-! ### Concrete `Int` Commutative Ring Core & Genuine 2-Step $\mathbb{RP}^2$ Torsion Tower (`H4`, `H8`) -/
 
-private theorem cwNat_zero_sub : ∀ n : Nat, 0 - n = 0
-  | 0 => rfl
-  | n + 1 => by
-    have : 0 - Nat.succ n = Nat.pred (0 - n) := rfl
-    rw [this, cwNat_zero_sub n]; rfl
 
-private theorem cwNat_succ_sub_succ (a b : Nat) : (a + 1) - (b + 1) = a - b := by
-  induction b with
-  | zero => rfl
-  | succ b ih =>
-    have h1 : (a + 1) - Nat.succ (b + 1) = Nat.pred ((a + 1) - (b + 1)) := rfl
-    have h2 : a - Nat.succ b = Nat.pred (a - b) := rfl
-    rw [h1, ih, h2]
 
-private theorem cwNat_swap_inner (a b c d : Nat) :
-    (a + b) + (c + d) = (a + c) + (b + d) := by
-  rw [Nat.add_assoc a b (c + d), ← Nat.add_assoc b c d, Nat.add_comm b c,
-      Nat.add_assoc c b d, ← Nat.add_assoc a c (b + d)]
 
-private theorem cwNat_add_mul : ∀ (a b c : Nat), (a + b) * c = a * c + b * c
-  | a, b, 0 => rfl
-  | a, b, c + 1 => by
-    change (a + b) * c + (a + b) = (a * c + a) + (b * c + b)
-    rw [cwNat_add_mul a b c, cwNat_swap_inner]
 
-private theorem cwNat_mul_assoc : ∀ (a b c : Nat), a * b * c = a * (b * c)
-  | _, _, 0 => rfl
-  | a, b, c + 1 => by
-    change (a * b) * c + a * b = a * (b * c + b)
-    rw [cwNat_mul_assoc a b c, Nat.mul_add]
 
-private theorem cwNat_sub_add_cancel : ∀ {a b : Nat}, b ≤ a → a - b + b = a
-  | a, 0, _ => rfl
-  | 0, b + 1, h => False.elim (not_succ_le_zero h)
-  | a + 1, b + 1, h => by
-    rw [cwNat_succ_sub_succ]
-    change (a - b) + Nat.succ b = Nat.succ a
-    rw [Nat.add_succ, cwNat_sub_add_cancel (Nat.le_of_succ_le_succ h)]
 
-private theorem cwNat_add_sub_cancel' : ∀ {a b : Nat}, a ≤ b → a + (b - a) = b :=
-  fun h => by rw [Nat.add_comm, cwNat_sub_add_cancel h]
 
 private theorem cwNat_sub_lt_sub_left : ∀ {k m n : Nat}, m < k → m < n → k - n < k - m
   | 0, _, _, hmk, _ => False.elim (not_lt_zero hmk)
   | k + 1, 0, 0, _, hmn => False.elim (not_lt_zero hmn)
   | k + 1, 0, n + 1, _, _ => by
-    rw [cwNat_succ_sub_succ]
+    rw [_root_.FieldLean.Core.uNat_succ_sub_succ]
     exact Nat.lt_succ_of_le (Nat.sub_le k n)
   | k + 1, _ + 1, 0, _, hmn => False.elim (not_lt_zero hmn)
   | k + 1, m + 1, n + 1, hmk, hmn => by
-    rw [cwNat_succ_sub_succ, cwNat_succ_sub_succ]
+    rw [_root_.FieldLean.Core.uNat_succ_sub_succ, _root_.FieldLean.Core.uNat_succ_sub_succ]
     exact cwNat_sub_lt_sub_left (Nat.lt_of_succ_lt_succ hmk) (Nat.lt_of_succ_lt_succ hmn)
 
-private theorem cwNat_add_left_cancel {k a b : Nat} (h : k + a = k + b) : a = b := by
-  induction k with
-  | zero => exact (Nat.zero_add a).symm.trans (h.trans (Nat.zero_add b))
-  | succ k ih =>
-    have h' : Nat.succ (k + a) = Nat.succ (k + b) := by
-      rw [← Nat.succ_add, ← Nat.succ_add]; exact h
-    exact ih (Nat.succ.inj h')
 
-private theorem cwNat_eq_of_sub_eq_zero : ∀ {a b : Nat}, a - b = 0 → a ≤ b
-  | 0, b, _ => Nat.zero_le b
-  | a + 1, 0, h => Nat.noConfusion h
-  | a + 1, b + 1, h => by
-    rw [cwNat_succ_sub_succ] at h
-    exact Nat.succ_le_succ (cwNat_eq_of_sub_eq_zero h)
 
 private theorem cwNat_sub_eq_succ_imp : ∀ {a b k : Nat}, a - b = k + 1 → a = b + (k + 1)
-  | 0, b, k, h => by rw [cwNat_zero_sub] at h; exact Nat.noConfusion h
+  | 0, b, k, h => by rw [_root_.FieldLean.Core.shared_334_uNat_zero_sub] at h; exact Nat.noConfusion h
   | a + 1, 0, k, h => by
     have ha : a = k := Nat.succ.inj h
     rw [ha, Nat.zero_add]
   | a + 1, b + 1, k, h => by
-    rw [cwNat_succ_sub_succ] at h
+    rw [_root_.FieldLean.Core.uNat_succ_sub_succ] at h
     have ih := cwNat_sub_eq_succ_imp h
     rw [Nat.succ_add, ih]
 
-private theorem cwNat_sub_eq_zero_of_le : ∀ {a b : Nat}, a ≤ b → a - b = 0
-  | 0, b, _ => cwNat_zero_sub b
-  | _ + 1, 0, h => False.elim (not_succ_le_zero h)
-  | a + 1, b + 1, h => by
-    rw [cwNat_succ_sub_succ]
-    exact cwNat_sub_eq_zero_of_le (Nat.le_of_succ_le_succ h)
 
-private theorem cwInt_subNatNat_zero (m : Nat) : Int.subNatNat m 0 = Int.ofNat m := by
-  unfold Int.subNatNat; rw [cwNat_zero_sub]; rfl
 
-private theorem cwInt_neg_ofNat_eq_sub (n : Nat) : -(Int.ofNat n) = Int.subNatNat 0 n := by
-  cases n <;> rfl
 
-private theorem cwInt_subNatNat_eq_of_add_eq {a b c d : Nat} (h : a + d = c + b) :
-    Int.subNatNat a b = Int.subNatNat c d := by
-  unfold Int.subNatNat
-  cases hba : b - a with
-  | zero =>
-    have hle1 : b ≤ a := cwNat_eq_of_sub_eq_zero hba
-    cases hdc : d - c with
-    | zero =>
-      have hle2 : d ≤ c := cwNat_eq_of_sub_eq_zero hdc
-      have hEq : (a - b) + (b + d) = (c - d) + (b + d) := by
-        calc (a - b) + (b + d)
-            = ((a - b) + b) + d := (Nat.add_assoc _ _ _).symm
-          _ = a + d := by rw [cwNat_sub_add_cancel hle1]
-          _ = c + b := h
-          _ = ((c - d) + d) + b := by rw [cwNat_sub_add_cancel hle2]
-          _ = (c - d) + (d + b) := Nat.add_assoc _ _ _
-          _ = (c - d) + (b + d) := by rw [Nat.add_comm d b]
-      have hSub : a - b = c - d :=
-        cwNat_add_left_cancel (k := b + d) (by
-          rw [Nat.add_comm (b + d) (a - b), Nat.add_comm (b + d) (c - d)]; exact hEq)
-      exact congrArg Int.ofNat hSub
-    | succ j =>
-      have hd : d = c + (j + 1) := cwNat_sub_eq_succ_imp hdc
-      have hAb : a + (j + 1) = b := cwNat_add_left_cancel (k := c) (by
-        calc c + (a + (j + 1)) = a + (c + (j + 1)) := by
-              rw [← Nat.add_assoc, Nat.add_comm c a, Nat.add_assoc]
-          _ = a + d := by rw [hd]
-          _ = c + b := h)
-      have hLt : a < b := by
-        rw [← hAb]
-        exact Nat.lt_add_of_pos_right (Nat.succ_pos j)
-      exact False.elim (Nat.not_lt_of_le hle1 hLt)
-  | succ k =>
-    have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hba
-    cases hdc : d - c with
-    | zero =>
-      have hle2 : d ≤ c := cwNat_eq_of_sub_eq_zero hdc
-      have hDc : d = c + (k + 1) := cwNat_add_left_cancel (k := a) (by
-        calc a + d = c + b := h
-          _ = c + (a + (k + 1)) := by rw [hb]
-          _ = a + (c + (k + 1)) := by rw [← Nat.add_assoc, Nat.add_comm c a, Nat.add_assoc])
-      have hLt : c < d := by
-        rw [hDc]
-        exact Nat.lt_add_of_pos_right (Nat.succ_pos k)
-      exact False.elim (Nat.not_lt_of_le hle2 hLt)
-    | succ j =>
-      have hd : d = c + (j + 1) := cwNat_sub_eq_succ_imp hdc
-      have hEq : (a + c) + (j + 1) = (a + c) + (k + 1) := by
-        calc (a + c) + (j + 1)
-            = a + (c + (j + 1)) := Nat.add_assoc _ _ _
-          _ = a + d := by rw [hd]
-          _ = c + b := h
-          _ = c + (a + (k + 1)) := by rw [hb]
-          _ = (c + a) + (k + 1) := (Nat.add_assoc _ _ _).symm
-          _ = (a + c) + (k + 1) := by rw [Nat.add_comm c a]
-      rw [Nat.succ.inj (cwNat_add_left_cancel hEq)]
 
-private theorem cwInt_toSub : ∀ a : Int, ∃ m n : Nat, a = Int.subNatNat m n
-  | Int.ofNat m => ⟨m, 0, (cwInt_subNatNat_zero m).symm⟩
-  | Int.negSucc n => ⟨0, n + 1, by unfold Int.subNatNat; rw [cwNat_zero_sub]; rfl⟩
 
-private theorem cwInt_neg_subNatNat (a b : Nat) :
-    -(Int.subNatNat a b) = Int.subNatNat b a := by
-  unfold Int.subNatNat
-  cases hba : b - a with
-  | zero =>
-    cases hab : a - b with
-    | zero => rfl
-    | succ k => rfl
-  | succ k =>
-    have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hba
-    have hab : a - b = 0 := cwNat_sub_eq_zero_of_le (by rw [hb]; exact Nat.le_add_right a (k + 1))
-    rw [hab]; rfl
 
 private theorem cwInt_ofNat_add_sub (m a b : Nat) :
     Int.ofNat m + Int.subNatNat a b = Int.subNatNat (m + a) b := by
   unfold Int.subNatNat
   cases hba : b - a with
   | zero =>
-    have hle : b ≤ a := cwNat_eq_of_sub_eq_zero hba
+    have hle : b ≤ a := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hba
     change Int.ofNat (m + (a - b)) = _
-    exact (cwInt_subNatNat_zero _).symm.trans (cwInt_subNatNat_eq_of_add_eq (by
-      rw [Nat.add_zero, Nat.add_assoc, cwNat_sub_add_cancel hle]))
+    exact (_root_.FieldLean.Core.shared_593_subNatNat_zero_right _).symm.trans ((fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
+      rw [Nat.add_zero, Nat.add_assoc, _root_.AxiomaticCircuits.nat_sub_add_cancel hle]))
   | succ k =>
     have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hba
     change Int.subNatNat m (k + 1) = Int.subNatNat (m + a) b
-    exact cwInt_subNatNat_eq_of_add_eq (by
+    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
       rw [hb, Nat.add_assoc m a (k + 1), Nat.add_comm a (k + 1), ← Nat.add_assoc m (k + 1) a])
 
 private theorem cwInt_negSucc_add_sub (m a b : Nat) :
@@ -2860,10 +2599,10 @@ private theorem cwInt_negSucc_add_sub (m a b : Nat) :
   unfold Int.subNatNat
   cases hba : b - a with
   | zero =>
-    have hle : b ≤ a := cwNat_eq_of_sub_eq_zero hba
+    have hle : b ≤ a := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hba
     change Int.subNatNat (a - b) (m + 1) = Int.subNatNat a ((m + 1) + b)
-    exact cwInt_subNatNat_eq_of_add_eq (by
-      rw [Nat.add_comm (m + 1) b, ← Nat.add_assoc, cwNat_sub_add_cancel hle, Nat.add_comm])
+    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
+      rw [Nat.add_comm (m + 1) b, ← Nat.add_assoc, _root_.AxiomaticCircuits.nat_sub_add_cancel hle, Nat.add_comm])
   | succ k =>
     have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hba
     change Int.negSucc (m + k + 1) = Int.subNatNat a ((m + 1) + b)
@@ -2873,153 +2612,22 @@ private theorem cwInt_negSucc_add_sub (m a b : Nat) :
             Nat.add_assoc m k 1]
       rw [hAdd]; rfl
     rw [hL]
-    exact cwInt_subNatNat_eq_of_add_eq (by
+    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
       rw [Nat.zero_add, hb, ← Nat.add_assoc (m + 1) a (k + 1), Nat.add_comm (m + 1) a,
           Nat.add_assoc a (m + 1) (k + 1)])
 
-private theorem cwInt_sub_add_sub (a b c d : Nat) :
-    Int.subNatNat a b + Int.subNatNat c d = Int.subNatNat (a + c) (b + d) := by
-  cases hba : b - a with
-  | zero =>
-    have hle : b ≤ a := cwNat_eq_of_sub_eq_zero hba
-    have hv : Int.subNatNat a b = Int.ofNat (a - b) := by unfold Int.subNatNat; rw [hba]
-    rw [hv, cwInt_ofNat_add_sub]
-    exact cwInt_subNatNat_eq_of_add_eq (by
-      rw [cwNat_swap_inner (a - b) c b d, cwNat_sub_add_cancel hle, Nat.add_assoc])
-  | succ k =>
-    have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hba
-    have hv : Int.subNatNat a b = Int.negSucc k := by unfold Int.subNatNat; rw [hba]
-    rw [hv, cwInt_negSucc_add_sub]
-    exact cwInt_subNatNat_eq_of_add_eq (by
-      rw [hb, Nat.add_assoc a (k + 1) d, Nat.add_comm (k + 1) d, ← Nat.add_assoc a d (k + 1)]
-      rw [Nat.add_comm a c, Nat.add_assoc c a (d + (k + 1)), ← Nat.add_assoc a d (k + 1)])
 
-private theorem cwInt_ofNat_mul_sub (m a b : Nat) :
-    Int.ofNat m * Int.subNatNat a b = Int.subNatNat (m * a) (m * b) := by
-  unfold Int.subNatNat
-  cases hab : b - a with
-  | zero =>
-    have hle : b ≤ a := cwNat_eq_of_sub_eq_zero hab
-    change Int.ofNat (m * (a - b)) = _
-    exact (cwInt_subNatNat_zero _).symm.trans
-      (cwInt_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, ← Nat.mul_add, cwNat_sub_add_cancel hle]))
-  | succ k =>
-    have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hab
-    change -(Int.ofNat (m * (k + 1))) = _
-    rw [cwInt_neg_ofNat_eq_sub]
-    exact cwInt_subNatNat_eq_of_add_eq (by rw [Nat.zero_add, hb, Nat.mul_add])
 
-private theorem cwInt_negSucc_mul_sub (m a b : Nat) :
-    Int.negSucc m * Int.subNatNat a b = Int.subNatNat ((m + 1) * b) ((m + 1) * a) := by
-  unfold Int.subNatNat
-  cases hab : b - a with
-  | zero =>
-    have hle : b ≤ a := cwNat_eq_of_sub_eq_zero hab
-    change -(Int.ofNat ((m + 1) * (a - b))) = _
-    rw [cwInt_neg_ofNat_eq_sub]
-    exact cwInt_subNatNat_eq_of_add_eq (by
-      rw [Nat.zero_add, ← Nat.mul_add, Nat.add_comm b (a - b), cwNat_sub_add_cancel hle])
-  | succ k =>
-    have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hab
-    change Int.ofNat ((m + 1) * (k + 1)) = _
-    exact (cwInt_subNatNat_zero _).symm.trans
-      (cwInt_subNatNat_eq_of_add_eq (by
-        rw [Nat.add_zero, hb, Nat.mul_add (m + 1) a (k + 1),
-            Nat.add_comm ((m + 1) * a) ((m + 1) * (k + 1))]
-        exact (Nat.add_zero _).symm))
 
-private theorem cwInt_sub_mul_sub (a b c d : Nat) :
-    Int.subNatNat a b * Int.subNatNat c d = Int.subNatNat (a * c + b * d) (a * d + b * c) := by
-  cases hab : b - a with
-  | zero =>
-    have hle : b ≤ a := cwNat_eq_of_sub_eq_zero hab
-    have hval : Int.subNatNat a b = Int.ofNat (a - b) := by unfold Int.subNatNat; rw [hab]
-    rw [hval, cwInt_ofNat_mul_sub]
-    exact cwInt_subNatNat_eq_of_add_eq (by
-      calc (a - b) * c + (a * d + b * c)
-          = ((a - b) * c + b * c) + a * d := by rw [Nat.add_comm (a * d) (b * c), ← Nat.add_assoc]
-        _ = ((a - b) + b) * c + a * d := by rw [← cwNat_add_mul]
-        _ = a * c + a * d := by rw [cwNat_sub_add_cancel hle]
-        _ = a * c + ((a - b) + b) * d := by rw [cwNat_sub_add_cancel hle]
-        _ = a * c + ((a - b) * d + b * d) := by rw [cwNat_add_mul]
-        _ = (a * c + b * d) + (a - b) * d := by rw [Nat.add_comm ((a - b) * d) (b * d), ← Nat.add_assoc])
-  | succ k =>
-    have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hab
-    have hval : Int.subNatNat a b = Int.negSucc k := by unfold Int.subNatNat; rw [hab]
-    rw [hval, cwInt_negSucc_mul_sub]
-    exact cwInt_subNatNat_eq_of_add_eq (by
-      rw [hb, cwNat_add_mul a (k + 1) c, cwNat_add_mul a (k + 1) d]
-      rw [Nat.add_comm (a * c) ((k + 1) * c), ← Nat.add_assoc (a * d) ((k + 1) * c) (a * c),
-          Nat.add_comm ((k + 1) * d) ((a * d + (k + 1) * c) + a * c)]
-      rw [Nat.add_assoc (a * d) ((k + 1) * c) (a * c), Nat.add_comm ((k + 1) * c) (a * c),
-          ← Nat.add_assoc (a * d) (a * c) ((k + 1) * c), Nat.add_comm (a * d) (a * c),
-          Nat.add_assoc (a * c + a * d) ((k + 1) * c) ((k + 1) * d),
-          Nat.add_comm ((k + 1) * c) ((k + 1) * d),
-          ← Nat.add_assoc (a * c + a * d) ((k + 1) * d) ((k + 1) * c),
-          Nat.add_assoc (a * c) (a * d) ((k + 1) * d)])
 
-private theorem cwInt_add_assoc (a b c : Int) : (a + b) + c = a + (b + c) := by
-  rcases cwInt_toSub a with ⟨a1, a2, rfl⟩
-  rcases cwInt_toSub b with ⟨b1, b2, rfl⟩
-  rcases cwInt_toSub c with ⟨c1, c2, rfl⟩
-  rw [cwInt_sub_add_sub, cwInt_sub_add_sub, cwInt_sub_add_sub, cwInt_sub_add_sub,
-      Nat.add_assoc, Nat.add_assoc]
 
-private theorem cwInt_zero_add (a : Int) : (0 : Int) + a = a := by
-  have hc : (0 : Int) + a = a + 0 := by
-    rcases cwInt_toSub 0 with ⟨a1, a2, h1⟩
-    rcases cwInt_toSub a with ⟨b1, b2, h2⟩
-    rw [h1, h2, cwInt_sub_add_sub, cwInt_sub_add_sub, Nat.add_comm a1 b1, Nat.add_comm a2 b2]
-  exact hc.trans (Int.add_zero a)
 
-private theorem cwInt_add_left_neg (a : Int) : (-a) + a = 0 := by
-  rcases cwInt_toSub a with ⟨a1, a2, rfl⟩
-  rw [cwInt_neg_subNatNat, cwInt_sub_add_sub]
-  change Int.subNatNat (a2 + a1) (a1 + a2) = Int.subNatNat 0 0
-  exact cwInt_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, Nat.zero_add, Nat.add_comm])
 
-private theorem cwInt_add_right_neg (a : Int) : a + (-a) = 0 := by
-  rcases cwInt_toSub a with ⟨a1, a2, rfl⟩
-  rw [cwInt_neg_subNatNat, cwInt_sub_add_sub]
-  change Int.subNatNat (a1 + a2) (a2 + a1) = Int.subNatNat 0 0
-  exact cwInt_subNatNat_eq_of_add_eq (by rw [Nat.add_zero, Nat.zero_add, Nat.add_comm])
 
-private theorem cwInt_mul_comm (a b : Int) : a * b = b * a := by
-  rcases cwInt_toSub a with ⟨a1, a2, rfl⟩
-  rcases cwInt_toSub b with ⟨b1, b2, rfl⟩
-  rw [cwInt_sub_mul_sub, cwInt_sub_mul_sub]
-  apply cwInt_subNatNat_eq_of_add_eq
-  rw [Nat.mul_comm a1 b1, Nat.mul_comm a2 b2, Nat.mul_comm a1 b2, Nat.mul_comm a2 b1,
-      Nat.add_comm (b2 * a1) (b1 * a2)]
 
-private theorem cwInt_mul_one (a : Int) : a * (1 : Int) = a := by
-  rw [cwInt_mul_comm]; exact Int.one_mul a
 
-private theorem cwInt_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := by
-  rcases cwInt_toSub a with ⟨a1, a2, rfl⟩
-  rcases cwInt_toSub b with ⟨b1, b2, rfl⟩
-  rcases cwInt_toSub c with ⟨c1, c2, rfl⟩
-  rw [cwInt_sub_add_sub, cwInt_sub_mul_sub, cwInt_sub_mul_sub, cwInt_sub_mul_sub,
-      cwInt_sub_add_sub, Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_add]
-  exact congr (congrArg Int.subNatNat (cwNat_swap_inner _ _ _ _)) (cwNat_swap_inner _ _ _ _)
 
-private theorem cwInt_mul_assoc (a b c : Int) : (a * b) * c = a * (b * c) := by
-  rcases cwInt_toSub a with ⟨a1, a2, rfl⟩
-  rcases cwInt_toSub b with ⟨b1, b2, rfl⟩
-  rcases cwInt_toSub c with ⟨c1, c2, rfl⟩
-  rw [cwInt_sub_mul_sub, cwInt_sub_mul_sub, cwInt_sub_mul_sub, cwInt_sub_mul_sub]
-  apply cwInt_subNatNat_eq_of_add_eq
-  rw [cwNat_add_mul, cwNat_add_mul, cwNat_add_mul, cwNat_add_mul,
-      Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_add,
-      cwNat_mul_assoc, cwNat_mul_assoc, cwNat_mul_assoc, cwNat_mul_assoc,
-      cwNat_mul_assoc, cwNat_mul_assoc, cwNat_mul_assoc, cwNat_mul_assoc]
-  rw [cwNat_swap_inner (a1 * (b1 * c1)) (a2 * (b2 * c1)) (a1 * (b2 * c2)) (a2 * (b1 * c2))]
-  rw [cwNat_swap_inner (a1 * (b1 * c2)) (a2 * (b2 * c2)) (a1 * (b2 * c1)) (a2 * (b1 * c1))]
-  rw [Nat.add_comm (a2 * (b2 * c1)) (a2 * (b1 * c2)),
-      Nat.add_comm (a2 * (b1 * c1)) (a2 * (b2 * c2))]
 
-private theorem cwInt_add_mul (a b c : Int) : (a + b) * c = a * c + b * c := by
-  rw [cwInt_mul_comm (a + b) c, cwInt_mul_add c a b, cwInt_mul_comm c a, cwInt_mul_comm c b]
 
 def cwIntCommRingCore : m177_CommRingCore Int where
   zero           := 0
@@ -3029,95 +2637,30 @@ def cwIntCommRingCore : m177_CommRingCore Int where
   sub            := Int.sub
   mul            := Int.mul
   sub_def        := fun a b => @Int.sub_eq_add_neg a b
-  add_assoc      := cwInt_add_assoc
+  add_assoc      := _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc
   add_comm       := fun a b => by
-    rcases cwInt_toSub a with ⟨a1, a2, rfl⟩
-    rcases cwInt_toSub b with ⟨b1, b2, rfl⟩
+    rcases _root_.AxiomaticCircuits.shared_578_i_toSub a with ⟨a1, a2, rfl⟩
+    rcases _root_.AxiomaticCircuits.shared_578_i_toSub b with ⟨b1, b2, rfl⟩
     change Int.subNatNat a1 a2 + Int.subNatNat b1 b2 = Int.subNatNat b1 b2 + Int.subNatNat a1 a2
-    rw [cwInt_sub_add_sub, cwInt_sub_add_sub, Nat.add_comm a1 b1, Nat.add_comm a2 b2]
-  zero_add       := cwInt_zero_add
+    rw [_root_.FieldLean.Core.uInt_subNatNat_add, _root_.FieldLean.Core.uInt_subNatNat_add, Nat.add_comm a1 b1, Nat.add_comm a2 b2]
+  zero_add       := _root_.AxiomaticCircuits.shared_149_i_zero_add
   add_zero       := Int.add_zero
-  neg_add_cancel := cwInt_add_left_neg
-  add_neg_cancel := cwInt_add_right_neg
-  mul_assoc      := cwInt_mul_assoc
-  mul_comm       := cwInt_mul_comm
+  neg_add_cancel := _root_.AxiomaticCircuits.shared_723_i_add_left_neg
+  add_neg_cancel := _root_.AxiomaticCircuits.shared_881_i_add_right_neg
+  mul_assoc      := _root_.AxiomaticCircuits.shared_880_cwInt_mul_assoc
+  mul_comm       := _root_.AxiomaticCircuits.shared_329_i_mul_comm
   one_mul        := Int.one_mul
-  mul_one        := cwInt_mul_one
-  left_distrib   := cwInt_mul_add
-  right_distrib  := cwInt_add_mul
+  mul_one        := _root_.AxiomaticCircuits.shared_81_ct_int_mul_one
+  left_distrib   := _root_.AxiomaticCircuits.shared_353_cwInt_mul_add
+  right_distrib  := _root_.FieldLean.Core.uInt_add_mul
 
-private theorem ckh_cr_mul_zero {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.mul a CR.zero = CR.zero := by
-  have h : CR.add (CR.mul a CR.zero) (CR.mul a CR.zero) = CR.add (CR.mul a CR.zero) CR.zero := by
-    calc CR.add (CR.mul a CR.zero) (CR.mul a CR.zero)
-        = CR.mul a (CR.add CR.zero CR.zero) := (CR.left_distrib a CR.zero CR.zero).symm
-      _ = CR.mul a CR.zero := by rw [CR.zero_add]
-      _ = CR.add (CR.mul a CR.zero) CR.zero := (CR.add_zero _).symm
-  calc CR.mul a CR.zero
-      = CR.add (CR.neg (CR.mul a CR.zero)) (CR.add (CR.mul a CR.zero) (CR.mul a CR.zero)) := by
-          rw [← CR.add_assoc, CR.neg_add_cancel, CR.zero_add]
-    _ = CR.add (CR.neg (CR.mul a CR.zero)) (CR.add (CR.mul a CR.zero) CR.zero) := by rw [h]
-    _ = CR.zero := by rw [← CR.add_assoc, CR.neg_add_cancel, CR.zero_add]
 
-private theorem ckh_cr_mul_neg {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := by
-  have hSum : CR.add (CR.mul a (CR.neg b)) (CR.mul a b) = CR.zero := by
-    rw [← CR.left_distrib, CR.neg_add_cancel, ckh_cr_mul_zero]
-  calc CR.mul a (CR.neg b)
-      = CR.add (CR.mul a (CR.neg b)) CR.zero := (CR.add_zero _).symm
-    _ = CR.add (CR.mul a (CR.neg b)) (CR.add (CR.mul a b) (CR.neg (CR.mul a b))) := by
-          rw [CR.add_neg_cancel]
-    _ = CR.add (CR.add (CR.mul a (CR.neg b)) (CR.mul a b)) (CR.neg (CR.mul a b)) :=
-          (CR.add_assoc _ _ _).symm
-    _ = CR.neg (CR.mul a b) := by rw [hSum, CR.zero_add]
 
-private theorem ckh_cr_neg_zero {R : Type u} (CR : m177_CommRingCore R) :
-    CR.neg CR.zero = CR.zero := by
-  have h := CR.neg_add_cancel CR.zero
-  rw [CR.add_zero] at h
-  exact h
 
-private theorem ckh_cr_neg_neg {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.neg (CR.neg a) = a := by
-  calc CR.neg (CR.neg a)
-      = CR.add (CR.neg (CR.neg a)) CR.zero := (CR.add_zero _).symm
-    _ = CR.add (CR.neg (CR.neg a)) (CR.add (CR.neg a) a) := by rw [CR.neg_add_cancel]
-    _ = CR.add (CR.add (CR.neg (CR.neg a)) (CR.neg a)) a := (CR.add_assoc _ _ _).symm
-    _ = a := by rw [CR.neg_add_cancel, CR.zero_add]
 
-private theorem ckh_cr_neg_add {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.neg (CR.add a b) = CR.add (CR.neg a) (CR.neg b) := by
-  have hSum : CR.add (CR.add (CR.neg a) (CR.neg b)) (CR.add a b) = CR.zero := by
-    calc CR.add (CR.add (CR.neg a) (CR.neg b)) (CR.add a b)
-        = CR.add (CR.neg a) (CR.add (CR.neg b) (CR.add a b)) := CR.add_assoc _ _ _
-      _ = CR.add (CR.neg a) (CR.add (CR.neg b) (CR.add b a)) := by rw [CR.add_comm a b]
-      _ = CR.add (CR.neg a) (CR.add (CR.add (CR.neg b) b) a) := by rw [← CR.add_assoc (CR.neg b)]
-      _ = CR.add (CR.neg a) a := by rw [CR.neg_add_cancel, CR.zero_add]
-      _ = CR.zero := CR.neg_add_cancel a
-  calc CR.neg (CR.add a b)
-      = CR.add CR.zero (CR.neg (CR.add a b)) := (CR.zero_add _).symm
-    _ = CR.add (CR.add (CR.add (CR.neg a) (CR.neg b)) (CR.add a b)) (CR.neg (CR.add a b)) := by
-          rw [← hSum]
-    _ = CR.add (CR.add (CR.neg a) (CR.neg b)) (CR.add (CR.add a b) (CR.neg (CR.add a b))) :=
-          CR.add_assoc _ _ _
-    _ = CR.add (CR.neg a) (CR.neg b) := by rw [CR.add_neg_cancel, CR.add_zero]
 
-private theorem ckh_cr_add_add_comm {R : Type u} (CR : m177_CommRingCore R) (a b c d : R) :
-    CR.add (CR.add a b) (CR.add c d) = CR.add (CR.add a c) (CR.add b d) := by
-  calc CR.add (CR.add a b) (CR.add c d)
-      = CR.add a (CR.add b (CR.add c d)) := CR.add_assoc _ _ _
-    _ = CR.add a (CR.add (CR.add b c) d) := by rw [← CR.add_assoc b c d]
-    _ = CR.add a (CR.add (CR.add c b) d) := by rw [CR.add_comm b c]
-    _ = CR.add a (CR.add c (CR.add b d)) := by rw [CR.add_assoc c b d]
-    _ = CR.add (CR.add a c) (CR.add b d) := (CR.add_assoc _ _ _).symm
 
-private theorem ckh_cr_sub_add_sub_comm {R : Type u} (CR : m177_CommRingCore R) (a b c d : R) :
-    CR.add (CR.sub a b) (CR.sub c d) = CR.sub (CR.add a c) (CR.add b d) := by
-  rw [CR.sub_def a b, CR.sub_def c d, CR.sub_def, ckh_cr_neg_add, ckh_cr_add_add_comm]
 
-private theorem ckh_cr_mul_sub {R : Type u} (CR : m177_CommRingCore R) (a b c : R) :
-    CR.mul a (CR.sub b c) = CR.sub (CR.mul a b) (CR.mul a c) := by
-  rw [CR.sub_def b c, CR.left_distrib, ckh_cr_mul_neg, ← CR.sub_def]
 
 def rp2RingCwChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChainComplex CR where
   dim := rp2Dim
@@ -3132,13 +2675,13 @@ def rp2RingCwChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChainCom
       { congr := fun _ _ => rfl
         map_zero := fun _ => rfl
         map_add := fun _ _ _ => (CR.add_zero CR.zero).symm
-        map_neg := fun _ _ => (ckh_cr_neg_zero CR).symm
-        map_smul := fun c _ _ => (ckh_cr_mul_zero CR c).symm }
+        map_neg := fun _ _ => (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero CR).symm
+        map_smul := fun c _ _ => (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR c).symm }
     | 1 =>
       { congr := fun h _ => by dsimp only; rw [h ⟨0, Nat.succ_pos 0⟩]
-        map_zero := fun _ => ckh_cr_mul_zero CR _
+        map_zero := fun _ => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR _
         map_add := fun x y _ => CR.left_distrib _ (x ⟨0, Nat.succ_pos 0⟩) (y ⟨0, Nat.succ_pos 0⟩)
-        map_neg := fun x _ => ckh_cr_mul_neg CR _ (x ⟨0, Nat.succ_pos 0⟩)
+        map_neg := fun x _ => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR _ (x ⟨0, Nat.succ_pos 0⟩)
         map_smul := fun c x _ => by
           dsimp only [ringVecSmul]
           rw [← CR.mul_assoc, CR.mul_comm (CR.add CR.one CR.one) c, CR.mul_assoc] }
@@ -3146,12 +2689,12 @@ def rp2RingCwChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChainCom
       { congr := fun _ _ => rfl
         map_zero := fun _ => rfl
         map_add := fun _ _ _ => (CR.add_zero CR.zero).symm
-        map_neg := fun _ _ => (ckh_cr_neg_zero CR).symm
-        map_smul := fun c _ _ => (ckh_cr_mul_zero CR c).symm }
+        map_neg := fun _ _ => (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero CR).symm
+        map_smul := fun c _ _ => (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR c).symm }
   d_sq_zero := fun k _ _ =>
     match k with
     | 0 => rfl
-    | 1 => ckh_cr_mul_zero CR _
+    | 1 => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR _
     | _ + 2 => rfl
 
 def rp2RingSubdivChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChainComplex CR where
@@ -3172,27 +2715,27 @@ def rp2RingSubdivChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChai
           rw [h ⟨0, Nat.succ_pos 1⟩, h ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩]
         map_zero := fun i => by
           dsimp only [ringVecZero]
-          cases (i.val == 0) <;> exact ckh_cr_sub_self CR CR.zero
+          cases (i.val == 0) <;> exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR CR.zero
         map_add := fun x y i => by
           dsimp only [ringVecAdd]
-          cases (i.val == 0) <;> exact (ckh_cr_sub_add_sub_comm CR _ _ _ _).symm
+          cases (i.val == 0) <;> exact (_root_.AxiomaticCircuits.lift01_ring_sub_add_sub_comm CR _ _ _ _).symm
         map_neg := fun x i => by
           dsimp only [ringVecNeg]
           cases (i.val == 0)
           · change CR.sub (CR.neg (x ⟨0, Nat.succ_pos 1⟩)) (CR.neg (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)) =
               CR.neg (CR.sub (x ⟨0, Nat.succ_pos 1⟩) (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩))
-            rw [CR.sub_def, CR.sub_def, ckh_cr_neg_add, ckh_cr_neg_neg]
+            rw [CR.sub_def, CR.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
           · change CR.sub (CR.neg (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)) (CR.neg (x ⟨0, Nat.succ_pos 1⟩)) =
               CR.neg (CR.sub (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) (x ⟨0, Nat.succ_pos 1⟩))
-            rw [CR.sub_def, CR.sub_def, ckh_cr_neg_add, ckh_cr_neg_neg]
+            rw [CR.sub_def, CR.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
         map_smul := fun c x i => by
           dsimp only [ringVecSmul]
-          cases (i.val == 0) <;> exact (ckh_cr_mul_sub CR c _ _).symm }
+          cases (i.val == 0) <;> exact (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub CR c _ _).symm }
     | 1 =>
       { congr := fun h _ => by dsimp only; rw [h ⟨0, Nat.succ_pos 0⟩]
-        map_zero := fun _ => ckh_cr_mul_zero CR _
+        map_zero := fun _ => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR _
         map_add := fun x y _ => CR.left_distrib _ (x ⟨0, Nat.succ_pos 0⟩) (y ⟨0, Nat.succ_pos 0⟩)
-        map_neg := fun x _ => ckh_cr_mul_neg CR _ (x ⟨0, Nat.succ_pos 0⟩)
+        map_neg := fun x _ => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR _ (x ⟨0, Nat.succ_pos 0⟩)
         map_smul := fun c x _ => by
           dsimp only [ringVecSmul]
           rw [← CR.mul_assoc, CR.mul_comm (CR.add CR.one CR.one) c, CR.mul_assoc] }
@@ -3200,12 +2743,12 @@ def rp2RingSubdivChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChai
       { congr := fun _ _ => rfl
         map_zero := fun _ => rfl
         map_add := fun _ _ _ => (CR.add_zero CR.zero).symm
-        map_neg := fun _ _ => (ckh_cr_neg_zero CR).symm
-        map_smul := fun c _ _ => (ckh_cr_mul_zero CR c).symm }
+        map_neg := fun _ _ => (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero CR).symm
+        map_smul := fun c _ _ => (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR c).symm }
   d_sq_zero := fun k _ i =>
     match k with
-    | 0 => by dsimp only; cases (i.val == 0) <;> exact ckh_cr_sub_self CR _
-    | 1 => ckh_cr_mul_zero CR _
+    | 0 => by dsimp only; cases (i.val == 0) <;> exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR _
+    | 1 => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR _
     | _ + 2 => rfl
 
 def rp2RingSubdivMap {R : Type u} (CR : m177_CommRingCore R) :
@@ -3229,12 +2772,12 @@ def rp2RingSubdivMap {R : Type u} (CR : m177_CommRingCore R) :
         map_neg := fun _ i => by
           dsimp only [ringVecNeg]
           cases (i.val == 0)
-          · exact (ckh_cr_neg_zero CR).symm
+          · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero CR).symm
           · rfl
         map_smul := fun c _ i => by
           dsimp only [ringVecSmul]
           cases (i.val == 0)
-          · exact (ckh_cr_mul_zero CR c).symm
+          · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR c).symm
           · rfl }
     | 1 =>
       { congr := fun h _ => h ⟨0, Nat.succ_pos 0⟩
@@ -3258,7 +2801,7 @@ def rp2RingSubdivMap {R : Type u} (CR : m177_CommRingCore R) :
     match k with
     | 0 => by
       dsimp only [rp2RingCwChainComplex, rp2RingSubdivChainComplex]
-      cases (i.val == 0) <;> exact (ckh_cr_sub_self CR (x ⟨0, Nat.succ_pos 0⟩)).symm
+      cases (i.val == 0) <;> exact (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR (x ⟨0, Nat.succ_pos 0⟩)).symm
     | 1 => rfl
     | 2 => rfl
     | _ + 3 => nomatch i
@@ -3278,8 +2821,8 @@ def rp2RingCollapseMap {R : Type u} (CR : m177_CommRingCore R) :
           dsimp only
           rw [h ⟨0, Nat.succ_pos 1⟩, h ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩]
         map_zero := fun _ => CR.add_zero CR.zero
-        map_add := fun _ _ _ => ckh_cr_add_add_comm CR _ _ _ _
-        map_neg := fun _ _ => (ckh_cr_neg_add CR _ _).symm
+        map_add := fun _ _ _ => _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm CR _ _ _ _
+        map_neg := fun _ _ => (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add CR _ _).symm
         map_smul := fun c _ _ => (CR.left_distrib c _ _).symm }
     | 1 =>
       { congr := fun h _ => h ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩
@@ -3305,7 +2848,7 @@ def rp2RingCollapseMap {R : Type u} (CR : m177_CommRingCore R) :
       dsimp only [rp2RingCwChainComplex, rp2RingSubdivChainComplex]
       change CR.add (CR.sub (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) (x ⟨0, Nat.succ_pos 1⟩))
                (CR.sub (x ⟨0, Nat.succ_pos 1⟩) (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)) = CR.zero
-      rw [ckh_cr_sub_add_sub, ckh_cr_sub_self]
+      rw [_root_.AxiomaticCircuits.lift01_ring_sub_add_sub_cancel, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self]
     | 1 => rfl
     | 2 => rfl
     | _ + 3 => nomatch i
@@ -3323,7 +2866,7 @@ def rp2RingLeftHomotopy {R : Type u} (CR : m177_CommRingCore R) :
       | inr hpos => exact False.elim (Nat.not_le_of_gt i.isLt (Nat.succ_le_of_lt hpos)))
     rw [hi0]
     change CR.sub (CR.add (x ⟨0, Nat.succ_pos 0⟩) CR.zero) (x ⟨0, Nat.succ_pos 0⟩) = CR.zero
-    rw [CR.add_zero, ckh_cr_sub_self]
+    rw [CR.add_zero, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self]
   htpy_succ := fun k x i =>
     match k with
     | 0 => by
@@ -3334,7 +2877,7 @@ def rp2RingLeftHomotopy {R : Type u} (CR : m177_CommRingCore R) :
       rw [hi0]
       change CR.sub (x ⟨0, Nat.succ_pos 0⟩) (x ⟨0, Nat.succ_pos 0⟩) =
         CR.add (CR.mul (CR.add CR.one CR.one) CR.zero) CR.zero
-      rw [ckh_cr_sub_self, ckh_cr_mul_zero, CR.add_zero]
+      rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, CR.add_zero]
     | 1 => by
       have hi0 : i = ⟨0, Nat.succ_pos 0⟩ := fin_eq_of_val_eq (by
         cases Nat.eq_zero_or_pos i.val with
@@ -3342,7 +2885,7 @@ def rp2RingLeftHomotopy {R : Type u} (CR : m177_CommRingCore R) :
         | inr hpos => exact False.elim (Nat.not_le_of_gt i.isLt (Nat.succ_le_of_lt hpos)))
       rw [hi0]
       change CR.sub (x ⟨0, Nat.succ_pos 0⟩) (x ⟨0, Nat.succ_pos 0⟩) = CR.add CR.zero CR.zero
-      rw [ckh_cr_sub_self, CR.add_zero]
+      rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, CR.add_zero]
     | _ + 2 => nomatch i
 
 def rp2RingRightHomotopy {R : Type u} (CR : m177_CommRingCore R) :
@@ -3363,7 +2906,7 @@ def rp2RingRightHomotopy {R : Type u} (CR : m177_CommRingCore R) :
       dsimp only [ringVecZero]
       cases (j.val == 0)
       · rfl
-      · exact ckh_cr_neg_zero CR
+      · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero CR
     | _ + 1 => fun _ => rfl
   htpy_zero := fun a =>
     fin2_cases
@@ -3372,11 +2915,11 @@ def rp2RingRightHomotopy {R : Type u} (CR : m177_CommRingCore R) :
                  (a ⟨0, Nat.succ_pos 1⟩) =
                CR.sub CR.zero (CR.neg (a ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩))
         rw [CR.sub_def, CR.add_comm (a ⟨0, Nat.succ_pos 1⟩), CR.add_assoc, CR.add_neg_cancel,
-            CR.add_zero, CR.sub_def, CR.zero_add, ckh_cr_neg_neg])
+            CR.add_zero, CR.sub_def, CR.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg])
       (by
         change CR.sub CR.zero (a ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) =
                CR.sub (CR.neg (a ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)) CR.zero
-        rw [CR.sub_def, CR.zero_add, CR.sub_def, ckh_cr_neg_zero, CR.add_zero])
+        rw [CR.sub_def, CR.zero_add, CR.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, CR.add_zero])
   htpy_succ := fun k x =>
     match k with
     | 0 =>
@@ -3385,12 +2928,12 @@ def rp2RingRightHomotopy {R : Type u} (CR : m177_CommRingCore R) :
           change CR.sub (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) (x ⟨0, Nat.succ_pos 1⟩) =
                  CR.add (CR.mul (CR.add CR.one CR.one) CR.zero)
                    (CR.neg (CR.sub (x ⟨0, Nat.succ_pos 1⟩) (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)))
-          rw [ckh_cr_mul_zero, CR.zero_add, ckh_cr_neg_sub])
+          rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, CR.zero_add, ckh_cr_neg_sub])
         (by
           change CR.sub (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)
                    (x ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) =
                  CR.add (CR.mul (CR.add CR.one CR.one) CR.zero) CR.zero
-          rw [ckh_cr_sub_self, ckh_cr_mul_zero, CR.add_zero])
+          rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, CR.add_zero])
     | 1 => fun i => by
       have hi0 : i = ⟨0, Nat.succ_pos 0⟩ := fin_eq_of_val_eq (by
         cases Nat.eq_zero_or_pos i.val with
@@ -3398,7 +2941,7 @@ def rp2RingRightHomotopy {R : Type u} (CR : m177_CommRingCore R) :
         | inr hpos => exact False.elim (Nat.not_le_of_gt i.isLt (Nat.succ_le_of_lt hpos)))
       rw [hi0]
       change CR.sub (x ⟨0, Nat.succ_pos 0⟩) (x ⟨0, Nat.succ_pos 0⟩) = CR.add CR.zero CR.zero
-      rw [ckh_cr_sub_self, CR.add_zero]
+      rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, CR.add_zero]
     | _ + 2 => fun i => nomatch i
 
 def rp2RingSubdivHomotopyEquiv {R : Type u} (CR : m177_CommRingCore R) :
@@ -3493,21 +3036,21 @@ theorem rp2SubdividedTower_int_torsion_and_h0_verified :
       have hSum : (z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩) +
                   (z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩ - z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) = 0 := by
         rw [h0, h1]
-        have he := ckh_cr_sub_add_sub CR (b ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)
+        have he := _root_.AxiomaticCircuits.lift01_ring_sub_add_sub_cancel CR (b ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)
           (b ⟨0, Nat.succ_pos 1⟩) (b ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)
-        rw [ckh_cr_sub_self] at he
+        rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self] at he
         exact he
       have hSub0 : (z1 ⟨0, Nat.succ_pos 1⟩ + z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) -
                    (z2 ⟨0, Nat.succ_pos 1⟩ + z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) = 0 := by
-        have he := ckh_cr_sub_add_sub_comm CR (z1 ⟨0, Nat.succ_pos 1⟩) (z2 ⟨0, Nat.succ_pos 1⟩)
+        have he := _root_.AxiomaticCircuits.lift01_ring_sub_add_sub_comm CR (z1 ⟨0, Nat.succ_pos 1⟩) (z2 ⟨0, Nat.succ_pos 1⟩)
           (z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) (z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)
         exact he.symm.trans hSum
       have hSubEq : ∀ a b : Int, a - b = 0 → a = b := fun a b hab =>
-        calc a = a + ((-b) + b) := by rw [cwInt_add_left_neg, Int.add_zero]
-          _ = (a + (-b)) + b := (cwInt_add_assoc a (-b) b).symm
+        calc a = a + ((-b) + b) := by rw [_root_.AxiomaticCircuits.shared_723_i_add_left_neg, Int.add_zero]
+          _ = (a + (-b)) + b := (_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc a (-b) b).symm
           _ = (a - b) + b := by rw [← @Int.sub_eq_add_neg a b]
           _ = 0 + b := by rw [hab]
-          _ = b := cwInt_zero_add b
+          _ = b := _root_.AxiomaticCircuits.shared_149_i_zero_add b
       exact hSubEq _ _ hSub0
     · intro hSum
       refine ⟨fun j => if j.val == 0 then 0 else z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩, ?_⟩
@@ -3522,18 +3065,18 @@ theorem rp2SubdividedTower_int_torsion_and_h0_verified :
             0 - (z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩)
           have hSub0 : (z1 ⟨0, Nat.succ_pos 1⟩ + z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) -
                        (z2 ⟨0, Nat.succ_pos 1⟩ + z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) = 0 := by
-            rw [hSum]; exact ckh_cr_sub_self CR _
+            rw [hSum]; exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR _
           have hAdd0 : (z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩) +
                        (z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩ - z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩) = 0 :=
-            (ckh_cr_sub_add_sub_comm CR _ _ _ _).trans hSub0
-          rw [@Int.sub_eq_add_neg 0, cwInt_zero_add]
+            (_root_.AxiomaticCircuits.lift01_ring_sub_add_sub_comm CR _ _ _ _).trans hSub0
+          rw [@Int.sub_eq_add_neg 0, _root_.AxiomaticCircuits.shared_149_i_zero_add]
           have hEq : z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩ - z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩ =
               -(z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩) := by
             calc z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩ - z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩
                 = (-(z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩)) +
                   ((z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩) +
                    (z1 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩ - z2 ⟨1, Nat.succ_lt_succ (Nat.succ_pos 0)⟩)) := by
-                    rw [← cwInt_add_assoc, cwInt_add_left_neg, cwInt_zero_add]
+                    rw [← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_149_i_zero_add]
               _ = -(z1 ⟨0, Nat.succ_pos 1⟩ - z2 ⟨0, Nat.succ_pos 1⟩) := by
                     rw [hAdd0, Int.add_zero]
           exact hEq)
@@ -3633,9 +3176,7 @@ def finAll : (k : Nat) → (Fin k → Bool) → Bool
   | k + 1, p => finAll k (fun i => p (castSuccFin i)) && p (lastFin k)
 
 /-- Count of indices `i : Fin k` with `p i = true`. -/
-def finCountBool : (k : Nat) → (Fin k → Bool) → Nat
-  | 0, _ => 0
-  | k + 1, p => finCountBool k (fun i => p (castSuccFin i)) + (if p (lastFin k) then 1 else 0)
+abbrev finCountBool : (k : Nat) → (Fin k → Bool) → Nat := maskEdgeCount
 
 private theorem finAny_true_iff :
     ∀ (k : Nat) (p : Fin k → Bool), finAny k p = true ↔ ∃ i : Fin k, p i = true
@@ -3687,10 +3228,10 @@ private theorem finAll_true_iff :
       rfl
 
 private theorem finCountBool_le_len :
-    ∀ (k : Nat) (p : Fin k → Bool), finCountBool k p ≤ k
+    ∀ (k : Nat) (p : Fin k → Bool), maskEdgeCount k p ≤ k
   | 0, _ => Nat.le_refl 0
   | k + 1, p => by
-    unfold finCountBool
+    unfold maskEdgeCount
     have ih := finCountBool_le_len k (fun i => p (castSuccFin i))
     cases p (lastFin k)
     · exact Nat.le_trans ih (Nat.le_succ k)
@@ -3699,10 +3240,10 @@ private theorem finCountBool_le_len :
 private theorem finCountBool_mono :
     ∀ (k : Nat) {p q : Fin k → Bool},
       (∀ i : Fin k, p i = true → q i = true) →
-      finCountBool k p ≤ finCountBool k q
+      maskEdgeCount k p ≤ maskEdgeCount k q
   | 0, _, _, _ => Nat.le_refl 0
   | k + 1, p, q, h => by
-    unfold finCountBool
+    unfold maskEdgeCount
     have ih := finCountBool_mono k (fun i => h (castSuccFin i))
     have hLast := h (lastFin k)
     cases hp : p (lastFin k) with
@@ -3718,14 +3259,14 @@ private theorem finCountBool_lt_of_strict :
     ∀ (k : Nat) {p q : Fin k → Bool},
       (∀ i : Fin k, p i = true → q i = true) →
       (∃ i : Fin k, p i = false ∧ q i = true) →
-      finCountBool k p < finCountBool k q
+      maskEdgeCount k p < maskEdgeCount k q
   | 0, _, _, _, ⟨i, _⟩ => nomatch i
   | k + 1, p, q, hMono, ⟨i, hpf, hqt⟩ => by
-    unfold finCountBool
+    unfold maskEdgeCount
     have ihMono := finCountBool_mono k (fun j => hMono (castSuccFin j))
     rcases lt_or_eq_of_lt_succ i.isLt with hlt | heq
-    · have ihLt : finCountBool k (fun j => p (castSuccFin j)) <
-          finCountBool k (fun j => q (castSuccFin j)) :=
+    · have ihLt : maskEdgeCount k (fun j => p (castSuccFin j)) <
+          maskEdgeCount k (fun j => q (castSuccFin j)) :=
         finCountBool_lt_of_strict k (fun j => hMono (castSuccFin j))
           ⟨⟨i.val, hlt⟩, by
             have he : castSuccFin (⟨i.val, hlt⟩ : Fin k) = i := fin_eq_of_val_eq rfl
@@ -3746,7 +3287,7 @@ private theorem finCountBool_lt_of_strict :
 private theorem finCountBool_eq_imp_same :
     ∀ (k : Nat) {p q : Fin k → Bool},
       (∀ i : Fin k, p i = true → q i = true) →
-      finCountBool k p = finCountBool k q →
+      maskEdgeCount k p = maskEdgeCount k q →
       ∀ i : Fin k, q i = true → p i = true
   | 0, _, _, _, _, i, _ => nomatch i
   | k + 1, p, q, hMono, hEq, i, hqi => by
@@ -3757,13 +3298,6 @@ private theorem finCountBool_eq_imp_same :
       rw [hEq] at hlt
       exact False.elim (Nat.lt_irrefl _ hlt)
 
-private theorem finCountBool_congr :
-    ∀ (k : Nat) {p q : Fin k → Bool}, (∀ i : Fin k, p i = q i) →
-      finCountBool k p = finCountBool k q
-  | 0, _, _, _ => rfl
-  | k + 1, p, q, h => by
-    unfold finCountBool
-    rw [finCountBool_congr k (fun i => h (castSuccFin i)), h (lastFin k)]
 
 /-- One BFS-style reachability expansion step along `m`-enabled undirected edges of `G`. -/
 def maskReachStep {V E : Nat} (G : CircuitGraph V E) (m : Fin E → Bool)
@@ -3930,38 +3464,38 @@ private theorem maskReachIter_fixed_of_eq_count {V E : Nat} (G : CircuitGraph V 
 private theorem maskReachIter_exists_fixed {n E : Nat} (G : CircuitGraph (n + 1) E)
     (m : Fin E → Bool) :
     ∀ (k : Nat) (r : Fin (n + 1) → Bool),
-      n + 1 - finCountBool (n + 1) r ≤ k →
+      n + 1 - maskEdgeCount (n + 1) r ≤ k →
       ∃ s : Nat, s ≤ k ∧
         ∀ v : Fin (n + 1),
           maskReachStep G m (maskReachIter G m s r) v = true →
           maskReachIter G m s r v = true
   | 0, r, hk => by
-    have hFull : finCountBool (n + 1) r = n + 1 := by
+    have hFull : maskEdgeCount (n + 1) r = n + 1 := by
       have hle := finCountBool_le_len (n + 1) r
       exact Nat.le_antisymm hle (Nat.le_of_sub_eq_zero (Nat.eq_zero_of_le_zero hk))
     refine ⟨0, Nat.le_refl 0, ?_⟩
-    have hEqCnt : finCountBool (n + 1) r = finCountBool (n + 1) (maskReachStep G m r) := by
+    have hEqCnt : maskEdgeCount (n + 1) r = maskEdgeCount (n + 1) (maskReachStep G m r) := by
       have hMono := finCountBool_mono (n + 1) (maskReachStep_mono G m r)
       have hle2 := finCountBool_le_len (n + 1) (maskReachStep G m r)
       exact Nat.le_antisymm hMono (by rw [hFull]; exact hle2)
     exact finCountBool_eq_imp_same (n + 1) (maskReachStep_mono G m r) hEqCnt
   | k + 1, r, hk => by
-    cases hDec : (finCountBool (n + 1) r == finCountBool (n + 1) (maskReachStep G m r)) with
+    cases hDec : (maskEdgeCount (n + 1) r == maskEdgeCount (n + 1) (maskReachStep G m r)) with
     | true =>
       have hEqCnt := (nat_beq_true_iff _ _).mp hDec
       exact ⟨0, Nat.zero_le _, finCountBool_eq_imp_same (n + 1) (maskReachStep_mono G m r) hEqCnt⟩
     | false =>
       have hMono := finCountBool_mono (n + 1) (maskReachStep_mono G m r)
-      have hLt : finCountBool (n + 1) r < finCountBool (n + 1) (maskReachStep G m r) :=
+      have hLt : maskEdgeCount (n + 1) r < maskEdgeCount (n + 1) (maskReachStep G m r) :=
         Nat.lt_of_le_of_ne hMono (fun he => by
           rw [he] at hDec
-          have ht : (finCountBool (n + 1) (maskReachStep G m r) ==
-              finCountBool (n + 1) (maskReachStep G m r)) = true :=
+          have ht : (maskEdgeCount (n + 1) (maskReachStep G m r) ==
+              maskEdgeCount (n + 1) (maskReachStep G m r)) = true :=
             (nat_beq_true_iff _ _).mpr rfl
           rw [ht] at hDec; exact Bool.noConfusion hDec)
-      have hk' : n + 1 - finCountBool (n + 1) (maskReachStep G m r) ≤ k := by
-        have hSub : n + 1 - finCountBool (n + 1) (maskReachStep G m r) <
-            n + 1 - finCountBool (n + 1) r :=
+      have hk' : n + 1 - maskEdgeCount (n + 1) (maskReachStep G m r) ≤ k := by
+        have hSub : n + 1 - maskEdgeCount (n + 1) (maskReachStep G m r) <
+            n + 1 - maskEdgeCount (n + 1) r :=
           cwNat_sub_lt_sub_left (Nat.lt_of_lt_of_le hLt (finCountBool_le_len (n + 1) _)) hLt
         exact Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hSub hk)
       obtain ⟨s, hs, hFix⟩ := maskReachIter_exists_fixed G m k (maskReachStep G m r) hk'
@@ -3970,7 +3504,7 @@ private theorem maskReachIter_exists_fixed {n E : Nat} (G : CircuitGraph (n + 1)
 private theorem maskReachIter_complete {n E : Nat} (G : CircuitGraph (n + 1) E)
     (m : Fin E → Bool) (v : Fin (n + 1)) (h : MaskConnectedToGround G m v) :
     maskReachIter G m (n + 1) (isGroundVec n) v = true := by
-  have h1 : n + 1 - finCountBool (n + 1) (isGroundVec n) ≤ n + 1 := Nat.sub_le _ _
+  have h1 : n + 1 - maskEdgeCount (n + 1) (isGroundVec n) ≤ n + 1 := Nat.sub_le _ _
   obtain ⟨s, hs, hFix⟩ := maskReachIter_exists_fixed G m (n + 1) (isGroundVec n) h1
   have hMonoIter : ∀ (t : Nat) (r : Fin (n + 1) → Bool) (x : Fin (n + 1)),
       r x = true → maskReachIter G m t r x = true := by
@@ -4001,7 +3535,7 @@ private theorem maskReachIter_complete {n E : Nat} (G : CircuitGraph (n + 1) E)
       change maskReachIter G m (a + b) (maskReachStep G m r) =
              maskReachIter G m b (maskReachIter G m a (maskReachStep G m r))
       exact ih b (maskReachStep G m r)
-  have hDiff : s + (n + 1 - s) = n + 1 := cwNat_add_sub_cancel' hs
+  have hDiff : s + (n + 1 - s) = n + 1 := _root_.AxiomaticCircuits.z_nat_add_sub_cancel' hs
   have hRes := hMonoIter (n + 1 - s) (maskReachIter G m s (isGroundVec n)) v hInS
   rw [← hSplit s (n + 1 - s) (isGroundVec n), hDiff] at hRes
   exact hRes
@@ -5424,7 +4958,7 @@ private theorem skipFin_swap_lt {m : Nat} (k : Fin (m + 1)) (j : Fin (m + 2)) (h
       swapAdjFin k (skipFin j r) := by
   let km : Fin m := ⟨k.val - 1, cwNat_sub_one_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hj) k.isLt⟩
   have hkm1 : km.val + 1 = k.val :=
-    cwNat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hj))
+    _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hj))
   have hjLe : j.val ≤ km.val := Nat.le_of_lt_succ (show j.val < km.val + 1 by rw [hkm1]; exact hj)
   apply fin_eq_of_val_eq
   by_cases h1 : r.val = km.val
@@ -5778,7 +5312,7 @@ private theorem pairSign_swap {F : Type u} [OrderedField F] {n : Nat}
     rw [if_pos hlt, if_neg hNot]
     have hS : (altSign k.val : F) = -(altSign (k.val - 1)) := by
       have hk1 : k.val - 1 + 1 = k.val :=
-        cwNat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hlt))
+        _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hlt))
       calc (altSign k.val : F) = altSign (k.val - 1 + 1) := by rw [hk1]
         _ = -(altSign (k.val - 1)) := altSign_succ (k.val - 1)
     rw [hS, neg_mul, mul_comm (altSign (k.val - 1)) (altSign j.val)]
@@ -5787,7 +5321,7 @@ private theorem pairSign_swap {F : Type u} [OrderedField F] {n : Nat}
     rw [if_neg hlt, if_pos hgt]
     have hS : (altSign j.val : F) = -(altSign (j.val - 1)) := by
       have hj1 : j.val - 1 + 1 = j.val :=
-        cwNat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))
+        _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))
       calc (altSign j.val : F) = altSign (j.val - 1 + 1) := by rw [hj1]
         _ = -(altSign (j.val - 1)) := altSign_succ (j.val - 1)
     rw [hS, mul_comm (altSign k.val) (altSign (j.val - 1)), neg_mul]
@@ -5958,7 +5492,7 @@ private theorem detMat_moveRowFront_go {F : Type u} [OrderedField F] {n : Nat} :
       · have hpos : 0 < i.val := Nat.pos_of_ne_zero h0
         let r : Fin n := ⟨i.val - 1, cwNat_sub_one_lt hpos i.isLt⟩
         have hi : i = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-          fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+          fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
         rw [hi, moveFrontFin_succ, skipFin_val, if_neg (fun h => not_lt_zero h)]
     rw [detMat_congr (n + 1) (fun i j => congrArg (fun r => B r j) (hId i))]
     exact (one_mul _).symm
@@ -5978,7 +5512,7 @@ private theorem detMat_moveRowFront_go {F : Type u} [OrderedField F] {n : Nat} :
         · have hpos : 0 < i.val := Nat.pos_of_ne_zero h0
           let r : Fin (m + 1) := ⟨i.val - 1, cwNat_sub_one_lt hpos i.isLt⟩
           have hi : i = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-            fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+            fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
           rw [hi, moveFrontFin_succ, moveFrontFin_succ, skipFin_swap_at_k pk r]
       rw [detMat_congr (m + 2) (fun i j => congrArg (fun r => B r j) (hStep i))]
       have hIH := detMat_moveRowFront_go k (Nat.lt_trans pk.isLt (Nat.lt_succ_self (m + 1))) (fun i j => B (swapAdjFin pk i) j)
@@ -6003,7 +5537,7 @@ private theorem detMat_moveColFront_go {F : Type u} [OrderedField F] {n : Nat} :
       · have hpos : 0 < j.val := Nat.pos_of_ne_zero h0
         let r : Fin n := ⟨j.val - 1, cwNat_sub_one_lt hpos j.isLt⟩
         have hj : j = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-          fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+          fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
         rw [hj, moveFrontFin_succ, skipFin_val, if_neg (fun h => not_lt_zero h)]
     rw [detMat_congr (n + 1) (fun i j => congrArg (B i) (hId j))]
     exact (one_mul _).symm
@@ -6023,7 +5557,7 @@ private theorem detMat_moveColFront_go {F : Type u} [OrderedField F] {n : Nat} :
         · have hpos : 0 < j.val := Nat.pos_of_ne_zero h0
           let r : Fin (m + 1) := ⟨j.val - 1, cwNat_sub_one_lt hpos j.isLt⟩
           have hj : j = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-            fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+            fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
           rw [hj, moveFrontFin_succ, moveFrontFin_succ, skipFin_swap_at_k pk r]
       rw [detMat_congr (m + 2) (fun i j => congrArg (B i) (hStep j))]
       have hIH := detMat_moveColFront_go k (Nat.lt_trans pk.isLt (Nat.lt_succ_self (m + 1))) (fun i j => B i (swapAdjFin pk j))
@@ -6144,9 +5678,9 @@ private theorem detMat_eq_zero_of_eq_rows {F : Type u} [OrderedField F] {n : Nat
           have hge : ¬ q.val - 1 < p.val := by
             intro hc
             have hle : q.val - 1 + 1 ≤ p.val := Nat.succ_le_of_lt hc
-            rw [cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)] at hle
+            rw [_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)] at hle
             exact Nat.not_lt_of_ge hle hgt
-          rw [if_neg hge, cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)]
+          rw [if_neg hge, _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)]
       obtain ⟨r, hr⟩ := hEx
       have hSame : ∀ j : Fin (m + 2), B ⟨0, Nat.succ_pos _⟩ j = B ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ j := by
         intro j
@@ -6216,7 +5750,7 @@ theorem detMat_addRowToRow {F : Type u} [OrderedField F] {n : Nat}
             have hpos : 0 < i.val := Nat.pos_of_ne_zero (fun hv => h0 (fin_eq_of_val_eq hv))
             let r : Fin n := ⟨i.val - 1, cwNat_sub_one_lt hpos i.isLt⟩
             have hi : i = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-              fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+              fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
             rw [hi, moveFrontFin_succ]
             intro hEq
             have hv := congrArg Fin.val hEq
@@ -6250,10 +5784,10 @@ theorem detMat_addRowToRow {F : Type u} [OrderedField F] {n : Nat}
           intro hc
           have hle : r.val + 1 ≤ q.val := Nat.succ_le_of_lt hc
           dsimp only [r] at hle
-          rw [cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)] at hle
+          rw [_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)] at hle
           exact Nat.not_lt_of_ge hle hgt
         rw [if_neg hge]
-        exact cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)
+        exact _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)
     obtain ⟨k, hkNe, hkEq⟩ := hEx
     exact detMat_eq_zero_of_eq_rows _ ⟨0, Nat.succ_pos n⟩ k hkNe.symm (fun j => by
       dsimp only [rest]; rw [if_pos rfl, if_neg hkNe, hkEq])
@@ -6324,7 +5858,7 @@ theorem detMat_add_diag_at {F : Type u} [OrderedField F] {n : Nat}
         · have hpos : 0 < x.val := Nat.pos_of_ne_zero (fun hv => h0 (fin_eq_of_val_eq hv))
           let r : Fin n := ⟨x.val - 1, cwNat_sub_one_lt hpos x.isLt⟩
           have hi : x = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-            fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+            fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
           rw [hi, moveFrontFin_succ] at hx
           have hv := congrArg Fin.val hx
           rw [skipFin_val] at hv
@@ -6555,7 +6089,7 @@ theorem detMat_addRowScaledToRow {F : Type u} [OrderedField F] {n : Nat}
           have hpos : 0 < i.val := Nat.pos_of_ne_zero (fun hv => h0 (fin_eq_of_val_eq hv))
           let r : Fin n := ⟨i.val - 1, cwNat_sub_one_lt hpos i.isLt⟩
           have hi : i = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-            fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+            fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
           rw [hi, moveFrontFin_succ]
           intro hEq
           have hv := congrArg Fin.val hEq
@@ -6590,11 +6124,11 @@ theorem detMat_addRowScaledToRow {F : Type u} [OrderedField F] {n : Nat}
           rw [hrp]
           exact Nat.not_lt_of_ge (by
             have h1 : q.val + 1 ≤ p.val - 1 + 1 := by
-              rw [cwNat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))]
+              rw [_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))]
               exact Nat.succ_le_of_lt hgt
             exact Nat.le_of_succ_le_succ h1)
         rw [if_neg hNotLt, hrp,
-            cwNat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))]
+            _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))]
     let idxP : Fin (n + 1) := ⟨rp.val + 1, Nat.succ_lt_succ rp.isLt⟩
     have hNe0 : (⟨0, Nat.succ_pos n⟩ : Fin (n + 1)) ≠ idxP :=
       fun hc => Nat.noConfusion (congrArg Fin.val hc)
@@ -6670,7 +6204,7 @@ private theorem finSum_moveFrontFin {F : Type u} [OrderedField F] {n : Nat}
       by_cases hk : k = s
       · rw [if_pos hk, if_pos hk, add_zero]
       · rw [if_neg hk, if_neg hk, zero_add]
-    rw [h1, ckh_finSum_ite_right (n + 1) s f]
+    rw [h1, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) s f]
     exact congrArg (f s + ·) (finSum_skipFin s f).symm
   exact hSplit.symm
 
@@ -6725,7 +6259,7 @@ theorem detMat_cramer_col {F : Type u} [OrderedField F] {n : Nat}
                 have hpos : 0 < j.val := Nat.pos_of_ne_zero (fun hv => h0 (fin_eq_of_val_eq hv))
                 let r : Fin n := ⟨j.val - 1, cwNat_sub_one_lt hpos j.isLt⟩
                 have hj : j = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-                  fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+                  fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
                 rw [hj, moveFrontFin_succ]
                 intro hEq
                 have hv := congrArg Fin.val hEq
@@ -6826,7 +6360,7 @@ theorem detMat_pos_of_isSymPosDef {F : Type u} [OrderedField F] :
           have hpos : 0 < i.val := Nat.pos_of_ne_zero (fun hv => hi (fin_eq_of_val_eq hv))
           let r : Fin m := ⟨i.val - 1, cwNat_sub_one_lt hpos i.isLt⟩
           have hiEq : i = ⟨r.val + 1, Nat.succ_lt_succ r.isLt⟩ :=
-            fin_eq_of_val_eq (cwNat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
+            fin_eq_of_val_eq (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt hpos)).symm
           have hrLtP : r.val < p.val := r.isLt
           have hMoveI : (moveFrontFin p i).val < m := by
             rw [hiEq, moveFrontFin_succ, skipFin_val, if_pos hrLtP]; exact r.isLt
@@ -6992,12 +6526,12 @@ theorem subMatrix_groundedLaplacian_eq_contractVertexToGround {F : Type u} [Orde
             have haGe : ¬ a.val < s.val := by
               rw [← hqvVal]; intro hc
               have hle : v.val - 1 + 1 ≤ s.val := Nat.succ_le_of_lt hc
-              rw [cwNat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))] at hle
+              rw [_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))] at hle
               exact Nat.not_lt_of_ge hle hgt
             apply fin_eq_of_val_eq
             change v.val = (skipFin s a).val
             rw [skipFin_val, if_neg haGe, ← hqvVal,
-                cwNat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))]
+                _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) hgt))]
     by_cases h : v = castSuccFin (skipFin s a)
     · rw [if_pos h, if_pos (hIff.mp h)]
     · rw [if_neg h, if_neg (fun hc => h (hIff.mpr hc))]

@@ -24,59 +24,11 @@ universe u
 private def lift05_sq {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
   C.mul x x
 
-private theorem lift05_sub_eq_zero_mp {R : Type u} (C : m177_CommRingCore R)
-    {a b : R} (h : C.sub a b = C.zero) : a = b := by
-  rw [C.sub_def] at h
-  have h1 := congrArg (fun t => C.add t b) h
-  dsimp only at h1
-  rw [C.add_assoc, C.neg_add_cancel, C.add_zero, C.zero_add] at h1
-  exact h1
 
-private theorem lift05_sub_pair {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
-    C.sub (C.add a b) (C.add c d) = C.add (C.sub a c) (C.sub b d) := by
-  rw [C.sub_def, C.sub_def, C.sub_def, AlgebraStd.Ring.neg_add]
-  exact lift01_ring_add_add_add_comm C a b (C.neg c) (C.neg d)
 
-private theorem lift05_finSum_succ {R : Type u} (C : m177_CommRingCore R)
-    (n : Nat) (f : Fin (n + 1) → R) :
-    univRingFinSum C (n + 1) f =
-      C.add (univRingFinSum C n (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
-            (f ⟨n, Nat.lt_succ_self n⟩) := rfl
 
-private theorem lift05_finSum_congr {R : Type u} (C : m177_CommRingCore R)
-    (n : Nat) {f g : Fin n → R} (h : ∀ i : Fin n, f i = g i) :
-    univRingFinSum C n f = univRingFinSum C n g := by
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-    rw [lift05_finSum_succ, lift05_finSum_succ,
-        ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩),
-        h ⟨k, Nat.lt_succ_self k⟩]
 
-private theorem lift05_mul_finSum {R : Type u} (C : m177_CommRingCore R)
-    (a : R) (n : Nat) (f : Fin n → R) :
-    C.mul a (univRingFinSum C n f) = univRingFinSum C n (fun i => C.mul a (f i)) := by
-  induction n with
-  | zero =>
-    change C.mul a C.zero = C.zero
-    exact AlgebraStd.Ring.mul_zero C a
-  | succ k ih =>
-    rw [lift05_finSum_succ, lift05_finSum_succ, C.left_distrib,
-        ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)]
 
-private theorem lift05_finSum_comm {R : Type u} (C : m177_CommRingCore R)
-    (m n : Nat) (f : Fin m → Fin n → R) :
-    univRingFinSum C m (fun i => univRingFinSum C n (fun j => f i j)) =
-      univRingFinSum C n (fun j => univRingFinSum C m (fun i => f i j)) := by
-  induction m with
-  | zero =>
-    change C.zero = univRingFinSum C n (fun _ => C.zero)
-    exact (lift_finSum_zero C n).symm
-  | succ k ih =>
-    rw [lift05_finSum_succ,
-        ih (fun i j => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j),
-        ← lift_finSum_add]
-    exact lift05_finSum_congr C n (fun j => (lift05_finSum_succ C k (fun i => f i j)).symm)
 
 private theorem lift05_midpoint_quadratic_diff {R : Type u} (C : m177_CommRingCore R)
     (half : R) (c x1 x0 : R) :
@@ -112,19 +64,6 @@ private theorem lift05_midpoint_quadratic_diff {R : Type u} (C : m177_CommRingCo
         rw [C.mul_comm half (C.mul c (C.sub x1 x0))]
     _ = C.mul (C.mul c (C.sub x1 x0)) (C.mul half (C.add x1 x0)) := C.mul_assoc _ _ _
 
-private theorem lift05_ring_green_gauss_orth {R : Type u} (C : m177_CommRingCore R)
-    {V E : Nat} (G : CircuitGraph V E) (phi : Fin V → R) (J : Fin E → R)
-    (h_cont : ∀ w : Fin V, univRingDivergence C G J w = C.zero) :
-    univRingDot C (univRingCoboundary C G phi) J = C.zero := by
-  have hgg := univ_ring_green_gauss_tellegen C G phi J
-  have hdiv0 : univRingDot C phi (univRingDivergence C G J) = C.zero := by
-    unfold univRingDot
-    calc univRingFinSum C V (fun w => C.mul (phi w) (univRingDivergence C G J w))
-      _ = univRingFinSum C V (fun _ => C.zero) :=
-          lift05_finSum_congr C V (fun w => by rw [h_cont w, AlgebraStd.Ring.mul_zero])
-      _ = C.zero := lift_finSum_zero C V
-  rw [hdiv0, C.add_zero] at hgg
-  exact hgg
 
 /-! ## Section 2: Lifted `MidpointSimulatorStep` (9 assigned items) -/
 
@@ -192,7 +131,7 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
     lift05_stepSourceWork CR half S := by
   have h_dt_orth : CR.mul S.dt (univRingDot CR (univRingCoboundary CR G S.phi_mid) S.i_mid) =
       CR.zero := by
-    rw [lift05_ring_green_gauss_orth CR G S.phi_mid S.i_mid S.h_continuity,
+    rw [_root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G S.phi_mid S.i_mid S.h_continuity,
         AlgebraStd.Ring.mul_zero]
   have h_cap_diff :
       CR.sub
@@ -201,7 +140,7 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iC_mid e))) := by
     rw [← lift_finSum_sub]
-    apply lift05_finSum_congr
+    apply _root_.AxiomaticCircuits.lift_finSum_congr
     intro e
     rw [lift05_midpoint_quadratic_diff CR half (S.C e) (S.vC_1 e) (S.vC_0 e),
         S.h_cap_step e, S.h_pot_mid e,
@@ -214,7 +153,7 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iL_mid e))) := by
     rw [← lift_finSum_sub]
-    apply lift05_finSum_congr
+    apply _root_.AxiomaticCircuits.lift_finSum_congr
     intro e
     rw [lift05_midpoint_quadratic_diff CR half (S.L e) (S.iL_1 e) (S.iL_0 e),
         S.h_ind_step e, ← S.h_iL_mid e]
@@ -252,17 +191,17 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
         (lift05_stepSourceWork CR half S) = CR.zero := by
     rw [← h_dt_orth]
     unfold univRingDot lift05_stepJoule lift05_stepSourceWork
-    rw [lift05_mul_finSum CR S.dt E (fun e =>
+    rw [_root_.AxiomaticCircuits.lift03_mul_finSum CR S.dt E (fun e =>
           CR.mul (S.G_cond e) (lift05_sq CR (univRingCoboundary CR G S.phi_mid e))),
-        lift05_mul_finSum CR S.dt E (fun e =>
+        _root_.AxiomaticCircuits.lift03_mul_finSum CR S.dt E (fun e =>
           CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iS_mid e)),
-        lift05_mul_finSum CR S.dt E (fun e =>
+        _root_.AxiomaticCircuits.lift03_mul_finSum CR S.dt E (fun e =>
           CR.mul (univRingCoboundary CR G S.phi_mid e) (S.i_mid e)),
         ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_sub]
-    exact (lift05_finSum_congr CR E h_branch).symm
-  have h_eq := lift05_sub_eq_zero_mp CR h_zero_expand
+    exact (_root_.AxiomaticCircuits.lift_finSum_congr CR E h_branch).symm
+  have h_eq := _root_.AxiomaticCircuits.shared_807_pdisc_ring_eq_of_sub_eq_zero CR h_zero_expand
   unfold lift05_storedQuadratic
-  rw [lift05_sub_pair, h_cap_diff, h_ind_diff]
+  rw [_root_.AxiomaticCircuits.shared_53_sub_add_sub, h_cap_diff, h_ind_diff]
   let IC := univRingFinSum CR E (fun e =>
     CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iC_mid e)))
   let IL := univRingFinSum CR E (fun e =>
@@ -413,7 +352,7 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
     lift05_nonlinearStepSourceWork CR half S := by
   have h_orth : CR.mul S.dt (univRingDot CR (univRingCoboundary CR G S.phi_bar) S.i_bar) =
       CR.zero := by
-    rw [lift05_ring_green_gauss_orth CR G S.phi_bar S.i_bar S.h_continuity,
+    rw [_root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G S.phi_bar S.i_bar S.h_continuity,
         AlgebraStd.Ring.mul_zero]
   have h_cap_diff :
       CR.sub
@@ -422,7 +361,7 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iC_bar e))) := by
     rw [← lift_finSum_sub]
-    apply lift05_finSum_congr
+    apply _root_.AxiomaticCircuits.lift_finSum_congr
     intro e
     rw [← (S.h_cap_law e).secant_eq (S.vC_0 e) (S.vC_1 e),
         S.h_vbar_pot e, S.h_cap_step e,
@@ -436,7 +375,7 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
       univRingFinSum CR E (fun e =>
         CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iL_bar e))) := by
     rw [← lift_finSum_sub]
-    apply lift05_finSum_congr
+    apply _root_.AxiomaticCircuits.lift_finSum_congr
     intro e
     rw [lift05_midpoint_quadratic_diff CR half (S.L e) (S.iL_1 e) (S.iL_0 e),
         S.h_ind_step e, ← S.h_iL_bar e]
@@ -481,20 +420,20 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
     rw [← h_orth]
     unfold univRingDot lift05_nonlinearStepJoule lift05_nonlinearStepDiodeDiss
       lift05_nonlinearStepSourceWork
-    rw [lift05_mul_finSum CR S.dt E (fun e =>
+    rw [_root_.AxiomaticCircuits.lift03_mul_finSum CR S.dt E (fun e =>
           CR.mul (S.G_cond e) (lift05_sq CR (univRingCoboundary CR G S.phi_bar e))),
-        lift05_mul_finSum CR S.dt E (fun e =>
+        _root_.AxiomaticCircuits.lift03_mul_finSum CR S.dt E (fun e =>
           CR.mul (univRingCoboundary CR G S.phi_bar e)
                  (S.i_D e (univRingCoboundary CR G S.phi_bar e))),
-        lift05_mul_finSum CR S.dt E (fun e =>
+        _root_.AxiomaticCircuits.lift03_mul_finSum CR S.dt E (fun e =>
           CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iS_bar e)),
-        lift05_mul_finSum CR S.dt E (fun e =>
+        _root_.AxiomaticCircuits.lift03_mul_finSum CR S.dt E (fun e =>
           CR.mul (univRingCoboundary CR G S.phi_bar e) (S.i_bar e)),
         ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_add, ← lift_finSum_sub]
-    exact (lift05_finSum_congr CR E h_branch).symm
-  have h_eq := lift05_sub_eq_zero_mp CR h_zero_expand
+    exact (_root_.AxiomaticCircuits.lift_finSum_congr CR E h_branch).symm
+  have h_eq := _root_.AxiomaticCircuits.shared_807_pdisc_ring_eq_of_sub_eq_zero CR h_zero_expand
   unfold lift05_nonlinearStored
-  rw [lift05_sub_pair, h_cap_diff, h_ind_diff]
+  rw [_root_.AxiomaticCircuits.shared_53_sub_add_sub, h_cap_diff, h_ind_diff]
   let IC := univRingFinSum CR E (fun e =>
     CR.mul S.dt (CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iC_bar e)))
   let IL := univRingFinSum CR E (fun e =>
@@ -534,7 +473,7 @@ theorem lift05_nonlinear_jet2_trajectory_sensitivity_curvature
     let rhs := lift05_cumTrajectorySum JR dW N
     lhs.val = rhs.val ∧ lhs.d1 = rhs.d1 ∧ lhs.d2 = rhs.d2 := by
   have h := lift05_nonlinear_trajectory_conservation (disc_ringJet2CommRingCore CR) N U dJ dD dW h_step
-  exact ⟨congrArg m186d_Jet2.val h, congrArg m186d_Jet2.d1 h, congrArg m186d_Jet2.d2 h⟩
+  exact ⟨congrArg FieldLean.Core.UJet2.val h, congrArg FieldLean.Core.UJet2.d1 h, congrArg FieldLean.Core.UJet2.d2 h⟩
 
 /-- Accessor bundle exporting all 10 lifted `NonlinearSimulatorStep` laws plus
     single-step nonlinear secant conservation. -/
@@ -623,7 +562,7 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
     induction n with
     | zero => exact Fin.elim0 target
     | succ k ih =>
-      rw [lift05_finSum_succ]
+      rw [_root_.AxiomaticCircuits.lift03_finSum_eq_def_succ]
       change CR.add
         (univRingFinSum CR k (fun j =>
           if target = ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ then val else CR.zero))
@@ -635,7 +574,7 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
           calc univRingFinSum CR k (fun j =>
                 if target = ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ then val else CR.zero)
             _ = univRingFinSum CR k (fun _ => CR.zero) :=
-                lift05_finSum_congr CR k (fun j =>
+                _root_.AxiomaticCircuits.lift_finSum_congr CR k (fun j =>
                   if_neg (fun h => Nat.ne_of_lt j.isLt (by
                     have := congrArg Fin.val h; exact this.symm.trans ht)))
             _ = CR.zero := lift_finSum_zero CR k
@@ -644,7 +583,7 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
         have h_ne_last : target ≠ ⟨k, Nat.lt_succ_self k⟩ :=
           fun h => ht (congrArg Fin.val h)
         rw [if_neg h_ne_last, CR.add_zero]
-        have h_congr := lift05_finSum_congr CR k (fun j => by
+        have h_congr := _root_.AxiomaticCircuits.lift_finSum_congr CR k (fun j => by
           change (if target = ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ then val else CR.zero) =
                  (if (⟨target.val, h_lt⟩ : Fin k) = j then val else CR.zero)
           match decEq target ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩, decEq (⟨target.val, h_lt⟩ : Fin k) j with
@@ -665,27 +604,27 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
       _ = univRingFinSum CR G2.E (fun e2 =>
             univRingFinSum CR E (fun e1 =>
               if f.mapE e1 = e2 then CR.mul (v2 e2) (i1 e1) else CR.zero)) := by
-          apply lift05_finSum_congr
+          apply _root_.AxiomaticCircuits.lift_finSum_congr
           intro e2
           calc CR.mul (v2 e2) (lift05_ringPushforwardCurrent CR f i1 e2)
             _ = univRingFinSum CR E (fun e1 =>
                   CR.mul (v2 e2) (if f.mapE e1 = e2 then i1 e1 else CR.zero)) :=
-                lift05_mul_finSum CR (v2 e2) E _
+                _root_.AxiomaticCircuits.lift03_mul_finSum CR (v2 e2) E _
             _ = univRingFinSum CR E (fun e1 =>
                   if f.mapE e1 = e2 then CR.mul (v2 e2) (i1 e1) else CR.zero) :=
-                lift05_finSum_congr CR E (fun e1 => h_mul_ite_zero _ _ _)
+                _root_.AxiomaticCircuits.lift_finSum_congr CR E (fun e1 => h_mul_ite_zero _ _ _)
       _ = univRingFinSum CR E (fun e1 =>
             univRingFinSum CR G2.E (fun e2 =>
               if f.mapE e1 = e2 then CR.mul (v2 e2) (i1 e1) else CR.zero)) :=
-          lift05_finSum_comm CR G2.E E _
+          _root_.AxiomaticCircuits.lift03_finSum_comm CR G2.E E _
       _ = univRingDot CR (m177_pullbackEdge f v2) i1 := by
-          apply lift05_finSum_congr
+          apply _root_.AxiomaticCircuits.lift_finSum_congr
           intro e1
           calc univRingFinSum CR G2.E (fun e2 =>
                 if f.mapE e1 = e2 then CR.mul (v2 e2) (i1 e1) else CR.zero)
             _ = univRingFinSum CR G2.E (fun e2 =>
                 if f.mapE e1 = e2 then CR.mul (v2 (f.mapE e1)) (i1 e1) else CR.zero) :=
-                lift05_finSum_congr CR G2.E (fun e2 =>
+                _root_.AxiomaticCircuits.lift_finSum_congr CR G2.E (fun e2 =>
                   match decEq (f.mapE e1) e2 with
                   | isTrue heq => by rw [if_pos heq, if_pos heq, heq]
                   | isFalse hne => by rw [if_neg hne, if_neg hne])
@@ -700,9 +639,9 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
       _ = univRingDot CR (m177_pullbackEdge f (univRingCoboundary CR G2.graph phi2)) s_mid.i_mid :=
           (h_adj _ _).symm
       _ = univRingDot CR (univRingCoboundary CR G (m177_pullbackPot f phi2)) s_mid.i_mid :=
-          lift05_finSum_congr CR E (fun e1 => by rw [← h_nat phi2 e1])
+          _root_.AxiomaticCircuits.lift_finSum_congr CR E (fun e1 => by rw [← h_nat phi2 e1])
       _ = CR.zero :=
-          lift05_ring_green_gauss_orth CR G (m177_pullbackPot f phi2) s_mid.i_mid s_mid.h_continuity
+          _root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G (m177_pullbackPot f phi2) s_mid.i_mid s_mid.h_continuity
   have h_kcl_nl : ∀ phi2 : Fin G2.V → R,
       univRingDot CR (univRingCoboundary CR G2.graph phi2)
                      (lift05_ringPushforwardCurrent CR f s_nl.i_bar) = CR.zero := by
@@ -712,9 +651,9 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
       _ = univRingDot CR (m177_pullbackEdge f (univRingCoboundary CR G2.graph phi2)) s_nl.i_bar :=
           (h_adj _ _).symm
       _ = univRingDot CR (univRingCoboundary CR G (m177_pullbackPot f phi2)) s_nl.i_bar :=
-          lift05_finSum_congr CR E (fun e1 => by rw [← h_nat phi2 e1])
+          _root_.AxiomaticCircuits.lift_finSum_congr CR E (fun e1 => by rw [← h_nat phi2 e1])
       _ = CR.zero :=
-          lift05_ring_green_gauss_orth CR G (m177_pullbackPot f phi2) s_nl.i_bar s_nl.h_continuity
+          _root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G (m177_pullbackPot f phi2) s_nl.i_bar s_nl.h_continuity
   exact ⟨rfl, rfl, h_nat, h_adj, h_kcl_mid, h_kcl_nl⟩
 
 /-! ## Section 5: Multi-Carrier Slice Synthesis (`NonOrderedField K`, `GF5`, `m186d_Jet2 K`, `m186d_Jet2 GF5`) -/

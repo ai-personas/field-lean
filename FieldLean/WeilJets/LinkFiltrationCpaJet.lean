@@ -16,13 +16,11 @@ universe u
     `m177_CommRingCore R`, `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`.
 -/
 
-private theorem cross05_jet2_ext {R : Type u} {x y : m186d_Jet2 R}
-    (h0 : x.val = y.val) (h1 : x.d1 = y.d1) (h2 : x.d2 = y.d2) : x = y := lift_jet2_ext h0 h1 h2
 
 private theorem cross05_jet2_eps_mul_eps {R : Type u} (C : m177_CommRingCore R) (δ₁ δ₂ : R) :
     (disc_ringJet2CommRingCore C).mul ⟨C.zero, δ₁, C.zero⟩ ⟨C.zero, δ₂, C.zero⟩ =
       ⟨C.zero, C.zero, C.mul δ₁ δ₂⟩ := by
-  apply cross05_jet2_ext
+  apply _root_.FieldLean.Core.UJet2.ext
   · exact AlgebraStd.Ring.zero_mul C C.zero
   · change C.add (C.mul C.zero δ₂) (C.mul δ₁ C.zero) = C.zero
     rw [AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.mul_zero C, C.add_zero]
@@ -37,7 +35,7 @@ private theorem cross05_jet2_eps_cube_zero {R : Type u} (C : m177_CommRingCore R
       ((disc_ringJet2CommRingCore C).mul ⟨C.zero, δ₂, C.zero⟩ ⟨C.zero, δ₃, C.zero⟩) =
       (disc_ringJet2CommRingCore C).zero := by
   rw [cross05_jet2_eps_mul_eps C δ₂ δ₃]
-  apply cross05_jet2_ext
+  apply _root_.FieldLean.Core.UJet2.ext
   · exact AlgebraStd.Ring.zero_mul C C.zero
   · change C.add (C.mul C.zero C.zero) (C.mul δ₁ C.zero) = C.zero
     rw [AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.mul_zero C, C.add_zero]
@@ -81,12 +79,12 @@ theorem cross05_hopf_transformer_det_bridge_and_jet2_curvature
   have h_Msq := cross05_jet2_eps_mul_eps C δ δ
   exact ⟨t05_hopfZin_eq_det_div Z₁ Z₂ ω μ₀ nLink hZ₂,
          lift06_transformer_emergent_reciprocity JR N1 N2 dphi_c,
-         ⟨congrArg m186d_Jet2.val h_det,
-          congrArg m186d_Jet2.d1 h_det,
-          congrArg m186d_Jet2.d2 h_det⟩,
-         ⟨congrArg m186d_Jet2.val h_Msq,
-          congrArg m186d_Jet2.d1 h_Msq,
-          congrArg m186d_Jet2.d2 h_Msq⟩⟩
+         ⟨congrArg FieldLean.Core.UJet2.val h_det,
+          congrArg FieldLean.Core.UJet2.d1 h_det,
+          congrArg FieldLean.Core.UJet2.d2 h_det⟩,
+         ⟨congrArg FieldLean.Core.UJet2.val h_Msq,
+          congrArg FieldLean.Core.UJet2.d1 h_Msq,
+          congrArg FieldLean.Core.UJet2.d2 h_Msq⟩⟩
 
 /-! ## Theorem 2: Emergent `ε³ = 0` Infinitesimal Link Filtration
     (Hopf/Whitehead `d2 ≠ 0` vs. Borromean & N-Loop Brunnian `⟨0, 0, 0⟩`) -/
@@ -141,9 +139,9 @@ theorem cross05_whitehead_vs_borromean_vs_brunnian_jet2_filtration
         h3, AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.mul_zero JR]
   have h_pair := (t05_borr_pairwise_linear_decoupling JR μ0).1
   have h_tel := (t05_borr_euler_tellegen_balance JR κ JR.one m1 m2 m3).2.2.2.2
-  exact ⟨⟨congrArg m186d_Jet2.val h2, congrArg m186d_Jet2.d1 h2, congrArg m186d_Jet2.d2 h2⟩,
-         ⟨congrArg m186d_Jet2.val h_borr, congrArg m186d_Jet2.d1 h_borr, congrArg m186d_Jet2.d2 h_borr⟩,
-         ⟨congrArg m186d_Jet2.val h_brun, congrArg m186d_Jet2.d1 h_brun, congrArg m186d_Jet2.d2 h_brun⟩,
+  exact ⟨⟨congrArg FieldLean.Core.UJet2.val h2, congrArg FieldLean.Core.UJet2.d1 h2, congrArg FieldLean.Core.UJet2.d2 h2⟩,
+         ⟨congrArg FieldLean.Core.UJet2.val h_borr, congrArg FieldLean.Core.UJet2.d1 h_borr, congrArg FieldLean.Core.UJet2.d2 h_borr⟩,
+         ⟨congrArg FieldLean.Core.UJet2.val h_brun, congrArg FieldLean.Core.UJet2.d1 h_brun, congrArg FieldLean.Core.UJet2.d2 h_brun⟩,
          h_pair,
          h_tel⟩
 
@@ -175,9 +173,9 @@ theorem cross05_brunnian_cut_releases_to_lift07_zcs_shuttle
   have h_cut1 := t05_borr_cut1_decouples JR κB μ123 I₂ I₃
   have h_zcs := lift07_zcs_shuttle_jet2_zero_switching_loss C S_zcs
   have h_tel := t15_brunnian_tellegen_balance JR κ Is
-  exact ⟨⟨congrArg m186d_Jet2.val h_brun0,
-          congrArg m186d_Jet2.d1 h_brun0,
-          congrArg m186d_Jet2.d2 h_brun0⟩,
+  exact ⟨⟨congrArg FieldLean.Core.UJet2.val h_brun0,
+          congrArg FieldLean.Core.UJet2.d1 h_brun0,
+          congrArg FieldLean.Core.UJet2.d2 h_brun0⟩,
          h_cut1,
          h_zcs,
          h_tel⟩
@@ -258,8 +256,8 @@ theorem cross05_master_synthesis
     δ₁ δ₂ JG.one κ JG.one JG.one).1
   exact ⟨h1,
          h2.1.2.2,
-         ⟨cross05_jet2_ext h2.2.1.1 h2.2.1.2.1 h2.2.1.2.2, t05_borrHolonomy_eq JG _ _⟩,
-         cross05_jet2_ext h2.2.2.1.1 h2.2.2.1.2.1 h2.2.2.1.2.2,
+         ⟨_root_.FieldLean.Core.UJet2.ext h2.2.1.1 h2.2.1.2.1 h2.2.1.2.2, t05_borrHolonomy_eq JG _ _⟩,
+         _root_.FieldLean.Core.UJet2.ext h2.2.2.1.1 h2.2.2.1.2.1 h2.2.2.1.2.2,
          h3,
          h4⟩
 

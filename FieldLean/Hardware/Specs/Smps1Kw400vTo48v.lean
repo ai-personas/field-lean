@@ -124,15 +124,15 @@ theorem spec_1kw_smps_m187_foundry_signoff
     (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_1kw_smps_400v_to_48v).dDrill)
     (c_creep d_base X_pri_max h_rib x_p y_p x_s y_s : F)
     (hc : (0 : F) < c_creep) (hd : (0 : F) < d_base)
-    (hVbus_nn : (0 : F) ≤ m187i_natCast smps_1kw_power_target.vbus_pfc_v)
+    (hVbus_nn : (0 : F) ≤ m187e_natCast smps_1kw_power_target.vbus_pfc_v)
     (hW_trench :
-      m187b_minTrenchRule c_creep (m187i_natCast smps_1kw_power_target.vbus_pfc_v) d_base ≤
-      m187i_natCast smps_1kw_power_target.hv_creepage_trench_um)
+      m187b_minTrenchRule c_creep (m187e_natCast smps_1kw_power_target.vbus_pfc_v) d_base ≤
+      m187e_natCast smps_1kw_power_target.hv_creepage_trench_um)
     (hrib : (0 : F) ≤ h_rib)
     (hpri : x_p ≤ X_pri_max)
-    (hsec : X_pri_max + m187i_natCast smps_1kw_power_target.hv_creepage_trench_um ≤ x_s) :
+    (hsec : X_pri_max + m187e_natCast smps_1kw_power_target.hv_creepage_trench_um ≤ x_s) :
     let dMin : F := fabMinClearance smps_1kw_fab_rules
-    let wTrench : F := m187i_natCast smps_1kw_power_target.hv_creepage_trench_um
+    let wTrench : F := m187e_natCast smps_1kw_power_target.hv_creepage_trench_um
     let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
     let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
     m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
@@ -149,7 +149,7 @@ theorem spec_1kw_smps_m187_foundry_signoff
     spec_1kw_smps_400v_to_48v T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
     N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
   have hCreep := m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
-    c_creep (m187i_natCast smps_1kw_power_target.vbus_pfc_v) d_base wTrench
+    c_creep (m187e_natCast smps_1kw_power_target.vbus_pfc_v) d_base wTrench
     X_pri_max h_rib x_p y_p x_s y_s hc hVbus_nn hd hW_trench hrib hpri hsec
   have hSmps :=
     (m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate (F := F)).2.2
@@ -160,34 +160,9 @@ theorem spec_1kw_smps_m187_foundry_signoff
 def pfcInterleavedNetRipple {F : Type u} [OrderedField F] (V_in T_sw L D : F) : F :=
   (V_in * T_sw / L) * (1 - 2 * D)
 
-private theorem smps_lt_of_sub_pos {F : Type u} [OrderedField F] {a b : F}
-    (h : (0 : F) < b - a) : a < b := by
-  have h' := OrderedField.add_lt_add_left h a
-  rw [add_zero, add_comm a (b - a), sub_add_cancel] at h'
-  exact h'
 
-private theorem smps_sq_diff_factor {F : Type u} [OrderedField F] (a b : F) :
-    sq a - sq b = (a - b) * (a + b) := by
-  unfold sq
-  calc a * a - b * b
-    _ = (a * a + a * b) - (b * a + b * b) := by
-        rw [mul_comm b a, add_comm (a * b) (b * b),
-            ← sub_add_sub_comm (a * a) (b * b) (a * b) (a * b),
-            sub_self, add_zero]
-    _ = a * (a + b) - b * (a + b) := by rw [← mul_add, ← mul_add]
-    _ = (a - b) * (a + b) := (sub_mul a b (a + b)).symm
 
-private theorem smps_sub_pos_of_lt {F : Type u} [OrderedField F] {a b : F} (h : a < b) :
-    (0 : F) < b - a := by
-  have h' := OrderedField.add_lt_add_left h (-a)
-  rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h'
-  exact h'
 
-private theorem smps_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F] {a b c : F}
-    (hc : (0 : F) < c) (hab : a < b) : c * a < c * b := by
-  have hp : (0 : F) < c * (b - a) := OrderedField.mul_pos hc (smps_sub_pos_of_lt hab)
-  rw [mul_sub] at hp
-  exact smps_lt_of_sub_pos hp
 
 /-- **Parametric 2-Phase `180°`-Interleaved Boost PFC Ripple Cancellation Theorem**:
     1. Exact zero net ripple at `D = 1/2` (`V_out = 2 * V_in`): `ΔI_net(1/2) = 0`.
@@ -251,15 +226,15 @@ theorem spec_1kw_smps_interleaved_pfc_ripple_cancellation
         _ = ((-D) + D) + D := (add_assoc (-D) D D).symm
         _ = D := by rw [neg_add_cancel, zero_add]
     have hsum1_pos : (0 : F) < (1 - D) + (1 - 2 * D) := by
-      have h1mD_pos : (0 : F) < 1 - D := smps_sub_pos_of_lt hD_lt1
+      have h1mD_pos : (0 : F) < 1 - D := _root_.AxiomaticCircuits.sub_pos_of_lt hD_lt1
       have h1m2D_nn : (0 : F) ≤ 1 - 2 * D := by
         cases (le_iff_lt_or_eq (2 * D) 1).mp hD_le with
-        | inl hlt => exact le_of_lt (smps_sub_pos_of_lt hlt)
+        | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.sub_pos_of_lt hlt)
         | inr heq => rw [heq, sub_self]; exact le_refl 0
       exact add_pos_of_pos_of_nonneg h1mD_pos h1m2D_nn
     have hSq : sq (1 - 2 * D) < sq (1 - D) := by
-      apply smps_lt_of_sub_pos
-      rw [smps_sq_diff_factor, hdiff1]
+      apply _root_.AxiomaticCircuits.lt_of_sub_pos
+      rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq, hdiff1]
       exact OrderedField.mul_pos hD_pos hsum1_pos
     have hSqScaled :
         sq (pfcInterleavedNetRipple V_in T_sw L D) < sq ((V_in * T_sw / L) * (1 - D)) := by
@@ -267,7 +242,7 @@ theorem spec_1kw_smps_interleaved_pfc_ripple_cancellation
       have hfac : ∀ y : F, sq ((V_in * T_sw / L) * y) = sq (V_in * T_sw / L) * sq y := fun y => by
         unfold sq; exact mul_mul_mul_comm _ _ _ _
       rw [hfac (1 - 2 * D), hfac (1 - D)]
-      exact smps_mul_lt_mul_of_pos_left (sq_pos_of_ne_zero (ne_of_gt hK_pos)) hSq
+      exact _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left (sq_pos_of_ne_zero (ne_of_gt hK_pos)) hSq
     exact ⟨hSq, hSqScaled⟩
   have hHigh : 1 ≤ 2 * D → sq (2 * D - 1) < sq D := by
     intro hD_ge
@@ -281,12 +256,12 @@ theorem spec_1kw_smps_interleaved_pfc_ripple_cancellation
     have hsum2_pos : (0 : F) < D + (2 * D - 1) := by
       have h2Dm1_nn : (0 : F) ≤ 2 * D - 1 := by
         cases (le_iff_lt_or_eq 1 (2 * D)).mp hD_ge with
-        | inl hlt => exact le_of_lt (smps_sub_pos_of_lt hlt)
+        | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.sub_pos_of_lt hlt)
         | inr heq => rw [heq, sub_self]; exact le_refl 0
       exact add_pos_of_pos_of_nonneg hD_pos h2Dm1_nn
-    apply smps_lt_of_sub_pos
-    rw [smps_sq_diff_factor, hdiff2]
-    exact OrderedField.mul_pos (smps_sub_pos_of_lt hD_lt1) hsum2_pos
+    apply _root_.AxiomaticCircuits.lt_of_sub_pos
+    rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq, hdiff2]
+    exact OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hD_lt1) hsum2_pos
   exact ⟨hZero, hLow, hHigh⟩
 
 /-- Concrete unconditional `400V -> 48V`, `1kW` SMPS operating-point signoff over `FieldLeanRat`,

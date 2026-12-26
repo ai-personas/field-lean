@@ -1358,9 +1358,6 @@ def unretiredPipeBudget (p : ForwardPipeState) : Nat :=
   (if p.idEx.isSome then 1 else 0) +
   (if p.ifId.isSome && (pendingFlushCount p == 0) then 1 else 0)
 
-private theorem vfp_add_le_add {a b c d : Nat} (h1 : a ≤ b) (h2 : c ≤ d) :
-    a + c ≤ b + d :=
-  Nat.le_trans (Nat.add_le_add_right h1 c) (Nat.add_le_add_left h2 b)
 
 private theorem vfp_pendingFlush_le_budget (p : ForwardPipeState) :
     pendingFlushCount p ≤ unretiredPipeBudget p := by
@@ -1389,7 +1386,7 @@ private theorem vfp_three_k_bound {k stalls flushes pend budget n : Nat}
       rw [Nat.two_mul]; exact Nat.le_add_right _ _
     have hp : pend ≤ 2 * budget := by
       rw [Nat.two_mul]; exact Nat.le_trans hPend (Nat.le_add_right _ _)
-    exact vfp_add_le_add (vfp_add_le_add hs (Nat.le_refl _)) hp
+    exact _root_.AxiomaticCircuits.shared_178_p189b_nat_add_le_add (_root_.AxiomaticCircuits.shared_178_p189b_nat_add_le_add hs (Nat.le_refl _)) hp
   have h2 : 2 * (stalls + flushes + budget) ≤ 2 * k :=
     Nat.mul_le_mul_left 2 hBudg
   have h3 : n = k + (stalls + 2 * flushes + pend) := by
@@ -3525,33 +3522,10 @@ private theorem nat_beq_eq_true_za {a b : Nat} (h : a = b) : (a == b) = true := 
   dsimp only
   exact @decide_eq_true (a = b) inferInstance h
 
-private theorem nat_beq_eq_false_za {a b : Nat} (h : a ≠ b) : (a == b) = false := by
-  unfold BEq.beq instBEqOfDecidableEq
-  dsimp only
-  exact @decide_eq_false (a = b) inferInstance h
 
-private theorem nat_ne_of_lt_za {a b : Nat} (h : a < b) : a ≠ b :=
-  fun heq => by subst heq; exact Nat.lt_irrefl a h
 
-private theorem nat_ne_of_gt_za {a b : Nat} (h : b < a) : a ≠ b :=
-  fun heq => by subst heq; exact Nat.lt_irrefl a h
 
-private theorem nat_mul_add_za (a b c : Nat) : a * (b + c) = a * b + a * c := by
-  induction c with
-  | zero => rfl
-  | succ c ih =>
-    calc a * (b + (c + 1)) = a * ((b + c) + 1) := rfl
-      _ = a * (b + c) + a := rfl
-      _ = (a * b + a * c) + a := by rw [ih]
-      _ = a * b + (a * c + a) := Nat.add_assoc (a * b) (a * c) a
 
-private theorem nat_mul_assoc_za (a b c : Nat) : a * b * c = a * (b * c) := by
-  induction c with
-  | zero => rfl
-  | succ c ih =>
-    calc a * b * (c + 1) = a * b * c + a * b := rfl
-      _ = a * (b * c) + a * b := by rw [ih]
-      _ = a * (b * c + b) := (nat_mul_add_za a (b * c) b).symm
 
 private theorem readMemByte_writeMemByte_eq (mem : Nat → Nat) (a v : Nat) :
     readMemByte (writeMemByte mem a v) a = emod v 256 := by
@@ -3564,11 +3538,9 @@ private theorem readMemByte_writeMemByte_ne (mem : Nat → Nat) (a b v : Nat)
     (hne : wrap32 b ≠ wrap32 a) :
     readMemByte (writeMemByte mem a v) b = readMemByte mem b := by
   unfold readMemByte writeMemByte
-  have hbeq : (wrap32 b == wrap32 a) = false := nat_beq_eq_false_za hne
+  have hbeq : (wrap32 b == wrap32 a) = false := _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hne
   rw [hbeq, if_neg Bool.false_ne_true]
 
-private theorem wrap32_of_lt {x : Nat} (h : x < POW2_32) : wrap32 x = x :=
-  emod_eq_of_lt x POW2_32 h
 
 private theorem nat_lt_succ_of_lt {a b : Nat} (h : a < b) : a < b + 1 :=
   Nat.lt_trans h (Nat.lt_succ_self b)
@@ -3576,16 +3548,16 @@ private theorem nat_lt_succ_of_lt {a b : Nat} (h : a < b) : a < b + 1 :=
 private theorem readMemWord_writeMemWord_self (mem : Nat → Nat) (a v : Nat)
     (ha : a + 3 < POW2_32) (hv : v < POW2_32) :
     readMemWord (writeMemWord mem a v) a = v := by
-  have h0 : wrap32 a = a := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.le_add_right a 3) ha)
-  have h1 : wrap32 (a + 1) = a + 1 := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) a) ha)
-  have h2 : wrap32 (a + 2) = a + 2 := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) a) ha)
-  have h3 : wrap32 (a + 3) = a + 3 := wrap32_of_lt ha
-  have hne01 : a ≠ a + 1 := nat_ne_of_lt_za (Nat.lt_succ_self a)
-  have hne02 : a ≠ a + 2 := nat_ne_of_lt_za (nat_lt_succ_of_lt (Nat.lt_succ_self a))
-  have hne03 : a ≠ a + 3 := nat_ne_of_lt_za (nat_lt_succ_of_lt (nat_lt_succ_of_lt (Nat.lt_succ_self a)))
-  have hne12 : a + 1 ≠ a + 2 := nat_ne_of_lt_za (Nat.lt_succ_self (a + 1))
-  have hne13 : a + 1 ≠ a + 3 := nat_ne_of_lt_za (nat_lt_succ_of_lt (Nat.lt_succ_self (a + 1)))
-  have hne23 : a + 2 ≠ a + 3 := nat_ne_of_lt_za (Nat.lt_succ_self (a + 2))
+  have h0 : wrap32 a = a := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.le_add_right a 3) ha)
+  have h1 : wrap32 (a + 1) = a + 1 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) a) ha)
+  have h2 : wrap32 (a + 2) = a + 2 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) a) ha)
+  have h3 : wrap32 (a + 3) = a + 3 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha
+  have hne01 : a ≠ a + 1 := _root_.AxiomaticCircuits.nat_ne_of_lt (Nat.lt_succ_self a)
+  have hne02 : a ≠ a + 2 := _root_.AxiomaticCircuits.nat_ne_of_lt (nat_lt_succ_of_lt (Nat.lt_succ_self a))
+  have hne03 : a ≠ a + 3 := _root_.AxiomaticCircuits.nat_ne_of_lt (nat_lt_succ_of_lt (nat_lt_succ_of_lt (Nat.lt_succ_self a)))
+  have hne12 : a + 1 ≠ a + 2 := _root_.AxiomaticCircuits.nat_ne_of_lt (Nat.lt_succ_self (a + 1))
+  have hne13 : a + 1 ≠ a + 3 := _root_.AxiomaticCircuits.nat_ne_of_lt (nat_lt_succ_of_lt (Nat.lt_succ_self (a + 1)))
+  have hne23 : a + 2 ≠ a + 3 := _root_.AxiomaticCircuits.nat_ne_of_lt (Nat.lt_succ_self (a + 2))
   unfold readMemWord writeMemWord
   rw [h0, h1, h2, h3]
   have hb0 : readMemByte (writeMemByte (writeMemByte (writeMemByte (writeMemByte mem a v) (a + 1) (ediv v 256)) (a + 2) (ediv v 65536)) (a + 3) (ediv v 16777216)) a = emod v 256 := by
@@ -3611,9 +3583,9 @@ private theorem readMemWord_writeMemWord_self (mem : Nat → Nat) (a v : Nat)
     have hmq := emod_lt (ediv x p) q hq
     have hx_eq : (p * q) * ediv (ediv x p) q + (p * emod (ediv x p) q + emod x p) = x := by
       calc (p * q) * ediv (ediv x p) q + (p * emod (ediv x p) q + emod x p)
-          = p * (q * ediv (ediv x p) q) + (p * emod (ediv x p) q + emod x p) := by rw [nat_mul_assoc_za]
+          = p * (q * ediv (ediv x p) q) + (p * emod (ediv x p) q + emod x p) := by rw [_root_.FieldLean.Core.uNat_mul_assoc_aux]
         _ = (p * (q * ediv (ediv x p) q) + p * emod (ediv x p) q) + emod x p := (Nat.add_assoc _ _ _).symm
-        _ = p * (q * ediv (ediv x p) q + emod (ediv x p) q) + emod x p := by rw [nat_mul_add_za]
+        _ = p * (q * ediv (ediv x p) q + emod (ediv x p) q) + emod x p := by rw [_root_.FieldLean.Core.uNat_mul_add]
         _ = p * ediv x p + emod x p := by rw [hsq]
         _ = x := hsp
     have hrem_lt : p * emod (ediv x p) q + emod x p < p * q := by
@@ -3643,16 +3615,16 @@ private theorem readMemWord_writeMemWord_self (mem : Nat → Nat) (a v : Nat)
   rw [hd2] at hs2
   rw [emod_eq_of_lt (ediv v 16777216) 256 hd3]
   have nat_add_mul_za : ∀ x y z : Nat, (x + y) * z = x * z + y * z := fun x y z => by
-    rw [Nat.mul_comm (x + y) z, nat_mul_add_za z x y, Nat.mul_comm z x, Nat.mul_comm z y]
+    rw [Nat.mul_comm (x + y) z, _root_.FieldLean.Core.uNat_mul_add z x y, Nat.mul_comm z x, Nat.mul_comm z y]
   calc emod v 256 + emod (ediv v 256) 256 * 256 + emod (ediv v 65536) 256 * 65536 + ediv v 16777216 * 16777216
       = emod v 256 + emod (ediv v 256) 256 * 256 + (emod (ediv v 65536) 256 + ediv v 16777216 * 256) * 65536 := by
-        rw [Nat.add_assoc (emod v 256 + emod (ediv v 256) 256 * 256), nat_add_mul_za, nat_mul_assoc_za]
+        rw [Nat.add_assoc (emod v 256 + emod (ediv v 256) 256 * 256), nat_add_mul_za, _root_.FieldLean.Core.uNat_mul_assoc_aux]
     _ = emod v 256 + emod (ediv v 256) 256 * 256 + ediv v 65536 * 65536 := by
         have : emod (ediv v 65536) 256 + ediv v 16777216 * 256 = ediv v 65536 := by
           rw [Nat.add_comm, Nat.mul_comm]; exact hs2
         rw [this]
     _ = emod v 256 + (emod (ediv v 256) 256 + ediv v 65536 * 256) * 256 := by
-        rw [Nat.add_assoc (emod v 256), nat_add_mul_za, nat_mul_assoc_za]
+        rw [Nat.add_assoc (emod v 256), nat_add_mul_za, _root_.FieldLean.Core.uNat_mul_assoc_aux]
     _ = emod v 256 + ediv v 256 * 256 := by
         have : emod (ediv v 256) 256 + ediv v 65536 * 256 = ediv v 256 := by
           rw [Nat.add_comm, Nat.mul_comm]; exact hs1
@@ -3664,21 +3636,21 @@ private theorem readMemWord_writeMemWord_disjoint (mem : Nat → Nat) (a b v : N
     (ha : a + 3 < POW2_32) (hb : b + 3 < POW2_32)
     (hdisj : b + 3 < a ∨ a + 3 < b) :
     readMemWord (writeMemWord mem a v) b = readMemWord mem b := by
-  have hba0 : wrap32 b = b := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.le_add_right b 3) hb)
-  have hba1 : wrap32 (b + 1) = b + 1 := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) b) hb)
-  have hba2 : wrap32 (b + 2) = b + 2 := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) b) hb)
-  have hba3 : wrap32 (b + 3) = b + 3 := wrap32_of_lt hb
-  have ha0 : wrap32 a = a := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.le_add_right a 3) ha)
-  have ha1 : wrap32 (a + 1) = a + 1 := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) a) ha)
-  have ha2 : wrap32 (a + 2) = a + 2 := wrap32_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) a) ha)
-  have ha3 : wrap32 (a + 3) = a + 3 := wrap32_of_lt ha
+  have hba0 : wrap32 b = b := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.le_add_right b 3) hb)
+  have hba1 : wrap32 (b + 1) = b + 1 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) b) hb)
+  have hba2 : wrap32 (b + 2) = b + 2 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) b) hb)
+  have hba3 : wrap32 (b + 3) = b + 3 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hb
+  have ha0 : wrap32 a = a := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.le_add_right a 3) ha)
+  have ha1 : wrap32 (a + 1) = a + 1 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 1 ≤ 3) a) ha)
+  have ha2 : wrap32 (a + 2) = a + 2 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) a) ha)
+  have ha3 : wrap32 (a + 3) = a + 3 := _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha
   have hne_pair : ∀ x y : Nat, b ≤ x → x ≤ b + 3 → a ≤ y → y ≤ a + 3 → x ≠ y := by
     intro x y hxlo hxhi hylo hyhi
     cases hdisj with
     | inl h =>
-      exact nat_ne_of_lt_za (Nat.lt_of_le_of_lt hxhi (Nat.lt_of_lt_of_le h hylo))
+      exact _root_.AxiomaticCircuits.nat_ne_of_lt (Nat.lt_of_le_of_lt hxhi (Nat.lt_of_lt_of_le h hylo))
     | inr h =>
-      exact nat_ne_of_gt_za (Nat.lt_of_le_of_lt hyhi (Nat.lt_of_lt_of_le h hxlo))
+      exact _root_.AxiomaticCircuits.shared_784_p189c_nat_ne_of_gt (Nat.lt_of_le_of_lt hyhi (Nat.lt_of_lt_of_le h hxlo))
   have hstep : ∀ x : Nat, wrap32 x = x → b ≤ x → x ≤ b + 3 →
       readMemByte (writeMemWord mem a v) x = readMemByte mem x := by
     intro x hwx hlo hhi
@@ -3697,7 +3669,7 @@ private theorem readMemWord_writeMemWord_disjoint (mem : Nat → Nat) (a b v : N
 theorem demoBinaryImem_decodes_pc0 :
     fetchBinaryImem demoBinaryImem 0 = some (.iArith .addi 1 0 42) := by
   unfold fetchBinaryImem
-  rw [wrap32_of_lt (by unfold POW2_32; decide)]
+  rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by unfold POW2_32; decide)]
   unfold demoBinaryImem
   rw [readMemWord_writeMemWord_disjoint _ 16 0 _ (by unfold POW2_32; decide) (by unfold POW2_32; decide) (Or.inl (by decide))]
   rw [readMemWord_writeMemWord_disjoint _ 12 0 _ (by unfold POW2_32; decide) (by unfold POW2_32; decide) (Or.inl (by decide))]
@@ -3712,7 +3684,7 @@ theorem demoBinaryImem_decodes_pc0 :
 theorem demoBinaryImem_decodes_pc12 :
     fetchBinaryImem demoBinaryImem 12 = some (.rType .add 3 2 1) := by
   unfold fetchBinaryImem
-  rw [wrap32_of_lt (by unfold POW2_32; decide)]
+  rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by unfold POW2_32; decide)]
   unfold demoBinaryImem
   rw [readMemWord_writeMemWord_disjoint _ 16 12 _ (by unfold POW2_32; decide) (by unfold POW2_32; decide) (Or.inl (by decide))]
   have hv12 : encodeRv32iWord (.rType .add 3 2 1) < POW2_32 := by

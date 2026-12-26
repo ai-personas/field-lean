@@ -396,7 +396,7 @@ Instantiating $C=4$ and $s_0=(48/10, 36/10, 24/10, 12/10)$ in \code{m145\ub supe
 \section{Constructive Zero-Axiom Proof Architecture}
 \label{sec:lean}
 
-Module~145 compiles under \code{lean -DwarningAsError=true} (Lean~4.15.0, \texttt{Init}-only, zero external imports, zero \code{simp}, zero \code{funext}, zero \code{OfNat} instances) with \textbf{58 total theorems} (12 public theorems + 46 private constructive lemmas). Every public theorem outputs \code{'does not depend on any axioms'} under \code{\#print axioms} (\code{print\_\allowbreak{}axioms.log}). Three constructive proof techniques avoid classical analysis entirely:
+Module~145 compiles under \code{lean -DwarningAsError=true} (Lean~4.15.0, \texttt{Init}-only, zero external imports, zero \code{simp}, zero \code{funext}, zero \code{OfNat} instances) with \textbf{58 total theorems} (12 public theorems + 46 private constructive lemmas). Every public theorem outputs \code{'does not depend on any axioms'} under \code{\#print axioms} and \texttt{trustLevel := 0} kernel reflection (\code{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean}). Three constructive proof techniques avoid classical analysis entirely:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
   \item \emph{Iterated Parallelogram Parseval Engine:} Applying $(x+y)^2 + (x-y)^2 = 2(x^2+y^2)$ twice establishes the four-mode Walsh--Hadamard energy identity~\eqref{eq:parseval} and multipole heat split~\eqref{eq:ring_heat} in four lines without expanding 16-term polynomials.
@@ -464,5 +464,5 @@ L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v1.94.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \texttt{10.5281/zenodo.25638017} (Concept DOI: \texttt{10.5281/zenodo.25278540}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25638017}).}\par
 \end{document}

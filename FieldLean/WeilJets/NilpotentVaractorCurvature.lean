@@ -55,29 +55,9 @@ def lift02_ring_qCubic {R : Type u} (C : m177_CommRingCore R) (C0 alpha v : R) :
 def lift02_ring_dCubic {R : Type u} (C : m177_CommRingCore R) (C0 alpha v0 v1 : R) : R :=
   C.add C0 (C.mul alpha (C.add (C.add (lift02_ring_sq C v1) (C.mul v1 v0)) (lift02_ring_sq C v0)))
 
-private theorem lift02_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
-    {a b : R} (h : C.add a b = C.zero) : b = C.neg a := by
-  apply AlgebraStd.Ring.add_left_cancel C (a := a)
-  rw [h, C.add_neg_cancel a]
 
-private theorem lift02_sub_add_sub_comm {R : Type u} (C : m177_CommRingCore R)
-    (a b c d : R) :
-    C.add (C.sub a b) (C.sub c d) = C.sub (C.add a c) (C.add b d) := by
-  rw [C.sub_def a b, C.sub_def c d, lift01_ring_add_add_add_comm C, ← AlgebraStd.Ring.neg_add C, ← C.sub_def]
 
-private theorem lift02_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.mul (C.neg a) (C.neg b) = C.mul a b :=
-  AlgebraStd.Ring.neg_mul_neg C a b
 
-private theorem lift02_mul_mul_mul_comm {R : Type u} (C : m177_CommRingCore R)
-    (a b c d : R) :
-    C.mul (C.mul a b) (C.mul c d) = C.mul (C.mul a c) (C.mul b d) :=
-  calc C.mul (C.mul a b) (C.mul c d)
-    _ = C.mul a (C.mul b (C.mul c d)) := C.mul_assoc a b (C.mul c d)
-    _ = C.mul a (C.mul (C.mul b c) d) := by rw [← C.mul_assoc b c d]
-    _ = C.mul a (C.mul (C.mul c b) d) := by rw [C.mul_comm b c]
-    _ = C.mul a (C.mul c (C.mul b d)) := by rw [C.mul_assoc c b d]
-    _ = C.mul (C.mul a c) (C.mul b d) := (C.mul_assoc a c (C.mul b d)).symm
 
 private theorem lift02_four_term_expand {R : Type u} (C : m177_CommRingCore R)
     (a b c d : R) :
@@ -110,8 +90,8 @@ theorem lift02_ring_multiplicative_laws {R : Type u} (C : m177_CommRingCore R) :
     lift02_ring_sq C C.one = C.one :=
   ⟨C.mul_assoc, C.mul_comm, C.one_mul, C.mul_one, C.left_distrib,
    AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.zero_mul C, AlgebraStd.Ring.mul_neg C, AlgebraStd.Ring.neg_mul C,
-   lift02_neg_mul_neg C, AlgebraStd.SharedLemmas.cr_mul_sub C, AlgebraStd.SharedLemmas.cr_sub_mul C,
-   lift02_mul_mul_mul_comm C, lift02_four_term_expand C,
+   _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg C, AlgebraStd.SharedLemmas.cr_mul_sub C, AlgebraStd.SharedLemmas.cr_sub_mul C,
+   _root_.AxiomaticCircuits.t08_mul_interchange C, lift02_four_term_expand C,
    AlgebraStd.Ring.mul_zero C C.zero, C.mul_one C.one⟩
 
 /-- Constructive decidable-branch laws lifting `mul_ite_zero` and `m40_ite_zero`
@@ -155,7 +135,7 @@ theorem lift02_ring_qCubic_diff_factor {R : Type u} (C : m177_CommRingCore R)
     _ = C.add (C.sub (C.mul C0 v1) (C.mul C0 v0))
               (C.sub (C.mul alpha (C.mul v1 (C.mul v1 v1)))
                      (C.mul alpha (C.mul v0 (C.mul v0 v0)))) :=
-        (lift02_sub_add_sub_comm C _ _ _ _).symm
+        (_root_.AxiomaticCircuits.lift01_ring_sub_add_sub_comm C _ _ _ _).symm
     _ = C.add (C.mul C0 (C.sub v1 v0))
               (C.mul alpha (C.mul (C.sub v1 v0)
                 (C.add (C.add (C.mul v1 v1) (C.mul v1 v0)) (C.mul v0 v0)))) := by
@@ -401,8 +381,9 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
     (∀ c : K, c ≠ 0 →
       (⟨0, 0, c⟩ : m186d_Jet2 K) ≠ m186d_zeroJet2 ∧
       m186d_sqJet2 (⟨0, 0, c⟩ : m186d_Jet2 K) = m186d_zeroJet2) ∧
-    ((⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2 ∧
-     m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2) := by
+    (∀ b : Bool,
+      if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2
+      else m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2) := by
   let C := univNoFToCommRingCore K
   have hsq_iff : ∀ a : K, NonOrderedField.sq a = 0 ↔ a = 0 := by
     intro a
@@ -419,10 +400,10 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
     intro x
     constructor
     · intro h
-      have hval : x.val * x.val = 0 := congrArg m186d_Jet2.val h
+      have hval : x.val * x.val = 0 := congrArg FieldLean.Core.UJet2.val h
       have h0 : x.val = 0 := (hsq_iff x.val).mp hval
       have hd2 : C.add (C.add (C.mul x.val x.d2) (C.mul x.d1 x.d1)) (C.mul x.d2 x.val) = C.zero :=
-        congrArg m186d_Jet2.d2 h
+        congrArg FieldLean.Core.UJet2.d2 h
       have h0' : x.val = C.zero := h0
       rw [h0', AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.zero_mul C, C.zero_add, C.add_zero] at hd2
       exact ⟨h0, (hsq_iff x.d1).mp hd2⟩
@@ -449,15 +430,19 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
     · exact ⟨(fun h => by cases h), (fun h => by cases h)⟩
     · exact ⟨(fun h => by cases h), (fun h => by cases h)⟩
   have h_gf5_nil :
-      (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2 ∧
-      m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2 :=
-    ⟨(fun h => by cases h), rfl⟩
+      ∀ b : Bool,
+        if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2
+        else m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2 := by
+    intro b
+    cases b
+    · exact rfl
+    · exact fun h => by cases h
   refine ⟨fun _ _ ha hb => NonOrderedField.mul_ne_zero ha hb,
           hsq_iff,
           h_gf5_sq,
           fun _ _ _ hk hab => (lift02_jet2_div_cancel_laws (K := K)).2.2.2.2.2.2.1 hk hab,
           hsq_jet2,
-          fun c hc => ⟨fun h => hc (congrArg m186d_Jet2.d2 h), (hsq_jet2 ⟨0, 0, c⟩).mpr ⟨rfl, rfl⟩⟩,
+          fun c hc => ⟨fun h => hc (congrArg FieldLean.Core.UJet2.d2 h), (hsq_jet2 ⟨0, 0, c⟩).mpr ⟨rfl, rfl⟩⟩,
           h_gf5_nil⟩
 
 /-! ### 5. Exact Weil 2-Jet Sensitivity & Curvature of Cubic Varactor Charge Difference -/
@@ -488,10 +473,10 @@ theorem lift02_jet2_qCubic_diff_sensitivity_curvature {K : Type u} [NonOrderedFi
   have hval : (J.sub (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v1)
                      (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v0)).val =
       (u1 - u0) * (C0 + alpha * ((u1 * u1 + u1 * u0) + u0 * u0)) :=
-    congrArg m186d_Jet2.val hfac
+    congrArg FieldLean.Core.UJet2.val hfac
   have h_sub_zero : ∀ x : K, C.sub x C.zero = x := by
     intro x
-    rw [C.sub_def, show C.neg C.zero = C.zero from (lift02_eq_neg_of_add_eq_zero C (C.zero_add C.zero)).symm, C.add_zero]
+    rw [C.sub_def, show C.neg C.zero = C.zero from (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique C (C.zero_add C.zero)).symm, C.add_zero]
   have h_three_mul : ∀ x : K, C.mul (C.add (C.add C.one C.one) C.one) x = C.add (C.add x x) x := by
     intro x
     rw [C.right_distrib, C.right_distrib, C.one_mul]
@@ -552,8 +537,9 @@ theorem lift02_slice2_multi_carrier_synthesis
     (NonOrderedField.sq (0 : K) = 0 ∧ NonOrderedField.sq (1 : K) = 1) ∧
     (∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0) ∧
     (∀ x : m186d_Jet2 K, m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
-    ((⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2 ∧
-     m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2) ∧
+    (∀ b : Bool,
+      if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2
+      else m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2) ∧
     (let J := m186d_jet2CommRingCore K
      let Δq := J.sub
        (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) ⟨u1, 1, 0⟩)

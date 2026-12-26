@@ -85,21 +85,11 @@ local macro "vfg_nat_bne_false_refl" : term => `(fun (n : Nat) => (vfg_nat_beq_p
 local macro "vfg_nat_eq_of_beq" : term => `(fun {a b : Nat} (h : (a == b) = true) => (vfg_nat_beq_pack a b).2.1 h)
 local macro "vfg_nat_beq_false_of_ne" : term => `(fun {a b : Nat} (h : a ≠ b) => (vfg_nat_beq_pack a b).2.2 h)
 
-private theorem vfg_nat_ble_of_le {a b : Nat} (h : a ≤ b) : Nat.ble a b = true :=
-  Nat.ble_eq_true_of_le h
 
 private theorem vfg_bool_and_true {a b : Bool} (ha : a = true) (hb : b = true) :
     (a && b) = true := by
   rw [ha, hb]; rfl
 
-private theorem vfg_bool_and_elim {a b : Bool} (h : (a && b) = true) :
-    a = true ∧ b = true := by
-  cases a with
-  | false => cases h
-  | true =>
-    cases b with
-    | false => cases h
-    | true => exact ⟨rfl, rfl⟩
 
 private theorem vfg_pitch_sep_of_lt {c1 c2 pitch w : Nat}
     (hc : c1 < c2) (hw : w < pitch) : c1 * pitch + w < c2 * pitch := by
@@ -767,15 +757,14 @@ private theorem mem_emitAllTracksVias_iff (grid : ChannelGridSpec) (v : PlacedVi
         exact Or.inr ((mem_emitAllTracksVias_iff grid v (base + 1) rest).mpr
           ⟨trIdx, tr', iv, hget, hiv, hk⟩)
 
-private theorem validTaggedNetlist_wf :
+theorem shared_245_validTaggedNetlist_wf :
     ∀ {ivs : List TaggedInterval}, ValidTaggedChannelNetlist ivs →
       ∀ iv ∈ ivs, iv.xLo ≤ iv.xHi
   | [], _, _, h => nomatch h
   | _ :: _, ⟨hwf, _, hrest⟩, iv, hmem => by
     cases hmem with
     | head => exact hwf
-    | tail _ htl => exact validTaggedNetlist_wf hrest iv htl
-
+    | tail _ htl => exact shared_245_validTaggedNetlist_wf hrest iv htl
 private theorem validTaggedNetlist_disjoint_of_ne :
     ∀ {ivs : List TaggedInterval}, ValidTaggedChannelNetlist ivs →
       ∀ {a b : TaggedInterval}, a ∈ ivs → b ∈ ivs → a.netId ≠ b.netId → TaggedPinsDisjoint a b
@@ -979,7 +968,7 @@ private theorem synthesized_rects_no_distinct_net_overlap
         subst htrEq
         rw [hg1] at hg2; injection hg2 with htrLEq
         rw [← htrLEq] at hiv2
-        have hwfAll := validTaggedNetlist_wf hnet
+        have hwfAll := _root_.AxiomaticCircuits.VerifiedFoundry.shared_245_validTaggedNetlist_wf hnet
         have hSound := (assignTaggedLeftEdgeTracks_sound_and_optimal
           grid.dMinCols hg.dMin_pos ivs hwfAll).1 trL1 (getTrackAt?_mem hg1)
         cases track_ne_elem_disjoint grid.dMinCols hSound hiv1 hiv2 hivNetNe with
@@ -1066,13 +1055,13 @@ private theorem synthesized_via_only_contacts_own_net
     have hiv2_in : iv2 ∈ ivs :=
       (assignTaggedLeftEdgeTracks_mem_iff grid.dMinCols ivs iv2).mp ⟨trL2, getTrackAt?_mem hg2, hiv2⟩
     have hPins := validTaggedNetlist_disjoint_of_ne hnet hiv1_in hiv2_in hiv12_ne
-    have hwfAll := validTaggedNetlist_wf hnet
+    have hwfAll := _root_.AxiomaticCircuits.VerifiedFoundry.shared_245_validTaggedNetlist_wf hnet
     have hiv1_wf := hwfAll iv1 hiv1_in
     unfold viaConnectsRect pointInRect at hconn
-    obtain ⟨_, hpt⟩ := vfg_bool_and_elim hconn
-    obtain ⟨hxy1, hyHi⟩ := vfg_bool_and_elim hpt
-    obtain ⟨hxPair, hyLo'⟩ := vfg_bool_and_elim hxy1
-    obtain ⟨hxLo, hxHi⟩ := vfg_bool_and_elim hxPair
+    obtain ⟨_, hpt⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hconn
+    obtain ⟨hxy1, hyHi⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hpt
+    obtain ⟨hxPair, hyLo'⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hxy1
+    obtain ⟨hxLo, hxHi⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hxPair
     have hle_xLo := Nat.le_of_ble_eq_true hxLo
     have hle_xHi := Nat.le_of_ble_eq_true hxHi
     have hle_yLo := Nat.le_of_ble_eq_true hyLo'
@@ -1367,7 +1356,7 @@ theorem compileTaggedNetlistToGds_lvsClean_and_gdsii_roundtrip
         (mem_emitAllTracksVias_iff grid vR 0 out.tracks).mpr ⟨tr1, trL1, iv1, hg1, hiv1, Or.inr rfl⟩
       have hiv1_in : iv1 ∈ ivs :=
         (assignTaggedLeftEdgeTracks_mem_iff grid.dMinCols ivs iv1).mp ⟨trL1, getTrackAt?_mem hg1, hiv1⟩
-      have hiv1_wf : iv1.xLo ≤ iv1.xHi := validTaggedNetlist_wf hnet iv1 hiv1_in
+      have hiv1_wf : iv1.xLo ≤ iv1.xHi := _root_.AxiomaticCircuits.VerifiedFoundry.shared_245_validTaggedNetlist_wf hnet iv1 hiv1_in
       let yTr := grid.yBase + (tr1 + 1) * grid.trkPitchY
       have hyBase_le_yTr : grid.yBase ≤ yTr := Nat.le_add_right grid.yBase _
       have hyTr_le_hi : yTr ≤ yTr + grid.wWire := Nat.le_add_right yTr grid.wWire
@@ -1377,37 +1366,37 @@ theorem compileTaggedNetlistToGds_lvsClean_and_gdsii_roundtrip
         unfold viaConnectsRect pointInRect
         dsimp only [vL, sL, mkViaL, mkStubL]
         rw [vfg_nat_beq_refl grid.layerM1,
-            vfg_nat_ble_of_le (Nat.le_refl _),
-            vfg_nat_ble_of_le (Nat.le_add_right _ _),
-            vfg_nat_ble_of_le hyBase_le_yTr,
-            vfg_nat_ble_of_le hyTr_le_hi]
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_refl _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_add_right _ _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hyBase_le_yTr,
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hyTr_le_hi]
         rfl
       have hConn_vL_tM : viaConnectsRect vL tM = true := by
         unfold viaConnectsRect pointInRect
         dsimp only [vL, tM, mkViaL, mkTrunkM2]
         rw [vfg_nat_beq_refl grid.layerM2,
-            vfg_nat_ble_of_le (Nat.le_refl _),
-            vfg_nat_ble_of_le (Nat.le_trans hxL_le_xR (Nat.le_add_right _ _)),
-            vfg_nat_ble_of_le (Nat.le_refl _),
-            vfg_nat_ble_of_le hyTr_le_hi]
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_refl _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_trans hxL_le_xR (Nat.le_add_right _ _)),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_refl _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hyTr_le_hi]
         cases (grid.layerM2 == grid.layerM1) <;> rfl
       have hConn_vR_tM : viaConnectsRect vR tM = true := by
         unfold viaConnectsRect pointInRect
         dsimp only [vR, tM, mkViaR, mkTrunkM2]
         rw [vfg_nat_beq_refl grid.layerM2,
-            vfg_nat_ble_of_le hxL_le_xR,
-            vfg_nat_ble_of_le (Nat.le_add_right _ _),
-            vfg_nat_ble_of_le (Nat.le_refl _),
-            vfg_nat_ble_of_le hyTr_le_hi]
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hxL_le_xR,
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_add_right _ _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_refl _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hyTr_le_hi]
         cases (grid.layerM2 == grid.layerM1) <;> rfl
       have hConn_vR_sR : viaConnectsRect vR sR = true := by
         unfold viaConnectsRect pointInRect
         dsimp only [vR, sR, mkViaR, mkStubR]
         rw [vfg_nat_beq_refl grid.layerM1,
-            vfg_nat_ble_of_le (Nat.le_refl _),
-            vfg_nat_ble_of_le (Nat.le_add_right _ _),
-            vfg_nat_ble_of_le hyBase_le_yTr,
-            vfg_nat_ble_of_le hyTr_le_hi]
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_refl _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_add_right _ _),
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hyBase_le_yTr,
+            _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hyTr_le_hi]
         rfl
       have hAdj_sL_tM : rectSameNetAdjacent out.vias sL tM = true := by
         unfold rectSameNetAdjacent
@@ -1585,37 +1574,18 @@ def VfgNoDup {α : Type} : List α → Prop
   | [] => True
   | x :: xs => (∀ y ∈ xs, x ≠ y) ∧ VfgNoDup xs
 
-private theorem vfg_nodup_append {α : Type} :
+theorem shared_64_vfg_nodup_append {α : Type} :
     ∀ {xs ys : List α},
       VfgNoDup xs → VfgNoDup ys →
       (∀ x ∈ xs, ∀ y ∈ ys, x ≠ y) →
       VfgNoDup (xs ++ ys)
   | [], _, _, hys, _ => hys
   | x :: xs, ys, ⟨hx, hxs⟩, hys, hcross => by
-    refine ⟨?_, vfg_nodup_append hxs hys (fun a ha b hb => hcross a (List.Mem.tail _ ha) b hb)⟩
+    refine ⟨?_, shared_64_vfg_nodup_append hxs hys (fun a ha b hb => hcross a (List.Mem.tail _ ha) b hb)⟩
     intro y hy
     cases vfg_mem_append_iff.mp hy with
     | inl h1 => exact hx y h1
     | inr h2 => exact hcross x (List.Mem.head _) y h2
-
-private theorem vfg_nat_mul_left_cancel {a b p : Nat} (hp : 0 < p) (h : a * p = b * p) :
-    a = b := by
-  cases Nat.lt_or_ge a b with
-  | inl hlt =>
-    have hmul : (a + 1) * p ≤ b * p := Nat.mul_le_mul_right p hlt
-    rw [vfgNatSuccMul a p] at hmul
-    have hlt2 : a * p < b * p :=
-      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hp) hmul
-    exact False.elim (Nat.lt_irrefl _ (h ▸ hlt2))
-  | inr hge =>
-    cases Nat.eq_or_lt_of_le hge with
-    | inl heq => exact heq.symm
-    | inr hgt =>
-      have hmul : (b + 1) * p ≤ a * p := Nat.mul_le_mul_right p hgt
-      rw [vfgNatSuccMul b p] at hmul
-      have hlt2 : b * p < a * p :=
-        Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hp) hmul
-      exact False.elim (Nat.lt_irrefl _ (h.symm ▸ hlt2))
 
 /-- **G6**: Deduplicated track rectangle emission (emits 1 stub when `iv.xLo == iv.xHi`). -/
 def emitTrackRectsDedup (grid : ChannelGridSpec) (trIdx : Nat) :
@@ -1745,7 +1715,7 @@ private theorem emitTrackRectsDedup_nodup_of_distinct
         rw [heq, vfg_nat_beq_refl] at hbeq; cases hbeq
       have hposP : 0 < grid.colPitchX := Nat.lt_trans hg.wWire_pos hg.pitchX_clear
       have hsL_ne_sR : mkStubL grid trIdx iv ≠ mkStubR grid trIdx iv := fun heq =>
-        hxNe (vfg_nat_mul_left_cancel hposP (congrArg PlacedRect.xLo heq))
+        hxNe (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP (congrArg PlacedRect.xLo heq))
       refine ⟨?_, ?_, ?_, hrest⟩
       · intro y hy
         cases hy with
@@ -1783,19 +1753,19 @@ private theorem emitTrackViasDedup_nodup_of_pins
         cases hwk with
         | inl hwL =>
           rw [hwL] at hxEq
-          exact hDisj.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+          exact hDisj.2.1 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
         | inr hwR =>
           rw [hwR] at hxEq
-          exact hDisj.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+          exact hDisj.2.2.1 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
       | inr hvR =>
         rw [hvR] at hxEq
         cases hwk with
         | inl hwL =>
           rw [hwL] at hxEq
-          exact hDisj.2.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+          exact hDisj.2.2.2.1 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
         | inr hwR =>
           rw [hwR] at hxEq
-          exact hDisj.2.2.2.2 (vfg_nat_mul_left_cancel hposP hxEq)
+          exact hDisj.2.2.2.2 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
     dsimp only [emitTrackViasDedup]
     cases hbeq : (iv.xLo == iv.xHi) with
     | true =>
@@ -1806,7 +1776,7 @@ private theorem emitTrackViasDedup_nodup_of_pins
       have hxNe : iv.xLo ≠ iv.xHi := fun heq => by
         rw [heq, vfg_nat_beq_refl] at hbeq; cases hbeq
       have hvL_ne_vR : mkViaL grid trIdx iv ≠ mkViaR grid trIdx iv := fun heq =>
-        hxNe (vfg_nat_mul_left_cancel hposP (congrArg PlacedVia.x heq))
+        hxNe (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP (congrArg PlacedVia.x heq))
       refine ⟨?_, fun w hw => hDiffFromRest _ (Or.inr rfl) w hw, hrest⟩
       intro w hw
       cases hw with
@@ -1908,7 +1878,7 @@ private theorem emitAllTracksRectsDedup_nodup_aux
         | inr h2 =>
           obtain ⟨idx, tr', iv', htr', hk, hiv'⟩ := ih (b0 + 1) q h2
           exact ⟨idx, tr', iv', List.Mem.tail _ htr', hk, hiv'⟩
-    refine vfg_nodup_append hHeadNoDup hTailNoDup ?_
+    refine _root_.AxiomaticCircuits.VerifiedFoundry.shared_64_vfg_nodup_append hHeadNoDup hTailNoDup ?_
     intro x hx y hy heq
     obtain ⟨iva, hiva, hxa⟩ := mem_emitTrackRectsDedup_imp grid base x hx
     obtain ⟨idxb, trb, ivb, htrb, hyb, hivb⟩ := hMemAll (base + 1) rest y hy
@@ -1959,7 +1929,7 @@ private theorem emitAllTracksViasDedup_nodup_aux
         | inr h2 =>
           obtain ⟨idx, tr', iv', htr', hk, hiv'⟩ := ih (b0 + 1) w h2
           exact ⟨idx, tr', iv', List.Mem.tail _ htr', hk, hiv'⟩
-    refine vfg_nodup_append hHeadNoDup hTailNoDup ?_
+    refine _root_.AxiomaticCircuits.VerifiedFoundry.shared_64_vfg_nodup_append hHeadNoDup hTailNoDup ?_
     intro x hx y hy heq
     obtain ⟨iva, hiva, hxa⟩ := mem_emitTrackViasDedup_imp grid base x hx
     obtain ⟨idxb, trb, ivb, htrb, hyb, hivb⟩ := hMemAll (base + 1) rest y hy
@@ -1977,13 +1947,13 @@ private theorem emitAllTracksViasDedup_nodup_aux
     | inl hL =>
       rw [hL] at hxEq
       cases hyb with
-      | inl hL2 => rw [hL2] at hxEq; exact hDisj.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
-      | inr hR2 => rw [hR2] at hxEq; exact hDisj.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
+      | inl hL2 => rw [hL2] at hxEq; exact hDisj.2.1 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
+      | inr hR2 => rw [hR2] at hxEq; exact hDisj.2.2.1 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
     | inr hR =>
       rw [hR] at hxEq
       cases hyb with
-      | inl hL2 => rw [hL2] at hxEq; exact hDisj.2.2.2.1 (vfg_nat_mul_left_cancel hposP hxEq)
-      | inr hR2 => rw [hR2] at hxEq; exact hDisj.2.2.2.2 (vfg_nat_mul_left_cancel hposP hxEq)
+      | inl hL2 => rw [hL2] at hxEq; exact hDisj.2.2.2.1 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
+      | inr hR2 => rw [hR2] at hxEq; exact hDisj.2.2.2.2 (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposP hxEq)
 
 /-- **G6 (`compileTaggedNetlistToGdsDedup_nodup`)**:
     Deduplicated geometry emission guarantees pairwise distinct `PlacedRect`s and `PlacedVia`s
@@ -2430,31 +2400,10 @@ private theorem vfg_via_gap_of_pitch_drc {c1 c2 pitch off sz sp : Nat}
 
 
 /- Zero-axiom replacements for Lean 4.15 Init lemmas that pull `propext`. -/
-private theorem vfg_append_assoc {α : Type} :
-    ∀ (xs ys zs : List α), (xs ++ ys) ++ zs = xs ++ (ys ++ zs)
-  | [], _, _ => rfl
-  | x :: xs, ys, zs => congrArg (List.cons x) (vfg_append_assoc xs ys zs)
 
-private theorem vfg_append_nil {α : Type} : ∀ (xs : List α), xs ++ [] = xs
-  | [] => rfl
-  | x :: xs => congrArg (List.cons x) (vfg_append_nil xs)
 
-private theorem vfg_add_right_cancel : ∀ {n m k : Nat}, n + k = m + k → n = m
-  | _, _, 0, h => h
-  | n, m, k + 1, h => @vfg_add_right_cancel n m k (Nat.succ.inj h)
 
-private theorem vfg_length_append {α : Type} :
-    ∀ (xs ys : List α), (xs ++ ys).length = xs.length + ys.length
-  | [], ys => (Nat.zero_add ys.length).symm
-  | _ :: xs, ys => by
-    change (xs ++ ys).length + 1 = (xs.length + 1) + ys.length
-    rw [vfg_length_append xs ys, Nat.add_assoc xs.length 1 ys.length,
-        Nat.add_comm 1 ys.length, ← Nat.add_assoc xs.length ys.length 1]
 
-private theorem vfg_le_sub_of_add_le : ∀ {a b c : Nat}, a + b ≤ c → a ≤ c - b
-  | a, 0, c, h => by rw [Nat.sub_zero]; exact h
-  | a, b + 1, 0, h => nomatch h
-  | a, b + 1, c + 1, h => by rw [Nat.succ_sub_succ_eq_sub]; exact @vfg_le_sub_of_add_le a b c (Nat.le_of_succ_le_succ h)
 
 private theorem vfg_mod_two_add_two : ∀ (n : Nat), (n + 2) % 2 = n % 2
   | 0 => rfl
@@ -2496,7 +2445,7 @@ private theorem vfg_rectsSep_x_left {d : Nat} {a b : PlacedRect} (h : a.xHi + d 
     have hlt : a.xHi < b.xLo :=
       Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
     rw [if_pos hlt]
-    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) a.xHi]; exact h)
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) a.xHi]; exact h)
 
 private theorem vfg_rectsSep_x_right {d : Nat} {a b : PlacedRect}
     (ha : a.xLo ≤ a.xHi) (hb : b.xLo ≤ b.xHi) (h : b.xHi + d ≤ a.xLo) :
@@ -2511,7 +2460,7 @@ private theorem vfg_rectsSep_x_right {d : Nat} {a b : PlacedRect}
     have hnot1 : ¬ (a.xHi < b.xLo) :=
       Nat.not_lt_of_ge (Nat.le_trans hb (Nat.le_trans (Nat.le_of_lt hlt2) ha))
     rw [if_neg hnot1, if_pos hlt2]
-    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) b.xHi]; exact h)
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) b.xHi]; exact h)
 
 private theorem vfg_rectsSep_y_left {d : Nat} {a b : PlacedRect} (h : a.yHi + d ≤ b.yLo) :
     rectsSeparated d a b := by
@@ -2523,7 +2472,7 @@ private theorem vfg_rectsSep_y_left {d : Nat} {a b : PlacedRect} (h : a.yHi + d 
     have hlt : a.yHi < b.yLo :=
       Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
     rw [if_pos hlt]
-    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) a.yHi]; exact h)
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) a.yHi]; exact h)
 
 private theorem vfg_rectsSep_y_right {d : Nat} {a b : PlacedRect}
     (ha : a.yLo ≤ a.yHi) (hb : b.yLo ≤ b.yHi) (h : b.yHi + d ≤ a.yLo) :
@@ -2538,7 +2487,7 @@ private theorem vfg_rectsSep_y_right {d : Nat} {a b : PlacedRect}
     have hnot1 : ¬ (a.yHi < b.yLo) :=
       Nat.not_lt_of_ge (Nat.le_trans hb (Nat.le_trans (Nat.le_of_lt hlt2) ha))
     rw [if_neg hnot1, if_pos hlt2]
-    exact vfg_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) b.yHi]; exact h)
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (by rw [Nat.add_comm (k + 1) b.yHi]; exact h)
 
 private theorem vfg_drcPairwise_append :
     ∀ {d : Nat} {xs ys : List PlacedRect},
@@ -2986,23 +2935,6 @@ private theorem vfg_mem_of_list_any {α : Type} {p : α → Bool} :
       obtain ⟨x, hx, hpx⟩ := vfg_mem_of_list_any h
       exact ⟨x, List.Mem.tail _ hx, hpx⟩
 
-private theorem vfg_mem_of_list_filter {α : Type} {p : α → Bool} :
-    ∀ {xs : List α} {x : α}, x ∈ xs.filter p → x ∈ xs ∧ p x = true
-  | [], _, h => nomatch h
-  | y :: rest, x, h => by
-    unfold List.filter at h
-    cases hp : p y with
-    | true =>
-      rw [hp] at h
-      cases h with
-      | head => exact ⟨List.Mem.head _, hp⟩
-      | tail _ htl =>
-        obtain ⟨hm, hpx⟩ := vfg_mem_of_list_filter htl
-        exact ⟨List.Mem.tail _ hm, hpx⟩
-    | false =>
-      rw [hp] at h
-      obtain ⟨hm, hpx⟩ := vfg_mem_of_list_filter h
-      exact ⟨List.Mem.tail _ hm, hpx⟩
 
 private theorem expandBlindFrontier_preserves_netId (layerViaCut : Nat)
     (rects : List PlacedRect) (nid : Nat)
@@ -3016,7 +2948,7 @@ private theorem expandBlindFrontier_preserves_netId (layerViaCut : Nat)
     unfold expandBlindFrontier at hb
     apply expandBlindFrontier_preserves_netId layerViaCut rects nid hNoCross fuel _ ?_ b hb
     intro q hq
-    obtain ⟨hqIn, hcond⟩ := vfg_mem_of_list_filter hq
+    obtain ⟨hqIn, hcond⟩ := _root_.AxiomaticCircuits.shared_598_mem_of_mem_filter hq
     refine ⟨hqIn, ?_⟩
     cases hAdj : frontier.any (fun f => rectsAdjViaCutBlind layerViaCut f q) with
     | true =>
@@ -3071,14 +3003,14 @@ private theorem rectsAdjViaCutBlind_of_enclosed {layerViaCut enc : Nat}
   have hA : rectsAdjViaCutBlind layerViaCut vc outer = true := by
     unfold rectsAdjViaCutBlind
     rw [show (vc.layer == layerViaCut) = true by rw [hL]; exact vfg_nat_beq_refl layerViaCut,
-        vfg_nat_ble_of_le hx2, vfg_nat_ble_of_le hx1,
-        vfg_nat_ble_of_le hy2, vfg_nat_ble_of_le hy1]
+        _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hx2, _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hx1,
+        _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hy2, _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hy1]
     cases rectsTouchOrOverlapBlind vc outer <;> rfl
   have hB : rectsAdjViaCutBlind layerViaCut outer vc = true := by
     unfold rectsAdjViaCutBlind
     rw [show (vc.layer == layerViaCut) = true by rw [hL]; exact vfg_nat_beq_refl layerViaCut,
-        vfg_nat_ble_of_le hx1, vfg_nat_ble_of_le hx2,
-        vfg_nat_ble_of_le hy1, vfg_nat_ble_of_le hy2]
+        _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hx1, _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hx2,
+        _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hy1, _root_.AxiomaticCircuits.shared_551_p188_ble_of_le hy2]
     cases (outer.layer == layerViaCut) <;> cases rectsTouchOrOverlapBlind outer vc <;> rfl
   exact ⟨hA, hB⟩
 
@@ -3385,19 +3317,19 @@ theorem boundary_channel_drc_enclosure_and_blind_lvs
     unfold pointInRect
     dsimp only [s, mkBoundaryStubM1]
     have ht := (hSelf e he).2.1
-    rw [vfg_nat_ble_of_le (Nat.le_refl _), vfg_nat_ble_of_le (Nat.le_add_right _ _)]
+    rw [_root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_refl _), _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_add_right _ _)]
     cases p.side with
     | bot =>
       dsimp only [boundaryY, trackY]
-      rw [vfg_nat_ble_of_le (Nat.le_refl _),
-          vfg_nat_ble_of_le (Nat.le_trans (Nat.le_add_right grid.yBase _) (Nat.le_add_right _ _))]
+      rw [_root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_refl _),
+          _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_trans (Nat.le_add_right grid.yBase _) (Nat.le_add_right _ _))]
       rfl
     | top =>
       dsimp only [boundaryY, trackY]
       have hmul : (e.2 + 1) * grid.trkPitchY ≤ (numTracks + 1) * grid.trkPitchY :=
         Nat.mul_le_mul_right grid.trkPitchY (Nat.succ_le_succ (Nat.le_of_lt ht))
-      rw [vfg_nat_ble_of_le (Nat.add_le_add_left hmul grid.yBase),
-          vfg_nat_ble_of_le (Nat.le_add_right _ _)]
+      rw [_root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.add_le_add_left hmul grid.yBase),
+          _root_.AxiomaticCircuits.shared_551_p188_ble_of_le (Nat.le_add_right _ _)]
       rfl
   have hNoPhantom : ∀ r ∈ rects, ∃ e ∈ assigned, r.netId = e.1.netId := by
     intro r hr
@@ -3672,11 +3604,11 @@ theorem boundary_channel_drc_enclosure_and_blind_lvs
               (fun e => hg.m1_ne_m2 (congrArg PlacedRect.layer e).symm)
               (fun e => hg.m2_ne_via (congrArg PlacedRect.layer e))
               (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e))
-              (fun e => hcolNe (vfg_nat_mul_left_cancel hposX (congrArg PlacedRect.xLo e)))
+              (fun e => hcolNe (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposX (congrArg PlacedRect.xLo e)))
               (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e))
               (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e).symm)
-              (fun e => hcolNe (vfg_nat_mul_left_cancel hposX
-                (vfg_add_right_cancel (congrArg PlacedRect.xLo e))))
+              (fun e => hcolNe (_root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel hposX
+                (_root_.AxiomaticCircuits.shared_983_z_add_right_cancel (congrArg PlacedRect.xLo e))))
               (fun e => hg.m1_ne_via (congrArg PlacedRect.layer e))
             exact False.elim (Nat.not_lt_of_ge h5 (Nat.lt_trans hlt4 (Nat.lt_succ_self 4)))
   exact ⟨hDrc, hEnc, hPinCov, hNoPhantom, hBlindIff⟩
@@ -3900,23 +3832,6 @@ private theorem vfgDecodeU16BE_encodeU16BE (n : Nat) (rest : List Nat) :
   change some (ediv n 256 * 256 + emod n 256, rest) = some (n, rest)
   rw [Nat.mul_comm (ediv n 256) 256, ediv_mod_spec n 256 (by decide)]
 
-private theorem vfgDecodeU32BE_encodeU32BE (n : Nat) (rest : List Nat) :
-    decodeU32BE (encodeU32BE n ++ rest) = some (n, rest) := by
-  unfold encodeU32BE decodeU32BE
-  rw [vfg_append_assoc,
-      show ∀ (a : Nat) (r : List Nat), decodeU16BE (encodeU16BE a ++ r) = some (a, r) from
-        fun a r => by
-          unfold encodeU16BE decodeU16BE
-          change some (ediv a 256 * 256 + emod a 256, r) = some (a, r)
-          rw [Nat.mul_comm (ediv a 256) 256, ediv_mod_spec a 256 (by decide)]]
-  dsimp only
-  rw [show ∀ (a : Nat) (r : List Nat), decodeU16BE (encodeU16BE a ++ r) = some (a, r) from
-        fun a r => by
-          unfold encodeU16BE decodeU16BE
-          change some (ediv a 256 * 256 + emod a 256, r) = some (a, r)
-          rw [Nat.mul_comm (ediv a 256) 256, ediv_mod_spec a 256 (by decide)]]
-  dsimp only
-  rw [Nat.mul_comm (ediv n 65536) 65536, ediv_mod_spec n 65536 (by decide)]
 
 /-- Decode an **even-length** Calma GDSII v6.0 ASCII string record, rejecting odd record lengths
     and stripping at most one trailing `0x00` pad byte. -/
@@ -3933,20 +3848,8 @@ def decodeEvenGdsStringRec (recType : List Nat) (bs : List Nat) : Option (List C
       | none => none
   | none => none
 
-private theorem vfg_four_add_sub_four : ∀ n : Nat, (4 + n) - 4 = n
-  | 0 => rfl
-  | k + 1 => by
-    rw [Nat.add_comm 4 (k + 1)]; rfl
 
-private theorem vfg_map_charOfNat_toNat : ∀ (cs : List Char), (cs.map Char.toNat).map Char.ofNat = cs
-  | [] => rfl
-  | c :: tl => by
-    dsimp only [List.map]
-    rw [Char.ofNat_toNat, vfg_map_charOfNat_toNat tl]
 
-private theorem vfg_map_charToNat_len : ∀ (cs : List Char), (cs.map Char.toNat).length = cs.length
-  | [] => rfl
-  | _ :: tl => congrArg Nat.succ (vfg_map_charToNat_len tl)
 
 private theorem vfg_map_charToNat_pos {cs : List Char}
     (h : ∀ c ∈ cs, 0 < c.toNat ∧ c.toNat < 256) :
@@ -3959,8 +3862,6 @@ private theorem vfg_map_charToNat_pos {cs : List Char}
     | head => exact (h c (List.Mem.head _)).1
     | tail _ htl => exact ih (fun d hd => h d (List.Mem.tail _ hd)) x htl
 
-private theorem vfg_add_two_mod_two (n : Nat) : (n + 2) % 2 = n % 2 :=
-  vfg_mod_two_add_two n
 
 private theorem vfg_four_add_mod_two (n : Nat) : (4 + n) % 2 = n % 2 := by
   rw [Nat.add_comm 4 n]
@@ -4021,7 +3922,7 @@ private theorem encodeEvenGdsStringRec_len_even (recType : List Nat) (hrec : rec
     rw [if_pos rfl]
     have hlen : (encodeU16BE (4 + cs.length) ++ recType ++ cs.map Char.toNat).length =
         2 + 2 + cs.length := by
-      rw [vfg_length_append, vfg_length_append, hrec, vfg_map_charToNat_len]
+      rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, _root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, hrec, _root_.AxiomaticCircuits.VerifiedFoundry.shared_457_map_charToNat_len]
       rfl
     rw [hlen]
     have hmod0 : cs.length % 2 = 0 := vfg_nat_eq_of_beq hmod
@@ -4030,7 +3931,7 @@ private theorem encodeEvenGdsStringRec_len_even (recType : List Nat) (hrec : rec
     rw [if_neg Bool.false_ne_true]
     have hlen : (encodeU16BE (4 + cs.length + 1) ++ recType ++ cs.map Char.toNat ++ [0]).length =
         2 + 2 + cs.length + 1 := by
-      rw [vfg_length_append, vfg_length_append, vfg_length_append, hrec, vfg_map_charToNat_len]
+      rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, _root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, _root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, hrec, _root_.AxiomaticCircuits.VerifiedFoundry.shared_457_map_charToNat_len]
       rfl
     rw [hlen]
     have hne0 : cs.length % 2 ≠ 0 := fun e => by
@@ -4080,7 +3981,7 @@ private theorem decodeEvenGdsStringRec_encode (recType : List Nat) (cs : List Ch
   have hPos := vfg_map_charToNat_pos hcs.2
   cases hmod : (cs.length % 2 == 0) with
   | true =>
-    rw [if_pos rfl, vfg_append_assoc, vfg_append_assoc, vfgDecodeU16BE_encodeU16BE]
+    rw [if_pos rfl, _root_.AxiomaticCircuits.shared_809_list_append_assoc, _root_.AxiomaticCircuits.shared_809_list_append_assoc, vfgDecodeU16BE_encodeU16BE]
     dsimp only
     have hNotLt : ¬ (4 + cs.length < 4) := Nat.not_lt_of_ge (Nat.le_add_right 4 cs.length)
     have hmod0 : cs.length % 2 = 0 := vfg_nat_eq_of_beq hmod
@@ -4089,12 +3990,12 @@ private theorem decodeEvenGdsStringRec_encode (recType : List Nat) (cs : List Ch
           rw [decide_eq_false hNotLt, hEven, vfg_nat_bne_false_refl 0]; rfl]
     rw [if_neg Bool.false_ne_true, vfgExpectBytes_append]
     dsimp only
-    rw [vfg_four_add_sub_four, ← vfg_map_charToNat_len cs, vfgTakeN_append]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_461_z_four_add_sub_four, ← _root_.AxiomaticCircuits.VerifiedFoundry.shared_457_map_charToNat_len cs, vfgTakeN_append]
     dsimp only
-    rw [stripOneTrailingZero_of_nonzero hPos, vfg_map_charOfNat_toNat]
+    rw [stripOneTrailingZero_of_nonzero hPos, _root_.AxiomaticCircuits.VerifiedFoundry.shared_913_map_charOfNat_toNat]
   | false =>
     rw [if_neg Bool.false_ne_true]
-    rw [vfg_append_assoc, vfg_append_assoc, vfg_append_assoc, vfgDecodeU16BE_encodeU16BE]
+    rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc, _root_.AxiomaticCircuits.shared_809_list_append_assoc, _root_.AxiomaticCircuits.shared_809_list_append_assoc, vfgDecodeU16BE_encodeU16BE]
     dsimp only
     have hNotLt : ¬ (4 + cs.length + 1 < 4) :=
       Nat.not_lt_of_ge (Nat.le_trans (Nat.le_add_right 4 cs.length) (Nat.le_succ _))
@@ -4117,12 +4018,12 @@ private theorem decodeEvenGdsStringRec_encode (recType : List Nat) (cs : List Ch
     rw [if_neg Bool.false_ne_true, vfgExpectBytes_append]
     dsimp only
     rw [show (4 + cs.length + 1) - 4 = cs.length + 1 by
-          rw [Nat.add_assoc 4 cs.length 1, vfg_four_add_sub_four]]
+          rw [Nat.add_assoc 4 cs.length 1, _root_.AxiomaticCircuits.VerifiedFoundry.shared_461_z_four_add_sub_four]]
     rw [show cs.length + 1 = (cs.map Char.toNat ++ [0]).length by
-          rw [vfg_length_append, vfg_map_charToNat_len]; rfl]
-    rw [← vfg_append_assoc (cs.map Char.toNat) [0] rest, vfgTakeN_append]
+          rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, _root_.AxiomaticCircuits.VerifiedFoundry.shared_457_map_charToNat_len]; rfl]
+    rw [← _root_.AxiomaticCircuits.shared_809_list_append_assoc (cs.map Char.toNat) [0] rest, vfgTakeN_append]
     dsimp only
-    rw [stripOneTrailingZero_append_zero hPos, vfg_map_charOfNat_toNat]
+    rw [stripOneTrailingZero_append_zero hPos, _root_.AxiomaticCircuits.VerifiedFoundry.shared_913_map_charOfNat_toNat]
 
 /-- Hierarchical Calma GDSII v6.0 `SREF` structure reference (`SREF` + `SNAME` + `XY` + `ENDEL`). -/
 structure StrictGdsSref where
@@ -4225,8 +4126,8 @@ private def vfgDecodeU32Pair (bs : List Nat) : Option (Nat × Nat × List Nat) :
 private theorem vfgDecodeU32Pair_encode (x y : Nat) (rest : List Nat) :
     vfgDecodeU32Pair (encodeU32BE x ++ (encodeU32BE y ++ rest)) = some (x, y, rest) := by
   unfold vfgDecodeU32Pair
-  rw [vfgDecodeU32BE_encodeU32BE]; dsimp only
-  rw [vfgDecodeU32BE_encodeU32BE]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_996_decodeU32BE_encodeU32BE]; dsimp only
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_996_decodeU32BE_encodeU32BE]
 
 /-- Decode a strict Calma GDSII v6.0 `BOUNDARY` element with `PROPATTR`/`PROPVALUE`. -/
 def decodeStrictGdsRect (bs : List Nat) : Option (StrictGdsRect × List Nat) :=
@@ -4304,7 +4205,7 @@ private theorem decodeStrictGdsRect_encode (r : StrictGdsRect) (rest : List Nat)
     (hZeroNet : r.rect.netId = 0) (hpVal : ValidGdsAsciiString r.propVal) :
     decodeStrictGdsRect (encodeStrictGdsRect r ++ rest) = some (r, rest) := by
   unfold encodeStrictGdsRect decodeStrictGdsRect
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [vfgExpectBytes_append]; dsimp only
   rw [vfgExpectBytes_append]; dsimp only
   rw [vfgDecodeU16BE_encodeU16BE]; dsimp only
@@ -4335,7 +4236,7 @@ private theorem decodeStrictGdsSref_encode (sr : StrictGdsSref) (rest : List Nat
     (hnm : ValidGdsAsciiString sr.name) :
     decodeStrictGdsSref (encodeStrictGdsSref sr ++ rest) = some (sr, rest) := by
   unfold encodeStrictGdsSref decodeStrictGdsSref
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [vfgExpectBytes_append]; dsimp only
   rw [decodeEvenGdsStringRec_encode [0x12, 0x06] sr.name _ hnm]; dsimp only
   rw [vfgExpectBytes_append]; dsimp only
@@ -4393,19 +4294,19 @@ def decodeStrictGdsStruct (bs : List Nat) : Option (StrictGdsStructureSpec × Li
 private theorem encodeStrictGdsRect_head_not_endStr (r : StrictGdsRect) (tail : List Nat) :
     vfgExpectBytes sGdsEndStrRec (encodeStrictGdsRect r ++ tail) = none := by
   unfold encodeStrictGdsRect sGdsBoundaryRec sGdsEndStrRec
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rfl
 
 private theorem encodeStrictGdsSref_head_not_endStr (sr : StrictGdsSref) (tail : List Nat) :
     vfgExpectBytes sGdsEndStrRec (encodeStrictGdsSref sr ++ tail) = none := by
   unfold encodeStrictGdsSref sGdsSrefRec sGdsEndStrRec
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rfl
 
 private theorem decodeStrictGdsRect_encodeSref_none (sr : StrictGdsSref) (tail : List Nat) :
     decodeStrictGdsRect (encodeStrictGdsSref sr ++ tail) = none := by
   unfold encodeStrictGdsSref decodeStrictGdsRect sGdsSrefRec sGdsBoundaryRec
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rfl
 
 private theorem decodeStrictElementsLoop_encodeSrefs :
@@ -4421,7 +4322,7 @@ private theorem decodeStrictElementsLoop_encodeSrefs :
   | _ :: _, 0, _, _, hlt => nomatch hlt
   | sr :: srs, f + 1, rest, hval, hlt => by
     dsimp only [encodeStrictGdsSrefs, decodeStrictElementsLoop]
-    rw [vfg_append_assoc, encodeStrictGdsSref_head_not_endStr]; dsimp only
+    rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc, encodeStrictGdsSref_head_not_endStr]; dsimp only
     rw [decodeStrictGdsRect_encodeSref_none]; dsimp only
     rw [decodeStrictGdsSref_encode sr _ (hval sr (List.Mem.head _))]; dsimp only
     rw [decodeStrictElementsLoop_encodeSrefs srs f rest
@@ -4442,7 +4343,7 @@ private theorem decodeStrictElementsLoop_encode :
   | _ :: _, _, 0, _, _, _, hlt => nomatch hlt
   | r :: rs, srs, f + 1, rest, hR, hS, hlt => by
     dsimp only [encodeStrictGdsRects, decodeStrictElementsLoop]
-    rw [vfg_append_assoc, encodeStrictGdsRect_head_not_endStr]; dsimp only
+    rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc, encodeStrictGdsRect_head_not_endStr]; dsimp only
     have hr0 := hR r (List.Mem.head _)
     rw [decodeStrictGdsRect_encode r _ hr0.1 hr0.2]; dsimp only
     have hlt' : rs.length + srs.length < f := by
@@ -4456,13 +4357,13 @@ private theorem decodeStrictElementsLoop_encode :
 private theorem encodeStrictGdsRect_len_pos (r : StrictGdsRect) :
     1 ≤ (encodeStrictGdsRect r).length := by
   unfold encodeStrictGdsRect sGdsBoundaryRec
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   exact Nat.succ_le_succ (Nat.zero_le _)
 
 private theorem encodeStrictGdsSref_len_pos (sr : StrictGdsSref) :
     1 ≤ (encodeStrictGdsSref sr).length := by
   unfold encodeStrictGdsSref sGdsSrefRec
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   exact Nat.succ_le_succ (Nat.zero_le _)
 
 private theorem encodeStrictGdsRects_len_ge :
@@ -4470,7 +4371,7 @@ private theorem encodeStrictGdsRects_len_ge :
   | [] => Nat.le_refl 0
   | r :: rs => by
     change rs.length + 1 ≤ (encodeStrictGdsRect r ++ encodeStrictGdsRects rs).length
-    rw [vfg_length_append, Nat.add_comm rs.length 1]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, Nat.add_comm rs.length 1]
     exact Nat.add_le_add (encodeStrictGdsRect_len_pos r) (encodeStrictGdsRects_len_ge rs)
 
 private theorem encodeStrictGdsSrefs_len_ge :
@@ -4478,7 +4379,7 @@ private theorem encodeStrictGdsSrefs_len_ge :
   | [] => Nat.le_refl 0
   | sr :: srs => by
     change srs.length + 1 ≤ (encodeStrictGdsSref sr ++ encodeStrictGdsSrefs srs).length
-    rw [vfg_length_append, Nat.add_comm srs.length 1]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, Nat.add_comm srs.length 1]
     exact Nat.add_le_add (encodeStrictGdsSref_len_pos sr) (encodeStrictGdsSrefs_len_ge srs)
 
 private theorem decodeStrictGdsStruct_encode (s : StrictGdsStructureSpec) (rest : List Nat)
@@ -4487,12 +4388,12 @@ private theorem decodeStrictGdsStruct_encode (s : StrictGdsStructureSpec) (rest 
     (hS : ∀ sr ∈ s.srefs, ValidGdsAsciiString sr.name) :
     decodeStrictGdsStruct (encodeStrictGdsStruct s ++ rest) = some (s, rest) := by
   unfold encodeStrictGdsStruct decodeStrictGdsStruct
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [vfgExpectBytes_append]; dsimp only
   rw [decodeEvenGdsStringRec_encode [0x06, 0x06] s.name _ hnm]; dsimp only
   have hfuel : s.rects.length + s.srefs.length <
       (encodeStrictGdsRects s.rects ++ (encodeStrictGdsSrefs s.srefs ++ (sGdsEndStrRec ++ rest))).length + 1 := by
-    rw [vfg_length_append, vfg_length_append]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, _root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
     exact Nat.lt_succ_of_le (Nat.add_le_add (encodeStrictGdsRects_len_ge s.rects)
       (Nat.le_trans (encodeStrictGdsSrefs_len_ge s.srefs) (Nat.le_add_right _ _)))
   rw [decodeStrictElementsLoop_encode s.rects s.srefs _ rest hR hS hfuel]
@@ -4518,13 +4419,13 @@ private def decodeStrictStructsLoop :
 private theorem encodeStrictGdsStruct_head_not_endLib (s : StrictGdsStructureSpec) (tail : List Nat) :
     vfgExpectBytes sGdsEndLibRec (encodeStrictGdsStruct s ++ tail) = none := by
   unfold encodeStrictGdsStruct sGdsBgnStrRec sGdsEndLibRec
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rfl
 
 private theorem encodeStrictGdsStruct_len_pos (s : StrictGdsStructureSpec) :
     1 ≤ (encodeStrictGdsStruct s).length := by
   unfold encodeStrictGdsStruct sGdsBgnStrRec
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   exact Nat.succ_le_succ (Nat.zero_le _)
 
 private theorem encodeStrictGdsStructs_len_ge :
@@ -4532,7 +4433,7 @@ private theorem encodeStrictGdsStructs_len_ge :
   | [] => Nat.le_refl 0
   | s :: ss => by
     change ss.length + 1 ≤ (encodeStrictGdsStruct s ++ encodeStrictGdsStructs ss).length
-    rw [vfg_length_append, Nat.add_comm ss.length 1]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, Nat.add_comm ss.length 1]
     exact Nat.add_le_add (encodeStrictGdsStruct_len_pos s) (encodeStrictGdsStructs_len_ge ss)
 
 private theorem decodeStrictStructsLoop_encode :
@@ -4550,7 +4451,7 @@ private theorem decodeStrictStructsLoop_encode :
   | _ :: _, 0, _, _, hlt => nomatch hlt
   | s :: ss, f + 1, rest, hval, hlt => by
     dsimp only [encodeStrictGdsStructs, decodeStrictStructsLoop]
-    rw [vfg_append_assoc, encodeStrictGdsStruct_head_not_endLib]; dsimp only
+    rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc, encodeStrictGdsStruct_head_not_endLib]; dsimp only
     obtain ⟨hnm, hR, hS⟩ := hval s (List.Mem.head _)
     rw [decodeStrictGdsStruct_encode s _ hnm hR hS]; dsimp only
     rw [decodeStrictStructsLoop_encode ss f rest
@@ -4679,7 +4580,7 @@ theorem compileStrictGdsiiBytes_all_lt_256 (lib : StrictGdsLibrarySpec)
 private theorem vfg_even_append {a b : List Nat}
     (ha : a.length % 2 = 0) (hb : b.length % 2 = 0) :
     (a ++ b).length % 2 = 0 := by
-  rw [vfg_length_append]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
   exact vfg_mod_two_even_add ha hb
 
 /-- **G5 (`compileStrictGdsiiBytes_even_length`)**: Every emitted strict GDSII v6.0 stream
@@ -4770,18 +4671,18 @@ theorem strict_gdsii_uint8_stream_roundtrip (lib : StrictGdsLibrarySpec)
   unfold parseStrictGdsiiUInt8Stream compileStrictGdsiiUInt8Stream
   rw [vfg_bytesToNats_map_byteToUInt8 (compileStrictGdsiiBytes_all_lt_256 lib hlib)]
   unfold compileStrictGdsiiBytes parseStrictGdsiiBytes
-  repeat rw [vfg_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [vfgExpectBytes_append]; dsimp only
   rw [vfgExpectBytes_append]; dsimp only
   rw [decodeEvenGdsStringRec_encode [0x02, 0x06] lib.libName _ hlib.1]; dsimp only
   rw [vfgExpectBytes_append]; dsimp only
   have hnil : encodeStrictGdsStructs lib.structures ++ sGdsEndLibRec =
       encodeStrictGdsStructs lib.structures ++ (sGdsEndLibRec ++ []) := by
-    rw [vfg_append_nil]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_84_z_list_append_nil]
   rw [hnil]
   have hfuel : lib.structures.length <
       (encodeStrictGdsStructs lib.structures ++ (sGdsEndLibRec ++ [])).length + 1 := by
-    rw [vfg_length_append]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
     exact Nat.lt_succ_of_le (Nat.le_trans (encodeStrictGdsStructs_len_ge lib.structures) (Nat.le_add_right _ _))
   have hval : ∀ s ∈ lib.structures, ValidGdsAsciiString s.name ∧
       (∀ r ∈ s.rects, r.rect.netId = 0 ∧ ValidGdsAsciiString r.propVal) ∧
@@ -4816,10 +4717,10 @@ private theorem vfg_check_ascii_mem :
       ∀ c ∈ cs, 0 < c.toNat ∧ c.toNat < 256
   | [], _, _, h => nomatch h
   | x :: rest, hall, c, hc => by
-    obtain ⟨hx, hr⟩ := vfg_bool_and_elim hall
+    obtain ⟨hx, hr⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hall
     cases hc with
     | head =>
-      obtain ⟨h0, h256⟩ := vfg_bool_and_elim hx
+      obtain ⟨h0, h256⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hx
       exact ⟨Nat.le_of_ble_eq_true h0, Nat.le_of_ble_eq_true h256⟩
     | tail _ htl => exact vfg_check_ascii_mem rest hr c htl
 

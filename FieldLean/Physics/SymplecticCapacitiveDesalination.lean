@@ -9,12 +9,6 @@ namespace AxiomaticCircuits
 
 universe u v w u1 v1 w1 u2 v2 w2
 
-local instance (priority := 90) m178_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
-  ofNat := (4 : F) + 1
-
-private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
-  NonOrderedField.zero_sub a
-
 /-!
 ================================================================================
 MODULE 178: SELF-POWERED, SCALE-INVARIANT SYMPLECTIC BOUCHEROT–CAYLEY GYRATOR
@@ -26,125 +20,19 @@ section M178SelfPoweredScaleInvariantWaterFilterModule
 
 /-! ### Part 1: Constructive `OrderedField` Algebraic & Order Helpers (`Init`-only) -/
 
-private theorem p01_m178_mul_nonneg {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) : (0 : F) ≤ a * b := by
-  cases (le_iff_lt_or_eq 0 a).mp ha with
-  | inl hal =>
-    cases (le_iff_lt_or_eq 0 b).mp hb with
-    | inl hbl => exact le_of_lt (OrderedField.mul_pos hal hbl)
-    | inr hb0 =>
-      rw [← hb0, mul_zero]
-      exact le_refl 0
-  | inr ha0 =>
-    rw [← ha0, zero_mul]
-    exact le_refl 0
 
-private theorem p01_m178_inv_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := by
-  have hne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : a * inv a = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero] at h1
-      have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-      rw [← h1] at h01
-      exact False.elim (OrderedField.lt_irrefl 0 h01)
-    | inr hneg =>
-      have hn : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hn
-      rw [mul_neg, mul_inv_cancel hne] at hm
-      have hadd : (1 : F) + 0 < 1 + (-(1 : F)) := OrderedField.add_lt_add_left hm 1
-      rw [add_zero, add_neg_cancel] at hadd
-      exact False.elim
-        (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one hadd))
 
-private theorem p01_m178_add_le_add_left {F : Type u} [OrderedField F]
-    {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
-  cases (le_iff_lt_or_eq a b).mp h with
-  | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt c)
-  | inr heq =>
-    rw [heq]
-    exact le_refl (c + b)
 
-private theorem p01_m178_sub_nonneg_of_le {F : Type u} [OrderedField F]
-    {a b : F} (h : a ≤ b) : (0 : F) ≤ b - a := by
-  have h1 : (-a) + a ≤ (-a) + b := p01_m178_add_le_add_left h (-a)
-  rw [neg_add_cancel a, add_comm (-a) b, ← sub_eq_add_neg b a] at h1
-  exact h1
 
-private theorem p01_m178_le_of_sub_nonneg {F : Type u} [OrderedField F]
-    {a b : F} (h : (0 : F) ≤ b - a) : a ≤ b := by
-  have h1 : a + 0 ≤ a + (b - a) := p01_m178_add_le_add_left h a
-  have h2 : a + (b - a) = b := by
-    rw [add_comm a (b - a), sub_add_cancel]
-  rw [add_zero a, h2] at h1
-  exact h1
 
-private theorem p01_m178_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
-    {c a b : F} (hc : (0 : F) ≤ c) (hab : a ≤ b) : c * a ≤ c * b := by
-  have hsub : (0 : F) ≤ b - a := p01_m178_sub_nonneg_of_le hab
-  have hmul : (0 : F) ≤ c * (b - a) := p01_m178_mul_nonneg hc hsub
-  rw [mul_sub c b a] at hmul
-  exact p01_m178_le_of_sub_nonneg hmul
 
-private theorem p01_m178_two_mul {F : Type u} [OrderedField F] (x : F) :
-    (2 : F) * x = x + x := by
-  change (1 + 1) * x = x + x
-  rw [add_mul, one_mul]
 
-private theorem p01_m178_two_mul_two {F : Type u} [OrderedField F] :
-    (2 : F) * 2 = 4 := by
-  change (1 + 1) * 2 = (1 + 1) + (1 + 1)
-  rw [add_mul, one_mul]
-  rfl
 
-private theorem p01_m178_add_sub_SameRight {F : Type u} [OrderedField F] (x y c : F) :
-    (x + c) - (y + c) = x - y := by
-  rw [← sub_add_sub_comm x y c c, sub_self c, add_zero]
 
-private theorem p01_m178_add_sub_SameLeft {F : Type u} [OrderedField F] (c x y : F) :
-    (c + x) - (c + y) = x - y := by
-  rw [← sub_add_sub_comm c c x y, sub_self c, zero_add]
 
-private theorem p01_m178_sq_add (F : Type u) [OrderedField F] (a b : F) :
-    sq (a + b) = (sq a + sq b) + 2 * (a * b) := by
-  unfold sq
-  calc (a + b) * (a + b)
-    _ = (a * a + a * b) + (b * a + b * b) := four_term_expand_ord a b a b
-    _ = (a * a + b * b) + (a * b + b * a) := by
-      rw [add_comm (b * a) (b * b)]
-      exact add_add_add_comm (a * a) (a * b) (b * b) (b * a)
-    _ = (a * a + b * b) + (a * b + a * b) := by rw [mul_comm b a]
-    _ = (a * a + b * b) + 2 * (a * b) := by rw [← p01_m178_two_mul (a * b)]
 
-private theorem p01_m178_sq_sub (F : Type u) [OrderedField F] (a b : F) :
-    sq (a - b) = (sq a + sq b) - 2 * (a * b) := by
-  have h1 : sq (a + (-b)) = (sq a + sq (-b)) + 2 * (a * (-b)) := p01_m178_sq_add F a (-b)
-  have hsqn : sq (-b) = sq b := neg_mul_neg b b
-  rw [← sub_eq_add_neg a b, hsqn, mul_neg a b, mul_neg 2 (a * b), ← sub_eq_add_neg] at h1
-  exact h1
 
-private theorem p01_m178_diff_of_squares (F : Type u) [OrderedField F] (a b : F) :
-    (a + b) * (a - b) = sq a - sq b := by
-  unfold sq
-  calc (a + b) * (a - b)
-    _ = a * (a - b) + b * (a - b) := add_mul a b (a - b)
-    _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_sub, mul_sub, mul_comm b a]
-    _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-private theorem p01_m178_sq_add_sub_sq_sub (F : Type u) [OrderedField F] (a b : F) :
-    sq (a + b) - sq (a - b) = 4 * (a * b) := by
-  have h4 : (4 : F) * (a * b) = 2 * (a * b) + 2 * (a * b) := by
-    change (2 + 2) * (a * b) = 2 * (a * b) + 2 * (a * b)
-    exact add_mul 2 2 (a * b)
-  calc sq (a + b) - sq (a - b)
-    _ = ((sq a + sq b) + 2 * (a * b)) - ((sq a + sq b) + (-(2 * (a * b)))) := by
-      rw [p01_m178_sq_add F a b, p01_m178_sq_sub F a b, sub_eq_add_neg (sq a + sq b)]
-    _ = 2 * (a * b) - (-(2 * (a * b))) := p01_m178_add_sub_SameLeft (sq a + sq b) _ _
-    _ = 4 * (a * b) := by rw [sub_eq_add_neg, neg_neg, ← h4]
 
 
 /-! ### Part 2: Microscopic Donnan Schur-Complement Spine & Non-Electrolysis Firewall -/
@@ -160,15 +48,15 @@ theorem m178_donnan_schur_polynomial_and_micro_dissipation
     (0 : F) ≤ R_pore * sq i_cell + G_backdiff * sq dmu := by
   have h_nonneg : (0 : F) ≤ R_pore * sq i_cell + G_backdiff * sq dmu :=
     add_nonneg
-      (p01_m178_mul_nonneg (le_of_lt hR) (sq_nonneg i_cell))
-      (p01_m178_mul_nonneg (le_of_lt hG) (sq_nonneg dmu))
+      (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hR) (sq_nonneg i_cell))
+      (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hG) (sq_nonneg dmu))
   refine ⟨?_, h_nonneg⟩
   let S := sq A + sq B
   let P := 2 * (A * B)
   have h_inner : gp * sq (A - B) + gm * sq (A + B) = (gp + gm) * S - (gp - gm) * P := by
     calc gp * sq (A - B) + gm * sq (A + B)
       _ = gp * (S - P) + gm * (S + P) := by
-        rw [p01_m178_sq_sub F A B, p01_m178_sq_add F A B]
+        rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F A B, (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F A B]
       _ = (gp * S + (-(gp * P))) + (gm * S + gm * P) := by
         rw [mul_sub gp S P, mul_add gm S P, sub_eq_add_neg]
       _ = (gp * S + gm * S) + ((-(gp * P)) + gm * P) :=
@@ -181,7 +69,7 @@ theorem m178_donnan_schur_polynomial_and_micro_dissipation
     unfold P
     calc (gp + gm) * ((gp - gm) * (2 * (A * B)))
       _ = ((gp + gm) * (gp - gm)) * (2 * (A * B)) := (mul_assoc _ _ _).symm
-      _ = (sq gp - sq gm) * (2 * (A * B)) := by rw [p01_m178_diff_of_squares F gp gm]
+      _ = (sq gp - sq gm) * (2 * (A * B)) := by rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_313_diff_of_squares _dx0 _dx1 _dx2 _dx3) F gp gm]
       _ = ((sq gp - sq gm) * 2) * (A * B) := (mul_assoc _ _ _).symm
       _ = (2 * (sq gp - sq gm)) * (A * B) := by rw [mul_comm (sq gp - sq gm) 2]
       _ = 2 * ((sq gp - sq gm) * (A * B)) := mul_assoc 2 _ _
@@ -199,20 +87,20 @@ theorem m178_donnan_schur_polynomial_and_micro_dissipation
       sq ((gp + gm) * A - (gp - gm) * B) + 4 * ((gp * gm) * sq B) =
       sq (gp + gm) * S - 2 * ((sq gp - sq gm) * (A * B)) := by
     have h_sq1 : sq ((gp + gm) * A) = sq (gp + gm) * sq A :=
-      mul_mul_mul_comm_ord (gp + gm) A (gp + gm) A
+      _root_.AxiomaticCircuits.mul_mul_mul_comm (gp + gm) A (gp + gm) A
     have h_sq2 : sq ((gp - gm) * B) = sq (gp - gm) * sq B :=
-      mul_mul_mul_comm_ord (gp - gm) B (gp - gm) B
+      _root_.AxiomaticCircuits.mul_mul_mul_comm (gp - gm) B (gp - gm) B
     have h_four_ident : sq (gp - gm) + 4 * (gp * gm) = sq (gp + gm) := by
-      rw [← p01_m178_sq_add_sub_sq_sub F gp gm, add_comm (sq (gp - gm)), sub_add_cancel]
+      rw [← (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_645_p01_add_sq_sub_sub_sq _dx0 _dx1 _dx2 _dx3) F gp gm, add_comm (sq (gp - gm)), sub_add_cancel]
     have h_cross : ((gp + gm) * A) * ((gp - gm) * B) = (sq gp - sq gm) * (A * B) := by
       calc ((gp + gm) * A) * ((gp - gm) * B)
-        _ = ((gp + gm) * (gp - gm)) * (A * B) := mul_mul_mul_comm_ord (gp + gm) A (gp - gm) B
-        _ = (sq gp - sq gm) * (A * B) := by rw [p01_m178_diff_of_squares F gp gm]
+        _ = ((gp + gm) * (gp - gm)) * (A * B) := _root_.AxiomaticCircuits.mul_mul_mul_comm (gp + gm) A (gp - gm) B
+        _ = (sq gp - sq gm) * (A * B) := by rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_313_diff_of_squares _dx0 _dx1 _dx2 _dx3) F gp gm]
     calc sq ((gp + gm) * A - (gp - gm) * B) + 4 * ((gp * gm) * sq B)
       _ = ((sq ((gp + gm) * A) + sq ((gp - gm) * B)) -
             2 * (((gp + gm) * A) * ((gp - gm) * B))) +
           (4 * (gp * gm)) * sq B := by
-        rw [p01_m178_sq_sub F ((gp + gm) * A) ((gp - gm) * B),
+        rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F ((gp + gm) * A) ((gp - gm) * B),
             ← mul_assoc 4 (gp * gm) (sq B)]
       _ = ((sq (gp + gm) * sq A + sq (gp - gm) * sq B) + (4 * (gp * gm)) * sq B) -
           2 * ((sq gp - sq gm) * (A * B)) := by
@@ -274,7 +162,7 @@ theorem m178_faradaic_non_electrolysis_gyrator_clamp
     rw [add_comm (m178_nat6 F * m178_nat20 F) 3, add_sub_cancel]
   have h_diff_pos : (0 : F) < m178_V_split F - m178_V_safe F := by
     rw [h_margin, div_eq_mul_inv]
-    exact OrderedField.mul_pos h3 (p01_m178_inv_pos h100)
+    exact OrderedField.mul_pos h3 (_root_.AxiomaticCircuits.inv_pos h100)
   have h_safe_lt_split : m178_V_safe F < m178_V_split F := by
     have h_add := OrderedField.add_lt_add_left h_diff_pos (m178_V_safe F)
     rw [add_zero, add_comm (m178_V_safe F), sub_add_cancel] at h_add
@@ -282,9 +170,9 @@ theorem m178_faradaic_non_electrolysis_gyrator_clamp
   have hX_nn : (0 : F) ≤ X := le_of_lt hX
   have h_upper : v_cell ≤ m178_V_safe F := by
     rw [hv, ← hI]
-    exact p01_m178_mul_le_mul_of_nonneg_left hX_nn h_hi
+    exact _root_.AxiomaticCircuits.shared_62_ar_mul_le_mul_of_nonneg_left hX_nn h_hi
   have h_lower : -(m178_V_safe F) ≤ v_cell := by
-    have hm : X * (-I_max) ≤ X * i_in := p01_m178_mul_le_mul_of_nonneg_left hX_nn h_lo
+    have hm : X * (-I_max) ≤ X * i_in := _root_.AxiomaticCircuits.shared_62_ar_mul_le_mul_of_nonneg_left hX_nn h_lo
     rw [mul_neg, hI, ← hv] at hm
     exact hm
   exact ⟨h_safe_lt_split, h_lower, h_upper⟩
@@ -307,11 +195,11 @@ theorem m178_onsager_hydro_harvester_dissipation_and_matched_power
       sq (g_ek * dP) - sq (g_ek * dP - 2 * (G_elec * V_harv)) := by
   intro Q_flow I_harv
   have hG_ne : G_elec ≠ 0 := ne_of_gt hG
-  have hG_inv : (0 : F) < inv G_elec := p01_m178_inv_pos hG
+  have hG_inv : (0 : F) < inv G_elec := _root_.AxiomaticCircuits.inv_pos hG
   have h_term1 : (g_ek * inv G_elec) * (g_ek * dP) = (sq g_ek * inv G_elec) * dP := by
     unfold sq
     calc (g_ek * inv G_elec) * (g_ek * dP)
-      _ = (g_ek * g_ek) * (inv G_elec * dP) := mul_mul_mul_comm_ord g_ek (inv G_elec) g_ek dP
+      _ = (g_ek * g_ek) * (inv G_elec * dP) := _root_.AxiomaticCircuits.mul_mul_mul_comm g_ek (inv G_elec) g_ek dP
       _ = ((g_ek * g_ek) * inv G_elec) * dP := (mul_assoc _ _ _).symm
   have h_term2 : (g_ek * inv G_elec) * (G_elec * V_harv) = g_ek * V_harv := by
     calc (g_ek * inv G_elec) * (G_elec * V_harv)
@@ -355,8 +243,8 @@ theorem m178_onsager_hydro_harvester_dissipation_and_matched_power
   have h_nn : (0 : F) ≤ dP * Q_flow - V_harv * I_harv := by
     rw [h_ident]
     exact add_nonneg
-      (p01_m178_mul_nonneg hK (sq_nonneg dP))
-      (p01_m178_mul_nonneg (le_of_lt hG_inv) (sq_nonneg _))
+      (_root_.AxiomaticCircuits.mul_nonneg hK (sq_nonneg dP))
+      (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hG_inv) (sq_nonneg _))
   refine ⟨h_ident, h_nn, ?_⟩
   let A := g_ek * dP
   let B := G_elec * V_harv
@@ -366,20 +254,20 @@ theorem m178_onsager_hydro_harvester_dissipation_and_matched_power
   rw [h_lhs_ab]
   have h_2B_sq : sq (2 * B) = 4 * sq B := by
     unfold sq
-    rw [mul_mul_mul_comm_ord 2 B 2 B, p01_m178_two_mul_two]
+    rw [_root_.AxiomaticCircuits.mul_mul_mul_comm 2 B 2 B, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
   have h_2_A_2B : 2 * (A * (2 * B)) = 4 * (B * A) := by
     calc 2 * (A * (2 * B))
       _ = ((2 * 2) * B) * A := by
         rw [mul_comm A (2 * B), ← mul_assoc 2 (2 * B) A, ← mul_assoc 2 2 B]
-      _ = 4 * (B * A) := by rw [p01_m178_two_mul_two, mul_assoc 4 B A]
+      _ = 4 * (B * A) := by rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, mul_assoc 4 B A]
   apply Eq.symm
   calc sq A - sq (A - 2 * B)
     _ = (sq A + 0) - ((sq A + 4 * sq B) - 4 * (B * A)) := by
-      rw [add_zero (sq A), p01_m178_sq_sub F A (2 * B), h_2B_sq, h_2_A_2B]
+      rw [add_zero (sq A), (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F A (2 * B), h_2B_sq, h_2_A_2B]
     _ = 0 - (4 * sq B - 4 * (B * A)) := by
       rw [← add_sub_assoc (sq A) (4 * sq B) (4 * (B * A))]
-      exact p01_m178_add_sub_SameLeft (sq A) 0 (4 * sq B - 4 * (B * A))
-    _ = 4 * (B * A) - 4 * sq B := by rw [zero_sub, neg_sub]
+      exact _root_.AxiomaticCircuits.shared_390_add_sub_add_left (sq A) 0 (4 * sq B - 4 * (B * A))
+    _ = 4 * (B * A) - 4 * sq B := by rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_sub]
     _ = 4 * (B * (A - B)) := by
       unfold sq
       rw [← mul_sub 4 (B * A) (B * B), ← mul_sub B A B]
@@ -400,10 +288,10 @@ theorem m178_self_powered_zero_external_grid_equilibrium
   intro E_eff R_tot i_deion
   have hP0 : P_ext = 0 := by rw [h_Pext, h_open, mul_zero]
   have hR_tot_pos : (0 : F) < R_tot :=
-    add_pos (add_pos_of_pos_of_nonneg (p01_m178_inv_pos hG) hRd) hRload
+    add_pos (add_pos_of_pos_of_nonneg (_root_.AxiomaticCircuits.inv_pos hG) hRd) hRload
   have hR_tot_ne : R_tot ≠ 0 := ne_of_gt hR_tot_pos
   have hi_pos : (0 : F) < i_deion :=
-    OrderedField.mul_pos hE_pos (p01_m178_inv_pos hR_tot_pos)
+    OrderedField.mul_pos hE_pos (_root_.AxiomaticCircuits.inv_pos hR_tot_pos)
   have h_loop : R_tot * i_deion = E_eff := by
     show R_tot * (E_eff * inv R_tot) = E_eff
     rw [mul_comm E_eff (inv R_tot), ← mul_assoc R_tot (inv R_tot) E_eff,
@@ -419,14 +307,14 @@ theorem m178_harvester_series_vs_parallel_crossover_law
     G_don * sq (I_sc_h + G_elec * E_don) - G_elec * sq (I_sc_h + G_don * E_don) =
     (G_don - G_elec) * (sq I_sc_h - G_elec * (G_don * sq E_don)) := by
   have h_sq_ge : sq (G_elec * E_don) = sq G_elec * sq E_don :=
-    mul_mul_mul_comm_ord G_elec E_don G_elec E_don
+    _root_.AxiomaticCircuits.mul_mul_mul_comm G_elec E_don G_elec E_don
   have h_sq_gd : sq (G_don * E_don) = sq G_don * sq E_don :=
-    mul_mul_mul_comm_ord G_don E_don G_don E_don
+    _root_.AxiomaticCircuits.mul_mul_mul_comm G_don E_don G_don E_don
   have h1 :
       G_don * sq (I_sc_h + G_elec * E_don) =
       (G_don * sq I_sc_h + G_don * (sq G_elec * sq E_don)) +
         G_don * (2 * (I_sc_h * (G_elec * E_don))) := by
-    rw [p01_m178_sq_add F I_sc_h (G_elec * E_don), h_sq_ge, mul_add, mul_add]
+    rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F I_sc_h (G_elec * E_don), h_sq_ge, mul_add, mul_add]
   have h_cross :
       G_elec * (2 * (I_sc_h * (G_don * E_don))) =
       G_don * (2 * (I_sc_h * (G_elec * E_don))) := by
@@ -436,10 +324,10 @@ theorem m178_harvester_series_vs_parallel_crossover_law
         rw [mul_comm G_elec 2, ← mul_assoc I_sc_h G_don E_don]
       _ = ((2 * I_sc_h) * (G_elec * G_don)) * E_don := by
         rw [← mul_assoc (2 * G_elec) (I_sc_h * G_don) E_don,
-            mul_mul_mul_comm_ord 2 G_elec I_sc_h G_don]
+            _root_.AxiomaticCircuits.mul_mul_mul_comm 2 G_elec I_sc_h G_don]
       _ = ((2 * I_sc_h) * (G_don * G_elec)) * E_don := by rw [mul_comm G_elec G_don]
       _ = ((2 * G_don) * (I_sc_h * G_elec)) * E_don := by
-        rw [← mul_mul_mul_comm_ord 2 G_don I_sc_h G_elec]
+        rw [← _root_.AxiomaticCircuits.mul_mul_mul_comm 2 G_don I_sc_h G_elec]
       _ = G_don * (2 * (I_sc_h * (G_elec * E_don))) := by
         rw [mul_comm 2 G_don, mul_assoc (G_don * 2) (I_sc_h * G_elec) E_don,
             mul_assoc I_sc_h G_elec E_don, mul_assoc G_don 2]
@@ -447,8 +335,8 @@ theorem m178_harvester_series_vs_parallel_crossover_law
       G_elec * sq (I_sc_h + G_don * E_don) =
       (G_elec * sq I_sc_h + G_elec * (sq G_don * sq E_don)) +
         G_don * (2 * (I_sc_h * (G_elec * E_don))) := by
-    rw [p01_m178_sq_add F I_sc_h (G_don * E_don), h_sq_gd, mul_add, mul_add, h_cross]
-  rw [h1, h2, p01_m178_add_sub_SameRight, ← sub_add_sub_comm]
+    rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F I_sc_h (G_don * E_don), h_sq_gd, mul_add, mul_add, h_cross]
+  rw [h1, h2, _root_.AxiomaticCircuits.shared_411_p09_add_sub_add_right, ← sub_add_sub_comm]
   have h_first : G_don * sq I_sc_h - G_elec * sq I_sc_h = (G_don - G_elec) * sq I_sc_h :=
     (sub_mul G_don G_elec (sq I_sc_h)).symm
   have h_second :
@@ -484,22 +372,22 @@ theorem m178_self_powered_desalination_ignition_threshold
   have hU_sq : sq U = 4 * (A * (A * sq g_B)) := by
     unfold U sq
     calc (2 * (A * g_B)) * (2 * (A * g_B))
-      _ = (2 * 2) * ((A * g_B) * (A * g_B)) := mul_mul_mul_comm_ord 2 (A * g_B) 2 (A * g_B)
+      _ = (2 * 2) * ((A * g_B) * (A * g_B)) := _root_.AxiomaticCircuits.mul_mul_mul_comm 2 (A * g_B) 2 (A * g_B)
       _ = 4 * (A * (A * (g_B * g_B))) := by
-        rw [p01_m178_two_mul_two, mul_mul_mul_comm_ord A g_B A g_B, mul_assoc A A (g_B * g_B)]
+        rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, _root_.AxiomaticCircuits.mul_mul_mul_comm A g_B A g_B, mul_assoc A A (g_B * g_B)]
   have h2UB : 2 * (U * B) = 4 * (A * (B * g_B)) := by
     unfold U
     calc 2 * ((2 * (A * g_B)) * B)
       _ = ((2 * 2) * (A * g_B)) * B := by rw [← mul_assoc 2 (2 * (A * g_B)) B, ← mul_assoc 2 2]
-      _ = 4 * ((A * g_B) * B) := by rw [p01_m178_two_mul_two, mul_assoc 4 (A * g_B) B]
+      _ = 4 * ((A * g_B) * B) := by rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, mul_assoc 4 (A * g_B) B]
       _ = 4 * (A * (B * g_B)) := by rw [mul_assoc A g_B B, mul_comm g_B B]
   apply Eq.symm
   calc (sq B - 4 * (A * C)) - sq (U - B)
     _ = (sq B + (-(4 * (A * C)))) - ((sq B + sq U) - 2 * (U * B)) := by
-      rw [sub_eq_add_neg (sq B), p01_m178_sq_sub F U B, add_comm (sq U) (sq B)]
+      rw [sub_eq_add_neg (sq B), (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F U B, add_comm (sq U) (sq B)]
     _ = (-(4 * (A * C))) - (sq U - 2 * (U * B)) := by
       rw [← add_sub_assoc (sq B) (sq U) (2 * (U * B))]
-      exact p01_m178_add_sub_SameLeft (sq B) _ _
+      exact _root_.AxiomaticCircuits.shared_390_add_sub_add_left (sq B) _ _
     _ = (2 * (U * B) - sq U) - 4 * (A * C) := by
       rw [sub_eq_add_neg (-(4 * (A * C))), neg_sub, add_comm (-(4 * (A * C))), ← sub_eq_add_neg]
     _ = 4 * (A * (B * g_B)) - (4 * (A * (A * sq g_B)) + 4 * (A * C)) := by
@@ -518,30 +406,6 @@ def m178_cdiDualBedShuttleRel {F : Type u} [OrderedField F] (α γ : F)
   (1 + γ) * vA_next - α * vB_next = (1 - γ) * vA_prev + α * vB_prev ∧
   α * vA_next + (1 + γ) * vB_next = -(α * vA_prev) + (1 - γ) * vB_prev
 
-private theorem p04_m178_normSq_mul {F : Type u} [OrderedField F] (z w : ComplexExt F) :
-    ComplexExt.normSq (z * w) = ComplexExt.normSq z * ComplexExt.normSq w := by
-  unfold ComplexExt.normSq
-  show sq (z.re * w.re - z.im * w.im) + sq (z.re * w.im + z.im * w.re) =
-       (sq z.re + sq z.im) * (sq w.re + sq w.im)
-  have h1 : sq (z.re * w.re) = sq z.re * sq w.re := mul_mul_mul_comm_ord z.re w.re z.re w.re
-  have h2 : sq (z.im * w.im) = sq z.im * sq w.im := mul_mul_mul_comm_ord z.im w.im z.im w.im
-  have h3 : sq (z.re * w.im) = sq z.re * sq w.im := mul_mul_mul_comm_ord z.re w.im z.re w.im
-  have h4 : sq (z.im * w.re) = sq z.im * sq w.re := mul_mul_mul_comm_ord z.im w.re z.im w.re
-  have hc : (z.re * w.re) * (z.im * w.im) = (z.re * w.im) * (z.im * w.re) := by
-    calc (z.re * w.re) * (z.im * w.im)
-      _ = (z.re * z.im) * (w.re * w.im) := mul_mul_mul_comm_ord z.re w.re z.im w.im
-      _ = (z.re * z.im) * (w.im * w.re) := by rw [mul_comm w.re w.im]
-      _ = (z.re * w.im) * (z.im * w.re) := (mul_mul_mul_comm_ord z.re w.im z.im w.re).symm
-  rw [p01_m178_sq_sub F (z.re * w.re) (z.im * w.im),
-      p01_m178_sq_add F (z.re * w.im) (z.im * w.re),
-      h1, h2, h3, h4, hc,
-      sub_eq_add_neg,
-      add_add_add_comm _ (-(2 * _)) _ (2 * _),
-      neg_add_cancel, add_zero,
-      four_term_expand_ord (sq z.re) (sq z.im) (sq w.re) (sq w.im),
-      add_add_add_comm (sq z.re * sq w.re) (sq z.im * sq w.im)
-                       (sq z.re * sq w.im) (sq z.im * sq w.re),
-      add_comm (sq z.im * sq w.im) (sq z.im * sq w.re)]
 
 /-- **Theorem 178.7 (`m178_complex_cayley_shuttle_norm_and_first_law_balance`)**:
     Proves exact equivalence to `ComplexExt F` product `⟨1+γ, α⟩ * ⟨vA⁺, vB⁺⟩ = ⟨1-γ, -α⟩ * ⟨vA⁻, vB⁻⟩`,
@@ -571,7 +435,7 @@ theorem m178_complex_cayley_shuttle_norm_and_first_law_balance
       (sq (1 + γ) + sq α) * (sq vA_next + sq vB_next) =
       (sq (1 - γ) + sq α) * (sq vA_prev + sq vB_prev) := by
     have hn := congrArg ComplexExt.normSq h_cext
-    rw [p04_m178_normSq_mul, p04_m178_normSq_mul] at hn
+    rw [_root_.AxiomaticCircuits.ComplexExt.normSq_mul, _root_.AxiomaticCircuits.ComplexExt.normSq_mul] at hn
     unfold ComplexExt.normSq at hn
     have hsq_neg : sq (-α) = sq α := neg_mul_neg α α
     rw [hsq_neg] at hn
@@ -579,8 +443,8 @@ theorem m178_complex_cayley_shuttle_norm_and_first_law_balance
   refine ⟨h_cext, h_norm, ?_⟩
   rw [mul_sub, h_norm, ← sub_mul]
   have h_diff : (sq (1 + γ) + sq α) - (sq (1 - γ) + sq α) = 4 * γ := by
-    rw [p01_m178_add_sub_SameRight (sq (1 + γ)) (sq (1 - γ)) (sq α),
-        p01_m178_sq_add_sub_sq_sub F 1 γ, one_mul]
+    rw [_root_.AxiomaticCircuits.shared_411_p09_add_sub_add_right (sq (1 + γ)) (sq (1 - γ)) (sq α),
+        (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_645_p01_add_sq_sub_sub_sq _dx0 _dx1 _dx2 _dx3) F 1 γ, one_mul]
   rw [h_diff]
 
 /-- **Theorem 178.8 (`m178_quarter_turn_quadratic_gamma_brine_flush`)**:
@@ -635,17 +499,17 @@ theorem m178_quarter_turn_quadratic_gamma_brine_flush
         _ = ((1 + γ) * vA_next + sq (1 + γ) * vB_next) - ((1 + γ) * vA_next + (-vB_next)) := by
           rw [sub_eq_add_neg ((1 + γ) * vA_next) vB_next]
         _ = sq (1 + γ) * vB_next - (-vB_next) :=
-          p01_m178_add_sub_SameLeft ((1 + γ) * vA_next) _ _
+          _root_.AxiomaticCircuits.shared_390_add_sub_add_left ((1 + γ) * vA_next) _ _
         _ = sq (1 + γ) * vB_next + 1 * vB_next := by rw [sub_eq_add_neg, neg_neg, one_mul]
         _ = (sq (1 + γ) + 1) * vB_next := (add_mul (sq (1 + γ)) 1 vB_next).symm
     have h_rhs_b : (1 + γ) * ((1 - γ) * V0) - V0 = -(sq γ) * V0 := by
-      rw [← mul_assoc (1 + γ) (1 - γ) V0, p01_m178_diff_of_squares F 1 γ]
+      rw [← mul_assoc (1 + γ) (1 - γ) V0, (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_313_diff_of_squares _dx0 _dx1 _dx2 _dx3) F 1 γ]
       have h1_sq : sq (1 : F) = 1 := one_mul 1
       rw [h1_sq]
       calc (1 - sq γ) * V0 - V0
         _ = (1 * V0 + (-(sq γ * V0))) - (1 * V0 + 0) := by
           rw [sub_mul, sub_eq_add_neg (1 * V0), add_zero (1 * V0), one_mul]
-        _ = (-(sq γ * V0)) - 0 := p01_m178_add_sub_SameLeft _ _ _
+        _ = (-(sq γ * V0)) - 0 := _root_.AxiomaticCircuits.shared_390_add_sub_add_left _ _ _
         _ = -(sq γ) * V0 := by rw [sub_zero, neg_mul]
     rw [h_lhs_b', h_rhs_b] at h_diff
     exact h_diff
@@ -683,7 +547,7 @@ theorem m178_universal_two_step_mobius_gaussian_swap
   have h_2m1 : (2 : F) - 1 = 1 := add_sub_cancel 1 1
   have h_sq21 : sq (2 : F) + sq 1 = 5 := by
     unfold sq
-    rw [p01_m178_two_mul_two, one_mul]
+    rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, one_mul]
     rfl
   rw [h_2p1, h_2m1, h_sq21] at h23
   have hre := congrArg ComplexExt.re h23
@@ -729,12 +593,12 @@ theorem m178_staggered_voltage_ladder_carousel_fixed_point
   refine ⟨h_swap1, h_swap2, ?_⟩
   have h_2M_sq : sq (2 * M_f) = 4 * sq M_f := by
     unfold sq
-    rw [mul_mul_mul_comm_ord 2 M_f 2 M_f, p01_m178_two_mul_two]
+    rw [_root_.AxiomaticCircuits.mul_mul_mul_comm 2 M_f 2 M_f, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
   have h_cross : 2 * ((2 * M_f) * γ) = 4 * (M_f * γ) := by
     calc 2 * ((2 * M_f) * γ)
       _ = ((2 * 2) * M_f) * γ := by rw [← mul_assoc 2 (2 * M_f) γ, ← mul_assoc 2 2 M_f]
-      _ = 4 * (M_f * γ) := by rw [p01_m178_two_mul_two, mul_assoc 4 M_f γ]
-  rw [p01_m178_sq_add F (2 * M_f) γ, h_2M_sq, h_cross, add_sub_cancel]
+      _ = 4 * (M_f * γ) := by rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, mul_assoc 4 M_f γ]
+  rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F (2 * M_f) γ, h_2M_sq, h_cross, add_sub_cancel]
 
 
 /-! ### Part 5: Quadrature Self-Cleaning Anti-Fouling & Sensorless Two-Frequency Tomography -/
@@ -761,19 +625,19 @@ theorem m178_quadrature_polarity_reversal_antifouling_rectification
   intro z0 z1 z2 z3
   have hz1 : z1.re = -iQ := by
     show (0 : F) * iI - 1 * iQ = -iQ
-    rw [zero_mul, one_mul, zero_sub]
+    rw [zero_mul, one_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
   have hz1_im : z1.im = iI := by
     show (0 : F) * iQ + 1 * iI = iI
     rw [zero_mul, one_mul, zero_add]
   have hz2 : z2.re = -iI := by
     show (0 : F) * z1.re - 1 * z1.im = -iI
-    rw [zero_mul, one_mul, zero_sub, hz1_im]
+    rw [zero_mul, one_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, hz1_im]
   have hz2_im : z2.im = -iQ := by
     show (0 : F) * z1.im + 1 * z1.re = -iQ
     rw [zero_mul, one_mul, zero_add, hz1]
   have hz3 : z3.re = iQ := by
     show (0 : F) * z2.re - 1 * z2.im = iQ
-    rw [zero_mul, one_mul, zero_sub, hz2_im, neg_neg]
+    rw [zero_mul, one_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, hz2_im, neg_neg]
   have h_scale_zero : (z0.re + z1.re) + (z2.re + z3.re) = 0 := by
     show (iI + z1.re) + (z2.re + z3.re) = 0
     rw [hz1, hz2, hz3, add_add_add_comm iI (-iQ) (-iI) iQ,
@@ -784,7 +648,7 @@ theorem m178_quadrature_polarity_reversal_antifouling_rectification
       2 * (iI + iQ) := by
     show (1 * iI + (-(1 : F)) * z1.re) + ((-(1 : F)) * z2.re + 1 * z3.re) = 2 * (iI + iQ)
     rw [hz1, hz2, hz3, one_mul, one_mul, neg_mul_neg, neg_mul_neg, one_mul, one_mul,
-        p01_m178_two_mul (iI + iQ)]
+        _root_.AxiomaticCircuits.shared_485_p06_two_mul (iI + iQ)]
   rw [h_rect]
   have h2_pos : (0 : F) < 2 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
   exact OrderedField.mul_pos hα (OrderedField.mul_pos h2_pos h_sum_pos)
@@ -845,7 +709,7 @@ theorem m178_sensorless_purity_inversion_and_two_freq_cramer_hardness
     · show (R_water * V0) * 0 + (X_edl * V0) * inv (sq rg) = (X_edl * V0) / sq rg
       rw [mul_zero, zero_add, ← div_eq_mul_inv]
   have h_det_ne : sq ω2 - sq ω1 ≠ 0 := by
-    rw [← p01_m178_diff_of_squares F ω2 ω1]
+    rw [← (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_313_diff_of_squares _dx0 _dx1 _dx2 _dx3) F ω2 ω1]
     have h_sum_ne : ω2 + ω1 ≠ 0 := ne_of_gt (add_pos hω2 hω1)
     have h_diff_ne : ω2 - ω1 ≠ 0 := by
       intro h0
@@ -895,7 +759,7 @@ theorem m178_traceOpenPort_preserves_lossless_and_passive :
       rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
           ← m175_nof_dot_eq_ordered_dot]
       exact (m177_nof_finSum_append_and_dot_append (K := F)).2 n k vOut iOut vLoop iLoop
-    rw [h_in, h_out, p01_m178_add_sub_SameRight] at hp
+    rw [h_in, h_out, _root_.AxiomaticCircuits.shared_411_p09_add_sub_add_right] at hp
     exact hp
 
 /-- Iterated parallel tensor power `U^{⊗ k} : k → k` and cascade power `T^{∘ s} : n → n`. -/
@@ -1012,7 +876,7 @@ theorem m178_scale_invariant_sbcg_cdi_master_synthesis
     (X Zcell : Fin (k + 1) → ComplexExt F) (hX : ∀ p : Fin (k + 1), X p ≠ 0) :
     let N_f : F := m178_natCast (k + 1)
     (0 : F) < N_f ∧
-    m175_nof_finSum (k + 1) (fun _ => P_unit) = N_f * P_unit ∧
+    finSum (k + 1) (fun _ => P_unit) = N_f * P_unit ∧
     (N_f * P_unit) / (N_f * q_unit) = P_unit / q_unit ∧
     (∀ (vIn iIn vTerm iTerm : Fin (k + 1) → ComplexExt F),
       ((m177_OpenPortECat (ComplexExt F)).comp
@@ -1031,12 +895,12 @@ theorem m178_scale_invariant_sbcg_cdi_master_synthesis
   have hN_pos : (0 : F) < N_f := h_nat_all k
   have hN_ne : N_f ≠ 0 := ne_of_gt hN_pos
   have hq_ne : q_unit ≠ 0 := ne_of_gt hq
-  have h_sum_const : ∀ n : Nat, m175_nof_finSum n (fun _ => P_unit) = m178_natCast n * P_unit := by
+  have h_sum_const : ∀ n : Nat, finSum n (fun _ => P_unit) = m178_natCast n * P_unit := by
     intro n
     induction n with
     | zero => exact (zero_mul P_unit).symm
     | succ m ih =>
-      show m175_nof_finSum m (fun _ => P_unit) + P_unit = (m178_natCast m + 1) * P_unit
+      show finSum m (fun _ => P_unit) + P_unit = (m178_natCast m + 1) * P_unit
       rw [ih, add_mul, one_mul]
   have h_sec : (N_f * P_unit) / (N_f * q_unit) = P_unit / q_unit := by
     have hNq : N_f * q_unit ≠ 0 := NonOrderedField.mul_ne_zero (K := F) hN_ne hq_ne
@@ -1065,28 +929,9 @@ separation work `W_min > 0` whenever permeate concentration differs from feed co
 -/
 section M178Wave2Thermo
 
-private theorem m178w5_ord_le_trans {F : Type u} [OrderedField F] {a b c : F}
-    (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c :=
-  hyst_le_trans hab hbc
 
-private theorem m178w5_lt_of_lt_of_le {F : Type u} [OrderedField F] {a b c : F}
-    (hab : a < b) (hbc : b ≤ c) : a < c := by
-  cases (OrderedField.le_def b c).mp hbc with
-  | inl hlt => exact OrderedField.lt_trans hab hlt
-  | inr heq => rw [← heq]; exact hab
 
-private theorem m178w5_add_le_add_left {F : Type u} [OrderedField F] {a b : F}
-    (h : a ≤ b) (c : F) : c + a ≤ c + b := by
-  apply (OrderedField.le_def (c + a) (c + b)).mpr
-  cases (OrderedField.le_def a b).mp h with
-  | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt c)
-  | inr heq => exact Or.inr (by rw [heq])
 
-private theorem m178w5_add_le_add_right {F : Type u} [OrderedField F] {a b : F}
-    (h : a ≤ b) (c : F) : a + c ≤ b + c := by
-  have := m178w5_add_le_add_left h c
-  rw [add_comm c a, add_comm c b] at this
-  exact this
 
 /-- Conservation of solute and solvent mass across a two-stream desalination separator
     `Q_f = Q_p + Q_b`, `c_f * Q_f = c_p * Q_p + c_b * Q_b`. -/
@@ -1141,17 +986,17 @@ theorem desalination_min_work_strictly_pos
   have ht1 : (0 : F) < y_p * sq (c_p - c_0) :=
     OrderedField.mul_pos hyp0 (sq_pos_of_ne_zero hsub_ne)
   have h1my : (0 : F) ≤ 1 - y_p := by
-    have := m178w5_add_le_add_right hyp1 (-y_p)
+    have := _root_.AxiomaticCircuits.ord_add_le_add_right hyp1 (-y_p)
     rw [add_neg_cancel, ← sub_eq_add_neg] at this
     exact this
   have ht2 : (0 : F) ≤ (1 - y_p) * sq (c_b - c_0) :=
     mul_nonneg h1my (sq_nonneg (c_b - c_0))
   have hsum : (0 : F) < y_p * sq (c_p - c_0) + (1 - y_p) * sq (c_b - c_0) := by
     have hle : y_p * sq (c_p - c_0) ≤ y_p * sq (c_p - c_0) + (1 - y_p) * sq (c_b - c_0) := by
-      have := m178w5_add_le_add_left ht2 (y_p * sq (c_p - c_0))
+      have := _root_.AxiomaticCircuits.OrderedField.add_le_add_left ht2 (y_p * sq (c_p - c_0))
       rw [add_zero] at this
       exact this
-    exact m178w5_lt_of_lt_of_le ht1 hle
+    exact _root_.AxiomaticCircuits.ord_lt_of_lt_of_le ht1 hle
   exact OrderedField.mul_pos hRT hsum
 
 /-- Exact continuum logarithmic Gibbs / Kullback–Leibler ideal-solution separation work density
@@ -1168,7 +1013,7 @@ private def p178_realPos_one : RealPos realOne where
       unfold invSucc ratNatCast
       change inv ((0 : FieldLeanRat) + 1) = 1
       rw [zero_add]
-      exact mul_inv_cancel (ne_of_gt OrderedField.zero_lt_one)
+      exact mul_inv_cancel (ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)))
     rw [h1]
     exact (OrderedField.le_def _ _).mpr (Or.inr rfl)
 
@@ -1181,7 +1026,7 @@ private def p178_realPos_two : RealPos (realOfRat (ratNatCast 2)) where
       unfold invSucc ratNatCast
       change inv ((0 : FieldLeanRat) + 1) = 1
       rw [zero_add]
-      exact mul_inv_cancel (ne_of_gt OrderedField.zero_lt_one)
+      exact mul_inv_cancel (ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)))
     rw [h1]
     have hlt : (1 : FieldLeanRat) < (1 : FieldLeanRat) + 1 := by
       have h := OrderedField.add_lt_add_left (OrderedField.zero_lt_one (F := FieldLeanRat)) 1
@@ -1216,7 +1061,7 @@ theorem m178_continuum_logarithmic_gibbs_mixing_pos :
           | inr h2 => rw [← h2]; exact (OrderedField.le_def _ _).mpr (Or.inl h1)
         | inr h1 => rw [h1]; exact hpos
       change (0 : FieldLeanRat) ≤ u.seq n + invSucc k
-      have h1 := m178w5_add_le_add_right hu_seq_nn (invSucc k)
+      have h1 := _root_.AxiomaticCircuits.ord_add_le_add_right hu_seq_nn (invSucc k)
       rw [zero_add] at h1
       have h2 : (0 : FieldLeanRat) ≤ invSucc k := invSucc_nonneg k
       cases (OrderedField.le_def _ _).mp h2 with
@@ -1324,8 +1169,8 @@ theorem m178_continuum_logarithmic_gibbs_mixing_pos :
         ((1 : FieldLeanRat) + 1) * ((realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - inv (ratNatCast 2)) := by
       -- Since (1 + 1) * x = x + x:
       rw [add_mul, one_mul, add_mul, one_mul]
-      have ha1 := m178w5_add_le_add_right hb (invSucc idx0)
-      have ha2 := m178w5_add_le_add_left hb ((realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - inv (ratNatCast 2))
+      have ha1 := _root_.AxiomaticCircuits.ord_add_le_add_right hb (invSucc idx0)
+      have ha2 := _root_.AxiomaticCircuits.OrderedField.add_le_add_left hb ((realLnPos (realOfRat (ratNatCast 2)) p178_realPos_two).seq n - inv (ratNatCast 2))
       cases (OrderedField.le_def _ _).mp ha1 with
       | inl h1 =>
         cases (OrderedField.le_def _ _).mp ha2 with
@@ -1342,7 +1187,7 @@ theorem m178_continuum_logarithmic_gibbs_mixing_pos :
     rw [mul_sub, hhalf_cancel] at hmul2
     have hinv_le : invSucc idx0 ≤ ((1 : FieldLeanRat) + 1) * invSucc idx0 := by
       rw [add_mul, one_mul]
-      have hm := m178w5_add_le_add_left (invSucc_nonneg idx0) (invSucc idx0)
+      have hm := _root_.AxiomaticCircuits.OrderedField.add_le_add_left (invSucc_nonneg idx0) (invSucc idx0)
       rw [add_zero] at hm
       exact hm
     have hrhs_eq :
@@ -1412,7 +1257,7 @@ theorem m178_donnan_strict_coion_exclusion_and_counterion_enrichment
         rw [← hprod] at hsq_pos
         exact OrderedField.lt_irrefl 0 hsq_pos
       | inr hn =>
-        exact False.elim (OrderedField.lt_irrefl c_minus (m178w5_lt_of_lt_of_le hn hcm_nn))
+        exact False.elim (OrderedField.lt_irrefl c_minus (_root_.AxiomaticCircuits.ord_lt_of_lt_of_le hn hcm_nn))
   have hsq_cm_lt : sq c_minus < sq c_bath := by
     rw [← hprod]
     unfold sq
@@ -1469,50 +1314,11 @@ section M178ContinuumShockleyAndDonnan
 
 /-! ### Shared `FieldLeanRat` and `CauchyReal` Helper Lemmas (Zero Axioms, reused by `M182`) -/
 
-theorem m178_rat_inv_one : inv (1 : FieldLeanRat) = 1 := by
-  have h : (1 : FieldLeanRat) * inv 1 = 1 :=
-    mul_inv_cancel (ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)))
-  rwa [one_mul] at h
 
-theorem m178_rat_inv_inv {a : FieldLeanRat} (ha : a ≠ 0) : inv (inv a) = a := by
-  have hinv_ne : inv a ≠ 0 := by
-    intro h0
-    have h1 : a * inv a = 1 := mul_inv_cancel ha
-    rw [h0, mul_zero] at h1
-    have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
-    rw [← h1] at h01
-    exact OrderedField.lt_irrefl (0 : FieldLeanRat) h01
-  have h2 : inv a * inv (inv a) = 1 := mul_inv_cancel hinv_ne
-  have h3 := congrArg (fun t => a * t) h2
-  dsimp only at h3
-  rw [← mul_assoc, mul_inv_cancel ha, one_mul, mul_one] at h3
-  exact h3
 
-theorem m178_nat_sub_add_cancel {n : Nat} (hn : 0 < n) : (n - 1) + 1 = n := by
-  cases n with
-  | zero => nomatch hn
-  | succ m => rfl
 
-theorem m178_rat_le_trans {a b c : FieldLeanRat} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
-  rcases (le_iff_lt_or_eq a b).mp hab with hlt1 | heq1
-  · rcases (le_iff_lt_or_eq b c).mp hbc with hlt2 | heq2
-    · exact (le_iff_lt_or_eq a c).mpr (Or.inl (OrderedField.lt_trans hlt1 hlt2))
-    · rw [← heq2]; exact (le_iff_lt_or_eq a b).mpr (Or.inl hlt1)
-  · rw [heq1]; exact hbc
 
-theorem m178_rat_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
-    c + a ≤ c + b := by
-  cases h with
-  | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt c)
-  | inr heq => rw [heq]; exact Or.inr rfl
 
-theorem m178_rat_add_le_add {a b c d : FieldLeanRat} (h1 : a ≤ b) (h2 : c ≤ d) :
-    a + c ≤ b + d := by
-  have ha : a + c ≤ a + d := m178_rat_add_le_add_left h2 a
-  have hb : a + d ≤ b + d := by
-    rw [add_comm a d, add_comm b d]
-    exact m178_rat_add_le_add_left h1 d
-  exact m178_rat_le_trans ha hb
 
 theorem m178_rat_le_of_add_le_add_right {a b c : FieldLeanRat} (h : a + c ≤ b + c) :
     a ≤ b := by
@@ -1521,45 +1327,11 @@ theorem m178_rat_le_of_add_le_add_right {a b c : FieldLeanRat} (h : a + c ≤ b 
       add_comm (-c) (b + c), add_assoc, add_neg_cancel, add_zero] at h1
   exact h1
 
-theorem m178_rat_mul_le_mul_of_nonneg_left {a b c : FieldLeanRat}
-    (hab : a ≤ b) (hc : 0 ≤ c) : c * a ≤ c * b := by
-  rcases (le_iff_lt_or_eq a b).mp hab with hlt | heq
-  · rcases (le_iff_lt_or_eq 0 c).mp hc with hcp | hcz
-    · exact (le_iff_lt_or_eq (c * a) (c * b)).mpr (Or.inl (mul_lt_mul_of_pos_left hlt hcp))
-    · rw [← hcz, zero_mul, zero_mul]; exact le_refl 0
-  · rw [heq]; exact le_refl _
 
-theorem m178_rat_mul_le_mul_of_nonneg_right {a b c : FieldLeanRat}
-    (hab : a ≤ b) (hc : 0 ≤ c) : a * c ≤ b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact m178_rat_mul_le_mul_of_nonneg_left hab hc
 
-theorem m178_rat_inv_le_inv {a b : FieldLeanRat} (ha : 0 < a) (hab : a ≤ b) :
-    inv b ≤ inv a := by
-  cases hab with
-  | inr heq => rw [heq]; exact Or.inr rfl
-  | inl hlt =>
-    have hb : 0 < b := OrderedField.lt_trans ha hlt
-    have h1 : inv a * a < inv a * b := mul_lt_mul_of_pos_left hlt (inv_pos ha)
-    rw [inv_mul_cancel (ne_of_gt ha)] at h1
-    have h2 : inv b * 1 < inv b * (inv a * b) := mul_lt_mul_of_pos_left h1 (inv_pos hb)
-    rw [mul_one, mul_comm (inv a) b, ← mul_assoc, inv_mul_cancel (ne_of_gt hb), one_mul] at h2
-    exact Or.inl h2
 
-theorem m178_rat_lt_of_lt_of_le {a b c : FieldLeanRat} (hab : a < b) (hbc : b ≤ c) :
-    a < c := by
-  cases hbc with
-  | inl hlt => exact OrderedField.lt_trans hab hlt
-  | inr heq => rw [← heq]; exact hab
 
-theorem m178_rat_mul_nonneg {a b : FieldLeanRat} (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    0 ≤ a * b := by
-  have h := m178_rat_mul_le_mul_of_nonneg_left hb ha
-  rwa [mul_zero] at h
 
-theorem m178_rat_sub_nonneg_of_le {a b : FieldLeanRat} (h : a ≤ b) : 0 ≤ b - a := by
-  have ht := m178_rat_add_le_add_left h (-a)
-  rwa [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at ht
 
 theorem m178_rat_not_lt_of_le {a b : FieldLeanRat} (hab : a ≤ b) (hba : b < a) : False :=
   OrderedField.lt_irrefl b (m178_rat_lt_of_lt_of_le hba hab)
@@ -1621,11 +1393,6 @@ theorem m178_realSub_eq_neg_sub (x y : CauchyReal) :
     rw [neg_add, neg_neg, add_comm (-(y.seq n)) (x.seq n), sub_self, ratAbs_zero]
     exact invSucc_nonneg k⟩
 
-theorem m178_realLeft_distrib_sub (u v w : CauchyReal) :
-    realMul u (realSub v w) ≈ᵣ realSub (realMul u v) (realMul u w) := by
-  unfold realSub
-  exact realEquiv_trans (realLeft_distrib u v (realNeg w))
-    (realAdd_congr (realEquiv_refl _) (realMul_neg_right u w))
 
 theorem m178_realTwo_mul_half :
     realMul m178_realTwo m178_realHalf ≈ᵣ realOne := by

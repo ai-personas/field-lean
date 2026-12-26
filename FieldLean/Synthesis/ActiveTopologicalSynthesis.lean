@@ -1,5 +1,6 @@
 import FieldLean.Algebra.HochschildAndMultiSystem
 import FieldLean.Circuits.TopolectricAndWaveguides
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -257,5 +258,29 @@ theorem b03_matched_shunt_denom_pos_and_exact_cpa_zero
     dsimp
     rw [hr, ht, neg_mul, mul_neg, neg_neg, sub_eq_add_neg, add_neg_cancel]
   exact ⟨hden_pos, hden_ne, hr, ht, hsum, hdet⟩
+
+/-- Universal Core Cramer adjugate null-off-diagonal law over `UGrothIntRing` paired with
+    Coherent Perfect Absorber (`CPA`) shunt scattering determinant vanishing (`Gs = G0 + G0`). -/
+theorem b03_universal_core_cpa_scattering_and_cramer_adjugate
+    {F : Type u} [OrderedField F] (G0 : F) (hG0 : (0 : F) < G0)
+    (M : FieldLean.Core.UMat2 (FieldLean.Core.UGrothPair Nat)) :
+    (0 : F) < (G0 + G0) + (G0 + G0) ∧
+    b03_shuntScatDet G0 (G0 + G0) = 0 ∧
+    FieldLean.Core.UGrothIntSetoid.equiv
+      (FieldLean.Core.uMat2Mul FieldLean.Core.UGrothIntRing M
+        (FieldLean.Core.uMat2Adj FieldLean.Core.UGrothIntRing M)).m01
+      FieldLean.Core.UGrothIntRing.zero := by
+  have h2G0 : (0 : F) < G0 + G0 := add_pos hG0 hG0
+  have hden_pos : (0 : F) < (G0 + G0) + (G0 + G0) := add_pos h2G0 h2G0
+  have hsum : b03_shuntS21 G0 (G0 + G0) + b03_shuntS11 G0 (G0 + G0) = 0 := by
+    unfold b03_shuntS11 b03_shuntS21
+    rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, add_neg_cancel, zero_mul]
+  have hr_eq_neg_t : b03_shuntS11 G0 (G0 + G0) = -(b03_shuntS21 G0 (G0 + G0)) :=
+    eq_neg_of_add_eq_zero hsum
+  have hdet : b03_shuntScatDet G0 (G0 + G0) = 0 := by
+    unfold b03_shuntScatDet
+    dsimp
+    rw [hr_eq_neg_t, neg_mul, mul_neg, neg_neg, sub_eq_add_neg, add_neg_cancel]
+  exact ⟨hden_pos, hdet, (FieldLean.Core.uMat2_det_mul_and_cramer FieldLean.Core.UGrothIntRing M M).2.2.1⟩
 
 end AxiomaticCircuits

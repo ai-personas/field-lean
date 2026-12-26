@@ -137,28 +137,9 @@ private theorem m136_natF_succ_pos {F : Type u} [OrderedField F] :
   | Nat.succ k =>
       add_pos (m136_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m136_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m136_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := by rw [mul_mul_mul_comm]
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
-private theorem m136_sq_div {F : Type u} [OrderedField F]
-    {b : F} (a : F) (hb : b ≠ 0) :
-    sq (a / b) = sq a / sq b := by
-  dsimp only [sq]
-  exact m136_div_mul_div a a hb hb
 
-private theorem m136_pos_mul_pos {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a * b :=
-  OrderedField.mul_pos ha hb
 
 private theorem m136_powF_pos {F : Type u} [OrderedField F]
     {x : F} (hx : (0 : F) < x) : ∀ (k : Nat), (0 : F) < powF x k
@@ -167,9 +148,9 @@ private theorem m136_powF_pos {F : Type u} [OrderedField F]
       exact OrderedField.zero_lt_one
   | Nat.succ k => by
       dsimp only [powF]
-      exact m136_pos_mul_pos hx (m136_powF_pos hx k)
+      exact _root_.AxiomaticCircuits.shared_131_pos_mul_pos hx (m136_powF_pos hx k)
 
-private theorem m136_lagrange_two_squares {F : Type u} [OrderedField F]
+theorem shared_545_lagrange_two_squares {F : Type u} [OrderedField F]
     (A B x y : F) :
     (A + B) * (A * sq x + B * sq y) = sq (A * x + B * y) + A * B * sq (x - y) := by
   dsimp only [sq]
@@ -223,7 +204,7 @@ private theorem m136_two_node_energy_drop {F : Type u} [OrderedField F]
       (A * B * sq (x - y)) / (A + B) := by
   have hMerge : A * sq ((A * x + B * y) / (A + B)) + B * sq ((A * x + B * y) / (A + B)) =
       sq (A * x + B * y) / (A + B) := by
-    rw [← add_mul, m136_sq_div (A * x + B * y) hAB]
+    rw [← add_mul, _root_.AxiomaticCircuits.shared_130_sq_div (A * x + B * y) hAB]
     apply (eq_div_iff_mul_eq hAB).mpr
     dsimp only [sq]
     have hSqNe : (A + B) * (A + B) ≠ 0 := mul_ne_zero hAB hAB
@@ -237,7 +218,7 @@ private theorem m136_two_node_energy_drop {F : Type u} [OrderedField F]
       _ = ((A * x + B * y) * (A * x + B * y)) * (A + B) := by rw [mul_comm]
   rw [hMerge]
   apply (eq_div_iff_mul_eq hAB).mpr
-  rw [mul_sub, mul_div_cancel_left _ hAB, m136_lagrange_two_squares A B x y]
+  rw [mul_sub, mul_div_cancel_left _ hAB, _root_.AxiomaticCircuits.shared_545_lagrange_two_squares A B x y]
   rw [add_comm (sq (A * x + B * y)) _, add_sub_cancel]
 
 -- ============================================================================
@@ -284,7 +265,7 @@ theorem m136_emergent_two_node_shared_potential {F : Type u} [OrderedField F]
         _ = qa - qa' := by rw [← hKCLa]
     rw [hdq1, hqa, hqa', hva']
     apply (eq_div_iff_mul_eq hCab).mpr
-    rw [mul_sub, m136_mul_div_assoc Ca (Ca * va + Cb * vb) (Ca + Cb)]
+    rw [mul_sub, _root_.AxiomaticCircuits.ord_mul_div_assoc Ca (Ca * va + Cb * vb) (Ca + Cb)]
     rw [mul_div_cancel_left _ hCab]
     calc
       (Ca + Cb) * (Ca * va) - Ca * (Ca * va + Cb * vb)
@@ -344,7 +325,7 @@ theorem m136_emergent_pairwise_global_charge_and_joule_heat {F : Type u} [Ordere
     rw [div_eq_mul_inv]
     apply mul_nonneg
     · apply mul_nonneg
-      · exact le_of_lt (m136_pos_mul_pos hC1 hC2)
+      · exact le_of_lt (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hC1 hC2)
       · exact sq_nonneg (s.v1 - s.v2)
     · exact le_of_lt (inv_pos h12pos)
   have hH23nn : (0 : F) ≤ twoHeat23 B s := by
@@ -352,7 +333,7 @@ theorem m136_emergent_pairwise_global_charge_and_joule_heat {F : Type u} [Ordere
     rw [div_eq_mul_inv]
     apply mul_nonneg
     · apply mul_nonneg
-      · exact le_of_lt (m136_pos_mul_pos hC2 hC3)
+      · exact le_of_lt (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hC2 hC3)
       · exact sq_nonneg (s.v2 - s.v3)
     · exact le_of_lt (inv_pos h23pos)
   exact ⟨hQ12, hQ23, hE12, hE23, hH12nn, hH23nn⟩
@@ -374,7 +355,7 @@ theorem m136_merged_state_free_energy_factorization {F : Type u} [OrderedField F
     apply (eq_div_iff_mul_eq hTot).mpr
     rw [mul_sub, mul_div_cancel_left _ hTot]
     dsimp only [cap3TotalC]
-    rw [m136_lagrange_two_squares (B.C1 + B.C2) B.C3 u v3]
+    rw [_root_.AxiomaticCircuits.shared_545_lagrange_two_squares (B.C1 + B.C2) B.C3 u v3]
     rw [add_comm (sq ((B.C1 + B.C2) * u + B.C3 * v3)) _, add_sub_cancel]
   have h2 : cap3TwoFreeE B { v1 := v1, v2 := w, v3 := w } =
       ((B.C1 * (B.C2 + B.C3)) * sq (v1 - w)) / cap3TotalC B := by
@@ -390,7 +371,7 @@ theorem m136_merged_state_free_energy_factorization {F : Type u} [OrderedField F
     rw [hTotRe]
     apply (eq_div_iff_mul_eq hTot2).mpr
     rw [mul_sub, mul_div_cancel_left _ hTot2]
-    rw [m136_lagrange_two_squares B.C1 (B.C2 + B.C3) v1 w]
+    rw [_root_.AxiomaticCircuits.shared_545_lagrange_two_squares B.C1 (B.C2 + B.C3) v1 w]
     rw [add_comm (sq (B.C1 * v1 + (B.C2 + B.C3) * w)) _, add_sub_cancel]
   exact ⟨h1, h2⟩
 
@@ -413,7 +394,7 @@ theorem m136_one_step_spectral_collapse_contraction {F : Type u} [OrderedField F
   have h12ne : B.C1 + B.C2 ≠ 0 := ne_of_gt h12pos
   have h23ne : B.C2 + B.C3 ≠ 0 := ne_of_gt h23pos
   have hTotNe : cap3TotalC B ≠ 0 := ne_of_gt hTotPos
-  have hDenPos : (0 : F) < (B.C1 + B.C2) * (B.C2 + B.C3) := m136_pos_mul_pos h12pos h23pos
+  have hDenPos : (0 : F) < (B.C1 + B.C2) * (B.C2 + B.C3) := _root_.AxiomaticCircuits.shared_131_pos_mul_pos h12pos h23pos
   have hDenNe : (B.C1 + B.C2) * (B.C2 + B.C3) ≠ 0 := ne_of_gt hDenPos
 
   have hFac1 := (m136_merged_state_free_energy_factorization B u v3 u
@@ -426,9 +407,9 @@ theorem m136_one_step_spectral_collapse_contraction {F : Type u} [OrderedField F
   have hStep23 : cap3TwoFreeE B (share23 B { v1 := u, v2 := u, v3 := v3 }) =
       kappa123 B * cap3TwoFreeE B { v1 := u, v2 := u, v3 := v3 } := by
     dsimp only [share23]
-    rw [hFac1.2, hFac1.1, hGap23, m136_sq_div _ h23ne]
+    rw [hFac1.2, hFac1.1, hGap23, _root_.AxiomaticCircuits.shared_130_sq_div _ h23ne]
     dsimp only [kappa123]
-    rw [m136_div_mul_div _ _ hDenNe hTotNe]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hDenNe hTotNe]
     have hNum : (B.C1 * (B.C2 + B.C3)) * (sq (B.C3 * (u - v3)) / sq (B.C2 + B.C3)) =
         ((B.C1 * B.C3) * (((B.C1 + B.C2) * B.C3) * sq (u - v3))) /
           ((B.C1 + B.C2) * (B.C2 + B.C3)) := by
@@ -487,9 +468,9 @@ theorem m136_one_step_spectral_collapse_contraction {F : Type u} [OrderedField F
   have hStep12 : cap3TwoFreeE B (share12 B { v1 := v1, v2 := w, v3 := w }) =
       kappa123 B * cap3TwoFreeE B { v1 := v1, v2 := w, v3 := w } := by
     dsimp only [share12]
-    rw [hFac2.1, hFac2.2, hGap12, m136_sq_div _ h12ne]
+    rw [hFac2.1, hFac2.2, hGap12, _root_.AxiomaticCircuits.shared_130_sq_div _ h12ne]
     dsimp only [kappa123]
-    rw [m136_div_mul_div _ _ hDenNe hTotNe]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hDenNe hTotNe]
     have hNum : ((B.C1 + B.C2) * B.C3) * (sq (B.C1 * (v1 - w)) / sq (B.C1 + B.C2)) =
         ((B.C1 * B.C3) * ((B.C1 * (B.C2 + B.C3)) * sq (v1 - w))) /
           ((B.C1 + B.C2) * (B.C2 + B.C3)) := by
@@ -543,7 +524,7 @@ theorem m136_one_step_spectral_collapse_contraction {F : Type u} [OrderedField F
           rw [mul_div_cancel_left _ hTotNe, mul_div_cancel_left _ hDenNe]
 
   have hKapPos : (0 : F) < kappa123 B :=
-    div_pos (m136_pos_mul_pos hC1 hC3) hDenPos
+    div_pos (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hC1 hC3) hDenPos
   have hOneSub : 1 - kappa123 B = (B.C2 * cap3TotalC B) / ((B.C1 + B.C2) * (B.C2 + B.C3)) := by
     dsimp only [kappa123, cap3TotalC]
     apply (eq_div_iff_mul_eq hDenNe).mpr
@@ -562,7 +543,7 @@ theorem m136_one_step_spectral_collapse_contraction {F : Type u} [OrderedField F
   have hKapLtOne : kappa123 B < 1 := by
     apply lt_of_sub_pos
     rw [hOneSub]
-    exact div_pos (m136_pos_mul_pos hC2 hTotPos) hDenPos
+    exact div_pos (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hC2 hTotPos) hDenPos
   exact ⟨hStep23, hStep12, hKapPos, hKapLtOne, hOneSub⟩
 
 private theorem m136_sched_merged_and_charge {F : Type u} [OrderedField F]
@@ -730,7 +711,7 @@ theorem m136_greedy_first_strictly_dominates_all_horizons {F : Type u} [OrderedF
     rw [← mul_neg, neg_sub]
   have hEDiffPos : (0 : F) < cap3TwoE B (schedA B k s) - cap3TwoE B (schedB B k s) := by
     rw [hComm, hRhs]
-    exact m136_pos_mul_pos hPowPos hHeatDiffPos
+    exact _root_.AxiomaticCircuits.shared_131_pos_mul_pos hPowPos hHeatDiffPos
   have hELt : cap3TwoE B (schedB B k s) < cap3TwoE B (schedA B k s) := lt_of_sub_pos hEDiffPos
   have hLossDiff : (cap3TwoE B s - cap3TwoE B (schedB B k s)) -
       (cap3TwoE B s - cap3TwoE B (schedA B k s)) =
@@ -1142,7 +1123,7 @@ theorem m136_single_pin_four_sample_blind_capacitance_reconstruction {F : Type u
     exact hd32 hd0
 
   have hEstC1 : B.C2 * ((bridgeU3 B s - bridgeU2 B s) / (bridgeU1 B s - bridgeU3 B s)) = B.C1 := by
-    rw [m136_mul_div_assoc]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
     apply Eq.symm
     apply (eq_div_iff_mul_eq hNe13).mpr
     apply eq_of_mul_right_cancel h12ne
@@ -1162,7 +1143,7 @@ theorem m136_single_pin_four_sample_blind_capacitance_reconstruction {F : Type u
             rw [mul_comm (B.C1 + B.C2) (bridgeU3 B s - bridgeU2 B s), ← mul_assoc]
 
   have hEstC3 : B.C2 * ((bridgeU3 B s - bridgeU4 B s) / (bridgeU4 B s - bridgeU2 B s)) = B.C3 := by
-    rw [m136_mul_div_assoc]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
     apply Eq.symm
     apply (eq_div_iff_mul_eq hNe42).mpr
     apply eq_of_mul_right_cancel h23ne
@@ -1276,7 +1257,7 @@ theorem m136_single_pin_capacitance_free_contraction_and_hidden_v3 {F : Type u} 
 
   have hC23Ratio : B.C2 * (bridgeU3 B s - bridgeU4 B s) = B.C3 * (bridgeU4 B s - bridgeU2 B s) := by
     have hE3 := hRec.2.2.2
-    rw [m136_mul_div_assoc] at hE3
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc] at hE3
     have hSym := (eq_div_iff_mul_eq hRec.2.1).mp (Eq.symm hE3)
     rw [mul_comm (bridgeU4 B s - bridgeU2 B s) B.C3] at hSym
     exact Eq.symm hSym
@@ -1415,7 +1396,7 @@ theorem m136_single_pin_hankel_determinant_equilibrium_predictor {F : Type u} [O
 
   have hNumExact : bridgeU1 B s * bridgeU4 B s - bridgeU2 B s * bridgeU3 B s =
       ((B.C2 * cap3TotalQ B s) * (bridgeU1 B s - bridgeU2 B s)) / ((B.C1 + B.C2) * (B.C2 + B.C3)) := by
-    rw [hNumSplit, hwA_formula, hwB_formula, m136_mul_div_assoc, m136_mul_div_assoc]
+    rw [hNumSplit, hwA_formula, hwB_formula, _root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc]
     rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
     have hInner : bridgeU1 B s * ((B.C2 * B.C1) * (bridgeU1 B s - bridgeU2 B s)) +
         bridgeU2 B s * ((B.C2 * (B.C2 + B.C3)) * (bridgeU1 B s - bridgeU2 B s)) =
@@ -1549,7 +1530,7 @@ theorem m136_ev_bms_rational_master_witness {F : Type u} [OrderedField F] :
         apply lt_of_sub_pos
         rw [add_comm (natF 64) (natF 8), add_sub_cancel]
         exact h8
-      have hStep1 := mul_lt_mul_of_pos_right hCross (inv_pos (m136_pos_mul_pos h6 h8))
+      have hStep1 := mul_lt_mul_of_pos_right hCross (inv_pos (_root_.AxiomaticCircuits.shared_131_pos_mul_pos h6 h8))
       have hL1 : ((natF 8 : F) * natF 8) * inv (natF 6 * natF 8) = natF 8 / natF 6 := by
         rw [← div_eq_mul_inv]
         apply (eq_div_iff_mul_eq (ne_of_gt h6)).mpr
@@ -1576,8 +1557,8 @@ theorem m136_ev_bms_rational_master_witness {F : Type u} [OrderedField F] :
       rw [mul_comm Q (inv D), ← mul_assoc]
     rw [hShift (natF 4 * natF 2) _ (natF 6), hShift (natF 2 * natF 6) _ (natF 8)]
     exact OrderedField.lt_trans
-      (mul_lt_mul_of_pos_right hCapLt (m136_pos_mul_pos h7divPos h7divPos))
-      (mul_lt_mul_of_pos_left hSqLt (div_pos (m136_pos_mul_pos hC2 h6) h8))
+      (mul_lt_mul_of_pos_right hCapLt (_root_.AxiomaticCircuits.shared_131_pos_mul_pos h7divPos h7divPos))
+      (mul_lt_mul_of_pos_left hSqLt (div_pos (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hC2 h6) h8))
 
   have hAllHor : ∀ k : Nat, cap3TwoE B (schedB B k s) < cap3TwoE B (schedA B k s) :=
     fun k => (m136_greedy_first_strictly_dominates_all_horizons B s hC1 hC2 hC3 hHeatLt k).1
@@ -1631,7 +1612,7 @@ theorem m136_ev_bms_rational_master_witness {F : Type u} [OrderedField F] :
       rw [sub_eq_add_neg, neg_add, add_add_add_comm, add_neg_cancel, zero_add, ← sub_eq_add_neg]
     apply lt_of_sub_pos
     rw [hGap]
-    exact div_pos (m136_pos_mul_pos hC3 (sub_pos_of_lt hu1_gt_v3)) (add_pos hC2 hC3)
+    exact div_pos (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hC3 (sub_pos_of_lt hu1_gt_v3)) (add_pos hC2 hC3)
 
   have hRec := m136_single_pin_four_sample_blind_capacitance_reconstruction B s hC1 hC2 hC3 hu1_ne_u2
   have hHank := m136_single_pin_hankel_determinant_equilibrium_predictor B s hC1 hC2 hC3 hu1_ne_u2
@@ -1699,32 +1680,17 @@ def m137_twoLoss23 {F : Type u} [OrderedField F] (L : m137_Ind3Ladder F) (s : m1
 def m137_kappaL {F : Type u} [OrderedField F] (L : m137_Ind3Ladder F) : F :=
   (L.L1 * L.L3) / ((L.L1 + L.L2) * (L.L2 + L.L3))
 
-def m137_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
-  | 0 => 1
-  | Nat.succ k => x * m137_powF x k
-
-def m137_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m137_natF k + 1
-
-def m137_isEvenStep : Nat → Bool
-  | 0 => true
-  | Nat.succ k =>
-      match m137_isEvenStep k with
-      | true => false
-      | false => true
-
 def m137_schedA {F : Type u} [OrderedField F] (L : m137_Ind3Ladder F) : Nat → m137_Ind3State F → m137_Ind3State F
   | 0, s => m137_commute12 L s
   | Nat.succ k, s =>
-      match m137_isEvenStep k with
+      match isEvenStep k with
       | true => m137_commute23 L (m137_schedA L k s)
       | false => m137_commute12 L (m137_schedA L k s)
 
 def m137_schedB {F : Type u} [OrderedField F] (L : m137_Ind3Ladder F) : Nat → m137_Ind3State F → m137_Ind3State F
   | 0, s => m137_commute23 L s
   | Nat.succ k, s =>
-      match m137_isEvenStep k with
+      match isEvenStep k with
       | true => m137_commute12 L (m137_schedB L k s)
       | false => m137_commute23 L (m137_schedB L k s)
 
@@ -1742,139 +1708,15 @@ def m137_hallJ4 {F : Type u} [OrderedField F] (L : m137_Ind3Ladder F) (s : m137_
   (m137_schedA L 3 s).i2
 
 -- Pure-rw algebraic & natural-embedding helpers (0 axioms)
-private theorem m137_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m137_natF (a + b) : F) = m137_natF a + m137_natF b
-  | 0 => by
-      have h0 : (m137_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m137_natF (a + Nat.succ b) : F) = m137_natF (a + b) + 1 := rfl
-      have hsb : (m137_natF (Nat.succ b) : F) = m137_natF b + 1 := rfl
-      rw [hs, hsb, m137_natF_add a b, add_assoc]
 
-private theorem m137_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m137_natF (a * b) : F) = m137_natF a * m137_natF b
-  | 0 => by
-      have h0 : (m137_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m137_natF (a * Nat.succ b) : F) = m137_natF (a * b + a) := rfl
-      have hsb : (m137_natF (Nat.succ b) : F) = m137_natF b + 1 := rfl
-      rw [hm, m137_natF_add (a * b) a, m137_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m137_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m137_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m137_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m137_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m137_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m137_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := by rw [mul_mul_mul_comm]
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
-private theorem m137_sq_div {F : Type u} [OrderedField F]
-    {b : F} (a : F) (hb : b ≠ 0) :
-    sq (a / b) = sq a / sq b := by
-  dsimp only [sq]
-  exact m137_div_mul_div a a hb hb
 
-private theorem m137_pos_mul_pos {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a * b :=
-  OrderedField.mul_pos ha hb
 
-private theorem m137_powF_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : ∀ (k : Nat), (0 : F) < m137_powF x k
-  | 0 => by
-      dsimp only [m137_powF]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k => by
-      dsimp only [m137_powF]
-      exact m137_pos_mul_pos hx (m137_powF_pos hx k)
 
-private theorem m137_lagrange_two_squares {F : Type u} [OrderedField F]
-    (A B x y : F) :
-    (A + B) * (A * sq x + B * sq y) = sq (A * x + B * y) + A * B * sq (x - y) := by
-  dsimp only [sq]
-  have hL : (A + B) * (A * (x * x) + B * (y * y)) =
-      (A * (A * (x * x)) + B * (B * (y * y))) + (A * (B * (y * y)) + B * (A * (x * x))) := by
-    rw [add_mul, mul_add, mul_add]
-    rw [add_comm (B * (A * (x * x))) (B * (B * (y * y)))]
-    rw [add_add_add_comm]
-  have h1 : (A * x + B * y) * (A * x + B * y) =
-      (A * (A * (x * x)) + B * (B * (y * y))) + ((A * B) * (x * y) + (A * B) * (x * y)) := by
-    rw [add_mul, mul_add, mul_add]
-    have hAA : (A * x) * (A * x) = A * (A * (x * x)) := by
-      rw [mul_mul_mul_comm, mul_assoc]
-    have hBB : (B * y) * (B * y) = B * (B * (y * y)) := by
-      rw [mul_mul_mul_comm, mul_assoc]
-    have hAB : (A * x) * (B * y) = (A * B) * (x * y) := by
-      rw [mul_mul_mul_comm]
-    have hBA : (B * y) * (A * x) = (A * B) * (x * y) := by
-      rw [mul_mul_mul_comm, mul_comm B A, mul_comm y x]
-    rw [hAA, hBB, hAB, hBA]
-    rw [add_comm ((A * B) * (x * y)) (B * (B * (y * y)))]
-    rw [add_add_add_comm]
-  have h2 : A * B * ((x - y) * (x - y)) =
-      (A * (B * (y * y)) + B * (A * (x * x))) - ((A * B) * (x * y) + (A * B) * (x * y)) := by
-    have hxy : (x - y) * (x - y) = (y * y + x * x) - (x * y + x * y) := by
-      rw [sub_mul, mul_sub, mul_sub, mul_comm y x]
-      rw [sub_eq_add_neg (x * x - x * y) _, sub_eq_add_neg (x * x) (x * y), sub_eq_add_neg (x * y) (y * y)]
-      rw [neg_add, neg_neg]
-      rw [add_assoc (x * x) (-(x * y)) (-(x * y) + y * y)]
-      rw [← add_assoc (-(x * y)) (-(x * y)) (y * y)]
-      rw [add_comm (-(x * y) + -(x * y)) (y * y)]
-      rw [← add_assoc (x * x) (y * y) (-(x * y) + -(x * y))]
-      rw [add_comm (x * x) (y * y), ← neg_add, ← sub_eq_add_neg]
-    rw [hxy, mul_sub, mul_add, mul_add]
-    have hByy : (A * B) * (y * y) = A * (B * (y * y)) := by rw [mul_assoc]
-    have hBxx : (A * B) * (x * x) = B * (A * (x * x)) := by
-      rw [mul_comm A B, mul_assoc]
-    rw [hByy, hBxx]
-  rw [hL, h1, h2]
-  have hCancel : ∀ (P Q R : F), (P + R) + (Q - R) = P + Q := by
-    intro P Q R
-    calc
-      (P + R) + (Q - R) = P + (R + (Q - R)) := by rw [add_assoc]
-      _ = P + ((Q - R) + R) := by rw [add_comm R (Q - R)]
-      _ = P + Q := by rw [sub_add_cancel]
-  rw [hCancel]
 
-private theorem m137_two_coil_energy_drop {F : Type u} [OrderedField F]
-    {A B : F} (x y : F) (hAB : A + B ≠ 0) :
-    (A * sq x + B * sq y) - (A * sq ((A * x + B * y) / (A + B)) + B * sq ((A * x + B * y) / (A + B))) =
-      (A * B * sq (x - y)) / (A + B) := by
-  have hMerge : A * sq ((A * x + B * y) / (A + B)) + B * sq ((A * x + B * y) / (A + B)) =
-      sq (A * x + B * y) / (A + B) := by
-    rw [← add_mul, m137_sq_div (A * x + B * y) hAB]
-    apply (eq_div_iff_mul_eq hAB).mpr
-    dsimp only [sq]
-    have hSqNe : (A + B) * (A + B) ≠ 0 := mul_ne_zero hAB hAB
-    apply eq_of_mul_right_cancel hAB
-    calc
-      ((A + B) * ((A + B) * (((A * x + B * y) * (A * x + B * y)) / ((A + B) * (A + B))))) * (A + B)
-        = (A + B) * (((A + B) * (A + B)) * (((A * x + B * y) * (A * x + B * y)) / ((A + B) * (A + B)))) := by
-            rw [mul_assoc (A + B) (A + B) _, mul_comm ((A + B) * _) (A + B), ← mul_assoc (A + B) (A + B) _]
-      _ = (A + B) * ((A * x + B * y) * (A * x + B * y)) := by
-            rw [mul_div_cancel_left _ hSqNe]
-      _ = ((A * x + B * y) * (A * x + B * y)) * (A + B) := by rw [mul_comm]
-  rw [hMerge]
-  apply (eq_div_iff_mul_eq hAB).mpr
-  rw [mul_sub, mul_div_cancel_left _ hAB, m137_lagrange_two_squares A B x y]
-  rw [add_comm (sq (A * x + B * y)) _, add_sub_cancel]
 
 -- ============================================================================
 -- THEOREM 1: EMERGENT TWO-COIL SHARED CURRENT FROM FARADAY IMPULSE BALANCE
@@ -1943,12 +1785,12 @@ theorem m137_emergent_global_flux_and_rsw_invariant_loss {F : Type u} [OrderedFi
   have hLoss : (La * sq ia + Lb * sq ib) - (La * sq ia' + Lb * sq ib') =
       (La * Lb * sq (ia - ib)) / (La + Lb) := by
     rw [← hEqI, hShared]
-    exact m137_two_coil_energy_drop ia ib hLabNe
+    exact m136_two_node_energy_drop ia ib hLabNe
   have hLossNn : (0 : F) ≤ (La * Lb * sq (ia - ib)) / (La + Lb) := by
     rw [div_eq_mul_inv]
     apply mul_nonneg
     · apply mul_nonneg
-      · exact le_of_lt (m137_pos_mul_pos hLa hLb)
+      · exact le_of_lt (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hLa hLb)
       · exact sq_nonneg (ia - ib)
     · exact le_of_lt (inv_pos hLabPos)
   exact ⟨hEqI, hShared, hFlux, hLoss, hLossNn⟩
@@ -1981,7 +1823,7 @@ theorem m137_emergent_ladder_flux_and_step_loss {F : Type u} [OrderedField F]
       intro X Y Z
       rw [sub_eq_add_neg (X + Z) (Y + Z), neg_add, add_add_add_comm, add_neg_cancel, add_zero, ← sub_eq_add_neg]
     rw [hSubCancel]
-    exact m137_two_coil_energy_drop s.i1 s.i2 h12ne
+    exact m136_two_node_energy_drop s.i1 s.i2 h12ne
   have hE23 : m137_ind3TwoE L s - m137_ind3TwoE L (m137_commute23 L s) = m137_twoLoss23 L s := by
     dsimp only [m137_ind3TwoE, m137_commute23, m137_twoLoss23]
     have hSubL : ∀ (X U V : F), (X + U) - (X + V) = U - V := by
@@ -1990,13 +1832,13 @@ theorem m137_emergent_ladder_flux_and_step_loss {F : Type u} [OrderedField F]
     rw [add_assoc (L.L1 * sq s.i1) (L.L2 * sq s.i2) (L.L3 * sq s.i3)]
     rw [add_assoc (L.L1 * sq s.i1) _ _]
     rw [hSubL]
-    exact m137_two_coil_energy_drop s.i2 s.i3 h23ne
+    exact m136_two_node_energy_drop s.i2 s.i3 h23ne
   have hL12nn : (0 : F) ≤ m137_twoLoss12 L s := by
     dsimp only [m137_twoLoss12]
     rw [div_eq_mul_inv]
     apply mul_nonneg
     · apply mul_nonneg
-      · exact le_of_lt (m137_pos_mul_pos hL1 hL2)
+      · exact le_of_lt (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hL1 hL2)
       · exact sq_nonneg (s.i1 - s.i2)
     · exact le_of_lt (inv_pos h12pos)
   have hL23nn : (0 : F) ≤ m137_twoLoss23 L s := by
@@ -2004,7 +1846,7 @@ theorem m137_emergent_ladder_flux_and_step_loss {F : Type u} [OrderedField F]
     rw [div_eq_mul_inv]
     apply mul_nonneg
     · apply mul_nonneg
-      · exact le_of_lt (m137_pos_mul_pos hL2 hL3)
+      · exact le_of_lt (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hL2 hL3)
       · exact sq_nonneg (s.i2 - s.i3)
     · exact le_of_lt (inv_pos h23pos)
   exact ⟨hP12, hP23, hE12, hE23, hL12nn, hL23nn⟩
@@ -2036,7 +1878,7 @@ theorem m137_magnetic_free_energy_factorization {F : Type u} [OrderedField F]
     apply (eq_div_iff_mul_eq hTot).mpr
     rw [mul_sub, mul_div_cancel_left _ hTot]
     dsimp only [m137_ind3TotalL]
-    rw [m137_lagrange_two_squares (L.L1 + L.L2) L.L3 u0 z0]
+    rw [_root_.AxiomaticCircuits.shared_545_lagrange_two_squares (L.L1 + L.L2) L.L3 u0 z0]
     rw [add_comm (sq ((L.L1 + L.L2) * u0 + L.L3 * z0)) _, add_sub_cancel]
 
   have hFac2 : ∀ (x0 w0 : F),
@@ -2055,7 +1897,7 @@ theorem m137_magnetic_free_energy_factorization {F : Type u} [OrderedField F]
     rw [hTotRe]
     apply (eq_div_iff_mul_eq hTot2).mpr
     rw [mul_sub, mul_div_cancel_left _ hTot2]
-    rw [m137_lagrange_two_squares L.L1 (L.L2 + L.L3) x0 w0]
+    rw [_root_.AxiomaticCircuits.shared_545_lagrange_two_squares L.L1 (L.L2 + L.L3) x0 w0]
     rw [add_comm (sq (L.L1 * x0 + (L.L2 + L.L3) * w0)) _, add_sub_cancel]
 
   have hSubCommon : ∀ (X Y Z : F), (X - Z) - (Y - Z) = X - Y := by
@@ -2078,7 +1920,7 @@ theorem m137_magnetic_free_energy_factorization {F : Type u} [OrderedField F]
     rw [hFac1 ((L.L1 * s.i1 + L.L2 * s.i2) / (L.L1 + L.L2)) s.i3, div_eq_mul_inv]
     apply mul_nonneg
     · apply mul_nonneg
-      · exact le_of_lt (m137_pos_mul_pos h12pos hL3)
+      · exact le_of_lt (_root_.AxiomaticCircuits.shared_131_pos_mul_pos h12pos hL3)
       · exact sq_nonneg _
     · exact le_of_lt (inv_pos hTotPos)
 
@@ -2107,7 +1949,7 @@ private theorem m137_merged_pair_spectral_step {F : Type u} [OrderedField F]
   have h12ne : L.L1 + L.L2 ≠ 0 := ne_of_gt h12pos
   have h23ne : L.L2 + L.L3 ≠ 0 := ne_of_gt h23pos
   have hTotNe : m137_ind3TotalL L ≠ 0 := ne_of_gt hTotPos
-  have hDenPos : (0 : F) < (L.L1 + L.L2) * (L.L2 + L.L3) := m137_pos_mul_pos h12pos h23pos
+  have hDenPos : (0 : F) < (L.L1 + L.L2) * (L.L2 + L.L3) := _root_.AxiomaticCircuits.shared_131_pos_mul_pos h12pos h23pos
   have hDenNe : (L.L1 + L.L2) * (L.L2 + L.L3) ≠ 0 := ne_of_gt hDenPos
 
   have hFac1 := (m137_magnetic_free_energy_factorization L { i1 := 0, i2 := 0, i3 := 0 } u i3 u
@@ -2120,9 +1962,9 @@ private theorem m137_merged_pair_spectral_step {F : Type u} [OrderedField F]
   have hStep23 : m137_ind3TwoFreeE L (m137_commute23 L { i1 := u, i2 := u, i3 := i3 }) =
       m137_kappaL L * m137_ind3TwoFreeE L { i1 := u, i2 := u, i3 := i3 } := by
     dsimp only [m137_commute23]
-    rw [hFac1.2, hFac1.1, hGap23, m137_sq_div _ h23ne]
+    rw [hFac1.2, hFac1.1, hGap23, _root_.AxiomaticCircuits.shared_130_sq_div _ h23ne]
     dsimp only [m137_kappaL]
-    rw [m137_div_mul_div _ _ hDenNe hTotNe]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hDenNe hTotNe]
     have hNum : (L.L1 * (L.L2 + L.L3)) * (sq (L.L3 * (u - i3)) / sq (L.L2 + L.L3)) =
         ((L.L1 * L.L3) * (((L.L1 + L.L2) * L.L3) * sq (u - i3))) /
           ((L.L1 + L.L2) * (L.L2 + L.L3)) := by
@@ -2181,9 +2023,9 @@ private theorem m137_merged_pair_spectral_step {F : Type u} [OrderedField F]
   have hStep12 : m137_ind3TwoFreeE L (m137_commute12 L { i1 := i1, i2 := w, i3 := w }) =
       m137_kappaL L * m137_ind3TwoFreeE L { i1 := i1, i2 := w, i3 := w } := by
     dsimp only [m137_commute12]
-    rw [hFac2.1, hFac2.2, hGap12, m137_sq_div _ h12ne]
+    rw [hFac2.1, hFac2.2, hGap12, _root_.AxiomaticCircuits.shared_130_sq_div _ h12ne]
     dsimp only [m137_kappaL]
-    rw [m137_div_mul_div _ _ hDenNe hTotNe]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hDenNe hTotNe]
     have hNum : ((L.L1 + L.L2) * L.L3) * (sq (L.L1 * (i1 - w)) / sq (L.L1 + L.L2)) =
         ((L.L1 * L.L3) * ((L.L1 * (L.L2 + L.L3)) * sq (i1 - w))) /
           ((L.L1 + L.L2) * (L.L2 + L.L3)) := by
@@ -2237,7 +2079,7 @@ private theorem m137_merged_pair_spectral_step {F : Type u} [OrderedField F]
           rw [mul_div_cancel_left _ hTotNe, mul_div_cancel_left _ hDenNe]
 
   have hKapPos : (0 : F) < m137_kappaL L :=
-    div_pos (m137_pos_mul_pos hL1 hL3) hDenPos
+    div_pos (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hL1 hL3) hDenPos
   have hOneSub : 1 - m137_kappaL L = (L.L2 * m137_ind3TotalL L) / ((L.L1 + L.L2) * (L.L2 + L.L3)) := by
     dsimp only [m137_kappaL, m137_ind3TotalL]
     apply (eq_div_iff_mul_eq hDenNe).mpr
@@ -2256,7 +2098,7 @@ private theorem m137_merged_pair_spectral_step {F : Type u} [OrderedField F]
   have hKapLtOne : m137_kappaL L < 1 := by
     apply lt_of_sub_pos
     rw [hOneSub]
-    exact div_pos (m137_pos_mul_pos hL2 hTotPos) hDenPos
+    exact div_pos (_root_.AxiomaticCircuits.shared_131_pos_mul_pos hL2 hTotPos) hDenPos
   exact ⟨hStep23, hStep12, hKapPos, hKapLtOne, hOneSub⟩
 
 private theorem m137_sched_merged_and_flux {F : Type u} [OrderedField F]
@@ -2265,17 +2107,17 @@ private theorem m137_sched_merged_and_flux {F : Type u} [OrderedField F]
     ∀ (k : Nat),
       m137_ind3TotalPhi L (m137_schedA L k s) = m137_ind3TotalPhi L s ∧
       m137_ind3TotalPhi L (m137_schedB L k s) = m137_ind3TotalPhi L s ∧
-      (match m137_isEvenStep k with
+      (match isEvenStep k with
        | true => (m137_schedA L k s).i1 = (m137_schedA L k s).i2 ∧ (m137_schedB L k s).i2 = (m137_schedB L k s).i3
        | false => (m137_schedA L k s).i2 = (m137_schedA L k s).i3 ∧ (m137_schedB L k s).i1 = (m137_schedB L k s).i2)
   | 0 => by
-      dsimp only [m137_schedA, m137_schedB, m137_isEvenStep]
+      dsimp only [m137_schedA, m137_schedB, isEvenStep]
       have hBase := m137_emergent_ladder_flux_and_step_loss L s hL1 hL2 hL3
       exact ⟨hBase.1, hBase.2.1, ⟨rfl, rfl⟩⟩
   | Nat.succ k => by
       have ih := m137_sched_merged_and_flux L s hL1 hL2 hL3 k
-      dsimp only [m137_schedA, m137_schedB, m137_isEvenStep]
-      cases m137_isEvenStep k with
+      dsimp only [m137_schedA, m137_schedB, isEvenStep]
+      cases isEvenStep k with
       | true =>
           dsimp only
           have hFA := (m137_emergent_ladder_flux_and_step_loss L (m137_schedA L k s) hL1 hL2 hL3).2.1
@@ -2306,9 +2148,9 @@ theorem m137_one_step_magnetic_spectral_collapse {F : Type u} [OrderedField F]
       m137_ind3TwoFreeE L (m137_schedB L (Nat.succ k) s) =
         m137_kappaL L * m137_ind3TwoFreeE L (m137_schedB L k s) ∧
       m137_ind3TwoFreeE L (m137_schedA L k s) =
-        m137_powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute12 L s) ∧
+        powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute12 L s) ∧
       m137_ind3TwoFreeE L (m137_schedB L k s) =
-        m137_powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute23 L s)) := by
+        powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute23 L s)) := by
   have hBnd := (m137_merged_pair_spectral_step L 0 0 0 0 hL1 hL2 hL3).2.2
   have hStep : ∀ (k : Nat),
       m137_ind3TwoFreeE L (m137_schedA L (Nat.succ k) s) =
@@ -2318,7 +2160,7 @@ theorem m137_one_step_magnetic_spectral_collapse {F : Type u} [OrderedField F]
     intro k
     have hShape := (m137_sched_merged_and_flux L s hL1 hL2 hL3 k).2.2
     dsimp only [m137_schedA, m137_schedB]
-    cases hk : m137_isEvenStep k with
+    cases hk : isEvenStep k with
     | true =>
         rw [hk] at hShape
         dsimp only at hShape ⊢
@@ -2369,18 +2211,18 @@ theorem m137_one_step_magnetic_spectral_collapse {F : Type u} [OrderedField F]
         exact ⟨h1, h2⟩
   have hClosed : ∀ (k : Nat),
       m137_ind3TwoFreeE L (m137_schedA L k s) =
-        m137_powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute12 L s) ∧
+        powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute12 L s) ∧
       m137_ind3TwoFreeE L (m137_schedB L k s) =
-        m137_powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute23 L s) := by
+        powF (m137_kappaL L) k * m137_ind3TwoFreeE L (m137_commute23 L s) := by
     intro k
     induction k with
     | zero =>
-        dsimp only [m137_schedA, m137_schedB, m137_powF]
+        dsimp only [m137_schedA, m137_schedB, powF]
         rw [one_mul, one_mul]
         exact ⟨rfl, rfl⟩
     | succ k ih =>
         have hs := hStep k
-        dsimp only [m137_powF]
+        dsimp only [powF]
         rw [hs.1, hs.2, ih.1, ih.2, ← mul_assoc, ← mul_assoc]
         exact ⟨rfl, rfl⟩
   exact ⟨hBnd.1, hBnd.2.1, hBnd.2.2, fun k => ⟨(hStep k).1, (hStep k).2, (hClosed k).1, (hClosed k).2⟩⟩
@@ -2393,7 +2235,7 @@ theorem m137_all_horizon_greedy_flux_commutator {F : Type u} [OrderedField F]
     (hL1 : (0 : F) < L.L1) (hL2 : (0 : F) < L.L2) (hL3 : (0 : F) < L.L3) :
     ∀ (k : Nat),
       m137_ind3TwoE L (m137_schedA L k s) - m137_ind3TwoE L (m137_schedB L k s) =
-        m137_powF (m137_kappaL L) k * (m137_twoLoss23 L s - m137_twoLoss12 L s) := by
+        powF (m137_kappaL L) k * (m137_twoLoss23 L s - m137_twoLoss12 L s) := by
   have hCollapse := (m137_one_step_magnetic_spectral_collapse L s hL1 hL2 hL3).2.2.2
   have hFac := m137_magnetic_free_energy_factorization L s 0 0 0 0 hL1 hL2 hL3
   have hSubCommon : ∀ (X Y Z : F), (X - Z) - (Y - Z) = X - Y := by
@@ -2441,7 +2283,7 @@ theorem m137_greedy_flux_dominates_all_horizons {F : Type u} [OrderedField F]
         (m137_ind3TwoE L s - m137_ind3TwoE L (m137_schedA L k s))) := by
   have hComm := m137_all_horizon_greedy_flux_commutator L s hL1 hL2 hL3 k
   have hKapPos := (m137_one_step_magnetic_spectral_collapse L s hL1 hL2 hL3).1
-  have hPowPos : (0 : F) < m137_powF (m137_kappaL L) k := m137_powF_pos hKapPos k
+  have hPowPos : (0 : F) < powF (m137_kappaL L) k := m136_powF_pos hKapPos k
   have hFlip : ∀ (E0 EA EB : F), (E0 - EB) - (E0 - EA) = EA - EB := by
     intro E0 EA EB
     rw [sub_eq_add_neg (E0 - EB) (E0 - EA), sub_eq_add_neg E0 EB, sub_eq_add_neg E0 EA]
@@ -2450,7 +2292,7 @@ theorem m137_greedy_flux_dominates_all_horizons {F : Type u} [OrderedField F]
   · intro h12lt23
     have hDiffPos : (0 : F) < m137_ind3TwoE L (m137_schedA L k s) - m137_ind3TwoE L (m137_schedB L k s) := by
       rw [hComm]
-      exact m137_pos_mul_pos hPowPos (sub_pos_of_lt h12lt23)
+      exact _root_.AxiomaticCircuits.shared_131_pos_mul_pos hPowPos (sub_pos_of_lt h12lt23)
     have hELt : m137_ind3TwoE L (m137_schedB L k s) < m137_ind3TwoE L (m137_schedA L k s) :=
       lt_of_sub_pos hDiffPos
     have hLossLt : (m137_ind3TwoE L s - m137_ind3TwoE L (m137_schedA L k s)) <
@@ -2461,16 +2303,16 @@ theorem m137_greedy_flux_dominates_all_horizons {F : Type u} [OrderedField F]
     exact ⟨hELt, hLossLt⟩
   · intro h23lt12
     have hDiffBA : m137_ind3TwoE L (m137_schedB L k s) - m137_ind3TwoE L (m137_schedA L k s) =
-        m137_powF (m137_kappaL L) k * (m137_twoLoss12 L s - m137_twoLoss23 L s) := by
+        powF (m137_kappaL L) k * (m137_twoLoss12 L s - m137_twoLoss23 L s) := by
       calc
         m137_ind3TwoE L (m137_schedB L k s) - m137_ind3TwoE L (m137_schedA L k s)
           = -(m137_ind3TwoE L (m137_schedA L k s) - m137_ind3TwoE L (m137_schedB L k s)) := by rw [neg_sub]
-        _ = -(m137_powF (m137_kappaL L) k * (m137_twoLoss23 L s - m137_twoLoss12 L s)) := by rw [hComm]
-        _ = m137_powF (m137_kappaL L) k * (-(m137_twoLoss23 L s - m137_twoLoss12 L s)) := by rw [← mul_neg]
-        _ = m137_powF (m137_kappaL L) k * (m137_twoLoss12 L s - m137_twoLoss23 L s) := by rw [neg_sub]
+        _ = -(powF (m137_kappaL L) k * (m137_twoLoss23 L s - m137_twoLoss12 L s)) := by rw [hComm]
+        _ = powF (m137_kappaL L) k * (-(m137_twoLoss23 L s - m137_twoLoss12 L s)) := by rw [← mul_neg]
+        _ = powF (m137_kappaL L) k * (m137_twoLoss12 L s - m137_twoLoss23 L s) := by rw [neg_sub]
     have hDiffPos : (0 : F) < m137_ind3TwoE L (m137_schedB L k s) - m137_ind3TwoE L (m137_schedA L k s) := by
       rw [hDiffBA]
-      exact m137_pos_mul_pos hPowPos (sub_pos_of_lt h23lt12)
+      exact _root_.AxiomaticCircuits.shared_131_pos_mul_pos hPowPos (sub_pos_of_lt h23lt12)
     have hELt : m137_ind3TwoE L (m137_schedA L k s) < m137_ind3TwoE L (m137_schedB L k s) :=
       lt_of_sub_pos hDiffPos
     have hLossLt : (m137_ind3TwoE L s - m137_ind3TwoE L (m137_schedB L k s)) <
@@ -2691,8 +2533,8 @@ theorem m137_dissipative_magnetic_artin_braid_anomaly {F : Type u} [OrderedField
     have hPeq : m137_ind3TotalPhi L (m137_schedA L k s) = m137_ind3TotalPhi L (m137_schedB L k s) := by
       rw [hInv.1, hInv.2.1]
     have hShape := hInv.2.2
-    dsimp only [m137_schedA, m137_schedB, m137_isEvenStep]
-    cases hk : m137_isEvenStep k with
+    dsimp only [m137_schedA, m137_schedB, isEvenStep]
+    cases hk : isEvenStep k with
     | true =>
         rw [hk] at hShape
         dsimp only at hShape ⊢
@@ -2766,7 +2608,7 @@ theorem m137_dissipative_magnetic_artin_braid_anomaly {F : Type u} [OrderedField
     have hKapNe : m137_kappaL L ≠ 0 :=
       ne_of_gt (m137_one_step_magnetic_spectral_collapse L s hL1 hL2 hL3).1
     have h0 := hRec 0
-    dsimp only [m137_schedA, m137_schedB, m137_isEvenStep] at h0
+    dsimp only [m137_schedA, m137_schedB, isEvenStep] at h0
     have hCancelKap : ∀ (a b c d : F), a = b → a - b = m137_kappaL L * (c - d) → c = d := by
       intro a b c d hab hrel
       have h0ab : a - b = 0 := sub_eq_zero_iff.mpr hab
@@ -2802,9 +2644,9 @@ theorem m137_magnetic_braid_iso_loss_cone_iff {F : Type u} [OrderedField F]
       m137_ind3TwoE L (m137_commute23 L (m137_commute12 L (m137_commute23 L s))) ↔
     m137_twoLoss12 L s = m137_twoLoss23 L s := by
   have hComm := m137_all_horizon_greedy_flux_commutator L s hL1 hL2 hL3 2
-  dsimp only [m137_schedA, m137_schedB, m137_isEvenStep] at hComm
+  dsimp only [m137_schedA, m137_schedB, isEvenStep] at hComm
   have hKapPos := (m137_one_step_magnetic_spectral_collapse L s hL1 hL2 hL3).1
-  have hPowNe : m137_powF (m137_kappaL L) 2 ≠ 0 := ne_of_gt (m137_powF_pos hKapPos 2)
+  have hPowNe : powF (m137_kappaL L) 2 ≠ 0 := ne_of_gt (m136_powF_pos hKapPos 2)
   constructor
   · intro hEq
     have hZero : m137_ind3TwoE L (m137_commute12 L (m137_commute23 L (m137_commute12 L s))) -
@@ -2823,115 +2665,115 @@ theorem m137_magnetic_braid_iso_loss_cone_iff {F : Type u} [OrderedField F]
 -- THEOREM 10: RATIONAL 6:2:1 INDUCTANCE ISO-LOSS CONE NON-COMMUTING WITNESS
 -- ============================================================================
 theorem m137_magnetic_braid_iso_loss_621_witness {F : Type u} [OrderedField F] :
-    let L : m137_Ind3Ladder F := { L1 := m137_natF 6, L2 := m137_natF 2, L3 := m137_natF 1 }
-    let s : m137_Ind3State F := { i1 := m137_natF 6, i2 := m137_natF 4, i3 := m137_natF 1 }
-    m137_twoLoss12 L s = m137_natF 6 ∧
-    m137_twoLoss23 L s = m137_natF 6 ∧
+    let L : m137_Ind3Ladder F := { L1 := natF 6, L2 := natF 2, L3 := natF 1 }
+    let s : m137_Ind3State F := { i1 := natF 6, i2 := natF 4, i3 := natF 1 }
+    m137_twoLoss12 L s = natF 6 ∧
+    m137_twoLoss23 L s = natF 6 ∧
     m137_ind3TwoE L (m137_commute12 L (m137_commute23 L (m137_commute12 L s))) =
       m137_ind3TwoE L (m137_commute23 L (m137_commute12 L (m137_commute23 L s))) ∧
     (m137_commute12 L (m137_commute23 L (m137_commute12 L s))).i2 -
-      (m137_commute23 L (m137_commute12 L (m137_commute23 L s))).i2 = m137_natF 5 / m137_natF 8 ∧
+      (m137_commute23 L (m137_commute12 L (m137_commute23 L s))).i2 = natF 5 / natF 8 ∧
     m137_commute12 L (m137_commute23 L (m137_commute12 L s)) ≠
       m137_commute23 L (m137_commute12 L (m137_commute23 L s)) := by
-  let L : m137_Ind3Ladder F := { L1 := m137_natF 6, L2 := m137_natF 2, L3 := m137_natF 1 }
-  let s : m137_Ind3State F := { i1 := m137_natF 6, i2 := m137_natF 4, i3 := m137_natF 1 }
-  have hL1 : (0 : F) < m137_natF 6 := m137_natF_succ_pos 5
-  have hL2 : (0 : F) < m137_natF 2 := m137_natF_succ_pos 1
-  have hL3 : (0 : F) < m137_natF 1 := m137_natF_succ_pos 0
-  have h3 : (0 : F) < m137_natF 3 := m137_natF_succ_pos 2
-  have h4 : (0 : F) < m137_natF 4 := m137_natF_succ_pos 3
-  have h5 : (0 : F) < m137_natF 5 := m137_natF_succ_pos 4
-  have h8 : (0 : F) < m137_natF 8 := m137_natF_succ_pos 7
-  have h24 : (0 : F) < m137_natF 24 := m137_natF_succ_pos 23
+  let L : m137_Ind3Ladder F := { L1 := natF 6, L2 := natF 2, L3 := natF 1 }
+  let s : m137_Ind3State F := { i1 := natF 6, i2 := natF 4, i3 := natF 1 }
+  have hL1 : (0 : F) < natF 6 := m136_natF_succ_pos 5
+  have hL2 : (0 : F) < natF 2 := m136_natF_succ_pos 1
+  have hL3 : (0 : F) < natF 1 := m136_natF_succ_pos 0
+  have h3 : (0 : F) < natF 3 := m136_natF_succ_pos 2
+  have h4 : (0 : F) < natF 4 := m136_natF_succ_pos 3
+  have h5 : (0 : F) < natF 5 := m136_natF_succ_pos 4
+  have h8 : (0 : F) < natF 8 := m136_natF_succ_pos 7
+  have h24 : (0 : F) < natF 24 := m136_natF_succ_pos 23
 
-  have h6p2 : (m137_natF 6 : F) + m137_natF 2 = m137_natF 8 := Eq.symm (m137_natF_add 6 2)
-  have h2p1 : (m137_natF 2 : F) + m137_natF 1 = m137_natF 3 := Eq.symm (m137_natF_add 2 1)
-  have h6m4 : (m137_natF 6 : F) - m137_natF 4 = m137_natF 2 := by
-    have hSplit : (m137_natF 6 : F) = m137_natF 4 + m137_natF 2 := m137_natF_add 4 2
-    rw [hSplit, add_comm (m137_natF 4) (m137_natF 2), add_sub_cancel]
-  have h4m1 : (m137_natF 4 : F) - m137_natF 1 = m137_natF 3 := by
-    have hSplit : (m137_natF 4 : F) = m137_natF 1 + m137_natF 3 := m137_natF_add 1 3
-    rw [hSplit, add_comm (m137_natF 1) (m137_natF 3), add_sub_cancel]
+  have h6p2 : (natF 6 : F) + natF 2 = natF 8 := Eq.symm (m136_natF_add 6 2)
+  have h2p1 : (natF 2 : F) + natF 1 = natF 3 := Eq.symm (m136_natF_add 2 1)
+  have h6m4 : (natF 6 : F) - natF 4 = natF 2 := by
+    have hSplit : (natF 6 : F) = natF 4 + natF 2 := m136_natF_add 4 2
+    rw [hSplit, add_comm (natF 4) (natF 2), add_sub_cancel]
+  have h4m1 : (natF 4 : F) - natF 1 = natF 3 := by
+    have hSplit : (natF 4 : F) = natF 1 + natF 3 := m136_natF_add 1 3
+    rw [hSplit, add_comm (natF 1) (natF 3), add_sub_cancel]
 
-  have hLoss12 : m137_twoLoss12 L s = m137_natF 6 := by
+  have hLoss12 : m137_twoLoss12 L s = natF 6 := by
     dsimp only [L, s, m137_twoLoss12, sq]
-    rw [h6p2, h6m4, ← m137_natF_mul 6 2, ← m137_natF_mul 2 2]
-    have r12 : (m137_natF (6 * 2) : F) = m137_natF 12 := rfl
-    have r4 : (m137_natF (2 * 2) : F) = m137_natF 4 := rfl
-    rw [r12, r4, ← m137_natF_mul 12 4]
-    have r48 : (m137_natF (12 * 4) : F) = m137_natF 48 := rfl
+    rw [h6p2, h6m4, ← m136_natF_mul 6 2, ← m136_natF_mul 2 2]
+    have r12 : (natF (6 * 2) : F) = natF 12 := rfl
+    have r4 : (natF (2 * 2) : F) = natF 4 := rfl
+    rw [r12, r4, ← m136_natF_mul 12 4]
+    have r48 : (natF (12 * 4) : F) = natF 48 := rfl
     rw [r48]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h8)).mpr
-    rw [← m137_natF_mul 8 6]
+    rw [← m136_natF_mul 8 6]
 
-  have hLoss23 : m137_twoLoss23 L s = m137_natF 6 := by
+  have hLoss23 : m137_twoLoss23 L s = natF 6 := by
     dsimp only [L, s, m137_twoLoss23, sq]
-    rw [h2p1, h4m1, ← m137_natF_mul 2 1, ← m137_natF_mul 3 3]
-    have r2 : (m137_natF (2 * 1) : F) = m137_natF 2 := rfl
-    have r9 : (m137_natF (3 * 3) : F) = m137_natF 9 := rfl
-    rw [r2, r9, ← m137_natF_mul 2 9]
-    have r18 : (m137_natF (2 * 9) : F) = m137_natF 18 := rfl
+    rw [h2p1, h4m1, ← m136_natF_mul 2 1, ← m136_natF_mul 3 3]
+    have r2 : (natF (2 * 1) : F) = natF 2 := rfl
+    have r9 : (natF (3 * 3) : F) = natF 9 := rfl
+    rw [r2, r9, ← m136_natF_mul 2 9]
+    have r18 : (natF (2 * 9) : F) = natF 18 := rfl
     rw [r18]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h3)).mpr
-    rw [← m137_natF_mul 3 6]
+    rw [← m136_natF_mul 3 6]
 
   have hEqE : m137_ind3TwoE L (m137_commute12 L (m137_commute23 L (m137_commute12 L s))) =
       m137_ind3TwoE L (m137_commute23 L (m137_commute12 L (m137_commute23 L s))) := by
     apply (m137_magnetic_braid_iso_loss_cone_iff L s hL1 hL2 hL3).mpr
     rw [hLoss12, hLoss23]
 
-  have hKap621 : m137_kappaL L = m137_natF 1 / m137_natF 4 := by
+  have hKap621 : m137_kappaL L = natF 1 / natF 4 := by
     dsimp only [L, m137_kappaL]
-    rw [h6p2, h2p1, ← m137_natF_mul 6 1, ← m137_natF_mul 8 3]
-    have r6 : (m137_natF (6 * 1) : F) = m137_natF 6 := rfl
-    have r24 : (m137_natF (8 * 3) : F) = m137_natF 24 := rfl
+    rw [h6p2, h2p1, ← m136_natF_mul 6 1, ← m136_natF_mul 8 3]
+    have r6 : (natF (6 * 1) : F) = natF 6 := rfl
+    have r24 : (natF (8 * 3) : F) = natF 24 := rfl
     rw [r6, r24]
     apply (eq_div_iff_mul_eq (ne_of_gt h4)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h24)
     calc
-      (m137_natF 4 * (m137_natF 6 / m137_natF 24)) * m137_natF 24
-        = m137_natF 4 * ((m137_natF 6 / m137_natF 24) * m137_natF 24) := by rw [mul_assoc]
-      _ = m137_natF 4 * m137_natF 6 := by rw [div_mul_cancel _ (ne_of_gt h24)]
-      _ = m137_natF 1 * m137_natF 24 := by rw [← m137_natF_mul 4 6, ← m137_natF_mul 1 24]
+      (natF 4 * (natF 6 / natF 24)) * natF 24
+        = natF 4 * ((natF 6 / natF 24) * natF 24) := by rw [mul_assoc]
+      _ = natF 4 * natF 6 := by rw [div_mul_cancel _ (ne_of_gt h24)]
+      _ = natF 1 * natF 24 := by rw [← m136_natF_mul 4 6, ← m136_natF_mul 1 24]
 
-  have hStep1_i2 : (m137_commute12 L s).i2 - (m137_commute23 L s).i2 = m137_natF 5 / m137_natF 2 := by
+  have hStep1_i2 : (m137_commute12 L s).i2 - (m137_commute23 L s).i2 = natF 5 / natF 2 := by
     dsimp only [L, s, m137_commute12, m137_commute23]
-    rw [h6p2, h2p1, ← m137_natF_mul 6 6, ← m137_natF_mul 2 4, ← m137_natF_mul 1 1]
-    have r36 : (m137_natF (6 * 6) : F) = m137_natF 36 := rfl
-    have r8 : (m137_natF (2 * 4) : F) = m137_natF 8 := rfl
-    have r1 : (m137_natF (1 * 1) : F) = m137_natF 1 := rfl
-    rw [r36, r8, r1, ← m137_natF_add 36 8, ← m137_natF_add 8 1]
-    have r44 : (m137_natF (36 + 8) : F) = m137_natF 44 := rfl
-    have r9 : (m137_natF (8 + 1) : F) = m137_natF 9 := rfl
+    rw [h6p2, h2p1, ← m136_natF_mul 6 6, ← m136_natF_mul 2 4, ← m136_natF_mul 1 1]
+    have r36 : (natF (6 * 6) : F) = natF 36 := rfl
+    have r8 : (natF (2 * 4) : F) = natF 8 := rfl
+    have r1 : (natF (1 * 1) : F) = natF 1 := rfl
+    rw [r36, r8, r1, ← m136_natF_add 36 8, ← m136_natF_add 8 1]
+    have r44 : (natF (36 + 8) : F) = natF 44 := rfl
+    have r9 : (natF (8 + 1) : F) = natF 9 := rfl
     rw [r44, r9]
-    have h44div8 : (m137_natF 44 : F) / m137_natF 8 = m137_natF 11 / m137_natF 2 := by
+    have h44div8 : (natF 44 : F) / natF 8 = natF 11 / natF 2 := by
       apply (eq_div_iff_mul_eq (ne_of_gt hL2)).mpr
       apply eq_of_mul_right_cancel (ne_of_gt h8)
       calc
-        (m137_natF 2 * (m137_natF 44 / m137_natF 8)) * m137_natF 8
-          = m137_natF 2 * ((m137_natF 44 / m137_natF 8) * m137_natF 8) := by rw [mul_assoc]
-        _ = m137_natF 2 * m137_natF 44 := by rw [div_mul_cancel _ (ne_of_gt h8)]
-        _ = m137_natF 11 * m137_natF 8 := by rw [← m137_natF_mul 2 44, ← m137_natF_mul 11 8]
-    have h9div3 : (m137_natF 9 : F) / m137_natF 3 = m137_natF 6 / m137_natF 2 := by
+        (natF 2 * (natF 44 / natF 8)) * natF 8
+          = natF 2 * ((natF 44 / natF 8) * natF 8) := by rw [mul_assoc]
+        _ = natF 2 * natF 44 := by rw [div_mul_cancel _ (ne_of_gt h8)]
+        _ = natF 11 * natF 8 := by rw [← m136_natF_mul 2 44, ← m136_natF_mul 11 8]
+    have h9div3 : (natF 9 : F) / natF 3 = natF 6 / natF 2 := by
       apply (eq_div_iff_mul_eq (ne_of_gt hL2)).mpr
       apply eq_of_mul_right_cancel (ne_of_gt h3)
       calc
-        (m137_natF 2 * (m137_natF 9 / m137_natF 3)) * m137_natF 3
-          = m137_natF 2 * ((m137_natF 9 / m137_natF 3) * m137_natF 3) := by rw [mul_assoc]
-        _ = m137_natF 2 * m137_natF 9 := by rw [div_mul_cancel _ (ne_of_gt h3)]
-        _ = m137_natF 6 * m137_natF 3 := by rw [← m137_natF_mul 2 9, ← m137_natF_mul 6 3]
+        (natF 2 * (natF 9 / natF 3)) * natF 3
+          = natF 2 * ((natF 9 / natF 3) * natF 3) := by rw [mul_assoc]
+        _ = natF 2 * natF 9 := by rw [div_mul_cancel _ (ne_of_gt h3)]
+        _ = natF 6 * natF 3 := by rw [← m136_natF_mul 2 9, ← m136_natF_mul 6 3]
     rw [h44div8, h9div3, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
-    have h11m6 : (m137_natF 11 : F) = m137_natF 6 + m137_natF 5 := m137_natF_add 6 5
-    rw [h11m6, add_comm (m137_natF 6) (m137_natF 5), add_sub_cancel]
+    have h11m6 : (natF 11 : F) = natF 6 + natF 5 := m136_natF_add 6 5
+    rw [h11m6, add_comm (natF 6) (natF 5), add_sub_cancel]
 
   have hBraid0 := ((m137_dissipative_magnetic_artin_braid_anomaly L s hL1 hL2 hL3).1 0).2.1
-  dsimp only [m137_schedA, m137_schedB, m137_isEvenStep] at hBraid0
+  dsimp only [m137_schedA, m137_schedB, isEvenStep] at hBraid0
   have hDiff3 : (m137_commute12 L (m137_commute23 L (m137_commute12 L s))).i2 -
-      (m137_commute23 L (m137_commute12 L (m137_commute23 L s))).i2 = m137_natF 5 / m137_natF 8 := by
-    rw [hBraid0, hKap621, hStep1_i2, m137_div_mul_div _ _ (ne_of_gt h4) (ne_of_gt hL2)]
-    rw [← m137_natF_mul 1 5, ← m137_natF_mul 4 2]
+      (m137_commute23 L (m137_commute12 L (m137_commute23 L s))).i2 = natF 5 / natF 8 := by
+    rw [hBraid0, hKap621, hStep1_i2, _root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (ne_of_gt h4) (ne_of_gt hL2)]
+    rw [← m136_natF_mul 1 5, ← m136_natF_mul 4 2]
 
   have hNe3 : m137_commute12 L (m137_commute23 L (m137_commute12 L s)) ≠
       m137_commute23 L (m137_commute12 L (m137_commute23 L s)) := by
@@ -3046,7 +2888,7 @@ theorem m137_single_hall_four_sample_blind_inductance_reconstruction {F : Type u
     exact hd32 hd0
 
   have hEstL1 : L.L2 * ((m137_hallJ3 L s - m137_hallJ2 L s) / (m137_hallJ1 L s - m137_hallJ3 L s)) = L.L1 := by
-    rw [m137_mul_div_assoc]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
     apply Eq.symm
     apply (eq_div_iff_mul_eq hNe13).mpr
     apply eq_of_mul_right_cancel h12ne
@@ -3066,7 +2908,7 @@ theorem m137_single_hall_four_sample_blind_inductance_reconstruction {F : Type u
             rw [mul_comm (L.L1 + L.L2) (m137_hallJ3 L s - m137_hallJ2 L s), ← mul_assoc]
 
   have hEstL3 : L.L2 * ((m137_hallJ3 L s - m137_hallJ4 L s) / (m137_hallJ4 L s - m137_hallJ2 L s)) = L.L3 := by
-    rw [m137_mul_div_assoc]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
     apply Eq.symm
     apply (eq_div_iff_mul_eq hNe42).mpr
     apply eq_of_mul_right_cancel h23ne
@@ -3180,7 +3022,7 @@ theorem m137_single_hall_inductance_free_hidden_current {F : Type u} [OrderedFie
 
   have hL23Ratio : L.L2 * (m137_hallJ3 L s - m137_hallJ4 L s) = L.L3 * (m137_hallJ4 L s - m137_hallJ2 L s) := by
     have hE3 := hRec.2.2.2
-    rw [m137_mul_div_assoc] at hE3
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc] at hE3
     have hSym := (eq_div_iff_mul_eq hRec.2.1).mp (Eq.symm hE3)
     rw [mul_comm (m137_hallJ4 L s - m137_hallJ2 L s) L.L3] at hSym
     exact Eq.symm hSym
@@ -3316,7 +3158,7 @@ theorem m137_single_hall_hankel_equilibrium_current_predictor {F : Type u} [Orde
 
   have hNumExact : m137_hallJ1 L s * m137_hallJ4 L s - m137_hallJ2 L s * m137_hallJ3 L s =
       ((L.L2 * m137_ind3TotalPhi L s) * (m137_hallJ1 L s - m137_hallJ2 L s)) / ((L.L1 + L.L2) * (L.L2 + L.L3)) := by
-    rw [hNumSplit, hwA_formula, hwB_formula, m137_mul_div_assoc, m137_mul_div_assoc]
+    rw [hNumSplit, hwA_formula, hwB_formula, _root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc]
     rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
     have hInner : m137_hallJ1 L s * ((L.L2 * L.L1) * (m137_hallJ1 L s - m137_hallJ2 L s)) +
         m137_hallJ2 L s * ((L.L2 * (L.L2 + L.L3)) * (m137_hallJ1 L s - m137_hallJ2 L s)) =
@@ -3365,132 +3207,132 @@ theorem m137_single_hall_hankel_equilibrium_current_predictor {F : Type u} [Orde
 -- THEOREM 14: SMES / PULSED-POWER RATIONAL MASTER WITNESS (L = 4,2,6; i0 = 12,6,2)
 -- ============================================================================
 theorem m137_smes_pulsed_power_rational_master_witness {F : Type u} [OrderedField F] :
-    let L : m137_Ind3Ladder F := { L1 := m137_natF 4, L2 := m137_natF 2, L3 := m137_natF 6 }
-    let s : m137_Ind3State F := { i1 := m137_natF 12, i2 := m137_natF 6, i3 := m137_natF 2 }
-    m137_kappaL L = m137_natF 1 / m137_natF 2 ∧
-    m137_hallJ1 L s = m137_natF 10 ∧
-    m137_hallJ2 L s = m137_natF 4 ∧
-    m137_hallJ3 L s = m137_natF 8 ∧
-    m137_hallJ4 L s = m137_natF 5 ∧
+    let L : m137_Ind3Ladder F := { L1 := natF 4, L2 := natF 2, L3 := natF 6 }
+    let s : m137_Ind3State F := { i1 := natF 12, i2 := natF 6, i3 := natF 2 }
+    m137_kappaL L = natF 1 / natF 2 ∧
+    m137_hallJ1 L s = natF 10 ∧
+    m137_hallJ2 L s = natF 4 ∧
+    m137_hallJ3 L s = natF 8 ∧
+    m137_hallJ4 L s = natF 5 ∧
     (∀ k : Nat, m137_ind3TwoE L (m137_schedA L k s) < m137_ind3TwoE L (m137_schedB L k s)) ∧
-    L.L2 * ((m137_hallJ3 L s - m137_hallJ2 L s) / (m137_hallJ1 L s - m137_hallJ3 L s)) = m137_natF 4 ∧
-    L.L2 * ((m137_hallJ3 L s - m137_hallJ4 L s) / (m137_hallJ4 L s - m137_hallJ2 L s)) = m137_natF 6 ∧
+    L.L2 * ((m137_hallJ3 L s - m137_hallJ2 L s) / (m137_hallJ1 L s - m137_hallJ3 L s)) = natF 4 ∧
+    L.L2 * ((m137_hallJ3 L s - m137_hallJ4 L s) / (m137_hallJ4 L s - m137_hallJ2 L s)) = natF 6 ∧
     ((m137_hallJ1 L s * m137_hallJ2 L s - m137_hallJ1 L s * m137_hallJ4 L s) -
       sq (m137_hallJ2 L s) + m137_hallJ2 L s * m137_hallJ3 L s) /
-      (m137_hallJ3 L s - m137_hallJ4 L s) = m137_natF 2 ∧
+      (m137_hallJ3 L s - m137_hallJ4 L s) = natF 2 ∧
     (m137_hallJ1 L s * m137_hallJ4 L s - m137_hallJ2 L s * m137_hallJ3 L s) /
-      ((m137_hallJ1 L s - m137_hallJ2 L s) - m137_hallJ3 L s + m137_hallJ4 L s) = m137_natF 6 ∧
-    m137_ind3EquilI L s = m137_natF 6 := by
-  let L : m137_Ind3Ladder F := { L1 := m137_natF 4, L2 := m137_natF 2, L3 := m137_natF 6 }
-  let s : m137_Ind3State F := { i1 := m137_natF 12, i2 := m137_natF 6, i3 := m137_natF 2 }
-  have hL1 : (0 : F) < m137_natF 4 := m137_natF_succ_pos 3
-  have hL2 : (0 : F) < m137_natF 2 := m137_natF_succ_pos 1
-  have hL3 : (0 : F) < m137_natF 6 := m137_natF_succ_pos 5
-  have h6 : (0 : F) < m137_natF 6 := hL3
-  have h8 : (0 : F) < m137_natF 8 := m137_natF_succ_pos 7
-  have h12 : (0 : F) < m137_natF 12 := m137_natF_succ_pos 11
-  have h24 : (0 : F) < m137_natF 24 := m137_natF_succ_pos 23
-  have h48 : (0 : F) < m137_natF 48 := m137_natF_succ_pos 47
+      ((m137_hallJ1 L s - m137_hallJ2 L s) - m137_hallJ3 L s + m137_hallJ4 L s) = natF 6 ∧
+    m137_ind3EquilI L s = natF 6 := by
+  let L : m137_Ind3Ladder F := { L1 := natF 4, L2 := natF 2, L3 := natF 6 }
+  let s : m137_Ind3State F := { i1 := natF 12, i2 := natF 6, i3 := natF 2 }
+  have hL1 : (0 : F) < natF 4 := m136_natF_succ_pos 3
+  have hL2 : (0 : F) < natF 2 := m136_natF_succ_pos 1
+  have hL3 : (0 : F) < natF 6 := m136_natF_succ_pos 5
+  have h6 : (0 : F) < natF 6 := hL3
+  have h8 : (0 : F) < natF 8 := m136_natF_succ_pos 7
+  have h12 : (0 : F) < natF 12 := m136_natF_succ_pos 11
+  have h24 : (0 : F) < natF 24 := m136_natF_succ_pos 23
+  have h48 : (0 : F) < natF 48 := m136_natF_succ_pos 47
 
-  have h4p2 : (m137_natF 4 : F) + m137_natF 2 = m137_natF 6 := Eq.symm (m137_natF_add 4 2)
-  have h2p6 : (m137_natF 2 : F) + m137_natF 6 = m137_natF 8 := Eq.symm (m137_natF_add 2 6)
+  have h4p2 : (natF 4 : F) + natF 2 = natF 6 := Eq.symm (m136_natF_add 4 2)
+  have h2p6 : (natF 2 : F) + natF 6 = natF 8 := Eq.symm (m136_natF_add 2 6)
 
-  have hKapHalf : m137_kappaL L = m137_natF 1 / m137_natF 2 := by
+  have hKapHalf : m137_kappaL L = natF 1 / natF 2 := by
     dsimp only [L, m137_kappaL]
-    rw [h4p2, h2p6, ← m137_natF_mul 4 6, ← m137_natF_mul 6 8]
-    have r24 : (m137_natF (4 * 6) : F) = m137_natF 24 := rfl
-    have r48 : (m137_natF (6 * 8) : F) = m137_natF 48 := rfl
+    rw [h4p2, h2p6, ← m136_natF_mul 4 6, ← m136_natF_mul 6 8]
+    have r24 : (natF (4 * 6) : F) = natF 24 := rfl
+    have r48 : (natF (6 * 8) : F) = natF 48 := rfl
     rw [r24, r48]
     apply (eq_div_iff_mul_eq (ne_of_gt hL2)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h48)
     calc
-      (m137_natF 2 * (m137_natF 24 / m137_natF 48)) * m137_natF 48
-        = m137_natF 2 * ((m137_natF 24 / m137_natF 48) * m137_natF 48) := by rw [mul_assoc]
-      _ = m137_natF 2 * m137_natF 24 := by rw [div_mul_cancel _ (ne_of_gt h48)]
-      _ = m137_natF 1 * m137_natF 48 := by rw [← m137_natF_mul 2 24, ← m137_natF_mul 1 48]
+      (natF 2 * (natF 24 / natF 48)) * natF 48
+        = natF 2 * ((natF 24 / natF 48) * natF 48) := by rw [mul_assoc]
+      _ = natF 2 * natF 24 := by rw [div_mul_cancel _ (ne_of_gt h48)]
+      _ = natF 1 * natF 48 := by rw [← m136_natF_mul 2 24, ← m136_natF_mul 1 48]
 
-  have hJ1 : m137_hallJ1 L s = m137_natF 10 := by
+  have hJ1 : m137_hallJ1 L s = natF 10 := by
     dsimp only [L, s, m137_hallJ1, m137_schedA, m137_commute12]
-    rw [h4p2, ← m137_natF_mul 4 12, ← m137_natF_mul 2 6]
-    have r48 : (m137_natF (4 * 12) : F) = m137_natF 48 := rfl
-    have r12 : (m137_natF (2 * 6) : F) = m137_natF 12 := rfl
-    rw [r48, r12, ← m137_natF_add 48 12]
-    have r60 : (m137_natF (48 + 12) : F) = m137_natF 60 := rfl
+    rw [h4p2, ← m136_natF_mul 4 12, ← m136_natF_mul 2 6]
+    have r48 : (natF (4 * 12) : F) = natF 48 := rfl
+    have r12 : (natF (2 * 6) : F) = natF 12 := rfl
+    rw [r48, r12, ← m136_natF_add 48 12]
+    have r60 : (natF (48 + 12) : F) = natF 60 := rfl
     rw [r60]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h6)).mpr
-    rw [← m137_natF_mul 6 10]
+    rw [← m136_natF_mul 6 10]
 
   have hRel := m137_hall_sample_relations L s
 
-  have hJ2 : m137_hallJ2 L s = m137_natF 4 := by
+  have hJ2 : m137_hallJ2 L s = natF 4 := by
     rw [hRel.1, hJ1]
     dsimp only [L, s]
-    rw [h2p6, ← m137_natF_mul 2 10, ← m137_natF_mul 6 2]
-    have r20 : (m137_natF (2 * 10) : F) = m137_natF 20 := rfl
-    have r12 : (m137_natF (6 * 2) : F) = m137_natF 12 := rfl
-    rw [r20, r12, ← m137_natF_add 20 12]
-    have r32 : (m137_natF (20 + 12) : F) = m137_natF 32 := rfl
+    rw [h2p6, ← m136_natF_mul 2 10, ← m136_natF_mul 6 2]
+    have r20 : (natF (2 * 10) : F) = natF 20 := rfl
+    have r12 : (natF (6 * 2) : F) = natF 12 := rfl
+    rw [r20, r12, ← m136_natF_add 20 12]
+    have r32 : (natF (20 + 12) : F) = natF 32 := rfl
     rw [r32]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h8)).mpr
-    rw [← m137_natF_mul 8 4]
+    rw [← m136_natF_mul 8 4]
 
-  have hJ3 : m137_hallJ3 L s = m137_natF 8 := by
+  have hJ3 : m137_hallJ3 L s = natF 8 := by
     rw [hRel.2.1, hJ1, hJ2]
     dsimp only [L]
-    rw [h4p2, ← m137_natF_mul 4 10, ← m137_natF_mul 2 4]
-    have r40 : (m137_natF (4 * 10) : F) = m137_natF 40 := rfl
-    have r8 : (m137_natF (2 * 4) : F) = m137_natF 8 := rfl
-    rw [r40, r8, ← m137_natF_add 40 8]
-    have r48 : (m137_natF (40 + 8) : F) = m137_natF 48 := rfl
+    rw [h4p2, ← m136_natF_mul 4 10, ← m136_natF_mul 2 4]
+    have r40 : (natF (4 * 10) : F) = natF 40 := rfl
+    have r8 : (natF (2 * 4) : F) = natF 8 := rfl
+    rw [r40, r8, ← m136_natF_add 40 8]
+    have r48 : (natF (40 + 8) : F) = natF 48 := rfl
     rw [r48]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h6)).mpr
-    rw [← m137_natF_mul 6 8]
+    rw [← m136_natF_mul 6 8]
 
-  have hJ4 : m137_hallJ4 L s = m137_natF 5 := by
+  have hJ4 : m137_hallJ4 L s = natF 5 := by
     rw [hRel.2.2, hJ3, hJ2]
     dsimp only [L]
-    rw [h2p6, ← m137_natF_mul 2 8, ← m137_natF_mul 6 4]
-    have r16 : (m137_natF (2 * 8) : F) = m137_natF 16 := rfl
-    have r24 : (m137_natF (6 * 4) : F) = m137_natF 24 := rfl
-    rw [r16, r24, ← m137_natF_add 16 24]
-    have r40 : (m137_natF (16 + 24) : F) = m137_natF 40 := rfl
+    rw [h2p6, ← m136_natF_mul 2 8, ← m136_natF_mul 6 4]
+    have r16 : (natF (2 * 8) : F) = natF 16 := rfl
+    have r24 : (natF (6 * 4) : F) = natF 24 := rfl
+    rw [r16, r24, ← m136_natF_add 16 24]
+    have r40 : (natF (16 + 24) : F) = natF 40 := rfl
     rw [r40]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h8)).mpr
-    rw [← m137_natF_mul 8 5]
+    rw [← m136_natF_mul 8 5]
 
-  have hLoss12_48 : m137_twoLoss12 L s = m137_natF 48 := by
+  have hLoss12_48 : m137_twoLoss12 L s = natF 48 := by
     dsimp only [L, s, m137_twoLoss12, sq]
-    have h12m6 : (m137_natF 12 : F) - m137_natF 6 = m137_natF 6 := by
-      have hSplit : (m137_natF 12 : F) = m137_natF 6 + m137_natF 6 := m137_natF_add 6 6
+    have h12m6 : (natF 12 : F) - natF 6 = natF 6 := by
+      have hSplit : (natF 12 : F) = natF 6 + natF 6 := m136_natF_add 6 6
       rw [hSplit, add_sub_cancel]
-    rw [h4p2, h12m6, ← m137_natF_mul 4 2, ← m137_natF_mul 6 6]
-    have r8 : (m137_natF (4 * 2) : F) = m137_natF 8 := rfl
-    have r36 : (m137_natF (6 * 6) : F) = m137_natF 36 := rfl
-    rw [r8, r36, ← m137_natF_mul 8 36]
+    rw [h4p2, h12m6, ← m136_natF_mul 4 2, ← m136_natF_mul 6 6]
+    have r8 : (natF (4 * 2) : F) = natF 8 := rfl
+    have r36 : (natF (6 * 6) : F) = natF 36 := rfl
+    rw [r8, r36, ← m136_natF_mul 8 36]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h6)).mpr
-    rw [← m137_natF_mul 6 48]
+    rw [← m136_natF_mul 6 48]
 
-  have hLoss23_24 : m137_twoLoss23 L s = m137_natF 24 := by
+  have hLoss23_24 : m137_twoLoss23 L s = natF 24 := by
     dsimp only [L, s, m137_twoLoss23, sq]
-    have h6m2 : (m137_natF 6 : F) - m137_natF 2 = m137_natF 4 := by
-      have hSplit : (m137_natF 6 : F) = m137_natF 2 + m137_natF 4 := m137_natF_add 2 4
-      rw [hSplit, add_comm (m137_natF 2) (m137_natF 4), add_sub_cancel]
-    rw [h2p6, h6m2, ← m137_natF_mul 2 6, ← m137_natF_mul 4 4]
-    have r12 : (m137_natF (2 * 6) : F) = m137_natF 12 := rfl
-    have r16 : (m137_natF (4 * 4) : F) = m137_natF 16 := rfl
-    rw [r12, r16, ← m137_natF_mul 12 16]
+    have h6m2 : (natF 6 : F) - natF 2 = natF 4 := by
+      have hSplit : (natF 6 : F) = natF 2 + natF 4 := m136_natF_add 2 4
+      rw [hSplit, add_comm (natF 2) (natF 4), add_sub_cancel]
+    rw [h2p6, h6m2, ← m136_natF_mul 2 6, ← m136_natF_mul 4 4]
+    have r12 : (natF (2 * 6) : F) = natF 12 := rfl
+    have r16 : (natF (4 * 4) : F) = natF 16 := rfl
+    rw [r12, r16, ← m136_natF_mul 12 16]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h8)).mpr
-    rw [← m137_natF_mul 8 24]
+    rw [← m136_natF_mul 8 24]
 
   have hLoss23Lt12 : m137_twoLoss23 L s < m137_twoLoss12 L s := by
     rw [hLoss23_24, hLoss12_48]
-    have hSplit : (m137_natF 48 : F) = m137_natF 24 + m137_natF 24 := m137_natF_add 24 24
+    have hSplit : (natF 48 : F) = natF 24 + natF 24 := m136_natF_add 24 24
     rw [hSplit]
     apply lt_of_sub_pos
     rw [add_sub_cancel]
@@ -3502,27 +3344,27 @@ theorem m137_smes_pulsed_power_rational_master_witness {F : Type u} [OrderedFiel
   have hj1_ne_j2 : m137_hallJ1 L s ≠ m137_hallJ2 L s := by
     rw [hJ1, hJ2]
     apply ne_of_gt
-    have hSplit : (m137_natF 10 : F) = m137_natF 4 + m137_natF 6 := m137_natF_add 4 6
+    have hSplit : (natF 10 : F) = natF 4 + natF 6 := m136_natF_add 4 6
     rw [hSplit]
     apply lt_of_sub_pos
-    rw [add_comm (m137_natF 4) (m137_natF 6), add_sub_cancel]
+    rw [add_comm (natF 4) (natF 6), add_sub_cancel]
     exact h6
 
-  have hEquil6 : m137_ind3EquilI L s = m137_natF 6 := by
+  have hEquil6 : m137_ind3EquilI L s = natF 6 := by
     dsimp only [L, s, m137_ind3EquilI, m137_ind3TotalPhi, m137_ind3TotalL]
-    rw [h4p2, ← m137_natF_add 6 6, ← m137_natF_mul 4 12, ← m137_natF_mul 2 6, ← m137_natF_mul 6 2]
-    have r12 : (m137_natF (6 + 6) : F) = m137_natF 12 := rfl
-    have r48 : (m137_natF (4 * 12) : F) = m137_natF 48 := rfl
-    have r12a : (m137_natF (2 * 6) : F) = m137_natF 12 := rfl
-    have r12b : (m137_natF (6 * 2) : F) = m137_natF 12 := rfl
-    rw [r12, r48, r12a, r12b, ← m137_natF_add 48 12]
-    have r60 : (m137_natF (48 + 12) : F) = m137_natF 60 := rfl
-    rw [r60, ← m137_natF_add 60 12]
-    have r72 : (m137_natF (60 + 12) : F) = m137_natF 72 := rfl
+    rw [h4p2, ← m136_natF_add 6 6, ← m136_natF_mul 4 12, ← m136_natF_mul 2 6, ← m136_natF_mul 6 2]
+    have r12 : (natF (6 + 6) : F) = natF 12 := rfl
+    have r48 : (natF (4 * 12) : F) = natF 48 := rfl
+    have r12a : (natF (2 * 6) : F) = natF 12 := rfl
+    have r12b : (natF (6 * 2) : F) = natF 12 := rfl
+    rw [r12, r48, r12a, r12b, ← m136_natF_add 48 12]
+    have r60 : (natF (48 + 12) : F) = natF 60 := rfl
+    rw [r60, ← m136_natF_add 60 12]
+    have r72 : (natF (60 + 12) : F) = natF 72 := rfl
     rw [r72]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h12)).mpr
-    rw [← m137_natF_mul 12 6]
+    rw [← m136_natF_mul 12 6]
 
   have hRec := m137_single_hall_four_sample_blind_inductance_reconstruction L s hL1 hL2 hL3 hj1_ne_j2
   have hHid := m137_single_hall_inductance_free_hidden_current L s hL1 hL2 hL3 hj1_ne_j2
@@ -3647,26 +3489,11 @@ def m138_twoHeat31Neg {F : Type u} [OrderedField F]
 def m138_kappa123 {F : Type u} [OrderedField F] (B : m138_Cap3Bank F) : F :=
   (B.C1 * B.C3) / ((B.C1 + B.C2) * (B.C2 + B.C3))
 
-def m138_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
-  | 0 => 1
-  | Nat.succ k => x * m138_powF x k
-
-def m138_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m138_natF k + 1
-
-def m138_isEvenStep : Nat → Bool
-  | 0 => true
-  | Nat.succ k =>
-      match m138_isEvenStep k with
-      | true => false
-      | false => true
-
 def m138_unsignedSchedA {F : Type u} [OrderedField F]
     (B : m138_Cap3Bank F) : Nat → m138_Cap3State F → m138_Cap3State F
   | 0, s => m138_share12Pos B s
   | Nat.succ k, s =>
-      match m138_isEvenStep k with
+      match isEvenStep k with
       | true => m138_share23Pos B (m138_unsignedSchedA B k s)
       | false => m138_share12Pos B (m138_unsignedSchedA B k s)
 
@@ -3674,7 +3501,7 @@ def m138_unsignedSchedB {F : Type u} [OrderedField F]
     (B : m138_Cap3Bank F) : Nat → m138_Cap3State F → m138_Cap3State F
   | 0, s => m138_share23Pos B s
   | Nat.succ k, s =>
-      match m138_isEvenStep k with
+      match isEvenStep k with
       | true => m138_share12Pos B (m138_unsignedSchedB B k s)
       | false => m138_share23Pos B (m138_unsignedSchedB B k s)
 
@@ -3682,7 +3509,7 @@ def m138_mixedSchedA {F : Type u} [OrderedField F]
     (B : m138_Cap3Bank F) : Nat → m138_Cap3State F → m138_Cap3State F
   | 0, s => m138_share12Pos B s
   | Nat.succ k, s =>
-      match m138_isEvenStep k with
+      match isEvenStep k with
       | true => m138_share23Neg B (m138_mixedSchedA B k s)
       | false => m138_share12Pos B (m138_mixedSchedA B k s)
 
@@ -3690,7 +3517,7 @@ def m138_mixedSchedB {F : Type u} [OrderedField F]
     (B : m138_Cap3Bank F) : Nat → m138_Cap3State F → m138_Cap3State F
   | 0, s => m138_share23Neg B s
   | Nat.succ k, s =>
-      match m138_isEvenStep k with
+      match isEvenStep k with
       | true => m138_share12Pos B (m138_mixedSchedB B k s)
       | false => m138_share23Neg B (m138_mixedSchedB B k s)
 
@@ -3707,143 +3534,24 @@ def m138_frustTriangleIter {F : Type u} [OrderedField F]
 -- PRIVATE PURE-RW ALGEBRAIC HELPERS (0 AXIOMS)
 -- ============================================================================
 
-private theorem m138_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m138_natF (a + b) : F) = m138_natF a + m138_natF b
-  | 0 => by
-      have h0 : (m138_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m138_natF (a + Nat.succ b) : F) = m138_natF (a + b) + 1 := rfl
-      have hsb : (m138_natF (Nat.succ b) : F) = m138_natF b + 1 := rfl
-      rw [hs, hsb, m138_natF_add a b, add_assoc]
 
-private theorem m138_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m138_natF (a * b) : F) = m138_natF a * m138_natF b
-  | 0 => by
-      have h0 : (m138_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m138_natF (a * Nat.succ b) : F) = m138_natF (a * b + a) := rfl
-      have hsb : (m138_natF (Nat.succ b) : F) = m138_natF b + 1 := rfl
-      rw [hm, m138_natF_add (a * b) a, m138_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m138_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m138_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m138_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m138_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m138_sq_neg {F : Type u} [OrderedField F] (x : F) :
-    sq (-x) = sq x := by
-  dsimp only [sq]
-  exact neg_mul_neg x x
 
-private theorem m138_sq_zero {F : Type u} [OrderedField F] :
-    sq (0 : F) = 0 := by
-  dsimp only [sq]
-  exact mul_zero 0
 
-private theorem m138_neg_div {F : Type u} [OrderedField F] (a b : F) :
-    (-a) / b = -(a / b) := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-private theorem m138_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m138_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := by rw [mul_mul_mul_comm]
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
-private theorem m138_sq_div {F : Type u} [OrderedField F]
-    {b : F} (a : F) (hb : b ≠ 0) :
-    sq (a / b) = sq a / sq b := by
-  dsimp only [sq]
-  exact m138_div_mul_div a a hb hb
 
-private theorem m138_zero_div {F : Type u} [OrderedField F] (b : F) :
-    (0 : F) / b = 0 := by
-  rw [div_eq_mul_inv, zero_mul]
 
-private theorem m138_powF_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : ∀ (k : Nat), (0 : F) < m138_powF x k
-  | 0 => by
-      dsimp only [m138_powF]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k => by
-      dsimp only [m138_powF]
-      exact OrderedField.mul_pos hx (m138_powF_pos hx k)
 
-private theorem m138_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
-    c * a ≤ c * b := by
-  apply hyst_sub_nonneg_iff.mp
-  rw [← mul_sub]
-  exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-private theorem m138_lagrange_two_squares {F : Type u} [OrderedField F]
-    (A B x y : F) :
-    (A + B) * (A * sq x + B * sq y) = sq (A * x + B * y) + A * B * sq (x - y) := by
-  dsimp only [sq]
-  have hL : (A + B) * (A * (x * x) + B * (y * y)) =
-      (A * (A * (x * x)) + B * (B * (y * y))) + (A * (B * (y * y)) + B * (A * (x * x))) := by
-    rw [add_mul, mul_add, mul_add]
-    rw [add_comm (B * (A * (x * x))) (B * (B * (y * y)))]
-    rw [add_add_add_comm]
-  have h1 : (A * x + B * y) * (A * x + B * y) =
-      (A * (A * (x * x)) + B * (B * (y * y))) + ((A * B) * (x * y) + (A * B) * (x * y)) := by
-    rw [add_mul, mul_add, mul_add]
-    have hAA : (A * x) * (A * x) = A * (A * (x * x)) := by
-      rw [mul_mul_mul_comm, mul_assoc]
-    have hBB : (B * y) * (B * y) = B * (B * (y * y)) := by
-      rw [mul_mul_mul_comm, mul_assoc]
-    have hAB : (A * x) * (B * y) = (A * B) * (x * y) := by
-      rw [mul_mul_mul_comm]
-    have hBA : (B * y) * (A * x) = (A * B) * (x * y) := by
-      rw [mul_mul_mul_comm, mul_comm B A, mul_comm y x]
-    rw [hAA, hBB, hAB, hBA]
-    rw [add_comm ((A * B) * (x * y)) (B * (B * (y * y)))]
-    rw [add_add_add_comm]
-  have h2 : A * B * ((x - y) * (x - y)) =
-      (A * (B * (y * y)) + B * (A * (x * x))) - ((A * B) * (x * y) + (A * B) * (x * y)) := by
-    have hxy : (x - y) * (x - y) = (y * y + x * x) - (x * y + x * y) := by
-      rw [sub_mul, mul_sub, mul_sub, mul_comm y x]
-      rw [sub_eq_add_neg (x * x - x * y) _, sub_eq_add_neg (x * x) (x * y), sub_eq_add_neg (x * y) (y * y)]
-      rw [neg_add, neg_neg]
-      rw [add_assoc (x * x) (-(x * y)) (-(x * y) + y * y)]
-      rw [← add_assoc (-(x * y)) (-(x * y)) (y * y)]
-      rw [add_comm (-(x * y) + -(x * y)) (y * y)]
-      rw [← add_assoc (x * x) (y * y) (-(x * y) + -(x * y))]
-      rw [add_comm (x * x) (y * y), ← neg_add, ← sub_eq_add_neg]
-    rw [hxy, mul_sub, mul_add, mul_add]
-    have hByy : (A * B) * (y * y) = A * (B * (y * y)) := by rw [mul_assoc]
-    have hBxx : (A * B) * (x * x) = B * (A * (x * x)) := by
-      rw [mul_comm A B, mul_assoc]
-    rw [hByy, hBxx]
-  rw [hL, h1, h2]
-  have hCancel : ∀ (P Q R : F), (P + R) + (Q - R) = P + Q := by
-    intro P Q R
-    calc
-      (P + R) + (Q - R) = P + (R + (Q - R)) := by rw [add_assoc]
-      _ = P + ((Q - R) + R) := by rw [add_comm R (Q - R)]
-      _ = P + Q := by rw [sub_add_cancel]
-  rw [hCancel]
 
 private theorem m138_signed_lagrange_two_squares {F : Type u} [OrderedField F]
     (A B x y : F) :
     (A + B) * (A * sq x + B * sq y) = sq (A * x - B * y) + A * B * sq (x + y) := by
-  have h := m138_lagrange_two_squares A B x (-y)
-  rw [m138_sq_neg y] at h
+  have h := _root_.AxiomaticCircuits.shared_545_lagrange_two_squares A B x (-y)
+  rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg y] at h
   have h1 : A * x + B * (-y) = A * x - B * y := by
     rw [mul_neg, ← sub_eq_add_neg]
   have h2 : x - (-y) = x + y := by
@@ -3851,40 +3559,16 @@ private theorem m138_signed_lagrange_two_squares {F : Type u} [OrderedField F]
   rw [h1, h2] at h
   exact h
 
-private theorem m138_two_node_norm_energy_drop {F : Type u} [OrderedField F]
-    {A B : F} (x y : F) (hAB : A + B ≠ 0) :
-    (A * sq x + B * sq y) -
-      (A * sq ((A * x + B * y) / (A + B)) + B * sq ((A * x + B * y) / (A + B))) =
-      (A * B * sq (x - y)) / (A + B) := by
-  have hMerge : A * sq ((A * x + B * y) / (A + B)) + B * sq ((A * x + B * y) / (A + B)) =
-      sq (A * x + B * y) / (A + B) := by
-    rw [← add_mul, m138_sq_div (A * x + B * y) hAB]
-    apply (eq_div_iff_mul_eq hAB).mpr
-    dsimp only [sq]
-    have hSqNe : (A + B) * (A + B) ≠ 0 := mul_ne_zero hAB hAB
-    apply eq_of_mul_right_cancel hAB
-    calc
-      ((A + B) * ((A + B) * (((A * x + B * y) * (A * x + B * y)) / ((A + B) * (A + B))))) * (A + B)
-        = (A + B) * (((A + B) * (A + B)) *
-            (((A * x + B * y) * (A * x + B * y)) / ((A + B) * (A + B)))) := by
-            rw [mul_assoc (A + B) (A + B) _, mul_comm ((A + B) * _) (A + B), ← mul_assoc (A + B) (A + B) _]
-      _ = (A + B) * ((A * x + B * y) * (A * x + B * y)) := by
-            rw [mul_div_cancel_left _ hSqNe]
-      _ = ((A * x + B * y) * (A * x + B * y)) * (A + B) := by rw [mul_comm]
-  rw [hMerge]
-  apply (eq_div_iff_mul_eq hAB).mpr
-  rw [mul_sub, mul_div_cancel_left _ hAB, m138_lagrange_two_squares A B x y]
-  rw [add_comm (sq (A * x + B * y)) _, add_sub_cancel]
 
 private theorem m138_two_node_inv_energy_drop {F : Type u} [OrderedField F]
     {A B : F} (x y : F) (hAB : A + B ≠ 0) :
     (A * sq x + B * sq y) -
       (A * sq ((A * x - B * y) / (A + B)) + B * sq (-((A * x - B * y) / (A + B)))) =
       (A * B * sq (x + y)) / (A + B) := by
-  rw [m138_sq_neg]
+  rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg]
   have hMerge : A * sq ((A * x - B * y) / (A + B)) + B * sq ((A * x - B * y) / (A + B)) =
       sq (A * x - B * y) / (A + B) := by
-    rw [← add_mul, m138_sq_div (A * x - B * y) hAB]
+    rw [← add_mul, _root_.AxiomaticCircuits.shared_130_sq_div (A * x - B * y) hAB]
     apply (eq_div_iff_mul_eq hAB).mpr
     dsimp only [sq]
     have hSqNe : (A + B) * (A + B) ≠ 0 := mul_ne_zero hAB hAB
@@ -3988,7 +3672,7 @@ theorem m138_emergent_inverted_sharing_potentials {F : Type u} [OrderedField F]
   have hvb_eq1 : vb' = -((Ca * va - Cb * vb) / (Ca + Cb)) := by
     rw [hvb_neg, hva_eq]
   have hvb_eq2 : vb' = -(Ca * va - Cb * vb) / (Ca + Cb) := by
-    rw [m138_neg_div, hvb_eq1]
+    rw [_root_.AxiomaticCircuits.ord_neg_div, hvb_eq1]
   exact ⟨hva_eq, hvb_eq1, hvb_eq2⟩
 
 -- ============================================================================
@@ -4017,7 +3701,7 @@ theorem m138_signed_charge_invariance_and_scalar_charge_defect {F : Type u} [Ord
     rw [hScalarPost, div_eq_mul_inv, mul_assoc, mul_comm (inv (Ca + Cb)) _, ← mul_assoc, ← div_eq_mul_inv]
   have hScalarDefect : (Ca * va' + Cb * vb') - (Ca * va + Cb * vb) =
       -((2 * (Ca * Cb) * (va + vb)) / (Ca + Cb)) := by
-    rw [hScalarPostDiv, ← m138_neg_div]
+    rw [hScalarPostDiv, ← _root_.AxiomaticCircuits.ord_neg_div]
     apply (eq_div_iff_mul_eq hCab).mpr
     rw [mul_sub, mul_div_cancel_left _ hCab]
     have hL1 : (Ca - Cb) * (Ca * va - Cb * vb) =
@@ -4108,15 +3792,15 @@ theorem m138_equal_cap_same_polarity_complete_energy_annihilation {F : Type u} [
   have hCCne : C + C ≠ 0 := ne_of_gt hCCpos
   have hInvSameA : m138_invShareVa C C V0 V0 = 0 := by
     dsimp only [m138_invShareVa]
-    rw [sub_self, m138_zero_div]
+    rw [sub_self, _root_.AxiomaticCircuits.ord_zero_div]
   have hInvSameB : m138_invShareVb C C V0 V0 = 0 := by
     dsimp only [m138_invShareVb]
-    rw [sub_self, m138_zero_div, neg_zero]
+    rw [sub_self, _root_.AxiomaticCircuits.ord_zero_div, neg_zero]
   have hESameAfter :
       m138_twoPairE C C (m138_invShareVa C C V0 V0) (m138_invShareVb C C V0 V0) = 0 := by
     rw [hInvSameA, hInvSameB]
     dsimp only [m138_twoPairE]
-    rw [m138_sq_zero, mul_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, mul_zero, add_zero]
   have hESamePos : (0 : F) < m138_twoPairE C C V0 V0 := by
     dsimp only [m138_twoPairE]
     have hTermPos : (0 : F) < C * sq V0 := OrderedField.mul_pos hC (sq_pos_of_ne_zero hV0)
@@ -4136,19 +3820,19 @@ theorem m138_equal_cap_same_polarity_complete_energy_annihilation {F : Type u} [
     rw [mul_neg, sub_eq_add_neg, neg_neg, ← add_mul, mul_comm (C + C) V0, mul_div_cancel_right V0 hCCne]
   have hHeatOpp : m138_twoInvHeat C C V0 (-V0) = 0 := by
     dsimp only [m138_twoInvHeat]
-    rw [add_neg_cancel, m138_sq_zero, mul_zero, m138_zero_div]
+    rw [add_neg_cancel, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, mul_zero, _root_.AxiomaticCircuits.ord_zero_div]
   have hEOppSurvive :
       m138_twoPairE C C (m138_invShareVa C C V0 (-V0)) (m138_invShareVb C C V0 (-V0)) =
         m138_twoPairE C C V0 (-V0) := by
     rw [hInvOppA, hInvOppB]
   have hNormOpp : m138_normShareV C C V0 (-V0) = 0 := by
     dsimp only [m138_normShareV]
-    rw [mul_neg, add_neg_cancel, m138_zero_div]
+    rw [mul_neg, add_neg_cancel, _root_.AxiomaticCircuits.ord_zero_div]
   have hENormOppAfter :
       m138_twoPairE C C (m138_normShareV C C V0 (-V0)) (m138_normShareV C C V0 (-V0)) = 0 := by
     rw [hNormOpp]
     dsimp only [m138_twoPairE]
-    rw [m138_sq_zero, mul_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, mul_zero, add_zero]
   exact ⟨hInvSameA, hInvSameB, hESameAfter, hESamePos, hHeatSame,
          hInvOppA, hInvOppB, hHeatOpp, hEOppSurvive, hNormOpp, hENormOppAfter⟩
 
@@ -4172,7 +3856,7 @@ theorem m138_harary_gauge_intertwiner_isometry {F : Type u} [OrderedField F]
         rw [neg_neg]
   have hE : m138_cap3TwoE B (m138_gaugeFlip3 s) = m138_cap3TwoE B s := by
     dsimp only [m138_cap3TwoE, m138_gaugeFlip3]
-    rw [m138_sq_neg]
+    rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg]
   have hQ : m138_cap3UnsignedQ B (m138_gaugeFlip3 s) = m138_cap3SignedQ B s := by
     dsimp only [m138_cap3UnsignedQ, m138_cap3SignedQ, m138_gaugeFlip3]
     rw [mul_neg, ← sub_eq_add_neg]
@@ -4209,7 +3893,7 @@ private theorem m138_unsigned_pairwise_charge_and_heat {F : Type u} [OrderedFiel
       intro X Y Z
       rw [sub_eq_add_neg (X + Z) (Y + Z), neg_add, add_add_add_comm, add_neg_cancel, add_zero, ← sub_eq_add_neg]
     rw [hSubCancel]
-    exact m138_two_node_norm_energy_drop s.v1 s.v2 h12ne
+    exact m136_two_node_energy_drop s.v1 s.v2 h12ne
   have hE23 : m138_cap3TwoE B s - m138_cap3TwoE B (m138_share23Pos B s) = m138_twoHeat23Pos B s := by
     dsimp only [m138_cap3TwoE, m138_share23Pos, m138_twoHeat23Pos]
     have hSubL : ∀ (X U V : F), (X + U) - (X + V) = U - V := by
@@ -4218,7 +3902,7 @@ private theorem m138_unsigned_pairwise_charge_and_heat {F : Type u} [OrderedFiel
     rw [add_assoc (B.C1 * sq s.v1) (B.C2 * sq s.v2) (B.C3 * sq s.v3)]
     rw [add_assoc (B.C1 * sq s.v1) _ _]
     rw [hSubL]
-    exact m138_two_node_norm_energy_drop s.v2 s.v3 h23ne
+    exact m136_two_node_energy_drop s.v2 s.v3 h23ne
   exact ⟨hQ12, hQ23, hE12, hE23⟩
 
 private theorem m138_unsigned_merged_free_energy {F : Type u} [OrderedField F]
@@ -4235,7 +3919,7 @@ private theorem m138_unsigned_merged_free_energy {F : Type u} [OrderedField F]
     apply (eq_div_iff_mul_eq hTot).mpr
     rw [mul_sub, mul_div_cancel_left _ hTot]
     dsimp only [m138_cap3TotalC]
-    rw [m138_lagrange_two_squares (B.C1 + B.C2) B.C3 u v3]
+    rw [_root_.AxiomaticCircuits.shared_545_lagrange_two_squares (B.C1 + B.C2) B.C3 u v3]
     rw [add_comm (sq ((B.C1 + B.C2) * u + B.C3 * v3)) _, add_sub_cancel]
   have h2 : m138_cap3TwoUnsignedFreeE B { v1 := v1, v2 := w, v3 := w } =
       ((B.C1 * (B.C2 + B.C3)) * sq (v1 - w)) / m138_cap3TotalC B := by
@@ -4251,7 +3935,7 @@ private theorem m138_unsigned_merged_free_energy {F : Type u} [OrderedField F]
     rw [hTotRe]
     apply (eq_div_iff_mul_eq hTot2).mpr
     rw [mul_sub, mul_div_cancel_left _ hTot2]
-    rw [m138_lagrange_two_squares B.C1 (B.C2 + B.C3) v1 w]
+    rw [_root_.AxiomaticCircuits.shared_545_lagrange_two_squares B.C1 (B.C2 + B.C3) v1 w]
     rw [add_comm (sq (B.C1 * v1 + (B.C2 + B.C3) * w)) _, add_sub_cancel]
   exact ⟨h1, h2⟩
 
@@ -4283,9 +3967,9 @@ private theorem m138_unsigned_one_step_collapse {F : Type u} [OrderedField F]
   have hStep23 : m138_cap3TwoUnsignedFreeE B (m138_share23Pos B { v1 := u, v2 := u, v3 := v3 }) =
       m138_kappa123 B * m138_cap3TwoUnsignedFreeE B { v1 := u, v2 := u, v3 := v3 } := by
     dsimp only [m138_share23Pos]
-    rw [hFac1.2, hFac1.1, hGap23, m138_sq_div _ h23ne]
+    rw [hFac1.2, hFac1.1, hGap23, _root_.AxiomaticCircuits.shared_130_sq_div _ h23ne]
     dsimp only [m138_kappa123]
-    rw [m138_div_mul_div _ _ hDenNe hTotNe]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hDenNe hTotNe]
     have hNum : (B.C1 * (B.C2 + B.C3)) * (sq (B.C3 * (u - v3)) / sq (B.C2 + B.C3)) =
         ((B.C1 * B.C3) * (((B.C1 + B.C2) * B.C3) * sq (u - v3))) /
           ((B.C1 + B.C2) * (B.C2 + B.C3)) := by
@@ -4344,9 +4028,9 @@ private theorem m138_unsigned_one_step_collapse {F : Type u} [OrderedField F]
   have hStep12 : m138_cap3TwoUnsignedFreeE B (m138_share12Pos B { v1 := v1, v2 := w, v3 := w }) =
       m138_kappa123 B * m138_cap3TwoUnsignedFreeE B { v1 := v1, v2 := w, v3 := w } := by
     dsimp only [m138_share12Pos]
-    rw [hFac2.1, hFac2.2, hGap12, m138_sq_div _ h12ne]
+    rw [hFac2.1, hFac2.2, hGap12, _root_.AxiomaticCircuits.shared_130_sq_div _ h12ne]
     dsimp only [m138_kappa123]
-    rw [m138_div_mul_div _ _ hDenNe hTotNe]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hDenNe hTotNe]
     have hNum : ((B.C1 + B.C2) * B.C3) * (sq (B.C1 * (v1 - w)) / sq (B.C1 + B.C2)) =
         ((B.C1 * B.C3) * ((B.C1 * (B.C2 + B.C3)) * sq (v1 - w))) /
           ((B.C1 + B.C2) * (B.C2 + B.C3)) := by
@@ -4428,7 +4112,7 @@ private theorem m138_unsigned_sched_invariants {F : Type u} [OrderedField F]
     ∀ (k : Nat),
       m138_cap3UnsignedQ B (m138_unsignedSchedA B k s) = m138_cap3UnsignedQ B s ∧
       m138_cap3UnsignedQ B (m138_unsignedSchedB B k s) = m138_cap3UnsignedQ B s ∧
-      (match m138_isEvenStep k with
+      (match isEvenStep k with
        | true =>
            (m138_unsignedSchedA B k s).v1 = (m138_unsignedSchedA B k s).v2 ∧
            (m138_unsignedSchedB B k s).v2 = (m138_unsignedSchedB B k s).v3
@@ -4436,7 +4120,7 @@ private theorem m138_unsigned_sched_invariants {F : Type u} [OrderedField F]
            (m138_unsignedSchedA B k s).v2 = (m138_unsignedSchedA B k s).v3 ∧
            (m138_unsignedSchedB B k s).v1 = (m138_unsignedSchedB B k s).v2)
   | 0 => by
-      dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, m138_isEvenStep]
+      dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, isEvenStep]
       have h12ne : B.C1 + B.C2 ≠ 0 := ne_of_gt (add_pos hC1 hC2)
       have h23ne : B.C2 + B.C3 ≠ 0 := ne_of_gt (add_pos hC2 hC3)
       have hBase := m138_unsigned_pairwise_charge_and_heat B s h12ne h23ne
@@ -4445,8 +4129,8 @@ private theorem m138_unsigned_sched_invariants {F : Type u} [OrderedField F]
       have ih := m138_unsigned_sched_invariants B s hC1 hC2 hC3 k
       have h12ne : B.C1 + B.C2 ≠ 0 := ne_of_gt (add_pos hC1 hC2)
       have h23ne : B.C2 + B.C3 ≠ 0 := ne_of_gt (add_pos hC2 hC3)
-      dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, m138_isEvenStep]
-      cases m138_isEvenStep k with
+      dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, isEvenStep]
+      cases isEvenStep k with
       | true =>
           dsimp only
           have hCA := (m138_unsigned_pairwise_charge_and_heat B (m138_unsignedSchedA B k s) h12ne h23ne).2.1
@@ -4468,7 +4152,7 @@ private theorem m138_unsigned_energy_commutator {F : Type u} [OrderedField F]
     ∀ (k : Nat),
       m138_cap3TwoE B (m138_unsignedSchedA B k s) -
         m138_cap3TwoE B (m138_unsignedSchedB B k s) =
-        -(m138_powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Pos B s)) := by
+        -(powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Pos B s)) := by
   have h12ne : B.C1 + B.C2 ≠ 0 := ne_of_gt (add_pos hC1 hC2)
   have h23ne : B.C2 + B.C3 ≠ 0 := ne_of_gt (add_pos hC2 hC3)
   have hDiffFree : ∀ (k : Nat),
@@ -4493,7 +4177,7 @@ private theorem m138_unsigned_energy_commutator {F : Type u} [OrderedField F]
     intro k
     have hShape := (m138_unsigned_sched_invariants B s hC1 hC2 hC3 k).2.2
     dsimp only [m138_unsignedSchedA, m138_unsignedSchedB]
-    cases hk : m138_isEvenStep k with
+    cases hk : isEvenStep k with
     | true =>
         rw [hk] at hShape
         dsimp only at hShape ⊢
@@ -4555,12 +4239,12 @@ private theorem m138_unsigned_energy_commutator {F : Type u} [OrderedField F]
   have hFreeComm : ∀ (k : Nat),
       m138_cap3TwoUnsignedFreeE B (m138_unsignedSchedA B k s) -
         m138_cap3TwoUnsignedFreeE B (m138_unsignedSchedB B k s) =
-        -(m138_powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Pos B s)) := by
+        -(powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Pos B s)) := by
     intro k
     induction k with
     | zero =>
         rw [← hDiffFree 0]
-        dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, m138_powF]
+        dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, powF]
         rw [one_mul]
         have hJ := m138_unsigned_pairwise_charge_and_heat B s h12ne h23ne
         have hEA : m138_cap3TwoE B (m138_share12Pos B s) =
@@ -4590,7 +4274,7 @@ private theorem m138_unsigned_energy_commutator {F : Type u} [OrderedField F]
     | succ k ih =>
         have hStep := hFreeStep k
         rw [hStep.1, hStep.2, ← mul_sub, ih]
-        dsimp only [m138_powF]
+        dsimp only [powF]
         rw [mul_neg, mul_assoc]
   intro k
   rw [hDiffFree k, hFreeComm k]
@@ -4795,8 +4479,8 @@ private theorem m138_unsigned_braid_two_step_recurrence {F : Type u} [OrderedFie
       m138_cap3UnsignedQ B (m138_unsignedSchedB B k s) := by
     rw [hInv.1, hInv.2.1]
   have hShape := hInv.2.2
-  dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, m138_isEvenStep]
-  cases hk : m138_isEvenStep k with
+  dsimp only [m138_unsignedSchedA, m138_unsignedSchedB, isEvenStep]
+  cases hk : isEvenStep k with
   | true =>
       rw [hk] at hShape
       dsimp only at hShape ⊢
@@ -4899,7 +4583,7 @@ private theorem m138_mixed_sched_gauge_conjugacy {F : Type u} [OrderedField F]
   | Nat.succ k => by
       have ih := m138_mixed_sched_gauge_conjugacy B s k
       dsimp only [m138_mixedSchedA, m138_mixedSchedB, m138_unsignedSchedA, m138_unsignedSchedB]
-      cases m138_isEvenStep k with
+      cases isEvenStep k with
       | true =>
           dsimp only
           have hGA := (m138_harary_gauge_intertwiner_isometry B (m138_mixedSchedA B k s)).2.2.2.2.2.2.2
@@ -4979,7 +4663,7 @@ theorem m138_signed_tree_gauge_conservation_and_one_step_spectral_collapse
     have hExpAdd : ∀ (x a : F), sq (x + a) = (sq x + sq a) + 2 * a * x := by
       intro x a
       have h := hExpSub x (-a)
-      rw [sub_eq_add_neg x (-a), neg_neg, m138_sq_neg] at h
+      rw [sub_eq_add_neg x (-a), neg_neg, _root_.AxiomaticCircuits.shared_490_p06_sq_neg] at h
       rw [h, mul_neg, neg_mul, sub_eq_add_neg, neg_neg]
     have hQuad : (B.C1 * sq (s.v1 - Veq) + B.C2 * sq (s.v2 - Veq)) + B.C3 * sq (s.v3 + Veq) =
         (m138_cap3TwoE B s + m138_cap3TotalC B * sq Veq) - 2 * Veq * m138_cap3SignedQ B s := by
@@ -5028,7 +4712,7 @@ theorem m138_signed_tree_gauge_conservation_and_one_step_spectral_collapse
         sq (m138_cap3SignedQ B s) / m138_cap3TotalC B := by
       dsimp only [sq]
       rw [← mul_assoc (m138_cap3TotalC B) _ _, mul_div_cancel_left _ hTotNe]
-      exact m138_mul_div_assoc (m138_cap3SignedQ B s) (m138_cap3SignedQ B s) (m138_cap3TotalC B)
+      exact _root_.AxiomaticCircuits.ord_mul_div_assoc (m138_cap3SignedQ B s) (m138_cap3SignedQ B s) (m138_cap3TotalC B)
     have hTwoVQ : 2 * (m138_cap3SignedQ B s / m138_cap3TotalC B) * m138_cap3SignedQ B s =
         sq (m138_cap3SignedQ B s) / m138_cap3TotalC B + sq (m138_cap3SignedQ B s) / m138_cap3TotalC B := by
       show ((1 : F) + 1) * (m138_cap3SignedQ B s / m138_cap3TotalC B) * m138_cap3SignedQ B s = _
@@ -5036,7 +4720,7 @@ theorem m138_signed_tree_gauge_conservation_and_one_step_spectral_collapse
       have hHalf : (m138_cap3SignedQ B s / m138_cap3TotalC B) * m138_cap3SignedQ B s =
           sq (m138_cap3SignedQ B s) / m138_cap3TotalC B := by
         dsimp only [sq]
-        rw [mul_comm, m138_mul_div_assoc]
+        rw [mul_comm, _root_.AxiomaticCircuits.ord_mul_div_assoc]
       rw [hHalf]
     rw [hCV2, hTwoVQ]
     rw [sub_eq_add_neg (m138_cap3TwoE B s + _) _, neg_add, add_assoc (m138_cap3TwoE B s)]
@@ -5228,7 +4912,7 @@ theorem m138_frustrated_triangle_total_charge_extinction {F : Type u} [OrderedFi
                 exact False.elim (OrderedField.lt_irrefl 0 hpAll)
       exact ⟨hv1_zero, hv2_zero, hv3_zero⟩
     · intro hAllZ
-      rw [hAllZ.1, hAllZ.2.1, hAllZ.2.2, sub_self, add_zero, m138_sq_zero, add_zero, add_zero]
+      rw [hAllZ.1, hAllZ.2.1, hAllZ.2.2, sub_self, add_zero, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero, add_zero]
 
   have hEquilIff : (s.v1 = s.v2 ∧ s.v2 = s.v3 ∧ s.v3 = -s.v1) ↔
       (s.v1 = 0 ∧ s.v2 = 0 ∧ s.v3 = 0) := by
@@ -5238,7 +4922,7 @@ theorem m138_frustrated_triangle_total_charge_extinction {F : Type u} [OrderedFi
       have h23 : s.v2 - s.v3 = 0 := sub_eq_zero_iff.mpr hEq.2.1
       have h31 : s.v3 + s.v1 = 0 := by rw [hEq.2.2, neg_add_cancel]
       apply hZeroIff.mp
-      rw [h12, h23, h31, m138_sq_zero, add_zero, add_zero]
+      rw [h12, h23, h31, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero, add_zero]
     · intro hZ
       rw [hZ.1, hZ.2.1, hZ.2.2, neg_zero]
       exact ⟨rfl, rfl, rfl⟩
@@ -5293,7 +4977,7 @@ theorem m138_frustrated_triangle_total_charge_extinction {F : Type u} [OrderedFi
                     have hne31 : s.v3 + s.v1 ≠ 0 := by
                       intro heq31
                       have hSumZ : (sq (s.v1 - s.v2) + sq (s.v2 - s.v3)) + sq (s.v3 + s.v1) = 0 := by
-                        rw [heq12, heq23, heq31, m138_sq_zero, add_zero, add_zero]
+                        rw [heq12, heq23, heq31, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero, add_zero]
                       have hAllZ := hZeroIff.mp hSumZ
                       cases hNz with
                       | inl h1 => exact h1 hAllZ.1
@@ -5390,7 +5074,7 @@ private theorem m138_frustrated_triangle_one_cycle_bound {F : Type u} [OrderedFi
   have hScaled : (4 * 4) * ((sq s.v1 + sq s.v2 + sq s.v3) -
       2 * ((sq s3.v1 + sq s3.v2) + sq s3.v3)) =
       ((4 * 2) * sq D + 4 * sq S) + sq (S - 2 * s.v3) := by
-    rw [hs3_v1_clean, hs3_v2_clean, hs3_v3_clean, m138_sq_neg]
+    rw [hs3_v1_clean, hs3_v2_clean, hs3_v3_clean, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
     have hTwoSq3 : (sq ((2 * s.v3 - S) / (4 * 2)) + sq ((S + 2 * s.v3) / 4)) +
         sq ((2 * s.v3 - S) / (4 * 2)) =
         (sq ((2 * s.v3 - S) / (4 * 2)) + sq ((2 * s.v3 - S) / (4 * 2))) +
@@ -5401,26 +5085,26 @@ private theorem m138_frustrated_triangle_one_cycle_bound {F : Type u} [OrderedFi
     have hTermA : (4 * 4) * (2 * (sq ((2 * s.v3 - S) / (4 * 2)) + sq ((2 * s.v3 - S) / (4 * 2)))) =
         sq (S - 2 * s.v3) := by
       have hFlipSq : sq (2 * s.v3 - S) = sq (S - 2 * s.v3) := by
-        rw [← neg_sub S (2 * s.v3), m138_sq_neg]
+        rw [← neg_sub S (2 * s.v3), _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
       have hDouble : sq ((2 * s.v3 - S) / (4 * 2)) + sq ((2 * s.v3 - S) / (4 * 2)) =
           2 * sq ((2 * s.v3 - S) / (4 * 2)) := by
         show _ = ((1 : F) + 1) * _
         rw [add_mul, one_mul]
-      rw [hDouble, m138_sq_div _ h4x2_ne, hFlipSq]
+      rw [hDouble, _root_.AxiomaticCircuits.shared_130_sq_div _ h4x2_ne, hFlipSq]
       have h64 : sq ((4 : F) * 2) = (4 * 4) * (2 * 2) := by
         dsimp only [sq]
         rw [mul_mul_mul_comm]
       rw [h64, ← mul_assoc 2 2 _, ← mul_assoc (4 * 4) (2 * 2) _]
       exact mul_div_cancel_left _ (mul_ne_zero (ne_of_gt h16pos) (mul_ne_zero two_ne_zero two_ne_zero))
     have hTermB : ((4 : F) * 4) * (2 * sq ((S + 2 * s.v3) / 4)) = 2 * sq (S + 2 * s.v3) := by
-      rw [m138_sq_div _ four_ne_zero]
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div _ four_ne_zero]
       dsimp only [sq]
       rw [mul_comm (2 : F) _, ← mul_assoc ((4 : F) * 4) _ 2, mul_div_cancel_left _ (ne_of_gt h16pos), mul_comm]
     rw [mul_sub ((4 : F) * 4), mul_add (2 : F) _ (sq ((S + 2 * s.v3) / 4)),
         mul_add ((4 : F) * 4) (2 * _) (2 * _), hTermA, hTermB]
     have hPara : (2 : F) * (sq s.v1 + sq s.v2) = sq D + sq S := by
       dsimp only [D, S]
-      have hL1 := m138_lagrange_two_squares (1 : F) 1 s.v1 s.v2
+      have hL1 := _root_.AxiomaticCircuits.shared_545_lagrange_two_squares (1 : F) 1 s.v1 s.v2
       rw [one_mul, one_mul, one_mul, one_mul, one_mul, one_mul] at hL1
       show ((1 : F) + 1) * (sq s.v1 + sq s.v2) = _
       rw [hL1, add_comm]
@@ -5436,7 +5120,7 @@ private theorem m138_frustrated_triangle_one_cycle_bound {F : Type u} [OrderedFi
     rw [h16v12]
     have hPara2 : 4 * sq S + (4 * 4) * sq s.v3 =
         (sq (S - 2 * s.v3) + sq (S - 2 * s.v3)) + 2 * sq (S + 2 * s.v3) := by
-      have hL2 := m138_lagrange_two_squares (1 : F) 1 S (2 * s.v3)
+      have hL2 := _root_.AxiomaticCircuits.shared_545_lagrange_two_squares (1 : F) 1 S (2 * s.v3)
       rw [one_mul, one_mul, one_mul, one_mul, one_mul, one_mul] at hL2
       change (2 : F) * (sq S + sq (2 * s.v3)) = sq (S + 2 * s.v3) + sq (S - 2 * s.v3) at hL2
       have hMult2 : 2 * ((2 : F) * (sq S + sq (2 * s.v3))) =
@@ -5479,7 +5163,7 @@ private theorem m138_frustrated_triangle_one_cycle_bound {F : Type u} [OrderedFi
         (mul_nonneg (le_of_lt four_pos) (sq_nonneg S)))
       (sq_nonneg (S - 2 * s.v3))
   have hInv16 : (0 : F) ≤ inv (4 * 4) := le_of_lt (inv_pos h16pos)
-  have hMulInv := m138_mul_le_mul_of_nonneg_left
+  have hMulInv := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left
     (a := 0)
     (b := (4 * 4) * ((sq s.v1 + sq s.v2 + sq s.v3) - 2 * ((sq s3.v1 + sq s3.v2) + sq s3.v3)))
     (c := inv (4 * 4))
@@ -5495,27 +5179,27 @@ theorem m138_frustrated_triangle_geometric_energy_extinction {F : Type u} [Order
     let B : m138_Cap3Bank F := { C1 := C, C2 := C, C3 := C }
     2 * m138_cap3TwoE B (m138_frustTriangleStep B s) ≤ m138_cap3TwoE B s ∧
     ∀ (k : Nat),
-      m138_powF 2 k * m138_cap3TwoE B (m138_frustTriangleIter B k s) ≤ m138_cap3TwoE B s := by
+      powF 2 k * m138_cap3TwoE B (m138_frustTriangleIter B k s) ≤ m138_cap3TwoE B s := by
   let B : m138_Cap3Bank F := { C1 := C, C2 := C, C3 := C }
   have hOne := m138_frustrated_triangle_one_cycle_bound hC s
   have hAll : ∀ (k : Nat),
-      m138_powF 2 k * m138_cap3TwoE B (m138_frustTriangleIter B k s) ≤ m138_cap3TwoE B s := by
+      powF 2 k * m138_cap3TwoE B (m138_frustTriangleIter B k s) ≤ m138_cap3TwoE B s := by
     intro k
     induction k with
     | zero =>
-        dsimp only [m138_powF, m138_frustTriangleIter]
+        dsimp only [powF, m138_frustTriangleIter]
         rw [one_mul]
         exact le_refl _
     | succ k ih =>
-        dsimp only [m138_powF, m138_frustTriangleIter]
+        dsimp only [powF, m138_frustTriangleIter]
         have hStep := m138_frustrated_triangle_one_cycle_bound hC (m138_frustTriangleIter B k s)
-        have hPowNN : (0 : F) ≤ m138_powF 2 k := le_of_lt (m138_powF_pos two_pos k)
-        have hMul := m138_mul_le_mul_of_nonneg_left hStep hPowNN
-        have hCommPow : (2 * m138_powF 2 k) *
+        have hPowNN : (0 : F) ≤ powF 2 k := le_of_lt (m136_powF_pos two_pos k)
+        have hMul := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hStep hPowNN
+        have hCommPow : (2 * powF 2 k) *
             m138_cap3TwoE B (m138_frustTriangleStep B (m138_frustTriangleIter B k s)) =
-            m138_powF 2 k *
+            powF 2 k *
               (2 * m138_cap3TwoE B (m138_frustTriangleStep B (m138_frustTriangleIter B k s))) := by
-          rw [mul_comm 2 (m138_powF 2 k), mul_assoc]
+          rw [mul_comm 2 (powF 2 k), mul_assoc]
         rw [hCommPow]
         exact hyst_le_trans hMul ih
   exact ⟨hOne, hAll⟩
@@ -5528,7 +5212,7 @@ theorem m138_all_horizon_mixed_braid_greedy_dominance {F : Type u} [OrderedField
     (hC1 : (0 : F) < B.C1) (hC2 : (0 : F) < B.C2) (hC3 : (0 : F) < B.C3) :
     (∀ (k : Nat),
       m138_cap3TwoE B (m138_mixedSchedA B k s) - m138_cap3TwoE B (m138_mixedSchedB B k s) =
-        -(m138_powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Neg B s))) ∧
+        -(powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Neg B s))) ∧
     (m138_twoHeat12Pos B s < m138_twoHeat23Neg B s →
       ∀ (k : Nat),
         m138_cap3TwoE B (m138_mixedSchedB B k s) < m138_cap3TwoE B (m138_mixedSchedA B k s) ∧
@@ -5536,7 +5220,7 @@ theorem m138_all_horizon_mixed_braid_greedy_dominance {F : Type u} [OrderedField
           (m138_cap3TwoE B s - m138_cap3TwoE B (m138_mixedSchedB B k s))) := by
   have hComm : ∀ (k : Nat),
       m138_cap3TwoE B (m138_mixedSchedA B k s) - m138_cap3TwoE B (m138_mixedSchedB B k s) =
-        -(m138_powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Neg B s)) := by
+        -(powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Neg B s)) := by
     intro k
     have hConj := m138_mixed_sched_gauge_conjugacy B s k
     have hEA := (m138_harary_gauge_intertwiner_isometry B (m138_mixedSchedA B k s)).2.1
@@ -5552,11 +5236,11 @@ theorem m138_all_horizon_mixed_braid_greedy_dominance {F : Type u} [OrderedField
           (m138_cap3TwoE B s - m138_cap3TwoE B (m138_mixedSchedB B k s)) := by
     intro hGreedy k
     have hKapPos := (m138_unsigned_one_step_collapse B 0 0 0 0 hC1 hC2 hC3).2.2.1
-    have hPowPos : (0 : F) < m138_powF (m138_kappa123 B) k := m138_powF_pos hKapPos k
+    have hPowPos : (0 : F) < powF (m138_kappa123 B) k := m136_powF_pos hKapPos k
     have hHeatDiffPos : (0 : F) < m138_twoHeat23Neg B s - m138_twoHeat12Pos B s :=
       sub_pos_of_lt hGreedy
-    have hRhs : -(m138_powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Neg B s)) =
-        m138_powF (m138_kappa123 B) k * (m138_twoHeat23Neg B s - m138_twoHeat12Pos B s) := by
+    have hRhs : -(powF (m138_kappa123 B) k * (m138_twoHeat12Pos B s - m138_twoHeat23Neg B s)) =
+        powF (m138_kappa123 B) k * (m138_twoHeat23Neg B s - m138_twoHeat12Pos B s) := by
       rw [← mul_neg, neg_sub]
     have hEDiffPos : (0 : F) <
         m138_cap3TwoE B (m138_mixedSchedA B k s) - m138_cap3TwoE B (m138_mixedSchedB B k s) := by
@@ -5652,14 +5336,14 @@ theorem m138_mixed_artin_braid_anomaly {F : Type u} [OrderedField F]
       m138_cap3TwoE B (m138_share23Neg B (m138_share12Pos B (m138_share23Neg B s))) ↔
       m138_twoHeat12Pos B s = m138_twoHeat23Neg B s := by
     have hComm2 := (m138_all_horizon_mixed_braid_greedy_dominance B s hC1 hC2 hC3).1 2
-    dsimp only [m138_mixedSchedA, m138_mixedSchedB, m138_isEvenStep] at hComm2
+    dsimp only [m138_mixedSchedA, m138_mixedSchedB, isEvenStep] at hComm2
     have hKapPos := (m138_unsigned_one_step_collapse B 0 0 0 0 hC1 hC2 hC3).2.2.1
-    have hPowNe : m138_powF (m138_kappa123 B) 2 ≠ 0 := ne_of_gt (m138_powF_pos hKapPos 2)
+    have hPowNe : powF (m138_kappa123 B) 2 ≠ 0 := ne_of_gt (m136_powF_pos hKapPos 2)
     constructor
     · intro hEq
       have hZero := sub_eq_zero_iff.mpr hEq
       rw [hComm2] at hZero
-      have hProdZero : m138_powF (m138_kappa123 B) 2 *
+      have hProdZero : powF (m138_kappa123 B) 2 *
           (m138_twoHeat12Pos B s - m138_twoHeat23Neg B s) = 0 :=
         eq_zero_of_neg_eq_zero hZero
       have hDiffZero : m138_twoHeat12Pos B s - m138_twoHeat23Neg B s = 0 := by
@@ -5694,7 +5378,7 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
     i2 = 0 ∧
     v2 = -(((2 * Z0 - R) / (2 * Z0 + R)) * V0) ∧
     v2 * V0 < 0 ∧
-    C * sq V0 - C * sq v2 = ((m138_natF 8 * Z0 * R) / sq (2 * Z0 + R)) * (C * sq V0) ∧
+    C * sq V0 - C * sq v2 = ((natF 8 * Z0 * R) / sq (2 * Z0 + R)) * (C * sq V0) ∧
     m138_twoPairE C C (m138_invShareVa C C V0 V0) (m138_invShareVb C C V0 V0) < C * sq v2 ∧
     (R = 0 → v2 = -V0 ∧ C * sq v2 = C * sq V0) := by
   have hCne : C ≠ 0 := ne_of_gt hC
@@ -5727,7 +5411,7 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
   have hInd1_clean : Z0 * i1 = (V0 + v1) - R * i1 := by
     have hi1 := hInd1
     have hRhsHalf : (V0 + v1) / 2 - R * ((0 + i1) / 2) = ((V0 + v1) - R * i1) / 2 := by
-      rw [zero_add, m138_mul_div_assoc R i1 2]
+      rw [zero_add, _root_.AxiomaticCircuits.ord_mul_div_assoc R i1 2]
       rw [div_eq_mul_inv (V0 + v1) 2, div_eq_mul_inv (R * i1) 2, ← sub_mul, ← div_eq_mul_inv]
     rw [sub_zero, hRhsHalf, hDtHalf ((V0 + v1) - R * i1), hL] at hi1
     dsimp only [sq] at hi1
@@ -5776,7 +5460,7 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
   have hInd2_clean : Z0 * (i2 - i1) = (v1 + v2) - R * (i1 + i2) := by
     have hi2 := hInd2
     have hRhsHalf : (v1 + v2) / 2 - R * ((i1 + i2) / 2) = ((v1 + v2) - R * (i1 + i2)) / 2 := by
-      rw [m138_mul_div_assoc R (i1 + i2) 2]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc R (i1 + i2) 2]
       rw [div_eq_mul_inv (v1 + v2) 2, div_eq_mul_inv (R * (i1 + i2)) 2, ← sub_mul, ← div_eq_mul_inv]
     rw [hRhsHalf, hDtHalf ((v1 + v2) - R * (i1 + i2)), hL] at hi2
     dsimp only [sq] at hi2
@@ -5872,18 +5556,18 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
     exact hShifted
 
   have hEnergyBal : C * sq V0 - C * sq v2 =
-      ((m138_natF 8 * Z0 * R) / sq (2 * Z0 + R)) * (C * sq V0) := by
-    rw [hv2_formula, m138_sq_neg]
+      ((natF 8 * Z0 * R) / sq (2 * Z0 + R)) * (C * sq V0) := by
+    rw [hv2_formula, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
     have hSqProd : sq (((2 * Z0 - R) / (2 * Z0 + R)) * V0) =
         (sq (2 * Z0 - R) / sq (2 * Z0 + R)) * sq V0 := by
       dsimp only [sq]
       rw [mul_mul_mul_comm]
-      have hDivSq := m138_sq_div (2 * Z0 - R) hDenNe
+      have hDivSq := _root_.AxiomaticCircuits.shared_130_sq_div (2 * Z0 - R) hDenNe
       dsimp only [sq] at hDivSq
       rw [hDivSq]
     rw [hSqProd]
     have hSqDenNe : sq (2 * Z0 + R) ≠ 0 := mul_ne_zero hDenNe hDenNe
-    have hDiffSq : sq (2 * Z0 + R) - sq (2 * Z0 - R) = m138_natF 8 * Z0 * R := by
+    have hDiffSq : sq (2 * Z0 + R) - sq (2 * Z0 - R) = natF 8 * Z0 * R := by
       let A := 2 * Z0
       dsimp only [sq]
       have hDiff4 : (A + R) * (A + R) - (A - R) * (A - R) = (2 + 2) * (A * R) := by
@@ -5903,7 +5587,7 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
         rw [add_mul ((1 : F) + 1) (1 + 1) (A * R), add_mul (1 : F) 1 (A * R), one_mul]
       rw [hDiff4]
       dsimp only [A]
-      have h8eq : (m138_natF 8 : F) = (2 + 2) * 2 := by
+      have h8eq : (natF 8 : F) = (2 + 2) * 2 := by
         show (((((((0 + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1 = ((1 + 1) + (1 + 1)) * (1 + 1)
         rw [zero_add, mul_add (((1 : F) + 1) + (1 + 1)) 1 1, mul_one]
         rw [← add_assoc (((1 : F) + 1) + (1 + 1)) (1 + 1) (1 + 1)]
@@ -5916,9 +5600,9 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
         = (1 - sq (2 * Z0 - R) / sq (2 * Z0 + R)) * (C * sq V0) := by
             rw [sub_mul 1 _ (C * sq V0), one_mul]
             rw [← mul_assoc _ C (sq V0), mul_comm _ C, mul_assoc C _ (sq V0)]
-      _ = ((m138_natF 8 * Z0 * R) / sq (2 * Z0 + R)) * (C * sq V0) := by
+      _ = ((natF 8 * Z0 * R) / sq (2 * Z0 + R)) * (C * sq V0) := by
             have hFrac : 1 - sq (2 * Z0 - R) / sq (2 * Z0 + R) =
-                (m138_natF 8 * Z0 * R) / sq (2 * Z0 + R) := by
+                (natF 8 * Z0 * R) / sq (2 * Z0 + R) := by
               apply (eq_div_iff_mul_eq hSqDenNe).mpr
               rw [mul_sub, mul_one, mul_div_cancel_left _ hSqDenNe, hDiffSq]
             rw [hFrac]
@@ -5941,7 +5625,7 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
         exact mul_inv_cancel (ne_of_gt h2Z0pos)
       rw [hDivSelf, one_mul]
     have hE_0 : C * sq v2 = C * sq V0 := by
-      rw [hv2_0, m138_sq_neg]
+      rw [hv2_0, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
     exact ⟨hv2_0, hE_0⟩
 
   exact ⟨hi2_zero, hv2_formula, hv2V0_neg, hEnergyBal, hDom, hLossless⟩
@@ -5951,23 +5635,23 @@ theorem m138_inductive_resonant_flip_vs_resistive_hbridge_efficiency_dominance
 -- ============================================================================
 theorem m138_rational_signed_braid_master_witness {F : Type u} [OrderedField F] :
     let B : m138_Cap3Bank F :=
-      { C1 := m138_natF 4, C2 := m138_natF 2, C3 := m138_natF 6 }
+      { C1 := natF 4, C2 := natF 2, C3 := natF 6 }
     let s : m138_Cap3State F :=
-      { v1 := m138_natF 42 / m138_natF 10,
-        v2 := m138_natF 35 / m138_natF 10,
-        v3 := m138_natF 25 / m138_natF 10 }
+      { v1 := natF 42 / natF 10,
+        v2 := natF 35 / natF 10,
+        v3 := natF 25 / natF 10 }
     let B_tri : m138_Cap3Bank F :=
-      { C1 := m138_natF 4, C2 := m138_natF 4, C3 := m138_natF 4 }
+      { C1 := natF 4, C2 := natF 4, C3 := natF 4 }
     let s_tri : m138_Cap3State F :=
-      { v1 := m138_natF 4, v2 := m138_natF 4, v3 := m138_natF 4 }
+      { v1 := natF 4, v2 := natF 4, v3 := natF 4 }
     -- (1) Equal-cap 4 mF at (+4 V, +4 V) annihilates 100% of energy, while (+4 V, -4 V) loses 0
-    m138_twoPairE (m138_natF 4 : F) (m138_natF 4)
-      (m138_invShareVa (m138_natF 4) (m138_natF 4) (m138_natF 4) (m138_natF 4))
-      (m138_invShareVb (m138_natF 4) (m138_natF 4) (m138_natF 4) (m138_natF 4)) = 0 ∧
-    m138_twoInvHeat (m138_natF 4 : F) (m138_natF 4) (m138_natF 4) (-(m138_natF 4)) = 0 ∧
+    m138_twoPairE (natF 4 : F) (natF 4)
+      (m138_invShareVa (natF 4) (natF 4) (natF 4) (natF 4))
+      (m138_invShareVb (natF 4) (natF 4) (natF 4) (natF 4)) = 0 ∧
+    m138_twoInvHeat (natF 4 : F) (natF 4) (natF 4) (-(natF 4)) = 0 ∧
     -- (2) 3-cap signed tree (4, 2, 6) mF contracts at exact kappa = 1/2 to V_eq = 88/120 = 11/15 V
-    m138_kappa123 B = m138_natF 1 / m138_natF 2 ∧
-    m138_cap3SignedEquilV B s = m138_natF 11 / m138_natF 15 ∧
+    m138_kappa123 B = natF 1 / natF 2 ∧
+    m138_cap3SignedEquilV B s = natF 11 / natF 15 ∧
     -- (3) All-horizon mixed greedy dominance: S12+ (heat ~ 0.7^2) strictly beats S23- (heat ~ 6.0^2)
     (∀ k : Nat, m138_cap3TwoE B (m138_mixedSchedB B k s) < m138_cap3TwoE B (m138_mixedSchedA B k s)) ∧
     -- (4) Frustrated equal-cap triangle (4, 4, 4) mF at (+4, +4, +4) V has strictly positive heat
@@ -5975,152 +5659,152 @@ theorem m138_rational_signed_braid_master_witness {F : Type u} [OrderedField F] 
     (0 : F) < (m138_twoHeat12Pos B_tri s_tri + m138_twoHeat23Pos B_tri s_tri) +
       m138_twoHeat31Neg B_tri s_tri ∧
     (∀ k : Nat,
-      m138_powF 2 k * m138_cap3TwoE B_tri (m138_frustTriangleIter B_tri k s_tri) ≤
+      powF 2 k * m138_cap3TwoE B_tri (m138_frustTriangleIter B_tri k s_tri) ≤
         m138_cap3TwoE B_tri s_tri) := by
   let B : m138_Cap3Bank F :=
-    { C1 := m138_natF 4, C2 := m138_natF 2, C3 := m138_natF 6 }
+    { C1 := natF 4, C2 := natF 2, C3 := natF 6 }
   let s : m138_Cap3State F :=
-    { v1 := m138_natF 42 / m138_natF 10,
-      v2 := m138_natF 35 / m138_natF 10,
-      v3 := m138_natF 25 / m138_natF 10 }
+    { v1 := natF 42 / natF 10,
+      v2 := natF 35 / natF 10,
+      v3 := natF 25 / natF 10 }
   let B_tri : m138_Cap3Bank F :=
-    { C1 := m138_natF 4, C2 := m138_natF 4, C3 := m138_natF 4 }
+    { C1 := natF 4, C2 := natF 4, C3 := natF 4 }
   let s_tri : m138_Cap3State F :=
-    { v1 := m138_natF 4, v2 := m138_natF 4, v3 := m138_natF 4 }
+    { v1 := natF 4, v2 := natF 4, v3 := natF 4 }
 
-  have hC1 : (0 : F) < m138_natF 4 := m138_natF_succ_pos 3
-  have hC2 : (0 : F) < m138_natF 2 := m138_natF_succ_pos 1
-  have hC3 : (0 : F) < m138_natF 6 := m138_natF_succ_pos 5
-  have h7 : (0 : F) < m138_natF 7 := m138_natF_succ_pos 6
-  have h8 : (0 : F) < m138_natF 8 := m138_natF_succ_pos 7
-  have h10 : (0 : F) < m138_natF 10 := m138_natF_succ_pos 9
-  have h12 : (0 : F) < m138_natF 12 := m138_natF_succ_pos 11
-  have h15 : (0 : F) < m138_natF 15 := m138_natF_succ_pos 14
-  have h48 : (0 : F) < m138_natF 48 := m138_natF_succ_pos 47
+  have hC1 : (0 : F) < natF 4 := m136_natF_succ_pos 3
+  have hC2 : (0 : F) < natF 2 := m136_natF_succ_pos 1
+  have hC3 : (0 : F) < natF 6 := m136_natF_succ_pos 5
+  have h7 : (0 : F) < natF 7 := m136_natF_succ_pos 6
+  have h8 : (0 : F) < natF 8 := m136_natF_succ_pos 7
+  have h10 : (0 : F) < natF 10 := m136_natF_succ_pos 9
+  have h12 : (0 : F) < natF 12 := m136_natF_succ_pos 11
+  have h15 : (0 : F) < natF 15 := m136_natF_succ_pos 14
+  have h48 : (0 : F) < natF 48 := m136_natF_succ_pos 47
 
   have hAnn := m138_equal_cap_same_polarity_complete_energy_annihilation hC1 (ne_of_gt hC1)
 
-  have h4p2 : (m138_natF 4 : F) + m138_natF 2 = m138_natF 6 := Eq.symm (m138_natF_add 4 2)
-  have h2p6 : (m138_natF 2 : F) + m138_natF 6 = m138_natF 8 := Eq.symm (m138_natF_add 2 6)
-  have h6p6 : (m138_natF 6 : F) + m138_natF 6 = m138_natF 12 := Eq.symm (m138_natF_add 6 6)
+  have h4p2 : (natF 4 : F) + natF 2 = natF 6 := Eq.symm (m136_natF_add 4 2)
+  have h2p6 : (natF 2 : F) + natF 6 = natF 8 := Eq.symm (m136_natF_add 2 6)
+  have h6p6 : (natF 6 : F) + natF 6 = natF 12 := Eq.symm (m136_natF_add 6 6)
 
-  have hKapHalf : m138_kappa123 B = m138_natF 1 / m138_natF 2 := by
+  have hKapHalf : m138_kappa123 B = natF 1 / natF 2 := by
     dsimp only [B, m138_kappa123]
-    rw [h4p2, h2p6, ← m138_natF_mul 4 6, ← m138_natF_mul 6 8]
-    have r24 : (m138_natF (4 * 6) : F) = m138_natF 24 := rfl
-    have r48 : (m138_natF (6 * 8) : F) = m138_natF 48 := rfl
+    rw [h4p2, h2p6, ← m136_natF_mul 4 6, ← m136_natF_mul 6 8]
+    have r24 : (natF (4 * 6) : F) = natF 24 := rfl
+    have r48 : (natF (6 * 8) : F) = natF 48 := rfl
     rw [r24, r48]
     apply (eq_div_iff_mul_eq (ne_of_gt hC2)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h48)
     calc
-      (m138_natF 2 * (m138_natF 24 / m138_natF 48)) * m138_natF 48
-        = m138_natF 2 * ((m138_natF 24 / m138_natF 48) * m138_natF 48) := by rw [mul_assoc]
-      _ = m138_natF 2 * m138_natF 24 := by rw [div_mul_cancel _ (ne_of_gt h48)]
-      _ = m138_natF 1 * m138_natF 48 := by rw [← m138_natF_mul 2 24, ← m138_natF_mul 1 48]
+      (natF 2 * (natF 24 / natF 48)) * natF 48
+        = natF 2 * ((natF 24 / natF 48) * natF 48) := by rw [mul_assoc]
+      _ = natF 2 * natF 24 := by rw [div_mul_cancel _ (ne_of_gt h48)]
+      _ = natF 1 * natF 48 := by rw [← m136_natF_mul 2 24, ← m136_natF_mul 1 48]
 
-  have hVeq : m138_cap3SignedEquilV B s = m138_natF 11 / m138_natF 15 := by
+  have hVeq : m138_cap3SignedEquilV B s = natF 11 / natF 15 := by
     dsimp only [B, s, m138_cap3SignedEquilV, m138_cap3SignedQ, m138_cap3TotalC]
     rw [h4p2, h6p6]
-    rw [m138_mul_div_assoc (m138_natF 4) (m138_natF 42) (m138_natF 10)]
-    rw [m138_mul_div_assoc (m138_natF 2) (m138_natF 35) (m138_natF 10)]
-    rw [m138_mul_div_assoc (m138_natF 6) (m138_natF 25) (m138_natF 10)]
-    rw [← m138_natF_mul 4 42, ← m138_natF_mul 2 35, ← m138_natF_mul 6 25]
-    rw [div_eq_mul_inv (m138_natF (4 * 42)) (m138_natF 10)]
-    rw [div_eq_mul_inv (m138_natF (2 * 35)) (m138_natF 10)]
-    rw [div_eq_mul_inv (m138_natF (6 * 25)) (m138_natF 10)]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (natF 4) (natF 42) (natF 10)]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (natF 2) (natF 35) (natF 10)]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (natF 6) (natF 25) (natF 10)]
+    rw [← m136_natF_mul 4 42, ← m136_natF_mul 2 35, ← m136_natF_mul 6 25]
+    rw [div_eq_mul_inv (natF (4 * 42)) (natF 10)]
+    rw [div_eq_mul_inv (natF (2 * 35)) (natF 10)]
+    rw [div_eq_mul_inv (natF (6 * 25)) (natF 10)]
     rw [← add_mul, ← sub_mul, ← div_eq_mul_inv]
-    have hNum88 : (m138_natF (4 * 42) : F) + m138_natF (2 * 35) - m138_natF (6 * 25) = m138_natF 88 := by
-      have hAdd238 : (m138_natF (4 * 42) : F) + m138_natF (2 * 35) = m138_natF 238 :=
-        Eq.symm (m138_natF_add 168 70)
-      have hSplit : (m138_natF 238 : F) = m138_natF 150 + m138_natF 88 :=
-        m138_natF_add 150 88
-      have h150 : (m138_natF (6 * 25) : F) = m138_natF 150 := rfl
-      rw [hAdd238, h150, hSplit, add_comm (m138_natF 150) (m138_natF 88), add_sub_cancel]
+    have hNum88 : (natF (4 * 42) : F) + natF (2 * 35) - natF (6 * 25) = natF 88 := by
+      have hAdd238 : (natF (4 * 42) : F) + natF (2 * 35) = natF 238 :=
+        Eq.symm (m136_natF_add 168 70)
+      have hSplit : (natF 238 : F) = natF 150 + natF 88 :=
+        m136_natF_add 150 88
+      have h150 : (natF (6 * 25) : F) = natF 150 := rfl
+      rw [hAdd238, h150, hSplit, add_comm (natF 150) (natF 88), add_sub_cancel]
     rw [hNum88]
     apply (eq_div_iff_mul_eq (ne_of_gt h15)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h12)
     apply eq_of_mul_right_cancel (ne_of_gt h10)
     calc
-      ((m138_natF 15 * ((m138_natF 88 / m138_natF 10) / m138_natF 12)) * m138_natF 12) * m138_natF 10
-        = m138_natF 15 * ((((m138_natF 88 / m138_natF 10) / m138_natF 12) * m138_natF 12) * m138_natF 10) := by
-            rw [mul_assoc (m138_natF 15) _ (m138_natF 12), mul_assoc (m138_natF 15) _ (m138_natF 10)]
-      _ = m138_natF 15 * m138_natF 88 := by
+      ((natF 15 * ((natF 88 / natF 10) / natF 12)) * natF 12) * natF 10
+        = natF 15 * ((((natF 88 / natF 10) / natF 12) * natF 12) * natF 10) := by
+            rw [mul_assoc (natF 15) _ (natF 12), mul_assoc (natF 15) _ (natF 10)]
+      _ = natF 15 * natF 88 := by
             rw [div_mul_cancel _ (ne_of_gt h12), div_mul_cancel _ (ne_of_gt h10)]
-      _ = (m138_natF 11 * m138_natF 12) * m138_natF 10 := by
-            rw [← m138_natF_mul 15 88, ← m138_natF_mul 11 12, ← m138_natF_mul (11 * 12) 10]
+      _ = (natF 11 * natF 12) * natF 10 := by
+            rw [← m136_natF_mul 15 88, ← m136_natF_mul 11 12, ← m136_natF_mul (11 * 12) 10]
 
-  have hDiff12 : (m138_natF 42 : F) / m138_natF 10 - m138_natF 35 / m138_natF 10 =
-      m138_natF 7 / m138_natF 10 := by
+  have hDiff12 : (natF 42 : F) / natF 10 - natF 35 / natF 10 =
+      natF 7 / natF 10 := by
     rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
-    have hAdd : (m138_natF 42 : F) = m138_natF 35 + m138_natF 7 := m138_natF_add 35 7
-    rw [hAdd, add_comm (m138_natF 35) (m138_natF 7), add_sub_cancel]
+    have hAdd : (natF 42 : F) = natF 35 + natF 7 := m136_natF_add 35 7
+    rw [hAdd, add_comm (natF 35) (natF 7), add_sub_cancel]
 
-  have hSum23 : (m138_natF 35 : F) / m138_natF 10 + m138_natF 25 / m138_natF 10 =
-      m138_natF 60 / m138_natF 10 := by
+  have hSum23 : (natF 35 : F) / natF 10 + natF 25 / natF 10 =
+      natF 60 / natF 10 := by
     rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
-    rw [← m138_natF_add 35 25]
+    rw [← m136_natF_add 35 25]
 
   have hHeatLt : m138_twoHeat12Pos B s < m138_twoHeat23Neg B s := by
     dsimp only [B, s, m138_twoHeat12Pos, m138_twoHeat23Neg]
     rw [h4p2, h2p6, hDiff12, hSum23]
-    have h7lt60 : (m138_natF 7 : F) < m138_natF 60 := by
-      have hSplit : (m138_natF 60 : F) = m138_natF 7 + m138_natF 53 := m138_natF_add 7 53
+    have h7lt60 : (natF 7 : F) < natF 60 := by
+      have hSplit : (natF 60 : F) = natF 7 + natF 53 := m136_natF_add 7 53
       rw [hSplit]
       apply lt_of_sub_pos
-      rw [add_comm (m138_natF 7) (m138_natF 53), add_sub_cancel]
-      exact m138_natF_succ_pos 52
-    have h7divPos : (0 : F) < m138_natF 7 / m138_natF 10 := div_pos h7 h10
-    have h7lt60div : (m138_natF 7 : F) / m138_natF 10 < m138_natF 60 / m138_natF 10 := by
+      rw [add_comm (natF 7) (natF 53), add_sub_cancel]
+      exact m136_natF_succ_pos 52
+    have h7divPos : (0 : F) < natF 7 / natF 10 := div_pos h7 h10
+    have h7lt60div : (natF 7 : F) / natF 10 < natF 60 / natF 10 := by
       rw [div_eq_mul_inv, div_eq_mul_inv]
       exact mul_lt_mul_of_pos_right h7lt60 (inv_pos h10)
-    have h60divPos : (0 : F) < m138_natF 60 / m138_natF 10 :=
+    have h60divPos : (0 : F) < natF 60 / natF 10 :=
       OrderedField.lt_trans h7divPos h7lt60div
-    have hSqLt : sq ((m138_natF 7 : F) / m138_natF 10) < sq (m138_natF 60 / m138_natF 10) := by
+    have hSqLt : sq ((natF 7 : F) / natF 10) < sq (natF 60 / natF 10) := by
       dsimp only [sq]
       exact OrderedField.lt_trans
         (mul_lt_mul_of_pos_right h7lt60div h7divPos)
         (mul_lt_mul_of_pos_left h7lt60div h60divPos)
-    have hCapLt : ((m138_natF 4 : F) * m138_natF 2) / m138_natF 6 <
-        (m138_natF 2 * m138_natF 6) / m138_natF 8 := by
-      rw [← m138_natF_mul 4 2, ← m138_natF_mul 2 6]
-      have r8 : (m138_natF (4 * 2) : F) = m138_natF 8 := rfl
-      have r12 : (m138_natF (2 * 6) : F) = m138_natF 12 := rfl
+    have hCapLt : ((natF 4 : F) * natF 2) / natF 6 <
+        (natF 2 * natF 6) / natF 8 := by
+      rw [← m136_natF_mul 4 2, ← m136_natF_mul 2 6]
+      have r8 : (natF (4 * 2) : F) = natF 8 := rfl
+      have r12 : (natF (2 * 6) : F) = natF 12 := rfl
       rw [r8, r12]
-      have hCross : (m138_natF 8 : F) * m138_natF 8 < m138_natF 12 * m138_natF 6 := by
-        rw [← m138_natF_mul 8 8, ← m138_natF_mul 12 6]
-        have r64 : (m138_natF (8 * 8) : F) = m138_natF 64 := rfl
-        have r72 : (m138_natF (12 * 6) : F) = m138_natF 72 := rfl
+      have hCross : (natF 8 : F) * natF 8 < natF 12 * natF 6 := by
+        rw [← m136_natF_mul 8 8, ← m136_natF_mul 12 6]
+        have r64 : (natF (8 * 8) : F) = natF 64 := rfl
+        have r72 : (natF (12 * 6) : F) = natF 72 := rfl
         rw [r64, r72]
-        have hSplit : (m138_natF 72 : F) = m138_natF 64 + m138_natF 8 := m138_natF_add 64 8
+        have hSplit : (natF 72 : F) = natF 64 + natF 8 := m136_natF_add 64 8
         rw [hSplit]
         apply lt_of_sub_pos
-        rw [add_comm (m138_natF 64) (m138_natF 8), add_sub_cancel]
+        rw [add_comm (natF 64) (natF 8), add_sub_cancel]
         exact h8
       have hStep1 := mul_lt_mul_of_pos_right hCross (inv_pos (OrderedField.mul_pos hC3 h8))
-      have hL1 : ((m138_natF 8 : F) * m138_natF 8) * inv (m138_natF 6 * m138_natF 8) =
-          m138_natF 8 / m138_natF 6 := by
+      have hL1 : ((natF 8 : F) * natF 8) * inv (natF 6 * natF 8) =
+          natF 8 / natF 6 := by
         rw [← div_eq_mul_inv]
         apply (eq_div_iff_mul_eq (ne_of_gt hC3)).mpr
         apply eq_of_mul_right_cancel (ne_of_gt h8)
         calc
-          (m138_natF 6 * ((m138_natF 8 * m138_natF 8) / (m138_natF 6 * m138_natF 8))) * m138_natF 8
-            = (m138_natF 6 * m138_natF 8) *
-                ((m138_natF 8 * m138_natF 8) / (m138_natF 6 * m138_natF 8)) := by
-                rw [mul_comm _ (m138_natF 8), ← mul_assoc (m138_natF 8) (m138_natF 6) _,
-                    mul_comm (m138_natF 8) (m138_natF 6)]
-          _ = m138_natF 8 * m138_natF 8 := by
+          (natF 6 * ((natF 8 * natF 8) / (natF 6 * natF 8))) * natF 8
+            = (natF 6 * natF 8) *
+                ((natF 8 * natF 8) / (natF 6 * natF 8)) := by
+                rw [mul_comm _ (natF 8), ← mul_assoc (natF 8) (natF 6) _,
+                    mul_comm (natF 8) (natF 6)]
+          _ = natF 8 * natF 8 := by
                 rw [mul_div_cancel_left _ (mul_ne_zero (ne_of_gt hC3) (ne_of_gt h8))]
-      have hR1 : ((m138_natF 12 : F) * m138_natF 6) * inv (m138_natF 6 * m138_natF 8) =
-          m138_natF 12 / m138_natF 8 := by
+      have hR1 : ((natF 12 : F) * natF 6) * inv (natF 6 * natF 8) =
+          natF 12 / natF 8 := by
         rw [← div_eq_mul_inv]
         apply (eq_div_iff_mul_eq (ne_of_gt h8)).mpr
         apply eq_of_mul_right_cancel (ne_of_gt hC3)
         calc
-          (m138_natF 8 * ((m138_natF 12 * m138_natF 6) / (m138_natF 6 * m138_natF 8))) * m138_natF 6
-            = (m138_natF 6 * m138_natF 8) *
-                ((m138_natF 12 * m138_natF 6) / (m138_natF 6 * m138_natF 8)) := by
-                rw [mul_comm _ (m138_natF 6), ← mul_assoc (m138_natF 6) (m138_natF 8) _]
-          _ = m138_natF 12 * m138_natF 6 := by
+          (natF 8 * ((natF 12 * natF 6) / (natF 6 * natF 8))) * natF 6
+            = (natF 6 * natF 8) *
+                ((natF 12 * natF 6) / (natF 6 * natF 8)) := by
+                rw [mul_comm _ (natF 6), ← mul_assoc (natF 6) (natF 8) _]
+          _ = natF 12 * natF 6 := by
                 rw [mul_div_cancel_left _ (mul_ne_zero (ne_of_gt hC3) (ne_of_gt h8))]
       rw [hL1, hR1] at hStep1
       exact hStep1
@@ -6128,8 +5812,8 @@ theorem m138_rational_signed_braid_master_witness {F : Type u} [OrderedField F] 
       intro A Q D
       rw [div_eq_mul_inv (A * Q) D, div_eq_mul_inv A D, mul_assoc A Q (inv D)]
       rw [mul_comm Q (inv D), ← mul_assoc]
-    rw [hShift (m138_natF 4 * m138_natF 2) _ (m138_natF 6)]
-    rw [hShift (m138_natF 2 * m138_natF 6) _ (m138_natF 8)]
+    rw [hShift (natF 4 * natF 2) _ (natF 6)]
+    rw [hShift (natF 2 * natF 6) _ (natF 8)]
     exact OrderedField.lt_trans
       (mul_lt_mul_of_pos_right hCapLt (OrderedField.mul_pos h7divPos h7divPos))
       (mul_lt_mul_of_pos_left hSqLt (div_pos (OrderedField.mul_pos hC2 hC3) h8))
@@ -6269,101 +5953,39 @@ def m139_threeTapAffineEst {F : Type u} [OrderedField F]
 def m139_geomCondNumber {F : Type u} [OrderedField F] (rho : F) : F :=
   (rho - 1) / (rho + 1)
 
-/-- Constructive natural-number embedding into `OrderedField F` (zero `OfNat` instances). -/
-def m139_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m139_natF k + 1
-
 -- ============================================================================
 -- PRIVATE CONSTRUCTIVE ALGEBRAIC & ORDER HELPERS (ZERO AXIOMS)
 -- ============================================================================
 
-private theorem m139_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m139_natF (a + b) : F) = m139_natF a + m139_natF b
-  | 0 => by
-      have h0 : (m139_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m139_natF (a + Nat.succ b) : F) = m139_natF (a + b) + 1 := rfl
-      have hsb : (m139_natF (Nat.succ b) : F) = m139_natF b + 1 := rfl
-      rw [hs, hsb, m139_natF_add a b, add_assoc]
 
-private theorem m139_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m139_natF (a * b) : F) = m139_natF a * m139_natF b
-  | 0 => by
-      have h0 : (m139_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m139_natF (a * Nat.succ b) : F) = m139_natF (a * b + a) := rfl
-      have hsb : (m139_natF (Nat.succ b) : F) = m139_natF b + 1 := rfl
-      rw [hm, m139_natF_add (a * b) a, m139_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m139_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m139_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m139_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m139_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m139_div_eq_of_mul_eq {F : Type u} [OrderedField F]
-    {a b c : F} (hb : b ≠ 0) (h : b * c = a) : a / b = c :=
-  ((eq_div_iff_mul_eq hb).mpr h).symm
 
-private theorem m139_mul_div_cancel_left_num {F : Type u} [OrderedField F]
-    {k : F} (x : F) (hk : k ≠ 0) : (k * x) / k = x := by
-  rw [mul_comm k x]
-  exact mul_div_cancel_right x hk
 
-private theorem m139_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m139_div_mul_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    (a / b) * c = (a * c) / b := by
-  rw [mul_comm (a / b) c, m139_mul_div_assoc, mul_comm c a]
 
-private theorem m139_div_ne_zero {F : Type u} [OrderedField F]
-    {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
-  intro h0
-  apply ha
-  calc
-    a = (a / b) * b := (div_mul_cancel a hb).symm
-    _ = 0 * b := by rw [h0]
-    _ = 0 := zero_mul b
 
-private theorem m139_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := mul_mul_mul_comm b d (a / b) (c / d)
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
 private theorem m139_div_same_denom {F : Type u} [OrderedField F]
     {c d : F} (a : F) (hc : c ≠ 0) (hd : d ≠ 0) :
     (a / d) / (c / d) = a / c := by
-  have hcd : c / d ≠ 0 := m139_div_ne_zero hc hd
-  apply m139_div_eq_of_mul_eq hcd
+  have hcd : c / d ≠ 0 := _root_.AxiomaticCircuits.shared_255_div_ne_zero hc hd
+  apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq hcd
   calc
     (c / d) * (a / c)
-      = (c * a) / (d * c) := m139_div_mul_div c a hd hc
+      = (c * a) / (d * c) := _root_.AxiomaticCircuits.shared_805_div_mul_div c a hd hc
     _ = (c * a) / (c * d) := by rw [mul_comm d c]
     _ = a / d := by
-        apply m139_div_eq_of_mul_eq (mul_ne_zero hc hd)
+        apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq (mul_ne_zero hc hd)
         calc
           (c * d) * (a / d)
             = c * (d * (a / d)) := mul_assoc c d (a / d)
           _ = c * a := by rw [mul_div_cancel_left a hd]
 
-private theorem m139_mul_div_mul_left {F : Type u} [OrderedField F]
+theorem shared_901_mul_div_mul_left {F : Type u} [OrderedField F]
     {k b : F} (a : F) (hk : k ≠ 0) (hb : b ≠ 0) :
     (k * a) / (k * b) = a / b := by
-  apply m139_div_eq_of_mul_eq (mul_ne_zero hk hb)
+  apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq (mul_ne_zero hk hb)
   calc
     (k * b) * (a / b)
       = k * (b * (a / b)) := mul_assoc k b (a / b)
@@ -6384,12 +6006,8 @@ private theorem m139_add_div_scalar {F : Type u} [OrderedField F]
     {d : F} (a b c : F) (hd : d ≠ 0) :
     a * (b / d) + c = (a * b + c * d) / d := by
   apply (eq_div_iff_mul_eq hd).mpr
-  rw [mul_add, m139_mul_div_assoc a b d, mul_div_cancel_left (a * b) hd, mul_comm d c]
+  rw [mul_add, _root_.AxiomaticCircuits.ord_mul_div_assoc a b d, mul_div_cancel_left (a * b) hd, mul_comm d c]
 
-private theorem m139_sub_ne_zero_of_ne {F : Type u} [OrderedField F]
-    {a b : F} (h : a ≠ b) : a - b ≠ 0 := by
-  intro h0
-  exact h (sub_eq_zero_iff.mp h0)
 
 -- ============================================================================
 -- THEOREM 1: EMERGENT LOADED-CABLE PROJECTIVE MÖBIUS TRANSFER FROM RAW KCL
@@ -6491,7 +6109,7 @@ theorem m139_emergent_loaded_cable_mobius_transfer {F : Type u} [OrderedField F]
 
   have hvb_eq : v_b = (S.V_exc * (m139_alpha S * x + m139_beta S)) /
       (m139_mobiusC S * x + m139_mobiusD S) := by
-    rw [hvb_ix, hix_eq, m139_mul_div_assoc, mul_comm (m139_alpha S * x + m139_beta S) S.V_exc]
+    rw [hvb_ix, hix_eq, _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_comm (m139_alpha S * x + m139_beta S) S.V_exc]
 
   have hy_eq : y = (m139_mobiusA S * x + m139_mobiusB S) /
       (m139_mobiusC S * x + m139_mobiusD S) := by
@@ -6578,7 +6196,7 @@ theorem m139_emergent_remote_open_circuit_asymptote {F : Type u} [OrderedField F
     (eq_div_iff_mul_eq hCne).mpr hCu
 
   have hvb_eq : v_b = (S.V_exc * m139_alpha S) / m139_mobiusC S := by
-    rw [hvb_u, hu_eq, m139_mul_div_assoc, mul_comm (m139_alpha S) S.V_exc]
+    rw [hvb_u, hu_eq, _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_comm (m139_alpha S) S.V_exc]
 
   have hy_eq : y_open = m139_mobiusA S / m139_mobiusC S := by
     rw [hADC, hvb_eq, m139_add_div_scalar S.A_adc _ S.V_off hCne]
@@ -6804,8 +6422,8 @@ private theorem m139_general_mobius_cross_ratio_invariance {F : Type u} [Ordered
   have hDiff_01 : y R0 - y R1 = ((a * d - b * c) * (R0 - R1)) / ((c * R0 + d) * (c * R1 + d)) :=
     m139_mobius_difference_factorization a b c d R0 R1 hP0 hP1
   rw [hDiff_x1, hDiff_02, hDiff_x2, hDiff_01]
-  rw [m139_div_mul_div _ _ (mul_ne_zero hPx hP1) (mul_ne_zero hP0 hP2)]
-  rw [m139_div_mul_div _ _ (mul_ne_zero hPx hP2) (mul_ne_zero hP0 hP1)]
+  rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hPx hP1) (mul_ne_zero hP0 hP2)]
+  rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hPx hP2) (mul_ne_zero hP0 hP1)]
   have hDenPerm : ((c * Rx + d) * (c * R2 + d)) * ((c * R0 + d) * (c * R1 + d)) =
       ((c * Rx + d) * (c * R1 + d)) * ((c * R0 + d) * (c * R2 + d)) := by
     rw [mul_mul_mul_comm (c * Rx + d) (c * R2 + d) (c * R0 + d) (c * R1 + d)]
@@ -6814,7 +6432,7 @@ private theorem m139_general_mobius_cross_ratio_invariance {F : Type u} [Ordered
   rw [hDenPerm]
   have hD2 : (a * d - b * c) * (a * d - b * c) ≠ 0 := mul_ne_zero hDet hDet
   have hRDenNe : (Rx - R2) * (R0 - R1) ≠ 0 :=
-    mul_ne_zero (m139_sub_ne_zero_of_ne hx2) (m139_sub_ne_zero_of_ne h01)
+    mul_ne_zero (_root_.AxiomaticCircuits.shared_m25_sub_ne_zero_of_ne hx2) (_root_.AxiomaticCircuits.shared_m25_sub_ne_zero_of_ne h01)
   have hNumReorder1 : ((a * d - b * c) * (Rx - R1)) * ((a * d - b * c) * (R0 - R2)) =
       ((a * d - b * c) * (a * d - b * c)) * ((Rx - R1) * (R0 - R2)) :=
     mul_mul_mul_comm _ _ _ _
@@ -6825,7 +6443,7 @@ private theorem m139_general_mobius_cross_ratio_invariance {F : Type u} [Ordered
   have hCommonDenNe : ((c * Rx + d) * (c * R1 + d)) * ((c * R0 + d) * (c * R2 + d)) ≠ 0 :=
     mul_ne_zero (mul_ne_zero hPx hP1) (mul_ne_zero hP0 hP2)
   rw [m139_div_same_denom _ (mul_ne_zero hD2 hRDenNe) hCommonDenNe]
-  exact m139_mul_div_mul_left ((Rx - R1) * (R0 - R2)) hD2 hRDenNe
+  exact _root_.AxiomaticCircuits.shared_901_mul_div_mul_left ((Rx - R1) * (R0 - R2)) hD2 hRDenNe
 
 /-- **Theorem 6 (`m139_emergent_four_tap_cross_ratio_universal_invariance`)**:
     For ANY non-zero excitation `V_exc ≠ 0` (positive DC or negative/chopped AC), ANY non-zero
@@ -6946,14 +6564,14 @@ theorem m139_short_open_ref_three_calibration_simplification {F : Type u} [Order
   have hOpenDenNe : (y_inf - y_x) * (y_ref - y_0) ≠ 0 := by
     rw [hyinf_x, hyref_0]
     exact mul_ne_zero
-      (m139_div_ne_zero hDet (mul_ne_zero hCne hPx))
-      (m139_div_ne_zero (mul_ne_zero hDet hRref) (mul_ne_zero hPref hP0))
+      (_root_.AxiomaticCircuits.shared_255_div_ne_zero hDet (mul_ne_zero hCne hPx))
+      (_root_.AxiomaticCircuits.shared_255_div_ne_zero (mul_ne_zero hDet hRref) (mul_ne_zero hPref hP0))
 
   have hOpenRatio : ((y_x - y_0) * (y_inf - y_ref)) / ((y_inf - y_x) * (y_ref - y_0)) =
       Rx / R_ref := by
     rw [hyx_0, hyinf_ref, hyinf_x, hyref_0]
-    rw [m139_div_mul_div _ _ (mul_ne_zero hPx hP0) (mul_ne_zero hCne hPref)]
-    rw [m139_div_mul_div _ _ (mul_ne_zero hCne hPx) (mul_ne_zero hPref hP0)]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hPx hP0) (mul_ne_zero hCne hPref)]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hCne hPx) (mul_ne_zero hPref hP0)]
     have hDenEq :
         (m139_mobiusC S * (m139_mobiusC S * Rx + m139_mobiusD S)) *
           ((m139_mobiusC S * R_ref + m139_mobiusD S) * (m139_mobiusC S * 0 + m139_mobiusD S)) =
@@ -6977,10 +6595,10 @@ theorem m139_short_open_ref_three_calibration_simplification {F : Type u} [Order
       mul_ne_zero hDet hDet
     rw [mul_comm (_ * Rx) _, ← mul_assoc _ _ Rx, ← mul_assoc _ _ R_ref]
     rw [m139_div_same_denom _ (mul_ne_zero hD2 hRref) hCommonDen]
-    exact m139_mul_div_mul_left Rx hD2 hRref
+    exact _root_.AxiomaticCircuits.shared_901_mul_div_mul_left Rx hD2 hRref
 
   have hOpenRx : (R_ref * ((y_x - y_0) * (y_inf - y_ref))) / ((y_inf - y_x) * (y_ref - y_0)) = Rx := by
-    rw [← m139_mul_div_assoc R_ref _ _, hOpenRatio, mul_div_cancel_left Rx hRref]
+    rw [← _root_.AxiomaticCircuits.ord_mul_div_assoc R_ref _ _, hOpenRatio, mul_div_cancel_left Rx hRref]
 
   have h2RsubR : 2 * R_ref - R_ref = R_ref := by
     have hTwo : (2 : F) = 1 + 1 := rfl
@@ -7011,7 +6629,7 @@ theorem m139_short_open_ref_three_calibration_simplification {F : Type u} [Order
         ((m139_mobiusC S * (2 * R_ref) + m139_mobiusD S) *
           (m139_mobiusC S * R_ref + m139_mobiusD S))) := by
     rw [hyx_0, hy2_ref]
-    rw [m139_div_mul_div _ _ (mul_ne_zero hPx hP0) (mul_ne_zero hP2 hPref)]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hPx hP0) (mul_ne_zero hP2 hPref)]
     rw [mul_mul_mul_comm _ Rx _ R_ref, mul_comm Rx R_ref, ← mul_assoc (_ * _) R_ref Rx]
 
   have hTermB : (y_2 - y_x) * (y_ref - y_0) =
@@ -7022,7 +6640,7 @@ theorem m139_short_open_ref_three_calibration_simplification {F : Type u} [Order
         ((m139_mobiusC S * (2 * R_ref) + m139_mobiusD S) *
           (m139_mobiusC S * R_ref + m139_mobiusD S))) := by
     rw [hy2_x, hyref_0]
-    rw [m139_div_mul_div _ _ (mul_ne_zero hP2 hPx) (mul_ne_zero hPref hP0)]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hP2 hPx) (mul_ne_zero hPref hP0)]
     have hDenSwap :
         ((m139_mobiusC S * (2 * R_ref) + m139_mobiusD S) *
           (m139_mobiusC S * Rx + m139_mobiusD S)) *
@@ -7057,14 +6675,14 @@ theorem m139_short_open_ref_three_calibration_simplification {F : Type u} [Order
 
   have hFinDenNe : (y_x - y_0) * (y_2 - y_ref) + (y_2 - y_x) * (y_ref - y_0) ≠ 0 := by
     rw [hSumTerms]
-    exact m139_div_ne_zero (mul_ne_zero hD2R h2Rne) hQdenNe
+    exact _root_.AxiomaticCircuits.shared_255_div_ne_zero (mul_ne_zero hD2R h2Rne) hQdenNe
 
   have hFinRx : ((2 * R_ref) * ((y_x - y_0) * (y_2 - y_ref))) /
       ((y_x - y_0) * (y_2 - y_ref) + (y_2 - y_x) * (y_ref - y_0)) = Rx := by
-    rw [hSumTerms, hTermA, m139_mul_div_assoc (2 * R_ref) _ _]
+    rw [hSumTerms, hTermA, _root_.AxiomaticCircuits.ord_mul_div_assoc (2 * R_ref) _ _]
     rw [← mul_assoc (2 * R_ref) _ Rx, mul_comm (2 * R_ref) _]
     rw [m139_div_same_denom _ (mul_ne_zero hD2R h2Rne) hQdenNe]
-    exact m139_mul_div_cancel_left_num Rx (mul_ne_zero hD2R h2Rne)
+    exact _root_.AxiomaticCircuits.shared_583_mul_div_cancel_left_num Rx (mul_ne_zero hD2R h2Rne)
 
   exact ⟨hOpenDenNe, hOpenRx, hFinDenNe, hFinRx⟩
 
@@ -7137,7 +6755,7 @@ theorem m139_blind_rx_closed_form_inversion {F : Type u} [OrderedField F]
         ((m139_mobiusC S * R0 + m139_mobiusD S) * (m139_mobiusC S * R2 + m139_mobiusD S))) := by
     show (y_x - y_1) * (y_0 - y_2) = _
     rw [hyx_1, hy0_2]
-    rw [m139_div_mul_div _ _ (mul_ne_zero hPx hP1) (mul_ne_zero hP0 hP2)]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hPx hP1) (mul_ne_zero hP0 hP2)]
     rw [mul_mul_mul_comm _ (Rx - R1) _ (R0 - R2)]
 
   have hW2 : W2 =
@@ -7148,7 +6766,7 @@ theorem m139_blind_rx_closed_form_inversion {F : Type u} [OrderedField F]
         ((m139_mobiusC S * R0 + m139_mobiusD S) * (m139_mobiusC S * R2 + m139_mobiusD S))) := by
     show (y_x - y_2) * (y_0 - y_1) = _
     rw [hyx_2, hy0_1]
-    rw [m139_div_mul_div _ _ (mul_ne_zero hPx hP2) (mul_ne_zero hP0 hP1)]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hPx hP2) (mul_ne_zero hP0 hP1)]
     have hDenPerm :
         ((m139_mobiusC S * Rx + m139_mobiusD S) * (m139_mobiusC S * R2 + m139_mobiusD S)) *
           ((m139_mobiusC S * R0 + m139_mobiusD S) * (m139_mobiusC S * R1 + m139_mobiusD S)) =
@@ -7172,8 +6790,8 @@ theorem m139_blind_rx_closed_form_inversion {F : Type u} [OrderedField F]
         ((R0 - R1) * (R0 - R2))) * (R1 - R2)) ≠ 0 :=
     mul_ne_zero
       (mul_ne_zero (mul_ne_zero hDet hDet)
-        (mul_ne_zero (m139_sub_ne_zero_of_ne h01) (m139_sub_ne_zero_of_ne h02)))
-      (m139_sub_ne_zero_of_ne h12)
+        (mul_ne_zero (_root_.AxiomaticCircuits.shared_m25_sub_ne_zero_of_ne h01) (_root_.AxiomaticCircuits.shared_m25_sub_ne_zero_of_ne h02)))
+      (_root_.AxiomaticCircuits.shared_m25_sub_ne_zero_of_ne h12)
 
   have hDenExact : W2 * (R0 - R2) - W1 * (R0 - R1) =
       ((((m139_mobiusA S * m139_mobiusD S - m139_mobiusB S * m139_mobiusC S) *
@@ -7181,7 +6799,7 @@ theorem m139_blind_rx_closed_form_inversion {F : Type u} [OrderedField F]
         ((R0 - R1) * (R0 - R2))) * (R1 - R2)) /
       (((m139_mobiusC S * Rx + m139_mobiusD S) * (m139_mobiusC S * R1 + m139_mobiusD S)) *
         ((m139_mobiusC S * R0 + m139_mobiusD S) * (m139_mobiusC S * R2 + m139_mobiusD S))) := by
-    rw [hW2, hW1, m139_div_mul_assoc, m139_div_mul_assoc]
+    rw [hW2, hW1, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div]
     rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
     have hT2 : ∀ (D2 : F), (D2 * ((Rx - R2) * (R0 - R1))) * (R0 - R2) =
         (D2 * ((R0 - R1) * (R0 - R2))) * (Rx - R2) := by
@@ -7203,7 +6821,7 @@ theorem m139_blind_rx_closed_form_inversion {F : Type u} [OrderedField F]
 
   have hDenNe : W2 * (R0 - R2) - W1 * (R0 - R1) ≠ 0 := by
     rw [hDenExact]
-    exact m139_div_ne_zero hKvandNe hQne
+    exact _root_.AxiomaticCircuits.shared_255_div_ne_zero hKvandNe hQne
 
   have hNumExact : R1 * (W2 * (R0 - R2)) - R2 * (W1 * (R0 - R1)) =
       (((((m139_mobiusA S * m139_mobiusD S - m139_mobiusB S * m139_mobiusC S) *
@@ -7211,8 +6829,8 @@ theorem m139_blind_rx_closed_form_inversion {F : Type u} [OrderedField F]
          ((R0 - R1) * (R0 - R2))) * (R1 - R2)) * Rx) /
       (((m139_mobiusC S * Rx + m139_mobiusD S) * (m139_mobiusC S * R1 + m139_mobiusD S)) *
         ((m139_mobiusC S * R0 + m139_mobiusD S) * (m139_mobiusC S * R2 + m139_mobiusD S))) := by
-    rw [hW2, hW1, m139_div_mul_assoc, m139_div_mul_assoc]
-    rw [m139_mul_div_assoc R1 _ _, m139_mul_div_assoc R2 _ _]
+    rw [hW2, hW1, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc R1 _ _, _root_.AxiomaticCircuits.ord_mul_div_assoc R2 _ _]
     rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
     have hN2 : ∀ (D2 : F), R1 * ((D2 * ((Rx - R2) * (R0 - R1))) * (R0 - R2)) =
         (D2 * ((R0 - R1) * (R0 - R2))) * (R1 * (Rx - R2)) := by
@@ -7244,7 +6862,7 @@ theorem m139_blind_rx_closed_form_inversion {F : Type u} [OrderedField F]
       (W2 * (R0 - R2) - W1 * (R0 - R1)) = Rx
     rw [hNumExact, hDenExact]
     rw [m139_div_same_denom _ hKvandNe hQne]
-    exact m139_mul_div_cancel_left_num Rx hKvandNe
+    exact _root_.AxiomaticCircuits.shared_583_mul_div_cancel_left_num Rx hKvandNe
 
   exact ⟨hDenNe, hRec⟩
 
@@ -7319,14 +6937,14 @@ theorem m139_naive_two_wire_divider_lead_and_supply_error {F : Type u} [OrderedF
       ((R_top * V_exc) * (Rx + (Rl1 + Rl2))) /
         (V_exc_nom * R_top - (V_exc - V_exc_nom) * (Rx + (Rl1 + Rl2))) := by
     unfold m139_naiveTwoWireEst
-    rw [hNaiveDen, hy_simple, m139_mul_div_assoc R_top _ ((R_top + (Rl1 + Rl2)) + Rx)]
+    rw [hNaiveDen, hy_simple, _root_.AxiomaticCircuits.ord_mul_div_assoc R_top _ ((R_top + (Rl1 + Rl2)) + Rx)]
     rw [m139_div_same_denom _ (mul_ne_zero hAnom hDenNe) hLoopNe]
     have hN : R_top * ((A_nom * V_exc) * (Rx + (Rl1 + Rl2))) =
         A_nom * ((R_top * V_exc) * (Rx + (Rl1 + Rl2))) := by
       rw [← mul_assoc R_top (A_nom * V_exc) _, ← mul_assoc R_top A_nom V_exc]
       rw [mul_comm R_top A_nom, mul_assoc A_nom R_top V_exc, mul_assoc A_nom (R_top * V_exc) _]
     rw [hN]
-    exact m139_mul_div_mul_left _ hAnom hDenNe
+    exact _root_.AxiomaticCircuits.shared_901_mul_div_mul_left _ hAnom hDenNe
 
   have hMainErr : m139_naiveTwoWireEst R_top V_exc_nom A_nom y_x - Rx =
       ((V_exc_nom * R_top) * (Rl1 + Rl2) +
@@ -7372,7 +6990,7 @@ theorem m139_naive_two_wire_divider_lead_and_supply_error {F : Type u} [OrderedF
       m139_naiveTwoWireEst R_top V_exc_nom A_nom y_x - Rx = Rl1 + Rl2 := by
     intro hVeq
     rw [hMainErr, hVeq, sub_self, zero_mul, zero_mul, add_zero, sub_zero]
-    exact m139_mul_div_cancel_left_num (Rl1 + Rl2) (mul_ne_zero hVnom hRtop)
+    exact _root_.AxiomaticCircuits.shared_583_mul_div_cancel_left_num (Rl1 + Rl2) (mul_ne_zero hVnom hRtop)
 
   exact ⟨hMainErr, hLeadOnly⟩
 
@@ -7428,7 +7046,7 @@ theorem m139_three_wire_wheatstone_asymmetric_lead_residual {F : Type u} [Ordere
     rw [add_add_add_comm Rl1 Rl2 (-Rl2) (-Rl2), add_neg_cancel, add_zero, ← sub_eq_add_neg]
   have h3wNe : m139_threeWireMatchedEst R_top V_exc_nom A_nom Rl2 y_x - Rx ≠ 0 := by
     rw [h3w]
-    exact m139_sub_ne_zero_of_ne hAsym
+    exact _root_.AxiomaticCircuits.shared_m25_sub_ne_zero_of_ne hAsym
   have hC1 : m139_mobiusC S = 1 := by
     show 1 + (R_top + (Rl1 + Rl2)) * 0 = 1
     rw [mul_zero, add_zero]
@@ -7494,7 +7112,7 @@ theorem m139_three_tap_affine_insufficiency_under_shunt_loading {F : Type u} [Or
   have hAffExact : m139_threeTapAffineEst R1 R2 (y_aff Rx) (y_aff R1) (y_aff R2) = Rx := by
     unfold m139_threeTapAffineEst
     rw [hAffDiff Rx R1, hAffDiff R2 R1]
-    rw [m139_mul_div_mul_left (Rx - R1) hK hR2subR1]
+    rw [_root_.AxiomaticCircuits.shared_901_mul_div_mul_left (Rx - R1) hK hR2subR1]
     rw [mul_div_cancel_left (Rx - R1) hR2subR1]
     rw [add_comm R1 (Rx - R1), sub_add_cancel]
 
@@ -7527,11 +7145,11 @@ theorem m139_three_tap_affine_insufficiency_under_shunt_loading {F : Type u} [Or
         ((R2 - R1) * (m139_mobiusC S * Rx + m139_mobiusD S)) := by
     have hy21Ne : y_2 - y_1 ≠ 0 := by
       rw [hy2_1]
-      exact m139_div_ne_zero (mul_ne_zero hDetNe hR2subR1) (mul_ne_zero hP2 hP1)
-    apply m139_div_eq_of_mul_eq hy21Ne
+      exact _root_.AxiomaticCircuits.shared_255_div_ne_zero (mul_ne_zero hDetNe hR2subR1) (mul_ne_zero hP2 hP1)
+    apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq hy21Ne
     rw [hyx_1, hy2_1]
-    rw [m139_div_mul_div _ _ (mul_ne_zero hP2 hP1) (mul_ne_zero hR2subR1 hPx)]
-    apply m139_div_eq_of_mul_eq (mul_ne_zero (mul_ne_zero hP2 hP1) (mul_ne_zero hR2subR1 hPx))
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (mul_ne_zero hP2 hP1) (mul_ne_zero hR2subR1 hPx)]
+    apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq (mul_ne_zero (mul_ne_zero hP2 hP1) (mul_ne_zero hR2subR1 hPx))
     calc
       (((m139_mobiusC S * R2 + m139_mobiusD S) * (m139_mobiusC S * R1 + m139_mobiusD S)) *
         ((R2 - R1) * (m139_mobiusC S * Rx + m139_mobiusD S))) *
@@ -7672,13 +7290,13 @@ theorem m139_geometric_tap_spacing_condition_number_identity {F : Type u} [Order
       rw [← mul_assoc ((R_c * (rho - 1)) / rho) rho R_c]
       rw [div_mul_cancel (R_c * (rho - 1)) hRhoNe]
     have hDenProd : (R_c * (rho - 1)) * (R_c / rho) = ((R_c * (rho - 1)) * R_c) / rho :=
-      m139_mul_div_assoc (R_c * (rho - 1)) R_c rho
+      _root_.AxiomaticCircuits.ord_mul_div_assoc (R_c * (rho - 1)) R_c rho
     rw [hNumProd, hDenProd]
     have hCoreNe : (R_c * (rho - 1)) * R_c ≠ 0 :=
       mul_ne_zero (mul_ne_zero hRcNe hRhoSub1Ne) hRcNe
     have hDenCRNe : ((R_c * (rho - 1)) * R_c) / rho ≠ 0 :=
-      m139_div_ne_zero hCoreNe hRhoNe
-    apply m139_div_eq_of_mul_eq hDenCRNe
+      _root_.AxiomaticCircuits.shared_255_div_ne_zero hCoreNe hRhoNe
+    apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq hDenCRNe
     rw [mul_neg, div_mul_cancel _ hRhoNe]
 
   have hCondPos : (0 : F) < m139_geomCondNumber rho := by
@@ -7728,7 +7346,7 @@ theorem m139_geometric_tap_spacing_condition_number_identity {F : Type u} [Order
     have hNegDenNe : -(((rho + 1) + eps) * R_c) ≠ 0 := by
       intro h0
       exact (mul_ne_zero hPertDen hRcNe) (eq_zero_of_neg_eq_zero h0)
-    apply m139_div_eq_of_mul_eq hNegDenNe
+    apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq hNegDenNe
     rw [neg_mul]
     apply congrArg Neg.neg
     calc
@@ -7753,8 +7371,8 @@ theorem m139_geometric_tap_spacing_condition_number_identity {F : Type u} [Order
         rw [sub_mul rho 1 eps, one_mul]
       rw [hDiffCoeff]
     rw [hSubRc]
-    apply m139_div_eq_of_mul_eq hRcNe
-    rw [m139_mul_div_assoc, mul_comm R_c ((rho - 1) * eps)]
+    apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq hRcNe
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_comm R_c ((rho - 1) * eps)]
 
   exact ⟨hGeomMean, hCR, hCondPos, hCondLt1, hRelErr⟩
 
@@ -7773,94 +7391,94 @@ theorem m139_geometric_tap_spacing_condition_number_identity {F : Type u} [Order
     4. ZERO algebraic reconstruction error via 4-tap Short/100-Ω-Ref/Open mux bank.
     5. Strictly positive failure (`> 0`) of 3-tap affine calibration on the exact same readings. -/
 theorem m139_pt100_industrial_rtd_rational_master_witness {F : Type u} [OrderedField F] :
-    let ten         : F := m139_natF 10
+    let ten         : F := natF 10
     let hundred     : F := ten * ten
     let twoHundred  : F := 2 * hundred
     let thousand    : F := ten * hundred
     let tenThousand : F := hundred * hundred
-    let Rx          : F := (m139_natF 27 * ten + m139_natF 7) / m139_natF 2
+    let Rx          : F := (natF 27 * ten + natF 7) / natF 2
     let S : m139_LoadedCableSensorChain F :=
-      { V_exc  := m139_natF 41 / ten
+      { V_exc  := natF 41 / ten
         R_top  := thousand
-        Rl1    := m139_natF 28
-        Rl2    := m139_natF 17
-        G_leak := m139_natF 1 / tenThousand
-        A_adc  := m139_natF 4
-        V_off  := m139_natF 3 / m139_natF 25 }
+        Rl1    := natF 28
+        Rl2    := natF 17
+        G_leak := natF 1 / tenThousand
+        A_adc  := natF 4
+        V_off  := natF 3 / natF 25 }
     let y_x   := m139_chainReading S Rx
     let y_0   := m139_chainReading S 0
     let y_100 := m139_chainReading S hundred
     let y_200 := m139_chainReading S twoHundred
     let y_inf := m139_mobiusA S / m139_mobiusC S
-    S.Rl1 + S.Rl2 = m139_natF 45 ∧
+    S.Rl1 + S.Rl2 = natF 45 ∧
     S.Rl1 ≠ S.Rl2 ∧
-    (m139_natF 5 - S.V_exc) / m139_natF 5 = m139_natF 18 / hundred ∧
+    (natF 5 - S.V_exc) / natF 5 = natF 18 / hundred ∧
     (0 : F) < m139_mobiusA S * m139_mobiusD S - m139_mobiusB S * m139_mobiusC S ∧
     m139_blindRxReconstruct 0 hundred twoHundred y_x y_0 y_100 y_200 = Rx ∧
     (hundred * ((y_x - y_0) * (y_inf - y_100))) / ((y_inf - y_x) * (y_100 - y_0)) = Rx ∧
     (0 : F) < m139_threeTapAffineEst hundred twoHundred y_x y_100 y_200 - Rx := by
-  let ten         : F := m139_natF 10
+  let ten         : F := natF 10
   let hundred     : F := ten * ten
   let twoHundred  : F := 2 * hundred
   let thousand    : F := ten * hundred
   let tenThousand : F := hundred * hundred
-  let Rx          : F := (m139_natF 27 * ten + m139_natF 7) / m139_natF 2
+  let Rx          : F := (natF 27 * ten + natF 7) / natF 2
   let S : m139_LoadedCableSensorChain F :=
-    { V_exc  := m139_natF 41 / ten
+    { V_exc  := natF 41 / ten
       R_top  := thousand
-      Rl1    := m139_natF 28
-      Rl2    := m139_natF 17
-      G_leak := m139_natF 1 / tenThousand
-      A_adc  := m139_natF 4
-      V_off  := m139_natF 3 / m139_natF 25 }
+      Rl1    := natF 28
+      Rl2    := natF 17
+      G_leak := natF 1 / tenThousand
+      A_adc  := natF 4
+      V_off  := natF 3 / natF 25 }
 
-  have h2Pos     : (0 : F) < m139_natF 2 := m139_natF_succ_pos 1
-  have h5Pos     : (0 : F) < m139_natF 5 := m139_natF_succ_pos 4
-  have h10Pos    : (0 : F) < ten := m139_natF_succ_pos 9
+  have h2Pos     : (0 : F) < natF 2 := m136_natF_succ_pos 1
+  have h5Pos     : (0 : F) < natF 5 := m136_natF_succ_pos 4
+  have h10Pos    : (0 : F) < ten := m136_natF_succ_pos 9
   have h100Pos   : (0 : F) < hundred := OrderedField.mul_pos h10Pos h10Pos
   have h200Pos   : (0 : F) < twoHundred := OrderedField.mul_pos two_pos h100Pos
   have h1000Pos  : (0 : F) < thousand := OrderedField.mul_pos h10Pos h100Pos
   have h10000Pos : (0 : F) < tenThousand := OrderedField.mul_pos h100Pos h100Pos
 
-  have hLead45 : S.Rl1 + S.Rl2 = m139_natF 45 :=
-    (m139_natF_add 28 17).symm
+  have hLead45 : S.Rl1 + S.Rl2 = natF 45 :=
+    (m136_natF_add 28 17).symm
 
   have hAsym : S.Rl1 ≠ S.Rl2 := by
     apply ne_of_gt
     apply lt_of_sub_pos
-    show (0 : F) < m139_natF 28 - m139_natF 17
-    have h28 : (m139_natF 28 : F) = m139_natF 17 + m139_natF 11 := m139_natF_add 17 11
-    rw [h28, add_comm (m139_natF 17) (m139_natF 11), add_sub_cancel]
-    exact m139_natF_succ_pos 10
+    show (0 : F) < natF 28 - natF 17
+    have h28 : (natF 28 : F) = natF 17 + natF 11 := m136_natF_add 17 11
+    rw [h28, add_comm (natF 17) (natF 11), add_sub_cancel]
+    exact m136_natF_succ_pos 10
 
-  have hDroop18 : (m139_natF 5 - S.V_exc) / m139_natF 5 = m139_natF 18 / hundred := by
-    show (m139_natF 5 - m139_natF 41 / ten) / m139_natF 5 = m139_natF 18 / (ten * ten)
-    have hSub : (m139_natF 5 : F) - m139_natF 41 / ten = m139_natF 9 / ten := by
+  have hDroop18 : (natF 5 - S.V_exc) / natF 5 = natF 18 / hundred := by
+    show (natF 5 - natF 41 / ten) / natF 5 = natF 18 / (ten * ten)
+    have hSub : (natF 5 : F) - natF 41 / ten = natF 9 / ten := by
       apply (eq_div_iff_mul_eq (ne_of_gt h10Pos)).mpr
       rw [mul_sub, mul_div_cancel_left _ (ne_of_gt h10Pos)]
-      show ten * m139_natF 5 - m139_natF 41 = m139_natF 9
-      rw [← m139_natF_mul 10 5]
-      have h50 : (m139_natF (10 * 5) : F) = m139_natF 41 + m139_natF 9 := m139_natF_add 41 9
-      rw [h50, add_comm (m139_natF 41) (m139_natF 9), add_sub_cancel]
+      show ten * natF 5 - natF 41 = natF 9
+      rw [← m136_natF_mul 10 5]
+      have h50 : (natF (10 * 5) : F) = natF 41 + natF 9 := m136_natF_add 41 9
+      rw [h50, add_comm (natF 41) (natF 9), add_sub_cancel]
     rw [hSub]
-    apply m139_div_eq_of_mul_eq (ne_of_gt h5Pos)
+    apply _root_.AxiomaticCircuits.m123_div_eq_of_mul_eq (ne_of_gt h5Pos)
     apply eq_of_mul_right_cancel (ne_of_gt h100Pos)
     calc
-      (m139_natF 5 * (m139_natF 18 / (ten * ten))) * (ten * ten)
-        = m139_natF 5 * ((m139_natF 18 / (ten * ten)) * (ten * ten)) := mul_assoc _ _ _
-      _ = m139_natF 5 * m139_natF 18 := by rw [div_mul_cancel _ (ne_of_gt h100Pos)]
-      _ = m139_natF 9 * ten := by
-          show m139_natF 5 * m139_natF 18 = m139_natF 9 * m139_natF 10
-          rw [← m139_natF_mul 5 18, ← m139_natF_mul 9 10]
-      _ = (m139_natF 9 / ten) * (ten * ten) := by
-          rw [← mul_assoc (m139_natF 9 / ten) ten ten, div_mul_cancel _ (ne_of_gt h10Pos)]
+      (natF 5 * (natF 18 / (ten * ten))) * (ten * ten)
+        = natF 5 * ((natF 18 / (ten * ten)) * (ten * ten)) := mul_assoc _ _ _
+      _ = natF 5 * natF 18 := by rw [div_mul_cancel _ (ne_of_gt h100Pos)]
+      _ = natF 9 * ten := by
+          show natF 5 * natF 18 = natF 9 * natF 10
+          rw [← m136_natF_mul 5 18, ← m136_natF_mul 9 10]
+      _ = (natF 9 / ten) * (ten * ten) := by
+          rw [← mul_assoc (natF 9 / ten) ten ten, div_mul_cancel _ (ne_of_gt h10Pos)]
 
-  have hVexcPos  : (0 : F) < S.V_exc := div_pos (m139_natF_succ_pos 40) h10Pos
-  have hAadcPos  : (0 : F) < S.A_adc := m139_natF_succ_pos 3
+  have hVexcPos  : (0 : F) < S.V_exc := div_pos (m136_natF_succ_pos 40) h10Pos
+  have hAadcPos  : (0 : F) < S.A_adc := m136_natF_succ_pos 3
   have hRtopPos  : (0 : F) < S.R_top := h1000Pos
-  have hRl1NN    : (0 : F) ≤ S.Rl1 := le_of_lt (m139_natF_succ_pos 27)
-  have hRl2NN    : (0 : F) ≤ S.Rl2 := le_of_lt (m139_natF_succ_pos 16)
-  have hGleakNN  : (0 : F) ≤ S.G_leak := le_of_lt (div_pos (m139_natF_succ_pos 0) h10000Pos)
+  have hRl1NN    : (0 : F) ≤ S.Rl1 := le_of_lt (m136_natF_succ_pos 27)
+  have hRl2NN    : (0 : F) ≤ S.Rl2 := le_of_lt (m136_natF_succ_pos 16)
+  have hGleakNN  : (0 : F) ≤ S.G_leak := le_of_lt (div_pos (m136_natF_succ_pos 0) h10000Pos)
 
   have hSuite := m139_mobius_determinant_strict_positivity S
     hVexcPos hAadcPos hRtopPos hRl1NN hRl2NN hGleakNN
@@ -7869,58 +7487,58 @@ theorem m139_pt100_industrial_rtd_rational_master_witness {F : Type u} [OrderedF
   have hDPos   := hSuite.2.2.2.2.1
   have hPoles  := hSuite.2.2.2.2.2
 
-  have hNat2Eq2 : (m139_natF 2 : F) = 2 := by
+  have hNat2Eq2 : (natF 2 : F) = 2 := by
     show (0 + 1) + 1 = 1 + 1
     rw [zero_add]
 
   have hLow : hundred < Rx := by
     apply lt_of_sub_pos
-    show (0 : F) < (m139_natF 27 * ten + m139_natF 7) / m139_natF 2 - hundred
-    have hDiff : (m139_natF 27 * ten + m139_natF 7) / m139_natF 2 - hundred =
-        (m139_natF 7 * ten + m139_natF 7) / m139_natF 2 := by
+    show (0 : F) < (natF 27 * ten + natF 7) / natF 2 - hundred
+    have hDiff : (natF 27 * ten + natF 7) / natF 2 - hundred =
+        (natF 7 * ten + natF 7) / natF 2 := by
       apply (eq_div_iff_mul_eq (ne_of_gt h2Pos)).mpr
       rw [mul_sub, mul_div_cancel_left _ (ne_of_gt h2Pos)]
-      have h200 : m139_natF 2 * hundred = m139_natF 20 * ten := by
-        show m139_natF 2 * (m139_natF 10 * m139_natF 10) = m139_natF 20 * m139_natF 10
-        rw [← mul_assoc (m139_natF 2) (m139_natF 10) (m139_natF 10), ← m139_natF_mul 2 10]
+      have h200 : natF 2 * hundred = natF 20 * ten := by
+        show natF 2 * (natF 10 * natF 10) = natF 20 * natF 10
+        rw [← mul_assoc (natF 2) (natF 10) (natF 10), ← m136_natF_mul 2 10]
       rw [h200]
-      have h27 : (m139_natF 27 : F) = m139_natF 20 + m139_natF 7 := m139_natF_add 20 7
-      rw [h27, add_mul (m139_natF 20) (m139_natF 7) ten, add_assoc (m139_natF 20 * ten) _ _]
-      rw [add_comm (m139_natF 20 * ten) _, add_sub_cancel]
+      have h27 : (natF 27 : F) = natF 20 + natF 7 := m136_natF_add 20 7
+      rw [h27, add_mul (natF 20) (natF 7) ten, add_assoc (natF 20 * ten) _ _]
+      rw [add_comm (natF 20 * ten) _, add_sub_cancel]
     rw [hDiff]
     exact div_pos
-      (add_pos (OrderedField.mul_pos (m139_natF_succ_pos 6) h10Pos) (m139_natF_succ_pos 6))
+      (add_pos (OrderedField.mul_pos (m136_natF_succ_pos 6) h10Pos) (m136_natF_succ_pos 6))
       h2Pos
 
   have hHigh : Rx < twoHundred := by
     apply lt_of_sub_pos
-    show (0 : F) < twoHundred - (m139_natF 27 * ten + m139_natF 7) / m139_natF 2
-    have hDiff : twoHundred - (m139_natF 27 * ten + m139_natF 7) / m139_natF 2 =
-        (m139_natF 12 * ten + m139_natF 3) / m139_natF 2 := by
+    show (0 : F) < twoHundred - (natF 27 * ten + natF 7) / natF 2
+    have hDiff : twoHundred - (natF 27 * ten + natF 7) / natF 2 =
+        (natF 12 * ten + natF 3) / natF 2 := by
       apply (eq_div_iff_mul_eq (ne_of_gt h2Pos)).mpr
       rw [mul_sub, mul_div_cancel_left _ (ne_of_gt h2Pos)]
-      have h400 : m139_natF 2 * twoHundred =
-          (m139_natF 27 * ten + m139_natF 7) + (m139_natF 12 * ten + m139_natF 3) := by
-        have hLHS : m139_natF 2 * twoHundred = m139_natF 40 * ten := by
-          show m139_natF 2 * (2 * (m139_natF 10 * m139_natF 10)) = m139_natF 40 * m139_natF 10
+      have h400 : natF 2 * twoHundred =
+          (natF 27 * ten + natF 7) + (natF 12 * ten + natF 3) := by
+        have hLHS : natF 2 * twoHundred = natF 40 * ten := by
+          show natF 2 * (2 * (natF 10 * natF 10)) = natF 40 * natF 10
           rw [← hNat2Eq2]
-          rw [← mul_assoc (m139_natF 2) (m139_natF 2) (m139_natF 10 * m139_natF 10)]
-          rw [← m139_natF_mul 2 2]
-          rw [← mul_assoc (m139_natF (2 * 2)) (m139_natF 10) (m139_natF 10)]
-          rw [← m139_natF_mul 4 10]
+          rw [← mul_assoc (natF 2) (natF 2) (natF 10 * natF 10)]
+          rw [← m136_natF_mul 2 2]
+          rw [← mul_assoc (natF (2 * 2)) (natF 10) (natF 10)]
+          rw [← m136_natF_mul 4 10]
         rw [hLHS]
-        have h40 : (m139_natF 40 : F) = (m139_natF 27 + m139_natF 12) + m139_natF 1 := by
-          rw [← m139_natF_add 27 12, ← m139_natF_add 39 1]
-        have h1_10 : m139_natF 1 * ten = m139_natF 7 + m139_natF 3 := by
-          show m139_natF 1 * m139_natF 10 = m139_natF 7 + m139_natF 3
-          rw [← m139_natF_mul 1 10]
-          exact m139_natF_add 7 3
-        rw [h40, add_mul (m139_natF 27 + m139_natF 12) (m139_natF 1) ten]
-        rw [add_mul (m139_natF 27) (m139_natF 12) ten, h1_10, add_add_add_comm]
-      rw [h400, add_comm (m139_natF 27 * ten + m139_natF 7) _, add_sub_cancel]
+        have h40 : (natF 40 : F) = (natF 27 + natF 12) + natF 1 := by
+          rw [← m136_natF_add 27 12, ← m136_natF_add 39 1]
+        have h1_10 : natF 1 * ten = natF 7 + natF 3 := by
+          show natF 1 * natF 10 = natF 7 + natF 3
+          rw [← m136_natF_mul 1 10]
+          exact m136_natF_add 7 3
+        rw [h40, add_mul (natF 27 + natF 12) (natF 1) ten]
+        rw [add_mul (natF 27) (natF 12) ten, h1_10, add_add_add_comm]
+      rw [h400, add_comm (natF 27 * ten + natF 7) _, add_sub_cancel]
     rw [hDiff]
     exact div_pos
-      (add_pos (OrderedField.mul_pos (m139_natF_succ_pos 11) h10Pos) (m139_natF_succ_pos 2))
+      (add_pos (OrderedField.mul_pos (m136_natF_succ_pos 11) h10Pos) (m136_natF_succ_pos 2))
       h2Pos
 
   have hRxPos : (0 : F) < Rx := OrderedField.lt_trans h100Pos hLow
@@ -7965,48 +7583,11 @@ def m139_nofMul2 {K : Type u} [NonOrderedField K] (M N : m139_NoFMat2 K) : m139_
   a21 := M.a21 * N.a11 + M.a22 * N.a21
   a22 := M.a21 * N.a12 + M.a22 * N.a22
 
-private theorem m139_nof_add_zero {K : Type u} [NonOrderedField K] (a : K) : a + 0 = a :=
-  NonOrderedField.add_zero a
 
-private theorem m139_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) : 0 * a = 0 :=
-  NonOrderedField.zero_mul a
 
-private theorem m139_nof_one_mul {K : Type u} [NonOrderedField K] (a : K) : 1 * a = a :=
-  NonOrderedField.one_mul a
 
-private theorem m139_nof_neg_mul {K : Type u} [NonOrderedField K] (p q : K) :
-    (-p) * q = -(p * q) := by
-  have hs : p * q + (-p) * q = 0 := by
-    rw [← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel]
-    exact m139_nof_zero_mul q
-  have h2 := congrArg (fun t => -(p * q) + t) hs
-  dsimp at h2
-  rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
-      NonOrderedField.zero_add, m139_nof_add_zero] at h2
-  exact h2
 
-private theorem m139_nof_mul_neg {K : Type u} [NonOrderedField K] (p q : K) :
-    p * (-q) = -(p * q) := by
-  rw [NonOrderedField.mul_comm p (-q), m139_nof_neg_mul q p, NonOrderedField.mul_comm q p]
 
-private theorem m139_nof_neg_add {K : Type u} [NonOrderedField K] (p q : K) :
-    -(p + q) = -p + -q := by
-  have hs : (p + q) + (-p + -q) = 0 := by
-    calc (p + q) + (-p + -q)
-      _ = p + (q + (-p + -q)) := NonOrderedField.add_assoc p q _
-      _ = p + ((q + -p) + -q) := by rw [← NonOrderedField.add_assoc q (-p) (-q)]
-      _ = p + ((-p + q) + -q) := by rw [NonOrderedField.add_comm q (-p)]
-      _ = p + (-p + (q + -q)) := by rw [NonOrderedField.add_assoc (-p) q (-q)]
-      _ = p + (-p + 0) := by
-          have hq : q + -q = 0 := NonOrderedField.add_neg_cancel q
-          rw [hq]
-      _ = p + -p := by rw [m139_nof_add_zero]
-      _ = 0 := NonOrderedField.add_neg_cancel p
-  have h2 := congrArg (fun t => -(p + q) + t) hs
-  dsimp at h2
-  rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
-      NonOrderedField.zero_add, m139_nof_add_zero] at h2
-  exact h2.symm
 
 /-- **Lemma W2-S06.1 (`m139_nof_det2_mul_multiplicative`)**:
     Over ANY `[NonOrderedField K]`, `det(M * N) = det(M) * det(N)` for 2×2 Möbius/braid matrices. -/
@@ -8057,16 +7638,16 @@ theorem m139_nof_det2_mul_multiplicative {K : Type u} [NonOrderedField K]
       (t_adeh + -t_adfg) + (-t_bceh + t_bcfg) := by
     rw [NonOrderedField.sub_def, NonOrderedField.sub_def,
         NonOrderedField.right_distrib, NonOrderedField.left_distrib, NonOrderedField.left_distrib,
-        m139_nof_mul_neg (a * d) (f * g),
-        m139_nof_neg_mul (b * c) (e * h),
-        m139_nof_mul_neg (-(b * c)) (f * g),
-        m139_nof_neg_mul (b * c) (f * g)]
+        _root_.AxiomaticCircuits.NonOrderedField.mul_neg (a * d) (f * g),
+        _root_.AxiomaticCircuits.NonOrderedField.neg_mul (b * c) (e * h),
+        _root_.AxiomaticCircuits.NonOrderedField.mul_neg (-(b * c)) (f * g),
+        _root_.AxiomaticCircuits.NonOrderedField.neg_mul (b * c) (f * g)]
     have hnn : -(-t_bcfg) = t_bcfg := by
       have hs : -t_bcfg + t_bcfg = 0 := NonOrderedField.neg_add_cancel t_bcfg
       have h2 := congrArg (fun t => -(-t_bcfg) + t) hs
       dsimp at h2
       rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
-          NonOrderedField.zero_add, m139_nof_add_zero] at h2
+          NonOrderedField.zero_add, _root_.AxiomaticCircuits.add_zero] at h2
       exact h2.symm
     rw [hnn]
   let X := (a * e) * (c * f)
@@ -8075,7 +7656,7 @@ theorem m139_nof_det2_mul_multiplicative {K : Type u} [NonOrderedField K]
     rw [NonOrderedField.add_assoc p q _, ← NonOrderedField.add_assoc q r s,
         NonOrderedField.add_comm q r, NonOrderedField.add_assoc r q s,
         ← NonOrderedField.add_assoc p r _]
-  rw [hL1, hL2, NonOrderedField.sub_def, m139_nof_neg_add, m139_nof_neg_add, m139_nof_neg_add, hRHS]
+  rw [hL1, hL2, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_add, hRHS]
   have h_swap_cancel : ∀ p q : K, (p + q) + -p = q := fun p q => by
     rw [NonOrderedField.add_comm p q, NonOrderedField.add_assoc q p (-p),
         NonOrderedField.add_neg_cancel, NonOrderedField.add_zero]
@@ -8101,15 +7682,15 @@ theorem m139_stern_brocot_unimodular_nof {K : Type u} [NonOrderedField K] (M : m
     m139_nofDet2 (m139_nofMul2 M ML) = m139_nofDet2 M ∧
     m139_nofDet2 (m139_nofMul2 M MR) = m139_nofDet2 M := by
   have hmul_one : ∀ x : K, x * 1 = x := fun x => by
-    rw [NonOrderedField.mul_comm x 1, m139_nof_one_mul x]
+    rw [NonOrderedField.mul_comm x 1, _root_.AxiomaticCircuits.one_mul x]
   have hneg_zero : -(0 : K) = 0 :=
     (NonOrderedField.zero_add (-(0 : K))).symm.trans (NonOrderedField.add_neg_cancel (0 : K))
   have hML : m139_nofDet2 (⟨1, 0, 1, 1⟩ : m139_NoFMat2 K) = 1 := by
     unfold m139_nofDet2; dsimp only
-    rw [hmul_one 1, hmul_one 0, NonOrderedField.sub_def, hneg_zero, m139_nof_add_zero]
+    rw [hmul_one 1, hmul_one 0, NonOrderedField.sub_def, hneg_zero, _root_.AxiomaticCircuits.add_zero]
   have hMR : m139_nofDet2 (⟨1, 1, 0, 1⟩ : m139_NoFMat2 K) = 1 := by
     unfold m139_nofDet2; dsimp only
-    rw [hmul_one 1, m139_nof_one_mul 0, NonOrderedField.sub_def, hneg_zero, m139_nof_add_zero]
+    rw [hmul_one 1, _root_.AxiomaticCircuits.one_mul 0, NonOrderedField.sub_def, hneg_zero, _root_.AxiomaticCircuits.add_zero]
   refine ⟨hML, hMR, ?_, ?_⟩
   · rw [m139_nof_det2_mul_multiplicative M _, hML, hmul_one]
   · rw [m139_nof_det2_mul_multiplicative M _, hMR, hmul_one]
@@ -8134,10 +7715,6 @@ conservation or No-Go laws).
 -/
 
 section M140InductorlessRCNonMonotonicDichotomyModule
-
-def m140_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m140_natF k + 1
 
 structure m140_Cauer2Params (F : Type u) where
   G1 : F
@@ -8224,7 +7801,7 @@ def m140_bridgeArmStep {F : Type u} [OrderedField F]
   ((C / dt) * v_prev + G1 * Vin) / (((C / dt) + G1) + G2)
 
 def m140_symFloatingDenom {F : Type u} [OrderedField F] (a G : F) : F :=
-  (a + G) * (m140_natF 3 * a + G)
+  (a + G) * (natF 3 * a + G)
 
 structure m140_TwinTUndershootParams (F : Type u) where
   a1  : F
@@ -8279,124 +7856,29 @@ def m140_midpointPotential {F : Type u} [OrderedField F] {V : Nat}
 -- PRIVATE CONSTRUCTIVE ALGEBRAIC & ORDER HELPERS (0 AXIOMS)
 -- ============================================================================
 
-private theorem m140_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m140_natF (a + b) : F) = m140_natF a + m140_natF b
-  | 0 => by
-      have h0 : (m140_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m140_natF (a + Nat.succ b) : F) = m140_natF (a + b) + 1 := rfl
-      have hsb : (m140_natF (Nat.succ b) : F) = m140_natF b + 1 := rfl
-      rw [hs, hsb, m140_natF_add a b, add_assoc]
 
-private theorem m140_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m140_natF (a * b) : F) = m140_natF a * m140_natF b
-  | 0 => by
-      have h0 : (m140_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m140_natF (a * Nat.succ b) : F) = m140_natF (a * b + a) := rfl
-      have hsb : (m140_natF (Nat.succ b) : F) = m140_natF b + 1 := rfl
-      rw [hm, m140_natF_add (a * b) a, m140_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m140_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m140_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m140_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m140_natF_succ_pos k) OrderedField.zero_lt_one
 
 private theorem m140_div_natF_one {F : Type u} [OrderedField F] (x : F) :
-    x / m140_natF 1 = x := by
-  have h1 : (m140_natF 1 : F) = 1 := zero_add 1
+    x / natF 1 = x := by
+  have h1 : (natF 1 : F) = 1 := zero_add 1
   rw [h1]
   calc x / (1 : F)
     _ = (x * 1) / 1 := by rw [mul_one]
     _ = x := mul_div_cancel_right x (ne_of_gt OrderedField.zero_lt_one)
 
-private theorem m140_div_eq_div_iff {F : Type u} [OrderedField F]
-    {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
-    a / b = c / d ↔ a * d = c * b := by
-  have hL : (a / b) * (b * d) = a * d := by
-    calc (a / b) * (b * d)
-      _ = ((a / b) * b) * d := (mul_assoc (a / b) b d).symm
-      _ = a * d := by rw [div_mul_cancel a hb]
-  have hR : (c / d) * (b * d) = c * b := by
-    calc (c / d) * (b * d)
-      _ = (c / d) * (d * b) := by rw [mul_comm b d]
-      _ = ((c / d) * d) * b := (mul_assoc (c / d) d b).symm
-      _ = c * b := by rw [div_mul_cancel c hd]
-  constructor
-  · intro h
-    rw [← hL, ← hR, h]
-  · intro h
-    apply eq_of_mul_right_cancel (mul_ne_zero hb hd)
-    rw [hL, hR]
-    exact h
 
-private theorem m140_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) : c * a ≤ c * b := by
-  apply hyst_sub_nonneg_iff.mp
-  rw [← mul_sub]
-  exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-private theorem m140_mul_le_mul_of_nonneg_right {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) : a * c ≤ b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact m140_mul_le_mul_of_nonneg_left hab hc
 
-private theorem m140_div_nonneg {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) : (0 : F) ≤ a / b := by
-  rw [div_eq_mul_inv]
-  exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-private theorem m140_div_le_div_of_le_of_pos {F : Type u} [OrderedField F]
-    {a b d : F} (hab : a ≤ b) (hd : (0 : F) < d) : a / d ≤ b / d := by
-  have hm := m140_mul_le_mul_of_nonneg_right hab (le_of_lt (inv_pos hd))
-  rw [← div_eq_mul_inv a d, ← div_eq_mul_inv b d] at hm
-  exact hm
 
-private theorem m140_div_le_of_le_mul {F : Type u} [OrderedField F]
-    {a b c : F} (hb : (0 : F) < b) (h : a ≤ c * b) : a / b ≤ c := by
-  have h1 := m140_mul_le_mul_of_nonneg_right h (le_of_lt (inv_pos hb))
-  rw [← div_eq_mul_inv a b, ← div_eq_mul_inv (c * b) b, mul_div_cancel_right c (ne_of_gt hb)] at h1
-  exact h1
 
 private theorem m140_le_div_of_mul_le {F : Type u} [OrderedField F]
     {a b c : F} (hb : (0 : F) < b) (h : c * b ≤ a) : c ≤ a / b := by
-  have h1 := m140_mul_le_mul_of_nonneg_right h (le_of_lt (inv_pos hb))
+  have h1 := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right h (le_of_lt (inv_pos hb))
   rw [← div_eq_mul_inv (c * b) b, mul_div_cancel_right c (ne_of_gt hb), ← div_eq_mul_inv a b] at h1
   exact h1
 
-private theorem m140_div_lt_div_iff {F : Type u} [OrderedField F]
-    {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) :
-    a / b < c / d ↔ a * d < c * b := by
-  have hbd : (0 : F) < b * d := OrderedField.mul_pos hb hd
-  have hL : (a / b) * (b * d) = a * d := by
-    calc (a / b) * (b * d)
-      _ = ((a / b) * b) * d := (mul_assoc (a / b) b d).symm
-      _ = a * d := by rw [div_mul_cancel a (ne_of_gt hb)]
-  have hR : (c / d) * (b * d) = c * b := by
-    calc (c / d) * (b * d)
-      _ = (c / d) * (d * b) := by rw [mul_comm b d]
-      _ = ((c / d) * d) * b := (mul_assoc (c / d) d b).symm
-      _ = c * b := by rw [div_mul_cancel c (ne_of_gt hd)]
-  constructor
-  · intro hlt
-    have hm := mul_lt_mul_of_pos_right hlt hbd
-    rw [hL, hR] at hm
-    exact hm
-  · intro hlt
-    have hm := mul_lt_mul_of_pos_right hlt (inv_pos hbd)
-    rw [← hL, ← hR, ← div_eq_mul_inv ((a / b) * (b * d)) (b * d),
-        ← div_eq_mul_inv ((c / d) * (b * d)) (b * d),
-        mul_div_cancel_right (a / b) (ne_of_gt hbd),
-        mul_div_cancel_right (c / d) (ne_of_gt hbd)] at hm
-    exact hm
 
 private theorem m140_sub_neg_iff_lt {F : Type u} [OrderedField F] {a b : F} :
     a - b < 0 ↔ a < b := by
@@ -8411,17 +7893,6 @@ private theorem m140_sub_neg_iff_lt {F : Type u} [OrderedField F] {a b : F} :
     rw [add_zero, sub_add_sub_cancel, sub_self] at h1
     exact h1
 
-private theorem m140_div_neg_iff_neg_of_pos {F : Type u} [OrderedField F]
-    {a d : F} (hd : (0 : F) < d) : a / d < 0 ↔ a < 0 := by
-  constructor
-  · intro h
-    have hm := mul_lt_mul_of_pos_right h hd
-    rw [div_mul_cancel a (ne_of_gt hd), zero_mul] at hm
-    exact hm
-  · intro h
-    have hm := mul_lt_mul_of_pos_right h (inv_pos hd)
-    rw [← div_eq_mul_inv a d, zero_mul] at hm
-    exact hm
 
 private theorem m140_convex2_bounds {F : Type u} [OrderedField F]
     {w1 w2 x1 x2 lo hi : F}
@@ -8435,13 +7906,13 @@ private theorem m140_convex2_bounds {F : Type u} [OrderedField F]
   · apply m140_le_div_of_mul_le hw
     rw [mul_add, mul_comm lo w1, mul_comm lo w2]
     exact hyst_add_le_add
-      (m140_mul_le_mul_of_nonneg_left h1lo (le_of_lt hw1))
-      (m140_mul_le_mul_of_nonneg_left h2lo (le_of_lt hw2))
-  · apply m140_div_le_of_le_mul hw
+      (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h1lo (le_of_lt hw1))
+      (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h2lo (le_of_lt hw2))
+  · apply _root_.AxiomaticCircuits.shared_474_div_le_of_le_mul hw
     rw [mul_add, mul_comm hi w1, mul_comm hi w2]
     exact hyst_add_le_add
-      (m140_mul_le_mul_of_nonneg_left h1hi (le_of_lt hw1))
-      (m140_mul_le_mul_of_nonneg_left h2hi (le_of_lt hw2))
+      (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h1hi (le_of_lt hw1))
+      (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h2hi (le_of_lt hw2))
 
 private theorem m140_convex3_bounds {F : Type u} [OrderedField F]
     {w1 w2 w3 x1 x2 x3 lo hi : F}
@@ -8458,71 +7929,20 @@ private theorem m140_convex3_bounds {F : Type u} [OrderedField F]
     rw [mul_add, mul_add, mul_comm lo w1, mul_comm lo w2, mul_comm lo w3]
     exact hyst_add_le_add
       (hyst_add_le_add
-        (m140_mul_le_mul_of_nonneg_left h1lo (le_of_lt hw1))
-        (m140_mul_le_mul_of_nonneg_left h2lo (le_of_lt hw2)))
-      (m140_mul_le_mul_of_nonneg_left h3lo (le_of_lt hw3))
-  · apply m140_div_le_of_le_mul hw
+        (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h1lo (le_of_lt hw1))
+        (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h2lo (le_of_lt hw2)))
+      (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h3lo (le_of_lt hw3))
+  · apply _root_.AxiomaticCircuits.shared_474_div_le_of_le_mul hw
     rw [mul_add, mul_add, mul_comm hi w1, mul_comm hi w2, mul_comm hi w3]
     exact hyst_add_le_add
       (hyst_add_le_add
-        (m140_mul_le_mul_of_nonneg_left h1hi (le_of_lt hw1))
-        (m140_mul_le_mul_of_nonneg_left h2hi (le_of_lt hw2)))
-      (m140_mul_le_mul_of_nonneg_left h3hi (le_of_lt hw3))
+        (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h1hi (le_of_lt hw1))
+        (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h2hi (le_of_lt hw2)))
+      (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h3hi (le_of_lt hw3))
 
-private theorem m140_fin_exists_max {F : Type u} [OrderedField F] :
-    ∀ (N : Nat) (f : Fin (N + 1) → F), ∃ i_max : Fin (N + 1), ∀ j : Fin (N + 1), f j ≤ f i_max
-  | 0, _ =>
-      ⟨⟨0, Nat.le.refl⟩, fun j => by
-        cases lt_or_eq_of_lt_succ j.isLt with
-        | inl hlt => exact False.elim (not_lt_zero hlt)
-        | inr heq =>
-          have hj : j = ⟨0, Nat.le.refl⟩ := fin_eq_of_val_eq heq
-          rw [hj]
-          exact le_refl _⟩
-  | Nat.succ n, f => by
-      obtain ⟨i0, hi0⟩ := m140_fin_exists_max n (fun i => f (castSuccFin i))
-      cases OrderedField.lt_trichotomy (f (castSuccFin i0)) (f (lastFin (Nat.succ n))) with
-      | inl hlt =>
-        refine ⟨lastFin (Nat.succ n), fun j => ?_⟩
-        cases lt_or_eq_of_lt_succ j.isLt with
-        | inl hjlt =>
-          let w : Fin (Nat.succ n) := ⟨j.val, hjlt⟩
-          have hw : j = castSuccFin w := fin_eq_of_val_eq rfl
-          rw [hw]
-          exact hyst_le_trans (hi0 w) (le_of_lt hlt)
-        | inr hjeq =>
-          have hj : j = lastFin (Nat.succ n) := fin_eq_of_val_eq hjeq
-          rw [hj]
-          exact le_refl _
-      | inr hrest =>
-        have hge : f (lastFin (Nat.succ n)) ≤ f (castSuccFin i0) := by
-          cases hrest with
-          | inl heq =>
-            rw [heq]
-            exact le_refl _
-          | inr hgt => exact le_of_lt hgt
-        refine ⟨castSuccFin i0, fun j => ?_⟩
-        cases lt_or_eq_of_lt_succ j.isLt with
-        | inl hjlt =>
-          let w : Fin (Nat.succ n) := ⟨j.val, hjlt⟩
-          have hw : j = castSuccFin w := fin_eq_of_val_eq rfl
-          rw [hw]
-          exact hi0 w
-        | inr hjeq =>
-          have hj : j = lastFin (Nat.succ n) := fin_eq_of_val_eq hjeq
-          rw [hj]
-          exact hge
 
-private theorem m140_fin_exists_min {F : Type u} [OrderedField F]
-    (N : Nat) (f : Fin (N + 1) → F) :
-    ∃ i_min : Fin (N + 1), ∀ j : Fin (N + 1), f i_min ≤ f j := by
-  obtain ⟨i0, hi0⟩ := m140_fin_exists_max N (fun i => -(f i))
-  refine ⟨i0, fun j => ?_⟩
-  have hn := hyst_neg_le_neg (hi0 j)
-  rw [neg_neg, neg_neg] at hn
-  exact hn
 
-private theorem m140_solve_2x2 {F : Type u} [OrderedField F]
+theorem shared_975_solve_2x2 {F : Type u} [OrderedField F]
     {a11 a12 a21 a22 r1 r2 x y : F}
     (h1 : a11 * x - a12 * y = r1)
     (h2 : a22 * y - a21 * x = r2)
@@ -8689,7 +8109,7 @@ theorem m140_grounded_rc_two_stage_cauer_emergent_step {F : Type u} [OrderedFiel
   rw [hq2_div, hi12] at hk2
   have hEq1 := m140_rearrange_three_branch hk1
   have hEq2 := m140_rearrange_two_branch hk2
-  have hSol := m140_solve_2x2 hEq1 hEq2 hDne
+  have hSol := _root_.AxiomaticCircuits.shared_975_solve_2x2 hEq1 hEq2 hDne
   have hv1 : v1' = (m140_cauer2Step P Vin s).v1 := by
     dsimp only [m140_cauer2Step]
     rw [hSol.1, hD_eq]
@@ -8748,14 +8168,14 @@ theorem m140_grounded_rc_two_stage_cauer_step_positivity {F : Type u} [OrderedFi
       ((a1 * (a2 + P.G2) * s.v1 + P.G1 * (a2 + P.G2) * Vin) + P.G2 * a2 * s.v2) :=
     hyst_add_le_add
       (hyst_add_le_add
-        (m140_mul_le_mul_of_nonneg_left hu1 (le_of_lt hw1))
+        (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hu1 (le_of_lt hw1))
         (le_refl _))
-      (m140_mul_le_mul_of_nonneg_left hu2 (le_of_lt hw2))
-  have hStep1 := m140_div_le_div_of_le_of_pos hNum1 hD
+      (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hu2 (le_of_lt hw2))
+  have hStep1 := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hNum1 hD
   have hNum2 := hyst_add_le_add
-    (m140_mul_le_mul_of_nonneg_left hu2 (le_of_lt ha2))
-    (m140_mul_le_mul_of_nonneg_left hStep1 (le_of_lt hG2))
-  have hStep2 := m140_div_le_div_of_le_of_pos hNum2 ha2G2
+    (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hu2 (le_of_lt ha2))
+    (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hStep1 (le_of_lt hG2))
+  have hStep2 := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hNum2 ha2G2
   exact ⟨hStep1, hStep2⟩
 
 -- ============================================================================
@@ -8810,8 +8230,8 @@ theorem m140_universal_common_ground_rc_laplacian_rail_bound {F : Type u} [Order
       (aC i * (v' i - v_prev i) + (G0 i * v' i + Gin i * (v' i - Vin))) +
         finSum (N + 1) (fun j => Ymesh i j * (v' i - v' j)) = 0) :
     ∀ i : Fin (N + 1), (0 : F) ≤ v' i ∧ v' i ≤ Vin := by
-  obtain ⟨i_max, hmax⟩ := m140_fin_exists_max N v'
-  obtain ⟨i_min, hmin⟩ := m140_fin_exists_min N v'
+  obtain ⟨i_max, hmax⟩ := _root_.AxiomaticCircuits.shared_744_fin_exists_max N v'
+  obtain ⟨i_min, hmin⟩ := _root_.AxiomaticCircuits.shared_633_fin_exists_min N v'
   have hUpper : v' i_max ≤ Vin := by
     cases OrderedField.lt_trichotomy Vin (v' i_max) with
     | inl hlt =>
@@ -8956,7 +8376,7 @@ theorem m140_floating_cap_passive_rc_first_law_energy_balance {F : Type u} [Orde
     (m140_rcGraphMidpointCurrent G_graph C G dt phi0 phi1)
   rw [hGreen] at hId
   have hEnNN : (0 : F) ≤ m140_rcGraphEnergy G_graph C phi1 :=
-    finSum_nonneg E _ (fun e => m140_div_nonneg (mul_nonneg (hC e) (sq_nonneg _)) two_pos)
+    finSum_nonneg E _ (fun e => _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (mul_nonneg (hC e) (sq_nonneg _)) two_pos)
   have hHeatNN : (0 : F) ≤ m140_rcGraphMidpointHeat G_graph G dt phi0 phi1 :=
     mul_nonneg (le_of_lt hdt)
       (finSum_nonneg E _ (fun e => mul_nonneg (hG e) (sq_nonneg _)))
@@ -9101,7 +8521,7 @@ theorem m140_common_ground_zero_start_target_overshoot_iff {F : Type u} [Ordered
     have hr := m140_rearrange_two_branch hKCL_Out
     rw [mul_zero] at hr
     exact hr
-  have hSol := m140_solve_2x2 hEq1 hEq2 hDne
+  have hSol := _root_.AxiomaticCircuits.shared_975_solve_2x2 hEq1 hEq2 hDne
   have hvA1 : vA1 = (m140_dualPathStep1 P Vin).v1 := by
     dsimp only [m140_dualPathStep1]
     rw [hSol.1, hD_eq, mul_zero, add_zero]
@@ -9144,7 +8564,7 @@ theorem m140_common_ground_zero_start_target_overshoot_iff {F : Type u} [Ordered
     rw [hvOut1]
     dsimp only [m140_dualPathDcTarget, m140_dualPathStep1]
     have hGtsh : (0 : F) < P.Gtop + P.Gsh := add_pos hGtop hGsh
-    apply Iff.trans (m140_div_lt_div_iff hGtsh hDpos)
+    apply Iff.trans (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff hGtsh hDpos)
     let C0 := P.Gtop * (P.G2 * (a1 + P.Gtop) + P.G2 * P.Gsh)
     have hL : (P.Gtop * Vin) * m140_dualPathDenom P =
         (C0 + P.Gtop * a2 * (((a1 + P.Gtop) + P.Gsh) + P.G2)) * Vin := by
@@ -9212,141 +8632,141 @@ theorem m140_common_ground_zero_start_target_overshoot_iff {F : Type u} [Ordered
 -- ============================================================================
 theorem m140_common_ground_zero_start_interior_peak_sign_reversal {F : Type u} [OrderedField F] :
     let P : m140_DualPathTargetParams F := {
-      Gtop := m140_natF 1,
-      Gsh  := m140_natF 6,
-      G2   := m140_natF 7,
-      C1   := m140_natF 7,
-      C2   := m140_natF 2,
-      dt   := m140_natF 1
+      Gtop := natF 1,
+      Gsh  := natF 6,
+      G2   := natF 7,
+      C1   := natF 7,
+      C2   := natF 2,
+      dt   := natF 1
     }
-    let Vin : F := m140_natF 7
+    let Vin : F := natF 7
     let v0 : F := 0
     let s1 := m140_dualPathStep1 P Vin
     let s2 := m140_dualPathHoldStep P Vin s1
     let Vdc := m140_dualPathDcTarget P Vin
-    Vdc = m140_natF 1 ∧
-    s1.v2 = m140_natF 14 / m140_natF 5 ∧
-    s2.v2 = m140_natF 49 / m140_natF 20 ∧
-    (m140_natF 5 / m140_natF 2) * Vdc < s1.v2 ∧
+    Vdc = natF 1 ∧
+    s1.v2 = natF 14 / natF 5 ∧
+    s2.v2 = natF 49 / natF 20 ∧
+    (natF 5 / natF 2) * Vdc < s1.v2 ∧
     (0 : F) < s1.v2 - v0 ∧
     s2.v2 - s1.v2 < 0 ∧
     Vdc < s2.v2 ∧ s2.v2 < s1.v2 ∧ s1.v2 < Vin := by
   intro P Vin v0 s1 s2 Vdc
-  have h1_eq : (m140_natF 1 : F) = 1 := zero_add 1
-  have h2 : (0 : F) < m140_natF 2 := m140_natF_succ_pos 1
-  have h5 : (0 : F) < m140_natF 5 := m140_natF_succ_pos 4
-  have h7 : (0 : F) < m140_natF 7 := m140_natF_succ_pos 6
-  have h20 : (0 : F) < m140_natF 20 := m140_natF_succ_pos 19
-  have h140 : (0 : F) < m140_natF 140 := m140_natF_succ_pos 139
-  have h1p6 : (m140_natF 1 : F) + m140_natF 6 = m140_natF 7 := (m140_natF_add 1 6).symm
-  have hVdc : Vdc = m140_natF 1 := by
+  have h1_eq : (natF 1 : F) = 1 := zero_add 1
+  have h2 : (0 : F) < natF 2 := m136_natF_succ_pos 1
+  have h5 : (0 : F) < natF 5 := m136_natF_succ_pos 4
+  have h7 : (0 : F) < natF 7 := m136_natF_succ_pos 6
+  have h20 : (0 : F) < natF 20 := m136_natF_succ_pos 19
+  have h140 : (0 : F) < natF 140 := m136_natF_succ_pos 139
+  have h1p6 : (natF 1 : F) + natF 6 = natF 7 := (m136_natF_add 1 6).symm
+  have hVdc : Vdc = natF 1 := by
     dsimp only [Vdc, m140_dualPathDcTarget, P, Vin]
-    rw [h1p6, mul_div_cancel_right (m140_natF 1) (ne_of_gt h7)]
-  have hDenom : m140_dualPathDenom P = m140_natF 140 := by
+    rw [h1p6, mul_div_cancel_right (natF 1) (ne_of_gt h7)]
+  have hDenom : m140_dualPathDenom P = natF 140 := by
     dsimp only [m140_dualPathDenom, P]
-    rw [m140_div_natF_one (m140_natF 7), m140_div_natF_one (m140_natF 2),
-        ← m140_natF_add 7 1, ← m140_natF_add 8 6, ← m140_natF_add 2 7,
-        ← m140_natF_mul 14 9, ← m140_natF_mul 7 2, ← m140_natF_add 126 14]
-  have hs1v1 : s1.v1 = m140_natF 18 / m140_natF 5 := by
+    rw [m140_div_natF_one (natF 7), m140_div_natF_one (natF 2),
+        ← m136_natF_add 7 1, ← m136_natF_add 8 6, ← m136_natF_add 2 7,
+        ← m136_natF_mul 14 9, ← m136_natF_mul 7 2, ← m136_natF_add 126 14]
+  have hs1v1 : s1.v1 = natF 18 / natF 5 := by
     dsimp only [s1, m140_dualPathStep1, P, Vin]
-    rw [hDenom, m140_div_natF_one (m140_natF 7), m140_div_natF_one (m140_natF 2),
-        ← m140_natF_add 7 1, ← m140_natF_add 2 7,
-        ← m140_natF_mul 8 9, ← m140_natF_mul 72 7]
-    apply (m140_div_eq_div_iff (ne_of_gt h140) (ne_of_gt h5)).mpr
-    rw [← m140_natF_mul (72 * 7) 5, ← m140_natF_mul 18 140]
-  have hs1v2 : s1.v2 = m140_natF 14 / m140_natF 5 := by
+    rw [hDenom, m140_div_natF_one (natF 7), m140_div_natF_one (natF 2),
+        ← m136_natF_add 7 1, ← m136_natF_add 2 7,
+        ← m136_natF_mul 8 9, ← m136_natF_mul 72 7]
+    apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h140) (ne_of_gt h5)).mpr
+    rw [← m136_natF_mul (72 * 7) 5, ← m136_natF_mul 18 140]
+  have hs1v2 : s1.v2 = natF 14 / natF 5 := by
     dsimp only [s1, m140_dualPathStep1, P, Vin]
-    rw [hDenom, m140_div_natF_one (m140_natF 7), ← m140_natF_add 7 1, ← m140_natF_mul 7 8, ← m140_natF_mul 56 7]
-    apply (m140_div_eq_div_iff (ne_of_gt h140) (ne_of_gt h5)).mpr
-    rw [← m140_natF_mul (56 * 7) 5, ← m140_natF_mul 14 140]
-  have hs2v2 : s2.v2 = m140_natF 49 / m140_natF 20 := by
+    rw [hDenom, m140_div_natF_one (natF 7), ← m136_natF_add 7 1, ← m136_natF_mul 7 8, ← m136_natF_mul 56 7]
+    apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h140) (ne_of_gt h5)).mpr
+    rw [← m136_natF_mul (56 * 7) 5, ← m136_natF_mul 14 140]
+  have hs2v2 : s2.v2 = natF 49 / natF 20 := by
     dsimp only [s2, m140_dualPathHoldStep, P, Vin]
-    rw [hDenom, hs1v1, hs1v2, m140_div_natF_one (m140_natF 7), m140_div_natF_one (m140_natF 2),
-        ← m140_natF_add 7 1, ← m140_natF_add 8 6, ← m140_natF_add 14 7,
-        ← m140_natF_mul 1 7]
-    have hrA : (m140_natF 7 : F) * (m140_natF 18 / m140_natF 5) + m140_natF 7 =
-        m140_natF 161 / m140_natF 5 := by
+    rw [hDenom, hs1v1, hs1v2, m140_div_natF_one (natF 7), m140_div_natF_one (natF 2),
+        ← m136_natF_add 7 1, ← m136_natF_add 8 6, ← m136_natF_add 14 7,
+        ← m136_natF_mul 1 7]
+    have hrA : (natF 7 : F) * (natF 18 / natF 5) + natF 7 =
+        natF 161 / natF 5 := by
       apply (eq_div_iff_mul_eq (ne_of_gt h5)).mpr
-      calc m140_natF 5 * (m140_natF 7 * (m140_natF 18 / m140_natF 5) + m140_natF 7)
-        _ = m140_natF 7 * ((m140_natF 18 / m140_natF 5) * m140_natF 5) + m140_natF 5 * m140_natF 7 := by
-            rw [mul_add, ← mul_assoc (m140_natF 5) (m140_natF 7) _,
-                mul_comm (m140_natF 5) (m140_natF 7), mul_assoc (m140_natF 7),
-                mul_comm (m140_natF 5) (m140_natF 18 / m140_natF 5)]
-        _ = m140_natF 7 * m140_natF 18 + m140_natF 5 * m140_natF 7 := by
+      calc natF 5 * (natF 7 * (natF 18 / natF 5) + natF 7)
+        _ = natF 7 * ((natF 18 / natF 5) * natF 5) + natF 5 * natF 7 := by
+            rw [mul_add, ← mul_assoc (natF 5) (natF 7) _,
+                mul_comm (natF 5) (natF 7), mul_assoc (natF 7),
+                mul_comm (natF 5) (natF 18 / natF 5)]
+        _ = natF 7 * natF 18 + natF 5 * natF 7 := by
             rw [div_mul_cancel _ (ne_of_gt h5)]
-        _ = m140_natF 161 := by
-            rw [← m140_natF_mul 7 18, ← m140_natF_mul 5 7, ← m140_natF_add (7 * 18) (5 * 7)]
-    have hrO : (m140_natF 2 : F) * (m140_natF 14 / m140_natF 5) = m140_natF 28 / m140_natF 5 := by
+        _ = natF 161 := by
+            rw [← m136_natF_mul 7 18, ← m136_natF_mul 5 7, ← m136_natF_add (7 * 18) (5 * 7)]
+    have hrO : (natF 2 : F) * (natF 14 / natF 5) = natF 28 / natF 5 := by
       apply (eq_div_iff_mul_eq (ne_of_gt h5)).mpr
-      calc m140_natF 5 * (m140_natF 2 * (m140_natF 14 / m140_natF 5))
-        _ = m140_natF 2 * ((m140_natF 14 / m140_natF 5) * m140_natF 5) := by
-            rw [← mul_assoc, mul_comm (m140_natF 5) (m140_natF 2), mul_assoc,
-                mul_comm (m140_natF 5) _]
-        _ = m140_natF 28 := by
-            rw [div_mul_cancel _ (ne_of_gt h5), ← m140_natF_mul 2 14]
+      calc natF 5 * (natF 2 * (natF 14 / natF 5))
+        _ = natF 2 * ((natF 14 / natF 5) * natF 5) := by
+            rw [← mul_assoc, mul_comm (natF 5) (natF 2), mul_assoc,
+                mul_comm (natF 5) _]
+        _ = natF 28 := by
+            rw [div_mul_cancel _ (ne_of_gt h5), ← m136_natF_mul 2 14]
     rw [hrA, hrO]
-    apply (m140_div_eq_div_iff (ne_of_gt h140) (ne_of_gt h20)).mpr
-    have h20eq : (m140_natF 20 : F) = m140_natF 5 * m140_natF 4 := m140_natF_mul 5 4
+    apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h140) (ne_of_gt h20)).mpr
+    have h20eq : (natF 20 : F) = natF 5 * natF 4 := m136_natF_mul 5 4
     rw [h20eq, add_mul,
-        ← mul_assoc (m140_natF 7 * _) (m140_natF 5) (m140_natF 4),
-        ← mul_assoc (m140_natF 21 * _) (m140_natF 5) (m140_natF 4),
-        mul_assoc (m140_natF 7) _ (m140_natF 5),
-        mul_assoc (m140_natF 21) _ (m140_natF 5),
+        ← mul_assoc (natF 7 * _) (natF 5) (natF 4),
+        ← mul_assoc (natF 21 * _) (natF 5) (natF 4),
+        mul_assoc (natF 7) _ (natF 5),
+        mul_assoc (natF 21) _ (natF 5),
         div_mul_cancel _ (ne_of_gt h5), div_mul_cancel _ (ne_of_gt h5),
-        ← m140_natF_mul 7 161, ← m140_natF_mul (7 * 161) 4,
-        ← m140_natF_mul 21 28, ← m140_natF_mul (21 * 28) 4,
-        ← m140_natF_add (7 * 161 * 4) (21 * 28 * 4),
-        ← m140_natF_mul 49 140]
-  have hOver25 : (m140_natF 5 / m140_natF 2) * Vdc < s1.v2 := by
+        ← m136_natF_mul 7 161, ← m136_natF_mul (7 * 161) 4,
+        ← m136_natF_mul 21 28, ← m136_natF_mul (21 * 28) 4,
+        ← m136_natF_add (7 * 161 * 4) (21 * 28 * 4),
+        ← m136_natF_mul 49 140]
+  have hOver25 : (natF 5 / natF 2) * Vdc < s1.v2 := by
     rw [hVdc, h1_eq, mul_one, hs1v2]
-    apply (m140_div_lt_div_iff h2 h5).mpr
-    rw [← m140_natF_mul 5 5, ← m140_natF_mul 14 2]
-    have hSplit : (m140_natF (14 * 2) : F) = m140_natF (5 * 5) + m140_natF 3 :=
-      m140_natF_add 25 3
+    apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff h2 h5).mpr
+    rw [← m136_natF_mul 5 5, ← m136_natF_mul 14 2]
+    have hSplit : (natF (14 * 2) : F) = natF (5 * 5) + natF 3 :=
+      m136_natF_add 25 3
     rw [hSplit]
     apply lt_of_sub_pos
-    rw [add_comm (m140_natF 25) (m140_natF 3), add_sub_cancel]
-    exact m140_natF_succ_pos 2
+    rw [add_comm (natF 25) (natF 3), add_sub_cancel]
+    exact m136_natF_succ_pos 2
   have hRise : (0 : F) < s1.v2 - v0 := by
     dsimp only [v0]
     rw [sub_zero, hs1v2]
-    exact div_pos (m140_natF_succ_pos 13) h5
+    exact div_pos (m136_natF_succ_pos 13) h5
   have hs2_lt_s1 : s2.v2 < s1.v2 := by
     rw [hs2v2, hs1v2]
-    apply (m140_div_lt_div_iff h20 h5).mpr
-    rw [← m140_natF_mul 49 5, ← m140_natF_mul 14 20]
-    have hSplit : (m140_natF (14 * 20) : F) = m140_natF (49 * 5) + m140_natF 35 :=
-      m140_natF_add 245 35
+    apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff h20 h5).mpr
+    rw [← m136_natF_mul 49 5, ← m136_natF_mul 14 20]
+    have hSplit : (natF (14 * 20) : F) = natF (49 * 5) + natF 35 :=
+      m136_natF_add 245 35
     rw [hSplit]
     apply lt_of_sub_pos
-    rw [add_comm (m140_natF 245) (m140_natF 35), add_sub_cancel]
-    exact m140_natF_succ_pos 34
+    rw [add_comm (natF 245) (natF 35), add_sub_cancel]
+    exact m136_natF_succ_pos 34
   have hFall : s2.v2 - s1.v2 < 0 := m140_sub_neg_iff_lt.mpr hs2_lt_s1
   have hVdc_lt_s2 : Vdc < s2.v2 := by
     rw [hVdc, hs2v2]
-    have h1div : (m140_natF 1 : F) = m140_natF 1 / m140_natF 1 := (m140_div_natF_one (m140_natF 1)).symm
+    have h1div : (natF 1 : F) = natF 1 / natF 1 := (m140_div_natF_one (natF 1)).symm
     rw [h1div]
-    apply (m140_div_lt_div_iff (m140_natF_succ_pos 0) h20).mpr
-    rw [← m140_natF_mul 1 20, ← m140_natF_mul 49 1]
-    have hSplit : (m140_natF (49 * 1) : F) = m140_natF (1 * 20) + m140_natF 29 :=
-      m140_natF_add 20 29
+    apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff (m136_natF_succ_pos 0) h20).mpr
+    rw [← m136_natF_mul 1 20, ← m136_natF_mul 49 1]
+    have hSplit : (natF (49 * 1) : F) = natF (1 * 20) + natF 29 :=
+      m136_natF_add 20 29
     rw [hSplit]
     apply lt_of_sub_pos
-    rw [add_comm (m140_natF 20) (m140_natF 29), add_sub_cancel]
-    exact m140_natF_succ_pos 28
+    rw [add_comm (natF 20) (natF 29), add_sub_cancel]
+    exact m136_natF_succ_pos 28
   have hs1_lt_Vin : s1.v2 < Vin := by
     rw [hs1v2]
     dsimp only [Vin]
-    have h7div : (m140_natF 7 : F) = m140_natF 7 / m140_natF 1 := (m140_div_natF_one (m140_natF 7)).symm
+    have h7div : (natF 7 : F) = natF 7 / natF 1 := (m140_div_natF_one (natF 7)).symm
     rw [h7div]
-    apply (m140_div_lt_div_iff h5 (m140_natF_succ_pos 0)).mpr
-    rw [← m140_natF_mul 14 1, ← m140_natF_mul 7 5]
-    have hSplit : (m140_natF (7 * 5) : F) = m140_natF (14 * 1) + m140_natF 21 :=
-      m140_natF_add 14 21
+    apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff h5 (m136_natF_succ_pos 0)).mpr
+    rw [← m136_natF_mul 14 1, ← m136_natF_mul 7 5]
+    have hSplit : (natF (7 * 5) : F) = natF (14 * 1) + natF 21 :=
+      m136_natF_add 14 21
     rw [hSplit]
     apply lt_of_sub_pos
-    rw [add_comm (m140_natF 14) (m140_natF 21), add_sub_cancel]
-    exact m140_natF_succ_pos 20
+    rw [add_comm (natF 14) (natF 21), add_sub_cancel]
+    exact m136_natF_succ_pos 20
   exact ⟨hVdc, hs1v2, hs2v2, hOver25, hRise, hFall, hVdc_lt_s2, hs2_lt_s1, hs1_lt_Vin⟩
 
 -- ============================================================================
@@ -9422,7 +8842,7 @@ theorem m140_passive_rc_bridge_initial_negative_undershoot_iff {F : Type u} [Ord
       ⟨lt_of_sub_pos, sub_pos_of_lt⟩
     apply Iff.trans hSubIff
     dsimp only [vP_dc, vM_dc, m140_bridgeArmDc]
-    apply Iff.trans (m140_div_lt_div_iff (add_pos hGm1 hGm2) (add_pos hGp1 hGp2))
+    apply Iff.trans (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff (add_pos hGm1 hGm2) (add_pos hGp1 hGp2))
     let C0 := P.Gm1 * P.Gp1
     have hL : (P.Gm1 * Vin) * (P.Gp1 + P.Gp2) = (C0 + P.Gm1 * P.Gp2) * Vin := by
       dsimp only [C0]
@@ -9447,7 +8867,7 @@ theorem m140_passive_rc_bridge_initial_negative_undershoot_iff {F : Type u} [Ord
       P.Gp1 * ((am + P.Gm1) + P.Gm2) < P.Gm1 * ((ap + P.Gp1) + P.Gp2) := by
     apply Iff.trans m140_sub_neg_iff_lt
     rw [hvP1_eq, hvM1_eq]
-    apply Iff.trans (m140_div_lt_div_iff hDp hDm)
+    apply Iff.trans (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff hDp hDm)
     have hL : (P.Gp1 * Vin) * ((am + P.Gm1) + P.Gm2) = (P.Gp1 * ((am + P.Gm1) + P.Gm2)) * Vin := by
       rw [mul_comm P.Gp1 Vin, mul_assoc Vin P.Gp1 _, mul_comm Vin _]
     have hR : (P.Gm1 * Vin) * ((ap + P.Gp1) + P.Gp2) = (P.Gm1 * ((ap + P.Gp1) + P.Gp2)) * Vin := by
@@ -9470,43 +8890,43 @@ theorem m140_passive_rc_bridge_initial_negative_undershoot_iff {F : Type u} [Ord
 theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [OrderedField F]
     {a G Vin v3_1 v2_1 v3_2 v2_2 u2_1 u3_1 u2_2 u3_2 : F}
     (ha : (0 : F) < a) (hG : (0 : F) < G) (hVin : (0 : F) < Vin)
-    (hCR1_3 : (m140_natF 2 * a + G) * v3_1 - a * v2_1 = a * Vin)
-    (hCR1_2 : (m140_natF 2 * a + G) * v2_1 - a * v3_1 = 0)
-    (hCR2_3 : (m140_natF 2 * a + G) * v3_2 - a * v2_2 = a * v3_1 + a * (v3_1 - v2_1))
-    (hCR2_2 : (m140_natF 2 * a + G) * v2_2 - a * v3_2 = a * v2_1 + a * (v2_1 - v3_1))
-    (hBoot1_2 : (m140_natF 2 * a + G) * u2_1 - a * u3_1 = (a + G) * Vin)
-    (hBoot1_3 : (m140_natF 2 * a + G) * u3_1 - a * u2_1 = G * Vin)
-    (hBoot2_2 : (m140_natF 2 * a + G) * u2_2 - a * u3_2 =
+    (hCR1_3 : (natF 2 * a + G) * v3_1 - a * v2_1 = a * Vin)
+    (hCR1_2 : (natF 2 * a + G) * v2_1 - a * v3_1 = 0)
+    (hCR2_3 : (natF 2 * a + G) * v3_2 - a * v2_2 = a * v3_1 + a * (v3_1 - v2_1))
+    (hCR2_2 : (natF 2 * a + G) * v2_2 - a * v3_2 = a * v2_1 + a * (v2_1 - v3_1))
+    (hBoot1_2 : (natF 2 * a + G) * u2_1 - a * u3_1 = (a + G) * Vin)
+    (hBoot1_3 : (natF 2 * a + G) * u3_1 - a * u2_1 = G * Vin)
+    (hBoot2_2 : (natF 2 * a + G) * u2_2 - a * u3_2 =
       (a * u2_1 + G * Vin) + a * (u2_1 - u3_1))
-    (hBoot2_3 : (m140_natF 2 * a + G) * u3_2 - a * u2_2 =
+    (hBoot2_3 : (natF 2 * a + G) * u3_2 - a * u2_2 =
       (a * u3_1 + G * Vin) + a * (u3_1 - u2_1)) :
     let D := m140_symFloatingDenom a G
     v2_1 = (sq a * Vin) / D ∧
     (0 : F) < v2_1 ∧ v2_1 < Vin ∧
     u2_1 = Vin - v2_1 ∧
     (0 : F) < u2_1 ∧ u2_1 < Vin ∧
-    v2_2 = ((sq a * (m140_natF 3 * sq a - sq G)) * Vin) / sq D ∧
+    v2_2 = ((sq a * (natF 3 * sq a - sq G)) * Vin) / sq D ∧
     u2_2 = Vin - v2_2 ∧
-    (v2_2 < 0 ↔ m140_natF 3 * sq a < sq G) ∧
-    (Vin < u2_2 ↔ m140_natF 3 * sq a < sq G) := by
+    (v2_2 < 0 ↔ natF 3 * sq a < sq G) ∧
+    (Vin < u2_2 ↔ natF 3 * sq a < sq G) := by
   intro D
-  have h1 : (m140_natF 1 : F) = 1 := zero_add 1
-  have h2_eq : (m140_natF 2 : F) = 1 + 1 := by
-    calc (m140_natF 2 : F)
-      _ = m140_natF 1 + m140_natF 1 := m140_natF_add 1 1
+  have h1 : (natF 1 : F) = 1 := zero_add 1
+  have h2_eq : (natF 2 : F) = 1 + 1 := by
+    calc (natF 2 : F)
+      _ = natF 1 + natF 1 := m136_natF_add 1 1
       _ = 1 + 1 := by rw [h1]
-  have h3_eq : (m140_natF 3 : F) = m140_natF 2 + 1 := rfl
-  have h3pos : (0 : F) < m140_natF 3 := m140_natF_succ_pos 2
+  have h3_eq : (natF 3 : F) = natF 2 + 1 := rfl
+  have h3pos : (0 : F) < natF 3 := m136_natF_succ_pos 2
   have hDpos : (0 : F) < D :=
     OrderedField.mul_pos (add_pos ha hG) (add_pos (OrderedField.mul_pos h3pos ha) hG)
   have hDne : D ≠ 0 := ne_of_gt hDpos
   have hSqDpos : (0 : F) < sq D := OrderedField.mul_pos hDpos hDpos
-  have hDiffA : (m140_natF 2 * a + G) - a = a + G := by
+  have hDiffA : (natF 2 * a + G) - a = a + G := by
     rw [h2_eq, add_mul, one_mul, add_assoc a a G, add_comm a (a + G), add_sub_cancel]
-  have hSumA : (m140_natF 2 * a + G) + a = m140_natF 3 * a + G := by
-    rw [h3_eq, add_mul, one_mul, add_comm (m140_natF 2 * a) G,
-        add_assoc G (m140_natF 2 * a) a, add_comm G _]
-  have hDet : (m140_natF 2 * a + G) * (m140_natF 2 * a + G) - a * a = D := by
+  have hSumA : (natF 2 * a + G) + a = natF 3 * a + G := by
+    rw [h3_eq, add_mul, one_mul, add_comm (natF 2 * a) G,
+        add_assoc G (natF 2 * a) a, add_comm G _]
+  have hDet : (natF 2 * a + G) * (natF 2 * a + G) - a * a = D := by
     dsimp only [D, m140_symFloatingDenom]
     have hSqDiff : ∀ x y : F, x * x - y * y = (x - y) * (x + y) := by
       intro x y
@@ -9515,14 +8935,14 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
         _ = (x - y) * x + (x - y) * y := mul_add (x - y) x y
         _ = (x * x - y * x) + (x * y - y * y) := by rw [sub_mul, sub_mul]
         _ = x * x - y * y := by rw [mul_comm y x, sub_add_sub_cancel]
-    rw [hSqDiff (m140_natF 2 * a + G) a, hDiffA, hSumA]
-  have hDetNe : (m140_natF 2 * a + G) * (m140_natF 2 * a + G) - a * a ≠ 0 := by
+    rw [hSqDiff (natF 2 * a + G) a, hDiffA, hSumA]
+  have hDetNe : (natF 2 * a + G) * (natF 2 * a + G) - a * a ≠ 0 := by
     rw [hDet]
     exact hDne
-  have hSol1 := m140_solve_2x2 hCR1_3 hCR1_2 hDetNe
-  have hv3_1_mul : D * v3_1 = ((m140_natF 2 * a + G) * a) * Vin := by
-    have hv3_1 : v3_1 = (((m140_natF 2 * a + G) * a) * Vin) / D := by
-      rw [hSol1.1, hDet, mul_zero, add_zero, mul_assoc (m140_natF 2 * a + G) a Vin]
+  have hSol1 := _root_.AxiomaticCircuits.shared_975_solve_2x2 hCR1_3 hCR1_2 hDetNe
+  have hv3_1_mul : D * v3_1 = ((natF 2 * a + G) * a) * Vin := by
+    have hv3_1 : v3_1 = (((natF 2 * a + G) * a) * Vin) / D := by
+      rw [hSol1.1, hDet, mul_zero, add_zero, mul_assoc (natF 2 * a + G) a Vin]
     exact (eq_div_iff_mul_eq hDne).mp hv3_1
   have hv2_1 : v2_1 = (sq a * Vin) / D := by
     dsimp only [sq]
@@ -9537,13 +8957,13 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
       apply lt_of_sub_pos
       rw [add_comm a G, add_sub_cancel]
       exact hG
-    have ha_lt2 : a < m140_natF 3 * a + G := by
-      have h3a : m140_natF 3 * a + G = a + (m140_natF 2 * a + G) := by
-        rw [h3_eq, add_comm (m140_natF 2) 1, add_mul, one_mul, add_assoc]
+    have ha_lt2 : a < natF 3 * a + G := by
+      have h3a : natF 3 * a + G = a + (natF 2 * a + G) := by
+        rw [h3_eq, add_comm (natF 2) 1, add_mul, one_mul, add_assoc]
       rw [h3a]
       apply lt_of_sub_pos
       rw [add_comm a _, add_sub_cancel]
-      exact add_pos (OrderedField.mul_pos (m140_natF_succ_pos 1) ha) hG
+      exact add_pos (OrderedField.mul_pos (m136_natF_succ_pos 1) ha) hG
     have hSqLt : sq a < D := by
       dsimp only [sq, D, m140_symFloatingDenom]
       exact OrderedField.lt_trans
@@ -9554,12 +8974,12 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
         mul_div_cancel_right Vin hDne] at hm
     exact hm
   -- Prove Step-1 bootstrap complementarity: `u2_1 = Vin - v2_1` and `u3_1 = Vin - v3_1`
-  have hComp1_2 : (m140_natF 2 * a + G) * (Vin - v2_1) - a * (Vin - v3_1) = (a + G) * Vin := by
+  have hComp1_2 : (natF 2 * a + G) * (Vin - v2_1) - a * (Vin - v3_1) = (a + G) * Vin := by
     rw [m140_linear_comb_complement, hDiffA, hCR1_2, sub_zero]
-  have hComp1_3 : (m140_natF 2 * a + G) * (Vin - v3_1) - a * (Vin - v2_1) = G * Vin := by
+  have hComp1_3 : (natF 2 * a + G) * (Vin - v3_1) - a * (Vin - v2_1) = G * Vin := by
     rw [m140_linear_comb_complement, hDiffA, hCR1_3, ← sub_mul, add_comm a G, add_sub_cancel]
-  have huSol1 := m140_solve_2x2 hBoot1_2 hBoot1_3 hDetNe
-  have hcSol1 := m140_solve_2x2 hComp1_2 hComp1_3 hDetNe
+  have huSol1 := _root_.AxiomaticCircuits.shared_975_solve_2x2 hBoot1_2 hBoot1_3 hDetNe
+  have hcSol1 := _root_.AxiomaticCircuits.shared_975_solve_2x2 hComp1_2 hComp1_3 hDetNe
   have hu2_1 : u2_1 = Vin - v2_1 := huSol1.1.trans hcSol1.1.symm
   have hu3_1 : u3_1 = Vin - v3_1 := huSol1.2.trans hcSol1.2.symm
   have hu2_1_pos : (0 : F) < u2_1 := by
@@ -9573,24 +8993,24 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
     rw [hSub]
     exact hv2_1_pos
   -- Closed-form Step-2 below-ground formula `v2_2`
-  have hSol2 := m140_solve_2x2 hCR2_3 hCR2_2 hDetNe
-  have hv2_2 : v2_2 = ((sq a * (m140_natF 3 * sq a - sq G)) * Vin) / sq D := by
+  have hSol2 := _root_.AxiomaticCircuits.shared_975_solve_2x2 hCR2_3 hCR2_2 hDetNe
+  have hv2_2 : v2_2 = ((sq a * (natF 3 * sq a - sq G)) * Vin) / sq D := by
     rw [hSol2.2, hDet]
     apply (eq_div_iff_mul_eq (mul_ne_zero hDne hDne)).mpr
     dsimp only [sq]
     have hL : (D * D) * ((a * (a * v3_1 + a * (v3_1 - v2_1)) +
-        (m140_natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) / D) =
+        (natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) / D) =
         a * (a * (D * v3_1) + a * (D * v3_1 - D * v2_1)) +
-        (m140_natF 2 * a + G) * (a * (D * v2_1) + a * (D * v2_1 - D * v3_1)) := by
+        (natF 2 * a + G) * (a * (D * v2_1) + a * (D * v2_1 - D * v3_1)) := by
       calc (D * D) * ((a * (a * v3_1 + a * (v3_1 - v2_1)) +
-              (m140_natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) / D)
+              (natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) / D)
         _ = D * (D * ((a * (a * v3_1 + a * (v3_1 - v2_1)) +
-              (m140_natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) / D)) := mul_assoc D D _
+              (natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) / D)) := mul_assoc D D _
         _ = D * (a * (a * v3_1 + a * (v3_1 - v2_1)) +
-              (m140_natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) := by
+              (natF 2 * a + G) * (a * v2_1 + a * (v2_1 - v3_1))) := by
             rw [mul_div_cancel_left _ hDne]
         _ = a * (a * (D * v3_1) + a * (D * v3_1 - D * v2_1)) +
-              (m140_natF 2 * a + G) * (a * (D * v2_1) + a * (D * v2_1 - D * v3_1)) := by
+              (natF 2 * a + G) * (a * (D * v2_1) + a * (D * v2_1 - D * v3_1)) := by
             have hPush : ∀ (k x y : F), D * (k * (a * x + a * (x - y))) =
                 k * (a * (D * x) + a * (D * x - D * y)) := by
               intro k x y
@@ -9599,29 +9019,29 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
                   ← mul_assoc D a x, mul_comm D a, mul_assoc a D x,
                   ← mul_assoc D a (x - y), mul_comm D a, mul_assoc a D (x - y),
                   mul_sub D x y]
-            rw [mul_add D, hPush a v3_1 v2_1, hPush (m140_natF 2 * a + G) v2_1 v3_1]
+            rw [mul_add D, hPush a v3_1 v2_1, hPush (natF 2 * a + G) v2_1 v3_1]
     rw [hL, hv3_1_mul, hv2_1_mul]
-    have hDiffS : (m140_natF 2 * a + G) * a - a * a = (a + G) * a := by
+    have hDiffS : (natF 2 * a + G) * a - a * a = (a + G) * a := by
       rw [← sub_mul, hDiffA]
-    have hTerm1 : a * (((m140_natF 2 * a + G) * a) * Vin) +
-        a * (((m140_natF 2 * a + G) * a) * Vin - (a * a) * Vin) =
-        ((a * a) * (m140_natF 3 * a + m140_natF 2 * G)) * Vin := by
+    have hTerm1 : a * (((natF 2 * a + G) * a) * Vin) +
+        a * (((natF 2 * a + G) * a) * Vin - (a * a) * Vin) =
+        ((a * a) * (natF 3 * a + natF 2 * G)) * Vin := by
       rw [← sub_mul, hDiffS, ← mul_add a, ← add_mul,
-          ← add_mul (m140_natF 2 * a + G) (a + G) a,
+          ← add_mul (natF 2 * a + G) (a + G) a,
           ← mul_assoc a (_ * a) Vin]
-      have hMid : (m140_natF 2 * a + G) + (a + G) = m140_natF 3 * a + m140_natF 2 * G := by
-        have h3a_eq : m140_natF 2 * a + a = m140_natF 3 * a := by
-          rw [h3_eq, add_mul (m140_natF 2) 1 a, one_mul]
-        have h2G_eq : G + G = m140_natF 2 * G := by
+      have hMid : (natF 2 * a + G) + (a + G) = natF 3 * a + natF 2 * G := by
+        have h3a_eq : natF 2 * a + a = natF 3 * a := by
+          rw [h3_eq, add_mul (natF 2) 1 a, one_mul]
+        have h2G_eq : G + G = natF 2 * G := by
           rw [h2_eq, add_mul (1 : F) 1 G, one_mul]
-        rw [add_add_add_comm (m140_natF 2 * a) G a G, h3a_eq, h2G_eq]
-      rw [hMid, mul_comm (m140_natF 3 * a + m140_natF 2 * G) a, ← mul_assoc a a _]
+        rw [add_add_add_comm (natF 2 * a) G a G, h3a_eq, h2G_eq]
+      rw [hMid, mul_comm (natF 3 * a + natF 2 * G) a, ← mul_assoc a a _]
     have hTerm2 : a * ((a * a) * Vin) +
-        a * ((a * a) * Vin - ((m140_natF 2 * a + G) * a) * Vin) =
+        a * ((a * a) * Vin - ((natF 2 * a + G) * a) * Vin) =
         -(((a * a) * G) * Vin) := by
-      have hNegDiff : (a * a) - ((m140_natF 2 * a + G) * a) = -(G * a) - a * a := by
-        calc (a * a) - ((m140_natF 2 * a + G) * a)
-          _ = -(((m140_natF 2 * a + G) * a) - (a * a)) := (neg_sub _ _).symm
+      have hNegDiff : (a * a) - ((natF 2 * a + G) * a) = -(G * a) - a * a := by
+        calc (a * a) - ((natF 2 * a + G) * a)
+          _ = -(((natF 2 * a + G) * a) - (a * a)) := (neg_sub _ _).symm
           _ = -((a + G) * a) := by rw [hDiffS]
           _ = -(G * a) - a * a := by
               rw [add_mul a G a, neg_add, add_comm (-(a * a)) (-(G * a)), ← sub_eq_add_neg]
@@ -9631,28 +9051,28 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
           ← mul_assoc a (G * a) Vin, ← mul_assoc a G a,
           mul_comm a G, mul_assoc G a a, mul_comm G (a * a)]
     rw [hTerm1, hTerm2, mul_neg, ← sub_eq_add_neg,
-        ← mul_assoc a ((a * a) * (m140_natF 3 * a + m140_natF 2 * G)) Vin,
-        ← mul_assoc (m140_natF 2 * a + G) ((a * a) * G) Vin,
+        ← mul_assoc a ((a * a) * (natF 3 * a + natF 2 * G)) Vin,
+        ← mul_assoc (natF 2 * a + G) ((a * a) * G) Vin,
         ← sub_mul]
-    have hCore : a * ((a * a) * (m140_natF 3 * a + m140_natF 2 * G)) -
-        (m140_natF 2 * a + G) * ((a * a) * G) =
-        (a * a) * (m140_natF 3 * (a * a) - G * G) := by
-      have hA : a * ((a * a) * (m140_natF 3 * a + m140_natF 2 * G)) =
-          (a * a) * (m140_natF 3 * (a * a) + (m140_natF 2 * a) * G) := by
+    have hCore : a * ((a * a) * (natF 3 * a + natF 2 * G)) -
+        (natF 2 * a + G) * ((a * a) * G) =
+        (a * a) * (natF 3 * (a * a) - G * G) := by
+      have hA : a * ((a * a) * (natF 3 * a + natF 2 * G)) =
+          (a * a) * (natF 3 * (a * a) + (natF 2 * a) * G) := by
         rw [← mul_assoc a (a * a) _, mul_comm a (a * a), mul_assoc (a * a) a _,
-            mul_add a (m140_natF 3 * a) (m140_natF 2 * G),
-            ← mul_assoc a (m140_natF 3) a, mul_comm a (m140_natF 3), mul_assoc (m140_natF 3) a a,
-            ← mul_assoc a (m140_natF 2) G, mul_comm a (m140_natF 2)]
-      have hB : (m140_natF 2 * a + G) * ((a * a) * G) =
-          (a * a) * ((m140_natF 2 * a) * G + G * G) := by
-        rw [← mul_assoc (m140_natF 2 * a + G) (a * a) G,
-            mul_comm (m140_natF 2 * a + G) (a * a),
-            mul_assoc (a * a) (m140_natF 2 * a + G) G,
-            add_mul (m140_natF 2 * a) G G]
+            mul_add a (natF 3 * a) (natF 2 * G),
+            ← mul_assoc a (natF 3) a, mul_comm a (natF 3), mul_assoc (natF 3) a a,
+            ← mul_assoc a (natF 2) G, mul_comm a (natF 2)]
+      have hB : (natF 2 * a + G) * ((a * a) * G) =
+          (a * a) * ((natF 2 * a) * G + G * G) := by
+        rw [← mul_assoc (natF 2 * a + G) (a * a) G,
+            mul_comm (natF 2 * a + G) (a * a),
+            mul_assoc (a * a) (natF 2 * a + G) G,
+            add_mul (natF 2 * a) G G]
       rw [hA, hB, ← mul_sub (a * a),
-          sub_eq_add_neg (m140_natF 3 * (a * a) + (m140_natF 2 * a) * G) _,
-          neg_add, add_assoc (m140_natF 3 * (a * a)) ((m140_natF 2 * a) * G) _,
-          ← add_assoc ((m140_natF 2 * a) * G) (-((m140_natF 2 * a) * G)) (-(G * G)),
+          sub_eq_add_neg (natF 3 * (a * a) + (natF 2 * a) * G) _,
+          neg_add, add_assoc (natF 3 * (a * a)) ((natF 2 * a) * G) _,
+          ← add_assoc ((natF 2 * a) * G) (-((natF 2 * a) * G)) (-(G * G)),
           add_neg_cancel, zero_add, ← sub_eq_add_neg]
     rw [hCore]
   -- Step-2 bootstrap complementarity: `u2_2 = Vin - v2_2`
@@ -9661,7 +9081,7 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
         add_comm (Vin - v2_1) (v3_1 - Vin), sub_add_sub_cancel, ← neg_sub]
   have hDiff1_rev : u3_1 - u2_1 = -(v3_1 - v2_1) := by
     rw [← neg_sub u2_1 u3_1, hDiff1, neg_neg, ← neg_sub v3_1 v2_1]
-  have hComp2_2 : (m140_natF 2 * a + G) * (Vin - v2_2) - a * (Vin - v3_2) =
+  have hComp2_2 : (natF 2 * a + G) * (Vin - v2_2) - a * (Vin - v3_2) =
       (a * u2_1 + G * Vin) + a * (u2_1 - u3_1) := by
     rw [m140_linear_comb_complement, hDiffA, hCR2_2, hDiff1, hu2_1, mul_sub a Vin v2_1,
         mul_neg a (v2_1 - v3_1), add_mul a G Vin]
@@ -9672,7 +9092,7 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
               ← add_assoc (a * Vin + -(a * v2_1)) (G * Vin) (-(a * (v2_1 - v3_1)))]
       _ = ((a * Vin - a * v2_1) + G * Vin) + (-(a * (v2_1 - v3_1))) := by
           rw [← sub_eq_add_neg (a * Vin) (a * v2_1)]
-  have hComp2_3 : (m140_natF 2 * a + G) * (Vin - v3_2) - a * (Vin - v2_2) =
+  have hComp2_3 : (natF 2 * a + G) * (Vin - v3_2) - a * (Vin - v2_2) =
       (a * u3_1 + G * Vin) + a * (u3_1 - u2_1) := by
     rw [m140_linear_comb_complement, hDiffA, hCR2_3, hDiff1_rev, hu3_1, mul_sub a Vin v3_1,
         mul_neg a (v3_1 - v2_1), add_mul a G Vin]
@@ -9683,13 +9103,13 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
               ← add_assoc (a * Vin + -(a * v3_1)) (G * Vin) (-(a * (v3_1 - v2_1)))]
       _ = ((a * Vin - a * v3_1) + G * Vin) + (-(a * (v3_1 - v2_1))) := by
           rw [← sub_eq_add_neg (a * Vin) (a * v3_1)]
-  have huSol2 := m140_solve_2x2 hBoot2_2 hBoot2_3 hDetNe
-  have hcSol2 := m140_solve_2x2 hComp2_2 hComp2_3 hDetNe
+  have huSol2 := _root_.AxiomaticCircuits.shared_975_solve_2x2 hBoot2_2 hBoot2_3 hDetNe
+  have hcSol2 := _root_.AxiomaticCircuits.shared_975_solve_2x2 hComp2_2 hComp2_3 hDetNe
   have hu2_2 : u2_2 = Vin - v2_2 := huSol2.1.trans hcSol2.1.symm
   have hSqaPos : (0 : F) < sq a := OrderedField.mul_pos ha ha
-  have hNegIff : v2_2 < 0 ↔ m140_natF 3 * sq a < sq G := by
+  have hNegIff : v2_2 < 0 ↔ natF 3 * sq a < sq G := by
     rw [hv2_2]
-    apply Iff.trans (m140_div_neg_iff_neg_of_pos hSqDpos)
+    apply Iff.trans (_root_.AxiomaticCircuits.shared_m25_div_lt_zero_iff_of_pos hSqDpos)
     constructor
     · intro hlt
       have hm := mul_lt_mul_of_pos_right hlt (inv_pos hVin)
@@ -9699,13 +9119,13 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
           one_mul, mul_zero] at hm2
       exact m140_sub_neg_iff_lt.mp hm2
     · intro hlt
-      have hSubNeg : m140_natF 3 * sq a - sq G < 0 := m140_sub_neg_iff_lt.mpr hlt
+      have hSubNeg : natF 3 * sq a - sq G < 0 := m140_sub_neg_iff_lt.mpr hlt
       have hm1 := mul_lt_mul_of_pos_left hSubNeg hSqaPos
       rw [mul_zero] at hm1
       have hm2 := mul_lt_mul_of_pos_right hm1 hVin
       rw [zero_mul] at hm2
       exact hm2
-  have hOverIff : Vin < u2_2 ↔ m140_natF 3 * sq a < sq G := by
+  have hOverIff : Vin < u2_2 ↔ natF 3 * sq a < sq G := by
     have h1 : Vin < u2_2 ↔ v2_2 < 0 := by
       rw [hu2_2]
       constructor
@@ -9737,136 +9157,136 @@ theorem m140_common_ground_floating_cap_step2_rail_dichotomy {F : Type u} [Order
 -- ============================================================================
 theorem m140_common_ground_twin_t_positive_dc_below_ground_undershoot {F : Type u} [OrderedField F] :
     let P : m140_TwinTUndershootParams F := {
-      a1  := m140_natF 30,
-      G1  := m140_natF 45,
-      a2  := m140_natF 15,
-      G2  := m140_natF 45,
-      Gdc := m140_natF 1
+      a1  := natF 30,
+      G1  := natF 45,
+      a2  := natF 15,
+      G2  := natF 45,
+      Gdc := natF 1
     }
-    let Vin : F := m140_natF 1
+    let Vin : F := natF 1
     let s1 := m140_twinTStep1 P Vin
     let s2 := m140_twinTHoldStep P Vin s1
     let Vdc := m140_twinTDcTarget P Vin
-    s1.v2 = m140_natF 4 / m140_natF 39 ∧
-    s2.v2 = -(m140_natF 1 / m140_natF 169) ∧
-    Vdc = m140_natF 1 / m140_natF 46 ∧
+    s1.v2 = natF 4 / natF 39 ∧
+    s2.v2 = -(natF 1 / natF 169) ∧
+    Vdc = natF 1 / natF 46 ∧
     (0 : F) < s1.v2 ∧
     s2.v2 < 0 ∧
     (0 : F) < Vdc := by
   intro P Vin s1 s2 Vdc
-  have h39 : (0 : F) < m140_natF 39 := m140_natF_succ_pos 38
-  have h46 : (0 : F) < m140_natF 46 := m140_natF_succ_pos 45
-  have h169 : (0 : F) < m140_natF 169 := m140_natF_succ_pos 168
-  have h5265 : (0 : F) < m140_natF 5265 := m140_natF_succ_pos 5264
-  have hDenom : m140_twinTDenom P = m140_natF 5265 := by
+  have h39 : (0 : F) < natF 39 := m136_natF_succ_pos 38
+  have h46 : (0 : F) < natF 46 := m136_natF_succ_pos 45
+  have h169 : (0 : F) < natF 169 := m136_natF_succ_pos 168
+  have h5265 : (0 : F) < natF 5265 := m136_natF_succ_pos 5264
+  have hDenom : m140_twinTDenom P = natF 5265 := by
     dsimp only [m140_twinTDenom, P]
-    rw [← m140_natF_add 30 45, ← m140_natF_add 75 15,
-        ← m140_natF_add 15 45, ← m140_natF_add 60 1,
-        ← m140_natF_mul 90 61, ← m140_natF_mul 15 15]
-    have hSplit : (m140_natF (90 * 61) : F) = m140_natF 5265 + m140_natF (15 * 15) :=
-      m140_natF_add 5265 225
+    rw [← m136_natF_add 30 45, ← m136_natF_add 75 15,
+        ← m136_natF_add 15 45, ← m136_natF_add 60 1,
+        ← m136_natF_mul 90 61, ← m136_natF_mul 15 15]
+    have hSplit : (natF (90 * 61) : F) = natF 5265 + natF (15 * 15) :=
+      m136_natF_add 5265 225
     rw [hSplit, add_sub_cancel]
-  have hs1v1 : s1.v1 = m140_natF 41 / m140_natF 117 := by
-    have h117 : (0 : F) < m140_natF 117 := m140_natF_succ_pos 116
+  have hs1v1 : s1.v1 = natF 41 / natF 117 := by
+    have h117 : (0 : F) < natF 117 := m136_natF_succ_pos 116
     dsimp only [s1, m140_twinTStep1, P, Vin]
-    rw [hDenom, ← m140_natF_add 15 45, ← m140_natF_add 60 1,
-        ← m140_natF_mul 30 1, ← m140_natF_mul 1 1,
-        ← m140_natF_mul 61 30, ← m140_natF_mul 15 1, ← m140_natF_add 1830 15]
-    apply (m140_div_eq_div_iff (ne_of_gt h5265) (ne_of_gt h117)).mpr
-    rw [← m140_natF_mul 1845 117, ← m140_natF_mul 41 5265]
-  have hs1v2 : s1.v2 = m140_natF 4 / m140_natF 39 := by
+    rw [hDenom, ← m136_natF_add 15 45, ← m136_natF_add 60 1,
+        ← m136_natF_mul 30 1, ← m136_natF_mul 1 1,
+        ← m136_natF_mul 61 30, ← m136_natF_mul 15 1, ← m136_natF_add 1830 15]
+    apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h5265) (ne_of_gt h117)).mpr
+    rw [← m136_natF_mul 1845 117, ← m136_natF_mul 41 5265]
+  have hs1v2 : s1.v2 = natF 4 / natF 39 := by
     dsimp only [s1, m140_twinTStep1, P, Vin]
-    rw [hDenom, ← m140_natF_add 30 45, ← m140_natF_add 75 15,
-        ← m140_natF_mul 30 1, ← m140_natF_mul 1 1,
-        ← m140_natF_mul 15 30, ← m140_natF_mul 90 1, ← m140_natF_add 450 90]
-    apply (m140_div_eq_div_iff (ne_of_gt h5265) (ne_of_gt h39)).mpr
-    rw [← m140_natF_mul 540 39, ← m140_natF_mul 4 5265]
-  have hs2v2 : s2.v2 = -(m140_natF 1 / m140_natF 169) := by
-    have h117 : (0 : F) < m140_natF 117 := m140_natF_succ_pos 116
+    rw [hDenom, ← m136_natF_add 30 45, ← m136_natF_add 75 15,
+        ← m136_natF_mul 30 1, ← m136_natF_mul 1 1,
+        ← m136_natF_mul 15 30, ← m136_natF_mul 90 1, ← m136_natF_add 450 90]
+    apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h5265) (ne_of_gt h39)).mpr
+    rw [← m136_natF_mul 540 39, ← m136_natF_mul 4 5265]
+  have hs2v2 : s2.v2 = -(natF 1 / natF 169) := by
+    have h117 : (0 : F) < natF 117 := m136_natF_succ_pos 116
     dsimp only [s2, m140_twinTHoldStep, P, Vin]
-    rw [hDenom, hs1v1, hs1v2, ← m140_natF_add 30 45, ← m140_natF_add 75 15, ← m140_natF_mul 1 1]
-    have hDiff : (m140_natF 41 : F) / m140_natF 117 - m140_natF 4 / m140_natF 39 =
-        m140_natF 29 / m140_natF 117 := by
-      have h4_39 : m140_natF 4 / m140_natF 39 = (m140_natF 12 : F) / m140_natF 117 := by
-        apply (m140_div_eq_div_iff (ne_of_gt h39) (ne_of_gt h117)).mpr
-        rw [← m140_natF_mul 4 117, ← m140_natF_mul 12 39]
+    rw [hDenom, hs1v1, hs1v2, ← m136_natF_add 30 45, ← m136_natF_add 75 15, ← m136_natF_mul 1 1]
+    have hDiff : (natF 41 : F) / natF 117 - natF 4 / natF 39 =
+        natF 29 / natF 117 := by
+      have h4_39 : natF 4 / natF 39 = (natF 12 : F) / natF 117 := by
+        apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h39) (ne_of_gt h117)).mpr
+        rw [← m136_natF_mul 4 117, ← m136_natF_mul 12 39]
       rw [h4_39, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
-      have h41 : (m140_natF 41 : F) = m140_natF 29 + m140_natF 12 := m140_natF_add 29 12
+      have h41 : (natF 41 : F) = natF 29 + natF 12 := m136_natF_add 29 12
       rw [h41, add_sub_cancel]
-    have hDiffNeg : (m140_natF 4 : F) / m140_natF 39 - m140_natF 41 / m140_natF 117 =
-        -(m140_natF 29 / m140_natF 117) := by
-      rw [← neg_sub (m140_natF 41 / m140_natF 117), hDiff]
+    have hDiffNeg : (natF 4 : F) / natF 39 - natF 41 / natF 117 =
+        -(natF 29 / natF 117) := by
+      rw [← neg_sub (natF 41 / natF 117), hDiff]
     rw [hDiff, hDiffNeg]
-    have hrA : (m140_natF 30 : F) * (m140_natF 41 / m140_natF 117) +
-        m140_natF 15 * (m140_natF 29 / m140_natF 117) = m140_natF 555 / m140_natF 39 := by
-      rw [div_eq_mul_inv (m140_natF 41), div_eq_mul_inv (m140_natF 29),
-          ← mul_assoc (m140_natF 30), ← mul_assoc (m140_natF 15),
+    have hrA : (natF 30 : F) * (natF 41 / natF 117) +
+        natF 15 * (natF 29 / natF 117) = natF 555 / natF 39 := by
+      rw [div_eq_mul_inv (natF 41), div_eq_mul_inv (natF 29),
+          ← mul_assoc (natF 30), ← mul_assoc (natF 15),
           ← add_mul, ← div_eq_mul_inv,
-          ← m140_natF_mul 30 41, ← m140_natF_mul 15 29, ← m140_natF_add 1230 435]
-      apply (m140_div_eq_div_iff (ne_of_gt h117) (ne_of_gt h39)).mpr
-      rw [← m140_natF_mul 1665 39, ← m140_natF_mul 555 117]
-    have hrO : (m140_natF 1 : F) + m140_natF 15 * (-(m140_natF 29 / m140_natF 117)) =
-        -(m140_natF 106 / m140_natF 39) := by
-      have h15_29 : (m140_natF 15 : F) * (m140_natF 29 / m140_natF 117) = m140_natF 145 / m140_natF 39 := by
-        rw [div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv, ← m140_natF_mul 15 29]
-        apply (m140_div_eq_div_iff (ne_of_gt h117) (ne_of_gt h39)).mpr
-        rw [← m140_natF_mul 435 39, ← m140_natF_mul 145 117]
-      have h1_39 : (m140_natF 1 : F) = m140_natF 39 / m140_natF 39 := by
+          ← m136_natF_mul 30 41, ← m136_natF_mul 15 29, ← m136_natF_add 1230 435]
+      apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h117) (ne_of_gt h39)).mpr
+      rw [← m136_natF_mul 1665 39, ← m136_natF_mul 555 117]
+    have hrO : (natF 1 : F) + natF 15 * (-(natF 29 / natF 117)) =
+        -(natF 106 / natF 39) := by
+      have h15_29 : (natF 15 : F) * (natF 29 / natF 117) = natF 145 / natF 39 := by
+        rw [div_eq_mul_inv, ← mul_assoc, ← div_eq_mul_inv, ← m136_natF_mul 15 29]
+        apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h117) (ne_of_gt h39)).mpr
+        rw [← m136_natF_mul 435 39, ← m136_natF_mul 145 117]
+      have h1_39 : (natF 1 : F) = natF 39 / natF 39 := by
         apply (eq_div_iff_mul_eq (ne_of_gt h39)).mpr
-        rw [← m140_natF_mul 39 1]
-      rw [mul_neg, h15_29, h1_39, ← sub_eq_add_neg, div_eq_mul_inv (m140_natF 39),
-          div_eq_mul_inv (m140_natF 145), ← sub_mul,
-          ← neg_sub (m140_natF 145) (m140_natF 39)]
-      have h145 : (m140_natF 145 : F) = m140_natF 106 + m140_natF 39 := m140_natF_add 106 39
+        rw [← m136_natF_mul 39 1]
+      rw [mul_neg, h15_29, h1_39, ← sub_eq_add_neg, div_eq_mul_inv (natF 39),
+          div_eq_mul_inv (natF 145), ← sub_mul,
+          ← neg_sub (natF 145) (natF 39)]
+      have h145 : (natF 145 : F) = natF 106 + natF 39 := m136_natF_add 106 39
       rw [h145, add_sub_cancel, neg_mul, ← div_eq_mul_inv]
     rw [hrA, hrO]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h5265)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h169)
-    have hRHS : ((m140_natF 5265 : F) * (-(m140_natF 1 / m140_natF 169))) * m140_natF 169 =
-        -(m140_natF 5265) := by
+    have hRHS : ((natF 5265 : F) * (-(natF 1 / natF 169))) * natF 169 =
+        -(natF 5265) := by
       rw [mul_neg, neg_mul, mul_assoc, div_mul_cancel _ (ne_of_gt h169),
-          ← m140_natF_mul 5265 1]
-    have hLHS : ((m140_natF 15 : F) * (m140_natF 555 / m140_natF 39) +
-        m140_natF 90 * (-(m140_natF 106 / m140_natF 39))) * m140_natF 169 =
-        -(m140_natF 5265) := by
+          ← m136_natF_mul 5265 1]
+    have hLHS : ((natF 15 : F) * (natF 555 / natF 39) +
+        natF 90 * (-(natF 106 / natF 39))) * natF 169 =
+        -(natF 5265) := by
       -- Multiply by 3 on the right to cancel `/ 39` since `169 * 3 = 39 * 13`!
-      apply eq_of_mul_right_cancel (ne_of_gt (m140_natF_succ_pos 2))
-      have h169x3 : (m140_natF 169 : F) * m140_natF 3 = m140_natF 39 * m140_natF 13 := by
-        rw [← m140_natF_mul 169 3, ← m140_natF_mul 39 13]
-      rw [mul_assoc _ (m140_natF 169) (m140_natF 3), h169x3,
-          mul_neg (m140_natF 90), add_mul,
-          ← mul_assoc (m140_natF 15 * _) (m140_natF 39) (m140_natF 13),
-          ← mul_assoc (-(m140_natF 90 * _)) (m140_natF 39) (m140_natF 13),
-          mul_assoc (m140_natF 15) _ (m140_natF 39),
-          neg_mul (m140_natF 90 * _) (m140_natF 39),
-          mul_assoc (m140_natF 90) _ (m140_natF 39),
+      apply eq_of_mul_right_cancel (ne_of_gt (m136_natF_succ_pos 2))
+      have h169x3 : (natF 169 : F) * natF 3 = natF 39 * natF 13 := by
+        rw [← m136_natF_mul 169 3, ← m136_natF_mul 39 13]
+      rw [mul_assoc _ (natF 169) (natF 3), h169x3,
+          mul_neg (natF 90), add_mul,
+          ← mul_assoc (natF 15 * _) (natF 39) (natF 13),
+          ← mul_assoc (-(natF 90 * _)) (natF 39) (natF 13),
+          mul_assoc (natF 15) _ (natF 39),
+          neg_mul (natF 90 * _) (natF 39),
+          mul_assoc (natF 90) _ (natF 39),
           div_mul_cancel _ (ne_of_gt h39), div_mul_cancel _ (ne_of_gt h39),
-          neg_mul (m140_natF 90 * m140_natF 106) (m140_natF 13),
-          ← m140_natF_mul 15 555, ← m140_natF_mul (15 * 555) 13,
-          ← m140_natF_mul 90 106, ← m140_natF_mul (90 * 106) 13,
-          neg_mul (m140_natF 5265) (m140_natF 3), ← m140_natF_mul 5265 3,
-          ← sub_eq_add_neg, ← neg_sub (m140_natF (90 * 106 * 13)) (m140_natF (15 * 555 * 13))]
-      have hSplit : (m140_natF (90 * 106 * 13) : F) =
-          m140_natF (5265 * 3) + m140_natF (15 * 555 * 13) :=
-        m140_natF_add 15795 108225
+          neg_mul (natF 90 * natF 106) (natF 13),
+          ← m136_natF_mul 15 555, ← m136_natF_mul (15 * 555) 13,
+          ← m136_natF_mul 90 106, ← m136_natF_mul (90 * 106) 13,
+          neg_mul (natF 5265) (natF 3), ← m136_natF_mul 5265 3,
+          ← sub_eq_add_neg, ← neg_sub (natF (90 * 106 * 13)) (natF (15 * 555 * 13))]
+      have hSplit : (natF (90 * 106 * 13) : F) =
+          natF (5265 * 3) + natF (15 * 555 * 13) :=
+        m136_natF_add 15795 108225
       rw [hSplit, add_sub_cancel]
     exact hRHS.trans hLHS.symm
-  have hVdc : Vdc = m140_natF 1 / m140_natF 46 := by
+  have hVdc : Vdc = natF 1 / natF 46 := by
     dsimp only [Vdc, m140_twinTDcTarget, P, Vin]
-    rw [← m140_natF_mul 1 1, ← m140_natF_add 45 1]
+    rw [← m136_natF_mul 1 1, ← m136_natF_add 45 1]
   have hs1Pos : (0 : F) < s1.v2 := by
     rw [hs1v2]
-    exact div_pos (m140_natF_succ_pos 3) h39
+    exact div_pos (m136_natF_succ_pos 3) h39
   have hs2Neg : s2.v2 < 0 := by
     rw [hs2v2]
-    have hPos : (0 : F) < m140_natF 1 / m140_natF 169 := div_pos (m140_natF_succ_pos 0) h169
-    have hn := OrderedField.add_lt_add_left hPos (-(m140_natF 1 / m140_natF 169))
+    have hPos : (0 : F) < natF 1 / natF 169 := div_pos (m136_natF_succ_pos 0) h169
+    have hn := OrderedField.add_lt_add_left hPos (-(natF 1 / natF 169))
     rw [add_zero, neg_add_cancel] at hn
     exact hn
   have hVdcPos : (0 : F) < Vdc := by
     rw [hVdc]
-    exact div_pos (m140_natF_succ_pos 0) h46
+    exact div_pos (m136_natF_succ_pos 0) h46
   exact ⟨hs1v2, hs2v2, hVdc, hs1Pos, hs2Neg, hVdcPos⟩
 
 -- ============================================================================
@@ -9874,220 +9294,220 @@ theorem m140_common_ground_twin_t_positive_dc_below_ground_undershoot {F : Type 
 -- ============================================================================
 theorem m140_inductorless_rc_dichotomy_rational_cots_master_witness {F : Type u} [OrderedField F] :
     let Pcauer : m140_Cauer2Params F := {
-      G1 := m140_natF 1, G2 := m140_natF 1,
-      C1 := m140_natF 1, C2 := m140_natF 1, dt := m140_natF 1
+      G1 := natF 1, G2 := natF 1,
+      C1 := natF 1, C2 := natF 1, dt := natF 1
     }
     let Pdual : m140_DualPathTargetParams F := {
-      Gtop := m140_natF 1, Gsh := m140_natF 6, G2 := m140_natF 7,
-      C1 := m140_natF 7, C2 := m140_natF 2, dt := m140_natF 1
+      Gtop := natF 1, Gsh := natF 6, G2 := natF 7,
+      C1 := natF 7, C2 := natF 2, dt := natF 1
     }
     let Pbr : m140_BridgeRCParams F := {
-      Gp1 := m140_natF 5, Gp2 := m140_natF 1, Cp := m140_natF 8,
-      Gm1 := m140_natF 3, Gm2 := m140_natF 3, Cm := m140_natF 1, dt := m140_natF 1
+      Gp1 := natF 5, Gp2 := natF 1, Cp := natF 8,
+      Gm1 := natF 3, Gm2 := natF 3, Cm := natF 1, dt := natF 1
     }
     let Ptt : m140_TwinTUndershootParams F := {
-      a1 := m140_natF 30, G1 := m140_natF 45,
-      a2 := m140_natF 15, G2 := m140_natF 45, Gdc := m140_natF 1
+      a1 := natF 30, G1 := natF 45,
+      a2 := natF 15, G2 := natF 45, Gdc := natF 1
     }
-    let vP1 := m140_bridgeArmStep Pbr.Gp1 Pbr.Gp2 Pbr.Cp Pbr.dt (m140_natF 1) 0
-    let vM1 := m140_bridgeArmStep Pbr.Gm1 Pbr.Gm2 Pbr.Cm Pbr.dt (m140_natF 1) 0
-    let vP2 := m140_bridgeArmStep Pbr.Gp1 Pbr.Gp2 Pbr.Cp Pbr.dt (m140_natF 1) vP1
-    let vM2 := m140_bridgeArmStep Pbr.Gm1 Pbr.Gm2 Pbr.Cm Pbr.dt (m140_natF 1) vM1
+    let vP1 := m140_bridgeArmStep Pbr.Gp1 Pbr.Gp2 Pbr.Cp Pbr.dt (natF 1) 0
+    let vM1 := m140_bridgeArmStep Pbr.Gm1 Pbr.Gm2 Pbr.Cm Pbr.dt (natF 1) 0
+    let vP2 := m140_bridgeArmStep Pbr.Gp1 Pbr.Gp2 Pbr.Cp Pbr.dt (natF 1) vP1
+    let vM2 := m140_bridgeArmStep Pbr.Gm1 Pbr.Gm2 Pbr.Cm Pbr.dt (natF 1) vM1
     -- (1) Grounded Cauer strictly monotone & rail-bounded (`1/5 -> 2/5`, all `k` monotone)
-    (m140_cauer2Traj Pcauer (m140_natF 1) 1).v2 = m140_natF 1 / m140_natF 5 ∧
-    (m140_cauer2Traj Pcauer (m140_natF 1) 2).v2 = m140_natF 2 / m140_natF 5 ∧
+    (m140_cauer2Traj Pcauer (natF 1) 1).v2 = natF 1 / natF 5 ∧
+    (m140_cauer2Traj Pcauer (natF 1) 2).v2 = natF 2 / natF 5 ∧
     (∀ k : Nat,
-      (0 : F) ≤ (m140_cauer2Traj Pcauer (m140_natF 1) k).v2 ∧
-      (m140_cauer2Traj Pcauer (m140_natF 1) k).v2 ≤
-        (m140_cauer2Traj Pcauer (m140_natF 1) (k + 1)).v2 ∧
-      (m140_cauer2Traj Pcauer (m140_natF 1) (k + 1)).v2 ≤ m140_natF 1) ∧
+      (0 : F) ≤ (m140_cauer2Traj Pcauer (natF 1) k).v2 ∧
+      (m140_cauer2Traj Pcauer (natF 1) k).v2 ≤
+        (m140_cauer2Traj Pcauer (natF 1) (k + 1)).v2 ∧
+      (m140_cauer2Traj Pcauer (natF 1) (k + 1)).v2 ≤ natF 1) ∧
     -- (2) Common-ground zero-start `2.8x` target overshoot & non-monotonic decay
-    (m140_natF 5 / m140_natF 2) * m140_dualPathDcTarget Pdual (m140_natF 7) <
-      (m140_dualPathStep1 Pdual (m140_natF 7)).v2 ∧
-    (m140_dualPathHoldStep Pdual (m140_natF 7) (m140_dualPathStep1 Pdual (m140_natF 7))).v2 <
-      (m140_dualPathStep1 Pdual (m140_natF 7)).v2 ∧
+    (natF 5 / natF 2) * m140_dualPathDcTarget Pdual (natF 7) <
+      (m140_dualPathStep1 Pdual (natF 7)).v2 ∧
+    (m140_dualPathHoldStep Pdual (natF 7) (m140_dualPathStep1 Pdual (natF 7))).v2 <
+      (m140_dualPathStep1 Pdual (natF 7)).v2 ∧
     -- (3) Passive RC bridge initial negative undershoot (`-1/14`) & sign reversal (`+1/14 -> +1/3`)
-    vP1 - vM1 = -(m140_natF 1 / m140_natF 14) ∧
-    vP2 - vM2 = m140_natF 1 / m140_natF 14 ∧
-    m140_bridgeArmDc Pbr.Gp1 Pbr.Gp2 (m140_natF 1) -
-      m140_bridgeArmDc Pbr.Gm1 Pbr.Gm2 (m140_natF 1) = m140_natF 1 / m140_natF 3 ∧
+    vP1 - vM1 = -(natF 1 / natF 14) ∧
+    vP2 - vM2 = natF 1 / natF 14 ∧
+    m140_bridgeArmDc Pbr.Gp1 Pbr.Gp2 (natF 1) -
+      m140_bridgeArmDc Pbr.Gm1 Pbr.Gm2 (natF 1) = natF 1 / natF 3 ∧
     -- (4) Common-ground Twin-T below-ground undershoot (`-1/169 < 0 < 1/46`) & `226/225 > 1` bootstrap witness
-    (m140_twinTHoldStep Ptt (m140_natF 1) (m140_twinTStep1 Ptt (m140_natF 1))).v2 < 0 ∧
-    (0 : F) < m140_twinTDcTarget Ptt (m140_natF 1) ∧
-    (m140_natF 1 : F) < m140_natF 226 / m140_natF 225 := by
+    (m140_twinTHoldStep Ptt (natF 1) (m140_twinTStep1 Ptt (natF 1))).v2 < 0 ∧
+    (0 : F) < m140_twinTDcTarget Ptt (natF 1) ∧
+    (natF 1 : F) < natF 226 / natF 225 := by
   intro Pcauer Pdual Pbr Ptt vP1 vM1 vP2 vM2
-  have h1pos : (0 : F) < m140_natF 1 := m140_natF_succ_pos 0
-  have h2pos : (0 : F) < m140_natF 2 := m140_natF_succ_pos 1
-  have h3pos : (0 : F) < m140_natF 3 := m140_natF_succ_pos 2
-  have h5pos : (0 : F) < m140_natF 5 := m140_natF_succ_pos 4
-  have h6pos : (0 : F) < m140_natF 6 := m140_natF_succ_pos 5
-  have h7pos : (0 : F) < m140_natF 7 := m140_natF_succ_pos 6
-  have h14pos : (0 : F) < m140_natF 14 := m140_natF_succ_pos 13
-  have h225pos : (0 : F) < m140_natF 225 := m140_natF_succ_pos 224
-  have h1div1 : (m140_natF 1 : F) / m140_natF 1 = m140_natF 1 := m140_div_natF_one (m140_natF 1)
-  have h1mul : ∀ x : F, m140_natF 1 * x = x := by
+  have h1pos : (0 : F) < natF 1 := m136_natF_succ_pos 0
+  have h2pos : (0 : F) < natF 2 := m136_natF_succ_pos 1
+  have h3pos : (0 : F) < natF 3 := m136_natF_succ_pos 2
+  have h5pos : (0 : F) < natF 5 := m136_natF_succ_pos 4
+  have h6pos : (0 : F) < natF 6 := m136_natF_succ_pos 5
+  have h7pos : (0 : F) < natF 7 := m136_natF_succ_pos 6
+  have h14pos : (0 : F) < natF 14 := m136_natF_succ_pos 13
+  have h225pos : (0 : F) < natF 225 := m136_natF_succ_pos 224
+  have h1div1 : (natF 1 : F) / natF 1 = natF 1 := m140_div_natF_one (natF 1)
+  have h1mul : ∀ x : F, natF 1 * x = x := by
     intro x
-    have h1eq : (m140_natF 1 : F) = 1 := zero_add 1
+    have h1eq : (natF 1 : F) = 1 := zero_add 1
     rw [h1eq, one_mul]
   -- Cauer `k = 1` and `k = 2`
-  have hc1_v1 : (m140_cauer2Traj Pcauer (m140_natF 1) 1).v1 = m140_natF 2 / m140_natF 5 := by
+  have hc1_v1 : (m140_cauer2Traj Pcauer (natF 1) 1).v1 = natF 2 / natF 5 := by
     dsimp only [m140_cauer2Traj, m140_cauer2Step, Pcauer]
-    rw [h1div1, mul_zero ((m140_natF 1 : F) * (m140_natF 1 + m140_natF 1)),
-        zero_add, mul_zero ((m140_natF 1 : F) * m140_natF 1), add_zero,
-        ← m140_natF_add 1 1, ← m140_natF_mul 1 2, ← m140_natF_mul 2 1,
-        ← m140_natF_mul 1 1, ← m140_natF_add 2 2, ← m140_natF_add 4 1]
-  have hc1_v2 : (m140_cauer2Traj Pcauer (m140_natF 1) 1).v2 = m140_natF 1 / m140_natF 5 := by
-    show (m140_natF 1 / m140_natF 1 * 0 +
-      m140_natF 1 * (m140_cauer2Traj Pcauer (m140_natF 1) 1).v1) /
-      (m140_natF 1 / m140_natF 1 + m140_natF 1) = m140_natF 1 / m140_natF 5
-    rw [hc1_v1, h1div1, mul_zero, zero_add, ← m140_natF_add 1 1, h1mul]
+    rw [h1div1, mul_zero ((natF 1 : F) * (natF 1 + natF 1)),
+        zero_add, mul_zero ((natF 1 : F) * natF 1), add_zero,
+        ← m136_natF_add 1 1, ← m136_natF_mul 1 2, ← m136_natF_mul 2 1,
+        ← m136_natF_mul 1 1, ← m136_natF_add 2 2, ← m136_natF_add 4 1]
+  have hc1_v2 : (m140_cauer2Traj Pcauer (natF 1) 1).v2 = natF 1 / natF 5 := by
+    show (natF 1 / natF 1 * 0 +
+      natF 1 * (m140_cauer2Traj Pcauer (natF 1) 1).v1) /
+      (natF 1 / natF 1 + natF 1) = natF 1 / natF 5
+    rw [hc1_v1, h1div1, mul_zero, zero_add, ← m136_natF_add 1 1, h1mul]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h2pos)).mpr
-    rw [div_eq_mul_inv (m140_natF 1) (m140_natF 5),
-        ← mul_assoc (m140_natF 2) (m140_natF 1) _, ← m140_natF_mul 2 1, ← div_eq_mul_inv]
-  have hc2_v1 : (m140_cauer2Traj Pcauer (m140_natF 1) 2).v1 = m140_natF 3 / m140_natF 5 := by
-    show (((m140_natF 1 / m140_natF 1 * (m140_natF 1 / m140_natF 1 + m140_natF 1)) *
-        (m140_cauer2Traj Pcauer (m140_natF 1) 1).v1 +
-      (m140_natF 1 * (m140_natF 1 / m140_natF 1 + m140_natF 1)) * m140_natF 1) +
-      (m140_natF 1 * (m140_natF 1 / m140_natF 1)) *
-        (m140_cauer2Traj Pcauer (m140_natF 1) 1).v2) /
-      (((m140_natF 1 / m140_natF 1 * (m140_natF 1 / m140_natF 1 + m140_natF 1)) +
-        (m140_natF 1 * (m140_natF 1 / m140_natF 1 + m140_natF 1))) +
-        (m140_natF 1 * (m140_natF 1 / m140_natF 1))) = m140_natF 3 / m140_natF 5
-    rw [hc1_v1, hc1_v2, h1div1, ← m140_natF_add 1 1,
-        h1mul (m140_natF 2), h1mul (m140_natF 1), h1mul (m140_natF 1 / m140_natF 5),
-        ← m140_natF_mul 2 1, ← m140_natF_add 2 2, ← m140_natF_add 4 1]
+    rw [div_eq_mul_inv (natF 1) (natF 5),
+        ← mul_assoc (natF 2) (natF 1) _, ← m136_natF_mul 2 1, ← div_eq_mul_inv]
+  have hc2_v1 : (m140_cauer2Traj Pcauer (natF 1) 2).v1 = natF 3 / natF 5 := by
+    show (((natF 1 / natF 1 * (natF 1 / natF 1 + natF 1)) *
+        (m140_cauer2Traj Pcauer (natF 1) 1).v1 +
+      (natF 1 * (natF 1 / natF 1 + natF 1)) * natF 1) +
+      (natF 1 * (natF 1 / natF 1)) *
+        (m140_cauer2Traj Pcauer (natF 1) 1).v2) /
+      (((natF 1 / natF 1 * (natF 1 / natF 1 + natF 1)) +
+        (natF 1 * (natF 1 / natF 1 + natF 1))) +
+        (natF 1 * (natF 1 / natF 1))) = natF 3 / natF 5
+    rw [hc1_v1, hc1_v2, h1div1, ← m136_natF_add 1 1,
+        h1mul (natF 2), h1mul (natF 1), h1mul (natF 1 / natF 5),
+        ← m136_natF_mul 2 1, ← m136_natF_add 2 2, ← m136_natF_add 4 1]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h5pos)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h5pos)
-    have hL : ((m140_natF 5 : F) * (m140_natF 3 / m140_natF 5)) * m140_natF 5 =
-        m140_natF 3 * m140_natF 5 := by
-      rw [mul_comm (m140_natF 5) (m140_natF 3 / m140_natF 5), div_mul_cancel _ (ne_of_gt h5pos)]
-    have hR : (((m140_natF 2 : F) * (m140_natF 2 / m140_natF 5) + m140_natF 2) +
-        (m140_natF 1 / m140_natF 5)) * m140_natF 5 = m140_natF 3 * m140_natF 5 := by
+    have hL : ((natF 5 : F) * (natF 3 / natF 5)) * natF 5 =
+        natF 3 * natF 5 := by
+      rw [mul_comm (natF 5) (natF 3 / natF 5), div_mul_cancel _ (ne_of_gt h5pos)]
+    have hR : (((natF 2 : F) * (natF 2 / natF 5) + natF 2) +
+        (natF 1 / natF 5)) * natF 5 = natF 3 * natF 5 := by
       rw [add_mul, add_mul,
-          mul_assoc (m140_natF 2) (m140_natF 2 / m140_natF 5) (m140_natF 5),
+          mul_assoc (natF 2) (natF 2 / natF 5) (natF 5),
           div_mul_cancel _ (ne_of_gt h5pos), div_mul_cancel _ (ne_of_gt h5pos),
-          ← m140_natF_mul 2 2, ← m140_natF_mul 2 5,
-          ← m140_natF_add 4 10, ← m140_natF_add 14 1, ← m140_natF_mul 3 5]
+          ← m136_natF_mul 2 2, ← m136_natF_mul 2 5,
+          ← m136_natF_add 4 10, ← m136_natF_add 14 1, ← m136_natF_mul 3 5]
     exact hL.trans hR.symm
-  have hc2_v2 : (m140_cauer2Traj Pcauer (m140_natF 1) 2).v2 = m140_natF 2 / m140_natF 5 := by
-    show (m140_natF 1 / m140_natF 1 * (m140_cauer2Traj Pcauer (m140_natF 1) 1).v2 +
-      m140_natF 1 * (m140_cauer2Traj Pcauer (m140_natF 1) 2).v1) /
-      (m140_natF 1 / m140_natF 1 + m140_natF 1) = m140_natF 2 / m140_natF 5
-    rw [hc1_v2, hc2_v1, h1div1, h1mul (m140_natF 1 / m140_natF 5), h1mul (m140_natF 3 / m140_natF 5), ← m140_natF_add 1 1]
+  have hc2_v2 : (m140_cauer2Traj Pcauer (natF 1) 2).v2 = natF 2 / natF 5 := by
+    show (natF 1 / natF 1 * (m140_cauer2Traj Pcauer (natF 1) 1).v2 +
+      natF 1 * (m140_cauer2Traj Pcauer (natF 1) 2).v1) /
+      (natF 1 / natF 1 + natF 1) = natF 2 / natF 5
+    rw [hc1_v2, hc2_v1, h1div1, h1mul (natF 1 / natF 5), h1mul (natF 3 / natF 5), ← m136_natF_add 1 1]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h2pos)).mpr
-    rw [div_eq_mul_inv (m140_natF 1), div_eq_mul_inv (m140_natF 3), ← add_mul,
-        ← m140_natF_add 1 3, div_eq_mul_inv (m140_natF 2),
-        ← mul_assoc (m140_natF 2) (m140_natF 2), ← m140_natF_mul 2 2]
+    rw [div_eq_mul_inv (natF 1), div_eq_mul_inv (natF 3), ← add_mul,
+        ← m136_natF_add 1 3, div_eq_mul_inv (natF 2),
+        ← mul_assoc (natF 2) (natF 2), ← m136_natF_mul 2 2]
   have hcMono : ∀ k : Nat,
-      (0 : F) ≤ (m140_cauer2Traj Pcauer (m140_natF 1) k).v2 ∧
-      (m140_cauer2Traj Pcauer (m140_natF 1) k).v2 ≤
-        (m140_cauer2Traj Pcauer (m140_natF 1) (k + 1)).v2 ∧
-      (m140_cauer2Traj Pcauer (m140_natF 1) (k + 1)).v2 ≤ m140_natF 1 := by
+      (0 : F) ≤ (m140_cauer2Traj Pcauer (natF 1) k).v2 ∧
+      (m140_cauer2Traj Pcauer (natF 1) k).v2 ≤
+        (m140_cauer2Traj Pcauer (natF 1) (k + 1)).v2 ∧
+      (m140_cauer2Traj Pcauer (natF 1) (k + 1)).v2 ≤ natF 1 := by
     intro k
-    have hAll := m140_grounded_rc_maximum_principle_no_overshoot Pcauer (m140_natF 1)
+    have hAll := m140_grounded_rc_maximum_principle_no_overshoot Pcauer (natF 1)
       h1pos h1pos h1pos h1pos h1pos (le_of_lt h1pos) k
     exact ⟨hAll.2.2.2.1, hAll.2.2.2.2.1, hAll.2.2.2.2.2⟩
   -- Dual-path zero-start overshoot from Theorem 8
   have hDual := m140_common_ground_zero_start_interior_peak_sign_reversal (F := F)
   -- Passive RC bridge `k = 1`, `k = 2`, `DC`
-  have hvP1 : vP1 = m140_natF 5 / m140_natF 14 := by
+  have hvP1 : vP1 = natF 5 / natF 14 := by
     dsimp only [vP1, m140_bridgeArmStep, Pbr]
-    rw [m140_div_natF_one (m140_natF 8), mul_zero, zero_add, ← m140_natF_mul 5 1,
-        ← m140_natF_add 8 5, ← m140_natF_add 13 1]
-  have hvM1 : vM1 = m140_natF 3 / m140_natF 7 := by
+    rw [m140_div_natF_one (natF 8), mul_zero, zero_add, ← m136_natF_mul 5 1,
+        ← m136_natF_add 8 5, ← m136_natF_add 13 1]
+  have hvM1 : vM1 = natF 3 / natF 7 := by
     dsimp only [vM1, m140_bridgeArmStep, Pbr]
-    rw [h1div1, mul_zero, zero_add, ← m140_natF_mul 3 1,
-        ← m140_natF_add 1 3, ← m140_natF_add 4 3]
-  have hBr1 : vP1 - vM1 = -(m140_natF 1 / m140_natF 14) := by
+    rw [h1div1, mul_zero, zero_add, ← m136_natF_mul 3 1,
+        ← m136_natF_add 1 3, ← m136_natF_add 4 3]
+  have hBr1 : vP1 - vM1 = -(natF 1 / natF 14) := by
     rw [hvP1, hvM1]
-    have h3_7 : (m140_natF 3 : F) / m140_natF 7 = m140_natF 6 / m140_natF 14 := by
-      apply (m140_div_eq_div_iff (ne_of_gt h7pos) (ne_of_gt h14pos)).mpr
-      rw [← m140_natF_mul 3 14, ← m140_natF_mul 6 7]
-    rw [h3_7, div_eq_mul_inv (m140_natF 5), div_eq_mul_inv (m140_natF 6),
-        ← sub_mul, ← neg_sub (m140_natF 6) (m140_natF 5)]
-    have h6 : (m140_natF 6 : F) = m140_natF 1 + m140_natF 5 := m140_natF_add 1 5
+    have h3_7 : (natF 3 : F) / natF 7 = natF 6 / natF 14 := by
+      apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h7pos) (ne_of_gt h14pos)).mpr
+      rw [← m136_natF_mul 3 14, ← m136_natF_mul 6 7]
+    rw [h3_7, div_eq_mul_inv (natF 5), div_eq_mul_inv (natF 6),
+        ← sub_mul, ← neg_sub (natF 6) (natF 5)]
+    have h6 : (natF 6 : F) = natF 1 + natF 5 := m136_natF_add 1 5
     rw [h6, add_sub_cancel, neg_mul, ← div_eq_mul_inv]
-  have hvP2 : vP2 = m140_natF 55 / m140_natF 98 := by
-    have h98 : (0 : F) < m140_natF 98 := m140_natF_succ_pos 97
+  have hvP2 : vP2 = natF 55 / natF 98 := by
+    have h98 : (0 : F) < natF 98 := m136_natF_succ_pos 97
     dsimp only [vP2, m140_bridgeArmStep, Pbr]
-    rw [hvP1, m140_div_natF_one (m140_natF 8), ← m140_natF_mul 5 1, ← m140_natF_add 8 5, ← m140_natF_add 13 1]
-    have hNum : (m140_natF 8 : F) * (m140_natF 5 / m140_natF 14) + m140_natF 5 =
-        m140_natF 55 / m140_natF 7 := by
+    rw [hvP1, m140_div_natF_one (natF 8), ← m136_natF_mul 5 1, ← m136_natF_add 8 5, ← m136_natF_add 13 1]
+    have hNum : (natF 8 : F) * (natF 5 / natF 14) + natF 5 =
+        natF 55 / natF 7 := by
       apply (eq_div_iff_mul_eq (ne_of_gt h7pos)).mpr
       apply eq_of_mul_right_cancel (ne_of_gt h2pos)
-      have h7x2 : (m140_natF 7 : F) * m140_natF 2 = m140_natF 14 := (m140_natF_mul 7 2).symm
-      rw [mul_comm (m140_natF 7) _, mul_assoc _ (m140_natF 7) (m140_natF 2), h7x2,
-          add_mul, mul_assoc (m140_natF 8) _ (m140_natF 14),
+      have h7x2 : (natF 7 : F) * natF 2 = natF 14 := (m136_natF_mul 7 2).symm
+      rw [mul_comm (natF 7) _, mul_assoc _ (natF 7) (natF 2), h7x2,
+          add_mul, mul_assoc (natF 8) _ (natF 14),
           div_mul_cancel _ (ne_of_gt h14pos),
-          ← m140_natF_mul 8 5, ← m140_natF_mul 5 14, ← m140_natF_add 40 70, ← m140_natF_mul 55 2]
+          ← m136_natF_mul 8 5, ← m136_natF_mul 5 14, ← m136_natF_add 40 70, ← m136_natF_mul 55 2]
     rw [hNum]
-    have r14 : m140_natF (13 + 1) = (m140_natF 14 : F) := rfl
+    have r14 : natF (13 + 1) = (natF 14 : F) := rfl
     rw [r14]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h14pos)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h7pos)
-    have h98eq : (m140_natF 98 : F) = m140_natF 14 * m140_natF 7 := m140_natF_mul 14 7
-    calc (m140_natF 14 * (m140_natF 55 / m140_natF 98)) * m140_natF 7
-      _ = (m140_natF 55 / m140_natF 98) * (m140_natF 14 * m140_natF 7) := by
-          rw [mul_comm (m140_natF 14), mul_assoc]
-      _ = m140_natF 55 := by rw [← h98eq, div_mul_cancel _ (ne_of_gt h98)]
-      _ = (m140_natF 55 / m140_natF 7) * m140_natF 7 := (div_mul_cancel _ (ne_of_gt h7pos)).symm
-  have hvM2 : vM2 = m140_natF 24 / m140_natF 49 := by
-    have h49 : (0 : F) < m140_natF 49 := m140_natF_succ_pos 48
+    have h98eq : (natF 98 : F) = natF 14 * natF 7 := m136_natF_mul 14 7
+    calc (natF 14 * (natF 55 / natF 98)) * natF 7
+      _ = (natF 55 / natF 98) * (natF 14 * natF 7) := by
+          rw [mul_comm (natF 14), mul_assoc]
+      _ = natF 55 := by rw [← h98eq, div_mul_cancel _ (ne_of_gt h98)]
+      _ = (natF 55 / natF 7) * natF 7 := (div_mul_cancel _ (ne_of_gt h7pos)).symm
+  have hvM2 : vM2 = natF 24 / natF 49 := by
+    have h49 : (0 : F) < natF 49 := m136_natF_succ_pos 48
     dsimp only [vM2, m140_bridgeArmStep, Pbr]
-    rw [hvM1, h1div1, h1mul (m140_natF 3 / m140_natF 7), ← m140_natF_mul 3 1, ← m140_natF_add 1 3, ← m140_natF_add 4 3]
-    have hNum : (m140_natF 3 : F) / m140_natF 7 + m140_natF 3 = m140_natF 24 / m140_natF 7 := by
+    rw [hvM1, h1div1, h1mul (natF 3 / natF 7), ← m136_natF_mul 3 1, ← m136_natF_add 1 3, ← m136_natF_add 4 3]
+    have hNum : (natF 3 : F) / natF 7 + natF 3 = natF 24 / natF 7 := by
       apply (eq_div_iff_mul_eq (ne_of_gt h7pos)).mpr
-      rw [mul_comm (m140_natF 7), add_mul, div_mul_cancel _ (ne_of_gt h7pos),
-          ← m140_natF_mul 3 7, ← m140_natF_add 3 21]
+      rw [mul_comm (natF 7), add_mul, div_mul_cancel _ (ne_of_gt h7pos),
+          ← m136_natF_mul 3 7, ← m136_natF_add 3 21]
     rw [hNum]
-    have r7 : m140_natF (4 + 3) = (m140_natF 7 : F) := rfl
+    have r7 : natF (4 + 3) = (natF 7 : F) := rfl
     rw [r7]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt h7pos)).mpr
     apply eq_of_mul_right_cancel (ne_of_gt h7pos)
-    have h49eq : (m140_natF 49 : F) = m140_natF 7 * m140_natF 7 := m140_natF_mul 7 7
-    calc (m140_natF 7 * (m140_natF 24 / m140_natF 49)) * m140_natF 7
-      _ = (m140_natF 24 / m140_natF 49) * (m140_natF 7 * m140_natF 7) := by
-          rw [mul_comm (m140_natF 7), mul_assoc]
-      _ = m140_natF 24 := by rw [← h49eq, div_mul_cancel _ (ne_of_gt h49)]
-      _ = (m140_natF 24 / m140_natF 7) * m140_natF 7 := (div_mul_cancel _ (ne_of_gt h7pos)).symm
-  have hBr2 : vP2 - vM2 = m140_natF 1 / m140_natF 14 := by
-    have h49 : (0 : F) < m140_natF 49 := m140_natF_succ_pos 48
-    have h98 : (0 : F) < m140_natF 98 := m140_natF_succ_pos 97
+    have h49eq : (natF 49 : F) = natF 7 * natF 7 := m136_natF_mul 7 7
+    calc (natF 7 * (natF 24 / natF 49)) * natF 7
+      _ = (natF 24 / natF 49) * (natF 7 * natF 7) := by
+          rw [mul_comm (natF 7), mul_assoc]
+      _ = natF 24 := by rw [← h49eq, div_mul_cancel _ (ne_of_gt h49)]
+      _ = (natF 24 / natF 7) * natF 7 := (div_mul_cancel _ (ne_of_gt h7pos)).symm
+  have hBr2 : vP2 - vM2 = natF 1 / natF 14 := by
+    have h49 : (0 : F) < natF 49 := m136_natF_succ_pos 48
+    have h98 : (0 : F) < natF 98 := m136_natF_succ_pos 97
     rw [hvP2, hvM2]
-    have h24_49 : (m140_natF 24 : F) / m140_natF 49 = m140_natF 48 / m140_natF 98 := by
-      apply (m140_div_eq_div_iff (ne_of_gt h49) (ne_of_gt h98)).mpr
-      rw [← m140_natF_mul 24 98, ← m140_natF_mul 48 49]
-    rw [h24_49, div_eq_mul_inv (m140_natF 55), div_eq_mul_inv (m140_natF 48),
+    have h24_49 : (natF 24 : F) / natF 49 = natF 48 / natF 98 := by
+      apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h49) (ne_of_gt h98)).mpr
+      rw [← m136_natF_mul 24 98, ← m136_natF_mul 48 49]
+    rw [h24_49, div_eq_mul_inv (natF 55), div_eq_mul_inv (natF 48),
         ← sub_mul, ← div_eq_mul_inv]
-    have h55 : (m140_natF 55 : F) = m140_natF 7 + m140_natF 48 := m140_natF_add 7 48
+    have h55 : (natF 55 : F) = natF 7 + natF 48 := m136_natF_add 7 48
     rw [h55, add_sub_cancel]
-    apply (m140_div_eq_div_iff (ne_of_gt h98) (ne_of_gt h14pos)).mpr
-    rw [← m140_natF_mul 7 14, ← m140_natF_mul 1 98]
-  have hBrDc : m140_bridgeArmDc Pbr.Gp1 Pbr.Gp2 (m140_natF 1) -
-      m140_bridgeArmDc Pbr.Gm1 Pbr.Gm2 (m140_natF 1) = m140_natF 1 / m140_natF 3 := by
+    apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h98) (ne_of_gt h14pos)).mpr
+    rw [← m136_natF_mul 7 14, ← m136_natF_mul 1 98]
+  have hBrDc : m140_bridgeArmDc Pbr.Gp1 Pbr.Gp2 (natF 1) -
+      m140_bridgeArmDc Pbr.Gm1 Pbr.Gm2 (natF 1) = natF 1 / natF 3 := by
     dsimp only [m140_bridgeArmDc, Pbr]
-    rw [← m140_natF_mul 5 1, ← m140_natF_mul 3 1,
-        ← m140_natF_add 5 1, ← m140_natF_add 3 3,
-        div_eq_mul_inv (m140_natF 5), div_eq_mul_inv (m140_natF 3),
+    rw [← m136_natF_mul 5 1, ← m136_natF_mul 3 1,
+        ← m136_natF_add 5 1, ← m136_natF_add 3 3,
+        div_eq_mul_inv (natF 5), div_eq_mul_inv (natF 3),
         ← sub_mul, ← div_eq_mul_inv]
-    have h5 : (m140_natF 5 : F) = m140_natF 2 + m140_natF 3 := m140_natF_add 2 3
+    have h5 : (natF 5 : F) = natF 2 + natF 3 := m136_natF_add 2 3
     rw [h5, add_sub_cancel]
-    apply (m140_div_eq_div_iff (ne_of_gt h6pos) (ne_of_gt h3pos)).mpr
-    rw [← m140_natF_mul 2 3, ← m140_natF_mul 1 6]
+    apply (_root_.AxiomaticCircuits.shared_15_div_eq_div_iff (ne_of_gt h6pos) (ne_of_gt h3pos)).mpr
+    rw [← m136_natF_mul 2 3, ← m136_natF_mul 1 6]
   have hTT := m140_common_ground_twin_t_positive_dc_below_ground_undershoot (F := F)
-  have hBootGt : (m140_natF 1 : F) < m140_natF 226 / m140_natF 225 := by
+  have hBootGt : (natF 1 : F) < natF 226 / natF 225 := by
     rw [← h1div1]
-    apply (m140_div_lt_div_iff h1pos h225pos).mpr
-    rw [← m140_natF_mul 1 225, ← m140_natF_mul 226 1]
-    have hSplit : (m140_natF 226 : F) = m140_natF 225 + m140_natF 1 := m140_natF_add 225 1
+    apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff h1pos h225pos).mpr
+    rw [← m136_natF_mul 1 225, ← m136_natF_mul 226 1]
+    have hSplit : (natF 226 : F) = natF 225 + natF 1 := m136_natF_add 225 1
     rw [hSplit]
     apply lt_of_sub_pos
-    rw [add_comm (m140_natF 225) (m140_natF 1), add_sub_cancel]
+    rw [add_comm (natF 225) (natF 1), add_sub_cancel]
     exact h1pos
   exact ⟨hc1_v2, hc2_v2, hcMono, hDual.2.2.2.1, hDual.2.2.2.2.2.2.2.1,
          hBr1, hBr2, hBrDc, hTT.2.2.2.2.1, hTT.2.2.2.2.2, hBootGt⟩
@@ -10109,14 +9529,6 @@ zero `simp`, zero `funext`, zero `instance : OfNat` declarations).
 -/
 
 section M141AbsorptiveReflectionlessNotchDiplexerModule
-
-def m141_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
-  | 0 => 1
-  | Nat.succ k => x * m141_powF x k
-
-def m141_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m141_natF k + 1
 
 -- Real 2-tuple sinusoidal steady-state phasor / complex impedance operations (zero Complex imports)
 def m141_cAdd {F : Type u} [OrderedField F] (z1 z2 : F × F) : F × F :=
@@ -10303,7 +9715,7 @@ def m141_cascadeOutV {F : Type u} [OrderedField F]
 -- PRIVATE PURE-RW ALGEBRAIC HELPERS OVER `OrderedField F` (ZERO AXIOMS)
 -- ============================================================================
 
-private theorem m141_pair_ext {α β : Type u} {p q : α × β}
+theorem shared_818_pair_ext {α β : Type u} {p q : α × β}
     (h1 : p.1 = q.1) (h2 : p.2 = q.2) : p = q := by
   cases p with
   | mk p1 p2 =>
@@ -10312,57 +9724,13 @@ private theorem m141_pair_ext {α β : Type u} {p q : α × β}
       dsimp only at h1 h2
       rw [h1, h2]
 
-private theorem m141_zero_sub {F : Type u} [OrderedField F] (a : F) :
-    (0 : F) - a = -a := by
-  rw [sub_eq_add_neg, zero_add]
 
-private theorem m141_two_mul {F : Type u} [OrderedField F] (a : F) :
-    (2 : F) * a = a + a := by
-  show (1 + 1) * a = a + a
-  rw [add_mul, one_mul]
 
-private theorem m141_mul_two {F : Type u} [OrderedField F] (a : F) :
-    a * (2 : F) = a + a := by
-  rw [mul_comm, m141_two_mul]
 
-private theorem m141_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m141_natF (a + b) : F) = m141_natF a + m141_natF b
-  | 0 => by
-      have h0 : (m141_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m141_natF (a + Nat.succ b) : F) = m141_natF (a + b) + 1 := rfl
-      have hsb : (m141_natF (Nat.succ b) : F) = m141_natF b + 1 := rfl
-      rw [hs, hsb, m141_natF_add a b, add_assoc]
 
-private theorem m141_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m141_natF (a * b) : F) = m141_natF a * m141_natF b
-  | 0 => by
-      have h0 : (m141_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m141_natF (a * Nat.succ b) : F) = m141_natF (a * b + a) := rfl
-      have hsb : (m141_natF (Nat.succ b) : F) = m141_natF b + 1 := rfl
-      rw [hm, m141_natF_add (a * b) a, m141_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m141_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m141_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m141_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m141_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m141_one_add_sq_pos {F : Type u} [OrderedField F] (x : F) :
-    (0 : F) < 1 + sq x :=
-  add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg x)
 
-private theorem m141_one_add_sq_ne_zero {F : Type u} [OrderedField F] (x : F) :
-    1 + sq x ≠ 0 :=
-  ne_of_gt (m141_one_add_sq_pos x)
 
 private theorem m141_normSq_one_x_eq {F : Type u} [OrderedField F] (x : F) :
     m141_normSq (1, x) = 1 + sq x := by
@@ -10372,116 +9740,41 @@ private theorem m141_normSq_one_x_eq {F : Type u} [OrderedField F] (x : F) :
 private theorem m141_normSq_one_x_ne_zero {F : Type u} [OrderedField F] (x : F) :
     m141_normSq (1, x) ≠ 0 := by
   rw [m141_normSq_one_x_eq]
-  exact m141_one_add_sq_ne_zero x
+  exact _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero x
 
-private theorem m141_add_div_same {F : Type u} [OrderedField F] {d : F} (a b : F) :
+theorem shared_21_add_div_same {F : Type u} [OrderedField F] {d : F} (a b : F) :
     a / d + b / d = (a + b) / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
 
-private theorem m141_sub_div_same {F : Type u} [OrderedField F] {d : F} (a b : F) :
+theorem shared_621_sub_div_same {F : Type u} [OrderedField F] {d : F} (a b : F) :
     a / d - b / d = (a - b) / d := by
   rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
 
-private theorem m141_neg_div {F : Type u} [OrderedField F] (a d : F) :
-    (-a) / d = -(a / d) := by
-  rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 
-private theorem m141_zero_div {F : Type u} [OrderedField F] (d : F) :
-    (0 : F) / d = 0 := by
-  rw [div_eq_mul_inv, zero_mul]
 
-private theorem m141_div_self {F : Type u} [OrderedField F] {d : F} (hd : d ≠ 0) :
-    d / d = 1 := by
-  rw [div_eq_mul_inv, mul_inv_cancel hd]
 
-private theorem m141_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m141_div_mul_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    (a / b) * c = (a * c) / b := by
-  rw [mul_comm (a / b) c, m141_mul_div_assoc, mul_comm c a]
 
-private theorem m141_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := by rw [mul_mul_mul_comm]
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
-private theorem m141_div_div_eq_div_mul {F : Type u} [OrderedField F]
-    {b c : F} (a : F) (hb : b ≠ 0) (hc : c ≠ 0) :
-    (a / b) / c = a / (b * c) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hc)).mpr
-  calc
-    (b * c) * ((a / b) / c)
-      = b * (c * ((a / b) / c)) := by rw [mul_assoc]
-    _ = b * (a / b) := by rw [mul_div_cancel_left (a / b) hc]
-    _ = a := mul_div_cancel_left a hb
 
-private theorem m141_mul_div_mul_left {F : Type u} [OrderedField F]
-    {c b : F} (a : F) (hc : c ≠ 0) (hb : b ≠ 0) :
-    (c * a) / (c * b) = a / b := by
-  apply (eq_div_iff_mul_eq hb).mpr
-  apply eq_of_mul_right_cancel hc
-  calc
-    (b * ((c * a) / (c * b))) * c
-      = (c * b) * ((c * a) / (c * b)) := by
-          rw [mul_comm _ c, ← mul_assoc c b _]
-    _ = c * a := mul_div_cancel_left (c * a) (mul_ne_zero hc hb)
-    _ = a * c := mul_comm c a
 
-private theorem m141_sq_div {F : Type u} [OrderedField F]
-    {b : F} (a : F) (hb : b ≠ 0) :
-    sq (a / b) = sq a / sq b := by
-  dsimp only [sq]
-  exact m141_div_mul_div a a hb hb
 
-private theorem m141_sq_mul {F : Type u} [OrderedField F] (a b : F) :
-    sq (a * b) = sq a * sq b := by
-  dsimp only [sq]
-  exact mul_mul_mul_comm a b a b
 
-private theorem m141_sq_neg {F : Type u} [OrderedField F] (a : F) :
-    sq (-a) = sq a := by
-  dsimp only [sq]
-  exact neg_mul_neg a a
 
-private theorem m141_sq_zero {F : Type u} [OrderedField F] :
-    sq (0 : F) = 0 := by
-  dsimp only [sq]
-  exact mul_zero 0
 
-private theorem m141_sq_one {F : Type u} [OrderedField F] :
-    sq (1 : F) = 1 := by
-  dsimp only [sq]
-  exact mul_one 1
 
-private theorem m141_sq_two {F : Type u} [OrderedField F] :
-    sq (2 : F) = 4 := by
-  dsimp only [sq]
-  show ((1 : F) + 1) * (1 + 1) = (1 + 1) + (1 + 1)
-  rw [add_mul, one_mul]
 
-private theorem m141_mul_le_mul_of_nonneg_right {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
-    a * c ≤ b * c := by
-  apply hyst_sub_nonneg_iff.mp
-  rw [← sub_mul]
-  exact mul_nonneg (hyst_sub_nonneg_iff.mpr hab) hc
 
 -- Phasor 2-tuple ring & Brahmagupta-Fibonacci identities
 private theorem m141_cAdd_assoc {F : Type u} [OrderedField F] (a b c : F × F) :
     m141_cAdd (m141_cAdd a b) c = m141_cAdd a (m141_cAdd b c) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · exact add_assoc a.1 b.1 c.1
   · exact add_assoc a.2 b.2 c.2
 
 private theorem m141_cSub_self {F : Type u} [OrderedField F] (a : F × F) :
     m141_cSub a a = (0, 0) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · exact sub_self a.1
   · exact sub_self a.2
 
@@ -10491,14 +9784,14 @@ private theorem m141_cSub_eq_zero_iff {F : Type u} [OrderedField F] {a b : F × 
   · intro h
     have h1 : a.1 - b.1 = 0 := congrArg Prod.fst h
     have h2 : a.2 - b.2 = 0 := congrArg Prod.snd h
-    exact m141_pair_ext (sub_eq_zero_iff.mp h1) (sub_eq_zero_iff.mp h2)
+    exact _root_.AxiomaticCircuits.shared_818_pair_ext (sub_eq_zero_iff.mp h1) (sub_eq_zero_iff.mp h2)
   · intro h
     rw [h]
     exact m141_cSub_self b
 
 private theorem m141_cMul_comm {F : Type u} [OrderedField F] (a b : F × F) :
     m141_cMul a b = m141_cMul b a := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul]
     rw [mul_comm a.1 b.1, mul_comm a.2 b.2]
   · dsimp only [m141_cMul]
@@ -10506,7 +9799,7 @@ private theorem m141_cMul_comm {F : Type u} [OrderedField F] (a b : F × F) :
 
 private theorem m141_cMul_one {F : Type u} [OrderedField F] (a : F × F) :
     m141_cMul a (1, 0) = a := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul]
     rw [mul_one, mul_zero, sub_zero]
   · dsimp only [m141_cMul]
@@ -10518,7 +9811,7 @@ private theorem m141_one_cMul {F : Type u} [OrderedField F] (a : F × F) :
 
 private theorem m141_zero_cMul {F : Type u} [OrderedField F] (a : F × F) :
     m141_cMul (0, 0) a = (0, 0) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul]
     rw [zero_mul, zero_mul, sub_zero]
   · dsimp only [m141_cMul]
@@ -10530,7 +9823,7 @@ private theorem m141_cMul_zero {F : Type u} [OrderedField F] (a : F × F) :
 
 private theorem m141_cScale_eq_cMul {F : Type u} [OrderedField F] (k : F) (z : F × F) :
     m141_cScale k z = m141_cMul (k, 0) z := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cScale, m141_cMul]
     rw [zero_mul, sub_zero]
   · dsimp only [m141_cScale, m141_cMul]
@@ -10538,7 +9831,7 @@ private theorem m141_cScale_eq_cMul {F : Type u} [OrderedField F] (k : F) (z : F
 
 private theorem m141_cScale_cScale {F : Type u} [OrderedField F] (a b : F) (z : F × F) :
     m141_cScale a (m141_cScale b z) = m141_cScale (a * b) z := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cScale]
     rw [mul_assoc]
   · dsimp only [m141_cScale]
@@ -10546,7 +9839,7 @@ private theorem m141_cScale_cScale {F : Type u} [OrderedField F] (a b : F) (z : 
 
 private theorem m141_cScale_one {F : Type u} [OrderedField F] (z : F × F) :
     m141_cScale 1 z = z := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cScale]
     exact one_mul z.1
   · dsimp only [m141_cScale]
@@ -10554,13 +9847,13 @@ private theorem m141_cScale_one {F : Type u} [OrderedField F] (z : F × F) :
 
 private theorem m141_cScale_zero_vec {F : Type u} [OrderedField F] (k : F) :
     m141_cScale k (0, 0) = (0, 0) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · exact mul_zero k
   · exact mul_zero k
 
 private theorem m141_cScale_add {F : Type u} [OrderedField F] (k : F) (a b : F × F) :
     m141_cScale k (m141_cAdd a b) = m141_cAdd (m141_cScale k a) (m141_cScale k b) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cScale, m141_cAdd]
     exact mul_add k a.1 b.1
   · dsimp only [m141_cScale, m141_cAdd]
@@ -10568,7 +9861,7 @@ private theorem m141_cScale_add {F : Type u} [OrderedField F] (k : F) (a b : F �
 
 private theorem m141_cScale_sub {F : Type u} [OrderedField F] (k : F) (a b : F × F) :
     m141_cScale k (m141_cSub a b) = m141_cSub (m141_cScale k a) (m141_cScale k b) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cScale, m141_cSub]
     exact mul_sub k a.1 b.1
   · dsimp only [m141_cScale, m141_cSub]
@@ -10576,7 +9869,7 @@ private theorem m141_cScale_sub {F : Type u} [OrderedField F] (k : F) (a b : F �
 
 private theorem m141_cScale_cMul_right {F : Type u} [OrderedField F] (k : F) (a b : F × F) :
     m141_cMul a (m141_cScale k b) = m141_cScale k (m141_cMul a b) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul, m141_cScale]
     rw [mul_sub]
     have h1 : a.1 * (k * b.1) = k * (a.1 * b.1) := by
@@ -10598,7 +9891,7 @@ private theorem m141_cScale_cMul_left {F : Type u} [OrderedField F] (k : F) (a b
 
 private theorem m141_cMul_add {F : Type u} [OrderedField F] (a b c : F × F) :
     m141_cMul a (m141_cAdd b c) = m141_cAdd (m141_cMul a b) (m141_cMul a c) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul, m141_cAdd]
     rw [mul_add, mul_add, sub_add_sub_comm]
   · dsimp only [m141_cMul, m141_cAdd]
@@ -10610,7 +9903,7 @@ private theorem m141_add_cMul {F : Type u} [OrderedField F] (a b c : F × F) :
 
 private theorem m141_cMul_sub {F : Type u} [OrderedField F] (a b c : F × F) :
     m141_cMul a (m141_cSub b c) = m141_cSub (m141_cMul a b) (m141_cMul a c) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul, m141_cSub]
     rw [mul_sub, mul_sub]
     rw [sub_eq_add_neg (a.1 * b.1 - a.2 * b.2) (a.1 * c.1 - a.2 * c.2)]
@@ -10628,7 +9921,7 @@ private theorem m141_sub_cMul {F : Type u} [OrderedField F] (a b c : F × F) :
 
 private theorem m141_cMul_assoc {F : Type u} [OrderedField F] (a b c : F × F) :
     m141_cMul (m141_cMul a b) c = m141_cMul a (m141_cMul b c) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul]
     rw [sub_mul, add_mul, mul_sub, mul_add]
     rw [mul_assoc a.1 b.1 c.1, mul_assoc a.2 b.2 c.1, mul_assoc a.1 b.2 c.2, mul_assoc a.2 b.1 c.2]
@@ -10700,13 +9993,13 @@ private theorem m141_normSq_cMul {F : Type u} [OrderedField F] (z1 z2 : F × F) 
 private theorem m141_cMul_cInv {F : Type u} [OrderedField F] {z : F × F}
     (hz : m141_normSq z ≠ 0) :
     m141_cMul z (m141_cInv z) = (1, 0) := by
-  apply m141_pair_ext
+  apply _root_.AxiomaticCircuits.shared_818_pair_ext
   · dsimp only [m141_cMul, m141_cInv]
-    rw [m141_mul_div_assoc, m141_mul_div_assoc, mul_neg, m141_neg_div]
-    rw [sub_eq_add_neg, neg_neg, m141_add_div_same]
-    exact m141_div_self hz
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_neg, _root_.AxiomaticCircuits.ord_neg_div]
+    rw [sub_eq_add_neg, neg_neg, _root_.AxiomaticCircuits.shared_21_add_div_same]
+    exact _root_.AxiomaticCircuits.ord_div_self hz
   · dsimp only [m141_cMul, m141_cInv]
-    rw [m141_mul_div_assoc, m141_mul_div_assoc, mul_neg, m141_neg_div]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_neg, _root_.AxiomaticCircuits.ord_neg_div]
     rw [mul_comm z.2 z.1, neg_add_cancel]
 
 private theorem m141_cInv_cMul {F : Type u} [OrderedField F] {z : F × F}
@@ -10720,7 +10013,7 @@ private theorem m141_cInv_eq_of_cMul_eq_one {F : Type u} [OrderedField F] {z w :
   have hNorm : m141_normSq z * m141_normSq w = 1 := by
     rw [← m141_normSq_cMul, h]
     dsimp only [m141_normSq]
-    rw [m141_sq_one, m141_sq_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_934_p01_sq_one, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
   have hz : m141_normSq z ≠ 0 := by
     intro h0
     rw [h0, zero_mul] at hNorm
@@ -10765,27 +10058,27 @@ private theorem m141_normSq_cInv {F : Type u} [OrderedField F] {z : F × F}
   apply (eq_div_iff_mul_eq hz).mpr
   rw [← m141_normSq_cMul z (m141_cInv z), m141_cMul_cInv hz]
   dsimp only [m141_normSq]
-  rw [m141_sq_one, m141_sq_zero, add_zero]
+  rw [_root_.AxiomaticCircuits.shared_934_p01_sq_one, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
 
 private theorem m141_normSq_cDiv {F : Type u} [OrderedField F] {z2 : F × F}
     (z1 : F × F) (hz2 : m141_normSq z2 ≠ 0) :
     m141_normSq (m141_cDiv z1 z2) = m141_normSq z1 / m141_normSq z2 := by
   dsimp only [m141_cDiv]
-  rw [m141_normSq_cMul, m141_normSq_cInv hz2, m141_mul_div_assoc, mul_one]
+  rw [m141_normSq_cMul, m141_normSq_cInv hz2, _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_one]
 
 private theorem m141_normSq_cScale {F : Type u} [OrderedField F] (k : F) (z : F × F) :
     m141_normSq (m141_cScale k z) = sq k * m141_normSq z := by
   rw [m141_cScale_eq_cMul, m141_normSq_cMul]
   dsimp only [m141_normSq]
-  rw [m141_sq_zero, add_zero]
+  rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
 
 private theorem m141_normSq_cPow {F : Type u} [OrderedField F] (z : F × F) :
-    ∀ (N : Nat), m141_normSq (m141_cPow z N) = m141_powF (m141_normSq z) N
+    ∀ (N : Nat), m141_normSq (m141_cPow z N) = powF (m141_normSq z) N
   | 0 => by
-      dsimp only [m141_cPow, m141_powF, m141_normSq]
-      rw [m141_sq_one, m141_sq_zero, add_zero]
+      dsimp only [m141_cPow, powF, m141_normSq]
+      rw [_root_.AxiomaticCircuits.shared_934_p01_sq_one, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
   | Nat.succ k => by
-      dsimp only [m141_cPow, m141_powF]
+      dsimp only [m141_cPow, powF]
       rw [m141_normSq_cMul, m141_normSq_cPow z k]
 
 private theorem m141_activePower_resistor {F : Type u} [OrderedField F]
@@ -10844,7 +10137,7 @@ theorem m141_emergent_phasor_ohm_inversion_and_reactive_zero_power
     intro hB
     rw [hB]
     dsimp only [m141_activePower, m141_cMul, m141_cConj]
-    rw [zero_mul, m141_zero_sub, zero_mul, zero_add]
+    rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, zero_mul, zero_add]
     rw [mul_neg, mul_neg, sub_eq_add_neg, neg_neg]
     have hL : V.1 * (B * V.2) = B * (V.1 * V.2) := by
       rw [← mul_assoc V.1 B V.2, mul_comm V.1 B, mul_assoc]
@@ -10861,49 +10154,49 @@ private theorem m141_diplexer_branch_admittances {F : Type u} [OrderedField F]
       (1 / (R0 * (1 + sq u)), (-u) / (R0 * (1 + sq u))) ∧
     m141_cInv (m141_diplexerZHP R0 u) =
       (sq u / (R0 * (1 + sq u)), u / (R0 * (1 + sq u))) := by
-  have h1u : 1 + sq u ≠ 0 := m141_one_add_sq_ne_zero u
+  have h1u : 1 + sq u ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero u
   have hLP : m141_cInv (m141_diplexerZLP R0 u) =
       (1 / (R0 * (1 + sq u)), (-u) / (R0 * (1 + sq u))) := by
     apply m141_cInv_eq_of_cMul_eq_one
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_diplexerZLP, m141_cMul]
-      rw [m141_mul_div_assoc R0 1 (R0 * (1 + sq u))]
-      rw [m141_mul_div_mul_left 1 hR0 h1u]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc R0 1 (R0 * (1 + sq u))]
+      rw [_root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 hR0 h1u]
       have h2 : (R0 * u) * ((-u) / (R0 * (1 + sq u))) = (-(sq u)) / (1 + sq u) := by
-        rw [m141_mul_div_assoc (R0 * u) (-u) (R0 * (1 + sq u))]
-        rw [mul_assoc R0 u (-u), m141_mul_div_mul_left (u * (-u)) hR0 h1u]
+        rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (R0 * u) (-u) (R0 * (1 + sq u))]
+        rw [mul_assoc R0 u (-u), _root_.AxiomaticCircuits.shared_901_mul_div_mul_left (u * (-u)) hR0 h1u]
         rw [mul_neg]
         rfl
-      rw [h2, m141_neg_div, sub_eq_add_neg, neg_neg, m141_add_div_same]
-      exact m141_div_self h1u
+      rw [h2, _root_.AxiomaticCircuits.ord_neg_div, sub_eq_add_neg, neg_neg, _root_.AxiomaticCircuits.shared_21_add_div_same]
+      exact _root_.AxiomaticCircuits.ord_div_self h1u
     · dsimp only [m141_diplexerZLP, m141_cMul]
-      rw [m141_mul_div_assoc R0 (-u) (R0 * (1 + sq u)), m141_mul_div_mul_left (-u) hR0 h1u]
-      rw [m141_mul_div_assoc (R0 * u) 1 (R0 * (1 + sq u)), mul_one, m141_mul_div_mul_left u hR0 h1u]
-      rw [m141_neg_div, neg_add_cancel]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc R0 (-u) (R0 * (1 + sq u)), _root_.AxiomaticCircuits.shared_901_mul_div_mul_left (-u) hR0 h1u]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (R0 * u) 1 (R0 * (1 + sq u)), mul_one, _root_.AxiomaticCircuits.shared_901_mul_div_mul_left u hR0 h1u]
+      rw [_root_.AxiomaticCircuits.ord_neg_div, neg_add_cancel]
   have hHP : m141_cInv (m141_diplexerZHP R0 u) =
       (sq u / (R0 * (1 + sq u)), u / (R0 * (1 + sq u))) := by
     apply m141_cInv_eq_of_cMul_eq_one
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_diplexerZHP, m141_cMul]
-      rw [m141_mul_div_assoc R0 (sq u) (R0 * (1 + sq u)), m141_mul_div_mul_left (sq u) hR0 h1u]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc R0 (sq u) (R0 * (1 + sq u)), _root_.AxiomaticCircuits.shared_901_mul_div_mul_left (sq u) hR0 h1u]
       have h2 : (-(R0 / u)) * (u / (R0 * (1 + sq u))) = -(1 / (1 + sq u)) := by
-        rw [neg_mul, m141_mul_div_assoc (R0 / u) u (R0 * (1 + sq u))]
+        rw [neg_mul, _root_.AxiomaticCircuits.ord_mul_div_assoc (R0 / u) u (R0 * (1 + sq u))]
         rw [div_mul_cancel R0 hu]
         have hR0one : R0 = R0 * 1 := (mul_one R0).symm
         calc
           -(R0 / (R0 * (1 + sq u)))
             = -((R0 * 1) / (R0 * (1 + sq u))) := by rw [← hR0one]
-          _ = -(1 / (1 + sq u)) := by rw [m141_mul_div_mul_left 1 hR0 h1u]
-      rw [h2, sub_eq_add_neg, neg_neg, m141_add_div_same, add_comm (sq u) 1]
-      exact m141_div_self h1u
+          _ = -(1 / (1 + sq u)) := by rw [_root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 hR0 h1u]
+      rw [h2, sub_eq_add_neg, neg_neg, _root_.AxiomaticCircuits.shared_21_add_div_same, add_comm (sq u) 1]
+      exact _root_.AxiomaticCircuits.ord_div_self h1u
     · dsimp only [m141_diplexerZHP, m141_cMul]
-      rw [m141_mul_div_assoc R0 u (R0 * (1 + sq u)), m141_mul_div_mul_left u hR0 h1u]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc R0 u (R0 * (1 + sq u)), _root_.AxiomaticCircuits.shared_901_mul_div_mul_left u hR0 h1u]
       have h2 : (-(R0 / u)) * (sq u / (R0 * (1 + sq u))) = -(u / (1 + sq u)) := by
-        rw [neg_mul, m141_mul_div_assoc (R0 / u) (sq u) (R0 * (1 + sq u))]
+        rw [neg_mul, _root_.AxiomaticCircuits.ord_mul_div_assoc (R0 / u) (sq u) (R0 * (1 + sq u))]
         have hRu : (R0 / u) * sq u = R0 * u := by
           dsimp only [sq]
           rw [← mul_assoc (R0 / u) u u, div_mul_cancel R0 hu]
-        rw [hRu, m141_mul_div_mul_left u hR0 h1u]
+        rw [hRu, _root_.AxiomaticCircuits.shared_901_mul_div_mul_left u hR0 h1u]
       rw [h2, add_neg_cancel]
   exact ⟨hLP, hHP⟩
 
@@ -10953,26 +10246,26 @@ theorem m141_dual_reactance_diplexer_all_frequency_constant_input_impedance
     dsimp only [m141_diplexerZHP]
     rw [hwC]
   have hAdm := m141_diplexer_branch_admittances hR0ne hu
-  have h1u : 1 + sq u ≠ 0 := m141_one_add_sq_ne_zero u
+  have h1u : 1 + sq u ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero u
   have hYIn : m141_diplexerYIn R0 u = (1 / R0, 0) := by
     dsimp only [m141_diplexerYIn]
     rw [hAdm.1, hAdm.2]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_cAdd]
-      rw [m141_add_div_same]
+      rw [_root_.AxiomaticCircuits.shared_21_add_div_same]
       have hOneMul : 1 + sq u = (1 + sq u) * 1 := (mul_one (1 + sq u)).symm
       calc
         (1 + sq u) / (R0 * (1 + sq u))
           = ((1 + sq u) * 1) / ((1 + sq u) * R0) := by
               rw [← hOneMul, mul_comm R0 (1 + sq u)]
-        _ = 1 / R0 := m141_mul_div_mul_left 1 h1u hR0ne
+        _ = 1 / R0 := _root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 h1u hR0ne
     · dsimp only [m141_cAdd]
-      rw [m141_neg_div, neg_add_cancel]
+      rw [_root_.AxiomaticCircuits.ord_neg_div, neg_add_cancel]
   have hZIn : m141_diplexerZIn R0 u = (R0, 0) := by
     dsimp only [m141_diplexerZIn]
     rw [hYIn]
     apply m141_cInv_eq_of_cMul_eq_one
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_cMul]
       rw [zero_mul, sub_zero, div_mul_cancel 1 hR0ne]
     · dsimp only [m141_cMul]
@@ -10998,7 +10291,7 @@ theorem m141_dual_reactance_diplexer_all_frequency_constant_input_impedance
   have hVin : Vin = m141_cMul (R0, 0) Iin := by
     rw [hIin, ← m141_cMul_assoc]
     have hMulOne : m141_cMul (R0, 0) (1 / R0, 0) = (1, 0) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · dsimp only [m141_cMul]
         rw [zero_mul, sub_zero, mul_div_cancel_left 1 hR0ne]
       · dsimp only [m141_cMul]
@@ -11010,7 +10303,7 @@ theorem m141_dual_reactance_diplexer_all_frequency_constant_input_impedance
   have hS11_norm : m141_normSq (m141_diplexerS11 R0 u) = 0 := by
     rw [hS11]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
   exact ⟨hu, hZLP_eq, hZHP_eq, hYIn, hZIn, hIin, hVin, hS11, hS11_norm⟩
 
 -- ============================================================================
@@ -11030,11 +10323,11 @@ theorem m141_diplexer_complementary_power_partition_and_crossover
     m141_diplexerPLP_norm (1 : F) = 1 / 2 ∧
     m141_diplexerPHP_norm (1 : F) = 1 / 2 := by
   have hR0ne : R0 ≠ 0 := ne_of_gt hR0
-  have h1u : 1 + sq u ≠ 0 := m141_one_add_sq_ne_zero u
+  have h1u : 1 + sq u ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero u
   have hSqR0 : sq R0 ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hR0ne)
   have hNormLP : m141_normSq (m141_diplexerZLP R0 u) = sq R0 * (1 + sq u) := by
     dsimp only [m141_diplexerZLP, m141_normSq]
-    rw [m141_sq_mul, mul_add, mul_one]
+    rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul, mul_add, mul_one]
   have hNormLP_ne : m141_normSq (m141_diplexerZLP R0 u) ≠ 0 := by
     rw [hNormLP]
     exact mul_ne_zero hSqR0 h1u
@@ -11042,7 +10335,7 @@ theorem m141_diplexer_complementary_power_partition_and_crossover
     have hEq := congrArg m141_normSq hOhmLP
     rw [m141_normSq_cMul, hNormLP] at hEq
     dsimp only [m141_diplexerPLP_norm]
-    rw [m141_div_mul_div _ _ hR0ne h1u, mul_one]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hR0ne h1u, mul_one]
     apply (eq_div_iff_mul_eq (mul_ne_zero hR0ne h1u)).mpr
     rw [hEq]
     dsimp only [sq]
@@ -11059,51 +10352,51 @@ theorem m141_diplexer_complementary_power_partition_and_crossover
     rw [hAdm.2]
     dsimp only [m141_normSq]
     have hDenNe : R0 * (1 + sq u) ≠ 0 := mul_ne_zero hR0ne h1u
-    rw [m141_sq_div (sq u) hDenNe, m141_sq_div u hDenNe, m141_add_div_same]
+    rw [_root_.AxiomaticCircuits.shared_130_sq_div (sq u) hDenNe, _root_.AxiomaticCircuits.shared_130_sq_div u hDenNe, _root_.AxiomaticCircuits.shared_21_add_div_same]
     have hNum : sq (sq u) + sq u = (1 + sq u) * sq u := by
       dsimp only [sq]
       rw [add_mul, one_mul, add_comm]
     have hDen : sq (R0 * (1 + sq u)) = (1 + sq u) * (sq R0 * (1 + sq u)) := by
-      rw [m141_sq_mul]
+      rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul]
       dsimp only [sq]
       rw [← mul_assoc (R0 * R0) (1 + u * u) (1 + u * u), mul_comm (R0 * R0) (1 + u * u), mul_assoc]
       rw [mul_comm (1 + u * u) (R0 * R0)]
     rw [hNum, hDen]
-    exact m141_mul_div_mul_left (sq u) h1u (mul_ne_zero hSqR0 h1u)
+    exact _root_.AxiomaticCircuits.shared_901_mul_div_mul_left (sq u) h1u (mul_ne_zero hSqR0 h1u)
   have hPHP : R0 * m141_normSq IHP = (m141_normSq Vin / R0) * m141_diplexerPHP_norm u := by
     rw [hIHP_eq, m141_normSq_cMul, hNormInvHP]
     dsimp only [m141_diplexerPHP_norm]
-    rw [m141_div_mul_div _ _ hR0ne h1u]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div _ _ hR0ne h1u]
     rw [← mul_assoc R0 (sq u / (sq R0 * (1 + sq u))) (m141_normSq Vin)]
     have hR0Cancel : R0 * (sq u / (sq R0 * (1 + sq u))) = sq u / (R0 * (1 + sq u)) := by
-      rw [m141_mul_div_assoc]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
       have hDenSplit : sq R0 * (1 + sq u) = R0 * (R0 * (1 + sq u)) := by
         dsimp only [sq]
         rw [mul_assoc]
       rw [hDenSplit]
-      exact m141_mul_div_mul_left (sq u) hR0ne (mul_ne_zero hR0ne h1u)
-    rw [hR0Cancel, m141_div_mul_assoc, mul_comm (sq u) (m141_normSq Vin)]
+      exact _root_.AxiomaticCircuits.shared_901_mul_div_mul_left (sq u) hR0ne (mul_ne_zero hR0ne h1u)
+    rw [hR0Cancel, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, mul_comm (sq u) (m141_normSq Vin)]
   have hPartOne : m141_diplexerPLP_norm u + m141_diplexerPHP_norm u = 1 := by
     dsimp only [m141_diplexerPLP_norm, m141_diplexerPHP_norm]
-    rw [m141_add_div_same]
-    exact m141_div_self h1u
+    rw [_root_.AxiomaticCircuits.shared_21_add_div_same]
+    exact _root_.AxiomaticCircuits.ord_div_self h1u
   have hILP_eq : ILP = m141_cMul (m141_cInv (m141_diplexerZLP R0 u)) Vin :=
     (m141_emergent_phasor_ohm_inversion_and_reactive_zero_power
       (m141_diplexerZLP R0 u) Vin ILP 0 0).2.1 hOhmLP hNormLP_ne
   have hYIn : m141_diplexerYIn R0 u = (1 / R0, 0) := by
     dsimp only [m141_diplexerYIn]
     rw [hAdm.1, hAdm.2]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_cAdd]
-      rw [m141_add_div_same]
+      rw [_root_.AxiomaticCircuits.shared_21_add_div_same]
       have hOneMul : 1 + sq u = (1 + sq u) * 1 := (mul_one (1 + sq u)).symm
       calc
         (1 + sq u) / (R0 * (1 + sq u))
           = ((1 + sq u) * 1) / ((1 + sq u) * R0) := by
               rw [← hOneMul, mul_comm R0 (1 + sq u)]
-        _ = 1 / R0 := m141_mul_div_mul_left 1 h1u hR0ne
+        _ = 1 / R0 := _root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 h1u hR0ne
     · dsimp only [m141_cAdd]
-      rw [m141_neg_div, neg_add_cancel]
+      rw [_root_.AxiomaticCircuits.ord_neg_div, neg_add_cancel]
   have hPin : m141_activePower Vin Iin = m141_normSq Vin / R0 := by
     rw [hKCL, hILP_eq, hIHP_eq, ← m141_add_cMul]
     change m141_activePower Vin (m141_cMul (m141_diplexerYIn R0 u) Vin) = m141_normSq Vin / R0
@@ -11111,17 +10404,17 @@ theorem m141_diplexer_complementary_power_partition_and_crossover
     dsimp only [m141_activePower, m141_cMul, m141_cConj, m141_normSq, sq]
     rw [zero_mul, sub_zero, zero_mul, add_zero]
     rw [mul_neg, sub_eq_add_neg (_ * _) _, neg_neg]
-    rw [m141_div_mul_assoc 1 R0 Vin.1, m141_div_mul_assoc 1 R0 Vin.2, one_mul, one_mul]
-    rw [m141_mul_div_assoc Vin.1 Vin.1 R0, m141_mul_div_assoc Vin.2 Vin.2 R0, m141_add_div_same]
+    rw [_root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div 1 R0 Vin.1, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div 1 R0 Vin.2, one_mul, one_mul]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc Vin.1 Vin.1 R0, _root_.AxiomaticCircuits.ord_mul_div_assoc Vin.2 Vin.2 R0, _root_.AxiomaticCircuits.shared_21_add_div_same]
   have hTotPwr : R0 * m141_normSq ILP + R0 * m141_normSq IHP = m141_activePower Vin Iin := by
     rw [hPLP, hPHP, ← mul_add, hPartOne, mul_one, hPin]
   have hHalfLP : m141_diplexerPLP_norm (1 : F) = 1 / 2 := by
     dsimp only [m141_diplexerPLP_norm]
-    rw [m141_sq_one]
+    rw [_root_.AxiomaticCircuits.shared_934_p01_sq_one]
     rfl
   have hHalfHP : m141_diplexerPHP_norm (1 : F) = 1 / 2 := by
     dsimp only [m141_diplexerPHP_norm]
-    rw [m141_sq_one]
+    rw [_root_.AxiomaticCircuits.shared_934_p01_sq_one]
     rfl
   exact ⟨hPLP, hPHP, hPartOne, hTotPwr, hHalfLP, hHalfHP⟩
 
@@ -11152,7 +10445,7 @@ theorem m141_reflective_lc_trap_total_reflection_hazard
     have hR0I1 : m141_cScale R0 I1 = m141_cAdd (m141_cScale R0 Itrap) Vp := by
       rw [hKCL, m141_cScale_add, ← hLoad]
     have hVsAdd : Vs = m141_cAdd (m141_cScale R0 I1) Vp := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · have h1 := congrArg Prod.fst hSrc
         dsimp only [m141_cSub, m141_cAdd] at h1 ⊢
         rw [← h1, sub_add_cancel]
@@ -11162,16 +10455,16 @@ theorem m141_reflective_lc_trap_total_reflection_hazard
     rw [hVsAdd, hR0I1, hTrap, m141_cScale_eq_cMul]
     rw [m141_cAdd_assoc, ← m141_add_cMul, ← m141_add_cMul]
     have hSumCoeff : m141_cAdd (R0, 0) (m141_cAdd (0, Xs) (0, Xs)) = (R0, 2 * Xs) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · dsimp only [m141_cAdd]
         rw [add_zero, add_zero]
       · dsimp only [m141_cAdd]
-        rw [zero_add, m141_two_mul]
+        rw [zero_add, _root_.AxiomaticCircuits.shared_485_p06_two_mul]
     rw [hSumCoeff]
   have hTwoVp : m141_cScale 2 Vp = m141_cMul (0, 2 * Xs) Itrap := by
     rw [hTrap, ← m141_cScale_cMul_left]
     have hSc : m141_cScale 2 (0, Xs) = (0, 2 * Xs) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · dsimp only [m141_cScale]
         exact mul_zero 2
       · rfl
@@ -11187,34 +10480,34 @@ theorem m141_reflective_lc_trap_total_reflection_hazard
     dsimp only [m141_shuntTrapS11]
     rw [hVsExpr, hTwoVp, ← m141_sub_cMul, ← m141_cMul_assoc, m141_cDiv_mul_cancel _ hDenNe]
     have hDiff : m141_cSub (0, 2 * Xs) (R0, 2 * Xs) = (-R0, 0) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · dsimp only [m141_cSub]
-        exact m141_zero_sub R0
+        exact _root_.AxiomaticCircuits.NonOrderedField.zero_sub R0
       · dsimp only [m141_cSub]
         exact sub_self (2 * Xs)
     rw [hDiff]
   have hUnitary : m141_normSq (m141_shuntTrapS11 R0 Xs) + m141_normSq (m141_shuntTrapS21 R0 Xs) = 1 := by
     dsimp only [m141_shuntTrapS11, m141_shuntTrapS21]
-    rw [m141_normSq_cDiv _ hDenNe, m141_normSq_cDiv _ hDenNe, m141_add_div_same]
+    rw [m141_normSq_cDiv _ hDenNe, m141_normSq_cDiv _ hDenNe, _root_.AxiomaticCircuits.shared_21_add_div_same]
     have hNum : m141_normSq (-R0, 0) + m141_normSq (0, 2 * Xs) = m141_normSq (R0, 2 * Xs) := by
       dsimp only [m141_normSq]
-      rw [m141_sq_neg, m141_sq_zero, add_zero, zero_add]
+      rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero, zero_add]
     rw [hNum]
-    exact m141_div_self hDenNe
+    exact _root_.AxiomaticCircuits.ord_div_self hDenNe
   have hS21_0 : m141_shuntTrapS21 R0 0 = (0, 0) := by
     dsimp only [m141_shuntTrapS21]
     rw [mul_zero, m141_zero_cDiv]
   have hDen0 : m141_normSq (R0, 2 * (0 : F)) ≠ 0 := by
     rw [mul_zero]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
     exact ne_of_gt (sq_pos_of_ne_zero hR0ne)
   have hS11_0 : m141_shuntTrapS11 R0 0 = (-1, 0) := by
     dsimp only [m141_shuntTrapS11]
     apply Eq.symm
     apply (m141_eq_cDiv_iff hDen0).mpr
     rw [mul_zero]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_cMul]
       rw [zero_mul, sub_zero, neg_mul, one_mul]
     · dsimp only [m141_cMul]
@@ -11222,13 +10515,13 @@ theorem m141_reflective_lc_trap_total_reflection_hazard
   have hS11_norm0 : m141_normSq (m141_shuntTrapS11 R0 0) = 1 := by
     rw [hS11_0]
     dsimp only [m141_normSq]
-    rw [m141_sq_neg, m141_sq_one, m141_sq_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, _root_.AxiomaticCircuits.shared_934_p01_sq_one, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
   have hGenHazard : ∀ (S11 S21 : F × F), m141_normSq S11 + m141_normSq S21 = 1 →
       S21 = (0, 0) → m141_normSq S11 = 1 := by
     intro S11 S21 hU hNull
     rw [hNull] at hU
     dsimp only [m141_normSq] at hU ⊢
-    rw [m141_sq_zero, add_zero, add_zero] at hU
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero, add_zero] at hU
     exact hU
   exact ⟨hS11, hS21, hUnitary, hS21_0, hS11_0, hS11_norm0, hGenHazard⟩
 
@@ -11246,7 +10539,7 @@ private theorem m141_scalar_half_sum_diff {F : Type u} [OrderedField F] (s d : F
       rw [mul_comm _ (2 : F), ← mul_assoc, mul_div_cancel_left 1 two_ne_zero, one_mul]
     have hR : ((1 / (2 : F)) * (s - d)) * 2 = s - d := by
       rw [mul_comm _ (2 : F), ← mul_assoc, mul_div_cancel_left 1 two_ne_zero, one_mul]
-    rw [hL, hR, m141_mul_two]
+    rw [hL, hR, _root_.AxiomaticCircuits.shared_511_p05_mul_two]
     rw [sub_eq_add_neg s d, add_add_add_comm, add_neg_cancel, add_zero]
   have h2 : (1 / (2 : F)) * (s + d) - (1 / (2 : F)) * (s - d) = d := by
     apply eq_of_mul_right_cancel two_ne_zero
@@ -11255,7 +10548,7 @@ private theorem m141_scalar_half_sum_diff {F : Type u} [OrderedField F] (s d : F
       rw [mul_comm _ (2 : F), ← mul_assoc, mul_div_cancel_left 1 two_ne_zero, one_mul]
     have hR : ((1 / (2 : F)) * (s - d)) * 2 = s - d := by
       rw [mul_comm _ (2 : F), ← mul_assoc, mul_div_cancel_left 1 two_ne_zero, one_mul]
-    rw [hL, hR, m141_mul_two]
+    rw [hL, hR, _root_.AxiomaticCircuits.shared_511_p05_mul_two]
     rw [sub_eq_add_neg (s + d) (s - d), sub_eq_add_neg s d, neg_add, neg_neg]
     rw [add_add_add_comm, add_neg_cancel, zero_add]
   exact ⟨h1, h2⟩
@@ -11265,7 +10558,7 @@ private theorem m141_vec_half_sum_diff {F : Type u} [OrderedField F] (s d : F ×
     m141_cSub (m141_cScale (1 / 2) (m141_cAdd s d)) (m141_cScale (1 / 2) (m141_cSub s d)) = d := by
   have h1 := m141_scalar_half_sum_diff s.1 d.1
   have h2 := m141_scalar_half_sum_diff s.2 d.2
-  exact ⟨m141_pair_ext h1.1 h2.1, m141_pair_ext h1.2 h2.2⟩
+  exact ⟨_root_.AxiomaticCircuits.shared_818_pair_ext h1.1 h2.1, _root_.AxiomaticCircuits.shared_818_pair_ext h1.2 h2.2⟩
 
 private theorem m141_scalar_bridged_t_node12_elim {F : Type u} [OrderedField F]
     {vs v1 v2 v3 j : F}
@@ -11289,7 +10582,7 @@ private theorem m141_scalar_bridged_t_node12_elim {F : Type u} [OrderedField F]
       _ = ((v1 - v3) + j) + v1 := by rw [h1]
       _ = v1 + ((v1 - v3) + j) := add_comm _ v1
   have hRefl : 2 * v1 - vs = 2 * (v3 - v2) := by
-    rw [hvs, hj, m141_two_mul v1, m141_two_mul (v3 - v2)]
+    rw [hvs, hj, _root_.AxiomaticCircuits.shared_485_p06_two_mul v1, _root_.AxiomaticCircuits.shared_485_p06_two_mul (v3 - v2)]
     rw [sub_eq_add_neg (v1 + v1) (v1 + ((v1 - v3) + (v2 - (v3 - v2))))]
     rw [neg_add, add_add_add_comm v1 v1 (-v1) _, add_neg_cancel, zero_add]
     rw [sub_eq_add_neg v1 v3, sub_eq_add_neg v2 (v3 - v2)]
@@ -11323,7 +10616,7 @@ private theorem m141_bridged_t_denom_normSq {F : Type u} [OrderedField F] (xb ba
 private theorem m141_bridged_t_denom_ne_zero {F : Type u} [OrderedField F] (xb ba : F) :
     m141_normSq (m141_bridgedTDenom xb ba) ≠ 0 := by
   rw [m141_bridged_t_denom_normSq]
-  exact mul_ne_zero (m141_one_add_sq_ne_zero xb) (m141_one_add_sq_ne_zero ba)
+  exact mul_ne_zero (_root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero xb) (_root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero ba)
 
 -- ============================================================================
 -- THEOREM 5: GENERAL BRIDGED-T 3-NODE KCL & BUILT-IN REFLECTION SENSOR
@@ -11359,18 +10652,18 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
     have h11_two : (1 : F) + 1 = 2 := rfl
     have hTwoHVs : m141_cAdd hVs hVs = Vs := by
       dsimp only [hVs]
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · dsimp only [m141_cAdd, m141_cScale]
-        rw [← add_mul, m141_add_div_same, h11_two, m141_div_self two_ne_zero, one_mul]
+        rw [← add_mul, _root_.AxiomaticCircuits.shared_21_add_div_same, h11_two, _root_.AxiomaticCircuits.ord_div_self two_ne_zero, one_mul]
       · dsimp only [m141_cAdd, m141_cScale]
-        rw [← add_mul, m141_add_div_same, h11_two, m141_div_self two_ne_zero, one_mul]
+        rw [← add_mul, _root_.AxiomaticCircuits.shared_21_add_div_same, h11_two, _root_.AxiomaticCircuits.ord_div_self two_ne_zero, one_mul]
     have hScaleCancel : ∀ (W : F × F), W = m141_cScale R0 (m141_cScale (1 / R0) W) := by
       intro W
       rw [m141_cScale_cScale, hR0Inv, m141_cScale_one]
     have hShunt : v3 = m141_cMul (0, R0 * xb) (m141_cScale (1 / R0) (m141_cDiv hVs (1, xb))) := by
       rw [m141_cScale_cMul_right, ← m141_cScale_cMul_left]
       have hSc : m141_cScale (1 / R0) (0, R0 * xb) = (0, xb) := by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · exact mul_zero (1 / R0)
         · dsimp only [m141_cScale]
           rw [← mul_assoc (1 / R0) R0 xb, div_mul_cancel 1 hR0ne, one_mul]
@@ -11384,12 +10677,12 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
       have hSplit : m141_cMul (1, ba) (m141_cSub v1 v2) =
           m141_cAdd (m141_cSub v1 v2) (m141_cMul (0, ba) (m141_cSub v1 v2)) := by
         have h1baSplit : ((1 : F), ba) = m141_cAdd (1, 0) (0, ba) := by
-          apply m141_pair_ext
+          apply _root_.AxiomaticCircuits.shared_818_pair_ext
           · exact (add_zero 1).symm
           · exact (zero_add ba).symm
         rw [h1baSplit, m141_add_cMul, m141_one_cMul]
       rw [hSplit] at hProd
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · have p1 := congrArg Prod.fst hProd
         dsimp only [m141_cAdd, m141_cSub] at p1 ⊢
         rw [← p1, add_comm (v1.1 - v2.1) _, add_sub_cancel]
@@ -11400,10 +10693,10 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
         m141_cScale (1 / R0) (m141_cMul (0, ba) (m141_cSub v1 v2)) := by
       rw [← m141_cScale_cMul_left]
       have hSc : m141_cScale (1 / R0) (0, ba) = (0, ba / R0) := by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · exact mul_zero (1 / R0)
         · dsimp only [m141_cScale]
-          rw [m141_div_mul_assoc, one_mul]
+          rw [_root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul]
       rw [hSc]
     have hK1 : m141_cScale (1 / R0) (m141_cSub Vs v1) =
         m141_cAdd (m141_cScale (1 / R0) (m141_cSub v1 v3))
@@ -11437,7 +10730,7 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
           exact add_comm (b + b) a
         rw [hAB]
       rw [← hTwoHVs]
-      exact m141_pair_ext
+      exact _root_.AxiomaticCircuits.shared_818_pair_ext
         (hComp hVs.1 v3.1 v1.1 v2.1 (congrArg Prod.fst hv12_sum))
         (hComp hVs.2 v3.2 v1.2 v2.2 (congrArg Prod.snd hv12_sum))
     have hK2 : m141_cAdd (m141_cScale (1 / R0) (m141_cSub v3 v2))
@@ -11457,7 +10750,7 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
           rw [← add_assoc b (-hv3) b, ← sub_eq_add_neg b hv3]
         rw [hStep, ← add_assoc (hv3 - b) (b - hv3) b]
         rw [sub_add_sub_cancel hv3 b hv3, sub_self, zero_add]
-      exact m141_pair_ext
+      exact _root_.AxiomaticCircuits.shared_818_pair_ext
         (hComp2 hVs.1 v3.1 v1.1 v2.1 (congrArg Prod.fst hv12_sum))
         (hComp2 hVs.2 v3.2 v1.2 v2.2 (congrArg Prod.snd hv12_sum))
     have hK3 : m141_cScale (1 / R0) (m141_cSub v1 v3) =
@@ -11472,7 +10765,7 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
         rw [m141_cMul_comm (m141_cDiv (0, xb) (1, xb)) hVs, m141_cMul_assoc]
         rw [m141_cDiv_mul_cancel (0, xb) h1xb, ← m141_cMul_sub]
         have hSub1 : m141_cSub (1, xb) (0, xb) = (1, 0) := by
-          apply m141_pair_ext
+          apply _root_.AxiomaticCircuits.shared_818_pair_ext
           · exact sub_zero 1
           · exact sub_self xb
         rw [hSub1, m141_cMul_one]
@@ -11487,7 +10780,7 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
         rw [sub_eq_add_neg hv3 b, sub_eq_add_neg hs hv3]
         rw [add_add_add_comm hv3 (-b) hs (-hv3)]
         rw [add_comm hv3 hs, add_assoc (hs + hv3) (-b) (-hv3)]
-      exact m141_pair_ext
+      exact _root_.AxiomaticCircuits.shared_818_pair_ext
         (hComp hVs.1 v3.1 v1.1 v2.1 (congrArg Prod.fst hv12_sum))
         (hComp hVs.2 v3.2 v1.2 v2.2 (congrArg Prod.snd hv12_sum))
     exact
@@ -11507,9 +10800,9 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
     dsimp only [m141_bridgedTS11Gen]
     rw [m141_normSq_cDiv _ hDne, m141_bridged_t_denom_normSq]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, zero_add, m141_sq_div (xb - ba) two_ne_zero, m141_sq_two]
-    exact m141_div_div_eq_div_mul (sq (xb - ba)) four_ne_zero
-      (mul_ne_zero (m141_one_add_sq_ne_zero xb) (m141_one_add_sq_ne_zero ba))
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add, _root_.AxiomaticCircuits.shared_130_sq_div (xb - ba) two_ne_zero, _root_.AxiomaticCircuits.m64_sq_two]
+    exact _root_.AxiomaticCircuits.shared_321_div_div (sq (xb - ba)) four_ne_zero
+      (mul_ne_zero (_root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero xb) (_root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero ba))
 
   -- Part 3: Uniqueness & Built-In Reflection Sensor for ANY raw KCL solution `s`
   have hUnique : ∀ (s : m141_BridgedTState F), m141_IsBridgedTSolution R0 xb ba Vs s →
@@ -11521,7 +10814,7 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
     have hR0Ia : m141_cScale R0 s.Ia = m141_cMul (0, ba) (m141_cSub s.V1 s.V2) := by
       rw [hs.bridge_ohm, ← m141_cScale_cMul_left]
       have hSc : m141_cScale R0 (0, ba / R0) = (0, ba) := by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · exact mul_zero R0
         · dsimp only [m141_cScale]
           exact mul_div_cancel_left ba hR0ne
@@ -11540,20 +10833,20 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
     have hE1 := m141_scalar_bridged_t_node12_elim (congrArg Prod.fst hNode1) (congrArg Prod.fst hNode2)
     have hE2 := m141_scalar_bridged_t_node12_elim (congrArg Prod.snd hNode1) (congrArg Prod.snd hNode2)
     have hSensor : m141_cSub (m141_cScale 2 s.V1) Vs = m141_cScale 2 (m141_cSub s.V3 s.V2) :=
-      m141_pair_ext hE1.1 hE2.1
+      _root_.AxiomaticCircuits.shared_818_pair_ext hE1.1 hE2.1
     have hSumV : m141_cScale 2 (m141_cAdd s.V1 s.V2) = m141_cAdd Vs (m141_cScale 2 s.V3) :=
-      m141_pair_ext hE1.2.1 hE2.2.1
+      _root_.AxiomaticCircuits.shared_818_pair_ext hE1.2.1 hE2.2.1
     have hDiffEq : m141_cMul (1, ba) (m141_cScale 2 (m141_cSub s.V1 s.V2)) = Vs := by
       have hSplit : m141_cMul (1, ba) (m141_cScale 2 (m141_cSub s.V1 s.V2)) =
           m141_cAdd (m141_cScale 2 (m141_cSub s.V1 s.V2))
             (m141_cScale 2 (m141_cMul (0, ba) (m141_cSub s.V1 s.V2))) := by
         have h1baSplit : ((1 : F), ba) = m141_cAdd (1, 0) (0, ba) := by
-          apply m141_pair_ext
+          apply _root_.AxiomaticCircuits.shared_818_pair_ext
           · exact (add_zero 1).symm
           · exact (zero_add ba).symm
         rw [h1baSplit, m141_add_cMul, m141_one_cMul, m141_cScale_cMul_right]
       rw [hSplit]
-      exact m141_pair_ext hE1.2.2 hE2.2.2
+      exact _root_.AxiomaticCircuits.shared_818_pair_ext hE1.2.2 hE2.2.2
     have hNode3 : m141_cScale (2 * R0) s.Ib = m141_cSub Vs (m141_cScale 2 s.V3) := by
       have hN3 : m141_cSub s.V1 s.V3 = m141_cAdd (m141_cSub s.V3 s.V2) (m141_cScale R0 s.Ib) := by
         rw [hs.arm13_ohm, hs.kcl_node3, m141_cScale_add, ← hs.arm32_ohm]
@@ -11563,13 +10856,13 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
         have hrib : rib = (v1 + v2) - 2 * v3 := by
           have hSub : (v1 - v3) - (v3 - v2) = rib := by
             rw [h3, add_comm (v3 - v2) rib, add_sub_cancel]
-          rw [← hSub, m141_two_mul v3]
+          rw [← hSub, _root_.AxiomaticCircuits.shared_485_p06_two_mul v3]
           rw [sub_eq_add_neg (v1 - v3) (v3 - v2), sub_eq_add_neg v1 v3, sub_eq_add_neg v3 v2]
           rw [neg_add, neg_neg, add_comm (-v3) v2]
           rw [add_add_add_comm v1 (-v3) v2 (-v3)]
           rw [← neg_add v3 v3, ← sub_eq_add_neg]
         rw [hrib, mul_sub, hS]
-        have hFour : (2 : F) * (2 * v3) = 2 * v3 + 2 * v3 := m141_two_mul (2 * v3)
+        have hFour : (2 : F) * (2 * v3) = 2 * v3 + 2 * v3 := _root_.AxiomaticCircuits.shared_485_p06_two_mul (2 * v3)
         rw [hFour]
         rw [sub_eq_add_neg (vs + 2 * v3) (2 * v3 + 2 * v3), neg_add]
         rw [add_add_add_comm vs (2 * v3) (-(2 * v3)) (-(2 * v3))]
@@ -11577,13 +10870,13 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
       have hSc2 : m141_cScale (2 * R0) s.Ib = m141_cScale 2 (m141_cScale R0 s.Ib) :=
         (m141_cScale_cScale 2 R0 s.Ib).symm
       rw [hSc2]
-      exact m141_pair_ext
+      exact _root_.AxiomaticCircuits.shared_818_pair_ext
         (hComp s.V1.1 s.V2.1 s.V3.1 Vs.1 (R0 * s.Ib.1) hE1.2.1 (congrArg Prod.fst hN3))
         (hComp s.V1.2 s.V2.2 s.V3.2 Vs.2 (R0 * s.Ib.2) hE2.2.1 (congrArg Prod.snd hN3))
     have hV3Eq : m141_cMul (1, xb) (m141_cScale 2 s.V3) = m141_cMul (0, xb) Vs := by
       have hShunt2 : m141_cScale 2 s.V3 = m141_cMul (0, xb) (m141_cScale (2 * R0) s.Ib) := by
         have hCoeff : m141_cScale 2 (0, R0 * xb) = m141_cScale (2 * R0) (0, xb) := by
-          apply m141_pair_ext
+          apply _root_.AxiomaticCircuits.shared_818_pair_ext
           · dsimp only [m141_cScale]
             rw [mul_zero, mul_zero]
           · dsimp only [m141_cScale]
@@ -11597,11 +10890,11 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
           _ = m141_cMul (0, xb) (m141_cScale (2 * R0) s.Ib) := (m141_cScale_cMul_right (2 * R0) _ _).symm
       have hIbEq : m141_cMul (1, xb) (m141_cScale (2 * R0) s.Ib) = Vs := by
         have h1xbSplit : ((1 : F), xb) = m141_cAdd (1, 0) (0, xb) := by
-          apply m141_pair_ext
+          apply _root_.AxiomaticCircuits.shared_818_pair_ext
           · exact (add_zero 1).symm
           · exact (zero_add xb).symm
         rw [h1xbSplit, m141_add_cMul, m141_one_cMul, ← hShunt2, hNode3]
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · dsimp only [m141_cAdd, m141_cSub]
           exact sub_add_cancel Vs.1 (2 * s.V3.1)
         · dsimp only [m141_cAdd, m141_cSub]
@@ -11613,29 +10906,29 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
       have hComp : ∀ (a b : F), (4 : F) * b = 2 * (a + b) - 2 * (a - b) := by
         intro a b
         have h4 : (4 : F) = 2 + 2 := rfl
-        rw [h4, add_mul, m141_two_mul b, m141_two_mul (a + b), m141_two_mul (a - b)]
+        rw [h4, add_mul, _root_.AxiomaticCircuits.shared_485_p06_two_mul b, _root_.AxiomaticCircuits.shared_485_p06_two_mul (a + b), _root_.AxiomaticCircuits.shared_485_p06_two_mul (a - b)]
         rw [sub_eq_add_neg ((a + b) + (a + b)) ((a - b) + (a - b))]
         rw [sub_eq_add_neg a b, neg_add, neg_add, neg_neg]
         rw [add_add_add_comm (a + b) (a + b) (-a + b) (-a + b)]
         have hHalf : (a + b) + (-a + b) = b + b := by
           rw [add_add_add_comm a b (-a) b, add_neg_cancel, zero_add]
         rw [hHalf]
-      exact m141_pair_ext (hComp s.V1.1 s.V2.1) (hComp s.V1.2 s.V2.2)
+      exact _root_.AxiomaticCircuits.shared_818_pair_ext (hComp s.V1.1 s.V2.1) (hComp s.V1.2 s.V2.2)
     have hDV2 : m141_cMul (m141_bridgedTDenom xb ba) (m141_cScale 2 s.V2) =
         m141_cMul (-(xb * ba), (xb + ba) / 2) Vs := by
       have hScale2 : m141_cScale 2 (m141_cMul (m141_bridgedTDenom xb ba) (m141_cScale 2 s.V2)) =
           m141_cScale 2 (m141_cMul (-(xb * ba), (xb + ba) / 2) Vs) := by
         rw [← m141_cScale_cMul_right, m141_cScale_cScale]
-        have h22 : (2 : F) * 2 = 4 := m141_sq_two
+        have h22 : (2 : F) * 2 = 4 := _root_.AxiomaticCircuits.m64_sq_two
         rw [h22, hFourV2, m141_cMul_sub, m141_cMul_add]
         have hTermV3 : m141_cMul (m141_bridgedTDenom xb ba) (m141_cScale 2 s.V3) =
             m141_cMul (-(xb * ba), xb) Vs := by
           dsimp only [m141_bridgedTDenom]
           rw [m141_cMul_comm (1, xb) (1, ba), m141_cMul_assoc, hV3Eq, ← m141_cMul_assoc]
           have hProd : m141_cMul (1, ba) (0, xb) = (-(xb * ba), xb) := by
-            apply m141_pair_ext
+            apply _root_.AxiomaticCircuits.shared_818_pair_ext
             · dsimp only [m141_cMul]
-              rw [mul_zero, m141_zero_sub, mul_comm ba xb]
+              rw [mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, mul_comm ba xb]
             · dsimp only [m141_cMul]
               rw [one_mul, mul_zero, add_zero]
           rw [hProd]
@@ -11646,9 +10939,9 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
         rw [hTermV3, hTermDiff, ← m141_add_cMul, ← m141_sub_cMul, ← m141_cScale_cMul_left]
         have hCoeff : m141_cSub (m141_cAdd (m141_bridgedTDenom xb ba) (-(xb * ba), xb)) (1, xb) =
             m141_cScale 2 (-(xb * ba), (xb + ba) / 2) := by
-          apply m141_pair_ext
+          apply _root_.AxiomaticCircuits.shared_818_pair_ext
           · dsimp only [m141_bridgedTDenom, m141_cMul, m141_cAdd, m141_cSub, m141_cScale]
-            rw [mul_one, m141_two_mul]
+            rw [mul_one, _root_.AxiomaticCircuits.shared_485_p06_two_mul]
             rw [sub_eq_add_neg ((1 - xb * ba) + -(xb * ba)) 1, sub_eq_add_neg 1 (xb * ba)]
             rw [add_assoc 1 (-(xb * ba)) (-(xb * ba))]
             rw [add_comm (1 + (-(xb * ba) + -(xb * ba))) (-1)]
@@ -11670,21 +10963,21 @@ theorem m141_bridged_t_general_three_node_kcl_and_builtin_reflection_sensor
         dsimp only [m141_bridgedTDenom]
         rw [m141_cMul_comm (1, xb) (1, ba), m141_cMul_assoc, hV3Eq, ← m141_cMul_assoc]
         have hProd : m141_cMul (1, ba) (0, xb) = (-(xb * ba), xb) := by
-          apply m141_pair_ext
+          apply _root_.AxiomaticCircuits.shared_818_pair_ext
           · dsimp only [m141_cMul]
-            rw [mul_zero, m141_zero_sub, mul_comm ba xb]
+            rw [mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, mul_comm ba xb]
           · dsimp only [m141_cMul]
             rw [one_mul, mul_zero, add_zero]
         rw [hProd]
       rw [hTermV3, ← m141_sub_cMul]
       have hCoeff : m141_cSub (-(xb * ba), xb) (-(xb * ba), (xb + ba) / 2) = (0, (xb - ba) / 2) := by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · dsimp only [m141_cSub]
           exact sub_self (-(xb * ba))
         · dsimp only [m141_cSub]
           apply eq_of_mul_right_cancel two_ne_zero
           rw [sub_mul, div_mul_cancel (xb + ba) two_ne_zero, div_mul_cancel (xb - ba) two_ne_zero]
-          rw [m141_mul_two xb]
+          rw [_root_.AxiomaticCircuits.shared_511_p05_mul_two xb]
           rw [sub_eq_add_neg (xb + xb) (xb + ba), neg_add, add_add_add_comm]
           rw [add_neg_cancel, zero_add, ← sub_eq_add_neg]
       rw [hCoeff]
@@ -11734,7 +11027,7 @@ private theorem m141_bridged_t_cell_port_matched {F : Type u} [OrderedField F]
   have hR0Ia : m141_cScale R0 s.Ia = m141_cMul (0, x) (m141_cSub s.V1 s.V2) := by
     rw [hCell.bridge_ohm, ← m141_cScale_cMul_left]
     have hSc : m141_cScale R0 (0, x / R0) = (0, x) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · exact mul_zero R0
       · dsimp only [m141_cScale]
         exact mul_div_cancel_left x hR0ne
@@ -11753,18 +11046,18 @@ private theorem m141_bridged_t_cell_port_matched {F : Type u} [OrderedField F]
       J = (A + J) - A := by rw [add_comm A J, add_sub_cancel]
       _ = B - A := by rw [hAJ]
   have hJx : m141_cMul (0, x) (m141_cSub s.V1 s.V2) = m141_cSub s.V2 (m141_cSub s.V3 s.V2) :=
-    m141_pair_ext
+    _root_.AxiomaticCircuits.shared_818_pair_ext
       (hSubHelper _ _ _ (congrArg Prod.fst hNode2))
       (hSubHelper _ _ _ (congrArg Prod.snd hNode2))
   have hNode3 : s.V3 = m141_cMul (0, x) (m141_cSub (m141_cSub s.V1 s.V3) (m141_cSub s.V3 s.V2)) := by
     have h3 : m141_cSub s.V1 s.V3 = m141_cAdd (m141_cSub s.V3 s.V2) (m141_cScale R0 s.Ib) := by
       rw [hCell.arm13_ohm, hCell.kcl_node3, m141_cScale_add, ← hCell.arm32_ohm]
     have hIbR0 : m141_cScale R0 s.Ib = m141_cSub (m141_cSub s.V1 s.V3) (m141_cSub s.V3 s.V2) :=
-      m141_pair_ext
+      _root_.AxiomaticCircuits.shared_818_pair_ext
         (hSubHelper _ _ _ (congrArg Prod.fst h3).symm)
         (hSubHelper _ _ _ (congrArg Prod.snd h3).symm)
     have hCoeff : (0, R0 * x) = m141_cScale R0 (0, x) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · exact (mul_zero R0).symm
       · rfl
     calc
@@ -11777,27 +11070,27 @@ private theorem m141_bridged_t_cell_port_matched {F : Type u} [OrderedField F]
       m141_cSub (m141_cSub s.V1 s.V2) (m141_cScale 2 (m141_cSub s.V3 s.V2)) := by
     have hComp : ∀ (v1 v2 v3 : F), (v1 - v3) - (v3 - v2) = (v1 - v2) - 2 * (v3 - v2) := by
       intro v1 v2 v3
-      rw [m141_two_mul (v3 - v2)]
+      rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul (v3 - v2)]
       rw [sub_eq_add_neg (v1 - v2) ((v3 - v2) + (v3 - v2)), neg_add]
       rw [← add_assoc (v1 - v2) (-(v3 - v2)) (-(v3 - v2))]
       have hStep2 : (v1 - v2) + -(v3 - v2) = v1 - v3 := by
         rw [neg_sub v3 v2]
         exact sub_add_sub_cancel v1 v2 v3
       rw [hStep2, ← sub_eq_add_neg]
-    exact m141_pair_ext (hComp s.V1.1 s.V2.1 s.V3.1) (hComp s.V1.2 s.V2.2 s.V3.2)
+    exact _root_.AxiomaticCircuits.shared_818_pair_ext (hComp s.V1.1 s.V2.1 s.V3.1) (hComp s.V1.2 s.V2.2 s.V3.2)
   have hZeroMulD : m141_cMul (2, 2 * x) (m141_cSub s.V3 s.V2) = (0, 0) := by
     rw [hRewriteDiff, m141_cMul_sub, hJx] at hNode3
     have hTwoJx : m141_cMul (0, x) (m141_cScale 2 (m141_cSub s.V3 s.V2)) =
         m141_cMul (0, 2 * x) (m141_cSub s.V3 s.V2) := by
       rw [m141_cScale_cMul_right, ← m141_cScale_cMul_left]
       have hSc : m141_cScale 2 (0, x) = (0, 2 * x) := by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · exact mul_zero 2
         · rfl
       rw [hSc]
     rw [hTwoJx] at hNode3
     have hSplit2 : ((2 : F), 2 * x) = m141_cAdd (2, 0) (0, 2 * x) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · exact (add_zero 2).symm
       · exact (zero_add (2 * x)).symm
     rw [hSplit2, m141_add_cMul, ← m141_cScale_eq_cMul]
@@ -11808,13 +11101,13 @@ private theorem m141_bridged_t_cell_port_matched {F : Type u} [OrderedField F]
           v3 + q = ((v2 - (v3 - v2)) - q) + q := by rw [← hv3]
           _ = v2 - (v3 - v2) := sub_add_cancel _ q
       have hCheck : (v2 - (v3 - v2)) + 2 * (v3 - v2) = v3 := by
-        rw [m141_two_mul (v3 - v2), ← add_assoc (v2 - (v3 - v2)) (v3 - v2) (v3 - v2)]
+        rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul (v3 - v2), ← add_assoc (v2 - (v3 - v2)) (v3 - v2) (v3 - v2)]
         rw [sub_add_cancel, add_comm v2 (v3 - v2), sub_add_cancel]
       apply add_left_cancel (a := v3)
       rw [add_zero, ← add_assoc v3 (2 * (v3 - v2)) q]
       rw [add_comm v3 (2 * (v3 - v2)), add_assoc (2 * (v3 - v2)) v3 q, hAddQ]
       rw [add_comm (2 * (v3 - v2)) (v2 - (v3 - v2)), hCheck]
-    exact m141_pair_ext
+    exact _root_.AxiomaticCircuits.shared_818_pair_ext
       (hCompClean s.V2.1 s.V3.1 ((m141_cMul (0, 2 * x) (m141_cSub s.V3 s.V2)).1) (congrArg Prod.fst hNode3))
       (hCompClean s.V2.2 s.V3.2 ((m141_cMul (0, 2 * x) (m141_cSub s.V3 s.V2)).2) (congrArg Prod.snd hNode3))
   have h22x_ne : m141_normSq (2, 2 * x) ≠ 0 := by
@@ -11833,7 +11126,7 @@ private theorem m141_bridged_t_cell_port_matched {F : Type u} [OrderedField F]
     exact hSc.symm
   have hJxV2 : m141_cMul (0, x) (m141_cSub s.V1 s.V2) = s.V2 := by
     rw [hV3subV2] at hJx
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · have p1 := congrArg Prod.fst hJx
       dsimp only [m141_cSub] at p1 ⊢
       rw [sub_zero] at p1
@@ -11844,11 +11137,11 @@ private theorem m141_bridged_t_cell_port_matched {F : Type u} [OrderedField F]
       exact p2
   have hOneXV1 : m141_cMul (1, x) (m141_cSub s.V1 s.V2) = s.V1 := by
     have hSplit : ((1 : F), x) = m141_cAdd (1, 0) (0, x) := by
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · exact (add_zero 1).symm
       · exact (zero_add x).symm
     rw [hSplit, m141_add_cMul, m141_one_cMul, hJxV2]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · exact sub_add_cancel s.V1.1 s.V2.1
     · exact sub_add_cancel s.V1.2 s.V2.2
   have hV1SubV3 : m141_cSub s.V1 s.V3 = m141_cDiv s.V1 (1, x) := by
@@ -11858,7 +11151,7 @@ private theorem m141_bridged_t_cell_port_matched {F : Type u} [OrderedField F]
     exact hOneXV1
   have hZinMatch : s.V1 = m141_cScale R0 s.I1 := by
     rw [hCell.kcl_node1, m141_cScale_add, ← hCell.arm13_ohm, hR0Ia, hV3eqV2, hJxV2]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · exact (sub_add_cancel s.V1.1 s.V2.1).symm
     · exact (sub_add_cancel s.V1.2 s.V2.2).symm
   have hV2Transfer : s.V2 = m141_cMul (m141_absorptiveNotchS21 x) s.V1 := by
@@ -11875,12 +11168,12 @@ private theorem m141_swap_reverse_to_forward {F : Type u} [OrderedField F]
   dsimp only [m141_swapPortsBridgedT]
   have hNegScale : ∀ (W : F × F), m141_cScale R0 (m141_cNeg W) = m141_cNeg (m141_cScale R0 W) := by
     intro W
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · exact mul_neg R0 W.1
     · exact mul_neg R0 W.2
   have hNegSub : ∀ (A B : F × F), m141_cSub B A = m141_cNeg (m141_cSub A B) := by
     intro A B
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · exact (neg_sub A.1 B.1).symm
     · exact (neg_sub A.2 B.2).symm
   have hArm13 : m141_cSub r.V2 r.V3 = m141_cScale R0 (m141_cNeg r.I32) := by
@@ -11889,14 +11182,14 @@ private theorem m141_swap_reverse_to_forward {F : Type u} [OrderedField F]
     rw [hNegSub r.V1 r.V3, hNegScale, hr.arm13_ohm]
   have hBridge : m141_cNeg r.Ia = m141_cMul (0, ba / R0) (m141_cSub r.V2 r.V1) := by
     rw [hr.bridge_ohm, hNegSub r.V1 r.V2]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_cNeg, m141_cMul]
-      rw [zero_mul, zero_mul, m141_zero_sub, m141_zero_sub, mul_neg, neg_neg]
+      rw [zero_mul, zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, mul_neg, neg_neg]
     · dsimp only [m141_cNeg, m141_cMul]
       rw [zero_mul, zero_mul, zero_add, zero_add, mul_neg]
   have hK1 : r.IL = m141_cAdd (m141_cNeg r.I32) (m141_cNeg r.Ia) := by
     rw [hr.kcl_node2]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · exact neg_add r.I32.1 r.Ia.1
     · exact neg_add r.I32.2 r.Ia.2
   have hK2 : m141_cAdd (m141_cNeg r.I13) (m141_cNeg r.Ia) = r.I1 := by
@@ -11904,7 +11197,7 @@ private theorem m141_swap_reverse_to_forward {F : Type u} [OrderedField F]
     have hComp : ∀ (i1 i13 ia : F), i1 + i13 = -ia → (-i13) + (-ia) = i1 := by
       intro i1 i13 ia h
       rw [← h, add_comm (-i13) (i1 + i13), add_assoc i1 i13 (-i13), add_neg_cancel, add_zero]
-    exact m141_pair_ext
+    exact _root_.AxiomaticCircuits.shared_818_pair_ext
       (hComp r.I1.1 r.I13.1 r.Ia.1 (congrArg Prod.fst hN1))
       (hComp r.I1.2 r.I13.2 r.Ia.2 (congrArg Prod.snd hN1))
   have hK3 : m141_cNeg r.I32 = m141_cAdd (m141_cNeg r.I13) r.Ib := by
@@ -11912,7 +11205,7 @@ private theorem m141_swap_reverse_to_forward {F : Type u} [OrderedField F]
     have hComp : ∀ (i13 i32 ib : F), i13 = i32 + ib → -i32 = (-i13) + ib := by
       intro i13 i32 ib h
       rw [h, neg_add, add_assoc (-i32) (-ib) ib, neg_add_cancel, add_zero]
-    exact m141_pair_ext
+    exact _root_.AxiomaticCircuits.shared_818_pair_ext
       (hComp r.I13.1 r.I32.1 r.Ib.1 (congrArg Prod.fst hN3))
       (hComp r.I13.2 r.I32.2 r.Ib.2 (congrArg Prod.snd hN3))
   exact
@@ -11968,38 +11261,38 @@ theorem m141_symmetric_reflectionless_absorptive_notch_all_freq_zero_s11
         dsimp only [sq]
         rw [← mul_assoc w (R0 * R0) Cs, mul_comm w (R0 * R0), mul_assoc]
       have hSqNe : R0 * R0 ≠ 0 := mul_ne_zero hR0ne hR0ne
-      rw [m141_mul_div_assoc (R0 * R0) 1 (w * Lp), mul_one, hwLp_eq]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (R0 * R0) 1 (w * Lp), mul_one, hwLp_eq]
       have hOne : R0 * R0 = (R0 * R0) * 1 := (mul_one (R0 * R0)).symm
       calc
         (R0 * R0) / ((R0 * R0) * (w * Cs))
           = ((R0 * R0) * 1) / ((R0 * R0) * (w * Cs)) := by rw [← hOne]
-        _ = 1 / (w * Cs) := m141_mul_div_mul_left 1 hSqNe hwCs
+        _ = 1 / (w * Cs) := _root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 hSqNe hwCs
     rw [hTerm1, hTerm2]
 
   -- 2. All-frequency S11(x) = (0, 0) & S21(x) = (0, x) / (1, x)
   have hS11_zero : m141_bridgedTS11Gen x x = (0, 0) := by
     dsimp only [m141_bridgedTS11Gen]
-    rw [sub_self x, m141_zero_div, m141_zero_cDiv]
+    rw [sub_self x, _root_.AxiomaticCircuits.ord_zero_div, m141_zero_cDiv]
   have hS11_norm : m141_normSq (m141_bridgedTS11Gen x x) = 0 := by
     rw [hS11_zero]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
   have hS21_eq : m141_bridgedTS21Gen x x = m141_absorptiveNotchS21 x := by
     dsimp only [m141_bridgedTS21Gen, m141_absorptiveNotchS21]
     apply Eq.symm
     apply (m141_eq_cDiv_iff hDne).mpr
     dsimp only [m141_bridgedTDenom]
     rw [← m141_cMul_assoc, m141_cDiv_mul_cancel (0, x) h1x]
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · dsimp only [m141_cMul]
-      rw [zero_mul, m141_zero_sub]
+      rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
     · dsimp only [m141_cMul]
-      rw [zero_mul, mul_one, zero_add, ← m141_mul_two x, mul_div_cancel_right x two_ne_zero]
+      rw [zero_mul, mul_one, zero_add, ← _root_.AxiomaticCircuits.shared_511_p05_mul_two x, mul_div_cancel_right x two_ne_zero]
   have hS21_norm : m141_normSq (m141_absorptiveNotchS21 x) = sq x / (1 + sq x) := by
     dsimp only [m141_absorptiveNotchS21]
     rw [m141_normSq_cDiv (0, x) h1x, m141_normSq_one_x_eq]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, zero_add]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add]
 
   -- 3. Forward raw KCL consequences
   have hFwd : ∀ (s : m141_BridgedTState F), m141_IsBridgedTSolution R0 x x Vs s →
@@ -12073,18 +11366,18 @@ theorem m141_absorptive_notch_resonance_complete_null_and_silent_dump
       1 - eps < m141_normSq (m141_absorptiveNotchS21 x)) := by
   have hS11_0 : m141_bridgedTS11Gen (0 : F) 0 = (0, 0) := by
     dsimp only [m141_bridgedTS11Gen]
-    rw [sub_self, m141_zero_div, m141_zero_cDiv]
+    rw [sub_self, _root_.AxiomaticCircuits.ord_zero_div, m141_zero_cDiv]
   have hS21_0 : m141_absorptiveNotchS21 (0 : F) = (0, 0) := by
     dsimp only [m141_absorptiveNotchS21]
     exact m141_zero_cDiv (1, 0)
   have hS21_norm0 : m141_normSq (m141_absorptiveNotchS21 (0 : F)) = 0 := by
     rw [hS21_0]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
   have hDump0 : m141_absorptiveDumpNorm (0 : F) = 1 := by
     dsimp only [m141_absorptiveDumpNorm]
-    rw [m141_sq_zero, add_zero]
-    exact m141_div_self (ne_of_gt OrderedField.zero_lt_one)
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
+    exact _root_.AxiomaticCircuits.ord_div_self (ne_of_gt OrderedField.zero_lt_one)
 
   have hResState : ∀ (s : m141_BridgedTState F), m141_IsBridgedTSolution R0 0 0 Vs s →
       s.V2 = (0, 0) ∧
@@ -12111,14 +11404,14 @@ theorem m141_absorptive_notch_resonance_complete_null_and_silent_dump
       rw [mul_zero, neg_zero, mul_zero, sub_zero]
     have hV1Sub0 : m141_cSub s.V1 s.V3 = s.V1 := by
       rw [hV3_0]
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · exact sub_zero s.V1.1
       · exact sub_zero s.V1.2
     have hIa_0 : s.Ia = (0, 0) := by
-      rw [hs.bridge_ohm, m141_zero_div, m141_zero_cMul]
+      rw [hs.bridge_ohm, _root_.AxiomaticCircuits.ord_zero_div, m141_zero_cMul]
     have hI1eqI13 : s.I1 = s.I13 := by
       rw [hs.kcl_node1, hIa_0]
-      apply m141_pair_ext
+      apply _root_.AxiomaticCircuits.shared_818_pair_ext
       · exact add_zero s.I13.1
       · exact add_zero s.I13.2
     have hP13 : m141_activePower (m141_cSub s.V1 s.V3) s.I13 = m141_activePower s.V1 s.I1 := by
@@ -12131,15 +11424,15 @@ theorem m141_absorptive_notch_resonance_complete_null_and_silent_dump
     dsimp only [m141_absorptiveNotchS21, m141_absorptiveDumpNorm]
     rw [m141_normSq_cDiv (0, x) h1x, m141_normSq_one_x_eq]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, zero_add]
-    have hOneDiv : (1 : F) = (1 + sq x) / (1 + sq x) := (m141_div_self (m141_one_add_sq_ne_zero x)).symm
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add]
+    have hOneDiv : (1 : F) = (1 + sq x) / (1 + sq x) := (_root_.AxiomaticCircuits.ord_div_self (_root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero x)).symm
     calc
       1 - sq x / (1 + sq x)
         = (1 + sq x) / (1 + sq x) - sq x / (1 + sq x) := by
             -- rewrite only the leading 1 by adding & subtracting:
             apply add_right_cancel (c := sq x / (1 + sq x))
             rw [sub_add_cancel, sub_add_cancel, ← hOneDiv]
-      _ = ((1 + sq x) - sq x) / (1 + sq x) := m141_sub_div_same (1 + sq x) (sq x)
+      _ = ((1 + sq x) - sq x) / (1 + sq x) := _root_.AxiomaticCircuits.shared_621_sub_div_same (1 + sq x) (sq x)
       _ = 1 / (1 + sq x) := by rw [add_sub_cancel]
 
   have hFar : ∀ (x : F), x ≠ 0 →
@@ -12149,7 +11442,7 @@ theorem m141_absorptive_notch_resonance_complete_null_and_silent_dump
       m141_normSq (m141_absorptiveNotchS21 x) ≤ 1 := by
     intro x hx
     have hSqPos : (0 : F) < sq x := sq_pos_of_ne_zero hx
-    have h1xPos : (0 : F) < 1 + sq x := m141_one_add_sq_pos x
+    have h1xPos : (0 : F) < 1 + sq x := _root_.AxiomaticCircuits.m176_p04_euclid_denom_pos x
     have hDumpPos : (0 : F) < m141_absorptiveDumpNorm x :=
       div_pos OrderedField.zero_lt_one h1xPos
     have hLtInv : m141_absorptiveDumpNorm x < 1 / sq x := by
@@ -12165,14 +11458,14 @@ theorem m141_absorptive_notch_resonance_complete_null_and_silent_dump
         calc
           sq x / (sq x * (1 + sq x))
             = (sq x * 1) / (sq x * (1 + sq x)) := by rw [← hOne]
-          _ = 1 / (1 + sq x) := m141_mul_div_mul_left 1 (ne_of_gt hSqPos) (ne_of_gt h1xPos)
+          _ = 1 / (1 + sq x) := _root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 (ne_of_gt hSqPos) (ne_of_gt h1xPos)
       have hR : (1 + sq x) * inv (sq x * (1 + sq x)) = 1 / sq x := by
         rw [← div_eq_mul_inv, mul_comm (sq x) (1 + sq x)]
         have hOne : 1 + sq x = (1 + sq x) * 1 := (mul_one (1 + sq x)).symm
         calc
           (1 + sq x) / ((1 + sq x) * sq x)
             = ((1 + sq x) * 1) / ((1 + sq x) * sq x) := by rw [← hOne]
-          _ = 1 / sq x := m141_mul_div_mul_left 1 (ne_of_gt h1xPos) (ne_of_gt hSqPos)
+          _ = 1 / sq x := _root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 (ne_of_gt h1xPos) (ne_of_gt hSqPos)
       rw [hL, hR] at hStep
       exact hStep
     have hLeOne : m141_normSq (m141_absorptiveNotchS21 x) ≤ 1 := by
@@ -12185,7 +11478,7 @@ theorem m141_absorptive_notch_resonance_complete_null_and_silent_dump
       m141_absorptiveDumpNorm x < eps ∧
       1 - eps < m141_normSq (m141_absorptiveNotchS21 x) := by
     intro x eps heps hBig
-    have h1xPos : (0 : F) < 1 + sq x := m141_one_add_sq_pos x
+    have h1xPos : (0 : F) < 1 + sq x := _root_.AxiomaticCircuits.m176_p04_euclid_denom_pos x
     have h1ltSqEps : (1 : F) < sq x * eps := by
       have hMul := mul_lt_mul_of_pos_right hBig heps
       rw [div_mul_cancel 1 (ne_of_gt heps)] at hMul
@@ -12243,24 +11536,24 @@ theorem m141_absorptive_unitary_power_conservation_all_frequencies
       m141_activePower s.V2 s.IL = m141_activePower s.V1 s.I1) := by
   have hR0ne : R0 ≠ 0 := ne_of_gt hR0
   have h1x : m141_normSq (1, x) ≠ 0 := m141_normSq_one_x_ne_zero x
-  have h1xScalar : 1 + sq x ≠ 0 := m141_one_add_sq_ne_zero x
+  have h1xScalar : 1 + sq x ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero x
   have hS11_norm : m141_normSq (m141_bridgedTS11Gen x x) = 0 := by
     dsimp only [m141_bridgedTS11Gen]
-    rw [sub_self x, m141_zero_div, m141_zero_cDiv]
+    rw [sub_self x, _root_.AxiomaticCircuits.ord_zero_div, m141_zero_cDiv]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
   have hS21_norm : m141_normSq (m141_absorptiveNotchS21 x) = sq x / (1 + sq x) := by
     dsimp only [m141_absorptiveNotchS21]
     rw [m141_normSq_cDiv (0, x) h1x, m141_normSq_one_x_eq]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, zero_add]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add]
   have hUnitaryAbs : m141_normSq (m141_bridgedTS11Gen x x) +
       m141_normSq (m141_absorptiveNotchS21 x) +
       m141_absorptiveDumpNorm x = 1 := by
     rw [hS11_norm, zero_add, hS21_norm]
     dsimp only [m141_absorptiveDumpNorm]
-    rw [m141_add_div_same, add_comm (sq x) 1]
-    exact m141_div_self h1xScalar
+    rw [_root_.AxiomaticCircuits.shared_21_add_div_same, add_comm (sq x) 1]
+    exact _root_.AxiomaticCircuits.ord_div_self h1xScalar
   have hDualLP : m141_absorptiveDumpNorm x = m141_diplexerPLP_norm x := rfl
   have hDualHP : m141_normSq (m141_absorptiveNotchS21 x) = m141_diplexerPHP_norm x := hS21_norm
 
@@ -12304,25 +11597,25 @@ theorem m141_absorptive_unitary_power_conservation_all_frequencies
       exact m141_cSub_eq_zero_iff.mp hSub0
     have hNormV1 : m141_normSq s.V1 = m141_normSq Vs / 4 := by
       have hN := congrArg m141_normSq hTwoV1
-      rw [m141_normSq_cScale, m141_sq_two] at hN
+      rw [m141_normSq_cScale, _root_.AxiomaticCircuits.m64_sq_two] at hN
       apply (eq_div_iff_mul_eq four_ne_zero).mpr
       exact hN
     have hPinEq : m141_activePower s.V1 s.I1 = m141_normSq Vs / (4 * R0) := by
       rw [m141_activePower_resistor hR0ne hM.2.2.1, hNormV1]
-      exact m141_div_div_eq_div_mul (m141_normSq Vs) four_ne_zero hR0ne
+      exact _root_.AxiomaticCircuits.shared_321_div_div (m141_normSq Vs) four_ne_zero hR0ne
     have hP13 : m141_activePower (m141_cSub s.V1 s.V3) s.I13 =
         (m141_normSq Vs / (4 * R0)) * m141_absorptiveDumpNorm x := by
       rw [m141_activePower_resistor hR0ne hs.arm13_ohm, hM.2.2.2.2]
       rw [m141_normSq_cDiv s.V1 h1x, m141_normSq_one_x_eq]
       dsimp only [m141_absorptiveDumpNorm]
       rw [← hPinEq, m141_activePower_resistor hR0ne hM.2.2.1]
-      rw [m141_div_mul_div (m141_normSq s.V1) 1 hR0ne h1xScalar, mul_one]
-      rw [m141_div_div_eq_div_mul (m141_normSq s.V1) h1xScalar hR0ne, mul_comm (1 + sq x) R0]
+      rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (m141_normSq s.V1) 1 hR0ne h1xScalar, mul_one]
+      rw [_root_.AxiomaticCircuits.shared_321_div_div (m141_normSq s.V1) h1xScalar hR0ne, mul_comm (1 + sq x) R0]
     have hPL : m141_activePower s.V2 s.IL =
         (m141_normSq Vs / (4 * R0)) * m141_normSq (m141_absorptiveNotchS21 x) := by
       rw [m141_activePower_resistor hR0ne hs.load_ohm, hM.2.2.2.1, m141_normSq_cMul]
       rw [← hPinEq, m141_activePower_resistor hR0ne hM.2.2.1]
-      rw [m141_div_mul_assoc, mul_comm (m141_normSq (m141_absorptiveNotchS21 x)) (m141_normSq s.V1)]
+      rw [_root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, mul_comm (m141_normSq (m141_absorptiveNotchS21 x)) (m141_normSq s.V1)]
     have hTotal : ((m141_activePower (m141_cSub s.V1 s.V3) s.I13 +
         m141_activePower (m141_cSub s.V3 s.V2) s.I32) +
        (m141_activePower (m141_cSub s.V1 s.V2) s.Ia +
@@ -12362,10 +11655,10 @@ theorem m141_first_order_reactive_mismatch_quadratic_reflection_immunity
     rw [add_mul, one_mul, add_comm x (delta * x), add_sub_cancel]
   have hDen1Pos : (0 : F) < 4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x)) :=
     OrderedField.mul_pos four_pos
-      (OrderedField.mul_pos (m141_one_add_sq_pos ((1 + delta) * x)) (m141_one_add_sq_pos x))
+      (OrderedField.mul_pos (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos ((1 + delta) * x)) (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos x))
   have hQuad1 : m141_normSq (m141_bridgedTS11Gen ((1 + delta) * x) x) =
       sq delta * (sq x / (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x)))) := by
-    rw [hGen1, hDiff1, m141_sq_mul, ← m141_mul_div_assoc]
+    rw [hGen1, hDiff1, _root_.AxiomaticCircuits.shared_119_p01_sq_mul, ← _root_.AxiomaticCircuits.ord_mul_div_assoc]
   have hFirstOrder : delta ≠ 0 →
       (m141_normSq (m141_bridgedTS11Gen ((1 + delta) * x) x) -
         m141_normSq (m141_bridgedTS11Gen x x)) / delta =
@@ -12373,9 +11666,9 @@ theorem m141_first_order_reactive_mismatch_quadratic_reflection_immunity
     intro hd
     have h0 : m141_normSq (m141_bridgedTS11Gen x x) = 0 := by
       dsimp only [m141_bridgedTS11Gen]
-      rw [sub_self x, m141_zero_div, m141_zero_cDiv]
+      rw [sub_self x, _root_.AxiomaticCircuits.ord_zero_div, m141_zero_cDiv]
       dsimp only [m141_normSq]
-      rw [m141_sq_zero, add_zero]
+      rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
     rw [h0, sub_zero, hQuad1]
     have hDeltaSq : sq delta * (sq x / (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x)))) =
         (delta * (sq x / (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x))))) * delta := by
@@ -12385,7 +11678,7 @@ theorem m141_first_order_reactive_mismatch_quadratic_reflection_immunity
     rw [hDeltaSq]
     exact mul_div_cancel_right _ hd
   have hBound : m141_normSq (m141_bridgedTS11Gen ((1 + delta) * x) x) ≤ sq delta / 4 := by
-    rw [hGen1, hDiff1, m141_sq_mul]
+    rw [hGen1, hDiff1, _root_.AxiomaticCircuits.shared_119_p01_sq_mul]
     have hKLe : sq x ≤ (1 + sq ((1 + delta) * x)) * (1 + sq x) := by
       apply hyst_sub_nonneg_iff.mp
       rw [add_mul, one_mul]
@@ -12394,17 +11687,17 @@ theorem m141_first_order_reactive_mismatch_quadratic_reflection_immunity
         rw [add_comm (1 + sq x) _, ← add_assoc _ 1 (sq x), add_sub_cancel, add_comm]
       rw [hSub]
       exact add_nonneg (le_of_lt h1Pos)
-        (mul_nonneg (sq_nonneg ((1 + delta) * x)) (le_of_lt (m141_one_add_sq_pos x)))
+        (mul_nonneg (sq_nonneg ((1 + delta) * x)) (le_of_lt (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos x)))
     have h4KLe : 4 * sq x ≤ 4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x)) := by
       rw [mul_comm (4 : F) (sq x), mul_comm (4 : F) _]
-      exact m141_mul_le_mul_of_nonneg_right hKLe (le_of_lt four_pos)
+      exact _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hKLe (le_of_lt four_pos)
     have hFracLe : sq x / (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x))) ≤ 1 / 4 := by
-      have hStep := m141_mul_le_mul_of_nonneg_right h4KLe
+      have hStep := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right h4KLe
         (le_of_lt (inv_pos (OrderedField.mul_pos four_pos hDen1Pos)))
       have hL : (4 * sq x) * inv (4 * (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x)))) =
           sq x / (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x))) := by
         rw [← div_eq_mul_inv]
-        exact m141_mul_div_mul_left (sq x) four_ne_zero (ne_of_gt hDen1Pos)
+        exact _root_.AxiomaticCircuits.shared_901_mul_div_mul_left (sq x) four_ne_zero (ne_of_gt hDen1Pos)
       have hR : (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x))) *
           inv (4 * (4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x)))) = 1 / 4 := by
         rw [← div_eq_mul_inv, mul_comm (4 : F) (4 * _)]
@@ -12415,12 +11708,12 @@ theorem m141_first_order_reactive_mismatch_quadratic_reflection_immunity
             ((4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x))) * 4)
             = ((4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x))) * 1) /
               ((4 * ((1 + sq ((1 + delta) * x)) * (1 + sq x))) * 4) := by rw [← hOne]
-          _ = 1 / 4 := m141_mul_div_mul_left 1 (ne_of_gt hDen1Pos) four_ne_zero
+          _ = 1 / 4 := _root_.AxiomaticCircuits.shared_901_mul_div_mul_left 1 (ne_of_gt hDen1Pos) four_ne_zero
       rw [hL, hR] at hStep
       exact hStep
-    rw [← m141_mul_div_assoc (sq delta) (sq x) _]
-    have hMulDelta := m141_mul_le_mul_of_nonneg_right hFracLe (sq_nonneg delta)
-    rw [mul_comm _ (sq delta), mul_comm (1 / (4 : F)) (sq delta), m141_mul_div_assoc (sq delta) 1 4, mul_one] at hMulDelta
+    rw [← _root_.AxiomaticCircuits.ord_mul_div_assoc (sq delta) (sq x) _]
+    have hMulDelta := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hFracLe (sq_nonneg delta)
+    rw [mul_comm _ (sq delta), mul_comm (1 / (4 : F)) (sq delta), _root_.AxiomaticCircuits.ord_mul_div_assoc (sq delta) 1 4, mul_one] at hMulDelta
     exact hMulDelta
 
   have hFullZLC : 1 + delta ≠ 0 →
@@ -12443,23 +11736,23 @@ theorem m141_first_order_reactive_mismatch_quadratic_reflection_immunity
         have hPoly : (1 + delta) * (1 + delta) - 1 = delta * (2 + delta) := by
           rw [add_mul 1 delta (1 + delta), one_mul (1 + delta), mul_add delta 1 delta, mul_one delta]
           rw [add_assoc 1 delta (delta + delta * delta), add_comm 1 _]
-          rw [add_sub_cancel, ← add_assoc delta delta (delta * delta), ← m141_two_mul delta]
+          rw [add_sub_cancel, ← add_assoc delta delta (delta * delta), ← _root_.AxiomaticCircuits.shared_485_p06_two_mul delta]
           rw [mul_add delta 2 delta, mul_comm 2 delta]
         rw [hPoly]
       exact hSqSub
-    rw [hNumDiff, m141_sq_div _ h1d, m141_sq_mul (delta * (2 + delta)) x, m141_sq_mul delta (2 + delta)]
+    rw [hNumDiff, _root_.AxiomaticCircuits.shared_130_sq_div _ h1d, _root_.AxiomaticCircuits.shared_119_p01_sq_mul (delta * (2 + delta)) x, _root_.AxiomaticCircuits.shared_119_p01_sq_mul delta (2 + delta)]
     have hDenomRewrite : 1 + sq (x / (1 + delta)) = (sq (1 + delta) + sq x) / sq (1 + delta) := by
-      rw [m141_sq_div x h1d]
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div x h1d]
       apply (eq_div_iff_mul_eq hSq1d).mpr
       rw [mul_add, mul_one, mul_div_cancel_left (sq x) hSq1d]
     rw [hDenomRewrite]
     have hDenA : sq (1 + delta) + sq x ≠ 0 :=
       ne_of_gt (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h1d) (sq_nonneg x))
-    have hDenB : 1 + sq ((1 + delta) * x) ≠ 0 := m141_one_add_sq_ne_zero ((1 + delta) * x)
+    have hDenB : 1 + sq ((1 + delta) * x) ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero ((1 + delta) * x)
     have hProdDen : 4 * ((1 + sq ((1 + delta) * x)) * ((sq (1 + delta) + sq x) / sq (1 + delta))) =
         (4 * ((sq (1 + delta) + sq x) * (1 + sq ((1 + delta) * x)))) / sq (1 + delta) := by
-      rw [m141_mul_div_assoc (1 + sq ((1 + delta) * x)) (sq (1 + delta) + sq x) (sq (1 + delta))]
-      rw [m141_mul_div_assoc 4 _ (sq (1 + delta))]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (1 + sq ((1 + delta) * x)) (sq (1 + delta) + sq x) (sq (1 + delta))]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc 4 _ (sq (1 + delta))]
       rw [mul_comm (1 + sq ((1 + delta) * x)) (sq (1 + delta) + sq x)]
     rw [hProdDen]
     have hCancelSq1d : ∀ (P Q : F), Q ≠ 0 → (P / sq (1 + delta)) / (Q / sq (1 + delta)) = P / Q := by
@@ -12469,12 +11762,12 @@ theorem m141_first_order_reactive_mismatch_quadratic_reflection_immunity
         exact mul_ne_zero hQ (ne_of_gt (inv_pos (sq_pos_of_ne_zero h1d)))
       apply Eq.symm
       apply (eq_div_iff_mul_eq hQdivNe).mpr
-      rw [m141_div_mul_div Q P (ne_of_gt (sq_pos_of_ne_zero h1d)) hQ]
+      rw [_root_.AxiomaticCircuits.shared_805_div_mul_div Q P (ne_of_gt (sq_pos_of_ne_zero h1d)) hQ]
       rw [mul_comm (sq (1 + delta)) Q]
-      exact m141_mul_div_mul_left P hQ (ne_of_gt (sq_pos_of_ne_zero h1d))
+      exact _root_.AxiomaticCircuits.shared_901_mul_div_mul_left P hQ (ne_of_gt (sq_pos_of_ne_zero h1d))
     rw [hCancelSq1d _ _ (mul_ne_zero four_ne_zero (mul_ne_zero hDenA hDenB))]
     rw [mul_assoc (sq delta) (sq (2 + delta)) (sq x)]
-    rw [← m141_mul_div_assoc (sq delta) (sq (2 + delta) * sq x) _]
+    rw [← _root_.AxiomaticCircuits.ord_mul_div_assoc (sq delta) (sq (2 + delta) * sq x) _]
 
   exact ⟨hQuad1, hFirstOrder, hBound, hFullZLC⟩
 
@@ -12495,7 +11788,7 @@ theorem m141_cascaded_n_stage_reflectionless_notch_depth
           m141_cDiv (m141_cScale 2 (m141_cascadeOutV N stages V0)) Vs =
             m141_cPow (m141_absorptiveNotchS21 x) N ∧
           m141_normSq (m141_cDiv (m141_cScale 2 (m141_cascadeOutV N stages V0)) Vs) =
-            m141_powF (sq x / (1 + sq x)) N)) := by
+            powF (sq x / (1 + sq x)) N)) := by
   have hCore : ∀ (N : Nat) (stages : Nat → m141_BridgedTState F) (V0 I0 : F × F),
       m141_IsCascadedNotchChain R0 x N stages V0 I0 →
       V0 = m141_cScale R0 I0 ∧
@@ -12525,19 +11818,19 @@ theorem m141_cascaded_n_stage_reflectionless_notch_depth
   intro hSrc
   have hTwoV0 : m141_cScale 2 V0 = Vs := by
     rw [← hC.1] at hSrc
-    apply m141_pair_ext
+    apply _root_.AxiomaticCircuits.shared_818_pair_ext
     · have p1 := congrArg Prod.fst hSrc
       dsimp only [m141_cSub, m141_cScale] at p1 ⊢
       have hAdd := congrArg (fun z => z + V0.1) p1
       dsimp only at hAdd
       rw [sub_add_cancel] at hAdd
-      rw [m141_two_mul, ← hAdd]
+      rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, ← hAdd]
     · have p2 := congrArg Prod.snd hSrc
       dsimp only [m141_cSub, m141_cScale] at p2 ⊢
       have hAdd := congrArg (fun z => z + V0.2) p2
       dsimp only at hAdd
       rw [sub_add_cancel] at hAdd
-      rw [m141_two_mul, ← hAdd]
+      rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, ← hAdd]
   have hRefl0 : m141_cSub (m141_cScale 2 V0) Vs = (0, 0) := by
     rw [hTwoV0]
     exact m141_cSub_self Vs
@@ -12554,9 +11847,9 @@ theorem m141_cascaded_n_stage_reflectionless_notch_depth
     dsimp only [m141_absorptiveNotchS21]
     rw [m141_normSq_cDiv (0, x) (m141_normSq_one_x_ne_zero x), m141_normSq_one_x_eq]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, zero_add]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add]
   have hNormN : m141_normSq (m141_cDiv (m141_cScale 2 (m141_cascadeOutV N stages V0)) Vs) =
-      m141_powF (sq x / (1 + sq x)) N := by
+      powF (sq x / (1 + sq x)) N := by
     rw [hS21N, m141_normSq_cPow, hS21Norm1]
   exact ⟨hS11, hS21N, hNormN⟩
 
@@ -12598,9 +11891,9 @@ theorem m141_stagger_tuned_dual_notch_zero_pulling_cascade
 -- ============================================================================
 theorem m141_rf_50ohm_pa_protection_rational_master_witness
     {F : Type u} [OrderedField F] :
-    let n10   : F := m141_natF 10
+    let n10   : F := natF 10
     let n20   : F := 2 * n10
-    let R50   : F := m141_natF 5 * n10
+    let R50   : F := natF 5 * n10
     let R1000 : F := n20 * R50
     let d5pct : F := 1 / n20
     let xSpur : F := 1 / n10
@@ -12616,16 +11909,16 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
       1 / (4 * sq n20)) ∧
     m141_normSq (m141_absorptiveNotchS21 xSpur) = 1 / n101 ∧
     m141_normSq (m141_cPow (m141_absorptiveNotchS21 xSpur) 2) = 1 / sq n101 := by
-  let n10   : F := m141_natF 10
+  let n10   : F := natF 10
   let n20   : F := 2 * n10
-  let R50   : F := m141_natF 5 * n10
+  let R50   : F := natF 5 * n10
   let R1000 : F := n20 * R50
   let d5pct : F := 1 / n20
   let xSpur : F := 1 / n10
   let n101  : F := sq n10 + 1
 
-  have h5Pos    : (0 : F) < m141_natF 5 := m141_natF_succ_pos 4
-  have h10Pos   : (0 : F) < n10 := m141_natF_succ_pos 9
+  have h5Pos    : (0 : F) < natF 5 := m136_natF_succ_pos 4
+  have h10Pos   : (0 : F) < n10 := m136_natF_succ_pos 9
   have h20Pos   : (0 : F) < n20 := OrderedField.mul_pos two_pos h10Pos
   have h50Pos   : (0 : F) < R50 := OrderedField.mul_pos h5Pos h10Pos
   have h1000Pos : (0 : F) < R1000 := OrderedField.mul_pos h20Pos h50Pos
@@ -12646,14 +11939,14 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
       (m141_cMul_zero _).symm
       (m141_cMul_zero _).symm
       (by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · exact (add_zero 0).symm
         · exact (add_zero 0).symm)
     exact ⟨hD.2.2.2.2.1, hD.2.2.2.2.2.2.2.1⟩
 
   have hHalf : m141_diplexerPLP_norm (1 : F) = 1 / 2 := by
     dsimp only [m141_diplexerPLP_norm]
-    rw [m141_sq_one]
+    rw [_root_.AxiomaticCircuits.shared_934_p01_sq_one]
     rfl
 
   have hTrap50 : m141_normSq (m141_shuntTrapS11 R50 0) = 1 := by
@@ -12663,7 +11956,7 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
       (I1 := (1 / R50, 0)) (Itrap := (1 / R50, 0)) (IL := (0, 0))
       h50Pos h10Ne
       (by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · dsimp only [m141_cSub, m141_cScale]
           rw [sub_zero, mul_div_cancel_left 1 (ne_of_gt h50Pos)]
         · dsimp only [m141_cSub, m141_cScale]
@@ -12671,7 +11964,7 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
       (m141_zero_cMul _).symm
       (m141_cScale_zero_vec R50).symm
       (by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · exact (add_zero _).symm
         · exact (add_zero _).symm)
     exact hT.2.2.2.2.2.1
@@ -12683,7 +11976,7 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
       (I1 := (1 / R1000, 0)) (Itrap := (1 / R1000, 0)) (IL := (0, 0))
       h1000Pos h10Ne
       (by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · dsimp only [m141_cSub, m141_cScale]
           rw [sub_zero, mul_div_cancel_left 1 (ne_of_gt h1000Pos)]
         · dsimp only [m141_cSub, m141_cScale]
@@ -12691,7 +11984,7 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
       (m141_zero_cMul _).symm
       (m141_cScale_zero_vec R1000).symm
       (by
-        apply m141_pair_ext
+        apply _root_.AxiomaticCircuits.shared_818_pair_ext
         · exact (add_zero _).symm
         · exact (add_zero _).symm)
     exact hT.2.2.2.2.2.1
@@ -12705,8 +11998,8 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
     have hB := (m141_first_order_reactive_mismatch_quadratic_reflection_immunity x d5pct).2.2.1
     have hRhs : sq d5pct / 4 = 1 / (4 * sq n20) := by
       dsimp only [d5pct]
-      rw [m141_sq_div (1 : F) (ne_of_gt h20Pos), m141_sq_one]
-      rw [m141_div_div_eq_div_mul (1 : F) (ne_of_gt (sq_pos_of_ne_zero (ne_of_gt h20Pos))) four_ne_zero]
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div (1 : F) (ne_of_gt h20Pos), _root_.AxiomaticCircuits.shared_934_p01_sq_one]
+      rw [_root_.AxiomaticCircuits.shared_321_div_div (1 : F) (ne_of_gt (sq_pos_of_ne_zero (ne_of_gt h20Pos))) four_ne_zero]
       rw [mul_comm (sq n20) 4]
     rw [← hRhs]
     exact hB
@@ -12721,26 +12014,26 @@ theorem m141_rf_50ohm_pa_protection_rational_master_witness
     rw [m141_normSq_cDiv (0, xSpur) (m141_normSq_one_x_ne_zero xSpur)]
     rw [m141_normSq_one_x_eq]
     dsimp only [m141_normSq]
-    rw [m141_sq_zero, zero_add]
+    rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add]
     have hxSpurSq : sq xSpur = 1 / sq n10 := by
       dsimp only [xSpur]
-      rw [m141_sq_div (1 : F) h10ne, m141_sq_one]
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div (1 : F) h10ne, _root_.AxiomaticCircuits.shared_934_p01_sq_one]
     rw [hxSpurSq]
     have hNum1 : sq n10 * (1 / sq n10) = 1 :=
       mul_div_cancel_left 1 hSq10ne
     have hDen1 : sq n10 * (1 + 1 / sq n10) = n101 := by
       dsimp only [n101]
       rw [mul_add, mul_one, mul_div_cancel_left 1 hSq10ne]
-    rw [← m141_mul_div_mul_left (1 / sq n10) hSq10ne hDenNe, hNum1, hDen1]
+    rw [← _root_.AxiomaticCircuits.shared_901_mul_div_mul_left (1 / sq n10) hSq10ne hDenNe, hNum1, hDen1]
 
   have hSpur2 : m141_normSq (m141_cPow (m141_absorptiveNotchS21 xSpur) 2) = 1 / sq n101 := by
     have h101ne : n101 ≠ (0 : F) :=
       ne_of_gt (add_pos (sq_pos_of_ne_zero (ne_of_gt h10Pos)) OrderedField.zero_lt_one)
     rw [m141_normSq_cPow, hSpur1]
-    dsimp only [m141_powF]
+    dsimp only [powF]
     rw [mul_one]
     change sq (1 / n101) = 1 / sq n101
-    rw [m141_sq_div (1 : F) h101ne, m141_sq_one]
+    rw [_root_.AxiomaticCircuits.shared_130_sq_div (1 : F) h101ne, _root_.AxiomaticCircuits.shared_934_p01_sq_one]
 
   exact ⟨hDip50, hHalf, hTrap50, hTrap1000, hRes.1, hRes.2.1, hRes.2.2.2.1, hTol5, hSpur1, hSpur2⟩
 
@@ -12767,14 +12060,6 @@ section M142DicksonCockcroftImpedanceHierarchyModule
 -- ============================================================================
 -- SECTION 1: CONSTRUCTIVE DEFINITIONS & MULTIPLIER TOPOLOGY PRIMITIVES
 -- ============================================================================
-
-def m142_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m142_natF k + 1
-
-def m142_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
-  | 0 => 1
-  | Nat.succ k => x * m142_powF x k
 
 def m142_sumIdNat : Nat → Nat
   | 0 => 0
@@ -12803,10 +12088,10 @@ def m142_dicksonWeight {F : Type u} [OrderedField F] (N : Nat) : Fin N → F :=
   fun _ => 1
 
 def m142_cwWeight {F : Type u} [OrderedField F] (N : Nat) : Fin N → F :=
-  fun k => m142_natF (k.val + 1)
+  fun k => natF (k.val + 1)
 
 def m142_uniformCap {F : Type u} [OrderedField F] (N : Nat) (C_tot : F) : Fin N → F :=
-  fun _ => C_tot / m142_natF N
+  fun _ => C_tot / natF N
 
 def m142_vec3 {F : Type u} [OrderedField F] (x0 x1 x2 : F) : Fin 3 → F :=
   fun k =>
@@ -12816,7 +12101,7 @@ def m142_vec3 {F : Type u} [OrderedField F] (x0 x1 x2 : F) : Fin 3 → F :=
 
 def m142_alphaSubstep {F : Type u} [OrderedField F]
     (R_ssl R_fsl : F) (K : Nat) : F :=
-  m142_powF (1 / (1 + (2 * R_ssl) / (m142_natF K * R_fsl))) K
+  powF (1 / (1 + (2 * R_ssl) / (natF K * R_fsl))) K
 
 def m142_rOutSubstep {F : Type u} [OrderedField F]
     (R_ssl R_fsl : F) (K : Nat) : F :=
@@ -12827,247 +12112,63 @@ def m142_rOutSubstep {F : Type u} [OrderedField F]
 -- SECTION 2: ZERO-PROPEXT CONSTRUCTIVE NAT & FIELD ALGEBRA HELPERS
 -- ============================================================================
 
-private theorem m142_nat_zero_add : ∀ (n : Nat), 0 + n = n
-  | 0 => rfl
-  | Nat.succ k => congrArg Nat.succ (m142_nat_zero_add k)
 
 private theorem m142_nat_succ_add (a : Nat) : ∀ (b : Nat), Nat.succ a + b = Nat.succ (a + b)
   | 0 => rfl
   | Nat.succ k => congrArg Nat.succ (m142_nat_succ_add a k)
 
-private theorem m142_nat_add_assoc (a b : Nat) : ∀ (c : Nat), (a + b) + c = a + (b + c)
-  | 0 => rfl
-  | Nat.succ k => congrArg Nat.succ (m142_nat_add_assoc a b k)
 
-private theorem m142_nat_add_comm (a : Nat) : ∀ (b : Nat), a + b = b + a
-  | 0 => (m142_nat_zero_add a).symm
-  | Nat.succ k => (congrArg Nat.succ (m142_nat_add_comm a k)).trans (m142_nat_succ_add k a).symm
 
-private theorem m142_nat_zero_mul : ∀ (n : Nat), 0 * n = 0
-  | 0 => rfl
-  | Nat.succ k => m142_nat_zero_mul k
 
 private theorem m142_nat_succ_mul (a : Nat) : ∀ (b : Nat), Nat.succ a * b = a * b + b
   | 0 => rfl
   | Nat.succ k => by
       show Nat.succ (Nat.succ a * k + a) = Nat.succ ((a * k + a) + k)
-      rw [m142_nat_succ_mul a k, m142_nat_add_assoc (a * k) k a,
-          m142_nat_add_comm k a, ← m142_nat_add_assoc (a * k) a k]
+      rw [m142_nat_succ_mul a k, _root_.FieldLean.Core.uNat_add_assoc (a * k) k a,
+          _root_.FieldLean.Core.uNat_add_comm k a, ← _root_.FieldLean.Core.uNat_add_assoc (a * k) a k]
 
-private theorem m142_nat_mul_comm (a : Nat) : ∀ (b : Nat), a * b = b * a
-  | 0 => (m142_nat_zero_mul a).symm
-  | Nat.succ k => by
-      show a * k + a = Nat.succ k * a
-      rw [m142_nat_mul_comm a k, m142_nat_succ_mul k a]
 
-private theorem m142_nat_mul_one (a : Nat) : a * 1 = a :=
-  m142_nat_zero_add a
 
-private theorem m142_nat_one_mul (a : Nat) : 1 * a = a :=
-  (m142_nat_mul_comm 1 a).trans (m142_nat_mul_one a)
 
-private theorem m142_nat_mul_add (a b : Nat) : ∀ (c : Nat), a * (b + c) = a * b + a * c
-  | 0 => rfl
-  | Nat.succ k => by
-      show a * (b + k) + a = a * b + (a * k + a)
-      rw [m142_nat_mul_add a b k, m142_nat_add_assoc]
 
-private theorem m142_nat_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  rw [m142_nat_mul_comm (a + b) c, m142_nat_mul_add c a b,
-      m142_nat_mul_comm c a, m142_nat_mul_comm c b]
 
-private theorem m142_nat_mul_assoc (a b : Nat) : ∀ (c : Nat), (a * b) * c = a * (b * c)
-  | 0 => rfl
-  | Nat.succ k => by
-      show (a * b) * k + a * b = a * (b * k + b)
-      rw [m142_nat_mul_assoc a b k, m142_nat_mul_add a (b * k) b]
 
-private theorem m142_div_eq_of_mul_eq {F : Type u} [OrderedField F]
+theorem shared_544_div_eq_of_mul_eq {F : Type u} [OrderedField F]
     {a b c : F} (hb : b ≠ 0) (h : b * a = c) : c / b = a :=
   ((eq_div_iff_mul_eq hb).mpr h).symm
 
-private theorem m142_sub_sub_eq_sub_add {F : Type u} [OrderedField F] (x a b : F) :
-    (x - a) - b = x - (a + b) := by
-  rw [sub_eq_add_neg (x - a) b, sub_eq_add_neg x a, add_assoc, ← neg_add, ← sub_eq_add_neg]
 
-private theorem m142_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m142_natF (a + b) : F) = m142_natF a + m142_natF b
-  | 0 => by
-      have h0 : (m142_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m142_natF (a + Nat.succ b) : F) = m142_natF (a + b) + 1 := rfl
-      have hsb : (m142_natF (Nat.succ b) : F) = m142_natF b + 1 := rfl
-      rw [hs, hsb, m142_natF_add a b, add_assoc]
 
-private theorem m142_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m142_natF (a * b) : F) = m142_natF a * m142_natF b
-  | 0 => by
-      have h0 : (m142_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m142_natF (a * Nat.succ b) : F) = m142_natF (a * b + a) := rfl
-      have hsb : (m142_natF (Nat.succ b) : F) = m142_natF b + 1 := rfl
-      rw [hm, m142_natF_add (a * b) a, m142_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m142_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m142_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m142_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m142_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m142_inv_ne_zero {F : Type u} [OrderedField F]
-    {c : F} (hc : c ≠ 0) : inv c ≠ 0 := by
-  intro h0
-  have h1 : (1 : F) = 0 := by
-    rw [← mul_inv_cancel hc, h0, mul_zero]
-  exact ne_of_gt OrderedField.zero_lt_one h1
 
-private theorem m142_div_ne_zero {F : Type u} [OrderedField F]
-    {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
-  rw [div_eq_mul_inv]
-  exact mul_ne_zero ha (m142_inv_ne_zero hb)
 
-private theorem m142_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m142_div_mul_eq {F : Type u} [OrderedField F] (a b c : F) :
-    (a / b) * c = (a * c) / b := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc a (inv b) c, mul_comm (inv b) c, ← mul_assoc]
 
-private theorem m142_add_div {F : Type u} [OrderedField F] (a b c : F) :
-    (a + b) / c = a / c + b / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, add_mul]
 
-private theorem m142_sub_div {F : Type u} [OrderedField F] (a b c : F) :
-    (a - b) / c = a / c - b / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, sub_mul]
 
-private theorem m142_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := by rw [mul_mul_mul_comm]
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
-private theorem m142_div_same_den {F : Type u} [OrderedField F]
-    {b c : F} (a : F) (hb : b ≠ 0) (hc : c ≠ 0) :
-    (a / c) / (b / c) = a / b := by
-  apply m142_div_eq_of_mul_eq (m142_div_ne_zero hb hc)
-  apply eq_of_mul_right_cancel hc
-  calc
-    ((b / c) * (a / b)) * c
-      = ((b / c) * c) * (a / b) := by
-          rw [mul_assoc, mul_comm (a / b) c, ← mul_assoc]
-    _ = b * (a / b) := by rw [div_mul_cancel b hc]
-    _ = a := mul_div_cancel_left a hb
-    _ = (a / c) * c := (div_mul_cancel a hc).symm
 
-private theorem m142_div_div_flip {F : Type u} [OrderedField F]
-    {b c : F} (a : F) (hb : b ≠ 0) (hc : c ≠ 0) :
-    a / (b / c) = (a * c) / b := by
-  apply m142_div_eq_of_mul_eq (m142_div_ne_zero hb hc)
-  calc
-    (b / c) * ((a * c) / b)
-      = (b * ((a * c) / b)) / c := by
-          rw [div_eq_mul_inv b c, mul_assoc b (inv c) _, mul_comm (inv c) _,
-              ← mul_assoc b _ (inv c), ← div_eq_mul_inv]
-    _ = (a * c) / c := by rw [mul_div_cancel_left (a * c) hb]
-    _ = a := mul_div_cancel_right a hc
 
-private theorem m142_sq_div {F : Type u} [OrderedField F]
-    {b : F} (a : F) (hb : b ≠ 0) :
-    sq (a / b) = sq a / sq b := by
-  dsimp only [sq]
-  exact m142_div_mul_div a a hb hb
 
-private theorem m142_sq_mul {F : Type u} [OrderedField F] (a b : F) :
-    sq (a * b) = sq a * sq b := by
-  dsimp only [sq]
-  exact mul_mul_mul_comm a b a b
 
-private theorem m142_sq_neg {F : Type u} [OrderedField F] (a : F) :
-    sq (-a) = sq a := by
-  dsimp only [sq]
-  exact neg_mul_neg a a
 
-private theorem m142_sq_one {F : Type u} [OrderedField F] :
-    sq (1 : F) = 1 := by
-  dsimp only [sq]
-  exact mul_one 1
 
-private theorem m142_div_nonneg {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) < b) :
-    (0 : F) ≤ a / b := by
-  rw [div_eq_mul_inv]
-  exact mul_nonneg ha (le_of_lt (inv_pos hb))
 
-private theorem m142_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
-    c * a ≤ c * b := by
-  apply hyst_sub_nonneg_iff.mp
-  rw [← mul_sub]
-  exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-private theorem m142_mul_le_mul_of_nonneg_right {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) :
-    a * c ≤ b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact m142_mul_le_mul_of_nonneg_left hab hc
 
-private theorem m142_lt_of_le_of_lt {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hbc : b < c) : a < c := by
-  cases (le_iff_lt_or_eq a b).mp hab with
-  | inl hlt => exact OrderedField.lt_trans hlt hbc
-  | inr heq =>
-      rw [heq]
-      exact hbc
 
-private theorem m142_lt_of_lt_of_le {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a < b) (hbc : b ≤ c) : a < c := by
-  cases (le_iff_lt_or_eq b c).mp hbc with
-  | inl hlt => exact OrderedField.lt_trans hab hlt
-  | inr heq =>
-      rw [← heq]
-      exact hab
 
 private theorem m142_finSum_const {F : Type u} [OrderedField F] :
-    ∀ (n : Nat) (c : F), finSum n (fun _ => c) = m142_natF n * c
+    ∀ (n : Nat) (c : F), finSum n (fun _ => c) = natF n * c
   | 0, c => by
       show (0 : F) = 0 * c
       exact (zero_mul c).symm
   | Nat.succ n, c => by
-      show finSum n (fun _ => c) + c = (m142_natF n + 1) * c
+      show finSum n (fun _ => c) + c = (natF n + 1) * c
       rw [m142_finSum_const n c, add_mul, one_mul]
 
-private theorem m142_finSum_mul_right {F : Type u} [OrderedField F] :
-    ∀ (n : Nat) (f : Fin n → F) (c : F),
-      finSum n (fun i => f i * c) = finSum n f * c
-  | 0, _, c => by
-      show (0 : F) = 0 * c
-      exact (zero_mul c).symm
-  | Nat.succ n, f, c => by
-      show finSum n (fun i => f (castSuccFin i) * c) + f (lastFin n) * c =
-           (finSum n (fun i => f (castSuccFin i)) + f (lastFin n)) * c
-      rw [m142_finSum_mul_right n, add_mul]
 
-private theorem m142_finSum_div_const {F : Type u} [OrderedField F]
-    (n : Nat) (f : Fin n → F) (c : F) :
-    finSum n (fun i => f i / c) = finSum n f / c := by
-  calc
-    finSum n (fun i => f i / c)
-      = finSum n (fun i => f i * inv c) :=
-          finSum_congr (fun i => div_eq_mul_inv (f i) c)
-    _ = finSum n f * inv c := m142_finSum_mul_right n f (inv c)
-    _ = finSum n f / c := (div_eq_mul_inv (finSum n f) c).symm
 
 private theorem m142_finSum_vec3 {F : Type u} [OrderedField F] (x0 x1 x2 : F) :
     finSum 3 (m142_vec3 x0 x1 x2) = (x0 + x1) + x2 := by
@@ -13079,77 +12180,7 @@ private theorem m142_finSum_vec3 {F : Type u} [OrderedField F] (x0 x1 x2 : F) :
   have h2 : m142_vec3 x0 x1 x2 (lastFin 2) = x2 := rfl
   rw [h0, h1, h2, zero_add]
 
-private theorem m142_lagrange_two_squares {F : Type u} [OrderedField F]
-    (A B x y : F) :
-    (A + B) * (A * sq x + B * sq y) = sq (A * x + B * y) + A * B * sq (x - y) := by
-  dsimp only [sq]
-  have hL : (A + B) * (A * (x * x) + B * (y * y)) =
-      (A * (A * (x * x)) + B * (B * (y * y))) + (A * (B * (y * y)) + B * (A * (x * x))) := by
-    rw [add_mul, mul_add, mul_add]
-    rw [add_comm (B * (A * (x * x))) (B * (B * (y * y)))]
-    rw [add_add_add_comm]
-  have h1 : (A * x + B * y) * (A * x + B * y) =
-      (A * (A * (x * x)) + B * (B * (y * y))) + ((A * B) * (x * y) + (A * B) * (x * y)) := by
-    rw [add_mul, mul_add, mul_add]
-    have hAA : (A * x) * (A * x) = A * (A * (x * x)) := by
-      rw [mul_mul_mul_comm, mul_assoc]
-    have hBB : (B * y) * (B * y) = B * (B * (y * y)) := by
-      rw [mul_mul_mul_comm, mul_assoc]
-    have hAB : (A * x) * (B * y) = (A * B) * (x * y) := by
-      rw [mul_mul_mul_comm]
-    have hBA : (B * y) * (A * x) = (A * B) * (x * y) := by
-      rw [mul_mul_mul_comm, mul_comm B A, mul_comm y x]
-    rw [hAA, hBB, hAB, hBA]
-    rw [add_comm ((A * B) * (x * y)) (B * (B * (y * y)))]
-    rw [add_add_add_comm]
-  have h2 : A * B * ((x - y) * (x - y)) =
-      (A * (B * (y * y)) + B * (A * (x * x))) - ((A * B) * (x * y) + (A * B) * (x * y)) := by
-    have hxy : (x - y) * (x - y) = (y * y + x * x) - (x * y + x * y) := by
-      rw [sub_mul, mul_sub, mul_sub, mul_comm y x]
-      rw [sub_eq_add_neg (x * x - x * y) _, sub_eq_add_neg (x * x) (x * y),
-          sub_eq_add_neg (x * y) (y * y)]
-      rw [neg_add, neg_neg]
-      rw [add_assoc (x * x) (-(x * y)) (-(x * y) + y * y)]
-      rw [← add_assoc (-(x * y)) (-(x * y)) (y * y)]
-      rw [add_comm (-(x * y) + -(x * y)) (y * y)]
-      rw [← add_assoc (x * x) (y * y) (-(x * y) + -(x * y))]
-      rw [add_comm (x * x) (y * y), ← neg_add, ← sub_eq_add_neg]
-    rw [hxy, mul_sub, mul_add, mul_add]
-    have hByy : (A * B) * (y * y) = A * (B * (y * y)) := by rw [mul_assoc]
-    have hBxx : (A * B) * (x * x) = B * (A * (x * x)) := by
-      rw [mul_comm A B, mul_assoc]
-    rw [hByy, hBxx]
-  rw [hL, h1, h2]
-  apply Eq.symm
-  calc
-    ((A * (A * (x * x)) + B * (B * (y * y))) + ((A * B) * (x * y) + (A * B) * (x * y))) +
-        ((A * (B * (y * y)) + B * (A * (x * x))) - ((A * B) * (x * y) + (A * B) * (x * y)))
-      = (A * (A * (x * x)) + B * (B * (y * y))) +
-        (((A * B) * (x * y) + (A * B) * (x * y)) +
-          ((A * (B * (y * y)) + B * (A * (x * x))) - ((A * B) * (x * y) + (A * B) * (x * y)))) := by
-          rw [add_assoc]
-    _ = (A * (A * (x * x)) + B * (B * (y * y))) +
-        (((A * (B * (y * y)) + B * (A * (x * x))) - ((A * B) * (x * y) + (A * B) * (x * y))) +
-          ((A * B) * (x * y) + (A * B) * (x * y))) := by
-          rw [add_comm ((A * B) * (x * y) + (A * B) * (x * y)) _]
-    _ = (A * (A * (x * x)) + B * (B * (y * y))) +
-        (A * (B * (y * y)) + B * (A * (x * x))) := by
-          rw [sub_add_cancel]
 
-private theorem m142_sq_sub_expand {F : Type u} [OrderedField F] (u v : F) :
-    sq (u - v) = (sq u - 2 * (u * v)) + sq v := by
-  dsimp only [sq]
-  have htwo : (2 : F) * (u * v) = u * v + u * v := by
-    show (1 + 1) * (u * v) = u * v + u * v
-    rw [add_mul, one_mul]
-  rw [htwo, sub_mul, mul_sub, mul_sub, mul_comm v u]
-  rw [sub_eq_add_neg (u * u - u * v) (u * v - v * v)]
-  rw [sub_eq_add_neg (u * u) (u * v), sub_eq_add_neg (u * v) (v * v)]
-  rw [neg_add, neg_neg]
-  rw [add_assoc (u * u) (-(u * v)) (-(u * v) + v * v)]
-  rw [← add_assoc (-(u * v)) (-(u * v)) (v * v)]
-  rw [← add_assoc (u * u) (-(u * v) + -(u * v)) (v * v)]
-  rw [← neg_add, ← sub_eq_add_neg]
 
 -- ============================================================================
 -- PUBLIC THEOREM 1: EMERGENT TWO-PHASE PERIODIC CHARGE NEUTRALITY & PAIRWISE HEAT
@@ -13262,7 +12293,7 @@ theorem m142_emergent_two_phase_periodic_charge_neutrality_and_pairwise_heat
     have hDrop :
         (Ca * sq va + Cb * sq vb) - (Ca * sq va' + Cb * sq vb') =
           (Ca * Cb * sq (va - vb)) / (Ca + Cb) := by
-      rw [← hva_eq_vb, ← add_mul Ca Cb (sq va'), hva'_val, m142_sq_div _ hCabNe]
+      rw [← hva_eq_vb, ← add_mul Ca Cb (sq va'), hva'_val, _root_.AxiomaticCircuits.shared_130_sq_div _ hCabNe]
       apply (eq_div_iff_mul_eq hCabNe).mpr
       rw [mul_sub]
       have hCancelSq :
@@ -13271,7 +12302,7 @@ theorem m142_emergent_two_phase_periodic_charge_neutrality_and_pairwise_heat
         dsimp only [sq]
         rw [← mul_assoc (Ca + Cb) (Ca + Cb) _,
             mul_div_cancel_left _ (mul_ne_zero hCabNe hCabNe)]
-      rw [hCancelSq, m142_lagrange_two_squares Ca Cb va vb,
+      rw [hCancelSq, _root_.AxiomaticCircuits.shared_545_lagrange_two_squares Ca Cb va vb,
           add_comm (sq (Ca * va + Cb * vb)) _, add_sub_cancel]
     have hSplit :
         sq dq / Ca + sq dq / Cb = (Ca * Cb * sq (va - vb)) / (Ca + Cb) := by
@@ -13300,9 +12331,9 @@ theorem m142_emergent_two_phase_periodic_charge_neutrality_and_pairwise_heat
         _ = (sq dq * sq (Ca + Cb)) * (Ca + Cb) := by
               rw [mul_assoc, mul_comm (Ca + Cb) (sq (Ca + Cb)), ← mul_assoc]
         _ = sq (Ca * Cb * (va - vb)) * (Ca + Cb) := by
-              rw [hdq_val, m142_sq_div _ hCabNe, div_mul_cancel _ hSqCabNe]
+              rw [hdq_val, _root_.AxiomaticCircuits.shared_130_sq_div _ hCabNe, div_mul_cancel _ hSqCabNe]
         _ = (((Ca * Cb * sq (va - vb)) * (Ca * Cb)) * (Ca + Cb)) := by
-              rw [m142_sq_mul (Ca * Cb) (va - vb)]
+              rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul (Ca * Cb) (va - vb)]
               have hSqProd : sq (Ca * Cb) = (Ca * Cb) * (Ca * Cb) := rfl
               rw [hSqProd, mul_assoc (Ca * Cb) (Ca * Cb) (sq (va - vb)),
                   mul_comm (Ca * Cb) (Ca * Cb * sq (va - vb))]
@@ -13327,14 +12358,14 @@ theorem m142_emergent_two_phase_periodic_charge_neutrality_and_pairwise_heat
 
   have hCycle :
       (sq dq_phi1 / Ck + sq dq_phi2 / Ck) / 2 = (sq ak * sq q_out) / Ck := by
-    rw [hdq1_mult, hdq2, m142_sq_neg, m142_sq_mul ak q_out]
-    apply m142_div_eq_of_mul_eq two_ne_zero
+    rw [hdq1_mult, hdq2, _root_.AxiomaticCircuits.shared_490_p06_sq_neg, _root_.AxiomaticCircuits.shared_119_p01_sq_mul ak q_out]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq two_ne_zero
     show (1 + 1) * ((sq ak * sq q_out) / Ck) =
       (sq ak * sq q_out) / Ck + (sq ak * sq q_out) / Ck
     rw [add_mul, one_mul]
 
   have hNonneg : (0 : F) ≤ (sq ak * sq q_out) / Ck :=
-    m142_div_nonneg (mul_nonneg (sq_nonneg ak) (sq_nonneg q_out)) hCk
+    _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (mul_nonneg (sq_nonneg ak) (sq_nonneg q_out)) hCk
 
   exact ⟨hdq2, hv_swing, hPairHeat, hCycle, hNonneg⟩
 
@@ -13456,7 +12487,7 @@ private theorem m142_dickson_voltage_ladder_induction {F : Type u} [OrderedField
     ∀ (N : Nat) (V_in q_out : F) (C : Fin N → F) (v_node : Nat → F),
       v_node 0 = V_in →
       (∀ k : Fin N, v_node (k.val + 1) = V_in + (v_node k.val - q_out / C k)) →
-      v_node N = (m142_natF N + 1) * V_in - q_out * finSum N (fun k => 1 / C k)
+      v_node N = (natF N + 1) * V_in - q_out * finSum N (fun k => 1 / C k)
   | 0, V_in, q_out, _, v_node, hv0, _ => by
       show v_node 0 = (0 + 1) * V_in - q_out * 0
       rw [hv0, zero_add, one_mul, mul_zero, sub_zero]
@@ -13469,25 +12500,25 @@ private theorem m142_dickson_voltage_ladder_induction {F : Type u} [OrderedField
       have h_val : (lastFin n).val = n := rfl
       rw [h_val, h_ih] at h_last
       show v_node (n + 1) =
-        ((m142_natF n + 1) + 1) * V_in -
+        ((natF n + 1) + 1) * V_in -
           q_out * (finSum n (fun k => 1 / C (castSuccFin k)) + 1 / C (lastFin n))
-      rw [h_last, add_mul (m142_natF n + 1) 1 V_in, one_mul, mul_add]
+      rw [h_last, add_mul (natF n + 1) 1 V_in, one_mul, mul_add]
       have h_qdiv : q_out * (1 / C (lastFin n)) = q_out / C (lastFin n) := by
-        rw [m142_mul_div_assoc, mul_one]
+        rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_one]
       rw [h_qdiv]
       calc
-        V_in + (((m142_natF n + 1) * V_in -
+        V_in + (((natF n + 1) * V_in -
             q_out * finSum n (fun k => 1 / C (castSuccFin k))) - q_out / C (lastFin n))
-          = (V_in + (m142_natF n + 1) * V_in) -
+          = (V_in + (natF n + 1) * V_in) -
             (q_out * finSum n (fun k => 1 / C (castSuccFin k)) + q_out / C (lastFin n)) := by
-              rw [sub_eq_add_neg ((m142_natF n + 1) * V_in) _,
+              rw [sub_eq_add_neg ((natF n + 1) * V_in) _,
                   sub_eq_add_neg _ (q_out / C (lastFin n)),
-                  add_assoc ((m142_natF n + 1) * V_in) _ _,
-                  ← add_assoc V_in ((m142_natF n + 1) * V_in) _,
+                  add_assoc ((natF n + 1) * V_in) _ _,
+                  ← add_assoc V_in ((natF n + 1) * V_in) _,
                   ← neg_add, ← sub_eq_add_neg]
-        _ = ((m142_natF n + 1) * V_in + V_in) -
+        _ = ((natF n + 1) * V_in + V_in) -
             (q_out * finSum n (fun k => 1 / C (castSuccFin k)) + q_out / C (lastFin n)) := by
-              rw [add_comm V_in ((m142_natF n + 1) * V_in)]
+              rw [add_comm V_in ((natF n + 1) * V_in)]
 
 /-- **Theorem 3 (`m142_emergent_dc_transformer_input_charge_law`)**:
     Strictly from two-phase KCL at the `V_in` supply rail (input switch top-plate charge
@@ -13514,27 +12545,27 @@ theorem m142_emergent_dc_transformer_input_charge_law
     (hvu0 : v_unloaded 0 = V_in)
     (hvu_step : ∀ k : Fin N, v_unloaded (k.val + 1) = V_in + (v_unloaded k.val - 0 / C k))
     (hV_unloaded : V_out_unloaded = v_unloaded N) :
-    q_in = (m142_natF N + 1) * q_out ∧
-    I_in = (m142_natF N + 1) * I_out ∧
-    V_out = (m142_natF N + 1) * V_in - q_out * finSum N (fun k => 1 / C k) ∧
-    V_out_unloaded = (m142_natF N + 1) * V_in := by
-  have hbot_const : finSum N q_bot = m142_natF N * q_out := by
+    q_in = (natF N + 1) * q_out ∧
+    I_in = (natF N + 1) * I_out ∧
+    V_out = (natF N + 1) * V_in - q_out * finSum N (fun k => 1 / C k) ∧
+    V_out_unloaded = (natF N + 1) * V_in := by
+  have hbot_const : finSum N q_bot = natF N * q_out := by
     calc
       finSum N q_bot
         = finSum N (fun _ => q_out) := by
             apply finSum_congr
             intro k
             rw [hq_bot k, hdq_dis k, neg_neg]
-      _ = m142_natF N * q_out := m142_finSum_const N q_out
-  have hqin : q_in = (m142_natF N + 1) * q_out := by
-    rw [hq_in_kcl, hq_sw, hbot_const, add_comm q_out (m142_natF N * q_out),
+      _ = natF N * q_out := m142_finSum_const N q_out
+  have hqin : q_in = (natF N + 1) * q_out := by
+    rw [hq_in_kcl, hq_sw, hbot_const, add_comm q_out (natF N * q_out),
         add_mul, one_mul]
-  have hIin : I_in = (m142_natF N + 1) * I_out := by
-    rw [hI_in, hqin, hI_out, ← mul_assoc, mul_comm f_sw (m142_natF N + 1), mul_assoc]
-  have hV : V_out = (m142_natF N + 1) * V_in - q_out * finSum N (fun k => 1 / C k) := by
+  have hIin : I_in = (natF N + 1) * I_out := by
+    rw [hI_in, hqin, hI_out, ← mul_assoc, mul_comm f_sw (natF N + 1), mul_assoc]
+  have hV : V_out = (natF N + 1) * V_in - q_out * finSum N (fun k => 1 / C k) := by
     rw [hV_out]
     exact m142_dickson_voltage_ladder_induction N V_in q_out C v_node hv0 hv_step
-  have hVu : V_out_unloaded = (m142_natF N + 1) * V_in := by
+  have hVu : V_out_unloaded = (natF N + 1) * V_in := by
     rw [hV_unloaded]
     have h0 := m142_dickson_voltage_ladder_induction N V_in 0 C v_unloaded hvu0 hvu_step
     rw [zero_mul, sub_zero] at h0
@@ -13549,7 +12580,7 @@ private theorem m142_cw_series_charge_induction {F : Type u} [OrderedField F] :
     ∀ (N : Nat) (q_stage : Nat → F) (q_out : F),
       q_stage 0 = 0 →
       (∀ k : Nat, k < N → q_stage (k + 1) - q_stage k = q_out) →
-      ∀ j : Nat, j ≤ N → q_stage j = m142_natF j * q_out
+      ∀ j : Nat, j ≤ N → q_stage j = natF j * q_out
   | 0, q_stage, q_out, h0, _, j, hj => by
       have hj0 : j = 0 := by
         cases j with
@@ -13572,8 +12603,8 @@ private theorem m142_cw_series_charge_induction {F : Type u} [OrderedField F] :
           calc
             q_stage (n + 1)
               = (q_stage (n + 1) - q_stage n) + q_stage n := (sub_add_cancel _ _).symm
-            _ = q_out + m142_natF n * q_out := by rw [hstep, hprev]
-            _ = (m142_natF n + 1) * q_out := by
+            _ = q_out + natF n * q_out := by rw [hstep, hprev]
+            _ = (natF n + 1) * q_out := by
                 rw [add_comm q_out _, add_mul, one_mul]
 
 /-- **Theorem 4 (`m142_emergent_cockcroft_walton_cascaded_charge_accumulation`)**:
@@ -13590,7 +12621,7 @@ private theorem m142_cw_series_charge_induction {F : Type u} [OrderedField F] :
        the 6 capacitors carry exact staircase weights `(2k-1, 2k)` = `(1, 2, 3, 4, 5, 6) * q_out`
        from top to bottom,
     3. For general `N`-stage series coupling (indexed top-down `j = 1 .. N`), stage `j` from
-       the top shuttles `m142_natF j * q_out`. -/
+       the top shuttles `natF j * q_out`. -/
 theorem m142_emergent_cockcroft_walton_cascaded_charge_accumulation
     {F : Type u} [OrderedField F]
     {dq_c1_p1 dq_c1_p2 dq_c2_p1 dq_c2_p2 dq_c3_p1 dq_c3_p2 q_out : F}
@@ -13606,26 +12637,26 @@ theorem m142_emergent_cockcroft_walton_cascaded_charge_accumulation
     (N : Nat) (q_topdown : Nat → F)
     (h_td0 : q_topdown 0 = 0)
     (h_td_kcl : ∀ k : Nat, k < N → q_topdown (k + 1) - q_topdown k = q_out) :
-    (dq_c3_p1 = m142_natF 1 * q_out ∧
-     dq_c2_p1 = m142_natF 2 * q_out ∧
-     dq_c1_p1 = m142_natF 3 * q_out) ∧
-    (q_lad6 1 = m142_natF 1 * q_out ∧
-     q_lad6 2 = m142_natF 2 * q_out ∧
-     q_lad6 3 = m142_natF 3 * q_out ∧
-     q_lad6 4 = m142_natF 4 * q_out ∧
-     q_lad6 5 = m142_natF 5 * q_out ∧
-     q_lad6 6 = m142_natF 6 * q_out) ∧
-    (∀ j : Nat, j ≤ N → q_topdown j = m142_natF j * q_out) := by
-  have hn1 : (m142_natF 1 : F) = 1 := zero_add 1
+    (dq_c3_p1 = natF 1 * q_out ∧
+     dq_c2_p1 = natF 2 * q_out ∧
+     dq_c1_p1 = natF 3 * q_out) ∧
+    (q_lad6 1 = natF 1 * q_out ∧
+     q_lad6 2 = natF 2 * q_out ∧
+     q_lad6 3 = natF 3 * q_out ∧
+     q_lad6 4 = natF 4 * q_out ∧
+     q_lad6 5 = natF 5 * q_out ∧
+     q_lad6 6 = natF 6 * q_out) ∧
+    (∀ j : Nat, j ≤ N → q_topdown j = natF j * q_out) := by
+  have hn1 : (natF 1 : F) = 1 := zero_add 1
   have hdq3_p2 : dq_c3_p2 = -q_out := by
     rw [add_comm] at h_kcl_a3
     exact eq_neg_of_add_eq_zero h_kcl_a3
-  have hdq3_p1 : dq_c3_p1 = m142_natF 1 * q_out := by
+  have hdq3_p1 : dq_c3_p1 = natF 1 * q_out := by
     rw [hdq3_p2, ← sub_eq_add_neg] at h_per3
     rw [sub_eq_zero_iff.mp h_per3, hn1, one_mul]
-  have hdq2_p2 : dq_c2_p2 = -(m142_natF 2 * q_out) := by
-    have h2 : dq_c2_p2 + m142_natF 2 * q_out = 0 := by
-      have hm2 : (m142_natF 2 : F) * q_out = q_out + q_out := by
+  have hdq2_p2 : dq_c2_p2 = -(natF 2 * q_out) := by
+    have h2 : dq_c2_p2 + natF 2 * q_out = 0 := by
+      have hm2 : (natF 2 : F) * q_out = q_out + q_out := by
         show ((0 + 1) + 1) * q_out = q_out + q_out
         rw [zero_add, add_mul, one_mul]
       rw [hm2, ← add_assoc]
@@ -13633,20 +12664,20 @@ theorem m142_emergent_cockcroft_walton_cascaded_charge_accumulation
       exact h_kcl_a2
     rw [add_comm] at h2
     exact eq_neg_of_add_eq_zero h2
-  have hdq2_p1 : dq_c2_p1 = m142_natF 2 * q_out := by
+  have hdq2_p1 : dq_c2_p1 = natF 2 * q_out := by
     rw [hdq2_p2, ← sub_eq_add_neg] at h_per2
     exact sub_eq_zero_iff.mp h_per2
-  have hdq1_p2 : dq_c1_p2 = -(m142_natF 3 * q_out) := by
-    have h3 : dq_c1_p2 + m142_natF 3 * q_out = 0 := by
-      have hm3 : (m142_natF 3 : F) * q_out = m142_natF 2 * q_out + q_out := by
-        show (m142_natF 2 + 1) * q_out = m142_natF 2 * q_out + q_out
+  have hdq1_p2 : dq_c1_p2 = -(natF 3 * q_out) := by
+    have h3 : dq_c1_p2 + natF 3 * q_out = 0 := by
+      have hm3 : (natF 3 : F) * q_out = natF 2 * q_out + q_out := by
+        show (natF 2 + 1) * q_out = natF 2 * q_out + q_out
         rw [add_mul, one_mul]
       rw [hm3, ← add_assoc]
-      rw [hdq2_p2, sub_eq_add_neg dq_c1_p2 (-(m142_natF 2 * q_out)), neg_neg] at h_kcl_a1
+      rw [hdq2_p2, sub_eq_add_neg dq_c1_p2 (-(natF 2 * q_out)), neg_neg] at h_kcl_a1
       exact h_kcl_a1
     rw [add_comm] at h3
     exact eq_neg_of_add_eq_zero h3
-  have hdq1_p1 : dq_c1_p1 = m142_natF 3 * q_out := by
+  have hdq1_p1 : dq_c1_p1 = natF 3 * q_out := by
     rw [hdq1_p2, ← sub_eq_add_neg] at h_per1
     exact sub_eq_zero_iff.mp h_per1
 
@@ -13685,26 +12716,26 @@ theorem m142_emergent_cw_loaded_voltage_droop_law
     {F : Type u} [OrderedField F]
     {V_in V_out q_out q_in q_sw1 q_clk1 C1 C2 C3 va1 va2 va3 vb1 vb2 vb3 : F}
     (hq_sw1 : q_sw1 = q_out)
-    (hq_clk1 : q_clk1 = m142_natF 3 * q_out)
+    (hq_clk1 : q_clk1 = natF 3 * q_out)
     (hq_in : q_in = q_sw1 + q_clk1)
     (heq1 : va1 = V_in)
     (heq2 : va1 + va2 = V_in + vb1)
     (heq3 : (va1 + va2) + va3 = (V_in + vb1) + vb2)
     (heq4 : V_out = ((V_in + vb1) + vb2) + vb3)
-    (hsw1 : va1 - vb1 = (m142_natF 3 * q_out) / C1)
-    (hsw2 : va2 - vb2 = (m142_natF 2 * q_out) / C2)
-    (hsw3 : va3 - vb3 = (m142_natF 1 * q_out) / C3) :
-    q_in = m142_natF 4 * q_out ∧
-    V_out = m142_natF 4 * V_in -
-      q_out * ((sq (m142_natF 3) / C1 + sq (m142_natF 2) / C2) + sq (m142_natF 1) / C3) := by
-  have hqin4 : q_in = m142_natF 4 * q_out := by
+    (hsw1 : va1 - vb1 = (natF 3 * q_out) / C1)
+    (hsw2 : va2 - vb2 = (natF 2 * q_out) / C2)
+    (hsw3 : va3 - vb3 = (natF 1 * q_out) / C3) :
+    q_in = natF 4 * q_out ∧
+    V_out = natF 4 * V_in -
+      q_out * ((sq (natF 3) / C1 + sq (natF 2) / C2) + sq (natF 1) / C3) := by
+  have hqin4 : q_in = natF 4 * q_out := by
     rw [hq_in, hq_sw1, hq_clk1]
-    have h4 : (m142_natF 4 : F) = m142_natF 3 + 1 := rfl
+    have h4 : (natF 4 : F) = natF 3 + 1 := rfl
     rw [h4, add_mul, one_mul, add_comm]
 
-  let d1 : F := (m142_natF 3 * q_out) / C1
-  let d2 : F := (m142_natF 2 * q_out) / C2
-  let d3 : F := (m142_natF 1 * q_out) / C3
+  let d1 : F := (natF 3 * q_out) / C1
+  let d2 : F := (natF 2 * q_out) / C2
+  let d3 : F := (natF 1 * q_out) / C3
 
   have hvb1 : vb1 = V_in - d1 := by
     calc
@@ -13739,18 +12770,18 @@ theorem m142_emergent_cw_loaded_voltage_droop_law
       _ = ((V_in - d1) - d2) - d3 := by rw [hsw3, hva3]
 
   have hVsum :
-      V_out = m142_natF 4 * V_in - ((m142_natF 3 * d1 + m142_natF 2 * d2) + m142_natF 1 * d3) := by
+      V_out = natF 4 * V_in - ((natF 3 * d1 + natF 2 * d2) + natF 1 * d3) := by
     rw [heq4, hvb1, hvb2, hvb3]
-    have h4V : (m142_natF 4 : F) * V_in = ((V_in + V_in) + V_in) + V_in := by
+    have h4V : (natF 4 : F) * V_in = ((V_in + V_in) + V_in) + V_in := by
       show ((((0 + 1) + 1) + 1) + 1) * V_in = ((V_in + V_in) + V_in) + V_in
       rw [zero_add, add_mul, add_mul, add_mul, one_mul]
-    have h3d : (m142_natF 3 : F) * d1 = (d1 + d1) + d1 := by
+    have h3d : (natF 3 : F) * d1 = (d1 + d1) + d1 := by
       show (((0 + 1) + 1) + 1) * d1 = (d1 + d1) + d1
       rw [zero_add, add_mul, add_mul, one_mul]
-    have h2d : (m142_natF 2 : F) * d2 = d2 + d2 := by
+    have h2d : (natF 2 : F) * d2 = d2 + d2 := by
       show ((0 + 1) + 1) * d2 = d2 + d2
       rw [zero_add, add_mul, one_mul]
-    have h1d : (m142_natF 1 : F) * d3 = d3 := by
+    have h1d : (natF 1 : F) * d3 = d3 := by
       show (0 + 1) * d3 = d3
       rw [zero_add, one_mul]
     rw [h4V, h3d, h2d, h1d]
@@ -13758,11 +12789,11 @@ theorem m142_emergent_cw_loaded_voltage_droop_law
       rw [sub_eq_add_neg, ← add_assoc, ← sub_eq_add_neg]
     have hStepB : ((V_in + V_in) - d1) + ((V_in - d1) - d2) =
         ((V_in + V_in) + V_in) - ((d1 + d1) + d2) := by
-      rw [m142_sub_sub_eq_sub_add V_in d1 d2, sub_add_sub_comm, ← add_assoc d1 d1 d2]
+      rw [_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add V_in d1 d2, sub_add_sub_comm, ← add_assoc d1 d1 d2]
     have hStepC : (((V_in + V_in) + V_in) - ((d1 + d1) + d2)) + (((V_in - d1) - d2) - d3) =
         (((V_in + V_in) + V_in) + V_in) - (((d1 + d1) + d1) + (d2 + d2) + d3) := by
-      rw [m142_sub_sub_eq_sub_add (V_in - d1) d2 d3,
-          m142_sub_sub_eq_sub_add V_in d1 (d2 + d3),
+      rw [_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (V_in - d1) d2 d3,
+          _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add V_in d1 (d2 + d3),
           ← add_assoc d1 d2 d3, sub_add_sub_comm]
       have hRearr : ((d1 + d1) + d2) + ((d1 + d2) + d3) =
           (((d1 + d1) + d1) + (d2 + d2)) + d3 := by
@@ -13773,21 +12804,21 @@ theorem m142_emergent_cw_loaded_voltage_droop_law
     exact hStepC
 
   have hTerms :
-      (m142_natF 3 * d1 + m142_natF 2 * d2) + m142_natF 1 * d3 =
-        q_out * ((sq (m142_natF 3) / C1 + sq (m142_natF 2) / C2) + sq (m142_natF 1) / C3) := by
+      (natF 3 * d1 + natF 2 * d2) + natF 1 * d3 =
+        q_out * ((sq (natF 3) / C1 + sq (natF 2) / C2) + sq (natF 1) / C3) := by
     dsimp only [d1, d2, d3, sq]
-    have ht1 : m142_natF 3 * ((m142_natF 3 * q_out) / C1) =
-        q_out * ((m142_natF 3 * m142_natF 3) / C1) := by
-      rw [m142_mul_div_assoc, m142_mul_div_assoc, ← mul_assoc (m142_natF 3) (m142_natF 3) q_out,
-          mul_comm (m142_natF 3 * m142_natF 3) q_out]
-    have ht2 : m142_natF 2 * ((m142_natF 2 * q_out) / C2) =
-        q_out * ((m142_natF 2 * m142_natF 2) / C2) := by
-      rw [m142_mul_div_assoc, m142_mul_div_assoc, ← mul_assoc (m142_natF 2) (m142_natF 2) q_out,
-          mul_comm (m142_natF 2 * m142_natF 2) q_out]
-    have ht3 : m142_natF 1 * ((m142_natF 1 * q_out) / C3) =
-        q_out * ((m142_natF 1 * m142_natF 1) / C3) := by
-      rw [m142_mul_div_assoc, m142_mul_div_assoc, ← mul_assoc (m142_natF 1) (m142_natF 1) q_out,
-          mul_comm (m142_natF 1 * m142_natF 1) q_out]
+    have ht1 : natF 3 * ((natF 3 * q_out) / C1) =
+        q_out * ((natF 3 * natF 3) / C1) := by
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc, ← mul_assoc (natF 3) (natF 3) q_out,
+          mul_comm (natF 3 * natF 3) q_out]
+    have ht2 : natF 2 * ((natF 2 * q_out) / C2) =
+        q_out * ((natF 2 * natF 2) / C2) := by
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc, ← mul_assoc (natF 2) (natF 2) q_out,
+          mul_comm (natF 2 * natF 2) q_out]
+    have ht3 : natF 1 * ((natF 1 * q_out) / C3) =
+        q_out * ((natF 1 * natF 1) / C3) := by
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc, ← mul_assoc (natF 1) (natF 1) q_out,
+          mul_comm (natF 1 * natF 1) q_out]
     rw [ht1, ht2, ht3, ← mul_add, ← mul_add]
 
   rw [hTerms] at hVsum
@@ -13815,21 +12846,21 @@ theorem m142_emergent_ssl_output_impedance_from_joule_heat
     (hf : (0 : F) < f_sw)
     (hC : ∀ k : Fin n, (0 : F) < C k)
     (hI_out : I_out = f_sw * q_out)
-    (hI_in : I_in = (m142_natF N + 1) * I_out)
-    (hV_law : (m142_natF N + 1) * V_in - V_out = q_out * finSum n (fun k => sq (a k) / C k))
+    (hI_in : I_in = (natF N + 1) * I_out)
+    (hV_law : (natF N + 1) * V_in - V_out = q_out * finSum n (fun k => sq (a k) / C k))
     (hV_in_ne : V_in ≠ 0)
     (hI_out_ne : I_out ≠ 0) :
-    (m142_natF N + 1) * V_in - V_out = m142_rSSL f_sw a C * I_out ∧
+    (natF N + 1) * V_in - V_out = m142_rSSL f_sw a C * I_out ∧
     f_sw * m142_cycleJouleHeat q_out a C = sq I_out * m142_rSSL f_sw a C ∧
     V_in * I_in - V_out * I_out = sq I_out * m142_rSSL f_sw a C ∧
     (0 : F) ≤ sq I_out * m142_rSSL f_sw a C ∧
-    (V_out * I_out) / (V_in * I_in) = V_out / ((m142_natF N + 1) * V_in) := by
+    (V_out * I_out) / (V_in * I_in) = V_out / ((natF N + 1) * V_in) := by
   have hfNe : f_sw ≠ 0 := ne_of_gt hf
-  have hNp1Pos : (0 : F) < m142_natF N + 1 := m142_natF_succ_pos N
-  have hNp1Ne : (m142_natF N + 1 : F) ≠ 0 := ne_of_gt hNp1Pos
+  have hNp1Pos : (0 : F) < natF N + 1 := m136_natF_succ_pos N
+  have hNp1Ne : (natF N + 1 : F) ≠ 0 := ne_of_gt hNp1Pos
   let S : F := finSum n (fun k => sq (a k) / C k)
 
-  have hDroop : (m142_natF N + 1) * V_in - V_out = m142_rSSL f_sw a C * I_out := by
+  have hDroop : (natF N + 1) * V_in - V_out = m142_rSSL f_sw a C * I_out := by
     dsimp only [m142_rSSL]
     rw [hV_law, hI_out]
     change q_out * S = ((1 / f_sw) * S) * (f_sw * q_out)
@@ -13847,10 +12878,10 @@ theorem m142_emergent_ssl_output_impedance_from_joule_heat
       calc
         finSum n (fun k => (sq (a k) * sq q_out) / C k)
           = finSum n (fun k => (sq (a k) / C k) * sq q_out) :=
-              finSum_congr (fun k => (m142_div_mul_eq (sq (a k)) (C k) (sq q_out)).symm)
+              finSum_congr (fun k => (_root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div (sq (a k)) (C k) (sq q_out)).symm)
         _ = finSum n (fun k => sq (a k) / C k) * sq q_out :=
-              m142_finSum_mul_right n (fun k => sq (a k) / C k) (sq q_out)
-    rw [hPullQ, hI_out, m142_sq_mul f_sw q_out]
+              _root_.AxiomaticCircuits.m69_finSum_mul_right n (fun k => sq (a k) / C k) (sq q_out)
+    rw [hPullQ, hI_out, _root_.AxiomaticCircuits.shared_119_p01_sq_mul f_sw q_out]
     change f_sw * (S * sq q_out) = (sq f_sw * sq q_out) * ((1 / f_sw) * S)
     have hSqF : sq f_sw = f_sw * f_sw := rfl
     rw [hSqF]
@@ -13865,8 +12896,8 @@ theorem m142_emergent_ssl_output_impedance_from_joule_heat
             rw [mul_div_cancel_left 1 hfNe, mul_one]
 
   have hPowerBalance : V_in * I_in - V_out * I_out = sq I_out * m142_rSSL f_sw a C := by
-    rw [hI_in, ← mul_assoc V_in (m142_natF N + 1) I_out,
-        mul_comm V_in (m142_natF N + 1), ← sub_mul, hDroop]
+    rw [hI_in, ← mul_assoc V_in (natF N + 1) I_out,
+        mul_comm V_in (natF N + 1), ← sub_mul, hDroop]
     dsimp only [sq]
     rw [mul_assoc (m142_rSSL f_sw a C) I_out I_out,
         mul_comm (m142_rSSL f_sw a C) (I_out * I_out)]
@@ -13876,19 +12907,19 @@ theorem m142_emergent_ssl_output_impedance_from_joule_heat
     apply mul_nonneg (le_of_lt (div_pos OrderedField.zero_lt_one hf))
     apply finSum_nonneg n
     intro k
-    exact m142_div_nonneg (sq_nonneg (a k)) (hC k)
+    exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg (a k)) (hC k)
 
   have hDissNonneg : (0 : F) ≤ sq I_out * m142_rSSL f_sw a C :=
     mul_nonneg (sq_nonneg I_out) hRsslNonneg
 
   have hEta :
-      (V_out * I_out) / (V_in * I_in) = V_out / ((m142_natF N + 1) * V_in) := by
-    rw [hI_in, ← mul_assoc V_in (m142_natF N + 1) I_out,
-        mul_comm V_in (m142_natF N + 1)]
-    apply m142_div_eq_of_mul_eq (mul_ne_zero (mul_ne_zero hNp1Ne hV_in_ne) hI_out_ne)
+      (V_out * I_out) / (V_in * I_in) = V_out / ((natF N + 1) * V_in) := by
+    rw [hI_in, ← mul_assoc V_in (natF N + 1) I_out,
+        mul_comm V_in (natF N + 1)]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero (mul_ne_zero hNp1Ne hV_in_ne) hI_out_ne)
     calc
-      (((m142_natF N + 1) * V_in) * I_out) * (V_out / ((m142_natF N + 1) * V_in))
-        = (((m142_natF N + 1) * V_in) * (V_out / ((m142_natF N + 1) * V_in))) * I_out := by
+      (((natF N + 1) * V_in) * I_out) * (V_out / ((natF N + 1) * V_in))
+        = (((natF N + 1) * V_in) * (V_out / ((natF N + 1) * V_in))) * I_out := by
             rw [mul_assoc, mul_comm I_out _, ← mul_assoc]
       _ = V_out * I_out := by
             rw [mul_div_cancel_left V_out (mul_ne_zero hNp1Ne hV_in_ne)]
@@ -13904,8 +12935,8 @@ private theorem m142_nat_two_sumId :
   | 0 => rfl
   | Nat.succ n => by
       show 2 * (m142_sumIdNat n + (n + 1)) = (n + 1) * (n + 2)
-      rw [m142_nat_mul_add, m142_nat_two_sumId n, m142_nat_mul_comm n (n + 1),
-          m142_nat_mul_comm 2 (n + 1), ← m142_nat_mul_add (n + 1) n 2]
+      rw [_root_.FieldLean.Core.uNat_mul_add, m142_nat_two_sumId n, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux n (n + 1),
+          _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux 2 (n + 1), ← _root_.FieldLean.Core.uNat_mul_add (n + 1) n 2]
 
 private theorem m142_nat_six_sumSq :
     ∀ (N : Nat), 6 * m142_sumSqNat N = (N * (N + 1)) * (2 * N + 1)
@@ -13913,78 +12944,78 @@ private theorem m142_nat_six_sumSq :
   | Nat.succ n => by
       show 6 * (m142_sumSqNat n + (n + 1) * (n + 1)) =
            ((n + 1) * (n + 2)) * (2 * (n + 1) + 1)
-      rw [m142_nat_mul_add, m142_nat_six_sumSq n]
+      rw [_root_.FieldLean.Core.uNat_mul_add, m142_nat_six_sumSq n]
       have hL :
           (n * (n + 1)) * (2 * n + 1) + 6 * ((n + 1) * (n + 1)) =
             (n + 1) * (n * (2 * n + 1) + 6 * (n + 1)) := by
-        rw [m142_nat_mul_comm n (n + 1), m142_nat_mul_assoc (n + 1) n (2 * n + 1)]
-        rw [← m142_nat_mul_assoc 6 (n + 1) (n + 1),
-            m142_nat_mul_comm (6 * (n + 1)) (n + 1)]
-        rw [← m142_nat_mul_add (n + 1) (n * (2 * n + 1)) (6 * (n + 1))]
+        rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux n (n + 1), _root_.FieldLean.Core.uNat_mul_assoc_aux (n + 1) n (2 * n + 1)]
+        rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux 6 (n + 1) (n + 1),
+            _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (6 * (n + 1)) (n + 1)]
+        rw [← _root_.FieldLean.Core.uNat_mul_add (n + 1) (n * (2 * n + 1)) (6 * (n + 1))]
       have hR :
           ((n + 1) * (n + 2)) * (2 * (n + 1) + 1) =
             (n + 1) * ((n + 2) * (2 * n + 3)) := by
         have h2n3 : 2 * (n + 1) + 1 = 2 * n + 3 := by
-          rw [m142_nat_mul_add 2 n 1, m142_nat_add_assoc (2 * n) 2 1]
-        rw [h2n3, m142_nat_mul_assoc]
+          rw [_root_.FieldLean.Core.uNat_mul_add 2 n 1, _root_.FieldLean.Core.uNat_add_assoc (2 * n) 2 1]
+        rw [h2n3, _root_.FieldLean.Core.uNat_mul_assoc_aux]
       have hQuad : n * (2 * n + 1) + 6 * (n + 1) = (n + 2) * (2 * n + 3) := by
         have hQ1 : n * (2 * n + 1) + 6 * (n + 1) = (n * (2 * n) + 7 * n) + 6 := by
-          rw [m142_nat_mul_add n (2 * n) 1, m142_nat_mul_one,
-              m142_nat_mul_add 6 n 1, m142_nat_mul_one]
-          rw [← m142_nat_add_assoc (n * (2 * n) + n) (6 * n) 6]
-          rw [m142_nat_add_assoc (n * (2 * n)) n (6 * n)]
+          rw [_root_.FieldLean.Core.uNat_mul_add n (2 * n) 1, _root_.FieldLean.Core.uNat_mul_one,
+              _root_.FieldLean.Core.uNat_mul_add 6 n 1, _root_.FieldLean.Core.uNat_mul_one]
+          rw [← _root_.FieldLean.Core.uNat_add_assoc (n * (2 * n) + n) (6 * n) 6]
+          rw [_root_.FieldLean.Core.uNat_add_assoc (n * (2 * n)) n (6 * n)]
           have h1p6 : n + 6 * n = 7 * n := by
             calc
-              n + 6 * n = 1 * n + 6 * n := by rw [m142_nat_one_mul]
-              _ = 7 * n := (m142_nat_add_mul 1 6 n).symm
+              n + 6 * n = 1 * n + 6 * n := by rw [_root_.FieldLean.Core.uNat_one_mul]
+              _ = 7 * n := (_root_.FieldLean.Core.uNat_add_mul 1 6 n).symm
           rw [h1p6]
         have hQ2 : (n + 2) * (2 * n + 3) = (n * (2 * n) + 7 * n) + 6 := by
-          rw [m142_nat_add_mul n 2 (2 * n + 3),
-              m142_nat_mul_add n (2 * n) 3, m142_nat_mul_add 2 (2 * n) 3]
+          rw [_root_.FieldLean.Core.uNat_add_mul n 2 (2 * n + 3),
+              _root_.FieldLean.Core.uNat_mul_add n (2 * n) 3, _root_.FieldLean.Core.uNat_mul_add 2 (2 * n) 3]
           have h22 : 2 * (2 * n) = 4 * n := by
-            rw [← m142_nat_mul_assoc 2 2 n]
-          have hn3 : n * 3 = 3 * n := m142_nat_mul_comm n 3
+            rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux 2 2 n]
+          have hn3 : n * 3 = 3 * n := _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux n 3
           have h23 : 2 * 3 = 6 := rfl
           rw [h22, hn3, h23]
-          rw [← m142_nat_add_assoc (n * (2 * n) + 3 * n) (4 * n) 6]
-          rw [m142_nat_add_assoc (n * (2 * n)) (3 * n) (4 * n)]
-          rw [← m142_nat_add_mul 3 4 n]
+          rw [← _root_.FieldLean.Core.uNat_add_assoc (n * (2 * n) + 3 * n) (4 * n) 6]
+          rw [_root_.FieldLean.Core.uNat_add_assoc (n * (2 * n)) (3 * n) (4 * n)]
+          rw [← _root_.FieldLean.Core.uNat_add_mul 3 4 n]
         rw [hQ1, hQ2]
       rw [hL, hR, hQuad]
 
 private theorem m142_finSum_cw_id {F : Type u} [OrderedField F] :
-    ∀ (N : Nat), finSum N (m142_cwWeight N : Fin N → F) = m142_natF (m142_sumIdNat N)
+    ∀ (N : Nat), finSum N (m142_cwWeight N : Fin N → F) = natF (m142_sumIdNat N)
   | 0 => rfl
   | Nat.succ n => by
       show finSum n (fun k => (m142_cwWeight (n + 1) : Fin (n + 1) → F) (castSuccFin k)) +
            (m142_cwWeight (n + 1) : Fin (n + 1) → F) (lastFin n) =
-           m142_natF (m142_sumIdNat n + (n + 1))
+           natF (m142_sumIdNat n + (n + 1))
       have h_head :
           finSum n (fun k => (m142_cwWeight (n + 1) : Fin (n + 1) → F) (castSuccFin k)) =
             finSum n (m142_cwWeight n : Fin n → F) := rfl
       have h_last :
-          (m142_cwWeight (n + 1) : Fin (n + 1) → F) (lastFin n) = m142_natF (n + 1) := rfl
-      rw [h_head, h_last, m142_finSum_cw_id n, ← m142_natF_add (m142_sumIdNat n) (n + 1)]
+          (m142_cwWeight (n + 1) : Fin (n + 1) → F) (lastFin n) = natF (n + 1) := rfl
+      rw [h_head, h_last, m142_finSum_cw_id n, ← m136_natF_add (m142_sumIdNat n) (n + 1)]
 
 private theorem m142_finSum_cw_sq {F : Type u} [OrderedField F] :
     ∀ (N : Nat),
       finSum N (fun k => sq ((m142_cwWeight N : Fin N → F) k)) =
-        m142_natF (m142_sumSqNat N)
+        natF (m142_sumSqNat N)
   | 0 => rfl
   | Nat.succ n => by
       show finSum n (fun k => sq ((m142_cwWeight (n + 1) : Fin (n + 1) → F) (castSuccFin k))) +
            sq ((m142_cwWeight (n + 1) : Fin (n + 1) → F) (lastFin n)) =
-           m142_natF (m142_sumSqNat n + (n + 1) * (n + 1))
+           natF (m142_sumSqNat n + (n + 1) * (n + 1))
       have h_head :
           finSum n (fun k => sq ((m142_cwWeight (n + 1) : Fin (n + 1) → F) (castSuccFin k))) =
             finSum n (fun k => sq ((m142_cwWeight n : Fin n → F) k)) := rfl
       have h_last :
           sq ((m142_cwWeight (n + 1) : Fin (n + 1) → F) (lastFin n)) =
-            m142_natF ((n + 1) * (n + 1)) := by
+            natF ((n + 1) * (n + 1)) := by
         dsimp only [sq, m142_cwWeight, lastFin]
-        exact (m142_natF_mul (n + 1) (n + 1)).symm
+        exact (m136_natF_mul (n + 1) (n + 1)).symm
       rw [h_head, h_last, m142_finSum_cw_sq n,
-          ← m142_natF_add (m142_sumSqNat n) ((n + 1) * (n + 1))]
+          ← m136_natF_add (m142_sumSqNat n) ((n + 1) * (n + 1))]
 
 /-- **Theorem 7 (`m142_faulhaber_sum_of_squares_constructive`)**:
     Constructive `Init`-only (`zero`-axiom, `zero`-`propext`) `Nat` induction and `OrderedField F`
@@ -13995,21 +13026,21 @@ theorem m142_faulhaber_sum_of_squares_constructive
     {F : Type u} [OrderedField F] (N : Nat) :
     2 * m142_sumIdNat N = N * (N + 1) ∧
     6 * m142_sumSqNat N = (N * (N + 1)) * (2 * N + 1) ∧
-    (m142_natF 2 : F) * finSum N (m142_cwWeight N : Fin N → F) =
-      m142_natF N * m142_natF (N + 1) ∧
-    (m142_natF 6 : F) * finSum N (fun k => sq ((m142_cwWeight N : Fin N → F) k)) =
-      (m142_natF N * m142_natF (N + 1)) * m142_natF (2 * N + 1) := by
+    (natF 2 : F) * finSum N (m142_cwWeight N : Fin N → F) =
+      natF N * natF (N + 1) ∧
+    (natF 6 : F) * finSum N (fun k => sq ((m142_cwWeight N : Fin N → F) k)) =
+      (natF N * natF (N + 1)) * natF (2 * N + 1) := by
   have hIdF :
-      (m142_natF 2 : F) * finSum N (m142_cwWeight N : Fin N → F) =
-        m142_natF N * m142_natF (N + 1) := by
-    rw [m142_finSum_cw_id N, ← m142_natF_mul 2 (m142_sumIdNat N),
-        m142_nat_two_sumId N, m142_natF_mul N (N + 1)]
+      (natF 2 : F) * finSum N (m142_cwWeight N : Fin N → F) =
+        natF N * natF (N + 1) := by
+    rw [m142_finSum_cw_id N, ← m136_natF_mul 2 (m142_sumIdNat N),
+        m142_nat_two_sumId N, m136_natF_mul N (N + 1)]
   have hSqF :
-      (m142_natF 6 : F) * finSum N (fun k => sq ((m142_cwWeight N : Fin N → F) k)) =
-        (m142_natF N * m142_natF (N + 1)) * m142_natF (2 * N + 1) := by
-    rw [m142_finSum_cw_sq N, ← m142_natF_mul 6 (m142_sumSqNat N),
-        m142_nat_six_sumSq N, m142_natF_mul (N * (N + 1)) (2 * N + 1),
-        m142_natF_mul N (N + 1)]
+      (natF 6 : F) * finSum N (fun k => sq ((m142_cwWeight N : Fin N → F) k)) =
+        (natF N * natF (N + 1)) * natF (2 * N + 1) := by
+    rw [m142_finSum_cw_sq N, ← m136_natF_mul 6 (m142_sumSqNat N),
+        m142_nat_six_sumSq N, m136_natF_mul (N * (N + 1)) (2 * N + 1),
+        m136_natF_mul N (N + 1)]
   exact ⟨m142_nat_two_sumId N, m142_nat_six_sumSq N, hIdF, hSqF⟩
 
 -- ============================================================================
@@ -14018,24 +13049,24 @@ theorem m142_faulhaber_sum_of_squares_constructive
 
 private theorem m142_rSSL_uniform_formula {F : Type u} [OrderedField F]
     (N : Nat) {f_sw C_tot : F} (a : Fin N → F)
-    (hN : (m142_natF N : F) ≠ 0) (hf : f_sw ≠ 0) (hC : C_tot ≠ 0) :
+    (hN : (natF N : F) ≠ 0) (hf : f_sw ≠ 0) (hC : C_tot ≠ 0) :
     m142_rSSL f_sw a (m142_uniformCap N C_tot) =
-      (m142_natF N * finSum N (fun k => sq (a k))) / (f_sw * C_tot) := by
+      (natF N * finSum N (fun k => sq (a k))) / (f_sw * C_tot) := by
   dsimp only [m142_rSSL, m142_uniformCap]
   have hEach :
-      finSum N (fun k => sq (a k) / (C_tot / m142_natF N)) =
-        (m142_natF N * finSum N (fun k => sq (a k))) / C_tot := by
+      finSum N (fun k => sq (a k) / (C_tot / natF N)) =
+        (natF N * finSum N (fun k => sq (a k))) / C_tot := by
     calc
-      finSum N (fun k => sq (a k) / (C_tot / m142_natF N))
-        = finSum N (fun k => (m142_natF N * sq (a k)) / C_tot) := by
+      finSum N (fun k => sq (a k) / (C_tot / natF N))
+        = finSum N (fun k => (natF N * sq (a k)) / C_tot) := by
             apply finSum_congr
             intro k
-            rw [m142_div_div_flip (sq (a k)) hC hN, mul_comm (sq (a k)) (m142_natF N)]
-      _ = finSum N (fun k => m142_natF N * sq (a k)) / C_tot :=
-            m142_finSum_div_const N _ C_tot
-      _ = (m142_natF N * finSum N (fun k => sq (a k))) / C_tot := by
-            rw [← mul_finSum N (m142_natF N) (fun k => sq (a k))]
-  rw [hEach, m142_div_mul_div 1 (m142_natF N * finSum N (fun k => sq (a k))) hf hC, one_mul]
+            rw [_root_.AxiomaticCircuits.shared_937_div_div_eq_mul_div (sq (a k)) hC hN, mul_comm (sq (a k)) (natF N)]
+      _ = finSum N (fun k => natF N * sq (a k)) / C_tot :=
+            _root_.AxiomaticCircuits.shared_181_finSum_div N _ C_tot
+      _ = (natF N * finSum N (fun k => sq (a k))) / C_tot := by
+            rw [← mul_finSum N (natF N) (fun k => sq (a k))]
+  rw [hEach, _root_.AxiomaticCircuits.shared_805_div_mul_div 1 (natF N * finSum N (fun k => sq (a k))) hf hC, one_mul]
 
 /-- **Theorem 8 (`m142_cubic_cw_vs_linear_dickson_ssl_impedance_dominance`)**:
     For equal total flying capacitance `C_tot > 0` split uniformly across stages at `f_sw > 0`:
@@ -14055,25 +13086,25 @@ theorem m142_cubic_cw_vs_linear_dickson_ssl_impedance_dominance
     (hf : (0 : F) < f_sw)
     (hCtot : (0 : F) < C_tot)
     (hC0 : (0 : F) < C0) :
-    finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k)) = m142_natF 14 ∧
-    finSum 3 (fun k => sq ((m142_dicksonWeight 3 : Fin 3 → F) k)) = m142_natF 3 ∧
+    finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k)) = natF 14 ∧
+    finSum 3 (fun k => sq ((m142_dicksonWeight 3 : Fin 3 → F) k)) = natF 3 ∧
     m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) =
-      m142_natF 42 / (f_sw * C_tot) ∧
+      natF 42 / (f_sw * C_tot) ∧
     m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
-      m142_natF 9 / (f_sw * C_tot) ∧
+      natF 9 / (f_sw * C_tot) ∧
     m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) /
       m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
-      m142_natF 14 / m142_natF 3 ∧
+      natF 14 / natF 3 ∧
     m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) <
       m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) ∧
-    m142_natF 6 * ((f_sw * C0) *
+    natF 6 * ((f_sw * C0) *
       m142_rSSL f_sw (m142_cwWeight (m + 1)) (fun _ => C0)) =
-      (m142_natF (m + 1) * m142_natF (m + 2)) * m142_natF (2 * (m + 1) + 1) ∧
+      (natF (m + 1) * natF (m + 2)) * natF (2 * (m + 1) + 1) ∧
     (f_sw * C0) * m142_rSSL f_sw (m142_dicksonWeight (m + 1)) (fun _ => C0) =
-      m142_natF (m + 1) ∧
+      natF (m + 1) ∧
     m142_rSSL f_sw (m142_cwWeight (m + 2)) (m142_uniformCap (m + 2) C_tot) /
       m142_rSSL f_sw (m142_dicksonWeight (m + 2)) (m142_uniformCap (m + 2) C_tot) =
-      (m142_natF (m + 3) * m142_natF (2 * (m + 2) + 1)) / m142_natF 6 ∧
+      (natF (m + 3) * natF (2 * (m + 2) + 1)) / natF 6 ∧
     m142_rSSL f_sw (m142_dicksonWeight (m + 2)) (m142_uniformCap (m + 2) C_tot) <
       m142_rSSL f_sw (m142_cwWeight (m + 2)) (m142_uniformCap (m + 2) C_tot) := by
   have hfNe : f_sw ≠ 0 := ne_of_gt hf
@@ -14081,173 +13112,173 @@ theorem m142_cubic_cw_vs_linear_dickson_ssl_impedance_dominance
   have hC0Ne : C0 ≠ 0 := ne_of_gt hC0
   have hfC_pos : (0 : F) < f_sw * C_tot := OrderedField.mul_pos hf hCtot
   have hfC_ne : f_sw * C_tot ≠ 0 := ne_of_gt hfC_pos
-  have h3Pos : (0 : F) < m142_natF 3 := m142_natF_succ_pos 2
-  have h6Pos : (0 : F) < m142_natF 6 := m142_natF_succ_pos 5
-  have h9Pos : (0 : F) < m142_natF 9 := m142_natF_succ_pos 8
-  have h3Ne : (m142_natF 3 : F) ≠ 0 := ne_of_gt h3Pos
-  have h6Ne : (m142_natF 6 : F) ≠ 0 := ne_of_gt h6Pos
-  have h9Ne : (m142_natF 9 : F) ≠ 0 := ne_of_gt h9Pos
+  have h3Pos : (0 : F) < natF 3 := m136_natF_succ_pos 2
+  have h6Pos : (0 : F) < natF 6 := m136_natF_succ_pos 5
+  have h9Pos : (0 : F) < natF 9 := m136_natF_succ_pos 8
+  have h3Ne : (natF 3 : F) ≠ 0 := ne_of_gt h3Pos
+  have h6Ne : (natF 6 : F) ≠ 0 := ne_of_gt h6Pos
+  have h9Ne : (natF 9 : F) ≠ 0 := ne_of_gt h9Pos
 
   have hDickSq :
       ∀ (N : Nat),
-        finSum N (fun k => sq ((m142_dicksonWeight N : Fin N → F) k)) = m142_natF N := by
+        finSum N (fun k => sq ((m142_dicksonWeight N : Fin N → F) k)) = natF N := by
     intro N
     calc
       finSum N (fun k => sq ((m142_dicksonWeight N : Fin N → F) k))
-        = finSum N (fun _ => (1 : F)) := finSum_congr (fun _ => m142_sq_one)
-      _ = m142_natF N * 1 := m142_finSum_const N 1
-      _ = m142_natF N := mul_one (m142_natF N)
+        = finSum N (fun _ => (1 : F)) := finSum_congr (fun _ => _root_.AxiomaticCircuits.shared_934_p01_sq_one)
+      _ = natF N * 1 := m142_finSum_const N 1
+      _ = natF N := mul_one (natF N)
 
-  have hCw3Sq : finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k)) = m142_natF 14 := by
+  have hCw3Sq : finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k)) = natF 14 := by
     rw [m142_finSum_cw_sq 3]
     exact rfl
 
-  have hDick3Sq : finSum 3 (fun k => sq ((m142_dicksonWeight 3 : Fin 3 → F) k)) = m142_natF 3 :=
+  have hDick3Sq : finSum 3 (fun k => sq ((m142_dicksonWeight 3 : Fin 3 → F) k)) = natF 3 :=
     hDickSq 3
 
   have hCw3Unif :
       m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) =
-        m142_natF 42 / (f_sw * C_tot) := by
+        natF 42 / (f_sw * C_tot) := by
     rw [m142_rSSL_uniform_formula 3 (m142_cwWeight 3) h3Ne hfNe hCtotNe, hCw3Sq]
-    rw [← m142_natF_mul 3 14]
+    rw [← m136_natF_mul 3 14]
 
   have hDick3Unif :
       m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
-        m142_natF 9 / (f_sw * C_tot) := by
+        natF 9 / (f_sw * C_tot) := by
     rw [m142_rSSL_uniform_formula 3 (m142_dicksonWeight 3) h3Ne hfNe hCtotNe, hDick3Sq]
-    rw [← m142_natF_mul 3 3]
+    rw [← m136_natF_mul 3 3]
 
   have hRatio3 :
       m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) /
         m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
-        m142_natF 14 / m142_natF 3 := by
-    rw [hCw3Unif, hDick3Unif, m142_div_same_den (m142_natF 42) h9Ne hfC_ne]
-    apply m142_div_eq_of_mul_eq h9Ne
+        natF 14 / natF 3 := by
+    rw [hCw3Unif, hDick3Unif, m139_div_same_denom (natF 42) h9Ne hfC_ne]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h9Ne
     apply eq_of_mul_right_cancel h3Ne
     calc
-      (m142_natF 9 * (m142_natF 14 / m142_natF 3)) * m142_natF 3
-        = m142_natF 9 * ((m142_natF 14 / m142_natF 3) * m142_natF 3) := by rw [mul_assoc]
-      _ = m142_natF 9 * m142_natF 14 := by rw [div_mul_cancel _ h3Ne]
-      _ = m142_natF 42 * m142_natF 3 := by
-            rw [← m142_natF_mul 9 14, ← m142_natF_mul 42 3]
+      (natF 9 * (natF 14 / natF 3)) * natF 3
+        = natF 9 * ((natF 14 / natF 3) * natF 3) := by rw [mul_assoc]
+      _ = natF 9 * natF 14 := by rw [div_mul_cancel _ h3Ne]
+      _ = natF 42 * natF 3 := by
+            rw [← m136_natF_mul 9 14, ← m136_natF_mul 42 3]
 
   have hLt3 :
       m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) <
         m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) := by
     rw [hDick3Unif, hCw3Unif]
     apply lt_of_sub_pos
-    rw [← m142_sub_div]
-    have h42_sub_9 : (m142_natF 42 : F) - m142_natF 9 = m142_natF 33 := by
-      have hsplit : (m142_natF 42 : F) = m142_natF 33 + m142_natF 9 := m142_natF_add 33 9
+    rw [← _root_.AxiomaticCircuits.shared_565_p09_sub_div]
+    have h42_sub_9 : (natF 42 : F) - natF 9 = natF 33 := by
+      have hsplit : (natF 42 : F) = natF 33 + natF 9 := m136_natF_add 33 9
       rw [hsplit, add_sub_cancel]
     rw [h42_sub_9]
-    exact div_pos (m142_natF_succ_pos 32) hfC_pos
+    exact div_pos (m136_natF_succ_pos 32) hfC_pos
 
   have hFixedCore :
       ∀ (N : Nat) (a : Fin N → F),
         (f_sw * C0) * m142_rSSL f_sw a (fun _ => C0) = finSum N (fun k => sq (a k)) := by
     intro N a
     dsimp only [m142_rSSL]
-    rw [m142_finSum_div_const N (fun k => sq (a k)) C0]
-    rw [m142_div_mul_div 1 (finSum N (fun k => sq (a k))) hfNe hC0Ne, one_mul]
+    rw [_root_.AxiomaticCircuits.shared_181_finSum_div N (fun k => sq (a k)) C0]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div 1 (finSum N (fun k => sq (a k))) hfNe hC0Ne, one_mul]
     exact mul_div_cancel_left _ (mul_ne_zero hfNe hC0Ne)
 
   have hCubicFixed :
-      m142_natF 6 * ((f_sw * C0) *
+      natF 6 * ((f_sw * C0) *
         m142_rSSL f_sw (m142_cwWeight (m + 1)) (fun _ => C0)) =
-        (m142_natF (m + 1) * m142_natF (m + 2)) * m142_natF (2 * (m + 1) + 1) := by
+        (natF (m + 1) * natF (m + 2)) * natF (2 * (m + 1) + 1) := by
     rw [hFixedCore (m + 1) (m142_cwWeight (m + 1))]
     exact (m142_faulhaber_sum_of_squares_constructive (F := F) (m + 1)).2.2.2
 
   have hLinearFixed :
       (f_sw * C0) * m142_rSSL f_sw (m142_dicksonWeight (m + 1)) (fun _ => C0) =
-        m142_natF (m + 1) := by
+        natF (m + 1) := by
     rw [hFixedCore (m + 1) (m142_dicksonWeight (m + 1)), hDickSq (m + 1)]
 
   let N2 : Nat := m + 2
-  have hN2Pos : (0 : F) < m142_natF N2 := m142_natF_succ_pos (m + 1)
-  have hN2Ne : (m142_natF N2 : F) ≠ 0 := ne_of_gt hN2Pos
-  have hN2SqNe : sq (m142_natF N2 : F) ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hN2Ne)
+  have hN2Pos : (0 : F) < natF N2 := m136_natF_succ_pos (m + 1)
+  have hN2Ne : (natF N2 : F) ≠ 0 := ne_of_gt hN2Pos
+  have hN2SqNe : sq (natF N2 : F) ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hN2Ne)
 
   have hCwN2 :
       m142_rSSL f_sw (m142_cwWeight N2) (m142_uniformCap N2 C_tot) =
-        (m142_natF N2 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k))) /
+        (natF N2 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k))) /
           (f_sw * C_tot) :=
     m142_rSSL_uniform_formula N2 (m142_cwWeight N2) hN2Ne hfNe hCtotNe
 
   have hDickN2 :
       m142_rSSL f_sw (m142_dicksonWeight N2) (m142_uniformCap N2 C_tot) =
-        sq (m142_natF N2 : F) / (f_sw * C_tot) := by
+        sq (natF N2 : F) / (f_sw * C_tot) := by
     rw [m142_rSSL_uniform_formula N2 (m142_dicksonWeight N2) hN2Ne hfNe hCtotNe, hDickSq N2]
     exact rfl
 
   have hRatioN2 :
       m142_rSSL f_sw (m142_cwWeight N2) (m142_uniformCap N2 C_tot) /
         m142_rSSL f_sw (m142_dicksonWeight N2) (m142_uniformCap N2 C_tot) =
-        (m142_natF (m + 3) * m142_natF (2 * (m + 2) + 1)) / m142_natF 6 := by
-    rw [hCwN2, hDickN2, m142_div_same_den _ hN2SqNe hfC_ne]
-    apply m142_div_eq_of_mul_eq hN2SqNe
+        (natF (m + 3) * natF (2 * (m + 2) + 1)) / natF 6 := by
+    rw [hCwN2, hDickN2, m139_div_same_denom _ hN2SqNe hfC_ne]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hN2SqNe
     apply eq_of_mul_right_cancel h6Ne
     have hFaul := (m142_faulhaber_sum_of_squares_constructive (F := F) N2).2.2.2
     calc
-      (sq (m142_natF N2 : F) *
-          ((m142_natF (m + 3) * m142_natF (2 * (m + 2) + 1)) / m142_natF 6)) * m142_natF 6
-        = sq (m142_natF N2 : F) *
-          (((m142_natF (m + 3) * m142_natF (2 * (m + 2) + 1)) / m142_natF 6) * m142_natF 6) := by
+      (sq (natF N2 : F) *
+          ((natF (m + 3) * natF (2 * (m + 2) + 1)) / natF 6)) * natF 6
+        = sq (natF N2 : F) *
+          (((natF (m + 3) * natF (2 * (m + 2) + 1)) / natF 6) * natF 6) := by
             rw [mul_assoc]
-      _ = (m142_natF N2 * m142_natF N2) *
-          (m142_natF (N2 + 1) * m142_natF (2 * N2 + 1)) := by
+      _ = (natF N2 * natF N2) *
+          (natF (N2 + 1) * natF (2 * N2 + 1)) := by
             rw [div_mul_cancel _ h6Ne]
             exact rfl
-      _ = m142_natF N2 * ((m142_natF N2 * m142_natF (N2 + 1)) * m142_natF (2 * N2 + 1)) := by
-            rw [mul_assoc (m142_natF N2) (m142_natF N2) _,
-                ← mul_assoc (m142_natF N2) (m142_natF (N2 + 1)) _]
-      _ = m142_natF N2 * (m142_natF 6 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k))) := by
+      _ = natF N2 * ((natF N2 * natF (N2 + 1)) * natF (2 * N2 + 1)) := by
+            rw [mul_assoc (natF N2) (natF N2) _,
+                ← mul_assoc (natF N2) (natF (N2 + 1)) _]
+      _ = natF N2 * (natF 6 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k))) := by
             rw [← hFaul]
-      _ = (m142_natF N2 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k))) *
-          m142_natF 6 := by
-            rw [← mul_assoc (m142_natF N2) (m142_natF 6) _,
-                mul_comm (m142_natF N2 * m142_natF 6) _,
-                ← mul_assoc, mul_comm _ (m142_natF N2)]
+      _ = (natF N2 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k))) *
+          natF 6 := by
+            rw [← mul_assoc (natF N2) (natF 6) _,
+                mul_comm (natF N2 * natF 6) _,
+                ← mul_assoc, mul_comm _ (natF N2)]
 
   have hLtN2 :
       m142_rSSL f_sw (m142_dicksonWeight N2) (m142_uniformCap N2 C_tot) <
         m142_rSSL f_sw (m142_cwWeight N2) (m142_uniformCap N2 C_tot) := by
     rw [hDickN2, hCwN2]
     have h6_lt_prod :
-        (m142_natF 6 : F) < m142_natF (N2 + 1) * m142_natF (2 * N2 + 1) := by
+        (natF 6 : F) < natF (N2 + 1) * natF (2 * N2 + 1) := by
       have hNatExpand : (m + 3) * (2 * (m + 2) + 1) = (2 * (m * m) + 11 * m + 9) + 6 := by
         have h1 : 2 * (m + 2) + 1 = 2 * m + 5 := by
-          rw [m142_nat_mul_add 2 m 2, m142_nat_add_assoc (2 * m) 4 1]
-        rw [h1, m142_nat_add_mul m 3 (2 * m + 5),
-            m142_nat_mul_add m (2 * m) 5, m142_nat_mul_add 3 (2 * m) 5]
+          rw [_root_.FieldLean.Core.uNat_mul_add 2 m 2, _root_.FieldLean.Core.uNat_add_assoc (2 * m) 4 1]
+        rw [h1, _root_.FieldLean.Core.uNat_add_mul m 3 (2 * m + 5),
+            _root_.FieldLean.Core.uNat_mul_add m (2 * m) 5, _root_.FieldLean.Core.uNat_mul_add 3 (2 * m) 5]
         have hm2 : m * (2 * m) = 2 * (m * m) := by
-          rw [← m142_nat_mul_assoc m 2 m, m142_nat_mul_comm m 2, m142_nat_mul_assoc 2 m m]
-        have hm5 : m * 5 = 5 * m := m142_nat_mul_comm m 5
-        have h32 : 3 * (2 * m) = 6 * m := by rw [← m142_nat_mul_assoc 3 2 m]
+          rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux m 2 m, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m 2, _root_.FieldLean.Core.uNat_mul_assoc_aux 2 m m]
+        have hm5 : m * 5 = 5 * m := _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m 5
+        have h32 : 3 * (2 * m) = 6 * m := by rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux 3 2 m]
         have h35 : 3 * 5 = 9 + 6 := rfl
         rw [hm2, hm5, h32, h35]
-        rw [← m142_nat_add_assoc (2 * (m * m) + 5 * m) (6 * m) (9 + 6)]
-        rw [m142_nat_add_assoc (2 * (m * m)) (5 * m) (6 * m), ← m142_nat_add_mul 5 6 m]
-      show (m142_natF 6 : F) < m142_natF (m + 3) * m142_natF (2 * (m + 2) + 1)
-      rw [← m142_natF_mul (m + 3) (2 * (m + 2) + 1), hNatExpand,
-          m142_natF_add (2 * (m * m) + 11 * m + 9) 6]
+        rw [← _root_.FieldLean.Core.uNat_add_assoc (2 * (m * m) + 5 * m) (6 * m) (9 + 6)]
+        rw [_root_.FieldLean.Core.uNat_add_assoc (2 * (m * m)) (5 * m) (6 * m), ← _root_.FieldLean.Core.uNat_add_mul 5 6 m]
+      show (natF 6 : F) < natF (m + 3) * natF (2 * (m + 2) + 1)
+      rw [← m136_natF_mul (m + 3) (2 * (m + 2) + 1), hNatExpand,
+          m136_natF_add (2 * (m * m) + 11 * m + 9) 6]
       apply lt_of_sub_pos
       rw [add_sub_cancel]
-      exact m142_natF_succ_pos (2 * (m * m) + 11 * m + 8)
+      exact m136_natF_succ_pos (2 * (m * m) + 11 * m + 8)
     have hSumGt :
-        m142_natF N2 < finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k)) := by
+        natF N2 < finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k)) := by
       have hMul := mul_lt_mul_of_pos_left h6_lt_prod hN2Pos
-      rw [mul_comm (m142_natF N2) (m142_natF 6), ← mul_assoc (m142_natF N2)] at hMul
+      rw [mul_comm (natF N2) (natF 6), ← mul_assoc (natF N2)] at hMul
       rw [← (m142_faulhaber_sum_of_squares_constructive (F := F) N2).2.2.2] at hMul
       have hDiv6 := mul_lt_mul_of_pos_left hMul (inv_pos h6Pos)
-      rw [← mul_assoc (inv (m142_natF 6)) (m142_natF 6) _,
-          ← mul_assoc (inv (m142_natF 6)) (m142_natF 6) _,
+      rw [← mul_assoc (inv (natF 6)) (natF 6) _,
+          ← mul_assoc (inv (natF 6)) (natF 6) _,
           inv_mul_cancel h6Ne, one_mul, one_mul] at hDiv6
       exact hDiv6
     have hNumLt :
-        sq (m142_natF N2 : F) <
-          m142_natF N2 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k)) :=
+        sq (natF N2 : F) <
+          natF N2 * finSum N2 (fun k => sq ((m142_cwWeight N2 : Fin N2 → F) k)) :=
       mul_lt_mul_of_pos_left hSumGt hN2Pos
     rw [div_eq_mul_inv, div_eq_mul_inv]
     exact mul_lt_mul_of_pos_right hNumLt (inv_pos hfC_pos)
@@ -14282,13 +13313,13 @@ theorem m142_lagrange_cauchy_schwarz_weighted_harmonic_identity
           (sq C_tot * (sq (a k) / C k) - (2 * (C_tot * A_tot)) * a k) + C k * sq A_tot := by
     intro k
     have hCkNe : C k ≠ 0 := ne_of_gt (hC k)
-    rw [m142_sq_sub_expand (a k * C_tot) (C k * A_tot)]
-    rw [m142_add_div, m142_sub_div]
+    rw [_root_.AxiomaticCircuits.shared_917_sq_sub_expand (a k * C_tot) (C k * A_tot)]
+    rw [_root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div, _root_.AxiomaticCircuits.shared_565_p09_sub_div]
     have hT1 : sq (a k * C_tot) / C k = sq C_tot * (sq (a k) / C k) := by
-      rw [m142_sq_mul, mul_comm (sq (a k)) (sq C_tot), ← m142_mul_div_assoc]
+      rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul, mul_comm (sq (a k)) (sq C_tot), ← _root_.AxiomaticCircuits.ord_mul_div_assoc]
     have hT2 : (2 * ((a k * C_tot) * (C k * A_tot))) / C k =
         (2 * (C_tot * A_tot)) * a k := by
-      apply m142_div_eq_of_mul_eq hCkNe
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hCkNe
       have hInner : ((C_tot * A_tot) * a k) * C k = (a k * C_tot) * (C k * A_tot) := by
         calc
           ((C_tot * A_tot) * a k) * C k
@@ -14304,11 +13335,11 @@ theorem m142_lagrange_cauchy_schwarz_weighted_harmonic_identity
               mul_assoc 2 ((C_tot * A_tot) * a k) (C k)
         _ = 2 * ((a k * C_tot) * (C k * A_tot)) := by rw [hInner]
     have hT3 : sq (C k * A_tot) / C k = C k * sq A_tot := by
-      apply m142_div_eq_of_mul_eq hCkNe
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hCkNe
       calc
         C k * (C k * sq A_tot)
           = sq (C k) * sq A_tot := (mul_assoc (C k) (C k) (sq A_tot)).symm
-        _ = sq (C k * A_tot) := (m142_sq_mul (C k) A_tot).symm
+        _ = sq (C k * A_tot) := (_root_.AxiomaticCircuits.shared_119_p01_sq_mul (C k) A_tot).symm
     rw [hT1, hT2, hT3]
 
   have hSum :
@@ -14326,7 +13357,7 @@ theorem m142_lagrange_cauchy_schwarz_weighted_harmonic_identity
       _ = (sq C_tot * finSum n (fun k => sq (a k) / C k) -
             (2 * (C_tot * A_tot)) * A_tot) + C_tot * sq A_tot := by
             rw [← mul_finSum n (sq C_tot) _, ← mul_finSum n (2 * (C_tot * A_tot)) a,
-                m142_finSum_mul_right n C (sq A_tot)]
+                _root_.AxiomaticCircuits.m69_finSum_mul_right n C (sq A_tot)]
       _ = sq C_tot * finSum n (fun k => sq (a k) / C k) - C_tot * sq A_tot := by
             have hTwo : (2 * (C_tot * A_tot)) * A_tot = C_tot * sq A_tot + C_tot * sq A_tot := by
               dsimp only [sq]
@@ -14338,7 +13369,7 @@ theorem m142_lagrange_cauchy_schwarz_weighted_harmonic_identity
                 neg_add_cancel, add_zero, ← sub_eq_add_neg]
 
   have hNonneg : (0 : F) ≤ finSum n (fun k => sq (a k * C_tot - C k * A_tot) / C k) :=
-    finSum_nonneg n _ (fun k => m142_div_nonneg (sq_nonneg _) (hC k))
+    finSum_nonneg n _ (fun k => _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg _) (hC k))
 
   exact ⟨hSum.symm, hNonneg⟩
 
@@ -14372,20 +13403,20 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
     (hBudget_cw : finSum 3 C_cw = C_tot) :
     let A_tot := finSum (m + 1) a
     let C_cw_opt := m142_vec3
-      ((m142_natF 1 * C_tot) / m142_natF 6)
-      ((m142_natF 2 * C_tot) / m142_natF 6)
-      ((m142_natF 3 * C_tot) / m142_natF 6)
+      ((natF 1 * C_tot) / natF 6)
+      ((natF 2 * C_tot) / natF 6)
+      ((natF 3 * C_tot) / natF 6)
     sq A_tot / (f_sw * C_tot) ≤ m142_rSSL f_sw a C ∧
     (m142_rSSL f_sw a C = sq A_tot / (f_sw * C_tot) ↔
       ∀ k : Fin (m + 1), C k / C_tot = a k / A_tot) ∧
     m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt =
-      m142_natF 36 / (f_sw * C_tot) ∧
+      natF 36 / (f_sw * C_tot) ∧
     m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) /
       m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt =
-      m142_natF 7 / m142_natF 6 ∧
-    m142_natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
+      natF 7 / natF 6 ∧
+    natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
       m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt ∧
-    m142_natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) ≤
+    natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) ≤
       m142_rSSL f_sw (m142_cwWeight 3) C_cw := by
   let n := m + 1
   let A_tot := finSum n a
@@ -14442,7 +13473,7 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
   have hBound : sq A_tot / (f_sw * C_tot) ≤ m142_rSSL f_sw a C := by
     apply hyst_sub_nonneg_iff.mp
     rw [hDiffR]
-    exact m142_div_nonneg hResNonneg (OrderedField.mul_pos hf hSqCPos)
+    exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg hResNonneg (OrderedField.mul_pos hf hSqCPos)
 
   have hIff :
       m142_rSSL f_sw a C = sq A_tot / (f_sw * C_tot) ↔
@@ -14467,7 +13498,7 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
               div_pos (sq_pos_of_ne_zero hne) (hC k0)
             have hSumPos : (0 : F) < Res :=
               finSum_pos_of_pos_at n _
-                (fun k => m142_div_nonneg (sq_nonneg _) (hC k)) k0 hTermPos
+                (fun k => _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg _) (hC k)) k0 hTermPos
             rw [hResZero] at hSumPos
             exact False.elim (OrderedField.lt_irrefl 0 hSumPos)
         | inr hrest =>
@@ -14478,12 +13509,12 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
                   div_pos (sq_pos_of_ne_zero (ne_of_gt hgt)) (hC k0)
                 have hSumPos : (0 : F) < Res :=
                   finSum_pos_of_pos_at n _
-                    (fun k => m142_div_nonneg (sq_nonneg _) (hC k)) k0 hTermPos
+                    (fun k => _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg _) (hC k)) k0 hTermPos
                 rw [hResZero] at hSumPos
                 exact False.elim (OrderedField.lt_irrefl 0 hSumPos)
       have hCrossEq : C k0 * A_tot = a k0 * C_tot :=
         (sub_eq_zero_iff.mp hCrossZero).symm
-      apply m142_div_eq_of_mul_eq hCtotNe
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hCtotNe
       apply eq_of_mul_right_cancel hAtotNe
       calc
         (C_tot * (a k0 / A_tot)) * A_tot
@@ -14514,24 +13545,24 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
       rw [hDiffR, hResZero, div_eq_mul_inv, zero_mul]
 
   let C_cw_opt := m142_vec3
-    ((m142_natF 1 * C_tot) / m142_natF 6)
-    ((m142_natF 2 * C_tot) / m142_natF 6)
-    ((m142_natF 3 * C_tot) / m142_natF 6)
-  have h6Pos : (0 : F) < m142_natF 6 := m142_natF_succ_pos 5
-  have h6Ne : (m142_natF 6 : F) ≠ 0 := ne_of_gt h6Pos
-  have h36Pos : (0 : F) < m142_natF 36 := m142_natF_succ_pos 35
-  have h36Ne : (m142_natF 36 : F) ≠ 0 := ne_of_gt h36Pos
+    ((natF 1 * C_tot) / natF 6)
+    ((natF 2 * C_tot) / natF 6)
+    ((natF 3 * C_tot) / natF 6)
+  have h6Pos : (0 : F) < natF 6 := m136_natF_succ_pos 5
+  have h6Ne : (natF 6 : F) ≠ 0 := ne_of_gt h6Pos
+  have h36Pos : (0 : F) < natF 36 := m136_natF_succ_pos 35
+  have h36Ne : (natF 36 : F) ≠ 0 := ne_of_gt h36Pos
 
-  have hCwId3 : finSum 3 (m142_cwWeight 3 : Fin 3 → F) = m142_natF 6 := by
+  have hCwId3 : finSum 3 (m142_cwWeight 3 : Fin 3 → F) = natF 6 := by
     rw [m142_finSum_cw_id 3]
     exact rfl
 
   have hCwOptBudget : finSum 3 C_cw_opt = C_tot := by
     dsimp only [C_cw_opt]
-    rw [m142_finSum_vec3, ← m142_add_div, ← m142_add_div,
-        ← add_mul, ← add_mul, ← m142_natF_add 1 2, ← m142_natF_add 3 3]
-    have h6eq : (m142_natF (3 + 3) : F) = m142_natF 6 := rfl
-    rw [h6eq, mul_comm (m142_natF 6) C_tot, mul_div_cancel_right C_tot h6Ne]
+    rw [m142_finSum_vec3, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div,
+        ← add_mul, ← add_mul, ← m136_natF_add 1 2, ← m136_natF_add 3 3]
+    have h6eq : (natF (3 + 3) : F) = natF 6 := rfl
+    rw [h6eq, mul_comm (natF 6) C_tot, mul_div_cancel_right C_tot h6Ne]
 
   have hCwOptPos : ∀ k : Fin 3, (0 : F) < C_cw_opt k := by
     intro k
@@ -14544,18 +13575,18 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
             | inr heq0 =>
                 have hk0 : k = castSuccFin (castSuccFin (lastFin 0)) := fin_eq_of_val_eq heq0
                 rw [hk0]
-                exact div_pos (OrderedField.mul_pos (m142_natF_succ_pos 0) hCtotPos) h6Pos
+                exact div_pos (OrderedField.mul_pos (m136_natF_succ_pos 0) hCtotPos) h6Pos
         | inr heq1 =>
             have hk1 : k = castSuccFin (lastFin 1) := fin_eq_of_val_eq heq1
             rw [hk1]
-            exact div_pos (OrderedField.mul_pos (m142_natF_succ_pos 1) hCtotPos) h6Pos
+            exact div_pos (OrderedField.mul_pos (m136_natF_succ_pos 1) hCtotPos) h6Pos
     | inr heq2 =>
         have hk2 : k = lastFin 2 := fin_eq_of_val_eq heq2
         rw [hk2]
-        exact div_pos (OrderedField.mul_pos (m142_natF_succ_pos 2) hCtotPos) h6Pos
+        exact div_pos (OrderedField.mul_pos (m136_natF_succ_pos 2) hCtotPos) h6Pos
 
   have hCwOptEval :
-      m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt = m142_natF 36 / (f_sw * C_tot) := by
+      m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt = natF 36 / (f_sw * C_tot) := by
     have hLag3 := m142_lagrange_cauchy_schwarz_weighted_harmonic_identity
       (m142_cwWeight 3) C_cw_opt hCwOptPos
     have hRes3Zero :
@@ -14565,12 +13596,12 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
       rw [hCwOptBudget, hCwId3]
       calc
         finSum 3 (fun k =>
-            sq ((m142_cwWeight 3 : Fin 3 → F) k * C_tot - C_cw_opt k * m142_natF 6) / C_cw_opt k)
+            sq ((m142_cwWeight 3 : Fin 3 → F) k * C_tot - C_cw_opt k * natF 6) / C_cw_opt k)
           = finSum 3 (fun _ => (0 : F)) := by
               apply finSum_congr
               intro k
               have hkMatch :
-                  C_cw_opt k * m142_natF 6 = (m142_cwWeight 3 : Fin 3 → F) k * C_tot := by
+                  C_cw_opt k * natF 6 = (m142_cwWeight 3 : Fin 3 → F) k * C_tot := by
                 cases lt_or_eq_of_lt_succ k.isLt with
                 | inl hlt2 =>
                     cases lt_or_eq_of_lt_succ hlt2 with
@@ -14581,22 +13612,22 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
                             have hk0 : k = castSuccFin (castSuccFin (lastFin 0)) :=
                               fin_eq_of_val_eq heq0
                             rw [hk0]
-                            exact div_mul_cancel (m142_natF 1 * C_tot) h6Ne
+                            exact div_mul_cancel (natF 1 * C_tot) h6Ne
                     | inr heq1 =>
                         have hk1 : k = castSuccFin (lastFin 1) := fin_eq_of_val_eq heq1
                         rw [hk1]
-                        exact div_mul_cancel (m142_natF 2 * C_tot) h6Ne
+                        exact div_mul_cancel (natF 2 * C_tot) h6Ne
                 | inr heq2 =>
                     have hk2 : k = lastFin 2 := fin_eq_of_val_eq heq2
                     rw [hk2]
-                    exact div_mul_cancel (m142_natF 3 * C_tot) h6Ne
+                    exact div_mul_cancel (natF 3 * C_tot) h6Ne
               rw [hkMatch, sub_self]
               dsimp only [sq]
               rw [mul_zero, div_eq_mul_inv, zero_mul]
         _ = 0 := finSum_zero 3
     have hEqSum :
         sq C_tot * finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k) / C_cw_opt k) =
-          C_tot * sq (m142_natF 6 : F) := by
+          C_tot * sq (natF 6 : F) := by
       apply sub_eq_zero_iff.mp
       have h1 := hLag3.1
       rw [hRes3Zero] at h1
@@ -14604,20 +13635,20 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
       exact h1
     have hSumVal :
         finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k) / C_cw_opt k) =
-          m142_natF 36 / C_tot := by
+          natF 36 / C_tot := by
       apply (eq_div_iff_mul_eq hCtotNe).mpr
       apply eq_of_mul_right_cancel hCtotNe
-      have h36 : sq (m142_natF 6 : F) = m142_natF 36 := by
+      have h36 : sq (natF 6 : F) = natF 36 := by
         dsimp only [sq]
-        rw [← m142_natF_mul 6 6]
+        rw [← m136_natF_mul 6 6]
       calc
         (C_tot * finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k) / C_cw_opt k)) * C_tot
           = sq C_tot * finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k) / C_cw_opt k) := by
               dsimp only [sq]
               rw [mul_comm _ C_tot, ← mul_assoc]
-        _ = m142_natF 36 * C_tot := by rw [hEqSum, h36, mul_comm]
+        _ = natF 36 * C_tot := by rw [hEqSum, h36, mul_comm]
     dsimp only [m142_rSSL]
-    rw [hSumVal, m142_div_mul_div 1 (m142_natF 36) hfNe hCtotNe, one_mul]
+    rw [hSumVal, _root_.AxiomaticCircuits.shared_805_div_mul_div 1 (natF 36) hfNe hCtotNe, one_mul]
 
   have hThm8 := m142_cubic_cw_vs_linear_dickson_ssl_impedance_dominance (F := F) 0 hf hCtotPos hCtotPos
   have hCwUnif3 := hThm8.2.2.1
@@ -14626,39 +13657,39 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
   have hSpeedup76 :
       m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) /
         m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt =
-        m142_natF 7 / m142_natF 6 := by
-    rw [hCwUnif3, hCwOptEval, m142_div_same_den (m142_natF 42) h36Ne hfC_ne]
-    apply m142_div_eq_of_mul_eq h36Ne
+        natF 7 / natF 6 := by
+    rw [hCwUnif3, hCwOptEval, m139_div_same_denom (natF 42) h36Ne hfC_ne]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h36Ne
     apply eq_of_mul_right_cancel h6Ne
     calc
-      (m142_natF 36 * (m142_natF 7 / m142_natF 6)) * m142_natF 6
-        = m142_natF 36 * ((m142_natF 7 / m142_natF 6) * m142_natF 6) := by rw [mul_assoc]
-      _ = m142_natF 36 * m142_natF 7 := by rw [div_mul_cancel _ h6Ne]
-      _ = m142_natF 42 * m142_natF 6 := by
-            rw [← m142_natF_mul 36 7, ← m142_natF_mul 42 6]
+      (natF 36 * (natF 7 / natF 6)) * natF 6
+        = natF 36 * ((natF 7 / natF 6) * natF 6) := by rw [mul_assoc]
+      _ = natF 36 * natF 7 := by rw [div_mul_cancel _ h6Ne]
+      _ = natF 42 * natF 6 := by
+            rw [← m136_natF_mul 36 7, ← m136_natF_mul 42 6]
 
   have hFloor4xEq :
-      m142_natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
+      natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
         m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt := by
-    rw [hDickUnif3, hCwOptEval, m142_mul_div_assoc, ← m142_natF_mul 4 9]
+    rw [hDickUnif3, hCwOptEval, _root_.AxiomaticCircuits.ord_mul_div_assoc, ← m136_natF_mul 4 9]
 
   have hLagArb := m142_lagrange_cauchy_schwarz_weighted_harmonic_identity
     (m142_cwWeight 3) C_cw hC_cw
   have hFloor4xAny :
-      m142_natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) ≤
+      natF 4 * m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) ≤
         m142_rSSL f_sw (m142_cwWeight 3) C_cw := by
     rw [hFloor4xEq, hCwOptEval]
     apply hyst_sub_nonneg_iff.mp
     dsimp only [m142_rSSL]
     have hIdArb := hLagArb.1
     rw [hBudget_cw, hCwId3] at hIdArb
-    have h36 : sq (m142_natF 6 : F) = m142_natF 36 := by
+    have h36 : sq (natF 6 : F) = natF 36 := by
       dsimp only [sq]
-      rw [← m142_natF_mul 6 6]
+      rw [← m136_natF_mul 6 6]
     rw [h36] at hIdArb
     have hDiffArb :
         (1 / f_sw) * finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k) / C_cw k) -
-          m142_natF 36 / (f_sw * C_tot) =
+          natF 36 / (f_sw * C_tot) =
           finSum 3 (fun k =>
             sq ((m142_cwWeight 3 : Fin 3 → F) k * finSum 3 C_cw -
                 C_cw k * finSum 3 (m142_cwWeight 3 : Fin 3 → F)) /
@@ -14672,16 +13703,16 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
             sq C_tot * finSum 3 (fun k => sq ((m142_cwWeight 3 : Fin 3 → F) k) / C_cw k) := by
         rw [mul_mul_mul_comm, mul_div_cancel_left 1 hfNe, one_mul]
       have hA2 :
-          (f_sw * sq C_tot) * (m142_natF 36 / (f_sw * C_tot)) = C_tot * m142_natF 36 := by
+          (f_sw * sq C_tot) * (natF 36 / (f_sw * C_tot)) = C_tot * natF 36 := by
         dsimp only [sq]
         calc
-          (f_sw * (C_tot * C_tot)) * (m142_natF 36 / (f_sw * C_tot))
-            = C_tot * ((f_sw * C_tot) * (m142_natF 36 / (f_sw * C_tot))) := by
+          (f_sw * (C_tot * C_tot)) * (natF 36 / (f_sw * C_tot))
+            = C_tot * ((f_sw * C_tot) * (natF 36 / (f_sw * C_tot))) := by
                 rw [← mul_assoc f_sw C_tot C_tot, mul_comm (f_sw * C_tot) C_tot, mul_assoc]
-          _ = C_tot * m142_natF 36 := by rw [mul_div_cancel_left _ hfC_ne]
+          _ = C_tot * natF 36 := by rw [mul_div_cancel_left _ hfC_ne]
       rw [hA1, hA2]
     rw [hDiffArb]
-    exact m142_div_nonneg hLagArb.2 (OrderedField.mul_pos hf hSqCPos)
+    exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg hLagArb.2 (OrderedField.mul_pos hf hSqCPos)
 
   exact ⟨hBound, hIff, hCwOptEval, hSpeedup76, hFloor4xEq, hFloor4xAny⟩
 
@@ -14691,75 +13722,70 @@ theorem m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
 
 private theorem m142_bernoulli_powF {F : Type u} [OrderedField F]
     {z : F} (hz : (0 : F) < z) :
-    ∀ (K : Nat), 1 + m142_natF K * z ≤ m142_powF (1 + z) K
+    ∀ (K : Nat), 1 + natF K * z ≤ powF (1 + z) K
   | 0 => by
-      dsimp only [m142_natF, m142_powF]
+      dsimp only [natF, powF]
       rw [zero_mul, add_zero]
       exact le_refl 1
   | Nat.succ k => by
-      dsimp only [m142_powF]
+      dsimp only [powF]
       have h1pz_pos : (0 : F) < 1 + z := add_pos OrderedField.zero_lt_one hz
       have hStep1 :
-          (1 + z) * (1 + m142_natF k * z) ≤ (1 + z) * m142_powF (1 + z) k :=
-        m142_mul_le_mul_of_nonneg_left (m142_bernoulli_powF hz k) (le_of_lt h1pz_pos)
+          (1 + z) * (1 + natF k * z) ≤ (1 + z) * powF (1 + z) k :=
+        _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left (m142_bernoulli_powF hz k) (le_of_lt h1pz_pos)
       have hStep2 :
-          1 + m142_natF (Nat.succ k) * z ≤ (1 + z) * (1 + m142_natF k * z) := by
+          1 + natF (Nat.succ k) * z ≤ (1 + z) * (1 + natF k * z) := by
         have hexp :
-            (1 + z) * (1 + m142_natF k * z) =
-              (1 + m142_natF (Nat.succ k) * z) + m142_natF k * sq z := by
-          dsimp only [m142_natF, sq]
-          rw [mul_add (1 + z) 1 (m142_natF k * z), mul_one (1 + z),
-              add_mul 1 z (m142_natF k * z), one_mul, add_mul (m142_natF k) 1 z, one_mul]
-          rw [mul_comm z (m142_natF k * z), mul_assoc (m142_natF k) z z]
-          rw [add_assoc 1 z (m142_natF k * z + m142_natF k * (z * z))]
-          rw [← add_assoc z (m142_natF k * z) (m142_natF k * (z * z))]
-          rw [add_comm z (m142_natF k * z)]
-          rw [← add_assoc 1 (m142_natF k * z + z) (m142_natF k * (z * z))]
+            (1 + z) * (1 + natF k * z) =
+              (1 + natF (Nat.succ k) * z) + natF k * sq z := by
+          dsimp only [natF, sq]
+          rw [mul_add (1 + z) 1 (natF k * z), mul_one (1 + z),
+              add_mul 1 z (natF k * z), one_mul, add_mul (natF k) 1 z, one_mul]
+          rw [mul_comm z (natF k * z), mul_assoc (natF k) z z]
+          rw [add_assoc 1 z (natF k * z + natF k * (z * z))]
+          rw [← add_assoc z (natF k * z) (natF k * (z * z))]
+          rw [add_comm z (natF k * z)]
+          rw [← add_assoc 1 (natF k * z + z) (natF k * (z * z))]
         apply hyst_sub_nonneg_iff.mp
-        rw [hexp, add_comm (1 + m142_natF (Nat.succ k) * z) _, add_sub_cancel]
-        have hk_nn : (0 : F) ≤ m142_natF k := by
+        rw [hexp, add_comm (1 + natF (Nat.succ k) * z) _, add_sub_cancel]
+        have hk_nn : (0 : F) ≤ natF k := by
           cases k with
           | zero => exact le_refl 0
-          | succ j => exact le_of_lt (m142_natF_succ_pos j)
+          | succ j => exact le_of_lt (m136_natF_succ_pos j)
         exact mul_nonneg hk_nn (sq_nonneg z)
       exact hyst_le_trans hStep2 hStep1
 
-private theorem m142_powF_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) :
-    ∀ (K : Nat), (0 : F) < m142_powF x K
-  | 0 => OrderedField.zero_lt_one
-  | Nat.succ k => OrderedField.mul_pos hx (m142_powF_pos hx k)
 
 private theorem m142_powF_inv {F : Type u} [OrderedField F]
     {x : F} (hx : x ≠ 0) :
-    ∀ (K : Nat), m142_powF (1 / x) K = 1 / m142_powF x K
+    ∀ (K : Nat), powF (1 / x) K = 1 / powF x K
   | 0 => by
-      dsimp only [m142_powF]
+      dsimp only [powF]
       apply Eq.symm
-      apply m142_div_eq_of_mul_eq (ne_of_gt OrderedField.zero_lt_one)
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (ne_of_gt OrderedField.zero_lt_one)
       exact mul_one 1
   | Nat.succ k => by
-      dsimp only [m142_powF]
+      dsimp only [powF]
       rw [m142_powF_inv hx k]
-      have hpkNe : m142_powF x k ≠ 0 := by
+      have hpkNe : powF x k ≠ 0 := by
         induction k with
         | zero => exact ne_of_gt OrderedField.zero_lt_one
         | succ j ih => exact mul_ne_zero hx ih
-      rw [m142_div_mul_div 1 1 hx hpkNe, mul_one]
+      rw [_root_.AxiomaticCircuits.shared_805_div_mul_div 1 1 hx hpkNe, mul_one]
 
 private theorem m142_powF_strict_mono_succ {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hab : a < b) :
-    ∀ (m : Nat), m142_powF a (m + 1) < m142_powF b (m + 1)
+    ∀ (m : Nat), powF a (m + 1) < powF b (m + 1)
   | 0 => by
-      dsimp only [m142_powF]
+      dsimp only [powF]
       rw [mul_one, mul_one]
       exact hab
   | Nat.succ k => by
       have hb : (0 : F) < b := OrderedField.lt_trans ha hab
       have hih := m142_powF_strict_mono_succ ha hab k
-      show a * m142_powF a (k + 1) < b * m142_powF b (k + 1)
+      show a * powF a (k + 1) < b * powF b (k + 1)
       exact OrderedField.lt_trans
-        (mul_lt_mul_of_pos_right hab (m142_powF_pos ha (k + 1)))
+        (mul_lt_mul_of_pos_right hab (m136_powF_pos ha (k + 1)))
         (mul_lt_mul_of_pos_left hih hb)
 
 private theorem m142_cayley_prod_le {F : Type u} [OrderedField F]
@@ -14777,7 +13803,7 @@ private theorem m142_cayley_prod_le {F : Type u} [OrderedField F]
       apply hyst_sub_nonneg_iff.mp
       rw [add_sub_cancel]
       exact ha
-    exact sub_pos_of_lt (m142_lt_of_le_of_lt hb_le_ab hab1)
+    exact sub_pos_of_lt (_root_.AxiomaticCircuits.ord_lt_of_le_of_lt hb_le_ab hab1)
   let s := a + b
   let p := a * b
   have hPolyDiff :
@@ -14814,7 +13840,7 @@ private theorem m142_cayley_prod_le {F : Type u} [OrderedField F]
   have hDen1 : (0 : F) < (1 - a) * (1 - b) := OrderedField.mul_pos h1a_pos h1b_pos
   have hDenTot : (0 : F) < ((1 - a) * (1 - b)) * (1 - s) :=
     OrderedField.mul_pos hDen1 h1ab_pos
-  rw [m142_div_mul_div (1 + a) (1 + b) (ne_of_gt h1a_pos) (ne_of_gt h1b_pos)]
+  rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (1 + a) (1 + b) (ne_of_gt h1a_pos) (ne_of_gt h1b_pos)]
   apply hyst_sub_nonneg_iff.mp
   have hFracSub :
       (1 + s) / (1 - s) - ((1 + a) * (1 + b)) / ((1 - a) * (1 - b)) =
@@ -14841,50 +13867,50 @@ private theorem m142_cayley_prod_le {F : Type u} [OrderedField F]
               rw [mul_div_cancel_left _ (ne_of_gt hDen1), mul_comm]
     rw [hF1, hF2]
   rw [hFracSub]
-  exact m142_div_nonneg hNumNonneg hDenTot
+  exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg hNumNonneg hDenTot
 
 private theorem m142_cayley_powF_le {F : Type u} [OrderedField F]
     {y : F} (hy : (0 : F) < y) :
     ∀ (k : Nat),
-      m142_natF k * y < 1 →
-      m142_powF ((1 + y) / (1 - y)) k ≤ (1 + m142_natF k * y) / (1 - m142_natF k * y)
+      natF k * y < 1 →
+      powF ((1 + y) / (1 - y)) k ≤ (1 + natF k * y) / (1 - natF k * y)
   | 0, _ => by
-      dsimp only [m142_powF, m142_natF]
+      dsimp only [powF, natF]
       rw [zero_mul, add_zero, sub_zero]
       have h11 : (1 : F) / 1 = 1 :=
-        m142_div_eq_of_mul_eq (ne_of_gt OrderedField.zero_lt_one) (mul_one 1)
+        _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (ne_of_gt OrderedField.zero_lt_one) (mul_one 1)
       rw [h11]
       exact le_refl 1
   | Nat.succ j, hlt => by
-      dsimp only [m142_powF]
-      have hj_nn : (0 : F) ≤ m142_natF j := by
+      dsimp only [powF]
+      have hj_nn : (0 : F) ≤ natF j := by
         cases j with
         | zero => exact le_refl 0
-        | succ r => exact le_of_lt (m142_natF_succ_pos r)
-      have hSplit : m142_natF (Nat.succ j) * y = m142_natF j * y + y := by
-        show (m142_natF j + 1) * y = m142_natF j * y + y
+        | succ r => exact le_of_lt (m136_natF_succ_pos r)
+      have hSplit : natF (Nat.succ j) * y = natF j * y + y := by
+        show (natF j + 1) * y = natF j * y + y
         rw [add_mul, one_mul]
       rw [hSplit] at hlt
-      have hj_lt1 : m142_natF j * y < 1 := by
-        have hlt_step : m142_natF j * y < m142_natF j * y + y := by
-          have h := OrderedField.add_lt_add_left hy (m142_natF j * y)
+      have hj_lt1 : natF j * y < 1 := by
+        have hlt_step : natF j * y < natF j * y + y := by
+          have h := OrderedField.add_lt_add_left hy (natF j * y)
           rw [add_zero] at h
           exact h
         exact OrderedField.lt_trans hlt_step hlt
       have hy_lt1 : y < 1 := by
-        have hle_step : y ≤ m142_natF j * y + y := by
+        have hle_step : y ≤ natF j * y + y := by
           apply hyst_sub_nonneg_iff.mp
           rw [add_sub_cancel]
           exact mul_nonneg hj_nn (le_of_lt hy)
-        exact m142_lt_of_le_of_lt hle_step hlt
+        exact _root_.AxiomaticCircuits.ord_lt_of_le_of_lt hle_step hlt
       have hBasePos : (0 : F) < (1 + y) / (1 - y) :=
         div_pos (add_pos OrderedField.zero_lt_one hy) (sub_pos_of_lt hy_lt1)
       have hIH := m142_cayley_powF_le hy j hj_lt1
       have hMul :
-          ((1 + y) / (1 - y)) * m142_powF ((1 + y) / (1 - y)) j ≤
-            ((1 + m142_natF j * y) / (1 - m142_natF j * y)) * ((1 + y) / (1 - y)) := by
-        have hm := m142_mul_le_mul_of_nonneg_left hIH (le_of_lt hBasePos)
-        rw [mul_comm ((1 + m142_natF j * y) / (1 - m142_natF j * y)) ((1 + y) / (1 - y))]
+          ((1 + y) / (1 - y)) * powF ((1 + y) / (1 - y)) j ≤
+            ((1 + natF j * y) / (1 - natF j * y)) * ((1 + y) / (1 - y)) := by
+        have hm := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hIH (le_of_lt hBasePos)
+        rw [mul_comm ((1 + natF j * y) / (1 - natF j * y)) ((1 + y) / (1 - y))]
         exact hm
       have hStep := m142_cayley_prod_le (mul_nonneg hj_nn (le_of_lt hy)) hy hlt
       rw [hSplit]
@@ -14933,7 +13959,7 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
     intro j
     have hDjNe : D j ≠ 0 := ne_of_gt (hD j)
     have hTwoSq : 2 * (sq (i1 j) + sq (i2 j)) = sq (i1 j + i2 j) + sq (i1 j - i2 j) := by
-      have hL11 := m142_lagrange_two_squares (1 : F) 1 (i1 j) (i2 j)
+      have hL11 := _root_.AxiomaticCircuits.shared_545_lagrange_two_squares (1 : F) 1 (i1 j) (i2 j)
       show (1 + 1) * (sq (i1 j) + sq (i2 j)) = sq (i1 j + i2 j) + sq (i1 j - i2 j)
       rw [one_mul, one_mul, one_mul, one_mul, one_mul, one_mul] at hL11
       exact hL11
@@ -14952,7 +13978,7 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
           (D j / 2) * (Ron j * (sq (i1 j) + sq (i2 j))) =
             ((D j * Ron j) * (2 * (sq (i1 j) + sq (i2 j)))) / 4 := by
         apply Eq.symm
-        apply m142_div_eq_of_mul_eq four_ne_zero
+        apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq four_ne_zero
         have h4 : (4 : F) = 2 * 2 := by
           show (1 + 1) + (1 + 1) = (1 + 1) * (1 + 1)
           rw [mul_add, mul_one]
@@ -14966,11 +13992,11 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
                     ← mul_assoc 2 (Ron j) _, mul_comm 2 (Ron j), mul_assoc (Ron j) 2 _]
           _ = (D j * Ron j) * (2 * (sq (i1 j) + sq (i2 j))) :=
                 (mul_assoc (D j) (Ron j) _).symm
-      rw [hFirst, hTwoSq, mul_add (D j * Ron j), m142_add_div]
+      rw [hFirst, hTwoSq, mul_add (D j * Ron j), _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div]
       have hMeanTerm :
           ((D j * Ron j) * sq (i1 j + i2 j)) / 4 =
             sq I_out * ((sq (b j) * Ron j) / D j) := by
-        rw [hSumI, m142_sq_div _ hDjNe, m142_sq_mul 2 (b j * I_out), m142_sq_mul (b j) I_out]
+        rw [hSumI, _root_.AxiomaticCircuits.shared_130_sq_div _ hDjNe, _root_.AxiomaticCircuits.shared_119_p01_sq_mul 2 (b j * I_out), _root_.AxiomaticCircuits.shared_119_p01_sq_mul (b j) I_out]
         let Q : F := sq (b j) * sq I_out
         change ((D j * Ron j) * ((sq (2 : F) * Q) / sq (D j))) / 4 =
           sq I_out * ((sq (b j) * Ron j) / D j)
@@ -14980,7 +14006,7 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
           rw [mul_add, mul_one]
         have hSqD : sq (D j) = D j * D j := rfl
         rw [hSq2]
-        apply m142_div_eq_of_mul_eq four_ne_zero
+        apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq four_ne_zero
         apply eq_of_mul_right_cancel hDjNe
         calc
           (4 * (sq I_out * ((sq (b j) * Ron j) / D j))) * D j
@@ -15012,28 +14038,28 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
                   _ = ((D j * Ron j) * W) * D j := mul_comm (D j) ((D j * Ron j) * W)
       rw [hMeanTerm, add_comm, add_sub_cancel]
     rw [hDiffJ]
-    exact m142_div_nonneg
+    exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg
       (mul_nonneg (le_of_lt (OrderedField.mul_pos (hD j) (hRon j))) (sq_nonneg _))
       four_pos
 
   let K : Nat := k + 1
-  have hKPos : (0 : F) < m142_natF K := m142_natF_succ_pos k
-  have hKNe : (m142_natF K : F) ≠ 0 := ne_of_gt hKPos
+  have hKPos : (0 : F) < natF K := m136_natF_succ_pos k
+  have hKNe : (natF K : F) ≠ 0 := ne_of_gt hKPos
   let u : F := (2 * R_ssl) / R_fsl
   have huPos : (0 : F) < u := div_pos (OrderedField.mul_pos two_pos hRssl) hRfsl
-  let z : F := (2 * R_ssl) / (m142_natF K * R_fsl)
+  let z : F := (2 * R_ssl) / (natF K * R_fsl)
   have hzPos : (0 : F) < z :=
     div_pos (OrderedField.mul_pos two_pos hRssl) (OrderedField.mul_pos hKPos hRfsl)
-  have hKz : m142_natF K * z = u := by
+  have hKz : natF K * z = u := by
     dsimp only [z, u]
     apply (eq_div_iff_mul_eq (ne_of_gt hRfsl)).mpr
     calc
-      R_fsl * (m142_natF K * ((2 * R_ssl) / (m142_natF K * R_fsl)))
-        = (m142_natF K * R_fsl) * ((2 * R_ssl) / (m142_natF K * R_fsl)) := by
-            rw [← mul_assoc, mul_comm R_fsl (m142_natF K)]
+      R_fsl * (natF K * ((2 * R_ssl) / (natF K * R_fsl)))
+        = (natF K * R_fsl) * ((2 * R_ssl) / (natF K * R_fsl)) := by
+            rw [← mul_assoc, mul_comm R_fsl (natF K)]
       _ = 2 * R_ssl := mul_div_cancel_left _ (mul_ne_zero hKNe (ne_of_gt hRfsl))
 
-  let P : F := m142_powF (1 + z) K
+  let P : F := powF (1 + z) K
   have h1pzPos : (0 : F) < 1 + z := add_pos OrderedField.zero_lt_one hzPos
   have hP_ge : 1 + u ≤ P := by
     dsimp only [P]
@@ -15043,7 +14069,7 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
     have h := OrderedField.add_lt_add_left huPos 1
     rw [add_zero] at h
     exact h
-  have h1_lt_P : (1 : F) < P := m142_lt_of_lt_of_le h1_lt_1pu hP_ge
+  have h1_lt_P : (1 : F) < P := _root_.AxiomaticCircuits.ord_lt_of_lt_of_le h1_lt_1pu hP_ge
   have hPPos : (0 : F) < P := OrderedField.lt_trans OrderedField.zero_lt_one h1_lt_P
   have hPm1Pos : (0 : F) < P - 1 := sub_pos_of_lt h1_lt_P
 
@@ -15060,8 +14086,8 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
     have hDen : 1 - 1 / P = (P - 1) / P := by
       apply (eq_div_iff_mul_eq (ne_of_gt hPPos)).mpr
       rw [mul_sub, mul_one, mul_div_cancel_left 1 (ne_of_gt hPPos)]
-    rw [hNum, hDen, m142_div_same_den (P + 1) (ne_of_gt hPm1Pos) (ne_of_gt hPPos)]
-    apply m142_div_eq_of_mul_eq (ne_of_gt hPm1Pos)
+    rw [hNum, hDen, m139_div_same_denom (P + 1) (ne_of_gt hPm1Pos) (ne_of_gt hPPos)]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (ne_of_gt hPm1Pos)
     rw [mul_add, mul_one, mul_div_cancel_left 2 (ne_of_gt hPm1Pos)]
     show (P - 1) + (1 + 1) = P + 1
     rw [← add_assoc (P - 1) 1 1, sub_add_cancel]
@@ -15083,7 +14109,7 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
     apply hyst_add_le_add (le_refl R_ssl)
     have hu_le_Pm1 : u ≤ P - 1 := by
       apply hyst_sub_nonneg_iff.mp
-      have hSub : (P - 1) - u = P - (1 + u) := m142_sub_sub_eq_sub_add P 1 u
+      have hSub : (P - 1) - u = P - (1 + u) := _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add P 1 u
       rw [hSub]
       exact hyst_sub_nonneg_iff.mpr hP_ge
     have hInvLe : 2 / (P - 1) ≤ 2 / u := by
@@ -15098,14 +14124,14 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
           rw [mul_assoc, mul_div_cancel_left 2 (ne_of_gt hPm1Pos), mul_comm]
         rw [h1, h2, ← mul_sub 2 (P - 1) u]
       rw [hFrac]
-      exact m142_div_nonneg
+      exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg
         (mul_nonneg (le_of_lt two_pos) (hyst_sub_nonneg_iff.mpr hu_le_Pm1))
         (OrderedField.mul_pos huPos hPm1Pos)
-    have hMulR := m142_mul_le_mul_of_nonneg_left hInvLe (le_of_lt hRssl)
+    have hMulR := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hInvLe (le_of_lt hRssl)
     have hR2u : R_ssl * (2 / u) = R_fsl := by
       dsimp only [u]
-      rw [m142_div_div_flip 2 (ne_of_gt (OrderedField.mul_pos two_pos hRssl)) (ne_of_gt hRfsl)]
-      rw [m142_mul_div_assoc, mul_comm R_ssl (2 * R_fsl), mul_assoc 2 R_fsl R_ssl,
+      rw [_root_.AxiomaticCircuits.shared_937_div_div_eq_mul_div 2 (ne_of_gt (OrderedField.mul_pos two_pos hRssl)) (ne_of_gt hRfsl)]
+      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_comm R_ssl (2 * R_fsl), mul_assoc 2 R_fsl R_ssl,
           mul_comm R_fsl R_ssl, ← mul_assoc 2 R_ssl R_fsl, mul_comm (2 * R_ssl) R_fsl,
           mul_div_cancel_right R_fsl (ne_of_gt (OrderedField.mul_pos two_pos hRssl))]
     rw [hR2u] at hMulR
@@ -15121,39 +14147,39 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
                 rw [heq]
                 exact le_refl 2
             | inr hgt => exact le_of_lt hgt
-          have hm1 := m142_mul_le_mul_of_nonneg_right h2_le_u (le_of_lt hRfsl)
+          have hm1 := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right h2_le_u (le_of_lt hRfsl)
           dsimp only [u] at hm1
           rw [div_mul_cancel (2 * R_ssl) (ne_of_gt hRfsl)] at hm1
-          have hm2 := m142_mul_le_mul_of_nonneg_left hm1
+          have hm2 := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hm1
             (le_of_lt (inv_pos two_pos))
           rw [← mul_assoc (inv 2) 2 R_fsl, ← mul_assoc (inv 2) 2 R_ssl,
               inv_mul_cancel two_ne_zero, one_mul, one_mul] at hm2
           exact hm2
-        exact m142_lt_of_le_of_lt hRfsl_le_Rssl hGtRssl
+        exact _root_.AxiomaticCircuits.ord_lt_of_le_of_lt hRfsl_le_Rssl hGtRssl
     | inl hu_lt2 =>
         let y : F := z / 2
         have hyPos : (0 : F) < y := div_pos hzPos two_pos
         have h2y : 2 * y = z := mul_div_cancel_left z two_ne_zero
-        have hKy : m142_natF K * y = u / 2 := by
+        have hKy : natF K * y = u / 2 := by
           dsimp only [y]
-          rw [m142_mul_div_assoc, hKz]
-        have hKy_lt1 : m142_natF K * y < 1 := by
+          rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, hKz]
+        have hKy_lt1 : natF K * y < 1 := by
           rw [hKy]
           have h := mul_lt_mul_of_pos_right hu_lt2 (inv_pos two_pos)
           rw [← div_eq_mul_inv u 2, mul_inv_cancel two_ne_zero] at h
           exact h
         have hy_lt1 : y < 1 := by
-          have hk_nn : (0 : F) ≤ m142_natF k := by
+          have hk_nn : (0 : F) ≤ natF k := by
             cases k with
             | zero => exact le_refl 0
-            | succ r => exact le_of_lt (m142_natF_succ_pos r)
-          have hle : y ≤ m142_natF K * y := by
-            show y ≤ (m142_natF k + 1) * y
+            | succ r => exact le_of_lt (m136_natF_succ_pos r)
+          have hle : y ≤ natF K * y := by
+            show y ≤ (natF k + 1) * y
             rw [add_mul, one_mul]
             apply hyst_sub_nonneg_iff.mp
             rw [add_sub_cancel]
             exact mul_nonneg hk_nn (le_of_lt hyPos)
-          exact m142_lt_of_le_of_lt hle hKy_lt1
+          exact _root_.AxiomaticCircuits.ord_lt_of_le_of_lt hle hKy_lt1
         have h1myPos : (0 : F) < 1 - y := sub_pos_of_lt hy_lt1
         have hBaseLt : 1 + z < (1 + y) / (1 - y) := by
           rw [← h2y]
@@ -15177,12 +14203,12 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
           rw [mul_comm (1 - y) (1 + 2 * y), mul_assoc (1 + 2 * y) (1 - y) (inv (1 - y)),
               mul_inv_cancel (ne_of_gt h1myPos), mul_one, ← div_eq_mul_inv (1 + y) (1 - y)] at hDiv
           exact hDiv
-        have hPowLt : P < m142_powF ((1 + y) / (1 - y)) K :=
+        have hPowLt : P < powF ((1 + y) / (1 - y)) K :=
           m142_powF_strict_mono_succ h1pzPos hBaseLt k
         have hCay := m142_cayley_powF_le hyPos K hKy_lt1
         have hP_lt_frac : P < (1 + u / 2) / (1 - u / 2) := by
           rw [hKy] at hCay
-          exact m142_lt_of_lt_of_le hPowLt hCay
+          exact _root_.AxiomaticCircuits.ord_lt_of_lt_of_le hPowLt hCay
         have h1mu2Pos : (0 : F) < 1 - u / 2 := by
           rw [← hKy]
           exact sub_pos_of_lt hKy_lt1
@@ -15218,7 +14244,7 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
           have hL_simp :
               (2 * (P - 1)) * inv (u * (P - 1)) = 2 / u := by
             rw [← div_eq_mul_inv]
-            apply m142_div_eq_of_mul_eq (mul_ne_zero (ne_of_gt huPos) (ne_of_gt hPm1Pos))
+            apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero (ne_of_gt huPos) (ne_of_gt hPm1Pos))
             calc
               (u * (P - 1)) * (2 / u)
                 = (P - 1) * (u * (2 / u)) := by rw [mul_comm u (P - 1), mul_assoc]
@@ -15226,7 +14252,7 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
           have hR_simp :
               (((P - 1) + 2) * u) * inv (u * (P - 1)) = 1 + 2 / (P - 1) := by
             rw [← div_eq_mul_inv]
-            apply m142_div_eq_of_mul_eq (mul_ne_zero (ne_of_gt huPos) (ne_of_gt hPm1Pos))
+            apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero (ne_of_gt huPos) (ne_of_gt hPm1Pos))
             rw [mul_add, mul_one]
             have hSub2 : (u * (P - 1)) * (2 / (P - 1)) = 2 * u := by
               rw [mul_assoc, mul_div_cancel_left 2 (ne_of_gt hPm1Pos), mul_comm]
@@ -15239,8 +14265,8 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
         have hMulR := mul_lt_mul_of_pos_left h2div_gt hRssl
         have hR2u : R_ssl * (2 / u) = R_fsl := by
           dsimp only [u]
-          rw [m142_div_div_flip 2 (ne_of_gt (OrderedField.mul_pos two_pos hRssl)) (ne_of_gt hRfsl)]
-          rw [m142_mul_div_assoc, mul_comm R_ssl (2 * R_fsl), mul_assoc 2 R_fsl R_ssl,
+          rw [_root_.AxiomaticCircuits.shared_937_div_div_eq_mul_div 2 (ne_of_gt (OrderedField.mul_pos two_pos hRssl)) (ne_of_gt hRfsl)]
+          rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_comm R_ssl (2 * R_fsl), mul_assoc 2 R_fsl R_ssl,
               mul_comm R_fsl R_ssl, ← mul_assoc 2 R_ssl R_fsl, mul_comm (2 * R_ssl) R_fsl,
               mul_div_cancel_right R_fsl (ne_of_gt (OrderedField.mul_pos two_pos hRssl))]
         rw [hR2u] at hMulR
@@ -15250,13 +14276,13 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
     cases ha_pos with
     | intro idx0 ha0 =>
         exact finSum_pos_of_pos_at n _
-          (fun idx => m142_div_nonneg (sq_nonneg (a idx)) (hC idx))
+          (fun idx => _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg (a idx)) (hC idx))
           idx0
           (div_pos (sq_pos_of_ne_zero ha0) (hC idx0))
   have hCorner :
       m142_rSSL (finSum n (fun idx => sq (a idx) / C idx) / R_fsl) a C = R_fsl := by
     dsimp only [m142_rSSL]
-    rw [m142_div_div_flip 1 (ne_of_gt hSumPos) (ne_of_gt hRfsl), one_mul]
+    rw [_root_.AxiomaticCircuits.shared_937_div_div_eq_mul_div 1 (ne_of_gt hSumPos) (ne_of_gt hRfsl), one_mul]
     rw [div_mul_cancel R_fsl (ne_of_gt hSumPos)]
 
   exact ⟨hSwBound, hGtRssl, hGtRfsl, hLeSum, hCorner⟩
@@ -15277,81 +14303,81 @@ theorem m142_fsl_switch_resistance_limit_and_ssl_fsl_upper_bound
       `V_out = 47/5 V` (`9.40 V`), speedup `7 / 6` vs uniform CW and exact `4x` topological gap vs Dickson. -/
 theorem m142_rational_4x_charge_pump_master_witness
     {F : Type u} [OrderedField F] :
-    let V_in : F := m142_natF 5 / m142_natF 2
-    let I_out : F := m142_natF 1 / m142_natF 2
-    let f_sw : F := m142_natF 100
-    let C_tot : F := m142_natF 3 / m142_natF 10
+    let V_in : F := natF 5 / natF 2
+    let I_out : F := natF 1 / natF 2
+    let f_sw : F := natF 100
+    let C_tot : F := natF 3 / natF 10
     let C_cw_opt := m142_vec3
-      ((m142_natF 1 * C_tot) / m142_natF 6)
-      ((m142_natF 2 * C_tot) / m142_natF 6)
-      ((m142_natF 3 * C_tot) / m142_natF 6)
+      ((natF 1 * C_tot) / natF 6)
+      ((natF 2 * C_tot) / natF 6)
+      ((natF 3 * C_tot) / natF 6)
     let R_dick := m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot)
     let R_cw_unif := m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot)
     let R_cw_opt := m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt
-    m142_natF 4 * V_in = m142_natF 10 ∧
-    m142_natF 4 * I_out = m142_natF 2 ∧
-    R_dick = m142_natF 3 / m142_natF 10 ∧
-    R_cw_unif = m142_natF 7 / m142_natF 5 ∧
-    R_cw_opt = m142_natF 6 / m142_natF 5 ∧
-    m142_natF 4 * V_in - R_dick * I_out =
-      (m142_natF 10 * m142_natF 19 + m142_natF 7) / m142_natF 20 ∧
-    m142_natF 4 * V_in - R_cw_unif * I_out =
-      (m142_natF 10 * m142_natF 9 + m142_natF 3) / m142_natF 10 ∧
-    m142_natF 4 * V_in - R_cw_opt * I_out = m142_natF 47 / m142_natF 5 ∧
-    R_cw_unif / R_dick = m142_natF 14 / m142_natF 3 ∧
-    R_cw_unif / R_cw_opt = m142_natF 7 / m142_natF 6 ∧
-    m142_natF 4 * R_dick = R_cw_opt := by
-  let V_in : F := m142_natF 5 / m142_natF 2
-  let I_out : F := m142_natF 1 / m142_natF 2
-  let f_sw : F := m142_natF 100
-  let C_tot : F := m142_natF 3 / m142_natF 10
+    natF 4 * V_in = natF 10 ∧
+    natF 4 * I_out = natF 2 ∧
+    R_dick = natF 3 / natF 10 ∧
+    R_cw_unif = natF 7 / natF 5 ∧
+    R_cw_opt = natF 6 / natF 5 ∧
+    natF 4 * V_in - R_dick * I_out =
+      (natF 10 * natF 19 + natF 7) / natF 20 ∧
+    natF 4 * V_in - R_cw_unif * I_out =
+      (natF 10 * natF 9 + natF 3) / natF 10 ∧
+    natF 4 * V_in - R_cw_opt * I_out = natF 47 / natF 5 ∧
+    R_cw_unif / R_dick = natF 14 / natF 3 ∧
+    R_cw_unif / R_cw_opt = natF 7 / natF 6 ∧
+    natF 4 * R_dick = R_cw_opt := by
+  let V_in : F := natF 5 / natF 2
+  let I_out : F := natF 1 / natF 2
+  let f_sw : F := natF 100
+  let C_tot : F := natF 3 / natF 10
   let C_cw_opt := m142_vec3
-    ((m142_natF 1 * C_tot) / m142_natF 6)
-    ((m142_natF 2 * C_tot) / m142_natF 6)
-    ((m142_natF 3 * C_tot) / m142_natF 6)
+    ((natF 1 * C_tot) / natF 6)
+    ((natF 2 * C_tot) / natF 6)
+    ((natF 3 * C_tot) / natF 6)
 
-  have h2Pos : (0 : F) < m142_natF 2 := m142_natF_succ_pos 1
-  have h3Pos : (0 : F) < m142_natF 3 := m142_natF_succ_pos 2
-  have h5Pos : (0 : F) < m142_natF 5 := m142_natF_succ_pos 4
-  have h6Pos : (0 : F) < m142_natF 6 := m142_natF_succ_pos 5
-  have h10Pos : (0 : F) < m142_natF 10 := m142_natF_succ_pos 9
-  have h20Pos : (0 : F) < m142_natF 20 := m142_natF_succ_pos 19
-  have h30Pos : (0 : F) < m142_natF 30 := m142_natF_succ_pos 29
-  have h100Pos : (0 : F) < m142_natF 100 := m142_natF_succ_pos 99
-  have h2Ne : (m142_natF 2 : F) ≠ 0 := ne_of_gt h2Pos
-  have h5Ne : (m142_natF 5 : F) ≠ 0 := ne_of_gt h5Pos
-  have h6Ne : (m142_natF 6 : F) ≠ 0 := ne_of_gt h6Pos
-  have h10Ne : (m142_natF 10 : F) ≠ 0 := ne_of_gt h10Pos
-  have h20Ne : (m142_natF 20 : F) ≠ 0 := ne_of_gt h20Pos
-  have h30Ne : (m142_natF 30 : F) ≠ 0 := ne_of_gt h30Pos
+  have h2Pos : (0 : F) < natF 2 := m136_natF_succ_pos 1
+  have h3Pos : (0 : F) < natF 3 := m136_natF_succ_pos 2
+  have h5Pos : (0 : F) < natF 5 := m136_natF_succ_pos 4
+  have h6Pos : (0 : F) < natF 6 := m136_natF_succ_pos 5
+  have h10Pos : (0 : F) < natF 10 := m136_natF_succ_pos 9
+  have h20Pos : (0 : F) < natF 20 := m136_natF_succ_pos 19
+  have h30Pos : (0 : F) < natF 30 := m136_natF_succ_pos 29
+  have h100Pos : (0 : F) < natF 100 := m136_natF_succ_pos 99
+  have h2Ne : (natF 2 : F) ≠ 0 := ne_of_gt h2Pos
+  have h5Ne : (natF 5 : F) ≠ 0 := ne_of_gt h5Pos
+  have h6Ne : (natF 6 : F) ≠ 0 := ne_of_gt h6Pos
+  have h10Ne : (natF 10 : F) ≠ 0 := ne_of_gt h10Pos
+  have h20Ne : (natF 20 : F) ≠ 0 := ne_of_gt h20Pos
+  have h30Ne : (natF 30 : F) ≠ 0 := ne_of_gt h30Pos
   have hCtotPos : (0 : F) < C_tot := div_pos h3Pos h10Pos
 
-  have hfC : f_sw * C_tot = m142_natF 30 := by
+  have hfC : f_sw * C_tot = natF 30 := by
     dsimp only [f_sw, C_tot]
-    rw [m142_mul_div_assoc]
-    apply m142_div_eq_of_mul_eq h10Ne
-    rw [← m142_natF_mul 10 30, ← m142_natF_mul 100 3]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h10Ne
+    rw [← m136_natF_mul 10 30, ← m136_natF_mul 100 3]
 
-  have hUnloaded : m142_natF 4 * V_in = m142_natF 10 := by
+  have hUnloaded : natF 4 * V_in = natF 10 := by
     dsimp only [V_in]
-    rw [m142_mul_div_assoc]
-    apply m142_div_eq_of_mul_eq h2Ne
-    rw [← m142_natF_mul 2 10, ← m142_natF_mul 4 5]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h2Ne
+    rw [← m136_natF_mul 2 10, ← m136_natF_mul 4 5]
 
-  have hIin : m142_natF 4 * I_out = m142_natF 2 := by
+  have hIin : natF 4 * I_out = natF 2 := by
     dsimp only [I_out]
-    rw [m142_mul_div_assoc]
-    apply m142_div_eq_of_mul_eq h2Ne
-    rw [← m142_natF_mul 2 2, ← m142_natF_mul 4 1]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h2Ne
+    rw [← m136_natF_mul 2 2, ← m136_natF_mul 4 1]
 
   have hThm8 := m142_cubic_cw_vs_linear_dickson_ssl_impedance_dominance (F := F) 0 h100Pos hCtotPos hCtotPos
 
   have hOptBudget : finSum 3 C_cw_opt = C_tot := by
     dsimp only [C_cw_opt]
-    rw [m142_finSum_vec3, ← m142_add_div, ← m142_add_div,
-        ← add_mul, ← add_mul, ← m142_natF_add 1 2, ← m142_natF_add 3 3]
-    have h6eq : (m142_natF (3 + 3) : F) = m142_natF 6 := rfl
-    rw [h6eq, mul_comm (m142_natF 6) C_tot, mul_div_cancel_right C_tot h6Ne]
+    rw [m142_finSum_vec3, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div,
+        ← add_mul, ← add_mul, ← m136_natF_add 1 2, ← m136_natF_add 3 3]
+    have h6eq : (natF (3 + 3) : F) = natF 6 := rfl
+    rw [h6eq, mul_comm (natF 6) C_tot, mul_div_cancel_right C_tot h6Ne]
 
   have hOptPos : ∀ k : Fin 3, (0 : F) < C_cw_opt k := by
     intro k
@@ -15364,118 +14390,118 @@ theorem m142_rational_4x_charge_pump_master_witness
             | inr heq0 =>
                 have hk0 : k = castSuccFin (castSuccFin (lastFin 0)) := fin_eq_of_val_eq heq0
                 rw [hk0]
-                exact div_pos (OrderedField.mul_pos (m142_natF_succ_pos 0) hCtotPos) h6Pos
+                exact div_pos (OrderedField.mul_pos (m136_natF_succ_pos 0) hCtotPos) h6Pos
         | inr heq1 =>
             have hk1 : k = castSuccFin (lastFin 1) := fin_eq_of_val_eq heq1
             rw [hk1]
-            exact div_pos (OrderedField.mul_pos (m142_natF_succ_pos 1) hCtotPos) h6Pos
+            exact div_pos (OrderedField.mul_pos (m136_natF_succ_pos 1) hCtotPos) h6Pos
     | inr heq2 =>
         have hk2 : k = lastFin 2 := fin_eq_of_val_eq heq2
         rw [hk2]
-        exact div_pos (OrderedField.mul_pos (m142_natF_succ_pos 2) hCtotPos) h6Pos
+        exact div_pos (OrderedField.mul_pos (m136_natF_succ_pos 2) hCtotPos) h6Pos
 
   have hThm10 := m142_cauchy_schwarz_optimal_capacitor_die_area_tapering
     (m142_cwWeight 3) C_cw_opt h100Pos
-    (fun k => m142_natF_succ_pos k.val)
+    (fun k => m136_natF_succ_pos k.val)
     hOptPos hOptBudget C_cw_opt hOptPos hOptBudget
 
   have hRdick :
       m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) =
-        m142_natF 3 / m142_natF 10 := by
+        natF 3 / natF 10 := by
     rw [hThm8.2.2.2.1, hfC]
-    apply m142_div_eq_of_mul_eq h30Ne
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h30Ne
     apply eq_of_mul_right_cancel h10Ne
     calc
-      (m142_natF 30 * (m142_natF 3 / m142_natF 10)) * m142_natF 10
-        = m142_natF 30 * ((m142_natF 3 / m142_natF 10) * m142_natF 10) := by rw [mul_assoc]
-      _ = m142_natF 30 * m142_natF 3 := by rw [div_mul_cancel _ h10Ne]
-      _ = m142_natF 9 * m142_natF 10 := by rw [← m142_natF_mul 30 3, ← m142_natF_mul 9 10]
+      (natF 30 * (natF 3 / natF 10)) * natF 10
+        = natF 30 * ((natF 3 / natF 10) * natF 10) := by rw [mul_assoc]
+      _ = natF 30 * natF 3 := by rw [div_mul_cancel _ h10Ne]
+      _ = natF 9 * natF 10 := by rw [← m136_natF_mul 30 3, ← m136_natF_mul 9 10]
 
   have hRcwUnif :
       m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) =
-        m142_natF 7 / m142_natF 5 := by
+        natF 7 / natF 5 := by
     rw [hThm8.2.2.1, hfC]
-    apply m142_div_eq_of_mul_eq h30Ne
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h30Ne
     apply eq_of_mul_right_cancel h5Ne
     calc
-      (m142_natF 30 * (m142_natF 7 / m142_natF 5)) * m142_natF 5
-        = m142_natF 30 * ((m142_natF 7 / m142_natF 5) * m142_natF 5) := by rw [mul_assoc]
-      _ = m142_natF 30 * m142_natF 7 := by rw [div_mul_cancel _ h5Ne]
-      _ = m142_natF 42 * m142_natF 5 := by rw [← m142_natF_mul 30 7, ← m142_natF_mul 42 5]
+      (natF 30 * (natF 7 / natF 5)) * natF 5
+        = natF 30 * ((natF 7 / natF 5) * natF 5) := by rw [mul_assoc]
+      _ = natF 30 * natF 7 := by rw [div_mul_cancel _ h5Ne]
+      _ = natF 42 * natF 5 := by rw [← m136_natF_mul 30 7, ← m136_natF_mul 42 5]
 
   have hRcwOpt :
       m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt =
-        m142_natF 6 / m142_natF 5 := by
+        natF 6 / natF 5 := by
     rw [hThm10.2.2.1, hfC]
-    apply m142_div_eq_of_mul_eq h30Ne
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h30Ne
     apply eq_of_mul_right_cancel h5Ne
     calc
-      (m142_natF 30 * (m142_natF 6 / m142_natF 5)) * m142_natF 5
-        = m142_natF 30 * ((m142_natF 6 / m142_natF 5) * m142_natF 5) := by rw [mul_assoc]
-      _ = m142_natF 30 * m142_natF 6 := by rw [div_mul_cancel _ h5Ne]
-      _ = m142_natF 36 * m142_natF 5 := by rw [← m142_natF_mul 30 6, ← m142_natF_mul 36 5]
+      (natF 30 * (natF 6 / natF 5)) * natF 5
+        = natF 30 * ((natF 6 / natF 5) * natF 5) := by rw [mul_assoc]
+      _ = natF 30 * natF 6 := by rw [div_mul_cancel _ h5Ne]
+      _ = natF 36 * natF 5 := by rw [← m136_natF_mul 30 6, ← m136_natF_mul 36 5]
 
   have hVdick :
-      m142_natF 4 * V_in -
+      natF 4 * V_in -
         m142_rSSL f_sw (m142_dicksonWeight 3) (m142_uniformCap 3 C_tot) * I_out =
-        (m142_natF 10 * m142_natF 19 + m142_natF 7) / m142_natF 20 := by
+        (natF 10 * natF 19 + natF 7) / natF 20 := by
     rw [hUnloaded, hRdick]
     dsimp only [I_out]
-    rw [m142_div_mul_div (m142_natF 3) (m142_natF 1) h10Ne h2Ne]
-    rw [← m142_natF_mul 3 1, ← m142_natF_mul 10 2]
-    have h20eq : (m142_natF (10 * 2) : F) = m142_natF 20 := rfl
-    have h3eq : (m142_natF (3 * 1) : F) = m142_natF 3 := rfl
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (natF 3) (natF 1) h10Ne h2Ne]
+    rw [← m136_natF_mul 3 1, ← m136_natF_mul 10 2]
+    have h20eq : (natF (10 * 2) : F) = natF 20 := rfl
+    have h3eq : (natF (3 * 1) : F) = natF 3 := rfl
     rw [h20eq, h3eq]
     apply (eq_div_iff_mul_eq h20Ne).mpr
     rw [mul_sub, mul_div_cancel_left _ h20Ne]
-    rw [← m142_natF_mul 20 10, ← m142_natF_mul 10 19, ← m142_natF_add (10 * 19) 7]
-    have hSplit200 : (m142_natF (20 * 10) : F) = m142_natF (10 * 19 + 7) + m142_natF 3 :=
-      m142_natF_add 197 3
+    rw [← m136_natF_mul 20 10, ← m136_natF_mul 10 19, ← m136_natF_add (10 * 19) 7]
+    have hSplit200 : (natF (20 * 10) : F) = natF (10 * 19 + 7) + natF 3 :=
+      m136_natF_add 197 3
     rw [hSplit200, add_sub_cancel]
 
   have hVcwUnif :
-      m142_natF 4 * V_in -
+      natF 4 * V_in -
         m142_rSSL f_sw (m142_cwWeight 3) (m142_uniformCap 3 C_tot) * I_out =
-        (m142_natF 10 * m142_natF 9 + m142_natF 3) / m142_natF 10 := by
+        (natF 10 * natF 9 + natF 3) / natF 10 := by
     rw [hUnloaded, hRcwUnif]
     dsimp only [I_out]
-    rw [m142_div_mul_div (m142_natF 7) (m142_natF 1) h5Ne h2Ne]
-    rw [← m142_natF_mul 7 1, ← m142_natF_mul 5 2]
-    have h10eq : (m142_natF (5 * 2) : F) = m142_natF 10 := rfl
-    have h7eq : (m142_natF (7 * 1) : F) = m142_natF 7 := rfl
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (natF 7) (natF 1) h5Ne h2Ne]
+    rw [← m136_natF_mul 7 1, ← m136_natF_mul 5 2]
+    have h10eq : (natF (5 * 2) : F) = natF 10 := rfl
+    have h7eq : (natF (7 * 1) : F) = natF 7 := rfl
     rw [h10eq, h7eq]
     apply (eq_div_iff_mul_eq h10Ne).mpr
     rw [mul_sub, mul_div_cancel_left _ h10Ne]
-    rw [← m142_natF_mul 10 10, ← m142_natF_mul 10 9, ← m142_natF_add (10 * 9) 3]
-    have hSplit100 : (m142_natF (10 * 10) : F) = m142_natF (10 * 9 + 3) + m142_natF 7 :=
-      m142_natF_add 93 7
+    rw [← m136_natF_mul 10 10, ← m136_natF_mul 10 9, ← m136_natF_add (10 * 9) 3]
+    have hSplit100 : (natF (10 * 10) : F) = natF (10 * 9 + 3) + natF 7 :=
+      m136_natF_add 93 7
     rw [hSplit100, add_sub_cancel]
 
   have hVcwOpt :
-      m142_natF 4 * V_in -
+      natF 4 * V_in -
         m142_rSSL f_sw (m142_cwWeight 3) C_cw_opt * I_out =
-        m142_natF 47 / m142_natF 5 := by
+        natF 47 / natF 5 := by
     rw [hUnloaded, hRcwOpt]
     dsimp only [I_out]
-    rw [m142_div_mul_div (m142_natF 6) (m142_natF 1) h5Ne h2Ne]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (natF 6) (natF 1) h5Ne h2Ne]
     apply (eq_div_iff_mul_eq h5Ne).mpr
     rw [mul_sub]
     have hCanc5 :
-        (m142_natF 5 : F) * ((m142_natF 6 * m142_natF 1) / (m142_natF 5 * m142_natF 2)) =
-          m142_natF 3 := by
+        (natF 5 : F) * ((natF 6 * natF 1) / (natF 5 * natF 2)) =
+          natF 3 := by
       apply eq_of_mul_right_cancel h2Ne
       calc
-        (m142_natF 5 * ((m142_natF 6 * m142_natF 1) / (m142_natF 5 * m142_natF 2))) * m142_natF 2
-          = (m142_natF 5 * m142_natF 2) *
-            ((m142_natF 6 * m142_natF 1) / (m142_natF 5 * m142_natF 2)) := by
-              rw [mul_comm _ (m142_natF 2), ← mul_assoc (m142_natF 2) (m142_natF 5) _,
-                  mul_comm (m142_natF 2) (m142_natF 5)]
-        _ = m142_natF 6 * m142_natF 1 :=
+        (natF 5 * ((natF 6 * natF 1) / (natF 5 * natF 2))) * natF 2
+          = (natF 5 * natF 2) *
+            ((natF 6 * natF 1) / (natF 5 * natF 2)) := by
+              rw [mul_comm _ (natF 2), ← mul_assoc (natF 2) (natF 5) _,
+                  mul_comm (natF 2) (natF 5)]
+        _ = natF 6 * natF 1 :=
               mul_div_cancel_left _ (mul_ne_zero h5Ne h2Ne)
-        _ = m142_natF 3 * m142_natF 2 := by rw [← m142_natF_mul 6 1, ← m142_natF_mul 3 2]
-    rw [hCanc5, ← m142_natF_mul 5 10]
-    have hSplit50 : (m142_natF (5 * 10) : F) = m142_natF 47 + m142_natF 3 :=
-      m142_natF_add 47 3
+        _ = natF 3 * natF 2 := by rw [← m136_natF_mul 6 1, ← m136_natF_mul 3 2]
+    rw [hCanc5, ← m136_natF_mul 5 10]
+    have hSplit50 : (natF (5 * 10) : F) = natF 47 + natF 3 :=
+      m136_natF_add 47 3
     rw [hSplit50, add_sub_cancel]
 
   exact ⟨hUnloaded, hIin, hRdick, hRcwUnif, hRcwOpt,
@@ -15569,10 +14595,6 @@ def m143_lccX2 {F : Type u} [OrderedField F] (T : m143_LCCTank F) (w : F) : F :=
 def m143_lclEfficiency {F : Type u} [OrderedField F] (X0 r_dcr R_L : F) : F :=
   (sq X0 * R_L) / ((r_dcr + R_L) * (sq X0 + sq r_dcr + r_dcr * R_L))
 
-def m143_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m143_natF k + 1
-
 -- ============================================================================
 -- PRIVATE PURE-RW ALGEBRAIC HELPERS (ZERO AXIOMS, ZERO SIMP, ZERO OFNAT)
 -- ============================================================================
@@ -15586,47 +14608,17 @@ private theorem m143_phasor_ext {F : Type u} {a b : m143_Phasor F}
       dsimp only at hre him
       rw [hre, him]
 
-private theorem m143_zero_sub {F : Type u} [OrderedField F] (a : F) :
-    (0 : F) - a = -a := by
-  rw [sub_eq_add_neg, zero_add]
 
-private theorem m143_div_self {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
-    a / a = 1 := by
-  rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-private theorem m143_div_eq_of_mul_eq {F : Type u} [OrderedField F]
-    {a b c : F} (hb : b ≠ 0) (h : b * a = c) : c / b = a :=
-  ((eq_div_iff_mul_eq hb).mpr h).symm
 
-private theorem m143_div_ne_zero {F : Type u} [OrderedField F]
-    {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : a / b ≠ 0 := by
-  intro h0
-  have hm : (a / b) * b = 0 * b := congrArg (fun x => x * b) h0
-  rw [div_mul_cancel a hb, zero_mul] at hm
-  exact ha hm
 
-private theorem m143_one_div_div {F : Type u} [OrderedField F]
-    {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : (1 : F) / (a / b) = b / a := by
-  apply m143_div_eq_of_mul_eq (m143_div_ne_zero ha hb)
-  calc
-    (a / b) * (b / a) = ((a / b) * b) * (1 / a) := by
-      rw [div_eq_mul_inv b a, ← one_mul (inv a), ← div_eq_mul_inv 1 a,
-          ← mul_assoc (a / b) b (1 / a)]
-    _ = a * (1 / a) := by rw [div_mul_cancel a hb]
-    _ = 1 := mul_div_cancel_left 1 ha
 
-private theorem m143_cancel_common_left {F : Type u} [OrderedField F]
-    {k a b : F} (hk : k ≠ 0) (hb : b ≠ 0) : (k * a) / (k * b) = a / b := by
-  apply m143_div_eq_of_mul_eq (mul_ne_zero hk hb)
-  calc
-    (k * b) * (a / b) = k * (b * (a / b)) := mul_assoc k b (a / b)
-    _ = k * a := by rw [mul_div_cancel_left a hb]
 
 private theorem m143_pMul_zInd {F : Type u} [OrderedField F] (X : F) (I : m143_Phasor F) :
     m143_pMul (m143_zInd X) I = { re := -(X * I.im), im := X * I.re } := by
   apply m143_phasor_ext
   · dsimp only [m143_pMul, m143_zInd]
-    rw [zero_mul, m143_zero_sub]
+    rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
   · dsimp only [m143_pMul, m143_zInd]
     rw [zero_mul, zero_add]
 
@@ -15634,7 +14626,7 @@ private theorem m143_pMul_zCap {F : Type u} [OrderedField F] (X : F) (I : m143_P
     m143_pMul (m143_zCap X) I = { re := X * I.im, im := -(X * I.re) } := by
   apply m143_phasor_ext
   · dsimp only [m143_pMul, m143_zCap]
-    rw [zero_mul, neg_mul, m143_zero_sub, neg_neg]
+    rw [zero_mul, neg_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg]
   · dsimp only [m143_pMul, m143_zCap]
     rw [zero_mul, zero_add, neg_mul]
 
@@ -15654,81 +14646,16 @@ private theorem m143_pAdd_sub_cancel {F : Type u} [OrderedField F] (a b : m143_P
   · dsimp only [m143_pAdd, m143_pSub]
     exact sub_add_cancel a.im b.im
 
-private theorem m143_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m143_natF (a + b) : F) = m143_natF a + m143_natF b
-  | 0 => by
-      have h0 : (m143_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m143_natF (a + Nat.succ b) : F) = m143_natF (a + b) + 1 := rfl
-      have hsb : (m143_natF (Nat.succ b) : F) = m143_natF b + 1 := rfl
-      rw [hs, hsb, m143_natF_add a b, add_assoc]
 
-private theorem m143_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m143_natF (a * b) : F) = m143_natF a * m143_natF b
-  | 0 => by
-      have h0 : (m143_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m143_natF (a * Nat.succ b) : F) = m143_natF (a * b + a) := rfl
-      have hsb : (m143_natF (Nat.succ b) : F) = m143_natF b + 1 := rfl
-      rw [hm, m143_natF_add (a * b) a, m143_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m143_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m143_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m143_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m143_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m143_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m143_div_mul_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    (a / b) * c = (a * c) / b := by
-  rw [mul_comm (a / b) c, m143_mul_div_assoc, mul_comm c a]
 
-private theorem m143_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := by rw [mul_mul_mul_comm]
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
-private theorem m143_sq_div {F : Type u} [OrderedField F]
-    {b : F} (a : F) (hb : b ≠ 0) :
-    sq (a / b) = sq a / sq b := by
-  dsimp only [sq]
-  exact m143_div_mul_div a a hb hb
 
-private theorem m143_sq_neg {F : Type u} [OrderedField F] (a : F) :
-    sq (-a) = sq a := by
-  dsimp only [sq]
-  exact neg_mul_neg a a
 
-private theorem m143_neg_div {F : Type u} [OrderedField F] (a b : F) :
-    (-a) / b = -(a / b) := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
 
-private theorem m143_eq_zero_of_mul_left {F : Type u} [OrderedField F]
-    {a b : F} (ha : a ≠ 0) (h : a * b = 0) : b = 0 := by
-  apply eq_of_mul_right_cancel ha
-  rw [mul_comm b a, h, zero_mul]
 
-private theorem m143_sub_add_add_cancel {F : Type u} [OrderedField F] (a b c : F) :
-    (a - c) + (b + c) = a + b := by
-  calc
-    (a - c) + (b + c)
-      = ((a - c) + c) + b := by
-          rw [add_comm b c, ← add_assoc (a - c) c b]
-    _ = a + b := by rw [sub_add_cancel]
 
 private theorem m143_add_sub_sub_cancel {F : Type u} [OrderedField F] (a b c : F) :
     (c + a) - (c - b) = a + b := by
@@ -15843,7 +14770,7 @@ private theorem m143_pNormSq_mul {F : Type u} [OrderedField F]
     rw [add_add_add_comm,
         add_comm ((z.re * z.im) * (i.re * i.im)) ((z.im * z.im) * (i.re * i.re)),
         ← add_add_add_comm]
-  rw [h1, h2, m143_sub_add_add_cancel]
+  rw [h1, h2, _root_.AxiomaticCircuits.shared_669_sub_add_add_cancel]
   rw [add_mul, mul_add, mul_add]
   rw [add_add_add_comm ((z.re * z.re) * (i.re * i.re)) ((z.im * z.im) * (i.im * i.im))
         ((z.re * z.re) * (i.im * i.im)) ((z.im * z.im) * (i.re * i.re))]
@@ -15897,7 +14824,7 @@ theorem m143_emergent_phasor_branch_and_t_junction_power_conservation
     rw [sub_mul, add_mul]
     have hCross : (Z.im * I.re) * I.im = (Z.im * I.im) * I.re := by
       rw [mul_assoc Z.im I.re I.im, mul_comm I.re I.im, ← mul_assoc Z.im I.im I.re]
-    rw [hCross, m143_sub_add_add_cancel]
+    rw [hCross, _root_.AxiomaticCircuits.shared_669_sub_add_add_cancel]
     rw [mul_assoc Z.re I.re I.re, mul_assoc Z.re I.im I.im, ← mul_add]
   have hReact : m143_pReactivePower (m143_pMul Z I) I = Z.im * m143_pNormSq I := by
     dsimp only [m143_pReactivePower, m143_pMul, m143_pNormSq, sq]
@@ -15972,13 +14899,13 @@ theorem m143_boucherot_lcl_load_independent_constant_current
   have hk_re := congrArg m143_Phasor.re hKCL
   have hk_im := congrArg m143_Phasor.im hKCL
   dsimp only [m143_pSub, m143_vSrc, m143_pAdd] at h1_re h1_im hc_re hc_im hk_re hk_im
-  rw [m143_zero_sub] at h1_im
+  rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub] at h1_im
   have hIL_re : I_L.re = 0 := by
     rw [hc_im, neg_neg, hk_re, mul_add] at h1_im
     have hCancel : X0 * I_shunt.re + 0 = X0 * I_shunt.re + X0 * I_L.re := by
       rw [add_zero]
       exact h1_im
-    exact m143_eq_zero_of_mul_left hX0 (add_left_cancel hCancel).symm
+    exact _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hX0 (add_left_cancel hCancel).symm
   have hIL_im : I_L.im = -(Vs / X0) := by
     rw [hc_re, hk_im, mul_add, neg_add, sub_eq_add_neg] at h1_re
     have hEq : Vs = -(X0 * I_L.im) := by
@@ -15986,13 +14913,13 @@ theorem m143_boucherot_lcl_load_independent_constant_current
       rw [h1_re, add_comm (-(X0 * I_shunt.im)) (-(X0 * I_L.im))]
     have hMul : X0 * I_L.im = -Vs := by
       rw [hEq, neg_neg]
-    rw [(eq_div_iff_mul_eq hX0).mpr hMul, m143_neg_div]
+    rw [(eq_div_iff_mul_eq hX0).mpr hMul, _root_.AxiomaticCircuits.ord_neg_div]
   have hIL : I_L = { re := 0, im := -(Vs / X0) } := m143_phasor_ext hIL_re hIL_im
   have hNorm : m143_pNormSq I_L = sq (Vs / X0) := by
     rw [hIL]
     dsimp only [m143_pNormSq]
     have hSq0 : sq (0 : F) = 0 := mul_zero 0
-    rw [hSq0, zero_add, m143_sq_neg]
+    rw [hSq0, zero_add, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
   have hVL : V_L = { re := 0, im := -(R_L * (Vs / X0)) } := by
     rw [hBL, hIL]
     dsimp only
@@ -16033,9 +14960,9 @@ theorem m143_boucherot_lcl_all_load_unity_power_factor_gyration
   have h1_im := congrArg m143_Phasor.im hB1'
   dsimp only [m143_pSub, m143_vSrc] at h1_re h1_im
   rw [sub_self] at h1_re
-  rw [m143_zero_sub, neg_neg] at h1_im
+  rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg] at h1_im
   have hIin_im : I_in.im = 0 :=
-    m143_eq_zero_of_mul_left hX0 (eq_zero_of_neg_eq_zero h1_re.symm)
+    _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hX0 (eq_zero_of_neg_eq_zero h1_re.symm)
   have hIin_re : I_in.re = (R_L / sq X0) * Vs := by
     rw [(eq_div_iff_mul_eq hX0).mpr h1_im.symm]
     exact m143_div_div_sq R_L Vs hX0
@@ -16054,9 +14981,9 @@ theorem m143_boucherot_lcl_all_load_unity_power_factor_gyration
         = (R_L / sq X0) * sq Vs := by
             dsimp only [sq]
             rw [mul_comm Vs ((R_L / (X0 * X0)) * Vs), mul_assoc]
-      _ = (R_L * sq Vs) / sq X0 := m143_div_mul_assoc R_L (sq X0) (sq Vs)
-      _ = R_L * (sq Vs / sq X0) := (m143_mul_div_assoc R_L (sq Vs) (sq X0)).symm
-      _ = R_L * sq (Vs / X0) := by rw [← m143_sq_div Vs hX0]
+      _ = (R_L * sq Vs) / sq X0 := _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div R_L (sq X0) (sq Vs)
+      _ = R_L * (sq Vs / sq X0) := (_root_.AxiomaticCircuits.ord_mul_div_assoc R_L (sq Vs) (sq X0)).symm
+      _ = R_L * sq (Vs / X0) := by rw [← _root_.AxiomaticCircuits.shared_130_sq_div Vs hX0]
       _ = (R_L * (Vs / X0)) * (Vs / X0) := (mul_assoc R_L (Vs / X0) (Vs / X0)).symm
   have hGyr : R_L ≠ 0 → m143_pMul (m143_zRes (sq X0 / R_L)) I_in = m143_vSrc Vs ∧
                         (sq X0 / R_L) * R_L = sq X0 := by
@@ -16066,8 +14993,8 @@ theorem m143_boucherot_lcl_all_load_unity_power_factor_gyration
     rw [m143_pMul_zRes, hIin]
     apply m143_phasor_ext
     · dsimp only [m143_vSrc]
-      rw [← mul_assoc, m143_div_mul_div (sq X0) R_L hRL_ne hSqNe, mul_comm R_L (sq X0)]
-      rw [m143_div_self (mul_ne_zero hSqNe hRL_ne), one_mul]
+      rw [← mul_assoc, _root_.AxiomaticCircuits.shared_805_div_mul_div (sq X0) R_L hRL_ne hSqNe, mul_comm R_L (sq X0)]
+      rw [_root_.AxiomaticCircuits.ord_div_self (mul_ne_zero hSqNe hRL_ne), one_mul]
     · dsimp only [m143_vSrc]
       exact mul_zero _
   exact ⟨hIin, hQ0, hPeq, hGyr⟩
@@ -16145,7 +15072,7 @@ theorem m143_dead_short_zero_source_current_vs_open_circuit_divergence
       · dsimp only [m143_pSub, m143_vSrc, V_C, I_in]
         rw [sub_self, mul_zero, neg_zero]
       · dsimp only [m143_pSub, m143_vSrc, V_C, I_in]
-        rw [m143_zero_sub, neg_neg, hScale]
+        rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg, hScale]
     have hBsh : V_C = m143_pMul (m143_zCap X0) I_shunt := by
       rw [m143_pMul_zCap]
       apply m143_phasor_ext
@@ -16183,7 +15110,7 @@ theorem m143_dead_short_zero_source_current_vs_open_circuit_divergence
     have hIin_gt : M < I_in.re := by
       dsimp only [I_in]
       have hRe : (R_L / sq X0) * Vs = Mp1 + (Mp1 * X0) / sq X0 := by
-        rw [m143_div_mul_assoc, hRL_mul_Vs, mul_add]
+        rw [_root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, hRL_mul_Vs, mul_add]
         rw [div_eq_mul_inv (Mp1 * sq X0 + Mp1 * X0) (sq X0), add_mul,
             ← div_eq_mul_inv (Mp1 * sq X0) (sq X0),
             mul_div_cancel_right Mp1 hSqX0_ne, ← div_eq_mul_inv]
@@ -16197,7 +15124,7 @@ theorem m143_dead_short_zero_source_current_vs_open_circuit_divergence
       exact OrderedField.lt_trans hM_lt_Mp1 hStep
     have hVCim_gt : M < -V_C.im := by
       dsimp only [V_C]
-      rw [neg_neg, m143_mul_div_assoc, hRL_mul_Vs, mul_add]
+      rw [neg_neg, _root_.AxiomaticCircuits.ord_mul_div_assoc, hRL_mul_Vs, mul_add]
       have hSplit : (Mp1 * sq X0 + Mp1 * X0) / X0 = Mp1 * X0 + Mp1 := by
         rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv (Mp1 * sq X0) X0,
             ← div_eq_mul_inv (Mp1 * X0) X0]
@@ -16217,7 +15144,7 @@ theorem m143_dead_short_zero_source_current_vs_open_circuit_divergence
         exact OrderedField.lt_trans
           (mul_lt_mul_of_pos_right hVCim_gt hM_pos)
           (mul_lt_mul_of_pos_left hVCim_gt hNegPos)
-      rw [m143_sq_neg] at hSqLt
+      rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg] at hSqLt
       have hNormStep : sq V_C.im < m143_pNormSq V_C := by
         dsimp only [m143_pNormSq, V_C]
         apply lt_of_sub_pos
@@ -16267,7 +15194,7 @@ theorem m143_dual_clc_pi_network_cv_to_cc_reciprocity
     have hKo_re := congrArg m143_Phasor.re hKout
     have hKo_im := congrArg m143_Phasor.im hKout
     dsimp only [m143_pSub, m143_vSrc, m143_pAdd] at hSer_re hSer_im hP2_re hP2_im hKo_re hKo_im
-    rw [m143_zero_sub] at hSer_im
+    rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub] at hSer_im
     have hIL_re : I_L.re = 0 := by
       have hSer_im' := hSer_im
       rw [hP2_im, hKo_re, mul_add, neg_add] at hSer_im'
@@ -16275,7 +15202,7 @@ theorem m143_dual_clc_pi_network_cv_to_cc_reciprocity
         rw [add_zero]
         exact hSer_im'
       have hNeg0 : -(X0 * I_L.re) = 0 := (add_left_cancel hCancel).symm
-      exact m143_eq_zero_of_mul_left hX0 (eq_zero_of_neg_eq_zero hNeg0)
+      exact _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hX0 (eq_zero_of_neg_eq_zero hNeg0)
     have hIL_im : I_L.im = Vs / X0 := by
       have hSer_re' := hSer_re
       rw [hP2_re, sub_eq_add_neg, neg_neg, hKo_im, mul_add] at hSer_re'
@@ -16291,11 +15218,11 @@ theorem m143_dual_clc_pi_network_cv_to_cc_reciprocity
     have hP1_re := congrArg m143_Phasor.re hP1
     have hP1_im := congrArg m143_Phasor.im hP1
     dsimp only [m143_vSrc] at hP1_re hP1_im
-    have hIp1_re : I_p1.re = 0 := m143_eq_zero_of_mul_left hX0 hP1_im.symm
+    have hIp1_re : I_p1.re = 0 := _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hX0 hP1_im.symm
     have hIp1_im : I_p1.im = -(Vs / X0) := by
       have hMul : X0 * I_p1.im = -Vs := by
         rw [hP1_re, neg_neg]
-      rw [(eq_div_iff_mul_eq hX0).mpr hMul, m143_neg_div]
+      rw [(eq_div_iff_mul_eq hX0).mpr hMul, _root_.AxiomaticCircuits.ord_neg_div]
     rw [hVL] at hSer_re hSer_im
     rw [sub_zero] at hSer_re
     have hIser_im : I_ser.im = Vs / X0 := (eq_div_iff_mul_eq hX0).mpr hSer_re.symm
@@ -16357,7 +15284,7 @@ theorem m143_dual_clc_pi_network_cv_to_cc_reciprocity
     have hP2_re := congrArg m143_Phasor.re hP2
     have hP2_im := congrArg m143_Phasor.im hP2
     dsimp only at hP2_re hP2_im
-    have hIp2_im : I_p2.im = 0 := m143_eq_zero_of_mul_left hX0 hP2_re.symm
+    have hIp2_im : I_p2.im = 0 := _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hX0 hP2_re.symm
     have hIp2_re : I_p2.re = Is := by
       have hNeg := congrArg Neg.neg hP2_im
       rw [neg_neg, neg_neg] at hNeg
@@ -16425,19 +15352,19 @@ theorem m143_general_reactive_t_master_transfer_relation
     have hInv : I_Cf = m143_pMul { re := (0 : F), im := (1 : F) / Xcf } V_C := by
       apply m143_phasor_ext
       · dsimp only [m143_pMul]
-        rw [zero_mul, m143_zero_sub, m143_div_mul_assoc, one_mul, ← m143_neg_div]
+        rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul, ← _root_.AxiomaticCircuits.ord_neg_div]
         exact hRe
       · dsimp only [m143_pMul]
-        rw [zero_mul, zero_add, m143_div_mul_assoc, one_mul]
+        rw [zero_mul, zero_add, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul]
         exact hIm
     rw [hInv, hVC, ← m143_pMul_assoc]
     have hProd : m143_pMul { re := (0 : F), im := (1 : F) / Xcf } { re := R_L, im := X2 } =
         { re := -(X2 / Xcf), im := R_L / Xcf } := by
       apply m143_phasor_ext
       · dsimp only [m143_pMul]
-        rw [zero_mul, m143_zero_sub, m143_div_mul_assoc, one_mul]
+        rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul]
       · dsimp only [m143_pMul]
-        rw [zero_mul, zero_add, m143_div_mul_assoc, one_mul]
+        rw [zero_mul, zero_add, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul]
     rw [hProd]
   have hOneMul : I_L = m143_pMul (m143_zRes (1 : F)) I_L := by
     rw [m143_pMul_zRes]
@@ -16476,10 +15403,10 @@ theorem m143_general_reactive_t_master_transfer_relation
       apply m143_phasor_ext
       · dsimp only [m143_pAdd]
         rw [add_comm (-(X1 * (R_L / Xcf))) R_L, ← sub_eq_add_neg]
-        rw [mul_sub, mul_one, m143_mul_div_assoc X1 R_L Xcf,
-            mul_comm X1 R_L, ← m143_mul_div_assoc R_L X1 Xcf]
+        rw [mul_sub, mul_one, _root_.AxiomaticCircuits.ord_mul_div_assoc X1 R_L Xcf,
+            mul_comm X1 R_L, ← _root_.AxiomaticCircuits.ord_mul_div_assoc R_L X1 Xcf]
       · dsimp only [m143_pAdd]
-        rw [mul_sub, mul_one, m143_mul_div_assoc X1 X2 Xcf]
+        rw [mul_sub, mul_one, _root_.AxiomaticCircuits.ord_mul_div_assoc X1 X2 Xcf]
         rw [sub_eq_add_neg X1 ((X1 * X2) / Xcf),
             add_assoc X1 (-((X1 * X2) / Xcf)) X2,
             add_comm (-((X1 * X2) / Xcf)) X2, ← add_assoc, ← sub_eq_add_neg]
@@ -16594,10 +15521,10 @@ theorem m143_lcc_four_element_dual_frequency_cc_and_cv_hopping
             dsimp only [alpha]
             rw [sub_eq_add_neg 1 (X1 / Xcf), add_comm 1 _, add_sub_cancel]
           rw [hStep1, hSubA, neg_mul,
-              m143_div_mul_assoc X1 Xcf Vout_val,
-              ← m143_mul_div_assoc X1 Vout_val Xcf]
+              _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div X1 Xcf Vout_val,
+              ← _root_.AxiomaticCircuits.ord_mul_div_assoc X1 Vout_val Xcf]
         · dsimp only [m143_pSub, m143_vSrc, V_C, I_in]
-          rw [m143_zero_sub]
+          rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
           have hImId : X2 * IL_val + X1 * (IL_val - (X2 * IL_val) / Xcf) = 0 := by
             rw [add_comm]
             calc
@@ -16605,7 +15532,7 @@ theorem m143_lcc_four_element_dual_frequency_cc_and_cv_hopping
                 = ((X1 + X2) - (X1 * X2) / Xcf) * IL_val := by
                     rw [mul_sub, sub_mul, add_mul]
                     have hMid : X1 * ((X2 * IL_val) / Xcf) = ((X1 * X2) / Xcf) * IL_val := by
-                      rw [m143_mul_div_assoc, m143_div_mul_assoc, mul_assoc]
+                      rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, mul_assoc]
                     rw [hMid]
                     rw [sub_eq_add_neg (X1 * IL_val) _, add_assoc (X1 * IL_val) _ (X2 * IL_val),
                         add_comm (-(((X1 * X2) / Xcf) * IL_val)) (X2 * IL_val),
@@ -16641,7 +15568,7 @@ theorem m143_lcc_four_element_dual_frequency_cc_and_cv_hopping
       have hOut_im := congrArg m143_Phasor.im hVsOut
       dsimp only [m143_vSrc] at hOut_re hOut_im
       have hVre : V_out.re = Vs / alpha := (eq_div_iff_mul_eq hCV_alpha_ne).mpr hOut_re.symm
-      have hVim : V_out.im = 0 := m143_eq_zero_of_mul_left hCV_alpha_ne hOut_im.symm
+      have hVim : V_out.im = 0 := _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hCV_alpha_ne hOut_im.symm
       exact m143_phasor_ext hVre hVim
 
 -- ============================================================================
@@ -16691,7 +15618,7 @@ theorem m143_lcc_cv_frequency_polynomial_and_inductance_ratio_gain_law
     dsimp only [m143_lccXCf, w]
     have hX0_eq : X0 = 1 / (w_CC * T.Cf) := hCC_res1
     rw [hX0_eq, mul_assoc Omega w_CC T.Cf]
-    apply m143_div_eq_of_mul_eq (mul_ne_zero hOm_ne hwCf_ne)
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero hOm_ne hwCf_ne)
     calc
       (Omega * (w_CC * T.Cf)) * ((1 / (w_CC * T.Cf)) / Omega)
         = (w_CC * T.Cf) * (Omega * ((1 / (w_CC * T.Cf)) / Omega)) := by
@@ -16704,7 +15631,7 @@ theorem m143_lcc_cv_frequency_polynomial_and_inductance_ratio_gain_law
     exact ne_of_gt (div_pos hX0_pos hOm)
   have hRatio : m143_lccXf T w / m143_lccXCf T w = sq Omega := by
     rw [hXf_w, hXCf_w]
-    apply m143_div_eq_of_mul_eq (ne_of_gt (div_pos hX0_pos hOm))
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (ne_of_gt (div_pos hX0_pos hOm))
     dsimp only [sq]
     calc
       (X0 / Omega) * (Omega * Omega)
@@ -16759,7 +15686,7 @@ theorem m143_lcc_cv_frequency_polynomial_and_inductance_ratio_gain_law
     have hTerm : (m143_lccXf T w * m143_lccX2 T w) / m143_lccXCf T w =
         m143_lccX2 T w * sq Omega := by
       rw [mul_comm (m143_lccXf T w) (m143_lccX2 T w),
-          ← m143_mul_div_assoc, hRatio]
+          ← _root_.AxiomaticCircuits.ord_mul_div_assoc, hRatio]
     rw [hTerm]
     have hRearr : (m143_lccXf T w + m143_lccX2 T w) - m143_lccX2 T w * sq Omega =
         m143_lccXf T w + m143_lccX2 T w * (1 - sq Omega) := by
@@ -16792,21 +15719,21 @@ theorem m143_lcc_cv_frequency_polynomial_and_inductance_ratio_gain_law
       have hRhs0 : X0 * (1 - (T.Lp / T.Lf) * sq (sq Omega - 1)) = 0 := by
         rw [← hDetIdentity, hDet0, mul_zero]
       have hSub0 : (1 : F) - (T.Lp / T.Lf) * sq (sq Omega - 1) = 0 :=
-        m143_eq_zero_of_mul_left hX0_ne hRhs0
+        _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hX0_ne hRhs0
       have hProd1 : (T.Lp / T.Lf) * sq (sq Omega - 1) = 1 :=
         (sub_eq_zero_iff.mp hSub0).symm
       apply eq_of_mul_right_cancel (ne_of_gt (div_pos hLp hLf))
       rw [mul_comm (sq (sq Omega - 1)) (T.Lp / T.Lf), hProd1]
-      rw [m143_div_mul_div T.Lf T.Lp hLp_ne hLf_ne, mul_comm T.Lf T.Lp,
-          m143_div_self (mul_ne_zero hLp_ne hLf_ne)]
+      rw [_root_.AxiomaticCircuits.shared_805_div_mul_div T.Lf T.Lp hLp_ne hLf_ne, mul_comm T.Lf T.Lp,
+          _root_.AxiomaticCircuits.ord_div_self (mul_ne_zero hLp_ne hLf_ne)]
     · intro hSqEq
       have hProd1 : (T.Lp / T.Lf) * sq (sq Omega - 1) = 1 := by
-        rw [hSqEq, m143_div_mul_div T.Lp T.Lf hLf_ne hLp_ne, mul_comm T.Lf T.Lp,
-            m143_div_self (mul_ne_zero hLp_ne hLf_ne)]
+        rw [hSqEq, _root_.AxiomaticCircuits.shared_805_div_mul_div T.Lp T.Lf hLf_ne hLp_ne, mul_comm T.Lf T.Lp,
+            _root_.AxiomaticCircuits.ord_div_self (mul_ne_zero hLp_ne hLf_ne)]
       have hRhs0 : Omega * ((m143_lccXf T w + m143_lccX2 T w) -
           (m143_lccXf T w * m143_lccX2 T w) / m143_lccXCf T w) = 0 := by
         rw [hDetIdentity, hProd1, sub_self, mul_zero]
-      exact m143_eq_zero_of_mul_left hOm_ne hRhs0
+      exact _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hOm_ne hRhs0
   refine ⟨hIff, ?_⟩
   intro hSqEq R_L I_in I_Cf I_L V_C V_out hRL_pos hB1 hBsh hB2 hBL hKCL
   have hDet0 := hIff.mpr hSqEq
@@ -16834,14 +15761,14 @@ theorem m143_lcc_cv_frequency_polynomial_and_inductance_ratio_gain_law
     have hDenNe : (1 : F) - sq Omega ≠ 0 := by
       rw [← hRatio]
       exact hAlphaNe
-    rw [m143_sq_div Vs hDenNe]
+    rw [_root_.AxiomaticCircuits.shared_130_sq_div Vs hDenNe]
     have hSqSym : sq ((1 : F) - sq Omega) = T.Lf / T.Lp := by
       have hFlip : (1 : F) - sq Omega = -(sq Omega - 1) := (neg_sub (sq Omega) 1).symm
-      rw [hFlip, m143_sq_neg, hSqEq]
+      rw [hFlip, _root_.AxiomaticCircuits.shared_490_p06_sq_neg, hSqEq]
     rw [hSqSym]
-    apply m143_div_eq_of_mul_eq (ne_of_gt (div_pos hLf hLp))
-    rw [← mul_assoc, m143_div_mul_div T.Lf T.Lp hLp_ne hLf_ne,
-        mul_comm T.Lf T.Lp, m143_div_self (mul_ne_zero hLp_ne hLf_ne), one_mul]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (ne_of_gt (div_pos hLf hLp))
+    rw [← mul_assoc, _root_.AxiomaticCircuits.shared_805_div_mul_div T.Lf T.Lp hLp_ne hLf_ne,
+        mul_comm T.Lf T.Lp, _root_.AxiomaticCircuits.ord_div_self (mul_ne_zero hLp_ne hLf_ne), one_mul]
   exact ⟨hVim, hSqGain⟩
 
 -- ============================================================================
@@ -16897,19 +15824,19 @@ theorem m143_dissipative_lcl_exact_unity_pf_preservation_and_first_law
     have hInv : I_shunt = m143_pMul { re := (0 : F), im := (1 : F) / X0 } V_C := by
       apply m143_phasor_ext
       · dsimp only [m143_pMul]
-        rw [zero_mul, m143_zero_sub, m143_div_mul_assoc, one_mul, ← m143_neg_div]
+        rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul, ← _root_.AxiomaticCircuits.ord_neg_div]
         exact hRe
       · dsimp only [m143_pMul]
-        rw [zero_mul, zero_add, m143_div_mul_assoc, one_mul]
+        rw [zero_mul, zero_add, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul]
         exact hIm
     rw [hInv, hVC, ← m143_pMul_assoc]
     have hProd : m143_pMul { re := (0 : F), im := (1 : F) / X0 } { re := r_dcr + R_L, im := X0 } =
         { re := -(1 : F), im := (r_dcr + R_L) / X0 } := by
       apply m143_phasor_ext
       · dsimp only [m143_pMul]
-        rw [zero_mul, m143_zero_sub, m143_div_mul_assoc, one_mul, m143_div_self hX0_ne]
+        rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul, _root_.AxiomaticCircuits.ord_div_self hX0_ne]
       · dsimp only [m143_pMul]
-        rw [zero_mul, zero_add, m143_div_mul_assoc, one_mul]
+        rw [zero_mul, zero_add, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div, one_mul]
     rw [hProd]
   have hOneMul : I_L = m143_pMul (m143_zRes (1 : F)) I_L := by
     rw [m143_pMul_zRes]
@@ -16946,9 +15873,9 @@ theorem m143_dissipative_lcl_exact_unity_pf_preservation_and_first_law
         { re := (0 : F), im := D / X0 } := by
       apply m143_phasor_ext
       · dsimp only [m143_pAdd, m143_pMul, m143_zIndDCR]
-        rw [mul_zero, m143_zero_sub, mul_div_cancel_left (r_dcr + R_L) hX0_ne, neg_add_cancel]
+        rw [mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, mul_div_cancel_left (r_dcr + R_L) hX0_ne, neg_add_cancel]
       · dsimp only [m143_pAdd, m143_pMul, m143_zIndDCR, D]
-        rw [mul_zero, add_zero, m143_mul_div_assoc, add_comm _ X0]
+        rw [mul_zero, add_zero, _root_.AxiomaticCircuits.ord_mul_div_assoc, add_comm _ X0]
         apply (eq_div_iff_mul_eq hX0_ne).mpr
         rw [mul_add, mul_div_cancel_left _ hX0_ne]
         rfl
@@ -16957,9 +15884,9 @@ theorem m143_dissipative_lcl_exact_unity_pf_preservation_and_first_law
   have hVs_re := congrArg m143_Phasor.re hVs_rel
   have hVs_im := congrArg m143_Phasor.im hVs_rel
   dsimp only [m143_vSrc, m143_pMul] at hVs_re hVs_im
-  rw [zero_mul, m143_zero_sub] at hVs_re
+  rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub] at hVs_re
   rw [zero_mul, zero_add] at hVs_im
-  have hIL_re : I_L.re = 0 := m143_eq_zero_of_mul_left hDOverX_ne hVs_im.symm
+  have hIL_re : I_L.re = 0 := _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hDOverX_ne hVs_im.symm
   have hIL_im : I_L.im = -((X0 * Vs) / D) := by
     have hMul : (D / X0) * I_L.im = -Vs := by
       have hNeg := congrArg Neg.neg hVs_re
@@ -16971,18 +15898,18 @@ theorem m143_dissipative_lcl_exact_unity_pf_preservation_and_first_law
         _ = X0 * ((D / X0) * I_L.im) := mul_assoc X0 (D / X0) I_L.im
         _ = X0 * (-Vs) := by rw [hMul]
         _ = -(X0 * Vs) := mul_neg X0 Vs
-    rw [(eq_div_iff_mul_eq hD_ne).mpr hMulD, m143_neg_div]
+    rw [(eq_div_iff_mul_eq hD_ne).mpr hMulD, _root_.AxiomaticCircuits.ord_neg_div]
   have hIL : I_L = { re := 0, im := -((X0 * Vs) / D) } := m143_phasor_ext hIL_re hIL_im
   have hIin : I_in = { re := ((r_dcr + R_L) * Vs) / D, im := 0 } := by
     rw [hIin_rel, hIL]
     apply m143_phasor_ext
     · dsimp only [m143_pMul]
-      rw [zero_mul, mul_neg, m143_zero_sub, neg_neg]
-      rw [m143_div_mul_div (r_dcr + R_L) (X0 * Vs) hX0_ne hD_ne]
+      rw [zero_mul, mul_neg, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg]
+      rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (r_dcr + R_L) (X0 * Vs) hX0_ne hD_ne]
       have hReorder : (r_dcr + R_L) * (X0 * Vs) = X0 * ((r_dcr + R_L) * Vs) := by
         rw [← mul_assoc (r_dcr + R_L) X0 Vs, mul_comm (r_dcr + R_L) X0, mul_assoc]
       rw [hReorder]
-      exact m143_cancel_common_left hX0_ne hD_ne
+      exact (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_m70_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) hX0_ne hD_ne
     · dsimp only [m143_pMul]
       rw [zero_mul, mul_zero, add_zero]
   have hQ0 : m143_pReactivePower (m143_vSrc Vs) I_in = 0 := by
@@ -17075,7 +16002,7 @@ theorem m143_finite_inductor_dcr_efficiency_and_optimal_matched_load
   have hPin_val : m143_pActivePower (m143_vSrc Vs) I_in = ((r_dcr + R_L) * sq Vs) / D := by
     rw [hDiss.2.1]
     dsimp only [m143_pActivePower, m143_vSrc]
-    rw [zero_mul, add_zero, m143_mul_div_assoc]
+    rw [zero_mul, add_zero, _root_.AxiomaticCircuits.ord_mul_div_assoc]
     have hNum : Vs * ((r_dcr + R_L) * Vs) = (r_dcr + R_L) * sq Vs := by
       dsimp only [sq]
       rw [mul_comm Vs ((r_dcr + R_L) * Vs), mul_assoc]
@@ -17088,7 +16015,7 @@ theorem m143_finite_inductor_dcr_efficiency_and_optimal_matched_load
     rw [hDiss.1]
     dsimp only [m143_pNormSq]
     have hSq0 : sq (0 : F) = 0 := mul_zero 0
-    rw [hSq0, zero_add, m143_sq_neg, m143_sq_div (X0 * Vs) hD_ne, m143_mul_div_assoc]
+    rw [hSq0, zero_add, _root_.AxiomaticCircuits.shared_490_p06_sq_neg, _root_.AxiomaticCircuits.shared_130_sq_div (X0 * Vs) hD_ne, _root_.AxiomaticCircuits.ord_mul_div_assoc]
     have hSqMul : sq (X0 * Vs) = sq X0 * sq Vs := by
       dsimp only [sq]
       exact mul_mul_mul_comm X0 Vs X0 Vs
@@ -17096,14 +16023,14 @@ theorem m143_finite_inductor_dcr_efficiency_and_optimal_matched_load
   have hEffEq :
       (R_L * m143_pNormSq I_L) / m143_pActivePower (m143_vSrc Vs) I_in =
       m143_lclEfficiency X0 r_dcr R_L := by
-    apply m143_div_eq_of_mul_eq hPin_ne
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hPin_ne
     rw [hPin_val, hPload_val]
     dsimp only [m143_lclEfficiency]
     rw [← hD_expand]
     have hDenNe : (r_dcr + R_L) * D ≠ 0 := mul_ne_zero hrRL_ne hD_ne
     have hSqD_ne : sq D ≠ 0 := mul_ne_zero hD_ne hD_ne
-    rw [m143_div_mul_div ((r_dcr + R_L) * sq Vs) (sq X0 * R_L) hD_ne hDenNe]
-    apply m143_div_eq_of_mul_eq (mul_ne_zero hD_ne hDenNe)
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div ((r_dcr + R_L) * sq Vs) (sq X0 * R_L) hD_ne hDenNe]
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero hD_ne hDenNe)
     apply eq_of_mul_right_cancel hSqD_ne
     calc
       ((D * ((r_dcr + R_L) * D)) * ((R_L * (sq X0 * sq Vs)) / sq D)) * sq D
@@ -17155,7 +16082,7 @@ theorem m143_finite_inductor_dcr_efficiency_and_optimal_matched_load
     rw [hDopt, add_comm r_dcr R_opt]
     have hDenOptNe : (R_opt + r_dcr) * (R_opt * (R_opt + r_dcr)) ≠ 0 :=
       mul_ne_zero hRopt_sum_ne (mul_ne_zero hRopt_ne hRopt_sum_ne)
-    apply m143_div_eq_of_mul_eq hDenOptNe
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hDenOptNe
     apply eq_of_mul_right_cancel hRopt_sum_ne
     calc
       (((R_opt + r_dcr) * (R_opt * (R_opt + r_dcr))) *
@@ -17312,7 +16239,7 @@ theorem m143_high_q_dcr_current_regulation_and_efficiency_lower_bound
   have hRatio : (-I_L.im) / (Vs / X0) = sq X0 / D := by
     have hIL_im : I_L.im = -((X0 * Vs) / D) := congrArg m143_Phasor.im hDiss.1
     rw [hIL_im, neg_neg]
-    apply m143_div_eq_of_mul_eq hId_ne
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hId_ne
     apply eq_of_mul_right_cancel hD_ne
     calc
       ((Vs / X0) * (sq X0 / D)) * D
@@ -17342,7 +16269,7 @@ theorem m143_high_q_dcr_current_regulation_and_efficiency_lower_bound
     have hStep := mul_lt_mul_of_pos_right hCross (inv_pos (OrderedField.mul_pos hD_pos hSqX0_pos))
     have hL : (eps * sq X0) * inv (D * sq X0) = eps / D := by
       rw [← div_eq_mul_inv]
-      apply m143_div_eq_of_mul_eq (mul_ne_zero hD_ne hSqX0_ne)
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero hD_ne hSqX0_ne)
       calc
         (D * sq X0) * (eps / D)
           = (D * (eps / D)) * sq X0 := by
@@ -17350,7 +16277,7 @@ theorem m143_high_q_dcr_current_regulation_and_efficiency_lower_bound
         _ = eps * sq X0 := by rw [mul_div_cancel_left eps hD_ne]
     have hR : (eps * D) * inv (D * sq X0) = eps / sq X0 := by
       rw [← div_eq_mul_inv]
-      apply m143_div_eq_of_mul_eq (mul_ne_zero hD_ne hSqX0_ne)
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero hD_ne hSqX0_ne)
       calc
         (D * sq X0) * (eps / sq X0)
           = D * (sq X0 * (eps / sq X0)) := mul_assoc D (sq X0) _
@@ -17367,7 +16294,7 @@ theorem m143_high_q_dcr_current_regulation_and_efficiency_lower_bound
       add_pos hX0_pos (OrderedField.mul_pos two_pos hr_pos)
     have hX2r_ne : X0 + 2 * r_dcr ≠ 0 := ne_of_gt hX2r_pos
     have hRhsSimpl : (1 : F) / (1 + (2 * r_dcr) / X0) = X0 / (X0 + 2 * r_dcr) := by
-      apply m143_div_eq_of_mul_eq h1p_ne
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq h1p_ne
       apply eq_of_mul_right_cancel hX2r_ne
       calc
         ((1 + (2 * r_dcr) / X0) * (X0 / (X0 + 2 * r_dcr))) * (X0 + 2 * r_dcr)
@@ -17455,7 +16382,7 @@ theorem m143_high_q_dcr_current_regulation_and_efficiency_lower_bound
     have hL1 : ((sq X0 * X0) * (X0 + 2 * r_dcr)) * inv (DenNom * (X0 + 2 * r_dcr)) =
         (sq X0 * X0) / DenNom := by
       rw [← div_eq_mul_inv]
-      apply m143_div_eq_of_mul_eq (mul_ne_zero hDenNom_ne hX2r_ne)
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero hDenNom_ne hX2r_ne)
       calc
         (DenNom * (X0 + 2 * r_dcr)) * ((sq X0 * X0) / DenNom)
           = (DenNom * ((sq X0 * X0) / DenNom)) * (X0 + 2 * r_dcr) := by
@@ -17464,7 +16391,7 @@ theorem m143_high_q_dcr_current_regulation_and_efficiency_lower_bound
               rw [mul_div_cancel_left _ hDenNom_ne]
     have hR1 : (DenNom * X0) * inv (DenNom * (X0 + 2 * r_dcr)) = X0 / (X0 + 2 * r_dcr) := by
       rw [← div_eq_mul_inv]
-      exact m143_cancel_common_left hDenNom_ne hX2r_ne
+      exact (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_m70_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) hDenNom_ne hX2r_ne
     rw [hL1, hR1] at hStep
     exact hStep
   exact ⟨hDroop, hDroopPos, hDroopLt, hEffNomLt⟩
@@ -17474,18 +16401,18 @@ theorem m143_high_q_dcr_current_regulation_and_efficiency_lower_bound
 -- ============================================================================
 theorem m143_ev_wireless_charger_rational_master_witness
     {F : Type u} [OrderedField F] :
-    let n10 : F := m143_natF 10
+    let n10 : F := natF 10
     let n100 : F := n10 * n10
     let X0 : F := n10 * n100
-    let Vs : F := m143_natF 4 * n100
+    let Vs : F := natF 4 * n100
     let T : m143_LCCTank F :=
       { Lf := 1,
         Cf := 1,
-        Cs := m143_natF 49 / m143_natF 32,
-        Lp := m143_natF 81 / m143_natF 49 }
+        Cs := natF 49 / natF 32,
+        Lp := natF 81 / natF 49 }
     let w_CC : F := 1
-    let w_CV : F := m143_natF 4 / m143_natF 3
-    let Vs_ev : F := m143_natF 35 * n10
+    let w_CV : F := natF 4 / natF 3
+    let Vs_ev : F := natF 35 * n10
     (∀ (I_in1 I_sh1 I_L1 V_C1 V_L1 I_in2 I_sh2 I_L2 V_C2 V_L2 : m143_Phasor F),
       m143_pSub (m143_vSrc Vs) V_C1 = m143_pMul (m143_zInd X0) I_in1 →
       V_C1 = m143_pMul (m143_zCap X0) I_sh1 →
@@ -17495,12 +16422,12 @@ theorem m143_ev_wireless_charger_rational_master_witness
       m143_pSub (m143_vSrc Vs) V_C2 = m143_pMul (m143_zInd X0) I_in2 →
       V_C2 = m143_pMul (m143_zCap X0) I_sh2 →
       m143_pSub V_C2 V_L2 = m143_pMul (m143_zInd X0) I_L2 →
-      V_L2 = m143_pMul (m143_zRes (m143_natF 2 * X0)) I_L2 →
+      V_L2 = m143_pMul (m143_zRes (natF 2 * X0)) I_L2 →
       I_in2 = m143_pAdd I_sh2 I_L2 →
-      I_L1 = { re := 0, im := -(m143_natF 2 / m143_natF 5) } ∧
+      I_L1 = { re := 0, im := -(natF 2 / natF 5) } ∧
       I_L2 = I_L1 ∧
-      I_in1 = { re := 1 / m143_natF 25, im := 0 } ∧
-      I_in2 = { re := m143_natF 4 / m143_natF 5, im := 0 }) ∧
+      I_in1 = { re := 1 / natF 25, im := 0 } ∧
+      I_in2 = { re := natF 4 / natF 5, im := 0 }) ∧
     (∀ (I_in0 I_sh0 I_L0 V_C0 V_L0 : m143_Phasor F),
       m143_pSub (m143_vSrc Vs) V_C0 = m143_pMul (m143_zInd X0) I_in0 →
       V_C0 = m143_pMul (m143_zCap X0) I_sh0 →
@@ -17508,7 +16435,7 @@ theorem m143_ev_wireless_charger_rational_master_witness
       V_L0 = m143_pMul (m143_zRes 0) I_L0 →
       I_in0 = m143_pAdd I_sh0 I_L0 →
       I_in0 = m143_pZero ∧
-      I_L0 = { re := 0, im := -(m143_natF 2 / m143_natF 5) }) ∧
+      I_L0 = { re := 0, im := -(natF 2 / natF 5) }) ∧
     ((∀ (R_L : F) (I_in I_Cf I_L V_C V_out : m143_Phasor F),
         (0 : F) ≤ R_L →
         m143_pSub (m143_vSrc Vs_ev) V_C = m143_pMul (m143_zInd (m143_lccXf T w_CC)) I_in →
@@ -17525,58 +16452,58 @@ theorem m143_ev_wireless_charger_rational_master_witness
         m143_pSub V_C V_out = m143_pMul (m143_zInd (m143_lccX2 T w_CV)) I_L →
         V_out = m143_pMul (m143_zRes R_L) I_L →
         I_in = m143_pAdd I_Cf I_L →
-        V_out = { re := -(m143_natF 45 * n10), im := 0 })) ∧
-    (sq (m143_natF 5 : F) = sq (m143_natF 4 : F) + sq (m143_natF 3 : F) ∧
-     m143_lclEfficiency (m143_natF 4 : F) (m143_natF 3 : F) (m143_natF 5 : F) =
-       (1 : F) / (m143_natF 4 : F) ∧
-     ∀ (R_L : F), (0 : F) < R_L → R_L ≠ (m143_natF 5 : F) →
-       m143_lclEfficiency (m143_natF 4 : F) (m143_natF 3 : F) R_L <
-         (1 : F) / (m143_natF 4 : F)) := by
-  let n10 : F := m143_natF 10
+        V_out = { re := -(natF 45 * n10), im := 0 })) ∧
+    (sq (natF 5 : F) = sq (natF 4 : F) + sq (natF 3 : F) ∧
+     m143_lclEfficiency (natF 4 : F) (natF 3 : F) (natF 5 : F) =
+       (1 : F) / (natF 4 : F) ∧
+     ∀ (R_L : F), (0 : F) < R_L → R_L ≠ (natF 5 : F) →
+       m143_lclEfficiency (natF 4 : F) (natF 3 : F) R_L <
+         (1 : F) / (natF 4 : F)) := by
+  let n10 : F := natF 10
   let n100 : F := n10 * n10
   let X0 : F := n10 * n100
-  let Vs : F := m143_natF 4 * n100
+  let Vs : F := natF 4 * n100
   let T : m143_LCCTank F :=
     { Lf := 1,
       Cf := 1,
-      Cs := m143_natF 49 / m143_natF 32,
-      Lp := m143_natF 81 / m143_natF 49 }
+      Cs := natF 49 / natF 32,
+      Lp := natF 81 / natF 49 }
   let w_CC : F := 1
-  let w_CV : F := m143_natF 4 / m143_natF 3
-  let Vs_ev : F := m143_natF 35 * n10
-  have h3_pos : (0 : F) < m143_natF 3 := m143_natF_succ_pos 2
-  have h4_pos : (0 : F) < m143_natF 4 := m143_natF_succ_pos 3
-  have h5_pos : (0 : F) < m143_natF 5 := m143_natF_succ_pos 4
-  have h7_pos : (0 : F) < m143_natF 7 := m143_natF_succ_pos 6
-  have h9_pos : (0 : F) < m143_natF 9 := m143_natF_succ_pos 8
-  have h10_pos : (0 : F) < n10 := m143_natF_succ_pos 9
-  have h25_pos : (0 : F) < m143_natF 25 := m143_natF_succ_pos 24
-  have h32_pos : (0 : F) < m143_natF 32 := m143_natF_succ_pos 31
-  have h49_pos : (0 : F) < m143_natF 49 := m143_natF_succ_pos 48
-  have h81_pos : (0 : F) < m143_natF 81 := m143_natF_succ_pos 80
+  let w_CV : F := natF 4 / natF 3
+  let Vs_ev : F := natF 35 * n10
+  have h3_pos : (0 : F) < natF 3 := m136_natF_succ_pos 2
+  have h4_pos : (0 : F) < natF 4 := m136_natF_succ_pos 3
+  have h5_pos : (0 : F) < natF 5 := m136_natF_succ_pos 4
+  have h7_pos : (0 : F) < natF 7 := m136_natF_succ_pos 6
+  have h9_pos : (0 : F) < natF 9 := m136_natF_succ_pos 8
+  have h10_pos : (0 : F) < n10 := m136_natF_succ_pos 9
+  have h25_pos : (0 : F) < natF 25 := m136_natF_succ_pos 24
+  have h32_pos : (0 : F) < natF 32 := m136_natF_succ_pos 31
+  have h49_pos : (0 : F) < natF 49 := m136_natF_succ_pos 48
+  have h81_pos : (0 : F) < natF 81 := m136_natF_succ_pos 80
   have h100_pos : (0 : F) < n100 := OrderedField.mul_pos h10_pos h10_pos
   have hX0_pos : (0 : F) < X0 := OrderedField.mul_pos h10_pos h100_pos
   have hVs_pos : (0 : F) < Vs := OrderedField.mul_pos h4_pos h100_pos
   have hX0_ne : X0 ≠ 0 := ne_of_gt hX0_pos
-  have h5_ne : (m143_natF 5 : F) ≠ 0 := ne_of_gt h5_pos
-  have h25_ne : (m143_natF 25 : F) ≠ 0 := ne_of_gt h25_pos
-  have hVsDivX0 : Vs / X0 = m143_natF 2 / m143_natF 5 := by
-    apply m143_div_eq_of_mul_eq hX0_ne
+  have h5_ne : (natF 5 : F) ≠ 0 := ne_of_gt h5_pos
+  have h25_ne : (natF 25 : F) ≠ 0 := ne_of_gt h25_pos
+  have hVsDivX0 : Vs / X0 = natF 2 / natF 5 := by
+    apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hX0_ne
     apply eq_of_mul_right_cancel h5_ne
     calc
-      (X0 * (m143_natF 2 / m143_natF 5)) * m143_natF 5
-        = X0 * ((m143_natF 2 / m143_natF 5) * m143_natF 5) := mul_assoc _ _ _
-      _ = X0 * m143_natF 2 := by rw [div_mul_cancel _ h5_ne]
-      _ = (m143_natF 2 * n10) * n100 := by
+      (X0 * (natF 2 / natF 5)) * natF 5
+        = X0 * ((natF 2 / natF 5) * natF 5) := mul_assoc _ _ _
+      _ = X0 * natF 2 := by rw [div_mul_cancel _ h5_ne]
+      _ = (natF 2 * n10) * n100 := by
             dsimp only [X0]
-            rw [mul_comm (n10 * n100) (m143_natF 2), ← mul_assoc]
-      _ = (m143_natF 4 * m143_natF 5) * n100 := by
+            rw [mul_comm (n10 * n100) (natF 2), ← mul_assoc]
+      _ = (natF 4 * natF 5) * n100 := by
             dsimp only [n10]
-            rw [← m143_natF_mul 2 10, ← m143_natF_mul 4 5]
-      _ = Vs * m143_natF 5 := by
+            rw [← m136_natF_mul 2 10, ← m136_natF_mul 4 5]
+      _ = Vs * natF 5 := by
             dsimp only [Vs]
-            rw [mul_assoc (m143_natF 4) (m143_natF 5) n100,
-                mul_comm (m143_natF 5) n100, ← mul_assoc]
+            rw [mul_assoc (natF 4) (natF 5) n100,
+                mul_comm (natF 5) n100, ← mul_assoc]
   have hPart1 :
       ∀ (I_in1 I_sh1 I_L1 V_C1 V_L1 I_in2 I_sh2 I_L2 V_C2 V_L2 : m143_Phasor F),
         m143_pSub (m143_vSrc Vs) V_C1 = m143_pMul (m143_zInd X0) I_in1 →
@@ -17587,12 +16514,12 @@ theorem m143_ev_wireless_charger_rational_master_witness
         m143_pSub (m143_vSrc Vs) V_C2 = m143_pMul (m143_zInd X0) I_in2 →
         V_C2 = m143_pMul (m143_zCap X0) I_sh2 →
         m143_pSub V_C2 V_L2 = m143_pMul (m143_zInd X0) I_L2 →
-        V_L2 = m143_pMul (m143_zRes (m143_natF 2 * X0)) I_L2 →
+        V_L2 = m143_pMul (m143_zRes (natF 2 * X0)) I_L2 →
         I_in2 = m143_pAdd I_sh2 I_L2 →
-        I_L1 = { re := 0, im := -(m143_natF 2 / m143_natF 5) } ∧
+        I_L1 = { re := 0, im := -(natF 2 / natF 5) } ∧
         I_L2 = I_L1 ∧
-        I_in1 = { re := 1 / m143_natF 25, im := 0 } ∧
-        I_in2 = { re := m143_natF 4 / m143_natF 5, im := 0 } := by
+        I_in1 = { re := 1 / natF 25, im := 0 } ∧
+        I_in2 = { re := natF 4 / natF 5, im := 0 } := by
     intro I_in1 I_sh1 I_L1 V_C1 V_L1 I_in2 I_sh2 I_L2 V_C2 V_L2
       h1a h1b h1c h1d h1e h2a h2b h2c h2d h2e
     have c1 := m143_boucherot_lcl_load_independent_constant_current
@@ -17603,39 +16530,39 @@ theorem m143_ev_wireless_charger_rational_master_witness
       hX0_ne h2a h2b h2c h2d h2e
     have u2 := m143_boucherot_lcl_all_load_unity_power_factor_gyration
       hX0_ne h2a h2b h2c h2d h2e
-    have hIL1_eq : I_L1 = { re := 0, im := -(m143_natF 2 / m143_natF 5) } := by
+    have hIL1_eq : I_L1 = { re := 0, im := -(natF 2 / natF 5) } := by
       rw [c1.1, hVsDivX0]
     have hIL2_eq : I_L2 = I_L1 := by
       rw [c2.1, c1.1]
-    have hIn1_val : (n100 / sq X0) * Vs = 1 / m143_natF 25 := by
-      rw [← m143_div_div_sq n100 Vs hX0_ne, hVsDivX0, m143_mul_div_assoc]
-      apply m143_div_eq_of_mul_eq hX0_ne
+    have hIn1_val : (n100 / sq X0) * Vs = 1 / natF 25 := by
+      rw [← m143_div_div_sq n100 Vs hX0_ne, hVsDivX0, _root_.AxiomaticCircuits.ord_mul_div_assoc]
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hX0_ne
       apply eq_of_mul_right_cancel h25_ne
       calc
-        (X0 * (1 / m143_natF 25)) * m143_natF 25
-          = X0 * ((1 / m143_natF 25) * m143_natF 25) := mul_assoc _ _ _
+        (X0 * (1 / natF 25)) * natF 25
+          = X0 * ((1 / natF 25) * natF 25) := mul_assoc _ _ _
         _ = X0 := by rw [div_mul_cancel 1 h25_ne, mul_one]
-        _ = (m143_natF 2 * m143_natF 5) * n100 := by
+        _ = (natF 2 * natF 5) * n100 := by
               dsimp only [X0, n10]
-              rw [← m143_natF_mul 2 5]
-        _ = ((n100 * m143_natF 2) / m143_natF 5) * m143_natF 25 := by
-              have h25eq : (m143_natF 25 : F) = m143_natF 5 * m143_natF 5 := m143_natF_mul 5 5
-              rw [h25eq, ← mul_assoc ((n100 * m143_natF 2) / m143_natF 5) (m143_natF 5) (m143_natF 5),
-                  div_mul_cancel _ h5_ne, mul_comm n100 (m143_natF 2),
-                  mul_assoc (m143_natF 2) n100 (m143_natF 5),
-                  mul_comm n100 (m143_natF 5),
-                  ← mul_assoc (m143_natF 2) (m143_natF 5) n100]
-    have hIn2_val : ((m143_natF 2 * X0) / sq X0) * Vs = m143_natF 4 / m143_natF 5 := by
-      rw [← m143_div_div_sq (m143_natF 2 * X0) Vs hX0_ne, hVsDivX0]
-      have hCancelX : ((m143_natF 2 * X0) * (m143_natF 2 / m143_natF 5)) / X0 =
-          m143_natF 2 * (m143_natF 2 / m143_natF 5) := by
-        rw [mul_comm (m143_natF 2) X0, mul_assoc X0 (m143_natF 2) _,
-            mul_comm X0 (m143_natF 2 * (m143_natF 2 / m143_natF 5)),
+              rw [← m136_natF_mul 2 5]
+        _ = ((n100 * natF 2) / natF 5) * natF 25 := by
+              have h25eq : (natF 25 : F) = natF 5 * natF 5 := m136_natF_mul 5 5
+              rw [h25eq, ← mul_assoc ((n100 * natF 2) / natF 5) (natF 5) (natF 5),
+                  div_mul_cancel _ h5_ne, mul_comm n100 (natF 2),
+                  mul_assoc (natF 2) n100 (natF 5),
+                  mul_comm n100 (natF 5),
+                  ← mul_assoc (natF 2) (natF 5) n100]
+    have hIn2_val : ((natF 2 * X0) / sq X0) * Vs = natF 4 / natF 5 := by
+      rw [← m143_div_div_sq (natF 2 * X0) Vs hX0_ne, hVsDivX0]
+      have hCancelX : ((natF 2 * X0) * (natF 2 / natF 5)) / X0 =
+          natF 2 * (natF 2 / natF 5) := by
+        rw [mul_comm (natF 2) X0, mul_assoc X0 (natF 2) _,
+            mul_comm X0 (natF 2 * (natF 2 / natF 5)),
             mul_div_cancel_right _ hX0_ne]
-      rw [hCancelX, m143_mul_div_assoc, ← m143_natF_mul 2 2]
-    have hIn1_eq : I_in1 = { re := 1 / m143_natF 25, im := 0 } := by
+      rw [hCancelX, _root_.AxiomaticCircuits.ord_mul_div_assoc, ← m136_natF_mul 2 2]
+    have hIn1_eq : I_in1 = { re := 1 / natF 25, im := 0 } := by
       rw [u1.1, hIn1_val]
-    have hIn2_eq : I_in2 = { re := m143_natF 4 / m143_natF 5, im := 0 } := by
+    have hIn2_eq : I_in2 = { re := natF 4 / natF 5, im := 0 } := by
       rw [u2.1, hIn2_val]
     exact ⟨hIL1_eq, hIL2_eq, hIn1_eq, hIn2_eq⟩
   have hPart2 :
@@ -17646,11 +16573,11 @@ theorem m143_ev_wireless_charger_rational_master_witness
         V_L0 = m143_pMul (m143_zRes 0) I_L0 →
         I_in0 = m143_pAdd I_sh0 I_L0 →
         I_in0 = m143_pZero ∧
-        I_L0 = { re := 0, im := -(m143_natF 2 / m143_natF 5) } := by
+        I_L0 = { re := 0, im := -(natF 2 / natF 5) } := by
     intro I_in0 I_sh0 I_L0 V_C0 V_L0 ha hb hc hd he
     have hDS := (m143_dead_short_zero_source_current_vs_open_circuit_divergence
       hX0_pos hVs_pos).1 I_in0 I_sh0 I_L0 V_C0 V_L0 ha hb hc hd he
-    have hIL0 : I_L0 = { re := 0, im := -(m143_natF 2 / m143_natF 5) } := by
+    have hIL0 : I_L0 = { re := 0, im := -(natF 2 / natF 5) } := by
       rw [hDS.2.2.1, hVsDivX0]
     exact ⟨hDS.1, hIL0⟩
   have hCC_Xf1 : m143_lccXf T w_CC = 1 := by
@@ -17660,33 +16587,33 @@ theorem m143_ev_wireless_charger_rational_master_witness
     rw [hCC_Xf1]
     dsimp only [m143_lccXCf, T, w_CC]
     rw [one_mul]
-    exact (m143_div_self (ne_of_gt OrderedField.zero_lt_one)).symm
+    exact (_root_.AxiomaticCircuits.ord_div_self (ne_of_gt OrderedField.zero_lt_one)).symm
   have hCC_res2 : m143_lccX2 T w_CC = m143_lccXf T w_CC := by
     rw [hCC_Xf1]
     dsimp only [m143_lccX2, T, w_CC]
-    rw [one_mul, one_mul, m143_one_div_div (ne_of_gt h49_pos) (ne_of_gt h32_pos),
-        div_eq_mul_inv (m143_natF 81) _, div_eq_mul_inv (m143_natF 32) _,
+    rw [one_mul, one_mul, _root_.AxiomaticCircuits.shared_586_one_div_div (ne_of_gt h49_pos) (ne_of_gt h32_pos),
+        div_eq_mul_inv (natF 81) _, div_eq_mul_inv (natF 32) _,
         ← sub_mul, ← div_eq_mul_inv]
-    have h81 : (m143_natF 81 : F) = m143_natF 32 + m143_natF 49 := m143_natF_add 32 49
-    rw [h81, add_comm (m143_natF 32) (m143_natF 49), add_sub_cancel,
-        m143_div_self (ne_of_gt h49_pos)]
+    have h81 : (natF 81 : F) = natF 32 + natF 49 := m136_natF_add 32 49
+    rw [h81, add_comm (natF 32) (natF 49), add_sub_cancel,
+        _root_.AxiomaticCircuits.ord_div_self (ne_of_gt h49_pos)]
   have hSqOm : sq (sq w_CV - 1) = T.Lf / T.Lp := by
     dsimp only [w_CV, T]
-    have h3_ne : (m143_natF 3 : F) ≠ 0 := ne_of_gt h3_pos
-    have h9_ne : (m143_natF 9 : F) ≠ 0 := ne_of_gt h9_pos
-    have hSq43 : sq ((m143_natF 4 : F) / m143_natF 3) = m143_natF 16 / m143_natF 9 := by
-      rw [m143_sq_div (m143_natF 4) h3_ne]
+    have h3_ne : (natF 3 : F) ≠ 0 := ne_of_gt h3_pos
+    have h9_ne : (natF 9 : F) ≠ 0 := ne_of_gt h9_pos
+    have hSq43 : sq ((natF 4 : F) / natF 3) = natF 16 / natF 9 := by
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div (natF 4) h3_ne]
       dsimp only [sq]
-      rw [← m143_natF_mul 4 4, ← m143_natF_mul 3 3]
-    have hSub1 : (m143_natF 16 : F) / m143_natF 9 - 1 = m143_natF 7 / m143_natF 9 := by
-      rw [← m143_div_self h9_ne, div_eq_mul_inv (m143_natF 16) _,
-          div_eq_mul_inv (m143_natF 9) _, ← sub_mul, ← div_eq_mul_inv]
-      have h16 : (m143_natF 16 : F) = m143_natF 9 + m143_natF 7 := m143_natF_add 9 7
-      rw [h16, add_comm (m143_natF 9) (m143_natF 7), add_sub_cancel]
-    rw [hSq43, hSub1, m143_sq_div (m143_natF 7) h9_ne,
-        m143_one_div_div (ne_of_gt h81_pos) (ne_of_gt h49_pos)]
+      rw [← m136_natF_mul 4 4, ← m136_natF_mul 3 3]
+    have hSub1 : (natF 16 : F) / natF 9 - 1 = natF 7 / natF 9 := by
+      rw [← _root_.AxiomaticCircuits.ord_div_self h9_ne, div_eq_mul_inv (natF 16) _,
+          div_eq_mul_inv (natF 9) _, ← sub_mul, ← div_eq_mul_inv]
+      have h16 : (natF 16 : F) = natF 9 + natF 7 := m136_natF_add 9 7
+      rw [h16, add_comm (natF 9) (natF 7), add_sub_cancel]
+    rw [hSq43, hSub1, _root_.AxiomaticCircuits.shared_130_sq_div (natF 7) h9_ne,
+        _root_.AxiomaticCircuits.shared_586_one_div_div (ne_of_gt h81_pos) (ne_of_gt h49_pos)]
     dsimp only [sq]
-    rw [← m143_natF_mul 7 7, ← m143_natF_mul 9 9]
+    rw [← m136_natF_mul 7 7, ← m136_natF_mul 9 9]
   have hDetCV :
       (m143_lccXf T w_CV + m143_lccX2 T w_CV) -
         (m143_lccXf T w_CV * m143_lccX2 T w_CV) / m143_lccXCf T w_CV = 0 := by
@@ -17699,38 +16626,38 @@ theorem m143_ev_wireless_charger_rational_master_witness
     have hwCV_id : w_CV * w_CC = w_CV := mul_one w_CV
     rw [hwCV_id] at hLocusMp
     exact hLocusMp
-  have hXCf_cv_eq : m143_lccXCf T w_CV = m143_natF 3 / m143_natF 4 := by
+  have hXCf_cv_eq : m143_lccXCf T w_CV = natF 3 / natF 4 := by
     dsimp only [m143_lccXCf, T, w_CV]
     rw [mul_one]
-    exact m143_one_div_div (ne_of_gt h4_pos) (ne_of_gt h3_pos)
+    exact _root_.AxiomaticCircuits.shared_586_one_div_div (ne_of_gt h4_pos) (ne_of_gt h3_pos)
   have hAlphaCV_eq :
-      (1 : F) - m143_lccXf T w_CV / m143_lccXCf T w_CV = -(m143_natF 7 / m143_natF 9) := by
+      (1 : F) - m143_lccXf T w_CV / m143_lccXCf T w_CV = -(natF 7 / natF 9) := by
     rw [hXCf_cv_eq]
     dsimp only [m143_lccXf, T, w_CV]
     rw [mul_one]
-    have hRatio169 : ((m143_natF 4 : F) / m143_natF 3) / (m143_natF 3 / m143_natF 4) =
-        m143_natF 16 / m143_natF 9 := by
-      apply m143_div_eq_of_mul_eq (ne_of_gt (div_pos h3_pos h4_pos))
-      rw [m143_div_mul_div (m143_natF 3) (m143_natF 16) (ne_of_gt h4_pos) (ne_of_gt h9_pos)]
-      apply m143_div_eq_of_mul_eq (mul_ne_zero (ne_of_gt h4_pos) (ne_of_gt h9_pos))
+    have hRatio169 : ((natF 4 : F) / natF 3) / (natF 3 / natF 4) =
+        natF 16 / natF 9 := by
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (ne_of_gt (div_pos h3_pos h4_pos))
+      rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (natF 3) (natF 16) (ne_of_gt h4_pos) (ne_of_gt h9_pos)]
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (mul_ne_zero (ne_of_gt h4_pos) (ne_of_gt h9_pos))
       apply eq_of_mul_right_cancel (ne_of_gt h3_pos)
       calc
-        ((m143_natF 4 * m143_natF 9) * (m143_natF 4 / m143_natF 3)) * m143_natF 3
-          = (m143_natF 4 * m143_natF 9) * ((m143_natF 4 / m143_natF 3) * m143_natF 3) :=
+        ((natF 4 * natF 9) * (natF 4 / natF 3)) * natF 3
+          = (natF 4 * natF 9) * ((natF 4 / natF 3) * natF 3) :=
               mul_assoc _ _ _
-        _ = (m143_natF 4 * m143_natF 9) * m143_natF 4 := by
+        _ = (natF 4 * natF 9) * natF 4 := by
               rw [div_mul_cancel _ (ne_of_gt h3_pos)]
-        _ = (m143_natF 3 * m143_natF 16) * m143_natF 3 := by
-              rw [mul_comm (m143_natF 4) (m143_natF 9),
-                  mul_assoc (m143_natF 9) (m143_natF 4) (m143_natF 4),
-                  ← m143_natF_mul 4 4, ← m143_natF_mul 9 16,
-                  ← m143_natF_mul 3 16, ← m143_natF_mul 48 3]
-    rw [hRatio169, ← neg_sub (m143_natF 16 / m143_natF 9) 1]
-    have hSub1 : (m143_natF 16 : F) / m143_natF 9 - 1 = m143_natF 7 / m143_natF 9 := by
-      rw [← m143_div_self (ne_of_gt h9_pos), div_eq_mul_inv (m143_natF 16) _,
-          div_eq_mul_inv (m143_natF 9) _, ← sub_mul, ← div_eq_mul_inv]
-      have h16 : (m143_natF 16 : F) = m143_natF 9 + m143_natF 7 := m143_natF_add 9 7
-      rw [h16, add_comm (m143_natF 9) (m143_natF 7), add_sub_cancel]
+        _ = (natF 3 * natF 16) * natF 3 := by
+              rw [mul_comm (natF 4) (natF 9),
+                  mul_assoc (natF 9) (natF 4) (natF 4),
+                  ← m136_natF_mul 4 4, ← m136_natF_mul 9 16,
+                  ← m136_natF_mul 3 16, ← m136_natF_mul 48 3]
+    rw [hRatio169, ← neg_sub (natF 16 / natF 9) 1]
+    have hSub1 : (natF 16 : F) / natF 9 - 1 = natF 7 / natF 9 := by
+      rw [← _root_.AxiomaticCircuits.ord_div_self (ne_of_gt h9_pos), div_eq_mul_inv (natF 16) _,
+          div_eq_mul_inv (natF 9) _, ← sub_mul, ← div_eq_mul_inv]
+      have h16 : (natF 16 : F) = natF 9 + natF 7 := m136_natF_add 9 7
+      rw [h16, add_comm (natF 9) (natF 7), add_sub_cancel]
     rw [hSub1]
   have hAlphaCV_ne : (1 : F) - m143_lccXf T w_CV / m143_lccXCf T w_CV ≠ 0 := by
     rw [hAlphaCV_eq]
@@ -17757,7 +16684,7 @@ theorem m143_ev_wireless_charger_rational_master_witness
     intro R_L I_in I_Cf I_L V_C V_out hRL ha hb hc hd he
     have r := hLCC.1 R_L I_in I_Cf I_L V_C V_out hRL ha hb hc hd he
     have hDiv1' : Vs_ev / (1 : F) = Vs_ev := by
-      apply m143_div_eq_of_mul_eq (ne_of_gt OrderedField.zero_lt_one)
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq (ne_of_gt OrderedField.zero_lt_one)
       exact one_mul Vs_ev
     have hIL_ev : I_L = { re := 0, im := -Vs_ev } := by
       rw [r.1, hCC_Xf1, hDiv1']
@@ -17770,51 +16697,51 @@ theorem m143_ev_wireless_charger_rational_master_witness
         m143_pSub V_C V_out = m143_pMul (m143_zInd (m143_lccX2 T w_CV)) I_L →
         V_out = m143_pMul (m143_zRes R_L) I_L →
         I_in = m143_pAdd I_Cf I_L →
-        V_out = { re := -(m143_natF 45 * n10), im := 0 } := by
+        V_out = { re := -(natF 45 * n10), im := 0 } := by
     intro R_L I_in I_Cf I_L V_C V_out hRL ha hb hc hd he
     have r := (hLCC.2 R_L hRL).2 I_in I_Cf I_L V_C V_out ha hb hc hd he
     have h450 : Vs_ev / (1 - m143_lccXf T w_CV / m143_lccXCf T w_CV) =
-        -(m143_natF 45 * n10) := by
-      apply m143_div_eq_of_mul_eq hAlphaCV_ne
+        -(natF 45 * n10) := by
+      apply _root_.AxiomaticCircuits.shared_544_div_eq_of_mul_eq hAlphaCV_ne
       rw [hAlphaCV_eq, neg_mul_neg]
       dsimp only [Vs_ev]
       calc
-        (m143_natF 7 / m143_natF 9) * (m143_natF 45 * n10)
-          = ((m143_natF 7 * m143_natF 45) / m143_natF 9) * n10 := by
-              rw [← mul_assoc, m143_div_mul_assoc]
-        _ = m143_natF 35 * n10 := by
-              have h45 : (m143_natF 45 : F) = m143_natF 5 * m143_natF 9 := m143_natF_mul 5 9
-              have h35 : (m143_natF 35 : F) = m143_natF 7 * m143_natF 5 := m143_natF_mul 7 5
-              rw [h45, ← mul_assoc (m143_natF 7) (m143_natF 5) (m143_natF 9),
+        (natF 7 / natF 9) * (natF 45 * n10)
+          = ((natF 7 * natF 45) / natF 9) * n10 := by
+              rw [← mul_assoc, _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div]
+        _ = natF 35 * n10 := by
+              have h45 : (natF 45 : F) = natF 5 * natF 9 := m136_natF_mul 5 9
+              have h35 : (natF 35 : F) = natF 7 * natF 5 := m136_natF_mul 7 5
+              rw [h45, ← mul_assoc (natF 7) (natF 5) (natF 9),
                   ← h35, mul_div_cancel_right _ (ne_of_gt h9_pos)]
     rw [r, h450]
-  have hPyth : sq (m143_natF 5 : F) = sq (m143_natF 4 : F) + sq (m143_natF 3 : F) := by
+  have hPyth : sq (natF 5 : F) = sq (natF 4 : F) + sq (natF 3 : F) := by
     dsimp only [sq]
-    rw [← m143_natF_mul (F := F) 5 5, ← m143_natF_mul (F := F) 4 4,
-        ← m143_natF_mul (F := F) 3 3, ← m143_natF_add (F := F) 16 9]
-  have hPeakEta : m143_lclEfficiency (m143_natF 4 : F) (m143_natF 3 : F) (m143_natF 5 : F) =
-      (1 : F) / (m143_natF 4 : F) := by
+    rw [← m136_natF_mul (F := F) 5 5, ← m136_natF_mul (F := F) 4 4,
+        ← m136_natF_mul (F := F) 3 3, ← m136_natF_add (F := F) 16 9]
+  have hPeakEta : m143_lclEfficiency (natF 4 : F) (natF 3 : F) (natF 5 : F) =
+      (1 : F) / (natF 4 : F) := by
     dsimp only [m143_lclEfficiency, sq]
-    rw [← m143_natF_mul (F := F) 4 4, ← m143_natF_mul (F := F) 16 5,
-        ← m143_natF_add (F := F) 3 5, ← m143_natF_mul (F := F) 3 3,
-        ← m143_natF_add (F := F) 16 9, ← m143_natF_mul (F := F) 3 5,
-        ← m143_natF_add (F := F) 25 15, ← m143_natF_mul (F := F) 8 40]
-    have r80 : (m143_natF (16 * 5) : F) = (m143_natF 80 : F) * (1 : F) :=
-      (mul_one (m143_natF 80 : F)).symm
-    have hFact320 : (m143_natF (8 * 40) : F) = (m143_natF 80 : F) * (m143_natF 4 : F) := by
-      have r320 : (m143_natF (8 * 40) : F) = m143_natF (80 * 4) := rfl
-      rw [r320, m143_natF_mul (F := F) 80 4]
+    rw [← m136_natF_mul (F := F) 4 4, ← m136_natF_mul (F := F) 16 5,
+        ← m136_natF_add (F := F) 3 5, ← m136_natF_mul (F := F) 3 3,
+        ← m136_natF_add (F := F) 16 9, ← m136_natF_mul (F := F) 3 5,
+        ← m136_natF_add (F := F) 25 15, ← m136_natF_mul (F := F) 8 40]
+    have r80 : (natF (16 * 5) : F) = (natF 80 : F) * (1 : F) :=
+      (mul_one (natF 80 : F)).symm
+    have hFact320 : (natF (8 * 40) : F) = (natF 80 : F) * (natF 4 : F) := by
+      have r320 : (natF (8 * 40) : F) = natF (80 * 4) := rfl
+      rw [r320, m136_natF_mul (F := F) 80 4]
     rw [r80, hFact320]
-    have h80_pos : (0 : F) < m143_natF 80 := m143_natF_succ_pos 79
-    exact m143_cancel_common_left (ne_of_gt h80_pos) (ne_of_gt h4_pos)
+    have h80_pos : (0 : F) < natF 80 := m136_natF_succ_pos 79
+    exact (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_m70_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (ne_of_gt h80_pos) (ne_of_gt h4_pos)
   have hStrictAll :
-      ∀ (R_L : F), (0 : F) < R_L → R_L ≠ (m143_natF 5 : F) →
-        m143_lclEfficiency (m143_natF 4 : F) (m143_natF 3 : F) R_L <
-          (1 : F) / (m143_natF 4 : F) := by
+      ∀ (R_L : F), (0 : F) < R_L → R_L ≠ (natF 5 : F) →
+        m143_lclEfficiency (natF 4 : F) (natF 3 : F) R_L <
+          (1 : F) / (natF 4 : F) := by
     intro R_L hRL_pos hRL_ne5
-    let X4 : F := m143_natF 4
-    let r3 : F := m143_natF 3
-    let R5 : F := m143_natF 5
+    let X4 : F := natF 4
+    let r3 : F := natF 3
+    let R5 : F := natF 5
     have hrRL_pos : (0 : F) < r3 + R_L := add_pos h3_pos hRL_pos
     let D1 : F := sq X4 + r3 * (r3 + R_L)
     have hD1_pos : (0 : F) < D1 :=
@@ -17858,10 +16785,10 @@ theorem m143_ev_wireless_charger_rational_master_witness
         rw [m143_pMul_zRes]
         apply m143_phasor_ext
         · dsimp only [m143_pAdd, m143_pMul, m143_zIndDCR]
-          rw [mul_zero, mul_neg, m143_zero_sub, neg_neg, mul_zero, add_zero, m143_mul_div_assoc]
+          rw [mul_zero, mul_neg, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg, mul_zero, add_zero, _root_.AxiomaticCircuits.ord_mul_div_assoc]
         · dsimp only [m143_pAdd, m143_pMul, m143_zIndDCR]
           rw [mul_zero, add_zero, mul_neg, mul_neg, ← neg_add,
-              m143_mul_div_assoc, m143_mul_div_assoc,
+              _root_.AxiomaticCircuits.ord_mul_div_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc,
               div_eq_mul_inv (r3 * X4) D1, div_eq_mul_inv (R_L * X4) D1,
               ← add_mul, ← add_mul r3 R_L X4, ← div_eq_mul_inv]
       have hIin_eq : I_in = { re := (r3 + R_L) / D1, im := 0 } := by
@@ -17869,26 +16796,26 @@ theorem m143_ev_wireless_charger_rational_master_witness
         rw [hVC_eq]
         apply m143_phasor_ext
         · dsimp only [m143_pAdd, m143_pMul, I_L]
-          rw [zero_mul, mul_neg, m143_zero_sub, neg_neg, add_zero]
-          rw [m143_div_mul_div 1 ((r3 + R_L) * X4) hX4_ne hD1_ne, one_mul,
+          rw [zero_mul, mul_neg, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg, add_zero]
+          rw [_root_.AxiomaticCircuits.shared_805_div_mul_div 1 ((r3 + R_L) * X4) hX4_ne hD1_ne, one_mul,
               mul_comm (r3 + R_L) X4]
-          exact m143_cancel_common_left hX4_ne hD1_ne
+          exact (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_m70_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) hX4_ne hD1_ne
         · dsimp only [m143_pAdd, m143_pMul, I_L]
           rw [zero_mul, zero_add,
-              m143_div_mul_div 1 (X4 * X4) hX4_ne hD1_ne, one_mul,
-              m143_cancel_common_left hX4_ne hD1_ne, add_neg_cancel]
+              _root_.AxiomaticCircuits.shared_805_div_mul_div 1 (X4 * X4) hX4_ne hD1_ne, one_mul,
+              (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_m70_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) hX4_ne hD1_ne, add_neg_cancel]
       rw [hVC_eq, hIin_eq]
       apply m143_phasor_ext
       · dsimp only [m143_pSub, m143_vSrc, m143_pMul, m143_zIndDCR]
-        rw [mul_zero, sub_zero, m143_mul_div_assoc]
-        rw [← m143_div_self hD1_ne]
+        rw [mul_zero, sub_zero, _root_.AxiomaticCircuits.ord_mul_div_assoc]
+        rw [← _root_.AxiomaticCircuits.ord_div_self hD1_ne]
         dsimp only [D1, sq]
         rw [div_eq_mul_inv (X4 * X4 + r3 * (r3 + R_L)) _,
             div_eq_mul_inv (X4 * X4) _, ← sub_mul,
             add_comm (X4 * X4) _, add_sub_cancel, ← div_eq_mul_inv]
       · dsimp only [m143_pSub, m143_vSrc, m143_pMul, m143_zIndDCR]
-        rw [m143_zero_sub, neg_neg, mul_zero, zero_add,
-            m143_mul_div_assoc, mul_comm X4 (r3 + R_L)]
+        rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg, mul_zero, zero_add,
+            _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_comm X4 (r3 + R_L)]
     have hOpt := m143_finite_inductor_dcr_efficiency_and_optimal_matched_load
       (R_opt := R5) h4_pos h3_pos hRL_pos (ne_of_gt OrderedField.zero_lt_one) h5_pos hPyth
       hB1 hBsh hB2 hBL hKCL
@@ -17918,7 +16845,7 @@ theorem m143_boucherot_lc_short_firewall_nof {K : Type u} [NonOrderedField K]
     have h2 := congrArg (fun t => -(-(vRe / X0)) + t) hs
     dsimp at h2
     rw [← NonOrderedField.add_assoc, NonOrderedField.neg_add_cancel,
-        NonOrderedField.zero_add, m139_nof_add_zero] at h2
+        NonOrderedField.zero_add, _root_.AxiomaticCircuits.add_zero] at h2
     exact h2.symm
   have h_cancel : ∀ x : K, X0 * (x / X0) = x := fun x => by
     rw [NonOrderedField.div_eq_mul_inv,
@@ -17960,10 +16887,6 @@ structure m144_Polyphase4 (F : Type u) where
   v90  : m144_Phasor2D F
   v180 : m144_Phasor2D F
   v270 : m144_Phasor2D F
-
-def m144_natF {F : Type u} [OrderedField F] : Nat → F
-  | 0 => 0
-  | Nat.succ k => m144_natF k + 1
 
 def m144_pZero {F : Type u} [OrderedField F] : m144_Phasor2D F :=
   { re := 0, im := 0 }
@@ -18141,124 +17064,20 @@ private theorem m144_poly_ext {F : Type u} (A B : m144_Polyphase4 F)
       dsimp only at h0 h90 h180 h270
       rw [h0, h90, h180, h270]
 
-private theorem m144_natF_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m144_natF (a + b) : F) = m144_natF a + m144_natF b
-  | 0 => by
-      have h0 : (m144_natF 0 : F) = 0 := rfl
-      rw [h0, add_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hs : (m144_natF (a + Nat.succ b) : F) = m144_natF (a + b) + 1 := rfl
-      have hsb : (m144_natF (Nat.succ b) : F) = m144_natF b + 1 := rfl
-      rw [hs, hsb, m144_natF_add a b, add_assoc]
 
-private theorem m144_natF_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ (b : Nat), (m144_natF (a * b) : F) = m144_natF a * m144_natF b
-  | 0 => by
-      have h0 : (m144_natF 0 : F) = 0 := rfl
-      rw [h0, mul_zero]
-      exact rfl
-  | Nat.succ b => by
-      have hm : (m144_natF (a * Nat.succ b) : F) = m144_natF (a * b + a) := rfl
-      have hsb : (m144_natF (Nat.succ b) : F) = m144_natF b + 1 := rfl
-      rw [hm, m144_natF_add (a * b) a, m144_natF_mul a b, hsb, mul_add, mul_one]
 
-private theorem m144_natF_succ_pos {F : Type u} [OrderedField F] :
-    ∀ (k : Nat), (0 : F) < m144_natF (Nat.succ k)
-  | 0 => by
-      have h1 : (m144_natF 1 : F) = 0 + 1 := rfl
-      rw [h1, zero_add]
-      exact OrderedField.zero_lt_one
-  | Nat.succ k =>
-      add_pos (m144_natF_succ_pos k) OrderedField.zero_lt_one
 
-private theorem m144_one_plus_sq_pos {F : Type u} [OrderedField F] (u : F) :
-    (0 : F) < 1 + sq u :=
-  add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg u)
 
-private theorem m144_one_plus_sq_ne_zero {F : Type u} [OrderedField F] (u : F) :
-    (1 : F) + sq u ≠ 0 :=
-  ne_of_gt (m144_one_plus_sq_pos u)
 
-private theorem m144_div_mul_div {F : Type u} [OrderedField F]
-    {b d : F} (a c : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  apply (eq_div_iff_mul_eq (mul_ne_zero hb hd)).mpr
-  calc
-    (b * d) * ((a / b) * (c / d))
-      = (b * (a / b)) * (d * (c / d)) := by rw [mul_mul_mul_comm]
-    _ = a * c := by rw [mul_div_cancel_left a hb, mul_div_cancel_left c hd]
 
-private theorem m144_sq_div {F : Type u} [OrderedField F]
-    {b : F} (a : F) (hb : b ≠ 0) :
-    sq (a / b) = sq a / sq b := by
-  dsimp only [sq]
-  exact m144_div_mul_div a a hb hb
 
-private theorem m144_sq_neg {F : Type u} [OrderedField F] (x : F) :
-    sq (-x) = sq x := by
-  dsimp only [sq]
-  exact neg_mul_neg x x
 
-private theorem m144_sq_sub_comm {F : Type u} [OrderedField F] (a b : F) :
-    sq (a - b) = sq (b - a) := by
-  rw [← neg_sub b a, m144_sq_neg]
 
-private theorem m144_add_div_same {F : Type u} [OrderedField F] (a b d : F) :
-    a / d + b / d = (a + b) / d := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
 
-private theorem m144_sub_div_same {F : Type u} [OrderedField F] (a b d : F) :
-    a / d - b / d = (a - b) / d := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, ← sub_mul, ← div_eq_mul_inv]
 
-private theorem m144_mul_div_assoc {F : Type u} [OrderedField F] (a b c : F) :
-    a * (b / c) = (a * b) / c := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
 
-private theorem m144_div_div_cancel_denom {F : Type u} [OrderedField F]
-    {b d : F} (a : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / d) / (b / d) = a / b := by
-  have hbd : b / d ≠ 0 := by
-    intro h0
-    apply hb
-    calc
-      b = (b / d) * d := (div_mul_cancel b hd).symm
-      _ = 0 := by rw [h0, zero_mul]
-  apply Eq.symm
-  apply (eq_div_iff_mul_eq hbd).mpr
-  apply eq_of_mul_right_cancel hd
-  calc
-    ((b / d) * (a / b)) * d
-      = ((b / d) * d) * (a / b) := by
-          rw [mul_assoc (b / d) (a / b) d, mul_comm (a / b) d, ← mul_assoc]
-    _ = b * (a / b) := by rw [div_mul_cancel b hd]
-    _ = a := mul_div_cancel_left a hb
-    _ = (a / d) * d := (div_mul_cancel a hd).symm
 
-private theorem m144_eq_zero_of_mul_eq_zero_left {F : Type u} [OrderedField F]
-    {a b : F} (ha : a ≠ 0) (hab : a * b = 0) : b = 0 := by
-  calc
-    b = (inv a * a) * b := by rw [inv_mul_cancel ha, one_mul]
-    _ = inv a * (a * b) := mul_assoc (inv a) a b
-    _ = 0 := by rw [hab, mul_zero]
 
-private theorem m144_sq_eq_zero_iff {F : Type u} [OrderedField F] {x : F} :
-    sq x = 0 ↔ x = 0 := by
-  constructor
-  · intro h
-    cases OrderedField.lt_trichotomy x 0 with
-    | inl hlt =>
-      have hne : x ≠ 0 := fun hx => OrderedField.lt_irrefl 0 (hx ▸ hlt)
-      exact False.elim (ne_of_gt (sq_pos_of_ne_zero hne) h)
-    | inr hrest =>
-      cases hrest with
-      | inl heq => exact heq
-      | inr hgt =>
-        exact False.elim (ne_of_gt (sq_pos_of_ne_zero (ne_of_gt hgt)) h)
-  · intro h
-    dsimp only [sq]
-    rw [h, mul_zero]
 
 private theorem m144_brahmagupta_normSq_mul {F : Type u} [OrderedField F]
     (a b : m144_Phasor2D F) :
@@ -18319,12 +17138,12 @@ private theorem m144_normSq_scale {F : Type u} [OrderedField F]
 private theorem m144_normSq_rot90 {F : Type u} [OrderedField F] (a : m144_Phasor2D F) :
     m144_normSq (m144_pRot90 a) = m144_normSq a := by
   dsimp only [m144_normSq, m144_pRot90]
-  rw [m144_sq_neg, add_comm]
+  rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, add_comm]
 
 private theorem m144_normSq_neg {F : Type u} [OrderedField F] (a : m144_Phasor2D F) :
     m144_normSq (m144_pNeg a) = m144_normSq a := by
   dsimp only [m144_normSq, m144_pNeg]
-  rw [m144_sq_neg, m144_sq_neg]
+  rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
 
 private theorem m144_pRot90_rot90 {F : Type u} [OrderedField F] (a : m144_Phasor2D F) :
     m144_pRot90 (m144_pRot90 a) = m144_pNeg a :=
@@ -18462,9 +17281,9 @@ private theorem m144_pMul_pInv_left {F : Type u} [OrderedField F]
 
 private theorem m144_normSq_inv1ju {F : Type u} [OrderedField F] (u : F) :
     m144_normSq (m144_inv1ju u) = 1 / (1 + sq u) := by
-  have hDenNe : (1 : F) + sq u ≠ 0 := m144_one_plus_sq_ne_zero u
+  have hDenNe : (1 : F) + sq u ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero u
   dsimp only [m144_normSq, m144_inv1ju]
-  rw [m144_sq_div 1 hDenNe, m144_sq_div (-u) hDenNe, m144_sq_neg, m144_add_div_same]
+  rw [_root_.AxiomaticCircuits.shared_130_sq_div 1 hDenNe, _root_.AxiomaticCircuits.shared_130_sq_div (-u) hDenNe, _root_.AxiomaticCircuits.shared_490_p06_sq_neg, _root_.AxiomaticCircuits.ord_div_add_div_same]
   have hSq1 : sq (1 : F) = 1 := mul_one 1
   rw [hSq1]
   dsimp only [sq]
@@ -18481,25 +17300,25 @@ private theorem m144_Hpos_eq_scale_inv1ju {F : Type u} [OrderedField F] (u : F) 
     m144_Hpos u = m144_pScale (1 + u) (m144_inv1ju u) := by
   apply m144_phasor_ext
   · dsimp only [m144_Hpos, m144_pScale, m144_inv1ju]
-    rw [m144_mul_div_assoc, mul_one]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_one]
   · dsimp only [m144_Hpos, m144_pScale, m144_inv1ju]
-    rw [m144_mul_div_assoc, mul_neg, mul_comm (1 + u) u]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_neg, mul_comm (1 + u) u]
 
 private theorem m144_Hneg_eq_scale_inv1ju {F : Type u} [OrderedField F] (u : F) :
     m144_Hneg u = m144_pScale (1 - u) (m144_inv1ju u) := by
   apply m144_phasor_ext
   · dsimp only [m144_Hneg, m144_pScale, m144_inv1ju]
-    rw [m144_mul_div_assoc, mul_one]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_one]
   · dsimp only [m144_Hneg, m144_pScale, m144_inv1ju]
-    rw [m144_mul_div_assoc, mul_neg, mul_comm (1 - u) u]
+    rw [_root_.AxiomaticCircuits.ord_mul_div_assoc, mul_neg, mul_comm (1 - u) u]
 
 private theorem m144_normSq_Hpos {F : Type u} [OrderedField F] (u : F) :
     m144_normSq (m144_Hpos u) = sq (1 + u) / (1 + sq u) := by
-  rw [m144_Hpos_eq_scale_inv1ju, m144_normSq_scale, m144_normSq_inv1ju, m144_mul_div_assoc, mul_one]
+  rw [m144_Hpos_eq_scale_inv1ju, m144_normSq_scale, m144_normSq_inv1ju, _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_one]
 
 private theorem m144_normSq_Hneg {F : Type u} [OrderedField F] (u : F) :
     m144_normSq (m144_Hneg u) = sq (1 - u) / (1 + sq u) := by
-  rw [m144_Hneg_eq_scale_inv1ju, m144_normSq_scale, m144_normSq_inv1ju, m144_mul_div_assoc, mul_one]
+  rw [m144_Hneg_eq_scale_inv1ju, m144_normSq_scale, m144_normSq_inv1ju, _root_.AxiomaticCircuits.ord_mul_div_assoc, mul_one]
 
 private theorem m144_single_node_kcl_solve {F : Type u} [OrderedField F]
     {G wC u : F} {vInCurr vInNext vOut : m144_Phasor2D F}
@@ -18519,11 +17338,11 @@ private theorem m144_single_node_kcl_solve {F : Type u} [OrderedField F]
     rw [hu] at h
     exact h
   have hRe1 : (vInCurr.re - vOut.re) + u * (-(vInNext.im - vOut.im)) = 0 := by
-    apply m144_eq_zero_of_mul_eq_zero_left hGne
+    apply _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hGne
     rw [mul_add, ← mul_assoc G u _, mul_comm G u]
     exact hRe0
   have hIm1 : (vInCurr.im - vOut.im) + u * (vInNext.re - vOut.re) = 0 := by
-    apply m144_eq_zero_of_mul_eq_zero_left hGne
+    apply _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hGne
     rw [mul_add, ← mul_assoc G u _, mul_comm G u]
     exact hIm0
   have hLinear : m144_pMul { re := 1, im := u } vOut =
@@ -18557,7 +17376,7 @@ private theorem m144_single_node_kcl_solve {F : Type u} [OrderedField F]
     rw [mul_one]
   have hdNe : m144_normSq d1u ≠ 0 := by
     rw [hdNorm]
-    exact m144_one_plus_sq_ne_zero u
+    exact _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero u
   have hInvEq : m144_pInv d1u = m144_inv1ju u := by
     dsimp only [m144_pInv, m144_inv1ju, d1u]
     rw [hdNorm]
@@ -18585,7 +17404,7 @@ theorem m144_emergent_single_stage_general_kcl_phasor_solution
                           (m144_pAdd Vin.v180 (m144_pScale u (m144_pRot90 Vin.v270))) ∧
     Vout.v270 = m144_pMul (m144_inv1ju u)
                           (m144_pAdd Vin.v270 (m144_pScale u (m144_pRot90 Vin.v0))) :=
-  ⟨m144_one_plus_sq_pos u,
+  ⟨_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos u,
    m144_single_node_kcl_solve hG hu hKCL.1,
    m144_single_node_kcl_solve hG hu hKCL.2.1,
    m144_single_node_kcl_solve hG hu hKCL.2.2.1,
@@ -18817,7 +17636,7 @@ theorem m144_unloaded_positive_sequence_constructive_voltage_gain_and_strict_pas
       (add_nonneg (sq_nonneg X.re) (sq_nonneg X.im)) with
     | inl hlt => exact hlt
     | inr heq => exact False.elim (hX heq.symm)
-  have hDenPos : (0 : F) < 1 + sq u := m144_one_plus_sq_pos u
+  have hDenPos : (0 : F) < 1 + sq u := _root_.AxiomaticCircuits.m176_p04_euclid_denom_pos u
   have hDenNe : (1 : F) + sq u ≠ 0 := ne_of_gt hDenPos
   have hSeq := (m144_emergent_single_stage_sequence_asymmetric_transfer hG hu).1
     Vin Vout X hVin hKCL
@@ -18835,7 +17654,7 @@ theorem m144_unloaded_positive_sequence_constructive_voltage_gain_and_strict_pas
     have hDiff : (sq (1 + u) / (1 + sq u)) * m144_normSq X - m144_normSq X =
         ((2 * u) / (1 + sq u)) * m144_normSq X := by
       have hSub1 : sq (1 + u) / (1 + sq u) - 1 = (2 * u) / (1 + sq u) := by
-        rw [hSq1pu, ← m144_add_div_same (1 + sq u) (2 * u) (1 + sq u)]
+        rw [hSq1pu, ← _root_.AxiomaticCircuits.ord_div_add_div_same (1 + sq u) (2 * u) (1 + sq u)]
         rw [div_eq_mul_inv (1 + sq u) (1 + sq u), mul_inv_cancel hDenNe]
         rw [add_comm 1 ((2 * u) / (1 + sq u)), add_sub_cancel]
       calc
@@ -18947,7 +17766,7 @@ theorem m144_unloaded_positive_sequence_constructive_voltage_gain_and_strict_pas
     rw [hSubMul, m144_brahmagupta_normSq_mul]
     have hDltNorm : m144_normSq dlt = (2 * sq u) / (1 + sq u) := by
       dsimp only [m144_normSq, dlt]
-      rw [m144_sq_div _ hDenNe, m144_sq_div _ hDenNe, m144_add_div_same]
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div _ hDenNe, _root_.AxiomaticCircuits.shared_130_sq_div _ hDenNe, _root_.AxiomaticCircuits.ord_div_add_div_same]
       have hNumFactor : sq (sq u - u) + sq (u * (1 + u)) = (2 * sq u) * (1 + sq u) := by
         have hF1 : sq u - u = u * (u - 1) := by
           dsimp only [sq]
@@ -18957,7 +17776,7 @@ theorem m144_unloaded_positive_sequence_constructive_voltage_gain_and_strict_pas
           dsimp only [sq]
           exact mul_mul_mul_comm a b a b
         have hSumSq : sq (u - 1) + sq (1 + u) = 2 * (1 + sq u) := by
-          rw [m144_sq_sub_comm u 1, ← hTwoMinus]
+          rw [_root_.AxiomaticCircuits.shared_870_sq_sub_comm u 1, ← hTwoMinus]
           rw [sub_add_cancel]
         rw [hF1, hSqMul u (u - 1), hSqMul u (1 + u), ← mul_add (sq u) (sq (u - 1)) (sq (1 + u))]
         rw [hSumSq, ← mul_assoc (sq u) 2 (1 + sq u), mul_comm (sq u) 2]
@@ -19066,12 +17885,12 @@ theorem m144_single_stage_image_rejection_ratio_identity
   have hFormulaGen : ∀ (v : F), (1 : F) + v ≠ 0 →
       m144_irrInv v = sq ((1 - v) / (1 + v)) := by
     intro v h1pv
-    have hDenNe : (1 : F) + sq v ≠ 0 := m144_one_plus_sq_ne_zero v
+    have hDenNe : (1 : F) + sq v ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero v
     have hSq1pvNe : sq (1 + v) ≠ 0 := mul_ne_zero h1pv h1pv
     dsimp only [m144_irrInv]
     rw [m144_normSq_Hneg, m144_normSq_Hpos]
-    rw [m144_div_div_cancel_denom (sq (1 - v)) hSq1pvNe hDenNe]
-    exact (m144_sq_div (1 - v) h1pv).symm
+    rw [m139_div_same_denom (sq (1 - v)) hSq1pvNe hDenNe]
+    exact (_root_.AxiomaticCircuits.shared_130_sq_div (1 - v) h1pv).symm
 
   have hPart1 : (1 : F) + u ≠ 0 →
       m144_irrInv u = sq ((1 - u) / (1 + u)) ∧
@@ -19082,7 +17901,7 @@ theorem m144_single_stage_image_rejection_ratio_identity
       constructor
       · intro hIrr0
         rw [hFormula] at hIrr0
-        have hDiv0 : (1 - u) / (1 + u) = 0 := m144_sq_eq_zero_iff.mp hIrr0
+        have hDiv0 : (1 - u) / (1 + u) = 0 := _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mp hIrr0
         have hSub0 : (1 : F) - u = 0 := by
           calc
             (1 : F) - u = ((1 - u) / (1 + u)) * (1 + u) := (div_mul_cancel (1 - u) h1pu).symm
@@ -19090,7 +17909,7 @@ theorem m144_single_stage_image_rejection_ratio_identity
         exact (sub_eq_zero_iff.mp hSub0).symm
       · intro hu1
         rw [hFormula, hu1, sub_self, div_eq_mul_inv, zero_mul]
-        exact m144_sq_eq_zero_iff.mpr rfl
+        exact _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl
     exact ⟨hFormula, hZeroIff⟩
 
   have hPart2 : (0 : F) < u →
@@ -19105,7 +17924,7 @@ theorem m144_single_stage_image_rejection_ratio_identity
     have hSq1puNe : sq (1 + u) ≠ 0 := ne_of_gt hSq1puPos
     have hF := hFormulaGen u h1puNe
     have hGap : (1 : F) - m144_irrInv u = (4 * u) / sq (1 + u) := by
-      rw [hF, m144_sq_div (1 - u) h1puNe]
+      rw [hF, _root_.AxiomaticCircuits.shared_130_sq_div (1 - u) h1puNe]
       apply (eq_div_iff_mul_eq hSq1puNe).mpr
       rw [mul_sub, mul_one, mul_div_cancel_left _ hSq1puNe]
       dsimp only [sq]
@@ -19152,7 +17971,7 @@ theorem m144_single_stage_image_rejection_ratio_identity
         have hR : (1 - inv u) * u = u - 1 := by
           rw [sub_mul, one_mul, inv_mul_cancel huNe]
         exact hL.trans hR.symm
-      rw [hNegRatio, m144_sq_neg]
+      rw [hNegRatio, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
     exact ⟨hGap, hNonneg, hLt1, hRecip⟩
 
   exact ⟨hPart1, hPart2⟩
@@ -19182,7 +18001,7 @@ theorem m144_hilbert_all_frequency_exact_90deg_quadrature_generation
       m144_normSq Vout.v0 = m144_normSq X / 2 ∧
       m144_isPosSeq Vout Vout.v0) := by
   have hHalfAdd : (1 : F) / 2 + 1 / 2 = 1 := by
-    rw [m144_add_div_same]
+    rw [_root_.AxiomaticCircuits.ord_div_add_div_same]
     have hTwo : (1 : F) + 1 = 2 := rfl
     rw [hTwo, div_eq_mul_inv, mul_inv_cancel two_ne_zero]
   have hSuper :
@@ -19272,7 +18091,7 @@ theorem m144_hilbert_all_frequency_exact_90deg_quadrature_generation
     rw [m144_pDot_scale_left, m144_pDot_scale_right, hDot0, mul_zero, mul_zero]
 
   have hAmp : m144_normSq Vout.v90 = sq u * m144_normSq Vout.v0 := by
-    rw [hv90, m144_normSq_scale, m144_sq_neg, m144_normSq_rot90]
+    rw [hv90, m144_normSq_scale, _root_.AxiomaticCircuits.shared_490_p06_sq_neg, m144_normSq_rot90]
 
   have hAt1 : u = 1 →
       m144_normSq Vout.v90 = m144_normSq Vout.v0 ∧
@@ -19318,7 +18137,7 @@ theorem m144_type2_hilbert_all_frequency_equal_amplitude_duality
     m144_normSq Vout.v90 = m144_normSq Vout.v0 ∧
     m144_pDot Vout.v0 Vout.v90 = ((1 - sq u) / (1 + sq u)) * m144_normSq X ∧
     (m144_normSq X ≠ 0 → (0 : F) < u → (m144_pDot Vout.v0 Vout.v90 = 0 ↔ u = 1)) := by
-  have hDenNe : (1 : F) + sq u ≠ 0 := m144_one_plus_sq_ne_zero u
+  have hDenNe : (1 : F) + sq u ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero u
   have hSol := m144_emergent_single_stage_general_kcl_phasor_solution hG hu hKCL
   dsimp only at hSol
   let d1u : m144_Phasor2D F := { re := 1, im := u }
@@ -19363,10 +18182,10 @@ theorem m144_type2_hilbert_all_frequency_equal_amplitude_duality
     apply m144_phasor_ext
     · dsimp only [hap, m144_pMul, m144_inv1ju, d1mu, sq]
       rw [mul_one, div_eq_mul_inv (-u) _, mul_assoc (-u) _ (-u), mul_comm _ (-u), ← mul_assoc (-u) (-u) _]
-      rw [neg_mul_neg, ← div_eq_mul_inv (u * u) _, m144_sub_div_same]
+      rw [neg_mul_neg, ← div_eq_mul_inv (u * u) _, _root_.AxiomaticCircuits.ord_div_sub_div_same]
     · dsimp only [hap, m144_pMul, m144_inv1ju, d1mu]
       rw [mul_one, div_eq_mul_inv 1 _, one_mul, mul_comm (inv _) (-u), ← div_eq_mul_inv (-u) _]
-      rw [m144_add_div_same, ← neg_add]
+      rw [_root_.AxiomaticCircuits.ord_div_add_div_same, ← neg_add]
       have hTwoU : u + u = 2 * u := by
         have hTwo : (2 : F) = 1 + 1 := rfl
         rw [hTwo, add_mul, one_mul]
@@ -19377,7 +18196,7 @@ theorem m144_type2_hilbert_all_frequency_equal_amplitude_duality
     rw [m144_brahmagupta_normSq_mul, m144_normSq_inv1ju]
     have hd1muNorm : m144_normSq d1mu = 1 + sq u := by
       dsimp only [m144_normSq, d1mu]
-      rw [m144_sq_neg]
+      rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg]
       have hSq1 : sq (1 : F) = 1 := mul_one 1
       rw [hSq1]
     rw [hd1muNorm, div_eq_mul_inv, one_mul, inv_mul_cancel hDenNe]
@@ -19414,7 +18233,7 @@ theorem m144_type2_hilbert_all_frequency_equal_amplitude_duality
     · intro h0
       rw [hDotFormula] at h0
       have hFrac0 : (1 - sq u) / (1 + sq u) = 0 := by
-        apply m144_eq_zero_of_mul_eq_zero_left hXne
+        apply _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne hXne
         rw [mul_comm]
         exact h0
       have hNum0 : (1 : F) - sq u = 0 := by
@@ -19432,7 +18251,7 @@ theorem m144_type2_hilbert_all_frequency_equal_amplitude_duality
       rw [hDiffFactor] at hNum0
       have h1puNe : (1 : F) + u ≠ 0 := ne_of_gt (add_pos OrderedField.zero_lt_one huPos)
       have h1mu0 : (1 : F) - u = 0 := by
-        apply m144_eq_zero_of_mul_eq_zero_left h1puNe
+        apply _root_.AxiomaticCircuits.shared_761_eq_zero_of_mul_left_ne h1puNe
         rw [mul_comm]
         exact hNum0
       exact (sub_eq_zero_iff.mp h1mu0).symm
@@ -19473,41 +18292,12 @@ private theorem m144_sq_div_sub_comm {F : Type u} [OrderedField F] (a b d : F) :
     sq ((a - b) / d) = sq ((b - a) / d) := by
   have hNeg : (a - b) / d = -((b - a) / d) := by
     rw [← neg_sub b a, div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
-  rw [hNeg, m144_sq_neg]
+  rw [hNeg, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
 
-private theorem m144_diff_sq_factor {F : Type u} [OrderedField F] (a b : F) :
-    (a - b) * (a + b) = sq a - sq b := by
-  dsimp only [sq]
-  calc
-    (a - b) * (a + b)
-      = (a - b) * a + (a - b) * b := mul_add (a - b) a b
-    _ = (a * a - b * a) + (a * b - b * b) := by rw [sub_mul, sub_mul]
-    _ = (a * a - a * b) + (a * b - b * b) := by rw [mul_comm b a]
-    _ = a * a - b * b := sub_add_sub_cancel (a * a) (a * b) (b * b)
 
-private theorem m144_sq_mul {F : Type u} [OrderedField F] (a b : F) :
-    sq (a * b) = sq a * sq b := by
-  dsimp only [sq]
-  exact mul_mul_mul_comm a b a b
 
-private theorem m144_sq_le_sq_of_nonneg {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) : sq a ≤ sq b := by
-  apply hyst_sub_nonneg_iff.mp
-  rw [← m144_diff_sq_factor b a]
-  have hba : (0 : F) ≤ b - a := hyst_sub_nonneg_iff.mpr hab
-  have hb : (0 : F) ≤ b := hyst_le_trans ha hab
-  exact mul_nonneg hba (add_nonneg hb ha)
 
-private theorem m144_mul_le_mul_of_nonneg_left {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) : c * a ≤ c * b := by
-  apply hyst_sub_nonneg_iff.mp
-  rw [← mul_sub]
-  exact mul_nonneg hc (hyst_sub_nonneg_iff.mpr hab)
 
-private theorem m144_mul_le_mul_of_nonneg_right {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a ≤ b) (hc : (0 : F) ≤ c) : a * c ≤ b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact m144_mul_le_mul_of_nonneg_left hab hc
 
 private theorem m144_loaded_node_solve {F : Type u} [OrderedField F]
     {G wC : F} {YL vInCurr vInNext vOut : m144_Phasor2D F}
@@ -19731,7 +18521,7 @@ theorem m144_unbuffered_loaded_stage_driving_admittance_chirality_invariance
         rw [sub_eq_add_neg a b, add_add_add_comm a (-b) c d]
         rw [sub_eq_add_neg (a + c) (b - d), neg_sub b d, sub_eq_add_neg d b, add_comm (-b) d]
     rw [hSplit, hGwCMul X, hvPos0, ← m144_pMul_scale_left, hScaleScale]
-    rw [m144_diff_sq_factor G wC, ← hMulSubLeft]
+    rw [_root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq G wC, ← hMulSubLeft]
 
   have hIsrcNeg : (m144_sourceCurrents G wC Vin_neg Vout_neg).v0 =
       m144_pMul (m144_loadedDrivingAdmittance G wC YL) X := by
@@ -19754,7 +18544,7 @@ theorem m144_unbuffered_loaded_stage_driving_admittance_chirality_invariance
         rw [mul_sub G X.im Vout_neg.v0.im, neg_neg, mul_sub wC X.re Vout_neg.v0.im]
         rw [add_mul G wC Vout_neg.v0.im, sub_add_sub_comm]
     rw [hSplit, hGwCMul X, hvNeg0, ← m144_pMul_scale_left, hScaleScale]
-    rw [mul_comm (G + wC) (G - wC), m144_diff_sq_factor G wC, ← hMulSubLeft]
+    rw [mul_comm (G + wC) (G - wC), _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq G wC, ← hMulSubLeft]
 
   have hRatio : m144_normSq X ≠ 0 →
       m144_normSq Vout_neg.v0 / m144_normSq Vout_pos.v0 = sq ((G - wC) / (G + wC)) := by
@@ -19787,7 +18577,7 @@ theorem m144_unbuffered_loaded_stage_driving_admittance_chirality_invariance
     rw [mul_assoc (sq (G + wC)) (m144_normSq Dinv) (m144_normSq X)]
     let K := m144_normSq Dinv * m144_normSq X
     show (sq (G - wC) * K) / (sq (G + wC) * K) = sq ((G - wC) / (G + wC))
-    rw [m144_sq_div (G - wC) hGwC]
+    rw [_root_.AxiomaticCircuits.shared_130_sq_div (G - wC) hGwC]
     apply Eq.symm
     apply (eq_div_iff_mul_eq (mul_ne_zero hSqGwCNe hCommonNe)).mpr
     calc
@@ -19836,7 +18626,7 @@ theorem m144_multi_stage_cascade_product_factorization
     have h1pumPos : (0 : F) < 1 + um := add_pos OrderedField.zero_lt_one humPos
     have hStagePosPos : (0 : F) < m144_normSq (m144_Hpos um) := by
       rw [m144_normSq_Hpos]
-      exact div_pos (sq_pos_of_ne_zero (ne_of_gt h1pumPos)) (m144_one_plus_sq_pos um)
+      exact div_pos (sq_pos_of_ne_zero (ne_of_gt h1pumPos)) (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos um)
     dsimp only [m144_cascadeHpos, m144_cascadeHneg, m144_finProd]
     have hPosNorm : m144_normSq (m144_pMul (m144_cascadeHpos k w wpHead) (m144_Hpos um)) =
         m144_finProd k (fun i => sq (1 + w / wpHead i) / (1 + sq (w / wpHead i))) *
@@ -19875,14 +18665,14 @@ theorem m144_multi_stage_cascade_product_factorization
         have hR : (1 - w / wm) * wm = wm - w := by
           rw [sub_mul, one_mul, div_mul_cancel w hwmNe]
         exact hL.trans hR.symm
-      rw [hFracConvert, m144_sq_neg]
+      rw [hFracConvert, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
     have hCascRatio :
         m144_normSq (m144_pMul (m144_cascadeHneg k w wpHead) (m144_Hneg um)) /
         m144_normSq (m144_pMul (m144_cascadeHpos k w wpHead) (m144_Hpos um)) =
         m144_finProd k (fun i => sq ((w - wpHead i) / (w + wpHead i))) *
         sq ((w - wm) / (w + wm)) := by
       rw [m144_brahmagupta_normSq_mul, m144_brahmagupta_normSq_mul]
-      rw [← m144_div_mul_div _ _ (ne_of_gt hHead.1) (ne_of_gt hStagePosPos)]
+      rw [← _root_.AxiomaticCircuits.shared_805_div_mul_div _ _ (ne_of_gt hHead.1) (ne_of_gt hStagePosPos)]
       rw [hHead.2.2.2, hStageRatio]
     exact ⟨hPosCascPos, hPosNorm, hNegNorm, hCascRatio⟩
 
@@ -19894,98 +18684,98 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
     {w1 : F} (hw1 : (0 : F) < w1) :
     m144_twoStageLeak w1 w1 (4 * w1) = 0 ∧
     m144_twoStageLeak (4 * w1) w1 (4 * w1) = 0 ∧
-    m144_twoStageLeak (2 * w1) w1 (4 * w1) = 1 / m144_natF 81 ∧
+    m144_twoStageLeak (2 * w1) w1 (4 * w1) = 1 / natF 81 ∧
     (∀ w : F, w1 ≤ w → w ≤ 4 * w1 →
-      (1 / m144_natF 9) - ((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1)) =
-        (m144_natF 10 * sq (w - 2 * w1)) / (m144_natF 9 * ((w + w1) * (w + 4 * w1))) ∧
+      (1 / natF 9) - ((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1)) =
+        (natF 10 * sq (w - 2 * w1)) / (natF 9 * ((w + w1) * (w + 4 * w1))) ∧
       (0 : F) ≤ m144_twoStageLeak w w1 (4 * w1) ∧
-      m144_twoStageLeak w w1 (4 * w1) ≤ 1 / m144_natF 81) ∧
+      m144_twoStageLeak w w1 (4 * w1) ≤ 1 / natF 81) ∧
     (∀ wp : F, (0 : F) < wp →
-      (1 / m144_natF 9 ≤ sq ((w1 - wp) / (w1 + wp)) ∨
-       1 / m144_natF 9 ≤ sq ((4 * w1 - wp) / (4 * w1 + wp)))) ∧
-    ((1 : F) / m144_natF 81 < (1 : F) / m144_natF 9) := by
-  have h3Pos : (0 : F) < m144_natF 3 := m144_natF_succ_pos 2
-  have h9Pos : (0 : F) < m144_natF 9 := m144_natF_succ_pos 8
-  have h10Pos : (0 : F) < m144_natF 10 := m144_natF_succ_pos 9
-  have h72Pos : (0 : F) < m144_natF 72 := m144_natF_succ_pos 71
-  have h81Pos : (0 : F) < m144_natF 81 := m144_natF_succ_pos 80
-  have h3Ne : (m144_natF 3 : F) ≠ 0 := ne_of_gt h3Pos
-  have h9Ne : (m144_natF 9 : F) ≠ 0 := ne_of_gt h9Pos
-  have h81Ne : (m144_natF 81 : F) ≠ 0 := ne_of_gt h81Pos
+      (1 / natF 9 ≤ sq ((w1 - wp) / (w1 + wp)) ∨
+       1 / natF 9 ≤ sq ((4 * w1 - wp) / (4 * w1 + wp)))) ∧
+    ((1 : F) / natF 81 < (1 : F) / natF 9) := by
+  have h3Pos : (0 : F) < natF 3 := m136_natF_succ_pos 2
+  have h9Pos : (0 : F) < natF 9 := m136_natF_succ_pos 8
+  have h10Pos : (0 : F) < natF 10 := m136_natF_succ_pos 9
+  have h72Pos : (0 : F) < natF 72 := m136_natF_succ_pos 71
+  have h81Pos : (0 : F) < natF 81 := m136_natF_succ_pos 80
+  have h3Ne : (natF 3 : F) ≠ 0 := ne_of_gt h3Pos
+  have h9Ne : (natF 9 : F) ≠ 0 := ne_of_gt h9Pos
+  have h81Ne : (natF 81 : F) ≠ 0 := ne_of_gt h81Pos
 
-  have hNat1 : (m144_natF 1 : F) = 1 := zero_add 1
-  have hNat2 : (m144_natF 2 : F) = 2 := by
+  have hNat1 : (natF 1 : F) = 1 := zero_add 1
+  have hNat2 : (natF 2 : F) = 2 := by
     show (0 + 1) + 1 = 1 + 1
     rw [zero_add]
-  have hNat3 : (m144_natF 3 : F) = 2 + 1 := by
+  have hNat3 : (natF 3 : F) = 2 + 1 := by
     show ((0 + 1) + 1) + 1 = (1 + 1) + 1
     rw [zero_add]
-  have hNat4 : (m144_natF 4 : F) = 4 := by
-    have h4eq : m144_natF (2 + 2) = (m144_natF 2 : F) + m144_natF 2 := m144_natF_add 2 2
+  have hNat4 : (natF 4 : F) = 4 := by
+    have h4eq : natF (2 + 2) = (natF 2 : F) + natF 2 := m136_natF_add 2 2
     rw [hNat2] at h4eq
     exact h4eq
-  have hSq3 : sq (m144_natF 3 : F) = m144_natF 9 := by
+  have hSq3 : sq (natF 3 : F) = natF 9 := by
     dsimp only [sq]
-    exact (m144_natF_mul 3 3).symm
-  have hSq9 : sq (m144_natF 9 : F) = m144_natF 81 := by
+    exact (m136_natF_mul 3 3).symm
+  have hSq9 : sq (natF 9 : F) = natF 81 := by
     dsimp only [sq]
-    exact (m144_natF_mul 9 9).symm
+    exact (m136_natF_mul 9 9).symm
 
   have hZ1 : m144_twoStageLeak w1 w1 (4 * w1) = 0 := by
     dsimp only [m144_twoStageLeak]
-    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, m144_sq_eq_zero_iff.mpr rfl, zero_mul]
+    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl, zero_mul]
 
   have hZ2 : m144_twoStageLeak (4 * w1) w1 (4 * w1) = 0 := by
     dsimp only [m144_twoStageLeak]
-    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, m144_sq_eq_zero_iff.mpr rfl, mul_zero]
+    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl, mul_zero]
 
-  have hCenter : m144_twoStageLeak (2 * w1) w1 (4 * w1) = 1 / m144_natF 81 := by
+  have hCenter : m144_twoStageLeak (2 * w1) w1 (4 * w1) = 1 / natF 81 := by
     dsimp only [m144_twoStageLeak]
     have hw1Ne : w1 ≠ 0 := ne_of_gt hw1
-    have hF1 : (2 * w1 - w1) / (2 * w1 + w1) = 1 / m144_natF 3 := by
+    have hF1 : (2 * w1 - w1) / (2 * w1 + w1) = 1 / natF 3 := by
       have hSub : 2 * w1 - w1 = 1 * w1 := by
         have hTwo : (2 : F) = 1 + 1 := rfl
         rw [hTwo, add_mul, one_mul, add_sub_cancel]
-      have hAdd : 2 * w1 + w1 = m144_natF 3 * w1 := by
+      have hAdd : 2 * w1 + w1 = natF 3 * w1 := by
         rw [hNat3, add_mul, one_mul]
       rw [hSub, hAdd]
       apply Eq.symm
       apply (eq_div_iff_mul_eq (mul_ne_zero h3Ne hw1Ne)).mpr
       calc
-        (m144_natF 3 * w1) * (1 / m144_natF 3)
-          = (m144_natF 3 * (1 / m144_natF 3)) * w1 := by
-              rw [mul_assoc (m144_natF 3) w1 _, mul_comm w1 _, ← mul_assoc]
+        (natF 3 * w1) * (1 / natF 3)
+          = (natF 3 * (1 / natF 3)) * w1 := by
+              rw [mul_assoc (natF 3) w1 _, mul_comm w1 _, ← mul_assoc]
         _ = 1 * w1 := by rw [mul_div_cancel_left 1 h3Ne]
-    have hF2 : (4 * w1 - 2 * w1) / (2 * w1 + 4 * w1) = 1 / m144_natF 3 := by
-      have hSub : 4 * w1 - 2 * w1 = m144_natF 2 * w1 := by
+    have hF2 : (4 * w1 - 2 * w1) / (2 * w1 + 4 * w1) = 1 / natF 3 := by
+      have hSub : 4 * w1 - 2 * w1 = natF 2 * w1 := by
         rw [← hNat4, ← hNat2]
-        have h2p2 : (m144_natF 4 : F) = m144_natF 2 + m144_natF 2 := m144_natF_add 2 2
+        have h2p2 : (natF 4 : F) = natF 2 + natF 2 := m136_natF_add 2 2
         rw [h2p2, add_mul, add_sub_cancel]
-      have hAdd : 2 * w1 + 4 * w1 = (m144_natF 2 * m144_natF 3) * w1 := by
-        rw [← hNat2, ← hNat4, ← add_mul, ← m144_natF_add 2 4, ← m144_natF_mul 2 3]
+      have hAdd : 2 * w1 + 4 * w1 = (natF 2 * natF 3) * w1 := by
+        rw [← hNat2, ← hNat4, ← add_mul, ← m136_natF_add 2 4, ← m136_natF_mul 2 3]
       rw [hSub, hAdd]
-      have h6Ne : (m144_natF 2 * m144_natF 3) * w1 ≠ 0 :=
-        mul_ne_zero (mul_ne_zero (ne_of_gt (m144_natF_succ_pos 1)) h3Ne) hw1Ne
+      have h6Ne : (natF 2 * natF 3) * w1 ≠ 0 :=
+        mul_ne_zero (mul_ne_zero (ne_of_gt (m136_natF_succ_pos 1)) h3Ne) hw1Ne
       apply Eq.symm
       apply (eq_div_iff_mul_eq h6Ne).mpr
       calc
-        ((m144_natF 2 * m144_natF 3) * w1) * (1 / m144_natF 3)
-          = m144_natF 2 * ((m144_natF 3 * (1 / m144_natF 3)) * w1) := by
-              rw [mul_assoc (m144_natF 2) (m144_natF 3) w1, mul_assoc (m144_natF 2) _ (1 / m144_natF 3)]
-              rw [mul_assoc (m144_natF 3) w1 _, mul_comm w1 _, ← mul_assoc (m144_natF 3) _ w1]
-        _ = m144_natF 2 * w1 := by rw [mul_div_cancel_left 1 h3Ne, one_mul]
+        ((natF 2 * natF 3) * w1) * (1 / natF 3)
+          = natF 2 * ((natF 3 * (1 / natF 3)) * w1) := by
+              rw [mul_assoc (natF 2) (natF 3) w1, mul_assoc (natF 2) _ (1 / natF 3)]
+              rw [mul_assoc (natF 3) w1 _, mul_comm w1 _, ← mul_assoc (natF 3) _ w1]
+        _ = natF 2 * w1 := by rw [mul_div_cancel_left 1 h3Ne, one_mul]
     rw [m144_sq_div_sub_comm (2 * w1) (4 * w1) (2 * w1 + 4 * w1), hF1, hF2]
-    rw [m144_sq_div 1 h3Ne, hSq3, m144_div_mul_div _ _ h9Ne h9Ne]
+    rw [_root_.AxiomaticCircuits.shared_130_sq_div 1 h3Ne, hSq3, _root_.AxiomaticCircuits.shared_805_div_mul_div _ _ h9Ne h9Ne]
     have hSq1 : sq (1 : F) = 1 := mul_one 1
     rw [hSq1, mul_one]
     dsimp only [sq] at hSq9
     rw [hSq9]
 
   have hBand : ∀ w : F, w1 ≤ w → w ≤ 4 * w1 →
-      (1 / m144_natF 9) - ((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1)) =
-        (m144_natF 10 * sq (w - 2 * w1)) / (m144_natF 9 * ((w + w1) * (w + 4 * w1))) ∧
+      (1 / natF 9) - ((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1)) =
+        (natF 10 * sq (w - 2 * w1)) / (natF 9 * ((w + w1) * (w + 4 * w1))) ∧
       (0 : F) ≤ m144_twoStageLeak w w1 (4 * w1) ∧
-      m144_twoStageLeak w w1 (4 * w1) ≤ 1 / m144_natF 81 := by
+      m144_twoStageLeak w w1 (4 * w1) ≤ 1 / natF 81 := by
     intro w hwL hwU
     have hwPos : (0 : F) < w := by
       cases (le_iff_lt_or_eq w1 w).mp hwL with
@@ -19998,13 +18788,13 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
     have hD2Pos : (0 : F) < w + 4 * w1 := add_pos hwPos h4w1Pos
     have hDenPos : (0 : F) < (w + w1) * (w + 4 * w1) := OrderedField.mul_pos hD1Pos hD2Pos
     have hDenNe : (w + w1) * (w + 4 * w1) ≠ 0 := ne_of_gt hDenPos
-    have h9DenNe : m144_natF 9 * ((w + w1) * (w + 4 * w1)) ≠ 0 := mul_ne_zero h9Ne hDenNe
+    have h9DenNe : natF 9 * ((w + w1) * (w + 4 * w1)) ≠ 0 := mul_ne_zero h9Ne hDenNe
 
-    have hPoly : ((w + w1) * (w + 4 * w1)) - m144_natF 9 * ((w - w1) * (4 * w1 - w)) =
-        m144_natF 10 * sq (w - 2 * w1) := by
-      have h5 : (1 : F) + 4 = m144_natF 5 := by
-        rw [← hNat1, ← hNat4, ← m144_natF_add 1 4]
-      have hExpand1 : (w + w1) * (w + 4 * w1) = (sq w + m144_natF 5 * (w * w1)) + 4 * sq w1 := by
+    have hPoly : ((w + w1) * (w + 4 * w1)) - natF 9 * ((w - w1) * (4 * w1 - w)) =
+        natF 10 * sq (w - 2 * w1) := by
+      have h5 : (1 : F) + 4 = natF 5 := by
+        rw [← hNat1, ← hNat4, ← m136_natF_add 1 4]
+      have hExpand1 : (w + w1) * (w + 4 * w1) = (sq w + natF 5 * (w * w1)) + 4 * sq w1 := by
         dsimp only [sq]
         rw [add_mul, mul_add, mul_add]
         have hw1w : w1 * w = 1 * (w * w1) := by rw [mul_comm w1 w, one_mul]
@@ -20017,7 +18807,7 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
         rw [← add_assoc (4 * (w * w1)) (1 * (w * w1)) (4 * (w1 * w1))]
         rw [add_comm (4 * (w * w1)) (1 * (w * w1)), ← add_mul 1 4 (w * w1), h5]
         rw [← add_assoc (w * w) _ (4 * (w1 * w1))]
-      have hExpand2 : (w - w1) * (4 * w1 - w) = m144_natF 5 * (w * w1) - (sq w + 4 * sq w1) := by
+      have hExpand2 : (w - w1) * (4 * w1 - w) = natF 5 * (w * w1) - (sq w + 4 * sq w1) := by
         dsimp only [sq]
         rw [sub_mul, mul_sub, mul_sub]
         have hw4w1 : w * (4 * w1) = 4 * (w * w1) := by
@@ -20031,8 +18821,8 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
         rw [add_add_add_comm (4 * (w * w1)) (-(w * w)) (1 * (w * w1)) (-(4 * (w1 * w1)))]
         rw [add_comm (4 * (w * w1)) (1 * (w * w1)), ← add_mul 1 4 (w * w1), h5]
         rw [← neg_add (w * w) (4 * (w1 * w1)), ← sub_eq_add_neg]
-      have hExpand3 : m144_natF 10 * sq (w - 2 * w1) =
-          (m144_natF 10 * (sq w + 4 * sq w1)) - m144_natF 40 * (w * w1) := by
+      have hExpand3 : natF 10 * sq (w - 2 * w1) =
+          (natF 10 * (sq w + 4 * sq w1)) - natF 40 * (w * w1) := by
         have hSqSub2 : sq (w - 2 * w1) = (sq w + 4 * sq w1) - 4 * (w * w1) := by
           dsimp only [sq]
           rw [sub_mul, mul_sub, mul_sub]
@@ -20052,59 +18842,59 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
           rw [← neg_add (2 * (w * w1)) (2 * (w * w1)), ← add_mul 2 2 (w * w1)]
           have h2p2 : (2 : F) + 2 = 4 := rfl
           rw [h2p2, ← sub_eq_add_neg]
-        rw [hSqSub2, mul_sub, ← mul_assoc (m144_natF 10) 4 (w * w1), ← hNat4, ← m144_natF_mul 10 4]
+        rw [hSqSub2, mul_sub, ← mul_assoc (natF 10) 4 (w * w1), ← hNat4, ← m136_natF_mul 10 4]
       rw [hExpand1, hExpand2, hExpand3]
-      rw [mul_sub (m144_natF 9), ← mul_assoc (m144_natF 9) (m144_natF 5) (w * w1), ← m144_natF_mul 9 5]
+      rw [mul_sub (natF 9), ← mul_assoc (natF 9) (natF 5) (w * w1), ← m136_natF_mul 9 5]
       let S := sq w + 4 * sq w1
       let P := w * w1
-      have hRearr1 : (sq w + m144_natF 5 * P) + 4 * sq w1 = S + m144_natF 5 * P := by
+      have hRearr1 : (sq w + natF 5 * P) + 4 * sq w1 = S + natF 5 * P := by
         dsimp only [S]
-        rw [add_assoc (sq w) (m144_natF 5 * P) (4 * sq w1), add_comm (m144_natF 5 * P) (4 * sq w1)]
-        rw [← add_assoc (sq w) (4 * sq w1) (m144_natF 5 * P)]
+        rw [add_assoc (sq w) (natF 5 * P) (4 * sq w1), add_comm (natF 5 * P) (4 * sq w1)]
+        rw [← add_assoc (sq w) (4 * sq w1) (natF 5 * P)]
       rw [hRearr1]
-      have h1p9 : (1 : F) + m144_natF 9 = m144_natF 10 := by
-        rw [← hNat1, ← m144_natF_add 1 9]
-      have h45m5 : (m144_natF 45 : F) - m144_natF 5 = m144_natF 40 := by
-        have h40p5 : (m144_natF 45 : F) = m144_natF 40 + m144_natF 5 := m144_natF_add 40 5
+      have h1p9 : (1 : F) + natF 9 = natF 10 := by
+        rw [← hNat1, ← m136_natF_add 1 9]
+      have h45m5 : (natF 45 : F) - natF 5 = natF 40 := by
+        have h40p5 : (natF 45 : F) = natF 40 + natF 5 := m136_natF_add 40 5
         rw [h40p5, add_sub_cancel]
-      rw [sub_eq_add_neg (S + m144_natF 5 * P) _, neg_sub, sub_eq_add_neg (m144_natF 9 * S) _]
-      rw [add_add_add_comm S (m144_natF 5 * P) (m144_natF 9 * S) (-(m144_natF 45 * P))]
-      have hS10 : S + m144_natF 9 * S = m144_natF 10 * S := by
+      rw [sub_eq_add_neg (S + natF 5 * P) _, neg_sub, sub_eq_add_neg (natF 9 * S) _]
+      rw [add_add_add_comm S (natF 5 * P) (natF 9 * S) (-(natF 45 * P))]
+      have hS10 : S + natF 9 * S = natF 10 * S := by
         calc
-          S + m144_natF 9 * S = 1 * S + m144_natF 9 * S := by rw [one_mul]
-          _ = (1 + m144_natF 9) * S := (add_mul 1 (m144_natF 9) S).symm
-          _ = m144_natF 10 * S := by rw [h1p9]
-      have hP40 : m144_natF 5 * P + (-(m144_natF 45 * P)) = -(m144_natF 40 * P) := by
+          S + natF 9 * S = 1 * S + natF 9 * S := by rw [one_mul]
+          _ = (1 + natF 9) * S := (add_mul 1 (natF 9) S).symm
+          _ = natF 10 * S := by rw [h1p9]
+      have hP40 : natF 5 * P + (-(natF 45 * P)) = -(natF 40 * P) := by
         calc
-          m144_natF 5 * P + -(m144_natF 45 * P)
-            = -(m144_natF 45 * P - m144_natF 5 * P) := by
+          natF 5 * P + -(natF 45 * P)
+            = -(natF 45 * P - natF 5 * P) := by
                 rw [neg_sub, sub_eq_add_neg]
-          _ = -((m144_natF 45 - m144_natF 5) * P) := by rw [sub_mul]
-          _ = -(m144_natF 40 * P) := by rw [h45m5]
+          _ = -((natF 45 - natF 5) * P) := by rw [sub_mul]
+          _ = -(natF 40 * P) := by rw [h45m5]
       rw [hS10, hP40, ← sub_eq_add_neg]
 
     have hIdent :
-        (1 / m144_natF 9) - ((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1)) =
-        (m144_natF 10 * sq (w - 2 * w1)) / (m144_natF 9 * ((w + w1) * (w + 4 * w1))) := by
+        (1 / natF 9) - ((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1)) =
+        (natF 10 * sq (w - 2 * w1)) / (natF 9 * ((w + w1) * (w + 4 * w1))) := by
       apply (eq_div_iff_mul_eq h9DenNe).mpr
       rw [mul_sub]
-      have hL1 : (m144_natF 9 * ((w + w1) * (w + 4 * w1))) * (1 / m144_natF 9) =
+      have hL1 : (natF 9 * ((w + w1) * (w + 4 * w1))) * (1 / natF 9) =
           (w + w1) * (w + 4 * w1) := by
         calc
-          (m144_natF 9 * ((w + w1) * (w + 4 * w1))) * (1 / m144_natF 9)
-            = (m144_natF 9 * (1 / m144_natF 9)) * ((w + w1) * (w + 4 * w1)) := by
-                rw [mul_assoc (m144_natF 9) _ (1 / m144_natF 9), mul_comm _ (1 / m144_natF 9), ← mul_assoc]
+          (natF 9 * ((w + w1) * (w + 4 * w1))) * (1 / natF 9)
+            = (natF 9 * (1 / natF 9)) * ((w + w1) * (w + 4 * w1)) := by
+                rw [mul_assoc (natF 9) _ (1 / natF 9), mul_comm _ (1 / natF 9), ← mul_assoc]
           _ = (w + w1) * (w + 4 * w1) := by rw [mul_div_cancel_left 1 h9Ne, one_mul]
-      have hL2 : (m144_natF 9 * ((w + w1) * (w + 4 * w1))) *
+      have hL2 : (natF 9 * ((w + w1) * (w + 4 * w1))) *
           (((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1))) =
-          m144_natF 9 * ((w - w1) * (4 * w1 - w)) := by
-        rw [mul_assoc (m144_natF 9) ((w + w1) * (w + 4 * w1)) _, mul_div_cancel_left _ hDenNe]
+          natF 9 * ((w - w1) * (4 * w1 - w)) := by
+        rw [mul_assoc (natF 9) ((w + w1) * (w + 4 * w1)) _, mul_div_cancel_left _ hDenNe]
       rw [hL1, hL2, hPoly]
 
     have hLeakNonneg : (0 : F) ≤ m144_twoStageLeak w w1 (4 * w1) :=
       mul_nonneg (sq_nonneg _) (sq_nonneg _)
 
-    have hLeakLe : m144_twoStageLeak w w1 (4 * w1) ≤ 1 / m144_natF 81 := by
+    have hLeakLe : m144_twoStageLeak w w1 (4 * w1) ≤ 1 / natF 81 := by
       let g := ((w - w1) * (4 * w1 - w)) / ((w + w1) * (w + 4 * w1))
       have hgNonneg : (0 : F) ≤ g := by
         dsimp only [g]
@@ -20112,7 +18902,7 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
         exact mul_nonneg
           (mul_nonneg (hyst_sub_nonneg_iff.mpr hwL) (hyst_sub_nonneg_iff.mpr hwU))
           (le_of_lt (inv_pos hDenPos))
-      have hgLe9 : g ≤ 1 / m144_natF 9 := by
+      have hgLe9 : g ≤ 1 / natF 9 := by
         apply hyst_sub_nonneg_iff.mp
         dsimp only [g]
         rw [hIdent, div_eq_mul_inv]
@@ -20122,67 +18912,67 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
       have hLeakEqSqG : m144_twoStageLeak w w1 (4 * w1) = sq g := by
         dsimp only [m144_twoStageLeak, g]
         rw [m144_sq_div_sub_comm w (4 * w1) (w + 4 * w1)]
-        rw [← m144_sq_mul, m144_div_mul_div (w - w1) (4 * w1 - w) (ne_of_gt hD1Pos) (ne_of_gt hD2Pos)]
-      have hSq19 : sq (1 / (m144_natF 9 : F)) = 1 / m144_natF 81 := by
-        rw [m144_sq_div 1 h9Ne, hSq9]
+        rw [← _root_.AxiomaticCircuits.shared_119_p01_sq_mul, _root_.AxiomaticCircuits.shared_805_div_mul_div (w - w1) (4 * w1 - w) (ne_of_gt hD1Pos) (ne_of_gt hD2Pos)]
+      have hSq19 : sq (1 / (natF 9 : F)) = 1 / natF 81 := by
+        rw [_root_.AxiomaticCircuits.shared_130_sq_div 1 h9Ne, hSq9]
         have hSq1 : sq (1 : F) = 1 := mul_one 1
         rw [hSq1]
       rw [hLeakEqSqG, ← hSq19]
-      exact m144_sq_le_sq_of_nonneg hgNonneg hgLe9
+      exact _root_.AxiomaticCircuits.shared_960_sq_le_sq_of_nonneg hgNonneg hgLe9
 
     exact ⟨hIdent, hLeakNonneg, hLeakLe⟩
 
   have hMinimax : ∀ wp : F, (0 : F) < wp →
-      (1 / m144_natF 9 ≤ sq ((w1 - wp) / (w1 + wp)) ∨
-       1 / m144_natF 9 ≤ sq ((4 * w1 - wp) / (4 * w1 + wp))) := by
+      (1 / natF 9 ≤ sq ((w1 - wp) / (w1 + wp)) ∨
+       1 / natF 9 ≤ sq ((4 * w1 - wp) / (4 * w1 + wp))) := by
     intro wp hwpPos
-    have hSq13 : sq (1 / (m144_natF 3 : F)) = 1 / m144_natF 9 := by
-      rw [m144_sq_div 1 h3Ne, hSq3]
+    have hSq13 : sq (1 / (natF 3 : F)) = 1 / natF 9 := by
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div 1 h3Ne, hSq3]
       have hSq1 : sq (1 : F) = 1 := mul_one 1
       rw [hSq1]
-    have h13Nonneg : (0 : F) ≤ 1 / m144_natF 3 :=
+    have h13Nonneg : (0 : F) ≤ 1 / natF 3 :=
       le_of_lt (div_pos OrderedField.zero_lt_one h3Pos)
     cases OrderedField.lt_trichotomy wp (2 * w1) with
     | inl hlt =>
       apply Or.inr
       rw [← hSq13]
-      apply m144_sq_le_sq_of_nonneg h13Nonneg
+      apply _root_.AxiomaticCircuits.shared_960_sq_le_sq_of_nonneg h13Nonneg
       apply hyst_sub_nonneg_iff.mp
       have hDenU : (0 : F) < 4 * w1 + wp := add_pos (OrderedField.mul_pos four_pos hw1) hwpPos
-      have hGapU : (4 * w1 - wp) / (4 * w1 + wp) - 1 / m144_natF 3 =
-          (4 * (2 * w1 - wp)) / (m144_natF 3 * (4 * w1 + wp)) := by
+      have hGapU : (4 * w1 - wp) / (4 * w1 + wp) - 1 / natF 3 =
+          (4 * (2 * w1 - wp)) / (natF 3 * (4 * w1 + wp)) := by
         apply (eq_div_iff_mul_eq (mul_ne_zero h3Ne (ne_of_gt hDenU))).mpr
         rw [mul_sub]
-        have hA : (m144_natF 3 * (4 * w1 + wp)) * ((4 * w1 - wp) / (4 * w1 + wp)) =
-            m144_natF 3 * (4 * w1 - wp) := by
-          rw [mul_assoc (m144_natF 3) (4 * w1 + wp) _, mul_div_cancel_left _ (ne_of_gt hDenU)]
-        have hB : (m144_natF 3 * (4 * w1 + wp)) * (1 / m144_natF 3) = 4 * w1 + wp := by
+        have hA : (natF 3 * (4 * w1 + wp)) * ((4 * w1 - wp) / (4 * w1 + wp)) =
+            natF 3 * (4 * w1 - wp) := by
+          rw [mul_assoc (natF 3) (4 * w1 + wp) _, mul_div_cancel_left _ (ne_of_gt hDenU)]
+        have hB : (natF 3 * (4 * w1 + wp)) * (1 / natF 3) = 4 * w1 + wp := by
           calc
-            (m144_natF 3 * (4 * w1 + wp)) * (1 / m144_natF 3)
-              = (m144_natF 3 * (1 / m144_natF 3)) * (4 * w1 + wp) := by
-                  rw [mul_assoc (m144_natF 3) _ (1 / m144_natF 3), mul_comm _ (1 / m144_natF 3), ← mul_assoc]
+            (natF 3 * (4 * w1 + wp)) * (1 / natF 3)
+              = (natF 3 * (1 / natF 3)) * (4 * w1 + wp) := by
+                  rw [mul_assoc (natF 3) _ (1 / natF 3), mul_comm _ (1 / natF 3), ← mul_assoc]
             _ = 4 * w1 + wp := by rw [mul_div_cancel_left 1 h3Ne, one_mul]
         rw [hA, hB]
-        rw [mul_sub (m144_natF 3) (4 * w1) wp, ← mul_assoc (m144_natF 3) 4 w1]
-        rw [← hNat4, ← m144_natF_mul 3 4]
-        have h12m4 : (m144_natF 12 : F) - m144_natF 4 = m144_natF 8 := by
-          have h8p4 : (m144_natF 12 : F) = m144_natF 8 + m144_natF 4 := m144_natF_add 8 4
+        rw [mul_sub (natF 3) (4 * w1) wp, ← mul_assoc (natF 3) 4 w1]
+        rw [← hNat4, ← m136_natF_mul 3 4]
+        have h12m4 : (natF 12 : F) - natF 4 = natF 8 := by
+          have h8p4 : (natF 12 : F) = natF 8 + natF 4 := m136_natF_add 8 4
           rw [h8p4, add_sub_cancel]
-        have h3p1 : (m144_natF 3 : F) + 1 = m144_natF 4 := rfl
-        rw [sub_eq_add_neg (m144_natF 12 * w1 - m144_natF 3 * wp) (m144_natF 4 * w1 + wp), neg_add]
-        rw [sub_eq_add_neg (m144_natF 12 * w1) (m144_natF 3 * wp)]
-        rw [add_add_add_comm (m144_natF 12 * w1) (-(m144_natF 3 * wp)) (-(m144_natF 4 * w1)) (-wp)]
-        rw [← sub_eq_add_neg (m144_natF 12 * w1) (m144_natF 4 * w1), ← sub_mul, h12m4]
-        have hNeg4wp : -(m144_natF 3 * wp) + (-wp) = -(m144_natF 4 * wp) := by
-          have hWp1 : m144_natF 3 * wp + wp = m144_natF 4 * wp := by
+        have h3p1 : (natF 3 : F) + 1 = natF 4 := rfl
+        rw [sub_eq_add_neg (natF 12 * w1 - natF 3 * wp) (natF 4 * w1 + wp), neg_add]
+        rw [sub_eq_add_neg (natF 12 * w1) (natF 3 * wp)]
+        rw [add_add_add_comm (natF 12 * w1) (-(natF 3 * wp)) (-(natF 4 * w1)) (-wp)]
+        rw [← sub_eq_add_neg (natF 12 * w1) (natF 4 * w1), ← sub_mul, h12m4]
+        have hNeg4wp : -(natF 3 * wp) + (-wp) = -(natF 4 * wp) := by
+          have hWp1 : natF 3 * wp + wp = natF 4 * wp := by
             calc
-              m144_natF 3 * wp + wp = m144_natF 3 * wp + 1 * wp := by rw [one_mul]
-              _ = (m144_natF 3 + 1) * wp := (add_mul (m144_natF 3) 1 wp).symm
-              _ = m144_natF 4 * wp := by rw [h3p1]
+              natF 3 * wp + wp = natF 3 * wp + 1 * wp := by rw [one_mul]
+              _ = (natF 3 + 1) * wp := (add_mul (natF 3) 1 wp).symm
+              _ = natF 4 * wp := by rw [h3p1]
           rw [← neg_add, hWp1]
         rw [hNeg4wp, ← sub_eq_add_neg]
         rw [hNat4, mul_sub 4 (2 * w1) wp, ← mul_assoc 4 2 w1]
-        rw [← hNat4, ← hNat2, ← m144_natF_mul 4 2]
+        rw [← hNat4, ← hNat2, ← m136_natF_mul 4 2]
       rw [hGapU, div_eq_mul_inv]
       exact mul_nonneg
         (mul_nonneg (le_of_lt four_pos) (le_of_lt (sub_pos_of_lt hlt)))
@@ -20190,7 +18980,7 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
     | inr hrest =>
       apply Or.inl
       rw [m144_sq_div_sub_comm w1 wp (w1 + wp), ← hSq13]
-      apply m144_sq_le_sq_of_nonneg h13Nonneg
+      apply _root_.AxiomaticCircuits.shared_960_sq_le_sq_of_nonneg h13Nonneg
       apply hyst_sub_nonneg_iff.mp
       have h2le : 2 * w1 ≤ wp := by
         cases hrest with
@@ -20199,20 +18989,20 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
           exact le_refl wp
         | inr hgt => exact le_of_lt hgt
       have hDenL : (0 : F) < w1 + wp := add_pos hw1 hwpPos
-      have hGapL : (wp - w1) / (w1 + wp) - 1 / m144_natF 3 =
-          (2 * (wp - 2 * w1)) / (m144_natF 3 * (w1 + wp)) := by
+      have hGapL : (wp - w1) / (w1 + wp) - 1 / natF 3 =
+          (2 * (wp - 2 * w1)) / (natF 3 * (w1 + wp)) := by
         apply (eq_div_iff_mul_eq (mul_ne_zero h3Ne (ne_of_gt hDenL))).mpr
         rw [mul_sub]
-        have hA : (m144_natF 3 * (w1 + wp)) * ((wp - w1) / (w1 + wp)) =
-            m144_natF 3 * (wp - w1) := by
-          rw [mul_assoc (m144_natF 3) (w1 + wp) _, mul_div_cancel_left _ (ne_of_gt hDenL)]
-        have hB : (m144_natF 3 * (w1 + wp)) * (1 / m144_natF 3) = w1 + wp := by
+        have hA : (natF 3 * (w1 + wp)) * ((wp - w1) / (w1 + wp)) =
+            natF 3 * (wp - w1) := by
+          rw [mul_assoc (natF 3) (w1 + wp) _, mul_div_cancel_left _ (ne_of_gt hDenL)]
+        have hB : (natF 3 * (w1 + wp)) * (1 / natF 3) = w1 + wp := by
           calc
-            (m144_natF 3 * (w1 + wp)) * (1 / m144_natF 3)
-              = (m144_natF 3 * (1 / m144_natF 3)) * (w1 + wp) := by
-                  rw [mul_assoc (m144_natF 3) _ (1 / m144_natF 3), mul_comm _ (1 / m144_natF 3), ← mul_assoc]
+            (natF 3 * (w1 + wp)) * (1 / natF 3)
+              = (natF 3 * (1 / natF 3)) * (w1 + wp) := by
+                  rw [mul_assoc (natF 3) _ (1 / natF 3), mul_comm _ (1 / natF 3), ← mul_assoc]
             _ = w1 + wp := by rw [mul_div_cancel_left 1 h3Ne, one_mul]
-        rw [hA, hB, mul_sub (m144_natF 3) wp w1, hNat3]
+        rw [hA, hB, mul_sub (natF 3) wp w1, hNat3]
         rw [add_mul 2 1 wp, one_mul, add_mul 2 1 w1, one_mul]
         rw [sub_eq_add_neg ((2 * wp + wp) - (2 * w1 + w1)) (w1 + wp), neg_add]
         rw [sub_eq_add_neg (2 * wp + wp) (2 * w1 + w1), neg_add]
@@ -20236,22 +19026,22 @@ theorem m144_two_stage_geometric_mean_broadband_dominance
         (mul_nonneg (le_of_lt two_pos) (hyst_sub_nonneg_iff.mpr h2le))
         (le_of_lt (inv_pos (OrderedField.mul_pos h3Pos hDenL)))
 
-  have h81lt9 : (1 : F) / m144_natF 81 < (1 : F) / m144_natF 9 := by
+  have h81lt9 : (1 : F) / natF 81 < (1 : F) / natF 9 := by
     apply lt_of_sub_pos
-    have hDiff81 : (1 : F) / m144_natF 9 - (1 : F) / m144_natF 81 =
-        (m144_natF 72 : F) / ((m144_natF 9 : F) * m144_natF 81) := by
+    have hDiff81 : (1 : F) / natF 9 - (1 : F) / natF 81 =
+        (natF 72 : F) / ((natF 9 : F) * natF 81) := by
       apply (eq_div_iff_mul_eq (mul_ne_zero h9Ne h81Ne)).mpr
       rw [mul_sub]
-      have hA : ((m144_natF 9 : F) * m144_natF 81) * ((1 : F) / m144_natF 9) = m144_natF 81 := by
+      have hA : ((natF 9 : F) * natF 81) * ((1 : F) / natF 9) = natF 81 := by
         calc
-          ((m144_natF 9 : F) * m144_natF 81) * ((1 : F) / m144_natF 9)
-            = ((m144_natF 9 : F) * ((1 : F) / m144_natF 9)) * m144_natF 81 := by
-                rw [mul_assoc (m144_natF 9 : F) _ _, mul_comm (m144_natF 81 : F) _, ← mul_assoc]
-          _ = m144_natF 81 := by rw [mul_div_cancel_left (1 : F) h9Ne, one_mul]
-      have hB : ((m144_natF 9 : F) * m144_natF 81) * ((1 : F) / m144_natF 81) = m144_natF 9 := by
+          ((natF 9 : F) * natF 81) * ((1 : F) / natF 9)
+            = ((natF 9 : F) * ((1 : F) / natF 9)) * natF 81 := by
+                rw [mul_assoc (natF 9 : F) _ _, mul_comm (natF 81 : F) _, ← mul_assoc]
+          _ = natF 81 := by rw [mul_div_cancel_left (1 : F) h9Ne, one_mul]
+      have hB : ((natF 9 : F) * natF 81) * ((1 : F) / natF 81) = natF 9 := by
         rw [mul_assoc, mul_div_cancel_left (1 : F) h81Ne, mul_one]
-      have h81m9 : (m144_natF 81 : F) - m144_natF 9 = m144_natF 72 := by
-        have h72p9 : (m144_natF 81 : F) = m144_natF 72 + m144_natF 9 := m144_natF_add 72 9
+      have h81m9 : (natF 81 : F) - natF 9 = natF 72 := by
+        have h72p9 : (natF 81 : F) = natF 72 + natF 9 := m136_natF_add 72 9
         rw [h72p9, add_sub_cancel]
       rw [hA, hB, h81m9]
     rw [hDiff81]
@@ -20274,17 +19064,17 @@ theorem m144_three_stage_log_symmetric_cascade_broadband_bound
     (∀ w : F, w1 ≤ w → w ≤ 4 * w1 →
       (0 : F) ≤ m144_threeStageLeak w w1 (2 * w1) (4 * w1) ∧
       m144_threeStageLeak w w1 (2 * w1) (4 * w1) ≤
-        (1 : F) / (m144_natF 81 * m144_natF 9)) := by
+        (1 : F) / (natF 81 * natF 9)) := by
   have hw1Ne : w1 ≠ 0 := ne_of_gt hw1
   have hZ1 : m144_threeStageLeak w1 w1 (2 * w1) (4 * w1) = 0 := by
     dsimp only [m144_threeStageLeak]
-    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, m144_sq_eq_zero_iff.mpr rfl, zero_mul, zero_mul]
+    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl, zero_mul, zero_mul]
   have hZ2 : m144_threeStageLeak (2 * w1) w1 (2 * w1) (4 * w1) = 0 := by
     dsimp only [m144_threeStageLeak]
-    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, m144_sq_eq_zero_iff.mpr rfl, mul_zero, zero_mul]
+    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl, mul_zero, zero_mul]
   have hZ3 : m144_threeStageLeak (4 * w1) w1 (2 * w1) (4 * w1) = 0 := by
     dsimp only [m144_threeStageLeak]
-    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, m144_sq_eq_zero_iff.mpr rfl, mul_zero]
+    rw [sub_self, div_eq_mul_inv 0 _, zero_mul, _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl, mul_zero]
 
   have hLogSym : ∀ w : F, (0 : F) < w →
       m144_threeStageLeak ((4 * sq w1) / w) w1 (2 * w1) (4 * w1) =
@@ -20329,7 +19119,7 @@ theorem m144_three_stage_log_symmetric_cascade_broadband_bound
           dsimp only [wInv]
           rw [sub_mul, div_mul_cancel _ hwNe, h4eq, ← mul_sub (a * w1) (b * w1) w]
         rw [hLHS, hRHS]
-      rw [hNegFrac, m144_sq_neg]
+      rw [hNegFrac, _root_.AxiomaticCircuits.shared_490_p06_sq_neg]
 
     have h1x4 : (1 : F) * 4 = 4 := one_mul 4
     have h4x1 : (4 : F) * 1 = 4 := mul_one 4
@@ -20353,7 +19143,7 @@ theorem m144_three_stage_log_symmetric_cascade_broadband_bound
   have hBound : ∀ w : F, w1 ≤ w → w ≤ 4 * w1 →
       (0 : F) ≤ m144_threeStageLeak w w1 (2 * w1) (4 * w1) ∧
       m144_threeStageLeak w w1 (2 * w1) (4 * w1) ≤
-        (1 : F) / (m144_natF 81 * m144_natF 9) := by
+        (1 : F) / (natF 81 * natF 9) := by
     intro w hwL hwU
     have hTwo := (m144_two_stage_geometric_mean_broadband_dominance hw1).2.2.2.1 w hwL hwU
     have hNonneg3 : (0 : F) ≤ m144_threeStageLeak w w1 (2 * w1) (4 * w1) :=
@@ -20364,22 +19154,22 @@ theorem m144_three_stage_log_symmetric_cascade_broadband_bound
       | inr heq =>
         rw [← heq]
         exact hw1
-    have h9Pos : (0 : F) < m144_natF 9 := m144_natF_succ_pos 8
-    have h81Pos : (0 : F) < m144_natF 81 := m144_natF_succ_pos 80
-    have h8Pos : (0 : F) < m144_natF 8 := m144_natF_succ_pos 7
+    have h9Pos : (0 : F) < natF 9 := m136_natF_succ_pos 8
+    have h81Pos : (0 : F) < natF 81 := m136_natF_succ_pos 80
+    have h8Pos : (0 : F) < natF 8 := m136_natF_succ_pos 7
     have hD2Pos : (0 : F) < w + 2 * w1 := add_pos hwPos (OrderedField.mul_pos two_pos hw1)
     have hD2Ne : w + 2 * w1 ≠ 0 := ne_of_gt hD2Pos
     have hSqD2Pos : (0 : F) < sq (w + 2 * w1) := sq_pos_of_ne_zero hD2Ne
-    have hMidLe9 : sq ((w - 2 * w1) / (w + 2 * w1)) ≤ (1 : F) / m144_natF 9 := by
+    have hMidLe9 : sq ((w - 2 * w1) / (w + 2 * w1)) ≤ (1 : F) / natF 9 := by
       apply hyst_sub_nonneg_iff.mp
-      have hMidPoly : sq (w + 2 * w1) - m144_natF 9 * sq (w - 2 * w1) =
-          m144_natF 8 * ((w - w1) * (4 * w1 - w)) := by
-        have hNat1 : (m144_natF 1 : F) = 1 := zero_add 1
-        have hNat4 : (m144_natF 4 : F) = 4 := by
-          have h2 : (m144_natF 2 : F) = 2 := by
+      have hMidPoly : sq (w + 2 * w1) - natF 9 * sq (w - 2 * w1) =
+          natF 8 * ((w - w1) * (4 * w1 - w)) := by
+        have hNat1 : (natF 1 : F) = 1 := zero_add 1
+        have hNat4 : (natF 4 : F) = 4 := by
+          have h2 : (natF 2 : F) = 2 := by
             show (0 + 1) + 1 = 1 + 1
             rw [zero_add]
-          have h4eq : m144_natF (2 + 2) = (m144_natF 2 : F) + m144_natF 2 := m144_natF_add 2 2
+          have h4eq : natF (2 + 2) = (natF 2 : F) + natF 2 := m136_natF_add 2 2
           rw [h2] at h4eq
           exact h4eq
         have h2x2 : (2 : F) * 2 = 4 := by
@@ -20412,9 +19202,9 @@ theorem m144_three_stage_log_symmetric_cascade_broadband_bound
           rw [← neg_add (2 * (w * w1)) (2 * (w * w1)), ← add_mul 2 2 (w * w1)]
           have h2p2 : (2 : F) + 2 = 4 := rfl
           rw [h2p2, ← sub_eq_add_neg]
-        have h5 : (1 : F) + 4 = m144_natF 5 := by
-          rw [← hNat1, ← hNat4, ← m144_natF_add 1 4]
-        have hProdR : (w - w1) * (4 * w1 - w) = m144_natF 5 * (w * w1) - (sq w + 4 * sq w1) := by
+        have h5 : (1 : F) + 4 = natF 5 := by
+          rw [← hNat1, ← hNat4, ← m136_natF_add 1 4]
+        have hProdR : (w - w1) * (4 * w1 - w) = natF 5 * (w * w1) - (sq w + 4 * sq w1) := by
           dsimp only [sq]
           rw [sub_mul, mul_sub, mul_sub]
           have hw4w1 : w * (4 * w1) = 4 * (w * w1) := by
@@ -20428,45 +19218,45 @@ theorem m144_three_stage_log_symmetric_cascade_broadband_bound
           rw [add_add_add_comm (4 * (w * w1)) (-(w * w)) (1 * (w * w1)) (-(4 * (w1 * w1)))]
           rw [add_comm (4 * (w * w1)) (1 * (w * w1)), ← add_mul 1 4 (w * w1), h5]
           rw [← neg_add (w * w) (4 * (w1 * w1)), ← sub_eq_add_neg]
-        rw [hSqP, hSqM, hProdR, mul_sub (m144_natF 9), mul_sub (m144_natF 8)]
-        rw [← mul_assoc (m144_natF 9) 4 (w * w1), ← mul_assoc (m144_natF 8) (m144_natF 5) (w * w1)]
-        rw [← hNat4, ← m144_natF_mul 9 4, ← m144_natF_mul 8 5]
-        let S := sq w + m144_natF 4 * sq w1
+        rw [hSqP, hSqM, hProdR, mul_sub (natF 9), mul_sub (natF 8)]
+        rw [← mul_assoc (natF 9) 4 (w * w1), ← mul_assoc (natF 8) (natF 5) (w * w1)]
+        rw [← hNat4, ← m136_natF_mul 9 4, ← m136_natF_mul 8 5]
+        let S := sq w + natF 4 * sq w1
         let P := w * w1
-        show (S + m144_natF 4 * P) - (m144_natF 9 * S - m144_natF 36 * P) =
-             m144_natF 40 * P - m144_natF 8 * S
-        rw [sub_eq_add_neg (S + m144_natF 4 * P) _, neg_sub, sub_eq_add_neg (m144_natF 36 * P) (m144_natF 9 * S)]
-        rw [add_add_add_comm S (m144_natF 4 * P) (m144_natF 36 * P) (-(m144_natF 9 * S))]
-        have hFix : ((S + m144_natF 36 * P) + (m144_natF 4 * P + -(m144_natF 9 * S))) =
-            m144_natF 40 * P - m144_natF 8 * S := by
-          rw [add_comm S (m144_natF 36 * P), add_add_add_comm (m144_natF 36 * P) S (m144_natF 4 * P) (-(m144_natF 9 * S))]
-          rw [← add_mul (m144_natF 36) (m144_natF 4) P, ← m144_natF_add 36 4]
-          have h9m1 : (m144_natF 9 : F) - 1 = m144_natF 8 := by
-            have h8p1 : (m144_natF 9 : F) = m144_natF 8 + 1 := rfl
+        show (S + natF 4 * P) - (natF 9 * S - natF 36 * P) =
+             natF 40 * P - natF 8 * S
+        rw [sub_eq_add_neg (S + natF 4 * P) _, neg_sub, sub_eq_add_neg (natF 36 * P) (natF 9 * S)]
+        rw [add_add_add_comm S (natF 4 * P) (natF 36 * P) (-(natF 9 * S))]
+        have hFix : ((S + natF 36 * P) + (natF 4 * P + -(natF 9 * S))) =
+            natF 40 * P - natF 8 * S := by
+          rw [add_comm S (natF 36 * P), add_add_add_comm (natF 36 * P) S (natF 4 * P) (-(natF 9 * S))]
+          rw [← add_mul (natF 36) (natF 4) P, ← m136_natF_add 36 4]
+          have h9m1 : (natF 9 : F) - 1 = natF 8 := by
+            have h8p1 : (natF 9 : F) = natF 8 + 1 := rfl
             rw [h8p1, add_sub_cancel]
-          have hS8 : S + -(m144_natF 9 * S) = -(m144_natF 8 * S) := by
+          have hS8 : S + -(natF 9 * S) = -(natF 8 * S) := by
             calc
-              S + -(m144_natF 9 * S) = -(m144_natF 9 * S - 1 * S) := by
+              S + -(natF 9 * S) = -(natF 9 * S - 1 * S) := by
                 rw [one_mul, neg_sub, sub_eq_add_neg]
-              _ = -((m144_natF 9 - 1) * S) := by rw [sub_mul]
-              _ = -(m144_natF 8 * S) := by rw [h9m1]
+              _ = -((natF 9 - 1) * S) := by rw [sub_mul]
+              _ = -(natF 8 * S) := by rw [h9m1]
           rw [hS8, ← sub_eq_add_neg]
         exact hFix
-      have hMidGap : (1 : F) / m144_natF 9 - sq ((w - 2 * w1) / (w + 2 * w1)) =
-          (m144_natF 8 * ((w - w1) * (4 * w1 - w))) / (m144_natF 9 * sq (w + 2 * w1)) := by
-        rw [m144_sq_div (w - 2 * w1) hD2Ne]
-        have h9Ne : (m144_natF 9 : F) ≠ 0 := ne_of_gt h9Pos
+      have hMidGap : (1 : F) / natF 9 - sq ((w - 2 * w1) / (w + 2 * w1)) =
+          (natF 8 * ((w - w1) * (4 * w1 - w))) / (natF 9 * sq (w + 2 * w1)) := by
+        rw [_root_.AxiomaticCircuits.shared_130_sq_div (w - 2 * w1) hD2Ne]
+        have h9Ne : (natF 9 : F) ≠ 0 := ne_of_gt h9Pos
         have hSqD2Ne : sq (w + 2 * w1) ≠ 0 := ne_of_gt hSqD2Pos
         apply (eq_div_iff_mul_eq (mul_ne_zero h9Ne hSqD2Ne)).mpr
         rw [mul_sub]
-        have hA : (m144_natF 9 * sq (w + 2 * w1)) * ((1 : F) / m144_natF 9) = sq (w + 2 * w1) := by
+        have hA : (natF 9 * sq (w + 2 * w1)) * ((1 : F) / natF 9) = sq (w + 2 * w1) := by
           calc
-            (m144_natF 9 * sq (w + 2 * w1)) * ((1 : F) / m144_natF 9)
-              = (m144_natF 9 * ((1 : F) / m144_natF 9)) * sq (w + 2 * w1) := by
-                  rw [mul_assoc (m144_natF 9) _ _, mul_comm (sq (w + 2 * w1)) _, ← mul_assoc]
+            (natF 9 * sq (w + 2 * w1)) * ((1 : F) / natF 9)
+              = (natF 9 * ((1 : F) / natF 9)) * sq (w + 2 * w1) := by
+                  rw [mul_assoc (natF 9) _ _, mul_comm (sq (w + 2 * w1)) _, ← mul_assoc]
             _ = sq (w + 2 * w1) := by rw [mul_div_cancel_left 1 h9Ne, one_mul]
-        have hB : (m144_natF 9 * sq (w + 2 * w1)) * (sq (w - 2 * w1) / sq (w + 2 * w1)) =
-            m144_natF 9 * sq (w - 2 * w1) := by
+        have hB : (natF 9 * sq (w + 2 * w1)) * (sq (w - 2 * w1) / sq (w + 2 * w1)) =
+            natF 9 * sq (w - 2 * w1) := by
           rw [mul_assoc, mul_div_cancel_left _ hSqD2Ne]
         rw [hA, hB, hMidPoly]
       rw [hMidGap, div_eq_mul_inv]
@@ -20480,13 +19270,13 @@ theorem m144_three_stage_log_symmetric_cascade_broadband_bound
       rw [mul_assoc (sq ((w - w1) / (w + w1))) _ _, mul_comm (sq ((w - 2 * w1) / (w + 2 * w1))) _]
       rw [← mul_assoc]
     rw [hReord]
-    have hStepA := m144_mul_le_mul_of_nonneg_right hTwo.2.2 (sq_nonneg ((w - 2 * w1) / (w + 2 * w1)))
-    have hStepB : ((1 : F) / m144_natF 81) * sq ((w - 2 * w1) / (w + 2 * w1)) ≤
-        ((1 : F) / m144_natF 81) * ((1 : F) / m144_natF 9) :=
-      m144_mul_le_mul_of_nonneg_left hMidLe9 (le_of_lt (div_pos OrderedField.zero_lt_one h81Pos))
-    have hProd81x9 : ((1 : F) / m144_natF 81) * ((1 : F) / m144_natF 9) =
-        (1 : F) / (m144_natF 81 * m144_natF 9) := by
-      rw [m144_div_mul_div (1 : F) 1 (ne_of_gt h81Pos) (ne_of_gt h9Pos), one_mul]
+    have hStepA := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hTwo.2.2 (sq_nonneg ((w - 2 * w1) / (w + 2 * w1)))
+    have hStepB : ((1 : F) / natF 81) * sq ((w - 2 * w1) / (w + 2 * w1)) ≤
+        ((1 : F) / natF 81) * ((1 : F) / natF 9) :=
+      _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hMidLe9 (le_of_lt (div_pos OrderedField.zero_lt_one h81Pos))
+    have hProd81x9 : ((1 : F) / natF 81) * ((1 : F) / natF 9) =
+        (1 : F) / (natF 81 * natF 9) := by
+      rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (1 : F) 1 (ne_of_gt h81Pos) (ne_of_gt h9Pos), one_mul]
     rw [hProd81x9] at hStepB
     rw [hReord] at hNonneg3
     exact ⟨hNonneg3, hyst_le_trans hStepA hStepB⟩
@@ -20534,12 +19324,12 @@ private theorem m144_single_branch_mismatch_bound
 
   have hIrrEq : m144_irrInv (1 + d) = sq (d / (2 + d)) := by
     have hF := ((m144_single_stage_image_rejection_ratio_identity (1 + d)).1 h1p1dNe).1
-    rw [hF, h1m1dEq, h1p1dEq, m144_sq_div (-d) h2pdNe, m144_sq_neg, ← m144_sq_div d h2pdNe]
+    rw [hF, h1m1dEq, h1p1dEq, _root_.AxiomaticCircuits.shared_130_sq_div (-d) h2pdNe, _root_.AxiomaticCircuits.shared_490_p06_sq_neg, ← _root_.AxiomaticCircuits.shared_130_sq_div d h2pdNe]
 
   have hPolyMismatch :
       sq (eps * (2 + d)) - sq (d * (2 - eps)) =
       (2 * (eps + d)) * ((2 - eps) * (eps - d) + eps * (eps + d)) := by
-    rw [← m144_diff_sq_factor (eps * (2 + d)) (d * (2 - eps))]
+    rw [← _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq (eps * (2 + d)) (d * (2 - eps))]
     have hSumFactor : eps * (2 + d) + d * (2 - eps) = 2 * (eps + d) := by
       rw [mul_add eps 2 d, mul_sub d 2 eps, sub_eq_add_neg (d * 2) (d * eps)]
       rw [mul_comm d eps, add_add_add_comm (eps * 2) (eps * d) (d * 2) (-(eps * d))]
@@ -20584,7 +19374,7 @@ private theorem m144_single_branch_mismatch_bound
         (sq (eps * (2 + d)) - sq (d * (2 - eps))) / sq ((2 - eps) * (2 + d)) := by
       have hSq2meNe : sq (2 - eps) ≠ 0 := ne_of_gt (sq_pos_of_ne_zero h2meNe)
       have hSq2pdNe : sq (2 + d) ≠ 0 := ne_of_gt (sq_pos_of_ne_zero h2pdNe)
-      rw [m144_sq_div eps h2meNe, m144_sq_div d h2pdNe, m144_sq_mul (2 - eps) (2 + d)]
+      rw [_root_.AxiomaticCircuits.shared_130_sq_div eps h2meNe, _root_.AxiomaticCircuits.shared_130_sq_div d h2pdNe, _root_.AxiomaticCircuits.shared_119_p01_sq_mul (2 - eps) (2 + d)]
       apply (eq_div_iff_mul_eq (mul_ne_zero hSq2meNe hSq2pdNe)).mpr
       rw [mul_sub]
       have hA : (sq (2 - eps) * sq (2 + d)) * (sq eps / sq (2 - eps)) = sq (eps * (2 + d)) := by
@@ -20593,14 +19383,14 @@ private theorem m144_single_branch_mismatch_bound
             = (sq (2 - eps) * (sq eps / sq (2 - eps))) * sq (2 + d) := by
                 rw [mul_assoc (sq (2 - eps)) _ _, mul_comm (sq (2 + d)) _, ← mul_assoc]
           _ = sq eps * sq (2 + d) := by rw [mul_div_cancel_left _ hSq2meNe]
-          _ = sq (eps * (2 + d)) := (m144_sq_mul eps (2 + d)).symm
+          _ = sq (eps * (2 + d)) := (_root_.AxiomaticCircuits.shared_119_p01_sq_mul eps (2 + d)).symm
       have hB : (sq (2 - eps) * sq (2 + d)) * (sq d / sq (2 + d)) = sq (d * (2 - eps)) := by
         calc
           (sq (2 - eps) * sq (2 + d)) * (sq d / sq (2 + d))
             = sq (2 - eps) * (sq (2 + d) * (sq d / sq (2 + d))) := mul_assoc _ _ _
           _ = sq (2 - eps) * sq d := by rw [mul_div_cancel_left _ hSq2pdNe]
           _ = sq d * sq (2 - eps) := mul_comm _ _
-          _ = sq (d * (2 - eps)) := (m144_sq_mul d (2 - eps)).symm
+          _ = sq (d * (2 - eps)) := (_root_.AxiomaticCircuits.shared_119_p01_sq_mul d (2 - eps)).symm
       rw [hA, hB]
     rw [hSubSq, hPolyMismatch, div_eq_mul_inv]
     exact mul_nonneg
@@ -20613,11 +19403,11 @@ private theorem m144_single_branch_mismatch_bound
 
   have hPosNormPos : (0 : F) < m144_normSq (m144_Hpos (1 + d)) := by
     rw [m144_normSq_Hpos, h1p1dEq]
-    exact div_pos (sq_pos_of_ne_zero h2pdNe) (m144_one_plus_sq_pos (1 + d))
+    exact div_pos (sq_pos_of_ne_zero h2pdNe) (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos (1 + d))
   have hNegLePos :
       m144_normSq (m144_Hneg (1 + d)) ≤
       sq (eps / (2 - eps)) * m144_normSq (m144_Hpos (1 + d)) := by
-    have hMul := m144_mul_le_mul_of_nonneg_right hIrrBound (le_of_lt hPosNormPos)
+    have hMul := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hIrrBound (le_of_lt hPosNormPos)
     dsimp only [m144_irrInv] at hMul
     rw [div_mul_cancel _ (ne_of_gt hPosNormPos)] at hMul
     exact hMul
@@ -20805,16 +19595,16 @@ theorem m144_component_mismatch_irr_floor_bound
     let c := sq (eps / (2 - eps))
     have hi0 : m144_normSq (m144_Hneg (1 + d0)) * m144_normSq X ≤
         (c * m144_normSq (m144_Hpos (1 + d0))) * m144_normSq X :=
-      m144_mul_le_mul_of_nonneg_right hb0.2.2 hXnn
+      _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hb0.2.2 hXnn
     have hi1 : m144_normSq (m144_Hneg (1 + d1)) * m144_normSq X ≤
         (c * m144_normSq (m144_Hpos (1 + d1))) * m144_normSq X :=
-      m144_mul_le_mul_of_nonneg_right hb1.2.2 hXnn
+      _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hb1.2.2 hXnn
     have hi2 : m144_normSq (m144_Hneg (1 + d2)) * m144_normSq X ≤
         (c * m144_normSq (m144_Hpos (1 + d2))) * m144_normSq X :=
-      m144_mul_le_mul_of_nonneg_right hb2.2.2 hXnn
+      _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hb2.2.2 hXnn
     have hi3 : m144_normSq (m144_Hneg (1 + d3)) * m144_normSq X ≤
         (c * m144_normSq (m144_Hpos (1 + d3))) * m144_normSq X :=
-      m144_mul_le_mul_of_nonneg_right hb3.2.2 hXnn
+      _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hb3.2.2 hXnn
     have hSum4 := hyst_add_le_add (hyst_add_le_add hi0 hi1) (hyst_add_le_add hi2 hi3)
     rw [mul_assoc c _ (m144_normSq X), mul_assoc c _ (m144_normSq X),
         mul_assoc c _ (m144_normSq X), mul_assoc c _ (m144_normSq X)] at hSum4
@@ -20965,7 +19755,7 @@ theorem m144_component_mismatch_irr_floor_bound
     have hDiqVal : diq = { re := sq eps, im := 2 } := by
       apply m144_phasor_ext
       · dsimp only [diq, m144_pMul, dp, dm]
-        rw [mul_one, mul_comm (1 + eps) (1 - eps), m144_diff_sq_factor 1 eps]
+        rw [mul_one, mul_comm (1 + eps) (1 - eps), _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq 1 eps]
         have hSq1 : sq (1 : F) = 1 := mul_one 1
         rw [hSq1, sub_eq_add_neg 1 (1 - sq eps), neg_sub, sub_eq_add_neg (sq eps) 1]
         rw [add_comm 1 (sq eps + -1), add_assoc (sq eps) (-1) 1, neg_add_cancel, add_zero]
@@ -20983,7 +19773,7 @@ theorem m144_component_mismatch_irr_floor_bound
     have hClear1ju : ∀ (u c : F),
         m144_pMul { re := 1, im := u } (m144_pScale c (m144_inv1ju u)) = { re := c, im := 0 } := by
       intro u c
-      have hDenNe : (1 : F) + sq u ≠ 0 := m144_one_plus_sq_ne_zero u
+      have hDenNe : (1 : F) + sq u ≠ 0 := _root_.AxiomaticCircuits.shared_152_p07_m176_one_add_sq_ne_zero u
       rw [m144_pMul_scale_right, m144_pMul_scale_left]
       have hUnit : m144_pMul { re := 1, im := u } (m144_inv1ju u) = m144_pOne := by
         have hInvEq : m144_inv1ju u = m144_pInv { re := 1, im := u } := by
@@ -21136,7 +19926,7 @@ theorem m144_component_mismatch_irr_floor_bound
       rw [hProjPosNeg, ← m144_brahmagupta_normSq_mul diq _, ← m144_pMul_assoc, hOpPosNeg]
       rw [m144_brahmagupta_normSq_mul]
       dsimp only [m144_normSq]
-      rw [m144_sq_neg]
+      rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg]
       have hTwoSq : sq eps + sq eps = 2 * sq eps := by
         have hTwo : (2 : F) = 1 + 1 := rfl
         rw [hTwo, add_mul, one_mul]
@@ -21147,7 +19937,7 @@ theorem m144_component_mismatch_irr_floor_bound
       rw [hProjNegNeg, ← m144_brahmagupta_normSq_mul diq _, ← m144_pMul_assoc, hOpNegNeg]
       rw [m144_brahmagupta_normSq_mul]
       dsimp only [m144_normSq]
-      rw [m144_sq_eq_zero_iff.mpr rfl, zero_add]
+      rw [_root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl, zero_add]
 
     have hNormPosPos : m144_normSq diq * m144_normSq (m144_projPos Vout_pos) =
         (4 + sq (2 - sq eps)) * m144_normSq X := by
@@ -21206,23 +19996,23 @@ theorem m144_component_mismatch_irr_floor_bound
 -- ============================================================================
 theorem m144_low_if_sdr_receiver_rational_master_witness
     {F : Type u} [OrderedField F] :
-    let eps1pct : F := (1 : F) / (m144_natF 10 * m144_natF 10)
-    let wTest : F := m144_natF 6 / m144_natF 5
-    let p1 : F := m144_natF 21 / m144_natF 20
-    let p2 : F := m144_natF 7 / m144_natF 5
-    let p3 : F := m144_natF 19 / m144_natF 10
+    let eps1pct : F := (1 : F) / (natF 10 * natF 10)
+    let wTest : F := natF 6 / natF 5
+    let p1 : F := natF 21 / natF 20
+    let p2 : F := natF 7 / natF 5
+    let p3 : F := natF 19 / natF 10
     m144_normSq (m144_Hpos (1 : F)) = 2 ∧
     m144_Hneg (1 : F) = m144_pZero ∧
-    m144_twoStageLeak (2 : F) 1 4 = (1 : F) / m144_natF 81 ∧
+    m144_twoStageLeak (2 : F) 1 4 = (1 : F) / natF 81 ∧
     m144_threeStageLeak wTest p1 p2 p3 =
-      sq (m144_natF 7 / ((m144_natF 15 * m144_natF 13) * m144_natF 31)) ∧
+      sq (natF 7 / ((natF 15 * natF 13) * natF 31)) ∧
     sq (eps1pct / (2 - eps1pct)) =
-      (1 : F) / sq (2 * (m144_natF 10 * m144_natF 10) - 1) := by
-  let eps1pct : F := (1 : F) / (m144_natF 10 * m144_natF 10)
-  let wTest : F := m144_natF 6 / m144_natF 5
-  let p1 : F := m144_natF 21 / m144_natF 20
-  let p2 : F := m144_natF 7 / m144_natF 5
-  let p3 : F := m144_natF 19 / m144_natF 10
+      (1 : F) / sq (2 * (natF 10 * natF 10) - 1) := by
+  let eps1pct : F := (1 : F) / (natF 10 * natF 10)
+  let wTest : F := natF 6 / natF 5
+  let p1 : F := natF 21 / natF 20
+  let p2 : F := natF 7 / natF 5
+  let p3 : F := natF 19 / natF 10
 
   have hPosGain1 : m144_normSq (m144_Hpos (1 : F)) = 2 := by
     rw [m144_normSq_Hpos]
@@ -21236,114 +20026,114 @@ theorem m144_low_if_sdr_receiver_rational_master_witness
     (m144_emergent_single_stage_sequence_asymmetric_transfer (G := 1) (wC := 1) (u := 1)
       OrderedField.zero_lt_one (mul_one 1).symm).2.2.1
 
-  have hTwoStage14 : m144_twoStageLeak (2 : F) 1 4 = (1 : F) / m144_natF 81 := by
+  have hTwoStage14 : m144_twoStageLeak (2 : F) 1 4 = (1 : F) / natF 81 := by
     have h := (m144_two_stage_geometric_mean_broadband_dominance (w1 := (1 : F))
       OrderedField.zero_lt_one).2.2.1
     rw [mul_one, mul_one] at h
     exact h
 
-  have h5Ne : (m144_natF 5 : F) ≠ 0 := ne_of_gt (m144_natF_succ_pos 4)
-  have h10Ne : (m144_natF 10 : F) ≠ 0 := ne_of_gt (m144_natF_succ_pos 9)
-  have h13Ne : (m144_natF 13 : F) ≠ 0 := ne_of_gt (m144_natF_succ_pos 12)
-  have h15Ne : (m144_natF 15 : F) ≠ 0 := ne_of_gt (m144_natF_succ_pos 14)
-  have h20Ne : (m144_natF 20 : F) ≠ 0 := ne_of_gt (m144_natF_succ_pos 19)
-  have h31Ne : (m144_natF 31 : F) ≠ 0 := ne_of_gt (m144_natF_succ_pos 30)
+  have h5Ne : (natF 5 : F) ≠ 0 := ne_of_gt (m136_natF_succ_pos 4)
+  have h10Ne : (natF 10 : F) ≠ 0 := ne_of_gt (m136_natF_succ_pos 9)
+  have h13Ne : (natF 13 : F) ≠ 0 := ne_of_gt (m136_natF_succ_pos 12)
+  have h15Ne : (natF 15 : F) ≠ 0 := ne_of_gt (m136_natF_succ_pos 14)
+  have h20Ne : (natF 20 : F) ≠ 0 := ne_of_gt (m136_natF_succ_pos 19)
+  have h31Ne : (natF 31 : F) ≠ 0 := ne_of_gt (m136_natF_succ_pos 30)
 
-  have h6ov5_eq_24ov20 : (m144_natF 6 : F) / m144_natF 5 = m144_natF 24 / m144_natF 20 := by
+  have h6ov5_eq_24ov20 : (natF 6 : F) / natF 5 = natF 24 / natF 20 := by
     apply Eq.symm
     apply (eq_div_iff_mul_eq h5Ne).mpr
     apply eq_of_mul_right_cancel h20Ne
     calc
-      (m144_natF 5 * (m144_natF 24 / m144_natF 20)) * m144_natF 20
-        = m144_natF 5 * ((m144_natF 24 / m144_natF 20) * m144_natF 20) := mul_assoc _ _ _
-      _ = m144_natF 5 * m144_natF 24 := by rw [div_mul_cancel _ h20Ne]
-      _ = m144_natF 6 * m144_natF 20 := by rw [← m144_natF_mul 5 24, ← m144_natF_mul 6 20]
+      (natF 5 * (natF 24 / natF 20)) * natF 20
+        = natF 5 * ((natF 24 / natF 20) * natF 20) := mul_assoc _ _ _
+      _ = natF 5 * natF 24 := by rw [div_mul_cancel _ h20Ne]
+      _ = natF 6 * natF 20 := by rw [← m136_natF_mul 5 24, ← m136_natF_mul 6 20]
 
-  have h6ov5_eq_12ov10 : (m144_natF 6 : F) / m144_natF 5 = m144_natF 12 / m144_natF 10 := by
+  have h6ov5_eq_12ov10 : (natF 6 : F) / natF 5 = natF 12 / natF 10 := by
     apply Eq.symm
     apply (eq_div_iff_mul_eq h5Ne).mpr
     apply eq_of_mul_right_cancel h10Ne
     calc
-      (m144_natF 5 * (m144_natF 12 / m144_natF 10)) * m144_natF 10
-        = m144_natF 5 * ((m144_natF 12 / m144_natF 10) * m144_natF 10) := mul_assoc _ _ _
-      _ = m144_natF 5 * m144_natF 12 := by rw [div_mul_cancel _ h10Ne]
-      _ = m144_natF 6 * m144_natF 10 := by rw [← m144_natF_mul 5 12, ← m144_natF_mul 6 10]
+      (natF 5 * (natF 12 / natF 10)) * natF 10
+        = natF 5 * ((natF 12 / natF 10) * natF 10) := mul_assoc _ _ _
+      _ = natF 5 * natF 12 := by rw [div_mul_cancel _ h10Ne]
+      _ = natF 6 * natF 10 := by rw [← m136_natF_mul 5 12, ← m136_natF_mul 6 10]
 
-  have hF1 : sq ((wTest - p1) / (wTest + p1)) = sq ((1 : F) / m144_natF 15) := by
+  have hF1 : sq ((wTest - p1) / (wTest + p1)) = sq ((1 : F) / natF 15) := by
     dsimp only [wTest, p1]
-    rw [h6ov5_eq_24ov20, m144_sub_div_same, m144_add_div_same]
-    have hSub24 : (m144_natF 24 : F) - m144_natF 21 = m144_natF 3 := by
-      have hA : (m144_natF 24 : F) = m144_natF 3 + m144_natF 21 := m144_natF_add 3 21
+    rw [h6ov5_eq_24ov20, _root_.AxiomaticCircuits.ord_div_sub_div_same, _root_.AxiomaticCircuits.ord_div_add_div_same]
+    have hSub24 : (natF 24 : F) - natF 21 = natF 3 := by
+      have hA : (natF 24 : F) = natF 3 + natF 21 := m136_natF_add 3 21
       rw [hA, add_sub_cancel]
-    have hAdd24 : (m144_natF 24 : F) + m144_natF 21 = m144_natF 45 :=
-      (m144_natF_add 24 21).symm
-    have h45Ne : (m144_natF 45 : F) ≠ 0 := ne_of_gt (m144_natF_succ_pos 44)
-    rw [hSub24, hAdd24, m144_div_div_cancel_denom _ h45Ne h20Ne]
-    have h3ov45 : (m144_natF 3 : F) / m144_natF 45 = (1 : F) / m144_natF 15 := by
+    have hAdd24 : (natF 24 : F) + natF 21 = natF 45 :=
+      (m136_natF_add 24 21).symm
+    have h45Ne : (natF 45 : F) ≠ 0 := ne_of_gt (m136_natF_succ_pos 44)
+    rw [hSub24, hAdd24, m139_div_same_denom _ h45Ne h20Ne]
+    have h3ov45 : (natF 3 : F) / natF 45 = (1 : F) / natF 15 := by
       apply Eq.symm
       apply (eq_div_iff_mul_eq h45Ne).mpr
       apply eq_of_mul_right_cancel h15Ne
       calc
-        (m144_natF 45 * ((1 : F) / m144_natF 15)) * m144_natF 15
-          = m144_natF 45 * (((1 : F) / m144_natF 15) * m144_natF 15) := mul_assoc _ _ _
-        _ = m144_natF 45 * 1 := by rw [div_mul_cancel _ h15Ne]
-        _ = m144_natF 45 := mul_one _
-        _ = m144_natF 3 * m144_natF 15 := m144_natF_mul 3 15
+        (natF 45 * ((1 : F) / natF 15)) * natF 15
+          = natF 45 * (((1 : F) / natF 15) * natF 15) := mul_assoc _ _ _
+        _ = natF 45 * 1 := by rw [div_mul_cancel _ h15Ne]
+        _ = natF 45 := mul_one _
+        _ = natF 3 * natF 15 := m136_natF_mul 3 15
     rw [h3ov45]
 
-  have hF2 : sq ((wTest - p2) / (wTest + p2)) = sq ((1 : F) / m144_natF 13) := by
+  have hF2 : sq ((wTest - p2) / (wTest + p2)) = sq ((1 : F) / natF 13) := by
     rw [m144_sq_div_sub_comm wTest p2 (wTest + p2)]
     dsimp only [wTest, p2]
-    rw [m144_sub_div_same, m144_add_div_same]
-    have hSub7 : (m144_natF 7 : F) - m144_natF 6 = 1 := by
-      have hA : (m144_natF 7 : F) = 1 + m144_natF 6 := by
-        have h1 : (m144_natF 1 : F) = 1 := zero_add 1
-        rw [← h1, ← m144_natF_add 1 6]
+    rw [_root_.AxiomaticCircuits.ord_div_sub_div_same, _root_.AxiomaticCircuits.ord_div_add_div_same]
+    have hSub7 : (natF 7 : F) - natF 6 = 1 := by
+      have hA : (natF 7 : F) = 1 + natF 6 := by
+        have h1 : (natF 1 : F) = 1 := zero_add 1
+        rw [← h1, ← m136_natF_add 1 6]
       rw [hA, add_sub_cancel]
-    have hAdd7 : (m144_natF 6 : F) + m144_natF 7 = m144_natF 13 :=
-      (m144_natF_add 6 7).symm
-    rw [hSub7, hAdd7, m144_div_div_cancel_denom _ h13Ne h5Ne]
+    have hAdd7 : (natF 6 : F) + natF 7 = natF 13 :=
+      (m136_natF_add 6 7).symm
+    rw [hSub7, hAdd7, m139_div_same_denom _ h13Ne h5Ne]
 
-  have hF3 : sq ((wTest - p3) / (wTest + p3)) = sq ((m144_natF 7 : F) / m144_natF 31) := by
+  have hF3 : sq ((wTest - p3) / (wTest + p3)) = sq ((natF 7 : F) / natF 31) := by
     rw [m144_sq_div_sub_comm wTest p3 (wTest + p3)]
     dsimp only [wTest, p3]
-    rw [h6ov5_eq_12ov10, m144_sub_div_same, m144_add_div_same]
-    have hSub19 : (m144_natF 19 : F) - m144_natF 12 = m144_natF 7 := by
-      have hA : (m144_natF 19 : F) = m144_natF 7 + m144_natF 12 := m144_natF_add 7 12
+    rw [h6ov5_eq_12ov10, _root_.AxiomaticCircuits.ord_div_sub_div_same, _root_.AxiomaticCircuits.ord_div_add_div_same]
+    have hSub19 : (natF 19 : F) - natF 12 = natF 7 := by
+      have hA : (natF 19 : F) = natF 7 + natF 12 := m136_natF_add 7 12
       rw [hA, add_sub_cancel]
-    have hAdd19 : (m144_natF 12 : F) + m144_natF 19 = m144_natF 31 :=
-      (m144_natF_add 12 19).symm
-    rw [hSub19, hAdd19, m144_div_div_cancel_denom _ h31Ne h10Ne]
+    have hAdd19 : (natF 12 : F) + natF 19 = natF 31 :=
+      (m136_natF_add 12 19).symm
+    rw [hSub19, hAdd19, m139_div_same_denom _ h31Ne h10Ne]
 
   have hThreeStage :
       m144_threeStageLeak wTest p1 p2 p3 =
-      sq (m144_natF 7 / ((m144_natF 15 * m144_natF 13) * m144_natF 31)) := by
+      sq (natF 7 / ((natF 15 * natF 13) * natF 31)) := by
     dsimp only [m144_threeStageLeak]
-    rw [hF1, hF2, hF3, ← m144_sq_mul, ← m144_sq_mul]
-    rw [m144_div_mul_div (1 : F) 1 h15Ne h13Ne, one_mul]
-    rw [m144_div_mul_div (1 : F) (m144_natF 7) (mul_ne_zero h15Ne h13Ne) h31Ne, one_mul]
+    rw [hF1, hF2, hF3, ← _root_.AxiomaticCircuits.shared_119_p01_sq_mul, ← _root_.AxiomaticCircuits.shared_119_p01_sq_mul]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (1 : F) 1 h15Ne h13Ne, one_mul]
+    rw [_root_.AxiomaticCircuits.shared_805_div_mul_div (1 : F) (natF 7) (mul_ne_zero h15Ne h13Ne) h31Ne, one_mul]
 
   have hMismatch1pct :
       sq (eps1pct / (2 - eps1pct)) =
-      (1 : F) / sq (2 * (m144_natF 10 * m144_natF 10) - 1) := by
-    let H := (m144_natF 10 : F) * m144_natF 10
+      (1 : F) / sq (2 * (natF 10 * natF 10) - 1) := by
+    let H := (natF 10 : F) * natF 10
     have hHPos : (0 : F) < H :=
-      OrderedField.mul_pos (m144_natF_succ_pos 9) (m144_natF_succ_pos 9)
+      OrderedField.mul_pos (m136_natF_succ_pos 9) (m136_natF_succ_pos 9)
     have hHNe : H ≠ 0 := ne_of_gt hHPos
     have h1gt0 : (0 : F) < 1 := OrderedField.zero_lt_one
-    have h10gt1 : (1 : F) < m144_natF 10 := by
-      have hSplit : (m144_natF 10 : F) = (1 : F) + m144_natF 9 := by
-        have h1 : (m144_natF 1 : F) = 1 := zero_add 1
-        rw [← h1, ← m144_natF_add 1 9]
+    have h10gt1 : (1 : F) < natF 10 := by
+      have hSplit : (natF 10 : F) = (1 : F) + natF 9 := by
+        have h1 : (natF 1 : F) = 1 := zero_add 1
+        rw [← h1, ← m136_natF_add 1 9]
       apply lt_of_sub_pos
-      rw [hSplit, add_comm (1 : F) (m144_natF 9), add_sub_cancel]
-      exact m144_natF_succ_pos 8
+      rw [hSplit, add_comm (1 : F) (natF 9), add_sub_cancel]
+      exact m136_natF_succ_pos 8
     have h2Hgt1 : (1 : F) < 2 * H := by
       have hHgt1 : (1 : F) < H := by
         dsimp only [H]
-        have h10Pos : (0 : F) < m144_natF 10 := m144_natF_succ_pos 9
-        have hA : (1 : F) * 1 < m144_natF 10 * 1 := mul_lt_mul_of_pos_right h10gt1 h1gt0
-        have hB : (m144_natF 10 : F) * 1 < m144_natF 10 * m144_natF 10 :=
+        have h10Pos : (0 : F) < natF 10 := m136_natF_succ_pos 9
+        have hA : (1 : F) * 1 < natF 10 * 1 := mul_lt_mul_of_pos_right h10gt1 h1gt0
+        have hB : (natF 10 : F) * 1 < natF 10 * natF 10 :=
           mul_lt_mul_of_pos_left h10gt1 h10Pos
         rw [one_mul] at hA
         exact OrderedField.lt_trans hA hB
@@ -21374,7 +20164,7 @@ theorem m144_low_if_sdr_receiver_rational_master_witness
         _ = (2 * H - 1) * ((1 : F) / (2 * H - 1)) := by rw [h2meH]
         _ = 1 := mul_div_cancel_left 1 h2Hm1Ne
         _ = eps1pct * H := (div_mul_cancel 1 hHNe).symm
-    rw [hRatio, m144_sq_div 1 h2Hm1Ne]
+    rw [hRatio, _root_.AxiomaticCircuits.shared_130_sq_div 1 h2Hm1Ne]
     have hSq1 : sq (1 : F) = 1 := mul_one 1
     rw [hSq1]
 

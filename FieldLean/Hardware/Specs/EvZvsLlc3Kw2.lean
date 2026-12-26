@@ -125,17 +125,17 @@ theorem spec_3kw2_800v_ev_m187_foundry_signoff
     (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_3kw2_800v_ev_to_48v_zvs_llc).dDrill)
     (c_creep d_base X_pri_max h_rib x_p y_p x_s y_s : F)
     (hc : (0 : F) < c_creep) (hd : (0 : F) < d_base)
-    (hVbus_nn : (0 : F) ≤ m187i_natCast ev_3kw2_power_target.vbus_pfc_v)
+    (hVbus_nn : (0 : F) ≤ m187e_natCast ev_3kw2_power_target.vbus_pfc_v)
     (hW_trench :
-      m187b_minTrenchRule c_creep (m187i_natCast ev_3kw2_power_target.vbus_pfc_v) d_base ≤
-      m187i_natCast ev_3kw2_power_target.hv_creepage_trench_um)
+      m187b_minTrenchRule c_creep (m187e_natCast ev_3kw2_power_target.vbus_pfc_v) d_base ≤
+      m187e_natCast ev_3kw2_power_target.hv_creepage_trench_um)
     (hrib : (0 : F) ≤ h_rib)
     (hpri : x_p ≤ X_pri_max)
-    (hsec : X_pri_max + m187i_natCast ev_3kw2_power_target.hv_creepage_trench_um ≤ x_s) :
+    (hsec : X_pri_max + m187e_natCast ev_3kw2_power_target.hv_creepage_trench_um ≤ x_s) :
     let dMin : F := fabMinClearance ev_3kw2_fab_rules
     let v : m187a_ExcellonViaSpec F := specExcellonViaSpec spec_3kw2_800v_ev_to_48v_zvs_llc
     let aMin : F := fabMinAnnularRing ev_3kw2_fab_rules
-    let wTrench : F := m187i_natCast ev_3kw2_power_target.hv_creepage_trench_um
+    let wTrench : F := m187e_natCast ev_3kw2_power_target.hv_creepage_trench_um
     let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
     let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
     m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
@@ -152,7 +152,7 @@ theorem spec_3kw2_800v_ev_m187_foundry_signoff
     spec_3kw2_800v_ev_to_48v_zvs_llc T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
     N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
   have hCreep := m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
-    c_creep (m187i_natCast ev_3kw2_power_target.vbus_pfc_v) d_base wTrench
+    c_creep (m187e_natCast ev_3kw2_power_target.vbus_pfc_v) d_base wTrench
     X_pri_max h_rib x_p y_p x_s y_s hc hVbus_nn hd hW_trench hrib hpri hsec
   exact ⟨hBase.1, hBase.2.1, hBase.2.2.2.2.1, hBase.2.2.2.2.2,
          ⟨hCreep.1.2.2.1, hCreep.2.1⟩⟩
@@ -161,37 +161,7 @@ theorem spec_3kw2_800v_ev_m187_foundry_signoff
 def llcNonlinearQoss {F : Type u} [OrderedField F] (C0 C1 V : F) : F :=
   C0 * V + (C1 / 2) * sq V
 
-private theorem ev_inv_pos_of_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
-    (0 : F) < inv a := by
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hp => exact hp
-  | inr hor =>
-    cases hor with
-    | inl hz =>
-      have h1 : a * inv a = 1 := mul_inv_cancel (ne_of_gt ha)
-      rw [← hz, mul_zero] at h1
-      exact False.elim (ne_of_gt OrderedField.zero_lt_one h1.symm)
-    | inr hn =>
-      have hnp : (0 : F) < -inv a := neg_pos_of_neg hn
-      have hp : (0 : F) < a * (-inv a) := OrderedField.mul_pos ha hnp
-      rw [mul_neg, mul_inv_cancel (ne_of_gt ha)] at hp
-      have hlt : (1 : F) < 0 := by
-        have h := OrderedField.add_lt_add_left hp 1
-        rw [add_neg_cancel, add_zero] at h
-        exact h
-      exact False.elim (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one hlt))
 
-private theorem ev_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F] {a b c : F}
-    (hc : (0 : F) < c) (hab : a < b) : c * a < c * b := by
-  have hsub : (0 : F) < b - a := by
-    have h := OrderedField.add_lt_add_left hab (-a)
-    rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h
-    exact h
-  have hp : (0 : F) < c * (b - a) := OrderedField.mul_pos hc hsub
-  rw [mul_sub] at hp
-  have h := OrderedField.add_lt_add_left hp (c * a)
-  rw [add_zero, add_comm (c * a) (c * b - c * a), sub_add_cancel] at h
-  exact h
 
 /-- **Parametric Nonlinear-`Q_oss` LLC ZVS Dead-Time Sufficiency**:
     For any `[OrderedField F]` with nonlinear output capacitance slope `C1 > 0` and bus voltage
@@ -211,7 +181,7 @@ theorem spec_3kw2_llc_nonlinear_qoss_zvs_deadtime_sufficient
   have h2_pos : (0 : F) < (2 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
   have hC1_half_pos : (0 : F) < C1 / 2 := by
     rw [div_eq_mul_inv]
-    exact OrderedField.mul_pos hC1 (ev_inv_pos_of_pos h2_pos)
+    exact OrderedField.mul_pos hC1 (_root_.AxiomaticCircuits.inv_pos h2_pos)
   have hExtra_pos : (0 : F) < (C1 / 2) * sq V_bus :=
     OrderedField.mul_pos hC1_half_pos (sq_pos_of_ne_zero (ne_of_gt hV))
   have hQgt : C0 * V_bus < llcNonlinearQoss C0 C1 V_bus := by
@@ -230,7 +200,7 @@ theorem spec_3kw2_llc_nonlinear_qoss_zvs_deadtime_sufficient
       rw [heq, sub_self]
       exact le_refl 0
   have h2Qlt : 2 * (C0 * V_bus) < 2 * llcNonlinearQoss C0 C1 V_bus :=
-    ev_mul_lt_mul_of_pos_left h2_pos hQgt
+    _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h2_pos hQgt
   have hLinLt : 2 * (C0 * V_bus) < I_mag * t_dead := by
     cases (le_iff_lt_or_eq (2 * llcNonlinearQoss C0 C1 V_bus) (I_mag * t_dead)).mp hZvs with
     | inl hlt => exact OrderedField.lt_trans h2Qlt hlt
@@ -330,13 +300,13 @@ theorem spec_3kw2_llc_derived_imag_zvs_and_thermal_budget
           mul_assoc ((4 : F) * L_m) 2 (llcNonlinearQoss C0 C1 V_bus)
   have hZvs : (2 : F) * llcNonlinearQoss C0 C1 V_bus ≤
       llcMagPeakCurrent n V_out T_sw L_m * t_dead := by
-    have hInv_pos : (0 : F) < inv ((4 : F) * L_m) := ev_inv_pos_of_pos h4Lm_pos
+    have hInv_pos : (0 : F) < inv ((4 : F) * L_m) := _root_.AxiomaticCircuits.inv_pos h4Lm_pos
     have hScaled :
         inv ((4 : F) * L_m) * (((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus)) ≤
         inv ((4 : F) * L_m) * (n * V_out * T_sw * t_dead) := by
       rw [← h8_eq]
       cases (le_iff_lt_or_eq _ _).mp hTankZvs with
-      | inl hlt => exact le_of_lt (ev_mul_lt_mul_of_pos_left hInv_pos hlt)
+      | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hInv_pos hlt)
       | inr heq => rw [heq]; exact le_refl _
     have hL : inv ((4 : F) * L_m) * (((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus)) =
         (2 : F) * llcNonlinearQoss C0 C1 V_bus := by

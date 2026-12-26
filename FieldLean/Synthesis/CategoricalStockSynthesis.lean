@@ -13,6 +13,13 @@ import FieldLean.Physics.NonEquilibriumManleyRoweCooling
 import FieldLean.Physics.CasimirLevitationAndEpSensors
 import FieldLean.Physics.PhotovoltaicMultisystem
 import FieldLean.Topology.HigherDimLinksSheavesFractons
+import FieldLean.Synthesis.UniversalCoreBridge
+import FieldLean.Analysis.NonlinearMnaOde
+import FieldLean.Topology.KirchhoffMatrixTreeHomology
+import FieldLean.Hardware.Rv32iFiveStagePipeline
+import FieldLean.Hardware.Sky130GdsiiCompiler
+import FieldLean.WeilJets.JetProlongationsAll
+import FieldLean.WeilJets.TopologicalJetCrossingsAll
 import FieldLean.Topology.PolytopesOctonionsHaahCode
 import FieldLean.Analysis.RationalModel
 import FieldLean.Algebra.HochschildAndMultiSystem
@@ -714,7 +721,7 @@ theorem b11_w02a_wye_bregman_telegrapher_cross_bridge
     (a - (b - c) = (a + c) - b) ∧
     ((sq b - sq a) / 2 = ((b + a) / 2) * (b - a)) ∧
     ((a + b) * (c + d) + (a - b) * (c - d) = 2 * (a * c + b * d)) :=
-  ⟨m40_sq_neg_sub a b,
+  ⟨shared_m40_sq_neg_sub a b,
    m41_sub_sub_eq_add_sub a b c,
    m42_half_diff_sq a b,
    (m43_bilinear_plus_minus a b c d).1⟩
@@ -739,11 +746,13 @@ theorem b11_w02_clarke_coboundary_precharge_shuttle_cross_bridge
 theorem b11_w02_efuse_tomography_core_choke_cross_bridge
     {F : Type u} [OrderedField F] {n : Nat} (e0 : Fin n) (f : Fin n → F) (a b c d : F) :
     (a < sq a + 1) ∧
-    (finSum n (fun e => if e = e0 then f e else 0) = f e0) ∧
+    (finSum n (fun e => if e = e0 then f e else 0) = f e0 ∧
+     ∀ {V : Nat} (G : CircuitGraph V n) (psi : Fin V → F),
+       finSum V (fun v => m53_edgeDipole G e0 v * psi v) = coboundary G psi e0) ∧
     ((2 * a) / 2 = a) ∧
     ((a + b) * (c + d) + (a - b) * (c - d) = (a * c + b * d) * 2) :=
   ⟨m52_lt_sq_add_one a,
-   m53_finSum_ite_eq_right e0 f,
+   ⟨shared_m53_finSum_ite_eq_right e0 f, fun G psi => m53_edgeDipole_pairing G e0 psi⟩,
    m54_two_mul_half a,
    m55_polarization_sum a b c d⟩
 
@@ -826,13 +835,13 @@ theorem b11_w04a_hygro_ohmic_elastance_carnot_dielectric_cross_bridge
     ((0 : F) < (m92_nat (n + 1) : F)) ∧
     ((0 : F) < m93_ofNat (n + 1)) ∧
     (I / (Ra / Rb) = (I * Rb) / Ra) :=
-  ⟨m86_ofNat_succ_pos n,
+  ⟨_root_.AxiomaticCircuits.m85_nat_embed_succ_pos n,
    m87_series_ohmic_power_split Ra Rb I,
    m89_inv_sub_inv hRa hRb,
    m90_frac_diff_mul_denoms hRa hRb,
    m91_one_sub_sq_factor I,
    (m92_nat_algebra.1 n).2,
-   m93_ofNat_succ_pos n,
+   _root_.AxiomaticCircuits.m85_nat_embed_succ_pos n,
    m94_div_div_eq_mul_div I hRa hRb⟩
 
 /-- Cross-wave Kron BOM compression, double-reciprocal involution, power-law additivity, Euclidean dot anisotropy, and parallelogram law (`M98`..`M107`). -/
@@ -889,13 +898,15 @@ theorem b11_w05_earnshaw_pythagorean_coupled_inductor_ngd_cross_bridge
       m124_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2 / 2) ∧
     ((0 : F) < m125_nat_to_f (n + 1)) ∧
     (dot (m126_dipoleBasis4 (F := F)) m126_quadrupoleBasis4 = (0 : F)) ∧
-    ((w1 + w2) * (w1 * sq x1 + w2 * sq x2) = (w1 * w2) * sq (x1 + x2) + sq (w1 * x1 - w2 * x2)) :=
+    ((w1 + w2) * (w1 * sq x1 + w2 * sq x2) = (w1 * w2) * sq (x1 + x2) + sq (w1 * x1 - w2 * x2) ∧
+     ((0 : F) < w1 → w1 < w2 → (0 : F) < x1 → x1 < x2 → w1 * x1 < w2 * x2)) :=
   ⟨m121_quadrupole_divergence_free w1 w2,
    m122_five_pos,
    m124_magEnergy2W_eq_half_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2,
    m125_nat_to_f_pos_of_succ n,
    (m126_discrete_dipole_quadrupole_orthogonality (F := F)).1,
-   m133_weighted_lagrange_two_branch_identity w1 w2 x1 x2⟩
+   ⟨shared_m133_weighted_lagrange_two_branch_identity w1 w2 x1 x2,
+    fun hw1 hw12 hx1 hx12 => m133_mul_lt_mul_of_pos hw1 hw12 hx1 hx12⟩⟩
 
 /-- Cross-wave 3-inductor ladder, capacitive pair energy, Cauer discrete natural cast, bridged-T power, Gauss sum, Boucherot phasor addition, and 4-phase polyphase sum (`M137`..`M144`). -/
 theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
@@ -905,7 +916,7 @@ theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
     (m137_ind3TotalL L = L.L1 + (L.L2 + L.L3)) ∧
     (m138_twoPairE Ca Cb va vb = Cb * sq vb + Ca * sq va) ∧
     (φ.toFun (m137_ind3TotalL L) = φ.toFun L.L1 + (φ.toFun L.L2 + φ.toFun L.L3)) ∧
-    (m141_powF Ca 1 = Ca) ∧
+    (m141_normSq (Ca, Cb) = sq Cb + sq Ca) ∧
     (m142_sumIdNat (n + 1) = (n + 1) + m142_sumIdNat n) ∧
     ((m143_pAdd p q).re = q.re + p.re) ∧
     ((m144_pAdd u v).re = v.re + u.re) := by
@@ -914,7 +925,7 @@ theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
   · unfold m138_twoPairE; exact add_comm (Ca * sq va) (Cb * sq vb)
   · unfold m137_ind3TotalL
     rw [φ.map_add, φ.map_add, add_assoc]
-  · change Ca * 1 = Ca; rw [mul_one]
+  · unfold m141_normSq; exact add_comm (sq Ca) (sq Cb)
   · change m142_sumIdNat n + (n + 1) = (n + 1) + m142_sumIdNat n; exact Nat.add_comm _ _
   · unfold m143_pAdd; exact add_comm p.re q.re
   · unfold m144_pAdd; exact add_comm u.re v.re
@@ -928,7 +939,7 @@ theorem b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridg
     ((m147_pScale c z).re = z.re * c) ∧
     ((m148_pow2 2 : F) = 2 * 2) ∧
     (m149_boostSteadyV Vin D = Vin * OrderedField.inv (1 - D)) ∧
-    (m150_powF c 2 = c * c) ∧
+    (m150_singleStageError c Vin D = (D + c) / (Vin + D)) ∧
     (m151_detL B = B.L2 * B.L1 - sq B.M) ∧
     (m152_projMean c Vin 1 c Vin = (c * c + Vin * Vin) / (c + Vin)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -936,7 +947,7 @@ theorem b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridg
   · unfold m147_pScale; exact mul_comm c z.re
   · change (2 : F) * (2 * 1) = 2 * 2; rw [mul_one]
   · unfold m149_boostSteadyV; exact div_eq_mul_inv Vin (1 - D)
-  · change c * (c * 1) = c * c; rw [mul_one]
+  · unfold m150_singleStageError; rw [add_comm c D]
   · unfold m151_detL; rw [mul_comm B.L1 B.L2]
   · unfold m152_projMean; rw [one_mul]
 
@@ -1053,5 +1064,81 @@ theorem b11_w04_w05_bloch_cls_and_halbach_flux_contrast_bridge
   refine ⟨(m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase c_0 z).2.1, ?_⟩
   have h132 := m132_halbach_four_phase_quadrature_superposition b_0
   rw [congrArg Prod.fst h132.1, congrArg Prod.fst h132.2, add_zero]
+
+/-- **Universal Zero-Axiom Cross-Domain Synthesis I (`b11_universal_core_kirchhoff_weiljet_and_foundry`)**:
+    Connects standalone discrete/algebraic/hardware domain leaf modules (`KirchhoffMatrixTreeHomology`,
+    `JetProlongationsAll`, `TopologicalJetCrossingsAll`, `Sky130GdsiiCompiler`, and
+    `Rv32iFiveStagePipeline`) directly through `FieldLean.Core` (`0` axioms). -/
+theorem b11_universal_core_kirchhoff_weiljet_and_foundry
+    (E n : Nat) (G : CircuitGraph (n + 1) E) (g_cond : Fin E → FieldLeanRat)
+    (c0 c1 c2 c3 xJet v1Jet v2Jet : GF5)
+    (dt P_in P_loss1 I2 R2 E0 E1 Q_rad Q_tail : FieldLeanRat)
+    (h_dt : (0 : FieldLeanRat) < dt) (hL1 : (0 : FieldLeanRat) ≤ P_loss1)
+    (hR2 : (0 : FieldLeanRat) ≤ R2) (hE : E0 ≤ E1)
+    (hQr : (0 : FieldLeanRat) ≤ Q_rad) (hQt : (0 : FieldLeanRat) ≤ Q_tail) :
+    (CwKirchhoffHodge.detMat n (CwKirchhoffHodge.groundedLaplacian G g_cond) =
+       CwKirchhoffHodge.kirchhoffTreePoly E (CwKirchhoffHodge.isGraphSpanningTree G) g_cond) ∧
+    ((m186d_addJet2
+        (m186d_addJet2
+          (m186d_addJet2 (m186d_mulJet2 ⟨c3, 0, 0⟩ (m186d_mulJet2 (m186d_mulJet2 ⟨xJet, v1Jet, v2Jet⟩ ⟨xJet, v1Jet, v2Jet⟩) ⟨xJet, v1Jet, v2Jet⟩))
+                         (m186d_mulJet2 ⟨c2, 0, 0⟩ (m186d_mulJet2 ⟨xJet, v1Jet, v2Jet⟩ ⟨xJet, v1Jet, v2Jet⟩)))
+          (m186d_mulJet2 ⟨c1, 0, 0⟩ ⟨xJet, v1Jet, v2Jet⟩))
+        ⟨c0, 0, 0⟩).val =
+      ((c3 * (xJet * xJet * xJet) + c2 * (xJet * xJet)) + c1 * xJet) + c0) ∧
+    (((((P_in * dt - P_loss1 * dt) - sq I2 * R2 * dt) - (E1 - E0)) - Q_rad) - Q_tail ≤ P_in * dt) ∧
+    (VerifiedFoundry.parseStrictGdsiiUInt8Stream
+       (VerifiedFoundry.compileStrictGdsiiUInt8Stream VerifiedFoundry.demoStrictGdsLibrary) =
+       some VerifiedFoundry.demoStrictGdsLibrary) ∧
+    ((VerifiedFoundry.runForwardPipeSteps (VerifiedFoundry.fetchProg VerifiedFoundry.demoControlMemProg)
+        8 (VerifiedFoundry.initForwardPipe VerifiedFoundry.demoResetState)).stalls = 1) :=
+  ⟨CwKirchhoffHodge.kirchhoff_matrix_tree_det_groundedLaplacian E n G g_cond,
+   (lift_all_weil2jet_cubic_conductance_ad_taylor c0 c1 c2 c3 xJet v1Jet v2Jet).1,
+   (crossAll_end_to_end_energy_and_defect_pipeline dt P_in P_loss1 I2 R2 E0 E1 Q_rad Q_tail
+     h_dt hL1 hR2 hE hQr hQt).2,
+   VerifiedFoundry.demoStrictGdsLibrary_roundtrip.2,
+   VerifiedFoundry.demoControlMemProg_8cycle_exact_outcome.1⟩
+
+/-- **Universal Zero-Axiom Cross-Domain Synthesis II (`b11_universal_core_special_angle_trig_and_mna_ode`)**:
+    Connects continuum Itoh–Abe nonlinear MNA `O(h²)` ODE convergence (`NonlinearMnaOde`) with
+    constructive power-series special-angle `QuadExt FieldLeanRat d ↪ CauchyReal` `UOrderedFieldHom`
+    bridges (`45°`, `30°`, `72°`, `36°`) (`0` lookup tables, `0` axioms). -/
+theorem b11_universal_core_special_angle_trig_and_mna_ode
+    (N_steps : Nat) {h : CauchyReal} (hhPos : RealPos h)
+    (hHorizon : realMul (realOfNat N_steps) h ≤ᵣ realOne) :
+    (∃ errConst : CauchyReal, realZero ≤ᵣ errConst ∧
+      let errN : Fin 2 → CauchyReal := fun i =>
+        realSub (twoNodeAutonomousMidpointGrid h N_steps i)
+          (twoNodeSpiralExact i (cmoGridTime realZero h N_steps))
+      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+      (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeAutonomousSpiralNet.cap errN) ≤ᵣ
+        realMul errConst hPow4) ∧
+      (realMul (realMul cmoTwo twoNodeAutonomousSpiralNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
+        realMul errConst hPow4)) ∧
+    (uRatSqrt2ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun cos45 ≈ᵣ realCos realPiDiv4) ∧
+    (uRatSqrt3ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun sin30 ≈ᵣ realSin realPiDiv6) ∧
+    (uRatSqrt5ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun cos72 ≈ᵣ realCos realTwoPiDiv5) ∧
+    (uRatSqrt5ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun (goldenPhi / 2) ≈ᵣ realCos realPiDiv5) :=
+  ⟨twoNodeAutonomousSpiral_converges_order2 N_steps hhPos hHorizon,
+   quadExtRat2_cos45_eq_realCos_pi_div_four,
+   quadExtRat3_sin30_eq_realSin_pi_div_six,
+   quadExtRat5_cos72_eq_realCos_two_pi_div_five,
+   quadExtRat5_half_goldenPhi_eq_realCos_pi_div_five⟩
+
+/-- **Universal Zero-Axiom Cross-Domain Synthesis III (`b11_universal_core_continuum_physical_laws`)**:
+    Connects all five Setoid-congruent constructive continuum `CauchyReal` physical law witnesses
+    (`URealConvexBoltzmannExpLaw`, `URealBrillouinTanhLaw`, `URealCosSinAdditionLaw`,
+    `URealIntercalationGibbsLaw`, `URealBertottiExcessLaw`) (`0` surrogates, `0` postulations). -/
+theorem b11_universal_core_continuum_physical_laws
+    (v_mag : CauchyReal) (x_pos : CauchyReal) (hx_pos : RealPos x_pos) :
+    (realAdd realOne v_mag ≤ᵣ uRealConvexBoltzmannExpLaw_witness.exp v_mag) ∧
+    (uRealBrillouinTanhLaw_witness.tanh realZero ≈ᵣ realZero) ∧
+    (uRealCosSinAdditionLaw_witness.sin uRealCosSinAdditionLaw_witness.halfPi ≈ᵣ realOne) ∧
+    (uRealIntercalationGibbsLaw_witness.lnPos x_pos hx_pos ≤ᵣ realSub x_pos realOne) ∧
+    (realZero ≤ᵣ realMul v_mag (uRealBertottiExcessLaw_witness.excess v_mag)) :=
+  ⟨uRealConvexBoltzmannExpLaw_witness.exp_tangent_lower v_mag,
+   uRealBrillouinTanhLaw_witness.tanh_zero,
+   uRealCosSinAdditionLaw_witness.sin_halfPi,
+   uRealIntercalationGibbsLaw_witness.ln_gibbs_upper x_pos hx_pos,
+   uRealBertottiExcessLaw_witness.dissipation_nonneg v_mag⟩
 
 end AxiomaticCircuits

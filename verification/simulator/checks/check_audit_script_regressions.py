@@ -246,3 +246,86 @@ def test_gdsii_v6_binary_record_stream_framing(tmp_path: Path) -> None:
     assert pos == len(data), "Unconsumed trailing bytes in GDSII stream"
     assert tags[0] == 0x0002 and tags[-1] == 0x0400, f"Unexpected GDSII framing tags: {tags}"
     assert 0x0700 in tags and 0x0E02 in tags and 0x2F03 in tags
+
+
+def test_gate12_catches_duplicate_carrier_clones_and_missing_core_wiring() -> None:
+    """Ensure Gate 12 rejects ad-hoc Jet2/Quat/Oct structures outside FieldLean/Core/ and missing All.lean wiring."""
+    base_stripped = {
+        rel: (REPO_ROOT / rel).read_text(encoding="utf-8")
+        for rel in (
+            *eight_gate.UNIVERSAL_CORE_REQUIRED_FILES,
+            "FieldLean/All.lean",
+            "FieldLean/Audit/AxiomAudit.lean",
+        )
+    }
+    base_stripped = {k: eight_gate.strip_comments_and_strings(v) for k, v in base_stripped.items()}
+    assert eight_gate.check_universal_core_carrier_unification(base_stripped, []) == []
+
+    bad_records = [
+        ("FieldLean/Physics/PhotovoltaicMultisystem.lean", "structure", "m190_s07_Jet2", 10, "structure m190_s07_Jet2", "", ""),
+        ("FieldLean/Physics/MultiSystemBaseChange.lean", "structure", "m187j_Scatter2Port", 20, "structure m187j_Scatter2Port", "", ""),
+        ("FieldLean/Algebra/RingPolynomials.lean", "structure", "DualNum", 30, "structure DualNum", "", ""),
+    ]
+    f_dup = eight_gate.check_universal_core_carrier_unification(base_stripped, bad_records)
+    assert any("m190_s07_Jet2" in x for x in f_dup), f"Expected duplicate Jet2 failure, got: {f_dup}"
+    assert any("m187j_Scatter2Port" in x for x in f_dup), f"Expected duplicate Scatter2Port failure, got: {f_dup}"
+    assert any("DualNum" in x for x in f_dup), f"Expected duplicate DualNum failure, got: {f_dup}"
+
+    mut_trig = dict(base_stripped)
+    mut_trig["FieldLean/Synthesis/ContinuumEquivalence.lean"] = (
+        eight_gate.strip_comments_and_strings(
+            (REPO_ROOT / "FieldLean/Synthesis/ContinuumEquivalence.lean").read_text(encoding="utf-8")
+        ).replace("quadExtRat2_cos45_eq_realCos_pi_div_four", "removed_cos45_bridge")
+    )
+    f_trig = eight_gate.check_universal_core_carrier_unification(mut_trig, [])
+    assert any("quadExtRat2_cos45_eq_realCos_pi_div_four" in x for x in f_trig), (
+        f"Expected special-angle bridge failure, got: {f_trig}"
+    )
+
+    mut_all = dict(base_stripped)
+    mut_all["FieldLean/All.lean"] = mut_all["FieldLean/All.lean"].replace(
+        "field_lean_universal_zero_axiom_math_core_synthesis", "removed_core_synthesis"
+    )
+    f_wire = eight_gate.check_universal_core_carrier_unification(mut_all, [])
+    assert any("field_lean_universal_zero_axiom_math_core_synthesis" in x for x in f_wire), f"Expected wiring failure, got: {f_wire}"
+
+
+def test_gate6_and_gate12_catch_gf5_shadowing_unbridged_trig_lookup_ext_and_orphan_docs() -> None:
+    """Verify global GF5 shadowing/re-def, unbridged special-angle constants, numeric lookup tables,
+    duplicate carrier .ext theorems, and orphaned /-- ... -/ docstrings are all rejected."""
+    # 1. Gate 6: Suite/module-local GF5 op & NonOrderedField GF5 shadowing in ANY non-canonical file
+    bad_gf5_map = {
+        "FieldLean/Topology/PolytopesOctonionsHaahCode.lean": (
+            "def m192s99_gf5_add (a b : GF5) : GF5 := a\n"
+            "local instance (priority := 10000) m192s99_inst : NonOrderedField GF5 where\n"
+        )
+    }
+    f_gf5 = eight_gate.check_clone_suites(bad_gf5_map)
+    assert any("m192s99_gf5_add" in x for x in f_gf5), f"Expected GF5 op rejection, got: {f_gf5}"
+    assert any("NonOrderedField GF5" in x for x in f_gf5), f"Expected NonOrderedField GF5 shadowing rejection, got: {f_gf5}"
+
+    # 2. Gate 12: Unbridged 0-ary special-angle constant, 6-branch numeric lookup table, duplicate .ext, orphaned /-- ... -/
+    base_stripped = {
+        rel: eight_gate.strip_comments_and_strings((REPO_ROOT / rel).read_text(encoding="utf-8"))
+        for rel in (
+            *eight_gate.UNIVERSAL_CORE_REQUIRED_FILES,
+            "FieldLean/Analysis/TrigonometryPi.lean",
+            "FieldLean/Synthesis/ContinuumEquivalence.lean",
+            "FieldLean/All.lean",
+            "FieldLean/Audit/AxiomAudit.lean",
+        )
+    }
+    lookup_body = "\n".join(f"  | {k} => {k * 17} / 1000" for k in range(6))
+    adv_records = [
+        ("FieldLean/Analysis/QuadraticExtension.lean", "def", "cos15", 100, "def cos15", "FieldLeanRat", "966 / 1000"),
+        ("FieldLean/Physics/PhotovoltaicMultisystem.lean", "def", "fakeSinLookup", 120, "def fakeSinLookup (k : Nat)", "FieldLeanRat", lookup_body),
+        ("FieldLean/Analysis/ExponentialHyperbolic.lean", "theorem", "Jet2_ext", 140, "theorem Jet2_ext", "x = y", "rfl"),
+    ]
+    bad_raw = {
+        "FieldLean/Topology/PolytopesOctonionsHaahCode.lean": "/-- Orphaned doc-comment left after deleting def. -/\n/-- Next real doc. -/\ndef ok : Nat := 1\n"
+    }
+    f_g12 = eight_gate.check_universal_core_carrier_unification(base_stripped, adv_records, bad_raw)
+    assert any("cos15" in x and "bridge" in x for x in f_g12), f"Expected unbridged cos15 failure, got: {f_g12}"
+    assert any("fakeSinLookup" in x and "lookup" in x for x in f_g12), f"Expected lookup table failure, got: {f_g12}"
+    assert any("Jet2_ext" in x for x in f_g12), f"Expected duplicate Jet2_ext failure, got: {f_g12}"
+    assert any("orphaned" in x for x in f_g12), f"Expected orphaned doc-comment failure, got: {f_g12}"

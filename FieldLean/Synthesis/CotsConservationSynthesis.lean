@@ -1,5 +1,6 @@
 import FieldLean.Algebra.HochschildAndMultiSystem
 import FieldLean.Circuits.ChiralFluctuationAndParametric
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -108,20 +109,12 @@ theorem b07_coupled_tellegen_adjoint_defect_cots_ledger
 
 /-! ### 3. Multi-Node `CircuitGraph` Interior-to-Boundary Discrete Poynting/Tellegen Flux Conservation -/
 
-private theorem b07_ringFinSum_congr {R : Type u} (C : m177_CommRingCore R) :
-    (n : Nat) → (f g : Fin n → R) → (∀ i, f i = g i) → univRingFinSum C n f = univRingFinSum C n g :=
-  fun n _ _ hfg => univ_semiring_fin_sum_congr (univCommRingToSemiring C) n hfg
 
 private theorem b07_ringFinSum_zero {R : Type u} (C : m177_CommRingCore R)
     (n : Nat) (f : Fin n → R) (hf : ∀ i, f i = C.zero) : univRingFinSum C n f = C.zero := by
-  rw [b07_ringFinSum_congr C n f (fun _ => C.zero) hf]
+  rw [(fun {_dx0} _dx1 _dx2 _dx3 _dx4 _dx5 => @_root_.AxiomaticCircuits.lift_finSum_congr _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) C n f (fun _ => C.zero) hf]
   exact univ_semiring_fin_sum_const_zero (univCommRingToSemiring C) n
 
-private theorem b07_ringFinSum_add {R : Type u} (C : m177_CommRingCore R)
-    (n : Nat) (f g : Fin n → R) :
-    univRingFinSum C n (fun i => C.add (f i) (g i)) =
-      C.add (univRingFinSum C n f) (univRingFinSum C n g) :=
-  univ_semiring_fin_sum_add (univCommRingToSemiring C) n f g
 
 private theorem b07_ringDot_add_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
     (u v w : Fin n → R) :
@@ -131,7 +124,7 @@ private theorem b07_ringDot_add_left {R : Type u} (C : m177_CommRingCore R) {n :
   have hpt : ∀ i : Fin n, C.mul (C.add (u i) (v i)) (w i) =
       C.add (C.mul (u i) (w i)) (C.mul (v i) (w i)) :=
     fun i => C.right_distrib (u i) (v i) (w i)
-  rw [b07_ringFinSum_congr C n _ _ hpt, b07_ringFinSum_add]
+  rw [(fun {_dx0} _dx1 _dx2 _dx3 _dx4 _dx5 => @_root_.AxiomaticCircuits.lift_finSum_congr _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) C n _ _ hpt, _root_.AxiomaticCircuits.lift_finSum_add]
 
 /-- **Theorem B07.3 (`b07_multi_node_circuit_graph_interior_boundary_tellegen_flux`)**:
     For ANY finite multi-node `CircuitGraph V E`, ANY vertex partition `isInterior : Fin V → Bool`,
@@ -176,7 +169,7 @@ theorem b07_multi_node_circuit_graph_interior_boundary_tellegen_flux
       univRingDot C phi (univRingDivergence C G i) =
       univRingDot C (fun v => C.add (phi_int v) (phi_bdry v)) (univRingDivergence C G i) := by
     unfold univRingDot
-    exact b07_ringFinSum_congr C V _ _
+    exact (fun {_dx0} _dx1 _dx2 _dx3 _dx4 _dx5 => @_root_.AxiomaticCircuits.lift_finSum_congr _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) C V _ _
       (fun v => congrArg (fun t => C.mul t (univRingDivergence C G i v)) (h_split v))
   have h_decomp :
       univRingDot C (univRingCoboundary C G phi) i =
@@ -198,5 +191,21 @@ theorem b07_multi_node_circuit_graph_interior_boundary_tellegen_flux
     rw [h_decomp, h_int_zero, C.zero_add]
   exact ⟨h_split, h_decomp, h_bdry⟩
 
+/-- Universal Core `UDiracCochainNetwork` Green–Gauss & Tellegen orthogonality over `UGrothIntRing`
+    paired with `univ_ring_green_gauss_tellegen`. -/
+theorem b07_universal_core_dirac_cochain_tellegen_orthogonality
+    {V E : Nat} (N : FieldLean.Core.UDiracCochainNetwork FieldLean.Core.UGrothIntRing V E)
+    (pot : Fin V → FieldLean.Core.UGrothPair Nat) (flow : Fin E → FieldLean.Core.UGrothPair Nat)
+    (hkcl : ∀ v : Fin V,
+      FieldLean.Core.UGrothIntSetoid.equiv
+        (FieldLean.Core.uDivergence N flow v) FieldLean.Core.UGrothIntRing.zero) :
+    FieldLean.Core.UGrothIntSetoid.equiv
+      (FieldLean.Core.udot FieldLean.Core.UGrothIntRing (FieldLean.Core.uCoboundary N pot) flow)
+      (FieldLean.Core.udot FieldLean.Core.UGrothIntRing pot (FieldLean.Core.uDivergence N flow)) ∧
+    FieldLean.Core.UGrothIntSetoid.equiv
+      (FieldLean.Core.udot FieldLean.Core.UGrothIntRing (FieldLean.Core.uCoboundary N pot) flow)
+      FieldLean.Core.UGrothIntRing.zero :=
+  let h := FieldLean.Core.uDirac_green_gauss_and_tellegen FieldLean.Core.UGrothIntRing N pot flow
+  ⟨h.1, h.2 hkcl⟩
 
 end AxiomaticCircuits

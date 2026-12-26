@@ -1,5 +1,6 @@
 import FieldLean.Algebra.HochschildAndMultiSystem
 import FieldLean.Circuits.GraphHodgeAndSynthesis
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -465,5 +466,30 @@ theorem b04_variational_rayleigh_effective_conductance_monotonicity
       · rwa [heq1]
     rwa [h_sq1, mul_one, mul_one] at h_comb
   exact ⟨h1, h2, h3, h4⟩
+
+/-- Universal Core Rule-1 Wheatstone–Braess 4-arm balance over `UGrothIntRing` paired with
+    `b04_seriesDirichletEnergy` at equal endpoint potentials (`vA = vB`). -/
+theorem b04_universal_core_wheatstone_braess_and_dirichlet_rest
+    {F : Type u} [OrderedField F] (G1 G2 v0 : F)
+    (g1 g2 g3 g4 vDrive : FieldLean.Core.UGrothPair Nat) :
+    b04_seriesDirichletEnergy G1 G2 v0 v0 v0 = 0 ∧
+    FieldLean.Core.UGrothIntSetoid.equiv
+      (FieldLean.Core.UGrothIntRing.sub
+        (FieldLean.Core.UGrothIntRing.mul (FieldLean.Core.UGrothIntRing.mul g1 vDrive)
+          (FieldLean.Core.UGrothIntRing.add g3 g4))
+        (FieldLean.Core.UGrothIntRing.mul (FieldLean.Core.UGrothIntRing.mul g3 vDrive)
+          (FieldLean.Core.UGrothIntRing.add g1 g2)))
+      (FieldLean.Core.UGrothIntRing.mul vDrive
+        (FieldLean.Core.UGrothIntRing.sub
+          (FieldLean.Core.UGrothIntRing.mul g1 g4)
+          (FieldLean.Core.UGrothIntRing.mul g2 g3))) := by
+  refine ⟨?_, (FieldLean.Core.uBoucherot_and_wheatstone_braess_identities
+    FieldLean.Core.UGrothIntRing FieldLean.Core.UGrothIntRing.one FieldLean.Core.UGrothIntRing.one
+    (FieldLean.Core.UGrothIntRing.one_mul FieldLean.Core.UGrothIntRing.one)
+    g1 g2 g3 g4 vDrive).2⟩
+  unfold b04_seriesDirichletEnergy
+  rw [sub_self]
+  unfold sq
+  rw [mul_zero 0, mul_zero G1, mul_zero G2, add_zero]
 
 end AxiomaticCircuits

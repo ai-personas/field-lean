@@ -135,73 +135,11 @@ def ecg_inamp_vout {F : Type u} [OrderedField F]
     (R1 Rg R2 R3 v_p v_m : F) : F :=
   ecg_inamp_vout_mismatch R1 Rg R2 R3 R2 R3 v_p v_m
 
-private theorem ecg_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b) = (-a) + (-b) := by
-  have hcancel : (a + b) + ((-a) + (-b)) = 0 := by
-    calc (a + b) + ((-a) + (-b))
-      _ = a + (b + ((-a) + (-b))) := add_assoc a b _
-      _ = a + ((b + (-a)) + (-b)) := by rw [← add_assoc b (-a) (-b)]
-      _ = a + (((-a) + b) + (-b)) := by rw [add_comm b (-a)]
-      _ = a + ((-a) + (b + (-b))) := by rw [add_assoc (-a) b (-b)]
-      _ = a + ((-a) + 0) := by rw [add_neg_cancel b]
-      _ = a + (-a) := by rw [add_zero (-a)]
-      _ = 0 := add_neg_cancel a
-  calc -(a + b)
-    _ = -(a + b) + 0 := (add_zero _).symm
-    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [hcancel]
-    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (add_assoc _ _ _).symm
-    _ = 0 + ((-a) + (-b)) := by rw [neg_add_cancel]
-    _ = (-a) + (-b) := zero_add _
 
-private theorem ecg_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a := by
-  calc -(-a)
-    _ = -(-a) + 0 := (add_zero _).symm
-    _ = -(-a) + ((-a) + a) := by rw [neg_add_cancel a]
-    _ = (-(-a) + (-a)) + a := (add_assoc _ _ _).symm
-    _ = 0 + a := by rw [neg_add_cancel (-a)]
-    _ = a := zero_add a
 
-private theorem ecg_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 := by
-  have h : (0 : F) * a + (0 : F) * a = (0 : F) * a + 0 := by
-    rw [← add_mul, zero_add, add_zero]
-  calc (0 : F) * a
-    _ = 0 + (0 : F) * a := (zero_add _).symm
-    _ = (-((0 : F) * a) + (0 : F) * a) + (0 : F) * a := by rw [neg_add_cancel]
-    _ = -((0 : F) * a) + ((0 : F) * a + (0 : F) * a) := add_assoc _ _ _
-    _ = -((0 : F) * a) + ((0 : F) * a + 0) := by rw [h]
-    _ = (-((0 : F) * a) + (0 : F) * a) + 0 := (add_assoc _ _ _).symm
-    _ = 0 + 0 := by rw [neg_add_cancel]
-    _ = 0 := add_zero 0
 
-private theorem ecg_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) := by
-  have h : a * b + (-a) * b = 0 := by
-    rw [← add_mul, add_neg_cancel, ecg_zero_mul]
-  calc (-a) * b
-    _ = 0 + (-a) * b := (zero_add _).symm
-    _ = (-(a * b) + a * b) + (-a) * b := by rw [neg_add_cancel]
-    _ = -(a * b) + (a * b + (-a) * b) := add_assoc _ _ _
-    _ = -(a * b) + 0 := by rw [h]
-    _ = -(a * b) := add_zero _
 
-private theorem ecg_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
-  rw [mul_comm a (-b), ecg_neg_mul, mul_comm b a]
 
-private theorem ecg_div_mul_two_half {F : Type u} [OrderedField F] (x : F) :
-    x / (2 : F) + x / (2 : F) = x := by
-  have h2ne : (2 : F) ≠ 0 := by
-    intro h0
-    have hpos : (0 : F) < 2 := OrderedField.lt_trans OrderedField.zero_lt_one (by
-      have h1 : (0 : F) + 1 < (1 : F) + 1 := by
-        rw [add_comm (0 : F) 1, add_comm (1 : F) 1]
-        exact OrderedField.add_lt_add_left OrderedField.zero_lt_one 1
-      rwa [zero_add] at h1)
-    rw [h0] at hpos
-    exact OrderedField.lt_irrefl 0 hpos
-  rw [div_eq_mul_inv, ← mul_add]
-  have h2 : (1 : F) + 1 = (2 : F) := rfl
-  have hadd : inv (2 : F) + inv (2 : F) =
-      (2 : F) * inv (2 : F) := by
-    rw [← h2, add_mul, one_mul]
-  rw [hadd, mul_inv_cancel h2ne, mul_one]
 
 /-- **Parametric 3-Op-Amp Instrumentation Amplifier CMRR & Finite-Mismatch Sensitivity**:
     1. Matched resistors (`R2p = R2`, `R3p = R3`): exact common-mode rejection independent of `v_cm`
@@ -224,9 +162,9 @@ theorem spec_universal_biomedical_ecg_ai_soc_inamp_cmrr_and_gain
     rw [sub_eq_add_neg v_cm (v_d / 2),
         mul_add (1 + R1 / Rg) v_cm (v_d / 2),
         mul_add (R1 / Rg) v_cm (-(v_d / 2)),
-        ecg_mul_neg,
+        _root_.AxiomaticCircuits.shared_614_mul_neg,
         add_mul (1 : F) (R1 / Rg) v_cm, one_mul,
-        sub_eq_add_neg, ecg_neg_add, ecg_neg_neg,
+        sub_eq_add_neg, _root_.AxiomaticCircuits.shared_631_foc_neg_add, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg,
         add_add_add_comm (v_cm + (R1 / Rg) * v_cm) ((1 + R1 / Rg) * (v_d / 2))
                          (-((R1 / Rg) * v_cm)) ((R1 / Rg) * (v_d / 2)),
         add_assoc v_cm ((R1 / Rg) * v_cm) (-((R1 / Rg) * v_cm)),
@@ -238,15 +176,15 @@ theorem spec_universal_biomedical_ecg_ai_soc_inamp_cmrr_and_gain
       v_cm - (1 + (2 : F) * (R1 / Rg)) * (v_d / 2) := by
     rw [sub_eq_add_neg v_cm (v_d / 2),
         mul_add (1 + R1 / Rg) v_cm (-(v_d / 2)),
-        ecg_mul_neg,
+        _root_.AxiomaticCircuits.shared_614_mul_neg,
         mul_add (R1 / Rg) v_cm (v_d / 2),
         add_mul (1 : F) (R1 / Rg) v_cm, one_mul,
-        sub_eq_add_neg, ecg_neg_add,
+        sub_eq_add_neg, _root_.AxiomaticCircuits.shared_631_foc_neg_add,
         add_add_add_comm (v_cm + (R1 / Rg) * v_cm) (-((1 + R1 / Rg) * (v_d / 2)))
                          (-((R1 / Rg) * v_cm)) (-((R1 / Rg) * (v_d / 2))),
         add_assoc v_cm ((R1 / Rg) * v_cm) (-((R1 / Rg) * v_cm)),
         add_neg_cancel, add_zero,
-        ← ecg_neg_add ((1 + R1 / Rg) * (v_d / 2)) ((R1 / Rg) * (v_d / 2)),
+        ← _root_.AxiomaticCircuits.shared_631_foc_neg_add ((1 + R1 / Rg) * (v_d / 2)) ((R1 / Rg) * (v_d / 2)),
         ← add_mul (1 + R1 / Rg) (R1 / Rg) (v_d / 2),
         add_assoc (1 : F) (R1 / Rg) (R1 / Rg),
         ← h2 (R1 / Rg), ← sub_eq_add_neg]
@@ -260,11 +198,11 @@ theorem spec_universal_biomedical_ecg_ai_soc_inamp_cmrr_and_gain
     rw [hv1, hv2,
         sub_eq_add_neg v_cm ((1 + (2 : F) * (R1 / Rg)) * (v_d / 2)),
         mul_add (a3 / a2) v_cm,
-        mul_add (R3 / R2) v_cm, ecg_mul_neg,
-        sub_eq_add_neg, ecg_neg_add, ecg_neg_neg,
+        mul_add (R3 / R2) v_cm, _root_.AxiomaticCircuits.shared_614_mul_neg,
+        sub_eq_add_neg, _root_.AxiomaticCircuits.shared_631_foc_neg_add, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg,
         add_add_add_comm ((a3 / a2) * v_cm) ((a3 / a2) * ((1 + (2 : F) * (R1 / Rg)) * (v_d / 2)))
                          (-((R3 / R2) * v_cm)) ((R3 / R2) * ((1 + (2 : F) * (R1 / Rg)) * (v_d / 2))),
-        ← ecg_neg_mul (R3 / R2) v_cm,
+        ← _root_.AxiomaticCircuits.shared_828_neg_mul (R3 / R2) v_cm,
         ← add_mul (a3 / a2) (-(R3 / R2)) v_cm,
         ← sub_eq_add_neg (a3 / a2) (R3 / R2),
         ← add_mul (a3 / a2) (R3 / R2),
@@ -272,7 +210,7 @@ theorem spec_universal_biomedical_ecg_ai_soc_inamp_cmrr_and_gain
   have hmatched : ecg_inamp_vout R1 Rg R2 R3 (v_cm + v_d / 2) (v_cm - v_d / 2) =
       (1 + (2 : F) * (R1 / Rg)) * (R3 / R2) * v_d := by
     unfold ecg_inamp_vout
-    rw [hmis_gen R2 R3, sub_self, ecg_zero_mul, zero_add,
+    rw [hmis_gen R2 R3, sub_self, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, zero_add,
         ← h2 (R3 / R2),
         mul_assoc ((2 : F) * (R3 / R2)) (1 + (2 : F) * (R1 / Rg)) (v_d / 2),
         mul_assoc (2 : F) (R3 / R2),
@@ -281,7 +219,7 @@ theorem spec_universal_biomedical_ecg_ai_soc_inamp_cmrr_and_gain
         ← mul_assoc (2 : F) ((1 + (2 : F) * (R1 / Rg)) * (R3 / R2)) (v_d / 2),
         mul_comm (2 : F) ((1 + (2 : F) * (R1 / Rg)) * (R3 / R2)),
         mul_assoc ((1 + (2 : F) * (R1 / Rg)) * (R3 / R2)) (2 : F) (v_d / 2),
-        h2 (v_d / 2), ecg_div_mul_two_half v_d]
+        h2 (v_d / 2), _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half v_d]
   exact ⟨hmatched, hmis_gen R2p R3p⟩
 
 /-- Complex Twin-T 50/60 Hz notch filter transfer function over `ComplexExt F`:
@@ -316,10 +254,10 @@ theorem spec_universal_biomedical_ecg_ai_soc_notch_zero_50_60hz
   apply ComplexExt.ext
   · show (0 : F) * ((0 : F) / ComplexExt.normSq ⟨0, (4 : F) * 1⟩) -
          (0 : F) * ((-((4 : F) * 1)) / ComplexExt.normSq ⟨0, (4 : F) * 1⟩) = 0
-    rw [ecg_zero_mul, ecg_zero_mul, sub_eq_add_neg, add_neg_cancel]
+    rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, sub_eq_add_neg, add_neg_cancel]
   · show (0 : F) * ((-((4 : F) * 1)) / ComplexExt.normSq ⟨0, (4 : F) * 1⟩) +
          (0 : F) * ((0 : F) / ComplexExt.normSq ⟨0, (4 : F) * 1⟩) = 0
-    rw [ecg_zero_mul, ecg_zero_mul, add_zero]
+    rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, add_zero]
 
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
     Biomedical ECG Analog-AI SoC, invoking:

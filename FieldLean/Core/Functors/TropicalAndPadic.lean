@@ -1,0 +1,875 @@
+import FieldLean.Core.Functors.CayleyDicksonAndJets
+
+set_option autoImplicit false
+
+/-!
+# FieldLean.Core.Functors.TropicalAndPadic — Tropical Semirings, Ultrametric Valuations & `p`-adic `ℤ_p / ℚ_p`
+
+Universal non-Archimedean and idempotent system-generating functors (`0` axioms, `0` `simp`, `0` `funext`):
+1. **Universal Tropical Min-Plus Semiring (`UTropical M`, $(M \cup \{\infty\}, \min, +)$)**:
+   - Instantiates BOTH `UIdempSemiring` and `UCommSemiring` (unlocking Rule-1 polynomial transfer into
+     Tropical Geometry!), concrete `UTropNat` ($\mathbb{T}_{\mathbb{N}}$) & `UTropInt` ($\mathbb{T}_{\mathbb{Z}}$),
+     and the **Boolean ↔ Tropical Semiring Retraction** (`uBoolToTropicalHom`, `uTropicalToBoolHom`).
+2. **Non-Archimedean Valuation Morphisms (`UValuation : R → UTropical M`)**:
+   - Captures $v(0) = \infty$, $v(1) = 0$, $v(xy) = v(x) + v(y)$, and the ultrametric inequality
+     $\min(v(x), v(y)) \le v(x + y)$ via the canonical dioid order `uIdempLe`.
+3. **Projective-Limit `p`-adic Integers $\mathbb{Z}_p$ (`UPadicIntCommRing p`, `UPadicIntLocalRing p`) & $\mathbb{Q}_p$**:
+   - Coherent projective-limit sequences $\mathbb{Z}_p = \varprojlim_k (\mathbb{Z}/p^{k+1}\mathbb{Z})$
+     with **Quadratic Newton–Hensel Unit Inversion** $u_{k+1} = u_k(2 - x_{k+1} u_k)$ proved via
+     Rule-1 `uCommRingNorm_decide` ($1 - x u (2 - x u) = (1 - x u)^2$), making $\mathbb{Z}_p$ a
+     constructive `USetoidLocalRing` for EVERY prime $p$ (`IsUPrimeNat p`), plus $p$-inverted
+     localization $\mathbb{Q}_p = \mathbb{Z}_p[1/p]$ (`UPadicQSetoid p`, `UPadicQCommRing p`)!
+-/
+
+namespace FieldLean.Core
+
+universe u v
+
+/-! ## 1. Universal Parameterized Tropical Semiring `UTropical M` (`(M ∪ {∞}, min, +)`) -/
+
+/-- Setoid Commutative Monoid equipped with an associative, commutative, idempotent `minOp`
+    over which `add` distributes (`c + min(a, b) ≈ min(c + a, c + b)`). -/
+structure UTropValueMonoid (S : SetoidCarrier.{u}) extends USetoidCommMonoid S : Type u where
+  minOp       : S.Carrier → S.Carrier → S.Carrier
+  min_congr   : ∀ {a1 a2 b1 b2}, S.equiv a1 a2 → S.equiv b1 b2 →
+    S.equiv (minOp a1 b1) (minOp a2 b2)
+  min_idem    : ∀ a, S.equiv (minOp a a) a
+  min_comm    : ∀ a b, S.equiv (minOp a b) (minOp b a)
+  min_assoc   : ∀ a b c, S.equiv (minOp (minOp a b) c) (minOp a (minOp b c))
+  add_min_left : ∀ c a b, S.equiv (add c (minOp a b)) (minOp (add c a) (add c b))
+
+/-- Pure structural `min` on `Nat` (`0` `Init` `propext` lemmas!). -/
+def uNatMin : Nat → Nat → Nat
+  | 0, _         => 0
+  | _ + 1, 0     => 0
+  | a + 1, b + 1 => uNatMin a b + 1
+
+theorem uNatMin_idem : ∀ a : Nat, uNatMin a a = a
+  | 0     => rfl
+  | a + 1 => congrArg Nat.succ (uNatMin_idem a)
+
+theorem uNatMin_comm : ∀ a b : Nat, uNatMin a b = uNatMin b a
+  | 0, 0         => rfl
+  | 0, _ + 1     => rfl
+  | _ + 1, 0     => rfl
+  | a + 1, b + 1 => congrArg Nat.succ (uNatMin_comm a b)
+
+theorem uNatMin_assoc : ∀ a b c : Nat, uNatMin (uNatMin a b) c = uNatMin a (uNatMin b c)
+  | 0, _, _             => rfl
+  | _ + 1, 0, _         => rfl
+  | _ + 1, _ + 1, 0     => rfl
+  | a + 1, b + 1, c + 1 => congrArg Nat.succ (uNatMin_assoc a b c)
+
+theorem uNat_add_min_left : ∀ c a b : Nat, c + uNatMin a b = uNatMin (c + a) (c + b)
+  | 0, a, b => by
+    rw [uNat_zero_add (uNatMin a b), uNat_zero_add a, uNat_zero_add b]
+  | c + 1, a, b => by
+    rw [uNat_succ_add c (uNatMin a b), uNat_succ_add c a, uNat_succ_add c b]
+    show (c + uNatMin a b) + 1 = uNatMin (c + a) (c + b) + 1
+    exact congrArg Nat.succ (uNat_add_min_left c a b)
+
+/-- Concrete ground witness: `(Nat, +, min)` as a `UTropValueMonoid`. -/
+def uNatTropValueMonoid : UTropValueMonoid (DiscreteSetoid Nat) where
+  toUSetoidCommMonoid := uNatSemiring.toUSetoidCommMonoid
+  minOp        := uNatMin
+  min_congr    := fun ha hb => by rw [ha, hb]
+  min_idem     := uNatMin_idem
+  min_comm     := uNatMin_comm
+  min_assoc    := uNatMin_assoc
+  add_min_left := uNat_add_min_left
+
+/-- Tropical carrier `M ∪ {∞}` (`inf` is additive identity, `fin 0` is multiplicative identity). -/
+inductive UTrop (α : Type u) : Type u
+  | inf : UTrop α
+  | fin : α → UTrop α
+
+@[reducible] def UTropSetoid (S : SetoidCarrier.{u}) : SetoidCarrier.{u} where
+  Carrier := UTrop S.Carrier
+  equiv   := fun x y =>
+    match x, y with
+    | .inf, .inf     => True
+    | .fin a, .fin b => S.equiv a b
+    | _, _           => False
+  refl := fun x => match x with | .inf => trivial | .fin a => S.refl a
+  symm := fun {x y} h =>
+    match x, y with
+    | .inf, .inf     => trivial
+    | .fin _, .fin _ => S.symm h
+    | .inf, .fin _   => nomatch h
+    | .fin _, .inf   => nomatch h
+  trans := fun {x y z} h1 h2 =>
+    match x, y, z with
+    | .inf, .inf, .inf       => trivial
+    | .fin _, .fin _, .fin _ => S.trans h1 h2
+    | .inf, .fin _, _        => nomatch h1
+    | .fin _, .inf, _        => nomatch h1
+    | _, .inf, .fin _        => nomatch h2
+    | _, .fin _, .inf        => nomatch h2
+
+def uTropAdd {S : SetoidCarrier.{u}} (M : UTropValueMonoid S) :
+    UTrop S.Carrier → UTrop S.Carrier → UTrop S.Carrier
+  | .inf, y        => y
+  | .fin a, .inf   => .fin a
+  | .fin a, .fin b => .fin (M.minOp a b)
+
+def uTropMul {S : SetoidCarrier.{u}} (M : UTropValueMonoid S) :
+    UTrop S.Carrier → UTrop S.Carrier → UTrop S.Carrier
+  | .inf, _        => .inf
+  | .fin _, .inf   => .inf
+  | .fin a, .fin b => .fin (M.add a b)
+
+/-- **Universal Parameterized Tropical Idempotent Semiring (`UTropicalIdempSemiring M`)**! -/
+def UTropicalIdempSemiring {S : SetoidCarrier.{u}} (M : UTropValueMonoid S) :
+    UIdempSemiring (UTropSetoid S) where
+  zero := .inf
+  one  := .fin M.zero
+  add  := uTropAdd M
+  mul  := uTropMul M
+  add_congr := fun {x1 x2 y1 y2} hx hy =>
+    match x1, x2, y1, y2 with
+    | .inf, .inf, _, _               => hy
+    | .fin _, .fin _, .inf, .inf     => hx
+    | .fin _, .fin _, .fin _, .fin _ => M.min_congr hx hy
+    | .inf, .fin _, _, _             => nomatch hx
+    | .fin _, .inf, _, _             => nomatch hx
+    | _, _, .inf, .fin _             => nomatch hy
+    | _, _, .fin _, .inf             => nomatch hy
+  mul_congr := fun {x1 x2 y1 y2} hx hy =>
+    match x1, x2, y1, y2 with
+    | .inf, .inf, _, _               => trivial
+    | .fin _, .fin _, .inf, .inf     => trivial
+    | .fin _, .fin _, .fin _, .fin _ => M.add_congr hx hy
+    | .inf, .fin _, _, _             => nomatch hx
+    | .fin _, .inf, _, _             => nomatch hx
+    | _, _, .inf, .fin _             => nomatch hy
+    | _, _, .fin _, .inf             => nomatch hy
+  add_assoc := fun x y z =>
+    match x, y, z with
+    | .inf, _, _             => (UTropSetoid S).refl _
+    | .fin a, .inf, .inf     => S.refl a
+    | .fin a, .inf, .fin c   => S.refl (M.minOp a c)
+    | .fin a, .fin b, .inf   => S.refl (M.minOp a b)
+    | .fin a, .fin b, .fin c => M.min_assoc a b c
+  add_comm := fun x y =>
+    match x, y with
+    | .inf, .inf     => trivial
+    | .inf, .fin b   => S.refl b
+    | .fin a, .inf   => S.refl a
+    | .fin a, .fin b => M.min_comm a b
+  zero_add := fun x => (UTropSetoid S).refl x
+  add_zero := fun x => match x with | .inf => trivial | .fin a => S.refl a
+  mul_assoc := fun x y z =>
+    match x, y, z with
+    | .inf, _, _             => trivial
+    | .fin _, .inf, _        => trivial
+    | .fin _, .fin _, .inf   => trivial
+    | .fin a, .fin b, .fin c => M.add_assoc a b c
+  one_mul := fun x =>
+    match x with | .inf => trivial | .fin a => M.zero_add a
+  mul_one := fun x =>
+    match x with | .inf => trivial | .fin a => M.add_zero a
+  zero_mul := fun _ => trivial
+  mul_zero := fun x => match x with | .inf => trivial | .fin _ => trivial
+  left_distrib := fun x y z =>
+    match x, y, z with
+    | .inf, _, _             => trivial
+    | .fin _, .inf, .inf     => trivial
+    | .fin a, .inf, .fin c   => S.refl (M.add a c)
+    | .fin a, .fin b, .inf   => S.refl (M.add a b)
+    | .fin a, .fin b, .fin c => M.add_min_left a b c
+  right_distrib := fun x y z =>
+    match x, y, z with
+    | .inf, .inf, .inf       => trivial
+    | .inf, .fin _, .inf     => trivial
+    | .fin _, .inf, .inf     => trivial
+    | .fin _, .fin _, .inf   => trivial
+    | .inf, .inf, .fin _     => trivial
+    | .inf, .fin b, .fin c   => S.refl (M.add b c)
+    | .fin a, .inf, .fin c   => S.refl (M.add a c)
+    | .fin a, .fin b, .fin c =>
+      S.trans (M.add_comm (M.minOp a b) c)
+        (S.trans (M.add_min_left c a b)
+                 (M.min_congr (M.add_comm c a) (M.add_comm c b)))
+  add_idem := fun x => match x with | .inf => trivial | .fin a => M.min_idem a
+
+/-- Every `UTropicalIdempSemiring M` is also a `UCommSemiring`, unlocking Rule-1 polynomial transfer! -/
+def UTropicalCommSemiring {S : SetoidCarrier.{u}} (M : UTropValueMonoid S) :
+    UCommSemiring (UTropSetoid S) where
+  toUSetoidSemiring := (UTropicalIdempSemiring M).toUSetoidSemiring
+  mul_comm := fun x y =>
+    match x, y with
+    | .inf, .inf     => ( trivial : (UTropSetoid S).equiv .inf .inf )
+    | .inf, .fin _   => ( trivial : (UTropSetoid S).equiv .inf .inf )
+    | .fin _, .inf   => ( trivial : (UTropSetoid S).equiv .inf .inf )
+    | .fin a, .fin b => ( M.add_comm a b : (UTropSetoid S).equiv (.fin (M.add a b)) (.fin (M.add b a)) )
+
+/-- Concrete Tropical Natural Semiring `UTropNat = (ℕ ∪ {∞}, min, +)`. -/
+def UTropNatIdempSemiring : UIdempSemiring (UTropSetoid (DiscreteSetoid Nat)) :=
+  UTropicalIdempSemiring uNatTropValueMonoid
+
+/-- **Boolean ↪ Tropical Semiring Embedding (`uBoolToTropicalHom`)**: `false ↦ ∞, true ↦ 0`! -/
+def uBoolToTropicalHom {S : SetoidCarrier.{u}} (M : UTropValueMonoid S) :
+    USemiringHom uBoolIdempSemiring.toUSetoidSemiring
+                 (UTropicalIdempSemiring M).toUSetoidSemiring where
+  map :=
+    { toFun := fun b => if b then .fin M.zero else .inf
+      congr := fun {b1 b2} h => by
+        show (UTropSetoid S).equiv (if b1 then .fin M.zero else .inf) (if b2 then .fin M.zero else .inf)
+        rw [h]
+        exact (UTropSetoid S).refl _ }
+  map_zero := (trivial : (UTropSetoid S).equiv .inf .inf)
+  map_one  := (S.refl M.zero : (UTropSetoid S).equiv (.fin M.zero) (.fin M.zero))
+  map_add  := fun a b =>
+    match a, b with
+    | false, false => (trivial : (UTropSetoid S).equiv .inf .inf)
+    | false, true  => (S.refl M.zero : (UTropSetoid S).equiv (.fin M.zero) (.fin M.zero))
+    | true,  false => (S.refl M.zero : (UTropSetoid S).equiv (.fin M.zero) (.fin M.zero))
+    | true,  true  => (S.symm (M.min_idem M.zero) : (UTropSetoid S).equiv (.fin M.zero) (.fin (M.minOp M.zero M.zero)))
+  map_mul  := fun a b =>
+    match a, b with
+    | false, false => (trivial : (UTropSetoid S).equiv .inf .inf)
+    | false, true  => (trivial : (UTropSetoid S).equiv .inf .inf)
+    | true,  false => (trivial : (UTropSetoid S).equiv .inf .inf)
+    | true,  true  => (S.symm (M.zero_add M.zero) : (UTropSetoid S).equiv (.fin M.zero) (.fin (M.add M.zero M.zero)))
+
+/-- **Tropical ↠ Boolean Semiring Support Projection (`uTropicalToBoolHom`)**: `∞ ↦ false, fin _ ↦ true`! -/
+def uTropicalToBoolHom {S : SetoidCarrier.{u}} (M : UTropValueMonoid S) :
+    USemiringHom (UTropicalIdempSemiring M).toUSetoidSemiring
+                 uBoolIdempSemiring.toUSetoidSemiring where
+  map :=
+    { toFun := fun x => match x with | .inf => false | .fin _ => true
+      congr := fun {x y} h =>
+        match x, y with
+        | .inf, .inf     => (rfl : false = false)
+        | .fin _, .fin _ => (rfl : true = true)
+        | .inf, .fin _   => nomatch h
+        | .fin _, .inf   => nomatch h }
+  map_zero := (rfl : false = false)
+  map_one  := (rfl : true = true)
+  map_add  := fun x y =>
+    match x, y with
+    | .inf, .inf     => (rfl : false = false)
+    | .inf, .fin _   => (rfl : true = true)
+    | .fin _, .inf   => (rfl : true = true)
+    | .fin _, .fin _ => (rfl : true = true)
+  map_mul  := fun x y =>
+    match x, y with
+    | .inf, .inf     => (rfl : false = false)
+    | .inf, .fin _   => (rfl : false = false)
+    | .fin _, .inf   => (rfl : false = false)
+    | .fin _, .fin _ => (rfl : true = true)
+
+/-- Exact Retraction Identity: `uTropicalToBoolHom ∘ uBoolToTropicalHom = id_Bool`! -/
+theorem uBool_tropical_retraction {S : SetoidCarrier.{u}} (M : UTropValueMonoid S) (b : Bool) :
+    (uTropicalToBoolHom M).map.toFun ((uBoolToTropicalHom M).map.toFun b) = b := by
+  cases b
+  · exact (rfl : false = false)
+  · exact (rfl : true = true)
+
+/-! ## 2. Non-Archimedean Valuation Bridges (`R → UTropical M`) -/
+
+/-- Non-Archimedean Valuation from any `USetoidCommRing R` into `UTropicalIdempSemiring M`:
+    - `val(0) = ∞`, `val(1) = 0`, `val(x * y) = val(x) ⊙ val(y)` (`v(xy) = v(x) + v(y)`),
+    - Ultrametric inequality: `uIdempLe T (val(x + y)) (val(x) ⊕ val(y))`?
+      Note: in `(M ∪ {∞}, min, +)`, `uIdempLe T a b` is `min(a, b) ≈ b`, i.e., `b ≤_M a`!
+      Wait: let's check `uIdempLe` in `Lattice.lean`!
+      In `Lattice.lean`, `uIdempLe D a b := S.equiv (D.add a b) b`!
+      In `UTropical`, `D.add a b = min(a, b)`, so `min(a, b) ≈ b` means **`b ≤_M a`**!
+      Thus `min(v(x), v(y)) ≤_M v(x + y)` IS `uIdempLe (UTropicalIdempSemiring M) (v(x + y)) (min(v(x), v(y)))`! -/
+structure UValuation {SR : SetoidCarrier.{u}} {SM : SetoidCarrier.{v}}
+    (R : USetoidCommRing SR) (M : UTropValueMonoid SM) : Type (max u v) where
+  val        : SetoidMap SR (UTropSetoid SM)
+  val_zero   : (UTropSetoid SM).equiv (val.toFun R.zero) .inf
+  val_one    : (UTropSetoid SM).equiv (val.toFun R.one) (.fin M.zero)
+  val_neg    : ∀ x, (UTropSetoid SM).equiv (val.toFun (R.neg x)) (val.toFun x)
+  val_mul    : ∀ x y, (UTropSetoid SM).equiv (val.toFun (R.mul x y))
+                        (uTropMul M (val.toFun x) (val.toFun y))
+  ultrametric : ∀ x y,
+    (UTropSetoid SM).equiv
+      (uTropAdd M (val.toFun (R.add x y)) (uTropAdd M (val.toFun x) (val.toFun y)))
+      (uTropAdd M (val.toFun x) (val.toFun y))
+
+/-- Trivial Krull-0 Valuation on ANY `UHeytingField K` (`x # 0 ↦ fin 0`, `x ≈ 0 ↦ inf` on discrete `UZMod p`). -/
+def uPrimeFieldTrivialValuation (p : Nat) (hp : IsUPrimeNat p) :
+    UValuation (UZModCommRing p) uNatTropValueMonoid where
+  val :=
+    { toFun := fun z => match uGrothModVal p z with | 0 => .inf | _ + 1 => .fin 0
+      congr := fun {x y} hxy => by
+        have hp_pos : 0 < p := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hp.two_le
+        show (UTropSetoid (DiscreteSetoid Nat)).equiv
+          (match uGrothModVal p x with | 0 => .inf | _ + 1 => .fin 0)
+          (match uGrothModVal p y with | 0 => .inf | _ + 1 => .fin 0)
+        rw [uGrothModVal_congr hp_pos hxy]
+        exact (UTropSetoid (DiscreteSetoid Nat)).refl _ }
+  val_zero := by
+    have hp_pos : 0 < p := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hp.two_le
+    have h0 : uGrothModVal p (UZModCommRing p).zero = 0 :=
+      (uGrothModVal_eq_zero_iff hp_pos _).mpr ((UZModSetoid p).refl _)
+    show (UTropSetoid (DiscreteSetoid Nat)).equiv
+      (match uGrothModVal p (UZModCommRing p).zero with | 0 => .inf | _ + 1 => .fin 0) .inf
+    rw [h0]
+    exact trivial
+  val_one := by
+    have h1 : 0 < uGrothModVal p (UZModCommRing p).one := (UPrimeField p hp).one_apartZero.down
+    show (UTropSetoid (DiscreteSetoid Nat)).equiv
+      (match uGrothModVal p (UZModCommRing p).one with | 0 => .inf | _ + 1 => .fin 0) (.fin 0)
+    cases hv : uGrothModVal p (UZModCommRing p).one with
+    | zero => rw [hv] at h1; exact nomatch h1
+    | succ _ => rfl
+  val_neg := fun x => by
+    have hp_pos : 0 < p := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hp.two_le
+    show (UTropSetoid (DiscreteSetoid Nat)).equiv
+      (match uGrothModVal p ((UZModCommRing p).neg x) with | 0 => .inf | _ + 1 => .fin 0)
+      (match uGrothModVal p x with | 0 => .inf | _ + 1 => .fin 0)
+    cases hx : uGrothModVal p x with
+    | zero =>
+      have hx0 := (uGrothModVal_eq_zero_iff hp_pos x).mp hx
+      have hneg0 : (UZModSetoid p).equiv ((UZModCommRing p).neg x) (UZModCommRing p).zero :=
+        (UZModSetoid p).trans ((UZModCommRing p).neg_congr hx0)
+                              (uRing_neg_zero (UZModCommRing p).toUSetoidRing)
+      rw [(uGrothModVal_eq_zero_iff hp_pos _).mpr hneg0]
+      exact trivial
+    | succ k =>
+      cases hnx : uGrothModVal p ((UZModCommRing p).neg x) with
+      | succ _ => rfl
+      | zero =>
+        have hneg0 := (uGrothModVal_eq_zero_iff hp_pos _).mp hnx
+        have hx0 : (UZModSetoid p).equiv x (UZModCommRing p).zero :=
+          (UZModSetoid p).trans ((UZModSetoid p).symm (uRing_neg_neg (UZModCommRing p).toUSetoidRing x))
+            ((UZModSetoid p).trans ((UZModCommRing p).neg_congr hneg0)
+                                   (uRing_neg_zero (UZModCommRing p).toUSetoidRing))
+        have hv0 := (uGrothModVal_eq_zero_iff hp_pos x).mpr hx0
+        rw [hx] at hv0
+        exact nomatch hv0
+  val_mul := fun x y => by
+    let F := UPrimeField p hp
+    have hp_pos : 0 < p := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hp.two_le
+    show (UTropSetoid (DiscreteSetoid Nat)).equiv
+      (match uGrothModVal p (F.mul x y) with | 0 => .inf | _ + 1 => .fin 0)
+      (uTropMul uNatTropValueMonoid
+        (match uGrothModVal p x with | 0 => .inf | _ + 1 => .fin 0)
+        (match uGrothModVal p y with | 0 => .inf | _ + 1 => .fin 0))
+    cases hx : uGrothModVal p x with
+    | zero =>
+      have hx0 := (uGrothModVal_eq_zero_iff hp_pos x).mp hx
+      have hxy0 : (UZModSetoid p).equiv (F.mul x y) F.zero :=
+        (UZModSetoid p).trans (F.mul_congr hx0 ((UZModSetoid p).refl y)) (F.zero_mul y)
+      rw [(uGrothModVal_eq_zero_iff hp_pos _).mpr hxy0]
+      exact trivial
+    | succ kx =>
+      cases hy : uGrothModVal p y with
+      | zero =>
+        have hy0 := (uGrothModVal_eq_zero_iff hp_pos y).mp hy
+        have hxy0 : (UZModSetoid p).equiv (F.mul x y) F.zero :=
+          (UZModSetoid p).trans (F.mul_congr ((UZModSetoid p).refl x) hy0) (F.mul_zero x)
+        rw [(uGrothModVal_eq_zero_iff hp_pos _).mpr hxy0]
+        exact trivial
+      | succ ky =>
+        -- Both `x # 0` and `y # 0` in the field `F`, so `x * y` cannot be `0`!
+        have hapx : F.apartZero x := ⟨by rw [hx]; exact Nat.zero_lt_succ kx⟩
+        have hapy : F.apartZero y := ⟨by rw [hy]; exact Nat.zero_lt_succ ky⟩
+        cases hxy : uGrothModVal p (F.mul x y) with
+        | succ _ => rfl
+        | zero =>
+          have hxy0 := (uGrothModVal_eq_zero_iff hp_pos _).mp hxy
+          -- Multiply `(x * y) ≈ 0` by `inv y * inv x` to get `1 ≈ 0`, contradiction!
+          let iy := F.inv y hapy
+          let ix := F.inv x hapx
+          have h1 : (UZModSetoid p).equiv (F.mul (F.mul (F.mul x y) iy) ix) F.zero :=
+            (UZModSetoid p).trans
+              (F.mul_congr (F.mul_congr hxy0 ((UZModSetoid p).refl iy)) ((UZModSetoid p).refl ix))
+              ((UZModSetoid p).trans (F.mul_congr (F.zero_mul iy) ((UZModSetoid p).refl ix))
+                                     (F.zero_mul ix))
+          have h2 : (UZModSetoid p).equiv (F.mul (F.mul (F.mul x y) iy) ix) F.one :=
+            (UZModSetoid p).trans
+              (F.mul_congr (F.mul_assoc x y iy) ((UZModSetoid p).refl ix))
+              ((UZModSetoid p).trans
+                (F.mul_congr
+                  ((UZModSetoid p).trans (F.mul_congr ((UZModSetoid p).refl x) (F.mul_inv_cancel y hapy))
+                                         (F.mul_one x))
+                  ((UZModSetoid p).refl ix))
+                (F.mul_inv_cancel x hapx))
+          exact False.elim (F.zero_not_equiv_one ((UZModSetoid p).trans ((UZModSetoid p).symm h1) h2))
+  ultrametric := fun x y => by
+    have hp_pos : 0 < p := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hp.two_le
+    show (UTropSetoid (DiscreteSetoid Nat)).equiv
+      (uTropAdd uNatTropValueMonoid
+        (match uGrothModVal p ((UZModCommRing p).add x y) with | 0 => .inf | _ + 1 => .fin 0)
+        (uTropAdd uNatTropValueMonoid
+          (match uGrothModVal p x with | 0 => .inf | _ + 1 => .fin 0)
+          (match uGrothModVal p y with | 0 => .inf | _ + 1 => .fin 0)))
+      (uTropAdd uNatTropValueMonoid
+        (match uGrothModVal p x with | 0 => .inf | _ + 1 => .fin 0)
+        (match uGrothModVal p y with | 0 => .inf | _ + 1 => .fin 0))
+    cases hx : uGrothModVal p x with
+    | succ _ =>
+      cases hy : uGrothModVal p y <;>
+        cases uGrothModVal p ((UZModCommRing p).add x y) <;> rfl
+    | zero =>
+      cases hy : uGrothModVal p y with
+      | succ _ =>
+        cases uGrothModVal p ((UZModCommRing p).add x y) <;> rfl
+      | zero =>
+        have hx0 := (uGrothModVal_eq_zero_iff hp_pos x).mp hx
+        have hy0 := (uGrothModVal_eq_zero_iff hp_pos y).mp hy
+        have hsum0 : (UZModSetoid p).equiv ((UZModCommRing p).add x y) (UZModCommRing p).zero :=
+          (UZModSetoid p).trans ((UZModCommRing p).add_congr hx0 hy0)
+                                ((UZModCommRing p).add_zero _)
+        rw [(uGrothModVal_eq_zero_iff hp_pos _).mpr hsum0]
+        exact trivial
+
+/-! ## 3. Projective-Limit `p`-adic Integers `ℤ_p` (Newton–Hensel Lifting) & `p`-adic Ring `ℚ_p` -/
+
+/-- Coherent `p`-adic sequence `x : ℕ → ℤ` satisfying `x_{k+1} ≡ x_k (mod p^{k+1})` for all `k ∈ ℕ`. -/
+structure UPadicIntSeq (p : Nat) : Type where
+  approx   : Nat → UGrothPair Nat
+  coherent : ∀ k : Nat, (UZModSetoid (p ^ (k + 1))).equiv (approx (k + 1)) (approx k)
+
+/-- `p`-adic Integer Setoid Carrier `ℤ_p = lim_← (ℤ / p^{k+1}ℤ)` (`0 Quot.sound`, `0` axioms). -/
+def UPadicIntSetoid (p : Nat) : SetoidCarrier.{0} where
+  Carrier := UPadicIntSeq p
+  equiv   := fun x y => ∀ k : Nat, (UZModSetoid (p ^ (k + 1))).equiv (x.approx k) (y.approx k)
+  refl    := fun x k => (UZModSetoid (p ^ (k + 1))).refl (x.approx k)
+  symm    := fun h k => (UZModSetoid (p ^ (k + 1))).symm (h k)
+  trans   := fun h1 h2 k => (UZModSetoid (p ^ (k + 1))).trans (h1 k) (h2 k)
+
+private theorem uNat_pow_one_aux (p : Nat) : p ^ 1 = p := uNat_one_mul p
+
+private theorem uZMod_pow_one_equiv (p : Nat) {a b : UGrothPair Nat} :
+    (UZModSetoid (p ^ 1)).equiv a b ↔ (UZModSetoid p).equiv a b := by
+  constructor
+  · intro ⟨q, hq⟩
+    refine ⟨q, ?_⟩
+    change (UGrothIntRing.sub a b).pos + (p * q.neg + 0 * q.pos) =
+           (p * q.pos + 0 * q.neg) + (UGrothIntRing.sub a b).neg
+    change (UGrothIntRing.sub a b).pos + ((p ^ 1) * q.neg + 0 * q.pos) =
+           ((p ^ 1) * q.pos + 0 * q.neg) + (UGrothIntRing.sub a b).neg at hq
+    rw [uNat_pow_one_aux p] at hq
+    exact hq
+  · intro ⟨q, hq⟩
+    refine ⟨q, ?_⟩
+    change (UGrothIntRing.sub a b).pos + ((p ^ 1) * q.neg + 0 * q.pos) =
+           ((p ^ 1) * q.pos + 0 * q.neg) + (UGrothIntRing.sub a b).neg
+    rw [uNat_pow_one_aux p]
+    exact hq
+
+/-- Every ideal `p^{k+2} ℤ` is contained in `p^{k+1} ℤ` (`x ≡ y (mod p^{k+2}) → x ≡ y (mod p^{k+1})`). -/
+theorem uZMod_pow_coarsen (p k : Nat) {a b : UGrothPair Nat}
+    (h : (UZModSetoid (p ^ (k + 2))).equiv a b) :
+    (UZModSetoid (p ^ (k + 1))).equiv a b := by
+  let ⟨q, hq⟩ := h
+  refine ⟨UGrothIntRing.mul ⟨p, 0⟩ q, ?_⟩
+  have hpow : UGrothIntSetoid.equiv ⟨p ^ (k + 2), 0⟩
+                (UGrothIntRing.mul ⟨p ^ (k + 1), 0⟩ ⟨p, 0⟩) := by
+    change p ^ (k + 2) + ((p ^ (k + 1)) * 0 + 0 * p) = ((p ^ (k + 1)) * p + 0 * 0) + 0
+    rw [uNat_zero_mul p]
+    rfl
+  exact UGrothIntSetoid.trans hq
+    (UGrothIntSetoid.trans (UGrothIntRing.mul_congr hpow (UGrothIntSetoid.refl q))
+                           (UGrothIntRing.mul_assoc ⟨p ^ (k + 1), 0⟩ ⟨p, 0⟩ q))
+
+/-- **Universal Projective-Limit `p`-adic Integer Ring `UPadicIntCommRing p` (`ℤ_p`)**! -/
+def UPadicIntCommRing (p : Nat) : USetoidCommRing (UPadicIntSetoid p) where
+  zero := ⟨fun _ => UGrothIntRing.zero, fun k => (UZModSetoid (p ^ (k + 1))).refl _⟩
+  one  := ⟨fun _ => UGrothIntRing.one, fun k => (UZModSetoid (p ^ (k + 1))).refl _⟩
+  add  := fun x y =>
+    ⟨fun k => UGrothIntRing.add (x.approx k) (y.approx k),
+     fun k => (UZModCommRing (p ^ (k + 1))).add_congr (x.coherent k) (y.coherent k)⟩
+  neg  := fun x =>
+    ⟨fun k => UGrothIntRing.neg (x.approx k),
+     fun k => (UZModCommRing (p ^ (k + 1))).neg_congr (x.coherent k)⟩
+  sub  := fun x y =>
+    ⟨fun k => UGrothIntRing.sub (x.approx k) (y.approx k),
+     fun k => uRing_sub_congr (UZModCommRing (p ^ (k + 1))).toUSetoidRing (x.coherent k) (y.coherent k)⟩
+  mul  := fun x y =>
+    ⟨fun k => UGrothIntRing.mul (x.approx k) (y.approx k),
+     fun k => (UZModCommRing (p ^ (k + 1))).mul_congr (x.coherent k) (y.coherent k)⟩
+  add_congr      := fun hx hy k => (UZModCommRing (p ^ (k + 1))).add_congr (hx k) (hy k)
+  mul_congr      := fun hx hy k => (UZModCommRing (p ^ (k + 1))).mul_congr (hx k) (hy k)
+  neg_congr      := fun hx k => (UZModCommRing (p ^ (k + 1))).neg_congr (hx k)
+  sub_def        := fun x y k => (UZModCommRing (p ^ (k + 1))).sub_def (x.approx k) (y.approx k)
+  add_assoc      := fun _ _ _ k => (UZModCommRing (p ^ (k + 1))).add_assoc _ _ _
+  add_comm       := fun _ _ k => (UZModCommRing (p ^ (k + 1))).add_comm _ _
+  zero_add       := fun _ k => (UZModCommRing (p ^ (k + 1))).zero_add _
+  add_zero       := fun _ k => (UZModCommRing (p ^ (k + 1))).add_zero _
+  neg_add_cancel := fun _ k => (UZModCommRing (p ^ (k + 1))).neg_add_cancel _
+  add_neg_cancel := fun _ k => (UZModCommRing (p ^ (k + 1))).add_neg_cancel _
+  mul_assoc      := fun _ _ _ k => (UZModCommRing (p ^ (k + 1))).mul_assoc _ _ _
+  mul_comm       := fun _ _ k => (UZModCommRing (p ^ (k + 1))).mul_comm _ _
+  one_mul        := fun _ k => (UZModCommRing (p ^ (k + 1))).one_mul _
+  mul_one        := fun _ k => (UZModCommRing (p ^ (k + 1))).mul_one _
+  zero_mul       := fun _ k => (UZModCommRing (p ^ (k + 1))).zero_mul _
+  mul_zero       := fun _ k => (UZModCommRing (p ^ (k + 1))).mul_zero _
+  left_distrib   := fun _ _ _ k => (UZModCommRing (p ^ (k + 1))).left_distrib _ _ _
+  right_distrib  := fun _ _ _ k => (UZModCommRing (p ^ (k + 1))).right_distrib _ _ _
+
+/-- Canonical dense ring embedding `ℤ ↪ ℤ_p` (`z ↦ (z, z, z, ...)`). -/
+def uIntToPadicIntHom (p : Nat) : URingHom UGrothIntRing (UPadicIntCommRing p) where
+  map :=
+    { toFun := fun z => ⟨fun _ => z, fun k => (UZModSetoid (p ^ (k + 1))).refl z⟩
+      congr := fun h k => uQuotientRing_coarsens UGrothIntRing (uIntModIdeal (p ^ (k + 1))) h }
+  map_zero := fun k => (UZModSetoid (p ^ (k + 1))).refl _
+  map_one  := fun k => (UZModSetoid (p ^ (k + 1))).refl _
+  map_add  := fun _ _ k => (UZModSetoid (p ^ (k + 1))).refl _
+  map_mul  := fun _ _ k => (UZModSetoid (p ^ (k + 1))).refl _
+
+/-- Canonical Residue Field Projection `ℤ_p ↠ ℤ/pℤ` (`x ↦ x_0 mod p`). -/
+def uPadicResidueHom (p : Nat) : URingHom (UPadicIntCommRing p) (UZModCommRing p) where
+  map :=
+    { toFun := fun x => x.approx 0
+      congr := fun h => (uZMod_pow_one_equiv p).mp (h 0) }
+  map_zero := (UZModSetoid p).refl _
+  map_one  := (UZModSetoid p).refl _
+  map_add  := fun _ _ => (UZModSetoid p).refl _
+  map_mul  := fun _ _ => (UZModSetoid p).refl _
+
+/-! ### Quadratic Newton–Hensel Unit Lifting in `ℤ_p` (`UPadicIntLocalRing p hp`) -/
+
+/-- Newton–Hensel Lifting step `u_{k+1} = u_k * (2 - x_{k+1} * u_k)` in `UGrothIntRing`! -/
+def uHenselInvApprox (p : Nat) (hp : IsUPrimeNat p)
+    (x : UPadicIntSeq p) (hx0 : (UPrimeField p hp).apartZero (x.approx 0)) :
+    Nat → UGrothPair Nat
+  | 0     => (UPrimeField p hp).inv (x.approx 0) hx0
+  | k + 1 =>
+    let Z := UGrothIntRing
+    let uk := uHenselInvApprox p hp x hx0 k
+    Z.mul uk (Z.sub ⟨2, 0⟩ (Z.mul (x.approx (k + 1)) uk))
+
+/-- Universal algebraic identity behind Newton–Hensel lifting, proved ONCE by Rule-1 normalization:
+    `1 - x * (u * (2 - x * u)) ≈ (1 - x * u) * (1 - x * u)` in EVERY `USetoidCommRing`! -/
+theorem uHensel_quadratic_defect_identity {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
+    (x u : S.Carrier) :
+    let two := R.add R.one R.one
+    let uNext := R.mul u (R.sub two (R.mul x u))
+    let err := R.sub R.one (R.mul x u)
+    S.equiv (R.sub R.one (R.mul x uNext)) (R.mul err err) :=
+  let ρ := uListEnv R.zero [x, u]
+  uCommRingNorm_decide R ρ
+    (.sub .one (.mul (.var 0) (.mul (.var 1) (.sub (.add .one .one) (.mul (.var 0) (.var 1))))))
+    (.mul (.sub .one (.mul (.var 0) (.var 1))) (.sub .one (.mul (.var 0) (.var 1))))
+    (rfl : uNormRing _ = uNormRing _)
+
+private theorem uNat_pow_succ_le_two_mul (p : Nat) :
+    ∀ k : Nat, ∃ r : Nat, p ^ (2 * (k + 1)) = p ^ (k + 2) * r
+  | 0 => ⟨1, (uNat_mul_one (p ^ 2)).symm⟩
+  | k + 1 =>
+    ⟨p ^ (k + 1), by
+      -- `2 * (k + 2) = (k + 3) + (k + 1)`
+      have hexp : ∀ (a b : Nat), p ^ (a + b) = (p ^ a) * (p ^ b) := fun a b => by
+        induction b with
+        | zero => exact (uNat_mul_one (p ^ a)).symm
+        | succ b ih =>
+          change (p ^ (a + b)) * p = (p ^ a) * ((p ^ b) * p)
+          rw [ih]
+          exact uNat_mul_assoc_aux (p ^ a) (p ^ b) p
+      have h2 : 2 * (k + 2) = (k + 3) + (k + 1) :=
+        let CS : UCommSemiring (DiscreteSetoid Nat) :=
+          { toUSetoidSemiring := uNatSemiring, mul_comm := uNatCancellativeSemiring.mul_comm }
+        uCommSemiringNorm_decide CS (uListEnv 0 [k])
+          (.mul (.add .one .one) (.add (.var 0) (.add .one .one)))
+          (.add (.add (.var 0) (.add (.add .one .one) .one)) (.add (.var 0) .one))
+          (rfl : uNormSemiring _ = uNormSemiring _)
+      rw [h2, hexp (k + 3) (k + 1)]⟩
+
+/-- At every level `k`, Newton–Hensel approximation satisfies `x_k * u_k ≡ 1 (mod p^{k+1})`! -/
+theorem uHenselInvApprox_mul_cancel (p : Nat) (hp : IsUPrimeNat p)
+    (x : UPadicIntSeq p) (hx0 : (UPrimeField p hp).apartZero (x.approx 0)) :
+    ∀ k : Nat,
+      (UZModSetoid (p ^ (k + 1))).equiv
+        (UGrothIntRing.mul (x.approx k) (uHenselInvApprox p hp x hx0 k))
+        UGrothIntRing.one
+  | 0 => (uZMod_pow_one_equiv p).mpr ((UPrimeField p hp).mul_inv_cancel (x.approx 0) hx0)
+  | k + 1 => by
+    let Z := UGrothIntRing
+    let ZS := UGrothIntSetoid
+    let uk := uHenselInvApprox p hp x hx0 k
+    let xk1 := x.approx (k + 1)
+    let uNext := Z.mul uk (Z.sub ⟨2, 0⟩ (Z.mul xk1 uk))
+    -- By `ih` and coherence `x_{k+1} ≡ x_k (mod p^{k+1})`, `1 - x_{k+1} * u_k ∈ (p^{k+1})`!
+    have ih := uHenselInvApprox_mul_cancel p hp x hx0 k
+    have hcoh : (UZModSetoid (p ^ (k + 1))).equiv (Z.mul xk1 uk) ⟨1, 0⟩ :=
+      (UZModSetoid (p ^ (k + 1))).trans
+        ((UZModCommRing (p ^ (k + 1))).mul_congr (x.coherent k) ((UZModSetoid (p ^ (k + 1))).refl uk))
+        ih
+    let ⟨q, hq⟩ := (UZModSetoid (p ^ (k + 1))).symm hcoh
+    -- `hq : 1 - x_{k+1} * u_k ≈ ⟨p^{k+1}, 0⟩ * q` in `UGrothIntRing`!
+    have htwo : ZS.equiv ⟨2, 0⟩ (Z.add Z.one Z.one) := rfl
+    have huNext_eq : ZS.equiv uNext (Z.mul uk (Z.sub (Z.add Z.one Z.one) (Z.mul xk1 uk))) :=
+      Z.mul_congr (ZS.refl uk) (uRing_sub_congr Z.toUSetoidRing htwo (ZS.refl _))
+    have hdef : ZS.equiv (Z.sub Z.one (Z.mul xk1 uNext))
+                         (Z.mul (Z.sub Z.one (Z.mul xk1 uk)) (Z.sub Z.one (Z.mul xk1 uk))) :=
+      ZS.trans (uRing_sub_congr Z.toUSetoidRing (ZS.refl Z.one) (Z.mul_congr (ZS.refl xk1) huNext_eq))
+               (uHensel_quadratic_defect_identity Z xk1 uk)
+    -- `(1 - x_{k+1} * u_k)^2 ≈ (p^{k+1} * q)^2 ≈ p^{2(k+1)} * q^2 = p^{k+2} * (r * q^2)`!
+    let ⟨r, hr⟩ := uNat_pow_succ_le_two_mul p k
+    have hp_sq : ZS.equiv (Z.mul ⟨p ^ (k + 1), 0⟩ ⟨p ^ (k + 1), 0⟩)
+                          (Z.mul ⟨p ^ (k + 2), 0⟩ ⟨r, 0⟩) := by
+      have hexp2 : (p ^ (k + 1)) * (p ^ (k + 1)) = p ^ (2 * (k + 1)) := by
+        have hexp : ∀ (a b : Nat), (p ^ a) * (p ^ b) = p ^ (a + b) := fun a b => by
+          induction b with
+          | zero => exact uNat_mul_one (p ^ a)
+          | succ b ihb =>
+            change (p ^ a) * ((p ^ b) * p) = (p ^ (a + b)) * p
+            rw [← uNat_mul_assoc_aux (p ^ a) (p ^ b) p, ihb]
+        rw [hexp (k + 1) (k + 1)]
+        have h2k : (k + 1) + (k + 1) = 2 * (k + 1) :=
+          let CS : UCommSemiring (DiscreteSetoid Nat) :=
+            { toUSetoidSemiring := uNatSemiring, mul_comm := uNatCancellativeSemiring.mul_comm }
+          uCommSemiringNorm_decide CS (uListEnv 0 [k])
+            (.add (.add (.var 0) .one) (.add (.var 0) .one))
+            (.mul (.add .one .one) (.add (.var 0) .one))
+            (rfl : uNormSemiring _ = uNormSemiring _)
+        rw [h2k]
+      change ((p ^ (k + 1)) * (p ^ (k + 1)) + 0 * 0) + ((p ^ (k + 2)) * 0 + 0 * r) =
+             ((p ^ (k + 2)) * r + 0 * 0) + ((p ^ (k + 1)) * 0 + 0 * (p ^ (k + 1)))
+      rw [uNat_zero_mul r, uNat_zero_mul (p ^ (k + 1)), hexp2, hr]
+      rfl
+    have hsq_mod : (UZModSetoid (p ^ (k + 2))).equiv Z.one (Z.mul xk1 uNext) := by
+      refine ⟨Z.mul ⟨r, 0⟩ (Z.mul q q), ?_⟩
+      exact ZS.trans hdef
+        (ZS.trans (Z.mul_congr hq hq)
+          (ZS.trans (uCommRing_mul4_swap Z ⟨p ^ (k + 1), 0⟩ q ⟨p ^ (k + 1), 0⟩ q)
+            (ZS.trans (Z.mul_congr hp_sq (ZS.refl (Z.mul q q)))
+                      (Z.mul_assoc ⟨p ^ (k + 2), 0⟩ ⟨r, 0⟩ (Z.mul q q)))))
+    exact (UZModSetoid (p ^ (k + 2))).symm hsq_mod
+
+/-- Coherence of Newton–Hensel sequence: `u_{k+1} ≡ u_k (mod p^{k+1})`! -/
+theorem uHenselInvApprox_coherent (p : Nat) (hp : IsUPrimeNat p)
+    (x : UPadicIntSeq p) (hx0 : (UPrimeField p hp).apartZero (x.approx 0)) (k : Nat) :
+    (UZModSetoid (p ^ (k + 1))).equiv
+      (uHenselInvApprox p hp x hx0 (k + 1))
+      (uHenselInvApprox p hp x hx0 k) := by
+  -- In `ℤ / p^{k+1}ℤ`, `x_{k+1} * u_k ≡ x_k * u_k ≡ 1`, so `u_k * (2 - x_{k+1} * u_k) ≡ u_k * (2 - 1) ≡ u_k`!
+  let Rk := UZModCommRing (p ^ (k + 1))
+  let Sk := UZModSetoid (p ^ (k + 1))
+  let uk := uHenselInvApprox p hp x hx0 k
+  let xk1 := x.approx (k + 1)
+  have hxu1 : Sk.equiv (Rk.mul xk1 uk) Rk.one :=
+    Sk.trans (Rk.mul_congr (x.coherent k) (Sk.refl uk))
+             (uHenselInvApprox_mul_cancel p hp x hx0 k)
+  have h2_sub_1 : Sk.equiv (Rk.sub ⟨2, 0⟩ Rk.one) Rk.one := by
+    have h21 : UGrothIntSetoid.equiv (UGrothIntRing.sub ⟨2, 0⟩ ⟨1, 0⟩) ⟨1, 0⟩ := rfl
+    exact uQuotientRing_coarsens UGrothIntRing (uIntModIdeal (p ^ (k + 1))) h21
+  exact Sk.trans
+    (Rk.mul_congr (Sk.refl uk) (uRing_sub_congr Rk.toUSetoidRing (Sk.refl ⟨2, 0⟩) hxu1))
+    (Sk.trans (Rk.mul_congr (Sk.refl uk) h2_sub_1) (Rk.mul_one uk))
+
+def uPadicIntInv (p : Nat) (hp : IsUPrimeNat p)
+    (x : UPadicIntSeq p) (hx0 : (UPrimeField p hp).apartZero (x.approx 0)) : UPadicIntSeq p where
+  approx   := uHenselInvApprox p hp x hx0
+  coherent := uHenselInvApprox_coherent p hp x hx0
+
+/-- **Constructive `p`-adic Integer Local Ring (`UPadicIntLocalRing p hp`)**:
+    For EVERY prime `p` (`IsUPrimeNat p`), `ℤ_p` is a constructive `USetoidLocalRing` (`0` axioms)
+    where `x ∈ ℤ_p` is invertible iff its mod-`p` residue `x_0` is apart from `0` in `𝔽_p`! -/
+def UPadicIntLocalRing (p : Nat) (hp : IsUPrimeNat p) :
+    USetoidLocalRing.{0, 0} (UPadicIntSetoid p) where
+  toUSetoidCommRing := UPadicIntCommRing p
+  IsUnitW := fun x => (UPrimeField p hp).apartZero (x.approx 0)
+  unit_congr := fun h hx =>
+    (UPrimeField p hp).apart_congr ((uZMod_pow_one_equiv p).mp (h 0)) hx
+  invUnit := uPadicIntInv p hp
+  invUnit_congr := fun {x y} hx hy hxy k => by
+    -- Uniqueness of inverse in `UZModCommRing (p ^ (k + 1))`!
+    let Rk := UZModCommRing (p ^ (k + 1))
+    let Sk := UZModSetoid (p ^ (k + 1))
+    let ux := uHenselInvApprox p hp x hx k
+    let uy := uHenselInvApprox p hp y hy k
+    have h1 : Sk.equiv ux (Rk.mul ux (Rk.mul (y.approx k) uy)) :=
+      Sk.trans (Sk.symm (Rk.mul_one ux))
+        (Rk.mul_congr (Sk.refl ux) (Sk.symm (uHenselInvApprox_mul_cancel p hp y hy k)))
+    have h2 : Sk.equiv (Rk.mul (Rk.mul ux (y.approx k)) uy) uy :=
+      Sk.trans
+        (Rk.mul_congr
+          (Sk.trans (Rk.mul_comm ux (y.approx k))
+            (Sk.trans (Rk.mul_congr (Sk.symm (hxy k)) (Sk.refl ux))
+                      (uHenselInvApprox_mul_cancel p hp x hx k)))
+          (Sk.refl uy))
+        (Rk.one_mul uy)
+    exact Sk.trans h1 (Sk.trans (Sk.symm (Rk.mul_assoc ux (y.approx k) uy)) h2)
+  one_unit := (UPrimeField p hp).one_apartZero
+  zero_not_equiv_one := fun h01 =>
+    (UPrimeField p hp).zero_not_equiv_one ((uZMod_pow_one_equiv p).mp (h01 0))
+  mul_invUnit := fun x hx k => uHenselInvApprox_mul_cancel p hp x hx k
+  local_sum := fun x y hxy => (UPrimeField p hp).apart_sum (x.approx 0) (y.approx 0) hxy
+
+/-! ### Localization $\mathbb{Q}_p = \mathbb{Z}_p[1/p]$ (`UPadicQSetoid p`, `UPadicQCommRing p`) -/
+
+private theorem uNat_pow_pos_of_two_le {p : Nat} (hp2 : 2 ≤ p) : ∀ k : Nat, 0 < p ^ k
+  | 0     => Nat.zero_lt_succ 0
+  | k + 1 => by
+    change 0 < (p ^ k) * p
+    have ih := uNat_pow_pos_of_two_le hp2 k
+    cases hpk : p ^ k with
+    | zero => rw [hpk] at ih; exact nomatch ih
+    | succ m =>
+      cases hp : p with
+      | zero => rw [hp] at hp2; exact nomatch hp2
+      | succ n => exact Nat.zero_lt_succ _
+
+
+private theorem uZMod_pow_coarsen_many (p k : Nat) :
+    ∀ (e : Nat) {u v : UGrothPair Nat},
+      (UZModSetoid (p ^ (k + e + 1))).equiv u v →
+      (UZModSetoid (p ^ (k + 1))).equiv u v
+  | 0, _, _, h0     => h0
+  | e + 1, _, _, he =>
+    uZMod_pow_coarsen_many p k e (uZMod_pow_coarsen p (k + e) he)
+
+private theorem uPadicInt_descend_coherent {p : Nat} (x : UPadicIntSeq p) (k : Nat) :
+    ∀ d : Nat, (UZModSetoid (p ^ (k + 1))).equiv (x.approx (k + d)) (x.approx k)
+  | 0     => (UZModSetoid (p ^ (k + 1))).refl (x.approx k)
+  | d + 1 =>
+    (UZModSetoid (p ^ (k + 1))).trans
+      (uZMod_pow_coarsen_many p k d (x.coherent (k + d)))
+      (uPadicInt_descend_coherent x k d)
+
+/-- Regular submonoid `{1, p, p², p³, ...} ⊆ ℤ_p` for any `p ≥ 2` (`p` is a non-zero-divisor in `ℤ_p`!). -/
+def uPowersOfPInPadicSubmonoid (p : Nat) (hp2 : 2 ≤ p) :
+    URegularSubmonoid.{0, 0} (UPadicIntCommRing p) where
+  Mem := fun s => { m : Nat // (UPadicIntSetoid p).equiv s
+                    ((uIntToPadicIntHom p).map.toFun ⟨p ^ m, 0⟩) }
+  one_mem := ⟨0, fun k => (UZModSetoid (p ^ (k + 1))).refl ⟨1, 0⟩⟩
+  mul_mem := fun {s1 s2} ⟨m1, hm1⟩ ⟨m2, hm2⟩ =>
+    ⟨m1 + m2, fun k => by
+      let Rk := UZModCommRing (p ^ (k + 1))
+      let Sk := UZModSetoid (p ^ (k + 1))
+      have hpow : UGrothIntSetoid.equiv
+          (UGrothIntRing.mul ⟨p ^ m1, 0⟩ ⟨p ^ m2, 0⟩) ⟨p ^ (m1 + m2), 0⟩ := by
+        change ((p ^ m1) * (p ^ m2) + 0 * 0) + 0 = p ^ (m1 + m2) + ((p ^ m1) * 0 + 0 * (p ^ m2))
+        rw [uNat_zero_mul (p ^ m2), ← _root_.FieldLean.Core.shared_155_ct_nat_pow_add p m1 m2]
+        rfl
+      exact Sk.trans (Rk.mul_congr (hm1 k) (hm2 k))
+                     (uQuotientRing_coarsens UGrothIntRing (uIntModIdeal (p ^ (k + 1))) hpow)⟩
+  regular := fun {s a b} ⟨m, hm⟩ hsab k => by
+    let km := k + m
+    let Rkm := UZModCommRing (p ^ (km + 1))
+    let Skm := UZModSetoid (p ^ (km + 1))
+    have h_at_km : Skm.equiv
+        (UGrothIntRing.mul ⟨p ^ m, 0⟩ (a.approx km))
+        (UGrothIntRing.mul ⟨p ^ m, 0⟩ (b.approx km)) :=
+      Skm.trans (Rkm.mul_congr (Skm.symm (hm km)) (Skm.refl _))
+        (Skm.trans (hsab km) (Rkm.mul_congr (hm km) (Skm.refl _)))
+    let ⟨q, hq⟩ := h_at_km
+    have hexp : p ^ (km + 1) = (p ^ (k + 1)) * (p ^ m) := by
+      have hadd : km + 1 = (k + 1) + m := by
+        show (k + m) + 1 = (k + 1) + m
+        rw [uNat_succ_add k m]
+      rw [hadd]
+      exact _root_.FieldLean.Core.shared_155_ct_nat_pow_add p (k + 1) m
+    have h_div : (UZModSetoid (p ^ (k + 1))).equiv (a.approx km) (b.approx km) := by
+      refine ⟨q, ?_⟩
+      let akm := a.approx km; let bkm := b.approx km
+      have hpm_pos : 0 < p ^ m := uNat_pow_pos_of_two_le hp2 m
+      change ((akm.pos + bkm.neg) + (p ^ (k + 1) * q.neg + 0 * q.pos)) =
+             (p ^ (k + 1) * q.pos + 0 * q.neg) + (akm.neg + bkm.pos)
+      rw [uNat_zero_mul q.pos, uNat_zero_mul q.neg]
+      change ((akm.pos + bkm.neg) + p ^ (k + 1) * q.neg) =
+             p ^ (k + 1) * q.pos + (akm.neg + bkm.pos)
+      apply uNat_mul_right_cancel_pos hpm_pos
+      change (((p ^ m * akm.pos + 0 * akm.neg) + (p ^ m * bkm.neg + 0 * bkm.pos)) +
+              (p ^ (km + 1) * q.neg + 0 * q.pos)) =
+             (p ^ (km + 1) * q.pos + 0 * q.neg) +
+             ((p ^ m * akm.neg + 0 * akm.pos) + (p ^ m * bkm.pos + 0 * bkm.neg)) at hq
+      rw [uNat_zero_mul, uNat_zero_mul, uNat_zero_mul, uNat_zero_mul,
+          uNat_zero_mul, uNat_zero_mul, hexp] at hq
+      change ((p ^ m * akm.pos + p ^ m * bkm.neg) + ((p ^ (k + 1) * p ^ m) * q.neg)) =
+             ((p ^ (k + 1) * p ^ m) * q.pos) + (p ^ m * akm.neg + p ^ m * bkm.pos) at hq
+      let CS : UCommSemiring (DiscreteSetoid Nat) :=
+        { toUSetoidSemiring := uNatSemiring, mul_comm := uNatCancellativeSemiring.mul_comm }
+      have hfac : ∀ (u v w : Nat), (p ^ m * u + p ^ m * v) + ((p ^ (k + 1) * p ^ m) * w) =
+                                   ((u + v) + (p ^ (k + 1) * w)) * (p ^ m) := fun u v w =>
+        uCommSemiringNorm_decide CS (uListEnv 0 [p ^ m, p ^ (k + 1), u, v, w])
+          (.add (.add (.mul (.var 0) (.var 2)) (.mul (.var 0) (.var 3))) (.mul (.mul (.var 1) (.var 0)) (.var 4)))
+          (.mul (.add (.add (.var 2) (.var 3)) (.mul (.var 1) (.var 4))) (.var 0))
+          (rfl : uNormSemiring _ = uNormSemiring _)
+      have hfacR : ∀ (u v w : Nat), ((p ^ (k + 1) * p ^ m) * w) + (p ^ m * u + p ^ m * v) =
+                                    ((p ^ (k + 1) * w) + (u + v)) * (p ^ m) := fun u v w =>
+        uCommSemiringNorm_decide CS (uListEnv 0 [p ^ m, p ^ (k + 1), u, v, w])
+          (.add (.mul (.mul (.var 1) (.var 0)) (.var 4)) (.add (.mul (.var 0) (.var 2)) (.mul (.var 0) (.var 3))))
+          (.mul (.add (.mul (.var 1) (.var 4)) (.add (.var 2) (.var 3))) (.var 0))
+          (rfl : uNormSemiring _ = uNormSemiring _)
+      rw [← hfac akm.pos bkm.neg q.neg, ← hfacR akm.neg bkm.pos q.pos]
+      exact hq
+    exact (UZModSetoid (p ^ (k + 1))).trans
+      ((UZModSetoid (p ^ (k + 1))).symm (uPadicInt_descend_coherent a k m))
+      ((UZModSetoid (p ^ (k + 1))).trans h_div (uPadicInt_descend_coherent b k m))
+
+/-- **Constructive `p`-adic Field Carrier & Ring `ℚ_p = ℤ_p[1/p]` (`UPadicQSetoid p`, `UPadicQCommRing p`)**
+    for EVERY prime `p` (`IsUPrimeNat p`), uniting projective-limit `ℤ_p` with Ore localization `S⁻¹R`! -/
+def UPadicQSetoid (p : Nat) (hp : IsUPrimeNat p) : SetoidCarrier.{0} :=
+  ULocalizedSetoid (uPowersOfPInPadicSubmonoid p hp.two_le)
+
+def UPadicQCommRing (p : Nat) (hp : IsUPrimeNat p) : USetoidCommRing (UPadicQSetoid p hp) :=
+  ULocalizedRing (UPadicIntCommRing p) (uPowersOfPInPadicSubmonoid p hp.two_le)
+
+/-! ## 4. Fast Dyadic Fraction Carrier `UDyadicFrac` (`ℤ[1/2]`) & `SetoidIso` with `UDyadicRat` -/
+
+/-- Unreduced binary mantissa-exponent pair `(num, exp)` representing `num / 2^exp ∈ ℤ[1/2]`
+    with `O(1)` shift and zero GCD normalization overhead. -/
+structure UDyadicFrac : Type where
+  num : UGrothPair Nat
+  exp : Nat
+
+@[reducible] def UDyadicFracSetoid : SetoidCarrier.{0} where
+  Carrier := UDyadicFrac
+  equiv   := fun a b =>
+    UGrothIntSetoid.equiv
+      (UGrothIntRing.mul a.num ⟨2 ^ b.exp, 0⟩)
+      (UGrothIntRing.mul b.num ⟨2 ^ a.exp, 0⟩)
+  refl  := fun a => UGrothIntSetoid.refl _
+  symm  := fun h => UGrothIntSetoid.symm h
+  trans := fun {a b c} hab hbc => by
+    let Z := UGrothIntRing
+    let ZS := UGrothIntSetoid
+    let hb_mem : uPowersOfTwoSubmonoid.Mem ⟨2 ^ b.exp, 0⟩ := ⟨b.exp, rfl⟩
+    apply uPowersOfTwoSubmonoid.regular hb_mem
+    -- `⟨2^b.exp, 0⟩ * (a.num * ⟨2^c.exp, 0⟩) ≈ ⟨2^b.exp, 0⟩ * (c.num * ⟨2^a.exp, 0⟩)`
+    have hL : ZS.equiv
+        (Z.mul ⟨2 ^ b.exp, 0⟩ (Z.mul a.num ⟨2 ^ c.exp, 0⟩))
+        (Z.mul (Z.mul a.num ⟨2 ^ b.exp, 0⟩) ⟨2 ^ c.exp, 0⟩) :=
+      uCommRingNorm_decide Z (uListEnv Z.zero [⟨2 ^ b.exp, 0⟩, a.num, ⟨2 ^ c.exp, 0⟩])
+        (.mul (.var 0) (.mul (.var 1) (.var 2)))
+        (.mul (.mul (.var 1) (.var 0)) (.var 2))
+        (rfl : uNormRing _ = uNormRing _)
+    have hM : ZS.equiv
+        (Z.mul (Z.mul b.num ⟨2 ^ a.exp, 0⟩) ⟨2 ^ c.exp, 0⟩)
+        (Z.mul (Z.mul b.num ⟨2 ^ c.exp, 0⟩) ⟨2 ^ a.exp, 0⟩) :=
+      uCommRingNorm_decide Z (uListEnv Z.zero [b.num, ⟨2 ^ a.exp, 0⟩, ⟨2 ^ c.exp, 0⟩])
+        (.mul (.mul (.var 0) (.var 1)) (.var 2))
+        (.mul (.mul (.var 0) (.var 2)) (.var 1))
+        (rfl : uNormRing _ = uNormRing _)
+    have hR : ZS.equiv
+        (Z.mul (Z.mul c.num ⟨2 ^ b.exp, 0⟩) ⟨2 ^ a.exp, 0⟩)
+        (Z.mul ⟨2 ^ b.exp, 0⟩ (Z.mul c.num ⟨2 ^ a.exp, 0⟩)) :=
+      uCommRingNorm_decide Z (uListEnv Z.zero [⟨2 ^ b.exp, 0⟩, c.num, ⟨2 ^ a.exp, 0⟩])
+        (.mul (.mul (.var 1) (.var 0)) (.var 2))
+        (.mul (.var 0) (.mul (.var 1) (.var 2)))
+        (rfl : uNormRing _ = uNormRing _)
+    exact ZS.trans hL
+      (ZS.trans (Z.mul_congr hab (ZS.refl _))
+        (ZS.trans hM
+          (ZS.trans (Z.mul_congr hbc (ZS.refl _)) hR)))
+
+/-- **Rule-5 Constructive `SetoidIso` (`UDyadicFracSetoid ≅ UDyadicRatSetoid`)**:
+    Fast mantissa-exponent dyadic fractions `(num, exp)` are `0`-axiom isomorphic to the Ore
+    multiplicative localization `S⁻¹ℤ = ℤ[1/2]`! -/
+def uDyadicFracIsoLocalized : SetoidIso UDyadicFracSetoid UDyadicRatSetoid where
+  fwd :=
+    { toFun := fun d => ⟨d.num, ⟨2 ^ d.exp, 0⟩, ⟨d.exp, rfl⟩⟩
+      congr := fun h => h }
+  bwd :=
+    { toFun := fun r => ⟨r.num, r.denMem.1⟩
+      congr := fun {r1 r2} h => by
+        show UGrothIntSetoid.equiv
+          (UGrothIntRing.mul r1.num ⟨2 ^ r2.denMem.1, 0⟩)
+          (UGrothIntRing.mul r2.num ⟨2 ^ r1.denMem.1, 0⟩)
+        rw [← r2.denMem.2, ← r1.denMem.2]
+        exact h }
+  left_inv  := fun d => UGrothIntSetoid.refl (UGrothIntRing.mul d.num ⟨2 ^ d.exp, 0⟩)
+  right_inv := fun r => by
+    show UGrothIntSetoid.equiv (UGrothIntRing.mul r.num r.den) (UGrothIntRing.mul r.num ⟨2 ^ r.denMem.1, 0⟩)
+    rw [← r.denMem.2]
+    exact UGrothIntSetoid.refl _
+
+end FieldLean.Core

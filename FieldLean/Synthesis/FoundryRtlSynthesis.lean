@@ -1,6 +1,7 @@
 import FieldLean.Algebra.HochschildAndMultiSystem
 import FieldLean.Circuits.ThreePhaseAndPowerStages
 import FieldLean.Hardware.UnifiedHardwareCompiler
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -103,7 +104,7 @@ def b09_tropNatToM186 {F : Type u} [OrderedField F] : TropNat → m186e_Tropical
   | .inf => .InfCost
   | .fin d => .FinCost (univNatCast (univOrderedCommRingCore F) d)
 
-private theorem p09_uNatCast_mono {F : Type u} [OrderedField F] :
+theorem shared_813_p09_uNatCast_mono {F : Type u} [OrderedField F] :
     ∀ a b : Nat, a ≤ b →
       univNatCast (univOrderedCommRingCore F) a ≤
         univNatCast (univOrderedCommRingCore F) b := by
@@ -124,11 +125,11 @@ private theorem p09_uNatCast_mono {F : Type u} [OrderedField F] :
         rw [← heq2]; exact le_of_lt hlt1
     · rwa [heq1]
 
-private theorem p09_uNatCast_lt {F : Type u} [OrderedField F] {a b : Nat} (h : a < b) :
+theorem _root_.AxiomaticCircuits.orderedField_natCast_strictMono {F : Type u} [OrderedField F] {a b : Nat} (h : a < b) :
     univNatCast (univOrderedCommRingCore F) a <
       univNatCast (univOrderedCommRingCore F) b := by
   have hm : univNatCast (univOrderedCommRingCore F) (a + 1) ≤
-      univNatCast (univOrderedCommRingCore F) b := p09_uNatCast_mono (a + 1) b h
+      univNatCast (univOrderedCommRingCore F) b := _root_.AxiomaticCircuits.shared_813_p09_uNatCast_mono (a + 1) b h
   have h1 : univNatCast (univOrderedCommRingCore F) a <
       univNatCast (univOrderedCommRingCore F) a + (1 : F) := by
     apply lt_of_sub_pos
@@ -139,15 +140,15 @@ private theorem p09_uNatCast_lt {F : Type u} [OrderedField F] {a b : Nat} (h : a
   · exact OrderedField.lt_trans h1 hlt2
   · rwa [← heq2]
 
-private theorem p09_uNatCast_inj {F : Type u} [OrderedField F] {a b : Nat}
+theorem _root_.AxiomaticCircuits.orderedField_natCast_injective {F : Type u} [OrderedField F] {a b : Nat}
     (h : univNatCast (univOrderedCommRingCore F) a =
          univNatCast (univOrderedCommRingCore F) b) : a = b := by
   rcases Nat.lt_trichotomy a b with hlt | heq | hgt
-  · have hlt' := p09_uNatCast_lt (F := F) hlt
+  · have hlt' := _root_.AxiomaticCircuits.orderedField_natCast_strictMono (F := F) hlt
     rw [h] at hlt'
     exact False.elim (OrderedField.lt_irrefl _ hlt')
   · exact heq
-  · have hgt' := p09_uNatCast_lt (F := F) hgt
+  · have hgt' := _root_.AxiomaticCircuits.orderedField_natCast_strictMono (F := F) hgt
     rw [h] at hgt'
     exact False.elim (OrderedField.lt_irrefl _ hgt')
 
@@ -216,8 +217,8 @@ theorem b09_tropnat_to_m186_tropical_add_hom_and_retract
     injective over every `OrderedField F`). -/
 def b09_m186NatCostToTrop (c : m186e_Tropical Nat) : TropNat :=
   match c with
-  | .InfCost => .inf
-  | .FinCost n => .fin n
+  | .inf => .inf
+  | .fin n => .fin n
 
 /-- Exact constructor-level embedding `TropNat → m186e_Tropical Nat`. -/
 def b09_tropNatToM186Nat (x : TropNat) : m186e_Tropical Nat :=
@@ -264,13 +265,13 @@ theorem b09_tropnat_to_m186_min_plus_semiring_hom_and_retract
         match Nat.decLe a b with
         | isTrue hab =>
           have hcast : univNatCast (univOrderedCommRingCore F) a ≤
-              univNatCast (univOrderedCommRingCore F) b := p09_uNatCast_mono a b hab
+              univNatCast (univOrderedCommRingCore F) b := _root_.AxiomaticCircuits.shared_813_p09_uNatCast_mono a b hab
           rw [if_pos hab, if_pos hcast]
         | isFalse hab =>
           have hlt : b < a := Nat.lt_of_not_ge hab
           have hcast : ¬ (univNatCast (univOrderedCommRingCore F) a ≤
               univNatCast (univOrderedCommRingCore F) b) := fun hc => by
-            have hlt' := p09_uNatCast_lt (F := F) hlt
+            have hlt' := _root_.AxiomaticCircuits.orderedField_natCast_strictMono (F := F) hlt
             rcases (le_iff_lt_or_eq _ _).mp hc with hlt2 | heq2
             · exact OrderedField.lt_irrefl _ (OrderedField.lt_trans hlt' hlt2)
             · rw [heq2] at hlt'; exact OrderedField.lt_irrefl _ hlt'
@@ -280,13 +281,13 @@ theorem b09_tropnat_to_m186_min_plus_semiring_hom_and_retract
     | inf =>
       cases y with
       | inf => intro _; rfl
-      | fin b => intro h; exact m186e_Tropical.noConfusion h
+      | fin b => intro h; exact FieldLean.Core.UTrop.noConfusion h
     | fin a =>
       cases y with
-      | inf => intro h; exact m186e_Tropical.noConfusion h
+      | inf => intro h; exact FieldLean.Core.UTrop.noConfusion h
       | fin b =>
         intro h
-        exact congrArg TropNat.fin (p09_uNatCast_inj (m186e_Tropical.FinCost.inj h))
+        exact congrArg TropNat.fin (_root_.AxiomaticCircuits.orderedField_natCast_injective (FieldLean.Core.UTrop.fin.inj h))
   refine ⟨rfl, rfl, h_min,
           (b09_tropnat_to_m186_tropical_add_hom_and_retract (F := F) x y).2.2,
           h_inj, ?_, ?_⟩
@@ -422,7 +423,9 @@ theorem b09_coupled_tropical_sta_htree_weil_gdsii_signoff
      (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) ∧
     ((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
-    ((m188g_gdsXyHeader 5).byte_len = 44 ∧ (m188g_gdsXyHeader 5).rec_type = 16) := by
+    (∀ b : Bool,
+      if b then (m188g_gdsXyHeader 5).byte_len = 44
+      else (m188g_gdsXyHeader 5).rec_type = 16) := by
   have h_sta := fun i j => p09_matMul_hom univTropToBoolHom T1 T2 i j
   have h_trop := (b09_tropnat_to_m186_tropical_add_hom_and_retract (F := F) xT yT).2.2
   have h_dag := m189_cross_module_m186_to_m189_unified_import_dag_coherence
@@ -430,7 +433,8 @@ theorem b09_coupled_tropical_sta_htree_weil_gdsii_signoff
     h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
   have h_186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
   have h_gds := (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
-  exact ⟨h_sta, h_trop, h_dag, ⟨h_186.1.1, h_186.1.2.1⟩, ⟨h_gds.1, h_gds.2.1⟩⟩
+  exact ⟨h_sta, h_trop, h_dag, ⟨h_186.1.1, h_186.1.2.1⟩,
+         fun b => by cases b; exact h_gds.2.1; exact h_gds.1⟩
 
 /-! ### 4. General `m177_FieldHom` STA Slack Preservation & Wave 1 Single-SKU Cauer Compiler -/
 
@@ -489,5 +493,18 @@ theorem b09_general_field_hom_sta_slack_and_single_sku_cauer_compiler_bridge
     h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
   exact ⟨h_sku, h_slack_hom, h_dag⟩
 
+/-- Universal Core `UScatter2Port` Redheffer identity transmission (`(m186j_scatterId K).s12 * .s21 = 1`)
+    paired with `UDiracCochainNetwork` Green–Gauss adjointness over `UZModCommRing 5`. -/
+theorem b09_universal_core_scatter_id_and_gf5_dirac_adjoint
+    {K : Type u} [NonOrderedField K]
+    {nV nE : Nat} (N : FieldLean.Core.UDiracCochainNetwork (FieldLean.Core.UZModCommRing 5) nV nE)
+    (pot : Fin nV → FieldLean.Core.UGrothPair Nat) (flow : Fin nE → FieldLean.Core.UGrothPair Nat) :
+    let R5 := FieldLean.Core.UZModCommRing 5
+    ((m186j_scatterId (K := K)).s12 * (m186j_scatterId (K := K)).s21 = (1 : K)) ∧
+    (FieldLean.Core.UZModSetoid 5).equiv
+      (FieldLean.Core.udot R5 (FieldLean.Core.uCoboundary N pot) flow)
+      (FieldLean.Core.udot R5 pot (FieldLean.Core.uDivergence N flow)) :=
+  ⟨NonOrderedField.one_mul (1 : K),
+   (FieldLean.Core.uDirac_green_gauss_and_tellegen (FieldLean.Core.UZModCommRing 5) N pot flow).1⟩
 
 end AxiomaticCircuits

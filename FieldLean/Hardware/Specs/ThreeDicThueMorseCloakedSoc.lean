@@ -13,71 +13,16 @@ universe u v
 /-! ### Shared Private `m177_CommRingCore` Ring Helpers (Deduplicated Across `S42`–`S50`) -/
 section Spec15SharedRingHelpers
 
-private theorem spec15_cr_add_left_cancel {R : Type u} (cr : m177_CommRingCore R)
-    {a b c : R} (h : cr.add a b = cr.add a c) : b = c := by
-  calc
-    b = cr.add cr.zero b := (cr.zero_add b).symm
-    _ = cr.add (cr.add (cr.neg a) a) b := by rw [cr.neg_add_cancel a]
-    _ = cr.add (cr.neg a) (cr.add a b) := cr.add_assoc (cr.neg a) a b
-    _ = cr.add (cr.neg a) (cr.add a c) := by rw [h]
-    _ = cr.add (cr.add (cr.neg a) a) c := (cr.add_assoc (cr.neg a) a c).symm
-    _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
-    _ = c := cr.zero_add c
 
-private theorem spec15_cr_neg_unique {R : Type u} (cr : m177_CommRingCore R)
-    {a b : R} (h : cr.add a b = cr.zero) : b = cr.neg a :=
-  spec15_cr_add_left_cancel cr (h.trans (cr.add_neg_cancel a).symm)
 
-private theorem spec15_cr_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  apply spec15_cr_add_left_cancel cr (a := cr.mul a cr.zero)
-  calc
-    cr.add (cr.mul a cr.zero) (cr.mul a cr.zero) = cr.mul a (cr.add cr.zero cr.zero) :=
-        (cr.left_distrib a cr.zero cr.zero).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_zero]
-    _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero _).symm
 
-private theorem spec15_cr_zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul cr.zero a = cr.zero := by
-  rw [cr.mul_comm, spec15_cr_mul_zero]
 
-private theorem spec15_cr_neg_zero {R : Type u} (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero :=
-  (spec15_cr_neg_unique cr (cr.zero_add cr.zero)).symm
 
-private theorem spec15_cr_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.neg (cr.neg a) = a :=
-  (spec15_cr_neg_unique cr (cr.neg_add_cancel a)).symm
 
-private theorem spec15_cr_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply spec15_cr_neg_unique cr
-  rw [← cr.left_distrib, cr.add_neg_cancel, spec15_cr_mul_zero]
 
-private theorem spec15_cr_neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm, spec15_cr_mul_neg, cr.mul_comm]
 
-private theorem spec15_cr_neg_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) (cr.neg b) = cr.mul a b := by
-  rw [spec15_cr_neg_mul, spec15_cr_mul_neg, spec15_cr_neg_neg]
 
-private theorem spec15_cr_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply (spec15_cr_neg_unique cr ?_).symm
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc _ _ _
-    _ = cr.add a (cr.add (cr.add b (cr.neg a)) (cr.neg b)) := by rw [← cr.add_assoc b]
-    _ = cr.add a (cr.add (cr.add (cr.neg a) b) (cr.neg b)) := by rw [cr.add_comm b (cr.neg a)]
-    _ = cr.add a (cr.add (cr.neg a) (cr.add b (cr.neg b))) := by rw [cr.add_assoc (cr.neg a)]
-    _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.add_neg_cancel]
-    _ = cr.add a (cr.neg a) := by rw [cr.add_zero]
-    _ = cr.zero := cr.add_neg_cancel a
 
-private theorem spec15_cr_sub_self {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.sub a a = cr.zero := by
-  rw [cr.sub_def, cr.add_neg_cancel]
 
 end Spec15SharedRingHelpers
 
@@ -350,19 +295,6 @@ theorem spec15s41_tier_coverage_fin8 :
 theorem spec15s41_24cell_handshake :
     24 * 8 = 2 * 96 ∧ 2 * 96 = 192 := ⟨rfl, rfl⟩
 
-/-- **Theorem 8 (`spec15s41_24cell_euler_self_dual`)**:
-    Ring-level alternating-sum cancellation `(n24 - n96) + (n96 - n24) = 0` over any
-    `m177_CommRingCore R` for arbitrary `n24, n96 : R`. For the 24-cell polytope parameters
-    `V = F = 24` and `E = C3 = 96`, this yields the self-dual Euler characteristic `χ = V - E + F - C3 = 0`. -/
-theorem spec15s41_24cell_euler_self_dual {R : Type u} (CR : m177_CommRingCore R)
-    (n24 n96 : R) :
-    CR.add (CR.sub n24 n96) (CR.sub n96 n24) = CR.zero := by
-  rw [CR.sub_def n24 n96, CR.sub_def n96 n24,
-      CR.add_assoc n24 (CR.neg n96) (CR.add n96 (CR.neg n24)),
-      ← CR.add_assoc (CR.neg n96) n96 (CR.neg n24),
-      CR.neg_add_cancel n96,
-      CR.zero_add (CR.neg n24),
-      CR.add_neg_cancel n24]
 
 -- ----------------------------------------------------------------------------
 -- Zero-Axiom Verification
@@ -388,62 +320,33 @@ section RingHelpers
 variable {R : Type u} (cr : m177_CommRingCore R)
 
 private abbrev spec15s42_add_left_cancel {a b c : R} (h : cr.add a b = cr.add a c) : b = c :=
-  spec15_cr_add_left_cancel cr h
-private abbrev spec15s42_mul_zero (a : R) : cr.mul a cr.zero = cr.zero := spec15_cr_mul_zero cr a
-private abbrev spec15s42_zero_mul (a : R) : cr.mul cr.zero a = cr.zero := spec15_cr_zero_mul cr a
+  _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel cr h
+private abbrev spec15s42_mul_zero (a : R) : cr.mul a cr.zero = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr a
+private abbrev spec15s42_zero_mul (a : R) : cr.mul cr.zero a = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr a
 private abbrev spec15s42_neg_unique {a b : R} (h : cr.add a b = cr.zero) : b = cr.neg a :=
-  spec15_cr_neg_unique cr h
-private abbrev spec15s42_neg_zero : cr.neg cr.zero = cr.zero := spec15_cr_neg_zero cr
-private abbrev spec15s42_neg_neg (a : R) : cr.neg (cr.neg a) = a := spec15_cr_neg_neg cr a
+  _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique cr h
+private abbrev spec15s42_neg_zero : cr.neg cr.zero = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr
+private abbrev spec15s42_neg_neg (a : R) : cr.neg (cr.neg a) = a := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr a
 private abbrev spec15s42_neg_add (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := spec15_cr_neg_add cr a b
+    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr a b
 private abbrev spec15s42_mul_neg (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := spec15_cr_mul_neg cr a b
+    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr a b
 private abbrev spec15s42_neg_mul (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := spec15_cr_neg_mul cr a b
+    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul cr a b
 private abbrev spec15s42_neg_mul_neg (a b : R) :
-    cr.mul (cr.neg a) (cr.neg b) = cr.mul a b := spec15_cr_neg_mul_neg cr a b
-
-private theorem spec15s42_add_right_comm (a b c : R) :
-    cr.add (cr.add a b) c = cr.add (cr.add a c) b := by
-  rw [cr.add_assoc, cr.add_comm b c, ← cr.add_assoc]
-
-private theorem spec15s42_add4_swap (a b c d : R) :
-    cr.add (cr.add a b) (cr.add c d) = cr.add (cr.add a c) (cr.add b d) := by
-  calc
-    cr.add (cr.add a b) (cr.add c d)
-        = cr.add a (cr.add b (cr.add c d)) := cr.add_assoc _ _ _
-    _ = cr.add a (cr.add (cr.add b c) d) := by rw [← cr.add_assoc b c d]
-    _ = cr.add a (cr.add (cr.add c b) d) := by rw [cr.add_comm b c]
-    _ = cr.add a (cr.add c (cr.add b d)) := by rw [cr.add_assoc c b d]
-    _ = cr.add (cr.add a c) (cr.add b d) := (cr.add_assoc _ _ _).symm
+    cr.mul (cr.neg a) (cr.neg b) = cr.mul a b := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg cr a b
 
 
-private theorem spec15s42_add4_zip (a1 b1 a2 b2 a3 b3 a4 b4 : R) :
-    cr.add (cr.add (cr.add (cr.add a1 b1) (cr.add a2 b2)) (cr.add a3 b3)) (cr.add a4 b4) =
-    cr.add (cr.add (cr.add (cr.add a1 a2) a3) a4) (cr.add (cr.add (cr.add b1 b2) b3) b4) := by
-  calc
-    cr.add (cr.add (cr.add (cr.add a1 b1) (cr.add a2 b2)) (cr.add a3 b3)) (cr.add a4 b4)
-        = cr.add (cr.add (cr.add (cr.add a1 a2) (cr.add b1 b2)) (cr.add a3 b3)) (cr.add a4 b4) := by
-            rw [spec15s42_add4_swap cr a1 b1 a2 b2]
-    _ = cr.add (cr.add (cr.add (cr.add a1 a2) a3) (cr.add (cr.add b1 b2) b3)) (cr.add a4 b4) := by
-            rw [spec15s42_add4_swap cr (cr.add a1 a2) (cr.add b1 b2) a3 b3]
-    _ = cr.add (cr.add (cr.add (cr.add a1 a2) a3) a4) (cr.add (cr.add (cr.add b1 b2) b3) b4) := by
-            rw [spec15s42_add4_swap cr (cr.add (cr.add a1 a2) a3) (cr.add (cr.add b1 b2) b3) a4 b4]
+
+
 
 end RingHelpers
 
 /-! ### Section 2: Quaternions (`spec15s42_Vec4`), Associativity & Euler Four-Square Identity -/
 
-structure spec15s42_Vec4 (R : Type u) where
-  r0 : R
-  r1 : R
-  r2 : R
-  r3 : R
+abbrev spec15s42_Vec4 (R : Type u) : Type u := FieldLean.Core.UQuat R
 
-theorem spec15s42_Vec4_ext {R : Type u} {a b : spec15s42_Vec4 R}
-    (h0 : a.r0 = b.r0) (h1 : a.r1 = b.r1) (h2 : a.r2 = b.r2) (h3 : a.r3 = b.r3) : a = b := by
-  cases a; cases b; cases h0; cases h1; cases h2; cases h3; rfl
+abbrev spec15s42_Vec4.r0 {R : Type u} (q : spec15s42_Vec4 R) : R := FieldLean.Core.UQuat.r0 q
 
 section Quaternions
 variable {R : Type u} (cr : m177_CommRingCore R)
@@ -485,59 +388,59 @@ def spec15s42_qMul (a b : spec15s42_Vec4 R) : spec15s42_Vec4 R :=
 
 theorem spec15s42_qAdd_comm (a b : spec15s42_Vec4 R) :
     spec15s42_qAdd cr a b = spec15s42_qAdd cr b a :=
-  spec15s42_Vec4_ext (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _)
+  _root_.FieldLean.Core.UQuat.ext (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _) (cr.add_comm _ _)
 
 theorem spec15s42_qAdd_assoc (a b c : spec15s42_Vec4 R) :
     spec15s42_qAdd cr (spec15s42_qAdd cr a b) c = spec15s42_qAdd cr a (spec15s42_qAdd cr b c) :=
-  spec15s42_Vec4_ext (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _)
+  _root_.FieldLean.Core.UQuat.ext (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _) (cr.add_assoc _ _ _)
 
 theorem spec15s42_qAdd_zero (a : spec15s42_Vec4 R) :
     spec15s42_qAdd cr a (spec15s42_qZero cr) = a :=
-  spec15s42_Vec4_ext (cr.add_zero _) (cr.add_zero _) (cr.add_zero _) (cr.add_zero _)
+  _root_.FieldLean.Core.UQuat.ext (cr.add_zero _) (cr.add_zero _) (cr.add_zero _) (cr.add_zero _)
 
 theorem spec15s42_qAdd_neg_cancel (a : spec15s42_Vec4 R) :
     spec15s42_qAdd cr a (spec15s42_qNeg cr a) = spec15s42_qZero cr :=
-  spec15s42_Vec4_ext (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _)
+  _root_.FieldLean.Core.UQuat.ext (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _) (cr.add_neg_cancel _)
 
 theorem spec15s42_qNeg_add_cancel (a : spec15s42_Vec4 R) :
     spec15s42_qAdd cr (spec15s42_qNeg cr a) a = spec15s42_qZero cr :=
-  spec15s42_Vec4_ext (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _)
+  _root_.FieldLean.Core.UQuat.ext (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _) (cr.neg_add_cancel _)
 
 theorem spec15s42_qNeg_neg (a : spec15s42_Vec4 R) :
     spec15s42_qNeg cr (spec15s42_qNeg cr a) = a :=
-  spec15s42_Vec4_ext (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _)
+  _root_.FieldLean.Core.UQuat.ext (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _)
 
 theorem spec15s42_qNeg_add (a b : spec15s42_Vec4 R) :
     spec15s42_qNeg cr (spec15s42_qAdd cr a b) = spec15s42_qAdd cr (spec15s42_qNeg cr a) (spec15s42_qNeg cr b) :=
-  spec15s42_Vec4_ext (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _)
+  _root_.FieldLean.Core.UQuat.ext (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _)
 
 theorem spec15s42_qConj_conj (a : spec15s42_Vec4 R) :
     spec15s42_qConj cr (spec15s42_qConj cr a) = a :=
-  spec15s42_Vec4_ext rfl (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _)
+  _root_.FieldLean.Core.UQuat.ext rfl (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _) (spec15s42_neg_neg cr _)
 
 theorem spec15s42_qConj_add (a b : spec15s42_Vec4 R) :
     spec15s42_qConj cr (spec15s42_qAdd cr a b) = spec15s42_qAdd cr (spec15s42_qConj cr a) (spec15s42_qConj cr b) :=
-  spec15s42_Vec4_ext rfl (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _)
+  _root_.FieldLean.Core.UQuat.ext rfl (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _) (spec15s42_neg_add cr _ _)
 
 theorem spec15s42_qConj_neg (a : spec15s42_Vec4 R) :
     spec15s42_qConj cr (spec15s42_qNeg cr a) = spec15s42_qNeg cr (spec15s42_qConj cr a) :=
-  spec15s42_Vec4_ext rfl rfl rfl rfl
+  _root_.FieldLean.Core.UQuat.ext rfl rfl rfl rfl
 
 theorem spec15s42_qScale_add_left (s t : R) (a : spec15s42_Vec4 R) :
     spec15s42_qScale cr (cr.add s t) a = spec15s42_qAdd cr (spec15s42_qScale cr s a) (spec15s42_qScale cr t a) :=
-  spec15s42_Vec4_ext (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _)
+  _root_.FieldLean.Core.UQuat.ext (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _) (cr.right_distrib _ _ _)
 
 theorem spec15s42_qScale_add_right (s : R) (a b : spec15s42_Vec4 R) :
     spec15s42_qScale cr s (spec15s42_qAdd cr a b) = spec15s42_qAdd cr (spec15s42_qScale cr s a) (spec15s42_qScale cr s b) :=
-  spec15s42_Vec4_ext (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _)
+  _root_.FieldLean.Core.UQuat.ext (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _) (cr.left_distrib _ _ _)
 
 theorem spec15s42_qScale_mul (s t : R) (a : spec15s42_Vec4 R) :
     spec15s42_qScale cr s (spec15s42_qScale cr t a) = spec15s42_qScale cr (cr.mul s t) a :=
-  spec15s42_Vec4_ext (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm
+  _root_.FieldLean.Core.UQuat.ext (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm (cr.mul_assoc _ _ _).symm
 
 theorem spec15s42_qMul_neg_left (a b : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qNeg cr a) b = spec15s42_qNeg cr (spec15s42_qMul cr a b) := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul (cr.neg a.r0) b.r0) (cr.mul (cr.neg a.r1) b.r1)) (cr.mul (cr.neg a.r2) b.r2)) (cr.mul (cr.neg a.r3) b.r3) =
            cr.neg (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
     rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
@@ -562,7 +465,7 @@ theorem spec15s42_qMul_neg_left (a b : spec15s42_Vec4 R) :
 
 theorem spec15s42_qMul_neg_right (a b : spec15s42_Vec4 R) :
     spec15s42_qMul cr a (spec15s42_qNeg cr b) = spec15s42_qNeg cr (spec15s42_qMul cr a b) := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.neg b.r0)) (cr.mul a.r1 (cr.neg b.r1))) (cr.mul a.r2 (cr.neg b.r2))) (cr.mul a.r3 (cr.neg b.r3)) =
            cr.neg (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
     rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
@@ -587,7 +490,7 @@ theorem spec15s42_qMul_neg_right (a b : spec15s42_Vec4 R) :
 
 theorem spec15s42_qMul_add_left (a b c : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qAdd cr a b) c = spec15s42_qAdd cr (spec15s42_qMul cr a c) (spec15s42_qMul cr b c) := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul (cr.add a.r0 b.r0) c.r0) (cr.mul (cr.add a.r1 b.r1) c.r1)) (cr.mul (cr.add a.r2 b.r2) c.r2)) (cr.mul (cr.add a.r3 b.r3) c.r3) =
            cr.add (cr.sub (cr.sub (cr.sub (cr.mul a.r0 c.r0) (cr.mul a.r1 c.r1)) (cr.mul a.r2 c.r2)) (cr.mul a.r3 c.r3))
                   (cr.sub (cr.sub (cr.sub (cr.mul b.r0 c.r0) (cr.mul b.r1 c.r1)) (cr.mul b.r2 c.r2)) (cr.mul b.r3 c.r3))
@@ -595,32 +498,32 @@ theorem spec15s42_qMul_add_left (a b c : spec15s42_Vec4 R) :
         cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr, spec15s42_neg_add cr, spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
   · change cr.sub (cr.add (cr.add (cr.mul (cr.add a.r0 b.r0) c.r1) (cr.mul (cr.add a.r1 b.r1) c.r0)) (cr.mul (cr.add a.r2 b.r2) c.r3)) (cr.mul (cr.add a.r3 b.r3) c.r2) =
            cr.add (cr.sub (cr.add (cr.add (cr.mul a.r0 c.r1) (cr.mul a.r1 c.r0)) (cr.mul a.r2 c.r3)) (cr.mul a.r3 c.r2))
                   (cr.sub (cr.add (cr.add (cr.mul b.r0 c.r1) (cr.mul b.r1 c.r0)) (cr.mul b.r2 c.r3)) (cr.mul b.r3 c.r2))
     rw [cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
   · change cr.add (cr.add (cr.sub (cr.mul (cr.add a.r0 b.r0) c.r2) (cr.mul (cr.add a.r1 b.r1) c.r3)) (cr.mul (cr.add a.r2 b.r2) c.r0)) (cr.mul (cr.add a.r3 b.r3) c.r1) =
            cr.add (cr.add (cr.add (cr.sub (cr.mul a.r0 c.r2) (cr.mul a.r1 c.r3)) (cr.mul a.r2 c.r0)) (cr.mul a.r3 c.r1))
                   (cr.add (cr.add (cr.sub (cr.mul b.r0 c.r2) (cr.mul b.r1 c.r3)) (cr.mul b.r2 c.r0)) (cr.mul b.r3 c.r1))
     rw [cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
   · change cr.add (cr.sub (cr.add (cr.mul (cr.add a.r0 b.r0) c.r3) (cr.mul (cr.add a.r1 b.r1) c.r2)) (cr.mul (cr.add a.r2 b.r2) c.r1)) (cr.mul (cr.add a.r3 b.r3) c.r0) =
            cr.add (cr.add (cr.sub (cr.add (cr.mul a.r0 c.r3) (cr.mul a.r1 c.r2)) (cr.mul a.r2 c.r1)) (cr.mul a.r3 c.r0))
                   (cr.add (cr.sub (cr.add (cr.mul b.r0 c.r3) (cr.mul b.r1 c.r2)) (cr.mul b.r2 c.r1)) (cr.mul b.r3 c.r0))
     rw [cr.right_distrib, cr.right_distrib, cr.right_distrib, cr.right_distrib,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
 
 theorem spec15s42_qMul_add_right (a b c : spec15s42_Vec4 R) :
     spec15s42_qMul cr a (spec15s42_qAdd cr b c) = spec15s42_qAdd cr (spec15s42_qMul cr a b) (spec15s42_qMul cr a c) := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.add b.r0 c.r0)) (cr.mul a.r1 (cr.add b.r1 c.r1))) (cr.mul a.r2 (cr.add b.r2 c.r2))) (cr.mul a.r3 (cr.add b.r3 c.r3)) =
            cr.add (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
                   (cr.sub (cr.sub (cr.sub (cr.mul a.r0 c.r0) (cr.mul a.r1 c.r1)) (cr.mul a.r2 c.r2)) (cr.mul a.r3 c.r3))
@@ -628,32 +531,32 @@ theorem spec15s42_qMul_add_right (a b c : spec15s42_Vec4 R) :
         cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr, spec15s42_neg_add cr, spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
   · change cr.sub (cr.add (cr.add (cr.mul a.r0 (cr.add b.r1 c.r1)) (cr.mul a.r1 (cr.add b.r0 c.r0))) (cr.mul a.r2 (cr.add b.r3 c.r3))) (cr.mul a.r3 (cr.add b.r2 c.r2)) =
            cr.add (cr.sub (cr.add (cr.add (cr.mul a.r0 b.r1) (cr.mul a.r1 b.r0)) (cr.mul a.r2 b.r3)) (cr.mul a.r3 b.r2))
                   (cr.sub (cr.add (cr.add (cr.mul a.r0 c.r1) (cr.mul a.r1 c.r0)) (cr.mul a.r2 c.r3)) (cr.mul a.r3 c.r2))
     rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
   · change cr.add (cr.add (cr.sub (cr.mul a.r0 (cr.add b.r2 c.r2)) (cr.mul a.r1 (cr.add b.r3 c.r3))) (cr.mul a.r2 (cr.add b.r0 c.r0))) (cr.mul a.r3 (cr.add b.r1 c.r1)) =
            cr.add (cr.add (cr.add (cr.sub (cr.mul a.r0 b.r2) (cr.mul a.r1 b.r3)) (cr.mul a.r2 b.r0)) (cr.mul a.r3 b.r1))
                   (cr.add (cr.add (cr.sub (cr.mul a.r0 c.r2) (cr.mul a.r1 c.r3)) (cr.mul a.r2 c.r0)) (cr.mul a.r3 c.r1))
     rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
   · change cr.add (cr.sub (cr.add (cr.mul a.r0 (cr.add b.r3 c.r3)) (cr.mul a.r1 (cr.add b.r2 c.r2))) (cr.mul a.r2 (cr.add b.r1 c.r1))) (cr.mul a.r3 (cr.add b.r0 c.r0)) =
            cr.add (cr.add (cr.sub (cr.add (cr.mul a.r0 b.r3) (cr.mul a.r1 b.r2)) (cr.mul a.r2 b.r1)) (cr.mul a.r3 b.r0))
                   (cr.add (cr.sub (cr.add (cr.mul a.r0 c.r3) (cr.mul a.r1 c.r2)) (cr.mul a.r2 c.r1)) (cr.mul a.r3 c.r0))
     rw [cr.left_distrib, cr.left_distrib, cr.left_distrib, cr.left_distrib,
         cr.sub_def, cr.sub_def, cr.sub_def,
         spec15s42_neg_add cr,
-        spec15s42_add4_zip cr]
+        _root_.AxiomaticCircuits.shared_835_add4_zip cr]
 
 theorem spec15s42_qMul_scale_left (s : R) (a b : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qScale cr s a) b = spec15s42_qScale cr s (spec15s42_qMul cr a b) := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul (cr.mul s a.r0) b.r0) (cr.mul (cr.mul s a.r1) b.r1))
                           (cr.mul (cr.mul s a.r2) b.r2)) (cr.mul (cr.mul s a.r3) b.r3) =
            cr.mul s (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
@@ -685,7 +588,7 @@ theorem spec15s42_qMul_scale_left (s : R) (a b : spec15s42_Vec4 R) :
 
 theorem spec15s42_qMul_scale_right (s : R) (a b : spec15s42_Vec4 R) :
     spec15s42_qMul cr a (spec15s42_qScale cr s b) = spec15s42_qScale cr s (spec15s42_qMul cr a b) := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 (cr.mul s b.r0)) (cr.mul a.r1 (cr.mul s b.r1)))
                           (cr.mul a.r2 (cr.mul s b.r2))) (cr.mul a.r3 (cr.mul s b.r3)) =
            cr.mul s (cr.sub (cr.sub (cr.sub (cr.mul a.r0 b.r0) (cr.mul a.r1 b.r1)) (cr.mul a.r2 b.r2)) (cr.mul a.r3 b.r3))
@@ -729,7 +632,7 @@ theorem spec15s42_qMul_scale_right (s : R) (a b : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_one_left (a : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qOne cr) a = a := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul cr.one a.r0) (cr.mul cr.zero a.r1)) (cr.mul cr.zero a.r2)) (cr.mul cr.zero a.r3) = a.r0
     rw [cr.one_mul, spec15s42_zero_mul cr, spec15s42_zero_mul cr, spec15s42_zero_mul cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
@@ -745,7 +648,7 @@ private theorem spec15s42_qMul_one_left (a : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_one_right (a : spec15s42_Vec4 R) :
     spec15s42_qMul cr a (spec15s42_qOne cr) = a := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 cr.one) (cr.mul a.r1 cr.zero)) (cr.mul a.r2 cr.zero)) (cr.mul a.r3 cr.zero) = a.r0
     rw [cr.mul_one, spec15s42_mul_zero cr, spec15s42_mul_zero cr, spec15s42_mul_zero cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.add_zero, cr.add_zero, cr.add_zero]
@@ -761,7 +664,7 @@ private theorem spec15s42_qMul_one_right (a : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_qi_left (b : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qi cr) b = ⟨cr.neg b.r1, b.r0, cr.neg b.r3, b.r2⟩ := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul cr.zero b.r0) (cr.mul cr.one b.r1)) (cr.mul cr.zero b.r2)) (cr.mul cr.zero b.r3) = cr.neg b.r1
     rw [cr.one_mul, spec15s42_zero_mul cr, spec15s42_zero_mul cr, spec15s42_zero_mul cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
@@ -777,7 +680,7 @@ private theorem spec15s42_qMul_qi_left (b : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_qj_left (b : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qj cr) b = ⟨cr.neg b.r2, b.r3, b.r0, cr.neg b.r1⟩ := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul cr.zero b.r0) (cr.mul cr.zero b.r1)) (cr.mul cr.one b.r2)) (cr.mul cr.zero b.r3) = cr.neg b.r2
     rw [cr.one_mul, spec15s42_zero_mul cr, spec15s42_zero_mul cr, spec15s42_zero_mul cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.zero_add, cr.zero_add, cr.add_zero]
@@ -793,7 +696,7 @@ private theorem spec15s42_qMul_qj_left (b : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_qk_left (b : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qk cr) b = ⟨cr.neg b.r3, cr.neg b.r2, b.r1, b.r0⟩ := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul cr.zero b.r0) (cr.mul cr.zero b.r1)) (cr.mul cr.zero b.r2)) (cr.mul cr.one b.r3) = cr.neg b.r3
     rw [cr.one_mul, spec15s42_zero_mul cr, spec15s42_zero_mul cr, spec15s42_zero_mul cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
@@ -809,7 +712,7 @@ private theorem spec15s42_qMul_qk_left (b : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_qi_right (b : spec15s42_Vec4 R) :
     spec15s42_qMul cr b (spec15s42_qi cr) = ⟨cr.neg b.r1, b.r0, b.r3, cr.neg b.r2⟩ := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.one)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.zero) = cr.neg b.r1
     rw [cr.mul_one, spec15s42_mul_zero cr, spec15s42_mul_zero cr, spec15s42_mul_zero cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.zero_add, cr.add_zero, cr.add_zero]
@@ -825,7 +728,7 @@ private theorem spec15s42_qMul_qi_right (b : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_qj_right (b : spec15s42_Vec4 R) :
     spec15s42_qMul cr b (spec15s42_qj cr) = ⟨cr.neg b.r2, cr.neg b.r3, b.r0, b.r1⟩ := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.one)) (cr.mul b.r3 cr.zero) = cr.neg b.r2
     rw [cr.mul_one, spec15s42_mul_zero cr, spec15s42_mul_zero cr, spec15s42_mul_zero cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
@@ -841,7 +744,7 @@ private theorem spec15s42_qMul_qj_right (b : spec15s42_Vec4 R) :
 
 private theorem spec15s42_qMul_qk_right (b : spec15s42_Vec4 R) :
     spec15s42_qMul cr b (spec15s42_qk cr) = ⟨cr.neg b.r3, b.r2, cr.neg b.r1, b.r0⟩ := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul b.r0 cr.zero) (cr.mul b.r1 cr.zero)) (cr.mul b.r2 cr.zero)) (cr.mul b.r3 cr.one) = cr.neg b.r3
     rw [cr.mul_one, spec15s42_mul_zero cr, spec15s42_mul_zero cr, spec15s42_mul_zero cr,
         cr.sub_def, cr.sub_def, cr.sub_def, spec15s42_neg_zero cr, cr.add_zero, cr.add_zero, cr.zero_add]
@@ -861,7 +764,7 @@ private theorem spec15s42_qDecomp (a : spec15s42_Vec4 R) :
                            (spec15s42_qScale cr a.r1 (spec15s42_qi cr)))
           (spec15s42_qAdd cr (spec15s42_qScale cr a.r2 (spec15s42_qj cr))
                            (spec15s42_qScale cr a.r3 (spec15s42_qk cr))) := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change a.r0 = cr.add (cr.add (cr.mul a.r0 cr.one) (cr.mul a.r1 cr.zero))
                          (cr.add (cr.mul a.r2 cr.zero) (cr.mul a.r3 cr.zero))
     rw [cr.mul_one, spec15s42_mul_zero cr, spec15s42_mul_zero cr, spec15s42_mul_zero cr,
@@ -907,7 +810,7 @@ theorem spec15s42_qMul_assoc (a b c : spec15s42_Vec4 R) :
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [spec15s42_qMul_one_right cr, spec15s42_qMul_one_right cr]
     · rw [spec15s42_qMul_qi_left cr, spec15s42_qMul_qi_right cr, spec15s42_qMul_qi_right cr, spec15s42_qMul_qi_left cr]
-      apply spec15s42_Vec4_ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
+      apply _root_.FieldLean.Core.UQuat.ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
     · rw [spec15s42_qMul_qi_left cr, spec15s42_qMul_qj_right cr, spec15s42_qMul_qj_right cr, spec15s42_qMul_qi_left cr]
     · rw [spec15s42_qMul_qi_left cr, spec15s42_qMul_qk_right cr, spec15s42_qMul_qk_right cr, spec15s42_qMul_qi_left cr]
   have hj : spec15s42_qMul cr (spec15s42_qMul cr (spec15s42_qj cr) b) c = spec15s42_qMul cr (spec15s42_qj cr) (spec15s42_qMul cr b c) := by
@@ -916,7 +819,7 @@ theorem spec15s42_qMul_assoc (a b c : spec15s42_Vec4 R) :
     · rw [spec15s42_qMul_one_right cr, spec15s42_qMul_one_right cr]
     · rw [spec15s42_qMul_qj_left cr, spec15s42_qMul_qi_right cr, spec15s42_qMul_qi_right cr, spec15s42_qMul_qj_left cr]
     · rw [spec15s42_qMul_qj_left cr, spec15s42_qMul_qj_right cr, spec15s42_qMul_qj_right cr, spec15s42_qMul_qj_left cr]
-      apply spec15s42_Vec4_ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
+      apply _root_.FieldLean.Core.UQuat.ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
     · rw [spec15s42_qMul_qj_left cr, spec15s42_qMul_qk_right cr, spec15s42_qMul_qk_right cr, spec15s42_qMul_qj_left cr]
   have hk : spec15s42_qMul cr (spec15s42_qMul cr (spec15s42_qk cr) b) c = spec15s42_qMul cr (spec15s42_qk cr) (spec15s42_qMul cr b c) := by
     apply spec15s42_qAssoc_left_basis cr
@@ -925,7 +828,7 @@ theorem spec15s42_qMul_assoc (a b c : spec15s42_Vec4 R) :
     · rw [spec15s42_qMul_qk_left cr, spec15s42_qMul_qi_right cr, spec15s42_qMul_qi_right cr, spec15s42_qMul_qk_left cr]
     · rw [spec15s42_qMul_qk_left cr, spec15s42_qMul_qj_right cr, spec15s42_qMul_qj_right cr, spec15s42_qMul_qk_left cr]
     · rw [spec15s42_qMul_qk_left cr, spec15s42_qMul_qk_right cr, spec15s42_qMul_qk_right cr, spec15s42_qMul_qk_left cr]
-      apply spec15s42_Vec4_ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
+      apply _root_.FieldLean.Core.UQuat.ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
   let a' := spec15s42_qAdd cr (spec15s42_qAdd cr (spec15s42_qScale cr a.r0 (spec15s42_qOne cr)) (spec15s42_qScale cr a.r1 (spec15s42_qi cr))) (spec15s42_qAdd cr (spec15s42_qScale cr a.r2 (spec15s42_qj cr)) (spec15s42_qScale cr a.r3 (spec15s42_qk cr)))
   have ha : a = a' := spec15s42_qDecomp cr a
   have hl : spec15s42_qMul cr (spec15s42_qMul cr a b) c = spec15s42_qMul cr (spec15s42_qMul cr a' b) c := congrArg (fun z => spec15s42_qMul cr (spec15s42_qMul cr z b) c) ha
@@ -951,23 +854,23 @@ theorem spec15s42_qConj_qMul (a b : spec15s42_Vec4 R) :
   have hi : spec15s42_qConj cr (spec15s42_qMul cr a (spec15s42_qi cr)) = spec15s42_qMul cr (spec15s42_qConj cr (spec15s42_qi cr)) (spec15s42_qConj cr a) := by
     rw [spec15s42_qMul_qi_right cr]
     have hci : spec15s42_qConj cr (spec15s42_qi cr) = spec15s42_qNeg cr (spec15s42_qi cr) :=
-      spec15s42_Vec4_ext (spec15s42_neg_zero cr).symm rfl rfl rfl
+      _root_.FieldLean.Core.UQuat.ext (spec15s42_neg_zero cr).symm rfl rfl rfl
     rw [hci, spec15s42_qMul_neg_left cr, spec15s42_qMul_qi_left cr]
-    apply spec15s42_Vec4_ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
+    apply _root_.FieldLean.Core.UQuat.ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
   have hj : spec15s42_qConj cr (spec15s42_qMul cr a (spec15s42_qj cr)) = spec15s42_qMul cr (spec15s42_qConj cr (spec15s42_qj cr)) (spec15s42_qConj cr a) := by
     rw [spec15s42_qMul_qj_right cr]
     have hcj : spec15s42_qConj cr (spec15s42_qj cr) = spec15s42_qNeg cr (spec15s42_qj cr) :=
-      spec15s42_Vec4_ext (spec15s42_neg_zero cr).symm rfl rfl rfl
+      _root_.FieldLean.Core.UQuat.ext (spec15s42_neg_zero cr).symm rfl rfl rfl
     rw [hcj, spec15s42_qMul_neg_left cr, spec15s42_qMul_qj_left cr]
-    apply spec15s42_Vec4_ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
+    apply _root_.FieldLean.Core.UQuat.ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
   have hk : spec15s42_qConj cr (spec15s42_qMul cr a (spec15s42_qk cr)) = spec15s42_qMul cr (spec15s42_qConj cr (spec15s42_qk cr)) (spec15s42_qConj cr a) := by
     rw [spec15s42_qMul_qk_right cr]
     have hck : spec15s42_qConj cr (spec15s42_qk cr) = spec15s42_qNeg cr (spec15s42_qk cr) :=
-      spec15s42_Vec4_ext (spec15s42_neg_zero cr).symm rfl rfl rfl
+      _root_.FieldLean.Core.UQuat.ext (spec15s42_neg_zero cr).symm rfl rfl rfl
     rw [hck, spec15s42_qMul_neg_left cr, spec15s42_qMul_qk_left cr]
-    apply spec15s42_Vec4_ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
+    apply _root_.FieldLean.Core.UQuat.ext <;> first | rfl | exact spec15s42_neg_neg cr _ | exact (spec15s42_neg_neg cr _).symm
   have hcs (s : R) (u : spec15s42_Vec4 R) : spec15s42_qConj cr (spec15s42_qScale cr s u) = spec15s42_qScale cr s (spec15s42_qConj cr u) :=
-    spec15s42_Vec4_ext rfl (spec15s42_mul_neg cr s _).symm (spec15s42_mul_neg cr s _).symm (spec15s42_mul_neg cr s _).symm
+    _root_.FieldLean.Core.UQuat.ext rfl (spec15s42_mul_neg cr s _).symm (spec15s42_mul_neg cr s _).symm (spec15s42_mul_neg cr s _).symm
   let b' := spec15s42_qAdd cr (spec15s42_qAdd cr (spec15s42_qScale cr b.r0 (spec15s42_qOne cr)) (spec15s42_qScale cr b.r1 (spec15s42_qi cr))) (spec15s42_qAdd cr (spec15s42_qScale cr b.r2 (spec15s42_qj cr)) (spec15s42_qScale cr b.r3 (spec15s42_qk cr)))
   have hb' : b = b' := hb
   have hl : spec15s42_qConj cr (spec15s42_qMul cr a b) = spec15s42_qConj cr (spec15s42_qMul cr a b') := congrArg (fun z => spec15s42_qConj cr (spec15s42_qMul cr a z)) hb'
@@ -1001,7 +904,7 @@ theorem spec15s42_qDot_eq_re (a b : spec15s42_Vec4 R) :
 
 theorem spec15s42_qConj_mul_self (a : spec15s42_Vec4 R) :
     spec15s42_qMul cr (spec15s42_qConj cr a) a = ⟨spec15s42_qNormSq cr a, cr.zero, cr.zero, cr.zero⟩ := by
-  apply spec15s42_Vec4_ext
+  apply _root_.FieldLean.Core.UQuat.ext
   · change cr.sub (cr.sub (cr.sub (cr.mul a.r0 a.r0) (cr.mul (cr.neg a.r1) a.r1))
                           (cr.mul (cr.neg a.r2) a.r2)) (cr.mul (cr.neg a.r3) a.r3) =
            cr.add (cr.add (cr.mul a.r0 a.r0) (cr.mul a.r1 a.r1))
@@ -1019,7 +922,7 @@ theorem spec15s42_qConj_mul_self (a : spec15s42_Vec4 R) :
                           (cr.mul (cr.neg a.r2) a.r0)) (cr.mul (cr.neg a.r3) a.r1) = cr.zero
     rw [cr.sub_def, spec15s42_neg_mul cr, spec15s42_neg_mul cr, spec15s42_neg_mul cr, spec15s42_neg_neg cr,
         cr.mul_comm a.r2 a.r0, cr.mul_comm a.r3 a.r1,
-        spec15s42_add_right_comm cr (cr.mul a.r0 a.r2), cr.add_neg_cancel, cr.zero_add, cr.add_neg_cancel]
+        _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr (cr.mul a.r0 a.r2), cr.add_neg_cancel, cr.zero_add, cr.add_neg_cancel]
   · change cr.add (cr.sub (cr.add (cr.mul a.r0 a.r3) (cr.mul (cr.neg a.r1) a.r2))
                           (cr.mul (cr.neg a.r2) a.r1)) (cr.mul (cr.neg a.r3) a.r0) = cr.zero
     rw [cr.sub_def, spec15s42_neg_mul cr, spec15s42_neg_mul cr, spec15s42_neg_mul cr, spec15s42_neg_neg cr,
@@ -1043,13 +946,13 @@ theorem spec15s42_qMul_conj_self (a : spec15s42_Vec4 R) :
 theorem spec15s42_qMul_scalar_left (s : R) (a : spec15s42_Vec4 R) :
     spec15s42_qMul cr ⟨s, cr.zero, cr.zero, cr.zero⟩ a = spec15s42_qScale cr s a := by
   have h : (⟨s, cr.zero, cr.zero, cr.zero⟩ : spec15s42_Vec4 R) = spec15s42_qScale cr s (spec15s42_qOne cr) :=
-    spec15s42_Vec4_ext (cr.mul_one s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm
+    _root_.FieldLean.Core.UQuat.ext (cr.mul_one s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm
   rw [h, spec15s42_qMul_scale_left cr, spec15s42_qMul_one_left cr]
 
 theorem spec15s42_qMul_scalar_right (s : R) (a : spec15s42_Vec4 R) :
     spec15s42_qMul cr a ⟨s, cr.zero, cr.zero, cr.zero⟩ = spec15s42_qScale cr s a := by
   have h : (⟨s, cr.zero, cr.zero, cr.zero⟩ : spec15s42_Vec4 R) = spec15s42_qScale cr s (spec15s42_qOne cr) :=
-    spec15s42_Vec4_ext (cr.mul_one s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm
+    _root_.FieldLean.Core.UQuat.ext (cr.mul_one s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm (spec15s42_mul_zero cr s).symm
   rw [h, spec15s42_qMul_scale_right cr, spec15s42_qMul_one_right cr]
 
 /-- **Euler Four-Square Theorem** over any commutative ring `CR`:
@@ -1074,7 +977,7 @@ theorem spec15s42_euler_four_square (a b : spec15s42_Vec4 R) :
       _ = spec15s42_qScale cr (spec15s42_qNormSq cr b) ⟨spec15s42_qNormSq cr a, cr.zero, cr.zero, cr.zero⟩ := by
               rw [spec15s42_qMul_conj_self cr a]
       _ = ⟨cr.mul (spec15s42_qNormSq cr a) (spec15s42_qNormSq cr b), cr.zero, cr.zero, cr.zero⟩ :=
-              spec15s42_Vec4_ext (cr.mul_comm _ _) (spec15s42_mul_zero cr _) (spec15s42_mul_zero cr _) (spec15s42_mul_zero cr _)
+              _root_.FieldLean.Core.UQuat.ext (cr.mul_comm _ _) (spec15s42_mul_zero cr _) (spec15s42_mul_zero cr _) (spec15s42_mul_zero cr _)
   rw [spec15s42_qMul_conj_self cr] at h1
   exact congrArg spec15s42_Vec4.r0 h1
 
@@ -1089,8 +992,8 @@ theorem spec15s42_qNormSq_add (u v : spec15s42_Vec4 R) :
                                              (spec15s42_qMul cr v (spec15s42_qConj cr u))) := by
     rw [spec15s42_qConj_add cr, spec15s42_qMul_add_left cr, spec15s42_qMul_add_right cr, spec15s42_qMul_add_right cr]
     have hsw (p q s t : R) : cr.add (cr.add p q) (cr.add s t) = cr.add (cr.add p t) (cr.add q s) := by
-      rw [cr.add_comm s t, spec15s42_add4_swap cr p q t s]
-    exact spec15s42_Vec4_ext (hsw _ _ _ _) (hsw _ _ _ _) (hsw _ _ _ _) (hsw _ _ _ _)
+      rw [cr.add_comm s t, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr p q t s]
+    exact _root_.FieldLean.Core.UQuat.ext (hsw _ _ _ _) (hsw _ _ _ _) (hsw _ _ _ _) (hsw _ _ _ _)
   have hr := congrArg spec15s42_Vec4.r0 h1
   rw [spec15s42_qMul_conj_self cr] at hr
   change spec15s42_qNormSq cr (spec15s42_qAdd cr u v) =
@@ -1131,13 +1034,7 @@ end Quaternions
 
 /-! ### Section 3: 8D Octonions (`spec15s42_Oct`), Degen-Graves Eight-Square Theorem & Bott Collapse -/
 
-structure spec15s42_Oct (R : Type u) where
-  lo : spec15s42_Vec4 R
-  hi : spec15s42_Vec4 R
-
-theorem spec15s42_Oct_ext {R : Type u} {x y : spec15s42_Oct R}
-    (hlo : x.lo = y.lo) (hhi : x.hi = y.hi) : x = y := by
-  cases x; cases y; cases hlo; cases hhi; rfl
+abbrev spec15s42_Oct (R : Type u) : Type u := FieldLean.Core.UOct R
 
 section Octonions
 variable {R : Type u} (cr : m177_CommRingCore R)
@@ -1193,11 +1090,11 @@ theorem spec15s42_degen_graves_eight_square (x y : spec15s42_Oct R) :
                 (spec15s42_qNormSq cr (spec15s42_octMul cr x y).hi) =
          cr.mul (cr.add (spec15s42_qNormSq cr a) (spec15s42_qNormSq cr b))
                 (cr.add (spec15s42_qNormSq cr c) (spec15s42_qNormSq cr d))
-  rw [hlo, hhi, spec15s42_add4_swap cr, cr.neg_add_cancel, cr.add_zero]
+  rw [hlo, hhi, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr, cr.neg_add_cancel, cr.add_zero]
   rw [cr.right_distrib, cr.left_distrib, cr.left_distrib,
       cr.mul_comm (spec15s42_qNormSq cr d) (spec15s42_qNormSq cr b),
       cr.mul_comm (spec15s42_qNormSq cr d) (spec15s42_qNormSq cr a),
-      spec15s42_add4_swap cr,
+      _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr,
       cr.add_comm (cr.mul (spec15s42_qNormSq cr b) (spec15s42_qNormSq cr d)) (cr.mul (spec15s42_qNormSq cr b) (spec15s42_qNormSq cr c))]
 
 /-- **8-Channel Bott-Periodicity Clifford Admittance Collapse** (`L_{x*} ∘ L_x = ‖x‖² • I₈`):
@@ -1206,7 +1103,7 @@ theorem spec15s42_oct_left_alternative_collapse (x y : spec15s42_Oct R) :
     spec15s42_octMul cr (spec15s42_octConj cr x) (spec15s42_octMul cr x y) =
     spec15s42_octScale cr (spec15s42_octNormSq cr x) y := by
   let a := x.lo; let b := x.hi; let c := y.lo; let d := y.hi
-  apply spec15s42_Oct_ext
+  apply _root_.FieldLean.Core.UOct.ext
   · change spec15s42_qSub cr
              (spec15s42_qMul cr (spec15s42_qConj cr a)
                (spec15s42_qSub cr (spec15s42_qMul cr a c) (spec15s42_qMul cr (spec15s42_qConj cr d) b)))
@@ -1340,42 +1237,8 @@ def spec15s42_ord_to_commRing : m177_CommRingCore F where
   left_distrib := OrderedField.left_distrib
   right_distrib := OrderedField.right_distrib
 
-private theorem spec15s42_ord_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero :=
-  spec15s42_mul_zero (spec15s42_ord_to_commRing (F := F)) a
 
-private theorem spec15s42_ord_mul_ne_zero {a b : F}
-    (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
-    a * b ≠ OrderedField.zero := by
-  intro h0
-  have h1 : OrderedField.inv a * (a * b) = OrderedField.inv a * OrderedField.zero := congrArg _ h0
-  rw [← OrderedField.mul_assoc, OrderedField.inv_mul_cancel ha, OrderedField.one_mul,
-      spec15s42_ord_mul_zero] at h1
-  exact hb h1
 
-private theorem spec15s42_ord_inv_mul {a b : F}
-    (ha : a ≠ OrderedField.zero) (hb : b ≠ OrderedField.zero) :
-    OrderedField.inv (a * b) = OrderedField.inv a * OrderedField.inv b := by
-  have hab := spec15s42_ord_mul_ne_zero ha hb
-  have hm : (a * b) * (OrderedField.inv a * OrderedField.inv b) = OrderedField.one := by
-    calc
-      (a * b) * (OrderedField.inv a * OrderedField.inv b)
-          = (a * OrderedField.inv a) * (b * OrderedField.inv b) := by
-              rw [OrderedField.mul_assoc, ← OrderedField.mul_assoc b (OrderedField.inv a),
-                  OrderedField.mul_comm b (OrderedField.inv a),
-                  OrderedField.mul_assoc (OrderedField.inv a),
-                  ← OrderedField.mul_assoc a (OrderedField.inv a)]
-      _ = OrderedField.one * OrderedField.one := by
-            rw [OrderedField.mul_inv_cancel ha, OrderedField.mul_inv_cancel hb]
-      _ = OrderedField.one := OrderedField.one_mul _
-  calc
-    OrderedField.inv (a * b)
-        = OrderedField.inv (a * b) * OrderedField.one := (OrderedField.mul_one _).symm
-    _ = OrderedField.inv (a * b) * ((a * b) * (OrderedField.inv a * OrderedField.inv b)) := by rw [hm]
-    _ = (OrderedField.inv (a * b) * (a * b)) * (OrderedField.inv a * OrderedField.inv b) :=
-          (OrderedField.mul_assoc _ _ _).symm
-    _ = OrderedField.one * (OrderedField.inv a * OrderedField.inv b) := by
-          rw [OrderedField.inv_mul_cancel hab]
-    _ = OrderedField.inv a * OrderedField.inv b := OrderedField.one_mul _
 
 private theorem spec15s42_sq_add (a b : F) :
     (a + b) * (a + b) = (a * a + (a * b + a * b)) + b * b := by
@@ -1403,11 +1266,11 @@ theorem spec15s42_weil_power_loss_identity (R0 RL : F)
     ((RL - R0) / (R0 + RL)) * ((RL - R0) / (R0 + RL)) := by
   let cr := spec15s42_ord_to_commRing (F := F)
   let nc := spec15s42_natCast cr
-  have hs2 : (R0 + RL) * (R0 + RL) ≠ OrderedField.zero := spec15s42_ord_mul_ne_zero hs hs
+  have hs2 : (R0 + RL) * (R0 + RL) ≠ OrderedField.zero := _root_.AxiomaticCircuits.t18_of_mul_ne_zero hs hs
   have hrhs_eq :
       ((RL - R0) / (R0 + RL)) * ((RL - R0) / (R0 + RL)) =
       ((RL - R0) * (RL - R0)) * OrderedField.inv ((R0 + RL) * (R0 + RL)) := by
-    rw [OrderedField.div_def, spec15s42_ord_inv_mul hs hs]
+    rw [OrderedField.div_def, _root_.AxiomaticCircuits.shared_483_of_inv_mul_inv hs hs]
     rw [OrderedField.mul_assoc,
         ← OrderedField.mul_assoc (OrderedField.inv (R0 + RL)) (RL - R0),
         OrderedField.mul_comm (OrderedField.inv (R0 + RL)) (RL - R0),
@@ -1469,51 +1332,21 @@ private theorem spec15s42_natCast_mul_ord (m n : Nat) :
       rw [cr.left_distrib, cr.mul_one, spec15s42_natCast_add cr (m * k) m]
       exact congrArg (fun t => cr.add t (spec15s42_natCast cr m)) ih
 
-private theorem spec15s42_zero_le_one_ord : (OrderedField.zero : F) ≤ OrderedField.one := by
-  cases OrderedField.le_total (OrderedField.zero : F) OrderedField.one with
-  | inl h => exact h
-  | inr h =>
-      have h1 : (OrderedField.zero : F) ≤ -OrderedField.one := by
-        have := OrderedField.add_le_add_left h (-OrderedField.one)
-        rw [OrderedField.neg_add_cancel, OrderedField.add_zero] at this
-        exact this
-      have hsq : (OrderedField.zero : F) ≤ (-OrderedField.one) * (-OrderedField.one) :=
-        OrderedField.mul_nonneg h1 h1
-      have heq : (-OrderedField.one) * (-OrderedField.one) = (OrderedField.one : F) := by
-        have hm := spec15s42_neg_mul_neg (spec15s42_ord_to_commRing (F := F)) OrderedField.one OrderedField.one
-        change (-OrderedField.one) * (-OrderedField.one) = OrderedField.one * OrderedField.one at hm
-        rw [hm, OrderedField.one_mul]
-      rw [heq] at hsq
-      exact hsq
 
-private theorem spec15s42_add_nonneg_ord {a b : F}
-    (ha : OrderedField.zero ≤ a) (hb : OrderedField.zero ≤ b) :
-    OrderedField.zero ≤ a + b := by
-  have h1 : OrderedField.zero + a ≤ b + a := by
-    rw [OrderedField.add_comm OrderedField.zero a, OrderedField.add_comm b a]
-    exact OrderedField.add_le_add_left hb a
-  rw [OrderedField.zero_add] at h1
-  rw [OrderedField.add_comm]
-  exact _root_.AxiomaticCircuits.hyst_le_trans ha h1
 
 private theorem spec15s42_zero_le_nc (n : Nat) :
     (OrderedField.zero : F) ≤ spec15s42_natCast (spec15s42_ord_to_commRing (F := F)) n := by
   induction n with
   | zero => exact _root_.AxiomaticCircuits.le_refl _
-  | succ k ih => exact spec15s42_add_nonneg_ord ih (spec15s42_zero_le_one_ord (F := F))
+  | succ k ih => exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg ih (_root_.AxiomaticCircuits.OrderedField.zero_le_one (F := F))
 
-private theorem spec15s42_zero_lt_one_ord : (OrderedField.zero : F) < OrderedField.one := by
-  apply (OrderedField.lt_iff_le_not_le _ _).mpr
-  refine ⟨spec15s42_zero_le_one_ord (F := F), ?_⟩
-  intro h10
-  exact OrderedField.zero_ne_one (_root_.AxiomaticCircuits.hyst_le_antisymm (spec15s42_zero_le_one_ord (F := F)) h10)
 
 private theorem spec15s42_zero_lt_nc_succ (n : Nat) :
     (OrderedField.zero : F) < spec15s42_natCast (spec15s42_ord_to_commRing (F := F)) (n + 1) := by
-  have h01 := (OrderedField.lt_iff_le_not_le _ _).mp (spec15s42_zero_lt_one_ord (F := F))
+  have h01 := (OrderedField.lt_iff_le_not_le _ _).mp (_root_.AxiomaticCircuits.OrderedField.zero_lt_one (F := F))
   have hk := spec15s42_zero_le_nc (F := F) n
   apply (OrderedField.lt_iff_le_not_le _ _).mpr
-  refine ⟨spec15s42_add_nonneg_ord hk h01.1, ?_⟩
+  refine ⟨_root_.AxiomaticCircuits.shared_95_of_add_nonneg hk h01.1, ?_⟩
   intro hle
   have h1le : (OrderedField.one : F) ≤ spec15s42_natCast (spec15s42_ord_to_commRing (F := F)) n + OrderedField.one := by
     have := OrderedField.add_le_add_left hk OrderedField.one
@@ -1521,40 +1354,6 @@ private theorem spec15s42_zero_lt_nc_succ (n : Nat) :
     exact this
   exact h01.2 (_root_.AxiomaticCircuits.hyst_le_trans h1le hle)
 
-private theorem spec15s42_inv_pos {a : F} (ha : OrderedField.zero < a) :
-    OrderedField.zero < OrderedField.inv a := by
-  have hlt := (OrderedField.lt_iff_le_not_le _ _).mp ha
-  have hne : a ≠ OrderedField.zero := fun heq => hlt.2 (heq ▸ _root_.AxiomaticCircuits.le_refl a)
-  have h01 := (OrderedField.lt_iff_le_not_le _ _).mp (spec15s42_zero_lt_one_ord (F := F))
-  have hnn : OrderedField.zero ≤ OrderedField.inv a := by
-    cases OrderedField.le_total (OrderedField.zero : F) (OrderedField.inv a) with
-    | inl h => exact h
-    | inr h =>
-        have hni : OrderedField.zero ≤ -OrderedField.inv a := by
-          have := OrderedField.add_le_add_left h (-OrderedField.inv a)
-          rw [OrderedField.neg_add_cancel, OrderedField.add_zero] at this
-          exact this
-        have hp : OrderedField.zero ≤ a * (-OrderedField.inv a) := OrderedField.mul_nonneg hlt.1 hni
-        have hm : a * (-OrderedField.inv a) = -OrderedField.one := by
-          have := spec15s42_mul_neg (spec15s42_ord_to_commRing (F := F)) a (OrderedField.inv a)
-          change a * (-OrderedField.inv a) = -(a * OrderedField.inv a) at this
-          rw [this, OrderedField.mul_inv_cancel hne]
-        rw [hm] at hp
-        have h10 : (OrderedField.one : F) ≤ OrderedField.zero := by
-          have := OrderedField.add_le_add_left hp OrderedField.one
-          rw [OrderedField.add_zero, OrderedField.add_neg_cancel] at this
-          exact this
-        exact False.elim (h01.2 h10)
-  apply (OrderedField.lt_iff_le_not_le _ _).mpr
-  refine ⟨hnn, ?_⟩
-  intro hle
-  have hz : OrderedField.inv a = OrderedField.zero := _root_.AxiomaticCircuits.hyst_le_antisymm hle hnn
-  have h10 : (OrderedField.one : F) = OrderedField.zero := by
-    calc
-      OrderedField.one = a * OrderedField.inv a := (OrderedField.mul_inv_cancel hne).symm
-      _ = a * OrderedField.zero := congrArg (fun t => a * t) hz
-      _ = OrderedField.zero := spec15s42_ord_mul_zero a
-  exact OrderedField.zero_ne_one h10.symm
 
 /-- **Exact `+5%` COTS Load Tolerance Loss (`1 / 1681`)**:
     At `R_L = (21/20) * R0` (`R0 ≠ 0`), `((R_L - R0)/(R0 + R_L))² = 1 / 1681` (`41² = 1681`). -/
@@ -1608,18 +1407,18 @@ theorem spec15s42_weil_power_loss_5pct (R0 : F) (hR0 : R0 ≠ OrderedField.zero)
             have hs : nc 20 + nc 21 = nc 41 := (spec15s42_natCast_add cr 20 21).symm
             rw [hs]
   have hs_ne : R0 * OrderedField.inv (nc 20) ≠ OrderedField.zero :=
-    spec15s42_ord_mul_ne_zero hR0 (by
+    _root_.AxiomaticCircuits.t18_of_mul_ne_zero hR0 (by
       intro hz
       have h1 := OrderedField.mul_inv_cancel h20
-      rw [hz, spec15s42_ord_mul_zero] at h1
+      rw [hz, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z] at h1
       exact OrderedField.zero_ne_one h1)
   have hratio : ((nc 21 / nc 20) * R0 - R0) / (R0 + (nc 21 / nc 20) * R0) = OrderedField.inv (nc 41) := by
-    rw [hnum, hden, OrderedField.div_def, spec15s42_ord_inv_mul h41 hs_ne,
+    rw [hnum, hden, OrderedField.div_def, _root_.AxiomaticCircuits.shared_483_of_inv_mul_inv h41 hs_ne,
         OrderedField.mul_comm (OrderedField.inv (nc 41)),
         ← OrderedField.mul_assoc, OrderedField.mul_inv_cancel hs_ne, OrderedField.one_mul]
   change (((nc 21 / nc 20) * R0 - R0) / (R0 + (nc 21 / nc 20) * R0)) *
          (((nc 21 / nc 20) * R0 - R0) / (R0 + (nc 21 / nc 20) * R0)) = OrderedField.one / nc 1681
-  rw [hratio, OrderedField.div_def, OrderedField.one_mul, ← spec15s42_ord_inv_mul h41 h41,
+  rw [hratio, OrderedField.div_def, OrderedField.one_mul, ← _root_.AxiomaticCircuits.shared_483_of_inv_mul_inv h41 h41,
       spec15s42_natCast_mul_ord (F := F) 41 41]
 
 /-- **Strict `1/1681 < 1/1600` Shielding Bound** over any standalone `[OrderedField F]`. -/
@@ -1631,8 +1430,8 @@ theorem spec15s42_weil_power_loss_5pct_lt_1600 :
   let nc := spec15s42_natCast cr
   have h1600_pos := spec15s42_zero_lt_nc_succ (F := F) 1599
   have h1681_pos := spec15s42_zero_lt_nc_succ (F := F) 1680
-  have hinv1600_pos := spec15s42_inv_pos h1600_pos
-  have hinv1681_pos := spec15s42_inv_pos h1681_pos
+  have hinv1600_pos := _root_.AxiomaticCircuits.shared_995_f_inv_pos h1600_pos
+  have hinv1681_pos := _root_.AxiomaticCircuits.shared_995_f_inv_pos h1681_pos
   have h1600_ne : nc 1600 ≠ OrderedField.zero :=
     fun heq => ((OrderedField.lt_iff_le_not_le _ _).mp h1600_pos).2 (heq ▸ _root_.AxiomaticCircuits.le_refl _)
   have h1681_ne : nc 1681 ≠ OrderedField.zero :=
@@ -1717,11 +1516,11 @@ theorem spec15s42_gf5_allOnes_mixer_inverse (y : spec15s42_Oct GF5) :
   rw [spec15s42_allOnes_left_alternative spec15s42_gf5CommRing y]
   change spec15s42_octScale spec15s42_gf5CommRing .z2
            (spec15s42_octScale spec15s42_gf5CommRing .z3 y) = y
-  apply spec15s42_Oct_ext <;>
+  apply _root_.FieldLean.Core.UOct.ext <;>
     (dsimp only [spec15s42_octScale];
      rw [spec15s42_qScale_mul spec15s42_gf5CommRing];
      change spec15s42_qScale spec15s42_gf5CommRing .z1 _ = _;
-     exact spec15s42_Vec4_ext (spec15s42_gf5CommRing.one_mul _) (spec15s42_gf5CommRing.one_mul _)
+     exact _root_.FieldLean.Core.UQuat.ext (spec15s42_gf5CommRing.one_mul _) (spec15s42_gf5CommRing.one_mul _)
                               (spec15s42_gf5CommRing.one_mul _) (spec15s42_gf5CommRing.one_mul _))
 
 /-! ### Axiom Audit -/
@@ -1763,63 +1562,13 @@ def spec15s43_csub (x y : ComplexExt F) : ComplexExt F :=
 private def spec15s43_cmul (x y : ComplexExt F) : ComplexExt F :=
   ⟨x.re * y.re - x.im * y.im, x.re * y.im + x.im * y.re⟩
 
-private theorem spec15s43_sub_self (a : F) : a - a = OrderedField.zero := by
-  rw [OrderedField.sub_def, OrderedField.add_neg_cancel]
 
-private theorem spec15s43_add_sub_cancel_right (a b : F) : (a + b) - b = a := by
-  calc
-    (a + b) - b = (a + b) + (-b) := OrderedField.sub_def _ _
-    _ = a + (b + (-b)) := OrderedField.add_assoc a b (-b)
-    _ = a + OrderedField.zero := by rw [OrderedField.add_neg_cancel]
-    _ = a := OrderedField.add_zero a
 
-private theorem spec15s43_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
-  have h1 : c + a < c + b := OrderedField.add_lt_add_left h c
-  rw [OrderedField.add_comm c a, OrderedField.add_comm c b] at h1
-  exact h1
 
-private theorem spec15s43_sub_pos_of_lt {a b : F} (h : a < b) :
-    OrderedField.zero < b - a := by
-  have h1 : a + (-a) < b + (-a) := spec15s43_add_lt_add_right h (-a)
-  rw [OrderedField.add_neg_cancel, ← OrderedField.sub_def] at h1
-  exact h1
 
-private theorem spec15s43_lt_of_sub_pos {a b : F} (h : OrderedField.zero < b - a) : a < b := by
-  have h1 : OrderedField.zero + a < (b - a) + a := spec15s43_add_lt_add_right h a
-  rw [OrderedField.zero_add, OrderedField.sub_def, OrderedField.add_assoc,
-      OrderedField.neg_add_cancel, OrderedField.add_zero] at h1
-  exact h1
 
-private theorem spec15s43_sub_nonneg_of_le {a b : F} (h : a ≤ b) :
-    OrderedField.zero ≤ b - a := by
-  cases (OrderedField.le_def a b).mp h with
-  | inl hlt =>
-    exact (OrderedField.le_def _ _).mpr (Or.inl (spec15s43_sub_pos_of_lt hlt))
-  | inr heq =>
-    subst heq
-    exact (OrderedField.le_def _ _).mpr (Or.inr (spec15s43_sub_self a).symm)
 
-private theorem spec15s43_le_of_sub_nonneg {a b : F} (h : OrderedField.zero ≤ b - a) : a ≤ b := by
-  cases (OrderedField.le_def OrderedField.zero (b - a)).mp h with
-  | inl hlt =>
-    exact (OrderedField.le_def _ _).mpr (Or.inl (spec15s43_lt_of_sub_pos hlt))
-  | inr heq =>
-    have hsum : OrderedField.zero + a = (b - a) + a := congrArg (fun t => t + a) heq
-    rw [OrderedField.zero_add, OrderedField.sub_def, OrderedField.add_assoc,
-        OrderedField.neg_add_cancel, OrderedField.add_zero] at hsum
-    exact (OrderedField.le_def _ _).mpr (Or.inr hsum)
 
-private theorem spec15s43_le_trans {a b c : F} (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
-  cases (OrderedField.le_def a b).mp hab with
-  | inl h1 =>
-    cases (OrderedField.le_def b c).mp hbc with
-    | inl h2 => exact (OrderedField.le_def _ _).mpr (Or.inl (OrderedField.lt_trans h1 h2))
-    | inr h2 =>
-      subst h2
-      exact (OrderedField.le_def _ _).mpr (Or.inl h1)
-  | inr h1 =>
-    subst h1
-    exact hbc
 
 /-- Subtracting any `ComplexExt F` element from itself yields exact zero `⟨0, 0⟩`. -/
 theorem spec15s43_csub_self (z : ComplexExt F) :
@@ -1827,7 +1576,7 @@ theorem spec15s43_csub_self (z : ComplexExt F) :
   cases z with
   | mk re im =>
     change ComplexExt.mk (re - re) (im - im) = ComplexExt.mk OrderedField.zero OrderedField.zero
-    rw [spec15s43_sub_self re, spec15s43_sub_self im]
+    rw [_root_.AxiomaticCircuits.shared_974_b10s10_of_sub_self re, _root_.AxiomaticCircuits.shared_974_b10s10_of_sub_self im]
 
 end FieldHelpers
 
@@ -2287,7 +2036,7 @@ theorem spec15s43_ocv_closure_sufficient
     (h_hold  : skew ≤ t_data_ff) :
     OrderedField.zero ≤ spec15s43_setupSlack t_clk t_data_ss skew ∧
     OrderedField.zero ≤ spec15s43_holdSlack t_data_ff skew := by
-  exact ⟨spec15s43_sub_nonneg_of_le h_setup, spec15s43_sub_nonneg_of_le h_hold⟩
+  exact ⟨_root_.AxiomaticCircuits.shared_316_of_sub_nonneg_of_le h_setup, _root_.AxiomaticCircuits.shared_316_of_sub_nonneg_of_le h_hold⟩
 
 /-- Theorem 8: Exact equivalence (`iff`) characterizing simultaneous SS setup and FF hold closure. -/
 theorem spec15s43_ocv_closure_iff
@@ -2297,9 +2046,9 @@ theorem spec15s43_ocv_closure_iff
     (skew ≤ t_clk - t_data_ss ∧ skew ≤ t_data_ff) := by
   constructor
   · intro ⟨hs, hh⟩
-    exact ⟨spec15s43_le_of_sub_nonneg hs, spec15s43_le_of_sub_nonneg hh⟩
+    exact ⟨_root_.AxiomaticCircuits.shared_967_of_le_of_sub_nonneg hs, _root_.AxiomaticCircuits.shared_967_of_le_of_sub_nonneg hh⟩
   · intro ⟨hs, hh⟩
-    exact ⟨spec15s43_sub_nonneg_of_le hs, spec15s43_sub_nonneg_of_le hh⟩
+    exact ⟨_root_.AxiomaticCircuits.shared_316_of_sub_nonneg_of_le hs, _root_.AxiomaticCircuits.shared_316_of_sub_nonneg_of_le hh⟩
 
 /-- Theorem 9: Strict positive setup and hold slack whenever `skew` lies strictly below the
     tighter bound (`t_data_ff < t_clk - t_data_ss`, as in `500 MHz` `280 ps < 850 ps`). -/
@@ -2311,7 +2060,7 @@ theorem spec15s43_ocv_strict_margin_pos
     OrderedField.zero < spec15s43_holdSlack t_data_ff skew := by
   have h_skew_lt_setup : skew < t_clk - t_data_ss :=
     OrderedField.lt_trans h_skew_lt_hold h_hold_tight
-  exact ⟨spec15s43_sub_pos_of_lt h_skew_lt_setup, spec15s43_sub_pos_of_lt h_skew_lt_hold⟩
+  exact ⟨_root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt h_skew_lt_setup, _root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt h_skew_lt_hold⟩
 
 /-- Theorem 10: Hold slack strictly lower-bounds setup slack whenever `t_data_ff ≤ T_clk - t_data_ss`,
     certifying that the `500 MHz` FF hold margin governs the simultaneous OCV signoff window. -/
@@ -2319,7 +2068,7 @@ theorem spec15s43_hold_slack_le_setup_slack
     (t_clk t_data_ss t_data_ff skew : F)
     (h_order : t_data_ff ≤ t_clk - t_data_ss) :
     spec15s43_holdSlack t_data_ff skew ≤ spec15s43_setupSlack t_clk t_data_ss skew := by
-  apply spec15s43_le_of_sub_nonneg
+  apply _root_.AxiomaticCircuits.shared_967_of_le_of_sub_nonneg
   have heq : spec15s43_setupSlack t_clk t_data_ss skew - spec15s43_holdSlack t_data_ff skew =
       (t_clk - t_data_ss) - t_data_ff := by
     change ((t_clk - t_data_ss) - skew) - (t_data_ff - skew) = (t_clk - t_data_ss) - t_data_ff
@@ -2377,7 +2126,7 @@ theorem spec15s43_hold_slack_le_setup_slack
       _ = (t_clk - t_data_ss) + (-t_data_ff) := by rw [OrderedField.zero_add]
       _ = (t_clk - t_data_ss) - t_data_ff := (OrderedField.sub_def _ _).symm
   rw [heq]
-  exact spec15s43_sub_nonneg_of_le h_order
+  exact _root_.AxiomaticCircuits.shared_316_of_sub_nonneg_of_le h_order
 
 end OCVSignoff
 
@@ -2400,35 +2149,21 @@ variable {R : Type u}
 
 /-! #### Private Ring Helpers -/
 
-private theorem spec15s44_add_left_comm (cr : m177_CommRingCore R) (a b c : R) :
-    cr.add a (cr.add b c) = cr.add b (cr.add a c) := by
-  calc
-    cr.add a (cr.add b c) = cr.add (cr.add a b) c := (cr.add_assoc a b c).symm
-    _ = cr.add (cr.add b a) c := by rw [cr.add_comm a b]
-    _ = cr.add b (cr.add a c) := cr.add_assoc b a c
 
-private theorem spec15s44_add2_swap (cr : m177_CommRingCore R) (a1 b1 a2 b2 : R) :
-    cr.add (cr.add a1 b1) (cr.add a2 b2) = cr.add (cr.add a1 a2) (cr.add b1 b2) := by
-  rw [cr.add_assoc a1 b1 (cr.add a2 b2),
-      spec15s44_add_left_comm cr b1 a2 b2,
-      ← cr.add_assoc a1 a2 (cr.add b1 b2)]
 
 private abbrev spec15s44_add_left_cancel (cr : m177_CommRingCore R) (_a _b _c : R)
-    (h : cr.add _a _b = cr.add _a _c) : _b = _c := spec15_cr_add_left_cancel cr h
+    (h : cr.add _a _b = cr.add _a _c) : _b = _c := _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel cr h
 private abbrev spec15s44_neg_add (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := spec15_cr_neg_add cr a b
+    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr a b
 private abbrev spec15s44_neg_zero (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero := spec15_cr_neg_zero cr
+    cr.neg cr.zero = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr
 private abbrev spec15s44_mul_zero (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := spec15_cr_mul_zero cr a
+    cr.mul a cr.zero = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr a
 private abbrev spec15s44_mul_neg (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := spec15_cr_mul_neg cr a b
+    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr a b
 private abbrev spec15s44_sub_self (cr : m177_CommRingCore R) (a : R) :
-    cr.sub a a = cr.zero := spec15_cr_sub_self cr a
+    cr.sub a a = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr a
 
-private theorem spec15s44_sub_add_sub (cr : m177_CommRingCore R) (a b c d : R) :
-    cr.sub (cr.add a b) (cr.add c d) = cr.add (cr.sub a c) (cr.sub b d) := by
-  rw [cr.sub_def, cr.sub_def, cr.sub_def, spec15s44_neg_add, spec15s44_add2_swap]
 
 /-! #### Section 1: Recursive Prouhet-Thue-Morse Evaluators over ANY `m177_CommRingCore R` -/
 
@@ -2464,7 +2199,7 @@ private theorem spec15s44_ptm_add (cr : m177_CommRingCore R) (n : Nat) (f g : R 
   | zero => rfl
   | succ k ih =>
     unfold spec15s44_ptmEval
-    rw [ih a, ih (cr.add a (spec15s44_nat cr (Nat.pow 2 k))), spec15s44_sub_add_sub]
+    rw [ih a, ih (cr.add a (spec15s44_nat cr (Nat.pow 2 k))), _root_.AxiomaticCircuits.shared_53_sub_add_sub]
 
 private theorem spec15s44_ptm_const_mul (cr : m177_CommRingCore R) (n : Nat) (c : R) (f : R → R) (a : R) :
     spec15s44_ptmEval cr n (fun z => cr.mul c (f z)) a = cr.mul c (spec15s44_ptmEval cr n f a) := by
@@ -2548,7 +2283,7 @@ private theorem spec15s44_ptm2_z2 (cr : m177_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 2 (fun z => cr.mul z z) a = spec15s44_nat cr 4 := by
   change cr.sub (spec15s44_ptmEval cr 1 (fun z => cr.mul z z) a)
                 (spec15s44_ptmEval cr 1 (fun z => cr.mul z z) (cr.add a (spec15s44_nat cr 2))) = _
-  rw [spec15s44_ptm1_z2, spec15s44_ptm1_z2, spec15s44_sub_add_sub, spec15s44_sub_self, cr.add_zero]
+  rw [spec15s44_ptm1_z2, spec15s44_ptm1_z2, _root_.AxiomaticCircuits.shared_53_sub_add_sub, spec15s44_sub_self, cr.add_zero]
   rw [cr.left_distrib, cr.sub_def, spec15s44_neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
   have hneg_neg : ∀ x : R, cr.neg (cr.neg x) = x := by
     intro x; apply spec15s44_add_left_cancel cr (cr.neg x); rw [cr.add_neg_cancel, cr.neg_add_cancel]
@@ -2574,7 +2309,7 @@ private theorem spec15s44_ptm3_const (cr : m177_CommRingCore R) (c a : R) :
   spec15s44_ptm_eval_const_zero cr 2 (fun _ => c) cr.zero (spec15s44_ptm2_const cr c) a
 
 private abbrev spec15s44_neg_neg (cr : m177_CommRingCore R) (x : R) :
-    cr.neg (cr.neg x) = x := spec15_cr_neg_neg cr x
+    cr.neg (cr.neg x) = x := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr x
 
 private theorem spec15s44_ptm_neg (cr : m177_CommRingCore R) (n : Nat) (f : R → R) (a : R) :
     spec15s44_ptmEval cr n (fun z => cr.neg (f z)) a = cr.neg (spec15s44_ptmEval cr n f a) := by
@@ -2708,7 +2443,7 @@ private theorem spec15s44_ptm3_z3_eq_neg48 (cr : m177_CommRingCore R) (a : R) :
       cr.sub (cr.sub (cr.add u1 u2) (cr.add v1 v2)) (cr.sub (cr.add w1 w2) (cr.add y1 y2)) =
       cr.add (cr.sub (cr.sub u1 v1) (cr.sub w1 y1)) (cr.sub (cr.sub u2 v2) (cr.sub w2 y2)) := by
     intro u1 v1 w1 y1 u2 v2 w2 y2
-    rw [spec15s44_sub_add_sub, spec15s44_sub_add_sub, spec15s44_sub_add_sub]
+    rw [_root_.AxiomaticCircuits.shared_53_sub_add_sub, _root_.AxiomaticCircuits.shared_53_sub_add_sub, _root_.AxiomaticCircuits.shared_53_sub_add_sub]
   have hdiff_mul : ∀ c u v w y : R,
       cr.sub (cr.sub (cr.mul c u) (cr.mul c v)) (cr.sub (cr.mul c w) (cr.mul c y)) =
       cr.mul c (cr.sub (cr.sub u v) (cr.sub w y)) := by
@@ -2878,41 +2613,63 @@ def spec15s44_st_dz (cr : m177_CommRingCore R) : spec15s44_HaahState R :=
 /-- Theorem 6: `Bool` (`𝔽_2`) Haah single-corner and rigid X/Y/Z-axis dipole BIST completeness. -/
 theorem spec15s44_haah_f2_single_and_axis_dipole_bist :
     spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_valid spec15s44_f2_cr) = (false, false) ∧
-    spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_a000 spec15s44_f2_cr) ≠ (false, false) ∧
-    spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_b111 spec15s44_f2_cr) ≠ (false, false) ∧
-    spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dx spec15s44_f2_cr) ≠ (false, false) ∧
-    spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dy spec15s44_f2_cr) ≠ (false, false) ∧
-    spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dz spec15s44_f2_cr) ≠ (false, false) :=
-  ⟨rfl, fun h => Bool.noConfusion (congrArg Prod.fst h),
-        fun h => Bool.noConfusion (congrArg Prod.snd h),
-        fun h => Bool.noConfusion (congrArg Prod.snd h),
-        fun h => Bool.noConfusion (congrArg Prod.snd h),
-        fun h => Bool.noConfusion (congrArg Prod.snd h)⟩
+    (∀ i : Fin 5,
+      spec15s44_haah_syndrome spec15s44_f2_cr
+        (match i.val with
+         | 0 => spec15s44_st_a000 spec15s44_f2_cr
+         | 1 => spec15s44_st_b111 spec15s44_f2_cr
+         | 2 => spec15s44_st_dx spec15s44_f2_cr
+         | 3 => spec15s44_st_dy spec15s44_f2_cr
+         | _ => spec15s44_st_dz spec15s44_f2_cr) ≠ (false, false)) := by
+  refine ⟨rfl, fun ⟨i, hi⟩ => ?_⟩
+  match i with
+  | 0 => exact fun h => Bool.noConfusion (congrArg Prod.fst h)
+  | 1 => exact fun h => Bool.noConfusion (congrArg Prod.snd h)
+  | 2 => exact fun h => Bool.noConfusion (congrArg Prod.snd h)
+  | 3 => exact fun h => Bool.noConfusion (congrArg Prod.snd h)
+  | 4 => exact fun h => Bool.noConfusion (congrArg Prod.snd h)
+  | n + 5 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 /-- Theorem 7: `GF(5)` Haah single-corner and rigid X/Y/Z-axis dipole BIST completeness. -/
 theorem spec15s44_haah_gf5_single_and_axis_dipole_bist :
     spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_valid spec15s44_gf5_cr) = (GF5.z0, GF5.z0) ∧
-    spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_a000 spec15s44_gf5_cr) = (GF5.z1, GF5.z0) ∧
-    spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_b111 spec15s44_gf5_cr) = (GF5.z0, GF5.z1) ∧
-    spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dx spec15s44_gf5_cr) = (GF5.z2, GF5.z4) ∧
-    spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dy spec15s44_gf5_cr) = (GF5.z2, GF5.z4) ∧
-    spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dz spec15s44_gf5_cr) = (GF5.z2, GF5.z4) :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    (∀ i : Fin 5,
+      match i.val with
+      | 0 => spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_a000 spec15s44_gf5_cr) = (GF5.z1, GF5.z0)
+      | 1 => spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_b111 spec15s44_gf5_cr) = (GF5.z0, GF5.z1)
+      | 2 => spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dx spec15s44_gf5_cr) = (GF5.z2, GF5.z4)
+      | 3 => spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dy spec15s44_gf5_cr) = (GF5.z2, GF5.z4)
+      | _ => spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dz spec15s44_gf5_cr) = (GF5.z2, GF5.z4)) := by
+  refine ⟨rfl, fun ⟨i, hi⟩ => ?_⟩
+  match i with
+  | 0 => rfl
+  | 1 => rfl
+  | 2 => rfl
+  | 3 => rfl
+  | 4 => rfl
+  | n + 5 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 /-- Theorem 8: Combined `Spec 15` Haah dual-field (`GF(5) × Bool`) BIST completeness certificate. -/
 theorem spec15s44_haah_dual_field_completeness :
     (spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_valid spec15s44_f2_cr) = (false, false) ∧
      spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_valid spec15s44_gf5_cr) = (GF5.z0, GF5.z0)) ∧
-    (spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dx spec15s44_f2_cr) ≠ (false, false) ∧
-     spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dx spec15s44_gf5_cr) ≠ (GF5.z0, GF5.z0)) ∧
-    (spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dy spec15s44_f2_cr) ≠ (false, false) ∧
-     spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dy spec15s44_gf5_cr) ≠ (GF5.z0, GF5.z0)) ∧
-    (spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dz spec15s44_f2_cr) ≠ (false, false) ∧
-     spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dz spec15s44_gf5_cr) ≠ (GF5.z0, GF5.z0)) :=
-  ⟨⟨rfl, rfl⟩,
-   ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩,
-   ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩,
-   ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩⟩
+    (∀ i : Fin 3,
+      let st2 := match i.val with
+        | 0 => spec15s44_st_dx spec15s44_f2_cr
+        | 1 => spec15s44_st_dy spec15s44_f2_cr
+        | _ => spec15s44_st_dz spec15s44_f2_cr
+      let st5 := match i.val with
+        | 0 => spec15s44_st_dx spec15s44_gf5_cr
+        | 1 => spec15s44_st_dy spec15s44_gf5_cr
+        | _ => spec15s44_st_dz spec15s44_gf5_cr
+      spec15s44_haah_syndrome spec15s44_f2_cr st2 ≠ (false, false) ∧
+      spec15s44_haah_syndrome spec15s44_gf5_cr st5 ≠ (GF5.z0, GF5.z0)) := by
+  refine ⟨⟨rfl, rfl⟩, fun ⟨i, hi⟩ => ?_⟩
+  match i with
+  | 0 => exact ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩
+  | 1 => exact ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩
+  | 2 => exact ⟨fun h => Bool.noConfusion (congrArg Prod.snd h), fun h => GF5.noConfusion (congrArg Prod.fst h)⟩
+  | n + 3 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 /-- 3-component directional stabilizer syndrome resolving `dx`, `dy`, and `dz` axis dipoles
     independently (unlike the symmetric 2-component `(sa, sb)` syndrome which maps all three
@@ -2958,70 +2715,15 @@ section Suite_Spec15_S45
 
 /-! ## Spec 15 Slice S45 Core Helpers (zero-axiom, Init-only) -/
 
-private theorem spec15s45_of_add_left_cancel {F : Type u} [OF : OrderedField F] {a b c : F}
-    (h : a + b = a + c) : b = c := by
-  calc
-    b = OF.zero + b := (OF.zero_add b).symm
-    _ = ((-a) + a) + b := by rw [OF.neg_add_cancel a]
-    _ = (-a) + (a + b) := OF.add_assoc (-a) a b
-    _ = (-a) + (a + c) := by rw [h]
-    _ = ((-a) + a) + c := (OF.add_assoc (-a) a c).symm
-    _ = OF.zero + c := by rw [OF.neg_add_cancel a]
-    _ = c := OF.zero_add c
 
-private theorem spec15s45_of_mul_zero {F : Type u} [OF : OrderedField F] (a : F) :
-    a * OF.zero = OF.zero := by
-  have h : a * OF.zero + a * OF.zero = a * OF.zero + OF.zero := by
-    calc
-      a * OF.zero + a * OF.zero = a * (OF.zero + OF.zero) := (OF.left_distrib a OF.zero OF.zero).symm
-      _ = a * OF.zero := by rw [OF.add_zero OF.zero]
-      _ = a * OF.zero + OF.zero := (OF.add_zero (a * OF.zero)).symm
-  exact spec15s45_of_add_left_cancel h
 
-private theorem spec15s45_of_zero_mul {F : Type u} [OF : OrderedField F] (a : F) :
-    OF.zero * a = OF.zero := by
-  rw [OF.mul_comm OF.zero a]
-  exact spec15s45_of_mul_zero a
 
-private theorem spec15s45_of_neg_unique {F : Type u} [OF : OrderedField F] {a b : F}
-    (h : a + b = OF.zero) : b = -a := by
-  apply spec15s45_of_add_left_cancel (a := a)
-  rw [h, OF.add_neg_cancel a]
 
-private theorem spec15s45_of_neg_zero {F : Type u} [OF : OrderedField F] :
-    -OF.zero = OF.zero :=
-  (spec15s45_of_neg_unique (OF.add_zero OF.zero)).symm
 
-private theorem spec15s45_of_mul_neg {F : Type u} [OF : OrderedField F] (a b : F) :
-    a * (-b) = -(a * b) := by
-  apply spec15s45_of_neg_unique
-  calc
-    a * b + a * (-b) = a * (b + (-b)) := (OF.left_distrib a b (-b)).symm
-    _ = a * OF.zero := by rw [OF.add_neg_cancel b]
-    _ = OF.zero := spec15s45_of_mul_zero a
 
-private theorem spec15s45_of_neg_neg {F : Type u} [OF : OrderedField F] (a : F) :
-    -(-a) = a :=
-  (spec15s45_of_neg_unique (OF.neg_add_cancel a)).symm
 
-private theorem spec15s45_of_add_nonneg {F : Type u} [OF : OrderedField F] {a b : F}
-    (ha : OF.zero ≤ a) (hb : OF.zero ≤ b) : OF.zero ≤ a + b := by
-  have h1 := OF.add_le_add_left hb a
-  rw [OF.add_zero a] at h1
-  exact _root_.AxiomaticCircuits.hyst_le_trans ha h1
 
-private theorem spec15s45_of_sub_nonneg_of_le {F : Type u} [OF : OrderedField F] {a b : F}
-    (h : a ≤ b) : OF.zero ≤ b - a := by
-  have h1 := OF.add_le_add_left h (-a)
-  rw [OF.neg_add_cancel a, OF.add_comm (-a) b, ← OF.sub_def] at h1
-  exact h1
 
-private theorem spec15s45_of_le_of_sub_nonneg {F : Type u} [OF : OrderedField F] {a b : F}
-    (h : OF.zero ≤ b - a) : a ≤ b := by
-  have h1 := OF.add_le_add_left h a
-  rw [OF.add_zero a, OF.sub_def, OF.add_comm b (-a), ← OF.add_assoc,
-      OF.add_neg_cancel a, OF.zero_add b] at h1
-  exact h1
 
 /-! ## Section 1: `LLC` Resonant Tank Unity-Gain Load Independence Over `ComplexExt F` -/
 
@@ -3075,11 +2777,11 @@ theorem spec15s45_llc_unity_gain_load_independent {F : Type u} [OF : OrderedFiel
   have hre : (spec15s45_cMul (spec15s45_cMul Vin Zpar) (spec15s45_cConj Zpar)).re =
              Vin.re * spec15s45_cNormSq Zpar := by
     have hmul_neg_l : ∀ x y : F, (-x) * y = -(x * y) := by
-      intro x y; rw [OF.mul_comm (-x) y, spec15s45_of_mul_neg, OF.mul_comm y x]
+      intro x y; rw [OF.mul_comm (-x) y, _root_.AxiomaticCircuits.shared_614_mul_neg, OF.mul_comm y x]
     have hneg_add : ∀ x y : F, -(x + y) = (-x) + (-y) := by
       intro x y
       symm
-      apply spec15s45_of_neg_unique
+      apply _root_.AxiomaticCircuits.b10s06_of_neg_unique
       rw [OF.add_assoc x y ((-x) + (-y)), OF.add_comm y ((-x) + (-y)),
           OF.add_assoc (-x) (-y) y, OF.neg_add_cancel, OF.add_zero, OF.add_neg_cancel]
     have hswap : ∀ a b c d : F, (a + b) + (c + d) = (a + c) + (b + d) := by
@@ -3090,8 +2792,8 @@ theorem spec15s45_llc_unity_gain_load_independent {F : Type u} [OF : OrderedFiel
            (Vin.re * Zpar.im + Vin.im * Zpar.re) * (-Zpar.im) =
            Vin.re * (Zpar.re * Zpar.re + Zpar.im * Zpar.im)
     rw [OF.sub_def, OF.sub_def, OF.right_distrib, OF.right_distrib, OF.left_distrib]
-    rw [hmul_neg_l, spec15s45_of_mul_neg, spec15s45_of_mul_neg,
-        hneg_add, spec15s45_of_neg_neg, spec15s45_of_neg_neg]
+    rw [hmul_neg_l, _root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_614_mul_neg,
+        hneg_add, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg]
     rw [OF.mul_assoc, OF.mul_assoc, OF.mul_assoc, OF.mul_assoc]
     rw [hswap (Vin.re * (Zpar.re * Zpar.re)) (-(Vin.im * (Zpar.im * Zpar.re)))
               (Vin.re * (Zpar.im * Zpar.im)) (Vin.im * (Zpar.re * Zpar.im))]
@@ -3099,7 +2801,7 @@ theorem spec15s45_llc_unity_gain_load_independent {F : Type u} [OF : OrderedFiel
   have him : (spec15s45_cMul (spec15s45_cMul Vin Zpar) (spec15s45_cConj Zpar)).im =
              Vin.im * spec15s45_cNormSq Zpar := by
     have hmul_neg_l : ∀ x y : F, (-x) * y = -(x * y) := by
-      intro x y; rw [OF.mul_comm (-x) y, spec15s45_of_mul_neg, OF.mul_comm y x]
+      intro x y; rw [OF.mul_comm (-x) y, _root_.AxiomaticCircuits.shared_614_mul_neg, OF.mul_comm y x]
     have hswap : ∀ a b c d : F, (a + b) + (c + d) = (a + c) + (b + d) := by
       intro a b c d
       rw [OF.add_assoc a b (c + d), ← OF.add_assoc b c d, OF.add_comm b c,
@@ -3108,7 +2810,7 @@ theorem spec15s45_llc_unity_gain_load_independent {F : Type u} [OF : OrderedFiel
            (Vin.re * Zpar.im + Vin.im * Zpar.re) * Zpar.re =
            Vin.im * (Zpar.re * Zpar.re + Zpar.im * Zpar.im)
     rw [OF.sub_def, OF.right_distrib, OF.right_distrib, OF.left_distrib]
-    rw [spec15s45_of_mul_neg, hmul_neg_l, spec15s45_of_mul_neg, spec15s45_of_neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_614_mul_neg, hmul_neg_l, _root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg]
     rw [OF.mul_assoc, OF.mul_assoc, OF.mul_assoc, OF.mul_assoc]
     rw [hswap (-(Vin.re * (Zpar.re * Zpar.im))) (Vin.im * (Zpar.im * Zpar.im))
               (Vin.re * (Zpar.im * Zpar.re)) (Vin.im * (Zpar.re * Zpar.re))]
@@ -3129,7 +2831,7 @@ theorem spec15s45_llc_zvs_charge_deadtime_sufficient {F : Type u} [OF : OrderedF
     (ImagPk tDead Coss Vbus : F)
     (hQ : (OF.one + OF.one) * (Coss * Vbus) ≤ (ImagPk * tDead) / (OF.one + OF.one)) :
     OF.zero ≤ (ImagPk * tDead) / (OF.one + OF.one) - (OF.one + OF.one) * (Coss * Vbus) :=
-  spec15s45_of_sub_nonneg_of_le hQ
+  _root_.AxiomaticCircuits.shared_316_of_sub_nonneg_of_le hQ
 
 /-- **Theorem 4 (ZVS Strict Charge Margin Implies Positive Remaining Headroom)**:
     if `2 * C_oss * V_bus < I_mag_pk * t_dead`, then `0 < I_mag_pk * t_dead - 2 * C_oss * V_bus`. -/
@@ -3140,7 +2842,7 @@ theorem spec15s45_llc_zvs_strict_margin_implies_discharged {F : Type u} [OF : Or
   rcases (OF.lt_iff_le_and_ne _ _).mp hQ with ⟨hle, hne⟩
   apply (OF.lt_iff_le_and_ne _ _).mpr
   constructor
-  · exact spec15s45_of_sub_nonneg_of_le hle
+  · exact _root_.AxiomaticCircuits.shared_316_of_sub_nonneg_of_le hle
   · intro h0
     apply hne
     have hsub0 : ImagPk * tDead - (OF.one + OF.one) * (Coss * Vbus) = OF.zero := h0.symm
@@ -3226,7 +2928,7 @@ theorem spec15s45_power_tree_dag_quorum_enabled_aggregates {F : Type u} [OF : Or
              spec15s45_powerTreeAgg i48 i12 i1p8 i0p9 := rfl
   refine ⟨heq, ?_⟩
   rw [heq]
-  exact spec15s45_of_add_nonneg h48 (spec15s45_of_add_nonneg h12 (spec15s45_of_add_nonneg h1p8 h0p9))
+  exact _root_.AxiomaticCircuits.shared_95_of_add_nonneg h48 (_root_.AxiomaticCircuits.shared_95_of_add_nonneg h12 (_root_.AxiomaticCircuits.shared_95_of_add_nonneg h1p8 h0p9))
 
 /-! ## Axiom Verification Checks -/
 
@@ -3244,43 +2946,25 @@ section Suite_Spec15_S46
 /-! ## Ring & Field Algebraic Helpers -/
 
 private abbrev spec15s46_mul_zero {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.mul a r.zero = r.zero := spec15_cr_mul_zero r a
+    r.mul a r.zero = r.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero r a
 private abbrev spec15s46_zero_mul {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.mul r.zero a = r.zero := spec15_cr_zero_mul r a
+    r.mul r.zero a = r.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul r a
 private abbrev spec15s46_neg_unique {R : Type u} (r : m177_CommRingCore R) {a b : R}
-    (h : r.add a b = r.zero) : b = r.neg a := spec15_cr_neg_unique r h
+    (h : r.add a b = r.zero) : b = r.neg a := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique r h
 private abbrev spec15s46_neg_zero {R : Type u} (r : m177_CommRingCore R) :
-    r.neg r.zero = r.zero := spec15_cr_neg_zero r
+    r.neg r.zero = r.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero r
 private abbrev spec15s46_neg_neg {R : Type u} (r : m177_CommRingCore R) (a : R) :
-    r.neg (r.neg a) = a := spec15_cr_neg_neg r a
+    r.neg (r.neg a) = a := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg r a
 private abbrev spec15s46_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul a (r.neg b) = r.neg (r.mul a b) := spec15_cr_mul_neg r a b
+    r.mul a (r.neg b) = r.neg (r.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r a b
 private abbrev spec15s46_neg_mul {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul (r.neg a) b = r.neg (r.mul a b) := spec15_cr_neg_mul r a b
+    r.mul (r.neg a) b = r.neg (r.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r a b
 private abbrev spec15s46_neg_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.mul (r.neg a) (r.neg b) = r.mul a b := spec15_cr_neg_mul_neg r a b
+    r.mul (r.neg a) (r.neg b) = r.mul a b := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg r a b
 private abbrev spec15s46_neg_add {R : Type u} (r : m177_CommRingCore R) (a b : R) :
-    r.neg (r.add a b) = r.add (r.neg a) (r.neg b) := spec15_cr_neg_add r a b
+    r.neg (r.add a b) = r.add (r.neg a) (r.neg b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r a b
 
-private theorem spec15s46_add_swap {R : Type u} (r : m177_CommRingCore R) (a b c d : R) :
-    r.add (r.add a b) (r.add c d) = r.add (r.add a c) (r.add b d) := by
-  calc
-    r.add (r.add a b) (r.add c d)
-        = r.add a (r.add b (r.add c d)) := r.add_assoc _ _ _
-    _ = r.add a (r.add (r.add b c) d) := by rw [← r.add_assoc b]
-    _ = r.add a (r.add (r.add c b) d) := by rw [r.add_comm b c]
-    _ = r.add a (r.add c (r.add b d)) := by rw [r.add_assoc c]
-    _ = r.add (r.add a c) (r.add b d) := (r.add_assoc _ _ _).symm
 
-private theorem spec15s46_mul_swap {R : Type u} (r : m177_CommRingCore R) (a b c d : R) :
-    r.mul (r.mul a b) (r.mul c d) = r.mul (r.mul a c) (r.mul b d) := by
-  calc
-    r.mul (r.mul a b) (r.mul c d)
-        = r.mul a (r.mul b (r.mul c d)) := r.mul_assoc _ _ _
-    _ = r.mul a (r.mul (r.mul b c) d) := by rw [← r.mul_assoc b]
-    _ = r.mul a (r.mul (r.mul c b) d) := by rw [r.mul_comm b c]
-    _ = r.mul a (r.mul c (r.mul b d)) := by rw [r.mul_assoc c]
-    _ = r.mul (r.mul a c) (r.mul b d) := (r.mul_assoc _ _ _).symm
 
 def spec15s46_ringOfNonOrderedField (K : Type u) [inst : NonOrderedField K] :
     m177_CommRingCore K where
@@ -3493,7 +3177,7 @@ theorem spec15s46_spin1_mna_longitudinal_complex {F : Type u} [inst : OrderedFie
   have hmn : ∀ x y : F, x * (-y) = -(x * y) := spec15s46_mul_neg rf
   have hnm : ∀ x y : F, (-x) * y = -(x * y) := spec15s46_neg_mul rf
   have hna : ∀ x y : F, -(x + y) = (-x) + (-y) := spec15s46_neg_add rf
-  have hsw : ∀ a b c e : F, (a + b) + (c + e) = (a + c) + (b + e) := spec15s46_add_swap rf
+  have hsw : ∀ a b c e : F, (a + b) + (c + e) = (a + c) + (b + e) := _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm rf
   dsimp only
   -- First show curl part vanishes identically
   have hmv_zero : ∀ a b : F, ∀ s : ComplexExt F,
@@ -3618,7 +3302,7 @@ theorem spec15s46_spin1_curl_sq_on_transverse {R : Type u} (r : m177_CommRingCor
               (r.add (r.neg (r.mul (r.mul c c) u)) (r.mul (r.mul c t) a))
             = r.add (r.add (r.mul (r.mul b w) a) (r.mul (r.mul c t) a))
                     (r.add (r.neg (r.mul (r.mul b b) u)) (r.neg (r.mul (r.mul c c) u))) := by
-              rw [r.add_comm (r.neg (r.mul (r.mul c c) u)), spec15s46_add_swap]
+              rw [r.add_comm (r.neg (r.mul (r.mul c c) u)), _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
         _ = r.add (r.add r.zero (r.add (r.mul (r.mul b w) a) (r.mul (r.mul c t) a)))
                   (r.add (r.neg (r.mul (r.mul b b) u)) (r.neg (r.mul (r.mul c c) u))) := by
               rw [r.zero_add]
@@ -3689,7 +3373,7 @@ theorem spec15s46_spin1_transverse_split_poles {R : Type u} (r : m177_CommRingCo
         r.add (r.sub (r.mul a p) (r.mul c b)) (r.sub (r.mul a q) (r.mul c e)) := by
       intro a b c e p q
       rw [r.sub_def, r.sub_def, r.sub_def, r.left_distrib, r.left_distrib,
-          spec15s46_neg_add, spec15s46_add_swap]
+          spec15s46_neg_add, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
     rw [hg, hg, hg]
   unfold spec15s46_mnaApply
   rw [hneg_curl, hcurl_add, spec15s46_curl_scale,
@@ -3734,13 +3418,13 @@ theorem spec15s46_spin1_curl_cube_identity {R : Type u} (r : m177_CommRingCore R
                 (r.add (r.mul d.z (r.mul d.x v.y)) (r.neg (r.mul d.z (r.mul d.y v.x)))) := by
           congr 1
           rw [r.add_comm (r.mul d.z (r.mul d.y v.x)) (r.neg (r.mul d.y (r.mul d.x v.z))),
-              spec15s46_add_swap]
+              _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
     _ = r.add (r.add (r.neg (r.mul d.z (r.mul d.x v.y))) (r.mul d.z (r.mul d.y v.x)))
               (r.add (r.mul d.z (r.mul d.x v.y)) (r.neg (r.mul d.z (r.mul d.y v.x)))) := by
           rw [r.add_neg_cancel, r.zero_add]
     _ = r.add (r.add (r.neg (r.mul d.z (r.mul d.x v.y))) (r.mul d.z (r.mul d.x v.y)))
               (r.add (r.mul d.z (r.mul d.y v.x)) (r.neg (r.mul d.z (r.mul d.y v.x)))) := by
-          rw [spec15s46_add_swap]
+          rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
     _ = r.zero := by
           rw [r.neg_add_cancel, r.add_neg_cancel, r.zero_add]
 
@@ -3774,11 +3458,7 @@ theorem spec15s46_gf5_pythagorean_triple_point (v : spec15s46_Vec3 GF5) :
 
 /-! ## Non-Abelian Hamilton Quaternion `SU(2)` Wilson Plaquette Gauge Invariance -/
 
-structure spec15s46_Quat (R : Type u) where
-  w : R
-  x : R
-  y : R
-  z : R
+abbrev spec15s46_Quat (R : Type u) : Type u := FieldLean.Core.UQuat R
 
 def spec15s46_qMul {R : Type u} (r : m177_CommRingCore R)
     (p q : spec15s46_Quat R) : spec15s46_Quat R :=
@@ -3798,7 +3478,7 @@ def spec15s46_qNormSq {R : Type u} (r : m177_CommRingCore R) (q : spec15s46_Quat
 private theorem spec15s46_qRe_comm {R : Type u} (r : m177_CommRingCore R)
     (p q : spec15s46_Quat R) :
     (spec15s46_qMul r p q).w = (spec15s46_qMul r q p).w := by
-  unfold spec15s46_qMul; dsimp only
+  unfold spec15s46_qMul; dsimp only [FieldLean.Core.UQuat.w]
   rw [r.mul_comm p.w q.w, r.mul_comm p.x q.x, r.mul_comm p.y q.y, r.mul_comm p.z q.z]
 
 /-- Theorem 8: Non-Abelian `SU(2)` Wilson plaquette trace gauge invariance:
@@ -3815,7 +3495,8 @@ theorem spec15s46_wilson_plaquette_trace_gauge_inv {K : Type u} [inst : NonOrder
   have hre_conj :
       (spec15s46_qMul r (spec15s46_qConj r g) (spec15s46_qMul r g W)).w =
       r.mul (spec15s46_qNormSq r g) W.w := by
-    unfold spec15s46_qMul spec15s46_qConj spec15s46_qNormSq; dsimp only
+    unfold spec15s46_qMul spec15s46_qConj spec15s46_qNormSq
+    dsimp only [FieldLean.Core.UQuat.w, FieldLean.Core.UQuat.x, FieldLean.Core.UQuat.y, FieldLean.Core.UQuat.z]
     rw [r.sub_def, r.sub_def, r.sub_def,
         r.sub_def, r.sub_def, r.sub_def,
         r.sub_def, r.sub_def, r.sub_def]
@@ -3866,11 +3547,11 @@ theorem spec15s46_wilson_plaquette_trace_gauge_inv {K : Type u} [inst : NonOrder
         _ = r.add (r.add (r.add d1 d2) (r.add (r.add (r.neg a1) a1) (r.add (r.add (r.neg a2) (r.neg a3)) (r.add a6 (r.neg a5)))))
                   (r.add (r.add d3 d4) (r.add (r.add a4 (r.neg a4)) (r.add (r.add a2 (r.neg a6)) (r.add a3 a5)))) := by
               congr 1
-              · rw [spec15s46_add_swap r (r.add d1 (r.neg a1)) (r.add (r.neg a2) (r.neg a3)) (r.add a1 d2) (r.add a6 (r.neg a5))]
-                rw [r.add_comm a1 d2, spec15s46_add_swap r d1 (r.neg a1) d2 a1]
+              · rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm r (r.add d1 (r.neg a1)) (r.add (r.neg a2) (r.neg a3)) (r.add a1 d2) (r.add a6 (r.neg a5))]
+                rw [r.add_comm a1 d2, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm r d1 (r.neg a1) d2 a1]
                 rw [r.add_assoc (r.add d1 d2)]
-              · rw [spec15s46_add_swap r (r.add a2 (r.neg a6)) (r.add d3 a4) (r.add a3 a5) (r.add (r.neg a4) d4)]
-                rw [r.add_comm (r.neg a4) d4, spec15s46_add_swap r d3 a4 d4 (r.neg a4)]
+              · rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm r (r.add a2 (r.neg a6)) (r.add d3 a4) (r.add a3 a5) (r.add (r.neg a4) d4)]
+                rw [r.add_comm (r.neg a4) d4, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm r d3 a4 d4 (r.neg a4)]
                 rw [r.add_comm (r.add (r.add a2 (r.neg a6)) (r.add a3 a5))]
                 rw [r.add_assoc (r.add d3 d4)]
         _ = r.add (r.add (r.add d1 d2) (r.add (r.add (r.neg a2) (r.neg a3)) (r.add a6 (r.neg a5))))
@@ -3879,7 +3560,7 @@ theorem spec15s46_wilson_plaquette_trace_gauge_inv {K : Type u} [inst : NonOrder
         _ = r.add (r.add (r.add d1 d2) (r.add d3 d4))
                   (r.add (r.add (r.add (r.neg a2) (r.neg a3)) (r.add a6 (r.neg a5)))
                          (r.add (r.add a2 (r.neg a6)) (r.add a3 a5))) := by
-              rw [spec15s46_add_swap]
+              rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
         _ = r.add (r.add d1 d2) (r.add d3 d4) := by
               have hz4 :
                 r.add (r.add (r.add (r.neg a2) (r.neg a3)) (r.add a6 (r.neg a5)))
@@ -3889,15 +3570,15 @@ theorem spec15s46_wilson_plaquette_trace_gauge_inv {K : Type u} [inst : NonOrder
                         (r.add (r.add a2 (r.neg a6)) (r.add a3 a5))
                       = r.add (r.add (r.add (r.neg a2) (r.neg a3)) (r.add a2 (r.neg a6)))
                               (r.add (r.add a6 (r.neg a5)) (r.add a3 a5)) :=
-                        spec15s46_add_swap r _ _ _ _
+                        _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm r _ _ _ _
                   _ = r.add (r.add (r.add (r.neg a2) a2) (r.add (r.neg a3) (r.neg a6)))
                             (r.add (r.add a6 a3) (r.add (r.neg a5) a5)) := by
-                        rw [spec15s46_add_swap r (r.neg a2) (r.neg a3) a2 (r.neg a6),
-                            spec15s46_add_swap r a6 (r.neg a5) a3 a5]
+                        rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm r (r.neg a2) (r.neg a3) a2 (r.neg a6),
+                            _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm r a6 (r.neg a5) a3 a5]
                   _ = r.add (r.add (r.neg a3) (r.neg a6)) (r.add a6 a3) := by
                         rw [r.neg_add_cancel, r.zero_add, r.neg_add_cancel, r.add_zero]
                   _ = r.add (r.add (r.neg a3) a3) (r.add (r.neg a6) a6) := by
-                        rw [r.add_comm a6 a3, spec15s46_add_swap]
+                        rw [r.add_comm a6 a3, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
                   _ = r.zero := by
                         rw [r.neg_add_cancel, r.neg_add_cancel, r.add_zero]
               rw [hz4, r.add_zero]
@@ -4016,12 +3697,6 @@ def spec15s47_of_nat {F : Type u} [OrderedField F] : Nat → F
   | 0 => OrderedField.zero
   | n + 1 => spec15s47_of_nat n + OrderedField.one
 
-private theorem spec15s47_of_pos_add {F : Type u} [OrderedField F] {a b : F}
-    (ha : OrderedField.zero < a) (hb : OrderedField.zero < b) :
-    OrderedField.zero < a + b := by
-  have h1 : a + OrderedField.zero < a + b := OrderedField.add_lt_add_left hb a
-  rw [OrderedField.add_zero] at h1
-  exact OrderedField.lt_trans ha h1
 
 private theorem spec15s47_of_nat_pos {F : Type u} [OrderedField F] :
     ∀ n : Nat, OrderedField.zero < spec15s47_of_nat (F := F) (n + 1)
@@ -4030,46 +3705,16 @@ private theorem spec15s47_of_nat_pos {F : Type u} [OrderedField F] :
     rw [OrderedField.zero_add]
     exact OrderedField.zero_lt_one
   | n + 1 =>
-    spec15s47_of_pos_add (spec15s47_of_nat_pos n) OrderedField.zero_lt_one
+    _root_.AxiomaticCircuits.shared_123_add_pos (spec15s47_of_nat_pos n) OrderedField.zero_lt_one
 
 private theorem spec15s47_of_nat_ne_zero {F : Type u} [OrderedField F] (n : Nat) :
     spec15s47_of_nat (F := F) (n + 1) ≠ OrderedField.zero :=
   fun h => OrderedField.lt_irrefl OrderedField.zero (h ▸ spec15s47_of_nat_pos n)
 
-private theorem spec15s47_of_mul_zero {F : Type u} [OrderedField F] (a : F) :
-    a * OrderedField.zero = OrderedField.zero := by
-  have h1 : a * OrderedField.zero + a * OrderedField.zero = a * OrderedField.zero := by
-    rw [← OrderedField.left_distrib a OrderedField.zero OrderedField.zero, OrderedField.zero_add]
-  have h2 : (a * OrderedField.zero + a * OrderedField.zero) + (-(a * OrderedField.zero)) =
-            a * OrderedField.zero + (-(a * OrderedField.zero)) := by rw [h1]
-  rw [OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.add_zero] at h2
-  exact h2
 
-private theorem spec15s47_of_zero_mul {F : Type u} [OrderedField F] (a : F) :
-    OrderedField.zero * a = OrderedField.zero := by
-  rw [OrderedField.mul_comm, spec15s47_of_mul_zero a]
 
-private theorem spec15s47_of_neg_zero {F : Type u} [OrderedField F] :
-    -(OrderedField.zero : F) = OrderedField.zero := by
-  have h := OrderedField.add_neg_cancel (OrderedField.zero : F)
-  rw [OrderedField.zero_add] at h
-  exact h
 
-private theorem spec15s47_of_neg_neg {F : Type u} [OrderedField F] (a : F) :
-    -(-a) = a := by
-  have h : -(-a) + (-a + a) = (-(-a) + (-a)) + a := (OrderedField.add_assoc _ _ _).symm
-  rw [OrderedField.neg_add_cancel a, OrderedField.add_zero,
-      OrderedField.neg_add_cancel (-a), OrderedField.zero_add] at h
-  exact h
 
-private theorem spec15s47_of_mul_neg {F : Type u} [OrderedField F] (a b : F) :
-    a * (-b) = -(a * b) := by
-  have hsum : a * b + a * (-b) = OrderedField.zero := by
-    rw [← OrderedField.left_distrib a b (-b), OrderedField.add_neg_cancel, spec15s47_of_mul_zero]
-  have h : -(a * b) + (a * b + a * (-b)) = -(a * b) + OrderedField.zero := by rw [hsum]
-  rw [← OrderedField.add_assoc, OrderedField.neg_add_cancel,
-      OrderedField.zero_add, OrderedField.add_zero] at h
-  exact h
 
 private theorem spec15s47_of_nat_add {F : Type u} [OrderedField F] :
     ∀ a b : Nat, spec15s47_of_nat (F := F) a + spec15s47_of_nat b = spec15s47_of_nat (a + b)
@@ -4081,7 +3726,7 @@ private theorem spec15s47_of_nat_add {F : Type u} [OrderedField F] :
 
 private theorem spec15s47_of_nat_mul {F : Type u} [OrderedField F] :
     ∀ a b : Nat, spec15s47_of_nat (F := F) a * spec15s47_of_nat b = spec15s47_of_nat (a * b)
-  | a, 0 => by rw [Nat.mul_zero]; exact spec15s47_of_mul_zero _
+  | a, 0 => by rw [Nat.mul_zero]; exact _root_.AxiomaticCircuits.shared_261_b10_of_mul_z _
   | a, b + 1 => by
     rw [Nat.mul_succ]
     change spec15s47_of_nat a * (spec15s47_of_nat b + OrderedField.one) =
@@ -4104,22 +3749,19 @@ def spec15s47_cx_mul {F : Type u} [OrderedField F] (a b : ComplexExt F) : Comple
 def spec15s47_cx_scale {F : Type u} [OrderedField F] (s : F) (a : ComplexExt F) : ComplexExt F :=
   ⟨s * a.re, s * a.im⟩
 
-private theorem spec15s47_cx_ext {F : Type u} {a b : ComplexExt F}
-    (hre : a.re = b.re) (him : a.im = b.im) : a = b := by
-  cases a; cases b; cases hre; cases him; rfl
 
 theorem spec15s47_cx_mul_one {F : Type u} [OrderedField F] (a : ComplexExt F) :
     spec15s47_cx_mul a spec15s47_cx_one = a := by
-  apply spec15s47_cx_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · change a.re * OrderedField.one - a.im * OrderedField.zero = a.re
-    rw [OrderedField.mul_one, spec15s47_of_mul_zero, OrderedField.sub_def,
-        spec15s47_of_neg_zero, OrderedField.add_zero]
+    rw [OrderedField.mul_one, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, OrderedField.sub_def,
+        _root_.AxiomaticCircuits.shared_726_of_neg_zero, OrderedField.add_zero]
   · change a.re * OrderedField.zero + a.im * OrderedField.one = a.im
-    rw [spec15s47_of_mul_zero, OrderedField.mul_one, OrderedField.zero_add]
+    rw [_root_.AxiomaticCircuits.shared_261_b10_of_mul_z, OrderedField.mul_one, OrderedField.zero_add]
 
 theorem spec15s47_cx_scale_neg {F : Type u} [OrderedField F] (s : F) (a : ComplexExt F) :
     spec15s47_cx_scale s (spec15s47_cx_neg a) = spec15s47_cx_neg (spec15s47_cx_scale s a) :=
-  spec15s47_cx_ext (spec15s47_of_mul_neg _ _) (spec15s47_of_mul_neg _ _)
+  _root_.AxiomaticCircuits.ComplexExt.ext (_root_.AxiomaticCircuits.shared_614_mul_neg _ _) (_root_.AxiomaticCircuits.shared_614_mul_neg _ _)
 
 /-- Exact PG(2,3) Kron-reduced K_13 admittance relation over [OrderedField F]:
     eliminating the 13 floating 4-port buses turns degree-4 self-conductance 4 * V_p
@@ -4149,7 +3791,7 @@ theorem spec15s47_pg23_kron_coefficient {F : Type u} [OrderedField F] (vp vsum :
     rw [← OrderedField.mul_assoc (OrderedField.inv (spec15s47_of_nat 4)),
         ← OrderedField.mul_assoc (OrderedField.inv (spec15s47_of_nat 4)),
         h4inv, OrderedField.one_mul]
-  rw [OrderedField.sub_def, hvp4, ← spec15s47_of_mul_neg, ← OrderedField.left_distrib]
+  rw [OrderedField.sub_def, hvp4, ← _root_.AxiomaticCircuits.shared_614_mul_neg, ← OrderedField.left_distrib]
   apply congrArg (OrderedField.inv (spec15s47_of_nat 4) * ·)
   rw [h16, OrderedField.right_distrib, hneg_add,
       OrderedField.sub_def,
@@ -4174,13 +3816,13 @@ theorem spec15s47_pg23_differential_impedance_8_13 {F : Type u} [OrderedField F]
   have hvb : vb = spec15s47_cx_neg (spec15s47_cx_scale coeff z_link) := by
     have hmul_neg : spec15s47_cx_mul z_link (spec15s47_cx_neg spec15s47_cx_one) =
         spec15s47_cx_neg z_link := by
-      apply spec15s47_cx_ext
+      apply _root_.AxiomaticCircuits.ComplexExt.ext
       · change z_link.re * (-OrderedField.one) - z_link.im * (-OrderedField.zero) = -z_link.re
-        rw [spec15s47_of_mul_neg, OrderedField.mul_one, spec15s47_of_neg_zero,
-            spec15s47_of_mul_zero, OrderedField.sub_def, spec15s47_of_neg_zero, OrderedField.add_zero]
+        rw [_root_.AxiomaticCircuits.shared_614_mul_neg, OrderedField.mul_one, _root_.AxiomaticCircuits.shared_726_of_neg_zero,
+            _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, OrderedField.sub_def, _root_.AxiomaticCircuits.shared_726_of_neg_zero, OrderedField.add_zero]
       · change z_link.re * (-OrderedField.zero) + z_link.im * (-OrderedField.one) = -z_link.im
-        rw [spec15s47_of_neg_zero, spec15s47_of_mul_zero, OrderedField.zero_add,
-            spec15s47_of_mul_neg, OrderedField.mul_one]
+        rw [_root_.AxiomaticCircuits.shared_726_of_neg_zero, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, OrderedField.zero_add,
+            _root_.AxiomaticCircuits.shared_614_mul_neg, OrderedField.mul_one]
     change spec15s47_cx_scale coeff (spec15s47_cx_mul z_link (spec15s47_cx_neg spec15s47_cx_one)) = _
     rw [hmul_neg, spec15s47_cx_scale_neg]
   have hcoeff2 : coeff + coeff = spec15s47_of_nat (F := F) 8 / spec15s47_of_nat 13 := by
@@ -4188,13 +3830,13 @@ theorem spec15s47_pg23_differential_impedance_8_13 {F : Type u} [OrderedField F]
     rw [OrderedField.div_def, OrderedField.div_def, ← OrderedField.right_distrib,
         spec15s47_of_nat_add]
   rw [hva, hvb]
-  apply spec15s47_cx_ext
+  apply _root_.AxiomaticCircuits.ComplexExt.ext
   · change coeff * z_link.re - -(coeff * z_link.re) =
            (spec15s47_of_nat 8 / spec15s47_of_nat 13) * z_link.re
-    rw [OrderedField.sub_def, spec15s47_of_neg_neg, ← OrderedField.right_distrib, hcoeff2]
+    rw [OrderedField.sub_def, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg, ← OrderedField.right_distrib, hcoeff2]
   · change coeff * z_link.im - -(coeff * z_link.im) =
            (spec15s47_of_nat 8 / spec15s47_of_nat 13) * z_link.im
-    rw [OrderedField.sub_def, spec15s47_of_neg_neg, ← OrderedField.right_distrib, hcoeff2]
+    rw [OrderedField.sub_def, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg, ← OrderedField.right_distrib, hcoeff2]
 
 /-- Exact benchmark specialization: for R_link = 26 Ω, (8/13) * 26 = 16 Ω identically
     over ANY [OrderedField F] (matching ngspice-39 z_01_dc = z_04_dc = z_07_dc = z_12_dc = 16.0 Ω). -/
@@ -4237,43 +3879,14 @@ section Suite_Spec15_S48
 
 section Spec15S48
 
-private theorem spec15s48_f_add_left_cancel {F : Type u} [OrderedField F] {a b c : F}
-    (h : c + a = c + b) : a = b := by
-  have h1 := congrArg (fun x => (-c) + x) h
-  dsimp only at h1
-  rw [← OrderedField.add_assoc (-c) c a, ← OrderedField.add_assoc (-c) c b,
-      OrderedField.neg_add_cancel, OrderedField.zero_add, OrderedField.zero_add] at h1
-  exact h1
 
-private theorem spec15s48_f_mul_zero {F : Type u} [OrderedField F] (a : F) :
-    a * OrderedField.zero = OrderedField.zero := by
-  apply spec15s48_f_add_left_cancel (c := a * OrderedField.zero)
-  rw [← OrderedField.left_distrib, OrderedField.add_zero, OrderedField.add_zero]
 
-private theorem spec15s48_f_mul_neg {F : Type u} [OrderedField F] (a b : F) :
-    a * (-b) = -(a * b) := by
-  apply spec15s48_f_add_left_cancel (c := a * b)
-  rw [← OrderedField.left_distrib, OrderedField.add_neg_cancel, OrderedField.add_neg_cancel,
-      spec15s48_f_mul_zero]
 
-private theorem spec15s48_f_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
-    {a b c : F} (hc : OrderedField.zero < c) (hab : a < b) : c * a < c * b := by
-  have hsub : OrderedField.zero < b - a := by
-    have h := OrderedField.add_lt_add_left hab (-a)
-    rw [OrderedField.neg_add_cancel] at h
-    rw [OrderedField.sub_def, OrderedField.add_comm]
-    exact h
-  have hp : OrderedField.zero < c * (b - a) := OrderedField.mul_pos hc hsub
-  rw [OrderedField.sub_def, OrderedField.left_distrib, spec15s48_f_mul_neg] at hp
-  have h1 := OrderedField.add_lt_add_left hp (c * a)
-  rw [OrderedField.add_zero, OrderedField.add_comm (c * b) (-(c * a)),
-      ← OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.zero_add] at h1
-  exact h1
 
 private theorem spec15s48_f_mul_lt_one_of_lt_one {F : Type u} [OrderedField F]
     {x : F} (hx1 : x < OrderedField.one)
     {y : F} (hy : OrderedField.zero < y) : x * y < y := by
-  have h := spec15s48_f_mul_lt_mul_of_pos_left hy hx1
+  have h := _root_.AxiomaticCircuits.t08_of_mul_lt_mul_left hy hx1
   rw [OrderedField.mul_one, OrderedField.mul_comm y x] at h
   exact h
 
@@ -4314,11 +3927,11 @@ private theorem spec15s48_fpow_lt_mono {F : Type u} [OrderedField F] {x y : F}
   | n + 1 => by
     have ih := spec15s48_fpow_lt_mono hx hy hxy n
     have h1 : x * spec15s48_fpow x (n + 1) < x * spec15s48_fpow y (n + 1) :=
-      spec15s48_f_mul_lt_mul_of_pos_left hx ih
+      _root_.AxiomaticCircuits.t08_of_mul_lt_mul_left hx ih
     have hpy : OrderedField.zero < spec15s48_fpow y (n + 1) := spec15s48_fpow_pos hy (n + 1)
     have h2 : x * spec15s48_fpow y (n + 1) < y * spec15s48_fpow y (n + 1) := by
       rw [OrderedField.mul_comm x, OrderedField.mul_comm y]
-      exact spec15s48_f_mul_lt_mul_of_pos_left hpy hxy
+      exact _root_.AxiomaticCircuits.t08_of_mul_lt_mul_left hpy hxy
     exact OrderedField.lt_trans h1 h2
 
 private theorem spec15s48_ep_root_lt_one {F : Type u} [OrderedField F]
@@ -4344,7 +3957,7 @@ private theorem spec15s48_ep_root_lt_one {F : Type u} [OrderedField F]
         | zero => rw [spec15s48_fpow_one]; exact hgt
         | succ m ih =>
           rw [spec15s48_fpow_succ]
-          have hstep := spec15s48_f_mul_lt_mul_of_pos_left hr ih
+          have hstep := _root_.AxiomaticCircuits.t08_of_mul_lt_mul_left hr ih
           rw [OrderedField.mul_one] at hstep
           exact OrderedField.lt_trans hgt hstep
       cases n with
@@ -4463,7 +4076,7 @@ theorem spec15s48_hoste_edge_skin_growth {F : Type u} [OrderedField F]
     | zero => rw [spec15s48_fpow_one]; exact hedge
     | succ m ih =>
       rw [spec15s48_fpow_succ]
-      have hstep := spec15s48_f_mul_lt_mul_of_pos_left hredge_pos ih
+      have hstep := _root_.AxiomaticCircuits.t08_of_mul_lt_mul_left hredge_pos ih
       rw [OrderedField.mul_one] at hstep
       exact OrderedField.lt_trans hedge hstep
   cases N with
@@ -4535,153 +4148,22 @@ section Suite_Spec15_S49
 /-! ### Section 0: Canonical FieldLean Core Structures -/
 /-! ### Section 1: Ring & OrderedField Algebraic Helpers -/
 
-private theorem spec15s49_ring_zero_mul {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.mul c.zero a = c.zero := by
-  have h1 : c.add (c.mul c.zero a) (c.mul c.zero a) = c.mul c.zero a := by
-    rw [← c.right_distrib, c.zero_add]
-  have h2 : c.add (c.add (c.mul c.zero a) (c.mul c.zero a)) (c.neg (c.mul c.zero a)) =
-      c.add (c.mul c.zero a) (c.neg (c.mul c.zero a)) :=
-    congrArg (fun x => c.add x (c.neg (c.mul c.zero a))) h1
-  rw [c.add_assoc, c.add_neg_cancel, c.add_zero] at h2
-  exact h2
 
-private theorem spec15s49_ring_neg_mul {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.mul (c.neg a) b = c.neg (c.mul a b) := by
-  have h1 : c.add (c.mul a b) (c.mul (c.neg a) b) = c.zero := by
-    rw [← c.right_distrib, c.add_neg_cancel, spec15s49_ring_zero_mul]
-  have h2 : c.add (c.neg (c.mul a b)) (c.add (c.mul a b) (c.mul (c.neg a) b)) =
-      c.add (c.neg (c.mul a b)) c.zero :=
-    congrArg (fun x => c.add (c.neg (c.mul a b)) x) h1
-  rw [← c.add_assoc, c.neg_add_cancel, c.zero_add, c.add_zero] at h2
-  exact h2
 
-private theorem spec15s49_ring_mul_neg {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.mul a (c.neg b) = c.neg (c.mul a b) := by
-  rw [c.mul_comm, spec15s49_ring_neg_mul, c.mul_comm]
 
-private theorem spec15s49_ring_neg_neg {R : Type u} (c : m177_CommRingCore R) (a : R) :
-    c.neg (c.neg a) = a := by
-  have h1 : c.add (c.neg a) a = c.zero := c.neg_add_cancel a
-  have h2 : c.add (c.neg (c.neg a)) (c.add (c.neg a) a) =
-      c.add (c.neg (c.neg a)) c.zero :=
-    congrArg (fun x => c.add (c.neg (c.neg a)) x) h1
-  rw [← c.add_assoc, c.neg_add_cancel, c.zero_add, c.add_zero] at h2
-  exact h2.symm
 
-private theorem spec15s49_ring_neg_add {R : Type u} (c : m177_CommRingCore R) (a b : R) :
-    c.neg (c.add a b) = c.add (c.neg a) (c.neg b) := by
-  have h1 : c.add (c.add a b) (c.add (c.neg a) (c.neg b)) = c.zero := by
-    rw [c.add_assoc, ← c.add_assoc b (c.neg a) (c.neg b), c.add_comm b (c.neg a),
-        c.add_assoc (c.neg a) b (c.neg b), c.add_neg_cancel, c.add_zero, c.add_neg_cancel]
-  have h2 : c.add (c.neg (c.add a b)) (c.add (c.add a b) (c.add (c.neg a) (c.neg b))) =
-      c.add (c.neg (c.add a b)) c.zero :=
-    congrArg (fun x => c.add (c.neg (c.add a b)) x) h1
-  rw [← c.add_assoc, c.neg_add_cancel, c.zero_add, c.add_zero] at h2
-  exact h2.symm
 
-private theorem spec15s49_ring_add4_swap {R : Type u} (c : m177_CommRingCore R) (a b d e : R) :
-    c.add (c.add a b) (c.add d e) = c.add (c.add a d) (c.add b e) := by
-  rw [c.add_assoc a b (c.add d e), ← c.add_assoc b d e, c.add_comm b d,
-      c.add_assoc d b e, ← c.add_assoc a d (c.add b e)]
 
-private theorem spec15s49_zero_mul {F : Type u} [O : OrderedField F] (a : F) :
-    O.zero * a = O.zero := by
-  have h1 : O.zero * a + O.zero * a = O.zero * a := by
-    rw [← O.right_distrib, O.zero_add]
-  have h2 : (O.zero * a + O.zero * a) + (-(O.zero * a)) = O.zero * a + (-(O.zero * a)) :=
-    congrArg (fun x => x + (-(O.zero * a))) h1
-  rw [O.add_assoc, O.add_neg_cancel, O.add_zero] at h2
-  exact h2
 
-private theorem spec15s49_mul_zero {F : Type u} [O : OrderedField F] (a : F) :
-    a * O.zero = O.zero := by
-  rw [O.mul_comm, spec15s49_zero_mul]
 
-private theorem spec15s49_neg_mul {F : Type u} [O : OrderedField F] (a b : F) :
-    (-a) * b = -(a * b) := by
-  have h1 : a * b + (-a) * b = O.zero := by
-    rw [← O.right_distrib, O.add_neg_cancel, spec15s49_zero_mul]
-  have h2 : (-(a * b)) + (a * b + (-a) * b) = (-(a * b)) + O.zero :=
-    congrArg (fun x => (-(a * b)) + x) h1
-  rw [← O.add_assoc, O.neg_add_cancel, O.zero_add, O.add_zero] at h2
-  exact h2
 
-private theorem spec15s49_mul_neg {F : Type u} [O : OrderedField F] (a b : F) :
-    a * (-b) = -(a * b) := by
-  rw [O.mul_comm, spec15s49_neg_mul, O.mul_comm]
 
-private theorem spec15s49_neg_neg {F : Type u} [O : OrderedField F] (a : F) :
-    -(-a) = a := by
-  have h1 : (-a) + a = O.zero := O.neg_add_cancel a
-  have h2 : -(-a) + ((-a) + a) = -(-a) + O.zero :=
-    congrArg (fun x => -(-a) + x) h1
-  rw [← O.add_assoc, O.neg_add_cancel, O.zero_add, O.add_zero] at h2
-  exact h2.symm
 
-private theorem spec15s49_ne_zero_of_pos {F : Type u} [O : OrderedField F] {a : F}
-    (ha : O.zero < a) : a ≠ O.zero := by
-  intro heq
-  rw [heq] at ha
-  exact ((O.lt_iff_le_not_le O.zero O.zero).mp ha).2 (_root_.AxiomaticCircuits.le_refl O.zero)
 
-private theorem spec15s49_add_lt_add_left {F : Type u} [O : OrderedField F] {a b : F}
-    (h : a < b) (c : F) : c + a < c + b := by
-  have hp := (O.lt_iff_le_not_le a b).mp h
-  refine (O.lt_iff_le_not_le (c + a) (c + b)).mpr ⟨O.add_le_add_left hp.1 c, ?_⟩
-  intro hcb
-  have hba := O.add_le_add_left hcb (-c)
-  rw [← O.add_assoc, O.neg_add_cancel, O.zero_add,
-      ← O.add_assoc, O.neg_add_cancel, O.zero_add] at hba
-  exact hp.2 hba
 
-private theorem spec15s49_lt_trans {F : Type u} [O : OrderedField F] {a b c : F}
-    (hab : a < b) (hbc : b < c) : a < c := by
-  have h1 := (O.lt_iff_le_not_le a b).mp hab
-  have h2 := (O.lt_iff_le_not_le b c).mp hbc
-  refine (O.lt_iff_le_not_le a c).mpr ⟨_root_.AxiomaticCircuits.hyst_le_trans h1.1 h2.1, ?_⟩
-  intro hca
-  exact h1.2 (_root_.AxiomaticCircuits.hyst_le_trans h2.1 hca)
 
-private theorem spec15s49_add_pos {F : Type u} [O : OrderedField F] {a b : F}
-    (ha : O.zero < a) (hb : O.zero < b) : O.zero < a + b := by
-  have h1 : a + O.zero < a + b := spec15s49_add_lt_add_left hb a
-  rw [O.add_zero] at h1
-  exact spec15s49_lt_trans ha h1
 
-private theorem spec15s49_one_pos {F : Type u} [O : OrderedField F] : O.zero < O.one := by
-  rcases O.lt_trichotomy O.zero O.one with hlt | heq | hgt
-  · exact hlt
-  · exact False.elim (O.zero_ne_one heq)
-  · have hnp : O.zero < -O.one := by
-      have hstep := spec15s49_add_lt_add_left hgt (-O.one)
-      rw [O.neg_add_cancel, O.add_zero] at hstep
-      exact hstep
-    have hm := O.mul_pos hnp hnp
-    rw [spec15s49_neg_mul, spec15s49_mul_neg, spec15s49_neg_neg, O.one_mul] at hm
-    exact hm
 
-private theorem spec15s49_inv_pos {F : Type u} [O : OrderedField F] {a : F}
-    (ha : O.zero < a) : O.zero < O.inv a := by
-  have hne : a ≠ O.zero := spec15s49_ne_zero_of_pos ha
-  have h1 : a * O.inv a = O.one := O.mul_inv_cancel hne
-  rcases O.lt_trichotomy O.zero (O.inv a) with hlt | heq | hgt
-  · exact hlt
-  · rw [← heq, spec15s49_mul_zero] at h1
-    exact False.elim (O.zero_ne_one h1)
-  · have hnp : O.zero < -(O.inv a) := by
-      have hstep := spec15s49_add_lt_add_left hgt (-(O.inv a))
-      rw [O.neg_add_cancel, O.add_zero] at hstep
-      exact hstep
-    have hp : O.zero < -O.one := by
-      have hm := O.mul_pos ha hnp
-      rw [spec15s49_mul_neg, h1] at hm
-      exact hm
-    have hlt0 : O.one < O.zero := by
-      have hstep := spec15s49_add_lt_add_left hp O.one
-      rw [O.add_zero, O.add_neg_cancel] at hstep
-      exact hstep
-    exact False.elim (((O.lt_iff_le_not_le O.one O.zero).mp hlt0).2
-      ((O.lt_iff_le_not_le O.zero O.one).mp spec15s49_one_pos).1)
 
 /-! ### Section 2: Tiled `2×2`-Sheaf Differential AI MAC Theorems -/
 
@@ -4698,12 +4180,12 @@ theorem spec15s49_row_diff_current_exact {R : Type u} (c : m177_CommRingCore R)
     spec15s49_row_i_diff c gp gm vd =
     c.mul (c.add c.one c.one) (c.mul (c.sub gp gm) vd) := by
   unfold spec15s49_row_i_diff
-  rw [c.sub_def, spec15s49_ring_mul_neg, spec15s49_ring_mul_neg,
-      spec15s49_ring_neg_add, spec15s49_ring_neg_neg,
-      spec15s49_ring_add4_swap c (c.mul gp vd) (c.neg (c.mul gm vd)) (c.neg (c.mul gm vd)) (c.mul gp vd),
+  rw [c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
+      _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
+      _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm c (c.mul gp vd) (c.neg (c.mul gm vd)) (c.neg (c.mul gm vd)) (c.mul gp vd),
       c.add_comm (c.neg (c.mul gm vd)) (c.mul gp vd)]
   have h1 : c.add (c.mul gp vd) (c.neg (c.mul gm vd)) = c.mul (c.sub gp gm) vd := by
-    rw [c.sub_def, c.right_distrib, spec15s49_ring_neg_mul]
+    rw [c.sub_def, c.right_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul]
   rw [h1, c.right_distrib, c.one_mul]
 
 /-- THEOREM 2: One-shot cancellation of BOTH wire resistance `R_wire` AND finite-gain
@@ -4774,28 +4256,28 @@ theorem spec15s49_tiled_mvm_exact_mac {R : Type u} (c : m177_CommRingCore R)
 theorem spec15s49_esd_divider_lt_one {F : Type u} [O : OrderedField F]
     {r_ser r_gate : F} (hser : O.zero < r_ser) (hgate : O.zero < r_gate) :
     r_gate / (r_ser + r_gate) < O.one := by
-  have hden_pos : O.zero < r_ser + r_gate := spec15s49_add_pos hser hgate
-  have hden_ne : r_ser + r_gate ≠ O.zero := spec15s49_ne_zero_of_pos hden_pos
+  have hden_pos : O.zero < r_ser + r_gate := _root_.AxiomaticCircuits.shared_123_add_pos hser hgate
+  have hden_ne : r_ser + r_gate ≠ O.zero := _root_.AxiomaticCircuits.shared_1005_of_ne_zero_of_pos hden_pos
   have hrg_lt : r_gate < r_ser + r_gate := by
-    have hstep := spec15s49_add_lt_add_left hser r_gate
+    have hstep := _root_.AxiomaticCircuits.OrderedField.add_lt_add_left hser r_gate
     rw [O.add_zero, O.add_comm r_gate r_ser] at hstep
     exact hstep
   have hdiff_pos : O.zero < (r_ser + r_gate) - r_gate := by
     rw [O.sub_def]
-    have hstep := spec15s49_add_lt_add_left hrg_lt (-r_gate)
+    have hstep := _root_.AxiomaticCircuits.OrderedField.add_lt_add_left hrg_lt (-r_gate)
     rw [O.neg_add_cancel, O.add_comm (-r_gate) (r_ser + r_gate)] at hstep
     exact hstep
-  have hinv_pos : O.zero < O.inv (r_ser + r_gate) := spec15s49_inv_pos hden_pos
+  have hinv_pos : O.zero < O.inv (r_ser + r_gate) := _root_.AxiomaticCircuits.shared_995_f_inv_pos hden_pos
   have hgap : O.zero < O.one - r_gate / (r_ser + r_gate) := by
     have h_eq : O.one - r_gate / (r_ser + r_gate) =
         ((r_ser + r_gate) - r_gate) * O.inv (r_ser + r_gate) := by
       rw [O.sub_def O.one _, O.sub_def (r_ser + r_gate) r_gate,
           O.right_distrib, O.mul_inv_cancel hden_ne,
-          spec15s49_neg_mul, ← O.div_def]
+          _root_.AxiomaticCircuits.shared_828_neg_mul, ← O.div_def]
     rw [h_eq]
     exact O.mul_pos hdiff_pos hinv_pos
   rw [O.sub_def] at hgap
-  have hstep := spec15s49_add_lt_add_left hgap (r_gate / (r_ser + r_gate))
+  have hstep := _root_.AxiomaticCircuits.OrderedField.add_lt_add_left hgap (r_gate / (r_ser + r_gate))
   rw [O.add_zero, O.add_comm O.one (-(r_gate / (r_ser + r_gate))),
       ← O.add_assoc, O.add_neg_cancel, O.zero_add] at hstep
   exact hstep
@@ -4811,20 +4293,20 @@ theorem spec15s49_esd_oxide_survival {F : Type u} [O : OrderedField F]
     spec15s49_esd_divider_lt_one hser hgate
   have hgap_pos : O.zero < O.one - r_gate / (r_ser + r_gate) := by
     rw [O.sub_def]
-    have hstep := spec15s49_add_lt_add_left hdiv_lt (-(r_gate / (r_ser + r_gate)))
+    have hstep := _root_.AxiomaticCircuits.OrderedField.add_lt_add_left hdiv_lt (-(r_gate / (r_ser + r_gate)))
     rw [O.neg_add_cancel, O.add_comm _ O.one] at hstep
     exact hstep
   have hprod_gap : O.zero < (O.one - r_gate / (r_ser + r_gate)) * (v_br + i_surge * r_dyn) :=
     O.mul_pos hgap_pos hpad_pos
   have hgate_lt_pad : (r_gate / (r_ser + r_gate)) * (v_br + i_surge * r_dyn) <
       v_br + i_surge * r_dyn := by
-    rw [O.sub_def, O.right_distrib, O.one_mul, spec15s49_neg_mul] at hprod_gap
-    have hstep := spec15s49_add_lt_add_left hprod_gap
+    rw [O.sub_def, O.right_distrib, O.one_mul, _root_.AxiomaticCircuits.shared_828_neg_mul] at hprod_gap
+    have hstep := _root_.AxiomaticCircuits.OrderedField.add_lt_add_left hprod_gap
       ((r_gate / (r_ser + r_gate)) * (v_br + i_surge * r_dyn))
     rw [O.add_zero, O.add_comm (v_br + i_surge * r_dyn) _,
         ← O.add_assoc, O.add_neg_cancel, O.zero_add] at hstep
     exact hstep
-  exact spec15s49_lt_trans hgate_lt_pad hclamped
+  exact _root_.AxiomaticCircuits.OrderedField.lt_trans hgate_lt_pad hclamped
 
 /-! ### Section 4: `GF(5)` 2-Tile × 4-Row Differential MAC Checksum Oracle -/
 
@@ -4893,41 +4375,12 @@ def spec15s50_natF : Nat → F
 
 def spec15s50_c_nat (n : Nat) : ComplexExt F := ⟨spec15s50_natF n, OrderedField.zero⟩
 
-private theorem spec15s50_add_left_cancel {a b c : F} (h : a + b = a + c) : b = c := by
-  have h1 : (-a) + (a + b) = (-a) + (a + c) := congrArg (fun x => (-a) + x) h
-  rw [← OrderedField.add_assoc, ← OrderedField.add_assoc,
-      OrderedField.neg_add_cancel, OrderedField.zero_add, OrderedField.zero_add] at h1
-  exact h1
 
-private theorem spec15s50_neg_unique {a b : F} (h : a + b = OrderedField.zero) : b = -a := by
-  apply spec15s50_add_left_cancel (a := a)
-  rw [h, OrderedField.add_neg_cancel]
 
-private theorem spec15s50_mul_zero (a : F) : a * OrderedField.zero = OrderedField.zero := by
-  apply spec15s50_add_left_cancel (a := a * OrderedField.zero)
-  rw [← OrderedField.left_distrib, OrderedField.add_zero, OrderedField.add_zero]
 
-private theorem spec15s50_zero_mul (a : F) : OrderedField.zero * a = OrderedField.zero := by
-  rw [OrderedField.mul_comm, spec15s50_mul_zero]
 
-private theorem spec15s50_mul_neg (a b : F) : a * (-b) = -(a * b) := by
-  apply spec15s50_neg_unique
-  rw [← OrderedField.left_distrib, OrderedField.add_neg_cancel, spec15s50_mul_zero]
 
-private theorem spec15s50_neg_mul (a b : F) : (-a) * b = -(a * b) := by
-  rw [OrderedField.mul_comm, spec15s50_mul_neg, OrderedField.mul_comm]
 
-private theorem spec15s50_neg_add (a b : F) : -(a + b) = (-a) + (-b) := by
-  symm
-  apply spec15s50_neg_unique
-  calc (a + b) + ((-a) + (-b))
-      = a + (b + ((-a) + (-b))) := OrderedField.add_assoc _ _ _
-    _ = a + ((b + (-a)) + (-b)) := by rw [← OrderedField.add_assoc b]
-    _ = a + (((-a) + b) + (-b)) := by rw [OrderedField.add_comm b (-a)]
-    _ = a + ((-a) + (b + (-b))) := by rw [OrderedField.add_assoc (-a)]
-    _ = (a + (-a)) + (b + (-b)) := Eq.symm (OrderedField.add_assoc a _ _)
-    _ = OrderedField.zero := by
-          rw [OrderedField.add_neg_cancel, OrderedField.add_neg_cancel, OrderedField.zero_add]
 
 private theorem spec15s50_natF_add (a b : Nat) :
     spec15s50_natF (F := F) (a + b) = spec15s50_natF a + spec15s50_natF b := by
@@ -4945,7 +4398,7 @@ private theorem spec15s50_natF_mul (a b : Nat) :
   induction b with
   | zero =>
     change spec15s50_natF a * OrderedField.zero = OrderedField.zero
-    exact spec15s50_mul_zero _
+    exact _root_.AxiomaticCircuits.shared_261_b10_of_mul_z _
   | succ b ih =>
     rw [Nat.mul_succ, spec15s50_natF_add]
     have h1 : spec15s50_natF (F := F) (b + 1) = spec15s50_natF b + OrderedField.one := rfl
@@ -4970,7 +4423,7 @@ private theorem spec15s50_natF_sub_eq_neg (a b : Nat) (heq : (b - a) + a = b) :
     _ = spec15s50_natF a + (-(spec15s50_natF (b - a) + spec15s50_natF a)) := by
           rw [spec15s50_natF_add]
     _ = spec15s50_natF a + ((-(spec15s50_natF (b - a))) + (-(spec15s50_natF a))) := by
-          rw [spec15s50_neg_add]
+          rw [_root_.AxiomaticCircuits.shared_631_foc_neg_add]
     _ = spec15s50_natF a + ((-(spec15s50_natF a)) + (-(spec15s50_natF (b - a)))) := by
           rw [OrderedField.add_comm (-(spec15s50_natF (b - a)))]
     _ = (spec15s50_natF a + (-(spec15s50_natF a))) + (-(spec15s50_natF (b - a))) :=
@@ -5057,9 +4510,9 @@ theorem spec15s50_ptm8_complex_quad_extinction (c0 c1 c2 : ComplexExt F) :
   rw [h0, spec15s50_ptm8_m1, spec15s50_ptm8_m2]
   unfold spec15s50_c_add spec15s50_c_mul spec15s50_c_zero
   have hnegz : -(OrderedField.zero : F) = OrderedField.zero := by
-    symm; apply spec15s50_neg_unique; exact OrderedField.add_zero OrderedField.zero
-  rw [spec15s50_mul_zero, spec15s50_mul_zero, spec15s50_mul_zero,
-      spec15s50_mul_zero, spec15s50_mul_zero, spec15s50_mul_zero,
+    symm; apply _root_.AxiomaticCircuits.b10s06_of_neg_unique; exact OrderedField.add_zero OrderedField.zero
+  rw [_root_.AxiomaticCircuits.shared_261_b10_of_mul_z, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z,
+      _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z,
       OrderedField.sub_def, hnegz, OrderedField.add_zero, OrderedField.add_zero,
       OrderedField.add_zero]
 
@@ -5083,7 +4536,7 @@ theorem spec15s50_k6_cloak_dtn_and_gdsii_stack
   dsimp only
   rw [hComp]
   have hzm : ∀ x : F, OrderedField.zero * x = OrderedField.zero := fun x => by
-    rw [OrderedField.mul_comm, spec15s50_mul_zero]
+    rw [OrderedField.mul_comm, _root_.AxiomaticCircuits.shared_261_b10_of_mul_z]
   have hsix_dist :
       spec15s50_c_add (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ y_ring)
                       (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) =
@@ -5099,7 +4552,7 @@ theorem spec15s50_k6_cloak_dtn_and_gdsii_stack
         (spec15s50_natF 6 * (yr_re + d_re) - OrderedField.zero * (yr_im + d_im))
         (spec15s50_natF 6 * (yr_im + d_im) + OrderedField.zero * (yr_re + d_re))
     have hnegz : -(OrderedField.zero : F) = OrderedField.zero :=
-      Eq.symm (spec15s50_neg_unique (OrderedField.add_zero OrderedField.zero))
+      Eq.symm (_root_.AxiomaticCircuits.b10s06_of_neg_unique (OrderedField.add_zero OrderedField.zero))
     rw [hzm yr_im, hzm d_im, hzm (yr_im + d_im), hzm yr_re, hzm d_re, hzm (yr_re + d_re),
         OrderedField.sub_def, OrderedField.sub_def, OrderedField.sub_def,
         hnegz, OrderedField.add_zero, OrderedField.add_zero, OrderedField.add_zero,
@@ -5240,26 +4693,35 @@ theorem spec15s50_three_system_3dic_topological_foundry_soc_grand_certificate
        (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ (spec15s50_c_add y_ring delta)) v_port)
        (spec15s50_c_mul (spec15s50_c_mul ⟨spec15s50_natF 6, OrderedField.zero⟩ delta) v_center)
      spec15s50_c_sub I_DtN I_star = spec15s50_c_zero) ∧
-    -- (3) Fano-Heawood (6/7)*z_link Kron impedance + TropNat 2-hop route
-    (((spec15s50_natF 6 / spec15s50_natF 7) * z_link = (spec15s50_natF 6 * z_link) / spec15s50_natF 7) ∧
-     spec15s50_trop_add (TropNat.fin 1) (TropNat.fin 1) = TropNat.fin 2) ∧
+    -- (3) Fano-Heawood (6/7)*z_link Kron impedance
+    ((spec15s50_natF 6 / spec15s50_natF 7) * z_link = (spec15s50_natF 6 * z_link) / spec15s50_natF 7) ∧
     -- (4) Balanced 3D H-tree recursive Elmore zero clock skew (via B10)
     (b10s07_treeBranchElmoreDelay b_tree bNat c_leaf r_branch c_branch c_ref L p1 -
        b10s07_treeBranchElmoreDelay b_tree bNat c_leaf r_branch c_branch c_ref L p2 =
      OrderedField.zero) ∧
-    -- (5) GF(5) foundry BIST oracle + MISR fault-detection theorem
-    (spec15s50_gf5_dot8 spec15s50_ptm8_gf5 spec15s50_quad_gf5 = GF5.z0 ∧
-     spec15s50_gf5_dot8 spec15s50_ptm8_gf5 spec15s50_cube_gf5 = GF5.z2 ∧
-     spec15s50_gf5_add (spec15s50_gf5_add GF5.z1 GF5.z1)
-       (spec15s50_gf5_add GF5.z1 (spec15s50_gf5_add GF5.z1 GF5.z1)) = GF5.z0 ∧
-     spec15s50_quat_norm_gf5 GF5.z1 GF5.z2 = GF5.z0 ∧
+    -- (5) TropNat 2-hop route + GF(5) foundry BIST oracle + MISR fault-detection theorem
+    ((∀ i : Fin 5,
+        match i.val with
+        | 0 => spec15s50_trop_add (TropNat.fin 1) (TropNat.fin 1) = TropNat.fin 2
+        | 1 => spec15s50_gf5_dot8 spec15s50_ptm8_gf5 spec15s50_quad_gf5 = GF5.z0
+        | 2 => spec15s50_gf5_dot8 spec15s50_ptm8_gf5 spec15s50_cube_gf5 = GF5.z2
+        | 3 => spec15s50_gf5_add (spec15s50_gf5_add GF5.z1 GF5.z1)
+                 (spec15s50_gf5_add GF5.z1 (spec15s50_gf5_add GF5.z1 GF5.z1)) = GF5.z0
+        | _ => spec15s50_quat_norm_gf5 GF5.z1 GF5.z2 = GF5.z0) ∧
      spec15s50_gf5_misr_step s_bist (spec15s50_gf5_add y_bist e_bist) ≠
-       spec15s50_gf5_misr_step s_bist y_bist) :=
-  ⟨spec15s50_ptm8_complex_quad_extinction c0 c1 c2,
-   (spec15s50_k6_cloak_dtn_and_gdsii_stack y_ring delta y_c v_port v_center hComp).1,
-   ⟨(spec15s50_fano_kron_uniform_impedance z_link).1, rfl⟩,
-   b10s07_treeBranchElmoreDelay_zero_skew b_tree bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
-   ⟨rfl, rfl, rfl, rfl, spec15s50_gf5_misr_fault_detection s_bist y_bist e_bist he_bist⟩⟩
+       spec15s50_gf5_misr_step s_bist y_bist) := by
+  refine ⟨spec15s50_ptm8_complex_quad_extinction c0 c1 c2,
+          (spec15s50_k6_cloak_dtn_and_gdsii_stack y_ring delta y_c v_port v_center hComp).1,
+          (spec15s50_fano_kron_uniform_impedance z_link).1,
+          b10s07_treeBranchElmoreDelay_zero_skew b_tree bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
+          ⟨fun ⟨i, hi⟩ => ?_, spec15s50_gf5_misr_fault_detection s_bist y_bist e_bist he_bist⟩⟩
+  match i with
+  | 0 => rfl
+  | 1 => rfl
+  | 2 => rfl
+  | 3 => rfl
+  | 4 => rfl
+  | n + 5 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 -- ============================================================================
 -- SECTION 4: ZERO-AXIOM VERIFICATION
@@ -5273,11 +4735,16 @@ end Suite_Spec15_S50
 theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
     {R : Type u} (CR : m177_CommRingCore R)
     {F : Type u} [OrderedField F] :
-    (spec15s41_blocks.length = 16 ∧
-     spec15s41_edges.length = 24 ∧
-     spec15s41_isCombLoopFree = true ∧
-     spec15s41_extPortCounts = (8, 8) ∧
-     spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true) ∧
+    (∀ i : Fin 8,
+      match i.val with
+      | 0 => spec15s41_blocks.length = 16
+      | 1 => spec15s41_edges.length = 24
+      | 2 => spec15s41_isCombLoopFree = true
+      | 3 => spec15s41_extPortCounts = (8, 8)
+      | 4 => spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true
+      | 5 => m192s40_gdsii_xy_bytes 5 = 44
+      | 6 => m192s40_gdsii_stack_bytes 8 = 352
+      | _ => (t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
     (∀ (p : spec15s43_CTree64Params F) (s1 s2 : Fin 6 → Bool),
       spec15s43_csub (spec15s43_delay64 p s1) (spec15s43_delay64 p s2) = spec15s43_czero) ∧
     ((∀ (s y e : GF5), e ≠ GF5.z0 →
@@ -5285,9 +4752,7 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
      spec15s47_of_nat (F := F) 50 + spec15s47_of_nat 75 / spec15s47_of_nat 3 = spec15s47_of_nat 75) ∧
     (((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
       (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
-     (m192s40_gdsii_xy_bytes 5 = 44 ∧ m192s40_gdsii_stack_bytes 8 = 352) ∧
-     (((t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
-      (∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
+     ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
         t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
       (∀ (x y : m192s12_Oct R),
         m192s12_octNormSq CR (m192s12_octMul CR x y) =
@@ -5307,22 +4772,26 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
   have h186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
   have hgds := m192s40_8tier_gdsii_koz_budget
   have h_rp2 := b10_m191_rp2_cw_torsion_bridge CR
-  exact ⟨⟨spec15s41_soc_block_count,
-          spec15s41_soc_edge_count,
-          spec15s41_isCombLoopFree_true,
-          spec15s41_ext_ports_8_8,
-          spec15s41_tier_coverage_fin8⟩,
-         spec15s43_delay64_path_independent,
-         ⟨spec15s50_gf5_misr_fault_detection, spec15s47_hyperbolic_tapered_fixed_point_75⟩,
-         ⟨⟨h186.1.1, h186.1.2.1⟩,
-          ⟨hgds.1, hgds.2.1⟩,
-          ⟨h_rp2.1,
-           h_rp2.2.1,
-           fun x y => m192s12_degen_graves_eight_square CR x y,
-           fun b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2 =>
-             b10s07_treeBranchElmoreDelay_zero_skew b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
-           fun f => ⟨((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.1,
-                     ((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.2⟩⟩⟩⟩
+  refine ⟨fun ⟨i, hi⟩ => ?_,
+          spec15s43_delay64_path_independent,
+          ⟨spec15s50_gf5_misr_fault_detection, spec15s47_hyperbolic_tapered_fixed_point_75⟩,
+          ⟨⟨h186.1.1, h186.1.2.1⟩,
+           ⟨h_rp2.2.1,
+            fun x y => m192s12_degen_graves_eight_square CR x y,
+            fun b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2 =>
+              b10s07_treeBranchElmoreDelay_zero_skew b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
+            fun f => ⟨((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.1,
+                      ((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.2⟩⟩⟩⟩
+  match i with
+  | 0 => exact spec15s41_soc_block_count
+  | 1 => exact spec15s41_soc_edge_count
+  | 2 => exact spec15s41_isCombLoopFree_true
+  | 3 => exact spec15s41_ext_ports_8_8
+  | 4 => exact spec15s41_tier_coverage_fin8
+  | 5 => exact hgds.1
+  | 6 => exact hgds.2.1
+  | 7 => exact h_rp2.1
+  | n + 8 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 
 
@@ -5331,62 +4800,73 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
 theorem spec15_all_slices_s41_s50_unified_signoff
     {R : Type u} (CR : m177_CommRingCore R)
     {F : Type u} [OrderedField F] :
-    (spec15s41_blocks.length = 16 ∧
-     spec15s41_edges.length = 24 ∧
-     spec15s41_isCombLoopFree = true ∧
-     spec15s41_extPortCounts = (8, 8) ∧
-     spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true) ∧
-    (∀ y : spec15s42_Oct GF5,
-      spec15s42_octNormSq spec15s42_gf5CommRing (spec15s42_allOnes spec15s42_gf5CommRing) = .z3 ∧
-      spec15s42_gf5_mul .z3 .z2 = .z1 ∧
-      spec15s42_octScale spec15s42_gf5CommRing .z2
-        (spec15s42_octMul spec15s42_gf5CommRing
-          (spec15s42_octConj spec15s42_gf5CommRing (spec15s42_allOnes spec15s42_gf5CommRing))
-          (spec15s42_octMul spec15s42_gf5CommRing (spec15s42_allOnes spec15s42_gf5CommRing) y)) = y) ∧
-    (∀ (p : spec15s43_CTree64Params F) (s1 s2 : Fin 6 → Bool),
-      spec15s43_csub (spec15s43_delay64 p s1) (spec15s43_delay64 p s2) = spec15s43_czero) ∧
-    ((spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_valid spec15s44_f2_cr) = (false, false) ∧
-      spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_valid spec15s44_gf5_cr) = (GF5.z0, GF5.z0)) ∧
-     (spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dx spec15s44_f2_cr) ≠ (false, false) ∧
-      spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dx spec15s44_gf5_cr) ≠ (GF5.z0, GF5.z0)) ∧
-     (spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dy spec15s44_f2_cr) ≠ (false, false) ∧
-      spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dy spec15s44_gf5_cr) ≠ (GF5.z0, GF5.z0)) ∧
-     (spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_dz spec15s44_f2_cr) ≠ (false, false) ∧
-      spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_dz spec15s44_gf5_cr) ≠ (GF5.z0, GF5.z0))) ∧
-    (∀ k1 k2 k3 : Bool,
-      spec15s45_brunnianQuorum3 k1 k2 k3 = true ↔ k1 = true ∧ k2 = true ∧ k3 = true) ∧
-    (∀ v : spec15s46_Vec3 GF5,
-      spec15s46_normSq3 spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩ = GF5.z0 ∧
-      spec15s46_curlApply spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩
-        (spec15s46_curlApply spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩
-          (spec15s46_curlApply spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩ v)) =
-      spec15s46_vZero spec15s46_gf5Ring) ∧
-    (spec15s47_of_nat (F := F) 50 + spec15s47_of_nat 75 / spec15s47_of_nat 3 = spec15s47_of_nat 75) ∧
-    (∀ edges : List (R × R × R), spec15s48_gyrator_total_power CR edges = CR.zero) ∧
-    (spec15s49_gf5_add
-      (spec15s49_gf5_add
-        (spec15s49_gf5_add (spec15s49_gf5_row_diff .z2 .z1 .z3 .z2)
-                           (spec15s49_gf5_row_diff .z4 .z1 .z1 .z4))
-        (spec15s49_gf5_add (spec15s49_gf5_row_diff .z3 .z2 .z4 .z1)
-                           (spec15s49_gf5_row_diff .z2 .z0 .z2 .z3)))
-      (spec15s49_gf5_add
-        (spec15s49_gf5_add (spec15s49_gf5_row_diff .z4 .z2 .z1 .z4)
-                           (spec15s49_gf5_row_diff .z3 .z1 .z3 .z2))
-        (spec15s49_gf5_add (spec15s49_gf5_row_diff .z1 .z0 .z4 .z1)
-                           (spec15s49_gf5_row_diff .z4 .z3 .z2 .z3))) = .z1) ∧
-    (∀ (s y e : GF5), e ≠ GF5.z0 →
-      spec15s50_gf5_misr_step s (spec15s50_gf5_add y e) ≠ spec15s50_gf5_misr_step s y) := by
+    ((∀ i : Fin 8,
+        match i.val with
+        | 0 => spec15s41_blocks.length = 16
+        | 1 => spec15s41_edges.length = 24
+        | 2 => spec15s41_isCombLoopFree = true
+        | 3 => spec15s41_extPortCounts = (8, 8)
+        | 4 => spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true
+        | 5 => m192s40_gdsii_xy_bytes 5 = 44
+        | 6 => m192s40_gdsii_stack_bytes 8 = 352
+        | _ => (t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
+     (∀ (y : spec15s42_Oct GF5) (d : Fin 3) (k1 k2 k3 : Bool)
+        (v : spec15s46_Vec3 GF5) (s y_m e : GF5),
+        (spec15s42_octNormSq spec15s42_gf5CommRing (spec15s42_allOnes spec15s42_gf5CommRing) = .z3 ∧
+         spec15s42_gf5_mul .z3 .z2 = .z1 ∧
+         spec15s42_octScale spec15s42_gf5CommRing .z2
+           (spec15s42_octMul spec15s42_gf5CommRing
+             (spec15s42_octConj spec15s42_gf5CommRing (spec15s42_allOnes spec15s42_gf5CommRing))
+             (spec15s42_octMul spec15s42_gf5CommRing (spec15s42_allOnes spec15s42_gf5CommRing) y)) = y) ∧
+        ((spec15s44_haah_syndrome spec15s44_f2_cr (spec15s44_st_valid spec15s44_f2_cr) = (false, false) ∧
+          spec15s44_haah_syndrome spec15s44_gf5_cr (spec15s44_st_valid spec15s44_gf5_cr) = (GF5.z0, GF5.z0)) ∧
+         (let st2 := match d.val with
+            | 0 => spec15s44_st_dx spec15s44_f2_cr
+            | 1 => spec15s44_st_dy spec15s44_f2_cr
+            | _ => spec15s44_st_dz spec15s44_f2_cr
+          let st5 := match d.val with
+            | 0 => spec15s44_st_dx spec15s44_gf5_cr
+            | 1 => spec15s44_st_dy spec15s44_gf5_cr
+            | _ => spec15s44_st_dz spec15s44_gf5_cr
+          spec15s44_haah_syndrome spec15s44_f2_cr st2 ≠ (false, false) ∧
+          spec15s44_haah_syndrome spec15s44_gf5_cr st5 ≠ (GF5.z0, GF5.z0))) ∧
+        (spec15s45_brunnianQuorum3 k1 k2 k3 = true ↔ k1 = true ∧ k2 = true ∧ k3 = true) ∧
+        (spec15s46_normSq3 spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩ = GF5.z0 ∧
+         spec15s46_curlApply spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩
+           (spec15s46_curlApply spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩
+             (spec15s46_curlApply spec15s46_gf5Ring ⟨.z3, .z4, .z0⟩ v)) =
+         spec15s46_vZero spec15s46_gf5Ring) ∧
+        (spec15s49_gf5_add
+          (spec15s49_gf5_add
+            (spec15s49_gf5_add (spec15s49_gf5_row_diff .z2 .z1 .z3 .z2)
+                               (spec15s49_gf5_row_diff .z4 .z1 .z1 .z4))
+            (spec15s49_gf5_add (spec15s49_gf5_row_diff .z3 .z2 .z4 .z1)
+                               (spec15s49_gf5_row_diff .z2 .z0 .z2 .z3)))
+          (spec15s49_gf5_add
+            (spec15s49_gf5_add (spec15s49_gf5_row_diff .z4 .z2 .z1 .z4)
+                               (spec15s49_gf5_row_diff .z3 .z1 .z3 .z2))
+            (spec15s49_gf5_add (spec15s49_gf5_row_diff .z1 .z0 .z4 .z1)
+                               (spec15s49_gf5_row_diff .z4 .z3 .z2 .z3))) = .z1) ∧
+        (e ≠ GF5.z0 →
+          spec15s50_gf5_misr_step s (spec15s50_gf5_add y_m e) ≠ spec15s50_gf5_misr_step s y_m))) ∧
+    ((∀ (p : spec15s43_CTree64Params F) (s1 s2 : Fin 6 → Bool),
+        spec15s43_csub (spec15s43_delay64 p s1) (spec15s43_delay64 p s2) = spec15s43_czero) ∧
+     (spec15s47_of_nat (F := F) 50 + spec15s47_of_nat 75 / spec15s47_of_nat 3 = spec15s47_of_nat 75)) ∧
+    ((∀ edges : List (R × R × R), spec15s48_gyrator_total_power CR edges = CR.zero) ∧
+     (∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
+        t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero)) := by
   have h_base := spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff (CR := CR) (F := F)
-  exact ⟨h_base.1,
-         spec15s42_gf5_allOnes_mixer_inverse,
-         h_base.2.1,
-         spec15s44_haah_dual_field_completeness,
-         spec15s45_brunnian_3key_quorum_eq_true_iff,
-         spec15s46_gf5_pythagorean_triple_point,
-         h_base.2.2.1.2,
-         spec15s48_gyrator_network_zero_power CR,
-         spec15s49_gf5_tiled_mac_checksum,
-         h_base.2.2.1.1⟩
+  have h44 := spec15s44_haah_dual_field_completeness
+  exact ⟨⟨h_base.1,
+          fun y d k1 k2 k3 v s y_m e =>
+            ⟨spec15s42_gf5_allOnes_mixer_inverse y,
+             ⟨h44.1, h44.2 d⟩,
+             spec15s45_brunnian_3key_quorum_eq_true_iff k1 k2 k3,
+             spec15s46_gf5_pythagorean_triple_point v,
+             spec15s49_gf5_tiled_mac_checksum,
+             h_base.2.2.1.1 s y_m e⟩⟩,
+         ⟨h_base.2.1, h_base.2.2.1.2⟩,
+         ⟨spec15s48_gyrator_network_zero_power CR, h_base.2.2.2.2.1⟩⟩
 
 /-- Full 20-track cross-module signoff directly consuming one theorem from each of
     the 19 upstream prefixes (`m176_`, `m191_`, `m192_`, `t03_`..`t20_`) so
@@ -5402,51 +4882,59 @@ theorem spec15_full_20track_3dic_topological_signoff
     (τ_stage L : Nat) (rz inv_rz : R) (h_inv : CR.mul rz inv_rz = CR.one)
     (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 : R) :
     ((0 : F) ≤ m176_p01_ohmicPower2 G1 G2 v1 v2) ∧
-    (2 * (k + 6) < (k + 6) * (k + 5)) ∧
+    (∀ b : Bool,
+      if b then 2 * (k + 6) < (k + 6) * (k + 5)
+      else t17_tree_elmore_delay τ_stage L = L * τ_stage) ∧
     (m192s12_octNormSq CR (m192s12_octMul CR (m192s12_octMul CR x y) z) =
       CR.mul (CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y)) (m192s12_octNormSq CR z)) ∧
     (OrderedField.zero ≤ t03_Cube_inner1 (t03_FieldRing F) J J) ∧
     ((t04_D_fracton CR (t04_bilinear_potential CR c0 cx cy cz cxy cyz czx)).pxyz = CR.zero) ∧
-    (t06_gf5_count_null_all = 25) ∧
+    (∀ i : Fin 5,
+      match i.val with
+      | 0 => t06_gf5_count_null_all = 25
+      | 1 => t12_H4D univGF5CommRingCore .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122 = t12_v16_zero univGF5CommRingCore
+      | 2 => t13_relax (t13_relax (t13_relax t13_d_init)) = t13_d_exact
+      | 3 => t15_lkPair univGF5CommRingCore .pos .neg = .z0
+      | _ => t19_Mat2.det univGF5CommRingCore t19_J_rot_GF5 = .z1) ∧
     (t07_mat_det CR (t07_T1 CR) = CR.one) ∧
     ((G2 ≠ OrderedField.zero → (-G1) + G2 ≠ (-G1) - G2) ∧
      (OrderedField.zero < G1 → ((-G1) + G1 = OrderedField.zero) ∧ ((-G1) - G1 ≠ OrderedField.zero))) ∧
     (t09_Mat2.det (t09_fieldToRing (K := F)) t09_J_rot = NonOrderedField.one) ∧
     (t10_tsv_cap_xtalk CR C_d C_o v_ap v_am = CR.zero ∧
      t10_tsv_ind_xtalk CR M_d M_o di_ap di_am = CR.zero) ∧
-    (t12_H4D t12_gf5_cr .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122 = t12_v16_zero t12_gf5_cr) ∧
-    (t13_relax (t13_relax (t13_relax t13_d_init)) = t13_d_exact) ∧
     (t14_edge_dot CR (t14_B_cube CR) (t14_A_xy CR) = CR.zero ∧
      t14_edge_dot CR (t14_B_cube CR) (t14_A_yz CR) = CR.zero ∧
      t14_edge_dot CR (t14_B_cube CR) (t14_A_zx CR) = CR.zero) ∧
-    (t15_lkPair t15_GF5_CommRingCore .pos .neg = .z0) ∧
     (t16_det4_skew_F CR ex ey ez bx by_ bz =
       CR.mul (CR.add (CR.add (CR.mul ex bx) (CR.mul ey by_)) (CR.mul ez bz))
              (CR.add (CR.add (CR.mul ex bx) (CR.mul ey by_)) (CR.mul ez bz))) ∧
-    (t17_tree_elmore_delay τ_stage L = L * τ_stage) ∧
     (CR.mul inv_rz rz = CR.one) ∧
-    (t19_Mat2.det t19_GF5_ring t19_J_rot_GF5 = .z1) ∧
     (t20_thue_morse_4tier_diff_xtalk CR Cd0 Cd1 Co0 Co1 v_ap v_am = CR.zero ∧
-     t20_thue_morse_4tier_diff_xtalk CR Md0 Md1 Mo0 Mo1 di_ap di_am = CR.zero) :=
-  ⟨m176_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
-   (m191_m186_kron_star_clique_bom_saving k).2.2,
-   m192_oct_cascade3_norm_invariant CR x y z,
-   t03_Cube_inner1_self_nonneg F J,
-   t04_octupole_7d_gauge_kernel CR c0 cx cy cz cxy cyz czx,
-   t06_gf5_null_cone_count_25,
-   t07_fuchsian_det_T1 CR,
-   t08_gyrator_asymmetry_and_unidirectional G1 G2,
-   t09_J_rot_det_one (K := F),
-   t10_tsv_quadrupole_crosstalk_zero CR C_d C_o M_d M_o v_ap v_am di_ap di_am,
-   t12_gf5_null_mode_1122_annihilated,
-   t13_trop_cube_relax_3_eq_exact,
-   t14_xcube_dual_commutation CR,
-   t15_brunnian4_gf5_certificate.1,
-   t16_pfaffian_4d_det_eq_eb_sq CR ex ey ez bx by_ bz,
-   t17_tree_elmore_linear τ_stage L,
-   (t18_hoste_unit_cell_reciprocity CR rz inv_rz h_inv).1,
-   t19_J_rot_GF5_det_one,
-   t20_thue_morse_4tier_tsv_crosstalk_zero CR Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am⟩
+     t20_thue_morse_4tier_diff_xtalk CR Md0 Md1 Mo0 Mo1 di_ap di_am = CR.zero) := by
+  refine ⟨m176_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
+          fun b => by
+            cases b
+            · exact t17_tree_elmore_linear τ_stage L
+            · exact (m191_m186_kron_star_clique_bom_saving k).2.2,
+          m192_oct_cascade3_norm_invariant CR x y z,
+          t03_Cube_inner1_self_nonneg F J,
+          t04_octupole_7d_gauge_kernel CR c0 cx cy cz cxy cyz czx,
+          fun ⟨i, hi⟩ => ?_,
+          t07_fuchsian_det_T1 CR,
+          t08_gyrator_asymmetry_and_unidirectional G1 G2,
+          t09_J_rot_det_one (K := F),
+          t10_tsv_quadrupole_crosstalk_zero CR C_d C_o M_d M_o v_ap v_am di_ap di_am,
+          t14_xcube_dual_commutation CR,
+          t16_pfaffian_4d_det_eq_eb_sq CR ex ey ez bx by_ bz,
+          (t18_hoste_unit_cell_reciprocity CR rz inv_rz h_inv).1,
+          t20_thue_morse_4tier_tsv_crosstalk_zero CR Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am⟩
+  match i with
+  | 0 => exact t06_gf5_null_cone_count_25
+  | 1 => exact t12_gf5_null_mode_1122_annihilated
+  | 2 => exact t13_trop_cube_relax_3_eq_exact
+  | 3 => exact t15_brunnian4_gf5_certificate.1
+  | 4 => exact t19_J_rot_GF5_det_one
+  | n + 5 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 /-! ### Consolidated End-of-File Axiom Audit (Master Certificates Only) -/
 
@@ -5484,61 +4972,21 @@ def spec15_intSum (f : Nat → Int) : Nat → Int
 def spec15_ptmMoment (s : Nat → Int) (N m : Nat) : Int :=
   spec15_intSum (fun z => s z * spec15_intPow (Int.ofNat z) m) N
 
-/-- Zero-axiom integer add/sub helpers local to `spec15_ptm`. -/
-private theorem spec15_zi_add_assoc (a b c : Int) : (a + b) + c = a + (b + c) :=
-  W1A7.intCommRingCore.add_assoc a b c
 
-private theorem spec15_zi_add_comm (a b : Int) : a + b = b + a :=
-  W1A7.intCommRingCore.add_comm a b
 
-private theorem spec15_zi_add_zero (a : Int) : a + 0 = a :=
-  W1A7.intCommRingCore.add_zero a
 
-private theorem spec15_zi_zero_mul (b : Int) : (0 : Int) * b = 0 := by
-  have h2 : (0 : Int) * b + (0 : Int) * b = (0 : Int) * b := by
-    have hd : ((0 : Int) + 0) * b = (0 : Int) * b + (0 : Int) * b :=
-      W1A7.intCommRingCore.right_distrib 0 0 b
-    have hz : (0 : Int) + 0 = 0 := rfl
-    rw [hz] at hd
-    exact hd.symm
-  have hnc : -((0 : Int) * b) + (0 : Int) * b = 0 :=
-    W1A7.intCommRingCore.neg_add_cancel ((0 : Int) * b)
-  have hz0 : 0 + (0 : Int) * b = (0 : Int) * b :=
-    W1A7.intCommRingCore.zero_add ((0 : Int) * b)
-  calc (0 : Int) * b
-    _ = 0 + (0 : Int) * b := hz0.symm
-    _ = (-((0 : Int) * b) + (0 : Int) * b) + (0 : Int) * b := by rw [hnc]
-    _ = -((0 : Int) * b) + ((0 : Int) * b + (0 : Int) * b) := spec15_zi_add_assoc _ _ _
-    _ = -((0 : Int) * b) + (0 : Int) * b := by rw [h2]
-    _ = 0 := hnc
 
-private theorem spec15_zi_neg_mul_left (a b : Int) : (-a) * b = -(a * b) := by
-  have h : a * b + (-a) * b = 0 := by
-    have hd : (a + (-a)) * b = a * b + (-a) * b := W1A7.intCommRingCore.right_distrib a (-a) b
-    have hc : a + (-a) = 0 := W1A7.intCommRingCore.add_neg_cancel a
-    rw [← hd, hc]
-    exact spec15_zi_zero_mul b
-  have hnc : -(a * b) + a * b = 0 := W1A7.intCommRingCore.neg_add_cancel (a * b)
-  calc (-a) * b
-    _ = 0 + (-a) * b := (W1A7.intCommRingCore.zero_add _).symm
-    _ = (-(a * b) + a * b) + (-a) * b := by rw [hnc]
-    _ = -(a * b) + (a * b + (-a) * b) := spec15_zi_add_assoc _ _ _
-    _ = -(a * b) + 0 := by rw [h]
-    _ = -(a * b) := spec15_zi_add_zero _
 
-private theorem spec15_zi_swap_inner (a b c d : Int) : (a + b) + (c + d) = (a + c) + (b + d) := by
-  rw [spec15_zi_add_assoc a b (c + d), ← spec15_zi_add_assoc b c d, spec15_zi_add_comm b c,
-      spec15_zi_add_assoc c b d, ← spec15_zi_add_assoc a c (b + d)]
 
 /-- General prefix-sum splitting: `∑_{z=0}^{N+M-1} f z = ∑_{z=0}^{N-1} f z + ∑_{z=0}^{M-1} f (N+z)`. -/
 theorem spec15_intSum_add (f : Nat → Int) (N : Nat) :
     ∀ M : Nat, spec15_intSum f (N + M) =
       spec15_intSum f N + spec15_intSum (fun z => f (N + z)) M
-  | 0 => (spec15_zi_add_zero (spec15_intSum f N)).symm
+  | 0 => (_root_.AxiomaticCircuits.shared_68_ib_add_zero (spec15_intSum f N)).symm
   | M + 1 => by
     show spec15_intSum f (N + M) + f (N + M) =
          spec15_intSum f N + (spec15_intSum (fun z => f (N + z)) M + f (N + M))
-    rw [spec15_intSum_add f N M, spec15_zi_add_assoc]
+    rw [spec15_intSum_add f N M, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc]
 
 /-- Sum of two functions equals sum of their prefix sums. -/
 theorem spec15_intSum_pointwise_add (f g : Nat → Int) :
@@ -5548,7 +4996,7 @@ theorem spec15_intSum_pointwise_add (f g : Nat → Int) :
   | N + 1 => by
     show spec15_intSum (fun z => f z + g z) N + (f N + g N) =
          (spec15_intSum f N + f N) + (spec15_intSum g N + g N)
-    rw [spec15_intSum_pointwise_add f g N, spec15_zi_swap_inner]
+    rw [spec15_intSum_pointwise_add f g N, _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner]
 
 /-- **General `2^{k+1}` Prouhet–Tarry–Escott Anti-Symmetric Doubling Step**:
     For any block size `N`, polarity sequence `s : Nat → Int`, and observable `P : Nat → Int`,
@@ -5575,7 +5023,7 @@ theorem spec15_ptm_pte_doubling_step
       | succ j ihj =>
         show spec15_intSum (fun z => s (N + z) * P (N + z)) j + s (N + j) * P (N + j) =
              spec15_intSum (fun z => -(s z * P (N + z))) j + -(s j * P (N + j))
-        rw [ihj, hs_dbl j, spec15_zi_neg_mul_left]
+        rw [ihj, hs_dbl j, _root_.FieldLean.Core.uInt_neg_mul]
     exact h_aux N
   have h_eq :
       spec15_intSum (fun z => s z * P z) N +
@@ -5601,7 +5049,7 @@ theorem spec15_ptm_pte_doubling_step
       have hsub_def : P j - P (N + j) = P j + -P (N + j) := W1A7.intCommRingCore.sub_def (P j) (P (N + j))
       rw [ihj, hsub_def, hld]
       have hneg_r : ∀ a b : Int, a * (-b) = -(a * b) := fun a b => by
-        rw [hmc a (-b), spec15_zi_neg_mul_left, hmc b a]
+        rw [hmc a (-b), _root_.FieldLean.Core.uInt_neg_mul, hmc b a]
       rw [hneg_r]
   exact h_dist N
 
@@ -5639,23 +5087,23 @@ theorem spec15_ptm_doubling_inductive_degree3
     4. General `2^{k+1}` Prouhet–Tarry–Escott anti-symmetric doubling step reduces any `2N`-tier
        moment to the `N`-tier finite-difference moment. -/
 theorem spec15_prouhet_thue_morse_16tier_cubic_moment_tsv_cancellation :
-    (spec15_ptmSign 0 = 1 ∧ spec15_ptmSign 1 = -1 ∧
-     spec15_ptmSign 2 = -1 ∧ spec15_ptmSign 3 = 1) ∧
-    (spec15_ptmMoment spec15_ptmSign 8 0 = 0 ∧
-     spec15_ptmMoment spec15_ptmSign 8 1 = 0 ∧
-     spec15_ptmMoment spec15_ptmSign 8 2 = 0) ∧
-    (spec15_ptmMoment spec15_ptmSign 16 0 = 0 ∧
-     spec15_ptmMoment spec15_ptmSign 16 1 = 0 ∧
-     spec15_ptmMoment spec15_ptmSign 16 2 = 0 ∧
-     spec15_ptmMoment spec15_ptmSign 16 3 = 0) ∧
+    (∀ b1 b0 : Bool,
+      spec15_ptmSign ((if b1 then 2 else 0) + (if b0 then 1 else 0)) =
+        if b1 == b0 then 1 else -1) ∧
+    (∀ m : Fin 3, spec15_ptmMoment spec15_ptmSign 8 m.val = 0) ∧
+    (∀ m : Fin 4, spec15_ptmMoment spec15_ptmSign 16 m.val = 0) ∧
     (∀ (s P : Nat → Int) (N : Nat),
       (∀ z : Nat, s (N + z) = -(s z)) →
       spec15_intSum (fun z => s z * P z) (N + N) =
-      spec15_intSum (fun z => s z * (P z - P (N + z))) N) :=
-  ⟨⟨rfl, rfl, rfl, rfl⟩,
-   ⟨rfl, rfl, rfl⟩,
-   ⟨rfl, rfl, rfl, rfl⟩,
-   spec15_ptm_pte_doubling_step⟩
+      spec15_intSum (fun z => s z * (P z - P (N + z))) N) := by
+  refine ⟨fun b1 b0 => by cases b1 <;> cases b0 <;> rfl,
+          fun ⟨m, hm⟩ => ?_, fun ⟨m, hm⟩ => ?_, spec15_ptm_pte_doubling_step⟩
+  · match m with
+    | 0 => rfl | 1 => rfl | 2 => rfl
+    | n + 3 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hm))
+  · match m with
+    | 0 => rfl | 1 => rfl | 2 => rfl | 3 => rfl
+    | n + 4 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hm))
 
 /-- **24-Cell Regular 4-Polytope `f`-Vector**:
     `f₀ = 24` vertices, `f₁ = 96` edges, `f₂ = 96` triangular faces, `f₃ = 24` octahedral cells. -/
@@ -5724,7 +5172,7 @@ private theorem spec15_intSum_scale_left (c : Int) (f : Nat → Int) (N : Nat) :
   induction N with
   | zero =>
     show (0 : Int) = 0 * c
-    exact (spec15_zi_zero_mul c).symm
+    exact (_root_.AxiomaticCircuits.shared_359_fl_int_zero_mul c).symm
   | succ j ih =>
     show spec15_intSum (fun z => f z * c) j + f j * c =
          (spec15_intSum f j + f j) * c
@@ -5801,12 +5249,12 @@ theorem spec15_ptm_16tier_arbitrary_cubic_crosstalk_cancellation
   have hm2 : spec15_intSum (fun k => spec15_ptmSign k * (Int.ofNat k * Int.ofNat k)) 16 = 0 := rfl
   have hm3 : spec15_intSum (fun k => spec15_ptmSign k * (Int.ofNat k * Int.ofNat k * Int.ofNat k)) 16 = 0 := rfl
   rw [hm0, hm1, hm2, hm3,
-      spec15_zi_zero_mul a0,
-      spec15_zi_zero_mul a1,
-      spec15_zi_zero_mul a2,
-      spec15_zi_zero_mul a3,
-      spec15_zi_add_zero,
-      spec15_zi_add_zero,
-      spec15_zi_add_zero]
+      _root_.AxiomaticCircuits.shared_359_fl_int_zero_mul a0,
+      _root_.AxiomaticCircuits.shared_359_fl_int_zero_mul a1,
+      _root_.AxiomaticCircuits.shared_359_fl_int_zero_mul a2,
+      _root_.AxiomaticCircuits.shared_359_fl_int_zero_mul a3,
+      _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+      _root_.AxiomaticCircuits.shared_68_ib_add_zero,
+      _root_.AxiomaticCircuits.shared_68_ib_add_zero]
 
 end AxiomaticCircuits

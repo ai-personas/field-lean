@@ -6,12 +6,6 @@ namespace AxiomaticCircuits
 
 universe u v w u1 v1 w1 u2 v2 w2
 
-local instance (priority := 90) m180_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
-  ofNat := (4 : F) + 1
-
-private theorem zero_sub {K : Type u} [NonOrderedField K] (a : K) : 0 - a = -a :=
-  NonOrderedField.zero_sub a
-
 /-!
 ================================================================================
 MODULE 180: THE 100% SOLID-STATE TOTAL WATER PURIFICATION SYSTEM
@@ -54,34 +48,17 @@ local instance m180_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 
 local instance m180_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 200) where
   ofNat := (100 : F) + 100
 
-private theorem p01_m180_two_mul {F : Type u} [OrderedField F] (x : F) :
-    (2 : F) * x = x + x := by
-  change (1 + 1) * x = x + x
-  rw [add_mul, one_mul]
 
-private theorem p01_m180_three_mul {F : Type u} [OrderedField F] (x : F) :
-    (3 : F) * x = (x + x) + x := by
-  change (2 + 1) * x = (x + x) + x
-  rw [add_mul, p01_m180_two_mul, one_mul]
 
-private theorem p01_m180_four_mul {F : Type u} [OrderedField F] (x : F) :
-    (4 : F) * x = (x + x) + (x + x) := by
-  change (2 + 2) * x = (x + x) + (x + x)
-  rw [add_mul, p01_m180_two_mul]
 
 private theorem p01_m180_five_mul {F : Type u} [OrderedField F] (x : F) :
     (5 : F) * x = ((x + x) + (x + x)) + x := by
   change (4 + 1) * x = ((x + x) + (x + x)) + x
-  rw [add_mul, p01_m180_four_mul, one_mul]
-
-private theorem p01_m180_two_mul_two {F : Type u} [OrderedField F] :
-    (2 : F) * 2 = 4 := by
-  rw [p01_m180_two_mul]
-  rfl
+  rw [add_mul, _root_.AxiomaticCircuits.m66_four_mul, one_mul]
 
 private theorem p01_m180_four_mul_four {F : Type u} [OrderedField F] :
     (4 : F) * 4 = 16 := by
-  rw [p01_m180_four_mul]
+  rw [_root_.AxiomaticCircuits.m66_four_mul]
   have h44 : (4 : F) + 4 = 5 + 3 :=
     calc (4 : F) + 4
       _ = 4 + (2 + (1 + 1)) := rfl
@@ -102,109 +79,17 @@ private theorem p01_m180_four_mul_four {F : Type u} [OrderedField F] :
     _ = ((5 + 5) + 5) + 1 := (add_assoc (5 + 5 : F) 5 1).symm
     _ = 16 := rfl
 
-private theorem p01_m180_sub_pos_of_lt {F : Type u} [OrderedField F]
-    {a b : F} (h : a < b) : (0 : F) < b - a := by
-  have h1 : (-a) + a < (-a) + b := OrderedField.add_lt_add_left h (-a)
-  rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h1
-  exact h1
-
-private theorem p01_m180_lt_of_sub_pos {F : Type u} [OrderedField F]
-    {a b : F} (h : (0 : F) < b - a) : a < b := by
-  have h1 : a + 0 < a + (b - a) := OrderedField.add_lt_add_left h a
-  rw [add_zero, add_comm a (b - a), sub_add_cancel] at h1
-  exact h1
-
-private theorem p01_m180_mul_lt_mul_left {F : Type u} [OrderedField F]
-    {c a b : F} (hc : (0 : F) < c) (hab : a < b) : c * a < c * b := by
-  have hsub : (0 : F) < b - a := p01_m180_sub_pos_of_lt hab
-  have hm : (0 : F) < c * (b - a) := OrderedField.mul_pos hc hsub
-  rw [mul_sub] at hm
-  exact p01_m180_lt_of_sub_pos hm
-
-private theorem p01_m180_mul_lt_mul_right {F : Type u} [OrderedField F]
-    {c a b : F} (hc : (0 : F) < c) (hab : a < b) : a * c < b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact p01_m180_mul_lt_mul_left hc hab
-
-private theorem p01_m180_inv_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : (0 : F) < inv a := by
-  have hne : a ≠ 0 := ne_of_gt ha
-  cases OrderedField.lt_trichotomy 0 (inv a) with
-  | inl hpos => exact hpos
-  | inr hrest =>
-    cases hrest with
-    | inl heq =>
-      have h1 : a * inv a = 1 := mul_inv_cancel hne
-      rw [← heq, mul_zero] at h1
-      have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-      rw [← h1] at h01
-      exact False.elim (OrderedField.lt_irrefl 0 h01)
-    | inr hneg =>
-      have hn : (0 : F) < -(inv a) := neg_pos_of_neg hneg
-      have hm : (0 : F) < a * (-(inv a)) := OrderedField.mul_pos ha hn
-      rw [mul_neg, mul_inv_cancel hne] at hm
-      have hadd : (1 : F) + 0 < 1 + (-(1 : F)) := OrderedField.add_lt_add_left hm 1
-      rw [add_zero, add_neg_cancel] at hadd
-      exact False.elim
-        (OrderedField.lt_irrefl 0 (OrderedField.lt_trans OrderedField.zero_lt_one hadd))
-
-private theorem p01_m180_div_pos {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a / b := by
-  rw [div_eq_mul_inv]
-  exact OrderedField.mul_pos ha (p01_m180_inv_pos hb)
-
-private theorem p01_m180_sq_lt_sq_of_nonneg {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) : sq a < sq b := by
-  cases (le_iff_lt_or_eq 0 a).mp ha with
-  | inl ha_pos =>
-    have hb_pos : (0 : F) < b := OrderedField.lt_trans ha_pos hab
-    have h1 : a * a < a * b := p01_m180_mul_lt_mul_left ha_pos hab
-    have h2 : a * b < b * b := p01_m180_mul_lt_mul_right hb_pos hab
-    exact OrderedField.lt_trans h1 h2
-  | inr ha0 =>
-    have hb_pos : (0 : F) < b := by
-      rw [ha0]
-      exact hab
-    unfold sq
-    rw [← ha0, mul_zero]
-    exact OrderedField.mul_pos hb_pos hb_pos
 
 private theorem p01_m180_div_lt_self {F : Type u} [OrderedField F]
     {x b : F} (hx : (0 : F) < x) (hb1 : (1 : F) < b) : x / b < x := by
   have hb_pos : (0 : F) < b := OrderedField.lt_trans OrderedField.zero_lt_one hb1
-  have hq_pos : (0 : F) < x / b := p01_m180_div_pos hx hb_pos
-  have hm : (x / b) * 1 < (x / b) * b := p01_m180_mul_lt_mul_left hq_pos hb1
+  have hq_pos : (0 : F) < x / b := _root_.AxiomaticCircuits.div_pos hx hb_pos
+  have hm : (x / b) * 1 < (x / b) * b := _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hq_pos hb1
   rw [mul_one, mul_comm (x / b) b,
       NonOrderedField.mul_div_cancel_left (K := F) x (ne_of_gt hb_pos)] at hm
   exact hm
 
-private theorem p01_m180_div_mul_div {F : Type u} [OrderedField F]
-    (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  have hbd : b * d ≠ 0 := NonOrderedField.mul_ne_zero (K := F) hb hd
-  apply (NonOrderedField.eq_div_iff_mul_eq (K := F) hbd).mpr
-  calc (b * d) * ((a / b) * (c / d))
-    _ = (b * (a / b)) * (d * (c / d)) := mul_mul_mul_comm_ord b d (a / b) (c / d)
-    _ = a * c := by
-      rw [NonOrderedField.mul_div_cancel_left (K := F) a hb,
-          NonOrderedField.mul_div_cancel_left (K := F) c hd]
 
-private theorem p01_m180_div_lt_div_of_cross {F : Type u} [OrderedField F]
-    {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) (hcross : a * d < c * b) :
-    a / b < c / d := by
-  have hb_ne : b ≠ 0 := ne_of_gt hb
-  have hd_ne : d ≠ 0 := ne_of_gt hd
-  have hinv_b : (0 : F) < inv b := p01_m180_inv_pos hb
-  have hinv_d : (0 : F) < inv d := p01_m180_inv_pos hd
-  have h1 : (a * d) * inv b < (c * b) * inv b := p01_m180_mul_lt_mul_right hinv_b hcross
-  have h_lhs1 : (a * d) * inv b = (a / b) * d := by
-    rw [mul_assoc a d (inv b), mul_comm d (inv b), ← mul_assoc a (inv b) d, ← div_eq_mul_inv a b]
-  have h_rhs1 : (c * b) * inv b = c := by
-    rw [mul_assoc c b (inv b), mul_inv_cancel hb_ne, mul_one]
-  rw [h_lhs1, h_rhs1] at h1
-  have h2 : ((a / b) * d) * inv d < c * inv d := p01_m180_mul_lt_mul_right hinv_d h1
-  rw [mul_assoc (a / b) d (inv d), mul_inv_cancel hd_ne, mul_one, ← div_eq_mul_inv c d] at h2
-  exact h2
 
 
 /-! ### Part 2: Stage-1 Multivalent `z²` Selectivity & High-Zeta Colloid/Bacteria Shield -/
@@ -238,7 +123,7 @@ theorem m180_multivalent_z_squared_selectivity_and_colloid_shield
       m180_speciesFlux w κ_dl c ψ m0 E_θ = sq w * (((κ_dl * c) * ψ) * (m0 * E_θ)) := by
     intro w
     unfold m180_speciesFlux m180_speciesCharge m180_speciesVel sq
-    exact mul_mul_mul_comm_ord w ((κ_dl * c) * ψ) w (m0 * E_θ)
+    exact _root_.AxiomaticCircuits.mul_mul_mul_comm w ((κ_dl * c) * ψ) w (m0 * E_θ)
   have h_sym : m180_speciesFlux (-z) κ_dl c ψ m0 E_θ = m180_speciesFlux z κ_dl c ψ m0 E_θ := by
     rw [h_fac (-z), h_fac z]
     unfold sq
@@ -246,50 +131,24 @@ theorem m180_multivalent_z_squared_selectivity_and_colloid_shield
   have h_div : m180_speciesFlux 2 κ_dl c ψ m0 E_θ = 4 * m180_speciesFlux 1 κ_dl c ψ m0 E_θ := by
     rw [h_fac 2, h_fac 1]
     unfold sq
-    rw [p01_m180_two_mul_two, one_mul, one_mul]
+    rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, one_mul, one_mul]
   refine ⟨h_fac z, h_sym, h_div, ?_⟩
   intro hz_gt hG_pos
   rw [h_fac 2, h_fac z_abs]
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2_nn : (0 : F) ≤ 2 := le_of_lt (add_pos h1 h1)
-  have hsq_lt : sq (2 : F) < sq z_abs := p01_m180_sq_lt_sq_of_nonneg h2_nn hz_gt
-  exact p01_m180_mul_lt_mul_right hG_pos hsq_lt
+  have hsq_lt : sq (2 : F) < sq z_abs := _root_.AxiomaticCircuits.shared_401_sq_strict_mono_pos h2_nn hz_gt
+  exact _root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right hG_pos hsq_lt
 
 
 /-! ### Part 3: Prime Galois Field `GF5` Valveless Electronic Check-Valve & Bilateral Vortex -/
 
 -- Uses `GF5` (`z0..z4`) from Module 176 / Module 177
 
-def m180_gf5Add : GF5 → GF5 → GF5
-  | .z0, b => b
-  | .z1, .z0 => .z1 | .z1, .z1 => .z2 | .z1, .z2 => .z3 | .z1, .z3 => .z4 | .z1, .z4 => .z0
-  | .z2, .z0 => .z2 | .z2, .z1 => .z3 | .z2, .z2 => .z4 | .z2, .z3 => .z0 | .z2, .z4 => .z1
-  | .z3, .z0 => .z3 | .z3, .z1 => .z4 | .z3, .z2 => .z0 | .z3, .z3 => .z1 | .z3, .z4 => .z2
-  | .z4, .z0 => .z4 | .z4, .z1 => .z0 | .z4, .z2 => .z1 | .z4, .z3 => .z2 | .z4, .z4 => .z3
-
-def m180_gf5Neg : GF5 → GF5
-  | .z0 => .z0
-  | .z1 => .z4
-  | .z2 => .z3
-  | .z3 => .z2
-  | .z4 => .z1
-
-def m180_gf5Sub (a b : GF5) : GF5 := m180_gf5Add a (m180_gf5Neg b)
-
-def m180_gf5Mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0
-  | _, .z0 => .z0
-  | .z1, y => y
-  | x, .z1 => x
-  | .z2, .z2 => .z4
-  | .z2, .z3 => .z1
-  | .z2, .z4 => .z3
-  | .z3, .z2 => .z1
-  | .z3, .z3 => .z4
-  | .z3, .z4 => .z2
-  | .z4, .z2 => .z3
-  | .z4, .z3 => .z2
-  | .z4, .z4 => .z1
+abbrev m180_gf5Add : GF5 → GF5 → GF5 := GF5.add
+abbrev m180_gf5Neg : GF5 → GF5 := GF5.neg
+abbrev m180_gf5Sub : GF5 → GF5 → GF5 := GF5.sub
+abbrev m180_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
 /-- Balanced signed integer transformer-tap profile `τ : GF5 → F` (`{0, +1, +2, -2, -1}`). -/
 def m180_gf5Tap {F : Type u} [OrderedField F] : GF5 → F
@@ -377,10 +236,10 @@ theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
     (∀ k : GF5, m180_axialWronskian (m180_axialRev (F := F)) k (m180_gf5Add k .z1) = -(15 : F)) := by
   have h_sq0 : sq (0 : F) = 0 := mul_zero 0
   have h_sq1 : sq (1 : F) = 1 := one_mul 1
-  have h_sq2 : sq (2 : F) = 4 := p01_m180_two_mul_two
+  have h_sq2 : sq (2 : F) = 4 := _root_.AxiomaticCircuits.shared_625_p09_two_mul_two
   have h_sqn2 : sq (-(2 : F)) = 4 := by
     unfold sq
-    rw [neg_mul_neg, p01_m180_two_mul_two]
+    rw [neg_mul_neg, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
   have h_sqn1 : sq (-(1 : F)) = 1 := by
     unfold sq
     rw [neg_mul_neg, one_mul]
@@ -426,15 +285,15 @@ theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
       show ((((1 : F) + 2) + (-(2 : F))) + (-(1 : F))) + 0 = 0
       rw [add_zero, add_assoc (1 : F) 2 (-(2 : F)), add_neg_cancel 2, add_zero, add_neg_cancel 1]
   have hf_a : (0 : F) * 0 - (-(1 : F)) * 1 = 1 := by
-    rw [mul_zero, mul_one, zero_sub, neg_neg]
+    rw [mul_zero, mul_one, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg]
   have hf_b : (-(1 : F)) * (-(1 : F)) - (-(2 : F)) * 0 = 1 := by
     rw [neg_mul_neg, one_mul, mul_zero, sub_zero]
   have hf_c : (-(2 : F)) * (-(2 : F)) - 2 * (-(1 : F)) = 6 := by
-    rw [neg_mul_neg, p01_m180_two_mul_two, mul_neg, mul_one, sub_eq_add_neg, neg_neg]
+    rw [neg_mul_neg, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, mul_neg, mul_one, sub_eq_add_neg, neg_neg]
     show (4 : F) + (1 + 1) = (4 + 1) + 1
     rw [← add_assoc (4 : F) 1 1]
   have hf_d : (2 : F) * 2 - 1 * (-(2 : F)) = 6 := by
-    rw [p01_m180_two_mul_two, one_mul, sub_eq_add_neg, neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, one_mul, sub_eq_add_neg, neg_neg]
     show (4 : F) + (1 + 1) = (4 + 1) + 1
     rw [← add_assoc (4 : F) 1 1]
   have hf_e : (1 : F) * 1 - 0 * 2 = 1 := by
@@ -602,7 +461,7 @@ theorem m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
     have hnum_pos : (0 : F) < (α_dukhin * sq V0) * w_hat :=
       OrderedField.mul_pos (OrderedField.mul_pos hα hS_pos) hw
     have hJ_pos : (0 : F) < m180_dukhinSurfFlux α_dukhin V0 R0 w_hat :=
-      p01_m180_div_pos hnum_pos hRD_pos
+      _root_.AxiomaticCircuits.div_pos hnum_pos hRD_pos
     have hJ_ne : m180_dukhinSurfFlux α_dukhin V0 R0 w_hat ≠ 0 := ne_of_gt hJ_pos
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) hJ_ne).mpr
@@ -624,9 +483,9 @@ theorem m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
     unfold sq
     calc ((α_dukhin * (V0 * V0)) * w_hat) * (((σ_b / α_dukhin) * R0) * w_hat)
       _ = ((α_dukhin * (V0 * V0)) * ((σ_b / α_dukhin) * R0)) * (w_hat * w_hat) :=
-        mul_mul_mul_comm_ord _ _ _ _
+        _root_.AxiomaticCircuits.mul_mul_mul_comm _ _ _ _
       _ = ((α_dukhin * (σ_b / α_dukhin)) * ((V0 * V0) * R0)) * (w_hat * w_hat) := by
-        rw [mul_mul_mul_comm_ord α_dukhin (V0 * V0) (σ_b / α_dukhin) R0]
+        rw [_root_.AxiomaticCircuits.mul_mul_mul_comm α_dukhin (V0 * V0) (σ_b / α_dukhin) R0]
       _ = (σ_b * (R0 * (V0 * V0))) * (w_hat * w_hat) := by
         rw [NonOrderedField.mul_div_cancel_left (K := F) σ_b hα_ne,
             mul_comm (V0 * V0) R0]
@@ -634,7 +493,7 @@ theorem m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
         rw [← mul_assoc σ_b R0 (V0 * V0), mul_comm σ_b R0, mul_assoc R0 σ_b (V0 * V0)]
       _ = R0 * ((σ_b * (V0 * V0)) * (w_hat * w_hat)) := mul_assoc _ _ _
   have hκ_pos : (0 : F) < κ := OrderedField.lt_trans h1 hκ
-  have hRnano_pos : (0 : F) < R_micro / κ := p01_m180_div_pos hR hκ_pos
+  have hRnano_pos : (0 : F) < R_micro / κ := _root_.AxiomaticCircuits.div_pos hR hκ_pos
   have h_micro := h_ratio R_micro hR
   have h_nano := h_ratio (R_micro / κ) hRnano_pos
   have h_scale :
@@ -653,7 +512,7 @@ theorem m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
     rw [h_nano, h_micro]
     exact h_scale
   have hE_pos : (0 : F) < ((σ_b / α_dukhin) * R_micro) * w_hat :=
-    OrderedField.mul_pos (OrderedField.mul_pos (p01_m180_div_pos hσ hα) hR) hw
+    OrderedField.mul_pos (OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos hσ hα) hR) hw
   have h_lt :
       m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat <
       m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 R_micro w_hat := by
@@ -698,7 +557,7 @@ theorem m180_poiseuille_wafer_thickness_quadratic_pressure_law
   have hA_ne : A_lumen ≠ 0 := ne_of_gt hA
   have ht_ne : t_res ≠ 0 := ne_of_gt ht
   have hQ_pos : (0 : F) < m180_lumenFlow A_lumen L_w t_res :=
-    p01_m180_div_pos (OrderedField.mul_pos hA hL) ht
+    _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hA hL) ht
   have hQ_ne : m180_lumenFlow A_lumen L_w t_res ≠ 0 := ne_of_gt hQ_pos
   have h_sec :
       m180_lumenElecPower p_lin L_w / m180_lumenFlow A_lumen L_w t_res =
@@ -706,30 +565,30 @@ theorem m180_poiseuille_wafer_thickness_quadratic_pressure_law
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) hQ_ne).mpr
     unfold m180_lumenFlow m180_lumenElecPower
-    rw [p01_m180_div_mul_div (A_lumen * L_w) t_res (p_lin * t_res) A_lumen ht_ne hA_ne]
+    rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div (A_lumen * L_w) t_res (p_lin * t_res) A_lumen ht_ne hA_ne]
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F)
       (NonOrderedField.mul_ne_zero (K := F) ht_ne hA_ne)).mpr
     calc (t_res * A_lumen) * (p_lin * L_w)
       _ = (A_lumen * L_w) * (p_lin * t_res) := by
         rw [mul_comm t_res A_lumen,
-            mul_mul_mul_comm_ord A_lumen t_res p_lin L_w,
+            _root_.AxiomaticCircuits.mul_mul_mul_comm A_lumen t_res p_lin L_w,
             mul_comm t_res L_w,
-            mul_mul_mul_comm_ord A_lumen p_lin L_w t_res]
+            _root_.AxiomaticCircuits.mul_mul_mul_comm A_lumen p_lin L_w t_res]
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have hlam_pos : (0 : F) < lam := OrderedField.lt_trans h1 hlam
   have hlam_ne : lam ≠ 0 := ne_of_gt hlam_pos
   have hsqlam_gt1 : (1 : F) < sq lam := by
     have hsq1 : sq (1 : F) = 1 := one_mul 1
     rw [← hsq1]
-    exact p01_m180_sq_lt_sq_of_nonneg (le_of_lt h1) hlam
+    exact _root_.AxiomaticCircuits.shared_401_sq_strict_mono_pos (le_of_lt h1) hlam
   have hsqlam_pos : (0 : F) < sq lam := OrderedField.lt_trans h1 hsqlam_gt1
   have hsqlam_ne : sq lam ≠ 0 := ne_of_gt hsqlam_pos
   have hRt_pos : (0 : F) < R0_sq * t_res := OrderedField.mul_pos hR ht
   have hRt_ne : R0_sq * t_res ≠ 0 := ne_of_gt hRt_pos
   have h_sq_div : sq (L_w / lam) = sq L_w / sq lam := by
     unfold sq
-    exact p01_m180_div_mul_div L_w lam L_w lam hlam_ne hlam_ne
+    exact _root_.AxiomaticCircuits.ord_div_eq_div_mul_div L_w lam L_w lam hlam_ne hlam_ne
   have h_dp_eq :
       m180_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res =
       m180_poiseuilleDrop c_visc L_w R0_sq t_res / sq lam := by
@@ -747,7 +606,7 @@ theorem m180_poiseuille_wafer_thickness_quadratic_pressure_law
         mul_assoc c_visc (sq lam),
         NonOrderedField.mul_div_cancel_left (K := F) (sq L_w) hsqlam_ne]
   have hdP_pos : (0 : F) < m180_poiseuilleDrop c_visc L_w R0_sq t_res :=
-    p01_m180_div_pos (OrderedField.mul_pos hc (sq_pos_of_ne_zero (ne_of_gt hL))) hRt_pos
+    _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hc (sq_pos_of_ne_zero (ne_of_gt hL))) hRt_pos
   have h_dp_lt :
       m180_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res <
       m180_poiseuilleDrop c_visc L_w R0_sq t_res := by
@@ -776,9 +635,9 @@ theorem m180_tweo_stokes_washout_vs_noslip_brush_peclet_suppression
   have h_zero : m180_pecletSeparation J_surf D_amb κ_stir 0 = J_surf / D_amb := by
     unfold m180_pecletSeparation sq
     rw [mul_zero, mul_zero, add_zero]
-  have h_sq_lt : sq Λ_brush < sq Λ_bare := p01_m180_sq_lt_sq_of_nonneg h_nn h_lt
+  have h_sq_lt : sq Λ_brush < sq Λ_bare := _root_.AxiomaticCircuits.shared_401_sq_strict_mono_pos h_nn h_lt
   have h_stir_lt : κ_stir * sq Λ_brush < κ_stir * sq Λ_bare :=
-    p01_m180_mul_lt_mul_left hκ h_sq_lt
+    _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hκ h_sq_lt
   have h_den_lt : D_amb + κ_stir * sq Λ_brush < D_amb + κ_stir * sq Λ_bare :=
     OrderedField.add_lt_add_left h_stir_lt D_amb
   have h_stir_nn : (0 : F) ≤ κ_stir * sq Λ_brush := by
@@ -795,8 +654,8 @@ theorem m180_tweo_stokes_washout_vs_noslip_brush_peclet_suppression
       m180_pecletSeparation J_surf D_amb κ_stir Λ_bare <
       m180_pecletSeparation J_surf D_amb κ_stir Λ_brush := by
     unfold m180_pecletSeparation
-    apply p01_m180_div_lt_div_of_cross h_d2_pos h_d1_pos
-    exact p01_m180_mul_lt_mul_left hJ h_den_lt
+    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h_d2_pos h_d1_pos
+    exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hJ h_den_lt
   exact ⟨h_sep_lt, h_zero⟩
 
 
@@ -826,11 +685,11 @@ theorem m180_three_stage_multiplicative_contaminant_transmission_bound
         sub_add_sub_cancel 1 (α1 * α2) ((α1 * α2) * α3)]
   have h12_pos : (0 : F) < α1 * α2 := OrderedField.mul_pos h1_lo h2_lo
   have h_lt3 : (α1 * α2) * α3 < α1 * α2 := by
-    have hm := p01_m180_mul_lt_mul_left h12_pos h3_hi
+    have hm := _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left h12_pos h3_hi
     rw [mul_one] at hm
     exact hm
   have h_lt2 : α1 * α2 < α1 := by
-    have hm := p01_m180_mul_lt_mul_left h1_lo h2_hi
+    have hm := _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left h1_lo h2_hi
     rw [mul_one] at hm
     exact hm
   have h_bact0 : (α1_bact * (0 : F)) * α3_bact = 0 := by
@@ -860,7 +719,7 @@ theorem m180_divalent_pre_shield_extends_nanoporous_cdi_lifetime
     unfold m180_gypsumScaleRate sq
     calc κ_sp * ((α * c_Ca0) * (α * c_Ca0))
       _ = κ_sp * ((α * α) * (c_Ca0 * c_Ca0)) := by
-        rw [mul_mul_mul_comm_ord α c_Ca0 α c_Ca0]
+        rw [_root_.AxiomaticCircuits.mul_mul_mul_comm α c_Ca0 α c_Ca0]
       _ = (α * α) * (κ_sp * (c_Ca0 * c_Ca0)) := by
         rw [← mul_assoc κ_sp (α * α) (c_Ca0 * c_Ca0),
             mul_comm κ_sp (α * α),
@@ -873,13 +732,13 @@ theorem m180_divalent_pre_shield_extends_nanoporous_cdi_lifetime
   have h_two_half : (2 : F) * ((1 : F) / 2) = 1 :=
     NonOrderedField.mul_div_cancel_left (K := F) 1 h2_ne
   have h_four_quarter : (4 : F) * (((1 : F) / 2) * ((1 : F) / 2)) = 1 := by
-    rw [← p01_m180_two_mul_two,
-        mul_mul_mul_comm_ord (2 : F) 2 ((1 : F) / 2) ((1 : F) / 2),
+    rw [← _root_.AxiomaticCircuits.shared_625_p09_two_mul_two,
+        _root_.AxiomaticCircuits.mul_mul_mul_comm (2 : F) 2 ((1 : F) / 2) ((1 : F) / 2),
         h_two_half, one_mul]
   have h_16_cancel : (16 : F) * sq (((1 : F) / 2) * ((1 : F) / 2)) = 1 := by
     unfold sq
     rw [← p01_m180_four_mul_four,
-        mul_mul_mul_comm_ord (4 : F) 4 (((1 : F) / 2) * ((1 : F) / 2))
+        _root_.AxiomaticCircuits.mul_mul_mul_comm (4 : F) 4 (((1 : F) / 2) * ((1 : F) / 2))
                              (((1 : F) / 2) * ((1 : F) / 2)),
         h_four_quarter, one_mul]
   rw [h_16_cancel, one_mul]
@@ -934,7 +793,7 @@ theorem m180_hybrid_brine_concentrator_water_recovery_enhancement
     rw [h_1_sub_34] at h_diff
     have h16_rem : (16 : F) * ((1 : F) - m180_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4)) = 1 := by
       rw [h_diff, ← p01_m180_four_mul_four,
-          mul_mul_mul_comm_ord (4 : F) 4 ((1 : F) / 4) ((1 : F) / 4),
+          _root_.AxiomaticCircuits.mul_mul_mul_comm (4 : F) 4 ((1 : F) / 4) ((1 : F) / 4),
           NonOrderedField.mul_div_cancel_left (K := F) 1 h4_ne,
           one_mul]
     rw [mul_sub, mul_one] at h16_rem
@@ -1066,12 +925,12 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
   have h_normC : m180_gf5Dot (m180_modeC (F := F)) (m180_modeC (F := F)) = 10 := by
     show (((((0 : F) * 0 + 1 * 1) + 2 * 2) + (-(2 : F)) * (-(2 : F))) +
           (-(1 : F)) * (-(1 : F))) = 10
-    rw [mul_zero, one_mul, neg_mul_neg, neg_mul_neg, one_mul, p01_m180_two_mul_two]
+    rw [mul_zero, one_mul, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
     exact (p03_m180_perm_ten (F := F)).1
   have h_normS : m180_gf5Dot (m180_modeS (F := F)) (m180_modeS (F := F)) = 10 := by
     show (((((0 : F) * 0 + (-(2 : F)) * (-(2 : F))) + 1 * 1) + (-(1 : F)) * (-(1 : F))) +
           2 * 2) = 10
-    rw [mul_zero, neg_mul_neg, neg_mul_neg, one_mul, p01_m180_two_mul_two, zero_add]
+    rw [mul_zero, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, zero_add]
     have h41 : (4 : F) + 1 = 5 := rfl
     rw [h41, add_assoc (5 : F) 1 4,
         show (1 : F) + 4 = 5 from by rw [add_comm (1 : F) 4]; rfl]
@@ -1087,10 +946,10 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
         rw [add_mul, mul_add, mul_add]
       _ = ((u * u) * (c * c) + (w * w) * (s * s)) +
           ((u * w) * (c * s) + (u * w) * (c * s)) := by
-        rw [mul_mul_mul_comm_ord u c u c,
-            mul_mul_mul_comm_ord w s w s,
+        rw [_root_.AxiomaticCircuits.mul_mul_mul_comm u c u c,
+            _root_.AxiomaticCircuits.mul_mul_mul_comm w s w s,
             mul_comm (w * s) (u * c),
-            mul_mul_mul_comm_ord u c w s,
+            _root_.AxiomaticCircuits.mul_mul_mul_comm u c w s,
             add_comm ((u * w) * (c * s)) ((w * w) * (s * s)),
             add_add_add_comm ((u * u) * (c * c)) ((u * w) * (c * s))
                              ((w * w) * (s * s)) ((u * w) * (c * s))]
@@ -1129,17 +988,17 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
         h_normC, h_normS, h_ortho, mul_zero, add_zero, add_zero,
         mul_comm (sq u) 10, mul_comm (sq w) 10, ← mul_add 10 (sq u) (sq w), h_rot]
   have h_t1 : (1 : F) * 1 - (-(2 : F)) * 2 = 5 := by
-    rw [one_mul, neg_mul, p01_m180_two_mul_two, sub_eq_add_neg, neg_neg, add_comm (1 : F) 4]
+    rw [one_mul, neg_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, sub_eq_add_neg, neg_neg, add_comm (1 : F) 4]
     rfl
   have h_t2 : (-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1 = 5 := by
-    rw [neg_mul_neg, p01_m180_two_mul_two, neg_mul, one_mul, sub_eq_add_neg, neg_neg]
+    rw [neg_mul_neg, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, neg_mul, one_mul, sub_eq_add_neg, neg_neg]
     rfl
   have h_t3 : (-(1 : F)) * (-(1 : F)) - 2 * (-(2 : F)) = 5 := by
-    rw [neg_mul_neg, one_mul, mul_neg, p01_m180_two_mul_two, sub_eq_add_neg, neg_neg,
+    rw [neg_mul_neg, one_mul, mul_neg, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, sub_eq_add_neg, neg_neg,
         add_comm (1 : F) 4]
     rfl
   have h_t4 : (2 : F) * 2 - 1 * (-(1 : F)) = 5 := by
-    rw [p01_m180_two_mul_two, one_mul, sub_eq_add_neg, neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, one_mul, sub_eq_add_neg, neg_neg]
     rfl
   have h_20 : ((((5 : F) + 5) + 5) + 5) = 20 := by
     rw [add_assoc (5 + 5 : F) 5 5]
@@ -1181,28 +1040,28 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
     have h50_pos : (0 : F) < (10 : F) * 5 := OrderedField.mul_pos h10 h5
     have h50_ne : (10 : F) * 5 ≠ 0 := ne_of_gt h50_pos
     have h125_ne : (125 : F) ≠ 0 := ne_of_gt h125
-    rw [p01_m180_div_mul_div 9 10 3 5 h10_ne h5_ne,
-        p01_m180_div_mul_div (9 * 3) (10 * 5) 1 125 h50_ne h125_ne,
+    rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 9 10 3 5 h10_ne h5_ne,
+        _root_.AxiomaticCircuits.ord_div_eq_div_mul_div (9 * 3) (10 * 5) 1 125 h50_ne h125_ne,
         mul_one]
-    apply p01_m180_div_lt_div_of_cross (OrderedField.mul_pos h50_pos h125) h200
+    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div (OrderedField.mul_pos h50_pos h125) h200
     rw [one_mul]
     have h_200_eq : (200 : F) = 4 * ((10 : F) * 5) := by
-      have h2_10 : (2 : F) * 10 = 20 := p01_m180_two_mul 10
+      have h2_10 : (2 : F) * 10 = 20 := _root_.AxiomaticCircuits.shared_485_p06_two_mul 10
       have h5_20 : (5 : F) * 20 = 100 := by
         rw [p01_m180_five_mul 20]
         rfl
-      have h2_100 : (2 : F) * 100 = 200 := p01_m180_two_mul 100
+      have h2_100 : (2 : F) * 100 = 200 := _root_.AxiomaticCircuits.shared_485_p06_two_mul 100
       calc (200 : F)
         _ = 2 * 100 := h2_100.symm
         _ = 2 * (20 * 5) := by rw [← h5_20, mul_comm (5 : F) 20]
         _ = 2 * ((2 * 10) * 5) := by rw [← h2_10]
         _ = (2 * 2) * (10 * 5) := by
           rw [mul_assoc (2 : F) 10 5, ← mul_assoc (2 : F) 2 (10 * 5)]
-        _ = 4 * (10 * 5) := by rw [p01_m180_two_mul_two]
+        _ = 4 * (10 * 5) := by rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
     rw [h_200_eq,
         ← mul_assoc ((9 : F) * 3) 4 (10 * 5),
         mul_comm ((10 : F) * 5) 125]
-    apply p01_m180_mul_lt_mul_right h50_pos
+    apply _root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right h50_pos
     have h9_lt_10 : (9 : F) < 10 := by
       have hm : (9 : F) + 0 < 9 + 1 := OrderedField.add_lt_add_left h1 9
       have h91 : (9 : F) + 1 = 10 := by
@@ -1211,16 +1070,16 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
       rw [add_zero, h91] at hm
       exact hm
     have h_934_lt : ((9 : F) * 3) * 4 < ((10 : F) * 3) * 4 :=
-      p01_m180_mul_lt_mul_right h4 (p01_m180_mul_lt_mul_right h3 h9_lt_10)
+      _root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right h4 (_root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right h3 h9_lt_10)
     have h_1034_eq : ((10 : F) * 3) * 4 = (100 : F) + 20 := by
       have h4_10 : (4 : F) * 10 = 20 + 20 := by
-        rw [p01_m180_four_mul 10]
+        rw [_root_.AxiomaticCircuits.m66_four_mul 10]
         rfl
       calc ((10 : F) * 3) * 4
         _ = 3 * (4 * 10) := by
           rw [mul_comm (10 : F) 3, mul_assoc (3 : F) 10 4, mul_comm (10 : F) 4]
         _ = 3 * ((20 : F) + 20) := by rw [h4_10]
-        _ = (((20 : F) + 20) + (20 + 20)) + (20 + 20) := p01_m180_three_mul (20 + 20)
+        _ = (((20 : F) + 20) + (20 + 20)) + (20 + 20) := _root_.AxiomaticCircuits.shared_142_three_mul (20 + 20)
         _ = (100 : F) + 20 := by
           rw [← add_assoc (((20 : F) + 20) + (20 + 20)) 20 20]
           rfl
@@ -1232,7 +1091,7 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
     rw [h_1034_eq] at h_934_lt
     exact OrderedField.lt_trans h_934_lt h_120_lt_125
   have h_safe : (6 : F) / 5 < (123 : F) / 100 := by
-    apply p01_m180_div_lt_div_of_cross h5 h100
+    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h5 h100
     have h5_20 : (5 : F) * 20 = 100 := by
       rw [p01_m180_five_mul 20]
       rfl

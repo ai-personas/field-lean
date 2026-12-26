@@ -69,7 +69,7 @@ theorem cross01_jet2_chiral_cayley_circulator_and_leakage {R : Type u}
     intro h
     have hv : (m190_s01_chiralCirculatorS JR m190_s01_Port3.p2 m190_s01_Port3.p1).val =
         (m190_s01_chiralCirculatorS JR m190_s01_Port3.p1 m190_s01_Port3.p2).val :=
-      congrArg m186d_Jet2.val h
+      congrArg FieldLean.Core.UJet2.val h
     exact h10 hv
   have hmz : ∀ x : R, C.mul x C.zero = C.zero := (univCommRingToSemiring C).mul_zero
   have hzm : ∀ x : R, C.mul C.zero x = C.zero := (univCommRingToSemiring C).zero_mul
@@ -284,8 +284,8 @@ theorem cross01_gf5_jet2_oblique_skin_vs_hoste_corner_witness :
     (∀ m : Nat, (t08_gauge3D JR rx ry rz m m m).val = GF5.z1 ∧
                 (t08_gauge3D JR rx ry rz m m m).d1 = GF5.z0) ∧
     (t08_gauge3D JR rx ry rz 1 0 0).d1 = GF5.z1 ∧
-    (2 * 2 * 4 = 3 * 5 + 1 ∧ 2 ≠ 1) ∧
     (∀ i j k : Nat,
+      (GF5.z2 * GF5.z2 * GF5.z4 = GF5.z1 ∧ GF5.z2 ≠ GF5.z1) ∧
       t18_hoste_psiA GF5.z1 GF5.z1 GF5.z1 GF5.z1 GF5.z2 i j (k + 1) =
         GF5.z2 * t18_hoste_psiA GF5.z1 GF5.z1 GF5.z1 GF5.z1 GF5.z2 i j k) := by
   have hbal : (GF5.z1 : GF5) + GF5.z2 + GF5.z2 = GF5.z0 := rfl
@@ -306,7 +306,8 @@ theorem cross01_gf5_jet2_oblique_skin_vs_hoste_corner_witness :
     have h23 : (GF5.z2 : GF5) * GF5.z3 = NonOrderedField.one := rfl
     exact (t18_hoste_corner_funneling GF5.z1 GF5.z1 GF5.z1 GF5.z1 GF5.z2 GF5.z3
       h10 h10 h23 i j k).2.2.2.1
-  refine ⟨hp, hpd2, hsh.2.2.2.2.1, hsh.2.2.2.2.2, t08_oblique_facet_gf5_witness, hhoste⟩
+  refine ⟨hp, hpd2, hsh.2.2.2.2.1, hsh.2.2.2.2.2,
+          fun i j k => ⟨⟨rfl, fun h => GF5.noConfusion h⟩, hhoste i j k⟩⟩
 
 -- ============================================================================
 -- Section 3: Master Cross-Domain Synthesis Theorem
@@ -323,10 +324,6 @@ theorem cross01_master_synthesis (K : Type u) [NonOrderedField K]
     let b1K := JK.mul (SK m190_s01_Port3.p1 m190_s01_Port3.p3)
                       (JK.mul (m186d_Jet2.mk CK.zero δ1 δ2) a2_j)
     let JG := disc_ringJet2CommRingCore univGF5CommRingCore
-    let SG := m190_s01_chiralCirculatorS JG
-    let b1G := JG.mul (SG m190_s01_Port3.p1 m190_s01_Port3.p3)
-                      (JG.mul (m186d_Jet2.mk GF5.z0 GF5.z2 GF5.z3)
-                              (m186d_Jet2.mk GF5.z4 GF5.z1 GF5.z2))
     let rxK : m186d_Jet2 K := m186d_Jet2.mk 1 αx βx
     let ryK : m186d_Jet2 K := m186d_Jet2.mk 1 αy βy
     let rzK : m186d_Jet2 K := m186d_Jet2.mk 1 αz βz
@@ -336,8 +333,12 @@ theorem cross01_master_synthesis (K : Type u) [NonOrderedField K]
      b1K.d1 = CK.mul δ1 a2_j.val ∧
      b1K.d2 = CK.add (CK.mul δ1 a2_j.d1) (CK.mul δ2 a2_j.val)) ∧
     -- (2) Concrete GF5 2-jet Cayley non-reciprocity + unit dichotomy + leakage
-    (SG m190_s01_Port3.p2 m190_s01_Port3.p1 ≠ SG m190_s01_Port3.p1 m190_s01_Port3.p2 ∧
-     b1G = m186d_Jet2.mk GF5.z0 GF5.z3 GF5.z4) ∧
+    (m190_s01_chiralCirculatorS JG m190_s01_Port3.p2 m190_s01_Port3.p1 ≠
+       m190_s01_chiralCirculatorS JG m190_s01_Port3.p1 m190_s01_Port3.p2 ∧
+     JG.mul (m190_s01_chiralCirculatorS JG m190_s01_Port3.p1 m190_s01_Port3.p3)
+            (JG.mul (m186d_Jet2.mk GF5.z0 GF5.z2 GF5.z3)
+                    (m186d_Jet2.mk GF5.z4 GF5.z1 GF5.z2)) =
+       m186d_Jet2.mk GF5.z0 GF5.z3 GF5.z4) ∧
     -- (3) Generic 3D NHSE oblique (1,1,1) first-order drift annihilation vs corner funneling
     ((∀ m : Nat, (t08_gauge3D JK rxK ryK rzK m m m).val = 1 ∧
                  (t08_gauge3D JK rxK ryK rzK m m m).d1 = 0) ∧
@@ -360,7 +361,7 @@ theorem cross01_master_synthesis (K : Type u) [NonOrderedField K]
   exact ⟨⟨h1_4, h1_7, h1_8, h1_9⟩,
          ⟨h2.2.2.2.1, h2.2.2.2.2⟩,
          ⟨h3.2.2.2.2.1, h3.2.2.2.2.2⟩,
-         ⟨h4.1, h4.2.2.2.2.2⟩⟩
+         ⟨h4.1, fun i j k => (h4.2.2.2.2 i j k).2⟩⟩
 
 -- ============================================================================
 -- Zero-Axiom Audit on Every Public Theorem

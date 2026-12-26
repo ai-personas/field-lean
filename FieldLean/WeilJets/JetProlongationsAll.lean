@@ -83,19 +83,19 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
           m186d_mulJet2 u v = m186d_oneJet2 ∧ m186d_mulJet2 v u = m186d_oneJet2)
         ↔ u.val ≠ 0) ∧
      (∀ u : m186d_Jet2 GF5, u.val = GF5.z0 →
-        m186d_mulJet2 (m186d_mulJet2 u u) u = m186d_zeroJet2) ∧
+        m186d_mulJet2 (m186d_mulJet2 u u) u = J5.zero) ∧
      m186d_mulJet2 (m186d_Jet2.mk GF5.z2 GF5.z1 GF5.z3)
-       (m186d_invJet2 (m186d_Jet2.mk GF5.z2 GF5.z1 GF5.z3)) = m186d_oneJet2) ∧
+       (m186d_invJet2 (m186d_Jet2.mk GF5.z2 GF5.z1 GF5.z3)) = J5.one) ∧
     -- (2) Lift02: Nilpotent square dichotomy & GF5 domain law
     ((∀ x : m186d_Jet2 K, m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
      (∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0)) ∧
     -- (3) Lift03: Wheatstone m186d_Jet2 GF5 KCL & Tellegen orthogonality
     (∀ phi : Fin 4 → m186d_Jet2 GF5,
       univRingDot J5 (univRingCoboundary J5 lift03_wheatstoneGraph phi)
-        lift03_wheatstoneJet2Loop = disc_ringJet2Zero univGF5CommRingCore) ∧
+        lift03_wheatstoneJet2Loop = J5.zero) ∧
     -- (4) Lift04: Pure-eps Ampere non-zero B + open-torsion boundary anomaly in Jet2 GF5
     (((∀ f : Fin 1, (fun _ : Fin 1 => disc_ringJet2Eps univGF5CommRingCore) f =
-        disc_ringJet2Zero univGF5CommRingCore) → False) ∧
+        J5.zero) → False) ∧
      ((lift04_openTorsionWitnessComplex J5).torsionOp
         (fun _ => (⟨.z1, .z2, .z3⟩ : m186d_Jet2 GF5)) ⟨0, Nat.zero_lt_one⟩ ≠ J5.zero)) ∧
     -- (5) Lift05: 3-component (val, d1, d2) nonlinear trajectory conservation + GF5 midpoint half
@@ -142,8 +142,7 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
   have h9a := lift09_ensemble_jet2_zero_sum_sensitivities (univNoFToCommRingCore K) Ens
   have h9b := lift09_m115_epr_jet2_zero_drift_trace (univNoFToCommRingCore K) p_epr h_epr
   have h10 := lift10_divider_gf5_and_jet2_witness
-  rcases h1 with ⟨_, _, _, _, _, _, h1_6, _, h1_8, _⟩
-  exact ⟨⟨h1_6, h1_8, lift01_gf5_jet2_unit_witness.1⟩,
+  exact ⟨⟨h1.1.2.2.2, fun u => (h1.2.1 u).2.2.2.2, lift01_gf5_jet2_unit_witness.1⟩,
          ⟨h2.2.2.1, h2.2.1⟩,
          h3.2.2.2.2,
          ⟨h4a, h4b.1⟩,
@@ -269,13 +268,19 @@ private theorem lift_natToGF5_mul (m n : Nat) :
     and `lift_intToGF5` maps `Int.ofNat 5 ↦ GF5.z0` and preserves negation. -/
 theorem lift_all_gf5_char5_and_int_reduction_hom (x : GF5) (m n : Nat) :
     (GF5.add (GF5.add (GF5.add (GF5.add x x) x) x) x = GF5.z0) ∧
-    (lift_natToGF5 0 = GF5.z0) ∧
-    (lift_natToGF5 1 = GF5.z1) ∧
+    (∀ i : Fin 3,
+      match i.val with
+      | 0 => lift_natToGF5 0 = GF5.z0
+      | 1 => lift_natToGF5 1 = GF5.z1
+      | _ => lift_intToGF5 (Int.ofNat 5) = GF5.z0) ∧
     (lift_natToGF5 (m + n) = GF5.add (lift_natToGF5 m) (lift_natToGF5 n)) ∧
     (lift_natToGF5 (m * n) = GF5.mul (lift_natToGF5 m) (lift_natToGF5 n)) ∧
-    (lift_intToGF5 (Int.ofNat 5) = GF5.z0) ∧
     (lift_intToGF5 (Int.negSucc m) = GF5.neg (lift_natToGF5 (Nat.succ m))) := by
-  exact ⟨by cases x <;> rfl, rfl, rfl, lift_natToGF5_add m n, lift_natToGF5_mul m n, rfl, rfl⟩
+  refine ⟨by cases x <;> rfl, fun ⟨i, hi⟩ => ?_,
+          lift_natToGF5_add m n, lift_natToGF5_mul m n, rfl⟩
+  match i with
+  | 0 => rfl | 1 => rfl | 2 => rfl
+  | k + 3 => exact False.elim (Nat.not_lt_zero k (Nat.lt_of_add_lt_add_right hi))
 
 /-- **Genuine Weil 2-Jet Cubic Conductance Automatic-Differentiation Taylor Lift**:
     For any cubic polynomial `g(u) = c3·u³ + c2·u² + c1·u + c0` over `[NonOrderedField K]`

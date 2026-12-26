@@ -37,10 +37,6 @@ universe u
 -- Section 0: Elementary Zero-Axiom CommRingCore Helpers (lift03_)
 -- ============================================================================
 
-private theorem lift03_cr_add_add_swap {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
-    C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
-  rw [C.add_assoc a b (C.add c d), ← C.add_assoc b c d,
-      C.add_comm b c, C.add_assoc c b d, ← C.add_assoc a c (C.add b d)]
 
 -- ============================================================================
 -- Section 1: Universal Ring Finite Sums, 3D Grid Sums & Inner Products
@@ -59,37 +55,8 @@ theorem lift03_finSum_eq_def_zero {R : Type u} (C : m177_CommRingCore R) (f : Fi
     univRingFinSum C 0 f = C.zero :=
   rfl
 
-theorem lift03_finSum_eq_def_succ {R : Type u} (C : m177_CommRingCore R) (n : Nat)
-    (f : Fin (n + 1) → R) :
-    univRingFinSum C (n + 1) f =
-      C.add (univRingFinSum C n (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
-            (f ⟨n, Nat.lt_succ_self n⟩) :=
-  rfl
 
-theorem lift03_mul_finSum {R : Type u} (C : m177_CommRingCore R) (a : R) (n : Nat)
-    (f : Fin n → R) :
-    C.mul a (univRingFinSum C n f) = univRingFinSum C n (fun i => C.mul a (f i)) :=
-  univ_semiring_fin_sum_mul_left (univCommRingToSemiring C) a n f
 
-theorem lift03_finSum_comm {R : Type u} (C : m177_CommRingCore R) (n m : Nat)
-    (f : Fin n → Fin m → R) :
-    univRingFinSum C n (fun i => univRingFinSum C m (fun j => f i j)) =
-      univRingFinSum C m (fun j => univRingFinSum C n (fun i => f i j)) := by
-  induction n with
-  | zero =>
-    rw [lift03_finSum_eq_def_zero]
-    symm
-    have hpt : ∀ j : Fin m, univRingFinSum C 0 (fun i => f i j) = C.zero :=
-      fun _ => lift03_finSum_eq_def_zero C _
-    rw [lift_finSum_congr C m hpt, lift_finSum_zero]
-  | succ k ih =>
-    rw [lift03_finSum_eq_def_succ, ih]
-    have hpt : ∀ j : Fin m,
-        univRingFinSum C (k + 1) (fun i => f i j) =
-          C.add (univRingFinSum C k (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j))
-                (f ⟨k, Nat.lt_succ_self k⟩ j) :=
-      fun j => lift03_finSum_eq_def_succ C k (fun i => f i j)
-    rw [lift_finSum_congr C m hpt, lift_finSum_add]
 
 theorem lift03_finSum3_congr {R : Type u} (C : m177_CommRingCore R)
     (nx ny nz : Nat) {f g : Fin nx → Fin ny → Fin nz → R}
@@ -176,11 +143,10 @@ theorem lift03_ring_finSum_and_dot_algebra {R : Type u} (C : m177_CommRingCore R
 --   m177_OrdFieldHom.{map_one,map_zero}
 -- ============================================================================
 
-/-- Ring-indexed complex pair `(re, im)` over ANY `m177_CommRingCore R`
-    (instantiates cleanly to `NonOrderedField K`, `GF5`, and `m186d_Jet2 R`). -/
-structure lift03_ComplexR (R : Type u) where
-  re : R
-  im : R
+/-- Ring-indexed complex pair `(re, im)` over ANY `m177_CommRingCore R`,
+    unified onto `ComplexExt R`. -/
+abbrev lift03_ComplexR (R : Type u) : Type u := ComplexExt R
+
 
 def lift03_ofRing {R : Type u} (C : m177_CommRingCore R) (x : R) : lift03_ComplexR R :=
   ⟨x, C.zero⟩
@@ -228,7 +194,7 @@ def lift03_nofHomJet2 {K1 : Type u} [NonOrderedField K1]
 
 theorem lift03_ofRing_inj {R : Type u} (C : m177_CommRingCore R) {x y : R}
     (h : lift03_ofRing C x = lift03_ofRing C y) : x = y :=
-  congrArg lift03_ComplexR.re h
+  congrArg ComplexExt.re h
 
 theorem lift03_finSumC_re_im {R : Type u} (C : m177_CommRingCore R) (n : Nat)
     (f : Fin n → lift03_ComplexR R) :
@@ -384,25 +350,6 @@ theorem lift03_emergent_kcl_and_tellegen_orthogonality {R : Type u} (C : m177_Co
 -- Section 4: Emergent 3-Component Weil 2-Jet KCL & Tellegen Sensitivity Theorem
 -- ============================================================================
 
-private theorem lift03_jet2_finSum_components {R : Type u} (C : m177_CommRingCore R)
-    (n : Nat) (f : Fin n → m186d_Jet2 R) :
-    (univRingFinSum (disc_ringJet2CommRingCore C) n f).val =
-      univRingFinSum C n (fun i => (f i).val) ∧
-    (univRingFinSum (disc_ringJet2CommRingCore C) n f).d1 =
-      univRingFinSum C n (fun i => (f i).d1) ∧
-    (univRingFinSum (disc_ringJet2CommRingCore C) n f).d2 =
-      univRingFinSum C n (fun i => (f i).d2) := by
-  induction n with
-  | zero => exact ⟨rfl, rfl, rfl⟩
-  | succ k ih =>
-    have ihk := ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
-    rw [lift03_finSum_eq_def_succ (disc_ringJet2CommRingCore C) k f,
-        lift03_finSum_eq_def_succ C k (fun i => (f i).val),
-        lift03_finSum_eq_def_succ C k (fun i => (f i).d1),
-        lift03_finSum_eq_def_succ C k (fun i => (f i).d2)]
-    exact ⟨congrArg (fun t => C.add t (f ⟨k, Nat.lt_succ_self k⟩).val) ihk.1,
-           congrArg (fun t => C.add t (f ⟨k, Nat.lt_succ_self k⟩).d1) ihk.2.1,
-           congrArg (fun t => C.add t (f ⟨k, Nat.lt_succ_self k⟩).d2) ihk.2.2⟩
 
 private theorem lift03_jet2_ite_components {R : Type u} (C : m177_CommRingCore R)
     (cond : Prop) [Decidable cond] (x : m186d_Jet2 R) :
@@ -448,9 +395,9 @@ theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_Comm
       (univRingDivergence JR G i v).d2 = univRingDivergence C G (fun e => (i e).d2) v := by
     intro v
     unfold univRingDivergence
-    have hdst := lift03_jet2_finSum_components C E
+    have hdst := _root_.AxiomaticCircuits.lift09_jet2_finSum_components C E
       (fun e => if (G.dst e).val = v.val then i e else disc_ringJet2Zero C)
-    have hsrc := lift03_jet2_finSum_components C E
+    have hsrc := _root_.AxiomaticCircuits.lift09_jet2_finSum_components C E
       (fun e => if (G.src e).val = v.val then i e else disc_ringJet2Zero C)
     have hd_v := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).1)
     have hd_1 := lift_finSum_congr C E (fun e => (lift03_jet2_ite_components C ((G.dst e).val = v.val) (i e)).2.1)

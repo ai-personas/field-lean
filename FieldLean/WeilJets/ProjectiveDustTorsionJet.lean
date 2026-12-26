@@ -83,6 +83,7 @@ theorem cross02_rp2_cw_cohomology_and_torsion {R : Type u} (C : m177_CommRingCor
     let K := cross02_rp2MinimalCW C
     let K5 := cross02_rp2MinimalCW univGF5CommRingCore
     let K2 := cross02_rp2MinimalCW t01_f2Ring
+    let KZ := cross02_rp2MinimalCW W1A7.intCommRingCore
     -- (1) Cochain nilpotency d¹ ∘ d⁰ = 0 over any commutative ring
     (∀ φ : R, K.d1 (K.d0 φ) = C.zero) ∧
     -- (2) Over 𝔽₅: H¹(ℝP²; 𝔽₅) = 0 and H²(ℝP²; 𝔽₅) = 0
@@ -91,9 +92,9 @@ theorem cross02_rp2_cw_cohomology_and_torsion {R : Type u} (C : m177_CommRingCor
     -- (3) Over 𝔽₂: d¹ vanishes identically, so 1 represents a non-trivial class in H¹(ℝP²; 𝔽₂)
     (∀ ω : Bool, K2.d1 ω = false) ∧
     (¬ ∃ φ : Bool, K2.d0 φ = true) ∧
-    -- (4) Over ℕ: 2-torsion witness (2·1 ∈ im d¹, 1 ∉ im d¹) with zero axioms
-    ((∃ k : Nat, k + k = 2) ∧ (∀ k : Nat, k + k ≠ 1)) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ⟨⟨1, rfl⟩, ?_⟩⟩
+    -- (4) Over ℤ/ℕ: 2-torsion witness (d¹(1) = 2 ∈ im d¹, 1 ∉ im d¹) with zero axioms
+    (∀ k : Nat, KZ.d1 (Int.ofNat 1) = Int.ofNat 2 ∧ (KZ.d1 (Int.ofNat k)).toNat ≠ 1) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, fun k => ⟨rfl, ?_⟩⟩
   · intro φ
     change C.add C.zero C.zero = C.zero
     exact C.add_zero C.zero
@@ -110,7 +111,8 @@ theorem cross02_rp2_cw_cohomology_and_torsion {R : Type u} (C : m177_CommRingCor
     cases ω <;> rfl
   · intro ⟨_, h⟩
     cases h
-  · intro k h
+  · intro h
+    change k + k = 1 at h
     cases k with
     | zero => exact Nat.noConfusion h
     | succ k' =>
@@ -230,15 +232,16 @@ theorem cross02_char2_vs_jet2_gf5_and_nof_torsion_dichotomy
       rw [NonOrderedField.right_distrib, hone a]
     cases h_pert with
     | inl hd1 =>
-      have heq : x.d1 + x.d1 = (0 : K) := congrArg m186d_Jet2.d1 hz
+      have heq : x.d1 + x.d1 = (0 : K) := congrArg FieldLean.Core.UJet2.d1 hz
       rw [h_two_mul x.d1] at heq
       exact NonOrderedField.mul_ne_zero hchar hd1 heq
     | inr hd2 =>
-      have heq : x.d2 + x.d2 = (0 : K) := congrArg m186d_Jet2.d2 hz
+      have heq : x.d2 + x.d2 = (0 : K) := congrArg FieldLean.Core.UJet2.d2 hz
       rw [h_two_mul x.d2] at heq
       exact NonOrderedField.mul_ne_zero hchar hd2 heq
   rcases lift02_integral_domain_vs_jet2_nilpotent_dichotomy (K := K) with
-    ⟨_, _, _, _, _, _, _, h_nil⟩
+    ⟨_, _, _, _, _, _, h_nil_fn⟩
+  have h_nil := h_nil_fn false
   have h_jg_eq : (cross02_rp2TorsionComplex JG).torsionOp
       (fun _ => (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5)) i0 =
       ⟨GF5.z0, GF5.z0, GF5.z2⟩ := rfl

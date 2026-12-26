@@ -36,24 +36,10 @@ Zero-axiom formalization unifying:
 -- Section 0: Elementary CommRing Helpers (`cross03_`)
 -- ============================================================================
 
-private theorem cross03_neg_eq_of_add_eq_zero {R : Type u} (CR : m177_CommRingCore R)
-    {a b : R} (h : CR.add a b = CR.zero) : CR.neg a = b := by
-  have h1 := congrArg (fun x => CR.add (CR.neg a) x) h
-  dsimp at h1
-  rw [← CR.add_assoc, CR.neg_add_cancel, CR.zero_add, CR.add_zero] at h1
-  exact h1.symm
 
-private theorem cross03_neg_neg {R : Type u} (CR : m177_CommRingCore R) (a : R) :
-    CR.neg (CR.neg a) = a := AlgebraStd.Ring.neg_neg CR a
 
-private theorem cross03_neg_add {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.neg (CR.add a b) = CR.add (CR.neg a) (CR.neg b) := AlgebraStd.Ring.neg_add CR a b
 
-private theorem cross03_mul_neg {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
-    CR.mul a (CR.neg b) = CR.neg (CR.mul a b) := AlgebraStd.Ring.mul_neg CR a b
 
-private theorem cross03_mul_sub {R : Type u} (CR : m177_CommRingCore R) (a b c : R) :
-    CR.mul a (CR.sub b c) = CR.sub (CR.mul a b) (CR.mul a c) := AlgebraStd.SharedLemmas.cr_mul_sub CR a b c
 
 private theorem cross03_cumSum_zero_const {R : Type u} (CR : m177_CommRingCore R) (N : Nat) :
     lift05_cumTrajectorySum CR (fun _ => CR.zero) N = CR.zero := by
@@ -142,12 +128,12 @@ theorem cross03_ring_janus_unified_decomp {R : Type u} (CR : m177_CommRingCore R
   change CR.sub (CR.mul g (CR.sub N_rad (CR.mul N_dark ex))) (i_nr v) =
     CR.sub (CR.mul g (CR.sub N_rad N_dark))
            (CR.add (CR.mul (CR.mul g N_dark) (CR.sub ex CR.one)) (i_nr v))
-  rw [cross03_mul_sub CR g N_rad (CR.mul N_dark ex),
-      cross03_mul_sub CR g N_rad N_dark,
-      cross03_mul_sub CR (CR.mul g N_dark) ex CR.one,
+  rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub CR g N_rad (CR.mul N_dark ex),
+      _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub CR g N_rad N_dark,
+      _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub CR (CR.mul g N_dark) ex CR.one,
       CR.mul_one, CR.mul_assoc g N_dark ex]
   rw [CR.sub_def, CR.sub_def, CR.sub_def, CR.sub_def, CR.sub_def]
-  rw [cross03_neg_add CR, cross03_neg_add CR, cross03_neg_neg CR]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg CR]
   symm
   calc CR.add (CR.add (CR.mul g N_rad) (CR.neg (CR.mul g N_dark)))
               (CR.add (CR.add (CR.neg (CR.mul g (CR.mul N_dark ex))) (CR.mul g N_dark))
@@ -263,17 +249,18 @@ theorem cross03_gf5_diurnal_fermat_boltzmann_trajectory_closure
     let lhs := J5.add (J5.sub (U 4) (U 0))
                       (lift05_cumTrajectorySum J5 (fun k => J5.add (dJ k) (dD k)) 4)
     let rhs := lift05_cumTrajectorySum J5 dW 4
-    (m190_s05_gf5BoltzmannExp 4 = GF5.z1) ∧
-    (∀ n : Nat, cross03_gf5Jet2BoltzmannExp (n + 4) = cross03_gf5Jet2BoltzmannExp n) ∧
-    (m190_s05_gf5BoltzmannExp 0 = -(m190_s05_gf5BoltzmannExp 2)) ∧
-    (m190_s05_gf5BoltzmannExp 1 = -(m190_s05_gf5BoltzmannExp 3)) ∧
+    (∀ n : Nat,
+      cross03_gf5Jet2BoltzmannExp (n + 4) = cross03_gf5Jet2BoltzmannExp n ∧
+      m190_s05_gf5BoltzmannExp 4 = GF5.z1 ∧
+      m190_s05_gf5BoltzmannExp 0 = -(m190_s05_gf5BoltzmannExp 2) ∧
+      m190_s05_gf5BoltzmannExp 1 = -(m190_s05_gf5BoltzmannExp 3)) ∧
     (∀ k : Nat, dW (k + 4) = dW k) ∧
     lhs.val = rhs.val ∧ lhs.d1 = rhs.d1 ∧ lhs.d2 = rhs.d2 := by
   have hp := m190_s05_gf5_fermat_boltzmann_diurnal_period4
   have h_b4 : ∀ n : Nat, cross03_gf5Jet2BoltzmannExp (n + 4) = cross03_gf5Jet2BoltzmannExp n := by
     intro n
     unfold cross03_gf5Jet2BoltzmannExp
-    rw [hp.2.2.1 n]
+    rw [(hp.2.2.1 n).1]
   have h_dw4 : ∀ k : Nat,
       cross03_ringJanusHarvestedPower (disc_ringJet2CommRingCore univGF5CommRingCore)
         q A_rad vt_inv (fun _ => cross03_gf5Jet2BoltzmannExp (k + 4))
@@ -285,7 +272,7 @@ theorem cross03_gf5_diurnal_fermat_boltzmann_trajectory_closure
     rw [h_b4 k, h_rad4 k, h_dark4 k]
   have h_traj := lift05_nonlinear_jet2_trajectory_sensitivity_curvature
     univGF5CommRingCore 4 U dJ dD _ h_step
-  exact ⟨hp.2.1, h_b4, hp.2.2.2.2.1, hp.2.2.2.2.2, h_dw4,
+  exact ⟨fun n => ⟨h_b4 n, hp.2.1, hp.2.2.2.1, hp.2.2.2.2⟩, h_dw4,
          h_traj.1, h_traj.2.1, h_traj.2.2⟩
 
 -- ============================================================================

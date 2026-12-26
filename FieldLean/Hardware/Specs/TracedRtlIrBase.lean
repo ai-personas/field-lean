@@ -2,6 +2,7 @@ import FieldLean.Analysis.RationalModel
 import FieldLean.Hardware.TracedMonoidalRtlRouter
 import FieldLean.Hardware.GdsiiGerberVerilogCodecs
 import FieldLean.Hardware.Sky130GdsiiCompiler
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -336,16 +337,6 @@ private theorem ir_le_of_ble_minmax (s d : Nat) :
         cases h
     exact Nat.le_of_lt hgt
 
-private theorem ir_mem_append_mp {α : Type} {x : α} :
-    ∀ {xs ys : List α}, x ∈ xs ++ ys → x ∈ xs ∨ x ∈ ys
-  | [], _, h => Or.inr h
-  | _ :: xs, ys, h =>
-    match h with
-    | .head _ => Or.inl (.head _)
-    | .tail _ h' =>
-      match ir_mem_append_mp (xs := xs) (ys := ys) h' with
-      | Or.inl hl => Or.inl (.tail _ hl)
-      | Or.inr hr => Or.inr hr
 
 private theorem ir_mem_singleton_eq {α : Type} {x y : α} (h : x ∈ [y]) : x = y := by
   cases h with
@@ -364,8 +355,8 @@ theorem compileHwGraphToNetlistIrAux_intervals_wf (g : HwGraphIr) (startCol : Na
   | seq g1 g2 ih1 ih2 =>
     intro iv hiv
     dsimp only [compileHwGraphToNetlistIrAux] at hiv
-    rcases ir_mem_append_mp hiv with h12 | h3
-    · rcases ir_mem_append_mp h12 with h1 | h2
+    rcases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or hiv with h12 | h3
+    · rcases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or h12 with h1 | h2
       · exact ih1 startCol iv h1
       · cases h1e : (compileHwGraphToNetlistIrAux g1 startCol).exitCell with
         | none =>
@@ -386,7 +377,7 @@ theorem compileHwGraphToNetlistIrAux_intervals_wf (g : HwGraphIr) (startCol : Na
   | par g1 g2 ih1 ih2 =>
     intro iv hiv
     dsimp only [compileHwGraphToNetlistIrAux] at hiv
-    rcases ir_mem_append_mp hiv with h1 | h2
+    rcases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or hiv with h1 | h2
     · exact ih1 startCol iv h1
     · exact ih2 (compileHwGraphToNetlistIrAux g1 startCol).nextCol iv h2
   | braid m n =>
@@ -398,7 +389,7 @@ theorem compileHwGraphToNetlistIrAux_intervals_wf (g : HwGraphIr) (startCol : Na
   | feedback _ _ _ inner ih =>
     intro iv hiv
     dsimp only [compileHwGraphToNetlistIrAux] at hiv
-    rcases ir_mem_append_mp hiv with h1 | h2
+    rcases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or hiv with h1 | h2
     · exact ih startCol iv h1
     · cases hxe : (compileHwGraphToNetlistIrAux inner startCol).exitCell with
       | none =>
@@ -433,10 +424,6 @@ theorem compileHwGraphToNetlistIr_left_edge_routed (g : HwGraphIr) (dMin : Nat) 
    m188_assignLeftEdgeTracks_well_formed dMin (compileHwGraphToNetlistIr g).wireIntervals
      (compileHwGraphToNetlistIr_intervals_wf g)⟩
 
-private theorem ir_natCast_nonneg {F : Type u} [OrderedField F] :
-    ∀ n : Nat, (0 : F) ≤ m188i_natCast n
-  | 0 => le_refl 0
-  | n + 1 => add_nonneg (ir_natCast_nonneg n) (le_of_lt OrderedField.zero_lt_one)
 
 /-! ### Compiler-Bridge Lowering into `Module_188` Dual PCB + CMOS GDSII Compiler IR -/
 
@@ -446,8 +433,8 @@ def lowerSpecToDualPortObj {F : Type u} [OrderedField F]
   arity := s.expected_in_ports
   r0Pcb := r0Pcb
   r0Asic := r0Asic
-  dMinPcbMm := m188i_natCast s.pcb_stackup.min_clearance_um
-  dMinGdsNm := m188i_natCast s.pdk_target.grid_nm
+  dMinPcbMm := m188d_natScalar s.pcb_stackup.min_clearance_um
+  dMinGdsNm := m188d_natScalar s.pdk_target.grid_nm
 
 /-- Lower a `UniversalHardwareSpec` AST into a morphism `m188j_HwGraphSpecHom F` for
     `m188j_UniversalCompile F`, deriving `extraPcbGuardMm` and `extraGdsGuardNm` from
@@ -456,12 +443,12 @@ def lowerSpecToGraphHom {F : Type u} [OrderedField F]
     (s : UniversalHardwareSpec) (gain : F) : m188j_HwGraphSpecHom F where
   gain := gain
   cellCount := countPrimCells s.graph
-  pcbWidthMm := m188i_natCast s.pcb_stackup.board_w_mm
-  gdsWidthNm := m188i_natCast (s.pdk_target.max_die_w_um * 1000)
-  extraPcbGuardMm := m188i_natCast (graphDepth s.graph + graphMaxFanout s.graph)
-  extraGdsGuardNm := m188i_natCast (graphDepth s.graph * s.pdk_target.grid_nm)
-  hPcbGuard := ir_natCast_nonneg (graphDepth s.graph + graphMaxFanout s.graph)
-  hGdsGuard := ir_natCast_nonneg (graphDepth s.graph * s.pdk_target.grid_nm)
+  pcbWidthMm := m188d_natScalar s.pcb_stackup.board_w_mm
+  gdsWidthNm := m188d_natScalar (s.pdk_target.max_die_w_um * 1000)
+  extraPcbGuardMm := m188d_natScalar (graphDepth s.graph + graphMaxFanout s.graph)
+  extraGdsGuardNm := m188d_natScalar (graphDepth s.graph * s.pdk_target.grid_nm)
+  hPcbGuard := _root_.AxiomaticCircuits.shared_197_p188i_natCast_nonneg (graphDepth s.graph + graphMaxFanout s.graph)
+  hGdsGuard := _root_.AxiomaticCircuits.shared_197_p188i_natCast_nonneg (graphDepth s.graph * s.pdk_target.grid_nm)
 
 /-- Shared zero-axiom compiler-backed signoff helper connecting any `UniversalHardwareSpec`
     to `Module_188`'s product E-functor compiler (`T188.46`), binary GDSII closed 5-point box
@@ -777,24 +764,6 @@ def compileHwGraphToGds (libName cellName : List Char)
     VerifiedFoundry.SynthesizedGdsLayout :=
   VerifiedFoundry.compileTaggedNetlistToGds libName cellName grid (lowerHwGraphToTaggedNetlist g)
 
-/-- **Unconditional End-to-End `HwGraphIr → GDSII v6.0` Verified Silicon Layout Compiler Theorem**:
-    For ANY `HwGraphIr` AST `g` and ANY valid foundry routing grid `grid` (e.g. `sky130ChannelGrid`):
-    1. Every wire interval from `compileHwGraphToNetlistIr g` is lowered 1-to-1 into a routed net,
-    2. Left-Edge track assignment achieves exact critical-column clique-density optimality
-       (`out.tracks.length ≤ C` whenever a `C`-column mutual-overlap clique exists),
-    3. The synthesized 2-layer `M1`/`M2`/`Via` physical layout passes multi-layer LVS
-       (`lvsMultiLayerClean out.rects out.vias = true`), with zero same-layer polygon shorts,
-       zero via-induced cross-net shorts, and 100% inter-layer same-net via connectivity,
-    4. Every emitted polygon satisfies the GDSII 1-byte datatype bound (`r.datatype < 256`), and
-    5. The emitted binary GDSII v6.0 stream round-trips losslessly:
-       `parseGdsiiBytes (compileLayoutToGdsiiBytes out.gdsLib) = some out.gdsLib`. -/
-private theorem ir_validTagged_wf :
-    ∀ {ivs : List VerifiedFoundry.TaggedInterval},
-      VerifiedFoundry.ValidTaggedChannelNetlist ivs →
-      ∀ iv ∈ ivs, iv.xLo ≤ iv.xHi
-  | [], _, _, h => nomatch h
-  | _ :: _, ⟨h0, _, _⟩, _, List.Mem.head _ => h0
-  | _ :: _, ⟨_, _, hrest⟩, iv, List.Mem.tail _ htl => ir_validTagged_wf hrest iv htl
 
 theorem compileHwGraphToGdsiiStream_end_to_end_verified
     (libName cellName : List Char)
@@ -819,7 +788,7 @@ theorem compileHwGraphToGdsiiStream_end_to_end_verified
       some out.gdsLib := by
   obtain ⟨hValidNet, hLenEq⟩ := lowerHwGraphToTaggedNetlist_valid g
   have hwfAll : ∀ iv ∈ lowerHwGraphToTaggedNetlist g, iv.xLo ≤ iv.xHi :=
-    ir_validTagged_wf hValidNet
+    _root_.AxiomaticCircuits.VerifiedFoundry.shared_245_validTaggedNetlist_wf hValidNet
   have hOpt := VerifiedFoundry.assignTaggedLeftEdgeTracks_sound_and_optimal
     grid.dMinCols hg.dMin_pos (lowerHwGraphToTaggedNetlist g) hwfAll
   have hGds := VerifiedFoundry.compileTaggedNetlistToGds_lvsClean_and_gdsii_roundtrip
@@ -899,30 +868,7 @@ def boundaryChannelToStrictGdsLib (libName cellName : List Char)
   { libName := libName
     structures := [{ name := cellName, rects := sRects, srefs := [] }] }
 
-private theorem ir_bpc_mem_append {α : Type} {x : α} {xs ys : List α}
-    (h : x ∈ xs ++ ys) : x ∈ xs ∨ x ∈ ys := by
-  induction xs with
-  | nil => exact Or.inr h
-  | cons a tl ih =>
-    cases h with
-    | head => exact Or.inl (List.Mem.head _)
-    | tail _ htl =>
-      cases ih htl with
-      | inl h1 => exact Or.inl (List.Mem.tail _ h1)
-      | inr h2 => exact Or.inr h2
 
-private theorem ir_bpc_nodup_append {α : Type} {xs ys : List α}
-    (hx : VerifiedFoundry.VfgNoDup xs) (hy : VerifiedFoundry.VfgNoDup ys)
-    (hdisj : ∀ a ∈ xs, ∀ b ∈ ys, a ≠ b) :
-    VerifiedFoundry.VfgNoDup (xs ++ ys) := by
-  induction xs with
-  | nil => exact hy
-  | cons a tl ih =>
-    refine ⟨?_, ih hx.2 (fun u hu v hv => hdisj u (List.Mem.tail _ hu) v hv)⟩
-    intro y hyMem
-    cases ir_bpc_mem_append hyMem with
-    | inl h1 => exact hx.1 y h1
-    | inr h2 => exact hdisj a (List.Mem.head _) y h2
 
 
 private theorem ir_bpc_map_append {α β : Type} (f : α → β) :
@@ -982,17 +928,6 @@ private theorem ir_bpc_map_mem {α β : Type} (f : α → β) {xs : List α} {b 
 private theorem ir_bpc_range_nodup (n : Nat) : VerifiedFoundry.VfgNoDup (List.range n) :=
   ir_bpc_range_loop_nodup n [] True.intro (fun _ h => nomatch h)
 
-private theorem ir_bpc_add_left_cancel : ∀ {a b c : Nat}, a + b = a + c → b = c
-  | 0, b, c, h => by
-    rw [Nat.zero_add, Nat.zero_add] at h; exact h
-  | a + 1, b, c, h => by
-    have h' : (a + b).succ = (a + c).succ := by
-      rw [show (a + b).succ = (a + 1) + b by
-            rw [Nat.add_comm a 1, Nat.add_assoc 1 a b, Nat.add_comm 1 (a + b)],
-          show (a + c).succ = (a + 1) + c by
-            rw [Nat.add_comm a 1, Nat.add_assoc 1 a c, Nat.add_comm 1 (a + c)]]
-      exact h
-    exact ir_bpc_add_left_cancel (Nat.succ.inj h')
 
 private theorem ir_bpc_nodup_map_inj {α β : Type} {f : α → β}
     (hinj : ∀ x y : α, f x = f y → x = y) :
@@ -1054,7 +989,7 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
   dsimp only [compileHwGraphToBoundaryPinChannelAux]
   refine ⟨Nat.le_trans (Nat.le_add_right startNet m) (Nat.le_add_right _ n), Nat.le_trans (Nat.le_add_right startTrack m) (Nat.le_add_right _ n), Nat.le_trans (Nat.le_add_right startCol (2 * (m + n))) (Nat.le_add_right _ 2), ?_, ?_, ?_⟩
   · intro e he
-    cases ir_bpc_mem_append he with
+    cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he with
     | inl hb =>
       obtain ⟨i, hi, rfl⟩ := ir_bpc_map_mem _ hb
       have him := ir_bpc_nat_range_mem hi
@@ -1075,7 +1010,7 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
             rw [Nat.add_assoc startCol m n, Nat.add_assoc startCol (m + n) i,
                 Nat.add_comm (m + n) i] at heq
             exact heq
-          have hiEq := ir_bpc_add_left_cancel heq'
+          have hiEq := _root_.AxiomaticCircuits.z_nat_add_left_cancel heq'
           exact Nat.ne_of_lt (Nat.lt_add_of_pos_right hpos) hiEq
         | tail _ h0 => nomatch h0
       · intro p hp
@@ -1106,7 +1041,7 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
             rw [Nat.add_assoc startCol m n, Nat.add_assoc startCol (m + n) j,
                 Nat.add_comm (m + n) j] at heq
             exact heq
-          have hjEq := ir_bpc_add_left_cancel heq'
+          have hjEq := _root_.AxiomaticCircuits.z_nat_add_left_cancel heq'
           exact Nat.ne_of_lt (Nat.lt_add_of_pos_right hpos) hjEq
         | tail _ h0 => nomatch h0
       · intro p hp
@@ -1118,23 +1053,23 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
                            hColLeTop hjn⟩
           | tail _ h0 => nomatch h0
   · intro e1 he1 e2 he2 hne
-    cases ir_bpc_mem_append he1 with
+    cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he1 with
     | inl hb1 =>
       obtain ⟨i1, hi1, rfl⟩ := ir_bpc_map_mem _ hb1
       have hi1m := ir_bpc_nat_range_mem hi1
-      cases ir_bpc_mem_append he2 with
+      cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
       | inl hb2 =>
         obtain ⟨i2, hi2, rfl⟩ := ir_bpc_map_mem _ hb2
         have hneI : i1 ≠ i2 := fun e => hne (by subst e; rfl)
-        refine ⟨fun e => hneI (ir_bpc_add_left_cancel e),
-                fun e => hneI (ir_bpc_add_left_cancel e),
+        refine ⟨fun e => hneI (_root_.AxiomaticCircuits.z_nat_add_left_cancel e),
+                fun e => hneI (_root_.AxiomaticCircuits.z_nat_add_left_cancel e),
                 fun p1 hp1 p2 hp2 hx => ?_⟩
         cases hp1 with
         | head => cases hp2 with
-          | head => exact False.elim (hneI (ir_bpc_add_left_cancel hx))
+          | head => exact False.elim (hneI (_root_.AxiomaticCircuits.z_nat_add_left_cancel hx))
           | tail _ h => cases h with
             | head =>
-              have hEq : i1 = i2 + (m + n) := ir_bpc_add_left_cancel (by
+              have hEq : i1 = i2 + (m + n) := _root_.AxiomaticCircuits.z_nat_add_left_cancel (by
                 rw [Nat.add_assoc startCol m n, Nat.add_assoc startCol (m + n) i2,
                     Nat.add_comm (m + n) i2] at hx; exact hx)
               have hlt : i1 < i2 + (m + n) := Nat.lt_of_lt_of_le hi1m
@@ -1144,7 +1079,7 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
         | tail _ h1 => cases h1 with
           | head => cases hp2 with
             | head =>
-              have hEq : i2 = i1 + (m + n) := ir_bpc_add_left_cancel (by
+              have hEq : i2 = i1 + (m + n) := _root_.AxiomaticCircuits.z_nat_add_left_cancel (by
                 rw [Nat.add_assoc startCol m n, Nat.add_assoc startCol (m + n) i1,
                     Nat.add_comm (m + n) i1] at hx; exact hx.symm)
               have hi2m := ir_bpc_nat_range_mem hi2
@@ -1152,7 +1087,7 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
                 (Nat.le_trans (Nat.le_add_right m n) (Nat.le_add_left (m + n) i1))
               exact False.elim (Nat.ne_of_lt hlt hEq)
             | tail _ h => cases h with
-              | head => exact False.elim (hneI (ir_bpc_add_left_cancel hx))
+              | head => exact False.elim (hneI (_root_.AxiomaticCircuits.z_nat_add_left_cancel hx))
               | tail _ h0 => nomatch h0
           | tail _ h0 => nomatch h0
       | inr ht2 =>
@@ -1182,7 +1117,7 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
     | inr ht1 =>
       obtain ⟨j1, hj1, rfl⟩ := ir_bpc_map_mem _ ht1
       have hj1n := ir_bpc_nat_range_mem hj1
-      cases ir_bpc_mem_append he2 with
+      cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
       | inl hb2 =>
         obtain ⟨i2, hi2, rfl⟩ := ir_bpc_map_mem _ hb2
         have hi2m := ir_bpc_nat_range_mem hi2
@@ -1211,15 +1146,15 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
       | inr ht2 =>
         obtain ⟨j2, hj2, rfl⟩ := ir_bpc_map_mem _ ht2
         have hneJ : j1 ≠ j2 := fun e => hne (by subst e; rfl)
-        refine ⟨fun e => hneJ (ir_bpc_add_left_cancel e),
-                fun e => hneJ (ir_bpc_add_left_cancel e),
+        refine ⟨fun e => hneJ (_root_.AxiomaticCircuits.z_nat_add_left_cancel e),
+                fun e => hneJ (_root_.AxiomaticCircuits.z_nat_add_left_cancel e),
                 fun p1 hp1 p2 hp2 hx => ?_⟩
         cases hp1 with
         | head => cases hp2 with
-          | head => exact False.elim (hneJ (ir_bpc_add_left_cancel hx))
+          | head => exact False.elim (hneJ (_root_.AxiomaticCircuits.z_nat_add_left_cancel hx))
           | tail _ h => cases h with
             | head =>
-              have hEq : j1 = j2 + (m + n) := ir_bpc_add_left_cancel (by
+              have hEq : j1 = j2 + (m + n) := _root_.AxiomaticCircuits.z_nat_add_left_cancel (by
                 rw [Nat.add_assoc startCol m n, Nat.add_assoc startCol (m + n) j2,
                     Nat.add_comm (m + n) j2] at hx; exact hx)
               have hlt : j1 < j2 + (m + n) := Nat.lt_of_lt_of_le hj1n
@@ -1229,7 +1164,7 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
         | tail _ h1 => cases h1 with
           | head => cases hp2 with
             | head =>
-              have hEq : j2 = j1 + (m + n) := ir_bpc_add_left_cancel (by
+              have hEq : j2 = j1 + (m + n) := _root_.AxiomaticCircuits.z_nat_add_left_cancel (by
                 rw [Nat.add_assoc startCol m n, Nat.add_assoc startCol (m + n) j1,
                     Nat.add_comm (m + n) j1] at hx; exact hx.symm)
               have hj2n := ir_bpc_nat_range_mem hj2
@@ -1237,15 +1172,15 @@ private theorem ir_bpc_braid_bounds (startCol startNet startTrack m n : Nat) :
                 (Nat.le_trans (Nat.le_add_left n m) (Nat.le_add_left (m + n) j1))
               exact False.elim (Nat.ne_of_lt hlt hEq)
             | tail _ h => cases h with
-              | head => exact False.elim (hneJ (ir_bpc_add_left_cancel hx))
+              | head => exact False.elim (hneJ (_root_.AxiomaticCircuits.z_nat_add_left_cancel hx))
               | tail _ h0 => nomatch h0
           | tail _ h0 => nomatch h0
   · rw [ir_bpc_map_append]
-    refine ir_bpc_nodup_append ?_ ?_ ?_
+    refine _root_.AxiomaticCircuits.VerifiedFoundry.shared_64_vfg_nodup_append ?_ ?_ ?_
     · rw [ir_bpc_map_map]
-      exact ir_bpc_nodup_map_inj (fun x y h => ir_bpc_add_left_cancel h) (ir_bpc_range_nodup m)
+      exact ir_bpc_nodup_map_inj (fun x y h => _root_.AxiomaticCircuits.z_nat_add_left_cancel h) (ir_bpc_range_nodup m)
     · rw [ir_bpc_map_map]
-      exact ir_bpc_nodup_map_inj (fun x y h => ir_bpc_add_left_cancel h) (ir_bpc_range_nodup n)
+      exact ir_bpc_nodup_map_inj (fun x y h => _root_.AxiomaticCircuits.z_nat_add_left_cancel h) (ir_bpc_range_nodup n)
     · intro a ha b hb heq
       rw [ir_bpc_map_map] at ha hb
       obtain ⟨i, hi, rfl⟩ := ir_bpc_map_mem _ ha
@@ -1319,7 +1254,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
             Nat.le_trans h1.2.2.1 (Nat.le_trans (Nat.le_add_right _ 2) h2.2.2.1),
             ?_, ?_, ?_⟩
     · intro e he
-      cases ir_bpc_mem_append he with
+      cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he with
       | inl hm1 =>
         have b := h1.2.2.2.1 e hm1
         exact ⟨b.1, b.2.1, Nat.lt_of_lt_of_le b.2.2.1 h2.1,
@@ -1337,8 +1272,8 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
                  (Nat.le_trans (Nat.le_add_right _ 2) (b.2.2.2.2.2.2 p hp).1),
                  (b.2.2.2.2.2.2 p hp).2⟩⟩
     · intro e1 he1 e2 he2 hne
-      cases ir_bpc_mem_append he1 with
-      | inl hm1 => cases ir_bpc_mem_append he2 with
+      cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he1 with
+      | inl hm1 => cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
         | inl hm2 => exact h1.2.2.2.2.1 e1 hm1 e2 hm2 hne
         | inr hm2 =>
           have b1 := h1.2.2.2.1 e1 hm1
@@ -1351,7 +1286,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
           have hcontra : r1.2.2.2 < r1.2.2.2 :=
             Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_add_right _ 2) hc2) (by rw [← hx]; exact hc1)
           exact False.elim (Nat.lt_irrefl _ hcontra)
-      | inr hm1 => cases ir_bpc_mem_append he2 with
+      | inr hm1 => cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
         | inl hm2 =>
           have b1 := h1.2.2.2.1 e2 hm2
           have b2 := h2.2.2.2.1 e1 hm1
@@ -1365,7 +1300,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
           exact False.elim (Nat.lt_irrefl _ hcontra)
         | inr hm2 => exact h2.2.2.2.2.1 e1 hm1 e2 hm2 hne
     · rw [ir_bpc_map_append]
-      refine ir_bpc_nodup_append h1.2.2.2.2.2 h2.2.2.2.2.2 ?_
+      refine _root_.AxiomaticCircuits.VerifiedFoundry.shared_64_vfg_nodup_append h1.2.2.2.2.2 h2.2.2.2.2.2 ?_
       intro a ha b hb heq
       obtain ⟨e1, he1, rfl⟩ := ir_bpc_map_mem _ ha
       obtain ⟨e2, he2, rfl⟩ := ir_bpc_map_mem _ hb
@@ -1384,7 +1319,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
             Nat.le_trans h1.2.2.1 (Nat.le_trans (Nat.le_add_right _ 2) h2.2.2.1),
             ?_, ?_, ?_⟩
     · intro e he
-      cases ir_bpc_mem_append he with
+      cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he with
       | inl hm1 =>
         have b := h1.2.2.2.1 e hm1
         exact ⟨b.1, b.2.1, Nat.lt_of_lt_of_le b.2.2.1 h2.1,
@@ -1402,8 +1337,8 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
                  (Nat.le_trans (Nat.le_add_right _ 2) (b.2.2.2.2.2.2 p hp).1),
                  (b.2.2.2.2.2.2 p hp).2⟩⟩
     · intro e1 he1 e2 he2 hne
-      cases ir_bpc_mem_append he1 with
-      | inl hm1 => cases ir_bpc_mem_append he2 with
+      cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he1 with
+      | inl hm1 => cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
         | inl hm2 => exact h1.2.2.2.2.1 e1 hm1 e2 hm2 hne
         | inr hm2 =>
           have b1 := h1.2.2.2.1 e1 hm1
@@ -1416,7 +1351,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
           have hcontra : r1.2.2.2 < r1.2.2.2 :=
             Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_add_right _ 2) hc2) (by rw [← hx]; exact hc1)
           exact False.elim (Nat.lt_irrefl _ hcontra)
-      | inr hm1 => cases ir_bpc_mem_append he2 with
+      | inr hm1 => cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
         | inl hm2 =>
           have b1 := h1.2.2.2.1 e2 hm2
           have b2 := h2.2.2.2.1 e1 hm1
@@ -1430,7 +1365,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
           exact False.elim (Nat.lt_irrefl _ hcontra)
         | inr hm2 => exact h2.2.2.2.2.1 e1 hm1 e2 hm2 hne
     · rw [ir_bpc_map_append]
-      refine ir_bpc_nodup_append h1.2.2.2.2.2 h2.2.2.2.2.2 ?_
+      refine _root_.AxiomaticCircuits.VerifiedFoundry.shared_64_vfg_nodup_append h1.2.2.2.2.2 h2.2.2.2.2.2 ?_
       intro a ha b hb heq
       obtain ⟨e1, he1, rfl⟩ := ir_bpc_map_mem _ ha
       obtain ⟨e2, he2, rfl⟩ := ir_bpc_map_mem _ hb
@@ -1450,7 +1385,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
               Nat.le_trans h1.2.2.1 (Nat.le_add_right _ 4),
               ?_, ?_, ?_⟩
       · intro e he
-        cases ir_bpc_mem_append he with
+        cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he with
         | inl hm1 =>
           have b := h1.2.2.2.1 e hm1
           exact ⟨b.1, b.2.1, Nat.lt_of_lt_of_le b.2.2.1 (Nat.le_succ _),
@@ -1487,8 +1422,8 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
                   | tail _ h0 => nomatch h0
           | tail _ h0 => nomatch h0
       · intro e1 he1 e2 he2 hne
-        cases ir_bpc_mem_append he1 with
-        | inl hm1 => cases ir_bpc_mem_append he2 with
+        cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he1 with
+        | inl hm1 => cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
           | inl hm2 => exact h1.2.2.2.2.1 e1 hm1 e2 hm2 hne
           | inr hm2 => cases hm2 with
             | head =>
@@ -1507,7 +1442,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
               exact False.elim (Nat.lt_irrefl _ (Nat.lt_trans (by rw [hx]; exact hge) hc1))
             | tail _ h0 => nomatch h0
         | inr hm1 => cases hm1 with
-          | head => cases ir_bpc_mem_append he2 with
+          | head => cases _root_.AxiomaticCircuits.shared_691_p188_mem_append_or he2 with
             | inl hm2 =>
               have b2 := h1.2.2.2.1 e2 hm2
               refine ⟨(Nat.ne_of_lt b2.2.2.1).symm, (Nat.ne_of_lt b2.2.2.2.2.1).symm,
@@ -1527,7 +1462,7 @@ private theorem ir_bpc_aux_bounds (g : HwGraphIr) :
               | tail _ h0 => nomatch h0
           | tail _ h0 => nomatch h0
       · rw [if_neg Bool.false_ne_true, ir_bpc_map_append]
-        refine ir_bpc_nodup_append h1.2.2.2.2.2 ⟨(fun _ h => nomatch h), True.intro⟩ ?_
+        refine _root_.AxiomaticCircuits.VerifiedFoundry.shared_64_vfg_nodup_append h1.2.2.2.2.2 ⟨(fun _ h => nomatch h), True.intro⟩ ?_
         intro a ha b hb heq
         cases hb with
         | head =>
@@ -1625,6 +1560,18 @@ theorem compileHwGraphToStrictGdsiiUInt8_end_to_end_verified
       (compileHwGraphToBoundaryPinChannel g).2
       (compileHwGraphToBoundaryPinChannel g).1) hLib hZeroNet
   exact ⟨hphys.1, hphys.2.1, hphys.2.2.1, hphys.2.2.2.1, hphys.2.2.2.2, hGds⟩
+
+/-- Universal Core `UZModCommRing 5` `2×2` determinant multiplicativity paired with strict GDSII 16-bit word-alignment. -/
+theorem tracedRtlIr_universal_core_gdsii_even_bytes_and_gf5_mat2_det
+    (lib : VerifiedFoundry.StrictGdsLibrarySpec)
+    (A B : FieldLean.Core.UMat2 (FieldLean.Core.UGrothPair Nat)) :
+    let R5 := FieldLean.Core.UZModCommRing 5
+    (VerifiedFoundry.compileStrictGdsiiBytes lib).length % 2 = 0 ∧
+    (FieldLean.Core.UZModSetoid 5).equiv
+      (FieldLean.Core.uMat2Det R5 (FieldLean.Core.uMat2Mul R5 A B))
+      (R5.mul (FieldLean.Core.uMat2Det R5 A) (FieldLean.Core.uMat2Det R5 B)) :=
+  ⟨VerifiedFoundry.compileStrictGdsiiBytes_even_length lib,
+   (FieldLean.Core.uMat2_det_mul_and_cramer (FieldLean.Core.UZModCommRing 5) A B).1⟩
 
 end M188UniversalIrSpecs
 end AxiomaticCircuits

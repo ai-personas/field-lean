@@ -173,14 +173,14 @@ theorem biomed_concrete_sta_cts_closure
                (qNat 0) (qNat 180) (qNat 50) (qNat 20000) (qNat 0) (qNat 110) (qNat 190) (qNat 90) 4 (Nat.le_refl 4)
     let combMax := m189c_pathCombDelayMax G p
     let combMin := m189c_pathCombDelayMin G p
-    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
-    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
     let lvlSpec := mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr
     let tree := m189d_buildBalancedHTree lvlSpec C_sink 3
     combMax = qNat 12300 ∧
     combMin = qNat 945 ∧
-    setupSlack = qNat 7320 ∧ qNat 0 < setupSlack ∧
-    holdSlack = qNat 715 ∧ qNat 0 < holdSlack ∧
+    (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) = qNat 7320 ∧
+    qNat 0 < (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) ∧
+    (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) = qNat 715 ∧
+    qNat 0 < (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) ∧
     m189d_sinkElmoreDelay r c 3 tree s1 - m189d_sinkElmoreDelay r c 3 tree s2 = 0 := by
   dsimp only [biomed_concrete_sta_dag]
   have hmax : m189c_pathCombDelayMax
@@ -412,9 +412,6 @@ theorem biomed_rv32i_sub_vs_add_funct7_discrimination :
 
 /-! ### Verified 32-Bit RV32I `stepArchRv32i` Parametric ECG R-Peak & EX/MEM Forwarding Certificate -/
 
-private theorem biomed_wrap32_eq_of_lt {x : Nat} (hx : x < VerifiedFoundry.POW2_32) :
-    VerifiedFoundry.wrap32 x = x :=
-  VerifiedFoundry.emod_eq_of_lt x VerifiedFoundry.POW2_32 hx
 
 /-- Parametric verified 32-bit RV32I ECG R-peak execution on `VerifiedFoundry.stepArchRv32i`
     using real `.load .lw`, `.iShift .slli` (`shl32`, not `+`), `.rType .sltu`, and `.store .sw`,
@@ -467,9 +464,9 @@ theorem biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
   have ht_lt32 : thresh < VerifiedFoundry.POW2_32 := Nat.lt_trans hthresh h131k_lt32
   have hshl : VerifiedFoundry.shl32 sample 1 = sample * 2 := by
     unfold VerifiedFoundry.shl32
-    rw [biomed_wrap32_eq_of_lt hs_lt32]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hs_lt32]
     have h1 : VerifiedFoundry.pow2 (VerifiedFoundry.emod 1 32) = 2 := rfl
-    rw [h1, biomed_wrap32_eq_of_lt hs2_lt32]
+    rw [h1, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hs2_lt32]
   have hmem0 : VerifiedFoundry.readMemWord initMem 0 = sample :=
     VerifiedFoundry.rv32i_store_to_load_word_consistent (fun _ => 0) 0 sample hs_lt32
   have hstep_lw : ∀ (st : VerifiedFoundry.Rv32iState),
@@ -503,7 +500,7 @@ theorem biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
       rw [hv4]
       rfl
     rw [hse4, Nat.zero_add]
-    exact biomed_wrap32_eq_of_lt (Nat.lt_trans (by decide : 4 < 65536) (Nat.lt_trans h65k_lt131k h131k_lt32))
+    exact _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (Nat.lt_trans (by decide : 4 < 65536) (Nat.lt_trans h65k_lt131k h131k_lt32))
   have hstep_sw_mem4 : ∀ (st : VerifiedFoundry.Rv32iState),
       (VerifiedFoundry.stepArchRv32i st (.store .sw 0 4 4)).mem =
         VerifiedFoundry.writeMemWord st.mem 4 (VerifiedFoundry.readReg st 4) := by
@@ -515,14 +512,14 @@ theorem biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
   have hs1_x1 : VerifiedFoundry.readReg s1 1 = sample := by
     rw [hstep_lw s0]
     change VerifiedFoundry.wrap32 (VerifiedFoundry.readMemWord initMem 0) = sample
-    rw [hmem0, biomed_wrap32_eq_of_lt hs_lt32]
+    rw [hmem0, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hs_lt32]
   have hs1_x2 : s1.regs 2 = thresh := by
     change VerifiedFoundry.readReg s1 2 = thresh
     rw [hstep_lw_x2 s0]
     change VerifiedFoundry.wrap32 thresh = thresh
-    exact biomed_wrap32_eq_of_lt ht_lt32
+    exact _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ht_lt32
   have hs2_x3 : VerifiedFoundry.readReg s2 3 = sample * 2 := by
-    rw [hstep_slli_x3 s1, hs1_x1, hshl, biomed_wrap32_eq_of_lt hs2_lt32]
+    rw [hstep_slli_x3 s1, hs1_x1, hshl, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hs2_lt32]
   have hs2_x2 : VerifiedFoundry.readReg s2 2 = thresh := by
     rw [hstep_slli_x2 s1, hs1_x2]
   have hflag_lt32 : flag < VerifiedFoundry.POW2_32 := by
@@ -532,8 +529,8 @@ theorem biomed_verified_32bit_rv32i_parametric_rpeak_and_forwarding
     · exact Nat.lt_trans (by decide : 1 < 65536) (Nat.lt_trans h65k_lt131k h131k_lt32)
   have hs3_x4 : VerifiedFoundry.readReg s3 4 = flag := by
     rw [hstep_sltu_x4 s2, hs2_x2, hs2_x3,
-        biomed_wrap32_eq_of_lt ht_lt32, biomed_wrap32_eq_of_lt hs2_lt32]
-    exact biomed_wrap32_eq_of_lt hflag_lt32
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ht_lt32, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hs2_lt32]
+    exact _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hflag_lt32
   have hmem4 : VerifiedFoundry.readMemWord s4.mem 4 = flag := by
     show VerifiedFoundry.readMemWord (VerifiedFoundry.stepArchRv32i s3 (.store .sw 0 4 4)).mem 4 = flag
     rw [hstep_sw_mem4 s3, hs3_x4]
@@ -764,7 +761,7 @@ private theorem biomed_writeRegFn_eq (f g : Nat → Nat) (rd v : Nat)
     | isTrue heq => exact absurd heq hrd
   rw [hne0]
   change (if (r == rd) = true then VerifiedFoundry.wrap32 v else f r) = g r
-  rw [biomed_wrap32_eq_of_lt hv]
+  rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hv]
   match r with
   | 0 => exact h0 | 1 => exact h1 | 2 => exact h2 | 3 => exact h3 | 4 => exact h4
   | 5 => exact h5 | 6 => exact h6 | 7 => exact h7 | 8 => exact h8 | 9 => exact h9
@@ -837,10 +834,10 @@ private theorem biomed_writeMemWord_small (m : Nat → Nat) (addr v a : Nat)
   have hv3 : VerifiedFoundry.ediv v 16777216 = 0 :=
     biomed_ediv_zero_of_lt v 16777216 (Nat.lt_trans hv (by decide))
   unfold VerifiedFoundry.writeMemWord VerifiedFoundry.writeMemByte
-  rw [biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
-      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
-      biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
-      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
+  rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha0, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha1,
+      _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha2, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha3,
+      _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha0, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha1,
+      _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha2, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha3,
       hv1, hv2, hv3,
       VerifiedFoundry.emod_eq_of_lt 0 256 (by decide),
       VerifiedFoundry.emod_eq_of_lt v 256 hv]
@@ -859,10 +856,10 @@ private theorem biomed_readMemWord_flat (a : Nat) (ha : a + 3 < 65536)
     Nat.lt_trans (Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 2 ≤ 3) a) ha) (by decide)
   have ha3 : a + 3 < VerifiedFoundry.POW2_32 := Nat.lt_trans ha (by decide)
   unfold VerifiedFoundry.readMemWord VerifiedFoundry.readMemByte
-  rw [biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
-      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
-      biomed_wrap32_eq_of_lt ha0, biomed_wrap32_eq_of_lt ha1,
-      biomed_wrap32_eq_of_lt ha2, biomed_wrap32_eq_of_lt ha3,
+  rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha0, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha1,
+      _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha2, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha3,
+      _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha0, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha1,
+      _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha2, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt ha3,
       hb1, hb2, hb3,
       VerifiedFoundry.emod_eq_of_lt _ 256 hb0,
       VerifiedFoundry.emod_eq_of_lt 0 256 (by decide)]
@@ -907,8 +904,8 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.stepArchRv32i; dsimp only
     rw [biomed_readReg_nz s0 1 rfl]
     dsimp only [s0, s1, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 0 + 4 < VerifiedFoundry.POW2_32),
-        biomed_se12_0, Nat.add_zero p1, biomed_wrap32_eq_of_lt hp1_32, hvx]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 0 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_0, Nat.add_zero p1, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hp1_32, hvx]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 5 vx (by decide) (by decide) hvx_32
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
   have h12 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s1 (biomedFirLoopImem s1.pc)) s2 := by
@@ -916,8 +913,8 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.stepArchRv32i; dsimp only
     rw [biomed_readReg_nz s1 2 rfl]
     dsimp only [s1, s2, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 4 + 4 < VerifiedFoundry.POW2_32),
-        biomed_se12_0, Nat.add_zero p2, biomed_wrap32_eq_of_lt hp2_32, hvh]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 4 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_0, Nat.add_zero p2, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hp2_32, hvh]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 6 vh (by decide) (by decide) hvh_32
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
   have h23 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s2 (biomedFirLoopImem s2.pc)) s3 := by
@@ -926,8 +923,8 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.evalROp; dsimp only
     rw [biomed_readReg_nz s2 5 rfl, biomed_readReg_nz s2 6 rfl]
     dsimp only [s2, s3, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 8 + 4 < VerifiedFoundry.POW2_32),
-        biomed_wrap32_eq_of_lt hsum_32]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 8 + 4 < VerifiedFoundry.POW2_32),
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hsum_32]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 7 (vx + vh) (by decide) (by decide) hsum_32
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
   have h34 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s3 (biomedFirLoopImem s3.pc)) s4 := by
@@ -936,8 +933,8 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.evalROp; dsimp only
     rw [biomed_readReg_nz s3 4 rfl, biomed_readReg_nz s3 7 rfl]
     dsimp only [s3, s4, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 12 + 4 < VerifiedFoundry.POW2_32),
-        biomed_wrap32_eq_of_lt hacc'_32]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 12 + 4 < VerifiedFoundry.POW2_32),
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hacc'_32]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 4 (acc + (vx + vh)) (by decide) (by decide) hacc'_32
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
   have h45 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s4 (biomedFirLoopImem s4.pc)) s5 := by
@@ -945,8 +942,8 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.stepArchRv32i; dsimp only
     rw [biomed_readReg_nz s4 1 rfl]
     dsimp only [s4, s5, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 16 + 4 < VerifiedFoundry.POW2_32),
-        biomed_se12_4, biomed_wrap32_eq_of_lt hp1'_32]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 16 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_4, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hp1'_32]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 1 (p1 + 4) (by decide) (by decide) hp1'_32
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
   have h56 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s5 (biomedFirLoopImem s5.pc)) s6 := by
@@ -954,8 +951,8 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.stepArchRv32i; dsimp only
     rw [biomed_readReg_nz s5 2 rfl]
     dsimp only [s5, s6, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 20 + 4 < VerifiedFoundry.POW2_32),
-        biomed_se12_4, biomed_wrap32_eq_of_lt hp2'_32]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 20 + 4 < VerifiedFoundry.POW2_32),
+        biomed_se12_4, _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hp2'_32]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 2 (p2 + 4) (by decide) (by decide) hp2'_32
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
   have h67 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i s6 (biomedFirLoopImem s6.pc)) s7 := by
@@ -963,7 +960,7 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.stepArchRv32i; dsimp only
     rw [biomed_readReg_nz s6 3 rfl]
     dsimp only [s6, s7, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 24 + 4 < VerifiedFoundry.POW2_32),
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 24 + 4 < VerifiedFoundry.POW2_32),
         biomed_wrap32_dec c hc_32]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 3 c (by decide) (by decide) hc_32
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
@@ -973,9 +970,9 @@ private theorem biomedFirLoop_iter8
     unfold VerifiedFoundry.evalBranchCond; dsimp only
     rw [biomed_readReg_nz s7 3 rfl, biomed_readReg_zero s7]
     dsimp only [s7, s8, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt hc_32,
-        biomed_wrap32_eq_of_lt (by decide : 0 < VerifiedFoundry.POW2_32),
-        biomed_wrap32_eq_of_lt (by decide : 28 + 4 < VerifiedFoundry.POW2_32),
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt hc_32,
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 0 < VerifiedFoundry.POW2_32),
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 28 + 4 < VerifiedFoundry.POW2_32),
         biomed_wrap32_bne_back]
     refine ⟨?_, fun _ => rfl, fun _ => rfl⟩
     cases (c == 0) <;> rfl
@@ -1097,9 +1094,9 @@ theorem biomed_rv32i_4tap_fir_bne_loop_certificate :
     unfold VerifiedFoundry.evalROp; dsimp only
     rw [biomed_readReg_nz f4 8 rfl, biomed_readReg_nz f4 4 rfl]
     dsimp only [f4, f5, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 32 + 4 < VerifiedFoundry.POW2_32),
-        biomed_wrap32_eq_of_lt (by decide : 400 < VerifiedFoundry.POW2_32),
-        biomed_wrap32_eq_of_lt (by decide : 470 < VerifiedFoundry.POW2_32)]
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 32 + 4 < VerifiedFoundry.POW2_32),
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 400 < VerifiedFoundry.POW2_32),
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 470 < VerifiedFoundry.POW2_32)]
     exact ⟨rfl, biomed_writeRegFn_eq _ _ 9 1 (by decide) (by decide) (by decide)
       rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl), fun _ => rfl⟩
   have hstep6 : biomedStateEquiv (VerifiedFoundry.stepArchRv32i f5 (biomedFirLoopImem f5.pc)) f6 := by
@@ -1107,9 +1104,9 @@ theorem biomed_rv32i_4tap_fir_bne_loop_certificate :
     unfold VerifiedFoundry.stepArchRv32i; dsimp only
     rw [biomed_readReg_zero f5, biomed_readReg_nz f5 9 rfl]
     dsimp only [f5, f6, biomedFlatRegs]
-    rw [biomed_wrap32_eq_of_lt (by decide : 36 + 4 < VerifiedFoundry.POW2_32),
+    rw [_root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 36 + 4 < VerifiedFoundry.POW2_32),
         biomed_se12_32, Nat.zero_add,
-        biomed_wrap32_eq_of_lt (by decide : 32 < VerifiedFoundry.POW2_32)]
+        _root_.AxiomaticCircuits.shared_736_biomed_wrap32_eq_of_lt (by decide : 32 < VerifiedFoundry.POW2_32)]
     exact ⟨rfl, fun _ => rfl, fun _ => rfl⟩
   have h32 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 32 init) f4 := by
     have h8 : biomedStateEquiv (biomedRunArchLoop biomedFirLoopImem 8 init) f1 :=

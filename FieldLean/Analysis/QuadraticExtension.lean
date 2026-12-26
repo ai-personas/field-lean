@@ -8,27 +8,16 @@ universe u
 
 /-! ## Section 1: Additional Literal & Zero-Axiom Ordered-Field Helpers -/
 
-instance {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
-  ofNat := (OrderedField.one + OrderedField.one) +
-    ((OrderedField.one + OrderedField.one) + OrderedField.one)
-
 section ARFieldHelpers
 
 variable {F : Type u} [OrderedField F]
 
 private theorem ar_two_eq : (2 : F) = (1 : F) + 1 := rfl
-private theorem ar_three_eq : (3 : F) = ((1 : F) + 1) + 1 := rfl
-private theorem ar_four_eq : (4 : F) = ((1 : F) + 1) + ((1 : F) + 1) := rfl
-private theorem ar_five_eq : (5 : F) = ((1 : F) + 1) + (((1 : F) + 1) + 1) := rfl
+private theorem ar_five_eq : (5 : F) = ((1 : F) + 1) + (((1 : F) + 1) + 1) := by
+  change (((1 : F) + 1) + ((1 : F) + 1)) + 1 = ((1 : F) + 1) + (((1 : F) + 1) + 1)
+  exact OrderedField.add_assoc ((1 : F) + 1) ((1 : F) + 1) 1
 
-private theorem ar_not_lt_of_lt {a b : F} (h : a < b) : ¬ (b < a) :=
-  fun hba => OrderedField.lt_irrefl a (OrderedField.lt_trans h hba)
 
-private theorem ar_not_lt_of_le {a b : F} (h : a ≤ b) : ¬ (b < a) := by
-  intro hba
-  cases (le_iff_lt_or_eq a b).mp h with
-  | inl hab => exact ar_not_lt_of_lt hab hba
-  | inr heq => exact OrderedField.lt_irrefl a (heq ▸ hba)
 
 private theorem ar_le_of_not_lt {a b : F} (h : ¬ (b < a)) : a ≤ b := by
   cases OrderedField.lt_trichotomy a b with
@@ -43,146 +32,30 @@ private theorem ar_lt_of_le_of_ne {a b : F} (h : a ≤ b) (hne : a ≠ b) : a < 
   | inl hlt => exact hlt
   | inr heq => exact False.elim (hne heq)
 
-private theorem ar_add_lt_add_right {a b : F} (h : a < b) (c : F) : a + c < b + c := by
-  rw [add_comm a c, add_comm b c]
-  exact OrderedField.add_lt_add_left h c
 
-private theorem ar_add_le_add_left {a b : F} (h : a ≤ b) (c : F) : c + a ≤ c + b := by
-  cases (le_iff_lt_or_eq a b).mp h with
-  | inl hlt => exact le_of_lt (OrderedField.add_lt_add_left hlt c)
-  | inr heq => rw [heq]; exact le_refl (c + b)
 
-private theorem ar_add_lt_add {a b c d : F} (h1 : a < b) (h2 : c < d) : a + c < b + d :=
-  OrderedField.lt_trans (ar_add_lt_add_right h1 c) (OrderedField.add_lt_add_left h2 b)
 
-private theorem ar_add_lt_add_of_lt_of_le {a b c d : F} (h1 : a < b) (h2 : c ≤ d) :
-    a + c < b + d := by
-  cases (le_iff_lt_or_eq c d).mp h2 with
-  | inl hlt => exact ar_add_lt_add h1 hlt
-  | inr heq => rw [heq]; exact ar_add_lt_add_right h1 d
 
-private theorem ar_add_lt_add_of_le_of_lt {a b c d : F} (h1 : a ≤ b) (h2 : c < d) :
-    a + c < b + d := by
-  rw [add_comm a c, add_comm b d]
-  exact ar_add_lt_add_of_lt_of_le h2 h1
 
-private theorem ar_sub_pos_of_lt {a b : F} (h : a < b) : (0 : F) < b - a := by
-  have h1 := ar_add_lt_add_right h (-a)
-  rw [add_neg_cancel, ← sub_eq_add_neg] at h1
-  exact h1
 
-private theorem ar_lt_of_sub_pos {a b : F} (h : (0 : F) < b - a) : a < b := by
-  have h1 := ar_add_lt_add_right h a
-  rw [zero_add, sub_add_cancel] at h1
-  exact h1
 
-private theorem ar_neg_lt_neg {a b : F} (h : a < b) : -b < -a := by
-  have hpos : (0 : F) < b - a := ar_sub_pos_of_lt h
-  have h1 := OrderedField.add_lt_add_left hpos (-b)
-  rw [add_zero, sub_eq_add_neg, ← add_assoc, neg_add_cancel, zero_add] at h1
-  exact h1
 
-private theorem ar_neg_le_neg {a b : F} (h : a ≤ b) : -b ≤ -a := by
-  cases (le_iff_lt_or_eq a b).mp h with
-  | inl hlt => exact le_of_lt (ar_neg_lt_neg hlt)
-  | inr heq => rw [heq]; exact le_refl (-b)
 
 private theorem ar_neg_nonneg_of_nonpos {a : F} (h : a ≤ 0) : (0 : F) ≤ -a := by
-  have h1 := ar_neg_le_neg h
+  have h1 := _root_.AxiomaticCircuits.hyst_neg_le_neg h
   rw [neg_zero] at h1
   exact h1
 
-private theorem ar_mul_lt_mul_of_pos_left {c a b : F} (hc : (0 : F) < c) (h : a < b) :
-    c * a < c * b := by
-  apply ar_lt_of_sub_pos
-  rw [← mul_sub]
-  exact OrderedField.mul_pos hc (ar_sub_pos_of_lt h)
 
-private theorem ar_mul_lt_mul_of_pos_right {c a b : F} (hc : (0 : F) < c) (h : a < b) :
-    a * c < b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact ar_mul_lt_mul_of_pos_left hc h
 
-private theorem ar_mul_le_mul_of_nonneg_left {c a b : F} (hc : (0 : F) ≤ c) (h : a ≤ b) :
-    c * a ≤ c * b := by
-  cases (le_iff_lt_or_eq 0 c).mp hc with
-  | inl hcp =>
-    cases (le_iff_lt_or_eq a b).mp h with
-    | inl hab => exact le_of_lt (ar_mul_lt_mul_of_pos_left hcp hab)
-    | inr heq => rw [heq]; exact le_refl (c * b)
-  | inr hc0 =>
-    rw [← hc0, zero_mul, zero_mul]
-    exact le_refl 0
 
-private theorem ar_sq_neg (x : F) : sq (-x) = sq x := by
-  unfold sq
-  exact neg_mul_neg x x
 
-private theorem ar_sq_mul (a b : F) : sq (a * b) = sq a * sq b := by
-  unfold sq
-  exact mul_mul_mul_comm a b a b
 
-private theorem ar_sq_add (a b : F) : sq (a + b) = sq a + 2 * (a * b) + sq b := by
-  unfold sq
-  have h2 : (2 : F) * (a * b) = a * b + a * b := by
-    rw [ar_two_eq, add_mul, one_mul]
-  calc (a + b) * (a + b)
-    _ = (a + b) * a + (a + b) * b := mul_add (a + b) a b
-    _ = (a * a + b * a) + (a * b + b * b) := by rw [add_mul, add_mul]
-    _ = (a * a + a * b) + (a * b + b * b) := by rw [mul_comm b a]
-    _ = a * a + (a * b + a * b) + b * b := by
-        rw [add_assoc (a * a) (a * b) (a * b + b * b),
-            ← add_assoc (a * b) (a * b) (b * b),
-            ← add_assoc (a * a) (a * b + a * b) (b * b)]
-    _ = a * a + 2 * (a * b) + b * b := by rw [← h2]
 
-private theorem ar_sq_sub (a b : F) : sq (a - b) = sq a - 2 * (a * b) + sq b := by
-  rw [sub_eq_add_neg, ar_sq_add, mul_neg, mul_neg, ar_sq_neg, ← sub_eq_add_neg]
 
-private theorem ar_sq_lt_sq_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a < b) :
-    sq a < sq b := by
-  unfold sq
-  have hb : (0 : F) < b := by
-    cases (le_iff_lt_or_eq 0 a).mp ha with
-    | inl hp => exact OrderedField.lt_trans hp hab
-    | inr heq => rw [heq]; exact hab
-  have h1 : a * a ≤ a * b := ar_mul_le_mul_of_nonneg_left ha (le_of_lt hab)
-  have h2 : a * b < b * b := ar_mul_lt_mul_of_pos_right hb hab
-  cases (le_iff_lt_or_eq (a * a) (a * b)).mp h1 with
-  | inl hlt => exact OrderedField.lt_trans hlt h2
-  | inr heq => exact heq ▸ h2
 
-private theorem ar_sq_le_sq_of_nonneg {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) :
-    sq a ≤ sq b := by
-  cases (le_iff_lt_or_eq a b).mp hab with
-  | inl hlt => exact le_of_lt (ar_sq_lt_sq_of_nonneg ha hlt)
-  | inr heq => rw [heq]; exact le_refl (sq b)
 
-private theorem ar_lt_of_sq_lt_sq_of_nonneg {a b : F} (hb : (0 : F) ≤ b) (h : sq a < sq b) :
-    a < b := by
-  cases OrderedField.lt_trichotomy a b with
-  | inl hlt => exact hlt
-  | inr hor =>
-    cases hor with
-    | inl heq =>
-      rw [heq] at h
-      exact False.elim (OrderedField.lt_irrefl (sq b) h)
-    | inr hba =>
-      exact False.elim (ar_not_lt_of_lt h (ar_sq_lt_sq_of_nonneg hb hba))
 
-private theorem ar_eq_zero_of_sq_eq_zero {x : F} (h : sq x = 0) : x = 0 := by
-  cases OrderedField.lt_trichotomy x 0 with
-  | inl hneg =>
-    have hpos := sq_pos_of_ne_zero (x := x) (fun hx => by rw [hx] at hneg; exact OrderedField.lt_irrefl 0 hneg)
-    rw [h] at hpos
-    exact False.elim (OrderedField.lt_irrefl 0 hpos)
-  | inr hor =>
-    cases hor with
-    | inl heq => exact heq
-    | inr hpos =>
-      have hsq := sq_pos_of_ne_zero (ne_of_gt hpos)
-      rw [h] at hsq
-      exact False.elim (OrderedField.lt_irrefl 0 hsq)
 
 private theorem ar_inv_eq_of_mul_eq_one {a b : F} (ha : a ≠ 0) (h : a * b = 1) : inv a = b :=
   calc inv a
@@ -192,29 +65,10 @@ private theorem ar_inv_eq_of_mul_eq_one {a b : F} (ha : a ≠ 0) (h : a * b = 1)
     _ = 1 * b := by rw [inv_mul_cancel ha]
     _ = b := one_mul b
 
-private theorem ar_inv_mul (a b : F) (ha : a ≠ 0) (hb : b ≠ 0) :
-    inv (a * b) = inv a * inv b := by
-  apply ar_inv_eq_of_mul_eq_one (mul_ne_zero ha hb)
-  calc (a * b) * (inv a * inv b)
-    _ = (a * inv a) * (b * inv b) := mul_mul_mul_comm a b (inv a) (inv b)
-    _ = 1 * 1 := by rw [mul_inv_cancel ha, mul_inv_cancel hb]
-    _ = 1 := one_mul 1
 
-private theorem ar_div_sq (a b : F) (hb : b ≠ 0) : sq (a / b) = sq a / sq b := by
-  unfold sq
-  rw [div_eq_mul_inv a b, mul_mul_mul_comm a (inv b) a (inv b),
-      ← ar_inv_mul b b hb hb, ← div_eq_mul_inv]
 
-private theorem ar_neg_div (a b : F) : (-a) / b = -(a / b) := by
-  rw [div_eq_mul_inv, neg_mul, ← div_eq_mul_inv]
 
-private theorem ar_add_div (a b c : F) : (a + b) / c = a / c + b / c := by
-  rw [div_eq_mul_inv, add_mul, ← div_eq_mul_inv, ← div_eq_mul_inv]
 
-private theorem ar_div_mul_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
-    (a / b) * (c / d) = (a * c) / (b * d) := by
-  rw [div_eq_mul_inv a b, div_eq_mul_inv c d, mul_mul_mul_comm a (inv b) c (inv d),
-      ← ar_inv_mul b d hb hd, ← div_eq_mul_inv]
 
 private theorem ar_div_add_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b + c / d = (a * d + b * c) / (b * d) := by
@@ -226,48 +80,14 @@ private theorem ar_div_add_div (a b c d : F) (hb : b ≠ 0) (hd : d ≠ 0) :
     rw [mul_comm b d, ← mul_assoc, div_mul_cancel c hd, mul_comm]
   rw [h1, h2]
 
-private theorem ar_div_self {a : F} (ha : a ≠ 0) : a / a = 1 := by
-  rw [div_eq_mul_inv, mul_inv_cancel ha]
 
-private theorem ar_zero_div (a : F) : (0 : F) / a = 0 := by
-  rw [div_eq_mul_inv, zero_mul]
 
-private theorem ar_mul_pos_iff_left {a b : F} (ha : (0 : F) < a) :
-    (0 : F) < a * b ↔ (0 : F) < b := by
-  constructor
-  · intro hab
-    have h := OrderedField.mul_pos (inv_pos ha) hab
-    rw [← mul_assoc, inv_mul_cancel (ne_of_gt ha), one_mul] at h
-    exact h
-  · intro hb
-    exact OrderedField.mul_pos ha hb
 
-private theorem ar_neg_mul_pos_of_neg {a b : F} (ha : a < 0) (hb : b < 0) :
-    (0 : F) < a * b := by
-  have h := OrderedField.mul_pos (neg_pos_of_neg ha) (neg_pos_of_neg hb)
-  rw [neg_mul_neg] at h
-  exact h
 
-private theorem ar_mul_neg_of_pos_of_neg {a b : F} (ha : (0 : F) < a) (hb : b < 0) :
-    a * b < 0 := by
-  have h : (0 : F) < -(a * b) := by
-    rw [← mul_neg]
-    exact OrderedField.mul_pos ha (neg_pos_of_neg hb)
-  have h1 := OrderedField.add_lt_add_left h (a * b)
-  rw [add_zero, add_neg_cancel] at h1
-  exact h1
 
-private theorem ar_mul_neg_of_neg_of_pos {a b : F} (ha : a < 0) (hb : (0 : F) < b) :
-    a * b < 0 := by
-  rw [mul_comm]
-  exact ar_mul_neg_of_pos_of_neg hb ha
 
-private theorem ar_five_pos : (0 : F) < (5 : F) :=
-  add_pos two_pos orderedField_three_pos
 
-private theorem ar_five_ne_zero : (5 : F) ≠ 0 := ne_of_gt ar_five_pos
 
-private theorem ar_four_ne_zero : (4 : F) ≠ 0 := ne_of_gt four_pos
 
 /-- Key inequality helper for `quadPos_add`:
     if `0 < d`, `0 ≤ x1`, `0 ≤ x2`, `0 < y1`, `0 < y2`, `d * y1^2 < x1^2`, `d * y2^2 < x2^2`,
@@ -279,7 +99,7 @@ private theorem ar_quad_cs_lt {d x1 x2 y1 y2 : F}
     (h1 : d * sq y1 < sq x1) (h2 : d * sq y2 < sq x2) :
     d * sq (y1 + y2) < sq (x1 + x2) := by
   have h_prod : sq (d * (y1 * y2)) < sq (x1 * x2) := by
-    rw [ar_sq_mul d (y1 * y2), ar_sq_mul y1 y2, ar_sq_mul x1 x2]
+    rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul d (y1 * y2), _root_.AxiomaticCircuits.shared_119_p01_sq_mul y1 y2, _root_.AxiomaticCircuits.shared_119_p01_sq_mul x1 x2]
     have hl : sq d * (sq y1 * sq y2) = (d * sq y1) * (d * sq y2) := by
       unfold sq
       exact mul_mul_mul_comm d d (y1 * y1) (y2 * y2)
@@ -288,15 +108,15 @@ private theorem ar_quad_cs_lt {d x1 x2 y1 y2 : F}
     have hdy2_pos : (0 : F) < d * sq y2 := OrderedField.mul_pos hd (sq_pos_of_ne_zero (ne_of_gt hy2))
     have hsx1_pos : (0 : F) < sq x1 := OrderedField.lt_trans hdy1_pos h1
     exact OrderedField.lt_trans
-      (ar_mul_lt_mul_of_pos_right hdy2_pos h1)
-      (ar_mul_lt_mul_of_pos_left hsx1_pos h2)
+      (_root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right hdy2_pos h1)
+      (_root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hsx1_pos h2)
   have h_cross : d * (y1 * y2) < x1 * x2 :=
-    ar_lt_of_sq_lt_sq_of_nonneg (mul_nonneg hx1 hx2) h_prod
-  rw [ar_sq_add y1 y2, ar_sq_add x1 x2, mul_add, mul_add]
+    _root_.AxiomaticCircuits.shared_548_lt_of_sq_lt_sq_nonneg (mul_nonneg hx1 hx2) h_prod
+  rw [_root_.AxiomaticCircuits.shared_664_p01_add_sq y1 y2, _root_.AxiomaticCircuits.shared_664_p01_add_sq x1 x2, mul_add, mul_add]
   have h_mid : d * (2 * (y1 * y2)) < 2 * (x1 * x2) := by
     rw [← mul_assoc, mul_comm d 2, mul_assoc]
-    exact ar_mul_lt_mul_of_pos_left two_pos h_cross
-  exact ar_add_lt_add (ar_add_lt_add h1 h_mid) h2
+    exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left two_pos h_cross
+  exact _root_.AxiomaticCircuits.shared_944_add_lt_add (_root_.AxiomaticCircuits.shared_944_add_lt_add h1 h_mid) h2
 
 /-- Symmetric version with `≤` on the first bound and `<` on the second. -/
 private theorem ar_quad_cs_lt_le_lt {d x1 x2 y1 y2 : F}
@@ -309,21 +129,21 @@ private theorem ar_quad_cs_lt_le_lt {d x1 x2 y1 y2 : F}
   | inl h1lt => exact ar_quad_cs_lt hd hx1 hx2 hy1 hy2 h1lt h2
   | inr h1eq =>
     have h_prod : sq (d * (y1 * y2)) < sq (x1 * x2) := by
-      rw [ar_sq_mul d (y1 * y2), ar_sq_mul y1 y2, ar_sq_mul x1 x2]
+      rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul d (y1 * y2), _root_.AxiomaticCircuits.shared_119_p01_sq_mul y1 y2, _root_.AxiomaticCircuits.shared_119_p01_sq_mul x1 x2]
       have hl : sq d * (sq y1 * sq y2) = (d * sq y1) * (d * sq y2) := by
         unfold sq
         exact mul_mul_mul_comm d d (y1 * y1) (y2 * y2)
       rw [hl, h1eq]
       have hsx1_pos : (0 : F) < sq x1 :=
         h1eq ▸ OrderedField.mul_pos hd (sq_pos_of_ne_zero (ne_of_gt hy1))
-      exact ar_mul_lt_mul_of_pos_left hsx1_pos h2
+      exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hsx1_pos h2
     have h_cross : d * (y1 * y2) < x1 * x2 :=
-      ar_lt_of_sq_lt_sq_of_nonneg (mul_nonneg hx1 hx2) h_prod
-    rw [ar_sq_add y1 y2, ar_sq_add x1 x2, mul_add, mul_add, h1eq]
+      _root_.AxiomaticCircuits.shared_548_lt_of_sq_lt_sq_nonneg (mul_nonneg hx1 hx2) h_prod
+    rw [_root_.AxiomaticCircuits.shared_664_p01_add_sq y1 y2, _root_.AxiomaticCircuits.shared_664_p01_add_sq x1 x2, mul_add, mul_add, h1eq]
     have h_mid : d * (2 * (y1 * y2)) < 2 * (x1 * x2) := by
       rw [← mul_assoc, mul_comm d 2, mul_assoc]
-      exact ar_mul_lt_mul_of_pos_left two_pos h_cross
-    exact ar_add_lt_add (OrderedField.add_lt_add_left h_mid (sq x1)) h2
+      exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left two_pos h_cross
+    exact _root_.AxiomaticCircuits.shared_944_add_lt_add (OrderedField.add_lt_add_left h_mid (sq x1)) h2
 
 /-- Second symmetric Cauchy-Schwarz helper:
     `x1^2 < d * y1^2` and `x2^2 < d * y2^2` imply `(x1 + x2)^2 < d * (y1 + y2)^2`. -/
@@ -333,7 +153,7 @@ private theorem ar_quad_cs_lt_rev {d x1 x2 y1 y2 : F}
     (h1 : sq x1 < d * sq y1) (h2 : sq x2 < d * sq y2) :
     sq (x1 + x2) < d * sq (y1 + y2) := by
   have h_prod : sq (x1 * x2) < sq (d * (y1 * y2)) := by
-    rw [ar_sq_mul x1 x2, ar_sq_mul d (y1 * y2), ar_sq_mul y1 y2]
+    rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul x1 x2, _root_.AxiomaticCircuits.shared_119_p01_sq_mul d (y1 * y2), _root_.AxiomaticCircuits.shared_119_p01_sq_mul y1 y2]
     have hr : sq d * (sq y1 * sq y2) = (d * sq y1) * (d * sq y2) := by
       unfold sq
       exact mul_mul_mul_comm d d (y1 * y1) (y2 * y2)
@@ -342,20 +162,20 @@ private theorem ar_quad_cs_lt_rev {d x1 x2 y1 y2 : F}
     cases (le_iff_lt_or_eq 0 (sq x2)).mp (sq_nonneg x2) with
     | inl hsx2_pos =>
       exact OrderedField.lt_trans
-        (ar_mul_lt_mul_of_pos_right hsx2_pos h1)
-        (ar_mul_lt_mul_of_pos_left hdy1_pos h2)
+        (_root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right hsx2_pos h1)
+        (_root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hdy1_pos h2)
     | inr hsx2_zero =>
       rw [← hsx2_zero, mul_zero]
       exact OrderedField.mul_pos hdy1_pos (OrderedField.mul_pos hd (sq_pos_of_ne_zero (ne_of_gt hy2)))
   have h_cross : x1 * x2 < d * (y1 * y2) :=
-    ar_lt_of_sq_lt_sq_of_nonneg
+    _root_.AxiomaticCircuits.shared_548_lt_of_sq_lt_sq_nonneg
       (le_of_lt (OrderedField.mul_pos hd (OrderedField.mul_pos hy1 hy2)))
       h_prod
-  rw [ar_sq_add x1 x2, ar_sq_add y1 y2, mul_add, mul_add]
+  rw [_root_.AxiomaticCircuits.shared_664_p01_add_sq x1 x2, _root_.AxiomaticCircuits.shared_664_p01_add_sq y1 y2, mul_add, mul_add]
   have h_mid : 2 * (x1 * x2) < d * (2 * (y1 * y2)) := by
     rw [← mul_assoc d 2 (y1 * y2), mul_comm d 2, mul_assoc 2 d (y1 * y2)]
-    exact ar_mul_lt_mul_of_pos_left two_pos h_cross
-  exact ar_add_lt_add (ar_add_lt_add h1 h_mid) h2
+    exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left two_pos h_cross
+  exact _root_.AxiomaticCircuits.shared_944_add_lt_add (_root_.AxiomaticCircuits.shared_944_add_lt_add h1 h_mid) h2
 
 private theorem ar_quad_cs_lt_rev_le_lt {d x1 x2 y1 y2 : F}
     (hd : (0 : F) < d)
@@ -366,22 +186,22 @@ private theorem ar_quad_cs_lt_rev_le_lt {d x1 x2 y1 y2 : F}
   | inl h1lt => exact ar_quad_cs_lt_rev hd hy1 hy2 h1lt h2
   | inr h1eq =>
     have h_prod : sq (x1 * x2) < sq (d * (y1 * y2)) := by
-      rw [ar_sq_mul x1 x2, ar_sq_mul d (y1 * y2), ar_sq_mul y1 y2]
+      rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul x1 x2, _root_.AxiomaticCircuits.shared_119_p01_sq_mul d (y1 * y2), _root_.AxiomaticCircuits.shared_119_p01_sq_mul y1 y2]
       have hr : sq d * (sq y1 * sq y2) = (d * sq y1) * (d * sq y2) := by
         unfold sq
         exact mul_mul_mul_comm d d (y1 * y1) (y2 * y2)
       rw [hr, h1eq]
       have hdy1_pos : (0 : F) < d * sq y1 := OrderedField.mul_pos hd (sq_pos_of_ne_zero (ne_of_gt hy1))
-      exact ar_mul_lt_mul_of_pos_left hdy1_pos h2
+      exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hdy1_pos h2
     have h_cross : x1 * x2 < d * (y1 * y2) :=
-      ar_lt_of_sq_lt_sq_of_nonneg
+      _root_.AxiomaticCircuits.shared_548_lt_of_sq_lt_sq_nonneg
         (le_of_lt (OrderedField.mul_pos hd (OrderedField.mul_pos hy1 hy2)))
         h_prod
-    rw [ar_sq_add x1 x2, ar_sq_add y1 y2, mul_add, mul_add, h1eq]
+    rw [_root_.AxiomaticCircuits.shared_664_p01_add_sq x1 x2, _root_.AxiomaticCircuits.shared_664_p01_add_sq y1 y2, mul_add, mul_add, h1eq]
     have h_mid : 2 * (x1 * x2) < d * (2 * (y1 * y2)) := by
       rw [← mul_assoc d 2 (y1 * y2), mul_comm d 2, mul_assoc 2 d (y1 * y2)]
-      exact ar_mul_lt_mul_of_pos_left two_pos h_cross
-    exact ar_add_lt_add (OrderedField.add_lt_add_left h_mid (d * sq y1)) h2
+      exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left two_pos h_cross
+    exact _root_.AxiomaticCircuits.shared_944_add_lt_add (OrderedField.add_lt_add_left h_mid (d * sq y1)) h2
 
 end ARFieldHelpers
 
@@ -451,7 +271,7 @@ theorem norm_eq_zero_imp (hns : NonSquarePos F d) {a b : F}
   | inl hb_neg =>
     have hb_ne : b ≠ 0 := fun hb0 => OrderedField.lt_irrefl 0 (hb0 ▸ hb_neg)
     have hsq_eq : sq (a / b) = d := by
-      rw [ar_div_sq a b hb_ne, heq, mul_div_cancel_right d (ne_of_gt (sq_pos_of_ne_zero hb_ne))]
+      rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F a b hb_ne, heq, mul_div_cancel_right d (ne_of_gt (sq_pos_of_ne_zero hb_ne))]
     exact False.elim (hns.non_sq (a / b) hsq_eq)
   | inr hor =>
     cases hor with
@@ -459,11 +279,11 @@ theorem norm_eq_zero_imp (hns : NonSquarePos F d) {a b : F}
       rw [hb0] at heq
       unfold sq at heq
       rw [mul_zero, mul_zero] at heq
-      exact ⟨ar_eq_zero_of_sq_eq_zero heq, hb0⟩
+      exact ⟨_root_.AxiomaticCircuits.shared_847_p177f1_eq_zero_of_sq_eq_zero heq, hb0⟩
     | inr hb_pos =>
       have hb_ne : b ≠ 0 := ne_of_gt hb_pos
       have hsq_eq : sq (a / b) = d := by
-        rw [ar_div_sq a b hb_ne, heq, mul_div_cancel_right d (ne_of_gt (sq_pos_of_ne_zero hb_ne))]
+        rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F a b hb_ne, heq, mul_div_cancel_right d (ne_of_gt (sq_pos_of_ne_zero hb_ne))]
       exact False.elim (hns.non_sq (a / b) hsq_eq)
 
 theorem norm_ne_zero (hns : NonSquarePos F d) {z : QuadExt F d} (hz : z ≠ zero) :
@@ -484,7 +304,7 @@ theorem norm_mul (u v : QuadExt F d) : norm (mul u v) = norm u * norm v := by
   have h1 : sq (u.re * v.re + d * (u.im * v.im)) =
       (sq u.re * sq v.re) + 2 * (d * ((u.re * v.re) * (u.im * v.im))) +
       (sq d * (sq u.im * sq v.im)) := by
-    rw [ar_sq_add, ar_sq_mul u.re v.re, ar_sq_mul d (u.im * v.im), ar_sq_mul u.im v.im]
+    rw [_root_.AxiomaticCircuits.shared_664_p01_add_sq, _root_.AxiomaticCircuits.shared_119_p01_sq_mul u.re v.re, _root_.AxiomaticCircuits.shared_119_p01_sq_mul d (u.im * v.im), _root_.AxiomaticCircuits.shared_119_p01_sq_mul u.im v.im]
     congr 1
     congr 1
     congr 1
@@ -492,7 +312,7 @@ theorem norm_mul (u v : QuadExt F d) : norm (mul u v) = norm u * norm v := by
   have h2 : d * sq (u.re * v.im + u.im * v.re) =
       d * (sq u.re * sq v.im) + 2 * (d * ((u.re * v.re) * (u.im * v.im))) +
       d * (sq u.im * sq v.re) := by
-    rw [ar_sq_add, mul_add, mul_add, ar_sq_mul u.re v.im, ar_sq_mul u.im v.re]
+    rw [_root_.AxiomaticCircuits.shared_664_p01_add_sq, mul_add, mul_add, _root_.AxiomaticCircuits.shared_119_p01_sq_mul u.re v.im, _root_.AxiomaticCircuits.shared_119_p01_sq_mul u.im v.re]
     congr 1
     congr 1
     rw [← mul_assoc d 2, mul_comm d 2, mul_assoc 2 d]
@@ -658,17 +478,17 @@ private theorem quadPos_smul_pos {c : F} (hc : (0 : F) < c) {z : QuadExt F d}
     cases hor with
     | inl h2 =>
       refine Or.inr (Or.inl ⟨OrderedField.mul_pos hc h2.1,
-        ar_mul_neg_of_pos_of_neg hc h2.2.1, ?_⟩)
-      rw [ar_sq_mul c z.im, ar_sq_mul c z.re, ← mul_assoc, mul_comm d (sq c), mul_assoc]
-      exact ar_mul_lt_mul_of_pos_left hcsq h2.2.2
+        _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hc h2.2.1, ?_⟩)
+      rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul c z.im, _root_.AxiomaticCircuits.shared_119_p01_sq_mul c z.re, ← mul_assoc, mul_comm d (sq c), mul_assoc]
+      exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hcsq h2.2.2
     | inr h3 =>
       have hcre : c * z.re ≤ 0 := by
         cases (le_iff_lt_or_eq z.re 0).mp h3.1 with
-        | inl hneg => exact le_of_lt (ar_mul_neg_of_pos_of_neg hc hneg)
+        | inl hneg => exact le_of_lt (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hc hneg)
         | inr heq => rw [heq, mul_zero]; exact le_refl 0
       refine Or.inr (Or.inr ⟨hcre, OrderedField.mul_pos hc h3.2.1, ?_⟩)
-      rw [ar_sq_mul c z.re, ar_sq_mul c z.im, ← mul_assoc, mul_comm d (sq c), mul_assoc]
-      exact ar_mul_lt_mul_of_pos_left hcsq h3.2.2
+      rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul c z.re, _root_.AxiomaticCircuits.shared_119_p01_sq_mul c z.im, ← mul_assoc, mul_comm d (sq c), mul_assoc]
+      exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hcsq h3.2.2
 
 private theorem quadPos_mul_rad (hd : (0 : F) < d) {z : QuadExt F d}
     (hz : QuadPos z) : QuadPos (mul rad z) := by
@@ -686,19 +506,19 @@ private theorem quadPos_mul_rad (hd : (0 : F) < d) {z : QuadExt F d}
   | inr hor =>
     cases hor with
     | inl h2 =>
-      refine Or.inr (Or.inr ⟨le_of_lt (ar_mul_neg_of_pos_of_neg hd h2.2.1), h2.1, ?_⟩)
-      rw [ar_sq_mul d z.im]
+      refine Or.inr (Or.inr ⟨le_of_lt (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hd h2.2.1), h2.1, ?_⟩)
+      rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul d z.im]
       unfold sq
       rw [mul_assoc d d (z.im * z.im)]
-      exact ar_mul_lt_mul_of_pos_left hd h2.2.2
+      exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hd h2.2.2
     | inr h3 =>
       cases (le_iff_lt_or_eq z.re 0).mp h3.1 with
       | inl hre_neg =>
         refine Or.inr (Or.inl ⟨OrderedField.mul_pos hd h3.2.1, hre_neg, ?_⟩)
-        rw [ar_sq_mul d z.im]
+        rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul d z.im]
         unfold sq
         rw [mul_assoc d d (z.im * z.im)]
-        exact ar_mul_lt_mul_of_pos_left hd h3.2.2
+        exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hd h3.2.2
       | inr hre0 =>
         exact Or.inl ⟨OrderedField.mul_pos hd h3.2.1, by rw [hre0]; exact le_refl 0⟩
 
@@ -715,16 +535,16 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
     | inl hneg =>
       refine Or.inr (Or.inl ⟨hre, hneg, ?_⟩)
       have hnb_le : -(b1 + b2) ≤ -b2 := by
-        have h := ar_add_le_add_left hb1 b2
+        have h := _root_.AxiomaticCircuits.OrderedField.add_le_add_left hb1 b2
         rw [add_zero, add_comm b2 b1] at h
-        exact ar_neg_le_neg h
+        exact _root_.AxiomaticCircuits.hyst_neg_le_neg h
       have hsq_b : sq (b1 + b2) ≤ sq b2 := by
-        rw [← ar_sq_neg (b1 + b2), ← ar_sq_neg b2]
-        exact ar_sq_le_sq_of_nonneg (le_of_lt (neg_pos_of_neg hneg)) hnb_le
+        rw [← _root_.AxiomaticCircuits.shared_490_p06_sq_neg (b1 + b2), ← _root_.AxiomaticCircuits.shared_490_p06_sq_neg b2]
+        exact _root_.AxiomaticCircuits.shared_960_sq_le_sq_of_nonneg (le_of_lt (neg_pos_of_neg hneg)) hnb_le
       have hsq_a : sq a2 < sq (a1 + a2) :=
-        ar_sq_lt_sq_of_nonneg (le_of_lt ha2) (by
-          have h := ar_add_lt_add_right ha1 a2; rw [zero_add] at h; exact h)
-      have hdb : d * sq (b1 + b2) ≤ d * sq b2 := ar_mul_le_mul_of_nonneg_left (le_of_lt hd) hsq_b
+        _root_.AxiomaticCircuits.shared_401_sq_strict_mono_pos (le_of_lt ha2) (by
+          have h := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right ha1 a2; rw [zero_add] at h; exact h)
+      have hdb : d * sq (b1 + b2) ≤ d * sq b2 := _root_.AxiomaticCircuits.shared_62_ar_mul_le_mul_of_nonneg_left (le_of_lt hd) hsq_b
       exact OrderedField.lt_trans
         (by cases (le_iff_lt_or_eq _ _).mp hdb with
             | inl h => exact OrderedField.lt_trans h h2
@@ -750,16 +570,16 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
         | inr hneg => exact le_of_lt hneg
       refine Or.inr (Or.inr ⟨hre, him, ?_⟩)
       have hna_lt : -(a1 + a2) < -a2 := by
-        have h := ar_add_lt_add_right ha1 a2
+        have h := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right ha1 a2
         rw [zero_add] at h
-        exact ar_neg_lt_neg h
+        exact _root_.AxiomaticCircuits.ord_neg_lt_neg h
       have hsq_a : sq (a1 + a2) < sq a2 := by
-        rw [← ar_sq_neg (a1 + a2), ← ar_sq_neg a2]
-        exact ar_sq_lt_sq_of_nonneg (ar_neg_nonneg_of_nonpos hre) hna_lt
+        rw [← _root_.AxiomaticCircuits.shared_490_p06_sq_neg (a1 + a2), ← _root_.AxiomaticCircuits.shared_490_p06_sq_neg a2]
+        exact _root_.AxiomaticCircuits.shared_401_sq_strict_mono_pos (ar_neg_nonneg_of_nonpos hre) hna_lt
       have hsq_b : sq b2 ≤ sq (b1 + b2) :=
-        ar_sq_le_sq_of_nonneg (le_of_lt hb2) (by
-          have h := ar_add_le_add_left hb1 b2; rw [add_zero, add_comm b2 b1] at h; exact h)
-      have hdb : d * sq b2 ≤ d * sq (b1 + b2) := ar_mul_le_mul_of_nonneg_left (le_of_lt hd) hsq_b
+        _root_.AxiomaticCircuits.shared_960_sq_le_sq_of_nonneg (le_of_lt hb2) (by
+          have h := _root_.AxiomaticCircuits.OrderedField.add_le_add_left hb1 b2; rw [add_zero, add_comm b2 b1] at h; exact h)
+      have hdb : d * sq b2 ≤ d * sq (b1 + b2) := _root_.AxiomaticCircuits.shared_62_ar_mul_le_mul_of_nonneg_left (le_of_lt hd) hsq_b
       cases (le_iff_lt_or_eq _ _).mp hdb with
       | inl hlt => exact OrderedField.lt_trans (OrderedField.lt_trans hsq_a h3) hlt
       | inr heq => exact heq ▸ OrderedField.lt_trans hsq_a h3
@@ -786,13 +606,13 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
         exact False.elim (by
           have h_cs := ar_quad_cs_lt_rev_le_lt (x1 := a1 + a2) (x2 := -a2) hd
             (neg_pos_of_neg him_neg) hb2
-            (by rw [ar_sq_neg (b1 + b2)]; exact hle)
-            (by rw [ar_sq_neg a2]; exact h3)
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg (b1 + b2)]; exact hle)
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg a2]; exact h3)
           have h_a_eq : (a1 + a2) + (-a2) = a1 := by rw [add_assoc, add_neg_cancel, add_zero]
           have h_b_eq : -(b1 + b2) + b2 = -b1 := by
             rw [neg_add, add_assoc, neg_add_cancel, add_zero]
-          rw [h_a_eq, h_b_eq, ar_sq_neg b1] at h_cs
-          exact ar_not_lt_of_lt h2 h_cs)
+          rw [h_a_eq, h_b_eq, _root_.AxiomaticCircuits.shared_490_p06_sq_neg b1] at h_cs
+          exact _root_.AxiomaticCircuits.shared_159_p187e_lt_asymm h2 h_cs)
       | inr hor =>
         cases hor with
         | inl heq => exact Or.inl ⟨hre_pos, by change (0 : F) ≤ b1 + b2; rw [heq]; exact le_refl _⟩
@@ -815,18 +635,18 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
           have h_cs := ar_quad_cs_lt_le_lt hd
             (ar_neg_nonneg_of_nonpos hre_le) (le_of_lt ha1)
             him_pos (neg_pos_of_neg hb1)
-            (by rw [ar_sq_neg (a1 + a2)]; exact hle)
-            (by rw [ar_sq_neg b1]; exact h2)
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg (a1 + a2)]; exact hle)
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg b1]; exact h2)
           have h_a_eq : -(a1 + a2) + a1 = -a2 := by
             rw [neg_add, add_comm (-a1) (-a2), add_assoc, neg_add_cancel, add_zero]
           have h_b_eq : (b1 + b2) + (-b1) = b2 := by
             rw [add_comm b1 b2, add_assoc, add_neg_cancel, add_zero]
-          rw [h_a_eq, h_b_eq, ar_sq_neg a2] at h_cs
-          exact False.elim (ar_not_lt_of_lt h3 h_cs)
+          rw [h_a_eq, h_b_eq, _root_.AxiomaticCircuits.shared_490_p06_sq_neg a2] at h_cs
+          exact False.elim (_root_.AxiomaticCircuits.shared_159_p187e_lt_asymm h3 h_cs)
       | inr hor_b =>
         -- Both a1 + a2 ≤ 0 and b1 + b2 ≤ 0: contradiction!
         have hna_le : a1 ≤ -a2 := by
-          have h := ar_add_le_add_left (ar_neg_nonneg_of_nonpos hre_le) a1
+          have h := _root_.AxiomaticCircuits.OrderedField.add_le_add_left (ar_neg_nonneg_of_nonpos hre_le) a1
           rw [add_zero, neg_add, ← add_assoc, add_neg_cancel, zero_add] at h
           exact h
         have hnb_le : b2 ≤ -b1 := by
@@ -834,16 +654,16 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
             cases hor_b with
             | inl heq => rw [← heq, neg_zero]; exact le_refl 0
             | inr hneg => exact le_of_lt (neg_pos_of_neg hneg)
-          have h := ar_add_le_add_left hnb_nonneg b2
+          have h := _root_.AxiomaticCircuits.OrderedField.add_le_add_left hnb_nonneg b2
           rw [add_zero, neg_add, add_comm (-b1) (-b2), ← add_assoc, add_neg_cancel, zero_add] at h
           exact h
         have hsq_a : sq a1 ≤ sq a2 := by
-          rw [← ar_sq_neg a2]
-          exact ar_sq_le_sq_of_nonneg (le_of_lt ha1) hna_le
+          rw [← _root_.AxiomaticCircuits.shared_490_p06_sq_neg a2]
+          exact _root_.AxiomaticCircuits.shared_960_sq_le_sq_of_nonneg (le_of_lt ha1) hna_le
         have hsq_b : sq b2 ≤ sq b1 := by
-          rw [← ar_sq_neg b1]
-          exact ar_sq_le_sq_of_nonneg (le_of_lt hb2) hnb_le
-        have hdb : d * sq b2 ≤ d * sq b1 := ar_mul_le_mul_of_nonneg_left (le_of_lt hd) hsq_b
+          rw [← _root_.AxiomaticCircuits.shared_490_p06_sq_neg b1]
+          exact _root_.AxiomaticCircuits.shared_960_sq_le_sq_of_nonneg (le_of_lt hb2) hnb_le
+        have hdb : d * sq b2 ≤ d * sq b1 := _root_.AxiomaticCircuits.shared_62_ar_mul_le_mul_of_nonneg_left (le_of_lt hd) hsq_b
         have hchain : sq a1 < d * sq b1 := by
           have h1' : sq a1 < d * sq b2 := by
             cases (le_iff_lt_or_eq _ _).mp hsq_a with
@@ -852,7 +672,7 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
           cases (le_iff_lt_or_eq _ _).mp hdb with
           | inl hlt => exact OrderedField.lt_trans h1' hlt
           | inr heq => exact heq ▸ h1'
-        exact False.elim (ar_not_lt_of_lt h2 hchain)
+        exact False.elim (_root_.AxiomaticCircuits.shared_159_p187e_lt_asymm h2 hchain)
   -- Dispatch the 9 cases
   cases hu with
   | inl hu1 =>
@@ -873,13 +693,13 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
         cases hvr with
         | inl hv2 =>
           refine Or.inr (Or.inl ⟨add_pos hu2.1 hv2.1,
-            by have h := ar_add_lt_add hu2.2.1 hv2.2.1; rw [zero_add] at h; exact h, ?_⟩)
+            by have h := _root_.AxiomaticCircuits.shared_944_add_lt_add hu2.2.1 hv2.2.1; rw [zero_add] at h; exact h, ?_⟩)
           have h := ar_quad_cs_lt hd
             (le_of_lt hu2.1) (le_of_lt hv2.1)
             (neg_pos_of_neg hu2.2.1) (neg_pos_of_neg hv2.2.1)
-            (by rw [ar_sq_neg u.im]; exact hu2.2.2)
-            (by rw [ar_sq_neg v.im]; exact hv2.2.2)
-          rw [← neg_add u.im v.im, ar_sq_neg (u.im + v.im)] at h
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg u.im]; exact hu2.2.2)
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg v.im]; exact hv2.2.2)
+          rw [← neg_add u.im v.im, _root_.AxiomaticCircuits.shared_490_p06_sq_neg (u.im + v.im)] at h
           exact h
         | inr hv3 => exact h23 hu2.1 hu2.2.1 hu2.2.2 hv3.1 hv3.2.1 hv3.2.2
     | inr hu3 =>
@@ -894,7 +714,7 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
           exact h23 hv2.1 hv2.2.1 hv2.2.2 hu3.1 hu3.2.1 hu3.2.2
         | inr hv3 =>
           have hre_le : u.re + v.re ≤ 0 := by
-            have h := ar_add_le_add_left hv3.1 u.re
+            have h := _root_.AxiomaticCircuits.OrderedField.add_le_add_left hv3.1 u.re
             rw [add_zero] at h
             cases (le_iff_lt_or_eq (u.re + v.re) u.re).mp h with
             | inl hlt =>
@@ -905,9 +725,9 @@ private theorem quadPos_add (hd : (0 : F) < d) {u v : QuadExt F d}
           refine Or.inr (Or.inr ⟨hre_le, add_pos hu3.2.1 hv3.2.1, ?_⟩)
           have h := ar_quad_cs_lt_rev (x1 := -u.re) (x2 := -v.re) hd
             hu3.2.1 hv3.2.1
-            (by rw [ar_sq_neg u.re]; exact hu3.2.2)
-            (by rw [ar_sq_neg v.re]; exact hv3.2.2)
-          rw [← neg_add u.re v.re, ar_sq_neg (u.re + v.re)] at h
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg u.re]; exact hu3.2.2)
+            (by rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg v.re]; exact hv3.2.2)
+          rw [← neg_add u.re v.re, _root_.AxiomaticCircuits.shared_490_p06_sq_neg (u.re + v.re)] at h
           exact h
 
 private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
@@ -959,41 +779,41 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
           -- (2, 2): re > 0, im < 0, norm > 0
           have hre : (0 : F) < u.re * v.re + d * (u.im * v.im) :=
             add_pos (OrderedField.mul_pos hu2.1 hv2.1)
-              (OrderedField.mul_pos hd (ar_neg_mul_pos_of_neg hu2.2.1 hv2.2.1))
+              (OrderedField.mul_pos hd (_root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hu2.2.1 hv2.2.1))
           have him : u.re * v.im + u.im * v.re < 0 := by
-            have ha := ar_mul_neg_of_pos_of_neg hu2.1 hv2.2.1
-            have hb := ar_mul_neg_of_neg_of_pos hu2.2.1 hv2.1
-            have h := ar_add_lt_add ha hb; rw [add_zero] at h; exact h
+            have ha := _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hu2.1 hv2.2.1
+            have hb := _root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos hu2.2.1 hv2.1
+            have h := _root_.AxiomaticCircuits.shared_944_add_lt_add ha hb; rw [add_zero] at h; exact h
           have hnorm : (0 : F) < norm (mul u v) := by
             rw [norm_mul]
-            exact OrderedField.mul_pos (ar_sub_pos_of_lt hu2.2.2) (ar_sub_pos_of_lt hv2.2.2)
-          exact Or.inr (Or.inl ⟨hre, him, ar_lt_of_sub_pos hnorm⟩)
+            exact OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hu2.2.2) (_root_.AxiomaticCircuits.sub_pos_of_lt hv2.2.2)
+          exact Or.inr (Or.inl ⟨hre, him, _root_.AxiomaticCircuits.lt_of_sub_pos hnorm⟩)
         | inr hv3 =>
           -- (2, 3): re < 0, im > 0, norm < 0
           have hre : u.re * v.re + d * (u.im * v.im) ≤ 0 := by
             have ha : u.re * v.re ≤ 0 := by
               cases (le_iff_lt_or_eq v.re 0).mp hv3.1 with
-              | inl hlt => exact le_of_lt (ar_mul_neg_of_pos_of_neg hu2.1 hlt)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hu2.1 hlt)
               | inr heq => rw [heq, mul_zero]; exact le_refl 0
             have hb : d * (u.im * v.im) < 0 :=
-              ar_mul_neg_of_pos_of_neg hd (ar_mul_neg_of_neg_of_pos hu2.2.1 hv3.2.1)
-            exact le_of_lt (ar_add_lt_add_of_le_of_lt ha hb |> fun h => by rwa [add_zero] at h)
+              _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hd (_root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos hu2.2.1 hv3.2.1)
+            exact le_of_lt (_root_.AxiomaticCircuits.shared_670_ar_add_lt_add_of_le_of_lt ha hb |> fun h => by rwa [add_zero] at h)
           have him : (0 : F) < u.re * v.im + u.im * v.re := by
             have ha : (0 : F) < u.re * v.im := OrderedField.mul_pos hu2.1 hv3.2.1
             have hb : (0 : F) ≤ u.im * v.re := by
               cases (le_iff_lt_or_eq v.re 0).mp hv3.1 with
-              | inl hlt => exact le_of_lt (ar_neg_mul_pos_of_neg hu2.2.1 hlt)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hu2.2.1 hlt)
               | inr heq => rw [heq, mul_zero]; exact le_refl 0
             exact add_pos_of_pos_of_nonneg ha hb
           have hnorm_neg : norm (mul u v) < 0 := by
             rw [norm_mul]
             have hnv : norm v < 0 := by
-              have h := ar_sub_pos_of_lt hv3.2.2
+              have h := _root_.AxiomaticCircuits.sub_pos_of_lt hv3.2.2
               have h1' := OrderedField.add_lt_add_left h (norm v)
               unfold norm at h1' ⊢
               rw [add_zero, sub_add_sub_cancel, sub_self] at h1'
               exact h1'
-            exact ar_mul_neg_of_pos_of_neg (ar_sub_pos_of_lt hu2.2.2) hnv
+            exact _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg (_root_.AxiomaticCircuits.sub_pos_of_lt hu2.2.2) hnv
           have hsq : sq (mul u v).re < d * sq (mul u v).im := by
             have h := OrderedField.add_lt_add_left hnorm_neg (d * sq (mul u v).im)
             unfold norm at h
@@ -1008,27 +828,27 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
           have hre : v.re * u.re + d * (v.im * u.im) ≤ 0 := by
             have ha : v.re * u.re ≤ 0 := by
               cases (le_iff_lt_or_eq u.re 0).mp hu3.1 with
-              | inl hlt => exact le_of_lt (ar_mul_neg_of_pos_of_neg hv2.1 hlt)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hv2.1 hlt)
               | inr heq => rw [heq, mul_zero]; exact le_refl 0
             have hb : d * (v.im * u.im) < 0 :=
-              ar_mul_neg_of_pos_of_neg hd (ar_mul_neg_of_neg_of_pos hv2.2.1 hu3.2.1)
-            exact le_of_lt (ar_add_lt_add_of_le_of_lt ha hb |> fun h => by rwa [add_zero] at h)
+              _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hd (_root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos hv2.2.1 hu3.2.1)
+            exact le_of_lt (_root_.AxiomaticCircuits.shared_670_ar_add_lt_add_of_le_of_lt ha hb |> fun h => by rwa [add_zero] at h)
           have him : (0 : F) < v.re * u.im + v.im * u.re := by
             have ha : (0 : F) < v.re * u.im := OrderedField.mul_pos hv2.1 hu3.2.1
             have hb : (0 : F) ≤ v.im * u.re := by
               cases (le_iff_lt_or_eq u.re 0).mp hu3.1 with
-              | inl hlt => exact le_of_lt (ar_neg_mul_pos_of_neg hv2.2.1 hlt)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hv2.2.1 hlt)
               | inr heq => rw [heq, mul_zero]; exact le_refl 0
             exact add_pos_of_pos_of_nonneg ha hb
           have hnorm_neg : norm (mul v u) < 0 := by
             rw [norm_mul]
             have hnu : norm u < 0 := by
-              have h := ar_sub_pos_of_lt hu3.2.2
+              have h := _root_.AxiomaticCircuits.sub_pos_of_lt hu3.2.2
               have h1' := OrderedField.add_lt_add_left h (norm u)
               unfold norm at h1' ⊢
               rw [add_zero, sub_add_sub_cancel, sub_self] at h1'
               exact h1'
-            exact ar_mul_neg_of_pos_of_neg (ar_sub_pos_of_lt hv2.2.2) hnu
+            exact _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg (_root_.AxiomaticCircuits.sub_pos_of_lt hv2.2.2) hnu
           have hsq : sq (mul v u).re < d * sq (mul v u).im := by
             have h := OrderedField.add_lt_add_left hnorm_neg (d * sq (mul v u).im)
             unfold norm at h
@@ -1046,13 +866,13 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
           have him : u.re * v.im + u.im * v.re ≤ 0 := by
             have ha : u.re * v.im ≤ 0 := by
               cases (le_iff_lt_or_eq u.re 0).mp hu3.1 with
-              | inl hlt => exact le_of_lt (ar_mul_neg_of_neg_of_pos hlt hv3.2.1)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos hlt hv3.2.1)
               | inr heq => rw [heq, zero_mul]; exact le_refl 0
             have hb : u.im * v.re ≤ 0 := by
               cases (le_iff_lt_or_eq v.re 0).mp hv3.1 with
-              | inl hlt => exact le_of_lt (ar_mul_neg_of_pos_of_neg hu3.2.1 hlt)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hu3.2.1 hlt)
               | inr heq => rw [heq, mul_zero]; exact le_refl 0
-            have h := ar_add_le_add_left hb (u.re * v.im)
+            have h := _root_.AxiomaticCircuits.OrderedField.add_le_add_left hb (u.re * v.im)
             rw [add_zero] at h
             cases (le_iff_lt_or_eq (u.re * v.im + u.im * v.re) (u.re * v.im)).mp h with
             | inl hlt =>
@@ -1063,20 +883,20 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
           have hnorm : (0 : F) < norm (mul u v) := by
             rw [norm_mul]
             have hnu : norm u < 0 := by
-              have h := ar_sub_pos_of_lt hu3.2.2
+              have h := _root_.AxiomaticCircuits.sub_pos_of_lt hu3.2.2
               have h1' := OrderedField.add_lt_add_left h (norm u)
               unfold norm at h1' ⊢
               rw [add_zero, sub_add_sub_cancel, sub_self] at h1'
               exact h1'
             have hnv : norm v < 0 := by
-              have h := ar_sub_pos_of_lt hv3.2.2
+              have h := _root_.AxiomaticCircuits.sub_pos_of_lt hv3.2.2
               have h1' := OrderedField.add_lt_add_left h (norm v)
               unfold norm at h1' ⊢
               rw [add_zero, sub_add_sub_cancel, sub_self] at h1'
               exact h1'
-            exact ar_neg_mul_pos_of_neg hnu hnv
+            exact _root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hnu hnv
           cases (le_iff_lt_or_eq (mul u v).im 0).mp him with
-          | inl hlt => exact Or.inr (Or.inl ⟨hre, hlt, ar_lt_of_sub_pos hnorm⟩)
+          | inl hlt => exact Or.inr (Or.inl ⟨hre, hlt, _root_.AxiomaticCircuits.lt_of_sub_pos hnorm⟩)
           | inr heq => exact Or.inl ⟨hre, by rw [heq]; exact le_refl 0⟩
 
 private theorem quadPos_trichotomy (hns : NonSquarePos F d) (z : QuadExt F d) :
@@ -1098,11 +918,11 @@ private theorem quadPos_trichotomy (hns : NonSquarePos F d) (z : QuadExt F d) :
             exact False.elim (ne_of_gt hre_pos hr)
           | inr hgt =>
             refine Or.inr (Or.inr (Or.inr (Or.inr
-              ⟨le_of_lt (by have h := ar_neg_lt_neg hre_pos; rwa [neg_zero] at h),
+              ⟨le_of_lt (by have h := _root_.AxiomaticCircuits.ord_neg_lt_neg hre_pos; rwa [neg_zero] at h),
                neg_pos_of_neg him_neg, ?_⟩)))
             change sq (-z.re) < d * sq (-z.im)
             change sq (-z.re) < d * sq (-z.im)
-            rw [ar_sq_neg z.re, ar_sq_neg z.im]
+            rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg z.re, _root_.AxiomaticCircuits.shared_490_p06_sq_neg z.im]
             exact hgt
   | inr hor_re =>
     cases hor_re with
@@ -1119,7 +939,7 @@ private theorem quadPos_trichotomy (hns : NonSquarePos F d) (z : QuadExt F d) :
           refine Or.inr (Or.inr (Or.inr (Or.inr
             ⟨by change -z.re ≤ 0; rw [← hre0, neg_zero]; exact le_refl 0, neg_pos_of_neg him_neg, ?_⟩)))
           change sq (-z.re) < d * sq (-z.im)
-          rw [← hre0, neg_zero, ar_sq_neg z.im]; unfold sq; rw [mul_zero]
+          rw [← hre0, neg_zero, _root_.AxiomaticCircuits.shared_490_p06_sq_neg z.im]; unfold sq; rw [mul_zero]
           exact OrderedField.mul_pos hns.d_pos (sq_pos_of_ne_zero (fun h =>
             OrderedField.lt_irrefl 0 (h ▸ him_neg)))
     | inr hre_neg =>
@@ -1135,11 +955,11 @@ private theorem quadPos_trichotomy (hns : NonSquarePos F d) (z : QuadExt F d) :
           | inr hgt =>
             refine Or.inr (Or.inr (Or.inr (Or.inl
               ⟨neg_pos_of_neg hre_neg,
-               by have h := ar_neg_lt_neg him_pos; rwa [neg_zero] at h, ?_⟩)))
+               by have h := _root_.AxiomaticCircuits.ord_neg_lt_neg him_pos; rwa [neg_zero] at h, ?_⟩)))
             change d * sq (-z.im) < sq (-z.re)
             change d * sq (-z.im) < sq (-z.re)
             change d * sq (-z.im) < sq (-z.re)
-            rw [ar_sq_neg z.re, ar_sq_neg z.im]
+            rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg z.re, _root_.AxiomaticCircuits.shared_490_p06_sq_neg z.im]
             exact hgt
       | inr hor_im =>
         cases hor_im with
@@ -1167,11 +987,11 @@ private def quadPos_dec [DecidableRel ((· < ·) : F → F → Prop)] (z : QuadE
   | isTrue hr, isTrue hi, _, isFalse hns, _ =>
     refine isFalse (fun h => ?_)
     cases h with
-    | inl h1 => exact ar_not_lt_of_le h1.2 hi
+    | inl h1 => exact _root_.AxiomaticCircuits.shared_239_p189c_not_lt_of_le h1.2 hi
     | inr hor =>
       cases hor with
       | inl h2 => exact hns h2.2.2
-      | inr h3 => exact ar_not_lt_of_le h3.1 hr
+      | inr h3 => exact _root_.AxiomaticCircuits.shared_239_p189c_not_lt_of_le h3.1 hr
   | isFalse hnr, _, isTrue hi, _, isTrue hs =>
     exact isTrue (Or.inr (Or.inr ⟨ar_le_of_not_lt hnr, hi, hs⟩))
   | isFalse hnr, _, isTrue hi, _, isFalse hns =>
@@ -1324,10 +1144,6 @@ theorem QuadExt.sq_rad {F : Type u} [OrderedField F] {d : F}
 
 section NatDescent
 
-private theorem ar_nat_add_left_cancel {a b c : Nat} (h : a + b = a + c) : b = c := by
-  induction a with
-  | zero => rw [Nat.zero_add, Nat.zero_add] at h; exact h
-  | succ a ih => rw [Nat.succ_add, Nat.succ_add] at h; exact ih (Nat.succ.inj h)
 
 private theorem ar_nat_exists_add_of_lt {a b : Nat} (h : a < b) :
     ∃ k, b = a + (k + 1) := by
@@ -1340,36 +1156,8 @@ private theorem ar_nat_exists_add_of_lt {a b : Nat} (h : a < b) :
       let ⟨k, hk⟩ := ih (Nat.lt_of_succ_lt_succ h)
       exact ⟨k, by rw [hk, Nat.succ_add]⟩
 
-private theorem ar_nat_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  rw [Nat.mul_comm (a + b) c, Nat.mul_add, Nat.mul_comm c a, Nat.mul_comm c b]
 
-private theorem ar_nat_mul_assoc (a b c : Nat) : (a * b) * c = a * (b * c) := by
-  induction a with
-  | zero => rw [Nat.zero_mul, Nat.zero_mul, Nat.zero_mul]
-  | succ a ih => rw [Nat.succ_mul, ar_nat_add_mul, ih, Nat.succ_mul]
 
-private theorem ar_nat_mul_left_cancel {m a b : Nat} (hm : 0 < m) (h : m * a = m * b) :
-    a = b := by
-  cases Nat.lt_trichotomy a b with
-  | inl hlt =>
-    have hmul : m * a < m * b := by
-      have : ∃ k, b = a + (k + 1) := ar_nat_exists_add_of_lt hlt
-      let ⟨k, hk⟩ := this
-      rw [hk, Nat.mul_add, Nat.mul_add, Nat.mul_one]
-      have hp : 0 < m * k + m := Nat.add_pos_right (m * k) hm
-      exact Nat.lt_add_of_pos_right hp
-    exact False.elim (Nat.lt_irrefl _ (h ▸ hmul))
-  | inr hor =>
-    cases hor with
-    | inl heq => exact heq
-    | inr hgt =>
-      have hmul : m * b < m * a := by
-        have : ∃ k, a = b + (k + 1) := ar_nat_exists_add_of_lt hgt
-        let ⟨k, hk⟩ := this
-        rw [hk, Nat.mul_add, Nat.mul_add, Nat.mul_one]
-        have hp : 0 < m * k + m := Nat.add_pos_right (m * k) hm
-        exact Nat.lt_add_of_pos_right hp
-      exact False.elim (Nat.lt_irrefl _ (h ▸ hmul))
 
 private theorem ar_nat_mod_eq_zero_or_false {m r : Nat} (hr : 0 < r) (hrm : r < m)
     {a b : Nat} (h : m * a + r = m * b) : False := by
@@ -1378,14 +1166,14 @@ private theorem ar_nat_mod_eq_zero_or_false {m r : Nat} (hr : 0 < r) (hrm : r < 
     have hd : ∃ k, b = a + (k + 1) := ar_nat_exists_add_of_lt hlt
     let ⟨k, hk⟩ := hd
     rw [hk, Nat.mul_add, Nat.mul_add, Nat.mul_one] at h
-    have h1 : r = m * k + m := ar_nat_add_left_cancel h
+    have h1 : r = m * k + m := _root_.AxiomaticCircuits.z_nat_add_left_cancel h
     have h2 : m ≤ m * k + m := Nat.le_add_left m (m * k)
     exact Nat.lt_irrefl r (Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hrm h2) (by rw [h1]; exact Nat.le_refl _))
   | inr hor =>
     cases hor with
     | inl heq =>
       rw [heq] at h
-      have hr0 : r = 0 := ar_nat_add_left_cancel (h.trans (Nat.add_zero (m * b)).symm)
+      have hr0 : r = 0 := _root_.AxiomaticCircuits.z_nat_add_left_cancel (h.trans (Nat.add_zero (m * b)).symm)
       rw [hr0] at hr
       exact nomatch hr
     | inr hgt =>
@@ -1394,7 +1182,7 @@ private theorem ar_nat_mod_eq_zero_or_false {m r : Nat} (hr : 0 < r) (hrm : r < 
       rw [hk, Nat.mul_add, Nat.mul_add, Nat.mul_one] at h
       rw [Nat.add_assoc (m * b) (m * k + m) r, Nat.add_assoc (m * k) m r] at h
       have h1 : m * k + (m + r) = 0 :=
-        ar_nat_add_left_cancel (h.trans (Nat.add_zero (m * b)).symm)
+        _root_.AxiomaticCircuits.z_nat_add_left_cancel (h.trans (Nat.add_zero (m * b)).symm)
       have hpos : 0 < m + r := Nat.add_pos_right m hr
       rw [← Nat.add_zero 0] at h1
       cases hmk : m * k + (m + r) with
@@ -1428,12 +1216,12 @@ private theorem ar_nat_lt_of_sq_eq_mul_sq {m p q : Nat} (hm : 1 < m) (hq : 0 < q
         rwa [Nat.mul_one] at h1
       have : ∃ k, m * m = m + (k + 1) := ar_nat_exists_add_of_lt hm_lt
       let ⟨k, hk⟩ := this
-      rw [hk, ar_nat_add_mul]
+      rw [hk, _root_.FieldLean.Core.uNat_add_mul]
       exact Nat.lt_add_of_pos_right (Nat.mul_pos (Nat.succ_pos k) hqq)
     have hle_sq : (m * q) * (m * q) ≤ p * p := Nat.mul_le_mul hge hge
     have heq_sq : (m * q) * (m * q) = (m * m) * (q * q) := by
-      rw [ar_nat_mul_assoc, Nat.mul_comm q (m * q), ar_nat_mul_assoc,
-          Nat.mul_comm q q, ← ar_nat_mul_assoc m m (q * q)]
+      rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm q (m * q), _root_.FieldLean.Core.uNat_mul_assoc_aux,
+          Nat.mul_comm q q, ← _root_.FieldLean.Core.uNat_mul_assoc_aux m m (q * q)]
     rw [heq_sq, h] at hle_sq
     exact False.elim (Nat.lt_irrefl _ (Nat.lt_of_lt_of_le hlt_m hle_sq))
 
@@ -1453,23 +1241,11 @@ private theorem ar_nat_k_lt_q {m k q : Nat} (hm : 1 < m) (hq : 0 < q)
     have hlt_sq : k * k < m * (k * k) := by
       have : ∃ r, m = 1 + (r + 1) := ar_nat_exists_add_of_lt hm
       let ⟨r, hr⟩ := this
-      rw [hr, ar_nat_add_mul, Nat.one_mul]
+      rw [hr, _root_.FieldLean.Core.uNat_add_mul, Nat.one_mul]
       exact Nat.lt_add_of_pos_right (Nat.mul_pos (Nat.succ_pos r) hkk_pos)
     exact False.elim (Nat.lt_irrefl _ (Nat.lt_of_lt_of_le hlt_sq hle_sq))
 
 -- Mod-2 residue trichotomy
-private theorem ar_nat_mod2 (n : Nat) :
-    (∃ k, n = 2 * k) ∨ (∃ k, n = 2 * k + 1) := by
-  induction n with
-  | zero => exact Or.inl ⟨0, rfl⟩
-  | succ n ih =>
-    cases ih with
-    | inl h0 =>
-      let ⟨k, hk⟩ := h0
-      exact Or.inr ⟨k, congrArg Nat.succ hk⟩
-    | inr h1 =>
-      let ⟨k, hk⟩ := h1
-      exact Or.inl ⟨k + 1, by rw [hk, Nat.mul_succ]⟩
 
 -- Mod-3 residue cases
 private theorem ar_nat_mod3 (n : Nat) :
@@ -1535,13 +1311,13 @@ private theorem ar_nat_non_sq_descent {m : Nat} (hm : 1 < m)
     intro p q hqle hqp heq
     let ⟨k, hk⟩ := hdvd p q heq
     have hqq_eq : q * q = m * (k * k) := by
-      apply ar_nat_mul_left_cancel hm_pos
+      apply _root_.AxiomaticCircuits.shared_891_fl_nat_mul_left_cancel hm_pos
       rw [← heq, hk]
       calc (m * k) * (m * k)
-        _ = m * (k * (m * k)) := ar_nat_mul_assoc m k (m * k)
-        _ = m * ((k * m) * k) := by rw [← ar_nat_mul_assoc k m k]
+        _ = m * (k * (m * k)) := _root_.FieldLean.Core.uNat_mul_assoc_aux m k (m * k)
+        _ = m * ((k * m) * k) := by rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux k m k]
         _ = m * ((m * k) * k) := by rw [Nat.mul_comm k m]
-        _ = m * (m * (k * k)) := by rw [ar_nat_mul_assoc m k k]
+        _ = m * (m * (k * k)) := by rw [_root_.FieldLean.Core.uNat_mul_assoc_aux m k k]
     have hk_lt_q : k < q := ar_nat_k_lt_q hm hqp hqq_eq
     have hk_le_n : k ≤ n := Nat.le_of_succ_le_succ (Nat.lt_of_lt_of_le hk_lt_q hqle)
     have hk_pos : 0 < k := by
@@ -1560,16 +1336,16 @@ private theorem ar_nat_non_sq_descent {m : Nat} (hm : 1 < m)
 /-- Zero-axiom 2-adic parity descent: `p^2 ≠ 2 * q^2` for all `p, q : Nat` with `0 < q`. -/
 theorem nat_non_sq_two (p q : Nat) (hq : 0 < q) : p * p ≠ 2 * (q * q) :=
   ar_nat_non_sq_descent (m := 2) (Nat.succ_lt_succ (Nat.succ_pos 0)) (fun p q heq => by
-    cases ar_nat_mod2 p with
+    cases _root_.AxiomaticCircuits.shared_707_ar_nat_mod2 p with
     | inl h0 => exact h0
     | inr h1 =>
       let ⟨k, hk⟩ := h1
       rw [hk] at heq
       have hsq : (2 * k + 1) * (2 * k + 1) = 2 * (2 * k * k + 2 * k) + 1 := by
-        rw [ar_nat_add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one,
+        rw [_root_.FieldLean.Core.uNat_add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one,
             Nat.add_assoc, ← Nat.add_assoc (2 * k) (2 * k) 1]
         have h_t1 : (2 * k) * (2 * k) = 2 * (2 * k * k) := by
-          rw [ar_nat_mul_assoc, Nat.mul_comm k (2 * k), ← ar_nat_mul_assoc, ar_nat_mul_assoc]
+          rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm k (2 * k), ← _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux]
         rw [h_t1, ← Nat.add_assoc (2 * (2 * k * k)) (2 * k + 2 * k) 1,
             ← Nat.two_mul (2 * k), Nat.mul_add 2 (2 * k * k) (2 * k)]
       rw [hsq] at heq
@@ -1588,9 +1364,9 @@ theorem nat_non_sq_three (p q : Nat) (hq : 0 < q) : p * p ≠ 3 * (q * q) :=
         let ⟨k, hk⟩ := h1
         rw [hk] at heq
         have hsq : (3 * k + 1) * (3 * k + 1) = 3 * (3 * k * k + 2 * k) + 1 := by
-          rw [ar_nat_add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one]
+          rw [_root_.FieldLean.Core.uNat_add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one]
           have ht : (3 * k) * (3 * k) = 3 * (3 * k * k) := by
-            rw [ar_nat_mul_assoc, Nat.mul_comm k (3 * k), ← ar_nat_mul_assoc, ar_nat_mul_assoc]
+            rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm k (3 * k), ← _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux]
           have h2 : 3 * k + 3 * k = 3 * (2 * k) := by
             rw [← Nat.mul_add, ← Nat.two_mul k]
           rw [ht, Nat.add_assoc (3 * (3 * k * k)) (3 * k) (3 * k + 1),
@@ -1604,15 +1380,15 @@ theorem nat_non_sq_three (p q : Nat) (hq : 0 < q) : p * p ≠ 3 * (q * q) :=
         let ⟨k, hk⟩ := h2
         rw [hk] at heq
         have hsq : (3 * k + 2) * (3 * k + 2) = 3 * (3 * k * k + 4 * k + 1) + 1 := by
-          rw [ar_nat_add_mul, Nat.mul_add, Nat.mul_add]
+          rw [_root_.FieldLean.Core.uNat_add_mul, Nat.mul_add, Nat.mul_add]
           have ht : (3 * k) * (3 * k) = 3 * (3 * k * k) := by
-            rw [ar_nat_mul_assoc, Nat.mul_comm k (3 * k), ← ar_nat_mul_assoc, ar_nat_mul_assoc]
+            rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm k (3 * k), ← _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux]
           have hm1 : (3 * k) * 2 = 3 * (2 * k) := by
-            rw [ar_nat_mul_assoc, Nat.mul_comm k 2]
+            rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm k 2]
           have hm2 : 2 * (3 * k) = 3 * (2 * k) := by
             rw [Nat.mul_comm 2 (3 * k), hm1]
           have hsum : 3 * (2 * k) + 3 * (2 * k) = 3 * (4 * k) := by
-            rw [← Nat.mul_add, ← ar_nat_add_mul]
+            rw [← Nat.mul_add, ← _root_.FieldLean.Core.uNat_add_mul]
           rw [ht, hm1, hm2]
           change 3 * (3 * k * k) + 3 * (2 * k) + (3 * (2 * k) + 4) =
             3 * (3 * k * k + 4 * k + 1) + 1
@@ -1634,18 +1410,18 @@ theorem nat_non_sq_five (p q : Nat) (hq : 0 < q) : p * p ≠ 5 * (q * q) :=
     have hsq_mod : ∀ (k r : Nat),
         (5 * k + r) * (5 * k + r) = 5 * (5 * k * k + 2 * r * k) + r * r := by
       intro k r
-      rw [ar_nat_add_mul, Nat.mul_add, Nat.mul_add]
+      rw [_root_.FieldLean.Core.uNat_add_mul, Nat.mul_add, Nat.mul_add]
       have ht : (5 * k) * (5 * k) = 5 * (5 * k * k) := by
-        rw [ar_nat_mul_assoc, Nat.mul_comm k (5 * k), ← ar_nat_mul_assoc, ar_nat_mul_assoc]
+        rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm k (5 * k), ← _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux]
       have hm1 : (5 * k) * r = 5 * (r * k) := by
-        rw [ar_nat_mul_assoc, Nat.mul_comm k r]
+        rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm k r]
       have hm2 : r * (5 * k) = 5 * (r * k) := by
         rw [Nat.mul_comm r (5 * k), hm1]
       rw [ht, hm1, hm2,
           Nat.add_assoc (5 * (5 * k * k)) (5 * (r * k)) (5 * (r * k) + r * r),
           ← Nat.add_assoc (5 * (r * k)) (5 * (r * k)) (r * r),
           ← Nat.mul_add 5 (r * k) (r * k),
-          ← ar_nat_add_mul r r k,
+          ← _root_.FieldLean.Core.uNat_add_mul r r k,
           ← Nat.two_mul r,
           ← Nat.add_assoc (5 * (5 * k * k)) (5 * (2 * r * k)) (r * r),
           ← Nat.mul_add 5 (5 * k * k) (2 * r * k)]
@@ -1691,24 +1467,6 @@ end NatDescent
 
 /-! ### Lifting Non-Squareness to `FieldLeanRat` -/
 
-private theorem ar_int_natAbs_mul (a b : Int) : (a * b).natAbs = a.natAbs * b.natAbs := by
-  cases a with
-  | ofNat m =>
-    cases b with
-    | ofNat n => rfl
-    | negSucc n =>
-      change (Int.negOfNat (m * (n + 1))).natAbs = m * (n + 1)
-      cases m * (n + 1) with
-      | zero => rfl
-      | succ k => rfl
-  | negSucc m =>
-    cases b with
-    | ofNat n =>
-      change (Int.negOfNat ((m + 1) * n)).natAbs = (m + 1) * n
-      cases (m + 1) * n with
-      | zero => rfl
-      | succ k => rfl
-    | negSucc n => rfl
 
 private theorem ar_rat_sq_ne_int_of_nat_non_sq {m : Nat} {c : FieldLeanRat}
     (hc_num : c.num = Int.ofNat m) (hc_den : c.den = 1)
@@ -1721,9 +1479,9 @@ private theorem ar_rat_sq_ne_int_of_nat_non_sq {m : Nat} {c : FieldLeanRat}
   change (x * x).num * Int.ofNat (x.den * x.den) = (x.num * x.num) * Int.ofNat (x * x).den at hcm
   rw [hx, hc_num, hc_den] at hcm
   have habs := congrArg Int.natAbs hcm
-  rw [ar_int_natAbs_mul, ar_int_natAbs_mul] at habs
+  rw [_root_.AxiomaticCircuits.shared_683_fl_int_natAbs_mul, _root_.AxiomaticCircuits.shared_683_fl_int_natAbs_mul] at habs
   change m * (x.den * x.den) = (x.num * x.num).natAbs * 1 at habs
-  rw [Nat.mul_one, ar_int_natAbs_mul] at habs
+  rw [Nat.mul_one, _root_.AxiomaticCircuits.shared_683_fl_int_natAbs_mul] at habs
   exact hnon_sq x.num.natAbs x.den x.den_pos habs.symm
 
 instance instNonSquarePosRat2 : NonSquarePosClass FieldLeanRat 2 where
@@ -1733,12 +1491,12 @@ instance instNonSquarePosRat2 : NonSquarePosClass FieldLeanRat 2 where
 
 instance instNonSquarePosRat3 : NonSquarePosClass FieldLeanRat 3 where
   proof :=
-    { d_pos := orderedField_three_pos
+    { d_pos := three_pos
       non_sq := ar_rat_sq_ne_int_of_nat_non_sq (m := 3) rfl rfl nat_non_sq_three }
 
 instance instNonSquarePosRat5 : NonSquarePosClass FieldLeanRat 5 where
   proof :=
-    { d_pos := ar_five_pos
+    { d_pos := orderedField_five_pos
       non_sq := ar_rat_sq_ne_int_of_nat_non_sq (m := 5) rfl rfl nat_non_sq_five }
 
 /-! ## Section 5: Concrete Real Algebraic Carriers & Trigonometric / Circuit Witnesses -/
@@ -1772,19 +1530,19 @@ def goldenPhi : RatSqrt5 := ((1 : RatSqrt5) + sqrt5) / 2
 
 theorem goldenPhi_sq : sq goldenPhi = goldenPhi + 1 := by
   unfold goldenPhi
-  rw [ar_div_sq ((1 : RatSqrt5) + sqrt5) 2 two_ne_zero]
+  rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F ((1 : RatSqrt5) + sqrt5) 2 two_ne_zero]
   rw [show sq ((1 : RatSqrt5) + sqrt5) = ((1 : RatSqrt5) + 5) + 2 * sqrt5 by
-    rw [ar_sq_add, sqrt5_sq]; unfold sq; rw [one_mul, one_mul, add_assoc, add_comm (2 * sqrt5) 5, ← add_assoc]]
+    rw [_root_.AxiomaticCircuits.shared_664_p01_add_sq, sqrt5_sq]; unfold sq; rw [one_mul, one_mul, add_assoc, add_comm (2 * sqrt5) 5, ← add_assoc]]
   have hden : sq (2 : RatSqrt5) = (4 : RatSqrt5) := by
     have hgen : ∀ {K : Type} [OrderedField K], sq (2 : K) = (4 : K) := by
       intro K _
       unfold sq; rw [ar_two_eq, add_mul, one_mul]; rfl
     exact hgen
   rw [hden]
-  apply eq_of_mul_right_cancel (ar_four_ne_zero (F := RatSqrt5))
-  rw [div_mul_cancel _ (ar_four_ne_zero (F := RatSqrt5)), add_mul, one_mul]
+  apply eq_of_mul_right_cancel (_root_.AxiomaticCircuits.four_ne_zero (F := RatSqrt5))
+  rw [div_mul_cancel _ (_root_.AxiomaticCircuits.four_ne_zero (F := RatSqrt5)), add_mul, one_mul]
   have hphi4 : ((1 : RatSqrt5) + sqrt5) / 2 * 4 = 2 * ((1 : RatSqrt5) + sqrt5) := by
-    rw [show (4 : RatSqrt5) = 2 * 2 by rw [ar_four_eq, ar_two_eq, mul_add, mul_one]]
+    rw [show (4 : RatSqrt5) = 2 * 2 by rw [_root_.AxiomaticCircuits.m66_four_eq_two_add_two, ar_two_eq, mul_add, mul_one]]
     rw [← mul_assoc, div_mul_cancel _ two_ne_zero, mul_comm]
   rw [hphi4, mul_add, mul_one,
       show (2 : RatSqrt5) + 2 * sqrt5 + 4 = (2 + 4) + 2 * sqrt5 by
@@ -1792,7 +1550,7 @@ theorem goldenPhi_sq : sq goldenPhi = goldenPhi + 1 := by
   exact congrArg (fun x => x + 2 * sqrt5) (by
     have hgen : ∀ {K : Type} [OrderedField K], (1 : K) + 5 = 2 + 4 := by
       intro K _
-      rw [ar_five_eq, ar_four_eq, ar_two_eq]
+      rw [ar_five_eq, _root_.AxiomaticCircuits.m66_four_eq_two_add_two, ar_two_eq]
       calc (1 : K) + ((1 + 1) + ((1 + 1) + 1))
         _ = ((1 + 1) + ((1 + 1) + 1)) + 1 := add_comm _ _
         _ = (1 + 1) + (((1 + 1) + 1) + 1) := add_assoc _ _ _
@@ -1801,7 +1559,7 @@ theorem goldenPhi_sq : sq goldenPhi = goldenPhi + 1 := by
 
 theorem one_lt_goldenPhi : (1 : RatSqrt5) < goldenPhi := by
   unfold goldenPhi
-  apply ar_lt_of_sub_pos
+  apply _root_.AxiomaticCircuits.lt_of_sub_pos
   have heq : ((1 : RatSqrt5) + sqrt5) / 2 - 1 = (sqrt5 - 1) / 2 := by
     apply eq_of_mul_right_cancel (two_ne_zero (F := RatSqrt5))
     rw [sub_mul, div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero, one_mul,
@@ -1810,8 +1568,8 @@ theorem one_lt_goldenPhi : (1 : RatSqrt5) < goldenPhi := by
         add_neg_cancel, zero_add, ← sub_eq_add_neg]
   rw [heq]
   apply div_pos _ two_pos
-  apply ar_sub_pos_of_lt
-  apply ar_lt_of_sq_lt_sq_of_nonneg (le_of_lt sqrt5_pos)
+  apply _root_.AxiomaticCircuits.sub_pos_of_lt
+  apply _root_.AxiomaticCircuits.shared_548_lt_of_sq_lt_sq_nonneg (le_of_lt sqrt5_pos)
   rw [sqrt5_sq]
   unfold sq
   rw [one_mul]
@@ -1822,9 +1580,9 @@ theorem one_lt_goldenPhi : (1 : RatSqrt5) < goldenPhi := by
       change (1 : K) + 0 < 1 + 1 at h
       rwa [add_zero] at h
     have h25 : (2 : K) < 5 := by
-      have h := OrderedField.add_lt_add_left (orderedField_three_pos (F := K)) (2 : K)
-      change (2 : K) + 0 < 2 + 3 at h
-      rw [add_zero] at h
+      have h := OrderedField.add_lt_add_left (three_pos (F := K)) (2 : K)
+      change (2 : K) + 0 < ((1 : K) + 1) + (((1 : K) + 1) + 1) at h
+      rw [add_zero, ← ar_five_eq] at h
       exact h
     exact OrderedField.lt_trans h12 h25
   exact hgen
@@ -1836,46 +1594,46 @@ def sin45 : RatSqrt2 := sqrt2 / 2
 
 theorem unit_circle_45 : sq cos45 + sq sin45 = 1 := by
   unfold cos45 sin45
-  rw [ar_div_sq sqrt2 2 two_ne_zero, sqrt2_sq, ← ar_add_div]
+  rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F sqrt2 2 two_ne_zero, sqrt2_sq, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div]
   have h24 : (2 : RatSqrt2) + 2 = sq 2 := by
     have hgen : ∀ {K : Type} [OrderedField K], (2 : K) + 2 = sq 2 := by
       intro K _
       unfold sq; rw [ar_two_eq, mul_add, mul_one]
     exact hgen
   rw [h24]
-  exact ar_div_self (ne_of_gt (sq_pos_of_ne_zero two_ne_zero))
+  exact _root_.AxiomaticCircuits.ord_div_self (ne_of_gt (sq_pos_of_ne_zero two_ne_zero))
 
 def cos30 : RatSqrt3 := sqrt3 / 2
 def sin30 : RatSqrt3 := 1 / 2
 
 theorem unit_circle_30 : sq cos30 + sq sin30 = 1 := by
   unfold cos30 sin30
-  rw [ar_div_sq sqrt3 2 two_ne_zero, ar_div_sq (1 : RatSqrt3) 2 two_ne_zero,
-      sqrt3_sq, ← ar_add_div]
+  rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F sqrt3 2 two_ne_zero, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F (1 : RatSqrt3) 2 two_ne_zero,
+      sqrt3_sq, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div]
   have hnum : (3 : RatSqrt3) + sq (1 : RatSqrt3) = sq 2 := by
     have hgen : ∀ {K : Type} [OrderedField K], (3 : K) + sq (1 : K) = sq 2 := by
       intro K _
       unfold sq
-      rw [one_mul, ar_three_eq, ar_two_eq, add_mul, one_mul, add_assoc]
+      rw [one_mul, _root_.AxiomaticCircuits.orderedField_three_eq, ar_two_eq, add_mul, one_mul, add_assoc]
     exact hgen
   rw [hnum]
-  exact ar_div_self (ne_of_gt (sq_pos_of_ne_zero two_ne_zero))
+  exact _root_.AxiomaticCircuits.ord_div_self (ne_of_gt (sq_pos_of_ne_zero two_ne_zero))
 
 def cos72 : RatSqrt5 := (sqrt5 - 1) / 4
 
 theorem cos72_minimal_poly :
     (4 : RatSqrt5) * sq cos72 + (2 : RatSqrt5) * cos72 - 1 = 0 := by
   unfold cos72
-  rw [ar_div_sq (sqrt5 - 1) 4 ar_four_ne_zero]
-  apply eq_of_mul_right_cancel (ar_four_ne_zero (F := RatSqrt5))
+  rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F (sqrt5 - 1) 4 _root_.AxiomaticCircuits.four_ne_zero]
+  apply eq_of_mul_right_cancel (_root_.AxiomaticCircuits.four_ne_zero (F := RatSqrt5))
   rw [zero_mul, sub_mul, add_mul]
   have hden : sq (4 : RatSqrt5) = 4 * 4 := rfl
   have hterm1 : (4 : RatSqrt5) * (sq (sqrt5 - 1) / sq 4) * 4 = sq (sqrt5 - 1) := by
     rw [mul_assoc, mul_comm (sq (sqrt5 - 1) / sq 4) 4, ← mul_assoc,
-        ← hden, mul_div_cancel_left _ (ne_of_gt (sq_pos_of_ne_zero ar_four_ne_zero))]
+        ← hden, mul_div_cancel_left _ (ne_of_gt (sq_pos_of_ne_zero _root_.AxiomaticCircuits.four_ne_zero))]
   have hterm2 : (2 : RatSqrt5) * ((sqrt5 - 1) / 4) * 4 = 2 * (sqrt5 - 1) := by
-    rw [mul_assoc, div_mul_cancel _ ar_four_ne_zero]
-  rw [hterm1, hterm2, one_mul, ar_sq_sub, sqrt5_sq, mul_sub, mul_one,
+    rw [mul_assoc, div_mul_cancel _ _root_.AxiomaticCircuits.four_ne_zero]
+  rw [hterm1, hterm2, one_mul, _root_.AxiomaticCircuits.shared_917_sq_sub_expand, sqrt5_sq, mul_sub, mul_one,
       show sq (1 : RatSqrt5) = 1 from one_mul 1,
       mul_one]
   -- (5 - 2√5 + 1) + (2√5 - 2) - 4 = 0
@@ -1900,7 +1658,7 @@ theorem cos72_minimal_poly :
       intro K _
       rw [add_add_add_comm (5 : K) (-2) 1 (-4), ← neg_add (2 : K) 4]
       have hl : (5 : K) + 1 = 2 + 4 := by
-        rw [ar_five_eq, ar_four_eq, ar_two_eq, add_assoc ((1 : K) + 1) ((1 + 1) + 1) 1,
+        rw [ar_five_eq, _root_.AxiomaticCircuits.m66_four_eq_two_add_two, ar_two_eq, add_assoc ((1 : K) + 1) ((1 + 1) + 1) 1,
             add_assoc ((1 : K) + 1) 1 1]
       rw [hl, add_neg_cancel]
     exact hgen)
@@ -1914,7 +1672,7 @@ def wilkinsonZArm (R0 : RatSqrt2) : RatSqrt2 := sqrt2 * R0
 theorem wilkinson_exact_match (R0 : RatSqrt2) :
     sq (wilkinsonZArm R0) = 2 * sq R0 := by
   unfold wilkinsonZArm
-  rw [ar_sq_mul, sqrt2_sq]
+  rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul, sqrt2_sq]
 
 /-- Exact Wilkinson ratio identity for nonzero port impedance `R₀`: `Z_arm^2 / R₀ = 2 * R₀`. -/
 theorem wilkinson_exact_ratio {R0 : RatSqrt2} (hR0 : R0 ≠ 0) :

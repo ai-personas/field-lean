@@ -1,3 +1,6 @@
+import FieldLean.Core.DiracSheafTheory
+import FieldLean.Synthesis.UniversalCoreBridge
+import FieldLean.Synthesis.CategoricalStockSynthesis
 import FieldLean.Physics.SymplecticCapacitiveDesalination
 import FieldLean.Physics.GaloisVortexWaterFilter
 import FieldLean.Physics.ThreeStageSolidStatePurifier
@@ -189,22 +192,9 @@ namespace AxiomaticCircuits
 
 universe u
 
-private theorem s09_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
-    {a b c : F} (h : a < b) (hc : (0 : F) < c) : c * a < c * b :=
-  AlgebraStd.SharedLemmas.of_mul_lt_mul_of_pos_left h hc
 
-private theorem s09_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
-    {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c :=
-  AlgebraStd.SharedLemmas.of_mul_lt_mul_of_pos_right h hc
 
-private theorem s09_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
-    (0 : F) < inv a :=
-  inv_pos ha
 
-private theorem s09_mul_inv_rev {F : Type u} [OrderedField F] (a b : F)
-    (ha : a ≠ 0) (hb : b ≠ 0) :
-    inv (a * b) = inv b * inv a :=
-  AlgebraStd.SharedLemmas.of_mul_inv_rev a b ha hb
 
 /-- **COTS-Stock Lemma 1 (`frontier_cots_stock_unified_boucherot_short_firewall_ratio`)**:
     Unifies the `M183` electrocaloric pinhole, `M184` emergent cooler, and `M185` Casimir
@@ -226,11 +216,11 @@ theorem frontier_cots_stock_unified_boucherot_short_firewall_ratio
   have h_ratio : (sq V_bus / R_short) / (R_short * sq (V_bus / X)) = sq (X / R_short) := h183.2.1
   have h_gt1 : (1 : F) < sq (X / R_short) := by
     have hq_gt1 : (1 : F) < X / R_short := by
-      have h := s09_mul_lt_mul_of_pos_right hRX (s09_inv_pos hR)
+      have h := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hRX (_root_.AxiomaticCircuits.inv_pos hR)
       rw [mul_inv_cancel hR_ne, ← div_eq_mul_inv] at h
       exact h
     have hq_pos : (0 : F) < X / R_short := OrderedField.lt_trans OrderedField.zero_lt_one hq_gt1
-    have h := s09_mul_lt_mul_of_pos_left hq_gt1 hq_pos
+    have h := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left hq_gt1 hq_pos
     rw [mul_one] at h
     exact OrderedField.lt_trans hq_gt1 h
   have h_bouch_pos : (0 : F) < R_short * sq (V_bus / X) := by
@@ -252,7 +242,7 @@ theorem frontier_cots_stock_unified_boucherot_short_firewall_ratio
           rw [hsq]; exact OrderedField.mul_pos hnp hnp
     exact OrderedField.mul_pos hR hq2
   have h_lt : R_short * sq (V_bus / X) < sq V_bus / R_short := by
-    have h1 := s09_mul_lt_mul_of_pos_right h_gt1 h_bouch_pos
+    have h1 := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_gt1 h_bouch_pos
     rw [one_mul, ← h_ratio] at h1
     have h_cancel : ((sq V_bus / R_short) / (R_short * sq (V_bus / X))) *
                     (R_short * sq (V_bus / X)) = sq V_bus / R_short := by
@@ -311,7 +301,7 @@ theorem frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
   have hR_ne : R ≠ 0 := ne_of_gt hR
   have hRR : R + R = ((1 : F) + 1) * R := by rw [add_mul, one_mul]
   have h_par : (R * R) / (R + R) = R / ((1 : F) + 1) := by
-    rw [hRR, div_eq_mul_inv, s09_mul_inv_rev ((1 : F) + 1) R h2_ne hR_ne]
+    rw [hRR, div_eq_mul_inv, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.of_mul_inv_rev ((1 : F) + 1) R h2_ne hR_ne]
     calc (R * R) * (inv R * inv ((1 : F) + 1))
         = (R * (R * inv R)) * inv ((1 : F) + 1) := by
           rw [mul_assoc R R _, ← mul_assoc R (inv R) _, ← mul_assoc]
@@ -327,7 +317,7 @@ theorem frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
       _ = R := mul_one R
   have h_pow : sq (I / ((1 : F) + 1)) * R = (sq I * R) / (((1 : F) + 1) * ((1 : F) + 1)) := by
     unfold sq
-    rw [div_eq_mul_inv, div_eq_mul_inv, s09_mul_inv_rev ((1 : F) + 1) ((1 : F) + 1) h2_ne h2_ne]
+    rw [div_eq_mul_inv, div_eq_mul_inv, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.of_mul_inv_rev ((1 : F) + 1) ((1 : F) + 1) h2_ne h2_ne]
     calc ((I * inv ((1 : F) + 1)) * (I * inv ((1 : F) + 1))) * R
         = ((I * I) * (inv ((1 : F) + 1) * inv ((1 : F) + 1))) * R := by
           congr 1
@@ -339,7 +329,7 @@ theorem frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
     rw [h_par, add_mul, one_mul, div_eq_mul_inv, div_eq_mul_inv, one_mul, mul_comm R]
   have h_lt : R < R + (R * R) / (R + R) := by
     have hpar_pos : (0 : F) < R / ((1 : F) + 1) := by
-      rw [div_eq_mul_inv]; exact OrderedField.mul_pos hR (s09_inv_pos h2_pos)
+      rw [div_eq_mul_inv]; exact OrderedField.mul_pos hR (_root_.AxiomaticCircuits.inv_pos h2_pos)
     rw [h_par]
     have h := OrderedField.add_lt_add_left hpar_pos R
     rw [add_zero] at h; exact h
@@ -387,7 +377,8 @@ theorem frontier_m178_to_m185_complete_axiom_audit_witness
     ((0 : F) ≤ (κ_th * (T_h - T_c)) / T_c - (κ_th * (T_h - T_c)) / T_h) ∧
     (P1 / ω1 = P2 / ω2) ∧
     (m179_gf5Dot (m179_modeC (F := F)) (m179_modeS (F := F)) = 0) ∧
-    (m181_p1Mul3 (.fin .z0) = .fin .z0 ∧ m181_p1Mul3 .inf = .inf) ∧
+    (∀ b : Bool,
+      m181_p1Mul3 (if b then .fin .z0 else .inf) = (if b then .fin .z0 else .inf)) ∧
     (R_short * sq (V_bus / X) < sq V_bus / R_short) := by
   have h178_bu := (bottom_up_m178_convex_mixing_separation_work α_mix c1 c2 hα_mix).2
   have h183_bu := (bottom_up_m183_two_bath_fourier_entropy_production κ_th T_h T_c hκ_th hT_c hT_h).2
@@ -400,7 +391,9 @@ theorem frontier_m178_to_m185_complete_axiom_audit_witness
     (by rw [add_zero]; exact ne_of_gt OrderedField.zero_lt_one)
   have h_bouch := (frontier_cots_stock_unified_boucherot_short_firewall_ratio
     V_bus X R_short hV hR hRX).2.2
-  exact ⟨h178_bu, h183_bu, h184_bu, h179, ⟨h181.1, h181.2.1⟩, h_bouch⟩
+  exact ⟨h178_bu, h183_bu, h184_bu, h179,
+         fun b => by cases b; exact h181.2.1; exact h181.1,
+         h_bouch⟩
 
 /-- **Coupled Three-Wave Reactive Phase-Action Manley–Rowe Conservation
     (`frontier_coupled_three_wave_phase_action_manley_rowe`)**:
@@ -712,3 +705,53 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_checked_40inst_pipeline_trap_and_commit_sound
 #print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_binary_imem_decoded_pipeline_matches_sequential
 #print axioms AxiomaticCircuits.VerifiedFoundry.demoControlMemProg_8cycle_exact_outcome
+
+-- === Universal Zero-Axiom Mathematical Core & Five-Rule Theorem Transfer Flagship Audits ===
+#print axioms FieldLean.Core.transport_forall_iff
+#print axioms FieldLean.Core.transport_exists_iff
+#print axioms FieldLean.Core.transport_forall_exists_iff
+#print axioms FieldLean.Core.rule2_hom_preserves_geom
+#print axioms FieldLean.Core.rule3_dense_le_and_eq_transfer
+#print axioms FieldLean.Core.rule4_mono_iff_opposite_epi
+#print axioms FieldLean.Core.cross_theory_theorem_transfer
+#print axioms FieldLean.Core.uCommRingNorm_decide
+#print axioms FieldLean.Core.uGaloisQuad_mul_conj_and_norm_mul
+#print axioms FieldLean.Core.UGF25
+#print axioms FieldLean.Core.uOct_degen_graves_eight_square
+#print axioms FieldLean.Core.uHenselInvApprox_mul_cancel
+#print axioms FieldLean.Core.UPadicQCommRing
+#print axioms FieldLean.Core.uDirac_green_gauss_and_tellegen
+#print axioms FieldLean.Core.uDirac_base_change_preserves_kcl_and_power
+#print axioms FieldLean.Core.uBoucherot_and_wheatstone_braess_identities
+#print axioms AxiomaticCircuits.uContinuumComplexField
+#print axioms AxiomaticCircuits.uRealToContinuumComplexFieldHom
+#print axioms AxiomaticCircuits.uRatToCauchyRealCompletionBridge
+#print axioms AxiomaticCircuits.uDyadicRealIsoCauchyReal
+#print axioms AxiomaticCircuits.uTropicalCauchyRealSemiring
+#print axioms AxiomaticCircuits.uMaslovAdd_semiring_laws
+#print axioms AxiomaticCircuits.uMaslovAdd_dequantization_sandwich
+#print axioms AxiomaticCircuits.realCos_halfPi_zero
+#print axioms AxiomaticCircuits.realSin_halfPi_one
+#print axioms AxiomaticCircuits.realCos_pi_div_four
+#print axioms AxiomaticCircuits.realSin_pi_div_four
+#print axioms AxiomaticCircuits.realSin_pi_div_six
+#print axioms AxiomaticCircuits.realCos_pi_div_six
+#print axioms AxiomaticCircuits.realCos_pi_div_three
+#print axioms AxiomaticCircuits.realSin_pi_div_three
+#print axioms AxiomaticCircuits.realCos_pi_div_five
+#print axioms AxiomaticCircuits.realCos_two_pi_div_five
+#print axioms AxiomaticCircuits.uQuadExtRatToCauchyRealOrderedFieldHom
+#print axioms AxiomaticCircuits.quadExtRat2_cos45_eq_realCos_pi_div_four
+#print axioms AxiomaticCircuits.quadExtRat3_cos30_eq_realCos_pi_div_six
+#print axioms AxiomaticCircuits.quadExtRat5_cos72_eq_realCos_two_pi_div_five
+#print axioms AxiomaticCircuits.quadExtRat5_half_goldenPhi_eq_realCos_pi_div_five
+#print axioms AxiomaticCircuits.uRealSqrt_congr
+#print axioms AxiomaticCircuits.uRealExp_one_add_le
+#print axioms AxiomaticCircuits.uRealConvexBoltzmannExpLaw_witness
+#print axioms AxiomaticCircuits.uRealBrillouinTanhLaw_witness
+#print axioms AxiomaticCircuits.uRealCosSinAdditionLaw_witness
+#print axioms AxiomaticCircuits.uRealIntercalationGibbsLaw_witness
+#print axioms AxiomaticCircuits.uRealBertottiExcessLaw_witness
+#print axioms AxiomaticCircuits.b11_universal_core_kirchhoff_weiljet_and_foundry
+#print axioms AxiomaticCircuits.b11_universal_core_special_angle_trig_and_mna_ode
+#print axioms AxiomaticCircuits.b11_universal_core_continuum_physical_laws

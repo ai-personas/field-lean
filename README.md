@@ -7,20 +7,20 @@
 [![Sync Zenodo & SWH](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A zero-axiom, `Init`-only **Lean 4.15.0** formalization of constructive real analysis, algebraic topology, circuit and multiphysics synthesis, and verified silicon/RISC-V hardware compilers. Built without Mathlib or postulated laws across `102` canonical `.lean` files (`37,518` audited library constants + `21,379` hardware specification constants, `0` axioms).
+A zero-axiom, `Init`-only **Lean 4.15.0** formalization of universal Setoid categorical logic, constructive real analysis, algebraic topology, circuit and multiphysics synthesis, and verified silicon/RISC-V hardware compilers. Built without Mathlib or postulated laws across `113` canonical `.lean` files (`31,422` audited library constants + `18,134` hardware specification constants, `0` axioms).
 
 ## Quick Start
 
 `elan` selects `leanprover/lean4:v4.15.0` automatically from [`lean-toolchain`](lean-toolchain).
 
 ```bash
-# 1. Build all 102 Lean modules (-DwarningAsError=true) & audit zero axioms
+# 1. Build all 113 Lean modules (-DwarningAsError=true) & audit zero axioms
 ulimit -s unlimited
 lake build
 bash verification/scripts/verify_zero_axioms.sh
 bash verification/scripts/verify_zero_axioms.sh --specs
 
-# 2. Run static hygiene & 11-gate zero-postulation guards
+# 2. Run static hygiene & 12-gate zero-postulation guards
 python3 verification/scripts/sync_and_verify_extracts.py
 python3 verification/scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic
 
@@ -30,23 +30,24 @@ pytest
 
 ## Architecture (`FieldLean/`)
 
-All `102` formal modules live under [`FieldLean/`](FieldLean/) and are unified by [`FieldLean/All.lean`](FieldLean/All.lean) and audited by [`FieldLean/Audit/`](FieldLean/Audit/) (see [`FieldLean/README.md`](FieldLean/README.md) for Lake library targets and per-module auditing):
+All `113` formal modules live under [`FieldLean/`](FieldLean/) across `10` Lake libraries and are unified by [`FieldLean/All.lean`](FieldLean/All.lean) and audited by [`FieldLean/Audit/`](FieldLean/Audit/) (see [`FieldLean/README.md`](FieldLean/README.md) for Lake library targets and per-module auditing):
 
 | Domain | Path | Scope & Highlights |
 | :--- | :--- | :--- |
+| **Core** | [`FieldLean/Core/`](FieldLean/Core/) | Universal zero-axiom `SetoidCarrier`/`SetoidIso` Structure Identity Principle, Five-Rule Theorem Transfer Calculus, 12-level Partial-Horn Setoid theory lattice (`USetoidMonoid` → `UCauchyCompleteField`), system-generating functors (`UGrothInt`, `ULocalizedRing`, `UPrimeField`, `UComplex`/`UQuat`/`UOct`, `UWeilJet k`, `UTropical`, `UPadicInt`), certified polynomial normalizer, and universal Dirac–Sheaf cochain theory |
 | **Algebra** | [`FieldLean/Algebra/`](FieldLean/Algebra/) | `OrderedField`, `NonOrderedField` (`GF5`, `ComplexExt F`), sparse multivariate polynomial normalizer, Setoid symmetric monoidal e-categories, and `R`-linear Hochschild $H^2(A,M)$ cohomology |
-| **Analysis** | [`FieldLean/Analysis/`](FieldLean/Analysis/) | Constructive tower $\mathbb{Q} \to \mathbb{Q}(\sqrt{d}) \to \text{CauchyReal}$, range-reduced `exp`/`sin`/`cos`, clamped-integral `realLnPos`, FTC Parts I–II, multi-node nonlinear MNA ODE & $O(h^2)$ Itoh–Abe midpoint convergence, and Gibbs/Landauer/Carnot bounds |
+| **Analysis** | [`FieldLean/Analysis/`](FieldLean/Analysis/) | Constructive tower $\mathbb{Q} \to \mathbb{Q}(\sqrt{d}) \to \text{CauchyReal}$, range-reduced `exp`/`sin`/`cos`, radical special-angle bridges, clamped-integral `realLnPos`, FTC Parts I–II, multi-node nonlinear MNA ODE & $O(h^2)$ Itoh–Abe midpoint convergence, and Gibbs/Landauer/Carnot bounds |
 | **Topology** | [`FieldLean/Topology/`](FieldLean/Topology/) | General-`(n, E)` Kirchhoff Matrix-Tree Theorem (`detMat L = T_G(g)`), two-tree effective resistance, ring-polymorphic Setoid CW chain homotopy towers (`Int` $\mathbb{RP}^2$ $H_1$ torsion), `{7,3}` hyperbolic patch, 24-cell, and arbitrary-`L` Haah cubic code |
 | **Circuits** | [`FieldLean/Circuits/`](FieldLean/Circuits/) | Classical-to-open-system electrodynamics: nonlinear MNA, Yee 3D Poynting, Foster/Brune passivity, Clarke–Park, ZVS/switched-cap, superconducting symplectic braiding, charge/flux braids, and nonconservative/chiral fluctuation laws |
 | **Physics** | [`FieldLean/Physics/`](FieldLean/Physics/) | Constructive continuum and algebraic models for capacitive desalination, Galois vortex & solid-state water purification, radiative sky-window & Manley–Rowe cooling, Casimir cocycles/EP sensors, and 70-suite multi-system photovoltaics |
 | **Hardware** | [`FieldLean/Hardware/`](FieldLean/Hardware/) | End-to-end `HwGraphIr → List UInt8` SKY130 DRC/blind-LVS Calma GDSII v6.0 compiler, RS-274X Gerber/Verilog codecs, Bellman–Ford retiming, Euclidean Cauer/E12 synthesis, 40-instruction RV32I 5-stage forwarded pipeline (`n ≤ 3k` non-livelock, `EX/MEM` memory, binary IMEM), and [`Specs/`](FieldLean/Hardware/Specs/) (`3` IR bases + `15` SoCs) |
-| **Synthesis** | [`FieldLean/Synthesis/`](FieldLean/Synthesis/) | Cross-domain composition bridges across all domains, Mac Lane monoidal path coherence, continuum equivalence (`ℚ(√2) ↪ CauchyReal`, KCL Tellegen orthogonality), and 3D-IC foundry topology |
+| **Synthesis** | [`FieldLean/Synthesis/`](FieldLean/Synthesis/) | Cross-domain composition bridges across all domains (`UniversalCoreBridge`, Mac Lane monoidal path coherence, continuum equivalence $\mathbb{Q}(\sqrt{2}),\mathbb{Q}(\sqrt{3}),\mathbb{Q}(\sqrt{5}) \hookrightarrow \text{CauchyReal}$ & KCL Tellegen orthogonality, and 3D-IC foundry topology) |
 | **WeilJets** | [`FieldLean/WeilJets/`](FieldLean/WeilJets/) | `CommRingCore` / `GF5` base-change lifts and second-order Weil jet (`k[ε]/(ε³)`) autodiff prolongations and topological crossings |
 
 ## Verification & Scope Boundary
 
-- **Kernel-Checked Proofs ([`FieldLean/`](FieldLean/)):** Verified by stock Lean 4.15.0 (`trustLevel := 0`, `-DwarningAsError=true`) with `0` axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`), enforced by [`DiscoveryCli.lean`](FieldLean/Audit/DiscoveryCli.lean) Pass 5 and the 11-gate static verifier [`verify_bottom_up_zero_postulation.py`](verification/scripts/verify_bottom_up_zero_postulation.py).
-- **Companion Suites ([`verification/`](verification/), [`web/`](web/)):** Python 22-axiom discrete-gradient MNA reference simulator & `30` `pytest` suites (`531` tests in [`verification/simulator/`](verification/simulator/)), `ngspice-39` COTS netlists ([`verification/spice/`](verification/spice/)), and `12` interactive HTML5 labs ([`web/`](web/)) serve as empirical cross-checks, not formally verified executables.
+- **Kernel-Checked Proofs ([`FieldLean/`](FieldLean/)):** Verified by stock Lean 4.15.0 (`trustLevel := 0`, `-DwarningAsError=true`) with `0` axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`), enforced by [`DiscoveryCli.lean`](FieldLean/Audit/DiscoveryCli.lean) (`15`-gate Pass 5) and the `12`-gate static verifier [`verify_bottom_up_zero_postulation.py`](verification/scripts/verify_bottom_up_zero_postulation.py).
+- **Companion Suites ([`verification/`](verification/), [`web/`](web/)):** Python 22-axiom discrete-gradient MNA reference simulator & `30` `pytest` suites (`533` tests in [`verification/simulator/`](verification/simulator/)), `ngspice-39` COTS netlists ([`verification/spice/`](verification/spice/)), and `12` interactive HTML5 labs ([`web/`](web/)) serve as empirical cross-checks, not formally verified executables.
 - **Documentation & Preprints:** Full theorem index in [`docs/THEOREM_INDEX.md`](docs/THEOREM_INDEX.md), LaTeX sources in [`papers/MANIFEST.md`](papers/MANIFEST.md), roadmap in [`docs/ROADMAP.md`](docs/ROADMAP.md), and release history in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Authorship, Citation & License

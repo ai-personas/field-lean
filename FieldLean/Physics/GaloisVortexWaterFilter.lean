@@ -23,20 +23,7 @@ local instance m179_locInst_1 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1
 local instance m179_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-def m179_gf5Mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0
-  | _, .z0 => .z0
-  | .z1, y => y
-  | x, .z1 => x
-  | .z2, .z2 => .z4
-  | .z2, .z3 => .z1
-  | .z2, .z4 => .z3
-  | .z3, .z2 => .z1
-  | .z3, .z3 => .z4
-  | .z3, .z4 => .z2
-  | .z4, .z2 => .z3
-  | .z4, .z3 => .z2
-  | .z4, .z4 => .z1
+abbrev m179_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
 /-- Balanced signed integer transformer-tap lift `τ : GF5 → F` (`{0, +1, +2, -2, -1}`). -/
 def m179_gf5BalancedTap {F : Type u} [OrderedField F] : GF5 → F
@@ -95,10 +82,6 @@ theorem m179_f3_no_galois_chiral_pumping_nogo
   intro x y
   rw [mul_neg, neg_mul, sub_eq_add_neg, neg_neg, neg_add_cancel]
 
-private theorem p179_two_mul_two {F : Type u} [OrderedField F] : (2 : F) * 2 = 4 := by
-  change (1 + 1) * 2 = (1 + 1) + (1 + 1)
-  rw [add_mul, one_mul]
-  rfl
 
 private theorem p179_norm_ten {F : Type u} [OrderedField F] :
     ((((0 : F) + 1) + 4) + 4) + 1 = 10 := by
@@ -140,12 +123,12 @@ theorem m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy
   have h_normC : m179_gf5Dot (m179_modeC (F := F)) (m179_modeC (F := F)) = 10 := by
     show (((((0 : F) * 0 + 1 * 1) + 2 * 2) + (-(2 : F)) * (-(2 : F))) +
           (-(1 : F)) * (-(1 : F))) = 10
-    rw [mul_zero, one_mul, neg_mul_neg, neg_mul_neg, one_mul, p179_two_mul_two]
+    rw [mul_zero, one_mul, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
     exact p179_norm_ten
   have h_normS : m179_gf5Dot (m179_modeS (F := F)) (m179_modeS (F := F)) = 10 := by
     show (((((0 : F) * 0 + (-(2 : F)) * (-(2 : F))) + 1 * 1) + (-(1 : F)) * (-(1 : F))) +
           2 * 2) = 10
-    rw [mul_zero, neg_mul_neg, neg_mul_neg, one_mul, p179_two_mul_two, zero_add]
+    rw [mul_zero, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, zero_add]
     show (((4 : F) + 1) + 1) + 4 = (4 + 4) + (1 + 1)
     rw [add_assoc (4 : F) 1 1, add_assoc (4 : F) (1 + 1) 4,
         add_comm (1 + 1 : F) 4, ← add_assoc (4 : F) 4 (1 + 1)]
@@ -161,10 +144,10 @@ theorem m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy
         rw [add_mul, mul_add, mul_add]
       _ = ((u * u) * (c * c) + (w * w) * (s * s)) +
           ((u * w) * (c * s) + (u * w) * (c * s)) := by
-        rw [mul_mul_mul_comm_ord u c u c,
-            mul_mul_mul_comm_ord w s w s,
+        rw [_root_.AxiomaticCircuits.mul_mul_mul_comm u c u c,
+            _root_.AxiomaticCircuits.mul_mul_mul_comm w s w s,
             mul_comm (w * s) (u * c),
-            mul_mul_mul_comm_ord u c w s,
+            _root_.AxiomaticCircuits.mul_mul_mul_comm u c w s,
             add_comm ((u * w) * (c * s)) ((w * w) * (s * s)),
             add_add_add_comm ((u * u) * (c * c)) ((u * w) * (c * s))
                              ((w * w) * (s * s)) ((u * w) * (c * s))]
@@ -270,13 +253,13 @@ theorem m179_gf5_bilateral_vortex_sump_and_clean_core {F : Type u} [OrderedField
     rw [h_pair10, add_assoc (10 : F) (4 + 1) (4 + 1), h_pair10]
     rfl
   have h_t1 : (1 : F) * 1 - (-(2 : F)) * 2 = 4 + 1 := by
-    rw [one_mul, neg_mul, p179_two_mul_two, sub_eq_add_neg, neg_neg, add_comm]
+    rw [one_mul, neg_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, sub_eq_add_neg, neg_neg, add_comm]
   have h_t2 : (-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1 = 4 + 1 := by
-    rw [neg_mul_neg, p179_two_mul_two, neg_mul, one_mul, sub_eq_add_neg, neg_neg]
+    rw [neg_mul_neg, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, neg_mul, one_mul, sub_eq_add_neg, neg_neg]
   have h_t3 : (-(1 : F)) * (-(1 : F)) - 2 * (-(2 : F)) = 4 + 1 := by
-    rw [neg_mul_neg, one_mul, mul_neg, p179_two_mul_two, sub_eq_add_neg, neg_neg, add_comm]
+    rw [neg_mul_neg, one_mul, mul_neg, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, sub_eq_add_neg, neg_neg, add_comm]
   have h_t4 : (2 : F) * 2 - 1 * (-(1 : F)) = 4 + 1 := by
-    rw [p179_two_mul_two, one_mul, sub_eq_add_neg, neg_neg]
+    rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, one_mul, sub_eq_add_neg, neg_neg]
   have h_w12 : m179_chiralWronskian (F := F) .z1 .z2 = 20 := by
     unfold m179_chiralWronskian
     change ((((1 : F) * 1 - (-(2 : F)) * 2) + ((-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1)) +
@@ -402,8 +385,8 @@ theorem quad5_constant_power_envelope
       _ = c * u * (c * u) + s * w * (s * w) + (s * u * (s * u) + c * w * (c * w)) := by
             rw [h_cancel, add_zero]
       _ = (c * c) * (u * u) + (s * s) * (w * w) + ((s * s) * (u * u) + (c * c) * (w * w)) := by
-            rw [mul_mul_mul_comm_ord c u c u, mul_mul_mul_comm_ord s w s w,
-                mul_mul_mul_comm_ord s u s u, mul_mul_mul_comm_ord c w c w]
+            rw [_root_.AxiomaticCircuits.mul_mul_mul_comm c u c u, _root_.AxiomaticCircuits.mul_mul_mul_comm s w s w,
+                _root_.AxiomaticCircuits.mul_mul_mul_comm s u s u, _root_.AxiomaticCircuits.mul_mul_mul_comm c w c w]
       _ = ((c * c) * (u * u) + (s * s) * (u * u)) + ((c * c) * (w * w) + (s * s) * (w * w)) := by
             rw [add_assoc ((c * c) * (u * u)), ← add_assoc ((s * s) * (w * w)),
                 add_comm ((s * s) * (w * w)) ((s * s) * (u * u)),

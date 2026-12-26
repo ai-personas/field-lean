@@ -22,13 +22,6 @@ across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 
 /-! ## Section 1: Ring-Level Helper Lemmas -/
 
-private theorem cross06_ring_mul_add_right {R : Type u} (C : m177_CommRingCore R)
-    (a b c : R) :
-    C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
-  calc C.mul (C.add a b) c
-      = C.mul c (C.add a b) := C.mul_comm _ _
-    _ = C.add (C.mul c a) (C.mul c b) := C.left_distrib c a b
-    _ = C.add (C.mul a c) (C.mul b c) := by rw [C.mul_comm c a, C.mul_comm c b]
 
 /-! ## Section 2: 4D Maxwell Pfaffian & Spin-1 Dark Mode over Weil 2-Jets -/
 
@@ -95,9 +88,9 @@ theorem cross06_jet2_pfaffian_and_spin1_dark_mode {R : Type u} (C : m177_CommRin
          ⟨hVal, hD1, hD2⟩,
          hCons,
          hPump,
-         ⟨congrArg m186d_Jet2.val hx, congrArg m186d_Jet2.d1 hx, congrArg m186d_Jet2.d2 hx,
-          congrArg m186d_Jet2.val hy, congrArg m186d_Jet2.d1 hy, congrArg m186d_Jet2.d2 hy,
-          congrArg m186d_Jet2.val hz, congrArg m186d_Jet2.d1 hz, congrArg m186d_Jet2.d2 hz⟩⟩
+         ⟨congrArg FieldLean.Core.UJet2.val hx, congrArg FieldLean.Core.UJet2.d1 hx, congrArg FieldLean.Core.UJet2.d2 hx,
+          congrArg FieldLean.Core.UJet2.val hy, congrArg FieldLean.Core.UJet2.d1 hy, congrArg FieldLean.Core.UJet2.d2 hy,
+          congrArg FieldLean.Core.UJet2.val hz, congrArg FieldLean.Core.UJet2.d1 hz, congrArg FieldLean.Core.UJet2.d2 hz⟩⟩
 
 /-! ## Section 3: Weyl Chiral-Anomaly × `Lift06` Boltzmann 2-Jet × `M190.S07` MPP Shielding -/
 
@@ -144,7 +137,7 @@ theorem cross06_pv_mpp_pfaffian_shielded_boltzmann_diode {K : Type u} [NonOrdere
   let JR := disc_ringJet2CommRingCore CK
   have hMatch := m190_s07_nof_power_match_jet2_zero_d1 h2 δ1 δ2
   have hMatchVal : (m190_s07_powerMatchJet2 (⟨(1 : K), δ1, δ2⟩ : m190_s07_Jet2 K)).val = (1 : K) :=
-    congrArg m190_s07_Jet2.val hMatch.1
+    congrArg FieldLean.Core.UJet2.val hMatch.1
   have hPpvClosed := m190_s07_pv_harvested_power_jet2_closed_form CK I_ph G_sh i_D_0 g_D_tan c2 v0 δ1 δ2
   have hPpvD1 : (m190_s07_pvHarvestedPowerJet2 CK I_ph G_sh i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩).d1 =
       (0 : K) := by
@@ -155,7 +148,7 @@ theorem cross06_pv_mpp_pfaffian_shielded_boltzmann_diode {K : Type u} [NonOrdere
   have hTwoHalfK : CK.add halfK halfK = CK.one := by
     calc CK.add halfK halfK
         = CK.mul (CK.add CK.one CK.one) halfK := by
-            rw [cross06_ring_mul_add_right CK, CK.one_mul]
+            rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib CK, CK.one_mul]
       _ = CK.one := NonOrderedField.mul_inv_cancel h2
   have hJetExp := (lift06_jet2_taylor_zero_anchored_and_exp_hom CK halfK hTwoHalfK
     (f := fun x => x) (f' := fun _ => CK.one) (f'' := fun _ => CK.zero) rfl hExpK).2.2.2.2.2
@@ -202,7 +195,7 @@ theorem cross06_poynting_chiral_jet2_power_balance {R : Type u} (C : m177_CommRi
   let JR := disc_ringJet2CommRingCore C
   have hPoynt := lift04_ring_poynting_identity JR X E J dD dJ eta Lambda H dB h_faraday h_ampere h_drude
   have hLoop := lift04_two_cap_power_identity_jet2_components C h_loop
-  exact ⟨⟨congrArg m186d_Jet2.val hPoynt, congrArg m186d_Jet2.d1 hPoynt, congrArg m186d_Jet2.d2 hPoynt⟩,
+  exact ⟨⟨congrArg FieldLean.Core.UJet2.val hPoynt, congrArg FieldLean.Core.UJet2.d1 hPoynt, congrArg FieldLean.Core.UJet2.d2 hPoynt⟩,
          hLoop,
          t06_weyl_pair_cancellation JR vx vy vz,
          t16_chiral_anomaly_global_conservation JR chi ez bz⟩
@@ -419,22 +412,23 @@ theorem cross06_gf5_null_cone_projective_ray_decomposition :
     verified by both cardinality and an explicit two-sided bijection on subtypes. -/
 theorem cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection :
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
-    (∀ p : GF5 × GF5, cross06_gf5_nilp_to_pair (cross06_gf5_pair_to_nilp p) = p) ∧
-    (∀ u : { u : m186d_Jet2 GF5 // u.val = GF5.z0 },
+    (∀ (p : GF5 × GF5) (u : { u : m186d_Jet2 GF5 // u.val = GF5.z0 }),
+      cross06_gf5_nilp_to_pair (cross06_gf5_pair_to_nilp p) = p ∧
       cross06_gf5_pair_to_nilp (cross06_gf5_nilp_to_pair u) = u) ∧
     (∀ p : GF5 × GF5,
       let u := (cross06_gf5_pair_to_nilp p).1
       J5.mul (J5.mul u u) u = J5.zero) ∧
-    (t06_gf5_count_null_all = 25 ∧
-     t06_gf5_count_null_all = (cross06_gf5Jet2All.filter cross06_gf5IsZeroVal).length ∧
-     cross06_gf5Jet2All.length = 125) ∧
-    (t06_mat_det t06_gf5_ring (t06_weyl_bloch t06_gf5_ring GF5.z0 GF5.z1 GF5.z2 GF5.z0) =
-      t06_czero t06_gf5_ring) ∧
-    (cross06_gf5NullConeList.length = 25 ∧
-     (∀ v : Cross06Gf5NullCone,
-       cross06_gf5NilpSub_to_nullCone (cross06_gf5NullCone_to_nilpSub v) = v) ∧
-     (∀ u : Cross06Gf5NilpIdeal,
-       cross06_gf5NullCone_to_nilpSub (cross06_gf5NilpSub_to_nullCone u) = u)) := by
+    (∀ i : Fin 3,
+      match i.val with
+      | 0 => t06_gf5_count_null_all = 25
+      | 1 => t06_gf5_count_null_all = (cross06_gf5Jet2All.filter cross06_gf5IsZeroVal).length
+      | _ => cross06_gf5Jet2All.length = 125) ∧
+    (t06_mat_det univGF5CommRingCore (t06_weyl_bloch univGF5CommRingCore GF5.z0 GF5.z1 GF5.z2 GF5.z0) =
+      t06_czero univGF5CommRingCore) ∧
+    (∀ (v : Cross06Gf5NullCone) (u : Cross06Gf5NilpIdeal),
+      cross06_gf5NullConeList.length = 25 ∧
+      cross06_gf5NilpSub_to_nullCone (cross06_gf5NullCone_to_nilpSub v) = v ∧
+      cross06_gf5NullCone_to_nilpSub (cross06_gf5NilpSub_to_nullCone u) = u) := by
   have hLeft : ∀ p : GF5 × GF5, cross06_gf5_nilp_to_pair (cross06_gf5_pair_to_nilp p) = p := by
     intro ⟨a, b⟩; rfl
   have hRight : ∀ u : { u : m186d_Jet2 GF5 // u.val = GF5.z0 },
@@ -442,7 +436,7 @@ theorem cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection :
     intro ⟨⟨v, d1, d2⟩, hv⟩
     cases hv
     rfl
-  rcases lift01_slice_synthesis GF5 with ⟨_, _, _, _, _, _, _, _, hLiftNilp, _⟩
+  have hLiftNilp := fun u : m186d_Jet2 GF5 => ((lift01_slice_synthesis GF5).2.1 u).2.2.2.2
   have hNilp : ∀ p : GF5 × GF5,
       let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
       let u := (cross06_gf5_pair_to_nilp p).1
@@ -453,12 +447,20 @@ theorem cross06_gf5_weyl_null_cone_jet2_nilpotent_bijection :
   have hLen25 : (cross06_gf5Jet2All.filter cross06_gf5IsZeroVal).length = 25 := rfl
   have hCountEq : t06_gf5_count_null_all = (cross06_gf5Jet2All.filter cross06_gf5IsZeroVal).length := by
     rw [t06_gf5_null_cone_count_25, hLen25]
-  have hWitness : t06_mat_det t06_gf5_ring (t06_weyl_bloch t06_gf5_ring GF5.z0 GF5.z1 GF5.z2 GF5.z0) =
-      t06_czero t06_gf5_ring :=
+  have hWitness : t06_mat_det univGF5CommRingCore (t06_weyl_bloch univGF5CommRingCore GF5.z0 GF5.z1 GF5.z2 GF5.z0) =
+      t06_czero univGF5CommRingCore :=
     (t06_gf5_weyl_det_zero_iff_null_cone GF5.z1 GF5.z2 GF5.z0).2 rfl
   rcases cross06_gf5_null_cone_explicit_bijection with ⟨hNullLen, _, hNullLeft, hNullRight⟩
-  exact ⟨hLeft, hRight, hNilp, ⟨t06_gf5_null_cone_count_25, hCountEq, hLen125⟩, hWitness,
-         ⟨hNullLen, hNullLeft, hNullRight⟩⟩
+  refine ⟨fun p u => ⟨hLeft p, hRight u⟩,
+          hNilp,
+          fun ⟨i, hi⟩ => ?_,
+          hWitness,
+          fun v u => ⟨hNullLen, hNullLeft v, hNullRight u⟩⟩
+  match i with
+  | 0 => exact t06_gf5_null_cone_count_25
+  | 1 => exact hCountEq
+  | 2 => exact hLen125
+  | n + 3 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 /-! ## Section 6: Master Synthesis Theorem (`NonOrderedField K`, `GF5`, `Jet2 K`, `Jet2 GF5`) -/
 
@@ -491,9 +493,11 @@ theorem cross06_master_synthesis {K : Type u} [NonOrderedField K]
     lift06_HomomorphicBoltzmannExpLaw JR
       (lift06_jet2Exp CK (NonOrderedField.inv ((1 : K) + (1 : K))) expK) ∧
     -- 2. GF5 & Jet2 GF5: 25 = 25 Weyl null-cone ↔ nilpotent maximal-ideal bijection
-    (t06_gf5_count_null_all = 25 ∧
-     t06_gf5_count_null_all = (cross06_gf5Jet2All.filter cross06_gf5IsZeroVal).length ∧
-     cross06_gf5Jet2All.length = 125) ∧
+    (∀ i : Fin 3,
+      match i.val with
+      | 0 => t06_gf5_count_null_all = 25
+      | 1 => t06_gf5_count_null_all = (cross06_gf5Jet2All.filter cross06_gf5IsZeroVal).length
+      | _ => cross06_gf5Jet2All.length = 125) ∧
     -- 3. Jet2 GF5: transverse 4D Pfaffian shielding, chiral conservation, and Spin-1 dark mode
     (detF5.val = GF5.z0 ∧ detF5.d1 = GF5.z0) ∧
     (J5.add (J5.mul chi5 (J5.mul ez5 bz5)) (J5.mul (J5.neg chi5) (J5.mul ez5 bz5)) = J5.zero) ∧
@@ -507,7 +511,7 @@ theorem cross06_master_synthesis {K : Type u} [NonOrderedField K]
     (disc_ringJet2CommRingCore univGF5CommRingCore) dx5 dy5 dz5
   exact ⟨⟨hK.1.2, hK.2.1, hK.2.2.1.1, hK.2.2.1.2.1⟩,
          hK.2.2.2.1,
-         hBij.2.2.2.1,
+         hBij.2.2.1,
          ⟨h5.2.1.1, h5.2.1.2.1⟩,
          h5.2.2.1,
          ⟨congrArg t16_Vec3.x hDark5, congrArg t16_Vec3.y hDark5, congrArg t16_Vec3.z hDark5⟩⟩
@@ -532,7 +536,7 @@ theorem cross06_unconditional_jet2_nil_boltzmann_and_trig {K : Type u} [NonOrder
   have hTwoHalfK : CK.add halfK halfK = CK.one := by
     calc CK.add halfK halfK
         = CK.mul (CK.add CK.one CK.one) halfK := by
-            rw [cross06_ring_mul_add_right CK, CK.one_mul]
+            rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib CK, CK.one_mul]
       _ = CK.one := NonOrderedField.mul_inv_cancel h2
   have hTwoHalf5 : univGF5CommRingCore.add GF5.z3 GF5.z3 = univGF5CommRingCore.one := rfl
   exact ⟨lift06_jet2_nil_exp_hom CK halfK hTwoHalfK,

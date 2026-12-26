@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hardened 11-Gate Bottom-Up Zero-Postulation, Continuum Congruence, Anti-Clone, Hardware-Spec & Physics-Soundness Integrity Verifier.
+Hardened 12-Gate Bottom-Up Zero-Postulation, Continuum Congruence, Anti-Clone, Hardware-Spec & Physics-Soundness Integrity Verifier.
 
 Gates:
   [Gate 1] 17-Rule Prohibited Tokens / Zero Custom Axioms / Isolated `#print axioms`
@@ -8,12 +8,13 @@ Gates:
   [Gate 3] Anti-Ledger & Tautology Guard (Unused Fields, Tautologies, Mixed `rfl`-Evasion Tuples, Rational Padding, Docstring Fraud)
   [Gate 4] Balanced-Parser Non-Degenerate Constructive Law Witnesses
   [Gate 5] Hardware, RV32I ISA, Forwarding Pipeline, EDA (Left-Edge/VCG, Per-Sink Elmore) & Target-Bound Spec Fidelity
-  [Gate 6] General Pairwise Prefix-Normalized Suite-Clone Detector & Redundant Carrier Tables
+  [Gate 6] General Pairwise Prefix-Normalized Suite-Clone Detector & Redundant Global `GF5` Tables/Shadowing
   [Gate 7] Continuum `CauchyReal` Setoid Congruences, `SetoidOrderedFieldHom` & Non-Linear FTC (`ftc_constructive_sq`)
   [Gate 8] Structure-Field Law-Smuggling Audit & Constructive Witness Enforcement
   [Gate 9] Dimensional Homogeneity & Non-Ordered Carrier Physics Gate
   [Gate 10] Anti-Hypothesis-Smuggling & IR Topology Preservation Gate
   [Gate 11] Private Ring-Clone & File-Size Ceiling Gate
+  [Gate 12] Universal Zero-Axiom Mathematical Core, Carrier Unification, Dynamic Special-Angle Bridges & Lookup-Table Gate
 """
 
 from __future__ import annotations
@@ -98,7 +99,17 @@ DEAD_IMPORT_MOD_RE = re.compile(
 )
 
 SUITE_BLOCK_RE = re.compile(r"section\s+(Suite_[A-Za-z0-9_]+)\b([\s\S]*?)end\s+\1\b")
-SUITE_PREFIX_NORM_RE = re.compile(r"\b(?:m\d+s\d+|b\d+s\d+|spec\d+s\d+|t\d+)_")
+SUITE_PREFIX_NORM_RE = re.compile(
+    r"\b(?:m\d+[a-z0-9_]*?|p\d+[a-z0-9_]*?|b\d+[a-z0-9_]*?|s\d+|t\d+|spec\d+[a-z0-9_]*?|lift\d+|cross\d+)_"
+)
+REDUNDANT_GF5_OP_DEF_RE = re.compile(
+    r"^[ \t]*(?:private\s+|protected\s+)?def\s+([A-Za-z_][A-Za-z0-9_']*gf5_?(?:add|sub|mul|neg|inv|Add|Sub|Mul|Neg|Inv|ring|Ring|field|Field)\b)",
+    re.MULTILINE,
+)
+SHADOWED_GF5_INSTANCE_RE = re.compile(
+    r"^[ \t]*(?:local\s+)?(?:private\s+)?(?:def|instance)\b[\s\S]{0,240}?:\s*(NonOrderedField\s+GF5|m177_CommRingCore\s+GF5)\s*(?::=|where\b)",
+    re.MULTILINE,
+)
 
 STRUCT_FIELD_START_RE = re.compile(r"^[ \t]{2,8}\(?([A-Za-z_][A-Za-z0-9_']*)\s*:", re.MULTILINE)
 ALGEBRAIC_STRUCT_RE = re.compile(
@@ -679,7 +690,7 @@ def check_clone_suites(stripped_by_rel: Dict[str, str]) -> List[str]:
                 ln for ln in norm_lines
                 if len(ln) >= 12 and not ln.startswith(("section ", "end ", "variable ", "open ", "set_option "))
             ]
-            if len(norm_lines) >= 120:
+            if len(norm_lines) >= 70:
                 suites.append((rel, sname, len(norm_lines), set(norm_lines)))
 
     for i in range(len(suites)):
@@ -694,14 +705,26 @@ def check_clone_suites(stripped_by_rel: Dict[str, str]) -> List[str]:
                     f"{ov * 100:.1f}% normalized line overlap (threshold {thresh * 100:.0f}%)"
                 )
 
-    for rel, pat, label in [
-        ("FieldLean/Synthesis/ThreeDicFoundryTopology.lean", r"def\s+b10s\d+_gf5(?:Add|Field|Ring)", "B10 suite-local GF5 re-definitions"),
-        ("FieldLean/Hardware/Specs/ThreeDicThueMorseCloakedSoc.lean", r"def\s+spec15s\d+_gf5_?[aA]dd", "Spec 15 slice-local GF5 re-definitions"),
-    ]:
-        s = stripped_by_rel.get(rel, "")
-        hits = re.findall(pat, s)
-        if len(hits) >= 2:
-            findings.append(f"{rel}: {len(hits)} redundant {label}: {hits[:5]}")
+    allowed_gf5_op_files = {
+        "FieldLean/Algebra/OrderedAndFiniteFields.lean",
+        "FieldLean/Algebra/HochschildAndMultiSystem.lean",
+        "FieldLean/Core/Functors/QuotientAndFiniteFields.lean",
+    }
+    for rel, s in sorted(stripped_by_rel.items()):
+        if rel not in allowed_gf5_op_files:
+            op_hits = [m.group(1) for m in REDUNDANT_GF5_OP_DEF_RE.finditer(s)]
+            if op_hits:
+                findings.append(
+                    f"{rel}: {len(op_hits)} redundant suite/module-local GF5 arithmetic/ring/field `def`s (use `GF5.*` or `univGF5CommRingCore`): {op_hits[:5]}"
+                )
+        for m in SHADOWED_GF5_INSTANCE_RE.finditer(s):
+            cls = " ".join(m.group(1).split())
+            if cls == "NonOrderedField GF5" and rel != "FieldLean/Algebra/OrderedAndFiniteFields.lean":
+                ln = s.count("\n", 0, m.start()) + 1
+                findings.append(f"{rel}:{ln}: forbidden shadowing `NonOrderedField GF5` instance/def outside OrderedAndFiniteFields.lean")
+            elif cls == "m177_CommRingCore GF5" and rel != "FieldLean/Algebra/HochschildAndMultiSystem.lean":
+                ln = s.count("\n", 0, m.start()) + 1
+                findings.append(f"{rel}:{ln}: forbidden duplicate `m177_CommRingCore GF5` def outside HochschildAndMultiSystem.lean (use `univGF5CommRingCore`)")
     return findings
 
 
@@ -1152,6 +1175,197 @@ def check_private_ring_clones_and_file_size(
     return findings
 
 
+UNIVERSAL_CORE_REQUIRED_FILES: Tuple[str, ...] = (
+    "FieldLean/Core/Meta/SetoidSIP.lean",
+    "FieldLean/Core/Meta/CategoriesAndDuality.lean",
+    "FieldLean/Core/Meta/TransferCalculus.lean",
+    "FieldLean/Core/Theories/Lattice.lean",
+    "FieldLean/Core/Functors/GrothendieckAndLocalization.lean",
+    "FieldLean/Core/Functors/QuotientAndFiniteFields.lean",
+    "FieldLean/Core/Functors/CayleyDicksonAndJets.lean",
+    "FieldLean/Core/Functors/TropicalAndPadic.lean",
+    "FieldLean/Core/Normalizers.lean",
+    "FieldLean/Core/DiracSheafTheory.lean",
+    "FieldLean/Synthesis/UniversalCoreBridge.lean",
+)
+
+FORBIDDEN_DUPLICATE_CARRIER_STRUCT_RE = re.compile(
+    r"(?:^|_)(?:Jet2|Jet3|Quat|Quat8|Oct|ComplexPhasor|DualNum|s10_Dual|Scatter2Port|RgScatter2Port|Scattering2Port|ZPair|m168_SInt)$"
+)
+FORBIDDEN_CARRIER_EXT_THM_RE = re.compile(
+    r"(?:^|_|\.)(?:jet2|Jet2|TrigJet2|quat|Quat|oct|Oct|scatter2Port|Scatter2Port|rgScatter|RgScatter)_?[eE]xt$"
+)
+SPECIAL_ANGLE_OR_PHI_CONST_RE = re.compile(
+    r"^(?:(?:m|p|b|s|t|spec|lift|cross|ct)\d*[a-z0-9_]*?_)?((?:cos|sin|tan)\d+|goldenPhi)$"
+)
+NUMERIC_LOOKUP_BRANCH_RE = re.compile(
+    r"\|\s*\d+\s*=>\s*(?:\(\s*)?-?\d+(?:\s*/\s*\d+)?\b"
+)
+ORPHANED_DOCSTRING_RE = re.compile(
+    r"/--(?![-=])(?:(?!-/)[\s\S])*?-/\s*(?:/--(?![-=])|--\s*END\b|\bend\b|\bsection\b|\bnamespace\b|/-!|\Z)"
+)
+
+
+def check_universal_core_carrier_unification(
+    stripped_by_rel: Dict[str, str],
+    decl_records: List[Tuple[str, str, str, int, str, str, str]],
+    raw_by_rel: Optional[Dict[str, str]] = None,
+) -> List[str]:
+    """Gate 12: Enforce Universal Zero-Axiom Mathematical Core (`FieldLean/Core/` + `UniversalCoreBridge.lean`)
+    presence, `0 simp` compliance across the Universal Core, `0` ad-hoc `*Jet2`/`*Jet3`/`*Quat*`/`*Oct`/`*ComplexPhasor`/
+    `*DualNum`/`*Scatter2Port`/`*ZPair` `structure`/`inductive` carrier clones outside `FieldLean/Core/`,
+    constructive power-series special-angle trigonometry + continuum `CauchyReal` physical law witnesses,
+    full Universal Core connectivity across all `Synthesis/*.lean` & `Hardware/Specs/*IrBase.lean` bridges,
+    and root/audit wiring in `All.lean` & `AxiomAudit.lean`."""
+    findings: List[str] = []
+
+    for req_rel in UNIVERSAL_CORE_REQUIRED_FILES:
+        s = stripped_by_rel.get(req_rel)
+        if not s:
+            findings.append(f"{req_rel}: missing required Universal Core module")
+            continue
+        for m in EXEC_SIMP_RE.finditer(s):
+            ln = s.count("\n", 0, m.start()) + 1
+            findings.append(f"{req_rel}:{ln}: executable `simp` tactic forbidden in Universal Core")
+
+    for rel, kind, name, ln, _sig, _ret, _body in decl_records:
+        if rel.startswith("FieldLean/Core/"):
+            continue
+        if kind in ("structure", "inductive"):
+            short = name.split(".")[-1]
+            if FORBIDDEN_DUPLICATE_CARRIER_STRUCT_RE.search(short):
+                findings.append(
+                    f"{rel}:{ln}: ad-hoc `{kind} {name}` duplicates canonical `FieldLean.Core` carrier (use `abbrev` onto `FieldLean.Core`)"
+                )
+        elif kind in ("theorem", "lemma"):
+            if FORBIDDEN_CARRIER_EXT_THM_RE.search(name):
+                findings.append(
+                    f"{rel}:{ln}: ad-hoc carrier extensionality `{kind} {name}` duplicates `FieldLean.Core` `.ext` theorem"
+                )
+        elif kind == "def" and not rel.startswith("FieldLean/Hardware/") and not rel.startswith("FieldLean/Audit/"):
+            lookup_branches = NUMERIC_LOOKUP_BRANCH_RE.findall(_body)
+            if len(lookup_branches) >= 6:
+                findings.append(
+                    f"{rel}:{ln}: `{kind} {name}` has {len(lookup_branches)} hardcoded numeric literal lookup branches outside `FieldLean/Hardware/`"
+                )
+
+    for rel, s in sorted(stripped_by_rel.items()):
+        if rel.startswith("FieldLean/Synthesis/") or (
+            rel.startswith("FieldLean/Hardware/Specs/") and rel.endswith("IrBase.lean")
+        ):
+            if "import FieldLean.Core." not in s and "import FieldLean.Synthesis.UniversalCoreBridge" not in s:
+                findings.append(f"{rel}: disconnected from Universal Core (`FieldLean.Core` / `UniversalCoreBridge`)")
+
+    ce_s = stripped_by_rel.get("FieldLean/Synthesis/ContinuumEquivalence.lean", "")
+    ub_s = stripped_by_rel.get("FieldLean/Synthesis/UniversalCoreBridge.lean", "")
+    tp_s = stripped_by_rel.get("FieldLean/Analysis/TrigonometryPi.lean", "")
+    if "FieldLean/Synthesis/ContinuumEquivalence.lean" in stripped_by_rel:
+        bridge_corpus = "\n".join((ce_s, tp_s, ub_s))
+        bridge_thm_chunks = re.findall(
+            r"\b(?:theorem|lemma)\s+[A-Za-z_][A-Za-z0-9_.']*[\s\S]*?:=",
+            bridge_corpus,
+        )
+        for rel, kind, name, ln, sig, ret, _body in decl_records:
+            if kind in ("def", "abbrev"):
+                short = name.split(".")[-1]
+                if SPECIAL_ANGLE_OR_PHI_CONST_RE.match(short):
+                    after_name = sig.split(name, 1)[-1]
+                    if "(" not in after_name and ret.strip() not in ("Nat", "String", "Bool", "Char"):
+                        bridged = any(
+                            re.search(rf"\b{re.escape(short)}\b", chk)
+                            and ("≈ᵣ" in chk or "realEquiv" in chk)
+                            and ("realCos" in chk or "realSin" in chk or "realSqrt" in chk)
+                            for chk in bridge_thm_chunks
+                        )
+                        if not bridged:
+                            findings.append(
+                                f"{rel}:{ln}: 0-ary special-angle/radical constant `{name}` lacks a `≈ᵣ` continuum `realCos`/`realSin`/`realSqrt` bridge theorem"
+                            )
+
+    if raw_by_rel:
+        for rel, raw in sorted(raw_by_rel.items()):
+            for m in ORPHANED_DOCSTRING_RE.finditer(raw):
+                ln = raw.count("\n", 0, m.start()) + 1
+                findings.append(f"{rel}:{ln}: orphaned `/-- ... -/` declaration doc-comment without target declaration")
+    for req_rel, src_text, req_syms in (
+        (
+            "FieldLean/Analysis/TrigonometryPi.lean",
+            tp_s,
+            ("realCos_halfPi_zero", "realSin_halfPi_one"),
+        ),
+        (
+            "FieldLean/Synthesis/ContinuumEquivalence.lean",
+            ce_s,
+            (
+                "realCos_pi_div_four",
+                "realSin_pi_div_six",
+                "realCos_pi_div_five",
+                "quadExtRat2_cos45_eq_realCos_pi_div_four",
+                "quadExtRat3_cos30_eq_realCos_pi_div_six",
+                "quadExtRat5_cos72_eq_realCos_two_pi_div_five",
+                "quadExtRat5_half_goldenPhi_eq_realCos_pi_div_five",
+                "uRealBrillouinTanhLaw_witness",
+                "uRealCosSinAdditionLaw_witness",
+            ),
+        ),
+        (
+            "FieldLean/Synthesis/UniversalCoreBridge.lean",
+            ub_s,
+            (
+                "uQuadExtRatToCauchyRealOrderedFieldHom",
+                "uRealConvexBoltzmannExpLaw_witness",
+                "uRealIntercalationGibbsLaw_witness",
+                "uRealBertottiExcessLaw_witness",
+            ),
+        ),
+    ):
+        if req_rel not in stripped_by_rel:
+            continue
+        for sym in req_syms:
+            if sym not in src_text:
+                findings.append(f"{req_rel}: missing required zero-axiom constructive bridge/witness `{sym}`")
+
+    all_s = stripped_by_rel.get("FieldLean/All.lean", "")
+    if all_s:
+        for req_tok in (
+            "import FieldLean.Core.DiracSheafTheory",
+            "import FieldLean.Synthesis.UniversalCoreBridge",
+            "field_lean_universal_zero_axiom_math_core_synthesis",
+            "b11_universal_core_kirchhoff_weiljet_and_foundry",
+            "b11_universal_core_special_angle_trig_and_mna_ode",
+            "b11_universal_core_continuum_physical_laws",
+            "uQuadExtRatToCauchyRealOrderedFieldHom",
+        ):
+            if req_tok not in all_s:
+                findings.append(f"FieldLean/All.lean: missing Universal Core root wiring `{req_tok}`")
+
+    audit_s = stripped_by_rel.get("FieldLean/Audit/AxiomAudit.lean", "")
+    if audit_s:
+        for req_ax in (
+            "FieldLean.Core.transport_forall_iff",
+            "FieldLean.Core.uCommRingNorm_decide",
+            "FieldLean.Core.uDirac_base_change_preserves_kcl_and_power",
+            "AxiomaticCircuits.uDyadicRealIsoCauchyReal",
+            "AxiomaticCircuits.uMaslovAdd_dequantization_sandwich",
+            "AxiomaticCircuits.realCos_pi_div_four",
+            "AxiomaticCircuits.realSin_pi_div_six",
+            "AxiomaticCircuits.realCos_pi_div_five",
+            "AxiomaticCircuits.uQuadExtRatToCauchyRealOrderedFieldHom",
+            "AxiomaticCircuits.uRealConvexBoltzmannExpLaw_witness",
+            "AxiomaticCircuits.uRealBrillouinTanhLaw_witness",
+            "AxiomaticCircuits.uRealCosSinAdditionLaw_witness",
+            "AxiomaticCircuits.uRealIntercalationGibbsLaw_witness",
+            "AxiomaticCircuits.uRealBertottiExcessLaw_witness",
+            "AxiomaticCircuits.b11_universal_core_kirchhoff_weiljet_and_foundry",
+            "AxiomaticCircuits.b11_universal_core_special_angle_trig_and_mna_ode",
+            "AxiomaticCircuits.b11_universal_core_continuum_physical_laws",
+        ):
+            if req_ax not in audit_s:
+                findings.append(f"FieldLean/Audit/AxiomAudit.lean: missing `#print axioms {req_ax}`")
+
+    return findings
+
+
 def module_to_rel_path(mod: str) -> str:
     return mod.replace(".", "/") + ".lean"
 
@@ -1380,8 +1594,9 @@ def main() -> int:
     gate10_smuggle_ir = check_hypothesis_smuggling_and_ir_topology(stripped_by_rel, decl_records)
     added_lean_files = _detect_added_lean_files(root, args.base_ref)
     gate11_ring_size = check_private_ring_clones_and_file_size(raw_by_rel, stripped_by_rel, added_lean_files)
+    gate12_univ_core = check_universal_core_carrier_unification(stripped_by_rel, decl_records, raw_by_rel)
 
-    print(f"=== FieldLean Hardened 11-Gate Verification ({len(lean_files)} .lean files) ===")
+    print(f"=== FieldLean Hardened 12-Gate Verification ({len(lean_files)} .lean files) ===")
     print(f"[Gate 1] Prohibited tokens / stray #print axioms: {len(gate1_errors)}")
     for e in gate1_errors[:15]:
         print(f"  - {e}")
@@ -1453,6 +1668,10 @@ def main() -> int:
     for g11 in gate11_ring_size[:15]:
         print(f"  - {g11}")
 
+    print(f"[Gate 12] Universal Zero-Axiom Mathematical Core & Carrier Unification errors: {len(gate12_univ_core)}")
+    for g12 in gate12_univ_core[:15]:
+        print(f"  - {g12}")
+
     hard_errors = (
         len(gate1_errors)
         + len(missing_witnesses)
@@ -1463,6 +1682,7 @@ def main() -> int:
         + len(gate9_dim_carrier)
         + len(gate10_smuggle_ir)
         + len(gate11_ring_size)
+        + len(gate12_univ_core)
     )
     semantic_errors = (
         len(isolated)
@@ -1482,6 +1702,7 @@ def main() -> int:
         + len(gate9_dim_carrier)
         + len(gate10_smuggle_ir)
         + len(gate11_ring_size)
+        + len(gate12_univ_core)
     )
 
     print(

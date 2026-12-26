@@ -23,47 +23,11 @@ across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 
 /-! ## 1. Ring & Weil 2-Jet Helpers -/
 
-private theorem cross08_add_neg_rev {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
-  rw [C.add_assoc a b, ← C.add_assoc b (C.neg a), C.add_comm b (C.neg a),
-      C.add_assoc (C.neg a) b, C.add_neg_cancel, C.add_zero, C.add_neg_cancel]
 
-private theorem cross08_t19_vec_ext {R : Type u} {u v : t19_Vec2 R}
-    (h0 : u.x0 = v.x0) (h1 : u.x1 = v.x1) : u = v := by
-  cases u; cases v; dsimp only at h0 h1; rw [h0, h1]
 
-private theorem cross08_t19_vec_eq_of_sub_zero {R : Type u} (c : m177_CommRingCore R)
-    {u v : t19_Vec2 R} (h : t19_Vec2.sub c u v = t19_Vec2.zero c) : u = v := by
-  have hsub : ∀ a b : R, c.sub a b = c.zero → a = b := by
-    intro a b hab
-    rw [c.sub_def] at hab
-    have h2 := congrArg (fun z => c.add z b) hab
-    dsimp only at h2
-    rw [c.add_assoc, c.neg_add_cancel, c.add_zero, c.zero_add] at h2
-    exact h2
-  exact cross08_t19_vec_ext
-    (hsub u.x0 v.x0 (congrArg t19_Vec2.x0 h))
-    (hsub u.x1 v.x1 (congrArg t19_Vec2.x1 h))
 
-private theorem cross08_t19_gf5_J_rot_fixed_zero (v : t19_Vec2 GF5)
-    (h : t19_Mat2.apply univGF5CommRingCore t19_J_rot_GF5 v = v) :
-    v = t19_Vec2.zero univGF5CommRingCore := by
-  cases v with
-  | mk x0 x1 =>
-    cases x0 <;> cases x1 <;> first | rfl | (exact nomatch h)
 
-private theorem cross08_t19_gf5_U_shear_fixed_iff (v : t19_Vec2 GF5) :
-    t19_Mat2.apply univGF5CommRingCore t19_U_shear_GF5 v = v ↔ v.x1 = .z0 := by
-  constructor
-  · intro h
-    cases v with
-    | mk x0 x1 =>
-      cases x0 <;> cases x1 <;> first | rfl | (exact nomatch h)
-  · intro hx1
-    cases v with
-    | mk x0 x1 =>
-      cases hx1
-      cases x0 <;> rfl
+
 
 /-- Embeds a scalar `GF5` 2×2 matrix as a constant Weil 2-jet matrix (zero `ε, ε²` parts)
     plus arbitrary first-order (`Δ₁`) and second-order (`Δ₂`) tolerance matrices. -/
@@ -142,14 +106,14 @@ theorem cross08_weil_2jet_sheaf_tellegen_laplacian_and_bianchi {R : Type u}
   have hLap := t09_sheaf_laplacian_self_adjoint JR F2 x y
   have hBi := t19_3d_cube_bianchi_of_frustrated_delta0 JR F3 ρ xc
     h_ex00 h_ex10 h_ex01 h_ex11 h_ey00 h_ey10 h_ey01 h_ey11 h_ez00 h_ez10 h_ez01 h_ez11
-  refine ⟨⟨congrArg m186d_Jet2.val hTel, congrArg m186d_Jet2.d1 hTel, congrArg m186d_Jet2.d2 hTel⟩,
-          ⟨congrArg m186d_Jet2.val hLap, congrArg m186d_Jet2.d1 hLap, congrArg m186d_Jet2.d2 hLap⟩,
+  refine ⟨⟨congrArg FieldLean.Core.UJet2.val hTel, congrArg FieldLean.Core.UJet2.d1 hTel, congrArg FieldLean.Core.UJet2.d2 hTel⟩,
+          ⟨congrArg FieldLean.Core.UJet2.val hLap, congrArg FieldLean.Core.UJet2.d1 hLap, congrArg FieldLean.Core.UJet2.d2 hLap⟩,
           ⟨?_, ?_, ?_⟩⟩
-  · exact cross08_t19_vec_ext
+  · exact _root_.AxiomaticCircuits.shared_136_vec_ext
       (congrArg (fun v => v.x0.val) hBi) (congrArg (fun v => v.x1.val) hBi)
-  · exact cross08_t19_vec_ext
+  · exact _root_.AxiomaticCircuits.shared_136_vec_ext
       (congrArg (fun v => v.x0.d1) hBi) (congrArg (fun v => v.x1.d1) hBi)
-  · exact cross08_t19_vec_ext
+  · exact _root_.AxiomaticCircuits.shared_136_vec_ext
       (congrArg (fun v => v.x0.d2) hBi) (congrArg (fun v => v.x1.d2) hBi)
 
 /-! ## 3. Theorem 2: All-Order Weil 2-Jet `SL(2, GF5)` Pinhole Firewall Dichotomy -/
@@ -187,11 +151,11 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
     intro v hv
     have hv0 : t19_Mat2.apply univGF5CommRingCore t19_J_rot_GF5 (cross08_vecVal v) =
         cross08_vecVal v :=
-      cross08_t19_vec_ext
+      _root_.AxiomaticCircuits.shared_136_vec_ext
         (congrArg (fun u => u.x0.val) hv)
         (congrArg (fun u => u.x1.val) hv)
     have hval0 : cross08_vecVal v = t19_Vec2.zero univGF5CommRingCore :=
-      cross08_t19_gf5_J_rot_fixed_zero (cross08_vecVal v) hv0
+      _root_.AxiomaticCircuits.t19_J_rot_GF5_fixed_zero (cross08_vecVal v) hv0
     have hx0v : v.x0.val = GF5.z0 := congrArg t19_Vec2.x0 hval0
     have hx1v : v.x1.val = GF5.z0 := congrArg t19_Vec2.x1 hval0
     have hmz : ∀ x : GF5, univGF5CommRingCore.mul x GF5.z0 = GF5.z0 :=
@@ -200,7 +164,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
       fun x => univGF5CommRingCore.add_zero x
     have hv1 : t19_Mat2.apply univGF5CommRingCore t19_J_rot_GF5 (cross08_vecD1 v) =
         cross08_vecD1 v := by
-      apply cross08_t19_vec_ext
+      apply _root_.AxiomaticCircuits.shared_136_vec_ext
       · have h := congrArg (fun u => u.x0.d1) hv
         change univGF5CommRingCore.add
           (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z0 v.x0.d1)
@@ -218,12 +182,12 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
         rw [hx0v, hx1v, hmz, hmz, haz, haz] at h
         exact h
     have hd10 : cross08_vecD1 v = t19_Vec2.zero univGF5CommRingCore :=
-      cross08_t19_gf5_J_rot_fixed_zero (cross08_vecD1 v) hv1
+      _root_.AxiomaticCircuits.t19_J_rot_GF5_fixed_zero (cross08_vecD1 v) hv1
     have hx0d1 : v.x0.d1 = GF5.z0 := congrArg t19_Vec2.x0 hd10
     have hx1d1 : v.x1.d1 = GF5.z0 := congrArg t19_Vec2.x1 hd10
     have hv2 : t19_Mat2.apply univGF5CommRingCore t19_J_rot_GF5 (cross08_vecD2 v) =
         cross08_vecD2 v := by
-      apply cross08_t19_vec_ext
+      apply _root_.AxiomaticCircuits.shared_136_vec_ext
       · have h := congrArg (fun u => u.x0.d2) hv
         change univGF5CommRingCore.add
           (univGF5CommRingCore.add
@@ -249,7 +213,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
         rw [hx0v, hx1v, hx0d1, hx1d1, hmz, hmz, hmz, hmz, haz, haz, haz, haz] at h
         exact h
     have hd20 : cross08_vecD2 v = t19_Vec2.zero univGF5CommRingCore :=
-      cross08_t19_gf5_J_rot_fixed_zero (cross08_vecD2 v) hv2
+      _root_.AxiomaticCircuits.t19_J_rot_GF5_fixed_zero (cross08_vecD2 v) hv2
     have hx0d2 : v.x0.d2 = GF5.z0 := congrArg t19_Vec2.x0 hd20
     have hx1d2 : v.x1.d2 = GF5.z0 := congrArg t19_Vec2.x1 hd20
     cases v with
@@ -265,7 +229,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
     · intro hv
       have hv0 : t19_Mat2.apply univGF5CommRingCore t19_U_shear_GF5 (cross08_vecVal v) =
           cross08_vecVal v :=
-        cross08_t19_vec_ext
+        _root_.AxiomaticCircuits.shared_136_vec_ext
           (congrArg (fun u => u.x0.val) hv) (congrArg (fun u => u.x1.val) hv)
       have hzm : ∀ x : GF5, univGF5CommRingCore.mul GF5.z0 x = GF5.z0 :=
         fun x => AlgebraStd.Ring.zero_mul univGF5CommRingCore x
@@ -275,7 +239,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
         fun x => univGF5CommRingCore.zero_add x
       have hv1 : t19_Mat2.apply univGF5CommRingCore t19_U_shear_GF5 (cross08_vecD1 v) =
           cross08_vecD1 v := by
-        apply cross08_t19_vec_ext
+        apply _root_.AxiomaticCircuits.shared_136_vec_ext
         · have h := congrArg (fun u => u.x0.d1) hv
           change univGF5CommRingCore.add
             (univGF5CommRingCore.add (univGF5CommRingCore.mul GF5.z1 v.x0.d1)
@@ -297,7 +261,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
           exact h
       have hv2 : t19_Mat2.apply univGF5CommRingCore t19_U_shear_GF5 (cross08_vecD2 v) =
           cross08_vecD2 v := by
-        apply cross08_t19_vec_ext
+        apply _root_.AxiomaticCircuits.shared_136_vec_ext
         · have h := congrArg (fun u => u.x0.d2) hv
           change univGF5CommRingCore.add
             (univGF5CommRingCore.add
@@ -325,9 +289,9 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
             (univGF5CommRingCore.mul GF5.z1 v.x1.d2) = v.x1.d2
           rw [hzm, hza]
           exact h
-      have h0 : v.x1.val = GF5.z0 := (cross08_t19_gf5_U_shear_fixed_iff (cross08_vecVal v)).mp hv0
-      have h1 : v.x1.d1 = GF5.z0 := (cross08_t19_gf5_U_shear_fixed_iff (cross08_vecD1 v)).mp hv1
-      have h2 : v.x1.d2 = GF5.z0 := (cross08_t19_gf5_U_shear_fixed_iff (cross08_vecD2 v)).mp hv2
+      have h0 : v.x1.val = GF5.z0 := (_root_.AxiomaticCircuits.shared_w2_165_U_shear_GF5_fixed_iff (cross08_vecVal v)).mp hv0
+      have h1 : v.x1.d1 = GF5.z0 := (_root_.AxiomaticCircuits.shared_w2_165_U_shear_GF5_fixed_iff (cross08_vecD1 v)).mp hv1
+      have h2 : v.x1.d2 = GF5.z0 := (_root_.AxiomaticCircuits.shared_w2_165_U_shear_GF5_fixed_iff (cross08_vecD2 v)).mp hv2
       cases v with
       | mk x0 x1 =>
         cases x1
@@ -335,22 +299,22 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
         rw [h0, h1, h2]
         rfl
     · intro hx1
-      apply cross08_t19_vec_ext
+      apply _root_.AxiomaticCircuits.shared_136_vec_ext
       · change J5.add (J5.mul J5.one v.x0) (J5.mul J5.one v.x1) = v.x0
         rw [hx1, J5.one_mul, AlgebraStd.Ring.mul_zero J5, J5.add_zero]
       · change J5.add (J5.mul J5.zero v.x0) (J5.mul J5.one v.x1) = v.x1
         rw [hx1, AlgebraStd.Ring.zero_mul J5, J5.one_mul, J5.zero_add]
   have hsub_self : ∀ u : t19_Vec2 (m186d_Jet2 GF5), t19_Vec2.sub J5 u u = t19_Vec2.zero J5 :=
-    fun u => cross08_t19_vec_ext
+    fun u => _root_.AxiomaticCircuits.shared_136_vec_ext
       (by change J5.sub u.x0 u.x0 = J5.zero; rw [J5.sub_def, J5.add_neg_cancel])
       (by change J5.sub u.x1 u.x1 = J5.zero; rw [J5.sub_def, J5.add_neg_cancel])
   constructor
   · constructor
     · intro ⟨hB, hR, hL, hT⟩
-      have eB := cross08_t19_vec_eq_of_sub_zero J5 hB
-      have eR := cross08_t19_vec_eq_of_sub_zero J5 hR
-      have eL := cross08_t19_vec_eq_of_sub_zero J5 hL
-      have eT := cross08_t19_vec_eq_of_sub_zero J5 hT
+      have eB := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hB
+      have eR := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hR
+      have eL := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hL
+      have eT := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hT
       have h11_01 : x.v11 = x.v01 := by rw [eR, eB, ← eL]
       rw [← h11_01] at eT
       have hz := hJetFixedZero x.v11 eT
@@ -360,7 +324,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
       rw [h00, h10, h01, h11]
       refine ⟨hsub_self _, hsub_self _, hsub_self _, ?_⟩
       have h0 : t19_Mat2.apply J5 J_jet (t19_Vec2.zero J5) = t19_Vec2.zero J5 :=
-        cross08_t19_vec_ext
+        _root_.AxiomaticCircuits.shared_136_vec_ext
           (by change J5.add (J5.mul J_jet.a00 J5.zero) (J5.mul J_jet.a01 J5.zero) = J5.zero
               rw [AlgebraStd.Ring.mul_zero J5, AlgebraStd.Ring.mul_zero J5, J5.add_zero])
           (by change J5.add (J5.mul J_jet.a10 J5.zero) (J5.mul J_jet.a11 J5.zero) = J5.zero
@@ -369,14 +333,14 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
       exact hsub_self _
   · constructor
     · intro ⟨hB, hR, hL, hT⟩
-      have eB := cross08_t19_vec_eq_of_sub_zero J5 hB
-      have eR := cross08_t19_vec_eq_of_sub_zero J5 hR
-      have eL := cross08_t19_vec_eq_of_sub_zero J5 hL
-      have eT := cross08_t19_vec_eq_of_sub_zero J5 hT
+      have eB := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hB
+      have eR := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hR
+      have eL := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hL
+      have eT := _root_.AxiomaticCircuits.shared_537_vec_eq_of_sub_eq_zero J5 hT
       have h11_01 : x.v11 = x.v01 := by rw [eR, eB, ← eL]
       rw [← h11_01] at eT
       have hx1 : x.v11.x1 = J5.zero := (hShearFixedIff x.v11).mp eT
-      have h11_eq : x.v11 = ⟨x.v11.x0, J5.zero⟩ := cross08_t19_vec_ext rfl hx1
+      have h11_eq : x.v11 = ⟨x.v11.x0, J5.zero⟩ := _root_.AxiomaticCircuits.shared_136_vec_ext rfl hx1
       exact ⟨x.v11.x0, by rw [← eB, ← eR, h11_eq], by rw [← eR, h11_eq],
              by rw [← h11_01, h11_eq], h11_eq⟩
     · intro ⟨a, h00, h10, h01, h11⟩
@@ -465,8 +429,8 @@ theorem cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter {R : Type u}
   let V5_jet : m186d_Jet2 GF5 := ⟨GF5.z1, GF5.z3, GF5.z2⟩
   have h5 := cross08_gingell_ring_id J5 (j := j5_jet) rfl V5_jet
   refine ⟨hR.1, hR.2.1,
-          ⟨congrArg m186d_Jet2.val hR.2.2, congrArg m186d_Jet2.d1 hR.2.2,
-           congrArg m186d_Jet2.d2 hR.2.2⟩,
+          ⟨congrArg FieldLean.Core.UJet2.val hR.2.2, congrArg FieldLean.Core.UJet2.d1 hR.2.2,
+           congrArg FieldLean.Core.UJet2.d2 hR.2.2⟩,
           h5.1, h5.2.1, ?_⟩
   exact h5.2.2.trans rfl
 
@@ -581,9 +545,9 @@ theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
         (JR.mul gLoadDt
           (JR.mul (JR.mul (JR.add JR.one JR.one) V_jet) (JR.mul (JR.add JR.one JR.one) V_jet))) := by
     rw [hOmni, hED, hSh, hGing]
-  exact ⟨⟨congrArg m186d_Jet2.val hCoupled,
-          congrArg m186d_Jet2.d1 hCoupled,
-          congrArg m186d_Jet2.d2 hCoupled⟩,
+  exact ⟨⟨congrArg FieldLean.Core.UJet2.val hCoupled,
+          congrArg FieldLean.Core.UJet2.d1 hCoupled,
+          congrArg FieldLean.Core.UJet2.d2 hCoupled⟩,
          by rw [hGing]⟩
 
 /-! ## 6. Theorem 5: Track 8 Master Synthesis (`[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, `m186d_Jet2 GF5`) -/

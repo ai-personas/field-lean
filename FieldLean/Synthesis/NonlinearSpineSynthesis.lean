@@ -1,5 +1,6 @@
 import FieldLean.Algebra.SymmetricMonoidalCategory
 import FieldLean.Circuits.ElectrodynamicConservation
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -69,9 +70,11 @@ def b01_powerBalancePortRel (K : Type u) [NonOrderedField K] :
     { rel := fun vIn iIn vOut iOut => m175_nof_dot vIn iIn = m175_nof_dot vOut iOut }
   ext_congr := fun {vIn vIn' iIn iIn' vOut vOut' iOut iOut'} hvIn hiIn hvOut hiOut h => by
     have hIn : m175_nof_dot vIn iIn = m175_nof_dot vIn' iIn' :=
-      m175_nof_finSum_congr (fun p => by rw [hvIn p, hiIn p])
+      _root_.AxiomaticCircuits.finSum_congr (n := 1) (f := fun k => vIn k * iIn k) (g := fun k => vIn' k * iIn' k)
+        (fun p => by dsimp only; rw [hvIn p, hiIn p])
     have hOut : m175_nof_dot vOut iOut = m175_nof_dot vOut' iOut' :=
-      m175_nof_finSum_congr (fun q => by rw [hvOut q, hiOut q])
+      _root_.AxiomaticCircuits.finSum_congr (n := 1) (f := fun k => vOut k * iOut k) (g := fun k => vOut' k * iOut' k)
+        (fun q => by dsimp only; rw [hvOut q, hiOut q])
     exact hIn.symm.trans (h.trans hOut)
 
 /-- Generic passive 1→1 open-port morphism over any `[OrderedField F]` parameterized by a
@@ -366,119 +369,41 @@ theorem b01_multiphysics_four_stage_passive_cascade
 
 /-! ### Part 4: Non-Ordered Field Lift of `M17` Telegrapher & `M30` 3D Yee Cohomology -/
 
-private theorem b01_nof_sub_def {K : Type u} [NonOrderedField K] (a b : K) :
-    a - b = a + (-b) :=
-  NonOrderedField.sub_def a b
-
-private theorem b01_nof_add_comm {K : Type u} [NonOrderedField K] (a b : K) :
-    a + b = b + a :=
-  NonOrderedField.add_comm a b
-
-private theorem b01_nof_add_assoc {K : Type u} [NonOrderedField K] (a b c : K) :
-    (a + b) + c = a + (b + c) :=
-  NonOrderedField.add_assoc a b c
 
 
 
-private theorem b01_nof_neg_sub {K : Type u} [NonOrderedField K] (a b : K) :
-    -(a - b) = b - a := by
-  rw [b01_nof_sub_def a b, NonOrderedField.neg_add a (-b), NonOrderedField.neg_neg b,
-      b01_nof_add_comm (-a) b, ← b01_nof_sub_def b a]
 
-private theorem b01_nof_sub_self {K : Type u} [NonOrderedField K] (a : K) :
-    a - a = 0 := by
-  rw [b01_nof_sub_def a a, NonOrderedField.add_neg_cancel a]
-  rfl
 
-private theorem b01_nof_add_add_add_comm {K : Type u} [NonOrderedField K] (a b c d : K) :
-    (a + b) + (c + d) = (a + c) + (b + d) := by
-  calc (a + b) + (c + d)
-    _ = a + (b + (c + d)) := b01_nof_add_assoc a b (c + d)
-    _ = a + ((b + c) + d) := by rw [← b01_nof_add_assoc b c d]
-    _ = a + ((c + b) + d) := by rw [b01_nof_add_comm b c]
-    _ = a + (c + (b + d)) := by rw [b01_nof_add_assoc c b d]
-    _ = (a + c) + (b + d) := (b01_nof_add_assoc a c (b + d)).symm
 
-private theorem b01_nof_sub_add_sub_comm {K : Type u} [NonOrderedField K] (a b c d : K) :
-    (a - b) + (c - d) = (a + c) - (b + d) := by
-  rw [b01_nof_sub_def a b, b01_nof_sub_def c d, b01_nof_sub_def (a + c) (b + d),
-      NonOrderedField.neg_add b d, b01_nof_add_add_add_comm a (-b) c (-d)]
 
-private theorem b01_nof_sub_sub_sub_comm {K : Type u} [NonOrderedField K] (a b c d : K) :
-    (a - b) - (c - d) = (a - c) - (b - d) := by
-  calc (a - b) - (c - d)
-    _ = (a + (-b)) + (-(c - d)) := by rw [b01_nof_sub_def (a - b) (c - d), b01_nof_sub_def a b]
-    _ = (a + (-b)) + (d + (-c)) := by rw [b01_nof_neg_sub c d, b01_nof_sub_def d c]
-    _ = (a + (-b)) + ((-c) + d) := by rw [b01_nof_add_comm d (-c)]
-    _ = (a + (-c)) + ((-b) + d) := b01_nof_add_add_add_comm a (-b) (-c) d
-    _ = (a - c) + (d - b) := by
-        rw [← b01_nof_sub_def a c, b01_nof_add_comm (-b) d, ← b01_nof_sub_def d b]
-    _ = (a - c) - (b - d) := by rw [← b01_nof_neg_sub b d, ← b01_nof_sub_def (a - c) (b - d)]
 
-private theorem b01_nof_sub_add_sub_cancel {K : Type u} [NonOrderedField K] (a b c : K) :
-    (a - b) + (b - c) = a - c := by
-  calc (a - b) + (b - c)
-    _ = (a + (-b)) + (b + (-c)) := by rw [b01_nof_sub_def a b, b01_nof_sub_def b c]
-    _ = a + ((-b) + (b + (-c))) := b01_nof_add_assoc a (-b) (b + (-c))
-    _ = a + (((-b) + b) + (-c)) := by rw [← b01_nof_add_assoc (-b) b (-c)]
-    _ = a + (NonOrderedField.zero + (-c)) := by rw [NonOrderedField.neg_add_cancel b]
-    _ = a + (-c) := by rw [NonOrderedField.zero_add (-c)]
-    _ = a - c := (b01_nof_sub_def a c).symm
+
+
 
 private theorem b01_nof_cyclic_three_sub_zero {K : Type u} [NonOrderedField K] (A B C : K) :
     ((A - B) + (C - A)) + (B - C) = 0 := by
-  rw [b01_nof_add_comm (A - B) (C - A),
-      b01_nof_sub_add_sub_cancel C A B,
-      b01_nof_sub_add_sub_cancel C B C,
-      b01_nof_sub_self C]
+  rw [_root_.AxiomaticCircuits.NonOrderedField.add_comm (A - B) (C - A),
+      _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel C A B,
+      _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel C B C,
+      _root_.AxiomaticCircuits.NonOrderedField.sub_self C]
 
-private theorem b01_nof_sub_mul {K : Type u} [NonOrderedField K] (a b c : K) :
-    (a - b) * c = a * c - b * c := by
-  rw [b01_nof_sub_def a b, b01_nof_sub_def (a * c) (b * c), NonOrderedField.right_distrib]
-  have hneg : (-b) * c = -(b * c) := by
-    have h0 : (b * c) + ((-b) * c) = NonOrderedField.zero := by
-      rw [← NonOrderedField.right_distrib, NonOrderedField.add_neg_cancel b]
-      have hz_eq : NonOrderedField.zero * c = NonOrderedField.zero := by
-        have hz : NonOrderedField.zero * c + NonOrderedField.zero * c = NonOrderedField.zero * c := by
-          rw [← NonOrderedField.right_distrib, NonOrderedField.zero_add]
-        have hstep := congrArg (fun x => x + -(NonOrderedField.zero * c)) hz
-        calc NonOrderedField.zero * c
-          _ = NonOrderedField.zero * c + NonOrderedField.zero := (NonOrderedField.add_zero _).symm
-          _ = NonOrderedField.zero * c + (NonOrderedField.zero * c + -(NonOrderedField.zero * c)) :=
-              congrArg (fun x => NonOrderedField.zero * c + x) (NonOrderedField.add_neg_cancel _).symm
-          _ = (NonOrderedField.zero * c + NonOrderedField.zero * c) + -(NonOrderedField.zero * c) :=
-              (b01_nof_add_assoc _ _ _).symm
-          _ = NonOrderedField.zero * c + -(NonOrderedField.zero * c) := hstep
-          _ = NonOrderedField.zero := NonOrderedField.add_neg_cancel _
-      exact hz_eq
-    calc (-b) * c
-      _ = NonOrderedField.zero + (-b) * c := (NonOrderedField.zero_add _).symm
-      _ = (-(b * c) + b * c) + (-b) * c := by rw [← NonOrderedField.neg_add_cancel (b * c)]
-      _ = -(b * c) + (b * c + (-b) * c) := b01_nof_add_assoc _ _ _
-      _ = -(b * c) + NonOrderedField.zero := by rw [h0]
-      _ = -(b * c) := NonOrderedField.add_zero _
-  rw [hneg]
 
-private theorem b01_nof_mul_sub {K : Type u} [NonOrderedField K] (a b c : K) :
-    a * (b - c) = a * b - a * c := by
-  rw [NonOrderedField.mul_comm a (b - c), b01_nof_sub_mul b c a,
-      NonOrderedField.mul_comm b a, NonOrderedField.mul_comm c a]
 
 private theorem b01_nof_diff_sq {K : Type u} [NonOrderedField K] (a b : K) :
     a * a - b * b = (a - b) * (a + b) := by
   apply Eq.symm
-  rw [b01_nof_sub_mul a b (a + b),
+  rw [_root_.AxiomaticCircuits.NonOrderedField.sub_mul a b (a + b),
       NonOrderedField.left_distrib a a b,
       NonOrderedField.left_distrib b a b,
       NonOrderedField.mul_comm b a,
-      b01_nof_sub_def (a * a + a * b) (a * b + b * b),
+      _root_.AxiomaticCircuits.NonOrderedField.sub_eq_add_neg (a * a + a * b) (a * b + b * b),
       NonOrderedField.neg_add (a * b) (b * b)]
   calc (a * a + a * b) + (-(a * b) + -(b * b))
-    _ = a * a + (a * b + (-(a * b) + -(b * b))) := b01_nof_add_assoc _ _ _
-    _ = a * a + ((a * b + -(a * b)) + -(b * b)) := by rw [← b01_nof_add_assoc (a * b) _ _]
+    _ = a * a + (a * b + (-(a * b) + -(b * b))) := _root_.AxiomaticCircuits.NonOrderedField.add_assoc _ _ _
+    _ = a * a + ((a * b + -(a * b)) + -(b * b)) := by rw [← _root_.AxiomaticCircuits.NonOrderedField.add_assoc (a * b) _ _]
     _ = a * a + (NonOrderedField.zero + -(b * b)) := by rw [NonOrderedField.add_neg_cancel (a * b)]
     _ = a * a + -(b * b) := by rw [NonOrderedField.zero_add _]
-    _ = a * a - b * b := (b01_nof_sub_def _ _).symm
+    _ = a * a - b * b := (_root_.AxiomaticCircuits.NonOrderedField.sub_eq_add_neg _ _).symm
 
 /-- Order-free 3D staggered Yee primal curl x-component over any `[NonOrderedField K]`. -/
 def b01_yee3dCurlX {K : Type u} [NonOrderedField K]
@@ -507,23 +432,23 @@ theorem b01_nof_yee3d_div_curl_zero {K : Type u} [NonOrderedField K]
     (Ex Ey Ez : Nat → Nat → Nat → K) (x y z : Nat) :
     b01_yee3dDiv (b01_yee3dCurlX Ey Ez) (b01_yee3dCurlY Ez Ex) (b01_yee3dCurlZ Ex Ey) x y z = 0 := by
   unfold b01_yee3dDiv b01_yee3dCurlX b01_yee3dCurlY b01_yee3dCurlZ
-  rw [b01_nof_sub_sub_sub_comm (Ez (x + 1) (y + 1) z - Ez (x + 1) y z)
+  rw [_root_.AxiomaticCircuits.shared_848_p185b_nof_sub_sub_sub_comm (Ez (x + 1) (y + 1) z - Ez (x + 1) y z)
         (Ey (x + 1) y (z + 1) - Ey (x + 1) y z)
         (Ez x (y + 1) z - Ez x y z)
         (Ey x y (z + 1) - Ey x y z),
-      b01_nof_sub_sub_sub_comm (Ex x (y + 1) (z + 1) - Ex x (y + 1) z)
+      _root_.AxiomaticCircuits.shared_848_p185b_nof_sub_sub_sub_comm (Ex x (y + 1) (z + 1) - Ex x (y + 1) z)
         (Ez (x + 1) (y + 1) z - Ez x (y + 1) z)
         (Ex x y (z + 1) - Ex x y z)
         (Ez (x + 1) y z - Ez x y z),
-      b01_nof_sub_sub_sub_comm (Ey (x + 1) y (z + 1) - Ey x y (z + 1))
+      _root_.AxiomaticCircuits.shared_848_p185b_nof_sub_sub_sub_comm (Ey (x + 1) y (z + 1) - Ey x y (z + 1))
         (Ex x (y + 1) (z + 1) - Ex x y (z + 1))
         (Ey (x + 1) y z - Ey x y z)
         (Ex x (y + 1) z - Ex x y z)]
-  rw [b01_nof_sub_sub_sub_comm (Ez (x + 1) (y + 1) z) (Ez x (y + 1) z)
+  rw [_root_.AxiomaticCircuits.shared_848_p185b_nof_sub_sub_sub_comm (Ez (x + 1) (y + 1) z) (Ez x (y + 1) z)
         (Ez (x + 1) y z) (Ez x y z),
-      b01_nof_sub_sub_sub_comm (Ey (x + 1) y (z + 1)) (Ey x y (z + 1))
+      _root_.AxiomaticCircuits.shared_848_p185b_nof_sub_sub_sub_comm (Ey (x + 1) y (z + 1)) (Ey x y (z + 1))
         (Ey (x + 1) y z) (Ey x y z),
-      b01_nof_sub_sub_sub_comm (Ex x (y + 1) (z + 1)) (Ex x y (z + 1))
+      _root_.AxiomaticCircuits.shared_848_p185b_nof_sub_sub_sub_comm (Ex x (y + 1) (z + 1)) (Ex x y (z + 1))
         (Ex x (y + 1) z) (Ex x y z)]
   exact b01_nof_cyclic_three_sub_zero _ _ _
 
@@ -544,32 +469,32 @@ theorem b01_nof_telegrapher_cell_poynting_step {K : Type u} [NonOrderedField K]
   have h_mag :
       dL * (iL_1 * iL_1) - dL * (iL_0 * iL_0) =
         dt * ((v_in * iL_two - vC_two * iL_two) - dR * (iL_two * iL_two)) := by
-    rw [← b01_nof_mul_sub dL (iL_1 * iL_1) (iL_0 * iL_0),
+    rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub dL (iL_1 * iL_1) (iL_0 * iL_0),
         b01_nof_diff_sq iL_1 iL_0, ← NonOrderedField.mul_assoc,
         h_faraday, ← h_iL_two, NonOrderedField.mul_assoc,
-        b01_nof_sub_mul, b01_nof_sub_mul, NonOrderedField.mul_assoc dR iL_two iL_two]
+        _root_.AxiomaticCircuits.NonOrderedField.sub_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_mul, NonOrderedField.mul_assoc dR iL_two iL_two]
   have h_elec :
       dC * (vC_1 * vC_1) - dC * (vC_0 * vC_0) =
         dt * ((vC_two * iL_two - vC_two * i_out) - dG * (vC_two * vC_two)) := by
-    rw [← b01_nof_mul_sub dC (vC_1 * vC_1) (vC_0 * vC_0),
+    rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub dC (vC_1 * vC_1) (vC_0 * vC_0),
         b01_nof_diff_sq vC_1 vC_0, ← NonOrderedField.mul_assoc,
         h_gauss, ← h_vC_two, NonOrderedField.mul_assoc,
-        b01_nof_sub_mul, b01_nof_sub_mul, NonOrderedField.mul_assoc dG vC_two vC_two,
+        _root_.AxiomaticCircuits.NonOrderedField.sub_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_mul, NonOrderedField.mul_assoc dG vC_two vC_two,
         NonOrderedField.mul_comm iL_two vC_two, NonOrderedField.mul_comm i_out vC_two]
   have h_split :
       (dL * (iL_1 * iL_1) + dC * (vC_1 * vC_1)) -
       (dL * (iL_0 * iL_0) + dC * (vC_0 * vC_0)) =
         (dL * (iL_1 * iL_1) - dL * (iL_0 * iL_0)) +
         (dC * (vC_1 * vC_1) - dC * (vC_0 * vC_0)) :=
-    (b01_nof_sub_add_sub_comm _ _ _ _).symm
+    (_root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm _ _ _ _).symm
   rw [h_split, h_mag, h_elec, ← NonOrderedField.left_distrib,
-      b01_nof_sub_add_sub_comm (v_in * iL_two - vC_two * iL_two) (dR * (iL_two * iL_two))
+      _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm (v_in * iL_two - vC_two * iL_two) (dR * (iL_two * iL_two))
         (vC_two * iL_two - vC_two * i_out) (dG * (vC_two * vC_two)),
-      b01_nof_sub_add_sub_cancel (v_in * iL_two) (vC_two * iL_two) (vC_two * i_out),
+      _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel (v_in * iL_two) (vC_two * iL_two) (vC_two * i_out),
       ← NonOrderedField.left_distrib]
-  rw [b01_nof_sub_def (v_in * iL_two - vC_two * i_out)
+  rw [_root_.AxiomaticCircuits.NonOrderedField.sub_eq_add_neg (v_in * iL_two - vC_two * i_out)
         (dR * (iL_two * iL_two) + dG * (vC_two * vC_two)),
-      b01_nof_add_assoc,
+      _root_.AxiomaticCircuits.NonOrderedField.add_assoc,
       NonOrderedField.neg_add_cancel,
       NonOrderedField.add_zero]
 
@@ -712,6 +637,29 @@ theorem b01_gyrator_kelvin_cascade_lossless_nonOrd
   (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1
     (b01_lorentzFaraday_gyrator_lossless_nonOrd Bl)
     (b01_kelvinOnsager_thermoelectric_lossless_nonOrd alpha_S T_H T_C)
+
+/-- Canonical `FieldLean.Core.UCategory` realization of `m177_ExtOpenPortECat K`. -/
+def b01_extOpenPortUCat (K : Type u) [NonOrderedField K] : FieldLean.Core.UCategory Nat where
+  Hom         := (m177_ExtOpenPortECat K).Hom
+  equiv       := (m177_ExtOpenPortECat K).equiv
+  id          := (m177_ExtOpenPortECat K).id
+  comp        := (m177_ExtOpenPortECat K).comp
+  equiv_refl  := (m177_ExtOpenPortECat K).equiv_refl
+  equiv_symm  := (m177_ExtOpenPortECat K).equiv_symm
+  equiv_trans := (m177_ExtOpenPortECat K).equiv_trans
+  comp_congr  := (m177_ExtOpenPortECat K).comp_congr
+  id_comp     := (m177_ExtOpenPortECat K).id_comp
+  comp_id     := (m177_ExtOpenPortECat K).comp_id
+  assoc       := (m177_ExtOpenPortECat K).assoc
+
+/-- Universal Core Rule-4 Opposite-Category Lossless Transducer Cascade over `b01_extOpenPortUCat K`. -/
+theorem b01_universal_core_open_port_opposite_cascade_lossless
+    {K : Type u} [NonOrderedField K] (Bl alpha_S T_H T_C : K) :
+    m177_isLosslessOpenPort
+      ((FieldLean.Core.OppositeUCat (b01_extOpenPortUCat K)).comp
+        (b01_kelvinOnsagerThermoelectricRel (K := K) alpha_S T_H T_C)
+        (b01_lorentzFaradayGyratorRel (K := K) Bl)).toRel :=
+  b01_gyrator_kelvin_cascade_lossless_nonOrd Bl alpha_S T_H T_C
 
 end B01SpineNonlinearBridge
 

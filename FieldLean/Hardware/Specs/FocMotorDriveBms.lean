@@ -109,67 +109,12 @@ theorem spec_universal_foc_motor_drive_bms_certificate :
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
 
-private theorem foc_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b) = (-a) + (-b) := by
-  have hcancel : (a + b) + ((-a) + (-b)) = 0 := by
-    calc (a + b) + ((-a) + (-b))
-      _ = a + (b + ((-a) + (-b))) := add_assoc a b _
-      _ = a + ((b + (-a)) + (-b)) := by rw [← add_assoc b (-a) (-b)]
-      _ = a + (((-a) + b) + (-b)) := by rw [add_comm b (-a)]
-      _ = a + ((-a) + (b + (-b))) := by rw [add_assoc (-a) b (-b)]
-      _ = a + ((-a) + 0) := by rw [add_neg_cancel b]
-      _ = a + (-a) := by rw [add_zero (-a)]
-      _ = 0 := add_neg_cancel a
-  calc -(a + b)
-    _ = -(a + b) + 0 := (add_zero _).symm
-    _ = -(a + b) + ((a + b) + ((-a) + (-b))) := by rw [hcancel]
-    _ = (-(a + b) + (a + b)) + ((-a) + (-b)) := (add_assoc _ _ _).symm
-    _ = 0 + ((-a) + (-b)) := by rw [neg_add_cancel]
-    _ = (-a) + (-b) := zero_add _
 
-private theorem foc_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a := by
-  calc -(-a)
-    _ = -(-a) + 0 := (add_zero _).symm
-    _ = -(-a) + ((-a) + a) := by rw [neg_add_cancel a]
-    _ = (-(-a) + (-a)) + a := (add_assoc _ _ _).symm
-    _ = 0 + a := by rw [neg_add_cancel (-a)]
-    _ = a := zero_add a
 
-private theorem foc_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 := by
-  have h : (0 : F) * a + (0 : F) * a = (0 : F) * a + 0 := by
-    rw [← add_mul, zero_add, add_zero]
-  calc (0 : F) * a
-    _ = 0 + (0 : F) * a := (zero_add _).symm
-    _ = (-((0 : F) * a) + (0 : F) * a) + (0 : F) * a := by rw [neg_add_cancel]
-    _ = -((0 : F) * a) + ((0 : F) * a + (0 : F) * a) := add_assoc _ _ _
-    _ = -((0 : F) * a) + ((0 : F) * a + 0) := by rw [h]
-    _ = (-((0 : F) * a) + (0 : F) * a) + 0 := (add_assoc _ _ _).symm
-    _ = 0 + 0 := by rw [neg_add_cancel]
-    _ = 0 := add_zero 0
 
-private theorem foc_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) := by
-  have h : a * b + (-a) * b = 0 := by
-    rw [← add_mul, add_neg_cancel, foc_zero_mul]
-  calc (-a) * b
-    _ = 0 + (-a) * b := (zero_add _).symm
-    _ = (-(a * b) + a * b) + (-a) * b := by rw [neg_add_cancel]
-    _ = -(a * b) + (a * b + (-a) * b) := add_assoc _ _ _
-    _ = -(a * b) + 0 := by rw [h]
-    _ = -(a * b) := add_zero _
 
-private theorem foc_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
-  rw [mul_comm a (-b), foc_neg_mul, mul_comm b a]
 
-private theorem foc_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) : (-a) * (-b) = a * b := by
-  rw [foc_neg_mul, foc_mul_neg, foc_neg_neg]
 
-private theorem foc_mul_four_mid {F : Type u} [OrderedField F] (a b c d : F) :
-    (a * b) * (c * d) = (a * c) * (b * d) := by
-  calc (a * b) * (c * d)
-    _ = a * (b * (c * d)) := mul_assoc a b _
-    _ = a * ((b * c) * d) := by rw [← mul_assoc b c d]
-    _ = a * ((c * b) * d) := by rw [mul_comm b c]
-    _ = a * (c * (b * d)) := by rw [mul_assoc c b d]
-    _ = (a * c) * (b * d) := (mul_assoc a c _).symm
 
 /-- **Parametric 3-Phase Clarke–Park Active Power Invariance & Orthogonal Rotor Decoupling**:
     Over any `[OrderedField F]`:
@@ -219,7 +164,7 @@ theorem spec_universal_foc_motor_drive_bms_clarke_park_power_invariance
   have h_clarke : (2 : F) * ((v_a * i_a + v_b * i_b) + v_c * i_c) =
       (3 : F) * (v_a * i_a) + (v_b - v_c) * (i_b - i_c) := by
     have hsum_prod : (v_b + v_c) * (i_b + i_c) = v_a * i_a := by
-      rw [h_vsum, h_isum, foc_neg_mul_neg]
+      rw [h_vsum, h_isum, _root_.AxiomaticCircuits.shared_563_of_neg_mul_neg]
     have hpar : (v_b + v_c) * (i_b + i_c) + (v_b - v_c) * (i_b - i_c) =
         (2 : F) * (v_b * i_b + v_c * i_c) := by
       have hp1 : (v_b + v_c) * (i_b + i_c) = (v_b * i_b + v_c * i_b) + (v_b * i_c + v_c * i_c) := by
@@ -227,7 +172,7 @@ theorem spec_universal_foc_motor_drive_bms_clarke_park_power_invariance
       have hp2 : (v_b - v_c) * (i_b - i_c) =
           (v_b * i_b + -(v_c * i_b)) + (-(v_b * i_c) + v_c * i_c) := by
         rw [sub_eq_add_neg v_b v_c, sub_eq_add_neg i_b i_c,
-            mul_add, add_mul, add_mul, foc_neg_mul, foc_mul_neg, foc_neg_mul_neg]
+            mul_add, add_mul, add_mul, _root_.AxiomaticCircuits.shared_828_neg_mul, _root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_563_of_neg_mul_neg]
       rw [hp1, hp2,
           add_add_add_comm (v_b * i_b + v_c * i_b) (v_b * i_c + v_c * i_c)
                            (v_b * i_b + -(v_c * i_b)) (-(v_b * i_c) + v_c * i_c),
@@ -247,17 +192,17 @@ theorem spec_universal_foc_motor_drive_bms_clarke_park_power_invariance
         (sq c * (u1 * w1) + (c * s) * (u2 * w1)) + ((c * s) * (u1 * w2) + sq s * (u2 * w2)) := by
       unfold sq
       rw [mul_add, add_mul, add_mul,
-          foc_mul_four_mid c u1 c w1, foc_mul_four_mid s u2 c w1,
-          foc_mul_four_mid c u1 s w2, foc_mul_four_mid s u2 s w2,
+          _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm c u1 c w1, _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm s u2 c w1,
+          _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm c u1 s w2, _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm s u2 s w2,
           mul_comm s c]
     have t2 : ((-s) * u1 + c * u2) * ((-s) * w1 + c * w2) =
         (sq s * (u1 * w1) + -((c * s) * (u2 * w1))) + (-((c * s) * (u1 * w2)) + sq c * (u2 * w2)) := by
       unfold sq
       rw [mul_add, add_mul, add_mul,
-          foc_mul_four_mid (-s) u1 (-s) w1, foc_mul_four_mid c u2 (-s) w1,
-          foc_mul_four_mid (-s) u1 c w2, foc_mul_four_mid c u2 c w2,
-          foc_neg_mul_neg, foc_mul_neg c s, foc_neg_mul s c, mul_comm s c,
-          foc_neg_mul (c * s) (u2 * w1), foc_neg_mul (c * s) (u1 * w2)]
+          _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (-s) u1 (-s) w1, _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm c u2 (-s) w1,
+          _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (-s) u1 c w2, _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm c u2 c w2,
+          _root_.AxiomaticCircuits.shared_563_of_neg_mul_neg, _root_.AxiomaticCircuits.shared_614_mul_neg c s, _root_.AxiomaticCircuits.shared_828_neg_mul s c, mul_comm s c,
+          _root_.AxiomaticCircuits.shared_828_neg_mul (c * s) (u2 * w1), _root_.AxiomaticCircuits.shared_828_neg_mul (c * s) (u1 * w2)]
     rw [t1, t2,
         add_add_add_comm (sq c * (u1 * w1) + (c * s) * (u2 * w1))
                          ((c * s) * (u1 * w2) + sq s * (u2 * w2))

@@ -1,6 +1,7 @@
 import FieldLean.Algebra.HochschildAndMultiSystem
 import FieldLean.Circuits.RingBalancingAndConverters
 import FieldLean.Synthesis.ElectromechanicalDistributed
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -214,5 +215,24 @@ theorem b06_mobius_cascade_comp_and_boucherot_match
         ← NonOrderedField.mul_assoc (NonOrderedField.inv (M2.c * z + M2.d)) (M2.c * z + M2.d),
         NonOrderedField.inv_mul_cancel hd2, NonOrderedField.one_mul]
   exact ⟨hdet, h_act, b06_universal_charge_flux_braid_noncommutativity_gf5⟩
+
+/-- Universal Core symplectic Boucherot gyrator ABCD determinant (`det G(r) ≈ -1`) over `UZModCommRing 5`
+    paired with non-commutative `GF5` charge/flux braid switching. -/
+theorem b06_universal_core_boucherot_symplectic_det_and_gf5_braid
+    (r rInv : FieldLean.Core.UGrothPair Nat)
+    (hr : (FieldLean.Core.UZModSetoid 5).equiv
+      ((FieldLean.Core.UZModCommRing 5).mul r rInv) (FieldLean.Core.UZModCommRing 5).one) :
+    let R5 := FieldLean.Core.UZModCommRing 5
+    (FieldLean.Core.UZModSetoid 5).equiv
+      (FieldLean.Core.uMat2Det R5 ⟨R5.zero, r, rInv, R5.zero⟩)
+      (R5.neg R5.one) ∧
+    (b06_share23 GF5.z3 (b06_share12 GF5.z3 ⟨GF5.z1, GF5.z0, GF5.z0⟩) ≠
+     b06_share12 GF5.z3 (b06_share23 GF5.z3 ⟨GF5.z1, GF5.z0, GF5.z0⟩)) :=
+  ⟨(FieldLean.Core.uBoucherot_and_wheatstone_braess_identities
+      (FieldLean.Core.UZModCommRing 5) r rInv hr
+      FieldLean.Core.UGrothIntRing.zero FieldLean.Core.UGrothIntRing.zero
+      FieldLean.Core.UGrothIntRing.zero FieldLean.Core.UGrothIntRing.zero
+      FieldLean.Core.UGrothIntRing.zero).1,
+   b06_universal_charge_flux_braid_noncommutativity_gf5⟩
 
 end AxiomaticCircuits

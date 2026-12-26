@@ -29,7 +29,7 @@ namespace AxiomaticCircuits
 
 /-! ## Section 0: Zero-Axiom Ordered-Field & `CauchyReal` Helpers -/
 
-private theorem cc_le_trans {a b c : FieldLeanRat} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c :=
+theorem _root_.AxiomaticCircuits.m178_rat_le_trans {a b c : FieldLeanRat} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c :=
   match (le_iff_lt_or_eq a b).mp h1 with
   | Or.inr heq => heq ▸ h2
   | Or.inl hlt =>
@@ -37,7 +37,7 @@ private theorem cc_le_trans {a b c : FieldLeanRat} (h1 : a ≤ b) (h2 : b ≤ c)
     | Or.inr heq2 => heq2 ▸ h1
     | Or.inl hlt2 => (le_iff_lt_or_eq a c).mpr (Or.inl (OrderedField.lt_trans hlt hlt2))
 
-private theorem cc_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
+theorem _root_.AxiomaticCircuits.m178_rat_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
     c + a ≤ c + b := by
   cases (OrderedField.le_def a b).mp h with
   | inl hlt => exact (OrderedField.le_def (c + a) (c + b)).mpr (Or.inl (OrderedField.add_lt_add_left hlt c))
@@ -46,49 +46,32 @@ private theorem cc_add_le_add_left {a b : FieldLeanRat} (h : a ≤ b) (c : Field
 private theorem cc_add_le_add_right {a b : FieldLeanRat} (h : a ≤ b) (c : FieldLeanRat) :
     a + c ≤ b + c := ord_add_le_add_right h c
 
-private theorem cc_add_le_add {a b c d : FieldLeanRat} (h1 : a ≤ b) (h2 : c ≤ d) :
-    a + c ≤ b + d := ord_add_le_add h1 h2
+theorem _root_.AxiomaticCircuits.m178_rat_add_le_add {a b c d : FieldLeanRat} (h1 : a ≤ b) (h2 : c ≤ d) :
+    a + c ≤ b + d := hyst_add_le_add h1 h2
 
-private theorem cc_mul_le_mul_nonneg_left {a b c : FieldLeanRat}
+theorem _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left {a b c : FieldLeanRat}
     (hab : a ≤ b) (hc : (0 : FieldLeanRat) ≤ c) : c * a ≤ c * b :=
   ord_mul_le_mul_of_nonneg_left hab hc
 
-private theorem cc_mul_le_mul_nonneg_right {a b c : FieldLeanRat}
+theorem _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right {a b c : FieldLeanRat}
     (hab : a ≤ b) (hc : (0 : FieldLeanRat) ≤ c) : a * c ≤ b * c :=
   ord_mul_le_mul_of_nonneg_right hab hc
 
-private theorem cc_mul_nonneg {a b : FieldLeanRat}
+theorem _root_.AxiomaticCircuits.m178_rat_mul_nonneg {a b : FieldLeanRat}
     (ha : (0 : FieldLeanRat) ≤ a) (hb : (0 : FieldLeanRat) ≤ b) : (0 : FieldLeanRat) ≤ a * b := by
   have h := ord_mul_le_mul_of_nonneg_left hb ha
   rwa [mul_zero] at h
 
-private theorem cc_ratNatCast_one : ratNatCast 1 = (1 : FieldLeanRat) := ratNatCast_one
 
-private theorem cc_nat_sub_add_cancel {a b : Nat} (h : b ≤ a) : (a - b) + b = a :=
-  nat_sub_add_cancel h
 
 private theorem cc_nat_succ_ne_zero (n : Nat) : n + 1 ≠ 0 :=
   fun h => Nat.noConfusion h
 
-private theorem cc_nat_mul_assoc (a b c : Nat) : a * b * c = a * (b * c) := by
-  induction c with
-  | zero => rfl
-  | succ k ih => rw [Nat.mul_succ, Nat.mul_succ, ih, Nat.mul_add]
 
 private theorem cc_zero_sub (a : FieldLeanRat) : (0 : FieldLeanRat) - a = -a := by
   rw [sub_eq_add_neg, zero_add]
 
-private theorem cc_neg_add_rev (a b : FieldLeanRat) : -(a + b) = -a + -b := by
-  have h : (a + b) + (-a + -b) = 0 := by
-    rw [add_add_add_comm, add_neg_cancel, add_neg_cancel, add_zero]
-  have h1 := congrArg (fun t => -(a + b) + t) h
-  dsimp only at h1
-  rw [← add_assoc (-(a + b)) (a + b), neg_add_cancel, zero_add, add_zero] at h1
-  exact h1.symm
 
-private theorem cc_inv_one : inv (1 : FieldLeanRat) = 1 := by
-  have h : (1 : FieldLeanRat) * inv 1 = 1 := mul_inv_cancel (ne_of_gt OrderedField.zero_lt_one)
-  rwa [one_mul] at h
 
 private theorem cc_mul_inv_cancel_left {a b : FieldLeanRat} (ha : a ≠ 0) (hb : b ≠ 0) :
     a * inv (a * b) = inv b := by
@@ -113,26 +96,15 @@ private theorem cc_mul_inv_cancel_left {a b : FieldLeanRat} (ha : a ≠ 0) (hb :
 /-- Helper embedding `Nat` into `CauchyReal`. -/
 def realOfNat (n : Nat) : CauchyReal := realOfRat (ratNatCast n)
 
-private theorem cc_realSub_self (x : CauchyReal) : realSub x x ≈ᵣ realZero :=
-  fun j => ⟨0, fun n _ => by
-    change ratAbs ((x.seq n - x.seq n) - 0) ≤ invSucc j
-    rw [sub_self, sub_zero, ratAbs_zero]; exact invSucc_nonneg j⟩
 
-theorem realSub_self (x : CauchyReal) : realSub x x ≈ᵣ realZero := cc_realSub_self x
 
 theorem realOfRat_invSucc_nonneg (k : Nat) : realZero ≤ᵣ realOfRat (invSucc k) :=
   fun j => ⟨0, fun _ _ => by
     change (0 : FieldLeanRat) ≤ invSucc k + invSucc j
-    have h := cc_add_le_add (invSucc_nonneg k) (invSucc_nonneg j)
+    have h := _root_.AxiomaticCircuits.m178_rat_add_le_add (invSucc_nonneg k) (invSucc_nonneg j)
     rwa [add_zero] at h⟩
 
-theorem realMul_zero_right (x : CauchyReal) : realMul x realZero ≈ᵣ realZero :=
-  fun k => ⟨0, fun n _ => by
-    change ratAbs (x.seq n * 0 - 0) ≤ invSucc k
-    rw [mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-theorem realMul_zero_left (x : CauchyReal) : realMul realZero x ≈ᵣ realZero :=
-  realEquiv_trans (realMul_comm realZero x) (realMul_zero_right x)
 
 theorem realSub_zero (x : CauchyReal) : realSub x realZero ≈ᵣ x :=
   fun k => ⟨0, fun n _ => by
@@ -154,35 +126,16 @@ theorem realNeg_neg (x : CauchyReal) : realNeg (realNeg x) ≈ᵣ x :=
     change ratAbs (-(-x.seq n) - x.seq n) ≤ invSucc k
     rw [neg_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-theorem realNeg_zero : realNeg realZero ≈ᵣ realZero :=
-  fun k => ⟨0, fun _ _ => by
-    change ratAbs (-(0 : FieldLeanRat) - 0) ≤ invSucc k
-    rw [neg_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-theorem realNeg_add (x y : CauchyReal) :
-    realNeg (realAdd x y) ≈ᵣ realAdd (realNeg x) (realNeg y) :=
-  fun k => ⟨0, fun n _ => by
-    change ratAbs (-(x.seq n + y.seq n) - (-x.seq n + -y.seq n)) ≤ invSucc k
-    rw [cc_neg_add_rev, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-theorem realMul_neg_left (x y : CauchyReal) :
-    realMul (realNeg x) y ≈ᵣ realNeg (realMul x y) :=
-  fun k => ⟨0, fun n _ => by
-    change ratAbs ((-x.seq n) * y.seq n - -(x.seq n * y.seq n)) ≤ invSucc k
-    rw [neg_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-theorem realMul_neg_right (x y : CauchyReal) :
-    realMul x (realNeg y) ≈ᵣ realNeg (realMul x y) :=
-  fun k => ⟨0, fun n _ => by
-    change ratAbs (x.seq n * (-y.seq n) - -(x.seq n * y.seq n)) ≤ invSucc k
-    rw [mul_neg, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
-private theorem realLe_neg_of_le {a b : CauchyReal} (h : a ≤ᵣ b) :
+theorem shared_776_realLe_neg_of_le {a b : CauchyReal} (h : a ≤ᵣ b) :
     realNeg b ≤ᵣ realNeg a := fun k =>
   let ⟨N, hN⟩ := h k
   ⟨N, fun n hn => by
     change -b.seq n ≤ -a.seq n + invSucc k
-    have h1 := cc_add_le_add_left (hN n hn) (-b.seq n + -a.seq n)
+    have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (hN n hn) (-b.seq n + -a.seq n)
     have hl : (-b.seq n + -a.seq n) + a.seq n = -b.seq n := by
       rw [add_assoc, neg_add_cancel, add_zero]
     have hr : (-b.seq n + -a.seq n) + (b.seq n + invSucc k) = -a.seq n + invSucc k := by
@@ -195,14 +148,14 @@ private theorem realLe_neg_of_le {a b : CauchyReal} (h : a ≤ᵣ b) :
 
 /-- Bidirectional negation reversal for `≤ᵣ`. -/
 theorem realLe_neg_iff {a b : CauchyReal} : a ≤ᵣ b ↔ realNeg b ≤ᵣ realNeg a :=
-  ⟨realLe_neg_of_le, fun h =>
-    realLe_congr (realNeg_neg a) (realNeg_neg b) (realLe_neg_of_le h)⟩
+  ⟨_root_.AxiomaticCircuits.shared_776_realLe_neg_of_le, fun h =>
+    realLe_congr (realNeg_neg a) (realNeg_neg b) (_root_.AxiomaticCircuits.shared_776_realLe_neg_of_le h)⟩
 
 theorem realLe_of_realSub_nonneg {a b : CauchyReal} (h : realZero ≤ᵣ realSub b a) :
     a ≤ᵣ b := fun k => by
   obtain ⟨N, hN⟩ := h k
   refine ⟨N, fun n hn => ?_⟩
-  have h1 := cc_add_le_add_left (hN n hn) (a.seq n)
+  have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (hN n hn) (a.seq n)
   change a.seq n + 0 ≤ a.seq n + ((b.seq n - a.seq n) + invSucc k) at h1
   rw [add_zero, ← add_assoc, add_comm (a.seq n), sub_add_cancel] at h1
   exact h1
@@ -212,7 +165,7 @@ theorem realSub_nonneg_of_realLe {a b : CauchyReal} (h : a ≤ᵣ b) :
   obtain ⟨N, hN⟩ := h k
   refine ⟨N, fun n hn => ?_⟩
   change (0 : FieldLeanRat) ≤ (b.seq n - a.seq n) + invSucc k
-  have h1 := cc_add_le_add_left (hN n hn) (-a.seq n)
+  have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (hN n hn) (-a.seq n)
   have hl : -a.seq n + a.seq n = 0 := neg_add_cancel _
   have hr : -a.seq n + (b.seq n + invSucc k) = (b.seq n - a.seq n) + invSucc k := by
     rw [← add_assoc, add_comm (-a.seq n), ← sub_eq_add_neg]
@@ -220,8 +173,8 @@ theorem realSub_nonneg_of_realLe {a b : CauchyReal} (h : a ≤ᵣ b) :
   exact h1
 
 theorem realAbs_nonneg (x : CauchyReal) : realZero ≤ᵣ realAbs x :=
-  fun k => ⟨0, fun n _ => cc_le_trans (ratAbs_nonneg (x.seq n)) (by
-    have h := cc_add_le_add_left (invSucc_nonneg k) (ratAbs (x.seq n))
+  fun k => ⟨0, fun n _ => _root_.AxiomaticCircuits.m178_rat_le_trans (ratAbs_nonneg (x.seq n)) (by
+    have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratAbs (x.seq n))
     rwa [add_zero] at h)⟩
 
 theorem realAbs_zero : realAbs realZero ≈ᵣ realZero :=
@@ -231,7 +184,7 @@ theorem realAbs_zero : realAbs realZero ≈ᵣ realZero :=
 
 theorem realAbs_congr {x y : CauchyReal} (h : x ≈ᵣ y) : realAbs x ≈ᵣ realAbs y :=
   fun k => let ⟨N, hN⟩ := h k
-  ⟨N, fun n hn => cc_le_trans (ratAbs_sub_ratAbs_le (x.seq n) (y.seq n)) (hN n hn)⟩
+  ⟨N, fun n hn => _root_.AxiomaticCircuits.m178_rat_le_trans (ratAbs_sub_ratAbs_le (x.seq n) (y.seq n)) (hN n hn)⟩
 
 theorem realAbs_neg (x : CauchyReal) : realAbs (realNeg x) ≈ᵣ realAbs x :=
   fun k => ⟨0, fun n _ => by
@@ -246,13 +199,13 @@ theorem realAbs_mul (x y : CauchyReal) :
 
 theorem realAbs_add_le (x y : CauchyReal) :
     realAbs (realAdd x y) ≤ᵣ realAdd (realAbs x) (realAbs y) :=
-  fun k => ⟨0, fun n _ => cc_le_trans (ratAbs_add_le (x.seq n) (y.seq n)) (by
-    have h := cc_add_le_add_left (invSucc_nonneg k) (ratAbs (x.seq n) + ratAbs (y.seq n))
+  fun k => ⟨0, fun n _ => _root_.AxiomaticCircuits.m178_rat_le_trans (ratAbs_add_le (x.seq n) (y.seq n)) (by
+    have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratAbs (x.seq n) + ratAbs (y.seq n))
     rwa [add_zero] at h)⟩
 
 theorem realAbs_le_realBound (x : CauchyReal) : realAbs x ≤ᵣ realOfNat (realBound x) :=
-  fun j => ⟨x.mod 0, fun n hn => cc_le_trans (realBound_spec x n hn) (by
-    have h := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast (realBound x))
+  fun j => ⟨x.mod 0, fun n hn => _root_.AxiomaticCircuits.m178_rat_le_trans (realBound_spec x n hn) (by
+    have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast (realBound x))
     rwa [add_zero] at h)⟩
 
 theorem realAbs_sub_comm (x y : CauchyReal) :
@@ -263,8 +216,8 @@ theorem realAbs_sub_comm (x y : CauchyReal) :
 
 theorem realAbs_sub_le (x y z : CauchyReal) :
     realAbs (realSub x z) ≤ᵣ realAdd (realAbs (realSub x y)) (realAbs (realSub y z)) :=
-  fun k => ⟨0, fun n _ => cc_le_trans (ratAbs_sub_le (x.seq n) (y.seq n) (z.seq n)) (by
-    have h := cc_add_le_add_left (invSucc_nonneg k)
+  fun k => ⟨0, fun n _ => _root_.AxiomaticCircuits.m178_rat_le_trans (ratAbs_sub_le (x.seq n) (y.seq n) (z.seq n)) (by
+    have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k)
       (ratAbs (x.seq n - y.seq n) + ratAbs (y.seq n - z.seq n))
     rwa [add_zero] at h)⟩
 
@@ -274,7 +227,7 @@ theorem realMul_nonneg {a b : CauchyReal} (ha : realZero ≤ᵣ a) (hb : realZer
   let B := realBound a + realBound b + 1
   have hBpos : 0 < B := Nat.succ_pos _
   let m := B * (k + 1) - 1
-  have hm1 : m + 1 = B * (k + 1) := cc_nat_sub_add_cancel (Nat.mul_pos hBpos (Nat.succ_pos k))
+  have hm1 : m + 1 = B * (k + 1) := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos hBpos (Nat.succ_pos k))
   obtain ⟨Na, hNa⟩ := ha m
   obtain ⟨Nb, hNb⟩ := hb m
   refine ⟨natMax4 Na Nb (a.mod 0) (b.mod 0), fun n hn => ?_⟩
@@ -289,7 +242,7 @@ theorem realMul_nonneg {a b : CauchyReal} (ha : realZero ≤ᵣ a) (hb : realZer
   have hBb : ratAbs (b.seq n) ≤ ratNatCast (realBound b) :=
     realBound_spec b n (Nat.le_trans (le_natMax4_4 _ _ _ _) hn)
   have hprod : (0 : FieldLeanRat) ≤ (a.seq n + invSucc m) * (b.seq n + invSucc m) :=
-    cc_mul_nonneg han hbn
+    _root_.AxiomaticCircuits.m178_rat_mul_nonneg han hbn
   have hexp : (a.seq n + invSucc m) * (b.seq n + invSucc m) =
       a.seq n * b.seq n + (a.seq n + b.seq n + invSucc m) * invSucc m := by
     rw [mul_add, add_mul, add_mul, add_mul, add_mul]
@@ -301,31 +254,31 @@ theorem realMul_nonneg {a b : CauchyReal} (ha : realZero ≤ᵣ a) (hb : realZer
           rw [← add_assoc (b.seq n * invSucc m), add_comm (b.seq n * invSucc m)]
   rw [hexp] at hprod
   have hsum_le : a.seq n + b.seq n + invSucc m ≤ ratNatCast B := by
-    have ha_le : a.seq n ≤ ratNatCast (realBound a) := cc_le_trans (le_ratAbs_self _) hBa
-    have hb_le : b.seq n ≤ ratNatCast (realBound b) := cc_le_trans (le_ratAbs_self _) hBb
+    have ha_le : a.seq n ≤ ratNatCast (realBound a) := _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) hBa
+    have hb_le : b.seq n ≤ ratNatCast (realBound b) := _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) hBb
     have hi_le : invSucc m ≤ (1 : FieldLeanRat) := by
       have := invSucc_le_invSucc (Nat.zero_le m)
       have h0 : invSucc 0 = (1 : FieldLeanRat) := by
-        rw [invSucc_eq_inv]; change inv (ratNatCast 1) = 1; rw [cc_ratNatCast_one, cc_inv_one]
+        rw [invSucc_eq_inv]; change inv (ratNatCast 1) = 1; rw [_root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
       rwa [h0] at this
     calc a.seq n + b.seq n + invSucc m
       _ ≤ (ratNatCast (realBound a) + ratNatCast (realBound b)) + 1 :=
-          cc_add_le_add (cc_add_le_add ha_le hb_le) hi_le
+          _root_.AxiomaticCircuits.m178_rat_add_le_add (_root_.AxiomaticCircuits.m178_rat_add_le_add ha_le hb_le) hi_le
       _ = ratNatCast (realBound a + realBound b + 1) := by
-          rw [ratNatCast_add, ratNatCast_add, cc_ratNatCast_one]
+          rw [ratNatCast_add, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one]
       _ = ratNatCast B := rfl
   have herr : (a.seq n + b.seq n + invSucc m) * invSucc m ≤ invSucc k := by
     have h1 : (a.seq n + b.seq n + invSucc m) * invSucc m ≤ ratNatCast B * invSucc m :=
-      cc_mul_le_mul_nonneg_right hsum_le (invSucc_nonneg m)
+      _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right hsum_le (invSucc_nonneg m)
     have h2 : ratNatCast B * invSucc m = invSucc k := by
       rw [invSucc_eq_inv, invSucc_eq_inv, hm1, ratNatCast_mul]
       have hBp : (0 : FieldLeanRat) < ratNatCast B := by
-        have := ratNatCast_pos (B - 1); rwa [cc_nat_sub_add_cancel hBpos] at this
+        have := ratNatCast_pos (B - 1); rwa [_root_.AxiomaticCircuits.nat_sub_add_cancel hBpos] at this
       have hkp : (0 : FieldLeanRat) < ratNatCast (k + 1) := ratNatCast_pos k
       exact cc_mul_inv_cancel_left (ne_of_gt hBp) (ne_of_gt hkp)
     rwa [h2] at h1
   change (0 : FieldLeanRat) ≤ a.seq n * b.seq n + invSucc k
-  exact cc_le_trans hprod (cc_add_le_add_left herr (a.seq n * b.seq n))
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans hprod (_root_.AxiomaticCircuits.m178_rat_add_le_add_left herr (a.seq n * b.seq n))
 
 theorem realMul_le_mul_of_nonneg_left {a b c : CauchyReal}
     (ha : realZero ≤ᵣ a) (hbc : b ≤ᵣ c) : realMul a b ≤ᵣ realMul a c := by
@@ -425,7 +378,7 @@ theorem realSum_const (c : CauchyReal) :
 
 theorem realSum_telescope (h : Nat → CauchyReal) :
     ∀ n, realSum (fun i => realSub (h (i + 1)) (h i)) n ≈ᵣ realSub (h n) (h 0)
-  | 0 => realEquiv_symm (cc_realSub_self (h 0))
+  | 0 => realEquiv_symm (_root_.AxiomaticCircuits.realSub_self (h 0))
   | n + 1 => by
     have ih := realSum_telescope h n
     refine realEquiv_trans (realAdd_congr ih (realEquiv_refl _)) ?_
@@ -467,7 +420,7 @@ def UniformlyContinuousOn (f : CauchyReal → CauchyReal) (a b : CauchyReal) (ω
 theorem const_uniformlyContinuousOn (c a b : CauchyReal) :
     UniformlyContinuousOn (fun _ => c) a b (fun _ => 0) :=
   fun k _ _ _ _ _ _ _ =>
-    realLe_trans (realLe_of_equiv (realEquiv_trans (realAbs_congr (cc_realSub_self c)) realAbs_zero))
+    realLe_trans (realLe_of_equiv (realEquiv_trans (realAbs_congr (_root_.AxiomaticCircuits.realSub_self c)) realAbs_zero))
       (realOfRat_invSucc_nonneg k)
 
 theorem id_uniformlyContinuousOn (a b : CauchyReal) :
@@ -505,8 +458,8 @@ theorem hasUniformDeriv_const (c a b : CauchyReal) :
     HasUniformDeriv (fun _ => c) (fun _ => realZero) a b (fun _ => 0) := by
   intro k x y _ _ _ _ _
   have hzero : realSub (realSub c c) (realMul realZero (realSub y x)) ≈ᵣ realZero :=
-    realEquiv_trans (realSub_congr (cc_realSub_self c) (realMul_zero_left (realSub y x)))
-      (cc_realSub_self realZero)
+    realEquiv_trans (realSub_congr (_root_.AxiomaticCircuits.realSub_self c) (realMul_zero_left (realSub y x)))
+      (_root_.AxiomaticCircuits.realSub_self realZero)
   exact realLe_trans
     (realLe_of_equiv (realEquiv_trans (realAbs_congr hzero) realAbs_zero))
     (realMul_nonneg (realOfRat_invSucc_nonneg k) (realAbs_nonneg _))
@@ -516,7 +469,7 @@ theorem hasUniformDeriv_id (a b : CauchyReal) :
   intro k x y _ _ _ _ _
   have hzero : realSub (realSub y x) (realMul realOne (realSub y x)) ≈ᵣ realZero :=
     realEquiv_trans (realSub_congr (realEquiv_refl _) (realOne_mul (realSub y x)))
-      (cc_realSub_self (realSub y x))
+      (_root_.AxiomaticCircuits.realSub_self (realSub y x))
   exact realLe_trans
     (realLe_of_equiv (realEquiv_trans (realAbs_congr hzero) realAbs_zero))
     (realMul_nonneg (realOfRat_invSucc_nonneg k) (realAbs_nonneg _))
@@ -528,13 +481,13 @@ theorem hasUniformDeriv_add {f f' g g' : CauchyReal → CauchyReal}
       a b (fun k => natMax (ωf (2 * k + 1)) (ωg (2 * k + 1))) := by
   intro k x y hax hxb hay hyb hxy
   have hxf := hf (2 * k + 1) x y hax hxb hay hyb
-    (realLe_trans hxy (fun j => ⟨0, fun _ _ => cc_le_trans
+    (realLe_trans hxy (fun j => ⟨0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans
       (invSucc_le_invSucc (le_natMax_left _ _))
-      (by have h := cc_add_le_add_left (invSucc_nonneg j) (invSucc (ωf (2 * k + 1))); rwa [add_zero] at h)⟩))
+      (by have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc (ωf (2 * k + 1))); rwa [add_zero] at h)⟩))
   have hxg := hg (2 * k + 1) x y hax hxb hay hyb
-    (realLe_trans hxy (fun j => ⟨0, fun _ _ => cc_le_trans
+    (realLe_trans hxy (fun j => ⟨0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans
       (invSucc_le_invSucc (le_natMax_right _ _))
-      (by have h := cc_add_le_add_left (invSucc_nonneg j) (invSucc (ωg (2 * k + 1))); rwa [add_zero] at h)⟩))
+      (by have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc (ωg (2 * k + 1))); rwa [add_zero] at h)⟩))
   have hrearr :
       realSub (realSub (realAdd (f y) (g y)) (realAdd (f x) (g x)))
         (realMul (realAdd (f' x) (g' x)) (realSub y x)) ≈ᵣ
@@ -553,7 +506,7 @@ theorem hasUniformDeriv_add {f f' g g' : CauchyReal → CauchyReal}
       rw [add_mul]
       rw [sub_eq_add_neg ((f y).seq n + (g y).seq n),
           sub_eq_add_neg (((f y).seq n + (g y).seq n) + _),
-          cc_neg_add_rev, cc_neg_add_rev]
+          _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
       rw [sub_eq_add_neg ((f y).seq n), sub_eq_add_neg ((f y).seq n + _),
           sub_eq_add_neg ((g y).seq n), sub_eq_add_neg ((g y).seq n + _)]
       rw [add_add_add_comm ((f y).seq n) ((g y).seq n),
@@ -582,7 +535,7 @@ theorem hasUniformDeriv_scale (c : CauchyReal) {f f' : CauchyReal → CauchyReal
   let B := realBound c
   have hBpos : 0 < B := realBound_pos c
   let m := B * (k + 1) - 1
-  have hm1 : m + 1 = B * (k + 1) := cc_nat_sub_add_cancel (Nat.mul_pos hBpos (Nat.succ_pos k))
+  have hm1 : m + 1 = B * (k + 1) := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos hBpos (Nat.succ_pos k))
   have hxf := hf m x y hax hxb hay hyb hxy
   have hrearr :
       realSub (realSub (realMul c (f y)) (realMul c (f x)))
@@ -600,8 +553,8 @@ theorem hasUniformDeriv_scale (c : CauchyReal) {f f' : CauchyReal → CauchyReal
           ← sub_eq_add_neg, ← sub_eq_add_neg, mul_assoc]
     rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg j
   have habs_c : realAbs c ≤ᵣ realOfNat B := fun j => ⟨c.mod 0, fun n hn =>
-    cc_le_trans (realBound_spec c n hn) (by
-      have h := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at h)⟩
+    _root_.AxiomaticCircuits.m178_rat_le_trans (realBound_spec c n hn) (by
+      have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at h)⟩
   have h1 := realLe_trans
     (realLe_of_equiv (realEquiv_trans (realAbs_congr hrearr) (realAbs_mul c _)))
     (realMul_le_mul_of_nonneg (realAbs_nonneg c)
@@ -612,7 +565,7 @@ theorem hasUniformDeriv_scale (c : CauchyReal) {f f' : CauchyReal → CauchyReal
       change ratAbs (ratNatCast B * invSucc m - invSucc k) ≤ invSucc j
       rw [invSucc_eq_inv, invSucc_eq_inv, hm1, ratNatCast_mul]
       have hBp : (0 : FieldLeanRat) < ratNatCast B := by
-        have := ratNatCast_pos (B - 1); rwa [cc_nat_sub_add_cancel hBpos] at this
+        have := ratNatCast_pos (B - 1); rwa [_root_.AxiomaticCircuits.nat_sub_add_cancel hBpos] at this
       rw [cc_mul_inv_cancel_left (ne_of_gt hBp) (ne_of_gt (ratNatCast_pos k)), sub_self, ratAbs_zero]
       exact invSucc_nonneg j⟩
   exact realLe_congr (realEquiv_refl _)
@@ -636,7 +589,7 @@ theorem hasUniformDeriv_neg {f f' : CauchyReal → CauchyReal}
         -(((f y).seq n - (f x).seq n) - (f' x).seq n * (y.seq n - x.seq n)) := by
       rw [neg_mul, sub_eq_add_neg (-(f y).seq n), sub_eq_add_neg ((f y).seq n),
           sub_eq_add_neg (-(f y).seq n + _), sub_eq_add_neg ((f y).seq n + _),
-          cc_neg_add_rev, cc_neg_add_rev]
+          _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
     rw [hval, sub_self, ratAbs_zero]; exact invSucc_nonneg j
   exact realLe_congr (realEquiv_symm (realEquiv_trans (realAbs_congr heq) (realAbs_neg _)))
     (realEquiv_refl _) hxf
@@ -725,8 +678,8 @@ theorem riemannSum_scale (c : CauchyReal) (f : CauchyReal → CauchyReal) (a b :
 
 private theorem realOfRat_invSucc_le {m n : Nat} (h : n ≤ m) :
     realOfRat (invSucc m) ≤ᵣ realOfRat (invSucc n) :=
-  fun j => ⟨0, fun _ _ => cc_le_trans (invSucc_le_invSucc h) (by
-    have hh := cc_add_le_add_left (invSucc_nonneg j) (invSucc n); rwa [add_zero] at hh)⟩
+  fun j => ⟨0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_le_invSucc h) (by
+    have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc n); rwa [add_zero] at hh)⟩
 
 private theorem realOfRat_invSucc_half_add (k : Nat) :
     realAdd (realOfRat (invSucc (2 * k + 1))) (realOfRat (invSucc (2 * k + 1))) ≈ᵣ
@@ -747,9 +700,9 @@ private theorem realOfNat_mul_invSucc_cancel (B : Nat) (hB : 0 < B) (k : Nat) :
   fun j => ⟨0, fun _ _ => by
     change ratAbs (ratNatCast B * invSucc (B * (k + 1) - 1) - invSucc k) ≤ invSucc j
     rw [invSucc_eq_inv, invSucc_eq_inv,
-        cc_nat_sub_add_cancel (Nat.mul_pos hB (Nat.succ_pos k)), ratNatCast_mul]
+        _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos hB (Nat.succ_pos k)), ratNatCast_mul]
     have hBp : (0 : FieldLeanRat) < ratNatCast B := by
-      have := ratNatCast_pos (B - 1); rwa [cc_nat_sub_add_cancel hB] at this
+      have := ratNatCast_pos (B - 1); rwa [_root_.AxiomaticCircuits.nat_sub_add_cancel hB] at this
     rw [cc_mul_inv_cancel_left (ne_of_gt hBp) (ne_of_gt (ratNatCast_pos k)), sub_self, ratAbs_zero]
     exact invSucc_nonneg j⟩
 
@@ -761,15 +714,15 @@ private theorem realAbs_add3_le (x y z : CauchyReal) :
 private theorem realOfRat_invSucc_le_one (m : Nat) : realOfRat (invSucc m) ≤ᵣ realOne :=
   fun j => ⟨0, fun _ _ => by
     have h0 : invSucc 0 = (1 : FieldLeanRat) := by
-      rw [invSucc_eq_inv]; change inv (ratNatCast 1) = 1; rw [cc_ratNatCast_one, cc_inv_one]
+      rw [invSucc_eq_inv]; change inv (ratNatCast 1) = 1; rw [_root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
     have hle : invSucc m ≤ (1 : FieldLeanRat) := by
       have := invSucc_le_invSucc (Nat.zero_le m); rwa [h0] at this
-    exact cc_le_trans hle (by
-      have hh := cc_add_le_add_left (invSucc_nonneg j) (1 : FieldLeanRat); rwa [add_zero] at hh)⟩
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans hle (by
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (1 : FieldLeanRat); rwa [add_zero] at hh)⟩
 
-private theorem realOfNat_nonneg (n : Nat) : realZero ≤ᵣ realOfNat n :=
-  fun j => ⟨0, fun _ _ => cc_le_trans (ratNatCast_nonneg n) (by
-    have hh := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast n); rwa [add_zero] at hh)⟩
+theorem shared_161_realOfNat_nonneg (n : Nat) : realZero ≤ᵣ realOfNat n :=
+  fun j => ⟨0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans (ratNatCast_nonneg n) (by
+    have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast n); rwa [add_zero] at hh)⟩
 
 private theorem cc_mul_sub_expand (a b c : FieldLeanRat) : a * (b - c) = a * b - a * c := by
   rw [sub_eq_add_neg b c, mul_add, mul_neg, ← sub_eq_add_neg]
@@ -777,10 +730,6 @@ private theorem cc_mul_sub_expand (a b c : FieldLeanRat) : a * (b - c) = a * b -
 private theorem cc_sub_mul_expand (a b c : FieldLeanRat) : (a - b) * c = a * c - b * c := by
   rw [sub_eq_add_neg a b, add_mul, neg_mul, ← sub_eq_add_neg]
 
-private theorem cc_sub_cancel_add (a b c : FieldLeanRat) :
-    (a - b) + (b - c) = a - c := by
-  rw [sub_eq_add_neg a b, sub_eq_add_neg b c, sub_eq_add_neg a c,
-      add_assoc a (-b), ← add_assoc (-b) b, neg_add_cancel, zero_add]
 
 private theorem cc_prod_core (fy fx gy gx : FieldLeanRat) :
     (gx * (fy - fx) + fx * (gy - gx)) + (gy - gx) * (fy - fx) = fy * gy - fx * gx := by
@@ -788,7 +737,7 @@ private theorem cc_prod_core (fy fx gy gx : FieldLeanRat) :
     rw [mul_comm fx (gy - gx), ← mul_add, add_comm fx (fy - fx), sub_add_cancel, mul_comm]
   rw [add_assoc, h1, cc_mul_sub_expand gx fy fx, cc_mul_sub_expand fy gy gx,
       mul_comm gx fy, mul_comm gx fx]
-  rw [add_comm (fy * gx - fx * gx), cc_sub_cancel_add]
+  rw [add_comm (fy * gx - fx * gx), _root_.AxiomaticCircuits.shared_503_ct_telescope]
 
 private theorem cc_prod_rule_ident (fy fx gy gx df dg dx : FieldLeanRat) :
     (fy * gy - fx * gx) - (df * gx + fx * dg) * dx =
@@ -797,7 +746,7 @@ private theorem cc_prod_rule_ident (fy fx gy gx df dg dx : FieldLeanRat) :
     rw [add_mul, ← mul_assoc gx df dx, mul_comm gx df, mul_assoc fx dg dx]
   rw [cc_mul_sub_expand gx, cc_mul_sub_expand fx, ← cc_prod_core fy fx gy gx]
   rw [sub_eq_add_neg (gx * (fy - fx)), sub_eq_add_neg (fx * (gy - gx)),
-      add_add_add_comm (gx * (fy - fx)), ← cc_neg_add_rev, hterm]
+      add_add_add_comm (gx * (fy - fx)), ← _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, hterm]
   rw [sub_eq_add_neg ((gx * (fy - fx) + fx * (gy - gx)) + (gy - gx) * (fy - fx)),
       add_comm (gx * (fy - fx) + fx * (gy - gx)) ((gy - gx) * (fy - fx)),
       add_assoc ((gy - gx) * (fy - fx)),
@@ -833,7 +782,7 @@ theorem hasUniformDeriv_lipschitz_of_bound {f f' : CauchyReal → CauchyReal}
   have h0 : realOfRat (invSucc 0) ≈ᵣ realOne := fun j => ⟨0, fun _ _ => by
     change ratAbs (invSucc 0 - 1) ≤ invSucc j
     rw [invSucc_eq_inv]; change ratAbs (inv (ratNatCast 1) - 1) ≤ invSucc j
-    rw [cc_ratNatCast_one, cc_inv_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
+    rw [_root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
   have hterm1 : realAbs (realSub (realSub (f y) (f x)) (realMul (f' x) (realSub y x))) ≤ᵣ
       realMul realOne (realAbs (realSub y x)) :=
     realLe_congr (realEquiv_refl _) (realMul_congr h0 (realEquiv_refl _)) hd
@@ -920,7 +869,7 @@ theorem hasUniformDeriv_mul {f f' g g' : CauchyReal → CauchyReal}
       realMul (realOfRat (invSucc k3)) (realAbs (realSub y x)) := by
     have ha := realLe_trans (realLe_of_equiv (realAbs_mul _ _))
       (realMul_le_mul_of_nonneg (realAbs_nonneg _)
-        (realMul_nonneg (realOfNat_nonneg (Mf + 1)) (realAbs_nonneg _))
+        (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg (Mf + 1)) (realAbs_nonneg _))
         h3 hlip)
     have hrearr :
         realMul (realOfRat (invSucc m3)) (realMul (realOfNat (Mf + 1)) (realAbs (realSub y x))) ≈ᵣ
@@ -978,7 +927,7 @@ theorem hasUniformDeriv_comp {g g' f f' : CauchyReal → CauchyReal}
   have hfx_dy : realAbs (realSub (f y) (f x)) ≤ᵣ realOfRat (invSucc (ωg mg)) :=
     realLe_congr (realEquiv_refl _)
       (realOfNat_mul_invSucc_cancel (Mf + 1) (Nat.succ_pos Mf) (ωg mg))
-      (realLe_trans hlip (realMul_le_mul_of_nonneg_left (realOfNat_nonneg (Mf + 1)) hxyg))
+      (realLe_trans hlip (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg (Mf + 1)) hxyg))
   have hfx_in := hmaps x hax hxb
   have hfy_in := hmaps y hay hyb
   have hgd := hg mg (f x) (f y) hfx_in.1 hfx_in.2 hfy_in.1 hfy_in.2 hfx_dy
@@ -1001,7 +950,7 @@ theorem hasUniformDeriv_comp {g g' f f' : CauchyReal → CauchyReal}
       let C := (g' (f x)).seq n * ((f' x).seq n * (y.seq n - x.seq n))
       rw [cc_mul_sub_expand ((g' (f x)).seq n) ((f y).seq n - (f x).seq n), mul_assoc]
       change (A - B) + (B - C) = A - C
-      exact cc_sub_cancel_add A B C
+      exact _root_.AxiomaticCircuits.shared_503_ct_telescope A B C
     rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg j
   have ht1 : realAbs (realSub (realSub (g (f y)) (g (f x)))
       (realMul (g' (f x)) (realSub (f y) (f x)))) ≤ᵣ
@@ -1061,7 +1010,7 @@ theorem gridPoint_diff (a b : CauchyReal) (N i : Nat) :
   have heq : (a.seq n + ratNatCast (i + 1) * (stepSize a b N).seq n) -
       (a.seq n + ratNatCast i * (stepSize a b N).seq n) = (stepSize a b N).seq n := by
     rw [ratNatCast_succ, add_mul, one_mul]
-    rw [sub_eq_add_neg (a.seq n + _), cc_neg_add_rev,
+    rw [sub_eq_add_neg (a.seq n + _), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev,
         add_add_add_comm (a.seq n), add_neg_cancel, zero_add,
         add_comm (ratNatCast i * _), add_assoc, add_neg_cancel, add_zero]
   rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg k
@@ -1073,12 +1022,12 @@ theorem stepSize_nonneg {a b : CauchyReal} (hab : a ≤ᵣ b) (N : Nat) :
 theorem gridPoint_in_interval {a b : CauchyReal} (hab : a ≤ᵣ b) (N i : Nat) (hi : i ≤ N + 1) :
     a ≤ᵣ gridPoint a b N i ∧ gridPoint a b N i ≤ᵣ b := by
   constructor
-  · have hnn := realMul_nonneg (realOfNat_nonneg i) (stepSize_nonneg hab N)
+  · have hnn := realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg i) (stepSize_nonneg hab N)
     exact realLe_congr (realAdd_zero a) (realEquiv_refl _) (realAdd_le_add (realLe_refl a) hnn)
   · have hdiff : i ≤ N + 1 := hi
     have hmono : realOfNat i ≤ᵣ realOfNat (N + 1) := fun j => ⟨0, fun _ _ =>
-      cc_le_trans (ratNatCast_le_mono hdiff) (by
-        have hh := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast (N + 1)); rwa [add_zero] at hh)⟩
+      _root_.AxiomaticCircuits.m178_rat_le_trans (ratNatCast_le_mono hdiff) (by
+        have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast (N + 1)); rwa [add_zero] at hh)⟩
     have hmul := realMul_le_mul_of_nonneg_right (stepSize_nonneg hab N) hmono
     exact realLe_congr (realEquiv_refl _) (gridPoint_end a b N)
       (realAdd_le_add (realLe_refl a) hmul)
@@ -1103,7 +1052,7 @@ theorem realSum_blocks (g : Nat → CauchyReal) (K : Nat) :
 
 theorem realSum_sub (g₁ g₂ : Nat → CauchyReal) :
     ∀ n, realSum (fun i => realSub (g₁ i) (g₂ i)) n ≈ᵣ realSub (realSum g₁ n) (realSum g₂ n)
-  | 0 => realEquiv_symm (cc_realSub_self realZero)
+  | 0 => realEquiv_symm (_root_.AxiomaticCircuits.realSub_self realZero)
   | n + 1 => by
     have ih := realSum_sub g₁ g₂ n
     refine realEquiv_trans (realAdd_congr ih (realEquiv_refl _)) ?_
@@ -1113,7 +1062,7 @@ theorem realSum_sub (g₁ g₂ : Nat → CauchyReal) :
     have heq : ((realSum g₁ n).seq m - (realSum g₂ n).seq m) + ((g₁ n).seq m - (g₂ n).seq m) =
         ((realSum g₁ n).seq m + (g₁ n).seq m) - ((realSum g₂ n).seq m + (g₂ n).seq m) := by
       rw [sub_eq_add_neg ((realSum g₁ n).seq m), sub_eq_add_neg ((g₁ n).seq m),
-          sub_eq_add_neg ((realSum g₁ n).seq m + _), cc_neg_add_rev, add_add_add_comm]
+          sub_eq_add_neg ((realSum g₁ n).seq m + _), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, add_add_add_comm]
     rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg k
 
 theorem realAbs_of_nonneg {x : CauchyReal} (hx : realZero ≤ᵣ x) : realAbs x ≈ᵣ x := by
@@ -1136,17 +1085,17 @@ theorem realAbs_of_nonneg {x : CauchyReal} (hx : realZero ≤ᵣ x) : realAbs x 
   | isTrue hlt =>
     rw [ratAbs_of_neg hlt]
     have hneg_le : -x.seq n ≤ invSucc (2 * k + 1) := by
-      have h1 := cc_add_le_add_left hn' (-x.seq n)
+      have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hn' (-x.seq n)
       rw [add_zero, ← add_assoc, neg_add_cancel, zero_add] at h1
       exact h1
     have hpos : (0 : FieldLeanRat) ≤ -x.seq n + -x.seq n := by
       have hnp : (0 : FieldLeanRat) ≤ -x.seq n := by
-        have := cc_add_le_add_left ((le_iff_lt_or_eq _ _).mpr (Or.inl hlt)) (-x.seq n)
+        have := _root_.AxiomaticCircuits.m178_rat_add_le_add_left ((le_iff_lt_or_eq _ _).mpr (Or.inl hlt)) (-x.seq n)
         rw [neg_add_cancel, add_zero] at this; exact this
-      have := cc_add_le_add hnp hnp; rwa [add_zero] at this
+      have := _root_.AxiomaticCircuits.m178_rat_add_le_add hnp hnp; rwa [add_zero] at this
     rw [sub_eq_add_neg (-x.seq n) (x.seq n), ratAbs_of_nonneg hpos]
     calc -x.seq n + -x.seq n
-      _ ≤ invSucc (2 * k + 1) + invSucc (2 * k + 1) := cc_add_le_add hneg_le hneg_le
+      _ ≤ invSucc (2 * k + 1) + invSucc (2 * k + 1) := _root_.AxiomaticCircuits.m178_rat_add_le_add hneg_le hneg_le
       _ = invSucc k := invSucc_add_invSucc_eq k
 
 theorem realSum_le_sum_lt {g₁ g₂ : Nat → CauchyReal} :
@@ -1269,10 +1218,10 @@ private theorem riemannSum_refine_bound_aux {f : CauchyReal → CauchyReal} {a b
             (gridPoint a b N i).seq n) - (realMul (realOfNat j) (stepSize a b M)).seq n) ≤ invSucc q
           rw [add_comm ((gridPoint a b N i).seq n), sub_eq_add_neg ((realMul (realOfNat j) (stepSize a b M)).seq n + _), add_assoc, add_neg_cancel, add_zero, sub_self, ratAbs_zero]
           exact invSucc_nonneg q⟩)
-    have habs_nn := realAbs_of_nonneg (realMul_nonneg (realOfNat_nonneg j) (stepSize_nonneg hab M))
+    have habs_nn := realAbs_of_nonneg (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg j) (stepSize_nonneg hab M))
     have hmono_j : realOfNat j ≤ᵣ realOfNat (K + 1) := fun q => ⟨0, fun _ _ =>
-      cc_le_trans (ratNatCast_le_mono (Nat.le_of_lt hj)) (by
-        have hh := cc_add_le_add_left (invSucc_nonneg q) (ratNatCast (K + 1)); rwa [add_zero] at hh)⟩
+      _root_.AxiomaticCircuits.m178_rat_le_trans (ratNatCast_le_mono (Nat.le_of_lt hj)) (by
+        have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg q) (ratNatCast (K + 1)); rwa [add_zero] at hh)⟩
     have hdist : realAbs (realSub (gridPoint a b M (i * (K + 1) + j)) (gridPoint a b N i)) ≤ᵣ
         realOfRat (invSucc (ω k)) :=
       realLe_trans
@@ -1331,7 +1280,7 @@ theorem riemannSum_refine_bound {f : CauchyReal → CauchyReal} {a b : CauchyRea
     realAbs (realSub (riemannSum f a b ((N + 1) * (K + 1) - 1)) (riemannSum f a b N)) ≤ᵣ
       realMul (realOfRat (invSucc k)) (realSub b a) :=
   riemannSum_refine_bound_aux hab hf N K ((N + 1) * (K + 1) - 1) k
-    (cc_nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos N) (Nat.succ_pos K))) hstep
+    (_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos N) (Nat.succ_pos K))) hstep
 
 /-- Computable mesh-size modulus ensuring `stepSize a b N ≤ 1/(ω k + 1)` whenever `N ≥ integralModulus`. -/
 def integralModulus (a b : CauchyReal) (ω : Nat → Nat) (k : Nat) : Nat :=
@@ -1343,12 +1292,12 @@ theorem stepSize_le_of_ge_integralModulus {a b : CauchyReal} {ω : Nat → Nat} 
   let B := realBound (realSub b a)
   have hBpos : 0 < B := realBound_pos (realSub b a)
   have hba : realSub b a ≤ᵣ realOfNat B := fun j => ⟨(realSub b a).mod 0, fun n hn =>
-    cc_le_trans (le_ratAbs_self _) (cc_le_trans (realBound_spec (realSub b a) n hn) (by
-      have hh := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at hh))⟩
+    _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) (_root_.AxiomaticCircuits.m178_rat_le_trans (realBound_spec (realSub b a) n hn) (by
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at hh))⟩
   have hinv : realOfRat (invSucc N) ≤ᵣ realOfRat (invSucc (integralModulus a b ω k)) :=
     realOfRat_invSucc_le hN
   have hmul := realMul_le_mul_of_nonneg_right (realOfRat_invSucc_nonneg N) hba
-  have hmul2 := realMul_le_mul_of_nonneg_left (realOfNat_nonneg B) hinv
+  have hmul2 := realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg B) hinv
   have hcancel := realOfNat_mul_invSucc_cancel B hBpos (ω k)
   exact realLe_trans (realLe_trans hmul hmul2) (realLe_of_equiv hcancel)
 
@@ -1372,8 +1321,8 @@ theorem riemannSum_cauchy {f : CauchyReal → CauchyReal} {a b : CauchyReal}
   have hr1' := realLe_congr (realAbs_sub_comm _ _) (realEquiv_refl _) hr1
   have hsum := realLe_trans htri (realAdd_le_add hr1' hr2)
   have hba : realSub b a ≤ᵣ realOfNat B := fun j => ⟨(realSub b a).mod 0, fun r hr =>
-    cc_le_trans (le_ratAbs_self _) (cc_le_trans (realBound_spec (realSub b a) r hr) (by
-      have hh := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at hh))⟩
+    _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) (_root_.AxiomaticCircuits.m178_rat_le_trans (realBound_spec (realSub b a) r hr) (by
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at hh))⟩
   have hbound1 := realLe_trans (realMul_le_mul_of_nonneg_left (realOfRat_invSucc_nonneg k') hba)
     (realLe_of_equiv (realEquiv_trans (realMul_comm _ _) (realOfNat_mul_invSucc_cancel B hBpos (2 * k + 1))))
   have h2 := realLe_trans hsum (realAdd_le_add hbound1 hbound1)
@@ -1381,13 +1330,13 @@ theorem riemannSum_cauchy {f : CauchyReal → CauchyReal} {a b : CauchyReal}
     realLe_congr (realEquiv_refl _) (realOfRat_invSucc_half_add k) h2
   constructor
   · intro q; obtain ⟨P, hP⟩ := habs_le q
-    exact ⟨P, fun r hr => cc_le_trans (le_ratAbs_self _) (hP r hr)⟩
+    exact ⟨P, fun r hr => _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) (hP r hr)⟩
   · intro q; obtain ⟨P, hP⟩ := habs_le q
     refine ⟨P, fun r hr => ?_⟩
     have h : ratAbs ((riemannSum f a b m).seq r - (riemannSum f a b n).seq r) ≤
         (realOfRat (invSucc k)).seq r + invSucc q := hP r hr
     rw [ratAbs_sub_comm] at h
-    exact cc_le_trans (le_ratAbs_self _) h
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) h
 
 /-- **Constructive Definite Riemann Integral** `∫_a^b f(t) dt` for `UniformlyContinuousOn f a b ω`. -/
 def constructiveIntegral (f : CauchyReal → CauchyReal) (a b : CauchyReal)
@@ -1412,7 +1361,7 @@ theorem constructiveIntegral_tendsto {f : CauchyReal → CauchyReal} {a b : Cauc
   constructor
   · have hsub_eq : ((constructiveIntegral f a b hab hf).seq n - (riemannSum f a b N).seq n) =
         -((riemannSum f a b N).seq n - (constructiveIntegral f a b hab hf).seq n) := by
-      rw [sub_eq_add_neg, sub_eq_add_neg, cc_neg_add_rev, neg_neg, add_comm]
+      rw [sub_eq_add_neg, sub_eq_add_neg, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_comm]
     have hb' : ((constructiveIntegral f a b hab hf).seq n - (riemannSum f a b N).seq n) ≤
         (realOfRat (invSucc k)).seq n + invSucc j := hb
     have hc1 := cc_add_le_add_right hb' ((riemannSum f a b N).seq n - (constructiveIntegral f a b hab hf).seq n)
@@ -1435,7 +1384,7 @@ theorem constructiveIntegral_const (c a b : CauchyReal) (hab : a ≤ᵣ b) :
     (fun k => ⟨0, fun N _ =>
       realLe_trans (realLe_of_equiv (realEquiv_trans
         (realAbs_congr (realEquiv_trans (realSub_congr (riemannSum_const c a b N) (realEquiv_refl _))
-          (cc_realSub_self _))) realAbs_zero))
+          (_root_.AxiomaticCircuits.realSub_self _))) realAbs_zero))
         (realOfRat_invSucc_nonneg k)⟩)
 
 theorem constructiveIntegral_congr {f g : CauchyReal → CauchyReal} {a b : CauchyReal}
@@ -1477,7 +1426,7 @@ theorem hasUniformDeriv_eval_congr {f f' : CauchyReal → CauchyReal} {a b : Cau
     {x y : CauchyReal} (hax : a ≤ᵣ x) (hxb : x ≤ᵣ b) (hay : a ≤ᵣ y) (hyb : y ≤ᵣ b)
     (hxy : x ≈ᵣ y) : f x ≈ᵣ f y := by
   have hsub0 : realSub y x ≈ᵣ realZero :=
-    realEquiv_trans (realSub_congr (realEquiv_symm hxy) (realEquiv_refl x)) (cc_realSub_self x)
+    realEquiv_trans (realSub_congr (realEquiv_symm hxy) (realEquiv_refl x)) (_root_.AxiomaticCircuits.realSub_self x)
   have habs0 : realAbs (realSub y x) ≈ᵣ realZero :=
     realEquiv_trans (realAbs_congr hsub0) realAbs_zero
   have hd0 := hd 0 x y hax hxb hay hyb
@@ -1516,10 +1465,10 @@ private theorem invSucc_five_le_one (k : Nat) :
           rw [add_mul, add_mul, add_mul, add_mul, one_mul,
               ← add_assoc (invSucc (6 * k + 5) + invSucc (6 * k + 5) + invSucc (6 * k + 5))]
       _ = ratNatCast 5 * invSucc (6 * k + 5) := by
-          rw [← cc_ratNatCast_one, ← ratNatCast_add, ← ratNatCast_add, ← ratNatCast_add, ← ratNatCast_add]
+          rw [← _root_.AxiomaticCircuits.ratNatCast_one, ← ratNatCast_add, ← ratNatCast_add, ← ratNatCast_add, ← ratNatCast_add]
   rw [hsum]
   have h56 : ratNatCast 5 ≤ ratNatCast 6 := ratNatCast_le_mono (by decide)
-  have hstep := cc_mul_le_mul_nonneg_right h56 (invSucc_nonneg (6 * k + 5))
+  have hstep := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right h56 (invSucc_nonneg (6 * k + 5))
   have h6eq : ratNatCast 6 * invSucc (6 * k + 5) = invSucc k := by
     rw [invSucc_eq_inv, invSucc_eq_inv]
     have hmul : 6 * k + 5 + 1 = 6 * (k + 1) := by
@@ -1586,7 +1535,7 @@ theorem constructiveIntegral_mono {f g : CauchyReal → CauchyReal} {a b : Cauch
             ((invSucc k6 + invSucc k6) + invSucc k6 + (invSucc k6 + invSucc k6)) := by
           rw [add_assoc ((constructiveIntegral g a b hab hg).seq n),
               add_assoc ((constructiveIntegral g a b hab hg).seq n)]
-  exact cc_le_trans hchain (cc_add_le_add_left (invSucc_five_le_one k) _)
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans hchain (_root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_five_le_one k) _)
 
 theorem constructiveIntegral_scale (c : CauchyReal) {f : CauchyReal → CauchyReal}
     {a b : CauchyReal} {ωf ωcf : Nat → Nat} (hab : a ≤ᵣ b)
@@ -1672,7 +1621,7 @@ theorem ftc_constructive {f f' : CauchyReal → CauchyReal} {a b : CauchyReal}
               (f' (gridPoint a b N i)).seq n * (stepSize a b N).seq n) -
               ((f' (gridPoint a b N i)).seq n * (stepSize a b N).seq n -
                 ((f (gridPoint a b N (i + 1))).seq n - (f (gridPoint a b N i)).seq n))) ≤ invSucc q
-            rw [sub_eq_add_neg ((f (gridPoint a b N (i + 1))).seq n - _), cc_neg_add_rev, neg_neg,
+            rw [sub_eq_add_neg ((f (gridPoint a b N (i + 1))).seq n - _), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
                 add_comm (-_), ← sub_eq_add_neg, sub_self, ratAbs_zero]
             exact invSucc_nonneg q⟩))) r
     exact realEquiv_symm (hneg_sum (N + 1))
@@ -1693,8 +1642,8 @@ theorem ftc_constructive {f f' : CauchyReal → CauchyReal} {a b : CauchyReal}
       (realMul_congr (realEquiv_refl _) hdx_abs) hdi
   have hsum_le := realSum_abs_le_const (N + 1) hterm
   have hba : realSub b a ≤ᵣ realOfNat B := fun j => ⟨(realSub b a).mod 0, fun n hn =>
-    cc_le_trans (le_ratAbs_self _) (cc_le_trans (realBound_spec (realSub b a) n hn) (by
-      have hh := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at hh))⟩
+    _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) (_root_.AxiomaticCircuits.m178_rat_le_trans (realBound_spec (realSub b a) n hn) (by
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast B); rwa [add_zero] at hh))⟩
   have hcollapse : realMul (realOfNat (N + 1)) (realMul (realOfRat (invSucc m)) (stepSize a b N)) ≈ᵣ
       realMul (realOfRat (invSucc m)) (realSub b a) := by
     intro j; refine ⟨0, fun n _ => ?_⟩
@@ -1726,10 +1675,10 @@ private def ccRealPos_one : RealPos realOne where
   start := 0
   bound := fun _ _ => by
     change invSucc 0 ≤ (1 : FieldLeanRat)
-    rw [invSucc_eq_inv, cc_ratNatCast_one, cc_inv_one]
+    rw [invSucc_eq_inv, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
     exact le_refl 1
 
-private theorem cc_lt_of_lt_of_le {a b c : FieldLeanRat} (h1 : a < b) (h2 : b ≤ c) : a < c := by
+theorem _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le {a b c : FieldLeanRat} (h1 : a < b) (h2 : b ≤ c) : a < c := by
   cases h2 with
   | inl hlt => exact OrderedField.lt_trans h1 hlt
   | inr heq => rwa [← heq]
@@ -1741,20 +1690,20 @@ private theorem cc_ratMax_sub_le (a b c d : FieldLeanRat) :
     intro a b c d
     have hle : ratMax a b ≤ ratMax c d + (ratAbs (a - c) + ratAbs (b - d)) :=
       ratMax_le_iff.mpr ⟨
-        cc_le_trans (by
+        _root_.AxiomaticCircuits.m178_rat_le_trans (by
           have h1 := le_ratAbs_self (a - c)
-          have h2 := cc_add_le_add_left h1 c
+          have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left h1 c
           rw [add_comm c (a - c), sub_add_cancel] at h2
           exact h2)
-          (cc_add_le_add (le_ratMax_left c d) (by
-            have h := cc_add_le_add_left (ratAbs_nonneg (b - d)) (ratAbs (a - c))
+          (_root_.AxiomaticCircuits.m178_rat_add_le_add (le_ratMax_left c d) (by
+            have h := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (ratAbs_nonneg (b - d)) (ratAbs (a - c))
             rwa [add_zero] at h)),
-        cc_le_trans (by
+        _root_.AxiomaticCircuits.m178_rat_le_trans (by
           have h1 := le_ratAbs_self (b - d)
-          have h2 := cc_add_le_add_left h1 d
+          have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left h1 d
           rw [add_comm d (b - d), sub_add_cancel] at h2
           exact h2)
-          (cc_add_le_add (le_ratMax_right c d) (by
+          (_root_.AxiomaticCircuits.m178_rat_add_le_add (le_ratMax_right c d) (by
             have h := cc_add_le_add_right (ratAbs_nonneg (a - c)) (ratAbs (b - d))
             rwa [zero_add] at h))⟩
     have hh := cc_add_le_add_right hle (-ratMax c d)
@@ -1762,9 +1711,9 @@ private theorem cc_ratMax_sub_le (a b c d : FieldLeanRat) :
   apply ratAbs_le_iff.mpr; constructor
   · have h2 := hone c d a b
     rw [ratAbs_sub_comm c a, ratAbs_sub_comm d b] at h2
-    have hh := ord_neg_le_neg h2
+    have hh := hyst_neg_le_neg h2
     have heq : -(ratMax c d - ratMax a b) = ratMax a b - ratMax c d := by
-      rw [sub_eq_add_neg, cc_neg_add_rev, neg_neg, add_comm, ← sub_eq_add_neg]
+      rw [sub_eq_add_neg, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_comm, ← sub_eq_add_neg]
     rwa [heq] at hh
   · exact hone a b c d
 
@@ -1776,21 +1725,21 @@ def ccRealMax (x y : CauchyReal) : CauchyReal where
       (Nat.le_trans (le_natMax_left _ _) hm) (Nat.le_trans (le_natMax_left _ _) hn)
     have hy := y.cauchy (2 * k + 1) m n
       (Nat.le_trans (le_natMax_right _ _) hm) (Nat.le_trans (le_natMax_right _ _) hn)
-    exact cc_le_trans (cc_ratMax_sub_le (x.seq m) (y.seq m) (x.seq n) (y.seq n))
-      (cc_le_trans (cc_add_le_add hx hy) (by
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans (cc_ratMax_sub_le (x.seq m) (y.seq m) (x.seq n) (y.seq n))
+      (_root_.AxiomaticCircuits.m178_rat_le_trans (_root_.AxiomaticCircuits.m178_rat_add_le_add hx hy) (by
         rw [invSucc_add_invSucc_eq]; exact le_refl _))
 
 private def ccRealMaxPos (c : CauchyReal) (hc : RealPos c) (t : CauchyReal) :
     RealPos (ccRealMax c t) :=
-  ⟨hc.idx, hc.start, fun n hn => cc_le_trans (hc.bound n hn) (le_ratMax_left _ _)⟩
+  ⟨hc.idx, hc.start, fun n hn => _root_.AxiomaticCircuits.m178_rat_le_trans (hc.bound n hn) (le_ratMax_left _ _)⟩
 
 theorem cc_le_realMax_left (x y : CauchyReal) : x ≤ᵣ ccRealMax x y := by
   intro k; refine ⟨0, fun n _ => ?_⟩
-  exact cc_le_trans (le_ratMax_left (x.seq n) (y.seq n)) (by
-    have hh := cc_add_le_add_left (invSucc_nonneg k) (ratMax (x.seq n) (y.seq n))
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratMax_left (x.seq n) (y.seq n)) (by
+    have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratMax (x.seq n) (y.seq n))
     rwa [add_zero] at hh)
 
-private theorem cc_realMax_eq_right {x y : CauchyReal} (hxy : x ≤ᵣ y) : ccRealMax x y ≈ᵣ y := by
+theorem shared_799_cc_realMax_eq_right {x y : CauchyReal} (hxy : x ≤ᵣ y) : ccRealMax x y ≈ᵣ y := by
   intro k
   obtain ⟨N, hN⟩ := hxy k
   refine ⟨N, fun n hn => ?_⟩
@@ -1801,22 +1750,11 @@ private theorem cc_realMax_eq_right {x y : CauchyReal} (hxy : x ≤ᵣ y) : ccRe
   rw [ratAbs_of_nonneg hnn]
   have hmax : ratMax (x.seq n) (y.seq n) ≤ y.seq n + invSucc k :=
     ratMax_le_iff.mpr ⟨hN n hn, by
-      have hh := cc_add_le_add_left (invSucc_nonneg k) (y.seq n)
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (y.seq n)
       rwa [add_zero] at hh⟩
   have hh := cc_add_le_add_right hmax (-y.seq n)
   rwa [← sub_eq_add_neg, add_comm (y.seq n), add_assoc, add_neg_cancel, add_zero] at hh
 
-private theorem cc_realInvPos_congr {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y)
-    (hxy : x ≈ᵣ y) : realInvPos x hx ≈ᵣ realInvPos y hy := by
-  have h1 : realMul (realInvPos x hx) y ≈ᵣ realOne :=
-    realEquiv_trans (realMul_congr (realEquiv_refl _) (realEquiv_symm hxy))
-      (realEquiv_trans (realMul_comm _ _) (realMul_invPos_cancel x hx))
-  have h2 : realMul (realInvPos x hx) (realMul y (realInvPos y hy)) ≈ᵣ realInvPos y hy :=
-    realEquiv_trans (realEquiv_symm (realMul_assoc _ _ _))
-      (realEquiv_trans (realMul_congr h1 (realEquiv_refl _)) (realOne_mul _))
-  exact realEquiv_trans
-    (realEquiv_symm (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_invPos_cancel y hy))
-      (realMul_one _))) h2
 
 private theorem cc_realInvPos_eq_sub {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y) :
     realSub (realInvPos x hx) (realInvPos y hy) ≈ᵣ
@@ -1844,11 +1782,11 @@ private theorem cc_realInvPos_nonneg {x : CauchyReal} (hx : RealPos x) :
     realZero ≤ᵣ realInvPos x hx :=
   fun k => ⟨0, fun n _ => by
     have hpos : (0 : FieldLeanRat) < x.seq (natMax hx.start n) :=
-      cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound _ (le_natMax_left _ _))
+      _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound _ (le_natMax_left _ _))
     have hinv : (0 : FieldLeanRat) ≤ inv (x.seq (natMax hx.start n)) :=
       le_of_lt (inv_pos hpos)
-    exact cc_le_trans hinv (by
-      have hh := cc_add_le_add_left (invSucc_nonneg k) (inv (x.seq (natMax hx.start n)))
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans hinv (by
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (inv (x.seq (natMax hx.start n)))
       rwa [add_zero] at hh)⟩
 
 private theorem cc_realInvPos_le_invSucc {x : CauchyReal} (hx : RealPos x) :
@@ -1858,10 +1796,10 @@ private theorem cc_realInvPos_le_invSucc {x : CauchyReal} (hx : RealPos x) :
   have hinv_le : inv (x.seq (natMax hx.start n)) ≤ inv (invSucc hx.idx) := by
     have hp1 : (0 : FieldLeanRat) < invSucc hx.idx := invSucc_pos hx.idx
     have hp2 : (0 : FieldLeanRat) < x.seq (natMax hx.start n) :=
-      cc_lt_of_lt_of_le hp1 hge
-    have hm := cc_mul_le_mul_nonneg_left hge (le_of_lt (inv_pos hp1))
+      _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le hp1 hge
+    have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left hge (le_of_lt (inv_pos hp1))
     rw [mul_comm (inv (invSucc hx.idx)), mul_inv_cancel (ne_of_gt hp1)] at hm
-    have hm2 := cc_mul_le_mul_nonneg_right hm (le_of_lt (inv_pos hp2))
+    have hm2 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right hm (le_of_lt (inv_pos hp2))
     rw [one_mul, mul_assoc, mul_inv_cancel (ne_of_gt hp2), mul_one] at hm2
     exact hm2
   have hinv_inv : inv (invSucc hx.idx) = ratNatCast (hx.idx + 1) := by
@@ -1874,8 +1812,8 @@ private theorem cc_realInvPos_le_invSucc {x : CauchyReal} (hx : RealPos x) :
     rw [← mul_assoc, mul_inv_cancel hne, one_mul, mul_one] at h2
     exact h2
   rw [hinv_inv] at hinv_le
-  exact cc_le_trans hinv_le (by
-    have hh := cc_add_le_add_left (invSucc_nonneg k) (ratNatCast (hx.idx + 1))
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans hinv_le (by
+    have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratNatCast (hx.idx + 1))
     rwa [add_zero] at hh)
 
 private theorem cc_realInvPos_antitone {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y)
@@ -1908,17 +1846,17 @@ def realInvFrom (c : CauchyReal) (hc : RealPos c) (t : CauchyReal) : CauchyReal 
 theorem realInvFrom_congr (c : CauchyReal) (hc : RealPos c) {x y : CauchyReal}
     (hxc : c ≤ᵣ x) (hyc : c ≤ᵣ y) (hxy : x ≈ᵣ y) :
     realInvFrom c hc x ≈ᵣ realInvFrom c hc y :=
-  cc_realInvPos_congr _ _ (realEquiv_trans (cc_realMax_eq_right hxc)
-    (realEquiv_trans hxy (realEquiv_symm (cc_realMax_eq_right hyc))))
+  _root_.AxiomaticCircuits.realInvPos_congr _ _ (realEquiv_trans (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hxc)
+    (realEquiv_trans hxy (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hyc))))
 
 theorem realInvFrom_eq_invPos (c : CauchyReal) (hc : RealPos c) {x : CauchyReal}
     (hx : RealPos x) (hxc : c ≤ᵣ x) :
     realInvFrom c hc x ≈ᵣ realInvPos x hx :=
-  cc_realInvPos_congr _ hx (cc_realMax_eq_right hxc)
+  _root_.AxiomaticCircuits.realInvPos_congr _ hx (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hxc)
 
-private theorem realZero_le_one : realZero ≤ᵣ realOne :=
-  fun k => ⟨0, fun _ _ => cc_le_trans (le_of_lt OrderedField.zero_lt_one) (by
-    have hh := cc_add_le_add_left (invSucc_nonneg k) (1 : FieldLeanRat)
+theorem shared_754_realZero_le_one : realZero ≤ᵣ realOne :=
+  fun k => ⟨0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans (le_of_lt OrderedField.zero_lt_one) (by
+    have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (1 : FieldLeanRat)
     rwa [add_zero] at hh)⟩
 
 private theorem cc_realInvPos_diff_le (c : CauchyReal) (hc : RealPos c)
@@ -1961,8 +1899,8 @@ theorem realInvFrom_uniformlyContinuousOn (c : CauchyReal) (hc : RealPos c)
     UniformlyContinuousOn (realInvFrom c hc) a b
       (fun k => (hc.idx + 1) * (hc.idx + 1) * (k + 1) - 1) := by
   intro k x y hax _ hay _ hxy
-  have hmx : ccRealMax c x ≈ᵣ x := cc_realMax_eq_right (realLe_trans hca hax)
-  have hmy : ccRealMax c y ≈ᵣ y := cc_realMax_eq_right (realLe_trans hca hay)
+  have hmx : ccRealMax c x ≈ᵣ x := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realLe_trans hca hax)
+  have hmy : ccRealMax c y ≈ᵣ y := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realLe_trans hca hay)
   exact realLe_congr (realAbs_sub_comm _ _) (realEquiv_refl _)
     (cc_realInvPos_diff_le c hc (ccRealMax c x) (ccRealMax c y)
       (ccRealMaxPos c hc x) (ccRealMaxPos c hc y)
@@ -1976,8 +1914,8 @@ private theorem realInvFrom_one_le_of_le {t u : CauchyReal}
     (ht : realOne ≤ᵣ t) (hu : realOne ≤ᵣ u) (htu : t ≤ᵣ u) :
     realInvFrom realOne ccRealPos_one u ≤ᵣ realInvFrom realOne ccRealPos_one t := by
   have hle : ccRealMax realOne t ≤ᵣ ccRealMax realOne u :=
-    realLe_congr (realEquiv_symm (cc_realMax_eq_right ht))
-      (realEquiv_symm (cc_realMax_eq_right hu)) htu
+    realLe_congr (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right ht))
+      (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hu)) htu
   exact cc_realInvPos_antitone (ccRealMaxPos realOne ccRealPos_one t)
     (ccRealMaxPos realOne ccRealPos_one u) hle
 
@@ -2000,7 +1938,7 @@ theorem realLn_one : realLn realOne (realLe_refl realOne) ≈ᵣ realZero := by
     rw [sub_self, zero_mul, mul_zero, sub_self, ratAbs_zero]; exact invSucc_nonneg j
   exact realLe_trans
     (realLe_of_equiv (realEquiv_trans (realAbs_congr (realSub_congr hzero (realEquiv_refl _)))
-      (realEquiv_trans (realAbs_congr (cc_realSub_self realZero)) realAbs_zero)))
+      (realEquiv_trans (realAbs_congr (_root_.AxiomaticCircuits.realSub_self realZero)) realAbs_zero)))
     (realOfRat_invSucc_nonneg k)
 
 /-- **Fundamental inequality `ln(x) ≤ x - 1`** for `x ≥ᵣ 1`, since `1/t ≤ 1` on `[1, x]`. -/
@@ -2021,7 +1959,7 @@ where
   realInvPos_one_eq_one : realInvPos realOne ccRealPos_one ≈ᵣ realOne :=
     fun k => ⟨0, fun _ _ => by
       change ratAbs (inv (1 : FieldLeanRat) - 1) ≤ invSucc k
-      rw [cc_inv_one, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+      rw [_root_.AxiomaticCircuits.m178_rat_inv_one, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
 private theorem cc_mul_inv_60 {a c : Nat} (ha : a ≠ 0) (hac : a * c = 60) :
     inv (ratNatCast a) = ratNatCast c * inv (ratNatCast 60) := by
@@ -2043,14 +1981,14 @@ private theorem rat_37_60_ge_7_12 :
       cc_mul_inv_60 (by decide : 6 ≠ 0) (by decide : 6 * 10 = 60),
       cc_mul_inv_60 (by decide : 12 ≠ 0) (by decide : 12 * 5 = 60),
       ← mul_assoc, ← ratNatCast_mul, ← add_mul, ← add_mul, ← ratNatCast_add, ← ratNatCast_add]
-  exact cc_mul_le_mul_nonneg_right (ratNatCast_le_mono (by decide : 7 * 5 ≤ 15 + 12 + 10))
+  exact _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono (by decide : 7 * 5 ≤ 15 + 12 + 10))
     (le_of_lt (inv_pos (ratNatCast_pos 59)))
 
 theorem realOne_le_two : realOne ≤ᵣ ccRealTwo :=
-  fun k => ⟨0, fun _ _ => cc_le_trans (by
+  fun k => ⟨0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans (by
     change (1 : FieldLeanRat) ≤ ratNatCast 2
-    rw [← cc_ratNatCast_one]; exact ratNatCast_le_mono (by decide))
-    (by have hh := cc_add_le_add_left (invSucc_nonneg k) (ratNatCast 2); rwa [add_zero] at hh)⟩
+    rw [← _root_.AxiomaticCircuits.ratNatCast_one]; exact ratNatCast_le_mono (by decide))
+    (by have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratNatCast 2); rwa [add_zero] at hh)⟩
 
 private theorem cc_inv_ratNat_mul (a b : Nat) (ha : a ≠ 0) (hb : b ≠ 0) :
     inv (ratNatCast (a * b)) = inv (ratNatCast a) * inv (ratNatCast b) := by
@@ -2074,218 +2012,234 @@ private theorem cc_inv_ratNat_mul (a b : Nat) (ha : a ≠ 0) (hb : b ≠ 0) :
   rw [← mul_assoc, mul_comm (inv _), mul_inv_cancel hab', one_mul, mul_one] at hh
   exact hh.symm
 
-/-- **`ln(2) ≥ 7/12`**: proved from the 3-step right-endpoint Riemann lower bound
-    `(1/3) · (3/4 + 3/5 + 1/2) = 1/4 + 1/5 + 1/6 = 37/60 ≥ 7/12 = 35/60`. -/
-theorem realLn_two_ge_7_12 :
-    realOfRat (ratNatCast 7 * inv (ratNatCast 12)) ≤ᵣ realLn ccRealTwo realOne_le_two := by
+private theorem cc_realLn_two_sub12 (K : Nat) :
+    let f := realInvFrom realOne ccRealPos_one
+    let M := 3 * (K + 1) - 1
+    (∀ j, j < K + 1 →
+      realOfRat (ratNatCast 3 * inv (ratNatCast 4)) ≤ᵣ f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j))) ∧
+    (∀ j, j < K + 1 →
+      realOfRat (ratNatCast 3 * inv (ratNatCast 5)) ≤ᵣ f (gridPoint realOne ccRealTwo M (1 * (K + 1) + j))) := by
   have h1_43 : realOne ≤ᵣ realOfRat (ratNatCast 4 * inv (ratNatCast 3)) :=
     fun k => ⟨0, fun _ _ => by
       have h3p : (0 : FieldLeanRat) < ratNatCast 3 := ratNatCast_pos 2
       have hle : (1 : FieldLeanRat) ≤ ratNatCast 4 * inv (ratNatCast 3) := by
-        have hm := cc_mul_le_mul_nonneg_right (ratNatCast_le_mono (by decide : 3 ≤ 4)) (le_of_lt (inv_pos h3p))
+        have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono (by decide : 3 ≤ 4)) (le_of_lt (inv_pos h3p))
         rwa [mul_inv_cancel (ne_of_gt h3p)] at hm
-      exact cc_le_trans hle (by
-        have hh := cc_add_le_add_left (invSucc_nonneg k) (ratNatCast 4 * inv (ratNatCast 3))
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hle (by
+        have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratNatCast 4 * inv (ratNatCast 3))
         rwa [add_zero] at hh)⟩
   have h43_53 : realOfRat (ratNatCast 4 * inv (ratNatCast 3)) ≤ᵣ
       realOfRat (ratNatCast 5 * inv (ratNatCast 3)) :=
-    fun k => ⟨0, fun _ _ => cc_le_trans
-      (cc_mul_le_mul_nonneg_right (ratNatCast_le_mono (by decide : 4 ≤ 5)) (le_of_lt (inv_pos (ratNatCast_pos 2))))
-      (by have hh := cc_add_le_add_left (invSucc_nonneg k) (ratNatCast 5 * inv (ratNatCast 3))
+    fun k => ⟨0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans
+      (_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono (by decide : 4 ≤ 5)) (le_of_lt (inv_pos (ratNatCast_pos 2))))
+      (by have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratNatCast 5 * inv (ratNatCast 3))
           rwa [add_zero] at hh)⟩
   have h53_ge1 : realOne ≤ᵣ realOfRat (ratNatCast 5 * inv (ratNatCast 3)) :=
     realLe_trans h1_43 h43_53
   let f := realInvFrom realOne ccRealPos_one
-  have huc := realInvFrom_uniformlyContinuousOn realOne ccRealPos_one realOne ccRealTwo (realLe_refl realOne)
   have h21 : ratNatCast 2 - (1 : FieldLeanRat) = 1 := by
-    rw [← cc_ratNatCast_one, show (2 : Nat) = 1 + 1 by decide, ratNatCast_add,
+    rw [← _root_.AxiomaticCircuits.ratNatCast_one, show (2 : Nat) = 1 + 1 by decide, ratNatCast_add,
         add_sub_cancel]
-  have hlower_N : ∀ K : Nat,
-      realOfRat (ratNatCast 7 * inv (ratNatCast 12)) ≤ᵣ riemannSum f realOne ccRealTwo (3 * (K + 1) - 1) := by
-    intro K
-    let M := 3 * (K + 1) - 1
-    have hM1 : M + 1 = 3 * (K + 1) := cc_nat_sub_add_cancel (Nat.mul_pos (by decide) (Nat.succ_pos K))
-    have hblk := realSum_blocks (fun t => f (gridPoint realOne ccRealTwo M t)) (K + 1) 3
-    rw [← hM1] at hblk
-    have hsub1 : ∀ j, j < K + 1 →
-        realOfRat (ratNatCast 3 * inv (ratNatCast 4)) ≤ᵣ f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j)) := by
-      intro j hj
-      have hidx : 0 * (K + 1) + j ≤ K + 1 := by rw [Nat.zero_mul, Nat.zero_add]; exact Nat.le_of_lt hj
-      have hpt_le : gridPoint realOne ccRealTwo M (0 * (K + 1) + j) ≤ᵣ
-          realOfRat (ratNatCast 4 * inv (ratNatCast 3)) := by
-        intro q; refine ⟨0, fun _ _ => ?_⟩
-        change (1 : FieldLeanRat) + ratNatCast (0 * (K + 1) + j) * ((ratNatCast 2 - 1) * invSucc M) ≤
-          ratNatCast 4 * inv (ratNatCast 3) + invSucc q
-        rw [h21, one_mul, Nat.zero_mul, Nat.zero_add, invSucc_eq_inv, hM1, ratNatCast_mul]
-        have hjm : ratNatCast j * inv (ratNatCast 3 * ratNatCast (K + 1)) ≤ inv (ratNatCast 3) := by
-          have h1 := cc_mul_le_mul_nonneg_right (ratNatCast_le_mono (Nat.le_of_lt hj))
-            (le_of_lt (inv_pos (OrderedField.mul_pos (ratNatCast_pos 2) (ratNatCast_pos K))))
-          have h2 : ratNatCast (K + 1) * inv (ratNatCast 3 * ratNatCast (K + 1)) = inv (ratNatCast 3) := by
-            rw [mul_comm (ratNatCast 3) (ratNatCast (K + 1))]
-            exact cc_mul_inv_cancel_left (ratNatCast_ne_zero K) (ratNatCast_ne_zero 2)
-          exact h2 ▸ h1
-        have hsum : (1 : FieldLeanRat) + inv (ratNatCast 3) = ratNatCast 4 * inv (ratNatCast 3) := by
-          rw [show (4 : Nat) = 3 + 1 by decide, ratNatCast_add, cc_ratNatCast_one,
-              add_mul, mul_inv_cancel (ratNatCast_ne_zero 2), one_mul]
-        refine cc_le_trans (cc_add_le_add_left hjm 1) ?_
-        rw [hsum]
-        have hh := cc_add_le_add_left (invSucc_nonneg q) (ratNatCast 4 * inv (ratNatCast 3))
-        rwa [add_zero] at hh
-      have hge1 := (gridPoint_in_interval realOne_le_two M (0 * (K + 1) + j)
-        (Nat.le_trans hidx (by rw [hM1]; exact Nat.le_mul_of_pos_left _ (by decide)))).1
-      have hinv43 : realOfRat (ratNatCast 3 * inv (ratNatCast 4)) ≈ᵣ
-          f (realOfRat (ratNatCast 4 * inv (ratNatCast 3))) := by
-        refine realEquiv_trans ?_ (realEquiv_symm (realInvFrom_eq_invPos realOne ccRealPos_one
-          (⟨0, 0, fun _ _ => cc_le_trans (by
-            change invSucc 0 ≤ (1 : FieldLeanRat)
-            rw [invSucc_eq_inv, cc_ratNatCast_one, cc_inv_one]; exact le_refl 1)
-            (by
-              have h3p : (0 : FieldLeanRat) < ratNatCast 3 := ratNatCast_pos 2
-              have hm := cc_mul_le_mul_nonneg_right (ratNatCast_le_mono (by decide : 3 ≤ 4)) (le_of_lt (inv_pos h3p))
-              rwa [mul_inv_cancel (ne_of_gt h3p)] at hm)⟩) h1_43))
-        intro q; refine ⟨0, fun _ _ => ?_⟩
-        change ratAbs (ratNatCast 3 * inv (ratNatCast 4) - inv (ratNatCast 4 * inv (ratNatCast 3))) ≤ invSucc q
-        have hmul : (ratNatCast 4 * inv (ratNatCast 3)) * (ratNatCast 3 * inv (ratNatCast 4)) = 1 := by
-          rw [mul_assoc (ratNatCast 4), ← mul_assoc (inv (ratNatCast 3)),
-              mul_comm (inv (ratNatCast 3)), mul_inv_cancel (ratNatCast_ne_zero 2),
-              one_mul, mul_inv_cancel (ratNatCast_ne_zero 3)]
-        have hh := congrArg (fun t => inv (ratNatCast 4 * inv (ratNatCast 3)) * t) hmul
-        dsimp only at hh
-        rw [← mul_assoc, mul_comm (inv _), mul_inv_cancel (ne_of_gt
-          (OrderedField.mul_pos (ratNatCast_pos 3) (inv_pos (ratNatCast_pos 2)))),
-          one_mul, mul_one] at hh
-        rw [hh, sub_self, ratAbs_zero]; exact invSucc_nonneg q
-      exact realLe_congr hinv43 (realEquiv_refl _) (realInvFrom_one_le_of_le hge1 h1_43 hpt_le)
-    have hsub2 : ∀ j, j < K + 1 →
-        realOfRat (ratNatCast 3 * inv (ratNatCast 5)) ≤ᵣ f (gridPoint realOne ccRealTwo M (1 * (K + 1) + j)) := by
-      intro j hj
-      have hidx : 1 * (K + 1) + j ≤ 2 * (K + 1) := by
-        rw [Nat.succ_mul 1 (K + 1), Nat.one_mul]
-        exact Nat.add_le_add_left (Nat.le_of_lt hj) _
-      have hpt_le : gridPoint realOne ccRealTwo M (1 * (K + 1) + j) ≤ᵣ
-          realOfRat (ratNatCast 5 * inv (ratNatCast 3)) := by
-        intro q; refine ⟨0, fun _ _ => ?_⟩
-        change (1 : FieldLeanRat) + ratNatCast (1 * (K + 1) + j) * ((ratNatCast 2 - 1) * invSucc M) ≤
-          ratNatCast 5 * inv (ratNatCast 3) + invSucc q
-        rw [h21, one_mul, invSucc_eq_inv, hM1, ratNatCast_mul]
-        have hjm : ratNatCast (1 * (K + 1) + j) * inv (ratNatCast 3 * ratNatCast (K + 1)) ≤
+  let M := 3 * (K + 1) - 1
+  have hM1 : M + 1 = 3 * (K + 1) := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (by decide) (Nat.succ_pos K))
+  refine ⟨?_, ?_⟩
+  · intro j hj
+    have hidx : 0 * (K + 1) + j ≤ K + 1 := by rw [Nat.zero_mul, Nat.zero_add]; exact Nat.le_of_lt hj
+    have hpt_le : gridPoint realOne ccRealTwo M (0 * (K + 1) + j) ≤ᵣ
+        realOfRat (ratNatCast 4 * inv (ratNatCast 3)) := by
+      intro q; refine ⟨0, fun _ _ => ?_⟩
+      change (1 : FieldLeanRat) + ratNatCast (0 * (K + 1) + j) * ((ratNatCast 2 - 1) * invSucc M) ≤
+        ratNatCast 4 * inv (ratNatCast 3) + invSucc q
+      rw [h21, one_mul, Nat.zero_mul, Nat.zero_add, invSucc_eq_inv, hM1, ratNatCast_mul]
+      have hjm : ratNatCast j * inv (ratNatCast 3 * ratNatCast (K + 1)) ≤ inv (ratNatCast 3) := by
+        have h1 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono (Nat.le_of_lt hj))
+          (le_of_lt (inv_pos (OrderedField.mul_pos (ratNatCast_pos 2) (ratNatCast_pos K))))
+        have h2 : ratNatCast (K + 1) * inv (ratNatCast 3 * ratNatCast (K + 1)) = inv (ratNatCast 3) := by
+          rw [mul_comm (ratNatCast 3) (ratNatCast (K + 1))]
+          exact cc_mul_inv_cancel_left (ratNatCast_ne_zero K) (ratNatCast_ne_zero 2)
+        exact h2 ▸ h1
+      have hsum : (1 : FieldLeanRat) + inv (ratNatCast 3) = ratNatCast 4 * inv (ratNatCast 3) := by
+        rw [show (4 : Nat) = 3 + 1 by decide, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one,
+            add_mul, mul_inv_cancel (ratNatCast_ne_zero 2), one_mul]
+      refine _root_.AxiomaticCircuits.m178_rat_le_trans (_root_.AxiomaticCircuits.m178_rat_add_le_add_left hjm 1) ?_
+      rw [hsum]
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg q) (ratNatCast 4 * inv (ratNatCast 3))
+      rwa [add_zero] at hh
+    have hge1 := (gridPoint_in_interval realOne_le_two M (0 * (K + 1) + j)
+      (Nat.le_trans hidx (by rw [hM1]; exact Nat.le_mul_of_pos_left _ (by decide)))).1
+    have hinv43 : realOfRat (ratNatCast 3 * inv (ratNatCast 4)) ≈ᵣ
+        f (realOfRat (ratNatCast 4 * inv (ratNatCast 3))) := by
+      refine realEquiv_trans ?_ (realEquiv_symm (realInvFrom_eq_invPos realOne ccRealPos_one
+        (⟨0, 0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans (by
+          change invSucc 0 ≤ (1 : FieldLeanRat)
+          rw [invSucc_eq_inv, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]; exact le_refl 1)
+          (by
+            have h3p : (0 : FieldLeanRat) < ratNatCast 3 := ratNatCast_pos 2
+            have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono (by decide : 3 ≤ 4)) (le_of_lt (inv_pos h3p))
+            rwa [mul_inv_cancel (ne_of_gt h3p)] at hm)⟩) h1_43))
+      intro q; refine ⟨0, fun _ _ => ?_⟩
+      change ratAbs (ratNatCast 3 * inv (ratNatCast 4) - inv (ratNatCast 4 * inv (ratNatCast 3))) ≤ invSucc q
+      have hmul : (ratNatCast 4 * inv (ratNatCast 3)) * (ratNatCast 3 * inv (ratNatCast 4)) = 1 := by
+        rw [mul_assoc (ratNatCast 4), ← mul_assoc (inv (ratNatCast 3)),
+            mul_comm (inv (ratNatCast 3)), mul_inv_cancel (ratNatCast_ne_zero 2),
+            one_mul, mul_inv_cancel (ratNatCast_ne_zero 3)]
+      have hh := congrArg (fun t => inv (ratNatCast 4 * inv (ratNatCast 3)) * t) hmul
+      dsimp only at hh
+      rw [← mul_assoc, mul_comm (inv _), mul_inv_cancel (ne_of_gt
+        (OrderedField.mul_pos (ratNatCast_pos 3) (inv_pos (ratNatCast_pos 2)))),
+        one_mul, mul_one] at hh
+      rw [hh, sub_self, ratAbs_zero]; exact invSucc_nonneg q
+    exact realLe_congr hinv43 (realEquiv_refl _) (realInvFrom_one_le_of_le hge1 h1_43 hpt_le)
+  · intro j hj
+    have hidx : 1 * (K + 1) + j ≤ 2 * (K + 1) := by
+      rw [Nat.succ_mul 1 (K + 1), Nat.one_mul]
+      exact Nat.add_le_add_left (Nat.le_of_lt hj) _
+    have hpt_le : gridPoint realOne ccRealTwo M (1 * (K + 1) + j) ≤ᵣ
+        realOfRat (ratNatCast 5 * inv (ratNatCast 3)) := by
+      intro q; refine ⟨0, fun _ _ => ?_⟩
+      change (1 : FieldLeanRat) + ratNatCast (1 * (K + 1) + j) * ((ratNatCast 2 - 1) * invSucc M) ≤
+        ratNatCast 5 * inv (ratNatCast 3) + invSucc q
+      rw [h21, one_mul, invSucc_eq_inv, hM1, ratNatCast_mul]
+      have hjm : ratNatCast (1 * (K + 1) + j) * inv (ratNatCast 3 * ratNatCast (K + 1)) ≤
+          ratNatCast 2 * inv (ratNatCast 3) := by
+        have h1 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono hidx)
+          (le_of_lt (inv_pos (OrderedField.mul_pos (ratNatCast_pos 2) (ratNatCast_pos K))))
+        have h2 : ratNatCast (2 * (K + 1)) * inv (ratNatCast 3 * ratNatCast (K + 1)) =
             ratNatCast 2 * inv (ratNatCast 3) := by
-          have h1 := cc_mul_le_mul_nonneg_right (ratNatCast_le_mono hidx)
-            (le_of_lt (inv_pos (OrderedField.mul_pos (ratNatCast_pos 2) (ratNatCast_pos K))))
-          have h2 : ratNatCast (2 * (K + 1)) * inv (ratNatCast 3 * ratNatCast (K + 1)) =
-              ratNatCast 2 * inv (ratNatCast 3) := by
-            rw [ratNatCast_mul, mul_assoc (ratNatCast 2), mul_comm (ratNatCast 3) (ratNatCast (K + 1)),
-                cc_mul_inv_cancel_left (ratNatCast_ne_zero K) (ratNatCast_ne_zero 2)]
-          exact h2 ▸ h1
-        have hsum : (1 : FieldLeanRat) + ratNatCast 2 * inv (ratNatCast 3) = ratNatCast 5 * inv (ratNatCast 3) := by
-          rw [show (5 : Nat) = 3 + 2 by decide, ratNatCast_add,
-              add_mul, mul_inv_cancel (ratNatCast_ne_zero 2)]
-        refine cc_le_trans (cc_add_le_add_left hjm 1) ?_
-        rw [hsum]
-        have hh := cc_add_le_add_left (invSucc_nonneg q) (ratNatCast 5 * inv (ratNatCast 3))
-        rwa [add_zero] at hh
-      have hge1 := (gridPoint_in_interval realOne_le_two M (1 * (K + 1) + j)
-        (Nat.le_trans hidx (by rw [hM1]; exact Nat.mul_le_mul_right _ (by decide)))).1
-      have hinv53 : realOfRat (ratNatCast 3 * inv (ratNatCast 5)) ≈ᵣ
-          f (realOfRat (ratNatCast 5 * inv (ratNatCast 3))) := by
-        refine realEquiv_trans ?_ (realEquiv_symm (realInvFrom_eq_invPos realOne ccRealPos_one
-          (⟨0, 0, fun _ _ => cc_le_trans (by
-            change invSucc 0 ≤ (1 : FieldLeanRat)
-            rw [invSucc_eq_inv, cc_ratNatCast_one, cc_inv_one]; exact le_refl 1)
-            (by
-              have h3p : (0 : FieldLeanRat) < ratNatCast 3 := ratNatCast_pos 2
-              have hm := cc_mul_le_mul_nonneg_right (ratNatCast_le_mono (by decide : 3 ≤ 5)) (le_of_lt (inv_pos h3p))
-              rwa [mul_inv_cancel (ne_of_gt h3p)] at hm)⟩) h53_ge1))
-        intro q; refine ⟨0, fun _ _ => ?_⟩
-        change ratAbs (ratNatCast 3 * inv (ratNatCast 5) - inv (ratNatCast 5 * inv (ratNatCast 3))) ≤ invSucc q
-        have hmul : (ratNatCast 5 * inv (ratNatCast 3)) * (ratNatCast 3 * inv (ratNatCast 5)) = 1 := by
-          rw [mul_assoc (ratNatCast 5), ← mul_assoc (inv (ratNatCast 3)),
-              mul_comm (inv (ratNatCast 3)), mul_inv_cancel (ratNatCast_ne_zero 2),
-              one_mul, mul_inv_cancel (ratNatCast_ne_zero 4)]
-        have hh := congrArg (fun t => inv (ratNatCast 5 * inv (ratNatCast 3)) * t) hmul
-        dsimp only at hh
-        rw [← mul_assoc, mul_comm (inv _), mul_inv_cancel (ne_of_gt
-          (OrderedField.mul_pos (ratNatCast_pos 4) (inv_pos (ratNatCast_pos 2)))),
-          one_mul, mul_one] at hh
-        rw [hh, sub_self, ratAbs_zero]; exact invSucc_nonneg q
-      exact realLe_congr hinv53 (realEquiv_refl _) (realInvFrom_one_le_of_le hge1 h53_ge1 hpt_le)
-    have hsub3 : ∀ j, j < K + 1 →
-        realOfRat (inv (ratNatCast 2)) ≤ᵣ f (gridPoint realOne ccRealTwo M (2 * (K + 1) + j)) := by
-      intro j hj
-      have hidx : 2 * (K + 1) + j ≤ M + 1 := by
-        rw [hM1, Nat.succ_mul 2 (K + 1)]
-        exact Nat.add_le_add_left (Nat.le_of_lt hj) _
-      have hi := gridPoint_in_interval realOne_le_two M (2 * (K + 1) + j) hidx
-      have hinv2 : realOfRat (inv (ratNatCast 2)) ≈ᵣ f ccRealTwo := by
-        refine realEquiv_trans ?_ (realEquiv_symm (realInvFrom_eq_invPos realOne ccRealPos_one
-          (⟨0, 0, fun _ _ => cc_le_trans (by
-            change invSucc 0 ≤ (1 : FieldLeanRat)
-            rw [invSucc_eq_inv, cc_ratNatCast_one, cc_inv_one]; exact le_refl 1)
-            (by rw [← cc_ratNatCast_one]; exact ratNatCast_le_mono (by decide : 1 ≤ 2))⟩) realOne_le_two))
-        intro q; refine ⟨0, fun _ _ => ?_⟩
-        change ratAbs (inv (ratNatCast 2) - inv (ratNatCast 2)) ≤ invSucc q
-        rw [sub_self, ratAbs_zero]; exact invSucc_nonneg q
-      exact realLe_congr hinv2 (realEquiv_refl _) (realInvFrom_one_le_of_le hi.1 realOne_le_two hi.2)
-    have hs1 : realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 4))) ≤ᵣ
-        realSum (fun j => f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j))) (K + 1) :=
-      realLe_congr (realSum_const _ (K + 1)) (realEquiv_refl _) (realSum_le_sum_lt (K + 1) hsub1)
-    have hs2 : realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 5))) ≤ᵣ
-        realSum (fun j => f (gridPoint realOne ccRealTwo M (1 * (K + 1) + j))) (K + 1) :=
-      realLe_congr (realSum_const _ (K + 1)) (realEquiv_refl _) (realSum_le_sum_lt (K + 1) hsub2)
-    have hs3 : realMul (realOfNat (K + 1)) (realOfRat (inv (ratNatCast 2))) ≤ᵣ
-        realSum (fun j => f (gridPoint realOne ccRealTwo M (2 * (K + 1) + j))) (K + 1) :=
-      realLe_congr (realSum_const _ (K + 1)) (realEquiv_refl _) (realSum_le_sum_lt (K + 1) hsub3)
-    have htotal : realAdd (realAdd (realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 4))))
-                                   (realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 5)))))
-                          (realMul (realOfNat (K + 1)) (realOfRat (inv (ratNatCast 2)))) ≤ᵣ
-        realSum (fun t => f (gridPoint realOne ccRealTwo M t)) (M + 1) := by
-      refine realLe_congr (realEquiv_refl _) (realEquiv_symm hblk) ?_
-      change _ ≤ᵣ realAdd (realAdd (realAdd realZero _) _) _
-      have h00 : realSum (fun j => f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j))) (K + 1) ≈ᵣ
-          realAdd realZero (realSum (fun j => f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j))) (K + 1)) :=
-        realEquiv_symm (realEquiv_trans (realAdd_comm _ _) (realAdd_zero _))
-      exact realAdd_le_add (realAdd_le_add (realLe_congr (realEquiv_refl _) h00 hs1) hs2) hs3
-    have hmul_step := realMul_le_mul_of_nonneg_right (stepSize_nonneg realOne_le_two M) htotal
-    refine realLe_trans ?_ hmul_step
-    intro q; refine ⟨0, fun _ _ => ?_⟩
-    have h37 : ratNatCast 7 * inv (ratNatCast 12) ≤
-        ((ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 4)) +
-          ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 5))) +
-          ratNatCast (K + 1) * inv (ratNatCast 2)) * ((ratNatCast 2 - 1) * invSucc M) := by
-      rw [h21, one_mul, invSucc_eq_inv, hM1, ratNatCast_mul, add_mul, add_mul]
-      have h_13 : ratNatCast (K + 1) * inv (ratNatCast 3 * ratNatCast (K + 1)) = inv (ratNatCast 3) := by
-        rw [mul_comm (ratNatCast 3) (ratNatCast (K + 1))]
-        exact cc_mul_inv_cancel_left (ratNatCast_ne_zero K) (ratNatCast_ne_zero 2)
-      have hcancel3 : ∀ r : FieldLeanRat,
-          (ratNatCast (K + 1) * (ratNatCast 3 * r)) * inv (ratNatCast 3 * ratNatCast (K + 1)) = r := by
-        intro r
-        have h1 : (ratNatCast (K + 1) * (ratNatCast 3 * r)) * inv (ratNatCast 3 * ratNatCast (K + 1)) =
-            (ratNatCast 3 * (ratNatCast (K + 1) * inv (ratNatCast 3 * ratNatCast (K + 1)))) * r := by
-          rw [mul_comm (ratNatCast 3) r, ← mul_assoc (ratNatCast (K + 1)) r,
-              mul_comm (ratNatCast (K + 1)) r, mul_assoc r,
-              mul_comm (ratNatCast (K + 1)) (ratNatCast 3),
-              mul_assoc r, mul_comm r, mul_assoc (ratNatCast 3)]
-        rw [h1, h_13, mul_inv_cancel (ratNatCast_ne_zero 2), one_mul]
-      have h_6 : (ratNatCast (K + 1) * inv (ratNatCast 2)) *
-          inv (ratNatCast 3 * ratNatCast (K + 1)) = inv (ratNatCast 6) := by
-        rw [mul_comm (ratNatCast (K + 1)), mul_assoc, h_13,
-            show (6 : Nat) = 2 * 3 by decide,
-            cc_inv_ratNat_mul 2 3 (by decide) (by decide)]
-      rw [hcancel3 _, hcancel3 _, h_6]
-      exact rat_37_60_ge_7_12
-    exact cc_le_trans h37 (by
-      have hh := cc_add_le_add_left (invSucc_nonneg q)
-        (((ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 4)) +
-           ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 5))) +
-           ratNatCast (K + 1) * inv (ratNatCast 2)) * ((ratNatCast 2 - 1) * invSucc M))
-      rwa [add_zero] at hh)
+          rw [ratNatCast_mul, mul_assoc (ratNatCast 2), mul_comm (ratNatCast 3) (ratNatCast (K + 1)),
+              cc_mul_inv_cancel_left (ratNatCast_ne_zero K) (ratNatCast_ne_zero 2)]
+        exact h2 ▸ h1
+      have hsum : (1 : FieldLeanRat) + ratNatCast 2 * inv (ratNatCast 3) = ratNatCast 5 * inv (ratNatCast 3) := by
+        rw [show (5 : Nat) = 3 + 2 by decide, ratNatCast_add,
+            add_mul, mul_inv_cancel (ratNatCast_ne_zero 2)]
+      refine _root_.AxiomaticCircuits.m178_rat_le_trans (_root_.AxiomaticCircuits.m178_rat_add_le_add_left hjm 1) ?_
+      rw [hsum]
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg q) (ratNatCast 5 * inv (ratNatCast 3))
+      rwa [add_zero] at hh
+    have hge1 := (gridPoint_in_interval realOne_le_two M (1 * (K + 1) + j)
+      (Nat.le_trans hidx (by rw [hM1]; exact Nat.mul_le_mul_right _ (by decide)))).1
+    have hinv53 : realOfRat (ratNatCast 3 * inv (ratNatCast 5)) ≈ᵣ
+        f (realOfRat (ratNatCast 5 * inv (ratNatCast 3))) := by
+      refine realEquiv_trans ?_ (realEquiv_symm (realInvFrom_eq_invPos realOne ccRealPos_one
+        (⟨0, 0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans (by
+          change invSucc 0 ≤ (1 : FieldLeanRat)
+          rw [invSucc_eq_inv, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]; exact le_refl 1)
+          (by
+            have h3p : (0 : FieldLeanRat) < ratNatCast 3 := ratNatCast_pos 2
+            have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono (by decide : 3 ≤ 5)) (le_of_lt (inv_pos h3p))
+            rwa [mul_inv_cancel (ne_of_gt h3p)] at hm)⟩) h53_ge1))
+      intro q; refine ⟨0, fun _ _ => ?_⟩
+      change ratAbs (ratNatCast 3 * inv (ratNatCast 5) - inv (ratNatCast 5 * inv (ratNatCast 3))) ≤ invSucc q
+      have hmul : (ratNatCast 5 * inv (ratNatCast 3)) * (ratNatCast 3 * inv (ratNatCast 5)) = 1 := by
+        rw [mul_assoc (ratNatCast 5), ← mul_assoc (inv (ratNatCast 3)),
+            mul_comm (inv (ratNatCast 3)), mul_inv_cancel (ratNatCast_ne_zero 2),
+            one_mul, mul_inv_cancel (ratNatCast_ne_zero 4)]
+      have hh := congrArg (fun t => inv (ratNatCast 5 * inv (ratNatCast 3)) * t) hmul
+      dsimp only at hh
+      rw [← mul_assoc, mul_comm (inv _), mul_inv_cancel (ne_of_gt
+        (OrderedField.mul_pos (ratNatCast_pos 4) (inv_pos (ratNatCast_pos 2)))),
+        one_mul, mul_one] at hh
+      rw [hh, sub_self, ratAbs_zero]; exact invSucc_nonneg q
+    exact realLe_congr hinv53 (realEquiv_refl _) (realInvFrom_one_le_of_le hge1 h53_ge1 hpt_le)
+
+private theorem cc_realLn_two_lower_N (K : Nat) :
+    realOfRat (ratNatCast 7 * inv (ratNatCast 12)) ≤ᵣ
+      riemannSum (realInvFrom realOne ccRealPos_one) realOne ccRealTwo (3 * (K + 1) - 1) := by
+  let f := realInvFrom realOne ccRealPos_one
+  have h21 : ratNatCast 2 - (1 : FieldLeanRat) = 1 := by
+    rw [← _root_.AxiomaticCircuits.ratNatCast_one, show (2 : Nat) = 1 + 1 by decide, ratNatCast_add,
+        add_sub_cancel]
+  let M := 3 * (K + 1) - 1
+  have hM1 : M + 1 = 3 * (K + 1) := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (by decide) (Nat.succ_pos K))
+  have hblk := realSum_blocks (fun t => f (gridPoint realOne ccRealTwo M t)) (K + 1) 3
+  rw [← hM1] at hblk
+  have hsub1 := (cc_realLn_two_sub12 K).1
+  have hsub2 := (cc_realLn_two_sub12 K).2
+  have hsub3 : ∀ j, j < K + 1 →
+      realOfRat (inv (ratNatCast 2)) ≤ᵣ f (gridPoint realOne ccRealTwo M (2 * (K + 1) + j)) := by
+    intro j hj
+    have hidx : 2 * (K + 1) + j ≤ M + 1 := by
+      rw [hM1, Nat.succ_mul 2 (K + 1)]
+      exact Nat.add_le_add_left (Nat.le_of_lt hj) _
+    have hi := gridPoint_in_interval realOne_le_two M (2 * (K + 1) + j) hidx
+    have hinv2 : realOfRat (inv (ratNatCast 2)) ≈ᵣ f ccRealTwo := by
+      refine realEquiv_trans ?_ (realEquiv_symm (realInvFrom_eq_invPos realOne ccRealPos_one
+        (⟨0, 0, fun _ _ => _root_.AxiomaticCircuits.m178_rat_le_trans (by
+          change invSucc 0 ≤ (1 : FieldLeanRat)
+          rw [invSucc_eq_inv, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]; exact le_refl 1)
+          (by rw [← _root_.AxiomaticCircuits.ratNatCast_one]; exact ratNatCast_le_mono (by decide : 1 ≤ 2))⟩) realOne_le_two))
+      intro q; refine ⟨0, fun _ _ => ?_⟩
+      change ratAbs (inv (ratNatCast 2) - inv (ratNatCast 2)) ≤ invSucc q
+      rw [sub_self, ratAbs_zero]; exact invSucc_nonneg q
+    exact realLe_congr hinv2 (realEquiv_refl _) (realInvFrom_one_le_of_le hi.1 realOne_le_two hi.2)
+  have hs1 : realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 4))) ≤ᵣ
+      realSum (fun j => f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j))) (K + 1) :=
+    realLe_congr (realSum_const _ (K + 1)) (realEquiv_refl _) (realSum_le_sum_lt (K + 1) hsub1)
+  have hs2 : realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 5))) ≤ᵣ
+      realSum (fun j => f (gridPoint realOne ccRealTwo M (1 * (K + 1) + j))) (K + 1) :=
+    realLe_congr (realSum_const _ (K + 1)) (realEquiv_refl _) (realSum_le_sum_lt (K + 1) hsub2)
+  have hs3 : realMul (realOfNat (K + 1)) (realOfRat (inv (ratNatCast 2))) ≤ᵣ
+      realSum (fun j => f (gridPoint realOne ccRealTwo M (2 * (K + 1) + j))) (K + 1) :=
+    realLe_congr (realSum_const _ (K + 1)) (realEquiv_refl _) (realSum_le_sum_lt (K + 1) hsub3)
+  have htotal : realAdd (realAdd (realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 4))))
+                                 (realMul (realOfNat (K + 1)) (realOfRat (ratNatCast 3 * inv (ratNatCast 5)))))
+                        (realMul (realOfNat (K + 1)) (realOfRat (inv (ratNatCast 2)))) ≤ᵣ
+      realSum (fun t => f (gridPoint realOne ccRealTwo M t)) (M + 1) := by
+    refine realLe_congr (realEquiv_refl _) (realEquiv_symm hblk) ?_
+    change _ ≤ᵣ realAdd (realAdd (realAdd realZero _) _) _
+    have h00 : realSum (fun j => f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j))) (K + 1) ≈ᵣ
+        realAdd realZero (realSum (fun j => f (gridPoint realOne ccRealTwo M (0 * (K + 1) + j))) (K + 1)) :=
+      realEquiv_symm (realEquiv_trans (realAdd_comm _ _) (realAdd_zero _))
+    exact realAdd_le_add (realAdd_le_add (realLe_congr (realEquiv_refl _) h00 hs1) hs2) hs3
+  have hmul_step := realMul_le_mul_of_nonneg_right (stepSize_nonneg realOne_le_two M) htotal
+  refine realLe_trans ?_ hmul_step
+  intro q; refine ⟨0, fun _ _ => ?_⟩
+  have h37 : ratNatCast 7 * inv (ratNatCast 12) ≤
+      ((ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 4)) +
+        ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 5))) +
+        ratNatCast (K + 1) * inv (ratNatCast 2)) * ((ratNatCast 2 - 1) * invSucc M) := by
+    rw [h21, one_mul, invSucc_eq_inv, hM1, ratNatCast_mul, add_mul, add_mul]
+    have h_13 : ratNatCast (K + 1) * inv (ratNatCast 3 * ratNatCast (K + 1)) = inv (ratNatCast 3) := by
+      rw [mul_comm (ratNatCast 3) (ratNatCast (K + 1))]
+      exact cc_mul_inv_cancel_left (ratNatCast_ne_zero K) (ratNatCast_ne_zero 2)
+    have hcancel3 : ∀ r : FieldLeanRat,
+        (ratNatCast (K + 1) * (ratNatCast 3 * r)) * inv (ratNatCast 3 * ratNatCast (K + 1)) = r := by
+      intro r
+      have h1 : (ratNatCast (K + 1) * (ratNatCast 3 * r)) * inv (ratNatCast 3 * ratNatCast (K + 1)) =
+          (ratNatCast 3 * (ratNatCast (K + 1) * inv (ratNatCast 3 * ratNatCast (K + 1)))) * r := by
+        rw [mul_comm (ratNatCast 3) r, ← mul_assoc (ratNatCast (K + 1)) r,
+            mul_comm (ratNatCast (K + 1)) r, mul_assoc r,
+            mul_comm (ratNatCast (K + 1)) (ratNatCast 3),
+            mul_assoc r, mul_comm r, mul_assoc (ratNatCast 3)]
+      rw [h1, h_13, mul_inv_cancel (ratNatCast_ne_zero 2), one_mul]
+    have h_6 : (ratNatCast (K + 1) * inv (ratNatCast 2)) *
+        inv (ratNatCast 3 * ratNatCast (K + 1)) = inv (ratNatCast 6) := by
+      rw [mul_comm (ratNatCast (K + 1)), mul_assoc, h_13,
+          show (6 : Nat) = 2 * 3 by decide,
+          cc_inv_ratNat_mul 2 3 (by decide) (by decide)]
+    rw [hcancel3 _, hcancel3 _, h_6]
+    exact rat_37_60_ge_7_12
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans h37 (by
+    have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg q)
+      (((ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 4)) +
+         ratNatCast (K + 1) * (ratNatCast 3 * inv (ratNatCast 5))) +
+         ratNatCast (K + 1) * inv (ratNatCast 2)) * ((ratNatCast 2 - 1) * invSucc M))
+    rwa [add_zero] at hh)
+
+/-- **`ln(2) ≥ 7/12`**: proved from the 3-step right-endpoint Riemann lower bound
+    `(1/3) · (3/4 + 3/5 + 1/2) = 1/4 + 1/5 + 1/6 = 37/60 ≥ 7/12 = 35/60`. -/
+theorem realLn_two_ge_7_12 :
+    realOfRat (ratNatCast 7 * inv (ratNatCast 12)) ≤ᵣ realLn ccRealTwo realOne_le_two := by
+  let f := realInvFrom realOne ccRealPos_one
+  have huc := realInvFrom_uniformlyContinuousOn realOne ccRealPos_one realOne ccRealTwo (realLe_refl realOne)
+  have hlower_N := cc_realLn_two_lower_N
   intro k
   let k2 := 2 * k + 1
   let w_12 := fun m => (ccRealPos_one.idx + 1) * (ccRealPos_one.idx + 1) * (m + 1) - 1
   let K := natMax (integralModulus realOne ccRealTwo w_12 (realBound (realSub ccRealTwo realOne) * (2 * (4 * k2 + 3) + 2) - 1)) (4 * k2 + 3)
   let N := 3 * (K + 1) - 1
   have hKN : K ≤ N := by
-    have hM1 : N + 1 = 3 * (K + 1) := cc_nat_sub_add_cancel (Nat.mul_pos (by decide) (Nat.succ_pos K))
+    have hM1 : N + 1 = 3 * (K + 1) := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (by decide) (Nat.succ_pos K))
     have hle : K + 1 ≤ 3 * (K + 1) := by
       have hh := Nat.mul_le_mul_right (K + 1) (by decide : 1 ≤ 3)
       rwa [Nat.one_mul] at hh
@@ -2309,12 +2263,12 @@ theorem realLn_two_ge_7_12 :
     rwa [sub_add_cancel, add_comm (invSucc k2 + invSucc q)] at hh
   have hsum : (realOfRat (ratNatCast 7 * inv (ratNatCast 12))).seq n ≤
       (realLn ccRealTwo realOne_le_two).seq n + ((invSucc k2 + invSucc q) + invSucc q) := by
-    have hh := cc_le_trans h1 (cc_add_le_add_right hstep1 (invSucc q))
+    have hh := _root_.AxiomaticCircuits.m178_rat_le_trans h1 (cc_add_le_add_right hstep1 (invSucc q))
     rwa [add_assoc] at hh
   have heps : (invSucc k2 + invSucc q) + invSucc q = invSucc k := by
     rw [add_assoc, show q = 2 * k2 + 1 by
           dsimp only [q, k2]
-          rw [Nat.mul_add, Nat.mul_one, ← cc_nat_mul_assoc, show 2 * 2 = 4 by decide],
+          rw [Nat.mul_add, Nat.mul_one, ← _root_.FieldLean.Core.uNat_mul_assoc_aux, show 2 * 2 = 4 by decide],
         invSucc_add_invSucc_eq k2, invSucc_add_invSucc_eq k]
   rwa [heps] at hsum
 
@@ -2331,7 +2285,7 @@ private theorem cc_rat_le_seq_of_realLe (r : FieldLeanRat) (y : CauchyReal)
   have h3 : y.seq m ≤ y.seq n + invSucc (2 * k + 1) := by
     have hh := cc_add_le_add_right h2' (y.seq n)
     rwa [sub_add_cancel, add_comm (invSucc _)] at hh
-  have h4 := cc_le_trans h1 (cc_add_le_add_right h3 (invSucc (2 * k + 1)))
+  have h4 := _root_.AxiomaticCircuits.m178_rat_le_trans h1 (cc_add_le_add_right h3 (invSucc (2 * k + 1)))
   rwa [add_assoc, invSucc_add_invSucc_eq k] at h4
 
 /-- **`ln(2) > 1/2`** strictly, via `7/12 - 1/2 = 1/12` and `realLn_two_ge_7_12`. -/
@@ -2349,7 +2303,7 @@ def realLn_two_gt_half :
       rw [← mul_assoc, mul_comm (inv (ratNatCast 2)), mul_inv_cancel (ratNatCast_ne_zero 1),
           one_mul, mul_one] at hh
       exact hh.symm
-    rw [h6, show (7 : Nat) = 6 + 1 by decide, ratNatCast_add, cc_ratNatCast_one, add_mul, one_mul]
+    rw [h6, show (7 : Nat) = 6 + 1 by decide, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one, add_mul, one_mul]
   have hhalf : invSucc 23 + invSucc 23 = invSucc 11 := invSucc_add_invSucc_eq 11
   have h12 : inv (ratNatCast 12) = invSucc 11 := (invSucc_eq_inv 11).symm
   have hle : (inv (ratNatCast 2) + invSucc 23) + invSucc 23 ≤
@@ -2371,8 +2325,8 @@ def realLn_two_pos : RealPos (realLn ccRealTwo realOne_le_two) :=
     change invSucc h.idx + inv (ratNatCast 2) ≤
       ((realLn ccRealTwo realOne_le_two).seq n + -(inv (ratNatCast 2))) + inv (ratNatCast 2) at hh
     rw [add_assoc, neg_add_cancel, add_zero] at hh
-    exact cc_le_trans (by
-      have h0 := cc_add_le_add_left hnn (invSucc h.idx); rwa [add_zero] at h0) hh⟩
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans (by
+      have h0 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hnn (invSucc h.idx); rwa [add_zero] at h0) hh⟩
 
 private def cc_realPos_mul {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y) :
     RealPos (realMul x y) :=
@@ -2380,12 +2334,12 @@ private def cc_realPos_mul {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y) 
     have h1 := hx.bound n (Nat.le_trans (le_natMax_left _ _) hn)
     have h2 := hy.bound n (Nat.le_trans (le_natMax_right _ _) hn)
     have hpos : (0 : FieldLeanRat) ≤ invSucc hx.idx := invSucc_nonneg hx.idx
-    have hy0 : (0 : FieldLeanRat) ≤ y.seq n := cc_le_trans (invSucc_nonneg hy.idx) h2
-    have hprod := cc_le_trans (cc_mul_le_mul_nonneg_left h2 hpos)
-      (cc_mul_le_mul_nonneg_right h1 hy0)
+    have hy0 : (0 : FieldLeanRat) ≤ y.seq n := _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_nonneg hy.idx) h2
+    have hprod := _root_.AxiomaticCircuits.m178_rat_le_trans (_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left h2 hpos)
+      (_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right h1 hy0)
     have heq : invSucc ((hx.idx + 1) * (hy.idx + 1) - 1) = invSucc hx.idx * invSucc hy.idx := by
       rw [invSucc_eq_inv, invSucc_eq_inv, invSucc_eq_inv,
-          cc_nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)),
+          _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)),
           cc_inv_ratNat_mul (hx.idx + 1) (hy.idx + 1) (cc_nat_succ_ne_zero _) (cc_nat_succ_ne_zero _)]
     rwa [heq]⟩
 
@@ -2438,7 +2392,7 @@ private theorem cc_realLn_scale_term (a b : CauchyReal) (ha : realOne ≤ᵣ a) 
       realInvFrom realOne ccRealPos_one (gridPoint realOne b N i) := by
   have hab_le : a ≤ᵣ realMul a b :=
     realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one a)))
-      (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one ha) hb)
+      (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one ha) hb)
   have hgp1 := (gridPoint_in_interval hb N i (Nat.le_of_lt hi)).1
   have hgp_a := realLe_trans ha (gridPoint_in_interval hab_le N i (Nat.le_of_lt hi)).1
   let mA := ccRealMax realOne a
@@ -2446,17 +2400,17 @@ private theorem cc_realLn_scale_term (a b : CauchyReal) (ha : realOne ≤ᵣ a) 
   let pA := ccRealMaxPos realOne ccRealPos_one a
   let pG := ccRealMaxPos realOne ccRealPos_one (gridPoint realOne b N i)
   have heq_arg : ccRealMax realOne (gridPoint a (realMul a b) N i) ≈ᵣ realMul mA mG :=
-    realEquiv_trans (cc_realMax_eq_right hgp_a)
+    realEquiv_trans (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hgp_a)
       (realEquiv_trans (cc_realLn_scale_grid a b N i)
-        (realMul_congr (realEquiv_symm (cc_realMax_eq_right ha))
-                       (realEquiv_symm (cc_realMax_eq_right hgp1))))
+        (realMul_congr (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right ha))
+                       (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hgp1))))
   have heq_inv : realInvFrom realOne ccRealPos_one (gridPoint a (realMul a b) N i) ≈ᵣ
       realInvPos (realMul mA mG) (cc_realPos_mul pA pG) :=
-    cc_realInvPos_congr _ (cc_realPos_mul pA pG) heq_arg
+    _root_.AxiomaticCircuits.realInvPos_congr _ (cc_realPos_mul pA pG) heq_arg
   exact realEquiv_trans
     (realMul_comm a _)
     (realEquiv_trans
-      (realMul_congr heq_inv (realEquiv_symm (cc_realMax_eq_right ha)))
+      (realMul_congr heq_inv (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right ha)))
       (cc_realInvPos_mul_cancel pA pG))
 
 private theorem cc_realSum_congr_lt {g₁ g₂ : Nat → CauchyReal} :
@@ -2501,14 +2455,14 @@ theorem realLn_scale_riemannSum (a b : CauchyReal) (ha : realOne ≤ᵣ a) (hb :
 theorem realLn_scale_integral (a b : CauchyReal) (ha : realOne ≤ᵣ a) (hb : realOne ≤ᵣ b) :
     constructiveIntegral (realInvFrom realOne ccRealPos_one) a (realMul a b)
       (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one a)))
-        (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one ha) hb))
+        (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one ha) hb))
       (realInvFrom_uniformlyContinuousOn realOne ccRealPos_one a (realMul a b) ha) ≈ᵣ
     realLn b hb := by
   unfold realLn
   let f := realInvFrom realOne ccRealPos_one
   let hab : a ≤ᵣ realMul a b :=
     realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one a)))
-      (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one ha) hb)
+      (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one ha) hb)
   let w_ab := fun k => (ccRealPos_one.idx + 1) * (ccRealPos_one.idx + 1) * (k + 1) - 1
   let huc_ab := realInvFrom_uniformlyContinuousOn realOne ccRealPos_one a (realMul a b) ha
   let huc_1b := realInvFrom_uniformlyContinuousOn realOne ccRealPos_one realOne b (realLe_refl realOne)
@@ -2531,24 +2485,24 @@ theorem boltzmann_entropy_doubling_ge_7_12_kB (kB : CauchyReal) (hkB : realZero 
       boltzmannEntropy kB ccRealTwo realOne_le_two :=
   realMul_le_mul_of_nonneg_left hkB realLn_two_ge_7_12
 
-private theorem cc_realLe_of_realLt {x y : CauchyReal} (h : x <ᵣ y) : x ≤ᵣ y :=
+theorem shared_343_cc_realLe_of_realLt {x y : CauchyReal} (h : x <ᵣ y) : x ≤ᵣ y :=
   fun k => ⟨h.start, fun n hn => by
     have h1 := h.bound n hn
     have hh := cc_add_le_add_right h1 (x.seq n)
     change invSucc h.idx + x.seq n ≤ (y.seq n + -(x.seq n)) + x.seq n at hh
     rw [add_assoc, neg_add_cancel, add_zero] at hh
     have h2 : x.seq n ≤ y.seq n :=
-      cc_le_trans (by
+      _root_.AxiomaticCircuits.m178_rat_le_trans (by
         have h0 := cc_add_le_add_right (invSucc_nonneg h.idx) (x.seq n)
         rwa [zero_add] at h0) hh
-    exact cc_le_trans h2 (by
-      have h0 := cc_add_le_add_left (invSucc_nonneg k) (y.seq n)
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans h2 (by
+      have h0 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (y.seq n)
       rwa [add_zero] at h0)⟩
 
 theorem boltzmann_entropy_doubling_ge_half_kB (kB : CauchyReal) (hkB : realZero ≤ᵣ kB) :
     realMul kB (realOfRat (inv (ratNatCast 2))) ≤ᵣ
       boltzmannEntropy kB ccRealTwo realOne_le_two :=
-  realMul_le_mul_of_nonneg_left hkB (cc_realLe_of_realLt realLn_two_gt_half)
+  realMul_le_mul_of_nonneg_left hkB (_root_.AxiomaticCircuits.shared_343_cc_realLe_of_realLt realLn_two_gt_half)
 
 private theorem cc_scale_uc_of_uc (C_th : CauchyReal) {f : CauchyReal → CauchyReal}
     {a b : CauchyReal} {ω : Nat → Nat} (hf : UniformlyContinuousOn f a b ω) :
@@ -2577,25 +2531,18 @@ theorem clausius_integral_scale (C_th Ti r : CauchyReal) (hTi : realOne ≤ᵣ T
     constructiveIntegral (fun T => realMul C_th (realInvFrom realOne ccRealPos_one T))
       Ti (realMul Ti r)
       (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one Ti)))
-        (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hTi) hr))
+        (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one hTi) hr))
       (cc_scale_uc_of_uc C_th (realInvFrom_uniformlyContinuousOn realOne ccRealPos_one Ti (realMul Ti r) hTi)) ≈ᵣ
     realMul C_th (realLn r hr) := by
   let hTi_r : Ti ≤ᵣ realMul Ti r :=
     realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one Ti)))
-      (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hTi) hr)
+      (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one hTi) hr)
   let huc := realInvFrom_uniformlyContinuousOn realOne ccRealPos_one Ti (realMul Ti r) hTi
   have hsc := constructiveIntegral_scale C_th hTi_r huc (cc_scale_uc_of_uc C_th huc)
   exact realEquiv_trans hsc (realMul_congr (realEquiv_refl C_th) (realLn_scale_integral Ti r hTi hr))
 
 /-! ## Section 4b: Constructive Cast Bridge Helper -/
 
-private theorem cc_fieldNatCast_eq_ratNatCast (n : Nat) :
-    (fieldNatCast n : FieldLeanRat) = ratNatCast n := by
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-    change fieldNatCast k + 1 = ratNatCast k + 1
-    rw [ih]
 
 
 /-! ## Section 4a2: Full Positive-Ray Logarithm `realLnPos`, Gibbs Inequality & FTC Instantiation -/
@@ -2616,7 +2563,7 @@ private theorem cc_lt_of_not_le {a b : FieldLeanRat} (h : ¬ a ≤ b) : b < a :=
     | inl heq => exact False.elim (h ((le_iff_lt_or_eq a b).mpr (Or.inr heq.symm)))
     | inr hgt => exact False.elim (h ((le_iff_lt_or_eq a b).mpr (Or.inl hgt)))
 
-private theorem cc_inv_inv {a : FieldLeanRat} (ha : a ≠ 0) : inv (inv a) = a := by
+theorem _root_.AxiomaticCircuits.m178_rat_inv_inv {a : FieldLeanRat} (ha : a ≠ 0) : inv (inv a) = a := by
   have hinv_ne : inv a ≠ 0 := by
     intro h0
     have h1 : a * inv a = 1 := mul_inv_cancel ha
@@ -2630,15 +2577,6 @@ private theorem cc_inv_inv {a : FieldLeanRat} (ha : a ≠ 0) : inv (inv a) = a :
   rw [← mul_assoc, mul_inv_cancel ha, one_mul, mul_one] at h3
   exact h3
 
-private theorem cc_inv_le_inv {a b : FieldLeanRat} (ha : 0 < a) (hab : a ≤ b) :
-    inv b ≤ inv a := by
-  have hb : 0 < b := cc_lt_of_lt_of_le ha hab
-  have h1 : inv a * (a * inv b) ≤ inv a * (b * inv b) :=
-    cc_mul_le_mul_nonneg_left (cc_mul_le_mul_nonneg_right hab (le_of_lt (inv_pos hb)))
-      (le_of_lt (inv_pos ha))
-  rw [← mul_assoc, inv_mul_cancel (ne_of_gt ha), one_mul,
-      mul_inv_cancel (ne_of_gt hb), mul_one] at h1
-  exact h1
 
 private theorem cc_natMax_eq_right {a b : Nat} (h : a ≤ b) : natMax a b = b := by
   unfold natMax
@@ -2656,12 +2594,12 @@ def realInvPos_pos (x : CauchyReal) (hx : RealPos x) : RealPos (realInvPos x hx)
       Nat.le_trans (le_natMax_right hx.start (x.mod 0))
         (Nat.le_trans hn (le_natMax_right hx.start n))
     have hpos : 0 < x.seq (natMax hx.start n) :=
-      cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound _ hsm)
+      _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound _ hsm)
     have hub : x.seq (natMax hx.start n) ≤ ratNatCast (realBound x) :=
-      cc_le_trans (le_ratAbs_self _) (realBound_spec x _ hcm)
+      _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) (realBound_spec x _ hcm)
     have hBpos : 0 < realBound x := realBound_pos x
-    have hB_eq : (realBound x - 1) + 1 = realBound x := cc_nat_sub_add_cancel hBpos
-    have hinv := cc_inv_le_inv hpos hub
+    have hB_eq : (realBound x - 1) + 1 = realBound x := _root_.AxiomaticCircuits.nat_sub_add_cancel hBpos
+    have hinv := _root_.AxiomaticCircuits.m178_rat_inv_le_inv hpos hub
     change invSucc (realBound x - 1) ≤ inv (x.seq (natMax hx.start n))
     rw [invSucc_eq_inv, hB_eq]
     exact hinv
@@ -2674,8 +2612,8 @@ private theorem cc_realMax_congr {x₁ x₂ y₁ y₂ : CauchyReal}
   refine ⟨natMax Nx Ny, fun n hn => ?_⟩
   have h1 := hNx n (Nat.le_trans (le_natMax_left _ _) hn)
   have h2 := hNy n (Nat.le_trans (le_natMax_right _ _) hn)
-  exact cc_le_trans (cc_ratMax_sub_le (x₁.seq n) (y₁.seq n) (x₂.seq n) (y₂.seq n))
-    (cc_le_trans (cc_add_le_add h1 h2) (by rw [invSucc_add_invSucc_eq]; exact le_refl _))
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans (cc_ratMax_sub_le (x₁.seq n) (y₁.seq n) (x₂.seq n) (y₂.seq n))
+    (_root_.AxiomaticCircuits.m178_rat_le_trans (_root_.AxiomaticCircuits.m178_rat_add_le_add h1 h2) (by rw [invSucc_add_invSucc_eq]; exact le_refl _))
 
 private theorem cc_realMax_eq_left {x y : CauchyReal} (hyx : y ≤ᵣ x) : ccRealMax x y ≈ᵣ x := by
   intro k
@@ -2688,7 +2626,7 @@ private theorem cc_realMax_eq_left {x y : CauchyReal} (hyx : y ≤ᵣ x) : ccRea
   rw [ratAbs_of_nonneg hnn]
   have hmax : ratMax (x.seq n) (y.seq n) ≤ x.seq n + invSucc k :=
     ratMax_le_iff.mpr ⟨by
-      have hh := cc_add_le_add_left (invSucc_nonneg k) (x.seq n)
+      have hh := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (x.seq n)
       rwa [add_zero] at hh, hN n hn⟩
   have hh := cc_add_le_add_right hmax (-x.seq n)
   rwa [← sub_eq_add_neg, add_comm (x.seq n), add_assoc, add_neg_cancel, add_zero] at hh
@@ -2696,7 +2634,7 @@ private theorem cc_realMax_eq_left {x y : CauchyReal} (hyx : y ≤ᵣ x) : ccRea
 private theorem cc_realInvPos_one_eq_one : realInvPos realOne ccRealPos_one ≈ᵣ realOne :=
   fun k => ⟨0, fun _ _ => by
     change ratAbs (inv (1 : FieldLeanRat) - 1) ≤ invSucc k
-    rw [cc_inv_one, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
+    rw [_root_.AxiomaticCircuits.m178_rat_inv_one, sub_self, ratAbs_zero]; exact invSucc_nonneg k⟩
 
 private theorem cc_realInvPos_invPos (x : CauchyReal) (hx : RealPos x) :
     realInvPos (realInvPos x hx) (realInvPos_pos x hx) ≈ᵣ x := by
@@ -2707,9 +2645,9 @@ private theorem cc_realInvPos_invPos (x : CauchyReal) (hx : RealPos x) :
   have h2 : hx.start ≤ n := Nat.le_trans (le_natMax_left _ _) hn
   have hm1 : natMax px.start n = n := cc_natMax_eq_right h1
   have hm2 : natMax hx.start n = n := cc_natMax_eq_right h2
-  have hpos : (0 : FieldLeanRat) < x.seq n := cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n h2)
+  have hpos : (0 : FieldLeanRat) < x.seq n := _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n h2)
   change ratAbs (inv (inv (x.seq (natMax hx.start (natMax px.start n)))) - x.seq n) ≤ invSucc k
-  rw [hm1, hm2, cc_inv_inv (ne_of_gt hpos), sub_self, ratAbs_zero]
+  rw [hm1, hm2, _root_.AxiomaticCircuits.m178_rat_inv_inv (ne_of_gt hpos), sub_self, ratAbs_zero]
   exact invSucc_nonneg k
 
 private theorem cc_rat_max_add_inv_max_inv {q : FieldLeanRat} (hq : 0 < q) :
@@ -2719,29 +2657,29 @@ private theorem cc_rat_max_add_inv_max_inv {q : FieldLeanRat} (hq : 0 < q) :
   cases h1 : instDecidableLeFieldLeanRat 1 q with
   | isTrue hone_le_q =>
     have hinv_le_one : inv q ≤ 1 := by
-      have hh := cc_inv_le_inv h1pos hone_le_q
-      rwa [cc_inv_one] at hh
+      have hh := _root_.AxiomaticCircuits.m178_rat_inv_le_inv h1pos hone_le_q
+      rwa [_root_.AxiomaticCircuits.m178_rat_inv_one] at hh
     cases h2 : instDecidableLeFieldLeanRat 1 (inv q) with
     | isTrue hone_le_inv =>
       have heq : inv q = 1 := cc_le_antisymm hinv_le_one hone_le_inv
       have hq1 : q = 1 := by
         have h3 : inv (inv q) = inv (1 : FieldLeanRat) := congrArg inv heq
-        rw [cc_inv_inv (ne_of_gt hq), cc_inv_one] at h3
+        rw [_root_.AxiomaticCircuits.m178_rat_inv_inv (ne_of_gt hq), _root_.AxiomaticCircuits.m178_rat_inv_one] at h3
         exact h3
       change q + inv (inv q) = 1 + q
-      rw [heq, cc_inv_one, hq1]
+      rw [heq, _root_.AxiomaticCircuits.m178_rat_inv_one, hq1]
     | isFalse _ =>
       change q + inv 1 = 1 + q
-      rw [cc_inv_one, add_comm]
+      rw [_root_.AxiomaticCircuits.m178_rat_inv_one, add_comm]
   | isFalse hnot =>
     have hq_lt_one : q < 1 := cc_lt_of_not_le hnot
     have hone_le_inv : 1 ≤ inv q := by
-      have hh := cc_inv_le_inv hq (le_of_lt hq_lt_one)
-      rwa [cc_inv_one] at hh
+      have hh := _root_.AxiomaticCircuits.m178_rat_inv_le_inv hq (le_of_lt hq_lt_one)
+      rwa [_root_.AxiomaticCircuits.m178_rat_inv_one] at hh
     cases h2 : instDecidableLeFieldLeanRat 1 (inv q) with
     | isTrue _ =>
       change (1 : FieldLeanRat) + inv (inv q) = 1 + q
-      rw [cc_inv_inv (ne_of_gt hq)]
+      rw [_root_.AxiomaticCircuits.m178_rat_inv_inv (ne_of_gt hq)]
     | isFalse h2n => exact False.elim (h2n hone_le_inv)
 
 private theorem cc_realMax_add_inv_realMax_inv (x : CauchyReal) (hx : RealPos x) :
@@ -2751,7 +2689,7 @@ private theorem cc_realMax_add_inv_realMax_inv (x : CauchyReal) (hx : RealPos x)
     realAdd realOne x := by
   intro k
   refine ⟨hx.start, fun n hn => ?_⟩
-  have hpos : 0 < x.seq n := cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n hn)
+  have hpos : 0 < x.seq n := _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n hn)
   have hmax_n : natMax hx.start n = n := cc_natMax_eq_right hn
   have hmax0 : natMax 0 n = n := cc_natMax_eq_right (Nat.zero_le n)
   change ratAbs ((ratMax 1 (x.seq n) + inv (ratMax 1 (inv (x.seq (natMax hx.start (natMax 0 n)))))) -
@@ -2795,19 +2733,19 @@ theorem realLnPos_one : realLnPos realOne ccRealPos_one ≈ᵣ realZero := by
   unfold realLnPos
   have h1 : realLn (ccRealMax realOne realOne) (cc_le_realMax_left realOne realOne) ≈ᵣ
       realLn realOne (realLe_refl realOne) :=
-    realLn_congr _ _ (cc_realMax_eq_right (realLe_refl realOne))
+    realLn_congr _ _ (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realLe_refl realOne))
   have h2 : realLn (ccRealMax realOne (realInvPos realOne ccRealPos_one))
         (cc_le_realMax_left realOne (realInvPos realOne ccRealPos_one)) ≈ᵣ
       realLn realOne (realLe_refl realOne) :=
     realLn_congr _ _ (cc_realMax_eq_left (realLe_of_equiv cc_realInvPos_one_eq_one))
-  exact realEquiv_trans (realSub_congr h1 h2) (cc_realSub_self _)
+  exact realEquiv_trans (realSub_congr h1 h2) (_root_.AxiomaticCircuits.realSub_self _)
 
 /-- Agreement on `[1, ∞)`: `realLnPos x hx ≈ᵣ realLn x hx1` for `realOne ≤ᵣ x`. -/
 theorem realLnPos_eq_realLn_of_ge_one {x : CauchyReal} (hx : RealPos x)
     (hx1 : realOne ≤ᵣ x) : realLnPos x hx ≈ᵣ realLn x hx1 := by
   unfold realLnPos
   have h1 : realLn (ccRealMax realOne x) (cc_le_realMax_left realOne x) ≈ᵣ realLn x hx1 :=
-    realLn_congr _ _ (cc_realMax_eq_right hx1)
+    realLn_congr _ _ (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hx1)
   have hinv_le : realInvPos x hx ≤ᵣ realOne :=
     realLe_congr (realEquiv_refl _) cc_realInvPos_one_eq_one
       (cc_realInvPos_antitone ccRealPos_one hx hx1)
@@ -2829,7 +2767,7 @@ theorem realLnPos_inv (x : CauchyReal) (hx : RealPos x) :
     (realLn (ccRealMax realOne x) _).seq n)) -
     (-((realLn (ccRealMax realOne x) _).seq n -
        (realLn (ccRealMax realOne (realInvPos x hx)) _).seq n))) ≤ invSucc k
-  rw [sub_eq_add_neg ((realLn (ccRealMax realOne x) _).seq n), cc_neg_add_rev, neg_neg,
+  rw [sub_eq_add_neg ((realLn (ccRealMax realOne x) _).seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
       add_comm, ← sub_eq_add_neg, sub_self, ratAbs_zero]
   exact invSucc_nonneg k
 
@@ -2895,7 +2833,7 @@ theorem realLnPos_le_sub_one (x : CauchyReal) (hx : RealPos x) :
     exact realLe_congr (realEquiv_refl _) (fun q => ⟨0, fun n _ => by
       change ratAbs (-(1 - (realInvPos b pI).seq n) - ((realInvPos b pI).seq n - 1)) ≤ invSucc q
       have hsub_neg : -((1 : FieldLeanRat) - (realInvPos b pI).seq n) = (realInvPos b pI).seq n - 1 := by
-        rw [sub_eq_add_neg (1 : FieldLeanRat), cc_neg_add_rev, neg_neg, add_comm (-1 : FieldLeanRat), ← sub_eq_add_neg]
+        rw [sub_eq_add_neg (1 : FieldLeanRat), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_comm (-1 : FieldLeanRat), ← sub_eq_add_neg]
       rw [hsub_neg, sub_self, ratAbs_zero]
       exact invSucc_nonneg q⟩) hneg
   have hsum : realLnPos x hx ≤ᵣ realAdd (realSub a realOne) (realSub (realInvPos b pI) realOne) := by
@@ -2914,7 +2852,7 @@ theorem realLnPos_le_sub_one (x : CauchyReal) (hx : RealPos x) :
         have heq : (a.seq n - 1) + ((realInvPos b pI).seq n - 1) =
             (a.seq n + (realInvPos b pI).seq n) - (1 + 1) := by
           rw [sub_eq_add_neg (a.seq n) 1, sub_eq_add_neg ((realInvPos b pI).seq n) 1,
-              sub_eq_add_neg (a.seq n + (realInvPos b pI).seq n) (1 + 1), cc_neg_add_rev,
+              sub_eq_add_neg (a.seq n + (realInvPos b pI).seq n) (1 + 1), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev,
               add_assoc (a.seq n), add_comm (-1 : FieldLeanRat), add_assoc ((realInvPos b pI).seq n),
               ← add_assoc (a.seq n)]
         rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩
@@ -2923,7 +2861,7 @@ theorem realLnPos_le_sub_one (x : CauchyReal) (hx : RealPos x) :
       fun q => ⟨0, fun n _ => by
         change ratAbs (((1 + x.seq n) - (1 + 1)) - (x.seq n - 1)) ≤ invSucc q
         have heq : (1 + x.seq n) - (1 + 1) = x.seq n - 1 := by
-          rw [sub_eq_add_neg, cc_neg_add_rev, add_comm (1 : FieldLeanRat) (x.seq n),
+          rw [sub_eq_add_neg, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, add_comm (1 : FieldLeanRat) (x.seq n),
               add_assoc (x.seq n), ← add_assoc (1 : FieldLeanRat), add_neg_cancel, zero_add,
               ← sub_eq_add_neg]
         rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg q⟩
@@ -2961,7 +2899,7 @@ theorem clausius_entropy_all_pos_temps_cycle (T₁ T₂ : CauchyReal)
     realAdd (clausiusEntropyDiff T₁ T₂ hT₁ hT₂) (clausiusEntropyDiff T₂ T₁ hT₂ hT₁) ≈ᵣ
       realZero :=
   realEquiv_trans (clausius_entropy_all_pos_temps_add T₁ T₂ T₁ hT₁ hT₂ hT₁)
-    (cc_realSub_self (realLnPos T₁ hT₁))
+    (_root_.AxiomaticCircuits.realSub_self (realLnPos T₁ hT₁))
 
 /-- Explicit zero-axiom instantiation of `ftc_constructive` on the identity antiderivative:
     `∫_a^b 1 dt ≈ᵣ b - a`. -/
@@ -2987,7 +2925,7 @@ theorem realLnPos_congr {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y)
   have h2 := realLn_congr
     (cc_le_realMax_left realOne (realInvPos x hx))
     (cc_le_realMax_left realOne (realInvPos y hy))
-    (cc_realMax_congr (realEquiv_refl realOne) (cc_realInvPos_congr hx hy hxy))
+    (cc_realMax_congr (realEquiv_refl realOne) (_root_.AxiomaticCircuits.realInvPos_congr hx hy hxy))
   exact realSub_congr h1 h2
 
 /-- Uniform continuity of `x ↦ 2 * x` (`realAdd x x`) on `[a, b]` with explicit modulus `2*k + 1`. -/
@@ -3000,7 +2938,7 @@ theorem double_uniformlyContinuousOn (a b : CauchyReal) :
         ((y.seq n - x.seq n) + (y.seq n - x.seq n))) ≤ invSucc j
       have heq : (y.seq n + y.seq n) - (x.seq n + x.seq n) =
           (y.seq n - x.seq n) + (y.seq n - x.seq n) := by
-        rw [sub_eq_add_neg (y.seq n + y.seq n), cc_neg_add_rev,
+        rw [sub_eq_add_neg (y.seq n + y.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev,
             sub_eq_add_neg (y.seq n), add_add_add_comm (y.seq n) (y.seq n) (-(x.seq n)) (-(x.seq n))]
       rw [heq, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
   have hsum := realLe_trans (realLe_of_equiv (realAbs_congr hrearr))
@@ -3028,11 +2966,11 @@ theorem hasUniformDeriv_sq (a b : CauchyReal) :
         let xx := x.seq n * x.seq n
         change (yy - xx) - ((yx - xx) + (yx - xx)) = (yy - yx) - (yx - xx)
         have h1 : (yy - xx) - ((yx - xx) + (yx - xx)) = ((yy - xx) - (yx - xx)) - (yx - xx) := by
-          rw [sub_eq_add_neg (yy - xx), cc_neg_add_rev, ← add_assoc,
+          rw [sub_eq_add_neg (yy - xx), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, ← add_assoc,
               ← sub_eq_add_neg, ← sub_eq_add_neg]
         have h2 : (yy - xx) - (yx - xx) = yy - yx := by
           rw [sub_eq_add_neg (yy - xx), sub_eq_add_neg yy, sub_eq_add_neg yx,
-              cc_neg_add_rev, neg_neg, add_assoc yy (-xx),
+              _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_assoc yy (-xx),
               add_comm (-yx) xx, ← add_assoc (-xx) xx (-yx),
               neg_add_cancel, zero_add, ← sub_eq_add_neg]
         rw [h1, h2]
@@ -3052,31 +2990,15 @@ theorem ftc_constructive_sq {a b : CauchyReal} (hab : a ≤ᵣ b) :
   ftc_constructive hab (hasUniformDeriv_sq a b) (double_uniformlyContinuousOn a b)
 
 
-private theorem cc_add_left_comm (a b c : FieldLeanRat) : a + (b + c) = b + (a + c) := by
-  rw [← add_assoc, add_comm a b, add_assoc]
 
 private theorem cc_mul_left_comm (a b c : FieldLeanRat) : a * (b * c) = b * (a * c) := by
   rw [← mul_assoc, mul_comm a b, mul_assoc]
 
-private theorem cc_le_of_eq {a b : FieldLeanRat} (h : a = b) : a ≤ b := by
-  rw [h]; exact le_refl b
 
 private theorem cc_not_le_of_gt {a b : FieldLeanRat} (hlt : b < a) : ¬ a ≤ b := by
   intro hle
   exact OrderedField.lt_irrefl b (ord_lt_of_lt_of_le hlt hle)
 
-private theorem cc_mul_self_nonneg (q : FieldLeanRat) : (0 : FieldLeanRat) ≤ q * q := by
-  cases OrderedField.lt_trichotomy q 0 with
-  | inl hneg =>
-      have hpos : (0 : FieldLeanRat) ≤ -q := le_of_lt (neg_pos_of_neg hneg)
-      have hm := cc_mul_nonneg hpos hpos
-      rwa [neg_mul, mul_neg, neg_neg] at hm
-  | inr hrest =>
-      cases hrest with
-      | inl heq =>
-          rw [heq, mul_zero]; exact le_refl 0
-      | inr hpos =>
-          exact cc_mul_nonneg (le_of_lt hpos) (le_of_lt hpos)
 
 private theorem cc_ratNatCast_ne_zero_of_pos {m : Nat} (hm : 0 < m) :
     (ratNatCast m : FieldLeanRat) ≠ 0 := by
@@ -3084,16 +3006,10 @@ private theorem cc_ratNatCast_ne_zero_of_pos {m : Nat} (hm : 0 < m) :
   | zero => exact False.elim (Nat.lt_irrefl 0 hm)
   | succ n => exact ne_of_gt (ratNatCast_pos n)
 
-private theorem cc_ratNatCast_le_of_le {a b : Nat} (h : a ≤ b) :
-    ratNatCast a ≤ ratNatCast b := by
-  obtain ⟨k, rfl⟩ := Nat.le.dest h
-  rw [ratNatCast_add]
-  have hp := cc_add_le_add_left (ratNatCast_nonneg k) (ratNatCast a)
-  rwa [add_zero] at hp
 
 private theorem cc_ring_add_cancel_right (u v t : FieldLeanRat) :
     (u + t) - (v + t) = u - v := by
-  rw [sub_eq_add_neg (u + t) (v + t), cc_neg_add_rev v t, add_comm (-v) (-t),
+  rw [sub_eq_add_neg (u + t) (v + t), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev v t, add_comm (-v) (-t),
       add_assoc u t (-t + -v), ← add_assoc t (-t) (-v), add_neg_cancel, zero_add,
       ← sub_eq_add_neg]
 
@@ -3103,7 +3019,7 @@ private theorem cc_ring_add_cancel_left (t u v : FieldLeanRat) :
   exact cc_ring_add_cancel_right u v t
 
 private theorem cc_ring_neg_sub (u v : FieldLeanRat) : -(u - v) = v - u := by
-  rw [sub_eq_add_neg u v, cc_neg_add_rev, neg_neg, add_comm (-u) v, ← sub_eq_add_neg]
+  rw [sub_eq_add_neg u v, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_comm (-u) v, ← sub_eq_add_neg]
 
 private theorem cc_ring_secant_num (a b c w : FieldLeanRat) :
     ((b * ((1 + a * c) * (1 + a * c)) - a * ((1 + b * c) * (1 + a * c))) -
@@ -3202,12 +3118,12 @@ private theorem cc_ring_energy_cancel (v x w2 : FieldLeanRat) :
 ## Section 5: Constructive Interval Hulls, Order/Ring Discharges & Zero-Derivative FTC Constancy
 -/
 
-private theorem cc_le_realMax_right (x y : CauchyReal) : y ≤ᵣ ccRealMax x y := by
+theorem shared_3_cc_le_realMax_right (x y : CauchyReal) : y ≤ᵣ ccRealMax x y := by
   intro k
   obtain ⟨N, hN⟩ := realLe_refl (ccRealMax x y) k
   exact ⟨N, fun n hn => (ratMax_le_iff.mp (hN n hn)).2⟩
 
-private theorem cc_realMax_le {x y z : CauchyReal} (hxz : x ≤ᵣ z) (hyz : y ≤ᵣ z) :
+theorem shared_926_cc_realMax_le {x y z : CauchyReal} (hxz : x ≤ᵣ z) (hyz : y ≤ᵣ z) :
     ccRealMax x y ≤ᵣ z := by
   intro k
   obtain ⟨N1, hN1⟩ := hxz k
@@ -3226,12 +3142,12 @@ theorem cc_realMin_le_left (x y : CauchyReal) : ccRealMin x y ≤ᵣ x :=
 
 theorem cc_realMin_le_right (x y : CauchyReal) : ccRealMin x y ≤ᵣ y :=
   realLe_congr (realEquiv_refl (ccRealMin x y)) (realNeg_neg y)
-    (realLe_neg_iff.mp (cc_le_realMax_right (realNeg x) (realNeg y)))
+    (realLe_neg_iff.mp (_root_.AxiomaticCircuits.shared_3_cc_le_realMax_right (realNeg x) (realNeg y)))
 
 theorem cc_le_realMin {z x y : CauchyReal} (hzx : z ≤ᵣ x) (hzy : z ≤ᵣ y) :
     z ≤ᵣ ccRealMin x y :=
   realLe_congr (realNeg_neg z) (realEquiv_refl (ccRealMin x y))
-    (realLe_neg_iff.mp (cc_realMax_le (realLe_neg_iff.mp hzx) (realLe_neg_iff.mp hzy)))
+    (realLe_neg_iff.mp (_root_.AxiomaticCircuits.shared_926_cc_realMax_le (realLe_neg_iff.mp hzx) (realLe_neg_iff.mp hzy)))
 
 /-- Strictly positive rational floor `1 / (hu.idx + 1)` extracted from `hu : RealPos u` (`Type`). -/
 def posFloorOfRealPos (u : CauchyReal) (hu : RealPos u) : CauchyReal :=
@@ -3248,31 +3164,31 @@ private theorem cc_posFloor_le_one (u : CauchyReal) (hu : RealPos u) :
   intro k
   refine ⟨0, fun _ _ => ?_⟩
   have h1 : invSucc hu.idx ≤ invSucc 0 := invSucc_le_invSucc (Nat.zero_le hu.idx)
-  rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
+  rw [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h1
   have h0 : invSucc hu.idx ≤ invSucc hu.idx + invSucc k := by
-    have hp := cc_add_le_add_left (invSucc_nonneg k) (invSucc hu.idx)
+    have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (invSucc hu.idx)
     rw [add_zero] at hp
     exact hp
-  exact cc_le_trans h0 (cc_add_le_add_right h1 (invSucc k))
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans h0 (cc_add_le_add_right h1 (invSucc k))
 
 private theorem cc_posFloor_le_self (u : CauchyReal) (hu : RealPos u) :
     posFloorOfRealPos u hu ≤ᵣ u := by
   intro k
   refine ⟨hu.start, fun n hn => ?_⟩
   have h1 : invSucc hu.idx ≤ u.seq n := hu.bound n hn
-  have h2 := cc_add_le_add_left (invSucc_nonneg k) (u.seq n)
+  have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (u.seq n)
   rw [add_zero] at h2
-  exact cc_le_trans h1 h2
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
 
 private theorem cc_posFloor_le_min_one (u : CauchyReal) (hu : RealPos u) :
     posFloorOfRealPos u hu ≤ᵣ ccRealMin realOne u :=
   cc_le_realMin (cc_posFloor_le_one u hu) (cc_posFloor_le_self u hu)
 
-private theorem cc_sub_eq_zero_of_equiv {x y : CauchyReal} (h : x ≈ᵣ y) :
+theorem shared_274_cc_sub_eq_zero_of_equiv {x y : CauchyReal} (h : x ≈ᵣ y) :
     realSub x y ≈ᵣ realZero :=
   realEquiv_trans (realSub_congr h (realEquiv_refl y)) (realSub_self y)
 
-private theorem cc_sub_zero_imp_equiv {x y : CauchyReal} (h : realSub x y ≈ᵣ realZero) :
+theorem shared_797_cc_sub_zero_imp_equiv {x y : CauchyReal} (h : realSub x y ≈ᵣ realZero) :
     x ≈ᵣ y := by
   have hyx : y ≤ᵣ x :=
     realLe_of_realSub_nonneg (realLe_of_equiv (realEquiv_symm h))
@@ -3280,7 +3196,7 @@ private theorem cc_sub_zero_imp_equiv {x y : CauchyReal} (h : realSub x y ≈ᵣ
     have h1 : realSub y x ≈ᵣ realNeg (realSub x y) :=
       fun j => ⟨0, fun n _ => by
         change ratAbs ((y.seq n - x.seq n) - (-(x.seq n - y.seq n))) ≤ invSucc j
-        rw [sub_eq_add_neg (x.seq n), cc_neg_add_rev, neg_neg, add_comm (-(x.seq n)) (y.seq n),
+        rw [sub_eq_add_neg (x.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_comm (-(x.seq n)) (y.seq n),
             ← sub_eq_add_neg, sub_self, ratAbs_zero]
         exact invSucc_nonneg j⟩
     exact realEquiv_trans h1 (realEquiv_trans (realNeg_congr h) realNeg_zero)
@@ -3289,7 +3205,7 @@ private theorem cc_sub_zero_imp_equiv {x y : CauchyReal} (h : realSub x y ≈ᵣ
   exact realLe_antisymm hxy hyx
 
 private theorem cc_neg_le_neg_rat {p q : FieldLeanRat} (hpq : p ≤ q) : -q ≤ -p := by
-  have h1 := cc_add_le_add_right (cc_add_le_add_left hpq (-q)) (-p)
+  have h1 := cc_add_le_add_right (_root_.AxiomaticCircuits.m178_rat_add_le_add_left hpq (-q)) (-p)
   rw [add_comm (-q) p, add_assoc p (-q) (-p), add_comm (-q) (-p), ← add_assoc p (-p) (-q),
       add_neg_cancel, zero_add, neg_add_cancel, zero_add] at h1
   exact h1
@@ -3298,7 +3214,7 @@ private theorem cc_abs_le_imp_bounds {z : CauchyReal} {B : Nat}
     (hz : realAbs z ≤ᵣ realOfNat B) :
     realNeg (realOfNat B) ≤ᵣ z ∧ z ≤ᵣ realOfNat B := by
   have hself : ∀ q : FieldLeanRat, ratAbs q ≤ ratAbs q :=
-    fun q => cc_le_of_eq (ratAbs_neg q |> fun h => h.symm.trans (ratAbs_neg q))
+    fun q => _root_.AxiomaticCircuits.shared_415_cae_le_of_eq (ratAbs_neg q |> fun h => h.symm.trans (ratAbs_neg q))
   constructor
   · intro k
     obtain ⟨N, hN⟩ := hz k
@@ -3306,8 +3222,8 @@ private theorem cc_abs_le_imp_bounds {z : CauchyReal} {B : Nat}
     have h1 : -(ratAbs (z.seq n)) ≤ z.seq n := (ratAbs_le_iff.mp (hself (z.seq n))).1
     have h2 : -((realOfNat B).seq n + invSucc k) ≤ -(ratAbs (z.seq n)) :=
       cc_neg_le_neg_rat (hN n hn)
-    have h3 := cc_le_trans h2 h1
-    rw [cc_neg_add_rev] at h3
+    have h3 := _root_.AxiomaticCircuits.m178_rat_le_trans h2 h1
+    rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev] at h3
     have h4 := cc_add_le_add_right h3 (invSucc k)
     rw [add_assoc, neg_add_cancel, add_zero] at h4
     exact h4
@@ -3315,7 +3231,7 @@ private theorem cc_abs_le_imp_bounds {z : CauchyReal} {B : Nat}
     obtain ⟨N, hN⟩ := hz k
     refine ⟨N, fun n hn => ?_⟩
     have h1 : z.seq n ≤ ratAbs (z.seq n) := (ratAbs_le_iff.mp (hself (z.seq n))).2
-    exact cc_le_trans h1 (hN n hn)
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 (hN n hn)
 
 private theorem cc_abs_neg_le_of_abs_le {z : CauchyReal} {B : Nat}
     (hz : realAbs z ≤ᵣ realOfNat B) :
@@ -3327,7 +3243,7 @@ private theorem cc_abs_le_imp_neg_bounds {z : CauchyReal} {B : Nat}
     realNeg (realOfNat B) ≤ᵣ realNeg z ∧ realNeg z ≤ᵣ realOfNat B :=
   cc_abs_le_imp_bounds (cc_abs_neg_le_of_abs_le hz)
 
-private theorem cc_realOfNat_add (a b : Nat) :
+theorem shared_500_cc_realOfNat_add (a b : Nat) :
     realAdd (realOfNat a) (realOfNat b) ≈ᵣ realOfNat (a + b) := by
   intro k
   refine ⟨0, fun _ _ => ?_⟩
@@ -3335,7 +3251,7 @@ private theorem cc_realOfNat_add (a b : Nat) :
   rw [← ratNatCast_add, sub_self, ratAbs_zero]
   exact invSucc_nonneg k
 
-private theorem cc_abs_sub_bound {u v : CauchyReal} {Bu Bv : Nat}
+theorem shared_947_cc_abs_sub_bound {u v : CauchyReal} {Bu Bv : Nat}
     (hu : realAbs u ≤ᵣ realOfNat Bu) (hv : realAbs v ≤ᵣ realOfNat Bv) :
     realAbs (realSub u v) ≤ᵣ realOfNat (Bu + Bv) := by
   have h1 : realAbs (realSub u v) ≤ᵣ realAdd (realAbs u) (realAbs v) :=
@@ -3344,7 +3260,7 @@ private theorem cc_abs_sub_bound {u v : CauchyReal} {Bu Bv : Nat}
       (realLe_congr (realEquiv_refl _)
         (realAdd_congr (realEquiv_refl (realAbs u)) (realAbs_neg v))
         (realAbs_add_le u (realNeg v)))
-  exact realLe_congr (realEquiv_refl _) (cc_realOfNat_add Bu Bv)
+  exact realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add Bu Bv)
     (realLe_trans h1 (realAdd_le_add hu hv))
 
 private theorem cc_realMul_le_mul_of_nonneg {a b c d : CauchyReal}
@@ -3352,24 +3268,16 @@ private theorem cc_realMul_le_mul_of_nonneg {a b c d : CauchyReal}
     realMul a c ≤ᵣ realMul b d :=
   realMul_le_mul_of_nonneg ha (realLe_trans hc hcd) hab hcd
 
-private theorem cc_realEquiv_of_seq_eq {x y : CauchyReal} (h : ∀ n, x.seq n = y.seq n) :
+theorem shared_575_cc_realEquiv_of_seq_eq {x y : CauchyReal} (h : ∀ n, x.seq n = y.seq n) :
     x ≈ᵣ y :=
   fun j => ⟨0, fun n _ => by rw [h n, sub_self, ratAbs_zero]; exact invSucc_nonneg j⟩
 
-private theorem cc_realMul_swap4 (a b c d : CauchyReal) :
-    realMul (realMul a b) (realMul c d) ≈ᵣ realMul (realMul a c) (realMul b d) :=
-  cc_realEquiv_of_seq_eq fun n => by
-    change (a.seq n * b.seq n) * (c.seq n * d.seq n) =
-           (a.seq n * c.seq n) * (b.seq n * d.seq n)
-    rw [mul_assoc (a.seq n) (b.seq n), ← mul_assoc (b.seq n) (c.seq n) (d.seq n),
-        mul_comm (b.seq n) (c.seq n), mul_assoc (c.seq n) (b.seq n) (d.seq n),
-        ← mul_assoc (a.seq n) (c.seq n)]
 
 private theorem cc_realMul_pair_sq (s u v i1 i2 : CauchyReal) :
     realMul (realMul s (realMul u v)) (realMul i2 (realMul i1 i1)) ≈ᵣ
     realMul (realMul s i2) (realMul (realMul u i1) (realMul v i1)) :=
-  realEquiv_trans (cc_realMul_swap4 s (realMul u v) i2 (realMul i1 i1))
-    (realMul_congr (realEquiv_refl _) (cc_realMul_swap4 u v i1 i1))
+  realEquiv_trans (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 s (realMul u v) i2 (realMul i1 i1))
+    (realMul_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 u v i1 i1))
 
 private theorem cc_le_two_mul_succ (k : Nat) : k ≤ 2 * k + 1 := by
   rw [Nat.two_mul]
@@ -3378,7 +3286,7 @@ private theorem cc_le_two_mul_succ (k : Nat) : k ≤ 2 * k + 1 := by
 private theorem cc_realMul_pair_cross (s u v i1 i2 : CauchyReal) :
     realMul (realMul s (realMul u v)) (realMul i2 (realMul i1 i1)) ≈ᵣ
     realMul (realMul s i1) (realMul (realMul u i2) (realMul v i1)) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     let sn := s.seq n; let un := u.seq n; let vn := v.seq n
     let a1 := i1.seq n; let a2 := i2.seq n
     change (sn * (un * vn)) * (a2 * (a1 * a1)) = (sn * a1) * ((un * a2) * (vn * a1))
@@ -3395,7 +3303,7 @@ private theorem cc_realMul_pair_cross (s u v i1 i2 : CauchyReal) :
 private theorem cc_realMul_pair_drop (a b i1 i2 : CauchyReal) :
     realMul (realMul a b) (realMul i2 (realMul i1 i1)) ≈ᵣ
     realMul (realMul (realMul i1 i1) b) (realMul a i2) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     let an := a.seq n; let bn := b.seq n; let a1 := i1.seq n; let a2 := i2.seq n
     change (an * bn) * (a2 * (a1 * a1)) = ((a1 * a1) * bn) * (an * a2)
     rw [mul_comm (an * bn), mul_assoc a2 (a1 * a1) (an * bn),
@@ -3405,7 +3313,7 @@ private theorem cc_realMul_pair_drop (a b i1 i2 : CauchyReal) :
 private theorem cc_realMul_pair_drop2 (a b i1 i2 : CauchyReal) :
     realMul (realMul a b) (realMul i2 (realMul i1 i1)) ≈ᵣ
     realMul (realMul a (realMul i1 i1)) (realMul b i2) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     let an := a.seq n; let bn := b.seq n; let a1 := i1.seq n; let a2 := i2.seq n
     change (an * bn) * (a2 * (a1 * a1)) = (an * (a1 * a1)) * (bn * a2)
     rw [mul_comm a2 (a1 * a1), mul_assoc an bn ((a1 * a1) * a2),
@@ -3415,7 +3323,7 @@ private theorem cc_realMul_pair_drop2 (a b i1 i2 : CauchyReal) :
 private theorem cc_realSub_sub_mul_right (a b c w : CauchyReal) :
     realMul (realSub (realSub a b) c) w ≈ᵣ
     realSub (realSub (realMul a w) (realMul b w)) (realMul c w) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     change ((a.seq n - b.seq n) - c.seq n) * w.seq n =
            (a.seq n * w.seq n - b.seq n * w.seq n) - c.seq n * w.seq n
     rw [cc_sub_mul_expand, cc_sub_mul_expand]
@@ -3423,32 +3331,32 @@ private theorem cc_realSub_sub_mul_right (a b c w : CauchyReal) :
 private theorem cc_realMul_sub_sub_left (k u v w : CauchyReal) :
     realSub (realSub (realMul k u) (realMul k v)) (realMul k w) ≈ᵣ
     realMul k (realSub (realSub u v) w) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     change (k.seq n * u.seq n - k.seq n * v.seq n) - k.seq n * w.seq n =
            k.seq n * ((u.seq n - v.seq n) - w.seq n)
     rw [cc_mul_sub_expand, cc_mul_sub_expand]
 
 private theorem cc_realAdd_sub_cancel (a b : CauchyReal) :
     realAdd (realSub a b) b ≈ᵣ a :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     change (a.seq n - b.seq n) + b.seq n = a.seq n
     exact sub_add_cancel (a.seq n) (b.seq n)
 
 private theorem cc_realSub_add_cancel (a b : CauchyReal) :
     realSub (realAdd a b) b ≈ᵣ a :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     change (a.seq n + b.seq n) - b.seq n = a.seq n
     rw [sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
 
 private theorem cc_realMul_sub_right (a b c : CauchyReal) :
     realSub (realMul a c) (realMul b c) ≈ᵣ realMul c (realSub a b) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     change a.seq n * c.seq n - b.seq n * c.seq n = c.seq n * (a.seq n - b.seq n)
     rw [← cc_sub_mul_expand, mul_comm]
 
 private theorem cc_realMul_sub_left (a b c : CauchyReal) :
     realSub (realMul a b) (realMul a c) ≈ᵣ realMul a (realSub b c) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     change a.seq n * b.seq n - a.seq n * c.seq n = a.seq n * (b.seq n - c.seq n)
     rw [← cc_mul_sub_expand]
 
@@ -3463,18 +3371,18 @@ private theorem cc_double_bound_on_box (Bf : Nat) (u : CauchyReal)
   have h2 := hN2 n (Nat.le_trans (le_natMax_right N1 N2) hn)
   have h01 : (0 : FieldLeanRat) ≤ 1 := by
     have h := invSucc_nonneg 0
-    rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+    rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
   have h_hi : u.seq n + u.seq n ≤ ratNatCast (2 * Bf + 1) + invSucc k := by
-    have hsum := cc_add_le_add h2 h2
+    have hsum := _root_.AxiomaticCircuits.m178_rat_add_le_add h2 h2
     rw [add_add_add_comm, invSucc_add_invSucc_eq k] at hsum
     have hcast : ratNatCast Bf + ratNatCast Bf ≤ ratNatCast (2 * Bf + 1) := by
-      rw [Nat.two_mul, ratNatCast_add, ratNatCast_add, cc_ratNatCast_one]
-      have hle := cc_add_le_add_left h01 (ratNatCast Bf + ratNatCast Bf)
+      rw [Nat.two_mul, ratNatCast_add, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one]
+      have hle := _root_.AxiomaticCircuits.m178_rat_add_le_add_left h01 (ratNatCast Bf + ratNatCast Bf)
       rw [add_zero] at hle
       exact hle
-    exact cc_le_trans hsum (cc_add_le_add_right hcast (invSucc k))
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans hsum (cc_add_le_add_right hcast (invSucc k))
   have h_lo : -(ratNatCast (2 * Bf + 1) + invSucc k) ≤ u.seq n + u.seq n := by
-    have hsum := cc_add_le_add h1 h1
+    have hsum := _root_.AxiomaticCircuits.m178_rat_add_le_add h1 h1
     change (-(ratNatCast Bf) + -(ratNatCast Bf)) ≤
       (u.seq n + invSucc (2 * k + 1)) + (u.seq n + invSucc (2 * k + 1)) at hsum
     rw [add_add_add_comm, invSucc_add_invSucc_eq k] at hsum
@@ -3482,16 +3390,16 @@ private theorem cc_double_bound_on_box (Bf : Nat) (u : CauchyReal)
     rw [add_assoc (u.seq n + u.seq n), add_neg_cancel, add_zero] at hsub_k
     have hneg_step : -(ratNatCast (2 * Bf + 1) + invSucc k) ≤
         (-(ratNatCast Bf) + -(ratNatCast Bf)) + -(invSucc k) := by
-      rw [cc_neg_add_rev, Nat.two_mul, ratNatCast_add, ratNatCast_add,
-          cc_neg_add_rev, cc_neg_add_rev, cc_ratNatCast_one]
+      rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, Nat.two_mul, ratNatCast_add, ratNatCast_add,
+          _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, _root_.AxiomaticCircuits.ratNatCast_one]
       have hm1 : (-1 : FieldLeanRat) ≤ 0 := by
         have hm := cc_add_le_add_right h01 (-1)
         rw [zero_add, add_neg_cancel] at hm
         exact hm
-      have hl := cc_add_le_add_left hm1 (-(ratNatCast Bf) + -(ratNatCast Bf))
+      have hl := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hm1 (-(ratNatCast Bf) + -(ratNatCast Bf))
       rw [add_zero] at hl
       exact cc_add_le_add_right hl (-(invSucc k))
-    exact cc_le_trans hneg_step hsub_k
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans hneg_step hsub_k
   exact ratAbs_le_iff.mpr ⟨h_lo, h_hi⟩
 
 private theorem cc_add_nonneg_eq_zero_left {u v : CauchyReal}
@@ -3506,35 +3414,6 @@ private theorem cc_add_nonneg_eq_zero_right {u v : CauchyReal}
     v ≈ᵣ realZero :=
   cc_add_nonneg_eq_zero_left hv hu (realEquiv_trans (realAdd_comm v u) huv)
 
-/-- Constructive square-vanishing (`x² ≈ᵣ 0 → x ≈ᵣ 0`) via decidable `FieldLeanRat` contrapositive. -/
-private theorem cc_sq_eq_zero_imp_zero {x : CauchyReal}
-    (hx2 : realMul x x ≈ᵣ realZero) : x ≈ᵣ realZero := by
-  intro k
-  let m := (k + 1) * (k + 1) - 1
-  obtain ⟨N, hN⟩ := hx2 m
-  refine ⟨N, fun n hn => ?_⟩
-  change ratAbs (x.seq n - 0) ≤ invSucc k
-  rw [sub_zero]
-  have hsq : ratAbs (x.seq n * x.seq n - 0) ≤ invSucc m := hN n hn
-  rw [sub_zero] at hsq
-  have hprod : invSucc k * invSucc k = invSucc m := invSucc_mul_invSucc k k
-  cases instDecidableLeFieldLeanRat (ratAbs (x.seq n)) (invSucc k) with
-  | isTrue hle => exact hle
-  | isFalse hnot =>
-    exact False.elim (by
-    have hlt : invSucc k < ratAbs (x.seq n) := cc_lt_of_not_le hnot
-    have hpos_k : (0 : FieldLeanRat) ≤ invSucc k := invSucc_nonneg k
-    have hpos_a : (0 : FieldLeanRat) < ratAbs (x.seq n) :=
-      cc_lt_of_lt_of_le (invSucc_pos k) (le_of_lt hlt)
-    have hmul1 : invSucc k * invSucc k ≤ ratAbs (x.seq n) * invSucc k :=
-      cc_mul_le_mul_nonneg_right (le_of_lt hlt) hpos_k
-    have hmul2 : ratAbs (x.seq n) * invSucc k < ratAbs (x.seq n) * ratAbs (x.seq n) :=
-      mul_lt_mul_of_pos_left hlt hpos_a
-    have hstrict : invSucc m < ratAbs (x.seq n * x.seq n) := by
-      rw [← hprod, ratAbs_mul]
-      exact ord_lt_of_le_of_lt hmul1 hmul2
-    exact absurd hsq (cc_not_le_of_gt hstrict))
-
 private theorem cc_pos_sq_mul_eq_zero_imp_zero {ω x : CauchyReal}
     (hω : RealPos ω)
     (h : realMul (realMul ω ω) (realMul x x) ≈ᵣ realZero) :
@@ -3545,7 +3424,7 @@ private theorem cc_pos_sq_mul_eq_zero_imp_zero {ω x : CauchyReal}
     realEquiv_trans (realMul_comm invW ω) (realMul_invPos_cancel ω hω)
   have hw2_inv : realMul invW2 (realMul ω ω) ≈ᵣ realOne := by
     have hrearr : realMul invW2 (realMul ω ω) ≈ᵣ realMul (realMul invW ω) (realMul invW ω) :=
-      cc_realMul_swap4 invW invW ω ω
+      _root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 invW invW ω ω
     exact realEquiv_trans hrearr
       (realEquiv_trans (realMul_congr hw_inv hw_inv) (realMul_one realOne))
   have h_cancel : realMul invW2 (realMul (realMul ω ω) (realMul x x)) ≈ᵣ realMul x x :=
@@ -3556,7 +3435,7 @@ private theorem cc_pos_sq_mul_eq_zero_imp_zero {ω x : CauchyReal}
   have hx2_zero : realMul x x ≈ᵣ realZero :=
     realEquiv_trans (realEquiv_symm h_cancel)
       (realEquiv_trans (realMul_congr (realEquiv_refl invW2) h) (realMul_zero_right invW2))
-  exact cc_sq_eq_zero_imp_zero hx2_zero
+  exact _root_.AxiomaticCircuits.realSq_eq_zero_imp hx2_zero
 
 /-- Monotonic restriction of `HasUniformDeriv` to any subinterval `[a', b'] ⊆ [a, b]`. -/
 theorem hasUniformDeriv_subinterval {f f' : CauchyReal → CauchyReal}
@@ -3591,7 +3470,7 @@ theorem ftc_zero_deriv_eq_left
     realEquiv_trans
       (realEquiv_trans (realEquiv_symm h_ftcG) h_ftc0)
       (realSub_self realZero)
-  exact cc_sub_zero_imp_equiv h_diff_zero
+  exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv h_diff_zero
 
 /-- **Constructive Zero-Derivative Constancy (Two-Point Interior Form)**. -/
 theorem ftc_zero_deriv_const
@@ -3617,16 +3496,16 @@ theorem hasUniformDeriv_uniformlyContinuousOn_of_bound
     realLe_trans hxy (by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       have h1 := invSucc_le_invSucc (le_natMax_left (ωf 0) ((M + 1) * (k + 1) - 1))
-      have h2 := cc_add_le_add_left (invSucc_nonneg j) (invSucc (ωf 0))
+      have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc (ωf 0))
       rw [add_zero] at h2
-      exact cc_le_trans h1 h2)
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2)
   have hxyM : realAbs (realSub y x) ≤ᵣ realOfRat (invSucc ((M + 1) * (k + 1) - 1)) :=
     realLe_trans hxy (by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       have h1 := invSucc_le_invSucc (le_natMax_right (ωf 0) ((M + 1) * (k + 1) - 1))
-      have h2 := cc_add_le_add_left (invSucc_nonneg j) (invSucc ((M + 1) * (k + 1) - 1))
+      have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc ((M + 1) * (k + 1) - 1))
       rw [add_zero] at h2
-      exact cc_le_trans h1 h2)
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2)
   have hlip := hasUniformDeriv_lipschitz_of_bound hf hM hax hxb hay hyb hxy0
   have hscale : realMul (realOfNat (M + 1))
       (realOfRat (invSucc ((M + 1) * (k + 1) - 1))) ≤ᵣ realOfRat (invSucc k) := by
@@ -3634,20 +3513,20 @@ theorem hasUniformDeriv_uniformlyContinuousOn_of_bound
     change ratNatCast (M + 1) * invSucc ((M + 1) * (k + 1) - 1) ≤ invSucc k + invSucc j
     have hpos : 1 ≤ (M + 1) * (k + 1) := Nat.mul_pos (Nat.succ_pos M) (Nat.succ_pos k)
     have hexact : ratNatCast (M + 1) * invSucc ((M + 1) * (k + 1) - 1) = invSucc k := by
-      rw [invSucc_eq_inv ((M + 1) * (k + 1) - 1), cc_nat_sub_add_cancel hpos, ratNatCast_mul,
+      rw [invSucc_eq_inv ((M + 1) * (k + 1) - 1), _root_.AxiomaticCircuits.nat_sub_add_cancel hpos, ratNatCast_mul,
           cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos M))
                                  (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
           ← invSucc_eq_inv k]
     rw [hexact]
-    have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+    have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc k)
     rw [add_zero] at hpad
     exact hpad
   have hm_nn : realZero ≤ᵣ realOfNat (M + 1) := by
     intro j; refine ⟨0, fun _ _ => ?_⟩
     have h1 := ratNatCast_nonneg (M + 1)
-    have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast (M + 1))
+    have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast (M + 1))
     rw [add_zero] at h2
-    exact cc_le_trans h1 h2
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
   exact realLe_trans hlip (realLe_trans (realMul_le_mul_of_nonneg_left hm_nn hxyM) hscale)
 
 /-!
@@ -3662,7 +3541,7 @@ def realLnFrom (c : CauchyReal) (hc : RealPos c) (t : CauchyReal) : CauchyReal :
 theorem realLnFrom_eq_lnPos (c : CauchyReal) (hc : RealPos c) {t : CauchyReal}
     (ht : RealPos t) (hct : c ≤ᵣ t) :
     realLnFrom c hc t ≈ᵣ realLnPos t ht :=
-  realLnPos_congr (ccRealMaxPos c hc t) ht (cc_realMax_eq_right hct)
+  realLnPos_congr (ccRealMaxPos c hc t) ht (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hct)
 
 /-- **Global Gibbs Lower Bound on `(0, ∞)`**: `1 - 1/u ≤ᵣ realLnPos u hu` for every `u > 0`,
     derived directly from `realLnPos_le_sub_one` (`L3228`) on `1/u` and `realLnPos_inv` (`L3178`). -/
@@ -3681,7 +3560,7 @@ theorem realLnPos_ge_one_sub_inv (u : CauchyReal) (hu : RealPos u) :
       realSub realOne (realInvPos u hu) :=
     fun j => ⟨0, fun n _ => by
       change ratAbs ((-((realInvPos u hu).seq n - 1)) - (1 - (realInvPos u hu).seq n)) ≤ invSucc j
-      rw [sub_eq_add_neg ((realInvPos u hu).seq n), cc_neg_add_rev, neg_neg,
+      rw [sub_eq_add_neg ((realInvPos u hu).seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
           add_comm (-(realInvPos u hu).seq n) 1, ← sub_eq_add_neg, sub_self, ratAbs_zero]
       exact invSucc_nonneg j⟩
   exact realLe_congr h_lhs (realNeg_neg (realLnPos u hu)) h_flip
@@ -3691,7 +3570,7 @@ theorem realExp_le_of_le {x y : CauchyReal} (hxy : x ≤ᵣ y) :
     realExp x ≤ᵣ realExp y := by
   let d := ccRealMax realZero (realSub y x)
   have hd_seq : ∀ m : Nat, (0 : FieldLeanRat) ≤ d.seq m :=
-    fun _ => (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+    fun _ => (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1
   have h1_le_ed : realOne ≤ᵣ realExp d := by
     have h0_le_d : realZero ≤ᵣ d := cc_le_realMax_left realZero (realSub y x)
     have h1_le : realOne ≤ᵣ realAdd realOne d :=
@@ -3702,14 +3581,14 @@ theorem realExp_le_of_le {x y : CauchyReal} (hxy : x ≤ᵣ y) :
     have hp := realExp_pos x
     intro k
     refine ⟨hp.start, fun n hn => ?_⟩
-    have h1 := cc_le_trans (invSucc_nonneg hp.idx) (hp.bound n hn)
-    have h2 := cc_add_le_add_left (invSucc_nonneg k) ((realExp x).seq n)
+    have h1 := _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_nonneg hp.idx) (hp.bound n hn)
+    have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) ((realExp x).seq n)
     rw [add_zero] at h2
-    exact cc_le_trans h1 h2
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
   have hmul : realMul (realExp x) realOne ≤ᵣ realMul (realExp x) (realExp d) :=
     realMul_le_mul_of_nonneg_left hex_nonneg h1_le_ed
   have hd_eq : d ≈ᵣ realSub y x :=
-    cc_realMax_eq_right (realSub_nonneg_of_realLe hxy)
+    _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realSub_nonneg_of_realLe hxy)
   have hxd_eq_y : realAdd x d ≈ᵣ y := by
     have h1 : realAdd x (realSub y x) ≈ᵣ y :=
       fun j => ⟨0, fun n _ => by
@@ -3729,19 +3608,19 @@ private def ccClampUnit (z : CauchyReal) : CauchyReal :=
 private theorem ccClampUnit_abs_seq_le_one (z : CauchyReal) (m : Nat) :
     ratAbs ((ccClampUnit z).seq m) ≤ fieldNatCast 1 := by
   change ratAbs (ratMax (-1) (-(ratMax (-1) (-(z.seq m))))) ≤ fieldNatCast 1
-  rw [cc_fieldNatCast_eq_ratNatCast, cc_ratNatCast_one]
+  rw [_root_.AxiomaticCircuits.shared_684_cae_fieldNatCast_eq_ratNatCast, _root_.AxiomaticCircuits.ratNatCast_one]
   have hlo : (-1 : FieldLeanRat) ≤ ratMax (-1) (-(ratMax (-1) (-(z.seq m)))) :=
-    (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+    (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1
   have h01 : (0 : FieldLeanRat) ≤ 1 := by
     have h := invSucc_nonneg 0
-    rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+    rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
   have hm1_le_1 : (-1 : FieldLeanRat) ≤ 1 :=
-    cc_le_trans (by
+    _root_.AxiomaticCircuits.m178_rat_le_trans (by
       have hp := cc_neg_le_neg_rat h01
       rwa [neg_zero] at hp) h01
   have hinner_le_1 : -(ratMax (-1) (-(z.seq m))) ≤ 1 := by
     have hl : (-1 : FieldLeanRat) ≤ ratMax (-1) (-(z.seq m)) :=
-      (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+      (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1
     have hp := cc_neg_le_neg_rat hl
     rwa [neg_neg] at hp
   have hhi : ratMax (-1) (-(ratMax (-1) (-(z.seq m)))) ≤ 1 :=
@@ -3751,7 +3630,7 @@ private theorem ccClampUnit_abs_seq_le_one (z : CauchyReal) (m : Nat) :
 private theorem ccClampUnit_abs_seq_le_one_rat (z : CauchyReal) (m : Nat) :
     ratAbs ((ccClampUnit z).seq m) ≤ 1 := by
   have h := ccClampUnit_abs_seq_le_one z m
-  rwa [cc_fieldNatCast_eq_ratNatCast, cc_ratNatCast_one] at h
+  rwa [_root_.AxiomaticCircuits.shared_684_cae_fieldNatCast_eq_ratNatCast, _root_.AxiomaticCircuits.ratNatCast_one] at h
 
 private theorem ccClampUnit_eq_of_abs_le_one {z : CauchyReal}
     (hz : realAbs z ≤ᵣ realOne) :
@@ -3761,21 +3640,21 @@ private theorem ccClampUnit_eq_of_abs_le_one {z : CauchyReal}
     obtain ⟨N, hN⟩ := hz k
     refine ⟨N, fun n hn => ?_⟩
     change ratAbs (z.seq n) ≤ ratNatCast 1 + invSucc k
-    rw [cc_ratNatCast_one]
+    rw [_root_.AxiomaticCircuits.ratNatCast_one]
     exact hN n hn
   have hb := cc_abs_le_imp_bounds hz_nat
   have hneg1_eq : realNeg (realOfNat 1) ≈ᵣ realNeg realOne := by
     intro j; refine ⟨0, fun _ _ => ?_⟩
     change ratAbs (-(ratNatCast 1) - (-1)) ≤ invSucc j
-    rw [cc_ratNatCast_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+    rw [_root_.AxiomaticCircuits.ratNatCast_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j
   have hmin : ccRealMin realOne z ≈ᵣ z := by
     unfold ccRealMin
     have hneg : realNeg realOne ≤ᵣ realNeg z :=
       realLe_congr hneg1_eq (realEquiv_refl _) (realLe_neg_iff.mp hb.2)
-    exact realEquiv_trans (realNeg_congr (cc_realMax_eq_right hneg)) (realNeg_neg z)
+    exact realEquiv_trans (realNeg_congr (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hneg)) (realNeg_neg z)
   have hlo : realNeg realOne ≤ᵣ ccRealMin realOne z :=
     realLe_congr hneg1_eq (realEquiv_symm hmin) hb.1
-  exact realEquiv_trans (cc_realMax_eq_right hlo) hmin
+  exact realEquiv_trans (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hlo) hmin
 
 private theorem cc_realExp_bounded_on (b : CauchyReal) :
     ∀ t, t ≤ᵣ b → realAbs (realExp t) ≤ᵣ realOfNat (realBound (realExp b)) := by
@@ -3784,17 +3663,17 @@ private theorem cc_realExp_bounded_on (b : CauchyReal) :
   have hex_pos := realExp_pos t
   have hex_abs : realAbs (realExp t) ≈ᵣ realExp t := by
     intro j; refine ⟨hex_pos.start, fun n hn => ?_⟩
-    have hnn := cc_le_trans (invSucc_nonneg hex_pos.idx) (hex_pos.bound n hn)
+    have hnn := _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_nonneg hex_pos.idx) (hex_pos.bound n hn)
     change ratAbs (ratAbs ((realExp t).seq n) - (realExp t).seq n) ≤ invSucc j
     rw [ratAbs_of_nonneg hnn, sub_self, ratAbs_zero]; exact invSucc_nonneg j
   have heb_le_M : realExp b ≤ᵣ realOfNat (realBound (realExp b)) :=
     realLe_trans (by
       intro j; refine ⟨0, fun n _ => ?_⟩
       have hself : ratAbs ((realExp b).seq n) ≤ ratAbs ((realExp b).seq n) :=
-        cc_le_of_eq (ratAbs_neg _ |> fun hr => hr.symm.trans (ratAbs_neg _))
+        _root_.AxiomaticCircuits.shared_415_cae_le_of_eq (ratAbs_neg _ |> fun hr => hr.symm.trans (ratAbs_neg _))
       have h1 := (ratAbs_le_iff.mp hself).2
-      have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratAbs ((realExp b).seq n))
-      rw [add_zero] at h2; exact cc_le_trans h1 h2) (realAbs_le_realBound (realExp b))
+      have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratAbs ((realExp b).seq n))
+      rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2) (realAbs_le_realBound (realExp b))
   exact realLe_congr (realEquiv_symm hex_abs) (realEquiv_refl _) (realLe_trans hex_le_eb heb_le_M)
 
 /-- Uniform derivative `(realExp)' = realExp` on any compact `[a, b]` with explicit modulus
@@ -3811,9 +3690,9 @@ theorem hasUniformDeriv_exp (a b : CauchyReal) :
     realLe_trans hxy (by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       have h1 : invSucc (M * (k + 1) - 1) ≤ invSucc 0 := invSucc_le_invSucc (Nat.zero_le _)
-      rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
-      have hpad := cc_add_le_add_left (invSucc_nonneg j) (1 : FieldLeanRat)
-      rw [add_zero] at hpad; exact cc_le_trans h1 hpad)
+      rw [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h1
+      have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (1 : FieldLeanRat)
+      rw [add_zero] at hpad; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 hpad)
   have hhc_eq : hc ≈ᵣ h := ccClampUnit_eq_of_abs_le_one hh_le_1
   have hrem : realAbs (realSub (realSub (realExp h) realOne) h) ≤ᵣ
       realMul (realAbs h) (realAbs h) :=
@@ -3855,21 +3734,21 @@ theorem hasUniformDeriv_exp (a b : CauchyReal) :
       realMul_le_mul_of_nonneg_left (by
         intro j; refine ⟨0, fun _ _ => ?_⟩
         have h1 := ratNatCast_nonneg M
-        have h2 := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast M)
-        rw [add_zero] at h2; exact cc_le_trans h1 h2) hxy
+        have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast M)
+        rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2) hxy
     have hm2 : realMul (realOfNat M) (realOfRat (invSucc (M * (k + 1) - 1))) ≤ᵣ
         realOfRat (invSucc k) := by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       change ratNatCast M * invSucc (M * (k + 1) - 1) ≤ invSucc k + invSucc j
       have hpos_prod : 1 ≤ M * (k + 1) := Nat.mul_pos hM_pos (Nat.succ_pos k)
       have h_exact : ratNatCast M * invSucc (M * (k + 1) - 1) = invSucc k := by
-        rw [invSucc_eq_inv (M * (k + 1) - 1), cc_nat_sub_add_cancel hpos_prod,
+        rw [invSucc_eq_inv (M * (k + 1) - 1), _root_.AxiomaticCircuits.nat_sub_add_cancel hpos_prod,
             ratNatCast_mul, cc_mul_inv_cancel_left
               (cc_ratNatCast_ne_zero_of_pos hM_pos)
               (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
             ← invSucc_eq_inv k]
       rw [h_exact]
-      have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+      have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc k)
       rw [add_zero] at hpad; exact hpad
     exact realLe_trans hm1 hm2
   exact realLe_trans hprod1
@@ -3886,11 +3765,11 @@ private def ccClamp01 (z : CauchyReal) : CauchyReal :=
 private theorem ccClamp01_seq_nonneg (z : CauchyReal) (m : Nat) :
     (0 : FieldLeanRat) ≤ (ccClamp01 z).seq m := by
   change (0 : FieldLeanRat) ≤ -(ratMax (-1) (-(ratMax 0 (z.seq m))))
-  have hm0 : (0 : FieldLeanRat) ≤ ratMax 0 (z.seq m) := (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+  have hm0 : (0 : FieldLeanRat) ≤ ratMax 0 (z.seq m) := (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1
   have hneg_m : -(ratMax 0 (z.seq m)) ≤ 0 := by
     have hp := cc_neg_le_neg_rat hm0; rwa [neg_zero] at hp
   have h01 : (0 : FieldLeanRat) ≤ 1 := by
-    have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+    have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
   have hneg1 : (-1 : FieldLeanRat) ≤ 0 := by
     have hp := cc_neg_le_neg_rat h01; rwa [neg_zero] at hp
   have hmax0 : ratMax (-1) (-(ratMax 0 (z.seq m))) ≤ 0 := ratMax_le_iff.mpr ⟨hneg1, hneg_m⟩
@@ -3900,7 +3779,7 @@ private theorem ccClamp01_seq_le_one (z : CauchyReal) (m : Nat) :
     (ccClamp01 z).seq m ≤ 1 := by
   change -(ratMax (-1) (-(ratMax 0 (z.seq m)))) ≤ 1
   have hl : (-1 : FieldLeanRat) ≤ ratMax (-1) (-(ratMax 0 (z.seq m))) :=
-    (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+    (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1
   have hp := cc_neg_le_neg_rat hl
   rwa [neg_neg] at hp
 
@@ -3908,13 +3787,13 @@ private theorem ccClamp01_eq_of_unit {z : CauchyReal}
     (hz0 : realZero ≤ᵣ z) (hz1 : z ≤ᵣ realOne) :
     ccClamp01 z ≈ᵣ z := by
   unfold ccClamp01 ccRealMin
-  have hmax0 : ccRealMax realZero z ≈ᵣ z := cc_realMax_eq_right hz0
+  have hmax0 : ccRealMax realZero z ≈ᵣ z := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hz0
   have hneg_le : realNeg realOne ≤ᵣ realNeg (ccRealMax realZero z) :=
     realLe_congr (realEquiv_refl _) (realNeg_congr (realEquiv_symm hmax0))
       (realLe_neg_iff.mp hz1)
   have hmax1 : ccRealMax (realNeg realOne) (realNeg (ccRealMax realZero z)) ≈ᵣ
       realNeg (ccRealMax realZero z) :=
-    cc_realMax_eq_right hneg_le
+    _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hneg_le
   exact realEquiv_trans (realNeg_congr hmax1)
     (realEquiv_trans (realNeg_neg (ccRealMax realZero z)) hmax0)
 
@@ -3926,27 +3805,27 @@ private def ccLnSecDen (u s : CauchyReal) : CauchyReal :=
 private theorem ccLnSecDen_seq_ge_one (u s : CauchyReal) (n : Nat) :
     (1 : FieldLeanRat) ≤ (ccLnSecDen u s).seq n := by
   change (1 : FieldLeanRat) ≤ 1 + (ccClamp01 s).seq n * (ratMax 1 (u.seq n) - 1)
-  have hu1 : (1 : FieldLeanRat) ≤ ratMax 1 (u.seq n) := (ratMax_le_iff.mp (cc_le_of_eq rfl)).1
+  have hu1 : (1 : FieldLeanRat) ≤ ratMax 1 (u.seq n) := (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1
   have hsub_nn : (0 : FieldLeanRat) ≤ ratMax 1 (u.seq n) - 1 := by
     have hm := cc_add_le_add_right hu1 (-1)
     rwa [add_neg_cancel, ← sub_eq_add_neg] at hm
   have hprod_nn : (0 : FieldLeanRat) ≤ (ccClamp01 s).seq n * (ratMax 1 (u.seq n) - 1) :=
-    cc_mul_nonneg (ccClamp01_seq_nonneg s n) hsub_nn
-  have hadd := cc_add_le_add_left hprod_nn 1
+    _root_.AxiomaticCircuits.m178_rat_mul_nonneg (ccClamp01_seq_nonneg s n) hsub_nn
+  have hadd := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hprod_nn 1
   rwa [add_zero] at hadd
 
 private def ccLnSecDen_pos (u s : CauchyReal) : RealPos (ccLnSecDen u s) where
   idx := 0
   start := 0
   bound := fun n _ => by
-    rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one]
+    rw [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
     exact ccLnSecDen_seq_ge_one u s n
 
 private theorem ccLnSecDen_ge_one (u s : CauchyReal) : realOne ≤ᵣ ccLnSecDen u s := by
   intro k; refine ⟨0, fun n _ => ?_⟩
   have h1 := ccLnSecDen_seq_ge_one u s n
-  have h2 := cc_add_le_add_left (invSucc_nonneg k) ((ccLnSecDen u s).seq n)
-  rw [add_zero] at h2; exact cc_le_trans h1 h2
+  have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) ((ccLnSecDen u s).seq n)
+  rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
 
 private def ccLnSecKernel (u s : CauchyReal) : CauchyReal :=
   realMul s (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s))
@@ -3968,22 +3847,22 @@ private theorem cc_invPos_secDen_le_one (u s : CauchyReal) :
   change ratAbs ((realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n) ≤ 1 + invSucc k
   change (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n ≤ ratNatCast 1 + invSucc (2 * k + 1) at hhi
   change (0 : FieldLeanRat) ≤ (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n + invSucc (2 * k + 1) at hlo0
-  rw [cc_ratNatCast_one] at hhi
+  rw [_root_.AxiomaticCircuits.ratNatCast_one] at hhi
   have hhi' : (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n ≤ 1 + invSucc k :=
-    cc_le_trans hhi (cc_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ k)) 1)
+    _root_.AxiomaticCircuits.m178_rat_le_trans hhi (_root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ k)) 1)
   have hlo' : -(1 + invSucc k) ≤ (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n := by
     have h01 : (0 : FieldLeanRat) ≤ 1 := by
-      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
     have hm1 : -(1 + invSucc (2 * k + 1)) ≤ -(invSucc (2 * k + 1)) := by
-      rw [cc_neg_add_rev]
+      rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
       have hp := cc_add_le_add_right (cc_neg_le_neg_rat h01) (-(invSucc (2 * k + 1)))
       rwa [neg_zero, zero_add] at hp
     have hstep : -(invSucc (2 * k + 1)) ≤ (realInvPos (ccLnSecDen u s) (ccLnSecDen_pos u s)).seq n := by
       have hp := cc_add_le_add_right hlo0 (-(invSucc (2 * k + 1)))
       rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp
     have hk_le : -(1 + invSucc k) ≤ -(1 + invSucc (2 * k + 1)) :=
-      cc_neg_le_neg_rat (cc_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ k)) 1)
-    exact cc_le_trans hk_le (cc_le_trans hm1 hstep)
+      cc_neg_le_neg_rat (_root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ k)) 1)
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans hk_le (_root_.AxiomaticCircuits.m178_rat_le_trans hm1 hstep)
   exact ratAbs_le_iff.mpr ⟨hlo', hhi'⟩
 
 /-- Uniform derivative `H_u'(s) = 1 / D_u(s)²` on `s ∈ [0, 1]` via exact rational fraction identity
@@ -4108,19 +3987,19 @@ private theorem hasUniformDeriv_ccLnSecKernel (u : CauchyReal) :
       (realMul_le_mul_of_nonneg (realAbs_nonneg d)
         (realMul_nonneg (realAbs_nonneg _) (realAbs_nonneg _)) hd_bd hinner_le)
   have hM_scale : realMul (realOfNat M) (realAbs (realSub s2 s1)) ≤ᵣ realOfRat (invSucc k) := by
-    have hm1 := realMul_le_mul_of_nonneg_left (realOfNat_nonneg M) hs
+    have hm1 := realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg M) hs
     have hm2 : realMul (realOfNat M) (realOfRat (invSucc (M * (k + 1) - 1))) ≤ᵣ
         realOfRat (invSucc k) := by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       change ratNatCast M * invSucc (M * (k + 1) - 1) ≤ invSucc k + invSucc j
       have hpos : 1 ≤ M * (k + 1) := Nat.mul_pos hM_pos (Nat.succ_pos k)
       have hex : ratNatCast M * invSucc (M * (k + 1) - 1) = invSucc k := by
-        rw [invSucc_eq_inv (M * (k + 1) - 1), cc_nat_sub_add_cancel hpos, ratNatCast_mul,
+        rw [invSucc_eq_inv (M * (k + 1) - 1), _root_.AxiomaticCircuits.nat_sub_add_cancel hpos, ratNatCast_mul,
             cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos hM_pos)
                                    (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
             ← invSucc_eq_inv k]
       rw [hex]
-      have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+      have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc k)
       rw [add_zero] at hpad; exact hpad
     exact realLe_trans hm1 hm2
   exact realLe_trans
@@ -4219,29 +4098,29 @@ private theorem ccLnSecKernelDeriv_uc (u : CauchyReal) :
     change ratNatCast (2 * M) * invSucc (2 * M * (k + 1) - 1) ≤ invSucc k + invSucc j
     have hp : 1 ≤ 2 * M * (k + 1) := Nat.mul_pos h2M_pos (Nat.succ_pos k)
     have hex : ratNatCast (2 * M) * invSucc (2 * M * (k + 1) - 1) = invSucc k := by
-      rw [invSucc_eq_inv (2 * M * (k + 1) - 1), cc_nat_sub_add_cancel hp,
+      rw [invSucc_eq_inv (2 * M * (k + 1) - 1), _root_.AxiomaticCircuits.nat_sub_add_cancel hp,
           ratNatCast_mul (2 * M) (k + 1),
           cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos h2M_pos)
                                  (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
           ← invSucc_eq_inv k]
     rw [hex]
-    have hpad := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+    have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc k)
     rw [add_zero] at hpad; exact hpad
-  exact realLe_trans h_tot_bd (realLe_trans (realMul_le_mul_of_nonneg_left (realOfNat_nonneg (2 * M)) hs) h_fin)
+  exact realLe_trans h_tot_bd (realLe_trans (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg (2 * M)) hs) h_fin)
 
 /-- Exact `[0, 1]` integral evaluation `∫_0^1 ds / D_u(s)² ≈ᵣ 1 / max(1, u)` via `ftc_constructive`! -/
 private theorem ccLnSecKernelDeriv_integral_eq_inv (u : CauchyReal) :
-    constructiveIntegral (ccLnSecKernelDeriv u) realZero realOne realZero_le_one
+    constructiveIntegral (ccLnSecKernelDeriv u) realZero realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one
       (ccLnSecKernelDeriv_uc u) ≈ᵣ
     realInvFrom realOne ccRealPos_one (ccRealMax realOne u) := by
-  have hftc := ftc_constructive realZero_le_one
+  have hftc := ftc_constructive _root_.AxiomaticCircuits.shared_754_realZero_le_one
     (hasUniformDeriv_ccLnSecKernel u) (ccLnSecKernelDeriv_uc u)
   have h0 : ccLnSecKernel u realZero ≈ᵣ realZero :=
     realMul_zero_left _
   have h1 : ccLnSecKernel u realOne ≈ᵣ
       realInvFrom realOne ccRealPos_one (ccRealMax realOne u) := by
     have hc1 : ccClamp01 realOne ≈ᵣ realOne :=
-      ccClamp01_eq_of_unit realZero_le_one (realLe_refl realOne)
+      ccClamp01_eq_of_unit _root_.AxiomaticCircuits.shared_754_realZero_le_one (realLe_refl realOne)
     have hden1 : ccLnSecDen u realOne ≈ᵣ ccRealMax realOne u := by
       have hm : realAdd realOne (realMul realOne (realSub (ccRealMax realOne u) realOne)) ≈ᵣ
           ccRealMax realOne u :=
@@ -4287,40 +4166,40 @@ private theorem cc_riemannSum_ln_secant_term (xm ym : CauchyReal)
       intro j; refine ⟨0, fun _ _ => ?_⟩
       change (0 : FieldLeanRat) ≤ (0 + ratNatCast i * ((1 - 0) * invSucc N)) + invSucc j
       have h01 : (0 : FieldLeanRat) ≤ 1 := by
-        have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+        have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
       rw [sub_zero, zero_add]
-      have hnn := cc_mul_nonneg (ratNatCast_nonneg i) (cc_mul_nonneg h01 (invSucc_nonneg N))
-      exact cc_add_le_add hnn (invSucc_nonneg j) |> fun h => by rwa [zero_add] at h
+      have hnn := _root_.AxiomaticCircuits.m178_rat_mul_nonneg (ratNatCast_nonneg i) (_root_.AxiomaticCircuits.m178_rat_mul_nonneg h01 (invSucc_nonneg N))
+      exact _root_.AxiomaticCircuits.m178_rat_add_le_add hnn (invSucc_nonneg j) |> fun h => by rwa [zero_add] at h
     have hsi1 : si ≤ᵣ realOne := by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       change (0 + ratNatCast i * ((1 - 0) * invSucc N)) ≤ 1 + invSucc j
       rw [zero_add, sub_zero, one_mul]
       have hi_le : ratNatCast i ≤ ratNatCast (N + 1) :=
-        cc_ratNatCast_le_of_le (Nat.le_of_lt hi)
-      have hm := cc_mul_le_mul_nonneg_right hi_le (invSucc_nonneg N)
+        _root_.AxiomaticCircuits.ratNatCast_le_mono (Nat.le_of_lt hi)
+      have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right hi_le (invSucc_nonneg N)
       have hinv1 : ratNatCast (N + 1) * invSucc N = 1 := by
         rw [invSucc_eq_inv N, mul_inv_cancel (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos N))]
       rw [hinv1] at hm
-      exact cc_le_trans hm (by
-        have hp := cc_add_le_add_left (invSucc_nonneg j) 1
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hm (by
+        have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) 1
         rwa [add_zero] at hp)
     have hclamp_si : ccClamp01 si ≈ᵣ si := ccClamp01_eq_of_unit hsi0 hsi1
     have hgx : gridPoint realOne xm N i ≈ᵣ ccLnSecDen xm si := by
-      have hmx : ccRealMax realOne xm ≈ᵣ xm := cc_realMax_eq_right hxm1
+      have hmx : ccRealMax realOne xm ≈ᵣ xm := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hxm1
       have h1 : ccLnSecDen xm si ≈ᵣ realAdd realOne (realMul si (realSub xm realOne)) :=
         realAdd_congr (realEquiv_refl _) (realMul_congr hclamp_si (realSub_congr hmx (realEquiv_refl _)))
       have h2 : gridPoint realOne xm N i ≈ᵣ realAdd realOne (realMul si (realSub xm realOne)) :=
-        cc_realEquiv_of_seq_eq fun n => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           change 1 + ratNatCast i * ((xm.seq n - 1) * invSucc N) =
                  1 + (0 + ratNatCast i * ((1 - 0) * invSucc N)) * (xm.seq n - 1)
           rw [zero_add, sub_zero, one_mul, mul_comm (xm.seq n - 1) (invSucc N), mul_assoc]
       exact realEquiv_trans h2 (realEquiv_symm h1)
     have hgy : gridPoint realOne ym N i ≈ᵣ ccLnSecDen ym si := by
-      have hmy : ccRealMax realOne ym ≈ᵣ ym := cc_realMax_eq_right hym1
+      have hmy : ccRealMax realOne ym ≈ᵣ ym := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hym1
       have h1 : ccLnSecDen ym si ≈ᵣ realAdd realOne (realMul si (realSub ym realOne)) :=
         realAdd_congr (realEquiv_refl _) (realMul_congr hclamp_si (realSub_congr hmy (realEquiv_refl _)))
       have h2 : gridPoint realOne ym N i ≈ᵣ realAdd realOne (realMul si (realSub ym realOne)) :=
-        cc_realEquiv_of_seq_eq fun n => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           change 1 + ratNatCast i * ((ym.seq n - 1) * invSucc N) =
                  1 + (0 + ratNatCast i * ((1 - 0) * invSucc N)) * (ym.seq n - 1)
           rw [zero_add, sub_zero, one_mul, mul_comm (ym.seq n - 1) (invSucc N), mul_assoc]
@@ -4340,14 +4219,14 @@ private theorem cc_riemannSum_ln_secant_term (xm ym : CauchyReal)
           (ccLnSecDen_ge_one ym si) hgy)
         (realInvFrom_eq_invPos realOne ccRealPos_one (ccLnSecDen_pos ym si) (ccLnSecDen_ge_one ym si))
     have hcx_cancel : realMul (realAdd realOne (realMul si (realSub xm realOne))) iDx ≈ᵣ realOne := by
-      have hmx : ccRealMax realOne xm ≈ᵣ xm := cc_realMax_eq_right hxm1
+      have hmx : ccRealMax realOne xm ≈ᵣ xm := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hxm1
       have hden_eq : realAdd realOne (realMul si (realSub xm realOne)) ≈ᵣ ccLnSecDen xm si :=
         realEquiv_symm (realAdd_congr (realEquiv_refl _)
           (realMul_congr hclamp_si (realSub_congr hmx (realEquiv_refl _))))
       exact realEquiv_trans (realMul_congr hden_eq (realEquiv_refl iDx))
         (realMul_invPos_cancel (ccLnSecDen xm si) (ccLnSecDen_pos xm si))
     have hcy_cancel : realMul (realAdd realOne (realMul si (realSub ym realOne))) iDy ≈ᵣ realOne := by
-      have hmy : ccRealMax realOne ym ≈ᵣ ym := cc_realMax_eq_right hym1
+      have hmy : ccRealMax realOne ym ≈ᵣ ym := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hym1
       have hden_eq : realAdd realOne (realMul si (realSub ym realOne)) ≈ᵣ ccLnSecDen ym si :=
         realEquiv_symm (realAdd_congr (realEquiv_refl _)
           (realMul_congr hclamp_si (realSub_congr hmy (realEquiv_refl _))))
@@ -4457,8 +4336,8 @@ private theorem cc_riemannSum_ln_secant_term (xm ym : CauchyReal)
       change ratAbs ((ccClamp01 si).seq m) ≤ 1 + invSucc j
       rw [ratAbs_of_nonneg (ccClamp01_seq_nonneg si m)]
       have h1 := ccClamp01_seq_le_one si m
-      have h2 := cc_add_le_add_left (invSucc_nonneg j) 1
-      rw [add_zero] at h2; exact cc_le_trans h1 h2
+      have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) 1
+      rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
     have hix := cc_invPos_secDen_le_one xm si
     have hiy := cc_invPos_secDen_le_one ym si
     have hiprod : realAbs (realMul iDy (realMul iDx iDx)) ≤ᵣ realOne := by
@@ -4519,7 +4398,7 @@ private theorem cc_riemannSum_ln_secant_quad (xm ym : CauchyReal)
           realMul (realOfRat (invSucc N))
             (realMul (realSub ym realOne)
               (realSum (fun i => realInvFrom realOne ccRealPos_one (gridPoint realOne ym N i)) (N + 1))) :=
-        cc_realEquiv_of_seq_eq fun n => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           let S := (realSum (fun i => realInvFrom realOne ccRealPos_one (gridPoint realOne ym N i)) (N + 1)).seq n
           let d := (realSub ym realOne).seq n
           change S * (d * invSucc N) = invSucc N * (d * S)
@@ -4535,7 +4414,7 @@ private theorem cc_riemannSum_ln_secant_quad (xm ym : CauchyReal)
           realMul (realOfRat (invSucc N))
             (realMul (realSub xm realOne)
               (realSum (fun i => realInvFrom realOne ccRealPos_one (gridPoint realOne xm N i)) (N + 1))) :=
-        cc_realEquiv_of_seq_eq fun n => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           let S := (realSum (fun i => realInvFrom realOne ccRealPos_one (gridPoint realOne xm N i)) (N + 1)).seq n
           let d := (realSub xm realOne).seq n
           change S * (d * invSucc N) = invSucc N * (d * S)
@@ -4549,7 +4428,7 @@ private theorem cc_riemannSum_ln_secant_quad (xm ym : CauchyReal)
             (ccLnSecKernelDeriv xm (gridPoint realZero realOne N i))) (N + 1)) := by
       unfold riemannSum
       have hs01 : stepSize realZero realOne N ≈ᵣ realOfRat (invSucc N) :=
-        cc_realEquiv_of_seq_eq fun _ => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun _ => by
           change (1 - 0) * invSucc N = invSucc N
           rw [sub_zero, one_mul]
       have hre_k : realMul (realSub ym xm)
@@ -4558,7 +4437,7 @@ private theorem cc_riemannSum_ln_secant_quad (xm ym : CauchyReal)
           realMul (realOfRat (invSucc N))
             (realMul (realSub ym xm)
               (realSum (fun i => ccLnSecKernelDeriv xm (gridPoint realZero realOne N i)) (N + 1))) :=
-        cc_realEquiv_of_seq_eq fun n => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           let d := (realSub ym xm).seq n
           let S := (realSum (fun i => ccLnSecKernelDeriv xm (gridPoint realZero realOne N i)) (N + 1)).seq n
           change d * (S * invSucc N) = invSucc N * (d * S)
@@ -4580,18 +4459,18 @@ private theorem cc_riemannSum_ln_secant_quad (xm ym : CauchyReal)
       intro K
       induction K with
       | zero =>
-          exact cc_realEquiv_of_seq_eq fun _ => by
+          exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun _ => by
             change ((0 - 0) - 0 : FieldLeanRat) = 0
             rw [sub_zero, sub_zero]
       | succ K ih =>
           have hre : ∀ a1 a2 b1 b2 c1 c2 : CauchyReal,
               realSub (realSub (realAdd a1 a2) (realAdd b1 b2)) (realAdd c1 c2) ≈ᵣ
               realAdd (realSub (realSub a1 b1) c1) (realSub (realSub a2 b2) c2) :=
-            fun a1 a2 b1 b2 c1 c2 => cc_realEquiv_of_seq_eq fun n => by
+            fun a1 a2 b1 b2 c1 c2 => _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
               change ((a1.seq n + a2.seq n) - (b1.seq n + b2.seq n)) - (c1.seq n + c2.seq n) =
                      ((a1.seq n - b1.seq n) - c1.seq n) + ((a2.seq n - b2.seq n) - c2.seq n)
               rw [sub_eq_add_neg (a1.seq n + a2.seq n), sub_eq_add_neg _ (c1.seq n + c2.seq n),
-                  cc_neg_add_rev (b1.seq n) (b2.seq n), cc_neg_add_rev (c1.seq n) (c2.seq n),
+                  _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev (b1.seq n) (b2.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev (c1.seq n) (c2.seq n),
                   add_add_add_comm (a1.seq n) (a2.seq n) (-b1.seq n) (-b2.seq n),
                   add_add_add_comm (a1.seq n + -b1.seq n) (a2.seq n + -b2.seq n) (-c1.seq n) (-c2.seq n),
                   ← sub_eq_add_neg, ← sub_eq_add_neg, ← sub_eq_add_neg, ← sub_eq_add_neg]
@@ -4636,8 +4515,8 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
   let ym := ccRealMax realOne y
   have hxm1 : realOne ≤ᵣ xm := cc_le_realMax_left realOne x
   have hym1 : realOne ≤ᵣ ym := cc_le_realMax_left realOne y
-  have hxm_x : xm ≈ᵣ x := cc_realMax_eq_right hx1
-  have hym_y : ym ≈ᵣ y := cc_realMax_eq_right hy1
+  have hxm_x : xm ≈ᵣ x := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hx1
+  have hym_y : ym ≈ᵣ y := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hy1
   have hln_x : realLnFrom realOne ccRealPos_one x ≈ᵣ realLn xm hxm1 :=
     realLnPos_eq_realLn_of_ge_one (ccRealMaxPos realOne ccRealPos_one x) hxm1
   have hln_y : realLnFrom realOne ccRealPos_one y ≈ᵣ realLn ym hym1 :=
@@ -4664,10 +4543,10 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
     have htx := constructiveIntegral_tendsto hxm1 uc_x m Ngrid (le_natMax_left _ _)
     have hty := constructiveIntegral_tendsto hym1 uc_y m Ngrid
       (Nat.le_trans (le_natMax_left _ _) (le_natMax_right _ _))
-    have htk := constructiveIntegral_tendsto realZero_le_one uc_k m Ngrid
+    have htk := constructiveIntegral_tendsto _root_.AxiomaticCircuits.shared_754_realZero_le_one uc_k m Ngrid
       (Nat.le_trans (le_natMax_right _ _) (le_natMax_right _ _))
-    have h_max_xm : ccRealMax realOne xm ≈ᵣ xm := cc_realMax_eq_right hxm1
-    have hkern_xm : constructiveIntegral (ccLnSecKernelDeriv xm) realZero realOne realZero_le_one uc_k ≈ᵣ
+    have h_max_xm : ccRealMax realOne xm ≈ᵣ xm := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hxm1
+    have hkern_xm : constructiveIntegral (ccLnSecKernelDeriv xm) realZero realOne _root_.AxiomaticCircuits.shared_754_realZero_le_one uc_k ≈ᵣ
         realInvFrom realOne ccRealPos_one xm :=
       realEquiv_trans (ccLnSecKernelDeriv_integral_eq_inv xm)
         (realInvFrom_congr realOne ccRealPos_one (cc_le_realMax_left realOne xm) hxm1 h_max_xm)
@@ -4683,15 +4562,15 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
       realLe_trans (realLe_of_equiv (realAbs_sub_comm _ _))
         (realLe_trans hty (by
           intro q; refine ⟨0, fun _ _ => ?_⟩
-          have hp := cc_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
-          rw [add_zero] at hp; exact cc_le_trans (invSucc_le_invSucc hm_ge) hp))
+          have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
+          rw [add_zero] at hp; exact _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_le_invSucc hm_ge) hp))
     have herr_x : realAbs (realSub
         (riemannSum (realInvFrom realOne ccRealPos_one) realOne xm Ngrid)
         (realLn xm hxm1)) ≤ᵣ realOfRat (invSucc (8 * j + 7)) :=
       realLe_trans htx (by
         intro q; refine ⟨0, fun _ _ => ?_⟩
-        have hp := cc_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
-        rw [add_zero] at hp; exact cc_le_trans (invSucc_le_invSucc hm_ge) hp)
+        have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
+        rw [add_zero] at hp; exact _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_le_invSucc hm_ge) hp)
     have herr_k : realAbs (realSub
         (realMul (realSub ym xm) (riemannSum (ccLnSecKernelDeriv xm) realZero realOne Ngrid))
         (realMul (realSub ym xm) (realInvFrom realOne ccRealPos_one xm))) ≤ᵣ
@@ -4713,11 +4592,11 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
         realLe_trans (realAbs_le_realBound (realSub ym xm)) (by
           intro q; refine ⟨0, fun _ _ => ?_⟩
           change ratNatCast Bsub ≤ ratNatCast (Bsub + 1) + invSucc q
-          rw [ratNatCast_add, cc_ratNatCast_one]
+          rw [ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one]
           have h01 : (0 : FieldLeanRat) ≤ 1 := by
-            have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
-          have hl := cc_add_le_add_left h01 (ratNatCast Bsub); rw [add_zero] at hl
-          have hr := cc_add_le_add hl (invSucc_nonneg q); rwa [add_zero] at hr)
+            have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
+          have hl := _root_.AxiomaticCircuits.m178_rat_add_le_add_left h01 (ratNatCast Bsub); rw [add_zero] at hl
+          have hr := _root_.AxiomaticCircuits.m178_rat_add_le_add hl (invSucc_nonneg q); rwa [add_zero] at hr)
       have hcancel_m : realMul (realOfNat (Bsub + 1)) (realOfRat (invSucc m)) ≤ᵣ
           realOfRat (invSucc (8 * j + 7)) := by
         intro q; refine ⟨0, fun _ _ => ?_⟩
@@ -4725,12 +4604,12 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
         have hpos : 1 ≤ (Bsub + 1) * (8 * j + 8) :=
           Nat.mul_pos (Nat.succ_pos Bsub) (Nat.succ_pos (8 * j + 7))
         have hex : ratNatCast (Bsub + 1) * invSucc m = invSucc (8 * j + 7) := by
-          rw [invSucc_eq_inv m, cc_nat_sub_add_cancel hpos, ratNatCast_mul,
+          rw [invSucc_eq_inv m, _root_.AxiomaticCircuits.nat_sub_add_cancel hpos, ratNatCast_mul,
               cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos Bsub))
                                      (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos (8 * j + 7))),
               ← invSucc_eq_inv (8 * j + 7)]
         rw [hex]
-        have hp := cc_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
+        have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg q) (invSucc (8 * j + 7))
         rw [add_zero] at hp; exact hp
       exact realLe_trans (realLe_of_equiv hfactor)
         (realLe_trans (cc_realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _) hbd_sub hk_diff)
@@ -4760,7 +4639,7 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
       (realInvFrom realOne ccRealPos_one xm).seq n * (ym.seq n - xm.seq n)) ≤
       (ratAbs (ym.seq n - xm.seq n) * ratAbs (ym.seq n - xm.seq n)) + invSucc j
     rw [h4split]
-    have hsum4 := cc_add_le_add (cc_add_le_add s0 s1) (cc_add_le_add s2 s3)
+    have hsum4 := _root_.AxiomaticCircuits.m178_rat_add_le_add (_root_.AxiomaticCircuits.m178_rat_add_le_add s0 s1) (_root_.AxiomaticCircuits.m178_rat_add_le_add s2 s3)
     let e8 := invSucc (8 * j + 7)
     let sq := ratAbs (ym.seq n - xm.seq n) * ratAbs (ym.seq n - xm.seq n)
     have h7_le_8 :
@@ -4768,9 +4647,9 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
       have h8_to_4 : e8 + e8 = invSucc (4 * j + 3) := by
         change invSucc (8 * j + 7) + invSucc (8 * j + 7) = invSucc (4 * j + 3)
         have heq : 2 * (4 * j + 3) + 1 = 8 * j + 7 := by
-          rw [Nat.mul_add, ← cc_nat_mul_assoc]
+          rw [Nat.mul_add, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
         rw [← heq]; exact invSucc_add_invSucc_eq (4 * j + 3)
-      have hpad := cc_add_le_add_left (invSucc_nonneg (8 * j + 7))
+      have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg (8 * j + 7))
         (((sq + e8) + (e8 + e8)) + ((e8 + e8) + (e8 + e8)))
       rw [add_zero] at hpad
       have h8_sum :
@@ -4789,10 +4668,10 @@ theorem hasUniformDeriv_lnFrom_one (a b : CauchyReal) (ha1 : realOne ≤ᵣ a) :
             invSucc_add4_eq j]
       rw [h8_eq] at hpad
       exact hpad
-    exact cc_le_trans
-      (cc_le_trans (ratAbs_add_le _ _)
-        (cc_add_le_add (ratAbs_add_le _ _) (ratAbs_add_le _ _)))
-      (cc_le_trans hsum4 h7_le_8)
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans
+      (_root_.AxiomaticCircuits.m178_rat_le_trans (ratAbs_add_le _ _)
+        (_root_.AxiomaticCircuits.m178_rat_add_le_add (ratAbs_add_le _ _) (ratAbs_add_le _ _)))
+      (_root_.AxiomaticCircuits.m178_rat_le_trans hsum4 h7_le_8)
   have h_rem_congr :
       realSub
         (realSub (realLnFrom realOne ccRealPos_one y) (realLnFrom realOne ccRealPos_one x))
@@ -4821,10 +4700,10 @@ private def realOfNat_succ_pos (m : Nat) : RealPos (realOfNat (m + 1)) where
   idx := 0
   start := 0
   bound := fun _ _ => by
-    rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one]
+    rw [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
     change (1 : FieldLeanRat) ≤ ratNatCast (m + 1)
-    rw [ratNatCast_add, cc_ratNatCast_one, add_comm]
-    have hm := cc_add_le_add_left (ratNatCast_nonneg m) 1
+    rw [ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one, add_comm]
+    have hm := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (ratNatCast_nonneg m) 1
     rwa [add_zero] at hm
 
 /-- Multiplicative law `realLn (p * q) ≈ᵣ realLn p + realLn q` on `[1, ∞)` proved via
@@ -4834,13 +4713,13 @@ theorem realLn_mul_ge_one (p q : CauchyReal) (hp : realOne ≤ᵣ p) (hq : realO
     realLn (realMul p q)
       (realLe_trans hp
         (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one p)))
-          (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hp) hq))) ≈ᵣ
+          (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one hp) hq))) ≈ᵣ
     realAdd (realLn p hp) (realLn q hq) := by
   let pm := ccRealMax realOne p
   let hpm_pos : RealPos pm := ccRealMaxPos realOne ccRealPos_one p
   have hpm1 : realOne ≤ᵣ pm := cc_le_realMax_left realOne p
-  have hpm_p : pm ≈ᵣ p := cc_realMax_eq_right hp
-  have hpm_nn : realZero ≤ᵣ pm := realLe_trans realZero_le_one hpm1
+  have hpm_p : pm ≈ᵣ p := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hp
+  have hpm_nn : realZero ≤ᵣ pm := realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one hpm1
   have hd_inner := hasUniformDeriv_scale pm (hasUniformDeriv_id realOne q)
   have hmaps : ∀ u, realOne ≤ᵣ u → u ≤ᵣ q → pm ≤ᵣ realMul pm u ∧ realMul pm u ≤ᵣ realMul pm q :=
     fun _ h1u huq =>
@@ -4860,21 +4739,21 @@ theorem realLn_mul_ge_one (p q : CauchyReal) (hp : realOne ≤ᵣ p) (hq : realO
     change (realInvFrom realOne ccRealPos_one w).seq n ≤ ratNatCast 1 + invSucc (2 * j + 1) at s1
     change (0 : FieldLeanRat) ≤ (realInvFrom realOne ccRealPos_one w).seq n + invSucc (2 * j + 1) at s2
     have h01 : (0 : FieldLeanRat) ≤ 1 := by
-      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
     have hi : (realInvFrom realOne ccRealPos_one w).seq n ≤ ratNatCast 1 + invSucc j :=
-      cc_le_trans s1 (cc_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ j)) (ratNatCast 1))
+      _root_.AxiomaticCircuits.m178_rat_le_trans s1 (_root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ j)) (ratNatCast 1))
     have lo : -(ratNatCast 1 + invSucc j) ≤ (realInvFrom realOne ccRealPos_one w).seq n := by
-      rw [cc_ratNatCast_one]
+      rw [_root_.AxiomaticCircuits.ratNatCast_one]
       have hm1 : -(1 + invSucc (2 * j + 1)) ≤ -(invSucc (2 * j + 1)) := by
-        rw [cc_neg_add_rev]
+        rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
         have hp' := cc_add_le_add_right (cc_neg_le_neg_rat h01) (-(invSucc (2 * j + 1)))
         rwa [neg_zero, zero_add] at hp'
       have hs : -(invSucc (2 * j + 1)) ≤ (realInvFrom realOne ccRealPos_one w).seq n := by
         have hp' := cc_add_le_add_right s2 (-(invSucc (2 * j + 1)))
         rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp'
       have hk : -(1 + invSucc j) ≤ -(1 + invSucc (2 * j + 1)) :=
-        cc_neg_le_neg_rat (cc_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ j)) 1)
-      exact cc_le_trans hk (cc_le_trans hm1 hs)
+        cc_neg_le_neg_rat (_root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_le_invSucc (cc_le_two_mul_succ j)) 1)
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hk (_root_.AxiomaticCircuits.m178_rat_le_trans hm1 hs)
     exact ratAbs_le_iff.mpr ⟨lo, hi⟩
   have hp_bd : ∀ u, realOne ≤ᵣ u → u ≤ᵣ q →
       realAbs (realMul pm realOne) ≤ᵣ realOfNat (realBound (realMul pm realOne)) :=
@@ -4891,7 +4770,7 @@ theorem realLn_mul_ge_one (p q : CauchyReal) (hp : realOne ≤ᵣ p) (hq : realO
       (fun u h1u _ => by
         let um := ccRealMax realOne u
         let hum_pos : RealPos um := ccRealMaxPos realOne ccRealPos_one u
-        have hum_u : um ≈ᵣ u := cc_realMax_eq_right h1u
+        have hum_u : um ≈ᵣ u := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right h1u
         have hpm_um1 : realOne ≤ᵣ realMul pm um :=
           realLe_trans hpm1
             (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one pm)))
@@ -4912,7 +4791,7 @@ theorem realLn_mul_ge_one (p q : CauchyReal) (hp : realOne ≤ᵣ p) (hq : realO
                   (realMul (realInvPos pm hpm_pos) (realInvPos um hum_pos)) ≈ᵣ
                   realMul (realMul pm (realInvPos pm hpm_pos))
                           (realMul um (realInvPos um hum_pos)) :=
-                cc_realMul_swap4 pm um (realInvPos pm hpm_pos) (realInvPos um hum_pos)
+                _root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 pm um (realInvPos pm hpm_pos) (realInvPos um hum_pos)
               exact realEquiv_trans hre
                 (realEquiv_trans
                   (realMul_congr (realMul_invPos_cancel pm hpm_pos) (realMul_invPos_cancel um hum_pos))
@@ -4958,7 +4837,7 @@ theorem realLn_mul_ge_one (p q : CauchyReal) (hp : realOne ≤ᵣ p) (hq : realO
   have hpq_1 : realOne ≤ᵣ realMul p q :=
     realLe_trans hp
       (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one p)))
-        (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hp) hq))
+        (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one hp) hq))
   have hpmq_1 : realOne ≤ᵣ realMul pm q :=
     realLe_trans hpm1
       (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one pm)))
@@ -4970,28 +4849,28 @@ theorem realLn_mul_ge_one (p q : CauchyReal) (hp : realOne ≤ᵣ p) (hq : realO
         realEquiv_trans
           (realLnPos_congr (ccRealMaxPos realOne ccRealPos_one (realMul pm q))
             (realMul_pos hpm_pos (ccRealMaxPos realOne ccRealPos_one q))
-            (realEquiv_trans (cc_realMax_eq_right hpmq_1)
-              (realMul_congr (realEquiv_refl pm) (realEquiv_symm (cc_realMax_eq_right hq)))))
+            (realEquiv_trans (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hpmq_1)
+              (realMul_congr (realEquiv_refl pm) (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hq)))))
           (realLnPos_eq_realLn_of_ge_one (realMul_pos hpm_pos (ccRealMaxPos realOne ccRealPos_one q))
             (realLe_congr (realEquiv_refl _)
-              (realMul_congr (realEquiv_refl pm) (realEquiv_symm (cc_realMax_eq_right hq))) hpmq_1)))
-      (realLn_congr _ hpq_1 (realMul_congr hpm_p (realEquiv_trans (cc_realMax_eq_right hq) (realEquiv_refl q))))
+              (realMul_congr (realEquiv_refl pm) (realEquiv_symm (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hq))) hpmq_1)))
+      (realLn_congr _ hpq_1 (realMul_congr hpm_p (realEquiv_trans (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hq) (realEquiv_refl q))))
   have hrhs_q : realLnFrom realOne ccRealPos_one q ≈ᵣ realLn q hq :=
     realEquiv_trans
       (realLnPos_eq_realLn_of_ge_one (ccRealMaxPos realOne ccRealPos_one q) (cc_le_realMax_left realOne q))
-      (realLn_congr _ hq (cc_realMax_eq_right hq))
+      (realLn_congr _ hq (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hq))
   have hlhs_1 : realLnFrom realOne ccRealPos_one (realMul pm realOne) ≈ᵣ realLn p hp :=
     realEquiv_trans
       (realLnPos_eq_realLn_of_ge_one (ccRealMaxPos realOne ccRealPos_one (realMul pm realOne))
         (cc_le_realMax_left realOne _))
       (realLn_congr _ hp
         (realEquiv_trans
-          (cc_realMax_eq_right (realLe_congr (realEquiv_refl _) (realEquiv_symm (realMul_one pm)) hpm1))
+          (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realLe_congr (realEquiv_refl _) (realEquiv_symm (realMul_one pm)) hpm1))
           (realEquiv_trans (realMul_one pm) hpm_p)))
   have hrhs_1 : realLnFrom realOne ccRealPos_one realOne ≈ᵣ realZero :=
     realEquiv_trans
       (realLnPos_congr (ccRealMaxPos realOne ccRealPos_one realOne) ccRealPos_one
-        (cc_realMax_eq_right (realLe_refl realOne)))
+        (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realLe_refl realOne)))
       realLnPos_one
   have hsub_eq : realSub (realLn (realMul p q) hpq_1) (realLn q hq) ≈ᵣ realLn p hp :=
     realEquiv_trans
@@ -5015,7 +4894,7 @@ private theorem realLn_scale_sub_eq_lnPos (A x : CauchyReal) (hx : RealPos x)
   -- `b * x ≈ᵣ a` on `(0, ∞)` without case splits (`max(1, 1/x) * x ≈ᵣ max(x, 1) = max(1, x)`)!
   have hbx_eq_a : realMul b x ≈ᵣ a := by
     have hpos_n : ∀ n : Nat, hx.start ≤ n → (0 : FieldLeanRat) < x.seq n :=
-      fun n hn => cc_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n hn)
+      fun n hn => _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le (invSucc_pos hx.idx) (hx.bound n hn)
     have hinv_cancel := realMul_invPos_cancel x hx
     intro j
     obtain ⟨Nc, hNc⟩ := hinv_cancel j
@@ -5033,7 +4912,7 @@ private theorem realLn_scale_sub_eq_lnPos (A x : CauchyReal) (hx : RealPos x)
         have hm2 : ratMax (1 * x.seq n) ((realInvPos x hx).seq n * x.seq n) =
             (realInvPos x hx).seq n * x.seq n :=
           cc_le_antisymm
-            (ratMax_le_iff.mpr ⟨cc_mul_le_mul_nonneg_right h1 hxp, le_refl _⟩)
+            (ratMax_le_iff.mpr ⟨_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right h1 hxp, le_refl _⟩)
             ((ratMax_le_iff.mp (le_refl _)).2)
         rw [hm1, hm2]
       | isFalse h1 =>
@@ -5042,7 +4921,7 @@ private theorem realLn_scale_sub_eq_lnPos (A x : CauchyReal) (hx : RealPos x)
           cc_le_antisymm (ratMax_le_iff.mpr ⟨le_refl _, hgt⟩) ((ratMax_le_iff.mp (le_refl _)).1)
         have hm2 : ratMax (1 * x.seq n) ((realInvPos x hx).seq n * x.seq n) = 1 * x.seq n :=
           cc_le_antisymm
-            (ratMax_le_iff.mpr ⟨le_refl _, cc_mul_le_mul_nonneg_right hgt hxp⟩)
+            (ratMax_le_iff.mpr ⟨le_refl _, _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right hgt hxp⟩)
             ((ratMax_le_iff.mp (le_refl _)).1)
         rw [hm1, hm2]
     change ratAbs (ratMax 1 ((realInvPos x hx).seq n) * x.seq n - ratMax 1 (x.seq n)) ≤ invSucc j
@@ -5050,8 +4929,8 @@ private theorem realLn_scale_sub_eq_lnPos (A x : CauchyReal) (hx : RealPos x)
     have hcomm_max : ratMax (x.seq n) ((realInvPos x hx).seq n * x.seq n) =
         ratMax ((realInvPos x hx).seq n * x.seq n) (x.seq n) :=
       cc_le_antisymm
-        (ratMax_le_iff.mpr ⟨(ratMax_le_iff.mp (cc_le_of_eq rfl)).2, (ratMax_le_iff.mp (cc_le_of_eq rfl)).1⟩)
-        (ratMax_le_iff.mpr ⟨(ratMax_le_iff.mp (cc_le_of_eq rfl)).2, (ratMax_le_iff.mp (cc_le_of_eq rfl)).1⟩)
+        (ratMax_le_iff.mpr ⟨(ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).2, (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1⟩)
+        (ratMax_le_iff.mpr ⟨(ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).2, (ratMax_le_iff.mp (_root_.AxiomaticCircuits.shared_415_cae_le_of_eq rfl)).1⟩)
     rw [hcomm_max]
     have hstep := cc_ratMax_sub_le ((realInvPos x hx).seq n * x.seq n) (x.seq n) 1 (x.seq n)
     rw [sub_self, ratAbs_zero, add_zero] at hstep
@@ -5059,7 +4938,7 @@ private theorem realLn_scale_sub_eq_lnPos (A x : CauchyReal) (hx : RealPos x)
       have hraw := hNc n hnc
       change ratAbs (x.seq n * (realInvPos x hx).seq n - 1) ≤ invSucc j at hraw
       rwa [mul_comm (x.seq n) ((realInvPos x hx).seq n)] at hraw
-    exact cc_le_trans hstep hnc_comm
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans hstep hnc_comm
   -- Therefore `(A * x) * b ≈ᵣ A * (b * x) ≈ᵣ A * a`, where `A * x ≥ᵣ 1`, `b ≥ᵣ 1`, `A ≥ᵣ 1`, `a ≥ᵣ 1`!
   have hAx_b_eq_A_a : realMul (realMul A x) b ≈ᵣ realMul A a :=
     realEquiv_trans
@@ -5106,49 +4985,49 @@ theorem realLnPos_mul (x y : CauchyReal) (hx : RealPos x) (hy : RealPos y) :
   have hAx1 : realOne ≤ᵣ Ax := by
     intro j; refine ⟨0, fun _ _ => ?_⟩
     change (1 : FieldLeanRat) ≤ ratNatCast (hx.idx + 1) + invSucc j
-    rw [ratNatCast_add, cc_ratNatCast_one, add_comm (ratNatCast hx.idx) 1]
-    have h1 := cc_add_le_add_left (ratNatCast_nonneg hx.idx) 1
+    rw [ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one, add_comm (ratNatCast hx.idx) 1]
+    have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (ratNatCast_nonneg hx.idx) 1
     rw [add_zero] at h1
-    have h2 := cc_add_le_add_left (invSucc_nonneg j) (1 + ratNatCast hx.idx)
-    rw [add_zero] at h2; exact cc_le_trans h1 h2
+    have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (1 + ratNatCast hx.idx)
+    rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
   have hAy1 : realOne ≤ᵣ Ay := by
     intro j; refine ⟨0, fun _ _ => ?_⟩
     change (1 : FieldLeanRat) ≤ ratNatCast (hy.idx + 1) + invSucc j
-    rw [ratNatCast_add, cc_ratNatCast_one, add_comm (ratNatCast hy.idx) 1]
-    have h1 := cc_add_le_add_left (ratNatCast_nonneg hy.idx) 1
+    rw [ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one, add_comm (ratNatCast hy.idx) 1]
+    have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (ratNatCast_nonneg hy.idx) 1
     rw [add_zero] at h1
-    have h2 := cc_add_le_add_left (invSucc_nonneg j) (1 + ratNatCast hy.idx)
-    rw [add_zero] at h2; exact cc_le_trans h1 h2
+    have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (1 + ratNatCast hy.idx)
+    rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
   have hAx_x1 : realOne ≤ᵣ realMul Ax x := by
     intro j; refine ⟨hx.start, fun n hn => ?_⟩
-    have hm := cc_mul_le_mul_nonneg_left (hx.bound n hn) (ratNatCast_nonneg (hx.idx + 1))
+    have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left (hx.bound n hn) (ratNatCast_nonneg (hx.idx + 1))
     rw [invSucc_eq_inv hx.idx, mul_inv_cancel (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos hx.idx))] at hm
-    have hp := cc_add_le_add_left (invSucc_nonneg j) (Ax.seq n * x.seq n)
-    rw [add_zero] at hp; exact cc_le_trans hm hp
+    have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (Ax.seq n * x.seq n)
+    rw [add_zero] at hp; exact _root_.AxiomaticCircuits.m178_rat_le_trans hm hp
   have hAy_y1 : realOne ≤ᵣ realMul Ay y := by
     intro j; refine ⟨hy.start, fun n hn => ?_⟩
-    have hm := cc_mul_le_mul_nonneg_left (hy.bound n hn) (ratNatCast_nonneg (hy.idx + 1))
+    have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left (hy.bound n hn) (ratNatCast_nonneg (hy.idx + 1))
     rw [invSucc_eq_inv hy.idx, mul_inv_cancel (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos hy.idx))] at hm
-    have hp := cc_add_le_add_left (invSucc_nonneg j) (Ay.seq n * y.seq n)
-    rw [add_zero] at hp; exact cc_le_trans hm hp
+    have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (Ay.seq n * y.seq n)
+    rw [add_zero] at hp; exact _root_.AxiomaticCircuits.m178_rat_le_trans hm hp
   have hAxy1 : realOne ≤ᵣ realMul Ax Ay :=
     realLe_trans hAx1
       (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one Ax)))
-        (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hAx1) hAy1))
+        (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one hAx1) hAy1))
   have hprod_ge1 : realOne ≤ᵣ realMul (realMul Ax Ay) (realMul x y) := by
     have hre : realMul (realMul Ax x) (realMul Ay y) ≈ᵣ realMul (realMul Ax Ay) (realMul x y) :=
-      cc_realMul_swap4 Ax x Ay y
+      _root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 Ax x Ay y
     exact realLe_congr (realEquiv_refl _) hre
       (realLe_trans hAx_x1
         (realLe_trans (realLe_of_equiv (realEquiv_symm (realMul_one (realMul Ax x))))
-          (realMul_le_mul_of_nonneg_left (realLe_trans realZero_le_one hAx_x1) hAy_y1)))
+          (realMul_le_mul_of_nonneg_left (realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one hAx_x1) hAy_y1)))
   have hs_xy := realLn_scale_sub_eq_lnPos (realMul Ax Ay) (realMul x y) (realMul_pos hx hy) hAxy1 hprod_ge1
   have hs_x := realLn_scale_sub_eq_lnPos Ax x hx hAx1 hAx_x1
   have hs_y := realLn_scale_sub_eq_lnPos Ay y hy hAy1 hAy_y1
   have hln_num : realLn (realMul (realMul Ax Ay) (realMul x y)) hprod_ge1 ≈ᵣ
       realAdd (realLn (realMul Ax x) hAx_x1) (realLn (realMul Ay y) hAy_y1) :=
     realEquiv_trans
-      (realLn_congr _ _ (cc_realMul_swap4 Ax Ay x y))
+      (realLn_congr _ _ (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 Ax Ay x y))
       (realLn_mul_ge_one (realMul Ax x) (realMul Ay y) hAx_x1 hAy_y1)
   have hln_den := realLn_mul_ge_one Ax Ay hAx1 hAy1
   have hre : realSub
@@ -5156,13 +5035,13 @@ theorem realLnPos_mul (x y : CauchyReal) (hx : RealPos x) (hy : RealPos y) :
       (realAdd (realLn Ax hAx1) (realLn Ay hAy1)) ≈ᵣ
       realAdd (realSub (realLn (realMul Ax x) hAx_x1) (realLn Ax hAx1))
               (realSub (realLn (realMul Ay y) hAy_y1) (realLn Ay hAy1)) :=
-    cc_realEquiv_of_seq_eq fun n => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       change ((realLn (realMul Ax x) hAx_x1).seq n + (realLn (realMul Ay y) hAy_y1).seq n) -
              ((realLn Ax hAx1).seq n + (realLn Ay hAy1).seq n) =
              ((realLn (realMul Ax x) hAx_x1).seq n - (realLn Ax hAx1).seq n) +
              ((realLn (realMul Ay y) hAy_y1).seq n - (realLn Ay hAy1).seq n)
       rw [sub_eq_add_neg ((realLn (realMul Ax x) hAx_x1).seq n + (realLn (realMul Ay y) hAy_y1).seq n),
-          cc_neg_add_rev, add_add_add_comm, ← sub_eq_add_neg, ← sub_eq_add_neg]
+          _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, add_add_add_comm, ← sub_eq_add_neg, ← sub_eq_add_neg]
   exact realEquiv_trans (realEquiv_symm hs_xy)
     (realEquiv_trans (realSub_congr hln_num hln_den)
       (realEquiv_trans hre (realAdd_congr hs_x hs_y)))
@@ -5182,8 +5061,8 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
   let ym := ccRealMax c y
   let px : RealPos xm := ccRealMaxPos c hc x
   let py : RealPos ym := ccRealMaxPos c hc y
-  have hxm_x : xm ≈ᵣ x := cc_realMax_eq_right hcx
-  have hym_y : ym ≈ᵣ y := cc_realMax_eq_right hcy
+  have hxm_x : xm ≈ᵣ x := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hcx
+  have hym_y : ym ≈ᵣ y := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hcy
   -- `ln(ym) - ln(xm) ≈ᵣ ln(ym * (1/xm))` by `realLnPos_mul` and `realLnPos_inv`
   let ratio := realMul ym (realInvPos xm px)
   let pr : RealPos ratio := realMul_pos py (realInvPos_pos xm px)
@@ -5213,9 +5092,9 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
       have hcancel : realMul ratio (realMul xm (realInvPos ym py)) ≈ᵣ realOne := by
         have hre : realMul (realMul ym (realInvPos xm px)) (realMul xm (realInvPos ym py)) ≈ᵣ
             realMul (realMul ym (realInvPos ym py)) (realMul xm (realInvPos xm px)) :=
-          realEquiv_trans (cc_realMul_swap4 ym (realInvPos xm px) xm (realInvPos ym py))
+          realEquiv_trans (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 ym (realInvPos xm px) xm (realInvPos ym py))
             (realEquiv_trans (realMul_congr (realEquiv_refl _) (realMul_comm _ _))
-              (cc_realMul_swap4 ym xm (realInvPos ym py) (realInvPos xm px)))
+              (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 ym xm (realInvPos ym py) (realInvPos xm px)))
         exact realEquiv_trans hre
           (realEquiv_trans
             (realMul_congr (realMul_invPos_cancel ym py) (realMul_invPos_cancel xm px))
@@ -5247,19 +5126,19 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
           realEquiv_symm (realEquiv_trans
             (realEquiv_trans
               (realMul_congr (realEquiv_refl _) (realMul_comm (realInvPos ym py) (realInvPos xm px)))
-              (cc_realMul_swap4 xm ym (realInvPos xm px) (realInvPos ym py)))
+              (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 xm ym (realInvPos xm px) (realInvPos ym py)))
             (realEquiv_trans (realMul_congr hx_c hy_c) (realMul_one realOne)))
         have ht_xm : realMul xm (realInvPos ym py) ≈ᵣ
             realMul (realMul xm xm) (realMul (realInvPos ym py) (realInvPos xm px)) :=
           realEquiv_symm (realEquiv_trans
-            (cc_realMul_swap4 xm xm (realInvPos ym py) (realInvPos xm px))
+            (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 xm xm (realInvPos ym py) (realInvPos xm px))
             (realEquiv_trans (realMul_congr (realEquiv_refl _) hx_c) (realMul_one _)))
         have ht_ym : realMul ym (realInvPos xm px) ≈ᵣ
             realMul (realMul ym ym) (realMul (realInvPos ym py) (realInvPos xm px)) :=
           realEquiv_symm (realEquiv_trans
             (realEquiv_trans
               (realMul_congr (realEquiv_refl _) (realMul_comm (realInvPos ym py) (realInvPos xm px)))
-              (cc_realMul_swap4 ym ym (realInvPos xm px) (realInvPos ym py)))
+              (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 ym ym (realInvPos xm px) (realInvPos ym py)))
             (realEquiv_trans (realMul_congr (realEquiv_refl _) hy_c) (realMul_one _)))
         exact realEquiv_trans
           (realAdd_congr (realSub_congr h_one_expand ht_xm)
@@ -5313,7 +5192,7 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
       have hq_ge : -(invSucc (2 * j + 1)) ≤ qn := by
         have hp := cc_add_le_add_right s3 (-(invSucc (2 * j + 1)))
         rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp
-      have hsum := cc_add_le_add s1 hq_ge
+      have hsum := _root_.AxiomaticCircuits.m178_rat_add_le_add s1 hq_ge
       rw [zero_add] at hsum
       have h1 := cc_add_le_add_right hsum (invSucc (2 * j + 1))
       rw [add_assoc dn, neg_add_cancel, add_zero, add_comm (invSucc (2 * j + 1)) qn,
@@ -5323,10 +5202,10 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
       have h1 := cc_add_le_add_right s2 (-(invSucc (2 * j + 1)))
       rw [add_assoc dn, add_neg_cancel, add_zero] at h1
       have hk : -(qn + invSucc j) ≤ -qn + -(invSucc (2 * j + 1)) := by
-        rw [cc_neg_add_rev]
-        exact cc_add_le_add_left
+        rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
+        exact _root_.AxiomaticCircuits.m178_rat_add_le_add_left
           (cc_neg_le_neg_rat (invSucc_le_invSucc (cc_le_two_mul_succ j))) (-qn)
-      exact cc_le_trans hk h1
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hk h1
     exact ratAbs_le_iff.mpr ⟨hlo_n, hhi_n⟩
   have hinv_le_L : realMul (realInvPos ym py) (realInvPos xm px) ≤ᵣ realOfNat (L * L) := by
     have hxL : realInvPos xm px ≤ᵣ realOfNat L := cc_realInvPos_le_invSucc px
@@ -5346,7 +5225,7 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
       fun j => ⟨0, fun n _ => by
         let d := (y.seq n - x.seq n)
         change ratAbs ((d * d) - (ratAbs d * ratAbs d)) ≤ invSucc j
-        rw [← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg d), sub_self, ratAbs_zero]
+        rw [← ratAbs_mul, ratAbs_of_nonneg (_root_.AxiomaticCircuits.shared_546_ct_mul_self_nonneg d), sub_self, ratAbs_zero]
         exact invSucc_nonneg j⟩
     exact realEquiv_trans h1 h2
   have h_quad_L :
@@ -5361,7 +5240,7 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
     exact realLe_trans (realLe_of_equiv hcongr_lhs)
       (realLe_trans h_delta_abs (realLe_congr (realEquiv_refl _) hre_rhs hmul_L))
   have hscale_L : realMul (realOfNat (L * L)) (realAbs (realSub y x)) ≤ᵣ realOfRat (invSucc k) := by
-    have hm1 := realMul_le_mul_of_nonneg_left (realOfNat_nonneg (L * L)) hxy
+    have hm1 := realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg (L * L)) hxy
     have hm2 : realMul (realOfNat (L * L))
         (realOfRat (invSucc ((hc.idx + 1) * (hc.idx + 1) * (k + 1) - 1))) ≤ᵣ
         realOfRat (invSucc k) := by
@@ -5369,13 +5248,13 @@ theorem hasUniformDeriv_lnFrom (c : CauchyReal) (hc : RealPos c)
       change ratNatCast (L * L) * invSucc (L * L * (k + 1) - 1) ≤ invSucc k + invSucc j
       have hpos : 1 ≤ L * L * (k + 1) := Nat.mul_pos hL2_pos (Nat.succ_pos k)
       have hex : ratNatCast (L * L) * invSucc (L * L * (k + 1) - 1) = invSucc k := by
-        rw [invSucc_eq_inv (L * L * (k + 1) - 1), cc_nat_sub_add_cancel hpos,
+        rw [invSucc_eq_inv (L * L * (k + 1) - 1), _root_.AxiomaticCircuits.nat_sub_add_cancel hpos,
             ratNatCast_mul (L * L) (k + 1),
             cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos hL2_pos)
                                    (cc_ratNatCast_ne_zero_of_pos (Nat.succ_pos k)),
             ← invSucc_eq_inv k]
       rw [hex]
-      have hp := cc_add_le_add_left (invSucc_nonneg j) (invSucc k)
+      have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc k)
       rw [add_zero] at hp; exact hp
     exact realLe_trans hm1 hm2
   exact realLe_trans h_quad_L
@@ -5393,7 +5272,7 @@ theorem realLnPos_realExp (x : CauchyReal) :
   have ha0 : a ≤ᵣ realZero := cc_realMin_le_left realZero x
   have h0b : realZero ≤ᵣ b := cc_le_realMax_left realZero x
   have hax : a ≤ᵣ x := cc_realMin_le_right realZero x
-  have hxb : x ≤ᵣ b := cc_le_realMax_right realZero x
+  have hxb : x ≤ᵣ b := _root_.AxiomaticCircuits.shared_3_cc_le_realMax_right realZero x
   let c := realExp a
   let hc : RealPos c := realExp_pos a
   let d := realExp b
@@ -5415,12 +5294,12 @@ theorem realLnPos_realExp (x : CauchyReal) :
     change (realInvFrom c hc u).seq n ≤ ratNatCast (hc.idx + 1) + invSucc (2 * j + 1) at s1
     change (0 : FieldLeanRat) ≤ (realInvFrom c hc u).seq n + invSucc (2 * j + 1) at s2
     have hi : (realInvFrom c hc u).seq n ≤ ratNatCast (hc.idx + 1) + invSucc j :=
-      cc_le_trans s1 (cc_add_le_add_left
+      _root_.AxiomaticCircuits.m178_rat_le_trans s1 (_root_.AxiomaticCircuits.m178_rat_add_le_add_left
         (invSucc_le_invSucc (cc_le_two_mul_succ j)) _)
     have lo : -(ratNatCast (hc.idx + 1) + invSucc j) ≤ (realInvFrom c hc u).seq n := by
       have hL0 := ratNatCast_nonneg (hc.idx + 1)
       have hm1 : -(ratNatCast (hc.idx + 1) + invSucc (2 * j + 1)) ≤ -(invSucc (2 * j + 1)) := by
-        rw [cc_neg_add_rev]
+        rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
         have hp := cc_add_le_add_right (cc_neg_le_neg_rat hL0) (-(invSucc (2 * j + 1)))
         rwa [neg_zero, zero_add] at hp
       have hs : -(invSucc (2 * j + 1)) ≤ (realInvFrom c hc u).seq n := by
@@ -5428,9 +5307,9 @@ theorem realLnPos_realExp (x : CauchyReal) :
         rwa [zero_add, add_assoc, add_neg_cancel, add_zero] at hp
       have hk : -(ratNatCast (hc.idx + 1) + invSucc j) ≤
           -(ratNatCast (hc.idx + 1) + invSucc (2 * j + 1)) :=
-        cc_neg_le_neg_rat (cc_add_le_add_left
+        cc_neg_le_neg_rat (_root_.AxiomaticCircuits.m178_rat_add_le_add_left
           (invSucc_le_invSucc (cc_le_two_mul_succ j)) _)
-      exact cc_le_trans hk (cc_le_trans hm1 hs)
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hk (_root_.AxiomaticCircuits.m178_rat_le_trans hm1 hs)
     exact ratAbs_le_iff.mpr ⟨lo, hi⟩
   have hMe : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (realExp t) ≤ᵣ realOfNat (realBound (realExp b)) :=
     fun t _ htb => cc_realExp_bounded_on b t htb
@@ -5459,7 +5338,7 @@ theorem realLnPos_realExp (x : CauchyReal) :
     exact realEquiv_trans
       (realSub_congr (realEquiv_trans hc0 hl0) (realEquiv_refl realZero))
       (realSub_self realZero)
-  have hFx_x := cc_sub_zero_imp_equiv (realEquiv_trans hGx_eq_G0 hF0_zero)
+  have hFx_x := _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv (realEquiv_trans hGx_eq_G0 hF0_zero)
   exact realEquiv_trans
     (realEquiv_symm (realLnFrom_eq_lnPos c hc (realExp_pos x) (realExp_le_of_le hax)))
     hFx_x
@@ -5497,7 +5376,7 @@ theorem realExp_realLnPos (u : CauchyReal) (hu : RealPos u) :
     have h1_le_inv : realOne ≤ᵣ realInvPos v hv :=
       realLe_congr hlhs
         (realEquiv_trans (realAdd_comm realZero _) (realAdd_zero _)) h2
-    have hv_nn : realZero ≤ᵣ v := realLe_trans realZero_le_one h1_le_v
+    have hv_nn : realZero ≤ᵣ v := realLe_trans _root_.AxiomaticCircuits.shared_754_realZero_le_one h1_le_v
     exact realLe_congr (realMul_one v) (realMul_invPos_cancel v hv)
       (realMul_le_mul_of_nonneg_left hv_nn h1_le_inv)
   have hv_eq_1 : v ≈ᵣ realOne := realLe_antisymm hv_le_1 h1_le_v
@@ -5547,22 +5426,22 @@ theorem realSin_abs_le_one (x : CauchyReal) : realAbs (realSin x) ≤ᵣ realOne
     exact False.elim (by
     have hlt : 1 + invSucc k < ratAbs ((realSin x).seq n) := cc_lt_of_not_le hnot
     have h01 : (0 : FieldLeanRat) ≤ 1 := by
-      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
     have h1k_ge_1 : (1 : FieldLeanRat) ≤ 1 + invSucc k := by
-      have hp := cc_add_le_add_left (invSucc_nonneg k) 1; rwa [add_zero] at hp
+      have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) 1; rwa [add_zero] at hp
     have ha_pos : (0 : FieldLeanRat) < ratAbs ((realSin x).seq n) :=
-      cc_lt_of_lt_of_le (invSucc_pos k |> fun hk => by
+      _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le (invSucc_pos k |> fun hk => by
         have hp := OrderedField.add_lt_add_left hk 1; rw [add_zero] at hp
         exact ord_lt_of_le_of_lt h01 hp) (le_of_lt hlt)
     have hm1 : 1 + invSucc k ≤ (1 + invSucc k) * (1 + invSucc k) := by
-      have hm := cc_mul_le_mul_nonneg_left h1k_ge_1 (cc_le_trans h01 h1k_ge_1)
+      have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left h1k_ge_1 (_root_.AxiomaticCircuits.m178_rat_le_trans h01 h1k_ge_1)
       rwa [mul_one] at hm
     have hm2 : (1 + invSucc k) * (1 + invSucc k) <
         ratAbs ((realSin x).seq n) * ratAbs ((realSin x).seq n) :=
       ord_lt_of_le_of_lt
-        (cc_mul_le_mul_nonneg_right (le_of_lt hlt) (cc_le_trans h01 h1k_ge_1))
+        (_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (le_of_lt hlt) (_root_.AxiomaticCircuits.m178_rat_le_trans h01 h1k_ge_1))
         (mul_lt_mul_of_pos_left hlt ha_pos)
-    rw [← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg _)] at hm2
+    rw [← ratAbs_mul, ratAbs_of_nonneg (_root_.AxiomaticCircuits.shared_546_ct_mul_self_nonneg _)] at hm2
     exact absurd hsq_n (cc_not_le_of_gt (ord_lt_of_le_of_lt hm1 hm2)))
 
 /-- Amplitude bound `|realCos x| ≤ᵣ 1` derived constructively from `real_pythagoras` (`L5395`). -/
@@ -5582,22 +5461,22 @@ theorem realCos_abs_le_one (x : CauchyReal) : realAbs (realCos x) ≤ᵣ realOne
     exact False.elim (by
     have hlt : 1 + invSucc k < ratAbs ((realCos x).seq n) := cc_lt_of_not_le hnot
     have h01 : (0 : FieldLeanRat) ≤ 1 := by
-      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h
+      have h := invSucc_nonneg 0; rwa [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h
     have h1k_ge_1 : (1 : FieldLeanRat) ≤ 1 + invSucc k := by
-      have hp := cc_add_le_add_left (invSucc_nonneg k) 1; rwa [add_zero] at hp
+      have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) 1; rwa [add_zero] at hp
     have ha_pos : (0 : FieldLeanRat) < ratAbs ((realCos x).seq n) :=
-      cc_lt_of_lt_of_le (invSucc_pos k |> fun hk => by
+      _root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le (invSucc_pos k |> fun hk => by
         have hp := OrderedField.add_lt_add_left hk 1; rw [add_zero] at hp
         exact ord_lt_of_le_of_lt h01 hp) (le_of_lt hlt)
     have hm1 : 1 + invSucc k ≤ (1 + invSucc k) * (1 + invSucc k) := by
-      have hm := cc_mul_le_mul_nonneg_left h1k_ge_1 (cc_le_trans h01 h1k_ge_1)
+      have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left h1k_ge_1 (_root_.AxiomaticCircuits.m178_rat_le_trans h01 h1k_ge_1)
       rwa [mul_one] at hm
     have hm2 : (1 + invSucc k) * (1 + invSucc k) <
         ratAbs ((realCos x).seq n) * ratAbs ((realCos x).seq n) :=
       ord_lt_of_le_of_lt
-        (cc_mul_le_mul_nonneg_right (le_of_lt hlt) (cc_le_trans h01 h1k_ge_1))
+        (_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (le_of_lt hlt) (_root_.AxiomaticCircuits.m178_rat_le_trans h01 h1k_ge_1))
         (mul_lt_mul_of_pos_left hlt ha_pos)
-    rw [← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg _)] at hm2
+    rw [← ratAbs_mul, ratAbs_of_nonneg (_root_.AxiomaticCircuits.shared_546_ct_mul_self_nonneg _)] at hm2
     exact absurd hsq_n (cc_not_le_of_gt (ord_lt_of_le_of_lt hm1 hm2)))
 
 private theorem cc_half_add_half_sq (z : CauchyReal) :
@@ -5611,8 +5490,8 @@ private theorem cc_half_add_half_sq (z : CauchyReal) :
   rw [← add_mul]
   have h2 : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
     have hh := invSucc_add_invSucc_eq 0
-    rwa [invSucc_eq_inv 1, invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at hh
-  rw [h2, one_mul, ← ratAbs_mul, ratAbs_of_nonneg (cc_mul_self_nonneg q), sub_self, ratAbs_zero]
+    rwa [invSucc_eq_inv 1, invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at hh
+  rw [h2, one_mul, ← ratAbs_mul, ratAbs_of_nonneg (_root_.AxiomaticCircuits.shared_546_ct_mul_self_nonneg q), sub_self, ratAbs_zero]
   exact invSucc_nonneg j
 
 /-- **Uniform Derivative `(realSin)' = realCos`** on `[a, b]` with linear modulus `ω(k) = k`,
@@ -5627,9 +5506,9 @@ theorem hasUniformDeriv_sin (a b : CauchyReal) :
     realLe_trans hxy (by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       have h1 := invSucc_le_invSucc (Nat.zero_le k)
-      rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
-      have hp := cc_add_le_add_left (invSucc_nonneg j) 1
-      rw [add_zero] at hp; exact cc_le_trans h1 hp)
+      rw [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h1
+      have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) 1
+      rw [add_zero] at hp; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 hp)
   have hhc_eq : hc ≈ᵣ h := ccClampUnit_eq_of_abs_le_one hh_le_1
   have hsin_rem : realAbs (realSub (realSin h) h) ≤ᵣ
       realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
@@ -5701,9 +5580,9 @@ theorem hasUniformDeriv_cos (a b : CauchyReal) :
     realLe_trans hxy (by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       have h1 := invSucc_le_invSucc (Nat.zero_le k)
-      rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one] at h1
-      have hp := cc_add_le_add_left (invSucc_nonneg j) 1
-      rw [add_zero] at hp; exact cc_le_trans h1 hp)
+      rw [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h1
+      have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) 1
+      rw [add_zero] at hp; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 hp)
   have hhc_eq : hc ≈ᵣ h := ccClampUnit_eq_of_abs_le_one hh_le_1
   have hsin_rem : realAbs (realSub (realSin h) h) ≤ᵣ
       realMul (realOfRat (inv (ratNatCast 2))) (realMul h h) :=
@@ -5840,24 +5719,24 @@ private theorem cc_abs_on_interval {a b t : CauchyReal}
         intro j; refine ⟨0, fun _ _ => ?_⟩
         change ratNatCast (realBound a) ≤ ratNatCast (realBound a + realBound b) + invSucc j
         rw [ratNatCast_add]
-        have h1 := cc_add_le_add_left (ratNatCast_nonneg (realBound b))
+        have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (ratNatCast_nonneg (realBound b))
           (ratNatCast (realBound a))
         rw [add_zero] at h1
-        have h2 := cc_add_le_add_left (invSucc_nonneg j)
+        have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j)
           (ratNatCast (realBound a) + ratNatCast (realBound b))
-        rw [add_zero] at h2; exact cc_le_trans h1 h2)
+        rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2)
     exact realLe_trans hle (realLe_trans ha hat)
   have hhi : t ≤ᵣ realOfNat (realBound a + realBound b) := by
     have hle : realOfNat (realBound b) ≤ᵣ realOfNat (realBound a + realBound b) := by
       intro j; refine ⟨0, fun _ _ => ?_⟩
       change ratNatCast (realBound b) ≤ ratNatCast (realBound a + realBound b) + invSucc j
       rw [ratNatCast_add, add_comm (ratNatCast (realBound a))]
-      have h1 := cc_add_le_add_left (ratNatCast_nonneg (realBound a))
+      have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (ratNatCast_nonneg (realBound a))
         (ratNatCast (realBound b))
       rw [add_zero] at h1
-      have h2 := cc_add_le_add_left (invSucc_nonneg j)
+      have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j)
         (ratNatCast (realBound b) + ratNatCast (realBound a))
-      rw [add_zero] at h2; exact cc_le_trans h1 h2
+      rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
     exact realLe_trans htb (realLe_trans hb hle)
   intro k
   obtain ⟨N1, hN1⟩ := hlo k
@@ -5869,7 +5748,7 @@ private theorem cc_abs_on_interval {a b t : CauchyReal}
     change -(ratNatCast (realBound a + realBound b)) ≤ t.seq n + invSucc k at s1
     have hsub := cc_add_le_add_right s1 (-(invSucc k))
     rw [add_assoc (t.seq n), add_neg_cancel, add_zero] at hsub
-    rwa [cc_neg_add_rev]
+    rwa [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
   exact ratAbs_le_iff.mpr ⟨s1', s2⟩
 
 private theorem cc_realOfNat_mul (a b : Nat) :
@@ -5878,10 +5757,10 @@ private theorem cc_realOfNat_mul (a b : Nat) :
   change ratAbs ((ratNatCast a * ratNatCast b) - ratNatCast (a * b)) ≤ invSucc j
   rw [← ratNatCast_mul, sub_self, ratAbs_zero]; exact invSucc_nonneg j
 
-private theorem cc_one_eq_realOfNat_one : realOne ≈ᵣ realOfNat 1 := by
+theorem shared_18_cc_one_eq_realOfNat_one : realOne ≈ᵣ realOfNat 1 := by
   intro j; refine ⟨0, fun _ _ => ?_⟩
   change ratAbs (1 - ratNatCast 1) ≤ invSucc j
-  rw [cc_ratNatCast_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j
+  rw [_root_.AxiomaticCircuits.ratNatCast_one, sub_self, ratAbs_zero]; exact invSucc_nonneg j
 
 /-- **Harmonic Oscillator Theorem 1 (Closed-Form Constructive Solution & IVP Satisfaction)**:
     For any `(x₀, v₀)` at `t₀` and `hω : RealPos ω`, `(harmonicDisp, harmonicVel, harmonicAcc)`
@@ -5905,7 +5784,7 @@ theorem harmonicOscillator_closedForm_solves_ode
     intro t hat htb
     have ht_bd := cc_abs_on_interval hat htb
     have hsub_bd : realAbs (realSub t t₀) ≤ᵣ realOfNat Bt :=
-      cc_abs_sub_bound ht_bd (realAbs_le_realBound t₀)
+      _root_.AxiomaticCircuits.shared_947_cc_abs_sub_bound ht_bd (realAbs_le_realBound t₀)
     have hprod_bd : realAbs (harmonicPhase ω t₀ t) ≤ᵣ realOfNat (Bw * Bt) :=
       realLe_congr (realEquiv_symm (realAbs_mul ω (realSub t t₀))) (cc_realOfNat_mul Bw Bt)
         (cc_realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
@@ -5914,13 +5793,13 @@ theorem harmonicOscillator_closedForm_solves_ode
       intro j; refine ⟨0, fun _ _ => ?_⟩
       change ratNatCast (Bw * Bt) ≤ ratNatCast Bp + invSucc j
       rw [ratNatCast_add]
-      have h1 := cc_add_le_add_left
+      have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left
         (ratNatCast_nonneg (realBound (realMul ω (realSub realOne realZero))))
         (ratNatCast (Bw * Bt))
       rw [add_zero] at h1
-      have h2 := cc_add_le_add_left (invSucc_nonneg j)
+      have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j)
         (ratNatCast (Bw * Bt) + ratNatCast (realBound (realMul ω (realSub realOne realZero))))
-      rw [add_zero] at h2; exact cc_le_trans h1 h2
+      rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
     exact cc_abs_le_imp_bounds (realLe_trans hprod_bd hle_Bp)
   have hd_p_bound : ∀ t, a ≤ᵣ t → t ≤ᵣ b →
       realAbs (realMul ω (realSub realOne realZero)) ≤ᵣ realOfNat Bp := by
@@ -5929,12 +5808,12 @@ theorem harmonicOscillator_closedForm_solves_ode
     intro j; refine ⟨0, fun _ _ => ?_⟩
     change ratNatCast (realBound (realMul ω (realSub realOne realZero))) ≤ ratNatCast Bp + invSucc j
     rw [ratNatCast_add, add_comm (ratNatCast (Bw * Bt))]
-    have h1 := cc_add_le_add_left (ratNatCast_nonneg (Bw * Bt))
+    have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (ratNatCast_nonneg (Bw * Bt))
       (ratNatCast (realBound (realMul ω (realSub realOne realZero))))
     rw [add_zero] at h1
-    have h2 := cc_add_le_add_left (invSucc_nonneg j)
+    have h2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j)
       (ratNatCast (realBound (realMul ω (realSub realOne realZero))) + ratNatCast (Bw * Bt))
-    rw [add_zero] at h2; exact cc_le_trans h1 h2
+    rw [add_zero] at h2; exact _root_.AxiomaticCircuits.m178_rat_le_trans h1 h2
   let pLo := realNeg (realOfNat Bp)
   let pHi := realOfNat Bp
   have hd_phase :=
@@ -5942,9 +5821,9 @@ theorem harmonicOscillator_closedForm_solves_ode
       (hasUniformDeriv_sub (hasUniformDeriv_id a b) (hasUniformDeriv_const t₀ a b))
   have hsin_le_nat1 : ∀ u : CauchyReal, realAbs (realNeg (realSin u)) ≤ᵣ realOfNat 1 :=
     fun u => cc_abs_neg_le_of_abs_le
-      (realLe_congr (realEquiv_refl _) cc_one_eq_realOfNat_one (realSin_abs_le_one u))
+      (realLe_congr (realEquiv_refl _) _root_.AxiomaticCircuits.shared_18_cc_one_eq_realOfNat_one (realSin_abs_le_one u))
   have hcos_le_nat1 : ∀ u : CauchyReal, realAbs (realCos u) ≤ᵣ realOfNat 1 :=
-    fun u => realLe_congr (realEquiv_refl _) cc_one_eq_realOfNat_one (realCos_abs_le_one u)
+    fun u => realLe_congr (realEquiv_refl _) _root_.AxiomaticCircuits.shared_18_cc_one_eq_realOfNat_one (realCos_abs_le_one u)
   have hd_cos_p :=
     hasUniformDeriv_comp (Nat.succ_pos 0)
       (hasUniformDeriv_cos pLo pHi) hd_phase hmaps_p
@@ -5973,7 +5852,7 @@ theorem harmonicOscillator_closedForm_solves_ode
         realNeg (realMul (realMul ω x₀) (realSin (harmonicPhase ω t₀ t))) :=
       realEquiv_trans
         (realMul_congr (realEquiv_refl x₀) (realMul_congr (realEquiv_refl _) hw1))
-        (cc_realEquiv_of_seq_eq fun n => by
+        (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           let sn := (realSin (harmonicPhase ω t₀ t)).seq n
           change x₀.seq n * ((-sn) * ω.seq n) = -((ω.seq n * x₀.seq n) * sn)
           rw [neg_mul, mul_neg, mul_comm sn (ω.seq n), ← mul_assoc, mul_comm (x₀.seq n) (ω.seq n)])
@@ -5985,7 +5864,7 @@ theorem harmonicOscillator_closedForm_solves_ode
                    (realMul (realCos (harmonicPhase ω t₀ t)) ω) ≈ᵣ
           realMul (realMul v₀ (realCos (harmonicPhase ω t₀ t)))
                   (realMul ω (realInvPos ω hω)) :=
-        realEquiv_trans (cc_realMul_swap4 v₀ (realInvPos ω hω) (realCos (harmonicPhase ω t₀ t)) ω)
+        realEquiv_trans (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 v₀ (realInvPos ω hω) (realCos (harmonicPhase ω t₀ t)) ω)
           (realMul_congr (realEquiv_refl _) (realMul_comm (realInvPos ω hω) ω))
       exact realEquiv_trans
         (realMul_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl _) hw1))
@@ -6018,7 +5897,7 @@ theorem harmonicOscillator_closedForm_solves_ode
           (realMul (realMul v₀ (realInvPos ω hω)) (realSin (harmonicPhase ω t₀ t))) ≈ᵣ
           realMul (realMul v₀ (realMul (realSin (harmonicPhase ω t₀ t)) ω))
                   (realMul ω (realInvPos ω hω)) :=
-        cc_realEquiv_of_seq_eq fun n => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           let wn := ω.seq n; let vn := v₀.seq n; let iwn := (realInvPos ω hω).seq n
           let sn := (realSin (harmonicPhase ω t₀ t)).seq n
           change (wn * wn) * ((vn * iwn) * sn) = (vn * (sn * wn)) * (wn * iwn)
@@ -6045,10 +5924,10 @@ theorem harmonicOscillator_closedForm_solves_ode
           (realMul_congr (realEquiv_refl _) (realMul_congr (realEquiv_refl _) hw1))
           (realEquiv_trans
             (realMul_congr (realEquiv_refl _) (realMul_comm (realCos (harmonicPhase ω t₀ t)) ω))
-            (cc_realMul_swap4 ω x₀ ω (realCos (harmonicPhase ω t₀ t))))))
+            (_root_.AxiomaticCircuits.shared_641_ce_realMul_rearr4 ω x₀ ω (realCos (harmonicPhase ω t₀ t))))))
         (realEquiv_trans
           (realMul_congr (realEquiv_refl v₀) (realMul_congr (realEquiv_refl _) hw1))
-          (cc_realEquiv_of_seq_eq fun n => by
+          (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
             let sn := (realSin (harmonicPhase ω t₀ t)).seq n
             change v₀.seq n * ((-sn) * ω.seq n) = -(v₀.seq n * (sn * ω.seq n))
             rw [neg_mul, mul_neg]))
@@ -6058,12 +5937,12 @@ theorem harmonicOscillator_closedForm_solves_ode
           (realNeg (realMul (realMul ω ω)
             (realMul (realMul v₀ (realInvPos ω hω)) (realSin (harmonicPhase ω t₀ t))))) ≈ᵣ
         harmonicAcc x₀ v₀ ω hω t₀ t :=
-      cc_realEquiv_of_seq_eq fun n => by
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
         let w2 := ω.seq n * ω.seq n
         let t1 := x₀.seq n * (realCos (harmonicPhase ω t₀ t)).seq n
         let t2 := (v₀.seq n * (realInvPos ω hω).seq n) * (realSin (harmonicPhase ω t₀ t)).seq n
         change -(w2 * t1) + -(w2 * t2) = -(w2 * (t1 + t2))
-        rw [mul_add, cc_neg_add_rev]
+        rw [mul_add, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
     exact realEquiv_trans hlhs
       (realEquiv_trans (realAdd_congr (realEquiv_refl _) (realNeg_congr (realEquiv_symm hsin_term))) hrhs)
   have hd_vel : HasUniformDeriv (harmonicVel x₀ v₀ ω t₀) (harmonicAcc x₀ v₀ ω hω t₀) a b _ :=
@@ -6090,7 +5969,7 @@ theorem harmonicOscillator_closedForm_solves_ode
         (realLe_congr (realEquiv_refl _) (realMul_one _)
           (cc_realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
             (realAbs_le_realBound _) (realSin_abs_le_one _)))
-    exact realLe_congr (realEquiv_refl _) (cc_realOfNat_add _ _)
+    exact realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add _ _)
       (realLe_trans (realAbs_add_le _ _) (realAdd_le_add hc1 hs1))
   have hbv : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (harmonicVel x₀ v₀ ω t₀ t) ≤ᵣ realOfNat Bv := by
     intro t _ _
@@ -6106,7 +5985,7 @@ theorem harmonicOscillator_closedForm_solves_ode
         (realLe_congr (realEquiv_refl _) (realMul_one _)
           (cc_realMul_le_mul_of_nonneg (realAbs_nonneg _) (realAbs_nonneg _)
             (realAbs_le_realBound v₀) (realCos_abs_le_one _)))
-    exact realLe_congr (realEquiv_refl _) (cc_realOfNat_add _ _)
+    exact realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add _ _)
       (realLe_trans (realAbs_add_le _ _) (realAdd_le_add hs1 hc1))
   have hbacc : ∀ t, a ≤ᵣ t → t ≤ᵣ b → realAbs (harmonicAcc x₀ v₀ ω hω t₀ t) ≤ᵣ realOfNat Mv := by
     intro t hat htb
@@ -6215,11 +6094,11 @@ theorem harmonicOscillator_sub
             rw [heq, sub_self, ratAbs_zero]
             exact invSucc_nonneg j⟩)
       bound_x := fun t hat htb =>
-        cc_abs_sub_bound (h₁.bound_x t hat htb) (h₂.bound_x t hat htb)
+        _root_.AxiomaticCircuits.shared_947_cc_abs_sub_bound (h₁.bound_x t hat htb) (h₂.bound_x t hat htb)
       bound_v := fun t hat htb =>
-        cc_abs_sub_bound (h₁.bound_v t hat htb) (h₂.bound_v t hat htb)
+        _root_.AxiomaticCircuits.shared_947_cc_abs_sub_bound (h₁.bound_v t hat htb) (h₂.bound_v t hat htb)
       bound_acc := fun t hat htb =>
-        cc_abs_sub_bound (h₁.bound_acc t hat htb) (h₂.bound_acc t hat htb) }⟩
+        _root_.AxiomaticCircuits.shared_947_cc_abs_sub_bound (h₁.bound_acc t hat htb) (h₂.bound_acc t hat htb) }⟩
 
 /-- Zero-initial-state vanishing lemma via `harmonicOscillator_energy_conservation` + `realSq_nonneg`. -/
 theorem harmonicOscillator_zero_of_zero_init
@@ -6246,7 +6125,7 @@ theorem harmonicOscillator_zero_of_zero_init
     realMul_nonneg (realSq_nonneg ω) (realSq_nonneg (x t))
   have hv2_zero := cc_add_nonneg_eq_zero_left hv_nn hx_nn hEt_zero
   have hx2_zero := cc_add_nonneg_eq_zero_right hv_nn hx_nn hEt_zero
-  exact ⟨cc_pos_sq_mul_eq_zero_imp_zero hω hx2_zero, cc_sq_eq_zero_imp_zero hv2_zero⟩
+  exact ⟨cc_pos_sq_mul_eq_zero_imp_zero hω hx2_zero, _root_.AxiomaticCircuits.realSq_eq_zero_imp hv2_zero⟩
 
 /-- **Harmonic Oscillator Theorem 3 (Constructive IVP Uniqueness without Grönwall's Inequality)**:
     Any two solutions `(x₁, v₁)` and `(x₂, v₂)` of `x'' + ω² x ≈ᵣ 0` (`hω : RealPos ω`) on `[a, b]`
@@ -6261,10 +6140,10 @@ theorem harmonicOscillator_ivp_unique
     {t : CauchyReal} (hat : a ≤ᵣ t) (htb : t ≤ᵣ b) :
     x₁ t ≈ᵣ x₂ t ∧ v₁ t ≈ᵣ v₂ t := by
   obtain ⟨_, _, h_diff⟩ := harmonicOscillator_sub h₁ h₂
-  have hdx0 : realSub (x₁ a) (x₂ a) ≈ᵣ realZero := cc_sub_eq_zero_of_equiv hx_init
-  have hdv0 : realSub (v₁ a) (v₂ a) ≈ᵣ realZero := cc_sub_eq_zero_of_equiv hv_init
+  have hdx0 : realSub (x₁ a) (x₂ a) ≈ᵣ realZero := _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv hx_init
+  have hdv0 : realSub (v₁ a) (v₂ a) ≈ᵣ realZero := _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv hv_init
   obtain ⟨hxt0, hvt0⟩ := harmonicOscillator_zero_of_zero_init hω h_diff hdx0 hdv0 hat htb
-  exact ⟨cc_sub_zero_imp_equiv hxt0, cc_sub_zero_imp_equiv hvt0⟩
+  exact ⟨_root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv hxt0, _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv hvt0⟩
 
 /-- **Harmonic Oscillator Theorem 4 (Every Solution Equals the Closed-Form Sinusoid)**:
     Every trajectory `(x, v, acc)` solving `IsHarmonicOscillatorOn` on `[a, b]` (`hω : RealPos ω`)
@@ -6282,22 +6161,7 @@ theorem harmonicOscillator_eq_closedForm
   exact harmonicOscillator_ivp_unique hω hODE hClosed
     (realEquiv_symm hx_init_c) (realEquiv_symm hv_init_c) hat htb
 
-/-! ## Track 3 Bridges & Fast Paths -/
-
-/-- Exact equality bridging `ConstructiveTrig.factNat` with `ConstructiveAnalysisExp.natFact`. -/
-theorem factNat_eq_natFact : ∀ n : Nat, factNat n = natFact n
-  | 0 => rfl
-  | n + 1 => by
-    change (n + 1) * factNat n = (n + 1) * natFact n
-    rw [factNat_eq_natFact n]
-
-/-- Exact equality bridging `ConstructiveTrig.chooseN` with `ConstructiveAnalysisExp.natChoose`. -/
-theorem chooseN_eq_natChoose : ∀ (n k : Nat), chooseN n k = natChoose n k
-  | _, 0 => by cases ‹Nat› <;> rfl
-  | 0, _ + 1 => rfl
-  | n + 1, k + 1 => by
-    change chooseN n k + chooseN n (k + 1) = natChoose n k + natChoose n (k + 1)
-    rw [chooseN_eq_natChoose n k, chooseN_eq_natChoose n (k + 1)]
+/-! ## Track 3 Fast Paths -/
 
 /-- Single-integral fast path for `realLnPos` on `(0, 1]`: evaluates `-realLn (1/x)` with a
     single Riemann integral rather than two. -/
@@ -6335,27 +6199,25 @@ private theorem cc_le_of_forall_add_invSucc {a b : CauchyReal}
 private theorem cc_four_diff_ident (A B C D : FieldLeanRat) :
     A - B = (C - D) + ((A - C) + (D - B)) := by
   rw [add_comm (A - C) (D - B), ← add_assoc (C - D) (D - B) (A - C),
-      cc_sub_cancel_add C D B, add_comm (C - B) (A - C), cc_sub_cancel_add A C B]
+      _root_.AxiomaticCircuits.shared_503_ct_telescope C D B, add_comm (C - B) (A - C), _root_.AxiomaticCircuits.shared_503_ct_telescope A C B]
 
 private theorem cc_realSub_le_sub_left (c : CauchyReal) {a b : CauchyReal} (hab : a ≤ᵣ b) :
     realSub c b ≤ᵣ realSub c a :=
   realLe_congr (realSub_eq_add_neg c b) (realSub_eq_add_neg c a)
     (realAdd_le_add (realLe_refl c) (realLe_neg_iff.mp hab))
 
-private theorem cc_neg_sub_rat (a b : FieldLeanRat) : -(a - b) = b - a := by
-  rw [sub_eq_add_neg a b, cc_neg_add_rev, neg_neg, add_comm, ← sub_eq_add_neg]
 
 /-- Any `UniformlyContinuousOn` function on `[a, b]` is automatically Setoid-extensional on `[a, b]`. -/
 theorem uniformlyContinuousOn_eval_congr {f : CauchyReal → CauchyReal} {a b : CauchyReal}
     {ω : Nat → Nat} (hf : UniformlyContinuousOn f a b ω)
     {x y : CauchyReal} (hax : a ≤ᵣ x) (hxb : x ≤ᵣ b) (hay : a ≤ᵣ y) (hyb : y ≤ᵣ b)
     (hxy : x ≈ᵣ y) : f x ≈ᵣ f y := by
-  apply cc_sub_zero_imp_equiv
+  apply _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
   apply realEquiv_of_realAbs_le_zero
   apply cc_le_of_forall_add_invSucc
   intro k
   have hsub0 : realAbs (realSub x y) ≈ᵣ realZero :=
-    realEquiv_trans (realAbs_congr (cc_sub_eq_zero_of_equiv hxy)) realAbs_zero
+    realEquiv_trans (realAbs_congr (_root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv hxy)) realAbs_zero
   have hmod : realAbs (realSub x y) ≤ᵣ realOfRat (invSucc (ω k)) :=
     realLe_trans (realLe_of_equiv hsub0) (realOfRat_invSucc_nonneg (ω k))
   have hk := hf k y x hay hyb hax hxb hmod
@@ -6422,12 +6284,12 @@ theorem uniformlyContinuousOn_bounded {f : CauchyReal → CauchyReal} {a b : Cau
   have hdiff_bd : realAbs (realSub (f x) (f a)) ≤ᵣ realOfNat (N + 1) :=
     realLe_congr (realAbs_congr htele) (realMul_one (realOfNat (N + 1))) hsum_le
   have hfx_decomp : f x ≈ᵣ realAdd (f a) (realSub (f x) (f a)) :=
-    cc_realEquiv_of_seq_eq fun n => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       change (f x).seq n = (f a).seq n + ((f x).seq n - (f a).seq n)
       rw [add_comm ((f a).seq n), sub_add_cancel]
   have htri : realAbs (f x) ≤ᵣ realAdd (realAbs (f a)) (realAbs (realSub (f x) (f a))) :=
     realLe_trans (realLe_of_equiv (realAbs_congr hfx_decomp)) (realAbs_add_le _ _)
-  exact realLe_congr (realEquiv_refl _) (cc_realOfNat_add (realBound (f a)) (N + 1))
+  exact realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.shared_500_cc_realOfNat_add (realBound (f a)) (N + 1))
     (realLe_trans htri (realAdd_le_add (realAbs_le_realBound (f a)) hdiff_bd))
 
 theorem uniformlyContinuousOn_add {f g : CauchyReal → CauchyReal} {a b : CauchyReal}
@@ -6442,10 +6304,10 @@ theorem uniformlyContinuousOn_add {f g : CauchyReal → CauchyReal} {a b : Cauch
     (realLe_trans hxy (realOfRat_invSucc_le (le_natMax_right _ _)))
   have hre : realSub (realAdd (f y) (g y)) (realAdd (f x) (g x)) ≈ᵣ
       realAdd (realSub (f y) (f x)) (realSub (g y) (g x)) :=
-    cc_realEquiv_of_seq_eq fun n => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       change ((f y).seq n + (g y).seq n) - ((f x).seq n + (g x).seq n) =
              ((f y).seq n - (f x).seq n) + ((g y).seq n - (g x).seq n)
-      rw [sub_eq_add_neg ((f y).seq n + (g y).seq n), cc_neg_add_rev,
+      rw [sub_eq_add_neg ((f y).seq n + (g y).seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev,
           add_add_add_comm, ← sub_eq_add_neg, ← sub_eq_add_neg]
   exact realLe_congr (realEquiv_refl _) (realOfRat_invSucc_half_add k)
     (realLe_trans (realLe_of_equiv (realAbs_congr hre))
@@ -6456,9 +6318,9 @@ theorem uniformlyContinuousOn_neg {f : CauchyReal → CauchyReal} {a b : CauchyR
     UniformlyContinuousOn (fun x => realNeg (f x)) a b ωf := by
   intro k x y hax hxb hay hyb hxy
   have hre : realSub (realNeg (f y)) (realNeg (f x)) ≈ᵣ realNeg (realSub (f y) (f x)) :=
-    cc_realEquiv_of_seq_eq fun n => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       change -(f y).seq n - -(f x).seq n = -((f y).seq n - (f x).seq n)
-      rw [sub_eq_add_neg (-(f y).seq n), sub_eq_add_neg ((f y).seq n), cc_neg_add_rev]
+      rw [sub_eq_add_neg (-(f y).seq n), sub_eq_add_neg ((f y).seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
   exact realLe_congr
     (realEquiv_symm (realEquiv_trans (realAbs_congr hre) (realAbs_neg _)))
     (realEquiv_refl _)
@@ -6496,13 +6358,13 @@ theorem constructiveIntegral_add {f g : CauchyReal → CauchyReal} {a b : Cauchy
         (realSub (riemannSum g a b N) (constructiveIntegral g a b hab hg)) :=
     realEquiv_trans
       (realSub_congr (riemannSum_add f g a b N) (realEquiv_refl _))
-      (cc_realEquiv_of_seq_eq fun n => by
+      (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
         let rf := (riemannSum f a b N).seq n
         let rg := (riemannSum g a b N).seq n
         let If := (constructiveIntegral f a b hab hf).seq n
         let Ig := (constructiveIntegral g a b hab hg).seq n
         change (rf + rg) - (If + Ig) = (rf - If) + (rg - Ig)
-        rw [sub_eq_add_neg (rf + rg), cc_neg_add_rev, add_add_add_comm,
+        rw [sub_eq_add_neg (rf + rg), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, add_add_add_comm,
             ← sub_eq_add_neg, ← sub_eq_add_neg])
   exact realLe_congr (realEquiv_refl _) (realOfRat_invSucc_half_add k)
     (realLe_trans (realLe_of_equiv (realAbs_congr hsplit))
@@ -6545,8 +6407,8 @@ theorem constructiveIntegral_abs_le {f : CauchyReal → CauchyReal} {a b M : Cau
       (constructiveIntegral_mono hab hf (const_uniformlyContinuousOn M a b)
         (fun x hax hxb => realLe_trans
           (by intro k; refine ⟨0, fun n _ => ?_⟩
-              exact cc_le_trans (le_ratAbs_self ((f x).seq n)) (by
-                have hp := cc_add_le_add_left (invSucc_nonneg k) (ratAbs ((f x).seq n))
+              exact _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self ((f x).seq n)) (by
+                have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratAbs ((f x).seq n))
                 rwa [add_zero] at hp))
           (hM x hax hxb)))
   have hneg_upper : realNeg (constructiveIntegral f a b hab hf) ≤ᵣ realMul M (realSub b a) := by
@@ -6569,9 +6431,9 @@ theorem constructiveIntegral_abs_le {f : CauchyReal → CauchyReal} {a b M : Cau
       (const_uniformlyContinuousOn M a b)
       (fun x hax hxb => realLe_trans
         (by intro k; refine ⟨0, fun n _ => ?_⟩
-            exact cc_le_trans (le_ratAbs_self (-(f x).seq n)) (by
+            exact _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self (-(f x).seq n)) (by
               rw [ratAbs_neg]
-              have hp := cc_add_le_add_left (invSucc_nonneg k) (ratAbs ((f x).seq n))
+              have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratAbs ((f x).seq n))
               rwa [add_zero] at hp))
         (hM x hax hxb))
     exact realLe_congr (realEquiv_symm hneg_int) (constructiveIntegral_const M a b hab) hmono
@@ -6635,7 +6497,7 @@ private theorem cc_gridPoint_endpoint_diff_le (u₁ v₁ u₂ v₂ : CauchyReal)
   have hinv_nn : (0 : FieldLeanRat) ≤ invSucc N := invSucc_nonneg N
   have hqi_nn : (0 : FieldLeanRat) ≤ qi := ratNatCast_nonneg i
   have hqrem_nn : (0 : FieldLeanRat) ≤ qrem := ratNatCast_nonneg (N + 1 - i)
-  have hsum_nat : (N + 1 - i) + i = N + 1 := cc_nat_sub_add_cancel hi
+  have hsum_nat : (N + 1 - i) + i = N + 1 := _root_.AxiomaticCircuits.nat_sub_add_cancel hi
   have hpart_unity : qrem * invSucc N + qi * invSucc N = 1 := by
     rw [← add_mul, ← ratNatCast_add, hsum_nat, invSucc_eq_inv]
     exact mul_inv_cancel (ne_of_gt hN1_pos)
@@ -6650,20 +6512,20 @@ private theorem cc_gridPoint_endpoint_diff_le (u₁ v₁ u₂ v₂ : CauchyReal)
             (u₂.seq n + qi * ((v₂.seq n - u₂.seq n) * invSucc N))
         _ = (u₁.seq n - u₂.seq n) +
             (qi * ((v₁.seq n - u₁.seq n) * invSucc N) - qi * ((v₂.seq n - u₂.seq n) * invSucc N)) := by
-            rw [sub_eq_add_neg (u₁.seq n + _), cc_neg_add_rev, add_add_add_comm,
+            rw [sub_eq_add_neg (u₁.seq n + _), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, add_add_add_comm,
                 ← sub_eq_add_neg, ← sub_eq_add_neg]
         _ = du + qi * (((v₁.seq n - u₁.seq n) - (v₂.seq n - u₂.seq n)) * invSucc N) := by
             rw [← cc_mul_sub_expand qi, ← cc_sub_mul_expand]
         _ = du + (qi * invSucc N) * (dv - du) := by
             have hdv_du : (v₁.seq n - u₁.seq n) - (v₂.seq n - u₂.seq n) = dv - du := by
               rw [sub_eq_add_neg (v₁.seq n - u₁.seq n), sub_eq_add_neg (v₁.seq n),
-                  sub_eq_add_neg (v₂.seq n), cc_neg_add_rev, neg_neg,
+                  sub_eq_add_neg (v₂.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
                   add_add_add_comm (v₁.seq n) (-(u₁.seq n)) (-(v₂.seq n)) (u₂.seq n),
                   ← sub_eq_add_neg (v₁.seq n), add_comm (-(u₁.seq n)) (u₂.seq n),
                   ← sub_eq_add_neg (u₂.seq n), sub_eq_add_neg dv du]
               have hneg_du : u₂.seq n - u₁.seq n = -du := by
                 change u₂.seq n - u₁.seq n = -(u₁.seq n - u₂.seq n)
-                rw [sub_eq_add_neg (u₁.seq n) (u₂.seq n), cc_neg_add_rev, neg_neg,
+                rw [sub_eq_add_neg (u₁.seq n) (u₂.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
                     add_comm, ← sub_eq_add_neg]
               rw [hneg_du]
             rw [hdv_du, mul_comm (dv - du) (invSucc N), ← mul_assoc]
@@ -6683,10 +6545,10 @@ private theorem cc_gridPoint_endpoint_diff_le (u₁ v₁ u₂ v₂ : CauchyReal)
     (u₂.seq n + qi * ((v₂.seq n - u₂.seq n) * invSucc N)))) ≤
     (ratAbs du + ratAbs dv) + invSucc k
   rw [hident]
-  have hw1_nn : (0 : FieldLeanRat) ≤ qrem * invSucc N := cc_mul_nonneg hqrem_nn hinv_nn
-  have hw2_nn : (0 : FieldLeanRat) ≤ qi * invSucc N := cc_mul_nonneg hqi_nn hinv_nn
+  have hw1_nn : (0 : FieldLeanRat) ≤ qrem * invSucc N := _root_.AxiomaticCircuits.m178_rat_mul_nonneg hqrem_nn hinv_nn
+  have hw2_nn : (0 : FieldLeanRat) ≤ qi * invSucc N := _root_.AxiomaticCircuits.m178_rat_mul_nonneg hqi_nn hinv_nn
   have hw1_le1 : qrem * invSucc N ≤ 1 := by
-    have hp := cc_add_le_add_left hw2_nn (qrem * invSucc N)
+    have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hw2_nn (qrem * invSucc N)
     rw [add_zero, hpart_unity] at hp; exact hp
   have hw2_le1 : qi * invSucc N ≤ 1 := by
     have hp := cc_add_le_add_right hw1_nn (qi * invSucc N)
@@ -6695,15 +6557,15 @@ private theorem cc_gridPoint_endpoint_diff_le (u₁ v₁ u₂ v₂ : CauchyReal)
   rw [ratAbs_mul (qrem * invSucc N) du, ratAbs_mul (qi * invSucc N) dv,
       ratAbs_of_nonneg hw1_nn, ratAbs_of_nonneg hw2_nn] at htri
   have hb1 : (qrem * invSucc N) * ratAbs du ≤ ratAbs du := by
-    have hm := cc_mul_le_mul_nonneg_right hw1_le1 (ratAbs_nonneg du)
+    have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right hw1_le1 (ratAbs_nonneg du)
     rwa [one_mul] at hm
   have hb2 : (qi * invSucc N) * ratAbs dv ≤ ratAbs dv := by
-    have hm := cc_mul_le_mul_nonneg_right hw2_le1 (ratAbs_nonneg dv)
+    have hm := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right hw2_le1 (ratAbs_nonneg dv)
     rwa [one_mul] at hm
-  have hsum := cc_le_trans htri (cc_add_le_add hb1 hb2)
-  have hpad := cc_add_le_add_left (invSucc_nonneg k) (ratAbs du + ratAbs dv)
+  have hsum := _root_.AxiomaticCircuits.m178_rat_le_trans htri (_root_.AxiomaticCircuits.m178_rat_add_le_add hb1 hb2)
+  have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg k) (ratAbs du + ratAbs dv)
   rw [add_zero] at hpad
-  exact cc_le_trans hsum hpad
+  exact _root_.AxiomaticCircuits.m178_rat_le_trans hsum hpad
 
 /-- **Lipschitz Endpoint Perturbation Bound for `constructiveIntegral`** on subintervals of `[a, c]`. -/
 theorem constructiveIntegral_endpoints_perturbation
@@ -6750,13 +6612,13 @@ theorem constructiveIntegral_endpoints_perturbation
         (realAdd_congr
           (realMul_congr (realEquiv_symm (realSum_sub _ _ (N + 1))) (realEquiv_refl _))
           (realEquiv_refl _))
-      exact cc_realEquiv_of_seq_eq fun n => by
+      exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
         let S1 := (realSum (fun i => f (gridPoint u₁ v₁ N i)) (N + 1)).seq n
         let S2 := (realSum (fun i => f (gridPoint u₂ v₂ N i)) (N + 1)).seq n
         let h1 := (stepSize u₁ v₁ N).seq n
         let h2 := (stepSize u₂ v₂ N).seq n
         change S1 * h1 - S2 * h2 = (S1 - S2) * h1 + S2 * (h1 - h2)
-        rw [cc_sub_mul_expand, cc_mul_sub_expand, cc_sub_cancel_add]
+        rw [cc_sub_mul_expand, cc_mul_sub_expand, _root_.AxiomaticCircuits.shared_503_ct_telescope]
     have hpt_diff : ∀ i, i < N + 1 →
         realAbs (realSub (f (gridPoint u₁ v₁ N i)) (f (gridPoint u₂ v₂ N i))) ≤ᵣ
           realOfRat (invSucc m) := by
@@ -6786,7 +6648,7 @@ theorem constructiveIntegral_endpoints_perturbation
         (realMul_le_mul_of_nonneg_right (stepSize_nonneg hu₁v₁ N) hs)
       have hcollapse : realMul (realMul (realOfNat (N + 1)) (realOfRat (invSucc m))) (stepSize u₁ v₁ N) ≈ᵣ
           realMul (realOfRat (invSucc m)) (realSub v₁ u₁) :=
-        cc_realEquiv_of_seq_eq fun n => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           change (ratNatCast (N + 1) * invSucc m) * ((v₁.seq n - u₁.seq n) * invSucc N) =
                  invSucc m * (v₁.seq n - u₁.seq n)
           calc (ratNatCast (N + 1) * invSucc m) * ((v₁.seq n - u₁.seq n) * invSucc N)
@@ -6827,12 +6689,12 @@ theorem constructiveIntegral_endpoints_perturbation
           have hre : (v₁.seq n - u₁.seq n) - (v₂.seq n - u₂.seq n) =
               (v₁.seq n - v₂.seq n) - (u₁.seq n - u₂.seq n) := by
             rw [sub_eq_add_neg (v₁.seq n - u₁.seq n), sub_eq_add_neg (v₁.seq n),
-                sub_eq_add_neg (v₂.seq n), cc_neg_add_rev, neg_neg,
+                sub_eq_add_neg (v₂.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
                 add_add_add_comm (v₁.seq n) (-(u₁.seq n)) (-(v₂.seq n)) (u₂.seq n),
                 ← sub_eq_add_neg (v₁.seq n), add_comm (-(u₁.seq n)) (u₂.seq n),
                 ← sub_eq_add_neg (u₂.seq n), sub_eq_add_neg (v₁.seq n - v₂.seq n)]
             have hneg_u : u₂.seq n - u₁.seq n = -(u₁.seq n - u₂.seq n) := by
-              rw [sub_eq_add_neg (u₁.seq n) (u₂.seq n), cc_neg_add_rev, neg_neg,
+              rw [sub_eq_add_neg (u₁.seq n) (u₂.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
                   add_comm, ← sub_eq_add_neg]
             rw [hneg_u]
           rw [hre]
@@ -6863,11 +6725,11 @@ theorem constructiveIntegral_endpoints_perturbation
           have ht := ratAbs_add_le (v₁.seq n - v₂.seq n) (-(u₁.seq n - u₂.seq n))
           rw [ratAbs_neg, add_comm (ratAbs (v₁.seq n - v₂.seq n)) (ratAbs (u₁.seq n - u₂.seq n))] at ht
           exact ht
-        have hm_uv := cc_mul_le_mul_nonneg_left htri_uv (ratNatCast_nonneg Bf)
-        have hpad := cc_add_le_add_left (invSucc_nonneg j)
+        have hm_uv := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left htri_uv (ratNatCast_nonneg Bf)
+        have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j)
           (ratNatCast Bf * (ratAbs (u₁.seq n - u₂.seq n) + ratAbs (v₁.seq n - v₂.seq n)))
         rw [add_zero] at hpad
-        exact cc_le_trans hm_uv hpad
+        exact _root_.AxiomaticCircuits.m178_rat_le_trans hm_uv hpad
       exact realLe_trans hm1 hcollapse
     exact realLe_trans
       (realLe_of_equiv (realAbs_congr hsplit))
@@ -6879,13 +6741,13 @@ theorem constructiveIntegral_endpoints_perturbation
         (realAdd
           (realNeg (realSub (riemannSum f u₁ v₁ N) (constructiveIntegral f u₁ v₁ hu₁v₁ hf₁)))
           (realSub (riemannSum f u₂ v₂ N) (constructiveIntegral f u₂ v₂ hu₂v₂ hf₂))) :=
-    cc_realEquiv_of_seq_eq fun n => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       let I1 := (constructiveIntegral f u₁ v₁ hu₁v₁ hf₁).seq n
       let I2 := (constructiveIntegral f u₂ v₂ hu₂v₂ hf₂).seq n
       let R1 := (riemannSum f u₁ v₁ N).seq n
       let R2 := (riemannSum f u₂ v₂ N).seq n
       change I1 - I2 = (R1 - R2) + (-(R1 - I1) + (R2 - I2))
-      rw [sub_eq_add_neg R1 I1, cc_neg_add_rev, neg_neg,
+      rw [sub_eq_add_neg R1 I1, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
           add_comm (-R1) I1, ← add_assoc (R1 - R2) (I1 + -R1),
           sub_eq_add_neg R1 R2, add_comm R1 (-R2), add_assoc (-R2) R1 (I1 + -R1),
           add_comm I1 (-R1), ← add_assoc R1 (-R1) I1, add_neg_cancel, zero_add,
@@ -6922,14 +6784,14 @@ private theorem cc_chasles_at_gridPoint
   intro p hap hpc
   let r₀ := N - (j₀ + 1)
   have hr_sum : (j₀ + 1) + (r₀ + 1) = N + 1 := by
-    have hsub : r₀ + (j₀ + 1) = N := cc_nat_sub_add_cancel hj
+    have hsub : r₀ + (j₀ + 1) = N := _root_.AxiomaticCircuits.nat_sub_add_cancel hj
     calc (j₀ + 1) + (r₀ + 1)
       _ = ((j₀ + 1) + r₀) + 1 := (Nat.add_assoc (j₀ + 1) r₀ 1).symm
       _ = (r₀ + (j₀ + 1)) + 1 := by rw [Nat.add_comm (j₀ + 1) r₀]
       _ = N + 1 := by rw [hsub]
   let hf_ap := uniformlyContinuousOn_subinterval (realLe_refl a) hpc hf
   let hf_pc := uniformlyContinuousOn_subinterval hap (realLe_refl c) hf
-  apply cc_sub_zero_imp_equiv
+  apply _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
   apply realEquiv_of_realAbs_le_zero
   apply cc_le_of_forall_add_invSucc
   intro k
@@ -6942,11 +6804,11 @@ private theorem cc_chasles_at_gridPoint
   let M_pc := (r₀ + 1) * (K + 1) - 1
   let M_ac := (N + 1) * (K + 1) - 1
   have hMap1 : M_ap + 1 = (j₀ + 1) * (K + 1) :=
-    cc_nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos j₀) (Nat.succ_pos K))
+    _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos j₀) (Nat.succ_pos K))
   have hMpc1 : M_pc + 1 = (r₀ + 1) * (K + 1) :=
-    cc_nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos r₀) (Nat.succ_pos K))
+    _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos r₀) (Nat.succ_pos K))
   have hMac1 : M_ac + 1 = (N + 1) * (K + 1) :=
-    cc_nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos N) (Nat.succ_pos K))
+    _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos (Nat.succ_pos N) (Nat.succ_pos K))
   have hK_le_Map : K ≤ M_ap := by
     have hm : 1 * (K + 1) ≤ (j₀ + 1) * (K + 1) := Nat.mul_le_mul_right (K + 1) (Nat.succ_pos j₀)
     rw [Nat.one_mul] at hm
@@ -6995,7 +6857,7 @@ private theorem cc_chasles_at_gridPoint
             mul_inv_cancel (ratNatCast_ne_zero N), one_mul]
       have h2 : c.seq n - (a.seq n + ratNatCast (j₀ + 1) * st) =
           (c.seq n - a.seq n) - ratNatCast (j₀ + 1) * st := by
-        rw [sub_eq_add_neg (c.seq n), cc_neg_add_rev, ← add_assoc, ← sub_eq_add_neg, ← sub_eq_add_neg]
+        rw [sub_eq_add_neg (c.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, ← add_assoc, ← sub_eq_add_neg, ← sub_eq_add_neg]
       calc c.seq n - (a.seq n + ratNatCast (j₀ + 1) * st)
         _ = (c.seq n - a.seq n) - ratNatCast (j₀ + 1) * st := h2
         _ = ratNatCast (N + 1) * st - ratNatCast (j₀ + 1) * st := by rw [h1]
@@ -7038,7 +6900,7 @@ private theorem cc_chasles_at_gridPoint
           (gridPoint_in_interval hac M_ac i (Nat.le_of_lt (Nat.lt_of_lt_of_le hi (by rw [hcnt]; exact Nat.le_add_right _ _)))).2
           (gridPoint_in_interval hap M_ap i (Nat.le_of_lt hi)).1
           (realLe_trans (gridPoint_in_interval hap M_ap i (Nat.le_of_lt hi)).2 hpc)
-          (cc_realEquiv_of_seq_eq fun n => by
+          (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
             change a.seq n + ratNatCast i * (stepSize a c M_ac).seq n =
                    a.seq n + ratNatCast i * (stepSize a p M_ap).seq n
             rw [hstep_ap n])
@@ -7051,7 +6913,7 @@ private theorem cc_chasles_at_gridPoint
           (gridPoint_in_interval hac M_ac ((M_ap + 1) + i) (by rw [hcnt]; exact Nat.add_le_add_left (Nat.le_of_lt hi) _)).2
           (realLe_trans hap (gridPoint_in_interval hpc M_pc i (Nat.le_of_lt hi)).1)
           (gridPoint_in_interval hpc M_pc i (Nat.le_of_lt hi)).2
-          (cc_realEquiv_of_seq_eq fun n => by
+          (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
             change a.seq n + ratNatCast ((M_ap + 1) + i) * (stepSize a c M_ac).seq n =
                    (a.seq n + ratNatCast (j₀ + 1) * ((c.seq n - a.seq n) * invSucc N)) +
                      ratNatCast i * (stepSize p c M_pc).seq n
@@ -7069,8 +6931,8 @@ private theorem cc_chasles_at_gridPoint
     refine realEquiv_trans (realMul_congr happ (realEquiv_refl _)) ?_
     refine realEquiv_trans (realRight_distrib _ _ _) ?_
     exact realAdd_congr
-      (realMul_congr hleft_congr (cc_realEquiv_of_seq_eq fun n => (hstep_ap n).symm))
-      (realMul_congr hright_congr (cc_realEquiv_of_seq_eq fun n => (hstep_pc n).symm))
+      (realMul_congr hleft_congr (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => (hstep_ap n).symm))
+      (realMul_congr hright_congr (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => (hstep_pc n).symm))
   have h3err :
       realSub
         (realAdd (constructiveIntegral f a p hap hf_ap) (constructiveIntegral f p c hpc hf_pc))
@@ -7081,16 +6943,16 @@ private theorem cc_chasles_at_gridPoint
           (realNeg (realSub (riemannSum f p c M_pc) (constructiveIntegral f p c hpc hf_pc))))
         (realSub (riemannSum f a c M_ac) (constructiveIntegral f a c hac hf)) :=
     realEquiv_trans
-      (cc_realEquiv_of_seq_eq fun n => by
+      (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
         let Ia := (constructiveIntegral f a p hap hf_ap).seq n
         let Ip := (constructiveIntegral f p c hpc hf_pc).seq n
         let Ic := (constructiveIntegral f a c hac hf).seq n
         let Ra := (riemannSum f a p M_ap).seq n
         let Rp := (riemannSum f p c M_pc).seq n
         change (Ia + Ip) - Ic = (-(Ra - Ia) + -(Rp - Ip)) + ((Ra + Rp) - Ic)
-        rw [sub_eq_add_neg Ra Ia, sub_eq_add_neg Rp Ip, cc_neg_add_rev, cc_neg_add_rev,
+        rw [sub_eq_add_neg Ra Ia, sub_eq_add_neg Rp Ip, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev,
             neg_neg, neg_neg, sub_eq_add_neg (Ra + Rp) Ic,
-            add_add_add_comm (-Ra) Ia (-Rp) Ip, ← cc_neg_add_rev Ra Rp,
+            add_add_add_comm (-Ra) Ia (-Rp) Ip, ← _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev Ra Rp,
             add_comm (-(Ra + Rp)) (Ia + Ip),
             add_assoc (Ia + Ip) (-(Ra + Rp)) ((Ra + Rp) + -Ic),
             ← add_assoc (-(Ra + Rp)) (Ra + Rp) (-Ic),
@@ -7168,7 +7030,7 @@ theorem constructiveIntegral_chasles
   have hBf_pos : 0 < Bf := ucBound_pos f a c ω
   let Bca := realBound (realSub c a)
   have hBca_pos : 0 < Bca := realBound_pos (realSub c a)
-  apply cc_sub_zero_imp_equiv
+  apply _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
   apply realEquiv_of_realAbs_le_zero
   apply cc_le_of_forall_add_invSucc
   intro k
@@ -7210,11 +7072,11 @@ theorem constructiveIntegral_chasles
     have hp_diff : ratAbs (p.seq n - p.seq n₀) ≤ invSucc r6 + invSucc r6 := by
       have hw : ratNatCast (j₀ + 1) * invSucc N ≤ 1 := by
         have hle_nat : j₀ + 1 ≤ N + 1 := Nat.le_of_lt (Nat.succ_lt_succ hj₀_lt)
-        have hm1 := cc_mul_le_mul_nonneg_right (ratNatCast_le_mono hle_nat) (invSucc_nonneg N)
+        have hm1 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right (ratNatCast_le_mono hle_nat) (invSucc_nonneg N)
         rw [invSucc_eq_inv N, mul_inv_cancel (ratNatCast_ne_zero N)] at hm1
         rwa [invSucc_eq_inv N]
       have hw_nn : (0 : FieldLeanRat) ≤ ratNatCast (j₀ + 1) * invSucc N :=
-        cc_mul_nonneg (ratNatCast_nonneg _) (invSucc_nonneg N)
+        _root_.AxiomaticCircuits.m178_rat_mul_nonneg (ratNatCast_nonneg _) (invSucc_nonneg N)
       let w := ratNatCast (j₀ + 1) * invSucc N
       have hpeq : p.seq n - p.seq n₀ = (1 - w) * (a.seq n - a.seq n₀) + w * (c.seq n - c.seq n₀) := by
         change (a.seq n + ratNatCast (j₀ + 1) * ((c.seq n - a.seq n) * invSucc N)) -
@@ -7231,7 +7093,7 @@ theorem constructiveIntegral_chasles
                  u + (ratNatCast (j₀ + 1) * invSucc N) * (v - u)
           rw [mul_comm (v - u) (invSucc N), mul_assoc]
         rw [hlin (a.seq n) (c.seq n), hlin (a.seq n₀) (c.seq n₀)]
-        rw [sub_eq_add_neg ((1 - w) * a.seq n + w * c.seq n), cc_neg_add_rev,
+        rw [sub_eq_add_neg ((1 - w) * a.seq n + w * c.seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev,
             add_add_add_comm, ← sub_eq_add_neg, ← sub_eq_add_neg,
             ← cc_mul_sub_expand (1 - w), ← cc_mul_sub_expand w]
       have h1w_nn : (0 : FieldLeanRat) ≤ 1 - w := by
@@ -7243,15 +7105,15 @@ theorem constructiveIntegral_chasles
           ratAbs_of_nonneg h1w_nn, ratAbs_of_nonneg hw_nn] at htri
       have hcomb : (1 - w) * ratAbs (a.seq n - a.seq n₀) + w * ratAbs (c.seq n - c.seq n₀) ≤
           (1 - w) * invSucc r6 + w * invSucc r6 :=
-        cc_add_le_add
-          (cc_mul_le_mul_nonneg_left ha_diff h1w_nn)
-          (cc_mul_le_mul_nonneg_left hc_diff hw_nn)
+        _root_.AxiomaticCircuits.m178_rat_add_le_add
+          (_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left ha_diff h1w_nn)
+          (_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left hc_diff hw_nn)
       have h1w_add : (1 - w) * invSucc r6 + w * invSucc r6 = invSucc r6 := by
         rw [← add_mul, sub_add_cancel, one_mul]
       rw [h1w_add] at hcomb
-      have hpad := cc_add_le_add_left (invSucc_nonneg r6) (invSucc r6)
+      have hpad := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg r6) (invSucc r6)
       rw [add_zero] at hpad
-      exact cc_le_trans (cc_le_trans htri hcomb) hpad
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans (_root_.AxiomaticCircuits.m178_rat_le_trans htri hcomb) hpad
     have hab0 : a.seq n₀ ≤ b.seq n₀ + invSucc r6 :=
       hNab n₀ (Nat.le_trans (le_natMax_left _ _) (le_natMax_left _ _))
     have hbc0 : b.seq n₀ ≤ c.seq n₀ + invSucc r6 :=
@@ -7263,14 +7125,14 @@ theorem constructiveIntegral_chasles
       rw [ratAbs_mul, ratAbs_of_nonneg (invSucc_nonneg N)]
       have hN_ge : Bca * (r6 + 1) - 1 ≤ N :=
         Nat.le_trans (Nat.sub_le (Bca * (r6 + 1)) 1) (le_natMax_right 1 _)
-      have hm1 := cc_mul_le_mul_nonneg_right hca_bd (invSucc_nonneg N)
-      have hm2 := cc_mul_le_mul_nonneg_left (invSucc_le_invSucc hN_ge) (ratNatCast_nonneg Bca)
+      have hm1 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right hca_bd (invSucc_nonneg N)
+      have hm2 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left (invSucc_le_invSucc hN_ge) (ratNatCast_nonneg Bca)
       have hex : ratNatCast Bca * invSucc (Bca * (r6 + 1) - 1) = invSucc r6 := by
         rw [invSucc_eq_inv, invSucc_eq_inv,
-            cc_nat_sub_add_cancel (Nat.mul_pos hBca_pos (Nat.succ_pos r6)), ratNatCast_mul]
+            _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.mul_pos hBca_pos (Nat.succ_pos r6)), ratNatCast_mul]
         exact cc_mul_inv_cancel_left (cc_ratNatCast_ne_zero_of_pos hBca_pos) (ratNatCast_ne_zero r6)
       rw [hex] at hm2
-      exact cc_le_trans hm1 hm2
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hm1 hm2
     have hst_upper : st ≤ invSucc r6 := (ratAbs_le_iff.mp hst_abs).2
     have hp0_b0 : ratAbs (p.seq n₀ - b.seq n₀) ≤ invSucc r6 + invSucc r6 := by
       change ratAbs ((a.seq n₀ + ratNatCast (j₀ + 1) * st) - b.seq n₀) ≤ invSucc r6 + invSucc r6
@@ -7283,7 +7145,7 @@ theorem constructiveIntegral_chasles
         have hnn : 0 ≤ (a.seq n₀ + ratNatCast 1 * st) - b.seq n₀ := by
           have hp := cc_add_le_add_right (le_of_lt hblt) (-(b.seq n₀))
           rwa [add_neg_cancel, ← sub_eq_add_neg] at hp
-        rw [ratAbs_of_nonneg hnn, cc_ratNatCast_one, one_mul]
+        rw [ratAbs_of_nonneg hnn, _root_.AxiomaticCircuits.ratNatCast_one, one_mul]
         have hab_sub : a.seq n₀ - b.seq n₀ ≤ invSucc r6 := by
           have hp := cc_add_le_add_right hab0 (-(b.seq n₀))
           rwa [add_comm (b.seq n₀), add_assoc, add_neg_cancel, add_zero, ← sub_eq_add_neg] at hp
@@ -7291,7 +7153,7 @@ theorem constructiveIntegral_chasles
           rw [sub_eq_add_neg (a.seq n₀ + st), add_comm (a.seq n₀) st, add_assoc,
               add_comm st, ← sub_eq_add_neg]
         rw [hre]
-        exact cc_add_le_add hab_sub hst_upper
+        exact _root_.AxiomaticCircuits.m178_rat_add_le_add hab_sub hst_upper
       | inr hright =>
         have hple : a.seq n₀ + ratNatCast (j₀ + 1) * st ≤ b.seq n₀ := hright.1
         have hnn : 0 ≤ b.seq n₀ - (a.seq n₀ + ratNatCast (j₀ + 1) * st) := by
@@ -7301,14 +7163,14 @@ theorem constructiveIntegral_chasles
         have hnext : b.seq n₀ ≤ (a.seq n₀ + ratNatCast (j₀ + 2) * st) + invSucc r6 := by
           cases hright.2 with
           | inr hlt2 =>
-            have hp := cc_add_le_add_left (invSucc_nonneg r6) (a.seq n₀ + ratNatCast (j₀ + 2) * st)
+            have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg r6) (a.seq n₀ + ratNatCast (j₀ + 2) * st)
             rw [add_zero] at hp
-            exact cc_le_trans (le_of_lt hlt2) hp
+            exact _root_.AxiomaticCircuits.m178_rat_le_trans (le_of_lt hlt2) hp
           | inl heq_top =>
             have hj2 : j₀ + 2 = N + 1 := by
               change ccFindGridIdx (a.seq n₀) (c.seq n₀) (b.seq n₀) N (N - 1) + 2 = N + 1
               rw [heq_top]
-              have h1 : (N - 1) + 1 = N := cc_nat_sub_add_cancel hN_ge1
+              have h1 : (N - 1) + 1 = N := _root_.AxiomaticCircuits.nat_sub_add_cancel hN_ge1
               calc (N - 1) + 2 = ((N - 1) + 1) + 1 := rfl
                 _ = N + 1 := by rw [h1]
             have htop_c : a.seq n₀ + ratNatCast (j₀ + 2) * st = c.seq n₀ := by
@@ -7319,7 +7181,7 @@ theorem constructiveIntegral_chasles
             rwa [htop_c]
         have hstep2 : a.seq n₀ + ratNatCast (j₀ + 2) * st =
             (a.seq n₀ + ratNatCast (j₀ + 1) * st) + st := by
-          rw [show j₀ + 2 = (j₀ + 1) + 1 by rfl, ratNatCast_add, cc_ratNatCast_one,
+          rw [show j₀ + 2 = (j₀ + 1) + 1 by rfl, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one,
               add_mul, one_mul, add_assoc]
         rw [hstep2] at hnext
         have hsub1 := cc_add_le_add_right hnext (-(a.seq n₀ + ratNatCast (j₀ + 1) * st))
@@ -7329,11 +7191,11 @@ theorem constructiveIntegral_chasles
               add_comm (a.seq n₀ + ratNatCast (j₀ + 1) * st) (st + invSucc r6),
               add_assoc (st + invSucc r6), add_neg_cancel, add_zero]
         rw [← sub_eq_add_neg (b.seq n₀), hr_eq] at hsub1
-        exact cc_le_trans hsub1 (cc_add_le_add_right hst_upper (invSucc r6))
+        exact _root_.AxiomaticCircuits.m178_rat_le_trans hsub1 (cc_add_le_add_right hst_upper (invSucc r6))
     have htri1 := ratAbs_sub_le (p.seq n) (p.seq n₀) (b.seq n)
     have htri2 := ratAbs_sub_le (p.seq n₀) (b.seq n₀) (b.seq n)
     rw [ratAbs_sub_comm (b.seq n₀) (b.seq n)] at htri2
-    have htot := cc_le_trans htri1 (cc_add_le_add hp_diff (cc_le_trans htri2 (cc_add_le_add hp0_b0 hb_diff)))
+    have htot := _root_.AxiomaticCircuits.m178_rat_le_trans htri1 (_root_.AxiomaticCircuits.m178_rat_add_le_add hp_diff (_root_.AxiomaticCircuits.m178_rat_le_trans htri2 (_root_.AxiomaticCircuits.m178_rat_add_le_add hp0_b0 hb_diff)))
     have h5 : (invSucc r6 + invSucc r6) + ((invSucc r6 + invSucc r6) + invSucc r6) =
         ((invSucc r6 + invSucc r6) + invSucc r6) + (invSucc r6 + invSucc r6) := by
       rw [← add_assoc (invSucc r6 + invSucc r6) (invSucc r6 + invSucc r6) (invSucc r6),
@@ -7343,8 +7205,8 @@ theorem constructiveIntegral_chasles
     have h5_le : (invSucc r6 + invSucc r6) + ((invSucc r6 + invSucc r6) + invSucc r6) ≤ invSucc r := by
       rw [h5]
       exact invSucc_five_le_one r
-    exact cc_le_trans htot (cc_le_trans h5_le (by
-      have hp := cc_add_le_add_left (invSucc_nonneg j) (invSucc r)
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans htot (_root_.AxiomaticCircuits.m178_rat_le_trans h5_le (by
+      have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc r)
       rwa [add_zero] at hp))
   have hgrid_ch := cc_chasles_at_gridPoint hac hf N j₀ hj₀_lt
   have hpb_ωm : realAdd (realAbs (realSub a a)) (realAbs (realSub p b)) ≤ᵣ realOfRat (invSucc (ω m)) :=
@@ -7367,8 +7229,8 @@ theorem constructiveIntegral_chasles
     hap hpc (realLe_refl c) hab hbc (realLe_refl c) m hpc_ωm
   have hca_le_Bca : realSub c a ≤ᵣ realOfNat Bca :=
     fun j => ⟨(realSub c a).mod 0, fun n hn =>
-      cc_le_trans (le_ratAbs_self _) (cc_le_trans (realBound_spec (realSub c a) n hn) (by
-        have hp := cc_add_le_add_left (invSucc_nonneg j) (ratNatCast Bca); rwa [add_zero] at hp))⟩
+      _root_.AxiomaticCircuits.m178_rat_le_trans (le_ratAbs_self _) (_root_.AxiomaticCircuits.m178_rat_le_trans (realBound_spec (realSub c a) n hn) (by
+        have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (ratNatCast Bca); rwa [add_zero] at hp))⟩
   have hpa_le_Bca : realSub p a ≤ᵣ realOfNat Bca :=
     realLe_trans
       (realLe_congr (realSub_eq_add_neg p a) (realSub_eq_add_neg c a)
@@ -7380,7 +7242,7 @@ theorem constructiveIntegral_chasles
     realEquiv_trans (realMul_comm _ _) (realOfNat_mul_invSucc_cancel Bca hBca_pos k4)
   have hr_Bf : realMul (realOfNat Bf) (realOfRat (invSucc r)) ≤ᵣ realOfRat (invSucc k4) :=
     realLe_congr (realEquiv_refl _) (realOfNat_mul_invSucc_cancel Bf hBf_pos k4)
-      (realMul_le_mul_of_nonneg_left (realOfNat_nonneg Bf)
+      (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg Bf)
         (realOfRat_invSucc_le (le_natMax_right _ _)))
   have hbd1 :
       realAbs (realSub
@@ -7397,7 +7259,7 @@ theorem constructiveIntegral_chasles
           (realMul_le_mul_of_nonneg_left (realOfRat_invSucc_nonneg m) hpa_le_Bca))
         (realLe_trans
           (realLe_congr (realMul_congr (realEquiv_refl _) (realEquiv_symm hd1)) (realEquiv_refl _)
-            (realMul_le_mul_of_nonneg_left (realOfNat_nonneg Bf) hpb_close))
+            (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg Bf) hpb_close))
           hr_Bf))
   have hbd2 :
       realAbs (realSub
@@ -7414,7 +7276,7 @@ theorem constructiveIntegral_chasles
           (realMul_le_mul_of_nonneg_left (realOfRat_invSucc_nonneg m) hcp_le_Bca))
         (realLe_trans
           (realLe_congr (realMul_congr (realEquiv_refl _) (realEquiv_symm hd2)) (realEquiv_refl _)
-            (realMul_le_mul_of_nonneg_left (realOfNat_nonneg Bf) hpb_close))
+            (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg Bf) hpb_close))
           hr_Bf))
   have hsplit_tot :
       realSub
@@ -7431,21 +7293,21 @@ theorem constructiveIntegral_chasles
           (constructiveIntegral f b c hbc (uniformlyContinuousOn_subinterval hab (realLe_refl c) hf)))) :=
     realEquiv_trans
       (realSub_congr (realEquiv_refl _) (realEquiv_symm hgrid_ch))
-      (cc_realEquiv_of_seq_eq fun n => by
+      (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
         let Iab := (constructiveIntegral f a b hab (uniformlyContinuousOn_subinterval (realLe_refl a) hbc hf)).seq n
         let Ibc := (constructiveIntegral f b c hbc (uniformlyContinuousOn_subinterval hab (realLe_refl c) hf)).seq n
         let Iap := (constructiveIntegral f a p hap (uniformlyContinuousOn_subinterval (realLe_refl a) hpc hf)).seq n
         let Ipc := (constructiveIntegral f p c hpc (uniformlyContinuousOn_subinterval hap (realLe_refl c) hf)).seq n
         change (Iab + Ibc) - (Iap + Ipc) = -(Iap - Iab) + -(Ipc - Ibc)
-        rw [sub_eq_add_neg Iap Iab, sub_eq_add_neg Ipc Ibc, cc_neg_add_rev, cc_neg_add_rev,
+        rw [sub_eq_add_neg Iap Iab, sub_eq_add_neg Ipc Ibc, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev,
             neg_neg, neg_neg, add_add_add_comm (-Iap) Iab (-Ipc) Ibc,
-            ← cc_neg_add_rev Iap Ipc, add_comm (-(Iap + Ipc)) (Iab + Ibc), ← sub_eq_add_neg])
+            ← _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev Iap Ipc, add_comm (-(Iap + Ipc)) (Iab + Ibc), ← sub_eq_add_neg])
   have h4_eq :
       realAdd
         (realAdd (realOfRat (invSucc k4)) (realOfRat (invSucc k4)))
         (realAdd (realOfRat (invSucc k4)) (realOfRat (invSucc k4))) ≈ᵣ
       realAdd realZero (realOfRat (invSucc k)) :=
-    cc_realEquiv_of_seq_eq fun _ => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun _ => by
       change (invSucc k4 + invSucc k4) + (invSucc k4 + invSucc k4) = 0 + invSucc k
       rw [zero_add, ← add_assoc (invSucc k4 + invSucc k4) (invSucc k4) (invSucc k4)]
       exact invSucc_add4_eq k
@@ -7467,7 +7329,7 @@ theorem clampInterval_ge_left (a c x : CauchyReal) : a ≤ᵣ clampInterval a c 
 
 theorem clampInterval_le_right {a c : CauchyReal} (hac : a ≤ᵣ c) (x : CauchyReal) :
     clampInterval a c x ≤ᵣ c :=
-  cc_realMax_le hac (cc_realMin_le_left c x)
+  _root_.AxiomaticCircuits.shared_926_cc_realMax_le hac (cc_realMin_le_left c x)
 
 theorem clampInterval_eq_of_mem {a c x : CauchyReal} (hax : a ≤ᵣ x) (hxc : x ≤ᵣ c) :
     clampInterval a c x ≈ᵣ x := by
@@ -7475,7 +7337,7 @@ theorem clampInterval_eq_of_mem {a c x : CauchyReal} (hax : a ≤ᵣ x) (hxc : x
     realLe_antisymm (cc_realMin_le_right c x) (cc_le_realMin hxc (realLe_refl x))
   exact realEquiv_trans
     (cc_realMax_congr (realEquiv_refl a) hmin)
-    (cc_realMax_eq_right hax)
+    (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right hax)
 
 /-- **Constructive Indefinite Integral** `F(x) = ∫_a^{clamp_[a,c](x)} f(t) dt`, defined as a total
     function `CauchyReal → CauchyReal` agreeing with `∫_a^x f(t) dt` for all `x ∈ [a, c]`. -/
@@ -7513,24 +7375,24 @@ theorem orientedIntegral_antisymm
     {f : CauchyReal → CauchyReal} {a c : CauchyReal} {ω : Nat → Nat}
     (hac : a ≤ᵣ c) (hf : UniformlyContinuousOn f a c ω) (u v : CauchyReal) :
     orientedIntegral f a c hac hf v u ≈ᵣ realNeg (orientedIntegral f a c hac hf u v) :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     let Fu := (indefiniteIntegral f a c hac hf u).seq n
     let Fv := (indefiniteIntegral f a c hac hf v).seq n
     change Fu - Fv = -(Fv - Fu)
-    rw [sub_eq_add_neg Fv Fu, cc_neg_add_rev, neg_neg, add_comm, ← sub_eq_add_neg]
+    rw [sub_eq_add_neg Fv Fu, _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_comm, ← sub_eq_add_neg]
 
 theorem orientedIntegral_chasles_any
     {f : CauchyReal → CauchyReal} {a c : CauchyReal} {ω : Nat → Nat}
     (hac : a ≤ᵣ c) (hf : UniformlyContinuousOn f a c ω) (u v w : CauchyReal) :
     realAdd (orientedIntegral f a c hac hf u v) (orientedIntegral f a c hac hf v w) ≈ᵣ
       orientedIntegral f a c hac hf u w :=
-  cc_realEquiv_of_seq_eq fun n => by
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     let Fu := (indefiniteIntegral f a c hac hf u).seq n
     let Fv := (indefiniteIntegral f a c hac hf v).seq n
     let Fw := (indefiniteIntegral f a c hac hf w).seq n
     change (Fv - Fu) + (Fw - Fv) = Fw - Fu
     rw [add_comm (Fv - Fu) (Fw - Fv)]
-    exact cc_sub_cancel_add Fw Fv Fu
+    exact _root_.AxiomaticCircuits.shared_503_ct_telescope Fw Fv Fu
 
 theorem orientedIntegral_eq_constructiveIntegral
     {f : CauchyReal → CauchyReal} {a c u v : CauchyReal} {ω : Nat → Nat}
@@ -7558,7 +7420,7 @@ theorem orientedIntegral_eq_constructiveIntegral
         (constructiveIntegral_congr (realLe_trans hau huv) hf_av hf_av (fun _ _ _ => realEquiv_refl _)))
   refine realEquiv_trans (realSub_congr hFv hFu) ?_
   refine realEquiv_trans (realSub_congr (realEquiv_symm hch_congr) (realEquiv_refl _)) ?_
-  exact cc_realEquiv_of_seq_eq fun n => by
+  exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
     let Iau := (constructiveIntegral f a u hau hf_au).seq n
     let Iuv := (constructiveIntegral f u v huv hf_uv).seq n
     change (Iau + Iuv) - Iau = Iuv
@@ -7613,15 +7475,15 @@ private theorem cc_min_interval_dist_le {x y t : CauchyReal}
         have hp := cc_add_le_add_right s1 (-(x.seq n))
         rwa [add_comm (t.seq n), add_assoc, ← sub_eq_add_neg (t.seq n),
              add_comm (invSucc (2 * k + 1)), ← sub_eq_add_neg (y.seq n)] at hp
-      have hcomb := cc_le_trans hy_ge ht_ge
+      have hcomb := _root_.AxiomaticCircuits.m178_rat_le_trans hy_ge ht_ge
       have hp2 := cc_add_le_add_right hcomb (-(invSucc (2 * k + 1)))
       rw [add_assoc, add_neg_cancel, add_zero] at hp2
       have hk_le : -(ratAbs (y.seq n - x.seq n) + invSucc k) ≤
           -(ratAbs (y.seq n - x.seq n)) + -(invSucc (2 * k + 1)) := by
-        rw [cc_neg_add_rev]
-        exact cc_add_le_add_left
+        rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
+        exact _root_.AxiomaticCircuits.m178_rat_add_le_add_left
           (cc_neg_le_neg_rat (invSucc_le_invSucc (cc_le_two_mul_succ k))) _
-      exact cc_le_trans hk_le hp2
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hk_le hp2
     | isFalse _ =>
       rw [hdec] at s1
       dsimp only [] at s1
@@ -7633,18 +7495,18 @@ private theorem cc_min_interval_dist_le {x y t : CauchyReal}
       have hp2 := cc_add_le_add_right ht_ge (-(invSucc (2 * k + 1)))
       rw [zero_add, add_assoc, add_neg_cancel, add_zero] at hp2
       have hk_le : -(ratAbs (y.seq n - x.seq n) + invSucc k) ≤ -(invSucc (2 * k + 1)) := by
-        rw [cc_neg_add_rev]
-        have h1 := cc_add_le_add (cc_neg_le_neg_rat (ratAbs_nonneg (y.seq n - x.seq n)))
+        rw [_root_.AxiomaticCircuits.shared_966_ct_neg_add_rev]
+        have h1 := _root_.AxiomaticCircuits.m178_rat_add_le_add (cc_neg_le_neg_rat (ratAbs_nonneg (y.seq n - x.seq n)))
           (cc_neg_le_neg_rat (invSucc_le_invSucc (cc_le_two_mul_succ k)))
         rwa [neg_zero, zero_add] at h1
-      exact cc_le_trans hk_le hp2
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hk_le hp2
   · have ht_le : t.seq n - x.seq n ≤ (y.seq n - x.seq n) + invSucc (2 * k + 1) := by
       have hp := cc_add_le_add_right s2 (-(x.seq n))
       rwa [← sub_eq_add_neg (t.seq n), add_comm (y.seq n) (invSucc (2 * k + 1)),
            add_assoc, ← sub_eq_add_neg (y.seq n), add_comm (invSucc (2 * k + 1))] at hp
     have hy_le : y.seq n - x.seq n ≤ ratAbs (y.seq n - x.seq n) := le_ratAbs_self _
     have hk_le : invSucc (2 * k + 1) ≤ invSucc k := invSucc_le_invSucc (cc_le_two_mul_succ k)
-    exact cc_le_trans ht_le (cc_add_le_add hy_le hk_le)
+    exact _root_.AxiomaticCircuits.m178_rat_le_trans ht_le (_root_.AxiomaticCircuits.m178_rat_add_le_add hy_le hk_le)
 
 private theorem cc_min_left_dist_le {x y t : CauchyReal}
     (hlo_t : ccRealMin x y ≤ᵣ t) (htx : t ≤ᵣ x) :
@@ -7656,7 +7518,7 @@ private theorem cc_min_left_dist_le {x y t : CauchyReal}
       realSub_nonneg_of_realLe (cc_realMin_le_right x y)
     have hsum_eq : realAdd (realSub y (ccRealMin x y)) (realSub x (ccRealMin x y)) ≈ᵣ
         realAbs (realSub y x) :=
-      cc_realEquiv_of_seq_eq fun n => cc_rat_sub_min_sum (x.seq n) (y.seq n)
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => cc_rat_sub_min_sum (x.seq n) (y.seq n)
     exact realLe_congr (realZero_add _) hsum_eq
       (realAdd_le_add hylo_nn (realLe_refl _))
   exact realLe_congr
@@ -7686,23 +7548,23 @@ theorem ftc_part1_constructive
     have h1 := orientedIntegral_eq_constructiveIntegral hac hf halo hloy hyc
     have h2 := orientedIntegral_eq_constructiveIntegral hac hf halo hlox hxc
     refine realEquiv_trans ?_ (realSub_congr h1 h2)
-    exact cc_realEquiv_of_seq_eq fun n => by
+    exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       let Flo := (indefiniteIntegral f a c hac hf lo).seq n
       let Fx := (indefiniteIntegral f a c hac hf x).seq n
       let Fy := (indefiniteIntegral f a c hac hf y).seq n
       change Fy - Fx = (Fy - Flo) - (Fx - Flo)
       rw [sub_eq_add_neg (Fy - Flo) (Fx - Flo), sub_eq_add_neg Fy Flo, sub_eq_add_neg Fx Flo,
-          cc_neg_add_rev, neg_neg, add_assoc Fy (-Flo) (-Fx + Flo),
+          _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_assoc Fy (-Flo) (-Fx + Flo),
           add_comm (-Fx) Flo, ← add_assoc (-Flo) Flo (-Fx), neg_add_cancel, zero_add,
           ← sub_eq_add_neg]
   let g : CauchyReal → CauchyReal := fun t => realSub (f t) (f x)
   have hg_uc : UniformlyContinuousOn g a c ω := by
     intro j u v hau huc hav hvc huv
     have hre : realSub (g v) (g u) ≈ᵣ realSub (f v) (f u) :=
-      cc_realEquiv_of_seq_eq fun n => by
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
         change ((f v).seq n - (f x).seq n) - ((f u).seq n - (f x).seq n) = (f v).seq n - (f u).seq n
         rw [sub_eq_add_neg ((f v).seq n - (f x).seq n), sub_eq_add_neg ((f v).seq n),
-            sub_eq_add_neg ((f u).seq n), cc_neg_add_rev, neg_neg,
+            sub_eq_add_neg ((f u).seq n), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
             add_assoc ((f v).seq n) (-(f x).seq n),
             add_comm (-(f u).seq n) ((f x).seq n),
             ← add_assoc (-(f x).seq n) ((f x).seq n) (-(f u).seq n),
@@ -7720,7 +7582,7 @@ theorem ftc_part1_constructive
   have hfx_yx :
       realMul (f x) (realSub y x) ≈ᵣ
       realSub (realMul (f x) (realSub y lo)) (realMul (f x) (realSub x lo)) :=
-    cc_realEquiv_of_seq_eq fun n => by
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       let fxn := (f x).seq n
       let xn := x.seq n
       let yn := y.seq n
@@ -7729,7 +7591,7 @@ theorem ftc_part1_constructive
       rw [← cc_mul_sub_expand]
       have hsub : (yn - lon) - (xn - lon) = yn - xn := by
         rw [sub_eq_add_neg (yn - lon), sub_eq_add_neg yn lon, sub_eq_add_neg xn lon,
-            cc_neg_add_rev, neg_neg, add_assoc yn (-lon) (-xn + lon),
+            _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_assoc yn (-lon) (-xn + lon),
             add_comm (-xn) lon, ← add_assoc (-lon) lon (-xn), neg_add_cancel, zero_add,
             ← sub_eq_add_neg]
       rw [hsub]
@@ -7750,16 +7612,16 @@ theorem ftc_part1_constructive
       (uniformlyContinuousOn_subinterval halo hxc hg_uc)
     refine realEquiv_trans (realSub_congr hor_diff (realEquiv_trans hfx_yx (realSub_congr hlin_y hlin_x))) ?_
     refine realEquiv_trans ?_ (realSub_congr (realEquiv_symm hsub_y) (realEquiv_symm hsub_x))
-    exact cc_realEquiv_of_seq_eq fun n => by
+    exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       let Iy := (constructiveIntegral f lo y hloy (uniformlyContinuousOn_subinterval halo hyc hf)).seq n
       let Ix := (constructiveIntegral f lo x hlox (uniformlyContinuousOn_subinterval halo hxc hf)).seq n
       let Cy := (constructiveIntegral (fun _ => f x) lo y hloy (const_uniformlyContinuousOn (f x) lo y)).seq n
       let Cx := (constructiveIntegral (fun _ => f x) lo x hlox (const_uniformlyContinuousOn (f x) lo x)).seq n
       change (Iy - Ix) - (Cy - Cx) = (Iy - Cy) - (Ix - Cx)
       rw [sub_eq_add_neg (Iy - Ix) (Cy - Cx), sub_eq_add_neg Iy Ix, sub_eq_add_neg Cy Cx,
-          cc_neg_add_rev, neg_neg, add_add_add_comm Iy (-Ix) (-Cy) Cx,
+          _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_add_add_comm Iy (-Ix) (-Cy) Cx,
           ← sub_eq_add_neg Iy Cy, add_comm (-Ix) Cx, ← sub_eq_add_neg Cx Ix]
-      have hneg_ix : -(Ix - Cx) = Cx - Ix := cc_neg_sub_rat Ix Cx
+      have hneg_ix : -(Ix - Cx) = Cx - Ix := cc_ring_neg_sub Ix Cx
       rw [sub_eq_add_neg (Iy - Cy) (Ix - Cx), hneg_ix]
   have hgy_bd : ∀ t, lo ≤ᵣ t → t ≤ᵣ y → realAbs (g t) ≤ᵣ realOfRat (invSucc k) := by
     intro t hlot hty
@@ -7779,7 +7641,7 @@ theorem ftc_part1_constructive
       realMul (realOfRat (invSucc k)) (realAbs (realSub y x)) :=
     realEquiv_trans (realEquiv_symm (realLeft_distrib _ _ _))
       (realMul_congr (realEquiv_refl _)
-        (cc_realEquiv_of_seq_eq fun n => cc_rat_sub_min_sum (x.seq n) (y.seq n)))
+        (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => cc_rat_sub_min_sum (x.seq n) (y.seq n)))
   have htri :
       realAbs (realSub
         (constructiveIntegral g lo y hloy (uniformlyContinuousOn_subinterval halo hyc hg_uc))
@@ -7820,15 +7682,15 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
     have hp : 1 ≤ 4 * (hab_pos.idx + 1) := Nat.mul_pos (by decide) (Nat.succ_pos _)
     calc 8 * (hab_pos.idx + 1) - 1
       _ = 2 * (4 * (hab_pos.idx + 1)) - 1 := by
-          rw [← cc_nat_mul_assoc 2 4 (hab_pos.idx + 1)]
-      _ = 2 * (r4 + 1) - 1 := by rw [cc_nat_sub_add_cancel hp]
+          rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux 2 4 (hab_pos.idx + 1)]
+      _ = 2 * (r4 + 1) - 1 := by rw [_root_.AxiomaticCircuits.nat_sub_add_cancel hp]
       _ = 2 * r4 + 1 := by rw [Nat.mul_add, Nat.mul_one]; rfl
   have hd_le_2r8 : d ≤ invSucc r8 + invSucc r8 := by
     rw [hr8_eq, invSucc_add_invSucc_eq r4]
     exact invSucc_le_invSucc (le_natMax_left _ _)
   have h8_r8 : ratNatCast 8 * invSucc r8 = invSucc hab_pos.idx := by
     have hp : 1 ≤ 8 * (hab_pos.idx + 1) := Nat.mul_pos (by decide) (Nat.succ_pos _)
-    rw [invSucc_eq_inv r8, cc_nat_sub_add_cancel hp, ratNatCast_mul 8 (hab_pos.idx + 1),
+    rw [invSucc_eq_inv r8, _root_.AxiomaticCircuits.nat_sub_add_cancel hp, ratNatCast_mul 8 (hab_pos.idx + 1),
         cc_mul_inv_cancel_left (ratNatCast_ne_zero 7) (ratNatCast_ne_zero hab_pos.idx),
         ← invSucc_eq_inv hab_pos.idx]
   let N₀ := natMax4 hab_pos.start (a.mod r8) (b.mod r8) (x.mod r8)
@@ -7844,24 +7706,24 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
         intro j; refine ⟨0, fun n _ => ?_⟩
         change x.seq n ≤ (x.seq n + d) + invSucc j
         rw [add_assoc]
-        have hp := cc_add_le_add_left (cc_add_le_add (invSucc_nonneg m) (invSucc_nonneg j)) (x.seq n)
+        have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (_root_.AxiomaticCircuits.m178_rat_add_le_add (invSucc_nonneg m) (invSucc_nonneg j)) (x.seq n)
         rwa [add_zero, add_zero] at hp), ?_⟩
       intro j
       refine ⟨N₀, fun n hn => ?_⟩
       have h2bx : ratNatCast 8 * invSucc r8 ≤ (b.seq N₀ - x.seq N₀) + (b.seq N₀ - x.seq N₀) := by
         have hsum : (x.seq N₀ - a.seq N₀) + (b.seq N₀ - x.seq N₀) = b.seq N₀ - a.seq N₀ := by
-          rw [add_comm (x.seq N₀ - a.seq N₀), cc_sub_cancel_add]
-        exact cc_le_trans hba0 (by rw [← hsum]; exact cc_add_le_add_right hmid _)
+          rw [add_comm (x.seq N₀ - a.seq N₀), _root_.AxiomaticCircuits.shared_503_ct_telescope]
+        exact _root_.AxiomaticCircuits.m178_rat_le_trans hba0 (by rw [← hsum]; exact cc_add_le_add_right hmid _)
       have h4bx : ratNatCast 4 * invSucc r8 ≤ b.seq N₀ - x.seq N₀ := by
         have htwo : (b.seq N₀ - x.seq N₀) + (b.seq N₀ - x.seq N₀) =
             ratNatCast 2 * (b.seq N₀ - x.seq N₀) := by
           have h2 : ratNatCast 2 = (1 : FieldLeanRat) + 1 := by
-            rw [show (2 : Nat) = 1 + 1 by rfl, ratNatCast_add, cc_ratNatCast_one]
+            rw [show (2 : Nat) = 1 + 1 by rfl, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one]
           rw [h2, add_mul, one_mul]
         have h8 : ratNatCast 8 = ratNatCast 2 * ratNatCast 4 := by
           rw [← ratNatCast_mul]
         rw [htwo, h8, mul_assoc] at h2bx
-        have hm1 := cc_mul_le_mul_nonneg_left h2bx (le_of_lt (inv_pos (ratNatCast_pos 1)))
+        have hm1 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left h2bx (le_of_lt (inv_pos (ratNatCast_pos 1)))
         change inv (ratNatCast 2) * (ratNatCast 2 * (ratNatCast 4 * invSucc r8)) ≤
                inv (ratNatCast 2) * (ratNatCast 2 * (b.seq N₀ - x.seq N₀)) at hm1
         rw [← mul_assoc, inv_mul_cancel (ratNatCast_ne_zero 1), one_mul, ← mul_assoc, inv_mul_cancel (ratNatCast_ne_zero 1), one_mul] at hm1
@@ -7875,53 +7737,53 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
             ((invSucc r8 + invSucc r8) + invSucc r8) + invSucc r8 := by
           have h4 : ratNatCast 4 = ((1 : FieldLeanRat) + 1 + 1) + 1 := by
             rw [show (4 : Nat) = 1 + 1 + 1 + 1 by rfl,
-                ratNatCast_add, ratNatCast_add, ratNatCast_add, cc_ratNatCast_one]
+                ratNatCast_add, ratNatCast_add, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one]
           rw [h4, add_mul, add_mul, add_mul, one_mul]
         rw [h4_split] at h4bx
         have hb_lo : b.seq N₀ - b.seq n ≤ invSucc r8 := (ratAbs_le_iff.mp hbn).2
         have hx_lo : x.seq n - x.seq N₀ ≤ invSucc r8 := (ratAbs_le_iff.mp hxn).2
         have hdecomp := cc_four_diff_ident (b.seq N₀) (x.seq N₀) (b.seq n) (x.seq n)
         rw [hdecomp] at h4bx
-        have hstep1 := cc_le_trans h4bx
-          (cc_add_le_add_left (cc_add_le_add hb_lo hx_lo) (b.seq n - x.seq n))
+        have hstep1 := _root_.AxiomaticCircuits.m178_rat_le_trans h4bx
+          (_root_.AxiomaticCircuits.m178_rat_add_le_add_left (_root_.AxiomaticCircuits.m178_rat_add_le_add hb_lo hx_lo) (b.seq n - x.seq n))
         have hstep2 := cc_add_le_add_right hstep1 (-(invSucc r8 + invSucc r8))
         rw [add_assoc (invSucc r8 + invSucc r8) (invSucc r8) (invSucc r8),
             add_assoc (invSucc r8 + invSucc r8) (invSucc r8 + invSucc r8),
             add_neg_cancel, add_zero,
             add_assoc (b.seq n - x.seq n), add_neg_cancel, add_zero] at hstep2
         exact hstep2
-      have hd_le_bx : d ≤ b.seq n - x.seq n := cc_le_trans hd_le_2r8 hbx_n
-      have hp1 := cc_add_le_add_left hd_le_bx (x.seq n)
+      have hd_le_bx : d ≤ b.seq n - x.seq n := _root_.AxiomaticCircuits.m178_rat_le_trans hd_le_2r8 hbx_n
+      have hp1 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hd_le_bx (x.seq n)
       rw [add_comm (x.seq n) (b.seq n - x.seq n), sub_add_cancel] at hp1
-      have hp2 := cc_add_le_add_left (invSucc_nonneg j) (b.seq n)
+      have hp2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (b.seq n)
       rw [add_zero] at hp2
-      exact cc_le_trans hp1 hp2
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hp1 hp2
     | isFalse hnot =>
       have hmid : b.seq N₀ - x.seq N₀ ≤ x.seq N₀ - a.seq N₀ := le_of_lt (cc_lt_of_not_le hnot)
       refine Or.inr ⟨?_, realLe_trans (by
         intro j; refine ⟨0, fun n _ => ?_⟩
         change x.seq n - d ≤ x.seq n + invSucc j
         rw [sub_eq_add_neg]
-        exact cc_add_le_add_left
-          (cc_le_trans (by
+        exact _root_.AxiomaticCircuits.m178_rat_add_le_add_left
+          (_root_.AxiomaticCircuits.m178_rat_le_trans (by
             have hn0 := cc_neg_le_neg_rat (invSucc_nonneg m)
             rwa [neg_zero] at hn0) (invSucc_nonneg j)) (x.seq n)) hxb⟩
       intro j
       refine ⟨N₀, fun n hn => ?_⟩
       have h2xa : ratNatCast 8 * invSucc r8 ≤ (x.seq N₀ - a.seq N₀) + (x.seq N₀ - a.seq N₀) := by
         have hsum : (x.seq N₀ - a.seq N₀) + (b.seq N₀ - x.seq N₀) = b.seq N₀ - a.seq N₀ := by
-          rw [add_comm (x.seq N₀ - a.seq N₀), cc_sub_cancel_add]
-        exact cc_le_trans hba0 (by rw [← hsum]; exact cc_add_le_add_left hmid _)
+          rw [add_comm (x.seq N₀ - a.seq N₀), _root_.AxiomaticCircuits.shared_503_ct_telescope]
+        exact _root_.AxiomaticCircuits.m178_rat_le_trans hba0 (by rw [← hsum]; exact _root_.AxiomaticCircuits.m178_rat_add_le_add_left hmid _)
       have h4xa : ratNatCast 4 * invSucc r8 ≤ x.seq N₀ - a.seq N₀ := by
         have htwo : (x.seq N₀ - a.seq N₀) + (x.seq N₀ - a.seq N₀) =
             ratNatCast 2 * (x.seq N₀ - a.seq N₀) := by
           have h2 : ratNatCast 2 = (1 : FieldLeanRat) + 1 := by
-            rw [show (2 : Nat) = 1 + 1 by rfl, ratNatCast_add, cc_ratNatCast_one]
+            rw [show (2 : Nat) = 1 + 1 by rfl, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one]
           rw [h2, add_mul, one_mul]
         have h8 : ratNatCast 8 = ratNatCast 2 * ratNatCast 4 := by
           rw [← ratNatCast_mul]
         rw [htwo, h8, mul_assoc] at h2xa
-        have hm1 := cc_mul_le_mul_nonneg_left h2xa (le_of_lt (inv_pos (ratNatCast_pos 1)))
+        have hm1 := _root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left h2xa (le_of_lt (inv_pos (ratNatCast_pos 1)))
         change inv (ratNatCast 2) * (ratNatCast 2 * (ratNatCast 4 * invSucc r8)) ≤
                inv (ratNatCast 2) * (ratNatCast 2 * (x.seq N₀ - a.seq N₀)) at hm1
         rw [← mul_assoc, inv_mul_cancel (ratNatCast_ne_zero 1), one_mul, ← mul_assoc, inv_mul_cancel (ratNatCast_ne_zero 1), one_mul] at hm1
@@ -7935,28 +7797,28 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
             ((invSucc r8 + invSucc r8) + invSucc r8) + invSucc r8 := by
           have h4 : ratNatCast 4 = ((1 : FieldLeanRat) + 1 + 1) + 1 := by
             rw [show (4 : Nat) = 1 + 1 + 1 + 1 by rfl,
-                ratNatCast_add, ratNatCast_add, ratNatCast_add, cc_ratNatCast_one]
+                ratNatCast_add, ratNatCast_add, ratNatCast_add, _root_.AxiomaticCircuits.ratNatCast_one]
           rw [h4, add_mul, add_mul, add_mul, one_mul]
         rw [h4_split] at h4xa
         have hx_lo : x.seq N₀ - x.seq n ≤ invSucc r8 := (ratAbs_le_iff.mp hxn).2
         have ha_lo : a.seq n - a.seq N₀ ≤ invSucc r8 := (ratAbs_le_iff.mp han).2
         have hdecomp := cc_four_diff_ident (x.seq N₀) (a.seq N₀) (x.seq n) (a.seq n)
         rw [hdecomp] at h4xa
-        have hstep1 := cc_le_trans h4xa
-          (cc_add_le_add_left (cc_add_le_add hx_lo ha_lo) (x.seq n - a.seq n))
+        have hstep1 := _root_.AxiomaticCircuits.m178_rat_le_trans h4xa
+          (_root_.AxiomaticCircuits.m178_rat_add_le_add_left (_root_.AxiomaticCircuits.m178_rat_add_le_add hx_lo ha_lo) (x.seq n - a.seq n))
         have hstep2 := cc_add_le_add_right hstep1 (-(invSucc r8 + invSucc r8))
         rw [add_assoc (invSucc r8 + invSucc r8) (invSucc r8) (invSucc r8),
             add_assoc (invSucc r8 + invSucc r8) (invSucc r8 + invSucc r8),
             add_neg_cancel, add_zero,
             add_assoc (x.seq n - a.seq n), add_neg_cancel, add_zero] at hstep2
         exact hstep2
-      have hd_le_xa : d ≤ x.seq n - a.seq n := cc_le_trans hd_le_2r8 hxa_n
-      have hp1 := cc_add_le_add_right (cc_add_le_add_left hd_le_xa (a.seq n)) (-d)
+      have hd_le_xa : d ≤ x.seq n - a.seq n := _root_.AxiomaticCircuits.m178_rat_le_trans hd_le_2r8 hxa_n
+      have hp1 := cc_add_le_add_right (_root_.AxiomaticCircuits.m178_rat_add_le_add_left hd_le_xa (a.seq n)) (-d)
       rw [add_comm (a.seq n) (x.seq n - a.seq n), sub_add_cancel,
           add_assoc (a.seq n) d (-d), add_neg_cancel, add_zero, ← sub_eq_add_neg] at hp1
-      have hp2 := cc_add_le_add_left (invSucc_nonneg j) (x.seq n - d)
+      have hp2 := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (x.seq n - d)
       rw [add_zero] at hp2
-      exact cc_le_trans hp1 hp2
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans hp1 hp2
   have hfinish : ∀ z : CauchyReal, a ≤ᵣ z → z ≤ᵣ b →
       realAbs (realSub z x) ≈ᵣ realOfRat d →
       realAbs (realSub (f' y) (f' x)) ≤ᵣ realOfRat (invSucc k) := by
@@ -7987,7 +7849,7 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
             (realSub (realSub (f z) (f x)) (realMul (f' x) (realSub z x)))
             (realSub (realSub (f z) (f y)) (realMul (f' y) (realSub z y))))
           (realSub (realSub (f x) (f y)) (realMul (f' y) (realSub x y))) :=
-      cc_realEquiv_of_seq_eq fun n => by
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
         let fz := (f z).seq n; let fx := (f x).seq n; let fy := (f y).seq n
         let dfx := (f' x).seq n; let dfy := (f' y).seq n
         let zx := z.seq n - x.seq n; let zy := z.seq n - y.seq n; let xy := x.seq n - y.seq n
@@ -7995,18 +7857,18 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
         have hzy_xy : zy - xy = zx := by
           change (z.seq n - y.seq n) - (x.seq n - y.seq n) = z.seq n - x.seq n
           rw [sub_eq_add_neg (z.seq n - y.seq n), sub_eq_add_neg (z.seq n), sub_eq_add_neg (x.seq n),
-              cc_neg_add_rev, neg_neg, add_assoc (z.seq n) (-(y.seq n)),
+              _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg, add_assoc (z.seq n) (-(y.seq n)),
               add_comm (-(x.seq n)) (y.seq n), ← add_assoc (-(y.seq n)) (y.seq n),
               neg_add_cancel, zero_add, ← sub_eq_add_neg]
         have hBC : (-((fz - fy) - dfy * zy)) + ((fx - fy) - dfy * xy) = -(fz - fx) + dfy * zx := by
           rw [← hzy_xy, cc_mul_sub_expand dfy zy xy,
-              sub_eq_add_neg (fz - fy) (dfy * zy), cc_neg_add_rev, neg_neg,
+              sub_eq_add_neg (fz - fy) (dfy * zy), _root_.AxiomaticCircuits.shared_966_ct_neg_add_rev, neg_neg,
               sub_eq_add_neg (fx - fy) (dfy * xy),
               sub_eq_add_neg (dfy * zy) (dfy * xy),
               add_add_add_comm (-(fz - fy)) (dfy * zy) (fx - fy) (-(dfy * xy))]
           have hf_cancel : -(fz - fy) + (fx - fy) = -(fz - fx) := by
-            rw [cc_neg_sub_rat fz fy, cc_neg_sub_rat fz fx,
-                add_comm (fy - fz) (fx - fy), cc_sub_cancel_add fx fy fz]
+            rw [cc_ring_neg_sub fz fy, cc_ring_neg_sub fz fx,
+                add_comm (fy - fz) (fx - fy), _root_.AxiomaticCircuits.shared_503_ct_telescope fx fy fz]
           rw [hf_cancel]
         rw [sub_eq_add_neg ((fz - fx) - dfx * zx), add_assoc ((fz - fx) - dfx * zx), hBC,
             sub_eq_add_neg (fz - fx) (dfx * zx),
@@ -8036,7 +7898,7 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
               (realMul (realOfRat (invSucc k4)) (realAdd (realOfRat d) (realOfRat d))))
             (realMul (realOfRat (invSucc k4)) (realOfRat d)) ≈ᵣ
           realMul (realOfRat (invSucc k)) (realOfRat d) :=
-        cc_realEquiv_of_seq_eq fun _ => by
+        _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun _ => by
           change (invSucc k4 * d + invSucc k4 * (d + d)) + invSucc k4 * d = invSucc k * d
           rw [mul_add (invSucc k4) d d, ← add_mul, ← add_mul, ← add_mul,
               ← add_assoc (invSucc k4) (invSucc k4) (invSucc k4), invSucc_add4_eq k]
@@ -8059,7 +7921,7 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
       exact realLe_congr (realEquiv_refl _) h4sum
         (realLe_trans (realLe_of_equiv (realAbs_congr h3ident))
           (realLe_trans htri3 (realAdd_le_add (realAdd_le_add hA' hB') hC')))
-    have hmul_m1 := realMul_le_mul_of_nonneg_right (realOfNat_nonneg (m + 1)) hprod_bd
+    have hmul_m1 := realMul_le_mul_of_nonneg_right (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg (m + 1)) hprod_bd
     have hlhs_cancel :
         realMul (realAbs (realMul (realSub (f' y) (f' x)) (realSub z x))) (realOfNat (m + 1)) ≈ᵣ
         realAbs (realSub (f' y) (f' x)) :=
@@ -8067,7 +7929,7 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
         (realMul_congr
           (realEquiv_trans (realAbs_mul _ _) (realMul_congr (realEquiv_refl _) hzx_abs))
           (realEquiv_refl _))
-        (cc_realEquiv_of_seq_eq fun n => by
+        (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
           change (ratAbs ((f' y).seq n - (f' x).seq n) * invSucc m) * ratNatCast (m + 1) =
                  ratAbs ((f' y).seq n - (f' x).seq n)
           rw [mul_assoc, mul_comm (invSucc m), invSucc_eq_inv m,
@@ -8075,7 +7937,7 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
     have hrhs_cancel :
         realMul (realMul (realOfRat (invSucc k)) (realOfRat d)) (realOfNat (m + 1)) ≈ᵣ
         realOfRat (invSucc k) :=
-      cc_realEquiv_of_seq_eq fun _ => by
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun _ => by
         change (invSucc k * invSucc m) * ratNatCast (m + 1) = invSucc k
         rw [mul_assoc, mul_comm (invSucc m), invSucc_eq_inv m,
             mul_inv_cancel (ratNatCast_ne_zero m), mul_one]
@@ -8083,13 +7945,13 @@ theorem hasUniformDeriv_imp_deriv_uniformlyContinuousOn
   cases hz_exists with
   | inl hplus =>
     refine hfinish (realAdd x (realOfRat d)) hplus.1 hplus.2 ?_
-    exact cc_realEquiv_of_seq_eq fun n => by
+    exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       change ratAbs ((x.seq n + invSucc m) - x.seq n) = invSucc m
       rw [add_comm (x.seq n), sub_eq_add_neg (invSucc m + x.seq n), add_assoc,
           add_neg_cancel, add_zero, ratAbs_of_nonneg (invSucc_nonneg m)]
   | inr hminus =>
     refine hfinish (realSub x (realOfRat d)) hminus.1 hminus.2 ?_
-    exact cc_realEquiv_of_seq_eq fun n => by
+    exact _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       change ratAbs ((x.seq n - invSucc m) - x.seq n) = invSucc m
       have hsub : (x.seq n - invSucc m) - x.seq n = -(invSucc m) := by
         rw [sub_eq_add_neg (x.seq n - invSucc m), sub_eq_add_neg (x.seq n),
@@ -8113,7 +7975,7 @@ theorem hasUniformDeriv_imp_uniformlyContinuousOn
   exact realLe_congr (realEquiv_refl _)
     (realOfNat_mul_invSucc_cancel (Mf + 1) (Nat.succ_pos Mf) k)
     (realLe_trans hlip
-      (realMul_le_mul_of_nonneg_left (realOfNat_nonneg (Mf + 1))
+      (realMul_le_mul_of_nonneg_left (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg (Mf + 1))
         (realLe_trans hxy (realOfRat_invSucc_le (le_natMax_right _ _)))))
 
 /-- Automatic computable uniform `Nat` bounds on BOTH `|f x|` and `|f' x|` on `[a, b]`
@@ -8229,7 +8091,7 @@ theorem hasUniformDeriv_sq_auto
   intro Mf ωfc Bf
   exact hasUniformDeriv_congr
     (fun _ _ _ => realEquiv_refl _)
-    (fun x _ _ => cc_realEquiv_of_seq_eq fun n => by
+    (fun x _ _ => _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq fun n => by
       change (f' x).seq n * (f x).seq n + (f x).seq n * (f' x).seq n =
              ((f x).seq n + (f x).seq n) * (f' x).seq n
       rw [add_mul, mul_comm ((f' x).seq n) ((f x).seq n)])
@@ -8254,17 +8116,17 @@ theorem hasUniformDeriv_lnPos_on_compact
     (fun x hax hxb => by
       let xm := ccRealMax c x
       let hxm_pos : RealPos xm := ccRealMaxPos c hc x
-      have haxm : a ≤ᵣ xm := realLe_trans hax (cc_le_realMax_right c x)
-      have hxmb : xm ≤ᵣ b := cc_realMax_le (realLe_trans hca (realLe_trans hax hxb)) hxb
-      have hxm_x : xm ≈ᵣ x := cc_realMax_eq_right (realLe_trans hca hax)
+      have haxm : a ≤ᵣ xm := realLe_trans hax (_root_.AxiomaticCircuits.shared_3_cc_le_realMax_right c x)
+      have hxmb : xm ≤ᵣ b := _root_.AxiomaticCircuits.shared_926_cc_realMax_le (realLe_trans hca (realLe_trans hax hxb)) hxb
+      have hxm_x : xm ≈ᵣ x := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realLe_trans hca hax)
       exact realEquiv_trans (realEquiv_symm (hln_spec xm hxm_pos haxm hxmb))
         (hln_ext xm x haxm hxmb hax hxb hxm_x))
     (fun x hax hxb => by
       let xm := ccRealMax c x
       let hxm_pos : RealPos xm := ccRealMaxPos c hc x
-      have haxm : a ≤ᵣ xm := realLe_trans hax (cc_le_realMax_right c x)
-      have hxmb : xm ≤ᵣ b := cc_realMax_le (realLe_trans hca (realLe_trans hax hxb)) hxb
-      have hxm_x : xm ≈ᵣ x := cc_realMax_eq_right (realLe_trans hca hax)
+      have haxm : a ≤ᵣ xm := realLe_trans hax (_root_.AxiomaticCircuits.shared_3_cc_le_realMax_right c x)
+      have hxmb : xm ≤ᵣ b := _root_.AxiomaticCircuits.shared_926_cc_realMax_le (realLe_trans hca (realLe_trans hax hxb)) hxb
+      have hxm_x : xm ≈ᵣ x := _root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (realLe_trans hca hax)
       exact realEquiv_trans (realEquiv_symm (hinv_spec xm hxm_pos haxm hxmb))
         (hinv_ext xm x haxm hxmb hax hxb hxm_x))
     (hasUniformDeriv_lnFrom c hc a b hca)
@@ -8288,11 +8150,11 @@ theorem hasUniformDeriv_lnPos_comp_auto
     let hcd_pos : RealPos (realSub d c) :=
       ⟨0, 0, fun n _ => by
         change invSucc 0 ≤ (c.seq n + ratNatCast Bf) - c.seq n
-        rw [invSucc_eq_inv 0, cc_ratNatCast_one, cc_inv_one,
+        rw [invSucc_eq_inv 0, _root_.AxiomaticCircuits.ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one,
             add_comm (c.seq n), sub_eq_add_neg (ratNatCast Bf + c.seq n),
             add_assoc, add_neg_cancel, add_zero]
         have h1 : (1 : FieldLeanRat) ≤ ratNatCast Bf := by
-          rw [← cc_ratNatCast_one]
+          rw [← _root_.AxiomaticCircuits.ratNatCast_one]
           exact ratNatCast_le_mono (ucBound_pos f a b ωfc)
         exact h1⟩
     let ωln := fun k => (hc.idx + 1) * (hc.idx + 1) * (k + 1) - 1
@@ -8316,19 +8178,43 @@ theorem hasUniformDeriv_lnPos_comp_auto
         (uniformlyContinuousOn_bounded (hasUniformDeriv_imp_uniformlyContinuousOn hab_pos hf) hax hxb)).2
     have hc_nn : realZero ≤ᵣ c := realLe_trans (by
       intro j; refine ⟨0, fun _ _ => ?_⟩
-      have hp := cc_add_le_add_left (invSucc_nonneg j) (invSucc hc.idx)
+      have hp := _root_.AxiomaticCircuits.m178_rat_add_le_add_left (invSucc_nonneg j) (invSucc hc.idx)
       rw [add_zero] at hp
-      exact cc_le_trans (invSucc_nonneg hc.idx) hp) (cc_posFloor_le_self c hc)
+      exact _root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_nonneg hc.idx) hp) (cc_posFloor_le_self c hc)
     exact realLe_congr (realZero_add (f x)) (realEquiv_refl d) (realAdd_le_add hc_nn hbd)
   have hcomp := hasUniformDeriv_comp_auto hab_pos hcd_pos
     (hasUniformDeriv_lnFrom c hc c d (realLe_refl c)) hf hmaps
   exact hasUniformDeriv_congr
     (fun x hax hxb =>
-      realLnPos_congr (ccRealMaxPos c hc (f x)) (pf x) (cc_realMax_eq_right (hcf x hax hxb)))
+      realLnPos_congr (ccRealMaxPos c hc (f x)) (pf x) (_root_.AxiomaticCircuits.shared_799_cc_realMax_eq_right (hcf x hax hxb)))
     (fun x hax hxb =>
       realMul_congr
         (realInvFrom_eq_invPos c hc (pf x) (hcf x hax hxb))
         (realEquiv_refl (f' x)))
     hcomp
+
+
+/-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
+section SharedKernelDedup
+
+theorem m178_rat_sub_nonneg_of_le {a b : FieldLeanRat} (h : a ≤ b) : 0 ≤ b - a := by
+  have ht := _root_.AxiomaticCircuits.m178_rat_add_le_add_left h (-a)
+  rwa [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at ht
+
+theorem m178_realLeft_distrib_sub (u v w : CauchyReal) :
+    realMul u (realSub v w) ≈ᵣ realSub (realMul u v) (realMul u w) := by
+  unfold realSub
+  exact realEquiv_trans (realLeft_distrib u v (realNeg w))
+    (realAdd_congr (realEquiv_refl _) (realMul_neg_right u w))
+
+theorem shared_909_bud_realRight_distrib_sub (u v w : CauchyReal) :
+    realMul (realSub u v) w ≈ᵣ realSub (realMul u w) (realMul v w) := fun k =>
+  ⟨0, fun n _ => by
+    show ratAbs ((u.seq n + -(v.seq n)) * w.seq n - (u.seq n * w.seq n + -(v.seq n * w.seq n))) ≤
+      invSucc k
+    rw [add_mul, neg_mul, sub_self, ratAbs_zero]
+    exact invSucc_nonneg k⟩
+
+end SharedKernelDedup
 
 end AxiomaticCircuits

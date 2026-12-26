@@ -11,8 +11,6 @@ universe u v
 
 /-! ## Helper: Ring-generic `cr_sub_self` for Weil 2-Jet Retiming Sensitivity -/
 
-private theorem cross10_cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := AlgebraStd.SharedLemmas.cr_sub_self C a
 
 private theorem cross10_p1MobiusS_involutive (p : m190_s10_P1GF5) :
     m190_s10_p1MobiusS (m190_s10_p1MobiusS p) = p := by
@@ -58,17 +56,17 @@ theorem cross10_jet2_euler_char_hypercube_vs_torus
   have hT5 : chiT5 = CJ5.zero := t13_torus_euler_char_eq_zero CJ5 d
   have hne5 : chiQ5 ≠ chiT5 := by
     intro hEq
-    have hv : chiQ5.val = chiT5.val := congrArg m186d_Jet2.val hEq
+    have hv : chiQ5.val = chiT5.val := congrArg FieldLean.Core.UJet2.val hEq
     rw [hQ5, hT5] at hv
     cases hv
   exact ⟨hQ,
-         congrArg m186d_Jet2.val hQ,
-         congrArg m186d_Jet2.d1 hQ,
-         congrArg m186d_Jet2.d2 hQ,
+         congrArg FieldLean.Core.UJet2.val hQ,
+         congrArg FieldLean.Core.UJet2.d1 hQ,
+         congrArg FieldLean.Core.UJet2.d2 hQ,
          hT,
-         congrArg m186d_Jet2.val hT,
-         congrArg m186d_Jet2.d1 hT,
-         congrArg m186d_Jet2.d2 hT,
+         congrArg FieldLean.Core.UJet2.val hT,
+         congrArg FieldLean.Core.UJet2.d1 hT,
+         congrArg FieldLean.Core.UJet2.d2 hT,
          hQ5, hT5, hne5⟩
 
 /-! ## Theorem 2: Tropical `Q_3` 3D-NoC Diameter-3 Routing + Weil 2-Jet Retimed CORDIC MPPT Invariance -/
@@ -99,11 +97,13 @@ theorem cross10_tropical_q3_noc_retimed_cordic_mppt_invariance
     let w_ret  := lift10_walkRegWeight CJ (lift10_retimedEdgeWeight CJ G_r w_r rn) p
     let delta  := CJ.sub w_ret w_orig
     -- (1) M191.T13: Tropical Q_3 diameter-3 convergence & antipode lower bound
-    ((t13_relax (t13_relax t13_d_init)).v111 = TropNat.inf ∧
-     t13_relax (t13_relax (t13_relax t13_d_init)) = t13_d_exact ∧
-     t13_d_exact.v111 = TropNat.fin 3 ∧
-     t13_relax (t13_relax (t13_relax (t13_relax t13_d_init))) =
-       t13_relax (t13_relax (t13_relax t13_d_init))) ∧
+    (∀ i : Fin 4,
+      match i.val with
+      | 0 => (t13_relax (t13_relax t13_d_init)).v111 = TropNat.inf
+      | 1 => t13_relax (t13_relax (t13_relax t13_d_init)) = t13_d_exact
+      | 2 => t13_d_exact.v111 = TropNat.fin 3
+      | _ => t13_relax (t13_relax (t13_relax (t13_relax t13_d_init))) =
+               t13_relax (t13_relax (t13_relax t13_d_init))) ∧
     -- (2) M190.S10: Unpipelined N=3 antipodal bottleneck vs 4x pipelined speedup & cycle conservation on Jet2
     ((d_stage < m190_s10_ofNat F 3 * d_stage) ∧
      ((1 : F) / (m190_s10_ofNat F 3 * d_stage) < (1 : F) / d_stage) ∧
@@ -126,17 +126,20 @@ theorem cross10_tropical_q3_noc_retimed_cordic_mppt_invariance
   have hdelta : delta = CJ.zero := by
     change CJ.sub w_ret w_orig = CJ.zero
     rw [show w_ret = w_orig from hio]
-    exact cross10_cr_sub_self CJ w_orig
-  exact ⟨⟨t13_trop_cube_step2_antipode_inf,
-          t13_trop_cube_relax_3_eq_exact,
-          rfl,
-          t13_trop_cube_diameter3_fixed_point⟩,
-         ⟨hbot3.1, hbot3.2, hmppt.2.1, hmppt.1⟩,
-         ⟨hio,
-          hdelta,
-          congrArg m186d_Jet2.val hdelta,
-          congrArg m186d_Jet2.d1 hdelta,
-          congrArg m186d_Jet2.d2 hdelta⟩⟩
+    exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CJ w_orig
+  refine ⟨fun ⟨i, hi⟩ => ?_,
+          ⟨hbot3.1, hbot3.2, hmppt.2.1, hmppt.1⟩,
+          ⟨hio,
+           hdelta,
+           congrArg FieldLean.Core.UJet2.val hdelta,
+           congrArg FieldLean.Core.UJet2.d1 hdelta,
+           congrArg FieldLean.Core.UJet2.d2 hdelta⟩⟩
+  match i with
+  | 0 => exact t13_trop_cube_step2_antipode_inf
+  | 1 => exact t13_trop_cube_relax_3_eq_exact
+  | 2 => rfl
+  | 3 => exact t13_trop_cube_diameter3_fixed_point
+  | n + 4 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 /-! ## Theorem 3: Complex Weil 2-Jet Fubini Commutativity × `T13` Helmholtz-Hodge Power × `ℙ¹(𝔽₅)` Router -/
 
@@ -174,16 +177,16 @@ theorem cross10_complex_jet2_fubini_hodge_and_mobius_router
     (lift03_finSumC CJ5 n_ph (fun i => lift03_finSumC CJ5 m_ph (fun j => phasor5 i j)) =
      lift03_finSumC CJ5 m_ph (fun j => lift03_finSumC CJ5 n_ph (fun i => phasor5 i j))) ∧
     (t13_C_normSq1 J = (t13_C_normSq1 g + t13_C_normSq1 h) + t13_C_normSq1 c) ∧
-    (m190_s10_p1MobiusS (m190_s10_p1MobiusS p_mob) = p_mob ∧
-     m190_s10_p1MobiusS (.fin .z2) = .fin .z2 ∧
-     m190_s10_p1MobiusS (.fin .z3) = .fin .z3) := by
+    (∀ b : Bool,
+      m190_s10_p1MobiusS (m190_s10_p1MobiusS p_mob) = p_mob ∧
+      m190_s10_p1MobiusS (.fin (if b then .z2 else .z3)) = .fin (if b then .z2 else .z3)) := by
   intro CJK CJ5 crC g c J
   exact ⟨lift03_finSumC_comm CJK n_ph m_ph phasorK,
          lift03_finSumC_comm CJ5 n_ph m_ph phasor5,
          t13_C_helmholtz_hodge_normSq φ h ψ h_div h_curl,
-         ⟨cross10_p1MobiusS_involutive p_mob,
-          cross10_p1MobiusS_fixed_galois_i.1,
-          cross10_p1MobiusS_fixed_galois_i.2.1⟩⟩
+         fun b =>
+           ⟨cross10_p1MobiusS_involutive p_mob,
+            by cases b; exact cross10_p1MobiusS_fixed_galois_i.2.1; exact cross10_p1MobiusS_fixed_galois_i.1⟩⟩
 
 /-! ## Theorem 4: Ratio-Tracking Divider AFE × `LinearExpectation` PVT Moments × 7-Category Foundry `EFunctor` -/
 
@@ -226,12 +229,15 @@ theorem cross10_afe_divider_expectation_foundry_signoff
      expRatio.d2 = NonOrderedField.zero ∧
      sp.ioRel v1' i1' v2' i2') ∧
     -- (2) Concrete GF5 & m186d_Jet2 GF5 witness
-    ((m186d_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
-                    (m186d_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
-                                   ⟨.z2, GF5.mul .z4 .z2, .z0⟩)).d1 = .z0 ∧
-     (m186d_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
-                    (m186d_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
-                                   ⟨.z2, GF5.mul .z4 .z2, .z0⟩)).d2 = .z0) ∧
+    (∀ b : Bool,
+      (if b then
+        (m186d_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
+                       (m186d_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
+                                      ⟨.z2, GF5.mul .z4 .z2, .z0⟩)).d1
+       else
+        (m186d_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
+                       (m186d_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
+                                      ⟨.z2, GF5.mul .z4 .z2, .z0⟩)).d2) = .z0) ∧
     -- (3) Full 7-category Weil 2-jet foundry pipeline functoriality on Jet2 K and Jet2 GF5
     ((lift10_PcbGerberECat CJK).equiv
       ((lift10_cellIRToPcbF CJK).map (A := ()) (B := ()) ((lift10_fabToCellIRF CJK).map (A := ()) (B := ()) ((lift10_cotsToFabF CJK).map (A := ()) (B := ())
@@ -256,13 +262,13 @@ theorem cross10_afe_divider_expectation_foundry_signoff
   have hspec := lift10_spec_ioRel_and_jet2_expectation_commutation
     CK sp hv1 hi1 hv2 hi2 hrel E (fun _ => ratio) (fun _ => ratio) (fun _ => rfl)
   have hexp_d1 : expRatio.d1 = NonOrderedField.zero := by
-    have hcomm := congrArg m186d_Jet2.d1 hspec.2.1
+    have hcomm := congrArg FieldLean.Core.UJet2.d1 hspec.2.1
     rw [hcomm]
     have hc : E.expect (fun _ => ratio.d1) = E.expect (fun _ => CK.zero) :=
       E.congr (fun _ => hd1)
     exact hc.trans E.map_zero
   have hexp_d2 : expRatio.d2 = NonOrderedField.zero := by
-    have hcomm := congrArg m186d_Jet2.d2 hspec.2.1
+    have hcomm := congrArg FieldLean.Core.UJet2.d2 hspec.2.1
     rw [hcomm]
     have hc : E.expect (fun _ => ratio.d2) = E.expect (fun _ => CK.zero) :=
       E.congr (fun _ => hd2)
@@ -271,7 +277,7 @@ theorem cross10_afe_divider_expectation_foundry_signoff
   have hfunK := lift10_jet2_foundry_pipeline_functor_law CK f g
   have hfun5 := lift10_jet2_foundry_pipeline_functor_law univGF5CommRingCore f5 g5
   exact ⟨⟨hd1, hd2, hexp_d1, hexp_d2, hspec.1⟩,
-         ⟨hwit.2.1, hwit.2.2⟩,
+         fun b => by cases b; exact hwit.2.2; exact hwit.2.1,
          ⟨hfunK.1, hfun5.2.1⟩⟩
 
 /-! ## Theorem 5: Grand 6-Carrier Silicon Signoff Master Synthesis -/
@@ -370,8 +376,8 @@ theorem cross10_master_synthesis
     r1 r2 α hsum sp hv1 hi1 hv2 hi2 hrel E f g f5 g5
   rcases h1 with ⟨_, _, _, _, _, _, _, _, h1_8, h1_9, h1_10⟩
   exact ⟨⟨h1_8, h1_9, h1_10⟩,
-         ⟨h2.1.2.2.2, h2.2.1.1, h2.2.1.2.2.1, h2.2.2.2.1⟩,
-         ⟨h3.1, h3.2.2.1, h3.2.2.2.1⟩,
+         ⟨h2.1 ⟨3, Nat.lt_succ_self 3⟩, h2.2.1.1, h2.2.1.2.2.1, h2.2.2.2.1⟩,
+         ⟨h3.1, h3.2.2.1, (h3.2.2.2 true).1⟩,
          ⟨h4.1.2.2.1, h4.1.2.2.2.1, h4.1.2.2.2.2, h4.2.2.1, h4.2.2.2⟩⟩
 
 

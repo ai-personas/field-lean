@@ -1,8 +1,8 @@
-# FieldLean — `ngspice` Hardware Verification Suite (`v1.94.0`)
+# FieldLean — `ngspice` Hardware Verification Suite (`v2.0.0`)
 
-This directory contains the companion `ngspice` COTS benchmark reports, domain-named standalone netlist packs (`pack_67_capacitive_desalination`–`pack_85_polytopes_octonions_haah_3dic_foundry`), and Python verification runners cross-checking **FieldLean** (`v1.94.0`, covering the canonical [`FieldLean/`](../../FieldLean/) domains — `Algebra/`, `Circuits/`, `Physics/`, `Hardware/`, `Topology/`, and `Synthesis/` — across **85 SPICE packs / `465/465 PASS`**).
+This directory contains the companion `ngspice` COTS benchmark reports, domain-named standalone netlist packs (`pack_67_capacitive_desalination`–`pack_85_polytopes_octonions_haah_3dic_foundry`), and Python verification runners cross-checking **FieldLean** (`v2.0.0`, covering the canonical [`FieldLean/`](../../FieldLean/) domains — `Core/`, `Algebra/`, `Circuits/`, `Physics/`, `Hardware/`, `Topology/`, and `Synthesis/` — across **85 SPICE packs / `465/465 PASS`**).
 
-## Verification Summary (`v1.94.0`)
+## Verification Summary (`v2.0.0`)
 
 - **Total Coverage:** **465 / 465 PASS (100.0%)** across **85 SPICE packs** spanning the canonical [`FieldLean/`](../../FieldLean/) libraries (`Algebra/`, `Circuits/`, `Physics/`, `Hardware/`, `Topology/`, `Synthesis/`):
   - `PHYSICAL_COTS`: **349** (`75.1%`) — pure passive `R/L/C/K`, diodes, BJTs, MOSFETs, switches, and native nonlinear elements.

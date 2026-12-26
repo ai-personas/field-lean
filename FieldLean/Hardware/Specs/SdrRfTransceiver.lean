@@ -147,53 +147,12 @@ def sdr_polyphase_pos_H {F : Type u} [OrderedField F] (u : F) : ComplexExt F :=
 def sdr_polyphase_neg_H {F : Type u} [OrderedField F] (u : F) : ComplexExt F :=
   ComplexExt.div ⟨1 - u, 0⟩ ⟨1, u⟩
 
-private theorem sdr_zero_mul {F : Type u} [OrderedField F] (a : F) : (0 : F) * a = 0 := by
-  have h : (0 : F) * a + (0 : F) * a = (0 : F) * a + 0 := by
-    rw [← add_mul, zero_add, add_zero]
-  calc (0 : F) * a
-    _ = 0 + (0 : F) * a := (zero_add _).symm
-    _ = (-((0 : F) * a) + (0 : F) * a) + (0 : F) * a := by rw [neg_add_cancel]
-    _ = -((0 : F) * a) + ((0 : F) * a + (0 : F) * a) := add_assoc _ _ _
-    _ = -((0 : F) * a) + ((0 : F) * a + 0) := by rw [h]
-    _ = (-((0 : F) * a) + (0 : F) * a) + 0 := (add_assoc _ _ _).symm
-    _ = 0 + 0 := by rw [neg_add_cancel]
-    _ = 0 := add_zero 0
 
-private theorem sdr_mul_zero {F : Type u} [OrderedField F] (a : F) : a * (0 : F) = 0 := by
-  rw [mul_comm, sdr_zero_mul]
 
-private theorem sdr_neg_mul {F : Type u} [OrderedField F] (a b : F) : (-a) * b = -(a * b) := by
-  have h : a * b + (-a) * b = 0 := by
-    rw [← add_mul, add_neg_cancel, sdr_zero_mul]
-  calc (-a) * b
-    _ = 0 + (-a) * b := (zero_add _).symm
-    _ = (-(a * b) + a * b) + (-a) * b := by rw [neg_add_cancel]
-    _ = -(a * b) + (a * b + (-a) * b) := add_assoc _ _ _
-    _ = -(a * b) + 0 := by rw [h]
-    _ = -(a * b) := add_zero _
 
-private theorem sdr_mul_neg {F : Type u} [OrderedField F] (a b : F) : a * (-b) = -(a * b) := by
-  rw [mul_comm a (-b), sdr_neg_mul, mul_comm b a]
 
-private theorem sdr_neg_neg {F : Type u} [OrderedField F] (a : F) : -(-a) = a := by
-  calc -(-a)
-    _ = -(-a) + 0 := (add_zero _).symm
-    _ = -(-a) + ((-a) + a) := by rw [neg_add_cancel a]
-    _ = (-(-a) + (-a)) + a := (add_assoc _ _ _).symm
-    _ = 0 + a := by rw [neg_add_cancel (-a)]
-    _ = a := zero_add a
 
-private theorem sdr_neg_mul_neg {F : Type u} [OrderedField F] (a b : F) : (-a) * (-b) = a * b := by
-  rw [sdr_neg_mul, sdr_mul_neg, sdr_neg_neg]
 
-private theorem sdr_mul_four_mid {F : Type u} [OrderedField F] (a b c d : F) :
-    (a * b) * (c * d) = (a * c) * (b * d) := by
-  calc (a * b) * (c * d)
-    _ = a * (b * (c * d)) := mul_assoc a b _
-    _ = a * ((b * c) * d) := by rw [← mul_assoc b c d]
-    _ = a * ((c * b) * d) := by rw [mul_comm b c]
-    _ = a * (c * (b * d)) := by rw [mul_assoc c b d]
-    _ = (a * c) * (b * d) := (mul_assoc a c _).symm
 
 private theorem sdr_normSq_real_div_one_add_ju {F : Type u} [OrderedField F]
     (a u : F) :
@@ -205,13 +164,13 @@ private theorem sdr_normSq_real_div_one_add_ju {F : Type u} [OrderedField F]
       | inl hp => exact Or.inl (OrderedField.mul_pos hp hp)
       | inr hor =>
         cases hor with
-        | inl h0 => exact Or.inr (by unfold sq; rw [← h0, sdr_zero_mul])
+        | inl h0 => exact Or.inr (by unfold sq; rw [← h0, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul])
         | inr hn =>
           have hnp : (0 : F) < -u := by
             have h1 : (-u) + u < (-u) + (0 : F) := OrderedField.add_lt_add_left hn (-u)
             rwa [neg_add_cancel, add_zero] at h1
           have hpp : (0 : F) < (-u) * (-u) := OrderedField.mul_pos hnp hnp
-          rw [sdr_neg_mul_neg] at hpp
+          rw [_root_.AxiomaticCircuits.shared_563_of_neg_mul_neg] at hpp
           exact Or.inl hpp
     cases (le_iff_lt_or_eq (0 : F) (sq u)).mp hsq_nn with
     | inl hlt =>
@@ -229,19 +188,19 @@ private theorem sdr_normSq_real_div_one_add_ju {F : Type u} [OrderedField F]
     rw [show sq (1 : F) = (1 : F) by unfold sq; exact mul_one 1]
   unfold ComplexExt.normSq ComplexExt.div ComplexExt.mul ComplexExt.inv
   dsimp only
-  rw [hns, sdr_zero_mul, sdr_zero_mul, sub_zero, add_zero]
+  rw [hns, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, sub_zero, add_zero]
   have h1 : sq (a * (1 / ((1 : F) + sq u))) = sq a * (inv ((1 : F) + sq u) * inv ((1 : F) + sq u)) := by
     change (a * (1 / ((1 : F) + sq u))) * (a * (1 / ((1 : F) + sq u))) =
            (a * a) * (inv ((1 : F) + sq u) * inv ((1 : F) + sq u))
     rw [div_eq_mul_inv (1 : F) ((1 : F) + sq u), one_mul,
-        sdr_mul_four_mid a (inv ((1 : F) + sq u)) a (inv ((1 : F) + sq u))]
+        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm a (inv ((1 : F) + sq u)) a (inv ((1 : F) + sq u))]
   have h2 : sq (a * ((-u) / ((1 : F) + sq u))) = sq a * (sq u * (inv ((1 : F) + sq u) * inv ((1 : F) + sq u))) := by
     change (a * ((-u) / ((1 : F) + sq u))) * (a * ((-u) / ((1 : F) + sq u))) =
            (a * a) * ((u * u) * (inv ((1 : F) + sq u) * inv ((1 : F) + sq u)))
     rw [div_eq_mul_inv (-u) ((1 : F) + sq u), ← mul_assoc a (-u),
-        sdr_mul_four_mid (a * (-u)) (inv ((1 : F) + sq u))
+        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (a * (-u)) (inv ((1 : F) + sq u))
                          (a * (-u)) (inv ((1 : F) + sq u)),
-        sdr_mul_four_mid a (-u) a (-u), sdr_neg_mul_neg,
+        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm a (-u) a (-u), _root_.AxiomaticCircuits.shared_563_of_neg_mul_neg,
         mul_assoc (a * a) (u * u)]
   rw [h1, h2, ← mul_add]
   have hsum : inv ((1 : F) + sq u) * inv ((1 : F) + sq u) +
@@ -289,10 +248,10 @@ theorem spec_universal_sdr_rf_transceiver_polyphase_image_rejection
     apply ComplexExt.ext
     · show (0 : F) * ((1 : F) / ComplexExt.normSq ⟨1, 1⟩) -
            (0 : F) * ((-(1 : F)) / ComplexExt.normSq ⟨1, 1⟩) = 0
-      rw [sdr_zero_mul, sdr_zero_mul, sub_eq_add_neg, add_neg_cancel]
+      rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, sub_eq_add_neg, add_neg_cancel]
     · show (0 : F) * ((-(1 : F)) / ComplexExt.normSq ⟨1, 1⟩) +
            (0 : F) * ((1 : F) / ComplexExt.normSq ⟨1, 1⟩) = 0
-      rw [sdr_zero_mul, sdr_zero_mul, add_zero]
+      rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, add_zero]
   have h_pos_gain : ComplexExt.normSq (sdr_polyphase_pos_H (1 : F)) = (2 : F) := by
     unfold sdr_polyphase_pos_H
     rw [sdr_normSq_real_div_one_add_ju ((1 : F) + 1) 1]
@@ -315,13 +274,13 @@ theorem spec_universal_sdr_rf_transceiver_polyphase_image_rejection
         | inl hp => exact Or.inl (OrderedField.mul_pos hp hp)
         | inr hor =>
           cases hor with
-          | inl h0 => exact Or.inr (by unfold sq; rw [← h0, sdr_zero_mul])
+          | inl h0 => exact Or.inr (by unfold sq; rw [← h0, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul])
           | inr hn =>
             have hnp : (0 : F) < -u := by
               have h1 : (-u) + u < (-u) + (0 : F) := OrderedField.add_lt_add_left hn (-u)
               rwa [neg_add_cancel, add_zero] at h1
             have hpp : (0 : F) < (-u) * (-u) := OrderedField.mul_pos hnp hnp
-            rw [sdr_neg_mul_neg] at hpp
+            rw [_root_.AxiomaticCircuits.shared_563_of_neg_mul_neg] at hpp
             exact Or.inl hpp
       cases (le_iff_lt_or_eq (0 : F) (sq u)).mp hsq_nn with
       | inl hlt =>
@@ -348,14 +307,14 @@ theorem spec_universal_sdr_rf_transceiver_polyphase_image_rejection
       have h1 : ((1 : F) - u) * ((1 : F) - u) * inv ((1 : F) - u) =
           (0 : F) * inv ((1 : F) - u) := by rw [h0]
       rw [mul_assoc, mul_inv_cancel h1mu_ne,
-          mul_one, sdr_zero_mul] at h1
+          mul_one, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul] at h1
       exact h1mu_ne h1
     have hfrac_ne : sq (1 - u) / ((1 : F) + sq u) ≠ 0 := by
       intro h0
       have h1 : (sq (1 - u) / ((1 : F) + sq u)) * ((1 : F) + sq u) =
           (0 : F) * ((1 : F) + sq u) := by rw [h0]
       rw [div_eq_mul_inv, mul_assoc, inv_mul_cancel hD_ne,
-          mul_one, sdr_zero_mul] at h1
+          mul_one, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul] at h1
       exact hsq_ne h1
     have hmul_eq : (sq (1 + u) / ((1 : F) + sq u)) / (sq (1 - u) / ((1 : F) + sq u)) *
         sq (1 - u) = sq (1 + u) := by

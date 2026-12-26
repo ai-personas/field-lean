@@ -22,6 +22,7 @@ DOCS_DIR = REPO / "docs"
 THEOREMS_DIR = DOCS_DIR / "theorems"
 
 DOMAINS = [
+    ("Core", "FieldLeanCore", "Universal Zero-Axiom Meta-Kernel (`SetoidCarrier`, `SetoidIso` Structure Identity Principle, Five-Rule Theorem Transfer Calculus, `UCategory`/`UAdjunction` duality), Stratified Partial-Horn Setoid Theory Lattice (`USetoidMonoid` → `UCauchyCompleteField`), System-Generating Functors (`UGrothInt`, `ULocalizedRing`, `UQuotientCommRing`, `UPrimeField`, `UGaloisQuad`, `UComplex`/`UQuat`/`UOct`, `UWeilJet k`, `UTropical`, `UPadicInt`/`UPadicQ`), Certified Polynomial Normalizers, and Universal Dirac–Sheaf Cochain Theory"),
     ("Algebra", "FieldLeanAlgebra", "Constructive ordered/non-ordered fields (`OrderedField`, `NonOrderedField`, `ComplexExt`, `GF5`), Setoid symmetric monoidal categories, multivariate polynomials, and `R`-linear Hochschild cohomology"),
     ("Analysis", "FieldLeanAnalysis", "Zero-axiom `Init`-only constructive real analysis (`FieldLeanRat`, `CauchyReal`, `realExp`, `realPi`, clamped `realLnPos`, Bishop–Bridges Prop. 5.4, FTC I–II), multi-node nonlinear MNA ODE convergence, and bottom-up thermodynamic bounds"),
     ("Circuits", "FieldLeanCircuits", "Electrodynamic conservation, passivity/Foster/reciprocity, three-phase & power stages, switched-capacitor & metamaterials, topolectric waveguides, energy harvesting, graph-Hodge synthesis, superconducting braiding, industrial magnetics, charge/flux braids, and open-system dichotomies"),
@@ -120,6 +121,12 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
     "FieldLean/Circuits/NonconservativeOpenSystems.lean": [
         ("Open-System SPICE Report", "verification/spice/reports/circuits_nonconservative_open_systems_spice_report.md"),
         ("LaTeX Technical Report", "papers/latex/circuits_nonconservative_open_system_theorems_technical_report.tex"),
+    ],
+    "FieldLean/Synthesis/ContinuumEquivalence.lean": [
+        ("Conference Manuscript", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
+    ],
+    "FieldLean/Synthesis/UniversalCoreBridge.lean": [
+        ("Synthesis Paper", "papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex"),
     ],
 }
 
@@ -268,8 +275,9 @@ def render_module_md(domain: str, info: dict) -> str:
     rel = info["rel"]
     name = info["name"]
     lean_link = f"../../../{rel}"
+    mod_qual = rel[:-5].replace("/", ".") if rel.endswith(".lean") else f"FieldLean.{domain}.{name}"
     out: list[str] = [
-        f"# `FieldLean.{domain}.{name}`",
+        f"# `{mod_qual}`",
         "",
         f"- **Canonical Lean 4.15.0 Source:** [`{rel}`]({lean_link})",
         f"- **Verified Metrics:** `{info['lines']:,}` lines · `{len(info['pub_thms']):,}` public theorems · `{info['priv_count']:,}` private theorems · `{info['defs']:,}` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)",
@@ -981,16 +989,16 @@ def generate_all() -> dict[pathlib.Path, str]:
     files_out: dict[pathlib.Path, str] = {}
     domain_stats: dict[str, list[dict]] = {}
 
-    # Parse all 102 .lean files
+    # Parse all 113 .lean files
     all_lean = sorted(FIELD_LEAN.rglob("*.lean"))
-    assert len(all_lean) == 102, f"Expected 102 .lean files, found {len(all_lean)}"
+    assert len(all_lean) == 113, f"Expected 113 .lean files, found {len(all_lean)}"
 
     all_root_info = parse_lean_file(FIELD_LEAN / "All.lean")
     specs_infos = [parse_lean_file(p) for p in sorted((FIELD_LEAN / "Hardware/Specs").glob("*.lean"))]
 
     for dom, _, _ in DOMAINS:
         dom_dir = FIELD_LEAN / dom
-        direct_files = sorted(dom_dir.glob("*.lean"))
+        direct_files = sorted(dom_dir.rglob("*.lean")) if dom == "Core" else sorted(dom_dir.glob("*.lean"))
         infos = [parse_lean_file(p) for p in direct_files]
         domain_stats[dom] = infos
         if dom == "WeilJets":
@@ -1005,7 +1013,7 @@ def generate_all() -> dict[pathlib.Path, str]:
             if dom == "Hardware":
                 files_out[THEOREMS_DIR / "Hardware" / "Specs.md"] = render_group_md(
                     "Formal Hardware & SoC Specifications (`FieldLean/Hardware/Specs/`)",
-                    "Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`21,379` audited constants, `98,501` edges, `0` axioms).",
+                    "Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`18,134` audited constants, `114,402` edges, `0` axioms).",
                     specs_infos,
                 )
 
@@ -1020,27 +1028,27 @@ def generate_all() -> dict[pathlib.Path, str]:
 
     # Build clean domain-first docs/THEOREM_INDEX.md
     idx: list[str] = [
-        "# FieldLean `v1.94.0` — Domain-First Master Theorem Index",
+        "# FieldLean `v2.0.0` — Domain-First Master Theorem Index",
         "",
-        f"**`{len(all_infos)}` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `{tot_lines:,}` Lines · `{tot_pub:,}` Public + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `37,518` Library + `21,379` Spec Audited Constants · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `531/531` `pytest` · `85` SPICE Packs (`465/465 PASS`) · `57` LaTeX Manuscripts**",
+        f"**`{len(all_infos)}` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `{tot_lines:,}` Lines · `{tot_pub:,}` Public + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `57` LaTeX Manuscripts**",
         "",
         "> Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).",
         "",
-        "## Verification Summary (`v1.94.0`)",
+        "## Verification Summary (`v2.0.0`)",
         "",
         "| Metric | Verified Value |",
         "| :--- | :--- |",
         f"| **Canonical Proof Architecture** | Single deduplicated `{len(all_infos)}`-file Lean 4.15.0 `import` DAG rooted at [`FieldLean/All.lean`](../FieldLean/All.lean) (`Init`-only, zero Mathlib, `-DwarningAsError=true --tstack=131072`) |",
-        f"| **Theorem & Constant Footprint** | `{tot_pub:,}` public + `{tot_priv:,}` private = `{tot_pub + tot_priv:,}` theorems (`{tot_defs:,}` defs/structures); `FieldLean.All`: `37,518` constants / `262,294` edges; `FieldLeanHardwareSpecs`: `21,379` constants / `98,501` edges |",
-        "| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (`trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean)), `0` Pass-5 findings, `218/218` law structures verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |",
-        "| **Python Simulator & Oracles** | `30` `pytest` verification suites (`531/531 PASS` in [`verification/simulator/checks/`](../verification/simulator/checks/)) |",
+        f"| **Theorem & Constant Footprint** | `{tot_pub:,}` public + `{tot_priv:,}` private = `{tot_pub + tot_priv:,}` deduplicated theorems (`{tot_defs:,}` defs/structures; `31,422` unified + `18,134` hardware-spec kernel-audited constants across `273,891` + `114,402` internal dependency edges) across `10` Lake libraries (`FieldLeanCore` .. `FieldLean`) |",
+        "| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (`trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith`), `0` findings across all `15` Pass-5 kernel gates (`387/387` + `262/262` symbolic `OfNat` instances verified), `391` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean), and `12`-gate audit (`260/260` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |",
+        "| **Python Simulator & Oracles** | `30` `pytest` verification suites (`533/533 PASS` in [`verification/simulator/checks/`](../verification/simulator/checks/)) |",
         "| **Hardware SPICE Suite (`ngspice`)** | `85` packs (`465/465 PASS`: `349` `PHYSICAL_COTS`, `50` `HYBRID_ANALOG`, `66` `BEHAVIORAL_EMUL`) in [`verification/spice/`](../verification/spice/) |",
         "| **LaTeX Manuscripts** | `57` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. full formal-methods manuscripts for [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex) & [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex)) |",
         "| **Interactive Browser Labs** | `12` HTML5 browser simulators ([`web/index.html`](../web/index.html)) |",
         "",
         "### Honest Scope Statement",
         "",
-        "Theorems parameterized over `OrderedField F` or `NonOrderedField K` (`GF5`, `ComplexExt F`) establish exact algebraic, combinatorial, and lumped-network identities. Constructive analytic/continuum theorems are proved separately over Bishop–Bridges `CauchyReal` in [`FieldLean/Analysis/`](../FieldLean/Analysis/) and linked into [`FieldLean/Synthesis/ContinuumEquivalence.lean`](../FieldLean/Synthesis/ContinuumEquivalence.lean) and [`FieldLean/All.lean`](../FieldLean/All.lean). Companion Python compilers (`verification/simulator/*_compiler.py`) are prototype emitters aligned with the Lean record specifications.",
+        "Theorems parameterized over `OrderedField F` or `NonOrderedField K` (`GF5`, `ComplexExt F`) establish exact algebraic, combinatorial, and lumped-network identities. The universal Setoid meta-kernel in [`FieldLean/Core/`](../FieldLean/Core/) (`SetoidIso` Structure Identity Principle, Five-Rule Theorem Transfer Calculus, stratified Partial-Horn Setoid theory lattice `USetoidMonoid` → `UCauchyCompleteField`, system-generating functors, certified polynomial normalizers, and universal Dirac–Sheaf cochain theory) connects discrete, finite-field, complex, Weil-jet, topological, and continuum models via [`FieldLean/Synthesis/UniversalCoreBridge.lean`](../FieldLean/Synthesis/UniversalCoreBridge.lean). Constructive analytic/continuum theorems are proved over Bishop–Bridges `CauchyReal` in [`FieldLean/Analysis/`](../FieldLean/Analysis/) and linked (including exact quadratic radical embeddings `ℚ(√2), ℚ(√3), ℚ(√5) ↪ CauchyReal` and special-angle trigonometric evaluations) into [`FieldLean/Synthesis/ContinuumEquivalence.lean`](../FieldLean/Synthesis/ContinuumEquivalence.lean) and [`FieldLean/All.lean`](../FieldLean/All.lean). Companion Python compilers (`verification/simulator/*_compiler.py`) are prototype emitters aligned with the Lean record specifications.",
         "",
         "## Domain Architecture Summary (`FieldLean/` ↔ `docs/theorems/`)",
         "",
@@ -1063,10 +1071,10 @@ def generate_all() -> dict[pathlib.Path, str]:
             )
 
     idx.append(
-        f"| [`All.lean`](../FieldLean/All.lean) | `FieldLean` | `1` | `{all_root_info['lines']:,}` | `{len(all_root_info['pub_thms']):,}` | `{all_root_info['priv_count']:,}` | Unified single-DAG root importing all 101 downstream modules (`37,518` audited constants, `0` axioms) |"
+        f"| [`All.lean`](../FieldLean/All.lean) | `FieldLean` | `1` | `{all_root_info['lines']:,}` | `{len(all_root_info['pub_thms']):,}` | `{all_root_info['priv_count']:,}` | Unified single-DAG root importing all 112 downstream modules (`0` axioms) |"
     )
     idx.append(
-        f"| **Total** | **`9` Lake Libraries** | **`{len(all_infos)}`** | **`{tot_lines:,}`** | **`{tot_pub:,}`** | **`{tot_priv:,}`** | **Complete zero-axiom `FieldLean` repository** |"
+        f"| **Total** | **`10` Lake Libraries** | **`{len(all_infos)}`** | **`{tot_lines:,}`** | **`{tot_pub:,}`** | **`{tot_priv:,}`** | **Complete zero-axiom `FieldLean` repository** |"
     )
     idx.append("")
 

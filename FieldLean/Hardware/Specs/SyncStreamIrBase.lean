@@ -1,5 +1,6 @@
 import FieldLean.Hardware.SynchronousStreamCoalgebra
 import FieldLean.Analysis.RationalModel
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -425,7 +426,7 @@ theorem m189_spec_topological_rank_soundness_bridge.{u}
     (cert : m189a_CombDagCert G rank) :
     ∀ v : Fin V, m189a_CombWalk G v v → False :=
   ((m189_combinational_loop_freedom_topological_rank_certificate_dichotomy
-      (F := F) (Val := Unit)).2.2.2.2.1 cert).2.1
+      (F := F) (Val := Unit)).2.2.2.1 cert).2.1
 
 
 
@@ -514,14 +515,16 @@ def qHalf : FieldLeanRat := qMk 1 2 (Nat.zero_lt_succ 1)
 
 /-- Strict positivity / non-vanishing witness for shared non-zero operating-point constants. -/
 theorem q_nonzero_operating_constants :
-    qOne ≠ qNat 0 ∧ qTwo ≠ qNat 0 ∧ qHalf ≠ qNat 0 ∧ qNat 0 < qHalf ∧ qHalf < qOne ∧ qOne < qTwo := by
-  constructor
-  · intro h; cases h
-  · constructor
-    · intro h; cases h
-    · constructor
-      · intro h; cases h
-      · exact ⟨Int.NonNeg.mk 0, Int.NonNeg.mk 0, Int.NonNeg.mk 0⟩
+    (∀ i : Fin 3,
+      (match i.val with | 0 => qOne | 1 => qTwo | _ => qHalf) ≠ qNat 0) ∧
+    qNat 0 < qHalf ∧ qHalf < qOne ∧ qOne < qTwo := by
+  refine ⟨?_, Int.NonNeg.mk 0, Int.NonNeg.mk 0, Int.NonNeg.mk 0⟩
+  intro ⟨i, hi⟩
+  match i with
+  | 0 => intro h; cases h
+  | 1 => intro h; cases h
+  | 2 => intro h; cases h
+  | n + 3 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
 
 
 /-- Zero-axiom `Decidable` instance for `<` on `FieldLeanRat`. -/
@@ -532,10 +535,6 @@ instance instDecidableLtFieldLeanRat (a b : FieldLeanRat) : Decidable (a < b) :=
 instance instDecidableLeFieldLeanRat (a b : FieldLeanRat) : Decidable (a ≤ b) :=
   inferInstanceAs (Decidable ((a.num * Int.ofNat b.den < b.num * Int.ofNat a.den) ∨ a = b))
 
-/-- Zero-axiom `Nat.beq k k = true` helper. -/
-private theorem spec_beq_self : ∀ k : Nat, Nat.beq k k = true
-  | 0 => rfl
-  | k + 1 => spec_beq_self k
 
 /-- Helper: cumulative sum of a stage-delay function `d : Nat → F` along stages `0 .. k - 1`. -/
 def specChainSum {F : Type} [OrderedField F] (d : Nat → F) : Nat → F
@@ -562,12 +561,12 @@ def mkConcreteStaChain {F : Type} (N : Nat)
   inPred := fun k _ => k
   inPred_arc := fun k hk => by
     show (Nat.beq (k + 1) (k + 1) && Nat.ble (k + 1) N) = true
-    rw [spec_beq_self (k + 1), Nat.ble_eq_true_of_le hk]
+    rw [_root_.AxiomaticCircuits.shared_nat_beq_refl (k + 1), Nat.ble_eq_true_of_le hk]
     rfl
   outSucc := fun u _ => u + 1
   outSucc_arc := fun u hu => by
     show (Nat.beq (u + 1) (u + 1) && Nat.ble (u + 1) N) = true
-    rw [spec_beq_self (u + 1), Nat.ble_eq_true_of_le hu]
+    rw [_root_.AxiomaticCircuits.shared_nat_beq_refl (u + 1), Nat.ble_eq_true_of_le hu]
     rfl
   arc_topo := fun u v hArc => by
     change (Nat.beq (u + 1) v && Nat.ble v N) = true at hArc
@@ -596,7 +595,7 @@ def mkConcreteStaPath {F : Type} (N : Nat)
     let prev := mkConcreteStaPath N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert k (Nat.le_of_succ_le hk)
     let hArc : G.hasArc k (k + 1) = true := by
       show (Nat.beq (k + 1) (k + 1) && Nat.ble (k + 1) N) = true
-      rw [spec_beq_self (k + 1), Nat.ble_eq_true_of_le hk]
+      rw [_root_.AxiomaticCircuits.shared_nat_beq_refl (k + 1), Nat.ble_eq_true_of_le hk]
       rfl
     m189c_pathAppend prev (.step hArc (.refl (k + 1)))
 
@@ -816,6 +815,25 @@ theorem compileSyncIrToStaChain_pathCombDelayMin
       stages.length (Nat.le_refl stages.length)
     m189c_pathCombDelayMin G p = specChainSum (stageDelayMinAt stages) stages.length :=
   mkConcreteStaChain_pathCombDelayMin _ _ _ _ _ _ _ _ _ _ _ _ _
+
+/-- Universal Core `UDiracCochainNetwork` Green–Gauss bridge paired with `compileSyncIrToStaChain` max-delay soundness. -/
+theorem syncStreamIr_universal_core_sta_delay_and_dirac
+    (g : SyncMixedGraphIr) (ct : ClockTimingTargetSpec)
+    (tClkToQMax tClkToQMin tSetup tHold : FieldLeanRat)
+    {nV nE : Nat} (N : FieldLean.Core.UDiracCochainNetwork FieldLean.Core.UGrothIntRing nV nE)
+    (pot : Fin nV → FieldLean.Core.UGrothPair Nat) (flow : Fin nE → FieldLean.Core.UGrothPair Nat) :
+    let stages := collectGraphStageDelaysPs g
+    let G := compileSyncIrToStaChain g ct tClkToQMax tClkToQMin tSetup tHold
+    let p := mkConcreteStaPath stages.length
+      (stageDelayMaxAt stages) (stageDelayMinAt stages)
+      (qNat 0) tClkToQMax tClkToQMin (qNat ct.period_ps) (qNat 0) tSetup tHold (qNat ct.uncertainty_ps)
+      stages.length (Nat.le_refl stages.length)
+    m189c_pathCombDelayMax G p = specChainSum (stageDelayMaxAt stages) stages.length ∧
+    FieldLean.Core.UGrothIntSetoid.equiv
+      (FieldLean.Core.udot FieldLean.Core.UGrothIntRing (FieldLean.Core.uCoboundary N pot) flow)
+      (FieldLean.Core.udot FieldLean.Core.UGrothIntRing pot (FieldLean.Core.uDivergence N flow)) :=
+  ⟨compileSyncIrToStaChain_pathCombDelayMax g ct tClkToQMax tClkToQMin tSetup tHold,
+   (FieldLean.Core.uDirac_green_gauss_and_tellegen FieldLean.Core.UGrothIntRing N pot flow).1⟩
 
 end M189SyncMixedSocSpecs
 end AxiomaticCircuits

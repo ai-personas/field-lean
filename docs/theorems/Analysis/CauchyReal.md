@@ -1,7 +1,7 @@
 # `FieldLean.Analysis.CauchyReal`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Analysis/CauchyReal.lean`](../../../FieldLean/Analysis/CauchyReal.lean)
-- **Verified Metrics:** `2,712` lines · `92` public theorems · `56` private theorems · `55` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `2,732` lines · `102` public theorems · `46` private theorems · `56` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -9,7 +9,7 @@
 
 Wave 2 — Slice 02: Bottom-Up Bishop–Bridges Constructive Real Numbers (`Init`-only Lean 4.15.0, 100% zero-axiom: no `propext`, no `Quot.sound`, no `Classical.choice`, no `funext`, no `sorryAx`). Equality on `CauchyReal` is an explicit Setoid equivalence relation `RealEquiv`.
 
-## Public Zero-Axiom Theorems (`92`)
+## Public Zero-Axiom Theorems (`102`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -22,86 +22,96 @@ Wave 2 — Slice 02: Bottom-Up Bishop–Bridges Constructive Real Numbers (`Init
 | [`L57`](../../../FieldLean/Analysis/CauchyReal.lean#L57) | `le_natMax4_2` | — |
 | [`L60`](../../../FieldLean/Analysis/CauchyReal.lean#L60) | `le_natMax4_3` | — |
 | [`L63`](../../../FieldLean/Analysis/CauchyReal.lean#L63) | `le_natMax4_4` | — |
-| [`L498`](../../../FieldLean/Analysis/CauchyReal.lean#L498) | `ratAbs_of_neg` | — |
-| [`L504`](../../../FieldLean/Analysis/CauchyReal.lean#L504) | `ratAbs_of_nonneg` | — |
-| [`L510`](../../../FieldLean/Analysis/CauchyReal.lean#L510) | `ratAbs_nonneg` | — |
-| [`L516`](../../../FieldLean/Analysis/CauchyReal.lean#L516) | `ratAbs_neg` | — |
-| [`L530`](../../../FieldLean/Analysis/CauchyReal.lean#L530) | `ratAbs_zero` | — |
-| [`L533`](../../../FieldLean/Analysis/CauchyReal.lean#L533) | `ratAbs_eq_zero_iff` | — |
-| [`L542`](../../../FieldLean/Analysis/CauchyReal.lean#L542) | `le_ratAbs_self` | — |
-| [`L548`](../../../FieldLean/Analysis/CauchyReal.lean#L548) | `neg_ratAbs_le` | — |
-| [`L555`](../../../FieldLean/Analysis/CauchyReal.lean#L555) | `ratAbs_le_iff` | — |
-| [`L570`](../../../FieldLean/Analysis/CauchyReal.lean#L570) | `ratAbs_add_le` | — |
-| [`L578`](../../../FieldLean/Analysis/CauchyReal.lean#L578) | `ratAbs_sub_comm` | — |
-| [`L582`](../../../FieldLean/Analysis/CauchyReal.lean#L582) | `ratAbs_sub_le` | — |
-| [`L587`](../../../FieldLean/Analysis/CauchyReal.lean#L587) | `ratAbs_sub_ratAbs_le` | — |
-| [`L613`](../../../FieldLean/Analysis/CauchyReal.lean#L613) | `ratAbs_mul` | — |
-| [`L654`](../../../FieldLean/Analysis/CauchyReal.lean#L654) | `ratAbs_inv` | — |
-| [`L671`](../../../FieldLean/Analysis/CauchyReal.lean#L671) | `le_ratMax_left` | — |
-| [`L677`](../../../FieldLean/Analysis/CauchyReal.lean#L677) | `le_ratMax_right` | — |
-| [`L689`](../../../FieldLean/Analysis/CauchyReal.lean#L689) | `ratMax_le_iff` | — |
-| [`L700`](../../../FieldLean/Analysis/CauchyReal.lean#L700) | `ratMax_zero_sub_le` | — |
-| [`L751`](../../../FieldLean/Analysis/CauchyReal.lean#L751) | `ratNatCast_zero` | — |
-| [`L752`](../../../FieldLean/Analysis/CauchyReal.lean#L752) | `ratNatCast_one` | — |
-| [`L754`](../../../FieldLean/Analysis/CauchyReal.lean#L754) | `ratNatCast_succ` | — |
-| [`L756`](../../../FieldLean/Analysis/CauchyReal.lean#L756) | `ratNatCast_add` | — |
-| [`L762`](../../../FieldLean/Analysis/CauchyReal.lean#L762) | `ratNatCast_mul` | — |
-| [`L768`](../../../FieldLean/Analysis/CauchyReal.lean#L768) | `ratNatCast_nonneg` | — |
-| [`L775`](../../../FieldLean/Analysis/CauchyReal.lean#L775) | `ratNatCast_pos` | — |
-| [`L779`](../../../FieldLean/Analysis/CauchyReal.lean#L779) | `ratNatCast_ne_zero` | — |
-| [`L782`](../../../FieldLean/Analysis/CauchyReal.lean#L782) | `ratNatCast_le_mono` | — |
-| [`L885`](../../../FieldLean/Analysis/CauchyReal.lean#L885) | `invSucc_eq_inv` | — |
-| [`L889`](../../../FieldLean/Analysis/CauchyReal.lean#L889) | `invSucc_pos` | — |
-| [`L893`](../../../FieldLean/Analysis/CauchyReal.lean#L893) | `invSucc_nonneg` | — |
-| [`L896`](../../../FieldLean/Analysis/CauchyReal.lean#L896) | `invSucc_le_invSucc` | — |
-| [`L900`](../../../FieldLean/Analysis/CauchyReal.lean#L900) | `invSucc_mul_eq` | — |
-| [`L908`](../../../FieldLean/Analysis/CauchyReal.lean#L908) | `invSucc_add_invSucc_eq` | — |
-| [`L914`](../../../FieldLean/Analysis/CauchyReal.lean#L914) | `invSucc_add3_eq` | — |
-| [`L924`](../../../FieldLean/Analysis/CauchyReal.lean#L924) | `invSucc_add4_eq` | — |
-| [`L936`](../../../FieldLean/Analysis/CauchyReal.lean#L936) | `invSucc_mul_invSucc` | — |
-| [`L959`](../../../FieldLean/Analysis/CauchyReal.lean#L959) | `cauchy_tail` | — |
-| [`L967`](../../../FieldLean/Analysis/CauchyReal.lean#L967) | `realBound_pos` | — |
-| [`L970`](../../../FieldLean/Analysis/CauchyReal.lean#L970) | `realBound_spec` | — |
-| [`L995`](../../../FieldLean/Analysis/CauchyReal.lean#L995) | `realEquiv_refl` | — |
-| [`L1000`](../../../FieldLean/Analysis/CauchyReal.lean#L1000) | `realEquiv_symm` | — |
-| [`L1006`](../../../FieldLean/Analysis/CauchyReal.lean#L1006) | `realEquiv_trans` | — |
-| [`L1027`](../../../FieldLean/Analysis/CauchyReal.lean#L1027) | `realOfRat_equiv_iff` | — |
-| [`L1144`](../../../FieldLean/Analysis/CauchyReal.lean#L1144) | `realAdd_congr` | — |
-| [`L1158`](../../../FieldLean/Analysis/CauchyReal.lean#L1158) | `realNeg_congr` | — |
-| [`L1168`](../../../FieldLean/Analysis/CauchyReal.lean#L1168) | `realSub_congr` | — |
-| [`L1172`](../../../FieldLean/Analysis/CauchyReal.lean#L1172) | `realMul_congr` | — |
-| [`L1212`](../../../FieldLean/Analysis/CauchyReal.lean#L1212) | `realAdd_assoc` | — |
-| [`L1219`](../../../FieldLean/Analysis/CauchyReal.lean#L1219) | `realAdd_comm` | — |
-| [`L1225`](../../../FieldLean/Analysis/CauchyReal.lean#L1225) | `realZero_add` | — |
-| [`L1231`](../../../FieldLean/Analysis/CauchyReal.lean#L1231) | `realAdd_zero` | — |
-| [`L1234`](../../../FieldLean/Analysis/CauchyReal.lean#L1234) | `realNeg_add_cancel` | — |
-| [`L1240`](../../../FieldLean/Analysis/CauchyReal.lean#L1240) | `realAdd_neg_cancel` | — |
-| [`L1243`](../../../FieldLean/Analysis/CauchyReal.lean#L1243) | `realMul_assoc` | — |
-| [`L1250`](../../../FieldLean/Analysis/CauchyReal.lean#L1250) | `realMul_comm` | — |
-| [`L1256`](../../../FieldLean/Analysis/CauchyReal.lean#L1256) | `realOne_mul` | — |
-| [`L1262`](../../../FieldLean/Analysis/CauchyReal.lean#L1262) | `realMul_one` | — |
-| [`L1265`](../../../FieldLean/Analysis/CauchyReal.lean#L1265) | `realLeft_distrib` | — |
-| [`L1273`](../../../FieldLean/Analysis/CauchyReal.lean#L1273) | `realRight_distrib` | — |
-| [`L1301`](../../../FieldLean/Analysis/CauchyReal.lean#L1301) | `realLe_refl` | — |
-| [`L1307`](../../../FieldLean/Analysis/CauchyReal.lean#L1307) | `realLe_trans` | — |
-| [`L1320`](../../../FieldLean/Analysis/CauchyReal.lean#L1320) | `realLe_antisymm` | — |
-| [`L1348`](../../../FieldLean/Analysis/CauchyReal.lean#L1348) | `realLe_of_equiv` | — |
-| [`L1356`](../../../FieldLean/Analysis/CauchyReal.lean#L1356) | `realLe_congr` | — |
-| [`L1364`](../../../FieldLean/Analysis/CauchyReal.lean#L1364) | `realLe_bound_congr` | Representation-extensional upper-bound comparison: if `x ≈ᵣ y`, any rational upper bound on `x` is also an upper bound on `y`, independent of representation… |
-| [`L1368`](../../../FieldLean/Analysis/CauchyReal.lean#L1368) | `realOfRat_le_iff` | — |
-| [`L1421`](../../../FieldLean/Analysis/CauchyReal.lean#L1421) | `realLt_irrefl` | — |
-| [`L1446`](../../../FieldLean/Analysis/CauchyReal.lean#L1446) | `realAdd_le_add` | — |
-| [`L1468`](../../../FieldLean/Analysis/CauchyReal.lean#L1468) | `realSq_nonneg` | — |
-| [`L1544`](../../../FieldLean/Analysis/CauchyReal.lean#L1544) | `realMul_invPos_cancel` | — |
-| [`L1557`](../../../FieldLean/Analysis/CauchyReal.lean#L1557) | `realMul_inv_cancel` | — |
-| [`L1632`](../../../FieldLean/Analysis/CauchyReal.lean#L1632) | `realLim_tendsto` | — |
-| [`L2073`](../../../FieldLean/Analysis/CauchyReal.lean#L2073) | `realSqrt_nonneg` | — |
-| [`L2084`](../../../FieldLean/Analysis/CauchyReal.lean#L2084) | `realSqrt_mul_self` | — |
-| [`L2141`](../../../FieldLean/Analysis/CauchyReal.lean#L2141) | `realPyth_sq` | Constructive Pythagorean theorem on `CauchyReal` (bottom-up `h_pyth` with zero postulation!). |
-| [`L2199`](../../../FieldLean/Analysis/CauchyReal.lean#L2199) | `nat_lt_two_pow_bitLen` | — |
-| [`L2202`](../../../FieldLean/Analysis/CauchyReal.lean#L2202) | `nat_le_two_pow_bitLen` | — |
-| [`L2386`](../../../FieldLean/Analysis/CauchyReal.lean#L2386) | `realSqrtFast_nonneg` | — |
-| [`L2397`](../../../FieldLean/Analysis/CauchyReal.lean#L2397) | `realSqrtFast_mul_self` | — |
-| [`L2454`](../../../FieldLean/Analysis/CauchyReal.lean#L2454) | `realSqrtFast_equiv_realSqrt` | Constructive equivalence `realSqrtFast x hx ≈ᵣ realSqrt x hx` via `cr_sq_diff_le`. |
-| [`L2548`](../../../FieldLean/Analysis/CauchyReal.lean#L2548) | `realPos_congr` | Constructive positivity respects `RealEquiv` (returning `Nonempty (RealPos b)` to avoid eliminating `∃` from `Prop` into `Type` without `Classical.choice`). |
-| [`L2576`](../../../FieldLean/Analysis/CauchyReal.lean#L2576) | `realLt_congr` | Constructive strict order `RealLt` respects `RealEquiv`. |
+| [`L112`](../../../FieldLean/Analysis/CauchyReal.lean#L112) | `shared_110_cr_nat_eq_one_of_dvd_one` | — |
+| [`L462`](../../../FieldLean/Analysis/CauchyReal.lean#L462) | `ratAbs_of_neg` | — |
+| [`L468`](../../../FieldLean/Analysis/CauchyReal.lean#L468) | `ratAbs_of_nonneg` | — |
+| [`L474`](../../../FieldLean/Analysis/CauchyReal.lean#L474) | `ratAbs_nonneg` | — |
+| [`L480`](../../../FieldLean/Analysis/CauchyReal.lean#L480) | `ratAbs_neg` | — |
+| [`L494`](../../../FieldLean/Analysis/CauchyReal.lean#L494) | `ratAbs_zero` | — |
+| [`L497`](../../../FieldLean/Analysis/CauchyReal.lean#L497) | `ratAbs_eq_zero_iff` | — |
+| [`L506`](../../../FieldLean/Analysis/CauchyReal.lean#L506) | `le_ratAbs_self` | — |
+| [`L512`](../../../FieldLean/Analysis/CauchyReal.lean#L512) | `neg_ratAbs_le` | — |
+| [`L519`](../../../FieldLean/Analysis/CauchyReal.lean#L519) | `ratAbs_le_iff` | — |
+| [`L534`](../../../FieldLean/Analysis/CauchyReal.lean#L534) | `ratAbs_add_le` | — |
+| [`L542`](../../../FieldLean/Analysis/CauchyReal.lean#L542) | `ratAbs_sub_comm` | — |
+| [`L546`](../../../FieldLean/Analysis/CauchyReal.lean#L546) | `ratAbs_sub_le` | — |
+| [`L551`](../../../FieldLean/Analysis/CauchyReal.lean#L551) | `ratAbs_sub_ratAbs_le` | — |
+| [`L577`](../../../FieldLean/Analysis/CauchyReal.lean#L577) | `ratAbs_mul` | — |
+| [`L618`](../../../FieldLean/Analysis/CauchyReal.lean#L618) | `ratAbs_inv` | — |
+| [`L635`](../../../FieldLean/Analysis/CauchyReal.lean#L635) | `le_ratMax_left` | — |
+| [`L641`](../../../FieldLean/Analysis/CauchyReal.lean#L641) | `le_ratMax_right` | — |
+| [`L653`](../../../FieldLean/Analysis/CauchyReal.lean#L653) | `ratMax_le_iff` | — |
+| [`L664`](../../../FieldLean/Analysis/CauchyReal.lean#L664) | `ratMax_zero_sub_le` | — |
+| [`L715`](../../../FieldLean/Analysis/CauchyReal.lean#L715) | `ratNatCast_zero` | — |
+| [`L716`](../../../FieldLean/Analysis/CauchyReal.lean#L716) | `ratNatCast_one` | — |
+| [`L718`](../../../FieldLean/Analysis/CauchyReal.lean#L718) | `ratNatCast_succ` | — |
+| [`L720`](../../../FieldLean/Analysis/CauchyReal.lean#L720) | `ratNatCast_add` | — |
+| [`L726`](../../../FieldLean/Analysis/CauchyReal.lean#L726) | `ratNatCast_mul` | — |
+| [`L732`](../../../FieldLean/Analysis/CauchyReal.lean#L732) | `ratNatCast_nonneg` | — |
+| [`L739`](../../../FieldLean/Analysis/CauchyReal.lean#L739) | `ratNatCast_pos` | — |
+| [`L743`](../../../FieldLean/Analysis/CauchyReal.lean#L743) | `ratNatCast_ne_zero` | — |
+| [`L746`](../../../FieldLean/Analysis/CauchyReal.lean#L746) | `ratNatCast_le_mono` | — |
+| [`L755`](../../../FieldLean/Analysis/CauchyReal.lean#L755) | `shared_656_fl_nat_gcd_one_right` | — |
+| [`L843`](../../../FieldLean/Analysis/CauchyReal.lean#L843) | `invSucc_eq_inv` | — |
+| [`L847`](../../../FieldLean/Analysis/CauchyReal.lean#L847) | `invSucc_pos` | — |
+| [`L851`](../../../FieldLean/Analysis/CauchyReal.lean#L851) | `invSucc_nonneg` | — |
+| [`L854`](../../../FieldLean/Analysis/CauchyReal.lean#L854) | `invSucc_le_invSucc` | — |
+| [`L858`](../../../FieldLean/Analysis/CauchyReal.lean#L858) | `invSucc_mul_eq` | — |
+| [`L866`](../../../FieldLean/Analysis/CauchyReal.lean#L866) | `invSucc_add_invSucc_eq` | — |
+| [`L872`](../../../FieldLean/Analysis/CauchyReal.lean#L872) | `invSucc_add3_eq` | — |
+| [`L882`](../../../FieldLean/Analysis/CauchyReal.lean#L882) | `invSucc_add4_eq` | — |
+| [`L894`](../../../FieldLean/Analysis/CauchyReal.lean#L894) | `invSucc_mul_invSucc` | — |
+| [`L917`](../../../FieldLean/Analysis/CauchyReal.lean#L917) | `cauchy_tail` | — |
+| [`L925`](../../../FieldLean/Analysis/CauchyReal.lean#L925) | `realBound_pos` | — |
+| [`L928`](../../../FieldLean/Analysis/CauchyReal.lean#L928) | `realBound_spec` | — |
+| [`L953`](../../../FieldLean/Analysis/CauchyReal.lean#L953) | `realEquiv_refl` | — |
+| [`L958`](../../../FieldLean/Analysis/CauchyReal.lean#L958) | `realEquiv_symm` | — |
+| [`L964`](../../../FieldLean/Analysis/CauchyReal.lean#L964) | `realEquiv_trans` | — |
+| [`L985`](../../../FieldLean/Analysis/CauchyReal.lean#L985) | `realOfRat_equiv_iff` | — |
+| [`L1102`](../../../FieldLean/Analysis/CauchyReal.lean#L1102) | `realAdd_congr` | — |
+| [`L1116`](../../../FieldLean/Analysis/CauchyReal.lean#L1116) | `realNeg_congr` | — |
+| [`L1126`](../../../FieldLean/Analysis/CauchyReal.lean#L1126) | `realSub_congr` | — |
+| [`L1130`](../../../FieldLean/Analysis/CauchyReal.lean#L1130) | `realMul_congr` | — |
+| [`L1170`](../../../FieldLean/Analysis/CauchyReal.lean#L1170) | `realAdd_assoc` | — |
+| [`L1177`](../../../FieldLean/Analysis/CauchyReal.lean#L1177) | `realAdd_comm` | — |
+| [`L1183`](../../../FieldLean/Analysis/CauchyReal.lean#L1183) | `realZero_add` | — |
+| [`L1189`](../../../FieldLean/Analysis/CauchyReal.lean#L1189) | `realAdd_zero` | — |
+| [`L1192`](../../../FieldLean/Analysis/CauchyReal.lean#L1192) | `realNeg_add_cancel` | — |
+| [`L1198`](../../../FieldLean/Analysis/CauchyReal.lean#L1198) | `realAdd_neg_cancel` | — |
+| [`L1201`](../../../FieldLean/Analysis/CauchyReal.lean#L1201) | `realMul_assoc` | — |
+| [`L1208`](../../../FieldLean/Analysis/CauchyReal.lean#L1208) | `realMul_comm` | — |
+| [`L1214`](../../../FieldLean/Analysis/CauchyReal.lean#L1214) | `realOne_mul` | — |
+| [`L1220`](../../../FieldLean/Analysis/CauchyReal.lean#L1220) | `realMul_one` | — |
+| [`L1223`](../../../FieldLean/Analysis/CauchyReal.lean#L1223) | `realLeft_distrib` | — |
+| [`L1231`](../../../FieldLean/Analysis/CauchyReal.lean#L1231) | `realRight_distrib` | — |
+| [`L1259`](../../../FieldLean/Analysis/CauchyReal.lean#L1259) | `realLe_refl` | — |
+| [`L1265`](../../../FieldLean/Analysis/CauchyReal.lean#L1265) | `realLe_trans` | — |
+| [`L1278`](../../../FieldLean/Analysis/CauchyReal.lean#L1278) | `realLe_antisymm` | — |
+| [`L1306`](../../../FieldLean/Analysis/CauchyReal.lean#L1306) | `realLe_of_equiv` | — |
+| [`L1314`](../../../FieldLean/Analysis/CauchyReal.lean#L1314) | `realLe_congr` | — |
+| [`L1322`](../../../FieldLean/Analysis/CauchyReal.lean#L1322) | `realLe_bound_congr` | Representation-extensional upper-bound comparison: if `x ≈ᵣ y`, any rational upper bound on `x` is also an upper bound on `y`, independent of representation… |
+| [`L1326`](../../../FieldLean/Analysis/CauchyReal.lean#L1326) | `realOfRat_le_iff` | — |
+| [`L1379`](../../../FieldLean/Analysis/CauchyReal.lean#L1379) | `realLt_irrefl` | — |
+| [`L1404`](../../../FieldLean/Analysis/CauchyReal.lean#L1404) | `realAdd_le_add` | — |
+| [`L1426`](../../../FieldLean/Analysis/CauchyReal.lean#L1426) | `realSq_nonneg` | — |
+| [`L1502`](../../../FieldLean/Analysis/CauchyReal.lean#L1502) | `realMul_invPos_cancel` | — |
+| [`L1515`](../../../FieldLean/Analysis/CauchyReal.lean#L1515) | `realMul_inv_cancel` | — |
+| [`L1590`](../../../FieldLean/Analysis/CauchyReal.lean#L1590) | `realLim_tendsto` | — |
+| [`L2031`](../../../FieldLean/Analysis/CauchyReal.lean#L2031) | `realSqrt_nonneg` | — |
+| [`L2042`](../../../FieldLean/Analysis/CauchyReal.lean#L2042) | `realSqrt_mul_self` | — |
+| [`L2099`](../../../FieldLean/Analysis/CauchyReal.lean#L2099) | `realPyth_sq` | Constructive Pythagorean theorem on `CauchyReal` (bottom-up `h_pyth` with zero postulation!). |
+| [`L2157`](../../../FieldLean/Analysis/CauchyReal.lean#L2157) | `nat_lt_two_pow_bitLen` | — |
+| [`L2160`](../../../FieldLean/Analysis/CauchyReal.lean#L2160) | `nat_le_two_pow_bitLen` | — |
+| [`L2333`](../../../FieldLean/Analysis/CauchyReal.lean#L2333) | `realSqrtFast_nonneg` | — |
+| [`L2344`](../../../FieldLean/Analysis/CauchyReal.lean#L2344) | `realSqrtFast_mul_self` | — |
+| [`L2401`](../../../FieldLean/Analysis/CauchyReal.lean#L2401) | `realSqrtFast_equiv_realSqrt` | Constructive equivalence `realSqrtFast x hx ≈ᵣ realSqrt x hx` via `cr_sq_diff_le`. |
+| [`L2495`](../../../FieldLean/Analysis/CauchyReal.lean#L2495) | `realPos_congr` | Constructive positivity respects `RealEquiv` (returning `Nonempty (RealPos b)` to avoid eliminating `∃` from `Prop` into `Type` without `Classical.choice`). |
+| [`L2523`](../../../FieldLean/Analysis/CauchyReal.lean#L2523) | `realLt_congr` | Constructive strict order `RealLt` respects `RealEquiv`. |
+| [`L2663`](../../../FieldLean/Analysis/CauchyReal.lean#L2663) | `shared_78_ct_nat_mul_left_comm` | — |
+| [`L2666`](../../../FieldLean/Analysis/CauchyReal.lean#L2666) | `shared_311_cae_add_right_comm` | — |
+| [`L2669`](../../../FieldLean/Analysis/CauchyReal.lean#L2669) | `shared_367_ct_invSucc_double_eq` | — |
+| [`L2683`](../../../FieldLean/Analysis/CauchyReal.lean#L2683) | `shared_677_cae_invSucc_6_le_8` | Helper: `invSucc (8*k + 7) + ...` (6 copies) ≤ `invSucc k`. |
+| [`L2710`](../../../FieldLean/Analysis/CauchyReal.lean#L2710) | `shared_868_cae_add_sub_cancel_left` | — |
+| [`L2713`](../../../FieldLean/Analysis/CauchyReal.lean#L2713) | `shared_966_ct_neg_add_rev` | — |
+| [`L2722`](../../../FieldLean/Analysis/CauchyReal.lean#L2722) | `z_nat_succ_ne_zero` | — |
+| [`L2725`](../../../FieldLean/Analysis/CauchyReal.lean#L2725) | `m178_rat_inv_one` | — |

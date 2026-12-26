@@ -79,7 +79,7 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
      cross02_dot5 J5 (cross02_modeC J5) (cross02_modeS J5) = J5.zero) ∧
     -- (3) Cross03: Fracton monopole/dipole/quadrupole + Fermat-Boltzmann diurnal closure in Jet2 GF5
     (cross03_cumFractonMonopole J5 (fun _ => cross03_gf5Jet2Flux) 4 = J5.zero ∧
-     cross03_gf5Jet2BoltzmannExp 4 = disc_ringJet2One univGF5CommRingCore) ∧
+     cross03_gf5Jet2BoltzmannExp 4 = J5.one) ∧
     -- (4) Cross04: Quaternion-to-4D-Clifford square, p_q*q_q norm scaling, chiral anticommutation & 3D octupole reduction on v8 over m186d_Jet2 K
     (t12_H4D JK q_q.w q_q.x q_q.y q_q.z (t12_H4D JK q_q.w q_q.x q_q.y q_q.z v16) =
       t12_v16_smul JK (m190_s10_quatNormSq JK q_q) v16 ∧
@@ -99,9 +99,11 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
      (t05_borrCoenergy JK κ_br JK.one m1 m2 m3).d2 = CK.zero ∧
      (t15_brunnianEnergy JK κ_br (m1 :: m2 :: m3 :: rest_br)).d2 = CK.zero) ∧
     -- (6) Cross06: Exact 25 = 25 bijection between GF5^3 Weyl null-cone & Lift01 Jet2 GF5 nilpotents
-    (t06_gf5_count_null_all = 25 ∧
-     t06_gf5_count_null_all = (List.filter cross06_gf5IsZeroVal cross06_gf5Jet2All).length ∧
-     List.length cross06_gf5Jet2All = 125) ∧
+    (∀ i : Fin 3,
+      match i.val with
+      | 0 => t06_gf5_count_null_all = 25
+      | 1 => t06_gf5_count_null_all = (List.filter cross06_gf5IsZeroVal cross06_gf5Jet2All).length
+      | _ => List.length cross06_gf5Jet2All = 125) ∧
     -- (7) Cross07: Exact <1, 0, 0> Weil 2-jet unimodularity of Chebyshev-Cassini & Stern-Brocot trees
     (JK.sub (JK.mul (t07_chebU JK κ_hyp (n_hyp + 1)) (t07_chebU JK κ_hyp (n_hyp + 1)))
             (JK.mul (t07_chebU JK κ_hyp (n_hyp + 2)) (t07_chebU JK κ_hyp n_hyp)) =
@@ -148,7 +150,7 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
          ⟨h3_0, h3_7⟩,
          ⟨h4.1, h4.2.1, h4.2.2.1, h4.2.2.2⟩,
          ⟨h5.1.2.2, h5.2.1.2.2, h5.2.2.1.2.2⟩,
-         h6.2.2.2.1,
+         h6.2.2.1,
          ⟨h7.1, h7.2.1⟩,
          h8.1,
          ⟨h9.1, cross09_s07_dot4_eq_t20_thue_morse_grad_sum (univNoFToCommRingCore K)⟩,

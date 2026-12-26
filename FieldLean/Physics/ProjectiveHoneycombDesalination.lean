@@ -1,3 +1,4 @@
+import FieldLean.Core.Functors.CayleyDicksonAndJets
 import FieldLean.Algebra.SymmetricMonoidalCategory
 
 set_option autoImplicit false
@@ -61,9 +62,6 @@ section M181OptimalGaloisProjectiveQuaternionWaterSystem
 
 /-! ### Part 1: Local `OrderedField` Numerals & Constructive Order/Field Helpers (`Init`-only) -/
 
-local instance m181_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 5) where
-  ofNat := (4 : F) + 1
-
 local instance m181_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := (4 : F) + 2
 
@@ -82,128 +80,20 @@ local instance m181_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1
 local instance m181_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 306) where
   ofNat := (171 : F) + ((88 : F) + ((((8 + 8) + 8) + (8 + 8)) + (6 + 1)))
 
-private theorem p181_mul_mul_mul_comm {F : Type u} [OrderedField F]
-    (a b c d : F) : (a * b) * (c * d) = (a * c) * (b * d) :=
-  calc (a * b) * (c * d)
-    _ = a * (b * (c * d)) := mul_assoc a b (c * d)
-    _ = a * ((b * c) * d) := by rw [← mul_assoc b c d]
-    _ = a * ((c * b) * d) := by rw [mul_comm b c]
-    _ = a * (c * (b * d)) := by rw [mul_assoc c b d]
-    _ = (a * c) * (b * d) := (mul_assoc a c (b * d)).symm
 
-private theorem p181_mul_inv_r {F : Type u} [OrderedField F]
-    {a : F} (h : a ≠ 0) : a * OrderedField.inv a = 1 :=
-  OrderedField.mul_inv_cancel h
 
-private theorem p181_inv_mul_r {F : Type u} [OrderedField F]
-    {a : F} (h : a ≠ 0) : OrderedField.inv a * a = 1 :=
-  OrderedField.inv_mul_cancel h
 
-private theorem p181_add_lt_add_right {F : Type u} [OrderedField F]
-    {a b : F} (h : a < b) (c : F) : a + c < b + c := by
-  have h1 : c + a < c + b := OrderedField.add_lt_add_left h c
-  rw [add_comm c a, add_comm c b] at h1
-  exact h1
 
-private theorem p181_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a < b) (hc : (0 : F) < c) : c * a < c * b := by
-  have hdiff : (0 : F) < b - a := by
-    have h0 : a + (-a) < b + (-a) := p181_add_lt_add_right hab (-a)
-    rw [add_neg_cancel a, ← sub_eq_add_neg b a] at h0
-    exact h0
-  have hprod : (0 : F) < c * (b - a) := OrderedField.mul_pos hc hdiff
-  rw [mul_sub c b a, sub_eq_add_neg (c * b) (c * a)] at hprod
-  have h1 : (c * a) + 0 < (c * a) + ((c * b) + (-(c * a))) :=
-    OrderedField.add_lt_add_left hprod (c * a)
-  rw [add_zero, add_comm (c * b) (-(c * a)), ← add_assoc (c * a) (-(c * a)) (c * b),
-      add_neg_cancel (c * a), zero_add] at h1
-  exact h1
 
-private theorem p181_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
-    {a b c : F} (hab : a < b) (hc : (0 : F) < c) : a * c < b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact p181_mul_lt_mul_of_pos_left hab hc
 
-private theorem p181_sq_pos_of_ne_zero {F : Type u} [OrderedField F]
-    {x : F} (hx : x ≠ 0) : (0 : F) < sq x := by
-  unfold sq
-  rcases OrderedField.lt_trichotomy 0 x with hpos | heq | hneg
-  · exact OrderedField.mul_pos hpos hpos
-  · exact False.elim (hx heq.symm)
-  · have hneg_pos : (0 : F) < -x := by
-      have h1 : (-x) + x < (-x) + 0 := OrderedField.add_lt_add_left hneg (-x)
-      rw [neg_add_cancel x, add_zero] at h1
-      exact h1
-    have h2 : (0 : F) < (-x) * (-x) := OrderedField.mul_pos hneg_pos hneg_pos
-    rw [neg_mul_neg x x] at h2
-    exact h2
 
-private theorem p181_ne_zero_of_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : x ≠ 0 := by
-  intro h0
-  rw [h0] at hx
-  exact OrderedField.lt_irrefl 0 hx
 
-private theorem p181_inv_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : (0 : F) < OrderedField.inv x := by
-  have hne : x ≠ 0 := p181_ne_zero_of_pos hx
-  rcases OrderedField.lt_trichotomy 0 (OrderedField.inv x) with hpos | heq | hneg
-  · exact hpos
-  · have h1 : x * OrderedField.inv x = 1 := p181_mul_inv_r hne
-    rw [← heq, mul_zero x] at h1
-    exact False.elim (p181_ne_zero_of_pos OrderedField.zero_lt_one h1.symm)
-  · have hneg_pos : (0 : F) < -(OrderedField.inv x) := by
-      have h1 : (-(OrderedField.inv x)) + OrderedField.inv x < (-(OrderedField.inv x)) + 0 :=
-        OrderedField.add_lt_add_left hneg (-(OrderedField.inv x))
-      rw [neg_add_cancel, add_zero] at h1
-      exact h1
-    have hp : (0 : F) < x * (-(OrderedField.inv x)) := OrderedField.mul_pos hx hneg_pos
-    rw [mul_neg, p181_mul_inv_r hne] at hp
-    have hsum : (0 : F) < (-1 : F) + 1 := add_pos hp OrderedField.zero_lt_one
-    rw [neg_add_cancel 1] at hsum
-    exact False.elim (OrderedField.lt_irrefl 0 hsum)
 
-private theorem p181_inv_lt_inv_of_pos {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) < a) (hab : a < b) :
-    OrderedField.inv b < OrderedField.inv a := by
-  have hb : (0 : F) < b := OrderedField.lt_trans ha hab
-  have ha_ne : a ≠ 0 := p181_ne_zero_of_pos ha
-  have hb_ne : b ≠ 0 := p181_ne_zero_of_pos hb
-  have hia : (0 : F) < OrderedField.inv a := p181_inv_pos ha
-  have hib : (0 : F) < OrderedField.inv b := p181_inv_pos hb
-  have h1 : a * OrderedField.inv a < b * OrderedField.inv a :=
-    p181_mul_lt_mul_of_pos_right hab hia
-  rw [p181_mul_inv_r ha_ne] at h1
-  have h2 : OrderedField.inv b * 1 < OrderedField.inv b * (b * OrderedField.inv a) :=
-    p181_mul_lt_mul_of_pos_left h1 hib
-  rw [mul_one, ← mul_assoc (OrderedField.inv b) b (OrderedField.inv a),
-      p181_inv_mul_r hb_ne, one_mul] at h2
-  exact h2
 
-private theorem p181_sq_lt_sq_of_pos {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) < a) (hab : a < b) : sq a < sq b := by
-  unfold sq
-  have hb : (0 : F) < b := OrderedField.lt_trans ha hab
-  exact OrderedField.lt_trans
-    (p181_mul_lt_mul_of_pos_right hab ha)
-    (p181_mul_lt_mul_of_pos_left hab hb)
 
 /-! ### Part 2: `GF5` Ternary Sign-Character & Punctured-Disk Cyclone No-Go (Theorems 181.1–181.2) -/
 
-def m181_gf5Mul : GF5 → GF5 → GF5
-  | .z0, _ => .z0
-  | _, .z0 => .z0
-  | .z1, y => y
-  | x, .z1 => x
-  | .z2, .z2 => .z4
-  | .z2, .z3 => .z1
-  | .z2, .z4 => .z3
-  | .z3, .z2 => .z1
-  | .z3, .z3 => .z4
-  | .z3, .z4 => .z2
-  | .z4, .z2 => .z3
-  | .z4, .z3 => .z2
-  | .z4, .z4 => .z1
+abbrev m181_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
 /-- Unit-turn ternary sign character `χ_sgn : GF5 → {0, +1, -1}` (`{1, 2} ↦ +1`, `{3, 4} ↦ -1`). -/
 def m181_gf5SignTap {F : Type u} [OrderedField F] : GF5 → F
@@ -242,12 +132,6 @@ def m181_ternaryWronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
   let w3 := m181_ternaryWave 3 x * m181_ternaryWave 0 y - m181_ternaryWave 0 x * m181_ternaryWave 3 y
   ((w0 + w1) + w2) + w3
 
-private theorem p181_two_add_two_add_two_add_two {F : Type u} [OrderedField F] :
-    (((2 : F) + 2) + 2) + 2 = 8 := by
-  have h22 : (2 : F) + 2 = 4 := rfl
-  rw [h22, add_assoc (4 : F) 2 2, h22]
-  rfl
-
 private theorem p181_wronskian_z1_z2 {F : Type u} [OrderedField F] :
     m181_ternaryWronskian (F := F) .z1 .z2 = 8 := by
   unfold m181_ternaryWronskian
@@ -264,7 +148,7 @@ private theorem p181_wronskian_z1_z2 {F : Type u} [OrderedField F] :
           ((-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)))) +
          (1 * 1 - 1 * (-(1 : F))) = 8
   rw [h0, h1, h2, h3]
-  exact p181_two_add_two_add_two_add_two
+  exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
 private theorem p181_wronskian_z2_z4 {F : Type u} [OrderedField F] :
     m181_ternaryWronskian (F := F) .z2 .z4 = 8 := by
@@ -282,7 +166,7 @@ private theorem p181_wronskian_z2_z4 {F : Type u} [OrderedField F] :
           ((-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1)) +
          ((-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F))) = 8
   rw [h0, h1, h2, h3]
-  exact p181_two_add_two_add_two_add_two
+  exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
 private theorem p181_wronskian_z4_z3 {F : Type u} [OrderedField F] :
     m181_ternaryWronskian (F := F) .z4 .z3 = 8 := by
@@ -300,7 +184,7 @@ private theorem p181_wronskian_z4_z3 {F : Type u} [OrderedField F] :
            (1 * 1 - (-(1 : F)) * 1)) +
           ((-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1)) = 8
   rw [h0, h1, h2, h3]
-  exact p181_two_add_two_add_two_add_two
+  exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
 private theorem p181_wronskian_z3_z1 {F : Type u} [OrderedField F] :
     m181_ternaryWronskian (F := F) .z3 .z1 = 8 := by
@@ -318,7 +202,7 @@ private theorem p181_wronskian_z3_z1 {F : Type u} [OrderedField F] :
            (1 * 1 - 1 * (-(1 : F)))) +
           (1 * 1 - (-(1 : F)) * 1)) = 8
   rw [h0, h1, h2, h3]
-  exact p181_two_add_two_add_two_add_two
+  exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
 /-- **Theorem 181.1 (`m181_punctured_cyclone_zero_divergence_radial_separation_nogo`)**:
     **Topological Punctured-Disk (`𝔽₅ˣ = [1, 2, 4, 3]`) Rotational Cyclone No-Go Theorem**:
@@ -394,10 +278,10 @@ theorem m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
         rw [add_mul, mul_add, mul_add]
       _ = ((u * u) * (c * c) + (w * w) * (s * s)) +
           ((u * w) * (c * s) + (u * w) * (c * s)) := by
-        rw [p181_mul_mul_mul_comm u c u c,
-            p181_mul_mul_mul_comm w s w s,
+        rw [_root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm u c u c,
+            _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm w s w s,
             mul_comm (w * s) (u * c),
-            p181_mul_mul_mul_comm u c w s,
+            _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm u c w s,
             add_comm ((u * w) * (c * s)) ((w * w) * (s * s)),
             add_add_add_comm ((u * u) * (c * c)) ((u * w) * (c * s))
                              ((w * w) * (s * s)) ((u * w) * (c * s))]
@@ -444,7 +328,7 @@ theorem m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
       rw [add_zero] at h0
       exact h0
     change sq (1 : F) < sq (2 : F)
-    exact p181_sq_lt_sq_of_pos h1 h12
+    exact _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h1 h12
   exact ⟨h_sumC, h_sumS, h_ortho, h_normC, h_normS, h_energy, h_turns⟩
 
 /-! ### Part 3: Projective Line `ℙ¹(𝔽₅) = 𝔽₅ ∪ {∞}` Dual-Fixed-Point Theorem & Uniqueness (Theorems 181.3–181.4) -/
@@ -548,7 +432,7 @@ theorem m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination
   refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, h_sumC, h_sumS, h_ortho, h_en,
           p181_wronskian_z1_z2, p181_wronskian_z4_z3, h_w23, ?_⟩
   let s := u + w
-  have hs_pos : (0 : F) < sq s := p181_sq_pos_of_ne_zero h_bot_active
+  have hs_pos : (0 : F) < sq s := _root_.AxiomaticCircuits.sq_pos_of_ne_zero h_bot_active
   have h_v2 : u * m181_p1ModeC (.fin .z2) + w * m181_p1ModeS (.fin .z2) = s := by
     show u * 1 + w * 1 = u + w
     rw [mul_one, mul_one]
@@ -834,26 +718,17 @@ theorem m181_divisor_blowup_octagon_core_ohmic_shielding
       exact add_assoc (4 : F) 2 2
     rw [heq] at hlt
     exact hlt
-  have hi86 : OrderedField.inv (8 : F) < OrderedField.inv 6 := p181_inv_lt_inv_of_pos h6 h68
-  have hi65 : OrderedField.inv (6 : F) < OrderedField.inv 5 := p181_inv_lt_inv_of_pos h5 h56
+  have hi86 : OrderedField.inv (8 : F) < OrderedField.inv 6 := _root_.AxiomaticCircuits.shared_899_p181_inv_lt_inv_of_pos h6 h68
+  have hi65 : OrderedField.inv (6 : F) < OrderedField.inv 5 := _root_.AxiomaticCircuits.shared_899_p181_inv_lt_inv_of_pos h5 h56
   exact ⟨h_sc, h_ss, h_ort, h_nc, h_ns, hw_r, hw_l,
-         p181_mul_lt_mul_of_pos_left hi86 h4,
-         p181_mul_lt_mul_of_pos_left hi65 h4⟩
+         _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left hi86 h4,
+         _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left hi65 h4⟩
 
 /-! ### Part 5: Quaternion `Q₈` Rifled Nanopore Self-Pumping & Complete System Pareto Dominance (Theorems 181.7–181.8) -/
 
-/-- Explicit 8-element non-abelian Quaternion group `Q₈ = {±1, ±i, ±j, ±k}` coupling
-    transverse Galois separation (`i`), axial electro-osmotic pumping (`j`), and
-    chiral helical screw pitch (`k = i · j = -j · i`). -/
-inductive Quat8 : Type where
-  | p1 : Quat8
-  | m1 : Quat8
-  | pi : Quat8
-  | mi : Quat8
-  | pj : Quat8
-  | mj : Quat8
-  | pk : Quat8
-  | mk : Quat8
+/-- Explicit 8-element non-abelian Quaternion group `Q₈ = {±1, ±i, ±j, ±k}`,
+    unified onto `FieldLean.Core.UQuat8`. -/
+abbrev Quat8 : Type := FieldLean.Core.UQuat8
 
 def m181_q8Neg : Quat8 → Quat8
   | .p1 => .m1 | .m1 => .p1
@@ -883,6 +758,15 @@ def m181_gcVoltageRatio {F : Type u} [OrderedField F] (C_pass eps_w lam_D : F) :
 def m181_eoStallPressure {F : Type u} [OrderedField F] (K_eo C_pass eps_w lam_D : F) : F :=
   (K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_D)) * lam_D
 
+/-- Exact `Q_8` imaginary-unit multiplication table (`i² = j² = k² = -1`, `ij = k`, `ji = -k`). -/
+theorem m181_q8_generator_table :
+    m181_q8Mul .pi .pi = .m1 ∧
+    m181_q8Mul .pj .pj = .m1 ∧
+    m181_q8Mul .pk .pk = .m1 ∧
+    m181_q8Mul .pi .pj = .pk ∧
+    m181_q8Mul .pj .pi = .mk :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 /-- **Theorem 181.7 (`m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover`)**:
     **Quaternion `Q₈` Helical Screw & Gouy-Chapman Nanopore Self-Pumping Crossover Theorem**:
     1. `Q₈` satisfies `i² = j² = k² = -1`, associative multiplication, and chiral screw
@@ -898,11 +782,6 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
     (K_eo C_pass eps_w lam_high lam_low : F)
     (hK : (0 : F) < K_eo) (hC : (0 : F) < C_pass) (heps : (0 : F) < eps_w)
     (h_lam_pos : (0 : F) < lam_high) (h_lam_lt : lam_high < lam_low) :
-    m181_q8Mul .pi .pi = .m1 ∧
-    m181_q8Mul .pj .pj = .m1 ∧
-    m181_q8Mul .pk .pk = .m1 ∧
-    m181_q8Mul .pi .pj = .pk ∧
-    m181_q8Mul .pj .pi = .mk ∧
     m181_q8Mul .pi .pj ≠ m181_q8Mul .pj .pi ∧
     (∀ a b c : Quat8, m181_q8Mul (m181_q8Mul a b) c = m181_q8Mul a (m181_q8Mul b c)) ∧
     m181_gcVoltageRatio C_pass eps_w lam_high < m181_gcVoltageRatio C_pass eps_w lam_low ∧
@@ -918,31 +797,31 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
   let x1 := C_pass * lam_high
   let x2 := C_pass * lam_low
   have hx1_pos : (0 : F) < x1 := OrderedField.mul_pos hC h_lam_pos
-  have hx12 : x1 < x2 := p181_mul_lt_mul_of_pos_left h_lam_lt hC
+  have hx12 : x1 < x2 := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_lam_lt hC
   have hx2_pos : (0 : F) < x2 := OrderedField.lt_trans hx1_pos hx12
   have hd1_pos : (0 : F) < x1 + eps_w := add_pos hx1_pos heps
   have hd2_pos : (0 : F) < x2 + eps_w := add_pos hx2_pos heps
   have h_cross : x1 * (x2 + eps_w) < x2 * (x1 + eps_w) := by
     rw [mul_add x1 x2 eps_w, mul_add x2 x1 eps_w, mul_comm x2 x1]
-    have heps_lt : x1 * eps_w < x2 * eps_w := p181_mul_lt_mul_of_pos_right hx12 heps
+    have heps_lt : x1 * eps_w < x2 * eps_w := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hx12 heps
     exact OrderedField.add_lt_add_left heps_lt (x1 * x2)
   have h_ratio_lt : m181_gcVoltageRatio C_pass eps_w lam_high <
                     m181_gcVoltageRatio C_pass eps_w lam_low := by
     unfold m181_gcVoltageRatio
     change x1 * OrderedField.inv (x1 + eps_w) < x2 * OrderedField.inv (x2 + eps_w)
-    have hid1 : (0 : F) < OrderedField.inv (x1 + eps_w) := p181_inv_pos hd1_pos
-    have hid2 : (0 : F) < OrderedField.inv (x2 + eps_w) := p181_inv_pos hd2_pos
-    have hd1_ne : x1 + eps_w ≠ 0 := p181_ne_zero_of_pos hd1_pos
-    have hd2_ne : x2 + eps_w ≠ 0 := p181_ne_zero_of_pos hd2_pos
+    have hid1 : (0 : F) < OrderedField.inv (x1 + eps_w) := _root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hd1_pos
+    have hid2 : (0 : F) < OrderedField.inv (x2 + eps_w) := _root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hd2_pos
+    have hd1_ne : x1 + eps_w ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hd1_pos
+    have hd2_ne : x2 + eps_w ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hd2_pos
     have h_step1 : (x1 * (x2 + eps_w)) * OrderedField.inv (x2 + eps_w) <
                    (x2 * (x1 + eps_w)) * OrderedField.inv (x2 + eps_w) :=
-      p181_mul_lt_mul_of_pos_right h_cross hid2
+      _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_cross hid2
     rw [mul_assoc x1 (x2 + eps_w) (OrderedField.inv (x2 + eps_w)),
-        p181_mul_inv_r hd2_ne, mul_one] at h_step1
+        _root_.AxiomaticCircuits.shared_219_p182_mul_inv_r hd2_ne, mul_one] at h_step1
     have h_step2 : x1 * OrderedField.inv (x1 + eps_w) <
                    ((x2 * (x1 + eps_w)) * OrderedField.inv (x2 + eps_w)) *
                      OrderedField.inv (x1 + eps_w) :=
-      p181_mul_lt_mul_of_pos_right h_step1 hid1
+      _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_step1 hid1
     have h_rhs : ((x2 * (x1 + eps_w)) * OrderedField.inv (x2 + eps_w)) *
                    OrderedField.inv (x1 + eps_w) =
                  x2 * OrderedField.inv (x2 + eps_w) := by
@@ -950,16 +829,16 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
         _ = (x2 * (x1 + eps_w)) * (OrderedField.inv (x2 + eps_w) * OrderedField.inv (x1 + eps_w)) :=
           mul_assoc (x2 * (x1 + eps_w)) (OrderedField.inv (x2 + eps_w)) (OrderedField.inv (x1 + eps_w))
         _ = (x2 * OrderedField.inv (x2 + eps_w)) * ((x1 + eps_w) * OrderedField.inv (x1 + eps_w)) :=
-          p181_mul_mul_mul_comm x2 (x1 + eps_w) (OrderedField.inv (x2 + eps_w)) (OrderedField.inv (x1 + eps_w))
-        _ = (x2 * OrderedField.inv (x2 + eps_w)) * 1 := by rw [p181_mul_inv_r hd1_ne]
+          _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm x2 (x1 + eps_w) (OrderedField.inv (x2 + eps_w)) (OrderedField.inv (x1 + eps_w))
+        _ = (x2 * OrderedField.inv (x2 + eps_w)) * 1 := by rw [_root_.AxiomaticCircuits.shared_219_p182_mul_inv_r hd1_ne]
         _ = x2 * OrderedField.inv (x2 + eps_w) := mul_one _
     rw [h_rhs] at h_step2
     exact h_step2
   have h_r1_pos : (0 : F) < m181_gcVoltageRatio C_pass eps_w lam_high :=
-    OrderedField.mul_pos hx1_pos (p181_inv_pos hd1_pos)
+    OrderedField.mul_pos hx1_pos (_root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hd1_pos)
   have h_sq_lt : sq (m181_gcVoltageRatio C_pass eps_w lam_high) <
                  sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
-    p181_sq_lt_sq_of_pos h_r1_pos h_ratio_lt
+    _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h_r1_pos h_ratio_lt
   have h_r2_sq_pos : (0 : F) < sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
     OrderedField.lt_trans (OrderedField.mul_pos h_r1_pos h_r1_pos) h_sq_lt
   have h_p_lt : m181_eoStallPressure K_eo C_pass eps_w lam_high <
@@ -967,12 +846,12 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
     unfold m181_eoStallPressure
     have hk_lt : K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_high) <
                  K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
-      p181_mul_lt_mul_of_pos_left h_sq_lt hK
+      _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_sq_lt hK
     have hk2_pos : (0 : F) < K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
       OrderedField.mul_pos hK h_r2_sq_pos
     exact OrderedField.lt_trans
-      (p181_mul_lt_mul_of_pos_right hk_lt h_lam_pos)
-      (p181_mul_lt_mul_of_pos_left h_lam_lt hk2_pos)
+      (_root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hk_lt h_lam_pos)
+      (_root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_lam_lt hk2_pos)
   have h_surplus : (171 : F) - 306 < 0 := by
     have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
     have h2 : (0 : F) < 2 := add_pos h1 h1
@@ -993,10 +872,10 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
       rw [add_zero] at h0
       exact h0
     have h_sub : (171 : F) + (-(306 : F)) < 306 + (-(306 : F)) :=
-      p181_add_lt_add_right h_lt306 (-(306 : F))
+      _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h_lt306 (-(306 : F))
     rw [add_neg_cancel 306, ← sub_eq_add_neg 171 306] at h_sub
     exact h_sub
-  exact ⟨rfl, rfl, rfl, rfl, rfl, h_chir, h_assoc, h_ratio_lt, h_p_lt, h_surplus⟩
+  exact ⟨h_chir, h_assoc, h_ratio_lt, h_p_lt, h_surplus⟩
 
 /-- **Theorem 181.8 (`m181_optimal_solid_state_water_system_pareto_dominance`)**:
     **Complete `Module 181` 3-Stage Solid-State Water Purification System Pareto Dominance**:
@@ -1020,9 +899,9 @@ theorem m181_optimal_solid_state_water_system_pareto_dominance
     sq (R_lim * I_fault) + sq ((X_s + X_tank) * I_fault) = sq (R_lim * I_fault) := by
   have h_bact : (0 : F) * c_bact_in = 0 := zero_mul c_bact_in
   have h_sq_pos : (0 : F) < sq r_181 := OrderedField.mul_pos hr_pos hr_pos
-  have h_sq_lt : sq r_181 < sq r_180 := p181_sq_lt_sq_of_pos hr_pos hr_lt
+  have h_sq_lt : sq r_181 < sq r_180 := _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos hr_pos hr_lt
   have h_life : OrderedField.inv (sq r_180) < OrderedField.inv (sq r_181) :=
-    p181_inv_lt_inv_of_pos h_sq_pos h_sq_lt
+    _root_.AxiomaticCircuits.shared_899_p181_inv_lt_inv_of_pos h_sq_pos h_sq_lt
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
   have h4 : (0 : F) < 4 := add_pos h2 h2
@@ -1038,7 +917,7 @@ theorem m181_optimal_solid_state_water_system_pareto_dominance
     rw [add_zero] at h0
     exact h0
   have h_area : A_open * OrderedField.inv 88 < A_open * OrderedField.inv 55 :=
-    p181_mul_lt_mul_of_pos_left (p181_inv_lt_inv_of_pos h55_pos h55_lt_88) hA_pos
+    _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left (_root_.AxiomaticCircuits.shared_899_p181_inv_lt_inv_of_pos h55_pos h55_lt_88) hA_pos
   have h_fault : sq (R_lim * I_fault) + sq ((X_s + X_tank) * I_fault) = sq (R_lim * I_fault) := by
     rw [h_bouch, zero_mul]
     unfold sq

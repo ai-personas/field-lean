@@ -1,5 +1,6 @@
 import FieldLean.Algebra.HochschildAndMultiSystem
 import FieldLean.Circuits.IndustrialMagneticsAndBic
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -172,5 +173,21 @@ theorem b05_coupled_chiral_circulator_braid_power_invariance
      C.sub (C.mul P.a11 P.a22) (C.mul P.a12 P.a21) = GF5.z1) :=
   ⟨⟨rfl, rfl, rfl⟩, p05_chiral_circulator_lossless R_circ i0 i1 i2, rfl, rfl, rfl⟩
 
+/-- Universal Core skew-symmetric Itoh–Abe Dirac conservation over `UZModCommRing 5` paired with
+    chiral 3-port circulator zero-dissipation (`p05_chiral_circulator_lossless`). -/
+theorem b05_universal_core_skew_dirac_and_chiral_circulator_lossless
+    {K : Type u} [NonOrderedField K] (R_circ i0 i1 i2 : K)
+    {n : Nat} (J : Fin n → Fin n → FieldLean.Core.UGrothPair Nat)
+    (h_skew : ∀ a b : Fin n,
+      (FieldLean.Core.UZModSetoid 5).equiv (J a b) ((FieldLean.Core.UZModCommRing 5).neg (J b a)))
+    (g : Fin n → FieldLean.Core.UGrothPair Nat) :
+    let R5 := FieldLean.Core.UZModCommRing 5
+    ((R_circ * (i1 - i2)) * i0 + (R_circ * (i2 - i0)) * i1 + (R_circ * (i0 - i1)) * i2 = 0) ∧
+    (FieldLean.Core.UZModSetoid 5).equiv
+      (R5.add (FieldLean.Core.udot R5 g (FieldLean.Core.uMatVecMul R5.toUSetoidSemiring J g))
+              (FieldLean.Core.udot R5 (FieldLean.Core.uMatVecMul R5.toUSetoidSemiring J g) g))
+      R5.zero :=
+  ⟨p05_chiral_circulator_lossless R_circ i0 i1 i2,
+   FieldLean.Core.uItohAbe_skew_bilinear_sum_zero (FieldLean.Core.UZModCommRing 5) J h_skew g⟩
 
 end AxiomaticCircuits

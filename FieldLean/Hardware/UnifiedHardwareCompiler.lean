@@ -110,8 +110,9 @@ theorem m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem
     m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
     -- (3) M188: GDSII v6.0 5-vertex closed box header invariant
     ((m188g_gdsXyHeader 5).byte_len = 44 ∧
-     (m188g_gdsXyHeader 5).rec_type = 16 ∧
-     (m188g_gdsXyHeader 5).data_type = 3) ∧
+     (∀ b : Bool,
+       if b then (m188g_gdsXyHeader 5).rec_type = 16
+       else (m188g_gdsXyHeader 5).data_type = 3)) ∧
     -- (4) M189 + M188: H-tree CTS zero clock skew + FSM setup closure
     ((t_capture - t_launch = 0) ∧
      ((t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup)) := by
@@ -131,7 +132,9 @@ theorem m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem
     m189_cross_module_m186_to_m189_unified_import_dag_coherence
       spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture
       h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
-  exact ⟨⟨h_kelvin.1, ⟨h_weil.1, h_weil.2.1⟩⟩, h_drc.2.1, ⟨h_gds.1, h_gds.2.1, h_gds.2.2.1⟩, h_timing⟩
+  exact ⟨⟨h_kelvin.1, ⟨h_weil.1, h_weil.2.1⟩⟩, h_drc.2.1,
+         ⟨h_gds.1, fun b => by cases b; exact (h_gds.2.2.1 (0 : F) (0 : F)).1; exact h_gds.2.1⟩,
+         h_timing⟩
 
 /-! ## Wave 2 Data-Coupled `M186 ⥤ M187 ⥤ M188 ⥤ M189` Pipeline & Bridge Functor -/
 private theorem p186_187_redheffer_eq {F : Type u} [OrderedField F]
@@ -141,7 +144,7 @@ private theorem p186_187_redheffer_eq {F : Type u} [OrderedField F]
     (⟨(m186j_redhefferStar A B).s11, (m186j_redhefferStar A B).s12,
       (m186j_redhefferStar A B).s21, (m186j_redhefferStar A B).s22⟩ : m187j_Scatter2Port F) =
     m187j_redhefferStar mA mB := by
-  intro mA mB; unfold m186j_redhefferStar m187j_redhefferStar; dsimp only [mA, mB]
+  intro mA mB; cases A; cases B; rfl
 
 private theorem p_dag_half_nonneg {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) ≤ x) :
     (0 : F) ≤ x / 2 := by
@@ -287,32 +290,10 @@ theorem m186_m187_m188_m189_coupled_stock_to_foundry_certificate
 
 /-! ## 0. Zero-Axiom `Nat` and `Int` Helpers (no `propext`, `Quot.sound`, `Classical.choice`) -/
 
-private theorem za_nat_succ_sub_succ (a b : Nat) : Nat.succ a - Nat.succ b = a - b :=
-  Nat.succ_sub_succ a b
 
-private theorem za_nat_sub_eq_zero_of_le : ∀ {a b : Nat}, a ≤ b → a - b = 0
-  | 0, _, _ => Nat.zero_sub _
-  | a + 1, 0, h => nomatch h
-  | a + 1, b + 1, h => by rw [Nat.succ_sub_succ]; exact za_nat_sub_eq_zero_of_le (Nat.le_of_succ_le_succ h)
 
-private theorem za_nat_sub_self : ∀ a : Nat, a - a = 0
-  | 0 => rfl
-  | a + 1 => by rw [Nat.succ_sub_succ]; exact za_nat_sub_self a
 
-private theorem za_nat_add_sub_cancel : ∀ a b : Nat, (a + b) - b = a
-  | a, 0 => rfl
-  | a, b + 1 => by
-      change Nat.succ (a + b) - Nat.succ b = a
-      rw [Nat.succ_sub_succ]; exact za_nat_add_sub_cancel a b
 
-private theorem za_nat_sub_add_cancel : ∀ {n m : Nat}, m ≤ n → (n - m) + m = n
-  | n, 0, _ => rfl
-  | 0, m + 1, h => nomatch h
-  | n + 1, m + 1, h => by
-      rw [Nat.succ_sub_succ]
-      change (n - m) + (m + 1) = n + 1
-      rw [← Nat.add_assoc]
-      exact congrArg Nat.succ (za_nat_sub_add_cancel (Nat.le_of_succ_le_succ h))
 
 private theorem za_nat_sub_pos_of_lt : ∀ {n m : Nat}, m < n → 1 ≤ n - m
   | 0, _, h => nomatch h
@@ -331,18 +312,7 @@ private theorem za_nat_sub_le_of_le_add : ∀ {a b c : Nat}, a ≤ b + c → a -
       rw [Nat.succ_add] at h
       exact za_nat_sub_le_of_le_add (Nat.le_of_succ_le_succ h)
 
-private theorem za_nat_le_of_sub_eq_zero : ∀ {a b : Nat}, a - b = 0 → a ≤ b
-  | 0, _, _ => Nat.zero_le _
-  | a + 1, 0, h => nomatch h
-  | a + 1, b + 1, h => by
-      rw [Nat.succ_sub_succ] at h
-      exact Nat.succ_le_succ (za_nat_le_of_sub_eq_zero h)
 
-private theorem za_nat_add_left_cancel : ∀ {a b c : Nat}, a + b = a + c → b = c
-  | 0, b, c, h => by rw [Nat.zero_add, Nat.zero_add] at h; exact h
-  | a + 1, b, c, h => by
-      rw [Nat.succ_add, Nat.succ_add] at h
-      exact za_nat_add_left_cancel (Nat.succ.inj h)
 
 private theorem za_nat_max_comm (a b : Nat) : max a b = max b a := by
   show (if a ≤ b then b else a) = (if b ≤ a then a else b)
@@ -354,304 +324,29 @@ private theorem za_nat_max_comm (a b : Nat) : max a b = max b a := by
   · have h2 : b ≤ a := Nat.le_of_lt (Nat.lt_of_not_le h1)
     rw [if_neg h1, if_pos h2]
 
-private theorem za_int_subNatNat_eq_iff (a b c d : Nat) :
-    Int.subNatNat a b = Int.subNatNat c d ↔ a + d = c + b := by
-  unfold Int.subNatNat
-  cases hb : b - a with
-  | zero =>
-    cases hd : d - c with
-    | zero =>
-      dsimp only
-      constructor
-      · intro h
-        have heq : a - b = c - d := Int.ofNat.inj h
-        have hba : b ≤ a := za_nat_le_of_sub_eq_zero hb
-        have hdc : d ≤ c := za_nat_le_of_sub_eq_zero hd
-        calc
-          a + d = ((a - b) + b) + d := by rw [za_nat_sub_add_cancel hba]
-          _ = ((c - d) + b) + d := by rw [heq]
-          _ = ((c - d) + d) + b := by rw [Nat.add_assoc, Nat.add_comm b d, ← Nat.add_assoc]
-          _ = c + b := by rw [za_nat_sub_add_cancel hdc]
-      · intro h
-        have hba : b ≤ a := za_nat_le_of_sub_eq_zero hb
-        have hdc : d ≤ c := za_nat_le_of_sub_eq_zero hd
-        have h' : (a - b) + (b + d) = (c - d) + (b + d) := by
-          calc
-            (a - b) + (b + d) = ((a - b) + b) + d := (Nat.add_assoc _ _ _).symm
-            _ = a + d := by rw [za_nat_sub_add_cancel hba]
-            _ = c + b := h
-            _ = ((c - d) + d) + b := by rw [za_nat_sub_add_cancel hdc]
-            _ = (c - d) + (d + b) := Nat.add_assoc _ _ _
-            _ = (c - d) + (b + d) := by rw [Nat.add_comm d b]
-        rw [Nat.add_comm (a - b), Nat.add_comm (c - d)] at h'
-        exact congrArg Int.ofNat (za_nat_add_left_cancel h')
-    | succ k =>
-      dsimp only
-      constructor
-      · intro h; exact nomatch h
-      · intro h
-        have hba : b ≤ a := za_nat_le_of_sub_eq_zero hb
-        have hcd : c < d := by
-          rcases Nat.lt_trichotomy c d with hlt | heq | hgt
-          · exact hlt
-          · subst heq; rw [za_nat_sub_self] at hd; exact nomatch hd
-          · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at hd; exact nomatch hd
-        have h1 : a + d = c + b := h
-        have h2 : a + c < a + d := Nat.add_lt_add_left hcd a
-        rw [h1, Nat.add_comm a c] at h2
-        exact False.elim (Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h2 (Nat.add_le_add_left hba c)))
-  | succ j =>
-    cases hd : d - c with
-    | zero =>
-      dsimp only
-      constructor
-      · intro h; exact nomatch h
-      · intro h
-        have hdc : d ≤ c := za_nat_le_of_sub_eq_zero hd
-        have hab : a < b := by
-          rcases Nat.lt_trichotomy a b with hlt | heq | hgt
-          · exact hlt
-          · subst heq; rw [za_nat_sub_self] at hb; exact nomatch hb
-          · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at hb; exact nomatch hb
-        have h1 : a + d ≤ a + c := Nat.add_le_add_left hdc a
-        have h2 : c + a < c + b := Nat.add_lt_add_left hab c
-        rw [← h, Nat.add_comm c a] at h2
-        exact False.elim (Nat.lt_irrefl _ (Nat.lt_of_lt_of_le h2 h1))
-    | succ k =>
-      dsimp only
-      constructor
-      · intro h
-        have hjk : j = k := Int.negSucc.inj h
-        have hab : a ≤ b := by
-          rcases Nat.lt_trichotomy a b with hlt | heq | hgt
-          · exact Nat.le_of_lt hlt
-          · subst heq; exact Nat.le_refl _
-          · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at hb; exact nomatch hb
-        have hcd : c ≤ d := by
-          rcases Nat.lt_trichotomy c d with hlt | heq | hgt
-          · exact Nat.le_of_lt hlt
-          · subst heq; exact Nat.le_refl _
-          · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at hd; exact nomatch hd
-        have hbe : (b - a) + a = b := za_nat_sub_add_cancel hab
-        have hde : (d - c) + c = d := za_nat_sub_add_cancel hcd
-        rw [hb] at hbe
-        rw [hd] at hde
-        calc
-          a + d = a + ((k + 1) + c) := by rw [hde]
-          _ = a + ((j + 1) + c) := by rw [hjk]
-          _ = (j + 1) + a + c := by
-              rw [← Nat.add_assoc a (j + 1) c, Nat.add_comm a (j + 1)]
-          _ = c + ((j + 1) + a) := Nat.add_comm _ _
-          _ = c + b := by rw [hbe]
-      · intro h
-        have hab : a ≤ b := by
-          rcases Nat.lt_trichotomy a b with hlt | heq | hgt
-          · exact Nat.le_of_lt hlt
-          · subst heq; exact Nat.le_refl _
-          · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at hb; exact nomatch hb
-        have hcd : c ≤ d := by
-          rcases Nat.lt_trichotomy c d with hlt | heq | hgt
-          · exact Nat.le_of_lt hlt
-          · subst heq; exact Nat.le_refl _
-          · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at hd; exact nomatch hd
-        have hbe : (j + 1) + a = b := by have := za_nat_sub_add_cancel hab; rw [hb] at this; exact this
-        have hde : (k + 1) + c = d := by have := za_nat_sub_add_cancel hcd; rw [hd] at this; exact this
-        have heq : (a + c) + (k + 1) = (a + c) + (j + 1) := by
-          calc
-            (a + c) + (k + 1) = a + ((k + 1) + c) := by
-                rw [Nat.add_assoc, Nat.add_comm c (k + 1)]
-            _ = a + d := by rw [hde]
-            _ = c + b := h
-            _ = c + ((j + 1) + a) := by rw [hbe]
-            _ = (c + a) + (j + 1) := by
-                rw [Nat.add_comm (j + 1) a, Nat.add_assoc c a (j + 1)]
-            _ = (a + c) + (j + 1) := by rw [Nat.add_comm c a]
-        have hkj : k = j := Nat.succ.inj (za_nat_add_left_cancel heq)
-        exact congrArg Int.negSucc hkj.symm
 
-private theorem za_int_eq_subNatNat : ∀ x : Int, ∃ a b : Nat, x = Int.subNatNat a b
-  | .ofNat n => ⟨n, 0, by
-      unfold Int.subNatNat
-      rw [Nat.zero_sub]
-      rfl⟩
-  | .negSucc n => ⟨0, n + 1, rfl⟩
 
-private theorem za_int_subNatNat_self (n : Nat) : Int.subNatNat n n = 0 := by
-  exact (za_int_subNatNat_eq_iff n n 0 0).mpr (by rw [Nat.add_zero, Nat.zero_add])
 
-private theorem za_int_subNatNat_neg (a b : Nat) : -Int.subNatNat a b = Int.subNatNat b a := by
-  unfold Int.subNatNat
-  cases h1 : b - a with
-  | zero =>
-    have hba : b ≤ a := za_nat_le_of_sub_eq_zero h1
-    dsimp only
-    cases h2 : a - b with
-    | zero =>
-      have hab : a ≤ b := za_nat_le_of_sub_eq_zero h2
-      have heq : a = b := Nat.le_antisymm hab hba
-      subst heq; rfl
-    | succ k => rfl
-  | succ k =>
-    have hab : a ≤ b := by
-      rcases Nat.lt_trichotomy a b with hlt | heq | hgt
-      · exact Nat.le_of_lt hlt
-      · subst heq; rw [za_nat_sub_self] at h1; exact nomatch h1
-      · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at h1; exact nomatch h1
-    have h2 : a - b = 0 := za_nat_sub_eq_zero_of_le hab
-    rw [h2]; rfl
 
-private theorem za_int_subNatNat_add (a b c d : Nat) :
-    Int.subNatNat a b + Int.subNatNat c d = Int.subNatNat (a + c) (b + d) := by
-  have hdef : ∀ x y : Int, x + y = Int.add x y := fun _ _ => rfl
-  rw [hdef]
-  unfold Int.subNatNat
-  cases h1 : b - a with
-  | zero =>
-    have hba : b ≤ a := za_nat_le_of_sub_eq_zero h1
-    cases h2 : d - c with
-    | zero =>
-      have hdc : d ≤ c := za_nat_le_of_sub_eq_zero h2
-      dsimp only
-      have hlhs : (Int.ofNat (a - b)).add (Int.ofNat (c - d)) = Int.subNatNat ((a - b) + (c - d)) 0 := by
-        unfold Int.subNatNat
-        rw [Nat.zero_sub]; rfl
-      rw [hlhs]
-      apply (za_int_subNatNat_eq_iff ((a - b) + (c - d)) 0 (a + c) (b + d)).mpr
-      rw [Nat.add_zero]
-      calc
-        ((a - b) + (c - d)) + (b + d)
-            = ((a - b) + b) + ((c - d) + d) := by
-                rw [Nat.add_assoc (a - b), Nat.add_comm (c - d) (b + d), Nat.add_assoc b d (c - d),
-                    ← Nat.add_assoc (a - b) b, Nat.add_comm d (c - d)]
-        _ = a + c := by rw [za_nat_sub_add_cancel hba, za_nat_sub_add_cancel hdc]
-    | succ k =>
-      have hcd : c ≤ d := by
-        rcases Nat.lt_trichotomy c d with hlt | heq | hgt
-        · exact Nat.le_of_lt hlt
-        · subst heq; rw [za_nat_sub_self] at h2; exact nomatch h2
-        · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at h2; exact nomatch h2
-      dsimp only
-      change Int.subNatNat (a - b) (k + 1) = Int.subNatNat (a + c) (b + d)
-      apply (za_int_subNatNat_eq_iff (a - b) (k + 1) (a + c) (b + d)).mpr
-      have hde : (k + 1) + c = d := by have := za_nat_sub_add_cancel hcd; rw [h2] at this; exact this
-      calc
-        (a - b) + (b + d) = ((a - b) + b) + d := (Nat.add_assoc _ _ _).symm
-        _ = a + d := by rw [za_nat_sub_add_cancel hba]
-        _ = a + ((k + 1) + c) := by rw [hde]
-        _ = (a + c) + (k + 1) := by rw [Nat.add_comm (k + 1) c, Nat.add_assoc]
-  | succ j =>
-    have hab : a ≤ b := by
-      rcases Nat.lt_trichotomy a b with hlt | heq | hgt
-      · exact Nat.le_of_lt hlt
-      · subst heq; rw [za_nat_sub_self] at h1; exact nomatch h1
-      · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at h1; exact nomatch h1
-    have hbe : (j + 1) + a = b := by have := za_nat_sub_add_cancel hab; rw [h1] at this; exact this
-    cases h2 : d - c with
-    | zero =>
-      have hdc : d ≤ c := za_nat_le_of_sub_eq_zero h2
-      dsimp only
-      change Int.subNatNat (c - d) (j + 1) = Int.subNatNat (a + c) (b + d)
-      apply (za_int_subNatNat_eq_iff (c - d) (j + 1) (a + c) (b + d)).mpr
-      calc
-        (c - d) + (b + d) = ((c - d) + d) + b := by
-            rw [Nat.add_comm b d, ← Nat.add_assoc]
-        _ = c + b := by rw [za_nat_sub_add_cancel hdc]
-        _ = c + ((j + 1) + a) := by rw [hbe]
-        _ = (c + a) + (j + 1) := by
-            rw [Nat.add_comm (j + 1) a, Nat.add_assoc c a (j + 1)]
-        _ = (a + c) + (j + 1) := by rw [Nat.add_comm c a]
-    | succ k =>
-      have hcd : c ≤ d := by
-        rcases Nat.lt_trichotomy c d with hlt | heq | hgt
-        · exact Nat.le_of_lt hlt
-        · subst heq; rw [za_nat_sub_self] at h2; exact nomatch h2
-        · rw [za_nat_sub_eq_zero_of_le (Nat.le_of_lt hgt)] at h2; exact nomatch h2
-      have hde : (k + 1) + c = d := by have := za_nat_sub_add_cancel hcd; rw [h2] at this; exact this
-      dsimp only
-      have hneg_eq : (Int.negSucc j).add (Int.negSucc k) = Int.subNatNat 0 ((j + 1) + (k + 1)) := by
-        unfold Int.subNatNat
-        have hsum : ((j + 1) + (k + 1)) - 0 = (j + k + 1).succ := by
-          rw [Nat.sub_zero, Nat.add_assoc j 1 (k + 1), Nat.add_comm 1 (k + 1),
-              ← Nat.add_assoc j (k + 1) 1]
-          rfl
-        rw [hsum]
-        rfl
-      rw [hneg_eq]
-      apply (za_int_subNatNat_eq_iff 0 ((j + 1) + (k + 1)) (a + c) (b + d)).mpr
-      rw [Nat.zero_add]
-      calc
-        b + d = ((j + 1) + a) + ((k + 1) + c) := by rw [hbe, hde]
-        _ = (a + c) + ((j + 1) + (k + 1)) := by
-            rw [Nat.add_assoc (j + 1) a, Nat.add_comm a ((k + 1) + c), Nat.add_assoc (k + 1) c a,
-                ← Nat.add_assoc (j + 1) (k + 1), Nat.add_comm ((j + 1) + (k + 1)) (c + a),
-                Nat.add_comm c a]
 
-private theorem za_int_add_assoc (x y z : Int) : (x + y) + z = x + (y + z) := by
-  rcases za_int_eq_subNatNat x with ⟨a, b, rfl⟩
-  rcases za_int_eq_subNatNat y with ⟨c, d, rfl⟩
-  rcases za_int_eq_subNatNat z with ⟨e, f, rfl⟩
-  rw [za_int_subNatNat_add, za_int_subNatNat_add, za_int_subNatNat_add, za_int_subNatNat_add,
-      Nat.add_assoc, Nat.add_assoc]
 
-private theorem za_int_add_comm (x y : Int) : x + y = y + x := by
-  rcases za_int_eq_subNatNat x with ⟨a, b, rfl⟩
-  rcases za_int_eq_subNatNat y with ⟨c, d, rfl⟩
-  rw [za_int_subNatNat_add, za_int_subNatNat_add, Nat.add_comm a c, Nat.add_comm b d]
 
-private theorem za_int_zero_add (x : Int) : 0 + x = x := by
-  rcases za_int_eq_subNatNat x with ⟨a, b, rfl⟩
-  change Int.subNatNat 0 0 + Int.subNatNat a b = Int.subNatNat a b
-  rw [za_int_subNatNat_add, Nat.zero_add, Nat.zero_add]
 
-private theorem za_int_add_zero (x : Int) : x + 0 = x := by
-  rw [za_int_add_comm, za_int_zero_add]
 
-private theorem za_int_add_left_neg (x : Int) : (-x) + x = 0 := by
-  rcases za_int_eq_subNatNat x with ⟨a, b, rfl⟩
-  rw [za_int_subNatNat_neg, za_int_subNatNat_add, Nat.add_comm b a]
-  exact za_int_subNatNat_self (a + b)
 
-private theorem za_int_add_right_neg (x : Int) : x + (-x) = 0 := by
-  rw [za_int_add_comm, za_int_add_left_neg]
 
-private theorem za_int_neg_neg (x : Int) : -(-x) = x := by
-  rcases za_int_eq_subNatNat x with ⟨a, b, rfl⟩
-  rw [za_int_subNatNat_neg, za_int_subNatNat_neg]
 
-private theorem za_int_neg_add (x y : Int) : -(x + y) = (-x) + (-y) := by
-  rcases za_int_eq_subNatNat x with ⟨a, b, rfl⟩
-  rcases za_int_eq_subNatNat y with ⟨c, d, rfl⟩
-  rw [za_int_subNatNat_add, za_int_subNatNat_neg, za_int_subNatNat_neg, za_int_subNatNat_neg,
-      za_int_subNatNat_add]
 
 private theorem za_int_sub_self (x : Int) : x - x = 0 := by
-  rw [Int.sub_eq_add_neg, za_int_add_right_neg]
+  rw [Int.sub_eq_add_neg, _root_.AxiomaticCircuits.shared_881_i_add_right_neg]
 
 private theorem za_int_add_sub_cancel (x y : Int) : x + y - y = x := by
-  rw [Int.sub_eq_add_neg, za_int_add_assoc, za_int_add_right_neg, za_int_add_zero]
+  rw [Int.sub_eq_add_neg, _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc, _root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
 
-private theorem za_int_neg_mul_neg : ∀ a b : Int, (-a) * (-b) = a * b
-  | .ofNat 0, .ofNat 0 => rfl
-  | .ofNat 0, .ofNat (n + 1) => by
-      change Int.negOfNat (0 * (n + 1)) = Int.ofNat (0 * (n + 1))
-      rw [Nat.zero_mul]; rfl
-  | .ofNat 0, .negSucc k => by
-      change Int.ofNat (0 * (k + 1)) = Int.negOfNat (0 * (k + 1))
-      rw [Nat.zero_mul]; rfl
-  | .ofNat (n + 1), .ofNat 0 => by
-      change Int.negOfNat ((n + 1) * 0) = Int.ofNat ((n + 1) * 0)
-      rw [Nat.mul_zero]; rfl
-  | .ofNat (_ + 1), .ofNat (_ + 1) => rfl
-  | .ofNat (_ + 1), .negSucc _ => rfl
-  | .negSucc k, .ofNat 0 => by
-      change Int.ofNat ((k + 1) * 0) = Int.negOfNat ((k + 1) * 0)
-      rw [Nat.mul_zero]; rfl
-  | .negSucc _, .ofNat (_ + 1) => rfl
-  | .negSucc _, .negSucc _ => rfl
 
 private theorem za_int_nonneg_of_sub_nonneg : ∀ {a b : Int}, a ≤ b → (0 : Int) ≤ b - a := by
   intro a b h
-  have h1 : (b - a) - 0 = b - a := by rw [Int.sub_eq_add_neg, Int.neg_zero, za_int_add_zero]
+  have h1 : (b - a) - 0 = b - a := by rw [Int.sub_eq_add_neg, Int.neg_zero, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
   show Int.NonNeg ((b - a) - 0)
   rw [h1]
   exact h
@@ -739,16 +434,6 @@ private theorem hw_series_step_eq {F : Type u} [OrderedField F]
     _ = ((b / b) + a / b) * R := by rw [NonOrderedField.div_self hb]
     _ = ((b + a) / b) * R := by rw [NonOrderedField.div_add_div_same b a b]
 
-private theorem hw_div_cancel_right_factor {F : Type u} [OrderedField F]
-    {a b c : F} (hb : b ≠ 0) (hc : c ≠ 0) :
-    (a * c) / (b * c) = a / b := by
-  have hbc : b * c ≠ 0 := mul_ne_zero hb hc
-  symm
-  apply (eq_div_iff_mul_eq hbc).mpr
-  calc
-    (b * c) * (a / b) = c * (b * (a / b)) := by rw [mul_comm b c, mul_assoc]
-    _ = c * a := by rw [mul_div_cancel_left a hb]
-    _ = a * c := mul_comm c a
 
 private theorem hw_parallel_step_eq {F : Type u} [OrderedField F]
     {a d R : F} (hd : d ≠ 0) (had : a + d ≠ 0) (hR : R ≠ 0) :
@@ -775,15 +460,10 @@ private theorem hw_parallel_step_eq {F : Type u} [OrderedField F]
             have hfrac : ((a + d) / d) * (a / (a + d)) = a / d := by
               rw [NonOrderedField.div_mul_div (a + d) a hd had]
               rw [mul_comm (a + d) a]
-              exact hw_div_cancel_right_factor hd had
+              exact (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) hd had
             rw [hfrac]
     _ = R * ((a / d) * R) := mul_comm ((a / d) * R) R
 
-private theorem hw_lt_of_lt_of_le {F : Type u} [OrderedField F] {a b c : F}
-    (hab : a < b) (hbc : b ≤ c) : a < c := by
-  rcases (OrderedField.le_def b c).mp hbc with hlt | heq
-  · exact OrderedField.lt_trans hab hlt
-  · rw [← heq]; exact hab
 
 /-- Bottom-up compiler soundness and completeness for `compileRationalToSingleSku`:
     For ALL `OrderedField F`, `R_stock > 0`, and `p q fuel : Nat` with `p + q ≤ fuel`:
@@ -816,13 +496,13 @@ theorem compileRationalToSingleSku_sound_and_complete
           exact (hw_one_div_self_mul (ne_of_gt (hwNatCast_pos (F := F) p))).symm
       · by_cases hlt : q < p
         · have hsub_le : (p - q - 1) + q ≤ fuel := by
-            have h1 : p - q + q = p := za_nat_sub_add_cancel (Nat.le_of_lt hlt)
+            have h1 : p - q + q = p := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_of_lt hlt)
             have h2 : 1 ≤ p - q := za_nat_sub_pos_of_lt hlt
             have h3 : (p - q - 1) + q + 1 = p := by
               calc
                 (p - q - 1) + q + 1 = (p - q - 1) + 1 + q := by
                   rw [Nat.add_assoc, Nat.add_comm q 1, ← Nat.add_assoc]
-                _ = (p - q) + q := by rw [za_nat_sub_add_cancel h2]
+                _ = (p - q) + q := by rw [_root_.AxiomaticCircuits.nat_sub_add_cancel h2]
                 _ = p := h1
             have h4 : (p - q - 1) + q + 1 ≤ fuel + 1 := by
               rw [h3]
@@ -842,11 +522,11 @@ theorem compileRationalToSingleSku_sound_and_complete
             rw [hw_series_step_eq hq_ne]
             have hnat : (q + 1) + ((p - q - 1) + 1) = p + 1 := by
               have h1 : 1 ≤ p - q := za_nat_sub_pos_of_lt hlt
-              rw [za_nat_sub_add_cancel h1]
+              rw [_root_.AxiomaticCircuits.nat_sub_add_cancel h1]
               calc
                 (q + 1) + (p - q) = ((p - q) + q) + 1 := by
                   rw [Nat.add_comm (q + 1) (p - q), Nat.add_assoc]
-                _ = p + 1 := by rw [za_nat_sub_add_cancel (Nat.le_of_lt hlt)]
+                _ = p + 1 := by rw [_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_of_lt hlt)]
             have hcast : hwNatCast (F := F) (q + 1) + hwNatCast ((p - q - 1) + 1) = hwNatCast (p + 1) := by
               rw [← hwNatCast_add, hnat]
             rw [hcast]
@@ -856,13 +536,13 @@ theorem compileRationalToSingleSku_sound_and_complete
             · exact False.elim (heq h)
             · exact False.elim (hlt h)
           have hsub_le : p + (q - p - 1) ≤ fuel := by
-            have h1 : q - p + p = q := za_nat_sub_add_cancel (Nat.le_of_lt hplt)
+            have h1 : q - p + p = q := _root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_of_lt hplt)
             have h2 : 1 ≤ q - p := za_nat_sub_pos_of_lt hplt
             have h3 : p + (q - p - 1) + 1 = q := by
               calc
                 p + (q - p - 1) + 1 = (q - p - 1) + 1 + p := by
                   rw [Nat.add_comm p (q - p - 1), Nat.add_assoc, Nat.add_comm p 1, ← Nat.add_assoc]
-                _ = (q - p) + p := by rw [za_nat_sub_add_cancel h2]
+                _ = (q - p) + p := by rw [_root_.AxiomaticCircuits.nat_sub_add_cancel h2]
                 _ = q := h1
             have h4 : p + (q - p - 1) + 1 ≤ fuel + 1 := by
               rw [h3]
@@ -882,11 +562,11 @@ theorem compileRationalToSingleSku_sound_and_complete
             rw [heval]
             have hnat : (p + 1) + ((q - p - 1) + 1) = q + 1 := by
               have h1 : 1 ≤ q - p := za_nat_sub_pos_of_lt hplt
-              rw [za_nat_sub_add_cancel h1]
+              rw [_root_.AxiomaticCircuits.nat_sub_add_cancel h1]
               calc
                 (p + 1) + (q - p) = ((q - p) + p) + 1 := by
                   rw [Nat.add_comm (p + 1) (q - p), Nat.add_assoc]
-                _ = q + 1 := by rw [za_nat_sub_add_cancel (Nat.le_of_lt hplt)]
+                _ = q + 1 := by rw [_root_.AxiomaticCircuits.nat_sub_add_cancel (Nat.le_of_lt hplt)]
             have hcast : hwNatCast (F := F) (p + 1) + hwNatCast ((q - p - 1) + 1) = hwNatCast (q + 1) := by
               rw [← hwNatCast_add, hnat]
             have hd_ne : hwNatCast (F := F) ((q - p - 1) + 1) ≠ 0 :=
@@ -1044,16 +724,16 @@ private theorem za_int_retime_step (we rd rs s rv : Int) :
   calc
     (we + rd + -rs) + (s + rv + -rd)
         = (we + -rs + rd) + (-rd + (s + rv)) := by
-            rw [za_int_add_assoc we rd (-rs), za_int_add_comm rd (-rs), ← za_int_add_assoc we (-rs) rd,
-                za_int_add_comm (s + rv) (-rd)]
+            rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc we rd (-rs), _root_.AxiomaticCircuits.shared_235_ib_add_comm rd (-rs), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc we (-rs) rd,
+                _root_.AxiomaticCircuits.shared_235_ib_add_comm (s + rv) (-rd)]
     _ = (we + -rs) + (rd + -rd) + (s + rv) := by
-            rw [za_int_add_assoc (we + -rs) rd (-rd + (s + rv)),
-                ← za_int_add_assoc rd (-rd) (s + rv),
-                ← za_int_add_assoc (we + -rs) (rd + -rd) (s + rv)]
-    _ = (we + -rs) + (s + rv) := by rw [za_int_add_right_neg, za_int_add_zero]
+            rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (we + -rs) rd (-rd + (s + rv)),
+                ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc rd (-rd) (s + rv),
+                ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc (we + -rs) (rd + -rd) (s + rv)]
+    _ = (we + -rs) + (s + rv) := by rw [_root_.AxiomaticCircuits.shared_881_i_add_right_neg, _root_.AxiomaticCircuits.shared_68_ib_add_zero]
     _ = (we + s) + rv + -rs := by
-            rw [za_int_add_assoc we (-rs) (s + rv), za_int_add_comm (-rs) (s + rv)]
-            rw [← za_int_add_assoc we (s + rv) (-rs), ← za_int_add_assoc we s rv]
+            rw [_root_.AxiomaticCircuits.shared_472_fl_int_add_assoc we (-rs) (s + rv), _root_.AxiomaticCircuits.shared_235_ib_add_comm (-rs) (s + rv)]
+            rw [← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc we (s + rv) (-rs), ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc we s rv]
 
 /-- Arbitrary-graph Leiserson–Saxe retiming invariance:
     1. Path register telescoping: `pathRegSum (retimedWeight G r) π = pathRegSum G.regWeight π + r v - r u`.
@@ -1076,7 +756,7 @@ theorem retiming_arbitrary_path_and_cycle_weight_invariance
     induction h with
     | nil u =>
         change (0 : Int) = 0 + r u - r u
-        rw [za_int_zero_add, za_int_sub_self]
+        rw [_root_.AxiomaticCircuits.shared_149_i_zero_add, za_int_sub_self]
     | @cons u v e rest hsrc _ ih =>
         change retimedWeight G r e + pathRegSum (retimedWeight G r) rest =
           (G.regWeight e + pathRegSum G.regWeight rest) + r v - r u
@@ -1094,8 +774,8 @@ theorem retiming_arbitrary_path_and_cycle_weight_invariance
     have heq : G.regWeight e - (r (G.src e) - r (G.dst e)) =
         G.regWeight e + r (G.dst e) - r (G.src e) := by
       repeat rw [Int.sub_eq_add_neg]
-      rw [za_int_neg_add, za_int_neg_neg, za_int_add_comm (-r (G.src e)) (r (G.dst e)),
-          za_int_add_assoc]
+      rw [_root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_235_ib_add_comm (-r (G.src e)) (r (G.dst e)),
+          _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc]
     rw [heq] at hnn
     exact hnn
 
@@ -1301,9 +981,9 @@ def gdsBboxArea (p q : Int × Int) : Nat :=
 
 private theorem gds_sub_neg (a b : Int) : -a - -b = -(a - b) := by
   repeat rw [Int.sub_eq_add_neg]
-  rw [za_int_neg_neg, za_int_neg_add, za_int_neg_neg]
+  rw [_root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
 
-private theorem gds_sq_neg (a : Int) : (-a) * (-a) = a * a := za_int_neg_mul_neg a a
+private theorem gds_sq_neg (a : Int) : (-a) * (-a) = a * a := _root_.FieldLean.Core.shared_839_za_int_neg_mul_neg a a
 
 /-- Exact `L1`, `L∞`, squared-Euclidean distance, and bounding-box area invariance
     across all 8 GDSII `STRANS` mirror/rotation modes. -/
@@ -1329,7 +1009,7 @@ theorem gdsStrans_preserves_distSq_and_bboxArea
               unfold gdsStransApply gdsDistSq gdsDistL1 gdsDistLinf gdsBboxArea
               dsimp only
               repeat (first | rw [gds_sub_neg] | rw [gds_sq_neg] | rw [Int.natAbs_neg])
-              exact ⟨za_int_add_comm _ _, Nat.add_comm _ _, za_nat_max_comm _ _, Nat.mul_comm _ _⟩
+              exact ⟨_root_.AxiomaticCircuits.shared_235_ib_add_comm _ _, Nat.add_comm _ _, za_nat_max_comm _ _, Nat.mul_comm _ _⟩
           | succ v2 =>
             cases v2 with
             | zero =>
@@ -1343,7 +1023,7 @@ theorem gdsStrans_preserves_distSq_and_bboxArea
                   unfold gdsStransApply gdsDistSq gdsDistL1 gdsDistLinf gdsBboxArea
                   dsimp only
                   repeat (first | rw [gds_sub_neg] | rw [gds_sq_neg] | rw [Int.natAbs_neg])
-                  exact ⟨za_int_add_comm _ _, Nat.add_comm _ _, za_nat_max_comm _ _, Nat.mul_comm _ _⟩
+                  exact ⟨_root_.AxiomaticCircuits.shared_235_ib_add_comm _ _, Nat.add_comm _ _, za_nat_max_comm _ _, Nat.mul_comm _ _⟩
               | succ v4 =>
                   exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 4 v4) hlt)
 
@@ -1385,7 +1065,7 @@ private theorem gds_apply_cases (s1 s2 : GdsStrans) (p : Int × Int) :
   rcases fin4_cases r1 with rfl | rfl | rfl | rfl <;>
   rcases fin4_cases r2 with rfl | rfl | rfl | rfl <;>
   cases f1 <;> cases f2 <;>
-  (dsimp [gdsStransApply, gdsStransMul]; repeat rw [za_int_neg_neg])
+  (dsimp [gdsStransApply, gdsStransMul]; repeat rw [_root_.AxiomaticCircuits.shared_713_zi_neg_neg])
 
 /-- Full dihedral `D_4` group and action laws for GDSII `STRANS` (order 8):
     1. Action identity: `gdsStransApply gdsStransId p = p`.
@@ -1456,13 +1136,13 @@ theorem verified_single_sku_to_drc_layout_and_sta_pipeline
        (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
   obtain ⟨ast, hcomp, _, heval⟩ := compileRationalToSingleSku_sound_and_complete hR fuel p q hfuel
   have hbom_pos : 0 < skuBomCount ast := skuBomCount_pos ast
-  have hbom_ne : ∃ k : Nat, skuBomCount ast = k + 1 := ⟨skuBomCount ast - 1, (za_nat_sub_add_cancel hbom_pos).symm⟩
+  have hbom_ne : ∃ k : Nat, skuBomCount ast = k + 1 := ⟨skuBomCount ast - 1, (_root_.AxiomaticCircuits.nat_sub_add_cancel hbom_pos).symm⟩
   obtain ⟨k, hk⟩ := hbom_ne
   have hW_pos : (0 : F) < hwNatCast (skuBomCount ast) * w_pitch + (dGuard + dGuard) := by
     rw [hk]
     have h1 : (0 : F) < hwNatCast (k + 1) * w_pitch := OrderedField.mul_pos (hwNatCast_pos k) hw_pitch
     have h2 : (0 : F) ≤ dGuard + dGuard := add_nonneg hdGuard hdGuard
-    exact hw_lt_of_lt_of_le h1 (by
+    exact _root_.AxiomaticCircuits.ord_lt_of_lt_of_le h1 (by
       have hself : hwNatCast (k + 1) * w_pitch ≤ hwNatCast (k + 1) * w_pitch :=
         (OrderedField.le_def _ _).mpr (Or.inr rfl)
       have h3 := hyst_add_le_add hself h2
@@ -1556,12 +1236,12 @@ private theorem za_int_le_of_not_lt {a b : Int} (h : ¬(a < b)) : b ≤ a := by
     apply h
     have hneg : -(a - b) = Int.ofNat (k + 1) := by rw [hd]; rfl
     have hsub : b - (a + 1) = -(a - b) + (-1) := by
-      rw [Int.sub_eq_add_neg, Int.sub_eq_add_neg, za_int_neg_add, za_int_neg_add, za_int_neg_neg,
-          ← za_int_add_assoc, za_int_add_comm b (-a)]
+      rw [Int.sub_eq_add_neg, Int.sub_eq_add_neg, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg,
+          ← _root_.AxiomaticCircuits.shared_472_fl_int_add_assoc, _root_.AxiomaticCircuits.shared_235_ib_add_comm b (-a)]
     have hstep : Int.ofNat (k + 1) + (-1) = Int.ofNat k := by
       change Int.subNatNat (k + 1) 1 = Int.ofNat k
       unfold Int.subNatNat
-      rw [za_nat_sub_eq_zero_of_le (Nat.succ_le_succ (Nat.zero_le k))]
+      rw [_root_.AxiomaticCircuits.shared_165_fl_nat_sub_eq_zero_of_le (Nat.succ_le_succ (Nat.zero_le k))]
       rfl
     rw [hsub, hneg, hstep]
     exact Int.NonNeg.mk k
@@ -1775,18 +1455,8 @@ def synthesizeEuclideanCauer : Nat → Nat → Nat → CauerLadder FieldLeanRat
       .load FieldLeanRat.zero
 
 /-! Zero-axiom local helpers for Cauer & E12 proofs -/
-private theorem za_t4_zero_sub : ∀ n : Nat, 0 - n = 0
-  | 0 => rfl
-  | n + 1 => by change Nat.pred (0 - n) = 0; rw [za_t4_zero_sub n]; rfl
 
-private theorem za_t4_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  rw [Nat.mul_comm (a + b) c, Nat.mul_add, Nat.mul_comm c a, Nat.mul_comm c b]
 
-private theorem za_t4_mul_assoc : ∀ a b c : Nat, (a * b) * c = a * (b * c)
-  | _, _, 0 => rfl
-  | a, b, c + 1 => by
-    change (a * b) * c + a * b = a * (b * c + b)
-    rw [za_t4_mul_assoc a b c, Nat.mul_add]
 
 private theorem za_t4_mul_sub_right (a b c : Nat) : (a - b) * c = a * c - b * c := by
   induction c with
@@ -1803,65 +1473,23 @@ private theorem za_t4_mul_sub_right (a b c : Nat) : (a - b) * c = a * c - b * c 
             Nat.add_assoc (b * c) b (a - b),
             ← Nat.add_assoc (a * c - b * c) (b * c) (b + (a - b)),
             Nat.add_comm b (a - b),
-            za_nat_sub_add_cancel hbcac,
-            za_nat_sub_add_cancel hba]
-      rw [← hsum, za_nat_add_sub_cancel]
+            _root_.AxiomaticCircuits.nat_sub_add_cancel hbcac,
+            _root_.AxiomaticCircuits.nat_sub_add_cancel hba]
+      rw [← hsum, _root_.AxiomaticCircuits.nat_add_sub_cancel]
     | .isFalse hnba =>
       have hab : a ≤ b := Nat.le_of_lt (Nat.lt_of_not_ge hnba)
       have hacbc : a * c ≤ b * c := Nat.mul_le_mul_right c hab
-      rw [za_nat_sub_eq_zero_of_le hacbc, za_nat_sub_eq_zero_of_le hab]
+      rw [_root_.AxiomaticCircuits.shared_165_fl_nat_sub_eq_zero_of_le hacbc, _root_.AxiomaticCircuits.shared_165_fl_nat_sub_eq_zero_of_le hab]
       have hle : a * c + a ≤ b * c + b :=
         Nat.le_trans (Nat.add_le_add_right hacbc a) (by
           rw [Nat.add_comm (b * c) a, Nat.add_comm (b * c) b]
           exact Nat.add_le_add_right hab (b * c))
-      exact (za_nat_sub_eq_zero_of_le hle).symm
+      exact (_root_.AxiomaticCircuits.shared_165_fl_nat_sub_eq_zero_of_le hle).symm
 
 private theorem za_t4_mul_sub_left (a b c : Nat) : a * (b - c) = a * b - a * c := by
   rw [Nat.mul_comm a (b - c), za_t4_mul_sub_right, Nat.mul_comm b a, Nat.mul_comm c a]
 
-private theorem za_t4_div_add_mod (m n : Nat) : n * (m / n) + m % n = m := by
-  match Nat.decLt 0 n with
-  | .isFalse h0 =>
-    have hn0 : n = 0 := Nat.eq_zero_of_not_pos h0
-    subst hn0
-    rw [Nat.zero_mul, Nat.zero_add, Nat.mod_zero]
-  | .isTrue hn =>
-    have haux : ∀ k x : Nat, x ≤ k → n * (x / n) + x % n = x := by
-      intro k
-      induction k with
-      | zero =>
-        intro x hx
-        have hx0 : x = 0 := Nat.eq_zero_of_le_zero hx
-        subst hx0
-        rw [Nat.div_eq_of_lt hn, Nat.mod_eq_of_lt hn, Nat.mul_zero, Nat.zero_add]
-      | succ k ih =>
-        intro x hx
-        match Nat.decLe n x with
-        | .isFalse hlt =>
-          have hxn : x < n := Nat.lt_of_not_ge hlt
-          rw [Nat.div_eq_of_lt hxn, Nat.mod_eq_of_lt hxn, Nat.mul_zero, Nat.zero_add]
-        | .isTrue hle =>
-          have hsub_lt : x - n < x := Nat.sub_lt (Nat.lt_of_lt_of_le hn hle) hn
-          have hsub_le : x - n ≤ k := Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hsub_lt hx)
-          rw [Nat.div_eq, Nat.mod_eq, if_pos ⟨hn, hle⟩, if_pos ⟨hn, hle⟩]
-          rw [Nat.mul_succ, Nat.add_assoc, Nat.add_comm n ((x - n) % n), ← Nat.add_assoc,
-              ih (x - n) hsub_le, za_nat_sub_add_cancel hle]
-    exact haux m m (Nat.le_refl m)
 
-private theorem za_t4_nat_mul_right_cancel {a b c : Nat} (hc : 0 < c) (h : a * c = b * c) : a = b := by
-  match Nat.decLe a b with
-  | .isTrue hle =>
-    match Nat.lt_or_eq_of_le hle with
-    | .inr heq => exact heq
-    | .inl hlt =>
-      have hmlt := Nat.mul_lt_mul_of_pos_right hlt hc
-      rw [h] at hmlt
-      exact absurd hmlt (Nat.lt_irrefl _)
-  | .isFalse hgt =>
-    have hlt : b < a := Nat.lt_of_not_ge hgt
-    have hmlt := Nat.mul_lt_mul_of_pos_right hlt hc
-    rw [h] at hmlt
-    exact absurd hmlt (Nat.lt_irrefl _)
 
 private theorem cauer_ofNat_add (a b : Nat) : Int.ofNat (a + b) = Int.ofNat a + Int.ofNat b := rfl
 private theorem cauer_ofNat_mul (a b : Nat) : Int.ofNat (a * b) = Int.ofNat a * Int.ofNat b := rfl
@@ -1924,20 +1552,20 @@ private theorem cauer_inv_mkRat_nat (p q : Nat) (hp : 0 < p) (hq : 0 < q) :
         Int.ofNat.inj hcm_inv
       rw [hmi, ← cauer_ofNat_mul, ← cauer_ofNat_mul]
       apply congrArg Int.ofNat
-      apply za_t4_nat_mul_right_cancel (Nat.succ_pos s)
+      apply _root_.AxiomaticCircuits.shared_602_fl_nat_mul_right_cancel (Nat.succ_pos s)
       calc mi * p * (s + 1)
-          = mi * (s + 1) * p := by rw [za_t4_mul_assoc, Nat.mul_comm p (s + 1), ← za_t4_mul_assoc]
+          = mi * (s + 1) * p := by rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm p (s + 1), ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
         _ = (FieldLeanRat.mkRat (Int.ofNat p) q hq).den *
             (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den * p := by rw [hnat_inv]
         _ = p * (FieldLeanRat.mkRat (Int.ofNat p) q hq).den *
             (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den := by
-            rw [Nat.mul_comm _ p, ← za_t4_mul_assoc]
+            rw [Nat.mul_comm _ p, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
         _ = (s + 1) * q *
             (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den := by rw [← hnat]
         _ = q * (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den * (s + 1) := by
-            rw [Nat.mul_comm (s + 1) q, za_t4_mul_assoc,
+            rw [Nat.mul_comm (s + 1) q, _root_.FieldLean.Core.uNat_mul_assoc_aux,
                 Nat.mul_comm (s + 1) (FieldLeanRat.mkRat (Int.ofNat (FieldLeanRat.mkRat (Int.ofNat p) q hq).den) (s + 1) (Nat.succ_pos s)).den,
-                ← za_t4_mul_assoc]
+                ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
   | negSucc s =>
     rw [hn, ← cauer_ofNat_mul] at hcm
     exact absurd hcm (cauer_negSucc_mul_ofNat_ne_ofNat s q _ hq)
@@ -1981,15 +1609,15 @@ private theorem cauer_add_int_mkRat (a r d : Nat) (hd : 0 < d) :
   rw [← cauer_ofNat_mul, ← cauer_ofNat_mul]
   apply congrArg Int.ofNat
   calc (mu * v.den + mv * u.den) * d
-      = mu * v.den * d + mv * u.den * d := za_t4_add_mul _ _ _
+      = mu * v.den * d + mv * u.den * d := _root_.FieldLean.Core.uNat_add_mul _ _ _
     _ = a * u.den * v.den * d + mv * d * u.den := by
-        rw [h1, za_t4_mul_assoc mv u.den d, Nat.mul_comm u.den d, ← za_t4_mul_assoc mv d u.den]
+        rw [h1, _root_.FieldLean.Core.uNat_mul_assoc_aux mv u.den d, Nat.mul_comm u.den d, ← _root_.FieldLean.Core.uNat_mul_assoc_aux mv d u.den]
     _ = a * d * (u.den * v.den) + r * (u.den * v.den) := by
-        rw [h2, za_t4_mul_assoc r v.den u.den, Nat.mul_comm v.den u.den]
+        rw [h2, _root_.FieldLean.Core.uNat_mul_assoc_aux r v.den u.den, Nat.mul_comm v.den u.den]
         apply congrArg (fun x => x + r * (u.den * v.den))
-        rw [za_t4_mul_assoc a u.den v.den, za_t4_mul_assoc a (u.den * v.den) d,
-            Nat.mul_comm (u.den * v.den) d, ← za_t4_mul_assoc a d (u.den * v.den)]
-    _ = (a * d + r) * (u.den * v.den) := (za_t4_add_mul _ _ _).symm
+        rw [_root_.FieldLean.Core.uNat_mul_assoc_aux a u.den v.den, _root_.FieldLean.Core.uNat_mul_assoc_aux a (u.den * v.den) d,
+            Nat.mul_comm (u.den * v.den) d, ← _root_.FieldLean.Core.uNat_mul_assoc_aux a d (u.den * v.den)]
+    _ = (a * d + r) * (u.den * v.den) := (_root_.FieldLean.Core.uNat_add_mul _ _ _).symm
 
 /-- Exact continued-fraction soundness theorem:
     for all `p, q : Nat` with `0 < q` and `q ≤ fuel`, evaluating the synthesized
@@ -2010,12 +1638,12 @@ theorem synthesizeEuclideanCauer_sound (fuel p q : Nat) (hq : 0 < q) (hfuel : q 
     | .isTrue hr1 =>
       rw [dif_pos hr1]
       have h1 : (p / q) * q + p % q = p := by
-        rw [Nat.mul_comm (p / q) q]; exact za_t4_div_add_mod p q
+        rw [Nat.mul_comm (p / q) q]; exact _root_.AxiomaticCircuits.shared_884_fl_nat_div_add_mod p q
       match Nat.decLt 0 (q % (p % q)) with
       | .isTrue hr2 =>
         rw [dif_pos hr2]
         have h2 : (q / (p % q)) * (p % q) + q % (p % q) = q := by
-          rw [Nat.mul_comm (q / (p % q)) (p % q)]; exact za_t4_div_add_mod q (p % q)
+          rw [Nat.mul_comm (q / (p % q)) (p % q)]; exact _root_.AxiomaticCircuits.shared_884_fl_nat_div_add_mod q (p % q)
         have hfuel_rec : q % (p % q) ≤ k :=
           Nat.le_of_lt_succ (Nat.lt_of_lt_of_le (Nat.lt_trans (Nat.mod_lt q hr1) (Nat.mod_lt p hq)) hfuel)
         unfold evalCauerImpedanceRat
@@ -2033,7 +1661,7 @@ theorem synthesizeEuclideanCauer_sound (fuel p q : Nat) (hq : 0 < q) (hfuel : q 
         rw [dif_neg hr2]
         have hmod0 : q % (p % q) = 0 := Nat.eq_zero_of_not_pos hr2
         have h2 : (q / (p % q)) * (p % q) = q := by
-          have := za_t4_div_add_mod q (p % q)
+          have := _root_.AxiomaticCircuits.shared_884_fl_nat_div_add_mod q (p % q)
           rw [hmod0, Nat.add_zero, Nat.mul_comm] at this
           exact this
         have ha1_pos : 0 < q / (p % q) := by
@@ -2049,29 +1677,29 @@ theorem synthesizeEuclideanCauer_sound (fuel p q : Nat) (hq : 0 < q) (hfuel : q 
           FieldLeanRat.eq_mkRat_of_cross_mul (Nat.succ_pos 0) rfl
         rw [h1_mk, cauer_inv_mkRat_nat 1 1 (Nat.succ_pos 0) (Nat.succ_pos 0)]
         rw [cauer_add_int_mkRat (q / (p % q) - 1) 1 1 (Nat.succ_pos 0)]
-        rw [Nat.mul_one, za_nat_sub_add_cancel ha1_pos]
+        rw [Nat.mul_one, _root_.AxiomaticCircuits.nat_sub_add_cancel ha1_pos]
         rw [cauer_inv_mkRat_nat (q / (p % q)) 1 ha1_pos (Nat.succ_pos 0)]
         rw [cauer_add_int_mkRat (p / q) 1 (q / (p % q)) ha1_pos]
         apply FieldLeanRat.mkRat_eq_mkRat ha1_pos hq
         rw [← cauer_ofNat_mul, ← cauer_ofNat_mul]
         apply congrArg Int.ofNat
         calc ((p / q) * (q / (p % q)) + 1) * q
-          _ = ((p / q) * (q / (p % q))) * q + 1 * q := za_t4_add_mul _ _ _
+          _ = ((p / q) * (q / (p % q))) * q + 1 * q := _root_.FieldLean.Core.uNat_add_mul _ _ _
           _ = ((p / q) * (q / (p % q))) * q + q := by rw [Nat.one_mul]
           _ = ((p / q) * q) * (q / (p % q)) + q := by
-                rw [za_t4_mul_assoc (p / q), Nat.mul_comm (q / (p % q)) q,
-                    ← za_t4_mul_assoc (p / q)]
+                rw [_root_.FieldLean.Core.uNat_mul_assoc_aux (p / q), Nat.mul_comm (q / (p % q)) q,
+                    ← _root_.FieldLean.Core.uNat_mul_assoc_aux (p / q)]
           _ = ((p / q) * q) * (q / (p % q)) + (q / (p % q)) * (p % q) :=
                 congrArg (fun x => ((p / q) * q) * (q / (p % q)) + x) h2.symm
           _ = ((p / q) * q) * (q / (p % q)) + (p % q) * (q / (p % q)) := by
                 rw [Nat.mul_comm (q / (p % q)) (p % q)]
-          _ = ((p / q) * q + p % q) * (q / (p % q)) := (za_t4_add_mul _ _ _).symm
+          _ = ((p / q) * q + p % q) * (q / (p % q)) := (_root_.FieldLean.Core.uNat_add_mul _ _ _).symm
           _ = p * (q / (p % q)) := by rw [h1]
     | .isFalse hr1 =>
       rw [dif_neg hr1]
       have hmod0 : p % q = 0 := Nat.eq_zero_of_not_pos hr1
       have h1 : (p / q) * q = p := by
-        have := za_t4_div_add_mod p q
+        have := _root_.AxiomaticCircuits.shared_884_fl_nat_div_add_mod p q
         rw [hmod0, Nat.add_zero, Nat.mul_comm] at this
         exact this
       unfold evalCauerImpedanceRat
@@ -2111,9 +1739,9 @@ private theorem natRat_band {k n d m loNum loDen hiNum hiDen : Nat}
       have hmul : (m * d - n) * loDen ≤ (m * loDen - loNum) * d := by
         have hstep : m * d * loDen ≤ n * loDen + (m * loDen - loNum) * d := by
           have hs : loNum * d + (m * loDen - loNum) * d = m * loDen * d := by
-            rw [← za_t4_add_mul, Nat.add_comm, za_nat_sub_add_cancel hlo_le]
+            rw [← _root_.FieldLean.Core.uNat_add_mul, Nat.add_comm, _root_.AxiomaticCircuits.nat_sub_add_cancel hlo_le]
           calc m * d * loDen
-              = m * loDen * d := by rw [za_t4_mul_assoc, Nat.mul_comm d loDen, ← za_t4_mul_assoc]
+              = m * loDen * d := by rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm d loDen, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
             _ = loNum * d + (m * loDen - loNum) * d := hs.symm
             _ ≤ loDen * n + (m * loDen - loNum) * d := Nat.add_le_add_right hlo _
             _ = n * loDen + (m * loDen - loNum) * d := by rw [Nat.mul_comm loDen n]
@@ -2122,38 +1750,38 @@ private theorem natRat_band {k n d m loNum loDen hiNum hiDen : Nat}
       have hmul2 : k * ((m * d - n) * loDen) ≤ k * ((m * loDen - loNum) * d) :=
         Nat.mul_le_mul_left k hmul
       have hmul3 : k * ((m * loDen - loNum) * d) ≤ m * loDen * d := by
-        rw [← za_t4_mul_assoc]
+        rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux]
         exact Nat.mul_le_mul_right d hlo_ok
       calc k * (m * d - n) * loDen
-          = k * ((m * d - n) * loDen) := za_t4_mul_assoc _ _ _
+          = k * ((m * d - n) * loDen) := _root_.FieldLean.Core.uNat_mul_assoc_aux _ _ _
         _ ≤ k * ((m * loDen - loNum) * d) := hmul2
         _ ≤ m * loDen * d := hmul3
-        _ = m * d * loDen := by rw [za_t4_mul_assoc, Nat.mul_comm loDen d, ← za_t4_mul_assoc]
+        _ = m * d * loDen := by rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm loDen d, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
     exact za_e12_le_of_mul_le_mul_right h1 hloDen
   · intro _hge
     have h1 : k * (n - m * d) * hiDen ≤ m * d * hiDen := by
       have hmul : (n - m * d) * hiDen ≤ (hiNum - m * hiDen) * d := by
         have hstep : hiDen * n ≤ hiDen * (m * d) + (hiNum - m * hiDen) * d := by
           have hs : m * hiDen * d + (hiNum - m * hiDen) * d = hiNum * d := by
-            rw [← za_t4_add_mul, Nat.add_comm, za_nat_sub_add_cancel hhi_ge]
+            rw [← _root_.FieldLean.Core.uNat_add_mul, Nat.add_comm, _root_.AxiomaticCircuits.nat_sub_add_cancel hhi_ge]
           calc hiDen * n
               ≤ hiNum * d := hhi
             _ = m * hiDen * d + (hiNum - m * hiDen) * d := hs.symm
             _ = hiDen * (m * d) + (hiNum - m * hiDen) * d := by
                 apply congrArg (fun x => x + (hiNum - m * hiDen) * d)
-                rw [za_t4_mul_assoc, Nat.mul_comm hiDen d, ← za_t4_mul_assoc, Nat.mul_comm (m * d) hiDen]
+                rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm hiDen d, ← _root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm (m * d) hiDen]
         rw [Nat.mul_comm (n - m * d) hiDen, za_t4_mul_sub_left]
         exact za_nat_sub_le_of_le_add hstep
       have hmul2 : k * ((n - m * d) * hiDen) ≤ k * ((hiNum - m * hiDen) * d) :=
         Nat.mul_le_mul_left k hmul
       have hmul3 : k * ((hiNum - m * hiDen) * d) ≤ m * hiDen * d := by
-        rw [← za_t4_mul_assoc]
+        rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux]
         exact Nat.mul_le_mul_right d hhi_ok
       calc k * (n - m * d) * hiDen
-          = k * ((n - m * d) * hiDen) := za_t4_mul_assoc _ _ _
+          = k * ((n - m * d) * hiDen) := _root_.FieldLean.Core.uNat_mul_assoc_aux _ _ _
         _ ≤ k * ((hiNum - m * hiDen) * d) := hmul2
         _ ≤ m * hiDen * d := hmul3
-        _ = m * d * hiDen := by rw [za_t4_mul_assoc, Nat.mul_comm hiDen d, ← za_t4_mul_assoc]
+        _ = m * d * hiDen := by rw [_root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm hiDen d, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
     exact za_e12_le_of_mul_le_mul_right h1 hhiDen
 
 /-- Exact selector for any continuous rational `n / d ∈ [10, 100]` onto `iec60063_E12_mantissas`. -/

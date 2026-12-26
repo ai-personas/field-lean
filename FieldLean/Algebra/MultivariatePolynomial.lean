@@ -76,75 +76,17 @@ def eval {R : Type u} (cr : m177_CommRingCore R) : SInt → R
   | .pos n => evalNat cr (n + 1)
   | .neg n => cr.neg (evalNat cr (n + 1))
 
-private theorem cr_add_left_cancel {R : Type u} (cr : m177_CommRingCore R)
-    {a b c : R} (h : cr.add a b = cr.add a c) : b = c := by
-  calc
-    b = cr.add cr.zero b := (cr.zero_add b).symm
-    _ = cr.add (cr.add (cr.neg a) a) b := by rw [cr.neg_add_cancel a]
-    _ = cr.add (cr.neg a) (cr.add a b) := cr.add_assoc (cr.neg a) a b
-    _ = cr.add (cr.neg a) (cr.add a c) := by rw [h]
-    _ = cr.add (cr.add (cr.neg a) a) c := (cr.add_assoc (cr.neg a) a c).symm
-    _ = cr.add cr.zero c := by rw [cr.neg_add_cancel a]
-    _ = c := cr.zero_add c
 
-private theorem cr_neg_unique {R : Type u} (cr : m177_CommRingCore R)
-    {a b : R} (h : cr.add a b = cr.zero) : b = cr.neg a :=
-  cr_add_left_cancel cr (h.trans (cr.add_neg_cancel a).symm)
 
-private theorem cr_neg_zero {R : Type u} (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero :=
-  (cr_neg_unique cr (cr.zero_add cr.zero)).symm
 
-private theorem cr_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.neg (cr.neg a) = a :=
-  (cr_neg_unique cr (cr.neg_add_cancel a)).symm
 
-private theorem cr_mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := by
-  apply cr_add_left_cancel cr (a := cr.mul a cr.zero)
-  calc
-    cr.add (cr.mul a cr.zero) (cr.mul a cr.zero) = cr.mul a (cr.add cr.zero cr.zero) :=
-        (cr.left_distrib a cr.zero cr.zero).symm
-    _ = cr.mul a cr.zero := by rw [cr.add_zero]
-    _ = cr.add (cr.mul a cr.zero) cr.zero := (cr.add_zero _).symm
 
-private theorem cr_zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul cr.zero a = cr.zero := by
-  rw [cr.mul_comm, cr_mul_zero]
 
-private theorem cr_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := by
-  apply cr_neg_unique cr
-  rw [← cr.left_distrib, cr.add_neg_cancel, cr_mul_zero]
 
-private theorem cr_neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := by
-  rw [cr.mul_comm, cr_mul_neg, cr.mul_comm]
 
-private theorem cr_neg_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) (cr.neg b) = cr.mul a b := by
-  rw [cr_neg_mul, cr_mul_neg, cr_neg_neg]
 
-private theorem cr_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := by
-  apply (cr_neg_unique cr ?_).symm
-  calc
-    cr.add (cr.add a b) (cr.add (cr.neg a) (cr.neg b))
-        = cr.add a (cr.add b (cr.add (cr.neg a) (cr.neg b))) := cr.add_assoc _ _ _
-    _ = cr.add a (cr.add (cr.add b (cr.neg a)) (cr.neg b)) := by rw [← cr.add_assoc b]
-    _ = cr.add a (cr.add (cr.add (cr.neg a) b) (cr.neg b)) := by rw [cr.add_comm b (cr.neg a)]
-    _ = cr.add a (cr.add (cr.neg a) (cr.add b (cr.neg b))) := by rw [cr.add_assoc (cr.neg a)]
-    _ = cr.add a (cr.add (cr.neg a) cr.zero) := by rw [cr.add_neg_cancel]
-    _ = cr.add a (cr.neg a) := by rw [cr.add_zero]
-    _ = cr.zero := cr.add_neg_cancel a
 
-private theorem cr_add_left_comm {R : Type u} (cr : m177_CommRingCore R) (a b c : R) :
-    cr.add a (cr.add b c) = cr.add b (cr.add a c) := by
-  rw [← cr.add_assoc, cr.add_comm a b, cr.add_assoc]
 
-private theorem cr_mul_left_comm {R : Type u} (cr : m177_CommRingCore R) (a b c : R) :
-    cr.mul a (cr.mul b c) = cr.mul b (cr.mul a c) := by
-  rw [← cr.mul_assoc, cr.mul_comm a b, cr.mul_assoc]
 
 private theorem evalNat_add {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) :
     evalNat cr (a + b) = cr.add (evalNat cr a) (evalNat cr b) := by
@@ -157,7 +99,7 @@ private theorem evalNat_add {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) 
 private theorem evalNat_mul {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) :
     evalNat cr (a * b) = cr.mul (evalNat cr a) (evalNat cr b) := by
   induction b with
-  | zero => exact (cr_mul_zero cr (evalNat cr a)).symm
+  | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (evalNat cr a)).symm
   | succ k ih =>
     change evalNat cr (a * k + a) = cr.mul (evalNat cr a) (cr.add (evalNat cr k) cr.one)
     rw [evalNat_add, ih, cr.left_distrib, cr.mul_one]
@@ -172,21 +114,21 @@ private theorem eval_subNat {R : Type u} (cr : m177_CommRingCore R) :
   | 0, b + 1 => by
     change cr.neg (evalNat cr (b + 1)) =
       cr.add (cr.add cr.zero cr.one) (cr.neg (cr.add (evalNat cr (b + 1)) cr.one))
-    rw [cr.zero_add, cr_neg_add, cr.add_comm (cr.neg (evalNat cr (b + 1))) (cr.neg cr.one),
+    rw [cr.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, cr.add_comm (cr.neg (evalNat cr (b + 1))) (cr.neg cr.one),
         ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
   | a + 1, b + 1 => by
     change eval cr (subNat a b) =
       cr.add (cr.add (evalNat cr (a + 1)) cr.one) (cr.neg (cr.add (evalNat cr (b + 1)) cr.one))
-    rw [eval_subNat cr a b, cr_neg_add, cr.add_assoc (evalNat cr (a + 1)) cr.one,
-        cr_add_left_comm cr cr.one (cr.neg (evalNat cr (b + 1))) (cr.neg cr.one),
+    rw [eval_subNat cr a b, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, cr.add_assoc (evalNat cr (a + 1)) cr.one,
+        _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr cr.one (cr.neg (evalNat cr (b + 1))) (cr.neg cr.one),
         cr.add_neg_cancel, cr.add_zero]
 
 private theorem eval_neg {R : Type u} (cr : m177_CommRingCore R) (x : SInt) :
     eval cr (negS x) = cr.neg (eval cr x) := by
   cases x with
-  | zero => exact (cr_neg_zero cr).symm
+  | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr).symm
   | pos _ => rfl
-  | neg n => exact (cr_neg_neg cr (evalNat cr (n + 1))).symm
+  | neg n => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr (evalNat cr (n + 1))).symm
 
 private theorem nat_succ_add_succ (a b : Nat) : a + b + 1 + 1 = (a + 1) + (b + 1) := by
   rw [Nat.add_succ (a + 1) b, Nat.succ_add a b]
@@ -212,7 +154,7 @@ private theorem eval_add {R : Type u} (cr : m177_CommRingCore R) (x y : SInt) :
     | neg b =>
       change cr.neg (evalNat cr (a + b + 1 + 1)) =
              cr.add (cr.neg (evalNat cr (a + 1))) (cr.neg (evalNat cr (b + 1)))
-      rw [nat_succ_add_succ, evalNat_add, cr_neg_add]
+      rw [nat_succ_add_succ, evalNat_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 private theorem nat_mul_succ_succ (a b : Nat) : (a * b + a + b) + 1 = (a + 1) * (b + 1) := by
   rw [Nat.mul_succ (a + 1) b, Nat.succ_mul a b, Nat.add_assoc (a * b) b (a + 1),
@@ -222,28 +164,28 @@ private theorem eval_mul {R : Type u} (cr : m177_CommRingCore R) (x y : SInt) :
     eval cr (mul x y) = cr.mul (eval cr x) (eval cr y) := by
   cases x with
   | zero =>
-    cases y <;> exact (cr_zero_mul cr _).symm
+    cases y <;> exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr _).symm
   | pos a =>
     cases y with
-    | zero => exact (cr_mul_zero cr (evalNat cr (a + 1))).symm
+    | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (evalNat cr (a + 1))).symm
     | pos b =>
       change evalNat cr ((a * b + a + b) + 1) = cr.mul (evalNat cr (a + 1)) (evalNat cr (b + 1))
       rw [nat_mul_succ_succ, evalNat_mul]
     | neg b =>
       change cr.neg (evalNat cr ((a * b + a + b) + 1)) =
              cr.mul (evalNat cr (a + 1)) (cr.neg (evalNat cr (b + 1)))
-      rw [nat_mul_succ_succ, evalNat_mul, cr_mul_neg]
+      rw [nat_mul_succ_succ, evalNat_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg]
   | neg a =>
     cases y with
-    | zero => exact (cr_mul_zero cr (cr.neg (evalNat cr (a + 1)))).symm
+    | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (cr.neg (evalNat cr (a + 1)))).symm
     | pos b =>
       change cr.neg (evalNat cr ((a * b + a + b) + 1)) =
              cr.mul (cr.neg (evalNat cr (a + 1))) (evalNat cr (b + 1))
-      rw [nat_mul_succ_succ, evalNat_mul, cr_neg_mul]
+      rw [nat_mul_succ_succ, evalNat_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul]
     | neg b =>
       change evalNat cr ((a * b + a + b) + 1) =
              cr.mul (cr.neg (evalNat cr (a + 1))) (cr.neg (evalNat cr (b + 1)))
-      rw [nat_mul_succ_succ, evalNat_mul, cr_neg_mul_neg]
+      rw [nat_mul_succ_succ, evalNat_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg]
 
 end SInt
 
@@ -321,7 +263,7 @@ private theorem eval_monoInsert {R : Type u} (cr : m177_CommRingCore R) (env : N
     | .gt =>
       change cr.mul (powR cr (env j) f) (evalMono cr env (monoInsert i e t)) =
              cr.mul (powR cr (env i) e) (cr.mul (powR cr (env j) f) (evalMono cr env t))
-      rw [eval_monoInsert cr env i e t, SInt.cr_mul_left_comm]
+      rw [eval_monoInsert cr env i e t, _root_.AxiomaticCircuits.lift06_transformer_emergent_reciprocity]
     | .eq =>
       have hij : i = j := natCmp_eq_imp i j h
       subst hij
@@ -408,7 +350,7 @@ private theorem eval_normCons {R : Type u} (cr : m177_CommRingCore R) (env : Nat
   | zero =>
     change evalNormPoly cr env p =
       cr.add (cr.mul cr.zero (evalMono cr env m)) (evalNormPoly cr env p)
-    rw [SInt.cr_zero_mul, cr.zero_add]
+    rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, cr.zero_add]
   | pos _ => rfl
   | neg _ => rfl
 
@@ -426,7 +368,7 @@ private theorem eval_normInsert {R : Type u} (cr : m177_CommRingCore R) (env : N
                     (evalNormPoly cr env (normInsert c m t)) =
              cr.add (cr.mul (SInt.eval cr c) (evalMono cr env m))
                     (cr.add (cr.mul (SInt.eval cr c2) (evalMono cr env m2)) (evalNormPoly cr env t))
-      rw [eval_normInsert cr env c m t, SInt.cr_add_left_comm]
+      rw [eval_normInsert cr env c m t, _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm]
     | .eq =>
       have hm : m = m2 := monoCmp_eq_imp m m2 hcmp
       subst hm
@@ -445,18 +387,18 @@ private theorem eval_normAdd {R : Type u} (cr : m177_CommRingCore R) (env : Nat 
 
 private theorem eval_normNeg {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) :
     ∀ p : NormPoly, evalNormPoly cr env (normNeg p) = cr.neg (evalNormPoly cr env p)
-  | [] => (SInt.cr_neg_zero cr).symm
+  | [] => (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr).symm
   | (c, m) :: t => by
     change cr.add (cr.mul (SInt.eval cr (SInt.negS c)) (evalMono cr env m))
                   (evalNormPoly cr env (normNeg t)) =
            cr.neg (cr.add (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env t))
-    rw [SInt.eval_neg, SInt.cr_neg_mul, eval_normNeg cr env t, SInt.cr_neg_add]
+    rw [SInt.eval_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, eval_normNeg cr env t, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 private theorem eval_normMulTerm {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R)
     (c : SInt) (m : Mono) :
     ∀ q : NormPoly, evalNormPoly cr env (normMulTerm c m q) =
       cr.mul (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env q)
-  | [] => (SInt.cr_mul_zero cr (cr.mul (SInt.eval cr c) (evalMono cr env m))).symm
+  | [] => (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (cr.mul (SInt.eval cr c) (evalMono cr env m))).symm
   | (c2, m2) :: t => by
     change evalNormPoly cr env
              (normInsert (SInt.mul c c2) (monoMul m m2) (normMulTerm c m t)) =
@@ -476,7 +418,7 @@ private theorem eval_normMulTerm {R : Type u} (cr : m177_CommRingCore R) (env : 
                 rw [cr.mul_assoc]
         _ = cr.mul (SInt.eval cr c)
                    (cr.mul (evalMono cr env m) (cr.mul (SInt.eval cr c2) (evalMono cr env m2))) := by
-                rw [SInt.cr_mul_left_comm cr (SInt.eval cr c2)]
+                rw [_root_.AxiomaticCircuits.lift06_transformer_emergent_reciprocity cr (SInt.eval cr c2)]
         _ = cr.mul (cr.mul (SInt.eval cr c) (evalMono cr env m))
                    (cr.mul (SInt.eval cr c2) (evalMono cr env m2)) := by
                 rw [← cr.mul_assoc]
@@ -485,7 +427,7 @@ private theorem eval_normMulTerm {R : Type u} (cr : m177_CommRingCore R) (env : 
 private theorem eval_normMul {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) :
     ∀ (p q : NormPoly), evalNormPoly cr env (normMul p q) =
       cr.mul (evalNormPoly cr env p) (evalNormPoly cr env q)
-  | [], q => (SInt.cr_zero_mul cr (evalNormPoly cr env q)).symm
+  | [], q => (_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr (evalNormPoly cr env q)).symm
   | (c, m) :: t, q => by
     change evalNormPoly cr env (normAdd (normMulTerm c m q) (normMul t q)) =
            cr.mul (cr.add (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env t))
@@ -572,15 +514,6 @@ theorem poly_eq_of_norm_eq {R : Type u} (cr : m177_CommRingCore R) (env : Nat �
 private def pVar (i : Nat) : PolyExpr := .var i
 private def pSq (e : PolyExpr) : PolyExpr := .mul e e
 
-private theorem brahmagupta_fibonacci {R : Type u} (cr : m177_CommRingCore R) (a b c d : R) :
-    cr.mul (cr.add (cr.mul a a) (cr.mul b b)) (cr.add (cr.mul c c) (cr.mul d d)) =
-      cr.add (cr.mul (cr.sub (cr.mul a c) (cr.mul b d)) (cr.sub (cr.mul a c) (cr.mul b d)))
-             (cr.mul (cr.add (cr.mul a d) (cr.mul b c)) (cr.add (cr.mul a d) (cr.mul b c))) := by
-  let env : Nat → R := fun i => match i with | 0 => a | 1 => b | 2 => c | _ => d
-  exact poly_eq_of_norm_eq cr env
-    (.mul (.add (pSq (pVar 0)) (pSq (pVar 1))) (.add (pSq (pVar 2)) (pSq (pVar 3))))
-    (.add (pSq (.sub (.mul (pVar 0) (pVar 2)) (.mul (pVar 1) (pVar 3))))
-          (pSq (.add (.mul (pVar 0) (pVar 3)) (.mul (pVar 1) (pVar 2))))) rfl
 
 private def eulerLHS : PolyExpr :=
   .mul (.add (.add (pSq (pVar 0)) (pSq (pVar 1))) (.add (pSq (pVar 2)) (pSq (pVar 3))))
@@ -728,7 +661,7 @@ private theorem q4Norm_conj {R : Type u} (cr : m177_CommRingCore R) (x : Q4 R) :
     q4Norm cr (q4Conj cr x) = q4Norm cr x := by
   unfold q4Norm q4Conj
   dsimp only
-  rw [SInt.cr_neg_mul_neg, SInt.cr_neg_mul_neg, SInt.cr_neg_mul_neg]
+  rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg]
 
 private def pQMul (x y : PolyExpr × PolyExpr × PolyExpr × PolyExpr) :
     PolyExpr × PolyExpr × PolyExpr × PolyExpr :=
@@ -805,7 +738,7 @@ private theorem q4Norm_sub_add_cancel {R : Type u} (cr : m177_CommRingCore R)
     (a b c d t : R) :
     cr.add (cr.sub (cr.add a b) t) (cr.add (cr.add c d) t) =
       cr.add (cr.add a b) (cr.add c d) := by
-  rw [cr.sub_def, cr.add_assoc, SInt.cr_add_left_comm cr (cr.neg t), cr.neg_add_cancel, cr.add_zero]
+  rw [cr.sub_def, cr.add_assoc, _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr (cr.neg t), cr.neg_add_cancel, cr.add_zero]
 
 private theorem q4Norm_sub {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) :
     q4Norm cr (q4Sub cr x y) =
@@ -878,7 +811,7 @@ theorem degen_eight_square {R : Type u} (cr : m177_CommRingCore R)
                (cr.add (cr.mul (q4Norm cr q) (q4Norm cr r))
                        (cr.add (cr.mul (q4Norm cr p) (q4Norm cr s)) (cr.mul (q4Norm cr q) (q4Norm cr s)))) := by
             rw [cr.add_comm (cr.mul (q4Norm cr p) (q4Norm cr s)) (cr.mul (q4Norm cr q) (q4Norm cr r)),
-                SInt.cr_add_left_comm cr (cr.mul (q4Norm cr q) (q4Norm cr s)) (cr.mul (q4Norm cr q) (q4Norm cr r))]
+                _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr (cr.mul (q4Norm cr q) (q4Norm cr s)) (cr.mul (q4Norm cr q) (q4Norm cr r))]
             rw [cr.add_comm (cr.mul (q4Norm cr q) (q4Norm cr s)) (cr.mul (q4Norm cr p) (q4Norm cr s))]
     _ = cr.add (cr.add (cr.mul (q4Norm cr p) (q4Norm cr r)) (cr.mul (q4Norm cr q) (q4Norm cr r)))
                (cr.add (cr.mul (q4Norm cr p) (q4Norm cr s)) (cr.mul (q4Norm cr q) (q4Norm cr s))) := by
@@ -887,26 +820,6 @@ theorem degen_eight_square {R : Type u} (cr : m177_CommRingCore R)
 /-! ### 5. Canonical Zero-Axiom Ring Helpers (`AlgebraStd.Ring`) -/
 
 namespace Ring
-theorem add_left_cancel {R : Type u} (cr : m177_CommRingCore R) {a b c : R}
-    (h : cr.add a b = cr.add a c) : b = c := SInt.cr_add_left_cancel cr h
-theorem neg_unique {R : Type u} (cr : m177_CommRingCore R) {a b : R}
-    (h : cr.add a b = cr.zero) : b = cr.neg a := SInt.cr_neg_unique cr h
-theorem neg_zero {R : Type u} (cr : m177_CommRingCore R) :
-    cr.neg cr.zero = cr.zero := SInt.cr_neg_zero cr
-theorem neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.neg (cr.neg a) = a := SInt.cr_neg_neg cr a
-theorem mul_zero {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul a cr.zero = cr.zero := SInt.cr_mul_zero cr a
-theorem zero_mul {R : Type u} (cr : m177_CommRingCore R) (a : R) :
-    cr.mul cr.zero a = cr.zero := SInt.cr_zero_mul cr a
-theorem mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := SInt.cr_mul_neg cr a b
-theorem neg_mul {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) b = cr.neg (cr.mul a b) := SInt.cr_neg_mul cr a b
-theorem neg_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.mul (cr.neg a) (cr.neg b) = cr.mul a b := SInt.cr_neg_mul_neg cr a b
-theorem neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
-    cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := SInt.cr_neg_add cr a b
 end Ring
 
 /-! ### 6. Reusable Public Standard-Lemma Hub (`AlgebraStd.SharedLemmas`)
@@ -921,42 +834,19 @@ namespace SharedLemmas
 
 -- #### Commutative Ring Core (`m177_CommRingCore`) helpers (complementing `AlgebraStd.Ring`)
 
-theorem cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a a = C.zero := by
-  rw [C.sub_def, C.add_neg_cancel]
 
-theorem cr_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
-  rw [C.sub_def, C.left_distrib, Ring.mul_neg, ← C.sub_def]
 
-theorem cr_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
-  rw [C.sub_def, C.right_distrib, Ring.neg_mul, ← C.sub_def]
 
-theorem cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
-    C.sub (C.add a b) b = a := by
-  rw [C.sub_def, C.add_assoc, C.add_neg_cancel, C.add_zero]
 
 -- #### Non-Ordered Field (`NonOrderedField`) helpers
 
-theorem nof_two_mul {K : Type u} [NonOrderedField K] (a : K) :
-    ((1 : K) + 1) * a = a + a := by
-  rw [NonOrderedField.add_mul, NonOrderedField.one_mul_lit]
 
 theorem nof_sq_mul {K : Type u} [NonOrderedField K] (a b : K) :
     NonOrderedField.sq (a * b) = NonOrderedField.sq a * NonOrderedField.sq b := by
   unfold NonOrderedField.sq
   exact NonOrderedField.mul_mul_mul_comm a b a b
 
-theorem nof_add_div {K : Type u} [NonOrderedField K] (a b c : K) :
-    (a + b) / c = a / c + b / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
-      NonOrderedField.add_mul]
 
-theorem nof_sub_div {K : Type u} [NonOrderedField K] (a b c : K) :
-    (a - b) / c = a / c - b / c := by
-  rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
-      NonOrderedField.sub_mul]
 
 theorem nof_sq_div {K : Type u} [NonOrderedField K] (a b : K) (hb : b ≠ 0) :
     NonOrderedField.sq (a / b) = NonOrderedField.sq a / NonOrderedField.sq b := by
@@ -1010,42 +900,6 @@ theorem nof_natCast_mul {K : Type u} [NonOrderedField K] (a b : Nat) :
 
 -- #### Ordered Field (`OrderedField`) helpers
 
-theorem of_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
-    {a b c : F} (h : a < b) (hc : (0 : F) < c) : c * a < c * b := by
-  have h1 : (0 : F) < b - a := by
-    rw [sub_eq_add_neg]
-    have hx := OrderedField.add_lt_add_left h (-a)
-    rw [neg_add_cancel, add_comm (-a) b] at hx
-    exact hx
-  have h2 : (0 : F) < c * (b - a) := OrderedField.mul_pos hc h1
-  rw [mul_sub, sub_eq_add_neg] at h2
-  have h3 := OrderedField.add_lt_add_left h2 (c * a)
-  rw [add_zero, add_comm (c * b) (-(c * a)), ← add_assoc, add_neg_cancel, zero_add] at h3
-  exact h3
-
-theorem of_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
-    {a b c : F} (h : a < b) (hc : (0 : F) < c) : a * c < b * c := by
-  rw [mul_comm a c, mul_comm b c]
-  exact of_mul_lt_mul_of_pos_left h hc
-
-theorem of_mul_inv_rev {F : Type u} [OrderedField F] (a b : F)
-    (ha : a ≠ 0) (hb : b ≠ 0) :
-    inv (a * b) = inv b * inv a := by
-  have hab : a * b ≠ 0 := by
-    intro h0
-    have h1 : inv b * (inv a * (a * b)) = inv b * (inv a * 0) := by rw [h0]
-    rw [← mul_assoc (inv a) a b, inv_mul_cancel ha, one_mul,
-        inv_mul_cancel hb, mul_zero, mul_zero] at h1
-    exact ne_of_gt OrderedField.zero_lt_one h1
-  have h1 : (a * b) * (inv b * inv a) = 1 := by
-    calc (a * b) * (inv b * inv a)
-        = a * ((b * inv b) * inv a) := by rw [mul_assoc a b _, mul_assoc b (inv b) _]
-      _ = a * (1 * inv a) := by rw [mul_inv_cancel hb]
-      _ = a * inv a := by rw [one_mul]
-      _ = 1 := mul_inv_cancel ha
-  have h2 : inv (a * b) * ((a * b) * (inv b * inv a)) = inv (a * b) * 1 := by rw [h1]
-  rw [← mul_assoc, inv_mul_cancel hab, one_mul, mul_one] at h2
-  exact h2.symm
 
 end SharedLemmas
 

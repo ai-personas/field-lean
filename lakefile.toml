@@ -1,7 +1,8 @@
 name = "field_lean"
-version = "1.94.0"
+version = "2.0.0"
 srcDir = "."
 defaultTargets = [
+  "FieldLeanCore",
   "FieldLeanAlgebra",
   "FieldLeanAnalysis",
   "FieldLeanCircuits",
@@ -18,6 +19,21 @@ defaultTargets = [
 # Enforce zero warnings and 128 MB worker thread stack
 moreLeanArgs = ["-DwarningAsError=true", "--tstack=131072"]
 moreServerArgs = ["-DwarningAsError=true", "--tstack=131072"]
+
+[[lean_lib]]
+name = "FieldLeanCore"
+roots = [
+  "FieldLean.Core.Meta.SetoidSIP",
+  "FieldLean.Core.Meta.CategoriesAndDuality",
+  "FieldLean.Core.Meta.TransferCalculus",
+  "FieldLean.Core.Theories.Lattice",
+  "FieldLean.Core.Functors.GrothendieckAndLocalization",
+  "FieldLean.Core.Normalizers",
+  "FieldLean.Core.Functors.QuotientAndFiniteFields",
+  "FieldLean.Core.Functors.CayleyDicksonAndJets",
+  "FieldLean.Core.Functors.TropicalAndPadic",
+  "FieldLean.Core.DiracSheafTheory"
+]
 
 [[lean_lib]]
 name = "FieldLeanAlgebra"
@@ -132,7 +148,8 @@ roots = [
   "FieldLean.Synthesis.FoundryRtlSynthesis",
   "FieldLean.Synthesis.ThreeDicFoundryTopology",
   "FieldLean.Synthesis.CategoricalStockSynthesis",
-  "FieldLean.Synthesis.ContinuumEquivalence"
+  "FieldLean.Synthesis.ContinuumEquivalence",
+  "FieldLean.Synthesis.UniversalCoreBridge"
 ]
 
 [[lean_lib]]

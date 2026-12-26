@@ -193,14 +193,14 @@ theorem ddc_concrete_sta_cts_closure
                (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80) 4 (Nat.le_refl 4)
     let combMax := m189c_pathCombDelayMax G p
     let combMin := m189c_pathCombDelayMin G p
-    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
-    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
     let lvlSpec := mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr
     let tree := m189d_buildBalancedHTree lvlSpec C_sink 4
     combMax = qNat 5350 ∧
     combMin = qNat 580 ∧
-    setupSlack = qNat 2250 ∧ qNat 0 < setupSlack ∧
-    holdSlack = qNat 440 ∧ qNat 0 < holdSlack ∧
+    (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) = qNat 2250 ∧
+    qNat 0 < (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) ∧
+    (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) = qNat 440 ∧
+    qNat 0 < (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) ∧
     m189d_sinkElmoreDelay r c 4 tree s1 - m189d_sinkElmoreDelay r c 4 tree s2 = 0 := by
   dsimp only [ddc_concrete_sta_dag]
   have hmax : m189c_pathCombDelayMax

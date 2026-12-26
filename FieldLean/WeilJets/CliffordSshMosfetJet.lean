@@ -19,8 +19,6 @@ Excitons across `NonOrderedField K`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 K`, and
 
 /-! ## Section 1: Minimal Ring & Weil 2-Jet Helpers -/
 
-private theorem cross04_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
-    C.sub a C.zero = a := lift01_ring_sub_zero C a
 
 private theorem cross04_jet2_cube_zero_of_val_zero {R : Type u} (C : m177_CommRingCore R)
     (x : m186d_Jet2 R) (hv : x.val = C.zero) :
@@ -138,16 +136,10 @@ theorem cross04_jet2_quat_to_4d_clifford_and_chiral_protection
 theorem cross04_gf5_jet2_hypercone_nilpotent_splitting (dw dx dy dz : GF5) :
     let JG5 := disc_ringJet2CommRingCore univGF5CommRingCore
     let q_eps : m190_s10_Quat (m186d_Jet2 GF5) :=
-      { w := ⟨.z1, dw, .z0⟩
-        x := ⟨.z1, dx, .z0⟩
-        y := ⟨.z2, dy, .z0⟩
-        z := ⟨.z2, dz, .z0⟩ }
+      ⟨⟨.z1, dw, .z0⟩, ⟨.z1, dx, .z0⟩, ⟨.z2, dy, .z0⟩, ⟨.z2, dz, .z0⟩⟩
     let gap := m190_s10_quatNormSq JG5 q_eps
     let q_wit : m190_s10_Quat (m186d_Jet2 GF5) :=
-      { w := ⟨.z1, .z1, .z0⟩
-        x := ⟨.z1, .z0, .z0⟩
-        y := ⟨.z2, .z0, .z0⟩
-        z := ⟨.z2, .z0, .z0⟩ }
+      ⟨⟨.z1, .z1, .z0⟩, ⟨.z1, .z0, .z0⟩, ⟨.z2, .z0, .z0⟩, ⟨.z2, .z0, .z0⟩⟩
     let gap_wit := m190_s10_quatNormSq JG5 q_wit
     -- (1) Nominal Dirac square stays zero for ANY ε-perturbation
     (gap.val = .z0) ∧
@@ -157,8 +149,8 @@ theorem cross04_gf5_jet2_hypercone_nilpotent_splitting (dw dx dy dz : GF5) :
     (gap_wit = ⟨.z0, .z2, .z1⟩ ∧ gap_wit ≠ JG5.zero ∧
      JG5.mul (JG5.mul gap_wit gap_wit) gap_wit = JG5.zero) ∧
     -- (4) Nominal GF5 4D & 3D null-mode annihilations
-    (t12_H4D t12_gf5_cr .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122 = t12_v16_zero t12_gf5_cr) ∧
-    (t02_oct_H t02_gf5_commRingCore .z1 .z2 .z0 t02_gf5_null_mode = t02_v8_zero t02_gf5_commRingCore) := by
+    (t12_H4D univGF5CommRingCore .z1 .z1 .z2 .z2 t12_gf5_null_mode_1122 = t12_v16_zero univGF5CommRingCore) ∧
+    (t02_oct_H univGF5CommRingCore .z1 .z2 .z0 t02_gf5_null_mode = t02_v8_zero univGF5CommRingCore) := by
   intro JG5 q_eps gap q_wit gap_wit
   have hval : gap.val = .z0 := rfl
   have hcube : JG5.mul (JG5.mul gap gap) gap = JG5.zero :=
@@ -166,7 +158,7 @@ theorem cross04_gf5_jet2_hypercone_nilpotent_splitting (dw dx dy dz : GF5) :
   have hwit_eq : gap_wit = ⟨.z0, .z2, .z1⟩ := rfl
   have hwit_nz : gap_wit ≠ JG5.zero := by
     intro h
-    have hd1 := congrArg m186d_Jet2.d1 h
+    have hd1 := congrArg FieldLean.Core.UJet2.d1 h
     cases hd1
   have hwit_cube : JG5.mul (JG5.mul gap_wit gap_wit) gap_wit = JG5.zero := rfl
   exact ⟨hval, hcube, ⟨hwit_eq, hwit_nz, hwit_cube⟩,
@@ -202,9 +194,9 @@ theorem cross04_ssh_grain_boundary_jet2_disorder_immunity
   have hdef : bnd_def = epsA0 := by
     change JR.add (JR.mul epsA0 JR.one) (JR.mul t1_0 JR.zero) = epsA0
     rw [JR.mul_one, AlgebraStd.Ring.mul_zero JR, JR.add_zero]
-  refine ⟨⟨congrArg m186d_Jet2.val hclean, congrArg m186d_Jet2.d1 hclean, congrArg m186d_Jet2.d2 hclean⟩,
+  refine ⟨⟨congrArg FieldLean.Core.UJet2.val hclean, congrArg FieldLean.Core.UJet2.d1 hclean, congrArg FieldLean.Core.UJet2.d2 hclean⟩,
           fun hne => by rw [hdef]; exact hne,
-          ⟨congrArg m186d_Jet2.val hstep, congrArg m186d_Jet2.d1 hstep, congrArg m186d_Jet2.d2 hstep⟩⟩
+          ⟨congrArg FieldLean.Core.UJet2.val hstep, congrArg FieldLean.Core.UJet2.d1 hstep, congrArg FieldLean.Core.UJet2.d2 hstep⟩⟩
 
 /-! ## Section 6: Theorem 4 — SSH Exciton × `Lift08` 3-Pin MOSFET & UQETM Weil 2-Jet Balance -/
 
@@ -241,10 +233,10 @@ theorem cross04_ssh_exciton_coupled_lift08_mosfet_uqetm_jet2_balance
   have hSens := lift08_weil_2jet_mosfet_and_qetm_sensitivity C vG vD vS iDS S
   have hPart : JR.add pMain pTE = pSrc :=
     (lift08_omni_master_kcl_and_tellegen_balance_ring JR S).2
-  exact ⟨⟨congrArg m186d_Jet2.val hBnd, congrArg m186d_Jet2.d1 hBnd, congrArg m186d_Jet2.d2 hBnd⟩,
+  exact ⟨⟨congrArg FieldLean.Core.UJet2.val hBnd, congrArg FieldLean.Core.UJet2.d1 hBnd, congrArg FieldLean.Core.UJet2.d2 hBnd⟩,
          hSens.1,
          hSens.2,
-         ⟨congrArg m186d_Jet2.val hPart, congrArg m186d_Jet2.d1 hPart, congrArg m186d_Jet2.d2 hPart⟩⟩
+         ⟨congrArg FieldLean.Core.UJet2.val hPart, congrArg FieldLean.Core.UJet2.d1 hPart, congrArg FieldLean.Core.UJet2.d2 hPart⟩⟩
 
 /-! ## Section 7: Theorem 5 — Unified `Cross04` Master Synthesis -/
 
@@ -266,7 +258,7 @@ theorem cross04_master_synthesis
     let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
     let JG5 := disc_ringJet2CommRingCore univGF5CommRingCore
     let q_wit : m190_s10_Quat (m186d_Jet2 GF5) :=
-      { w := ⟨.z1, .z1, .z0⟩, x := ⟨.z1, .z0, .z0⟩, y := ⟨.z2, .z0, .z0⟩, z := ⟨.z2, .z0, .z0⟩ }
+      ⟨⟨.z1, .z1, .z0⟩, ⟨.z1, .z0, .z0⟩, ⟨.z2, .z0, .z0⟩, ⟨.z2, .z0, .z0⟩⟩
     let gap_wit := m190_s10_quatNormSq JG5 q_wit
     -- (1) Quaternion-to-4D-Clifford square over m186d_Jet2 K
     (t12_H4D JK qK.w qK.x qK.y qK.z (t12_H4D JK qK.w qK.x qK.y qK.z v16K) =
@@ -276,8 +268,9 @@ theorem cross04_master_synthesis
      JG5.mul (JG5.mul gap_wit gap_wit) gap_wit = JG5.zero) ∧
     -- (3) Lift02 reduced-field vs Weil 2-jet nilpotent dichotomy
     ((∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0) ∧
-     ((⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2 ∧
-      m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2)) ∧
+     (∀ b : Bool,
+       if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2
+       else m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2)) ∧
     -- (4) SSH pinning + Lift08 3-pin MOSFET & QETM Tellegen vanishing over m186d_Jet2 K
     ((cross04_sshBoundaryDefectKCL_A0 JK JK.zero t1_0K psiA0K JK.zero).val = NonOrderedField.zero ∧
      (JK.mul (JK.sub vDK vSK) iDSK = JK.mul (JK.add (JK.sub vDK vGK) (JK.sub vGK vSK)) iDSK) ∧

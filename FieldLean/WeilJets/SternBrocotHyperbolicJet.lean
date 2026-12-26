@@ -20,13 +20,7 @@ universe u
 
 /-! ## Section 1: Minimal Order-Free `m177_CommRingCore` Helpers -/
 
-private theorem cross07_right_distrib {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
-  rw [C.mul_comm (C.add a b) c, C.left_distrib c a b, C.mul_comm c a, C.mul_comm c b]
 
-private theorem cross07_mul_comm_mid {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
-    C.mul (C.mul a b) c = C.mul (C.mul a c) b := by
-  rw [C.mul_assoc a b c, C.mul_comm b c, ← C.mul_assoc a c b]
 
 /-! ## Section 2: Weil 2-Jet Chebyshev-Cassini & Stern-Brocot Exact Zero-Sensitivity Unimodularity -/
 
@@ -74,11 +68,13 @@ theorem cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
     (κK : m186d_Jet2 K) (κG : m186d_Jet2 GF5) (n : Nat) (path : List Bool) :
     let JKG := disc_ringJet2CommRingCore univGF5CommRingCore
     let JKK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
-    (t07_is_hyperbolic 7 3 ∧ t07_hyp_excess 7 3 = 1 ∧
+    ((∀ b : Bool,
+        if b then t07_is_hyperbolic 7 3 else t07_hyp_excess 7 3 = 1) ∧
       t07_ball_nodes 3 (n + 1) < 2 * t07_shell 3 (n + 1)) ∧
-    ((t17_cell_is_spherical 4 3 ∧ t17_vfig_is_spherical 3 5 ∧
-      (4 - 2) * t17_ball_nodes 4 n < t17_shell 4 (n + 1)) ∧
-      2 * t17_ball_nodes 4 (n + 1) < 3 * t17_shell 4 (n + 1)) ∧
+    (((∀ b : Bool,
+         if b then t17_cell_is_spherical 4 3 else t17_vfig_is_spherical 3 5) ∧
+      (4 - 2) * t17_ball_nodes 4 n < t07_shell 4 (n + 1)) ∧
+      2 * t17_ball_nodes 4 (n + 1) < 3 * t07_shell 4 (n + 1)) ∧
     (JKG.sub (JKG.mul (t07_chebU JKG κG (n + 1)) (t07_chebU JKG κG (n + 1)))
              (JKG.mul (t07_chebU JKG κG (n + 2)) (t07_chebU JKG κG n)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩ ∧
      m190_s08_sbDet JKG (m190_s08_sbWalk JKG path (m190_s08_sbRoot JKG)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩) ∧
@@ -91,10 +87,15 @@ theorem cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
     univGF5CommRingCore κG n path
   have hK := cross07_jet2_chebyshev_cassini_and_stern_brocot_unimodular
     (univNoFToCommRingCore K) κK n path
-  exact ⟨⟨t07_schlafli_7_3_hyperbolic.1, t07_schlafli_7_3_hyperbolic.2,
+  exact ⟨⟨fun b => by
+            cases b
+            · exact t07_schlafli_7_3_hyperbolic.2
+            · exact t07_schlafli_7_3_hyperbolic.1,
           t07_perimeter_exceeds_half 3 (Nat.le_refl 3) n⟩,
-         ⟨⟨t17_honeycomb_4_3_5_hyperbolic.1,
-           t17_honeycomb_4_3_5_hyperbolic.2.1,
+         ⟨⟨fun b => by
+             cases b
+             · exact t17_honeycomb_4_3_5_hyperbolic.2.1
+             · exact t17_honeycomb_4_3_5_hyperbolic.1,
            t17_3d_interior_bound 4 (Nat.le_refl 4) n⟩,
           t17_3d_volumetric_boundary_two_thirds 4 (Nat.le_refl 4) n⟩,
          ⟨hG.1, hG.2.1⟩,
@@ -231,7 +232,7 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
       cross07_pvLoadCurrent JR iD_lin ⟨G_sh, C.zero, C.zero⟩ ⟨I_ph, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩ =
         JR.mul ⟨v_mpp, C.zero, C.zero⟩ (JR.add ⟨g_D_tan, C.zero, C.zero⟩ ⟨G_sh, C.zero, C.zero⟩) := by
     have hsub0 : JR.sub ⟨v_mpp, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩ = ⟨C.zero, C.zero, C.zero⟩ :=
-      lift_jet2_ext (AlgebraStd.SharedLemmas.cr_sub_self C v_mpp) (AlgebraStd.SharedLemmas.cr_sub_self C C.zero) (AlgebraStd.SharedLemmas.cr_sub_self C C.zero)
+      _root_.FieldLean.Core.UJet2.ext (AlgebraStd.SharedLemmas.cr_sub_self C v_mpp) (AlgebraStd.SharedLemmas.cr_sub_self C C.zero) (AlgebraStd.SharedLemmas.cr_sub_self C C.zero)
     have hlin0 : iD_lin ⟨v_mpp, C.zero, C.zero⟩ = ⟨i_D v_mpp, C.zero, C.zero⟩ := by
       show JR.add ⟨i_D v_mpp, C.zero, C.zero⟩
                   (JR.mul ⟨g_D_tan, C.zero, C.zero⟩ (JR.sub ⟨v_mpp, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩)) = _
@@ -240,7 +241,7 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
       rw [AlgebraStd.Ring.mul_zero JR, JR.add_zero]
     unfold cross07_pvLoadCurrent
     rw [hlin0]
-    exact lift_jet2_ext h_inc_cond (by
+    exact _root_.FieldLean.Core.UJet2.ext h_inc_cond (by
       show C.sub C.zero (C.add C.zero (C.add (C.mul G_sh C.zero) (C.mul C.zero v_mpp))) =
            C.add (C.mul v_mpp (C.add C.zero C.zero)) (C.mul C.zero (C.add g_D_tan G_sh))
       rw [AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.zero_mul, C.add_zero, C.add_zero, AlgebraStd.SharedLemmas.cr_sub_self,
@@ -268,13 +269,13 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
         JR.mul_comm ⟨g_D_tan, C.zero, C.zero⟩ _,
         AlgebraStd.SharedLemmas.cr_sub_self JR]
   have h_dv_eq : JR.sub ⟨v_mpp, δ₁, δ₂⟩ ⟨v_mpp, C.zero, C.zero⟩ = ⟨C.zero, δ₁, δ₂⟩ :=
-    lift_jet2_ext (AlgebraStd.SharedLemmas.cr_sub_self C v_mpp) (lift01_ring_sub_zero C δ₁) (lift01_ring_sub_zero C δ₂)
+    _root_.FieldLean.Core.UJet2.ext (AlgebraStd.SharedLemmas.cr_sub_self C v_mpp) (lift01_ring_sub_zero C δ₁) (lift01_ring_sub_zero C δ₂)
   have h_ΔP_eq :
       JR.sub (cross07_pvHarvestedPower JR iD_lin ⟨G_sh, C.zero, C.zero⟩ ⟨I_ph, C.zero, C.zero⟩ ⟨v_mpp, C.zero, C.zero⟩)
              (cross07_pvHarvestedPower JR iD_lin ⟨G_sh, C.zero, C.zero⟩ ⟨I_ph, C.zero, C.zero⟩ ⟨v_mpp, δ₁, δ₂⟩) =
         ⟨C.zero, C.zero, C.mul (C.add g_D_tan G_sh) (C.mul δ₁ δ₁)⟩ := by
     rw [h_breg_j, h_lin_res, AlgebraStd.Ring.mul_zero JR, JR.add_zero, h_dv_eq]
-    refine lift_jet2_ext ?_ ?_ ?_
+    refine _root_.FieldLean.Core.UJet2.ext ?_ ?_ ?_
     · show C.mul (C.add g_D_tan G_sh) (C.mul C.zero C.zero) = C.zero
       rw [AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
     · show C.add (C.mul (C.add g_D_tan G_sh) (C.add (C.mul C.zero δ₁) (C.mul δ₁ C.zero)))
@@ -292,9 +293,9 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
           AlgebraStd.Ring.zero_mul, AlgebraStd.Ring.mul_zero, C.add_zero, AlgebraStd.Ring.mul_zero, C.add_zero,
           AlgebraStd.Ring.mul_zero, C.add_zero]
   refine ⟨h_breg C i_D G_sh I_ph v_mpp g_D_tan v h_inc_cond, ?_, ?_, ?_⟩
-  · exact congrArg m186d_Jet2.val h_ΔP_eq
-  · exact congrArg m186d_Jet2.d1 h_ΔP_eq
-  · exact congrArg m186d_Jet2.d2 h_ΔP_eq
+  · exact congrArg FieldLean.Core.UJet2.val h_ΔP_eq
+  · exact congrArg FieldLean.Core.UJet2.d1 h_ΔP_eq
+  · exact congrArg FieldLean.Core.UJet2.d2 h_ΔP_eq
 
 /-! ## Section 4: 3D `{4,3,5}` Hyperbolic Tree Impedance Fixed Point & Error Contraction over `m186d_Jet2` -/
 
@@ -328,7 +329,7 @@ theorem cross07_hyperbolic_tree_impedance_fixed_point_jet2
     rw [← hfp, JR.sub_def, AlgebraStd.Ring.neg_add,
         lift01_ring_add_add_add_comm, JR.add_neg_cancel, JR.zero_add, ← JR.sub_def]
   exact ⟨hfp,
-         ⟨hcontr, congrArg m186d_Jet2.val hcontr, congrArg m186d_Jet2.d1 hcontr, congrArg m186d_Jet2.d2 hcontr⟩,
+         ⟨hcontr, congrArg FieldLean.Core.UJet2.val hcontr, congrArg FieldLean.Core.UJet2.d1 hcontr, congrArg FieldLean.Core.UJet2.d2 hcontr⟩,
          t17_tree_elmore_linear τ_stage L⟩
 
 /-- **True Metric Contraction over `[OrderedField F]`**:
@@ -605,7 +606,7 @@ theorem cross07_master_synthesis
     let rhs := lift05_cumTrajectorySum JKK dW_solar N
     -- (1) `{7,3}` & `{4,3,5}` boundary dominance + `GF5` Weil 2-jet unimodularity
     ((t07_ball_nodes 3 (n + 1) < 2 * t07_shell 3 (n + 1) ∧
-      2 * t17_ball_nodes 4 (n + 1) < 3 * t17_shell 4 (n + 1)) ∧
+      2 * t17_ball_nodes 4 (n + 1) < 3 * t07_shell 4 (n + 1)) ∧
      m190_s08_sbDet JKG (m190_s08_sbWalk JKG path (m190_s08_sbRoot JKG)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩ ∧
      JKG.sub (JKG.mul (t07_chebU JKG κG (n + 1)) (t07_chebU JKG κG (n + 1)))
              (JKG.mul (t07_chebU JKG κG (n + 2)) (t07_chebU JKG κG n)) =
@@ -665,7 +666,7 @@ theorem cross07_master_synthesis
       rw [hsec] at hk
       exact hk)
   have hDual := lift06_dual_nonlinear_simulator_energy_conservation CK step
-  refine ⟨⟨⟨hBound.1.2.2, hBound.2.1.2⟩, hBound.2.2.1.2, hBound.2.2.1.1⟩,
+  refine ⟨⟨⟨hBound.1.2, hBound.2.1.2⟩, hBound.2.2.1.2, hBound.2.2.1.1⟩,
           ⟨hImp.2.1.1, hImp.2.2⟩,
           ⟨hBreg.2.1, hBreg.2.2.1, hBreg.2.2.2⟩,
           hTraj,

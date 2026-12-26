@@ -34,26 +34,8 @@ universe u
 
 /-! ### Core Zero-Axiom Primitives (`List`, `Nat`, `Fin`, `UInt8`, `UInt32`) -/
 
-private theorem hs_list_append_nil {α : Type u} (l : List α) : l ++ [] = l := by
-  induction l with
-  | nil => rfl
-  | cons a rest ih => exact congrArg (List.cons a) ih
 
-private theorem hs_list_append_assoc {α : Type u} (a b c : List α) :
-    (a ++ b) ++ c = a ++ (b ++ c) := by
-  induction a with
-  | nil => rfl
-  | cons x rest ih => exact congrArg (List.cons x) ih
 
-private theorem hs_list_length_append {α : Type u} (a b : List α) :
-    (a ++ b).length = a.length + b.length := by
-  induction a with
-  | nil =>
-    change b.length = 0 + b.length
-    exact (Nat.zero_add b.length).symm
-  | cons x rest ih =>
-    change (rest ++ b).length + 1 = (rest.length + 1) + b.length
-    rw [ih, Nat.add_assoc, Nat.add_comm b.length 1, ← Nat.add_assoc]
 
 private theorem hs_list_reverseAux_eq {α : Type u} (l acc : List α) :
     List.reverseAux l acc = l.reverse ++ acc := by
@@ -61,7 +43,7 @@ private theorem hs_list_reverseAux_eq {α : Type u} (l acc : List α) :
   | nil => rfl
   | cons a rest ih =>
     change List.reverseAux rest (a :: acc) = List.reverseAux rest [a] ++ acc
-    rw [ih (a :: acc), ih [a], hs_list_append_assoc]
+    rw [ih (a :: acc), ih [a], _root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
     rfl
 
 private theorem hs_list_reverse_cons {α : Type u} (a : α) (l : List α) :
@@ -94,12 +76,6 @@ private theorem hs_u32_ext (a b : UInt32) (h : a.toNat = b.toNat) : a = b := by
     | mk bvb =>
       exact congrArg UInt32.mk (BitVec.eq_of_toNat_eq h)
 
-private theorem hs_u8_toNat_lt (b : UInt8) : b.toNat < 256 := by
-  cases b with
-  | mk bv =>
-    cases bv with
-    | ofFin f =>
-      exact f.isLt
 
 private theorem hs_u32_toNat_lt (x : UInt32) : x.toNat < 4294967296 := by
   cases x with
@@ -114,29 +90,8 @@ private theorem hs_mkU32_toNat (n : Nat) : (mkU32 n).toNat = n % 4294967296 := r
 private theorem hs_mkU32_toNat_self (x : UInt32) : mkU32 x.toNat = x :=
   hs_u32_ext (mkU32 x.toNat) x (Nat.mod_eq_of_lt (hs_u32_toNat_lt x))
 
-private theorem hs_nat_beq_eq {a b : Nat} (h : Nat.beq a b = true) : a = b := by
-  induction a generalizing b with
-  | zero =>
-    cases b with
-    | zero => rfl
-    | succ _ => cases h
-  | succ a' ih =>
-    cases b with
-    | zero => cases h
-    | succ b' => exact congrArg Nat.succ (ih h)
 
-private theorem hs_nat_beq_refl (a : Nat) : Nat.beq a a = true := by
-  induction a with
-  | zero => rfl
-  | succ a' ih => exact ih
 
-private theorem hs_bool_and_elim {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  cases a with
-  | false => cases h
-  | true =>
-    cases b with
-    | false => cases h
-    | true => exact ⟨rfl, rfl⟩
 
 /-- Pure-structural Euclidean quotient and remainder `(q, r)` with `n = d * q + r` and `r < d`. -/
 def euclidDivModAux : Nat → Nat → Nat → Nat × Nat
@@ -154,17 +109,6 @@ def euclidDivModAux : Nat → Nat → Nat → Nat × Nat
 def euclidDivMod (n d : Nat) : Nat × Nat :=
   euclidDivModAux (n + 1) n d
 
-private theorem hs_sub_add_cancel {a b : Nat} (h : b ≤ a) : a - b + b = a := by
-  induction b generalizing a with
-  | zero =>
-    change a - 0 + 0 = a
-    exact rfl
-  | succ b' ih =>
-    cases a with
-    | zero => exact False.elim (Nat.not_succ_le_zero b' h)
-    | succ a' =>
-      have h' : b' ≤ a' := Nat.le_of_succ_le_succ h
-      rw [Nat.succ_sub_succ, ← Nat.add_assoc, ih h']
 
 private theorem hs_euclidDivModAux_spec (fuel n d : Nat) (hd : 0 < d) (hf : n < fuel) :
     d * (euclidDivModAux fuel n d).1 + (euclidDivModAux fuel n d).2 = n ∧
@@ -195,7 +139,7 @@ private theorem hs_euclidDivModAux_spec (fuel n d : Nat) (hd : 0 < d) (hf : n < 
                      (euclidDivModAux f' (n - (k + 1)) (k + 1)).2 = n := by
           rw [Nat.mul_add, Nat.mul_one, Nat.add_assoc,
               Nat.add_comm (k + 1) _, ← Nat.add_assoc, hrec.1]
-          exact hs_sub_add_cancel hge
+          exact _root_.AxiomaticCircuits.nat_sub_add_cancel hge
         exact ⟨hstep, hrec.2⟩
 
 /-- Zero-axiom Euclidean identity `d * q + r = n` and `r < d` for `d > 0`. -/
@@ -233,14 +177,14 @@ def encodeBE16 (u : GdsU16) : UInt8 × UInt8 :=
 
 /-- Big-endian 16-bit unsigned integer decoder from two raw bytes. -/
 def decodeBE16 (p : UInt8 × UInt8) : GdsU16 :=
-  ⟨⟨p.1.toNat, hs_u8_toNat_lt p.1⟩, ⟨p.2.toNat, hs_u8_toNat_lt p.2⟩⟩
+  ⟨⟨p.1.toNat, _root_.FieldLean.Core.shared_108_u8_lt p.1⟩, ⟨p.2.toNat, _root_.FieldLean.Core.shared_108_u8_lt p.2⟩⟩
 
 /-- Decode raw BE16 bytes directly to `Nat` (`hi * 256 + lo`). -/
 def decodeBE16Nat (p : UInt8 × UInt8) : Nat :=
   (decodeBE16 p).toNat
 
 private theorem hs_fin256_mkU8 (m : Fin 256) :
-    (⟨(mkU8 m.val).toNat, hs_u8_toNat_lt (mkU8 m.val)⟩ : Fin 256) = m :=
+    (⟨(mkU8 m.val).toNat, _root_.FieldLean.Core.shared_108_u8_lt (mkU8 m.val)⟩ : Fin 256) = m :=
   Fin.eq_of_val_eq (Eq.trans (hs_mkU8_toNat m.val) (Nat.mod_eq_of_lt m.isLt))
 
 /-- **Theorem A.1**: Exact big-endian `UInt16` byte-pair round-trip (`decodeBE16 (encodeBE16 u) = u`). -/
@@ -276,10 +220,10 @@ def encodeBE32 (x : GdsU32) : List UInt8 :=
 /-- Decode exactly 4 big-endian `UInt8` bytes into `GdsU32` with remaining suffix. -/
 def decodeBE32 : List UInt8 → Option (GdsU32 × List UInt8)
   | b3 :: b2 :: b1 :: b0 :: rest =>
-    some (⟨⟨b3.toNat, hs_u8_toNat_lt b3⟩,
-           ⟨b2.toNat, hs_u8_toNat_lt b2⟩,
-           ⟨b1.toNat, hs_u8_toNat_lt b1⟩,
-           ⟨b0.toNat, hs_u8_toNat_lt b0⟩⟩, rest)
+    some (⟨⟨b3.toNat, _root_.FieldLean.Core.shared_108_u8_lt b3⟩,
+           ⟨b2.toNat, _root_.FieldLean.Core.shared_108_u8_lt b2⟩,
+           ⟨b1.toNat, _root_.FieldLean.Core.shared_108_u8_lt b1⟩,
+           ⟨b0.toNat, _root_.FieldLean.Core.shared_108_u8_lt b0⟩⟩, rest)
   | _ => none
 
 /-- **Theorem A.2**: Exact big-endian 32-bit 4-byte stream round-trip with arbitrary suffix. -/
@@ -288,10 +232,10 @@ theorem decodeBE32_encodeBE32_append (x : GdsU32) (rest : List UInt8) :
   cases x with
   | mk b3 b2 b1 b0 =>
     change some (GdsU32.mk
-                  (Fin.mk (mkU8 b3.val).toNat (hs_u8_toNat_lt (mkU8 b3.val)))
-                  (Fin.mk (mkU8 b2.val).toNat (hs_u8_toNat_lt (mkU8 b2.val)))
-                  (Fin.mk (mkU8 b1.val).toNat (hs_u8_toNat_lt (mkU8 b1.val)))
-                  (Fin.mk (mkU8 b0.val).toNat (hs_u8_toNat_lt (mkU8 b0.val))), rest) =
+                  (Fin.mk (mkU8 b3.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b3.val)))
+                  (Fin.mk (mkU8 b2.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b2.val)))
+                  (Fin.mk (mkU8 b1.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b1.val)))
+                  (Fin.mk (mkU8 b0.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b0.val))), rest) =
       some (GdsU32.mk b3 b2 b1 b0, rest)
     rw [hs_fin256_mkU8 b3, hs_fin256_mkU8 b2, hs_fin256_mkU8 b1, hs_fin256_mkU8 b0]
 
@@ -299,7 +243,7 @@ theorem decodeBE32_encodeBE32_append (x : GdsU32) (rest : List UInt8) :
 theorem decodeBE32_encodeBE32 (x : GdsU32) :
     decodeBE32 (encodeBE32 x) = some (x, []) := by
   have h := decodeBE32_encodeBE32_append x []
-  rw [hs_list_append_nil] at h
+  rw [_root_.AxiomaticCircuits.shared_582_p187j_list_append_nil] at h
   exact h
 
 /-- Encoded length of `encodeBE32` is always 4 bytes. -/
@@ -332,7 +276,7 @@ theorem encodePointsBytes_length (pts : List (GdsU32 × GdsU32)) :
     cases p with
     | mk x y =>
       change (encodeBE32 x ++ encodeBE32 y ++ encodePointsBytes rest).length = 8 * (rest.length + 1)
-      rw [hs_list_length_append, hs_list_length_append, encodeBE32_length, encodeBE32_length, ih]
+      rw [_root_.FieldLean.Core.shared_963_hs_list_length_append, _root_.FieldLean.Core.shared_963_hs_list_length_append, encodeBE32_length, encodeBE32_length, ih]
       rw [Nat.mul_add, Nat.mul_one, Nat.add_comm 8 (8 * rest.length)]
 
 theorem decodePointsBytes_encodePointsBytes (pts : List (GdsU32 × GdsU32)) (rest : List UInt8) :
@@ -344,7 +288,7 @@ theorem decodePointsBytes_encodePointsBytes (pts : List (GdsU32 × GdsU32)) (res
     | mk x y =>
       change decodePointsBytes (tail.length + 1) ((encodeBE32 x ++ encodeBE32 y ++ encodePointsBytes tail) ++ rest) =
         some ((x, y) :: tail, rest)
-      rw [hs_list_append_assoc, hs_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc, _root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
       unfold decodePointsBytes
       rw [decodeBE32_encodeBE32_append x (encodeBE32 y ++ (encodePointsBytes tail ++ rest))]
       dsimp only
@@ -363,13 +307,13 @@ private theorem hs_gdsU32Eq_sound {a b : GdsU32} (h : gdsU32Eq a b = true) : a =
     cases b with
     | mk b3 b2 b1 b0 =>
       unfold gdsU32Eq at h
-      have h1 := hs_bool_and_elim h
-      have h2 := hs_bool_and_elim h1.1
-      have h3 := hs_bool_and_elim h2.1
-      have e3 : a3 = b3 := Fin.eq_of_val_eq (hs_nat_beq_eq h3.1)
-      have e2 : a2 = b2 := Fin.eq_of_val_eq (hs_nat_beq_eq h3.2)
-      have e1 : a1 = b1 := Fin.eq_of_val_eq (hs_nat_beq_eq h2.2)
-      have e0 : a0 = b0 := Fin.eq_of_val_eq (hs_nat_beq_eq h1.2)
+      have h1 := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
+      have h2 := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h1.1
+      have h3 := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h2.1
+      have e3 : a3 = b3 := Fin.eq_of_val_eq (_root_.AxiomaticCircuits.shared_558_beq_eq h3.1)
+      have e2 : a2 = b2 := Fin.eq_of_val_eq (_root_.AxiomaticCircuits.shared_558_beq_eq h3.2)
+      have e1 : a1 = b1 := Fin.eq_of_val_eq (_root_.AxiomaticCircuits.shared_558_beq_eq h2.2)
+      have e0 : a0 = b0 := Fin.eq_of_val_eq (_root_.AxiomaticCircuits.shared_558_beq_eq h1.2)
       rw [e3, e2, e1, e0]
 
 /-- Boolean equality on `GdsU32 × GdsU32` coordinate pairs. -/
@@ -381,7 +325,7 @@ private theorem hs_gdsPtEq_sound {a b : GdsU32 × GdsU32} (h : gdsPtEq a b = tru
   | mk ax ay =>
     cases b with
     | mk bx by_ =>
-      have hc := hs_bool_and_elim h
+      have hc := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
       dsimp only at hc
       rw [hs_gdsU32Eq_sound hc.1, hs_gdsU32Eq_sound hc.2]
 
@@ -542,8 +486,8 @@ theorem decodeGdsXyRecord_encodeGdsXyRecord
     cases h_enc
   | true =>
     rw [hcond] at h_enc
-    have hc := hs_bool_and_elim hcond
-    have hc1 := hs_bool_and_elim hc.1
+    have hc := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hcond
+    have hc1 := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hc.1
     have h_ge4 : 4 ≤ pts.length := of_decide_eq_true hc1.1
     have h_lt65536 : 4 + 8 * pts.length < 65536 := of_decide_eq_true hc1.2
     have h_closed : gdsIsClosed pts = true := hc.2
@@ -566,12 +510,12 @@ theorem decodeGdsXyRecord_encodeGdsXyRecord
         have h_dt : Nat.beq (mkU8 0x03).toNat 0x03 = true := rfl
         have h_ge4_bl : decide (4 ≤ 4 + 8 * pts.length) = true :=
           decide_eq_true (Nat.le_add_right 4 (8 * pts.length))
-        have h_bleq : Nat.beq (4 + 8 * pts.length) (4 + 8 * pts.length) = true := hs_nat_beq_refl _
+        have h_bleq : Nat.beq (4 + 8 * pts.length) (4 + 8 * pts.length) = true := _root_.AxiomaticCircuits.shared_nat_beq_refl _
         have h_rem0 : Nat.beq 0 0 = true := rfl
         rw [h_rt, h_dt, h_ge4_bl, h_bleq, h_rem0, hc1.1]
         dsimp only
         have h_pts := decodePointsBytes_encodePointsBytes pts []
-        rw [hs_list_append_nil] at h_pts
+        rw [_root_.AxiomaticCircuits.shared_582_p187j_list_append_nil] at h_pts
         rw [h_pts]
         dsimp only
         rw [h_closed]
@@ -603,7 +547,7 @@ def decodeGdsReal8Bytes : List UInt8 → Option GdsReal8
   | [b0, b1, b2, b3, b4, b5, b6, b7] =>
     let sign := decide (128 ≤ b0.toNat)
     let exp7 : Fin 128 := ⟨b0.toNat % 128, Nat.mod_lt _ (by decide)⟩
-    let toF (b : UInt8) : Fin 256 := ⟨b.toNat, hs_u8_toNat_lt b⟩
+    let toF (b : UInt8) : Fin 256 := ⟨b.toNat, _root_.FieldLean.Core.shared_108_u8_lt b⟩
     some ⟨sign, exp7, toF b1, toF b2, toF b3, toF b4, toF b5, toF b6, toF b7⟩
   | _ => none
 
@@ -631,13 +575,13 @@ theorem decodeGdsReal8Bytes_encodeGdsReal8Bytes (r : GdsReal8) :
       change some (GdsReal8.mk
                    (decide (128 ≤ (mkU8 (0 + exp7.val)).toNat))
                    (Fin.mk ((mkU8 (0 + exp7.val)).toNat % 128) (Nat.mod_lt _ (by decide)))
-                   (Fin.mk (mkU8 m0.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m1.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m2.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m3.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m4.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m5.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m6.val).toNat (hs_u8_toNat_lt _))) =
+                   (Fin.mk (mkU8 m0.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m1.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m2.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m3.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m4.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m5.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m6.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))) =
         some (GdsReal8.mk false exp7 m0 m1 m2 m3 m4 m5 m6)
       rw [h_sign, h_exp, hs_fin256_mkU8 m0, hs_fin256_mkU8 m1, hs_fin256_mkU8 m2,
           hs_fin256_mkU8 m3, hs_fin256_mkU8 m4, hs_fin256_mkU8 m5, hs_fin256_mkU8 m6]
@@ -667,13 +611,13 @@ theorem decodeGdsReal8Bytes_encodeGdsReal8Bytes (r : GdsReal8) :
       change some (GdsReal8.mk
                    (decide (128 ≤ (mkU8 (128 + exp7.val)).toNat))
                    (Fin.mk ((mkU8 (128 + exp7.val)).toNat % 128) (Nat.mod_lt _ (by decide)))
-                   (Fin.mk (mkU8 m0.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m1.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m2.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m3.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m4.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m5.val).toNat (hs_u8_toNat_lt _))
-                   (Fin.mk (mkU8 m6.val).toNat (hs_u8_toNat_lt _))) =
+                   (Fin.mk (mkU8 m0.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m1.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m2.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m3.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m4.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m5.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
+                   (Fin.mk (mkU8 m6.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))) =
         some (GdsReal8.mk true exp7 m0 m1 m2 m3 m4 m5 m6)
       rw [h_sign, h_exp, hs_fin256_mkU8 m0, hs_fin256_mkU8 m1, hs_fin256_mkU8 m2,
           hs_fin256_mkU8 m3, hs_fin256_mkU8 m4, hs_fin256_mkU8 m5, hs_fin256_mkU8 m6]
@@ -726,13 +670,10 @@ def evalGdsReal8 (r : GdsReal8) : FieldLeanRat :=
       exact Nat.lt_of_lt_of_le gds_pow2_56_pos h1
     FieldLeanRat.mkRat (sgn * Int.ofNat m) den hden
 
-private theorem gds_nat_zero_mul : ∀ n : Nat, 0 * n = 0
-  | 0 => rfl
-  | n + 1 => gds_nat_zero_mul n
 
 private theorem gds_int_zero_mul_ofNat (n : Nat) : (0 : Int) * Int.ofNat n = 0 := by
   change Int.ofNat (0 * n) = 0
-  rw [gds_nat_zero_mul n]
+  rw [_root_.FieldLean.Core.uNat_zero_mul n]
   rfl
 
 /-- Any `GdsReal8` with zero mantissa evaluates exactly to `FieldLeanRat.zero`. -/
@@ -746,7 +687,7 @@ theorem evalGdsReal8_zero (r : GdsReal8) (hm : gdsReal8Mantissa r = 0) :
       ((if r.sign then (-1 : Int) else 1) * Int.ofNat (0 * gdsPow16 (r.exp7.val - 64)))
       GDS_POW2_56 gds_pow2_56_pos = FieldLeanRat.zero
     have hn : (if r.sign then (-1 : Int) else 1) * Int.ofNat (0 * gdsPow16 (r.exp7.val - 64)) = 0 := by
-      rw [gds_nat_zero_mul]
+      rw [_root_.FieldLean.Core.uNat_zero_mul]
       cases r.sign <;> rfl
     rw [hn]
     apply (FieldLeanRat.eq_mkRat_of_cross_mul gds_pow2_56_pos _).symm
@@ -1166,10 +1107,10 @@ theorem parseGerberCmd_emitGerberCmd (cmd : GerberCmd) (rest : List Char) :
     unfold emitGerberCmd
     change parseGerberCmd ('X' :: ((emitNatAscii x ++ 'Y' :: (emitNatAscii y ++ ['D', '0', '2', '*'])) ++ rest)) =
       some (GerberCmd.moveTo x y, rest)
-    rw [hs_list_append_assoc]
+    rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
     change parseGerberCmd ('X' :: (emitNatAscii x ++ ('Y' :: ((emitNatAscii y ++ ['D', '0', '2', '*']) ++ rest)))) =
       some (GerberCmd.moveTo x y, rest)
-    rw [hs_list_append_assoc]
+    rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
     change (match decodeNatDigits (emitNatAscii x ++ ('Y' :: (emitNatAscii y ++ ('D' :: '0' :: '2' :: '*' :: rest)))) with
             | some (x, 'Y' :: r1) =>
               match decodeNatDigits r1 with
@@ -1190,10 +1131,10 @@ theorem parseGerberCmd_emitGerberCmd (cmd : GerberCmd) (rest : List Char) :
     unfold emitGerberCmd
     change parseGerberCmd ('X' :: ((emitNatAscii x ++ 'Y' :: (emitNatAscii y ++ ['D', '0', '1', '*'])) ++ rest)) =
       some (GerberCmd.drawTo x y, rest)
-    rw [hs_list_append_assoc]
+    rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
     change parseGerberCmd ('X' :: (emitNatAscii x ++ ('Y' :: ((emitNatAscii y ++ ['D', '0', '1', '*']) ++ rest)))) =
       some (GerberCmd.drawTo x y, rest)
-    rw [hs_list_append_assoc]
+    rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
     change (match decodeNatDigits (emitNatAscii x ++ ('Y' :: (emitNatAscii y ++ ('D' :: '0' :: '1' :: '*' :: rest)))) with
             | some (x, 'Y' :: r1) =>
               match decodeNatDigits r1 with
@@ -1223,7 +1164,7 @@ private theorem hs_parseGerberStream_aux (cmds : List GerberCmd) (fuel : Nat)
   | cons cmd rest ih =>
     have hpos : 0 < (emitGerberCmd cmd).length := hs_emitGerberCmd_pos cmd
     have hlen : (emitGerberCmd cmd).length + (emitGerberAsciiStream rest).length ≤ fuel := by
-      have heq := hs_list_length_append (emitGerberCmd cmd) (emitGerberAsciiStream rest)
+      have heq := _root_.FieldLean.Core.shared_963_hs_list_length_append (emitGerberCmd cmd) (emitGerberAsciiStream rest)
       exact Eq.subst (motive := fun t => t ≤ fuel) heq hf
     cases fuel with
     | zero =>
@@ -1243,7 +1184,7 @@ private theorem hs_parseGerberStream_aux (cmds : List GerberCmd) (fuel : Nat)
       cases hc : (emitGerberCmd cmd ++ emitGerberAsciiStream rest) with
       | nil =>
         have hzero : (emitGerberCmd cmd ++ emitGerberAsciiStream rest).length = 0 := by rw [hc]; rfl
-        rw [hs_list_length_append] at hzero
+        rw [_root_.FieldLean.Core.shared_963_hs_list_length_append] at hzero
         exact False.elim (Nat.lt_irrefl 0 (Eq.subst (motive := fun t => 0 < t) hzero
           (Nat.lt_of_lt_of_le hpos (Nat.le_add_right _ _))))
       | cons ch chs =>
@@ -1267,9 +1208,9 @@ theorem gerber_closed_contour_zero_sliver (x0 y0 : Nat) (mid : List GerberCmd) :
     parseGerberAsciiStream (emitGerberAsciiStream (GerberCmd.moveTo x0 y0 :: mid ++ [GerberCmd.drawTo x0 y0])) =
       some (GerberCmd.moveTo x0 y0 :: mid ++ [GerberCmd.drawTo x0 y0]) := by
   have hs := parseGerberCmd_emitGerberCmd (GerberCmd.moveTo x0 y0) []
-  rw [hs_list_append_nil] at hs
+  rw [_root_.AxiomaticCircuits.shared_582_p187j_list_append_nil] at hs
   have hc := parseGerberCmd_emitGerberCmd (GerberCmd.drawTo x0 y0) []
-  rw [hs_list_append_nil] at hc
+  rw [_root_.AxiomaticCircuits.shared_582_p187j_list_append_nil] at hc
   exact ⟨hs, hc, parseGerberAsciiStream_emitGerberAsciiStream _⟩
 
 /-! ### Part C: Synthesizable Verilog-2005 Concrete Token Serializer & Parser -/
@@ -1482,7 +1423,7 @@ theorem parseVerilogTokenStream_emitVerilogTokenStream (mod : VerilogModuleAst) 
   cases mod with
   | mk name wires assigns alwaysFF =>
     unfold emitVerilogTokenStream
-    rw [hs_list_append_assoc, hs_list_append_assoc, hs_list_append_assoc]
+    rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc, _root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc, _root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
     change (match parseWiresTokens
               (emitWiresTokens wires ++ (emitAssignsTokens assigns ++
                (emitAlwaysFFsTokens alwaysFF ++ [VerilogToken.kwEndmodule]))) with
@@ -1504,17 +1445,7 @@ theorem parseVerilogTokenStream_emitVerilogTokenStream (mod : VerilogModuleAst) 
 
 /-! ### Part D: Active-Guard Physical Domain Refinement Theorems -/
 
-private theorem hs_lt_add_of_pos_right {F : Type u} [OrderedField F] (a b : F) (hb : 0 < b) :
-    a < a + b := by
-  have h := OrderedField.add_lt_add_left hb a
-  rw [add_zero] at h
-  exact h
 
-private theorem hs_add_lt_add_right {F : Type u} [OrderedField F] {a b : F} (h : a < b) (c : F) :
-    a + c < b + c := by
-  have h1 := OrderedField.add_lt_add_left h c
-  rw [add_comm c a, add_comm c b] at h1
-  exact h1
 
 /-- **Theorem D.1**: Active-guard solder-mask dam width refinement theorem.
     Actively consumes both `0 < e_mask` and `2 * e_mask < d_cu` to prove strictly positive
@@ -1543,17 +1474,17 @@ theorem active_guard_solder_mask_dam_width_bounds
     rw [add_assoc d_cu (-e_mask) (-e_mask), h_two_neg]
   have h_two_pos : (0 : F) < 2 := by
     have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-    have h12 : (1 : F) < 1 + 1 := hs_lt_add_of_pos_right 1 1 h01
+    have h12 : (1 : F) < 1 + 1 := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_306_p04_lt_add_of_pos_right _dx0 _dx1 _dx2 _dx3 _dx4) 1 1 h01
     exact OrderedField.lt_trans h01 h12
   have h_2e_pos : 0 < (2 : F) * e_mask := OrderedField.mul_pos h_two_pos he_pos
   have h_lo : 0 < d_cu - (2 : F) * e_mask := by
-    have h1 := hs_add_lt_add_right h_dam_room (-((2 : F) * e_mask))
+    have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h_dam_room (-((2 : F) * e_mask))
     rw [add_neg_cancel, ← sub_eq_add_neg] at h1
     exact h1
   have h_hi : d_cu - (2 : F) * e_mask < d_cu := by
     have h1 : d_cu - (2 : F) * e_mask + (2 : F) * e_mask = d_cu := sub_add_cancel d_cu ((2 : F) * e_mask)
     have h2 : d_cu - (2 : F) * e_mask < d_cu - (2 : F) * e_mask + (2 : F) * e_mask :=
-      hs_lt_add_of_pos_right (d_cu - (2 : F) * e_mask) ((2 : F) * e_mask) h_2e_pos
+      (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_306_p04_lt_add_of_pos_right _dx0 _dx1 _dx2 _dx3 _dx4) (d_cu - (2 : F) * e_mask) ((2 : F) * e_mask) h_2e_pos
     exact Eq.subst (motive := fun t => d_cu - (2 : F) * e_mask < t) h1 h2
   rw [h_eq]
   exact ⟨h_lo, h_hi⟩
@@ -1574,7 +1505,7 @@ theorem active_guard_rc_interconnect_strict_delay_growth
   have h_sum : R_drv * (C_int + C_pin) = R_drv * C_pin + R_drv * C_int := by
     rw [mul_add, add_comm]
   have h_lt : R_drv * C_pin < R_drv * C_pin + R_drv * C_int :=
-    hs_lt_add_of_pos_right (R_drv * C_pin) (R_drv * C_int) h_int_delay_pos
+    (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_306_p04_lt_add_of_pos_right _dx0 _dx1 _dx2 _dx3 _dx4) (R_drv * C_pin) (R_drv * C_int) h_int_delay_pos
   exact ⟨h_pin_delay_pos, Eq.subst (motive := fun t => R_drv * C_pin < t) h_sum.symm h_lt⟩
 
 
@@ -1638,33 +1569,22 @@ def decodeInt32BE (bytes : List UInt8) : Option (Int × List UInt8) :=
       some (Int.negSucc (4294967295 - u), rest)
   | none => none
 
-private theorem hs_add_left_cancel_nat : ∀ (a b c : Nat), a + b = a + c → b = c
-  | 0, b, c, h => by rw [Nat.zero_add, Nat.zero_add] at h; exact h
-  | a + 1, b, c, h => by
-    rw [Nat.succ_add, Nat.succ_add] at h
-    exact hs_add_left_cancel_nat a b c (Nat.succ.inj h)
 
-private theorem hs_sub_add_cancel_nat : ∀ (n m : Nat), m ≤ n → (n - m) + m = n
-  | n, 0, _ => by rw [Nat.sub_zero, Nat.add_zero]
-  | 0, m + 1, h => False.elim (Nat.not_succ_le_zero m h)
-  | n + 1, m + 1, h => by
-    rw [Nat.succ_sub_succ, Nat.add_succ]
-    exact congrArg Nat.succ (hs_sub_add_cancel_nat n m (Nat.le_of_succ_le_succ h))
 
 private theorem hs_sub_sub_4294967295 (k : Nat) (hk : k < 2147483648) :
     4294967295 - (4294967295 - k) = k := by
   have hle : k ≤ 4294967295 := Nat.le_trans (Nat.le_of_lt hk) (by decide)
-  have h_add : (4294967295 - k) + k = 4294967295 := hs_sub_add_cancel_nat 4294967295 k hle
+  have h_add : (4294967295 - k) + k = 4294967295 := (fun _dx0 _dx1 _dx2 => @_root_.AxiomaticCircuits.nat_sub_add_cancel _dx0 _dx1 _dx2) 4294967295 k hle
   have h_eq : (4294967295 - k) + (4294967295 - (4294967295 - k)) = (4294967295 - k) + k := by
     rw [Nat.add_comm (4294967295 - k) (4294967295 - (4294967295 - k)),
-        hs_sub_add_cancel_nat 4294967295 (4294967295 - k) (Nat.sub_le 4294967295 k), h_add]
-  exact hs_add_left_cancel_nat (4294967295 - k) (4294967295 - (4294967295 - k)) k h_eq
+        (fun _dx0 _dx1 _dx2 => @_root_.AxiomaticCircuits.nat_sub_add_cancel _dx0 _dx1 _dx2) 4294967295 (4294967295 - k) (Nat.sub_le 4294967295 k), h_add]
+  exact (fun _dx0 _dx1 _dx2 _dx3 => @_root_.AxiomaticCircuits.z_nat_add_left_cancel _dx0 _dx1 _dx2 _dx3) (4294967295 - k) (4294967295 - (4294967295 - k)) k h_eq
 
 private theorem hs_not_lt_4294967295_sub (k : Nat) (hk : k < 2147483648) :
     ¬ (4294967295 - k < 2147483648) := by
   intro hlt
   have hle : k ≤ 4294967295 := Nat.le_trans (Nat.le_of_lt hk) (by decide)
-  have h1 : (4294967295 - k) + k = 4294967295 := hs_sub_add_cancel_nat 4294967295 k hle
+  have h1 : (4294967295 - k) + k = 4294967295 := (fun _dx0 _dx1 _dx2 => @_root_.AxiomaticCircuits.nat_sub_add_cancel _dx0 _dx1 _dx2) 4294967295 k hle
   have h2 : (4294967295 - k) + k ≤ 2147483647 + 2147483647 :=
     Nat.add_le_add (Nat.le_of_lt_succ hlt) (Nat.le_of_lt_succ hk)
   rw [h1] at h2
@@ -1824,10 +1744,10 @@ theorem gerber_signed_rs274x_cmd_roundtrip (c : GerberSignedCmd) (rest : List Ch
       unfold emitSignedGerberCmd
       change parseSignedGerberCmd ('X' :: ((emitIntAscii x ++ 'Y' :: (emitIntAscii y ++ ['D', '0', '1', '*', '\n'])) ++ rest)) =
         some (GerberSignedCmd.mk x y GerberSignedOp.draw, rest)
-      rw [hs_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
       change parseSignedGerberCmd ('X' :: (emitIntAscii x ++ ('Y' :: ((emitIntAscii y ++ ['D', '0', '1', '*', '\n']) ++ rest)))) =
         some (GerberSignedCmd.mk x y GerberSignedOp.draw, rest)
-      rw [hs_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
       change (match parseIntAscii (emitIntAscii x ++ ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '1' :: '*' :: '\n' :: rest)))) with
               | some (x, 'Y' :: r1) =>
                 match parseIntAscii r1 with
@@ -1848,10 +1768,10 @@ theorem gerber_signed_rs274x_cmd_roundtrip (c : GerberSignedCmd) (rest : List Ch
       unfold emitSignedGerberCmd
       change parseSignedGerberCmd ('X' :: ((emitIntAscii x ++ 'Y' :: (emitIntAscii y ++ ['D', '0', '2', '*', '\n'])) ++ rest)) =
         some (GerberSignedCmd.mk x y GerberSignedOp.move, rest)
-      rw [hs_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
       change parseSignedGerberCmd ('X' :: (emitIntAscii x ++ ('Y' :: ((emitIntAscii y ++ ['D', '0', '2', '*', '\n']) ++ rest)))) =
         some (GerberSignedCmd.mk x y GerberSignedOp.move, rest)
-      rw [hs_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
       change (match parseIntAscii (emitIntAscii x ++ ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '2' :: '*' :: '\n' :: rest)))) with
               | some (x, 'Y' :: r1) =>
                 match parseIntAscii r1 with
@@ -1872,10 +1792,10 @@ theorem gerber_signed_rs274x_cmd_roundtrip (c : GerberSignedCmd) (rest : List Ch
       unfold emitSignedGerberCmd
       change parseSignedGerberCmd ('X' :: ((emitIntAscii x ++ 'Y' :: (emitIntAscii y ++ ['D', '0', '3', '*', '\n'])) ++ rest)) =
         some (GerberSignedCmd.mk x y GerberSignedOp.flash, rest)
-      rw [hs_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
       change parseSignedGerberCmd ('X' :: (emitIntAscii x ++ ('Y' :: ((emitIntAscii y ++ ['D', '0', '3', '*', '\n']) ++ rest)))) =
         some (GerberSignedCmd.mk x y GerberSignedOp.flash, rest)
-      rw [hs_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_216_p187j_list_append_assoc]
       change (match parseIntAscii (emitIntAscii x ++ ('Y' :: (emitIntAscii y ++ ('D' :: '0' :: '3' :: '*' :: '\n' :: rest)))) with
               | some (x, 'Y' :: r1) =>
                 match parseIntAscii r1 with
@@ -1905,60 +1825,19 @@ namespace VerifiedFoundry
     (No `propext`, no `Quot.sound`, no `Classical.choice`, no `omega`, no `simp`)
     ============================================================================ -/
 
-private theorem z_add_assoc (a b c : Nat) : (a + b) + c = a + (b + c) := Nat.add_assoc a b c
-private theorem z_add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b
-private theorem z_mul_add (a b c : Nat) : a * (b + c) = a * b + a * c := by
-  induction c with
-  | zero => rfl
-  | succ k ih =>
-    rw [Nat.add_succ, Nat.mul_succ, Nat.mul_succ, ih, Nat.add_assoc]
 
-private theorem z_add_mul (a b c : Nat) : (a + b) * c = a * c + b * c := by
-  induction c with
-  | zero => rfl
-  | succ k ih =>
-    rw [Nat.mul_succ, Nat.mul_succ, Nat.mul_succ, ih]
-    rw [Nat.add_assoc, Nat.add_assoc]
-    apply congrArg (Nat.add (a * k))
-    rw [← Nat.add_assoc, Nat.add_comm (b * k) a, Nat.add_assoc]
 
-private theorem z_mul_assoc (a b c : Nat) : (a * b) * c = a * (b * c) := by
-  induction c with
-  | zero => rfl
-  | succ k ih =>
-    rw [Nat.mul_succ, Nat.mul_succ, z_mul_add, ih]
 
-private theorem z_mul_comm (a b : Nat) : a * b = b * a := Nat.mul_comm a b
 
-private theorem z_add_right_cancel {a b c : Nat} (h : a + c = b + c) : a = b := by
-  induction c with
-  | zero => exact h
-  | succ k ih =>
-    exact ih (Nat.succ.inj h)
 
-private theorem z_add_sub_cancel (a b : Nat) : (a + b) - b = a := by
-  induction b with
-  | zero => rfl
-  | succ k ih =>
-    rw [Nat.add_succ, Nat.succ_sub_succ]
-    exact ih
 
-private theorem z_sub_add_cancel {a b : Nat} (h : b ≤ a) : (a - b) + b = a := by
-  induction b generalizing a with
-  | zero => rfl
-  | succ k ih =>
-    cases a with
-    | zero => exact False.elim (Nat.not_succ_le_zero k h)
-    | succ m =>
-      rw [Nat.succ_sub_succ, Nat.add_succ]
-      exact congrArg Nat.succ (ih (Nat.le_of_succ_le_succ h))
 
-private theorem z_list_append_nil {α : Type} (xs : List α) : xs ++ [] = xs := by
+theorem shared_84_z_list_append_nil {α : Type} (xs : List α) : xs ++ [] = xs := by
   induction xs with
   | nil => rfl
   | cons x tl ih => exact congrArg (List.cons x) ih
 
-private theorem z_list_length_append {α : Type} (xs ys : List α) :
+theorem shared_229_z_list_length_append {α : Type} (xs ys : List α) :
     (xs ++ ys).length = xs.length + ys.length := by
   induction xs with
   | nil => exact (Nat.zero_add ys.length).symm
@@ -1966,15 +1845,7 @@ private theorem z_list_length_append {α : Type} (xs ys : List α) :
     change (tl ++ ys).length + 1 = (tl.length + 1) + ys.length
     rw [ih, Nat.add_right_comm]
 
-private theorem z_nat_beq_eq_aux : ∀ (a b : Nat), Nat.beq a b = true → a = b
-  | 0, 0, _ => rfl
-  | 0, _ + 1, h => Bool.noConfusion h
-  | _ + 1, 0, h => Bool.noConfusion h
-  | a + 1, b + 1, h => congrArg Nat.succ (z_nat_beq_eq_aux a b h)
 
-private theorem z_nat_beq_refl_aux : ∀ (a : Nat), Nat.beq a a = true
-  | 0 => rfl
-  | a + 1 => z_nat_beq_refl_aux a
 
 private theorem z_nat_eq_beq_eq {a b : Nat} (h : (a == b) = true) : a = b :=
   of_decide_eq_true (by exact h)
@@ -1982,16 +1853,11 @@ private theorem z_nat_eq_beq_eq {a b : Nat} (h : (a == b) = true) : a = b :=
 private theorem z_nat_eq_beq_refl (a : Nat) : (a == a) = true :=
   decide_eq_true rfl
 
-private theorem z_nat_ne_beq_false {a b : Nat} (h : a ≠ b) : (a == b) = false :=
+theorem shared_642_z_nat_ne_beq_false {a b : Nat} (h : a ≠ b) : (a == b) = false :=
   match hq : (a == b) with
   | false => rfl
   | true => False.elim (h (z_nat_eq_beq_eq hq))
 
-private theorem z_list_append_assoc {α : Type} (xs ys zs : List α) :
-    (xs ++ ys) ++ zs = xs ++ (ys ++ zs) := by
-  induction xs with
-  | nil => rfl
-  | cons x rest ih => exact congrArg (List.cons x) ih
 
 private theorem z_list_nil_append {α : Type} (xs : List α) : [] ++ xs = xs := rfl
 
@@ -2030,7 +1896,7 @@ private theorem edivModGo_spec (fuel r d q : Nat) (hd : 0 < d) (hf : r ≤ fuel)
     | false =>
       have hge : d ≤ r := Nat.le_of_not_lt (of_decide_eq_false hlt)
       have hstep : r - d ≤ f := by
-        have h1 : (r - d) + d = r := z_sub_add_cancel hge
+        have h1 : (r - d) + d = r := _root_.AxiomaticCircuits.nat_sub_add_cancel hge
         have h2 : (r - d) + 1 ≤ (r - d) + d := Nat.add_le_add_left hd (r - d)
         rw [h1] at h2
         exact Nat.le_of_succ_le_succ (Nat.le_trans h2 hf)
@@ -2042,9 +1908,9 @@ private theorem edivModGo_spec (fuel r d q : Nat) (hd : 0 < d) (hf : r ≤ fuel)
       refine ⟨?_, hrec.2⟩
       calc d * (edivModGo f (r - d) d (q + 1)).1 + (edivModGo f (r - d) d (q + 1)).2
           = d * (q + 1) + (r - d) := hrec.1
-        _ = (d * q + d) + (r - d) := by rw [z_mul_add, Nat.mul_one]
-        _ = d * q + ((r - d) + d) := by rw [z_add_assoc, z_add_comm d (r - d)]
-        _ = d * q + r := by rw [z_sub_add_cancel hge]
+        _ = (d * q + d) + (r - d) := by rw [_root_.FieldLean.Core.uNat_mul_add, Nat.mul_one]
+        _ = d * q + ((r - d) + d) := by rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm d (r - d)]
+        _ = d * q + r := by rw [_root_.AxiomaticCircuits.nat_sub_add_cancel hge]
 
 theorem ediv_mod_spec (n d : Nat) (hd : 0 < d) : d * ediv n d + emod n d = n := by
   have h := (edivModGo_spec n n d 0 hd (Nat.le_refl n)).1
@@ -2064,25 +1930,25 @@ private theorem ediv_mod_unique (d q1 r1 q2 r2 : Nat)
       rw [Nat.mul_zero, Nat.zero_add, Nat.zero_add] at heq
       exact ⟨rfl, heq⟩
     | succ k =>
-      rw [Nat.mul_zero, Nat.zero_add, z_mul_add, Nat.mul_one, z_add_assoc] at heq
+      rw [Nat.mul_zero, Nat.zero_add, _root_.FieldLean.Core.uNat_mul_add, Nat.mul_one, _root_.FieldLean.Core.uNat_add_assoc] at heq
       have hle : d ≤ r1 := heq ▸ Nat.le_trans (Nat.le_add_right d r2) (Nat.le_add_left _ (d * k))
       exact False.elim (Nat.lt_irrefl d (Nat.lt_of_le_of_lt hle hr1))
   | succ k ih =>
     cases q2 with
     | zero =>
-      rw [Nat.mul_zero, Nat.zero_add, z_mul_add, Nat.mul_one, z_add_assoc] at heq
+      rw [Nat.mul_zero, Nat.zero_add, _root_.FieldLean.Core.uNat_mul_add, Nat.mul_one, _root_.FieldLean.Core.uNat_add_assoc] at heq
       have hle : d ≤ r2 := heq.symm ▸ Nat.le_trans (Nat.le_add_right d r1) (Nat.le_add_left _ (d * k))
       exact False.elim (Nat.lt_irrefl d (Nat.lt_of_le_of_lt hle hr2))
     | succ m =>
       have hrew : (d * k + r1) + d = (d * m + r2) + d := by
-        calc (d * k + r1) + d = d * k + (d + r1) := by rw [z_add_assoc, z_add_comm r1 d]
-          _ = (d * k + d) + r1 := by rw [← z_add_assoc]
-          _ = d * (k + 1) + r1 := by rw [z_mul_add, Nat.mul_one]
+        calc (d * k + r1) + d = d * k + (d + r1) := by rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm r1 d]
+          _ = (d * k + d) + r1 := by rw [← _root_.FieldLean.Core.uNat_add_assoc]
+          _ = d * (k + 1) + r1 := by rw [_root_.FieldLean.Core.uNat_mul_add, Nat.mul_one]
           _ = d * (m + 1) + r2 := heq
-          _ = (d * m + d) + r2 := by rw [z_mul_add, Nat.mul_one]
-          _ = d * m + (d + r2) := by rw [z_add_assoc]
-          _ = (d * m + r2) + d := by rw [z_add_comm d r2, ← z_add_assoc]
-      have hcancel : d * k + r1 = d * m + r2 := z_add_right_cancel hrew
+          _ = (d * m + d) + r2 := by rw [_root_.FieldLean.Core.uNat_mul_add, Nat.mul_one]
+          _ = d * m + (d + r2) := by rw [_root_.FieldLean.Core.uNat_add_assoc]
+          _ = (d * m + r2) + d := by rw [_root_.FieldLean.Core.uNat_add_comm d r2, ← _root_.FieldLean.Core.uNat_add_assoc]
+      have hcancel : d * k + r1 = d * m + r2 := _root_.AxiomaticCircuits.shared_983_z_add_right_cancel hrew
       have ⟨hq, hr⟩ := ih m hcancel
       exact ⟨congrArg Nat.succ hq, hr⟩
 
@@ -2119,8 +1985,6 @@ private theorem ediv_lt_of_lt_mul (n d k : Nat) (hd : 0 < d) (h : n < d * k) :
       exact Nat.le_trans hm (Nat.le_add_right (d * ediv n d) (emod n d))
     exact False.elim (Nat.lt_irrefl n (Nat.lt_of_lt_of_le h hle))
 
-private theorem z_mul_pos {a b : Nat} (ha : 0 < a) (hb : 0 < b) : 0 < a * b :=
-  Nat.mul_pos ha hb
 
 /-! ============================================================================
     1. Zero-Axiom Byte Helper & Complete GDSII v6.0 Stream Compiler / Parser
@@ -2142,7 +2006,7 @@ private theorem decodeU16BE_encodeU16BE (n : Nat) (rest : List Nat) :
     decodeU16BE (encodeU16BE n ++ rest) = some (n, rest) := by
   unfold encodeU16BE decodeU16BE
   change some (ediv n 256 * 256 + emod n 256, rest) = some (n, rest)
-  rw [z_mul_comm (ediv n 256) 256, ediv_mod_spec n 256 (by decide)]
+  rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv n 256) 256, ediv_mod_spec n 256 (by decide)]
 
 def encodeU32BE (n : Nat) : List Nat :=
   encodeU16BE (ediv n 65536) ++ encodeU16BE (emod n 65536)
@@ -2155,14 +2019,14 @@ def decodeU32BE (bs : List Nat) : Option (Nat × List Nat) :=
     | none => none
   | none => none
 
-private theorem decodeU32BE_encodeU32BE (n : Nat) (rest : List Nat) :
+theorem shared_996_decodeU32BE_encodeU32BE (n : Nat) (rest : List Nat) :
     decodeU32BE (encodeU32BE n ++ rest) = some (n, rest) := by
   unfold encodeU32BE decodeU32BE
-  rw [z_list_append_assoc, decodeU16BE_encodeU16BE]
+  rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc, decodeU16BE_encodeU16BE]
   dsimp only
   rw [decodeU16BE_encodeU16BE]
   dsimp only
-  rw [z_mul_comm (ediv n 65536) 65536, ediv_mod_spec n 65536 (by decide)]
+  rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv n 65536) 65536, ediv_mod_spec n 65536 (by decide)]
 
 private def encodeAsciiChars (cs : List Char) : List Nat := cs.map Char.toNat
 
@@ -2250,7 +2114,7 @@ private def decodeGdsStringRec (recType : List Nat) (bs : List Nat) : Option (Li
       | none => none
   | none => none
 
-private theorem map_charOfNat_toNat (cs : List Char) :
+theorem shared_913_map_charOfNat_toNat (cs : List Char) :
     (cs.map Char.toNat).map Char.ofNat = cs := by
   induction cs with
   | nil => rfl
@@ -2258,11 +2122,10 @@ private theorem map_charOfNat_toNat (cs : List Char) :
     change Char.ofNat c.toNat :: (tl.map Char.toNat).map Char.ofNat = c :: tl
     rw [Char.ofNat_toNat, ih]
 
-private theorem map_charToNat_len : ∀ (xs : List Char), (xs.map Char.toNat).length = xs.length
+theorem shared_457_map_charToNat_len : ∀ (xs : List Char), (xs.map Char.toNat).length = xs.length
   | [] => rfl
-  | _ :: tl => congrArg Nat.succ (map_charToNat_len tl)
-
-private theorem z_four_add_sub_four : ∀ (n : Nat), (4 + n) - 4 = n
+  | _ :: tl => congrArg Nat.succ (shared_457_map_charToNat_len tl)
+theorem shared_461_z_four_add_sub_four : ∀ (n : Nat), (4 + n) - 4 = n
   | 0 => rfl
   | k + 1 => by
     have h1 : 4 + (k + 1) = (k + 1) + 4 := Nat.add_comm 4 (k + 1)
@@ -2273,15 +2136,15 @@ private theorem z_four_add_sub_four : ∀ (n : Nat), (4 + n) - 4 = n
 private theorem decodeGdsStringRec_encode (recType : List Nat) (cs : List Char) (rest : List Nat) :
     decodeGdsStringRec recType (encodeGdsStringRec recType cs ++ rest) = some (cs, rest) := by
   unfold encodeGdsStringRec decodeGdsStringRec encodeAsciiChars
-  rw [z_list_append_assoc, z_list_append_assoc, decodeU16BE_encodeU16BE]
+  rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc, _root_.AxiomaticCircuits.shared_809_list_append_assoc, decodeU16BE_encodeU16BE]
   dsimp only
   have hnotlt : ¬ (4 + cs.length < 4) := Nat.not_lt_of_ge (Nat.le_add_right 4 cs.length)
-  have hsub : (4 + cs.length) - 4 = cs.length := z_four_add_sub_four cs.length
+  have hsub : (4 + cs.length) - 4 = cs.length := _root_.AxiomaticCircuits.VerifiedFoundry.shared_461_z_four_add_sub_four cs.length
   rw [if_neg hnotlt, hsub, expectBytes_append]
   dsimp only
-  rw [← map_charToNat_len cs, takeN_append]
+  rw [← _root_.AxiomaticCircuits.VerifiedFoundry.shared_457_map_charToNat_len cs, takeN_append]
   dsimp only
-  rw [map_charOfNat_toNat]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_913_map_charOfNat_toNat]
 
 /-- Encode a single closed 5-point `BOUNDARY` rectangle using spec-compliant GDSII v6.0 records:
     `BOUNDARY` (`0x0004 0x0800`), 6-byte `LAYER` (`0x0006 0x0D02`), 6-byte `DATATYPE` (`0x0006 0x0E02`),
@@ -2311,8 +2174,8 @@ private def decodeU32Pair (bs : List Nat) : Option (Nat × Nat × List Nat) :=
 private theorem decodeU32Pair_encode (x y : Nat) (rest : List Nat) :
     decodeU32Pair (encodeU32BE x ++ (encodeU32BE y ++ rest)) = some (x, y, rest) := by
   unfold decodeU32Pair
-  rw [decodeU32BE_encodeU32BE]; dsimp only
-  rw [decodeU32BE_encodeU32BE]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_996_decodeU32BE_encodeU32BE]; dsimp only
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_996_decodeU32BE_encodeU32BE]
 
 def decodeGdsRect (bs : List Nat) : Option (PlacedRect × List Nat) :=
   match expectBytes gdsBoundaryRec bs with
@@ -2393,15 +2256,15 @@ theorem decodeGdsRect_rejects_unclosed_xy
   rw [decodeU32Pair_encode]; dsimp only
   rw [decodeU32Pair_encode]; dsimp only
   rw [expectBytes_append]; dsimp only
-  rw [decodeU32BE_encodeU32BE]; dsimp only
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_996_decodeU32BE_encodeU32BE]; dsimp only
   rw [expectBytes_append]; dsimp only
-  rw [z_nat_ne_beq_false hunclosed]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hunclosed]
   rfl
 
 private theorem decodeGdsRect_encode (r : PlacedRect) (rest : List Nat) :
     decodeGdsRect (encodeGdsRect r ++ rest) = some (r, rest) := by
   unfold encodeGdsRect decodeGdsRect
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [expectBytes_append]; dsimp only
   rw [expectBytes_append]; dsimp only
   rw [decodeU16BE_encodeU16BE]; dsimp only
@@ -2414,7 +2277,7 @@ private theorem decodeGdsRect_encode (r : PlacedRect) (rest : List Nat) :
   rw [decodeU32Pair_encode]; dsimp only
   rw [decodeU32Pair_encode]; dsimp only
   rw [expectBytes_append]; dsimp only
-  rw [decodeU32BE_encodeU32BE]; dsimp only
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_996_decodeU32BE_encodeU32BE]; dsimp only
   rw [expectBytes_append]; dsimp only
   rw [z_nat_eq_beq_refl r.xLo, z_nat_eq_beq_refl r.yLo, z_nat_eq_beq_refl r.xHi,
       z_nat_eq_beq_refl r.yHi]
@@ -2440,12 +2303,12 @@ private def decodeGdsRectsUntilEndStr : Nat → List Nat → Option (List Placed
 private theorem encodeGdsRect_head_not_endStr (r : PlacedRect) (tail : List Nat) :
     expectBytes gdsEndStrRec (encodeGdsRect r ++ tail) = none := by
   unfold encodeGdsRect gdsBoundaryRec gdsEndStrRec
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rfl
 
 private theorem encodeGdsRect_pos_len (r : PlacedRect) : 1 ≤ (encodeGdsRect r).length := by
   unfold encodeGdsRect gdsBoundaryRec
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   change 1 ≤ (0x00 :: _).length
   exact Nat.succ_le_succ (Nat.zero_le _)
 
@@ -2455,7 +2318,7 @@ private theorem encodeGdsRects_len_ge (rs : List PlacedRect) :
   | nil => exact Nat.le_refl 0
   | cons r tl ih =>
     change tl.length + 1 ≤ (encodeGdsRect r ++ encodeGdsRects tl).length
-    rw [z_list_length_append, Nat.add_comm tl.length 1]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, Nat.add_comm tl.length 1]
     exact Nat.add_le_add (encodeGdsRect_pos_len r) ih
 
 private theorem decodeGdsRectsUntilEndStr_step (f : Nat) (bs : List Nat) :
@@ -2492,7 +2355,7 @@ private theorem decodeGdsRectsUntilEndStr_encode (rs : List PlacedRect) :
     | zero => nomatch hlt
     | succ f =>
       have htl : tl.length < f := Nat.lt_of_succ_lt_succ hlt
-      rw [encodeGdsRects_cons, z_list_append_assoc, decodeGdsRectsUntilEndStr_step,
+      rw [encodeGdsRects_cons, _root_.AxiomaticCircuits.shared_809_list_append_assoc, decodeGdsRectsUntilEndStr_step,
           encodeGdsRect_head_not_endStr]
       dsimp only
       rw [decodeGdsRect_encode]
@@ -2519,11 +2382,11 @@ def decodeGdsStruct (bs : List Nat) : Option (GdsStructureSpec × List Nat) :=
 private theorem decodeGdsStruct_encode (s : GdsStructureSpec) (rest : List Nat) :
     decodeGdsStruct (encodeGdsStruct s ++ rest) = some (s, rest) := by
   unfold encodeGdsStruct decodeGdsStruct
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [expectBytes_append]; dsimp only
   rw [decodeGdsStringRec_encode]; dsimp only
   have hfuel : s.rects.length < (encodeGdsRects s.rects ++ (gdsEndStrRec ++ rest)).length + 1 := by
-    rw [z_list_length_append]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
     exact Nat.lt_succ_of_le (Nat.le_trans (encodeGdsRects_len_ge s.rects) (Nat.le_add_right _ _))
   rw [decodeGdsRectsUntilEndStr_encode s.rects _ rest hfuel]
 
@@ -2547,12 +2410,12 @@ private def decodeGdsStructsUntilEndLib : Nat → List Nat → Option (List GdsS
 private theorem encodeGdsStruct_head_not_endLib (s : GdsStructureSpec) (tail : List Nat) :
     expectBytes gdsEndLibRec (encodeGdsStruct s ++ tail) = none := by
   unfold encodeGdsStruct gdsBgnStrRec gdsEndLibRec
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rfl
 
 private theorem encodeGdsStruct_pos_len (s : GdsStructureSpec) : 1 ≤ (encodeGdsStruct s).length := by
   unfold encodeGdsStruct gdsBgnStrRec
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   change 1 ≤ (0x00 :: _).length
   exact Nat.succ_le_succ (Nat.zero_le _)
 
@@ -2562,7 +2425,7 @@ private theorem encodeGdsStructs_len_ge (ss : List GdsStructureSpec) :
   | nil => exact Nat.le_refl 0
   | cons s tl ih =>
     change tl.length + 1 ≤ (encodeGdsStruct s ++ encodeGdsStructs tl).length
-    rw [z_list_length_append, Nat.add_comm tl.length 1]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append, Nat.add_comm tl.length 1]
     exact Nat.add_le_add (encodeGdsStruct_pos_len s) ih
 
 private theorem decodeGdsStructsUntilEndLib_step (f : Nat) (bs : List Nat) :
@@ -2599,7 +2462,7 @@ private theorem decodeGdsStructsUntilEndLib_encode (ss : List GdsStructureSpec) 
     | zero => nomatch hlt
     | succ f =>
       have htl : tl.length < f := Nat.lt_of_succ_lt_succ hlt
-      rw [encodeGdsStructs_cons, z_list_append_assoc, decodeGdsStructsUntilEndLib_step,
+      rw [encodeGdsStructs_cons, _root_.AxiomaticCircuits.shared_809_list_append_assoc, decodeGdsStructsUntilEndLib_step,
           encodeGdsStruct_head_not_endLib]
       dsimp only
       rw [decodeGdsStruct_encode]
@@ -2643,18 +2506,18 @@ def parseGdsiiBytes (bs : List Nat) : Option GdsLibrarySpec :=
 theorem gdsii_bytes_roundtrip (lib : GdsLibrarySpec) :
     parseGdsiiBytes (compileLayoutToGdsiiBytes lib) = some lib := by
   unfold compileLayoutToGdsiiBytes parseGdsiiBytes
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [expectBytes_append]; dsimp only
   rw [expectBytes_append]; dsimp only
   rw [decodeGdsStringRec_encode]; dsimp only
   rw [expectBytes_append]; dsimp only
   have hnil : encodeGdsStructs lib.structures ++ gdsEndLibRec =
       encodeGdsStructs lib.structures ++ (gdsEndLibRec ++ []) := by
-    rw [z_list_append_nil]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_84_z_list_append_nil]
   rw [hnil]
   have hfuel : lib.structures.length <
       (encodeGdsStructs lib.structures ++ (gdsEndLibRec ++ [])).length + 1 := by
-    rw [z_list_length_append]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
     exact Nat.lt_succ_of_le (Nat.le_trans (encodeGdsStructs_len_ge lib.structures) (Nat.le_add_right _ _))
   rw [decodeGdsStructsUntilEndLib_encode lib.structures _ [] hfuel]
 
@@ -2684,43 +2547,6 @@ structure GerberDoc where
   cmds      : List GerberCmd
 deriving Repr, DecidableEq
 
-private def vfDigitChar (d : Nat) : Char :=
-  match d with
-  | 0 => '0' | 1 => '1' | 2 => '2' | 3 => '3' | 4 => '4'
-  | 5 => '5' | 6 => '6' | 7 => '7' | 8 => '8' | _ => '9'
-
-private def vfCharDigit (c : Char) : Option Nat :=
-  match c with
-  | '0' => some 0 | '1' => some 1 | '2' => some 2 | '3' => some 3 | '4' => some 4
-  | '5' => some 5 | '6' => some 6 | '7' => some 7 | '8' => some 8 | '9' => some 9
-  | _ => none
-
-private theorem vfCharDigit_vfDigitChar (d : Nat) (h : d < 10) :
-    vfCharDigit (vfDigitChar d) = some d := by
-  cases d with
-  | zero => rfl
-  | succ d => cases d with
-    | zero => rfl
-    | succ d => cases d with
-      | zero => rfl
-      | succ d => cases d with
-        | zero => rfl
-        | succ d => cases d with
-          | zero => rfl
-          | succ d => cases d with
-            | zero => rfl
-            | succ d => cases d with
-              | zero => rfl
-              | succ d => cases d with
-                | zero => rfl
-                | succ d => cases d with
-                  | zero => rfl
-                  | succ d => cases d with
-                    | zero => rfl
-                    | succ k =>
-                      have hk : k + 10 < 10 := h
-                      have h10 : 10 ≤ k + 10 := Nat.le_add_left 10 k
-                      exact False.elim (Nat.lt_irrefl 10 (Nat.lt_of_le_of_lt h10 hk))
 
 private def emitNatRevGo (fuel n : Nat) (acc : List Char) : List Char :=
   match fuel with
@@ -2728,8 +2554,8 @@ private def emitNatRevGo (fuel n : Nat) (acc : List Char) : List Char :=
   | f + 1 =>
     let q := ediv n 10
     let r := emod n 10
-    if q == 0 then vfDigitChar r :: acc
-    else emitNatRevGo f q (vfDigitChar r :: acc)
+    if q == 0 then _root_.AxiomaticCircuits.digitToChar r :: acc
+    else emitNatRevGo f q (_root_.AxiomaticCircuits.digitToChar r :: acc)
 
 private def emitNatCs (n : Nat) : List Char :=
   emitNatRevGo (n + 1) n []
@@ -2737,7 +2563,7 @@ private def emitNatCs (n : Nat) : List Char :=
 private def parseNatAcc (acc : Nat) : List Char → Option (Nat × List Char)
   | [] => some (acc, [])
   | c :: cs =>
-    match vfCharDigit c with
+    match _root_.AxiomaticCircuits.charToDigit? c with
     | some d => parseNatAcc (acc * 10 + d) cs
     | none => some (acc, c :: cs)
 
@@ -2745,31 +2571,31 @@ private def parseNatCs (cs : List Char) : Option (Nat × List Char) :=
   match cs with
   | [] => none
   | c :: rest =>
-    match vfCharDigit c with
+    match _root_.AxiomaticCircuits.charToDigit? c with
     | some d => parseNatAcc d rest
     | none => none
 
 private theorem parseNatAcc_digits_append (ds : List Nat) (acc : Nat) (rest : List Char)
     (hds : ∀ d, d ∈ ds → d < 10)
-    (hstop : match rest with | [] => True | c :: _ => vfCharDigit c = none) :
-    parseNatAcc acc (ds.map vfDigitChar ++ rest) =
+    (hstop : match rest with | [] => True | c :: _ => _root_.AxiomaticCircuits.charToDigit? c = none) :
+    parseNatAcc acc (ds.map _root_.AxiomaticCircuits.digitToChar ++ rest) =
       some (ds.foldl (fun a d => a * 10 + d) acc, rest) := by
   induction ds generalizing acc with
   | nil =>
     cases rest with
     | nil => rfl
     | cons c cs =>
-      change (match vfCharDigit c with
+      change (match _root_.AxiomaticCircuits.charToDigit? c with
         | some d => parseNatAcc (acc * 10 + d) cs
         | none => some (acc, c :: cs)) = some (acc, c :: cs)
       rw [hstop]
   | cons d tl ih =>
     have hd : d < 10 := hds d (List.Mem.head _)
-    change (match vfCharDigit (vfDigitChar d) with
-      | some d' => parseNatAcc (acc * 10 + d') (tl.map vfDigitChar ++ rest)
-      | none => some (acc, vfDigitChar d :: (tl.map vfDigitChar ++ rest))) =
+    change (match _root_.AxiomaticCircuits.charToDigit? (_root_.AxiomaticCircuits.digitToChar d) with
+      | some d' => parseNatAcc (acc * 10 + d') (tl.map _root_.AxiomaticCircuits.digitToChar ++ rest)
+      | none => some (acc, _root_.AxiomaticCircuits.digitToChar d :: (tl.map _root_.AxiomaticCircuits.digitToChar ++ rest))) =
       some (tl.foldl (fun a d => a * 10 + d) (acc * 10 + d), rest)
-    rw [vfCharDigit_vfDigitChar d hd]
+    rw [_root_.AxiomaticCircuits.charToDigit?_digitToChar d hd]
     exact ih (acc * 10 + d) (fun x hx => hds x (List.Mem.tail _ hx))
 
 private def emitNatDigits (fuel n : Nat) (acc : List Nat) : List Nat :=
@@ -2782,7 +2608,7 @@ private def emitNatDigits (fuel n : Nat) (acc : List Nat) : List Nat :=
     else emitNatDigits f q (r :: acc)
 
 private theorem emitNatRevGo_eq_map (fuel n : Nat) (acc : List Nat) :
-    emitNatRevGo fuel n (acc.map vfDigitChar) = (emitNatDigits fuel n acc).map vfDigitChar := by
+    emitNatRevGo fuel n (acc.map _root_.AxiomaticCircuits.digitToChar) = (emitNatDigits fuel n acc).map _root_.AxiomaticCircuits.digitToChar := by
   induction fuel generalizing n acc with
   | zero => rfl
   | succ f ih =>
@@ -2839,7 +2665,7 @@ private theorem emitNatDigits_foldl (fuel n : Nat) (acc : List Nat) (hf : n < fu
           have h2 : ediv n 10 < 10 * ediv n 10 := by
             have : ediv n 10 * 1 < ediv n 10 * 10 :=
               Nat.mul_lt_mul_of_pos_left (by decide) hq_pos
-            rw [Nat.mul_one, z_mul_comm] at this
+            rw [Nat.mul_one, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux] at this
             exact this
           have hle : 10 * ediv n 10 ≤ 10 * ediv n 10 + emod n 10 :=
             Nat.le_add_right (10 * ediv n 10) (emod n 10)
@@ -2850,13 +2676,13 @@ private theorem emitNatDigits_foldl (fuel n : Nat) (acc : List Nat) (hf : n < fu
       rw [hrec]
       change acc.foldl (fun a d => a * 10 + d) (ediv n 10 * 10 + emod n 10) =
         acc.foldl (fun a d => a * 10 + d) n
-      rw [z_mul_comm (ediv n 10) 10, ediv_mod_spec n 10 (by decide)]
+      rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv n 10) 10, ediv_mod_spec n 10 (by decide)]
 
 private theorem parseNatCs_emitNatCs (n : Nat) (rest : List Char)
-    (hstop : match rest with | [] => True | c :: _ => vfCharDigit c = none) :
+    (hstop : match rest with | [] => True | c :: _ => _root_.AxiomaticCircuits.charToDigit? c = none) :
     parseNatCs (emitNatCs n ++ rest) = some (n, rest) := by
   unfold emitNatCs
-  have heq : emitNatRevGo (n + 1) n [] = (emitNatDigits (n + 1) n []).map vfDigitChar :=
+  have heq : emitNatRevGo (n + 1) n [] = (emitNatDigits (n + 1) n []).map _root_.AxiomaticCircuits.digitToChar :=
     emitNatRevGo_eq_map (n + 1) n []
   rw [heq]
   have hlt : ∀ d, d ∈ emitNatDigits (n + 1) n [] → d < 10 :=
@@ -2886,10 +2712,10 @@ private theorem parseNatCs_emitNatCs (n : Nat) (rest : List Char)
   | cons d tl =>
     have hd : d < 10 := hlt d (by rw [hds]; exact List.Mem.head _)
     have htl : ∀ x, x ∈ tl → x < 10 := fun x hx => hlt x (by rw [hds]; exact List.Mem.tail _ hx)
-    change (match vfCharDigit (vfDigitChar d) with
-      | some d' => parseNatAcc d' (tl.map vfDigitChar ++ rest)
+    change (match _root_.AxiomaticCircuits.charToDigit? (_root_.AxiomaticCircuits.digitToChar d) with
+      | some d' => parseNatAcc d' (tl.map _root_.AxiomaticCircuits.digitToChar ++ rest)
       | none => none) = some (n, rest)
-    rw [vfCharDigit_vfDigitChar d hd]
+    rw [_root_.AxiomaticCircuits.charToDigit?_digitToChar d hd]
     dsimp only
     rw [parseNatAcc_digits_append tl d rest htl hstop]
     have hfold2 : tl.foldl (fun a x => a * 10 + x) d = n := by
@@ -2957,7 +2783,7 @@ private theorem parseGerberAperture_emit (ap : GerberAperture) (rest : List Char
     cases shape with
     | circle d =>
       unfold emitGerberAperture parseGerberAperture
-      repeat rw [z_list_append_assoc]
+      repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
       rw [expectChars_append]; dsimp only
       rw [parseNatCs_emitNatCs dcode _ (by rfl)]; dsimp only
       change (match parseNatCs (emitNatCs d ++ ("*%\n".toList ++ rest)) with
@@ -2970,7 +2796,7 @@ private theorem parseGerberAperture_emit (ap : GerberAperture) (rest : List Char
       rw [expectChars_append]
     | rect w h =>
       unfold emitGerberAperture parseGerberAperture
-      repeat rw [z_list_append_assoc]
+      repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
       rw [expectChars_append]; dsimp only
       rw [parseNatCs_emitNatCs dcode _ (by rfl)]; dsimp only
       change (match parseNatCs (emitNatCs w ++ ('X' :: (emitNatCs h ++ ("*%\n".toList ++ rest)))) with
@@ -3029,9 +2855,9 @@ private theorem emitGerberApertures_length_ge (aps : List GerberAperture) :
   | nil => exact Nat.le_refl 0
   | cons a tl ih =>
     change tl.length + 1 ≤ (emitGerberAperture a ++ emitGerberApertures tl).length
-    rw [z_list_length_append]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
     have h1 := emitGerberAperture_length_pos a
-    rw [z_add_comm]
+    rw [_root_.FieldLean.Core.uNat_add_comm]
     exact Nat.add_le_add h1 ih
 
 private theorem emitGerberAperture_startsWithADD (a : GerberAperture) (rest : List Char) :
@@ -3058,7 +2884,7 @@ private theorem parseGerberAperturesGo_emit (fuel : Nat) (aps : List GerberApert
     | succ f =>
       have htf : tl.length < f := Nat.le_of_succ_le_succ hf
       unfold emitGerberApertures
-      rw [z_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
       change (if startsWithADD (emitGerberAperture a ++ (emitGerberApertures tl ++ rest)) then
                 match parseGerberAperture (emitGerberAperture a ++ (emitGerberApertures tl ++ rest)) with
                 | some (a', r1) =>
@@ -3078,7 +2904,7 @@ private theorem parseGerberApertures_emit (aps : List GerberAperture) (rest : Li
   unfold parseGerberApertures
   apply parseGerberAperturesGo_emit _ aps rest _ hstop
   have h1 := emitGerberApertures_length_ge aps
-  rw [z_list_length_append]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
   exact Nat.lt_succ_of_le (Nat.le_trans h1 (Nat.le_add_right _ _))
 
 def emitGerberCmd : GerberCmd → List Char
@@ -3108,7 +2934,7 @@ private theorem parseGerberCmd_emit (c : GerberCmd) (rest : List Char) :
   cases c with
   | selectAperture d =>
     unfold emitGerberCmd parseGerberCmd
-    repeat rw [z_list_append_assoc]
+    repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
     change (match parseNatCs (emitNatCs d ++ ('*' :: '\n' :: rest)) with
             | some (d', '*' :: '\n' :: r) => some (GerberCmd.selectAperture d', r)
             | _ => none) = some (GerberCmd.selectAperture d, rest)
@@ -3116,7 +2942,7 @@ private theorem parseGerberCmd_emit (c : GerberCmd) (rest : List Char) :
     rfl
   | moveTo x y =>
     unfold emitGerberCmd parseGerberCmd
-    repeat rw [z_list_append_assoc]
+    repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
     change (match parseNatCs (emitNatCs x ++ ('Y' :: (emitNatCs y ++ ("D02*\n".toList ++ rest)))) with
             | some (x', 'Y' :: r1) =>
               match parseNatCs r1 with
@@ -3135,7 +2961,7 @@ private theorem parseGerberCmd_emit (c : GerberCmd) (rest : List Char) :
     rfl
   | drawTo x y =>
     unfold emitGerberCmd parseGerberCmd
-    repeat rw [z_list_append_assoc]
+    repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
     change (match parseNatCs (emitNatCs x ++ ('Y' :: (emitNatCs y ++ ("D01*\n".toList ++ rest)))) with
             | some (x', 'Y' :: r1) =>
               match parseNatCs r1 with
@@ -3154,7 +2980,7 @@ private theorem parseGerberCmd_emit (c : GerberCmd) (rest : List Char) :
     rfl
   | flashAt x y =>
     unfold emitGerberCmd parseGerberCmd
-    repeat rw [z_list_append_assoc]
+    repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
     change (match parseNatCs (emitNatCs x ++ ('Y' :: (emitNatCs y ++ ("D03*\n".toList ++ rest)))) with
             | some (x', 'Y' :: r1) =>
               match parseNatCs r1 with
@@ -3206,9 +3032,9 @@ private theorem emitGerberCmds_length_ge (cs : List GerberCmd) :
   | nil => exact Nat.le_refl 0
   | cons c tl ih =>
     change tl.length + 1 ≤ (emitGerberCmd c ++ emitGerberCmds tl).length
-    rw [z_list_length_append]
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
     have h1 := emitGerberCmd_length_pos c
-    rw [z_add_comm]
+    rw [_root_.FieldLean.Core.uNat_add_comm]
     exact Nat.add_le_add h1 ih
 
 private theorem emitGerberCmd_startsWithCmd (c : GerberCmd) (rest : List Char) :
@@ -3233,7 +3059,7 @@ private theorem parseGerberCmdsGo_emit (fuel : Nat) (cs : List GerberCmd) (rest 
     | succ f =>
       have htf : tl.length < f := Nat.le_of_succ_le_succ hf
       unfold emitGerberCmds
-      rw [z_list_append_assoc]
+      rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
       change (if startsWithCmd (emitGerberCmd c ++ (emitGerberCmds tl ++ rest)) then
                 match parseGerberCmd (emitGerberCmd c ++ (emitGerberCmds tl ++ rest)) with
                 | some (c', r1) =>
@@ -3253,7 +3079,7 @@ private theorem parseGerberCmds_emit (cs : List GerberCmd) (rest : List Char)
   unfold parseGerberCmds
   apply parseGerberCmdsGo_emit _ cs rest _ hstop
   have h1 := emitGerberCmds_length_ge cs
-  rw [z_list_length_append]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
   exact Nat.lt_succ_of_le (Nat.le_trans h1 (Nat.le_add_right _ _))
 
 /-- Complete RS-274X Gerber file emitter (`%FSLAX24Y24*%`, `%MOMM*%`, `%ADD...*%`, `D/X/Y`, `M02*`). -/
@@ -3279,7 +3105,7 @@ def parseGerberRs274x (cs : List Char) : Option GerberDoc :=
 theorem gerber_rs274x_roundtrip (doc : GerberDoc) :
     parseGerberRs274x (compileGerberRs274x doc) = some doc := by
   unfold compileGerberRs274x parseGerberRs274x
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   rw [expectChars_append]; dsimp only
   have hapStop : startsWithADD (emitGerberCmds doc.cmds ++ gbrFooter) = false := by
     cases doc.cmds with
@@ -3289,7 +3115,7 @@ theorem gerber_rs274x_roundtrip (doc : GerberDoc) :
   rw [parseGerberCmds_emit doc.cmds gbrFooter (by rfl)]; dsimp only
   have hend : expectChars gbrFooter gbrFooter = some [] := by
     have h2 := expectChars_append gbrFooter []
-    rw [z_list_append_nil] at h2
+    rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_84_z_list_append_nil] at h2
     exact h2
   rw [hend]
 
@@ -3520,13 +3346,6 @@ def lvsMultiLayerClean (rects : List PlacedRect) (vias : List PlacedVia) : Bool 
   (extractViaShortEdges vias rects).isEmpty &&
   sameNetAllViaConnected rects vias
 
-private theorem bool_and_eq_true_elim {a b : Bool} (h : (a && b) = true) :
-    a = true ∧ b = true := by
-  cases a with
-  | false => cases h
-  | true => cases b with
-    | false => cases h
-    | true => exact ⟨rfl, rfl⟩
 
 private theorem list_isEmpty_eq_true_eq_nil {α : Type} (l : List α) (h : l.isEmpty = true) :
     l = [] := by
@@ -3539,7 +3358,7 @@ private theorem list_all_eq_true_mem {α : Type} {p : α → Bool} {l : List α}
   induction l with
   | nil => cases hx
   | cons a rest ih =>
-    have ⟨ha, hr⟩ := bool_and_eq_true_elim h
+    have ⟨ha, hr⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
     cases hx with
     | head _ => exact ha
     | tail _ hmem => exact ih hr hmem
@@ -3558,8 +3377,8 @@ theorem lvsMultiLayerClean_implies_no_shorts_and_via_connected
     ∀ a b : PlacedRect, a ∈ rects → b ∈ rects → a.netId = b.netId →
       netViaReachable rects vias a b = true := by
   unfold lvsMultiLayerClean at hclean
-  have ⟨h12, hconn⟩ := bool_and_eq_true_elim hclean
-  have ⟨hshort, hvia⟩ := bool_and_eq_true_elim h12
+  have ⟨h12, hconn⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hclean
+  have ⟨hshort, hvia⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h12
   refine ⟨list_isEmpty_eq_true_eq_nil _ hshort,
           list_isEmpty_eq_true_eq_nil _ hvia, ?_⟩
   intro a b ha hb hnet
@@ -3757,7 +3576,7 @@ private theorem pow2_add (a b : Nat) : pow2 (a + b) = pow2 a * pow2 b := by
   | succ k ih =>
     rw [Nat.succ_add]
     change 2 * pow2 (k + b) = (2 * pow2 k) * pow2 b
-    rw [ih, z_mul_assoc]
+    rw [ih, _root_.FieldLean.Core.uNat_mul_assoc_aux]
 
 private theorem getBits_middle (lo mid high p q : Nat)
     (hlo : lo < p) (hmid : mid < q) (hp : 0 < p) (hq : 0 < q) :
@@ -3765,45 +3584,45 @@ private theorem getBits_middle (lo mid high p q : Nat)
   have heq : lo + mid * p + high * (p * q) = p * (mid + high * q) + lo := by
     calc lo + mid * p + high * (p * q)
         = (mid * p + high * (p * q)) + lo := by
-            rw [z_add_comm lo (mid * p), z_add_assoc (mid * p) lo,
-                z_add_comm lo (high * (p * q)), ← z_add_assoc]
+            rw [_root_.FieldLean.Core.uNat_add_comm lo (mid * p), _root_.FieldLean.Core.uNat_add_assoc (mid * p) lo,
+                _root_.FieldLean.Core.uNat_add_comm lo (high * (p * q)), ← _root_.FieldLean.Core.uNat_add_assoc]
       _ = (p * mid + p * (high * q)) + lo := by
             congr 1; congr 1
-            · exact z_mul_comm mid p
-            · rw [← z_mul_assoc high p q, z_mul_comm high p, z_mul_assoc p high q]
-      _ = p * (mid + high * q) + lo := by rw [← z_mul_add]
+            · exact _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux mid p
+            · rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux high p q, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux high p, _root_.FieldLean.Core.uNat_mul_assoc_aux p high q]
+      _ = p * (mid + high * q) + lo := by rw [← _root_.FieldLean.Core.uNat_mul_add]
   rw [heq, ediv_add_mul p (mid + high * q) lo hp hlo]
-  have heq2 : mid + high * q = q * high + mid := by rw [z_mul_comm high q, z_add_comm]
+  have heq2 : mid + high * q = q * high + mid := by rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux high q, _root_.FieldLean.Core.uNat_add_comm]
   rw [heq2, emod_add_mul q high mid hq hmid]
 
 private theorem getBits_high (lo hi p : Nat) (hlo : lo < p) (hp : 0 < p) :
     ediv (lo + hi * p) p = hi := by
-  rw [z_add_comm, z_mul_comm hi p, ediv_add_mul p hi lo hp hlo]
+  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux hi p, ediv_add_mul p hi lo hp hlo]
 
 private theorem getBits_low (lo hi q : Nat) (hlo : lo < q) (hq : 0 < q) :
     emod (lo + hi * q) q = lo := by
-  rw [z_add_comm, z_mul_comm hi q, emod_add_mul q hi lo hq hlo]
+  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux hi q, emod_add_mul q hi lo hq hlo]
 
 private theorem pack_lt (a b pa pb : Nat) (ha : a < pa) (hb : b < pb) :
     a + b * pa < pa * pb := by
   have h1 : a + b * pa < pa + b * pa := Nat.add_lt_add_right ha (b * pa)
-  have h2 : pa + b * pa = (b + 1) * pa := by rw [z_add_mul, Nat.one_mul, z_add_comm]
+  have h2 : pa + b * pa = (b + 1) * pa := by rw [_root_.FieldLean.Core.uNat_add_mul, Nat.one_mul, _root_.FieldLean.Core.uNat_add_comm]
   have h3 : (b + 1) * pa ≤ pb * pa := Nat.mul_le_mul_right pa hb
-  rw [z_mul_comm pb pa] at h3
+  rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux pb pa] at h3
   exact Nat.lt_of_lt_of_le (h2 ▸ h1) h3
 
 private theorem ediv_ediv_rv (a b c : Nat) (hb : 0 < b) (hc : 0 < c) :
     ediv (ediv a b) c = ediv a (b * c) := by
-  have hbc : 0 < b * c := z_mul_pos hb hc
+  have hbc : 0 < b * c := _root_.AxiomaticCircuits.m192s17_nat_mul_pos hb hc
   have ha := ediv_mod_spec a b hb
   have hq := ediv_mod_spec (ediv a b) c hc
   have hrew : a = (b * c) * ediv (ediv a b) c + (b * emod (ediv a b) c + emod a b) := by
     calc a = b * ediv a b + emod a b := ha.symm
       _ = b * (c * ediv (ediv a b) c + emod (ediv a b) c) + emod a b := by rw [hq]
       _ = (b * c) * ediv (ediv a b) c + (b * emod (ediv a b) c + emod a b) := by
-            rw [z_mul_add, ← z_mul_assoc, z_add_assoc]
+            rw [_root_.FieldLean.Core.uNat_mul_add, ← _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_add_assoc]
   have hrlt : b * emod (ediv a b) c + emod a b < b * c := by
-    rw [z_add_comm, z_mul_comm b]
+    rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux b]
     exact pack_lt (emod a b) (emod (ediv a b) c) b c (emod_lt a b hb) (emod_lt _ c hc)
   calc ediv (ediv a b) c
       = ediv ((b * c) * ediv (ediv a b) c + (b * emod (ediv a b) c + emod a b)) (b * c) :=
@@ -3812,16 +3631,16 @@ private theorem ediv_ediv_rv (a b c : Nat) (hb : 0 < b) (hc : 0 < c) :
 
 private theorem emod_concat (y p q : Nat) (hp : 0 < p) (hq : 0 < q) :
     emod y p + emod (ediv y p) q * p = emod y (p * q) := by
-  have hpq : 0 < p * q := z_mul_pos hp hq
+  have hpq : 0 < p * q := _root_.AxiomaticCircuits.m192s17_nat_mul_pos hp hq
   have hy := ediv_mod_spec y p hp
   have hq_spec := ediv_mod_spec (ediv y p) q hq
   have hrew : y = (p * q) * ediv (ediv y p) q + (emod y p + emod (ediv y p) q * p) := by
     calc y = p * ediv y p + emod y p := hy.symm
       _ = p * (q * ediv (ediv y p) q + emod (ediv y p) q) + emod y p := by rw [hq_spec]
       _ = (p * q) * ediv (ediv y p) q + p * emod (ediv y p) q + emod y p := by
-            rw [z_mul_add, ← z_mul_assoc]
+            rw [_root_.FieldLean.Core.uNat_mul_add, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
       _ = (p * q) * ediv (ediv y p) q + (emod y p + emod (ediv y p) q * p) := by
-            rw [z_add_assoc, z_add_comm (p * emod (ediv y p) q), z_mul_comm p (emod (ediv y p) q)]
+            rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm (p * emod (ediv y p) q), _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux p (emod (ediv y p) q)]
   have hrlt : emod y p + emod (ediv y p) q * p < p * q :=
     pack_lt (emod y p) (emod (ediv y p) q) p q (emod_lt y p hp) (emod_lt _ q hq)
   calc emod y p + emod (ediv y p) q * p
@@ -3849,7 +3668,7 @@ theorem rv32i_encode_decode_utype (op : UOp) (rd imm20 : Nat)
     intro opc hopc; dsimp
     have hlt12 : opc + rd * pow2 7 < pow2 12 := pack_lt opc rd (pow2 7) (pow2 5) hopc hrd
     have hre0 : opc + rd * pow2 7 + imm20 * pow2 12 = opc + (rd + imm20 * pow2 5) * pow2 7 := by
-      rw [z_add_mul, z_mul_assoc imm20 (pow2 5) (pow2 7), ← pow2_add 5 7, z_add_assoc]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux imm20 (pow2 5) (pow2 7), ← pow2_add 5 7, _root_.FieldLean.Core.uNat_add_assoc]
     have hre7 : opc + rd * pow2 7 + imm20 * pow2 12 = opc + rd * pow2 7 + imm20 * (pow2 7 * pow2 5) := by
       rw [← pow2_add 7 5]
     refine ⟨?_, ?_, ?_⟩
@@ -3884,18 +3703,18 @@ theorem rv32i_encode_decode_itype (op : IArithOp) (rd rs1 imm12 : Nat)
     have hlt20 : 0x13 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 < pow2 20 := pack_lt _ rs1 (pow2 15) (pow2 5) hlt15 hrs1
     have hre12 : 0x13 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + imm12 * pow2 20 =
         (0x13 + rd * pow2 7) + f3 * pow2 12 + (rs1 + imm12 * pow2 5) * (pow2 12 * pow2 3) := by
-      rw [z_add_mul, z_mul_assoc imm12 (pow2 5) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, z_add_assoc]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux imm12 (pow2 5) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, _root_.FieldLean.Core.uNat_add_assoc]
     have hre7 : 0x13 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + imm12 * pow2 20 =
         0x13 + rd * pow2 7 + (f3 + rs1 * pow2 3 + imm12 * pow2 8) * (pow2 7 * pow2 5) := by
-      rw [z_add_mul, z_add_mul, z_mul_assoc rs1 (pow2 3) (pow2 7 * pow2 5),
-          z_mul_assoc imm12 (pow2 8) (pow2 7 * pow2 5), ← pow2_add 7 5, ← pow2_add 3 12,
-          ← pow2_add 8 12, z_add_assoc (0x13 + rd * pow2 7), z_add_assoc (0x13 + rd * pow2 7)]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 3) (pow2 7 * pow2 5),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux imm12 (pow2 8) (pow2 7 * pow2 5), ← pow2_add 7 5, ← pow2_add 3 12,
+          ← pow2_add 8 12, _root_.FieldLean.Core.uNat_add_assoc (0x13 + rd * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x13 + rd * pow2 7)]
     have hre0 : 0x13 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + imm12 * pow2 20 =
         0x13 + (rd + f3 * pow2 5 + rs1 * pow2 8 + imm12 * pow2 13) * pow2 7 := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_mul_assoc f3 (pow2 5) (pow2 7),
-          z_mul_assoc rs1 (pow2 8) (pow2 7), z_mul_assoc imm12 (pow2 13) (pow2 7),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux f3 (pow2 5) (pow2 7),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 8) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux imm12 (pow2 13) (pow2 7),
           ← pow2_add 5 7, ← pow2_add 8 7, ← pow2_add 13 7,
-          z_add_assoc 0x13, z_add_assoc 0x13, z_add_assoc 0x13]
+          _root_.FieldLean.Core.uNat_add_assoc 0x13, _root_.FieldLean.Core.uNat_add_assoc 0x13, _root_.FieldLean.Core.uNat_add_assoc 0x13]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · unfold getBits; have h1 : pow2 0 = 1 := rfl; rw [h1, ediv_eq_of_one, hre0]
       exact getBits_low 0x13 _ (pow2 7) (by decide) hp7
@@ -3933,24 +3752,24 @@ theorem rv32i_encode_decode_rtype (op : ROp) (rd rs1 rs2 : Nat)
     have hlt25 : 0x33 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 < pow2 25 := pack_lt _ rs2 (pow2 20) (pow2 5) hlt20 hrs2
     have hre15 : 0x33 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + f7 * pow2 25 =
         (0x33 + rd * pow2 7 + f3 * pow2 12) + rs1 * pow2 15 + (rs2 + f7 * pow2 5) * (pow2 15 * pow2 5) := by
-      rw [z_add_mul, z_mul_assoc f7 (pow2 5) (pow2 15 * pow2 5), ← pow2_add 15 5, ← pow2_add 5 20, z_add_assoc]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux f7 (pow2 5) (pow2 15 * pow2 5), ← pow2_add 15 5, ← pow2_add 5 20, _root_.FieldLean.Core.uNat_add_assoc]
     have hre12 : 0x33 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + f7 * pow2 25 =
         (0x33 + rd * pow2 7) + f3 * pow2 12 + (rs1 + rs2 * pow2 5 + f7 * pow2 10) * (pow2 12 * pow2 3) := by
-      rw [z_add_mul, z_add_mul, z_mul_assoc rs2 (pow2 5) (pow2 12 * pow2 3),
-          z_mul_assoc f7 (pow2 10) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, ← pow2_add 10 15,
-          z_add_assoc (0x33 + rd * pow2 7 + f3 * pow2 12), z_add_assoc (0x33 + rd * pow2 7 + f3 * pow2 12)]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 5) (pow2 12 * pow2 3),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux f7 (pow2 10) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, ← pow2_add 10 15,
+          _root_.FieldLean.Core.uNat_add_assoc (0x33 + rd * pow2 7 + f3 * pow2 12), _root_.FieldLean.Core.uNat_add_assoc (0x33 + rd * pow2 7 + f3 * pow2 12)]
     have hre7 : 0x33 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + f7 * pow2 25 =
         0x33 + rd * pow2 7 + (f3 + rs1 * pow2 3 + rs2 * pow2 8 + f7 * pow2 13) * (pow2 7 * pow2 5) := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_mul_assoc rs1 (pow2 3) (pow2 7 * pow2 5),
-          z_mul_assoc rs2 (pow2 8) (pow2 7 * pow2 5), z_mul_assoc f7 (pow2 13) (pow2 7 * pow2 5),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 3) (pow2 7 * pow2 5),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 8) (pow2 7 * pow2 5), _root_.FieldLean.Core.uNat_mul_assoc_aux f7 (pow2 13) (pow2 7 * pow2 5),
           ← pow2_add 7 5, ← pow2_add 3 12, ← pow2_add 8 12, ← pow2_add 13 12,
-          z_add_assoc (0x33 + rd * pow2 7), z_add_assoc (0x33 + rd * pow2 7), z_add_assoc (0x33 + rd * pow2 7)]
+          _root_.FieldLean.Core.uNat_add_assoc (0x33 + rd * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x33 + rd * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x33 + rd * pow2 7)]
     have hre0 : 0x33 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + f7 * pow2 25 =
         0x33 + (rd + f3 * pow2 5 + rs1 * pow2 8 + rs2 * pow2 13 + f7 * pow2 18) * pow2 7 := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_add_mul, z_mul_assoc f3 (pow2 5) (pow2 7),
-          z_mul_assoc rs1 (pow2 8) (pow2 7), z_mul_assoc rs2 (pow2 13) (pow2 7), z_mul_assoc f7 (pow2 18) (pow2 7),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux f3 (pow2 5) (pow2 7),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 8) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 13) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux f7 (pow2 18) (pow2 7),
           ← pow2_add 5 7, ← pow2_add 8 7, ← pow2_add 13 7, ← pow2_add 18 7,
-          z_add_assoc 0x33, z_add_assoc 0x33, z_add_assoc 0x33, z_add_assoc 0x33]
+          _root_.FieldLean.Core.uNat_add_assoc 0x33, _root_.FieldLean.Core.uNat_add_assoc 0x33, _root_.FieldLean.Core.uNat_add_assoc 0x33, _root_.FieldLean.Core.uNat_add_assoc 0x33]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · unfold getBits; have h1 : pow2 0 = 1 := rfl; rw [h1, ediv_eq_of_one, hre0]
       exact getBits_low 0x33 _ (pow2 7) (by decide) hp7
@@ -4009,18 +3828,18 @@ theorem rv32i_encode_decode_load (op : LoadOp) (rd rs1 imm12 : Nat)
     have hlt20 : 0x03 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 < pow2 20 := pack_lt _ rs1 (pow2 15) (pow2 5) hlt15 hrs1
     have hre12 : 0x03 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + imm12 * pow2 20 =
         (0x03 + rd * pow2 7) + f3 * pow2 12 + (rs1 + imm12 * pow2 5) * (pow2 12 * pow2 3) := by
-      rw [z_add_mul, z_mul_assoc imm12 (pow2 5) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, z_add_assoc]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux imm12 (pow2 5) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, _root_.FieldLean.Core.uNat_add_assoc]
     have hre7 : 0x03 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + imm12 * pow2 20 =
         0x03 + rd * pow2 7 + (f3 + rs1 * pow2 3 + imm12 * pow2 8) * (pow2 7 * pow2 5) := by
-      rw [z_add_mul, z_add_mul, z_mul_assoc rs1 (pow2 3) (pow2 7 * pow2 5),
-          z_mul_assoc imm12 (pow2 8) (pow2 7 * pow2 5), ← pow2_add 7 5, ← pow2_add 3 12,
-          ← pow2_add 8 12, z_add_assoc (0x03 + rd * pow2 7), z_add_assoc (0x03 + rd * pow2 7)]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 3) (pow2 7 * pow2 5),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux imm12 (pow2 8) (pow2 7 * pow2 5), ← pow2_add 7 5, ← pow2_add 3 12,
+          ← pow2_add 8 12, _root_.FieldLean.Core.uNat_add_assoc (0x03 + rd * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x03 + rd * pow2 7)]
     have hre0 : 0x03 + rd * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + imm12 * pow2 20 =
         0x03 + (rd + f3 * pow2 5 + rs1 * pow2 8 + imm12 * pow2 13) * pow2 7 := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_mul_assoc f3 (pow2 5) (pow2 7),
-          z_mul_assoc rs1 (pow2 8) (pow2 7), z_mul_assoc imm12 (pow2 13) (pow2 7),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux f3 (pow2 5) (pow2 7),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 8) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux imm12 (pow2 13) (pow2 7),
           ← pow2_add 5 7, ← pow2_add 8 7, ← pow2_add 13 7,
-          z_add_assoc 0x03, z_add_assoc 0x03, z_add_assoc 0x03]
+          _root_.FieldLean.Core.uNat_add_assoc 0x03, _root_.FieldLean.Core.uNat_add_assoc 0x03, _root_.FieldLean.Core.uNat_add_assoc 0x03]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · unfold getBits; have h1 : pow2 0 = 1 := rfl; rw [h1, ediv_eq_of_one, hre0]
       exact getBits_low 0x03 _ (pow2 7) (by decide) hp7
@@ -4067,24 +3886,24 @@ theorem rv32i_encode_decode_store (op : StoreOp) (rs1 rs2 imm12 : Nat)
     have hlt25 : 0x23 + b4_0 * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 < pow2 25 := pack_lt _ rs2 (pow2 20) (pow2 5) hlt20 hrs2
     have hre15 : 0x23 + b4_0 * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b11_5 * pow2 25 =
         (0x23 + b4_0 * pow2 7 + f3 * pow2 12) + rs1 * pow2 15 + (rs2 + b11_5 * pow2 5) * (pow2 15 * pow2 5) := by
-      rw [z_add_mul, z_mul_assoc b11_5 (pow2 5) (pow2 15 * pow2 5), ← pow2_add 15 5, ← pow2_add 5 20, z_add_assoc]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux b11_5 (pow2 5) (pow2 15 * pow2 5), ← pow2_add 15 5, ← pow2_add 5 20, _root_.FieldLean.Core.uNat_add_assoc]
     have hre12 : 0x23 + b4_0 * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b11_5 * pow2 25 =
         (0x23 + b4_0 * pow2 7) + f3 * pow2 12 + (rs1 + rs2 * pow2 5 + b11_5 * pow2 10) * (pow2 12 * pow2 3) := by
-      rw [z_add_mul, z_add_mul, z_mul_assoc rs2 (pow2 5) (pow2 12 * pow2 3),
-          z_mul_assoc b11_5 (pow2 10) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, ← pow2_add 10 15,
-          z_add_assoc (0x23 + b4_0 * pow2 7 + f3 * pow2 12), z_add_assoc (0x23 + b4_0 * pow2 7 + f3 * pow2 12)]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 5) (pow2 12 * pow2 3),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux b11_5 (pow2 10) (pow2 12 * pow2 3), ← pow2_add 12 3, ← pow2_add 5 15, ← pow2_add 10 15,
+          _root_.FieldLean.Core.uNat_add_assoc (0x23 + b4_0 * pow2 7 + f3 * pow2 12), _root_.FieldLean.Core.uNat_add_assoc (0x23 + b4_0 * pow2 7 + f3 * pow2 12)]
     have hre7 : 0x23 + b4_0 * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b11_5 * pow2 25 =
         0x23 + b4_0 * pow2 7 + (f3 + rs1 * pow2 3 + rs2 * pow2 8 + b11_5 * pow2 13) * (pow2 7 * pow2 5) := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_mul_assoc rs1 (pow2 3) (pow2 7 * pow2 5),
-          z_mul_assoc rs2 (pow2 8) (pow2 7 * pow2 5), z_mul_assoc b11_5 (pow2 13) (pow2 7 * pow2 5),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 3) (pow2 7 * pow2 5),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 8) (pow2 7 * pow2 5), _root_.FieldLean.Core.uNat_mul_assoc_aux b11_5 (pow2 13) (pow2 7 * pow2 5),
           ← pow2_add 7 5, ← pow2_add 3 12, ← pow2_add 8 12, ← pow2_add 13 12,
-          z_add_assoc (0x23 + b4_0 * pow2 7), z_add_assoc (0x23 + b4_0 * pow2 7), z_add_assoc (0x23 + b4_0 * pow2 7)]
+          _root_.FieldLean.Core.uNat_add_assoc (0x23 + b4_0 * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x23 + b4_0 * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x23 + b4_0 * pow2 7)]
     have hre0 : 0x23 + b4_0 * pow2 7 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b11_5 * pow2 25 =
         0x23 + (b4_0 + f3 * pow2 5 + rs1 * pow2 8 + rs2 * pow2 13 + b11_5 * pow2 18) * pow2 7 := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_add_mul, z_mul_assoc f3 (pow2 5) (pow2 7),
-          z_mul_assoc rs1 (pow2 8) (pow2 7), z_mul_assoc rs2 (pow2 13) (pow2 7), z_mul_assoc b11_5 (pow2 18) (pow2 7),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux f3 (pow2 5) (pow2 7),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 8) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 13) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux b11_5 (pow2 18) (pow2 7),
           ← pow2_add 5 7, ← pow2_add 8 7, ← pow2_add 13 7, ← pow2_add 18 7,
-          z_add_assoc 0x23, z_add_assoc 0x23, z_add_assoc 0x23, z_add_assoc 0x23]
+          _root_.FieldLean.Core.uNat_add_assoc 0x23, _root_.FieldLean.Core.uNat_add_assoc 0x23, _root_.FieldLean.Core.uNat_add_assoc 0x23, _root_.FieldLean.Core.uNat_add_assoc 0x23]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · unfold getBits; have h1 : pow2 0 = 1 := rfl; rw [h1, ediv_eq_of_one, hre0]
       exact getBits_low 0x23 _ (pow2 7) (by decide) hp7
@@ -4148,53 +3967,53 @@ theorem rv32i_encode_decode_branch (op : BOp) (rs1 rs2 imm13 : Nat)
     have hre20 : 0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b10_5 * pow2 25 + b12 * pow2 31 =
         (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15) + rs2 * pow2 20 +
         (b10_5 + b12 * pow2 6) * (pow2 20 * pow2 5) := by
-      rw [z_add_mul, z_mul_assoc b12 (pow2 6) (pow2 20 * pow2 5), ← pow2_add 20 5, ← pow2_add 6 25, z_add_assoc]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux b12 (pow2 6) (pow2 20 * pow2 5), ← pow2_add 20 5, ← pow2_add 6 25, _root_.FieldLean.Core.uNat_add_assoc]
     have hre15 : 0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b10_5 * pow2 25 + b12 * pow2 31 =
         (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12) + rs1 * pow2 15 +
         (rs2 + b10_5 * pow2 5 + b12 * pow2 11) * (pow2 15 * pow2 5) := by
-      rw [z_add_mul, z_add_mul, z_mul_assoc b10_5 (pow2 5) (pow2 15 * pow2 5),
-          z_mul_assoc b12 (pow2 11) (pow2 15 * pow2 5), ← pow2_add 15 5, ← pow2_add 5 20, ← pow2_add 11 20,
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15),
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15)]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux b10_5 (pow2 5) (pow2 15 * pow2 5),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux b12 (pow2 11) (pow2 15 * pow2 5), ← pow2_add 15 5, ← pow2_add 5 20, ← pow2_add 11 20,
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15)]
     have hre12 : 0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b10_5 * pow2 25 + b12 * pow2 31 =
         (0x63 + b11 * pow2 7 + b4_1 * pow2 8) + f3 * pow2 12 +
         (rs1 + rs2 * pow2 5 + b10_5 * pow2 10 + b12 * pow2 16) * (pow2 12 * pow2 3) := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_mul_assoc rs2 (pow2 5) (pow2 12 * pow2 3),
-          z_mul_assoc b10_5 (pow2 10) (pow2 12 * pow2 3), z_mul_assoc b12 (pow2 16) (pow2 12 * pow2 3),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 5) (pow2 12 * pow2 3),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux b10_5 (pow2 10) (pow2 12 * pow2 3), _root_.FieldLean.Core.uNat_mul_assoc_aux b12 (pow2 16) (pow2 12 * pow2 3),
           ← pow2_add 12 3, ← pow2_add 5 15, ← pow2_add 10 15, ← pow2_add 16 15,
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12),
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12),
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12)]
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12)]
     have hre8 : 0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b10_5 * pow2 25 + b12 * pow2 31 =
         (0x63 + b11 * pow2 7) + b4_1 * pow2 8 +
         (f3 + rs1 * pow2 3 + rs2 * pow2 8 + b10_5 * pow2 13 + b12 * pow2 19) * (pow2 8 * pow2 4) := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_add_mul, z_mul_assoc rs1 (pow2 3) (pow2 8 * pow2 4),
-          z_mul_assoc rs2 (pow2 8) (pow2 8 * pow2 4), z_mul_assoc b10_5 (pow2 13) (pow2 8 * pow2 4),
-          z_mul_assoc b12 (pow2 19) (pow2 8 * pow2 4), ← pow2_add 8 4, ← pow2_add 3 12,
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 3) (pow2 8 * pow2 4),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 8) (pow2 8 * pow2 4), _root_.FieldLean.Core.uNat_mul_assoc_aux b10_5 (pow2 13) (pow2 8 * pow2 4),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux b12 (pow2 19) (pow2 8 * pow2 4), ← pow2_add 8 4, ← pow2_add 3 12,
           ← pow2_add 8 12, ← pow2_add 13 12, ← pow2_add 19 12,
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8),
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8),
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8),
-          z_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8)]
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7 + b4_1 * pow2 8)]
     have hre7 : 0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b10_5 * pow2 25 + b12 * pow2 31 =
         0x63 + b11 * pow2 7 +
         (b4_1 + f3 * pow2 4 + rs1 * pow2 7 + rs2 * pow2 12 + b10_5 * pow2 17 + b12 * pow2 23) * (pow2 7 * pow2 1) := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_add_mul, z_add_mul,
-          z_mul_assoc f3 (pow2 4) (pow2 7 * pow2 1), z_mul_assoc rs1 (pow2 7) (pow2 7 * pow2 1),
-          z_mul_assoc rs2 (pow2 12) (pow2 7 * pow2 1), z_mul_assoc b10_5 (pow2 17) (pow2 7 * pow2 1),
-          z_mul_assoc b12 (pow2 23) (pow2 7 * pow2 1), ← pow2_add 7 1, ← pow2_add 4 8,
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul,
+          _root_.FieldLean.Core.uNat_mul_assoc_aux f3 (pow2 4) (pow2 7 * pow2 1), _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 7) (pow2 7 * pow2 1),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 12) (pow2 7 * pow2 1), _root_.FieldLean.Core.uNat_mul_assoc_aux b10_5 (pow2 17) (pow2 7 * pow2 1),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux b12 (pow2 23) (pow2 7 * pow2 1), ← pow2_add 7 1, ← pow2_add 4 8,
           ← pow2_add 7 8, ← pow2_add 12 8, ← pow2_add 17 8, ← pow2_add 23 8,
-          z_add_assoc (0x63 + b11 * pow2 7), z_add_assoc (0x63 + b11 * pow2 7),
-          z_add_assoc (0x63 + b11 * pow2 7), z_add_assoc (0x63 + b11 * pow2 7),
-          z_add_assoc (0x63 + b11 * pow2 7)]
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7),
+          _root_.FieldLean.Core.uNat_add_assoc (0x63 + b11 * pow2 7)]
     have hre0 : 0x63 + b11 * pow2 7 + b4_1 * pow2 8 + f3 * pow2 12 + rs1 * pow2 15 + rs2 * pow2 20 + b10_5 * pow2 25 + b12 * pow2 31 =
         0x63 + (b11 + b4_1 * pow2 1 + f3 * pow2 5 + rs1 * pow2 8 + rs2 * pow2 13 + b10_5 * pow2 18 + b12 * pow2 24) * pow2 7 := by
-      rw [z_add_mul, z_add_mul, z_add_mul, z_add_mul, z_add_mul, z_add_mul,
-          z_mul_assoc b4_1 (pow2 1) (pow2 7), z_mul_assoc f3 (pow2 5) (pow2 7),
-          z_mul_assoc rs1 (pow2 8) (pow2 7), z_mul_assoc rs2 (pow2 13) (pow2 7),
-          z_mul_assoc b10_5 (pow2 18) (pow2 7), z_mul_assoc b12 (pow2 24) (pow2 7),
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul,
+          _root_.FieldLean.Core.uNat_mul_assoc_aux b4_1 (pow2 1) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux f3 (pow2 5) (pow2 7),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux rs1 (pow2 8) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux rs2 (pow2 13) (pow2 7),
+          _root_.FieldLean.Core.uNat_mul_assoc_aux b10_5 (pow2 18) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux b12 (pow2 24) (pow2 7),
           ← pow2_add 1 7, ← pow2_add 5 7, ← pow2_add 8 7, ← pow2_add 13 7, ← pow2_add 18 7, ← pow2_add 24 7,
-          z_add_assoc 0x63, z_add_assoc 0x63, z_add_assoc 0x63, z_add_assoc 0x63, z_add_assoc 0x63, z_add_assoc 0x63]
+          _root_.FieldLean.Core.uNat_add_assoc 0x63, _root_.FieldLean.Core.uNat_add_assoc 0x63, _root_.FieldLean.Core.uNat_add_assoc 0x63, _root_.FieldLean.Core.uNat_add_assoc 0x63, _root_.FieldLean.Core.uNat_add_assoc 0x63, _root_.FieldLean.Core.uNat_add_assoc 0x63]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · unfold getBits; have h1 : pow2 0 = 1 := rfl; rw [h1, ediv_eq_of_one, hre0]
       exact getBits_low 0x63 _ (pow2 7) (by decide) hp7
@@ -4265,21 +4084,21 @@ theorem rv32i_encode_decode_jal (rd imm21 : Nat)
   have hlt31 : 0x6F + rd * pow2 7 + b19_12 * pow2 12 + b11 * pow2 20 + b10_1 * pow2 21 < pow2 31 := pack_lt _ b10_1 (pow2 21) (pow2 10) hlt21 hb10_lt
   have hre12 : 0x6F + rd * pow2 7 + b19_12 * pow2 12 + b11 * pow2 20 + b10_1 * pow2 21 + b20 * pow2 31 =
       (0x6F + rd * pow2 7) + b19_12 * pow2 12 + (b11 + b10_1 * pow2 1 + b20 * pow2 11) * (pow2 12 * pow2 8) := by
-    rw [z_add_mul, z_add_mul, z_mul_assoc b10_1 (pow2 1) (pow2 12 * pow2 8),
-        z_mul_assoc b20 (pow2 11) (pow2 12 * pow2 8), ← pow2_add 12 8, ← pow2_add 1 20, ← pow2_add 11 20,
-        z_add_assoc (0x6F + rd * pow2 7 + b19_12 * pow2 12), z_add_assoc (0x6F + rd * pow2 7 + b19_12 * pow2 12)]
+    rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux b10_1 (pow2 1) (pow2 12 * pow2 8),
+        _root_.FieldLean.Core.uNat_mul_assoc_aux b20 (pow2 11) (pow2 12 * pow2 8), ← pow2_add 12 8, ← pow2_add 1 20, ← pow2_add 11 20,
+        _root_.FieldLean.Core.uNat_add_assoc (0x6F + rd * pow2 7 + b19_12 * pow2 12), _root_.FieldLean.Core.uNat_add_assoc (0x6F + rd * pow2 7 + b19_12 * pow2 12)]
   have hre7 : 0x6F + rd * pow2 7 + b19_12 * pow2 12 + b11 * pow2 20 + b10_1 * pow2 21 + b20 * pow2 31 =
       0x6F + rd * pow2 7 + (b19_12 + b11 * pow2 8 + b10_1 * pow2 9 + b20 * pow2 19) * (pow2 7 * pow2 5) := by
-    rw [z_add_mul, z_add_mul, z_add_mul, z_mul_assoc b11 (pow2 8) (pow2 7 * pow2 5),
-        z_mul_assoc b10_1 (pow2 9) (pow2 7 * pow2 5), z_mul_assoc b20 (pow2 19) (pow2 7 * pow2 5),
+    rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux b11 (pow2 8) (pow2 7 * pow2 5),
+        _root_.FieldLean.Core.uNat_mul_assoc_aux b10_1 (pow2 9) (pow2 7 * pow2 5), _root_.FieldLean.Core.uNat_mul_assoc_aux b20 (pow2 19) (pow2 7 * pow2 5),
         ← pow2_add 7 5, ← pow2_add 8 12, ← pow2_add 9 12, ← pow2_add 19 12,
-        z_add_assoc (0x6F + rd * pow2 7), z_add_assoc (0x6F + rd * pow2 7), z_add_assoc (0x6F + rd * pow2 7)]
+        _root_.FieldLean.Core.uNat_add_assoc (0x6F + rd * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x6F + rd * pow2 7), _root_.FieldLean.Core.uNat_add_assoc (0x6F + rd * pow2 7)]
   have hre0 : 0x6F + rd * pow2 7 + b19_12 * pow2 12 + b11 * pow2 20 + b10_1 * pow2 21 + b20 * pow2 31 =
       0x6F + (rd + b19_12 * pow2 5 + b11 * pow2 13 + b10_1 * pow2 14 + b20 * pow2 24) * pow2 7 := by
-    rw [z_add_mul, z_add_mul, z_add_mul, z_add_mul, z_mul_assoc b19_12 (pow2 5) (pow2 7),
-        z_mul_assoc b11 (pow2 13) (pow2 7), z_mul_assoc b10_1 (pow2 14) (pow2 7), z_mul_assoc b20 (pow2 24) (pow2 7),
+    rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux b19_12 (pow2 5) (pow2 7),
+        _root_.FieldLean.Core.uNat_mul_assoc_aux b11 (pow2 13) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux b10_1 (pow2 14) (pow2 7), _root_.FieldLean.Core.uNat_mul_assoc_aux b20 (pow2 24) (pow2 7),
         ← pow2_add 5 7, ← pow2_add 13 7, ← pow2_add 14 7, ← pow2_add 24 7,
-        z_add_assoc 0x6F, z_add_assoc 0x6F, z_add_assoc 0x6F, z_add_assoc 0x6F]
+        _root_.FieldLean.Core.uNat_add_assoc 0x6F, _root_.FieldLean.Core.uNat_add_assoc 0x6F, _root_.FieldLean.Core.uNat_add_assoc 0x6F, _root_.FieldLean.Core.uNat_add_assoc 0x6F]
   have ho : getBits (encodeRv32iWord (.jType rd imm21)) 0 7 = 0x6F := by
     show getBits (0x6F + rd * pow2 7 + b19_12 * pow2 12 + b11 * pow2 20 + b10_1 * pow2 21 + b20 * pow2 31) 0 7 = 0x6F
     unfold getBits; have h1 : pow2 0 = 1 := rfl; rw [h1, ediv_eq_of_one, hre0]
@@ -4295,7 +4114,7 @@ theorem rv32i_encode_decode_jal (rd imm21 : Nat)
   have h11 : getBits (encodeRv32iWord (.jType rd imm21)) 20 1 = b11 := by
     have hre20 : 0x6F + rd * pow2 7 + b19_12 * pow2 12 + b11 * pow2 20 + b10_1 * pow2 21 + b20 * pow2 31 =
         (0x6F + rd * pow2 7 + b19_12 * pow2 12) + b11 * pow2 20 + (b10_1 + b20 * pow2 10) * (pow2 20 * pow2 1) := by
-      rw [z_add_mul, z_mul_assoc b20 (pow2 10) (pow2 20 * pow2 1), ← pow2_add 20 1, ← pow2_add 10 21, z_add_assoc]
+      rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_mul_assoc_aux b20 (pow2 10) (pow2 20 * pow2 1), ← pow2_add 20 1, ← pow2_add 10 21, _root_.FieldLean.Core.uNat_add_assoc]
     show getBits (0x6F + rd * pow2 7 + b19_12 * pow2 12 + b11 * pow2 20 + b10_1 * pow2 21 + b20 * pow2 31) 20 1 = b11
     unfold getBits; rw [hre20]
     exact getBits_middle (0x6F + rd * pow2 7 + b19_12 * pow2 12) b11 _ (pow2 20) (pow2 1) hlt20 hb11_lt hp20 hp1
@@ -4512,19 +4331,19 @@ private theorem emod_add_right_mod (x y m : Nat) (hm : 0 < m) :
   have h1 : x + y = (x + emod y m) + ediv y m * m := by
     calc x + y
         = x + (m * ediv y m + emod y m) := congrArg (x + ·) hy.symm
-      _ = x + (emod y m + ediv y m * m) := by rw [z_add_comm (m * ediv y m), z_mul_comm m]
-      _ = (x + emod y m) + ediv y m * m := (z_add_assoc _ _ _).symm
+      _ = x + (emod y m + ediv y m * m) := by rw [_root_.FieldLean.Core.uNat_add_comm (m * ediv y m), _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m]
+      _ = (x + emod y m) + ediv y m * m := (_root_.FieldLean.Core.uNat_add_assoc _ _ _).symm
   rw [h1]
   have hr : emod (x + emod y m) m < m := emod_lt _ m hm
   have h2 : (x + emod y m) + ediv y m * m = m * (ediv (x + emod y m) m + ediv y m) + emod (x + emod y m) m := by
-    rw [z_mul_add, z_mul_comm m (ediv (x + emod y m) m), z_mul_comm m (ediv y m)]
+    rw [_root_.FieldLean.Core.uNat_mul_add, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m (ediv (x + emod y m) m), _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m (ediv y m)]
     calc (x + emod y m) + ediv y m * m
         = (m * ediv (x + emod y m) m + emod (x + emod y m) m) + ediv y m * m :=
             congrArg (· + ediv y m * m) (ediv_mod_spec (x + emod y m) m hm).symm
       _ = ediv (x + emod y m) m * m + emod (x + emod y m) m + ediv y m * m := by
-            rw [z_mul_comm m (ediv (x + emod y m) m)]
+            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m (ediv (x + emod y m) m)]
       _ = ediv (x + emod y m) m * m + ediv y m * m + emod (x + emod y m) m := by
-            rw [z_add_assoc, z_add_comm (emod (x + emod y m) m), ← z_add_assoc]
+            rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm (emod (x + emod y m) m), ← _root_.FieldLean.Core.uNat_add_assoc]
   rw [h2, emod_add_mul m _ _ hm hr]
 
 /-- Bottom-up 32-bit add/subtract cancellation: `(a + b) - b ≡ a (mod 2^32)` (0 axioms). -/
@@ -4535,7 +4354,7 @@ theorem rv32i_sub_add_cancel32 (a b : Nat) :
   rw [emod_eq_of_lt (emod (a + b) POW2_32) POW2_32 (emod_lt (a + b) POW2_32 hp)]
   have hstep1 : emod (emod (a + b) POW2_32 + (POW2_32 - emod b POW2_32)) POW2_32 =
                 emod ((a + b) + (POW2_32 - emod b POW2_32)) POW2_32 := by
-    rw [z_add_comm (emod (a + b) POW2_32), emod_add_right_mod _ (a + b) POW2_32 hp, z_add_comm]
+    rw [_root_.FieldLean.Core.uNat_add_comm (emod (a + b) POW2_32), emod_add_right_mod _ (a + b) POW2_32 hp, _root_.FieldLean.Core.uNat_add_comm]
   rw [hstep1]
   have hble : emod b POW2_32 ≤ POW2_32 := Nat.le_of_lt (emod_lt b POW2_32 hp)
   have hbr : POW2_32 * ediv b POW2_32 + emod b POW2_32 = b := ediv_mod_spec b POW2_32 hp
@@ -4544,12 +4363,12 @@ theorem rv32i_sub_add_cancel32 (a b : Nat) :
         = (a + (POW2_32 * ediv b POW2_32 + emod b POW2_32)) + (POW2_32 - emod b POW2_32) := by
             rw [hbr]
       _ = (a + ediv b POW2_32 * POW2_32) + (emod b POW2_32 + (POW2_32 - emod b POW2_32)) := by
-            rw [z_mul_comm POW2_32 (ediv b POW2_32), ← z_add_assoc a, z_add_assoc]
+            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux POW2_32 (ediv b POW2_32), ← _root_.FieldLean.Core.uNat_add_assoc a, _root_.FieldLean.Core.uNat_add_assoc]
       _ = (a + ediv b POW2_32 * POW2_32) + POW2_32 := by
-            rw [z_add_comm (emod b POW2_32), z_sub_add_cancel hble]
+            rw [_root_.FieldLean.Core.uNat_add_comm (emod b POW2_32), _root_.AxiomaticCircuits.nat_sub_add_cancel hble]
       _ = a + (ediv b POW2_32 * POW2_32 + 1 * POW2_32) := by
-            rw [z_add_assoc, Nat.one_mul]
-      _ = a + (ediv b POW2_32 + 1) * POW2_32 := by rw [← z_add_mul]
+            rw [_root_.FieldLean.Core.uNat_add_assoc, Nat.one_mul]
+      _ = a + (ediv b POW2_32 + 1) * POW2_32 := by rw [← _root_.FieldLean.Core.uNat_add_mul]
   rw [hsum]
   have hfinal : a + (ediv b POW2_32 + 1) * POW2_32 =
                 POW2_32 * (ediv a POW2_32 + (ediv b POW2_32 + 1)) + emod a POW2_32 := by
@@ -4557,9 +4376,9 @@ theorem rv32i_sub_add_cancel32 (a b : Nat) :
         = (POW2_32 * ediv a POW2_32 + emod a POW2_32) + (ediv b POW2_32 + 1) * POW2_32 :=
             congrArg (· + (ediv b POW2_32 + 1) * POW2_32) (ediv_mod_spec a POW2_32 hp).symm
       _ = POW2_32 * ediv a POW2_32 + (ediv b POW2_32 + 1) * POW2_32 + emod a POW2_32 := by
-            rw [z_add_assoc, z_add_comm (emod a POW2_32), ← z_add_assoc]
+            rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm (emod a POW2_32), ← _root_.FieldLean.Core.uNat_add_assoc]
       _ = POW2_32 * (ediv a POW2_32 + (ediv b POW2_32 + 1)) + emod a POW2_32 := by
-            rw [z_mul_add, z_mul_comm POW2_32 (ediv b POW2_32 + 1)]
+            rw [_root_.FieldLean.Core.uNat_mul_add, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux POW2_32 (ediv b POW2_32 + 1)]
   rw [hfinal, emod_add_mul POW2_32 _ _ hp (emod_lt a POW2_32 hp)]
 
 private theorem bitOpN_xor_self_zero : ∀ k x : Nat, bitOpN bitXorStep k x x = 0
@@ -4621,7 +4440,7 @@ theorem rv32i_sra_preserves_sign_bit (a shamt : Nat) :
   unfold sra32
   rw [sraIter_preserves_sign, isNeg32_wrap32]
 
-private theorem wrap32_idem_mem (x : Nat) : wrap32 (wrap32 x) = wrap32 x :=
+theorem _root_.AxiomaticCircuits.VerifiedFoundry.wrap32_idem (x : Nat) : wrap32 (wrap32 x) = wrap32 x :=
   emod_eq_of_lt (wrap32 x) POW2_32 (emod_lt x POW2_32 (by decide))
 
 private theorem wrap32_add_small_ne (x d : Nat) (hd0 : 0 < d) (hd : d < POW2_32) :
@@ -4649,7 +4468,7 @@ private theorem wrap32_add_small_ne (x d : Nat) (hd0 : 0 < d) (hd : d < POW2_32)
     have hlt : q1 + 1 ≤ q2 := Nat.lt_of_not_le hnotle
     have hmul : POW2_32 * (q1 + 1) + r ≤ POW2_32 * q2 + r :=
       Nat.add_le_add_right (Nat.mul_le_mul_left POW2_32 hlt) r
-    rw [z_mul_add, Nat.mul_one, Nat.add_assoc (POW2_32 * q1) POW2_32 r,
+    rw [_root_.FieldLean.Core.uNat_mul_add, Nat.mul_one, Nat.add_assoc (POW2_32 * q1) POW2_32 r,
         Nat.add_comm POW2_32 r, ← Nat.add_assoc (POW2_32 * q1) r POW2_32,
         hx', hxd'] at hmul
     have hlt2 : x + d < x + POW2_32 := by
@@ -4662,14 +4481,14 @@ private theorem wrap32_add_small_ne (x d : Nat) (hd0 : 0 < d) (hd : d < POW2_32)
 theorem mem_half_write_read_exact (mem : Nat → Nat) (addr v : Nat) (hv : v < 65536) :
     readMemHalf (writeMemHalf mem addr v) addr = v := by
   unfold readMemHalf readMemByte writeMemHalf writeMemByte
-  repeat rw [wrap32_idem_mem]
+  repeat rw [_root_.AxiomaticCircuits.VerifiedFoundry.wrap32_idem]
   have h01 : wrap32 addr ≠ wrap32 (addr + 1) := wrap32_add_small_ne addr 1 (by decide) (by decide)
-  rw [z_nat_ne_beq_false h01, z_nat_eq_beq_refl (wrap32 addr), z_nat_eq_beq_refl (wrap32 (addr + 1))]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false h01, z_nat_eq_beq_refl (wrap32 addr), z_nat_eq_beq_refl (wrap32 (addr + 1))]
   rw [if_neg Bool.false_ne_true, if_pos rfl, if_pos rfl]
   rw [emod_eq_of_lt (emod v 256) 256 (emod_lt v 256 (by decide))]
   have hq : ediv v 256 < 256 := ediv_lt_of_lt_mul v 256 256 (by decide) hv
   rw [emod_eq_of_lt (ediv v 256) 256 hq, emod_eq_of_lt (ediv v 256) 256 hq]
-  rw [z_add_comm, z_mul_comm (ediv v 256) 256]
+  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv v 256) 256]
   exact ediv_mod_spec v 256 (by decide)
 
 /-- **Signed Byte Store-to-Load (`sb`/`lb`) Round-Trip Theorem** (0 axioms). -/
@@ -4687,7 +4506,7 @@ theorem stepArchRv32i_x0_zero (s : Rv32iState) (inst : Rv32iFullInst)
     | true => exact hx0
     | false =>
       dsimp
-      have h0 : (0 == r) = false := z_nat_ne_beq_false (fun heq => by rw [← heq] at h; cases h)
+      have h0 : (0 == r) = false := _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false (fun heq => by rw [← heq] at h; cases h)
       rw [h0]; exact hx0
   cases inst with
   | uType op rd _ => cases op <;> exact hw rd _
@@ -4705,7 +4524,7 @@ theorem rv32i_store_to_load_word_consistent (mem : Nat → Nat) (addr v : Nat)
     (hv : v < POW2_32) :
     readMemWord (writeMemWord mem addr v) addr = v := by
   unfold readMemWord readMemByte writeMemWord writeMemByte
-  repeat rw [wrap32_idem_mem]
+  repeat rw [_root_.AxiomaticCircuits.VerifiedFoundry.wrap32_idem]
   have h01 : wrap32 addr ≠ wrap32 (addr + 1) := wrap32_add_small_ne addr 1 (by decide) (by decide)
   have h02 : wrap32 addr ≠ wrap32 (addr + 2) := wrap32_add_small_ne addr 2 (by decide) (by decide)
   have h03 : wrap32 addr ≠ wrap32 (addr + 3) := wrap32_add_small_ne addr 3 (by decide) (by decide)
@@ -4718,9 +4537,9 @@ theorem rv32i_store_to_load_word_consistent (mem : Nat → Nat) (addr v : Nat)
   have h23 : wrap32 (addr + 2) ≠ wrap32 (addr + 3) := by
     have : addr + 3 = (addr + 2) + 1 := rfl
     rw [this]; exact wrap32_add_small_ne (addr + 2) 1 (by decide) (by decide)
-  rw [z_nat_ne_beq_false h03, z_nat_ne_beq_false h02, z_nat_ne_beq_false h01, z_nat_eq_beq_refl (wrap32 addr)]
-  rw [z_nat_ne_beq_false h13, z_nat_ne_beq_false h12, z_nat_eq_beq_refl (wrap32 (addr + 1))]
-  rw [z_nat_ne_beq_false h23, z_nat_eq_beq_refl (wrap32 (addr + 2)), z_nat_eq_beq_refl (wrap32 (addr + 3))]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false h03, _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false h02, _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false h01, z_nat_eq_beq_refl (wrap32 addr)]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false h13, _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false h12, z_nat_eq_beq_refl (wrap32 (addr + 1))]
+  rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false h23, z_nat_eq_beq_refl (wrap32 (addr + 2)), z_nat_eq_beq_refl (wrap32 (addr + 3))]
   dsimp
   have hmod256 : ∀ x : Nat, emod (emod x 256) 256 = emod x 256 := fun x => emod_eq_of_lt _ 256 (emod_lt x 256 (by decide))
   rw [hmod256 v, hmod256 (ediv v 256), hmod256 (ediv v 65536), hmod256 (ediv v 16777216)]
@@ -4733,25 +4552,25 @@ theorem rv32i_store_to_load_word_consistent (mem : Nat → Nat) (addr v : Nat)
   have h4 : emod (ediv v 65536) 256 * 65536 + ediv v 16777216 * 16777216 = ediv v 65536 * 65536 := by
     calc emod (ediv v 65536) 256 * 65536 + ediv v 16777216 * 16777216
         = emod (ediv v 65536) 256 * 65536 + (256 * ediv (ediv v 65536) 256) * 65536 := by
-            rw [hd3, z_mul_comm (ediv (ediv v 65536) 256) 16777216]; congr 1
-            rw [z_mul_comm (256 * _) 65536, ← z_mul_assoc]
+            rw [hd3, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv (ediv v 65536) 256) 16777216]; congr 1
+            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (256 * _) 65536, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
       _ = (256 * ediv (ediv v 65536) 256 + emod (ediv v 65536) 256) * 65536 := by
-            rw [z_add_comm, ← z_add_mul]
+            rw [_root_.FieldLean.Core.uNat_add_comm, ← _root_.FieldLean.Core.uNat_add_mul]
       _ = ediv v 65536 * 65536 := congrArg (· * 65536) h3
   have h5 : emod (ediv v 256) 256 * 256 + ediv v 65536 * 65536 = ediv v 256 * 256 := by
     calc emod (ediv v 256) 256 * 256 + ediv v 65536 * 65536
         = emod (ediv v 256) 256 * 256 + (256 * ediv (ediv v 256) 256) * 256 := by
-            rw [hd2, z_mul_comm (ediv (ediv v 256) 256) 65536]; congr 1
-            rw [z_mul_comm (256 * _) 256, ← z_mul_assoc]
+            rw [hd2, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv (ediv v 256) 256) 65536]; congr 1
+            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (256 * _) 256, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
       _ = (256 * ediv (ediv v 256) 256 + emod (ediv v 256) 256) * 256 := by
-            rw [z_add_comm, ← z_add_mul]
+            rw [_root_.FieldLean.Core.uNat_add_comm, ← _root_.FieldLean.Core.uNat_add_mul]
       _ = ediv v 256 * 256 := congrArg (· * 256) h2
   calc emod v 256 + emod (ediv v 256) 256 * 256 + emod (ediv v 65536) 256 * 65536 + ediv v 16777216 * 16777216
       = emod v 256 + (emod (ediv v 256) 256 * 256 + (emod (ediv v 65536) 256 * 65536 + ediv v 16777216 * 16777216)) := by
-          rw [z_add_assoc, z_add_assoc]
+          rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_assoc]
     _ = emod v 256 + (emod (ediv v 256) 256 * 256 + ediv v 65536 * 65536) := by rw [h4]
     _ = emod v 256 + ediv v 256 * 256 := by rw [h5]
-    _ = 256 * ediv v 256 + emod v 256 := by rw [z_add_comm, z_mul_comm]
+    _ = 256 * ediv v 256 + emod v 256 := by rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux]
     _ = v := h1
 
 structure PipeState where
@@ -4935,7 +4754,7 @@ private theorem resolveForwardedOperand_exMem_overrides_memWb_matches_writeRegFn
     resolveForwardedOperand regs { rd := some rd1, val := v1 } { rd := some rd1, val := staleVal } rs =
     if rs == 0 then 0 else writeRegFn regs rd1 v1 rs := by
   unfold resolveForwardedOperand selectForwardSrc writeRegFn
-  have hrd_beq : (rd1 == 0) = false := z_nat_ne_beq_false hrd1
+  have hrd_beq : (rd1 == 0) = false := _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hrd1
   rw [hrd_beq]
   cases hrs0 : (rs == 0) with
   | true => rfl
@@ -4957,7 +4776,7 @@ private theorem resolveForwardedOperand_exMem_overrides_memWb_matches_writeRegFn
         cases hmatch
       have hs : ((some rd1 : Option Nat) == some rs) = false := by
         show (rd1 == rs) = false
-        exact z_nat_ne_beq_false hne
+        exact _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hne
       rw [hs, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true,
           if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
       dsimp only
@@ -5009,7 +4828,7 @@ private theorem resolveForwardedOperand_dual_matches_sequential
           have hne1 : rd1 ≠ rs := fun heq => by
             rw [← heq, z_nat_eq_beq_refl rd1] at hmatch1; cases hmatch1
           have hs1 : ((some rd1 : Option Nat) == some rs) = false := by
-            show (rd1 == rs) = false; exact z_nat_ne_beq_false hne1
+            show (rd1 == rs) = false; exact _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hne1
           rw [hs1, if_neg Bool.false_ne_true]; dsimp only
           rw [if_neg Bool.false_ne_true, hmatch1, if_neg Bool.false_ne_true]
     | false =>
@@ -5033,7 +4852,7 @@ private theorem resolveForwardedOperand_dual_matches_sequential
           have hne2 : rd2 ≠ rs := fun heq => by
             rw [← heq, z_nat_eq_beq_refl rd2] at hmatch2; cases hmatch2
           have hs2 : ((some rd2 : Option Nat) == some rs) = false := by
-            show (rd2 == rs) = false; exact z_nat_ne_beq_false hne2
+            show (rd2 == rs) = false; exact _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hne2
           rw [hs2, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]; dsimp only
           rw [if_neg Bool.false_ne_true, hmatch2, if_neg Bool.false_ne_true]
       | false =>
@@ -5052,7 +4871,7 @@ private theorem resolveForwardedOperand_dual_matches_sequential
           have hne2 : rd2 ≠ rs := fun heq => by
             rw [← heq, z_nat_eq_beq_refl rd2] at hmatch2; cases hmatch2
           have hs2 : ((some rd2 : Option Nat) == some rs) = false := by
-            show (rd2 == rs) = false; exact z_nat_ne_beq_false hne2
+            show (rd2 == rs) = false; exact _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hne2
           rw [hs2, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true]
           cases hmatch1 : (rs == rd1) with
           | true =>
@@ -5065,7 +4884,7 @@ private theorem resolveForwardedOperand_dual_matches_sequential
             have hne1 : rd1 ≠ rs := fun heq => by
               rw [← heq, z_nat_eq_beq_refl rd1] at hmatch1; cases hmatch1
             have hs1 : ((some rd1 : Option Nat) == some rs) = false := by
-              show (rd1 == rs) = false; exact z_nat_ne_beq_false hne1
+              show (rd1 == rs) = false; exact _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hne1
             rw [hs1, if_neg Bool.false_ne_true]; dsimp only
             rw [if_neg Bool.false_ne_true, hmatch1, if_neg Bool.false_ne_true]
 
@@ -5150,10 +4969,6 @@ theorem rv32i_dual_hazard_exmem_and_memwb_priority_forwarding_matches_sequential
   rw [halu]
   rfl
 
-/-- Idempotence of 32-bit modular wraparound `wrap32 (wrap32 x) = wrap32 x` (0 axioms). -/
-theorem wrap32_idem (x : Nat) : wrap32 (wrap32 x) = wrap32 x := by
-  unfold wrap32
-  exact emod_eq_of_lt (emod x POW2_32) POW2_32 (emod_lt x POW2_32 (by decide))
 
 /-- **`LUI` / `AUIPC` 32-Bit Modular Overflow Safety Theorem** (0 axioms):
     Executing `.uType .lui` or `.uType .auipc` explicitly wraps `imm20 * 2^12` and
@@ -5184,7 +4999,7 @@ theorem rv32i_auipc_lui_wrap32_overflow_safe
           rw [if_neg Bool.false_ne_true]
           exact hbounds r)
   · intro hrd_ne
-    have hrd_f : (rd == 0) = false := z_nat_ne_beq_false hrd_ne
+    have hrd_f : (rd == 0) = false := _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hrd_ne
     have hrd_r : (rd == rd) = true := z_nat_eq_beq_refl rd
     constructor
     · unfold stepArchRv32i writeRegFn
@@ -5363,7 +5178,7 @@ private theorem resolveForwardedOperand_writeRegFn_memWb
               rw [z_nat_eq_beq_refl] at hm
               cases hm
             | isFalse heq =>
-              exact z_nat_ne_beq_false heq
+              exact _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false heq
           rw [hrr, if_neg Bool.false_ne_true]
 
 /-- **Unified 5-Stage Data-Forwarding Pipeline Cycle-Step Equivalence Theorem** (0 axioms):
@@ -5417,7 +5232,7 @@ theorem stepForwardPipe_alu_chain_matches_arch
       rw [if_neg Bool.false_ne_true]
       dsimp only
       have hrd_ne : rd ≠ 0 := fun h0 => by rw [h0] at hrd; cases hrd
-      rw [z_nat_ne_beq_false hrd_ne, if_neg Bool.false_ne_true]
+      rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hrd_ne, if_neg Bool.false_ne_true]
   have halu :
       stepAluWithForward (commitWbStage s0 (some (pc1, i1)) p0.memWbFwd).regs
         p0.exMemFwd p0.memWbFwd op3 rs1_3 rs2_3 =
@@ -5540,7 +5355,7 @@ theorem stepForwardPipe_load_use_hazard_matches_arch
     p3.exMemFwd.val = evalROp op (readReg s1 rd) (readReg s1 rs2) ∧
     p5.arch.regs = s2.regs := by
   intro i1 i2 s1 s2 p0 p1 p2 p3 p4 p5
-  have hrd_f : (rd == 0) = false := z_nat_ne_beq_false hrd_ne
+  have hrd_f : (rd == 0) = false := _root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hrd_ne
   have hrd_r : (rd == rd) = true := z_nat_eq_beq_refl rd
   have hhaz : isLoadUseHazard (some (pc1, i1)) (some (pc2, i2)) = true := by
     unfold isLoadUseHazard instIsLoad instDestReg instReadsReg
@@ -5645,7 +5460,7 @@ theorem stepForwardPipe_load_use_hazard_matches_arch
           rw [if_neg Bool.false_ne_true]
           dsimp only
           have hd_ne : rdDst ≠ 0 := fun h0 => by rw [h0] at hd0; cases hd0
-          rw [z_nat_ne_beq_false hd_ne, if_neg Bool.false_ne_true]
+          rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_642_z_nat_ne_beq_false hd_ne, if_neg Bool.false_ne_true]
       have hs2_regs : s2.regs = writeRegFn st1.regs rdDst (evalROp op (readReg st1 rd) (readReg st1 rs2)) := by
         show (stepArchAtPc s1 pc2 i2).regs = _
         rw [hst1]
@@ -5787,23 +5602,17 @@ theorem encodeGdsTimestamp12_length (ts : GdsTimestamp12) :
   unfold encodeGdsTimestamp12 encodeU16Pair
   rfl
 
-private theorem za_t4_nil_append {α : Type} (xs : List α) : [] ++ xs = xs := rfl
 
 private theorem za_t4_cons_append {α : Type} (a : α) (xs ys : List α) :
     (a :: xs) ++ ys = a :: (xs ++ ys) := rfl
 
-private theorem za_t4_length_append {α : Type} : ∀ (xs ys : List α), (xs ++ ys).length = xs.length + ys.length
-  | [], ys => by change ys.length = 0 + ys.length; rw [Nat.zero_add]
-  | _ :: xs, ys => by
-    change (xs ++ ys).length + 1 = (xs.length + 1) + ys.length
-    rw [za_t4_length_append xs ys, Nat.succ_add]
 
 theorem decodeGdsTimestamp12_encode (ts : GdsTimestamp12) (rest : List UInt8) :
     decodeGdsTimestamp12 (encodeGdsTimestamp12 ts ++ rest) = some (ts, rest) := by
   unfold encodeGdsTimestamp12 encodeU16Pair decodeGdsTimestamp12
-  repeat rw [z_list_append_assoc]
+  repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
   repeat rw [za_t4_cons_append]
-  repeat rw [za_t4_nil_append]
+  repeat rw [z_list_nil_append]
   dsimp only
   rw [decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16,
       decodeBE16_encodeBE16, decodeBE16_encodeBE16, decodeBE16_encodeBE16,
@@ -5824,9 +5633,6 @@ def decodeGdsBgnRec (recType dataType : UInt8) :
     else none
   | _ => none
 
-private theorem za_t4_beq_refl : ∀ n : Nat, Nat.beq n n = true
-  | 0 => rfl
-  | n + 1 => za_t4_beq_refl n
 
 theorem decodeGdsBgnRec_encode (recType dataType : UInt8) (ts : GdsTimestamp12) (rest : List UInt8) :
     decodeGdsBgnRec recType dataType (encodeGdsBgnRec recType dataType ts ++ rest) = some (ts, rest) := by
@@ -5835,8 +5641,8 @@ theorem decodeGdsBgnRec_encode (recType dataType : UInt8) (ts : GdsTimestamp12) 
   dsimp only
   have hb0 : Nat.beq (mkU8 0x00).toNat 0x00 = true := rfl
   have hb1 : Nat.beq (mkU8 0x1C).toNat 0x1C = true := rfl
-  have hrt : Nat.beq recType.toNat recType.toNat = true := za_t4_beq_refl recType.toNat
-  have hdt : Nat.beq dataType.toNat dataType.toNat = true := za_t4_beq_refl dataType.toNat
+  have hrt : Nat.beq recType.toNat recType.toNat = true := _root_.AxiomaticCircuits.shared_nat_beq_refl recType.toNat
+  have hdt : Nat.beq dataType.toNat dataType.toNat = true := _root_.AxiomaticCircuits.shared_nat_beq_refl dataType.toNat
   rw [hb0, hb1, hrt, hdt]
   exact decodeGdsTimestamp12_encode ts rest
 
@@ -5890,7 +5696,7 @@ private theorem splitEndel_append (xs : List UInt8) :
   | nil => rfl
   | cons a rest ih =>
     have hlen : 4 ≤ (rest ++ [mkU8 0x00, mkU8 0x04, mkU8 0x11, mkU8 0x00]).length := by
-      rw [za_t4_length_append]
+      rw [_root_.AxiomaticCircuits.VerifiedFoundry.shared_229_z_list_length_append]
       exact Nat.le_add_left 4 rest.length
     rw [za_t4_cons_append, splitEndel_cons_of_len_ge_4 a _ hlen, ih]
     rfl
@@ -5926,9 +5732,9 @@ theorem gdsii_general_polygon_stream_roundtrip (poly : GdsPolygon) (bs : List UI
     cases hcomp
     have hdec : decodeGdsXyRecord xyBytes = some poly.pts :=
       (decodeGdsXyRecord_encodeGdsXyRecord poly.pts xyBytes hxy).1
-    repeat rw [z_list_append_assoc]
+    repeat rw [_root_.AxiomaticCircuits.shared_809_list_append_assoc]
     repeat rw [za_t4_cons_append]
-    repeat rw [za_t4_nil_append]
+    repeat rw [z_list_nil_append]
     unfold parseGdsiiPolygonStream
     dsimp only
     rw [splitEndel_append xyBytes]
@@ -6016,11 +5822,6 @@ theorem decodeRv32iSysWord_encode_ecall :
 theorem decodeRv32iSysWord_encode_ebreak :
     decodeRv32iSysWord (encodeRv32iSysWord .ebreak) = some .ebreak := by decide
 
-private theorem za_t4_mul_assoc : ∀ a b c : Nat, (a * b) * c = a * (b * c)
-  | _, _, 0 => rfl
-  | a, b, c + 1 => by
-    change (a * b) * c + a * b = a * (b * c + b)
-    rw [za_t4_mul_assoc a b c, Nat.mul_add]
 
 private theorem za_t4_fence_decomp (fm pred succ : Nat) :
     0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 =
@@ -6030,11 +5831,11 @@ private theorem za_t4_fence_decomp (fm pred succ : Nat) :
   have h28 : pow2 28 = 128 * pow2 21 := by decide
   rw [h20, h24, h28, Nat.mul_add, Nat.mul_add]
   have hs : succ * (128 * pow2 13) = 128 * (succ * pow2 13) := by
-    rw [← za_t4_mul_assoc, Nat.mul_comm succ 128, za_t4_mul_assoc]
+    rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm succ 128, _root_.FieldLean.Core.uNat_mul_assoc_aux]
   have hp : pred * (128 * pow2 17) = 128 * (pred * pow2 17) := by
-    rw [← za_t4_mul_assoc, Nat.mul_comm pred 128, za_t4_mul_assoc]
+    rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm pred 128, _root_.FieldLean.Core.uNat_mul_assoc_aux]
   have hf : fm * (128 * pow2 21) = 128 * (fm * pow2 21) := by
-    rw [← za_t4_mul_assoc, Nat.mul_comm fm 128, za_t4_mul_assoc]
+    rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux, Nat.mul_comm fm 128, _root_.FieldLean.Core.uNat_mul_assoc_aux]
   rw [hs, hp, hf, Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (128 * (succ * pow2 13))]
 
 theorem decodeRv32iSysWord_encode_fence (fm pred succ : Nat)
@@ -6091,8 +5892,8 @@ theorem decodeRv32iSysWord_encode_fence (fm pred succ : Nat)
       have c24 : pow2 24 = pow2 9 * (pow2 12 * pow2 3) := by decide
       have c28 : pow2 28 = pow2 13 * (pow2 12 * pow2 3) := by decide
       rw [Nat.zero_mul, Nat.add_zero, c20, c24, c28,
-          z_add_mul, z_add_mul,
-          ← za_t4_mul_assoc succ, ← za_t4_mul_assoc pred, ← za_t4_mul_assoc fm,
+          _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul,
+          ← _root_.FieldLean.Core.uNat_mul_assoc_aux succ, ← _root_.FieldLean.Core.uNat_mul_assoc_aux pred, ← _root_.FieldLean.Core.uNat_mul_assoc_aux fm,
           Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (succ * pow2 5 * (pow2 12 * pow2 3))]
     rw [hsplit]
     exact getBits_middle 0x0F 0 _ (pow2 12) (pow2 3) (by decide) (by decide) (by decide) (by decide)
@@ -6105,8 +5906,8 @@ theorem decodeRv32iSysWord_encode_fence (fm pred succ : Nat)
       have c24 : pow2 24 = pow2 12 * (pow2 7 * pow2 5) := by decide
       have c28 : pow2 28 = pow2 16 * (pow2 7 * pow2 5) := by decide
       rw [Nat.zero_mul, Nat.add_zero, c20, c24, c28,
-          z_add_mul, z_add_mul,
-          ← za_t4_mul_assoc succ, ← za_t4_mul_assoc pred, ← za_t4_mul_assoc fm,
+          _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul,
+          ← _root_.FieldLean.Core.uNat_mul_assoc_aux succ, ← _root_.FieldLean.Core.uNat_mul_assoc_aux pred, ← _root_.FieldLean.Core.uNat_mul_assoc_aux fm,
           Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (succ * pow2 8 * (pow2 7 * pow2 5))]
     rw [hsplit]
     exact getBits_middle 0x0F 0 _ (pow2 7) (pow2 5) (by decide) (by decide) (by decide) (by decide)
@@ -6119,8 +5920,8 @@ theorem decodeRv32iSysWord_encode_fence (fm pred succ : Nat)
       have c24 : pow2 24 = pow2 4 * (pow2 15 * pow2 5) := by decide
       have c28 : pow2 28 = pow2 8 * (pow2 15 * pow2 5) := by decide
       rw [Nat.zero_mul, Nat.add_zero, c20, c24, c28,
-          z_add_mul, z_add_mul,
-          ← za_t4_mul_assoc pred, ← za_t4_mul_assoc fm,
+          _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul,
+          ← _root_.FieldLean.Core.uNat_mul_assoc_aux pred, ← _root_.FieldLean.Core.uNat_mul_assoc_aux fm,
           Nat.add_assoc, Nat.add_assoc, ← Nat.add_assoc (succ * (pow2 15 * pow2 5))]
     rw [hsplit]
     exact getBits_middle 0x0F 0 _ (pow2 15) (pow2 5) (by decide) (by decide) (by decide) (by decide)
@@ -6131,7 +5932,7 @@ theorem decodeRv32iSysWord_encode_fence (fm pred succ : Nat)
       change 0x0F + succ * pow2 20 + pred * pow2 24 + fm * pow2 28 = _
       have c24 : pow2 24 = pow2 20 * pow2 4 := by decide
       have c28 : pow2 28 = pow2 4 * (pow2 20 * pow2 4) := by decide
-      rw [c24, c28, z_add_mul, ← za_t4_mul_assoc fm, Nat.add_assoc]
+      rw [c24, c28, _root_.FieldLean.Core.uNat_add_mul, ← _root_.FieldLean.Core.uNat_mul_assoc_aux fm, Nat.add_assoc]
     rw [hsplit]
     exact getBits_middle 0x0F succ _ (pow2 20) (pow2 4) (by decide) hs (by decide) (by decide)
   have hlo24 : 0x0F + succ * pow2 20 < pow2 24 := by
@@ -6334,4 +6135,14 @@ theorem runForwardPipeDrain_matches_stepArchList
 end Track4HardwareSerialization
 
 end VerifiedFoundry
+
+/-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
+section SharedKernelDedup
+
+theorem shared_736_biomed_wrap32_eq_of_lt {x : Nat} (hx : x < VerifiedFoundry.POW2_32) :
+    VerifiedFoundry.wrap32 x = x :=
+  VerifiedFoundry.emod_eq_of_lt x VerifiedFoundry.POW2_32 hx
+
+end SharedKernelDedup
+
 end AxiomaticCircuits

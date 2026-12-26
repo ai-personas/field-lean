@@ -72,15 +72,7 @@ def spec_1m_param_analog_ai_accelerator : FormalHardwareSpec where
   domain := DomainTarget.analogAi analog_ai_1m_target
   bom_budget_cents := 8400
 
-private theorem nat_sub_self_zero (n : Nat) : n - n = 0 :=
-  Nat.sub_self n
 
-private theorem nat_add_sub_cancel (a b : Nat) : (a + b) - b = a := by
-  induction b with
-  | zero => rfl
-  | succ k ih =>
-    rw [Nat.add_succ, Nat.succ_sub_succ]
-    exact ih
 
 /-- Zero-axiom constructive consistency & signal-integrity certificate for
     `spec_1m_param_analog_ai_accelerator`. -/
@@ -105,9 +97,9 @@ theorem spec_1m_param_analog_ai_consistency_certificate :
    rfl,
    Nat.le_of_ble_eq_true rfl,
    ⟨rfl, rfl, rfl⟩,
-   fun g_target g_wire_loss => nat_add_sub_cancel g_target g_wire_loss,
+   fun g_target g_wire_loss => _root_.AxiomaticCircuits.nat_add_sub_cancel g_target g_wire_loss,
    fun v_vgnd g_surf => by
-     rw [nat_sub_self_zero v_vgnd, Nat.zero_mul],
+     rw [_root_.AxiomaticCircuits.shared_942_nat_sub_self_zero v_vgnd, Nat.zero_mul],
    ⟨Nat.le_of_ble_eq_true rfl, Nat.le_of_ble_eq_true rfl⟩,
    Nat.le_of_ble_eq_true rfl,
    Nat.le_of_ble_eq_true rfl⟩
@@ -277,19 +269,6 @@ theorem analog_ai_kirchhoff_mvm_bilinear_and_diff_weight
         sub_add_sub_comm (analogAiRowSum gPos w c) (analogAiRowSum gNeg w c)
           (gPos c * w c) (gNeg c * w c)]
 
-private theorem ai_inv_inv {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
-    inv (inv a) = a := by
-  have hinv_ne : inv a ≠ 0 := by
-    intro h0
-    have h1 : a * inv a = 1 := mul_inv_cancel ha
-    rw [h0, mul_zero] at h1
-    exact ne_of_gt OrderedField.zero_lt_one h1.symm
-  calc inv (inv a)
-    _ = inv (inv a) * 1 := (mul_one _).symm
-    _ = inv (inv a) * (inv a * a) := by rw [inv_mul_cancel ha]
-    _ = (inv (inv a) * inv a) * a := (mul_assoc _ _ _).symm
-    _ = 1 * a := by rw [inv_mul_cancel hinv_ne]
-    _ = a := one_mul a
 
 /-- **Parametric Wire IR-Drop Conductance Pre-Warping Exactness**:
     For any `[OrderedField F]` and any `G_target, R_wire` with `0 < 1 - R_wire * G_target`,
@@ -316,34 +295,11 @@ theorem analog_ai_wire_irdrop_prewarp_parametric_exact
   calc G_prog / (1 + R_wire * G_prog)
     _ = (G_target * inv d) * inv (inv d) := by
         rw [div_eq_mul_inv G_prog (1 + R_wire * G_prog), hden, hGp, div_eq_mul_inv G_target d]
-    _ = (G_target * inv d) * d := by rw [ai_inv_inv hd_ne]
+    _ = (G_target * inv d) * d := by rw [_root_.AxiomaticCircuits.shared_855_p183e2_inv_inv hd_ne]
     _ = G_target * (inv d * d) := mul_assoc G_target (inv d) d
     _ = G_target * 1 := by rw [inv_mul_cancel hd_ne]
     _ = G_target := mul_one G_target
 
-private theorem ai_mul_le_mul_of_nonneg_left
-    {F : Type u} [OrderedField F]
-    {a b c : F} (hc : (0 : F) ≤ c) (hab : a ≤ b) :
-    c * a ≤ c * b := by
-  cases (le_iff_lt_or_eq 0 c).mp hc with
-  | inl hc_pos =>
-    cases (le_iff_lt_or_eq a b).mp hab with
-    | inl hlt =>
-      have hsub_pos : (0 : F) < b - a := by
-        have h := OrderedField.add_lt_add_left hlt (-a)
-        rw [neg_add_cancel, add_comm (-a) b, ← sub_eq_add_neg] at h
-        exact h
-      have hp : (0 : F) < c * (b - a) := OrderedField.mul_pos hc_pos hsub_pos
-      rw [mul_sub] at hp
-      have h := OrderedField.add_lt_add_left hp (c * a)
-      rw [add_zero, add_comm (c * a) (c * b - c * a), sub_add_cancel] at h
-      exact le_of_lt h
-    | inr heq =>
-      rw [heq]
-      exact le_refl (c * b)
-  | inr hc0 =>
-    rw [← hc0, zero_mul, zero_mul]
-    exact le_refl 0
 
 /-- **Parametric Guard-Ring Offset Leakage Current Bound**:
     For any surface/substrate leakage conductance `0 ≤ G_leak` and amplifier input offset bound
@@ -357,9 +313,9 @@ theorem analog_ai_guard_ring_offset_leakage_bound
     (hhi : v_sig - v_guard ≤ δ_vos) :
     -(G_leak * δ_vos) ≤ G_leak * (v_sig - v_guard) ∧
     G_leak * (v_sig - v_guard) ≤ G_leak * δ_vos := by
-  have h1 := ai_mul_le_mul_of_nonneg_left hG hlo
+  have h1 := _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hlo
   rw [mul_neg] at h1
-  exact ⟨h1, ai_mul_le_mul_of_nonneg_left hG hhi⟩
+  exact ⟨h1, _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hhi⟩
 
 /-- **Non-Zero Buffer Offset Leakage & Time-Multiplexed Capacity Reconciliation**:
     For any surface conductance `0 ≤ G_surf` and non-zero driven-guard buffer input offset
@@ -378,9 +334,9 @@ theorem spec_1m_param_analog_ai_nonzero_vos_leakage_signoff
     (t.tile_rows * t.tile_cols / t.physical_synapses_per_tile = 1024) ∧
     (1024 * 1024 = t.total_params) ∧
     (-(G_surf * ε_vos) ≤ G_surf * δv_buf ∧ G_surf * δv_buf ≤ G_surf * ε_vos) := by
-  have h1 := ai_mul_le_mul_of_nonneg_left hG hlo
+  have h1 := _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hlo
   rw [mul_neg] at h1
-  exact ⟨rfl, rfl, rfl, h1, ai_mul_le_mul_of_nonneg_left hG hhi⟩
+  exact ⟨rfl, rfl, rfl, h1, _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hhi⟩
 
 end AxiomaticCircuits
 

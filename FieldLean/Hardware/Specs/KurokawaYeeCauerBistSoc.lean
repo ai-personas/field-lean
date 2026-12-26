@@ -434,105 +434,24 @@ def spec14Complex32SinkHTree {F : Type u} [OrderedField F]
     m189d_ClockTree (ComplexExt F) :=
   m189d_buildBalancedHTree (spec14ComplexHTreeLevelSpec armBase Z_buf Y_buf t_intr) Z_sink 5
 
-private theorem pspec14_nof_zero_add {K : Type u} [NonOrderedField K] (a : K) : (0 : K) + a = a :=
-  NonOrderedField.zero_add a
 
-private theorem pspec14_nof_add_zero {K : Type u} [NonOrderedField K] (a : K) : a + (0 : K) = a :=
-  NonOrderedField.add_zero a
 
-private theorem pspec14_nof_add_neg_cancel {K : Type u} [NonOrderedField K] (a : K) : a + (-a) = (0 : K) :=
-  NonOrderedField.add_neg_cancel a
 
-private theorem pspec14_nof_neg_add_cancel {K : Type u} [NonOrderedField K] (a : K) : (-a) + a = (0 : K) :=
-  NonOrderedField.neg_add_cancel a
 
-private theorem pspec14_nof_one_mul {K : Type u} [NonOrderedField K] (a : K) : (1 : K) * a = a :=
-  NonOrderedField.one_mul a
 
-private theorem pspec14_nof_mul_one {K : Type u} [NonOrderedField K] (a : K) : a * (1 : K) = a :=
-  NonOrderedField.mul_one a
 
-private theorem pspec14_nof_mul_inv_cancel {K : Type u} [NonOrderedField K]
-    {a : K} (ha : a ≠ (0 : K)) : a * NonOrderedField.inv a = (1 : K) :=
-  NonOrderedField.mul_inv_cancel ha
 
-private theorem pspec14_nof_mul_zero {K : Type u} [NonOrderedField K] (a : K) : a * (0 : K) = (0 : K) := by
-  have h : a * (0 : K) + (0 : K) = a * (0 : K) + a * (0 : K) := by
-    rw [pspec14_nof_add_zero, ← NonOrderedField.left_distrib, pspec14_nof_add_zero]
-  have h1 : (-(a * (0 : K))) + (a * (0 : K) + (0 : K)) =
-            (-(a * (0 : K))) + (a * (0 : K) + a * (0 : K)) :=
-    congrArg ((-(a * (0 : K))) + ·) h
-  rw [← NonOrderedField.add_assoc, ← NonOrderedField.add_assoc,
-      pspec14_nof_neg_add_cancel, pspec14_nof_zero_add, pspec14_nof_zero_add] at h1
-  exact h1.symm
 
-private theorem pspec14_nof_zero_mul {K : Type u} [NonOrderedField K] (a : K) : (0 : K) * a = (0 : K) := by
-  rw [NonOrderedField.mul_comm, pspec14_nof_mul_zero]
 
-private theorem pspec14_nof_eq_neg_of_add_eq_zero {K : Type u} [NonOrderedField K]
-    {a b : K} (h : a + b = (0 : K)) : b = -a := by
-  have h1 := congrArg ((-a) + ·) h
-  dsimp only at h1
-  rw [← NonOrderedField.add_assoc, pspec14_nof_neg_add_cancel,
-      pspec14_nof_zero_add, pspec14_nof_add_zero] at h1
-  exact h1
 
-private theorem pspec14_nof_neg_add {K : Type u} [NonOrderedField K] (a b : K) :
-    -(a + b) = (-a) + (-b) := by
-  apply Eq.symm
-  apply pspec14_nof_eq_neg_of_add_eq_zero
-  calc (a + b) + ((-a) + (-b))
-    _ = a + (b + ((-a) + (-b))) := NonOrderedField.add_assoc a b _
-    _ = a + (((-a) + (-b)) + b) := by rw [NonOrderedField.add_comm b ((-a) + (-b))]
-    _ = a + ((-a) + ((-b) + b)) := by rw [NonOrderedField.add_assoc (-a) (-b) b]
-    _ = a + ((-a) + (0 : K)) := by rw [pspec14_nof_neg_add_cancel b]
-    _ = a + (-a) := by rw [pspec14_nof_add_zero (-a)]
-    _ = (0 : K) := pspec14_nof_add_neg_cancel a
 
-private theorem pspec14_nof_neg_neg {K : Type u} [NonOrderedField K] (a : K) : -(-a) = a :=
-  (pspec14_nof_eq_neg_of_add_eq_zero (pspec14_nof_neg_add_cancel a)).symm
 
-private theorem pspec14_nof_mul_neg {K : Type u} [NonOrderedField K] (a b : K) :
-    a * (-b) = -(a * b) := by
-  apply pspec14_nof_eq_neg_of_add_eq_zero
-  rw [← NonOrderedField.left_distrib, pspec14_nof_add_neg_cancel, pspec14_nof_mul_zero]
 
-private theorem pspec14_nof_neg_mul {K : Type u} [NonOrderedField K] (a b : K) :
-    (-a) * b = -(a * b) := by
-  rw [NonOrderedField.mul_comm (-a) b, pspec14_nof_mul_neg, NonOrderedField.mul_comm]
 
-private theorem pspec14_nof_sub_mul {K : Type u} [NonOrderedField K] (a b c : K) :
-    (a - b) * c = a * c - b * c := by
-  rw [NonOrderedField.sub_def, NonOrderedField.right_distrib,
-      pspec14_nof_neg_mul, ← NonOrderedField.sub_def]
 
-private theorem pspec14_nof_mul_sub {K : Type u} [NonOrderedField K] (a b c : K) :
-    a * (b - c) = a * b - a * c := by
-  rw [NonOrderedField.sub_def, NonOrderedField.left_distrib,
-      pspec14_nof_mul_neg, ← NonOrderedField.sub_def]
 
-private theorem pspec14_nof_add_add_add_comm {K : Type u} [NonOrderedField K] (a b c d : K) :
-    (a + b) + (c + d) = (a + c) + (b + d) := by
-  calc (a + b) + (c + d)
-    _ = a + (b + (c + d)) := NonOrderedField.add_assoc a b _
-    _ = a + ((b + c) + d) := by rw [← NonOrderedField.add_assoc b c d]
-    _ = a + ((c + b) + d) := by rw [NonOrderedField.add_comm b c]
-    _ = a + (c + (b + d)) := by rw [NonOrderedField.add_assoc c b d]
-    _ = (a + c) + (b + d) := (NonOrderedField.add_assoc a c _).symm
 
-private theorem pspec14_nof_div_mul_cancel {K : Type u} [NonOrderedField K]
-    (a : K) {b : K} (hb : b ≠ (0 : K)) : (a / b) * b = a := by
-  rw [NonOrderedField.mul_comm (a / b) b]
-  exact NonOrderedField.mul_div_cancel_left a hb
 
-private theorem pspec14_nof_eq_of_mul_right_cancel {K : Type u} [NonOrderedField K]
-    {x y c : K} (hc : c ≠ (0 : K)) (h : x * c = y * c) : x = y := by
-  have h1 := congrArg (· * NonOrderedField.inv c) h
-  dsimp only at h1
-  rw [NonOrderedField.mul_assoc, NonOrderedField.mul_assoc,
-      pspec14_nof_mul_inv_cancel hc,
-      pspec14_nof_mul_one, pspec14_nof_mul_one] at h1
-  exact h1
 
 private theorem pspec14_complex_add_conj_ne_zero {F : Type u} [OrderedField F]
     {Z0 : ComplexExt F} (hre : Z0.re ≠ (0 : F)) :
@@ -540,7 +459,7 @@ private theorem pspec14_complex_add_conj_ne_zero {F : Type u} [OrderedField F]
   intro h0
   have hre_eq : (Z0 + disc_complexConj Z0).re = (0 : F) := congrArg ComplexExt.re h0
   have htwo : Z0.re + Z0.re = ((1 : F) + 1) * Z0.re := by
-    rw [NonOrderedField.right_distrib, pspec14_nof_one_mul]
+    rw [NonOrderedField.right_distrib, _root_.AxiomaticCircuits.one_mul]
   have h2_ne : (1 : F) + 1 ≠ (0 : F) :=
     ne_of_gt (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
   have hprod_ne : ((1 : F) + 1) * Z0.re ≠ (0 : F) :=
@@ -608,31 +527,31 @@ theorem spec14_complex_kurokawa_power_wave_conjugate_match_and_circulator_certif
     have hgam0 : spec14KurokawaGamma Z0 Z0 = ComplexExt.zero := by
       unfold spec14KurokawaGamma
       have hsub : Z0 - Z0 = (0 : ComplexExt F) := by
-        rw [NonOrderedField.sub_def, pspec14_nof_add_neg_cancel]
-      rw [hsub, NonOrderedField.div_def, pspec14_nof_zero_mul]
+        rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.add_neg_cancel]
+      rw [hsub, NonOrderedField.div_def, _root_.AxiomaticCircuits.NonOrderedField.zero_mul]
       rfl
     have hnorm0 : ComplexExt.normSq (ComplexExt.zero : ComplexExt F) = (0 : F) := by
       show (0 : F) * 0 + (0 : F) * 0 = 0
-      rw [pspec14_nof_mul_zero, pspec14_nof_add_zero]
+      rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
     have h1m0 : (1 : F) - ComplexExt.normSq (spec14KurokawaGamma Z0 Z0) = (1 : F) := by
       rw [hgam0, hnorm0, NonOrderedField.sub_def]
       have hneg0 : (-(0 : F)) = 0 :=
-        (pspec14_nof_eq_neg_of_add_eq_zero (pspec14_nof_add_zero (0 : F))).symm
-      rw [hneg0, pspec14_nof_add_zero]
+        (_root_.AxiomaticCircuits.shared_725_p02_eq_neg_of_add_eq_zero (_root_.AxiomaticCircuits.add_zero (0 : F))).symm
+      rw [hneg0, _root_.AxiomaticCircuits.add_zero]
     exact ⟨hden, hgam0, h1m0⟩
   · intro Z0 X_L hden
     have hlaw := (h48.2.1 Z0 ⟨(0 : F), X_L⟩).2 hden
     change (1 : F) - ComplexExt.normSq (spec14KurokawaGamma Z0 ⟨(0 : F), X_L⟩) =
            ((((1 : F) + 1) * ((1 : F) + 1)) * (Z0.re * (0 : F))) /
              ComplexExt.normSq ((⟨(0 : F), X_L⟩ : ComplexExt F) + disc_complexConj Z0) at hlaw
-    rw [pspec14_nof_mul_zero Z0.re,
-        pspec14_nof_mul_zero (((1 : F) + 1) * ((1 : F) + 1)),
-        NonOrderedField.div_def, pspec14_nof_zero_mul] at hlaw
+    rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero Z0.re,
+        _root_.AxiomaticCircuits.NonOrderedField.mul_zero (((1 : F) + 1) * ((1 : F) + 1)),
+        NonOrderedField.div_def, _root_.AxiomaticCircuits.NonOrderedField.zero_mul] at hlaw
     have hadd := congrArg (· + ComplexExt.normSq (spec14KurokawaGamma Z0 ⟨(0 : F), X_L⟩)) hlaw
     dsimp only at hadd
     rw [NonOrderedField.sub_def, NonOrderedField.add_assoc,
-        pspec14_nof_neg_add_cancel, pspec14_nof_add_zero,
-        pspec14_nof_zero_add] at hadd
+        _root_.AxiomaticCircuits.neg_add_cancel, _root_.AxiomaticCircuits.add_zero,
+        _root_.AxiomaticCircuits.zero_add] at hadd
     exact hadd.symm
   · intro Z0 Z hden
     exact (h48.2.1 Z0 Z).2 hden
@@ -646,42 +565,42 @@ theorem spec14_complex_kurokawa_power_wave_conjugate_match_and_circulator_certif
       have h1mG_mul : ((1 : ComplexExt F) - spec14KurokawaGamma Z0 Z) * D = TwoR := by
         unfold spec14KurokawaGamma
         change ((1 : ComplexExt F) - (Z - Z0) / D) * D = Z0 + Z0c
-        rw [pspec14_nof_sub_mul, pspec14_nof_one_mul,
-            pspec14_nof_div_mul_cancel (Z - Z0) hD]
+        rw [_root_.AxiomaticCircuits.NonOrderedField.sub_mul, _root_.AxiomaticCircuits.one_mul,
+            _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel (Z - Z0) hD]
         calc (Z + Z0c) - (Z - Z0)
           _ = (Z + Z0c) + ((-Z) + Z0) := by
               rw [NonOrderedField.sub_def (Z + Z0c) (Z - Z0),
                   NonOrderedField.sub_def Z Z0,
-                  pspec14_nof_neg_add, pspec14_nof_neg_neg]
-          _ = (Z + (-Z)) + (Z0c + Z0) := pspec14_nof_add_add_add_comm Z Z0c (-Z) Z0
+                  _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
+          _ = (Z + (-Z)) + (Z0c + Z0) := _root_.AxiomaticCircuits.NonOrderedField.add_add_add_comm Z Z0c (-Z) Z0
           _ = Z0 + Z0c := by
-              rw [pspec14_nof_add_neg_cancel, pspec14_nof_zero_add,
+              rw [_root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add,
                   NonOrderedField.add_comm Z0c Z0]
       have h1mG_ne : (1 : ComplexExt F) - spec14KurokawaGamma Z0 Z ≠ ComplexExt.zero := by
         intro h0
         have hmul0 : ((1 : ComplexExt F) - spec14KurokawaGamma Z0 Z) * D = (0 : ComplexExt F) := by
-          rw [h0]; exact pspec14_nof_zero_mul D
+          rw [h0]; exact _root_.AxiomaticCircuits.NonOrderedField.zero_mul D
         exact hTwoR_ne (h1mG_mul.symm.trans hmul0)
       refine ⟨h1mG_ne, ?_⟩
       unfold spec14KurokawaImpedance
-      apply pspec14_nof_eq_of_mul_right_cancel h1mG_ne
-      rw [pspec14_nof_div_mul_cancel _ h1mG_ne]
-      apply pspec14_nof_eq_of_mul_right_cancel hD
+      apply _root_.AxiomaticCircuits.shared_655_p177f1_nof_eq_of_mul_right_cancel h1mG_ne
+      rw [_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ h1mG_ne]
+      apply _root_.AxiomaticCircuits.shared_655_p177f1_nof_eq_of_mul_right_cancel hD
       rw [NonOrderedField.mul_assoc Z _ D, h1mG_mul,
           NonOrderedField.right_distrib Z0 _ D,
           NonOrderedField.mul_assoc Z0c _ D]
       change Z0 * D + Z0c * (((Z - Z0) / D) * D) = Z * TwoR
-      rw [pspec14_nof_div_mul_cancel (Z - Z0) hD]
+      rw [_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel (Z - Z0) hD]
       calc Z0 * (Z + Z0c) + Z0c * (Z - Z0)
         _ = (Z0 * Z + Z0 * Z0c) + (Z0c * Z + (-(Z0c * Z0))) := by
             rw [NonOrderedField.left_distrib Z0 Z Z0c,
-                pspec14_nof_mul_sub Z0c Z Z0,
+                _root_.AxiomaticCircuits.NonOrderedField.mul_sub Z0c Z Z0,
                 NonOrderedField.sub_def (Z0c * Z) (Z0c * Z0)]
         _ = (Z0 * Z + Z0c * Z) + (Z0 * Z0c + (-(Z0 * Z0c))) := by
             rw [NonOrderedField.mul_comm Z0c Z0]
-            exact pspec14_nof_add_add_add_comm (Z0 * Z) (Z0 * Z0c) (Z0c * Z) (-(Z0 * Z0c))
+            exact _root_.AxiomaticCircuits.NonOrderedField.add_add_add_comm (Z0 * Z) (Z0 * Z0c) (Z0c * Z) (-(Z0 * Z0c))
         _ = (Z0 + Z0c) * Z := by
-            rw [pspec14_nof_add_neg_cancel, pspec14_nof_add_zero,
+            rw [_root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.add_zero,
                 ← NonOrderedField.right_distrib Z0 Z0c Z]
         _ = Z * TwoR := NonOrderedField.mul_comm TwoR Z
     · intro S h1S
@@ -690,41 +609,41 @@ theorem spec14_complex_kurokawa_power_wave_conjugate_match_and_circulator_certif
         unfold spec14KurokawaImpedance
         change ((Z0 + Z0c * S) / M + Z0c) * M = Z0 + Z0c
         rw [NonOrderedField.right_distrib,
-            pspec14_nof_div_mul_cancel (Z0 + Z0c * S) h1S]
+            _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel (Z0 + Z0c * S) h1S]
         calc (Z0 + Z0c * S) + Z0c * ((1 : ComplexExt F) - S)
           _ = (Z0 + Z0c * S) + (Z0c + (-(Z0c * S))) := by
-              rw [pspec14_nof_mul_sub, pspec14_nof_mul_one, NonOrderedField.sub_def]
+              rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.mul_one, NonOrderedField.sub_def]
           _ = (Z0 + Z0c) + (Z0c * S + (-(Z0c * S))) :=
-              pspec14_nof_add_add_add_comm Z0 (Z0c * S) Z0c (-(Z0c * S))
+              _root_.AxiomaticCircuits.NonOrderedField.add_add_add_comm Z0 (Z0c * S) Z0c (-(Z0c * S))
           _ = Z0 + Z0c := by
-              rw [pspec14_nof_add_neg_cancel, pspec14_nof_add_zero]
+              rw [_root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.add_zero]
       have hZpC_ne : spec14KurokawaImpedance Z0 S + Z0c ≠ ComplexExt.zero := by
         intro h0
         have hmul0 : (spec14KurokawaImpedance Z0 S + Z0c) * M = (0 : ComplexExt F) := by
-          rw [h0]; exact pspec14_nof_zero_mul M
+          rw [h0]; exact _root_.AxiomaticCircuits.NonOrderedField.zero_mul M
         exact hTwoR_ne (hZpC_mul.symm.trans hmul0)
       refine ⟨hZpC_ne, ?_⟩
       unfold spec14KurokawaGamma
-      apply pspec14_nof_eq_of_mul_right_cancel hZpC_ne
+      apply _root_.AxiomaticCircuits.shared_655_p177f1_nof_eq_of_mul_right_cancel hZpC_ne
       change ((spec14KurokawaImpedance Z0 S - Z0) / (spec14KurokawaImpedance Z0 S + Z0c)) *
                (spec14KurokawaImpedance Z0 S + Z0c) =
              S * (spec14KurokawaImpedance Z0 S + Z0c)
-      rw [pspec14_nof_div_mul_cancel _ hZpC_ne]
-      apply pspec14_nof_eq_of_mul_right_cancel h1S
+      rw [_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ hZpC_ne]
+      apply _root_.AxiomaticCircuits.shared_655_p177f1_nof_eq_of_mul_right_cancel h1S
       rw [NonOrderedField.mul_assoc S _ M, hZpC_mul]
       unfold spec14KurokawaImpedance
       change ((Z0 + Z0c * S) / M - Z0) * M = S * TwoR
-      rw [pspec14_nof_sub_mul, pspec14_nof_div_mul_cancel (Z0 + Z0c * S) h1S]
+      rw [_root_.AxiomaticCircuits.NonOrderedField.sub_mul, _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel (Z0 + Z0c * S) h1S]
       calc (Z0 + Z0c * S) - Z0 * ((1 : ComplexExt F) - S)
         _ = (Z0 + Z0c * S) + ((-Z0) + Z0 * S) := by
-            rw [pspec14_nof_mul_sub, pspec14_nof_mul_one,
+            rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.mul_one,
                 NonOrderedField.sub_def (Z0 + Z0c * S) (Z0 - Z0 * S),
                 NonOrderedField.sub_def Z0 (Z0 * S),
-                pspec14_nof_neg_add, pspec14_nof_neg_neg]
+                _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
         _ = (Z0 + (-Z0)) + (Z0c * S + Z0 * S) :=
-            pspec14_nof_add_add_add_comm Z0 (Z0c * S) (-Z0) (Z0 * S)
+            _root_.AxiomaticCircuits.NonOrderedField.add_add_add_comm Z0 (Z0c * S) (-Z0) (Z0 * S)
         _ = (Z0 + Z0c) * S := by
-            rw [pspec14_nof_add_neg_cancel, pspec14_nof_zero_add,
+            rw [_root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add,
                 NonOrderedField.add_comm (Z0c * S) (Z0 * S),
                 ← NonOrderedField.right_distrib Z0 Z0c S]
         _ = S * TwoR := NonOrderedField.mul_comm TwoR S
@@ -764,7 +683,7 @@ def spec14ComplexK33Synthesis {F : Type u} [OrderedField F]
   v_xfmr_sec := v_pri
   i_xfmr_sec := fun e => -(i_pri e)
   hR0_ne := hZ0
-  h_tellegen := pspec14_nof_mul_one _
+  h_tellegen := _root_.AxiomaticCircuits.mul_one _
   h_ohm := fun _ => rfl
   h_xfmr_v := fun _ => rfl
   h_xfmr_i := fun _ => rfl
@@ -788,7 +707,7 @@ def spec14ComplexK5Synthesis {F : Type u} [OrderedField F]
   v_xfmr_sec := v_pri
   i_xfmr_sec := fun e => -(i_pri e)
   hR0_ne := hZ0
-  h_tellegen := pspec14_nof_mul_one _
+  h_tellegen := _root_.AxiomaticCircuits.mul_one _
   h_ohm := fun _ => rfl
   h_xfmr_v := fun _ => rfl
   h_xfmr_i := fun _ => rfl
@@ -813,7 +732,7 @@ theorem spec14_complex_nonplanar_k33_k5_transformer_and_cauer_ladder_certificate
     let S33 := spec14ComplexK33Synthesis Z0 hZ0 z_b33 i_b33 v_p33 i_p33
     let S5 := spec14ComplexK5Synthesis Z0 hZ0 z_b5 i_b5 v_p5 i_p5
     (S33.G = disc_k33Graph ∧
-     m175_nof_finSum 9 (fun e => S33.v_xfmr_pri e * S33.i_xfmr_pri e +
+     finSum 9 (fun e => S33.v_xfmr_pri e * S33.i_xfmr_pri e +
                                  S33.v_xfmr_sec e * S33.i_xfmr_sec e) = (0 : ComplexExt F) ∧
      (∀ e : Fin 9, S33.z_branch e ≠ (0 : ComplexExt F) →
        disc_cauerDualV S33 e = disc_cauerDualZ S33 e * disc_cauerDualI S33 e) ∧
@@ -821,7 +740,7 @@ theorem spec14_complex_nonplanar_k33_k5_transformer_and_cauer_ladder_certificate
      (S33.V_port ≠ (0 : ComplexExt F) →
        (S33.V_port / S33.I_port) * ((S33.R_0 * S33.I_port) / (S33.V_port / S33.R_0)) = Z0 * Z0)) ∧
     (S5.G = disc_k5Graph ∧
-     m175_nof_finSum 10 (fun e => S5.v_xfmr_pri e * S5.i_xfmr_pri e +
+     finSum 10 (fun e => S5.v_xfmr_pri e * S5.i_xfmr_pri e +
                                   S5.v_xfmr_sec e * S5.i_xfmr_sec e) = (0 : ComplexExt F) ∧
      (∀ e : Fin 10, S5.z_branch e ≠ (0 : ComplexExt F) →
        disc_cauerDualV S5 e = disc_cauerDualZ S5 e * disc_cauerDualI S5 e) ∧
@@ -992,24 +911,23 @@ def spec14Gf5CauerMultiplierSchedule : GF5 → List Nat
        `Z : GF5` (`Z + 1 ≠ 0`), `Γ(Z) = Z ↔ Z² + 1 = 0`, and `Z² + 1 = 0 ↔ (Z = 2 ∨ Z = 3)` (`±√(-1) ∈ GF(5)`),
        with exact round-trip `Cayley⁻¹(Cayley(Z)) = Z` and `SL(2, GF5)` Stern–Brocot unimodularity! -/
 theorem spec14_gf5_yee_plaquette_cauer_null_and_cayley_fixed_point_bist_certificate :
-    ((disc_gf5YeePlaquetteComplex.curlOp spec14Gf5YeeE ⟨0, Nat.zero_lt_succ 0⟩ = GF5.z2 ∧
+    (∀ (v e0 : Fin 4) (mu0 : GF5) (B_u : Fin 1 → GF5) (u : Fin 4 → GF5),
+      disc_gf5YeePlaquetteComplex.curlOp spec14Gf5YeeE ⟨0, Nat.zero_lt_succ 0⟩ = GF5.z2 ∧
       spec14Gf5YeedRho ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z2 ∧
-      (∀ v : Fin 4,
-        spec14Gf5YeedRho v + disc_gf5YeePlaquetteComplex.divOp spec14Gf5YeeJ v = GF5.z0) ∧
+      spec14Gf5YeedRho v + disc_gf5YeePlaquetteComplex.divOp spec14Gf5YeeJ v = GF5.z0 ∧
       (((univRingDot (disc_nofCommRingCore GF5) spec14Gf5YeeE spec14Gf5YeedD +
          univRingDot (disc_nofCommRingCore GF5) spec14Gf5YeeH spec14Gf5YeedB) +
         univRingFinSum (disc_nofCommRingCore GF5) 4
           (fun e => spec14Gf5YeeJ e * (spec14Gf5YeeLambda e * spec14Gf5YeedJ e))) +
        univRingFinSum (disc_nofCommRingCore GF5) 4
-         (fun e => spec14Gf5YeeEta e * (spec14Gf5YeeJ e * spec14Gf5YeeJ e))) = GF5.z0) ∧
-     (∀ (mu0 : GF5) (B_u : Fin 1 → GF5) (u : Fin 4 → GF5) (e0 : Fin 4),
-       u e0 ≠ GF5.z0 →
+         (fun e => spec14Gf5YeeEta e * (spec14Gf5YeeJ e * spec14Gf5YeeJ e))) = GF5.z0 ∧
+      (u e0 ≠ GF5.z0 →
        (∀ e : Fin 4, disc_gf5YeePlaquetteComplex.curlStar (fun f => B_u f / mu0) e = u e) →
        (∀ f : Fin 1, B_u f = GF5.z0) → False)) ∧
-    ((spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3 ∧
-      spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨3, Nat.lt_succ_self 3⟩ = GF5.z2) ∧
-     (∀ (J dD : Fin 4 → GF5) (drho : Fin 4 → GF5),
-       (∀ e : Fin 4, spec14Gf5BrokenEdge3YeeComplex.curlStar spec14Gf5YeeH e = J e + dD e) →
+    (∀ (J dD drho : Fin 4 → GF5),
+      spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3 ∧
+      spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨3, Nat.lt_succ_self 3⟩ = GF5.z2 ∧
+      ((∀ e : Fin 4, spec14Gf5BrokenEdge3YeeComplex.curlStar spec14Gf5YeeH e = J e + dD e) →
        (∀ v : Fin 4, spec14Gf5BrokenEdge3YeeComplex.divOp dD v = drho v) →
        drho ⟨0, Nat.zero_lt_succ 3⟩ +
          spec14Gf5BrokenEdge3YeeComplex.divOp J ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3 ∧
@@ -1023,14 +941,14 @@ theorem spec14_gf5_yee_plaquette_cauer_null_and_cayley_fixed_point_bist_certific
       (∀ (Z_target : GF5),
         let sched := spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)
         m186b_allPos sched ∧ disc_nofCauerEval Z_stock sched = Z_target)) ∧
-    ((∀ (Z : GF5), Z + GF5.z1 ≠ GF5.z0 →
+    (∀ (Z : GF5) (path : List Bool),
+      (Z + GF5.z1 ≠ GF5.z0 →
         (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ Z * Z + GF5.z1 = GF5.z0) ∧
         (Z * Z + GF5.z1 = GF5.z0 ↔ (Z = GF5.z2 ∨ Z = GF5.z3)) ∧
         disc_nofCayleyToImpedance GF5.z1 (disc_nofCayleyToScatter GF5.z1 Z) = Z) ∧
-     (∀ (path : List Bool),
-        disc_ringSBDet univGF5CommRingCore
-          (disc_ringSBWalk univGF5CommRingCore path (disc_ringSBRoot univGF5CommRingCore)) =
-        GF5.z1)) := by
+      disc_ringSBDet univGF5CommRingCore
+        (disc_ringSBWalk univGF5CommRingCore path (disc_ringSBRoot univGF5CommRingCore)) =
+        GF5.z1) := by
   have h50 := disc_gf5_maxwell_curl_yee_plaquette_poynting_and_torsion_oracle
   have h51 := disc_gf5_cauer_stern_brocot_and_projective_brune_cayley_bijection
   have h38_open :=
@@ -1064,11 +982,12 @@ theorem spec14_gf5_yee_plaquette_cauer_null_and_cayley_fixed_point_bist_certific
     h50.1 spec14Gf5YeeE spec14Gf5YeeJ spec14Gf5YeedD spec14Gf5YeedJ
       spec14Gf5YeeEta spec14Gf5YeeLambda spec14Gf5YeeH spec14Gf5YeedB spec14Gf5YeedRho
       h_amp_gold (fun _ => rfl) h_far_gold (fun _ => rfl)
-  refine ⟨⟨⟨rfl, rfl, h_gold.1, h_gold.2⟩, h50.2⟩,
-          ⟨⟨rfl, rfl⟩, ?_⟩,
+  refine ⟨fun v e0 mu0 B_u u =>
+            ⟨rfl, rfl, h_gold.1 v, h_gold.2, h50.2 mu0 B_u u e0⟩,
+          fun J dD drho => ⟨rfl, rfl, ?_⟩,
           ?_,
-          ⟨?_, h51.2.2.1⟩⟩
-  · intro J dD drho h_amp h_gauss
+          fun Z path => ⟨?_, h51.2.2.1 path⟩⟩
+  · intro h_amp h_gauss
     have h_tor0 :
         drho ⟨0, Nat.zero_lt_succ 3⟩ +
           spec14Gf5BrokenEdge3YeeComplex.divOp J ⟨0, Nat.zero_lt_succ 3⟩ =
@@ -1119,9 +1038,9 @@ theorem spec14_gf5_yee_plaquette_cauer_null_and_cayley_fixed_point_bist_certific
     have hm := h_mult (Z_target / Z_stock)
     refine ⟨hm.1, ?_⟩
     rw [hm.2]
-    exact pspec14_nof_div_mul_cancel Z_target hZ
-  · intro Z hZ1
-    have hinv := h51.2.2.2.2.2.2.2 Z hZ1
+    exact _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel Z_target hZ
+  · intro hZ1
+    have hinv := h51.2.2.2.2 Z hZ1
     cases Z with
     | z0 =>
       refine ⟨⟨fun h => GF5.noConfusion h, fun h => GF5.noConfusion h⟩,
@@ -1161,13 +1080,6 @@ def spec14NatCast {K : Type u} [NonOrderedField K] (n : Nat) : K :=
 /-- Synchronous `d`-cycle register pipeline shift operator on Boolean streams (hoisted in `spec_m189_ir_base`). -/
 abbrev spec14RegDelay : Nat → (Nat → Bool) → Nat → Bool :=
   M189SyncMixedSocSpecs.m189SharedRegDelay
-
-abbrev spec14RegDelay_ext (d : Nat) : m189j_StreamExt (spec14RegDelay d) :=
-  M189SyncMixedSocSpecs.m189SharedRegDelay_ext d
-
-abbrev spec14RegDelay_comp (d1 d2 : Nat) (s : Nat → Bool) (n : Nat) :
-    spec14RegDelay d2 (spec14RegDelay d1 s) n = spec14RegDelay (d1 + d2) s n :=
-  M189SyncMixedSocSpecs.m189SharedRegDelay_comp d1 d2 s n
 
 /-- Primitive register-stage count extracted from `Spec14PrimIr`. -/
 def spec14PrimRegStages : Spec14PrimIr → Nat
@@ -1430,7 +1342,7 @@ def spec14LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
     Spec14GraphIr → (disc_m189_SyncIrECat K).Hom A A
   | .prim _ op =>
     { rtlEval := spec14RegDelay (spec14PrimRegStages op)
-      rtl_ext := spec14RegDelay_ext (spec14PrimRegStages op)
+      rtl_ext := M189SyncMixedSocSpecs.m189SharedRegDelay_ext (spec14PrimRegStages op)
       combDelay := spec14NatCast (spec14PrimCombDelayPs op)
       hTreeArmDelay := spec14NatCast (spec14PrimHTreeArmDelayPs op)
       anaTransfer := spec14NatCast (spec14PrimAnaGain op)
@@ -1450,7 +1362,7 @@ def spec14LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
   | .feedback_reg _ w _ g =>
     let reg : (disc_m189_SyncIrECat K).Hom A A :=
       { rtlEval := spec14RegDelay 1
-        rtl_ext := spec14RegDelay_ext 1
+        rtl_ext := M189SyncMixedSocSpecs.m189SharedRegDelay_ext 1
         combDelay := spec14NatCast 95
         hTreeArmDelay := spec14NatCast 12
         anaTransfer := 1
@@ -1650,13 +1562,14 @@ theorem spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificat
      (S5.V_port ≠ (0 : ComplexExt F) →
        (S5.V_port / S5.I_port) * ((S5.R_0 * S5.I_port) / (S5.V_port / S5.R_0)) = Z0 * Z0)) ∧
     ((∀ v : Fin 4,
-        spec14Gf5YeedRho v + disc_gf5YeePlaquetteComplex.divOp spec14Gf5YeeJ v = GF5.z0) ∧
-     spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3 ∧
-     (∀ (Z_stock Z_target : GF5), Z_stock ≠ GF5.z0 →
-       disc_nofCauerEval Z_stock [2, 2] = GF5.z0 ∧
-       disc_nofCauerEval Z_stock (spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)) = Z_target) ∧
-     (∀ (Z : GF5), Z + GF5.z1 ≠ GF5.z0 →
-       (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ (Z = GF5.z2 ∨ Z = GF5.z3)))) ∧
+        spec14Gf5YeedRho v + disc_gf5YeePlaquetteComplex.divOp spec14Gf5YeeJ v = GF5.z0 ∧
+        spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3) ∧
+     (∀ (Z_stock Z_target Z : GF5),
+        (Z_stock ≠ GF5.z0 →
+          disc_nofCauerEval Z_stock [2, 2] = GF5.z0 ∧
+          disc_nofCauerEval Z_stock (spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)) = Z_target) ∧
+        (Z + GF5.z1 ≠ GF5.z0 →
+          (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ (Z = GF5.z2 ∨ Z = GF5.z3))))) ∧
     ((∀ (stream : Nat → Bool) (n : Nat),
         compiled5.rtl.verilogEval stream n = compiled5.rtl.firrtlEval stream n) ∧
      compiled5.sta.clockSkew = GF5.z0 ∧
@@ -1690,11 +1603,13 @@ theorem spec_multisystem_kurokawa_k33_k5_gf5_yee_cauer_bist_soc_grand_certificat
            fun Z hden => ⟨((h2.2.1 Z0 hZ0_re).1 Z hden).2, h2.1.2.2 Z0 Z hden⟩,
            h2.2.2.2.2.1, h2.2.2.2.2.2⟩,
           ⟨h3.1.1, h3.2.1.1, h3.1.2.2.2.1, h3.2.1.2.2.2.1, h3.1.2.2.2.2, h3.2.1.2.2.2.2⟩,
-          ⟨h4.1.1.2.2.1,
-           h4.2.1.1.1,
-           fun Z_stock Z_target hZs =>
-             ⟨(h4.2.2.1 Z_stock hZs).1, ((h4.2.2.1 Z_stock hZs).2.2 Z_target).2⟩,
-           fun Z hZ1 => (h4.2.2.2.1 Z hZ1).1.trans (h4.2.2.2.1 Z hZ1).2.1⟩,
+          ⟨fun v =>
+             ⟨(h4.1 v ⟨0, Nat.zero_lt_succ 3⟩ .z0 (fun _ => .z0) (fun _ => .z0)).2.2.1,
+              (h4.2.1 (fun _ => .z0) (fun _ => .z0) (fun _ => .z0)).1⟩,
+           fun Z_stock Z_target Z =>
+             ⟨fun hZs =>
+                ⟨(h4.2.2.1 Z_stock hZs).1, ((h4.2.2.1 Z_stock hZs).2.2 Z_target).2⟩,
+              fun hZ1 => ((h4.2.2.2 Z []).1 hZ1).1.trans ((h4.2.2.2 Z []).1 hZ1).2.1⟩⟩,
           ⟨hfg.1, hfg.2.1, hfg.2.2, rfl, rfl⟩⟩
 
 end MultiSystemKurokawaK33K5Gf5YeeCauerBistSocSpec
@@ -1743,25 +1658,26 @@ theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
                (M189SyncMixedSocSpecs.qNat 130) (M189SyncMixedSocSpecs.qNat 90) 4 (Nat.le_refl 4)
     let combMax := m189c_pathCombDelayMax G p
     let combMin := m189c_pathCombDelayMin G p
-    let setupSlack := (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax)
-    let holdSlack := (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)
-    let gamma_match := (M189SyncMixedSocSpecs.qNat 50 - M189SyncMixedSocSpecs.qNat 50) /
-                       (M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 50)
-    let gamma_mis := (M189SyncMixedSocSpecs.qNat 150 - M189SyncMixedSocSpecs.qNat 50) /
-                     (M189SyncMixedSocSpecs.qNat 150 + M189SyncMixedSocSpecs.qNat 50)
+    let z50 := M189SyncMixedSocSpecs.qNat 50
     let cube_div_curl :=
       ((f0 - f1) + (f2 - f3) + (f4 - f5)) + ((f1 - f0) + (f3 - f2) + (f5 - f4))
     let cauer_2sec := M189SyncMixedSocSpecs.qNat 2 + M189SyncMixedSocSpecs.qMk 3 2 (Nat.zero_lt_succ 1)
-    (gamma_match = M189SyncMixedSocSpecs.qNat 0 ∧
-     sq gamma_mis = M189SyncMixedSocSpecs.qMk 1 4 (Nat.zero_lt_succ 3) ∧
-     sq gamma_mis < M189SyncMixedSocSpecs.qNat 1) ∧
-    (3 * 5 - 6 < 10 ∧ 2 * 6 - 4 < 9) ∧
+    ((z50 - z50) / (z50 + z50) = M189SyncMixedSocSpecs.qNat 0 ∧
+     sq ((M189SyncMixedSocSpecs.qNat 150 - z50) / (M189SyncMixedSocSpecs.qNat 150 + z50)) =
+       M189SyncMixedSocSpecs.qMk 1 4 (Nat.zero_lt_succ 3) ∧
+     sq ((M189SyncMixedSocSpecs.qNat 150 - z50) / (M189SyncMixedSocSpecs.qNat 150 + z50)) <
+       M189SyncMixedSocSpecs.qNat 1) ∧
+    (∀ b : Bool,
+      if b then (M189SyncMixedSocSpecs.qNat 10).den * (3 * 5 - 6) < 10
+      else (M189SyncMixedSocSpecs.qNat 9).den * (2 * 6 - 4) < 9) ∧
     (cube_div_curl = 0) ∧
     (cauer_2sec = M189SyncMixedSocSpecs.qMk 7 2 (Nat.zero_lt_succ 1) ∧ cauer_2sec < M189SyncMixedSocSpecs.qNat 4) ∧
     (combMax = M189SyncMixedSocSpecs.qNat 3100 ∧
      combMin = M189SyncMixedSocSpecs.qNat 650 ∧
-     setupSlack = M189SyncMixedSocSpecs.qNat 510 ∧ M189SyncMixedSocSpecs.qNat 0 < setupSlack ∧
-     holdSlack = M189SyncMixedSocSpecs.qNat 480 ∧ M189SyncMixedSocSpecs.qNat 0 < holdSlack) := by
+     (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) = M189SyncMixedSocSpecs.qNat 510 ∧
+     M189SyncMixedSocSpecs.qNat 0 < (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) ∧
+     (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) = M189SyncMixedSocSpecs.qNat 480 ∧
+     M189SyncMixedSocSpecs.qNat 0 < (G.tClkToQMin + combMin) - (G.tHold + G.tUncert)) := by
   dsimp only [spec14_concrete_sta_dag]
   have hmax : m189c_pathCombDelayMax
       (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec14_stage_dmax spec14_stage_dmin
@@ -1830,7 +1746,7 @@ theorem spec14_concrete_kurokawa_kuratowski_yee_cauer_sta_certificate
         M189SyncMixedSocSpecs.qNat 220 := rfl
     rw [h1, h2]; rfl
   refine ⟨⟨rfl, rfl, Int.NonNeg.mk _⟩,
-          ⟨Nat.lt_succ_self 9, Nat.lt_succ_self 8⟩,
+          fun b => by cases b; exact Nat.lt_succ_self 8; exact Nat.lt_succ_self 9,
           h_yee,
           ⟨rfl, Int.NonNeg.mk _⟩,
           ⟨hmax, hmin, ?_, ?_, ?_, ?_⟩⟩
@@ -1899,13 +1815,14 @@ theorem spec14_nonzero_physical_operating_certificate :
      (S5.V_port ≠ (0 : ComplexExt FieldLeanRat) →
        (S5.V_port / S5.I_port) * ((S5.R_0 * S5.I_port) / (S5.V_port / S5.R_0)) = Z0 * Z0)) ∧
     ((∀ v : Fin 4,
-        spec14Gf5YeedRho v + disc_gf5YeePlaquetteComplex.divOp spec14Gf5YeeJ v = GF5.z0) ∧
-     spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3 ∧
-     (∀ (Z_stock Z_target : GF5), Z_stock ≠ GF5.z0 →
-       disc_nofCauerEval Z_stock [2, 2] = GF5.z0 ∧
-       disc_nofCauerEval Z_stock (spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)) = Z_target) ∧
-     (∀ (Z : GF5), Z + GF5.z1 ≠ GF5.z0 →
-       (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ (Z = GF5.z2 ∨ Z = GF5.z3)))) ∧
+        spec14Gf5YeedRho v + disc_gf5YeePlaquetteComplex.divOp spec14Gf5YeeJ v = GF5.z0 ∧
+        spec14Gf5BrokenEdge3YeeComplex.torsionOp spec14Gf5YeeH ⟨0, Nat.zero_lt_succ 3⟩ = GF5.z3) ∧
+     (∀ (Z_stock Z_target Z : GF5),
+        (Z_stock ≠ GF5.z0 →
+          disc_nofCauerEval Z_stock [2, 2] = GF5.z0 ∧
+          disc_nofCauerEval Z_stock (spec14Gf5CauerMultiplierSchedule (Z_target / Z_stock)) = Z_target) ∧
+        (Z + GF5.z1 ≠ GF5.z0 →
+          (disc_nofCayleyToScatter GF5.z1 Z = Z ↔ (Z = GF5.z2 ∨ Z = GF5.z3))))) ∧
     ((∀ (stream : Nat → Bool) (n : Nat),
         compiled5.rtl.verilogEval stream n = compiled5.rtl.firrtlEval stream n) ∧
      compiled5.sta.clockSkew = GF5.z0 ∧
@@ -1941,19 +1858,6 @@ theorem spec14_nonzero_physical_operating_certificate :
     (fun _ => ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩)
 
 
-/-- **General Euler-Characteristic Planar Non-Embedding Lemma**:
-    For any connected finite planar graph with `V` vertices, `E` edges, `F` faces satisfying
-    Euler's formula `V + F = E + 2` and face-girth bound `g * F ≤ 2 * E`, if the required
-    Euler face count `E + 2 - V` violates the girth inequality (`2 * E < g * (E + 2 - V)`),
-    then no planar embedding exists. -/
-private theorem spec14_add_sub_cancel_left_za (a b : Nat) : a + b - a = b := by
-  induction a with
-  | zero =>
-    rw [Nat.zero_add, Nat.sub_zero]
-  | succ k ih =>
-    have h1 : Nat.succ k + b = Nat.succ (k + b) := Nat.succ_add k b
-    rw [h1, Nat.succ_sub_succ]
-    exact ih
 
 private theorem spec14_lt_of_lt_of_le_za {a b c : Nat} (h1 : a < b) (h2 : b ≤ c) : a < c := by
   cases h2 with
@@ -1971,7 +1875,7 @@ theorem spec14_euler_nonplanar_of_girth_bound
     (hGirth : g * F ≤ 2 * E)
     (hContra : 2 * E < g * (E + 2 - V)) : False := by
   have h1 : V + F - V = E + 2 - V := congrArg (fun n => n - V) hEuler
-  have hF : F = E + 2 - V := Eq.trans (spec14_add_sub_cancel_left_za V F).symm h1
+  have hF : F = E + 2 - V := Eq.trans (_root_.FieldLean.Core.shared_976_spec14_add_sub_cancel_left_za V F).symm h1
   have hG' : g * (E + 2 - V) ≤ 2 * E := Eq.subst (motive := fun n => g * n ≤ 2 * E) hF hGirth
   exact spec14_lt_irrefl_za (2 * E) (spec14_lt_of_lt_of_le_za hContra hG')
 
