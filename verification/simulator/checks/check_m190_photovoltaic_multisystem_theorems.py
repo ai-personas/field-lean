@@ -26,7 +26,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 M190_LEAN = REPO_ROOT / "FieldLean" / "Physics" / "PhotovoltaicMultisystem.lean"
 ALL_LEAN = REPO_ROOT / "FieldLean" / "All.lean"
 LAKEFILE = REPO_ROOT / "lakefile.toml"
-MODULE_DOC = REPO_ROOT / "docs" / "theorems" / "Module_190.md"
+MODULE_DOC = REPO_ROOT / "docs" / "theorems" / "Physics" / "PhotovoltaicMultisystem.md"
 PACK83_DIR = REPO_ROOT / "verification" / "spice" / "netlists" / "pack_83_m190_photovoltaic_multisystem"
 
 FORBIDDEN_META_RE = re.compile(

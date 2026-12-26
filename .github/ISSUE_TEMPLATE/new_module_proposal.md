@@ -1,14 +1,14 @@
 ---
 name: New Module Proposal (Lean 4.15.0 + COTS SPICE)
-about: Propose a new zero-axiom Lean 4.15.0 module (M177+) paired with a COTS ngspice-39 verification pack
-title: "[Module Proposal] M177+: <Short Descriptive Title>"
+about: Propose a new zero-axiom Lean 4.15.0 module in FieldLean/<Domain>/ paired with COTS ngspice verification
+title: "[Module Proposal] FieldLean/<Domain>/<Name>: <Short Descriptive Title>"
 labels: ["enhancement", "module-proposal", "lean4", "spice"]
 assignees: ""
 ---
 
 ## 1. Module Overview
 
-- **Proposed Module Number / Wave**: e.g., `M177` (Wave 18)
+- **Proposed Domain & File**: e.g., `FieldLean/Physics/<ModuleName>.lean`
 - **Title**:
 - **Core Physical & Algebraic Thesis**: Briefly state the circuit phenomenon, conservation law, passivity ceiling, or conservation-breaking dichotomy to be formalized.
 
@@ -44,7 +44,7 @@ assignees: ""
 ## 5. Python Simulator Oracle & Documentation Plan
 
 - **Simulator Check Script**: `verification/simulator/checks/check_m<N>_<slug>.py` (`pytest` invariants / exact `Fraction` / `ComplexExt` / `DOP853` checks).
-- **Documentation**: `docs/theorems/Module_<N>.md` and `docs/THEOREM_INDEX.md` entry.
+- **Documentation**: Regenerate `docs/theorems/<Domain>/<ModuleName>.md` and `docs/THEOREM_INDEX.md` via `python3 verification/scripts/generate_theorem_docs.py`.
 
 ## 6. Contributor Checklist
 

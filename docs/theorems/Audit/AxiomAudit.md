@@ -1,0 +1,16 @@
+# `FieldLean.Audit.AxiomAudit`
+
+- **Canonical Lean 4.15.0 Source:** [`FieldLean/Audit/AxiomAudit.lean`](../../../FieldLean/Audit/AxiomAudit.lean)
+- **Verified Metrics:** `714` lines · `6` public theorems · `4` private theorems · `0` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
+
+## Public Zero-Axiom Theorems (`6`)
+
+| Line | Theorem | Summary |
+| :---: | :--- | :--- |
+| [`L212`](../../../FieldLean/Audit/AxiomAudit.lean#L212) | `frontier_cots_stock_unified_boucherot_short_firewall_ratio` | **COTS-Stock Lemma 1 (`frontier_cots_stock_unified_boucherot_short_firewall_ratio`)**: Unifies the `M183` electrocaloric pinhole, `M184` emergent cooler, and `… |
+| [`L267`](../../../FieldLean/Audit/AxiomAudit.lean#L267) | `frontier_cots_stock_weil_2jet_stationary_tolerance_shielding` | **COTS-Stock Lemma 2 (`frontier_cots_stock_weil_2jet_stationary_tolerance_shielding`)**: Connects `M185`'s Weil 2-jet algebra `m185_i_Jet2 K` (`K[ε]/(ε³)`) to… |
+| [`L295`](../../../FieldLean/Audit/AxiomAudit.lean#L295) | `frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival` | **COTS-Stock Lemma 3 (`frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival`)**: Moore–Shannon 2×2 quad-stock resistor realization: exact nominal in… |
+| [`L351`](../../../FieldLean/Audit/AxiomAudit.lean#L351) | `frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge` | **COTS-Stock Lemma 4 (`frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge`)**: Connects `M183/M184/M185`'s `m177_nPortGyratorBank` to `M186`… |
+| [`L374`](../../../FieldLean/Audit/AxiomAudit.lean#L374) | `frontier_m178_to_m185_complete_axiom_audit_witness` | Non-trivial zero-axiom certificate witness coupling `BottomUpDerivations` (`M178` convex mixing separation work, `M183` two-bath Fourier entropy production, `M… |
+| [`L411`](../../../FieldLean/Audit/AxiomAudit.lean#L411) | `frontier_coupled_three_wave_phase_action_manley_rowe` | **Coupled Three-Wave Reactive Phase-Action Manley–Rowe Conservation (`frontier_coupled_three_wave_phase_action_manley_rowe`)**: Derives `P₁ / ω₁ = P₂ / ω₂` and… |

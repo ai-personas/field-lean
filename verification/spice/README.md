@@ -1,69 +1,37 @@
-# Axiomatic Circuit Theory — SPICE Verification Suite (v1.76.0)
+# FieldLean — `ngspice` Hardware Verification Suite (`v1.94.0`)
 
-This directory contains the complete SPICE verification reports, physical COTS netlists, automated benchmark runners, and zipped netlist bundles for **Axiomatic Circuit Theory** (**v1.76.0** / `v176`, covering Modules M01–M176 + S27 across **66 SPICE packs / 324/324 PASS**).
+This directory contains the companion `ngspice` COTS benchmark reports, standalone netlists, and Python verification runners cross-checking **FieldLean** (`v1.94.0`, covering Modules `M01–M192` + `S27` across **85 SPICE packs / `465/465 PASS`**).
 
-## Verification Summary (`v1.76.0`)
+## Verification Summary (`v1.94.0`)
 
-- **Coverage:** **324 / 324 PASS (100.0%)** across **66 parallel packs** covering **176 / 176 `M`-modules** (`M01–M176` + `S27`).
-- **Element-Card Scrutiny Audit (`324` netlists):**
-  - `PHYSICAL_COTS`: **212** (65.4%) — pure passive `R/L/C/K`, diodes, BJTs, MOSFETs, switches, and native nonlinear elements (zero `B`/`E`/`G`/`H`/`F` cards).
-  - `HYBRID_ANALOG`: **47** (14.5%) — COTS + linear `E/G/H/F` controlled blocks (zero `B`-sources).
-  - `BEHAVIORAL_EMULATION`: **65** (20.1%) — `B`-source behavioral ODE emulations.
-  - **Non-Behavioral Hardware (`PHYSICAL_COTS` + `HYBRID_ANALOG`):** **259 / 324 (79.9%)**.
-- **Bench Measurability Tiers:** **253** Tier-1 Direct COTS Benchtop | **55** Tier-2 RF / Active / Precision Bench | **16** Tier-3 Cryogenic / Idealized or Behavioral Emulation.
-- **Latest Additions (`v1.75`–`v1.76.0`):**
-  - **Pack 65 (`M175` — `4/4 PASS`, 100% `PHYSICAL_COTS`):** Constructive `NonOrderedField` & `ComplexExt` AC phasor Tellegen-Poynting cohomology, Zobel/Boucherot immittance, and 50-Ohm Cayley Smith-chart scattering (`B175_01`–`B175_04`), cross-verified against exact `scipy.linalg.solve` complex MNA.
-  - **Pack 66 (`M176` — `6/6 PASS`, 100% `PHYSICAL_COTS`):** Non-ordered field harmonic oscillation, PT-symmetric wireless dimer, open-vs-closed self-starting BJT harvester, inductorless chiral BJT gyrator-C quadrature ring, high-Q conjugate rectenna (`26x` boost), and balanced dual-varactor `2*f0` parametric harvester (`B176_01`–`B176_06`), cross-verified against `scipy` DOP853 & exact complex MNA.
+- **Total Coverage:** **465 / 465 PASS (100.0%)** across **85 packs** (`M01–M192` + `S27`):
+  - `PHYSICAL_COTS`: **349** (`75.1%`) — pure passive `R/L/C/K`, diodes, BJTs, MOSFETs, switches, and native nonlinear elements.
+  - `HYBRID_ANALOG`: **50** (`10.8%`) — COTS + linear controlled blocks.
+  - `BEHAVIORAL_EMUL`: **66** (`14.2%`) — behavioral ODE emulations.
+- **Standalone CI-Verified Packs (`Packs 67–85`, tracked directly in `netlists/`):**
+  - `pack_67_m178` – `pack_71_m182` (`20` primary netlists): Capacitive desalination, `GF5` vortex, 3-stage purifier, projective honeycomb, and sub-Debye intercalation.
+  - `pack_72_m183` – `pack_73_m184` (`8` netlists): Radiative sky-window and non-equilibrium Manley–Rowe thermal networks.
+  - `pack_74_m177` – `pack_77_m177_casimir_zpe` (`16` netlists): Categorical open-port hardware benchmarks.
+  - `pack_78_m185_categorical_casimir` (`10` netlists): Hochschild cavity cocycles, Smith-chart matching, and `EP_4` sensors.
+  - `pack_79_m186` – `pack_82_m189` (`40` netlists): COTS stock synthesis, PCB tiles, dual Gerber/GDSII hardware IR, and synchronous RTL/STA/CTS signoff.
+  - `pack_83_m190_photovoltaic_multisystem` (`17` netlists): Chiral circulator, shift-current PV, shade equalizers, crack tomography, and skewed-Wheatstone duplexer.
+  - `pack_84_m191_topology_2d_3d_4d_nd` (`10` netlists) & `pack_85_m192_b10_3dic_topological_foundry` (`20` netlists): Higher-dimensional topologies, Calderón cloaking, Brunnian interlocks, `PG(2,3)` NoCs, and `PTM` 3D-IC TSV buses.
 
 ## Directory Layout
 
-- `reports/` — Markdown verification and bench-reality audit reports (`M133`, `M173`, `M174`, `M175`, `M176`, `WAVE12`, `WAVE13`, `SPICE_BENCHMARK_REPORT`, `SPICE_BENCH_REALITY_REPORT`, `SPICE_SCRUTINY_AND_ROBUSTNESS_AUDIT`).
-- `netlists/` — Standalone physical COTS `.cir` netlists (`pack_65`–`pack_85`, `b176_01`–`b176_06`, `b173_01`–`b173_06`, `m134`, `m135`) using passive R/L/C, varactor/switching diodes, BJTs, MOSFETs, and transistor-level op-amp macros.
-- `runners/` — Python verification runners (`run_all_spice_benchmarks_v176.py`, `verify_m176_spice_suite.py`, `verify_m175_spice_suite.py`, `verify_m174_spice_suite.py`, and module-specific verifiers) and JSON benchmark result ledgers (`spice_results_v176_324netlists.json`, etc.).
-
-## Prerequisites
-
-- **ngspice** (batch mode: `ngspice -b <netlist.cir>`)
-- **Python 3.10+** with packages listed in `requirements.txt` (`numpy`, `scipy`):
-
-```bash
-pip install -r requirements.txt
-```
+- [`reports/`](reports/) — Markdown verification and bench-reality audit reports (`M133`, `M173–M176`, `WAVE12`, `WAVE13`, `SPICE_BENCHMARK_REPORT`, `SPICE_BENCH_REALITY_REPORT`, `SPICE_SCRUTINY_AND_ROBUSTNESS_AUDIT`).
+- [`netlists/`](netlists/) — Standalone `.cir` netlists (`pack_67`–`pack_85` and `M134`/`M135`/`M173`/`M176` decks).
+- [`runners/`](runners/) — Python `ngspice` verification runners and benchmark ledgers.
 
 ## Quick Start
 
-### 1. Run the Full 66-Pack / 324-Netlist Suite (`v1.76.0`)
-
-Extract the netlist bundles from `04_netlist_bundles/` into a working directory (or pass `--root` pointing to your extracted benchmark root) and invoke the unified v176 runner:
-
 ```bash
-python3 verification/spice/runners/run_all_spice_benchmarks_v176.py --no-write
+# Run individual standalone COTS decks in batch mode:
+ngspice -b verification/spice/netlists/pack_83_m190_photovoltaic_multisystem/b190_01_chiral_circulator_shift_current_fresnel_ebd_nonfoster.cir
+
+# Run the M175–M192 ngspice-coupled pytest oracles:
+pytest -v verification/simulator/checks/check_m175_complex_field_smith_phasor.py \
+          verification/simulator/checks/check_m190_photovoltaic_multisystem_theorems.py
 ```
 
-Useful flags:
-- `--jobs N` — Parallel worker count (defaults to `os.cpu_count()`).
-- `--no-write` — Run verification without writing `spice_results_v176_324netlists.json`, Markdown reports, or ZIP bundles.
-- Non-zero exit code (`1`) is returned automatically if any netlist fails (`n_pass < n_total`).
-
-### 2. Run the Pack 65 (`M175`) Standalone COTS Suite (4 Netlists)
-
-```bash
-python3 verification/spice/runners/verify_m175_spice_suite.py
-# Optionally emit standalone b175_01.cir .. b175_04.cir netlists:
-python3 verification/spice/runners/verify_m175_spice_suite.py --emit-cir-dir /path/to/pack_65_m175
-```
-
-### 3. Run the Pack 66 (`M176`) Standalone COTS Suite (6 Netlists)
-
-```bash
-python3 verification/spice/runners/verify_m176_spice_suite.py
-# Or specify an explicit directory containing b176_01..b176_06 .cir files:
-python3 verification/spice/runners/verify_m176_spice_suite.py --cir-dir verification/spice/netlists
-```
-
-### 4. Run Individual COTS Netlists
-
-```bash
-ngspice -b verification/spice/netlists/b176_04_inductorless_bjt_gyrator_quadrature_ring.cir
-ngspice -b verification/spice/netlists/b173_03_cots_d4_varactor_persistent_dc_chiral_plus.cir
-```
+Full pack-by-pack breakdown: [`docs/THEOREM_INDEX.md`](../../docs/THEOREM_INDEX.md).

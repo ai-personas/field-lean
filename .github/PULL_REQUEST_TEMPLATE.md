@@ -16,5 +16,4 @@
 
 ### Python Simulator & Documentation
 - [ ] `pytest` passes with `numpy>=2.0,<3`
-- [ ] Per-module catalog (`docs/theorems/Module_XX.md`) added/updated
-- [ ] `docs/THEOREM_INDEX.md` updated with relative links and verified counts
+- [ ] Domain theorem docs regenerated (`python3 verification/scripts/generate_theorem_docs.py`) and verified (`--check`)

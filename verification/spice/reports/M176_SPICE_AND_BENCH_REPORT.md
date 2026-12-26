@@ -76,7 +76,7 @@ Two reverse-biased COTS hyperabrupt varactor diodes (`DVAR`: `Cjo = 150 pF, Vj =
 Run the standalone Pack 66 (`Module_176`) verification suite directly against the 6 `100% PHYSICAL_COTS` `.cir` netlists:
 
 ```bash
-# Run from spice/03_runners_and_results/ (auto-discovers ../02_cots_netlists/ or same-folder .cir files)
+# Run from verification/spice/runners/ (auto-discovers ../netlists/ or same-folder .cir files)
 python3 verify_m176_spice_suite.py
 
 # Or specify explicit netlist and output directories:
