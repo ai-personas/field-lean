@@ -3294,8 +3294,8 @@ theorem adhoc_gf180_cert :
     inferSocPorts spec_adhoc_gf180_retimed.graph = some (1, 1) ∧
     isCombLoopFree spec_adhoc_gf180_retimed.graph = true := ⟨rfl, rfl⟩
 
-#print axioms M189SyncMixedSocSpecs.adhoc_gf180_cert
-end M189SyncMixedSocSpecs
+#print axioms SyncMixedSocSpecs.adhoc_gf180_cert
+end SyncMixedSocSpecs
 """
         )
         adhoc_p = tp / "adhoc_gf180.lean"

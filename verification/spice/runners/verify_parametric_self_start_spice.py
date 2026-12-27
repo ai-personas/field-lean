@@ -80,7 +80,7 @@ def verify_b174_01(workdir: Path) -> dict:
         "id": "B174_01",
         "classification": "HYBRID_ANALOG",
         "modules": ["M174"],
-        "theorem_name": "Sub-Threshold Ambient Parametric Pump Exponential Decay (m = 0.02 < 2/Q = 0.04; m174_parametric_self_start_threshold_iff)",
+        "theorem_name": "Sub-Threshold Ambient Parametric Pump Exponential Decay (m = 0.02 < 2/Q = 0.04; parPmp_parametric_self_start_threshold_iff)",
         "theoretical_value": "m = 0.02 < 2/Q0 = 0.04 => gamma = -50 s^-1, V_C0 decays to < 10 uV, V_load ~ 0 V",
         "spice_measured": f"V_C0_pk(late)={late_vc0_pk*1e6:.3f} uV (from {init_pk*1e3:.2f} mV seed, decay={decay_ratio:.2e}), V_load={late_vdc_avg*1e9:.4f} nV",
         "rel_error_or_drift": f"{decay_ratio:.3e}",
@@ -196,7 +196,7 @@ def verify_b174_03(workdir: Path) -> dict:
         "id": "B174_03",
         "classification": "HYBRID_ANALOG",
         "modules": ["M174"],
-        "theorem_name": "Mathieu Parametric Threshold Boundary Sweep (m = 0.03 vs m = 0.08 across 2/Q_eff = 0.04; m174_parametric_self_start_threshold_iff)",
+        "theorem_name": "Mathieu Parametric Threshold Boundary Sweep (m = 0.03 vs m = 0.08 across 2/Q_eff = 0.04; parPmp_parametric_self_start_threshold_iff)",
         "theoretical_value": "Sharp bifurcation at 2/Q_eff = 0.04: m=0.03 decays to uV (V_dc~0); m=0.08 self-starts to V_dc > 0.2 V",
         "spice_measured": (
             f"m=0.03: V_C0_pk={vc0_a_pk*1e6:.3f} uV, V_load={vdc_a_avg*1e9:.4f} nV | "

@@ -16,8 +16,8 @@ universe u
 /-!
 # Lift08: Multi-Carrier Lifting of Electro-Thermo-Magnetic, Quantum-ETM & OmniPhysical Steps
 
-Covers all 25 assigned order-free projections across `m177_CommRingCore R`,
-`[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`:
+Covers all 25 assigned order-free projections across `smc_CommRingCore R`,
+`[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`, and `cotsJet_Jet2 GF5`:
 - `CompleteElectroThermoMagneticStep` (13): `h_cap_law`, `h_continuity`, `h_diode_bar`,
   `h_exc_bar`, `h_iMos_edge`, `h_ind_pot`, `h_mem_pot`, `h_vD_pin`, `h_vG_pin`, `h_vS_pin`,
   `h_vTx1_pot`, `h_vTx2_pot`, `h_vbar_pot`.
@@ -33,7 +33,7 @@ Covers all 25 assigned order-free projections across `m177_CommRingCore R`,
 
 
 
-private theorem lift08_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R) {E M : Nat}
+private theorem lift08_finSum_ite_eq {R : Type u} (C : smc_CommRingCore R) {E M : Nat}
     (dsEdge : Fin M → Fin E) (f : Fin E → R) (g : Fin M → R) :
     univRingFinSum C E (fun e =>
       C.mul (f e) (univRingFinSum C M (fun m => if e = dsEdge m then g m else C.zero))) =
@@ -71,28 +71,28 @@ private theorem lift08_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R) {E M
 
 
 /-- Exact 3-terminal MOSFET gate-drain / gate-source potential decomposition over any
-    commutative ring `C : m177_CommRingCore R`. -/
-theorem lift08_mosfet_gate_pin_power_decomp {R : Type u} (C : m177_CommRingCore R)
+    commutative ring `C : smc_CommRingCore R`. -/
+theorem lift08_mosfet_gate_pin_power_decomp {R : Type u} (C : smc_CommRingCore R)
     (vG vD vS iDS : R) :
     C.mul (C.sub vD vS) iDS = C.mul (C.add (C.sub vD vG) (C.sub vG vS)) iDS := by
   congr 1
-  rw [_root_.AxiomaticCircuits.m177_CommRingCore.sub_def C vD vG, _root_.AxiomaticCircuits.m177_CommRingCore.sub_def C vG vS, _root_.AxiomaticCircuits.m177_CommRingCore.sub_def C vD vS,
+  rw [_root_.AxiomaticCircuits.smc_CommRingCore.sub_def C vD vG, _root_.AxiomaticCircuits.smc_CommRingCore.sub_def C vG vS, _root_.AxiomaticCircuits.smc_CommRingCore.sub_def C vD vS,
       C.add_assoc vD (C.neg vG) (C.add vG (C.neg vS)),
       ← C.add_assoc (C.neg vG) vG (C.neg vS),
       C.add_comm (C.neg vG) vG, C.add_neg_cancel, C.zero_add]
 
 /-! ## 2. Lifted `CompleteElectroThermoMagneticStep` (13 Assigned Projections) -/
 
-/-- Order-free nonlinear capacitor discrete-gradient law over any `m177_CommRingCore R`. -/
-def lift08_NonlinearCapLaw {R : Type u} (C : m177_CommRingCore R)
+/-- Order-free nonlinear capacitor discrete-gradient law over any `smc_CommRingCore R`. -/
+def lift08_NonlinearCapLaw {R : Type u} (C : smc_CommRingCore R)
     (q_C U_C : R → R) (v_bar : R → R → R) : Prop :=
   ∀ v0 v1 : R, C.mul (v_bar v0 v1) (C.sub (q_C v1) (q_C v0)) = C.sub (U_C v1) (U_C v0)
 
-/-- Order-free lift of `CompleteElectroThermoMagneticStep` over any `C : m177_CommRingCore R`.
+/-- Order-free lift of `CompleteElectroThermoMagneticStep` over any `C : smc_CommRingCore R`.
     Contains all 13 assigned order-free projections:
     `h_cap_law`, `h_vbar_pot`, `h_ind_pot`, `h_exc_bar`, `h_vTx1_pot`, `h_vTx2_pot`,
     `h_diode_bar`, `h_vG_pin`, `h_vD_pin`, `h_vS_pin`, `h_iMos_edge`, `h_mem_pot`, `h_continuity`. -/
-structure lift08_CETMStep {R : Type u} (C : m177_CommRingCore R)
+structure lift08_CETMStep {R : Type u} (C : smc_CommRingCore R)
     {V E T M N_yee : Nat} (G : CircuitGraph V E) where
   dt             : R
   q_C            : Fin E → (R → R)
@@ -224,7 +224,7 @@ structure lift08_CETMStep {R : Type u} (C : m177_CommRingCore R)
       (C.add (iEddy_bar e) (iExc_bar e))) (iTx_bar e)) (iMos_bar e)) (iM_bar e)) (iYee_bar e)) (iS_bar e)
   h_continuity   : ∀ w : Fin V, univRingDivergence C G i_bar w = C.zero
 
-def lift08_cetmStoredEM {R : Type u} (C : m177_CommRingCore R) {E T N_yee : Nat}
+def lift08_cetmStoredEM {R : Type u} (C : smc_CommRingCore R) {E T N_yee : Nat}
     (U_C : Fin E → (R → R))
     (U_L : Fin E → (R → R → R → R))
     (U_tx : Fin T → (R → R → R))
@@ -237,15 +237,15 @@ def lift08_cetmStoredEM {R : Type u} (C : m177_CommRingCore R) {E T N_yee : Nat}
     (univRingFinSum C T (fun t => U_tx t (iTx1 t) (iTx2 t))))
     (univRingFinSum C N_yee uYee)
 
-def lift08_cetmTotalElecDiss {R : Type u} (C : m177_CommRingCore R) {V E T M N_yee : Nat}
+def lift08_cetmTotalElecDiss {R : Type u} (C : smc_CommRingCore R) {V E T M N_yee : Nat}
     {G : CircuitGraph V E} (S : lift08_CETMStep C (T := T) (M := M) (N_yee := N_yee) G) : R :=
   univRingFinSum C E S.Q_elec_diss
 
-def lift08_cetmStepSourceWork {R : Type u} (C : m177_CommRingCore R) {V E T M N_yee : Nat}
+def lift08_cetmStepSourceWork {R : Type u} (C : smc_CommRingCore R) {V E T M N_yee : Nat}
     {G : CircuitGraph V E} (S : lift08_CETMStep C (T := T) (M := M) (N_yee := N_yee) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e => C.mul (univRingCoboundary C G S.phi_bar e) (S.iS_bar e)))
 
-private theorem lift08_cetm_abelian_12 {R : Type u} (C : m177_CommRingCore R)
+private theorem lift08_cetm_abelian_12 {R : Type u} (C : smc_CommRingCore R)
     (dC dL dTx dY qR qD qH qB qMos qM qMC qRad : R) :
     C.add (C.add (C.add (C.add (C.add (C.add (C.add dC dL) dTx) dY)
       (C.add (C.add (C.add (C.add (C.add qR qD) qH) qB) qMos) qM)) qMC) qRad) C.zero =
@@ -296,9 +296,9 @@ private theorem lift08_cetm_abelian_12 {R : Type u} (C : m177_CommRingCore R)
 
 /-- **Theorem 1 (`lift08_cetm_electromagnetic_subsystem_balance_ring`)**:
     Universal order-free lift of `CompleteElectroThermoMagneticStep` conservation and
-    3-terminal MOSFET pin potential decomposition over ANY `C : m177_CommRingCore R`
-    (instantiates to `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`). -/
-theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m177_CommRingCore R)
+    3-terminal MOSFET pin potential decomposition over ANY `C : smc_CommRingCore R`
+    (instantiates to `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`, and `cotsJet_Jet2 GF5`). -/
+theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : smc_CommRingCore R)
     {V E T M N_yee : Nat} {G : CircuitGraph V E}
     (S : lift08_CETMStep C (T := T) (M := M) (N_yee := N_yee) G) :
     -- (1) Exact EM + dissipation + magnetocaloric + radiation = source work
@@ -544,11 +544,11 @@ theorem lift08_cetm_electromagnetic_subsystem_balance_ring {R : Type u} (C : m17
 
 /-! ## 3. Lifted `UniversalQETMStep` (11 Assigned Projections) -/
 
-/-- Order-free lift of `UniversalQETMStep` over any `C : m177_CommRingCore R`.
+/-- Order-free lift of `UniversalQETMStep` over any `C : smc_CommRingCore R`.
     Contains all 11 assigned order-free projections:
     `h_continuity`, `h_diode_bar`, `h_exc_bar`, `h_iMos_edge`, `h_ind_pot`, `h_mem_pot`,
     `h_vD_pin`, `h_vG_pin`, `h_vS_pin`, `h_vTx1_pot`, `h_vTx2_pot`. -/
-structure lift08_UQETMStep {R : Type u} (C : m177_CommRingCore R)
+structure lift08_UQETMStep {R : Type u} (C : smc_CommRingCore R)
     {V E T M N_yee : Nat} (G : CircuitGraph V E) where
   dt             : R
   q_elec_0       : Fin E → R
@@ -695,8 +695,8 @@ structure lift08_UQETMStep {R : Type u} (C : m177_CommRingCore R)
 /-- **Theorem 2 (`lift08_uqetm_projections_and_quantum_coupling_ring`)**:
     Certifies all 11 lifted `UniversalQETMStep` projections, Josephson DC/AC energy-phase
     coupling, 3-terminal MOSFET pin potential decomposition, and universal Tellegen power
-    balance over ANY `C : m177_CommRingCore R`. -/
-theorem lift08_uqetm_projections_and_quantum_coupling_ring {R : Type u} (C : m177_CommRingCore R)
+    balance over ANY `C : smc_CommRingCore R`. -/
+theorem lift08_uqetm_projections_and_quantum_coupling_ring {R : Type u} (C : smc_CommRingCore R)
     {V E T M N_yee : Nat} {G : CircuitGraph V E}
     (S : lift08_UQETMStep C (T := T) (M := M) (N_yee := N_yee) G) :
     -- (1) Exact Tellegen balance from h_continuity
@@ -732,9 +732,9 @@ theorem lift08_uqetm_projections_and_quantum_coupling_ring {R : Type u} (C : m17
 
 /-! ## 4. Lifted `OmniPhysicalMasterStep` (`h_kcl` + Coupled Balance) -/
 
-/-- Order-free lift of `OmniPhysicalMasterStep` over any `C : m177_CommRingCore R`
+/-- Order-free lift of `OmniPhysicalMasterStep` over any `C : smc_CommRingCore R`
     including `h_kcl` and coupled electrical-thermal-electromagnetic balance. -/
-structure lift08_OmniPhysicalMasterStep {R : Type u} (C : m177_CommRingCore R)
+structure lift08_OmniPhysicalMasterStep {R : Type u} (C : smc_CommRingCore R)
     {V E E_th : Nat} (G_elec : CircuitGraph V E) (G_th : CircuitGraph E E_th) where
   dt        : R
   T_amb     : R
@@ -783,8 +783,8 @@ structure lift08_OmniPhysicalMasterStep {R : Type u} (C : m177_CommRingCore R)
 /-- **Theorem 3 (`lift08_omni_master_kcl_and_tellegen_balance_ring`)**:
     From `h_kcl`, `h_current_split`, and `h_hall_skew_lossless` alone, the total electrical
     source work equals the sum of main (EM/quantum/chemical) and thermoelectric branch work
-    over ANY `C : m177_CommRingCore R`. -/
-theorem lift08_omni_master_kcl_and_tellegen_balance_ring {R : Type u} (C : m177_CommRingCore R)
+    over ANY `C : smc_CommRingCore R`. -/
+theorem lift08_omni_master_kcl_and_tellegen_balance_ring {R : Type u} (C : smc_CommRingCore R)
     {V E E_th : Nat} {G_elec : CircuitGraph V E} {G_th : CircuitGraph E E_th}
     (S : lift08_OmniPhysicalMasterStep C G_elec G_th) :
     -- (1) Exact KCL-driven Tellegen vanishing
@@ -818,8 +818,8 @@ theorem lift08_omni_master_kcl_and_tellegen_balance_ring {R : Type u} (C : m177_
     Over the Weil 2-jet ring `disc_ringJet2CommRingCore C` (`R[ε]/(ε³)`), the 3-terminal
     MOSFET gate-drain/gate-source power decomposition AND the OmniPhysical KCL-Tellegen
     balance hold componentwise for all three jet orders `(val, d1, d2)`. -/
-theorem lift08_weil_2jet_mosfet_and_qetm_sensitivity {R : Type u} (C : m177_CommRingCore R)
-    (vG vD vS iDS : m186d_Jet2 R)
+theorem lift08_weil_2jet_mosfet_and_qetm_sensitivity {R : Type u} (C : smc_CommRingCore R)
+    (vG vD vS iDS : cotsJet_Jet2 R)
     {V E E_th : Nat} {G_elec : CircuitGraph V E} {G_th : CircuitGraph E E_th}
     (S : lift08_OmniPhysicalMasterStep (disc_ringJet2CommRingCore C) G_elec G_th) :
     let JR := disc_ringJet2CommRingCore C
@@ -834,7 +834,7 @@ theorem lift08_weil_2jet_mosfet_and_qetm_sensitivity {R : Type u} (C : m177_Comm
   refine ⟨⟨congrArg FieldLean.Core.UJet2.val hM, congrArg FieldLean.Core.UJet2.d1 hM, congrArg FieldLean.Core.UJet2.d2 hM⟩,
           ⟨congrArg FieldLean.Core.UJet2.val hT, congrArg FieldLean.Core.UJet2.d1 hT, congrArg FieldLean.Core.UJet2.d2 hT⟩⟩
 
-/-! ## 6. Concrete `GF5` and `m186d_Jet2 GF5` (125-Element) Multi-Physics Witnesses -/
+/-! ## 6. Concrete `GF5` and `cotsJet_Jet2 GF5` (125-Element) Multi-Physics Witnesses -/
 
 /-- Single-edge self-loop graph (`V = 1, E = 1`) for non-trivial concrete multi-physics witnesses. -/
 def lift08_selfLoopGraph : CircuitGraph 1 1 where
@@ -843,24 +843,24 @@ def lift08_selfLoopGraph : CircuitGraph 1 1 where
 
 /-- **Theorem 5 (`lift08_gf5_and_jet2_gf5_multiphysics_witnesses`)**:
     Exhibits concrete, non-trivial MOSFET & OmniPhysical KCL-Tellegen witnesses over
-    both `GF5` (5-element field) and `m186d_Jet2 GF5` (125-element Galois 2-jet ring),
+    both `GF5` (5-element field) and `cotsJet_Jet2 GF5` (125-element Galois 2-jet ring),
     with non-zero currents, potentials, and first-order Weil perturbations. -/
 theorem lift08_gf5_and_jet2_gf5_multiphysics_witnesses :
     let JG5 := disc_ringJet2CommRingCore univGF5CommRingCore
-    let vG5 : m186d_Jet2 GF5 := ⟨GF5.z3, GF5.z1, GF5.z0⟩
-    let vD5 : m186d_Jet2 GF5 := ⟨GF5.z4, GF5.z2, GF5.z1⟩
-    let vS5 : m186d_Jet2 GF5 := ⟨GF5.z1, GF5.z4, GF5.z0⟩
-    let iDS5 : m186d_Jet2 GF5 := ⟨GF5.z2, GF5.z3, GF5.z1⟩
+    let vG5 : cotsJet_Jet2 GF5 := ⟨GF5.z3, GF5.z1, GF5.z0⟩
+    let vD5 : cotsJet_Jet2 GF5 := ⟨GF5.z4, GF5.z2, GF5.z1⟩
+    let vS5 : cotsJet_Jet2 GF5 := ⟨GF5.z1, GF5.z4, GF5.z0⟩
+    let iDS5 : cotsJet_Jet2 GF5 := ⟨GF5.z2, GF5.z3, GF5.z1⟩
     -- (1) Concrete non-trivial GF5 MOSFET gate-pin power decomposition:
     (univGF5CommRingCore.mul (univGF5CommRingCore.sub GF5.z4 GF5.z1) GF5.z2 =
       univGF5CommRingCore.mul
         (univGF5CommRingCore.add (univGF5CommRingCore.sub GF5.z4 GF5.z3)
                                  (univGF5CommRingCore.sub GF5.z3 GF5.z1)) GF5.z2 ∧
      univGF5CommRingCore.mul (univGF5CommRingCore.sub GF5.z4 GF5.z1) GF5.z2 = GF5.z1) ∧
-    -- (2) Concrete non-trivial 125-element m186d_Jet2 GF5 MOSFET decomposition:
+    -- (2) Concrete non-trivial 125-element cotsJet_Jet2 GF5 MOSFET decomposition:
     (JG5.mul (JG5.sub vD5 vS5) iDS5 =
       JG5.mul (JG5.add (JG5.sub vD5 vG5) (JG5.sub vG5 vS5)) iDS5) ∧
-    -- (3) Exact zero-d1/d2 Tellegen vanishing on self-loop graph over m186d_Jet2 GF5:
+    -- (3) Exact zero-d1/d2 Tellegen vanishing on self-loop graph over cotsJet_Jet2 GF5:
     (univRingDot JG5 (univRingCoboundary JG5 lift08_selfLoopGraph (fun _ => vD5)) (fun _ => iDS5) =
       JG5.zero) := by
   exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
@@ -868,13 +868,13 @@ theorem lift08_gf5_and_jet2_gf5_multiphysics_witnesses :
 /-! ## 7. Slice 08 Master Multi-Carrier Synthesis Theorem -/
 
 /-- **Theorem 6 (`lift08_slice08_master_multicarrier_synthesis`)**:
-    Unites `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5` across the lifted
+    Unites `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5` across the lifted
     3-terminal MOSFET pin potential decomposition, `OmniPhysicalMasterStep` KCL-Tellegen
     power partition, and Weil 2-jet sensitivity conservation. -/
 theorem lift08_slice08_master_multicarrier_synthesis
     {K : Type u} [NonOrderedField K]
     (vG vD vS iDS : K)
-    (vGj vDj vSj iDSj : m186d_Jet2 K)
+    (vGj vDj vSj iDSj : cotsJet_Jet2 K)
     {V E E_th : Nat} {G_elec : CircuitGraph V E} {G_th : CircuitGraph E E_th}
     (S_k : lift08_OmniPhysicalMasterStep (univNoFToCommRingCore K) G_elec G_th)
     (S_j : lift08_OmniPhysicalMasterStep (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) G_elec G_th) :
@@ -883,11 +883,11 @@ theorem lift08_slice08_master_multicarrier_synthesis
     -- (1) NonOrderedField K MOSFET decomposition & OmniPhysical KCL-Tellegen balance
     (CK.mul (CK.sub vD vS) iDS = CK.mul (CK.add (CK.sub vD vG) (CK.sub vG vS)) iDS ∧
      univRingDot CK (univRingCoboundary CK G_elec S_k.phi_bar) S_k.iTot_bar = CK.zero) ∧
-    -- (2) Weil 2-jet m186d_Jet2 K MOSFET & OmniPhysical sensitivity conservation
+    -- (2) Weil 2-jet cotsJet_Jet2 K MOSFET & OmniPhysical sensitivity conservation
     ((JK.mul (JK.sub vDj vSj) iDSj).d1 = (JK.mul (JK.add (JK.sub vDj vGj) (JK.sub vGj vSj)) iDSj).d1 ∧
      (univRingDot JK (univRingCoboundary JK G_elec S_j.phi_bar) S_j.iTot_bar).d1 = CK.zero ∧
      (univRingDot JK (univRingCoboundary JK G_elec S_j.phi_bar) S_j.iTot_bar).d2 = CK.zero) ∧
-    -- (3) Concrete GF5 & 125-element m186d_Jet2 GF5 witness verification
+    -- (3) Concrete GF5 & 125-element cotsJet_Jet2 GF5 witness verification
     (univGF5CommRingCore.mul (univGF5CommRingCore.sub GF5.z4 GF5.z1) GF5.z2 = GF5.z1) := by
   have h1 := lift08_mosfet_gate_pin_power_decomp (univNoFToCommRingCore K) vG vD vS iDS
   have h2 := (lift08_omni_master_kcl_and_tellegen_balance_ring (univNoFToCommRingCore K) S_k).1

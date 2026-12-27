@@ -17,7 +17,7 @@ Library Design:
   - Canonical zero-axiom ring helper definitions are exported in `AlgebraStd.Ring`.
   - All constructive multivariate polynomial normalizer theorems (`PolyExpr`,
     `NormPoly`, `evalPolyExpr_eq_evalNormPoly`, `poly_eq_of_norm_eq`, and the
-    5 classic multi-variable identities over ANY `m177_CommRingCore R`) are
+    5 classic multi-variable identities over ANY `smc_CommRingCore R`) are
     zero-axiom public `theorem`s proved strictly via structural recursion and `rw`
     (zero `simp`, zero `omega`, zero `by_cases`, zero `propext`).
 ================================================================================
@@ -67,11 +67,11 @@ def mul : SInt → SInt → SInt
   | .pos a, .neg b => .neg (a * b + a + b)
   | .neg a, .pos b => .neg (a * b + a + b)
 
-def evalNat {R : Type u} (cr : m177_CommRingCore R) : Nat → R
+def evalNat {R : Type u} (cr : smc_CommRingCore R) : Nat → R
   | 0 => cr.zero
   | n + 1 => cr.add (evalNat cr n) cr.one
 
-def eval {R : Type u} (cr : m177_CommRingCore R) : SInt → R
+def eval {R : Type u} (cr : smc_CommRingCore R) : SInt → R
   | .zero => cr.zero
   | .pos n => evalNat cr (n + 1)
   | .neg n => cr.neg (evalNat cr (n + 1))
@@ -88,7 +88,7 @@ def eval {R : Type u} (cr : m177_CommRingCore R) : SInt → R
 
 
 
-private theorem evalNat_add {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) :
+private theorem evalNat_add {R : Type u} (cr : smc_CommRingCore R) (a b : Nat) :
     evalNat cr (a + b) = cr.add (evalNat cr a) (evalNat cr b) := by
   induction b with
   | zero => exact (cr.add_zero (evalNat cr a)).symm
@@ -96,7 +96,7 @@ private theorem evalNat_add {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) 
     change cr.add (evalNat cr (a + k)) cr.one = cr.add (evalNat cr a) (cr.add (evalNat cr k) cr.one)
     rw [ih, cr.add_assoc]
 
-private theorem evalNat_mul {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) :
+private theorem evalNat_mul {R : Type u} (cr : smc_CommRingCore R) (a b : Nat) :
     evalNat cr (a * b) = cr.mul (evalNat cr a) (evalNat cr b) := by
   induction b with
   | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr (evalNat cr a)).symm
@@ -104,7 +104,7 @@ private theorem evalNat_mul {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) 
     change evalNat cr (a * k + a) = cr.mul (evalNat cr a) (cr.add (evalNat cr k) cr.one)
     rw [evalNat_add, ih, cr.left_distrib, cr.mul_one]
 
-private theorem eval_subNat {R : Type u} (cr : m177_CommRingCore R) :
+private theorem eval_subNat {R : Type u} (cr : smc_CommRingCore R) :
     ∀ (a b : Nat), eval cr (subNat a b) = cr.add (evalNat cr (a + 1)) (cr.neg (evalNat cr (b + 1)))
   | 0, 0 => (cr.add_neg_cancel (evalNat cr 1)).symm
   | a + 1, 0 => by
@@ -123,7 +123,7 @@ private theorem eval_subNat {R : Type u} (cr : m177_CommRingCore R) :
         _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr cr.one (cr.neg (evalNat cr (b + 1))) (cr.neg cr.one),
         cr.add_neg_cancel, cr.add_zero]
 
-private theorem eval_neg {R : Type u} (cr : m177_CommRingCore R) (x : SInt) :
+private theorem eval_neg {R : Type u} (cr : smc_CommRingCore R) (x : SInt) :
     eval cr (negS x) = cr.neg (eval cr x) := by
   cases x with
   | zero => exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr).symm
@@ -133,7 +133,7 @@ private theorem eval_neg {R : Type u} (cr : m177_CommRingCore R) (x : SInt) :
 private theorem nat_succ_add_succ (a b : Nat) : a + b + 1 + 1 = (a + 1) + (b + 1) := by
   rw [Nat.add_succ (a + 1) b, Nat.succ_add a b]
 
-private theorem eval_add {R : Type u} (cr : m177_CommRingCore R) (x y : SInt) :
+private theorem eval_add {R : Type u} (cr : smc_CommRingCore R) (x y : SInt) :
     eval cr (add x y) = cr.add (eval cr x) (eval cr y) := by
   cases x with
   | zero =>
@@ -160,7 +160,7 @@ private theorem nat_mul_succ_succ (a b : Nat) : (a * b + a + b) + 1 = (a + 1) * 
   rw [Nat.mul_succ (a + 1) b, Nat.succ_mul a b, Nat.add_assoc (a * b) b (a + 1),
       ← Nat.add_assoc b a 1, Nat.add_comm b a, Nat.add_assoc (a * b) a b, Nat.add_assoc (a * b) (a + b) 1]
 
-private theorem eval_mul {R : Type u} (cr : m177_CommRingCore R) (x y : SInt) :
+private theorem eval_mul {R : Type u} (cr : smc_CommRingCore R) (x y : SInt) :
     eval cr (mul x y) = cr.mul (eval cr x) (eval cr y) := by
   cases x with
   | zero =>
@@ -233,11 +233,11 @@ def monoMul : Mono → Mono → Mono
   | [], m2 => m2
   | (i, e) :: t, m2 => monoInsert i e (monoMul t m2)
 
-def powR {R : Type u} (cr : m177_CommRingCore R) (x : R) : Nat → R
+def powR {R : Type u} (cr : smc_CommRingCore R) (x : R) : Nat → R
   | 0 => cr.one
   | n + 1 => cr.mul x (powR cr x n)
 
-private theorem powR_add {R : Type u} (cr : m177_CommRingCore R) (x : R) (a b : Nat) :
+private theorem powR_add {R : Type u} (cr : smc_CommRingCore R) (x : R) (a b : Nat) :
     powR cr x (a + b) = cr.mul (powR cr x a) (powR cr x b) := by
   induction a with
   | zero =>
@@ -248,11 +248,11 @@ private theorem powR_add {R : Type u} (cr : m177_CommRingCore R) (x : R) (a b : 
     change cr.mul x (powR cr x (k + b)) = cr.mul (cr.mul x (powR cr x k)) (powR cr x b)
     rw [ih, cr.mul_assoc]
 
-def evalMono {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) : Mono → R
+def evalMono {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) : Mono → R
   | [] => cr.one
   | (i, e) :: t => cr.mul (powR cr (env i) e) (evalMono cr env t)
 
-private theorem eval_monoInsert {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R)
+private theorem eval_monoInsert {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R)
     (i e : Nat) : ∀ m : Mono,
     evalMono cr env (monoInsert i e m) = cr.mul (powR cr (env i) e) (evalMono cr env m)
   | [] => rfl
@@ -271,7 +271,7 @@ private theorem eval_monoInsert {R : Type u} (cr : m177_CommRingCore R) (env : N
              cr.mul (powR cr (env i) e) (cr.mul (powR cr (env i) f) (evalMono cr env t))
       rw [powR_add, cr.mul_assoc]
 
-private theorem evalMono_mul {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) :
+private theorem evalMono_mul {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) :
     ∀ (m1 m2 : Mono), evalMono cr env (monoMul m1 m2) = cr.mul (evalMono cr env m1) (evalMono cr env m2)
   | [], m2 => (cr.one_mul (evalMono cr env m2)).symm
   | (i, e) :: t, m2 => by
@@ -338,11 +338,11 @@ def normPow (p : NormPoly) : Nat → NormPoly
   | 0 => [(SInt.pos 0, [])]
   | n + 1 => normMul p (normPow p n)
 
-def evalNormPoly {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) : NormPoly → R
+def evalNormPoly {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) : NormPoly → R
   | [] => cr.zero
   | (c, m) :: t => cr.add (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env t)
 
-private theorem eval_normCons {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R)
+private theorem eval_normCons {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R)
     (c : SInt) (m : Mono) (p : NormPoly) :
     evalNormPoly cr env (normCons c m p) =
       cr.add (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env p) := by
@@ -354,7 +354,7 @@ private theorem eval_normCons {R : Type u} (cr : m177_CommRingCore R) (env : Nat
   | pos _ => rfl
   | neg _ => rfl
 
-private theorem eval_normInsert {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R)
+private theorem eval_normInsert {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R)
     (c : SInt) (m : Mono) : ∀ p : NormPoly,
     evalNormPoly cr env (normInsert c m p) =
       cr.add (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env p)
@@ -375,7 +375,7 @@ private theorem eval_normInsert {R : Type u} (cr : m177_CommRingCore R) (env : N
       rw [eval_normCons, SInt.eval_add, cr.right_distrib, cr.add_assoc]
       rfl
 
-private theorem eval_normAdd {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) :
+private theorem eval_normAdd {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) :
     ∀ (p q : NormPoly), evalNormPoly cr env (normAdd p q) =
       cr.add (evalNormPoly cr env p) (evalNormPoly cr env q)
   | [], q => (cr.zero_add (evalNormPoly cr env q)).symm
@@ -385,7 +385,7 @@ private theorem eval_normAdd {R : Type u} (cr : m177_CommRingCore R) (env : Nat 
                   (evalNormPoly cr env q)
     rw [eval_normInsert, eval_normAdd cr env t q, cr.add_assoc]
 
-private theorem eval_normNeg {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) :
+private theorem eval_normNeg {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) :
     ∀ p : NormPoly, evalNormPoly cr env (normNeg p) = cr.neg (evalNormPoly cr env p)
   | [] => (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr).symm
   | (c, m) :: t => by
@@ -394,7 +394,7 @@ private theorem eval_normNeg {R : Type u} (cr : m177_CommRingCore R) (env : Nat 
            cr.neg (cr.add (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env t))
     rw [SInt.eval_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, eval_normNeg cr env t, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
-private theorem eval_normMulTerm {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R)
+private theorem eval_normMulTerm {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R)
     (c : SInt) (m : Mono) :
     ∀ q : NormPoly, evalNormPoly cr env (normMulTerm c m q) =
       cr.mul (cr.mul (SInt.eval cr c) (evalMono cr env m)) (evalNormPoly cr env q)
@@ -424,7 +424,7 @@ private theorem eval_normMulTerm {R : Type u} (cr : m177_CommRingCore R) (env : 
                 rw [← cr.mul_assoc]
     rw [hmul]
 
-private theorem eval_normMul {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) :
+private theorem eval_normMul {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) :
     ∀ (p q : NormPoly), evalNormPoly cr env (normMul p q) =
       cr.mul (evalNormPoly cr env p) (evalNormPoly cr env q)
   | [], q => (_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul cr (evalNormPoly cr env q)).symm
@@ -434,7 +434,7 @@ private theorem eval_normMul {R : Type u} (cr : m177_CommRingCore R) (env : Nat 
                   (evalNormPoly cr env q)
     rw [eval_normAdd, eval_normMulTerm, eval_normMul cr env t q, cr.right_distrib]
 
-private theorem eval_normPow {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R)
+private theorem eval_normPow {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R)
     (p : NormPoly) : ∀ n : Nat,
     evalNormPoly cr env (normPow p n) = powR cr (evalNormPoly cr env p) n
   | 0 => by
@@ -456,7 +456,7 @@ inductive PolyExpr : Type
   | mul : PolyExpr → PolyExpr → PolyExpr
   | pow : PolyExpr → Nat → PolyExpr
 
-def evalPolyExpr {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) : PolyExpr → R
+def evalPolyExpr {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) : PolyExpr → R
   | .constZ c => SInt.eval cr c
   | .var i => env i
   | .add a b => cr.add (evalPolyExpr cr env a) (evalPolyExpr cr env b)
@@ -474,7 +474,7 @@ def normalizePoly : PolyExpr → NormPoly
   | .mul a b => normMul (normalizePoly a) (normalizePoly b)
   | .pow a n => normPow (normalizePoly a) n
 
-theorem evalPolyExpr_eq_evalNormPoly {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R) :
+theorem evalPolyExpr_eq_evalNormPoly {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R) :
     ∀ e : PolyExpr, evalPolyExpr cr env e = evalNormPoly cr env (normalizePoly e)
   | .constZ c => by
     change SInt.eval cr c = evalNormPoly cr env (normCons c [] [])
@@ -504,7 +504,7 @@ theorem evalPolyExpr_eq_evalNormPoly {R : Type u} (cr : m177_CommRingCore R) (en
     change powR cr (evalPolyExpr cr env a) n = evalNormPoly cr env (normPow (normalizePoly a) n)
     rw [eval_normPow, ← evalPolyExpr_eq_evalNormPoly cr env a]
 
-theorem poly_eq_of_norm_eq {R : Type u} (cr : m177_CommRingCore R) (env : Nat → R)
+theorem poly_eq_of_norm_eq {R : Type u} (cr : smc_CommRingCore R) (env : Nat → R)
     (p q : PolyExpr) (h : normalizePoly p = normalizePoly q) :
     evalPolyExpr cr env p = evalPolyExpr cr env q := by
   rw [evalPolyExpr_eq_evalNormPoly cr env p, evalPolyExpr_eq_evalNormPoly cr env q, h]
@@ -528,7 +528,7 @@ private def eulerRHS : PolyExpr :=
 set_option maxHeartbeats 800000 in
 private theorem euler_norm_eq : normalizePoly eulerLHS = normalizePoly eulerRHS := rfl
 
-theorem euler_four_square {R : Type u} (cr : m177_CommRingCore R)
+theorem euler_four_square {R : Type u} (cr : smc_CommRingCore R)
     (a1 a2 a3 a4 b1 b2 b3 b4 : R) :
     let env : Nat → R := fun i => match i with
       | 0 => a1 | 1 => a2 | 2 => a3 | 3 => a4
@@ -561,7 +561,7 @@ private def lagrangeRHS : PolyExpr :=
 
 private theorem lagrange_norm_eq : normalizePoly lagrangeLHS = normalizePoly lagrangeRHS := rfl
 
-theorem lagrange_identity_3d {R : Type u} (cr : m177_CommRingCore R)
+theorem lagrange_identity_3d {R : Type u} (cr : smc_CommRingCore R)
     (a1 a2 a3 b1 b2 b3 : R) :
     let env : Nat → R := fun i => match i with
       | 0 => a1 | 1 => a2 | 2 => a3 | 3 => b1 | 4 => b2 | _ => b3
@@ -601,7 +601,7 @@ private def waDet3 : PolyExpr :=
 set_option maxHeartbeats 1600000 in
 private theorem wa_norm_eq : normalizePoly waDet2 = normalizePoly waDet3 := rfl
 
-theorem weinstein_aronszajn_2x3 {R : Type u} (cr : m177_CommRingCore R)
+theorem weinstein_aronszajn_2x3 {R : Type u} (cr : smc_CommRingCore R)
     (a00 a01 a02 a10 a11 a12 b00 b01 b10 b11 b20 b21 : R) :
     let env : Nat → R := fun i => match i with
       | 0 => a00 | 1 => a01 | 2 => a02 | 3 => a10 | 4 => a11 | 5 => a12
@@ -630,34 +630,34 @@ theorem weinstein_aronszajn_2x3 {R : Type u} (cr : m177_CommRingCore R)
 
 abbrev Q4 (R : Type u) := R × R × R × R
 
-private def q4Add {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : Q4 R :=
+private def q4Add {R : Type u} (cr : smc_CommRingCore R) (x y : Q4 R) : Q4 R :=
   (cr.add x.1 y.1, cr.add x.2.1 y.2.1, cr.add x.2.2.1 y.2.2.1, cr.add x.2.2.2 y.2.2.2)
 
-private def q4Sub {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : Q4 R :=
+private def q4Sub {R : Type u} (cr : smc_CommRingCore R) (x y : Q4 R) : Q4 R :=
   (cr.sub x.1 y.1, cr.sub x.2.1 y.2.1, cr.sub x.2.2.1 y.2.2.1, cr.sub x.2.2.2 y.2.2.2)
 
-private def q4Conj {R : Type u} (cr : m177_CommRingCore R) (x : Q4 R) : Q4 R :=
+private def q4Conj {R : Type u} (cr : smc_CommRingCore R) (x : Q4 R) : Q4 R :=
   (x.1, cr.neg x.2.1, cr.neg x.2.2.1, cr.neg x.2.2.2)
 
-def q4Mul {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : Q4 R :=
+def q4Mul {R : Type u} (cr : smc_CommRingCore R) (x y : Q4 R) : Q4 R :=
   (cr.sub (cr.sub (cr.sub (cr.mul x.1 y.1) (cr.mul x.2.1 y.2.1)) (cr.mul x.2.2.1 y.2.2.1)) (cr.mul x.2.2.2 y.2.2.2),
    cr.sub (cr.add (cr.add (cr.mul x.1 y.2.1) (cr.mul x.2.1 y.1)) (cr.mul x.2.2.1 y.2.2.2)) (cr.mul x.2.2.2 y.2.2.1),
    cr.add (cr.add (cr.sub (cr.mul x.1 y.2.2.1) (cr.mul x.2.1 y.2.2.2)) (cr.mul x.2.2.1 y.1)) (cr.mul x.2.2.2 y.2.1),
    cr.add (cr.sub (cr.add (cr.mul x.1 y.2.2.2) (cr.mul x.2.1 y.2.2.1)) (cr.mul x.2.2.1 y.2.1)) (cr.mul x.2.2.2 y.1))
 
-def q4Norm {R : Type u} (cr : m177_CommRingCore R) (x : Q4 R) : R :=
+def q4Norm {R : Type u} (cr : smc_CommRingCore R) (x : Q4 R) : R :=
   cr.add (cr.add (cr.mul x.1 x.1) (cr.mul x.2.1 x.2.1))
          (cr.add (cr.mul x.2.2.1 x.2.2.1) (cr.mul x.2.2.2 x.2.2.2))
 
-private def q4Dot {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) : R :=
+private def q4Dot {R : Type u} (cr : smc_CommRingCore R) (x y : Q4 R) : R :=
   cr.add (cr.add (cr.mul x.1 y.1) (cr.mul x.2.1 y.2.1))
          (cr.add (cr.mul x.2.2.1 y.2.2.1) (cr.mul x.2.2.2 y.2.2.2))
 
-theorem q4Norm_mul {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) :
+theorem q4Norm_mul {R : Type u} (cr : smc_CommRingCore R) (x y : Q4 R) :
     q4Norm cr (q4Mul cr x y) = cr.mul (q4Norm cr x) (q4Norm cr y) :=
   (euler_four_square cr x.1 x.2.1 x.2.2.1 x.2.2.2 y.1 y.2.1 y.2.2.1 y.2.2.2).symm
 
-private theorem q4Norm_conj {R : Type u} (cr : m177_CommRingCore R) (x : Q4 R) :
+private theorem q4Norm_conj {R : Type u} (cr : smc_CommRingCore R) (x : Q4 R) :
     q4Norm cr (q4Conj cr x) = q4Norm cr x := by
   unfold q4Norm q4Conj
   dsimp only
@@ -697,7 +697,7 @@ private theorem q4_assoc_norm3 :
     normalizePoly (pQMul (pQMul pQVar0 pQVar4) pQVar8).2.2.2 =
     normalizePoly (pQMul pQVar0 (pQMul pQVar4 pQVar8)).2.2.2 := rfl
 
-theorem q4_mul_assoc {R : Type u} (cr : m177_CommRingCore R) (a b c : Q4 R) :
+theorem q4_mul_assoc {R : Type u} (cr : smc_CommRingCore R) (a b c : Q4 R) :
     q4Mul cr (q4Mul cr a b) c = q4Mul cr a (q4Mul cr b c) := by
   let env : Nat → R := fun i => match i with
     | 0 => a.1 | 1 => a.2.1 | 2 => a.2.2.1 | 3 => a.2.2.2
@@ -713,7 +713,7 @@ private theorem q4_dot_left_norm :
     normalizePoly (pQDot pQVar0 (pQMul pQConj4 pQVar8)) =
     normalizePoly (pQDot (pQMul pQVar4 pQVar0) pQVar8) := rfl
 
-private theorem q4_dot_left_adj {R : Type u} (cr : m177_CommRingCore R) (x s y : Q4 R) :
+private theorem q4_dot_left_adj {R : Type u} (cr : smc_CommRingCore R) (x s y : Q4 R) :
     q4Dot cr x (q4Mul cr (q4Conj cr s) y) = q4Dot cr (q4Mul cr s x) y := by
   let env : Nat → R := fun i => match i with
     | 0 => x.1 | 1 => x.2.1 | 2 => x.2.2.1 | 3 => x.2.2.2
@@ -726,7 +726,7 @@ private theorem q4_dot_right_norm :
     normalizePoly (pQDot (pQMul pQVar0 pQVar8) pQVar4) =
     normalizePoly (pQDot pQVar0 (pQMul pQVar4 pQConj8)) := rfl
 
-private theorem q4_dot_right_adj {R : Type u} (cr : m177_CommRingCore R) (x y r : Q4 R) :
+private theorem q4_dot_right_adj {R : Type u} (cr : smc_CommRingCore R) (x y r : Q4 R) :
     q4Dot cr (q4Mul cr x r) y = q4Dot cr x (q4Mul cr y (q4Conj cr r)) := by
   let env : Nat → R := fun i => match i with
     | 0 => x.1 | 1 => x.2.1 | 2 => x.2.2.1 | 3 => x.2.2.2
@@ -734,13 +734,13 @@ private theorem q4_dot_right_adj {R : Type u} (cr : m177_CommRingCore R) (x y r 
     | 8 => r.1 | 9 => r.2.1 | 10 => r.2.2.1 | _ => r.2.2.2
   exact poly_eq_of_norm_eq cr env _ _ q4_dot_right_norm
 
-private theorem q4Norm_sub_add_cancel {R : Type u} (cr : m177_CommRingCore R)
+private theorem q4Norm_sub_add_cancel {R : Type u} (cr : smc_CommRingCore R)
     (a b c d t : R) :
     cr.add (cr.sub (cr.add a b) t) (cr.add (cr.add c d) t) =
       cr.add (cr.add a b) (cr.add c d) := by
   rw [cr.sub_def, cr.add_assoc, _root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm cr (cr.neg t), cr.neg_add_cancel, cr.add_zero]
 
-private theorem q4Norm_sub {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) :
+private theorem q4Norm_sub {R : Type u} (cr : smc_CommRingCore R) (x y : Q4 R) :
     q4Norm cr (q4Sub cr x y) =
       cr.sub (cr.add (q4Norm cr x) (q4Norm cr y)) (cr.add (q4Dot cr x y) (q4Dot cr x y)) := by
   let env : Nat → R := fun i => match i with
@@ -757,7 +757,7 @@ private theorem q4Norm_sub {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) 
             (.add (.add (.mul (pVar 0) (pVar 4)) (.mul (pVar 1) (pVar 5)))
                   (.add (.mul (pVar 2) (pVar 6)) (.mul (pVar 3) (pVar 7)))))) rfl
 
-private theorem q4Norm_add {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) :
+private theorem q4Norm_add {R : Type u} (cr : smc_CommRingCore R) (x y : Q4 R) :
     q4Norm cr (q4Add cr x y) =
       cr.add (cr.add (q4Norm cr x) (q4Norm cr y)) (cr.add (q4Dot cr x y) (q4Dot cr x y)) := by
   let env : Nat → R := fun i => match i with
@@ -775,9 +775,9 @@ private theorem q4Norm_add {R : Type u} (cr : m177_CommRingCore R) (x y : Q4 R) 
                   (.add (.mul (pVar 2) (pVar 6)) (.mul (pVar 3) (pVar 7)))))) rfl
 
 /-- Degen 8-square octonion norm multiplicativity via Cayley–Dickson doubling
-    over ANY `m177_CommRingCore R` (fast, zero-axiom, uses `euler_four_square` +
+    over ANY `smc_CommRingCore R` (fast, zero-axiom, uses `euler_four_square` +
     `q4_dot_left_adj` + `q4_dot_right_adj` + `q4_mul_assoc`). -/
-theorem degen_eight_square {R : Type u} (cr : m177_CommRingCore R)
+theorem degen_eight_square {R : Type u} (cr : smc_CommRingCore R)
     (a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 : R) :
     let p : Q4 R := (a0, a1, a2, a3)
     let q : Q4 R := (a4, a5, a6, a7)
@@ -825,14 +825,14 @@ end Ring
 /-! ### 6. Reusable Public Standard-Lemma Hub (`AlgebraStd.SharedLemmas`)
 
 Provides polymorphic zero-axiom ring and field helpers over:
-- `(C : m177_CommRingCore R)` (`cr_*`)
+- `(C : smc_CommRingCore R)` (`cr_*`)
 - `[NonOrderedField K]` (`nof_*`, including `nof_natCast` and homomorphisms)
 - `[OrderedField F]` (`of_*`)
 so downstream modules never need to re-prove private ring/field helpers. -/
 
 namespace SharedLemmas
 
--- #### Commutative Ring Core (`m177_CommRingCore`) helpers (complementing `AlgebraStd.Ring`)
+-- #### Commutative Ring Core (`smc_CommRingCore`) helpers (complementing `AlgebraStd.Ring`)
 
 
 

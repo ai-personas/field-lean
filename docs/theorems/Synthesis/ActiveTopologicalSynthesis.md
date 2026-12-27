@@ -7,7 +7,7 @@
 
 ## Module Overview
 
-BRIDGE B03 (`FieldLean.Bridges.B03_ActiveTopological`): ZOBEL MEMORYLESS DIPLEXER IN `OpenPortECat`, COHERENT PERFECT ABSORBER (`CPA`) OVER `m177_CommRingCore R` (`GF5` & `ComplexExt F`), AND `M81` `Vec3` HOLONOMY (`Modules M56–M84` ↔ `FieldLean.Algebra` & `FieldLean.Categorical`)
+BRIDGE B03 (`FieldLean.Bridges.B03_ActiveTopological`): ZOBEL MEMORYLESS DIPLEXER IN `OpenPortECat`, COHERENT PERFECT ABSORBER (`CPA`) OVER `smc_CommRingCore R` (`GF5` & `ComplexExt F`), AND `M81` `Vec3` HOLONOMY (`Modules M56–M84` ↔ `FieldLean.Algebra` & `FieldLean.Categorical`)
 
 ## Public Zero-Axiom Theorems (`6`)
 

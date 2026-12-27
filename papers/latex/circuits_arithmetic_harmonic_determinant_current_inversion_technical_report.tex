@@ -141,7 +141,7 @@ For any positive rates $k_{ab} > 0$, define the Tutte--Schnakenberg directed spa
   \end{tikzpicture}%
   }
   \caption{Self-contained schematic of the Module~135 three-state dual-bath solid-state ring modulated by a uniform global aperture $\lambda \ge 0$, illustrating the hidden counter-flowing phonon--photon vortex ($\pm 81.30\,\mu\text{A}$) at zero-current stall $\lambda_\star = 2$ alongside four concrete real-world engineering applications.}
-  \label{fig:m135_arch}
+  \label{fig:apInv_arch}
 \end{figure}
 
 \section{Cubic-to-Quadratic Degree Collapse and Arithmetic--Harmonic Determinant Duality}
@@ -312,7 +312,7 @@ For $g_{ab}, v_a, r_a, x_a > 0$:
     \end{axis}
   \end{tikzpicture}
   \caption{Self-contained PGFPlots verification of Module~135 exact curves against \texttt{ngspice-39} Pack~23 rate-equation analog markers: (A) primary $-\!\to\!+$ polarity inversion across $\lambda \in [0,5]$ through $\lambda_\star = 2.00$ (\texttt{B135\_\allowbreak{}01}) alongside the non-vanishing hidden phonon--photon vortex $\pm 81.30\,\mu\text{A}$ (\texttt{B135\_\allowbreak{}02}); (B) dual $+\!\to\!-$ polarity inversion at $\lambda_\star = 1/16 = 0.0625$ (\texttt{B135\_\allowbreak{}06}) contrasted with the flat achromatic disequilibrium null (\texttt{B135\_\allowbreak{}03}).}
-  \label{fig:m135_spice}
+  \label{fig:apInv_spice}
 \end{figure}
 
 \section{Formal Kernel Audit, Rate-Equation Analog Scope, and Physical Caveats}
@@ -321,7 +321,7 @@ For $g_{ab}, v_a, r_a, x_a > 0$:
 In \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}IndustrialMagneticsAndBic.lean}, all Module~135 machine-checked theorems (\texttt{10/10} \texttt{invented\us ahd\us *} discovery theorems and their constructive \texttt{OrderedField F} helpers) compile in stock \texttt{Init}-only Lean~4.15.0 without external libraries. Module~135 sits inside the unified \texttt{FieldLean v2.0.1} repository (\texttt{FieldLean/\allowbreak{}All.lean}: \texttt{113} canonical files across \texttt{10} Lake libraries, \texttt{584,005} lines, \texttt{12,884} theorems [\texttt{8,417} public $+$ \texttt{4,467} private], verified with \texttt{0} axioms at \texttt{trustLevel := 0}---\texttt{0} \texttt{propext}, \texttt{0} \texttt{Quot.sound}, \texttt{0} \texttt{Classical.choice}, \texttt{0} \texttt{sorryAx}, \texttt{0} custom \texttt{axiom}, \texttt{0} \texttt{simp}/\texttt{funext}), cross-validated across the \texttt{85}-pack, \texttt{465/465 PASS} \texttt{FieldLean v2.0.1} \texttt{ngspice-39} benchmark suite (Pack~23 = \texttt{M135}, \texttt{6/6 PASS}).
 
 \paragraph{Scope of \texttt{ngspice-39} Verification and Physical Hardware Caveats.}
-To maintain strict experimental clarity, \texttt{ngspice-39} Pack~23 (\texttt{B135\_\allowbreak{}01--B135\_\allowbreak{}06}, Table~\ref{tab:m135_spice}) verifies the \emph{macroscopic rate-equation analog circuit}---in which three unit capacitors encode the state probability vector $V(n_a) \leftrightarrow p_a$ ($\sum_a p_a = 1$) and behavioral voltage-controlled current sources (\texttt{B}-elements) realize the exact linear Markovian branch fluxes $k_{a\to b}(\lambda)p_a - k_{b\to a}(\lambda)p_b$---rather than a fabricated quantum-dot or thermoradiative semiconductor device. Deploying these theorems in physical nanoscale hardware introduces four engineering caveats that bound real-world performance:
+To maintain strict experimental clarity, \texttt{ngspice-39} Pack~23 (\texttt{B135\_\allowbreak{}01--B135\_\allowbreak{}06}, Table~\ref{tab:apInv_spice}) verifies the \emph{macroscopic rate-equation analog circuit}---in which three unit capacitors encode the state probability vector $V(n_a) \leftrightarrow p_a$ ($\sum_a p_a = 1$) and behavioral voltage-controlled current sources (\texttt{B}-elements) realize the exact linear Markovian branch fluxes $k_{a\to b}(\lambda)p_a - k_{b\to a}(\lambda)p_b$---rather than a fabricated quantum-dot or thermoradiative semiconductor device. Deploying these theorems in physical nanoscale hardware introduces four engineering caveats that bound real-world performance:
 \begin{enumerate}
   \item \textbf{Parasitic Phonon and Radiative Leakage Channels:} Parallel conductive shunts, substrate thermal crosstalk, or background blackbody leakage outside the idealized two-bath ring add uncontrolled terms to Eq.~\eqref{eq:parallel_rates}, perturbing $\mathcal{D}_{\mathrm{arith}}$ and $\mathcal{P}_{\mathrm{harm}}$ and shifting the zero-current stall threshold $\lambda_\star$.
   \item \textbf{Thermal Drift and Fugacity Sensitivity:} Because $r_a = \exp((\beta_{\mathrm{cold}} - \beta_{\mathrm{hot}})E_a)$ depends exponentially on inverse temperatures, slow ambient thermal drift shifts the gap products $(P_{12}, P_{21})$ and moves $\lambda_\star$ continuously; operating near the inversion wedge boundary risks losing the reversal unless $T_{\mathrm{hot}}/T_{\mathrm{cold}}$ is stabilized or referenced against an achromatic control (\texttt{B135\_\allowbreak{}03}).
@@ -333,7 +333,7 @@ To maintain strict experimental clarity, \texttt{ngspice-39} Pack~23 (\texttt{B1
 \begin{table}[!htbp]
   \centering
   \caption{Complete \texttt{ngspice-39} Pack 23 Rate-Equation Analog Verification Ledger for Module 135 (\texttt{6/6 PASS} in \texttt{0.22\,s}; \texttt{465/465 PASS} across \texttt{FieldLean v2.0.1} Packs 1--85).}
-  \label{tab:m135_spice}
+  \label{tab:apInv_spice}
   \footnotesize
   \begin{tabularx}{\linewidth}{llYYYl}
     \toprule

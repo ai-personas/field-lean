@@ -17,41 +17,41 @@ Scope Note: Constructive classification of finite-field projective `ℙ¹(𝔽�
 for multi-phase electrode arrays (discrete algebraic combinatorics, not
 continuum fluid-dynamics or fabricated membrane devices):
 
-1. Theorem 181.1 (`m181_punctured_cyclone_zero_divergence_radial_separation_nogo`):
+1. Theorem 181.1 (`phd_punctured_cyclone_zero_divergence_radial_separation_nogo`):
    Punctured-disk multiplicative cyclone `𝔽₅ˣ = [1, 2, 4, 3]` has constant edge
    Wronskian `+8` around all 4 quadrants and identically ZERO azimuthal flux
    divergence at every strip (`0.00%` radial desalination — proving that at
    least one projective stagnation fixed point is topologically required).
-2. Theorem 181.2 (`m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction`):
+2. Theorem 181.2 (`phd_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction`):
    Ternary sign-character `χ_sgn : 𝔽₅ → {0, +1, -1}` preserves exact orthogonality,
    electroneutrality, and constant instantaneous capacitor energy `4 * V₀²` while
    eliminating all `2×` multi-turn step-up transformer windings (`1² < 2²`).
-3. Theorem 181.3 (`m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination`):
+3. Theorem 181.3 (`phd_projective_p1_f5_dual_fixed_point_short_circuit_elimination`):
    Compactifying `𝔽₅` to the 6-point Projective Line `ℙ¹(𝔽₅) = 𝔽₅ ∪ {∞}` creates
    dual `0 V` fixed points (`0` clean crown and `∞` brine stagnation sump), preserves
    constant instantaneous energy `4 * V₀²` and bilateral `+8` conveyors, and cuts
    parasitic bottom antipodal short-circuit Joule loss strictly in half (`2(u+w)² < 4(u+w)²`).
-4. Theorem 181.4 (`m181_p1_f5_unique_single_step_crystallographic_hexagon_classification`):
+4. Theorem 181.4 (`phd_p1_f5_unique_single_step_crystallographic_hexagon_classification`):
    Among all primes `p = 4m + 1` (`m ≥ 1`) admitting `√(-1) ∈ 𝔽_pˣ`, `m = 1` (`p = 5`,
    `#ℙ¹(𝔽₅) = 6`) is the UNIQUE prime with both single-step discrete-log quadrature
    (`Δk = m = 1`, zero multi-cycle wall aliasing) and 2D Euclidean crystallographic
    honeycomb symmetry (`4m + 2 ≤ 6 ↔ m = 1`).
-5. Theorem 181.5 (`m181_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality`):
+5. Theorem 181.5 (`phd_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality`):
    Column-bipartite embedding of `ℙ¹(𝔽₅)` onto the 2D hexagonal honeycomb `ℤ[ω]`
    achieves 100% dual-sided shared-wall voltage identity across all 3 lattice wall
    orientations (`0°/180°`, `60°/240°`, `120°/300°`), reducing physical walls per
    pore from `5` to `3` (`3 < 5`) with zero inter-pore dielectric or substrate stray load.
-6. Theorem 181.6 (`m181_divisor_blowup_octagon_core_ohmic_shielding`):
+6. Theorem 181.6 (`phd_divisor_blowup_octagon_core_ohmic_shielding`):
    Blowing up the `{0, ∞}` stagnation divisor to an 8-strip octagon `[0,1,1,0,0,-1,-1,0]`
    preserves exact orthogonality, constant `4 * V₀²` energy, and `+2` bilateral pumping
    while cutting energized perimeter fraction strictly (`4 / 8 < 4 / 6 < 4 / 5`).
-7. Theorem 181.7 (`m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover`):
+7. Theorem 181.7 (`phd_quaternion_q8_anisotropic_rifled_self_pumping_crossover`):
    Explicit construction of the non-abelian Quaternion group `Q₈ = {±1, ±i, ±j, ±k}`
    (`i² = j² = k² = -1`, `ij = k ≠ -k = ji`) and bottom-up Gouy-Chapman capacitance-divider
    electro-osmotic stall pressure `ΔP_EO(λ_D)`, proving strict self-pumping growth as
    salinity drops (`λ_high < λ_low → ΔP_EO(λ_high) < ΔP_EO(λ_low)`) and exact Stage-2
    nanopore self-pumping surplus at `2 mM` (`171 - 306 < 0`).
-8. Theorem 181.8 (`m181_optimal_solid_state_water_system_pareto_dominance`):
+8. Theorem 181.8 (`phd_optimal_solid_state_water_system_pareto_dominance`):
    End-to-end 3-stage `Module 181` Pareto dominance over `Module 180`: exact `0` bacterial
    penetration, strictly longer quadratic `CaCO₃` anti-scaling CDI lifetime
    (`1 / r_180² < 1 / r_181²`), strictly smaller honeycomb wafer area (`A / 88 < A / 55`),
@@ -63,22 +63,22 @@ section M181OptimalGaloisProjectiveQuaternionWaterSystem
 
 /-! ### Part 1: Local `OrderedField` Numerals & Constructive Order/Field Helpers (`Init`-only) -/
 
-local instance m181_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
+local instance phd_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := (4 : F) + 2
 
-local instance m181_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance phd_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance m181_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 55) where
+local instance phd_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 55) where
   ofNat := (((((8 : F) + 8) + 8) + 8) + ((8 + 8) + 6)) + 1
 
-local instance m181_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 88) where
+local instance phd_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 88) where
   ofNat := (55 : F) + ((((8 : F) + 8) + (8 + 8)) + 1)
 
-local instance m181_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 171) where
+local instance phd_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 171) where
   ofNat := ((88 : F) + 55) + (((8 + 8) + 8) + 4)
 
-local instance m181_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 306) where
+local instance phd_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 306) where
   ofNat := (171 : F) + ((88 : F) + ((((8 + 8) + 8) + (8 + 8)) + (6 + 1)))
 
 
@@ -94,48 +94,48 @@ local instance m181_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 3
 
 /-! ### Part 2: `GF5` Ternary Sign-Character & Punctured-Disk Cyclone No-Go (Theorems 181.1–181.2) -/
 
-abbrev m181_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
+abbrev phd_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
 /-- Unit-turn ternary sign character `χ_sgn : GF5 → {0, +1, -1}` (`{1, 2} ↦ +1`, `{3, 4} ↦ -1`). -/
-def m181_gf5SignTap {F : Type u} [OrderedField F] : GF5 → F
+def phd_gf5SignTap {F : Type u} [OrderedField F] : GF5 → F
   | .z0 => 0
   | .z1 => 1
   | .z2 => 1
   | .z3 => -(1 : F)
   | .z4 => -(1 : F)
 
-def m181_signC {F : Type u} [OrderedField F] (x : GF5) : F :=
-  m181_gf5SignTap x
+def phd_signC {F : Type u} [OrderedField F] (x : GF5) : F :=
+  phd_gf5SignTap x
 
-def m181_signS {F : Type u} [OrderedField F] (x : GF5) : F :=
-  m181_gf5SignTap (m181_gf5Mul .z3 x)
+def phd_signS {F : Type u} [OrderedField F] (x : GF5) : F :=
+  phd_gf5SignTap (phd_gf5Mul .z3 x)
 
-def m181_gf5Sum {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
+def phd_gf5Sum {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
   (((f .z0 + f .z1) + f .z2) + f .z3) + f .z4
 
-def m181_gf5Dot {F : Type u} [OrderedField F] (f g : GF5 → F) : F :=
+def phd_gf5Dot {F : Type u} [OrderedField F] (f g : GF5 → F) : F :=
   (((f .z0 * g .z0 + f .z1 * g .z1) + f .z2 * g .z2) + f .z3 * g .z3) + f .z4 * g .z4
 
-def m181_galoisPow3 : Nat → GF5
+def phd_galoisPow3 : Nat → GF5
   | 0 => .z1
   | 1 => .z3
   | 2 => .z4
   | _ => .z2
 
-def m181_ternaryWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
-  m181_gf5SignTap (m181_gf5Mul (m181_galoisPow3 t) x)
+def phd_ternaryWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
+  phd_gf5SignTap (phd_gf5Mul (phd_galoisPow3 t) x)
 
 /-- 4-step chiral pumping Wronskian under unit-turn ternary `GF5` excitation. -/
-def m181_ternaryWronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
-  let w0 := m181_ternaryWave 0 x * m181_ternaryWave 1 y - m181_ternaryWave 1 x * m181_ternaryWave 0 y
-  let w1 := m181_ternaryWave 1 x * m181_ternaryWave 2 y - m181_ternaryWave 2 x * m181_ternaryWave 1 y
-  let w2 := m181_ternaryWave 2 x * m181_ternaryWave 3 y - m181_ternaryWave 3 x * m181_ternaryWave 2 y
-  let w3 := m181_ternaryWave 3 x * m181_ternaryWave 0 y - m181_ternaryWave 0 x * m181_ternaryWave 3 y
+def phd_ternaryWronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
+  let w0 := phd_ternaryWave 0 x * phd_ternaryWave 1 y - phd_ternaryWave 1 x * phd_ternaryWave 0 y
+  let w1 := phd_ternaryWave 1 x * phd_ternaryWave 2 y - phd_ternaryWave 2 x * phd_ternaryWave 1 y
+  let w2 := phd_ternaryWave 2 x * phd_ternaryWave 3 y - phd_ternaryWave 3 x * phd_ternaryWave 2 y
+  let w3 := phd_ternaryWave 3 x * phd_ternaryWave 0 y - phd_ternaryWave 0 x * phd_ternaryWave 3 y
   ((w0 + w1) + w2) + w3
 
 private theorem p181_wronskian_z1_z2 {F : Type u} [OrderedField F] :
-    m181_ternaryWronskian (F := F) .z1 .z2 = 8 := by
-  unfold m181_ternaryWronskian
+    phd_ternaryWronskian (F := F) .z1 .z2 = 8 := by
+  unfold phd_ternaryWronskian
   have h0 : (1 : F) * 1 - (-(1 : F)) * 1 = 2 := by
     rw [one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
   have h1 : (-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1 = 2 := by
@@ -152,8 +152,8 @@ private theorem p181_wronskian_z1_z2 {F : Type u} [OrderedField F] :
   exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
 private theorem p181_wronskian_z2_z4 {F : Type u} [OrderedField F] :
-    m181_ternaryWronskian (F := F) .z2 .z4 = 8 := by
-  unfold m181_ternaryWronskian
+    phd_ternaryWronskian (F := F) .z2 .z4 = 8 := by
+  unfold phd_ternaryWronskian
   have h0 : (1 : F) * 1 - 1 * (-(1 : F)) = 2 := by
     rw [one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
   have h1 : (1 : F) * 1 - (-(1 : F)) * 1 = 2 := by
@@ -170,8 +170,8 @@ private theorem p181_wronskian_z2_z4 {F : Type u} [OrderedField F] :
   exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
 private theorem p181_wronskian_z4_z3 {F : Type u} [OrderedField F] :
-    m181_ternaryWronskian (F := F) .z4 .z3 = 8 := by
-  unfold m181_ternaryWronskian
+    phd_ternaryWronskian (F := F) .z4 .z3 = 8 := by
+  unfold phd_ternaryWronskian
   have h0 : (-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)) = 2 := by
     rw [neg_mul_neg, one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
   have h1 : (1 : F) * 1 - 1 * (-(1 : F)) = 2 := by
@@ -188,8 +188,8 @@ private theorem p181_wronskian_z4_z3 {F : Type u} [OrderedField F] :
   exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
 private theorem p181_wronskian_z3_z1 {F : Type u} [OrderedField F] :
-    m181_ternaryWronskian (F := F) .z3 .z1 = 8 := by
-  unfold m181_ternaryWronskian
+    phd_ternaryWronskian (F := F) .z3 .z1 = 8 := by
+  unfold phd_ternaryWronskian
   have h0 : (-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1 = 2 := by
     rw [neg_mul_neg, one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
   have h1 : (-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)) = 2 := by
@@ -205,22 +205,22 @@ private theorem p181_wronskian_z3_z1 {F : Type u} [OrderedField F] :
   rw [h0, h1, h2, h3]
   exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
 
-/-- **Theorem 181.1 (`m181_punctured_cyclone_zero_divergence_radial_separation_nogo`)**:
+/-- **Theorem 181.1 (`phd_punctured_cyclone_zero_divergence_radial_separation_nogo`)**:
     **Topological Punctured-Disk (`𝔽₅ˣ = [1, 2, 4, 3]`) Rotational Cyclone No-Go Theorem**:
     Wiring the 4 multiplicative units of `GF5` in discrete-log order `[2⁰, 2¹, 2², 2³] = [1, 2, 4, 3]`
     without a `0 V` fixed point creates an unbroken `360°` rotating wave (`W = +8` across every quadrant)
     whose discrete azimuthal flux divergence `W(prev → curr) - W(curr → next)` vanishes identically
     at all 4 sectors — sweeping salt in closed circles with zero accumulation sink (`0.00%` separation). -/
-theorem m181_punctured_cyclone_zero_divergence_radial_separation_nogo
+theorem phd_punctured_cyclone_zero_divergence_radial_separation_nogo
     {F : Type u} [OrderedField F] :
-    m181_ternaryWronskian (F := F) .z1 .z2 = 8 ∧
-    m181_ternaryWronskian (F := F) .z2 .z4 = 8 ∧
-    m181_ternaryWronskian (F := F) .z4 .z3 = 8 ∧
-    m181_ternaryWronskian (F := F) .z3 .z1 = 8 ∧
-    m181_ternaryWronskian (F := F) .z3 .z1 - m181_ternaryWronskian (F := F) .z1 .z2 = 0 ∧
-    m181_ternaryWronskian (F := F) .z1 .z2 - m181_ternaryWronskian (F := F) .z2 .z4 = 0 ∧
-    m181_ternaryWronskian (F := F) .z2 .z4 - m181_ternaryWronskian (F := F) .z4 .z3 = 0 ∧
-    m181_ternaryWronskian (F := F) .z4 .z3 - m181_ternaryWronskian (F := F) .z3 .z1 = 0 := by
+    phd_ternaryWronskian (F := F) .z1 .z2 = 8 ∧
+    phd_ternaryWronskian (F := F) .z2 .z4 = 8 ∧
+    phd_ternaryWronskian (F := F) .z4 .z3 = 8 ∧
+    phd_ternaryWronskian (F := F) .z3 .z1 = 8 ∧
+    phd_ternaryWronskian (F := F) .z3 .z1 - phd_ternaryWronskian (F := F) .z1 .z2 = 0 ∧
+    phd_ternaryWronskian (F := F) .z1 .z2 - phd_ternaryWronskian (F := F) .z2 .z4 = 0 ∧
+    phd_ternaryWronskian (F := F) .z2 .z4 - phd_ternaryWronskian (F := F) .z4 .z3 = 0 ∧
+    phd_ternaryWronskian (F := F) .z4 .z3 - phd_ternaryWronskian (F := F) .z3 .z1 = 0 := by
   have h12 := p181_wronskian_z1_z2 (F := F)
   have h24 := p181_wronskian_z2_z4 (F := F)
   have h43 := p181_wronskian_z4_z3 (F := F)
@@ -231,39 +231,39 @@ theorem m181_punctured_cyclone_zero_divergence_radial_separation_nogo
   · rw [h24, h43, sub_self]
   · rw [h43, h31, sub_self]
 
-/-- **Theorem 181.2 (`m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction`)**:
+/-- **Theorem 181.2 (`phd_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction`)**:
     **Ternary Sign-Character (`{0, +1, -1}`) Unit-Turn Galois Compression Theorem**:
     Compressing linear `GF5` taps `{0, ±1, ±2}` to unit turns `C_sgn = [0, 1, 1, -1, -1]` and
     `S_sgn = [0, -1, 1, -1, 1]` preserves exact electroneutrality, exact orthogonality `⟨C_sgn, S_sgn⟩ = 0`,
     and constant instantaneous stored energy `4 * V₀²` across `u² + w² = V₀²`, while strictly
     reducing single-phase transformer secondary inductance ratio `1² < 2²` (`1 < 4`). -/
-theorem m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
+theorem phd_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
     {F : Type u} [OrderedField F] (u w V0 : F) (h_rot : sq u + sq w = sq V0) :
-    m181_gf5Sum (m181_signC (F := F)) = 0 ∧
-    m181_gf5Sum (m181_signS (F := F)) = 0 ∧
-    m181_gf5Dot (m181_signC (F := F)) (m181_signS (F := F)) = 0 ∧
-    m181_gf5Dot (m181_signC (F := F)) (m181_signC (F := F)) = 4 ∧
-    m181_gf5Dot (m181_signS (F := F)) (m181_signS (F := F)) = 4 ∧
-    m181_gf5Dot (fun x => u * m181_signC x + w * m181_signS x)
-                (fun x => u * m181_signC x + w * m181_signS x) = 4 * sq V0 ∧
-    sq (m181_signC (F := F) .z2) < sq (2 : F) := by
-  have h_sumC : m181_gf5Sum (m181_signC (F := F)) = 0 := by
+    phd_gf5Sum (phd_signC (F := F)) = 0 ∧
+    phd_gf5Sum (phd_signS (F := F)) = 0 ∧
+    phd_gf5Dot (phd_signC (F := F)) (phd_signS (F := F)) = 0 ∧
+    phd_gf5Dot (phd_signC (F := F)) (phd_signC (F := F)) = 4 ∧
+    phd_gf5Dot (phd_signS (F := F)) (phd_signS (F := F)) = 4 ∧
+    phd_gf5Dot (fun x => u * phd_signC x + w * phd_signS x)
+                (fun x => u * phd_signC x + w * phd_signS x) = 4 * sq V0 ∧
+    sq (phd_signC (F := F) .z2) < sq (2 : F) := by
+  have h_sumC : phd_gf5Sum (phd_signC (F := F)) = 0 := by
     show ((((0 : F) + 1) + 1) + (-(1 : F))) + (-(1 : F)) = 0
     rw [zero_add, add_assoc (1 : F) 1 (-(1 : F)), add_neg_cancel 1, add_zero, add_neg_cancel 1]
-  have h_sumS : m181_gf5Sum (m181_signS (F := F)) = 0 := by
+  have h_sumS : phd_gf5Sum (phd_signS (F := F)) = 0 := by
     show ((((0 : F) + (-(1 : F))) + 1) + (-(1 : F))) + 1 = 0
     rw [zero_add, neg_add_cancel 1, zero_add, neg_add_cancel 1]
-  have h_ortho : m181_gf5Dot (m181_signC (F := F)) (m181_signS (F := F)) = 0 := by
+  have h_ortho : phd_gf5Dot (phd_signC (F := F)) (phd_signS (F := F)) = 0 := by
     show (((((0 : F) * 0 + 1 * (-(1 : F))) + 1 * 1) + (-(1 : F)) * (-(1 : F))) +
           (-(1 : F)) * 1) = 0
     rw [mul_zero, one_mul, neg_mul_neg, one_mul, neg_mul, one_mul, zero_add,
         neg_add_cancel 1, zero_add, add_neg_cancel 1]
-  have h_normC : m181_gf5Dot (m181_signC (F := F)) (m181_signC (F := F)) = 4 := by
+  have h_normC : phd_gf5Dot (phd_signC (F := F)) (phd_signC (F := F)) = 4 := by
     show (((((0 : F) * 0 + 1 * 1) + 1 * 1) + (-(1 : F)) * (-(1 : F))) +
           (-(1 : F)) * (-(1 : F))) = 4
     rw [mul_zero, one_mul, neg_mul_neg, one_mul, zero_add, add_assoc (1 + 1 : F) 1 1]
     rfl
-  have h_normS : m181_gf5Dot (m181_signS (F := F)) (m181_signS (F := F)) = 4 := by
+  have h_normS : phd_gf5Dot (phd_signS (F := F)) (phd_signS (F := F)) = 4 := by
     show (((((0 : F) * 0 + (-(1 : F)) * (-(1 : F))) + 1 * 1) + (-(1 : F)) * (-(1 : F))) +
           1 * 1) = 4
     rw [mul_zero, neg_mul_neg, one_mul, zero_add, add_assoc (1 + 1 : F) 1 1]
@@ -288,9 +288,9 @@ theorem m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
                              ((w * w) * (s * s)) ((u * w) * (c * s))]
   have h_sum_lin : ∀ f g1 g2 : GF5 → F,
       (∀ x, f x = g1 x + g2 x) →
-      m181_gf5Sum f = m181_gf5Sum g1 + m181_gf5Sum g2 := by
+      phd_gf5Sum f = phd_gf5Sum g1 + phd_gf5Sum g2 := by
     intro f g1 g2 hf
-    unfold m181_gf5Sum
+    unfold phd_gf5Sum
     rw [hf .z0, hf .z1, hf .z2, hf .z3, hf .z4,
         add_add_add_comm (g1 .z0) (g2 .z0) (g1 .z1) (g2 .z1),
         add_add_add_comm (g1 .z0 + g1 .z1) (g2 .z0 + g2 .z1) (g1 .z2) (g2 .z2),
@@ -298,31 +298,31 @@ theorem m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
         add_add_add_comm (((g1 .z0 + g1 .z1) + g1 .z2) + g1 .z3)
                          (((g2 .z0 + g2 .z1) + g2 .z2) + g2 .z3) (g1 .z4) (g2 .z4)]
   have h_scale_dot : ∀ (k : F) (a b : GF5 → F),
-      m181_gf5Sum (fun x => k * (a x * b x)) = k * m181_gf5Dot a b := by
+      phd_gf5Sum (fun x => k * (a x * b x)) = k * phd_gf5Dot a b := by
     intro k a b
-    unfold m181_gf5Sum m181_gf5Dot
+    unfold phd_gf5Sum phd_gf5Dot
     rw [← mul_add, ← mul_add, ← mul_add, ← mul_add]
   have h_energy :
-      m181_gf5Dot (fun x => u * m181_signC x + w * m181_signS x)
-                  (fun x => u * m181_signC x + w * m181_signS x) = 4 * sq V0 := by
-    let E_fn : GF5 → F := fun x => (u * m181_signC x + w * m181_signS x) *
-                                   (u * m181_signC x + w * m181_signS x)
-    let A_fn : GF5 → F := fun x => sq u * (m181_signC x * m181_signC x) +
-                                   sq w * (m181_signS x * m181_signS x)
-    let B_fn : GF5 → F := fun x => (u * w) * (m181_signC x * m181_signS x) +
-                                   (u * w) * (m181_signC x * m181_signS x)
-    change m181_gf5Sum E_fn = 4 * sq V0
-    rw [h_sum_lin E_fn A_fn B_fn (fun x => h_pt (m181_signC x) (m181_signS x)),
-        h_sum_lin A_fn (fun x => sq u * (m181_signC x * m181_signC x))
-                       (fun x => sq w * (m181_signS x * m181_signS x)) (fun _ => rfl),
-        h_sum_lin B_fn (fun x => (u * w) * (m181_signC x * m181_signS x))
-                       (fun x => (u * w) * (m181_signC x * m181_signS x)) (fun _ => rfl),
-        h_scale_dot (sq u) m181_signC m181_signC,
-        h_scale_dot (sq w) m181_signS m181_signS,
-        h_scale_dot (u * w) m181_signC m181_signS,
+      phd_gf5Dot (fun x => u * phd_signC x + w * phd_signS x)
+                  (fun x => u * phd_signC x + w * phd_signS x) = 4 * sq V0 := by
+    let E_fn : GF5 → F := fun x => (u * phd_signC x + w * phd_signS x) *
+                                   (u * phd_signC x + w * phd_signS x)
+    let A_fn : GF5 → F := fun x => sq u * (phd_signC x * phd_signC x) +
+                                   sq w * (phd_signS x * phd_signS x)
+    let B_fn : GF5 → F := fun x => (u * w) * (phd_signC x * phd_signS x) +
+                                   (u * w) * (phd_signC x * phd_signS x)
+    change phd_gf5Sum E_fn = 4 * sq V0
+    rw [h_sum_lin E_fn A_fn B_fn (fun x => h_pt (phd_signC x) (phd_signS x)),
+        h_sum_lin A_fn (fun x => sq u * (phd_signC x * phd_signC x))
+                       (fun x => sq w * (phd_signS x * phd_signS x)) (fun _ => rfl),
+        h_sum_lin B_fn (fun x => (u * w) * (phd_signC x * phd_signS x))
+                       (fun x => (u * w) * (phd_signC x * phd_signS x)) (fun _ => rfl),
+        h_scale_dot (sq u) phd_signC phd_signC,
+        h_scale_dot (sq w) phd_signS phd_signS,
+        h_scale_dot (u * w) phd_signC phd_signS,
         h_normC, h_normS, h_ortho, mul_zero, add_zero, add_zero,
         mul_comm (sq u) 4, mul_comm (sq w) 4, ← mul_add 4 (sq u) (sq w), h_rot]
-  have h_turns : sq (m181_signC (F := F) .z2) < sq (2 : F) := by
+  have h_turns : sq (phd_signC (F := F) .z2) < sq (2 : F) := by
     have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
     have h12 : (1 : F) < 2 := by
       have h0 : (1 : F) + 0 < 1 + 1 := OrderedField.add_lt_add_left h1 1
@@ -341,114 +341,114 @@ inductive P1GF5 : Type where
   | inf : P1GF5
 
 /-- Projective Möbius scaling `x ↦ 3x` on `ℙ¹(𝔽₅)` fixing both `0` and `∞`. -/
-def m181_p1Mul3 : P1GF5 → P1GF5
-  | .fin x => .fin (m181_gf5Mul .z3 x)
+def phd_p1Mul3 : P1GF5 → P1GF5
+  | .fin x => .fin (phd_gf5Mul .z3 x)
   | .inf => .inf
 
-def m181_p1Tap {F : Type u} [OrderedField F] : P1GF5 → F
-  | .fin x => m181_gf5SignTap x
+def phd_p1Tap {F : Type u} [OrderedField F] : P1GF5 → F
+  | .fin x => phd_gf5SignTap x
   | .inf => 0
 
-def m181_p1ModeC {F : Type u} [OrderedField F] (p : P1GF5) : F :=
-  m181_p1Tap p
+def phd_p1ModeC {F : Type u} [OrderedField F] (p : P1GF5) : F :=
+  phd_p1Tap p
 
-def m181_p1ModeS {F : Type u} [OrderedField F] (p : P1GF5) : F :=
-  m181_p1Tap (m181_p1Mul3 p)
+def phd_p1ModeS {F : Type u} [OrderedField F] (p : P1GF5) : F :=
+  phd_p1Tap (phd_p1Mul3 p)
 
-def m181_p1Sum {F : Type u} [OrderedField F] (f : P1GF5 → F) : F :=
+def phd_p1Sum {F : Type u} [OrderedField F] (f : P1GF5 → F) : F :=
   ((((f (.fin .z0) + f (.fin .z1)) + f (.fin .z2)) + f .inf) + f (.fin .z3)) + f (.fin .z4)
 
-def m181_p1Dot {F : Type u} [OrderedField F] (f g : P1GF5 → F) : F :=
-  m181_p1Sum (fun p => f p * g p)
+def phd_p1Dot {F : Type u} [OrderedField F] (f g : P1GF5 → F) : F :=
+  phd_p1Sum (fun p => f p * g p)
 
-/-- **Theorem 181.3 (`m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination`)**:
+/-- **Theorem 181.3 (`phd_projective_p1_f5_dual_fixed_point_short_circuit_elimination`)**:
     **Projective Line `ℙ¹(𝔽₅)` Dual-`0 V` Fixed-Point & Bottom Short-Circuit Elimination Theorem**:
     Compactifying `𝔽₅` to `ℙ¹(𝔽₅) = [0, 1, 2, ∞, 3, 4]` creates TWO exact `0 V` Möbius fixed points
     (`0` clean crown and `∞` brine sump), preserves electroneutrality, orthogonality, constant
     `4 * V₀²` energy, and bilateral `+8` wall conveyors, while replacing the affine `𝔽₅` antipodal
     bottom short-circuit `(V₂ - V₃)² = 4(u + w)²` (which did zero pumping `W(2→3) = 0`) with two
     grounded brine-sump transitions `(V₂ - V_∞)² + (V_∞ - V₃)² = 2(u + w)² < 4(u + w)²`. -/
-theorem m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination
+theorem phd_projective_p1_f5_dual_fixed_point_short_circuit_elimination
     {F : Type u} [OrderedField F] (u w V0 : F)
     (h_rot : sq u + sq w = sq V0) (h_bot_active : u + w ≠ 0) :
-    m181_p1Mul3 (.fin .z0) = .fin .z0 ∧
-    m181_p1Mul3 .inf = .inf ∧
-    m181_p1ModeC (F := F) (.fin .z0) = 0 ∧
-    m181_p1ModeC (F := F) .inf = 0 ∧
-    m181_p1ModeS (F := F) (.fin .z0) = 0 ∧
-    m181_p1ModeS (F := F) .inf = 0 ∧
-    m181_p1Sum (m181_p1ModeC (F := F)) = 0 ∧
-    m181_p1Sum (m181_p1ModeS (F := F)) = 0 ∧
-    m181_p1Dot (m181_p1ModeC (F := F)) (m181_p1ModeS (F := F)) = 0 ∧
-    m181_p1Dot (fun p => u * m181_p1ModeC p + w * m181_p1ModeS p)
-               (fun p => u * m181_p1ModeC p + w * m181_p1ModeS p) = 4 * sq V0 ∧
-    m181_ternaryWronskian (F := F) .z1 .z2 = 8 ∧
-    m181_ternaryWronskian (F := F) .z4 .z3 = 8 ∧
-    m181_ternaryWronskian (F := F) .z2 .z3 = 0 ∧
-    (let V2 := u * m181_p1ModeC (.fin .z2) + w * m181_p1ModeS (.fin .z2)
-     let Vinf := u * m181_p1ModeC .inf + w * m181_p1ModeS .inf
-     let V3 := u * m181_p1ModeC (.fin .z3) + w * m181_p1ModeS (.fin .z3)
+    phd_p1Mul3 (.fin .z0) = .fin .z0 ∧
+    phd_p1Mul3 .inf = .inf ∧
+    phd_p1ModeC (F := F) (.fin .z0) = 0 ∧
+    phd_p1ModeC (F := F) .inf = 0 ∧
+    phd_p1ModeS (F := F) (.fin .z0) = 0 ∧
+    phd_p1ModeS (F := F) .inf = 0 ∧
+    phd_p1Sum (phd_p1ModeC (F := F)) = 0 ∧
+    phd_p1Sum (phd_p1ModeS (F := F)) = 0 ∧
+    phd_p1Dot (phd_p1ModeC (F := F)) (phd_p1ModeS (F := F)) = 0 ∧
+    phd_p1Dot (fun p => u * phd_p1ModeC p + w * phd_p1ModeS p)
+               (fun p => u * phd_p1ModeC p + w * phd_p1ModeS p) = 4 * sq V0 ∧
+    phd_ternaryWronskian (F := F) .z1 .z2 = 8 ∧
+    phd_ternaryWronskian (F := F) .z4 .z3 = 8 ∧
+    phd_ternaryWronskian (F := F) .z2 .z3 = 0 ∧
+    (let V2 := u * phd_p1ModeC (.fin .z2) + w * phd_p1ModeS (.fin .z2)
+     let Vinf := u * phd_p1ModeC .inf + w * phd_p1ModeS .inf
+     let V3 := u * phd_p1ModeC (.fin .z3) + w * phd_p1ModeS (.fin .z3)
      sq (V2 - Vinf) + sq (Vinf - V3) < sq (V2 - V3)) := by
-  have h_t := m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction u w V0 h_rot
+  have h_t := phd_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction u w V0 h_rot
   have h_p1_eq_gf5 : ∀ f : P1GF5 → F, f .inf = 0 →
-      m181_p1Sum f = m181_gf5Sum (fun x => f (.fin x)) := by
+      phd_p1Sum f = phd_gf5Sum (fun x => f (.fin x)) := by
     intro f hinf
-    unfold m181_p1Sum m181_gf5Sum
+    unfold phd_p1Sum phd_gf5Sum
     rw [hinf, add_zero]
-  have h_sumC : m181_p1Sum (m181_p1ModeC (F := F)) = 0 := by
+  have h_sumC : phd_p1Sum (phd_p1ModeC (F := F)) = 0 := by
     rw [h_p1_eq_gf5 _ rfl]
     exact h_t.1
-  have h_sumS : m181_p1Sum (m181_p1ModeS (F := F)) = 0 := by
+  have h_sumS : phd_p1Sum (phd_p1ModeS (F := F)) = 0 := by
     rw [h_p1_eq_gf5 _ rfl]
     exact h_t.2.1
-  have h_ortho : m181_p1Dot (m181_p1ModeC (F := F)) (m181_p1ModeS (F := F)) = 0 := by
-    unfold m181_p1Dot
+  have h_ortho : phd_p1Dot (phd_p1ModeC (F := F)) (phd_p1ModeS (F := F)) = 0 := by
+    unfold phd_p1Dot
     rw [h_p1_eq_gf5 _ (mul_zero 0)]
     exact h_t.2.2.1
-  have h_en : m181_p1Dot (fun p => u * m181_p1ModeC p + w * m181_p1ModeS p)
-                         (fun p => u * m181_p1ModeC p + w * m181_p1ModeS p) = 4 * sq V0 := by
-    unfold m181_p1Dot
-    have h0_inf : (u * m181_p1ModeC .inf + w * m181_p1ModeS .inf) *
-                  (u * m181_p1ModeC .inf + w * m181_p1ModeS .inf) = 0 := by
+  have h_en : phd_p1Dot (fun p => u * phd_p1ModeC p + w * phd_p1ModeS p)
+                         (fun p => u * phd_p1ModeC p + w * phd_p1ModeS p) = 4 * sq V0 := by
+    unfold phd_p1Dot
+    have h0_inf : (u * phd_p1ModeC .inf + w * phd_p1ModeS .inf) *
+                  (u * phd_p1ModeC .inf + w * phd_p1ModeS .inf) = 0 := by
       show (u * 0 + w * 0) * (u * 0 + w * 0) = 0
       rw [mul_zero, mul_zero, add_zero, mul_zero]
     rw [h_p1_eq_gf5 _ h0_inf]
     exact h_t.2.2.2.2.2.1
-  have h_w23 : m181_ternaryWronskian (F := F) .z2 .z3 = 0 := by
-    have hs0 : m181_ternaryWave (F := F) 0 .z2 * m181_ternaryWave 1 .z3 -
-               m181_ternaryWave 1 .z2 * m181_ternaryWave 0 .z3 = 0 := sub_self _
-    have hs1 : m181_ternaryWave (F := F) 1 .z2 * m181_ternaryWave 2 .z3 -
-               m181_ternaryWave 2 .z2 * m181_ternaryWave 1 .z3 = 0 := by
+  have h_w23 : phd_ternaryWronskian (F := F) .z2 .z3 = 0 := by
+    have hs0 : phd_ternaryWave (F := F) 0 .z2 * phd_ternaryWave 1 .z3 -
+               phd_ternaryWave 1 .z2 * phd_ternaryWave 0 .z3 = 0 := sub_self _
+    have hs1 : phd_ternaryWave (F := F) 1 .z2 * phd_ternaryWave 2 .z3 -
+               phd_ternaryWave 2 .z2 * phd_ternaryWave 1 .z3 = 0 := by
       show (1 : F) * 1 - (-(1 : F)) * (-(1 : F)) = 0
       rw [neg_mul_neg, sub_self]
-    have hs2 : m181_ternaryWave (F := F) 2 .z2 * m181_ternaryWave 3 .z3 -
-               m181_ternaryWave 3 .z2 * m181_ternaryWave 2 .z3 = 0 := sub_self _
-    have hs3 : m181_ternaryWave (F := F) 3 .z2 * m181_ternaryWave 0 .z3 -
-               m181_ternaryWave 0 .z2 * m181_ternaryWave 3 .z3 = 0 := by
+    have hs2 : phd_ternaryWave (F := F) 2 .z2 * phd_ternaryWave 3 .z3 -
+               phd_ternaryWave 3 .z2 * phd_ternaryWave 2 .z3 = 0 := sub_self _
+    have hs3 : phd_ternaryWave (F := F) 3 .z2 * phd_ternaryWave 0 .z3 -
+               phd_ternaryWave 0 .z2 * phd_ternaryWave 3 .z3 = 0 := by
       show (-(1 : F)) * (-(1 : F)) - 1 * 1 = 0
       rw [neg_mul_neg, sub_self]
-    unfold m181_ternaryWronskian
+    unfold phd_ternaryWronskian
     dsimp only
     rw [hs0, hs1, hs2, hs3, add_zero, add_zero, add_zero]
   refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, h_sumC, h_sumS, h_ortho, h_en,
           p181_wronskian_z1_z2, p181_wronskian_z4_z3, h_w23, ?_⟩
   let s := u + w
   have hs_pos : (0 : F) < sq s := _root_.AxiomaticCircuits.sq_pos_of_ne_zero h_bot_active
-  have h_v2 : u * m181_p1ModeC (.fin .z2) + w * m181_p1ModeS (.fin .z2) = s := by
+  have h_v2 : u * phd_p1ModeC (.fin .z2) + w * phd_p1ModeS (.fin .z2) = s := by
     show u * 1 + w * 1 = u + w
     rw [mul_one, mul_one]
-  have h_vinf : u * m181_p1ModeC .inf + w * m181_p1ModeS .inf = 0 := by
+  have h_vinf : u * phd_p1ModeC .inf + w * phd_p1ModeS .inf = 0 := by
     show u * 0 + w * 0 = 0
     rw [mul_zero, mul_zero, add_zero]
-  have h_v3 : u * m181_p1ModeC (.fin .z3) + w * m181_p1ModeS (.fin .z3) = -s := by
+  have h_v3 : u * phd_p1ModeC (.fin .z3) + w * phd_p1ModeS (.fin .z3) = -s := by
     show u * (-(1 : F)) + w * (-(1 : F)) = -(u + w)
     rw [mul_neg, mul_one, mul_neg, mul_one, ← neg_add u w]
-  show sq ((u * m181_p1ModeC (.fin .z2) + w * m181_p1ModeS (.fin .z2)) -
-           (u * m181_p1ModeC .inf + w * m181_p1ModeS .inf)) +
-       sq ((u * m181_p1ModeC .inf + w * m181_p1ModeS .inf) -
-           (u * m181_p1ModeC (.fin .z3) + w * m181_p1ModeS (.fin .z3))) <
-       sq ((u * m181_p1ModeC (.fin .z2) + w * m181_p1ModeS (.fin .z2)) -
-           (u * m181_p1ModeC (.fin .z3) + w * m181_p1ModeS (.fin .z3)))
+  show sq ((u * phd_p1ModeC (.fin .z2) + w * phd_p1ModeS (.fin .z2)) -
+           (u * phd_p1ModeC .inf + w * phd_p1ModeS .inf)) +
+       sq ((u * phd_p1ModeC .inf + w * phd_p1ModeS .inf) -
+           (u * phd_p1ModeC (.fin .z3) + w * phd_p1ModeS (.fin .z3))) <
+       sq ((u * phd_p1ModeC (.fin .z2) + w * phd_p1ModeS (.fin .z2)) -
+           (u * phd_p1ModeC (.fin .z3) + w * phd_p1ModeS (.fin .z3)))
   rw [h_v2, h_vinf, h_v3, sub_zero, sub_eq_add_neg 0 (-s), neg_neg, zero_add,
       sub_eq_add_neg s (-s), neg_neg]
   have h_four : sq (s + s) = (sq s + sq s) + (sq s + sq s) := by
@@ -461,13 +461,13 @@ theorem m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination
   rw [add_zero] at h_lt
   exact h_lt
 
-/-- **Theorem 181.4 (`m181_p1_f5_unique_single_step_crystallographic_hexagon_classification`)**:
+/-- **Theorem 181.4 (`phd_p1_f5_unique_single_step_crystallographic_hexagon_classification`)**:
     **Number-Theoretic & Crystallographic Uniqueness of `ℙ¹(𝔽₅)`**:
     For every prime family index `m ≥ 1` (`p = 4m + 1`, `#ℙ¹(𝔽_p) = 4m + 2`, discrete-log shift `Δk = m`),
     `m = 1` (`p = 5`, `#ℙ¹(𝔽₅) = 6`) is the UNIQUE index achieving single-step adjacent-strip
     quadrature (`Δk = 1`, zero multi-cycle wall aliasing) AND the UNIQUE index satisfying the 2D
     Euclidean crystallographic restriction `4m + 2 ≤ 6` (`m ≥ 2 → 10 ≤ 4m + 2`). -/
-theorem m181_p1_f5_unique_single_step_crystallographic_hexagon_classification
+theorem phd_p1_f5_unique_single_step_crystallographic_hexagon_classification
     (m : Nat) (hm : 1 ≤ m) :
     (2 * m + 4 = 6 ↔ m = 1) ∧
     (4 * m + 2 ≤ 6 ↔ m = 1) ∧
@@ -535,7 +535,7 @@ inductive HexWallDir : Type where
     even columns (`oddCol = false`) pump downward (`W = +2` on both walls);
     odd columns (`oddCol = true`) pump upward (`W = -2` on both walls) while matching EVERY
     shared wall voltage with their adjacent columns identically! -/
-def m181_honeycombWallTap {F : Type u} [OrderedField F] (oddCol : Bool) : HexWallDir → F × F
+def phd_honeycombWallTap {F : Type u} [OrderedField F] (oddCol : Bool) : HexWallDir → F × F
   | .d0 => (0, 0)
   | .d60 => if oddCol then (-(1 : F), -(1 : F)) else (1, -(1 : F))
   | .d120 => if oddCol then (-(1 : F), 1) else (1, 1)
@@ -543,56 +543,56 @@ def m181_honeycombWallTap {F : Type u} [OrderedField F] (oddCol : Bool) : HexWal
   | .d240 => if oddCol then (1, -(1 : F)) else (-(1 : F), -(1 : F))
   | .d300 => if oddCol then (1, 1) else (-(1 : F), 1)
 
-def m181_pairWronskian {F : Type u} [OrderedField F] (p q : F × F) : F :=
+def phd_pairWronskian {F : Type u} [OrderedField F] (p q : F × F) : F :=
   p.1 * q.2 - p.2 * q.1
 
-/-- **Theorem 181.5 (`m181_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality`)**:
+/-- **Theorem 181.5 (`phd_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality`)**:
     **Eisenstein `ℤ[ω]` Hexagonal Honeycomb 100% Dual-Sided Shared-Wall Lattice Theorem**:
     Across the infinite 2D hexagonal honeycomb, EVERY horizontal wall (`0° ↔ 180°` in column `b`),
     EVERY `60° ↔ 240°` wall between adjacent columns `(b, !b)`, and EVERY `120° ↔ 300°` wall
     between adjacent columns `(b, !b)` carries the EXACT same `(C, S)` voltage phasor on both sides,
     enabling monolithic dual-sided electrode fins (`3` shared walls/pore `< 5` unshared walls/pore)
     with staggered `+2 / -2` corrugated clean/brine collection. -/
-theorem m181_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality
+theorem phd_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality
     {F : Type u} [OrderedField F] :
     (∀ b : Bool,
-      m181_honeycombWallTap (F := F) b .d0 = m181_honeycombWallTap (F := F) b .d180 ∧
-      m181_honeycombWallTap (F := F) b .d60 = m181_honeycombWallTap (F := F) (!b) .d240 ∧
-      m181_honeycombWallTap (F := F) b .d120 = m181_honeycombWallTap (F := F) (!b) .d300) ∧
-    m181_pairWronskian (m181_honeycombWallTap (F := F) false .d60)
-                       (m181_honeycombWallTap (F := F) false .d120) = 2 ∧
-    m181_pairWronskian (m181_honeycombWallTap (F := F) false .d300)
-                       (m181_honeycombWallTap (F := F) false .d240) = 2 ∧
-    m181_pairWronskian (m181_honeycombWallTap (F := F) true .d60)
-                       (m181_honeycombWallTap (F := F) true .d120) = -(2 : F) ∧
-    m181_pairWronskian (m181_honeycombWallTap (F := F) true .d300)
-                       (m181_honeycombWallTap (F := F) true .d240) = -(2 : F) ∧
+      phd_honeycombWallTap (F := F) b .d0 = phd_honeycombWallTap (F := F) b .d180 ∧
+      phd_honeycombWallTap (F := F) b .d60 = phd_honeycombWallTap (F := F) (!b) .d240 ∧
+      phd_honeycombWallTap (F := F) b .d120 = phd_honeycombWallTap (F := F) (!b) .d300) ∧
+    phd_pairWronskian (phd_honeycombWallTap (F := F) false .d60)
+                       (phd_honeycombWallTap (F := F) false .d120) = 2 ∧
+    phd_pairWronskian (phd_honeycombWallTap (F := F) false .d300)
+                       (phd_honeycombWallTap (F := F) false .d240) = 2 ∧
+    phd_pairWronskian (phd_honeycombWallTap (F := F) true .d60)
+                       (phd_honeycombWallTap (F := F) true .d120) = -(2 : F) ∧
+    phd_pairWronskian (phd_honeycombWallTap (F := F) true .d300)
+                       (phd_honeycombWallTap (F := F) true .d240) = -(2 : F) ∧
     (3 : F) < 5 := by
   have h_match : ∀ b : Bool,
-      m181_honeycombWallTap (F := F) b .d0 = m181_honeycombWallTap (F := F) b .d180 ∧
-      m181_honeycombWallTap (F := F) b .d60 = m181_honeycombWallTap (F := F) (!b) .d240 ∧
-      m181_honeycombWallTap (F := F) b .d120 = m181_honeycombWallTap (F := F) (!b) .d300 := by
+      phd_honeycombWallTap (F := F) b .d0 = phd_honeycombWallTap (F := F) b .d180 ∧
+      phd_honeycombWallTap (F := F) b .d60 = phd_honeycombWallTap (F := F) (!b) .d240 ∧
+      phd_honeycombWallTap (F := F) b .d120 = phd_honeycombWallTap (F := F) (!b) .d300 := by
     intro b
     cases b
     · exact ⟨rfl, rfl, rfl⟩
     · exact ⟨rfl, rfl, rfl⟩
-  have hw_er : m181_pairWronskian (m181_honeycombWallTap (F := F) false .d60)
-                                  (m181_honeycombWallTap (F := F) false .d120) = 2 := by
+  have hw_er : phd_pairWronskian (phd_honeycombWallTap (F := F) false .d60)
+                                  (phd_honeycombWallTap (F := F) false .d120) = 2 := by
     show (1 : F) * 1 - (-(1 : F)) * 1 = 2
     rw [one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]
     rfl
-  have hw_el : m181_pairWronskian (m181_honeycombWallTap (F := F) false .d300)
-                                  (m181_honeycombWallTap (F := F) false .d240) = 2 := by
+  have hw_el : phd_pairWronskian (phd_honeycombWallTap (F := F) false .d300)
+                                  (phd_honeycombWallTap (F := F) false .d240) = 2 := by
     show (-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)) = 2
     rw [neg_mul_neg, one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]
     rfl
-  have hw_or : m181_pairWronskian (m181_honeycombWallTap (F := F) true .d60)
-                                  (m181_honeycombWallTap (F := F) true .d120) = -(2 : F) := by
+  have hw_or : phd_pairWronskian (phd_honeycombWallTap (F := F) true .d60)
+                                  (phd_honeycombWallTap (F := F) true .d120) = -(2 : F) := by
     show (-(1 : F)) * 1 - (-(1 : F)) * (-(1 : F)) = -(2 : F)
     rw [neg_mul, one_mul, neg_mul_neg, one_mul, sub_eq_add_neg, ← neg_add (1 : F) 1]
     rfl
-  have hw_ol : m181_pairWronskian (m181_honeycombWallTap (F := F) true .d300)
-                                  (m181_honeycombWallTap (F := F) true .d240) = -(2 : F) := by
+  have hw_ol : phd_pairWronskian (phd_honeycombWallTap (F := F) true .d300)
+                                  (phd_honeycombWallTap (F := F) true .d240) = -(2 : F) := by
     show (1 : F) * (-(1 : F)) - 1 * 1 = -(2 : F)
     rw [mul_neg, mul_one, sub_eq_add_neg, ← neg_add (1 : F) 1]
     rfl
@@ -622,7 +622,7 @@ inductive OctStrip : Type where
   | s6 : OctStrip
   | s7 : OctStrip
 
-def m181_octC {F : Type u} [OrderedField F] : OctStrip → F
+def phd_octC {F : Type u} [OrderedField F] : OctStrip → F
   | .s0 => 0
   | .s1 => 1
   | .s2 => 1
@@ -632,7 +632,7 @@ def m181_octC {F : Type u} [OrderedField F] : OctStrip → F
   | .s6 => -(1 : F)
   | .s7 => 0
 
-def m181_octS {F : Type u} [OrderedField F] : OctStrip → F
+def phd_octS {F : Type u} [OrderedField F] : OctStrip → F
   | .s0 => 0
   | .s1 => -(1 : F)
   | .s2 => 1
@@ -642,59 +642,59 @@ def m181_octS {F : Type u} [OrderedField F] : OctStrip → F
   | .s6 => 1
   | .s7 => 0
 
-def m181_octSum {F : Type u} [OrderedField F] (f : OctStrip → F) : F :=
+def phd_octSum {F : Type u} [OrderedField F] (f : OctStrip → F) : F :=
   ((((((f .s0 + f .s1) + f .s2) + f .s3) + f .s4) + f .s5) + f .s6) + f .s7
 
-def m181_octDot {F : Type u} [OrderedField F] (f g : OctStrip → F) : F :=
-  m181_octSum (fun i => f i * g i)
+def phd_octDot {F : Type u} [OrderedField F] (f g : OctStrip → F) : F :=
+  phd_octSum (fun i => f i * g i)
 
-/-- **Theorem 181.6 (`m181_divisor_blowup_octagon_core_ohmic_shielding`)**:
+/-- **Theorem 181.6 (`phd_divisor_blowup_octagon_core_ohmic_shielding`)**:
     **Divisor Blow-Up Octagon (`8-strip` Wide-`0 V` Crown+Sump) Core-Shielding Theorem**:
     Expanding `{0, ∞}` to 4 grounded `0 V` strips preserves electroneutrality, exact orthogonality,
     and bilateral `+2` wall pumping while strictly reducing active energized circumference fraction
     `4 / 8 < 4 / 6 < 4 / 5` (`(4 : F) * OrderedField.inv 8 < 4 * OrderedField.inv 6 < 4 * OrderedField.inv 5`). -/
-theorem m181_divisor_blowup_octagon_core_ohmic_shielding
+theorem phd_divisor_blowup_octagon_core_ohmic_shielding
     {F : Type u} [OrderedField F] :
-    m181_octSum (m181_octC (F := F)) = 0 ∧
-    m181_octSum (m181_octS (F := F)) = 0 ∧
-    m181_octDot (m181_octC (F := F)) (m181_octS (F := F)) = 0 ∧
-    m181_octDot (m181_octC (F := F)) (m181_octC (F := F)) = 4 ∧
-    m181_octDot (m181_octS (F := F)) (m181_octS (F := F)) = 4 ∧
-    m181_octC (F := F) .s1 * m181_octS .s2 - m181_octS .s1 * m181_octC .s2 = 2 ∧
-    m181_octC (F := F) .s6 * m181_octS .s5 - m181_octS .s6 * m181_octC .s5 = 2 ∧
+    phd_octSum (phd_octC (F := F)) = 0 ∧
+    phd_octSum (phd_octS (F := F)) = 0 ∧
+    phd_octDot (phd_octC (F := F)) (phd_octS (F := F)) = 0 ∧
+    phd_octDot (phd_octC (F := F)) (phd_octC (F := F)) = 4 ∧
+    phd_octDot (phd_octS (F := F)) (phd_octS (F := F)) = 4 ∧
+    phd_octC (F := F) .s1 * phd_octS .s2 - phd_octS .s1 * phd_octC .s2 = 2 ∧
+    phd_octC (F := F) .s6 * phd_octS .s5 - phd_octS .s6 * phd_octC .s5 = 2 ∧
     (4 : F) * OrderedField.inv 8 < 4 * OrderedField.inv 6 ∧
     (4 : F) * OrderedField.inv 6 < 4 * OrderedField.inv 5 := by
-  have h_sc : m181_octSum (m181_octC (F := F)) = 0 := by
+  have h_sc : phd_octSum (phd_octC (F := F)) = 0 := by
     show (((((((0 : F) + 1) + 1) + 0) + 0) + (-(1 : F))) + (-(1 : F))) + 0 = 0
     rw [zero_add, add_zero, add_zero, add_zero,
         add_assoc (1 : F) 1 (-(1 : F)), add_neg_cancel 1, add_zero, add_neg_cancel 1]
-  have h_ss : m181_octSum (m181_octS (F := F)) = 0 := by
+  have h_ss : phd_octSum (phd_octS (F := F)) = 0 := by
     show (((((((0 : F) + (-(1 : F))) + 1) + 0) + 0) + (-(1 : F))) + 1) + 0 = 0
     rw [zero_add, neg_add_cancel (1 : F), add_zero, add_zero, add_zero, zero_add, neg_add_cancel (1 : F)]
-  have h_ort : m181_octDot (m181_octC (F := F)) (m181_octS (F := F)) = 0 := by
+  have h_ort : phd_octDot (phd_octC (F := F)) (phd_octS (F := F)) = 0 := by
     show (((((((((0 : F) * 0) + 1 * (-(1 : F))) + 1 * 1) + 0 * 0) + 0 * 0) +
               (-(1 : F)) * (-(1 : F))) + (-(1 : F)) * 1) + 0 * 0) = 0
     rw [mul_zero, one_mul, neg_mul_neg, one_mul, neg_mul, one_mul,
         zero_add, neg_add_cancel (1 : F), add_zero, add_zero, add_zero, zero_add, add_neg_cancel (1 : F)]
-  have h_nc : m181_octDot (m181_octC (F := F)) (m181_octC (F := F)) = 4 := by
+  have h_nc : phd_octDot (phd_octC (F := F)) (phd_octC (F := F)) = 4 := by
     show (((((((((0 : F) * 0) + 1 * 1) + 1 * 1) + 0 * 0) + 0 * 0) +
               (-(1 : F)) * (-(1 : F))) + (-(1 : F)) * (-(1 : F))) + 0 * 0) = 4
     rw [mul_zero, one_mul, neg_mul_neg, one_mul,
         zero_add, add_zero, add_zero, add_zero, add_assoc (1 + 1 : F) 1 1]
     rfl
-  have h_ns : m181_octDot (m181_octS (F := F)) (m181_octS (F := F)) = 4 := by
+  have h_ns : phd_octDot (phd_octS (F := F)) (phd_octS (F := F)) = 4 := by
     show (((((((((0 : F) * 0) + (-(1 : F)) * (-(1 : F))) + 1 * 1) + 0 * 0) + 0 * 0) +
               (-(1 : F)) * (-(1 : F))) + 1 * 1) + 0 * 0) = 4
     rw [mul_zero, neg_mul_neg, one_mul,
         zero_add, add_zero, add_zero, add_zero, add_assoc (1 + 1 : F) 1 1]
     rfl
-  have hw_r : m181_octC (F := F) .s1 * m181_octS .s2 -
-              m181_octS .s1 * m181_octC .s2 = 2 := by
+  have hw_r : phd_octC (F := F) .s1 * phd_octS .s2 -
+              phd_octS .s1 * phd_octC .s2 = 2 := by
     show (1 : F) * 1 - (-(1 : F)) * 1 = 2
     rw [one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]
     rfl
-  have hw_l : m181_octC (F := F) .s6 * m181_octS .s5 -
-              m181_octS .s6 * m181_octC .s5 = 2 := by
+  have hw_l : phd_octC (F := F) .s6 * phd_octS .s5 -
+              phd_octS .s6 * phd_octC .s5 = 2 := by
     show (-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)) = 2
     rw [neg_mul_neg, one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]
     rfl
@@ -731,17 +731,17 @@ theorem m181_divisor_blowup_octagon_core_ohmic_shielding
     unified onto `FieldLean.Core.UQuat8`. -/
 abbrev Quat8 : Type := FieldLean.Core.UQuat8
 
-def m181_q8Neg : Quat8 → Quat8
+def phd_q8Neg : Quat8 → Quat8
   | .p1 => .m1 | .m1 => .p1
   | .pi => .mi | .mi => .pi
   | .pj => .mj | .mj => .pj
   | .pk => .mk | .mk => .pk
 
-def m181_q8Mul : Quat8 → Quat8 → Quat8
+def phd_q8Mul : Quat8 → Quat8 → Quat8
   | .p1, q => q
-  | .m1, q => m181_q8Neg q
+  | .m1, q => phd_q8Neg q
   | q, .p1 => q
-  | q, .m1 => m181_q8Neg q
+  | q, .m1 => phd_q8Neg q
   | .pi, .pi => .m1 | .pi, .mi => .p1 | .pi, .pj => .pk | .pi, .mj => .mk | .pi, .pk => .mj | .pi, .mk => .pj
   | .mi, .pi => .p1 | .mi, .mi => .m1 | .mi, .pj => .mk | .mi, .mj => .pk | .mi, .pk => .pj | .mi, .mk => .mj
   | .pj, .pi => .mk | .pj, .mi => .pk | .pj, .pj => .m1 | .pj, .mj => .p1 | .pj, .pk => .pi | .pj, .mk => .mi
@@ -751,24 +751,24 @@ def m181_q8Mul : Quat8 → Quat8 → Quat8
 
 /-- Bottom-up Gouy-Chapman capacitance-divider fraction
     `C_DL / C_GC = C_pass / (C_pass + ε_w / λ_D) = (C_pass · λ_D) / (C_pass · λ_D + ε_w)`. -/
-def m181_gcVoltageRatio {F : Type u} [OrderedField F] (C_pass eps_w lam_D : F) : F :=
+def phd_gcVoltageRatio {F : Type u} [OrderedField F] (C_pass eps_w lam_D : F) : F :=
   (C_pass * lam_D) * OrderedField.inv (C_pass * lam_D + eps_w)
 
 /-- Microscopic induced-charge electro-osmotic axial stall pressure
     `ΔP_EO(λ_D) = K_eo · (C_DL / C_GC)² · λ_D`. -/
-def m181_eoStallPressure {F : Type u} [OrderedField F] (K_eo C_pass eps_w lam_D : F) : F :=
-  (K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_D)) * lam_D
+def phd_eoStallPressure {F : Type u} [OrderedField F] (K_eo C_pass eps_w lam_D : F) : F :=
+  (K_eo * sq (phd_gcVoltageRatio C_pass eps_w lam_D)) * lam_D
 
 /-- Exact `Q_8` imaginary-unit multiplication table (`i² = j² = k² = -1`, `ij = k`, `ji = -k`). -/
-theorem m181_q8_generator_table :
-    m181_q8Mul .pi .pi = .m1 ∧
-    m181_q8Mul .pj .pj = .m1 ∧
-    m181_q8Mul .pk .pk = .m1 ∧
-    m181_q8Mul .pi .pj = .pk ∧
-    m181_q8Mul .pj .pi = .mk :=
+theorem phd_q8_generator_table :
+    phd_q8Mul .pi .pi = .m1 ∧
+    phd_q8Mul .pj .pj = .m1 ∧
+    phd_q8Mul .pk .pk = .m1 ∧
+    phd_q8Mul .pi .pj = .pk ∧
+    phd_q8Mul .pj .pi = .mk :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Theorem 181.7 (`m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover`)**:
+/-- **Theorem 181.7 (`phd_quaternion_q8_anisotropic_rifled_self_pumping_crossover`)**:
     **Quaternion `Q₈` Helical Screw & Gouy-Chapman Nanopore Self-Pumping Crossover Theorem**:
     1. `Q₈` satisfies `i² = j² = k² = -1`, associative multiplication, and chiral screw
        non-commutativity `i · j = k ≠ -k = j · i`.
@@ -778,21 +778,21 @@ theorem m181_q8_generator_table :
     3. At `2 mM` Stage-2 nanopore witness (`30.6 kPa` ICEO thrust vs `17.1 kPa` hydraulic drop,
        scaled `306 > 171`), external required pump head drops strictly negative (`171 - 306 < 0`,
        100% self-pumping solid-state flow!). -/
-theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
+theorem phd_quaternion_q8_anisotropic_rifled_self_pumping_crossover
     {F : Type u} [OrderedField F]
     (K_eo C_pass eps_w lam_high lam_low : F)
     (hK : (0 : F) < K_eo) (hC : (0 : F) < C_pass) (heps : (0 : F) < eps_w)
     (h_lam_pos : (0 : F) < lam_high) (h_lam_lt : lam_high < lam_low) :
-    m181_q8Mul .pi .pj ≠ m181_q8Mul .pj .pi ∧
-    (∀ a b c : Quat8, m181_q8Mul (m181_q8Mul a b) c = m181_q8Mul a (m181_q8Mul b c)) ∧
-    m181_gcVoltageRatio C_pass eps_w lam_high < m181_gcVoltageRatio C_pass eps_w lam_low ∧
-    m181_eoStallPressure K_eo C_pass eps_w lam_high < m181_eoStallPressure K_eo C_pass eps_w lam_low ∧
+    phd_q8Mul .pi .pj ≠ phd_q8Mul .pj .pi ∧
+    (∀ a b c : Quat8, phd_q8Mul (phd_q8Mul a b) c = phd_q8Mul a (phd_q8Mul b c)) ∧
+    phd_gcVoltageRatio C_pass eps_w lam_high < phd_gcVoltageRatio C_pass eps_w lam_low ∧
+    phd_eoStallPressure K_eo C_pass eps_w lam_high < phd_eoStallPressure K_eo C_pass eps_w lam_low ∧
     ((171 : F) - 306 < 0) := by
   have h_assoc : ∀ a b c : Quat8,
-      m181_q8Mul (m181_q8Mul a b) c = m181_q8Mul a (m181_q8Mul b c) := by
+      phd_q8Mul (phd_q8Mul a b) c = phd_q8Mul a (phd_q8Mul b c) := by
     intro a b c
     cases a <;> cases b <;> cases c <;> rfl
-  have h_chir : m181_q8Mul .pi .pj ≠ m181_q8Mul .pj .pi := by
+  have h_chir : phd_q8Mul .pi .pj ≠ phd_q8Mul .pj .pi := by
     intro h_eq
     cases h_eq
   let x1 := C_pass * lam_high
@@ -806,9 +806,9 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
     rw [mul_add x1 x2 eps_w, mul_add x2 x1 eps_w, mul_comm x2 x1]
     have heps_lt : x1 * eps_w < x2 * eps_w := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hx12 heps
     exact OrderedField.add_lt_add_left heps_lt (x1 * x2)
-  have h_ratio_lt : m181_gcVoltageRatio C_pass eps_w lam_high <
-                    m181_gcVoltageRatio C_pass eps_w lam_low := by
-    unfold m181_gcVoltageRatio
+  have h_ratio_lt : phd_gcVoltageRatio C_pass eps_w lam_high <
+                    phd_gcVoltageRatio C_pass eps_w lam_low := by
+    unfold phd_gcVoltageRatio
     change x1 * OrderedField.inv (x1 + eps_w) < x2 * OrderedField.inv (x2 + eps_w)
     have hid1 : (0 : F) < OrderedField.inv (x1 + eps_w) := _root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hd1_pos
     have hid2 : (0 : F) < OrderedField.inv (x2 + eps_w) := _root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hd2_pos
@@ -835,20 +835,20 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
         _ = x2 * OrderedField.inv (x2 + eps_w) := mul_one _
     rw [h_rhs] at h_step2
     exact h_step2
-  have h_r1_pos : (0 : F) < m181_gcVoltageRatio C_pass eps_w lam_high :=
+  have h_r1_pos : (0 : F) < phd_gcVoltageRatio C_pass eps_w lam_high :=
     OrderedField.mul_pos hx1_pos (_root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hd1_pos)
-  have h_sq_lt : sq (m181_gcVoltageRatio C_pass eps_w lam_high) <
-                 sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
+  have h_sq_lt : sq (phd_gcVoltageRatio C_pass eps_w lam_high) <
+                 sq (phd_gcVoltageRatio C_pass eps_w lam_low) :=
     _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h_r1_pos h_ratio_lt
-  have h_r2_sq_pos : (0 : F) < sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
+  have h_r2_sq_pos : (0 : F) < sq (phd_gcVoltageRatio C_pass eps_w lam_low) :=
     OrderedField.lt_trans (OrderedField.mul_pos h_r1_pos h_r1_pos) h_sq_lt
-  have h_p_lt : m181_eoStallPressure K_eo C_pass eps_w lam_high <
-                m181_eoStallPressure K_eo C_pass eps_w lam_low := by
-    unfold m181_eoStallPressure
-    have hk_lt : K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_high) <
-                 K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
+  have h_p_lt : phd_eoStallPressure K_eo C_pass eps_w lam_high <
+                phd_eoStallPressure K_eo C_pass eps_w lam_low := by
+    unfold phd_eoStallPressure
+    have hk_lt : K_eo * sq (phd_gcVoltageRatio C_pass eps_w lam_high) <
+                 K_eo * sq (phd_gcVoltageRatio C_pass eps_w lam_low) :=
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_sq_lt hK
-    have hk2_pos : (0 : F) < K_eo * sq (m181_gcVoltageRatio C_pass eps_w lam_low) :=
+    have hk2_pos : (0 : F) < K_eo * sq (phd_gcVoltageRatio C_pass eps_w lam_low) :=
       OrderedField.mul_pos hK h_r2_sq_pos
     exact OrderedField.lt_trans
       (_root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hk_lt h_lam_pos)
@@ -878,7 +878,7 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
     exact h_sub
   exact ⟨h_chir, h_assoc, h_ratio_lt, h_p_lt, h_surplus⟩
 
-/-- **Theorem 181.8 (`m181_optimal_solid_state_water_system_pareto_dominance`)**:
+/-- **Theorem 181.8 (`phd_optimal_solid_state_water_system_pareto_dominance`)**:
     **`Module 181` Hexagonal Shared-Wall & Rational Scaling Comparison**:
     1. **Absolute Sterility**: Stage-2 steric exclusion (`alpha_steric = 0`) yields `0` bacterial
        penetration (`alpha_steric * c_bact_in = 0`).
@@ -889,7 +889,7 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
        strictly shrinks required wafer area `A_open / 88 < A_open / 55` (`-37.5%`).
     4. **Boucherot Resonant Pinhole Quarantine**: At series-tank reactance cancellation
        `X_s + X_tank = 0`, fault impedance magnitude-squared collapses strictly to `R_lim² · I_f²`. -/
-theorem m181_optimal_solid_state_water_system_pareto_dominance
+theorem phd_optimal_solid_state_water_system_pareto_dominance
     {F : Type u} [OrderedField F]
     (c_bact_in r_181 r_180 A_open R_lim X_s X_tank I_fault : F)
     (hr_pos : (0 : F) < r_181) (hr_lt : r_181 < r_180)

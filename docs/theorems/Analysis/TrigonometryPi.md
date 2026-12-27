@@ -152,7 +152,7 @@ Bottom-Up Constructive Trigonometry (`ConstructiveTrig.lean`) 100% zero-axiom (`
 | [`L5437`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5437) | `realCos_pi_neg_one` | **`cos(π) ≈ᵣ -1`** over `CauchyReal`, proved bottom-up from certified bisection `realPi` and `realCos`. |
 | [`L5509`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5509) | `realSin_pi_zero` | **`sin(π) ≈ᵣ 0`** over `CauchyReal`, proved bottom-up from certified bisection `realPi` and `realSin`. |
 | [`L5570`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5570) | `shared_233_ct_add_left_comm` | — |
-| [`L5577`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5577) | `_root_.AxiomaticCircuits.m178_rat_inv_le_inv` | — |
+| [`L5577`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5577) | `_root_.AxiomaticCircuits.cdi_rat_inv_le_inv` | — |
 | [`L5588`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5588) | `shared_546_ct_mul_self_nonneg` | — |
 | [`L5642`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5642) | `realCos_taylor_approx` | Public `cosTaylor` polynomial approximation theorem for `realCos`. |
 | [`L5648`](../../../FieldLean/Analysis/TrigonometryPi.lean#L5648) | `realSin_taylor_approx` | Public `sinTaylor` polynomial approximation theorem for `realSin`. |

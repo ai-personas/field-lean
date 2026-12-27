@@ -14,7 +14,7 @@ UNIVERSAL MULTI-MATH-SYSTEM CATEGORICAL ENGINE (`FieldLean.Algebra`) Stock Lean 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
 | [`L92`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L92) | `univ_braid_double_natural` | **Theorem UM.1 (`univ_braid_double_natural`)**: Double-braid monodromy `σ_{A,B} ≫ σ_{B,A}` is natural in both tensor arguments in ANY… |
-| [`L109`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L109) | `univ_sym_double_braid_trivial` | **Theorem UM.2 (`univ_sym_double_braid_trivial`)**: In any symmetric monoidal E-category `m177_SymMonoidalECat`, the double-braid monodromy collapses to the… |
+| [`L109`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L109) | `univ_sym_double_braid_trivial` | **Theorem UM.2 (`univ_sym_double_braid_trivial`)**: In any symmetric monoidal E-category `smc_SymMonoidalECat`, the double-braid monodromy collapses to the… |
 | [`L128`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L128) | `univ_dagger_preserves_eiso` | **Theorem UM.3 (`univ_dagger_preserves_eiso`)**: In any `UnivDaggerECat`, the dagger functor preserves constructive isomorphisms. |
 | [`L143`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L143) | `univ_dagger_self_adjoint_sandwich` | **Theorem UM.4 (`univ_dagger_self_adjoint_sandwich`)**: If `h : B → B` is self-adjoint (`h† ≈ h`), then for every `f : A → B`, the congruence sandwich… |
 | [`L179`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L179) | `univ_trace_conjugation_invariance` | **Theorem UM.5 (`univ_trace_conjugation_invariance`)**: In any `UnivTracedMonoidalECat`, feedback trace is invariant under arbitrary isomorphism `iso : V ≅ U`… |
@@ -24,7 +24,7 @@ UNIVERSAL MULTI-MATH-SYSTEM CATEGORICAL ENGINE (`FieldLean.Algebra`) Stock Lean 
 | [`L230`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L230) | `univ_sum_eta` | **Theorem UM.6 (`univ_sum_eta`)**: Recombining left and right projections on `Sum A B → S` recovers every port identically. |
 | [`L396`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L396) | `univ_pushforward_open_rel_comp_inj` | **Theorem UM.7 (`univ_pushforward_open_rel_comp_inj`)**: For ANY injective system embedding `f : S1 → S2` (e.g., `Bool ↪ TropNat`… |
 | [`L416`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L416) | `univ_pushforward_open_rel_dagger_and_trace` | **Theorem UM.8 (`univ_pushforward_open_rel_dagger_and_trace`)**: Covariant base-change `univPushforwardOpenRel f` commutes with Dagger (`†`) for ANY `f`, and… |
-| [`L465`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L465) | `univ_embed_ext_open_port_comp` | **Theorem UM.9 (`univ_embed_ext_open_port_comp`)**: `univEmbedExtOpenPort` preserves composition of extensional `m177_ExtOpenPortRel` networks, uniting… |
+| [`L465`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L465) | `univ_embed_ext_open_port_comp` | **Theorem UM.9 (`univ_embed_ext_open_port_comp`)**: `univEmbedExtOpenPort` preserves composition of extensional `smc_ExtOpenPortRel` networks, uniting… |
 | [`L526`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L526) | `univ_semiring_fin_sum_congr` | — |
 | [`L535`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L535) | `univ_semiring_fin_sum_const_zero` | — |
 | [`L543`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L543) | `univ_semiring_fin_sum_add` | **Theorem UM.10 (`univ_semiring_fin_sum_add`)**: Additivity of `univSemiringFinSum` over ANY `UnivSemiringCore S`. |
@@ -37,16 +37,16 @@ UNIVERSAL MULTI-MATH-SYSTEM CATEGORICAL ENGINE (`FieldLean.Algebra`) Stock Lean 
 | [`L722`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L722) | `_root_.AxiomaticCircuits.lift_finSum_add` | — |
 | [`L728`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L728) | `_root_.AxiomaticCircuits.lift03_mul_finSum` | — |
 | [`L736`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L736) | `_root_.AxiomaticCircuits.lift_finSum_neg` | — |
-| [`L759`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L759) | `univ_ring_green_gauss_tellegen` | **Theorem UM.14 (`univ_ring_green_gauss_tellegen`)**: **Universal Discrete Green-Gauss / Tellegen Duality over ANY `m177_CommRingCore R`** (requires zero… |
-| [`L833`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L833) | `univ_ring_coboundary_pullback_natural` | **Theorem UM.15 (`univ_ring_coboundary_pullback_natural`)**: Functorial naturality of `univRingCoboundary` along ANY `m177_CircuitGraphHom` over ANY… |
-| [`L843`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L843) | `univ_ring_adjoint_defect_dichotomy` | **Theorem UM.16 (`univ_ring_adjoint_defect_dichotomy`)**: Universal Adjoint-Defect Conservation Dichotomy over ANY `m177_CommRingCore R`. |
+| [`L759`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L759) | `univ_ring_green_gauss_tellegen` | **Theorem UM.14 (`univ_ring_green_gauss_tellegen`)**: **Universal Discrete Green-Gauss / Tellegen Duality over ANY `smc_CommRingCore R`** (requires zero… |
+| [`L833`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L833) | `univ_ring_coboundary_pullback_natural` | **Theorem UM.15 (`univ_ring_coboundary_pullback_natural`)**: Functorial naturality of `univRingCoboundary` along ANY `smc_CircuitGraphHom` over ANY… |
+| [`L843`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L843) | `univ_ring_adjoint_defect_dichotomy` | **Theorem UM.16 (`univ_ring_adjoint_defect_dichotomy`)**: Universal Adjoint-Defect Conservation Dichotomy over ANY `smc_CommRingCore R`. |
 | [`L896`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L896) | `shared_980_uNatAdd_zero_right` | — |
 | [`L907`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L907) | `shared_46_uNatAdd_comm` | — |
 | [`L997`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L997) | `univ_bool_trop_adjunction_retract` | **Theorem UM.17 (`univ_bool_trop_adjunction_retract`)**: `univBoolToTropHom` is injective and `univTropToBoolHom ∘ univBoolToTropHom = id_Bool`. |
 | [`L1032`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1032) | `univ_zpair_setoid_group_laws` | **Theorem UM.18 (`univ_zpair_setoid_group_laws`)**: `zPairEquiv` is an equivalence relation on `ZPair` and `(ZPair, zPairAdd, zPairNeg, zPairZero)` satisfies… |
-| [`L1086`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1086) | `univ_zpair_initial_ring_eval_well_defined_and_additive` | **Theorem UM.19 (`univ_zpair_initial_ring_eval_well_defined_and_additive`)**: For ANY `m177_CommRingCore R`, `univZPairEval C : ZPair → R` respects… |
+| [`L1086`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1086) | `univ_zpair_initial_ring_eval_well_defined_and_additive` | **Theorem UM.19 (`univ_zpair_initial_ring_eval_well_defined_and_additive`)**: For ANY `smc_CommRingCore R`, `univZPairEval C : ZPair → R` respects… |
 | [`L1172`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1172) | `univ_six_math_systems_unified_cohomology_and_functors` | **Theorem UM.20 (`univ_six_math_systems_unified_cohomology_and_functors`)**: **Master Six-System Categorical Unification Theorem** connecting `Bool`… |
-| [`L1205`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1205) | `univ_cr_ring_core_bundle` | Canonical `mul_zero` / `zero_mul` / `neg_zero` / `neg_neg` / `neg_add` / `neg_mul` bundle over ANY `m177_CommRingCore R`. |
+| [`L1205`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1205) | `univ_cr_ring_core_bundle` | Canonical `mul_zero` / `zero_mul` / `neg_zero` / `neg_neg` / `neg_add` / `neg_mul` bundle over ANY `smc_CommRingCore R`. |
 | [`L1240`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1240) | `_root_.AxiomaticCircuits.t08_mul_interchange` | — |
 | [`L1247`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1247) | `univ_traced_open_port_stock_coherence` | Traced-monoidal-to-open-port categorical stock coherence under `UnivOpenRelDagger`. |
 | [`L1261`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1261) | `univ_open_rel_stock_trace_substitution` | Feedback-loop stock substitution congruence in `UnivOpenRelTraced`. |
@@ -88,7 +88,7 @@ UNIVERSAL MULTI-MATH-SYSTEM CATEGORICAL ENGINE (`FieldLean.Algebra`) Stock Lean 
 | [`L1736`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1736) | `shared_631_foc_neg_add` | — |
 | [`L1755`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1755) | `shared_660_spec15s42_add_right_comm` | — |
 | [`L1760`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1760) | `shared_663_i_one_mul` | — |
-| [`L1767`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1767) | `m190_s04_sub_eq_zero_mp` | — |
+| [`L1767`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1767) | `pv_s04_sub_eq_zero_mp` | — |
 | [`L1774`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1774) | `shared_699_zero_mul` | — |
 | [`L1783`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1783) | `shared_713_zi_neg_neg` | — |
 | [`L1785`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean#L1785) | `shared_714_ecg_zero_mul` | — |

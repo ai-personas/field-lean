@@ -94,28 +94,28 @@ Module~\texttt{M161} adheres to two strict engineering and foundational invarian
 \label{sec:math}
 
 \subsection{Cochain Dark Subspaces and Weierstrass Arc Transport}
-For a passive $N$-capacitor bank with equal unit capacitances and a switch-selected incidence coboundary matrix $B_m$, relaxing all closed resistive loops projects the capacitor voltage vector orthogonally onto the zero-dissipation dark subspace $\mathcal{D}_m = \operatorname{im}(B_m^\top)$ (\lid{m161\ub{}rc\ub{}cochain\ub{}equilibrium\ub{}orthogonal\ub{}projection\ub{}energy\ub{}law}). A single series KVL loop with signed incidence vector $\mathbf{w}$ executes the exact Householder-like rank-1 projection $P_{\mathbf{w}} = I - \frac{\mathbf{w}\mathbf{w}^\top}{\|\mathbf{w}\|_2^2}$ (\lid{m161\ub{}single\ub{}series\ub{}kvl\ub{}loop\ub{}householder\ub{}projection}).
+For a passive $N$-capacitor bank with equal unit capacitances and a switch-selected incidence coboundary matrix $B_m$, relaxing all closed resistive loops projects the capacitor voltage vector orthogonally onto the zero-dissipation dark subspace $\mathcal{D}_m = \operatorname{im}(B_m^\top)$ (\lid{marxRc\ub{}rc\ub{}cochain\ub{}equilibrium\ub{}orthogonal\ub{}projection\ub{}energy\ub{}law}). A single series KVL loop with signed incidence vector $\mathbf{w}$ executes the exact Householder-like rank-1 projection $P_{\mathbf{w}} = I - \frac{\mathbf{w}\mathbf{w}^\top}{\|\mathbf{w}\|_2^2}$ (\lid{marxRc\ub{}single\ub{}series\ub{}kvl\ub{}loop\ub{}householder\ub{}projection}).
 
 To eliminate trigonometric functions and square roots over an arbitrary constructive \texttt{OrderedField F}, \texttt{M161} parameterizes the unit circle via rational Weierstrass coordinates $\hat{\gamma}(u) = \big(\tfrac{2u}{1+u^2}, \tfrac{1-u^2}{1+u^2}\big)$, satisfying the exact step-overlap identity
 \begin{equation}
   \langle \hat{\gamma}(a), \hat{\gamma}(b) \rangle = 1 - \frac{2(b-a)^2}{(1+a^2)(1+b^2)}
 \end{equation}
-(\lid{m161\ub{}weierstrass\ub{}unit\ub{}circle\ub{}and\ub{}step\ub{}overlap\ub{}identity}).
+(\lid{marxRc\ub{}weierstrass\ub{}unit\ub{}circle\ub{}and\ub{}step\ub{}overlap\ub{}identity}).
 
 \begin{theorem}[Balanced Bi-Lune Conformal $SO(2,F)$ Gate \& $O(1/M)$ Joule Budget]
 On $\mathcal{D}_0 = \{(v_x,v_y,0)\} \cong F^2$, the $M=6J$-step balanced bi-lune passive $RC$ projection product satisfies $\mathcal{U}_{J,\tau}|_{\mathcal{D}_0} = \lambda_{J,\tau} R_1(\tau)^2$ with $R_1(\tau) \in SO(2,F)$ (exact zero angle error and zero anisotropy at every finite $J\ge 1$), contraction factor $\lambda_{J,\tau} = \alpha_J^2 \beta_{J,\tau}$, and fractional Joule loss bounded constructively by
 \begin{equation}
   0 \le \frac{E_{\mathrm{init}} - E_{\mathrm{final}}}{E_{\mathrm{init}}} = 1 - \lambda_{J,\tau}^2 \le \frac{8 + 4\tau^2}{J} = \frac{48 + 24\tau^2}{M},
 \end{equation}
-breaking both the $25\%$ two-step transfer cap (\lid{m161\ub{}two\ub{}step\ub{}passive\ub{}rc\ub{}transfer\ub{}quarter\ub{}energy\ub{}ceiling}) and the $50\%$ single-step charge-sharing barrier (\lid{m161\ub{}constructive\ub{}zeno\ub{}joule\ub{}budget\ub{}and\ub{}half\ub{}barrier\ub{}breakout}).
+breaking both the $25\%$ two-step transfer cap (\lid{marxRc\ub{}two\ub{}step\ub{}passive\ub{}rc\ub{}transfer\ub{}quarter\ub{}energy\ub{}ceiling}) and the $50\%$ single-step charge-sharing barrier (\lid{marxRc\ub{}constructive\ub{}zeno\ub{}joule\ub{}budget\ub{}and\ub{}half\ub{}barrier\ub{}breakout}).
 \end{theorem}
 
 \subsection{Marx--Farey Hyperplane Synthesis and Non-Abelian $SO(3,F)$ Holonomy}
-Grouping $3K$ identical unit capacitors into Marx series-parallel banks realizes arbitrary rational Farey normal vectors $\mathbf{w}_n$ via $\mathrm{Avg}(\mathrm{SeriesProj}(\mathrm{Embed}(\mathbf{v}))) = \mathbf{v} - \frac{\langle \mathbf{w}_n,\mathbf{v}\rangle}{KS}\mathbf{w}_n$ (\lid{m161\ub{}marx\ub{}series\ub{}parallel\ub{}cochain\ub{}compression\ub{}identity}). On $N=4$ identical capacitors, composing the 6-step octant holonomy loops $U_{12}$ and $U_{23}$ yields a strict non-Abelian $SO(3,F)$ commutator:
+Grouping $3K$ identical unit capacitors into Marx series-parallel banks realizes arbitrary rational Farey normal vectors $\mathbf{w}_n$ via $\mathrm{Avg}(\mathrm{SeriesProj}(\mathrm{Embed}(\mathbf{v}))) = \mathbf{v} - \frac{\langle \mathbf{w}_n,\mathbf{v}\rangle}{KS}\mathbf{w}_n$ (\lid{marxRc\ub{}marx\ub{}series\ub{}parallel\ub{}cochain\ub{}compression\ub{}identity}). On $N=4$ identical capacitors, composing the 6-step octant holonomy loops $U_{12}$ and $U_{23}$ yields a strict non-Abelian $SO(3,F)$ commutator:
 \begin{equation}
   \|(U_{23}U_{12} - U_{12}U_{23})\mathbf{e}_2\|_2^2 = \frac{5}{16} V_0^2 > 0,
 \end{equation}
-routing output charge to orthogonal capacitors with opposite polarities: $(-V_0/2, 0, 0, 0)$ versus $(0, 0, +V_0/4, 0)$ (\lid{m161\ub{}four\ub{}cap\ub{}nonabelian\ub{}so3\ub{}dissipative\ub{}holonomy\ub{}commutator}).
+routing output charge to orthogonal capacitors with opposite polarities: $(-V_0/2, 0, 0, 0)$ versus $(0, 0, +V_0/4, 0)$ (\lid{marxRc\ub{}four\ub{}cap\ub{}nonabelian\ub{}so3\ub{}dissipative\ub{}holonomy\ub{}commutator}).
 
 
 
@@ -142,7 +142,7 @@ routing output charge to orthogonal capacitors with opposite polarities: $(-V_0/
 \end{axis}
 \end{tikzpicture}
 \caption{Inductorless Marx--Farey $RC$ Zeno holonomy $90^\circ$ rotation energy retention versus bank resolution $K$. At $K=4$ (12 capacitors, \texttt{CD4066B} switches, \texttt{B161\_\allowbreak{}04}), retained energy reaches \textbf{72.47\%}, shattering both classical passive $RC$ ceilings.}
-\label{fig:m161_main}
+\label{fig:marxRc_main}
 \end{figure}
 
 
@@ -160,29 +160,29 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m161\ub{}rc\ub{}cochain\ub{}equilibrium\ub{}orthogonal\ub{}projection\ub{}energy\ub{}law} & From raw capacitor charge continuity dq i = C i * (v1 i - v0 i), zero-current Ohmic supernode equilibrium v1 i = \_\allowbreak\{\}a B\_\allowbreak\{\}\{i,a\} phi\_\allowbreak\{\}a, and local supernode KCL charge conservation \_\allowbreak\{\}i B\_\allowbreak\{\}\{i,a\}... & \texttt{0 ax.} \\
+1 & \lid{marxRc\ub{}rc\ub{}cochain\ub{}equilibrium\ub{}orthogonal\ub{}projection\ub{}energy\ub{}law} & From raw capacitor charge continuity dq i = C i * (v1 i - v0 i), zero-current Ohmic supernode equilibrium v1 i = \_\allowbreak\{\}a B\_\allowbreak\{\}\{i,a\} phi\_\allowbreak\{\}a, and local supernode KCL charge conservation \_\allowbreak\{\}i B\_\allowbreak\{\}\{i,a\}... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m161\ub{}single\ub{}series\ub{}kvl\ub{}loop\ub{}householder\ub{}projection} & In an N-capacitor bank of equal capacitance C0 \textgreater{} 0, suppose a passive switch phase wires a single resistive series loop with signed winding vector n : Fin N -\textgreater{} F (\textless{}n, n\textgreater{} \textgreater{} 0), so that the... & \texttt{0 ax.} \\
+2 & \lid{marxRc\ub{}single\ub{}series\ub{}kvl\ub{}loop\ub{}householder\ub{}projection} & In an N-capacitor bank of equal capacitance C0 \textgreater{} 0, suppose a passive switch phase wires a single resistive series loop with signed winding vector n : Fin N -\textgreater{} F (\textless{}n, n\textgreater{} \textgreater{} 0), so that the... & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m161\ub{}three\ub{}cap\ub{}octant\ub{}holonomy\ub{}90deg\ub{}rotor\ub{}and\ub{}180deg\ub{}inverter} & On ONLY 3 equal capacitors initialized in D\_\allowbreak\{\}0 = \{(vx, vy, 0)\}, the 6-step passive RC octant cycle m161\_\allowbreak\{\}octantCycle3 (using zero inductors and zero active sources): 1. Maps (vx, vy, 0) ... & \texttt{0 ax.} \\
+3 & \lid{marxRc\ub{}three\ub{}cap\ub{}octant\ub{}holonomy\ub{}90deg\ub{}rotor\ub{}and\ub{}180deg\ub{}inverter} & On ONLY 3 equal capacitors initialized in D\_\allowbreak\{\}0 = \{(vx, vy, 0)\}, the 6-step passive RC octant cycle marxRc\_\allowbreak\{\}octantCycle3 (using zero inductors and zero active sources): 1. Maps (vx, vy, 0) ... & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m161\ub{}two\ub{}step\ub{}passive\ub{}rc\ub{}transfer\ub{}quarter\ub{}energy\ub{}ceiling} & Classical passive RC baseline barriers: 1. Direct 1-step equal-capacitor charge sharing from (V0, 0, 0) via n = (1, -1, 0) yields (V0 / 2, V0 / 2, 0) and dissipates 50\% of initial energy... & \texttt{0 ax.} \\
+4 & \lid{marxRc\ub{}two\ub{}step\ub{}passive\ub{}rc\ub{}transfer\ub{}quarter\ub{}energy\ub{}ceiling} & Classical passive RC baseline barriers: 1. Direct 1-step equal-capacitor charge sharing from (V0, 0, 0) via n = (1, -1, 0) yields (V0 / 2, V0 / 2, 0) and dissipates 50\% of initial energy... & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m161\ub{}weierstrass\ub{}unit\ub{}circle\ub{}and\ub{}step\ub{}overlap\ub{}identity} & Over ANY OrderedField F (zero trigonometry, zero square roots): 1. For every u : F, 0 \textless{} 1 + u\textasciicircum{}2 and (m161\_\allowbreak\{\}weierC u)\textasciicircum{}2 + (m161\_\allowbreak\{\}weierS u)\textasciicircum{}2 = 1. 2. For all a b : F, the step inner... & \texttt{0 ax.} \\
+5 & \lid{marxRc\ub{}weierstrass\ub{}unit\ub{}circle\ub{}and\ub{}step\ub{}overlap\ub{}identity} & Over ANY OrderedField F (zero trigonometry, zero square roots): 1. For every u : F, 0 \textless{} 1 + u\textasciicircum{}2 and (marxRc\_\allowbreak\{\}weierC u)\textasciicircum{}2 + (marxRc\_\allowbreak\{\}weierS u)\textasciicircum{}2 = 1. 2. For all a b : F, the step inner... & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m161\ub{}geodesic\ub{}arc\ub{}projection\ub{}transport\ub{}exact} & Let (e1, e2, eperp) be ANY orthonormal basis of F\textasciicircum{}3 (||ea||\textasciicircum{}2 = 1, \textless{}ea, eb\textgreater{} = 0) and (c\_\allowbreak\{\}j, s\_\allowbreak\{\}j) ANY sequence of rational unit-circle pairs (c\_\allowbreak\{\}j\textasciicircum{}2 + s\_\allowbreak\{\}j\textasciicircum{}2 = 1). Then the K-step... & \texttt{0 ax.} \\
+6 & \lid{marxRc\ub{}geodesic\ub{}arc\ub{}projection\ub{}transport\ub{}exact} & Let (e1, e2, eperp) be ANY orthonormal basis of F\textasciicircum{}3 (||ea||\textasciicircum{}2 = 1, \textless{}ea, eb\textgreater{} = 0) and (c\_\allowbreak\{\}j, s\_\allowbreak\{\}j) ANY sequence of rational unit-circle pairs (c\_\allowbreak\{\}j\textasciicircum{}2 + s\_\allowbreak\{\}j\textasciicircum{}2 = 1). Then the K-step... & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m161\ub{}balanced\ub{}bilune\ub{}exact\ub{}conformal\ub{}so2\ub{}givens\ub{}gate} & For ANY J = k + 1 (J \textgreater{}= 1) and ANY rational Givens parameter tau : F: 1. The Single Lune (3 * J passive RC projections) maps (vx, vy, 0) onto D\_\allowbreak\{\}0 (z = 0) as ((alpha\_\allowbreak\{\}J\textasciicircum{}2 c\_\allowbreak\{\}tau) vx -... & \texttt{0 ax.} \\
+7 & \lid{marxRc\ub{}balanced\ub{}bilune\ub{}exact\ub{}conformal\ub{}so2\ub{}givens\ub{}gate} & For ANY J = k + 1 (J \textgreater{}= 1) and ANY rational Givens parameter tau : F: 1. The Single Lune (3 * J passive RC projections) maps (vx, vy, 0) onto D\_\allowbreak\{\}0 (z = 0) as ((alpha\_\allowbreak\{\}J\textasciicircum{}2 c\_\allowbreak\{\}tau) vx -... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m161\ub{}constructive\ub{}zeno\ub{}joule\ub{}budget\ub{}and\ub{}half\ub{}barrier\ub{}breakout} & Constructive Nat-inductive O(1/J) energy-conservation and Joule-dissipation bounds over ANY OrderedField F (zero postulated thermodynamic bounds): 1. For every J = n + 2 (J \textgreater{}= 2) and... & \texttt{0 ax.} \\
+8 & \lid{marxRc\ub{}constructive\ub{}zeno\ub{}joule\ub{}budget\ub{}and\ub{}half\ub{}barrier\ub{}breakout} & Constructive Nat-inductive O(1/J) energy-conservation and Joule-dissipation bounds over ANY OrderedField F (zero postulated thermodynamic bounds): 1. For every J = n + 2 (J \textgreater{}= 2) and... & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m161\ub{}marx\ub{}series\ub{}parallel\ub{}cochain\ub{}compression\ub{}identity} & On 3 * K identical capacitors (K = k0 + 1 \textgreater{}= 1), alternating one series-KVL loop projection m161\_\allowbreak\{\}marxSeriesProj K n (S = \textless{}n, n\textgreater{}\_\allowbreak\{\}\{3K\} \textgreater{} 0) with intra-bank parallel equalization... & \texttt{0 ax.} \\
+9 & \lid{marxRc\ub{}marx\ub{}series\ub{}parallel\ub{}cochain\ub{}compression\ub{}identity} & On 3 * K identical capacitors (K = k0 + 1 \textgreater{}= 1), alternating one series-KVL loop projection marxRc\_\allowbreak\{\}marxSeriesProj K n (S = \textless{}n, n\textgreater{}\_\allowbreak\{\}\{3K\} \textgreater{} 0) with intra-bank parallel equalization... & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m161\ub{}four\ub{}cap\ub{}nonabelian\ub{}so3\ub{}dissipative\ub{}holonomy\ub{}commutator} & On ONLY 4 equal capacitors (C1, C2, C3 storing 3D logical state on D\_\allowbreak\{\}0 = \{v4 = 0\}, C4 single ancilla) with passive single-resistor KVL loops Gamma\_\allowbreak\{\}\{12\} and Gamma\_\allowbreak\{\}\{23\}: 1. U\_\allowbreak\{\}\{12\} \textless{}v1, v2, v3,... & \texttt{0 ax.} \\
+10 & \lid{marxRc\ub{}four\ub{}cap\ub{}nonabelian\ub{}so3\ub{}dissipative\ub{}holonomy\ub{}commutator} & On ONLY 4 equal capacitors (C1, C2, C3 storing 3D logical state on D\_\allowbreak\{\}0 = \{v4 = 0\}, C4 single ancilla) with passive single-resistor KVL loops Gamma\_\allowbreak\{\}\{12\} and Gamma\_\allowbreak\{\}\{23\}: 1. U\_\allowbreak\{\}\{12\} \textless{}v1, v2, v3,... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m161\ub{}four\ub{}cap\ub{}zeno\ub{}refined\ub{}nonabelian\ub{}so3\ub{}asymptotic\ub{}separation} & Under J-step Weierstrass Zeno refinement (3 J passive RC projections per octant loop) on 4 equal capacitors (J = k + 1): 1. U\_\allowbreak\{\}\{12\}\textasciicircum{}\{(J)\} \textless{}v1, v2, v3, 0\textgreater{} = \textless{}-alpha\_\allowbreak\{\}J v2, alpha\_\allowbreak\{\}J\textasciicircum{}2 * v1, v3,... & \texttt{0 ax.} \\
+11 & \lid{marxRc\ub{}four\ub{}cap\ub{}zeno\ub{}refined\ub{}nonabelian\ub{}so3\ub{}asymptotic\ub{}separation} & Under J-step Weierstrass Zeno refinement (3 J passive RC projections per octant loop) on 4 equal capacitors (J = k + 1): 1. U\_\allowbreak\{\}\{12\}\textasciicircum{}\{(J)\} \textless{}v1, v2, v3, 0\textgreater{} = \textless{}-alpha\_\allowbreak\{\}J v2, alpha\_\allowbreak\{\}J\textasciicircum{}2 * v1, v3,... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m161\ub{}cd4066\ub{}switched\ub{}rc\ub{}holonomy\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F, certifies the exact rational benchmark values for SPICE Pack 43: 1. B153\_\allowbreak\{\}01 (3-Cap 90 deg Octant Rotor): Input (1, 3/5, 0) (1.0 V, 0.6 V) maps in 6 passive RC... & \texttt{0 ax.} \\
+12 & \lid{marxRc\ub{}cd4066\ub{}switched\ub{}rc\ub{}holonomy\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F, certifies the exact rational benchmark values for SPICE Pack 43: 1. B153\_\allowbreak\{\}01 (3-Cap 90 deg Octant Rotor): Input (1, 3/5, 0) (1.0 V, 0.6 V) maps in 6 passive RC... & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

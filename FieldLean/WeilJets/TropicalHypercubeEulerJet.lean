@@ -12,17 +12,17 @@ universe u v
 /-! ## Helper: Ring-generic `cr_sub_self` for Weil 2-Jet Retiming Sensitivity -/
 
 
-private theorem cross10_p1MobiusS_involutive (p : m190_s10_P1GF5) :
-    m190_s10_p1MobiusS (m190_s10_p1MobiusS p) = p := by
+private theorem cross10_p1MobiusS_involutive (p : pv_s10_P1GF5) :
+    pv_s10_p1MobiusS (pv_s10_p1MobiusS p) = p := by
   cases p with
   | inf => rfl
   | fin x => cases x <;> rfl
 
 private theorem cross10_p1MobiusS_fixed_galois_i :
-    m190_s10_p1MobiusS (.fin .z2) = .fin .z2 ∧
-    m190_s10_p1MobiusS (.fin .z3) = .fin .z3 ∧
-    m190_s10_p1MobiusS .inf = .fin .z0 ∧
-    m190_s10_p1MobiusS (.fin .z1) = .fin .z4 :=
+    pv_s10_p1MobiusS (.fin .z2) = .fin .z2 ∧
+    pv_s10_p1MobiusS (.fin .z3) = .fin .z3 ∧
+    pv_s10_p1MobiusS .inf = .fin .z0 ∧
+    pv_s10_p1MobiusS (.fin .z1) = .fin .z4 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## Theorem 1: Weil 2-Jet Hypercube `Q_d` vs Torus `T^{d+1}` Euler Characteristic Separation -/
@@ -30,12 +30,12 @@ private theorem cross10_p1MobiusS_fixed_galois_i :
 /-- **`cross10_jet2_euler_char_hypercube_vs_torus`**:
     Lifts `M191.T13`'s `t13_hypercube_euler_char_eq_one` and `t13_torus_euler_char_eq_zero`
     directly onto the Weil 2-Jet ring `CJ := disc_ringJet2CommRingCore C` over any commutative
-    ring `(C : m177_CommRingCore R)` and instantiates on the 125-element `m186d_Jet2 GF5`.
+    ring `(C : smc_CommRingCore R)` and instantiates on the 125-element `cotsJet_Jet2 GF5`.
     Both topological invariants have exact zero first- and second-order parameter sensitivity
     (`.d1 = C.zero ∧ .d2 = C.zero`), certifying discrete topological rigidity under continuous
     layout/process perturbations. -/
 theorem cross10_jet2_euler_char_hypercube_vs_torus
-    {R : Type u} (C : m177_CommRingCore R) (d : Nat) :
+    {R : Type u} (C : smc_CommRingCore R) (d : Nat) :
     let CJ := disc_ringJet2CommRingCore C
     let CJ5 := disc_ringJet2CommRingCore univGF5CommRingCore
     let chiQ := t13_eulerChar CJ (t13_Q_fvec d)
@@ -77,21 +77,21 @@ theorem cross10_jet2_euler_char_hypercube_vs_torus
        3 hops reach exact distances `t13_d_exact` with antipodal diameter `D = 3`, and `R⁴ = R³`.
     2. `M190.S10` CORDIC sun-vector MPPT clock-bottleneck no-go instantiated directly at the
        `Q_3` antipodal diameter `N = 3` (`d_stage < 3 * d_stage` and `1/(3*d_stage) < 1/d_stage`),
-       plus `m190_s10_leiserson_saxe_retimed_mppt_and_six_system_functor` feedback-loop register
+       plus `pv_s10_leiserson_saxe_retimed_mppt_and_six_system_functor` feedback-loop register
        conservation over `CJ := disc_ringJet2CommRingCore C` and exact 4× pipelined speedup.
     3. `Lift10` zero-lag I/O retiming latency invariance (`lift10_valid_retiming_io_latency_invariant`)
        lifted to `CJ := disc_ringJet2CommRingCore C`: the retiming-induced register-weight drift
        `ΔW = W_retimed - W` along any `srcIo → sinkIo` walk vanishes identically in `.val`, `.d1`,
-       and `.d2` (`ΔW = ⟨C.zero, C.zero, C.zero⟩`), and similarly holds over `m186d_Jet2 GF5`. -/
+       and `.d2` (`ΔW = ⟨C.zero, C.zero, C.zero⟩`), and similarly holds over `cotsJet_Jet2 GF5`. -/
 theorem cross10_tropical_q3_noc_retimed_cordic_mppt_invariance
     {F : Type u} [OrderedField F] {d_stage : F} (hd : (0 : F) < d_stage)
-    {R : Type u} (C : m177_CommRingCore R)
-    (n_cyc : Nat) (w_cyc r_cyc : Nat → m186d_Jet2 R) (q1 q2 : m190_s10_Quat (m186d_Jet2 R))
-    {V E_g : Nat} (G_r : m189a_CombNetGraph V E_g)
-    (w_r : Fin E_g → m186d_Jet2 R) (rn : Fin V → m186d_Jet2 R)
+    {R : Type u} (C : smc_CommRingCore R)
+    (n_cyc : Nat) (w_cyc r_cyc : Nat → cotsJet_Jet2 R) (q1 q2 : pv_s10_Quat (cotsJet_Jet2 R))
+    {V E_g : Nat} (G_r : syncDag_CombNetGraph V E_g)
+    (w_r : Fin E_g → cotsJet_Jet2 R) (rn : Fin V → cotsJet_Jet2 R)
     {srcIo sinkIo : Fin V}
     (hret : lift10_ValidRetiming (disc_ringJet2CommRingCore C) G_r w_r rn srcIo sinkIo)
-    (p : m189a_CombWalk G_r srcIo sinkIo) :
+    (p : syncDag_CombWalk G_r srcIo sinkIo) :
     let CJ := disc_ringJet2CommRingCore C
     let w_orig := lift10_walkRegWeight CJ w_r p
     let w_ret  := lift10_walkRegWeight CJ (lift10_retimedEdgeWeight CJ G_r w_r rn) p
@@ -105,12 +105,12 @@ theorem cross10_tropical_q3_noc_retimed_cordic_mppt_invariance
       | _ => t13_relax (t13_relax (t13_relax (t13_relax t13_d_init))) =
                t13_relax (t13_relax (t13_relax t13_d_init))) ∧
     -- (2) M190.S10: Unpipelined N=3 antipodal bottleneck vs 4x pipelined speedup & cycle conservation on Jet2
-    ((d_stage < m190_s10_ofNat F 3 * d_stage) ∧
-     ((1 : F) / (m190_s10_ofNat F 3 * d_stage) < (1 : F) / d_stage) ∧
-     ((m190_s10_ofNat F 4 * d_stage) / d_stage = m190_s10_ofNat F 4) ∧
-     (m190_s10_crFinSum CJ (n_cyc + 1)
+    ((d_stage < pv_s10_ofNat F 3 * d_stage) ∧
+     ((1 : F) / (pv_s10_ofNat F 3 * d_stage) < (1 : F) / d_stage) ∧
+     ((pv_s10_ofNat F 4 * d_stage) / d_stage = pv_s10_ofNat F 4) ∧
+     (pv_s10_crFinSum CJ (n_cyc + 1)
        (fun i => CJ.add (w_cyc i) (CJ.sub (r_cyc (if i < n_cyc then i + 1 else 0)) (r_cyc i))) =
-       m190_s10_crFinSum CJ (n_cyc + 1) w_cyc)) ∧
+       pv_s10_crFinSum CJ (n_cyc + 1) w_cyc)) ∧
     -- (3) Lift10: Exact zero-lag I/O latency invariance & zero (.val, .d1, .d2) drift on Jet2 R
     (w_ret = w_orig ∧
      delta = ⟨C.zero, C.zero, C.zero⟩ ∧
@@ -118,9 +118,9 @@ theorem cross10_tropical_q3_noc_retimed_cordic_mppt_invariance
      delta.d1 = C.zero ∧
      delta.d2 = C.zero) := by
   intro CJ w_orig w_ret delta
-  have hbot3 := m190_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo
+  have hbot3 := pv_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo
     (F := F) (N := 3) (by decide) hd
-  have hmppt := m190_s10_leiserson_saxe_retimed_mppt_and_six_system_functor
+  have hmppt := pv_s10_leiserson_saxe_retimed_mppt_and_six_system_functor
     hd CJ n_cyc w_cyc r_cyc q1 q2
   have hio := (lift10_valid_retiming_io_latency_invariant CJ G_r w_r rn hret p).2.2
   have hdelta : delta = CJ.zero := by
@@ -145,19 +145,19 @@ theorem cross10_tropical_q3_noc_retimed_cordic_mppt_invariance
 
 /-- **`cross10_complex_jet2_fubini_hodge_and_mobius_router`**:
     Combines:
-    1. `Lift03.lift03_finSumC_comm` lifted onto `lift03_ComplexR (m186d_Jet2 K)` via
+    1. `Lift03.lift03_finSumC_comm` lifted onto `lift03_ComplexR (cotsJet_Jet2 K)` via
        `CJ := disc_ringJet2CommRingCore (univNoFToCommRingCore K)` and onto
-       `lift03_ComplexR (m186d_Jet2 GF5)` (exact order-free complex phasor Fubini interchange).
+       `lift03_ComplexR (cotsJet_Jet2 GF5)` (exact order-free complex phasor Fubini interchange).
     2. `M191.T13` `t13_C_helmholtz_hodge_normSq` exact 3-way AC phasor power additivity
        `‖d₀ φ + h + ∂₂ ψ‖_ℂ² = ‖d₀ φ‖_ℂ² + ‖h‖_ℂ² + ‖∂₂ ψ‖_ℂ²` on the 3D cube `Q_3`.
-    3. `M190.S10` `m190_s10_p1MobiusS` projective `ℙ¹(𝔽₅)` 6-band spectral router involution
+    3. `M190.S10` `pv_s10_p1MobiusS` projective `ℙ¹(𝔽₅)` 6-band spectral router involution
        (`S(S(p)) = p`) fixing exact Galois-imaginary square roots `fin z2` and `fin z3`. -/
 theorem cross10_complex_jet2_fubini_hodge_and_mobius_router
     {K : Type u} [NonOrderedField K]
     {F : Type u} [OrderedField F]
     (n_ph m_ph : Nat)
-    (phasorK : Fin n_ph → Fin m_ph → lift03_ComplexR (m186d_Jet2 K))
-    (phasor5 : Fin n_ph → Fin m_ph → lift03_ComplexR (m186d_Jet2 GF5))
+    (phasorK : Fin n_ph → Fin m_ph → lift03_ComplexR (cotsJet_Jet2 K))
+    (phasor5 : Fin n_ph → Fin m_ph → lift03_ComplexR (cotsJet_Jet2 GF5))
     (φ : t13_r_CubeC0 (ComplexExt F))
     (h : t13_r_CubeC1 (ComplexExt F))
     (ψ : t13_r_CubeC2 (ComplexExt F))
@@ -165,7 +165,7 @@ theorem cross10_complex_jet2_fubini_hodge_and_mobius_router
              t13_r_CubeC0_zero (t13_complex_commRing (F := F)))
     (h_curl : t13_r_Cube_d1 (t13_complex_commRing (F := F)) h =
               t13_r_CubeC2_zero (t13_complex_commRing (F := F)))
-    (p_mob : m190_s10_P1GF5) :
+    (p_mob : pv_s10_P1GF5) :
     let CJK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
     let CJ5 := disc_ringJet2CommRingCore univGF5CommRingCore
     let crC := t13_complex_commRing (F := F)
@@ -178,8 +178,8 @@ theorem cross10_complex_jet2_fubini_hodge_and_mobius_router
      lift03_finSumC CJ5 m_ph (fun j => lift03_finSumC CJ5 n_ph (fun i => phasor5 i j))) ∧
     (t13_C_normSq1 J = (t13_C_normSq1 g + t13_C_normSq1 h) + t13_C_normSq1 c) ∧
     (∀ b : Bool,
-      m190_s10_p1MobiusS (m190_s10_p1MobiusS p_mob) = p_mob ∧
-      m190_s10_p1MobiusS (.fin (if b then .z2 else .z3)) = .fin (if b then .z2 else .z3)) := by
+      pv_s10_p1MobiusS (pv_s10_p1MobiusS p_mob) = p_mob ∧
+      pv_s10_p1MobiusS (.fin (if b then .z2 else .z3)) = .fin (if b then .z2 else .z3)) := by
   intro CJK CJ5 crC g c J
   exact ⟨lift03_finSumC_comm CJK n_ph m_ph phasorK,
          lift03_finSumC_comm CJ5 n_ph m_ph phasor5,
@@ -201,7 +201,7 @@ theorem cross10_complex_jet2_fubini_hodge_and_mobius_router
        `.d1 = 0 ∧ .d2 = 0`, while preserving `ioRel_ext` relational invariance without `propext`/`funext`.
     3. Verifies exact composition preservation across the full 7-category Weil 2-jet foundry
        `EFunctor` pipeline (`Stock → COTS → Fab → MonoidalIR → PCB Gerber × CMOS GDSII × SyncMixedSignalIr`)
-       on both `m186d_Jet2 K` and `m186d_Jet2 GF5`. -/
+       on both `cotsJet_Jet2 K` and `cotsJet_Jet2 GF5`. -/
 theorem cross10_afe_divider_expectation_foundry_signoff
     {Ω : Type v} {K : Type u} [NonOrderedField K]
     (r1 r2 α : K) (hsum : r1 + r2 ≠ NonOrderedField.zero)
@@ -216,9 +216,9 @@ theorem cross10_afe_divider_expectation_foundry_signoff
     let CK := univNoFToCommRingCore K
     let CJK := disc_ringJet2CommRingCore CK
     let CJ5 := disc_ringJet2CommRingCore univGF5CommRingCore
-    let ratio : m186d_Jet2 K :=
-      m186d_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
-                    (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+    let ratio : cotsJet_Jet2 K :=
+      cotsJet_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
+                    (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                                    ⟨r2, α * r2, NonOrderedField.zero⟩)
     let EJ := lift10_jet2LinearExpectation CK E
     let expRatio := EJ.expect (fun _ => ratio)
@@ -228,15 +228,15 @@ theorem cross10_afe_divider_expectation_foundry_signoff
      expRatio.d1 = NonOrderedField.zero ∧
      expRatio.d2 = NonOrderedField.zero ∧
      sp.ioRel v1' i1' v2' i2') ∧
-    -- (2) Concrete GF5 & m186d_Jet2 GF5 witness
+    -- (2) Concrete GF5 & cotsJet_Jet2 GF5 witness
     (∀ b : Bool,
       (if b then
-        (m186d_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
-                       (m186d_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
+        (cotsJet_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
+                       (cotsJet_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
                                       ⟨.z2, GF5.mul .z4 .z2, .z0⟩)).d1
        else
-        (m186d_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
-                       (m186d_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
+        (cotsJet_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
+                       (cotsJet_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
                                       ⟨.z2, GF5.mul .z4 .z2, .z0⟩)).d2) = .z0) ∧
     -- (3) Full 7-category Weil 2-jet foundry pipeline functoriality on Jet2 K and Jet2 GF5
     ((lift10_PcbGerberECat CJK).equiv
@@ -285,22 +285,22 @@ theorem cross10_afe_divider_expectation_foundry_signoff
 /-- **`cross10_master_synthesis`**:
     End-to-end 6-carrier Photovoltaic-Topological-Foundry SoC Co-Verification certificate
     unifying `TropNat` × `Bool` × `GF5` × `NonOrderedField K` / `OrderedField F` ×
-    `ComplexExt F` / `ComplexR (Jet2 K)` × `m186d_Jet2 GF5` with zero axioms. -/
+    `ComplexExt F` / `ComplexR (Jet2 K)` × `cotsJet_Jet2 GF5` with zero axioms. -/
 theorem cross10_master_synthesis
     {Ω : Type v} {K : Type u} [NonOrderedField K]
     {F : Type u} [OrderedField F] {d_stage : F} (hd : (0 : F) < d_stage)
     (d_dim : Nat)
     -- Retiming on Jet2 K and cycle conservation
-    (n_cyc : Nat) (w_cyc r_cyc : Nat → m186d_Jet2 K) (q1 q2 : m190_s10_Quat (m186d_Jet2 K))
-    {V E_g : Nat} (G_r : m189a_CombNetGraph V E_g)
-    (w_r : Fin E_g → m186d_Jet2 K) (rn : Fin V → m186d_Jet2 K)
+    (n_cyc : Nat) (w_cyc r_cyc : Nat → cotsJet_Jet2 K) (q1 q2 : pv_s10_Quat (cotsJet_Jet2 K))
+    {V E_g : Nat} (G_r : syncDag_CombNetGraph V E_g)
+    (w_r : Fin E_g → cotsJet_Jet2 K) (rn : Fin V → cotsJet_Jet2 K)
     {srcIo sinkIo : Fin V}
     (hret : lift10_ValidRetiming (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) G_r w_r rn srcIo sinkIo)
-    (p : m189a_CombWalk G_r srcIo sinkIo)
+    (p : syncDag_CombWalk G_r srcIo sinkIo)
     -- Complex phasor Fubini & Helmholtz-Hodge & Mobius router
     (n_ph m_ph : Nat)
-    (phasorK : Fin n_ph → Fin m_ph → lift03_ComplexR (m186d_Jet2 K))
-    (phasor5 : Fin n_ph → Fin m_ph → lift03_ComplexR (m186d_Jet2 GF5))
+    (phasorK : Fin n_ph → Fin m_ph → lift03_ComplexR (cotsJet_Jet2 K))
+    (phasor5 : Fin n_ph → Fin m_ph → lift03_ComplexR (cotsJet_Jet2 GF5))
     (φ : t13_r_CubeC0 (ComplexExt F))
     (h : t13_r_CubeC1 (ComplexExt F))
     (ψ : t13_r_CubeC2 (ComplexExt F))
@@ -308,7 +308,7 @@ theorem cross10_master_synthesis
              t13_r_CubeC0_zero (t13_complex_commRing (F := F)))
     (h_curl : t13_r_Cube_d1 (t13_complex_commRing (F := F)) h =
               t13_r_CubeC2_zero (t13_complex_commRing (F := F)))
-    (p_mob : m190_s10_P1GF5)
+    (p_mob : pv_s10_P1GF5)
     -- AFE divider, LinearExpectation & Foundry pipeline
     (r1 r2 α : K) (hsum : r1 + r2 ≠ NonOrderedField.zero)
     {m n : Nat} (sp : lift10_HardwareSpec (univNoFToCommRingCore K) m n)
@@ -326,9 +326,9 @@ theorem cross10_master_synthesis
     let gH := t13_r_Cube_d0 crC φ
     let cH := t13_r_Cube_b2 crC ψ
     let JH := t13_r_CubeC1_add crC (t13_r_CubeC1_add crC gH h) cH
-    let ratio : m186d_Jet2 K :=
-      m186d_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
-                    (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+    let ratio : cotsJet_Jet2 K :=
+      cotsJet_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
+                    (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                                    ⟨r2, α * r2, NonOrderedField.zero⟩)
     -- (1) Topological Euler rigidity over Weil 2-jets (Q_d vs T^{d+1})
     (t13_eulerChar CJ5 (t13_Q_fvec d_dim) = ⟨.z1, .z0, .z0⟩ ∧
@@ -337,8 +337,8 @@ theorem cross10_master_synthesis
     -- (2) Tropical Q_3 diameter-3 fixed point + CORDIC MPPT bottleneck vs 4x speedup + zero Jet2 retiming drift
     (t13_relax (t13_relax (t13_relax (t13_relax t13_d_init))) =
        t13_relax (t13_relax (t13_relax t13_d_init)) ∧
-     (d_stage < m190_s10_ofNat F 3 * d_stage) ∧
-     ((m190_s10_ofNat F 4 * d_stage) / d_stage = m190_s10_ofNat F 4) ∧
+     (d_stage < pv_s10_ofNat F 3 * d_stage) ∧
+     ((pv_s10_ofNat F 4 * d_stage) / d_stage = pv_s10_ofNat F 4) ∧
      CJK.sub (lift10_walkRegWeight CJK (lift10_retimedEdgeWeight CJK G_r w_r rn) p)
              (lift10_walkRegWeight CJK w_r p) =
        ⟨NonOrderedField.zero, NonOrderedField.zero, NonOrderedField.zero⟩) ∧
@@ -346,7 +346,7 @@ theorem cross10_master_synthesis
     ((lift03_finSumC CJK n_ph (fun i => lift03_finSumC CJK m_ph (fun j => phasorK i j)) =
       lift03_finSumC CJK m_ph (fun j => lift03_finSumC CJK n_ph (fun i => phasorK i j))) ∧
      (t13_C_normSq1 JH = (t13_C_normSq1 gH + t13_C_normSq1 h) + t13_C_normSq1 cH) ∧
-     (m190_s10_p1MobiusS (m190_s10_p1MobiusS p_mob) = p_mob)) ∧
+     (pv_s10_p1MobiusS (pv_s10_p1MobiusS p_mob) = p_mob)) ∧
     -- (4) AFE ratio-tracking cancellation propagated through LinearExpectation + 7-category Jet2 foundry EFunctor
     (((lift10_jet2LinearExpectation CK E).expect (fun _ => ratio)).d1 = NonOrderedField.zero ∧
      ((lift10_jet2LinearExpectation CK E).expect (fun _ => ratio)).d2 = NonOrderedField.zero ∧

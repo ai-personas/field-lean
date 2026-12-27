@@ -7,18 +7,18 @@
 
 ## Module Overview
 
-FieldLean Unified Hardware Foundry `import` DAG (`modules.Spine` → `Module_186` → `Module_187` → `Module_188` → `Module_189`) Interconnects all 200 public theorems (and 2,245+ private lemmas) of Modules 186–189 across a single canonical `OrderedField` / `NonOrderedField` / `ComplexExt` / `GF5` / `m177_ECategory` kernel spine with zero duplicated…
+FieldLean Unified Hardware Foundry `import` DAG (`modules.Spine` → `Module_186` → `Module_187` → `Module_188` → `Module_189`) Interconnects all 200 public theorems (and 2,245+ private lemmas) of Modules 186–189 across a single canonical `OrderedField` / `NonOrderedField` / `ComplexExt` / `GF5` / `smc_ECategory` kernel spine with zero duplicated typeclasses…
 
 ## Public Zero-Axiom Theorems (`26`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L23`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L23) | `m189_cross_module_m186_to_m189_unified_import_dag_coherence` | Cross-module unified-kernel composition theorem across `Module_188` and `Module_189`: Proves directly across the `Module_188` / `Module_189` boundary that… |
-| [`L69`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L69) | `m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem` | Genuine four-module coupled DAG coherence theorem over a single shared `[OrderedField F]`: Directly exposes ALL FOUR hardware modules (`Module_186`… |
-| [`L194`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L194) | `m186_to_m188_to_m189_matched_gain_coherence` | — |
-| [`L217`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L217) | `m187_to_m188_guard_band_width_lowering_eq` | — |
-| [`L238`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L238) | `m188_to_m189_htree_skew_and_lvs_closure` | — |
-| [`L261`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L261) | `m186_m187_m188_m189_coupled_stock_to_foundry_certificate` | — |
+| [`L23`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L23) | `sync_cross_module_cots_to_sync_unified_import_dag_coherence` | Cross-module unified-kernel composition theorem across `Module_188` and `Module_189`: Proves directly across the `Module_188` / `Module_189` boundary that… |
+| [`L69`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L69) | `sync_cross_module_cots_to_sync_four_module_coupled_dag_theorem` | Genuine four-module coupled DAG coherence theorem over a single shared `[OrderedField F]`: Directly exposes ALL FOUR hardware modules (`Module_186`… |
+| [`L194`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L194) | `cots_to_rtl_to_sync_matched_gain_coherence` | — |
+| [`L217`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L217) | `pcb_to_rtl_guard_band_width_lowering_eq` | — |
+| [`L238`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L238) | `rtl_to_sync_htree_skew_and_lvs_closure` | — |
+| [`L261`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L261) | `cots_pcb_rtl_sync_coupled_stock_to_foundry_certificate` | — |
 | [`L379`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L379) | `skuBomCount_pos` | Every synthesized single-SKU network contains at least one physical part. |
 | [`L475`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L475) | `compileRationalToSingleSku_sound_and_complete` | Bottom-up compiler soundness and completeness for `compileRationalToSingleSku`: For ALL `OrderedField F`, `R_stock > 0`, and `p q fuel : Nat` with… |
 | [`L618`](../../../FieldLean/Hardware/UnifiedHardwareCompiler.lean#L618) | `e12_decade_coverage_within_10pct` | Every integer target `t ∈ [10, 100]` (full decade including `83..99` wrap-around to `100`) has an E12 catalog pick `m ∈ iec60063_E12_mantissas` satisfying the… |

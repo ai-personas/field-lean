@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace AxiomaticCircuits
 
-open M187FormalSpecs
+open PcbTileFormalSpecs
 
 universe u
 
@@ -99,23 +99,23 @@ theorem spec_1kw_smps_consistency_certificate :
    Nat.le_of_ble_eq_true rfl⟩
 
 /-- `Module_187` compiler-backed foundry signoff theorem for `spec_1kw_smps_400v_to_48v`:
-    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    Applies `pcb_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
     closure, solder-mask web no-sliver, Excellon via DFM),
-    `m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem` (`6400 um` trench),
-    and `m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate`
+    `pcb_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem` (`6400 um` trench),
+    and `pcb_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate`
     (`> 96%` Pass-1 efficiency on `1000 W`: `32 W` nominal COTS benchmark loss yields `1000/1032 > 96%`,
      strictly inside the `40 W` maximum loss envelope allowed by `efficiency_min_pct = 96`). -/
-theorem spec_1kw_smps_m187_foundry_signoff
+theorem spec_1kw_smps_pcb_foundry_signoff
     {F : Type u} [OrderedField F]
     {a b c : Nat}
-    (T1 : m187a_PcbTile F a b)
-    (T2 : m187a_PcbTile F b c)
+    (T1 : pcbTile_PcbTile F a b)
+    (T2 : pcbTile_PcbTile F b c)
     (hH : T1.height = T2.height)
     (hL : T1.layerCount = T2.layerCount)
-    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance smps_1kw_fab_rules))
-    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance smps_1kw_fab_rules))
-    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance smps_1kw_fab_rules))
-    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance smps_1kw_fab_rules))
+    (hClean1 : pcbTile_tileInternalDrcClean T1 (fabMinClearance smps_1kw_fab_rules))
+    (hClean2 : pcbTile_tileInternalDrcClean T2 (fabMinClearance smps_1kw_fab_rules))
+    (hRight1 : pcbTile_hasRightGuardBand T1 (fabMinClearance smps_1kw_fab_rules))
+    (hLeft2 : pcbTile_hasLeftGuardBand T2 (fabMinClearance smps_1kw_fab_rules))
     (N : Nat) (q : F) (hq : (0 : F) < q)
     (p : Fin (N + 1) → F)
     (ix iy : Fin (N + 1) → Int)
@@ -124,35 +124,35 @@ theorem spec_1kw_smps_m187_foundry_signoff
     (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_1kw_smps_400v_to_48v).dDrill)
     (c_creep d_base X_pri_max h_rib x_p y_p x_s y_s : F)
     (hc : (0 : F) < c_creep) (hd : (0 : F) < d_base)
-    (hVbus_nn : (0 : F) ≤ m187e_natCast smps_1kw_power_target.vbus_pfc_v)
+    (hVbus_nn : (0 : F) ≤ pcbZvs_natCast smps_1kw_power_target.vbus_pfc_v)
     (hW_trench :
-      m187b_minTrenchRule c_creep (m187e_natCast smps_1kw_power_target.vbus_pfc_v) d_base ≤
-      m187e_natCast smps_1kw_power_target.hv_creepage_trench_um)
+      pcbCu_minTrenchRule c_creep (pcbZvs_natCast smps_1kw_power_target.vbus_pfc_v) d_base ≤
+      pcbZvs_natCast smps_1kw_power_target.hv_creepage_trench_um)
     (hrib : (0 : F) ≤ h_rib)
     (hpri : x_p ≤ X_pri_max)
-    (hsec : X_pri_max + m187e_natCast smps_1kw_power_target.hv_creepage_trench_um ≤ x_s) :
+    (hsec : X_pri_max + pcbZvs_natCast smps_1kw_power_target.hv_creepage_trench_um ≤ x_s) :
     let dMin : F := fabMinClearance smps_1kw_fab_rules
-    let wTrench : F := m187e_natCast smps_1kw_power_target.hv_creepage_trench_um
-    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
-    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
-    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
-    ((finSum N (m187i_gerberContourStep px) = 0 ∧
-      finSum N (m187i_gerberContourStep py) = 0) ↔
-     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
-      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
+    let wTrench : F := pcbZvs_natCast smps_1kw_power_target.hv_creepage_trench_um
+    let px : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (iy k)
+    pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (pcbMask_gerberContourStep px) = 0 ∧
+      finSum N (pcbMask_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (pcbMask_zeroFin N) ∧
+      iy (lastFin N) = iy (pcbMask_zeroFin N))) ∧
     (wTrench ≤ x_s - x_p ∧
-     sq wTrench ≤ m187b_euclidDistSq2D x_p y_p x_s y_s) ∧
-    ((m187d_c24 : F) / m187d_c25 <
-     m187d_smpsEfficiency m187d_c1000 (m187d_cots1kWBenchmarkBudget (F := F))) := by
+     sq wTrench ≤ pcbCu_euclidDistSq2D x_p y_p x_s y_s) ∧
+    ((pcbSmps_c24 : F) / pcbSmps_c25 <
+     pcbSmps_smpsEfficiency pcbSmps_c1000 (pcbSmps_cots1kWBenchmarkBudget (F := F))) := by
   intro dMin wTrench px py
-  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+  have hBase := pcb_spec_ir_drc_gerber_and_via_signoff (F := F)
     spec_1kw_smps_400v_to_48v T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
     N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
-  have hCreep := m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
-    c_creep (m187e_natCast smps_1kw_power_target.vbus_pfc_v) d_base wTrench
+  have hCreep := pcb_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
+    c_creep (pcbZvs_natCast smps_1kw_power_target.vbus_pfc_v) d_base wTrench
     X_pri_max h_rib x_p y_p x_s y_s hc hVbus_nn hd hW_trench hrib hpri hsec
   have hSmps :=
-    (m187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate (F := F)).2.2
+    (pcb_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate (F := F)).2.2
   exact ⟨hBase.1, hBase.2.1, ⟨hCreep.1.2.2.1, hCreep.2.1⟩, hSmps.2.2.2.2.2⟩
 
 /-- Net ripple current envelope of a 2-phase `180°`-interleaved boost PFC:
@@ -242,7 +242,7 @@ theorem spec_1kw_smps_interleaved_pfc_ripple_cancellation
       have hfac : ∀ y : F, sq ((V_in * T_sw / L) * y) = sq (V_in * T_sw / L) * sq y := fun y => by
         unfold sq; exact mul_mul_mul_comm _ _ _ _
       rw [hfac (1 - 2 * D), hfac (1 - D)]
-      exact _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left (sq_pos_of_ne_zero (ne_of_gt hK_pos)) hSq
+      exact _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left (sq_pos_of_ne_zero (ne_of_gt hK_pos)) hSq
     exact ⟨hSq, hSqScaled⟩
   have hHigh : 1 ≤ 2 * D → sq (2 * D - 1) < sq D := by
     intro hD_ge

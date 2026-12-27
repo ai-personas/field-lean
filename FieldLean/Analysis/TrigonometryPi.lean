@@ -131,7 +131,7 @@ private theorem ct_div_lt_of_lt_mul {a b c : F} (hc : (0 : F) < c) (h : a < b * 
 
 private theorem ct_div_le_of_le_mul {a b c : F} (hc : (0 : F) < c) (h : a ≤ b * c) :
     a / c ≤ b := by
-  have h1 := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right h hc
+  have h1 := _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right h hc
   rw [mul_div_cancel_right b (ne_of_gt hc)] at h1; exact h1
 
 private theorem ct_two_sided_mul_nonneg {x a c : F} (hc : (0 : F) ≤ c)
@@ -851,8 +851,8 @@ theorem cexpTerm_norm_bound {θ R : F} (hR : (0 : F) ≤ R) (hθ : -R ≤ θ ∧
   have hpow := powF_two_sided hR hθ k
   have hdiv : -(trigPowF R k / factF k) ≤ trigPowF θ k / factF k ∧
               trigPowF θ k / factF k ≤ trigPowF R k / factF k :=
-    ⟨by rw [← _root_.AxiomaticCircuits.ord_neg_div]; exact _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hpow.1 (factF_pos k),
-     _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hpow.2 (factF_pos k)⟩
+    ⟨by rw [← _root_.AxiomaticCircuits.ord_neg_div]; exact _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hpow.1 (factF_pos k),
+     _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hpow.2 (factF_pos k)⟩
   have sign_bound : ∀ (j m : Nat),
       -(trigPowF R m / factF m) ≤ trigPowF θ m / factF m ∧ trigPowF θ m / factF m ≤ trigPowF R m / factF m →
       -(trigPowF R m / factF m) ≤ trigPowF (-1) j * (trigPowF θ m / factF m) ∧
@@ -1164,7 +1164,7 @@ private theorem ct_term_halving {R : F} (hR : (0 : F) ≤ R) {N : Nat}
       have hpos : (0 : F) < natCastF (N + k + 1) := natCastF_pos (Nat.succ_pos _)
       have h1 : R * 2 ≤ 1 * natCastF (N + k + 1) := by
         rw [one_mul, mul_comm R 2]; exact hge
-      have h2 := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right h1 (OrderedField.mul_pos hpos two_pos)
+      have h2 := _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right h1 (OrderedField.mul_pos hpos two_pos)
       have hl : R * (2 : F) / (natCastF (N + k + 1) * (2 : F)) = R / natCastF (N + k + 1) := by
         rw [← (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.ord_div_eq_div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) (ne_of_gt hpos) (two_ne_zero (F := F)), _root_.AxiomaticCircuits.ord_div_self (two_ne_zero (F := F)), mul_one]
       have hr : (1 : F) * natCastF (N + k + 1) / (natCastF (N + k + 1) * (2 : F)) = (1 : F) / 2 := by
@@ -2015,7 +2015,7 @@ theorem expTaylor_cauchy (hArch : IsArchimedeanF F) {R : F} (hR : (0 : F) ≤ R)
         have hneg : trigExpTaylor R m - trigExpTaylor R n = -(trigExpTaylor R n - trigExpTaylor R m) := by
           rw [neg_sub]
         rw [hneg]
-        exact ⟨_root_.AxiomaticCircuits.ord_neg_lt_neg hlt, _root_.AxiomaticCircuits.ord_lt_of_le_of_lt (_root_.AxiomaticCircuits.m41_neg_nonpos_of_nonneg hnn) hε⟩
+        exact ⟨_root_.AxiomaticCircuits.ord_neg_lt_neg hlt, _root_.AxiomaticCircuits.ord_lt_of_le_of_lt (_root_.AxiomaticCircuits.pvPn_neg_nonpos_of_nonneg hnn) hε⟩
       | inr hnm =>
         have hlt := hbound_pair n m hn hnm
         have hnn : (0 : F) ≤ trigExpTaylor R m - trigExpTaylor R n := by
@@ -2725,7 +2725,7 @@ theorem ct_alt_sum_bracket (a : Nat → F) (s0 : Nat)
         have h1 := _root_.AxiomaticCircuits.ord_add_le_add_right hle (-ctSum (fun j => trigPowF (-1 : F) j * a (m + 1 + j)) k')
         rw [add_neg_cancel, ← sub_eq_add_neg] at h1
         exact h1
-      · have h1 := _root_.AxiomaticCircuits.OrderedField.add_le_add_left (_root_.AxiomaticCircuits.m41_neg_nonpos_of_nonneg hsub.1) (a m)
+      · have h1 := _root_.AxiomaticCircuits.OrderedField.add_le_add_left (_root_.AxiomaticCircuits.pvPn_neg_nonpos_of_nonneg hsub.1) (a m)
         rw [add_zero, ← sub_eq_add_neg] at h1
         exact h1
   exact fun r => hpair r s0 (Nat.le_refl s0)
@@ -2776,7 +2776,7 @@ theorem cosTaylor_le_even_of_ge {q : F} (hq0 : (0 : F) ≤ q) (hq2 : q ≤ 2)
       (fun r hr => cosMag_step_le hq0 hq2 (Nat.le_trans hk (Nat.le_trans (by rw [Nat.two_mul]; exact Nat.le_add_left k k) (Nat.le_trans (Nat.le_succ (2 * k)) hr))))
       (M - (2 * k + 1))).1
     have hle0 : cosTaylor q M - cosTaylor q (2 * k) ≤ 0 := by
-      rw [hsub]; exact _root_.AxiomaticCircuits.m41_neg_nonpos_of_nonneg hnn
+      rw [hsub]; exact _root_.AxiomaticCircuits.pvPn_neg_nonpos_of_nonneg hnn
     have h := _root_.AxiomaticCircuits.ord_add_le_add_right hle0 (cosTaylor q (2 * k))
     rw [zero_add, sub_add_cancel] at h
     exact h
@@ -3527,7 +3527,7 @@ private theorem ct_halfPiLo0_cos_nonneg (n : Nat) :
       rw [ct_cosTaylor_succ halfPiLo0 4, (sign_cosTerm_even halfPiLo0).2.2.2.2.2]
       have hnn : (0 : FieldLeanRat) ≤ trigPowF halfPiLo0 10 / factF 10 :=
         _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (powF_nonneg h0_le 10) (factF_pos 10)
-      have hneg : -(trigPowF halfPiLo0 10 / factF 10) ≤ 0 := _root_.AxiomaticCircuits.m41_neg_nonpos_of_nonneg hnn
+      have hneg : -(trigPowF halfPiLo0 10 / factF 10) ≤ 0 := _root_.AxiomaticCircuits.pvPn_neg_nonpos_of_nonneg hnn
       have h := _root_.AxiomaticCircuits.OrderedField.add_le_add_left hneg (cosTaylor halfPiLo0 4)
       rwa [add_zero] at h
     exact le_of_lt (_root_.AxiomaticCircuits.ord_lt_of_lt_of_le h5 h45)
@@ -3677,7 +3677,7 @@ private theorem halfPiSeq_cosTaylor_abs_le (n M : Nat) (hM : 2 * n + 5 ≤ M) :
       have heq : 3 + (4 * n + 7) = 4 * n + 10 := by
         rw [Nat.add_comm 3, Nat.add_assoc]
       rw [heq]
-      exact _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hpow_le (factF_pos _)
+      exact _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hpow_le (factF_pos _)
     have hN0 : (2 : FieldLeanRat) * 2 ≤ natCastF (3 + 1) := by
       have heq : (2 : FieldLeanRat) * 2 = natCastF 4 := by decide
       rw [heq]; exact le_refl _
@@ -3797,7 +3797,7 @@ private theorem ct_secant_quarter_lb {a b : FieldLeanRat}
       have hv : (halfPiHi0 - halfPiLo0) / 2 = FieldLeanRat.mkRat 1 20 (Nat.succ_pos 19) := by
         unfold halfPiHi0 halfPiLo0 natFrac; decide
       rw [hv]; exact Or.inl (Int.NonNeg.mk 18)
-    exact _root_.AxiomaticCircuits.hyst_le_trans (_root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hba_le two_pos) h1
+    exact _root_.AxiomaticCircuits.hyst_le_trans (_root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hba_le two_pos) h1
   have hd2 : d ≤ 2 := _root_.AxiomaticCircuits.hyst_le_trans hd1 (le_of_lt ct_one_lt_two)
   have hsin_u : (1 : FieldLeanRat) / 2 ≤ sinTaylor u M := by
     have h1 := sinTaylor_ge_odd_of_ge hu0 hu2 (k := 0) hM
@@ -3817,7 +3817,7 @@ private theorem ct_secant_quarter_lb {a b : FieldLeanRat}
       exact ct_mul_le_mul_rat hu2_le hu_hi hu0 (powF_nonneg (_root_.AxiomaticCircuits.hyst_le_trans hu0 hu_hi) 2)
     have hlb : halfPiLo0 - trigPowF halfPiHi0 3 / factF 3 ≤ sinTaylor u 1 := by
       rw [hsin1, sub_eq_add_neg, sub_eq_add_neg]
-      exact _root_.AxiomaticCircuits.hyst_add_le_add hu_lo (_root_.AxiomaticCircuits.hyst_neg_le_neg (_root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hu3 (factF_pos 3)))
+      exact _root_.AxiomaticCircuits.hyst_add_le_add hu_lo (_root_.AxiomaticCircuits.hyst_neg_le_neg (_root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hu3 (factF_pos 3)))
     have hnum : (1 : FieldLeanRat) / 2 ≤ halfPiLo0 - trigPowF halfPiHi0 3 / factF 3 := by
       have hcube_le1 : trigPowF halfPiHi0 3 / factF 3 ≤ 1 := by
         unfold halfPiHi0 natFrac
@@ -3871,7 +3871,7 @@ private theorem ct_secant_quarter_lb {a b : FieldLeanRat}
       rwa [one_mul] at hm
     have h56 : (1 : FieldLeanRat) / 2 ≤ 1 - (d * d) / factF 3 := by
       have hdiv : (d * d) / factF 3 ≤ (1 : FieldLeanRat) / factF 3 :=
-        _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hd_sq (factF_pos 3)
+        _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hd_sq (factF_pos 3)
       have hsub := _root_.AxiomaticCircuits.OrderedField.add_le_add_left (_root_.AxiomaticCircuits.hyst_neg_le_neg hdiv) 1
       rw [← sub_eq_add_neg, ← sub_eq_add_neg] at hsub
       have hv : (1 : FieldLeanRat) / 2 ≤ 1 - (1 : FieldLeanRat) / factF 3 := by
@@ -4451,7 +4451,7 @@ private theorem ct_expTail_le_invSucc (B k p q : Nat)
       have h1 : 2 * B + ct_tailConst B * (k + 1) ≤ p + 1 :=
         Nat.le_trans (Nat.le_add_right _ 2) (Nat.le_trans hp (Nat.le_succ p))
       exact Nat.le_trans (ct_nat_le_sub_of_add_le' h1) (Nat.le_succ t)
-    have hdiv1 := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hC_ub (natCastF_pos (Nat.succ_pos t))
+    have hdiv1 := _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hC_ub (natCastF_pos (Nat.succ_pos t))
     have hdiv2 := _root_.AxiomaticCircuits.shared_654_p188e_div_le_div_of_nonneg_of_le
       (natCastF_nonneg (F := FieldLeanRat) (ct_tailConst B))
       (natCastF_pos (Nat.mul_pos (ct_tailConst_pos B) (Nat.succ_pos k)))
@@ -4531,7 +4531,7 @@ private theorem ct_sincTaylor_trunc_diff {B k d₁ d₂ : Nat} {a : FieldLeanRat
       rwa [one_mul] at h
     rw [← div_eq_mul_inv]
     exact _root_.AxiomaticCircuits.hyst_le_trans
-      (_root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hpow_le (factF_pos (2 * j + 1)))
+      (_root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hpow_le (factF_pos (2 * j + 1)))
       (_root_.AxiomaticCircuits.shared_654_p188e_div_le_div_of_nonneg_of_le (powF_nonneg (natCastF_nonneg B) (2 * j)) (factF_pos (2 * j)) hfact_le)
   have hpair : ∀ p q : Nat, ct_deg B k ≤ p → p ≤ q →
       ratAbs (sincTaylor a q - sincTaylor a p) ≤ invSucc k := by
@@ -5574,7 +5574,7 @@ theorem shared_233_ct_add_left_comm (a b c : FieldLeanRat) : a + (b + c) = b + (
 
 
 
-theorem _root_.AxiomaticCircuits.m178_rat_inv_le_inv {a b : FieldLeanRat} (ha : (0 : FieldLeanRat) < a) (hab : a ≤ b) :
+theorem _root_.AxiomaticCircuits.cdi_rat_inv_le_inv {a b : FieldLeanRat} (ha : (0 : FieldLeanRat) < a) (hab : a ≤ b) :
     inv b ≤ inv a := by
   have hb : (0 : FieldLeanRat) < b := _root_.AxiomaticCircuits.ord_lt_of_lt_of_le ha hab
   have h1 : inv a * (a * inv b) ≤ inv a * (b * inv b) :=
@@ -5663,7 +5663,7 @@ private theorem ct_inv_fact3_le_inv_two :
   have h26 : (ratNatCast 2 : FieldLeanRat) ≤ factF 3 := by
     rw [ct_ratNatCast_two, ← natCastF_two]
     exact natCastF_le_mono (by decide : 2 ≤ factNat 3)
-  exact _root_.AxiomaticCircuits.m178_rat_inv_le_inv (ratNatCast_pos 1) h26
+  exact _root_.AxiomaticCircuits.cdi_rat_inv_le_inv (ratNatCast_pos 1) h26
 
 private theorem ct_trigPowF_even_abs (q : FieldLeanRat) :
     ∀ m : Nat, trigPowF q (2 * m) = trigPowF (ratAbs q) (2 * m)
@@ -5691,11 +5691,11 @@ private theorem ct_trigPowF_odd_neg (q : FieldLeanRat) :
 
 private theorem ct_cosTerm_zero (q : FieldLeanRat) : cosTerm q 0 = 1 := by
   change (1 : FieldLeanRat) * ((1 : FieldLeanRat) / natCastF 1) = 1
-  rw [one_mul, natCastF_one, div_eq_mul_inv, _root_.AxiomaticCircuits.m178_rat_inv_one, mul_one]
+  rw [one_mul, natCastF_one, div_eq_mul_inv, _root_.AxiomaticCircuits.cdi_rat_inv_one, mul_one]
 
 private theorem ct_sinTerm_zero (q : FieldLeanRat) : sinTerm q 0 = q := by
   change (1 : FieldLeanRat) * (((1 : FieldLeanRat) * q) / natCastF 1) = q
-  rw [one_mul, one_mul, natCastF_one, div_eq_mul_inv, _root_.AxiomaticCircuits.m178_rat_inv_one, mul_one]
+  rw [one_mul, one_mul, natCastF_one, div_eq_mul_inv, _root_.AxiomaticCircuits.cdi_rat_inv_one, mul_one]
 
 private theorem ct_cosTaylor_shift_one (q : FieldLeanRat) :
     ∀ r : Nat,
@@ -6110,7 +6110,7 @@ theorem realCos_add (x y : CauchyReal) :
     ratAbs_le_iff.mpr (hbsy D (Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hDb)))
   have he1 : e ≤ 1 := by
     have h1 : invSucc m16 ≤ invSucc 0 := invSucc_le_invSucc (Nat.zero_le m16)
-    rwa [invSucc_eq_inv 0, ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h1
+    rwa [invSucc_eq_inv 0, ratNatCast_one, _root_.AxiomaticCircuits.cdi_rat_inv_one] at h1
   have hp_cc := ct_prod_diff_five_eps he1 hcx_2 hcy_2 h_cx h_cy
   have hp_ss := ct_prod_diff_five_eps he1 hsx_2 hsy_2 h_sx h_sy
   change ratAbs ((realCos (realAdd x y)).seq n -
@@ -6185,7 +6185,7 @@ theorem realSin_add (x y : CauchyReal) :
     ratAbs_le_iff.mpr (hbsy D (Nat.le_trans (le_natMax_right _ _) (Nat.le_trans (le_natMax_right _ _) hDb)))
   have he1 : e ≤ 1 := by
     have h1 : invSucc m16 ≤ invSucc 0 := invSucc_le_invSucc (Nat.zero_le m16)
-    rwa [invSucc_eq_inv 0, ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one] at h1
+    rwa [invSucc_eq_inv 0, ratNatCast_one, _root_.AxiomaticCircuits.cdi_rat_inv_one] at h1
   have hp_sc := ct_prod_diff_five_eps he1 hsx_2 hcy_2 h_sx h_cy
   have hp_cs := ct_prod_diff_five_eps he1 hcx_2 hsy_2 h_cx h_sy
   change ratAbs ((realSin (realAdd x y)).seq n -
@@ -6519,7 +6519,7 @@ def realSin_halfPi_pos : RealPos (realSin realHalfPi) where
         rw [hsin1, sub_eq_add_neg, sub_eq_add_neg]
         exact _root_.AxiomaticCircuits.hyst_add_le_add hlo
           (_root_.AxiomaticCircuits.hyst_neg_le_neg
-            (_root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right hu3 (factF_pos 3)))
+            (_root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right hu3 (factF_pos 3)))
       have hnum : (1 : FieldLeanRat) / 2 ≤ halfPiLo0 - trigPowF halfPiHi0 3 / factF 3 := by
         have hv1 : (1 : FieldLeanRat) / 2 = FieldLeanRat.mkRat 1 2 (Nat.succ_pos 1) := by decide
         have hv2 : halfPiLo0 - trigPowF halfPiHi0 3 / factF 3 =

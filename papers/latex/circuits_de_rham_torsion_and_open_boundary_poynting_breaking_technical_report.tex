@@ -84,7 +84,7 @@
 \noindent\colorbox{panelbg}{%
   \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
     \vspace{3pt}\small
-    \textbf{\color{primary}Abstract---}Continuum electromagnetic charge continuity ($\dot{\rho} + \mathrm{div}\,J = 0$) and closed-domain Poynting energy conservation ($\Delta U_{\mathrm{EM}} + Q_{\mathrm{Joule}} = 0$) rest on two distinct cohomological properties of the spatial differential complex: exact nilpotency $\mathrm{div}\circ\mathrm{curl}^* = 0$ and boundaryless curl self-adjointness $\langle H, \mathrm{curl}\,E\rangle = \langle \mathrm{curl}^*\!H, E\rangle$. Constructed strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}, 1,623 body / 2,994 monograph lines, \texttt{Init}-only, 16 public and 13 private theorems, zero global axioms), we replace abstract operator axioms with an explicit finite cellular matrix complex \texttt{m154\_\allowbreak{}CellularMatrixComplex} $(D_1, D_2^*, D_2^{\mathrm{curl}}, B_H, B_E)$ and prove necessary-and-sufficient (\texttt{iff}) nonconservative open-system dichotomies along two orthogonal axes. First, Fubini double-sum exchange proves $(D_1(D_2^* H))(v) = \sum_f T_{vf} H_f$ where $T_{vf} = \sum_e D_{1,ve}D_{2,ef}^*$ is the cellular torsion matrix, breaking local charge continuity $\dot{\rho}(v) + (D_1 J)(v) = (T H)(v)$ iff $(T H)(v) \neq 0$; independently, even on a torsion-free complex, adding a superconducting London or massive-photon Proca vector-potential current $\kappa_A A$ breaks free-carrier continuity by $-\kappa_A\,\mathrm{div}\,A$. Second, whenever curl transpose mismatch factors through boundary aperture traces $D_{2,fe}^{\mathrm{curl}} - D_{2,ef}^* = \sum_b B_{H,bf}B_{E,be}$, continuum and implicit-midpoint Poynting energy conservation break by the exact inward Poynting port flux $\Phi_{\mathrm{in}}(H,E) = -\sum_b (B_H H)_b(B_E E)_b = \sum_b Z_{\mathrm{rad},b}(H_{\mathrm{inc},b}^2 - H_{\mathrm{out},b}^2)$, driving strict radiative energy decay \emph{with zero internal resistors} ($\eta = 0$) and strict coherent super-accumulation \emph{with zero internal sources}. Four 100\%-\texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 44}, $4/4$ \textbf{PASS} in 0.66\,s) verify closed conservation, Proca longitudinal charge deficit ($8.25\times 10^{-8}$ error), $50\,\Omega$ resistor-free radiative decay, and $16.01\times$ coherent super-accumulation.
+    \textbf{\color{primary}Abstract---}Continuum electromagnetic charge continuity ($\dot{\rho} + \mathrm{div}\,J = 0$) and closed-domain Poynting energy conservation ($\Delta U_{\mathrm{EM}} + Q_{\mathrm{Joule}} = 0$) rest on two distinct cohomological properties of the spatial differential complex: exact nilpotency $\mathrm{div}\circ\mathrm{curl}^* = 0$ and boundaryless curl self-adjointness $\langle H, \mathrm{curl}\,E\rangle = \langle \mathrm{curl}^*\!H, E\rangle$. Constructed strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}, 1,623 body / 2,994 monograph lines, \texttt{Init}-only, 16 public and 13 private theorems, zero global axioms), we replace abstract operator axioms with an explicit finite cellular matrix complex \texttt{cochTr\_\allowbreak{}CellularMatrixComplex} $(D_1, D_2^*, D_2^{\mathrm{curl}}, B_H, B_E)$ and prove necessary-and-sufficient (\texttt{iff}) nonconservative open-system dichotomies along two orthogonal axes. First, Fubini double-sum exchange proves $(D_1(D_2^* H))(v) = \sum_f T_{vf} H_f$ where $T_{vf} = \sum_e D_{1,ve}D_{2,ef}^*$ is the cellular torsion matrix, breaking local charge continuity $\dot{\rho}(v) + (D_1 J)(v) = (T H)(v)$ iff $(T H)(v) \neq 0$; independently, even on a torsion-free complex, adding a superconducting London or massive-photon Proca vector-potential current $\kappa_A A$ breaks free-carrier continuity by $-\kappa_A\,\mathrm{div}\,A$. Second, whenever curl transpose mismatch factors through boundary aperture traces $D_{2,fe}^{\mathrm{curl}} - D_{2,ef}^* = \sum_b B_{H,bf}B_{E,be}$, continuum and implicit-midpoint Poynting energy conservation break by the exact inward Poynting port flux $\Phi_{\mathrm{in}}(H,E) = -\sum_b (B_H H)_b(B_E E)_b = \sum_b Z_{\mathrm{rad},b}(H_{\mathrm{inc},b}^2 - H_{\mathrm{out},b}^2)$, driving strict radiative energy decay \emph{with zero internal resistors} ($\eta = 0$) and strict coherent super-accumulation \emph{with zero internal sources}. Four 100\%-\texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 44}, $4/4$ \textbf{PASS} in 0.66\,s) verify closed conservation, Proca longitudinal charge deficit ($8.25\times 10^{-8}$ error), $50\,\Omega$ resistor-free radiative decay, and $16.01\times$ coherent super-accumulation.
     \vspace{3pt}%
   }%
 }
@@ -101,7 +101,7 @@ In finite-difference time-domain (FDTD) Yee grids~\cite{yee1966}, finite-integra
   \item \textbf{Resistor-Free Energy Decay and Coherent Super-Accumulation:} High-$Q$ lossless cavities ($\eta \equiv 0$, $\sigma \equiv 0$) coupled to waveguide apertures or Silver--M\"uller absorbing boundaries~\cite{silver1949} lose $100\%$ of their stored electromagnetic energy without generating a single femtowatt of Ohmic heat---or conversely multiply interior stored energy $>16\times$ under time-reversed coherent port illumination without internal sources.
 \end{enumerate}
 
-In \texttt{FieldLean/Algebra/OrderedAndFiniteFields.lean} (\texttt{M07}), both failure modes were excluded by packaging $\mathrm{div}(\mathrm{curl}^*\!H)=0$ and $\langle H,\mathrm{curl}\,E\rangle = \langle\mathrm{curl}^*\!H, E\rangle$ inside \texttt{ExperimentalFieldComplex}. Module~\texttt{M154} dismantles those bundled assumptions down to raw incidence entries over \texttt{OrderedField F}, proving all 16 public theorems in Table~\ref{tab:m154_theorems} with zero axioms.
+In \texttt{FieldLean/Algebra/OrderedAndFiniteFields.lean} (\texttt{M07}), both failure modes were excluded by packaging $\mathrm{div}(\mathrm{curl}^*\!H)=0$ and $\langle H,\mathrm{curl}\,E\rangle = \langle\mathrm{curl}^*\!H, E\rangle$ inside \texttt{ExperimentalFieldComplex}. Module~\texttt{M154} dismantles those bundled assumptions down to raw incidence entries over \texttt{OrderedField F}, proving all 16 public theorems in Table~\ref{tab:cochTr_theorems} with zero axioms.
 
 \section{Cellular Matrix Complex, Cochain Torsion, and Proca Channels}
 \label{sec:torsion}
@@ -161,7 +161,7 @@ Suppose $D_{2,fe}^{\mathrm{curl}} - D_{2,ef}^* = \sum_{b=0}^{N_b-1} B_{H,bf} B_{
   box/.style={draw=primary, thick, fill=panelbg, rounded corners=2.5pt, inner sep=3pt, align=center}
 ]
   % (a) 2-cell open cavity schematic
-  \node[font=\footnotesize\bfseries, color=primary] at (3.7, 2.05) {(a) Explicit 2-Cell Matrix Cavity (\code{m154\_\allowbreak{}cavity2CellMatrix tau alpha\_\allowbreak{}ap})};
+  \node[font=\footnotesize\bfseries, color=primary] at (3.7, 2.05) {(a) Explicit 2-Cell Matrix Cavity (\code{cochTr\_\allowbreak{}cavity2CellMatrix tau alpha\_\allowbreak{}ap})};
   \node[box, minimum width=6.6cm, minimum height=1.75cm] (C) at (3.4, 0.72) {};
   \node[circle, draw=violetacc, very thick, fill=violetacc!12, inner sep=2pt] (T) at (0.95, 0.92) {$\tau$};
   \node[below=1pt of T, font=\tiny\bfseries, color=violetacc] {$T_{00}{=}{+}\tau,\; T_{10}{=}{-}\tau$};
@@ -199,13 +199,13 @@ Suppose $D_{2,fe}^{\mathrm{curl}} - D_{2,ef}^* = \sum_{b=0}^{N_b-1} B_{H,bf} B_{
 \end{tikzpicture}
 \vspace{-4pt}
 \caption{Module~\texttt{M154} cellular matrix cavity and \texttt{Pack 44} \texttt{PHYSICAL\_\allowbreak{}COTS} measurements: (a) orthogonal torsion ($\tau$) and Stokes aperture ($\alpha_{\mathrm{ap}}$) obstructions; (b) exact energy invariance in closed boundaries vs.\ resistor-free radiative decay and $16.01\times$ coherent super-accumulation.}
-\label{fig:m154_schem}
+\label{fig:cochTr_schem}
 \end{figure*}
 
 \begin{table}[!t]
 \centering
 \caption{Complete Roster of All 16 Public Zero-Axiom Theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}.}
-\label{tab:m154_theorems}
+\label{tab:cochTr_theorems}
 \scriptsize
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.10}

@@ -6,7 +6,7 @@ set_option autoImplicit false
 /-!
 # FieldLean Unified Hardware Foundry `import` DAG (`modules.Spine` → `Module_186` → `Module_187` → `Module_188` → `Module_189`)
 Interconnects all 200 public theorems (and 2,245+ private lemmas) of Modules 186–189 across a single
-canonical `OrderedField` / `NonOrderedField` / `ComplexExt` / `GF5` / `m177_ECategory` kernel spine
+canonical `OrderedField` / `NonOrderedField` / `ComplexExt` / `GF5` / `smc_ECategory` kernel spine
 with zero duplicated typeclasses and 100% zero-axiom kernel verification.
 -/
 
@@ -15,29 +15,29 @@ universe u
 
 /-- Cross-module unified-kernel composition theorem across `Module_188` and `Module_189`:
     Proves directly across the `Module_188` / `Module_189` boundary that clocking any `Module_188`
-    synchronous FSM timing path (`m188d_StaCornerSpec` with `spec.t_skew = 0`) via `Module_189`'s
-    `2^L`-sink symmetric balanced `H`-tree (`m189d_buildBalancedHTree`) annihilates Elmore launch-to-capture
+    synchronous FSM timing path (`rtlSar_StaCornerSpec` with `spec.t_skew = 0`) via `Module_189`'s
+    `2^L`-sink symmetric balanced `H`-tree (`syncCts_buildBalancedHTree`) annihilates Elmore launch-to-capture
     clock skew (`t_capture - t_launch = 0`) and guarantees worst-case setup closure
     `(t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup` with zero skew margin loss whenever
     `(spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk`. -/
-theorem m189_cross_module_m186_to_m189_unified_import_dag_coherence
+theorem sync_cross_module_cots_to_sync_unified_import_dag_coherence
     {F : Type u} [OrderedField F]
-    (spec : m188d_StaCornerSpec F)
+    (spec : rtlSar_StaCornerSpec F)
     (r c C_sink T_clk t_cq t_comb : F)
-    (lvlSpec : Nat → m189d_HTreeLevelSpec F)
+    (lvlSpec : Nat → syncCts_HTreeLevelSpec F)
     (L : Nat) (s_launch s_capture : Fin L → Bool)
     (h_zero_skew_spec : spec.t_skew = 0)
     (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
     (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
     (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
-    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
-    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
-    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    let tree := syncCts_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := syncCts_sinkElmoreDelay r c L tree s_launch
+    let t_capture := syncCts_sinkElmoreDelay r c L tree s_capture
     (t_capture - t_launch = 0) ∧
     ((t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
   intro tree t_launch t_capture
   have h_htree :=
-    (m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
+    (sync_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
       r c lvlSpec C_sink L s_capture s_launch
   have h_diff_zero : t_capture - t_launch = 0 := h_htree.2
   have h_zero_le_zero : (0 : F) ≤ 0 := (OrderedField.le_def (0 : F) 0).mpr (Or.inr rfl)
@@ -47,13 +47,13 @@ theorem m189_cross_module_m186_to_m189_unified_import_dag_coherence
   have h_pos_skew : t_capture - t_launch ≤ spec.t_skew := by
     rw [h_zero_skew_spec, h_diff_zero]
     exact h_zero_le_zero
-  have h_valid : m188d_ValidTimingPath spec t_launch t_capture t_cq t_comb :=
+  have h_valid : rtlSar_ValidTimingPath spec t_launch t_capture t_cq t_comb :=
     ⟨h_cq_lo, h_cq_hi, h_cb_lo, h_cb_hi, h_neg_skew, h_pos_skew⟩
   have h_period_skew : ((spec.t_cq_max + spec.t_comb_max) + spec.t_setup) + spec.t_skew ≤ T_clk := by
     rw [h_zero_skew_spec, add_zero]
     exact h_period
   have h_setup :=
-    (m188_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure (F := F)).2.1
+    (rtl_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure (F := F)).2.1
       spec T_clk t_launch t_capture t_cq t_comb h_valid h_period_skew
   exact ⟨h_diff_zero, h_setup⟩
 
@@ -66,70 +66,70 @@ theorem m189_cross_module_m186_to_m189_unified_import_dag_coherence
     3. `Module_188`: Binary `GDSII v6.0` 5-vertex `XY` header invariant (`byte_len = 44`, `rec_type = 16`,
        `data_type = 3`) and synchronous FSM setup closure;
     4. `Module_189`: `2^L`-sink symmetric balanced `H`-tree exact zero nominal clock skew (`t_capture - t_launch = 0`). -/
-theorem m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem
+theorem sync_cross_module_cots_to_sync_four_module_coupled_dag_theorem
     {F : Type u} [OrderedField F]
     -- Shared M186 Kelvin 4-wire sense parameters
     (R_ref I_load r_force_hi r_force_lo r_sense_hi r_sense_lo : F)
     (phi i : Fin 6 → F)
-    (h_kcl_fhi : m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinHi = 0)
-    (h_kcl_flo : m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinLo = 0)
-    (h_kcl_shi : m175_nof_divergence m186c_kelvinGraph i m186c_vSenseHi = 0)
-    (h_kcl_slo : m175_nof_divergence m186c_kelvinGraph i m186c_vSenseLo = 0)
-    (h_i_force : i m186c_eForceHi = I_load)
-    (h_i_sense : i m186c_eSensePort = 0)
-    (h_ohm_fhi : m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceHi = r_force_hi * i m186c_eForceHi)
-    (h_ohm_ref : m175_nof_coboundary m186c_kelvinGraph phi m186c_eRef = R_ref * i m186c_eRef)
-    (h_ohm_flo : m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceLo = r_force_lo * i m186c_eForceLo)
-    (h_ohm_shi : m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseHi = r_sense_hi * i m186c_eSenseHi)
-    (h_ohm_slo : m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseLo = r_sense_lo * i m186c_eSenseLo)
+    (h_kcl_fhi : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinHi = 0)
+    (h_kcl_flo : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinLo = 0)
+    (h_kcl_shi : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseHi = 0)
+    (h_kcl_slo : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseLo = 0)
+    (h_i_force : i cotsZob_eForceHi = I_load)
+    (h_i_sense : i cotsZob_eSensePort = 0)
+    (h_ohm_fhi : nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eForceHi = r_force_hi * i cotsZob_eForceHi)
+    (h_ohm_ref : nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eRef = R_ref * i cotsZob_eRef)
+    (h_ohm_flo : nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eForceLo = r_force_lo * i cotsZob_eForceLo)
+    (h_ohm_shi : nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eSenseHi = r_sense_hi * i cotsZob_eSenseHi)
+    (h_ohm_slo : nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eSenseLo = r_sense_lo * i cotsZob_eSenseLo)
     -- Shared M187 monoidal PCB tile guard-band parameters
     {a b c_port : Nat}
-    (T1 : m187a_PcbTile F a b) (T2 : m187a_PcbTile F b c_port)
+    (T1 : pcbTile_PcbTile F a b) (T2 : pcbTile_PcbTile F b c_port)
     (hH : T1.height = T2.height) (hL : T1.layerCount = T2.layerCount) (dMin : F)
-    (hT1_drc : m187a_tileInternalDrcClean T1 dMin)
-    (hT2_drc : m187a_tileInternalDrcClean T2 dMin)
-    (hT1_right : m187a_hasRightGuardBand T1 dMin)
-    (hT2_left : m187a_hasLeftGuardBand T2 dMin)
+    (hT1_drc : pcbTile_tileInternalDrcClean T1 dMin)
+    (hT2_drc : pcbTile_tileInternalDrcClean T2 dMin)
+    (hT1_right : pcbTile_hasRightGuardBand T1 dMin)
+    (hT2_left : pcbTile_hasLeftGuardBand T2 dMin)
     -- Shared M188/M189 STA & H-tree CTS parameters
-    (spec : m188d_StaCornerSpec F)
+    (spec : rtlSar_StaCornerSpec F)
     (r c C_sink T_clk t_cq t_comb : F)
-    (lvlSpec : Nat → m189d_HTreeLevelSpec F)
+    (lvlSpec : Nat → syncCts_HTreeLevelSpec F)
     (L : Nat) (s_launch s_capture : Fin L → Bool)
     (h_zero_skew_spec : spec.t_skew = 0)
     (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
     (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
     (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
-    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
-    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
-    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    let tree := syncCts_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := syncCts_sinkElmoreDelay r c L tree s_launch
+    let t_capture := syncCts_sinkElmoreDelay r c L tree s_capture
     -- (1) M186: Kelvin 4-wire exact sense + Weil 2-jet 84× stock tolerance
-    ((phi m186c_vSenseHi - phi m186c_vSenseLo = R_ref * I_load) ∧
-     (1 - m186d_normPowerTransfer (1 / m186d_twenty (F := F)) = 1 / m186d_c1681 ∧
-      1 / m186d_c1681 (F := F) < 1 / m186d_c1600)) ∧
+    ((phi cotsZob_vSenseHi - phi cotsZob_vSenseLo = R_ref * I_load) ∧
+     (1 - cotsJet_normPowerTransfer (1 / cotsJet_twenty (F := F)) = 1 / cotsJet_c1681 ∧
+      1 / cotsJet_c1681 (F := F) < 1 / cotsJet_c1600)) ∧
     -- (2) M187: DRC-clean-by-construction monoidal tile cascade
-    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
+    pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dMin ∧
     -- (3) M188: GDSII v6.0 5-vertex closed box header invariant
-    ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+    ((rtlGds_gdsXyHeader 5).byte_len = 44 ∧
      (∀ b : Bool,
-       if b then (m188g_gdsXyHeader 5).rec_type = 16
-       else (m188g_gdsXyHeader 5).data_type = 3)) ∧
+       if b then (rtlGds_gdsXyHeader 5).rec_type = 16
+       else (rtlGds_gdsXyHeader 5).data_type = 3)) ∧
     -- (4) M189 + M188: H-tree CTS zero clock skew + FSM setup closure
     ((t_capture - t_launch = 0) ∧
      ((t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup)) := by
   have h_kelvin :=
-    (m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance (F := F)).1
+    (cots_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance (F := F)).1
       R_ref I_load r_force_hi r_force_lo r_sense_hi r_sense_lo phi i
       h_kcl_fhi h_kcl_flo h_kcl_shi h_kcl_slo h_i_force h_i_sense
       h_ohm_fhi h_ohm_ref h_ohm_flo h_ohm_shi h_ohm_slo
   have h_weil :=
-    (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2.1
+    (cots_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2.1
   have h_drc :=
-    (m187_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1
+    (pcb_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1
       T1 T2 hH hL dMin hT1_drc hT2_drc hT1_right hT2_left
   have h_gds :=
-    (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
+    (rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
   have h_timing :=
-    m189_cross_module_m186_to_m189_unified_import_dag_coherence
+    sync_cross_module_cots_to_sync_unified_import_dag_coherence
       spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture
       h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
   exact ⟨⟨h_kelvin.1, ⟨h_weil.1, h_weil.2.1⟩⟩, h_drc.2.1,
@@ -138,12 +138,12 @@ theorem m189_cross_module_m186_to_m189_four_module_coupled_dag_theorem
 
 /-! ## Wave 2 Data-Coupled `M186 ⥤ M187 ⥤ M188 ⥤ M189` Pipeline & Bridge Functor -/
 private theorem p186_187_redheffer_eq {F : Type u} [OrderedField F]
-    (A B : m186j_Scatter2Port F) :
-    let mA : m187j_Scatter2Port F := ⟨A.s11, A.s12, A.s21, A.s22⟩
-    let mB : m187j_Scatter2Port F := ⟨B.s11, B.s12, B.s21, B.s22⟩
-    (⟨(m186j_redhefferStar A B).s11, (m186j_redhefferStar A B).s12,
-      (m186j_redhefferStar A B).s21, (m186j_redhefferStar A B).s22⟩ : m187j_Scatter2Port F) =
-    m187j_redhefferStar mA mB := by
+    (A B : cotsComp_Scatter2Port F) :
+    let mA : pcbFab_Scatter2Port F := ⟨A.s11, A.s12, A.s21, A.s22⟩
+    let mB : pcbFab_Scatter2Port F := ⟨B.s11, B.s12, B.s21, B.s22⟩
+    (⟨(cotsComp_redhefferStar A B).s11, (cotsComp_redhefferStar A B).s12,
+      (cotsComp_redhefferStar A B).s21, (cotsComp_redhefferStar A B).s22⟩ : pcbFab_Scatter2Port F) =
+    pcbFab_redhefferStar mA mB := by
   intro mA mB; cases A; cases B; rfl
 
 private theorem p_dag_half_nonneg {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) ≤ x) :
@@ -168,9 +168,9 @@ private theorem p_dag_half_nonneg {F : Type u} [OrderedField F] {x : F} (hx : (0
   · exact le_of_lt (OrderedField.mul_pos hpos h_inv_pos)
   · rw [← heq, zero_mul]; exact (OrderedField.le_def (0 : F) 0).mpr (Or.inr rfl)
 
-/-- Bridge E-functor `m186j_StockNetECat F ⥤ m187j_CotsNetECat F`. -/
-def m186StockToM187CotsFunctor (F : Type u) [OrderedField F] (dMin tileHeight : F) :
-    m177_EFunctor (m186j_StockNetECat F) (m187j_CotsNetECat F) where
+/-- Bridge E-functor `cotsComp_StockNetECat F ⥤ pcbFab_CotsNetECat F`. -/
+def cotsStockToPcbCotsFunctor (F : Type u) [OrderedField F] (dMin tileHeight : F) :
+    smc_EFunctor (cotsComp_StockNetECat F) (pcbFab_CotsNetECat F) where
   obj := fun R0 => ⟨R0, dMin, tileHeight⟩
   map := fun {_ _} n =>
     { sMat := ⟨n.sMat.s11, n.sMat.s12, n.sMat.s21, n.sMat.s22⟩
@@ -179,31 +179,31 @@ def m186StockToM187CotsFunctor (F : Type u) [OrderedField F] (dMin tileHeight : 
       extraGuard := 0, hExtraGuard := (OrderedField.le_def (0 : F) 0).mpr (Or.inr rfl)
       bomParts := [], hs11 := n.hs11, hs22 := n.hs22 }
   map_congr := fun {_ _} {_ _} h => by
-    unfold m187j_CotsNetECat m187j_cotsNetEquiv; dsimp only; rw [h.1, h.2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    unfold pcbFab_CotsNetECat pcbFab_cotsNetEquiv; dsimp only; rw [h.1, h.2]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   map_id := fun _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   map_comp := fun {_ _ _} n1 n2 => by
-    unfold m187j_CotsNetECat m186j_StockNetECat m187j_cotsNetEquiv m187j_cotsNetComp m186j_stockNetComp
+    unfold pcbFab_CotsNetECat cotsComp_StockNetECat pcbFab_cotsNetEquiv pcbFab_cotsNetComp cotsComp_stockNetComp
     dsimp only
     exact ⟨p186_187_redheffer_eq n1.sMat n2.sMat, (add_zero (0 : F)).symm, (add_zero (0 : F)).symm, rfl, (add_zero (0 : F)).symm, rfl⟩
 
 /-- End-to-end composite functor `Spec ⥤ StockNetlist ⥤ CotsLayout ⥤ GerberFab`. -/
-def m186SpecToM187FabFunctor (F : Type u) [OrderedField F] [DecidableEq F] (dMin tileHeight : F) :
-    m177_EFunctor (m186j_SpecECat F) (m187j_FabBundleECat F) :=
-  m177_compEFunctor (m177_compEFunctor (m186j_compileStockFunctor F) (m186StockToM187CotsFunctor F dMin tileHeight)) (m187j_LayoutFabF F)
+def cotsSpecToPcbFabFunctor (F : Type u) [OrderedField F] [DecidableEq F] (dMin tileHeight : F) :
+    smc_EFunctor (cotsComp_SpecECat F) (pcbFab_FabBundleECat F) :=
+  smc_compEFunctor (smc_compEFunctor (cotsComp_compileStockFunctor F) (cotsStockToPcbCotsFunctor F dMin tileHeight)) (pcbFab_LayoutFabF F)
 
-theorem m186_to_m188_to_m189_matched_gain_coherence
+theorem cots_to_rtl_to_sync_matched_gain_coherence
     {F : Type u} [OrderedField F] {R0 R1 R2 : F} (dMin tileHeight : F)
-    (n1 : (m186j_StockNetECat F).Hom R0 R1) (n2 : (m186j_StockNetECat F).Hom R1 R2)
-    (spec : m188d_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
-    (lvlSpec : Nat → m189d_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (n1 : (cotsComp_StockNetECat F).Hom R0 R1) (n2 : (cotsComp_StockNetECat F).Hom R1 R2)
+    (spec : rtlSar_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → syncCts_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
     (h_zero_skew_spec : spec.t_skew = 0)
     (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
     (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
     (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
-    let fab := (m177_compEFunctor (m186StockToM187CotsFunctor F dMin tileHeight) (m187j_LayoutFabF F)).map ((m186j_StockNetECat F).comp n1 n2)
-    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
-    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
-    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    let fab := (smc_compEFunctor (cotsStockToPcbCotsFunctor F dMin tileHeight) (pcbFab_LayoutFabF F)).map ((cotsComp_StockNetECat F).comp n1 n2)
+    let tree := syncCts_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := syncCts_sinkElmoreDelay r c L tree s_launch
+    let t_capture := syncCts_sinkElmoreDelay r c L tree s_capture
     (fab.sMat.s11 = 0 ∧ fab.sMat.s22 = 0 ∧ fab.sMat.s21 = n2.sMat.s21 * n1.sMat.s21 ∧ fab.turnkeyCost = n1.bomCost + n2.bomCost) ∧
     (t_capture - t_launch = 0 ∧ (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
   intro fab tree t_launch t_capture
@@ -212,80 +212,80 @@ theorem m186_to_m188_to_m189_matched_gain_coherence
     show ((n2.sMat.s21 * n1.sMat.s21) / (1 - n1.sMat.s22 * n2.sMat.s11)) = n2.sMat.s21 * n1.sMat.s21
     rw [hden, NonOrderedField.div_eq_mul_inv, NonOrderedField.inv_one, mul_one]
   have hcost : fab.turnkeyCost = n1.bomCost + n2.bomCost := add_zero (n1.bomCost + n2.bomCost)
-  exact ⟨⟨fab.hs11, fab.hs22, hs21, hcost⟩, m189_cross_module_m186_to_m189_unified_import_dag_coherence spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period⟩
+  exact ⟨⟨fab.hs11, fab.hs22, hs21, hcost⟩, sync_cross_module_cots_to_sync_unified_import_dag_coherence spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period⟩
 
-theorem m187_to_m188_guard_band_width_lowering_eq
-    {F : Type u} [OrderedField F] (A : m187j_FabPortObj F) (b : m187j_FabBundleHom F) (hDmin : (0 : F) ≤ A.dMin)
-    {a p b_port : Nat} (T1 : m187a_PcbTile F a p) (T2 : m187a_PcbTile F p b_port)
+theorem pcb_to_rtl_guard_band_width_lowering_eq
+    {F : Type u} [OrderedField F] (A : pcbFab_FabPortObj F) (b : pcbFab_FabBundleHom F) (hDmin : (0 : F) ≤ A.dMin)
+    {a p b_port : Nat} (T1 : pcbTile_PcbTile F a p) (T2 : pcbTile_PcbTile F p b_port)
     (hH : T1.height = T2.height) (hL : T1.layerCount = T2.layerCount)
-    (hT1_drc : m187a_tileInternalDrcClean T1 (m187j_fabGuardBand A b))
-    (hT2_drc : m187a_tileInternalDrcClean T2 (m187j_fabGuardBand A b))
-    (hT1_right : m187a_hasRightGuardBand T1 (m187j_fabGuardBand A b))
-    (hT2_left : m187a_hasLeftGuardBand T2 (m187j_fabGuardBand A b))
-    (cell : m188h_MonoidalCellIR F) {w_prim : F} (hw : (0 : F) < w_prim) :
-    let dGB := m187j_fabGuardBand A b
-    let S := m188h_schematicEmit cell
-    let L := m188h_gdsiiLayoutEmit cell
-    let iso := m188h_constructMonoidalLvsIso cell
-    (dGB = A.dMin / 2 + b.extraGuard) ∧ m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dGB ∧
-    ((0 : F) < m188h_gdsiiLayoutSpan w_prim dGB cell) ∧
+    (hT1_drc : pcbTile_tileInternalDrcClean T1 (pcbFab_fabGuardBand A b))
+    (hT2_drc : pcbTile_tileInternalDrcClean T2 (pcbFab_fabGuardBand A b))
+    (hT1_right : pcbTile_hasRightGuardBand T1 (pcbFab_fabGuardBand A b))
+    (hT2_left : pcbTile_hasLeftGuardBand T2 (pcbFab_fabGuardBand A b))
+    (cell : rtlIr_MonoidalCellIR F) {w_prim : F} (hw : (0 : F) < w_prim) :
+    let dGB := pcbFab_fabGuardBand A b
+    let S := rtlIr_schematicEmit cell
+    let L := rtlIr_gdsiiLayoutEmit cell
+    let iso := rtlIr_constructMonoidalLvsIso cell
+    (dGB = A.dMin / 2 + b.extraGuard) ∧ pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dGB ∧
+    ((0 : F) < rtlIr_gdsiiLayoutSpan w_prim dGB cell) ∧
     (∀ (d : S.Dev) (pin : S.Pin), L.pinNet (iso.phiDev.toFun d) (iso.phiPin.toFun pin) = iso.phiNet.toFun (S.pinNet d pin)) := by
   intro dGB S L iso
-  have h_drc := (m187_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1 T1 T2 hH hL dGB hT1_drc hT2_drc hT1_right hT2_left
-  have h_lvs := m188_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction cell hw (add_nonneg (p_dag_half_nonneg hDmin) b.hExtraGuard)
+  have h_drc := (pcb_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1 T1 T2 hH hL dGB hT1_drc hT2_drc hT1_right hT2_left
+  have h_lvs := rtl_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction cell hw (add_nonneg (p_dag_half_nonneg hDmin) b.hExtraGuard)
   exact ⟨rfl, h_drc.2.1, h_lvs.1, h_lvs.2.2.2.2.2.2.1⟩
 
-theorem m188_to_m189_htree_skew_and_lvs_closure
-    {F : Type u} [OrderedField F] (cell : m188h_MonoidalCellIR F) {w_prim d_min : F}
+theorem rtl_to_sync_htree_skew_and_lvs_closure
+    {F : Type u} [OrderedField F] (cell : rtlIr_MonoidalCellIR F) {w_prim d_min : F}
     (hw : (0 : F) < w_prim) (hd : (0 : F) ≤ d_min)
-    (spec : m188d_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
-    (lvlSpec : Nat → m189d_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (spec : rtlSar_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → syncCts_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
     (h_zero_skew_spec : spec.t_skew = 0)
     (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
     (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
     (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
-    let S := m188h_schematicEmit cell
-    let Lay := m188h_gdsiiLayoutEmit cell
-    let iso := m188h_constructMonoidalLvsIso cell
-    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
-    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
-    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
-    ((0 : F) < m188h_gdsiiLayoutSpan w_prim d_min cell) ∧
+    let S := rtlIr_schematicEmit cell
+    let Lay := rtlIr_gdsiiLayoutEmit cell
+    let iso := rtlIr_constructMonoidalLvsIso cell
+    let tree := syncCts_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := syncCts_sinkElmoreDelay r c L tree s_launch
+    let t_capture := syncCts_sinkElmoreDelay r c L tree s_capture
+    ((0 : F) < rtlIr_gdsiiLayoutSpan w_prim d_min cell) ∧
     (∀ (d : S.Dev) (pin : S.Pin), Lay.pinNet (iso.phiDev.toFun d) (iso.phiPin.toFun pin) = iso.phiNet.toFun (S.pinNet d pin)) ∧
     (t_capture - t_launch = 0) ∧ ((t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
   intro S Lay iso tree t_launch t_capture
-  have h_lvs := m188_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction cell hw hd
-  have h_timing := m189_cross_module_m186_to_m189_unified_import_dag_coherence spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  have h_lvs := rtl_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction cell hw hd
+  have h_timing := sync_cross_module_cots_to_sync_unified_import_dag_coherence spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
   exact ⟨h_lvs.1, h_lvs.2.2.2.2.2.2.1, h_timing.1, h_timing.2⟩
 
-theorem m186_m187_m188_m189_coupled_stock_to_foundry_certificate
+theorem cots_pcb_rtl_sync_coupled_stock_to_foundry_certificate
     {F : Type u} [OrderedField F] [DecidableEq F] {R0 R1 : F} (dMin tileHeight : F) (hDmin : (0 : F) ≤ dMin)
-    (s : (m186j_SpecECat F).Hom R0 R1) (cell : m188h_MonoidalCellIR F) {w_prim : F} (hw : (0 : F) < w_prim)
-    (spec : m188d_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
-    (lvlSpec : Nat → m189d_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
+    (s : (cotsComp_SpecECat F).Hom R0 R1) (cell : rtlIr_MonoidalCellIR F) {w_prim : F} (hw : (0 : F) < w_prim)
+    (spec : rtlSar_StaCornerSpec F) (r c C_sink T_clk t_cq t_comb : F)
+    (lvlSpec : Nat → syncCts_HTreeLevelSpec F) (L : Nat) (s_launch s_capture : Fin L → Bool)
     (h_zero_skew_spec : spec.t_skew = 0)
     (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
     (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
     (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
-    let Fend := m186SpecToM187FabFunctor F dMin tileHeight
+    let Fend := cotsSpecToPcbFabFunctor F dMin tileHeight
     let objA := Fend.obj R0
     let fab := Fend.map s
-    let dGB := m187j_fabGuardBand objA fab
-    let S := m188h_schematicEmit cell
-    let Lay := m188h_gdsiiLayoutEmit cell
-    let iso := m188h_constructMonoidalLvsIso cell
-    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
-    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
-    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
-    (fab.sMat.s11 = 0 ∧ fab.sMat.s22 = 0 ∧ dGB = dMin / 2) ∧ ((0 : F) < m188h_gdsiiLayoutSpan w_prim dGB cell) ∧
+    let dGB := pcbFab_fabGuardBand objA fab
+    let S := rtlIr_schematicEmit cell
+    let Lay := rtlIr_gdsiiLayoutEmit cell
+    let iso := rtlIr_constructMonoidalLvsIso cell
+    let tree := syncCts_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := syncCts_sinkElmoreDelay r c L tree s_launch
+    let t_capture := syncCts_sinkElmoreDelay r c L tree s_capture
+    (fab.sMat.s11 = 0 ∧ fab.sMat.s22 = 0 ∧ dGB = dMin / 2) ∧ ((0 : F) < rtlIr_gdsiiLayoutSpan w_prim dGB cell) ∧
     (∀ (d : S.Dev) (pin : S.Pin), Lay.pinNet (iso.phiDev.toFun d) (iso.phiPin.toFun pin) = iso.phiNet.toFun (S.pinNet d pin)) ∧
     (t_capture - t_launch = 0 ∧ (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
   intro Fend objA fab dGB S Lay iso tree t_launch t_capture
   have hdGB_eq : dGB = dMin / 2 := by
-    unfold dGB objA fab Fend m187j_fabGuardBand m186SpecToM187FabFunctor m177_compEFunctor
-    dsimp only [m186j_compileStockFunctor, m186StockToM187CotsFunctor, m187j_LayoutFabF, m187j_layoutFabMap]
+    unfold dGB objA fab Fend pcbFab_fabGuardBand cotsSpecToPcbFabFunctor smc_compEFunctor
+    dsimp only [cotsComp_compileStockFunctor, cotsStockToPcbCotsFunctor, pcbFab_LayoutFabF, pcbFab_layoutFabMap]
     exact add_zero (dMin / 2)
-  have h_lt := m188_to_m189_htree_skew_and_lvs_closure cell hw (by show (0 : F) ≤ dGB; rw [hdGB_eq]; exact p_dag_half_nonneg hDmin) spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
+  have h_lt := rtl_to_sync_htree_skew_and_lvs_closure cell hw (by show (0 : F) ≤ dGB; rw [hdGB_eq]; exact p_dag_half_nonneg hDmin) spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
   exact ⟨⟨fab.hs11, fab.hs22, hdGB_eq⟩, h_lt.1, h_lt.2.1, ⟨h_lt.2.2.1, h_lt.2.2.2⟩⟩
 
 /-! ## 0. Zero-Axiom `Nat` and `Int` Helpers (no `propext`, `Quot.sound`, `Classical.choice`) -/
@@ -1112,13 +1112,13 @@ theorem verified_single_sku_to_drc_layout_and_sta_pipeline
     (hR : (0 : F) < R_stock) (hw_pitch : (0 : F) < w_pitch)
     (hdGuard : (0 : F) ≤ dGuard) (hΔ : (0 : F) ≤ Δ_ocv)
     {a b c_port : Nat}
-    (T1 : m187a_PcbTile F a b) (T2 : m187a_PcbTile F b c_port)
+    (T1 : pcbTile_PcbTile F a b) (T2 : pcbTile_PcbTile F b c_port)
     (hH : T1.height = T2.height) (hL : T1.layerCount = T2.layerCount)
-    (hT1_drc : m187a_tileInternalDrcClean T1 dGuard)
-    (hT2_drc : m187a_tileInternalDrcClean T2 dGuard)
-    (hT1_right : m187a_hasRightGuardBand T1 dGuard)
-    (hT2_left : m187a_hasLeftGuardBand T2 dGuard)
-    (spec : m188d_StaCornerSpec F)
+    (hT1_drc : pcbTile_tileInternalDrcClean T1 dGuard)
+    (hT2_drc : pcbTile_tileInternalDrcClean T2 dGuard)
+    (hT1_right : pcbTile_hasRightGuardBand T1 dGuard)
+    (hT2_left : pcbTile_hasLeftGuardBand T2 dGuard)
+    (spec : rtlSar_StaCornerSpec F)
     (T_clk t_launch t_capture t_cq t_comb : F)
     (h_skew_spec : spec.t_skew = Δ_ocv)
     (h_skew_lo : -Δ_ocv ≤ t_capture - t_launch)
@@ -1131,7 +1131,7 @@ theorem verified_single_sku_to_drc_layout_and_sta_pipeline
       0 < skuBomCount ast ∧
       evalSingleSkuImpedance R_stock ast = (hwNatCast (p + 1) / hwNatCast (q + 1)) * R_stock ∧
       (0 : F) < hwNatCast (skuBomCount ast) * w_pitch + (dGuard + dGuard) ∧
-      m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dGuard ∧
+      pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dGuard ∧
       ((0 : F) ≤ spec.t_skew ∧
        (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) := by
   obtain ⟨ast, hcomp, _, heval⟩ := compileRationalToSingleSku_sound_and_complete hR fuel p q hfuel
@@ -1149,14 +1149,14 @@ theorem verified_single_sku_to_drc_layout_and_sta_pipeline
       rw [add_zero] at h3
       exact h3)
   have h_drc :=
-    (m187_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1
+    (pcb_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1
       T1 T2 hH hL dGuard hT1_drc hT2_drc hT1_right hT2_left
-  have h_valid : m188d_ValidTimingPath spec t_launch t_capture t_cq t_comb :=
+  have h_valid : rtlSar_ValidTimingPath spec t_launch t_capture t_cq t_comb :=
     ⟨h_cq_lo, h_cq_hi, h_cb_lo, h_cb_hi, h_skew_spec ▸ h_skew_lo, h_skew_spec ▸ h_skew_hi⟩
   have h_period_spec : ((spec.t_cq_max + spec.t_comb_max) + spec.t_setup) + spec.t_skew ≤ T_clk :=
     h_skew_spec ▸ h_period
   have h_setup :=
-    (m188_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure (F := F)).2.1
+    (rtl_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure (F := F)).2.1
       spec T_clk t_launch t_capture t_cq t_comb h_valid h_period_spec
   exact ⟨ast, hcomp, hbom_pos, heval, hW_pos, h_drc.2.1, ⟨h_skew_spec ▸ hΔ, h_setup⟩⟩
 

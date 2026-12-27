@@ -11,7 +11,7 @@ Quadrature Software-Defined Radio (`I/Q` Parallel Tensor `par` with `braid` Cros
 -/
 
 namespace AxiomaticCircuits
-namespace M188UniversalIrSpecs
+namespace TracedRtlIrSpecs
 
 universe u
 
@@ -344,12 +344,12 @@ theorem spec_universal_sdr_rf_transceiver_polyphase_image_rejection
 
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
     Quadrature `I/Q` SDR RF Transceiver SoC & RF PCB, invoking:
-    1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
-    2. `m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
-    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
-    4. `m188_delta_sigma_modulator_quantization_noise_highpass_shaping_identity` (`T188.20`)
+    1. `rtl_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
+    2. `rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
+    3. `rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
+    4. `rtl_delta_sigma_modulator_quantization_noise_highpass_shaping_identity` (`T188.20`)
        for the `2nd`-order `64 MHz` `Delta-Sigma` modulator (`OSR = 32`). -/
-theorem spec_universal_sdr_rf_transceiver_m188_signoff
+theorem spec_universal_sdr_rf_transceiver_rtl_signoff
     {F : Type u} [OrderedField F]
     (r0Pcb r0Asic gain dieW dieH : F) (hDieW : (0 : F) < dieW) (hDieH : (0 : F) < dieH)
     {N : Nat} (yBase pitchX pitchY wTrace wStub dPad dMin : F)
@@ -357,36 +357,36 @@ theorem spec_universal_sdr_rf_transceiver_m188_signoff
     (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
     (h_sched : ∀ a b : Fin N, a ≠ b →
-      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
-    (u z1 z2 y e : Nat → F) (M : Nat) (hloop : m188d_DeltaSigma2ndLoop u z1 z2 y e) :
+      t a ≠ t b ∨ (t a = t b ∧ rtlBox_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
+    (u z1 z2 y e : Nat → F) (M : Nat) (hloop : rtlSar_DeltaSigma2ndLoop u z1 z2 y e) :
     let s := spec_universal_sdr_rf_transceiver
     let A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic
     let hom := lowerSpecToGraphHom (F := F) s gain
-    let v := m188g_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
-    ((((m188j_UniversalCompile F).map (A := A) (B := A) hom).1 =
-        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
-      ((m188j_UniversalCompile F).map (A := A) (B := A) hom).2 =
-        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
-     ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+    let v := rtlGds_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
+    ((((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).1 =
+        (rtlDual_PcbEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
+      ((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).2 =
+        (rtlDual_GdsiiEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
+     ((rtlGds_gdsXyHeader 5).byte_len = 44 ∧
       v ⟨4, Nat.le.refl⟩ = v ⟨0, Nat.le.step (Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl)))⟩ ∧
-      m188g_gdsPoly5NetDx v = 0 ∧
-      m188g_gdsPoly5NetDy v = 0 ∧
-      m188g_gdsPoly5ShoelaceArea v = dieW * dieH ∧
-      (0 : F) < m188g_gdsPoly5ShoelaceArea v) ∧
+      rtlGds_gdsPoly5NetDx v = 0 ∧
+      rtlGds_gdsPoly5NetDy v = 0 ∧
+      rtlGds_gdsPoly5ShoelaceArea v = dieW * dieH ∧
+      (0 : F) < rtlGds_gdsPoly5ShoelaceArea v) ∧
      (∀ a b : Fin N, a ≠ b →
-       m188e_sameLayerSep2D
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+       rtlBox_sameLayerSep2D
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
        (∀ px py : F,
-         ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
-            m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
-    ((∀ k : Nat, y k = u k + m188d_secondOrderNoiseDiff e k) ∧
-     finSum M (fun k => m188d_secondOrderNoiseDiff e k.val) =
+         ¬ (rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+            rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
+    ((∀ k : Nat, y k = u k + rtlSar_secondOrderNoiseDiff e k) ∧
+     finSum M (fun k => rtlSar_secondOrderNoiseDiff e k.val) =
        (e (M + 1) - e M) - (e 1 - e 0)) :=
-  ⟨m188_ir_base_universal_compiler_signoff spec_universal_sdr_rf_transceiver
+  ⟨rtl_ir_base_universal_compiler_signoff spec_universal_sdr_rf_transceiver
       r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
       xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
-   (m188_delta_sigma_modulator_quantization_noise_highpass_shaping_identity (F := F)).2.1
+   (rtl_delta_sigma_modulator_quantization_noise_highpass_shaping_identity (F := F)).2.1
       u z1 z2 y e M hloop⟩
 
 /-- Concrete unconditional `FieldLeanRat` 2nd-order ΔΣ noise-shaping highpass difference signoff witness. -/
@@ -401,5 +401,5 @@ theorem spec_universal_sdr_rf_transceiver_concrete_rat_signoff :
     u + shapedErr = u := by
   exact ⟨rfl, rfl⟩
 
-end M188UniversalIrSpecs
+end TracedRtlIrSpecs
 end AxiomaticCircuits

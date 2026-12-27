@@ -23,17 +23,17 @@ structure B05_Mat2 (R : Type u) where
   a21 : R
   a22 : R
 
-def b05_mat2Id {R : Type u} (C : m177_CommRingCore R) : B05_Mat2 R :=
+def b05_mat2Id {R : Type u} (C : smc_CommRingCore R) : B05_Mat2 R :=
   ⟨C.one, C.zero, C.zero, C.one⟩
 
-def b05_mat2Mul {R : Type u} (C : m177_CommRingCore R)
+def b05_mat2Mul {R : Type u} (C : smc_CommRingCore R)
     (M N : B05_Mat2 R) : B05_Mat2 R where
   a11 := C.add (C.mul M.a11 N.a11) (C.mul M.a12 N.a21)
   a12 := C.add (C.mul M.a11 N.a12) (C.mul M.a12 N.a22)
   a21 := C.add (C.mul M.a21 N.a11) (C.mul M.a22 N.a21)
   a22 := C.add (C.mul M.a21 N.a12) (C.mul M.a22 N.a22)
 
-structure B05_ArtinBraidRep {R : Type u} (C : m177_CommRingCore R) where
+structure B05_ArtinBraidRep {R : Type u} (C : smc_CommRingCore R) where
   B12 : B05_Mat2 R
   B23 : B05_Mat2 R
   yang_baxter :
@@ -65,7 +65,7 @@ theorem b05_non_involutive_artin_braid_vs_symmetric_swap_dichotomy :
     exact GF5.noConfusion h11
 
 def b05_chiral3PortCirculator {K : Type u} [NonOrderedField K] (R_circ : K) :
-    m177_ExtOpenPortRel K 3 0 where
+    smc_ExtOpenPortRel K 3 0 where
   toRel :=
     { rel := fun v i _ _ =>
         let p0 : Fin 3 := ⟨0, Nat.zero_lt_succ 2⟩
@@ -138,9 +138,9 @@ theorem b05_universal_chiral_circulator_lossless_and_w05_bridge
     {K : Type u} [NonOrderedField K] {F : Type u} [OrderedField F]
     (R_circ i0 i1 i2 : K) (a b : Nat) (x y z : F) :
     ((R_circ * (i1 - i2)) * i0 + (R_circ * (i2 - i0)) * i1 + (R_circ * (i0 - i1)) * i2 = 0) ∧
-    ((m109_natToF (a * b) : F) = m109_natToF a * m109_natToF b) ∧
+    ((fluxon_natToF (a * b) : F) = fluxon_natToF a * fluxon_natToF b) ∧
     ((x / z) * y = (x * y) / z) :=
-  ⟨p05_chiral_circulator_lossless R_circ i0 i1 i2, m109_natToF_mul a b, m123_div_mul_eq_mul_div x y z⟩
+  ⟨p05_chiral_circulator_lossless R_circ i0 i1 i2, fluxon_natToF_mul a b, invCpl_div_mul_eq_mul_div x y z⟩
 
 /-- **Theorem B05.3 (`b05_coupled_chiral_circulator_braid_power_invariance`)**:
     Shared-variable cross-domain coupling over ANY `[NonOrderedField K]`:

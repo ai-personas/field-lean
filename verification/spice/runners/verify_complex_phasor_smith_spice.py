@@ -95,7 +95,7 @@ def build_netlists() -> dict[str, str]:
     # 100% PHYSICAL_COTS: V, R, L, C, and real 2N3906/2N3904 silicon BJTs only!
     # -------------------------------------------------------------------------
     b175_01 = f"""* B175_01: 50-Ohm RF Smith-Chart Reflection Bridge Across 5 Terminations (100% PHYSICAL_COTS)
-* Verifies m175_smith_one_sub_normSq_gamma_master_identity & m175_bench_50ohm_rf_smith_chart_five_regimes
+* Verifies nofFld_smith_one_sub_normSq_gamma_master_identity & nofFld_bench_50ohm_rf_smith_chart_five_regimes
 .options method=trap reltol=1e-4
 
 * Standard COTS Gummel-Poon BJT models (ON Semi / Fairchild 2N3904 & 2N3906)
@@ -153,7 +153,7 @@ quit
     # R = 50 Ohm, L = 25 uH, C = 10 nF (L/C = 2500 = R^2), 100 Hz to 100 MHz
     # -------------------------------------------------------------------------
     b175_02 = f"""* B175_02: COTS All-Frequency Zobel RL || RC Twin (R=50, L=25uH, C=10nF, L/C=R^2=2500)
-* Verifies m175_imm_rl_rc_constant_resistance_zobel_twin & m175_bench_zobel_and_boucherot_ac_witness
+* Verifies nofFld_imm_rl_rc_constant_resistance_zobel_twin & nofFld_bench_zobel_and_boucherot_ac_witness
 .options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
 
 * Sub-circuit A: Wideband 6-decade AC sweep (100 Hz to 100 MHz) & pulse step response
@@ -193,7 +193,7 @@ quit
     # L1 = L2 = 50 uH, C = 20 nF, f0 = 159.154943 kHz (X = 50 Ohm), V_in = 10 V
     # -------------------------------------------------------------------------
     b175_03 = f"""* B175_03: Resonant Boucherot LCL Constant-Current Immittance Gyrator (X=50 Ohm at 159.155 kHz)
-* Verifies m175_imm_boucherot_lcl_complex_gyrator & m175_imm_boucherot_lcl_witness_and_passivity
+* Verifies nofFld_imm_boucherot_lcl_complex_gyrator & nofFld_imm_boucherot_lcl_witness_and_passivity
 .options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
 
 * 10 V AC / 10 V peak sinusoidal input at f0 = 10^6 / (2*pi) = 159154.94309189535 Hz
@@ -244,8 +244,8 @@ quit
     t_start_04 = 15.0 * T_NET  # Exact 10-period steady-state window [15*T, 25*T]
     dt_04 = T_NET / 400.0
     b175_04 = f"""* B175_04: 3-Node, 4-Branch AC Phasor Network (Complex KCL/KVL, Sesquilinear Tellegen & Poynting)
-* Verifies m175_phasor_sesquilinear_tellegen_orthogonality, m175_phasor_complex_poynting_network_balance,
-* and m175_bench_three_branch_complex_phasor_tellegen_poynting_master_witness
+* Verifies nofFld_phasor_sesquilinear_tellegen_orthogonality, nofFld_phasor_complex_poynting_network_balance,
+* and nofFld_bench_three_branch_complex_phasor_tellegen_poynting_master_witness
 .options method=trap reltol=1e-6 abstol=1e-12 vntol=1e-9
 
 * Branch e_01 (Node 0 -> Node 1): V_src holds Phi_1 = 10 + j0 V_rms (14.1421356237 V_pk in .tran)
@@ -418,7 +418,7 @@ def verify_b175_01(cir_path: Path, dat_dir: Path, audit: dict) -> dict:
         "modules": ["M175"],
         "theorem_name": (
             "50-Ohm RF Smith-Chart Reflection Bridge Across 5 Passive/Lossless/Active Regimes "
-            "(m175_smith_one_sub_normSq_gamma_master_identity, m175_bench_50ohm_rf_smith_chart_five_regimes)"
+            "(nofFld_smith_one_sub_normSq_gamma_master_identity, nofFld_bench_50ohm_rf_smith_chart_five_regimes)"
         ),
         "theoretical_value": (
             "|Gamma|^2 = [0, 1, 0.25, 0.5 (Gamma=0.5+j0.5), 9.0 (Z=-25 Ohm NIC)]; "
@@ -520,7 +520,7 @@ def verify_b175_02(cir_path: Path, dat_dir: Path, audit: dict) -> dict:
         "modules": ["M175"],
         "theorem_name": (
             "All-Frequency Zobel Constant-Resistance RL || RC Twin (L/C = R^2 = 2500, 100 Hz - 100 MHz; "
-            "m175_imm_rl_rc_constant_resistance_zobel_twin, m175_bench_zobel_and_boucherot_ac_witness)"
+            "nofFld_imm_rl_rc_constant_resistance_zobel_twin, nofFld_bench_zobel_and_boucherot_ac_witness)"
         ),
         "theoretical_value": (
             "Z_in(f) = 50.000 Ohm ∠ 0.000 deg across 100 Hz - 100 MHz (|Gamma|=0); "
@@ -630,7 +630,7 @@ def verify_b175_03(cir_path: Path, dat_dir: Path, audit: dict) -> dict:
         "modules": ["M175"],
         "theorem_name": (
             "Resonant Boucherot LCL Constant-Current Immittance Gyrator (X = 50 Ohm at 159.155 kHz; "
-            "m175_imm_boucherot_lcl_complex_gyrator, m175_imm_boucherot_lcl_witness_and_passivity)"
+            "nofFld_imm_boucherot_lcl_complex_gyrator, nofFld_imm_boucherot_lcl_witness_and_passivity)"
         ),
         "theoretical_value": (
             "I_load = -j*(V_in/50) = 0.2000 A ∠ -90 deg invariant across 1 mOhm, 50 Ohm, 50+j100 Ohm; "
@@ -780,7 +780,7 @@ def verify_b175_04(cir_path: Path, dat_dir: Path, audit: dict) -> dict:
         "modules": ["M175"],
         "theorem_name": (
             "3-Node, 4-Branch AC Phasor Network Sesquilinear Tellegen & Complex Poynting Balance "
-            "(m175_phasor_sesquilinear_tellegen_orthogonality, m175_phasor_complex_poynting_network_balance)"
+            "(nofFld_phasor_sesquilinear_tellegen_orthogonality, nofFld_phasor_complex_poynting_network_balance)"
         ),
         "theoretical_value": (
             "Phi_2 = 4-j2 V, I_12 = 2-j1 A, I_A = 1+j1 A, I_B = 1-j2 A; "

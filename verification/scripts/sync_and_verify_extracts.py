@@ -27,6 +27,12 @@ ZERO_SIMP_CLAIM_RE = re.compile(r"(?:\b0\b|\bzero\b|\bno\b)\s+`?simp`?(?!_)", re
 EXEC_SIMP_RE = re.compile(r"\bsimp\b")
 SCRATCH_MARKER_RE = re.compile(r"\?\s*Check:|\bTODO\s*:|\bFIXME\b|\bHACK\s*:|\bXXX\b")
 PRINT_AXIOMS_RE = re.compile(r"#print\s+axioms\b")
+LEGACY_M_PREFIX_RE = re.compile(r"\b(?:[A-Za-z0-9_]*_)?m(\d+)[a-z0-9]*_[A-Za-z0-9_']*\b")
+LEGACY_CAP_M_DECL_RE = re.compile(
+    r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma|def|abbrev|structure|inductive|class|namespace)\s+([A-Za-z0-9_]*M(\d+)[A-Za-z0-9_']*)",
+    re.MULTILINE,
+)
+ALLOW_PHYSICS_M_IDENTS = {"m1_ne_m2", "m1_ne_via", "m2_ne_via", "m21_lit", "m34_lit"}
 ALLOW_PRINT_AXIOMS_COMMENT = {
     "FieldLean/Audit/AxiomAudit.lean",
     "FieldLean/Audit/DiscoveryCli.lean",
@@ -215,11 +221,23 @@ def check_hygiene(fl_dir: Path) -> int:
     simp_banner_lies: list[str] = []
     scratch_hits: list[str] = []
     orphaned_print_axioms: list[str] = []
+    legacy_m_hits: list[str] = []
 
     for p in targets:
         rel = p.relative_to(base_root).as_posix()
         raw = p.read_text(encoding="utf-8", errors="replace")
         stripped = strip_comments_and_strings(raw)
+
+        for m in LEGACY_M_PREFIX_RE.finditer(stripped):
+            tok = m.group(0)
+            num = int(m.group(1))
+            if num >= 24 and tok not in ALLOW_PHYSICS_M_IDENTS:
+                ln = stripped.count("\n", 0, m.start()) + 1
+                legacy_m_hits.append(f"{rel}:{ln} ({tok})")
+        for m in LEGACY_CAP_M_DECL_RE.finditer(stripped):
+            if int(m.group(2)) >= 24:
+                ln = stripped.count("\n", 0, m.start()) + 1
+                legacy_m_hits.append(f"{rel}:{ln} ({m.group(1)})")
 
         for m in FUNEXT_RE.finditer(stripped):
             ln = stripped.count("\n", 0, m.start()) + 1
@@ -272,6 +290,12 @@ def check_hygiene(fl_dir: Path) -> int:
         errors += 1
     else:
         print(f"[PASS] 0 orphaned `#print axioms` header/comment claims across {len(targets)} canonical .lean files.")
+
+    if legacy_m_hits:
+        print(f"[FAIL] Legacy numbered `m<num>_` / `M<num>` Lean identifiers detected ({len(legacy_m_hits)}): {legacy_m_hits[:20]}")
+        errors += 1
+    else:
+        print(f"[PASS] 0 legacy numbered `m<num>_` / `M<num>` Lean identifiers across {len(targets)} canonical .lean files.")
 
     return errors
 

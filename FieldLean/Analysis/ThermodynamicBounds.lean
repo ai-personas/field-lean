@@ -22,24 +22,24 @@ and ZERO axioms (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`)
 2. **Single-Bath Detailed-Balance Perpetual-Motion No-Go**: Ohmic `CircuitGraph` with passive
    conductances `g ≥ 0` and uniform equilibrium `V_nernst = 0` derives `0 ≤ -(W_elec / T0)` via
    `discrete_green_gauss` (Tellegen adjointness), discharging `h_second_law` of
-   `invented_m95_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo`.
+   `invented_osmRed_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo`.
 3. **Two-Bath MIM Rectenna Stepwise & Multi-Cycle Carnot Bound**: non-negative irreversibility
    `σ_irr k = G_loss k * sq (V_op k) / T_rect k ≥ 0` and exact energy–entropy flux equations derive
-   `h_carnot_step` of `invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory`.
+   `h_carnot_step` of `invented_brillD_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory`.
 4. **Foster Edge-Transitive Effective-Resistance Trace**: exact KCL/KVL solutions on the arbitrary
    `(N + 2)`-vertex complete graph `K_{N+2}` and `(N + 2)`-vertex cycle graph `C_{N+2}` derive
    `E_num * (G_0 * R_eff) = V_num - 1`, discharging `h_foster` of
-   `invented_m108_universal_foster_edge_transitive_closed_form_resistance`.
+   `invented_hodgeG_universal_foster_edge_transitive_closed_form_resistance`.
 -/
 
-/-! ### Part 0: Zero-Axiom `Nat` and `m88_natCast` Helpers (`Init`-Only) -/
+/-! ### Part 0: Zero-Axiom `Nat` and `brillD_natCast` Helpers (`Init`-Only) -/
 
 
 
-/-- Zero-axiom `m88_natCast (n + 1) - 1 = m88_natCast n`. -/
+/-- Zero-axiom `brillD_natCast (n + 1) - 1 = brillD_natCast n`. -/
 private theorem natCast_succ_sub_one {F : Type u} [OrderedField F] (n : Nat) :
-    (m88_natCast (n + 1) : F) - 1 = m88_natCast n :=
-  add_sub_cancel (m88_natCast n) 1
+    (brillD_natCast (n + 1) : F) - 1 = brillD_natCast n :=
+  add_sub_cancel (brillD_natCast n) 1
 
 /-- Zero-axiom `ite` elimination without `propext` (avoids `if_pos`/`if_neg`). -/
 private theorem ite_eq_then {p : Prop} {inst : Decidable p} {α : Type u} {a b : α} (hp : p) :
@@ -393,28 +393,28 @@ theorem landauer_kbit_microstate_expansion
         rw [hx1, hx2, hw]
   exact fin_inj_card_le enc h_enc_inj
 
-/-- Zero-axiom constructive proof that `a ≤ b → (m88_natCast a : F) ≤ m88_natCast b`. -/
-theorem m88_natCast_le_of_le {F : Type u} [OrderedField F] : ∀ {a b : Nat}, a ≤ b →
-    (m88_natCast a : F) ≤ m88_natCast b
+/-- Zero-axiom constructive proof that `a ≤ b → (brillD_natCast a : F) ≤ brillD_natCast b`. -/
+theorem brillD_natCast_le_of_le {F : Type u} [OrderedField F] : ∀ {a b : Nat}, a ≤ b →
+    (brillD_natCast a : F) ≤ brillD_natCast b
   | 0, 0, _ => le_refl _
   | 0, b + 1, _ => by
-    have h_step : (m88_natCast b : F) < m88_natCast b + 1 := by
-      have h1 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one : (0 : F) < 1) (m88_natCast b)
-      change m88_natCast b + (0 : F) < m88_natCast b + 1 at h1
+    have h_step : (brillD_natCast b : F) < brillD_natCast b + 1 := by
+      have h1 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one : (0 : F) < 1) (brillD_natCast b)
+      change brillD_natCast b + (0 : F) < brillD_natCast b + 1 at h1
       rw [add_zero] at h1; exact h1
-    cases (le_iff_lt_or_eq (m88_natCast 0 : F) (m88_natCast b)).mp (m88_natCast_le_of_le (Nat.zero_le b)) with
+    cases (le_iff_lt_or_eq (brillD_natCast 0 : F) (brillD_natCast b)).mp (brillD_natCast_le_of_le (Nat.zero_le b)) with
     | inl hlt => exact le_of_lt (OrderedField.lt_trans hlt h_step)
     | inr heq => rw [heq]; exact le_of_lt h_step
   | a + 1, 0, h => False.elim (Nat.not_lt_zero a h)
   | a + 1, b + 1, h => by
-    have ih : (m88_natCast a : F) ≤ m88_natCast b := m88_natCast_le_of_le (Nat.le_of_succ_le_succ h)
-    cases (le_iff_lt_or_eq (m88_natCast a : F) (m88_natCast b)).mp ih with
+    have ih : (brillD_natCast a : F) ≤ brillD_natCast b := brillD_natCast_le_of_le (Nat.le_of_succ_le_succ h)
+    cases (le_iff_lt_or_eq (brillD_natCast a : F) (brillD_natCast b)).mp ih with
     | inl hlt =>
       have h1 := OrderedField.add_lt_add_left hlt (1 : F)
-      rw [add_comm 1 (m88_natCast a), add_comm 1 (m88_natCast b)] at h1
+      rw [add_comm 1 (brillD_natCast a), add_comm 1 (brillD_natCast b)] at h1
       exact le_of_lt h1
     | inr heq =>
-      show (m88_natCast a : F) + 1 ≤ m88_natCast b + 1
+      show (brillD_natCast a : F) + 1 ≤ brillD_natCast b + 1
       rw [heq]; exact le_refl _
 
 /-- **Bottom-Up Constructive Landauer–Szilard Ledger (ZERO `h_landauer` hypothesis!)**:
@@ -430,8 +430,8 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
     (h_inj : ∀ s1 s2, step s1 = step s2 → s1 = s2)
     (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, _root_.AxiomaticCircuits.ee_two_pow_pos n⟩)
     (h_bath_cap : M_out ≤ 2 ^ d_bath * M) :
-    let N_bits : F := m88_natCast n
-    let W_erase : F := m88_natCast d_bath * E_bit
+    let N_bits : F := brillD_natCast n
+    let W_erase : F := brillD_natCast d_bath * E_bit
     let W_extracted : F := N_bits * E_bit
     (2 ^ n * M ≤ M_out) ∧
     (n ≤ d_bath) ∧
@@ -446,14 +446,14 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
     | Or.inl hle => hle
     | Or.inr hgt =>
       False.elim (Nat.not_lt_of_ge h_pow_le (Nat.mul_lt_mul_of_pos_right (two_pow_lt_of_lt hgt) hM))
-  have h_cast_le : (m88_natCast n : F) ≤ m88_natCast d_bath := m88_natCast_le_of_le h_nd
-  have h_landauer_derived : (m88_natCast n : F) * E_bit ≤ m88_natCast d_bath * E_bit := by
-    cases (le_iff_lt_or_eq (m88_natCast n : F) (m88_natCast d_bath)).mp h_cast_le with
+  have h_cast_le : (brillD_natCast n : F) ≤ brillD_natCast d_bath := brillD_natCast_le_of_le h_nd
+  have h_landauer_derived : (brillD_natCast n : F) * E_bit ≤ brillD_natCast d_bath * E_bit := by
+    cases (le_iff_lt_or_eq (brillD_natCast n : F) (brillD_natCast d_bath)).mp h_cast_le with
     | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_right hlt hE)
     | inr heq => rw [heq]; exact le_refl _
-  have hN_pos : (0 : F) < m88_natCast n := (m88_natCast_ring_and_order_laws (F := F)).2.2.2 n hn
-  have h_net : (m88_natCast n : F) * E_bit - m88_natCast d_bath * E_bit ≤ 0 := by
-    have h_nn : (0 : F) ≤ m88_natCast d_bath * E_bit - m88_natCast n * E_bit :=
+  have hN_pos : (0 : F) < brillD_natCast n := (brillD_natCast_ring_and_order_laws (F := F)).2.2.2 n hn
+  have h_net : (brillD_natCast n : F) * E_bit - brillD_natCast d_bath * E_bit ≤ 0 := by
+    have h_nn : (0 : F) ≤ brillD_natCast d_bath * E_bit - brillD_natCast n * E_bit :=
       hyst_sub_nonneg_iff.mpr h_landauer_derived
     apply hyst_sub_nonneg_iff.mp
     rw [sub_eq_add_neg 0 _, zero_add, neg_sub]
@@ -472,7 +472,7 @@ theorem bottom_up_landauer_szilard_erasure_ledger {F : Type u} [OrderedField F]
     2. Defines extracted electrical power `W_elec = -(dot (coboundary G φ) i)` and derives
        `0 ≤ -(W_elec / T0)` unconditionally for `T0 > 0`.
     3. Discharges `h_second_law` of
-       `invented_m95_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo` to prove
+       `invented_osmRed_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo` to prove
        `W_elec ≤ 0` and `-(dot φ J_port) ≤ 0` with zero assumed thermodynamic laws! -/
 theorem bottom_up_single_bath_clausius_perpetual_motion_nogo {F : Type u} [OrderedField F]
     {V E : Nat} (G : CircuitGraph V E)
@@ -513,7 +513,7 @@ theorem bottom_up_single_bath_clausius_perpetual_motion_nogo {F : Type u} [Order
       rw [← h0, div_eq_mul_inv, zero_mul]
       exact le_refl 0
   have h_w_le : -(dot (coboundary G φ) i) ≤ 0 :=
-    (invented_m95_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo
+    (invented_osmRed_single_equilibrium_salinity_bath_clausius_perpetual_motion_nogo
       G g φ J_port i hT0 hg h_eq_bath h_ohm h_kcl).2.2
   refine ⟨by rw [h_port_eq, h_power_eq], h_sec_law, h_w_le, ?_⟩
   rw [h_port_eq]
@@ -527,14 +527,14 @@ theorem bottom_up_single_bath_clausius_perpetual_motion_nogo {F : Type u} [Order
     and exact energy/entropy balance:
     - `dE_dc + dQ_cold = dQ_hot`
     - `dQ_cold / T_rect = dQ_hot / T_hot + σ_irr`
-    derives `dE_dc ≤ dQ_hot * m88_carnotEfficiency T_hot T_rect` constructively. -/
+    derives `dE_dc ≤ dQ_hot * brillD_carnotEfficiency T_hot T_rect` constructively. -/
 theorem derive_stepwise_carnot_from_irreversibility {F : Type u} [OrderedField F]
     {dE_dc dQ_hot dQ_cold T_hot T_rect G_loss V_op : F}
     (hTrect : (0 : F) < T_rect) (h_hot : T_rect < T_hot)
     (hGloss : (0 : F) ≤ G_loss)
     (h_energy : dE_dc + dQ_cold = dQ_hot)
     (h_entropy : dQ_cold / T_rect = dQ_hot / T_hot + (G_loss * sq V_op) / T_rect) :
-    dE_dc ≤ dQ_hot * m88_carnotEfficiency T_hot T_rect := by
+    dE_dc ≤ dQ_hot * brillD_carnotEfficiency T_hot T_rect := by
   have hTr_ne : T_rect ≠ 0 := ne_of_gt hTrect
   have hTh_pos : (0 : F) < T_hot := OrderedField.lt_trans hTrect h_hot
   have hTh_ne : T_hot ≠ 0 := ne_of_gt hTh_pos
@@ -546,8 +546,8 @@ theorem derive_stepwise_carnot_from_irreversibility {F : Type u} [OrderedField F
   have h_loss_nn : (0 : F) ≤ G_loss * sq V_op :=
     mul_nonneg hGloss (_root_.AxiomaticCircuits.sq_nonneg V_op)
   have h_carnot_id :
-      dQ_hot - (dQ_hot / T_hot) * T_rect = dQ_hot * m88_carnotEfficiency T_hot T_rect := by
-    unfold m88_carnotEfficiency
+      dQ_hot - (dQ_hot / T_hot) * T_rect = dQ_hot * brillD_carnotEfficiency T_hot T_rect := by
+    unfold brillD_carnotEfficiency
     calc dQ_hot - (dQ_hot / T_hot) * T_rect
       _ = dQ_hot * (T_hot * inv T_hot) - dQ_hot * (T_rect * inv T_hot) := by
           rw [mul_inv_cancel hTh_ne, mul_one, div_eq_mul_inv, mul_assoc dQ_hot (inv T_hot) T_rect,
@@ -561,7 +561,7 @@ theorem derive_stepwise_carnot_from_irreversibility {F : Type u} [OrderedField F
     rw [add_sub_cancel] at hsub
     exact hsub
   have h_diff_eq :
-      dQ_hot * m88_carnotEfficiency T_hot T_rect - dE_dc = G_loss * sq V_op := by
+      dQ_hot * brillD_carnotEfficiency T_hot T_rect - dE_dc = G_loss * sq V_op := by
     let qt : F := (dQ_hot / T_hot) * T_rect
     let ls : F := G_loss * sq V_op
     rw [← h_carnot_id, h_de, h_qcold]
@@ -579,31 +579,31 @@ theorem derive_stepwise_carnot_from_irreversibility {F : Type u} [OrderedField F
 
 /-- **Bottom-Up Constructive Multi-Cycle Waste-Heat Rectenna Trajectory (ZERO `h_carnot_step`!)**:
     Replaces the smuggled `h_carnot_step` hypothesis of
-    `invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory` with microscopic
+    `invented_brillD_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory` with microscopic
     two-bath entropy production `σ_irr k = (G_loss k * sq (V_op k)) / T_rect k ≥ 0`. -/
 theorem bottom_up_multi_cycle_rectenna_carnot_trajectory {F : Type u} [OrderedField F]
-    (p : m88_MIMTunnelRectifierParams F) (K : Nat)
+    (p : brillD_MIMTunnelRectifierParams F) (K : Nat)
     (dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op : Nat → F)
     (hg1 : (0 : F) < p.g_1) (hbeta : p.beta_asym ≠ 0) (halpha : (0 : F) < p.alpha_N)
     (hdt : ∀ k : Nat, (0 : F) < dt k) (hTrect : ∀ k : Nat, (0 : F) < T_rect k)
     (h_hot : ∀ k : Nat, T_rect k < T_hot k) (hG : ∀ k : Nat, (0 : F) < G_load k)
     (hGloss : ∀ k : Nat, (0 : F) ≤ G_loss k)
     (h_store : ∀ k : Nat,
-      E_store (k + 1) - E_store k = dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k))
+      E_store (k + 1) - E_store k = dt k * brillD_mimLoadPower p (T_hot k) (T_rect k) (G_load k))
     (h_bath : ∀ k : Nat, (E_store (k + 1) - E_store k) + dQ_cold k = dQ_hot k)
     (h_entropy : ∀ k : Nat,
       dQ_cold k / T_rect k = dQ_hot k / T_hot k + (G_loss k * sq (V_op k)) / T_rect k) :
-    let dE_dc := fun k : Nat => dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k)
+    let dE_dc := fun k : Nat => dt k * brillD_mimLoadPower p (T_hot k) (T_rect k) (G_load k)
     E_store K - E_store 0 = cumTrajectorySum dE_dc K ∧
     (E_store K - E_store 0) + cumTrajectorySum dQ_cold K = cumTrajectorySum dQ_hot K ∧
     (∀ k : Nat, E_store k < E_store (k + 1)) ∧
     (∀ k : Nat, E_store 0 < E_store (k + 1)) ∧
     E_store K - E_store 0 ≤
-      cumTrajectorySum (fun k => dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) K ∧
+      cumTrajectorySum (fun k => dQ_hot k * brillD_carnotEfficiency (T_hot k) (T_rect k)) K ∧
     (∀ k : Nat, (0 : F) ≤ (G_loss k * sq (V_op k)) / T_rect k) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals
-    have h := invented_m88_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory
+    have h := invented_brillD_multi_cycle_waste_heat_rectenna_energy_harvest_trajectory
       p K dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op
       hg1 hbeta halpha hdt hTrect h_hot hG hGloss h_store h_bath h_entropy
   · exact h.1
@@ -650,16 +650,16 @@ theorem finSum_dipole_zero {F : Type u} [OrderedField F] {n : Nat}
 /-- Helper identity for Foster's trace on `K_{N+2}`. -/
 private theorem foster_complete_trace_alg {F : Type u} [OrderedField F]
     (N : Nat) {G_0 : F} (hG : (0 : F) < G_0) :
-    ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) *
-      (G_0 * (2 / (m88_natCast (N + 2) * G_0))) =
-    m88_natCast (N + 2) - 1 := by
-  have hV_ne : (m88_natCast (N + 2) : F) ≠ 0 :=
-    ne_of_gt ((m88_natCast_ring_and_order_laws (F := F)).2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1)))
-  have hVG_ne : m88_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne (ne_of_gt hG)
+    ((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) *
+      (G_0 * (2 / (brillD_natCast (N + 2) * G_0))) =
+    brillD_natCast (N + 2) - 1 := by
+  have hV_ne : (brillD_natCast (N + 2) : F) ≠ 0 :=
+    ne_of_gt ((brillD_natCast_ring_and_order_laws (F := F)).2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1)))
+  have hVG_ne : brillD_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne (ne_of_gt hG)
   have h2_ne : (2 : F) ≠ 0 := ne_of_gt (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
   rw [natCast_succ_sub_one (N + 1)]
-  let v : F := m88_natCast (N + 2)
-  let n1 : F := m88_natCast (N + 1)
+  let v : F := brillD_natCast (N + 2)
+  let n1 : F := brillD_natCast (N + 1)
   change ((v * n1) / 2) * (G_0 * (2 / (v * G_0))) = n1
   calc ((v * n1) / 2) * (G_0 * (2 / (v * G_0)))
     _ = (n1 * (v * G_0)) * (inv (v * G_0) * (2 * inv 2)) := by
@@ -685,14 +685,14 @@ private theorem foster_complete_trace_alg {F : Type u} [OrderedField F]
 /-- Helper identity for Foster's trace on `C_{N+2}`. -/
 private theorem foster_cycle_trace_alg {F : Type u} [OrderedField F]
     (N : Nat) {G_0 : F} (hG : (0 : F) < G_0) :
-    m88_natCast (N + 2) * (G_0 * (m88_natCast (N + 1) / (m88_natCast (N + 2) * G_0))) =
-    m88_natCast (N + 2) - 1 := by
-  have hV_ne : (m88_natCast (N + 2) : F) ≠ 0 :=
-    ne_of_gt ((m88_natCast_ring_and_order_laws (F := F)).2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1)))
-  have hVG_ne : m88_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne (ne_of_gt hG)
+    brillD_natCast (N + 2) * (G_0 * (brillD_natCast (N + 1) / (brillD_natCast (N + 2) * G_0))) =
+    brillD_natCast (N + 2) - 1 := by
+  have hV_ne : (brillD_natCast (N + 2) : F) ≠ 0 :=
+    ne_of_gt ((brillD_natCast_ring_and_order_laws (F := F)).2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1)))
+  have hVG_ne : brillD_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne (ne_of_gt hG)
   rw [natCast_succ_sub_one (N + 1),
-      ← mul_assoc (m88_natCast (N + 2)) G_0 _,
-      mul_comm (m88_natCast (N + 2) * G_0) _,
+      ← mul_assoc (brillD_natCast (N + 2)) G_0 _,
+      mul_comm (brillD_natCast (N + 2) * G_0) _,
       div_mul_cancel _ hVG_ne]
 
 /-- **Bottom-Up Foster Trace Derivation on Arbitrary Complete Graph `K_{N+2}` (ZERO `h_foster`!)**:
@@ -704,12 +704,12 @@ private theorem foster_cycle_trace_alg {F : Type u} [OrderedField F]
        interior node `v ≠ src, v ≠ dst` and `I_net src = (N + 2) * G_0 * (Δφ / 2)`!).
     3. Derives `R_eff = Δφ / I_net src = 2 / ((N + 2) * G_0)` and proves Foster's trace identity
        `E_num * (G_0 * R_eff) = V_num - 1` directly from KCL/KVL, discharging `h_foster` of
-       `invented_m108_universal_foster_edge_transitive_closed_form_resistance`! -/
+       `invented_hodgeG_universal_foster_edge_transitive_closed_form_resistance`! -/
 theorem bottom_up_foster_complete_graph_kcl {F : Type u} [OrderedField F]
     (N : Nat) {G_0 Δφ : F} (hG : (0 : F) < G_0) (hΔ : (0 : F) < Δφ)
     (src dst : Fin (N + 2)) (hsd : src ≠ dst) :
-    let V_num : F := m88_natCast (N + 2)
-    let E_num : F := (m88_natCast (N + 2) * m88_natCast (N + 1)) / 2
+    let V_num : F := brillD_natCast (N + 2)
+    let E_num : F := (brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2
     let φ : Fin (N + 2) → F := fun v =>
       if v = src then Δφ / 2 else if v = dst then -(Δφ / 2) else 0
     let I_net : Fin (N + 2) → F := fun v => finSum (N + 2) (fun u => G_0 * (φ v - φ u))
@@ -719,10 +719,10 @@ theorem bottom_up_foster_complete_graph_kcl {F : Type u} [OrderedField F]
     (E_num * (G_0 * R_eff) = V_num - 1) ∧
     (R_eff = (V_num - 1) / (E_num * G_0) ∧ (0 : F) < R_eff) := by
   dsimp only
-  have laws := m88_natCast_ring_and_order_laws (F := F)
-  have hV_pos : (0 : F) < m88_natCast (N + 2) := laws.2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1))
-  have hV_ne : (m88_natCast (N + 2) : F) ≠ 0 := ne_of_gt hV_pos
-  have hN1_pos : (0 : F) < m88_natCast (N + 1) := laws.2.2.2 (N + 1) (Nat.zero_lt_succ N)
+  have laws := brillD_natCast_ring_and_order_laws (F := F)
+  have hV_pos : (0 : F) < brillD_natCast (N + 2) := laws.2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1))
+  have hV_ne : (brillD_natCast (N + 2) : F) ≠ 0 := ne_of_gt hV_pos
+  have hN1_pos : (0 : F) < brillD_natCast (N + 1) := laws.2.2.2 (N + 1) (Nat.zero_lt_succ N)
   have h2_pos : (0 : F) < (2 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
   have h2_ne : (2 : F) ≠ 0 := ne_of_gt h2_pos
   have hG_ne : G_0 ≠ 0 := ne_of_gt hG
@@ -730,15 +730,15 @@ theorem bottom_up_foster_complete_graph_kcl {F : Type u} [OrderedField F]
     if v = src then Δφ / 2 else if v = dst then -(Δφ / 2) else 0
   have h_sum_φ : finSum (N + 2) φ = 0 := finSum_dipole_zero src dst hsd (Δφ / 2)
   have h_kcl_all : ∀ v : Fin (N + 2),
-      finSum (N + 2) (fun u => G_0 * (φ v - φ u)) = m88_natCast (N + 2) * G_0 * φ v := by
+      finSum (N + 2) (fun u => G_0 * (φ v - φ u)) = brillD_natCast (N + 2) * G_0 * φ v := by
     intro v
     calc finSum (N + 2) (fun u => G_0 * (φ v - φ u))
       _ = G_0 * finSum (N + 2) (fun u => φ v - φ u) := (mul_finSum (N + 2) G_0 _).symm
       _ = G_0 * (finSum (N + 2) (fun _ => φ v) - finSum (N + 2) φ) := by rw [finSum_sub]
-      _ = G_0 * (m88_natCast (N + 2) * φ v - 0) := by rw [_root_.AxiomaticCircuits.m86_finSum_const, h_sum_φ]
-      _ = G_0 * (m88_natCast (N + 2) * φ v) := by rw [sub_zero]
-      _ = m88_natCast (N + 2) * G_0 * φ v := by
-          rw [← mul_assoc G_0 (m88_natCast (N + 2)) (φ v), mul_comm G_0 (m88_natCast (N + 2))]
+      _ = G_0 * (brillD_natCast (N + 2) * φ v - 0) := by rw [_root_.AxiomaticCircuits.hygroE_finSum_const, h_sum_φ]
+      _ = G_0 * (brillD_natCast (N + 2) * φ v) := by rw [sub_zero]
+      _ = brillD_natCast (N + 2) * G_0 * φ v := by
+          rw [← mul_assoc G_0 (brillD_natCast (N + 2)) (φ v), mul_comm G_0 (brillD_natCast (N + 2))]
   have h_kcl_int : ∀ v : Fin (N + 2), v ≠ src → v ≠ dst →
       finSum (N + 2) (fun u => G_0 * (φ v - φ u)) = 0 := by
     intro v hvs hvd
@@ -748,51 +748,51 @@ theorem bottom_up_foster_complete_graph_kcl {F : Type u} [OrderedField F]
       rw [ite_eq_else hvs, ite_eq_else hvd]
     rw [hφv, mul_zero]
   have h_Isrc : finSum (N + 2) (fun u => G_0 * (φ src - φ u)) =
-      m88_natCast (N + 2) * G_0 * (Δφ / 2) := by
+      brillD_natCast (N + 2) * G_0 * (Δφ / 2) := by
     rw [h_kcl_all src]
     have hφs : φ src = Δφ / 2 := by
       dsimp only [φ]; rw [ite_eq_then rfl]
     rw [hφs]
   have h_Reff : Δφ / finSum (N + 2) (fun u => G_0 * (φ src - φ u)) =
-      2 / (m88_natCast (N + 2) * G_0) := by
+      2 / (brillD_natCast (N + 2) * G_0) := by
     rw [h_Isrc]
-    have hVG_ne : m88_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne hG_ne
-    have h_den_ne : m88_natCast (N + 2) * G_0 * (Δφ / 2) ≠ 0 :=
+    have hVG_ne : brillD_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne hG_ne
+    have h_den_ne : brillD_natCast (N + 2) * G_0 * (Δφ / 2) ≠ 0 :=
       mul_ne_zero hVG_ne (ne_of_gt (div_pos hΔ h2_pos))
     apply eq_of_mul_right_cancel h_den_ne
     rw [div_mul_cancel _ h_den_ne]
     apply Eq.symm
-    calc (2 / (m88_natCast (N + 2) * G_0)) * (m88_natCast (N + 2) * G_0 * (Δφ / 2))
-      _ = ((2 / (m88_natCast (N + 2) * G_0)) * (m88_natCast (N + 2) * G_0)) * (Δφ / 2) :=
+    calc (2 / (brillD_natCast (N + 2) * G_0)) * (brillD_natCast (N + 2) * G_0 * (Δφ / 2))
+      _ = ((2 / (brillD_natCast (N + 2) * G_0)) * (brillD_natCast (N + 2) * G_0)) * (Δφ / 2) :=
           (mul_assoc _ _ _).symm
       _ = 2 * (Δφ / 2) := by rw [div_mul_cancel 2 hVG_ne]
       _ = Δφ := by rw [mul_comm, div_mul_cancel Δφ h2_ne]
   have h_foster :
-      ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) *
+      ((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) *
         (G_0 * (Δφ / finSum (N + 2) (fun u => G_0 * (φ src - φ u)))) =
-      m88_natCast (N + 2) - 1 := by
+      brillD_natCast (N + 2) - 1 := by
     rw [h_Reff]
     exact foster_complete_trace_alg N hG
-  have hV_gt1 : (1 : F) < m88_natCast (N + 2) := by
+  have hV_gt1 : (1 : F) < brillD_natCast (N + 2) := by
     apply lt_of_sub_pos
     rw [natCast_succ_sub_one (N + 1)]
     exact hN1_pos
-  have hE_pos : (0 : F) < (m88_natCast (N + 2) * m88_natCast (N + 1)) / 2 :=
+  have hE_pos : (0 : F) < (brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2 :=
     div_pos (OrderedField.mul_pos hV_pos hN1_pos) h2_pos
-  have hEG_pos : (0 : F) < ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0 :=
+  have hEG_pos : (0 : F) < ((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) * G_0 :=
     OrderedField.mul_pos hE_pos hG
-  have hEG_ne : ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0 ≠ 0 := ne_of_gt hEG_pos
-  have h_m108_eq :
+  have hEG_ne : ((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) * G_0 ≠ 0 := ne_of_gt hEG_pos
+  have h_hodgeG_eq :
       Δφ / finSum (N + 2) (fun u => G_0 * (φ src - φ u)) =
-      (m88_natCast (N + 2) - 1) / (((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0) := by
+      (brillD_natCast (N + 2) - 1) / (((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) * G_0) := by
     apply eq_of_mul_right_cancel hEG_ne
-    rw [div_mul_cancel _ hEG_ne, mul_comm _ (((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * G_0),
+    rw [div_mul_cancel _ hEG_ne, mul_comm _ (((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) * G_0),
         mul_assoc]
     exact h_foster
-  have h_m108_pos : (0 : F) < Δφ / finSum (N + 2) (fun u => G_0 * (φ src - φ u)) := by
-    rw [h_m108_eq]
+  have h_hodgeG_pos : (0 : F) < Δφ / finSum (N + 2) (fun u => G_0 * (φ src - φ u)) := by
+    rw [h_hodgeG_eq]
     exact div_pos (sub_pos_of_lt hV_gt1) hEG_pos
-  exact ⟨h_kcl_all, h_kcl_int, h_foster, ⟨h_m108_eq, h_m108_pos⟩⟩
+  exact ⟨h_kcl_all, h_kcl_int, h_foster, ⟨h_hodgeG_eq, h_hodgeG_pos⟩⟩
 
 /-- **Explicit Cycle Graph `C_{N+2}`** (`CircuitGraph (N + 2) (N + 2)`). -/
 def cycleCircuitGraph (N : Nat) : CircuitGraph (N + 2) (N + 2) where
@@ -808,32 +808,32 @@ def cycleCircuitGraph (N : Nat) : CircuitGraph (N + 2) (N + 2) where
     3. Derives exact effective resistance `R_eff = (N + 1) / ((N + 2) * G_0)` from parallel
        conductance `G_eff = G_0 + G_0 / (N + 1)` and proves Foster's trace identity
        `E_num * (G_0 * R_eff) = V_num - 1`, discharging `h_foster` of
-       `invented_m108_universal_foster_edge_transitive_closed_form_resistance`! -/
+       `invented_hodgeG_universal_foster_edge_transitive_closed_form_resistance`! -/
 theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
     (N : Nat) {G_0 Δφ : F} (hG : (0 : F) < G_0) (hΔ : (0 : F) < Δφ) :
     let G := cycleCircuitGraph N
-    let V_num : F := m88_natCast (N + 2)
-    let E_num : F := m88_natCast (N + 2)
+    let V_num : F := brillD_natCast (N + 2)
+    let E_num : F := brillD_natCast (N + 2)
     let φ : Fin (N + 2) → F := fun v =>
-      if v.val = 0 then 0 else (m88_natCast (N + 2 - v.val) / m88_natCast (N + 1)) * Δφ
+      if v.val = 0 then 0 else (brillD_natCast (N + 2 - v.val) / brillD_natCast (N + 1)) * Δφ
     let i : Fin (N + 2) → F := fun e => G_0 * coboundary G φ e
     let I_port : F := i ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ - i ⟨0, Nat.zero_lt_succ (N + 1)⟩
     let R_eff : F := Δφ / I_port
-    (∀ e : Fin (N + 2), 0 < e.val → coboundary G φ e = Δφ / m88_natCast (N + 1)) ∧
+    (∀ e : Fin (N + 2), 0 < e.val → coboundary G φ e = Δφ / brillD_natCast (N + 1)) ∧
     (coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩ = -Δφ) ∧
     (E_num * (G_0 * R_eff) = V_num - 1) ∧
     (R_eff = (V_num - 1) / (E_num * G_0) ∧ (0 : F) < R_eff) := by
   dsimp only
-  have laws := m88_natCast_ring_and_order_laws (F := F)
-  have hV_pos : (0 : F) < m88_natCast (N + 2) := laws.2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1))
-  have hN1_pos : (0 : F) < m88_natCast (N + 1) := laws.2.2.2 (N + 1) (Nat.zero_lt_succ N)
-  have hV_ne : (m88_natCast (N + 2) : F) ≠ 0 := ne_of_gt hV_pos
-  have hN1_ne : (m88_natCast (N + 1) : F) ≠ 0 := ne_of_gt hN1_pos
+  have laws := brillD_natCast_ring_and_order_laws (F := F)
+  have hV_pos : (0 : F) < brillD_natCast (N + 2) := laws.2.2.2 (N + 2) (Nat.zero_lt_succ (N + 1))
+  have hN1_pos : (0 : F) < brillD_natCast (N + 1) := laws.2.2.2 (N + 1) (Nat.zero_lt_succ N)
+  have hV_ne : (brillD_natCast (N + 2) : F) ≠ 0 := ne_of_gt hV_pos
+  have hN1_ne : (brillD_natCast (N + 1) : F) ≠ 0 := ne_of_gt hN1_pos
   have hG_ne : G_0 ≠ 0 := ne_of_gt hG
   have hΔ_ne : Δφ ≠ 0 := ne_of_gt hΔ
   let G := cycleCircuitGraph N
   let φ : Fin (N + 2) → F := fun v =>
-    if v.val = 0 then 0 else (m88_natCast (N + 2 - v.val) / m88_natCast (N + 1)) * Δφ
+    if v.val = 0 then 0 else (brillD_natCast (N + 2 - v.val) / brillD_natCast (N + 1)) * Δφ
   have h_edge0 : coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩ = -Δφ := by
     unfold coboundary
     have hdst0 : G.dst ⟨0, Nat.zero_lt_succ (N + 1)⟩ = ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ N)⟩ := by
@@ -847,10 +847,10 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
       have hsub : N + 2 - 1 = N + 1 := rfl
       rw [hsub, div_eq_mul_inv, mul_inv_cancel hN1_ne, one_mul]
     rw [h_p0, h_p1, sub_eq_add_neg, zero_add]
-  have h_ret : ∀ e : Fin (N + 2), 0 < e.val → coboundary G φ e = Δφ / m88_natCast (N + 1) := by
+  have h_ret : ∀ e : Fin (N + 2), 0 < e.val → coboundary G φ e = Δφ / brillD_natCast (N + 1) := by
     intro e he_pos
     unfold coboundary
-    have h_ps : φ (G.src e) = (m88_natCast (N + 2 - e.val) / m88_natCast (N + 1)) * Δφ := by
+    have h_ps : φ (G.src e) = (brillD_natCast (N + 2 - e.val) / brillD_natCast (N + 1)) * Δφ := by
       dsimp only [φ, G, cycleCircuitGraph]
       rw [ite_eq_else (Nat.ne_of_gt he_pos)]
     cases (inferInstance : Decidable (e.val + 1 < N + 2)) with
@@ -858,7 +858,7 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
       have h_dst : G.dst e = ⟨e.val + 1, hlt⟩ := by
         dsimp only [G, cycleCircuitGraph]
         exact dite_eq_then hlt
-      have h_pd : φ (G.dst e) = (m88_natCast (N + 2 - (e.val + 1)) / m88_natCast (N + 1)) * Δφ := by
+      have h_pd : φ (G.dst e) = (brillD_natCast (N + 2 - (e.val + 1)) / brillD_natCast (N + 1)) * Δφ := by
         rw [h_dst]; dsimp only [φ]
         rw [ite_eq_else (fun h => nomatch h)]
       rw [h_ps, h_pd, ← sub_mul, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
@@ -868,8 +868,8 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
           _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (by rw [Nat.add_comm]; exact Nat.le_of_lt hlt)
         rw [h1, nat_sub_add_cancel h_pos_d]
       rw [h_nat]
-      have h_diff1 : (m88_natCast ((N + 2 - (e.val + 1)) + 1) : F) - m88_natCast (N + 2 - (e.val + 1)) = 1 := by
-        have : (m88_natCast ((N + 2 - (e.val + 1)) + 1) : F) = m88_natCast (N + 2 - (e.val + 1)) + 1 := rfl
+      have h_diff1 : (brillD_natCast ((N + 2 - (e.val + 1)) + 1) : F) - brillD_natCast (N + 2 - (e.val + 1)) = 1 := by
+        have : (brillD_natCast ((N + 2 - (e.val + 1)) + 1) : F) = brillD_natCast (N + 2 - (e.val + 1)) + 1 := rfl
         rw [this, add_comm, add_sub_cancel]
       rw [h_diff1, one_mul, mul_comm, ← div_eq_mul_inv]
     | isFalse hnot =>
@@ -887,16 +887,16 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
         rw [h_dst]; dsimp only [φ]; rw [ite_eq_then rfl]
       rw [h_ps, h_pd, sub_zero, he_last]
       have hsub : N + 2 - (N + 1) = 1 := nat_sub_eq_of_eq_add (Nat.add_comm 1 (N + 1)).symm
-      have h1_cast : (m88_natCast 1 : F) = 1 := zero_add 1
+      have h1_cast : (brillD_natCast 1 : F) = 1 := zero_add 1
       rw [hsub, h1_cast, div_eq_mul_inv 1 _, one_mul, mul_comm, ← div_eq_mul_inv]
   have h_Iport :
       G_0 * coboundary G φ ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ -
       G_0 * coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩ =
-      ((m88_natCast (N + 2) * G_0) / m88_natCast (N + 1)) * Δφ := by
+      ((brillD_natCast (N + 2) * G_0) / brillD_natCast (N + 1)) * Δφ := by
     rw [h_ret ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ (Nat.zero_lt_succ N), h_edge0,
         mul_neg, sub_eq_add_neg, neg_neg]
-    let n1 : F := m88_natCast (N + 1)
-    let n2 : F := m88_natCast (N + 2)
+    let n1 : F := brillD_natCast (N + 1)
+    let n2 : F := brillD_natCast (N + 2)
     have hn2 : n1 + 1 = n2 := rfl
     change G_0 * (Δφ / n1) + G_0 * Δφ = ((n2 * G_0) / n1) * Δφ
     calc G_0 * (Δφ / n1) + G_0 * Δφ
@@ -913,16 +913,16 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
   have h_Reff :
       Δφ / (G_0 * coboundary G φ ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ -
             G_0 * coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩) =
-      m88_natCast (N + 1) / (m88_natCast (N + 2) * G_0) := by
+      brillD_natCast (N + 1) / (brillD_natCast (N + 2) * G_0) := by
     rw [h_Iport]
-    have hVG_ne : m88_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne hG_ne
-    have h_den_ne : ((m88_natCast (N + 2) * G_0) / m88_natCast (N + 1)) * Δφ ≠ 0 :=
+    have hVG_ne : brillD_natCast (N + 2) * G_0 ≠ 0 := mul_ne_zero hV_ne hG_ne
+    have h_den_ne : ((brillD_natCast (N + 2) * G_0) / brillD_natCast (N + 1)) * Δφ ≠ 0 :=
       mul_ne_zero (ne_of_gt (div_pos (OrderedField.mul_pos hV_pos hG) hN1_pos)) hΔ_ne
     apply eq_of_mul_right_cancel h_den_ne
     rw [div_mul_cancel _ h_den_ne]
     apply Eq.symm
-    let n1 : F := m88_natCast (N + 1)
-    let vg : F := m88_natCast (N + 2) * G_0
+    let n1 : F := brillD_natCast (N + 1)
+    let vg : F := brillD_natCast (N + 2) * G_0
     change (n1 / vg) * ((vg / n1) * Δφ) = Δφ
     calc (n1 / vg) * ((vg / n1) * Δφ)
       _ = ((n1 * inv vg) * (vg * inv n1)) * Δφ := by
@@ -938,31 +938,31 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
       _ = Δφ := by
           rw [mul_inv_cancel hN1_ne, inv_mul_cancel hVG_ne, mul_one, one_mul]
   have h_foster :
-      m88_natCast (N + 2) *
+      brillD_natCast (N + 2) *
         (G_0 * (Δφ / (G_0 * coboundary G φ ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ -
                       G_0 * coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩))) =
-      m88_natCast (N + 2) - 1 := by
+      brillD_natCast (N + 2) - 1 := by
     rw [h_Reff]
     exact foster_cycle_trace_alg N hG
-  have hV_gt1 : (1 : F) < m88_natCast (N + 2) := by
+  have hV_gt1 : (1 : F) < brillD_natCast (N + 2) := by
     apply lt_of_sub_pos
     rw [natCast_succ_sub_one (N + 1)]
     exact hN1_pos
-  have hEG_pos : (0 : F) < m88_natCast (N + 2) * G_0 := OrderedField.mul_pos hV_pos hG
-  have hEG_ne : m88_natCast (N + 2) * G_0 ≠ 0 := ne_of_gt hEG_pos
-  have h_m108_eq :
+  have hEG_pos : (0 : F) < brillD_natCast (N + 2) * G_0 := OrderedField.mul_pos hV_pos hG
+  have hEG_ne : brillD_natCast (N + 2) * G_0 ≠ 0 := ne_of_gt hEG_pos
+  have h_hodgeG_eq :
       Δφ / (G_0 * coboundary G φ ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ -
             G_0 * coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩) =
-      (m88_natCast (N + 2) - 1) / (m88_natCast (N + 2) * G_0) := by
+      (brillD_natCast (N + 2) - 1) / (brillD_natCast (N + 2) * G_0) := by
     apply eq_of_mul_right_cancel hEG_ne
-    rw [div_mul_cancel _ hEG_ne, mul_comm _ (m88_natCast (N + 2) * G_0), mul_assoc]
+    rw [div_mul_cancel _ hEG_ne, mul_comm _ (brillD_natCast (N + 2) * G_0), mul_assoc]
     exact h_foster
-  have h_m108_pos :
+  have h_hodgeG_pos :
       (0 : F) < Δφ / (G_0 * coboundary G φ ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ -
                       G_0 * coboundary G φ ⟨0, Nat.zero_lt_succ (N + 1)⟩) := by
-    rw [h_m108_eq]
+    rw [h_hodgeG_eq]
     exact div_pos (sub_pos_of_lt hV_gt1) hEG_pos
-  exact ⟨h_ret, h_edge0, h_foster, ⟨h_m108_eq, h_m108_pos⟩⟩
+  exact ⟨h_ret, h_edge0, h_foster, ⟨h_hodgeG_eq, h_hodgeG_pos⟩⟩
 
 /-! ### Part 5: Unified Capstone Synthesis — All Four Physical Laws Derived Bottom-Up -/
 
@@ -990,14 +990,14 @@ theorem bottom_up_four_laws_landauer_clausius_carnot_foster_zero_smuggling_synth
     (h_ohm : ∀ e : Fin E, i e = g e * (coboundary G φ e + V_nernst))
     (h_kcl : ∀ v : Fin V, divergence G i v = J_port v)
     -- 3. Multi-cycle rectenna inputs
-    (p : m88_MIMTunnelRectifierParams F) (K : Nat)
+    (p : brillD_MIMTunnelRectifierParams F) (K : Nat)
     (dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op : Nat → F)
     (hg1 : (0 : F) < p.g_1) (hbeta : p.beta_asym ≠ 0) (halpha : (0 : F) < p.alpha_N)
     (hdt : ∀ k : Nat, (0 : F) < dt k) (hTrect : ∀ k : Nat, (0 : F) < T_rect k)
     (h_hot : ∀ k : Nat, T_rect k < T_hot k) (hGload : ∀ k : Nat, (0 : F) < G_load k)
     (hGloss : ∀ k : Nat, (0 : F) ≤ G_loss k)
     (h_store : ∀ k : Nat,
-      E_store (k + 1) - E_store k = dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k))
+      E_store (k + 1) - E_store k = dt k * brillD_mimLoadPower p (T_hot k) (T_rect k) (G_load k))
     (h_bath : ∀ k : Nat, (E_store (k + 1) - E_store k) + dQ_cold k = dQ_hot k)
     (h_entropy : ∀ k : Nat,
       dQ_cold k / T_rect k = dQ_hot k / T_hot k + (G_loss k * sq (V_op k)) / T_rect k)
@@ -1005,22 +1005,22 @@ theorem bottom_up_four_laws_landauer_clausius_carnot_foster_zero_smuggling_synth
     (N : Nat) {G_0 Δφ : F} (hG0 : (0 : F) < G_0) (hΔ : (0 : F) < Δφ)
     (src dst : Fin (N + 2)) (hsd : src ≠ dst) :
     ((2 ^ n * M ≤ M_out) ∧ (n ≤ d_bath) ∧
-      ((m88_natCast n : F) * E_bit - m88_natCast d_bath * E_bit ≤ 0)) ∧
+      ((brillD_natCast n : F) * E_bit - brillD_natCast d_bath * E_bit ≤ 0)) ∧
     ((-(dot (coboundary G φ) i) ≤ 0) ∧
       ((0 : F) ≤ -((-(dot (coboundary G φ) i)) / T0))) ∧
     (E_store K - E_store 0 ≤
-      cumTrajectorySum (fun k => dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) K) ∧
+      cumTrajectorySum (fun k => dQ_hot k * brillD_carnotEfficiency (T_hot k) (T_rect k)) K) ∧
     (let φ_K : Fin (N + 2) → F := fun v =>
        if v = src then Δφ / 2 else if v = dst then -(Δφ / 2) else 0
      let I_K : Fin (N + 2) → F := fun v => finSum (N + 2) (fun u => G_0 * (φ_K v - φ_K u))
      let G_C := cycleCircuitGraph N
      let φ_C : Fin (N + 2) → F := fun v =>
-       if v.val = 0 then 0 else (m88_natCast (N + 2 - v.val) / m88_natCast (N + 1)) * Δφ
+       if v.val = 0 then 0 else (brillD_natCast (N + 2 - v.val) / brillD_natCast (N + 1)) * Δφ
      let i_C : Fin (N + 2) → F := fun e => G_0 * coboundary G_C φ_C e
      let I_C : F := i_C ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ - i_C ⟨0, Nat.zero_lt_succ (N + 1)⟩
-     ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * (G_0 * (Δφ / I_K src)) =
-       m88_natCast (N + 2) - 1 ∧
-     m88_natCast (N + 2) * (G_0 * (Δφ / I_C)) = m88_natCast (N + 2) - 1) := by
+     ((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) * (G_0 * (Δφ / I_K src)) =
+       brillD_natCast (N + 2) - 1 ∧
+     brillD_natCast (N + 2) * (G_0 * (Δφ / I_C)) = brillD_natCast (N + 2) - 1) := by
   have h1 := bottom_up_landauer_szilard_erasure_ledger hn hM hE step h_inj h_reset h_bath_cap
   have h2 := bottom_up_single_bath_clausius_perpetual_motion_nogo G g φ J_port i T0 V_nernst hT0 hg h_eq_bath h_ohm h_kcl
   have h3 := bottom_up_multi_cycle_rectenna_carnot_trajectory p K dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op
@@ -1031,12 +1031,12 @@ theorem bottom_up_four_laws_landauer_clausius_carnot_foster_zero_smuggling_synth
     ⟨h4k.2.2.1, h4c.2.2.1⟩⟩
 
 
-/-- **Bottom-Up Derivation 5 (`bottom_up_m178_convex_mixing_separation_work`)**:
+/-- **Bottom-Up Derivation 5 (`bottom_up_cdi_convex_mixing_separation_work`)**:
     Derives positive minimum desalination / unmixing work from strict convexity of quadratic
     free energy `f(c) = α * c²` (`α > 0`) for two equal-volume compartments `(c1, c2)` mixing
     to `c_mix = (c1 + c2) / 2`:
     `α * c1² + α * c2² - 2 * α * c_mix² = (α / 2) * (c1 - c2)² ≥ 0`. -/
-theorem bottom_up_m178_convex_mixing_separation_work
+theorem bottom_up_cdi_convex_mixing_separation_work
     {F : Type u} [OrderedField F] (α c1 c2 : F) (hα : (0 : F) < α) :
     let w_sep := α * (c1 * c1 + c2 * c2) - α * (((c1 + c2) * (c1 + c2)) / (2 : F))
     w_sep = (α / (2 : F)) * ((c1 - c2) * (c1 - c2)) ∧
@@ -1104,11 +1104,11 @@ theorem bottom_up_m178_convex_mixing_separation_work
     exact le_of_lt (OrderedField.mul_pos hα h_inv2)
   exact mul_nonneg h_a2 (_root_.AxiomaticCircuits.sq_nonneg (c1 - c2))
 
-/-- **Bottom-Up Derivation 6 (`bottom_up_m183_two_bath_fourier_entropy_production`)**:
+/-- **Bottom-Up Derivation 6 (`bottom_up_rsw_two_bath_fourier_entropy_production`)**:
     Derives non-negative radiative/conductive two-reservoir entropy production from Fourier heat
     flux `Q = κ * (T_hot - T_cold)` (`κ ≥ 0`, `T_hot > 0`, `T_cold > 0`) without assuming `dS ≥ 0`:
     `dS = Q / T_cold - Q / T_hot = κ * (T_hot - T_cold)² / (T_hot * T_cold) ≥ 0`. -/
-theorem bottom_up_m183_two_bath_fourier_entropy_production
+theorem bottom_up_rsw_two_bath_fourier_entropy_production
     {F : Type u} [OrderedField F] (κ T_hot T_cold : F)
     (hκ : (0 : F) ≤ κ) (hTc : (0 : F) < T_cold) (hTh : (0 : F) < T_hot) :
     let Q := κ * (T_hot - T_cold)
@@ -1168,11 +1168,11 @@ theorem bottom_up_m183_two_bath_fourier_entropy_production
     (mul_nonneg hκ (_root_.AxiomaticCircuits.sq_nonneg (T_hot - T_cold)))
     (le_of_lt (inv_pos h_prod_pos))
 
-/-- **Bottom-Up Derivation 7 (`bottom_up_m184_parametric_manley_rowe_from_quantum_action`)**:
+/-- **Bottom-Up Derivation 7 (`bottom_up_mre_parametric_manley_rowe_from_quantum_action`)**:
     Derives the three-wave parametric Manley–Rowe photon-flux conservation relation
     `P1 / ω1 = P2 / ω2 = J_mix` directly from energy conservation `P_pump = P1 + P2` and
     three-wave sum-frequency pump action `P_pump = (ω1 + ω2) * J_mix` with `P1 = ω1 * J_mix`. -/
-theorem bottom_up_m184_parametric_manley_rowe_from_quantum_action
+theorem bottom_up_mre_parametric_manley_rowe_from_quantum_action
     {K : Type u} [NonOrderedField K]
     (ω1 ω2 J_mix P_pump P1 P2 : K)
     (hω1 : ω1 ≠ 0) (hω2 : ω2 ≠ 0)
@@ -1211,9 +1211,9 @@ theorem bottom_up_m184_parametric_manley_rowe_from_quantum_action
     2. Single-bath Clausius closed-cycle numerical-drift no-go (`bottom_up_single_bath_clausius_perpetual_motion_nogo`)
     3. Two-bath MIM rectenna stepwise & multi-cycle Carnot (`bottom_up_multi_cycle_rectenna_carnot_trajectory`)
     4. Foster edge-transitive trace on `K_{N+2}` and `C_{N+2}` (`bottom_up_foster_complete_graph_kcl`, `bottom_up_foster_cycle_graph_kcl`)
-    5. M178 convex mixing separation work (`bottom_up_m178_convex_mixing_separation_work`)
-    6. M183 two-bath Fourier entropy production (`bottom_up_m183_two_bath_fourier_entropy_production`)
-    7. M184 parametric Manley–Rowe photon-flux conservation (`bottom_up_m184_parametric_manley_rowe_from_quantum_action`) -/
+    5. M178 convex mixing separation work (`bottom_up_cdi_convex_mixing_separation_work`)
+    6. M183 two-bath Fourier entropy production (`bottom_up_rsw_two_bath_fourier_entropy_production`)
+    7. M184 parametric Manley–Rowe photon-flux conservation (`bottom_up_mre_parametric_manley_rowe_from_quantum_action`) -/
 theorem bottom_up_seven_laws_grand_synthesis
     {F : Type u} [OrderedField F]
     {K_field : Type u} [NonOrderedField K_field]
@@ -1232,14 +1232,14 @@ theorem bottom_up_seven_laws_grand_synthesis
     (h_ohm : ∀ e : Fin E, i e = g e * (coboundary G φ e + V_nernst))
     (h_kcl : ∀ v : Fin V, divergence G i v = J_port v)
     -- 3. Multi-cycle rectenna inputs
-    (p : m88_MIMTunnelRectifierParams F) (K : Nat)
+    (p : brillD_MIMTunnelRectifierParams F) (K : Nat)
     (dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op : Nat → F)
     (hg1 : (0 : F) < p.g_1) (hbeta : p.beta_asym ≠ 0) (halpha : (0 : F) < p.alpha_N)
     (hdt : ∀ k : Nat, (0 : F) < dt k) (hTrect : ∀ k : Nat, (0 : F) < T_rect k)
     (h_hot : ∀ k : Nat, T_rect k < T_hot k) (hGload : ∀ k : Nat, (0 : F) < G_load k)
     (hGloss : ∀ k : Nat, (0 : F) ≤ G_loss k)
     (h_store : ∀ k : Nat,
-      E_store (k + 1) - E_store k = dt k * m88_mimLoadPower p (T_hot k) (T_rect k) (G_load k))
+      E_store (k + 1) - E_store k = dt k * brillD_mimLoadPower p (T_hot k) (T_rect k) (G_load k))
     (h_bath : ∀ k : Nat, (E_store (k + 1) - E_store k) + dQ_cold k = dQ_hot k)
     (h_entropy : ∀ k : Nat,
       dQ_cold k / T_rect k = dQ_hot k / T_hot k + (G_loss k * sq (V_op k)) / T_rect k)
@@ -1257,22 +1257,22 @@ theorem bottom_up_seven_laws_grand_synthesis
     (h_energy_cons : P_pump = P1 + P2)
     (h_pump_action : P_pump = (ω1 + ω2) * J_mix) :
     ((2 ^ n * M ≤ M_out) ∧ (n ≤ d_bath) ∧
-      ((m88_natCast n : F) * E_bit - m88_natCast d_bath * E_bit ≤ 0)) ∧
+      ((brillD_natCast n : F) * E_bit - brillD_natCast d_bath * E_bit ≤ 0)) ∧
     ((-(dot (coboundary G φ) i) ≤ 0) ∧
       ((0 : F) ≤ -((-(dot (coboundary G φ) i)) / T0))) ∧
     (E_store K - E_store 0 ≤
-      cumTrajectorySum (fun k => dQ_hot k * m88_carnotEfficiency (T_hot k) (T_rect k)) K) ∧
+      cumTrajectorySum (fun k => dQ_hot k * brillD_carnotEfficiency (T_hot k) (T_rect k)) K) ∧
     (let φ_K : Fin (N + 2) → F := fun v =>
        if v = src then Δφ / 2 else if v = dst then -(Δφ / 2) else 0
      let I_K : Fin (N + 2) → F := fun v => finSum (N + 2) (fun u => G_0 * (φ_K v - φ_K u))
      let G_C := cycleCircuitGraph N
      let φ_C : Fin (N + 2) → F := fun v =>
-       if v.val = 0 then 0 else (m88_natCast (N + 2 - v.val) / m88_natCast (N + 1)) * Δφ
+       if v.val = 0 then 0 else (brillD_natCast (N + 2 - v.val) / brillD_natCast (N + 1)) * Δφ
      let i_C : Fin (N + 2) → F := fun e => G_0 * coboundary G_C φ_C e
      let I_C : F := i_C ⟨N + 1, Nat.lt_succ_self (N + 1)⟩ - i_C ⟨0, Nat.zero_lt_succ (N + 1)⟩
-     ((m88_natCast (N + 2) * m88_natCast (N + 1)) / 2) * (G_0 * (Δφ / I_K src)) =
-       m88_natCast (N + 2) - 1 ∧
-     m88_natCast (N + 2) * (G_0 * (Δφ / I_C)) = m88_natCast (N + 2) - 1) ∧
+     ((brillD_natCast (N + 2) * brillD_natCast (N + 1)) / 2) * (G_0 * (Δφ / I_K src)) =
+       brillD_natCast (N + 2) - 1 ∧
+     brillD_natCast (N + 2) * (G_0 * (Δφ / I_C)) = brillD_natCast (N + 2) - 1) ∧
     ((0 : F) ≤ α_mix * (c1 * c1 + c2 * c2) - α_mix * (((c1 + c2) * (c1 + c2)) / (2 : F))) ∧
     ((0 : F) ≤ (κ_th * (T_h - T_c)) / T_c - (κ_th * (T_h - T_c)) / T_h) ∧
     (P1 / ω1 = P2 / ω2) := by
@@ -1282,9 +1282,9 @@ theorem bottom_up_seven_laws_grand_synthesis
     p K dt T_hot T_rect G_load E_store dQ_hot dQ_cold G_loss V_op
     hg1 hbeta halpha hdt hTrect h_hot hGload hGloss h_store h_bath h_entropy
     N hG0 hΔ src dst hsd
-  have h5 := bottom_up_m178_convex_mixing_separation_work α_mix c1 c2 hα_mix
-  have h6 := bottom_up_m183_two_bath_fourier_entropy_production κ_th T_h T_c hκ_th hT_c hT_h
-  have h7 := bottom_up_m184_parametric_manley_rowe_from_quantum_action ω1 ω2 J_mix P_pump P1 P2
+  have h5 := bottom_up_cdi_convex_mixing_separation_work α_mix c1 c2 hα_mix
+  have h6 := bottom_up_rsw_two_bath_fourier_entropy_production κ_th T_h T_c hκ_th hT_c hT_h
+  have h7 := bottom_up_mre_parametric_manley_rowe_from_quantum_action ω1 ω2 J_mix P_pump P1 P2
     hω1 hω2 h_sig h_energy_cons h_pump_action
   exact ⟨h4.1, h4.2.1, h4.2.2.1, h4.2.2.2, h5.2, h6.2, h7.2.2.2⟩
 
@@ -1373,7 +1373,7 @@ theorem bud_realOne_le_realTwo : realOne ≤ᵣ bud_realTwo := by
   rw [ratNatCast_succ, ratNatCast_one]
   have h1 : (0 : FieldLeanRat) ≤ 1 + invSucc k :=
     add_nonneg (le_of_lt OrderedField.zero_lt_one) (invSucc_nonneg k)
-  have ht := _root_.AxiomaticCircuits.m178_rat_add_le_add_left h1 1
+  have ht := _root_.AxiomaticCircuits.cdi_rat_add_le_add_left h1 1
   rw [add_zero, ← add_assoc] at ht
   exact ht
 
@@ -1391,7 +1391,7 @@ private theorem bud_realOne_sub_half :
     realSub realOne bud_realHalf ≈ᵣ bud_realHalf := by
   have hsum : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
     have hs := invSucc_add_invSucc_eq 0
-    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
+    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, _root_.AxiomaticCircuits.cdi_rat_inv_one]
     rw [h0, invSucc_eq_inv] at hs
     exact hs
   intro k
@@ -1404,7 +1404,7 @@ private def bud_realOne_sub_half_pos : RealPos (realSub realOne bud_realHalf) :=
   ⟨bud_realHalf_pos.idx, bud_realHalf_pos.start, fun n hn => by
     have hsum : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
       have hs := invSucc_add_invSucc_eq 0
-      have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, _root_.AxiomaticCircuits.m178_rat_inv_one]
+      have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, _root_.AxiomaticCircuits.cdi_rat_inv_one]
       rw [h0, invSucc_eq_inv] at hs
       exact hs
     show invSucc bud_realHalf_pos.idx ≤ 1 + -(inv (ratNatCast 2))
@@ -1428,7 +1428,7 @@ private theorem bud_realTwo_mul_half :
 private theorem bud_realLe_of_pos {x : CauchyReal} (hx : RealPos x) : realZero ≤ᵣ x :=
   fun k => ⟨hx.start, fun n hn => by
     show 0 ≤ x.seq n + invSucc k
-    exact add_nonneg (_root_.AxiomaticCircuits.m178_rat_le_trans (invSucc_nonneg hx.idx) (hx.bound n hn)) (invSucc_nonneg k)⟩
+    exact add_nonneg (_root_.AxiomaticCircuits.cdi_rat_le_trans (invSucc_nonneg hx.idx) (hx.bound n hn)) (invSucc_nonneg k)⟩
 
 
 
@@ -1547,7 +1547,7 @@ theorem bottom_up_gibbs_kl_divergence_nonneg_and_landauer_ln2
               (realMul_invPos_cancel (p i) (hp i)))
               (realMul_one (q i)))))
     have hrhs : realMul (p i) (realSub (ratio i) realOne) ≈ᵣ realSub (q i) (p i) :=
-      realEquiv_trans (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (p i) (ratio i) realOne)
+      realEquiv_trans (_root_.AxiomaticCircuits.cdi_realLeft_distrib_sub (p i) (ratio i) realOne)
         (realSub_congr hpr (realMul_one (p i)))
     exact realLe_congr (realEquiv_refl _) hrhs hmul_le
   have hkl : realZero ≤ᵣ bud_realFinSum M (fun i => realMul (p i) (realNeg (lnRatio i))) := by
@@ -1644,9 +1644,9 @@ theorem bottom_up_ideal_solution_logarithmic_mixing_entropy_pos
     show (1 + -(x.seq n)) ≤ 1 + invSucc k
     have hneg_le : -(x.seq n) ≤ invSucc k := by
       have hN0 : (0 : FieldLeanRat) ≤ x.seq n + invSucc k := hN n hn
-      have ht := _root_.AxiomaticCircuits.m178_rat_add_le_add_left hN0 (-(x.seq n))
+      have ht := _root_.AxiomaticCircuits.cdi_rat_add_le_add_left hN0 (-(x.seq n))
       rwa [add_zero, ← add_assoc, neg_add_cancel, zero_add] at ht
-    exact _root_.AxiomaticCircuits.m178_rat_add_le_add_left hneg_le 1
+    exact _root_.AxiomaticCircuits.cdi_rat_add_le_add_left hneg_le 1
   have hln_x_le0 : realLnPos x hx_pos ≤ᵣ realZero :=
     realLe_trans (realLnPos_le_sub_one x hx_pos)
       (realLe_congr (realEquiv_refl _) (_root_.AxiomaticCircuits.realSub_self realOne)
@@ -1935,7 +1935,7 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
       realLnPos_le_sub_one (ratio i j) (hratio i j)
     have hmul_p := _root_.AxiomaticCircuits.realMul_le_mul_of_nonneg_left (bud_realLe_of_pos (hp j)) hgibbs
     have hrhs : realMul (p j) (realSub (ratio i j) realOne) ≈ᵣ realSub (q i) (p j) :=
-      realEquiv_trans (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (p j) (ratio i j) realOne)
+      realEquiv_trans (_root_.AxiomaticCircuits.cdi_realLeft_distrib_sub (p j) (ratio i j) realOne)
         (realSub_congr (bud_realDiv_mul_cancel (hp j)) (realMul_one (p j)))
     have hle_qp : realMul (p j) (lnRatio i j) ≤ᵣ realSub (q i) (p j) :=
       realLe_congr (realEquiv_refl _) hrhs hmul_p
@@ -1962,7 +1962,7 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
         realSub (bud_realFinSum M (fun j => realMul (T i j) (p j)))
                 (bud_realFinSum M (fun j => realMul (T i j) (q i))) := fun i =>
       realEquiv_trans
-        (bud_realFinSum_congr M _ _ (fun j => _root_.AxiomaticCircuits.m178_realLeft_distrib_sub (T i j) (p j) (q i)))
+        (bud_realFinSum_congr M _ _ (fun j => _root_.AxiomaticCircuits.cdi_realLeft_distrib_sub (T i j) (p j) (q i)))
         (bud_realFinSum_sub M (fun j => realMul (T i j) (q i)) (fun j => realMul (T i j) (p j)))
     have houter := realEquiv_trans
       (bud_realFinSum_congr M _ _ hsplit_in)
@@ -1998,8 +1998,8 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
         realEquiv_trans
           (realMul_congr (realEquiv_refl (T i j))
             (realEquiv_trans (realMul_congr (realEquiv_refl (p j)) (hlnRatio_eq i j))
-              (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (p j) (realLnPos (p j) (hp j)) (realLnPos (q i) (hq i)))))
-          (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub (T i j)
+              (_root_.AxiomaticCircuits.cdi_realLeft_distrib_sub (p j) (realLnPos (p j) (hp j)) (realLnPos (q i) (hq i)))))
+          (_root_.AxiomaticCircuits.cdi_realLeft_distrib_sub (T i j)
             (realMul (p j) (realLnPos (p j) (hp j)))
             (realMul (p j) (realLnPos (q i) (hq i))))))
     have hstep2 := bud_realFinSum_congr M _ _ (fun i =>
@@ -2050,7 +2050,7 @@ theorem bottom_up_doubly_stochastic_gibbs_entropy_nondecrease_and_carnot
     exact realEquiv_trans
       (realMul_congr (realEquiv_refl Q_hot) h1)
       (realEquiv_trans
-        (_root_.AxiomaticCircuits.m178_realLeft_distrib_sub Q_hot realOne (realMul T_cold (realInvPos T_hot hTh_pos)))
+        (_root_.AxiomaticCircuits.cdi_realLeft_distrib_sub Q_hot realOne (realMul T_cold (realInvPos T_hot hTh_pos)))
         (realSub_congr (realMul_one Q_hot)
           (realEquiv_trans (realEquiv_symm (realMul_assoc Q_hot T_cold _))
             (realEquiv_trans (realMul_congr (realMul_comm Q_hot T_cold) (realEquiv_refl _))

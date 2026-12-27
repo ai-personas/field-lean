@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace AxiomaticCircuits
 
-open M187FormalSpecs
+open PcbTileFormalSpecs
 
 universe u
 
@@ -102,21 +102,21 @@ theorem spec_3kw2_800v_ev_consistency_certificate :
    Nat.le_of_ble_eq_true rfl⟩
 
 /-- `Module_187` compiler-backed foundry signoff theorem for `spec_3kw2_800v_ev_to_48v_zvs_llc`:
-    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    Applies `pcb_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
     closure, solder-mask web no-sliver, Excellon annular-ring/aspect-ratio DFM) and
-    `m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem` (`8000 um` reinforced
+    `pcb_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem` (`8000 um` reinforced
     `800 V` EV trench). -/
-theorem spec_3kw2_800v_ev_m187_foundry_signoff
+theorem spec_3kw2_800v_ev_pcb_foundry_signoff
     {F : Type u} [OrderedField F]
     {a b c : Nat}
-    (T1 : m187a_PcbTile F a b)
-    (T2 : m187a_PcbTile F b c)
+    (T1 : pcbTile_PcbTile F a b)
+    (T2 : pcbTile_PcbTile F b c)
     (hH : T1.height = T2.height)
     (hL : T1.layerCount = T2.layerCount)
-    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance ev_3kw2_fab_rules))
-    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance ev_3kw2_fab_rules))
-    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance ev_3kw2_fab_rules))
-    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance ev_3kw2_fab_rules))
+    (hClean1 : pcbTile_tileInternalDrcClean T1 (fabMinClearance ev_3kw2_fab_rules))
+    (hClean2 : pcbTile_tileInternalDrcClean T2 (fabMinClearance ev_3kw2_fab_rules))
+    (hRight1 : pcbTile_hasRightGuardBand T1 (fabMinClearance ev_3kw2_fab_rules))
+    (hLeft2 : pcbTile_hasLeftGuardBand T2 (fabMinClearance ev_3kw2_fab_rules))
     (N : Nat) (q : F) (hq : (0 : F) < q)
     (p : Fin (N + 1) → F)
     (ix iy : Fin (N + 1) → Int)
@@ -125,34 +125,34 @@ theorem spec_3kw2_800v_ev_m187_foundry_signoff
     (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_3kw2_800v_ev_to_48v_zvs_llc).dDrill)
     (c_creep d_base X_pri_max h_rib x_p y_p x_s y_s : F)
     (hc : (0 : F) < c_creep) (hd : (0 : F) < d_base)
-    (hVbus_nn : (0 : F) ≤ m187e_natCast ev_3kw2_power_target.vbus_pfc_v)
+    (hVbus_nn : (0 : F) ≤ pcbZvs_natCast ev_3kw2_power_target.vbus_pfc_v)
     (hW_trench :
-      m187b_minTrenchRule c_creep (m187e_natCast ev_3kw2_power_target.vbus_pfc_v) d_base ≤
-      m187e_natCast ev_3kw2_power_target.hv_creepage_trench_um)
+      pcbCu_minTrenchRule c_creep (pcbZvs_natCast ev_3kw2_power_target.vbus_pfc_v) d_base ≤
+      pcbZvs_natCast ev_3kw2_power_target.hv_creepage_trench_um)
     (hrib : (0 : F) ≤ h_rib)
     (hpri : x_p ≤ X_pri_max)
-    (hsec : X_pri_max + m187e_natCast ev_3kw2_power_target.hv_creepage_trench_um ≤ x_s) :
+    (hsec : X_pri_max + pcbZvs_natCast ev_3kw2_power_target.hv_creepage_trench_um ≤ x_s) :
     let dMin : F := fabMinClearance ev_3kw2_fab_rules
-    let v : m187a_ExcellonViaSpec F := specExcellonViaSpec spec_3kw2_800v_ev_to_48v_zvs_llc
+    let v : pcbTile_ExcellonViaSpec F := specExcellonViaSpec spec_3kw2_800v_ev_to_48v_zvs_llc
     let aMin : F := fabMinAnnularRing ev_3kw2_fab_rules
-    let wTrench : F := m187e_natCast ev_3kw2_power_target.hv_creepage_trench_um
-    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
-    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
-    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
-    ((finSum N (m187i_gerberContourStep px) = 0 ∧
-      finSum N (m187i_gerberContourStep py) = 0) ↔
-     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
-      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
+    let wTrench : F := pcbZvs_natCast ev_3kw2_power_target.hv_creepage_trench_um
+    let px : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (iy k)
+    pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (pcbMask_gerberContourStep px) = 0 ∧
+      finSum N (pcbMask_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (pcbMask_zeroFin N) ∧
+      iy (lastFin N) = iy (pcbMask_zeroFin N))) ∧
     (aMin ≤ (v.dPad - v.dDrill) / 2 ↔ v.dDrill + 2 * aMin ≤ v.dPad) ∧
     (∀ alphaMax : F, v.tPcb / v.dDrill ≤ alphaMax ↔ v.tPcb ≤ alphaMax * v.dDrill) ∧
     (wTrench ≤ x_s - x_p ∧
-     sq wTrench ≤ m187b_euclidDistSq2D x_p y_p x_s y_s) := by
+     sq wTrench ≤ pcbCu_euclidDistSq2D x_p y_p x_s y_s) := by
   intro dMin v aMin wTrench px py
-  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+  have hBase := pcb_spec_ir_drc_gerber_and_via_signoff (F := F)
     spec_3kw2_800v_ev_to_48v_zvs_llc T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
     N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
-  have hCreep := m187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
-    c_creep (m187e_natCast ev_3kw2_power_target.vbus_pfc_v) d_base wTrench
+  have hCreep := pcb_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem (F := F)
+    c_creep (pcbZvs_natCast ev_3kw2_power_target.vbus_pfc_v) d_base wTrench
     X_pri_max h_rib x_p y_p x_s y_s hc hVbus_nn hd hW_trench hrib hpri hsec
   exact ⟨hBase.1, hBase.2.1, hBase.2.2.2.2.1, hBase.2.2.2.2.2,
          ⟨hCreep.1.2.2.1, hCreep.2.1⟩⟩
@@ -200,7 +200,7 @@ theorem spec_3kw2_llc_nonlinear_qoss_zvs_deadtime_sufficient
       rw [heq, sub_self]
       exact le_refl 0
   have h2Qlt : 2 * (C0 * V_bus) < 2 * llcNonlinearQoss C0 C1 V_bus :=
-    _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h2_pos hQgt
+    _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left h2_pos hQgt
   have hLinLt : 2 * (C0 * V_bus) < I_mag * t_dead := by
     cases (le_iff_lt_or_eq (2 * llcNonlinearQoss C0 C1 V_bus) (I_mag * t_dead)).mp hZvs with
     | inl hlt => exact OrderedField.lt_trans h2Qlt hlt
@@ -306,7 +306,7 @@ theorem spec_3kw2_llc_derived_imag_zvs_and_thermal_budget
         inv ((4 : F) * L_m) * (n * V_out * T_sw * t_dead) := by
       rw [← h8_eq]
       cases (le_iff_lt_or_eq _ _).mp hTankZvs with
-      | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hInv_pos hlt)
+      | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left hInv_pos hlt)
       | inr heq => rw [heq]; exact le_refl _
     have hL : inv ((4 : F) * L_m) * (((4 : F) * L_m) * ((2 : F) * llcNonlinearQoss C0 C1 V_bus)) =
         (2 : F) * llcNonlinearQoss C0 C1 V_bus := by

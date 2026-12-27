@@ -98,7 +98,7 @@ For the 4-state vector $x = (q_1, q_2, \phi_1, \phi_2)^\top$ obeying $\dot{x} = 
 \begin{equation}
   \Delta \coloneqq C R^2 + C R R_g \alpha - L \alpha^2 > 0
 \end{equation}
-(\lid{m166\ub{}quartic\ub{}routh\ub{}hurwitz\ub{}stability\ub{}iff\ub{}delta\ub{}pos}, \lid{m166\ub{}primal\ub{}covariance\ub{}sylvester\ub{}minors\ub{}strict\ub{}pos}). Thus passive gyration $R_g > \frac{L\alpha^2 - C R^2}{C R \alpha}$ dynamically stabilizes curl regimes where $R_g = 0$ suffers right-half-plane runaway (\lid{m166\ub{}gyrator\ub{}dynamic\ub{}stabilization\ub{}of\ub{}unstable\ub{}rotational\ub{}rlc}).
+(\lid{gyrClk\ub{}quartic\ub{}routh\ub{}hurwitz\ub{}stability\ub{}iff\ub{}delta\ub{}pos}, \lid{gyrClk\ub{}primal\ub{}covariance\ub{}sylvester\ub{}minors\ub{}strict\ub{}pos}). Thus passive gyration $R_g > \frac{L\alpha^2 - C R^2}{C R \alpha}$ dynamically stabilizes curl regimes where $R_g = 0$ suffers right-half-plane runaway (\lid{gyrClk\ub{}gyrator\ub{}dynamic\ub{}stabilization\ub{}of\ub{}unstable\ub{}rotational\ub{}rlc}).
 
 \begin{theorem}[Reciprocal $LC$ Inertia No-Go vs.\ Sub-Unity Gyrator TUR Breach]
 From the exact Dual Green--Kubo Lyapunov solution $A^\top J + J A + M_s = 0$ and Wick--Isserlis work diffusion $2 D_W$:
@@ -107,12 +107,12 @@ From the exact Dual Green--Kubo Lyapunov solution $A^\top J + J A + M_s = 0$ and
   \begin{equation}
     \mathcal{Q}\big|_{R_g=0} = 2 + \frac{2\alpha^2(C^2 R^4 + 4 C L R^2 + L\Delta_0)}{\Delta_0^2} > 2
   \end{equation}
-  (\lid{m166\ub{}reciprocal\ub{}underdamped\ub{}lc\ub{}inertia\ub{}tur\ub{}no\ub{}go}).
-  \item Across all $R_g$, $\mathcal{Q} > \frac{2 R^2}{R^2 + R_g^2}$ (\lid{m166\ub{}universal\ub{}lorentz\ub{}gyrator\ub{}tur\ub{}lower\ub{}envelope}), and at $(R,C,L,R_g,\alpha) = (1,1,\tfrac{1}{4},3,2)$,
+  (\lid{gyrClk\ub{}reciprocal\ub{}underdamped\ub{}lc\ub{}inertia\ub{}tur\ub{}no\ub{}go}).
+  \item Across all $R_g$, $\mathcal{Q} > \frac{2 R^2}{R^2 + R_g^2}$ (\lid{gyrClk\ub{}universal\ub{}lorentz\ub{}gyrator\ub{}tur\ub{}lower\ub{}envelope}), and at $(R,C,L,R_g,\alpha) = (1,1,\tfrac{1}{4},3,2)$,
   \begin{equation}
     \Delta = 6, \qquad \Sigma_{q_1 q_1} = \frac{C\theta}{6} < C\theta, \qquad \mathcal{Q} = \frac{7}{9} < 1 < 2
   \end{equation}
-  (\lid{m166\ub{}cots\ub{}gyrator\ub{}rlc\ub{}clock\ub{}sub\ub{}unity\ub{}tur\ub{}master\ub{}witness}).
+  (\lid{gyrClk\ub{}cots\ub{}gyrator\ub{}rlc\ub{}clock\ub{}sub\ub{}unity\ub{}tur\ub{}master\ub{}witness}).
 \end{enumerate}
 \end{theorem}
 
@@ -140,7 +140,7 @@ From the exact Dual Green--Kubo Lyapunov solution $A^\top J + J A + M_s = 0$ and
 \end{axis}
 \end{tikzpicture}
 \caption{Measured \texttt{ngspice-39} TUR product (\texttt{B166\_\allowbreak{}04}): the passive Howland-gyrator $RLC$ clock achieves $\mathcal{Q}_{\mathrm{gyr}} = 0.7661 \approx 7/9 < 1 < 2$, whereas the reciprocal $LC$ clock is trapped at $\mathcal{Q}_{\mathrm{rec}} = 9.7753 \approx 88/9 > 2$.}
-\label{fig:m166_main}
+\label{fig:gyrClk_main}
 \end{figure}
 
 
@@ -158,29 +158,29 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m166\ub{}tellegen\ub{}gyrator\ub{}zero\ub{}power\ub{}and\ub{}quadrature\ub{}work\ub{}bilinear} & From raw branch equations alone: 1. The passive 2-port Tellegen gyrator (v\_\allowbreak\{\}g1 = Rg i2, v\_\allowbreak\{\}g2 = -Rg i1) dissipates identically ZERO instantaneous electrical power (v\_\allowbreak\{\}g1 i1 + v\_\allowbreak\{\}g2 i2 =... & \texttt{0 ax.} \\
+1 & \lid{gyrClk\ub{}tellegen\ub{}gyrator\ub{}zero\ub{}power\ub{}and\ub{}quadrature\ub{}work\ub{}bilinear} & From raw branch equations alone: 1. The passive 2-port Tellegen gyrator (v\_\allowbreak\{\}g1 = Rg i2, v\_\allowbreak\{\}g2 = -Rg i1) dissipates identically ZERO instantaneous electrical power (v\_\allowbreak\{\}g1 i1 + v\_\allowbreak\{\}g2 i2 =... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m166\ub{}quartic\ub{}routh\ub{}hurwitz\ub{}stability\ub{}iff\ub{}delta\ub{}pos} & For the 4x4 RLC-gyrator clock drift dynamics (L, R, C \textgreater{} 0 and R + Rg alpha \textgreater{} 0): 1. The third Hurwitz determinant satisfies the exact factored identity H3 = (4 (R\textasciicircum{}2 + Rg\textasciicircum{}2) * Delta) /... & \texttt{0 ax.} \\
+2 & \lid{gyrClk\ub{}quartic\ub{}routh\ub{}hurwitz\ub{}stability\ub{}iff\ub{}delta\ub{}pos} & For the 4x4 RLC-gyrator clock drift dynamics (L, R, C \textgreater{} 0 and R + Rg alpha \textgreater{} 0): 1. The third Hurwitz determinant satisfies the exact factored identity H3 = (4 (R\textasciicircum{}2 + Rg\textasciicircum{}2) * Delta) /... & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m166\ub{}gyrator\ub{}dynamic\ub{}stabilization\ub{}of\ub{}unstable\ub{}rotational\ub{}rlc} & When rotational torque and LC inertia satisfy C R\textasciicircum{}2 \textless{}= L alpha\textasciicircum{}2 (L, R, C, alpha \textgreater{} 0), the reciprocal RLC clock (Rg = 0) fails Hurwitz stability (Delta|\_\allowbreak\{\}\{Rg=0\} \textless{}= 0, H3|\_\allowbreak\{\}\{Rg=0\} \textless{}= 0).... & \texttt{0 ax.} \\
+3 & \lid{gyrClk\ub{}gyrator\ub{}dynamic\ub{}stabilization\ub{}of\ub{}unstable\ub{}rotational\ub{}rlc} & When rotational torque and LC inertia satisfy C R\textasciicircum{}2 \textless{}= L alpha\textasciicircum{}2 (L, R, C, alpha \textgreater{} 0), the reciprocal RLC clock (Rg = 0) fails Hurwitz stability (Delta|\_\allowbreak\{\}\{Rg=0\} \textless{}= 0, H3|\_\allowbreak\{\}\{Rg=0\} \textless{}= 0).... & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m166\ub{}primal\ub{}lyapunov\ub{}residual\ub{}zero\ub{}equal\ub{}bath} & Whenever L != 0, C != 0, and Delta != 0, the explicit 4x4 covariance matrix Sigma = m166\_\allowbreak\{\}primalSigma P theta is symmetric and satisfies the exact 4x4 continuous-time Primal... & \texttt{0 ax.} \\
+4 & \lid{gyrClk\ub{}primal\ub{}lyapunov\ub{}residual\ub{}zero\ub{}equal\ub{}bath} & Whenever L != 0, C != 0, and Delta != 0, the explicit 4x4 covariance matrix Sigma = gyrClk\_\allowbreak\{\}primalSigma P theta is symmetric and satisfies the exact 4x4 continuous-time Primal... & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m166\ub{}primal\ub{}covariance\ub{}sylvester\ub{}minors\ub{}strict\ub{}pos} & Under L, R, C, theta, Delta \textgreater{} 0, all four leading Sylvester principal minors of Sigma = m166\_\allowbreak\{\}primalSigma P theta evaluate to strictly positive closed forms: det\_\allowbreak\{\}1 = C\textasciicircum{}2 R\textasciicircum{}2 theta / Delta \textgreater{}... & \texttt{0 ax.} \\
+5 & \lid{gyrClk\ub{}primal\ub{}covariance\ub{}sylvester\ub{}minors\ub{}strict\ub{}pos} & Under L, R, C, theta, Delta \textgreater{} 0, all four leading Sylvester principal minors of Sigma = gyrClk\_\allowbreak\{\}primalSigma P theta evaluate to strictly positive closed forms: det\_\allowbreak\{\}1 = C\textasciicircum{}2 R\textasciicircum{}2 theta / Delta \textgreater{}... & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m166\ub{}emergent\ub{}first\ub{}law\ub{}work\ub{}heat\ub{}and\ub{}entropy\ub{}pos} & Without postulating energy conservation or the Second Law, the Primal Lyapunov covariance Sigma constructively implies: 1. Steady-state mean quadrature work rate \textless{}W\_\allowbreak\{\}dot\textgreater{} = (2 R alpha\textasciicircum{}2 *... & \texttt{0 ax.} \\
+6 & \lid{gyrClk\ub{}emergent\ub{}first\ub{}law\ub{}work\ub{}heat\ub{}and\ub{}entropy\ub{}pos} & Without postulating energy conservation or the Second Law, the Primal Lyapunov covariance Sigma constructively implies: 1. Steady-state mean quadrature work rate \textless{}W\_\allowbreak\{\}dot\textgreater{} = (2 R alpha\textasciicircum{}2 *... & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m166\ub{}dual\ub{}green\ub{}kubo\ub{}lyapunov\ub{}residual\ub{}zero} & Whenever L != 0, C != 0, and Delta != 0, the explicit 4x4 Dual Green-Kubo matrix J = m166\_\allowbreak\{\}dualJ P is symmetric and satisfies the exact 4x4 Dual Sylvester-Lyapunov equation (A\textasciicircum{}\textbackslash\{\}top * J + J... & \texttt{0 ax.} \\
+7 & \lid{gyrClk\ub{}dual\ub{}green\ub{}kubo\ub{}lyapunov\ub{}residual\ub{}zero} & Whenever L != 0, C != 0, and Delta != 0, the explicit 4x4 Dual Green-Kubo matrix J = gyrClk\_\allowbreak\{\}dualJ P is symmetric and satisfies the exact 4x4 Dual Sylvester-Lyapunov equation (A\textasciicircum{}\textbackslash\{\}top * J + J... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m166\ub{}wick\ub{}isserlis\ub{}work\ub{}diffusion\ub{}and\ub{}tur\ub{}closed\ub{}form} & Evaluating the 4x4 Wick-Isserlis Dual-Lyapunov trace 2 D\_\allowbreak\{\}W = 4 Tr((Sigma Ms Sigma) J) proves: 1. Exact closed-form work diffusion rate: 2 D\_\allowbreak\{\}W = 4 C R\textasciicircum{}2 alpha\textasciicircum{}2 theta\textasciicircum{}2 *... & \texttt{0 ax.} \\
+8 & \lid{gyrClk\ub{}wick\ub{}isserlis\ub{}work\ub{}diffusion\ub{}and\ub{}tur\ub{}closed\ub{}form} & Evaluating the 4x4 Wick-Isserlis Dual-Lyapunov trace 2 D\_\allowbreak\{\}W = 4 Tr((Sigma Ms Sigma) J) proves: 1. Exact closed-form work diffusion rate: 2 D\_\allowbreak\{\}W = 4 C R\textasciicircum{}2 alpha\textasciicircum{}2 theta\textasciicircum{}2 *... & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m166\ub{}universal\ub{}lorentz\ub{}gyrator\ub{}tur\ub{}lower\ub{}envelope} & For EVERY Hurwitz-stable RLC-gyrator clock (L, R, C, alpha, Delta \textgreater{} 0 and 0 \textless{}= Rg), the Thermodynamic Uncertainty Product satisfies the exact sum-of-positives polynomial certificate over... & \texttt{0 ax.} \\
+9 & \lid{gyrClk\ub{}universal\ub{}lorentz\ub{}gyrator\ub{}tur\ub{}lower\ub{}envelope} & For EVERY Hurwitz-stable RLC-gyrator clock (L, R, C, alpha, Delta \textgreater{} 0 and 0 \textless{}= Rg), the Thermodynamic Uncertainty Product satisfies the exact sum-of-positives polynomial certificate over... & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m166\ub{}reciprocal\ub{}underdamped\ub{}lc\ub{}inertia\ub{}tur\ub{}no\ub{}go} & When time-reversal-breaking gyration is absent (Rg = 0), EVERY Hurwitz-stable reciprocal underdamped RLC quadrature clock (L, R, C, alpha \textgreater{} 0 with Delta\_\allowbreak\{\}0 = C R\textasciicircum{}2 - L alpha\textasciicircum{}2 \textgreater{} 0)... & \texttt{0 ax.} \\
+10 & \lid{gyrClk\ub{}reciprocal\ub{}underdamped\ub{}lc\ub{}inertia\ub{}tur\ub{}no\ub{}go} & When time-reversal-breaking gyration is absent (Rg = 0), EVERY Hurwitz-stable reciprocal underdamped RLC quadrature clock (L, R, C, alpha \textgreater{} 0 with Delta\_\allowbreak\{\}0 = C R\textasciicircum{}2 - L alpha\textasciicircum{}2 \textgreater{} 0)... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m166\ub{}two\ub{}bath\ub{}primal\ub{}lyapunov\ub{}and\ub{}chiral\ub{}variance\ub{}partition} & For independent Loop-1 and Loop-2 resistor bath temperatures (theta1, theta2) whenever L != 0, C != 0, Delta != 0, R\textasciicircum{}2 + Rg\textasciicircum{}2 != 0, and 1 + alpha\textasciicircum{}2 != 0: 1. Sigma\_\allowbreak\{\}12 =... & \texttt{0 ax.} \\
+11 & \lid{gyrClk\ub{}two\ub{}bath\ub{}primal\ub{}lyapunov\ub{}and\ub{}chiral\ub{}variance\ub{}partition} & For independent Loop-1 and Loop-2 resistor bath temperatures (theta1, theta2) whenever L != 0, C != 0, Delta != 0, R\textasciicircum{}2 + Rg\textasciicircum{}2 != 0, and 1 + alpha\textasciicircum{}2 != 0: 1. Sigma\_\allowbreak\{\}12 =... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m166\ub{}cots\ub{}gyrator\ub{}rlc\ub{}clock\ub{}sub\ub{}unity\ub{}tur\ub{}master\ub{}witness} & Over ANY OrderedField F and any bath thermal energy theta \textgreater{} 0, the Tier-1 COTS hardware rational witness (R, C, L, Rg, alpha) = (1, 1, 1/4, 3, 2): 1. Fails reciprocal Hurwitz stability... & \texttt{0 ax.} \\
+12 & \lid{gyrClk\ub{}cots\ub{}gyrator\ub{}rlc\ub{}clock\ub{}sub\ub{}unity\ub{}tur\ub{}master\ub{}witness} & Over ANY OrderedField F and any bath thermal energy theta \textgreater{} 0, the Tier-1 COTS hardware rational witness (R, C, L, Rg, alpha) = (1, 1, 1/4, 3, 2): 1. Fails reciprocal Hurwitz stability... & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

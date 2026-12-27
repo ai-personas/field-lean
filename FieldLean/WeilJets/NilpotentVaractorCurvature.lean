@@ -18,12 +18,12 @@ universe u
 Multiplicative cancellation, cubic varactor factorization, square identities,
 decidable-branch laws, and the Integral-Domain vs. Weil 2-Jet Nilpotent Dichotomy
 lifted across:
-- arbitrary commutative rings `(C : m177_CommRingCore R)`,
+- arbitrary commutative rings `(C : smc_CommRingCore R)`,
 - constructive non-ordered fields `[NonOrderedField K]`,
 - the finite Galois field `GF5`,
-- the Weil 2-jet ring `m186d_Jet2 R` (`disc_ringJet2CommRingCore C`),
-- the Weil 2-jet ring `m186d_Jet2 K` (`m186d_jet2CommRingCore K`), and
-- the 125-element finite Weil 2-jet ring `m186d_Jet2 GF5`.
+- the Weil 2-jet ring `cotsJet_Jet2 R` (`disc_ringJet2CommRingCore C`),
+- the Weil 2-jet ring `cotsJet_Jet2 K` (`cotsJet_jet2CommRingCore K`), and
+- the 125-element finite Weil 2-jet ring `cotsJet_Jet2 GF5`.
 
 Assigned `order_free_theorems` coverage (44 / 44):
 - Multiplicative, division, cancellation, cubic-factor & four-term laws (26):
@@ -34,32 +34,32 @@ Assigned `order_free_theorems` coverage (44 / 44):
   `mul_sub`, `mul_zero`, `neg_mul`, `neg_mul_neg`, `one_mul`, `qCubic_diff_factor`,
   `sub_mul`, `zero_mul`.
 - Square & decidable-branch laws (18):
-  `m39_sq_zero`, `m40_ite_zero`, `m44_sq_one`, `m44_sq_zero`, `m45_sq_zero`,
-  `m49_sq_zero`, `m50_sq_zero`, `m51_sq_zero`, `m54_sq_zero`, `m61_sq_zero`,
-  `m62_sq_zero`, `m64_sq_one`, `m64_sq_zero`, `m65_sq_zero`, `m76_sq_one`,
-  `m76_sq_zero`, `m77_sq_one`, `m77_sq_zero`.
+  `nyqFdt_sq_zero`, `kronYd_ite_zero`, `clarke_sq_one`, `clarke_sq_zero`, `adiab_sq_zero`,
+  `deadbt_sq_zero`, `zcsBat_sq_zero`, `harvRc_sq_zero`, `cplInd_sq_zero`, `pisi_sq_zero`,
+  `npath_sq_zero`, `tEff_sq_one`, `tEff_sq_zero`, `guill_sq_zero`, `hawkSq_sq_one`,
+  `hawkSq_sq_zero`, `revLog_sq_one`, `revLog_sq_zero`.
 -/
 
 /-! ### 1. Ring-Core Multiplicative, Sign, Cubic-Varactor, and Decidable-Branch Laws -/
 
 /-- Ring-core squaring `a ↦ a * a`. -/
-def lift02_ring_sq {R : Type u} (C : m177_CommRingCore R) (a : R) : R :=
+def lift02_ring_sq {R : Type u} (C : smc_CommRingCore R) (a : R) : R :=
   C.mul a a
 
 /-- Ring-core cubic varactor charge `qCubic(v) = C0 * v + alpha * v^3`. -/
-def lift02_ring_qCubic {R : Type u} (C : m177_CommRingCore R) (C0 alpha v : R) : R :=
+def lift02_ring_qCubic {R : Type u} (C : smc_CommRingCore R) (C0 alpha v : R) : R :=
   C.add (C.mul C0 v) (C.mul alpha (C.mul v (C.mul v v)))
 
 /-- Ring-core rationalized cubic varactor secant denominator
     `dCubic(v0, v1) = C0 + alpha * (v1^2 + v1 * v0 + v0^2)`. -/
-def lift02_ring_dCubic {R : Type u} (C : m177_CommRingCore R) (C0 alpha v0 v1 : R) : R :=
+def lift02_ring_dCubic {R : Type u} (C : smc_CommRingCore R) (C0 alpha v0 v1 : R) : R :=
   C.add C0 (C.mul alpha (C.add (C.add (lift02_ring_sq C v1) (C.mul v1 v0)) (lift02_ring_sq C v0)))
 
 
 
 
 
-private theorem lift02_four_term_expand {R : Type u} (C : m177_CommRingCore R)
+private theorem lift02_four_term_expand {R : Type u} (C : smc_CommRingCore R)
     (a b c d : R) :
     C.mul (C.add a b) (C.add c d) =
       C.add (C.add (C.mul a c) (C.mul a d)) (C.add (C.mul b c) (C.mul b d)) := by
@@ -68,8 +68,8 @@ private theorem lift02_four_term_expand {R : Type u} (C : m177_CommRingCore R)
 /-- Ring-core multiplicative & sign-flip bundle covering `mul_assoc`, `mul_comm`, `one_mul`,
     `mul_one`, `mul_add`, `mul_zero`, `zero_mul`, `mul_neg`, `neg_mul`, `neg_mul_neg`,
     `mul_sub`, `sub_mul`, `mul_mul_mul_comm` / `mul_mul_mul_comm_ord`, `four_term_expand_ord`,
-    `sq 0 = 0`, and `sq 1 = 1` over any `m177_CommRingCore R`. -/
-theorem lift02_ring_multiplicative_laws {R : Type u} (C : m177_CommRingCore R) :
+    `sq 0 = 0`, and `sq 1 = 1` over any `smc_CommRingCore R`. -/
+theorem lift02_ring_multiplicative_laws {R : Type u} (C : smc_CommRingCore R) :
     (∀ a b c : R, C.mul (C.mul a b) c = C.mul a (C.mul b c)) ∧
     (∀ a b : R, C.mul a b = C.mul b a) ∧
     (∀ a : R, C.mul C.one a = a) ∧
@@ -94,9 +94,9 @@ theorem lift02_ring_multiplicative_laws {R : Type u} (C : m177_CommRingCore R) :
    _root_.AxiomaticCircuits.t08_mul_interchange C, lift02_four_term_expand C,
    AlgebraStd.Ring.mul_zero C C.zero, C.mul_one C.one⟩
 
-/-- Constructive decidable-branch laws lifting `mul_ite_zero` and `m40_ite_zero`
-    to any `m177_CommRingCore R` with explicit `[Decidable p]` (zero `Classical`). -/
-theorem lift02_ring_ite_laws {R : Type u} (C : m177_CommRingCore R)
+/-- Constructive decidable-branch laws lifting `mul_ite_zero` and `kronYd_ite_zero`
+    to any `smc_CommRingCore R` with explicit `[Decidable p]` (zero `Classical`). -/
+theorem lift02_ring_ite_laws {R : Type u} (C : smc_CommRingCore R)
     (p : Prop) [inst : Decidable p] (c x : R) :
     C.mul c (if p then x else C.zero) = (if p then C.mul c x else C.zero) ∧
     (if p then C.zero else C.zero) = C.zero := by
@@ -106,8 +106,8 @@ theorem lift02_ring_ite_laws {R : Type u} (C : m177_CommRingCore R)
 
 /-- Ring-core lift of `qCubic_diff_factor`:
     `qCubic C0 alpha v1 - qCubic C0 alpha v0 = (v1 - v0) * dCubic C0 alpha v0 v1`
-    over any commutative ring `m177_CommRingCore R`. -/
-theorem lift02_ring_qCubic_diff_factor {R : Type u} (C : m177_CommRingCore R)
+    over any commutative ring `smc_CommRingCore R`. -/
+theorem lift02_ring_qCubic_diff_factor {R : Type u} (C : smc_CommRingCore R)
     (C0 alpha v0 v1 : R) :
     C.sub (lift02_ring_qCubic C C0 alpha v1) (lift02_ring_qCubic C C0 alpha v0) =
       C.mul (C.sub v1 v0) (lift02_ring_dCubic C C0 alpha v0 v1) := by
@@ -153,15 +153,15 @@ theorem lift02_ring_qCubic_diff_factor {R : Type u} (C : m177_CommRingCore R)
         (C.left_distrib _ _ _).symm
 
 /-- Unified ring-core certificate covering the 17 wave square identities
-    (`m39_sq_zero`, `m44_sq_one`, `m44_sq_zero`, `m45_sq_zero`, `m49_sq_zero`,
-     `m50_sq_zero`, `m51_sq_zero`, `m54_sq_zero`, `m61_sq_zero`, `m62_sq_zero`,
-     `m64_sq_one`, `m64_sq_zero`, `m65_sq_zero`, `m76_sq_one`, `m76_sq_zero`,
-     `m77_sq_one`, `m77_sq_zero`) over any `m177_CommRingCore R`. -/
-theorem lift02_ring_wave_sq_identities {R : Type u} (C : m177_CommRingCore R) :
+    (`nyqFdt_sq_zero`, `clarke_sq_one`, `clarke_sq_zero`, `adiab_sq_zero`, `deadbt_sq_zero`,
+     `zcsBat_sq_zero`, `harvRc_sq_zero`, `cplInd_sq_zero`, `pisi_sq_zero`, `npath_sq_zero`,
+     `tEff_sq_one`, `tEff_sq_zero`, `guill_sq_zero`, `hawkSq_sq_one`, `hawkSq_sq_zero`,
+     `revLog_sq_one`, `revLog_sq_zero`) over any `smc_CommRingCore R`. -/
+theorem lift02_ring_wave_sq_identities {R : Type u} (C : smc_CommRingCore R) :
     lift02_ring_sq C C.zero = C.zero ∧ lift02_ring_sq C C.one = C.one :=
   ⟨AlgebraStd.Ring.mul_zero C C.zero, C.mul_one C.one⟩
 
-/-! ### 2. Multi-Carrier Instantiations (`NonOrderedField K`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 GF5`) -/
+/-! ### 2. Multi-Carrier Instantiations (`NonOrderedField K`, `GF5`, `cotsJet_Jet2 R`, `cotsJet_Jet2 GF5`) -/
 
 /-- Lifted polynomial, square, decidable-branch, and cubic varactor factorization
     theorems over any constructive `[NonOrderedField K]`. -/
@@ -206,16 +206,16 @@ theorem lift02_gf5_poly_laws :
          ⟨rfl, rfl⟩⟩
 
 /-- Lifted polynomial, square, decidable-branch, and cubic varactor factorization
-    theorems over the Weil 2-jet ring `m186d_Jet2 R` (`disc_ringJet2CommRingCore C`). -/
-theorem lift02_jet2_ring_poly_laws {R : Type u} (C : m177_CommRingCore R) :
+    theorems over the Weil 2-jet ring `cotsJet_Jet2 R` (`disc_ringJet2CommRingCore C`). -/
+theorem lift02_jet2_ring_poly_laws {R : Type u} (C : smc_CommRingCore R) :
     let J := disc_ringJet2CommRingCore C
-    (∀ a b c d : m186d_Jet2 R,
+    (∀ a b c d : cotsJet_Jet2 R,
       J.mul (J.add a b) (J.add c d) =
         J.add (J.add (J.mul a c) (J.mul a d)) (J.add (J.mul b c) (J.mul b d))) ∧
-    (∀ (p : Prop) [Decidable p] (c x : m186d_Jet2 R),
+    (∀ (p : Prop) [Decidable p] (c x : cotsJet_Jet2 R),
       J.mul c (if p then x else J.zero) = (if p then J.mul c x else J.zero) ∧
       (if p then J.zero else J.zero) = J.zero) ∧
-    (∀ C0 alpha v0 v1 : m186d_Jet2 R,
+    (∀ C0 alpha v0 v1 : cotsJet_Jet2 R,
       J.sub (lift02_ring_qCubic J C0 alpha v1) (lift02_ring_qCubic J C0 alpha v0) =
         J.mul (J.sub v1 v0) (lift02_ring_dCubic J C0 alpha v0 v1)) ∧
     (lift02_ring_sq J J.zero = J.zero ∧ lift02_ring_sq J J.one = J.one) := by
@@ -227,17 +227,17 @@ theorem lift02_jet2_ring_poly_laws {R : Type u} (C : m177_CommRingCore R) :
          hM.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
 
 /-- Lifted polynomial, square, and cubic varactor factorization over the
-    125-element finite Weil 2-jet ring `m186d_Jet2 GF5`. -/
+    125-element finite Weil 2-jet ring `cotsJet_Jet2 GF5`. -/
 theorem lift02_jet2_gf5_poly_laws :
     let J := disc_ringJet2CommRingCore univGF5CommRingCore
-    (∀ C0 alpha v0 v1 : m186d_Jet2 GF5,
+    (∀ C0 alpha v0 v1 : cotsJet_Jet2 GF5,
       J.sub (lift02_ring_qCubic J C0 alpha v1) (lift02_ring_qCubic J C0 alpha v0) =
         J.mul (J.sub v1 v0) (lift02_ring_dCubic J C0 alpha v0 v1)) ∧
     (lift02_ring_sq J J.zero = J.zero ∧ lift02_ring_sq J J.one = J.one) := by
   have h := lift02_jet2_ring_poly_laws univGF5CommRingCore
   exact ⟨h.2.2.1, h.2.2.2⟩
 
-/-! ### 3. Division & Cancellation Laws over `[NonOrderedField K]` and `m186d_Jet2 K` -/
+/-! ### 3. Division & Cancellation Laws over `[NonOrderedField K]` and `cotsJet_Jet2 K` -/
 
 /-- Lifted division & cancellation laws covering `div_eq_mul_inv`, `mul_inv_cancel`,
     `inv_mul_cancel`, `mul_div_cancel_left`, `div_mul_cancel`, `mul_div_cancel_right`,
@@ -293,45 +293,45 @@ theorem lift02_gf5_div_cancel_laws :
   have h := lift02_nof_div_cancel_laws (K := GF5)
   exact ⟨h.2.1, h.2.2.2.2.2.2.2.2, h.2.2.2.2.2.2.2.1⟩
 
-/-- Lifted unit division & cancellation laws over `m186d_Jet2 K` (`m186d_divJet2`, `m186d_mulJet2`)
-    for all units `b.val ≠ 0` (automatically covering `m186d_Jet2 GF5`). -/
+/-- Lifted unit division & cancellation laws over `cotsJet_Jet2 K` (`cotsJet_divJet2`, `cotsJet_mulJet2`)
+    for all units `b.val ≠ 0` (automatically covering `cotsJet_Jet2 GF5`). -/
 theorem lift02_jet2_div_cancel_laws {K : Type u} [NonOrderedField K] :
-    (∀ x y : m186d_Jet2 K, m186d_divJet2 x y = m186d_mulJet2 x (m186d_invJet2 y)) ∧
-    (∀ {a : m186d_Jet2 K}, a.val ≠ 0 →
-      m186d_mulJet2 a (m186d_invJet2 a) = m186d_oneJet2 ∧
-      m186d_mulJet2 (m186d_invJet2 a) a = m186d_oneJet2) ∧
-    (∀ {a : m186d_Jet2 K} (b : m186d_Jet2 K), a.val ≠ 0 →
-      m186d_mulJet2 a (m186d_divJet2 b a) = b) ∧
-    (∀ (a : m186d_Jet2 K) {b : m186d_Jet2 K}, b.val ≠ 0 →
-      m186d_mulJet2 (m186d_divJet2 a b) b = a) ∧
-    (∀ (a : m186d_Jet2 K) {b : m186d_Jet2 K}, b.val ≠ 0 →
-      m186d_divJet2 (m186d_mulJet2 a b) b = a) ∧
-    (∀ {a b c : m186d_Jet2 K}, b.val ≠ 0 →
-      (a = m186d_divJet2 c b ↔ m186d_mulJet2 b a = c)) ∧
-    (∀ {a b k : m186d_Jet2 K}, k.val ≠ 0 →
-      m186d_mulJet2 a k = m186d_mulJet2 b k → a = b) ∧
-    (∀ {a b : m186d_Jet2 K}, a.val ≠ 0 → b.val ≠ 0 →
-      (m186d_mulJet2 a b).val ≠ 0) := by
-  let J := m186d_jet2CommRingCore K
-  have hInv := (m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity
+    (∀ x y : cotsJet_Jet2 K, cotsJet_divJet2 x y = cotsJet_mulJet2 x (cotsJet_invJet2 y)) ∧
+    (∀ {a : cotsJet_Jet2 K}, a.val ≠ 0 →
+      cotsJet_mulJet2 a (cotsJet_invJet2 a) = cotsJet_oneJet2 ∧
+      cotsJet_mulJet2 (cotsJet_invJet2 a) a = cotsJet_oneJet2) ∧
+    (∀ {a : cotsJet_Jet2 K} (b : cotsJet_Jet2 K), a.val ≠ 0 →
+      cotsJet_mulJet2 a (cotsJet_divJet2 b a) = b) ∧
+    (∀ (a : cotsJet_Jet2 K) {b : cotsJet_Jet2 K}, b.val ≠ 0 →
+      cotsJet_mulJet2 (cotsJet_divJet2 a b) b = a) ∧
+    (∀ (a : cotsJet_Jet2 K) {b : cotsJet_Jet2 K}, b.val ≠ 0 →
+      cotsJet_divJet2 (cotsJet_mulJet2 a b) b = a) ∧
+    (∀ {a b c : cotsJet_Jet2 K}, b.val ≠ 0 →
+      (a = cotsJet_divJet2 c b ↔ cotsJet_mulJet2 b a = c)) ∧
+    (∀ {a b k : cotsJet_Jet2 K}, k.val ≠ 0 →
+      cotsJet_mulJet2 a k = cotsJet_mulJet2 b k → a = b) ∧
+    (∀ {a b : cotsJet_Jet2 K}, a.val ≠ 0 → b.val ≠ 0 →
+      (cotsJet_mulJet2 a b).val ≠ 0) := by
+  let J := cotsJet_jet2CommRingCore K
+  have hInv := (cots_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity
     (K := K)).2.2.2.1
-  have h_mul_div_left : ∀ {a : m186d_Jet2 K} (b : m186d_Jet2 K), a.val ≠ 0 →
-      m186d_mulJet2 a (m186d_divJet2 b a) = b := by
+  have h_mul_div_left : ∀ {a : cotsJet_Jet2 K} (b : cotsJet_Jet2 K), a.val ≠ 0 →
+      cotsJet_mulJet2 a (cotsJet_divJet2 b a) = b := by
     intro a b ha
-    have h1 : J.mul a (m186d_invJet2 a) = J.one := (hInv a ha).1
-    calc m186d_mulJet2 a (m186d_divJet2 b a)
-      _ = J.mul a (J.mul b (m186d_invJet2 a)) := rfl
-      _ = J.mul a (J.mul (m186d_invJet2 a) b) := by rw [J.mul_comm b]
-      _ = J.mul (J.mul a (m186d_invJet2 a)) b := (J.mul_assoc a (m186d_invJet2 a) b).symm
+    have h1 : J.mul a (cotsJet_invJet2 a) = J.one := (hInv a ha).1
+    calc cotsJet_mulJet2 a (cotsJet_divJet2 b a)
+      _ = J.mul a (J.mul b (cotsJet_invJet2 a)) := rfl
+      _ = J.mul a (J.mul (cotsJet_invJet2 a) b) := by rw [J.mul_comm b]
+      _ = J.mul (J.mul a (cotsJet_invJet2 a)) b := (J.mul_assoc a (cotsJet_invJet2 a) b).symm
       _ = J.mul J.one b := by rw [h1]
       _ = b := J.one_mul b
-  have h_mul_div_right : ∀ (a : m186d_Jet2 K) {b : m186d_Jet2 K}, b.val ≠ 0 →
-      m186d_divJet2 (m186d_mulJet2 a b) b = a := by
+  have h_mul_div_right : ∀ (a : cotsJet_Jet2 K) {b : cotsJet_Jet2 K}, b.val ≠ 0 →
+      cotsJet_divJet2 (cotsJet_mulJet2 a b) b = a := by
     intro a b hb
-    have h1 : J.mul b (m186d_invJet2 b) = J.one := (hInv b hb).1
-    calc m186d_divJet2 (m186d_mulJet2 a b) b
-      _ = J.mul (J.mul a b) (m186d_invJet2 b) := rfl
-      _ = J.mul a (J.mul b (m186d_invJet2 b)) := J.mul_assoc a b (m186d_invJet2 b)
+    have h1 : J.mul b (cotsJet_invJet2 b) = J.one := (hInv b hb).1
+    calc cotsJet_divJet2 (cotsJet_mulJet2 a b) b
+      _ = J.mul (J.mul a b) (cotsJet_invJet2 b) := rfl
+      _ = J.mul a (J.mul b (cotsJet_invJet2 b)) := J.mul_assoc a b (cotsJet_invJet2 b)
       _ = J.mul a J.one := by rw [h1]
       _ = a := J.mul_one a
   refine ⟨fun _ _ => rfl,
@@ -342,7 +342,7 @@ theorem lift02_jet2_div_cancel_laws {K : Type u} [NonOrderedField K] :
           fun {a b c} hb => ?_,
           fun {a b k} hk hab => ?_,
           fun ha hb => NonOrderedField.mul_ne_zero ha hb⟩
-  · change J.mul (m186d_divJet2 a b) b = a
+  · change J.mul (cotsJet_divJet2 a b) b = a
     rw [J.mul_comm]
     exact h_mul_div_left a hb
   · constructor
@@ -351,14 +351,14 @@ theorem lift02_jet2_div_cancel_laws {K : Type u} [NonOrderedField K] :
       exact h_mul_div_left c hb
     · intro h
       calc a
-        _ = m186d_divJet2 (m186d_mulJet2 a b) b := (h_mul_div_right a hb).symm
-        _ = m186d_divJet2 (m186d_mulJet2 b a) b := by
-            have hc : m186d_mulJet2 a b = m186d_mulJet2 b a := J.mul_comm a b
+        _ = cotsJet_divJet2 (cotsJet_mulJet2 a b) b := (h_mul_div_right a hb).symm
+        _ = cotsJet_divJet2 (cotsJet_mulJet2 b a) b := by
+            have hc : cotsJet_mulJet2 a b = cotsJet_mulJet2 b a := J.mul_comm a b
             rw [hc]
-        _ = m186d_divJet2 c b := by rw [h]
+        _ = cotsJet_divJet2 c b := by rw [h]
   · calc a
-      _ = m186d_divJet2 (m186d_mulJet2 a k) k := (h_mul_div_right a hk).symm
-      _ = m186d_divJet2 (m186d_mulJet2 b k) k := by rw [hab]
+      _ = cotsJet_divJet2 (cotsJet_mulJet2 a k) k := (h_mul_div_right a hk).symm
+      _ = cotsJet_divJet2 (cotsJet_mulJet2 b k) k := by rw [hab]
       _ = b := h_mul_div_right b hk
 
 /-! ### 4. Emergent Integral-Domain vs. Weil 2-Jet Nilpotent Dichotomy -/
@@ -366,24 +366,24 @@ theorem lift02_jet2_div_cancel_laws {K : Type u} [NonOrderedField K] :
 /-- **Emergent Integral-Domain vs. Weil 2-Jet Nilpotent Square & Cancellation Dichotomy**:
     1. In any `[NonOrderedField K]` with `[DecidableEq K]` (and specifically `GF5`):
        zero-divisor-free (`a ≠ 0 → b ≠ 0 → a * b ≠ 0`) and reduced (`sq a = 0 ↔ a = 0`).
-    2. In `m186d_Jet2 K`:
+    2. In `cotsJet_Jet2 K`:
        - Units cancel (`k.val ≠ 0 → a * k = b * k → a = b`),
        - Square-zero characterization (`sqJet2 x = zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0`),
        - Every pure curvature jet `⟨0, 0, c⟩` with `c ≠ 0` is a **non-zero square-zero nilpotent**!
-    3. In `m186d_Jet2 GF5`: explicit witness `⟨GF5.z0, GF5.z0, GF5.z1⟩` is non-zero with square zero. -/
+    3. In `cotsJet_Jet2 GF5`: explicit witness `⟨GF5.z0, GF5.z0, GF5.z1⟩` is non-zero with square zero. -/
 theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
     {K : Type u} [NonOrderedField K] [DecidableEq K] :
     (∀ a b : K, a ≠ 0 → b ≠ 0 → a * b ≠ 0) ∧
     (∀ a : K, NonOrderedField.sq a = 0 ↔ a = 0) ∧
     (∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0) ∧
-    (∀ (a b k : m186d_Jet2 K), k.val ≠ 0 → m186d_mulJet2 a k = m186d_mulJet2 b k → a = b) ∧
-    (∀ x : m186d_Jet2 K, m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
+    (∀ (a b k : cotsJet_Jet2 K), k.val ≠ 0 → cotsJet_mulJet2 a k = cotsJet_mulJet2 b k → a = b) ∧
+    (∀ x : cotsJet_Jet2 K, cotsJet_sqJet2 x = cotsJet_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
     (∀ c : K, c ≠ 0 →
-      (⟨0, 0, c⟩ : m186d_Jet2 K) ≠ m186d_zeroJet2 ∧
-      m186d_sqJet2 (⟨0, 0, c⟩ : m186d_Jet2 K) = m186d_zeroJet2) ∧
+      (⟨0, 0, c⟩ : cotsJet_Jet2 K) ≠ cotsJet_zeroJet2 ∧
+      cotsJet_sqJet2 (⟨0, 0, c⟩ : cotsJet_Jet2 K) = cotsJet_zeroJet2) ∧
     (∀ b : Bool,
-      if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2
-      else m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2) := by
+      if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : cotsJet_Jet2 GF5) ≠ cotsJet_zeroJet2
+      else cotsJet_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : cotsJet_Jet2 GF5) = cotsJet_zeroJet2) := by
   let C := univNoFToCommRingCore K
   have hsq_iff : ∀ a : K, NonOrderedField.sq a = 0 ↔ a = 0 := by
     intro a
@@ -395,8 +395,8 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
     · intro h
       rw [h]
       exact NonOrderedField.mul_zero 0
-  have hsq_jet2 : ∀ x : m186d_Jet2 K,
-      m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0 := by
+  have hsq_jet2 : ∀ x : cotsJet_Jet2 K,
+      cotsJet_sqJet2 x = cotsJet_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0 := by
     intro x
     constructor
     · intro h
@@ -413,10 +413,10 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
         dsimp at h0 h1
         subst h0
         subst h1
-        change m186d_Jet2.mk (C.mul C.zero C.zero)
+        change cotsJet_Jet2.mk (C.mul C.zero C.zero)
           (C.add (C.mul C.zero C.zero) (C.mul C.zero C.zero))
           (C.add (C.add (C.mul C.zero d2) (C.mul C.zero C.zero)) (C.mul d2 C.zero)) =
-          m186d_Jet2.mk C.zero C.zero C.zero
+          cotsJet_Jet2.mk C.zero C.zero C.zero
         have hz1 : C.mul C.zero C.zero = C.zero := AlgebraStd.Ring.mul_zero C C.zero
         have hz2 : C.mul C.zero d2 = C.zero := AlgebraStd.Ring.zero_mul C d2
         have hz3 : C.mul d2 C.zero = C.zero := AlgebraStd.Ring.mul_zero C d2
@@ -431,8 +431,8 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
     · exact ⟨(fun h => by cases h), (fun h => by cases h)⟩
   have h_gf5_nil :
       ∀ b : Bool,
-        if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2
-        else m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2 := by
+        if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : cotsJet_Jet2 GF5) ≠ cotsJet_zeroJet2
+        else cotsJet_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : cotsJet_Jet2 GF5) = cotsJet_zeroJet2 := by
     intro b
     cases b
     · exact rfl
@@ -450,28 +450,28 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
 /-- Exact 2-jet sensitivity (`d1 = C0 + 3 * alpha * u1^2`) and curvature (`d2 = 3 * alpha * u1`)
     of the cubic varactor secant charge difference `qCubic(v1) - qCubic(v0)` evaluated at
     `v0 = constJet2 u0` and `v1 = ⟨u1, 1, 0⟩` (`u1 + ε`) over any `[NonOrderedField K]`,
-    simultaneously obeying the exact ring factorization `qCubic_diff_factor` in `m186d_Jet2 K`. -/
+    simultaneously obeying the exact ring factorization `qCubic_diff_factor` in `cotsJet_Jet2 K`. -/
 theorem lift02_jet2_qCubic_diff_sensitivity_curvature {K : Type u} [NonOrderedField K]
     (C0 alpha u0 u1 : K) :
-    let J := m186d_jet2CommRingCore K
-    let v0 : m186d_Jet2 K := m186d_constJet2 u0
-    let v1 : m186d_Jet2 K := ⟨u1, 1, 0⟩
-    let Δq := J.sub (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v1)
-                    (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v0)
+    let J := cotsJet_jet2CommRingCore K
+    let v0 : cotsJet_Jet2 K := cotsJet_constJet2 u0
+    let v1 : cotsJet_Jet2 K := ⟨u1, 1, 0⟩
+    let Δq := J.sub (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v1)
+                    (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v0)
     let three : K := (1 : K) + (1 : K) + (1 : K)
     Δq = J.mul (J.sub v1 v0)
-               (lift02_ring_dCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v0 v1) ∧
+               (lift02_ring_dCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v0 v1) ∧
     Δq.val = (u1 - u0) * (C0 + alpha * ((u1 * u1 + u1 * u0) + u0 * u0)) ∧
     Δq.d1 = C0 + three * alpha * (u1 * u1) ∧
     Δq.d2 = three * alpha * u1 := by
   let C := univNoFToCommRingCore K
-  let J := m186d_jet2CommRingCore K
-  let v0 : m186d_Jet2 K := m186d_constJet2 u0
-  let v1 : m186d_Jet2 K := ⟨u1, 1, 0⟩
+  let J := cotsJet_jet2CommRingCore K
+  let v0 : cotsJet_Jet2 K := cotsJet_constJet2 u0
+  let v1 : cotsJet_Jet2 K := ⟨u1, 1, 0⟩
   have hfac := lift02_ring_qCubic_diff_factor J
-    (m186d_constJet2 C0) (m186d_constJet2 alpha) v0 v1
-  have hval : (J.sub (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v1)
-                     (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v0)).val =
+    (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v0 v1
+  have hval : (J.sub (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v1)
+                     (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v0)).val =
       (u1 - u0) * (C0 + alpha * ((u1 * u1 + u1 * u0) + u0 * u0)) :=
     congrArg FieldLean.Core.UJet2.val hfac
   have h_sub_zero : ∀ x : K, C.sub x C.zero = x := by
@@ -480,8 +480,8 @@ theorem lift02_jet2_qCubic_diff_sensitivity_curvature {K : Type u} [NonOrderedFi
   have h_three_mul : ∀ x : K, C.mul (C.add (C.add C.one C.one) C.one) x = C.add (C.add x x) x := by
     intro x
     rw [C.right_distrib, C.right_distrib, C.one_mul]
-  have hd1 : (J.sub (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v1)
-                    (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v0)).d1 =
+  have hd1 : (J.sub (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v1)
+                    (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v0)).d1 =
       C0 + ((1 : K) + (1 : K) + (1 : K)) * alpha * (u1 * u1) := by
     change C.sub
       (C.add (C.add (C.mul C0 C.one) (C.mul C.zero u1))
@@ -498,8 +498,8 @@ theorem lift02_jet2_qCubic_diff_sensitivity_curvature {K : Type u} [NonOrderedFi
         C.left_distrib alpha (C.mul u1 u1) (C.mul u1 u1),
         C.mul_assoc (C.add (C.add C.one C.one) C.one) alpha (C.mul u1 u1),
         h_three_mul (C.mul alpha (C.mul u1 u1))]
-  have hd2 : (J.sub (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v1)
-                    (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) v0)).d2 =
+  have hd2 : (J.sub (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v1)
+                    (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) v0)).d2 =
       ((1 : K) + (1 : K) + (1 : K)) * alpha * u1 := by
     change C.sub
       (C.add (C.add (C.add (C.mul C0 C.zero) (C.mul C.zero C.one)) (C.mul C.zero u1))
@@ -529,21 +529,21 @@ theorem lift02_jet2_qCubic_diff_sensitivity_curvature {K : Type u} [NonOrderedFi
 /-- **Slice 2 Synthesis (`lift02_slice2_multi_carrier_synthesis`)**:
     Unites polynomial/square/ite laws, unit division & cancellation, the
     Integral-Domain vs. Weil 2-Jet Nilpotent Dichotomy, and cubic varactor 2-jet
-    sensitivity across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 K`,
-    and `m186d_Jet2 GF5`. -/
+    sensitivity across `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`, `cotsJet_Jet2 K`,
+    and `cotsJet_Jet2 GF5`. -/
 theorem lift02_slice2_multi_carrier_synthesis
     {K : Type u} [NonOrderedField K] [DecidableEq K]
     (C0 alpha u0 u1 : K) :
     (NonOrderedField.sq (0 : K) = 0 ∧ NonOrderedField.sq (1 : K) = 1) ∧
     (∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0) ∧
-    (∀ x : m186d_Jet2 K, m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
+    (∀ x : cotsJet_Jet2 K, cotsJet_sqJet2 x = cotsJet_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
     (∀ b : Bool,
-      if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) ≠ m186d_zeroJet2
-      else m186d_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : m186d_Jet2 GF5) = m186d_zeroJet2) ∧
-    (let J := m186d_jet2CommRingCore K
+      if b then (⟨GF5.z0, GF5.z0, GF5.z1⟩ : cotsJet_Jet2 GF5) ≠ cotsJet_zeroJet2
+      else cotsJet_sqJet2 (⟨GF5.z0, GF5.z0, GF5.z1⟩ : cotsJet_Jet2 GF5) = cotsJet_zeroJet2) ∧
+    (let J := cotsJet_jet2CommRingCore K
      let Δq := J.sub
-       (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) ⟨u1, 1, 0⟩)
-       (lift02_ring_qCubic J (m186d_constJet2 C0) (m186d_constJet2 alpha) (m186d_constJet2 u0))
+       (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) ⟨u1, 1, 0⟩)
+       (lift02_ring_qCubic J (cotsJet_constJet2 C0) (cotsJet_constJet2 alpha) (cotsJet_constJet2 u0))
      Δq.d1 = C0 + ((1 : K) + (1 : K) + (1 : K)) * alpha * (u1 * u1) ∧
      Δq.d2 = ((1 : K) + (1 : K) + (1 : K)) * alpha * u1) := by
   have hP := lift02_nof_poly_laws (K := K)

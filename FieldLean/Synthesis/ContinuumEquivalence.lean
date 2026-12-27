@@ -23,7 +23,7 @@ CANONICAL CARRIER EQUIVALENCE & TYPECLASS COHERENCE
 ================================================================================
 Addresses typeclass carrier fragmentation across independent `[OrderedField F₁]`,
 `[OrderedField F₂]`, `[NonOrderedField K]`, `UniversalMath.TropNat`, and
-`Module_186`'s `m186e_Tropical F` realizations with strictly zero axioms
+`Module_186`'s `cotsCost_Tropical F` realizations with strictly zero axioms
 (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
 
 Contents:
@@ -31,12 +31,12 @@ Contents:
      order-preservation, injectivity, preservation of `-`, `-`, `inv`, `/`,
      characteristic-zero `univNatCast` strict monotonicity, and unique fixing
      of every rational fraction `(natCast p - natCast q) / natCast d` (`0 < d`).
-  2. Functorial lifting of `OrderedFieldHom F₁ F₂` to `m177_RingHom`,
+  2. Functorial lifting of `OrderedFieldHom F₁ F₂` to `smc_RingHom`,
      `NonOrderedFieldHom (ComplexExt F₁) (ComplexExt F₂)`, preservation of
      `conj`, `normSq`, `ofReal`, `I`, `finSum`, `dot`, `coboundary`,
      `divergence`, and Tellegen inner products on any `CircuitGraph V E`.
   3. Tropical carrier bridge coherence between `UniversalMath.TropNat` and
-     `Module_186`'s `m186e_Tropical F`: exact preservation of `tropAdd` (`min`)
+     `Module_186`'s `cotsCost_Tropical F`: exact preservation of `tropAdd` (`min`)
      and `tropMul` (`+`), injectivity on `TropNat`, and naturality under
      `OrderedFieldHom`.
 -/
@@ -217,12 +217,12 @@ theorem orderedFieldHom_unique_on_rat {F₁ F₂ : Type u} [OrderedField F₁] [
                 univNatCast (univOrderedCommRingCore F₁) d) :=
   (orderedFieldHom_map_rat f p q d hd).trans (orderedFieldHom_map_rat g p q d hd).symm
 
-/-! ### 2. Functorial Lifting to `m177_RingHom`, `ComplexExt`, and `CircuitGraph` Tellegen Structure -/
+/-! ### 2. Functorial Lifting to `smc_RingHom`, `ComplexExt`, and `CircuitGraph` Tellegen Structure -/
 
-/-- Functorial lift of `OrderedFieldHom F₁ F₂` to `m177_RingHom` over `univOrderedCommRingCore`. -/
+/-- Functorial lift of `OrderedFieldHom F₁ F₂` to `smc_RingHom` over `univOrderedCommRingCore`. -/
 def orderedFieldHom_toRingHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
     (f : OrderedFieldHom F₁ F₂) :
-    m177_RingHom (univOrderedCommRingCore F₁) (univOrderedCommRingCore F₂) where
+    smc_RingHom (univOrderedCommRingCore F₁) (univOrderedCommRingCore F₂) where
   toFun := f.toFun
   map_zero := f.map_zero
   map_one := f.map_one
@@ -345,23 +345,23 @@ theorem orderedFieldHom_preserves_tellegen_inner {F₁ F₂ : Type u} [OrderedFi
     intro v
     exact congrArg (fun x => f.toFun (phi v) * x) (orderedFieldHom_map_divergence f G i v)
 
-/-! ### 3. Tropical Carrier Bridge Coherence (`TropNat` ↔ `m186e_Tropical F`) -/
+/-! ### 3. Tropical Carrier Bridge Coherence (`TropNat` ↔ `cotsCost_Tropical F`) -/
 
 /-- Functorial action of `OrderedFieldHom F₁ F₂` on `Module_186`'s tropical carrier. -/
 def orderedFieldHom_tropMap {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
     (f : OrderedFieldHom F₁ F₂) :
-    m186e_Tropical F₁ → m186e_Tropical F₂
+    cotsCost_Tropical F₁ → cotsCost_Tropical F₂
   | .inf => .InfCost
   | .fin c => .FinCost (f.toFun c)
 
-/-- Naturality of `b09_tropNatToM186` under any `OrderedFieldHom F₁ F₂`. -/
+/-- Naturality of `b09_tropNatToCots` under any `OrderedFieldHom F₁ F₂`. -/
 theorem orderedFieldHom_trop_coherence {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
     (f : OrderedFieldHom F₁ F₂) (x : TropNat) :
-    orderedFieldHom_tropMap f (b09_tropNatToM186 (F := F₁) x) =
-      b09_tropNatToM186 (F := F₂) x := by
+    orderedFieldHom_tropMap f (b09_tropNatToCots (F := F₁) x) =
+      b09_tropNatToCots (F := F₂) x := by
   cases x with
   | inf => rfl
-  | fin n => exact congrArg m186e_Tropical.FinCost (orderedFieldHom_map_natCast f n)
+  | fin n => exact congrArg cotsCost_Tropical.FinCost (orderedFieldHom_map_natCast f n)
 
 
 /-- Helper: `univNatCast` commutes with `uNatMin` and `min` on any `OrderedField`. -/
@@ -408,29 +408,29 @@ private theorem orderedField_natCast_uNatMin {F : Type u} [OrderedField F]
     rw [if_neg hab, if_neg hnot_le]
 
 /-- Full tropical semiring homomorphism coherence between `UniversalMath.TropNat` and
-    `Module_186`'s `m186e_Tropical F`: preserves both tropical addition (`tropAdd` → `m186e_tropMin`)
-    and tropical multiplication (`tropMul` → `m186e_tropAdd`) over any `[OrderedField F]`. -/
-theorem b09_tropNatToM186_semiring_coherence {F : Type u} [OrderedField F]
+    `Module_186`'s `cotsCost_Tropical F`: preserves both tropical addition (`tropAdd` → `cotsCost_tropMin`)
+    and tropical multiplication (`tropMul` → `cotsCost_tropAdd`) over any `[OrderedField F]`. -/
+theorem b09_tropNatToCots_semiring_coherence {F : Type u} [OrderedField F]
     [DecidableRel (LE.le : F → F → Prop)] (x y : TropNat) :
-    (b09_tropNatToM186 (F := F) .inf = .InfCost) ∧
-    (b09_tropNatToM186 (F := F) (.fin 0) = .FinCost (0 : F)) ∧
-    (b09_tropNatToM186 (F := F) (tropAdd x y) =
-      m186e_tropMin (b09_tropNatToM186 (F := F) x) (b09_tropNatToM186 (F := F) y)) ∧
-    (b09_tropNatToM186 (F := F) (tropMul x y) =
-      m186e_tropAdd (b09_tropNatToM186 (F := F) x) (b09_tropNatToM186 (F := F) y)) := by
-  refine ⟨rfl, rfl, ?_, (b09_tropnat_to_m186_tropical_add_hom_and_retract (F := F) x y).2.2⟩
+    (b09_tropNatToCots (F := F) .inf = .InfCost) ∧
+    (b09_tropNatToCots (F := F) (.fin 0) = .FinCost (0 : F)) ∧
+    (b09_tropNatToCots (F := F) (tropAdd x y) =
+      cotsCost_tropMin (b09_tropNatToCots (F := F) x) (b09_tropNatToCots (F := F) y)) ∧
+    (b09_tropNatToCots (F := F) (tropMul x y) =
+      cotsCost_tropAdd (b09_tropNatToCots (F := F) x) (b09_tropNatToCots (F := F) y)) := by
+  refine ⟨rfl, rfl, ?_, (b09_tropnat_to_cots_tropical_add_hom_and_retract (F := F) x y).2.2⟩
   cases x with
   | inf => cases y <;> rfl
   | fin a =>
     cases y with
     | inf => rfl
     | fin b =>
-      exact congrArg m186e_Tropical.FinCost (orderedField_natCast_uNatMin (F := F) a b)
+      exact congrArg cotsCost_Tropical.FinCost (orderedField_natCast_uNatMin (F := F) a b)
 
-/-- `b09_tropNatToM186` is globally injective across all finite and infinite elements of `TropNat`
+/-- `b09_tropNatToCots` is globally injective across all finite and infinite elements of `TropNat`
     via characteristic-zero strict monotonicity of `univNatCast`. -/
-theorem b09_tropNatToM186_injective {F : Type u} [OrderedField F] {x y : TropNat}
-    (h : b09_tropNatToM186 (F := F) x = b09_tropNatToM186 (F := F) y) :
+theorem b09_tropNatToCots_injective {F : Type u} [OrderedField F] {x y : TropNat}
+    (h : b09_tropNatToCots (F := F) x = b09_tropNatToCots (F := F) y) :
     x = y := by
   cases x with
   | inf =>
@@ -445,31 +445,31 @@ theorem b09_tropNatToM186_injective {F : Type u} [OrderedField F] {x y : TropNat
           univNatCast (univOrderedCommRingCore F) b := FieldLean.Core.UTrop.fin.inj h
       exact congrArg TropNat.fin (orderedField_natCast_injective (F := F) hab)
 
-/-- `orderedFieldHom_tropMap` preserves `m186e_tropAdd` (tropical multiplication / sequential cost). -/
-theorem orderedFieldHom_preserves_m186e_tropAdd {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
-    (f : OrderedFieldHom F₁ F₂) (x y : m186e_Tropical F₁) :
-    orderedFieldHom_tropMap f (m186e_tropAdd x y) =
-      m186e_tropAdd (orderedFieldHom_tropMap f x) (orderedFieldHom_tropMap f y) := by
+/-- `orderedFieldHom_tropMap` preserves `cotsCost_tropAdd` (tropical multiplication / sequential cost). -/
+theorem orderedFieldHom_preserves_cotsCost_tropAdd {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : OrderedFieldHom F₁ F₂) (x y : cotsCost_Tropical F₁) :
+    orderedFieldHom_tropMap f (cotsCost_tropAdd x y) =
+      cotsCost_tropAdd (orderedFieldHom_tropMap f x) (orderedFieldHom_tropMap f y) := by
   cases x with
   | inf => cases y <;> rfl
   | fin a =>
     cases y with
     | inf => rfl
-    | fin b => exact congrArg m186e_Tropical.FinCost (f.map_add a b)
+    | fin b => exact congrArg cotsCost_Tropical.FinCost (f.map_add a b)
 
-/-- `orderedFieldHom_tropMap` preserves `m186e_tropMin` (tropical addition / minimum-cost selection). -/
-theorem orderedFieldHom_preserves_m186e_tropMin {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+/-- `orderedFieldHom_tropMap` preserves `cotsCost_tropMin` (tropical addition / minimum-cost selection). -/
+theorem orderedFieldHom_preserves_cotsCost_tropMin {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
     [DecidableRel (LE.le : F₁ → F₁ → Prop)] [DecidableRel (LE.le : F₂ → F₂ → Prop)]
-    (f : OrderedFieldHom F₁ F₂) (x y : m186e_Tropical F₁) :
-    orderedFieldHom_tropMap f (m186e_tropMin x y) =
-      m186e_tropMin (orderedFieldHom_tropMap f x) (orderedFieldHom_tropMap f y) := by
+    (f : OrderedFieldHom F₁ F₂) (x y : cotsCost_Tropical F₁) :
+    orderedFieldHom_tropMap f (cotsCost_tropMin x y) =
+      cotsCost_tropMin (orderedFieldHom_tropMap f x) (orderedFieldHom_tropMap f y) := by
   cases x with
   | inf => cases y <;> rfl
   | fin a =>
     cases y with
     | inf => rfl
     | fin b =>
-      apply congrArg m186e_Tropical.FinCost
+      apply congrArg cotsCost_Tropical.FinCost
       change f.toFun (if a ≤ b then a else b) = if f.toFun a ≤ f.toFun b then f.toFun a else f.toFun b
       by_cases hab : a ≤ b
       · rw [if_pos hab, if_pos (orderedFieldHom_map_le f hab)]
@@ -495,22 +495,22 @@ theorem orderedFieldHom_preserves_m186e_tropMin {F₁ F₂ : Type u} [OrderedFie
 
 /-! ### 4. Ground-Model `FieldLeanRat` & `OrderedFieldHom` Invariance of `M186` COTS-Stock Synthesis -/
 
-/-- Concrete `FieldLeanRat` ground-model witness of `disc_m186_compileStockFunctor FieldLeanRat`
+/-- Concrete `FieldLeanRat` ground-model witness of `disc_cots_compileStockFunctor FieldLeanRat`
     at `R0 = 3`, `gain = 1/2`, `bomBudget = 1`: verifies zero-reflection (`s11 = 0`, `s22 = 0`),
     forward gain `s21 = 1/2`, Zobel–Boucherot constant-resistance duality
     `zBridge * zShunt = R0 * R0`, and functorial identity preservation. -/
-theorem fieldLeanRat_m186_compileStockFunctor_ground :
+theorem fieldLeanRat_cots_compileStockFunctor_ground :
     let R0 : FieldLeanRat := (3 : FieldLeanRat)
     let g_half : FieldLeanRat := (1 : FieldLeanRat) / (2 : FieldLeanRat)
-    let spec : m186j_SpecHom FieldLeanRat := ⟨g_half, (1 : FieldLeanRat)⟩
-    let net := disc_m186_compileStockMap R0 spec
+    let spec : cotsComp_SpecHom FieldLeanRat := ⟨g_half, (1 : FieldLeanRat)⟩
+    let net := disc_cots_compileStockMap R0 spec
     net.sMat.s11 = 0 ∧
     net.sMat.s22 = 0 ∧
     net.sMat.s21 = g_half ∧
     net.zBridge * net.zShunt = R0 * R0 ∧
-    (disc_m186_StockNetECat FieldLeanRat).equiv
-      ((disc_m186_compileStockFunctor FieldLeanRat).map ((disc_m186_SpecECat FieldLeanRat).id R0))
-      ((disc_m186_StockNetECat FieldLeanRat).id ((disc_m186_compileStockFunctor FieldLeanRat).obj R0)) := by
+    (disc_cots_StockNetECat FieldLeanRat).equiv
+      ((disc_cots_compileStockFunctor FieldLeanRat).map ((disc_cots_SpecECat FieldLeanRat).id R0))
+      ((disc_cots_StockNetECat FieldLeanRat).id ((disc_cots_compileStockFunctor FieldLeanRat).obj R0)) := by
   have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
   have h12 : (1 : FieldLeanRat) < 2 := by
     have h := OrderedField.add_lt_add_left h01 (1 : FieldLeanRat)
@@ -532,20 +532,20 @@ theorem fieldLeanRat_m186_compileStockFunctor_ground :
     rw [div_mul_cancel 1 h2_ne, one_mul] at h2
     exact OrderedField.lt_irrefl (1 : FieldLeanRat)
       (Eq.subst (motive := fun t => (1 : FieldLeanRat) < t) h2.symm h12)
-  have hlift := @disc_nof_m186_oneshot_stock_compiler_efunctor_and_zobel_duality FieldLeanRat inferInstance
+  have hlift := @disc_nof_cots_oneshot_stock_compiler_efunctor_and_zobel_duality FieldLeanRat inferInstance
   exact ⟨rfl, rfl, rfl,
     hlift.2.2.1 (3 : FieldLeanRat) ⟨(1 : FieldLeanRat) / 2, 1⟩ h3_ne hhalf_ne hhalf_ne1,
     hlift.1 (3 : FieldLeanRat)⟩
 
-/-- Concrete `FieldLeanRat` witness of `m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis`
+/-- Concrete `FieldLeanRat` witness of `cots_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis`
     for `[1, 2]` (`3/2`) and `[2, 1, 2]` (`8/3`) at unit stock resistance `R_stock = 1`,
     plus the `[1, 1, 1, 1, 1]` (`8/5`) Fibonacci certificate. -/
 theorem fieldLeanRat_cauer_three_halves_synthesis :
-    m186b_cauerEval (1 : FieldLeanRat) [1, 2] = (m186b_natCast 3 : FieldLeanRat) / m186b_natCast 2 ∧
-    m186b_cauerUnitCount [1, 2] = 3 ∧
-    m186b_cauerEval (1 : FieldLeanRat) [2, 1, 2] = (m186b_natCast 8 : FieldLeanRat) / m186b_natCast 3 ∧
-    m186b_cauerUnitCount [2, 1, 2] = 5 ∧
-    m186b_cauerEval (1 : FieldLeanRat) [1, 1, 1, 1, 1] = (m186b_natCast 8 : FieldLeanRat) / m186b_natCast 5 := by
+    cotsCauer_cauerEval (1 : FieldLeanRat) [1, 2] = (cotsCauer_natCast 3 : FieldLeanRat) / cotsCauer_natCast 2 ∧
+    cotsCauer_cauerUnitCount [1, 2] = 3 ∧
+    cotsCauer_cauerEval (1 : FieldLeanRat) [2, 1, 2] = (cotsCauer_natCast 8 : FieldLeanRat) / cotsCauer_natCast 3 ∧
+    cotsCauer_cauerUnitCount [2, 1, 2] = 5 ∧
+    cotsCauer_cauerEval (1 : FieldLeanRat) [1, 1, 1, 1, 1] = (cotsCauer_natCast 8 : FieldLeanRat) / cotsCauer_natCast 5 := by
   have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
   have h_euclid : (3 : FieldLeanRat) = 1 * 2 + 1 := by
     change (1 + 1 + 1 : FieldLeanRat) = 1 * (1 + 1) + 1
@@ -554,25 +554,25 @@ theorem fieldLeanRat_cauer_three_halves_synthesis :
     have h := OrderedField.add_lt_add_left h01 (1 : FieldLeanRat)
     rw [add_zero] at h
     exact OrderedField.lt_trans h01 h
-  have hcau := m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis
+  have hcau := cots_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis
     (F := FieldLeanRat) (1 : FieldLeanRat) 3 2 1 1 h01 h02 h01 (le_of_lt h01) h_euclid
-  have h_all1 : m186b_allPos [1, 2] := And.intro (Nat.le_refl 1) (Nat.le_succ 1)
-  have h_all2 : m186b_allPos [2, 1, 2] := And.intro (Nat.le_succ 1) (And.intro (Nat.le_refl 1) (Nat.le_succ 1))
+  have h_all1 : cotsCauer_allPos [1, 2] := And.intro (Nat.le_refl 1) (Nat.le_succ 1)
+  have h_all2 : cotsCauer_allPos [2, 1, 2] := And.intro (Nat.le_succ 1) (And.intro (Nat.le_refl 1) (Nat.le_succ 1))
   have he1 := (hcau.2.2.2.1 [1, 2] h_all1).2
   have he2 := (hcau.2.2.2.1 [2, 1, 2] h_all2).2
   have he3 := hcau.2.2.2.2.1
   rw [mul_one] at he1 he2 he3
   exact ⟨he1, rfl, he2, rfl, he3⟩
 
-/-- Concrete `FieldLeanRat` witness of `m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity`
+/-- Concrete `FieldLeanRat` witness of `cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity`
     for `1/2` and `2/3` yielding mediant `3/5` strictly between `1/2` and `2/3` with unimodular determinants. -/
 theorem fieldLeanRat_stern_brocot_mediant_witness :
     let a : FieldLeanRat := 1
     let b : FieldLeanRat := 2
     let c : FieldLeanRat := 2
     let d : FieldLeanRat := 3
-    a / b < m186b_sternBrocotMediant a b c d ∧
-    m186b_sternBrocotMediant a b c d < c / d ∧
+    a / b < cotsCauer_sternBrocotMediant a b c d ∧
+    cotsCauer_sternBrocotMediant a b c d < c / d ∧
     c * (a + c) - a * (b + d) = c * b - a * d ∧
     (b + d) * c - (a + c) * d = c * b - a * d := by
   have h01 : (0 : FieldLeanRat) < 1 := OrderedField.zero_lt_one
@@ -590,27 +590,27 @@ theorem fieldLeanRat_stern_brocot_mediant_witness :
     have h := OrderedField.add_lt_add_left h01 (3 : FieldLeanRat)
     rw [add_zero] at h
     exact h
-  have h := m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity
+  have h := cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity
     (F := FieldLeanRat) (1 : FieldLeanRat) 2 2 3 h02 h03 hdet_lt
   exact ⟨h.2.1.1, h.2.1.2, h.2.2.1.1, h.2.2.1.2⟩
 
-/-- Every `OrderedFieldHom F₁ F₂` strictly preserves `m186b_sternBrocotMediant` whenever `b + d ≠ 0`. -/
+/-- Every `OrderedFieldHom F₁ F₂` strictly preserves `cotsCauer_sternBrocotMediant` whenever `b + d ≠ 0`. -/
 theorem orderedFieldHom_sternBrocotMediant_eq
     {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
     (f : OrderedFieldHom F₁ F₂) (a b c d : F₁) (hbd : b + d ≠ 0) :
-    f.toFun (m186b_sternBrocotMediant a b c d) =
-      m186b_sternBrocotMediant (f.toFun a) (f.toFun b) (f.toFun c) (f.toFun d) := by
-  unfold m186b_sternBrocotMediant
+    f.toFun (cotsCauer_sternBrocotMediant a b c d) =
+      cotsCauer_sternBrocotMediant (f.toFun a) (f.toFun b) (f.toFun c) (f.toFun d) := by
+  unfold cotsCauer_sternBrocotMediant
   rw [orderedFieldHom_map_div f (a + c) hbd, f.map_add, f.map_add]
 
-/-- Every `OrderedFieldHom F₁ F₂` commutes with `disc_m186_compileStockMap`
+/-- Every `OrderedFieldHom F₁ F₂` commutes with `disc_cots_compileStockMap`
     for any non-degenerate specification (`R0 ≠ 0`, `s.gain ≠ 0`, `s.gain ≠ 1`). -/
-theorem orderedFieldHom_m186_compileStockMap_eq
+theorem orderedFieldHom_cots_compileStockMap_eq
     {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
-    (f : OrderedFieldHom F₁ F₂) (R0 : F₁) (s : m186j_SpecHom F₁)
+    (f : OrderedFieldHom F₁ F₂) (R0 : F₁) (s : cotsComp_SpecHom F₁)
     (hR0 : R0 ≠ 0) (hg : s.gain ≠ 0) (hg1 : s.gain ≠ 1) :
-    let n1 := disc_m186_compileStockMap R0 s
-    let n2 := disc_m186_compileStockMap (f.toFun R0) ⟨f.toFun s.gain, f.toFun s.bomBudget⟩
+    let n1 := disc_cots_compileStockMap R0 s
+    let n2 := disc_cots_compileStockMap (f.toFun R0) ⟨f.toFun s.gain, f.toFun s.bomBudget⟩
     f.toFun n1.zBridge = n2.zBridge ∧
     f.toFun n1.zShunt = n2.zShunt ∧
     f.toFun n1.sMat.s21 = n2.sMat.s21 ∧
@@ -627,7 +627,7 @@ theorem orderedFieldHom_m186_compileStockMap_eq
       rw [sub_add_cancel, zero_add] at h2
       exact hg1 h2.symm
     exact mul_ne_zero hR0 h1mg h1
-  unfold disc_m186_compileStockMap
+  unfold disc_cots_compileStockMap
   dsimp only
   refine ⟨?_, ?_, rfl, rfl⟩
   · rw [orderedFieldHom_map_div f (R0 * (1 - s.gain)) hg, f.map_mul, orderedFieldHom_map_sub, f.map_one]
@@ -1604,9 +1604,9 @@ def OrderedFieldHomUniv.toNonOrdered {F₁ : Type u} [OrderedField F₁]
   map_add := f.map_add
   map_mul := f.map_mul
 
-/-- Lift `OrderedFieldHomUniv F₁ F₂` to `Categorical.lean`'s `m177_OrdFieldHom F₁ F₂`. -/
-def toM177OrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
-    (f : OrderedFieldHomUniv F₁ F₂) : m177_OrdFieldHom F₁ F₂ where
+/-- Lift `OrderedFieldHomUniv F₁ F₂` to `Categorical.lean`'s `smc_OrdFieldHom F₁ F₂`. -/
+def toSmcOrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : OrderedFieldHomUniv F₁ F₂) : smc_OrdFieldHom F₁ F₂ where
   toFun := f.toFun
   map_zero := f.map_zero
   map_one := f.map_one
@@ -1614,9 +1614,9 @@ def toM177OrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F�
   map_mul := f.map_mul
   map_lt := f.map_lt
 
-/-- Convert `Categorical.lean`'s `m177_OrdFieldHom F₁ F₂` to `OrderedFieldHomUniv F₁ F₂`. -/
-def ofM177OrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
-    (f : m177_OrdFieldHom F₁ F₂) : OrderedFieldHomUniv F₁ F₂ where
+/-- Convert `Categorical.lean`'s `smc_OrdFieldHom F₁ F₂` to `OrderedFieldHomUniv F₁ F₂`. -/
+def ofSmcOrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F₂]
+    (f : smc_OrdFieldHom F₁ F₂) : OrderedFieldHomUniv F₁ F₂ where
   toFun := f.toFun
   map_zero := f.map_zero
   map_one := f.map_one
@@ -1624,44 +1624,44 @@ def ofM177OrdFieldHom {F₁ F₂ : Type u} [OrderedField F₁] [OrderedField F�
   map_mul := f.map_mul
   map_lt := f.map_lt
 
-theorem ofM177OrdFieldHom_toM177OrdFieldHom {F₁ F₂ : Type u}
+theorem ofSmcOrdFieldHom_toSmcOrdFieldHom {F₁ F₂ : Type u}
     [OrderedField F₁] [OrderedField F₂] (f : OrderedFieldHomUniv F₁ F₂) :
-    ofM177OrdFieldHom (toM177OrdFieldHom f) = f := by
+    ofSmcOrdFieldHom (toSmcOrdFieldHom f) = f := by
   cases f; rfl
 
-theorem toM177OrdFieldHom_ofM177OrdFieldHom {F₁ F₂ : Type u}
-    [OrderedField F₁] [OrderedField F₂] (f : m177_OrdFieldHom F₁ F₂) :
-    toM177OrdFieldHom (ofM177OrdFieldHom f) = f := by
+theorem toSmcOrdFieldHom_ofSmcOrdFieldHom {F₁ F₂ : Type u}
+    [OrderedField F₁] [OrderedField F₂] (f : smc_OrdFieldHom F₁ F₂) :
+    toSmcOrdFieldHom (ofSmcOrdFieldHom f) = f := by
   cases f; rfl
 
-/-- Lift `NonOrderedFieldHomUniv K₁ K₂` to `Categorical.lean`'s `m177_FieldHom K₁ K₂`. -/
-def toM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
+/-- Lift `NonOrderedFieldHomUniv K₁ K₂` to `Categorical.lean`'s `smc_FieldHom K₁ K₂`. -/
+def toSmcFieldHom {K₁ : Type u} [NonOrderedField K₁]
     {K₂ : Type v} [NonOrderedField K₂]
-    (f : NonOrderedFieldHomUniv K₁ K₂) : m177_FieldHom K₁ K₂ where
+    (f : NonOrderedFieldHomUniv K₁ K₂) : smc_FieldHom K₁ K₂ where
   toFun := f.toFun
   map_zero := f.map_zero
   map_one := f.map_one
   map_add := f.map_add
   map_mul := f.map_mul
 
-/-- Convert `Categorical.lean`'s `m177_FieldHom K₁ K₂` to `NonOrderedFieldHomUniv K₁ K₂`. -/
-def ofM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
+/-- Convert `Categorical.lean`'s `smc_FieldHom K₁ K₂` to `NonOrderedFieldHomUniv K₁ K₂`. -/
+def ofSmcFieldHom {K₁ : Type u} [NonOrderedField K₁]
     {K₂ : Type v} [NonOrderedField K₂]
-    (f : m177_FieldHom K₁ K₂) : NonOrderedFieldHomUniv K₁ K₂ where
+    (f : smc_FieldHom K₁ K₂) : NonOrderedFieldHomUniv K₁ K₂ where
   toFun := f.toFun
   map_zero := f.map_zero
   map_one := f.map_one
   map_add := f.map_add
   map_mul := f.map_mul
 
-theorem ofM177FieldHom_toM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
+theorem ofSmcFieldHom_toSmcFieldHom {K₁ : Type u} [NonOrderedField K₁]
     {K₂ : Type v} [NonOrderedField K₂] (f : NonOrderedFieldHomUniv K₁ K₂) :
-    ofM177FieldHom (toM177FieldHom f) = f := by
+    ofSmcFieldHom (toSmcFieldHom f) = f := by
   cases f; rfl
 
-theorem toM177FieldHom_ofM177FieldHom {K₁ : Type u} [NonOrderedField K₁]
-    {K₂ : Type v} [NonOrderedField K₂] (f : m177_FieldHom K₁ K₂) :
-    toM177FieldHom (ofM177FieldHom f) = f := by
+theorem toSmcFieldHom_ofSmcFieldHom {K₁ : Type u} [NonOrderedField K₁]
+    {K₂ : Type v} [NonOrderedField K₂] (f : smc_FieldHom K₁ K₂) :
+    toSmcFieldHom (ofSmcFieldHom f) = f := by
   cases f; rfl
 
 /-- Canonical embedding from same-universe `OrderedFieldHom` into `OrderedFieldHomUniv`. -/

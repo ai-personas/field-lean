@@ -11,6 +11,7 @@ STRICT_AUDIT=1
 STRICT_PRIVATE_DUPS=1
 STRICT_SEMANTIC_WALLS=1
 STRICT_GLOBAL_ARITH=1
+REPLAY_KERNEL=0
 KERNEL_MODULE=""
 EXPECT_KERNEL_MODULE=0
 
@@ -53,8 +54,9 @@ for arg in "$@"; do
     --no-strict-semantic-walls) STRICT_SEMANTIC_WALLS=0 ;;
     --strict-global-arith) STRICT_GLOBAL_ARITH=1 ;;
     --no-strict-global-arith) STRICT_GLOBAL_ARITH=0 ;;
+    --replay-kernel) REPLAY_KERNEL=1 ;;
     -h|--help)
-      echo "Usage: $0 [--unified | --specs | --kernel-module <ModName>] [--[no-]strict-audit] [--[no-]strict-private-dups] [--[no-]strict-semantic-walls] [--[no-]strict-global-arith]"
+      echo "Usage: $0 [--unified | --specs | --kernel-module <ModName>] [--[no-]strict-audit] [--[no-]strict-private-dups] [--[no-]strict-semantic-walls] [--[no-]strict-global-arith] [--replay-kernel]"
       exit 0
       ;;
     *)
@@ -86,6 +88,9 @@ if [[ "${STRICT_SEMANTIC_WALLS}" -eq 1 ]]; then
 fi
 if [[ "${STRICT_GLOBAL_ARITH}" -eq 1 ]]; then
   DISCOVERY_FLAGS+=("--strict-global-arith")
+fi
+if [[ "${REPLAY_KERNEL}" -eq 1 ]]; then
+  DISCOVERY_FLAGS+=("--replay-kernel")
 fi
 
 case "${MODE}" in

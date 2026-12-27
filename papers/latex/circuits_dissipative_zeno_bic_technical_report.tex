@@ -303,7 +303,7 @@ Shunting a matched $50\,\Omega$ 2-port transmission bus ($G_0 = 1/R_0 > 0$) with
 \begin{table*}[!t]
 \centering
 \caption{Synchronized Stock Lean 4.15.0 (\texttt{FieldLean v2.0.1}), \texttt{ngspice-39} Pack~21 (\texttt{6/6 PASS}), Discrete-Gradient MNA Simulation, and Tier-1 COTS Workbench BOM Summary (\texttt{Module 133}, ideal baseline).}
-\label{tab:m133_benchmarks}
+\label{tab:bicZen_benchmarks}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X r l@{}}
@@ -381,7 +381,7 @@ Over \texttt{OrderedField F}:
 \label{sec:bench}
 % ==============================================================================
 
-Table~\ref{tab:m133_benchmarks} summarizes the six ideal baseline \texttt{ngspice-39} netlists of Pack~21 (\texttt{6/6 PASS} in $1.33\text{\,s}$, cross-validated inside the repository-wide \texttt{85}-pack, \texttt{465/465 PASS} \texttt{FieldLean v2.0.1} \texttt{ngspice-39} benchmark suite). Because ideal lossless inductors ($R_{\mathrm{ESR}}=0$) and exact nominal components overstate physical survival times on a real bench, Table~\ref{tab:mc_stress} reports our dedicated \texttt{ngspice-39} Monte Carlo ESR and component-tolerance stress tests across realistic COTS tolerances ($\pm 1\%$ and $\pm 5\%$) and finite coil winding resistances ($0.4\,\Omega$ and $1.0\,\Omega$).
+Table~\ref{tab:bicZen_benchmarks} summarizes the six ideal baseline \texttt{ngspice-39} netlists of Pack~21 (\texttt{6/6 PASS} in $1.33\text{\,s}$, cross-validated inside the repository-wide \texttt{85}-pack, \texttt{465/465 PASS} \texttt{FieldLean v2.0.1} \texttt{ngspice-39} benchmark suite). Because ideal lossless inductors ($R_{\mathrm{ESR}}=0$) and exact nominal components overstate physical survival times on a real bench, Table~\ref{tab:mc_stress} reports our dedicated \texttt{ngspice-39} Monte Carlo ESR and component-tolerance stress tests across realistic COTS tolerances ($\pm 1\%$ and $\pm 5\%$) and finite coil winding resistances ($0.4\,\Omega$ and $1.0\,\Omega$).
 
 \begin{table}[!htbp]
 \centering

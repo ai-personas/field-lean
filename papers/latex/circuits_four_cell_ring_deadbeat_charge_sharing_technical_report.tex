@@ -180,7 +180,7 @@ All theorems hold identically for linear capacitances $q_i = C_i v_i$, targeting
 \section{Axiomatic Foundation and Multipole Algebra}
 \label{sec:theorems}
 
-All derivations are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} and standalone monograph \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} inside \code{section M145FourCellRingDeadbeatEqualizationModule} over an arbitrary \texttt{OrderedField F} with every top-level declaration prefixed by \code{m145\_\allowbreak{}}.
+All derivations are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} and standalone monograph \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} inside \code{section M145FourCellRingDeadbeatEqualizationModule} over an arbitrary \texttt{OrderedField F} with every top-level declaration prefixed by \code{ringBl\_\allowbreak{}}.
 
 \subsection{Microscopic Emergence and Walsh--Hadamard Modes}
 
@@ -400,7 +400,7 @@ Module~145 compiles under \code{lean -DwarningAsError=true} (Lean~4.15.0, \textt
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
   \item \emph{Iterated Parallelogram Parseval Engine:} Applying $(x+y)^2 + (x-y)^2 = 2(x^2+y^2)$ twice establishes the four-mode Walsh--Hadamard energy identity~\eqref{eq:parseval} and multipole heat split~\eqref{eq:ring_heat} in four lines without expanding 16-term polynomials.
-  \item \emph{Recursive Phase-Amplitude Automaton:} Defining \code{m145\_\allowbreak{}phaseDelta} directly over alternating parity steps proves both $Q=0$ and $F(\mathrm{phase}_{p+1}) = \frac{1}{2}F(\mathrm{phase}_p)$ for all $p \in \mathbb{N}$ without natural-number division.
+  \item \emph{Recursive Phase-Amplitude Automaton:} Defining \code{ringBl\_\allowbreak{}phaseDelta} directly over alternating parity steps proves both $Q=0$ and $F(\mathrm{phase}_{p+1}) = \frac{1}{2}F(\mathrm{phase}_p)$ for all $p \in \mathbb{N}$ without natural-number division.
   \item \emph{Field-Polymorphic Bernoulli Bound:} Proving $k+1 \le 4^k$ inductively in any \texttt{OrderedField F} certifies the asymptotic heat convergence bound~\eqref{eq:bernoulli_gap} without Dedekind/Cauchy real completeness.
 \end{enumerate}
 

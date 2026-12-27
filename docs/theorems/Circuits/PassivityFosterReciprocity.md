@@ -12,13 +12,13 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L58`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L58) | `m28_sub_swap` | — |
-| [`L61`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L61) | `m28_half_diag` | — |
-| [`L67`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L67) | `m28_div_two_sub` | — |
-| [`L70`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L70) | `m28_neg_div_two` | — |
-| [`L73`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L73) | `m28_three_energy_diff` | — |
-| [`L88`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L88) | `m28_mech_step_balance` | Reusable Implicit-Midpoint Newton–Hooke–Navier mechanical energy balance: from `M * (u1 - u0) = dt * ((F_drive - K * x_bar) - B_damp * u_bar + F_ext)` and… |
-| [`L137`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L137) | `m28_inverse_gap_secant_identity` | Shared rational inverse-gap secant identity for parallel-plate capacitors `C(x) = K_geom / (g0 - x)` and variable-air-gap solenoid inductors… |
+| [`L58`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L58) | `absZero_sub_swap` | — |
+| [`L61`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L61) | `absZero_half_diag` | — |
+| [`L67`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L67) | `absZero_div_two_sub` | — |
+| [`L70`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L70) | `absZero_neg_div_two` | — |
+| [`L73`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L73) | `absZero_three_energy_diff` | — |
+| [`L88`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L88) | `absZero_mech_step_balance` | Reusable Implicit-Midpoint Newton–Hooke–Navier mechanical energy balance: from `M * (u1 - u0) = dt * ((F_drive - K * x_bar) - B_damp * u_bar + F_ext)` and… |
+| [`L137`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L137) | `absZero_inverse_gap_secant_identity` | Shared rational inverse-gap secant identity for parallel-plate capacitors `C(x) = K_geom / (g0 - x)` and variable-air-gap solenoid inductors… |
 | [`L190`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L190) | `emergent_constant_voltage_fifty_fifty_law` | **Theorem 31.2 (`emergent_constant_voltage_fifty_fifty_law`)**: Membraneless GF5 Vortex Constant-Voltage 50% / 50% Equipartition Law: Under constant-voltage… |
 | [`L226`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L226) | `emergent_voltage_form_mems_conservation` | **Theorem 31.3 (`emergent_voltage_form_mems_conservation`)**: Exact Coupled Electromechanical Energy Conservation in Voltage-Capacitance `(v, C(x))`… |
 | [`L263`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L263) | `emergent_voltage_form_mems_passive_decay` | Unforced open-circuit (`i_bar = 0`, `F_ext = 0`) passive total energy decay of the voltage-form moving-plate MEMS transducer for `0 ≤ dt` and `0 ≤ B_damp`. |
@@ -58,10 +58,10 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 | [`L1556`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1556) | `emergent_two_battery_soc_equalization_bregman_gap` | **Theorem 32.19 (`emergent_two_battery_soc_equalization_bregman_gap`)**: Membraneless GF5 Vortex Two-Battery State-of-Charge (SoC) Equalization… |
 | [`L1652`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1652) | `emergent_two_battery_linear_nernst_quarter_gap` | **Theorem 32.20 (`emergent_two_battery_linear_nernst_quarter_gap`)**: Exact Pseudocapacitive Reduction (`k3 = 0`, arbitrary Nernst plateau `E0`): For two… |
 | [`L1727`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1727) | `emergent_two_battery_parallel_trajectory_dissipation_invariance` | **Theorem 32.21 (`emergent_two_battery_parallel_trajectory_dissipation_invariance`)**: Path- & Resistance-Independent Parallel Equalization Heat Theorem… |
-| [`L1839`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1839) | `m30_eq_of_two_mul_eq` | Local algebraic helper: left-cancellation of `(2 : F)` in `OrderedField F`. |
+| [`L1839`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1839) | `yeeCoh_eq_of_two_mul_eq` | Local algebraic helper: left-cancellation of `(2 : F)` in `OrderedField F`. |
 | [`L1845`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1845) | `shared_189_add_sub_sub_cancel` | Local algebraic helper: `(s + d) - (s - d) = 2 * d`. |
-| [`L1856`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1856) | `m30_cyclic_wave_id` | Local algebraic helper: cyclic 3-port wave numerator identity `y - (z - x) = x + (y - z)`. |
-| [`L1870`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1870) | `m30_hall_bilinear_expand` | Local bilinear Lorentz-Drude Hall reaction decomposition… |
+| [`L1856`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1856) | `yeeCoh_cyclic_wave_id` | Local algebraic helper: cyclic 3-port wave numerator identity `y - (z - x) = x + (y - z)`. |
+| [`L1870`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1870) | `yeeCoh_hall_bilinear_expand` | Local bilinear Lorentz-Drude Hall reaction decomposition… |
 | [`L1901`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1901) | `emergent_lorentz_hall_zero_magnetic_work` | **Theorem 33.1 (`emergent_lorentz_hall_zero_magnetic_work`)**: From the raw 2D Lorentz-Drude magnetoresistivity / Hall force law… |
 | [`L1937`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1937) | `emergent_hall_reciprocity_breaking_exact` | **Theorem 33.2 (`emergent_hall_reciprocity_breaking_exact`)**: **Strict Violation of Rayleigh-Carson Reciprocity in a Fixed Magnetic Field**: Comparing two… |
 | [`L1986`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L1986) | `emergent_onsager_casimir_field_reversal_reciprocity` | **Theorem 33.3 (`emergent_onsager_casimir_field_reversal_reciprocity`)**: **Emergent Onsager-Casimir Magnetic-Field-Reversal Reciprocity**: Comparing… |
@@ -75,25 +75,25 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 | [`L2321`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2321) | `emergent_three_port_circulator_perfect_chiral_isolation` | **Theorem 33.11 (`emergent_three_port_circulator_perfect_chiral_isolation`)**: **Exact Matched-Load Unidirectional Signal Routing & 100% Port Isolation**… |
 | [`L2387`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2387) | `emergent_three_port_circulator_chiral_wave_routing` | **Theorem 33.12 (`emergent_three_port_circulator_chiral_wave_routing`)**: **Exact 3×3 Chiral Scattering-Wave Permutation & Unitary Power Conservation**… |
 | [`L2425`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2425) | `emergent_three_port_circulator_field_reversal_chirality_flip` | **Theorem 33.13 (`emergent_three_port_circulator_field_reversal_chirality_flip`)**: **Onsager-Casimir Chirality Reversal of the 3-Port Circulator**: Reversing… |
-| [`L2460`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2460) | `m31_strict_mono_incremental_pos` | Constructive chord monotonicity helper: any strictly increasing one-port law `f : F → F` satisfies `0 < (vA - vB) * (f vA - f vB)` around arbitrary distinct… |
-| [`L2479`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2479) | `m31_strict_mono_incremental_nonneg` | Nonnegative chord monotonicity helper: any strictly increasing law `f : F → F` satisfies `0 ≤ (vA - vB) * (f vA - f vB)` for all `vA, vB : F`. |
+| [`L2460`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2460) | `coEn_strict_mono_incremental_pos` | Constructive chord monotonicity helper: any strictly increasing one-port law `f : F → F` satisfies `0 < (vA - vB) * (f vA - f vB)` around arbitrary distinct… |
+| [`L2479`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2479) | `coEn_strict_mono_incremental_nonneg` | Nonnegative chord monotonicity helper: any strictly increasing law `f : F → F` satisfies `0 ≤ (vA - vB) * (f vA - f vB)` for all `vA, vB : F`. |
 | [`L2498`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2498) | `diode_incremental_strict_monotone_power` | **Theorem 34.1a (`diode_incremental_strict_monotone_power`)**: From Module 8's `IsDriftDiffusionDiode i_D` ALONE (zero energy or small-signal calculus… |
 | [`L2506`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2506) | `diode_incremental_nonneg_power` | **Theorem 34.1b (`diode_incremental_nonneg_power`)**: From Module 8's `IsDriftDiffusionDiode i_D` ALONE, for ALL operating voltages `vA, vB : F`… |
-| [`L2512`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2512) | `m31_sub_lt_sub_left` | — |
+| [`L2512`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2512) | `coEn_sub_lt_sub_left` | — |
 | [`L2521`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2521) | `diode_connected_mosfet_is_drift_diffusion` | **Theorem 34.1c (`diode_connected_mosfet_is_drift_diffusion`)**: Every diode-connected (`v_G = v_D`, grounded-source) surface-potential / EKV drift-sheet… |
 | [`L2532`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2532) | `mosfet_driven_gate_incremental_passivity` | **Theorem 34.1d (`mosfet_driven_gate_incremental_passivity`)**: For any drift-sheet MOSFET channel `I_DS(v_D) = F_ch(v_G - v_S) - F_ch(v_G - v_D)` driven by… |
-| [`L2557`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2557) | `m31_open_channel_incrementally_passive` | — |
-| [`L2564`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2564) | `m31_coboundary_sub` | — |
+| [`L2557`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2557) | `coEn_open_channel_incrementally_passive` | — |
+| [`L2564`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2564) | `coEn_coboundary_sub` | — |
 | [`L2579`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2579) | `emergent_incremental_tellegen_identity` | **Theorem 34.2 (`emergent_incremental_tellegen_identity`)**: Given ANY two branch states `(phi_A, i_A)` and `(phi_B, i_B)` on `G : CircuitGraph V E` sharing… |
-| [`L2652`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2652) | `m31_five_term_rearrange` | — |
+| [`L2652`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2652) | `coEn_five_term_rearrange` | — |
 | [`L2665`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2665) | `emergent_two_trajectory_incremental_balance` | **Theorem 34.3 (`emergent_two_trajectory_incremental_balance`)**: For ANY two trajectories `S_A` and `S_B` sharing the same network parameters… |
 | [`L2809`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2809) | `emergent_two_trajectory_l2_contraction` | **Theorem 34.4a (`emergent_two_trajectory_l2_contraction`)**: **Unconditional Two-Trajectory $L^2$ Contraction (No-Chaos / Incremental Passivity)**: For ANY… |
 | [`L2845`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2845) | `emergent_two_trajectory_diode_network_contraction` | Direct specialization of `emergent_two_trajectory_l2_contraction` when every branch carries a `IsDriftDiffusionDiode` (matching Module 10's… |
 | [`L2869`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2869) | `emergent_two_trajectory_strict_l2_contraction` | **Theorem 34.4b (`emergent_two_trajectory_strict_l2_contraction`)**: **Strict Two-Trajectory $L^2$ Contraction**: Whenever `0 < dt` and at least one active… |
 | [`L2935`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2935) | `shared_268_cumTrajectorySum_zero` | — |
 | [`L2947`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2947) | `emergent_multi_step_trajectory_l2_contraction` | **Theorem 34.4c (`emergent_multi_step_trajectory_l2_contraction`)**: Telescoping multi-step induction over `K : Nat` variable-`dt_k` steps proves that for ANY… |
-| [`L2964`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2964) | `m31_half_weighted_sq_nonneg` | — |
-| [`L2969`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2969) | `m31_eq_of_half_weighted_sq_eq_zero` | — |
+| [`L2964`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2964) | `coEn_half_weighted_sq_nonneg` | — |
+| [`L2969`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2969) | `coEn_eq_of_half_weighted_sq_eq_zero` | — |
 | [`L2997`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L2997) | `emergent_multi_node_implicit_step_uniqueness` | **Theorem 34.5a (`emergent_multi_node_implicit_step_uniqueness`)**: **Global Uniqueness of the Multi-Node Nonlinear Implicit-Midpoint MNA Step**: As an… |
 | [`L3060`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3060) | `emergent_multi_node_implicit_branch_observables_unique` | **Theorem 34.5b (`emergent_multi_node_implicit_branch_observables_unique`)**: When `0 < dt`, global uniqueness of the post-step reactive state `(vC_1, iL_1)`… |
 | [`L3133`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3133) | `shared_718_sum_add_diff` | — |
@@ -104,58 +104,58 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 | [`L3463`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3463) | `emergent_quarter_wave_impedance_inversion_and_reflection_annihilation` | **Theorem 35.5 (`emergent_quarter_wave_impedance_inversion_and_reflection_annihilation`)**… |
 | [`L3610`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3610) | `emergent_waveguide_piston_radiation_pressure` | **Theorem 35.6 (`emergent_waveguide_piston_radiation_pressure`)**: **Membraneless GF5 Vortex Electromagnetic Cavity Radiation Pressure Force**: For a 1D… |
 | [`L3736`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3736) | `emergent_dual_electromagnetic_cavity_piston_pressure` | **Theorem 35.7 (`emergent_dual_electromagnetic_cavity_piston_pressure`)**… |
-| [`L3968`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3968) | `m33_tamb_mul_clausius_eq` | Helper (`m33_tamb_mul_clausius_eq`): Multiplying universe Clausius entropy production by `S.T_amb ≠ 0` splits cleanly into `T_amb * ΔS_Device` plus Fourier… |
-| [`L3986`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3986) | `m33_exergy_rearrange` | Helper (`m33_exergy_rearrange`): Pure cancellation of reversible `T_amb * ΔS_Device` between exergy change and Gouy-Stodola lost work. |
-| [`L3993`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3993) | `m33_neg_sub_harvested` | Helper (`m33_neg_sub_harvested`): Algebraic lost-work inversion from `DA + LW = WS`. |
-| [`L4001`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4001) | `m33_sub_sub_swap` | Helper (`m33_sub_sub_swap`): `(a - b) - c = (a - c) - b` over `OrderedField F`. |
-| [`L4007`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4007) | `m33_step_source_work_zero` | Helper (`m33_step_source_work_zero`): Unforced step (`∀ e, S.iS_bar e = 0`) performs zero source work. |
+| [`L3968`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3968) | `hallTr_tamb_mul_clausius_eq` | Helper (`hallTr_tamb_mul_clausius_eq`): Multiplying universe Clausius entropy production by `S.T_amb ≠ 0` splits cleanly into `T_amb * ΔS_Device` plus Fourier… |
+| [`L3986`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3986) | `hallTr_exergy_rearrange` | Helper (`hallTr_exergy_rearrange`): Pure cancellation of reversible `T_amb * ΔS_Device` between exergy change and Gouy-Stodola lost work. |
+| [`L3993`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L3993) | `hallTr_neg_sub_harvested` | Helper (`hallTr_neg_sub_harvested`): Algebraic lost-work inversion from `DA + LW = WS`. |
+| [`L4001`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4001) | `hallTr_sub_sub_swap` | Helper (`hallTr_sub_sub_swap`): `(a - b) - c = (a - c) - b` over `OrderedField F`. |
+| [`L4007`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4007) | `hallTr_step_source_work_zero` | Helper (`hallTr_step_source_work_zero`): Unforced step (`∀ e, S.iS_bar e = 0`) performs zero source work. |
 | [`L4026`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4026) | `cetm_forced_gouy_stodola_exergy_identity` | **Theorem 36.1 (`cetm_forced_gouy_stodola_exergy_identity`)**: **Emergent Whole-Network Forced Gouy-Stodola Exergy Identity**: For ANY driven, forced, or… |
 | [`L4049`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4049) | `cetm_maximum_harvested_work_exergy_bound` | **Theorem 36.2 (`cetm_maximum_harvested_work_exergy_bound`)**: **Maximum Extractable Harvester Work & Gouy-Stodola Lost-Work Deficit Theorem**: Under the… |
 | [`L4095`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4095) | `cetm_magnetocaloric_clausius_strict_pos` | **General Magnetocaloric Strict Clausius Positivity (`cetm_magnetocaloric_clausius_strict_pos`)**: Extends `cetm_network_clausius_strict_pos` to arbitrary… |
 | [`L4150`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4150) | `cetm_harvested_work_strict_deficit_of_active_node` | **Corollary 33.2b (`cetm_harvested_work_strict_deficit_of_active_node`)**: Any active resistive/diode/Barkhausen/Bertotti/MOSFET/memristor electrical… |
 | [`L4175`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4175) | `cumTrajectorySum_nonneg` | Non-negativity of `N`-step cumulative trajectory sums (`∀ k, 0 ≤ d k → 0 ≤ cumTrajectorySum d N`). |
 | [`L4184`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4184) | `cumTrajectorySum_pos_of_pos_at` | Strict positivity of `N`-step cumulative trajectory sums whenever all steps are non-negative and at least one step `k0 < N` is strictly positive… |
-| [`L4198`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4198) | `m33_cumTrajectorySum_congr` | Helper (`m33_cumTrajectorySum_congr`): Pointwise congruence on `k < N` for `cumTrajectorySum`. |
+| [`L4198`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4198) | `hallTr_cumTrajectorySum_congr` | Helper (`hallTr_cumTrajectorySum_congr`): Pointwise congruence on `k < N` for `cumTrajectorySum`. |
 | [`L4243`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4243) | `cetm_trajectory_first_law_conservation` | **Pure Trajectory First-Law Conservation (`cetm_trajectory_first_law_conservation`)**: For ANY `N : Nat`-step time-varying trajectory `traj` (even with… |
 | [`L4271`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4271) | `cetm_trajectory_forced_gouy_stodola_identity` | **Pure Trajectory Forced Gouy-Stodola Identity (`cetm_trajectory_forced_gouy_stodola_identity`)**: For ANY `N : Nat`-step driven trajectory `traj` with… |
 | [`L4315`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4315) | `cetm_trajectory_first_second_and_exergy_laws` | **Theorem 36.3 (`cetm_trajectory_first_second_and_exergy_laws`)**… |
 | [`L4382`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4382) | `cetm_trajectory_strict_lost_work_deficit` | **Corollary 33.3b (`cetm_trajectory_strict_lost_work_deficit`)**: Whenever ANY single step `k0 < N` along a multi-step trajectory exhibits strictly positive… |
 | [`L4444`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4444) | `cetm_infinite_horizon_dissipation_exhaustion_bound` | **Theorem 36.4 (`cetm_infinite_horizon_dissipation_exhaustion_bound`)**: **Discrete Barbalat / LaSalle Lifetime Dissipation Exhaustion Bound**: For ANY… |
 | [`L4503`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4503) | `cetm_infinite_horizon_lost_work_monotone_and_partition_bounds` | **Corollary 33.4b (`cetm_infinite_horizon_lost_work_monotone_and_partition_bounds`)**: Along ANY unforced passive trajectory with uniform free-availability… |
-| [`L4631`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4631) | `m33_cumTrajectorySum_ge_natScale` | Helper (`m33_cumTrajectorySum_ge_natScale`): Lower-bounding `N` trajectory steps by `eps` yields `m33_natScale N eps ≤ cumTrajectorySum d N`. |
+| [`L4631`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4631) | `hallTr_cumTrajectorySum_ge_natScale` | Helper (`hallTr_cumTrajectorySum_ge_natScale`): Lower-bounding `N` trajectory steps by `eps` yields `hallTr_natScale N eps ≤ cumTrajectorySum d N`. |
 | [`L4647`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4647) | `cetm_discrete_barbalat_finite_burst_bound` | **Corollary 33.4c (`cetm_discrete_barbalat_finite_burst_bound`)**: **Constructive Discrete Barbalat Finite-Burst Obstruction**: Along ANY unforced trajectory… |
-| [`L4718`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4718) | `m37_finSum_div` | Helper (`m37_finSum_div`): `(∑_i f i) / c = ∑_i (f i / c)`. |
-| [`L4732`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4732) | `m37_ne_zero_of_mul_pos` | Helper (`m37_ne_zero_of_mul_pos`): `0 < a * b` forces both `a ≠ 0` and `b ≠ 0`. |
-| [`L4745`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4745) | `m37_foster_series_secant_diff` | Helper (`m37_foster_series_secant_diff`): Exact secant difference for the series `(L0 * w - C0_inv / w)` branch. |
-| [`L4775`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4775) | `m37_foster_tank_secant_diff` | Helper (`m37_foster_tank_secant_diff`): Exact secant difference for a single Foster parallel LC tank. |
+| [`L4718`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4718) | `foster_finSum_div` | Helper (`foster_finSum_div`): `(∑_i f i) / c = ∑_i (f i / c)`. |
+| [`L4732`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4732) | `foster_ne_zero_of_mul_pos` | Helper (`foster_ne_zero_of_mul_pos`): `0 < a * b` forces both `a ≠ 0` and `b ≠ 0`. |
+| [`L4745`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4745) | `foster_foster_series_secant_diff` | Helper (`foster_foster_series_secant_diff`): Exact secant difference for the series `(L0 * w - C0_inv / w)` branch. |
+| [`L4775`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4775) | `foster_foster_tank_secant_diff` | Helper (`foster_foster_tank_secant_diff`): Exact secant difference for a single Foster parallel LC tank. |
 | [`L4838`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4838) | `emergent_foster_secant_slope_identity` | **Theorem 37.1 (`emergent_foster_secant_slope_identity`)**: **Exact Calculus-Free Foster Secant-Slope Identity**: For ANY non-zero frequencies `w1 ≠ 0`… |
 | [`L4896`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4896) | `emergent_foster_reactance_strict_increasing` | **Theorem 37.2 (`emergent_foster_reactance_strict_increasing`)**: **Foster's 1924 Reactance Theorem (Purely Algebraic over `OrderedField F`)**: On ANY… |
-| [`L4951`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4951) | `m37_between_of_mul_sub_nonpos` | Helper (`m37_between_of_mul_sub_nonpos`): If `x < y`, `(p - x) * (p - y) ≤ 0`, `p - x ≠ 0`, and `p - y ≠ 0`, then `p` lies strictly between `x` and `y`… |
-| [`L4988`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4988) | `m37_fin_all_pos_or_exists_nonpos` | Helper (`m37_fin_all_pos_or_exists_nonpos`): Purely constructive `Fin n` dichotomy using `OrderedField.lt_trichotomy` (zero `Classical.choice`, zero… |
+| [`L4951`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4951) | `foster_between_of_mul_sub_nonpos` | Helper (`foster_between_of_mul_sub_nonpos`): If `x < y`, `(p - x) * (p - y) ≤ 0`, `p - x ≠ 0`, and `p - y ≠ 0`, then `p` lies strictly between `x` and `y`… |
+| [`L4988`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L4988) | `foster_fin_all_pos_or_exists_nonpos` | Helper (`foster_fin_all_pos_or_exists_nonpos`): Purely constructive `Fin n` dichotomy using `OrderedField.lt_trichotomy` (zero `Classical.choice`, zero… |
 | [`L5033`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5033) | `emergent_foster_pole_zero_alternation` | **Theorem 37.3 (`emergent_foster_pole_zero_alternation`)**: **Constructive Foster Pole-Zero Uniqueness & Strict Interleaving Theorem**: For any passive… |
-| [`L5087`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5087) | `m37_foster_series_div_freq` | Helper (`m37_foster_series_div_freq`): `(L0 * w - C0_inv / w) / w = L0 - C0_inv / sq w` for `w ≠ 0`. |
-| [`L5097`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5097) | `m37_foster_tank_div_freq` | Helper (`m37_foster_tank_div_freq`): `fosterTankReactance alpha w_res_sq w / w = (2 * alpha * (w_res_sq - sq w)) / sq (w_res_sq - sq w)` for `w ≠ 0` and… |
+| [`L5087`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5087) | `foster_foster_series_div_freq` | Helper (`foster_foster_series_div_freq`): `(L0 * w - C0_inv / w) / w = L0 - C0_inv / sq w` for `w ≠ 0`. |
+| [`L5097`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5097) | `foster_foster_tank_div_freq` | Helper (`foster_foster_tank_div_freq`): `fosterTankReactance alpha w_res_sq w / w = (2 * alpha * (w_res_sq - sq w)) / sq (w_res_sq - sq w)` for `w ≠ 0` and… |
 | [`L5138`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5138) | `emergent_foster_slope_exceeds_abs_secant` | **Theorem 37.4 (`emergent_foster_slope_exceeds_abs_secant`)**… |
 | [`L5293`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5293) | `emergent_foster_absF_reactance_over_freq_le_slope` | **Theorem 37.5 (`emergent_foster_absF_reactance_over_freq_le_slope`)**: Constructive `absF` Stored-Energy Reactance-Slope Bound (`\|X(w) / w\| ≤ dX/dw`, and… |
-| [`L5319`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5319) | `m37_brune_branch_real_power` | Helper (`m37_brune_branch_real_power`): Exact quadrature branch dissipation cancellation… |
-| [`L5363`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5363) | `m37_brune_branch_reactive_power` | Helper (`m37_brune_branch_reactive_power`): Exact quadrature branch reactive power decomposition… |
+| [`L5319`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5319) | `foster_brune_branch_real_power` | Helper (`foster_brune_branch_real_power`): Exact quadrature branch dissipation cancellation… |
+| [`L5363`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5363) | `foster_brune_branch_reactive_power` | Helper (`foster_brune_branch_reactive_power`): Exact quadrature branch reactive power decomposition… |
 | [`L5427`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5427) | `emergent_brune_quadrature_positive_real_network` | **Theorem 37.6 (`emergent_brune_quadrature_positive_real_network`)**… |
 | [`L5568`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5568) | `emergent_brune_resonance_rayleigh_quotient` | **Theorem 37.7 (`emergent_brune_resonance_rayleigh_quotient`)**: **Emergent Rayleigh Electromagnetic Resonance Frequency Quotient on Arbitrary Graphs**: At… |
-| [`L5641`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5641) | `m37_one_port_dot_excitation` | Helper (`m37_one_port_dot_excitation`): Dot product of node potentials `phi` against a dipole 1-port current injection `(v_plus, v_minus)` collapses to… |
+| [`L5641`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5641) | `foster_one_port_dot_excitation` | Helper (`foster_one_port_dot_excitation`): Dot product of node potentials `phi` against a dipole 1-port current injection `(v_plus, v_minus)` collapses to… |
 | [`L5671`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5671) | `emergent_brune_one_port_driving_point_admittance` | **Theorem 37.8 (`emergent_brune_one_port_driving_point_admittance`)**… |
 | [`L5756`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5756) | `emergent_quadrature_parallel_lc_tank_synthesizes_foster` | **Theorem 37.9 (`emergent_quadrature_parallel_lc_tank_synthesizes_foster`)**: **Exact Quadrature-to-Foster Tank Synthesis Bridge**: Inverting the real… |
-| [`L5841`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5841) | `m38_cumTrajectorySum_telescope` | Helper (`m38_cumTrajectorySum_telescope`): If `E (k + 1) - E k = d k` for all `k`, then `cumTrajectorySum d K = E K - E 0`. |
-| [`L5856`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5856) | `shared_712_sub_mul_sub` | Helper (`m38_sub_mul_sub`): `(a - b) * (c - d) = (a * c + b * d) - (a * d + b * c)`. |
-| [`L5868`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5868) | `shared_834_add_mul_add` | Helper (`m38_add_mul_add`): `(a + b) * (c + d) = (a * c + b * d) + (a * d + b * c)`. |
-| [`L5895`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5895) | `m38_rotQuad_as_cmul` | Helper (`m38_rotQuad_as_cmul`): Planar `SO(2)` rotation `(threeWaveRotX, threeWaveRotY)` equals `(m38_cmulX, m38_cmulY)`. |
-| [`L5902`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5902) | `m38_cmul_comm` | Helper (`m38_cmul_comm`): Commutativity of 2D quadrature multiplication. |
-| [`L5909`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5909) | `m38_cmul_assoc` | Helper (`m38_cmul_assoc`): Associativity of 2D quadrature multiplication. |
-| [`L5954`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5954) | `m38_cmul_four_interchange` | Helper (`m38_cmul_four_interchange`): `(w1 * z1) * (w2 * z2) = (w1 * w2) * (z1 * z2)` for 2D quadrature pairs! |
-| [`L5975`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5975) | `m38_cdot_rot_scale` | Helper (`m38_cdot_rot_scale`): Rotating both arguments `(uX, uY)` and `(vX, vY)` of `m38_cdot` by `(c, s)` scales the inner product by `sq c + sq s` (`= 1` on… |
-| [`L6017`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6017) | `m38_cwedge_rot_scale` | Helper (`m38_cwedge_rot_scale`): Rotating both arguments `(uX, uY)` and `(vX, vY)` of `m38_cwedge` by `(c, s)` scales the symplectic torque by `sq c + sq s`… |
-| [`L6039`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6039) | `m38_natScale_mul` | Helper (`m38_natScale_mul`): `(k • 1) * x = k • x`. |
-| [`L6047`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6047) | `m38_natScale_nonneg` | Helper (`m38_natScale_nonneg`): `0 ≤ x → 0 ≤ m38_natScale k x`. |
-| [`L6052`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6052) | `m38_natScale_succ_pos` | Helper (`m38_natScale_succ_pos`): `0 < x → 0 < m38_natScale (k + 1) x`. |
+| [`L5841`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5841) | `manRow_cumTrajectorySum_telescope` | Helper (`manRow_cumTrajectorySum_telescope`): If `E (k + 1) - E k = d k` for all `k`, then `cumTrajectorySum d K = E K - E 0`. |
+| [`L5856`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5856) | `shared_712_sub_mul_sub` | Helper (`manRow_sub_mul_sub`): `(a - b) * (c - d) = (a * c + b * d) - (a * d + b * c)`. |
+| [`L5868`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5868) | `shared_834_add_mul_add` | Helper (`manRow_add_mul_add`): `(a + b) * (c + d) = (a * c + b * d) + (a * d + b * c)`. |
+| [`L5895`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5895) | `manRow_rotQuad_as_cmul` | Helper (`manRow_rotQuad_as_cmul`): Planar `SO(2)` rotation `(threeWaveRotX, threeWaveRotY)` equals `(manRow_cmulX, manRow_cmulY)`. |
+| [`L5902`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5902) | `manRow_cmul_comm` | Helper (`manRow_cmul_comm`): Commutativity of 2D quadrature multiplication. |
+| [`L5909`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5909) | `manRow_cmul_assoc` | Helper (`manRow_cmul_assoc`): Associativity of 2D quadrature multiplication. |
+| [`L5954`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5954) | `manRow_cmul_four_interchange` | Helper (`manRow_cmul_four_interchange`): `(w1 * z1) * (w2 * z2) = (w1 * w2) * (z1 * z2)` for 2D quadrature pairs! |
+| [`L5975`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L5975) | `manRow_cdot_rot_scale` | Helper (`manRow_cdot_rot_scale`): Rotating both arguments `(uX, uY)` and `(vX, vY)` of `manRow_cdot` by `(c, s)` scales the inner product by `sq c + sq s`… |
+| [`L6017`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6017) | `manRow_cwedge_rot_scale` | Helper (`manRow_cwedge_rot_scale`): Rotating both arguments `(uX, uY)` and `(vX, vY)` of `manRow_cwedge` by `(c, s)` scales the symplectic torque by… |
+| [`L6039`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6039) | `manRow_natScale_mul` | Helper (`manRow_natScale_mul`): `(k • 1) * x = k • x`. |
+| [`L6047`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6047) | `manRow_natScale_nonneg` | Helper (`manRow_natScale_nonneg`): `0 ≤ x → 0 ≤ manRow_natScale k x`. |
+| [`L6052`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6052) | `manRow_natScale_succ_pos` | Helper (`manRow_natScale_succ_pos`): `0 < x → 0 < manRow_natScale (k + 1) x`. |
 | [`L6077`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6077) | `emergent_three_port_phase_secant_action_coupling` | **Theorem 38.1 (`emergent_three_port_phase_secant_action_coupling`)**… |
 | [`L6128`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6128) | `emergent_three_wave_action_resonance_iff` | **Theorem 38.2 (`emergent_three_wave_action_resonance_iff`)**… |
 | [`L6172`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6172) | `emergent_manley_rowe_two_invariants` | **Theorem 38.3 (`emergent_manley_rowe_two_invariants`)**: **Emergent 1956 Manley-Rowe Three-Wave Action / Power-Frequency Conservation Relations** (Zero… |
@@ -169,9 +169,9 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 | [`L6864`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6864) | `emergent_general_mn_manley_rowe_lattice` | **Theorem 38.8 (`emergent_general_mn_manley_rowe_lattice`)**: **General `(M, N)` Multi-Harmonic Sideband Lattice Manley-Rowe Theorem**: Consider an `M × N`… |
 | [`L6984`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L6984) | `emergent_general_mn_manley_rowe_implies_power_conservation` | **Corollary 38.8b (`emergent_general_mn_manley_rowe_implies_power_conservation`)**… |
 | [`L7058`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7058) | `emergent_nat_harmonic_grid_manley_rowe` | **Corollary 38.8c (`emergent_nat_harmonic_grid_manley_rowe`)**: **Positive-Integer `(m + 1, n + 1)` Harmonic Sideband Grid Specialization**: On the concrete… |
-| [`L7184`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7184) | `m39_mul_eq_zero_iff_right` | — |
-| [`L7197`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7197) | `m39_sq_sub_add_four_mul` | — |
-| [`L7200`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7200) | `m39_sq_sub_sub_sq_add` | — |
+| [`L7184`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7184) | `nyqFdt_mul_eq_zero_iff_right` | — |
+| [`L7197`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7197) | `nyqFdt_sq_sub_add_four_mul` | — |
+| [`L7200`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7200) | `nyqFdt_sq_sub_sub_sq_add` | — |
 | [`L7206`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7206) | `ensExpect_congr` | — |
 | [`L7211`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7211) | `ensExpect_zero` | — |
 | [`L7218`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7218) | `ensExpect_const` | — |
@@ -186,67 +186,67 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 | [`L7286`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7286) | `ensExpect_linearity_and_positivity` | **Theorem 39.1 (`ensExpect_linearity_and_positivity`)**: Constructive finite-ensemble expectation satisfies exact scalar-linear combination, constant… |
 | [`L7298`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7298) | `ensExpect_variance_nonneg_and_decomposition` | **Theorem 39.2 (`ensExpect_variance_nonneg_and_decomposition`)**: 1. Constructive variance non-negativity `0 ≤ E[(X - E[X])²]` under `∀ s, 0 ≤ p s`, 2. Exact… |
 | [`L7341`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7341) | `ensExpect_cauchy_schwarz` | **Theorem 39.3 (`ensExpect_cauchy_schwarz`)**: **Exact Double-Sum Lagrange Identity & Constructive Ensemble Cauchy-Schwarz Inequality**: For ANY non-negative… |
-| [`L7445`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7445) | `m39_fin2_lt0` | — |
-| [`L7446`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7446) | `m39_fin2_lt1` | — |
-| [`L7448`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7448) | `m39_finSum_two` | — |
+| [`L7445`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7445) | `nyqFdt_fin2_lt0` | — |
+| [`L7446`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7446) | `nyqFdt_fin2_lt1` | — |
+| [`L7448`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7448) | `nyqFdt_finSum_two` | — |
 | [`L7467`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7467) | `rademacher_coin_flip_ensemble_witness` | **Theorem 39.4 (`rademacher_coin_flip_ensemble_witness`)**: Constructive non-vacuity witness for finite probability ensembles on `OrderedField F`: the… |
-| [`L7497`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7497) | `m39_fin4_lt0` | — |
-| [`L7498`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7498) | `m39_fin4_lt1` | — |
-| [`L7499`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7499) | `m39_fin4_lt2` | — |
-| [`L7500`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7500) | `m39_fin4_lt3` | — |
-| [`L7502`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7502) | `m39_finSum_four` | — |
-| [`L7509`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7509) | `m39_quarter_sum_four` | — |
+| [`L7497`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7497) | `nyqFdt_fin4_lt0` | — |
+| [`L7498`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7498) | `nyqFdt_fin4_lt1` | — |
+| [`L7499`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7499) | `nyqFdt_fin4_lt2` | — |
+| [`L7500`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7500) | `nyqFdt_fin4_lt3` | — |
+| [`L7502`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7502) | `nyqFdt_finSum_four` | — |
+| [`L7509`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7509) | `nyqFdt_quarter_sum_four` | — |
 | [`L7522`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7522) | `independent_two_rademacher_ensemble_witness` | **Theorem 39.5 (`independent_two_rademacher_ensemble_witness`)**: Constructive 4-state (`Omega = 4`, `p(s) = 1/4`) product Rademacher witness proving… |
-| [`L7584`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7584) | `m39_four_mul_half` | Helper (`m39_four_mul_half`): `(4 * K) * (x / 2) = (2 * K) * x`. |
-| [`L7590`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7590) | `m39_midpoint_linear_step_iff` | Helper (`m39_midpoint_linear_step_iff`): Single-sample Implicit-Midpoint linear branch equivalence… |
+| [`L7584`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7584) | `nyqFdt_four_mul_half` | Helper (`nyqFdt_four_mul_half`): `(4 * K) * (x / 2) = (2 * K) * x`. |
+| [`L7590`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7590) | `nyqFdt_midpoint_linear_step_iff` | Helper (`nyqFdt_midpoint_linear_step_iff`): Single-sample Implicit-Midpoint linear branch equivalence… |
 | [`L7676`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7676) | `implicit_midpoint_rc_langevin_step_solvability` | **Theorem 39.6 (`implicit_midpoint_rc_langevin_step_solvability`)**: For `0 < C`, `0 < G`, `0 < dt`, the Implicit-Midpoint shunt R-C Langevin denominator… |
-| [`L7698`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7698) | `m39_midpoint_samplewise_energy_identity` | Helper (`m39_midpoint_samplewise_energy_identity`): Exact samplewise energy increment identity for ANY Implicit-Midpoint linear dissipative branch… |
+| [`L7698`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7698) | `nyqFdt_midpoint_samplewise_energy_identity` | Helper (`nyqFdt_midpoint_samplewise_energy_identity`): Exact samplewise energy increment identity for ANY Implicit-Midpoint linear dissipative branch… |
 | [`L7804`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7804) | `emergent_implicit_midpoint_rc_energy_evolution` | **Theorem 39.7 (`emergent_implicit_midpoint_rc_energy_evolution`)**: **Exact Non-Approximate Step-Size-Invariant Ensemble Energy Evolution Identity**: For a… |
 | [`L7839`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7839) | `emergent_implicit_midpoint_fluctuation_dissipation_iff` | **Theorem 39.8 (`emergent_implicit_midpoint_fluctuation_dissipation_iff`)**… |
 | [`L7871`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7871) | `emergent_implicit_midpoint_equipartition_geometric_convergence` | **Theorem 39.9 (`emergent_implicit_midpoint_equipartition_geometric_convergence`)**: **Exact Exponential Geometric Contraction of Equipartition Discrepancy**… |
 | [`L7940`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7940) | `emergent_multi_step_equipartition_geometric_convergence` | **Theorem 39.10 (`emergent_multi_step_equipartition_geometric_convergence`)**: Multi-step `K`-step discrete Langevin trajectory induction (`K : Nat`): under… |
 | [`L7985`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L7985) | `emergent_inductor_johnson_nyquist_voltage_equipartition` | **Theorem 39.11 (`emergent_inductor_johnson_nyquist_voltage_equipartition`)**… |
-| [`L8015`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8015) | `m39_orthog_bilinear_expect` | Helper (`m39_orthog_bilinear_expect`): Bilinear ensemble expectation expansion for orthogonal initial state channels `(A, B)` and noise channels `(W1, W2)`. |
-| [`L8065`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8065) | `m39_rlc_cramer_solve` | Helper (`m39_rlc_cramer_solve`): Samplewise 2×2 Cayley-Cramér linear inversion for the coupled Implicit-Midpoint damped R-L-C resonator. |
-| [`L8206`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8206) | `m39_rlc_poly_identities` | Helper (`m39_rlc_poly_identities`): Pure polynomial identities underlying exact step-size-invariant joint equipartition of the coupled damped R-L-C resonator. |
+| [`L8015`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8015) | `nyqFdt_orthog_bilinear_expect` | Helper (`nyqFdt_orthog_bilinear_expect`): Bilinear ensemble expectation expansion for orthogonal initial state channels `(A, B)` and noise channels `(W1, W2)`. |
+| [`L8065`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8065) | `nyqFdt_rlc_cramer_solve` | Helper (`nyqFdt_rlc_cramer_solve`): Samplewise 2×2 Cayley-Cramér linear inversion for the coupled Implicit-Midpoint damped R-L-C resonator. |
+| [`L8206`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8206) | `nyqFdt_rlc_poly_identities` | Helper (`nyqFdt_rlc_poly_identities`): Pure polynomial identities underlying exact step-size-invariant joint equipartition of the coupled damped R-L-C… |
 | [`L8435`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8435) | `emergent_coupled_rlc_joint_equipartition_invariance` | **Theorem 39.12 (`emergent_coupled_rlc_joint_equipartition_invariance`)**… |
-| [`L8723`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8723) | `m39_two_resistor_samplewise_power` | Helper (`m39_two_resistor_samplewise_power`): Under parallel KCL `(G1 + G2) * v = i_N1 + i_N2`, 1. `i_N2 - G2 * v = -(i_N1 - G1 * v)` (exact branch-current… |
+| [`L8723`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8723) | `nyqFdt_two_resistor_samplewise_power` | Helper (`nyqFdt_two_resistor_samplewise_power`): Under parallel KCL `(G1 + G2) * v = i_N1 + i_N2`, 1. `i_N2 - G2 * v = -(i_N1 - G1 * v)` (exact branch-current… |
 | [`L8792`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8792) | `emergent_nyquist_two_temperature_heat_flow_second_law` | **Theorem 39.13 (`emergent_nyquist_two_temperature_heat_flow_second_law`)**… |
 | [`L8908`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8908) | `emergent_nyquist_universal_matched_power_bound` | **Theorem 39.14 (`emergent_nyquist_universal_matched_power_bound`)**: **Nyquist 1928 Universal Conductance-Independent Maximum Thermal Power Theorem**: Under… |
 | [`L8990`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L8990) | `emergent_two_temperature_stochastic_clausius_entropy_production` | **Theorem 39.15 (`emergent_two_temperature_stochastic_clausius_entropy_production`)**… |
-| [`L9088`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9088) | `m40_three_sum_cycle1` | — |
-| [`L9093`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9093) | `m40_three_sum_cycle2` | — |
-| [`L9100`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9100) | `m40_wye_kcl_expand` | — |
-| [`L9113`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9113) | `m40_wye_port1_poly` | — |
-| [`L9135`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9135) | `m40_wye_port1_current` | — |
-| [`L9171`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9171) | `m40_delta_branch_pair` | — |
+| [`L9088`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9088) | `kronYd_three_sum_cycle1` | — |
+| [`L9093`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9093) | `kronYd_three_sum_cycle2` | — |
+| [`L9100`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9100) | `kronYd_wye_kcl_expand` | — |
+| [`L9113`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9113) | `kronYd_wye_port1_poly` | — |
+| [`L9135`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9135) | `kronYd_wye_port1_current` | — |
+| [`L9171`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9171) | `kronYd_delta_branch_pair` | — |
 | [`L9195`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9195) | `emergent_wye_delta_exact_equivalence` | **Theorem 40.1 (`emergent_wye_delta_exact_equivalence`)**: Exact 3-Terminal Wye-to-Delta (`Y ↔ Δ`) Network Equivalence & Lagrange Dissipation Invariance… |
 | [`L9339`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9339) | `emergent_delta_to_wye_resistance_synthesis` | **Theorem 40.2 (`emergent_delta_to_wye_resistance_synthesis`)**: Inverse Delta-to-Wye (`Δ → Y`) Resistance Synthesis, Bijective Round-Trip Inversion, &… |
-| [`L9575`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9575) | `m40_n_star_kcl_expand` | — |
+| [`L9575`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9575) | `kronYd_n_star_kcl_expand` | — |
 | [`L9597`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9597) | `emergent_n_port_kron_star_mesh_invariance` | **Theorem 40.3 (`emergent_n_port_kron_star_mesh_invariance`)**: General `N`-Terminal Kron Star-Mesh Schur Complement Elimination & Cauchy-Lagrange Dissipation… |
 | [`L9726`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9726) | `emergent_n_port_kron_variational_schur_minimum` | **Theorem 40.4 (`emergent_n_port_kron_variational_schur_minimum`)**: Variational Characterization of `N`-Port Kron Schur Complement Elimination & Port KCL… |
-| [`L9802`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9802) | `m40_maxF_is_clamped` | — |
-| [`L9815`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9815) | `m40_clamped_at_self` | — |
-| [`L9820`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9820) | `m40_clamped_of_le` | — |
-| [`L9825`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9825) | `m40_le_of_clamped_eq` | — |
-| [`L9836`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9836) | `m40_clamped_comonotone_prod_nonneg` | Pointwise co-monotonicity of `(z ↦ max(m, z))` and `(z ↦ z - max(m, z))`: `0 ≤ (fx - fy) * ((x - y) - (fx - fy))` for all `x, y, m : F`. |
-| [`L9871`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9871) | `m40_clamped_sq_diff_decomp` | — |
+| [`L9802`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9802) | `kronYd_maxF_is_clamped` | — |
+| [`L9815`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9815) | `kronYd_clamped_at_self` | — |
+| [`L9820`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9820) | `kronYd_clamped_of_le` | — |
+| [`L9825`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9825) | `kronYd_le_of_clamped_eq` | — |
+| [`L9836`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9836) | `kronYd_clamped_comonotone_prod_nonneg` | Pointwise co-monotonicity of `(z ↦ max(m, z))` and `(z ↦ z - max(m, z))`: `0 ≤ (fx - fy) * ((x - y) - (fx - fy))` for all `x, y, m : F`. |
+| [`L9871`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9871) | `kronYd_clamped_sq_diff_decomp` | — |
 | [`L9912`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9912) | `emergent_maxF_truncation_one_lipschitz` | **Theorem 40.5 (`emergent_maxF_truncation_one_lipschitz`)**: 1-Lipschitz Contraction of Potential Truncation `x ↦ maxF m x` over `OrderedField F`: 1. For ALL… |
-| [`L9957`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9957) | `m40_exists_clamped_vec` | `[DecidableRel]`-free constructive existence of a clamped vector on `Fin n` (zero `Classical.choice`!). |
-| [`L10017`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10017) | `m40_dot_unit_dipole` | — |
-| [`L10035`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10035) | `m40_ite_neg` | — |
-| [`L10042`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10042) | `m40_ite_zero` | — |
-| [`L10050`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10050) | `m40_divergence_neg` | — |
-| [`L10065`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10065) | `m40_divergence_zero` | — |
-| [`L10077`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10077) | `m40_coboundary_neg` | — |
+| [`L9957`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L9957) | `kronYd_exists_clamped_vec` | `[DecidableRel]`-free constructive existence of a clamped vector on `Fin n` (zero `Classical.choice`!). |
+| [`L10017`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10017) | `kronYd_dot_unit_dipole` | — |
+| [`L10035`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10035) | `kronYd_ite_neg` | — |
+| [`L10042`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10042) | `kronYd_ite_zero` | — |
+| [`L10050`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10050) | `kronYd_divergence_neg` | — |
+| [`L10065`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10065) | `kronYd_divergence_zero` | — |
+| [`L10077`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10077) | `kronYd_coboundary_neg` | — |
 | [`L10101`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10101) | `emergent_effective_resistance_metric_axioms` | **Theorem 40.6 (`emergent_effective_resistance_metric_axioms`)**: Effective-Resistance Metric Space Foundation Axioms (Energy-Drop Identity, Non-Negativity… |
 | [`L10286`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10286) | `emergent_cross_dipole_reciprocity_and_thomson_bound` | **Theorem 40.7 (`emergent_cross_dipole_reciprocity_and_thomson_bound`)**: Cross-Dipole Reciprocity Identity & Concatenated-Flow Thomson Variational Upper… |
 | [`L10375`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10375) | `emergent_unit_dipole_harmonic_potential_bounds` | **Theorem 40.8 (`emergent_unit_dipole_harmonic_potential_bounds`)**: Discrete Harmonic No-Undershoot (Sink-Minimum) & No-Overshoot (Source-Maximum) Theorem… |
 | [`L10492`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10492) | `emergent_effective_resistance_triangle_inequality` | **Theorem 40.9 (`emergent_effective_resistance_triangle_inequality`)**: Effective-Resistance Metric Space Triangle Inequality & Exact Defect Identity: On ANY… |
 | [`L10555`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10555) | `emergent_effective_resistance_series_cut_equality_iff` | **Theorem 40.10 (`emergent_effective_resistance_series_cut_equality_iff`)**: Exact Characterization of Equality in the Effective-Resistance Triangle… |
-| [`L10670`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10670) | `m41_nonneg_of_mul_nonneg_right` | — |
-| [`L10682`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10682) | `m41_exp_pos_of_hom` | — |
-| [`L10697`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10697) | `m41_pvLoadCurrent_diff` | — |
+| [`L10670`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10670) | `pvPn_nonneg_of_mul_nonneg_right` | — |
+| [`L10682`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10682) | `pvPn_exp_pos_of_hom` | — |
+| [`L10697`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10697) | `pvPn_pvLoadCurrent_diff` | — |
 | [`L10715`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10715) | `emergent_dark_photodiode_zero_harvesting` | **Theorem 41.1 (`emergent_dark_photodiode_zero_harvesting`)**: **Dark Zero-Harvesting Passivity Theorem**: For any drift-diffusion p-n junction… |
 | [`L10745`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10745) | `emergent_pv_load_current_strict_anti` | **Theorem 41.2 (`emergent_pv_load_current_strict_anti`)**: For any `IsDriftDiffusionDiode i_D` and shunt conductance `0 ≤ G_sh`, the photovoltaic terminal… |
 | [`L10765`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L10765) | `emergent_pv_voc_pos_and_unique` | **Theorem 41.3 (`emergent_pv_voc_pos_and_unique`)**: **Short-Circuit Current, Strict Monotonicity, & Open-Circuit Voltage Positivity/Uniqueness**: For any… |
@@ -261,11 +261,11 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 | [`L11362`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11362) | `emergent_photonic_carnot_voc_bound` | **Theorem 41.12 (`emergent_photonic_carnot_voc_bound`)**: **Shockley-Queisser / Ross-Landsberg Photonic Carnot Open-Circuit Voltage Bound**: In radiative… |
 | [`L11442`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11442) | `emergent_photonic_nonradiative_eqe_power_efficiency_bound` | **Theorem 41.13 (`emergent_photonic_nonradiative_eqe_power_efficiency_bound`)**… |
 | [`L11519`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11519) | `emergent_electroluminescent_led_cooling_carnot_bound` | **Theorem 41.14 (`emergent_electroluminescent_led_cooling_carnot_bound`)**… |
-| [`L11620`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11620) | `shared_242_one_add_three` | Local helper (`m42_one_add_three`): `(1 : F) + 3 = 4`. |
-| [`L11624`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11624) | `m42_four_sub_one` | Local helper (`m42_four_sub_one`): `(4 : F) - 1 = 3`. |
-| [`L11636`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11636) | `shared_956_half_div_two` | Local helper (`m42_half_div_two`): `(a / 2) / 2 = a / 4`. |
-| [`L11644`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11644) | `m42_half_mul_half` | Local helper (`m42_half_mul_half`): `(a / 2) * (b / 2) = (a * b) / 4`. |
-| [`L11652`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11652) | `m42_half_diff_sq` | Local helper (`m42_half_diff_sq`): `(sq x1 - sq x0) / 2 = ((x1 + x0) / 2) * (x1 - x0)`. |
+| [`L11620`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11620) | `shared_242_one_add_three` | Local helper (`memEl_one_add_three`): `(1 : F) + 3 = 4`. |
+| [`L11624`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11624) | `memEl_four_sub_one` | Local helper (`memEl_four_sub_one`): `(4 : F) - 1 = 3`. |
+| [`L11636`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11636) | `shared_956_half_div_two` | Local helper (`memEl_half_div_two`): `(a / 2) / 2 = a / 4`. |
+| [`L11644`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11644) | `memEl_half_mul_half` | Local helper (`memEl_half_mul_half`): `(a / 2) * (b / 2) = (a * b) / 4`. |
+| [`L11652`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11652) | `memEl_half_diff_sq` | Local helper (`memEl_half_diff_sq`): `(sq x1 - sq x0) / 2 = ((x1 + x0) / 2) * (x1 - x0)`. |
 | [`L11691`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11691) | `emergent_naive_memcapacitor_step_discrepancy` | **Theorem 42.1 (`emergent_naive_memcapacitor_step_discrepancy`)**: Exact Algebraic First-Law Discrepancy of a Naive Stateless Memcapacitor: For ANY step… |
 | [`L11759`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11759) | `emergent_naive_memcapacitor_closed_cycle_work_identity` | **Theorem 42.2 (`emergent_naive_memcapacitor_closed_cycle_work_identity`)**: Over ANY `K`-step closed state cycle (`q K = q 0` and… |
 | [`L11816`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L11816) | `emergent_naive_memcapacitor_free_energy_violation` | **Theorem 42.3 (`emergent_naive_memcapacitor_free_energy_violation`)**… |
@@ -278,10 +278,10 @@ Module 31: Voltage-Form Moving-Plate Co-Energy Split, Variable-Inductance Soleno
 | [`L12575`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L12575) | `emergent_thermodynamic_meminductor_closed_cycle_passivity` | **Theorem 42.10 (`emergent_thermodynamic_meminductor_closed_cycle_passivity`)**: Multi-Step Trajectory Passivity & Closed-Cycle `(Φ, i)` Hysteresis Area… |
 | [`L12694`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L12694) | `emergent_chua_four_element_duality_symmetry` | **Theorem 42.11 (`emergent_chua_four_element_duality_symmetry`)**… |
 | [`L12829`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L12829) | `emergent_chua_periodic_table_unified_network_conservation` | **Theorem 42.12 (`emergent_chua_periodic_table_unified_network_conservation`)**… |
-| [`L13071`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13071) | `m43_div_eq_div_iff` | — |
-| [`L13099`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13099) | `m43_pos_le_of_sq_le` | — |
-| [`L13111`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13111) | `m43_bilinear_plus_minus` | — |
-| [`L13144`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13144) | `m43_div_sq_mul_cancel` | — |
+| [`L13071`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13071) | `heavTl_div_eq_div_iff` | — |
+| [`L13099`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13099) | `heavTl_pos_le_of_sq_le` | — |
+| [`L13111`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13111) | `heavTl_bilinear_plus_minus` | — |
+| [`L13144`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13144) | `heavTl_div_sq_mul_cancel` | — |
 | [`L13168`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13168) | `emergent_lossy_telegrapher_riemann_coupling_identity` | **Theorem 43.1 (`emergent_lossy_telegrapher_riemann_coupling_identity`)**: For a lossy Telegrapher waveguide cell `(dL, dC, dR, dG)` with characteristic surge… |
 | [`L13293`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13293) | `emergent_heaviside_zero_backscatter_iff` | **Theorem 43.2 (`emergent_heaviside_zero_backscatter_iff`)**: **Oliver Heaviside's 1887 Distortionless Zero-Backscatter Theorem**: For a lossy waveguide cell… |
 | [`L13364`](../../../FieldLean/Circuits/PassivityFosterReciprocity.lean#L13364) | `emergent_heaviside_dynamic_zero_wake_iff` | **Theorem 43.3 (`emergent_heaviside_dynamic_zero_wake_iff`)**: **Dynamic Backward-Wake Annihilation Theorem**: Starting from an initially pure forward state… |

@@ -15,8 +15,8 @@ BRIDGE MODULE B01: CATEGORICAL SPINE & NON-ORDERED FIELD BRIDGE FOR M01–M30
 Connects the nonlinear electromagnetic, distributed transmission-line, 2D/3D
 Yee-grid, electromechanical, quantum-thermo-magnetic, and thermoelectric modules
 (`M04, M07, M08, M10, M16, M17, M20, M22, M23, M25, M26, M29, M30`) into the
-stock Setoid-enriched categorical spine (`m177_CircuitGraphECat`,
-`m177_ExtOpenPortRel`, `m177_ExtOpenPortECat`, `m177_tensorOpenPort`) over
+stock Setoid-enriched categorical spine (`smc_CircuitGraphECat`,
+`smc_ExtOpenPortRel`, `smc_ExtOpenPortECat`, `smc_tensorOpenPort`) over
 arbitrary `[NonOrderedField K]` (`OrderedField F`, `ComplexExt F`, `GF5`).
 
 Kernel Purity Target: 0 `propext`, 0 `Quot.sound`, 0 `Classical.choice`,
@@ -26,53 +26,53 @@ Kernel Purity Target: 0 `propext`, 0 `Quot.sound`, 0 `Classical.choice`,
 
 section B01SpineNonlinearBridge
 
-/-! ### Part 1: Wrapping `M04/M07/M16/M20/M23/M26` into `m177_CircuitGraphObj` & `m177_ExtOpenPortRel` -/
+/-! ### Part 1: Wrapping `M04/M07/M16/M20/M23/M26` into `smc_CircuitGraphObj` & `smc_ExtOpenPortRel` -/
 
 /-- Canonical embedding of any `M04` `CircuitGraph V E` into the categorical spine object type. -/
-def b01_toCircuitGraphObj {V E : Nat} (G : CircuitGraph V E) : m177_CircuitGraphObj :=
+def b01_toCircuitGraphObj {V E : Nat} (G : CircuitGraph V E) : smc_CircuitGraphObj :=
   ⟨V, E, G⟩
 
-/-- Extract the underlying `m177_CircuitGraphObj` from an `M07` `MidpointSimulatorStep`. -/
+/-- Extract the underlying `smc_CircuitGraphObj` from an `M07` `MidpointSimulatorStep`. -/
 def b01_midpointStep_to_GraphObj {F : Type u} [OrderedField F] {V E : Nat}
-    {G : CircuitGraph V E} (_s : MidpointSimulatorStep (F := F) G) : m177_CircuitGraphObj :=
+    {G : CircuitGraph V E} (_s : MidpointSimulatorStep (F := F) G) : smc_CircuitGraphObj :=
   b01_toCircuitGraphObj G
 
-/-- Extract the underlying `m177_CircuitGraphObj` from an `M16` `UnifiedElectromagneticStep`. -/
+/-- Extract the underlying `smc_CircuitGraphObj` from an `M16` `UnifiedElectromagneticStep`. -/
 def b01_unifiedEMStep_to_GraphObj {F : Type u} [OrderedField F] {V E T : Nat}
-    {G : CircuitGraph V E} (_s : UnifiedElectromagneticStep (F := F) (T := T) G) : m177_CircuitGraphObj :=
+    {G : CircuitGraph V E} (_s : UnifiedElectromagneticStep (F := F) (T := T) G) : smc_CircuitGraphObj :=
   b01_toCircuitGraphObj G
 
-/-- Extract the underlying `m177_CircuitGraphObj` from an `M20` `GrandUnifiedElectrodynamicStep`. -/
+/-- Extract the underlying `smc_CircuitGraphObj` from an `M20` `GrandUnifiedElectrodynamicStep`. -/
 def b01_grandUnifiedStep_to_GraphObj {F : Type u} [OrderedField F] {V E T K_mos : Nat}
     {G : CircuitGraph V E} (_s : GrandUnifiedElectrodynamicStep (F := F) (T := T) (K_mos := K_mos) G) :
-    m177_CircuitGraphObj :=
+    smc_CircuitGraphObj :=
   b01_toCircuitGraphObj G
 
-/-- Extract the underlying `m177_CircuitGraphObj` from an `M23` `CompleteElectroThermoMagneticStep`. -/
+/-- Extract the underlying `smc_CircuitGraphObj` from an `M23` `CompleteElectroThermoMagneticStep`. -/
 def b01_completeETMStep_to_GraphObj {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
     {G : CircuitGraph V E}
     (_s : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) :
-    m177_CircuitGraphObj :=
+    smc_CircuitGraphObj :=
   b01_toCircuitGraphObj G
 
-/-- Extract the underlying `m177_CircuitGraphObj` from an `M26` `UniversalQETMStep`. -/
+/-- Extract the underlying `smc_CircuitGraphObj` from an `M26` `UniversalQETMStep`. -/
 def b01_universalQETMStep_to_GraphObj {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
     {G : CircuitGraph V E}
     (_s : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) :
-    m177_CircuitGraphObj :=
+    smc_CircuitGraphObj :=
   b01_toCircuitGraphObj G
 
 /-- Generic algebraic 1→1 open-port balance morphism capturing exact multiphysics power transfer
     `⟨vIn, iIn⟩₁ = ⟨vOut, iOut⟩₁` over any `[NonOrderedField K]`. -/
 def b01_powerBalancePortRel (K : Type u) [NonOrderedField K] :
-    m177_ExtOpenPortRel K 1 1 where
+    smc_ExtOpenPortRel K 1 1 where
   toRel :=
-    { rel := fun vIn iIn vOut iOut => m175_nof_dot vIn iIn = m175_nof_dot vOut iOut }
+    { rel := fun vIn iIn vOut iOut => nofFld_nof_dot vIn iIn = nofFld_nof_dot vOut iOut }
   ext_congr := fun {vIn vIn' iIn iIn' vOut vOut' iOut iOut'} hvIn hiIn hvOut hiOut h => by
-    have hIn : m175_nof_dot vIn iIn = m175_nof_dot vIn' iIn' :=
+    have hIn : nofFld_nof_dot vIn iIn = nofFld_nof_dot vIn' iIn' :=
       _root_.AxiomaticCircuits.finSum_congr (n := 1) (f := fun k => vIn k * iIn k) (g := fun k => vIn' k * iIn' k)
         (fun p => by dsimp only; rw [hvIn p, hiIn p])
-    have hOut : m175_nof_dot vOut iOut = m175_nof_dot vOut' iOut' :=
+    have hOut : nofFld_nof_dot vOut iOut = nofFld_nof_dot vOut' iOut' :=
       _root_.AxiomaticCircuits.finSum_congr (n := 1) (f := fun k => vOut k * iOut k) (g := fun k => vOut' k * iOut' k)
         (fun q => by dsimp only; rw [hvOut q, hiOut q])
     exact hIn.symm.trans (h.trans hOut)
@@ -80,7 +80,7 @@ def b01_powerBalancePortRel (K : Type u) [NonOrderedField K] :
 /-- Generic passive 1→1 open-port morphism over any `[OrderedField F]` parameterized by a
     step-level nonnegativity witness `Q_loss ≥ 0` representing internal dissipation (`P_in - P_out = Q_loss`). -/
 def b01_dissipativeStepPortRel {F : Type u} [OrderedField F] (Q_loss : F) :
-    m177_ExtOpenPortRel F 1 1 where
+    smc_ExtOpenPortRel F 1 1 where
   toRel :=
     { rel := fun vIn iIn vOut iOut =>
         dot vIn iIn - dot vOut iOut = Q_loss ∧ (0 : F) ≤ Q_loss }
@@ -91,47 +91,47 @@ def b01_dissipativeStepPortRel {F : Type u} [OrderedField F] (Q_loss : F) :
       finSum_congr (fun q => by rw [hvOut q, hiOut q])
     exact ⟨by rw [← hIn, ← hOut]; exact hbal, hnn⟩
 
-/-- Wrap an `M07` `MidpointSimulatorStep` as an `m177_ExtOpenPortRel F 1 1` morphism, coupling
+/-- Wrap an `M07` `MidpointSimulatorStep` as an `smc_ExtOpenPortRel F 1 1` morphism, coupling
     its intrinsic Joule dissipation `stepJoule s` with any additional port loss `Q_loss`. -/
 def b01_midpointStep_extOpenPort {F : Type u} [OrderedField F] {V E : Nat}
     {G : CircuitGraph V E} (s : MidpointSimulatorStep (F := F) G) (Q_loss : F) :
-    m177_ExtOpenPortRel F 1 1 :=
+    smc_ExtOpenPortRel F 1 1 :=
   b01_dissipativeStepPortRel (stepJoule s + Q_loss)
 
-/-- Wrap an `M16` `UnifiedElectromagneticStep` as an `m177_ExtOpenPortRel F 1 1` morphism,
+/-- Wrap an `M16` `UnifiedElectromagneticStep` as an `smc_ExtOpenPortRel F 1 1` morphism,
     coupling its intrinsic Joule, diode, and Barkhausen dissipation with `Q_loss`. -/
 def b01_unifiedEMStep_extOpenPort {F : Type u} [OrderedField F] {V E T : Nat}
     {G : CircuitGraph V E} (s : UnifiedElectromagneticStep (F := F) (T := T) G) (Q_loss : F) :
-    m177_ExtOpenPortRel F 1 1 :=
+    smc_ExtOpenPortRel F 1 1 :=
   b01_dissipativeStepPortRel
     (((unifiedStepJoule s + unifiedStepDiodeDiss s) + unifiedStepBarkhausen s) + Q_loss)
 
-/-- Wrap an `M20` `GrandUnifiedElectrodynamicStep` as an `m177_ExtOpenPortRel F 1 1` morphism,
+/-- Wrap an `M20` `GrandUnifiedElectrodynamicStep` as an `smc_ExtOpenPortRel F 1 1` morphism,
     coupling its intrinsic 6-channel dissipation (Joule, diode, Barkhausen, Bertotti, MOSFET,
     memristor) with `Q_loss`. -/
 def b01_grandUnifiedStep_extOpenPort {F : Type u} [OrderedField F] {V E T K_mos : Nat}
     {G : CircuitGraph V E}
     (s : GrandUnifiedElectrodynamicStep (F := F) (T := T) (K_mos := K_mos) G) (Q_loss : F) :
-    m177_ExtOpenPortRel F 1 1 :=
+    smc_ExtOpenPortRel F 1 1 :=
   b01_dissipativeStepPortRel
     ((((((grandStepJoule s + grandStepDiodeDiss s) + grandStepBarkhausen s) +
         grandStepBertottiEddy s) + grandStepMosfetDiss s) + grandStepMemristorDiss s) + Q_loss)
 
-/-- Wrap an `M23` `CompleteElectroThermoMagneticStep` as an `m177_ExtOpenPortRel F 1 1` morphism,
+/-- Wrap an `M23` `CompleteElectroThermoMagneticStep` as an `smc_ExtOpenPortRel F 1 1` morphism,
     coupling its intrinsic electrical dissipation `cetmTotalElecDiss s` with `Q_loss`. -/
 def b01_completeETMStep_extOpenPort {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
     {G : CircuitGraph V E}
     (s : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
     (Q_loss : F) :
-    m177_ExtOpenPortRel F 1 1 :=
+    smc_ExtOpenPortRel F 1 1 :=
   b01_dissipativeStepPortRel (cetmTotalElecDiss s + Q_loss)
 
-/-- Wrap an `M26` `UniversalQETMStep` as an `m177_ExtOpenPortRel F 1 1` morphism, coupling
+/-- Wrap an `M26` `UniversalQETMStep` as an `smc_ExtOpenPortRel F 1 1` morphism, coupling
     `s`'s intrinsic 8-channel multiphysics dissipation `uqetmTotalIrrevDiss s` with `Q_loss`. -/
 def b01_universalQETMStep_extOpenPort {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
     {G : CircuitGraph V E}
     (s : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) (Q_loss : F) :
-    m177_ExtOpenPortRel F 1 1 :=
+    smc_ExtOpenPortRel F 1 1 :=
   b01_dissipativeStepPortRel (uqetmTotalIrrevDiss s + Q_loss)
 
 /-- Intrinsic open-port wrapper for an `M26` `UniversalQETMStep` whose dissipation term IS
@@ -139,11 +139,11 @@ def b01_universalQETMStep_extOpenPort {F : Type u} [OrderedField F] {V E T M N_y
 def b01_universalQETMStep_intrinsicExtOpenPort {F : Type u} [OrderedField F] {V E T M N_yee : Nat}
     {G : CircuitGraph V E}
     (s : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) :
-    m177_ExtOpenPortRel F 1 1 :=
+    smc_ExtOpenPortRel F 1 1 :=
   b01_dissipativeStepPortRel (uqetmTotalIrrevDiss s)
 
 /-- **Bridge Theorem B01.1b (`b01_universalQETMStep_coupled_categorical_energy_ledger`)**:
-    Serial categorical composition `(m177_ExtOpenPortECat F).comp` of two intrinsic
+    Serial categorical composition `(smc_ExtOpenPortECat F).comp` of two intrinsic
     `UniversalQETMStep` open-port morphisms `s1` and `s2` adds their actual physical
     8-channel multiphysics dissipations `uqetmTotalIrrevDiss s1 + uqetmTotalIrrevDiss s2`
     (equivalently `finSum E s1.Q_total_diss + finSum E s2.Q_total_diss` via `uqetm_total_diss_eq`)
@@ -152,18 +152,18 @@ theorem b01_universalQETMStep_coupled_categorical_energy_ledger
     {F : Type u} [OrderedField F] {V E T M N_yee : Nat} {G : CircuitGraph V E}
     (s1 s2 : UniversalQETMStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) :
     (∀ (vIn iIn vOut iOut : Fin 1 → F),
-      ((m177_ExtOpenPortECat F).comp
+      ((smc_ExtOpenPortECat F).comp
         (b01_universalQETMStep_intrinsicExtOpenPort s1)
         (b01_universalQETMStep_intrinsicExtOpenPort s2)).toRel.rel vIn iIn vOut iOut →
       (dot vIn iIn - dot vOut iOut = uqetmTotalIrrevDiss s1 + uqetmTotalIrrevDiss s2) ∧
       (dot vIn iIn - dot vOut iOut = finSum E s1.Q_total_diss + finSum E s2.Q_total_diss) ∧
       (0 : F) ≤ dot vIn iIn - dot vOut iOut) ∧
-    m177_isPassiveOpenPort
-      ((m177_ExtOpenPortECat F).comp
+    smc_isPassiveOpenPort
+      ((smc_ExtOpenPortECat F).comp
         (b01_universalQETMStep_intrinsicExtOpenPort s1)
         (b01_universalQETMStep_intrinsicExtOpenPort s2)).toRel := by
   have h_ledger : ∀ (vIn iIn vOut iOut : Fin 1 → F),
-      ((m177_ExtOpenPortECat F).comp
+      ((smc_ExtOpenPortECat F).comp
         (b01_universalQETMStep_intrinsicExtOpenPort s1)
         (b01_universalQETMStep_intrinsicExtOpenPort s2)).toRel.rel vIn iIn vOut iOut →
       (dot vIn iIn - dot vOut iOut = uqetmTotalIrrevDiss s1 + uqetmTotalIrrevDiss s2) ∧
@@ -190,8 +190,8 @@ theorem b01_universalQETMStep_coupled_categorical_energy_ledger
 
 /-- **Bridge Theorem B01.1 (`b01_circuitGraph_wrapper_roundtrip`)**:
     All five multiphysics step wrappers preserve both the exact underlying `M04` graph inside
-    `m177_CircuitGraphECat` and discrete Green-Gauss coboundary-divergence orthogonality
-    (`⟨d⁰ φ, i⟩_E = ⟨φ, ∂₁ i⟩_V`) across the mapped `m177_CircuitGraphObj`. -/
+    `smc_CircuitGraphECat` and discrete Green-Gauss coboundary-divergence orthogonality
+    (`⟨d⁰ φ, i⟩_E = ⟨φ, ∂₁ i⟩_V`) across the mapped `smc_CircuitGraphObj`. -/
 theorem b01_circuitGraph_wrapper_roundtrip {F : Type u} [OrderedField F]
     {V E T K_mos M N_yee : Nat} {G : CircuitGraph V E}
     (s07 : MidpointSimulatorStep (F := F) G)
@@ -222,100 +222,100 @@ theorem b01_circuitGraph_wrapper_roundtrip {F : Type u} [OrderedField F]
 
 /-- **Bridge Theorem B01.2 (`b01_nonOrd_discrete_green_gauss_and_kcl_naturality`)**:
     Lifts `M04` discrete Green-Gauss (`⟨d⁰ φ, i⟩_E = ⟨φ, ∂₁ i⟩_V`), Faraday-Tellegen
-    (`⟨v, i⟩ + ⟨dΦ, i⟩ = 0`), and pullback/pushforward naturality along any `m177_CircuitGraphHom`
+    (`⟨v, i⟩ + ⟨dΦ, i⟩ = 0`), and pullback/pushforward naturality along any `smc_CircuitGraphHom`
     over an arbitrary `[NonOrderedField K]`. -/
 theorem b01_nonOrd_discrete_green_gauss_and_kcl_naturality
-    {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) :
+    {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) :
     (∀ (phi1 : Fin G1.V → K) (i1 : Fin G1.E → K),
-      m175_nof_dot (m175_nof_coboundary G1.graph phi1) i1 =
-      m175_nof_dot phi1 (m175_nof_divergence G1.graph i1)) ∧
+      nofFld_nof_dot (nofFld_nof_coboundary G1.graph phi1) i1 =
+      nofFld_nof_dot phi1 (nofFld_nof_divergence G1.graph i1)) ∧
     (∀ (phi1 : Fin G1.V → K) (v1 dPhi1 i1 : Fin G1.E → K),
-      (∀ w : Fin G1.V, m175_nof_divergence G1.graph i1 w = 0) →
-      (∀ e : Fin G1.E, v1 e = m175_nof_coboundary G1.graph phi1 e - dPhi1 e) →
-      m175_nof_dot v1 i1 + m175_nof_dot dPhi1 i1 = 0) ∧
+      (∀ w : Fin G1.V, nofFld_nof_divergence G1.graph i1 w = 0) →
+      (∀ e : Fin G1.E, v1 e = nofFld_nof_coboundary G1.graph phi1 e - dPhi1 e) →
+      nofFld_nof_dot v1 i1 + nofFld_nof_dot dPhi1 i1 = 0) ∧
     (∀ (phi2 : Fin G2.V → K) (e1 : Fin G1.E),
-      m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1 =
-      m177_pullbackEdge f (m175_nof_coboundary G2.graph phi2) e1) ∧
+      nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1 =
+      smc_pullbackEdge f (nofFld_nof_coboundary G2.graph phi2) e1) ∧
     (∀ (v2 : Fin G2.E → K) (i1 : Fin G1.E → K),
-      m175_nof_dot (m177_pullbackEdge f v2) i1 =
-      m175_nof_dot v2 (m177_pushforwardCurrent f i1)) ∧
+      nofFld_nof_dot (smc_pullbackEdge f v2) i1 =
+      nofFld_nof_dot v2 (smc_pushforwardCurrent f i1)) ∧
     (∀ (phi2 : Fin G2.V → K) (i1 : Fin G1.E → K),
-      (∀ v1 : Fin G1.V, m175_nof_divergence G1.graph i1 v1 = 0) →
-      m175_nof_dot (m175_nof_coboundary G2.graph phi2) (m177_pushforwardCurrent f i1) = 0) := by
-  have hcat := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
-  exact ⟨fun phi1 i1 => m175_nof_discrete_green_gauss G1.graph phi1 i1,
+      (∀ v1 : Fin G1.V, nofFld_nof_divergence G1.graph i1 v1 = 0) →
+      nofFld_nof_dot (nofFld_nof_coboundary G2.graph phi2) (smc_pushforwardCurrent f i1) = 0) := by
+  have hcat := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
+  exact ⟨fun phi1 i1 => nofFld_nof_discrete_green_gauss G1.graph phi1 i1,
          fun phi1 v1 dPhi1 i1 hdiv hfar =>
-           m175_nof_emergent_faraday_tellegen G1.graph phi1 v1 dPhi1 i1 hdiv hfar,
+           nofFld_nof_emergent_faraday_tellegen G1.graph phi1 v1 dPhi1 i1 hdiv hfar,
          hcat.1, hcat.2.1, hcat.2.2.2⟩
 
 /-- **Bridge Theorem B01.3 (`b01_green_gauss_kcl_nat_three_math_systems`)**:
     Simultaneous instantiation of `b01_nonOrd_discrete_green_gauss_and_kcl_naturality` across
     three distinct mathematical systems: `OrderedField F`, `ComplexExt F`, and `GF5`. -/
 theorem b01_green_gauss_kcl_nat_three_math_systems
-    {F : Type u} [OrderedField F] {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) :
+    {F : Type u} [OrderedField F] {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) :
     (∀ (phi2 : Fin G2.V → F) (i1 : Fin G1.E → F),
-      (∀ v1 : Fin G1.V, m175_nof_divergence G1.graph i1 v1 = 0) →
-      m175_nof_dot (m175_nof_coboundary G2.graph phi2) (m177_pushforwardCurrent f i1) = 0) ∧
+      (∀ v1 : Fin G1.V, nofFld_nof_divergence G1.graph i1 v1 = 0) →
+      nofFld_nof_dot (nofFld_nof_coboundary G2.graph phi2) (smc_pushforwardCurrent f i1) = 0) ∧
     (∀ (phi2 : Fin G2.V → ComplexExt F) (i1 : Fin G1.E → ComplexExt F),
-      (∀ v1 : Fin G1.V, m175_nof_divergence G1.graph i1 v1 = 0) →
-      m175_nof_dot (m175_nof_coboundary G2.graph phi2) (m177_pushforwardCurrent f i1) = 0) ∧
+      (∀ v1 : Fin G1.V, nofFld_nof_divergence G1.graph i1 v1 = 0) →
+      nofFld_nof_dot (nofFld_nof_coboundary G2.graph phi2) (smc_pushforwardCurrent f i1) = 0) ∧
     (∀ (phi2 : Fin G2.V → GF5) (i1 : Fin G1.E → GF5),
-      (∀ v1 : Fin G1.V, m175_nof_divergence G1.graph i1 v1 = 0) →
-      m175_nof_dot (m175_nof_coboundary G2.graph phi2) (m177_pushforwardCurrent f i1) = 0) :=
+      (∀ v1 : Fin G1.V, nofFld_nof_divergence G1.graph i1 v1 = 0) →
+      nofFld_nof_dot (nofFld_nof_coboundary G2.graph phi2) (smc_pushforwardCurrent f i1) = 0) :=
   ⟨(b01_nonOrd_discrete_green_gauss_and_kcl_naturality (K := F) f).2.2.2.2,
    (b01_nonOrd_discrete_green_gauss_and_kcl_naturality (K := ComplexExt F) f).2.2.2.2,
    (b01_nonOrd_discrete_green_gauss_and_kcl_naturality (K := GF5) f).2.2.2.2⟩
 
-/-! ### Part 3: Lossless & Passive Cascade Closure in `m177_ExtOpenPortECat` -/
+/-! ### Part 3: Lossless & Passive Cascade Closure in `smc_ExtOpenPortECat` -/
 
 /-- Every `b01_dissipativeStepPortRel Q_loss` is Brune-passive (`0 ≤ P_in - P_out`). -/
 theorem b01_dissipativeStepPortRel_isPassive {F : Type u} [OrderedField F] (Q_loss : F) :
-    m177_isPassiveOpenPort (b01_dissipativeStepPortRel Q_loss).toRel := by
+    smc_isPassiveOpenPort (b01_dissipativeStepPortRel Q_loss).toRel := by
   intro vIn iIn vOut iOut ⟨hbal, hnn⟩
   rw [hbal]
   exact hnn
 
 /-- Every `b01_powerBalancePortRel K` is lossless over arbitrary `[NonOrderedField K]`. -/
 theorem b01_powerBalancePortRel_isLossless (K : Type u) [NonOrderedField K] :
-    m177_isLosslessOpenPort (b01_powerBalancePortRel K).toRel :=
+    smc_isLosslessOpenPort (b01_powerBalancePortRel K).toRel :=
   fun _ _ _ _ h => h
 
 /-- **Bridge Theorem B01.4 (`b01_extOpenPort_lossless_and_passive_cascade_closure`)**:
-    Composing lossless morphisms via `(m177_ExtOpenPortECat K).comp` and `m177_tensorOpenPort`
+    Composing lossless morphisms via `(smc_ExtOpenPortECat K).comp` and `smc_tensorOpenPort`
     preserves algebraic power balance across any `[NonOrderedField K]`, and composing passive
     morphisms preserves thermodynamic passivity across any `[OrderedField F]`. -/
 theorem b01_extOpenPort_lossless_and_passive_cascade_closure
     {K : Type u} [NonOrderedField K] {F : Type u} [OrderedField F] :
-    (∀ {a b c d : Nat} {R : m177_ExtOpenPortRel K a b} {S : m177_ExtOpenPortRel K b c}
-       {T : m177_ExtOpenPortRel K c d},
-      m177_isLosslessOpenPort R.toRel → m177_isLosslessOpenPort S.toRel →
-      m177_isLosslessOpenPort T.toRel →
-      m177_isLosslessOpenPort ((m177_ExtOpenPortECat K).comp ((m177_ExtOpenPortECat K).comp R S) T).toRel) ∧
+    (∀ {a b c d : Nat} {R : smc_ExtOpenPortRel K a b} {S : smc_ExtOpenPortRel K b c}
+       {T : smc_ExtOpenPortRel K c d},
+      smc_isLosslessOpenPort R.toRel → smc_isLosslessOpenPort S.toRel →
+      smc_isLosslessOpenPort T.toRel →
+      smc_isLosslessOpenPort ((smc_ExtOpenPortECat K).comp ((smc_ExtOpenPortECat K).comp R S) T).toRel) ∧
     (∀ {a1 b1 c1 a2 b2 c2 : Nat}
-       {R1 : m177_ExtOpenPortRel K a1 b1} {S1 : m177_ExtOpenPortRel K b1 c1}
-       {R2 : m177_ExtOpenPortRel K a2 b2} {S2 : m177_ExtOpenPortRel K b2 c2},
-      m177_isLosslessOpenPort R1.toRel → m177_isLosslessOpenPort S1.toRel →
-      m177_isLosslessOpenPort R2.toRel → m177_isLosslessOpenPort S2.toRel →
-      m177_isLosslessOpenPort
-        (m177_tensorOpenPort ((m177_ExtOpenPortECat K).comp R1 S1).toRel
-                             ((m177_ExtOpenPortECat K).comp R2 S2).toRel)) ∧
-    (∀ {a b c d : Nat} {R : m177_ExtOpenPortRel F a b} {S : m177_ExtOpenPortRel F b c}
-       {T : m177_ExtOpenPortRel F c d},
-      m177_isPassiveOpenPort R.toRel → m177_isPassiveOpenPort S.toRel →
-      m177_isPassiveOpenPort T.toRel →
-      m177_isPassiveOpenPort ((m177_ExtOpenPortECat F).comp ((m177_ExtOpenPortECat F).comp R S) T).toRel) ∧
+       {R1 : smc_ExtOpenPortRel K a1 b1} {S1 : smc_ExtOpenPortRel K b1 c1}
+       {R2 : smc_ExtOpenPortRel K a2 b2} {S2 : smc_ExtOpenPortRel K b2 c2},
+      smc_isLosslessOpenPort R1.toRel → smc_isLosslessOpenPort S1.toRel →
+      smc_isLosslessOpenPort R2.toRel → smc_isLosslessOpenPort S2.toRel →
+      smc_isLosslessOpenPort
+        (smc_tensorOpenPort ((smc_ExtOpenPortECat K).comp R1 S1).toRel
+                             ((smc_ExtOpenPortECat K).comp R2 S2).toRel)) ∧
+    (∀ {a b c d : Nat} {R : smc_ExtOpenPortRel F a b} {S : smc_ExtOpenPortRel F b c}
+       {T : smc_ExtOpenPortRel F c d},
+      smc_isPassiveOpenPort R.toRel → smc_isPassiveOpenPort S.toRel →
+      smc_isPassiveOpenPort T.toRel →
+      smc_isPassiveOpenPort ((smc_ExtOpenPortECat F).comp ((smc_ExtOpenPortECat F).comp R S) T).toRel) ∧
     (∀ {a1 b1 c1 a2 b2 c2 : Nat}
-       {R1 : m177_ExtOpenPortRel F a1 b1} {S1 : m177_ExtOpenPortRel F b1 c1}
-       {R2 : m177_ExtOpenPortRel F a2 b2} {S2 : m177_ExtOpenPortRel F b2 c2},
-      m177_isPassiveOpenPort R1.toRel → m177_isPassiveOpenPort S1.toRel →
-      m177_isPassiveOpenPort R2.toRel → m177_isPassiveOpenPort S2.toRel →
-      m177_isPassiveOpenPort
-        (m177_tensorOpenPort ((m177_ExtOpenPortECat F).comp R1 S1).toRel
-                             ((m177_ExtOpenPortECat F).comp R2 S2).toRel)) :=
-  let hLK := m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)
-  let hPF := m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)
+       {R1 : smc_ExtOpenPortRel F a1 b1} {S1 : smc_ExtOpenPortRel F b1 c1}
+       {R2 : smc_ExtOpenPortRel F a2 b2} {S2 : smc_ExtOpenPortRel F b2 c2},
+      smc_isPassiveOpenPort R1.toRel → smc_isPassiveOpenPort S1.toRel →
+      smc_isPassiveOpenPort R2.toRel → smc_isPassiveOpenPort S2.toRel →
+      smc_isPassiveOpenPort
+        (smc_tensorOpenPort ((smc_ExtOpenPortECat F).comp R1 S1).toRel
+                             ((smc_ExtOpenPortECat F).comp R2 S2).toRel)) :=
+  let hLK := smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)
+  let hPF := smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)
   ⟨by
      intro a b c d R S T hR hS hT vIn iIn vOut iOut hRST
      rcases hRST with ⟨vC, iC, hRS, hT_rel⟩
@@ -339,7 +339,7 @@ theorem b01_extOpenPort_lossless_and_passive_cascade_closure
    fun hR1 hS1 hR2 hS2 => hPF.2.2 (hPF.2.1 hR1 hS1) (hPF.2.1 hR2 hS2)⟩
 
 /-- **Bridge Theorem B01.5 (`b01_multiphysics_four_stage_passive_cascade`)**:
-    Four-stage sequential composition `M07 ∘ M16 ∘ M20 ∘ M23` inside `m177_ExtOpenPortECat F`
+    Four-stage sequential composition `M07 ∘ M16 ∘ M20 ∘ M23` inside `smc_ExtOpenPortECat F`
     is unconditionally passive over any `[OrderedField F]`. -/
 theorem b01_multiphysics_four_stage_passive_cascade
     {F : Type u} [OrderedField F] {V E T K_mos M N_yee : Nat} {G : CircuitGraph V E}
@@ -348,20 +348,20 @@ theorem b01_multiphysics_four_stage_passive_cascade
     (s20 : GrandUnifiedElectrodynamicStep (F := F) (T := T) (K_mos := K_mos) G)
     (s23 : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
     (q07 q16 q20 q23 : F) :
-    m177_isPassiveOpenPort
-      ((m177_ExtOpenPortECat F).comp
-        ((m177_ExtOpenPortECat F).comp
+    smc_isPassiveOpenPort
+      ((smc_ExtOpenPortECat F).comp
+        ((smc_ExtOpenPortECat F).comp
           (b01_midpointStep_extOpenPort s07 q07)
           (b01_unifiedEMStep_extOpenPort s16 q16))
-        ((m177_ExtOpenPortECat F).comp
+        ((smc_ExtOpenPortECat F).comp
           (b01_grandUnifiedStep_extOpenPort s20 q20)
           (b01_completeETMStep_extOpenPort s23 q23))).toRel := by
-  exact (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
-    ((m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
+  exact (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
+    ((smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
       (b01_dissipativeStepPortRel_isPassive (stepJoule s07 + q07))
       (b01_dissipativeStepPortRel_isPassive
         (((unifiedStepJoule s16 + unifiedStepDiodeDiss s16) + unifiedStepBarkhausen s16) + q16)))
-    ((m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
+    ((smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1
       (b01_dissipativeStepPortRel_isPassive
         ((((((grandStepJoule s20 + grandStepDiodeDiss s20) + grandStepBarkhausen s20) +
             grandStepBertottiEddy s20) + grandStepMosfetDiss s20) + grandStepMemristorDiss s20) + q20))
@@ -558,20 +558,20 @@ theorem b01_shockley_and_brillouin_derived_strict_monotonicity
     exact add_pos hcap_pos hdt_pos
   exact ⟨h_strict, fun va vb ha hb => nonlinear_newton_step_unique h_strict ha hb⟩
 
-/-! ### Part 6: `M25` Lorentz-Faraday Gyrator & `M29` Kelvin-Onsager 2-Port as `m177_ExtOpenPortRel K 1 1` -/
+/-! ### Part 6: `M25` Lorentz-Faraday Gyrator & `M29` Kelvin-Onsager 2-Port as `smc_ExtOpenPortRel K 1 1` -/
 
 /-- Canonical index `0` of a 1-port bus, avoiding `Fin.ofNat`'s `propext` proof obligation. -/
 def b01_port0 : Fin 1 := ⟨0, Nat.lt_succ_self 0⟩
 
 private theorem b01_nof_dot_one {K : Type u} [NonOrderedField K] (u v : Fin 1 → K) :
-    m175_nof_dot u v = u b01_port0 * v b01_port0 :=
+    nofFld_nof_dot u v = u b01_port0 * v b01_port0 :=
   NonOrderedField.zero_add (u b01_port0 * v b01_port0)
 
 /-- `M25` ideal Lorentz-Faraday electromechanical gyrator (`vOut = Bℓ·iIn`, `vIn = Bℓ·iOut`, i.e.,
     electrical port `(v, i)` coupled losslessly to mechanical port `(F_m, u)`) as an
-    `m177_ExtOpenPortRel K 1 1` morphism over ANY `[NonOrderedField K]`. -/
+    `smc_ExtOpenPortRel K 1 1` morphism over ANY `[NonOrderedField K]`. -/
 def b01_lorentzFaradayGyratorRel {K : Type u} [NonOrderedField K] (Bl : K) :
-    m177_ExtOpenPortRel K 1 1 where
+    smc_ExtOpenPortRel K 1 1 where
   toRel :=
     { rel := fun vIn iIn vOut iOut =>
         vOut b01_port0 = Bl * iIn b01_port0 ∧ vIn b01_port0 = Bl * iOut b01_port0 }
@@ -581,11 +581,11 @@ def b01_lorentzFaradayGyratorRel {K : Type u} [NonOrderedField K] (Bl : K) :
 
 /-- **Bridge Theorem B01.10 (`b01_lorentzFaraday_gyrator_lossless_nonOrd`)**:
     Over ANY `[NonOrderedField K]` (including `OrderedField F`, `ComplexExt F`, and `GF5`), the
-    `M25` Lorentz-Faraday electromechanical gyrator is a lossless `m177_ExtOpenPortRel K 1 1`
+    `M25` Lorentz-Faraday electromechanical gyrator is a lossless `smc_ExtOpenPortRel K 1 1`
     morphism (`⟨vIn, iIn⟩₁ = ⟨vOut, iOut⟩₁`)! -/
 theorem b01_lorentzFaraday_gyrator_lossless_nonOrd
     {K : Type u} [NonOrderedField K] (Bl : K) :
-    m177_isLosslessOpenPort (b01_lorentzFaradayGyratorRel (K := K) Bl).toRel := by
+    smc_isLosslessOpenPort (b01_lorentzFaradayGyratorRel (K := K) Bl).toRel := by
   intro vIn iIn vOut iOut ⟨h1, h2⟩
   rw [b01_nof_dot_one vIn iIn, b01_nof_dot_one vOut iOut, h1, h2]
   calc (Bl * iOut b01_port0) * iIn b01_port0
@@ -595,10 +595,10 @@ theorem b01_lorentzFaraday_gyrator_lossless_nonOrd
 
 /-- `M29` reversible Kelvin-Onsager thermoelectric 2-port (`R = 0, G_th = 0, Π_H = α_S·T_H, Π_C = α_S·T_C`,
     coupling electrical port `(α_S·(T_H - T_C), i)` to thermal Carnot work port `(T_H - T_C, α_S·i)`)
-    as an `m177_ExtOpenPortRel K 1 1` morphism over ANY `[NonOrderedField K]`. -/
+    as an `smc_ExtOpenPortRel K 1 1` morphism over ANY `[NonOrderedField K]`. -/
 def b01_kelvinOnsagerThermoelectricRel {K : Type u} [NonOrderedField K]
     (alpha_S T_H T_C : K) :
-    m177_ExtOpenPortRel K 1 1 where
+    smc_ExtOpenPortRel K 1 1 where
   toRel :=
     { rel := fun vIn iIn vOut iOut =>
         vIn b01_port0 = alpha_S * (T_H - T_C) ∧
@@ -611,11 +611,11 @@ def b01_kelvinOnsagerThermoelectricRel {K : Type u} [NonOrderedField K]
 
 /-- **Bridge Theorem B01.11 (`b01_kelvinOnsager_thermoelectric_lossless_nonOrd`)**:
     Over ANY `[NonOrderedField K]`, the reversible `M29` Kelvin-Onsager thermoelectric 2-port is a
-    lossless `m177_ExtOpenPortRel K 1 1` morphism (`v_e * i_e = (T_H - T_C) * (α_S * i_e)`),
+    lossless `smc_ExtOpenPortRel K 1 1` morphism (`v_e * i_e = (T_H - T_C) * (α_S * i_e)`),
     exact algebraic statement of Carnot reversible work-entropy duality! -/
 theorem b01_kelvinOnsager_thermoelectric_lossless_nonOrd
     {K : Type u} [NonOrderedField K] (alpha_S T_H T_C : K) :
-    m177_isLosslessOpenPort (b01_kelvinOnsagerThermoelectricRel (K := K) alpha_S T_H T_C).toRel := by
+    smc_isLosslessOpenPort (b01_kelvinOnsagerThermoelectricRel (K := K) alpha_S T_H T_C).toRel := by
   intro vIn iIn vOut iOut ⟨h1, h2, h3⟩
   rw [b01_nof_dot_one vIn iIn, b01_nof_dot_one vOut iOut, h1, h2, h3]
   calc (alpha_S * (T_H - T_C)) * iIn b01_port0
@@ -626,36 +626,36 @@ theorem b01_kelvinOnsager_thermoelectric_lossless_nonOrd
 
 /-- **Bridge Theorem B01.12 (`b01_gyrator_kelvin_cascade_lossless_nonOrd`)**:
     Cascading the `M25` Lorentz-Faraday gyrator with the `M29` Kelvin-Onsager thermoelectric 2-port
-    via `(m177_ExtOpenPortECat K).comp` is a lossless electro-thermo-mechanical transducer over ANY
+    via `(smc_ExtOpenPortECat K).comp` is a lossless electro-thermo-mechanical transducer over ANY
     `[NonOrderedField K]` (`OrderedField F`, `ComplexExt F`, and `GF5`). -/
 theorem b01_gyrator_kelvin_cascade_lossless_nonOrd
     {K : Type u} [NonOrderedField K] (Bl alpha_S T_H T_C : K) :
-    m177_isLosslessOpenPort
-      ((m177_ExtOpenPortECat K).comp
+    smc_isLosslessOpenPort
+      ((smc_ExtOpenPortECat K).comp
         (b01_lorentzFaradayGyratorRel (K := K) Bl)
         (b01_kelvinOnsagerThermoelectricRel (K := K) alpha_S T_H T_C)).toRel :=
-  (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1
+  (smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1
     (b01_lorentzFaraday_gyrator_lossless_nonOrd Bl)
     (b01_kelvinOnsager_thermoelectric_lossless_nonOrd alpha_S T_H T_C)
 
-/-- Canonical `FieldLean.Core.UCategory` realization of `m177_ExtOpenPortECat K`. -/
+/-- Canonical `FieldLean.Core.UCategory` realization of `smc_ExtOpenPortECat K`. -/
 def b01_extOpenPortUCat (K : Type u) [NonOrderedField K] : FieldLean.Core.UCategory Nat where
-  Hom         := (m177_ExtOpenPortECat K).Hom
-  equiv       := (m177_ExtOpenPortECat K).equiv
-  id          := (m177_ExtOpenPortECat K).id
-  comp        := (m177_ExtOpenPortECat K).comp
-  equiv_refl  := (m177_ExtOpenPortECat K).equiv_refl
-  equiv_symm  := (m177_ExtOpenPortECat K).equiv_symm
-  equiv_trans := (m177_ExtOpenPortECat K).equiv_trans
-  comp_congr  := (m177_ExtOpenPortECat K).comp_congr
-  id_comp     := (m177_ExtOpenPortECat K).id_comp
-  comp_id     := (m177_ExtOpenPortECat K).comp_id
-  assoc       := (m177_ExtOpenPortECat K).assoc
+  Hom         := (smc_ExtOpenPortECat K).Hom
+  equiv       := (smc_ExtOpenPortECat K).equiv
+  id          := (smc_ExtOpenPortECat K).id
+  comp        := (smc_ExtOpenPortECat K).comp
+  equiv_refl  := (smc_ExtOpenPortECat K).equiv_refl
+  equiv_symm  := (smc_ExtOpenPortECat K).equiv_symm
+  equiv_trans := (smc_ExtOpenPortECat K).equiv_trans
+  comp_congr  := (smc_ExtOpenPortECat K).comp_congr
+  id_comp     := (smc_ExtOpenPortECat K).id_comp
+  comp_id     := (smc_ExtOpenPortECat K).comp_id
+  assoc       := (smc_ExtOpenPortECat K).assoc
 
 /-- Universal Core Rule-4 Opposite-Category Lossless Transducer Cascade over `b01_extOpenPortUCat K`. -/
 theorem b01_universal_core_open_port_opposite_cascade_lossless
     {K : Type u} [NonOrderedField K] (Bl alpha_S T_H T_C : K) :
-    m177_isLosslessOpenPort
+    smc_isLosslessOpenPort
       ((FieldLean.Core.OppositeUCat (b01_extOpenPortUCat K)).comp
         (b01_kelvinOnsagerThermoelectricRel (K := K) alpha_S T_H T_C)
         (b01_lorentzFaradayGyratorRel (K := K) Bl)).toRel :=

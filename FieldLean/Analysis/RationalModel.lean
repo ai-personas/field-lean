@@ -793,7 +793,7 @@ private theorem fl_int_mul_pos {x y : Int} (hx : 0 < x) (hy : 0 < y) : 0 < x * y
     | ofNat b =>
       have ha : 0 < a := (fl_int_ofNat_lt_ofNat_iff 0 a).mp hx
       have hb : 0 < b := (fl_int_ofNat_lt_ofNat_iff 0 b).mp hy
-      exact (fl_int_ofNat_lt_ofNat_iff 0 (a * b)).mpr (_root_.AxiomaticCircuits.m192s17_nat_mul_pos ha hb)
+      exact (fl_int_ofNat_lt_ofNat_iff 0 (a * b)).mpr (_root_.AxiomaticCircuits.pohS17_nat_mul_pos ha hb)
     | negSucc b =>
       exact nomatch hy
   | negSucc a =>
@@ -1133,7 +1133,7 @@ def one  : FieldLeanRat := ⟨1, 1, Nat.succ_pos 0, rfl⟩
 def add (a b : FieldLeanRat) : FieldLeanRat :=
   mkRat (a.num * Int.ofNat b.den + b.num * Int.ofNat a.den)
         (a.den * b.den)
-        (_root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos)
+        (_root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos)
 
 def neg (a : FieldLeanRat) : FieldLeanRat :=
   ⟨-a.num, a.den, a.den_pos, by rw [fl_int_natAbs_neg]; exact a.reduced⟩
@@ -1141,7 +1141,7 @@ def neg (a : FieldLeanRat) : FieldLeanRat :=
 def sub (a b : FieldLeanRat) : FieldLeanRat := add a (neg b)
 
 def mul (a b : FieldLeanRat) : FieldLeanRat :=
-  mkRat (a.num * b.num) (a.den * b.den) (_root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos)
+  mkRat (a.num * b.num) (a.den * b.den) (_root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos)
 
 def inv (a : FieldLeanRat) : FieldLeanRat :=
   match a.num with
@@ -1167,18 +1167,18 @@ instance : LE FieldLeanRat  := ⟨le⟩
 private theorem add_cross_mul (a b : FieldLeanRat) :
     (add a b).num * Int.ofNat (a.den * b.den) =
       (a.num * Int.ofNat b.den + b.num * Int.ofNat a.den) * Int.ofNat (add a b).den :=
-  mkRat_cross_mul _ _ (_root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos)
+  mkRat_cross_mul _ _ (_root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos)
 
 private theorem mul_cross_mul (a b : FieldLeanRat) :
     (mul a b).num * Int.ofNat (a.den * b.den) =
       (a.num * b.num) * Int.ofNat (mul a b).den :=
-  mkRat_cross_mul _ _ (_root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos)
+  mkRat_cross_mul _ _ (_root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos)
 
 private theorem add_assoc_rat (a b c : FieldLeanRat) : add (add a b) c = add a (add b c) := by
-  have hd_ab : 0 < a.den * b.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos
-  have hd_bc : 0 < b.den * c.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos b.den_pos c.den_pos
-  have hd_abc : 0 < (a.den * b.den) * c.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos hd_ab c.den_pos
-  have hd_abc' : 0 < a.den * (b.den * c.den) := _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos hd_bc
+  have hd_ab : 0 < a.den * b.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos
+  have hd_bc : 0 < b.den * c.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos b.den_pos c.den_pos
+  have hd_abc : 0 < (a.den * b.den) * c.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos hd_ab c.den_pos
+  have hd_abc' : 0 < a.den * (b.den * c.den) := _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos hd_bc
   have hl : add (add a b) c =
       mkRat ((a.num * Int.ofNat b.den + b.num * Int.ofNat a.den) * Int.ofNat c.den +
              c.num * Int.ofNat (a.den * b.den))
@@ -1318,7 +1318,7 @@ private theorem add_comm_rat (a b : FieldLeanRat) : add a b = add b a := by
 
 private theorem zero_add_rat (a : FieldLeanRat) : add zero a = a := by
   symm
-  apply eq_mkRat_of_cross_mul (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos 0) a.den_pos)
+  apply eq_mkRat_of_cross_mul (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos 0) a.den_pos)
   change a.num * Int.ofNat (1 * a.den) = (0 * Int.ofNat a.den + a.num * Int.ofNat 1) * Int.ofNat a.den
   rw [Nat.one_mul, _root_.AxiomaticCircuits.shared_359_fl_int_zero_mul, _root_.AxiomaticCircuits.shared_149_i_zero_add]
   change a.num * Int.ofNat a.den = a.num * (1 : Int) * Int.ofNat a.den
@@ -1329,7 +1329,7 @@ private theorem add_zero_rat (a : FieldLeanRat) : add a zero = a := by
 
 private theorem neg_add_cancel_rat (a : FieldLeanRat) : add (neg a) a = zero := by
   symm
-  apply eq_mkRat_of_cross_mul (_root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos a.den_pos)
+  apply eq_mkRat_of_cross_mul (_root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos a.den_pos)
   change (0 : Int) * Int.ofNat (a.den * a.den) =
     ((-a.num) * Int.ofNat a.den + a.num * Int.ofNat a.den) * Int.ofNat 1
   rw [_root_.AxiomaticCircuits.shared_359_fl_int_zero_mul, ← _root_.FieldLean.Core.uInt_add_mul, _root_.AxiomaticCircuits.shared_723_i_add_left_neg, _root_.AxiomaticCircuits.shared_359_fl_int_zero_mul]
@@ -1345,10 +1345,10 @@ private theorem mul_comm_rat (a b : FieldLeanRat) : mul a b = mul b a := by
   rw [_root_.AxiomaticCircuits.shared_329_i_mul_comm a.num b.num, Nat.mul_comm a.den b.den]
 
 private theorem mul_assoc_rat (a b c : FieldLeanRat) : mul (mul a b) c = mul a (mul b c) := by
-  have hd_ab : 0 < a.den * b.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos
-  have hd_bc : 0 < b.den * c.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos b.den_pos c.den_pos
-  have hd_abc : 0 < (a.den * b.den) * c.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos hd_ab c.den_pos
-  have hd_abc' : 0 < a.den * (b.den * c.den) := _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos hd_bc
+  have hd_ab : 0 < a.den * b.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos
+  have hd_bc : 0 < b.den * c.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos b.den_pos c.den_pos
+  have hd_abc : 0 < (a.den * b.den) * c.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos hd_ab c.den_pos
+  have hd_abc' : 0 < a.den * (b.den * c.den) := _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos hd_bc
   have hl : mul (mul a b) c = mkRat ((a.num * b.num) * c.num) ((a.den * b.den) * c.den) hd_abc := by
     apply eq_mkRat_of_cross_mul hd_abc
     have h1 := mul_cross_mul (mul a b) c
@@ -1421,7 +1421,7 @@ private theorem mul_assoc_rat (a b c : FieldLeanRat) : mul (mul a b) c = mul a (
 
 private theorem one_mul_rat (a : FieldLeanRat) : mul one a = a := by
   symm
-  apply eq_mkRat_of_cross_mul (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos 0) a.den_pos)
+  apply eq_mkRat_of_cross_mul (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos 0) a.den_pos)
   change a.num * Int.ofNat (1 * a.den) = ((1 : Int) * a.num) * Int.ofNat a.den
   rw [Nat.one_mul, _root_.AxiomaticCircuits.shared_663_i_one_mul]
 
@@ -1443,7 +1443,7 @@ private theorem mul_inv_cancel_rat {a : FieldLeanRat} (ha : a ≠ zero) : mul a 
     | zero => exact False.elim (hnum_ne h)
     | succ n =>
       have hd_pos : 0 < a.den * (mkRat (Int.ofNat a.den) (n + 1) (Nat.succ_pos n)).den :=
-        _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos (mkRat (Int.ofNat a.den) (n + 1) (Nat.succ_pos n)).den_pos
+        _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos (mkRat (Int.ofNat a.den) (n + 1) (Nat.succ_pos n)).den_pos
       apply eq_mkRat_of_cross_mul hd_pos
       have hmk := mkRat_cross_mul (Int.ofNat a.den) (n + 1) (Nat.succ_pos n)
       change (1 : Int) * Int.ofNat (a.den * (mkRat (Int.ofNat a.den) (n + 1) (Nat.succ_pos n)).den) =
@@ -1455,7 +1455,7 @@ private theorem mul_inv_cancel_rat {a : FieldLeanRat} (ha : a ≠ zero) : mul a 
           fl_int_ofNat_mul]
   | negSucc n =>
     have hd_pos : 0 < a.den * (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den :=
-      _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den_pos
+      _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den_pos
     apply eq_mkRat_of_cross_mul hd_pos
     have hmk := mkRat_cross_mul (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)
     change (1 : Int) * Int.ofNat (a.den * (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den) =
@@ -1485,11 +1485,11 @@ private theorem inv_mul_cancel_rat {a : FieldLeanRat} (ha : a ≠ zero) : mul (i
 
 private theorem left_distrib_rat (a b c : FieldLeanRat) :
     mul a (add b c) = add (mul a b) (mul a c) := by
-  have hd_bc : 0 < b.den * c.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos b.den_pos c.den_pos
-  have hd_l : 0 < a.den * (b.den * c.den) := _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos hd_bc
-  have hd_ab : 0 < a.den * b.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos
-  have hd_ac : 0 < a.den * c.den := _root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos c.den_pos
-  have hd_r : 0 < (a.den * b.den) * (a.den * c.den) := _root_.AxiomaticCircuits.m192s17_nat_mul_pos hd_ab hd_ac
+  have hd_bc : 0 < b.den * c.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos b.den_pos c.den_pos
+  have hd_l : 0 < a.den * (b.den * c.den) := _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos hd_bc
+  have hd_ab : 0 < a.den * b.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos
+  have hd_ac : 0 < a.den * c.den := _root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos c.den_pos
+  have hd_r : 0 < (a.den * b.den) * (a.den * c.den) := _root_.AxiomaticCircuits.pohS17_nat_mul_pos hd_ab hd_ac
   have hl : mul a (add b c) =
       mkRat (a.num * (b.num * Int.ofNat c.den + c.num * Int.ofNat b.den))
             (a.den * (b.den * c.den)) hd_l := by
@@ -1719,8 +1719,8 @@ private theorem add_lt_add_left_rat {a b : FieldLeanRat} (h : lt a b) (c : Field
   have h2 := add_cross_mul c b
   have hd_pos : (0 : Int) < Int.ofNat (c.den * a.den) * Int.ofNat (c.den * b.den) :=
     fl_int_mul_pos
-      ((fl_int_ofNat_lt_ofNat_iff 0 (c.den * a.den)).mpr (_root_.AxiomaticCircuits.m192s17_nat_mul_pos c.den_pos a.den_pos))
-      ((fl_int_ofNat_lt_ofNat_iff 0 (c.den * b.den)).mpr (_root_.AxiomaticCircuits.m192s17_nat_mul_pos c.den_pos b.den_pos))
+      ((fl_int_ofNat_lt_ofNat_iff 0 (c.den * a.den)).mpr (_root_.AxiomaticCircuits.pohS17_nat_mul_pos c.den_pos a.den_pos))
+      ((fl_int_ofNat_lt_ofNat_iff 0 (c.den * b.den)).mpr (_root_.AxiomaticCircuits.pohS17_nat_mul_pos c.den_pos b.den_pos))
   apply fl_int_lt_of_mul_lt_mul_right hd_pos
   have hl : ((add c a).num * Int.ofNat (add c b).den) *
       (Int.ofNat (c.den * a.den) * Int.ofNat (c.den * b.den)) =
@@ -1806,7 +1806,7 @@ private theorem mul_pos_rat {a b : FieldLeanRat} (ha : lt zero a) (hb : lt zero 
   rw [_root_.AxiomaticCircuits.shared_359_fl_int_zero_mul, _root_.AxiomaticCircuits.shared_81_ct_int_mul_one]
   have hmk := mul_cross_mul a b
   apply fl_int_lt_of_mul_lt_mul_right
-    ((fl_int_ofNat_lt_ofNat_iff 0 (a.den * b.den)).mpr (_root_.AxiomaticCircuits.m192s17_nat_mul_pos a.den_pos b.den_pos))
+    ((fl_int_ofNat_lt_ofNat_iff 0 (a.den * b.den)).mpr (_root_.AxiomaticCircuits.pohS17_nat_mul_pos a.den_pos b.den_pos))
   rw [_root_.AxiomaticCircuits.shared_359_fl_int_zero_mul, hmk]
   exact fl_int_mul_pos (fl_int_mul_pos ha hb)
     ((fl_int_ofNat_lt_ofNat_iff 0 (mul a b).den).mpr (mul a b).den_pos)
@@ -1958,7 +1958,7 @@ theorem flGcdAux_eq_flGcd_of_gt {k m n : Nat} (hk : m < k) :
 theorem field_lean_rat_ordered_field_nonvacuous :
     (∃ (_ : OrderedField FieldLeanRat)
        (_ : NonOrderedField (ComplexExt FieldLeanRat))
-       (_ : NonOrderedField (m185_j_EisensteinExt FieldLeanRat)),
+       (_ : NonOrderedField (cas_j_EisensteinExt FieldLeanRat)),
        (0 : FieldLeanRat) < (1 : FieldLeanRat) / 3 ∧
        (⟨0, 1⟩ : ComplexExt FieldLeanRat) * ⟨0, 1⟩ = -1 ∧
        (0 : FieldLeanRat) < (3 : FieldLeanRat)) :=
@@ -1971,7 +1971,7 @@ theorem field_lean_rat_ordered_field_nonvacuous :
 /-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
 section SharedKernelDedup
 
-theorem lift01_ring_sub_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem lift01_ring_sub_add_sub_cancel {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.add (C.sub a b) (C.sub b c) = C.sub a c := by
   rw [C.sub_def, C.sub_def, C.sub_def]
   calc

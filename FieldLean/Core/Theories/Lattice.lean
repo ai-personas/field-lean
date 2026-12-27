@@ -728,4 +728,245 @@ def uNatSemiring : USetoidSemiring (DiscreteSetoid Nat) where
   left_distrib  := uNat_mul_add
   right_distrib := uNat_add_mul
 
+/-! ## 9. Constructive Algebraic SIP Structure Transport Along `SetoidIso` (`0` Univalence) -/
+
+/-- Transport a `USetoidCommMonoid` along any constructive `SetoidIso A B`. -/
+def uSetoidCommMonoid_transport {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (M : USetoidCommMonoid A) : USetoidCommMonoid B where
+  zero := e.fwd.toFun M.zero
+  add  := fun x y => e.fwd.toFun (M.add (e.bwd.toFun x) (e.bwd.toFun y))
+  add_congr := fun hx hy => e.fwd.congr (M.add_congr (e.bwd.congr hx) (e.bwd.congr hy))
+  add_assoc := fun x y z =>
+    e.fwd.congr
+      (A.trans (M.add_congr (e.left_inv _) (A.refl _))
+        (A.trans (M.add_assoc (e.bwd.toFun x) (e.bwd.toFun y) (e.bwd.toFun z))
+          (M.add_congr (A.refl _) (A.symm (e.left_inv _)))))
+  add_comm := fun x y => e.fwd.congr (M.add_comm (e.bwd.toFun x) (e.bwd.toFun y))
+  zero_add := fun x =>
+    B.trans
+      (e.fwd.congr (A.trans (M.add_congr (e.left_inv M.zero) (A.refl _)) (M.zero_add _)))
+      (e.right_inv x)
+  add_zero := fun x =>
+    B.trans
+      (e.fwd.congr (A.trans (M.add_congr (A.refl _) (e.left_inv M.zero)) (M.add_zero _)))
+      (e.right_inv x)
+
+/-- Transport a `USetoidSemiring` along any constructive `SetoidIso A B`. -/
+def uSetoidSemiring_transport {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidSemiring A) : USetoidSemiring B where
+  toUSetoidCommMonoid := uSetoidCommMonoid_transport e R.toUSetoidCommMonoid
+  one := e.fwd.toFun R.one
+  mul := fun x y => e.fwd.toFun (R.mul (e.bwd.toFun x) (e.bwd.toFun y))
+  mul_congr := fun hx hy => e.fwd.congr (R.mul_congr (e.bwd.congr hx) (e.bwd.congr hy))
+  mul_assoc := fun x y z =>
+    e.fwd.congr
+      (A.trans (R.mul_congr (e.left_inv _) (A.refl _))
+        (A.trans (R.mul_assoc (e.bwd.toFun x) (e.bwd.toFun y) (e.bwd.toFun z))
+          (R.mul_congr (A.refl _) (A.symm (e.left_inv _)))))
+  one_mul := fun x =>
+    B.trans
+      (e.fwd.congr (A.trans (R.mul_congr (e.left_inv R.one) (A.refl _)) (R.one_mul _)))
+      (e.right_inv x)
+  mul_one := fun x =>
+    B.trans
+      (e.fwd.congr (A.trans (R.mul_congr (A.refl _) (e.left_inv R.one)) (R.mul_one _)))
+      (e.right_inv x)
+  zero_mul := fun _ =>
+    e.fwd.congr (A.trans (R.mul_congr (e.left_inv R.zero) (A.refl _)) (R.zero_mul _))
+  mul_zero := fun _ =>
+    e.fwd.congr (A.trans (R.mul_congr (A.refl _) (e.left_inv R.zero)) (R.mul_zero _))
+  left_distrib := fun x y z =>
+    e.fwd.congr
+      (A.trans (R.mul_congr (A.refl _) (e.left_inv _))
+        (A.trans (R.left_distrib (e.bwd.toFun x) (e.bwd.toFun y) (e.bwd.toFun z))
+          (R.add_congr (A.symm (e.left_inv _)) (A.symm (e.left_inv _)))))
+  right_distrib := fun x y z =>
+    e.fwd.congr
+      (A.trans (R.mul_congr (e.left_inv _) (A.refl _))
+        (A.trans (R.right_distrib (e.bwd.toFun x) (e.bwd.toFun y) (e.bwd.toFun z))
+          (R.add_congr (A.symm (e.left_inv _)) (A.symm (e.left_inv _)))))
+
+def uSetoidSemiring_transport_fwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidSemiring A) :
+    USemiringHom R (uSetoidSemiring_transport e R) where
+  map      := e.fwd
+  map_zero := B.refl _
+  map_one  := B.refl _
+  map_add  := fun x y => e.fwd.congr (R.add_congr (A.symm (e.left_inv x)) (A.symm (e.left_inv y)))
+  map_mul  := fun x y => e.fwd.congr (R.mul_congr (A.symm (e.left_inv x)) (A.symm (e.left_inv y)))
+
+def uSetoidSemiring_transport_bwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidSemiring A) :
+    USemiringHom (uSetoidSemiring_transport e R) R where
+  map      := e.bwd
+  map_zero := e.left_inv R.zero
+  map_one  := e.left_inv R.one
+  map_add  := fun x y => e.left_inv (R.add (e.bwd.toFun x) (e.bwd.toFun y))
+  map_mul  := fun x y => e.left_inv (R.mul (e.bwd.toFun x) (e.bwd.toFun y))
+
+/-- Transport a possibly non-commutative `USetoidRing` along any constructive `SetoidIso A B`. -/
+def uSetoidRing_transport {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidRing A) : USetoidRing B where
+  toUSetoidSemiring := uSetoidSemiring_transport e R.toUSetoidSemiring
+  neg := fun x => e.fwd.toFun (R.neg (e.bwd.toFun x))
+  sub := fun x y => e.fwd.toFun (R.sub (e.bwd.toFun x) (e.bwd.toFun y))
+  neg_congr := fun h => e.fwd.congr (R.neg_congr (e.bwd.congr h))
+  sub_def := fun x y =>
+    e.fwd.congr (A.trans (R.sub_def (e.bwd.toFun x) (e.bwd.toFun y))
+      (R.add_congr (A.refl _) (A.symm (e.left_inv _))))
+  neg_add_cancel := fun _ =>
+    e.fwd.congr (A.trans (R.add_congr (e.left_inv _) (A.refl _)) (R.neg_add_cancel _))
+  add_neg_cancel := fun _ =>
+    e.fwd.congr (A.trans (R.add_congr (A.refl _) (e.left_inv _)) (R.add_neg_cancel _))
+
+/-- Transport a `USetoidCommRing` along any constructive `SetoidIso A B`. -/
+def uSetoidCommRing_transport {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidCommRing A) : USetoidCommRing B where
+  toUSetoidRing := uSetoidRing_transport e R.toUSetoidRing
+  mul_comm := fun x y => e.fwd.congr (R.mul_comm (e.bwd.toFun x) (e.bwd.toFun y))
+
+def uSetoidCommRing_transport_fwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidCommRing A) :
+    URingHom R (uSetoidCommRing_transport e R) :=
+  uSetoidSemiring_transport_fwdHom e R.toUSetoidSemiring
+
+def uSetoidCommRing_transport_bwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidCommRing A) :
+    URingHom (uSetoidCommRing_transport e R) R :=
+  uSetoidSemiring_transport_bwdHom e R.toUSetoidSemiring
+
+/-- Transport a constructive `UHeytingField` (`Type`-valued apartness & inverse) along `SetoidIso A B`. -/
+def uHeytingField_transport {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (K : UHeytingField.{u1, v} A) : UHeytingField.{u2, v} B where
+  toUSetoidCommRing := uSetoidCommRing_transport e K.toUSetoidCommRing
+  apartZero := fun y => K.apartZero (e.bwd.toFun y)
+  apart_congr := fun h hy => K.apart_congr (e.bwd.congr h) hy
+  inv := fun y hy => e.fwd.toFun (K.inv (e.bwd.toFun y) hy)
+  inv_congr := fun hx hy hxy => e.fwd.congr (K.inv_congr hx hy (e.bwd.congr hxy))
+  one_apartZero := K.apart_congr (A.symm (e.left_inv K.one)) K.one_apartZero
+  zero_not_equiv_one := fun h01 =>
+    K.zero_not_equiv_one
+      (A.trans (A.symm (e.left_inv K.zero)) (A.trans (e.bwd.congr h01) (e.left_inv K.one)))
+  mul_inv_cancel := fun y hy =>
+    e.fwd.congr
+      (A.trans (K.mul_congr (A.refl _) (e.left_inv _)) (K.mul_inv_cancel (e.bwd.toFun y) hy))
+  apart_sum := fun x y hxy =>
+    K.apart_sum (e.bwd.toFun x) (e.bwd.toFun y) (K.apart_congr (e.left_inv _) hxy)
+  apart_tight := fun x y hnot =>
+    B.trans (B.symm (e.right_inv x))
+      (B.trans
+        (e.fwd.congr
+          (K.apart_tight (e.bwd.toFun x) (e.bwd.toFun y) (fun hap =>
+            hnot (K.apart_congr (A.symm (e.left_inv _)) hap))))
+        (e.right_inv y))
+
+def uHeytingField_transport_fwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (K : UHeytingField.{u1, v} A) :
+    UHeytingFieldHom K (uHeytingField_transport e K) where
+  ringHom      := uSetoidCommRing_transport_fwdHom e K.toUSetoidCommRing
+  mapApartZero := fun hx => K.apart_congr (A.symm (e.left_inv _)) hx
+
+def uHeytingField_transport_bwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (K : UHeytingField.{u1, v} A) :
+    UHeytingFieldHom (uHeytingField_transport e K) K where
+  ringHom      := uSetoidCommRing_transport_bwdHom e K.toUSetoidCommRing
+  mapApartZero := fun hy => hy
+
+/-- Transport a constructive `USetoidOrderedField` along any `SetoidIso A B`. -/
+def uSetoidOrderedField_transport {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidOrderedField.{u1, v} A) :
+    USetoidOrderedField.{u2, v} B where
+  toUHeytingField := uHeytingField_transport e R.toUHeytingField
+  lt := fun x y => R.lt (e.bwd.toFun x) (e.bwd.toFun y)
+  le := fun x y => R.le (e.bwd.toFun x) (e.bwd.toFun y)
+  lt_congr := fun hx hy h => R.lt_congr (e.bwd.congr hx) (e.bwd.congr hy) h
+  zero_lt_one :=
+    R.lt_congr (A.symm (e.left_inv R.zero)) (A.symm (e.left_inv R.one)) R.zero_lt_one
+  lt_irrefl := fun x h => R.lt_irrefl (e.bwd.toFun x) h
+  lt_trans := fun h1 h2 => R.lt_trans h1 h2
+  lt_cotrans := fun h z => R.lt_cotrans h (e.bwd.toFun z)
+  le_iff_not_lt := fun x y => R.le_iff_not_lt (e.bwd.toFun x) (e.bwd.toFun y)
+  add_lt_add_left := fun h c =>
+    R.lt_congr (A.symm (e.left_inv _)) (A.symm (e.left_inv _))
+      (R.add_lt_add_left h (e.bwd.toFun c))
+  mul_pos := fun hx hy =>
+    R.lt_congr (A.symm (e.left_inv R.zero)) (A.symm (e.left_inv _))
+      (R.mul_pos
+        (R.lt_congr (e.left_inv R.zero) (A.refl _) hx)
+        (R.lt_congr (e.left_inv R.zero) (A.refl _) hy))
+  apart_of_pos := fun hx => R.apart_of_pos (R.lt_congr (e.left_inv R.zero) (A.refl _) hx)
+  apart_of_neg := fun hx => R.apart_of_neg (R.lt_congr (A.refl _) (e.left_inv R.zero) hx)
+  apart_to_sign := fun hx =>
+    match R.apart_to_sign hx with
+    | .inl hp => .inl (R.lt_congr (A.symm (e.left_inv R.zero)) (A.refl _) hp)
+    | .inr hn => .inr (R.lt_congr (A.refl _) (A.symm (e.left_inv R.zero)) hn)
+
+def uSetoidOrderedField_transport_fwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidOrderedField.{u1, v} A) :
+    UOrderedFieldHom R (uSetoidOrderedField_transport e R) where
+  fieldHom := uHeytingField_transport_fwdHom e R.toUHeytingField
+  mapLt := fun h => R.lt_congr (A.symm (e.left_inv _)) (A.symm (e.left_inv _)) h
+  mapLe := fun h => uOrderedField_le_congr R (A.symm (e.left_inv _)) (A.symm (e.left_inv _)) h
+
+def uSetoidOrderedField_transport_bwdHom {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : USetoidOrderedField.{u1, v} A) :
+    UOrderedFieldHom (uSetoidOrderedField_transport e R) R where
+  fieldHom := uHeytingField_transport_bwdHom e R.toUHeytingField
+  mapLt := fun h => h
+  mapLe := fun h => h
+
+/-- **Algebraic SIP Transport of Cauchy Completeness (`uCauchyCompleteField_transport`)**:
+    Transports an entire constructive `UCauchyCompleteField` (field, order, AND modulus-carrying
+    Cauchy limit operator + convergence specification) across any `SetoidIso A B` (`0` axioms)! -/
+def uCauchyCompleteField_transport {A : SetoidCarrier.{u1}} {B : SetoidCarrier.{u2}}
+    (e : SetoidIso A B) (R : UCauchyCompleteField.{u1, v} A) :
+    UCauchyCompleteField.{u2, v} B :=
+  let RB := uSetoidOrderedField_transport e R.toUSetoidOrderedField
+  let bwdHom := uSetoidSemiring_transport_bwdHom e R.toUSetoidSemiring
+  have hcast : ∀ n : Nat, A.equiv (e.bwd.toFun (unatCast RB.toUSetoidSemiring n))
+                                  (unatCast R.toUSetoidSemiring n) :=
+    USemiringHom.preserves_unatCast bwdHom
+  have hpull : ∀ (seq : Nat → B.Carrier) (mod : Nat → Nat),
+      IsUModCauchy RB seq mod →
+      IsUModCauchy R.toUSetoidOrderedField (fun n => e.bwd.toFun (seq n)) mod := by
+    intro seq mod hC k m n hm hn
+    let ⟨h1, h2⟩ := hC k m n hm hn
+    have hmul_eq : A.equiv
+        (e.bwd.toFun (RB.mul (unatCast RB.toUSetoidSemiring (k + 1)) (RB.sub (seq m) (seq n))))
+        (R.mul (unatCast R.toUSetoidSemiring (k + 1)) (R.sub (e.bwd.toFun (seq m)) (e.bwd.toFun (seq n)))) :=
+      A.trans (e.left_inv _)
+        (R.mul_congr (hcast (k + 1)) (e.left_inv _))
+    have hmul_neg_eq : A.equiv
+        (e.bwd.toFun (RB.mul (unatCast RB.toUSetoidSemiring (k + 1)) (RB.neg (RB.sub (seq m) (seq n)))))
+        (R.mul (unatCast R.toUSetoidSemiring (k + 1)) (R.neg (R.sub (e.bwd.toFun (seq m)) (e.bwd.toFun (seq n))))) :=
+      A.trans (e.left_inv _)
+        (R.mul_congr (hcast (k + 1)) (A.trans (e.left_inv _) (R.neg_congr (e.left_inv _))))
+    exact ⟨uOrderedField_le_congr R.toUSetoidOrderedField hmul_eq (e.left_inv R.one) h1,
+           uOrderedField_le_congr R.toUSetoidOrderedField hmul_neg_eq (e.left_inv R.one) h2⟩
+  { toUSetoidOrderedField := RB
+    lim := fun seq mod hC =>
+      e.fwd.toFun (R.lim (fun n => e.bwd.toFun (seq n)) mod (hpull seq mod hC))
+    lim_spec := fun seq mod hC k n hn => by
+      let hCA := hpull seq mod hC
+      let limA := R.lim (fun i => e.bwd.toFun (seq i)) mod hCA
+      let ⟨hs1, hs2⟩ := R.lim_spec (fun i => e.bwd.toFun (seq i)) mod hCA k n hn
+      have hsub_eq : A.equiv
+          (R.sub (e.bwd.toFun (seq n)) limA)
+          (e.bwd.toFun (RB.sub (seq n) (e.fwd.toFun limA))) :=
+        A.trans (uRing_sub_congr R.toUSetoidRing (A.refl _) (A.symm (e.left_inv limA)))
+                (A.symm (e.left_inv _))
+      have hmul1 : A.equiv
+          (R.mul (unatCast R.toUSetoidSemiring (k + 1)) (R.sub (e.bwd.toFun (seq n)) limA))
+          (e.bwd.toFun (RB.mul (unatCast RB.toUSetoidSemiring (k + 1)) (RB.sub (seq n) (e.fwd.toFun limA)))) :=
+        A.trans (R.mul_congr (A.symm (hcast (k + 1))) hsub_eq)
+                (A.symm (e.left_inv _))
+      have hmul2 : A.equiv
+          (R.mul (unatCast R.toUSetoidSemiring (k + 1)) (R.neg (R.sub (e.bwd.toFun (seq n)) limA)))
+          (e.bwd.toFun (RB.mul (unatCast RB.toUSetoidSemiring (k + 1)) (RB.neg (RB.sub (seq n) (e.fwd.toFun limA))))) :=
+        A.trans (R.mul_congr (A.symm (hcast (k + 1)))
+          (A.trans (R.neg_congr hsub_eq) (A.symm (e.left_inv _))))
+          (A.symm (e.left_inv _))
+      exact ⟨uOrderedField_le_congr R.toUSetoidOrderedField hmul1 (A.symm (e.left_inv R.one)) hs1,
+             uOrderedField_le_congr R.toUSetoidOrderedField hmul2 (A.symm (e.left_inv R.one)) hs2⟩ }
+
 end FieldLean.Core

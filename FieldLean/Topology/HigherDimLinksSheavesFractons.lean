@@ -14,7 +14,7 @@ TOPOLOGY BREAKTHROUGHS (20 PARALLEL DISCOVERY TRACKS `T01–T20`, ZERO AXIOMS)
 ================================================================================
 Unifies 20 frontier circuit topology theorem suites discovered across two waves
 of 10 parallel agents directly onto the canonical `FieldLean.Categorical` and
-`FieldLean.UniversalMath` multi-system spine (`m177_CommRingCore R`,
+`FieldLean.UniversalMath` multi-system spine (`smc_CommRingCore R`,
 `[NonOrderedField K]`, `[OrderedField F]`, `ComplexExt F`, `GF5`, `Bool`,
 and `TropNat`):
 
@@ -71,7 +71,7 @@ section M191_Track_01_t01_non_orientable
 
 
 
-theorem t01_ring_tri_d1_d0 {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem t01_ring_tri_d1_d0 {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.add (C.add (C.sub b a) (C.sub c b)) (C.sub a c) = C.zero := by
   rw [C.sub_def b a, C.sub_def c b, C.sub_def a c]
   calc C.add (C.add (C.add b (C.neg a)) (C.add c (C.neg b))) (C.add a (C.neg c))
@@ -96,11 +96,11 @@ theorem t01_ring_tri_d1_d0 {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
     _ = C.zero := C.add_neg_cancel c
 
 
-theorem t01_ring_two_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+theorem t01_ring_two_mul {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.mul (C.add C.one C.one) a = C.add a a := by
   rw [C.right_distrib C.one C.one a, C.one_mul a]
 
-theorem t01_ring_neg_two_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+theorem t01_ring_neg_two_mul {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.mul (C.neg (C.add C.one C.one)) a = C.add (C.neg a) (C.neg a) := by
   calc C.mul (C.neg (C.add C.one C.one)) a
     _ = C.mul (C.add (C.neg C.one) (C.neg C.one)) a := by rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C C.one C.one]
@@ -117,7 +117,7 @@ theorem t01_ring_neg_two_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
           rw [hneg]
 
 -- Helper: cancel opposite terms in a sum of two 3-term chains
-theorem shared_333_ring_cancel_mid {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem shared_333_ring_cancel_mid {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.add (C.add a b) (C.add (C.neg b) c) = C.add a c :=
   calc C.add (C.add a b) (C.add (C.neg b) c)
     _ = C.add (C.add (C.add a b) (C.neg b)) c := (C.add_assoc _ _ _).symm
@@ -125,7 +125,7 @@ theorem shared_333_ring_cancel_mid {R : Type u} (C : m177_CommRingCore R) (a b c
     _ = C.add (C.add a C.zero) c := by rw [C.add_neg_cancel b]
     _ = C.add a c := by rw [C.add_zero a]
 
-theorem t01_ring_cancel_neg_mid {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem t01_ring_cancel_neg_mid {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.add (C.add a (C.neg b)) (C.add b c) = C.add a c :=
   calc C.add (C.add a (C.neg b)) (C.add b c)
     _ = C.add (C.add (C.add a (C.neg b)) b) c := (C.add_assoc _ _ _).symm
@@ -159,7 +159,7 @@ def t01_rp2F : Nat := 10
 theorem t01_rp2_euler_characteristic : (t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1 := rfl
 
 -- Edge coboundary operator d₀ : C⁰(RP²) → C¹(RP²)
-def t01_rp2D0 {R : Type u} (C : m177_CommRingCore R) (phi : t01_RP2Vert → R) :
+def t01_rp2D0 {R : Type u} (C : smc_CommRingCore R) (phi : t01_RP2Vert → R) :
     t01_RP2Edge → R
   | .e01 => C.sub (phi .v1) (phi .v0)
   | .e02 => C.sub (phi .v2) (phi .v0)
@@ -179,7 +179,7 @@ def t01_rp2D0 {R : Type u} (C : m177_CommRingCore R) (phi : t01_RP2Vert → R) :
 
 -- Face coboundary (curl) operator d₁ : C¹(RP²) → C²(RP²)
 -- Upper cap triangles (around v0) + equatorial band triangles of the hemi-icosahedron
-def t01_rp2D1 {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge → R) :
+def t01_rp2D1 {R : Type u} (C : smc_CommRingCore R) (A : t01_RP2Edge → R) :
     t01_RP2Face → R
   | .f012 => C.add (C.add (A .e01) (A .e12)) (C.neg (A .e02))
   | .f023 => C.add (C.add (A .e02) (A .e23)) (C.neg (A .e03))
@@ -193,8 +193,8 @@ def t01_rp2D1 {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge → R) :
   | .f153 => C.add (C.add (A .e15) (C.neg (A .e35))) (C.neg (A .e13))
 
 -- THEOREM 1: Cochain complex nilpotency d₁(d₀ φ) = 0 identically on all 10 faces of RP² K₆
--- over ANY commutative ring core m177_CommRingCore R!
-theorem t01_rp2_d1_d0_zero {R : Type u} (C : m177_CommRingCore R)
+-- over ANY commutative ring core smc_CommRingCore R!
+theorem t01_rp2_d1_d0_zero {R : Type u} (C : smc_CommRingCore R)
     (phi : t01_RP2Vert → R) (f : t01_RP2Face) :
     t01_rp2D1 C (t01_rp2D0 C phi) f = C.zero := by
   cases f with
@@ -244,7 +244,7 @@ theorem t01_rp2_d1_d0_zero {R : Type u} (C : m177_CommRingCore R)
 -- Summing all 10 oriented RP² face curls equals 2 · (equatorial antipodal loop)
 -- ----------------------------------------------------------------------------
 
-def t01_rp2TotalCurl {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge → R) : R :=
+def t01_rp2TotalCurl {R : Type u} (C : smc_CommRingCore R) (A : t01_RP2Edge → R) : R :=
   let d := t01_rp2D1 C A
   let cap := C.add (C.add (C.add (C.add (d .f012) (d .f023)) (d .f034)) (d .f045)) (d .f051)
   let band := C.add (C.add (C.add (C.add (d .f214) (d .f325)) (d .f431)) (d .f542)) (d .f153)
@@ -252,12 +252,12 @@ def t01_rp2TotalCurl {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge →
 
 -- Equatorial antipodal 5-cycle: v1 → v4 → v2 → v5 → v3 → v1
 -- e14 - e24 + e25 - e35 - e13
-def t01_rp2EquatorialLoop {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge → R) : R :=
+def t01_rp2EquatorialLoop {R : Type u} (C : smc_CommRingCore R) (A : t01_RP2Edge → R) : R :=
   C.add (C.add (C.add (C.add (A .e14) (C.neg (A .e24))) (A .e25)) (C.neg (A .e35)))
     (C.neg (A .e13))
 
 -- Cap sum collapses to the pentagon boundary: e12 + e23 + e34 + e45 - e15
-theorem t01_rp2_cap_sum {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge → R) :
+theorem t01_rp2_cap_sum {R : Type u} (C : smc_CommRingCore R) (A : t01_RP2Edge → R) :
     let d := t01_rp2D1 C A
     C.add (C.add (C.add (C.add (d .f012) (d .f023)) (d .f034)) (d .f045)) (d .f051) =
     C.add (C.add (C.add (C.add (A .e12) (A .e23)) (A .e34)) (A .e45)) (C.neg (A .e15)) := by
@@ -315,7 +315,7 @@ theorem t01_rp2_cap_sum {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge 
           rw [C.add_neg_cancel (A .e01), C.add_zero]
 
 -- Rearrangement helper for a 5-element sum against its negative pentagon
-theorem t01_ring_cancel_pentagon {R : Type u} (C : m177_CommRingCore R)
+theorem t01_ring_cancel_pentagon {R : Type u} (C : smc_CommRingCore R)
     (p1 p2 p3 p4 p5 q : R) :
     C.add (C.add (C.add (C.add (C.add p1 p2) p3) p4) p5)
           (C.add (C.add (C.add (C.add (C.add (C.neg p1) (C.neg p2)) (C.neg p3)) (C.neg p4)) (C.neg p5)) q) = q := by
@@ -331,7 +331,7 @@ theorem t01_ring_cancel_pentagon {R : Type u} (C : m177_CommRingCore R)
     _ = q := C.zero_add q
 
 -- Helper: regroup band sum into (-pentagon) + (loop + loop)
-theorem t01_rp2_band_sum {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge → R) :
+theorem t01_rp2_band_sum {R : Type u} (C : smc_CommRingCore R) (A : t01_RP2Edge → R) :
     let d := t01_rp2D1 C A
     C.add (C.add (C.add (C.add (d .f214) (d .f325)) (d .f431)) (d .f542)) (d .f153) =
     C.add (C.add (C.add (C.add (C.add (C.neg (A .e12)) (C.neg (A .e23))) (C.neg (A .e34)))
@@ -391,8 +391,8 @@ theorem t01_rp2_band_sum {R : Type u} (C : m177_CommRingCore R) (A : t01_RP2Edge
 
 -- THEOREM 2: Orientation-Parity Torsion Anomaly on RP²
 -- Summing ALL 10 oriented RP² face curls does NOT telescope to 0;
--- it equals 2 · (equatorial antipodal loop circulation) over ANY m177_CommRingCore R!
-theorem t01_rp2_total_curl_torsion {R : Type u} (C : m177_CommRingCore R)
+-- it equals 2 · (equatorial antipodal loop circulation) over ANY smc_CommRingCore R!
+theorem t01_rp2_total_curl_torsion {R : Type u} (C : smc_CommRingCore R)
     (A : t01_RP2Edge → R) :
     t01_rp2TotalCurl C A = C.mul (C.add C.one C.one) (t01_rp2EquatorialLoop C A) := by
   dsimp [t01_rp2TotalCurl]
@@ -416,7 +416,7 @@ def t01_kbF : Nat := 4
 
 theorem t01_kb_euler_characteristic : (t01_kbV : Int) - t01_kbE + t01_kbF = 0 := rfl
 
-def t01_kbD0 {R : Type u} (C : m177_CommRingCore R) (phi : t01_KBVert → R) :
+def t01_kbD0 {R : Type u} (C : smc_CommRingCore R) (phi : t01_KBVert → R) :
     t01_KBEdge → R
   | .a0 => C.sub (phi .v10) (phi .v00)
   | .a1 => C.sub (phi .v00) (phi .v10)
@@ -428,14 +428,14 @@ def t01_kbD0 {R : Type u} (C : m177_CommRingCore R) (phi : t01_KBVert → R) :
   | .c1 => C.sub (phi .v10) (phi .v11)
 
 -- Oriented face curls (CCW: bottom + right - top - left; right boundary reversed!)
-def t01_kbD1 {R : Type u} (C : m177_CommRingCore R) (A : t01_KBEdge → R) :
+def t01_kbD1 {R : Type u} (C : smc_CommRingCore R) (A : t01_KBEdge → R) :
     t01_KBFace → R
   | .f00 => C.add (C.add (A .a0) (A .c0)) (C.add (C.neg (A .m0)) (C.neg (A .b0)))
   | .f10 => C.add (C.add (A .a1) (C.neg (A .b1))) (C.add (C.neg (A .m1)) (C.neg (A .c0)))
   | .f01 => C.add (C.add (A .m0) (A .c1)) (C.add (C.neg (A .a0)) (C.neg (A .b1)))
   | .f11 => C.add (C.add (A .m1) (C.neg (A .b0))) (C.add (C.neg (A .a1)) (C.neg (A .c1)))
 
-theorem t01_ring_quad_d1_d0 {R : Type u} (C : m177_CommRingCore R) (p q r s : R) :
+theorem t01_ring_quad_d1_d0 {R : Type u} (C : smc_CommRingCore R) (p q r s : R) :
     C.add (C.add (C.sub q p) (C.sub r q)) (C.add (C.sub s r) (C.sub p s)) = C.zero := by
   have h1 : C.add (C.sub q p) (C.sub r q) = C.sub r p := by
     rw [C.sub_def q p, C.sub_def r q, C.sub_def r p, C.add_comm q (C.neg p), C.add_comm r (C.neg q),
@@ -445,7 +445,7 @@ theorem t01_ring_quad_d1_d0 {R : Type u} (C : m177_CommRingCore R) (p q r s : R)
         _root_.AxiomaticCircuits.shared_333_ring_cancel_mid C (C.neg r) s p, C.add_comm (C.neg r) p]
   rw [h1, h2, ← _root_.AxiomaticCircuits.lift01_ring_neg_sub C r p, C.add_neg_cancel]
 
-theorem t01_kb_d1_d0_zero {R : Type u} (C : m177_CommRingCore R)
+theorem t01_kb_d1_d0_zero {R : Type u} (C : smc_CommRingCore R)
     (phi : t01_KBVert → R) (f : t01_KBFace) :
     t01_kbD1 C (t01_kbD0 C phi) f = C.zero := by
   cases f with
@@ -468,12 +468,12 @@ theorem t01_kb_d1_d0_zero {R : Type u} (C : m177_CommRingCore R)
           _root_.AxiomaticCircuits.lift01_ring_neg_sub C (phi .v10) (phi .v11)]
       exact t01_ring_quad_d1_d0 C (phi .v11) (phi .v01) (phi .v00) (phi .v10)
 
-def t01_kbTotalCurl {R : Type u} (C : m177_CommRingCore R) (A : t01_KBEdge → R) : R :=
+def t01_kbTotalCurl {R : Type u} (C : smc_CommRingCore R) (A : t01_KBEdge → R) : R :=
   let d := t01_kbD1 C A
   C.add (C.add (d .f00) (d .f10)) (C.add (d .f01) (d .f11))
 
 -- THEOREM 2b: Klein bottle total curl = -2 · (b0 + b1) (non-orientable meridian torsion)
-theorem t01_kb_total_curl_torsion {R : Type u} (C : m177_CommRingCore R)
+theorem t01_kb_total_curl_torsion {R : Type u} (C : smc_CommRingCore R)
     (A : t01_KBEdge → R) :
     t01_kbTotalCurl C A = C.mul (C.neg (C.add C.one C.one)) (C.add (A .b0) (A .b1)) := by
   dsimp [t01_kbTotalCurl, t01_kbD1]
@@ -514,7 +514,7 @@ theorem t01_kb_total_curl_torsion {R : Type u} (C : m177_CommRingCore R)
 -- ----------------------------------------------------------------------------
 
 -- Characteristic-2 XOR ring 𝔽₂ on Bool (zero axioms)
-def t01_f2Ring : m177_CommRingCore Bool where
+def t01_f2Ring : smc_CommRingCore Bool where
   zero := false
   one := true
   add := Bool.xor
@@ -536,7 +536,7 @@ def t01_f2Ring : m177_CommRingCore Bool where
   right_distrib := fun a b c => by cases a <;> cases b <;> cases c <;> rfl
 
 -- THEOREM 3a: In ANY characteristic-2 ring (1 + 1 = 0), total RP² face curl vanishes identically
-theorem t01_char2_rp2_total_curl_zero {R : Type u} (C : m177_CommRingCore R)
+theorem t01_char2_rp2_total_curl_zero {R : Type u} (C : smc_CommRingCore R)
     (hchar2 : C.add C.one C.one = C.zero) (A : t01_RP2Edge → R) :
     t01_rp2TotalCurl C A = C.zero := by
   rw [t01_rp2_total_curl_torsion C A, hchar2, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C]
@@ -554,8 +554,8 @@ theorem t01_f2_nontrivial_torsion_cocycle :
   · rfl
   · exact t01_char2_rp2_total_curl_zero t01_f2Ring rfl t01_f2TorsionWitness
 
--- Convert any NonOrderedField K into m177_CommRingCore K
-def t01_fieldToRing {K : Type u} [F : NonOrderedField K] : m177_CommRingCore K where
+-- Convert any NonOrderedField K into smc_CommRingCore K
+def t01_fieldToRing {K : Type u} [F : NonOrderedField K] : smc_CommRingCore K where
   zero := F.zero
   one := F.one
   add := F.add
@@ -705,21 +705,21 @@ section M191_Track_02_t02_bbh_circuits
 
 
 
-theorem shared_519_add_cancel_2 {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem shared_519_add_cancel_2 {R : Type u} (cr : smc_CommRingCore R) (a b : R) :
     cr.add (cr.add a b) (cr.neg b) = a :=
   calc
     cr.add (cr.add a b) (cr.neg b) = cr.add a (cr.add b (cr.neg b)) := cr.add_assoc a b (cr.neg b)
     _ = cr.add a cr.zero := by rw [cr.add_neg_cancel b]
     _ = a := cr.add_zero a
 
-theorem shared_735_add_cancel_pair {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem shared_735_add_cancel_pair {R : Type u} (cr : smc_CommRingCore R) (a b : R) :
     cr.add (cr.add a (cr.neg b)) b = a :=
   calc
     cr.add (cr.add a (cr.neg b)) b = cr.add a (cr.add (cr.neg b) b) := cr.add_assoc a (cr.neg b) b
     _ = cr.add a cr.zero := by rw [cr.neg_add_cancel b]
     _ = a := cr.add_zero a
 
-theorem t02_clifford3_scalar {R : Type u} (cr : m177_CommRingCore R) (tx ty tz x : R) :
+theorem t02_clifford3_scalar {R : Type u} (cr : smc_CommRingCore R) (tx ty tz x : R) :
     cr.add
       (cr.add
         (cr.add (cr.mul tx (cr.mul tx x)) (cr.mul tx (cr.mul ty x)))
@@ -802,13 +802,13 @@ theorem t02_Vec4_ext {R : Type u} {u v : t02_Vec4 R}
     (h10 : u.v10 = v.v10) (h11 : u.v11 = v.v11) : u = v := by
   cases u; cases v; cases h00; cases h01; cases h10; cases h11; rfl
 
-def t02_v4_zero {R : Type u} (cr : m177_CommRingCore R) : t02_Vec4 R :=
+def t02_v4_zero {R : Type u} (cr : smc_CommRingCore R) : t02_Vec4 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t02_v4_add {R : Type u} (cr : m177_CommRingCore R) (u v : t02_Vec4 R) : t02_Vec4 R :=
+def t02_v4_add {R : Type u} (cr : smc_CommRingCore R) (u v : t02_Vec4 R) : t02_Vec4 R :=
   ⟨cr.add u.v00 v.v00, cr.add u.v01 v.v01, cr.add u.v10 v.v10, cr.add u.v11 v.v11⟩
 
-def t02_v4_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t02_Vec4 R) : t02_Vec4 R :=
+def t02_v4_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (v : t02_Vec4 R) : t02_Vec4 R :=
   ⟨cr.mul s v.v00, cr.mul s v.v01, cr.mul s v.v10, cr.mul s v.v11⟩
 
 /-- 2D BBH Quadrupole hopping operators:
@@ -816,20 +816,20 @@ def t02_v4_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t02_Vec4 R)
 def t02_quad_gx {R : Type u} (v : t02_Vec4 R) : t02_Vec4 R :=
   ⟨v.v10, v.v11, v.v00, v.v01⟩
 
-def t02_quad_gy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec4 R) : t02_Vec4 R :=
+def t02_quad_gy {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec4 R) : t02_Vec4 R :=
   ⟨v.v01, v.v00, cr.neg v.v11, cr.neg v.v10⟩
 
-def t02_quad_chiral {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec4 R) : t02_Vec4 R :=
+def t02_quad_chiral {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec4 R) : t02_Vec4 R :=
   ⟨v.v00, cr.neg v.v01, cr.neg v.v10, v.v11⟩
 
-def t02_quad_H {R : Type u} (cr : m177_CommRingCore R) (tx ty : R) (v : t02_Vec4 R) : t02_Vec4 R :=
+def t02_quad_H {R : Type u} (cr : smc_CommRingCore R) (tx ty : R) (v : t02_Vec4 R) : t02_Vec4 R :=
   t02_v4_add cr (t02_v4_smul cr tx (t02_quad_gx v)) (t02_v4_smul cr ty (t02_quad_gy cr v))
 
 theorem t02_quad_gx_sq {R : Type u} (v : t02_Vec4 R) :
     t02_quad_gx (t02_quad_gx v) = v := by
   cases v; rfl
 
-theorem t02_quad_gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec4 R) :
+theorem t02_quad_gy_sq {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec4 R) :
     t02_quad_gy cr (t02_quad_gy cr v) = v := by
   apply t02_Vec4_ext
   · rfl
@@ -837,7 +837,7 @@ theorem t02_quad_gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec4 R) 
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v10
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v11
 
-theorem t02_quad_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec4 R) :
+theorem t02_quad_anticomm_xy {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec4 R) :
     t02_v4_add cr (t02_quad_gx (t02_quad_gy cr v)) (t02_quad_gy cr (t02_quad_gx v))
     = t02_v4_zero cr := by
   apply t02_Vec4_ext
@@ -846,7 +846,7 @@ theorem t02_quad_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Ve
   · exact cr.add_neg_cancel v.v01
   · exact cr.add_neg_cancel v.v00
 
-theorem t02_quad_chiral_anticomm {R : Type u} (cr : m177_CommRingCore R)
+theorem t02_quad_chiral_anticomm {R : Type u} (cr : smc_CommRingCore R)
     (tx ty : R) (v : t02_Vec4 R) :
     t02_v4_add cr (t02_quad_chiral cr (t02_quad_H cr tx ty v))
                   (t02_quad_H cr tx ty (t02_quad_chiral cr v))
@@ -885,7 +885,7 @@ theorem t02_quad_chiral_anticomm {R : Type u} (cr : m177_CommRingCore R)
               rw [cr.neg_add_cancel (cr.mul ty v.v10), cr.zero_add]
       _ = cr.zero := cr.add_neg_cancel (cr.mul tx v.v01)
 
-theorem t02_quad_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
+theorem t02_quad_clifford_sq {R : Type u} (cr : smc_CommRingCore R)
     (tx ty : R) (v : t02_Vec4 R) :
     t02_quad_H cr tx ty (t02_quad_H cr tx ty v)
     = t02_v4_smul cr (cr.add (cr.mul tx tx) (cr.mul ty ty)) v := by
@@ -952,14 +952,14 @@ theorem t02_Vec8_ext {R : Type u} {u v : t02_Vec8 R}
   cases h100; cases h101; cases h110; cases h111
   rfl
 
-def t02_v8_zero {R : Type u} (cr : m177_CommRingCore R) : t02_Vec8 R :=
+def t02_v8_zero {R : Type u} (cr : smc_CommRingCore R) : t02_Vec8 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t02_v8_add {R : Type u} (cr : m177_CommRingCore R) (u v : t02_Vec8 R) : t02_Vec8 R :=
+def t02_v8_add {R : Type u} (cr : smc_CommRingCore R) (u v : t02_Vec8 R) : t02_Vec8 R :=
   ⟨cr.add u.v000 v.v000, cr.add u.v001 v.v001, cr.add u.v010 v.v010, cr.add u.v011 v.v011,
    cr.add u.v100 v.v100, cr.add u.v101 v.v101, cr.add u.v110 v.v110, cr.add u.v111 v.v111⟩
 
-def t02_v8_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t02_Vec8 R) : t02_Vec8 R :=
+def t02_v8_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (v : t02_Vec8 R) : t02_Vec8 R :=
   ⟨cr.mul s v.v000, cr.mul s v.v001, cr.mul s v.v010, cr.mul s v.v011,
    cr.mul s v.v100, cr.mul s v.v101, cr.mul s v.v110, cr.mul s v.v111⟩
 
@@ -971,18 +971,18 @@ def t02_v8_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t02_Vec8 R)
 def t02_oct_Gx {R : Type u} (v : t02_Vec8 R) : t02_Vec8 R :=
   ⟨v.v100, v.v101, v.v110, v.v111, v.v000, v.v001, v.v010, v.v011⟩
 
-def t02_oct_Gy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) : t02_Vec8 R :=
+def t02_oct_Gy {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) : t02_Vec8 R :=
   ⟨v.v010, v.v011, v.v000, v.v001, cr.neg v.v110, cr.neg v.v111, cr.neg v.v100, cr.neg v.v101⟩
 
-def t02_oct_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) : t02_Vec8 R :=
+def t02_oct_Gz {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) : t02_Vec8 R :=
   ⟨v.v001, v.v000, cr.neg v.v011, cr.neg v.v010, cr.neg v.v101, cr.neg v.v100, v.v111, v.v110⟩
 
 /-- Chiral sublattice sign-flip operator `Γ_chiral = σ_z ⊗ σ_z ⊗ σ_z`. -/
-def t02_oct_Gchiral {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) : t02_Vec8 R :=
+def t02_oct_Gchiral {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) : t02_Vec8 R :=
   ⟨v.v000, cr.neg v.v001, cr.neg v.v010, v.v011, cr.neg v.v100, v.v101, v.v110, cr.neg v.v111⟩
 
 /-- Weighted 3D intra-cell octupole Hamiltonian `H(t_x, t_y, t_z) = t_x Γ_x + t_y Γ_y + t_z Γ_z`. -/
-def t02_oct_H {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v : t02_Vec8 R) : t02_Vec8 R :=
+def t02_oct_H {R : Type u} (cr : smc_CommRingCore R) (tx ty tz : R) (v : t02_Vec8 R) : t02_Vec8 R :=
   t02_v8_add cr
     (t02_v8_add cr (t02_v8_smul cr tx (t02_oct_Gx v)) (t02_v8_smul cr ty (t02_oct_Gy cr v)))
     (t02_v8_smul cr tz (t02_oct_Gz cr v))
@@ -991,7 +991,7 @@ theorem t02_oct_Gx_sq {R : Type u} (v : t02_Vec8 R) :
     t02_oct_Gx (t02_oct_Gx v) = v := by
   cases v; rfl
 
-theorem t02_oct_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_Gy_sq {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_oct_Gy cr (t02_oct_Gy cr v) = v := by
   apply t02_Vec8_ext
   · rfl
@@ -1003,7 +1003,7 @@ theorem t02_oct_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
-theorem t02_oct_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_Gz_sq {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_oct_Gz cr (t02_oct_Gz cr v) = v := by
   apply t02_Vec8_ext
   · rfl
@@ -1015,7 +1015,7 @@ theorem t02_oct_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
   · rfl
   · rfl
 
-theorem t02_oct_Gchiral_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_Gchiral_sq {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_oct_Gchiral cr (t02_oct_Gchiral cr v) = v := by
   apply t02_Vec8_ext
   · rfl
@@ -1027,7 +1027,7 @@ theorem t02_oct_Gchiral_sq {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8
   · rfl
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
-theorem t02_oct_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_anticomm_xy {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gx (t02_oct_Gy cr v)) (t02_oct_Gy cr (t02_oct_Gx v))
     = t02_v8_zero cr := by
   apply t02_Vec8_ext
@@ -1040,7 +1040,7 @@ theorem t02_oct_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec
   · exact cr.add_neg_cancel v.v000
   · exact cr.add_neg_cancel v.v001
 
-theorem t02_oct_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_anticomm_yz {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gy cr (t02_oct_Gz cr v)) (t02_oct_Gz cr (t02_oct_Gy cr v))
     = t02_v8_zero cr := by
   apply t02_Vec8_ext
@@ -1057,7 +1057,7 @@ theorem t02_oct_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec
   · change cr.add (cr.neg (cr.neg v.v100)) (cr.neg v.v100) = cr.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.add_neg_cancel v.v100
 
-theorem t02_oct_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_anticomm_zx {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gz cr (t02_oct_Gx v)) (t02_oct_Gx (t02_oct_Gz cr v))
     = t02_v8_zero cr := by
   apply t02_Vec8_ext
@@ -1073,47 +1073,47 @@ theorem t02_oct_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec
 /-! ### Section 3: 3D Octupole Clifford Square Bulk-Gap Theorem -/
 
 /-- Exact vector-space linearity helper for `H(H v)` using the verified Clifford relations. -/
-theorem t02_v8_add_assoc {R : Type u} (cr : m177_CommRingCore R) (a b c : t02_Vec8 R) :
+theorem t02_v8_add_assoc {R : Type u} (cr : smc_CommRingCore R) (a b c : t02_Vec8 R) :
     t02_v8_add cr (t02_v8_add cr a b) c = t02_v8_add cr a (t02_v8_add cr b c) := by
   apply t02_Vec8_ext <;> exact cr.add_assoc _ _ _
 
-theorem t02_v8_add_comm {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R) :
+theorem t02_v8_add_comm {R : Type u} (cr : smc_CommRingCore R) (a b : t02_Vec8 R) :
     t02_v8_add cr a b = t02_v8_add cr b a := by
   apply t02_Vec8_ext <;> exact cr.add_comm _ _
 
-theorem t02_v8_zero_add {R : Type u} (cr : m177_CommRingCore R) (a : t02_Vec8 R) :
+theorem t02_v8_zero_add {R : Type u} (cr : smc_CommRingCore R) (a : t02_Vec8 R) :
     t02_v8_add cr (t02_v8_zero cr) a = a := by
   apply t02_Vec8_ext <;> exact cr.zero_add _
 
-theorem t02_v8_add_zero {R : Type u} (cr : m177_CommRingCore R) (a : t02_Vec8 R) :
+theorem t02_v8_add_zero {R : Type u} (cr : smc_CommRingCore R) (a : t02_Vec8 R) :
     t02_v8_add cr a (t02_v8_zero cr) = a := by
   apply t02_Vec8_ext <;> exact cr.add_zero _
 
-theorem t02_v8_smul_zero {R : Type u} (cr : m177_CommRingCore R) (s : R) :
+theorem t02_v8_smul_zero {R : Type u} (cr : smc_CommRingCore R) (s : R) :
     t02_v8_smul cr s (t02_v8_zero cr) = t02_v8_zero cr := by
   apply t02_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr s
 
-theorem t02_v8_smul_add {R : Type u} (cr : m177_CommRingCore R) (s : R) (a b : t02_Vec8 R) :
+theorem t02_v8_smul_add {R : Type u} (cr : smc_CommRingCore R) (s : R) (a b : t02_Vec8 R) :
     t02_v8_smul cr s (t02_v8_add cr a b) = t02_v8_add cr (t02_v8_smul cr s a) (t02_v8_smul cr s b) := by
   apply t02_Vec8_ext <;> exact cr.left_distrib _ _ _
 
-theorem t02_v8_add_smul {R : Type u} (cr : m177_CommRingCore R) (s t : R) (a : t02_Vec8 R) :
+theorem t02_v8_add_smul {R : Type u} (cr : smc_CommRingCore R) (s t : R) (a : t02_Vec8 R) :
     t02_v8_smul cr (cr.add s t) a = t02_v8_add cr (t02_v8_smul cr s a) (t02_v8_smul cr t a) := by
   apply t02_Vec8_ext <;> exact cr.right_distrib _ _ _
 
-theorem t02_v8_smul_smul {R : Type u} (cr : m177_CommRingCore R) (s t : R) (a : t02_Vec8 R) :
+theorem t02_v8_smul_smul {R : Type u} (cr : smc_CommRingCore R) (s t : R) (a : t02_Vec8 R) :
     t02_v8_smul cr s (t02_v8_smul cr t a) = t02_v8_smul cr (cr.mul s t) a := by
   apply t02_Vec8_ext <;> exact (cr.mul_assoc _ _ _).symm
 
-theorem t02_oct_Gx_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R) :
+theorem t02_oct_Gx_add {R : Type u} (cr : smc_CommRingCore R) (a b : t02_Vec8 R) :
     t02_oct_Gx (t02_v8_add cr a b) = t02_v8_add cr (t02_oct_Gx a) (t02_oct_Gx b) := by
   cases a; cases b; rfl
 
-theorem t02_oct_Gx_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02_Vec8 R) :
+theorem t02_oct_Gx_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t02_Vec8 R) :
     t02_oct_Gx (t02_v8_smul cr s a) = t02_v8_smul cr s (t02_oct_Gx a) := by
   cases a; rfl
 
-theorem t02_oct_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R) :
+theorem t02_oct_Gy_add {R : Type u} (cr : smc_CommRingCore R) (a b : t02_Vec8 R) :
     t02_oct_Gy cr (t02_v8_add cr a b) = t02_v8_add cr (t02_oct_Gy cr a) (t02_oct_Gy cr b) := by
   apply t02_Vec8_ext
   · rfl
@@ -1125,7 +1125,7 @@ theorem t02_oct_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
-theorem t02_oct_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02_Vec8 R) :
+theorem t02_oct_Gy_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t02_Vec8 R) :
     t02_oct_Gy cr (t02_v8_smul cr s a) = t02_v8_smul cr s (t02_oct_Gy cr a) := by
   apply t02_Vec8_ext
   · rfl
@@ -1137,7 +1137,7 @@ theorem t02_oct_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v101).symm
 
-theorem t02_oct_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R) :
+theorem t02_oct_Gz_add {R : Type u} (cr : smc_CommRingCore R) (a b : t02_Vec8 R) :
     t02_oct_Gz cr (t02_v8_add cr a b) = t02_v8_add cr (t02_oct_Gz cr a) (t02_oct_Gz cr b) := by
   apply t02_Vec8_ext
   · rfl
@@ -1149,7 +1149,7 @@ theorem t02_oct_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R
   · rfl
   · rfl
 
-theorem t02_oct_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02_Vec8 R) :
+theorem t02_oct_Gz_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t02_Vec8 R) :
     t02_oct_Gz cr (t02_v8_smul cr s a) = t02_v8_smul cr s (t02_oct_Gz cr a) := by
   apply t02_Vec8_ext
   · rfl
@@ -1161,7 +1161,7 @@ theorem t02_oct_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02
   · rfl
   · rfl
 
-theorem t02_oct_Gchiral_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_Vec8 R) :
+theorem t02_oct_Gchiral_add {R : Type u} (cr : smc_CommRingCore R) (a b : t02_Vec8 R) :
     t02_oct_Gchiral cr (t02_v8_add cr a b)
     = t02_v8_add cr (t02_oct_Gchiral cr a) (t02_oct_Gchiral cr b) := by
   apply t02_Vec8_ext
@@ -1174,7 +1174,7 @@ theorem t02_oct_Gchiral_add {R : Type u} (cr : m177_CommRingCore R) (a b : t02_V
   · rfl
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
-theorem t02_oct_Gchiral_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t02_Vec8 R) :
+theorem t02_oct_Gchiral_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t02_Vec8 R) :
     t02_oct_Gchiral cr (t02_v8_smul cr s a) = t02_v8_smul cr s (t02_oct_Gchiral cr a) := by
   apply t02_Vec8_ext
   · rfl
@@ -1187,10 +1187,10 @@ theorem t02_oct_Gchiral_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a 
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v111).symm
 
 /-- **Theorem 2 (3D Octupole Clifford Square Bulk-Gap Theorem)**:
-    For ANY commutative ring `m177_CommRingCore R` and ANY intra-cell couplings `t_x, t_y, t_z`,
+    For ANY commutative ring `smc_CommRingCore R` and ANY intra-cell couplings `t_x, t_y, t_z`,
     applying `H(t_x, t_y, t_z)` twice collapses all cross-axis interference identically:
     `H(H v) = (t_x² + t_y² + t_z²) · v`. -/
-theorem t02_oct_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
+theorem t02_oct_clifford_sq {R : Type u} (cr : smc_CommRingCore R)
     (tx ty tz : R) (v : t02_Vec8 R) :
     t02_oct_H cr tx ty tz (t02_oct_H cr tx ty tz v)
     = t02_v8_smul cr (cr.add (cr.add (cr.mul tx tx) (cr.mul ty ty)) (cr.mul tz tz)) v := by
@@ -1287,8 +1287,8 @@ theorem t02_oct_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
   rw [← t02_v8_add_smul cr, ← t02_v8_add_smul cr]
 
 /-- **Chiral Sublattice Symmetry Protection Theorem**:
-    `Γ_chiral` anticommutes identically with `H(t_x, t_y, t_z)` over ANY `m177_CommRingCore R`. -/
-theorem t02_oct_chiral_anticomm_Gx {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+    `Γ_chiral` anticommutes identically with `H(t_x, t_y, t_z)` over ANY `smc_CommRingCore R`. -/
+theorem t02_oct_chiral_anticomm_Gx {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gchiral cr (t02_oct_Gx v)) (t02_oct_Gx (t02_oct_Gchiral cr v))
     = t02_v8_zero cr := by
   apply t02_Vec8_ext
@@ -1301,7 +1301,7 @@ theorem t02_oct_chiral_anticomm_Gx {R : Type u} (cr : m177_CommRingCore R) (v : 
   · exact cr.add_neg_cancel v.v010
   · exact cr.neg_add_cancel v.v011
 
-theorem t02_oct_chiral_anticomm_Gy {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_chiral_anticomm_Gy {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gchiral cr (t02_oct_Gy cr v)) (t02_oct_Gy cr (t02_oct_Gchiral cr v))
     = t02_v8_zero cr := by
   apply t02_Vec8_ext
@@ -1318,7 +1318,7 @@ theorem t02_oct_chiral_anticomm_Gy {R : Type u} (cr : m177_CommRingCore R) (v : 
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
 
-theorem t02_oct_chiral_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t02_Vec8 R) :
+theorem t02_oct_chiral_anticomm_Gz {R : Type u} (cr : smc_CommRingCore R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gchiral cr (t02_oct_Gz cr v)) (t02_oct_Gz cr (t02_oct_Gchiral cr v))
     = t02_v8_zero cr := by
   apply t02_Vec8_ext
@@ -1335,7 +1335,7 @@ theorem t02_oct_chiral_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : 
   · exact cr.add_neg_cancel v.v111
   · exact cr.neg_add_cancel v.v110
 
-theorem t02_oct_chiral_anticomm_H {R : Type u} (cr : m177_CommRingCore R)
+theorem t02_oct_chiral_anticomm_H {R : Type u} (cr : smc_CommRingCore R)
     (tx ty tz : R) (v : t02_Vec8 R) :
     t02_v8_add cr (t02_oct_Gchiral cr (t02_oct_H cr tx ty tz v))
                   (t02_oct_H cr tx ty tz (t02_oct_Gchiral cr v))
@@ -1373,7 +1373,7 @@ theorem t02_oct_chiral_anticomm_H {R : Type u} (cr : m177_CommRingCore R)
 
 /-! ### Section 4: Exact 3D Open-Boundary 0D Octupole Corner Zero-Mode Theorem over `[NonOrderedField K]` -/
 
-def t02_field_to_commRing {K : Type u} [NonOrderedField K] : m177_CommRingCore K where
+def t02_field_to_commRing {K : Type u} [NonOrderedField K] : smc_CommRingCore K where
   zero := NonOrderedField.zero
   one := NonOrderedField.one
   add := (· + ·)
@@ -1594,12 +1594,12 @@ section M191_Track_03_t03_cubical_hodge
 /-!
 ## Track 03: 3D Volumetric Cubical De Rham-Hodge Cochain Complex
 ## & 3-Torus T³ Helmholtz-Hodge 3-Way Splitting
-Zero-axiom, Init-only constructive formalization over arbitrary `m177_CommRingCore R`
+Zero-axiom, Init-only constructive formalization over arbitrary `smc_CommRingCore R`
 and `[OrderedField F]`.
 -/
 
 section RingHelpers
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 
 
@@ -1811,28 +1811,28 @@ structure t03_CubeC2 (R : Type u) where
 structure t03_CubeC3 (R : Type u) where
   w : R
 
-def t03_CubeC0_zero {R : Type u} (cr : m177_CommRingCore R) : t03_CubeC0 R :=
+def t03_CubeC0_zero {R : Type u} (cr : smc_CommRingCore R) : t03_CubeC0 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t03_CubeC1_zero {R : Type u} (cr : m177_CommRingCore R) : t03_CubeC1 R :=
+def t03_CubeC1_zero {R : Type u} (cr : smc_CommRingCore R) : t03_CubeC1 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t03_CubeC2_zero {R : Type u} (cr : m177_CommRingCore R) : t03_CubeC2 R :=
+def t03_CubeC2_zero {R : Type u} (cr : smc_CommRingCore R) : t03_CubeC2 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t03_CubeC3_zero {R : Type u} (cr : m177_CommRingCore R) : t03_CubeC3 R :=
+def t03_CubeC3_zero {R : Type u} (cr : smc_CommRingCore R) : t03_CubeC3 R :=
   ⟨cr.zero⟩
 
-def t03_CubeC1_add {R : Type u} (cr : m177_CommRingCore R)
+def t03_CubeC1_add {R : Type u} (cr : smc_CommRingCore R)
     (a b : t03_CubeC1 R) : t03_CubeC1 R :=
   ⟨cr.add a.ex00 b.ex00, cr.add a.ex10 b.ex10, cr.add a.ex01 b.ex01, cr.add a.ex11 b.ex11,
    cr.add a.ey00 b.ey00, cr.add a.ey10 b.ey10, cr.add a.ey01 b.ey01, cr.add a.ey11 b.ey11,
    cr.add a.ez00 b.ez00, cr.add a.ez10 b.ez10, cr.add a.ez01 b.ez01, cr.add a.ez11 b.ez11⟩
 
 /-- Discrete 3D gradient `d₀ : C⁰ → C¹`. -/
-def t03_Cube_d0 {R : Type u} (cr : m177_CommRingCore R) (φ : t03_CubeC0 R) : t03_CubeC1 R :=
+def t03_Cube_d0 {R : Type u} (cr : smc_CommRingCore R) (φ : t03_CubeC0 R) : t03_CubeC1 R :=
   { ex00 := cr.sub φ.v100 φ.v000
     ex10 := cr.sub φ.v110 φ.v010
     ex01 := cr.sub φ.v101 φ.v001
@@ -1847,7 +1847,7 @@ def t03_Cube_d0 {R : Type u} (cr : m177_CommRingCore R) (φ : t03_CubeC0 R) : t0
     ez11 := cr.sub φ.v111 φ.v110 }
 
 /-- Discrete 3D curl `d₁ : C¹ → C²` (all 6 oriented square faces). -/
-def t03_Cube_d1 {R : Type u} (cr : m177_CommRingCore R) (A : t03_CubeC1 R) : t03_CubeC2 R :=
+def t03_Cube_d1 {R : Type u} (cr : smc_CommRingCore R) (A : t03_CubeC1 R) : t03_CubeC2 R :=
   { fx0 := cr.sub (cr.sub (cr.add A.ey00 A.ez01) A.ey01) A.ez00
     fx1 := cr.sub (cr.sub (cr.add A.ey10 A.ez11) A.ey11) A.ez10
     fy0 := cr.sub (cr.sub (cr.add A.ez00 A.ex01) A.ez10) A.ex00
@@ -1856,14 +1856,14 @@ def t03_Cube_d1 {R : Type u} (cr : m177_CommRingCore R) (A : t03_CubeC1 R) : t03
     fz1 := cr.sub (cr.sub (cr.add A.ex01 A.ey11) A.ex11) A.ey01 }
 
 /-- Discrete 3D divergence `d₂ : C² → C³` (signed outward flux across 6 faces). -/
-def t03_Cube_d2 {R : Type u} (cr : m177_CommRingCore R) (F : t03_CubeC2 R) : t03_CubeC3 R :=
+def t03_Cube_d2 {R : Type u} (cr : smc_CommRingCore R) (F : t03_CubeC2 R) : t03_CubeC3 R :=
   { w := cr.add (cr.add (cr.sub F.fx1 F.fx0) (cr.sub F.fy1 F.fy0)) (cr.sub F.fz1 F.fz0) }
 
 /-- Euler characteristic of the 3D unit cube: `V - E + F - W = 8 - 12 + 6 - 1 = 1`. -/
 private theorem t03_Cube_euler_char : (8 : Int) - 12 + 6 - 1 = 1 := rfl
 
 /-- Theorem 1a: Exact 3D discrete curl-of-gradient vanishes on all 6 faces (`d₁(d₀ φ) = 0`). -/
-theorem t03_Cube_d1_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t03_CubeC0 R) :
+theorem t03_Cube_d1_d0_zero {R : Type u} (cr : smc_CommRingCore R) (φ : t03_CubeC0 R) :
     t03_Cube_d1 cr (t03_Cube_d0 cr φ) = t03_CubeC2_zero cr := by
   unfold t03_Cube_d1 t03_Cube_d0 t03_CubeC2_zero
   congr 1
@@ -1876,7 +1876,7 @@ theorem t03_Cube_d1_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t03_Cu
 
 /-- Theorem 1b: Exact 3D discrete div-of-curl vanishes across all 12 shared edges
     (`d₂(d₁ A) = 0`, no magnetic monopoles for any vector potential 1-cochain `A`). -/
-theorem t03_Cube_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t03_CubeC1 R) :
+theorem t03_Cube_d2_d1_zero {R : Type u} (cr : smc_CommRingCore R) (A : t03_CubeC1 R) :
     t03_Cube_d2 cr (t03_Cube_d1 cr A) = t03_CubeC3_zero cr := by
   unfold t03_Cube_d2 t03_Cube_d1 t03_CubeC3_zero
   congr 1
@@ -1925,7 +1925,7 @@ theorem t03_Cube_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t03_Cub
 -/
 
 /-- Formal boundary operator `∂₁ : C¹ → C⁰` (exact transpose of `d₀`). -/
-def t03_Cube_b1 {R : Type u} (cr : m177_CommRingCore R) (J : t03_CubeC1 R) : t03_CubeC0 R :=
+def t03_Cube_b1 {R : Type u} (cr : smc_CommRingCore R) (J : t03_CubeC1 R) : t03_CubeC0 R :=
   { v000 := cr.neg (cr.add (cr.add J.ex00 J.ey00) J.ez00)
     v100 := cr.sub J.ex00 (cr.add J.ey10 J.ez10)
     v010 := cr.sub J.ey00 (cr.add J.ex10 J.ez01)
@@ -1936,7 +1936,7 @@ def t03_Cube_b1 {R : Type u} (cr : m177_CommRingCore R) (J : t03_CubeC1 R) : t03
     v111 := cr.add (cr.add J.ex11 J.ey11) J.ez11 }
 
 /-- Formal boundary operator `∂₂ : C² → C¹` (exact transpose of `d₁`). -/
-def t03_Cube_b2 {R : Type u} (cr : m177_CommRingCore R) (F : t03_CubeC2 R) : t03_CubeC1 R :=
+def t03_Cube_b2 {R : Type u} (cr : smc_CommRingCore R) (F : t03_CubeC2 R) : t03_CubeC1 R :=
   { ex00 := cr.sub F.fz0 F.fy0
     ex10 := cr.neg (cr.add F.fz0 F.fy1)
     ex01 := cr.add F.fz1 F.fy0
@@ -1951,7 +1951,7 @@ def t03_Cube_b2 {R : Type u} (cr : m177_CommRingCore R) (F : t03_CubeC2 R) : t03
     ez11 := cr.sub F.fx1 F.fy1 }
 
 /-- Formal boundary operator `∂₃ : C³ → C²` (exact transpose of `d₂`). -/
-def t03_Cube_b3 {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_CubeC3 R) : t03_CubeC2 R :=
+def t03_Cube_b3 {R : Type u} (cr : smc_CommRingCore R) (ρ : t03_CubeC3 R) : t03_CubeC2 R :=
   { fx0 := cr.neg ρ.w
     fx1 := ρ.w
     fy0 := cr.neg ρ.w
@@ -1960,7 +1960,7 @@ def t03_Cube_b3 {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_CubeC3 R) : t0
     fz1 := ρ.w }
 
 /-- Inner product on 0-cochains `C⁰`. -/
-def t03_Cube_inner0 {R : Type u} (cr : m177_CommRingCore R)
+def t03_Cube_inner0 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t03_CubeC0 R) : R :=
   cr.add
     (cr.add (cr.add (cr.mul a.v000 b.v000) (cr.mul a.v100 b.v100))
@@ -1969,7 +1969,7 @@ def t03_Cube_inner0 {R : Type u} (cr : m177_CommRingCore R)
             (cr.add (cr.mul a.v011 b.v011) (cr.mul a.v111 b.v111)))
 
 /-- Inner product on 1-cochains `C¹`. -/
-def t03_Cube_inner1 {R : Type u} (cr : m177_CommRingCore R)
+def t03_Cube_inner1 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t03_CubeC1 R) : R :=
   cr.add
     (cr.add
@@ -1981,7 +1981,7 @@ def t03_Cube_inner1 {R : Type u} (cr : m177_CommRingCore R)
             (cr.add (cr.mul a.ez01 b.ez01) (cr.mul a.ez11 b.ez11)))
 
 /-- Inner product on 2-cochains `C²`. -/
-def t03_Cube_inner2 {R : Type u} (cr : m177_CommRingCore R)
+def t03_Cube_inner2 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t03_CubeC2 R) : R :=
   cr.add
     (cr.add (cr.add (cr.mul a.fx0 b.fx0) (cr.mul a.fx1 b.fx1))
@@ -1989,12 +1989,12 @@ def t03_Cube_inner2 {R : Type u} (cr : m177_CommRingCore R)
     (cr.add (cr.mul a.fz0 b.fz0) (cr.mul a.fz1 b.fz1))
 
 /-- Inner product on 3-cochains `C³`. -/
-def t03_Cube_inner3 {R : Type u} (cr : m177_CommRingCore R)
+def t03_Cube_inner3 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t03_CubeC3 R) : R :=
   cr.mul a.w b.w
 
 /-- Theorem 2a: Boundary nilpotency `∂₁(∂₂ F) = 0`. -/
-theorem t03_Cube_b1_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_CubeC2 R) :
+theorem t03_Cube_b1_b2_zero {R : Type u} (cr : smc_CommRingCore R) (F : t03_CubeC2 R) :
     t03_Cube_b1 cr (t03_Cube_b2 cr F) = t03_CubeC0_zero cr := by
   unfold t03_Cube_b1 t03_Cube_b2 t03_CubeC0_zero
   congr 1
@@ -2056,7 +2056,7 @@ theorem t03_Cube_b1_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_Cub
     exact t03_add_pair_cancel cr F.fy1 F.fx1
 
 /-- Theorem 2b: Boundary nilpotency `∂₂(∂₃ ρ) = 0`. -/
-theorem t03_Cube_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_CubeC3 R) :
+theorem t03_Cube_b2_b3_zero {R : Type u} (cr : smc_CommRingCore R) (ρ : t03_CubeC3 R) :
     t03_Cube_b2 cr (t03_Cube_b3 cr ρ) = t03_CubeC1_zero cr := by
   unfold t03_Cube_b2 t03_Cube_b3 t03_CubeC1_zero
   congr 1
@@ -2074,7 +2074,7 @@ theorem t03_Cube_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_Cu
   · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
 
 /-- Theorem 2c: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₂ B, ρ⟩₃ = ⟨B, ∂₃ ρ⟩₂`. -/
-theorem t03_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
+theorem t03_Cube_adj_d2_b3 {R : Type u} (cr : smc_CommRingCore R)
     (B : t03_CubeC2 R) (ρ : t03_CubeC3 R) :
     t03_Cube_inner3 cr (t03_Cube_d2 cr B) ρ =
     t03_Cube_inner2 cr B (t03_Cube_b3 cr ρ) := by
@@ -2088,7 +2088,7 @@ theorem t03_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
   rw [cr.add_comm (cr.mul B.fz1 ρ.w) (cr.neg (cr.mul B.fz0 ρ.w))]
 
 /-- Theorem 2d: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₀ φ, J⟩₁ = ⟨φ, ∂₁ J⟩₀`. -/
-theorem t03_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
+theorem t03_Cube_adj_d0_b1 {R : Type u} (cr : smc_CommRingCore R)
     (φ : t03_CubeC0 R) (J : t03_CubeC1 R) :
     t03_Cube_inner1 cr (t03_Cube_d0 cr φ) J =
     t03_Cube_inner0 cr φ (t03_Cube_b1 cr J) := by
@@ -2197,7 +2197,7 @@ theorem t03_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
     rw [cr.add_comm (cr.neg (cr.mul φ.v110 J.ez11)) (cr.mul φ.v111 J.ez11)]
 
 /-- Theorem 2e: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₁ E, B⟩₂ = ⟨E, ∂₂ B⟩₁`. -/
-theorem t03_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
+theorem t03_Cube_adj_d1_b2 {R : Type u} (cr : smc_CommRingCore R)
     (E : t03_CubeC1 R) (B : t03_CubeC2 R) :
     t03_Cube_inner2 cr (t03_Cube_d1 cr E) B =
     t03_Cube_inner1 cr E (t03_Cube_b2 cr B) := by
@@ -2363,39 +2363,39 @@ structure t03_T3C2 (R : Type u) where
   fz : R
 structure t03_T3C3 (R : Type u) where w : R
 
-def t03_T3C0_zero {R : Type u} (cr : m177_CommRingCore R) : t03_T3C0 R := ⟨cr.zero⟩
-def t03_T3C1_zero {R : Type u} (cr : m177_CommRingCore R) : t03_T3C1 R := ⟨cr.zero, cr.zero, cr.zero⟩
-def t03_T3C2_zero {R : Type u} (cr : m177_CommRingCore R) : t03_T3C2 R := ⟨cr.zero, cr.zero, cr.zero⟩
-def t03_T3C3_zero {R : Type u} (cr : m177_CommRingCore R) : t03_T3C3 R := ⟨cr.zero⟩
+def t03_T3C0_zero {R : Type u} (cr : smc_CommRingCore R) : t03_T3C0 R := ⟨cr.zero⟩
+def t03_T3C1_zero {R : Type u} (cr : smc_CommRingCore R) : t03_T3C1 R := ⟨cr.zero, cr.zero, cr.zero⟩
+def t03_T3C2_zero {R : Type u} (cr : smc_CommRingCore R) : t03_T3C2 R := ⟨cr.zero, cr.zero, cr.zero⟩
+def t03_T3C3_zero {R : Type u} (cr : smc_CommRingCore R) : t03_T3C3 R := ⟨cr.zero⟩
 
 /-- Coboundary `d₀ : C⁰(T³) → C¹(T³)` (opposite vertices identified). -/
-def t03_T3_d0 {R : Type u} (cr : m177_CommRingCore R) (φ : t03_T3C0 R) : t03_T3C1 R :=
+def t03_T3_d0 {R : Type u} (cr : smc_CommRingCore R) (φ : t03_T3C0 R) : t03_T3C1 R :=
   { ix := cr.sub φ.v φ.v
     iy := cr.sub φ.v φ.v
     iz := cr.sub φ.v φ.v }
 
 /-- Coboundary `d₁ : C¹(T³) → C²(T³)` (opposite edges identified). -/
-def t03_T3_d1 {R : Type u} (cr : m177_CommRingCore R) (A : t03_T3C1 R) : t03_T3C2 R :=
+def t03_T3_d1 {R : Type u} (cr : smc_CommRingCore R) (A : t03_T3C1 R) : t03_T3C2 R :=
   { fx := cr.sub (cr.sub (cr.add A.iy A.iz) A.iy) A.iz
     fy := cr.sub (cr.sub (cr.add A.iz A.ix) A.iz) A.ix
     fz := cr.sub (cr.sub (cr.add A.ix A.iy) A.ix) A.iy }
 
 /-- Coboundary `d₂ : C²(T³) → C³(T³)` (opposite faces identified). -/
-def t03_T3_d2 {R : Type u} (cr : m177_CommRingCore R) (F : t03_T3C2 R) : t03_T3C3 R :=
+def t03_T3_d2 {R : Type u} (cr : smc_CommRingCore R) (F : t03_T3C2 R) : t03_T3C3 R :=
   { w := cr.add (cr.add (cr.sub F.fx F.fx) (cr.sub F.fy F.fy)) (cr.sub F.fz F.fz) }
 
 /-- Boundary `∂₁ : C¹(T³) → C⁰(T³)` (transpose of `d₀`). -/
-def t03_T3_b1 {R : Type u} (cr : m177_CommRingCore R) (J : t03_T3C1 R) : t03_T3C0 R :=
+def t03_T3_b1 {R : Type u} (cr : smc_CommRingCore R) (J : t03_T3C1 R) : t03_T3C0 R :=
   { v := cr.add (cr.add (cr.sub J.ix J.ix) (cr.sub J.iy J.iy)) (cr.sub J.iz J.iz) }
 
 /-- Boundary `∂₂ : C²(T³) → C¹(T³)` (transpose of `d₁`). -/
-def t03_T3_b2 {R : Type u} (cr : m177_CommRingCore R) (F : t03_T3C2 R) : t03_T3C1 R :=
+def t03_T3_b2 {R : Type u} (cr : smc_CommRingCore R) (F : t03_T3C2 R) : t03_T3C1 R :=
   { ix := cr.add (cr.sub F.fz F.fz) (cr.sub F.fy F.fy)
     iy := cr.add (cr.sub F.fx F.fx) (cr.sub F.fz F.fz)
     iz := cr.add (cr.sub F.fy F.fy) (cr.sub F.fx F.fx) }
 
 /-- Boundary `∂₃ : C³(T³) → C²(T³)` (transpose of `d₂`). -/
-def t03_T3_b3 {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_T3C3 R) : t03_T3C2 R :=
+def t03_T3_b3 {R : Type u} (cr : smc_CommRingCore R) (ρ : t03_T3C3 R) : t03_T3C2 R :=
   { fx := cr.sub ρ.w ρ.w
     fy := cr.sub ρ.w ρ.w
     fz := cr.sub ρ.w ρ.w }
@@ -2403,13 +2403,13 @@ def t03_T3_b3 {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_T3C3 R) : t03_T3
 /-- Euler characteristic of the 3-torus `T³`: `V - E + F - W = 1 - 3 + 3 - 1 = 0`. -/
 theorem t03_T3_euler_char : (1 : Int) - 3 + 3 - 1 = 0 := rfl
 
-private theorem t03_sub_pair_self {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+private theorem t03_sub_pair_self {R : Type u} (cr : smc_CommRingCore R) (a b : R) :
     cr.sub (cr.sub (cr.add a b) a) b = cr.zero := by
   rw [cr.sub_def, cr.sub_def, cr.add_comm a b, cr.add_assoc b a (cr.neg a),
       cr.add_neg_cancel, cr.add_zero, cr.add_neg_cancel]
 
 /-- Theorem 3a: On `T³`, `d₀` vanishes identically. -/
-theorem t03_T3_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t03_T3C0 R) :
+theorem t03_T3_d0_zero {R : Type u} (cr : smc_CommRingCore R) (φ : t03_T3C0 R) :
     t03_T3_d0 cr φ = t03_T3C1_zero cr := by
   unfold t03_T3_d0 t03_T3C1_zero
   congr 1
@@ -2418,7 +2418,7 @@ theorem t03_T3_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t03_T3C0 R)
   · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr φ.v
 
 /-- Theorem 3b: On `T³`, `d₁` vanishes identically. -/
-theorem t03_T3_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t03_T3C1 R) :
+theorem t03_T3_d1_zero {R : Type u} (cr : smc_CommRingCore R) (A : t03_T3C1 R) :
     t03_T3_d1 cr A = t03_T3C2_zero cr := by
   unfold t03_T3_d1 t03_T3C2_zero
   congr 1
@@ -2427,21 +2427,21 @@ theorem t03_T3_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t03_T3C1 R) 
   · exact t03_sub_pair_self cr A.ix A.iy
 
 /-- Theorem 3c: On `T³`, `d₂` vanishes identically. -/
-theorem t03_T3_d2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_T3C2 R) :
+theorem t03_T3_d2_zero {R : Type u} (cr : smc_CommRingCore R) (F : t03_T3C2 R) :
     t03_T3_d2 cr F = t03_T3C3_zero cr := by
   unfold t03_T3_d2 t03_T3C3_zero
   congr 1
   rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add, cr.zero_add]
 
 /-- Theorem 3d: On `T³`, `∂₁` vanishes identically. -/
-theorem t03_T3_b1_zero {R : Type u} (cr : m177_CommRingCore R) (J : t03_T3C1 R) :
+theorem t03_T3_b1_zero {R : Type u} (cr : smc_CommRingCore R) (J : t03_T3C1 R) :
     t03_T3_b1 cr J = t03_T3C0_zero cr := by
   unfold t03_T3_b1 t03_T3C0_zero
   congr 1
   rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add, cr.zero_add]
 
 /-- Theorem 3e: On `T³`, `∂₂` vanishes identically. -/
-theorem t03_T3_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_T3C2 R) :
+theorem t03_T3_b2_zero {R : Type u} (cr : smc_CommRingCore R) (F : t03_T3C2 R) :
     t03_T3_b2 cr F = t03_T3C1_zero cr := by
   unfold t03_T3_b2 t03_T3C1_zero
   congr 1
@@ -2450,7 +2450,7 @@ theorem t03_T3_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t03_T3C2 R) 
   · rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, cr.zero_add]
 
 /-- Theorem 3f: On `T³`, `∂₃` vanishes identically. -/
-theorem t03_T3_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_T3C3 R) :
+theorem t03_T3_b3_zero {R : Type u} (cr : smc_CommRingCore R) (ρ : t03_T3C3 R) :
     t03_T3_b3 cr ρ = t03_T3C2_zero cr := by
   unfold t03_T3_b3 t03_T3C2_zero
   congr 1
@@ -2460,13 +2460,13 @@ theorem t03_T3_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t03_T3C3 R)
 
 /-- Theorem 3g: Every 1-cochain `I = (I_x, I_y, I_z)` on `T³` is an exact 3D harmonic
     persistent supercurrent (`d₁ I = 0 ∧ ∂₁ I = 0`), establishing `ker d₁ ∩ ker ∂₁ = R³`. -/
-theorem t03_T3_every_c1_harmonic {R : Type u} (cr : m177_CommRingCore R) (I : t03_T3C1 R) :
+theorem t03_T3_every_c1_harmonic {R : Type u} (cr : smc_CommRingCore R) (I : t03_T3C1 R) :
     t03_T3_d1 cr I = t03_T3C2_zero cr ∧ t03_T3_b1 cr I = t03_T3C0_zero cr :=
   ⟨t03_T3_d1_zero cr I, t03_T3_b1_zero cr I⟩
 
 /-- Theorem 3h: No nonzero 1-cochain on `T³` is exact (`I ≠ d₀ φ`) or coexact (`I ≠ ∂₂ ψ`). -/
 theorem t03_T3_nonzero_harmonic_nonexact_noncoexact {R : Type u}
-    (cr : m177_CommRingCore R) (I : t03_T3C1 R) (hI : I ≠ t03_T3C1_zero cr) :
+    (cr : smc_CommRingCore R) (I : t03_T3C1 R) (hI : I ≠ t03_T3C1_zero cr) :
     (∀ φ : t03_T3C0 R, I ≠ t03_T3_d0 cr φ) ∧ (∀ ψ : t03_T3C2 R, I ≠ t03_T3_b2 cr ψ) := by
   constructor
   · intro φ h
@@ -2480,7 +2480,7 @@ theorem t03_T3_nonzero_harmonic_nonexact_noncoexact {R : Type u}
 ## 4. 3D Helmholtz-Hodge 3-Way Orthogonal Energy Decomposition over `[OrderedField F]`
 -/
 
-def t03_FieldRing (F : Type u) [of : OrderedField F] : m177_CommRingCore F where
+def t03_FieldRing (F : Type u) [of : OrderedField F] : smc_CommRingCore F where
   zero := OrderedField.zero
   one := OrderedField.one
   add := fun a b => a + b
@@ -2501,27 +2501,27 @@ def t03_FieldRing (F : Type u) [of : OrderedField F] : m177_CommRingCore F where
   left_distrib := of.left_distrib
   right_distrib := of.right_distrib
 
-private theorem t03_Cube_inner0_zero_right {R : Type u} (cr : m177_CommRingCore R)
+private theorem t03_Cube_inner0_zero_right {R : Type u} (cr : smc_CommRingCore R)
     (a : t03_CubeC0 R) : t03_Cube_inner0 cr a (t03_CubeC0_zero cr) = cr.zero := by
   unfold t03_Cube_inner0 t03_CubeC0_zero
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero]
   rw [cr.zero_add, cr.zero_add, cr.zero_add]
 
-private theorem t03_Cube_inner2_zero_left {R : Type u} (cr : m177_CommRingCore R)
+private theorem t03_Cube_inner2_zero_left {R : Type u} (cr : smc_CommRingCore R)
     (b : t03_CubeC2 R) : t03_Cube_inner2 cr (t03_CubeC2_zero cr) b = cr.zero := by
   unfold t03_Cube_inner2 t03_CubeC2_zero
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul]
   rw [cr.zero_add, cr.zero_add, cr.zero_add]
 
-private theorem t03_Cube_inner1_symm {R : Type u} (cr : m177_CommRingCore R)
+private theorem t03_Cube_inner1_symm {R : Type u} (cr : smc_CommRingCore R)
     (a b : t03_CubeC1 R) : t03_Cube_inner1 cr a b = t03_Cube_inner1 cr b a := by
   unfold t03_Cube_inner1
   rw [cr.mul_comm a.ex00, cr.mul_comm a.ex10, cr.mul_comm a.ex01, cr.mul_comm a.ex11,
       cr.mul_comm a.ey00, cr.mul_comm a.ey10, cr.mul_comm a.ey01, cr.mul_comm a.ey11,
       cr.mul_comm a.ez00, cr.mul_comm a.ez10, cr.mul_comm a.ez01, cr.mul_comm a.ez11]
 
-private theorem t03_Cube_inner1_add_left {R : Type u} (cr : m177_CommRingCore R)
+private theorem t03_Cube_inner1_add_left {R : Type u} (cr : smc_CommRingCore R)
     (a b c : t03_CubeC1 R) :
     t03_Cube_inner1 cr (t03_CubeC1_add cr a b) c =
     cr.add (t03_Cube_inner1 cr a c) (t03_Cube_inner1 cr b c) := by
@@ -2547,7 +2547,7 @@ private theorem t03_Cube_inner1_add_left {R : Type u} (cr : m177_CommRingCore R)
                 (cr.add (cr.mul b.ey01 c.ey01) (cr.mul b.ey11 c.ey11)))]
   exact _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
-private theorem t03_Cube_inner1_add_right {R : Type u} (cr : m177_CommRingCore R)
+private theorem t03_Cube_inner1_add_right {R : Type u} (cr : smc_CommRingCore R)
     (a b c : t03_CubeC1 R) :
     t03_Cube_inner1 cr a (t03_CubeC1_add cr b c) =
     cr.add (t03_Cube_inner1 cr a b) (t03_Cube_inner1 cr a c) := by
@@ -2727,7 +2727,7 @@ section Track04
 
 variable {R : Type u} {K : Type u}
 
--- Basic zero-axiom helper lemmas for `m177_CommRingCore`
+-- Basic zero-axiom helper lemmas for `smc_CommRingCore`
 
 
 
@@ -2739,7 +2739,7 @@ variable {R : Type u} {K : Type u}
 
 
 
-private theorem t04_add_pair_eq_zero (cr : m177_CommRingCore R) (x : R) :
+private theorem t04_add_pair_eq_zero (cr : smc_CommRingCore R) (x : R) :
     cr.add (cr.add x (cr.neg x)) (cr.add (cr.neg x) x) = cr.zero := by
   rw [cr.add_neg_cancel x, cr.neg_add_cancel x, cr.add_zero]
 
@@ -2767,37 +2767,37 @@ structure t04_Cube2Flux (R : Type u) where
   pxyz : R  -- xyz-octupole cage on the full 2×2×2 cube
 
 /-- Total monopole charge `Q_total = ∑_v ΔQ_v`. -/
-def t04_monopole (cr : m177_CommRingCore R) (q : t04_Cube2Field R) : R :=
+def t04_monopole (cr : smc_CommRingCore R) (q : t04_Cube2Field R) : R :=
   cr.add
     (cr.add (cr.add q.f000 q.f100) (cr.add q.f010 q.f110))
     (cr.add (cr.add q.f001 q.f101) (cr.add q.f011 q.f111))
 
 /-- x-component of 3D dipole moment `P_x = ∑_v x_v ΔQ_v`. -/
-def t04_dipole_x (cr : m177_CommRingCore R) (q : t04_Cube2Field R) : R :=
+def t04_dipole_x (cr : smc_CommRingCore R) (q : t04_Cube2Field R) : R :=
   cr.add (cr.add q.f100 q.f110) (cr.add q.f101 q.f111)
 
 /-- y-component of 3D dipole moment `P_y = ∑_v y_v ΔQ_v`. -/
-def t04_dipole_y (cr : m177_CommRingCore R) (q : t04_Cube2Field R) : R :=
+def t04_dipole_y (cr : smc_CommRingCore R) (q : t04_Cube2Field R) : R :=
   cr.add (cr.add q.f010 q.f110) (cr.add q.f011 q.f111)
 
 /-- z-component of 3D dipole moment `P_z = ∑_v z_v ΔQ_v`. -/
-def t04_dipole_z (cr : m177_CommRingCore R) (q : t04_Cube2Field R) : R :=
+def t04_dipole_z (cr : smc_CommRingCore R) (q : t04_Cube2Field R) : R :=
   cr.add (cr.add q.f001 q.f101) (cr.add q.f011 q.f111)
 
 /-- Off-diagonal quadrupole moment `Q_{xy} = ∑_v x_v y_v ΔQ_v`. -/
-def t04_quad_xy (cr : m177_CommRingCore R) (q : t04_Cube2Field R) : R :=
+def t04_quad_xy (cr : smc_CommRingCore R) (q : t04_Cube2Field R) : R :=
   cr.add q.f110 q.f111
 
 /-- Off-diagonal quadrupole moment `Q_{yz} = ∑_v y_v z_v ΔQ_v`. -/
-def t04_quad_yz (cr : m177_CommRingCore R) (q : t04_Cube2Field R) : R :=
+def t04_quad_yz (cr : smc_CommRingCore R) (q : t04_Cube2Field R) : R :=
   cr.add q.f011 q.f111
 
 /-- Off-diagonal quadrupole moment `Q_{zx} = ∑_v z_v x_v ΔQ_v`. -/
-def t04_quad_zx (cr : m177_CommRingCore R) (q : t04_Cube2Field R) : R :=
+def t04_quad_zx (cr : smc_CommRingCore R) (q : t04_Cube2Field R) : R :=
   cr.add q.f101 q.f111
 
 /-- Fracton discrete rank-2/rank-3 coboundary operator `D_fracton φ`. -/
-def t04_D_fracton (cr : m177_CommRingCore R) (φ : t04_Cube2Field R) : t04_Cube2Flux R where
+def t04_D_fracton (cr : smc_CommRingCore R) (φ : t04_Cube2Field R) : t04_Cube2Flux R where
   pxy0 := cr.add (cr.add (cr.sub φ.f000 φ.f100) (cr.neg φ.f010)) φ.f110
   pxy1 := cr.add (cr.add (cr.sub φ.f001 φ.f101) (cr.neg φ.f011)) φ.f111
   pyz0 := cr.add (cr.add (cr.sub φ.f000 φ.f010) (cr.neg φ.f001)) φ.f011
@@ -2809,7 +2809,7 @@ def t04_D_fracton (cr : m177_CommRingCore R) (φ : t04_Cube2Field R) : t04_Cube2
             (cr.add (cr.add (cr.sub (cr.neg φ.f001) (cr.neg φ.f101)) φ.f011) (cr.neg φ.f111))
 
 /-- Adjoint charge-injection divergence `∂_fracton Π` on the `2×2×2` cube. -/
-def t04_div_fracton (cr : m177_CommRingCore R) (p : t04_Cube2Flux R) : t04_Cube2Field R where
+def t04_div_fracton (cr : smc_CommRingCore R) (p : t04_Cube2Flux R) : t04_Cube2Field R where
   f000 := cr.add (cr.add (cr.add p.pxy0 p.pyz0) p.pzx0) p.pxyz
   f100 := cr.add (cr.add (cr.add (cr.neg p.pxy0) p.pyz1) (cr.neg p.pzx0)) (cr.neg p.pxyz)
   f010 := cr.add (cr.add (cr.add (cr.neg p.pxy0) (cr.neg p.pyz0)) p.pzx1) (cr.neg p.pxyz)
@@ -2820,7 +2820,7 @@ def t04_div_fracton (cr : m177_CommRingCore R) (p : t04_Cube2Flux R) : t04_Cube2
   f111 := cr.add (cr.add (cr.add p.pxy1 p.pyz1) p.pzx1) (cr.neg p.pxyz)
 
 /-- Pure `2×2×2` octupole cage charge injection `∂_{xyz}^* pxyz`. -/
-def t04_div_octupole (cr : m177_CommRingCore R) (pxyz : R) : t04_Cube2Field R where
+def t04_div_octupole (cr : smc_CommRingCore R) (pxyz : R) : t04_Cube2Field R where
   f000 := pxyz
   f100 := cr.neg pxyz
   f010 := cr.neg pxyz
@@ -2831,7 +2831,7 @@ def t04_div_octupole (cr : m177_CommRingCore R) (pxyz : R) : t04_Cube2Field R wh
   f111 := cr.neg pxyz
 
 /-- Node-space inner product `⟨φ, q⟩`. -/
-def t04_node_dot (cr : m177_CommRingCore R) (φ q : t04_Cube2Field R) : R :=
+def t04_node_dot (cr : smc_CommRingCore R) (φ q : t04_Cube2Field R) : R :=
   cr.add
     (cr.add (cr.add (cr.mul φ.f000 q.f000) (cr.mul φ.f100 q.f100))
             (cr.add (cr.mul φ.f010 q.f010) (cr.mul φ.f110 q.f110)))
@@ -2839,7 +2839,7 @@ def t04_node_dot (cr : m177_CommRingCore R) (φ q : t04_Cube2Field R) : R :=
             (cr.add (cr.mul φ.f011 q.f011) (cr.mul φ.f111 q.f111)))
 
 /-- Flux-space inner product `⟨d, p⟩`. -/
-def t04_flux_dot (cr : m177_CommRingCore R) (d p : t04_Cube2Flux R) : R :=
+def t04_flux_dot (cr : smc_CommRingCore R) (d p : t04_Cube2Flux R) : R :=
   cr.add
     (cr.add (cr.add (cr.mul d.pxy0 p.pxy0) (cr.mul d.pxy1 p.pxy1))
             (cr.add (cr.mul d.pyz0 p.pyz0) (cr.mul d.pyz1 p.pyz1)))
@@ -2847,13 +2847,13 @@ def t04_flux_dot (cr : m177_CommRingCore R) (d p : t04_Cube2Flux R) : R :=
             (cr.mul d.pxyz p.pxyz))
 
 /-- Pure `2×2×2` zero flux. -/
-def t04_zero_flux (cr : m177_CommRingCore R) : t04_Cube2Flux R :=
+def t04_zero_flux (cr : smc_CommRingCore R) : t04_Cube2Flux R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
 /-! #### Theorem 1: Emergent Simultaneous Multipole Conservation -/
 
 /-- Exact conservation of total monopole charge `Q_total = 0` for any fracton flux `Π`. -/
-theorem t04_fracton_monopole_conservation (cr : m177_CommRingCore R) (p : t04_Cube2Flux R) :
+theorem t04_fracton_monopole_conservation (cr : smc_CommRingCore R) (p : t04_Cube2Flux R) :
     t04_monopole cr (t04_div_fracton cr p) = cr.zero := by
   unfold t04_monopole t04_div_fracton
   rw [t03_add4_sum2 cr _ p.pxyz _ (cr.neg p.pxyz) _ (cr.neg p.pxyz) _ p.pxyz]
@@ -2889,8 +2889,8 @@ theorem t04_fracton_monopole_conservation (cr : m177_CommRingCore R) (p : t04_Cu
   rw [t04_add_pair_eq_zero cr p.pxy0, cr.zero_add, t04_add_pair_eq_zero cr p.pxy1]
 
 /-- Exact conservation of ALL THREE 3D vector dipole moments `(P_x, P_y, P_z) = (0, 0, 0)`
-    for any fracton flux `Π` over ANY `m177_CommRingCore R`. -/
-theorem t04_fracton_dipole_conservation (cr : m177_CommRingCore R) (p : t04_Cube2Flux R) :
+    for any fracton flux `Π` over ANY `smc_CommRingCore R`. -/
+theorem t04_fracton_dipole_conservation (cr : smc_CommRingCore R) (p : t04_Cube2Flux R) :
     t04_dipole_x cr (t04_div_fracton cr p) = cr.zero ∧
     t04_dipole_y cr (t04_div_fracton cr p) = cr.zero ∧
     t04_dipole_z cr (t04_div_fracton cr p) = cr.zero := by
@@ -2937,7 +2937,7 @@ theorem t04_fracton_dipole_conservation (cr : m177_CommRingCore R) (p : t04_Cube
 /-- Emergent simultaneous conservation for the 3D octupole cage `D_{xyz}^*`:
     conserves monopole `Q_total = 0`, all 3 dipole moments `(P_x, P_y, P_z) = 0`,
     AND all 3 off-diagonal planar quadrupole moments `(Q_{xy}, Q_{yz}, Q_{zx}) = 0`! -/
-theorem t04_octupole_multipole_conservation (cr : m177_CommRingCore R) (pxyz : R) :
+theorem t04_octupole_multipole_conservation (cr : smc_CommRingCore R) (pxyz : R) :
     let q := t04_div_octupole cr pxyz
     t04_monopole cr q = cr.zero ∧
     t04_dipole_x cr q = cr.zero ∧
@@ -2964,16 +2964,16 @@ theorem t04_octupole_multipole_conservation (cr : m177_CommRingCore R) (pxyz : R
 
 /-! #### Theorem 2: Generalized Rank-2 Tensor Tellegen / Green Identity -/
 
-private theorem t04_plaquette_adjoint (cr : m177_CommRingCore R) (a b c d p : R) :
+private theorem t04_plaquette_adjoint (cr : smc_CommRingCore R) (a b c d p : R) :
     cr.mul (cr.add (cr.add (cr.sub a b) (cr.neg c)) d) p =
     cr.add (cr.add (cr.mul a p) (cr.mul b (cr.neg p)))
            (cr.add (cr.mul c (cr.neg p)) (cr.mul d p)) := by
   rw [cr.sub_def a b, cr.right_distrib, cr.right_distrib, cr.right_distrib,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, cr.add_assoc]
 
-/-- Generalized Rank-2 Tensor Tellegen / Green Identity over ANY `m177_CommRingCore R`:
+/-- Generalized Rank-2 Tensor Tellegen / Green Identity over ANY `smc_CommRingCore R`:
     `⟨D_fracton φ, Π⟩ = ⟨φ, ∂_fracton Π⟩`. -/
-theorem t04_rank2_tellegen_identity (cr : m177_CommRingCore R)
+theorem t04_rank2_tellegen_identity (cr : smc_CommRingCore R)
     (φ : t04_Cube2Field R) (p : t04_Cube2Flux R) :
     t04_flux_dot cr (t04_D_fracton cr φ) p = t04_node_dot cr φ (t04_div_fracton cr p) := by
   symm
@@ -3074,7 +3074,7 @@ theorem t04_rank2_tellegen_identity (cr : m177_CommRingCore R)
 /-! #### Theorem 3: Subdimensional Gauge Kernel Classification (4D & 7D) -/
 
 /-- Affine linear potential `φ(x,y,z) = c₀ + c_x·x + c_y·y + c_z·z` on the `2×2×2` cube. -/
-def t04_affine_potential (cr : m177_CommRingCore R) (c0 cx cy cz : R) : t04_Cube2Field R where
+def t04_affine_potential (cr : smc_CommRingCore R) (c0 cx cy cz : R) : t04_Cube2Field R where
   f000 := c0
   f100 := cr.add c0 cx
   f010 := cr.add c0 cy
@@ -3085,7 +3085,7 @@ def t04_affine_potential (cr : m177_CommRingCore R) (c0 cx cy cz : R) : t04_Cube
   f111 := cr.add (cr.add (cr.add c0 cx) cy) cz
 
 /-- Bilinear-plus-affine potential `φ(x,y,z) = c₀ + c_x x + c_y y + c_z z + c_xy xy + c_yz yz + c_zx zx`. -/
-def t04_bilinear_potential (cr : m177_CommRingCore R)
+def t04_bilinear_potential (cr : smc_CommRingCore R)
     (c0 cx cy cz cxy cyz czx : R) : t04_Cube2Field R where
   f000 := c0
   f100 := cr.add c0 cx
@@ -3096,7 +3096,7 @@ def t04_bilinear_potential (cr : m177_CommRingCore R)
   f011 := cr.add (cr.add (cr.add c0 cy) cz) cyz
   f111 := cr.add (cr.add (cr.add (cr.add (cr.add (cr.add c0 cx) cy) cz) cxy) cyz) czx
 
-private theorem t04_plaq_affine_zero (cr : m177_CommRingCore R) (a u v : R) :
+private theorem t04_plaq_affine_zero (cr : smc_CommRingCore R) (a u v : R) :
     cr.add (cr.add (cr.sub a (cr.add a u)) (cr.neg (cr.add a v))) (cr.add (cr.add a u) v) = cr.zero := by
   have h1 : cr.sub a (cr.add a u) = cr.neg u := by
     rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
@@ -3112,7 +3112,7 @@ private theorem t04_plaq_affine_zero (cr : m177_CommRingCore R) (a u v : R) :
     _ = cr.add (cr.neg u) u := by rw [cr.zero_add]
     _ = cr.zero := cr.neg_add_cancel u
 
-private theorem t04_neg_plaq_eq_zero (cr : m177_CommRingCore R) (a u v : R) :
+private theorem t04_neg_plaq_eq_zero (cr : smc_CommRingCore R) (a u v : R) :
     cr.add (cr.add (cr.sub (cr.neg a) (cr.neg (cr.add a u))) (cr.add a v))
            (cr.neg (cr.add (cr.add a u) v)) = cr.zero := by
   have h1 : cr.sub (cr.neg a) (cr.neg (cr.add a u)) = u := by
@@ -3131,9 +3131,9 @@ private theorem t04_neg_plaq_eq_zero (cr : m177_CommRingCore R) (a u v : R) :
     _ = cr.zero := cr.add_neg_cancel u
 
 /-- 4D Affine Gauge Kernel Theorem: every affine linear potential `φ(x,y,z) = c₀ + c_x x + c_y y + c_z z`
-    lies strictly in `ker(D_fracton)` over ANY `m177_CommRingCore R`, breaking classical
+    lies strictly in `ker(D_fracton)` over ANY `smc_CommRingCore R`, breaking classical
     constant-ground uniqueness into a 4D gauge space! -/
-theorem t04_affine_gauge_kernel (cr : m177_CommRingCore R) (c0 cx cy cz : R) :
+theorem t04_affine_gauge_kernel (cr : smc_CommRingCore R) (c0 cx cy cz : R) :
     t04_D_fracton cr (t04_affine_potential cr c0 cx cy cz) = t04_zero_flux cr := by
   have e_xz : cr.add (cr.add c0 cx) cz = cr.add (cr.add c0 cz) cx := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr c0 cx cz
   have e_yz : cr.add (cr.add c0 cy) cz = cr.add (cr.add c0 cz) cy := _root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm cr c0 cy cz
@@ -3175,7 +3175,7 @@ theorem t04_affine_gauge_kernel (cr : m177_CommRingCore R) (c0 cx cy cz : R) :
 
 /-- 7D Subdimensional Octupole Gauge Kernel Theorem: every bilinear-plus-affine potential
     `φ(x,y,z) = c₀ + c_x x + c_y y + c_z z + c_xy xy + c_yz yz + c_zx zx` satisfies `D_{xyz} φ = 0`! -/
-theorem t04_octupole_7d_gauge_kernel (cr : m177_CommRingCore R)
+theorem t04_octupole_7d_gauge_kernel (cr : smc_CommRingCore R)
     (c0 cx cy cz cxy cyz czx : R) :
     (t04_D_fracton cr (t04_bilinear_potential cr c0 cx cy cz cxy cyz czx)).pxyz = cr.zero := by
   unfold t04_D_fracton t04_bilinear_potential
@@ -3273,19 +3273,19 @@ theorem t04_no_single_charge_hop [NonOrderedField K]
 /-- Explicit 2D Planon flux excitation transporting a z-oriented dipole `(+q, -q)`
     from `(0,0,0)/(0,0,1)` to `(1,1,0)/(1,1,1)` in the `(x,y)` plane while conserving
     `Q_total = 0` and `(P_x, P_y, P_z) = (0, 0, 0)`. -/
-def t04_planon_flux_diag (cr : m177_CommRingCore R) (q : R) : t04_Cube2Flux R :=
+def t04_planon_flux_diag (cr : smc_CommRingCore R) (q : R) : t04_Cube2Flux R :=
   ⟨q, cr.neg q, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
 /-- Explicit 1D Lineon flux excitation transporting a z-oriented dipole `(+q, -q)`
     along the x-axis (`(0,0,0)/(0,0,1) → (1,0,0)/(1,0,1)`) in the `y = 0` plane! -/
-def t04_lineon_flux_x (cr : m177_CommRingCore R) (q : R) : t04_Cube2Flux R :=
+def t04_lineon_flux_x (cr : smc_CommRingCore R) (q : R) : t04_Cube2Flux R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, q, cr.zero, cr.zero⟩
 
 /-- Constructive 2D Planon Mobility Theorem:
     A z-oriented dipole `(+q, -q)` moves freely across the `(x,y)` plane via opposite
     `xy`-plaquettes `(pxy0 = q, pxy1 = -q)` while keeping `Q_total = 0` and all three
     dipole components `(P_x, P_y, P_z) = (0, 0, 0)` strictly invariant! -/
-theorem t04_planon_2d_mobility (cr : m177_CommRingCore R) (q : R) :
+theorem t04_planon_2d_mobility (cr : smc_CommRingCore R) (q : R) :
     let Δ := t04_div_fracton cr (t04_planon_flux_diag cr q)
     Δ.f000 = q ∧ Δ.f001 = cr.neg q ∧
     Δ.f100 = cr.neg q ∧ Δ.f101 = q ∧
@@ -3321,7 +3321,7 @@ theorem t04_planon_2d_mobility (cr : m177_CommRingCore R) (q : R) :
     A z-oriented dipole `(+q, -q)` at `(0,0,0)/(0,0,1)` translates purely along the 1D x-axis
     to `(-q, +q)` at `(1,0,0)/(1,0,1)` via a single `zx`-plaquette (`pzx0 = q`), leaving all
     `y = 1` nodes strictly ZERO, while conserving `Q_total = 0` and `(P_x, P_y, P_z) = (0, 0, 0)`! -/
-theorem t04_lineon_1d_mobility (cr : m177_CommRingCore R) (q : R) :
+theorem t04_lineon_1d_mobility (cr : smc_CommRingCore R) (q : R) :
     let Δ := t04_div_fracton cr (t04_lineon_flux_x cr q)
     Δ.f000 = q ∧ Δ.f001 = cr.neg q ∧
     Δ.f100 = cr.neg q ∧ Δ.f101 = q ∧
@@ -3360,7 +3360,7 @@ end M191_Track_04_t04_fracton
 
 section M191_Track_05_t05_knotted_borromean
 
-/-! ## Track 05 Core Helpers (`m177_CommRingCore`, `NonOrderedField`, `GF5`) -/
+/-! ## Track 05 Core Helpers (`smc_CommRingCore`, `NonOrderedField`, `GF5`) -/
 
 
 
@@ -3403,16 +3403,16 @@ def t05_flipSign : t05_CrossingSign → t05_CrossingSign
   | .pos => .neg
   | .neg => .pos
 
-def t05_evalSign {R : Type u} (C : m177_CommRingCore R) : t05_CrossingSign → R
+def t05_evalSign {R : Type u} (C : smc_CommRingCore R) : t05_CrossingSign → R
   | .pos => C.one
   | .neg => C.neg C.one
 
 /-- Discrete Gauss linking form `2 · Lk(L₁, L₂) = ∑ ε_c` over any commutative ring core. -/
-def t05_gaussLink {R : Type u} (C : m177_CommRingCore R) : List t05_CrossingSign → R
+def t05_gaussLink {R : Type u} (C : smc_CommRingCore R) : List t05_CrossingSign → R
   | [] => C.zero
   | c :: cs => C.add (t05_evalSign C c) (t05_gaussLink C cs)
 
-theorem t05_gaussLink_append {R : Type u} (C : m177_CommRingCore R)
+theorem t05_gaussLink_append {R : Type u} (C : smc_CommRingCore R)
     (l₁ l₂ : List t05_CrossingSign) :
     t05_gaussLink C (l₁ ++ l₂) = C.add (t05_gaussLink C l₁) (t05_gaussLink C l₂) := by
   induction l₁ with
@@ -3427,7 +3427,7 @@ theorem t05_gaussLink_append {R : Type u} (C : m177_CommRingCore R)
 def t05_r2Pair (p : t05_CrossingSign) : List t05_CrossingSign :=
   [p, t05_flipSign p]
 
-theorem t05_gaussLink_r2Pair_zero {R : Type u} (C : m177_CommRingCore R)
+theorem t05_gaussLink_r2Pair_zero {R : Type u} (C : smc_CommRingCore R)
     (p : t05_CrossingSign) :
     t05_gaussLink C (t05_r2Pair p) = C.zero := by
   cases p
@@ -3438,7 +3438,7 @@ theorem t05_gaussLink_r2Pair_zero {R : Type u} (C : m177_CommRingCore R)
 
 /-- **Theorem 1A (Reidemeister II Invariance)**: inserting or cancelling a `(+1, -1)` or
     `(-1, +1)` bigon pair anywhere in a 2-component link diagram leaves `2 · Lk` invariant. -/
-theorem t05_reidemeister2_invariant {R : Type u} (C : m177_CommRingCore R)
+theorem t05_reidemeister2_invariant {R : Type u} (C : smc_CommRingCore R)
     (p : t05_CrossingSign) (pre post : List t05_CrossingSign) :
     t05_gaussLink C (pre ++ t05_r2Pair p ++ post) = t05_gaussLink C (pre ++ post) := by
   rw [t05_gaussLink_append C (pre ++ t05_r2Pair p) post]
@@ -3447,7 +3447,7 @@ theorem t05_reidemeister2_invariant {R : Type u} (C : m177_CommRingCore R)
   rw [t05_gaussLink_append C pre post]
 
 /-- Adjacent crossing swap invariance (used to build Reidemeister III moves). -/
-theorem t05_gaussLink_swap_invariant {R : Type u} (C : m177_CommRingCore R)
+theorem t05_gaussLink_swap_invariant {R : Type u} (C : smc_CommRingCore R)
     (c₁ c₂ : t05_CrossingSign) (pre post : List t05_CrossingSign) :
     t05_gaussLink C (pre ++ c₁ :: c₂ :: post) = t05_gaussLink C (pre ++ c₂ :: c₁ :: post) := by
   rw [t05_gaussLink_append C pre (c₁ :: c₂ :: post)]
@@ -3458,7 +3458,7 @@ theorem t05_gaussLink_swap_invariant {R : Type u} (C : m177_CommRingCore R)
 
 
 /-- **Theorem 1B (Reidemeister III Cyclic 3-Crossing Permutation Invariance)**. -/
-theorem t05_reidemeister3_invariant {R : Type u} (C : m177_CommRingCore R)
+theorem t05_reidemeister3_invariant {R : Type u} (C : smc_CommRingCore R)
     (c₁ c₂ c₃ : t05_CrossingSign) (pre post : List t05_CrossingSign) :
     t05_gaussLink C (pre ++ c₁ :: c₂ :: c₃ :: post) =
     t05_gaussLink C (pre ++ c₂ :: c₃ :: c₁ :: post) := by
@@ -3477,23 +3477,23 @@ def t05_hopfPos : List t05_CrossingSign := [.pos, .pos]
 def t05_hopfNeg : List t05_CrossingSign := [.neg, .neg]
 def t05_splitUnlink : List t05_CrossingSign := []
 
-theorem t05_hopfPos_gaussLink {R : Type u} (C : m177_CommRingCore R) :
+theorem t05_hopfPos_gaussLink {R : Type u} (C : smc_CommRingCore R) :
     t05_gaussLink C t05_hopfPos = C.add C.one C.one := by
   change C.add C.one (C.add C.one C.zero) = C.add C.one C.one
   rw [C.add_zero]
 
-theorem t05_hopfNeg_gaussLink {R : Type u} (C : m177_CommRingCore R) :
+theorem t05_hopfNeg_gaussLink {R : Type u} (C : smc_CommRingCore R) :
     t05_gaussLink C t05_hopfNeg = C.neg (C.add C.one C.one) := by
   change C.add (C.neg C.one) (C.add (C.neg C.one) C.zero) = C.neg (C.add C.one C.one)
   rw [C.add_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
-theorem t05_splitUnlink_gaussLink {R : Type u} (C : m177_CommRingCore R) :
+theorem t05_splitUnlink_gaussLink {R : Type u} (C : smc_CommRingCore R) :
     t05_gaussLink C t05_splitUnlink = C.zero := rfl
 
 /-- **Theorem 1C (Hopf Link vs Unlinked Split Distinction)**: whenever `1 + 1 ≠ 0`
     in the coefficient ring, both positive and negative Hopf-linked inductive loop pairs
     are strictly distinguished from the unlinked split pair. -/
-theorem t05_hopf_distinguished_from_unlink {R : Type u} (C : m177_CommRingCore R)
+theorem t05_hopf_distinguished_from_unlink {R : Type u} (C : smc_CommRingCore R)
     (hchar2 : C.add C.one C.one ≠ C.zero) :
     t05_gaussLink C t05_hopfPos ≠ t05_gaussLink C t05_splitUnlink ∧
     t05_gaussLink C t05_hopfNeg ≠ t05_gaussLink C t05_splitUnlink := by
@@ -3635,29 +3635,29 @@ def t05_borrPair23 (B : t05_BorromeanSixCrossing) : List t05_CrossingSign := [B.
 def t05_borrPair31 (B : t05_BorromeanSixCrossing) : List t05_CrossingSign := [B.c31p, B.c31m]
 
 /-- Alternating 3-body Borromean commutator weight `μ̄₁₂₃ = s₁₂⁺ · s₂₃⁺ · s₃₁⁺` (`= ±1`). -/
-def t05_borrTripleWeight {R : Type u} (C : m177_CommRingCore R)
+def t05_borrTripleWeight {R : Type u} (C : smc_CommRingCore R)
     (B : t05_BorromeanSixCrossing) : R :=
   C.mul (t05_evalSign C B.c12p) (C.mul (t05_evalSign C B.c23p) (t05_evalSign C B.c31p))
 
 /-- Cubic magnetic/parametric 3-body co-energy `W₃(I₁, I₂, I₃) = κ_B · μ̄₁₂₃ · I₁ I₂ I₃`. -/
-def t05_borrCoenergy {R : Type u} (C : m177_CommRingCore R)
+def t05_borrCoenergy {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₁ I₂ I₃ : R) : R :=
   C.mul (C.mul κB μ123) (C.mul I₁ (C.mul I₂ I₃))
 
 /-- Induced Borromean 3-body EMF components `V_k = ∂W₃ / ∂I_k`. -/
-def t05_borrEMF1 {R : Type u} (C : m177_CommRingCore R) (κB μ123 I₂ I₃ : R) : R :=
+def t05_borrEMF1 {R : Type u} (C : smc_CommRingCore R) (κB μ123 I₂ I₃ : R) : R :=
   C.mul (C.mul κB μ123) (C.mul I₂ I₃)
 
-def t05_borrEMF2 {R : Type u} (C : m177_CommRingCore R) (κB μ123 I₃ I₁ : R) : R :=
+def t05_borrEMF2 {R : Type u} (C : smc_CommRingCore R) (κB μ123 I₃ I₁ : R) : R :=
   C.mul (C.mul κB μ123) (C.mul I₃ I₁)
 
-def t05_borrEMF3 {R : Type u} (C : m177_CommRingCore R) (κB μ123 I₁ I₂ : R) : R :=
+def t05_borrEMF3 {R : Type u} (C : smc_CommRingCore R) (κB μ123 I₁ I₂ : R) : R :=
   C.mul (C.mul κB μ123) (C.mul I₁ I₂)
 
 /-- **Theorem 3A (Pairwise Linear Decoupling of the 6-Crossing Borromean Network)**:
     all three pairwise linear Gauss linking numbers and mutual inductances vanish identically,
     while the alternating triple weight `μ̄₁₂₃ = 1`. -/
-theorem t05_borr_pairwise_linear_decoupling {R : Type u} (C : m177_CommRingCore R) (μ₀ : R) :
+theorem t05_borr_pairwise_linear_decoupling {R : Type u} (C : smc_CommRingCore R) (μ₀ : R) :
     let B := t05_canonicalBorromean
     C.mul μ₀ (t05_gaussLink C (t05_borrPair12 B)) = C.zero ∧
     C.mul μ₀ (t05_gaussLink C (t05_borrPair23 B)) = C.zero ∧
@@ -3678,7 +3678,7 @@ theorem t05_borr_pairwise_linear_decoupling {R : Type u} (C : m177_CommRingCore 
 /-- **Theorem 3B (Borromean Cut-Any-One Collapse)**: opening ANY single loop
     (`I₁ = 0 ∨ I₂ = 0 ∨ I₃ = 0`) collapses the 3-body co-energy and completely decouples
     the remaining two loops (all induced EMFs on the other two loops vanish identically). -/
-theorem t05_borr_cut1_decouples {R : Type u} (C : m177_CommRingCore R)
+theorem t05_borr_cut1_decouples {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₂ I₃ : R) :
     t05_borrCoenergy C κB μ123 C.zero I₂ I₃ = C.zero ∧
     t05_borrEMF2 C κB μ123 I₃ C.zero = C.zero ∧
@@ -3689,7 +3689,7 @@ theorem t05_borr_cut1_decouples {R : Type u} (C : m177_CommRingCore R)
   · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
   · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
-theorem t05_borr_cut2_decouples {R : Type u} (C : m177_CommRingCore R)
+theorem t05_borr_cut2_decouples {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₃ I₁ : R) :
     t05_borrCoenergy C κB μ123 I₁ C.zero I₃ = C.zero ∧
     t05_borrEMF1 C κB μ123 C.zero I₃ = C.zero ∧
@@ -3700,7 +3700,7 @@ theorem t05_borr_cut2_decouples {R : Type u} (C : m177_CommRingCore R)
   · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
   · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
-theorem t05_borr_cut3_decouples {R : Type u} (C : m177_CommRingCore R)
+theorem t05_borr_cut3_decouples {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₁ I₂ : R) :
     t05_borrCoenergy C κB μ123 I₁ I₂ C.zero = C.zero ∧
     t05_borrEMF1 C κB μ123 I₂ C.zero = C.zero ∧
@@ -3714,7 +3714,7 @@ theorem t05_borr_cut3_decouples {R : Type u} (C : m177_CommRingCore R)
 /-- **Theorem 3C (Symmetric 3-Port Power Sharing, Euler Degree-3 & Tellegen Balance)**:
     each loop's instantaneous power `V_k · I_k` equals `W₃`, total power equals `3 · W₃`,
     and source-plus-core 3-port Tellegen power sums identically to `0`. -/
-theorem t05_borr_euler_tellegen_balance {R : Type u} (C : m177_CommRingCore R)
+theorem t05_borr_euler_tellegen_balance {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₁ I₂ I₃ : R) :
     let W₃ := t05_borrCoenergy C κB μ123 I₁ I₂ I₃
     let V₁ := t05_borrEMF1 C κB μ123 I₂ I₃
@@ -3798,17 +3798,17 @@ def t05_isInterComponent (c : t05_BicomponentCrossing) : Bool :=
   | _, _ => false
 
 /-- Contribution of a single tagged crossing to the inter-component Gauss linking number. -/
-def t05_evalBicomponentCrossing {R : Type u} (C : m177_CommRingCore R)
+def t05_evalBicomponentCrossing {R : Type u} (C : smc_CommRingCore R)
     (c : t05_BicomponentCrossing) : R :=
   if t05_isInterComponent c then t05_evalSign C c.sign else C.zero
 
 /-- Discrete Gauss linking form filtering strictly to inter-component crossings (`overComp ≠ underComp`). -/
-def t05_bicompGaussLink {R : Type u} (C : m177_CommRingCore R) :
+def t05_bicompGaussLink {R : Type u} (C : smc_CommRingCore R) :
     List t05_BicomponentCrossing → R
   | [] => C.zero
   | c :: cs => C.add (t05_evalBicomponentCrossing C c) (t05_bicompGaussLink C cs)
 
-theorem t05_bicompGaussLink_append {R : Type u} (C : m177_CommRingCore R)
+theorem t05_bicompGaussLink_append {R : Type u} (C : smc_CommRingCore R)
     (l₁ l₂ : List t05_BicomponentCrossing) :
     t05_bicompGaussLink C (l₁ ++ l₂) =
       C.add (t05_bicompGaussLink C l₁) (t05_bicompGaussLink C l₂) := by
@@ -3823,7 +3823,7 @@ theorem t05_bicompGaussLink_append {R : Type u} (C : m177_CommRingCore R)
 
 /-- **Theorem 3E (Reidemeister I Self-Crossing Vanishing)**: a self-crossing
     (`overComp = underComp`) contributes `0` anywhere in a 2-component link diagram. -/
-theorem t05_bicomp_r1_self_zero {R : Type u} (C : m177_CommRingCore R)
+theorem t05_bicomp_r1_self_zero {R : Type u} (C : smc_CommRingCore R)
     (comp : Fin 2) (s : t05_CrossingSign)
     (pre post : List t05_BicomponentCrossing) :
     t05_bicompGaussLink C (pre ++ ⟨comp, comp, s⟩ :: post) =
@@ -3852,7 +3852,7 @@ def t05_bicompR2Pair (a b : Fin 2) (s : t05_CrossingSign) : List t05_Bicomponent
   [⟨a, b, s⟩, ⟨a, b, t05_flipSign s⟩]
 
 /-- **Theorem 3F (Reidemeister II Bicomponent Bigon Cancellation)**. -/
-theorem t05_bicomp_r2_invariant {R : Type u} (C : m177_CommRingCore R)
+theorem t05_bicomp_r2_invariant {R : Type u} (C : smc_CommRingCore R)
     (a b : Fin 2) (s : t05_CrossingSign)
     (pre post : List t05_BicomponentCrossing) :
     t05_bicompGaussLink C (pre ++ t05_bicompR2Pair a b s ++ post) =
@@ -3880,7 +3880,7 @@ theorem t05_bicomp_r2_invariant {R : Type u} (C : m177_CommRingCore R)
   rw [t05_bicompGaussLink_append C pre post]
 
 /-- **Theorem 3G (Reidemeister III 3-Strand Slide Commutation on Bicomponent Crossings)**. -/
-theorem t05_bicomp_r3_invariant {R : Type u} (C : m177_CommRingCore R)
+theorem t05_bicomp_r3_invariant {R : Type u} (C : smc_CommRingCore R)
     (c₁ c₂ c₃ : t05_BicomponentCrossing)
     (pre post : List t05_BicomponentCrossing) :
     t05_bicompGaussLink C (pre ++ c₁ :: c₂ :: c₃ :: post) =
@@ -3917,29 +3917,29 @@ structure t05_Heisenberg3 (R : Type u) where
   e13 : R
 
 /-- Identity matrix `I₃` in `Heis₃(R)`. -/
-def t05_heisId {R : Type u} (C : m177_CommRingCore R) : t05_Heisenberg3 R :=
+def t05_heisId {R : Type u} (C : smc_CommRingCore R) : t05_Heisenberg3 R :=
   ⟨C.zero, C.zero, C.zero⟩
 
 /-- Non-commutative upper-unitriangular matrix multiplication in `Heis₃(R)`. -/
-def t05_heisMul {R : Type u} (C : m177_CommRingCore R)
+def t05_heisMul {R : Type u} (C : smc_CommRingCore R)
     (A B : t05_Heisenberg3 R) : t05_Heisenberg3 R :=
   ⟨C.add A.e12 B.e12,
    C.add A.e23 B.e23,
    C.add (C.add A.e13 B.e13) (C.mul A.e12 B.e23)⟩
 
 /-- Exact matrix inverse in `Heis₃(R)`: `[[1, -a, -c + ab], [0, 1, -b], [0, 0, 1]]`. -/
-def t05_heisInv {R : Type u} (C : m177_CommRingCore R)
+def t05_heisInv {R : Type u} (C : smc_CommRingCore R)
     (A : t05_Heisenberg3 R) : t05_Heisenberg3 R :=
   ⟨C.neg A.e12,
    C.neg A.e23,
    C.add (C.neg A.e13) (C.mul A.e12 A.e23)⟩
 
 /-- Group commutator `[A, B] = A · B · A⁻¹ · B⁻¹` in `Heis₃(R)`. -/
-def t05_heisComm {R : Type u} (C : m177_CommRingCore R)
+def t05_heisComm {R : Type u} (C : smc_CommRingCore R)
     (A B : t05_Heisenberg3 R) : t05_Heisenberg3 R :=
   t05_heisMul C (t05_heisMul C (t05_heisMul C A B) (t05_heisInv C A)) (t05_heisInv C B)
 
-theorem t05_heis_mul_assoc {R : Type u} (C : m177_CommRingCore R)
+theorem t05_heis_mul_assoc {R : Type u} (C : smc_CommRingCore R)
     (A B D : t05_Heisenberg3 R) :
     t05_heisMul C (t05_heisMul C A B) D = t05_heisMul C A (t05_heisMul C B D) := by
   cases A with
@@ -3979,7 +3979,7 @@ theorem t05_heis_mul_assoc {R : Type u} (C : m177_CommRingCore R)
                       C.add_assoc a13 (C.add b13 d13) (C.mul b12 d23)]
         rw [h12, h23, h13]
 
-theorem t05_heis_mul_left_inv {R : Type u} (C : m177_CommRingCore R)
+theorem t05_heis_mul_left_inv {R : Type u} (C : smc_CommRingCore R)
     (A : t05_Heisenberg3 R) :
     t05_heisMul C (t05_heisInv C A) A = t05_heisId C := by
   cases A with
@@ -4001,7 +4001,7 @@ theorem t05_heis_mul_left_inv {R : Type u} (C : m177_CommRingCore R)
         _ = C.zero := C.zero_add C.zero
     rw [h12, h23, h13]
 
-theorem t05_heis_mul_right_inv {R : Type u} (C : m177_CommRingCore R)
+theorem t05_heis_mul_right_inv {R : Type u} (C : smc_CommRingCore R)
     (A : t05_Heisenberg3 R) :
     t05_heisMul C A (t05_heisInv C A) = t05_heisId C := by
   cases A with
@@ -4017,22 +4017,22 @@ theorem t05_heis_mul_right_inv {R : Type u} (C : m177_CommRingCore R)
     rw [h12, h23, h13]
 
 /-- Loop-1 meridian holonomy generator `g₁(I₁) = [[1, I₁, 0], [0, 1, 0], [0, 0, 1]]`. -/
-def t05_loopGen1 {R : Type u} (C : m177_CommRingCore R) (I₁ : R) : t05_Heisenberg3 R :=
+def t05_loopGen1 {R : Type u} (C : smc_CommRingCore R) (I₁ : R) : t05_Heisenberg3 R :=
   ⟨I₁, C.zero, C.zero⟩
 
 /-- Loop-2 meridian holonomy generator `g₂(I₂) = [[1, 0, 0], [0, 1, I₂], [0, 0, 1]]`. -/
-def t05_loopGen2 {R : Type u} (C : m177_CommRingCore R) (I₂ : R) : t05_Heisenberg3 R :=
+def t05_loopGen2 {R : Type u} (C : smc_CommRingCore R) (I₂ : R) : t05_Heisenberg3 R :=
   ⟨C.zero, I₂, C.zero⟩
 
 /-- Borromean commutator holonomy `[g₁(I₁), g₂(I₂)] ∈ Heis₃(R)`. -/
-def t05_borrHolonomy {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) : t05_Heisenberg3 R :=
+def t05_borrHolonomy {R : Type u} (C : smc_CommRingCore R) (I₁ I₂ : R) : t05_Heisenberg3 R :=
   t05_heisComm C (t05_loopGen1 C I₁) (t05_loopGen2 C I₂)
 
 /-- **Theorem 3H (Exact Non-Abelian Magnus Commutator Identity for the Borromean Rings)**:
     `[g₁(I₁), g₂(I₂)] = [[1, 0, I₁·I₂], [0, 1, 0], [0, 0, 1]]`.
     Both pairwise abelian linking entries vanish identically (`e12 = 0`, `e23 = 0`), while
     the `(1, 3)` Magnus slot carries the exact Milnor triple-linking invariant `I₁ · I₂`. -/
-theorem t05_borrHolonomy_eq {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+theorem t05_borrHolonomy_eq {R : Type u} (C : smc_CommRingCore R) (I₁ I₂ : R) :
     t05_borrHolonomy C I₁ I₂ = ⟨C.zero, C.zero, C.mul I₁ I₂⟩ := by
   have hneg0 : C.neg C.zero = C.zero := (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique C (C.add_zero C.zero)).symm
   unfold t05_borrHolonomy t05_heisComm t05_heisMul t05_heisInv t05_loopGen1 t05_loopGen2
@@ -4054,19 +4054,19 @@ theorem t05_borrHolonomy_eq {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : 
         C.add_neg_cancel I₁, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C (C.neg I₂), C.add_zero]
   rw [h12, h23, h13]
 
-theorem t05_borrHolonomy_pairwise_zero {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+theorem t05_borrHolonomy_pairwise_zero {R : Type u} (C : smc_CommRingCore R) (I₁ I₂ : R) :
     (t05_borrHolonomy C I₁ I₂).e12 = C.zero ∧
     (t05_borrHolonomy C I₁ I₂).e23 = C.zero := by
   rw [t05_borrHolonomy_eq C I₁ I₂]
   exact ⟨rfl, rfl⟩
 
-theorem t05_borrHolonomy_milnor_e13 {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+theorem t05_borrHolonomy_milnor_e13 {R : Type u} (C : smc_CommRingCore R) (I₁ I₂ : R) :
     (t05_borrHolonomy C I₁ I₂).e13 = C.mul I₁ I₂ := by
   rw [t05_borrHolonomy_eq C I₁ I₂]
 
 /-- **Theorem 3I (Brunnian Unlinking Collapse)**: cutting loop 1 (`I₁ = 0`) or loop 2 (`I₂ = 0`)
     collapses the entire `3 × 3` Magnus commutator matrix to the identity `I₃`. -/
-theorem t05_borrHolonomy_brunnian_unlink {R : Type u} (C : m177_CommRingCore R) (I₁ I₂ : R) :
+theorem t05_borrHolonomy_brunnian_unlink {R : Type u} (C : smc_CommRingCore R) (I₁ I₂ : R) :
     t05_borrHolonomy C C.zero I₂ = t05_heisId C ∧
     t05_borrHolonomy C I₁ C.zero = t05_heisId C := by
   constructor
@@ -4074,7 +4074,7 @@ theorem t05_borrHolonomy_brunnian_unlink {R : Type u} (C : m177_CommRingCore R) 
   · rw [t05_borrHolonomy_eq C I₁ C.zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C I₁]; rfl
 
 /-- Pairing the `(1, 3)` Magnus commutator entry with loop-3 flux `I₃` recovers `t05_borrCoenergy`. -/
-theorem t05_borrCoenergy_from_holonomy {R : Type u} (C : m177_CommRingCore R)
+theorem t05_borrCoenergy_from_holonomy {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₁ I₂ I₃ : R) :
     C.mul (C.mul κB μ123) (C.mul (t05_borrHolonomy C I₁ I₂).e13 I₃) =
       t05_borrCoenergy C κB μ123 I₁ I₂ I₃ := by
@@ -4083,7 +4083,7 @@ theorem t05_borrCoenergy_from_holonomy {R : Type u} (C : m177_CommRingCore R)
   rw [C.mul_assoc I₁ I₂ I₃]
 
 /-- The `(1, 3)` Magnus commutator entry directly induces `t05_borrEMF3`. -/
-theorem t05_borrEMF3_from_holonomy {R : Type u} (C : m177_CommRingCore R)
+theorem t05_borrEMF3_from_holonomy {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₁ I₂ : R) :
     C.mul (C.mul κB μ123) (t05_borrHolonomy C I₁ I₂).e13 =
       t05_borrEMF3 C κB μ123 I₁ I₂ := by
@@ -4093,22 +4093,22 @@ theorem t05_borrEMF3_from_holonomy {R : Type u} (C : m177_CommRingCore R)
 /-! ## Section 4: Kauffman Bracket / Skein State-Sum Determinant Identity on Trefoil vs Unknot -/
 
 /-- Kauffman loop value `d = -(A² + B²)` with `B = A⁻¹` (`A · B = 1`). -/
-def t05_kauffmanLoop {R : Type u} (C : m177_CommRingCore R) (A B : R) : R :=
+def t05_kauffmanLoop {R : Type u} (C : smc_CommRingCore R) (A B : R) : R :=
   C.neg (C.add (C.mul A A) (C.mul B B))
 
-private def t05_pow2 {R : Type u} (C : m177_CommRingCore R) (x : R) : R := C.mul x x
-private def t05_pow3 {R : Type u} (C : m177_CommRingCore R) (x : R) : R := C.mul x (C.mul x x)
-private def t05_pow4 {R : Type u} (C : m177_CommRingCore R) (x : R) : R := C.mul (C.mul x x) (C.mul x x)
-private def t05_pow5 {R : Type u} (C : m177_CommRingCore R) (x : R) : R := C.mul x (t05_pow4 C x)
-private def t05_pow7 {R : Type u} (C : m177_CommRingCore R) (x : R) : R := C.mul (t05_pow3 C x) (t05_pow4 C x)
+private def t05_pow2 {R : Type u} (C : smc_CommRingCore R) (x : R) : R := C.mul x x
+private def t05_pow3 {R : Type u} (C : smc_CommRingCore R) (x : R) : R := C.mul x (C.mul x x)
+private def t05_pow4 {R : Type u} (C : smc_CommRingCore R) (x : R) : R := C.mul (C.mul x x) (C.mul x x)
+private def t05_pow5 {R : Type u} (C : smc_CommRingCore R) (x : R) : R := C.mul x (t05_pow4 C x)
+private def t05_pow7 {R : Type u} (C : smc_CommRingCore R) (x : R) : R := C.mul (t05_pow3 C x) (t05_pow4 C x)
 
-private theorem t05_kauffman_A_mul_B2 {R : Type u} (C : m177_CommRingCore R)
+private theorem t05_kauffman_A_mul_B2 {R : Type u} (C : smc_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     C.mul A (t05_pow2 C B) = B := by
   unfold t05_pow2
   rw [← C.mul_assoc, hAB, C.one_mul]
 
-private theorem t05_kauffman_A2_mul_B {R : Type u} (C : m177_CommRingCore R)
+private theorem t05_kauffman_A2_mul_B {R : Type u} (C : smc_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     C.mul (t05_pow2 C A) B = A := by
   unfold t05_pow2
@@ -4116,7 +4116,7 @@ private theorem t05_kauffman_A2_mul_B {R : Type u} (C : m177_CommRingCore R)
 
 /-- **Theorem 4A (Kauffman Bracket Reidemeister I Positive & Negative Curl Factors)**:
     `⟨curl₊⟩ = A d + B = -A³` and `⟨curl₋⟩ = A + B d = -B³`. -/
-theorem t05_kauffman_R1_pos {R : Type u} (C : m177_CommRingCore R)
+theorem t05_kauffman_R1_pos {R : Type u} (C : smc_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     C.add (C.mul A (t05_kauffmanLoop C A B)) B = C.neg (t05_pow3 C A) := by
   unfold t05_kauffmanLoop t05_pow3
@@ -4124,7 +4124,7 @@ theorem t05_kauffman_R1_pos {R : Type u} (C : m177_CommRingCore R)
   have hAB2 : C.mul A (C.mul B B) = B := t05_kauffman_A_mul_B2 C hAB
   rw [hAB2, C.add_assoc, C.neg_add_cancel B, C.add_zero]
 
-theorem t05_kauffman_R1_neg {R : Type u} (C : m177_CommRingCore R)
+theorem t05_kauffman_R1_neg {R : Type u} (C : smc_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     C.add A (C.mul B (t05_kauffmanLoop C A B)) = C.neg (t05_pow3 C B) := by
   unfold t05_kauffmanLoop t05_pow3
@@ -4136,8 +4136,8 @@ theorem t05_kauffman_R1_neg {R : Type u} (C : m177_CommRingCore R)
   rw [C.add_assoc, C.neg_add_cancel A, C.add_zero]
 
 /-- **Theorem 4B (Kauffman Bracket Reidemeister II Bigon Cancellation)**:
-    the cap-cup coefficient `A² + (A·B)·d + B²` vanishes identically over ANY `m177_CommRingCore R`. -/
-theorem t05_kauffman_R2_bigon_cancel {R : Type u} (C : m177_CommRingCore R)
+    the cap-cup coefficient `A² + (A·B)·d + B²` vanishes identically over ANY `smc_CommRingCore R`. -/
+theorem t05_kauffman_R2_bigon_cancel {R : Type u} (C : smc_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     C.add (C.add (t05_pow2 C A) (C.mul (C.mul A B) (t05_kauffmanLoop C A B))) (t05_pow2 C B) = C.zero := by
   rw [hAB, C.one_mul]
@@ -4146,14 +4146,14 @@ theorem t05_kauffman_R2_bigon_cancel {R : Type u} (C : m177_CommRingCore R)
   rw [C.add_comm (C.neg (C.mul B B)) (C.mul B B), C.add_neg_cancel (C.mul B B)]
 
 /-- Kauffman bracket state-sum for the 2-crossing Hopf link: `A² d + 2 A B + B² d`. -/
-def t05_kauffmanHopfStateSum {R : Type u} (C : m177_CommRingCore R) (A B : R) : R :=
+def t05_kauffmanHopfStateSum {R : Type u} (C : smc_CommRingCore R) (A B : R) : R :=
   let d := t05_kauffmanLoop C A B
   C.add (C.mul (t05_pow2 C A) d)
         (C.add (C.add (C.mul A B) (C.mul A B))
                (C.mul (t05_pow2 C B) d))
 
 /-- **Theorem 4C (Hopf Link Closed-Form Bracket Identity)**: `⟨Hopf⟩ = -(A⁴ + B⁴)`. -/
-theorem t05_kauffman_hopf_closed_form {R : Type u} (C : m177_CommRingCore R)
+theorem t05_kauffman_hopf_closed_form {R : Type u} (C : smc_CommRingCore R)
     {A B : R} (hAB : C.mul A B = C.one) :
     t05_kauffmanHopfStateSum C A B = C.neg (C.add (t05_pow4 C A) (t05_pow4 C B)) := by
   unfold t05_kauffmanHopfStateSum t05_kauffmanLoop
@@ -4190,7 +4190,7 @@ theorem t05_kauffman_hopf_closed_form {R : Type u} (C : m177_CommRingCore R)
 
 /-- Kauffman bracket state-sum for the 3-crossing trefoil LC resonator network
     (orientation with all-A state having 3 loops): `A³ d² + 3 A² B d + 3 A B² + B³ d`. -/
-def t05_kauffmanTrefoil3LoopSum {R : Type u} (C : m177_CommRingCore R) (A B : R) : R :=
+def t05_kauffmanTrefoil3LoopSum {R : Type u} (C : smc_CommRingCore R) (A B : R) : R :=
   let d := t05_kauffmanLoop C A B
   let two := C.add C.one C.one
   let three := C.add two C.one
@@ -4221,7 +4221,7 @@ theorem t05_kauffman_trefoil_vs_unknot_hopf_gf5 :
     the 3-body Borromean co-energy is invariant under cyclic permutation `(I₁, I₂, I₃) ↦ (I₂, I₃, I₁)`
     (matching the cyclic symmetry of the Milnor triple-linking invariant `μ̄₁₂₃ = μ̄₂₃₁ = μ̄₃₁₂`)
     and flips sign when any single loop current is reversed. -/
-theorem t05_borr_cyclic_and_parity {R : Type u} (C : m177_CommRingCore R)
+theorem t05_borr_cyclic_and_parity {R : Type u} (C : smc_CommRingCore R)
     (κB μ123 I₁ I₂ I₃ : R) :
     t05_borrCoenergy C κB μ123 I₁ I₂ I₃ = t05_borrCoenergy C κB μ123 I₂ I₃ I₁ ∧
     t05_borrCoenergy C κB μ123 (C.neg I₁) I₂ I₃ = C.neg (t05_borrCoenergy C κB μ123 I₁ I₂ I₃) := by
@@ -4238,7 +4238,7 @@ theorem t05_borr_cyclic_and_parity {R : Type u} (C : m177_CommRingCore R)
     in any associative ring with additive cancellation, the Jacobi sum of nested commutators
     `[[x, y], z] + [[y, z], x] + [[z, x], y]` vanishes identically; this encodes the
     exact algebraic dependency among the three cyclic Borromean commutator pathways. -/
-theorem t05_borr_jacobi_identity {R : Type u} (C : m177_CommRingCore R) (x y z : R)
+theorem t05_borr_jacobi_identity {R : Type u} (C : smc_CommRingCore R) (x y z : R)
     (mulNC : R → R → R)
     (hassoc : ∀ a b c : R, mulNC (mulNC a b) c = mulNC a (mulNC b c))
     (hld : ∀ a b c : R, mulNC a (C.add b c) = C.add (mulNC a b) (mulNC a c))
@@ -4324,11 +4324,11 @@ section M191_Track_06_t06_weyl_nodal
 
 /-! ============================================================================
     TRACK 06: 3D WEYL & NODAL-LINE SEMIMETAL TOPOLECTRICAL CIRCUITS
-    Zero-axiom constructive proofs over `m177_CommRingCore R`, `NonOrderedField K`,
+    Zero-axiom constructive proofs over `smc_CommRingCore R`, `NonOrderedField K`,
     and `GF5`.
     ============================================================================ -/
 
-/-! ## Helper Ring Lemmas for `m177_CommRingCore` -/
+/-! ## Helper Ring Lemmas for `smc_CommRingCore` -/
 
 
 
@@ -4345,23 +4345,23 @@ section M191_Track_06_t06_weyl_nodal
 
 
 
-/-! ## DISCOVERY 1: 3D 2-Band Pauli Bloch Admittance Matrix over `m177_CommRingCore R` -/
+/-! ## DISCOVERY 1: 3D 2-Band Pauli Bloch Admittance Matrix over `smc_CommRingCore R` -/
 
 abbrev t06_Complex (R : Type u) : Type u := ComplexExt R
 
-def t06_czero {R : Type u} (r : m177_CommRingCore R) : t06_Complex R :=
+def t06_czero {R : Type u} (r : smc_CommRingCore R) : t06_Complex R :=
   ⟨r.zero, r.zero⟩
 
-def t06_cadd {R : Type u} (r : m177_CommRingCore R) (a b : t06_Complex R) : t06_Complex R :=
+def t06_cadd {R : Type u} (r : smc_CommRingCore R) (a b : t06_Complex R) : t06_Complex R :=
   ⟨r.add a.re b.re, r.add a.im b.im⟩
 
-def t06_cneg {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) : t06_Complex R :=
+def t06_cneg {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) : t06_Complex R :=
   ⟨r.neg a.re, r.neg a.im⟩
 
-def t06_csub {R : Type u} (r : m177_CommRingCore R) (a b : t06_Complex R) : t06_Complex R :=
+def t06_csub {R : Type u} (r : smc_CommRingCore R) (a b : t06_Complex R) : t06_Complex R :=
   t06_cadd r a (t06_cneg r b)
 
-def t06_cmul {R : Type u} (r : m177_CommRingCore R) (a b : t06_Complex R) : t06_Complex R :=
+def t06_cmul {R : Type u} (r : smc_CommRingCore R) (a b : t06_Complex R) : t06_Complex R :=
   ⟨r.sub (r.mul a.re b.re) (r.mul a.im b.im),
    r.add (r.mul a.re b.im) (r.mul a.im b.re)⟩
 
@@ -4371,40 +4371,40 @@ structure t06_Mat2 (R : Type u) where
   a21 : t06_Complex R
   a22 : t06_Complex R
 
-def t06_mat_trace {R : Type u} (r : m177_CommRingCore R) (M : t06_Mat2 R) : t06_Complex R :=
+def t06_mat_trace {R : Type u} (r : smc_CommRingCore R) (M : t06_Mat2 R) : t06_Complex R :=
   t06_cadd r M.a11 M.a22
 
-def t06_mat_det {R : Type u} (r : m177_CommRingCore R) (M : t06_Mat2 R) : t06_Complex R :=
+def t06_mat_det {R : Type u} (r : smc_CommRingCore R) (M : t06_Mat2 R) : t06_Complex R :=
   t06_csub r (t06_cmul r M.a11 M.a22) (t06_cmul r M.a12 M.a21)
 
-def t06_mat_add {R : Type u} (r : m177_CommRingCore R) (A B : t06_Mat2 R) : t06_Mat2 R :=
+def t06_mat_add {R : Type u} (r : smc_CommRingCore R) (A B : t06_Mat2 R) : t06_Mat2 R :=
   ⟨t06_cadd r A.a11 B.a11, t06_cadd r A.a12 B.a12,
    t06_cadd r A.a21 B.a21, t06_cadd r A.a22 B.a22⟩
 
-def t06_mat_mul {R : Type u} (r : m177_CommRingCore R) (A B : t06_Mat2 R) : t06_Mat2 R :=
+def t06_mat_mul {R : Type u} (r : smc_CommRingCore R) (A B : t06_Mat2 R) : t06_Mat2 R :=
   ⟨t06_cadd r (t06_cmul r A.a11 B.a11) (t06_cmul r A.a12 B.a21),
    t06_cadd r (t06_cmul r A.a11 B.a12) (t06_cmul r A.a12 B.a22),
    t06_cadd r (t06_cmul r A.a21 B.a11) (t06_cmul r A.a22 B.a21),
    t06_cadd r (t06_cmul r A.a21 B.a12) (t06_cmul r A.a22 B.a22)⟩
 
-def t06_mat_zero {R : Type u} (r : m177_CommRingCore R) : t06_Mat2 R :=
+def t06_mat_zero {R : Type u} (r : smc_CommRingCore R) : t06_Mat2 R :=
   ⟨t06_czero r, t06_czero r, t06_czero r, t06_czero r⟩
 
-def t06_sigma_z {R : Type u} (r : m177_CommRingCore R) : t06_Mat2 R :=
+def t06_sigma_z {R : Type u} (r : smc_CommRingCore R) : t06_Mat2 R :=
   ⟨⟨r.one, r.zero⟩, t06_czero r, t06_czero r, ⟨r.neg r.one, r.zero⟩⟩
 
-def t06_sigma_x {R : Type u} (r : m177_CommRingCore R) : t06_Mat2 R :=
+def t06_sigma_x {R : Type u} (r : smc_CommRingCore R) : t06_Mat2 R :=
   ⟨t06_czero r, ⟨r.one, r.zero⟩, ⟨r.one, r.zero⟩, t06_czero r⟩
 
 /-- 3D 2-band Pauli Bloch admittance matrix `J(d0, dx, dy, dz) = d0 I + dx σ_x + dy σ_y + dz σ_z`. -/
-def t06_weyl_bloch {R : Type u} (r : m177_CommRingCore R) (d0 dx dy dz : R) : t06_Mat2 R :=
+def t06_weyl_bloch {R : Type u} (r : smc_CommRingCore R) (d0 dx dy dz : R) : t06_Mat2 R :=
   ⟨⟨r.add d0 dz, r.zero⟩,
    ⟨dx, r.neg dy⟩,
    ⟨dx, dy⟩,
    ⟨r.sub d0 dz, r.zero⟩⟩
 
 /-- Trace-free chiral symmetry of the Pauli admittance matrix when `d0 = 0`. -/
-theorem t06_pauli_trace_zero {R : Type u} (r : m177_CommRingCore R) (dx dy dz : R) :
+theorem t06_pauli_trace_zero {R : Type u} (r : smc_CommRingCore R) (dx dy dz : R) :
     t06_mat_trace r (t06_weyl_bloch r r.zero dx dy dz) = t06_czero r := by
   unfold t06_mat_trace t06_weyl_bloch t06_cadd t06_czero
   dsimp only
@@ -4412,7 +4412,7 @@ theorem t06_pauli_trace_zero {R : Type u} (r : m177_CommRingCore R) (dx dy dz : 
       r.add_neg_cancel dz, r.add_zero r.zero]
 
 /-- Exact determinant of the 3D Pauli Bloch matrix: `det(dx σ_x + dy σ_y + dz σ_z) = -(dx² + dy² + dz²)`. -/
-theorem t06_pauli_det {R : Type u} (r : m177_CommRingCore R) (dx dy dz : R) :
+theorem t06_pauli_det {R : Type u} (r : smc_CommRingCore R) (dx dy dz : R) :
     t06_mat_det r (t06_weyl_bloch r r.zero dx dy dz) =
     ⟨r.neg (r.add (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz)), r.zero⟩ := by
   unfold t06_mat_det t06_weyl_bloch t06_csub t06_cadd t06_cneg t06_cmul
@@ -4437,7 +4437,7 @@ theorem t06_pauli_det {R : Type u} (r : m177_CommRingCore R) (dx dy dz : R) :
   rw [hre, him]
 
 /-- Full shifted determinant: `det(d0 I + dx σ_x + dy σ_y + dz σ_z) = d0² - (dx² + dy² + dz²)`. -/
-theorem t06_weyl_det_full {R : Type u} (r : m177_CommRingCore R) (d0 dx dy dz : R) :
+theorem t06_weyl_det_full {R : Type u} (r : smc_CommRingCore R) (d0 dx dy dz : R) :
     t06_mat_det r (t06_weyl_bloch r d0 dx dy dz) =
     ⟨r.sub (r.mul d0 d0) (r.add (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz)), r.zero⟩ := by
   unfold t06_mat_det t06_weyl_bloch t06_csub t06_cadd t06_cneg t06_cmul
@@ -4467,62 +4467,62 @@ theorem t06_weyl_det_full {R : Type u} (r : m177_CommRingCore R) (d0 dx dy dz : 
   rw [hre, him]
 
 /-- Helper: `cadd` zero simplifications. -/
-theorem t06_cadd_zero {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_cadd_zero {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cadd r a (t06_czero r) = a := by
   unfold t06_cadd t06_czero; dsimp only
   rw [r.add_zero, r.add_zero]
 
-theorem t06_zero_cadd {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_zero_cadd {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cadd r (t06_czero r) a = a := by
   unfold t06_cadd t06_czero; dsimp only
   rw [r.zero_add, r.zero_add]
 
-theorem t06_cmul_zero {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_cmul_zero {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r a (t06_czero r) = t06_czero r := by
   unfold t06_cmul t06_czero; dsimp only
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero]
 
-theorem t06_zero_cmul {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_zero_cmul {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r (t06_czero r) a = t06_czero r := by
   unfold t06_cmul t06_czero; dsimp only
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero]
 
-theorem t06_one_cmul {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_one_cmul {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r ⟨r.one, r.zero⟩ a = a := by
   unfold t06_cmul; dsimp only
   rw [r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
       r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.add_zero]
 
-theorem t06_cmul_one {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_cmul_one {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r a ⟨r.one, r.zero⟩ = a := by
   unfold t06_cmul; dsimp only
   rw [r.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, r.mul_one,
       r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.zero_add]
 
-theorem t06_neg_one_cmul {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_neg_one_cmul {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r ⟨r.neg r.one, r.zero⟩ a = t06_cneg r a := by
   unfold t06_cmul t06_cneg; dsimp only
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
       r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.add_zero]
 
-theorem t06_cmul_neg_one {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_cmul_neg_one {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cmul r a ⟨r.neg r.one, r.zero⟩ = t06_cneg r a := by
   unfold t06_cmul t06_cneg; dsimp only
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, r.mul_one,
       r.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, r.add_zero, r.zero_add]
 
-theorem t06_cadd_neg {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_cadd_neg {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cadd r a (t06_cneg r a) = t06_czero r := by
   unfold t06_cadd t06_cneg t06_czero; dsimp only
   rw [r.add_neg_cancel, r.add_neg_cancel]
 
-theorem t06_neg_cadd {R : Type u} (r : m177_CommRingCore R) (a : t06_Complex R) :
+theorem t06_neg_cadd {R : Type u} (r : smc_CommRingCore R) (a : t06_Complex R) :
     t06_cadd r (t06_cneg r a) a = t06_czero r := by
   unfold t06_cadd t06_cneg t06_czero; dsimp only
   rw [r.neg_add_cancel, r.neg_add_cancel]
 
 /-- Sublattice chiral anticommutation when `d0 = 0` and `dz = 0`: `σ_z J + J σ_z = 0`. -/
-theorem t06_chiral_anticommute {R : Type u} (r : m177_CommRingCore R) (dx dy : R) :
+theorem t06_chiral_anticommute {R : Type u} (r : smc_CommRingCore R) (dx dy : R) :
     t06_mat_add r
       (t06_mat_mul r (t06_sigma_z r) (t06_weyl_bloch r r.zero dx dy r.zero))
       (t06_mat_mul r (t06_weyl_bloch r r.zero dx dy r.zero) (t06_sigma_z r)) =
@@ -4549,17 +4549,17 @@ theorem t06_chiral_anticommute {R : Type u} (r : m177_CommRingCore R) (dx dy : R
 
 inductive t06_Sign : Type | pos | neg
 
-def t06_apply_sign {R : Type u} (r : m177_CommRingCore R) : t06_Sign → R → R
+def t06_apply_sign {R : Type u} (r : smc_CommRingCore R) : t06_Sign → R → R
   | .pos, v => v
   | .neg, v => r.neg v
 
 /-- Discrete Jacobian chirality `χ(ε_x, ε_y, ε_z) = (ε_x v_x) * (ε_y v_y) * (ε_z v_z)`. -/
-def t06_corner_chirality {R : Type u} (r : m177_CommRingCore R)
+def t06_corner_chirality {R : Type u} (r : smc_CommRingCore R)
     (vx vy vz : R) (sx sy sz : t06_Sign) : R :=
   r.mul (r.mul (t06_apply_sign r sx vx) (t06_apply_sign r sy vy)) (t06_apply_sign r sz vz)
 
 /-- Exact cancellation of an opposite-sign `z` pair at any fixed `(sx, sy)`. -/
-theorem t06_pair_z_cancel {R : Type u} (r : m177_CommRingCore R)
+theorem t06_pair_z_cancel {R : Type u} (r : smc_CommRingCore R)
     (vx vy vz : R) (sx sy : t06_Sign) :
     r.add (t06_corner_chirality r vx vy vz sx sy .pos)
           (t06_corner_chirality r vx vy vz sx sy .neg) = r.zero := by
@@ -4567,10 +4567,10 @@ theorem t06_pair_z_cancel {R : Type u} (r : m177_CommRingCore R)
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r _ vz, r.add_neg_cancel]
 
 /-- **Algebraic Discrete Nielsen-Ninomiya Chirality Doubling Theorem**:
-    For ANY 3D lattice Weyl velocity parameters `(vx, vy, vz)` over ANY `m177_CommRingCore R`,
+    For ANY 3D lattice Weyl velocity parameters `(vx, vy, vz)` over ANY `smc_CommRingCore R`,
     the sum of the discrete Jacobian chiralities over all 8 Brillouin-zone high-symmetry
     corners `(±1, ±1, ±1)` vanishes identically! -/
-theorem t06_nielsen_ninomiya_8_corners {R : Type u} (r : m177_CommRingCore R)
+theorem t06_nielsen_ninomiya_8_corners {R : Type u} (r : smc_CommRingCore R)
     (vx vy vz : R) :
     let p := fun sx sy sz => t06_corner_chirality r vx vy vz sx sy sz
     r.add
@@ -4588,7 +4588,7 @@ theorem t06_nielsen_ninomiya_8_corners {R : Type u} (r : m177_CommRingCore R)
 /-- **Gated Weyl Pair Chirality Cancellation**:
     For a minimal 2-node Weyl semimetal circuit with `d_z(c_z) = m_0 - c_z` yielding opposite
     linearized slopes `∓v_z` at the symmetric nodes `(0, 0, ±k_W)`, the net chirality vanishes. -/
-theorem t06_weyl_pair_cancellation {R : Type u} (r : m177_CommRingCore R)
+theorem t06_weyl_pair_cancellation {R : Type u} (r : smc_CommRingCore R)
     (vx vy vz : R) :
     r.add (r.mul (r.mul vx vy) (r.neg vz)) (r.mul (r.mul vx vy) vz) = r.zero := by
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r (r.mul vx vy) vz, r.neg_add_cancel]
@@ -4663,12 +4663,12 @@ theorem t06_fermi_arc_chiral_dispersion {K : Type u} [NonOrderedField K]
 
 /-- Effective 3D nodal-ring Bloch admittance with chiral sublattice symmetry `d_x = 0`:
     `J_NL(d_y, d_z) = d_y σ_y + d_z σ_z`. -/
-def t06_nodal_ring_bloch {R : Type u} (r : m177_CommRingCore R) (dy dz : R) : t06_Mat2 R :=
+def t06_nodal_ring_bloch {R : Type u} (r : smc_CommRingCore R) (dy dz : R) : t06_Mat2 R :=
   t06_weyl_bloch r r.zero r.zero dy dz
 
 /-- Bulk nodal ring: at `d_y = 0` (`k_z = 0`), the determinant vanishes on the entire 1D ring
     `c_x + c_y = m_ring` where `d_z = m_ring - (c_x + c_y) = 0`. -/
-theorem t06_nodal_ring_bulk_zero {R : Type u} (r : m177_CommRingCore R)
+theorem t06_nodal_ring_bulk_zero {R : Type u} (r : smc_CommRingCore R)
     (m_ring cx cy : R) (h_ring : r.add cx cy = m_ring) :
     t06_mat_det r (t06_nodal_ring_bloch r r.zero (r.sub m_ring (r.add cx cy))) = t06_czero r := by
   unfold t06_nodal_ring_bloch
@@ -4874,15 +4874,15 @@ theorem t07_euclidean_lattices :
 
 -- ============================================================================
 -- THEOREM 2: Chebyshev-Fuchsian Shell Inflation & Cassini Unimodularity
--- Over ANY `m177_CommRingCore R`
+-- Over ANY `smc_CommRingCore R`
 -- ============================================================================
 
-def t07_chebU {R : Type u} (cr : m177_CommRingCore R) (κ : R) : Nat → R
+def t07_chebU {R : Type u} (cr : smc_CommRingCore R) (κ : R) : Nat → R
   | 0 => cr.zero
   | 1 => cr.one
   | n + 2 => cr.sub (cr.mul κ (t07_chebU cr κ (n + 1))) (t07_chebU cr κ n)
 
-theorem t07_cassini_chebyshev_unimodular {R : Type u} (cr : m177_CommRingCore R) (κ : R) :
+theorem t07_cassini_chebyshev_unimodular {R : Type u} (cr : smc_CommRingCore R) (κ : R) :
     ∀ n : Nat,
       cr.sub (cr.mul (t07_chebU cr κ (n + 1)) (t07_chebU cr κ (n + 1)))
              (cr.mul (t07_chebU cr κ (n + 2)) (t07_chebU cr κ n)) = cr.one
@@ -5188,45 +5188,45 @@ structure t07_Mat2 (R : Type u) where
   a21 : R
   a22 : R
 
-def t07_mat_mul {R : Type u} (cr : m177_CommRingCore R) (A B : t07_Mat2 R) : t07_Mat2 R :=
+def t07_mat_mul {R : Type u} (cr : smc_CommRingCore R) (A B : t07_Mat2 R) : t07_Mat2 R :=
   { a11 := cr.add (cr.mul A.a11 B.a11) (cr.mul A.a12 B.a21)
     a12 := cr.add (cr.mul A.a11 B.a12) (cr.mul A.a12 B.a22)
     a21 := cr.add (cr.mul A.a21 B.a11) (cr.mul A.a22 B.a21)
     a22 := cr.add (cr.mul A.a21 B.a12) (cr.mul A.a22 B.a22) }
 
-def t07_mat_sub {R : Type u} (cr : m177_CommRingCore R) (A B : t07_Mat2 R) : t07_Mat2 R :=
+def t07_mat_sub {R : Type u} (cr : smc_CommRingCore R) (A B : t07_Mat2 R) : t07_Mat2 R :=
   { a11 := cr.sub A.a11 B.a11
     a12 := cr.sub A.a12 B.a12
     a21 := cr.sub A.a21 B.a21
     a22 := cr.sub A.a22 B.a22 }
 
-def t07_mat_det {R : Type u} (cr : m177_CommRingCore R) (A : t07_Mat2 R) : R :=
+def t07_mat_det {R : Type u} (cr : smc_CommRingCore R) (A : t07_Mat2 R) : R :=
   cr.sub (cr.mul A.a11 A.a22) (cr.mul A.a12 A.a21)
 
-def t07_mat_comm {R : Type u} (cr : m177_CommRingCore R) (A B : t07_Mat2 R) : t07_Mat2 R :=
+def t07_mat_comm {R : Type u} (cr : smc_CommRingCore R) (A B : t07_Mat2 R) : t07_Mat2 R :=
   t07_mat_sub cr (t07_mat_mul cr A B) (t07_mat_mul cr B A)
 
-def t07_two {R : Type u} (cr : m177_CommRingCore R) : R := cr.add cr.one cr.one
+def t07_two {R : Type u} (cr : smc_CommRingCore R) : R := cr.add cr.one cr.one
 
 /-- Hyperbolic Fuchsian generator T₁ = [[2, 1], [1, 1]] ∈ SL(2, R). -/
-def t07_T1 {R : Type u} (cr : m177_CommRingCore R) : t07_Mat2 R :=
+def t07_T1 {R : Type u} (cr : smc_CommRingCore R) : t07_Mat2 R :=
   { a11 := t07_two cr, a12 := cr.one, a21 := cr.one, a22 := cr.one }
 
 /-- Hyperbolic Fuchsian generator T₂ = [[1, 1], [1, 2]] ∈ SL(2, R). -/
-def t07_T2 {R : Type u} (cr : m177_CommRingCore R) : t07_Mat2 R :=
+def t07_T2 {R : Type u} (cr : smc_CommRingCore R) : t07_Mat2 R :=
   { a11 := cr.one, a12 := cr.one, a21 := cr.one, a22 := t07_two cr }
 
-theorem t07_fuchsian_det_T1 {R : Type u} (cr : m177_CommRingCore R) :
+theorem t07_fuchsian_det_T1 {R : Type u} (cr : smc_CommRingCore R) :
     t07_mat_det cr (t07_T1 cr) = cr.one := by
   change cr.sub (cr.mul (cr.add cr.one cr.one) cr.one) (cr.mul cr.one cr.one) = cr.one
   rw [cr.mul_one, cr.one_mul, cr.sub_def, cr.add_assoc, cr.add_neg_cancel, cr.add_zero]
 
-theorem t07_fuchsian_det_T2 {R : Type u} (cr : m177_CommRingCore R) :
+theorem t07_fuchsian_det_T2 {R : Type u} (cr : smc_CommRingCore R) :
     t07_mat_det cr (t07_T2 cr) = cr.one := by
   change cr.sub (cr.mul cr.one (cr.add cr.one cr.one)) (cr.mul cr.one cr.one) = cr.one
   rw [cr.one_mul, cr.one_mul, cr.sub_def, cr.add_assoc, cr.add_neg_cancel, cr.add_zero]
 
-theorem t07_fuchsian_comm_12_exact {R : Type u} (cr : m177_CommRingCore R) :
+theorem t07_fuchsian_comm_12_exact {R : Type u} (cr : smc_CommRingCore R) :
     t07_mat_comm cr (t07_T1 cr) (t07_T2 cr) =
       { a11 := cr.zero
         a12 := t07_two cr
@@ -5256,7 +5256,7 @@ theorem t07_fuchsian_comm_12_exact {R : Type u} (cr : m177_CommRingCore R) :
     rw [e1, e2, e3, e4]
   exact hmk h_11 h_12 h_21 h_22
 
-theorem t07_fuchsian_non_abelian {R : Type u} (cr : m177_CommRingCore R)
+theorem t07_fuchsian_non_abelian {R : Type u} (cr : smc_CommRingCore R)
     (h2 : t07_two cr ≠ cr.zero) :
     t07_mat_mul cr (t07_T1 cr) (t07_T2 cr) ≠ t07_mat_mul cr (t07_T2 cr) (t07_T1 cr) := by
   intro heq
@@ -5301,21 +5301,21 @@ section CommRingHelpers
 
 variable {R : Type u}
 
-def t08_pow (cr : m177_CommRingCore R) (a : R) : Nat → R
+def t08_pow (cr : smc_CommRingCore R) (a : R) : Nat → R
   | 0 => cr.one
   | n + 1 => cr.mul (t08_pow cr a n) a
 
-theorem t08_pow_zero (cr : m177_CommRingCore R) (a : R) :
+theorem t08_pow_zero (cr : smc_CommRingCore R) (a : R) :
     t08_pow cr a 0 = cr.one := rfl
 
-theorem t08_pow_succ (cr : m177_CommRingCore R) (a : R) (n : Nat) :
+theorem t08_pow_succ (cr : smc_CommRingCore R) (a : R) (n : Nat) :
     t08_pow cr a (n + 1) = cr.mul (t08_pow cr a n) a := rfl
 
-theorem t08_pow_one (cr : m177_CommRingCore R) (a : R) :
+theorem t08_pow_one (cr : smc_CommRingCore R) (a : R) :
     t08_pow cr a 1 = a :=
   cr.one_mul a
 
-theorem t08_pow_one_base (cr : m177_CommRingCore R) : ∀ n : Nat,
+theorem t08_pow_one_base (cr : smc_CommRingCore R) : ∀ n : Nat,
     t08_pow cr cr.one n = cr.one
   | 0 => rfl
   | n + 1 =>
@@ -5325,7 +5325,7 @@ theorem t08_pow_one_base (cr : m177_CommRingCore R) : ∀ n : Nat,
       _   = cr.mul cr.one cr.one := congrArg (fun x => cr.mul x cr.one) (t08_pow_one_base cr n)
       _   = cr.one := cr.one_mul cr.one
 
-theorem t08_pow_add (cr : m177_CommRingCore R) (a : R) (m : Nat) : ∀ n : Nat,
+theorem t08_pow_add (cr : smc_CommRingCore R) (a : R) (m : Nat) : ∀ n : Nat,
     t08_pow cr a (m + n) = cr.mul (t08_pow cr a m) (t08_pow cr a n)
   | 0 => (cr.mul_one (t08_pow cr a m)).symm
   | n + 1 =>
@@ -5338,7 +5338,7 @@ theorem t08_pow_add (cr : m177_CommRingCore R) (a : R) (m : Nat) : ∀ n : Nat,
             cr.mul_assoc (t08_pow cr a m) (t08_pow cr a n) a
 
 
-theorem t08_mul_swap_mid (cr : m177_CommRingCore R) (a b c : R) :
+theorem t08_mul_swap_mid (cr : smc_CommRingCore R) (a b c : R) :
     cr.mul (cr.mul a b) c = cr.mul (cr.mul a c) b :=
   calc
     cr.mul (cr.mul a b) c
@@ -5347,7 +5347,7 @@ theorem t08_mul_swap_mid (cr : m177_CommRingCore R) (a b c : R) :
     _   = cr.mul (cr.mul a c) b := (cr.mul_assoc a c b).symm
 
 
-theorem t08_pow_mul (cr : m177_CommRingCore R) (a b : R) : ∀ n : Nat,
+theorem t08_pow_mul (cr : smc_CommRingCore R) (a b : R) : ∀ n : Nat,
     t08_pow cr (cr.mul a b) n = cr.mul (t08_pow cr a n) (t08_pow cr b n)
   | 0 => (cr.one_mul cr.one).symm
   | n + 1 =>
@@ -5361,17 +5361,17 @@ theorem t08_pow_mul (cr : m177_CommRingCore R) (a b : R) : ∀ n : Nat,
 
 /-! ## Theorem 1: Constructive 3D Non-Bloch Tensor Gauge Similarity Transform -/
 
-def t08_gauge3D (cr : m177_CommRingCore R) (rx ry rz : R) (i j k : Nat) : R :=
+def t08_gauge3D (cr : smc_CommRingCore R) (rx ry rz : R) (i j k : Nat) : R :=
   cr.mul (cr.mul (t08_pow cr rx i) (t08_pow cr ry j)) (t08_pow cr rz k)
 
-def t08_applyGauge3D (cr : m177_CommRingCore R) (rx ry rz : R)
+def t08_applyGauge3D (cr : smc_CommRingCore R) (rx ry rz : R)
     (ψ : Nat → Nat → Nat → R) (i j k : Nat) : R :=
   cr.mul (t08_gauge3D cr rx ry rz i j k) (ψ i j k)
 
-def t08_term (cr : m177_CommRingCore R) (cond : Bool) (val : R) : R :=
+def t08_term (cr : smc_CommRingCore R) (cond : Bool) (val : R) : R :=
   if cond then val else cr.zero
 
-def t08_stencil3D (cr : m177_CommRingCore R)
+def t08_stencil3D (cr : smc_CommRingCore R)
     (v : Nat → Nat → Nat → R)
     (h_xm h_xp h_ym h_yp h_zm h_zp : R)
     (Nx Ny Nz : Nat)
@@ -5386,13 +5386,13 @@ def t08_stencil3D (cr : m177_CommRingCore R)
   let zm := t08_term cr (decide (0 < k))  (cr.mul h_zm (ψ i j (k - 1)))
   cr.add onSite (cr.add (cr.add xp xm) (cr.add (cr.add yp ym) (cr.add zp zm)))
 
-private theorem t08_term_mul_left (cr : m177_CommRingCore R) (c : Bool) (d a : R) :
+private theorem t08_term_mul_left (cr : smc_CommRingCore R) (c : Bool) (d a : R) :
     t08_term cr c (cr.mul d a) = cr.mul d (t08_term cr c a) := by
   cases c
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr d).symm
   · rfl
 
-private theorem t08_gauge_step_right (cr : m177_CommRingCore R)
+private theorem t08_gauge_step_right (cr : smc_CommRingCore R)
     (d r inv_r s p : R) (hr : cr.mul r inv_r = cr.one) :
     cr.mul (cr.mul s inv_r) (cr.mul (cr.mul d r) p) = cr.mul d (cr.mul s p) :=
   calc
@@ -5409,7 +5409,7 @@ private theorem t08_gauge_step_right (cr : m177_CommRingCore R)
           congrArg (fun x => cr.mul x p) (cr.mul_comm s d)
     _   = cr.mul d (cr.mul s p) := cr.mul_assoc d s p
 
-private theorem t08_gauge_step_left (cr : m177_CommRingCore R)
+private theorem t08_gauge_step_left (cr : smc_CommRingCore R)
     (d r s p : R) :
     cr.mul (cr.mul s r) (cr.mul d p) = cr.mul (cr.mul d r) (cr.mul s p) :=
   calc
@@ -5423,7 +5423,7 @@ private theorem t08_gauge_step_left (cr : m177_CommRingCore R)
           congrArg (fun x => cr.mul x p) (t08_mul_swap_mid cr d s r)
     _   = cr.mul (cr.mul d r) (cr.mul s p) := cr.mul_assoc _ _ _
 
-private theorem t08_gauge3D_x_succ (cr : m177_CommRingCore R)
+private theorem t08_gauge3D_x_succ (cr : smc_CommRingCore R)
     (rx ry rz : R) (i j k : Nat) :
     t08_gauge3D cr rx ry rz (i + 1) j k = cr.mul (t08_gauge3D cr rx ry rz i j k) rx :=
   calc
@@ -5434,7 +5434,7 @@ private theorem t08_gauge3D_x_succ (cr : m177_CommRingCore R)
     _   = cr.mul (cr.mul (cr.mul (t08_pow cr rx i) (t08_pow cr ry j)) (t08_pow cr rz k)) rx :=
           t08_mul_swap_mid cr (cr.mul (t08_pow cr rx i) (t08_pow cr ry j)) rx (t08_pow cr rz k)
 
-private theorem t08_gauge3D_y_succ (cr : m177_CommRingCore R)
+private theorem t08_gauge3D_y_succ (cr : smc_CommRingCore R)
     (rx ry rz : R) (i j k : Nat) :
     t08_gauge3D cr rx ry rz i (j + 1) k = cr.mul (t08_gauge3D cr rx ry rz i j k) ry :=
   calc
@@ -5445,17 +5445,17 @@ private theorem t08_gauge3D_y_succ (cr : m177_CommRingCore R)
     _   = cr.mul (cr.mul (cr.mul (t08_pow cr rx i) (t08_pow cr ry j)) (t08_pow cr rz k)) ry :=
           t08_mul_swap_mid cr (cr.mul (t08_pow cr rx i) (t08_pow cr ry j)) ry (t08_pow cr rz k)
 
-private theorem t08_gauge3D_z_succ (cr : m177_CommRingCore R)
+private theorem t08_gauge3D_z_succ (cr : smc_CommRingCore R)
     (rx ry rz : R) (i j k : Nat) :
     t08_gauge3D cr rx ry rz i j (k + 1) = cr.mul (t08_gauge3D cr rx ry rz i j k) rz :=
   (cr.mul_assoc (cr.mul (t08_pow cr rx i) (t08_pow cr ry j)) (t08_pow cr rz k) rz).symm
 
 /-- **Theorem 1 (3D Non-Bloch Tensor Gauge Similarity Transform)**:
-Over any `m177_CommRingCore R`, scaling any mode `ψ(i, j, k)` by the 3D exponential corner
+Over any `smc_CommRingCore R`, scaling any mode `ψ(i, j, k)` by the 3D exponential corner
 envelope `D(i, j, k) = rx^i * ry^j * rz^k` intertwines the open-boundary asymmetric 3D
 Hatano-Nelson stencil (`t_{R,α} = s_α r_α`, `t_{L,α} = s_α r_α^{-1}`) with the symmetric 3D
 stencil (`s_x, s_y, s_z`) pointwise at EVERY interior, face, edge, and corner node `(i, j, k)`. -/
-theorem t08_3d_nonbloch_gauge_similarity (cr : m177_CommRingCore R)
+theorem t08_3d_nonbloch_gauge_similarity (cr : smc_CommRingCore R)
     (v : Nat → Nat → Nat → R)
     (sx sy sz rx inv_rx ry inv_ry rz inv_rz : R)
     (hx : cr.mul rx inv_rx = cr.one)
@@ -6003,7 +6003,7 @@ skin weight `D(i, j, k) = rx^i ry^j rz^k`:
 1. Collapses to EXACT CONSTANT `1` everywhere along the `(1, 1, 1)` body diagonal `(m, m, m)`;
 2. Is translation-invariant along `(1, 1, 1)` (`D(m+a, m+b, m+c) = D(a, b, c)`);
 3. Retains full exponential weight `rx^m` along the axis-aligned `(1, 0, 0)` face `(m, 0, 0)`. -/
-theorem t08_oblique_facet_skin_switching (cr : m177_CommRingCore R)
+theorem t08_oblique_facet_skin_switching (cr : smc_CommRingCore R)
     (rx ry rz : R)
     (h_bal : cr.mul (cr.mul rx ry) rz = cr.one) :
     (∀ m : Nat, t08_gauge3D cr rx ry rz m m m = cr.one) ∧
@@ -6096,53 +6096,53 @@ structure t09_Mat2 (R : Type u) where
   a10 : R
   a11 : R
 
-def t09_Vec2.zero {R : Type u} (c : m177_CommRingCore R) : t09_Vec2 R :=
+def t09_Vec2.zero {R : Type u} (c : smc_CommRingCore R) : t09_Vec2 R :=
   ⟨c.zero, c.zero⟩
 
-def t09_Vec2.add {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) : t09_Vec2 R :=
+def t09_Vec2.add {R : Type u} (c : smc_CommRingCore R) (u v : t09_Vec2 R) : t09_Vec2 R :=
   ⟨c.add u.x0 v.x0, c.add u.x1 v.x1⟩
 
-def t09_Vec2.neg {R : Type u} (c : m177_CommRingCore R) (u : t09_Vec2 R) : t09_Vec2 R :=
+def t09_Vec2.neg {R : Type u} (c : smc_CommRingCore R) (u : t09_Vec2 R) : t09_Vec2 R :=
   ⟨c.neg u.x0, c.neg u.x1⟩
 
-def t09_Vec2.sub {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) : t09_Vec2 R :=
+def t09_Vec2.sub {R : Type u} (c : smc_CommRingCore R) (u v : t09_Vec2 R) : t09_Vec2 R :=
   ⟨c.sub u.x0 v.x0, c.sub u.x1 v.x1⟩
 
-def t09_Vec2.dot {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) : R :=
+def t09_Vec2.dot {R : Type u} (c : smc_CommRingCore R) (u v : t09_Vec2 R) : R :=
   c.add (c.mul u.x0 v.x0) (c.mul u.x1 v.x1)
 
-def t09_Vec2.normSq {R : Type u} (c : m177_CommRingCore R) (u : t09_Vec2 R) : R :=
+def t09_Vec2.normSq {R : Type u} (c : smc_CommRingCore R) (u : t09_Vec2 R) : R :=
   t09_Vec2.dot c u u
 
-def t09_Mat2.zero {R : Type u} (c : m177_CommRingCore R) : t09_Mat2 R :=
+def t09_Mat2.zero {R : Type u} (c : smc_CommRingCore R) : t09_Mat2 R :=
   ⟨c.zero, c.zero, c.zero, c.zero⟩
 
-def t09_Mat2.id {R : Type u} (c : m177_CommRingCore R) : t09_Mat2 R :=
+def t09_Mat2.id {R : Type u} (c : smc_CommRingCore R) : t09_Mat2 R :=
   ⟨c.one, c.zero, c.zero, c.one⟩
 
-def t09_Mat2.add {R : Type u} (c : m177_CommRingCore R) (A B : t09_Mat2 R) : t09_Mat2 R :=
+def t09_Mat2.add {R : Type u} (c : smc_CommRingCore R) (A B : t09_Mat2 R) : t09_Mat2 R :=
   ⟨c.add A.a00 B.a00, c.add A.a01 B.a01, c.add A.a10 B.a10, c.add A.a11 B.a11⟩
 
-def t09_Mat2.neg {R : Type u} (c : m177_CommRingCore R) (A : t09_Mat2 R) : t09_Mat2 R :=
+def t09_Mat2.neg {R : Type u} (c : smc_CommRingCore R) (A : t09_Mat2 R) : t09_Mat2 R :=
   ⟨c.neg A.a00, c.neg A.a01, c.neg A.a10, c.neg A.a11⟩
 
-def t09_Mat2.sub {R : Type u} (c : m177_CommRingCore R) (A B : t09_Mat2 R) : t09_Mat2 R :=
+def t09_Mat2.sub {R : Type u} (c : smc_CommRingCore R) (A B : t09_Mat2 R) : t09_Mat2 R :=
   ⟨c.sub A.a00 B.a00, c.sub A.a01 B.a01, c.sub A.a10 B.a10, c.sub A.a11 B.a11⟩
 
 def t09_Mat2.transpose {R : Type u} (A : t09_Mat2 R) : t09_Mat2 R :=
   ⟨A.a00, A.a10, A.a01, A.a11⟩
 
-def t09_Mat2.mul {R : Type u} (c : m177_CommRingCore R) (A B : t09_Mat2 R) : t09_Mat2 R :=
+def t09_Mat2.mul {R : Type u} (c : smc_CommRingCore R) (A B : t09_Mat2 R) : t09_Mat2 R :=
   ⟨c.add (c.mul A.a00 B.a00) (c.mul A.a01 B.a10),
    c.add (c.mul A.a00 B.a01) (c.mul A.a01 B.a11),
    c.add (c.mul A.a10 B.a00) (c.mul A.a11 B.a10),
    c.add (c.mul A.a10 B.a01) (c.mul A.a11 B.a11)⟩
 
-def t09_Mat2.apply {R : Type u} (c : m177_CommRingCore R) (A : t09_Mat2 R) (v : t09_Vec2 R) : t09_Vec2 R :=
+def t09_Mat2.apply {R : Type u} (c : smc_CommRingCore R) (A : t09_Mat2 R) (v : t09_Vec2 R) : t09_Vec2 R :=
   ⟨c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1),
    c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1)⟩
 
-def t09_Mat2.det {R : Type u} (c : m177_CommRingCore R) (A : t09_Mat2 R) : R :=
+def t09_Mat2.det {R : Type u} (c : smc_CommRingCore R) (A : t09_Mat2 R) : R :=
   c.sub (c.mul A.a00 A.a11) (c.mul A.a01 A.a10)
 
 /-! ### Vector & matrix identities -/
@@ -6153,27 +6153,27 @@ private theorem t09_vec_ext {R : Type u} {u v : t09_Vec2 R}
   cases h0; cases h1
   rfl
 
-private theorem t09_vec_add_comm {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) :
+private theorem t09_vec_add_comm {R : Type u} (c : smc_CommRingCore R) (u v : t09_Vec2 R) :
     t09_Vec2.add c u v = t09_Vec2.add c v u :=
   t09_vec_ext (c.add_comm u.x0 v.x0) (c.add_comm u.x1 v.x1)
 
-private theorem t09_vec_add_assoc {R : Type u} (c : m177_CommRingCore R) (u v w : t09_Vec2 R) :
+private theorem t09_vec_add_assoc {R : Type u} (c : smc_CommRingCore R) (u v w : t09_Vec2 R) :
     t09_Vec2.add c (t09_Vec2.add c u v) w = t09_Vec2.add c u (t09_Vec2.add c v w) :=
   t09_vec_ext (c.add_assoc u.x0 v.x0 w.x0) (c.add_assoc u.x1 v.x1 w.x1)
 
-private theorem t09_vec_zero_add {R : Type u} (c : m177_CommRingCore R) (u : t09_Vec2 R) :
+private theorem t09_vec_zero_add {R : Type u} (c : smc_CommRingCore R) (u : t09_Vec2 R) :
     t09_Vec2.add c (t09_Vec2.zero c) u = u :=
   t09_vec_ext (c.zero_add u.x0) (c.zero_add u.x1)
 
-private theorem t09_vec_add_zero {R : Type u} (c : m177_CommRingCore R) (u : t09_Vec2 R) :
+private theorem t09_vec_add_zero {R : Type u} (c : smc_CommRingCore R) (u : t09_Vec2 R) :
     t09_Vec2.add c u (t09_Vec2.zero c) = u :=
   t09_vec_ext (c.add_zero u.x0) (c.add_zero u.x1)
 
-private theorem t09_vec_sub_self {R : Type u} (c : m177_CommRingCore R) (u : t09_Vec2 R) :
+private theorem t09_vec_sub_self {R : Type u} (c : smc_CommRingCore R) (u : t09_Vec2 R) :
     t09_Vec2.sub c u u = t09_Vec2.zero c :=
   t09_vec_ext (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x0) (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x1)
 
-private theorem t09_mat_apply_zero_mat {R : Type u} (c : m177_CommRingCore R) (v : t09_Vec2 R) :
+private theorem t09_mat_apply_zero_mat {R : Type u} (c : smc_CommRingCore R) (v : t09_Vec2 R) :
     t09_Mat2.apply c (t09_Mat2.zero c) v = t09_Vec2.zero c := by
   apply t09_vec_ext
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
@@ -6181,7 +6181,7 @@ private theorem t09_mat_apply_zero_mat {R : Type u} (c : m177_CommRingCore R) (v
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add]
 
-private theorem t09_mat_apply_id {R : Type u} (c : m177_CommRingCore R) (v : t09_Vec2 R) :
+private theorem t09_mat_apply_id {R : Type u} (c : smc_CommRingCore R) (v : t09_Vec2 R) :
     t09_Mat2.apply c (t09_Mat2.id c) v = v := by
   apply t09_vec_ext
   · change c.add (c.mul c.one v.x0) (c.mul c.zero v.x1) = v.x0
@@ -6189,7 +6189,7 @@ private theorem t09_mat_apply_id {R : Type u} (c : m177_CommRingCore R) (v : t09
   · change c.add (c.mul c.zero v.x0) (c.mul c.one v.x1) = v.x1
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.one_mul, c.zero_add]
 
-private theorem t09_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_mat_apply_add {R : Type u} (c : smc_CommRingCore R)
     (A : t09_Mat2 R) (u v : t09_Vec2 R) :
     t09_Mat2.apply c A (t09_Vec2.add c u v) =
     t09_Vec2.add c (t09_Mat2.apply c A u) (t09_Mat2.apply c A v) := by
@@ -6203,7 +6203,7 @@ private theorem t09_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
             (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
     rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t09_mat_apply_neg {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_mat_apply_neg {R : Type u} (c : smc_CommRingCore R)
     (A : t09_Mat2 R) (u : t09_Vec2 R) :
     t09_Mat2.apply c A (t09_Vec2.neg c u) = t09_Vec2.neg c (t09_Mat2.apply c A u) := by
   apply t09_vec_ext
@@ -6214,7 +6214,7 @@ private theorem t09_mat_apply_neg {R : Type u} (c : m177_CommRingCore R)
       c.neg (c.add (c.mul A.a10 u.x0) (c.mul A.a11 u.x1))
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
-private theorem t09_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_mat_apply_sub {R : Type u} (c : smc_CommRingCore R)
     (A : t09_Mat2 R) (u v : t09_Vec2 R) :
     t09_Mat2.apply c A (t09_Vec2.sub c u v) =
     t09_Vec2.sub c (t09_Mat2.apply c A u) (t09_Mat2.apply c A v) := by
@@ -6230,7 +6230,7 @@ private theorem t09_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
     rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t09_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_mat_apply_mul {R : Type u} (c : smc_CommRingCore R)
     (A B : t09_Mat2 R) (v : t09_Vec2 R) :
     t09_Mat2.apply c A (t09_Mat2.apply c B v) =
     t09_Mat2.apply c (t09_Mat2.mul c A B) v := by
@@ -6250,7 +6250,7 @@ private theorem t09_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t09_mat_apply_sub_mat {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_mat_apply_sub_mat {R : Type u} (c : smc_CommRingCore R)
     (A B : t09_Mat2 R) (v : t09_Vec2 R) :
     t09_Mat2.apply c (t09_Mat2.sub c A B) v =
     t09_Vec2.sub c (t09_Mat2.apply c A v) (t09_Mat2.apply c B v) := by
@@ -6266,20 +6266,20 @@ private theorem t09_mat_apply_sub_mat {R : Type u} (c : m177_CommRingCore R)
     rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t09_mat_sub_self {R : Type u} (c : m177_CommRingCore R) (A : t09_Mat2 R) :
+private theorem t09_mat_sub_self {R : Type u} (c : smc_CommRingCore R) (A : t09_Mat2 R) :
     t09_Mat2.sub c A A = t09_Mat2.zero c := by
   cases A
   change t09_Mat2.mk (c.sub _ _) (c.sub _ _) (c.sub _ _) (c.sub _ _) =
     t09_Mat2.mk c.zero c.zero c.zero c.zero
   rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self]
 
-private theorem t09_dot_comm {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) :
+private theorem t09_dot_comm {R : Type u} (c : smc_CommRingCore R) (u v : t09_Vec2 R) :
     t09_Vec2.dot c u v = t09_Vec2.dot c v u := by
   change c.add (c.mul u.x0 v.x0) (c.mul u.x1 v.x1) =
          c.add (c.mul v.x0 u.x0) (c.mul v.x1 u.x1)
   rw [c.mul_comm u.x0 v.x0, c.mul_comm u.x1 v.x1]
 
-private theorem t09_dot_add_left {R : Type u} (c : m177_CommRingCore R) (u v w : t09_Vec2 R) :
+private theorem t09_dot_add_left {R : Type u} (c : smc_CommRingCore R) (u v w : t09_Vec2 R) :
     t09_Vec2.dot c (t09_Vec2.add c u v) w =
     c.add (t09_Vec2.dot c u w) (t09_Vec2.dot c v w) := by
   change c.add (c.mul (c.add u.x0 v.x0) w.x0) (c.mul (c.add u.x1 v.x1) w.x1) =
@@ -6287,13 +6287,13 @@ private theorem t09_dot_add_left {R : Type u} (c : m177_CommRingCore R) (u v w :
           (c.add (c.mul v.x0 w.x0) (c.mul v.x1 w.x1))
   rw [c.right_distrib, c.right_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t09_dot_neg_left {R : Type u} (c : m177_CommRingCore R) (u v : t09_Vec2 R) :
+private theorem t09_dot_neg_left {R : Type u} (c : smc_CommRingCore R) (u v : t09_Vec2 R) :
     t09_Vec2.dot c (t09_Vec2.neg c u) v = c.neg (t09_Vec2.dot c u v) := by
   change c.add (c.mul (c.neg u.x0) v.x0) (c.mul (c.neg u.x1) v.x1) =
     c.neg (c.add (c.mul u.x0 v.x0) (c.mul u.x1 v.x1))
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
-private theorem t09_dot_sub_left {R : Type u} (c : m177_CommRingCore R) (u v w : t09_Vec2 R) :
+private theorem t09_dot_sub_left {R : Type u} (c : smc_CommRingCore R) (u v w : t09_Vec2 R) :
     t09_Vec2.dot c (t09_Vec2.sub c u v) w =
     c.sub (t09_Vec2.dot c u w) (t09_Vec2.dot c v w) := by
   change c.add (c.mul (c.sub u.x0 v.x0) w.x0) (c.mul (c.sub u.x1 v.x1) w.x1) =
@@ -6302,7 +6302,7 @@ private theorem t09_dot_sub_left {R : Type u} (c : m177_CommRingCore R) (u v w :
   rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
       _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t09_dot_adjoint {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_dot_adjoint {R : Type u} (c : smc_CommRingCore R)
     (A : t09_Mat2 R) (u v : t09_Vec2 R) :
     t09_Vec2.dot c (t09_Mat2.apply c A u) v =
     t09_Vec2.dot c u (t09_Mat2.apply c A.transpose v) := by
@@ -6354,7 +6354,7 @@ structure t09_C1 (R : Type u) where
   eL : t09_Vec2 R
 
 /-- Sheaf coboundary δ⁰ : C⁰(□; ℱ) → C¹(□; ℱ). -/
-def t09_delta0 {R : Type u} (c : m177_CommRingCore R)
+def t09_delta0 {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (x : t09_C0 R) : t09_C1 R :=
   ⟨t09_Vec2.sub c (t09_Mat2.apply c F.ρB1 x.v10) (t09_Mat2.apply c F.ρB0 x.v00),
    t09_Vec2.sub c (t09_Mat2.apply c F.ρR1 x.v11) (t09_Mat2.apply c F.ρR0 x.v10),
@@ -6362,14 +6362,14 @@ def t09_delta0 {R : Type u} (c : m177_CommRingCore R)
    t09_Vec2.sub c (t09_Mat2.apply c F.ρL1 x.v01) (t09_Mat2.apply c F.ρL0 x.v00)⟩
 
 /-- Sheaf coboundary δ¹ : C¹(□; ℱ) → C²(□; ℱ) (oriented boundary: +B + R - T - L). -/
-def t09_delta1 {R : Type u} (c : m177_CommRingCore R)
+def t09_delta1 {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (ω : t09_C1 R) : t09_Vec2 R :=
   t09_Vec2.add c
     (t09_Vec2.sub c (t09_Mat2.apply c F.RB ω.eB) (t09_Mat2.apply c F.RL ω.eL))
     (t09_Vec2.sub c (t09_Mat2.apply c F.RR ω.eR) (t09_Mat2.apply c F.RT ω.eT))
 
 /-- Rearrangement helper for 4-term signed sums in an abelian group. -/
-private theorem t09_rearrange_curv_scalar {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_rearrange_curv_scalar {R : Type u} (c : smc_CommRingCore R)
     (b1 b0 r1 r0 t1 t0 l1 l0 : R) :
     c.add
       (c.sub (c.sub b1 b0) (c.sub l1 l0))
@@ -6412,7 +6412,7 @@ private theorem t09_rearrange_curv_scalar {R : Type u} (c : m177_CommRingCore R)
 /-- THEOREM 1A: Exact 2D Cellular Sheaf Plaquette Curvature Identity.
     For ANY 2×2 matrix restriction maps over ANY commutative ring `R`,
     `δ¹(δ⁰ x)` equals the exact sum of the 4 vertex holonomy commutator defects. -/
-theorem t09_sheaf_curvature_identity {R : Type u} (c : m177_CommRingCore R)
+theorem t09_sheaf_curvature_identity {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (x : t09_C0 R) :
     t09_delta1 c F (t09_delta0 c F x) =
     t09_Vec2.add c
@@ -6434,7 +6434,7 @@ theorem t09_sheaf_curvature_identity {R : Type u} (c : m177_CommRingCore R)
 /-- THEOREM 1B: Flat Sheaf Cochain Complex Exactness (`δ¹ ∘ δ⁰ = 0`).
     Whenever all 4 diamond restriction diagrams commute around the square plaquette,
     the sheaf curvature `δ¹(δ⁰ x)` vanishes identically for every 0-cochain `x`. -/
-theorem t09_sheaf_curvature_zero_of_commute {R : Type u} (c : m177_CommRingCore R)
+theorem t09_sheaf_curvature_zero_of_commute {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (x : t09_C0 R)
     (h11 : t09_Mat2.mul c F.RR F.ρR1 = t09_Mat2.mul c F.RT F.ρT1)
     (h10 : t09_Mat2.mul c F.RB F.ρB1 = t09_Mat2.mul c F.RR F.ρR0)
@@ -6448,18 +6448,18 @@ theorem t09_sheaf_curvature_zero_of_commute {R : Type u} (c : m177_CommRingCore 
 
 /-! ### Section 4: Generalized Vector-Stalk Sheaf Tellegen & Hodge 0-Laplacian -/
 
-def t09_inner0 {R : Type u} (c : m177_CommRingCore R) (x y : t09_C0 R) : R :=
+def t09_inner0 {R : Type u} (c : smc_CommRingCore R) (x y : t09_C0 R) : R :=
   c.add
     (c.add (t09_Vec2.dot c x.v00 y.v00) (t09_Vec2.dot c x.v10 y.v10))
     (c.add (t09_Vec2.dot c x.v01 y.v01) (t09_Vec2.dot c x.v11 y.v11))
 
-def t09_inner1 {R : Type u} (c : m177_CommRingCore R) (ω η : t09_C1 R) : R :=
+def t09_inner1 {R : Type u} (c : smc_CommRingCore R) (ω η : t09_C1 R) : R :=
   c.add
     (c.add (t09_Vec2.dot c ω.eB η.eB) (t09_Vec2.dot c ω.eR η.eR))
     (c.add (t09_Vec2.dot c ω.eT η.eT) (t09_Vec2.dot c ω.eL η.eL))
 
 /-- Sheaf divergence (adjoint coboundary) `(δ⁰)ᵀ : C¹(□; ℱ) → C⁰(□; ℱ)`. -/
-def t09_delta0_adj {R : Type u} (c : m177_CommRingCore R)
+def t09_delta0_adj {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (J : t09_C1 R) : t09_C0 R :=
   ⟨t09_Vec2.add c
      (t09_Vec2.neg c (t09_Mat2.apply c F.ρB0.transpose J.eB))
@@ -6475,11 +6475,11 @@ def t09_delta0_adj {R : Type u} (c : m177_CommRingCore R)
      (t09_Mat2.apply c F.ρT1.transpose J.eT)⟩
 
 /-- Sheaf Hodge 0-Laplacian `Δ⁰_ℱ = (δ⁰)ᵀ δ⁰`. -/
-def t09_laplacian0 {R : Type u} (c : m177_CommRingCore R)
+def t09_laplacian0 {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (y : t09_C0 R) : t09_C0 R :=
   t09_delta0_adj c F (t09_delta0 c F y)
 
-private theorem t09_rearrange_tellegen {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_rearrange_tellegen {R : Type u} (c : smc_CommRingCore R)
     (b1 b0 r1 r0 t1 t0 l1 l0 : R) :
     c.add (c.add (c.sub b1 b0) (c.sub r1 r0))
           (c.add (c.sub t1 t0) (c.sub l1 l0)) =
@@ -6514,7 +6514,7 @@ private theorem t09_rearrange_tellegen {R : Type u} (c : m177_CommRingCore R)
 
 /-- THEOREM 2A: Generalized Vector-Stalk Sheaf Tellegen Orthogonality.
     `⟨δ⁰ x, J⟩₁ = ⟨x, (δ⁰)ᵀ J⟩₀` for all 0-cochains `x` and 1-cochains `J`. -/
-theorem t09_sheaf_tellegen_orthogonality {R : Type u} (c : m177_CommRingCore R)
+theorem t09_sheaf_tellegen_orthogonality {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (x : t09_C0 R) (J : t09_C1 R) :
     t09_inner1 c (t09_delta0 c F x) J = t09_inner0 c x (t09_delta0_adj c F J) := by
   unfold t09_inner1 t09_inner0 t09_delta0 t09_delta0_adj
@@ -6540,19 +6540,19 @@ theorem t09_sheaf_tellegen_orthogonality {R : Type u} (c : m177_CommRingCore R)
 
 /-- THEOREM 2B: Sheaf Hodge 0-Laplacian Dirichlet Form Identity.
     `⟨x, Δ⁰_ℱ y⟩₀ = ⟨δ⁰ x, δ⁰ y⟩₁`. -/
-theorem t09_sheaf_laplacian_dirichlet {R : Type u} (c : m177_CommRingCore R)
+theorem t09_sheaf_laplacian_dirichlet {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (x y : t09_C0 R) :
     t09_inner0 c x (t09_laplacian0 c F y) =
     t09_inner1 c (t09_delta0 c F x) (t09_delta0 c F y) :=
   (t09_sheaf_tellegen_orthogonality c F x (t09_delta0 c F y)).symm
 
-private theorem t09_inner0_comm {R : Type u} (c : m177_CommRingCore R) (x y : t09_C0 R) :
+private theorem t09_inner0_comm {R : Type u} (c : smc_CommRingCore R) (x y : t09_C0 R) :
     t09_inner0 c x y = t09_inner0 c y x := by
   unfold t09_inner0
   rw [t09_dot_comm c x.v00 y.v00, t09_dot_comm c x.v10 y.v10,
       t09_dot_comm c x.v01 y.v01, t09_dot_comm c x.v11 y.v11]
 
-private theorem t09_inner1_comm {R : Type u} (c : m177_CommRingCore R) (ω η : t09_C1 R) :
+private theorem t09_inner1_comm {R : Type u} (c : smc_CommRingCore R) (ω η : t09_C1 R) :
     t09_inner1 c ω η = t09_inner1 c η ω := by
   unfold t09_inner1
   rw [t09_dot_comm c ω.eB η.eB, t09_dot_comm c ω.eR η.eR,
@@ -6560,7 +6560,7 @@ private theorem t09_inner1_comm {R : Type u} (c : m177_CommRingCore R) (ω η : 
 
 /-- THEOREM 2C: Symmetric Self-Adjointness of the Sheaf Hodge 0-Laplacian.
     `⟨x, Δ⁰_ℱ y⟩₀ = ⟨Δ⁰_ℱ x, y⟩₀`. -/
-theorem t09_sheaf_laplacian_self_adjoint {R : Type u} (c : m177_CommRingCore R)
+theorem t09_sheaf_laplacian_self_adjoint {R : Type u} (c : smc_CommRingCore R)
     (F : t09_PlaquetteSheaf R) (x y : t09_C0 R) :
     t09_inner0 c x (t09_laplacian0 c F y) =
     t09_inner0 c (t09_laplacian0 c F x) y := by
@@ -6569,7 +6569,7 @@ theorem t09_sheaf_laplacian_self_adjoint {R : Type u} (c : m177_CommRingCore R)
 
 /-! ### Section 5: Non-Abelian `SO(2)` Frustrated Sheaf Global-Section Destruction (`H⁰ = {0}`) -/
 
-def t09_fieldToRing {K : Type u} [NonOrderedField K] : m177_CommRingCore K where
+def t09_fieldToRing {K : Type u} [NonOrderedField K] : smc_CommRingCore K where
   zero := NonOrderedField.zero
   one := NonOrderedField.one
   add := (· + ·)
@@ -6606,7 +6606,7 @@ def t09_frustratedSO2Sheaf {K : Type u} [NonOrderedField K] : t09_PlaquetteSheaf
   let I := t09_Mat2.id (t09_fieldToRing (K := K))
   ⟨I, I, I, I, I, t09_J_rot, I, I, I, I, I, I⟩
 
-private theorem t09_vec_eq_of_sub_eq_zero {R : Type u} (c : m177_CommRingCore R)
+private theorem t09_vec_eq_of_sub_eq_zero {R : Type u} (c : smc_CommRingCore R)
     {u v : t09_Vec2 R} (h : t09_Vec2.sub c u v = t09_Vec2.zero c) : u = v := by
   apply t09_vec_ext
   · exact ((fun {_dx0} _dx1 {_dx2} {_dx3} => @_root_.AxiomaticCircuits.lift01_ring_sub_eq_zero_iff _dx0 _dx1 _dx2 _dx3) c).mp (congrArg t09_Vec2.x0 h)
@@ -6692,7 +6692,7 @@ theorem t09_so2_frustrated_H0_trivial {K : Type u} [NonOrderedField K]
 
 /-! ### Section 6: Sheaf Kron-Schur Interior Vector-Stalk Elimination -/
 
-def t09_Vec2.smul {R : Type u} (c : m177_CommRingCore R) (s : R) (u : t09_Vec2 R) : t09_Vec2 R :=
+def t09_Vec2.smul {R : Type u} (c : smc_CommRingCore R) (s : R) (u : t09_Vec2 R) : t09_Vec2 R :=
   ⟨c.mul s u.x0, c.mul s u.x1⟩
 
 /-- Dirichlet energy of a 3-stalk series sheaf `A —(M_A)— M —(M_B)— B`. -/
@@ -6938,7 +6938,7 @@ theorem t09_sheaf_kron_schur_H0_equiv {K : Type u} [NonOrderedField K]
     Changing the 2-vector stalk basis at vertex `v` by `G` (and edge stalk by `H`)
     conjugates the sheaf restriction `ρ ↦ H ρ G⁻¹`, preserving `δ⁰` equivariantly
     and mapping global sections `H⁰` faithfully to global sections. -/
-theorem t09_sheaf_gauge_equivariance {R : Type u} (c : m177_CommRingCore R)
+theorem t09_sheaf_gauge_equivariance {R : Type u} (c : smc_CommRingCore R)
     (G Ginv H : t09_Mat2 R) (ρ : t09_Mat2 R)
     (hGG : t09_Mat2.mul c Ginv G = t09_Mat2.id c)
     (u v : t09_Vec2 R) :
@@ -7902,7 +7902,7 @@ end Track10Positivity
 -- ============================================================================
 
 section Track10TSV
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 
 
@@ -7942,7 +7942,7 @@ def t10_tsv_ind_xtalk (M_d M_o di_ap di_am : R) : R :=
          (t10_tsv_tier2_twisted_diff cr M_d M_o di_ap di_am)
 
 /-- **Theorem 5 (`t10_tsv_quadrupole_crosstalk_zero`)**:
-Over ANY commutative ring `m177_CommRingCore R` (no division, no ordering required),
+Over ANY commutative ring `smc_CommRingCore R` (no division, no ordering required),
 a 2-tier 3D-IC differential TSV quadrupole with mid-tier `180°` twist (`B+ ↔ B-`)
 simultaneously annihilates BOTH mutual capacitive charge injection `ΔQ_xtalk = 0`
 AND mutual inductive loop flux `Φ_xtalk = 0` for arbitrary aggressor waveforms
@@ -8021,11 +8021,11 @@ abbrev t11_RPnChain (R : Type u) (N : Nat) := Fin (N + 1) → R
 
 /-- Alternating antipodal sign `(-1)^(m+1)` over any commutative ring core `C`:
     `-1` for even `m`, `+1` for odd `m`. -/
-def t11_antipodalPow {R : Type u} (C : m177_CommRingCore R) : Nat → R
+def t11_antipodalPow {R : Type u} (C : smc_CommRingCore R) : Nat → R
   | 0 => C.neg C.one
   | m + 1 => C.neg (t11_antipodalPow C m)
 
-private theorem t11_antipodalPow_eq_parity {R : Type u} (C : m177_CommRingCore R) (m : Nat) :
+private theorem t11_antipodalPow_eq_parity {R : Type u} (C : smc_CommRingCore R) (m : Nat) :
     t11_antipodalPow C m = if t11_isEven m then C.neg C.one else C.one := by
   induction m with
   | zero => rfl
@@ -8042,10 +8042,10 @@ private theorem t11_antipodalPow_eq_parity {R : Type u} (C : m177_CommRingCore R
 
 /-- Cellular attaching degree `1 + (-1)^(m+1)` on the `m`-cell of `ℝP^N`:
     vanishes for even `m` (`0`) and equals `x + x` (`2x`) for odd `m`. -/
-def t11_rpCellAttachDeg {R : Type u} (C : m177_CommRingCore R) (m : Nat) (x : R) : R :=
+def t11_rpCellAttachDeg {R : Type u} (C : smc_CommRingCore R) (m : Nat) (x : R) : R :=
   if m = 0 then C.zero else if t11_isEven m then C.zero else C.add x x
 
-theorem t11_antipodal_deg_eq_attach {R : Type u} (C : m177_CommRingCore R) (m : Nat) :
+theorem t11_antipodal_deg_eq_attach {R : Type u} (C : smc_CommRingCore R) (m : Nat) :
     C.add C.one (t11_antipodalPow C m) =
       if t11_isEven m then C.zero else C.add C.one C.one := by
   rw [t11_antipodalPow_eq_parity C m]
@@ -8056,7 +8056,7 @@ theorem t11_antipodal_deg_eq_attach {R : Type u} (C : m177_CommRingCore R) (m : 
 /-- Constructive cellular boundary operator `∂ : C_*(ℝP^N; R) → C_*(ℝP^N; R)` mapping
     each `(m+1)`-cell (`m + 1 ≤ N`) onto the `m`-cell with degree `1 + (-1)^(m+2)`
     (and `0` at the top index `m = N` where no `(N+1)`-cell exists). -/
-def t11_rpBoundary {R : Type u} (C : m177_CommRingCore R) (N : Nat)
+def t11_rpBoundary {R : Type u} (C : smc_CommRingCore R) (N : Nat)
     (c : t11_RPnChain R N) : t11_RPnChain R N :=
   fun idx =>
     if h : idx.val + 1 < N + 1 then
@@ -8065,15 +8065,15 @@ def t11_rpBoundary {R : Type u} (C : m177_CommRingCore R) (N : Nat)
       C.zero
 
 /-- Basis `k`-cell chain `e_k ∈ C_*(ℝP^N; R)` with coefficient `1` at `k` and `0` elsewhere. -/
-def t11_rpUnitCell {R : Type u} (C : m177_CommRingCore R) (N : Nat)
+def t11_rpUnitCell {R : Type u} (C : smc_CommRingCore R) (N : Nat)
     (k : Fin (N + 1)) : t11_RPnChain R N :=
   fun i => if i.val = k.val then C.one else C.zero
 
 /-- **Theorem 1a (Arbitrary-Dimension CW Chain Complex Nilpotency `∂ ∘ ∂ = 0`)**:
     for ALL dimensions `N : Nat`, ALL chains `c : t11_RPnChain R N`, and ALL cell indices
-    `idx : Fin (N + 1)` over any commutative ring core `m177_CommRingCore R`,
+    `idx : Fin (N + 1)` over any commutative ring core `smc_CommRingCore R`,
     `∂(∂(c)) = 0`. -/
-theorem t11_rpBoundary_sq_zero {R : Type u} (C : m177_CommRingCore R)
+theorem t11_rpBoundary_sq_zero {R : Type u} (C : smc_CommRingCore R)
     (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) :
     t11_rpBoundary C N (t11_rpBoundary C N c) idx = C.zero := by
   unfold t11_rpBoundary
@@ -8104,7 +8104,7 @@ private theorem t11_isEven_double (m : Nat) : t11_isEven (2 * m) = true := by
 
 /-- **Theorem 1b (Odd-Cell 2-Torsion Boundary)**: for every odd cell `e_{2m+1}` (`2m+1 ≤ N`),
     `∂(e_{2m+1}) = (1 + 1) • e_{2m}`, generating `2`-torsion in `H_{2m}(ℝP^N; R)`. -/
-theorem t11_rpBoundary_odd_cell_torsion {R : Type u} (C : m177_CommRingCore R)
+theorem t11_rpBoundary_odd_cell_torsion {R : Type u} (C : smc_CommRingCore R)
     (N m : Nat) (hm : 2 * m + 1 < N + 1) :
     let e := t11_rpUnitCell C N ⟨2 * m + 1, hm⟩
     t11_rpBoundary C N e ⟨2 * m, Nat.lt_of_succ_lt hm⟩ = C.add C.one C.one ∧
@@ -8128,7 +8128,7 @@ theorem t11_rpBoundary_odd_cell_torsion {R : Type u} (C : m177_CommRingCore R)
 
 /-- **Theorem 1c (Even-Cell Cycle Property)**: for every even cell `e_{2m}` (`2m ≤ N`),
     `∂(e_{2m}) = 0` identically in every dimension `N`. -/
-theorem t11_rpBoundary_even_cell_cycle {R : Type u} (C : m177_CommRingCore R)
+theorem t11_rpBoundary_even_cell_cycle {R : Type u} (C : smc_CommRingCore R)
     (N m : Nat) (hm : 2 * m < N + 1) (idx : Fin (N + 1)) :
     t11_rpBoundary C N (t11_rpUnitCell C N ⟨2 * m, hm⟩) idx = C.zero := by
   unfold t11_rpBoundary
@@ -8146,7 +8146,7 @@ theorem t11_rpBoundary_even_cell_cycle {R : Type u} (C : m177_CommRingCore R)
 
 /-- **Theorem 1d (Characteristic-2 Differential Collapse)**: whenever `1 + 1 = 0` in `R`,
     the entire `ℝP^N` cellular boundary operator vanishes identically. -/
-theorem t11_rpBoundary_char2_vanish {R : Type u} (C : m177_CommRingCore R)
+theorem t11_rpBoundary_char2_vanish {R : Type u} (C : smc_CommRingCore R)
     (hchar2 : C.add C.one C.one = C.zero) (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) :
     t11_rpBoundary C N c idx = C.zero := by
   unfold t11_rpBoundary
@@ -8308,103 +8308,103 @@ theorem t12_Vec8_ext {R : Type u} {u v : t12_Vec8 R}
   cases h100; cases h101; cases h110; cases h111
   rfl
 
-def t12_v8_zero {R : Type u} (cr : m177_CommRingCore R) : t12_Vec8 R :=
+def t12_v8_zero {R : Type u} (cr : smc_CommRingCore R) : t12_Vec8 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t12_v8_neg {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
+def t12_v8_neg {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
   ⟨cr.neg v.v000, cr.neg v.v001, cr.neg v.v010, cr.neg v.v011,
    cr.neg v.v100, cr.neg v.v101, cr.neg v.v110, cr.neg v.v111⟩
 
-def t12_v8_add {R : Type u} (cr : m177_CommRingCore R) (u v : t12_Vec8 R) : t12_Vec8 R :=
+def t12_v8_add {R : Type u} (cr : smc_CommRingCore R) (u v : t12_Vec8 R) : t12_Vec8 R :=
   ⟨cr.add u.v000 v.v000, cr.add u.v001 v.v001, cr.add u.v010 v.v010, cr.add u.v011 v.v011,
    cr.add u.v100 v.v100, cr.add u.v101 v.v101, cr.add u.v110 v.v110, cr.add u.v111 v.v111⟩
 
-def t12_v8_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t12_Vec8 R) : t12_Vec8 R :=
+def t12_v8_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (v : t12_Vec8 R) : t12_Vec8 R :=
   ⟨cr.mul s v.v000, cr.mul s v.v001, cr.mul s v.v010, cr.mul s v.v011,
    cr.mul s v.v100, cr.mul s v.v101, cr.mul s v.v110, cr.mul s v.v111⟩
 
 def t12_v8_Gx {R : Type u} (v : t12_Vec8 R) : t12_Vec8 R :=
   ⟨v.v100, v.v101, v.v110, v.v111, v.v000, v.v001, v.v010, v.v011⟩
 
-def t12_v8_Gy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
+def t12_v8_Gy {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
   ⟨v.v010, v.v011, v.v000, v.v001, cr.neg v.v110, cr.neg v.v111, cr.neg v.v100, cr.neg v.v101⟩
 
-def t12_v8_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
+def t12_v8_Gz {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
   ⟨v.v001, v.v000, cr.neg v.v011, cr.neg v.v010, cr.neg v.v101, cr.neg v.v100, v.v111, v.v110⟩
 
-def t12_v8_Gch {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
+def t12_v8_Gch {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) : t12_Vec8 R :=
   ⟨v.v000, cr.neg v.v001, cr.neg v.v010, v.v011, cr.neg v.v100, v.v101, v.v110, cr.neg v.v111⟩
 
-def t12_v8_H {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v : t12_Vec8 R) : t12_Vec8 R :=
+def t12_v8_H {R : Type u} (cr : smc_CommRingCore R) (tx ty tz : R) (v : t12_Vec8 R) : t12_Vec8 R :=
   t12_v8_add cr
     (t12_v8_add cr (t12_v8_smul cr tx (t12_v8_Gx v)) (t12_v8_smul cr ty (t12_v8_Gy cr v)))
     (t12_v8_smul cr tz (t12_v8_Gz cr v))
 
-theorem t12_v8_neg_neg {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_neg_neg {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_neg cr (t12_v8_neg cr v) = v := by
   apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr _
 
-theorem t12_v8_neg_add_cancel {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_neg_add_cancel {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_neg cr v) v = t12_v8_zero cr := by
   apply t12_Vec8_ext <;> exact cr.neg_add_cancel _
 
-theorem t12_v8_add_neg_cancel {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_add_neg_cancel {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr v (t12_v8_neg cr v) = t12_v8_zero cr := by
   apply t12_Vec8_ext <;> exact cr.add_neg_cancel _
 
-theorem t12_v8_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
+theorem t12_v8_neg_add {R : Type u} (cr : smc_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_neg cr (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_neg cr a) (t12_v8_neg cr b) := by
   apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
-theorem t12_v8_smul_neg {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t12_Vec8 R) :
+theorem t12_v8_smul_neg {R : Type u} (cr : smc_CommRingCore R) (s : R) (v : t12_Vec8 R) :
     t12_v8_smul cr s (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_smul cr s v) := by
   apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s _
 
-theorem t12_v8_add_assoc {R : Type u} (cr : m177_CommRingCore R) (a b c : t12_Vec8 R) :
+theorem t12_v8_add_assoc {R : Type u} (cr : smc_CommRingCore R) (a b c : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_add cr a b) c = t12_v8_add cr a (t12_v8_add cr b c) := by
   apply t12_Vec8_ext <;> exact cr.add_assoc _ _ _
 
-theorem t12_v8_add_comm {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
+theorem t12_v8_add_comm {R : Type u} (cr : smc_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_add cr a b = t12_v8_add cr b a := by
   apply t12_Vec8_ext <;> exact cr.add_comm _ _
 
-theorem t12_v8_zero_add {R : Type u} (cr : m177_CommRingCore R) (a : t12_Vec8 R) :
+theorem t12_v8_zero_add {R : Type u} (cr : smc_CommRingCore R) (a : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_zero cr) a = a := by
   apply t12_Vec8_ext <;> exact cr.zero_add _
 
-theorem t12_v8_add_zero {R : Type u} (cr : m177_CommRingCore R) (a : t12_Vec8 R) :
+theorem t12_v8_add_zero {R : Type u} (cr : smc_CommRingCore R) (a : t12_Vec8 R) :
     t12_v8_add cr a (t12_v8_zero cr) = a := by
   apply t12_Vec8_ext <;> exact cr.add_zero _
 
-theorem t12_v8_smul_zero {R : Type u} (cr : m177_CommRingCore R) (s : R) :
+theorem t12_v8_smul_zero {R : Type u} (cr : smc_CommRingCore R) (s : R) :
     t12_v8_smul cr s (t12_v8_zero cr) = t12_v8_zero cr := by
   apply t12_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr s
 
-theorem t12_v8_smul_add {R : Type u} (cr : m177_CommRingCore R) (s : R) (a b : t12_Vec8 R) :
+theorem t12_v8_smul_add {R : Type u} (cr : smc_CommRingCore R) (s : R) (a b : t12_Vec8 R) :
     t12_v8_smul cr s (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_smul cr s a) (t12_v8_smul cr s b) := by
   apply t12_Vec8_ext <;> exact cr.left_distrib _ _ _
 
-theorem t12_v8_add_smul {R : Type u} (cr : m177_CommRingCore R) (s t : R) (a : t12_Vec8 R) :
+theorem t12_v8_add_smul {R : Type u} (cr : smc_CommRingCore R) (s t : R) (a : t12_Vec8 R) :
     t12_v8_smul cr (cr.add s t) a = t12_v8_add cr (t12_v8_smul cr s a) (t12_v8_smul cr t a) := by
   apply t12_Vec8_ext <;> exact cr.right_distrib _ _ _
 
-theorem t12_v8_smul_smul {R : Type u} (cr : m177_CommRingCore R) (s t : R) (a : t12_Vec8 R) :
+theorem t12_v8_smul_smul {R : Type u} (cr : smc_CommRingCore R) (s t : R) (a : t12_Vec8 R) :
     t12_v8_smul cr s (t12_v8_smul cr t a) = t12_v8_smul cr (cr.mul s t) a := by
   apply t12_Vec8_ext <;> exact (cr.mul_assoc _ _ _).symm
 
-theorem t12_v8_Gx_neg {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gx_neg {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gx (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_Gx v) := by
   cases v; rfl
 
-theorem t12_v8_Gy_neg {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gy_neg {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gy cr (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_Gy cr v) := by
   cases v; rfl
 
-theorem t12_v8_Gz_neg {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gz_neg {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gz cr (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_Gz cr v) := by
   cases v; rfl
 
-theorem t12_v8_Gch_neg {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gch_neg {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gch cr (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_Gch cr v) := by
   cases v; rfl
 
@@ -8412,7 +8412,7 @@ theorem t12_v8_Gx_sq {R : Type u} (v : t12_Vec8 R) :
     t12_v8_Gx (t12_v8_Gx v) = v := by
   cases v; rfl
 
-theorem t12_v8_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gy_sq {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gy cr (t12_v8_Gy cr v) = v := by
   apply t12_Vec8_ext
   · rfl
@@ -8424,7 +8424,7 @@ theorem t12_v8_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
-theorem t12_v8_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gz_sq {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gz cr (t12_v8_Gz cr v) = v := by
   apply t12_Vec8_ext
   · rfl
@@ -8436,7 +8436,7 @@ theorem t12_v8_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
   · rfl
   · rfl
 
-theorem t12_v8_Gch_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gch_sq {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_Gch cr (t12_v8_Gch cr v) = v := by
   apply t12_Vec8_ext
   · rfl
@@ -8448,7 +8448,7 @@ theorem t12_v8_Gch_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
   · rfl
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
-theorem t12_v8_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_anticomm_xy {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gx (t12_v8_Gy cr v)) (t12_v8_Gy cr (t12_v8_Gx v)) = t12_v8_zero cr := by
   apply t12_Vec8_ext
   · exact cr.neg_add_cancel v.v110
@@ -8460,7 +8460,7 @@ theorem t12_v8_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8
   · exact cr.add_neg_cancel v.v000
   · exact cr.add_neg_cancel v.v001
 
-theorem t12_v8_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_anticomm_yz {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gy cr (t12_v8_Gz cr v)) (t12_v8_Gz cr (t12_v8_Gy cr v)) = t12_v8_zero cr := by
   apply t12_Vec8_ext
   · exact cr.neg_add_cancel v.v011
@@ -8476,7 +8476,7 @@ theorem t12_v8_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8
   · change cr.add (cr.neg (cr.neg v.v100)) (cr.neg v.v100) = cr.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.add_neg_cancel v.v100
 
-theorem t12_v8_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_anticomm_zx {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gz cr (t12_v8_Gx v)) (t12_v8_Gx (t12_v8_Gz cr v)) = t12_v8_zero cr := by
   apply t12_Vec8_ext
   · exact cr.add_neg_cancel v.v101
@@ -8488,15 +8488,15 @@ theorem t12_v8_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8
   · exact cr.add_neg_cancel v.v011
   · exact cr.add_neg_cancel v.v010
 
-theorem t12_v8_Gx_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
+theorem t12_v8_Gx_add {R : Type u} (cr : smc_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_Gx (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_Gx a) (t12_v8_Gx b) := by
   cases a; cases b; rfl
 
-theorem t12_v8_Gx_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_Vec8 R) :
+theorem t12_v8_Gx_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t12_Vec8 R) :
     t12_v8_Gx (t12_v8_smul cr s a) = t12_v8_smul cr s (t12_v8_Gx a) := by
   cases a; rfl
 
-theorem t12_v8_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
+theorem t12_v8_Gy_add {R : Type u} (cr : smc_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_Gy cr (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_Gy cr a) (t12_v8_Gy cr b) := by
   apply t12_Vec8_ext
   · rfl
@@ -8508,7 +8508,7 @@ theorem t12_v8_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R)
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
-theorem t12_v8_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_Vec8 R) :
+theorem t12_v8_Gy_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t12_Vec8 R) :
     t12_v8_Gy cr (t12_v8_smul cr s a) = t12_v8_smul cr s (t12_v8_Gy cr a) := by
   apply t12_Vec8_ext
   · rfl
@@ -8520,7 +8520,7 @@ theorem t12_v8_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v101).symm
 
-theorem t12_v8_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
+theorem t12_v8_Gz_add {R : Type u} (cr : smc_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_Gz cr (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_Gz cr a) (t12_v8_Gz cr b) := by
   apply t12_Vec8_ext
   · rfl
@@ -8532,7 +8532,7 @@ theorem t12_v8_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R)
   · rfl
   · rfl
 
-theorem t12_v8_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_Vec8 R) :
+theorem t12_v8_Gz_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t12_Vec8 R) :
     t12_v8_Gz cr (t12_v8_smul cr s a) = t12_v8_smul cr s (t12_v8_Gz cr a) := by
   apply t12_Vec8_ext
   · rfl
@@ -8544,7 +8544,7 @@ theorem t12_v8_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_
   · rfl
   · rfl
 
-theorem t12_v8_Gch_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R) :
+theorem t12_v8_Gch_add {R : Type u} (cr : smc_CommRingCore R) (a b : t12_Vec8 R) :
     t12_v8_Gch cr (t12_v8_add cr a b) = t12_v8_add cr (t12_v8_Gch cr a) (t12_v8_Gch cr b) := by
   apply t12_Vec8_ext
   · rfl
@@ -8556,7 +8556,7 @@ theorem t12_v8_Gch_add {R : Type u} (cr : m177_CommRingCore R) (a b : t12_Vec8 R
   · rfl
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
-theorem t12_v8_Gch_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12_Vec8 R) :
+theorem t12_v8_Gch_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : t12_Vec8 R) :
     t12_v8_Gch cr (t12_v8_smul cr s a) = t12_v8_smul cr s (t12_v8_Gch cr a) := by
   apply t12_Vec8_ext
   · rfl
@@ -8568,14 +8568,14 @@ theorem t12_v8_Gch_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : t12
   · rfl
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v111).symm
 
-theorem t12_v8_H_neg {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v : t12_Vec8 R) :
+theorem t12_v8_H_neg {R : Type u} (cr : smc_CommRingCore R) (tx ty tz : R) (v : t12_Vec8 R) :
     t12_v8_H cr tx ty tz (t12_v8_neg cr v) = t12_v8_neg cr (t12_v8_H cr tx ty tz v) := by
   unfold t12_v8_H
   rw [t12_v8_Gx_neg cr, t12_v8_Gy_neg cr, t12_v8_Gz_neg cr,
       t12_v8_smul_neg cr, t12_v8_smul_neg cr, t12_v8_smul_neg cr,
       t12_v8_neg_add cr, t12_v8_neg_add cr]
 
-theorem t12_v8_Gch_anticomm_Gx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gch_anticomm_Gx {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gch cr (t12_v8_Gx v)) (t12_v8_Gx (t12_v8_Gch cr v)) = t12_v8_zero cr := by
   apply t12_Vec8_ext
   · exact cr.add_neg_cancel v.v100
@@ -8587,7 +8587,7 @@ theorem t12_v8_Gch_anticomm_Gx {R : Type u} (cr : m177_CommRingCore R) (v : t12_
   · exact cr.add_neg_cancel v.v010
   · exact cr.neg_add_cancel v.v011
 
-theorem t12_v8_Gch_anticomm_Gy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gch_anticomm_Gy {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gch cr (t12_v8_Gy cr v)) (t12_v8_Gy cr (t12_v8_Gch cr v)) = t12_v8_zero cr := by
   apply t12_Vec8_ext
   · exact cr.add_neg_cancel v.v010
@@ -8603,7 +8603,7 @@ theorem t12_v8_Gch_anticomm_Gy {R : Type u} (cr : m177_CommRingCore R) (v : t12_
   · change cr.add (cr.neg (cr.neg v.v101)) (cr.neg v.v101) = cr.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v101]; exact cr.add_neg_cancel v.v101
 
-theorem t12_v8_Gch_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec8 R) :
+theorem t12_v8_Gch_anticomm_Gz {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gch cr (t12_v8_Gz cr v)) (t12_v8_Gz cr (t12_v8_Gch cr v)) = t12_v8_zero cr := by
   apply t12_Vec8_ext
   · exact cr.add_neg_cancel v.v001
@@ -8619,7 +8619,7 @@ theorem t12_v8_Gch_anticomm_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t12_
   · exact cr.add_neg_cancel v.v111
   · exact cr.neg_add_cancel v.v110
 
-theorem t12_v8_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
+theorem t12_v8_clifford_sq {R : Type u} (cr : smc_CommRingCore R)
     (tx ty tz : R) (v : t12_Vec8 R) :
     t12_v8_H cr tx ty tz (t12_v8_H cr tx ty tz v)
     = t12_v8_smul cr (cr.add (cr.add (cr.mul tx tx) (cr.mul ty ty)) (cr.mul tz tz)) v := by
@@ -8712,7 +8712,7 @@ theorem t12_v8_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
   rw [h9 _ _ _ _ _ _ _ _ _ hxy hyz hzx]
   rw [← t12_v8_add_smul cr, ← t12_v8_add_smul cr]
 
-theorem t12_v8_Gch_anticomm_H {R : Type u} (cr : m177_CommRingCore R)
+theorem t12_v8_Gch_anticomm_H {R : Type u} (cr : smc_CommRingCore R)
     (tx ty tz : R) (v : t12_Vec8 R) :
     t12_v8_add cr (t12_v8_Gch cr (t12_v8_H cr tx ty tz v))
                   (t12_v8_H cr tx ty tz (t12_v8_Gch cr v))
@@ -8758,13 +8758,13 @@ theorem t12_Vec16_ext {R : Type u} {u v : t12_Vec16 R}
     (h0 : u.w0 = v.w0) (h1 : u.w1 = v.w1) : u = v := by
   cases u; cases v; cases h0; cases h1; rfl
 
-def t12_v16_zero {R : Type u} (cr : m177_CommRingCore R) : t12_Vec16 R :=
+def t12_v16_zero {R : Type u} (cr : smc_CommRingCore R) : t12_Vec16 R :=
   ⟨t12_v8_zero cr, t12_v8_zero cr⟩
 
-def t12_v16_add {R : Type u} (cr : m177_CommRingCore R) (u v : t12_Vec16 R) : t12_Vec16 R :=
+def t12_v16_add {R : Type u} (cr : smc_CommRingCore R) (u v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨t12_v8_add cr u.w0 v.w0, t12_v8_add cr u.w1 v.w1⟩
 
-def t12_v16_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t12_Vec16 R) : t12_Vec16 R :=
+def t12_v16_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨t12_v8_smul cr s v.w0, t12_v8_smul cr s v.w1⟩
 
 /-- The 4 Clifford hopping operators `Γ_w, Γ_x, Γ_y, Γ_z` and 5th chiral operator `Γ_ch4`
@@ -8772,20 +8772,20 @@ def t12_v16_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : t12_Vec16 
 def t12_Gw {R : Type u} (v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨v.w1, v.w0⟩
 
-def t12_Gx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
+def t12_Gx {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨t12_v8_Gx v.w0, t12_v8_neg cr (t12_v8_Gx v.w1)⟩
 
-def t12_Gy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
+def t12_Gy {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨t12_v8_Gy cr v.w0, t12_v8_neg cr (t12_v8_Gy cr v.w1)⟩
 
-def t12_Gz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
+def t12_Gz {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨t12_v8_Gz cr v.w0, t12_v8_neg cr (t12_v8_Gz cr v.w1)⟩
 
-def t12_Gch4 {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
+def t12_Gch4 {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨t12_v8_Gch cr v.w0, t12_v8_neg cr (t12_v8_Gch cr v.w1)⟩
 
 /-- 4D Hexadecapole intra-cell Hamiltonian `H_4D(t_w, t_x, t_y, t_z)`. -/
-def t12_H4D {R : Type u} (cr : m177_CommRingCore R) (tw tx ty tz : R) (v : t12_Vec16 R) : t12_Vec16 R :=
+def t12_H4D {R : Type u} (cr : smc_CommRingCore R) (tw tx ty tz : R) (v : t12_Vec16 R) : t12_Vec16 R :=
   ⟨t12_v8_add cr (t12_v8_smul cr tw v.w1) (t12_v8_H cr tx ty tz v.w0),
    t12_v8_add cr (t12_v8_smul cr tw v.w0) (t12_v8_neg cr (t12_v8_H cr tx ty tz v.w1))⟩
 
@@ -8794,28 +8794,28 @@ def t12_H4D {R : Type u} (cr : m177_CommRingCore R) (tw tx ty tz : R) (v : t12_V
 theorem t12_Gw_sq {R : Type u} (v : t12_Vec16 R) : t12_Gw (t12_Gw v) = v := by
   cases v; rfl
 
-theorem t12_Gx_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_Gx_sq {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_Gx cr (t12_Gx cr v) = v := by
   apply t12_Vec16_ext
   · exact t12_v8_Gx_sq v.w0
   · change t12_v8_neg cr (t12_v8_Gx (t12_v8_neg cr (t12_v8_Gx v.w1))) = v.w1
     rw [t12_v8_Gx_neg cr, t12_v8_neg_neg cr, t12_v8_Gx_sq]
 
-theorem t12_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_Gy_sq {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_Gy cr (t12_Gy cr v) = v := by
   apply t12_Vec16_ext
   · exact t12_v8_Gy_sq cr v.w0
   · change t12_v8_neg cr (t12_v8_Gy cr (t12_v8_neg cr (t12_v8_Gy cr v.w1))) = v.w1
     rw [t12_v8_Gy_neg cr, t12_v8_neg_neg cr, t12_v8_Gy_sq cr]
 
-theorem t12_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_Gz_sq {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_Gz cr (t12_Gz cr v) = v := by
   apply t12_Vec16_ext
   · exact t12_v8_Gz_sq cr v.w0
   · change t12_v8_neg cr (t12_v8_Gz cr (t12_v8_neg cr (t12_v8_Gz cr v.w1))) = v.w1
     rw [t12_v8_Gz_neg cr, t12_v8_neg_neg cr, t12_v8_Gz_sq cr]
 
-theorem t12_Gch4_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_Gch4_sq {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_Gch4 cr (t12_Gch4 cr v) = v := by
   apply t12_Vec16_ext
   · exact t12_v8_Gch_sq cr v.w0
@@ -8824,25 +8824,25 @@ theorem t12_Gch4_sq {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
 
 /-! #### All 6 Pairwise Anticommutations `{Γ_α, Γ_β} = 0` -/
 
-theorem t12_anticomm_wx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_anticomm_wx {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_v16_add cr (t12_Gw (t12_Gx cr v)) (t12_Gx cr (t12_Gw v)) = t12_v16_zero cr := by
   apply t12_Vec16_ext
   · exact t12_v8_neg_add_cancel cr (t12_v8_Gx v.w1)
   · exact t12_v8_add_neg_cancel cr (t12_v8_Gx v.w0)
 
-theorem t12_anticomm_wy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_anticomm_wy {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_v16_add cr (t12_Gw (t12_Gy cr v)) (t12_Gy cr (t12_Gw v)) = t12_v16_zero cr := by
   apply t12_Vec16_ext
   · exact t12_v8_neg_add_cancel cr (t12_v8_Gy cr v.w1)
   · exact t12_v8_add_neg_cancel cr (t12_v8_Gy cr v.w0)
 
-theorem t12_anticomm_wz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_anticomm_wz {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_v16_add cr (t12_Gw (t12_Gz cr v)) (t12_Gz cr (t12_Gw v)) = t12_v16_zero cr := by
   apply t12_Vec16_ext
   · exact t12_v8_neg_add_cancel cr (t12_v8_Gz cr v.w1)
   · exact t12_v8_add_neg_cancel cr (t12_v8_Gz cr v.w0)
 
-theorem t12_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_anticomm_xy {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_v16_add cr (t12_Gx cr (t12_Gy cr v)) (t12_Gy cr (t12_Gx cr v)) = t12_v16_zero cr := by
   apply t12_Vec16_ext
   · exact t12_v8_anticomm_xy cr v.w0
@@ -8852,7 +8852,7 @@ theorem t12_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R
     rw [t12_v8_Gx_neg cr, t12_v8_neg_neg cr, t12_v8_Gy_neg cr, t12_v8_neg_neg cr]
     exact t12_v8_anticomm_xy cr v.w1
 
-theorem t12_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_anticomm_yz {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_v16_add cr (t12_Gy cr (t12_Gz cr v)) (t12_Gz cr (t12_Gy cr v)) = t12_v16_zero cr := by
   apply t12_Vec16_ext
   · exact t12_v8_anticomm_yz cr v.w0
@@ -8862,7 +8862,7 @@ theorem t12_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R
     rw [t12_v8_Gy_neg cr, t12_v8_neg_neg cr, t12_v8_Gz_neg cr, t12_v8_neg_neg cr]
     exact t12_v8_anticomm_yz cr v.w1
 
-theorem t12_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R) :
+theorem t12_anticomm_zx {R : Type u} (cr : smc_CommRingCore R) (v : t12_Vec16 R) :
     t12_v16_add cr (t12_Gz cr (t12_Gx cr v)) (t12_Gx cr (t12_Gz cr v)) = t12_v16_zero cr := by
   apply t12_Vec16_ext
   · exact t12_v8_anticomm_zx cr v.w0
@@ -8874,7 +8874,7 @@ theorem t12_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : t12_Vec16 R
 
 /-! #### 4D Chiral Symmetry `{Γ_ch4, H_4D} = 0` -/
 
-theorem t12_chiral_anticomm_H4D {R : Type u} (cr : m177_CommRingCore R)
+theorem t12_chiral_anticomm_H4D {R : Type u} (cr : smc_CommRingCore R)
     (tw tx ty tz : R) (v : t12_Vec16 R) :
     t12_v16_add cr (t12_Gch4 cr (t12_H4D cr tw tx ty tz v))
                    (t12_H4D cr tw tx ty tz (t12_Gch4 cr v))
@@ -8915,7 +8915,7 @@ theorem t12_chiral_anticomm_H4D {R : Type u} (cr : m177_CommRingCore R)
 
 /-! #### 4D Hexadecapole Clifford Square Bulk-Gap Collapse -/
 
-theorem t12_H4D_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
+theorem t12_H4D_clifford_sq {R : Type u} (cr : smc_CommRingCore R)
     (tw tx ty tz : R) (v : t12_Vec16 R) :
     t12_H4D cr tw tx ty tz (t12_H4D cr tw tx ty tz v)
     = t12_v16_smul cr
@@ -9015,7 +9015,7 @@ theorem t12_H4D_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
 
 /-! ### Section 3: Field Bulk-Gap No-Zero-Mode & 4D Open-Boundary Hyper-Corner Theorem -/
 
-def t12_field_to_commRing {K : Type u} [NonOrderedField K] : m177_CommRingCore K where
+def t12_field_to_commRing {K : Type u} [NonOrderedField K] : smc_CommRingCore K where
   zero := NonOrderedField.zero
   one := NonOrderedField.one
   add := (· + ·)
@@ -9233,7 +9233,7 @@ section M191_Track_13_t13_ndim_hypercube_complex_tropical_hodge
 -/
 
 section RingHelpers
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 
 
@@ -9317,28 +9317,28 @@ structure t13_r_CubeC2 (R : Type u) where
 structure t13_r_CubeC3 (R : Type u) where
   w : R
 
-def t13_r_CubeC0_zero {R : Type u} (cr : m177_CommRingCore R) : t13_r_CubeC0 R :=
+def t13_r_CubeC0_zero {R : Type u} (cr : smc_CommRingCore R) : t13_r_CubeC0 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t13_r_CubeC1_zero {R : Type u} (cr : m177_CommRingCore R) : t13_r_CubeC1 R :=
+def t13_r_CubeC1_zero {R : Type u} (cr : smc_CommRingCore R) : t13_r_CubeC1 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t13_r_CubeC2_zero {R : Type u} (cr : m177_CommRingCore R) : t13_r_CubeC2 R :=
+def t13_r_CubeC2_zero {R : Type u} (cr : smc_CommRingCore R) : t13_r_CubeC2 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def t13_r_CubeC3_zero {R : Type u} (cr : m177_CommRingCore R) : t13_r_CubeC3 R :=
+def t13_r_CubeC3_zero {R : Type u} (cr : smc_CommRingCore R) : t13_r_CubeC3 R :=
   ⟨cr.zero⟩
 
-def t13_r_CubeC1_add {R : Type u} (cr : m177_CommRingCore R)
+def t13_r_CubeC1_add {R : Type u} (cr : smc_CommRingCore R)
     (a b : t13_r_CubeC1 R) : t13_r_CubeC1 R :=
   ⟨cr.add a.ex00 b.ex00, cr.add a.ex10 b.ex10, cr.add a.ex01 b.ex01, cr.add a.ex11 b.ex11,
    cr.add a.ey00 b.ey00, cr.add a.ey10 b.ey10, cr.add a.ey01 b.ey01, cr.add a.ey11 b.ey11,
    cr.add a.ez00 b.ez00, cr.add a.ez10 b.ez10, cr.add a.ez01 b.ez01, cr.add a.ez11 b.ez11⟩
 
 /-- Discrete 3D gradient `d₀ : C⁰ → C¹`. -/
-def t13_r_Cube_d0 {R : Type u} (cr : m177_CommRingCore R) (φ : t13_r_CubeC0 R) : t13_r_CubeC1 R :=
+def t13_r_Cube_d0 {R : Type u} (cr : smc_CommRingCore R) (φ : t13_r_CubeC0 R) : t13_r_CubeC1 R :=
   { ex00 := cr.sub φ.v100 φ.v000
     ex10 := cr.sub φ.v110 φ.v010
     ex01 := cr.sub φ.v101 φ.v001
@@ -9353,7 +9353,7 @@ def t13_r_Cube_d0 {R : Type u} (cr : m177_CommRingCore R) (φ : t13_r_CubeC0 R) 
     ez11 := cr.sub φ.v111 φ.v110 }
 
 /-- Discrete 3D curl `d₁ : C¹ → C²` (all 6 oriented square faces). -/
-def t13_r_Cube_d1 {R : Type u} (cr : m177_CommRingCore R) (A : t13_r_CubeC1 R) : t13_r_CubeC2 R :=
+def t13_r_Cube_d1 {R : Type u} (cr : smc_CommRingCore R) (A : t13_r_CubeC1 R) : t13_r_CubeC2 R :=
   { fx0 := cr.sub (cr.sub (cr.add A.ey00 A.ez01) A.ey01) A.ez00
     fx1 := cr.sub (cr.sub (cr.add A.ey10 A.ez11) A.ey11) A.ez10
     fy0 := cr.sub (cr.sub (cr.add A.ez00 A.ex01) A.ez10) A.ex00
@@ -9362,12 +9362,12 @@ def t13_r_Cube_d1 {R : Type u} (cr : m177_CommRingCore R) (A : t13_r_CubeC1 R) :
     fz1 := cr.sub (cr.sub (cr.add A.ex01 A.ey11) A.ex11) A.ey01 }
 
 /-- Discrete 3D divergence `d₂ : C² → C³` (signed outward flux across 6 faces). -/
-def t13_r_Cube_d2 {R : Type u} (cr : m177_CommRingCore R) (F : t13_r_CubeC2 R) : t13_r_CubeC3 R :=
+def t13_r_Cube_d2 {R : Type u} (cr : smc_CommRingCore R) (F : t13_r_CubeC2 R) : t13_r_CubeC3 R :=
   { w := cr.add (cr.add (cr.sub F.fx1 F.fx0) (cr.sub F.fy1 F.fy0)) (cr.sub F.fz1 F.fz0) }
 
 
 /-- Theorem 1a: Exact 3D discrete curl-of-gradient vanishes on all 6 faces (`d₁(d₀ φ) = 0`). -/
-theorem t13_r_Cube_d1_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t13_r_CubeC0 R) :
+theorem t13_r_Cube_d1_d0_zero {R : Type u} (cr : smc_CommRingCore R) (φ : t13_r_CubeC0 R) :
     t13_r_Cube_d1 cr (t13_r_Cube_d0 cr φ) = t13_r_CubeC2_zero cr := by
   unfold t13_r_Cube_d1 t13_r_Cube_d0 t13_r_CubeC2_zero
   congr 1
@@ -9380,7 +9380,7 @@ theorem t13_r_Cube_d1_d0_zero {R : Type u} (cr : m177_CommRingCore R) (φ : t13_
 
 /-- Theorem 1b: Exact 3D discrete div-of-curl vanishes across all 12 shared edges
     (`d₂(d₁ A) = 0`, no magnetic monopoles for any vector potential 1-cochain `A`). -/
-theorem t13_r_Cube_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t13_r_CubeC1 R) :
+theorem t13_r_Cube_d2_d1_zero {R : Type u} (cr : smc_CommRingCore R) (A : t13_r_CubeC1 R) :
     t13_r_Cube_d2 cr (t13_r_Cube_d1 cr A) = t13_r_CubeC3_zero cr := by
   unfold t13_r_Cube_d2 t13_r_Cube_d1 t13_r_CubeC3_zero
   congr 1
@@ -9429,7 +9429,7 @@ theorem t13_r_Cube_d2_d1_zero {R : Type u} (cr : m177_CommRingCore R) (A : t13_r
 -/
 
 /-- Formal boundary operator `∂₁ : C¹ → C⁰` (exact transpose of `d₀`). -/
-def t13_r_Cube_b1 {R : Type u} (cr : m177_CommRingCore R) (J : t13_r_CubeC1 R) : t13_r_CubeC0 R :=
+def t13_r_Cube_b1 {R : Type u} (cr : smc_CommRingCore R) (J : t13_r_CubeC1 R) : t13_r_CubeC0 R :=
   { v000 := cr.neg (cr.add (cr.add J.ex00 J.ey00) J.ez00)
     v100 := cr.sub J.ex00 (cr.add J.ey10 J.ez10)
     v010 := cr.sub J.ey00 (cr.add J.ex10 J.ez01)
@@ -9440,7 +9440,7 @@ def t13_r_Cube_b1 {R : Type u} (cr : m177_CommRingCore R) (J : t13_r_CubeC1 R) :
     v111 := cr.add (cr.add J.ex11 J.ey11) J.ez11 }
 
 /-- Formal boundary operator `∂₂ : C² → C¹` (exact transpose of `d₁`). -/
-def t13_r_Cube_b2 {R : Type u} (cr : m177_CommRingCore R) (F : t13_r_CubeC2 R) : t13_r_CubeC1 R :=
+def t13_r_Cube_b2 {R : Type u} (cr : smc_CommRingCore R) (F : t13_r_CubeC2 R) : t13_r_CubeC1 R :=
   { ex00 := cr.sub F.fz0 F.fy0
     ex10 := cr.neg (cr.add F.fz0 F.fy1)
     ex01 := cr.add F.fz1 F.fy0
@@ -9455,7 +9455,7 @@ def t13_r_Cube_b2 {R : Type u} (cr : m177_CommRingCore R) (F : t13_r_CubeC2 R) :
     ez11 := cr.sub F.fx1 F.fy1 }
 
 /-- Formal boundary operator `∂₃ : C³ → C²` (exact transpose of `d₂`). -/
-def t13_r_Cube_b3 {R : Type u} (cr : m177_CommRingCore R) (ρ : t13_r_CubeC3 R) : t13_r_CubeC2 R :=
+def t13_r_Cube_b3 {R : Type u} (cr : smc_CommRingCore R) (ρ : t13_r_CubeC3 R) : t13_r_CubeC2 R :=
   { fx0 := cr.neg ρ.w
     fx1 := ρ.w
     fy0 := cr.neg ρ.w
@@ -9464,7 +9464,7 @@ def t13_r_Cube_b3 {R : Type u} (cr : m177_CommRingCore R) (ρ : t13_r_CubeC3 R) 
     fz1 := ρ.w }
 
 /-- Inner product on 0-cochains `C⁰`. -/
-def t13_r_Cube_inner0 {R : Type u} (cr : m177_CommRingCore R)
+def t13_r_Cube_inner0 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t13_r_CubeC0 R) : R :=
   cr.add
     (cr.add (cr.add (cr.mul a.v000 b.v000) (cr.mul a.v100 b.v100))
@@ -9473,7 +9473,7 @@ def t13_r_Cube_inner0 {R : Type u} (cr : m177_CommRingCore R)
             (cr.add (cr.mul a.v011 b.v011) (cr.mul a.v111 b.v111)))
 
 /-- Inner product on 1-cochains `C¹`. -/
-def t13_r_Cube_inner1 {R : Type u} (cr : m177_CommRingCore R)
+def t13_r_Cube_inner1 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t13_r_CubeC1 R) : R :=
   cr.add
     (cr.add
@@ -9485,7 +9485,7 @@ def t13_r_Cube_inner1 {R : Type u} (cr : m177_CommRingCore R)
             (cr.add (cr.mul a.ez01 b.ez01) (cr.mul a.ez11 b.ez11)))
 
 /-- Inner product on 2-cochains `C²`. -/
-def t13_r_Cube_inner2 {R : Type u} (cr : m177_CommRingCore R)
+def t13_r_Cube_inner2 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t13_r_CubeC2 R) : R :=
   cr.add
     (cr.add (cr.add (cr.mul a.fx0 b.fx0) (cr.mul a.fx1 b.fx1))
@@ -9493,12 +9493,12 @@ def t13_r_Cube_inner2 {R : Type u} (cr : m177_CommRingCore R)
     (cr.add (cr.mul a.fz0 b.fz0) (cr.mul a.fz1 b.fz1))
 
 /-- Inner product on 3-cochains `C³`. -/
-def t13_r_Cube_inner3 {R : Type u} (cr : m177_CommRingCore R)
+def t13_r_Cube_inner3 {R : Type u} (cr : smc_CommRingCore R)
     (a b : t13_r_CubeC3 R) : R :=
   cr.mul a.w b.w
 
 /-- Theorem 2a: Boundary nilpotency `∂₁(∂₂ F) = 0`. -/
-theorem t13_r_Cube_b1_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t13_r_CubeC2 R) :
+theorem t13_r_Cube_b1_b2_zero {R : Type u} (cr : smc_CommRingCore R) (F : t13_r_CubeC2 R) :
     t13_r_Cube_b1 cr (t13_r_Cube_b2 cr F) = t13_r_CubeC0_zero cr := by
   unfold t13_r_Cube_b1 t13_r_Cube_b2 t13_r_CubeC0_zero
   congr 1
@@ -9559,7 +9559,7 @@ theorem t13_r_Cube_b1_b2_zero {R : Type u} (cr : m177_CommRingCore R) (F : t13_r
     exact t03_add_pair_cancel cr F.fy1 F.fx1
 
 /-- Theorem 2b: Boundary nilpotency `∂₂(∂₃ ρ) = 0`. -/
-theorem t13_r_Cube_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t13_r_CubeC3 R) :
+theorem t13_r_Cube_b2_b3_zero {R : Type u} (cr : smc_CommRingCore R) (ρ : t13_r_CubeC3 R) :
     t13_r_Cube_b2 cr (t13_r_Cube_b3 cr ρ) = t13_r_CubeC1_zero cr := by
   unfold t13_r_Cube_b2 t13_r_Cube_b3 t13_r_CubeC1_zero
   congr 1
@@ -9577,7 +9577,7 @@ theorem t13_r_Cube_b2_b3_zero {R : Type u} (cr : m177_CommRingCore R) (ρ : t13_
   · exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr ρ.w
 
 /-- Theorem 2c: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₂ B, ρ⟩₃ = ⟨B, ∂₃ ρ⟩₂`. -/
-theorem t13_r_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
+theorem t13_r_Cube_adj_d2_b3 {R : Type u} (cr : smc_CommRingCore R)
     (B : t13_r_CubeC2 R) (ρ : t13_r_CubeC3 R) :
     t13_r_Cube_inner3 cr (t13_r_Cube_d2 cr B) ρ =
     t13_r_Cube_inner2 cr B (t13_r_Cube_b3 cr ρ) := by
@@ -9591,7 +9591,7 @@ theorem t13_r_Cube_adj_d2_b3 {R : Type u} (cr : m177_CommRingCore R)
   rw [cr.add_comm (cr.mul B.fz1 ρ.w) (cr.neg (cr.mul B.fz0 ρ.w))]
 
 /-- Theorem 2d: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₀ φ, J⟩₁ = ⟨φ, ∂₁ J⟩₀`. -/
-theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
+theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : smc_CommRingCore R)
     (φ : t13_r_CubeC0 R) (J : t13_r_CubeC1 R) :
     t13_r_Cube_inner1 cr (t13_r_Cube_d0 cr φ) J =
     t13_r_Cube_inner0 cr φ (t13_r_Cube_b1 cr J) := by
@@ -9700,7 +9700,7 @@ theorem t13_r_Cube_adj_d0_b1 {R : Type u} (cr : m177_CommRingCore R)
     rw [cr.add_comm (cr.neg (cr.mul φ.v110 J.ez11)) (cr.mul φ.v111 J.ez11)]
 
 /-- Theorem 2e: Discrete 3D Green-Stokes-Gauss adjointness `⟨d₁ E, B⟩₂ = ⟨E, ∂₂ B⟩₁`. -/
-theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
+theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : smc_CommRingCore R)
     (E : t13_r_CubeC1 R) (B : t13_r_CubeC2 R) :
     t13_r_Cube_inner2 cr (t13_r_Cube_d1 cr E) B =
     t13_r_Cube_inner1 cr E (t13_r_Cube_b2 cr B) := by
@@ -9852,14 +9852,14 @@ theorem t13_r_Cube_adj_d1_b2 {R : Type u} (cr : m177_CommRingCore R)
 
 /-!
 ## 1. Arbitrary `d`-Dim Hypercube `Q_d` (`χ = 1`) & `(d+1)`-Torus `T^{d+1}` (`χ = 0`)
-##    Inductive Euler-Poincaré Theorems over ANY `m177_CommRingCore R`
+##    Inductive Euler-Poincaré Theorems over ANY `smc_CommRingCore R`
 -/
 
-def t13_ofNat {R : Type u} (cr : m177_CommRingCore R) : Nat → R
+def t13_ofNat {R : Type u} (cr : smc_CommRingCore R) : Nat → R
   | 0 => cr.zero
   | n + 1 => cr.add (t13_ofNat cr n) cr.one
 
-private theorem t13_ofNat_add {R : Type u} (cr : m177_CommRingCore R) (a b : Nat) :
+private theorem t13_ofNat_add {R : Type u} (cr : smc_CommRingCore R) (a b : Nat) :
     t13_ofNat cr (a + b) = cr.add (t13_ofNat cr a) (t13_ofNat cr b) := by
   induction b with
   | zero =>
@@ -9876,7 +9876,7 @@ private theorem t13_ofNat_add {R : Type u} (cr : m177_CommRingCore R) (a b : Nat
             cr.add_assoc (t13_ofNat cr a) (t13_ofNat cr b) cr.one
       _ = cr.add (t13_ofNat cr a) (t13_ofNat cr (b + 1)) := rfl
 
-private theorem t13_ofNat_double {R : Type u} (cr : m177_CommRingCore R) (n : Nat) :
+private theorem t13_ofNat_double {R : Type u} (cr : smc_CommRingCore R) (n : Nat) :
     t13_ofNat cr (n + n) = cr.add (t13_ofNat cr n) (t13_ofNat cr n) :=
   t13_ofNat_add cr n n
 
@@ -9996,14 +9996,14 @@ theorem t13_T_fvec_eq_binom (d k : Nat) :
               t13_getAt_add (t13_T_fvec d) (0 :: t13_T_fvec d) (k + 1)
         _ = t13_binom d (k + 1) + t13_binom d k := by rw [ih (k + 1), ih k]
 
-def t13_altSum {R : Type u} (cr : m177_CommRingCore R) : R → List Nat → R
+def t13_altSum {R : Type u} (cr : smc_CommRingCore R) : R → List Nat → R
   | _, [] => cr.zero
   | s, x :: xs => cr.add (cr.mul s (t13_ofNat cr x)) (t13_altSum cr (cr.neg s) xs)
 
-def t13_eulerChar {R : Type u} (cr : m177_CommRingCore R) (xs : List Nat) : R :=
+def t13_eulerChar {R : Type u} (cr : smc_CommRingCore R) (xs : List Nat) : R :=
   t13_altSum cr cr.one xs
 
-private theorem t13_altSum_neg_sign {R : Type u} (cr : m177_CommRingCore R)
+private theorem t13_altSum_neg_sign {R : Type u} (cr : smc_CommRingCore R)
     (s : R) (xs : List Nat) :
     t13_altSum cr (cr.neg s) xs = cr.neg (t13_altSum cr s xs) := by
   induction xs generalizing s with
@@ -10022,7 +10022,7 @@ private theorem t13_altSum_neg_sign {R : Type u} (cr : m177_CommRingCore R)
                          (t13_altSum cr (cr.neg s) xs)) :=
             (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _).symm
 
-private theorem t13_altSum_add {R : Type u} (cr : m177_CommRingCore R)
+private theorem t13_altSum_add {R : Type u} (cr : smc_CommRingCore R)
     (s : R) (xs ys : List Nat) :
     t13_altSum cr s (t13_list_add xs ys) =
       cr.add (t13_altSum cr s xs) (t13_altSum cr s ys) := by
@@ -10048,7 +10048,7 @@ private theorem t13_altSum_add {R : Type u} (cr : m177_CommRingCore R)
                    (cr.add (cr.mul s (t13_ofNat cr y)) (t13_altSum cr (cr.neg s) ys)) :=
               _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
-private theorem t13_altSum_double {R : Type u} (cr : m177_CommRingCore R)
+private theorem t13_altSum_double {R : Type u} (cr : smc_CommRingCore R)
     (s : R) (xs : List Nat) :
     t13_altSum cr s (t13_list_double xs) =
       cr.add (t13_altSum cr s xs) (t13_altSum cr s xs) := by
@@ -10068,7 +10068,7 @@ private theorem t13_altSum_double {R : Type u} (cr : m177_CommRingCore R)
                  (cr.add (cr.mul s (t13_ofNat cr x)) (t13_altSum cr (cr.neg s) xs)) :=
             _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr _ _ _ _
 
-private theorem t13_altSum_cons_zero {R : Type u} (cr : m177_CommRingCore R)
+private theorem t13_altSum_cons_zero {R : Type u} (cr : smc_CommRingCore R)
     (s : R) (xs : List Nat) :
     t13_altSum cr s (0 :: xs) = cr.neg (t13_altSum cr s xs) := by
   calc
@@ -10078,9 +10078,9 @@ private theorem t13_altSum_cons_zero {R : Type u} (cr : m177_CommRingCore R)
     _ = t13_altSum cr (cr.neg s) xs := cr.zero_add _
     _ = cr.neg (t13_altSum cr s xs) := t13_altSum_neg_sign cr s xs
 
-/-- **Theorem 1a**: For ALL dimensions `d : Nat` and ANY `m177_CommRingCore R`,
+/-- **Theorem 1a**: For ALL dimensions `d : Nat` and ANY `smc_CommRingCore R`,
     `χ(Q_d) = ∑_{k=0}^d (-1)^k f_k(Q_d) = 1`. -/
-theorem t13_hypercube_euler_char_eq_one {R : Type u} (cr : m177_CommRingCore R) (d : Nat) :
+theorem t13_hypercube_euler_char_eq_one {R : Type u} (cr : smc_CommRingCore R) (d : Nat) :
     t13_eulerChar cr (t13_Q_fvec d) = cr.one := by
   induction d with
   | zero =>
@@ -10109,9 +10109,9 @@ theorem t13_hypercube_euler_char_eq_one {R : Type u} (cr : m177_CommRingCore R) 
       _ = t13_eulerChar cr (t13_Q_fvec d) := cr.add_zero _
       _ = cr.one := ih
 
-/-- **Theorem 1b**: For ALL `d : Nat` and ANY `m177_CommRingCore R`,
+/-- **Theorem 1b**: For ALL `d : Nat` and ANY `smc_CommRingCore R`,
     `χ(T^{d+1}) = ∑_{k=0}^{d+1} (-1)^k C(d+1, k) = 0`. -/
-theorem t13_torus_euler_char_eq_zero {R : Type u} (cr : m177_CommRingCore R) (d : Nat) :
+theorem t13_torus_euler_char_eq_zero {R : Type u} (cr : smc_CommRingCore R) (d : Nat) :
     t13_eulerChar cr (t13_T_fvec (d + 1)) = cr.zero := by
   calc
     t13_eulerChar cr (t13_T_fvec (d + 1))
@@ -10135,7 +10135,7 @@ variable {F : Type u}
 
 variable [OrderedField F]
 
-def t13_f_commRing : m177_CommRingCore F where
+def t13_f_commRing : smc_CommRingCore F where
   zero := OrderedField.zero
   one := OrderedField.one
   add := fun a b => a + b
@@ -10230,8 +10230,8 @@ private theorem t13_c_mul_assoc (a b c : ComplexExt F) :
         cr.add_comm (cr.neg (cr.mul a.im (cr.mul b.im c.im)))
                     (cr.mul a.im (cr.mul b.re c.re))]
 
-/-- `ComplexExt F` over any `[OrderedField F]` forms a `m177_CommRingCore`. -/
-def t13_complex_commRing : m177_CommRingCore (ComplexExt F) where
+/-- `ComplexExt F` over any `[OrderedField F]` forms a `smc_CommRingCore`. -/
+def t13_complex_commRing : smc_CommRingCore (ComplexExt F) where
   zero := t13_c_zero
   one := t13_c_one
   add := t13_c_add
@@ -10653,7 +10653,7 @@ section Track14
 
 variable {R : Type u} {K : Type u}
 
--- Basic zero-axiom helpers for `m177_CommRingCore`
+-- Basic zero-axiom helpers for `smc_CommRingCore`
 
 
 
@@ -10663,30 +10663,30 @@ variable {R : Type u} {K : Type u}
 
 
 -- Ring multiples 2·a, 3·a, 4·a, 6·a, 9·a
-def t14_mul2 (cr : m177_CommRingCore R) (a : R) : R := cr.add a a
-def t14_mul3 (cr : m177_CommRingCore R) (a : R) : R := cr.add (t14_mul2 cr a) a
-def t14_mul4 (cr : m177_CommRingCore R) (a : R) : R := cr.add (t14_mul2 cr a) (t14_mul2 cr a)
-def t14_mul6 (cr : m177_CommRingCore R) (a : R) : R := cr.add (t14_mul3 cr a) (t14_mul3 cr a)
-def t14_mul9 (cr : m177_CommRingCore R) (a : R) : R := cr.add (t14_mul6 cr a) (t14_mul3 cr a)
+def t14_mul2 (cr : smc_CommRingCore R) (a : R) : R := cr.add a a
+def t14_mul3 (cr : smc_CommRingCore R) (a : R) : R := cr.add (t14_mul2 cr a) a
+def t14_mul4 (cr : smc_CommRingCore R) (a : R) : R := cr.add (t14_mul2 cr a) (t14_mul2 cr a)
+def t14_mul6 (cr : smc_CommRingCore R) (a : R) : R := cr.add (t14_mul3 cr a) (t14_mul3 cr a)
+def t14_mul9 (cr : smc_CommRingCore R) (a : R) : R := cr.add (t14_mul6 cr a) (t14_mul3 cr a)
 
-private theorem t14_mul2_add (cr : m177_CommRingCore R) (a b : R) :
+private theorem t14_mul2_add (cr : smc_CommRingCore R) (a b : R) :
     t14_mul2 cr (cr.add a b) = cr.add (t14_mul2 cr a) (t14_mul2 cr b) :=
   _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a b a b
 
-private theorem t14_mul3_add (cr : m177_CommRingCore R) (a b : R) :
+private theorem t14_mul3_add (cr : smc_CommRingCore R) (a b : R) :
     t14_mul3 cr (cr.add a b) = cr.add (t14_mul3 cr a) (t14_mul3 cr b) := by
   unfold t14_mul3
   rw [t14_mul2_add cr a b, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (t14_mul2 cr a) (t14_mul2 cr b) a b]
 
-private theorem t14_mul2_neg (cr : m177_CommRingCore R) (a : R) :
+private theorem t14_mul2_neg (cr : smc_CommRingCore R) (a : R) :
     t14_mul2 cr (cr.neg a) = cr.neg (t14_mul2 cr a) := (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr a a).symm
 
-private theorem t14_mul3_neg (cr : m177_CommRingCore R) (a : R) :
+private theorem t14_mul3_neg (cr : smc_CommRingCore R) (a : R) :
     t14_mul3 cr (cr.neg a) = cr.neg (t14_mul3 cr a) := by
   unfold t14_mul3
   rw [t14_mul2_neg cr a, ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr (t14_mul2 cr a) a]
 
-private theorem t14_mul4_mul3 (cr : m177_CommRingCore R) (p : R) :
+private theorem t14_mul4_mul3 (cr : smc_CommRingCore R) (p : R) :
     t14_mul4 cr (t14_mul3 cr p) = cr.add (t14_mul9 cr p) (t14_mul3 cr p) := by
   unfold t14_mul4 t14_mul2 t14_mul9 t14_mul6
   rw [cr.add_assoc (cr.add (t14_mul3 cr p) (t14_mul3 cr p)) (t14_mul3 cr p) (t14_mul3 cr p)]
@@ -10701,40 +10701,40 @@ structure t14_Line4 (R : Type u) where
   f3 : R
 
 /-- Third-difference branch voltage `D₃ φ = φ_0 - 3 φ_1 + 3 φ_2 - φ_3`. -/
-def t14_D3 (cr : m177_CommRingCore R) (φ : t14_Line4 R) : R :=
+def t14_D3 (cr : smc_CommRingCore R) (φ : t14_Line4 R) : R :=
   cr.add
     (cr.add φ.f0 (cr.neg (t14_mul3 cr φ.f1)))
     (cr.add (t14_mul3 cr φ.f2) (cr.neg φ.f3))
 
 /-- Adjoint charge injection `∂₃^* p = ⟨p, -3p, 3p, -p⟩`. -/
-def t14_div3 (cr : m177_CommRingCore R) (p : R) : t14_Line4 R where
+def t14_div3 (cr : smc_CommRingCore R) (p : R) : t14_Line4 R where
   f0 := p
   f1 := cr.neg (t14_mul3 cr p)
   f2 := t14_mul3 cr p
   f3 := cr.neg p
 
 /-- Monopole moment `Q_0 = ∑ Δq`. -/
-def t14_Q0 (cr : m177_CommRingCore R) (q : t14_Line4 R) : R :=
+def t14_Q0 (cr : smc_CommRingCore R) (q : t14_Line4 R) : R :=
   cr.add (cr.add q.f0 q.f1) (cr.add q.f2 q.f3)
 
 /-- Dipole moment `Q_1 = ∑ n Δq = Δq_1 + 2 Δq_2 + 3 Δq_3`. -/
-def t14_Q1 (cr : m177_CommRingCore R) (q : t14_Line4 R) : R :=
+def t14_Q1 (cr : smc_CommRingCore R) (q : t14_Line4 R) : R :=
   cr.add q.f1 (cr.add (t14_mul2 cr q.f2) (t14_mul3 cr q.f3))
 
 /-- Quadrupole moment `Q_2 = ∑ n² Δq = Δq_1 + 4 Δq_2 + 9 Δq_3`. -/
-def t14_Q2 (cr : m177_CommRingCore R) (q : t14_Line4 R) : R :=
+def t14_Q2 (cr : smc_CommRingCore R) (q : t14_Line4 R) : R :=
   cr.add q.f1 (cr.add (t14_mul4 cr q.f2) (t14_mul9 cr q.f3))
 
 /-- Quadratic gauge potential `φ(n) = c₀ + c₁ n + c₂ n²` on `(0, 1, 2, 3)`. -/
-def t14_quad_potential (cr : m177_CommRingCore R) (c0 c1 c2 : R) : t14_Line4 R where
+def t14_quad_potential (cr : smc_CommRingCore R) (c0 c1 c2 : R) : t14_Line4 R where
   f0 := c0
   f1 := cr.add (cr.add c0 c1) c2
   f2 := cr.add (cr.add c0 (t14_mul2 cr c1)) (t14_mul4 cr c2)
   f3 := cr.add (cr.add c0 (t14_mul3 cr c1)) (t14_mul9 cr c2)
 
 /-- Exact simultaneous conservation of `Q_0 = 0`, `Q_1 = 0`, and `Q_2 = 0` for the
-    `[+1, -3, +3, -1]` branch over ANY `m177_CommRingCore R`. -/
-theorem t14_order3_multipole_conservation (cr : m177_CommRingCore R) (p : R) :
+    `[+1, -3, +3, -1]` branch over ANY `smc_CommRingCore R`. -/
+theorem t14_order3_multipole_conservation (cr : smc_CommRingCore R) (p : R) :
     let q := t14_div3 cr p
     t14_Q0 cr q = cr.zero ∧
     t14_Q1 cr q = cr.zero ∧
@@ -10768,7 +10768,7 @@ theorem t14_order3_multipole_conservation (cr : m177_CommRingCore R) (p : R) :
         cr.add_neg_cancel (t14_mul9 cr p), cr.add_zero, cr.neg_add_cancel]
 
 /-- Generalized Order-3 Tellegen Identity: `⟨D₃ φ, p⟩ = ⟨φ, ∂₃^* p⟩`. -/
-theorem t14_order3_tellegen (cr : m177_CommRingCore R) (φ : t14_Line4 R) (p : R) :
+theorem t14_order3_tellegen (cr : smc_CommRingCore R) (φ : t14_Line4 R) (p : R) :
     cr.mul (t14_D3 cr φ) p =
     cr.add
       (cr.add (cr.mul φ.f0 (t14_div3 cr p).f0) (cr.mul φ.f1 (t14_div3 cr p).f1))
@@ -10782,8 +10782,8 @@ theorem t14_order3_tellegen (cr : m177_CommRingCore R) (φ : t14_Line4 R) (p : R
     rw [cr.right_distrib, cr.right_distrib, cr.left_distrib, cr.left_distrib]
   rw [hm3 φ.f1, hm3 φ.f2]
 
-/-- Order-3 Quadratic Gauge Kernel: `D₃ (c₀ + c₁ n + c₂ n²) = 0` over ANY `m177_CommRingCore R`. -/
-theorem t14_order3_quadratic_gauge_kernel (cr : m177_CommRingCore R) (c0 c1 c2 : R) :
+/-- Order-3 Quadratic Gauge Kernel: `D₃ (c₀ + c₁ n + c₂ n²) = 0` over ANY `smc_CommRingCore R`. -/
+theorem t14_order3_quadratic_gauge_kernel (cr : smc_CommRingCore R) (c0 c1 c2 : R) :
     t14_D3 cr (t14_quad_potential cr c0 c1 c2) = cr.zero := by
   have hD3_add : ∀ a b : t14_Line4 R,
       t14_D3 cr ⟨cr.add a.f0 b.f0, cr.add a.f1 b.f1, cr.add a.f2 b.f2, cr.add a.f3 b.f3⟩ =
@@ -10921,7 +10921,7 @@ structure t14_CubeEdges (R : Type u) where
   ez11 : R
 
 /-- 12-edge inner product `⟨u, v⟩`. -/
-def t14_edge_dot (cr : m177_CommRingCore R) (u v : t14_CubeEdges R) : R :=
+def t14_edge_dot (cr : smc_CommRingCore R) (u v : t14_CubeEdges R) : R :=
   cr.add
     (cr.add
       (cr.add (cr.add (cr.mul u.ex00 v.ex00) (cr.mul u.ex10 v.ex10))
@@ -10932,32 +10932,32 @@ def t14_edge_dot (cr : m177_CommRingCore R) (u v : t14_CubeEdges R) : R :=
             (cr.add (cr.mul u.ez01 v.ez01) (cr.mul u.ez11 v.ez11)))
 
 /-- The 12-edge X-cube cage operator `B_cube` (uniformly +1 on all 12 unit-cube edges). -/
-def t14_B_cube (cr : m177_CommRingCore R) : t14_CubeEdges R :=
+def t14_B_cube (cr : smc_CommRingCore R) : t14_CubeEdges R :=
   ⟨cr.one, cr.one, cr.one, cr.one,
    cr.one, cr.one, cr.one, cr.one,
    cr.one, cr.one, cr.one, cr.one⟩
 
 /-- Corner `(0,0,0)` planar vertex-cross `A_{xy}` (in the `z = 0` plane: `+1` on `ex00`, `-1` on `ey00`). -/
-def t14_A_xy (cr : m177_CommRingCore R) : t14_CubeEdges R :=
+def t14_A_xy (cr : smc_CommRingCore R) : t14_CubeEdges R :=
   ⟨cr.one, cr.zero, cr.zero, cr.zero,
    cr.neg cr.one, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero⟩
 
 /-- Corner `(0,0,0)` planar vertex-cross `A_{yz}` (in the `x = 0` plane: `+1` on `ey00`, `-1` on `ez00`). -/
-def t14_A_yz (cr : m177_CommRingCore R) : t14_CubeEdges R :=
+def t14_A_yz (cr : smc_CommRingCore R) : t14_CubeEdges R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero,
    cr.one, cr.zero, cr.zero, cr.zero,
    cr.neg cr.one, cr.zero, cr.zero, cr.zero⟩
 
 /-- Corner `(0,0,0)` planar vertex-cross `A_{zx}` (in the `y = 0` plane: `+1` on `ez00`, `-1` on `ex00`). -/
-def t14_A_zx (cr : m177_CommRingCore R) : t14_CubeEdges R :=
+def t14_A_zx (cr : smc_CommRingCore R) : t14_CubeEdges R :=
   ⟨cr.neg cr.one, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero,
    cr.one, cr.zero, cr.zero, cr.zero⟩
 
 /-- Exact X-Cube Dual Commutation Theorem (`⟨B_cube, A_p^*⟩ = 0` for all 3 planes `xy, yz, zx`)
-    over ANY `m177_CommRingCore R`. -/
-theorem t14_xcube_dual_commutation (cr : m177_CommRingCore R) :
+    over ANY `smc_CommRingCore R`. -/
+theorem t14_xcube_dual_commutation (cr : smc_CommRingCore R) :
     t14_edge_dot cr (t14_B_cube cr) (t14_A_xy cr) = cr.zero ∧
     t14_edge_dot cr (t14_B_cube cr) (t14_A_yz cr) = cr.zero ∧
     t14_edge_dot cr (t14_B_cube cr) (t14_A_zx cr) = cr.zero := by
@@ -11002,7 +11002,7 @@ theorem t14_xcube_dual_commutation (cr : m177_CommRingCore R) :
 
 /-- Corner Cyclic Closure Identity: `A_{xy} + A_{yz} + A_{zx} = 0` on all 12 edges
     (1D lineon constraint: vertex stars at a corner close cyclically). -/
-theorem t14_xcube_corner_cyclic_closure (cr : m177_CommRingCore R) :
+theorem t14_xcube_corner_cyclic_closure (cr : smc_CommRingCore R) :
     cr.add (cr.add (t14_A_xy cr).ex00 (t14_A_yz cr).ex00) (t14_A_zx cr).ex00 = cr.zero ∧
     cr.add (cr.add (t14_A_xy cr).ey00 (t14_A_yz cr).ey00) (t14_A_zx cr).ey00 = cr.zero ∧
     cr.add (cr.add (t14_A_xy cr).ez00 (t14_A_yz cr).ez00) (t14_A_zx cr).ez00 = cr.zero := by
@@ -11017,14 +11017,14 @@ theorem t14_xcube_corner_cyclic_closure (cr : m177_CommRingCore R) :
 /-! #### 3. 3D Fracton Fourier Pinch-Point Subsystem Null-Lines & GF(5) Witnesses -/
 
 /-- 3D Fracton Fourier symbol `L_frac(kx, ky, kz) = kx² ky² + ky² kz² + kz² kx²`. -/
-def t14_L_frac (cr : m177_CommRingCore R) (kx ky kz : R) : R :=
+def t14_L_frac (cr : smc_CommRingCore R) (kx ky kz : R) : R :=
   cr.add
     (cr.add (cr.mul (cr.mul kx kx) (cr.mul ky ky)) (cr.mul (cr.mul ky ky) (cr.mul kz kz)))
     (cr.mul (cr.mul kz kz) (cr.mul kx kx))
 
 /-- Three entire 1D zero-energy subsystem gauge lines:
     `L_frac(k, 0, 0) = 0`, `L_frac(0, k, 0) = 0`, `L_frac(0, 0, k) = 0` for ALL `k : R`. -/
-theorem t14_fracton_pinch_point_null_lines (cr : m177_CommRingCore R) (k : R) :
+theorem t14_fracton_pinch_point_null_lines (cr : smc_CommRingCore R) (k : R) :
     t14_L_frac cr k cr.zero cr.zero = cr.zero ∧
     t14_L_frac cr cr.zero k cr.zero = cr.zero ∧
     t14_L_frac cr cr.zero cr.zero k = cr.zero := by
@@ -11094,46 +11094,46 @@ section M191_Track_15_t15_nloop_brunnian_circuits
 
 /-! ### Explicit `GF5` Instances -/
 
-/-! ## Section 1: Arbitrary N-Loop Brunnian Circuit Topology over `m177_CommRingCore R` -/
+/-! ## Section 1: Arbitrary N-Loop Brunnian Circuit Topology over `smc_CommRingCore R` -/
 
-def t15_listProd {R : Type u} (C : m177_CommRingCore R) : List R → R
+def t15_listProd {R : Type u} (C : smc_CommRingCore R) : List R → R
   | [] => C.one
   | x :: xs => C.mul x (t15_listProd C xs)
 
-def t15_listSum {R : Type u} (C : m177_CommRingCore R) : List R → R
+def t15_listSum {R : Type u} (C : smc_CommRingCore R) : List R → R
   | [] => C.zero
   | x :: xs => C.add x (t15_listSum C xs)
 
-def t15_brunnianEnergy {R : Type u} (C : m177_CommRingCore R) (κ : R) (Is : List R) : R :=
+def t15_brunnianEnergy {R : Type u} (C : smc_CommRingCore R) (κ : R) (Is : List R) : R :=
   C.mul κ (t15_listProd C Is)
 
 /-- Division-free recursive computation of all `N` induced Brunnian EMFs:
     the `m`-th entry is `pref * prod(other currents)`. -/
-def t15_emfAux {R : Type u} (C : m177_CommRingCore R) (pref : R) : List R → List R
+def t15_emfAux {R : Type u} (C : smc_CommRingCore R) (pref : R) : List R → List R
   | [] => []
   | x :: xs => C.mul pref (t15_listProd C xs) :: t15_emfAux C (C.mul pref x) xs
 
-def t15_brunnianEmfList {R : Type u} (C : m177_CommRingCore R) (κ : R) (Is : List R) : List R :=
+def t15_brunnianEmfList {R : Type u} (C : smc_CommRingCore R) (κ : R) (Is : List R) : List R :=
   t15_emfAux C κ Is
 
-def t15_powerZip {R : Type u} (C : m177_CommRingCore R) : List R → List R → List R
+def t15_powerZip {R : Type u} (C : smc_CommRingCore R) : List R → List R → List R
   | [], _ => []
   | _, [] => []
   | v :: vs, i :: is => C.mul v i :: t15_powerZip C vs is
 
-def t15_negList {R : Type u} (C : m177_CommRingCore R) : List R → List R
+def t15_negList {R : Type u} (C : smc_CommRingCore R) : List R → List R
   | [] => []
   | x :: xs => C.neg x :: t15_negList C xs
 
-def t15_hasZero {R : Type u} (C : m177_CommRingCore R) : List R → Prop
+def t15_hasZero {R : Type u} (C : smc_CommRingCore R) : List R → Prop
   | [] => False
   | x :: xs => x = C.zero ∨ t15_hasZero C xs
 
-def t15_allZero {R : Type u} (C : m177_CommRingCore R) : List R → Prop
+def t15_allZero {R : Type u} (C : smc_CommRingCore R) : List R → Prop
   | [] => True
   | x :: xs => x = C.zero ∧ t15_allZero C xs
 
-theorem t15_listProd_append {R : Type u} (C : m177_CommRingCore R) (xs ys : List R) :
+theorem t15_listProd_append {R : Type u} (C : smc_CommRingCore R) (xs ys : List R) :
     t15_listProd C (xs ++ ys) = C.mul (t15_listProd C xs) (t15_listProd C ys) := by
   induction xs with
   | nil => exact (C.one_mul (t15_listProd C ys)).symm
@@ -11142,7 +11142,7 @@ theorem t15_listProd_append {R : Type u} (C : m177_CommRingCore R) (xs ys : List
            C.mul (C.mul x (t15_listProd C xs)) (t15_listProd C ys)
     rw [ih, C.mul_assoc]
 
-theorem t15_listProd_eq_zero_of_hasZero {R : Type u} (C : m177_CommRingCore R)
+theorem t15_listProd_eq_zero_of_hasZero {R : Type u} (C : smc_CommRingCore R)
     (Is : List R) (hz : t15_hasZero C Is) :
     t15_listProd C Is = C.zero := by
   induction Is with
@@ -11159,13 +11159,13 @@ theorem t15_listProd_eq_zero_of_hasZero {R : Type u} (C : m177_CommRingCore R)
 /-- **Theorem 1A (Universal Cut-Any-One Energy Collapse for Arbitrary `N`)**:
     if ANY single loop in an `N`-loop Brunnian circuit is opened (`0 ∈ Is`),
     the total `N`-body Brunnian co-energy vanishes identically. -/
-theorem t15_brunnianEnergy_eq_zero_of_hasZero {R : Type u} (C : m177_CommRingCore R)
+theorem t15_brunnianEnergy_eq_zero_of_hasZero {R : Type u} (C : smc_CommRingCore R)
     (κ : R) (Is : List R) (hz : t15_hasZero C Is) :
     t15_brunnianEnergy C κ Is = C.zero := by
   unfold t15_brunnianEnergy
   rw [t15_listProd_eq_zero_of_hasZero C Is hz, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
-theorem t15_emfAux_allZero_of_pref_zero {R : Type u} (C : m177_CommRingCore R)
+theorem t15_emfAux_allZero_of_pref_zero {R : Type u} (C : smc_CommRingCore R)
     (xs : List R) :
     t15_allZero C (t15_emfAux C C.zero xs) := by
   induction xs with
@@ -11176,7 +11176,7 @@ theorem t15_emfAux_allZero_of_pref_zero {R : Type u} (C : m177_CommRingCore R)
     exact ih
 
 /-- Clean structural theorem: suffix EMFs after a zero crossing/cut are all zero. -/
-private theorem t15_emfAux_zero_before_cut {R : Type u} (C : m177_CommRingCore R)
+private theorem t15_emfAux_zero_before_cut {R : Type u} (C : smc_CommRingCore R)
     (pref : R) (xs ys : List R) :
     t15_allZero C (t15_emfAux C (C.mul (C.mul pref (t15_listProd C xs)) C.zero) ys) := by
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
@@ -11184,14 +11184,14 @@ private theorem t15_emfAux_zero_before_cut {R : Type u} (C : m177_CommRingCore R
 
 /-- Exact recursive predicate asserting that every EMF corresponding to a position
     *other than* the opened loop `C.zero` in `xs ++ C.zero :: ys` equals `C.zero`. -/
-def t15_allZeroBeforeCut {R : Type u} (C : m177_CommRingCore R)
+def t15_allZeroBeforeCut {R : Type u} (C : smc_CommRingCore R)
     (pref : R) : List R → List R → Prop
   | [], _ => True
   | x :: xs, ys =>
       C.mul pref (t15_listProd C (xs ++ C.zero :: ys)) = C.zero ∧
       t15_allZeroBeforeCut C (C.mul pref x) xs ys
 
-theorem t15_brunnian_cut_before_zero {R : Type u} (C : m177_CommRingCore R)
+theorem t15_brunnian_cut_before_zero {R : Type u} (C : smc_CommRingCore R)
     (pref : R) (xs ys : List R) :
     t15_allZeroBeforeCut C pref xs ys := by
   induction xs generalizing pref with
@@ -11207,7 +11207,7 @@ theorem t15_brunnian_cut_before_zero {R : Type u} (C : m177_CommRingCore R)
 /-- **Theorem 1C (Universal Degree-`N` Euler-Tellegen Instantaneous Power Sum)**:
     for ANY `N`-loop Brunnian circuit `Is : List R`,
     `∑_{m=1}^{N} V_m · I_m = N · W_N`. -/
-private theorem t15_emfAux_euler_sum {R : Type u} (C : m177_CommRingCore R)
+private theorem t15_emfAux_euler_sum {R : Type u} (C : smc_CommRingCore R)
     (pref : R) (Is : List R) :
     t15_listSum C (t15_powerZip C (t15_emfAux C pref Is) Is) =
     C.mul (t13_ofNat C Is.length) (C.mul pref (t15_listProd C Is)) := by
@@ -11229,13 +11229,13 @@ private theorem t15_emfAux_euler_sum {R : Type u} (C : m177_CommRingCore R)
     rw [hhead, htail]
     rw [C.right_distrib, C.one_mul, C.add_comm]
 
-theorem t15_brunnian_euler_sum {R : Type u} (C : m177_CommRingCore R)
+theorem t15_brunnian_euler_sum {R : Type u} (C : smc_CommRingCore R)
     (κ : R) (Is : List R) :
     t15_listSum C (t15_powerZip C (t15_brunnianEmfList C κ Is) Is) =
     C.mul (t13_ofNat C Is.length) (t15_brunnianEnergy C κ Is) :=
   t15_emfAux_euler_sum C κ Is
 
-private theorem t15_listSum_neg_cancel {R : Type u} (C : m177_CommRingCore R)
+private theorem t15_listSum_neg_cancel {R : Type u} (C : smc_CommRingCore R)
     (vs is : List R) :
     C.add (t15_listSum C (t15_powerZip C (t15_negList C vs) is))
           (t15_listSum C (t15_powerZip C vs is)) = C.zero := by
@@ -11270,7 +11270,7 @@ private theorem t15_listSum_neg_cancel {R : Type u} (C : m177_CommRingCore R)
               rw [C.neg_add_cancel (C.mul v i), ih is, C.zero_add]
 
 /-- **Theorem 1D (Universal `N`-Port Tellegen Source+Core Power Balance)**. -/
-theorem t15_brunnian_tellegen_balance {R : Type u} (C : m177_CommRingCore R)
+theorem t15_brunnian_tellegen_balance {R : Type u} (C : smc_CommRingCore R)
     (κ : R) (Is : List R) :
     let Vs := t15_brunnianEmfList C κ Is
     C.add (t15_listSum C (t15_powerZip C (t15_negList C Vs) Is))
@@ -11322,11 +11322,11 @@ theorem t15_brunnian_lock_field {K : Type u} [F : NonOrderedField K]
 
 inductive t15_Sign : Type | pos | neg
 
-def t15_evalSign {R : Type u} (C : m177_CommRingCore R) : t15_Sign → R
+def t15_evalSign {R : Type u} (C : smc_CommRingCore R) : t15_Sign → R
   | .pos => C.one
   | .neg => C.neg C.one
 
-def t15_lkPair {R : Type u} (C : m177_CommRingCore R) (s₁ s₂ : t15_Sign) : R :=
+def t15_lkPair {R : Type u} (C : smc_CommRingCore R) (s₁ s₂ : t15_Sign) : R :=
   C.add (t15_evalSign C s₁) (t15_evalSign C s₂)
 
 /-- **Theorem 2A (4-Loop Brunnian: All 6 Pairwise `M_{ab} = 0`, All 4 Triple Sub-Links Collapse,
@@ -11351,14 +11351,14 @@ theorem t15_brunnian4_gf5_certificate :
 
 /-! ## Section 3: Whitehead Link (`Lk = 0` Yet Inseparable!) Quadratic Flux-Rectification Theorem -/
 
-def t15_whiteheadCoenergy {R : Type u} (C : m177_CommRingCore R) (κW I₁ I₂ : R) : R :=
+def t15_whiteheadCoenergy {R : Type u} (C : smc_CommRingCore R) (κW I₁ I₂ : R) : R :=
   C.mul κW (C.mul (C.mul I₁ I₁) (C.mul I₂ I₂))
 
-def t15_whiteheadEMF1 {R : Type u} (C : m177_CommRingCore R) (κW I₁ I₂ : R) : R :=
+def t15_whiteheadEMF1 {R : Type u} (C : smc_CommRingCore R) (κW I₁ I₂ : R) : R :=
   let two := C.add C.one C.one
   C.mul (C.mul two κW) (C.mul I₁ (C.mul I₂ I₂))
 
-def t15_whiteheadEMF2 {R : Type u} (C : m177_CommRingCore R) (κW I₁ I₂ : R) : R :=
+def t15_whiteheadEMF2 {R : Type u} (C : smc_CommRingCore R) (κW I₁ I₂ : R) : R :=
   let two := C.add C.one C.one
   C.mul (C.mul two κW) (C.mul (C.mul I₁ I₁) I₂)
 
@@ -11366,7 +11366,7 @@ def t15_whiteheadEMF2 {R : Type u} (C : m177_CommRingCore R) (κW I₁ I₂ : R)
     first-order linear mutual coupling `M₁₂ = μ₀ · ((+1) + (-1)) = 0`, yet the second-order
     figure-8 clasped co-energy `W_W = κ_W I₁² I₂²` satisfies `V₁ I₁ + V₂ I₂ = 4 W_W` and is
     strictly invariant under reversing either loop's current polarity. -/
-theorem t15_whitehead_quadratic_theorem {R : Type u} (C : m177_CommRingCore R)
+theorem t15_whitehead_quadratic_theorem {R : Type u} (C : smc_CommRingCore R)
     (μ₀ κW I₁ I₂ : R) :
     let W := t15_whiteheadCoenergy C κW I₁ I₂
     let V₁ := t15_whiteheadEMF1 C κW I₁ I₂
@@ -11428,10 +11428,10 @@ section M191_Track_16_t16_spin1_triple_point_chiral_anomaly
 /-! ============================================================================
     TRACK 16: 3D SPIN-1 MAXWELL-WEYL TRIPLE-POINT FLAT-BAND CIRCUIT,
     CHIRAL-ANOMALY AXIAL CURRENT PUMPING & 4D SKEW-PFAFFIAN (E · B)² DETERMINANT
-    Zero-axiom constructive proofs over ANY `m177_CommRingCore R`.
+    Zero-axiom constructive proofs over ANY `smc_CommRingCore R`.
     ============================================================================ -/
 
-/-! ## Helper Ring Lemmas for `m177_CommRingCore` -/
+/-! ## Helper Ring Lemmas for `smc_CommRingCore` -/
 
 
 
@@ -11460,14 +11460,14 @@ structure t16_Mat3 (R : Type u) where
   a32 : R
   a33 : R
 
-def t16_mat3_mul_vec {R : Type u} (r : m177_CommRingCore R) (M : t16_Mat3 R) (v : t16_Vec3 R) :
+def t16_mat3_mul_vec {R : Type u} (r : smc_CommRingCore R) (M : t16_Mat3 R) (v : t16_Vec3 R) :
     t16_Vec3 R :=
   ⟨r.add (r.add (r.mul M.a11 v.x) (r.mul M.a12 v.y)) (r.mul M.a13 v.z),
    r.add (r.add (r.mul M.a21 v.x) (r.mul M.a22 v.y)) (r.mul M.a23 v.z),
    r.add (r.add (r.mul M.a31 v.x) (r.mul M.a32 v.y)) (r.mul M.a33 v.z)⟩
 
 /-- Exact `3×3` determinant by cofactor expansion along row 1. -/
-def t16_det3 {R : Type u} (r : m177_CommRingCore R) (M : t16_Mat3 R) : R :=
+def t16_det3 {R : Type u} (r : smc_CommRingCore R) (M : t16_Mat3 R) : R :=
   let c1 := r.mul M.a11 (r.sub (r.mul M.a22 M.a33) (r.mul M.a23 M.a32))
   let c2 := r.mul M.a12 (r.sub (r.mul M.a21 M.a33) (r.mul M.a23 M.a31))
   let c3 := r.mul M.a13 (r.sub (r.mul M.a21 M.a32) (r.mul M.a22 M.a31))
@@ -11475,21 +11475,21 @@ def t16_det3 {R : Type u} (r : m177_CommRingCore R) (M : t16_Mat3 R) : R :=
 
 /-- 3-band Spin-1 Maxwell-curl (`so(3)`) Bloch admittance matrix:
     `M(dx, dy, dz) = [[0, -dz, dy], [dz, 0, -dx], [-dy, dx, 0]]`. -/
-def t16_spin1_bloch {R : Type u} (r : m177_CommRingCore R) (dx dy dz : R) : t16_Mat3 R :=
+def t16_spin1_bloch {R : Type u} (r : smc_CommRingCore R) (dx dy dz : R) : t16_Mat3 R :=
   ⟨r.zero,     r.neg dz, dy,
    dz,         r.zero,   r.neg dx,
    r.neg dy,   dx,       r.zero⟩
 
 /-- Characteristic matrix `λ I_3 - M(dx, dy, dz)`. -/
-def t16_spin1_char_mat {R : Type u} (r : m177_CommRingCore R) (lam dx dy dz : R) : t16_Mat3 R :=
+def t16_spin1_char_mat {R : Type u} (r : smc_CommRingCore R) (lam dx dy dz : R) : t16_Mat3 R :=
   ⟨lam,      dz,       r.neg dy,
    r.neg dz, lam,      dx,
    dy,       r.neg dx, lam⟩
 
 /-- **(1a) Momentum-Universal Longitudinal Flat-Band Zero Mode**:
     `M(dx, dy, dz) · ⟨dx, dy, dz⟩ = ⟨0, 0, 0⟩` identically for ALL `(dx, dy, dz)`
-    over ANY `m177_CommRingCore R`. -/
-theorem t16_spin1_flat_band_zero_mode {R : Type u} (r : m177_CommRingCore R) (dx dy dz : R) :
+    over ANY `smc_CommRingCore R`. -/
+theorem t16_spin1_flat_band_zero_mode {R : Type u} (r : smc_CommRingCore R) (dx dy dz : R) :
     t16_mat3_mul_vec r (t16_spin1_bloch r dx dy dz) ⟨dx, dy, dz⟩ = ⟨r.zero, r.zero, r.zero⟩ := by
   unfold t16_mat3_mul_vec t16_spin1_bloch
   dsimp only
@@ -11505,8 +11505,8 @@ theorem t16_spin1_flat_band_zero_mode {R : Type u} (r : m177_CommRingCore R) (dx
   rw [hx, hy, hz]
 
 /-- **(1b) Exact `3×3` Characteristic Polynomial Factorization**:
-    `det(λ I_3 - M(dx, dy, dz)) = λ * (λ² + dx² + dy² + dz²)` over ANY `m177_CommRingCore R`. -/
-theorem t16_spin1_char_poly {R : Type u} (r : m177_CommRingCore R) (lam dx dy dz : R) :
+    `det(λ I_3 - M(dx, dy, dz)) = λ * (λ² + dx² + dy² + dz²)` over ANY `smc_CommRingCore R`. -/
+theorem t16_spin1_char_poly {R : Type u} (r : smc_CommRingCore R) (lam dx dy dz : R) :
     t16_det3 r (t16_spin1_char_mat r lam dx dy dz) =
     r.mul lam (r.add (r.mul lam lam) (r.add (r.add (r.mul dx dx) (r.mul dy dy)) (r.mul dz dz))) := by
   unfold t16_det3 t16_spin1_char_mat
@@ -11574,7 +11574,7 @@ theorem t16_spin1_char_poly {R : Type u} (r : m177_CommRingCore R) (lam dx dy dz
 
 /-- Total vector anomaly vanishes identically for a Nielsen-Ninomiya paired Weyl system
     `(+χ, -χ)` driven by parallel axial fields `Φ_EB = E_z * B_z` (exact global charge conservation). -/
-theorem t16_chiral_anomaly_global_conservation {R : Type u} (r : m177_CommRingCore R)
+theorem t16_chiral_anomaly_global_conservation {R : Type u} (r : smc_CommRingCore R)
     (chi ez bz : R) :
     let phi_eb := r.mul ez bz
     r.add (r.mul chi phi_eb) (r.mul (r.neg chi) phi_eb) = r.zero := by
@@ -11582,7 +11582,7 @@ theorem t16_chiral_anomaly_global_conservation {R : Type u} (r : m177_CommRingCo
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, r.add_neg_cancel]
 
 /-- Valley-weighted axial chiral current pumping equals `2 * χ² * (E_z * B_z)`. -/
-theorem t16_chiral_anomaly_axial_pumping {R : Type u} (r : m177_CommRingCore R)
+theorem t16_chiral_anomaly_axial_pumping {R : Type u} (r : smc_CommRingCore R)
     (chi ez bz : R) :
     let phi_eb := r.mul ez bz
     r.add (r.mul chi (r.mul chi phi_eb))
@@ -11597,14 +11597,14 @@ theorem t16_chiral_anomaly_axial_pumping {R : Type u} (r : m177_CommRingCore R)
 /-- Exact `4×4` determinant for the skew-symmetric 4D electromagnetic plaquette matrix
     `F = [[0, ex, ey, ez], [-ex, 0, bz, -by], [-ey, -bz, 0, bx], [-ez, by, -bx, 0]]`
     via row-0 cofactor expansion. -/
-def t16_det4_skew_F {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx by_ bz : R) : R :=
+def t16_det4_skew_F {R : Type u} (r : smc_CommRingCore R) (ex ey ez bx by_ bz : R) : R :=
   let m01 := t16_det3 r ⟨r.neg ex, bz, r.neg by_, r.neg ey, r.zero, bx, r.neg ez, r.neg bx, r.zero⟩
   let m02 := t16_det3 r ⟨r.neg ex, r.zero, r.neg by_, r.neg ey, r.neg bz, bx, r.neg ez, by_, r.zero⟩
   let m03 := t16_det3 r ⟨r.neg ex, r.zero, bz, r.neg ey, r.neg bz, r.zero, r.neg ez, by_, r.neg bx⟩
   r.add (r.sub (r.mul (r.neg ex) m01) (r.mul (r.neg ey) m02)) (r.mul (r.neg ez) m03)
 
 /-- Helper: `m01 = -bx * (E · B)`. -/
-theorem t16_pfaffian_minor01 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx by_ bz : R) :
+theorem t16_pfaffian_minor01 {R : Type u} (r : smc_CommRingCore R) (ex ey ez bx by_ bz : R) :
     t16_det3 r ⟨r.neg ex, bz, r.neg by_, r.neg ey, r.zero, bx, r.neg ez, r.neg bx, r.zero⟩ =
     r.neg (r.mul bx (r.add (r.add (r.mul ex bx) (r.mul ey by_)) (r.mul ez bz))) := by
   unfold t16_det3
@@ -11634,7 +11634,7 @@ theorem t16_pfaffian_minor01 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx
       ← r.left_distrib bx (r.add (r.mul ex bx) (r.mul ey by_))]
 
 /-- Helper: `m02 = by * (E · B)`. -/
-theorem t16_pfaffian_minor02 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx by_ bz : R) :
+theorem t16_pfaffian_minor02 {R : Type u} (r : smc_CommRingCore R) (ex ey ez bx by_ bz : R) :
     t16_det3 r ⟨r.neg ex, r.zero, r.neg by_, r.neg ey, r.neg bz, bx, r.neg ez, by_, r.zero⟩ =
     r.mul by_ (r.add (r.add (r.mul ex bx) (r.mul ey by_)) (r.mul ez bz)) := by
   unfold t16_det3
@@ -11659,7 +11659,7 @@ theorem t16_pfaffian_minor02 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx
       ← r.left_distrib by_ (r.add (r.mul ex bx) (r.mul ey by_))]
 
 /-- Helper: `m03 = -bz * (E · B)`. -/
-theorem t16_pfaffian_minor03 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx by_ bz : R) :
+theorem t16_pfaffian_minor03 {R : Type u} (r : smc_CommRingCore R) (ex ey ez bx by_ bz : R) :
     t16_det3 r ⟨r.neg ex, r.zero, bz, r.neg ey, r.neg bz, r.zero, r.neg ez, by_, r.neg bx⟩ =
     r.neg (r.mul bz (r.add (r.add (r.mul ex bx) (r.mul ey by_)) (r.mul ez bz))) := by
   unfold t16_det3
@@ -11684,8 +11684,8 @@ theorem t16_pfaffian_minor03 {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx
       ← r.left_distrib bz (r.add (r.mul ex bx) (r.mul ey by_))]
 
 /-- **4D Skew-Symmetric Pfaffian `(E · B)²` Determinant Theorem**:
-    `det(F) = (ex*bx + ey*by + ez*bz)²` over ANY `m177_CommRingCore R`. -/
-theorem t16_pfaffian_4d_det_eq_eb_sq {R : Type u} (r : m177_CommRingCore R)
+    `det(F) = (ex*bx + ey*by + ez*bz)²` over ANY `smc_CommRingCore R`. -/
+theorem t16_pfaffian_4d_det_eq_eb_sq {R : Type u} (r : smc_CommRingCore R)
     (ex ey ez bx by_ bz : R) :
     let eb := r.add (r.add (r.mul ex bx) (r.mul ey by_)) (r.mul ez bz)
     t16_det4_skew_F r ex ey ez bx by_ bz = r.mul eb eb := by
@@ -12031,7 +12031,7 @@ variable {R : Type u}
 When sublattice `A` carries z-axis hopping ratio `rz` and sublattice `B` carries its exact
 reciprocal `inv_rz` (`rz * inv_rz = 1`), the combined 2-sublattice unit-cell z-transfer
 determinant product equals `1` at every layer `k : Nat`, eliminating global bulk skin drift. -/
-theorem t18_hoste_unit_cell_reciprocity (cr : m177_CommRingCore R)
+theorem t18_hoste_unit_cell_reciprocity (cr : smc_CommRingCore R)
     (rz inv_rz : R) (h_inv : cr.mul rz inv_rz = cr.one) :
     cr.mul inv_rz rz = cr.one ∧
     (∀ k : Nat, cr.mul (t08_pow cr rz k) (t08_pow cr inv_rz k) = cr.one) :=
@@ -12301,38 +12301,38 @@ structure t19_Mat2 (R : Type u) where
   a10 : R
   a11 : R
 
-def t19_Vec2.zero {R : Type u} (c : m177_CommRingCore R) : t19_Vec2 R :=
+def t19_Vec2.zero {R : Type u} (c : smc_CommRingCore R) : t19_Vec2 R :=
   ⟨c.zero, c.zero⟩
 
-def t19_Vec2.add {R : Type u} (c : m177_CommRingCore R) (u v : t19_Vec2 R) : t19_Vec2 R :=
+def t19_Vec2.add {R : Type u} (c : smc_CommRingCore R) (u v : t19_Vec2 R) : t19_Vec2 R :=
   ⟨c.add u.x0 v.x0, c.add u.x1 v.x1⟩
 
-def t19_Vec2.neg {R : Type u} (c : m177_CommRingCore R) (u : t19_Vec2 R) : t19_Vec2 R :=
+def t19_Vec2.neg {R : Type u} (c : smc_CommRingCore R) (u : t19_Vec2 R) : t19_Vec2 R :=
   ⟨c.neg u.x0, c.neg u.x1⟩
 
-def t19_Vec2.sub {R : Type u} (c : m177_CommRingCore R) (u v : t19_Vec2 R) : t19_Vec2 R :=
+def t19_Vec2.sub {R : Type u} (c : smc_CommRingCore R) (u v : t19_Vec2 R) : t19_Vec2 R :=
   ⟨c.sub u.x0 v.x0, c.sub u.x1 v.x1⟩
 
-def t19_Mat2.zero {R : Type u} (c : m177_CommRingCore R) : t19_Mat2 R :=
+def t19_Mat2.zero {R : Type u} (c : smc_CommRingCore R) : t19_Mat2 R :=
   ⟨c.zero, c.zero, c.zero, c.zero⟩
 
-def t19_Mat2.id {R : Type u} (c : m177_CommRingCore R) : t19_Mat2 R :=
+def t19_Mat2.id {R : Type u} (c : smc_CommRingCore R) : t19_Mat2 R :=
   ⟨c.one, c.zero, c.zero, c.one⟩
 
-def t19_Mat2.sub {R : Type u} (c : m177_CommRingCore R) (A B : t19_Mat2 R) : t19_Mat2 R :=
+def t19_Mat2.sub {R : Type u} (c : smc_CommRingCore R) (A B : t19_Mat2 R) : t19_Mat2 R :=
   ⟨c.sub A.a00 B.a00, c.sub A.a01 B.a01, c.sub A.a10 B.a10, c.sub A.a11 B.a11⟩
 
-def t19_Mat2.mul {R : Type u} (c : m177_CommRingCore R) (A B : t19_Mat2 R) : t19_Mat2 R :=
+def t19_Mat2.mul {R : Type u} (c : smc_CommRingCore R) (A B : t19_Mat2 R) : t19_Mat2 R :=
   ⟨c.add (c.mul A.a00 B.a00) (c.mul A.a01 B.a10),
    c.add (c.mul A.a00 B.a01) (c.mul A.a01 B.a11),
    c.add (c.mul A.a10 B.a00) (c.mul A.a11 B.a10),
    c.add (c.mul A.a10 B.a01) (c.mul A.a11 B.a11)⟩
 
-def t19_Mat2.apply {R : Type u} (c : m177_CommRingCore R) (A : t19_Mat2 R) (v : t19_Vec2 R) : t19_Vec2 R :=
+def t19_Mat2.apply {R : Type u} (c : smc_CommRingCore R) (A : t19_Mat2 R) (v : t19_Vec2 R) : t19_Vec2 R :=
   ⟨c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1),
    c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1)⟩
 
-def t19_Mat2.det {R : Type u} (c : m177_CommRingCore R) (A : t19_Mat2 R) : R :=
+def t19_Mat2.det {R : Type u} (c : smc_CommRingCore R) (A : t19_Mat2 R) : R :=
   c.sub (c.mul A.a00 A.a11) (c.mul A.a01 A.a10)
 
 theorem shared_136_vec_ext {R : Type u} {u v : t19_Vec2 R}
@@ -12341,25 +12341,25 @@ theorem shared_136_vec_ext {R : Type u} {u v : t19_Vec2 R}
   cases h0; cases h1
   rfl
 
-private theorem t19_vec_add_zero {R : Type u} (c : m177_CommRingCore R) (u : t19_Vec2 R) :
+private theorem t19_vec_add_zero {R : Type u} (c : smc_CommRingCore R) (u : t19_Vec2 R) :
     t19_Vec2.add c u (t19_Vec2.zero c) = u :=
   _root_.AxiomaticCircuits.shared_136_vec_ext (c.add_zero u.x0) (c.add_zero u.x1)
 
-private theorem t19_vec_zero_add {R : Type u} (c : m177_CommRingCore R) (u : t19_Vec2 R) :
+private theorem t19_vec_zero_add {R : Type u} (c : smc_CommRingCore R) (u : t19_Vec2 R) :
     t19_Vec2.add c (t19_Vec2.zero c) u = u :=
   _root_.AxiomaticCircuits.shared_136_vec_ext (c.zero_add u.x0) (c.zero_add u.x1)
 
-private theorem t19_vec_sub_self {R : Type u} (c : m177_CommRingCore R) (u : t19_Vec2 R) :
+private theorem t19_vec_sub_self {R : Type u} (c : smc_CommRingCore R) (u : t19_Vec2 R) :
     t19_Vec2.sub c u u = t19_Vec2.zero c :=
   _root_.AxiomaticCircuits.shared_136_vec_ext (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x0) (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c u.x1)
 
-theorem shared_537_vec_eq_of_sub_eq_zero {R : Type u} (c : m177_CommRingCore R)
+theorem shared_537_vec_eq_of_sub_eq_zero {R : Type u} (c : smc_CommRingCore R)
     {u v : t19_Vec2 R} (h : t19_Vec2.sub c u v = t19_Vec2.zero c) : u = v := by
   apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · exact ((fun {_dx0} _dx1 {_dx2} {_dx3} => @_root_.AxiomaticCircuits.lift01_ring_sub_eq_zero_iff _dx0 _dx1 _dx2 _dx3) c).mp (congrArg t19_Vec2.x0 h)
   · exact ((fun {_dx0} _dx1 {_dx2} {_dx3} => @_root_.AxiomaticCircuits.lift01_ring_sub_eq_zero_iff _dx0 _dx1 _dx2 _dx3) c).mp (congrArg t19_Vec2.x1 h)
 
-private theorem t19_mat_apply_zero_mat {R : Type u} (c : m177_CommRingCore R) (v : t19_Vec2 R) :
+private theorem t19_mat_apply_zero_mat {R : Type u} (c : smc_CommRingCore R) (v : t19_Vec2 R) :
     t19_Mat2.apply c (t19_Mat2.zero c) v = t19_Vec2.zero c := by
   apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
@@ -12367,7 +12367,7 @@ private theorem t19_mat_apply_zero_mat {R : Type u} (c : m177_CommRingCore R) (v
   · change c.add (c.mul c.zero v.x0) (c.mul c.zero v.x1) = c.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.zero_add]
 
-private theorem t19_mat_apply_id {R : Type u} (c : m177_CommRingCore R) (v : t19_Vec2 R) :
+private theorem t19_mat_apply_id {R : Type u} (c : smc_CommRingCore R) (v : t19_Vec2 R) :
     t19_Mat2.apply c (t19_Mat2.id c) v = v := by
   apply _root_.AxiomaticCircuits.shared_136_vec_ext
   · change c.add (c.mul c.one v.x0) (c.mul c.zero v.x1) = v.x0
@@ -12375,7 +12375,7 @@ private theorem t19_mat_apply_id {R : Type u} (c : m177_CommRingCore R) (v : t19
   · change c.add (c.mul c.zero v.x0) (c.mul c.one v.x1) = v.x1
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.one_mul, c.zero_add]
 
-private theorem t19_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
+private theorem t19_mat_apply_add {R : Type u} (c : smc_CommRingCore R)
     (A : t19_Mat2 R) (u v : t19_Vec2 R) :
     t19_Mat2.apply c A (t19_Vec2.add c u v) =
     t19_Vec2.add c (t19_Mat2.apply c A u) (t19_Mat2.apply c A v) := by
@@ -12389,7 +12389,7 @@ private theorem t19_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
             (c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1))
     rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t19_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
+private theorem t19_mat_apply_sub {R : Type u} (c : smc_CommRingCore R)
     (A : t19_Mat2 R) (u v : t19_Vec2 R) :
     t19_Mat2.apply c A (t19_Vec2.sub c u v) =
     t19_Vec2.sub c (t19_Mat2.apply c A u) (t19_Mat2.apply c A v) := by
@@ -12405,7 +12405,7 @@ private theorem t19_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
     rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t19_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
+private theorem t19_mat_apply_mul {R : Type u} (c : smc_CommRingCore R)
     (A B : t19_Mat2 R) (v : t19_Vec2 R) :
     t19_Mat2.apply c A (t19_Mat2.apply c B v) =
     t19_Mat2.apply c (t19_Mat2.mul c A B) v := by
@@ -12425,7 +12425,7 @@ private theorem t19_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t19_mat_apply_sub_mat {R : Type u} (c : m177_CommRingCore R)
+private theorem t19_mat_apply_sub_mat {R : Type u} (c : smc_CommRingCore R)
     (A B : t19_Mat2 R) (v : t19_Vec2 R) :
     t19_Mat2.apply c (t19_Mat2.sub c A B) v =
     t19_Vec2.sub c (t19_Mat2.apply c A v) (t19_Mat2.apply c B v) := by
@@ -12441,7 +12441,7 @@ private theorem t19_mat_apply_sub_mat {R : Type u} (c : m177_CommRingCore R)
     rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, c.sub_def, c.sub_def, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem t19_mat_sub_self {R : Type u} (c : m177_CommRingCore R) (A : t19_Mat2 R) :
+private theorem t19_mat_sub_self {R : Type u} (c : smc_CommRingCore R) (A : t19_Mat2 R) :
     t19_Mat2.sub c A A = t19_Mat2.zero c := by
   cases A
   change t19_Mat2.mk (c.sub _ _) (c.sub _ _) (c.sub _ _) (c.sub _ _) =
@@ -12509,7 +12509,7 @@ structure t19_CubeSheaf (R : Type u) where
   W_fx1 : t19_Mat2 R
 
 /-- 3D Cube coboundary δ¹ : C¹(Cube; ℱ) → C²(Cube; ℱ). -/
-def t19_cube_delta1 {R : Type u} (c : m177_CommRingCore R)
+def t19_cube_delta1 {R : Type u} (c : smc_CommRingCore R)
     (F : t19_CubeSheaf R) (ω : t19_CubeC1 R) : t19_CubeC2 R :=
   ⟨t19_Vec2.add c
      (t19_Vec2.sub c (t19_Mat2.apply c F.R_fz0_ex00 ω.ex00) (t19_Mat2.apply c F.R_fz0_ex10 ω.ex10))
@@ -12531,7 +12531,7 @@ def t19_cube_delta1 {R : Type u} (c : m177_CommRingCore R)
      (t19_Vec2.sub c (t19_Mat2.apply c F.R_fx1_ez11 ω.ez11) (t19_Mat2.apply c F.R_fx1_ez10 ω.ez10))⟩
 
 /-- 3D Cube coboundary δ² : C²(Cube; ℱ) → C³(Cube; ℱ) (`+fz1 - fz0 - fy1 + fy0 + fx1 - fx0`). -/
-def t19_cube_delta2 {R : Type u} (c : m177_CommRingCore R)
+def t19_cube_delta2 {R : Type u} (c : smc_CommRingCore R)
     (F : t19_CubeSheaf R) (Φ : t19_CubeC2 R) : t19_Vec2 R :=
   t19_Vec2.add c
     (t19_Vec2.add c
@@ -12540,7 +12540,7 @@ def t19_cube_delta2 {R : Type u} (c : m177_CommRingCore R)
     (t19_Vec2.sub c (t19_Mat2.apply c F.W_fx1 Φ.fx1) (t19_Mat2.apply c F.W_fx0 Φ.fx0))
 
 /-- Clean 12-edge exact pairing helper for the 3D cube boundary-of-boundary. -/
-theorem shared_191_cube_cancel_exact {R : Type u} (c : m177_CommRingCore R)
+theorem shared_191_cube_cancel_exact {R : Type u} (c : smc_CommRingCore R)
     (ex00 ex10 ex01 ex11 ey00 ey10 ey01 ey11 ez00 ez10 ez01 ez11 : R) :
     c.add
       (c.add
@@ -12611,7 +12611,7 @@ theorem shared_191_cube_cancel_exact {R : Type u} (c : m177_CommRingCore R)
     Whenever all 12 edge-to-voxel diamond restriction pairs commute
     (`W_{f⁺} ∘ R_{f⁺ ◁ e} = W_{f⁻} ∘ R_{f⁻ ◁ e}`), the 3D voxel divergence `δ²(δ¹ ω)`
     vanishes identically for EVERY 12-edge 2-vector 1-cochain `ω`. -/
-theorem t19_3d_cube_bianchi_vanish {R : Type u} (c : m177_CommRingCore R)
+theorem t19_3d_cube_bianchi_vanish {R : Type u} (c : smc_CommRingCore R)
     (F : t19_CubeSheaf R) (ω : t19_CubeC1 R)
     (h_ex00 : t19_Mat2.mul c F.W_fy0 F.R_fy0_ex00 = t19_Mat2.mul c F.W_fz0 F.R_fz0_ex00)
     (h_ex10 : t19_Mat2.mul c F.W_fz0 F.R_fz0_ex10 = t19_Mat2.mul c F.W_fy1 F.R_fy1_ex10)
@@ -12673,7 +12673,7 @@ def t19_cube_delta0 {R : Type u} (ρ : t19_CubeRho R) (x : t19_CubeC0 R) : t19_C
     EVEN WHEN the 0→1 vertex-to-edge restrictions `ρ` are arbitrarily non-commuting/frustrated
     so the 6 2D faces carry non-zero curvature `δ¹(δ⁰ x) ≠ 0`, the 3D voxel divergence of those
     6 curvature vectors vanishes identically! -/
-theorem t19_3d_cube_bianchi_of_frustrated_delta0 {R : Type u} (c : m177_CommRingCore R)
+theorem t19_3d_cube_bianchi_of_frustrated_delta0 {R : Type u} (c : smc_CommRingCore R)
     (F : t19_CubeSheaf R) (ρ : t19_CubeRho R) (x : t19_CubeC0 R)
     (h_ex00 : t19_Mat2.mul c F.W_fy0 F.R_fy0_ex00 = t19_Mat2.mul c F.W_fz0 F.R_fz0_ex00)
     (h_ex10 : t19_Mat2.mul c F.W_fz0 F.R_fz0_ex10 = t19_Mat2.mul c F.W_fy1 F.R_fy1_ex10)
@@ -12702,7 +12702,7 @@ structure t19_SqC0 (R : Type u) where
 
 /-- Predicate for `δ⁰ x = 0` on the square bus with identity restrictions on B, R, L
     and arbitrary `M ∈ SL(2, F_5)` on top-right edge `v11 ◁ eT`. -/
-def t19_is_H0_sq {R : Type u} (c : m177_CommRingCore R) (M : t19_Mat2 R) (x : t19_SqC0 R) : Prop :=
+def t19_is_H0_sq {R : Type u} (c : smc_CommRingCore R) (M : t19_Mat2 R) (x : t19_SqC0 R) : Prop :=
   t19_Vec2.sub c x.v10 x.v00 = t19_Vec2.zero c ∧
   t19_Vec2.sub c x.v11 x.v10 = t19_Vec2.zero c ∧
   t19_Vec2.sub c x.v01 x.v00 = t19_Vec2.zero c ∧
@@ -13392,7 +13392,7 @@ end Track20OrderedAndComplex
 -- ============================================================================
 
 section Track20ThueMorseTSV
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 
 
@@ -13426,7 +13426,7 @@ theorem t20_two_tier_twist_gradient_leak (c0 c1 : R) :
 /-- **Theorem 5b (`t20_thue_morse_4tier_gradient_immune`)**:
 Across tiers `z = 0, 1, 2, 3`, the 4-tier Thue–Morse `[+1, -1, -1, +1]` twist
 annihilates **BOTH** uniform coupling `c₀` **AND** linear vertical gradient `c₁ · z`
-(`k(0) - k(1) - k(2) + k(3) = 0`) identically over ANY `m177_CommRingCore R`. -/
+(`k(0) - k(1) - k(2) + k(3) = 0`) identically over ANY `smc_CommRingCore R`. -/
 theorem t20_thue_morse_4tier_gradient_immune (c0 c1 : R) :
     t20_thue_morse_4tier_grad_sum cr c0 c1 = cr.zero := by
   unfold t20_thue_morse_4tier_grad_sum t20_lin_grad
@@ -13565,7 +13565,7 @@ end M191_Track_20_t20_ndim_cloaking_ac_thue_morse_tsv
 
 /-! ### Grand 20-Track Cross-Dimensional 2D/3D/4D/N-D Circuit Topology Synthesis -/
 
-/-- **Theorem M191.Grand (`m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis`)**:
+/-- **Theorem M191.Grand (`hdl_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis`)**:
     Unifies 2D non-orientable `RP²`/`RP^n` projective torsion, 3D octupole & 4D tesseract
     BBH corner modes, 3D cubical & `d`-dim `Q_d`/`T^d` de Rham–Hodge cohomology, 3D fracton
     multipole & `X`-cube pinch-point null-lines, 3D Borromean & `N`-loop Brunnian topological
@@ -13573,10 +13573,10 @@ end M191_Track_20_t20_ndim_cloaking_ac_thue_morse_tsv
     hyperbolic boundary dominance & finite `R_eff` ceiling, 3D passive non-Hermitian skin
     oblique-cut switching & GBZ collapse, 2D/3D vector-stalk cellular sheaf Bianchi conservation,
     and universal `N`-port passive Calderón volumetric cloaking + 4-tier Thue–Morse gradient-
-    immune 3D-IC TSVs in ONE zero-axiom theorem across `m177_CommRingCore R`,
+    immune 3D-IC TSVs in ONE zero-axiom theorem across `smc_CommRingCore R`,
     `[NonOrderedField K]`, `[OrderedField F]`, `ComplexExt F`, `GF5`, and `TropNat`! -/
-theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
-    {R : Type u} (CR : m177_CommRingCore R)
+theorem hdl_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
+    {R : Type u} (CR : smc_CommRingCore R)
     {F : Type u} [OrderedField F] :
     -- (1) T01 & T11: RP² K₆ d₁∘d₀ = 0, arbitrary-dim RP^N ∂∘∂ = 0, and odd-cell 2-torsion
     ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
@@ -13652,7 +13652,7 @@ theorem m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis
 
 /-! ### Wave 2: `M191 ↔ M186` COTS-Stock Bridge Lemmas & Complete 20-Track Synthesis -/
 
-theorem m191_m186_xlattice_bartlett_complex_bridge {F : Type u} [OrderedField F]
+theorem hdl_cots_xlattice_bartlett_complex_bridge {F : Type u} [OrderedField F]
     (Z0 x : F) (hx : x ≠ (0 : F)) (hZ0 : (0 : F) < Z0) :
     t11_cxMul (t11_xlatticeZs x) (t11_xlatticeZx Z0 x) = ⟨Z0 * Z0, (0 : F)⟩ ∧
     t11_cxNormSq (t11_xlatticeNum Z0 x) = t11_cxNormSq (t11_xlatticeDen Z0 x) ∧
@@ -13661,12 +13661,12 @@ theorem m191_m186_xlattice_bartlett_complex_bridge {F : Type u} [OrderedField F]
          t11_xlattice_allpass_unitarity Z0 x,
          (t11_xlattice_den_pos Z0 x hZ0).1⟩
 
-def m191_starPartCount (n : Nat) : Nat := n
-def m191_cliquePartCount (n : Nat) : Nat := (n * (n - 1)) / 2
+def hdl_starPartCount (n : Nat) : Nat := n
+def hdl_cliquePartCount (n : Nat) : Nat := (n * (n - 1)) / 2
 
-theorem m191_m186_kron_star_clique_bom_saving (k : Nat) :
-    m191_starPartCount 6 < m191_cliquePartCount 6 ∧
-    m191_starPartCount 7 < m191_cliquePartCount 7 ∧
+theorem hdl_cots_kron_star_clique_bom_saving (k : Nat) :
+    hdl_starPartCount 6 < hdl_cliquePartCount 6 ∧
+    hdl_starPartCount 7 < hdl_cliquePartCount 7 ∧
     2 * (k + 6) < (k + 6) * (k + 5) := by
   refine ⟨by decide, by decide, ?_⟩
   induction k with
@@ -13689,7 +13689,7 @@ theorem m191_m186_kron_star_clique_bom_saving (k : Nat) :
       (Nat.add_le_add_left (Nat.le_trans (by decide : 2 ≤ 6)
         (Nat.le_trans (Nat.le_add_left 6 m) (Nat.le_add_right (m + 6) (m + 6)))) _)
 
-theorem m191_m186_gyrator_stock_passivity_and_skew {F : Type u} [OrderedField F]
+theorem hdl_cots_gyrator_stock_passivity_and_skew {F : Type u} [OrderedField F]
     (G γ V1 V2 : F) (hG : OrderedField.zero < G) :
     (V1 * t08_gyrator_I1 G γ V1 V2 + V2 * t08_gyrator_I2 G γ V1 V2 =
       G * ((V1 - V2) * (V1 - V2)) ∧
@@ -13701,7 +13701,7 @@ theorem m191_m186_gyrator_stock_passivity_and_skew {F : Type u} [OrderedField F]
   change (0 : F) * ((0 : F) - V2) + γ * V2 + ((0 : F) * ((0 : F) - V2) - γ * V2) = (0 : F)
   rw [zero_mul, zero_add, sub_eq_add_neg, zero_add, add_neg_cancel]
 
-theorem m191_m186_schur_dtn_stock_gauge_invariance {F : Type u} [OrderedField F]
+theorem hdl_cots_schur_dtn_stock_gauge_invariance {F : Type u} [OrderedField F]
     (Ybb Ybi Yii Yib m : ComplexExt F)
     (hm : m ≠ ⟨OrderedField.zero, OrderedField.zero⟩)
     (hii : Yii ≠ ⟨OrderedField.zero, OrderedField.zero⟩) :
@@ -13710,7 +13710,7 @@ theorem m191_m186_schur_dtn_stock_gauge_invariance {F : Type u} [OrderedField F]
     (Ybi = Yib → t20_c_mul m Ybi = t20_c_mul m Yib) :=
   ⟨t20_complex_broadband_cloak_scaling Ybb Ybi Yii Yib m hm hii, fun h => h ▸ rfl⟩
 
-theorem m191_m186_sheaf_tellegen_stock_power_balance {R : Type u} (CR : m177_CommRingCore R)
+theorem hdl_cots_sheaf_tellegen_stock_power_balance {R : Type u} (CR : smc_CommRingCore R)
     (S : t09_PlaquetteSheaf R) (x : t09_C0 R) (J : t09_C1 R)
     (hkcl : t09_delta0_adj CR S J =
       { v00 := ⟨CR.zero, CR.zero⟩, v10 := ⟨CR.zero, CR.zero⟩,
@@ -13723,8 +13723,8 @@ theorem m191_m186_sheaf_tellegen_stock_power_balance {R : Type u} (CR : m177_Com
       _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR,
       CR.add_zero, CR.add_zero, CR.add_zero]
 
-theorem m191_all_twenty_tracks_and_cots_stock_complete_synthesis
-    {R : Type u} (CR : m177_CommRingCore R)
+theorem hdl_all_twenty_tracks_and_cots_stock_complete_synthesis
+    {R : Type u} (CR : smc_CommRingCore R)
     {K : Type u} [NonOrderedField K]
     {F : Type u} [OrderedField F] :
     ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
@@ -13761,13 +13761,13 @@ theorem m191_all_twenty_tracks_and_cots_stock_complete_synthesis
           { v00 := ⟨CR.zero, CR.zero⟩, v10 := ⟨CR.zero, CR.zero⟩,
             v01 := ⟨CR.zero, CR.zero⟩, v11 := ⟨CR.zero, CR.zero⟩ } →
         t09_inner1 CR (t09_delta0 CR S x) J = CR.zero)) :=
-  ⟨(m191_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis (F := F) CR).1,
+  ⟨(hdl_twenty_track_2d_3d_4d_nd_circuit_topology_grand_synthesis (F := F) CR).1,
    t10_star_to_k6_dtn_equiv,
-   ⟨m191_m186_xlattice_bartlett_complex_bridge,
-    m191_m186_kron_star_clique_bom_saving,
-    m191_m186_gyrator_stock_passivity_and_skew,
-    m191_m186_schur_dtn_stock_gauge_invariance,
-    m191_m186_sheaf_tellegen_stock_power_balance CR⟩⟩
+   ⟨hdl_cots_xlattice_bartlett_complex_bridge,
+    hdl_cots_kron_star_clique_bom_saving,
+    hdl_cots_gyrator_stock_passivity_and_skew,
+    hdl_cots_schur_dtn_stock_gauge_invariance,
+    hdl_cots_sheaf_tellegen_stock_power_balance CR⟩⟩
 
 
 
@@ -13831,7 +13831,7 @@ theorem shared_50_n_lt_of_sub_eq_succ : ∀ {a b k : Nat}, b - a = k + 1 → b =
 
 
 /-- Zero-axiom commutative ring instance on `Int` (for `ModuleCore` and `ChainComplex`). -/
-def intCommRingCore : m177_CommRingCore Int where
+def intCommRingCore : smc_CommRingCore Int where
   zero := 0
   one := 1
   add := (· + ·)
@@ -13852,8 +13852,8 @@ def intCommRingCore : m177_CommRingCore Int where
   right_distrib := fun a b c => by change (a + b) * c = a * c + b * c; rw [_root_.AxiomaticCircuits.shared_329_i_mul_comm (a + b) c, _root_.AxiomaticCircuits.shared_353_cwInt_mul_add c a b, _root_.AxiomaticCircuits.shared_329_i_mul_comm c a, _root_.AxiomaticCircuits.shared_329_i_mul_comm c b]
   sub_def := fun _ _ => rfl
 
-/-- Left `R`-module over a commutative ring `m177_CommRingCore R`. -/
-structure ModuleCore {R : Type u} (CR : m177_CommRingCore R) (M : Type v) where
+/-- Left `R`-module over a commutative ring `smc_CommRingCore R`. -/
+structure ModuleCore {R : Type u} (CR : smc_CommRingCore R) (M : Type v) where
   zero : M
   add : M → M → M
   neg : M → M
@@ -13870,11 +13870,11 @@ structure ModuleCore {R : Type u} (CR : m177_CommRingCore R) (M : Type v) where
   one_smul : ∀ a : M, smul CR.one a = a
 
 /-- Module subtraction `a - b := a + (-b)`. -/
-def ModuleCore.sub {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+def ModuleCore.sub {R : Type u} {CR : smc_CommRingCore R} {M : Type v}
     (mod : ModuleCore CR M) (a b : M) : M :=
   mod.add a (mod.neg b)
 
-private theorem mod_add_left_cancel {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+private theorem mod_add_left_cancel {R : Type u} {CR : smc_CommRingCore R} {M : Type v}
     (mod : ModuleCore CR M) {a b c : M} (h : mod.add a b = mod.add a c) : b = c :=
   calc b
     _ = mod.add mod.zero b := (mod.zero_add b).symm
@@ -13885,25 +13885,25 @@ private theorem mod_add_left_cancel {R : Type u} {CR : m177_CommRingCore R} {M :
     _ = mod.add mod.zero c := by rw [mod.neg_add_cancel a]
     _ = c := mod.zero_add c
 
-private theorem mod_neg_unique {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+private theorem mod_neg_unique {R : Type u} {CR : smc_CommRingCore R} {M : Type v}
     (mod : ModuleCore CR M) {a b : M} (h : mod.add a b = mod.zero) : b = mod.neg a :=
   mod_add_left_cancel mod (by rw [h, mod.add_neg_cancel a])
 
-private theorem mod_neg_zero {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+private theorem mod_neg_zero {R : Type u} {CR : smc_CommRingCore R} {M : Type v}
     (mod : ModuleCore CR M) : mod.neg mod.zero = mod.zero :=
   (mod_neg_unique mod (mod.zero_add mod.zero)).symm
 
-private theorem mod_neg_neg {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+private theorem mod_neg_neg {R : Type u} {CR : smc_CommRingCore R} {M : Type v}
     (mod : ModuleCore CR M) (a : M) : mod.neg (mod.neg a) = a :=
   (mod_neg_unique mod (mod.neg_add_cancel a)).symm
 
-private theorem mod_add_swap_inner {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+private theorem mod_add_swap_inner {R : Type u} {CR : smc_CommRingCore R} {M : Type v}
     (mod : ModuleCore CR M) (a b c d : M) :
     mod.add (mod.add a b) (mod.add c d) = mod.add (mod.add a c) (mod.add b d) := by
   rw [mod.add_assoc a b (mod.add c d), ← mod.add_assoc b c d, mod.add_comm b c,
       mod.add_assoc c b d, ← mod.add_assoc a c (mod.add b d)]
 
-private theorem mod_neg_add {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
+private theorem mod_neg_add {R : Type u} {CR : smc_CommRingCore R} {M : Type v}
     (mod : ModuleCore CR M) (a b : M) :
     mod.neg (mod.add a b) = mod.add (mod.neg a) (mod.neg b) :=
   (mod_neg_unique mod (by
@@ -13911,88 +13911,88 @@ private theorem mod_neg_add {R : Type u} {CR : m177_CommRingCore R} {M : Type v}
         mod.add_neg_cancel a, mod.add_neg_cancel b, mod.zero_add])).symm
 
 /-- Linear map between `R`-modules. -/
-structure LinMap {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+structure LinMap {R : Type u} {CR : smc_CommRingCore R} {M N : Type v}
     (mM : ModuleCore CR M) (mN : ModuleCore CR N) where
   fn : M → N
   map_add : ∀ a b : M, fn (mM.add a b) = mN.add (fn a) (fn b)
   map_smul : ∀ (r : R) (a : M), fn (mM.smul r a) = mN.smul r (fn a)
 
-theorem LinMap.map_zero {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+theorem LinMap.map_zero {R : Type u} {CR : smc_CommRingCore R} {M N : Type v}
     {mM : ModuleCore CR M} {mN : ModuleCore CR N} (f : LinMap mM mN) :
     f.fn mM.zero = mN.zero :=
   mod_add_left_cancel mN (a := f.fn mM.zero) (by
     rw [← f.map_add mM.zero mM.zero, mM.zero_add, mN.add_zero])
 
-theorem LinMap.map_neg {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+theorem LinMap.map_neg {R : Type u} {CR : smc_CommRingCore R} {M N : Type v}
     {mM : ModuleCore CR M} {mN : ModuleCore CR N} (f : LinMap mM mN) (a : M) :
     f.fn (mM.neg a) = mN.neg (f.fn a) :=
   mod_neg_unique mN (by
     rw [← f.map_add a (mM.neg a), mM.add_neg_cancel a, f.map_zero])
 
-theorem LinMap.map_sub {R : Type u} {CR : m177_CommRingCore R} {M N : Type v}
+theorem LinMap.map_sub {R : Type u} {CR : smc_CommRingCore R} {M N : Type v}
     {mM : ModuleCore CR M} {mN : ModuleCore CR N} (f : LinMap mM mN) (a b : M) :
     f.fn (mM.sub a b) = mN.sub (f.fn a) (f.fn b) := by
   unfold ModuleCore.sub
   rw [f.map_add, f.map_neg]
 
-/-- Polymorphic `ℕ`-graded chain complex over `CR : m177_CommRingCore R` with `∂_k ∘ ∂_{k+1} = 0`. -/
-structure ChainComplex {R : Type u} (CR : m177_CommRingCore R) where
+/-- Polymorphic `ℕ`-graded chain complex over `CR : smc_CommRingCore R` with `∂_k ∘ ∂_{k+1} = 0`. -/
+structure ChainComplex {R : Type u} (CR : smc_CommRingCore R) where
   obj : Nat → Type v
   mod : ∀ k : Nat, ModuleCore CR (obj k)
   d : ∀ k : Nat, LinMap (mod (k + 1)) (mod k)
   d_sq_zero : ∀ (k : Nat) (x : obj (k + 2)), (d k).fn ((d (k + 1)).fn x) = (mod k).zero
 
 /-- Cycles `Z_{k+1} = ker(∂_k)`. -/
-def IsCycle {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+def IsCycle {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     (c : C.obj (k + 1)) : Prop :=
   (C.d k).fn c = (C.mod k).zero
 
 /-- Boundaries `B_{k+1} = im(∂_{k+1})`. -/
-def IsBoundary {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+def IsBoundary {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     (c : C.obj (k + 1)) : Prop :=
   ∃ b : C.obj (k + 2), (C.d (k + 1)).fn b = c
 
 /-- Every boundary is a cycle (`B_{k+1} ⊆ Z_{k+1}`). -/
-theorem boundary_is_cycle {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+theorem boundary_is_cycle {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     {c : C.obj (k + 1)} (hb : IsBoundary C k c) : IsCycle C k c := by
   rcases hb with ⟨b, rfl⟩
   exact C.d_sq_zero k b
 
 /-- Subtype of `(k+1)`-cycles `Z_{k+1}`. -/
-def Cycle {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat) : Type v :=
+def Cycle {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat) : Type v :=
   { c : C.obj (k + 1) // IsCycle C k c }
 
 /-- Zero cycle. -/
-def homologyZero {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat) :
+def homologyZero {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat) :
     Cycle C k :=
   ⟨(C.mod (k + 1)).zero, (C.d k).map_zero⟩
 
 /-- Sum of cycles. -/
-def homologyAdd {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+def homologyAdd {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     (c1 c2 : Cycle C k) : Cycle C k :=
   ⟨(C.mod (k + 1)).add c1.1 c2.1, by
     change (C.d k).fn ((C.mod (k + 1)).add c1.1 c2.1) = (C.mod k).zero
     rw [(C.d k).map_add, c1.2, c2.2, (C.mod k).zero_add]⟩
 
 /-- Negation of a cycle. -/
-def homologyNeg {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+def homologyNeg {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     (c : Cycle C k) : Cycle C k :=
   ⟨(C.mod (k + 1)).neg c.1, by
     change (C.d k).fn ((C.mod (k + 1)).neg c.1) = (C.mod k).zero
     rw [(C.d k).map_neg, c.2, mod_neg_zero (C.mod k)]⟩
 
 /-- Setoid homology equivalence `c₁ ≈_H c₂ ↔ c₁ - c₂ ∈ im(∂_{k+1})`. -/
-def HomologyRel {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+def HomologyRel {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     (c1 c2 : Cycle C k) : Prop :=
   ∃ b : C.obj (k + 2), (C.d (k + 1)).fn b = (C.mod (k + 1)).sub c1.1 c2.1
 
-theorem homologyRel_refl {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+theorem homologyRel_refl {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     (c : Cycle C k) : HomologyRel C k c c :=
   ⟨(C.mod (k + 2)).zero, by
     rw [(C.d (k + 1)).map_zero]
     exact ((C.mod (k + 1)).add_neg_cancel c.1).symm⟩
 
-theorem homologyRel_symm {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+theorem homologyRel_symm {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     {c1 c2 : Cycle C k} (h : HomologyRel C k c1 c2) : HomologyRel C k c2 c1 := by
   rcases h with ⟨b, hb⟩
   refine ⟨(C.mod (k + 2)).neg b, ?_⟩
@@ -14000,7 +14000,7 @@ theorem homologyRel_symm {R : Type u} {CR : m177_CommRingCore R} (C : ChainCompl
   unfold ModuleCore.sub
   rw [mod_neg_add (C.mod (k + 1)), mod_neg_neg (C.mod (k + 1)), (C.mod (k + 1)).add_comm]
 
-theorem homologyRel_trans {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat)
+theorem homologyRel_trans {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat)
     {c1 c2 c3 : Cycle C k} (h12 : HomologyRel C k c1 c2) (h23 : HomologyRel C k c2 c3) :
     HomologyRel C k c1 c3 := by
   rcases h12 with ⟨b1, hb1⟩
@@ -14017,7 +14017,7 @@ theorem homologyRel_trans {R : Type u} {CR : m177_CommRingCore R} (C : ChainComp
       (C.mod (k + 1)).add_neg_cancel c2.1, (C.mod (k + 1)).zero_add]
 
 /-- Verified abelian group laws on the setoid homology group `H_{k+1}(C) = Z_{k+1} / ≈_H`. -/
-theorem homology_group_laws {R : Type u} {CR : m177_CommRingCore R} (C : ChainComplex CR) (k : Nat) :
+theorem homology_group_laws {R : Type u} {CR : smc_CommRingCore R} (C : ChainComplex CR) (k : Nat) :
     (∀ a b c : Cycle C k,
       HomologyRel C k (homologyAdd C k (homologyAdd C k a b) c)
                       (homologyAdd C k a (homologyAdd C k b c))) ∧
@@ -14049,20 +14049,20 @@ theorem homology_group_laws {R : Type u} {CR : m177_CommRingCore R} (C : ChainCo
       exact ((C.mod (k + 1)).add_neg_cancel _).symm⟩
 
 /-- Chain map `f : C → D` commuting with differentials. -/
-structure ChainHom {R : Type u} {CR : m177_CommRingCore R}
+structure ChainHom {R : Type u} {CR : smc_CommRingCore R}
     (C D : ChainComplex CR) where
   map : ∀ k : Nat, LinMap (C.mod k) (D.mod k)
   comm : ∀ (k : Nat) (x : C.obj (k + 1)),
     (D.d k).fn ((map (k + 1)).fn x) = (map k).fn ((C.d k).fn x)
 
 /-- Induced map on cycles and preservation of homology equivalence (functoriality of `H_k`). -/
-def ChainHom.mapCycle {R : Type u} {CR : m177_CommRingCore R}
+def ChainHom.mapCycle {R : Type u} {CR : smc_CommRingCore R}
     {C D : ChainComplex CR} (f : ChainHom C D) (k : Nat) (c : Cycle C k) : Cycle D k :=
   ⟨(f.map (k + 1)).fn c.1, by
     change (D.d k).fn ((f.map (k + 1)).fn c.1) = (D.mod k).zero
     rw [f.comm k c.1, c.2, (f.map k).map_zero]⟩
 
-theorem ChainHom.mapCycle_respects_homology {R : Type u} {CR : m177_CommRingCore R}
+theorem ChainHom.mapCycle_respects_homology {R : Type u} {CR : smc_CommRingCore R}
     {C D : ChainComplex CR} (f : ChainHom C D) (k : Nat)
     {c1 c2 : Cycle C k} (h : HomologyRel C k c1 c2) :
     HomologyRel D k (f.mapCycle k c1) (f.mapCycle k c2) := by
@@ -15456,7 +15456,7 @@ section Track7M191EdgeSubdivisionH1Invariance
     boundary-cycle predicate `IsCycle0` (Kirchhoff conservation at all original vertices)
     and its 2-boundary predicate `IsBdy0` (`im ∂₂`). Notice extensionality is built in
     (`bdy0_congr`) so **zero `funext`** is needed anywhere! -/
-structure m191_EdgeSubdivData (Erest : Type u) (R : Type u) where
+structure hdl_EdgeSubdivData (Erest : Type u) (R : Type u) where
   add : R → R → R
   neg : R → R
   zero : R
@@ -15480,7 +15480,7 @@ structure m191_EdgeSubdivData (Erest : Type u) (R : Type u) where
   bdy0_neg : ∀ b, IsBdy0 b → IsBdy0 (fun e => neg (b e))
   bdy0_add : ∀ b1 b2, IsBdy0 b1 → IsBdy0 b2 → IsBdy0 (fun e => add (b1 e) (b2 e))
 
-private theorem t7m191_neg_add {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a b : R) :
+private theorem t7m191_neg_add {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R) (a b : R) :
     D.neg (D.add a b) = D.add (D.neg a) (D.neg b) := by
   have hzero : D.add (D.add a b) (D.add (D.neg a) (D.neg b)) = D.zero := by
     rw [D.add_assoc a b, ← D.add_assoc b (D.neg a), D.add_comm b (D.neg a),
@@ -15492,22 +15492,22 @@ private theorem t7m191_neg_add {Erest R : Type u} (D : m191_EdgeSubdivData Erest
       D.add_comm (D.neg (D.add a b)) D.zero, D.zero_add] at h
   exact h.symm
 
-private theorem t7m191_neg_neg {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a : R) :
+private theorem t7m191_neg_neg {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R) (a : R) :
     D.neg (D.neg a) = a := by
   have h := congrArg (fun x => D.add x a) (D.add_comm (D.neg (D.neg a)) (D.neg a) ▸ D.add_neg (D.neg a))
   dsimp only at h
   rw [D.add_assoc, D.add_comm (D.neg a) a, D.add_neg, D.add_comm _ D.zero, D.zero_add, D.zero_add] at h
   exact h
 
-private theorem t7m191_sub_self {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a : R) :
+private theorem t7m191_sub_self {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R) (a : R) :
     D.sub a a = D.zero := by
   rw [D.sub_def, D.add_neg]
 
-private theorem t7m191_neg_sub {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) (a b : R) :
+private theorem t7m191_neg_sub {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R) (a b : R) :
     D.neg (D.sub a b) = D.sub b a := by
   rw [D.sub_def, D.sub_def, t7m191_neg_add, t7m191_neg_neg, D.add_comm]
 
-private theorem t7m191_sub_add_sub {Erest R : Type u} (D : m191_EdgeSubdivData Erest R)
+private theorem t7m191_sub_add_sub {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R)
     (a b c : R) :
     D.add (D.sub a b) (D.sub b c) = D.sub a c := by
   rw [D.sub_def, D.sub_def, D.sub_def,
@@ -15517,45 +15517,45 @@ private theorem t7m191_sub_add_sub {Erest R : Type u} (D : m191_EdgeSubdivData E
 /-- Edge subdivision map `s : C₁(K) → C₁(K')`:
     splits `e₀ = (u, w)` into `e₁ = (u, v_new)` (`Sum.inl false`) and `e₂ = (v_new, w)`
     (`Sum.inl true`), assigning `c(e₀)` to both halves and preserving all other edges. -/
-def m191_subdivChain {Erest R : Type u} (c : Unit ⊕ Erest → R) : Bool ⊕ Erest → R
+def hdl_subdivChain {Erest R : Type u} (c : Unit ⊕ Erest → R) : Bool ⊕ Erest → R
   | Sum.inl _ => c (Sum.inl ())
   | Sum.inr e => c (Sum.inr e)
 
 /-- Edge contraction map `p : C₁(K') → C₁(K)`:
     merges `e₁ = (u, v_new)` back onto `e₀ = (u, w)` and preserves all other edges. -/
-def m191_contractChain {Erest R : Type u} (c' : Bool ⊕ Erest → R) : Unit ⊕ Erest → R
+def hdl_contractChain {Erest R : Type u} (c' : Bool ⊕ Erest → R) : Unit ⊕ Erest → R
   | Sum.inl () => c' (Sum.inl false)
   | Sum.inr e => c' (Sum.inr e)
 
 /-- Cycle predicate on the subdivided complex `K'`:
     all original vertices satisfy Kirchhoff conservation (`contract c'` is a cycle in `K`)
     AND the new degree-2 vertex `v_new` satisfies current conservation `c'(e₁) = c'(e₂)`. -/
-def m191_IsCycle1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R)
+def hdl_IsCycle1 {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R)
     (c' : Bool ⊕ Erest → R) : Prop :=
-  D.IsCycle0 (m191_contractChain c') ∧ c' (Sum.inl false) = c' (Sum.inl true)
+  D.IsCycle0 (hdl_contractChain c') ∧ c' (Sum.inl false) = c' (Sum.inl true)
 
 /-- 2-boundary predicate on the subdivided complex `K'`:
     every subdivided 2-boundary contracts to a 2-boundary of `K` and has equal values
     on the two halves `e₁, e₂` of the subdivided edge. -/
-def m191_IsBdy1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R)
+def hdl_IsBdy1 {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R)
     (b' : Bool ⊕ Erest → R) : Prop :=
-  D.IsBdy0 (m191_contractChain b') ∧ b' (Sum.inl false) = b' (Sum.inl true)
+  D.IsBdy0 (hdl_contractChain b') ∧ b' (Sum.inl false) = b' (Sum.inl true)
 
 /-- `contract ∘ subdiv = id` strictly on every 1-chain. -/
-theorem m191_contract_subdiv_eq {Erest R : Type u} (c : Unit ⊕ Erest → R)
+theorem hdl_contract_subdiv_eq {Erest R : Type u} (c : Unit ⊕ Erest → R)
     (e : Unit ⊕ Erest) :
-    m191_contractChain (m191_subdivChain c) e = c e := by
+    hdl_contractChain (hdl_subdivChain c) e = c e := by
   cases e with
   | inl u => cases u; rfl
   | inr _ => rfl
 
 /-- `subdiv ∘ contract = id` strictly on every subdivided 1-cycle (by `c'(e₁) = c'(e₂)`
     at the new degree-2 vertex `v_new`). -/
-theorem m191_subdiv_contract_eq_on_cycle {Erest R : Type u}
-    (D : m191_EdgeSubdivData Erest R)
-    (c' : Bool ⊕ Erest → R) (hc' : m191_IsCycle1 D c')
+theorem hdl_subdiv_contract_eq_on_cycle {Erest R : Type u}
+    (D : hdl_EdgeSubdivData Erest R)
+    (c' : Bool ⊕ Erest → R) (hc' : hdl_IsCycle1 D c')
     (e' : Bool ⊕ Erest) :
-    m191_subdivChain (m191_contractChain c') e' = c' e' := by
+    hdl_subdivChain (hdl_contractChain c') e' = c' e' := by
   cases e' with
   | inl b =>
     cases b with
@@ -15564,7 +15564,7 @@ theorem m191_subdiv_contract_eq_on_cycle {Erest R : Type u}
   | inr _ => rfl
 
 /-- Constructive `Setoid` for first homology `H₁(K) = Z₁(K) / B₁(K)` (zero `Quot.sound`). -/
-def m191_H1Setoid0 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
+def hdl_H1Setoid0 {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R) :
     Setoid { c : Unit ⊕ Erest → R // D.IsCycle0 c } where
   r x y := D.IsBdy0 (fun e => D.sub (x.val e) (y.val e))
   iseqv :=
@@ -15585,13 +15585,13 @@ def m191_H1Setoid0 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
 
 /-- Constructive `Setoid` for first homology `H₁(K') = Z₁(K') / B₁(K')` of the edge-subdivided
     complex `K'` (zero `Quot.sound`). -/
-def m191_H1Setoid1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
-    Setoid { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } where
-  r x y := m191_IsBdy1 D (fun e' => D.sub (x.val e') (y.val e'))
+def hdl_H1Setoid1 {Erest R : Type u} (D : hdl_EdgeSubdivData Erest R) :
+    Setoid { c' : Bool ⊕ Erest → R // hdl_IsCycle1 D c' } where
+  r x y := hdl_IsBdy1 D (fun e' => D.sub (x.val e') (y.val e'))
   iseqv :=
     { refl := fun x =>
         ⟨D.bdy0_congr (fun _ => D.zero)
-            (m191_contractChain (fun e' => D.sub (x.val e') (x.val e')))
+            (hdl_contractChain (fun e' => D.sub (x.val e') (x.val e')))
             (fun e => by cases e with | inl u => cases u; exact (t7m191_sub_self D _).symm | inr _ => exact (t7m191_sub_self D _).symm)
             D.bdy0_zero,
          by show D.sub (x.val (Sum.inl false)) (x.val (Sum.inl false)) =
@@ -15599,8 +15599,8 @@ def m191_H1Setoid1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
             rw [x.property.2]⟩
       symm := fun {x y} h =>
         ⟨D.bdy0_congr
-            (fun e => D.neg (m191_contractChain (fun e' => D.sub (x.val e') (y.val e')) e))
-            (m191_contractChain (fun e' => D.sub (y.val e') (x.val e')))
+            (fun e => D.neg (hdl_contractChain (fun e' => D.sub (x.val e') (y.val e')) e))
+            (hdl_contractChain (fun e' => D.sub (y.val e') (x.val e')))
             (fun e => by cases e with | inl u => cases u; exact t7m191_neg_sub D _ _ | inr _ => exact t7m191_neg_sub D _ _)
             (D.bdy0_neg _ h.1),
          by show D.sub (y.val (Sum.inl false)) (x.val (Sum.inl false)) =
@@ -15609,9 +15609,9 @@ def m191_H1Setoid1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
       trans := fun {x y z} hxy hyz =>
         ⟨D.bdy0_congr
             (fun e => D.add
-              (m191_contractChain (fun e' => D.sub (x.val e') (y.val e')) e)
-              (m191_contractChain (fun e' => D.sub (y.val e') (z.val e')) e))
-            (m191_contractChain (fun e' => D.sub (x.val e') (z.val e')))
+              (hdl_contractChain (fun e' => D.sub (x.val e') (y.val e')) e)
+              (hdl_contractChain (fun e' => D.sub (y.val e') (z.val e')) e))
+            (hdl_contractChain (fun e' => D.sub (x.val e') (z.val e')))
             (fun e => by cases e with | inl u => cases u; exact t7m191_sub_add_sub D _ _ _ | inr _ => exact t7m191_sub_add_sub D _ _ _)
             (D.bdy0_add _ _ hxy.1 hyz.1),
          by show D.sub (x.val (Sum.inl false)) (z.val (Sum.inl false)) =
@@ -15626,25 +15626,25 @@ def m191_H1Setoid1 {Erest R : Type u} (D : m191_EdgeSubdivData Erest R) :
     2. `bwd` maps 1-cycles to 1-cycles and respects `Setoid` equivalence (`B₁`);
     3. `bwd (fwd x) ≈ x` in `H₁(K)` for every 1-cycle `x ∈ Z₁(K)`;
     4. `fwd (bwd y) ≈ y` in `H₁(K')` for every 1-cycle `y ∈ Z₁(K')`. -/
-theorem m191_edge_subdivision_H1_iso {Erest R : Type u}
-    (D : m191_EdgeSubdivData Erest R) :
-    let S0 := m191_H1Setoid0 D
-    let S1 := m191_H1Setoid1 D
+theorem hdl_edge_subdivision_H1_iso {Erest R : Type u}
+    (D : hdl_EdgeSubdivData Erest R) :
+    let S0 := hdl_H1Setoid0 D
+    let S1 := hdl_H1Setoid1 D
     ∃ (fwd : { c : Unit ⊕ Erest → R // D.IsCycle0 c } →
-             { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' })
-      (bwd : { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } →
+             { c' : Bool ⊕ Erest → R // hdl_IsCycle1 D c' })
+      (bwd : { c' : Bool ⊕ Erest → R // hdl_IsCycle1 D c' } →
              { c : Unit ⊕ Erest → R // D.IsCycle0 c }),
       (∀ x y, S0.r x y → S1.r (fwd x) (fwd y)) ∧
       (∀ x y, S1.r x y → S0.r (bwd x) (bwd y)) ∧
       (∀ x, S0.r (bwd (fwd x)) x) ∧
       (∀ y, S1.r (fwd (bwd y)) y) := by
   let fwd : { c : Unit ⊕ Erest → R // D.IsCycle0 c } →
-            { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } :=
-    fun x => ⟨m191_subdivChain x.val,
-      ⟨D.cycle0_congr x.val _ (fun e => (m191_contract_subdiv_eq x.val e).symm) x.property, rfl⟩⟩
-  let bwd : { c' : Bool ⊕ Erest → R // m191_IsCycle1 D c' } →
+            { c' : Bool ⊕ Erest → R // hdl_IsCycle1 D c' } :=
+    fun x => ⟨hdl_subdivChain x.val,
+      ⟨D.cycle0_congr x.val _ (fun e => (hdl_contract_subdiv_eq x.val e).symm) x.property, rfl⟩⟩
+  let bwd : { c' : Bool ⊕ Erest → R // hdl_IsCycle1 D c' } →
             { c : Unit ⊕ Erest → R // D.IsCycle0 c } :=
-    fun y => ⟨m191_contractChain y.val, y.property.1⟩
+    fun y => ⟨hdl_contractChain y.val, y.property.1⟩
   refine ⟨fwd, bwd, ?_, ?_, ?_, ?_⟩
   · intro x y hxy
     refine ⟨D.bdy0_congr (fun e => D.sub (x.val e) (y.val e)) _
@@ -15656,14 +15656,14 @@ theorem m191_edge_subdivision_H1_iso {Erest R : Type u}
     exact D.bdy0_congr _ _ (fun e => by cases e with | inl u => cases u; rfl | inr _ => rfl) hxy.1
   · intro x
     exact D.bdy0_congr (fun _ => D.zero)
-      (fun e => D.sub (m191_contractChain (m191_subdivChain x.val) e) (x.val e))
+      (fun e => D.sub (hdl_contractChain (hdl_subdivChain x.val) e) (x.val e))
       (fun e => by
-        show D.zero = D.sub (m191_contractChain (m191_subdivChain x.val) e) (x.val e)
-        rw [m191_contract_subdiv_eq, t7m191_sub_self])
+        show D.zero = D.sub (hdl_contractChain (hdl_subdivChain x.val) e) (x.val e)
+        rw [hdl_contract_subdiv_eq, t7m191_sub_self])
       D.bdy0_zero
   · intro y
     refine ⟨D.bdy0_congr (fun _ => D.zero)
-      (m191_contractChain (fun e' => D.sub (m191_subdivChain (m191_contractChain y.val) e') (y.val e')))
+      (hdl_contractChain (fun e' => D.sub (hdl_subdivChain (hdl_contractChain y.val) e') (y.val e')))
       (fun e => by
         cases e with
         | inl u => cases u; show D.zero = D.sub (y.val (Sum.inl false)) (y.val (Sum.inl false)); exact (t7m191_sub_self D _).symm
@@ -15679,7 +15679,7 @@ end Track7M191EdgeSubdivisionH1Invariance
 /-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
 section SharedKernelDedup
 
-theorem shared_638_cross08_add_neg_rev {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+theorem shared_638_cross08_add_neg_rev {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.add (C.add a b) (C.add (C.neg a) (C.neg b)) = C.zero := by
   rw [C.add_assoc a b, ← C.add_assoc b (C.neg a), C.add_comm b (C.neg a),
       C.add_assoc (C.neg a) b, C.add_neg_cancel, C.add_zero, C.add_neg_cancel]

@@ -159,7 +159,7 @@ section M177ZeroAxiomCategoricalRootFoundationModule
 
 /-- Setoid-enriched category (`Init`-only, zero `Quot.sound`, zero `propext`, zero `funext`):
     morphisms carry an explicit equivalence relation `equiv` respected by composition `comp`. -/
-structure m177_ECategory (Obj : Type u) where
+structure smc_ECategory (Obj : Type u) where
   Hom : Obj → Obj → Type v
   equiv : {A B : Obj} → Hom A B → Hom A B → Prop
   id : (A : Obj) → Hom A A
@@ -174,16 +174,16 @@ structure m177_ECategory (Obj : Type u) where
   assoc : {A B C D : Obj} → ∀ (f : Hom A B) (g : Hom B C) (h : Hom C D),
     equiv (comp (comp f g) h) (comp f (comp g h))
 
-/-- Constructive isomorphism `A ≅ B` in an `m177_ECategory`. -/
-structure m177_EIso {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A B : Obj) where
+/-- Constructive isomorphism `A ≅ B` in an `smc_ECategory`. -/
+structure smc_EIso {Obj : Type u} (C : smc_ECategory.{u, v} Obj) (A B : Obj) where
   hom : C.Hom A B
   inv : C.Hom B A
   hom_inv_id : C.equiv (C.comp hom inv) (C.id A)
   inv_hom_id : C.equiv (C.comp inv hom) (C.id B)
 
 /-- Structure-preserving E-Functor `F : C ⥤ D` between Setoid-enriched E-Categories. -/
-structure m177_EFunctor {ObjC : Type u1} {ObjD : Type u2}
-    (C : m177_ECategory.{u1, v1} ObjC) (D : m177_ECategory.{u2, v2} ObjD) where
+structure smc_EFunctor {ObjC : Type u1} {ObjD : Type u2}
+    (C : smc_ECategory.{u1, v1} ObjC) (D : smc_ECategory.{u2, v2} ObjD) where
   obj : ObjC → ObjD
   map : {A B : ObjC} → C.Hom A B → D.Hom (obj A) (obj B)
   map_congr : {A B : ObjC} → ∀ {f g : C.Hom A B}, C.equiv f g → D.equiv (map f) (map g)
@@ -192,26 +192,26 @@ structure m177_EFunctor {ObjC : Type u1} {ObjD : Type u2}
     D.equiv (map (C.comp f g)) (D.comp (map f) (map g))
 
 /-- E-Natural Transformation `α : F ⟹ G` between E-Functors `F, G : C ⥤ D`. -/
-structure m177_ENatTrans {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F G : m177_EFunctor C D) where
+structure smc_ENatTrans {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F G : smc_EFunctor C D) where
   app : (A : ObjC) → D.Hom (F.obj A) (G.obj A)
   naturality : {A B : ObjC} → ∀ f : C.Hom A B,
     D.equiv (D.comp (F.map f) (app B)) (D.comp (app A) (G.map f))
 
 /-- E-Natural Isomorphism `F ≅ G` between E-Functors `F, G : C ⥤ D`. -/
-structure m177_ENatIso {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F G : m177_EFunctor C D) where
-  forward : m177_ENatTrans F G
-  backward : m177_ENatTrans G F
+structure smc_ENatIso {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F G : smc_EFunctor C D) where
+  forward : smc_ENatTrans F G
+  backward : smc_ENatTrans G F
   forward_backward : ∀ A : ObjC, D.equiv (D.comp (forward.app A) (backward.app A)) (D.id (F.obj A))
   backward_forward : ∀ A : ObjC, D.equiv (D.comp (backward.app A) (forward.app A)) (D.id (G.obj A))
 
-/-- Symmetric Monoidal E-Category structure on `C : m177_ECategory Obj`, formalizing
+/-- Symmetric Monoidal E-Category structure on `C : smc_ECategory Obj`, formalizing
     parallel multi-port tensoring (`tensorObj`, `tensorHom`), zero-port unit (`unitObj`),
     middle-four interchange (`tensor_comp`), and involutive port braiding (`braid`). -/
-structure m177_SymMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj) where
+structure smc_SymMonoidalECat {Obj : Type u} (C : smc_ECategory.{u, v} Obj) where
   tensorObj : Obj → Obj → Obj
   unitObj : Obj
   tensorHom : {A1 B1 A2 B2 : Obj} → C.Hom A1 B1 → C.Hom A2 B2 →
@@ -234,7 +234,7 @@ structure m177_SymMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj) wh
               (C.comp (braid A1 A2) (tensorHom g f))
 
 /-- Identity E-Functor `Id_C : C ⥤ C`. -/
-def m177_idEFunctor {Obj : Type u} (C : m177_ECategory.{u, v} Obj) : m177_EFunctor C C where
+def smc_idEFunctor {Obj : Type u} (C : smc_ECategory.{u, v} Obj) : smc_EFunctor C C where
   obj := fun A => A
   map := fun f => f
   map_congr := fun h => h
@@ -242,10 +242,10 @@ def m177_idEFunctor {Obj : Type u} (C : m177_ECategory.{u, v} Obj) : m177_EFunct
   map_comp := fun f g => C.equiv_refl (C.comp f g)
 
 /-- Composition of E-Functors `G ∘ F : C ⥤ E`. -/
-def m177_compEFunctor {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {E : m177_ECategory.{w1, w2} ObjE}
-    (F : m177_EFunctor C D) (G : m177_EFunctor D E) : m177_EFunctor C E where
+def smc_compEFunctor {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {E : smc_ECategory.{w1, w2} ObjE}
+    (F : smc_EFunctor C D) (G : smc_EFunctor D E) : smc_EFunctor C E where
   obj := fun A => G.obj (F.obj A)
   map := fun f => G.map (F.map f)
   map_congr := fun h => G.map_congr (F.map_congr h)
@@ -253,11 +253,11 @@ def m177_compEFunctor {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
   map_comp := fun f g =>
     E.equiv_trans (G.map_congr (F.map_comp f g)) (G.map_comp (F.map f) (F.map g))
 
-/-- **Theorem 177.1 (`m177_efunctor_preserves_eiso`)**:
+/-- **Theorem 177.1 (`smc_efunctor_preserves_eiso`)**:
     Every E-Functor preserves isomorphisms constructively (`A ≅ B → F(A) ≅ F(B)`). -/
-theorem m177_efunctor_preserves_eiso {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F : m177_EFunctor C D) {A B : ObjC} (e : m177_EIso C A B) :
+theorem smc_efunctor_preserves_eiso {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F : smc_EFunctor C D) {A B : ObjC} (e : smc_EIso C A B) :
     D.equiv (D.comp (F.map e.hom) (F.map e.inv)) (D.id (F.obj A)) ∧
     D.equiv (D.comp (F.map e.inv) (F.map e.hom)) (D.id (F.obj B)) :=
   ⟨D.equiv_trans (D.equiv_symm (F.map_comp e.hom e.inv))
@@ -265,9 +265,9 @@ theorem m177_efunctor_preserves_eiso {ObjC : Type u1} {ObjD : Type u2}
    D.equiv_trans (D.equiv_symm (F.map_comp e.inv e.hom))
      (D.equiv_trans (F.map_congr e.inv_hom_id) (F.map_id B))⟩
 
-/-- **Theorem 177.2 (`m177_eiso_unique_inverse`)**:
-    Uniqueness of inverse morphisms up to `C.equiv` in any `m177_ECategory`. -/
-theorem m177_eiso_unique_inverse {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
+/-- **Theorem 177.2 (`smc_eiso_unique_inverse`)**:
+    Uniqueness of inverse morphisms up to `C.equiv` in any `smc_ECategory`. -/
+theorem smc_eiso_unique_inverse {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
     {A B : Obj} (f : C.Hom A B) (g1 g2 : C.Hom B A)
     (h_left : C.equiv (C.comp g2 f) (C.id B))
     (h_right : C.equiv (C.comp f g1) (C.id A)) :
@@ -282,10 +282,10 @@ theorem m177_eiso_unique_inverse {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
   have h5 : C.equiv (C.comp g2 (C.id A)) g2 := C.comp_id g2
   exact C.equiv_trans h1 (C.equiv_trans h2 (C.equiv_trans h3 (C.equiv_trans h4 h5)))
 
-/-- **Theorem 177.3 (`m177_sym_monoidal_sliding_interchange`)**:
+/-- **Theorem 177.3 (`smc_sym_monoidal_sliding_interchange`)**:
     Universal parallel-series sliding interchange `(f ⊗ id) ∘ (id ⊗ g) ≈ f ⊗ g ≈ (id ⊗ g) ∘ (f ⊗ id)`. -/
-theorem m177_sym_monoidal_sliding_interchange {Obj : Type u}
-    {C : m177_ECategory.{u, v} Obj} (M : m177_SymMonoidalECat C)
+theorem smc_sym_monoidal_sliding_interchange {Obj : Type u}
+    {C : smc_ECategory.{u, v} Obj} (M : smc_SymMonoidalECat C)
     {A1 B1 A2 B2 : Obj} (f : C.Hom A1 B1) (g : C.Hom A2 B2) :
     C.equiv (C.comp (M.tensorHom f (C.id A2)) (M.tensorHom (C.id B1) g)) (M.tensorHom f g) ∧
     C.equiv (C.comp (M.tensorHom (C.id A1) g) (M.tensorHom f (C.id B2))) (M.tensorHom f g) ∧
@@ -312,7 +312,7 @@ theorem m177_sym_monoidal_sliding_interchange {Obj : Type u}
 
 /-- Root commutative-ring algebraic core (`Ab`-group under `add` + `CommMonoid` under `mul` + distributivity),
     forming the single root base from which `NonOrderedField` and `OrderedField` are both constructed. -/
-structure m177_CommRingCore (R : Type u) where
+structure smc_CommRingCore (R : Type u) where
   zero : R
   one : R
   add : R → R → R
@@ -333,8 +333,8 @@ structure m177_CommRingCore (R : Type u) where
   left_distrib : ∀ a b c : R, mul a (add b c) = add (mul a b) (mul a c)
   right_distrib : ∀ a b c : R, mul (add a b) c = add (mul a c) (mul b c)
 
-/-- Multiplicative unit-division enrichment over `m177_CommRingCore R`. -/
-structure m177_FieldUnitCore {R : Type u} (C : m177_CommRingCore R) where
+/-- Multiplicative unit-division enrichment over `smc_CommRingCore R`. -/
+structure smc_FieldUnitCore {R : Type u} (C : smc_CommRingCore R) where
   inv : R → R
   div : R → R → R
   zero_ne_one : C.zero ≠ C.one
@@ -342,8 +342,8 @@ structure m177_FieldUnitCore {R : Type u} (C : m177_CommRingCore R) where
   mul_inv_cancel : ∀ {a : R}, a ≠ C.zero → C.mul a (inv a) = C.one
   inv_mul_cancel : ∀ {a : R}, a ≠ C.zero → C.mul (inv a) a = C.one
 
-/-- Strict positive-cone order enrichment over `m177_CommRingCore R`. -/
-structure m177_PositiveConeCore {R : Type u} (C : m177_CommRingCore R) where
+/-- Strict positive-cone order enrichment over `smc_CommRingCore R`. -/
+structure smc_PositiveConeCore {R : Type u} (C : smc_CommRingCore R) where
   lt : R → R → Prop
   le : R → R → Prop
   le_def : ∀ a b : R, le a b ↔ (lt a b ∨ a = b)
@@ -354,9 +354,9 @@ structure m177_PositiveConeCore {R : Type u} (C : m177_CommRingCore R) where
   add_lt_add_left : ∀ {a b : R}, lt a b → ∀ c : R, lt (C.add c a) (C.add c b)
   mul_pos : ∀ {a b : R}, lt C.zero a → lt C.zero b → lt C.zero (C.mul a b)
 
-/-- Categorical formation of `NonOrderedField R` from `(m177_CommRingCore R, m177_FieldUnitCore C)`. -/
-def m177_formNonOrderedField {R : Type u}
-    (C : m177_CommRingCore R) (U : m177_FieldUnitCore C) : NonOrderedField R where
+/-- Categorical formation of `NonOrderedField R` from `(smc_CommRingCore R, smc_FieldUnitCore C)`. -/
+def smc_formNonOrderedField {R : Type u}
+    (C : smc_CommRingCore R) (U : smc_FieldUnitCore C) : NonOrderedField R where
   add := C.add
   sub := C.sub
   neg := C.neg
@@ -383,14 +383,14 @@ def m177_formNonOrderedField {R : Type u}
   left_distrib := C.left_distrib
   right_distrib := C.right_distrib
 
-/-- Categorical formation of `OrderedField R` from `m177_CommRingCore R`, unit division, and `m177_PositiveConeCore C`. -/
-def m177_formOrderedField {R : Type u}
-    (C : m177_CommRingCore R)
+/-- Categorical formation of `OrderedField R` from `smc_CommRingCore R`, unit division, and `smc_PositiveConeCore C`. -/
+def smc_formOrderedField {R : Type u}
+    (C : smc_CommRingCore R)
     (invFn : R → R) (divFn : R → R → R)
     (h_div : ∀ a b : R, divFn a b = C.mul a (invFn b))
     (h_mul_inv : ∀ {a : R}, a ≠ C.zero → C.mul a (invFn a) = C.one)
     (h_inv_mul : ∀ {a : R}, a ≠ C.zero → C.mul (invFn a) a = C.one)
-    (P : m177_PositiveConeCore C) : OrderedField R where
+    (P : smc_PositiveConeCore C) : OrderedField R where
   add := C.add
   sub := C.sub
   neg := C.neg
@@ -425,8 +425,8 @@ def m177_formOrderedField {R : Type u}
   add_lt_add_left := P.add_lt_add_left
   mul_pos := P.mul_pos
 
-/-- Forgetful extraction of `m177_CommRingCore K` from any `[NonOrderedField K]`. -/
-def m177_nonOrderedToCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K where
+/-- Forgetful extraction of `smc_CommRingCore K` from any `[NonOrderedField K]`. -/
+def smc_nonOrderedToCommRingCore (K : Type u) [NonOrderedField K] : smc_CommRingCore K where
   zero := NonOrderedField.zero
   one := NonOrderedField.one
   add := Add.add
@@ -447,12 +447,12 @@ def m177_nonOrderedToCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRi
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
 
-/-- Canonical forgetful bridge extracting `m177_CommRingCore K` from any `[NonOrderedField K]`. -/
-def NonOrderedField.toCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K :=
-  m177_nonOrderedToCommRingCore K
+/-- Canonical forgetful bridge extracting `smc_CommRingCore K` from any `[NonOrderedField K]`. -/
+def NonOrderedField.toCommRingCore (K : Type u) [NonOrderedField K] : smc_CommRingCore K :=
+  smc_nonOrderedToCommRingCore K
 
-/-- Canonical forgetful bridge extracting `m177_CommRingCore F` from any `[OrderedField F]`. -/
-def OrderedField.toCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F where
+/-- Canonical forgetful bridge extracting `smc_CommRingCore F` from any `[OrderedField F]`. -/
+def OrderedField.toCommRingCore (F : Type u) [OrderedField F] : smc_CommRingCore F where
   zero := OrderedField.zero
   one := OrderedField.one
   add := Add.add
@@ -475,7 +475,7 @@ def OrderedField.toCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCor
 
 /-- Canonical positive-cone extraction from any `[OrderedField F]`. -/
 def OrderedField.toPositiveConeCore (F : Type u) [OrderedField F] :
-    m177_PositiveConeCore (OrderedField.toCommRingCore F) where
+    smc_PositiveConeCore (OrderedField.toCommRingCore F) where
   lt := LT.lt
   le := LE.le
   le_def := OrderedField.le_def
@@ -486,10 +486,10 @@ def OrderedField.toPositiveConeCore (F : Type u) [OrderedField F] :
   add_lt_add_left := OrderedField.add_lt_add_left
   mul_pos := OrderedField.mul_pos
 
-/-- Live round-trip invocation of `m177_formOrderedField` from `OrderedField.toCommRingCore`
-    and `OrderedField.toPositiveConeCore`, eliminating the 0-caller defect on `m177_formOrderedField`. -/
-def m177_formOrderedField_roundtrip (F : Type u) [OrderedField F] : OrderedField F :=
-  m177_formOrderedField
+/-- Live round-trip invocation of `smc_formOrderedField` from `OrderedField.toCommRingCore`
+    and `OrderedField.toPositiveConeCore`, eliminating the 0-caller defect on `smc_formOrderedField`. -/
+def smc_formOrderedField_roundtrip (F : Type u) [OrderedField F] : OrderedField F :=
+  smc_formOrderedField
     (OrderedField.toCommRingCore F)
     OrderedField.inv
     Div.div
@@ -498,12 +498,12 @@ def m177_formOrderedField_roundtrip (F : Type u) [OrderedField F] : OrderedField
     OrderedField.inv_mul_cancel
     (OrderedField.toPositiveConeCore F)
 
-/-- Non-vacuity witness for `m177_formOrderedField`: the formed `OrderedField` satisfies
+/-- Non-vacuity witness for `smc_formOrderedField`: the formed `OrderedField` satisfies
     `0 < 1` and `1 + 1 ≠ 0`. -/
-theorem m177_formOrderedField_roundtrip_nonvacuous (F : Type u) [OrderedField F] :
-    let F' := m177_formOrderedField_roundtrip F
+theorem smc_formOrderedField_roundtrip_nonvacuous (F : Type u) [OrderedField F] :
+    let F' := smc_formOrderedField_roundtrip F
     F'.toLT.lt F'.zero F'.one ∧ F'.toAdd.add F'.one F'.one ≠ F'.zero := by
-  let F' := m177_formOrderedField_roundtrip F
+  let F' := smc_formOrderedField_roundtrip F
   refine ⟨F'.zero_lt_one, ?_⟩
   intro h2
   have h01 : F'.toLT.lt F'.zero F'.one := F'.zero_lt_one
@@ -519,40 +519,40 @@ theorem m177_formOrderedField_roundtrip_nonvacuous (F : Type u) [OrderedField F]
 
 
 /-- Bundled objects and morphisms for the categories `CommRing`, `NonOrdFld`, and `OrdFld`. -/
-structure m177_CommRingObj : Type (u + 1) where
+structure smc_CommRingObj : Type (u + 1) where
   Carrier : Type u
-  core : m177_CommRingCore Carrier
+  core : smc_CommRingCore Carrier
 
-structure m177_RingHom {R : Type u} {S : Type u}
-    (CR : m177_CommRingCore R) (CS : m177_CommRingCore S) : Type u where
+structure smc_RingHom {R : Type u} {S : Type u}
+    (CR : smc_CommRingCore R) (CS : smc_CommRingCore S) : Type u where
   toFun : R → S
   map_zero : toFun CR.zero = CS.zero
   map_one : toFun CR.one = CS.one
   map_add : ∀ a b : R, toFun (CR.add a b) = CS.add (toFun a) (toFun b)
   map_mul : ∀ a b : R, toFun (CR.mul a b) = CS.mul (toFun a) (toFun b)
 
-structure m177_NonOrdFieldObj : Type (u + 1) where
+structure smc_NonOrdFieldObj : Type (u + 1) where
   Carrier : Type u
   inst : NonOrderedField Carrier
 
-instance m177_NonOrdFieldObj.instCarrier (A : m177_NonOrdFieldObj.{u}) :
+instance smc_NonOrdFieldObj.instCarrier (A : smc_NonOrdFieldObj.{u}) :
     NonOrderedField A.Carrier := A.inst
 
-structure m177_FieldHom (K : Type u) [NonOrderedField K] (L : Type v) [NonOrderedField L] : Type (max u v) where
+structure smc_FieldHom (K : Type u) [NonOrderedField K] (L : Type v) [NonOrderedField L] : Type (max u v) where
   toFun : K → L
   map_zero : toFun 0 = 0
   map_one : toFun 1 = 1
   map_add : ∀ a b : K, toFun (a + b) = toFun a + toFun b
   map_mul : ∀ a b : K, toFun (a * b) = toFun a * toFun b
 
-structure m177_OrdFieldObj : Type (u + 1) where
+structure smc_OrdFieldObj : Type (u + 1) where
   Carrier : Type u
   inst : OrderedField Carrier
 
-instance m177_OrdFieldObj.instCarrier (A : m177_OrdFieldObj.{u}) :
+instance smc_OrdFieldObj.instCarrier (A : smc_OrdFieldObj.{u}) :
     OrderedField A.Carrier := A.inst
 
-structure m177_OrdFieldHom (F1 : Type u) [OrderedField F1] (F2 : Type u) [OrderedField F2] : Type u where
+structure smc_OrdFieldHom (F1 : Type u) [OrderedField F1] (F2 : Type u) [OrderedField F2] : Type u where
   toFun : F1 → F2
   map_zero : toFun 0 = 0
   map_one : toFun 1 = 1
@@ -561,16 +561,16 @@ structure m177_OrdFieldHom (F1 : Type u) [OrderedField F1] (F2 : Type u) [Ordere
   map_lt : ∀ {a b : F1}, a < b → toFun a < toFun b
 
 /-- Zero-axiom Setoid-enriched E-Category `CommRing`. -/
-def m177_CommRingECat : m177_ECategory.{u + 1, u} m177_CommRingObj.{u} where
-  Hom := fun A B => m177_RingHom A.core B.core
-  equiv := fun {A B} (f g : m177_RingHom A.core B.core) => ∀ x, f.toFun x = g.toFun x
+def smc_CommRingECat : smc_ECategory.{u + 1, u} smc_CommRingObj.{u} where
+  Hom := fun A B => smc_RingHom A.core B.core
+  equiv := fun {A B} (f g : smc_RingHom A.core B.core) => ∀ x, f.toFun x = g.toFun x
   id := fun A =>
     ({ toFun := fun x => x
        map_zero := rfl
        map_one := rfl
        map_add := fun _ _ => rfl
-       map_mul := fun _ _ => rfl } : m177_RingHom A.core A.core)
-  comp := fun {A B C} (f : m177_RingHom A.core B.core) (g : m177_RingHom B.core C.core) =>
+       map_mul := fun _ _ => rfl } : smc_RingHom A.core A.core)
+  comp := fun {A B C} (f : smc_RingHom A.core B.core) (g : smc_RingHom B.core C.core) =>
     ({ toFun := fun x => g.toFun (f.toFun x)
        map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
        map_one := (congrArg g.toFun f.map_one).trans g.map_one
@@ -578,30 +578,30 @@ def m177_CommRingECat : m177_ECategory.{u + 1, u} m177_CommRingObj.{u} where
          (congrArg g.toFun (f.map_add a b)).trans (g.map_add (f.toFun a) (f.toFun b))
        map_mul := fun a b =>
          (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul (f.toFun a) (f.toFun b)) } :
-      m177_RingHom A.core C.core)
+      smc_RingHom A.core C.core)
   equiv_refl := fun {_ _} _ _ => rfl
   equiv_symm := fun {_ _} {_ _} h x => (h x).symm
   equiv_trans := fun {_ _} {_ _ _} h1 h2 x => (h1 x).trans (h2 x)
   comp_congr := fun {A B C}
-                    {_f1 f2 : m177_RingHom A.core B.core}
-                    {g1 _g2 : m177_RingHom B.core C.core} hf hg x =>
+                    {_f1 f2 : smc_RingHom A.core B.core}
+                    {g1 _g2 : smc_RingHom B.core C.core} hf hg x =>
     (congrArg g1.toFun (hf x)).trans (hg (f2.toFun x))
   id_comp := fun {_ _} _ _ => rfl
   comp_id := fun {_ _} _ _ => rfl
   assoc := fun {_ _ _ _} _ _ _ _ => rfl
 
 /-- Zero-axiom Setoid-enriched E-Category `NonOrdFld`. -/
-def m177_NonOrdFieldECat : m177_ECategory.{u + 1, u} m177_NonOrdFieldObj.{u} where
-  Hom := fun A B => m177_FieldHom A.Carrier B.Carrier
-  equiv := fun {A B} (f g : m177_FieldHom A.Carrier B.Carrier) => ∀ x, f.toFun x = g.toFun x
+def smc_NonOrdFieldECat : smc_ECategory.{u + 1, u} smc_NonOrdFieldObj.{u} where
+  Hom := fun A B => smc_FieldHom A.Carrier B.Carrier
+  equiv := fun {A B} (f g : smc_FieldHom A.Carrier B.Carrier) => ∀ x, f.toFun x = g.toFun x
   id := fun A =>
     ({ toFun := fun x => x
        map_zero := rfl
        map_one := rfl
        map_add := fun _ _ => rfl
-       map_mul := fun _ _ => rfl } : m177_FieldHom A.Carrier A.Carrier)
-  comp := fun {A B C} (f : m177_FieldHom A.Carrier B.Carrier)
-                      (g : m177_FieldHom B.Carrier C.Carrier) =>
+       map_mul := fun _ _ => rfl } : smc_FieldHom A.Carrier A.Carrier)
+  comp := fun {A B C} (f : smc_FieldHom A.Carrier B.Carrier)
+                      (g : smc_FieldHom B.Carrier C.Carrier) =>
     ({ toFun := fun x => g.toFun (f.toFun x)
        map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
        map_one := (congrArg g.toFun f.map_one).trans g.map_one
@@ -609,31 +609,31 @@ def m177_NonOrdFieldECat : m177_ECategory.{u + 1, u} m177_NonOrdFieldObj.{u} whe
          (congrArg g.toFun (f.map_add a b)).trans (g.map_add (f.toFun a) (f.toFun b))
        map_mul := fun a b =>
          (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul (f.toFun a) (f.toFun b)) } :
-      m177_FieldHom A.Carrier C.Carrier)
+      smc_FieldHom A.Carrier C.Carrier)
   equiv_refl := fun {_ _} _ _ => rfl
   equiv_symm := fun {_ _} {_ _} h x => (h x).symm
   equiv_trans := fun {_ _} {_ _ _} h1 h2 x => (h1 x).trans (h2 x)
   comp_congr := fun {A B C}
-                    {_f1 f2 : m177_FieldHom A.Carrier B.Carrier}
-                    {g1 _g2 : m177_FieldHom B.Carrier C.Carrier} hf hg x =>
+                    {_f1 f2 : smc_FieldHom A.Carrier B.Carrier}
+                    {g1 _g2 : smc_FieldHom B.Carrier C.Carrier} hf hg x =>
     (congrArg g1.toFun (hf x)).trans (hg (f2.toFun x))
   id_comp := fun {_ _} _ _ => rfl
   comp_id := fun {_ _} _ _ => rfl
   assoc := fun {_ _ _ _} _ _ _ _ => rfl
 
 /-- Zero-axiom Setoid-enriched E-Category `OrdFld`. -/
-def m177_OrdFieldECat : m177_ECategory.{u + 1, u} m177_OrdFieldObj.{u} where
-  Hom := fun A B => m177_OrdFieldHom A.Carrier B.Carrier
-  equiv := fun {A B} (f g : m177_OrdFieldHom A.Carrier B.Carrier) => ∀ x, f.toFun x = g.toFun x
+def smc_OrdFieldECat : smc_ECategory.{u + 1, u} smc_OrdFieldObj.{u} where
+  Hom := fun A B => smc_OrdFieldHom A.Carrier B.Carrier
+  equiv := fun {A B} (f g : smc_OrdFieldHom A.Carrier B.Carrier) => ∀ x, f.toFun x = g.toFun x
   id := fun A =>
     ({ toFun := fun x => x
        map_zero := rfl
        map_one := rfl
        map_add := fun _ _ => rfl
        map_mul := fun _ _ => rfl
-       map_lt := fun h => h } : m177_OrdFieldHom A.Carrier A.Carrier)
-  comp := fun {A B C} (f : m177_OrdFieldHom A.Carrier B.Carrier)
-                      (g : m177_OrdFieldHom B.Carrier C.Carrier) =>
+       map_lt := fun h => h } : smc_OrdFieldHom A.Carrier A.Carrier)
+  comp := fun {A B C} (f : smc_OrdFieldHom A.Carrier B.Carrier)
+                      (g : smc_OrdFieldHom B.Carrier C.Carrier) =>
     ({ toFun := fun x => g.toFun (f.toFun x)
        map_zero := (congrArg g.toFun f.map_zero).trans g.map_zero
        map_one := (congrArg g.toFun f.map_one).trans g.map_one
@@ -642,75 +642,75 @@ def m177_OrdFieldECat : m177_ECategory.{u + 1, u} m177_OrdFieldObj.{u} where
        map_mul := fun a b =>
          (congrArg g.toFun (f.map_mul a b)).trans (g.map_mul (f.toFun a) (f.toFun b))
        map_lt := fun h => g.map_lt (f.map_lt h) } :
-      m177_OrdFieldHom A.Carrier C.Carrier)
+      smc_OrdFieldHom A.Carrier C.Carrier)
   equiv_refl := fun {_ _} _ _ => rfl
   equiv_symm := fun {_ _} {_ _} h x => (h x).symm
   equiv_trans := fun {_ _} {_ _ _} h1 h2 x => (h1 x).trans (h2 x)
   comp_congr := fun {A B C}
-                    {_f1 f2 : m177_OrdFieldHom A.Carrier B.Carrier}
-                    {g1 _g2 : m177_OrdFieldHom B.Carrier C.Carrier} hf hg x =>
+                    {_f1 f2 : smc_OrdFieldHom A.Carrier B.Carrier}
+                    {g1 _g2 : smc_OrdFieldHom B.Carrier C.Carrier} hf hg x =>
     (congrArg g1.toFun (hf x)).trans (hg (f2.toFun x))
   id_comp := fun {_ _} _ _ => rfl
   comp_id := fun {_ _} _ _ => rfl
   assoc := fun {_ _ _ _} _ _ _ _ => rfl
 
 /-- Faithful forgetful E-Functor `U₁ : OrdFld ⥤ NonOrdFld`. -/
-def m177_forgetOrdToNonOrdFunctor :
-    m177_EFunctor m177_OrdFieldECat.{u} m177_NonOrdFieldECat.{u} where
+def smc_forgetOrdToNonOrdFunctor :
+    smc_EFunctor smc_OrdFieldECat.{u} smc_NonOrdFieldECat.{u} where
   obj := fun A => ⟨A.Carrier, @OrderedField.toNonOrderedField A.Carrier A.inst⟩
-  map := fun {A B} (f : m177_OrdFieldHom A.Carrier B.Carrier) =>
+  map := fun {A B} (f : smc_OrdFieldHom A.Carrier B.Carrier) =>
     ({ toFun := f.toFun
        map_zero := f.map_zero
        map_one := f.map_one
        map_add := f.map_add
-       map_mul := f.map_mul } : m177_FieldHom A.Carrier B.Carrier)
+       map_mul := f.map_mul } : smc_FieldHom A.Carrier B.Carrier)
   map_congr := fun {_ _} {_ _} h => h
   map_id := fun _ _ => rfl
   map_comp := fun {_ _ _} _ _ _ => rfl
 
 /-- Faithful forgetful E-Functor `U₂ : NonOrdFld ⥤ CommRing`. -/
-def m177_forgetNonOrdToCommRingFunctor :
-    m177_EFunctor m177_NonOrdFieldECat.{u} m177_CommRingECat.{u} where
-  obj := fun A => ⟨A.Carrier, @m177_nonOrderedToCommRingCore A.Carrier A.inst⟩
-  map := fun {A B} (f : m177_FieldHom A.Carrier B.Carrier) =>
+def smc_forgetNonOrdToCommRingFunctor :
+    smc_EFunctor smc_NonOrdFieldECat.{u} smc_CommRingECat.{u} where
+  obj := fun A => ⟨A.Carrier, @smc_nonOrderedToCommRingCore A.Carrier A.inst⟩
+  map := fun {A B} (f : smc_FieldHom A.Carrier B.Carrier) =>
     ({ toFun := f.toFun
        map_zero := f.map_zero
        map_one := f.map_one
        map_add := f.map_add
        map_mul := f.map_mul } :
-      m177_RingHom (@m177_nonOrderedToCommRingCore A.Carrier A.inst)
-                   (@m177_nonOrderedToCommRingCore B.Carrier B.inst))
+      smc_RingHom (@smc_nonOrderedToCommRingCore A.Carrier A.inst)
+                   (@smc_nonOrderedToCommRingCore B.Carrier B.inst))
   map_congr := fun {_ _} {_ _} h => h
   map_id := fun _ _ => rfl
   map_comp := fun {_ _ _} _ _ _ => rfl
 
-/-- **Theorem 177.4 (`m177_forgetful_tower_faithful_and_composable`)**:
+/-- **Theorem 177.4 (`smc_forgetful_tower_faithful_and_composable`)**:
     The forgetful hierarchy `OrdFld ⥤ NonOrdFld ⥤ CommRing` is strictly faithful at every stage,
     and their categorical composite `U₂ ∘ U₁ : OrdFld ⥤ CommRing` maps every ordered field directly
-    to its underlying root `m177_CommRingCore`. -/
-theorem m177_forgetful_tower_faithful_and_composable :
-    (∀ {A B : m177_OrdFieldObj.{u}} (f g : m177_OrdFieldECat.Hom A B),
-      m177_NonOrdFieldECat.equiv (m177_forgetOrdToNonOrdFunctor.map f)
-                                 (m177_forgetOrdToNonOrdFunctor.map g) ↔
-      m177_OrdFieldECat.equiv f g) ∧
-    (∀ {A B : m177_NonOrdFieldObj.{u}} (f g : m177_NonOrdFieldECat.Hom A B),
-      m177_CommRingECat.equiv (m177_forgetNonOrdToCommRingFunctor.map f)
-                              (m177_forgetNonOrdToCommRingFunctor.map g) ↔
-      m177_NonOrdFieldECat.equiv f g) ∧
-    (∀ {A B : m177_OrdFieldObj.{u}} (f : m177_OrdFieldHom A.Carrier B.Carrier) (x : A.Carrier),
-      m177_RingHom.toFun
-        ((m177_compEFunctor m177_forgetOrdToNonOrdFunctor
-                            m177_forgetNonOrdToCommRingFunctor).map f) x = f.toFun x) :=
+    to its underlying root `smc_CommRingCore`. -/
+theorem smc_forgetful_tower_faithful_and_composable :
+    (∀ {A B : smc_OrdFieldObj.{u}} (f g : smc_OrdFieldECat.Hom A B),
+      smc_NonOrdFieldECat.equiv (smc_forgetOrdToNonOrdFunctor.map f)
+                                 (smc_forgetOrdToNonOrdFunctor.map g) ↔
+      smc_OrdFieldECat.equiv f g) ∧
+    (∀ {A B : smc_NonOrdFieldObj.{u}} (f g : smc_NonOrdFieldECat.Hom A B),
+      smc_CommRingECat.equiv (smc_forgetNonOrdToCommRingFunctor.map f)
+                              (smc_forgetNonOrdToCommRingFunctor.map g) ↔
+      smc_NonOrdFieldECat.equiv f g) ∧
+    (∀ {A B : smc_OrdFieldObj.{u}} (f : smc_OrdFieldHom A.Carrier B.Carrier) (x : A.Carrier),
+      smc_RingHom.toFun
+        ((smc_compEFunctor smc_forgetOrdToNonOrdFunctor
+                            smc_forgetNonOrdToCommRingFunctor).map f) x = f.toFun x) :=
   ⟨fun _ _ => ⟨fun h => h, fun h => h⟩,
    fun _ _ => ⟨fun h => h, fun h => h⟩,
    fun _ _ => rfl⟩
 
-/-- **Theorem 177.5 (`m177_fieldHom_preserves_neg_sub_nonzero_and_inv`)**:
-    Every `m177_FieldHom K L` preserves additive inverses, subtraction, non-vanishing (`a ≠ 0 → f a ≠ 0`),
+/-- **Theorem 177.5 (`smc_fieldHom_preserves_neg_sub_nonzero_and_inv`)**:
+    Every `smc_FieldHom K L` preserves additive inverses, subtraction, non-vanishing (`a ≠ 0 → f a ≠ 0`),
     and multiplicative inverses (`a ≠ 0 → f (inv a) = inv (f a)`). -/
-theorem m177_fieldHom_preserves_neg_sub_nonzero_and_inv
+theorem smc_fieldHom_preserves_neg_sub_nonzero_and_inv
     {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
-    (f : m177_FieldHom K L) :
+    (f : smc_FieldHom K L) :
     (∀ a : K, f.toFun (-a) = -(f.toFun a)) ∧
     (∀ a b : K, f.toFun (a - b) = f.toFun a - f.toFun b) ∧
     (∀ {a : K}, a ≠ 0 → f.toFun a ≠ 0) ∧
@@ -749,14 +749,14 @@ theorem m177_fieldHom_preserves_neg_sub_nonzero_and_inv
       _ = 1 := f.map_one
   exact ⟨h_neg, h_sub, h_nz, h_inv⟩
 
-/-- **Theorem 177.6 (`m177_fieldHom_from_ordered_field_injective`)**:
-    Constructive injectivity (`0 Classical.choice`): any `m177_FieldHom F K` from an `[OrderedField F]`
+/-- **Theorem 177.6 (`smc_fieldHom_from_ordered_field_injective`)**:
+    Constructive injectivity (`0 Classical.choice`): any `smc_FieldHom F K` from an `[OrderedField F]`
     into any `[NonOrderedField K]` satisfies `f a = f b → a = b`. -/
-theorem m177_fieldHom_from_ordered_field_injective
+theorem smc_fieldHom_from_ordered_field_injective
     {F : Type u} [OrderedField F] {K : Type v} [NonOrderedField K]
-    (f : m177_FieldHom F K) {a b : F} (h : f.toFun a = f.toFun b) :
+    (f : smc_FieldHom F K) {a b : F} (h : f.toFun a = f.toFun b) :
     a = b := by
-  have hbase := m177_fieldHom_preserves_neg_sub_nonzero_and_inv f
+  have hbase := smc_fieldHom_preserves_neg_sub_nonzero_and_inv f
   have hdiff0 : f.toFun (a - b) = 0 := by
     rw [hbase.2.1 a b, h, NonOrderedField.sub_self]
   cases OrderedField.lt_trichotomy a b with
@@ -781,20 +781,20 @@ theorem m177_fieldHom_from_ordered_field_injective
 
 /-- Action of `ComplexExt` on `OrdFld` morphisms: lifts `φ : F1 →+*o F2` componentwise
     to a field homomorphism `ComplexExt F1 →+* ComplexExt F2`. -/
-def m177_complexExtMap {F1 : Type u} [OrderedField F1] {F2 : Type u} [OrderedField F2]
-    (φ : m177_OrdFieldHom F1 F2) : m177_FieldHom (ComplexExt F1) (ComplexExt F2) where
+def smc_complexExtMap {F1 : Type u} [OrderedField F1] {F2 : Type u} [OrderedField F2]
+    (φ : smc_OrdFieldHom F1 F2) : smc_FieldHom (ComplexExt F1) (ComplexExt F2) where
   toFun := fun z => ⟨φ.toFun z.re, φ.toFun z.im⟩
   map_zero := ComplexExt.ext φ.map_zero φ.map_zero
   map_one := ComplexExt.ext φ.map_one φ.map_zero
   map_add := fun z w => ComplexExt.ext (φ.map_add z.re w.re) (φ.map_add z.im w.im)
   map_mul := fun z w => by
     have hsub : ∀ a b : F1, φ.toFun (a - b) = φ.toFun a - φ.toFun b :=
-      (m177_fieldHom_preserves_neg_sub_nonzero_and_inv
+      (smc_fieldHom_preserves_neg_sub_nonzero_and_inv
         ({ toFun := φ.toFun
            map_zero := φ.map_zero
            map_one := φ.map_one
            map_add := φ.map_add
-           map_mul := φ.map_mul } : m177_FieldHom F1 F2)).2.1
+           map_mul := φ.map_mul } : smc_FieldHom F1 F2)).2.1
     apply ComplexExt.ext
     · show φ.toFun (z.re * w.re - z.im * w.im) =
            φ.toFun z.re * φ.toFun w.re - φ.toFun z.im * φ.toFun w.im
@@ -804,60 +804,60 @@ def m177_complexExtMap {F1 : Type u} [OrderedField F1] {F2 : Type u} [OrderedFie
       rw [φ.map_add, φ.map_mul, φ.map_mul]
 
 /-- The quadratic complex-extension E-Functor `ComplexExt : OrdFld ⥤ NonOrdFld`. -/
-def m177_ComplexExtFunctor :
-    m177_EFunctor m177_OrdFieldECat.{u} m177_NonOrdFieldECat.{u} where
+def smc_ComplexExtFunctor :
+    smc_EFunctor smc_OrdFieldECat.{u} smc_NonOrdFieldECat.{u} where
   obj := fun A => ⟨ComplexExt A.Carrier, ComplexExt.instNonOrderedField⟩
-  map := fun {A B} (φ : m177_OrdFieldHom A.Carrier B.Carrier) => m177_complexExtMap φ
+  map := fun {A B} (φ : smc_OrdFieldHom A.Carrier B.Carrier) => smc_complexExtMap φ
   map_congr := fun {_ _} {_ _} h z => ComplexExt.ext (h z.re) (h z.im)
   map_id := fun _ _ => ComplexExt.ext rfl rfl
   map_comp := fun {_ _ _} _ _ _ => ComplexExt.ext rfl rfl
 
 /-- Galois conjugation `conj` as an involutive E-Natural Transformation `ComplexExt ⟹ ComplexExt`. -/
-def m177_conjNatTrans :
-    m177_ENatTrans m177_ComplexExtFunctor.{u} m177_ComplexExtFunctor.{u} where
+def smc_conjNatTrans :
+    smc_ENatTrans smc_ComplexExtFunctor.{u} smc_ComplexExtFunctor.{u} where
   app := fun A =>
     ({ toFun := ComplexExt.conj
        map_zero := ComplexExt.conj_zero
        map_one := ComplexExt.conj_one
        map_add := ComplexExt.conj_add
        map_mul := ComplexExt.conj_mul } :
-      m177_FieldHom (ComplexExt A.Carrier) (ComplexExt A.Carrier))
-  naturality := fun {A B} (φ : m177_OrdFieldHom A.Carrier B.Carrier) (z : ComplexExt A.Carrier) =>
+      smc_FieldHom (ComplexExt A.Carrier) (ComplexExt A.Carrier))
+  naturality := fun {A B} (φ : smc_OrdFieldHom A.Carrier B.Carrier) (z : ComplexExt A.Carrier) =>
     let hneg : ∀ a : A.Carrier, φ.toFun (-a) = -(φ.toFun a) :=
-      (m177_fieldHom_preserves_neg_sub_nonzero_and_inv
+      (smc_fieldHom_preserves_neg_sub_nonzero_and_inv
         ({ toFun := φ.toFun
            map_zero := φ.map_zero
            map_one := φ.map_one
            map_add := φ.map_add
-           map_mul := φ.map_mul } : m177_FieldHom A.Carrier B.Carrier)).1
+           map_mul := φ.map_mul } : smc_FieldHom A.Carrier B.Carrier)).1
     ComplexExt.ext rfl (hneg z.im).symm
 
 /-- Galois conjugation `conj` packaged as a self-inverse E-Natural Isomorphism `ComplexExt ≅ ComplexExt`. -/
-def m177_conjNatIso :
-    m177_ENatIso m177_ComplexExtFunctor.{u} m177_ComplexExtFunctor.{u} where
-  forward := m177_conjNatTrans
-  backward := m177_conjNatTrans
+def smc_conjNatIso :
+    smc_ENatIso smc_ComplexExtFunctor.{u} smc_ComplexExtFunctor.{u} where
+  forward := smc_conjNatTrans
+  backward := smc_conjNatTrans
   forward_backward := fun _ z => ComplexExt.conj_conj z
   backward_forward := fun _ z => ComplexExt.conj_conj z
 
 /-- Canonical base-field embedding `ofReal : U₁ ⟹ ComplexExt`. -/
-def m177_ofRealNatTrans :
-    m177_ENatTrans m177_forgetOrdToNonOrdFunctor.{u} m177_ComplexExtFunctor.{u} where
+def smc_ofRealNatTrans :
+    smc_ENatTrans smc_forgetOrdToNonOrdFunctor.{u} smc_ComplexExtFunctor.{u} where
   app := fun A =>
     ({ toFun := ComplexExt.ofReal
        map_zero := rfl
        map_one := rfl
        map_add := ComplexExt.ofReal_add
        map_mul := ComplexExt.ofReal_mul } :
-      m177_FieldHom A.Carrier (ComplexExt A.Carrier))
-  naturality := fun {A B} (φ : m177_OrdFieldHom A.Carrier B.Carrier) _ =>
+      smc_FieldHom A.Carrier (ComplexExt A.Carrier))
+  naturality := fun {A B} (φ : smc_OrdFieldHom A.Carrier B.Carrier) _ =>
     ComplexExt.ext rfl φ.map_zero.symm
 
 /-- Universal mediating field homomorphism `(ComplexExt F →+* K)` induced by any field
     homomorphism `φ : F →+* K` into a `[NonOrderedField K]` equipped with an imaginary root `j * j = -1`. -/
-def m177_complexUniversalLift {F : Type u} [OrderedField F] {K : Type u} [NonOrderedField K]
-    (φ : m177_FieldHom F K) (j : K) (hj : j * j = -(1 : K)) :
-    m177_FieldHom (ComplexExt F) K where
+def smc_complexUniversalLift {F : Type u} [OrderedField F] {K : Type u} [NonOrderedField K]
+    (φ : smc_FieldHom F K) (j : K) (hj : j * j = -(1 : K)) :
+    smc_FieldHom (ComplexExt F) K where
   toFun := fun z => φ.toFun z.re + φ.toFun z.im * j
   map_zero := by
     show φ.toFun 0 + φ.toFun 0 * j = 0
@@ -871,7 +871,7 @@ def m177_complexUniversalLift {F : Type u} [OrderedField F] {K : Type u} [NonOrd
     rw [φ.map_add, φ.map_add, NonOrderedField.right_distrib]
     exact NonOrderedField.add_add_add_comm _ _ _ _
   map_mul := fun z w => by
-    have hsub := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv φ).2.1
+    have hsub := (smc_fieldHom_preserves_neg_sub_nonzero_and_inv φ).2.1
     show φ.toFun (z.re * w.re - z.im * w.im) + φ.toFun (z.re * w.im + z.im * w.re) * j =
          (φ.toFun z.re + φ.toFun z.im * j) * (φ.toFun w.re + φ.toFun w.im * j)
     let a := φ.toFun z.re
@@ -903,20 +903,20 @@ def m177_complexUniversalLift {F : Type u} [OrderedField F] {K : Type u} [NonOrd
       _ = (a * c - b * d) + (a * d + b * c) * j := by
         rw [← NonOrderedField.sub_eq_add_neg, ← NonOrderedField.right_distrib]
 
-/-- **Theorem 177.7 (`m177_complexExt_universal_property`)**:
+/-- **Theorem 177.7 (`smc_complexExt_universal_property`)**:
     **Universal Property of `ComplexExt F` as Initial `(F, j² + 1 = 0)`-Algebra**:
     For EVERY `[OrderedField F]`, `[NonOrderedField K]`, base field homomorphism `φ : F →+* K`,
     and root `j : K` satisfying `j * j = -1`:
-    1. `ψ := m177_complexUniversalLift φ j hj` satisfies `ψ (ofReal x) = φ x` and `ψ I = j`;
+    1. `ψ := smc_complexUniversalLift φ j hj` satisfies `ψ (ofReal x) = φ x` and `ψ I = j`;
     2. **Uniqueness**: ANY field homomorphism `ψ' : ComplexExt F →+* K` satisfying
        `∀ x, ψ' (ofReal x) = φ x` and `ψ' I = j` agrees pointwise (`∀ z, ψ' z = ψ z`) with `ψ`! -/
-theorem m177_complexExt_universal_property
+theorem smc_complexExt_universal_property
     {F : Type u} [OrderedField F] {K : Type u} [NonOrderedField K]
-    (φ : m177_FieldHom F K) (j : K) (hj : j * j = -(1 : K)) :
-    let ψ := m177_complexUniversalLift φ j hj
+    (φ : smc_FieldHom F K) (j : K) (hj : j * j = -(1 : K)) :
+    let ψ := smc_complexUniversalLift φ j hj
     (∀ x : F, ψ.toFun (ComplexExt.ofReal x) = φ.toFun x) ∧
     ψ.toFun ComplexExt.I = j ∧
-    (∀ ψ' : m177_FieldHom (ComplexExt F) K,
+    (∀ ψ' : smc_FieldHom (ComplexExt F) K,
       (∀ x : F, ψ'.toFun (ComplexExt.ofReal x) = φ.toFun x) →
       ψ'.toFun ComplexExt.I = j →
       ∀ z : ComplexExt F, ψ'.toFun z = ψ.toFun z) := by
@@ -941,27 +941,27 @@ theorem m177_complexExt_universal_property
     _ = ψ.toFun z := rfl
 
 /-- Canonical prime-characteristic map `GF5 → K` into any characteristic-5 `[NonOrderedField K]`. -/
-def m177_gf5PrimeMap {K : Type u} [NonOrderedField K] : GF5 → K
+def smc_gf5PrimeMap {K : Type u} [NonOrderedField K] : GF5 → K
   | .z0 => 0
   | .z1 => 1
   | .z2 => 1 + 1
   | .z3 => (1 + 1) + 1
   | .z4 => ((1 + 1) + 1) + 1
 
-/-- **Theorem 177.8 (`m177_gf5_model_theoretic_categoricity`)**:
+/-- **Theorem 177.8 (`smc_gf5_model_theoretic_categoricity`)**:
     **Model-Theoretic Categoricity of `GF5` (`𝔽₅`)**:
     For ANY `[NonOrderedField K]` of characteristic 5 (`((((1 : K) + 1) + 1) + 1) + 1 = 0`),
-    `m177_gf5PrimeMap` is an injective unital field homomorphism `GF5 →+* K` and is the UNIQUE
-    field homomorphism `GF5 →+* K` (`∀ ψ, ∀ x, ψ x = m177_gf5PrimeMap x`); hence any 5-element
+    `smc_gf5PrimeMap` is an injective unital field homomorphism `GF5 →+* K` and is the UNIQUE
+    field homomorphism `GF5 →+* K` (`∀ ψ, ∀ x, ψ x = smc_gf5PrimeMap x`); hence any 5-element
     `NonOrderedField` exhausted by `{0, 1, 2, 3, 4}` is canonically isomorphic to `GF5`! -/
-theorem m177_gf5_model_theoretic_categoricity
+theorem smc_gf5_model_theoretic_categoricity
     {K : Type u} [NonOrderedField K]
     (h_char5 : ((((1 : K) + 1) + 1) + 1) + 1 = 0) :
-    let ι : GF5 → K := m177_gf5PrimeMap
+    let ι : GF5 → K := smc_gf5PrimeMap
     (∀ a b : GF5, ι (a + b) = ι a + ι b) ∧
     (∀ a b : GF5, ι (a * b) = ι a * ι b) ∧
     (∀ {a b : GF5}, ι a = ι b → a = b) ∧
-    (∀ ψ : m177_FieldHom GF5 K, ∀ x : GF5, ψ.toFun x = ι x) := by
+    (∀ ψ : smc_FieldHom GF5 K, ∀ x : GF5, ψ.toFun x = ι x) := by
   intro ι
   have h5_zero : ((((1 : K) + 1) + 1) + 1) + 1 = 0 := h_char5
   have h6_eq_1 : (((((1 : K) + 1) + 1) + 1) + 1) + 1 = 1 := by
@@ -1001,7 +1001,7 @@ theorem m177_gf5_model_theoretic_categoricity
     | .z2, .z4 => ((h_step4 (1 + 1)).trans h6_eq_1).symm
     | .z3, .z4 => ((h_step4 ((1 + 1) + 1)).trans h7_eq_2).symm
     | .z4, .z4 => ((h_step4 (((1 + 1) + 1) + 1)).trans h8_eq_3).symm
-  let h_hom : m177_FieldHom GF5 K :=
+  let h_hom : smc_FieldHom GF5 K :=
     { toFun := ι
       map_zero := rfl
       map_one := rfl
@@ -1027,9 +1027,9 @@ theorem m177_gf5_model_theoretic_categoricity
           rw [NonOrderedField.right_distrib, NonOrderedField.right_distrib,
               NonOrderedField.right_distrib, _root_.AxiomaticCircuits.one_mul] }
   have h_nz : ∀ {x : GF5}, x ≠ 0 → ι x ≠ 0 :=
-    (m177_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.2.1
+    (smc_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.2.1
   have h_sub : ∀ a b : GF5, ι (a - b) = ι a - ι b :=
-    (m177_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.1
+    (smc_fieldHom_preserves_neg_sub_nonzero_and_inv h_hom).2.1
   have h_inj : ∀ {a b : GF5}, ι a = ι b → a = b := by
     intro a b hab
     have hd0 : ι (a - b) = 0 := by
@@ -1038,7 +1038,7 @@ theorem m177_gf5_model_theoretic_categoricity
     all_goals
       try rfl
       try (exact False.elim (h_nz (fun hc => GF5.noConfusion hc) hd0))
-  have h_uniq : ∀ ψ : m177_FieldHom GF5 K, ∀ x : GF5, ψ.toFun x = ι x := by
+  have h_uniq : ∀ ψ : smc_FieldHom GF5 K, ∀ x : GF5, ψ.toFun x = ι x := by
     intro ψ x
     cases x with
     | z0 => exact ψ.map_zero
@@ -1058,41 +1058,41 @@ theorem m177_gf5_model_theoretic_categoricity
 /-! ### Part 4: Category of Directed Circuit Graphs & Functorial Cochain / Divergence Adjointness over `NonOrderedField K` -/
 
 /-- Bundled finite directed circuit graph object `(V, E, G)`. -/
-structure m177_CircuitGraphObj : Type where
+structure smc_CircuitGraphObj : Type where
   V : Nat
   E : Nat
   graph : CircuitGraph V E
 
 /-- Morphism of directed circuit graphs `f : G₁ → G₂` preserving source and destination incidence. -/
-structure m177_CircuitGraphHom (G1 G2 : m177_CircuitGraphObj) : Type where
+structure smc_CircuitGraphHom (G1 G2 : smc_CircuitGraphObj) : Type where
   mapV : Fin G1.V → Fin G2.V
   mapE : Fin G1.E → Fin G2.E
   comm_src : ∀ e : Fin G1.E, G2.graph.src (mapE e) = mapV (G1.graph.src e)
   comm_dst : ∀ e : Fin G1.E, G2.graph.dst (mapE e) = mapV (G1.graph.dst e)
 
 /-- Zero-axiom Setoid-enriched E-Category `CircGraph` of finite directed circuit graphs. -/
-def m177_CircuitGraphECat : m177_ECategory.{0, 0} m177_CircuitGraphObj where
-  Hom := m177_CircuitGraphHom
-  equiv := fun {G1 G2} (f g : m177_CircuitGraphHom G1 G2) =>
+def smc_CircuitGraphECat : smc_ECategory.{0, 0} smc_CircuitGraphObj where
+  Hom := smc_CircuitGraphHom
+  equiv := fun {G1 G2} (f g : smc_CircuitGraphHom G1 G2) =>
     (∀ v, f.mapV v = g.mapV v) ∧ (∀ e, f.mapE e = g.mapE e)
   id := fun G =>
     ({ mapV := fun v => v
        mapE := fun e => e
        comm_src := fun _ => rfl
-       comm_dst := fun _ => rfl } : m177_CircuitGraphHom G G)
-  comp := fun {G1 G2 G3} (f : m177_CircuitGraphHom G1 G2) (g : m177_CircuitGraphHom G2 G3) =>
+       comm_dst := fun _ => rfl } : smc_CircuitGraphHom G G)
+  comp := fun {G1 G2 G3} (f : smc_CircuitGraphHom G1 G2) (g : smc_CircuitGraphHom G2 G3) =>
     ({ mapV := fun v => g.mapV (f.mapV v)
        mapE := fun e => g.mapE (f.mapE e)
        comm_src := fun e => (g.comm_src (f.mapE e)).trans (congrArg g.mapV (f.comm_src e))
        comm_dst := fun e => (g.comm_dst (f.mapE e)).trans (congrArg g.mapV (f.comm_dst e)) } :
-      m177_CircuitGraphHom G1 G3)
+      smc_CircuitGraphHom G1 G3)
   equiv_refl := fun {_ _} _ => ⟨fun _ => rfl, fun _ => rfl⟩
   equiv_symm := fun {_ _} {_ _} h => ⟨fun v => (h.1 v).symm, fun e => (h.2 e).symm⟩
   equiv_trans := fun {_ _} {_ _ _} h1 h2 =>
     ⟨fun v => (h1.1 v).trans (h2.1 v), fun e => (h1.2 e).trans (h2.2 e)⟩
   comp_congr := fun {G1 G2 G3}
-                    {_f1 f2 : m177_CircuitGraphHom G1 G2}
-                    {g1 _g2 : m177_CircuitGraphHom G2 G3} hf hg =>
+                    {_f1 f2 : smc_CircuitGraphHom G1 G2}
+                    {g1 _g2 : smc_CircuitGraphHom G2 G3} hf hg =>
     ⟨fun v => (congrArg g1.mapV (hf.1 v)).trans (hg.1 (f2.mapV v)),
      fun e => (congrArg g1.mapE (hf.2 e)).trans (hg.2 (f2.mapE e))⟩
   id_comp := fun {_ _} _ => ⟨fun _ => rfl, fun _ => rfl⟩
@@ -1101,25 +1101,25 @@ def m177_CircuitGraphECat : m177_ECategory.{0, 0} m177_CircuitGraphObj where
 
 /-- Contravariant 0-cochain potential pullback `f⁰*(phi₂) = phi₂ ∘ f.mapV` and
     1-cochain branch-voltage pullback `f¹*(v₂) = v₂ ∘ f.mapE` over any `[NonOrderedField K]`. -/
-def m177_pullbackPot {K : Type u} {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) : Fin G1.V → K :=
+def smc_pullbackPot {K : Type u} {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) : Fin G1.V → K :=
   fun v => phi2 (f.mapV v)
 
-def m177_pullbackEdge {K : Type u} {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) (x2 : Fin G2.E → K) : Fin G1.E → K :=
+def smc_pullbackEdge {K : Type u} {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) (x2 : Fin G2.E → K) : Fin G1.E → K :=
   fun e => x2 (f.mapE e)
 
 /-- Covariant 1-chain branch-current pushforward `(f₁_* i₁)(e₂) = ∑_{f(e₁) = e₂} i₁(e₁)` and
     0-chain nodal-charge pushforward `(f₀_* q₁)(v₂) = ∑_{f(v₁) = v₂} q₁(v₁)` over `[NonOrderedField K]`. -/
-def m177_pushforwardCurrent {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) (i1 : Fin G1.E → K) : Fin G2.E → K :=
+def smc_pushforwardCurrent {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) (i1 : Fin G1.E → K) : Fin G2.E → K :=
   fun e2 => finSum G1.E (fun e1 => if f.mapE e1 = e2 then i1 e1 else 0)
 
-def m177_pushforwardNode {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) (q1 : Fin G1.V → K) : Fin G2.V → K :=
+def smc_pushforwardNode {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) (q1 : Fin G1.V → K) : Fin G2.V → K :=
   fun v2 => finSum G1.V (fun v1 => if f.mapV v1 = v2 then q1 v1 else 0)
 
-/-- **Theorem 177.9 (`m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl`)**:
+/-- **Theorem 177.9 (`smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl`)**:
     **Functorial Cochain Naturality & Pushforward–Pullback KCL / Tellegen Adjointness over `NonOrderedField K`**:
     For ANY graph morphism `f : G₁ → G₂` and ANY `[NonOrderedField K]`:
     1. **Coboundary Naturality**: `d_{G₁}(f⁰* phi₂) = f¹*(d_{G₂} phi₂)` (KVL potential differences commute with graph morphisms),
@@ -1128,40 +1128,40 @@ def m177_pushforwardNode {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitG
     4. **Functorial KCL Preservation**: if `i₁` obeys KCL on `G₁` (`∀ v₁, div_{G₁} i₁ v₁ = 0`), then for EVERY
        potential field `phi₂` on `G₂`, the pushed-forward current `f₁_* i₁` is Tellegen-orthogonal to `d_{G₂} phi₂`
        (`⟨d_{G₂} phi₂, f₁_* i₁⟩_{E₂} = 0`)! -/
-theorem m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
-    {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) :
+theorem smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl
+    {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) :
     (∀ (phi2 : Fin G2.V → K) (e1 : Fin G1.E),
-      m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1 =
-      m177_pullbackEdge f (m175_nof_coboundary G2.graph phi2) e1) ∧
+      nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1 =
+      smc_pullbackEdge f (nofFld_nof_coboundary G2.graph phi2) e1) ∧
     (∀ (v2 : Fin G2.E → K) (i1 : Fin G1.E → K),
-      m175_nof_dot (m177_pullbackEdge f v2) i1 =
-      m175_nof_dot v2 (m177_pushforwardCurrent f i1)) ∧
+      nofFld_nof_dot (smc_pullbackEdge f v2) i1 =
+      nofFld_nof_dot v2 (smc_pushforwardCurrent f i1)) ∧
     (∀ (phi2 : Fin G2.V → K) (q1 : Fin G1.V → K),
-      m175_nof_dot (m177_pullbackPot f phi2) q1 =
-      m175_nof_dot phi2 (m177_pushforwardNode f q1)) ∧
+      nofFld_nof_dot (smc_pullbackPot f phi2) q1 =
+      nofFld_nof_dot phi2 (smc_pushforwardNode f q1)) ∧
     (∀ (phi2 : Fin G2.V → K) (i1 : Fin G1.E → K),
-      (∀ v1 : Fin G1.V, m175_nof_divergence G1.graph i1 v1 = 0) →
-      m175_nof_dot (m175_nof_coboundary G2.graph phi2) (m177_pushforwardCurrent f i1) = 0) := by
+      (∀ v1 : Fin G1.V, nofFld_nof_divergence G1.graph i1 v1 = 0) →
+      nofFld_nof_dot (nofFld_nof_coboundary G2.graph phi2) (smc_pushforwardCurrent f i1) = 0) := by
   have h_nat : ∀ (phi2 : Fin G2.V → K) (e1 : Fin G1.E),
-      m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1 =
-      m177_pullbackEdge f (m175_nof_coboundary G2.graph phi2) e1 := by
+      nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1 =
+      smc_pullbackEdge f (nofFld_nof_coboundary G2.graph phi2) e1 := by
     intro phi2 e1
     show phi2 (f.mapV (G1.graph.src e1)) - phi2 (f.mapV (G1.graph.dst e1)) =
          phi2 (G2.graph.src (f.mapE e1)) - phi2 (G2.graph.dst (f.mapE e1))
     rw [f.comm_src e1, f.comm_dst e1]
   have h_adjE : ∀ (v2 : Fin G2.E → K) (i1 : Fin G1.E → K),
-      m175_nof_dot (m177_pullbackEdge f v2) i1 =
-      m175_nof_dot v2 (m177_pushforwardCurrent f i1) := by
+      nofFld_nof_dot (smc_pullbackEdge f v2) i1 =
+      nofFld_nof_dot v2 (smc_pushforwardCurrent f i1) := by
     intro v2 i1
     apply Eq.symm
-    calc m175_nof_dot v2 (m177_pushforwardCurrent f i1)
+    calc nofFld_nof_dot v2 (smc_pushforwardCurrent f i1)
       _ = finSum G2.E (fun e2 =>
             finSum G1.E (fun e1 =>
               if f.mapE e1 = e2 then v2 e2 * i1 e1 else 0)) := by
         apply _root_.AxiomaticCircuits.finSum_congr
         intro e2
-        calc v2 e2 * m177_pushforwardCurrent f i1 e2
+        calc v2 e2 * smc_pushforwardCurrent f i1 e2
           _ = finSum G1.E (fun e1 =>
                 v2 e2 * (if f.mapE e1 = e2 then i1 e1 else 0)) :=
             _root_.AxiomaticCircuits.mul_finSum G1.E (v2 e2) _
@@ -1172,21 +1172,21 @@ theorem m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
             finSum G2.E (fun e2 =>
               if f.mapE e1 = e2 then v2 e2 * i1 e1 else 0)) :=
         _root_.AxiomaticCircuits.finSum_comm G2.E G1.E _
-      _ = m175_nof_dot (m177_pullbackEdge f v2) i1 :=
+      _ = nofFld_nof_dot (smc_pullbackEdge f v2) i1 :=
         _root_.AxiomaticCircuits.finSum_congr (fun e1 =>
           _root_.AxiomaticCircuits.finSum_ite_eq G2.E (f.mapE e1) (fun e2 => v2 e2 * i1 e1))
   have h_adjV : ∀ (phi2 : Fin G2.V → K) (q1 : Fin G1.V → K),
-      m175_nof_dot (m177_pullbackPot f phi2) q1 =
-      m175_nof_dot phi2 (m177_pushforwardNode f q1) := by
+      nofFld_nof_dot (smc_pullbackPot f phi2) q1 =
+      nofFld_nof_dot phi2 (smc_pushforwardNode f q1) := by
     intro phi2 q1
     apply Eq.symm
-    calc m175_nof_dot phi2 (m177_pushforwardNode f q1)
+    calc nofFld_nof_dot phi2 (smc_pushforwardNode f q1)
       _ = finSum G2.V (fun v2 =>
             finSum G1.V (fun v1 =>
               if f.mapV v1 = v2 then phi2 v2 * q1 v1 else 0)) := by
         apply _root_.AxiomaticCircuits.finSum_congr
         intro v2
-        calc phi2 v2 * m177_pushforwardNode f q1 v2
+        calc phi2 v2 * smc_pushforwardNode f q1 v2
           _ = finSum G1.V (fun v1 =>
                 phi2 v2 * (if f.mapV v1 = v2 then q1 v1 else 0)) :=
             _root_.AxiomaticCircuits.mul_finSum G1.V (phi2 v2) _
@@ -1197,18 +1197,18 @@ theorem m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
             finSum G2.V (fun v2 =>
               if f.mapV v1 = v2 then phi2 v2 * q1 v1 else 0)) :=
         _root_.AxiomaticCircuits.finSum_comm G2.V G1.V _
-      _ = m175_nof_dot (m177_pullbackPot f phi2) q1 :=
+      _ = nofFld_nof_dot (smc_pullbackPot f phi2) q1 :=
         _root_.AxiomaticCircuits.finSum_congr (fun v1 =>
           _root_.AxiomaticCircuits.finSum_ite_eq G2.V (f.mapV v1) (fun v2 => phi2 v2 * q1 v1))
   refine ⟨h_nat, h_adjE, h_adjV, ?_⟩
   intro phi2 i1 h_kcl1
-  rw [← h_adjE (m175_nof_coboundary G2.graph phi2) i1]
-  calc m175_nof_dot (m177_pullbackEdge f (m175_nof_coboundary G2.graph phi2)) i1
-    _ = m175_nof_dot (m175_nof_coboundary G1.graph (m177_pullbackPot f phi2)) i1 :=
+  rw [← h_adjE (nofFld_nof_coboundary G2.graph phi2) i1]
+  calc nofFld_nof_dot (smc_pullbackEdge f (nofFld_nof_coboundary G2.graph phi2)) i1
+    _ = nofFld_nof_dot (nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2)) i1 :=
       _root_.AxiomaticCircuits.finSum_congr (fun e1 => by rw [← h_nat phi2 e1])
-    _ = m175_nof_dot (m177_pullbackPot f phi2) (m175_nof_divergence G1.graph i1) :=
-      m175_nof_discrete_green_gauss G1.graph (m177_pullbackPot f phi2) i1
-    _ = 0 := m175_nof_dot_zero_right _ _ h_kcl1
+    _ = nofFld_nof_dot (smc_pullbackPot f phi2) (nofFld_nof_divergence G1.graph i1) :=
+      nofFld_nof_discrete_green_gauss G1.graph (smc_pullbackPot f phi2) i1
+    _ = 0 := nofFld_nof_dot_zero_right _ _ h_kcl1
 
 /-! ### Part 5: Symmetric Monoidal Category of Open `N`-Port Multiphysics Networks & Single-Theorem Arbitrary-`N`-Port Architecture Synthesis -/
 
@@ -1228,42 +1228,42 @@ theorem shared_527_p05_dite_false {α : Type u} {P : Prop} [inst : Decidable P]
 
 /-- Explicit choice-free block concatenation `(x ⊕ y) : Fin (m + n) → α` on finite port vectors
     via decidable `Nat` index comparison (`0 Quot.sound`, `0 Classical.choice`, `0 propext`). -/
-def m177_appendVec {α : Type u} : {m n : Nat} → (Fin m → α) → (Fin n → α) → (Fin (m + n) → α)
+def smc_appendVec {α : Type u} : {m n : Nat} → (Fin m → α) → (Fin n → α) → (Fin (m + n) → α)
   | _, 0, x, _ => x
   | m, n + 1, x, y => fun k =>
     if hlt : k.val < m + n then
-      m177_appendVec x (fun j => y (castSuccFin j)) ⟨k.val, hlt⟩
+      smc_appendVec x (fun j => y (castSuccFin j)) ⟨k.val, hlt⟩
     else
       y (lastFin n)
 
-theorem shared_407_p05_m177_appendVec_castSucc {α : Type u} {m n : Nat}
+theorem shared_407_p05_smc_appendVec_castSucc {α : Type u} {m n : Nat}
     (x : Fin m → α) (y : Fin (n + 1) → α) (i : Fin (m + n)) :
-    m177_appendVec x y (castSuccFin i) =
-    m177_appendVec x (fun j => y (castSuccFin j)) i :=
+    smc_appendVec x y (castSuccFin i) =
+    smc_appendVec x (fun j => y (castSuccFin j)) i :=
   (_root_.AxiomaticCircuits.shared_385_p05_dite_true i.isLt
-    (fun hlt => m177_appendVec x (fun j => y (castSuccFin j)) ⟨i.val, hlt⟩)
+    (fun hlt => smc_appendVec x (fun j => y (castSuccFin j)) ⟨i.val, hlt⟩)
     (fun _ => y (lastFin n))).trans
-    (congrArg (m177_appendVec x (fun j => y (castSuccFin j))) (fin_eq_of_val_eq rfl))
+    (congrArg (smc_appendVec x (fun j => y (castSuccFin j))) (fin_eq_of_val_eq rfl))
 
-theorem shared_652_p05_m177_appendVec_last {α : Type u} {m n : Nat}
+theorem shared_652_p05_smc_appendVec_last {α : Type u} {m n : Nat}
     (x : Fin m → α) (y : Fin (n + 1) → α) :
-    m177_appendVec x y (lastFin (m + n)) = y (lastFin n) :=
+    smc_appendVec x y (lastFin (m + n)) = y (lastFin n) :=
   _root_.AxiomaticCircuits.shared_527_p05_dite_false (not_lt_self (m + n))
-    (fun hlt => m177_appendVec x (fun j => y (castSuccFin j)) ⟨m + n, hlt⟩)
+    (fun hlt => smc_appendVec x (fun j => y (castSuccFin j)) ⟨m + n, hlt⟩)
     (fun _ => y (lastFin n))
 
-/-- **Theorem 177.10 (`m177_nof_finSum_append_and_dot_append`)**:
-    Exact block-additivity of `finSum` and bilinear port-power pairing `m175_nof_dot`
-    across parallel `m + n`-port concatenation `m177_appendVec` over any `[NonOrderedField K]`. -/
-theorem m177_nof_finSum_append_and_dot_append {K : Type u} [NonOrderedField K] :
+/-- **Theorem 177.10 (`smc_nof_finSum_append_and_dot_append`)**:
+    Exact block-additivity of `finSum` and bilinear port-power pairing `nofFld_nof_dot`
+    across parallel `m + n`-port concatenation `smc_appendVec` over any `[NonOrderedField K]`. -/
+theorem smc_nof_finSum_append_and_dot_append {K : Type u} [NonOrderedField K] :
     (∀ (m n : Nat) (f : Fin m → K) (g : Fin n → K),
-      finSum (m + n) (m177_appendVec f g) =
+      finSum (m + n) (smc_appendVec f g) =
       finSum m f + finSum n g) ∧
     (∀ (m n : Nat) (v1 i1 : Fin m → K) (v2 i2 : Fin n → K),
-      m175_nof_dot (m177_appendVec v1 v2) (m177_appendVec i1 i2) =
-      m175_nof_dot v1 i1 + m175_nof_dot v2 i2) := by
+      nofFld_nof_dot (smc_appendVec v1 v2) (smc_appendVec i1 i2) =
+      nofFld_nof_dot v1 i1 + nofFld_nof_dot v2 i2) := by
   have h_sum : ∀ (m n : Nat) (f : Fin m → K) (g : Fin n → K),
-      finSum (m + n) (m177_appendVec f g) =
+      finSum (m + n) (smc_appendVec f g) =
       finSum m f + finSum n g := by
     intro m n
     induction n with
@@ -1272,19 +1272,19 @@ theorem m177_nof_finSum_append_and_dot_append {K : Type u} [NonOrderedField K] :
       exact (NonOrderedField.add_zero (finSum m f)).symm
     | succ k ih =>
       intro f g
-      show finSum (m + k) (fun i => m177_appendVec f g (castSuccFin i)) +
-             m177_appendVec f g (lastFin (m + k)) =
+      show finSum (m + k) (fun i => smc_appendVec f g (castSuccFin i)) +
+             smc_appendVec f g (lastFin (m + k)) =
            finSum m f +
              (finSum k (fun j => g (castSuccFin j)) + g (lastFin k))
       have h_head :
-          finSum (m + k) (fun i => m177_appendVec f g (castSuccFin i)) =
-          finSum (m + k) (m177_appendVec f (fun j => g (castSuccFin j))) :=
-        _root_.AxiomaticCircuits.finSum_congr (fun i => _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc f g i)
-      rw [h_head, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last f g, ih f (fun j => g (castSuccFin j)),
+          finSum (m + k) (fun i => smc_appendVec f g (castSuccFin i)) =
+          finSum (m + k) (smc_appendVec f (fun j => g (castSuccFin j))) :=
+        _root_.AxiomaticCircuits.finSum_congr (fun i => _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc f g i)
+      rw [h_head, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last f g, ih f (fun j => g (castSuccFin j)),
           NonOrderedField.add_assoc]
   have h_mul_app : ∀ (m n : Nat) (v1 i1 : Fin m → K) (v2 i2 : Fin n → K) (p : Fin (m + n)),
-      m177_appendVec v1 v2 p * m177_appendVec i1 i2 p =
-      m177_appendVec (fun a => v1 a * i1 a) (fun b => v2 b * i2 b) p := by
+      smc_appendVec v1 v2 p * smc_appendVec i1 i2 p =
+      smc_appendVec (fun a => v1 a * i1 a) (fun b => v2 b * i2 b) p := by
     intro m n
     induction n with
     | zero =>
@@ -1296,32 +1296,32 @@ theorem m177_nof_finSum_append_and_dot_append {K : Type u} [NonOrderedField K] :
       | inl hlt =>
         let q : Fin (m + k) := ⟨p.val, hlt⟩
         have hp : p = castSuccFin q := fin_eq_of_val_eq rfl
-        rw [hp, _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc, _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc,
-            _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc]
+        rw [hp, _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc, _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc,
+            _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc]
         exact ih v1 i1 (fun j => v2 (castSuccFin j)) (fun j => i2 (castSuccFin j)) q
       | inr heq =>
         have hp : p = lastFin (m + k) := fin_eq_of_val_eq heq
-        rw [hp, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last]
+        rw [hp, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last]
   refine ⟨h_sum, ?_⟩
   intro m n v1 i1 v2 i2
-  unfold m175_nof_dot
+  unfold nofFld_nof_dot
   rw [_root_.AxiomaticCircuits.finSum_congr (h_mul_app m n v1 i1 v2 i2), h_sum]
 
 /-- Open multi-port relational multiphysics morphism `m → n` over any scalar or complex field `K`:
     relates input port voltage/current vectors `(vIn, iIn) ∈ K^m × K^m` to output port vectors
     `(vOut, iOut) ∈ K^n × K^n` (handling singular ideal transformers, dead-shorts, gyrators,
     circulators, and multi-domain transducers without requiring matrix invertibility!). -/
-structure m177_OpenPortRel (K : Type u) (m n : Nat) : Type (u + 1) where
+structure smc_OpenPortRel (K : Type u) (m n : Nat) : Type (u + 1) where
   rel : (Fin m → K) → (Fin m → K) → (Fin n → K) → (Fin n → K) → Prop
 
 /-- Zero-axiom Setoid-enriched E-Category `OpenPort(K)` of arbitrary-`N`-port multiphysics networks:
     - Objects are port counts `n : Nat` (`0, 1, 2, ..., N` ports),
-    - Morphisms `Hom m n` are open relational `m`-to-`n`-port networks `m177_OpenPortRel K m n`,
+    - Morphisms `Hom m n` are open relational `m`-to-`n`-port networks `smc_OpenPortRel K m n`,
     - Equivalence `R ≈ S` is logical bi-implication (`↔`) across port states (`0 propext`, `0 funext`),
     - Identity `id n` is lossless multi-port wire continuity (`vOut = vIn ∧ iOut = iIn`),
     - Composition `comp R S` glues all `n` intermediate ports together with exact voltage and current continuity. -/
-def m177_OpenPortECat (K : Type u) : m177_ECategory.{0, u + 1} Nat where
-  Hom := m177_OpenPortRel K
+def smc_OpenPortECat (K : Type u) : smc_ECategory.{0, u + 1} Nat where
+  Hom := smc_OpenPortRel K
   equiv := fun {_ _} R S => ∀ vIn iIn vOut iOut, R.rel vIn iIn vOut iOut ↔ S.rel vIn iIn vOut iOut
   id := fun _ =>
     { rel := fun vIn iIn vOut iOut => vOut = vIn ∧ iOut = iIn }
@@ -1349,49 +1349,49 @@ def m177_OpenPortECat (K : Type u) : m177_ECategory.{0, u + 1} Nat where
 
 /-- Parallel multi-port tensor product `(R₁ ⊗ R₂) : (m₁ + m₂) → (n₁ + n₂)` placing an
     `m₁ → n₁` multiphysics network alongside an `m₂ → n₂` multiphysics network. -/
-def m177_tensorOpenPort {K : Type u} {m1 n1 m2 n2 : Nat}
-    (R1 : m177_OpenPortRel K m1 n1) (R2 : m177_OpenPortRel K m2 n2) :
-    m177_OpenPortRel K (m1 + m2) (n1 + n2) where
+def smc_tensorOpenPort {K : Type u} {m1 n1 m2 n2 : Nat}
+    (R1 : smc_OpenPortRel K m1 n1) (R2 : smc_OpenPortRel K m2 n2) :
+    smc_OpenPortRel K (m1 + m2) (n1 + n2) where
   rel := fun vIn iIn vOut iOut =>
     ∃ (vIn1 iIn1 : Fin m1 → K) (vIn2 iIn2 : Fin m2 → K)
       (vOut1 iOut1 : Fin n1 → K) (vOut2 iOut2 : Fin n2 → K),
-      (∀ p, vIn p = m177_appendVec vIn1 vIn2 p) ∧
-      (∀ p, iIn p = m177_appendVec iIn1 iIn2 p) ∧
-      (∀ q, vOut q = m177_appendVec vOut1 vOut2 q) ∧
-      (∀ q, iOut q = m177_appendVec iOut1 iOut2 q) ∧
+      (∀ p, vIn p = smc_appendVec vIn1 vIn2 p) ∧
+      (∀ p, iIn p = smc_appendVec iIn1 iIn2 p) ∧
+      (∀ q, vOut q = smc_appendVec vOut1 vOut2 q) ∧
+      (∀ q, iOut q = smc_appendVec iOut1 iOut2 q) ∧
       R1.rel vIn1 iIn1 vOut1 iOut1 ∧
       R2.rel vIn2 iIn2 vOut2 iOut2
 
 /-- Lossless Tellegen / Lagrangian conservation predicate on an open `m → n` multiphysics morphism
     over any `[NonOrderedField K]` (`⟨vIn, iIn⟩_m = ⟨vOut, iOut⟩_n`). -/
-def m177_isLosslessOpenPort {K : Type u} [NonOrderedField K] {m n : Nat}
-    (R : m177_OpenPortRel K m n) : Prop :=
+def smc_isLosslessOpenPort {K : Type u} [NonOrderedField K] {m n : Nat}
+    (R : smc_OpenPortRel K m n) : Prop :=
   ∀ (vIn iIn : Fin m → K) (vOut iOut : Fin n → K),
-    R.rel vIn iIn vOut iOut → m175_nof_dot vIn iIn = m175_nof_dot vOut iOut
+    R.rel vIn iIn vOut iOut → nofFld_nof_dot vIn iIn = nofFld_nof_dot vOut iOut
 
 /-- Dissipative Brune / Thermodynamic passivity predicate on an open `m → n` multiphysics morphism
     over any `[OrderedField F]` (`⟨vOut, iOut⟩_n ≤ ⟨vIn, iIn⟩_m`, i.e., `0 ≤ P_in - P_out`). -/
-def m177_isPassiveOpenPort {F : Type u} [OrderedField F] {m n : Nat}
-    (R : m177_OpenPortRel F m n) : Prop :=
+def smc_isPassiveOpenPort {F : Type u} [OrderedField F] {m n : Nat}
+    (R : smc_OpenPortRel F m n) : Prop :=
   ∀ (vIn iIn : Fin m → F) (vOut iOut : Fin n → F),
     R.rel vIn iIn vOut iOut → (0 : F) ≤ dot vIn iIn - dot vOut iOut
 
-/-- **Theorem 177.11 (`m177_lossless_open_port_closed_under_id_comp_and_tensor`)**:
+/-- **Theorem 177.11 (`smc_lossless_open_port_closed_under_id_comp_and_tensor`)**:
     **Universal Compositional Conservation Law for Arbitrary-`N`-Port Multiphysics Architectures**:
     Over ANY `[NonOrderedField K]` (including `OrderedField F`, `GF5`, and `ComplexExt F`),
-    lossless Tellegen/Lagrangian port balance `m177_isLosslessOpenPort` is closed under:
-    1. Identity `N`-port wire buses `(m177_OpenPortECat K).id n`,
-    2. Sequential `A → B → C` multi-port cascade gluing `(m177_OpenPortECat K).comp R S`,
-    3. Parallel `(m₁ + m₂) → (n₁ + n₂)` multi-port tensoring `m177_tensorOpenPort R1 R2`! -/
-theorem m177_lossless_open_port_closed_under_id_comp_and_tensor
+    lossless Tellegen/Lagrangian port balance `smc_isLosslessOpenPort` is closed under:
+    1. Identity `N`-port wire buses `(smc_OpenPortECat K).id n`,
+    2. Sequential `A → B → C` multi-port cascade gluing `(smc_OpenPortECat K).comp R S`,
+    3. Parallel `(m₁ + m₂) → (n₁ + n₂)` multi-port tensoring `smc_tensorOpenPort R1 R2`! -/
+theorem smc_lossless_open_port_closed_under_id_comp_and_tensor
     {K : Type u} [NonOrderedField K] :
-    (∀ n : Nat, m177_isLosslessOpenPort ((m177_OpenPortECat K).id n)) ∧
-    (∀ {a b c : Nat} {R : m177_OpenPortRel K a b} {S : m177_OpenPortRel K b c},
-      m177_isLosslessOpenPort R → m177_isLosslessOpenPort S →
-      m177_isLosslessOpenPort ((m177_OpenPortECat K).comp R S)) ∧
-    (∀ {m1 n1 m2 n2 : Nat} {R1 : m177_OpenPortRel K m1 n1} {R2 : m177_OpenPortRel K m2 n2},
-      m177_isLosslessOpenPort R1 → m177_isLosslessOpenPort R2 →
-      m177_isLosslessOpenPort (m177_tensorOpenPort R1 R2)) := by
+    (∀ n : Nat, smc_isLosslessOpenPort ((smc_OpenPortECat K).id n)) ∧
+    (∀ {a b c : Nat} {R : smc_OpenPortRel K a b} {S : smc_OpenPortRel K b c},
+      smc_isLosslessOpenPort R → smc_isLosslessOpenPort S →
+      smc_isLosslessOpenPort ((smc_OpenPortECat K).comp R S)) ∧
+    (∀ {m1 n1 m2 n2 : Nat} {R1 : smc_OpenPortRel K m1 n1} {R2 : smc_OpenPortRel K m2 n2},
+      smc_isLosslessOpenPort R1 → smc_isLosslessOpenPort R2 →
+      smc_isLosslessOpenPort (smc_tensorOpenPort R1 R2)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro n vIn iIn vOut iOut ⟨hv, hi⟩
     rw [hv, hi]
@@ -1399,32 +1399,32 @@ theorem m177_lossless_open_port_closed_under_id_comp_and_tensor
     exact (hR vA iA vB iB hr).trans (hS vB iB vC iC hs)
   · intro m1 n1 m2 n2 R1 R2 hR1 hR2 vIn iIn vOut iOut
       ⟨vIn1, iIn1, vIn2, iIn2, vOut1, iOut1, vOut2, iOut2, hvIn, hiIn, hvOut, hiOut, hr1, hr2⟩
-    have h_in_eq : m175_nof_dot vIn iIn =
-        m175_nof_dot (m177_appendVec vIn1 vIn2) (m177_appendVec iIn1 iIn2) :=
+    have h_in_eq : nofFld_nof_dot vIn iIn =
+        nofFld_nof_dot (smc_appendVec vIn1 vIn2) (smc_appendVec iIn1 iIn2) :=
       _root_.AxiomaticCircuits.finSum_congr (fun p => by rw [hvIn p, hiIn p])
-    have h_out_eq : m175_nof_dot vOut iOut =
-        m175_nof_dot (m177_appendVec vOut1 vOut2) (m177_appendVec iOut1 iOut2) :=
+    have h_out_eq : nofFld_nof_dot vOut iOut =
+        nofFld_nof_dot (smc_appendVec vOut1 vOut2) (smc_appendVec iOut1 iOut2) :=
       _root_.AxiomaticCircuits.finSum_congr (fun q => by rw [hvOut q, hiOut q])
     rw [h_in_eq, h_out_eq,
-        (m177_nof_finSum_append_and_dot_append (K := K)).2 m1 m2 vIn1 iIn1 vIn2 iIn2,
-        (m177_nof_finSum_append_and_dot_append (K := K)).2 n1 n2 vOut1 iOut1 vOut2 iOut2,
+        (smc_nof_finSum_append_and_dot_append (K := K)).2 m1 m2 vIn1 iIn1 vIn2 iIn2,
+        (smc_nof_finSum_append_and_dot_append (K := K)).2 n1 n2 vOut1 iOut1 vOut2 iOut2,
         hR1 vIn1 iIn1 vOut1 iOut1 hr1,
         hR2 vIn2 iIn2 vOut2 iOut2 hr2]
 
-/-- **Theorem 177.12 (`m177_passive_open_port_closed_under_id_comp_and_tensor`)**:
+/-- **Theorem 177.12 (`smc_passive_open_port_closed_under_id_comp_and_tensor`)**:
     **Universal Compositional Passivity Law over `OrderedField F`**:
-    Thermodynamic / Brune multi-port passivity `m177_isPassiveOpenPort` (`0 ≤ P_in - P_out`) is
+    Thermodynamic / Brune multi-port passivity `smc_isPassiveOpenPort` (`0 ≤ P_in - P_out`) is
     closed under arbitrary `N`-port identity buses, sequential `A → B → C` multi-port gluing,
     and parallel `(m₁ + m₂) → (n₁ + n₂)` multi-port tensoring! -/
-theorem m177_passive_open_port_closed_under_id_comp_and_tensor
+theorem smc_passive_open_port_closed_under_id_comp_and_tensor
     {F : Type u} [OrderedField F] :
-    (∀ n : Nat, m177_isPassiveOpenPort ((m177_OpenPortECat F).id n)) ∧
-    (∀ {a b c : Nat} {R : m177_OpenPortRel F a b} {S : m177_OpenPortRel F b c},
-      m177_isPassiveOpenPort R → m177_isPassiveOpenPort S →
-      m177_isPassiveOpenPort ((m177_OpenPortECat F).comp R S)) ∧
-    (∀ {m1 n1 m2 n2 : Nat} {R1 : m177_OpenPortRel F m1 n1} {R2 : m177_OpenPortRel F m2 n2},
-      m177_isPassiveOpenPort R1 → m177_isPassiveOpenPort R2 →
-      m177_isPassiveOpenPort (m177_tensorOpenPort R1 R2)) := by
+    (∀ n : Nat, smc_isPassiveOpenPort ((smc_OpenPortECat F).id n)) ∧
+    (∀ {a b c : Nat} {R : smc_OpenPortRel F a b} {S : smc_OpenPortRel F b c},
+      smc_isPassiveOpenPort R → smc_isPassiveOpenPort S →
+      smc_isPassiveOpenPort ((smc_OpenPortECat F).comp R S)) ∧
+    (∀ {m1 n1 m2 n2 : Nat} {R1 : smc_OpenPortRel F m1 n1} {R2 : smc_OpenPortRel F m2 n2},
+      smc_isPassiveOpenPort R1 → smc_isPassiveOpenPort R2 →
+      smc_isPassiveOpenPort (smc_tensorOpenPort R1 R2)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro n vIn iIn vOut iOut ⟨hv, hi⟩
     rw [hv, hi, sub_self]
@@ -1435,21 +1435,21 @@ theorem m177_passive_open_port_closed_under_id_comp_and_tensor
   · intro m1 n1 m2 n2 R1 R2 hR1 hR2 vIn iIn vOut iOut
       ⟨vIn1, iIn1, vIn2, iIn2, vOut1, iOut1, vOut2, iOut2, hvIn, hiIn, hvOut, hiOut, hr1, hr2⟩
     have h_in : dot vIn iIn = dot vIn1 iIn1 + dot vIn2 iIn2 := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot]
-      calc m175_nof_dot vIn iIn
-        _ = m175_nof_dot (m177_appendVec vIn1 vIn2) (m177_appendVec iIn1 iIn2) :=
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot]
+      calc nofFld_nof_dot vIn iIn
+        _ = nofFld_nof_dot (smc_appendVec vIn1 vIn2) (smc_appendVec iIn1 iIn2) :=
           _root_.AxiomaticCircuits.finSum_congr (fun p => by rw [hvIn p, hiIn p])
-        _ = m175_nof_dot vIn1 iIn1 + m175_nof_dot vIn2 iIn2 :=
-          (m177_nof_finSum_append_and_dot_append (K := F)).2 m1 m2 vIn1 iIn1 vIn2 iIn2
+        _ = nofFld_nof_dot vIn1 iIn1 + nofFld_nof_dot vIn2 iIn2 :=
+          (smc_nof_finSum_append_and_dot_append (K := F)).2 m1 m2 vIn1 iIn1 vIn2 iIn2
     have h_out : dot vOut iOut = dot vOut1 iOut1 + dot vOut2 iOut2 := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot]
-      calc m175_nof_dot vOut iOut
-        _ = m175_nof_dot (m177_appendVec vOut1 vOut2) (m177_appendVec iOut1 iOut2) :=
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot]
+      calc nofFld_nof_dot vOut iOut
+        _ = nofFld_nof_dot (smc_appendVec vOut1 vOut2) (smc_appendVec iOut1 iOut2) :=
           _root_.AxiomaticCircuits.finSum_congr (fun q => by rw [hvOut q, hiOut q])
-        _ = m175_nof_dot vOut1 iOut1 + m175_nof_dot vOut2 iOut2 :=
-          (m177_nof_finSum_append_and_dot_append (K := F)).2 n1 n2 vOut1 iOut1 vOut2 iOut2
+        _ = nofFld_nof_dot vOut1 iOut1 + nofFld_nof_dot vOut2 iOut2 :=
+          (smc_nof_finSum_append_and_dot_append (K := F)).2 n1 n2 vOut1 iOut1 vOut2 iOut2
     rw [h_in, h_out, ← sub_add_sub_comm]
     exact add_nonneg (hR1 vIn1 iIn1 vOut1 iOut1 hr1) (hR2 vIn2 iIn2 vOut2 iOut2 hr2)
 
@@ -1457,26 +1457,26 @@ theorem m177_passive_open_port_closed_under_id_comp_and_tensor
     with per-channel non-zero gyration impedance `X p ≠ 0`:
     `vIn(p) = X(p) * iOut(p)` and `vOut(p) = X(p) * iIn(p)`
     (generalizing Module 175's 1-channel Boucherot L-C-L gyrator to an arbitrary `N`-port busbar/PDN!). -/
-def m177_nPortGyratorBank {K : Type u} [NonOrderedField K] (N : Nat) (X : Fin N → K) :
-    m177_OpenPortRel K N N where
+def smc_nPortGyratorBank {K : Type u} [NonOrderedField K] (N : Nat) (X : Fin N → K) :
+    smc_OpenPortRel K N N where
   rel := fun vIn iIn vOut iOut =>
     (∀ p : Fin N, vIn p = X p * iOut p) ∧
     (∀ p : Fin N, vOut p = X p * iIn p)
 
 /-- Arbitrary-`N`-port independent diagonal load/termination morphism `N → N`
     with per-port impedance `Zload p : K` (`vLoad(p) = Zload(p) * iLoad(p)`, `iTerm = 0`). -/
-def m177_nPortLoadTermination {K : Type u} [NonOrderedField K] (N : Nat) (Zload : Fin N → K) :
-    m177_OpenPortRel K N N where
+def smc_nPortLoadTermination {K : Type u} [NonOrderedField K] (N : Nat) (Zload : Fin N → K) :
+    smc_OpenPortRel K N N where
   rel := fun vMid iMid vTerm iTerm =>
     (∀ p : Fin N, vMid p = Zload p * iMid p) ∧
     (∀ p : Fin N, vTerm p = vMid p) ∧
     (∀ p : Fin N, iTerm p = 0)
 
-/-- **Theorem 177.13 (`m177_arbitrary_n_port_boucherot_fault_firewall_synthesis`)**:
+/-- **Theorem 177.13 (`smc_arbitrary_n_port_boucherot_fault_firewall_synthesis`)**:
     **Single-Theorem Arbitrary-`N`-Port Boucherot Fault-Firewall & Gyrator Synthesis over `NonOrderedField K`**:
-    Composing the `N`-port gyrator bank `m177_nPortGyratorBank N X` (`∀ p, X p ≠ 0`) with ANY
-    `N`-port load vector `Zload : Fin N → K` in `m177_OpenPortECat K`:
-    1. **Lossless Multi-Port Gyrator Stage**: `m177_isLosslessOpenPort (m177_nPortGyratorBank N X)` holds for ALL `N : Nat`,
+    Composing the `N`-port gyrator bank `smc_nPortGyratorBank N X` (`∀ p, X p ≠ 0`) with ANY
+    `N`-port load vector `Zload : Fin N → K` in `smc_OpenPortECat K`:
+    1. **Lossless Multi-Port Gyrator Stage**: `smc_isLosslessOpenPort (smc_nPortGyratorBank N X)` holds for ALL `N : Nat`,
     2. **Load-Independent Constant-Current Regulation Across All `N` Ports**: every output channel `p : Fin N`
        receives regulated load current `iMid p = vIn p / X p`, completely independent of `Zload` (even under simultaneous dead shorts!),
     3. **Selective Per-Channel Dead-Short Fault-Firewall Isolation**: on ANY subset of faulted ports `p`
@@ -1485,22 +1485,22 @@ def m177_nPortLoadTermination {K : Type u} [NonOrderedField K] (N : Nat) (Zload 
        `vIn q = ((NonOrderedField.sq (X q)) / Zload q) * iIn q`,
     4. **Exact Global `N`-Port Power Balance**: total upstream input power `⟨vIn, iIn⟩_N` equals total
        multi-port load power `∑_{p < N} Zload(p) * (iMid(p))²` across all `N` channels! -/
-theorem m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
+theorem smc_arbitrary_n_port_boucherot_fault_firewall_synthesis
     {K : Type u} [NonOrderedField K] (N : Nat)
     (X Zload : Fin N → K) (hX : ∀ p : Fin N, X p ≠ 0) :
-    m177_isLosslessOpenPort (m177_nPortGyratorBank N X) ∧
+    smc_isLosslessOpenPort (smc_nPortGyratorBank N X) ∧
     (∀ (vIn iIn vTerm iTerm : Fin N → K),
-      ((m177_OpenPortECat K).comp (m177_nPortGyratorBank N X)
-                                  (m177_nPortLoadTermination N Zload)).rel vIn iIn vTerm iTerm →
+      ((smc_OpenPortECat K).comp (smc_nPortGyratorBank N X)
+                                  (smc_nPortLoadTermination N Zload)).rel vIn iIn vTerm iTerm →
       ∃ (_vMid iMid : Fin N → K),
         (∀ p : Fin N, iMid p = vIn p / X p) ∧
         (∀ p : Fin N, iIn p = (Zload p * vIn p) / NonOrderedField.sq (X p)) ∧
         (∀ p : Fin N, Zload p = 0 → iIn p = 0) ∧
         (∀ q : Fin N, Zload q ≠ 0 →
           vIn q = (NonOrderedField.sq (X q) / Zload q) * iIn q) ∧
-        m175_nof_dot vIn iIn =
+        nofFld_nof_dot vIn iIn =
           finSum N (fun p => Zload p * NonOrderedField.sq (iMid p))) := by
-  have h_lossless : m177_isLosslessOpenPort (m177_nPortGyratorBank N X) := by
+  have h_lossless : smc_isLosslessOpenPort (smc_nPortGyratorBank N X) := by
     intro vIn iIn vOut iOut ⟨h1, h2⟩
     apply _root_.AxiomaticCircuits.finSum_congr
     intro p
@@ -1550,8 +1550,8 @@ theorem m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
         rw [NonOrderedField.mul_div_cancel_left _ hZq]
       _ = Zload q * ((NonOrderedField.sq (X q) / Zload q) * iIn q) :=
         NonOrderedField.mul_assoc _ _ _
-  · calc m175_nof_dot vIn iIn
-      _ = m175_nof_dot vMid iMid := h_lossless vIn iIn vMid iMid ⟨h_gyr1, h_gyr2⟩
+  · calc nofFld_nof_dot vIn iIn
+      _ = nofFld_nof_dot vMid iMid := h_lossless vIn iIn vMid iMid ⟨h_gyr1, h_gyr2⟩
       _ = finSum N (fun p => Zload p * NonOrderedField.sq (iMid p)) := by
         apply _root_.AxiomaticCircuits.finSum_congr
         intro p
@@ -1565,27 +1565,27 @@ section M177BlockACategorical2CatAndAdjunctions
 
 /-! ### Part 9 (Block A): Setoid-Enriched 2-Category Calculus, Pointwise E-Natural Isomorphisms, E-Adjunctions & Symmetric Monoidal Coherence (Theorems 177.14–177.18) -/
 
-private theorem p177a_equiv_trans3 {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
+private theorem p177a_equiv_trans3 {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
     {A B : Obj} {f1 f2 f3 f4 : C.Hom A B}
     (h12 : C.equiv f1 f2) (h23 : C.equiv f2 f3) (h34 : C.equiv f3 f4) :
     C.equiv f1 f4 :=
   C.equiv_trans h12 (C.equiv_trans h23 h34)
 
-private theorem p177a_equiv_trans4 {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
+private theorem p177a_equiv_trans4 {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
     {A B : Obj} {f1 f2 f3 f4 f5 : C.Hom A B}
     (h12 : C.equiv f1 f2) (h23 : C.equiv f2 f3)
     (h34 : C.equiv f3 f4) (h45 : C.equiv f4 f5) :
     C.equiv f1 f5 :=
   C.equiv_trans h12 (p177a_equiv_trans3 C h23 h34 h45)
 
-private theorem p177a_equiv_trans5 {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
+private theorem p177a_equiv_trans5 {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
     {A B : Obj} {f1 f2 f3 f4 f5 f6 : C.Hom A B}
     (h12 : C.equiv f1 f2) (h23 : C.equiv f2 f3) (h34 : C.equiv f3 f4)
     (h45 : C.equiv f4 f5) (h56 : C.equiv f5 f6) :
     C.equiv f1 f6 :=
   C.equiv_trans h12 (p177a_equiv_trans4 C h23 h34 h45 h56)
 
-private theorem p177a_comp_four_mid {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
+private theorem p177a_comp_four_mid {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
     {A0 A1 A2 A2' A3 A4 : Obj}
     (x : C.Hom A0 A1) (y : C.Hom A1 A2) (z : C.Hom A2 A3)
     (y' : C.Hom A1 A2') (z' : C.Hom A2' A3) (w : C.Hom A3 A4)
@@ -1609,24 +1609,24 @@ private theorem p177a_comp_four_mid {Obj : Type u} (C : m177_ECategory.{u, v} Ob
     C.equiv_symm (C.assoc x y' (C.comp z' w))
   p177a_equiv_trans5 C h1 h2 h3 h4 h5
 
-/-- Reflexive constructive isomorphism `A ≅ A` in an `m177_ECategory`. -/
-def m177_eisoRefl {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A : Obj) : m177_EIso C A A where
+/-- Reflexive constructive isomorphism `A ≅ A` in an `smc_ECategory`. -/
+def smc_eisoRefl {Obj : Type u} (C : smc_ECategory.{u, v} Obj) (A : Obj) : smc_EIso C A A where
   hom := C.id A
   inv := C.id A
   hom_inv_id := C.id_comp (C.id A)
   inv_hom_id := C.id_comp (C.id A)
 
-/-- Symmetric constructive isomorphism `B ≅ A` from `A ≅ B` in an `m177_ECategory`. -/
-def m177_eisoSymm {Obj : Type u} {C : m177_ECategory.{u, v} Obj} {A B : Obj}
-    (e : m177_EIso C A B) : m177_EIso C B A where
+/-- Symmetric constructive isomorphism `B ≅ A` from `A ≅ B` in an `smc_ECategory`. -/
+def smc_eisoSymm {Obj : Type u} {C : smc_ECategory.{u, v} Obj} {A B : Obj}
+    (e : smc_EIso C A B) : smc_EIso C B A where
   hom := e.inv
   inv := e.hom
   hom_inv_id := e.inv_hom_id
   inv_hom_id := e.hom_inv_id
 
-/-- Transitive composition of constructive isomorphisms `A ≅ B` and `B ≅ D` in an `m177_ECategory`. -/
-def m177_eisoTrans {Obj : Type u} {C : m177_ECategory.{u, v} Obj} {A B D : Obj}
-    (e1 : m177_EIso C A B) (e2 : m177_EIso C B D) : m177_EIso C A D where
+/-- Transitive composition of constructive isomorphisms `A ≅ B` and `B ≅ D` in an `smc_ECategory`. -/
+def smc_eisoTrans {Obj : Type u} {C : smc_ECategory.{u, v} Obj} {A B D : Obj}
+    (e1 : smc_EIso C A B) (e2 : smc_EIso C B D) : smc_EIso C A D where
   hom := C.comp e1.hom e2.hom
   inv := C.comp e2.inv e1.inv
   hom_inv_id :=
@@ -1651,17 +1651,17 @@ def m177_eisoTrans {Obj : Type u} {C : m177_ECategory.{u, v} Obj} {A B D : Obj}
     p177a_equiv_trans3 C h1 (C.comp_congr (C.equiv_refl e2.inv) h2) e2.inv_hom_id
 
 /-- Functorial lift of a constructive isomorphism `e : A ≅ B` along `F : C ⥤ D` to `F(A) ≅ F(B)`. -/
-def m177_mapEIso {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F : m177_EFunctor C D) {A B : ObjC} (e : m177_EIso C A B) :
-    m177_EIso D (F.obj A) (F.obj B) where
+def smc_mapEIso {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F : smc_EFunctor C D) {A B : ObjC} (e : smc_EIso C A B) :
+    smc_EIso D (F.obj A) (F.obj B) where
   hom := F.map e.hom
   inv := F.map e.inv
-  hom_inv_id := (m177_efunctor_preserves_eiso F e).1
-  inv_hom_id := (m177_efunctor_preserves_eiso F e).2
+  hom_inv_id := (smc_efunctor_preserves_eiso F e).1
+  inv_hom_id := (smc_efunctor_preserves_eiso F e).2
 
-private theorem p177a_eiso_cancel_left {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    {A B E : Obj} (e : m177_EIso C A B) (g1 g2 : C.Hom B E) :
+private theorem p177a_eiso_cancel_left {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    {A B E : Obj} (e : smc_EIso C A B) (g1 g2 : C.Hom B E) :
     C.equiv (C.comp e.hom g1) (C.comp e.hom g2) ↔ C.equiv g1 g2 :=
   ⟨fun h =>
     have hL : C.equiv g1 (C.comp e.inv (C.comp e.hom g1)) :=
@@ -1677,8 +1677,8 @@ private theorem p177a_eiso_cancel_left {Obj : Type u} {C : m177_ECategory.{u, v}
     p177a_equiv_trans3 C hL (C.comp_congr (C.equiv_refl e.inv) h) hR,
    fun h => C.comp_congr (C.equiv_refl e.hom) h⟩
 
-private theorem p177a_eiso_cancel_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    {A B E : Obj} (e : m177_EIso C A B) (h1 h2 : C.Hom E A) :
+private theorem p177a_eiso_cancel_right {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    {A B E : Obj} (e : smc_EIso C A B) (h1 h2 : C.Hom E A) :
     C.equiv (C.comp h1 e.hom) (C.comp h2 e.hom) ↔ C.equiv h1 h2 :=
   ⟨fun h =>
     have hL : C.equiv h1 (C.comp (C.comp h1 e.hom) e.inv) :=
@@ -1694,20 +1694,20 @@ private theorem p177a_eiso_cancel_right {Obj : Type u} {C : m177_ECategory.{u, v
     p177a_equiv_trans3 C hL (C.comp_congr h (C.equiv_refl e.inv)) hR,
    fun h => C.comp_congr h (C.equiv_refl e.hom)⟩
 
-/-- **Theorem 177.14 (`m177_eiso_groupoid_and_cancellation_laws`)**:
-    Groupoid involution, unit, and associativity laws on `m177_EIso` together with universal
+/-- **Theorem 177.14 (`smc_eiso_groupoid_and_cancellation_laws`)**:
+    Groupoid involution, unit, and associativity laws on `smc_EIso` together with universal
     left and right morphism cancellation along any constructive isomorphism `e : A ≅ B`. -/
-theorem m177_eiso_groupoid_and_cancellation_laws {Obj : Type u}
-    {C : m177_ECategory.{u, v} Obj} {A B : Obj} (e : m177_EIso C A B) :
-    ((m177_eisoSymm (m177_eisoSymm e)).hom = e.hom ∧
-     (m177_eisoSymm (m177_eisoSymm e)).inv = e.inv) ∧
-    (C.equiv (m177_eisoTrans (m177_eisoRefl C A) e).hom e.hom ∧
-     C.equiv (m177_eisoTrans e (m177_eisoRefl C B)).hom e.hom) ∧
-    (∀ {D G : Obj} (e2 : m177_EIso C B D) (e3 : m177_EIso C D G),
-      C.equiv (m177_eisoTrans (m177_eisoTrans e e2) e3).hom
-              (m177_eisoTrans e (m177_eisoTrans e2 e3)).hom ∧
-      C.equiv (m177_eisoTrans (m177_eisoTrans e e2) e3).inv
-              (m177_eisoTrans e (m177_eisoTrans e2 e3)).inv) ∧
+theorem smc_eiso_groupoid_and_cancellation_laws {Obj : Type u}
+    {C : smc_ECategory.{u, v} Obj} {A B : Obj} (e : smc_EIso C A B) :
+    ((smc_eisoSymm (smc_eisoSymm e)).hom = e.hom ∧
+     (smc_eisoSymm (smc_eisoSymm e)).inv = e.inv) ∧
+    (C.equiv (smc_eisoTrans (smc_eisoRefl C A) e).hom e.hom ∧
+     C.equiv (smc_eisoTrans e (smc_eisoRefl C B)).hom e.hom) ∧
+    (∀ {D G : Obj} (e2 : smc_EIso C B D) (e3 : smc_EIso C D G),
+      C.equiv (smc_eisoTrans (smc_eisoTrans e e2) e3).hom
+              (smc_eisoTrans e (smc_eisoTrans e2 e3)).hom ∧
+      C.equiv (smc_eisoTrans (smc_eisoTrans e e2) e3).inv
+              (smc_eisoTrans e (smc_eisoTrans e2 e3)).inv) ∧
     ((∀ {E : Obj} (g1 g2 : C.Hom B E),
         C.equiv (C.comp e.hom g1) (C.comp e.hom g2) ↔ C.equiv g1 g2) ∧
      (∀ {E : Obj} (h1 h2 : C.Hom E A),
@@ -1721,18 +1721,18 @@ theorem m177_eiso_groupoid_and_cancellation_laws {Obj : Type u}
     fun h1 h2 => p177a_eiso_cancel_right e h1 h2⟩⟩
 
 /-- Identity E-Natural Transformation `Id_F : F ⟹ F`. -/
-def m177_idENatTrans {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F : m177_EFunctor C D) : m177_ENatTrans F F where
+def smc_idENatTrans {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F : smc_EFunctor C D) : smc_ENatTrans F F where
   app := fun A => D.id (F.obj A)
   naturality := fun f =>
     D.equiv_trans (D.comp_id (F.map f)) (D.equiv_symm (D.id_comp (F.map f)))
 
 /-- Vertical composition `β • α : F ⟹ H` of E-Natural Transformations `α : F ⟹ G` and `β : G ⟹ H`. -/
-def m177_vcompENatTrans {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F G H : m177_EFunctor C D}
-    (α : m177_ENatTrans F G) (β : m177_ENatTrans G H) : m177_ENatTrans F H where
+def smc_vcompENatTrans {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F G H : smc_EFunctor C D}
+    (α : smc_ENatTrans F G) (β : smc_ENatTrans G H) : smc_ENatTrans F H where
   app := fun A => D.comp (α.app A) (β.app A)
   naturality := fun {A B} f =>
     p177a_equiv_trans5 D
@@ -1743,22 +1743,22 @@ def m177_vcompENatTrans {ObjC : Type u1} {ObjD : Type u2}
       (D.equiv_symm (D.assoc (α.app A) (β.app A) (H.map f)))
 
 /-- Left whiskering of `α : F ⟹ G` along `H : B ⥤ C`, producing `(F ∘ H) ⟹ (G ∘ H)`. -/
-def m177_whiskerLeft {ObjB : Type u} {ObjC : Type u1} {ObjD : Type u2}
-    {B : m177_ECategory.{u, v} ObjB} {C : m177_ECategory.{u1, v1} ObjC}
-    {D : m177_ECategory.{u2, v2} ObjD}
-    (H : m177_EFunctor B C) {F G : m177_EFunctor C D}
-    (α : m177_ENatTrans F G) :
-    m177_ENatTrans (m177_compEFunctor H F) (m177_compEFunctor H G) where
+def smc_whiskerLeft {ObjB : Type u} {ObjC : Type u1} {ObjD : Type u2}
+    {B : smc_ECategory.{u, v} ObjB} {C : smc_ECategory.{u1, v1} ObjC}
+    {D : smc_ECategory.{u2, v2} ObjD}
+    (H : smc_EFunctor B C) {F G : smc_EFunctor C D}
+    (α : smc_ENatTrans F G) :
+    smc_ENatTrans (smc_compEFunctor H F) (smc_compEFunctor H G) where
   app := fun X => α.app (H.obj X)
   naturality := fun f => α.naturality (H.map f)
 
 /-- Right whiskering of `α : F ⟹ G` along `K : D ⥤ E`, producing `(K ∘ F) ⟹ (K ∘ G)`. -/
-def m177_whiskerRight {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {E : m177_ECategory.{w1, w2} ObjE}
-    {F G : m177_EFunctor C D} (α : m177_ENatTrans F G)
-    (K : m177_EFunctor D E) :
-    m177_ENatTrans (m177_compEFunctor F K) (m177_compEFunctor G K) where
+def smc_whiskerRight {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {E : smc_ECategory.{w1, w2} ObjE}
+    {F G : smc_EFunctor C D} (α : smc_ENatTrans F G)
+    (K : smc_EFunctor D E) :
+    smc_ENatTrans (smc_compEFunctor F K) (smc_compEFunctor G K) where
   app := fun A => K.map (α.app A)
   naturality := fun {A B} f =>
     p177a_equiv_trans3 E
@@ -1767,36 +1767,36 @@ def m177_whiskerRight {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
       (K.map_comp (α.app A) (G.map f))
 
 /-- Horizontal composition `γ ∗ α : (G1 ∘ F1) ⟹ (G2 ∘ F2)` of `α : F1 ⟹ F2` and `γ : G1 ⟹ G2`. -/
-def m177_hcompENatTrans {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {E : m177_ECategory.{w1, w2} ObjE}
-    {F1 F2 : m177_EFunctor C D} {G1 G2 : m177_EFunctor D E}
-    (α : m177_ENatTrans F1 F2) (γ : m177_ENatTrans G1 G2) :
-    m177_ENatTrans (m177_compEFunctor F1 G1) (m177_compEFunctor F2 G2) where
+def smc_hcompENatTrans {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {E : smc_ECategory.{w1, w2} ObjE}
+    {F1 F2 : smc_EFunctor C D} {G1 G2 : smc_EFunctor D E}
+    (α : smc_ENatTrans F1 F2) (γ : smc_ENatTrans G1 G2) :
+    smc_ENatTrans (smc_compEFunctor F1 G1) (smc_compEFunctor F2 G2) where
   app := fun A => E.comp (G1.map (α.app A)) (γ.app (F2.obj A))
-  naturality := (m177_vcompENatTrans (m177_whiskerRight α G1) (m177_whiskerLeft F2 γ)).naturality
+  naturality := (smc_vcompENatTrans (smc_whiskerRight α G1) (smc_whiskerLeft F2 γ)).naturality
 
-/-- **Theorem 177.15 (`m177_enatTrans_vertical_horizontal_godement_interchange`)**:
+/-- **Theorem 177.15 (`smc_enatTrans_vertical_horizontal_godement_interchange`)**:
     2-categorical vertical unit and associativity laws, alternate horizontal exchange representation,
     and the Godement middle-four interchange law `(δ • γ) ∗ (β • α) ≈ (δ ∗ β) • (γ ∗ α)`. -/
-theorem m177_enatTrans_vertical_horizontal_godement_interchange
+theorem smc_enatTrans_vertical_horizontal_godement_interchange
     {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {E : m177_ECategory.{w1, w2} ObjE}
-    {F1 F2 F3 : m177_EFunctor C D} {G1 G2 G3 : m177_EFunctor D E}
-    (α : m177_ENatTrans F1 F2) (β : m177_ENatTrans F2 F3)
-    (γ : m177_ENatTrans G1 G2) (δ : m177_ENatTrans G2 G3) :
-    ((∀ A : ObjC, D.equiv ((m177_vcompENatTrans (m177_idENatTrans F1) α).app A) (α.app A)) ∧
-     (∀ A : ObjC, D.equiv ((m177_vcompENatTrans α (m177_idENatTrans F2)).app A) (α.app A)) ∧
-     (∀ {F4 : m177_EFunctor C D} (ζ : m177_ENatTrans F3 F4) (A : ObjC),
-        D.equiv ((m177_vcompENatTrans (m177_vcompENatTrans α β) ζ).app A)
-                ((m177_vcompENatTrans α (m177_vcompENatTrans β ζ)).app A))) ∧
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {E : smc_ECategory.{w1, w2} ObjE}
+    {F1 F2 F3 : smc_EFunctor C D} {G1 G2 G3 : smc_EFunctor D E}
+    (α : smc_ENatTrans F1 F2) (β : smc_ENatTrans F2 F3)
+    (γ : smc_ENatTrans G1 G2) (δ : smc_ENatTrans G2 G3) :
+    ((∀ A : ObjC, D.equiv ((smc_vcompENatTrans (smc_idENatTrans F1) α).app A) (α.app A)) ∧
+     (∀ A : ObjC, D.equiv ((smc_vcompENatTrans α (smc_idENatTrans F2)).app A) (α.app A)) ∧
+     (∀ {F4 : smc_EFunctor C D} (ζ : smc_ENatTrans F3 F4) (A : ObjC),
+        D.equiv ((smc_vcompENatTrans (smc_vcompENatTrans α β) ζ).app A)
+                ((smc_vcompENatTrans α (smc_vcompENatTrans β ζ)).app A))) ∧
     (∀ A : ObjC,
-      E.equiv ((m177_hcompENatTrans α γ).app A)
+      E.equiv ((smc_hcompENatTrans α γ).app A)
               (E.comp (γ.app (F1.obj A)) (G2.map (α.app A)))) ∧
     (∀ A : ObjC,
-      E.equiv ((m177_hcompENatTrans (m177_vcompENatTrans α β) (m177_vcompENatTrans γ δ)).app A)
-              ((m177_vcompENatTrans (m177_hcompENatTrans α γ) (m177_hcompENatTrans β δ)).app A)) :=
+      E.equiv ((smc_hcompENatTrans (smc_vcompENatTrans α β) (smc_vcompENatTrans γ δ)).app A)
+              ((smc_vcompENatTrans (smc_hcompENatTrans α γ) (smc_hcompENatTrans β δ)).app A)) :=
   ⟨⟨fun A => D.id_comp (α.app A),
     fun A => D.comp_id (α.app A),
     fun ζ A => D.assoc (α.app A) (β.app A) (ζ.app A)⟩,
@@ -1820,26 +1820,26 @@ theorem m177_enatTrans_vertical_horizontal_godement_interchange
          (γ.naturality (β.app A))
      E.equiv_trans h_map h_mid⟩
 
-/-- Pointwise component isomorphism `F(A) ≅ G(A)` extracted from `Φ : m177_ENatIso F G`. -/
-def m177_enatIsoAppEIso {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F G : m177_EFunctor C D} (Φ : m177_ENatIso F G) (A : ObjC) :
-    m177_EIso D (F.obj A) (G.obj A) where
+/-- Pointwise component isomorphism `F(A) ≅ G(A)` extracted from `Φ : smc_ENatIso F G`. -/
+def smc_enatIsoAppEIso {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F G : smc_EFunctor C D} (Φ : smc_ENatIso F G) (A : ObjC) :
+    smc_EIso D (F.obj A) (G.obj A) where
   hom := Φ.forward.app A
   inv := Φ.backward.app A
   hom_inv_id := Φ.forward_backward A
   inv_hom_id := Φ.backward_forward A
 
 private theorem p177a_automatic_inverse_naturality {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F G : m177_EFunctor C D}
-    (α : m177_ENatTrans F G)
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F G : smc_EFunctor C D}
+    (α : smc_ENatTrans F G)
     (invApp : (A : ObjC) → D.Hom (G.obj A) (F.obj A))
     (h_hom_inv : ∀ A : ObjC, D.equiv (D.comp (α.app A) (invApp A)) (D.id (F.obj A)))
     (h_inv_hom : ∀ A : ObjC, D.equiv (D.comp (invApp A) (α.app A)) (D.id (G.obj A)))
     {A B : ObjC} (f : C.Hom A B) :
     D.equiv (D.comp (G.map f) (invApp B)) (D.comp (invApp A) (F.map f)) :=
-  let eA : m177_EIso D (F.obj A) (G.obj A) :=
+  let eA : smc_EIso D (F.obj A) (G.obj A) :=
     { hom := α.app A
       inv := invApp A
       hom_inv_id := h_hom_inv A
@@ -1859,16 +1859,16 @@ private theorem p177a_automatic_inverse_naturality {ObjC : Type u1} {ObjD : Type
   (p177a_eiso_cancel_left eA (D.comp (G.map f) (invApp B)) (D.comp (invApp A) (F.map f))).1
     (D.equiv_trans hLHS (D.equiv_symm hRHS))
 
-/-- Constructive `m177_ENatIso F G` built from an `m177_ENatTrans F G` and any pointwise inverse
+/-- Constructive `smc_ENatIso F G` built from an `smc_ENatTrans F G` and any pointwise inverse
     family `invApp`, using automatic inverse naturality (`0 Classical.choice`). -/
-def m177_mkENatIsoOfPointwise {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F G : m177_EFunctor C D}
-    (α : m177_ENatTrans F G)
+def smc_mkENatIsoOfPointwise {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F G : smc_EFunctor C D}
+    (α : smc_ENatTrans F G)
     (invApp : (A : ObjC) → D.Hom (G.obj A) (F.obj A))
     (h_hom_inv : ∀ A : ObjC, D.equiv (D.comp (α.app A) (invApp A)) (D.id (F.obj A)))
     (h_inv_hom : ∀ A : ObjC, D.equiv (D.comp (invApp A) (α.app A)) (D.id (G.obj A))) :
-    m177_ENatIso F G where
+    smc_ENatIso F G where
   forward := α
   backward :=
     { app := invApp
@@ -1876,79 +1876,79 @@ def m177_mkENatIsoOfPointwise {ObjC : Type u1} {ObjD : Type u2}
   forward_backward := h_hom_inv
   backward_forward := h_inv_hom
 
-/-- **Theorem 177.16 (`m177_enatIso_from_pointwise_eiso_and_automatic_inverse_naturality`)**:
-    Every `m177_ENatIso` induces pointwise component `m177_EIso` witnesses, and conversely any
-    pointwise inverse family `invApp` to an `m177_ENatTrans` is automatically natural and lifts
-    constructively to `m177_ENatIso` without `Classical.choice`. -/
-theorem m177_enatIso_from_pointwise_eiso_and_automatic_inverse_naturality
+/-- **Theorem 177.16 (`smc_enatIso_from_pointwise_eiso_and_automatic_inverse_naturality`)**:
+    Every `smc_ENatIso` induces pointwise component `smc_EIso` witnesses, and conversely any
+    pointwise inverse family `invApp` to an `smc_ENatTrans` is automatically natural and lifts
+    constructively to `smc_ENatIso` without `Classical.choice`. -/
+theorem smc_enatIso_from_pointwise_eiso_and_automatic_inverse_naturality
     {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F G : m177_EFunctor C D) :
-    (∀ (Φ : m177_ENatIso F G) (A : ObjC),
-      D.equiv (D.comp (m177_enatIsoAppEIso Φ A).hom (m177_enatIsoAppEIso Φ A).inv)
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F G : smc_EFunctor C D) :
+    (∀ (Φ : smc_ENatIso F G) (A : ObjC),
+      D.equiv (D.comp (smc_enatIsoAppEIso Φ A).hom (smc_enatIsoAppEIso Φ A).inv)
               (D.id (F.obj A)) ∧
-      D.equiv (D.comp (m177_enatIsoAppEIso Φ A).inv (m177_enatIsoAppEIso Φ A).hom)
+      D.equiv (D.comp (smc_enatIsoAppEIso Φ A).inv (smc_enatIsoAppEIso Φ A).hom)
               (D.id (G.obj A))) ∧
-    (∀ (α : m177_ENatTrans F G)
+    (∀ (α : smc_ENatTrans F G)
        (invApp : (A : ObjC) → D.Hom (G.obj A) (F.obj A)),
        (∀ A : ObjC, D.equiv (D.comp (α.app A) (invApp A)) (D.id (F.obj A))) →
        (∀ A : ObjC, D.equiv (D.comp (invApp A) (α.app A)) (D.id (G.obj A))) →
        ∀ {A B : ObjC} (f : C.Hom A B),
          D.equiv (D.comp (G.map f) (invApp B)) (D.comp (invApp A) (F.map f))) :=
-  ⟨fun Φ A => ⟨(m177_enatIsoAppEIso Φ A).hom_inv_id, (m177_enatIsoAppEIso Φ A).inv_hom_id⟩,
+  ⟨fun Φ A => ⟨(smc_enatIsoAppEIso Φ A).hom_inv_id, (smc_enatIsoAppEIso Φ A).inv_hom_id⟩,
    fun α invApp h_hom_inv h_inv_hom _ _ f =>
      p177a_automatic_inverse_naturality α invApp h_hom_inv h_inv_hom f⟩
 
 /-- Setoid-enriched E-Adjunction `F ⊣ G` between `F : C ⥤ D` and `G : D ⥤ C`. -/
-structure m177_EAdjunction {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F : m177_EFunctor C D) (G : m177_EFunctor D C) where
-  unit : m177_ENatTrans (m177_idEFunctor C) (m177_compEFunctor F G)
-  counit : m177_ENatTrans (m177_compEFunctor G F) (m177_idEFunctor D)
+structure smc_EAdjunction {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F : smc_EFunctor C D) (G : smc_EFunctor D C) where
+  unit : smc_ENatTrans (smc_idEFunctor C) (smc_compEFunctor F G)
+  counit : smc_ENatTrans (smc_compEFunctor G F) (smc_idEFunctor D)
   left_triangle : ∀ A : ObjC,
     D.equiv (D.comp (F.map (unit.app A)) (counit.app (F.obj A))) (D.id (F.obj A))
   right_triangle : ∀ B : ObjD,
     C.equiv (C.comp (unit.app (G.obj B)) (G.map (counit.app B))) (C.id (G.obj B))
 
 /-- Right adjunct transpose `Hom_D(F(A), B) → Hom_C(A, G(B))` across `adj : F ⊣ G`. -/
-def m177_adjRightMate {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F : m177_EFunctor C D} {G : m177_EFunctor D C}
-    (adj : m177_EAdjunction F G) {A : ObjC} {B : ObjD}
+def smc_adjRightMate {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F : smc_EFunctor C D} {G : smc_EFunctor D C}
+    (adj : smc_EAdjunction F G) {A : ObjC} {B : ObjD}
     (f : D.Hom (F.obj A) B) : C.Hom A (G.obj B) :=
   C.comp (adj.unit.app A) (G.map f)
 
 /-- Left adjunct transpose `Hom_C(A, G(B)) → Hom_D(F(A), B)` across `adj : F ⊣ G`. -/
-def m177_adjLeftMate {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F : m177_EFunctor C D} {G : m177_EFunctor D C}
-    (adj : m177_EAdjunction F G) {A : ObjC} {B : ObjD}
+def smc_adjLeftMate {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F : smc_EFunctor C D} {G : smc_EFunctor D C}
+    (adj : smc_EAdjunction F G) {A : ObjC} {B : ObjD}
     (g : C.Hom A (G.obj B)) : D.Hom (F.obj A) B :=
   D.comp (F.map g) (adj.counit.app B)
 
-/-- **Theorem 177.17 (`m177_eadjunction_hom_setoid_bijection_and_naturality`)**:
+/-- **Theorem 177.17 (`smc_eadjunction_hom_setoid_bijection_and_naturality`)**:
     Every Setoid-enriched adjunction `adj : F ⊣ G` induces a `C.equiv`/`D.equiv`-respecting
     mutual inverse hom-setoid bijection `Hom_D(F(A), B) ≃ Hom_C(A, G(B))` that is natural in
     both pre-composition along `u : A' → A` and post-composition along `v : B → B'`. -/
-theorem m177_eadjunction_hom_setoid_bijection_and_naturality
+theorem smc_eadjunction_hom_setoid_bijection_and_naturality
     {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F : m177_EFunctor C D} {G : m177_EFunctor D C}
-    (adj : m177_EAdjunction F G) :
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F : smc_EFunctor C D} {G : smc_EFunctor D C}
+    (adj : smc_EAdjunction F G) :
     ((∀ {A : ObjC} {B : ObjD} {f1 f2 : D.Hom (F.obj A) B},
-        D.equiv f1 f2 → C.equiv (m177_adjRightMate adj f1) (m177_adjRightMate adj f2)) ∧
+        D.equiv f1 f2 → C.equiv (smc_adjRightMate adj f1) (smc_adjRightMate adj f2)) ∧
      (∀ {A : ObjC} {B : ObjD} {g1 g2 : C.Hom A (G.obj B)},
-        C.equiv g1 g2 → D.equiv (m177_adjLeftMate adj g1) (m177_adjLeftMate adj g2))) ∧
+        C.equiv g1 g2 → D.equiv (smc_adjLeftMate adj g1) (smc_adjLeftMate adj g2))) ∧
     (∀ {A : ObjC} {B : ObjD} (f : D.Hom (F.obj A) B),
-      D.equiv (m177_adjLeftMate adj (m177_adjRightMate adj f)) f) ∧
+      D.equiv (smc_adjLeftMate adj (smc_adjRightMate adj f)) f) ∧
     (∀ {A : ObjC} {B : ObjD} (g : C.Hom A (G.obj B)),
-      C.equiv (m177_adjRightMate adj (m177_adjLeftMate adj g)) g) ∧
+      C.equiv (smc_adjRightMate adj (smc_adjLeftMate adj g)) g) ∧
     ((∀ {A' A : ObjC} {B : ObjD} (u : C.Hom A' A) (f : D.Hom (F.obj A) B),
-        C.equiv (m177_adjRightMate adj (D.comp (F.map u) f))
-                (C.comp u (m177_adjRightMate adj f))) ∧
+        C.equiv (smc_adjRightMate adj (D.comp (F.map u) f))
+                (C.comp u (smc_adjRightMate adj f))) ∧
      (∀ {A : ObjC} {B B' : ObjD} (f : D.Hom (F.obj A) B) (v : D.Hom B B'),
-        C.equiv (m177_adjRightMate adj (D.comp f v))
-                (C.comp (m177_adjRightMate adj f) (G.map v)))) :=
+        C.equiv (smc_adjRightMate adj (D.comp f v))
+                (C.comp (smc_adjRightMate adj f) (G.map v)))) :=
   ⟨⟨fun h => C.comp_congr (C.equiv_refl (adj.unit.app _)) (G.map_congr h),
     fun h => D.comp_congr (F.map_congr h) (D.equiv_refl (adj.counit.app _))⟩,
    fun {A B} f =>
@@ -1996,10 +1996,10 @@ theorem m177_eadjunction_hom_setoid_bijection_and_naturality
 
 /-- Parallel tensor product `e1 ⊗ e2 : A1 ⊗ A2 ≅ B1 ⊗ B2` of constructive isomorphisms
     in a symmetric monoidal E-category. -/
-def m177_tensorEIso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_SymMonoidalECat C) {A1 B1 A2 B2 : Obj}
-    (e1 : m177_EIso C A1 B1) (e2 : m177_EIso C A2 B2) :
-    m177_EIso C (M.tensorObj A1 A2) (M.tensorObj B1 B2) where
+def smc_tensorEIso {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_SymMonoidalECat C) {A1 B1 A2 B2 : Obj}
+    (e1 : smc_EIso C A1 B1) (e2 : smc_EIso C A2 B2) :
+    smc_EIso C (M.tensorObj A1 A2) (M.tensorObj B1 B2) where
   hom := M.tensorHom e1.hom e2.hom
   inv := M.tensorHom e1.inv e2.inv
   hom_inv_id :=
@@ -2014,35 +2014,35 @@ def m177_tensorEIso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
       (M.tensor_id B1 B2)
 
 /-- Involutive braiding isomorphism `β_{A,B} : A ⊗ B ≅ B ⊗ A` in a symmetric monoidal E-category. -/
-def m177_braidEIso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_SymMonoidalECat C) (A B : Obj) :
-    m177_EIso C (M.tensorObj A B) (M.tensorObj B A) where
+def smc_braidEIso {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_SymMonoidalECat C) (A B : Obj) :
+    smc_EIso C (M.tensorObj A B) (M.tensorObj B A) where
   hom := M.braid A B
   inv := M.braid B A
   hom_inv_id := M.braid_involutive A B
   inv_hom_id := M.braid_involutive B A
 
-/-- **Theorem 177.18 (`m177_sym_monoidal_tensor_preserves_eiso_and_braid_conjugation`)**:
+/-- **Theorem 177.18 (`smc_sym_monoidal_tensor_preserves_eiso_and_braid_conjugation`)**:
     In any symmetric monoidal E-category `M`, parallel tensoring and port braiding form
-    constructive `m177_EIso` isomorphisms, and braid conjugation `β_{B2,B1} ∘ (g ⊗ f) ∘ β_{A1,A2}`
+    constructive `smc_EIso` isomorphisms, and braid conjugation `β_{B2,B1} ∘ (g ⊗ f) ∘ β_{A1,A2}`
     swaps parallel tensor factors onto `f ⊗ g`. -/
-theorem m177_sym_monoidal_tensor_preserves_eiso_and_braid_conjugation
-    {Obj : Type u} {C : m177_ECategory.{u, v} Obj} (M : m177_SymMonoidalECat C) :
-    (∀ {A1 B1 A2 B2 : Obj} (e1 : m177_EIso C A1 B1) (e2 : m177_EIso C A2 B2),
-      C.equiv (C.comp (m177_tensorEIso M e1 e2).hom (m177_tensorEIso M e1 e2).inv)
+theorem smc_sym_monoidal_tensor_preserves_eiso_and_braid_conjugation
+    {Obj : Type u} {C : smc_ECategory.{u, v} Obj} (M : smc_SymMonoidalECat C) :
+    (∀ {A1 B1 A2 B2 : Obj} (e1 : smc_EIso C A1 B1) (e2 : smc_EIso C A2 B2),
+      C.equiv (C.comp (smc_tensorEIso M e1 e2).hom (smc_tensorEIso M e1 e2).inv)
               (C.id (M.tensorObj A1 A2)) ∧
-      C.equiv (C.comp (m177_tensorEIso M e1 e2).inv (m177_tensorEIso M e1 e2).hom)
+      C.equiv (C.comp (smc_tensorEIso M e1 e2).inv (smc_tensorEIso M e1 e2).hom)
               (C.id (M.tensorObj B1 B2))) ∧
     (∀ (A B : Obj),
-      C.equiv (C.comp (m177_braidEIso M A B).hom (m177_braidEIso M A B).inv)
+      C.equiv (C.comp (smc_braidEIso M A B).hom (smc_braidEIso M A B).inv)
               (C.id (M.tensorObj A B)) ∧
-      C.equiv (C.comp (m177_braidEIso M A B).inv (m177_braidEIso M A B).hom)
+      C.equiv (C.comp (smc_braidEIso M A B).inv (smc_braidEIso M A B).hom)
               (C.id (M.tensorObj B A))) ∧
     (∀ {A1 B1 A2 B2 : Obj} (f : C.Hom A1 B1) (g : C.Hom A2 B2),
       C.equiv (C.comp (C.comp (M.braid A1 A2) (M.tensorHom g f)) (M.braid B2 B1))
               (M.tensorHom f g)) :=
-  ⟨fun e1 e2 => ⟨(m177_tensorEIso M e1 e2).hom_inv_id, (m177_tensorEIso M e1 e2).inv_hom_id⟩,
-   fun A B => ⟨(m177_braidEIso M A B).hom_inv_id, (m177_braidEIso M A B).inv_hom_id⟩,
+  ⟨fun e1 e2 => ⟨(smc_tensorEIso M e1 e2).hom_inv_id, (smc_tensorEIso M e1 e2).inv_hom_id⟩,
+   fun A B => ⟨(smc_braidEIso M A B).hom_inv_id, (smc_braidEIso M A B).inv_hom_id⟩,
    fun {_A1 B1 _A2 B2} f g =>
      p177a_equiv_trans4 C
        (C.comp_congr (C.equiv_symm (M.braid_natural f g)) (C.equiv_refl (M.braid B2 B1)))
@@ -2061,7 +2061,7 @@ section M177BlockBGaloisOrderAndGF5Lemmas
 
 private theorem p177b_fieldHom_map_five
     {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
-    (f : m177_FieldHom K L) :
+    (f : smc_FieldHom K L) :
     f.toFun (((((1 : K) + 1) + 1) + 1) + 1) = ((((1 : L) + 1) + 1) + 1) + 1 := by
   rw [f.map_add, f.map_add, f.map_add, f.map_add, f.map_one]
 
@@ -2154,7 +2154,7 @@ private theorem p177b_fin4_cases (t : Fin 4) :
         | inr h0 => exact Or.inl (fin_eq_of_val_eq h0)
         | inl hlt0 => exact False.elim (not_lt_zero hlt0)
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel {R : Type u} (C : smc_CommRingCore R)
     {a b c : R} (h : C.add a b = C.add a c) : b = c :=
   calc b
     _ = C.add C.zero b := (C.zero_add b).symm
@@ -2165,20 +2165,20 @@ theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel {R : Type u} (C
     _ = C.add C.zero c := by rw [C.neg_add_cancel a]
     _ = c := C.zero_add c
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique {R : Type u} (C : smc_CommRingCore R)
     {a b : R} (h : C.add a b = C.zero) : b = C.neg a := by
   apply _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel C (a := a)
   rw [h, C.add_neg_cancel a]
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero {R : Type u} (C : m177_CommRingCore R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero {R : Type u} (C : smc_CommRingCore R) :
     C.neg C.zero = C.zero :=
   (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique C (C.zero_add C.zero)).symm
 
-theorem _root_.AxiomaticCircuits.lift01_ring_sub_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+theorem _root_.AxiomaticCircuits.lift01_ring_sub_zero {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.sub a C.zero = a := by
   rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero C, C.add_zero]
 
-theorem _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm {R : Type u} (C : smc_CommRingCore R)
     (a b c d : R) :
     C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) :=
   calc C.add (C.add a b) (C.add c d)
@@ -2188,7 +2188,7 @@ theorem _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm {R : Type u} (C : 
     _ = C.add a (C.add c (C.add b d)) := by rw [C.add_assoc c b d]
     _ = C.add (C.add a c) (C.add b d) := (C.add_assoc a c (C.add b d)).symm
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
   apply Eq.symm
   apply _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique C
@@ -2198,13 +2198,13 @@ theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add {R : Type u} (C : m177_
     _ = C.add C.zero C.zero := by rw [C.add_neg_cancel a, C.add_neg_cancel b]
     _ = C.zero := C.add_zero C.zero
 
-theorem _root_.AxiomaticCircuits.lift01_ring_sub_add_sub_comm {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift01_ring_sub_add_sub_comm {R : Type u} (C : smc_CommRingCore R)
     (a b c d : R) :
     C.add (C.sub a b) (C.sub c d) = C.sub (C.add a c) (C.add b d) := by
   rw [C.sub_def a b, C.sub_def c d, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C,
       ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, ← C.sub_def]
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero := by
   apply _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel C (a := C.mul a C.zero)
   calc C.add (C.mul a C.zero) (C.mul a C.zero)
@@ -2212,24 +2212,24 @@ theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero {R : Type u} (C : m177
     _ = C.mul a C.zero := by rw [C.zero_add]
     _ = C.add (C.mul a C.zero) C.zero := (C.add_zero (C.mul a C.zero)).symm
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero := by
   rw [C.mul_comm, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.mul a (C.neg b) = C.neg (C.mul a b) := by
   apply _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique C
   rw [← C.left_distrib, C.add_neg_cancel, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) := by
   rw [C.mul_comm (C.neg a) b, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, C.mul_comm b a]
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.mul a (C.sub b c) = C.sub (C.mul a b) (C.mul a c) := by
   rw [C.sub_def, C.left_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, ← C.sub_def]
 
-theorem _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.mul (C.sub a b) c = C.sub (C.mul a c) (C.mul b c) := by
   rw [C.sub_def, C.right_distrib, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, ← C.sub_def]
 
@@ -2242,20 +2242,20 @@ private theorem p177b_prod_ext {α : Type u} {β : Type v} {p q : α × β}
 
 end M177BlockBGaloisOrderAndGF5Lemmas
 
-/-- **Theorem 177.19 (`m177_fieldHom_preserves_div_sq_finSum_and_dot`)**:
-    Every field homomorphism `f : m177_FieldHom K L` between arbitrary `[NonOrderedField]`s
-    preserves division, squaring, finite sums `finSum`, and bilinear port inner products `m175_nof_dot`. -/
-theorem m177_fieldHom_preserves_div_sq_finSum_and_dot
+/-- **Theorem 177.19 (`smc_fieldHom_preserves_div_sq_finSum_and_dot`)**:
+    Every field homomorphism `f : smc_FieldHom K L` between arbitrary `[NonOrderedField]`s
+    preserves division, squaring, finite sums `finSum`, and bilinear port inner products `nofFld_nof_dot`. -/
+theorem smc_fieldHom_preserves_div_sq_finSum_and_dot
     {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
-    (f : m177_FieldHom K L) :
+    (f : smc_FieldHom K L) :
     (∀ (a : K) {b : K}, b ≠ 0 → f.toFun (a / b) = f.toFun a / f.toFun b) ∧
     (∀ a : K, f.toFun (NonOrderedField.sq a) = NonOrderedField.sq (f.toFun a)) ∧
     (∀ (n : Nat) (g : Fin n → K),
       f.toFun (finSum n g) = finSum n (fun i => f.toFun (g i))) ∧
     (∀ {n : Nat} (u_vec v_vec : Fin n → K),
-      f.toFun (m175_nof_dot u_vec v_vec) =
-      m175_nof_dot (fun i => f.toFun (u_vec i)) (fun i => f.toFun (v_vec i))) := by
-  have hbase := m177_fieldHom_preserves_neg_sub_nonzero_and_inv f
+      f.toFun (nofFld_nof_dot u_vec v_vec) =
+      nofFld_nof_dot (fun i => f.toFun (u_vec i)) (fun i => f.toFun (v_vec i))) := by
+  have hbase := smc_fieldHom_preserves_neg_sub_nonzero_and_inv f
   have h_div : ∀ (a : K) {b : K}, b ≠ 0 → f.toFun (a / b) = f.toFun a / f.toFun b := by
     intro a b hb
     calc f.toFun (a / b)
@@ -2278,32 +2278,32 @@ theorem m177_fieldHom_preserves_div_sq_finSum_and_dot
            finSum k (fun i => f.toFun (g (castSuccFin i))) + f.toFun (g (lastFin k))
       rw [f.map_add, ih (fun i => g (castSuccFin i))]
   have h_dot : ∀ {n : Nat} (u_vec v_vec : Fin n → K),
-      f.toFun (m175_nof_dot u_vec v_vec) =
-      m175_nof_dot (fun i => f.toFun (u_vec i)) (fun i => f.toFun (v_vec i)) := by
+      f.toFun (nofFld_nof_dot u_vec v_vec) =
+      nofFld_nof_dot (fun i => f.toFun (u_vec i)) (fun i => f.toFun (v_vec i)) := by
     intro n u_vec v_vec
-    unfold m175_nof_dot
+    unfold nofFld_nof_dot
     rw [h_sum n (fun k => u_vec k * v_vec k)]
     exact _root_.AxiomaticCircuits.finSum_congr (fun k => f.map_mul (u_vec k) (v_vec k))
   exact ⟨h_div, h_sq, h_sum, h_dot⟩
 
-/-- **Theorem 177.20 (`m177_ordFieldHom_reflects_order_and_pos_cone_rigidity`)**:
+/-- **Theorem 177.20 (`smc_ordFieldHom_reflects_order_and_pos_cone_rigidity`)**:
     Constructive order-reflection & positive-cone rigidity (`0 Classical.choice`, `0 propext`):
-    every `m177_OrdFieldHom F1 F2` strictly reflects `<`, `≤`, strict positivity `0 < x`, and `=`. -/
-theorem m177_ordFieldHom_reflects_order_and_pos_cone_rigidity
+    every `smc_OrdFieldHom F1 F2` strictly reflects `<`, `≤`, strict positivity `0 < x`, and `=`. -/
+theorem smc_ordFieldHom_reflects_order_and_pos_cone_rigidity
     {F1 : Type u} [OrderedField F1] {F2 : Type u} [OrderedField F2]
-    (φ : m177_OrdFieldHom F1 F2) :
+    (φ : smc_OrdFieldHom F1 F2) :
     (∀ a b : F1, φ.toFun a < φ.toFun b ↔ a < b) ∧
     (∀ a b : F1, φ.toFun a ≤ φ.toFun b ↔ a ≤ b) ∧
     (∀ a : F1, (0 : F2) < φ.toFun a ↔ (0 : F1) < a) ∧
     (∀ a b : F1, φ.toFun a = φ.toFun b ↔ a = b) := by
-  let φ_fld : m177_FieldHom F1 F2 :=
+  let φ_fld : smc_FieldHom F1 F2 :=
     { toFun := φ.toFun
       map_zero := φ.map_zero
       map_one := φ.map_one
       map_add := φ.map_add
       map_mul := φ.map_mul }
   have h_eq : ∀ a b : F1, φ.toFun a = φ.toFun b ↔ a = b := fun a b =>
-    ⟨fun h => m177_fieldHom_from_ordered_field_injective φ_fld h,
+    ⟨fun h => smc_fieldHom_from_ordered_field_injective φ_fld h,
      fun h => congrArg φ.toFun h⟩
   have h_lt : ∀ a b : F1, φ.toFun a < φ.toFun b ↔ a < b := by
     intro a b
@@ -2342,27 +2342,27 @@ theorem m177_ordFieldHom_reflects_order_and_pos_cone_rigidity
       exact hφ
   exact ⟨h_lt, h_le, h_pos, h_eq⟩
 
-/-- **Theorem 177.21 (`m177_ordered_field_char5_and_complexExt_impossibility_dichotomy`)**:
+/-- **Theorem 177.21 (`smc_ordered_field_char5_and_complexExt_impossibility_dichotomy`)**:
     **Constructive Cross-Category Obstruction Dichotomy (`0 Classical.choice`)**:
     1. Every `[OrderedField F]` has strictly positive `5_F > 0` (`5_F ≠ 0`),
     2. No field homomorphism exists in EITHER direction between any `[OrderedField F]`
        and any characteristic-5 `[NonOrderedField K]` (such as `GF5`),
     3. No field homomorphism exists from `ComplexExt F1` into ANY `[OrderedField F2]`. -/
-theorem m177_ordered_field_char5_and_complexExt_impossibility_dichotomy :
+theorem smc_ordered_field_char5_and_complexExt_impossibility_dichotomy :
     (∀ (F : Type u) [OrderedField F],
       (0 : F) < ((((1 : F) + 1) + 1) + 1) + 1 ∧
       ((((1 : F) + 1) + 1) + 1) + 1 ≠ (0 : F)) ∧
     (∀ (F : Type u) [OrderedField F] (K : Type v) [NonOrderedField K],
       ((((1 : K) + 1) + 1) + 1) + 1 = 0 →
-      (m177_FieldHom F K → False) ∧ (m177_FieldHom K F → False)) ∧
+      (smc_FieldHom F K → False) ∧ (smc_FieldHom K F → False)) ∧
     (∀ (F1 : Type u) [OrderedField F1] (F2 : Type v) [OrderedField F2],
-      m177_FieldHom (ComplexExt F1) F2 → False) := by
+      smc_FieldHom (ComplexExt F1) F2 → False) := by
   refine ⟨fun F _ => p177b_ordered_five_pos_and_ne_zero F, ?_, ?_⟩
   · intro F _ K _ h_char5
     have h5F := (p177b_ordered_five_pos_and_ne_zero F).2
     refine ⟨?_, ?_⟩
     · intro φ
-      have h_nz := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv φ).2.2.1 h5F
+      have h_nz := (smc_fieldHom_preserves_neg_sub_nonzero_and_inv φ).2.2.1 h5F
       rw [p177b_fieldHom_map_five φ] at h_nz
       exact h_nz h_char5
     · intro ψ
@@ -2371,7 +2371,7 @@ theorem m177_ordered_field_char5_and_complexExt_impossibility_dichotomy :
       exact h5F h_map
   · intro F1 _ F2 _ ψ
     let y : F2 := ψ.toFun (ComplexExt.I : ComplexExt F1)
-    have h_neg := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv ψ).1 (1 : ComplexExt F1)
+    have h_neg := (smc_fieldHom_preserves_neg_sub_nonzero_and_inv ψ).1 (1 : ComplexExt F1)
     have hy2 : sq y = -(1 : F2) := by
       unfold sq
       calc y * y
@@ -2385,19 +2385,19 @@ theorem m177_ordered_field_char5_and_complexExt_impossibility_dichotomy :
     rw [hy2, add_neg_cancel] at h_pos
     exact OrderedField.lt_irrefl (0 : F2) h_pos
 
-/-- **Theorem 177.22 (`m177_complexExt_galois_automorphism_rigidity_dichotomy`)**:
+/-- **Theorem 177.22 (`smc_complexExt_galois_automorphism_rigidity_dichotomy`)**:
     **Galois Group Rigidity `Aut_F(ComplexExt F) = {id, conj}` (`0 Classical.choice`)**:
     Every `F`-fixing field endomorphism `ψ : ComplexExt F →+* ComplexExt F` maps `I` either to `I`
     or to `-I`, and hence agrees globally either with `id` or with Galois conjugation `ComplexExt.conj`. -/
-theorem m177_complexExt_galois_automorphism_rigidity_dichotomy
+theorem smc_complexExt_galois_automorphism_rigidity_dichotomy
     {F : Type u} [OrderedField F]
-    (ψ : m177_FieldHom (ComplexExt F) (ComplexExt F))
+    (ψ : smc_FieldHom (ComplexExt F) (ComplexExt F))
     (h_fix : ∀ x : F, ψ.toFun (ComplexExt.ofReal x) = ComplexExt.ofReal x) :
     (ψ.toFun ComplexExt.I = ComplexExt.I ∨ ψ.toFun ComplexExt.I = -ComplexExt.I) ∧
     ((∀ z : ComplexExt F, ψ.toFun z = z) ∨
      (∀ z : ComplexExt F, ψ.toFun z = ComplexExt.conj z)) := by
   let w : ComplexExt F := ψ.toFun ComplexExt.I
-  have h_neg1 := (m177_fieldHom_preserves_neg_sub_nonzero_and_inv ψ).1 (1 : ComplexExt F)
+  have h_neg1 := (smc_fieldHom_preserves_neg_sub_nonzero_and_inv ψ).1 (1 : ComplexExt F)
   have hw2 : w * w = (ComplexExt.I : ComplexExt F) * ComplexExt.I := by
     calc w * w
       _ = ψ.toFun ((ComplexExt.I : ComplexExt F) * ComplexExt.I) :=
@@ -2440,7 +2440,7 @@ theorem m177_complexExt_galois_automorphism_rigidity_dichotomy
     · show (0 : F) + (z.im * (-(1 : F)) + (0 : F) * (-(0 : F))) = -z.im
       rw [mul_neg, mul_one, zero_mul, add_zero, zero_add]
 
-/-- **Theorem 177.23 (`m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity`)**:
+/-- **Theorem 177.23 (`smc_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity`)**:
     **Brahmagupta–Fibonacci Multiplicative Norm & Cayley All-Pass Unitarity over `ComplexExt F`**:
     For every `[OrderedField F]`:
     1. `z * conj z = ofReal (normSq z)`,
@@ -2448,7 +2448,7 @@ theorem m177_complexExt_galois_automorphism_rigidity_dichotomy
     3. `normSq (z * w) = normSq z * normSq w` (Brahmagupta–Fibonacci two-square identity),
     4. `z ≠ 0 → normSq (inv z) = inv (normSq z)`,
     5. **Cayley All-Pass Unitarity**: for all `x : F`, `1 + x I ≠ 0` and `normSq ((1 - x I) / (1 + x I)) = 1`. -/
-theorem m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity
+theorem smc_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity
     {F : Type u} [OrderedField F] :
     (∀ z : ComplexExt F, z * ComplexExt.conj z = ComplexExt.ofReal (ComplexExt.normSq z)) ∧
     (∀ z : ComplexExt F, ComplexExt.normSq (ComplexExt.conj z) = ComplexExt.normSq z) ∧
@@ -2532,7 +2532,7 @@ theorem m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity
   rw [h3 (ComplexExt.conj d) (ComplexExt.inv d), h2 d, h4 d hd_nz, mul_inv_cancel h_nd_nz]
 
 /-- Cyclic generator orbit `t ↦ 2^t ∈ GF5×` (`0 ↦ 1, 1 ↦ 2, 2 ↦ 4, 3 ↦ 3`). -/
-def m177_gf5Pow2 (t : Fin 4) : GF5 :=
+def smc_gf5Pow2 (t : Fin 4) : GF5 :=
   match t.val with
   | 0 => .z1
   | 1 => .z2
@@ -2540,7 +2540,7 @@ def m177_gf5Pow2 (t : Fin 4) : GF5 :=
   | _ => .z3
 
 /-- Modular 4-tick phase advance `t ↦ (t + 1) mod 4` on `Fin 4`. -/
-def m177_nextTick4 (t : Fin 4) : Fin 4 :=
+def smc_nextTick4 (t : Fin 4) : Fin 4 :=
   match t.val with
   | 0 => ⟨1, Nat.le.step (Nat.le.step Nat.le.refl)⟩
   | 1 => ⟨2, Nat.le.step Nat.le.refl⟩
@@ -2548,7 +2548,7 @@ def m177_nextTick4 (t : Fin 4) : Fin 4 :=
   | _ => ⟨0, Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl))⟩
 
 /-- Real-axis quadrature character sign lift `GF5 → F` (`1 ↦ +1, 4 ↦ -1, {0, 2, 3} ↦ 0`). -/
-def m177_gf5Sign {F : Type u} [OrderedField F] : GF5 → F
+def smc_gf5Sign {F : Type u} [OrderedField F] : GF5 → F
   | .z0 => 0
   | .z1 => 1
   | .z2 => 0
@@ -2556,42 +2556,42 @@ def m177_gf5Sign {F : Type u} [OrderedField F] : GF5 → F
   | .z4 => -(1 : F)
 
 /-- 4-tick discrete quadrature carrier wave lifted from `GF5×` into any `[OrderedField F]`. -/
-def m177_gf5QuadWave {F : Type u} [OrderedField F] (t : Fin 4) (x : GF5) : F :=
-  m177_gf5Sign (m177_gf5Pow2 t * x)
+def smc_gf5QuadWave {F : Type u} [OrderedField F] (t : Fin 4) (x : GF5) : F :=
+  smc_gf5Sign (smc_gf5Pow2 t * x)
 
-/-- **Theorem 177.24 (`m177_gf5_character_orthogonality_and_quadrature_wronskian_lift`)**:
+/-- **Theorem 177.24 (`smc_gf5_character_orthogonality_and_quadrature_wronskian_lift`)**:
     **`GF5` Roots of `-1`, Multiplicative Orbit Zero-Sum, Zero-DC Wave Lift, Pythagorean Envelope & Discrete Wronskian**:
     1. Exact roots of `x² + 1 = 0` in `GF5` are `.z2` and `.z3`,
     2. Orbit sum `(k * 1) + (k * 2) + (k * 4) + (k * 3) = 0` in `GF5` for all `k : GF5`,
-    3. Zero-DC balance `∑_{t < 4} m177_gf5QuadWave t x = 0` in any `[OrderedField F]` for `x ≠ 0`,
+    3. Zero-DC balance `∑_{t < 4} smc_gf5QuadWave t x = 0` in any `[OrderedField F]` for `x ≠ 0`,
     4. Constant unit Pythagorean envelope `(QuadWave t x)² + (QuadWave t (2x))² = 1` for `x ≠ 0`,
     5. Constant unit discrete Wronskian determinant across consecutive ticks:
        `QuadWave t (2x) * QuadWave (t+1) x - QuadWave t x * QuadWave (t+1) (2x) = 1`
        (equivalently `QuadWave t x * QuadWave (t+1) (2x) - QuadWave t (2x) * QuadWave (t+1) x = -1`
        and `QuadWave t x * QuadWave (t+1) (3x) - QuadWave t (3x) * QuadWave (t+1) x = 1`). -/
-theorem m177_gf5_character_orthogonality_and_quadrature_wronskian_lift :
+theorem smc_gf5_character_orthogonality_and_quadrature_wronskian_lift :
     (∀ x : GF5, x * x + (1 : GF5) = 0 ↔ (x = .z2 ∨ x = .z3)) ∧
     (∀ k : GF5, (k * .z1) + (k * .z2) + (k * .z4) + (k * .z3) = .z0) ∧
     (∀ {F : Type u} [OrderedField F] (x : GF5), x ≠ .z0 →
-      finSum 4 (fun t => m177_gf5QuadWave (F := F) t x) = 0) ∧
+      finSum 4 (fun t => smc_gf5QuadWave (F := F) t x) = 0) ∧
     (∀ {F : Type u} [OrderedField F] (x : GF5), x ≠ .z0 →
       ∀ t : Fin 4,
-        sq (m177_gf5QuadWave (F := F) t x) +
-        sq (m177_gf5QuadWave (F := F) t (.z2 * x)) = 1) ∧
+        sq (smc_gf5QuadWave (F := F) t x) +
+        sq (smc_gf5QuadWave (F := F) t (.z2 * x)) = 1) ∧
     (∀ {F : Type u} [OrderedField F] (x : GF5), x ≠ .z0 →
       ∀ t : Fin 4,
-        m177_gf5QuadWave (F := F) t (.z2 * x) *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) x -
-        m177_gf5QuadWave (F := F) t x *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) (.z2 * x) = 1 ∧
-        m177_gf5QuadWave (F := F) t x *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) (.z2 * x) -
-        m177_gf5QuadWave (F := F) t (.z2 * x) *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) x = -(1 : F) ∧
-        m177_gf5QuadWave (F := F) t x *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) (.z3 * x) -
-        m177_gf5QuadWave (F := F) t (.z3 * x) *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) x = 1) := by
+        smc_gf5QuadWave (F := F) t (.z2 * x) *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) x -
+        smc_gf5QuadWave (F := F) t x *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) (.z2 * x) = 1 ∧
+        smc_gf5QuadWave (F := F) t x *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) (.z2 * x) -
+        smc_gf5QuadWave (F := F) t (.z2 * x) *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) x = -(1 : F) ∧
+        smc_gf5QuadWave (F := F) t x *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) (.z3 * x) -
+        smc_gf5QuadWave (F := F) t (.z3 * x) *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) x = 1) := by
   have h_roots : ∀ x : GF5, x * x + (1 : GF5) = 0 ↔ (x = .z2 ∨ x = .z3) := by
     intro x
     cases x with
@@ -2603,7 +2603,7 @@ theorem m177_gf5_character_orthogonality_and_quadrature_wronskian_lift :
   have h_orbit : ∀ k : GF5, (k * .z1) + (k * .z2) + (k * .z4) + (k * .z3) = .z0 :=
     fun k => by cases k <;> rfl
   have h_dc : ∀ {F : Type u} [OrderedField F] (x : GF5), x ≠ .z0 →
-      finSum 4 (fun t => m177_gf5QuadWave (F := F) t x) = 0 := by
+      finSum 4 (fun t => smc_gf5QuadWave (F := F) t x) = 0 := by
     intro F _ x hx
     cases x with
     | z0 => exact False.elim (hx rfl)
@@ -2619,7 +2619,7 @@ theorem m177_gf5_character_orthogonality_and_quadrature_wronskian_lift :
     | z4 =>
       show ((((0 : F) + (-(1 : F))) + 0) + 1) + 0 = 0
       rw [zero_add (-(1 : F)), add_zero (-(1 : F)), add_zero ((-(1 : F)) + 1), neg_add_cancel (1 : F)]
-  have h_pow_step : ∀ t : Fin 4, m177_gf5Pow2 (m177_nextTick4 t) = .z2 * m177_gf5Pow2 t := by
+  have h_pow_step : ∀ t : Fin 4, smc_gf5Pow2 (smc_nextTick4 t) = .z2 * smc_gf5Pow2 t := by
     intro t
     cases p177b_fin4_cases t with
     | inl h0 => rw [h0]; rfl
@@ -2630,7 +2630,7 @@ theorem m177_gf5_character_orthogonality_and_quadrature_wronskian_lift :
         cases hr2 with
         | inl h2 => rw [h2]; rfl
         | inr h3 => rw [h3]; rfl
-  have h_pow_nz : ∀ t : Fin 4, m177_gf5Pow2 t ≠ .z0 := by
+  have h_pow_nz : ∀ t : Fin 4, smc_gf5Pow2 t ≠ .z0 := by
     intro t
     cases p177b_fin4_cases t with
     | inl h0 => rw [h0]; exact fun h => GF5.noConfusion h
@@ -2653,14 +2653,14 @@ theorem m177_gf5_character_orthogonality_and_quadrature_wronskian_lift :
     fun p x => by cases p <;> cases x <;> rfl
   have h_pyth : ∀ {F : Type u} [OrderedField F] (x : GF5), x ≠ .z0 →
       ∀ t : Fin 4,
-        sq (m177_gf5QuadWave (F := F) t x) +
-        sq (m177_gf5QuadWave (F := F) t (.z2 * x)) = 1 := by
+        sq (smc_gf5QuadWave (F := F) t x) +
+        sq (smc_gf5QuadWave (F := F) t (.z2 * x)) = 1 := by
     intro F _ x hx t
-    unfold m177_gf5QuadWave
-    rw [h_gf5_shift2 (m177_gf5Pow2 t) x]
-    have hu_nz : m177_gf5Pow2 t * x ≠ .z0 :=
+    unfold smc_gf5QuadWave
+    rw [h_gf5_shift2 (smc_gf5Pow2 t) x]
+    have hu_nz : smc_gf5Pow2 t * x ≠ .z0 :=
       NonOrderedField.mul_ne_zero (h_pow_nz t) hx
-    cases hm : m177_gf5Pow2 t * x with
+    cases hm : smc_gf5Pow2 t * x with
     | z0 => exact False.elim (hu_nz hm)
     | z1 =>
       show (1 : F) * 1 + (0 : F) * 0 = 1
@@ -2676,33 +2676,33 @@ theorem m177_gf5_character_orthogonality_and_quadrature_wronskian_lift :
       rw [neg_mul_neg, mul_one, mul_zero, add_zero]
   have h_wron : ∀ {F : Type u} [OrderedField F] (x : GF5), x ≠ .z0 →
       ∀ t : Fin 4,
-        m177_gf5QuadWave (F := F) t (.z2 * x) *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) x -
-        m177_gf5QuadWave (F := F) t x *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) (.z2 * x) = 1 ∧
-        m177_gf5QuadWave (F := F) t x *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) (.z2 * x) -
-        m177_gf5QuadWave (F := F) t (.z2 * x) *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) x = -(1 : F) ∧
-        m177_gf5QuadWave (F := F) t x *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) (.z3 * x) -
-        m177_gf5QuadWave (F := F) t (.z3 * x) *
-          m177_gf5QuadWave (F := F) (m177_nextTick4 t) x = 1 := by
+        smc_gf5QuadWave (F := F) t (.z2 * x) *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) x -
+        smc_gf5QuadWave (F := F) t x *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) (.z2 * x) = 1 ∧
+        smc_gf5QuadWave (F := F) t x *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) (.z2 * x) -
+        smc_gf5QuadWave (F := F) t (.z2 * x) *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) x = -(1 : F) ∧
+        smc_gf5QuadWave (F := F) t x *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) (.z3 * x) -
+        smc_gf5QuadWave (F := F) t (.z3 * x) *
+          smc_gf5QuadWave (F := F) (smc_nextTick4 t) x = 1 := by
     intro F _ x hx t
-    unfold m177_gf5QuadWave
+    unfold smc_gf5QuadWave
     rw [h_pow_step t,
-        h_gf5_shift2 (m177_gf5Pow2 t) x,
-        h_gf5_shift3 (m177_gf5Pow2 t) x,
-        h_gf5_next (m177_gf5Pow2 t) x,
-        h_gf5_next2 (m177_gf5Pow2 t) x,
-        h_gf5_next3 (m177_gf5Pow2 t) x]
-    have hu_nz : m177_gf5Pow2 t * x ≠ .z0 :=
+        h_gf5_shift2 (smc_gf5Pow2 t) x,
+        h_gf5_shift3 (smc_gf5Pow2 t) x,
+        h_gf5_next (smc_gf5Pow2 t) x,
+        h_gf5_next2 (smc_gf5Pow2 t) x,
+        h_gf5_next3 (smc_gf5Pow2 t) x]
+    have hu_nz : smc_gf5Pow2 t * x ≠ .z0 :=
       NonOrderedField.mul_ne_zero (h_pow_nz t) hx
     have h_0_sub_neg1 : (0 : F) - (-(1 : F)) = 1 := by
       rw [sub_eq_add_neg, neg_neg, zero_add]
     have h_0_sub_1 : (0 : F) - (1 : F) = -(1 : F) := by
       rw [sub_eq_add_neg, zero_add]
-    cases hm : m177_gf5Pow2 t * x with
+    cases hm : smc_gf5Pow2 t * x with
     | z0 => exact False.elim (hu_nz hm)
     | z1 =>
       refine ⟨?_, ?_, ?_⟩
@@ -2738,8 +2738,8 @@ theorem m177_gf5_character_orthogonality_and_quadrature_wronskian_lift :
         rw [neg_mul_neg, mul_one, mul_zero, sub_zero]
   exact ⟨h_roots, h_orbit, h_dc, h_pyth, h_wron⟩
 
-/-- Gaussian quadratic ring extension `R[i] = R × R` (`i² = -1`) over any root `m177_CommRingCore R`. -/
-def m177_gaussianCommRingCore {R : Type u} (C : m177_CommRingCore R) : m177_CommRingCore (R × R) where
+/-- Gaussian quadratic ring extension `R[i] = R × R` (`i² = -1`) over any root `smc_CommRingCore R`. -/
+def smc_gaussianCommRingCore {R : Type u} (C : smc_CommRingCore R) : smc_CommRingCore (R × R) where
   zero := (C.zero, C.zero)
   one := (C.one, C.zero)
   add := fun p q => (C.add p.1 q.1, C.add p.2 q.2)
@@ -2839,24 +2839,24 @@ def m177_gaussianCommRingCore {R : Type u} (C : m177_CommRingCore R) : m177_Comm
 
 /-- Universal Gaussian ring-extension map `(a, b) ↦ φ(a) + φ(b) * j` from `R × R` into `[NonOrderedField K]`
     equipped with a root `j * j = -1`. -/
-def m177_commRingGaussianMap {R : Type u} {K : Type u} [NonOrderedField K]
-    (C : m177_CommRingCore R)
-    (φ : m177_RingHom C (m177_nonOrderedToCommRingCore K))
+def smc_commRingGaussianMap {R : Type u} {K : Type u} [NonOrderedField K]
+    (C : smc_CommRingCore R)
+    (φ : smc_RingHom C (smc_nonOrderedToCommRingCore K))
     (j : K) (_hj : j * j = -(1 : K)) : R × R → K :=
   fun p => φ.toFun p.1 + φ.toFun p.2 * j
 
-/-- **Theorem 177.25 (`m177_commRing_gaussian_lift_into_gf5_conjugate_pair`)**:
+/-- **Theorem 177.25 (`smc_commRing_gaussian_lift_into_gf5_conjugate_pair`)**:
     **Universal Gaussian Ring Lift `R[i] → GF5` via Conjugate Imaginary Roots `{.z2, .z3}`**:
     While Theorem 177.21 forbids any *field* homomorphism `ComplexExt F → GF5`, any root commutative ring
-    homomorphism `φ : C → GF5` lifts across `m177_gaussianCommRingCore C` into TWO distinct conjugate
+    homomorphism `φ : C → GF5` lifts across `smc_gaussianCommRingCore C` into TWO distinct conjugate
     ring homomorphisms `ψ₂, ψ₃ : R × R → GF5` sending `(0, 1)` to `.z2` and `.z3` respectively,
     whose product recovers the exact sum-of-squares Gaussian norm `φ(a)² + φ(b)²` in `GF5`! -/
-theorem m177_commRing_gaussian_lift_into_gf5_conjugate_pair
-    {R : Type} (C : m177_CommRingCore R)
-    (φ : m177_RingHom C (m177_nonOrderedToCommRingCore GF5)) :
-    let G := m177_gaussianCommRingCore C
-    let ψ₂ := m177_commRingGaussianMap C φ GF5.z2 (rfl : GF5.z2 * GF5.z2 = -(1 : GF5))
-    let ψ₃ := m177_commRingGaussianMap C φ GF5.z3 (rfl : GF5.z3 * GF5.z3 = -(1 : GF5))
+theorem smc_commRing_gaussian_lift_into_gf5_conjugate_pair
+    {R : Type} (C : smc_CommRingCore R)
+    (φ : smc_RingHom C (smc_nonOrderedToCommRingCore GF5)) :
+    let G := smc_gaussianCommRingCore C
+    let ψ₂ := smc_commRingGaussianMap C φ GF5.z2 (rfl : GF5.z2 * GF5.z2 = -(1 : GF5))
+    let ψ₃ := smc_commRingGaussianMap C φ GF5.z3 (rfl : GF5.z3 * GF5.z3 = -(1 : GF5))
     (ψ₂ G.zero = 0 ∧ ψ₂ G.one = 1 ∧
       (∀ p q : R × R, ψ₂ (G.add p q) = ψ₂ p + ψ₂ q) ∧
       (∀ p q : R × R, ψ₂ (G.mul p q) = ψ₂ p * ψ₂ q)) ∧
@@ -2882,7 +2882,7 @@ theorem m177_commRing_gaussian_lift_into_gf5_conjugate_pair
       _ = φ.toFun a + (-(φ.toFun b)) := by rw [h_phi_neg b]
       _ = φ.toFun a - φ.toFun b := rfl
   have h_hom_gen : ∀ (j : GF5) (hj : j * j = -(1 : GF5)),
-      let ψ := m177_commRingGaussianMap C φ j hj
+      let ψ := smc_commRingGaussianMap C φ j hj
       ψ G.zero = 0 ∧ ψ G.one = 1 ∧
       (∀ p q : R × R, ψ (G.add p q) = ψ p + ψ q) ∧
       (∀ p q : R × R, ψ (G.mul p q) = ψ p * ψ q) := by
@@ -2948,8 +2948,8 @@ private def p177c_basisVec {K : Type u} [NonOrderedField K] {n : Nat}
 
 private theorem p177c_dot_basis_left {K : Type u} [NonOrderedField K] {n : Nat}
     (k0 : Fin n) (x : Fin n → K) :
-    m175_nof_dot (p177c_basisVec k0) x = x k0 :=
-  calc m175_nof_dot (p177c_basisVec k0) x
+    nofFld_nof_dot (p177c_basisVec k0) x = x k0 :=
+  calc nofFld_nof_dot (p177c_basisVec k0) x
     _ = finSum n (fun k => if k0 = k then x k else 0) :=
       _root_.AxiomaticCircuits.finSum_congr (fun k => by
         show (if k0 = k then (1 : K) else 0) * x k = if k0 = k then x k else 0
@@ -2964,14 +2964,14 @@ private theorem p177c_dot_basis_left {K : Type u} [NonOrderedField K] {n : Nat}
 
 private theorem p177c_dot_congr_left {K : Type u} [NonOrderedField K] {n : Nat}
     {u1 u2 : Fin n → K} (v : Fin n → K) (hu : ∀ k, u1 k = u2 k) :
-    m175_nof_dot u1 v = m175_nof_dot u2 v :=
+    nofFld_nof_dot u1 v = nofFld_nof_dot u2 v :=
   _root_.AxiomaticCircuits.finSum_congr (fun k => by rw [hu k])
 
 
 
 
 
-/-- **Theorem 177.26 (`m177_divergence_pushforward_naturality_and_global_charge_conservation`)**:
+/-- **Theorem 177.26 (`smc_divergence_pushforward_naturality_and_global_charge_conservation`)**:
     **Functorial Nodal Divergence Chain-Map Naturality (`∂_{G₂} ∘ f₁_* = f₀_* ∘ ∂_{G₁}`),
     Direct KCL Pushforward & Universal Global Nodal Charge Conservation over `NonOrderedField K`**:
     Over ANY `[NonOrderedField K]`:
@@ -2982,53 +2982,53 @@ private theorem p177c_dot_congr_left {K : Type u} [NonOrderedField K] {n : Nat}
     3. **Universal Global Nodal Divergence Sum Zero**: on every directed graph `G : CircuitGraph V E` and every
        branch current `i : Fin E → K`, the sum of nodal divergences over all `V` vertices vanishes identically
        (`∑_{v < V} div_G i v = 0`). -/
-theorem m177_divergence_pushforward_naturality_and_global_charge_conservation
+theorem smc_divergence_pushforward_naturality_and_global_charge_conservation
     {K : Type u} [NonOrderedField K] :
-    (∀ {G1 G2 : m177_CircuitGraphObj} (f : m177_CircuitGraphHom G1 G2)
+    (∀ {G1 G2 : smc_CircuitGraphObj} (f : smc_CircuitGraphHom G1 G2)
        (i1 : Fin G1.E → K) (v2 : Fin G2.V),
-      m175_nof_divergence G2.graph (m177_pushforwardCurrent f i1) v2 =
-      m177_pushforwardNode f (m175_nof_divergence G1.graph i1) v2) ∧
-    (∀ {G1 G2 : m177_CircuitGraphObj} (f : m177_CircuitGraphHom G1 G2)
+      nofFld_nof_divergence G2.graph (smc_pushforwardCurrent f i1) v2 =
+      smc_pushforwardNode f (nofFld_nof_divergence G1.graph i1) v2) ∧
+    (∀ {G1 G2 : smc_CircuitGraphObj} (f : smc_CircuitGraphHom G1 G2)
        (i1 : Fin G1.E → K),
-      (∀ v1 : Fin G1.V, m175_nof_divergence G1.graph i1 v1 = 0) →
-      (∀ v2 : Fin G2.V, m175_nof_divergence G2.graph (m177_pushforwardCurrent f i1) v2 = 0)) ∧
+      (∀ v1 : Fin G1.V, nofFld_nof_divergence G1.graph i1 v1 = 0) →
+      (∀ v2 : Fin G2.V, nofFld_nof_divergence G2.graph (smc_pushforwardCurrent f i1) v2 = 0)) ∧
     (∀ {V E : Nat} (G : CircuitGraph V E) (i : Fin E → K),
-      finSum V (m175_nof_divergence G i) = 0) := by
+      finSum V (nofFld_nof_divergence G i) = 0) := by
   have h_chain :
-      ∀ {G1 G2 : m177_CircuitGraphObj} (f : m177_CircuitGraphHom G1 G2)
+      ∀ {G1 G2 : smc_CircuitGraphObj} (f : smc_CircuitGraphHom G1 G2)
         (i1 : Fin G1.E → K) (v2 : Fin G2.V),
-        m175_nof_divergence G2.graph (m177_pushforwardCurrent f i1) v2 =
-        m177_pushforwardNode f (m175_nof_divergence G1.graph i1) v2 := by
+        nofFld_nof_divergence G2.graph (smc_pushforwardCurrent f i1) v2 =
+        smc_pushforwardNode f (nofFld_nof_divergence G1.graph i1) v2 := by
     intro G1 G2 f i1 v2
-    have h9 := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
-    calc m175_nof_divergence G2.graph (m177_pushforwardCurrent f i1) v2
-      _ = m175_nof_dot (p177c_basisVec v2)
-            (m175_nof_divergence G2.graph (m177_pushforwardCurrent f i1)) :=
+    have h9 := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
+    calc nofFld_nof_divergence G2.graph (smc_pushforwardCurrent f i1) v2
+      _ = nofFld_nof_dot (p177c_basisVec v2)
+            (nofFld_nof_divergence G2.graph (smc_pushforwardCurrent f i1)) :=
         (p177c_dot_basis_left v2 _).symm
-      _ = m175_nof_dot (m175_nof_coboundary G2.graph (p177c_basisVec v2))
-            (m177_pushforwardCurrent f i1) :=
-        (m175_nof_discrete_green_gauss G2.graph (p177c_basisVec v2)
-          (m177_pushforwardCurrent f i1)).symm
-      _ = m175_nof_dot (m177_pullbackEdge f (m175_nof_coboundary G2.graph (p177c_basisVec v2)))
+      _ = nofFld_nof_dot (nofFld_nof_coboundary G2.graph (p177c_basisVec v2))
+            (smc_pushforwardCurrent f i1) :=
+        (nofFld_nof_discrete_green_gauss G2.graph (p177c_basisVec v2)
+          (smc_pushforwardCurrent f i1)).symm
+      _ = nofFld_nof_dot (smc_pullbackEdge f (nofFld_nof_coboundary G2.graph (p177c_basisVec v2)))
             i1 :=
-        (h9.2.1 (m175_nof_coboundary G2.graph (p177c_basisVec v2)) i1).symm
-      _ = m175_nof_dot (m175_nof_coboundary G1.graph (m177_pullbackPot f (p177c_basisVec v2)))
+        (h9.2.1 (nofFld_nof_coboundary G2.graph (p177c_basisVec v2)) i1).symm
+      _ = nofFld_nof_dot (nofFld_nof_coboundary G1.graph (smc_pullbackPot f (p177c_basisVec v2)))
             i1 :=
         p177c_dot_congr_left i1 (fun e1 => (h9.1 (p177c_basisVec v2) e1).symm)
-      _ = m175_nof_dot (m177_pullbackPot f (p177c_basisVec v2))
-            (m175_nof_divergence G1.graph i1) :=
-        m175_nof_discrete_green_gauss G1.graph (m177_pullbackPot f (p177c_basisVec v2)) i1
-      _ = m175_nof_dot (p177c_basisVec v2)
-            (m177_pushforwardNode f (m175_nof_divergence G1.graph i1)) :=
-        h9.2.2.1 (p177c_basisVec v2) (m175_nof_divergence G1.graph i1)
-      _ = m177_pushforwardNode f (m175_nof_divergence G1.graph i1) v2 :=
+      _ = nofFld_nof_dot (smc_pullbackPot f (p177c_basisVec v2))
+            (nofFld_nof_divergence G1.graph i1) :=
+        nofFld_nof_discrete_green_gauss G1.graph (smc_pullbackPot f (p177c_basisVec v2)) i1
+      _ = nofFld_nof_dot (p177c_basisVec v2)
+            (smc_pushforwardNode f (nofFld_nof_divergence G1.graph i1)) :=
+        h9.2.2.1 (p177c_basisVec v2) (nofFld_nof_divergence G1.graph i1)
+      _ = smc_pushforwardNode f (nofFld_nof_divergence G1.graph i1) v2 :=
         p177c_dot_basis_left v2 _
   refine ⟨h_chain, ?_, ?_⟩
   · intro G1 G2 f i1 hkcl v2
     rw [h_chain f i1 v2]
-    unfold m177_pushforwardNode
+    unfold smc_pushforwardNode
     calc finSum G1.V (fun v1 =>
-          if f.mapV v1 = v2 then m175_nof_divergence G1.graph i1 v1 else 0)
+          if f.mapV v1 = v2 then nofFld_nof_divergence G1.graph i1 v1 else 0)
       _ = finSum G1.V (fun _ => (0 : K)) :=
         _root_.AxiomaticCircuits.finSum_congr (fun v1 => by
           cases (inferInstance : Decidable (f.mapV v1 = v2)) with
@@ -3039,168 +3039,168 @@ theorem m177_divergence_pushforward_naturality_and_global_charge_conservation
             exact if_neg h)
       _ = 0 := _root_.AxiomaticCircuits.finSum_zero G1.V
   · intro V E G i
-    calc finSum V (m175_nof_divergence G i)
-      _ = m175_nof_dot (fun _ : Fin V => (1 : K)) (m175_nof_divergence G i) :=
-        _root_.AxiomaticCircuits.finSum_congr (fun v => (NonOrderedField.one_mul (m175_nof_divergence G i v)).symm)
-      _ = m175_nof_dot (m175_nof_coboundary G (fun _ : Fin V => (1 : K))) i :=
-        (m175_nof_discrete_green_gauss G (fun _ : Fin V => (1 : K)) i).symm
+    calc finSum V (nofFld_nof_divergence G i)
+      _ = nofFld_nof_dot (fun _ : Fin V => (1 : K)) (nofFld_nof_divergence G i) :=
+        _root_.AxiomaticCircuits.finSum_congr (fun v => (NonOrderedField.one_mul (nofFld_nof_divergence G i v)).symm)
+      _ = nofFld_nof_dot (nofFld_nof_coboundary G (fun _ : Fin V => (1 : K))) i :=
+        (nofFld_nof_discrete_green_gauss G (fun _ : Fin V => (1 : K)) i).symm
       _ = finSum E (fun _ => (0 : K)) :=
         _root_.AxiomaticCircuits.finSum_congr (fun e => by
           show ((1 : K) - 1) * i e = 0
           rw [NonOrderedField.sub_self (1 : K), NonOrderedField.zero_mul])
       _ = 0 := _root_.AxiomaticCircuits.finSum_zero E
 
-/-- **Theorem 177.27 (`m177_cochain_pullback_and_chain_pushforward_functoriality`)**:
+/-- **Theorem 177.27 (`smc_cochain_pullback_and_chain_pushforward_functoriality`)**:
     **Full Contravariant Cochain Pullback & Covariant Chain Pushforward Functoriality on `CircGraph`**:
-    Over ANY `[NonOrderedField K]`, potential 0-cochain pullback `m177_pullbackPot`, branch-voltage 1-cochain
-    pullback `m177_pullbackEdge`, branch-current 1-chain pushforward `m177_pushforwardCurrent`, and nodal-charge
-    0-chain pushforward `m177_pushforwardNode` preserve identities, compose contravariantly/covariantly across
-    `G₁ → G₂ → G₃`, and respect `m177_CircuitGraphECat.equiv` pointwise. -/
-theorem m177_cochain_pullback_and_chain_pushforward_functoriality
+    Over ANY `[NonOrderedField K]`, potential 0-cochain pullback `smc_pullbackPot`, branch-voltage 1-cochain
+    pullback `smc_pullbackEdge`, branch-current 1-chain pushforward `smc_pushforwardCurrent`, and nodal-charge
+    0-chain pushforward `smc_pushforwardNode` preserve identities, compose contravariantly/covariantly across
+    `G₁ → G₂ → G₃`, and respect `smc_CircuitGraphECat.equiv` pointwise. -/
+theorem smc_cochain_pullback_and_chain_pushforward_functoriality
     {K : Type u} [NonOrderedField K] :
-    ((∀ (G : m177_CircuitGraphObj) (phi : Fin G.V → K) (v : Fin G.V),
-        m177_pullbackPot (m177_CircuitGraphECat.id G) phi v = phi v) ∧
-     (∀ {G1 G2 G3 : m177_CircuitGraphObj}
-        (f : m177_CircuitGraphHom G1 G2) (g : m177_CircuitGraphHom G2 G3)
+    ((∀ (G : smc_CircuitGraphObj) (phi : Fin G.V → K) (v : Fin G.V),
+        smc_pullbackPot (smc_CircuitGraphECat.id G) phi v = phi v) ∧
+     (∀ {G1 G2 G3 : smc_CircuitGraphObj}
+        (f : smc_CircuitGraphHom G1 G2) (g : smc_CircuitGraphHom G2 G3)
         (phi3 : Fin G3.V → K) (v1 : Fin G1.V),
-        m177_pullbackPot (m177_CircuitGraphECat.comp f g) phi3 v1 =
-        m177_pullbackPot f (m177_pullbackPot g phi3) v1)) ∧
-    ((∀ (G : m177_CircuitGraphObj) (x : Fin G.E → K) (e : Fin G.E),
-        m177_pullbackEdge (m177_CircuitGraphECat.id G) x e = x e) ∧
-     (∀ {G1 G2 G3 : m177_CircuitGraphObj}
-        (f : m177_CircuitGraphHom G1 G2) (g : m177_CircuitGraphHom G2 G3)
+        smc_pullbackPot (smc_CircuitGraphECat.comp f g) phi3 v1 =
+        smc_pullbackPot f (smc_pullbackPot g phi3) v1)) ∧
+    ((∀ (G : smc_CircuitGraphObj) (x : Fin G.E → K) (e : Fin G.E),
+        smc_pullbackEdge (smc_CircuitGraphECat.id G) x e = x e) ∧
+     (∀ {G1 G2 G3 : smc_CircuitGraphObj}
+        (f : smc_CircuitGraphHom G1 G2) (g : smc_CircuitGraphHom G2 G3)
         (x3 : Fin G3.E → K) (e1 : Fin G1.E),
-        m177_pullbackEdge (m177_CircuitGraphECat.comp f g) x3 e1 =
-        m177_pullbackEdge f (m177_pullbackEdge g x3) e1)) ∧
-    ((∀ (G : m177_CircuitGraphObj) (i : Fin G.E → K) (e : Fin G.E),
-        m177_pushforwardCurrent (m177_CircuitGraphECat.id G) i e = i e) ∧
-     (∀ {G1 G2 G3 : m177_CircuitGraphObj}
-        (f : m177_CircuitGraphHom G1 G2) (g : m177_CircuitGraphHom G2 G3)
+        smc_pullbackEdge (smc_CircuitGraphECat.comp f g) x3 e1 =
+        smc_pullbackEdge f (smc_pullbackEdge g x3) e1)) ∧
+    ((∀ (G : smc_CircuitGraphObj) (i : Fin G.E → K) (e : Fin G.E),
+        smc_pushforwardCurrent (smc_CircuitGraphECat.id G) i e = i e) ∧
+     (∀ {G1 G2 G3 : smc_CircuitGraphObj}
+        (f : smc_CircuitGraphHom G1 G2) (g : smc_CircuitGraphHom G2 G3)
         (i1 : Fin G1.E → K) (e3 : Fin G3.E),
-        m177_pushforwardCurrent (m177_CircuitGraphECat.comp f g) i1 e3 =
-        m177_pushforwardCurrent g (m177_pushforwardCurrent f i1) e3)) ∧
-    ((∀ (G : m177_CircuitGraphObj) (q : Fin G.V → K) (v : Fin G.V),
-        m177_pushforwardNode (m177_CircuitGraphECat.id G) q v = q v) ∧
-     (∀ {G1 G2 G3 : m177_CircuitGraphObj}
-        (f : m177_CircuitGraphHom G1 G2) (g : m177_CircuitGraphHom G2 G3)
+        smc_pushforwardCurrent (smc_CircuitGraphECat.comp f g) i1 e3 =
+        smc_pushforwardCurrent g (smc_pushforwardCurrent f i1) e3)) ∧
+    ((∀ (G : smc_CircuitGraphObj) (q : Fin G.V → K) (v : Fin G.V),
+        smc_pushforwardNode (smc_CircuitGraphECat.id G) q v = q v) ∧
+     (∀ {G1 G2 G3 : smc_CircuitGraphObj}
+        (f : smc_CircuitGraphHom G1 G2) (g : smc_CircuitGraphHom G2 G3)
         (q1 : Fin G1.V → K) (v3 : Fin G3.V),
-        m177_pushforwardNode (m177_CircuitGraphECat.comp f g) q1 v3 =
-        m177_pushforwardNode g (m177_pushforwardNode f q1) v3)) ∧
-    (∀ {G1 G2 : m177_CircuitGraphObj} {f1 f2 : m177_CircuitGraphHom G1 G2},
-      m177_CircuitGraphECat.equiv f1 f2 →
+        smc_pushforwardNode (smc_CircuitGraphECat.comp f g) q1 v3 =
+        smc_pushforwardNode g (smc_pushforwardNode f q1) v3)) ∧
+    (∀ {G1 G2 : smc_CircuitGraphObj} {f1 f2 : smc_CircuitGraphHom G1 G2},
+      smc_CircuitGraphECat.equiv f1 f2 →
       (∀ (phi2 : Fin G2.V → K) (v1 : Fin G1.V),
-        m177_pullbackPot f1 phi2 v1 = m177_pullbackPot f2 phi2 v1) ∧
+        smc_pullbackPot f1 phi2 v1 = smc_pullbackPot f2 phi2 v1) ∧
       (∀ (x2 : Fin G2.E → K) (e1 : Fin G1.E),
-        m177_pullbackEdge f1 x2 e1 = m177_pullbackEdge f2 x2 e1) ∧
+        smc_pullbackEdge f1 x2 e1 = smc_pullbackEdge f2 x2 e1) ∧
       (∀ (i1 : Fin G1.E → K) (e2 : Fin G2.E),
-        m177_pushforwardCurrent f1 i1 e2 = m177_pushforwardCurrent f2 i1 e2) ∧
+        smc_pushforwardCurrent f1 i1 e2 = smc_pushforwardCurrent f2 i1 e2) ∧
       (∀ (q1 : Fin G1.V → K) (v2 : Fin G2.V),
-        m177_pushforwardNode f1 q1 v2 = m177_pushforwardNode f2 q1 v2)) := by
+        smc_pushforwardNode f1 q1 v2 = smc_pushforwardNode f2 q1 v2)) := by
   refine ⟨⟨fun _ _ _ => rfl, fun _ _ _ _ => rfl⟩,
           ⟨fun _ _ _ => rfl, fun _ _ _ _ => rfl⟩,
           ⟨?_, ?_⟩,
           ⟨?_, ?_⟩,
           ?_⟩
   · intro G i e
-    have h_id := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
-      (K := K) (m177_CircuitGraphECat.id G)
-    calc m177_pushforwardCurrent (m177_CircuitGraphECat.id G) i e
-      _ = m175_nof_dot (p177c_basisVec e)
-            (m177_pushforwardCurrent (m177_CircuitGraphECat.id G) i) :=
+    have h_id := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl
+      (K := K) (smc_CircuitGraphECat.id G)
+    calc smc_pushforwardCurrent (smc_CircuitGraphECat.id G) i e
+      _ = nofFld_nof_dot (p177c_basisVec e)
+            (smc_pushforwardCurrent (smc_CircuitGraphECat.id G) i) :=
         (p177c_dot_basis_left e _).symm
-      _ = m175_nof_dot
-            (m177_pullbackEdge (m177_CircuitGraphECat.id G) (p177c_basisVec e)) i :=
+      _ = nofFld_nof_dot
+            (smc_pullbackEdge (smc_CircuitGraphECat.id G) (p177c_basisVec e)) i :=
         (h_id.2.1 (p177c_basisVec e) i).symm
       _ = i e := p177c_dot_basis_left e i
   · intro G1 G2 G3 f g i1 e3
-    have hf := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
-    have hg := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) g
-    have hfg := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
-      (K := K) (m177_CircuitGraphECat.comp f g)
-    calc m177_pushforwardCurrent (m177_CircuitGraphECat.comp f g) i1 e3
-      _ = m175_nof_dot (p177c_basisVec e3)
-            (m177_pushforwardCurrent (m177_CircuitGraphECat.comp f g) i1) :=
+    have hf := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
+    have hg := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) g
+    have hfg := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl
+      (K := K) (smc_CircuitGraphECat.comp f g)
+    calc smc_pushforwardCurrent (smc_CircuitGraphECat.comp f g) i1 e3
+      _ = nofFld_nof_dot (p177c_basisVec e3)
+            (smc_pushforwardCurrent (smc_CircuitGraphECat.comp f g) i1) :=
         (p177c_dot_basis_left e3 _).symm
-      _ = m175_nof_dot
-            (m177_pullbackEdge (m177_CircuitGraphECat.comp f g) (p177c_basisVec e3)) i1 :=
+      _ = nofFld_nof_dot
+            (smc_pullbackEdge (smc_CircuitGraphECat.comp f g) (p177c_basisVec e3)) i1 :=
         (hfg.2.1 (p177c_basisVec e3) i1).symm
-      _ = m175_nof_dot (m177_pullbackEdge g (p177c_basisVec e3))
-            (m177_pushforwardCurrent f i1) :=
-        hf.2.1 (m177_pullbackEdge g (p177c_basisVec e3)) i1
-      _ = m175_nof_dot (p177c_basisVec e3)
-            (m177_pushforwardCurrent g (m177_pushforwardCurrent f i1)) :=
-        hg.2.1 (p177c_basisVec e3) (m177_pushforwardCurrent f i1)
-      _ = m177_pushforwardCurrent g (m177_pushforwardCurrent f i1) e3 :=
+      _ = nofFld_nof_dot (smc_pullbackEdge g (p177c_basisVec e3))
+            (smc_pushforwardCurrent f i1) :=
+        hf.2.1 (smc_pullbackEdge g (p177c_basisVec e3)) i1
+      _ = nofFld_nof_dot (p177c_basisVec e3)
+            (smc_pushforwardCurrent g (smc_pushforwardCurrent f i1)) :=
+        hg.2.1 (p177c_basisVec e3) (smc_pushforwardCurrent f i1)
+      _ = smc_pushforwardCurrent g (smc_pushforwardCurrent f i1) e3 :=
         p177c_dot_basis_left e3 _
   · intro G q v
-    have h_id := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
-      (K := K) (m177_CircuitGraphECat.id G)
-    calc m177_pushforwardNode (m177_CircuitGraphECat.id G) q v
-      _ = m175_nof_dot (p177c_basisVec v)
-            (m177_pushforwardNode (m177_CircuitGraphECat.id G) q) :=
+    have h_id := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl
+      (K := K) (smc_CircuitGraphECat.id G)
+    calc smc_pushforwardNode (smc_CircuitGraphECat.id G) q v
+      _ = nofFld_nof_dot (p177c_basisVec v)
+            (smc_pushforwardNode (smc_CircuitGraphECat.id G) q) :=
         (p177c_dot_basis_left v _).symm
-      _ = m175_nof_dot
-            (m177_pullbackPot (m177_CircuitGraphECat.id G) (p177c_basisVec v)) q :=
+      _ = nofFld_nof_dot
+            (smc_pullbackPot (smc_CircuitGraphECat.id G) (p177c_basisVec v)) q :=
         (h_id.2.2.1 (p177c_basisVec v) q).symm
       _ = q v := p177c_dot_basis_left v q
   · intro G1 G2 G3 f g q1 v3
-    have hf := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
-    have hg := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) g
-    have hfg := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl
-      (K := K) (m177_CircuitGraphECat.comp f g)
-    calc m177_pushforwardNode (m177_CircuitGraphECat.comp f g) q1 v3
-      _ = m175_nof_dot (p177c_basisVec v3)
-            (m177_pushforwardNode (m177_CircuitGraphECat.comp f g) q1) :=
+    have hf := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
+    have hg := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) g
+    have hfg := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl
+      (K := K) (smc_CircuitGraphECat.comp f g)
+    calc smc_pushforwardNode (smc_CircuitGraphECat.comp f g) q1 v3
+      _ = nofFld_nof_dot (p177c_basisVec v3)
+            (smc_pushforwardNode (smc_CircuitGraphECat.comp f g) q1) :=
         (p177c_dot_basis_left v3 _).symm
-      _ = m175_nof_dot
-            (m177_pullbackPot (m177_CircuitGraphECat.comp f g) (p177c_basisVec v3)) q1 :=
+      _ = nofFld_nof_dot
+            (smc_pullbackPot (smc_CircuitGraphECat.comp f g) (p177c_basisVec v3)) q1 :=
         (hfg.2.2.1 (p177c_basisVec v3) q1).symm
-      _ = m175_nof_dot (m177_pullbackPot g (p177c_basisVec v3))
-            (m177_pushforwardNode f q1) :=
-        hf.2.2.1 (m177_pullbackPot g (p177c_basisVec v3)) q1
-      _ = m175_nof_dot (p177c_basisVec v3)
-            (m177_pushforwardNode g (m177_pushforwardNode f q1)) :=
-        hg.2.2.1 (p177c_basisVec v3) (m177_pushforwardNode f q1)
-      _ = m177_pushforwardNode g (m177_pushforwardNode f q1) v3 :=
+      _ = nofFld_nof_dot (smc_pullbackPot g (p177c_basisVec v3))
+            (smc_pushforwardNode f q1) :=
+        hf.2.2.1 (smc_pullbackPot g (p177c_basisVec v3)) q1
+      _ = nofFld_nof_dot (p177c_basisVec v3)
+            (smc_pushforwardNode g (smc_pushforwardNode f q1)) :=
+        hg.2.2.1 (p177c_basisVec v3) (smc_pushforwardNode f q1)
+      _ = smc_pushforwardNode g (smc_pushforwardNode f q1) v3 :=
         p177c_dot_basis_left v3 _
   · intro G1 G2 f1 f2 heq
-    have hf1 := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f1
-    have hf2 := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f2
+    have hf1 := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f1
+    have hf2 := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f2
     refine ⟨fun phi2 v1 => congrArg phi2 (heq.1 v1),
             fun x2 e1 => congrArg x2 (heq.2 e1),
             ?_, ?_⟩
     · intro i1 e2
-      calc m177_pushforwardCurrent f1 i1 e2
-        _ = m175_nof_dot (p177c_basisVec e2) (m177_pushforwardCurrent f1 i1) :=
+      calc smc_pushforwardCurrent f1 i1 e2
+        _ = nofFld_nof_dot (p177c_basisVec e2) (smc_pushforwardCurrent f1 i1) :=
           (p177c_dot_basis_left e2 _).symm
-        _ = m175_nof_dot (m177_pullbackEdge f1 (p177c_basisVec e2)) i1 :=
+        _ = nofFld_nof_dot (smc_pullbackEdge f1 (p177c_basisVec e2)) i1 :=
           (hf1.2.1 (p177c_basisVec e2) i1).symm
-        _ = m175_nof_dot (m177_pullbackEdge f2 (p177c_basisVec e2)) i1 :=
+        _ = nofFld_nof_dot (smc_pullbackEdge f2 (p177c_basisVec e2)) i1 :=
           p177c_dot_congr_left i1 (fun e1 => congrArg (p177c_basisVec e2) (heq.2 e1))
-        _ = m175_nof_dot (p177c_basisVec e2) (m177_pushforwardCurrent f2 i1) :=
+        _ = nofFld_nof_dot (p177c_basisVec e2) (smc_pushforwardCurrent f2 i1) :=
           hf2.2.1 (p177c_basisVec e2) i1
-        _ = m177_pushforwardCurrent f2 i1 e2 :=
+        _ = smc_pushforwardCurrent f2 i1 e2 :=
           p177c_dot_basis_left e2 _
     · intro q1 v2
-      calc m177_pushforwardNode f1 q1 v2
-        _ = m175_nof_dot (p177c_basisVec v2) (m177_pushforwardNode f1 q1) :=
+      calc smc_pushforwardNode f1 q1 v2
+        _ = nofFld_nof_dot (p177c_basisVec v2) (smc_pushforwardNode f1 q1) :=
           (p177c_dot_basis_left v2 _).symm
-        _ = m175_nof_dot (m177_pullbackPot f1 (p177c_basisVec v2)) q1 :=
+        _ = nofFld_nof_dot (smc_pullbackPot f1 (p177c_basisVec v2)) q1 :=
           (hf1.2.2.1 (p177c_basisVec v2) q1).symm
-        _ = m175_nof_dot (m177_pullbackPot f2 (p177c_basisVec v2)) q1 :=
+        _ = nofFld_nof_dot (smc_pullbackPot f2 (p177c_basisVec v2)) q1 :=
           p177c_dot_congr_left q1 (fun v1 => congrArg (p177c_basisVec v2) (heq.1 v1))
-        _ = m175_nof_dot (p177c_basisVec v2) (m177_pushforwardNode f2 q1) :=
+        _ = nofFld_nof_dot (p177c_basisVec v2) (smc_pushforwardNode f2 q1) :=
           hf2.2.2.1 (p177c_basisVec v2) q1
-        _ = m177_pushforwardNode f2 q1 v2 :=
+        _ = smc_pushforwardNode f2 q1 v2 :=
           p177c_dot_basis_left v2 _
 
 /-- Edge-weighted quadratic Dirichlet power `P_G(cond, phi) = ∑_{e < E} (d_G phi e)² * cond(e)`
     over any `[NonOrderedField K]`. -/
-def m177_nof_dirichletPower {K : Type u} [NonOrderedField K] {V E : Nat}
+def smc_nof_dirichletPower {K : Type u} [NonOrderedField K] {V E : Nat}
     (G : CircuitGraph V E) (cond : Fin E → K) (phi : Fin V → K) : K :=
-  m175_nof_dot (fun e => NonOrderedField.sq (m175_nof_coboundary G phi e)) cond
+  nofFld_nof_dot (fun e => NonOrderedField.sq (nofFld_nof_coboundary G phi e)) cond
 
-/-- **Theorem 177.28 (`m177_kron_quotient_dirichlet_power_invariance_and_passivity`)**:
+/-- **Theorem 177.28 (`smc_kron_quotient_dirichlet_power_invariance_and_passivity`)**:
     **Kron / Quotient Node-Identification Dirichlet Power Invariance, Functorial Ohm's Law Pushforward,
     Dirichlet–Pythagoras Decomposition & Rayleigh Shorting Monotonicity**:
     1. **Exact Quotient Effective Conductance Power Law** (`[NonOrderedField K]`):
@@ -3215,135 +3215,135 @@ def m177_nof_dirichletPower {K : Type u} [NonOrderedField K] {V E : Nat}
        if `∀ e₁, 0 ≤ cond₁ e₁`, then `∀ e₂, 0 ≤ (f₁_* cond₁)(e₂)`, `0 ≤ P_{G₁}(cond₁, phi₁)`,
        `0 ≤ P_{G₂}(f₁_* cond₁, phi₂)`, and `P_{G₁}(cond₁, phi₁) ≤ P_{G₂}(f₁_* cond₁, phi₂)` under
        `G₁`-harmonic boundary-matching node identification! -/
-theorem m177_kron_quotient_dirichlet_power_invariance_and_passivity :
-    (∀ {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-       (f : m177_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K) (phi2 : Fin G2.V → K),
-      m177_nof_dirichletPower G1.graph cond1 (m177_pullbackPot f phi2) =
-      m177_nof_dirichletPower G2.graph (m177_pushforwardCurrent f cond1) phi2) ∧
-    (∀ {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-       (f : m177_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
+theorem smc_kron_quotient_dirichlet_power_invariance_and_passivity :
+    (∀ {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+       (f : smc_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K) (phi2 : Fin G2.V → K),
+      smc_nof_dirichletPower G1.graph cond1 (smc_pullbackPot f phi2) =
+      smc_nof_dirichletPower G2.graph (smc_pushforwardCurrent f cond1) phi2) ∧
+    (∀ {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+       (f : smc_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
        (phi2 : Fin G2.V → K) (e2 : Fin G2.E),
-      m177_pushforwardCurrent f
-        (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1) e2 =
-      (m177_pushforwardCurrent f cond1 e2) * m175_nof_coboundary G2.graph phi2 e2) ∧
-    (∀ {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-       (f : m177_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
+      smc_pushforwardCurrent f
+        (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1) e2 =
+      (smc_pushforwardCurrent f cond1 e2) * nofFld_nof_coboundary G2.graph phi2 e2) ∧
+    (∀ {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+       (f : smc_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
        (phi2 : Fin G2.V → K) (phi1 delta : Fin G1.V → K),
-      (∀ v1 : Fin G1.V, m177_pullbackPot f phi2 v1 = phi1 v1 + delta v1) →
-      m175_nof_dot delta
-        (m175_nof_divergence G1.graph
-          (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph phi1 e1)) = 0 →
-      m177_nof_dirichletPower G2.graph (m177_pushforwardCurrent f cond1) phi2 =
-      m177_nof_dirichletPower G1.graph cond1 phi1 +
-      m177_nof_dirichletPower G1.graph cond1 delta) ∧
-    (∀ {F : Type u} [OrderedField F] {G1 G2 : m177_CircuitGraphObj}
-       (f : m177_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → F),
+      (∀ v1 : Fin G1.V, smc_pullbackPot f phi2 v1 = phi1 v1 + delta v1) →
+      nofFld_nof_dot delta
+        (nofFld_nof_divergence G1.graph
+          (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1)) = 0 →
+      smc_nof_dirichletPower G2.graph (smc_pushforwardCurrent f cond1) phi2 =
+      smc_nof_dirichletPower G1.graph cond1 phi1 +
+      smc_nof_dirichletPower G1.graph cond1 delta) ∧
+    (∀ {F : Type u} [OrderedField F] {G1 G2 : smc_CircuitGraphObj}
+       (f : smc_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → F),
       (∀ e1 : Fin G1.E, (0 : F) ≤ cond1 e1) →
-      (∀ e2 : Fin G2.E, (0 : F) ≤ m177_pushforwardCurrent f cond1 e2) ∧
-      (∀ phi1 : Fin G1.V → F, (0 : F) ≤ m177_nof_dirichletPower G1.graph cond1 phi1) ∧
+      (∀ e2 : Fin G2.E, (0 : F) ≤ smc_pushforwardCurrent f cond1 e2) ∧
+      (∀ phi1 : Fin G1.V → F, (0 : F) ≤ smc_nof_dirichletPower G1.graph cond1 phi1) ∧
       (∀ phi2 : Fin G2.V → F,
-        (0 : F) ≤ m177_nof_dirichletPower G2.graph (m177_pushforwardCurrent f cond1) phi2) ∧
+        (0 : F) ≤ smc_nof_dirichletPower G2.graph (smc_pushforwardCurrent f cond1) phi2) ∧
       (∀ (phi2 : Fin G2.V → F) (phi1 delta : Fin G1.V → F),
-        (∀ v1 : Fin G1.V, m177_pullbackPot f phi2 v1 = phi1 v1 + delta v1) →
-        m175_nof_dot delta
-          (m175_nof_divergence G1.graph
-            (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph phi1 e1)) = 0 →
-        m177_nof_dirichletPower G1.graph cond1 phi1 ≤
-        m177_nof_dirichletPower G2.graph (m177_pushforwardCurrent f cond1) phi2)) := by
+        (∀ v1 : Fin G1.V, smc_pullbackPot f phi2 v1 = phi1 v1 + delta v1) →
+        nofFld_nof_dot delta
+          (nofFld_nof_divergence G1.graph
+            (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1)) = 0 →
+        smc_nof_dirichletPower G1.graph cond1 phi1 ≤
+        smc_nof_dirichletPower G2.graph (smc_pushforwardCurrent f cond1) phi2)) := by
   have h_inv :
-      ∀ {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-        (f : m177_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K) (phi2 : Fin G2.V → K),
-        m177_nof_dirichletPower G1.graph cond1 (m177_pullbackPot f phi2) =
-        m177_nof_dirichletPower G2.graph (m177_pushforwardCurrent f cond1) phi2 := by
+      ∀ {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+        (f : smc_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K) (phi2 : Fin G2.V → K),
+        smc_nof_dirichletPower G1.graph cond1 (smc_pullbackPot f phi2) =
+        smc_nof_dirichletPower G2.graph (smc_pushforwardCurrent f cond1) phi2 := by
     intro K _ G1 G2 f cond1 phi2
-    have h9 := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
-    unfold m177_nof_dirichletPower
-    calc m175_nof_dot
-          (fun e1 => NonOrderedField.sq (m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1))
+    have h9 := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
+    unfold smc_nof_dirichletPower
+    calc nofFld_nof_dot
+          (fun e1 => NonOrderedField.sq (nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1))
           cond1
-      _ = m175_nof_dot
-            (m177_pullbackEdge f
-              (fun e2 => NonOrderedField.sq (m175_nof_coboundary G2.graph phi2 e2)))
+      _ = nofFld_nof_dot
+            (smc_pullbackEdge f
+              (fun e2 => NonOrderedField.sq (nofFld_nof_coboundary G2.graph phi2 e2)))
             cond1 :=
         p177c_dot_congr_left cond1 (fun e1 =>
           congrArg NonOrderedField.sq (h9.1 phi2 e1))
-      _ = m175_nof_dot
-            (fun e2 => NonOrderedField.sq (m175_nof_coboundary G2.graph phi2 e2))
-            (m177_pushforwardCurrent f cond1) :=
-        h9.2.1 (fun e2 => NonOrderedField.sq (m175_nof_coboundary G2.graph phi2 e2)) cond1
+      _ = nofFld_nof_dot
+            (fun e2 => NonOrderedField.sq (nofFld_nof_coboundary G2.graph phi2 e2))
+            (smc_pushforwardCurrent f cond1) :=
+        h9.2.1 (fun e2 => NonOrderedField.sq (nofFld_nof_coboundary G2.graph phi2 e2)) cond1
   have h_ohm :
-      ∀ {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-        (f : m177_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
+      ∀ {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+        (f : smc_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
         (phi2 : Fin G2.V → K) (e2 : Fin G2.E),
-        m177_pushforwardCurrent f
-          (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1) e2 =
-        (m177_pushforwardCurrent f cond1 e2) * m175_nof_coboundary G2.graph phi2 e2 := by
+        smc_pushforwardCurrent f
+          (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1) e2 =
+        (smc_pushforwardCurrent f cond1 e2) * nofFld_nof_coboundary G2.graph phi2 e2 := by
     intro K _ G1 G2 f cond1 phi2 e2
-    have h9 := m177_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
+    have h9 := smc_cochain_pullback_naturality_and_pushforward_adjoint_kcl (K := K) f
     apply Eq.symm
-    calc (m177_pushforwardCurrent f cond1 e2) * m175_nof_coboundary G2.graph phi2 e2
-      _ = m175_nof_coboundary G2.graph phi2 e2 * (m177_pushforwardCurrent f cond1 e2) :=
+    calc (smc_pushforwardCurrent f cond1 e2) * nofFld_nof_coboundary G2.graph phi2 e2
+      _ = nofFld_nof_coboundary G2.graph phi2 e2 * (smc_pushforwardCurrent f cond1 e2) :=
         NonOrderedField.mul_comm _ _
       _ = finSum G1.E (fun e1 =>
-            m175_nof_coboundary G2.graph phi2 e2 *
+            nofFld_nof_coboundary G2.graph phi2 e2 *
               (if f.mapE e1 = e2 then cond1 e1 else 0)) :=
-        _root_.AxiomaticCircuits.mul_finSum G1.E (m175_nof_coboundary G2.graph phi2 e2) _
-      _ = m177_pushforwardCurrent f
-            (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1) e2 :=
+        _root_.AxiomaticCircuits.mul_finSum G1.E (nofFld_nof_coboundary G2.graph phi2 e2) _
+      _ = smc_pushforwardCurrent f
+            (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1) e2 :=
         _root_.AxiomaticCircuits.finSum_congr (fun e1 => by
           cases (inferInstance : Decidable (f.mapE e1 = e2)) with
           | isTrue heq =>
             rw [if_pos heq, if_pos heq]
-            show m175_nof_coboundary G2.graph phi2 e2 * cond1 e1 =
-                 cond1 e1 * m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1
+            show nofFld_nof_coboundary G2.graph phi2 e2 * cond1 e1 =
+                 cond1 e1 * nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1
             rw [h9.1 phi2 e1]
-            show m175_nof_coboundary G2.graph phi2 e2 * cond1 e1 =
-                 cond1 e1 * m175_nof_coboundary G2.graph phi2 (f.mapE e1)
+            show nofFld_nof_coboundary G2.graph phi2 e2 * cond1 e1 =
+                 cond1 e1 * nofFld_nof_coboundary G2.graph phi2 (f.mapE e1)
             rw [heq, NonOrderedField.mul_comm]
           | isFalse hne =>
             rw [if_neg hne, if_neg hne]
             exact NonOrderedField.mul_zero _)
   have h_pyth :
-      ∀ {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-        (f : m177_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
+      ∀ {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+        (f : smc_CircuitGraphHom G1 G2) (cond1 : Fin G1.E → K)
         (phi2 : Fin G2.V → K) (phi1 delta : Fin G1.V → K),
-        (∀ v1 : Fin G1.V, m177_pullbackPot f phi2 v1 = phi1 v1 + delta v1) →
-        m175_nof_dot delta
-          (m175_nof_divergence G1.graph
-            (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph phi1 e1)) = 0 →
-        m177_nof_dirichletPower G2.graph (m177_pushforwardCurrent f cond1) phi2 =
-        m177_nof_dirichletPower G1.graph cond1 phi1 +
-        m177_nof_dirichletPower G1.graph cond1 delta := by
+        (∀ v1 : Fin G1.V, smc_pullbackPot f phi2 v1 = phi1 v1 + delta v1) →
+        nofFld_nof_dot delta
+          (nofFld_nof_divergence G1.graph
+            (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1)) = 0 →
+        smc_nof_dirichletPower G2.graph (smc_pushforwardCurrent f cond1) phi2 =
+        smc_nof_dirichletPower G1.graph cond1 phi1 +
+        smc_nof_dirichletPower G1.graph cond1 delta := by
     intro K _ G1 G2 f cond1 phi2 phi1 delta hdecomp horth
     have ha0 : ∀ x : K, x + 0 = x := NonOrderedField.add_zero
     have h_cross_zero :
-        m175_nof_dot (m175_nof_coboundary G1.graph delta)
-          (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph phi1 e1) = 0 := by
-      rw [m175_nof_discrete_green_gauss G1.graph delta
-            (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph phi1 e1)]
+        nofFld_nof_dot (nofFld_nof_coboundary G1.graph delta)
+          (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1) = 0 := by
+      rw [nofFld_nof_discrete_green_gauss G1.graph delta
+            (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1)]
       exact horth
     rw [← h_inv f cond1 phi2]
-    unfold m177_nof_dirichletPower m175_nof_dot
+    unfold smc_nof_dirichletPower nofFld_nof_dot
     calc finSum G1.E (fun e1 =>
-          NonOrderedField.sq (m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1) * cond1 e1)
+          NonOrderedField.sq (nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1) * cond1 e1)
       _ = finSum G1.E (fun e1 =>
-            (((NonOrderedField.sq (m175_nof_coboundary G1.graph phi1 e1) * cond1 e1) +
-              (m175_nof_coboundary G1.graph delta e1 *
-                (cond1 e1 * m175_nof_coboundary G1.graph phi1 e1))) +
-             (m175_nof_coboundary G1.graph delta e1 *
-               (cond1 e1 * m175_nof_coboundary G1.graph phi1 e1))) +
-            (NonOrderedField.sq (m175_nof_coboundary G1.graph delta e1) * cond1 e1)) := by
+            (((NonOrderedField.sq (nofFld_nof_coboundary G1.graph phi1 e1) * cond1 e1) +
+              (nofFld_nof_coboundary G1.graph delta e1 *
+                (cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1))) +
+             (nofFld_nof_coboundary G1.graph delta e1 *
+               (cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1))) +
+            (NonOrderedField.sq (nofFld_nof_coboundary G1.graph delta e1) * cond1 e1)) := by
         apply _root_.AxiomaticCircuits.finSum_congr
         intro e1
         have h_cob :
-            m175_nof_coboundary G1.graph (m177_pullbackPot f phi2) e1 =
-            m175_nof_coboundary G1.graph phi1 e1 + m175_nof_coboundary G1.graph delta e1 := by
-          unfold m175_nof_coboundary
+            nofFld_nof_coboundary G1.graph (smc_pullbackPot f phi2) e1 =
+            nofFld_nof_coboundary G1.graph phi1 e1 + nofFld_nof_coboundary G1.graph delta e1 := by
+          unfold nofFld_nof_coboundary
           rw [hdecomp (G1.graph.src e1), hdecomp (G1.graph.dst e1)]
           exact (_root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm _ _ _ _).symm
         rw [h_cob]
-        let a : K := m175_nof_coboundary G1.graph phi1 e1
-        let b : K := m175_nof_coboundary G1.graph delta e1
+        let a : K := nofFld_nof_coboundary G1.graph phi1 e1
+        let b : K := nofFld_nof_coboundary G1.graph delta e1
         let g : K := cond1 e1
         have h_ab : (a * b) * g = b * (g * a) := by
           calc (a * b) * g
@@ -3364,23 +3364,23 @@ theorem m177_kron_quotient_dirichlet_power_invariance_and_passivity :
             NonOrderedField.right_distrib (a * a) (a * b) g,
             h_ab, h_ba]
       _ = (((finSum G1.E (fun e1 =>
-               NonOrderedField.sq (m175_nof_coboundary G1.graph phi1 e1) * cond1 e1)) +
-            (m175_nof_dot (m175_nof_coboundary G1.graph delta)
-              (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph phi1 e1))) +
-           (m175_nof_dot (m175_nof_coboundary G1.graph delta)
-             (fun e1 => cond1 e1 * m175_nof_coboundary G1.graph phi1 e1))) +
+               NonOrderedField.sq (nofFld_nof_coboundary G1.graph phi1 e1) * cond1 e1)) +
+            (nofFld_nof_dot (nofFld_nof_coboundary G1.graph delta)
+              (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1))) +
+           (nofFld_nof_dot (nofFld_nof_coboundary G1.graph delta)
+             (fun e1 => cond1 e1 * nofFld_nof_coboundary G1.graph phi1 e1))) +
           (finSum G1.E (fun e1 =>
-             NonOrderedField.sq (m175_nof_coboundary G1.graph delta e1) * cond1 e1)) := by
+             NonOrderedField.sq (nofFld_nof_coboundary G1.graph delta e1) * cond1 e1)) := by
         rw [_root_.AxiomaticCircuits.finSum_add, _root_.AxiomaticCircuits.finSum_add, _root_.AxiomaticCircuits.finSum_add]
         rfl
       _ = finSum G1.E (fun e1 =>
-            NonOrderedField.sq (m175_nof_coboundary G1.graph phi1 e1) * cond1 e1) +
+            NonOrderedField.sq (nofFld_nof_coboundary G1.graph phi1 e1) * cond1 e1) +
           finSum G1.E (fun e1 =>
-            NonOrderedField.sq (m175_nof_coboundary G1.graph delta e1) * cond1 e1) := by
+            NonOrderedField.sq (nofFld_nof_coboundary G1.graph delta e1) * cond1 e1) := by
         rw [h_cross_zero, ha0, ha0]
   refine ⟨h_inv, h_ohm, h_pyth, ?_⟩
   intro F _ G1 G2 f cond1 hcond
-  have h_push_nonneg : ∀ e2 : Fin G2.E, (0 : F) ≤ m177_pushforwardCurrent f cond1 e2 := by
+  have h_push_nonneg : ∀ e2 : Fin G2.E, (0 : F) ≤ smc_pushforwardCurrent f cond1 e2 := by
     intro e2
     apply _root_.AxiomaticCircuits.finSum_nonneg G1.E
     intro e1
@@ -3391,25 +3391,25 @@ theorem m177_kron_quotient_dirichlet_power_invariance_and_passivity :
     | isFalse h =>
       rw [if_neg h]
       exact le_refl 0
-  have h_dir1_nonneg : ∀ phi1 : Fin G1.V → F, (0 : F) ≤ m177_nof_dirichletPower G1.graph cond1 phi1 := by
+  have h_dir1_nonneg : ∀ phi1 : Fin G1.V → F, (0 : F) ≤ smc_nof_dirichletPower G1.graph cond1 phi1 := by
     intro phi1
     apply _root_.AxiomaticCircuits.finSum_nonneg G1.E
     intro e1
-    exact _root_.AxiomaticCircuits.mul_nonneg (sq_nonneg (m175_nof_coboundary G1.graph phi1 e1)) (hcond e1)
+    exact _root_.AxiomaticCircuits.mul_nonneg (sq_nonneg (nofFld_nof_coboundary G1.graph phi1 e1)) (hcond e1)
   have h_dir2_nonneg :
       ∀ phi2 : Fin G2.V → F,
-        (0 : F) ≤ m177_nof_dirichletPower G2.graph (m177_pushforwardCurrent f cond1) phi2 := by
+        (0 : F) ≤ smc_nof_dirichletPower G2.graph (smc_pushforwardCurrent f cond1) phi2 := by
     intro phi2
     apply _root_.AxiomaticCircuits.finSum_nonneg G2.E
     intro e2
     exact _root_.AxiomaticCircuits.mul_nonneg
-      (sq_nonneg (m175_nof_coboundary G2.graph phi2 e2))
+      (sq_nonneg (nofFld_nof_coboundary G2.graph phi2 e2))
       (h_push_nonneg e2)
   refine ⟨h_push_nonneg, h_dir1_nonneg, h_dir2_nonneg, ?_⟩
   intro phi2 phi1 delta hdecomp horth
   rw [h_pyth f cond1 phi2 phi1 delta hdecomp horth]
-  exact _root_.AxiomaticCircuits.m51_le_add_of_nonneg_right
-    (m177_nof_dirichletPower G1.graph cond1 phi1)
+  exact _root_.AxiomaticCircuits.harvRc_le_add_of_nonneg_right
+    (smc_nof_dirichletPower G1.graph cond1 phi1)
     (h_dir1_nonneg delta)
 
 
@@ -3418,32 +3418,32 @@ theorem m177_kron_quotient_dirichlet_power_invariance_and_passivity :
 
 /-! ### Block D1 (Theorems 177.29–177.33): Full `SymMonoidalECat` on Extensional Open Multi-Port Networks, Port-Reversal Dagger & Thermodynamic Reversibility, Ideal Transformer Bank, Double-Gyrator Duality, and Series-Shunt Cauer Passivity -/
 
-/-- Left block index embedding `Fin m → Fin (m + n)` aligned with `m177_appendVec`. -/
-def m177_castAddFin (m : Nat) : {n : Nat} → Fin m → Fin (m + n)
+/-- Left block index embedding `Fin m → Fin (m + n)` aligned with `smc_appendVec`. -/
+def smc_castAddFin (m : Nat) : {n : Nat} → Fin m → Fin (m + n)
   | 0, i => i
-  | _ + 1, i => castSuccFin (m177_castAddFin m i)
+  | _ + 1, i => castSuccFin (smc_castAddFin m i)
 
-/-- Right block index embedding `Fin n → Fin (m + n)` aligned with `m177_appendVec`. -/
-def m177_natAddFin (m : Nat) : {n : Nat} → Fin n → Fin (m + n)
+/-- Right block index embedding `Fin n → Fin (m + n)` aligned with `smc_appendVec`. -/
+def smc_natAddFin (m : Nat) : {n : Nat} → Fin n → Fin (m + n)
   | 0, j => False.elim (not_lt_zero j.isLt)
   | n + 1, j =>
     if hlt : j.val < n then
-      castSuccFin (m177_natAddFin m ⟨j.val, hlt⟩)
+      castSuccFin (smc_natAddFin m ⟨j.val, hlt⟩)
     else
       lastFin (m + n)
 
-/-- Left `m`-port projection `(Fin (m + n) → α) → (Fin m → α)` inverse to `m177_appendVec`. -/
-def m177_projLeftVec {α : Type u} {m n : Nat} (z : Fin (m + n) → α) : Fin m → α :=
-  fun i => z (m177_castAddFin m (n := n) i)
+/-- Left `m`-port projection `(Fin (m + n) → α) → (Fin m → α)` inverse to `smc_appendVec`. -/
+def smc_projLeftVec {α : Type u} {m n : Nat} (z : Fin (m + n) → α) : Fin m → α :=
+  fun i => z (smc_castAddFin m (n := n) i)
 
-/-- Right `n`-port projection `(Fin (m + n) → α) → (Fin n → α)` inverse to `m177_appendVec`. -/
-def m177_projRightVec {α : Type u} {m n : Nat} (z : Fin (m + n) → α) : Fin n → α :=
-  fun j => z (m177_natAddFin m (n := n) j)
+/-- Right `n`-port projection `(Fin (m + n) → α) → (Fin n → α)` inverse to `smc_appendVec`. -/
+def smc_projRightVec {α : Type u} {m n : Nat} (z : Fin (m + n) → α) : Fin n → α :=
+  fun j => z (smc_natAddFin m (n := n) j)
 
 private theorem p177d_appendVec_congr {α : Type u} {m n : Nat}
     {x1 x2 : Fin m → α} {y1 y2 : Fin n → α}
     (hx : ∀ i : Fin m, x1 i = x2 i) (hy : ∀ j : Fin n, y1 j = y2 j) :
-    ∀ p : Fin (m + n), m177_appendVec x1 y1 p = m177_appendVec x2 y2 p := by
+    ∀ p : Fin (m + n), smc_appendVec x1 y1 p = smc_appendVec x2 y2 p := by
   induction n with
   | zero =>
     intro p
@@ -3454,63 +3454,63 @@ private theorem p177d_appendVec_congr {α : Type u} {m n : Nat}
     | inl hlt =>
       let q : Fin (m + k) := ⟨p.val, hlt⟩
       have hp : p = castSuccFin q := fin_eq_of_val_eq rfl
-      rw [hp, _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc, _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc]
+      rw [hp, _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc, _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc]
       exact ih (fun j => hy (castSuccFin j)) q
     | inr heq =>
       have hp : p = lastFin (m + k) := fin_eq_of_val_eq heq
-      rw [hp, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last]
+      rw [hp, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last]
       exact hy (lastFin k)
 
 private theorem p177d_projLeftVec_congr {α : Type u} {m n : Nat}
     {z1 z2 : Fin (m + n) → α} (hz : ∀ p : Fin (m + n), z1 p = z2 p) (i : Fin m) :
-    m177_projLeftVec z1 i = m177_projLeftVec z2 i :=
-  hz (m177_castAddFin m (n := n) i)
+    smc_projLeftVec z1 i = smc_projLeftVec z2 i :=
+  hz (smc_castAddFin m (n := n) i)
 
 private theorem p177d_projRightVec_congr {α : Type u} {m n : Nat}
     {z1 z2 : Fin (m + n) → α} (hz : ∀ p : Fin (m + n), z1 p = z2 p) (j : Fin n) :
-    m177_projRightVec z1 j = m177_projRightVec z2 j :=
-  hz (m177_natAddFin m (n := n) j)
+    smc_projRightVec z1 j = smc_projRightVec z2 j :=
+  hz (smc_natAddFin m (n := n) j)
 
 private theorem p177d_projLeftVec_appendVec {α : Type u} {m n : Nat}
     (x : Fin m → α) (y : Fin n → α) (i : Fin m) :
-    m177_projLeftVec (m177_appendVec x y) i = x i := by
+    smc_projLeftVec (smc_appendVec x y) i = x i := by
   induction n with
   | zero => rfl
   | succ k ih =>
-    show m177_appendVec x y (castSuccFin (m177_castAddFin m (n := k) i)) = x i
-    rw [_root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc]
+    show smc_appendVec x y (castSuccFin (smc_castAddFin m (n := k) i)) = x i
+    rw [_root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc]
     exact ih (fun j => y (castSuccFin j))
 
 private theorem p177d_projRightVec_appendVec {α : Type u} {m n : Nat}
     (x : Fin m → α) (y : Fin n → α) (j : Fin n) :
-    m177_projRightVec (m177_appendVec x y) j = y j := by
+    smc_projRightVec (smc_appendVec x y) j = y j := by
   induction n with
   | zero => exact False.elim (not_lt_zero j.isLt)
   | succ k ih =>
-    unfold m177_projRightVec
+    unfold smc_projRightVec
     cases lt_or_eq_of_lt_succ j.isLt with
     | inl hlt =>
-      have h_idx : m177_natAddFin m (n := k + 1) j =
-          castSuccFin (m177_natAddFin m (n := k) ⟨j.val, hlt⟩) :=
+      have h_idx : smc_natAddFin m (n := k + 1) j =
+          castSuccFin (smc_natAddFin m (n := k) ⟨j.val, hlt⟩) :=
         _root_.AxiomaticCircuits.shared_385_p05_dite_true hlt
-          (fun h => castSuccFin (m177_natAddFin m (n := k) ⟨j.val, h⟩))
+          (fun h => castSuccFin (smc_natAddFin m (n := k) ⟨j.val, h⟩))
           (fun _ => lastFin (m + k))
       have hj_eq : castSuccFin (⟨j.val, hlt⟩ : Fin k) = j := fin_eq_of_val_eq rfl
-      rw [h_idx, _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc]
+      rw [h_idx, _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc]
       exact (ih (fun r => y (castSuccFin r)) ⟨j.val, hlt⟩).trans (congrArg y hj_eq)
     | inr heq =>
       have hnlt : ¬ (j.val < k) := fun hc => nat_ne_of_lt hc heq
-      have h_idx : m177_natAddFin m (n := k + 1) j = lastFin (m + k) :=
+      have h_idx : smc_natAddFin m (n := k + 1) j = lastFin (m + k) :=
         _root_.AxiomaticCircuits.shared_527_p05_dite_false hnlt
-          (fun h => castSuccFin (m177_natAddFin m (n := k) ⟨j.val, h⟩))
+          (fun h => castSuccFin (smc_natAddFin m (n := k) ⟨j.val, h⟩))
           (fun _ => lastFin (m + k))
       have hj_eq : lastFin k = j := fin_eq_of_val_eq heq.symm
-      rw [h_idx, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last]
+      rw [h_idx, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last]
       exact congrArg y hj_eq
 
 private theorem p177d_appendVec_projLeft_projRight {α : Type u} {m n : Nat}
     (z : Fin (m + n) → α) (p : Fin (m + n)) :
-    m177_appendVec (m177_projLeftVec z) (m177_projRightVec z) p = z p := by
+    smc_appendVec (smc_projLeftVec z) (smc_projRightVec z) p = z p := by
   induction n with
   | zero => rfl
   | succ k ih =>
@@ -3520,43 +3520,43 @@ private theorem p177d_appendVec_projLeft_projRight {α : Type u} {m n : Nat}
       have hp : p = castSuccFin q := fin_eq_of_val_eq rfl
       let z' : Fin (m + k) → α := fun r => z (castSuccFin r)
       have h_right : ∀ j : Fin k,
-          m177_projRightVec z (castSuccFin j) = m177_projRightVec z' j := by
+          smc_projRightVec z (castSuccFin j) = smc_projRightVec z' j := by
         intro j
-        unfold m177_projRightVec
-        have h1 : m177_natAddFin m (n := k + 1) (castSuccFin j) =
-            castSuccFin (m177_natAddFin m (n := k) ⟨(castSuccFin j).val, j.isLt⟩) :=
+        unfold smc_projRightVec
+        have h1 : smc_natAddFin m (n := k + 1) (castSuccFin j) =
+            castSuccFin (smc_natAddFin m (n := k) ⟨(castSuccFin j).val, j.isLt⟩) :=
           _root_.AxiomaticCircuits.shared_385_p05_dite_true j.isLt
-            (fun h => castSuccFin (m177_natAddFin m (n := k) ⟨(castSuccFin j).val, h⟩))
+            (fun h => castSuccFin (smc_natAddFin m (n := k) ⟨(castSuccFin j).val, h⟩))
             (fun _ => lastFin (m + k))
         have h2 : (⟨(castSuccFin j).val, j.isLt⟩ : Fin k) = j := fin_eq_of_val_eq rfl
         rw [h1, h2]
-      rw [hp, _root_.AxiomaticCircuits.shared_407_p05_m177_appendVec_castSucc]
-      calc m177_appendVec (m177_projLeftVec z) (fun j => m177_projRightVec z (castSuccFin j)) q
-        _ = m177_appendVec (m177_projLeftVec z') (m177_projRightVec z') q :=
+      rw [hp, _root_.AxiomaticCircuits.shared_407_p05_smc_appendVec_castSucc]
+      calc smc_appendVec (smc_projLeftVec z) (fun j => smc_projRightVec z (castSuccFin j)) q
+        _ = smc_appendVec (smc_projLeftVec z') (smc_projRightVec z') q :=
           p177d_appendVec_congr (fun _ => rfl) h_right q
         _ = z' q := ih z' q
     | inr heq =>
       have hp : p = lastFin (m + k) := fin_eq_of_val_eq heq
-      have h_nat : m177_natAddFin m (n := k + 1) (lastFin k) = lastFin (m + k) :=
+      have h_nat : smc_natAddFin m (n := k + 1) (lastFin k) = lastFin (m + k) :=
         _root_.AxiomaticCircuits.shared_527_p05_dite_false (not_lt_self k)
-          (fun h => castSuccFin (m177_natAddFin m (n := k) ⟨(lastFin k).val, h⟩))
+          (fun h => castSuccFin (smc_natAddFin m (n := k) ⟨(lastFin k).val, h⟩))
           (fun _ => lastFin (m + k))
-      rw [hp, _root_.AxiomaticCircuits.shared_652_p05_m177_appendVec_last]
-      unfold m177_projRightVec
+      rw [hp, _root_.AxiomaticCircuits.shared_652_p05_smc_appendVec_last]
+      unfold smc_projRightVec
       rw [h_nat]
 
 /-- Lossless port-swap braiding morphism `σ_{m, n} : (m + n) → (n + m)` swapping the first `m`
     ports with the next `n` ports using pointwise vector equations (`0 funext`). -/
-def m177_openPortBraid (K : Type u) (m n : Nat) : m177_OpenPortRel K (m + n) (n + m) where
+def smc_openPortBraid (K : Type u) (m n : Nat) : smc_OpenPortRel K (m + n) (n + m) where
   rel := fun vIn iIn vOut iOut =>
     ∃ (v1 i1 : Fin m → K) (v2 i2 : Fin n → K),
-      (∀ p, vIn p = m177_appendVec v1 v2 p) ∧
-      (∀ p, iIn p = m177_appendVec i1 i2 p) ∧
-      (∀ q, vOut q = m177_appendVec v2 v1 q) ∧
-      (∀ q, iOut q = m177_appendVec i2 i1 q)
+      (∀ p, vIn p = smc_appendVec v1 v2 p) ∧
+      (∀ p, iIn p = smc_appendVec i1 i2 p) ∧
+      (∀ q, vOut q = smc_appendVec v2 v1 q) ∧
+      (∀ q, iOut q = smc_appendVec i2 i1 q)
 
 /-- Pointwise extensionality predicate on an open `m → n` port relation (`0 funext`). -/
-def m177_isExtOpenPort {K : Type u} {m n : Nat} (R : m177_OpenPortRel K m n) : Prop :=
+def smc_isExtOpenPort {K : Type u} {m n : Nat} (R : smc_OpenPortRel K m n) : Prop :=
   ∀ {vIn vIn' iIn iIn' : Fin m → K} {vOut vOut' iOut iOut' : Fin n → K},
     (∀ p, vIn p = vIn' p) →
     (∀ p, iIn p = iIn' p) →
@@ -3566,67 +3566,67 @@ def m177_isExtOpenPort {K : Type u} {m n : Nat} (R : m177_OpenPortRel K m n) : P
     R.rel vIn' iIn' vOut' iOut'
 
 /-- Pointwise-extensional open `m → n` multi-port network morphism (`0 Quot.sound`, `0 funext`). -/
-structure m177_ExtOpenPortRel (K : Type u) (m n : Nat) : Type (u + 1) where
-  toRel : m177_OpenPortRel K m n
-  ext_congr : m177_isExtOpenPort toRel
+structure smc_ExtOpenPortRel (K : Type u) (m n : Nat) : Type (u + 1) where
+  toRel : smc_OpenPortRel K m n
+  ext_congr : smc_isExtOpenPort toRel
 
 private theorem p177d_openPortBraid_iff {K : Type u} {m n : Nat}
     (vIn iIn : Fin (m + n) → K) (vOut iOut : Fin (n + m) → K) :
-    (m177_openPortBraid K m n).rel vIn iIn vOut iOut ↔
-      (∀ q, vOut q = m177_appendVec (m177_projRightVec vIn) (m177_projLeftVec vIn) q) ∧
-      (∀ q, iOut q = m177_appendVec (m177_projRightVec iIn) (m177_projLeftVec iIn) q) := by
+    (smc_openPortBraid K m n).rel vIn iIn vOut iOut ↔
+      (∀ q, vOut q = smc_appendVec (smc_projRightVec vIn) (smc_projLeftVec vIn) q) ∧
+      (∀ q, iOut q = smc_appendVec (smc_projRightVec iIn) (smc_projLeftVec iIn) q) := by
   constructor
   · intro ⟨v1, i1, v2, i2, hvIn, hiIn, hvOut, hiOut⟩
-    have hv1 : ∀ a : Fin m, v1 a = m177_projLeftVec vIn a := fun a =>
+    have hv1 : ∀ a : Fin m, v1 a = smc_projLeftVec vIn a := fun a =>
       (p177d_projLeftVec_appendVec v1 v2 a).symm.trans (p177d_projLeftVec_congr hvIn a).symm
-    have hv2 : ∀ b : Fin n, v2 b = m177_projRightVec vIn b := fun b =>
+    have hv2 : ∀ b : Fin n, v2 b = smc_projRightVec vIn b := fun b =>
       (p177d_projRightVec_appendVec v1 v2 b).symm.trans (p177d_projRightVec_congr hvIn b).symm
-    have hi1 : ∀ a : Fin m, i1 a = m177_projLeftVec iIn a := fun a =>
+    have hi1 : ∀ a : Fin m, i1 a = smc_projLeftVec iIn a := fun a =>
       (p177d_projLeftVec_appendVec i1 i2 a).symm.trans (p177d_projLeftVec_congr hiIn a).symm
-    have hi2 : ∀ b : Fin n, i2 b = m177_projRightVec iIn b := fun b =>
+    have hi2 : ∀ b : Fin n, i2 b = smc_projRightVec iIn b := fun b =>
       (p177d_projRightVec_appendVec i1 i2 b).symm.trans (p177d_projRightVec_congr hiIn b).symm
     exact ⟨fun q => (hvOut q).trans (p177d_appendVec_congr hv2 hv1 q),
            fun q => (hiOut q).trans (p177d_appendVec_congr hi2 hi1 q)⟩
   · intro ⟨hvOut, hiOut⟩
-    exact ⟨m177_projLeftVec vIn, m177_projLeftVec iIn,
-           m177_projRightVec vIn, m177_projRightVec iIn,
+    exact ⟨smc_projLeftVec vIn, smc_projLeftVec iIn,
+           smc_projRightVec vIn, smc_projRightVec iIn,
            fun p => (p177d_appendVec_projLeft_projRight vIn p).symm,
            fun p => (p177d_appendVec_projLeft_projRight iIn p).symm,
            hvOut, hiOut⟩
 
 private theorem p177d_tensorOpenPort_iff_of_ext {K : Type u} {m1 n1 m2 n2 : Nat}
-    {R1 : m177_OpenPortRel K m1 n1} {R2 : m177_OpenPortRel K m2 n2}
-    (hExt1 : m177_isExtOpenPort R1) (hExt2 : m177_isExtOpenPort R2)
+    {R1 : smc_OpenPortRel K m1 n1} {R2 : smc_OpenPortRel K m2 n2}
+    (hExt1 : smc_isExtOpenPort R1) (hExt2 : smc_isExtOpenPort R2)
     (vIn iIn : Fin (m1 + m2) → K) (vOut iOut : Fin (n1 + n2) → K) :
-    (m177_tensorOpenPort R1 R2).rel vIn iIn vOut iOut ↔
-      R1.rel (m177_projLeftVec vIn) (m177_projLeftVec iIn)
-             (m177_projLeftVec vOut) (m177_projLeftVec iOut) ∧
-      R2.rel (m177_projRightVec vIn) (m177_projRightVec iIn)
-             (m177_projRightVec vOut) (m177_projRightVec iOut) := by
+    (smc_tensorOpenPort R1 R2).rel vIn iIn vOut iOut ↔
+      R1.rel (smc_projLeftVec vIn) (smc_projLeftVec iIn)
+             (smc_projLeftVec vOut) (smc_projLeftVec iOut) ∧
+      R2.rel (smc_projRightVec vIn) (smc_projRightVec iIn)
+             (smc_projRightVec vOut) (smc_projRightVec iOut) := by
   constructor
   · intro ⟨vIn1, iIn1, vIn2, iIn2, vOut1, iOut1, vOut2, iOut2, hvIn, hiIn, hvOut, hiOut, hr1, hr2⟩
-    have hvIn1 : ∀ a, vIn1 a = m177_projLeftVec vIn a := fun a =>
+    have hvIn1 : ∀ a, vIn1 a = smc_projLeftVec vIn a := fun a =>
       (p177d_projLeftVec_appendVec vIn1 vIn2 a).symm.trans (p177d_projLeftVec_congr hvIn a).symm
-    have hiIn1 : ∀ a, iIn1 a = m177_projLeftVec iIn a := fun a =>
+    have hiIn1 : ∀ a, iIn1 a = smc_projLeftVec iIn a := fun a =>
       (p177d_projLeftVec_appendVec iIn1 iIn2 a).symm.trans (p177d_projLeftVec_congr hiIn a).symm
-    have hvOut1 : ∀ a, vOut1 a = m177_projLeftVec vOut a := fun a =>
+    have hvOut1 : ∀ a, vOut1 a = smc_projLeftVec vOut a := fun a =>
       (p177d_projLeftVec_appendVec vOut1 vOut2 a).symm.trans (p177d_projLeftVec_congr hvOut a).symm
-    have hiOut1 : ∀ a, iOut1 a = m177_projLeftVec iOut a := fun a =>
+    have hiOut1 : ∀ a, iOut1 a = smc_projLeftVec iOut a := fun a =>
       (p177d_projLeftVec_appendVec iOut1 iOut2 a).symm.trans (p177d_projLeftVec_congr hiOut a).symm
-    have hvIn2 : ∀ b, vIn2 b = m177_projRightVec vIn b := fun b =>
+    have hvIn2 : ∀ b, vIn2 b = smc_projRightVec vIn b := fun b =>
       (p177d_projRightVec_appendVec vIn1 vIn2 b).symm.trans (p177d_projRightVec_congr hvIn b).symm
-    have hiIn2 : ∀ b, iIn2 b = m177_projRightVec iIn b := fun b =>
+    have hiIn2 : ∀ b, iIn2 b = smc_projRightVec iIn b := fun b =>
       (p177d_projRightVec_appendVec iIn1 iIn2 b).symm.trans (p177d_projRightVec_congr hiIn b).symm
-    have hvOut2 : ∀ b, vOut2 b = m177_projRightVec vOut b := fun b =>
+    have hvOut2 : ∀ b, vOut2 b = smc_projRightVec vOut b := fun b =>
       (p177d_projRightVec_appendVec vOut1 vOut2 b).symm.trans (p177d_projRightVec_congr hvOut b).symm
-    have hiOut2 : ∀ b, iOut2 b = m177_projRightVec iOut b := fun b =>
+    have hiOut2 : ∀ b, iOut2 b = smc_projRightVec iOut b := fun b =>
       (p177d_projRightVec_appendVec iOut1 iOut2 b).symm.trans (p177d_projRightVec_congr hiOut b).symm
     exact ⟨hExt1 hvIn1 hiIn1 hvOut1 hiOut1 hr1, hExt2 hvIn2 hiIn2 hvOut2 hiOut2 hr2⟩
   · intro ⟨hr1, hr2⟩
-    exact ⟨m177_projLeftVec vIn, m177_projLeftVec iIn,
-           m177_projRightVec vIn, m177_projRightVec iIn,
-           m177_projLeftVec vOut, m177_projLeftVec iOut,
-           m177_projRightVec vOut, m177_projRightVec iOut,
+    exact ⟨smc_projLeftVec vIn, smc_projLeftVec iIn,
+           smc_projRightVec vIn, smc_projRightVec iIn,
+           smc_projLeftVec vOut, smc_projLeftVec iOut,
+           smc_projRightVec vOut, smc_projRightVec iOut,
            fun p => (p177d_appendVec_projLeft_projRight vIn p).symm,
            fun p => (p177d_appendVec_projLeft_projRight iIn p).symm,
            fun q => (p177d_appendVec_projLeft_projRight vOut q).symm,
@@ -3636,8 +3636,8 @@ private theorem p177d_tensorOpenPort_iff_of_ext {K : Type u} {m1 n1 m2 n2 : Nat}
 /-- Pointwise-extensional Setoid-enriched E-Category `ExtOpenPort(K)` of open `N`-port networks:
     identity uses pointwise wire continuity `(∀ p, vOut p = vIn p) ∧ (∀ p, iOut p = iIn p)`
     so `id_comp`, `comp_id`, `tensor_id`, and `braid_involutive` hold with zero `funext`. -/
-def m177_ExtOpenPortECat (K : Type u) : m177_ECategory.{0, u + 1} Nat where
-  Hom := m177_ExtOpenPortRel K
+def smc_ExtOpenPortECat (K : Type u) : smc_ECategory.{0, u + 1} Nat where
+  Hom := smc_ExtOpenPortRel K
   equiv := fun {_ _} R S =>
     ∀ vIn iIn vOut iOut, R.toRel.rel vIn iIn vOut iOut ↔ S.toRel.rel vIn iIn vOut iOut
   id := fun _ =>
@@ -3646,7 +3646,7 @@ def m177_ExtOpenPortECat (K : Type u) : m177_ECategory.{0, u + 1} Nat where
         ⟨fun p => (hvOut p).symm.trans ((hv p).trans (hvIn p)),
          fun p => (hiOut p).symm.trans ((hi p).trans (hiIn p))⟩ }
   comp := fun {_ n _} R S =>
-    { toRel := (m177_OpenPortECat K).comp R.toRel S.toRel
+    { toRel := (smc_OpenPortECat K).comp R.toRel S.toRel
       ext_congr := fun hvIn hiIn hvOut hiOut ⟨vB, iB, hR, hS⟩ =>
         ⟨vB, iB,
          R.ext_congr hvIn hiIn (fun (_ : Fin n) => rfl) (fun (_ : Fin n) => rfl) hR,
@@ -3672,15 +3672,15 @@ def m177_ExtOpenPortECat (K : Type u) : m177_ECategory.{0, u + 1} Nat where
     ⟨fun ⟨vC, iC, ⟨vB, iB, hf, hg⟩, hh⟩ => ⟨vB, iB, hf, ⟨vC, iC, hg, hh⟩⟩,
      fun ⟨vB, iB, hf, ⟨vC, iC, hg, hh⟩⟩ => ⟨vC, iC, ⟨vB, iB, hf, hg⟩, hh⟩⟩
 
-/-- Full Symmetric Monoidal E-Category structure on `m177_ExtOpenPortECat K` with parallel
-    multi-port tensoring `Nat.add` / `m177_tensorOpenPort`, zero-port unit `0`, middle-four
-    interchange `tensor_comp`, and involutive natural port braiding `m177_openPortBraid`. -/
-def m177_ExtOpenPortSymMonoidalECat (K : Type u) :
-    m177_SymMonoidalECat (m177_ExtOpenPortECat K) where
+/-- Full Symmetric Monoidal E-Category structure on `smc_ExtOpenPortECat K` with parallel
+    multi-port tensoring `Nat.add` / `smc_tensorOpenPort`, zero-port unit `0`, middle-four
+    interchange `tensor_comp`, and involutive natural port braiding `smc_openPortBraid`. -/
+def smc_ExtOpenPortSymMonoidalECat (K : Type u) :
+    smc_SymMonoidalECat (smc_ExtOpenPortECat K) where
   tensorObj := Nat.add
   unitObj := 0
   tensorHom := fun f g =>
-    { toRel := m177_tensorOpenPort f.toRel g.toRel
+    { toRel := smc_tensorOpenPort f.toRel g.toRel
       ext_congr := fun hvIn hiIn hvOut hiOut
           ⟨vIn1, iIn1, vIn2, iIn2, vOut1, iOut1, vOut2, iOut2,
            hv1, hi1, hv2, hi2, hrf, hrg⟩ =>
@@ -3706,8 +3706,8 @@ def m177_ExtOpenPortSymMonoidalECat (K : Type u) :
   tensor_id := by
     intro A1 A2 vIn iIn vOut iOut
     have h_iff := p177d_tensorOpenPort_iff_of_ext
-      ((m177_ExtOpenPortECat K).id A1).ext_congr
-      ((m177_ExtOpenPortECat K).id A2).ext_congr
+      ((smc_ExtOpenPortECat K).id A1).ext_congr
+      ((smc_ExtOpenPortECat K).id A2).ext_congr
       vIn iIn vOut iOut
     constructor
     · intro h
@@ -3715,49 +3715,49 @@ def m177_ExtOpenPortSymMonoidalECat (K : Type u) :
       refine ⟨?_, ?_⟩
       · intro p
         calc vOut p
-          _ = m177_appendVec (m177_projLeftVec vOut) (m177_projRightVec vOut) p :=
+          _ = smc_appendVec (smc_projLeftVec vOut) (smc_projRightVec vOut) p :=
             (p177d_appendVec_projLeft_projRight vOut p).symm
-          _ = m177_appendVec (m177_projLeftVec vIn) (m177_projRightVec vIn) p :=
+          _ = smc_appendVec (smc_projLeftVec vIn) (smc_projRightVec vIn) p :=
             p177d_appendVec_congr hv1 hv2 p
           _ = vIn p := p177d_appendVec_projLeft_projRight vIn p
       · intro p
         calc iOut p
-          _ = m177_appendVec (m177_projLeftVec iOut) (m177_projRightVec iOut) p :=
+          _ = smc_appendVec (smc_projLeftVec iOut) (smc_projRightVec iOut) p :=
             (p177d_appendVec_projLeft_projRight iOut p).symm
-          _ = m177_appendVec (m177_projLeftVec iIn) (m177_projRightVec iIn) p :=
+          _ = smc_appendVec (smc_projLeftVec iIn) (smc_projRightVec iIn) p :=
             p177d_appendVec_congr hi1 hi2 p
           _ = iIn p := p177d_appendVec_projLeft_projRight iIn p
     · intro ⟨hv, hi⟩
       exact h_iff.mpr
-        ⟨⟨fun a => hv (m177_castAddFin A1 (n := A2) a),
-          fun a => hi (m177_castAddFin A1 (n := A2) a)⟩,
-         ⟨fun b => hv (m177_natAddFin A1 (n := A2) b),
-          fun b => hi (m177_natAddFin A1 (n := A2) b)⟩⟩
+        ⟨⟨fun a => hv (smc_castAddFin A1 (n := A2) a),
+          fun a => hi (smc_castAddFin A1 (n := A2) a)⟩,
+         ⟨fun b => hv (smc_natAddFin A1 (n := A2) b),
+          fun b => hi (smc_natAddFin A1 (n := A2) b)⟩⟩
   tensor_comp := by
     intro A1 B1 D1 A2 B2 D2 f1 g1 f2 g2 vA iA vD iD
-    have h_fg1_ext : m177_isExtOpenPort (((m177_ExtOpenPortECat K).comp f1 g1).toRel) :=
-      ((m177_ExtOpenPortECat K).comp f1 g1).ext_congr
-    have h_fg2_ext : m177_isExtOpenPort (((m177_ExtOpenPortECat K).comp f2 g2).toRel) :=
-      ((m177_ExtOpenPortECat K).comp f2 g2).ext_congr
+    have h_fg1_ext : smc_isExtOpenPort (((smc_ExtOpenPortECat K).comp f1 g1).toRel) :=
+      ((smc_ExtOpenPortECat K).comp f1 g1).ext_congr
+    have h_fg2_ext : smc_isExtOpenPort (((smc_ExtOpenPortECat K).comp f2 g2).toRel) :=
+      ((smc_ExtOpenPortECat K).comp f2 g2).ext_congr
     constructor
     · intro ⟨vB, iB, hF, hG⟩
       have ⟨hf1, hf2⟩ := (p177d_tensorOpenPort_iff_of_ext f1.ext_congr f2.ext_congr vA iA vB iB).mp hF
       have ⟨hg1, hg2⟩ := (p177d_tensorOpenPort_iff_of_ext g1.ext_congr g2.ext_congr vB iB vD iD).mp hG
       exact (p177d_tensorOpenPort_iff_of_ext h_fg1_ext h_fg2_ext vA iA vD iD).mpr
-        ⟨⟨m177_projLeftVec vB, m177_projLeftVec iB, hf1, hg1⟩,
-         ⟨m177_projRightVec vB, m177_projRightVec iB, hf2, hg2⟩⟩
+        ⟨⟨smc_projLeftVec vB, smc_projLeftVec iB, hf1, hg1⟩,
+         ⟨smc_projRightVec vB, smc_projRightVec iB, hf2, hg2⟩⟩
     · intro hRhs
       have ⟨⟨vB1, iB1, hf1, hg1⟩, ⟨vB2, iB2, hf2, hg2⟩⟩ :=
         (p177d_tensorOpenPort_iff_of_ext h_fg1_ext h_fg2_ext vA iA vD iD).mp hRhs
-      let vB : Fin (B1 + B2) → K := m177_appendVec vB1 vB2
-      let iB : Fin (B1 + B2) → K := m177_appendVec iB1 iB2
-      have hvB1 : ∀ a : Fin B1, vB1 a = m177_projLeftVec vB a :=
+      let vB : Fin (B1 + B2) → K := smc_appendVec vB1 vB2
+      let iB : Fin (B1 + B2) → K := smc_appendVec iB1 iB2
+      have hvB1 : ∀ a : Fin B1, vB1 a = smc_projLeftVec vB a :=
         fun a => (p177d_projLeftVec_appendVec vB1 vB2 a).symm
-      have hiB1 : ∀ a : Fin B1, iB1 a = m177_projLeftVec iB a :=
+      have hiB1 : ∀ a : Fin B1, iB1 a = smc_projLeftVec iB a :=
         fun a => (p177d_projLeftVec_appendVec iB1 iB2 a).symm
-      have hvB2 : ∀ b : Fin B2, vB2 b = m177_projRightVec vB b :=
+      have hvB2 : ∀ b : Fin B2, vB2 b = smc_projRightVec vB b :=
         fun b => (p177d_projRightVec_appendVec vB1 vB2 b).symm
-      have hiB2 : ∀ b : Fin B2, iB2 b = m177_projRightVec iB b :=
+      have hiB2 : ∀ b : Fin B2, iB2 b = smc_projRightVec iB b :=
         fun b => (p177d_projRightVec_appendVec iB1 iB2 b).symm
       refine ⟨vB, iB, ?_, ?_⟩
       · exact (p177d_tensorOpenPort_iff_of_ext f1.ext_congr f2.ext_congr vA iA vB iB).mpr
@@ -3767,7 +3767,7 @@ def m177_ExtOpenPortSymMonoidalECat (K : Type u) :
           ⟨g1.ext_congr hvB1 hiB1 (fun _ => rfl) (fun _ => rfl) hg1,
            g2.ext_congr hvB2 hiB2 (fun _ => rfl) (fun _ => rfl) hg2⟩
   braid := fun m n =>
-    { toRel := m177_openPortBraid K m n
+    { toRel := smc_openPortBraid K m n
       ext_congr := fun hvIn hiIn hvOut hiOut ⟨v1, i1, v2, i2, hv1, hi1, hv2, hi2⟩ =>
         ⟨v1, i1, v2, i2,
          fun p => (hvIn p).symm.trans (hv1 p),
@@ -3780,18 +3780,18 @@ def m177_ExtOpenPortSymMonoidalECat (K : Type u) :
     · intro ⟨vMid, iMid, hB1, hB2⟩
       have ⟨hvMid, hiMid⟩ := (p177d_openPortBraid_iff vIn iIn vMid iMid).mp hB1
       have ⟨hvOut, hiOut⟩ := (p177d_openPortBraid_iff vMid iMid vOut iOut).mp hB2
-      have hvMidL : ∀ b : Fin B, m177_projLeftVec vMid b = m177_projRightVec vIn b := fun b =>
+      have hvMidL : ∀ b : Fin B, smc_projLeftVec vMid b = smc_projRightVec vIn b := fun b =>
         (p177d_projLeftVec_congr hvMid b).trans
-          (p177d_projLeftVec_appendVec (m177_projRightVec vIn) (m177_projLeftVec vIn) b)
-      have hvMidR : ∀ a : Fin A, m177_projRightVec vMid a = m177_projLeftVec vIn a := fun a =>
+          (p177d_projLeftVec_appendVec (smc_projRightVec vIn) (smc_projLeftVec vIn) b)
+      have hvMidR : ∀ a : Fin A, smc_projRightVec vMid a = smc_projLeftVec vIn a := fun a =>
         (p177d_projRightVec_congr hvMid a).trans
-          (p177d_projRightVec_appendVec (m177_projRightVec vIn) (m177_projLeftVec vIn) a)
-      have hiMidL : ∀ b : Fin B, m177_projLeftVec iMid b = m177_projRightVec iIn b := fun b =>
+          (p177d_projRightVec_appendVec (smc_projRightVec vIn) (smc_projLeftVec vIn) a)
+      have hiMidL : ∀ b : Fin B, smc_projLeftVec iMid b = smc_projRightVec iIn b := fun b =>
         (p177d_projLeftVec_congr hiMid b).trans
-          (p177d_projLeftVec_appendVec (m177_projRightVec iIn) (m177_projLeftVec iIn) b)
-      have hiMidR : ∀ a : Fin A, m177_projRightVec iMid a = m177_projLeftVec iIn a := fun a =>
+          (p177d_projLeftVec_appendVec (smc_projRightVec iIn) (smc_projLeftVec iIn) b)
+      have hiMidR : ∀ a : Fin A, smc_projRightVec iMid a = smc_projLeftVec iIn a := fun a =>
         (p177d_projRightVec_congr hiMid a).trans
-          (p177d_projRightVec_appendVec (m177_projRightVec iIn) (m177_projLeftVec iIn) a)
+          (p177d_projRightVec_appendVec (smc_projRightVec iIn) (smc_projLeftVec iIn) a)
       exact ⟨fun p => (hvOut p).trans
                ((p177d_appendVec_congr hvMidR hvMidL p).trans
                  (p177d_appendVec_projLeft_projRight vIn p)),
@@ -3799,12 +3799,12 @@ def m177_ExtOpenPortSymMonoidalECat (K : Type u) :
                ((p177d_appendVec_congr hiMidR hiMidL p).trans
                  (p177d_appendVec_projLeft_projRight iIn p))⟩
     · intro ⟨hv, hi⟩
-      let vMid : Fin (B + A) → K := m177_appendVec (m177_projRightVec vIn) (m177_projLeftVec vIn)
-      let iMid : Fin (B + A) → K := m177_appendVec (m177_projRightVec iIn) (m177_projLeftVec iIn)
+      let vMid : Fin (B + A) → K := smc_appendVec (smc_projRightVec vIn) (smc_projLeftVec vIn)
+      let iMid : Fin (B + A) → K := smc_appendVec (smc_projRightVec iIn) (smc_projLeftVec iIn)
       refine ⟨vMid, iMid, ?_, ?_⟩
       · exact (p177d_openPortBraid_iff vIn iIn vMid iMid).mpr ⟨fun _ => rfl, fun _ => rfl⟩
-      · refine ⟨m177_projRightVec vIn, m177_projRightVec iIn,
-                m177_projLeftVec vIn, m177_projLeftVec iIn,
+      · refine ⟨smc_projRightVec vIn, smc_projRightVec iIn,
+                smc_projLeftVec vIn, smc_projLeftVec iIn,
                 fun _ => rfl, fun _ => rfl, ?_, ?_⟩
         · intro p
           exact (hv p).trans (p177d_appendVec_projLeft_projRight vIn p).symm
@@ -3817,137 +3817,137 @@ def m177_ExtOpenPortSymMonoidalECat (K : Type u) :
       have ⟨hf, hg⟩ :=
         (p177d_tensorOpenPort_iff_of_ext f.ext_congr g.ext_congr vIn iIn vMid iMid).mp hFG
       have ⟨hvOut, hiOut⟩ := (p177d_openPortBraid_iff vMid iMid vOut iOut).mp hB
-      have hvL : ∀ b1 : Fin B1, m177_projLeftVec vMid b1 = m177_projRightVec vOut b1 := fun b1 =>
-        (p177d_projRightVec_appendVec (m177_projRightVec vMid) (m177_projLeftVec vMid) b1).symm.trans
+      have hvL : ∀ b1 : Fin B1, smc_projLeftVec vMid b1 = smc_projRightVec vOut b1 := fun b1 =>
+        (p177d_projRightVec_appendVec (smc_projRightVec vMid) (smc_projLeftVec vMid) b1).symm.trans
           (p177d_projRightVec_congr hvOut b1).symm
-      have hiL : ∀ b1 : Fin B1, m177_projLeftVec iMid b1 = m177_projRightVec iOut b1 := fun b1 =>
-        (p177d_projRightVec_appendVec (m177_projRightVec iMid) (m177_projLeftVec iMid) b1).symm.trans
+      have hiL : ∀ b1 : Fin B1, smc_projLeftVec iMid b1 = smc_projRightVec iOut b1 := fun b1 =>
+        (p177d_projRightVec_appendVec (smc_projRightVec iMid) (smc_projLeftVec iMid) b1).symm.trans
           (p177d_projRightVec_congr hiOut b1).symm
-      have hvR : ∀ b2 : Fin B2, m177_projRightVec vMid b2 = m177_projLeftVec vOut b2 := fun b2 =>
-        (p177d_projLeftVec_appendVec (m177_projRightVec vMid) (m177_projLeftVec vMid) b2).symm.trans
+      have hvR : ∀ b2 : Fin B2, smc_projRightVec vMid b2 = smc_projLeftVec vOut b2 := fun b2 =>
+        (p177d_projLeftVec_appendVec (smc_projRightVec vMid) (smc_projLeftVec vMid) b2).symm.trans
           (p177d_projLeftVec_congr hvOut b2).symm
-      have hiR : ∀ b2 : Fin B2, m177_projRightVec iMid b2 = m177_projLeftVec iOut b2 := fun b2 =>
-        (p177d_projLeftVec_appendVec (m177_projRightVec iMid) (m177_projLeftVec iMid) b2).symm.trans
+      have hiR : ∀ b2 : Fin B2, smc_projRightVec iMid b2 = smc_projLeftVec iOut b2 := fun b2 =>
+        (p177d_projLeftVec_appendVec (smc_projRightVec iMid) (smc_projLeftVec iMid) b2).symm.trans
           (p177d_projLeftVec_congr hiOut b2).symm
-      have hf' : f.toRel.rel (m177_projLeftVec vIn) (m177_projLeftVec iIn)
-                             (m177_projRightVec vOut) (m177_projRightVec iOut) :=
+      have hf' : f.toRel.rel (smc_projLeftVec vIn) (smc_projLeftVec iIn)
+                             (smc_projRightVec vOut) (smc_projRightVec iOut) :=
         f.ext_congr (fun _ => rfl) (fun _ => rfl) hvL hiL hf
-      have hg' : g.toRel.rel (m177_projRightVec vIn) (m177_projRightVec iIn)
-                             (m177_projLeftVec vOut) (m177_projLeftVec iOut) :=
+      have hg' : g.toRel.rel (smc_projRightVec vIn) (smc_projRightVec iIn)
+                             (smc_projLeftVec vOut) (smc_projLeftVec iOut) :=
         g.ext_congr (fun _ => rfl) (fun _ => rfl) hvR hiR hg
       let vSwapIn : Fin (A2 + A1) → K :=
-        m177_appendVec (m177_projRightVec vIn) (m177_projLeftVec vIn)
+        smc_appendVec (smc_projRightVec vIn) (smc_projLeftVec vIn)
       let iSwapIn : Fin (A2 + A1) → K :=
-        m177_appendVec (m177_projRightVec iIn) (m177_projLeftVec iIn)
+        smc_appendVec (smc_projRightVec iIn) (smc_projLeftVec iIn)
       refine ⟨vSwapIn, iSwapIn,
               (p177d_openPortBraid_iff vIn iIn vSwapIn iSwapIn).mpr ⟨fun _ => rfl, fun _ => rfl⟩,
               ?_⟩
       exact (p177d_tensorOpenPort_iff_of_ext g.ext_congr f.ext_congr vSwapIn iSwapIn vOut iOut).mpr
         ⟨g.ext_congr
            (fun a2 => (p177d_projLeftVec_appendVec
-             (m177_projRightVec vIn) (m177_projLeftVec vIn) a2).symm)
+             (smc_projRightVec vIn) (smc_projLeftVec vIn) a2).symm)
            (fun a2 => (p177d_projLeftVec_appendVec
-             (m177_projRightVec iIn) (m177_projLeftVec iIn) a2).symm)
+             (smc_projRightVec iIn) (smc_projLeftVec iIn) a2).symm)
            (fun _ => rfl) (fun _ => rfl) hg',
          f.ext_congr
            (fun a1 => (p177d_projRightVec_appendVec
-             (m177_projRightVec vIn) (m177_projLeftVec vIn) a1).symm)
+             (smc_projRightVec vIn) (smc_projLeftVec vIn) a1).symm)
            (fun a1 => (p177d_projRightVec_appendVec
-             (m177_projRightVec iIn) (m177_projLeftVec iIn) a1).symm)
+             (smc_projRightVec iIn) (smc_projLeftVec iIn) a1).symm)
            (fun _ => rfl) (fun _ => rfl) hf'⟩
     · intro ⟨vMid, iMid, hB, hGF⟩
       have ⟨hvMid, hiMid⟩ := (p177d_openPortBraid_iff vIn iIn vMid iMid).mp hB
       have ⟨hg, hf⟩ :=
         (p177d_tensorOpenPort_iff_of_ext g.ext_congr f.ext_congr vMid iMid vOut iOut).mp hGF
-      have hvMidL : ∀ a2 : Fin A2, m177_projLeftVec vMid a2 = m177_projRightVec vIn a2 := fun a2 =>
+      have hvMidL : ∀ a2 : Fin A2, smc_projLeftVec vMid a2 = smc_projRightVec vIn a2 := fun a2 =>
         (p177d_projLeftVec_congr hvMid a2).trans
-          (p177d_projLeftVec_appendVec (m177_projRightVec vIn) (m177_projLeftVec vIn) a2)
-      have hiMidL : ∀ a2 : Fin A2, m177_projLeftVec iMid a2 = m177_projRightVec iIn a2 := fun a2 =>
+          (p177d_projLeftVec_appendVec (smc_projRightVec vIn) (smc_projLeftVec vIn) a2)
+      have hiMidL : ∀ a2 : Fin A2, smc_projLeftVec iMid a2 = smc_projRightVec iIn a2 := fun a2 =>
         (p177d_projLeftVec_congr hiMid a2).trans
-          (p177d_projLeftVec_appendVec (m177_projRightVec iIn) (m177_projLeftVec iIn) a2)
-      have hvMidR : ∀ a1 : Fin A1, m177_projRightVec vMid a1 = m177_projLeftVec vIn a1 := fun a1 =>
+          (p177d_projLeftVec_appendVec (smc_projRightVec iIn) (smc_projLeftVec iIn) a2)
+      have hvMidR : ∀ a1 : Fin A1, smc_projRightVec vMid a1 = smc_projLeftVec vIn a1 := fun a1 =>
         (p177d_projRightVec_congr hvMid a1).trans
-          (p177d_projRightVec_appendVec (m177_projRightVec vIn) (m177_projLeftVec vIn) a1)
-      have hiMidR : ∀ a1 : Fin A1, m177_projRightVec iMid a1 = m177_projLeftVec iIn a1 := fun a1 =>
+          (p177d_projRightVec_appendVec (smc_projRightVec vIn) (smc_projLeftVec vIn) a1)
+      have hiMidR : ∀ a1 : Fin A1, smc_projRightVec iMid a1 = smc_projLeftVec iIn a1 := fun a1 =>
         (p177d_projRightVec_congr hiMid a1).trans
-          (p177d_projRightVec_appendVec (m177_projRightVec iIn) (m177_projLeftVec iIn) a1)
-      have hg' : g.toRel.rel (m177_projRightVec vIn) (m177_projRightVec iIn)
-                             (m177_projLeftVec vOut) (m177_projLeftVec iOut) :=
+          (p177d_projRightVec_appendVec (smc_projRightVec iIn) (smc_projLeftVec iIn) a1)
+      have hg' : g.toRel.rel (smc_projRightVec vIn) (smc_projRightVec iIn)
+                             (smc_projLeftVec vOut) (smc_projLeftVec iOut) :=
         g.ext_congr hvMidL hiMidL (fun _ => rfl) (fun _ => rfl) hg
-      have hf' : f.toRel.rel (m177_projLeftVec vIn) (m177_projLeftVec iIn)
-                             (m177_projRightVec vOut) (m177_projRightVec iOut) :=
+      have hf' : f.toRel.rel (smc_projLeftVec vIn) (smc_projLeftVec iIn)
+                             (smc_projRightVec vOut) (smc_projRightVec iOut) :=
         f.ext_congr hvMidR hiMidR (fun _ => rfl) (fun _ => rfl) hf
       let vSwapOut : Fin (B1 + B2) → K :=
-        m177_appendVec (m177_projRightVec vOut) (m177_projLeftVec vOut)
+        smc_appendVec (smc_projRightVec vOut) (smc_projLeftVec vOut)
       let iSwapOut : Fin (B1 + B2) → K :=
-        m177_appendVec (m177_projRightVec iOut) (m177_projLeftVec iOut)
+        smc_appendVec (smc_projRightVec iOut) (smc_projLeftVec iOut)
       refine ⟨vSwapOut, iSwapOut, ?_, ?_⟩
       · exact (p177d_tensorOpenPort_iff_of_ext f.ext_congr g.ext_congr vIn iIn vSwapOut iSwapOut).mpr
           ⟨f.ext_congr (fun _ => rfl) (fun _ => rfl)
              (fun b1 => (p177d_projLeftVec_appendVec
-               (m177_projRightVec vOut) (m177_projLeftVec vOut) b1).symm)
+               (smc_projRightVec vOut) (smc_projLeftVec vOut) b1).symm)
              (fun b1 => (p177d_projLeftVec_appendVec
-               (m177_projRightVec iOut) (m177_projLeftVec iOut) b1).symm)
+               (smc_projRightVec iOut) (smc_projLeftVec iOut) b1).symm)
              hf',
            g.ext_congr (fun _ => rfl) (fun _ => rfl)
              (fun b2 => (p177d_projRightVec_appendVec
-               (m177_projRightVec vOut) (m177_projLeftVec vOut) b2).symm)
+               (smc_projRightVec vOut) (smc_projLeftVec vOut) b2).symm)
              (fun b2 => (p177d_projRightVec_appendVec
-               (m177_projRightVec iOut) (m177_projLeftVec iOut) b2).symm)
+               (smc_projRightVec iOut) (smc_projLeftVec iOut) b2).symm)
              hg'⟩
-      · refine ⟨m177_projRightVec vOut, m177_projRightVec iOut,
-                m177_projLeftVec vOut, m177_projLeftVec iOut,
+      · refine ⟨smc_projRightVec vOut, smc_projRightVec iOut,
+                smc_projLeftVec vOut, smc_projLeftVec iOut,
                 fun _ => rfl, fun _ => rfl,
                 fun q => (p177d_appendVec_projLeft_projRight vOut q).symm,
                 fun q => (p177d_appendVec_projLeft_projRight iOut q).symm⟩
 
 private theorem p177d_passive_of_lossless {F : Type u} [OrderedField F] {m n : Nat}
-    {R : m177_OpenPortRel F m n} (hL : m177_isLosslessOpenPort R) :
-    m177_isPassiveOpenPort R := by
+    {R : smc_OpenPortRel F m n} (hL : smc_isLosslessOpenPort R) :
+    smc_isPassiveOpenPort R := by
   intro vIn iIn vOut iOut hR
   have h_eq : dot vIn iIn = dot vOut iOut := by
-    rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot]
+    rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot]
     exact hL vIn iIn vOut iOut hR
   rw [h_eq, sub_self]
   exact le_refl 0
 
 private theorem p177d_openPortBraid_lossless {K : Type u} [NonOrderedField K] (m n : Nat) :
-    m177_isLosslessOpenPort (m177_openPortBraid K m n) := by
+    smc_isLosslessOpenPort (smc_openPortBraid K m n) := by
   intro vIn iIn vOut iOut ⟨v1, i1, v2, i2, hvIn, hiIn, hvOut, hiOut⟩
-  have h_in : m175_nof_dot vIn iIn =
-      m175_nof_dot (m177_appendVec v1 v2) (m177_appendVec i1 i2) :=
+  have h_in : nofFld_nof_dot vIn iIn =
+      nofFld_nof_dot (smc_appendVec v1 v2) (smc_appendVec i1 i2) :=
     _root_.AxiomaticCircuits.finSum_congr (fun p => by rw [hvIn p, hiIn p])
-  have h_out : m175_nof_dot vOut iOut =
-      m175_nof_dot (m177_appendVec v2 v1) (m177_appendVec i2 i1) :=
+  have h_out : nofFld_nof_dot vOut iOut =
+      nofFld_nof_dot (smc_appendVec v2 v1) (smc_appendVec i2 i1) :=
     _root_.AxiomaticCircuits.finSum_congr (fun q => by rw [hvOut q, hiOut q])
   rw [h_in, h_out,
-      (m177_nof_finSum_append_and_dot_append (K := K)).2 m n v1 i1 v2 i2,
-      (m177_nof_finSum_append_and_dot_append (K := K)).2 n m v2 i2 v1 i1,
+      (smc_nof_finSum_append_and_dot_append (K := K)).2 m n v1 i1 v2 i2,
+      (smc_nof_finSum_append_and_dot_append (K := K)).2 n m v2 i2 v1 i1,
       NonOrderedField.add_comm]
 
-/-- **Theorem 177.29 (`m177_appendVec_split_projections_and_openPort_braid_sym_monoidal`)**:
-    1. Exact pointwise split-projection inversion between `m177_appendVec` and
-       `(m177_projLeftVec, m177_projRightVec)`,
-    2. Unconditional Tellegen losslessness `m177_isLosslessOpenPort (m177_openPortBraid K m n)`
+/-- **Theorem 177.29 (`smc_appendVec_split_projections_and_openPort_braid_sym_monoidal`)**:
+    1. Exact pointwise split-projection inversion between `smc_appendVec` and
+       `(smc_projLeftVec, smc_projRightVec)`,
+    2. Unconditional Tellegen losslessness `smc_isLosslessOpenPort (smc_openPortBraid K m n)`
        over any `[NonOrderedField K]`,
-    3. Unconditional thermodynamic passivity `m177_isPassiveOpenPort (m177_openPortBraid F m n)`
+    3. Unconditional thermodynamic passivity `smc_isPassiveOpenPort (smc_openPortBraid F m n)`
        over any `[OrderedField F]`,
-    4. Universal parallel-series sliding interchange in `m177_ExtOpenPortSymMonoidalECat K`. -/
-theorem m177_appendVec_split_projections_and_openPort_braid_sym_monoidal :
+    4. Universal parallel-series sliding interchange in `smc_ExtOpenPortSymMonoidalECat K`. -/
+theorem smc_appendVec_split_projections_and_openPort_braid_sym_monoidal :
     (∀ {α : Type u} {m n : Nat} (x : Fin m → α) (y : Fin n → α),
-      (∀ i : Fin m, m177_projLeftVec (m177_appendVec x y) i = x i) ∧
-      (∀ j : Fin n, m177_projRightVec (m177_appendVec x y) j = y j)) ∧
+      (∀ i : Fin m, smc_projLeftVec (smc_appendVec x y) i = x i) ∧
+      (∀ j : Fin n, smc_projRightVec (smc_appendVec x y) j = y j)) ∧
     (∀ {α : Type u} {m n : Nat} (z : Fin (m + n) → α) (p : Fin (m + n)),
-      m177_appendVec (m177_projLeftVec z) (m177_projRightVec z) p = z p) ∧
+      smc_appendVec (smc_projLeftVec z) (smc_projRightVec z) p = z p) ∧
     (∀ {K : Type u} [NonOrderedField K] (m n : Nat),
-      m177_isLosslessOpenPort (m177_openPortBraid K m n)) ∧
+      smc_isLosslessOpenPort (smc_openPortBraid K m n)) ∧
     (∀ {F : Type u} [OrderedField F] (m n : Nat),
-      m177_isPassiveOpenPort (m177_openPortBraid F m n)) ∧
+      smc_isPassiveOpenPort (smc_openPortBraid F m n)) ∧
     (∀ {K : Type u} {A1 B1 A2 B2 : Nat}
-      (f : (m177_ExtOpenPortECat K).Hom A1 B1)
-      (g : (m177_ExtOpenPortECat K).Hom A2 B2),
-      let C := m177_ExtOpenPortECat K
-      let M := m177_ExtOpenPortSymMonoidalECat K
+      (f : (smc_ExtOpenPortECat K).Hom A1 B1)
+      (g : (smc_ExtOpenPortECat K).Hom A2 B2),
+      let C := smc_ExtOpenPortECat K
+      let M := smc_ExtOpenPortSymMonoidalECat K
       C.equiv (C.comp (M.tensorHom f (C.id A2)) (M.tensorHom (C.id B1) g)) (M.tensorHom f g) ∧
       C.equiv (C.comp (M.tensorHom (C.id A1) g) (M.tensorHom f (C.id B2))) (M.tensorHom f g) ∧
       C.equiv (C.comp (M.tensorHom f (C.id A2)) (M.tensorHom (C.id B1) g))
@@ -3957,12 +3957,12 @@ theorem m177_appendVec_split_projections_and_openPort_braid_sym_monoidal :
    fun m n => p177d_openPortBraid_lossless m n,
    fun m n => p177d_passive_of_lossless (p177d_openPortBraid_lossless m n),
    fun {K _ _ _ _} f g =>
-     m177_sym_monoidal_sliding_interchange (m177_ExtOpenPortSymMonoidalECat K) f g⟩
+     smc_sym_monoidal_sliding_interchange (smc_ExtOpenPortSymMonoidalECat K) f g⟩
 
 /-- Port-reversal dagger functor `R† : n → m` reversing input and output port roles on an open
     `m → n` multiphysics network relation. -/
-def m177_converseOpenPort {K : Type u} {m n : Nat} (R : m177_OpenPortRel K m n) :
-    m177_OpenPortRel K n m where
+def smc_converseOpenPort {K : Type u} {m n : Nat} (R : smc_OpenPortRel K m n) :
+    smc_OpenPortRel K n m where
   rel := fun vOut iOut vIn iIn => R.rel vIn iIn vOut iOut
 
 private theorem p177d_eq_of_sub_nonneg_and_rev_sub_nonneg {F : Type u} [OrderedField F]
@@ -3975,7 +3975,7 @@ private theorem p177d_eq_of_sub_nonneg_and_rev_sub_nonneg {F : Type u} [OrderedF
   | inr heq =>
     exact (NonOrderedField.sub_eq_zero_iff (K := F)).mp heq.symm
 
-/-- **Theorem 177.30 (`m177_openPort_converse_dagger_and_thermodynamic_reversibility_iff`)**:
+/-- **Theorem 177.30 (`smc_openPort_converse_dagger_and_thermodynamic_reversibility_iff`)**:
     1. Double-dagger involution `(R†)† ≈ R`,
     2. Contravariant cascade reversal `(R ∘ S)† ≈ S† ∘ R†`,
     3. Monoidal parallel tensor compatibility `(R₁ ⊗ R₂)† ≈ R₁† ⊗ R₂†`,
@@ -3983,23 +3983,23 @@ private theorem p177d_eq_of_sub_nonneg_and_rev_sub_nonneg {F : Type u} [OrderedF
     5. **Emergent Thermodynamic Reversibility Dichotomy (`0` Second-Law axioms)**:
        over ANY `[OrderedField F]`, both `R` and its port-reversed converse `R†` are passive
        if and only if `R` is strictly lossless (`Passive(R) ∧ Passive(R†) ↔ Lossless(R)`). -/
-theorem m177_openPort_converse_dagger_and_thermodynamic_reversibility_iff :
-    (∀ {K : Type u} {m n : Nat} (R : m177_OpenPortRel K m n),
-      (m177_OpenPortECat K).equiv (m177_converseOpenPort (m177_converseOpenPort R)) R) ∧
-    (∀ {K : Type u} {a b c : Nat} (R : m177_OpenPortRel K a b) (S : m177_OpenPortRel K b c),
-      (m177_OpenPortECat K).equiv
-        (m177_converseOpenPort ((m177_OpenPortECat K).comp R S))
-        ((m177_OpenPortECat K).comp (m177_converseOpenPort S) (m177_converseOpenPort R))) ∧
+theorem smc_openPort_converse_dagger_and_thermodynamic_reversibility_iff :
+    (∀ {K : Type u} {m n : Nat} (R : smc_OpenPortRel K m n),
+      (smc_OpenPortECat K).equiv (smc_converseOpenPort (smc_converseOpenPort R)) R) ∧
+    (∀ {K : Type u} {a b c : Nat} (R : smc_OpenPortRel K a b) (S : smc_OpenPortRel K b c),
+      (smc_OpenPortECat K).equiv
+        (smc_converseOpenPort ((smc_OpenPortECat K).comp R S))
+        ((smc_OpenPortECat K).comp (smc_converseOpenPort S) (smc_converseOpenPort R))) ∧
     (∀ {K : Type u} {m1 n1 m2 n2 : Nat}
-      (R1 : m177_OpenPortRel K m1 n1) (R2 : m177_OpenPortRel K m2 n2),
-      (m177_OpenPortECat K).equiv
-        (m177_converseOpenPort (m177_tensorOpenPort R1 R2))
-        (m177_tensorOpenPort (m177_converseOpenPort R1) (m177_converseOpenPort R2))) ∧
-    (∀ {K : Type u} [NonOrderedField K] {m n : Nat} (R : m177_OpenPortRel K m n),
-      m177_isLosslessOpenPort R ↔ m177_isLosslessOpenPort (m177_converseOpenPort R)) ∧
-    (∀ {F : Type u} [OrderedField F] {m n : Nat} (R : m177_OpenPortRel F m n),
-      (m177_isPassiveOpenPort R ∧ m177_isPassiveOpenPort (m177_converseOpenPort R)) ↔
-        m177_isLosslessOpenPort R) := by
+      (R1 : smc_OpenPortRel K m1 n1) (R2 : smc_OpenPortRel K m2 n2),
+      (smc_OpenPortECat K).equiv
+        (smc_converseOpenPort (smc_tensorOpenPort R1 R2))
+        (smc_tensorOpenPort (smc_converseOpenPort R1) (smc_converseOpenPort R2))) ∧
+    (∀ {K : Type u} [NonOrderedField K] {m n : Nat} (R : smc_OpenPortRel K m n),
+      smc_isLosslessOpenPort R ↔ smc_isLosslessOpenPort (smc_converseOpenPort R)) ∧
+    (∀ {F : Type u} [OrderedField F] {m n : Nat} (R : smc_OpenPortRel F m n),
+      (smc_isPassiveOpenPort R ∧ smc_isPassiveOpenPort (smc_converseOpenPort R)) ↔
+        smc_isLosslessOpenPort R) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro K m n R vIn iIn vOut iOut
     exact ⟨fun h => h, fun h => h⟩
@@ -4025,25 +4025,25 @@ theorem m177_openPort_converse_dagger_and_thermodynamic_reversibility_iff :
         p177d_eq_of_sub_nonneg_and_rev_sub_nonneg
           (hPass vIn iIn vOut iOut hR)
           (hPassConv vOut iOut vIn iIn hR)
-      rw [m175_nof_dot_eq_ordered_dot, m175_nof_dot_eq_ordered_dot]
+      rw [nofFld_nof_dot_eq_ordered_dot, nofFld_nof_dot_eq_ordered_dot]
       exact h_ord
     · intro hLoss
-      have hLossConv : m177_isLosslessOpenPort (m177_converseOpenPort R) :=
+      have hLossConv : smc_isLosslessOpenPort (smc_converseOpenPort R) :=
         fun vOut iOut vIn iIn h => (hLoss vIn iIn vOut iOut h).symm
       exact ⟨p177d_passive_of_lossless hLoss, p177d_passive_of_lossless hLossConv⟩
 
 /-- Arbitrary-`N`-port ideal transformer bank `N → N` over `[NonOrderedField K]` with per-channel
     turns ratio `turns p : K` (`vOut(p) = turns(p) * vIn(p)` and `iIn(p) = turns(p) * iOut(p)`). -/
-def m177_nPortIdealTransformer {K : Type u} [NonOrderedField K] (N : Nat) (turns : Fin N → K) :
-    m177_OpenPortRel K N N where
+def smc_nPortIdealTransformer {K : Type u} [NonOrderedField K] (N : Nat) (turns : Fin N → K) :
+    smc_OpenPortRel K N N where
   rel := fun vIn iIn vOut iOut =>
     (∀ p : Fin N, vOut p = turns p * vIn p) ∧
     (∀ p : Fin N, iIn p = turns p * iOut p)
 
-/-- Extensional lift of `m177_nPortIdealTransformer` into `m177_ExtOpenPortECat K`. -/
-def m177_extNPortIdealTransformer {K : Type u} [NonOrderedField K] (N : Nat) (turns : Fin N → K) :
-    m177_ExtOpenPortRel K N N where
-  toRel := m177_nPortIdealTransformer N turns
+/-- Extensional lift of `smc_nPortIdealTransformer` into `smc_ExtOpenPortECat K`. -/
+def smc_extNPortIdealTransformer {K : Type u} [NonOrderedField K] (N : Nat) (turns : Fin N → K) :
+    smc_ExtOpenPortRel K N N where
+  toRel := smc_nPortIdealTransformer N turns
   ext_congr := fun hvIn hiIn hvOut hiOut ⟨hv, hi⟩ =>
     ⟨fun p => (hvOut p).symm.trans ((hv p).trans (congrArg (fun x => turns p * x) (hvIn p))),
      fun p => (hiIn p).symm.trans ((hi p).trans (congrArg (fun x => turns p * x) (hiOut p)))⟩
@@ -4062,11 +4062,11 @@ theorem shared_574_p177d_mul_one_div_cancel {K : Type u} [NonOrderedField K] {a 
 
 private theorem p177d_idealTransformer_comp_cancel {K : Type u} [NonOrderedField K]
     (N : Nat) (t1 t2 : Fin N → K) (h_inv : ∀ p : Fin N, t2 p * t1 p = 1) :
-    (m177_ExtOpenPortECat K).equiv
-      ((m177_ExtOpenPortECat K).comp
-        (m177_extNPortIdealTransformer N t1)
-        (m177_extNPortIdealTransformer N t2))
-      ((m177_ExtOpenPortECat K).id N) := by
+    (smc_ExtOpenPortECat K).equiv
+      ((smc_ExtOpenPortECat K).comp
+        (smc_extNPortIdealTransformer N t1)
+        (smc_extNPortIdealTransformer N t2))
+      ((smc_ExtOpenPortECat K).id N) := by
   intro vA iA vC iC
   have h_rev : ∀ p : Fin N, t1 p * t2 p = 1 := fun p => by
     rw [NonOrderedField.mul_comm]
@@ -4108,41 +4108,41 @@ private theorem p177d_idealTransformer_comp_cancel {K : Type u} [NonOrderedField
         _ = (t2 p * t1 p) * vA p := by rw [h_inv p]
         _ = t2 p * (t1 p * vA p) := NonOrderedField.mul_assoc (t2 p) (t1 p) (vA p)
 
-/-- Constructive `m177_EIso` in `m177_ExtOpenPortECat K` between `m177_extNPortIdealTransformer N turns`
+/-- Constructive `smc_EIso` in `smc_ExtOpenPortECat K` between `smc_extNPortIdealTransformer N turns`
     and its reciprocal turns-ratio bank `fun p => 1 / turns p` whenever `∀ p, turns p ≠ 0`. -/
-def m177_nPortIdealTransformerEIso {K : Type u} [NonOrderedField K]
+def smc_nPortIdealTransformerEIso {K : Type u} [NonOrderedField K]
     (N : Nat) (turns : Fin N → K) (ht : ∀ p : Fin N, turns p ≠ 0) :
-    m177_EIso (m177_ExtOpenPortECat K) N N where
-  hom := m177_extNPortIdealTransformer N turns
-  inv := m177_extNPortIdealTransformer N (fun p => (1 : K) / turns p)
+    smc_EIso (smc_ExtOpenPortECat K) N N where
+  hom := smc_extNPortIdealTransformer N turns
+  inv := smc_extNPortIdealTransformer N (fun p => (1 : K) / turns p)
   hom_inv_id := p177d_idealTransformer_comp_cancel N turns (fun p => (1 : K) / turns p)
     (fun p => _root_.AxiomaticCircuits.shared_529_p177d_one_div_mul_cancel (ht p))
   inv_hom_id := p177d_idealTransformer_comp_cancel N (fun p => (1 : K) / turns p) turns
     (fun p => _root_.AxiomaticCircuits.shared_574_p177d_mul_one_div_cancel (ht p))
 
-/-- **Theorem 177.31 (`m177_nPortIdealTransformer_lossless_eiso_and_quadratic_impedance_reflection`)**:
+/-- **Theorem 177.31 (`smc_nPortIdealTransformer_lossless_eiso_and_quadratic_impedance_reflection`)**:
     Over ANY `[NonOrderedField K]`:
-    1. `m177_nPortIdealTransformer N turns` is unconditionally Tellegen-lossless for ALL
+    1. `smc_nPortIdealTransformer N turns` is unconditionally Tellegen-lossless for ALL
        `turns : Fin N → K` (including singular `turns p = 0` decoupling channels),
-    2. Whenever `∀ p, turns p ≠ 0`, `m177_nPortIdealTransformer N turns` and
-       `m177_nPortIdealTransformer N (fun p => 1 / turns p)` form a constructive `m177_EIso`
-       in `m177_ExtOpenPortECat K`,
-    3. Cascading `m177_nPortIdealTransformer N turns` into `m177_nPortLoadTermination N Zload`
+    2. Whenever `∀ p, turns p ≠ 0`, `smc_nPortIdealTransformer N turns` and
+       `smc_nPortIdealTransformer N (fun p => 1 / turns p)` form a constructive `smc_EIso`
+       in `smc_ExtOpenPortECat K`,
+    3. Cascading `smc_nPortIdealTransformer N turns` into `smc_nPortLoadTermination N Zload`
        reflects load impedance quadratically (`Zload(p) * iIn(p) = turns(p)² * vIn(p)`),
        blocks primary current when `turns p = 0`, and clamps primary voltage when
        `turns p ≠ 0` and `Zload p = 0`. -/
-theorem m177_nPortIdealTransformer_lossless_eiso_and_quadratic_impedance_reflection
+theorem smc_nPortIdealTransformer_lossless_eiso_and_quadratic_impedance_reflection
     {K : Type u} [NonOrderedField K] (N : Nat) :
     (∀ (turns : Fin N → K),
-      m177_isLosslessOpenPort (m177_nPortIdealTransformer N turns)) ∧
+      smc_isLosslessOpenPort (smc_nPortIdealTransformer N turns)) ∧
     (∀ (turns : Fin N → K), (∀ p : Fin N, turns p ≠ 0) →
-      ∃ e : m177_EIso (m177_ExtOpenPortECat K) N N,
-        e.hom.toRel = m177_nPortIdealTransformer N turns ∧
-        e.inv.toRel = m177_nPortIdealTransformer N (fun p => (1 : K) / turns p)) ∧
+      ∃ e : smc_EIso (smc_ExtOpenPortECat K) N N,
+        e.hom.toRel = smc_nPortIdealTransformer N turns ∧
+        e.inv.toRel = smc_nPortIdealTransformer N (fun p => (1 : K) / turns p)) ∧
     (∀ (turns Zload : Fin N → K) (vIn iIn vTerm iTerm : Fin N → K),
-      ((m177_OpenPortECat K).comp
-        (m177_nPortIdealTransformer N turns)
-        (m177_nPortLoadTermination N Zload)).rel vIn iIn vTerm iTerm →
+      ((smc_OpenPortECat K).comp
+        (smc_nPortIdealTransformer N turns)
+        (smc_nPortLoadTermination N Zload)).rel vIn iIn vTerm iTerm →
       (∀ p : Fin N, Zload p * iIn p = NonOrderedField.sq (turns p) * vIn p) ∧
       (∀ p : Fin N, turns p = 0 → iIn p = 0) ∧
       (∀ p : Fin N, turns p ≠ 0 → Zload p = 0 → vIn p = 0)) := by
@@ -4155,7 +4155,7 @@ theorem m177_nPortIdealTransformer_lossless_eiso_and_quadratic_impedance_reflect
       _ = (vIn p * turns p) * iOut p := (NonOrderedField.mul_assoc (vIn p) (turns p) (iOut p)).symm
       _ = (turns p * vIn p) * iOut p := by rw [NonOrderedField.mul_comm (vIn p) (turns p)]
   · intro turns ht
-    exact ⟨m177_nPortIdealTransformerEIso N turns ht, rfl, rfl⟩
+    exact ⟨smc_nPortIdealTransformerEIso N turns ht, rfl, rfl⟩
   · intro turns Zload vIn iIn _vTerm _iTerm ⟨vMid, iMid, ⟨hv_tr, hi_tr⟩, ⟨h_load, _, _⟩⟩
     refine ⟨?_, ?_, ?_⟩
     · intro p
@@ -4177,19 +4177,19 @@ theorem m177_nPortIdealTransformer_lossless_eiso_and_quadratic_impedance_reflect
       apply NonOrderedField.eq_of_mul_left_cancel ht_ne
       rw [← hv_tr p, h_load p, hZ0, NonOrderedField.zero_mul, NonOrderedField.mul_zero]
 
-/-- Extensional lift of `m177_nPortGyratorBank` into `m177_ExtOpenPortECat K`. -/
-def m177_extNPortGyratorBank {K : Type u} [NonOrderedField K] (N : Nat) (X : Fin N → K) :
-    m177_ExtOpenPortRel K N N where
-  toRel := m177_nPortGyratorBank N X
+/-- Extensional lift of `smc_nPortGyratorBank` into `smc_ExtOpenPortECat K`. -/
+def smc_extNPortGyratorBank {K : Type u} [NonOrderedField K] (N : Nat) (X : Fin N → K) :
+    smc_ExtOpenPortRel K N N where
+  toRel := smc_nPortGyratorBank N X
   ext_congr := fun hvIn hiIn hvOut hiOut ⟨h1, h2⟩ =>
     ⟨fun p => (hvIn p).symm.trans ((h1 p).trans (congrArg (fun z => X p * z) (hiOut p))),
      fun p => (hvOut p).symm.trans ((h2 p).trans (congrArg (fun z => X p * z) (hiIn p)))⟩
 
 private theorem p177d_cascade_two_gyrator_banks_equiv {K : Type u} [NonOrderedField K]
     (N : Nat) (X1 X2 : Fin N → K) (hX1 : ∀ p : Fin N, X1 p ≠ 0) :
-    (m177_OpenPortECat K).equiv
-      ((m177_OpenPortECat K).comp (m177_nPortGyratorBank N X1) (m177_nPortGyratorBank N X2))
-      (m177_nPortIdealTransformer N (fun p => X2 p / X1 p)) := by
+    (smc_OpenPortECat K).equiv
+      ((smc_OpenPortECat K).comp (smc_nPortGyratorBank N X1) (smc_nPortGyratorBank N X2))
+      (smc_nPortIdealTransformer N (fun p => X2 p / X1 p)) := by
   intro vA iA vC iC
   constructor
   · intro ⟨vB, iB, ⟨hg1_in, hg1_out⟩, ⟨hg2_in, hg2_out⟩⟩
@@ -4237,9 +4237,9 @@ private theorem p177d_cascade_two_gyrator_banks_equiv {K : Type u} [NonOrderedFi
 
 private theorem p177d_gyrator_bank_self_comp_id {K : Type u} [NonOrderedField K]
     (N : Nat) (X : Fin N → K) (hX : ∀ p : Fin N, X p ≠ 0) :
-    (m177_ExtOpenPortECat K).equiv
-      ((m177_ExtOpenPortECat K).comp (m177_extNPortGyratorBank N X) (m177_extNPortGyratorBank N X))
-      ((m177_ExtOpenPortECat K).id N) := by
+    (smc_ExtOpenPortECat K).equiv
+      ((smc_ExtOpenPortECat K).comp (smc_extNPortGyratorBank N X) (smc_extNPortGyratorBank N X))
+      ((smc_ExtOpenPortECat K).id N) := by
   intro vA iA vC iC
   have h_tr := p177d_cascade_two_gyrator_banks_equiv N X X hX vA iA vC iC
   have h_div_self : ∀ p : Fin N, X p / X p = 1 := fun p => by
@@ -4272,36 +4272,36 @@ private theorem p177d_gyrator_bank_self_comp_id {K : Type u} [NonOrderedField K]
       rw [h_div_self p, h1]
       exact (hi p).symm
 
-/-- Constructive self-inverse isomorphism `m177_EIso (m177_ExtOpenPortECat K) N N` (`hom = inv`)
-    for any non-singular `N`-port Tellegen gyrator bank `m177_extNPortGyratorBank N X`. -/
-def m177_nPortGyratorBankSelfEIso {K : Type u} [NonOrderedField K]
+/-- Constructive self-inverse isomorphism `smc_EIso (smc_ExtOpenPortECat K) N N` (`hom = inv`)
+    for any non-singular `N`-port Tellegen gyrator bank `smc_extNPortGyratorBank N X`. -/
+def smc_nPortGyratorBankSelfEIso {K : Type u} [NonOrderedField K]
     (N : Nat) (X : Fin N → K) (hX : ∀ p : Fin N, X p ≠ 0) :
-    m177_EIso (m177_ExtOpenPortECat K) N N where
-  hom := m177_extNPortGyratorBank N X
-  inv := m177_extNPortGyratorBank N X
+    smc_EIso (smc_ExtOpenPortECat K) N N where
+  hom := smc_extNPortGyratorBank N X
+  inv := smc_extNPortGyratorBank N X
   hom_inv_id := p177d_gyrator_bank_self_comp_id N X hX
   inv_hom_id := p177d_gyrator_bank_self_comp_id N X hX
 
-/-- **Theorem 177.32 (`m177_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse`)**:
+/-- **Theorem 177.32 (`smc_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse`)**:
     Over ANY `[NonOrderedField K]`:
-    1. Cascading `m177_nPortGyratorBank N X1` with `m177_nPortGyratorBank N X2`
-       (`∀ p, X1 p ≠ 0`, `∀ p, X2 p ≠ 0`) is strictly morphism-equivalent in `m177_OpenPortECat K`
-       to the non-singular `N`-port ideal transformer bank `m177_nPortIdealTransformer N (fun p => X2 p / X1 p)`
+    1. Cascading `smc_nPortGyratorBank N X1` with `smc_nPortGyratorBank N X2`
+       (`∀ p, X1 p ≠ 0`, `∀ p, X2 p ≠ 0`) is strictly morphism-equivalent in `smc_OpenPortECat K`
+       to the non-singular `N`-port ideal transformer bank `smc_nPortIdealTransformer N (fun p => X2 p / X1 p)`
        with non-zero turns ratio `∀ p, X2 p / X1 p ≠ 0`,
-    2. Setting `X1 = X2 = X` (`∀ p, X p ≠ 0`), `m177_extNPortGyratorBank N X` is its own
-       constructive categorical inverse (`m177_EIso (m177_ExtOpenPortECat K) N N` with `hom = inv`). -/
-theorem m177_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse
+    2. Setting `X1 = X2 = X` (`∀ p, X p ≠ 0`), `smc_extNPortGyratorBank N X` is its own
+       constructive categorical inverse (`smc_EIso (smc_ExtOpenPortECat K) N N` with `hom = inv`). -/
+theorem smc_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse
     {K : Type u} [NonOrderedField K] (N : Nat) :
     (∀ (X1 X2 : Fin N → K),
       (∀ p : Fin N, X1 p ≠ 0) → (∀ p : Fin N, X2 p ≠ 0) →
-      (m177_OpenPortECat K).equiv
-        ((m177_OpenPortECat K).comp (m177_nPortGyratorBank N X1) (m177_nPortGyratorBank N X2))
-        (m177_nPortIdealTransformer N (fun p => X2 p / X1 p)) ∧
+      (smc_OpenPortECat K).equiv
+        ((smc_OpenPortECat K).comp (smc_nPortGyratorBank N X1) (smc_nPortGyratorBank N X2))
+        (smc_nPortIdealTransformer N (fun p => X2 p / X1 p)) ∧
       (∀ p : Fin N, X2 p / X1 p ≠ 0)) ∧
     (∀ (X : Fin N → K), (∀ p : Fin N, X p ≠ 0) →
-      ∃ e : m177_EIso (m177_ExtOpenPortECat K) N N,
-        e.hom = m177_extNPortGyratorBank N X ∧
-        e.inv = m177_extNPortGyratorBank N X ∧
+      ∃ e : smc_EIso (smc_ExtOpenPortECat K) N N,
+        e.hom = smc_extNPortGyratorBank N X ∧
+        e.inv = smc_extNPortGyratorBank N X ∧
         e.hom = e.inv) := by
   refine ⟨?_, ?_⟩
   · intro X1 X2 hX1 hX2
@@ -4318,20 +4318,20 @@ theorem m177_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse
     rw [NonOrderedField.div_def]
     exact NonOrderedField.mul_ne_zero (hX2 p) h_inv_ne
   · intro X hX
-    exact ⟨m177_nPortGyratorBankSelfEIso N X hX, rfl, rfl, rfl⟩
+    exact ⟨smc_nPortGyratorBankSelfEIso N X hX, rfl, rfl, rfl⟩
 
 /-- Arbitrary-`N`-port series impedance stage `N → N` over `[NonOrderedField K]`
     (`vOut(p) = vIn(p) - Zser(p) * iIn(p)` and `iOut(p) = iIn(p)`). -/
-def m177_nPortSeriesImpedance {K : Type u} [NonOrderedField K] (N : Nat) (Zser : Fin N → K) :
-    m177_OpenPortRel K N N where
+def smc_nPortSeriesImpedance {K : Type u} [NonOrderedField K] (N : Nat) (Zser : Fin N → K) :
+    smc_OpenPortRel K N N where
   rel := fun vIn iIn vOut iOut =>
     (∀ p : Fin N, vOut p = vIn p - Zser p * iIn p) ∧
     (∀ p : Fin N, iOut p = iIn p)
 
 /-- Arbitrary-`N`-port shunt admittance stage `N → N` over `[NonOrderedField K]`
     (`vOut(p) = vIn(p)` and `iOut(p) = iIn(p) - Ysh(p) * vIn(p)`). -/
-def m177_nPortShuntAdmittance {K : Type u} [NonOrderedField K] (N : Nat) (Ysh : Fin N → K) :
-    m177_OpenPortRel K N N where
+def smc_nPortShuntAdmittance {K : Type u} [NonOrderedField K] (N : Nat) (Ysh : Fin N → K) :
+    smc_OpenPortRel K N N where
   rel := fun vIn iIn vOut iOut =>
     (∀ p : Fin N, vOut p = vIn p) ∧
     (∀ p : Fin N, iOut p = iIn p - Ysh p * vIn p)
@@ -4360,44 +4360,44 @@ private theorem p177d_nof_sub_sub_cancel {K : Type u} [NonOrderedField K] (a b :
 
 
 
-/-- **Theorem 177.33 (`m177_nPortSeriesShunt_dissipation_identity_and_cauer_ladder_passivity`)**:
+/-- **Theorem 177.33 (`smc_nPortSeriesShunt_dissipation_identity_and_cauer_ladder_passivity`)**:
     1. Over ANY `[NonOrderedField K]`, exact multi-port Joule/admittance power-drop identities:
        - Series stage: `⟨vIn, iIn⟩_N - ⟨vOut, iOut⟩_N = ∑_{p < N} Zser(p) * iIn(p)²`,
        - Shunt stage: `⟨vIn, iIn⟩_N - ⟨vOut, iOut⟩_N = ∑_{p < N} Ysh(p) * vIn(p)²`,
     2. Over ANY `[OrderedField F]`, non-negative series resistances `0 ≤ Rser p` and non-negative
        shunt conductances `0 ≤ Gsh p` imply multi-port thermodynamic passivity of the series bank,
        the shunt bank, and their Cauer L-section cascade `Series ∘ Shunt`. -/
-theorem m177_nPortSeriesShunt_dissipation_identity_and_cauer_ladder_passivity :
+theorem smc_nPortSeriesShunt_dissipation_identity_and_cauer_ladder_passivity :
     (∀ {K : Type u} [NonOrderedField K] (N : Nat) (Zser : Fin N → K)
       (vIn iIn vOut iOut : Fin N → K),
-      (m177_nPortSeriesImpedance N Zser).rel vIn iIn vOut iOut →
-      m175_nof_dot vIn iIn - m175_nof_dot vOut iOut =
+      (smc_nPortSeriesImpedance N Zser).rel vIn iIn vOut iOut →
+      nofFld_nof_dot vIn iIn - nofFld_nof_dot vOut iOut =
         finSum N (fun p => Zser p * NonOrderedField.sq (iIn p))) ∧
     (∀ {K : Type u} [NonOrderedField K] (N : Nat) (Ysh : Fin N → K)
       (vIn iIn vOut iOut : Fin N → K),
-      (m177_nPortShuntAdmittance N Ysh).rel vIn iIn vOut iOut →
-      m175_nof_dot vIn iIn - m175_nof_dot vOut iOut =
+      (smc_nPortShuntAdmittance N Ysh).rel vIn iIn vOut iOut →
+      nofFld_nof_dot vIn iIn - nofFld_nof_dot vOut iOut =
         finSum N (fun p => Ysh p * NonOrderedField.sq (vIn p))) ∧
     (∀ {F : Type u} [OrderedField F] (N : Nat) (Rser Gsh : Fin N → F),
       (∀ p : Fin N, (0 : F) ≤ Rser p) →
       (∀ p : Fin N, (0 : F) ≤ Gsh p) →
-      m177_isPassiveOpenPort (m177_nPortSeriesImpedance N Rser) ∧
-      m177_isPassiveOpenPort (m177_nPortShuntAdmittance N Gsh) ∧
-      m177_isPassiveOpenPort
-        ((m177_OpenPortECat F).comp
-          (m177_nPortSeriesImpedance N Rser)
-          (m177_nPortShuntAdmittance N Gsh))) := by
+      smc_isPassiveOpenPort (smc_nPortSeriesImpedance N Rser) ∧
+      smc_isPassiveOpenPort (smc_nPortShuntAdmittance N Gsh) ∧
+      smc_isPassiveOpenPort
+        ((smc_OpenPortECat F).comp
+          (smc_nPortSeriesImpedance N Rser)
+          (smc_nPortShuntAdmittance N Gsh))) := by
   have h_ser_id : ∀ {K : Type u} [NonOrderedField K] (N : Nat) (Zser : Fin N → K)
       (vIn iIn vOut iOut : Fin N → K),
-      (m177_nPortSeriesImpedance N Zser).rel vIn iIn vOut iOut →
-      m175_nof_dot vIn iIn - m175_nof_dot vOut iOut =
+      (smc_nPortSeriesImpedance N Zser).rel vIn iIn vOut iOut →
+      nofFld_nof_dot vIn iIn - nofFld_nof_dot vOut iOut =
         finSum N (fun p => Zser p * NonOrderedField.sq (iIn p)) := by
     intro K _ N Zser vIn iIn vOut iOut ⟨hv, hi⟩
     have h_sub_mul : ∀ a b c : K, (a - b) * c = a * c - b * c := fun a b c => by
       rw [NonOrderedField.sub_def a b, NonOrderedField.right_distrib a (-b) c,
           NonOrderedField.mul_comm (-b) c, NonOrderedField.mul_neg c b,
           NonOrderedField.mul_comm c b, ← NonOrderedField.sub_def (a * c) (b * c)]
-    unfold m175_nof_dot
+    unfold nofFld_nof_dot
     rw [← _root_.AxiomaticCircuits.finSum_sub]
     apply _root_.AxiomaticCircuits.finSum_congr
     intro p
@@ -4405,14 +4405,14 @@ theorem m177_nPortSeriesShunt_dissipation_identity_and_cauer_ladder_passivity :
     exact NonOrderedField.mul_assoc (Zser p) (iIn p) (iIn p)
   have h_sh_id : ∀ {K : Type u} [NonOrderedField K] (N : Nat) (Ysh : Fin N → K)
       (vIn iIn vOut iOut : Fin N → K),
-      (m177_nPortShuntAdmittance N Ysh).rel vIn iIn vOut iOut →
-      m175_nof_dot vIn iIn - m175_nof_dot vOut iOut =
+      (smc_nPortShuntAdmittance N Ysh).rel vIn iIn vOut iOut →
+      nofFld_nof_dot vIn iIn - nofFld_nof_dot vOut iOut =
         finSum N (fun p => Ysh p * NonOrderedField.sq (vIn p)) := by
     intro K _ N Ysh vIn iIn vOut iOut ⟨hv, hi⟩
     have h_mul_sub : ∀ a b c : K, a * (b - c) = a * b - a * c := fun a b c => by
       rw [NonOrderedField.sub_def b c, NonOrderedField.left_distrib a b (-c),
           NonOrderedField.mul_neg a c, ← NonOrderedField.sub_def (a * b) (a * c)]
-    unfold m175_nof_dot
+    unfold nofFld_nof_dot
     rw [← _root_.AxiomaticCircuits.finSum_sub]
     apply _root_.AxiomaticCircuits.finSum_congr
     intro p
@@ -4424,20 +4424,20 @@ theorem m177_nPortSeriesShunt_dissipation_identity_and_cauer_ladder_passivity :
       _ = Ysh p * (vIn p * vIn p) := NonOrderedField.mul_assoc (Ysh p) (vIn p) (vIn p)
   refine ⟨h_ser_id, h_sh_id, ?_⟩
   intro F _ N Rser Gsh hR hG
-  have hPassSer : m177_isPassiveOpenPort (m177_nPortSeriesImpedance N Rser) := by
+  have hPassSer : smc_isPassiveOpenPort (smc_nPortSeriesImpedance N Rser) := by
     intro vIn iIn vOut iOut hRel
-    rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
+    rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
         h_ser_id N Rser vIn iIn vOut iOut hRel]
     exact _root_.AxiomaticCircuits.finSum_nonneg N (fun p => Rser p * sq (iIn p))
       (fun p => _root_.AxiomaticCircuits.mul_nonneg (hR p) (sq_nonneg (iIn p)))
-  have hPassSh : m177_isPassiveOpenPort (m177_nPortShuntAdmittance N Gsh) := by
+  have hPassSh : smc_isPassiveOpenPort (smc_nPortShuntAdmittance N Gsh) := by
     intro vIn iIn vOut iOut hRel
-    rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
+    rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
         h_sh_id N Gsh vIn iIn vOut iOut hRel]
     exact _root_.AxiomaticCircuits.finSum_nonneg N (fun p => Gsh p * sq (vIn p))
       (fun p => _root_.AxiomaticCircuits.mul_nonneg (hG p) (sq_nonneg (vIn p)))
   exact ⟨hPassSer, hPassSh,
-         (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 hPassSer hPassSh⟩
+         (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 hPassSer hPassSh⟩
 
 
 /-! ### Part 10: Sesquilinear `ComplexExt F` AC Power Conservation, Galois-Conjugate Unity-Power-Factor Cancellation & Pentagrammic Lazarus Over-Rail Synthesis (`Theorems 177.34–177.35`) -/
@@ -4509,22 +4509,22 @@ theorem shared_721_p177e_mul_ne_zero {F : Type u} [OrderedField F]
 
 
 
-theorem _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
+theorem _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left {F : Type u} [OrderedField F]
     {a b c : F} (hc : (0 : F) < c) (hab : a < b) : c * a < c * b := by
   apply _root_.AxiomaticCircuits.lt_of_sub_pos
   rw [← mul_sub c b a]
   exact OrderedField.mul_pos hc (_root_.AxiomaticCircuits.sub_pos_of_lt hab)
 
-theorem _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
+theorem _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right {F : Type u} [OrderedField F]
     {a b c : F} (hc : (0 : F) < c) (hab : a < b) : a * c < b * c := by
   rw [mul_comm a c, mul_comm b c]
-  exact _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hc hab
+  exact _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left hc hab
 
 private theorem p177e_lt_div_of_mul_lt {F : Type u} [OrderedField F]
     {a b c : F} (hb : (0 : F) < b) (h : a * b < c) : a < c / b := by
   have hinv : (0 : F) < inv b := _root_.AxiomaticCircuits.inv_pos hb
   have hne : b ≠ 0 := ne_of_gt hb
-  have hm : (a * b) * inv b < c * inv b := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right hinv h
+  have hm : (a * b) * inv b < c * inv b := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right hinv h
   rw [mul_assoc a b (inv b), mul_inv_cancel hne, mul_one, ← div_eq_mul_inv c b] at hm
   exact hm
 
@@ -4657,7 +4657,7 @@ theorem shared_135_p177e_c_ofReal_ne_zero {F : Type u} [OrderedField F]
 
 /-- Sesquilinear complex AC apparent power `S = ∑_{p < N} V_p · conj(I_p)` over `ComplexExt F`
     (whose `.re` component is total active AC power `P` and whose `.im` component is reactive power `Q`). -/
-def m177_sesquiPower {F : Type u} [OrderedField F] {N : Nat}
+def smc_sesquiPower {F : Type u} [OrderedField F] {N : Nat}
     (v_vec i_vec : Fin N → ComplexExt F) : ComplexExt F :=
   finSum N (fun p => v_vec p * ComplexExt.conj (i_vec p))
 
@@ -4665,21 +4665,21 @@ def m177_sesquiPower {F : Type u} [OrderedField F] {N : Nat}
     `C-L-C` for `X p < 0` at resonance `ω₀ = 1 / √(L C)`), relating input port phasors `(vIn, iIn)`
     (current entering port 1) to load-directed output phasors `(vOut, iOut)` (current exiting port 2):
     `vIn(p) = (j · X(p)) · iOut(p)` and `vOut(p) = -((j · X(p)) · iIn(p))`. -/
-def m177_acReactiveTGyratorBank {F : Type u} [OrderedField F] (N : Nat) (X : Fin N → F) :
-    m177_OpenPortRel (ComplexExt F) N N where
+def smc_acReactiveTGyratorBank {F : Type u} [OrderedField F] (N : Nat) (X : Fin N → F) :
+    smc_OpenPortRel (ComplexExt F) N N where
   rel := fun vIn iIn vOut iOut =>
     (∀ p : Fin N, vIn p = (ComplexExt.ofReal (X p) * ComplexExt.I) * iOut p) ∧
     (∀ p : Fin N, vOut p = -((ComplexExt.ofReal (X p) * ComplexExt.I) * iIn p))
 
-/-- **Theorem 177.34 (`m177_complexExt_sesquilinear_ac_gyrator_and_galois_conjugate_unity_pf`)**:
+/-- **Theorem 177.34 (`smc_complexExt_sesquilinear_ac_gyrator_and_galois_conjugate_unity_pf`)**:
     **Sesquilinear `ComplexExt F` AC Reactive T-Gyrator Power Conservation & Galois-Conjugate Unity-PF Pairing**:
     Over ANY `[OrderedField F]`:
     1. **Exact Multi-Port Sesquilinear Conjugacy & Active Power Conservation**:
        For every `N : Nat` and gyration reactance vector `X : Fin N → F`, whenever
-       `(m177_acReactiveTGyratorBank N X).rel vIn iIn vOut iOut` holds:
-       - `m177_sesquiPower vIn iIn = ComplexExt.conj (m177_sesquiPower vOut iOut)`,
-       - `(m177_sesquiPower vIn iIn).re = (m177_sesquiPower vOut iOut).re` (exact active AC power conservation across all `N` ports!), and
-       - `(m177_sesquiPower vIn iIn).im = -((m177_sesquiPower vOut iOut).im)` (exact reactive quadrature inversion!).
+       `(smc_acReactiveTGyratorBank N X).rel vIn iIn vOut iOut` holds:
+       - `smc_sesquiPower vIn iIn = ComplexExt.conj (smc_sesquiPower vOut iOut)`,
+       - `(smc_sesquiPower vIn iIn).re = (smc_sesquiPower vOut iOut).re` (exact active AC power conservation across all `N` ports!), and
+       - `(smc_sesquiPower vIn iIn).im = -((smc_sesquiPower vOut iOut).im)` (exact reactive quadrature inversion!).
     2. **Galois-Conjugate `L-C-L` (`+X0`) + `C-L-C` (`-X0`) Unity-Power-Factor Cancellation**:
        Driving a `+X0` reactive T-gyrator cell and its Galois-conjugate `-X0` reactive T-gyrator cell (`X0 ≠ 0`)
        in parallel from any real AC rail `V = ComplexExt.ofReal Vpk` into matched resistive loads `ComplexExt.ofReal R0`:
@@ -4693,25 +4693,25 @@ def m177_acReactiveTGyratorBank {F : Type u} [OrderedField F] (N : Nat) (X : Fin
        - Total upstream rail current `iIn_plus + iIn_minus` has ZERO reactive imaginary part
          (`(iIn_plus + iIn_minus).im = 0`), ZERO net input reactive power, and exact total active input power
          `((R0 * Vpk) / sq X0) * Vpk + ((R0 * Vpk) / sq X0) * Vpk` matching total dual-branch load dissipation! -/
-theorem m177_complexExt_sesquilinear_ac_gyrator_and_galois_conjugate_unity_pf
+theorem smc_complexExt_sesquilinear_ac_gyrator_and_galois_conjugate_unity_pf
     {F : Type u} [OrderedField F] :
     (∀ (N : Nat) (X : Fin N → F) (vIn iIn vOut iOut : Fin N → ComplexExt F),
-      (m177_acReactiveTGyratorBank N X).rel vIn iIn vOut iOut →
-      m177_sesquiPower vIn iIn = ComplexExt.conj (m177_sesquiPower vOut iOut) ∧
-      (m177_sesquiPower vIn iIn).re = (m177_sesquiPower vOut iOut).re ∧
-      (m177_sesquiPower vIn iIn).im = -((m177_sesquiPower vOut iOut).im)) ∧
+      (smc_acReactiveTGyratorBank N X).rel vIn iIn vOut iOut →
+      smc_sesquiPower vIn iIn = ComplexExt.conj (smc_sesquiPower vOut iOut) ∧
+      (smc_sesquiPower vIn iIn).re = (smc_sesquiPower vOut iOut).re ∧
+      (smc_sesquiPower vIn iIn).im = -((smc_sesquiPower vOut iOut).im)) ∧
     (∀ (Vpk X0 R0 : F), X0 ≠ 0 →
       (∃ (iIn_plus vOut_plus iOut_plus iIn_minus vOut_minus iOut_minus : Fin 1 → ComplexExt F),
-        (m177_acReactiveTGyratorBank 1 (fun _ => X0)).rel
+        (smc_acReactiveTGyratorBank 1 (fun _ => X0)).rel
           (fun _ => ComplexExt.ofReal Vpk) iIn_plus vOut_plus iOut_plus ∧
-        (m177_acReactiveTGyratorBank 1 (fun _ => -X0)).rel
+        (smc_acReactiveTGyratorBank 1 (fun _ => -X0)).rel
           (fun _ => ComplexExt.ofReal Vpk) iIn_minus vOut_minus iOut_minus ∧
         (∀ p : Fin 1, vOut_plus p = ComplexExt.ofReal R0 * iOut_plus p) ∧
         (∀ p : Fin 1, vOut_minus p = ComplexExt.ofReal R0 * iOut_minus p)) ∧
       (∀ (iIn_plus vOut_plus iOut_plus iIn_minus vOut_minus iOut_minus : Fin 1 → ComplexExt F),
-        (m177_acReactiveTGyratorBank 1 (fun _ => X0)).rel
+        (smc_acReactiveTGyratorBank 1 (fun _ => X0)).rel
           (fun _ => ComplexExt.ofReal Vpk) iIn_plus vOut_plus iOut_plus →
-        (m177_acReactiveTGyratorBank 1 (fun _ => -X0)).rel
+        (smc_acReactiveTGyratorBank 1 (fun _ => -X0)).rel
           (fun _ => ComplexExt.ofReal Vpk) iIn_minus vOut_minus iOut_minus →
         (∀ p : Fin 1, vOut_plus p = ComplexExt.ofReal R0 * iOut_plus p) →
         (∀ p : Fin 1, vOut_minus p = ComplexExt.ofReal R0 * iOut_minus p) →
@@ -4733,17 +4733,17 @@ theorem m177_complexExt_sesquilinear_ac_gyrator_and_galois_conjugate_unity_pf
               (vOut_minus p * ComplexExt.conj (iOut_minus p)).re)) := by
   refine ⟨?_, ?_⟩
   · intro N X vIn iIn vOut iOut ⟨hvIn, hvOut⟩
-    have h_conj : m177_sesquiPower vIn iIn = ComplexExt.conj (m177_sesquiPower vOut iOut) := by
-      unfold m177_sesquiPower
+    have h_conj : smc_sesquiPower vIn iIn = ComplexExt.conj (smc_sesquiPower vOut iOut) := by
+      unfold smc_sesquiPower
       rw [p177e_c_conj_finSum N]
       apply _root_.AxiomaticCircuits.finSum_congr
       intro p
       rw [hvIn p, hvOut p]
       exact p177e_c_tgyrator_term_conj (X p) (iIn p) (iOut p)
     refine ⟨h_conj, ?_, ?_⟩
-    · show (m177_sesquiPower vIn iIn).re = (ComplexExt.conj (m177_sesquiPower vOut iOut)).re
+    · show (smc_sesquiPower vIn iIn).re = (ComplexExt.conj (smc_sesquiPower vOut iOut)).re
       exact congrArg ComplexExt.re h_conj
-    · show (m177_sesquiPower vIn iIn).im = (ComplexExt.conj (m177_sesquiPower vOut iOut)).im
+    · show (smc_sesquiPower vIn iIn).im = (ComplexExt.conj (smc_sesquiPower vOut iOut)).im
       exact congrArg ComplexExt.im h_conj
   · intro Vpk X0 R0 hX0
     have h_negX0 : -X0 ≠ 0 := by
@@ -4948,20 +4948,20 @@ theorem m177_complexExt_sesquilinear_ac_gyrator_and_galois_conjugate_unity_pf
 /-! #### Public Definitions & Capstone Theorem 177.35: Pentagrammic Lazarus Matrix (`PLM-177`) Over-Rail Synthesis -/
 
 /-- Canonical `GF5ˣ`-indexed perimeter port `0` (`1 ∈ GF5ˣ`, `0°` reference phase). -/
-def m177_plmPort0 : Fin 4 := castSuccFin (castSuccFin (castSuccFin (lastFin 0)))
+def smc_plmPort0 : Fin 4 := castSuccFin (castSuccFin (castSuccFin (lastFin 0)))
 
 /-- Canonical `GF5ˣ`-indexed perimeter port `1` (`2 ∈ GF5ˣ`, `-90°` quadrature phase). -/
-def m177_plmPort1 : Fin 4 := castSuccFin (castSuccFin (lastFin 1))
+def smc_plmPort1 : Fin 4 := castSuccFin (castSuccFin (lastFin 1))
 
 /-- Canonical `GF5ˣ`-indexed perimeter port `2` (`4 ∈ GF5ˣ`, `180°` antipodal phase). -/
-def m177_plmPort2 : Fin 4 := castSuccFin (lastFin 2)
+def smc_plmPort2 : Fin 4 := castSuccFin (lastFin 2)
 
 /-- Canonical `GF5ˣ`-indexed perimeter port `3` (`3 ∈ GF5ˣ`, `+90°` quadrature phase). -/
-def m177_plmPort3 : Fin 4 := lastFin 3
+def smc_plmPort3 : Fin 4 := lastFin 3
 
 /-- The 4 `GF5ˣ`-indexed healthy perimeter open-circuit voltage phasors of `PLM-177`
     (`0 ↔ +Vpk`, `1 ↔ -j·Vpk`, `2 ↔ -Vpk`, `3 ↔ +j·Vpk`). -/
-def m177_plmHealthyPhasor {F : Type u} [OrderedField F] (Vpk : F) (p : Fin 4) : ComplexExt F :=
+def smc_plmHealthyPhasor {F : Type u} [OrderedField F] (Vpk : F) (p : Fin 4) : ComplexExt F :=
   if p.val = 0 then ComplexExt.ofReal Vpk
   else if p.val = 1 then -(ComplexExt.ofReal Vpk * ComplexExt.I)
   else if p.val = 2 then -(ComplexExt.ofReal Vpk)
@@ -4969,36 +4969,36 @@ def m177_plmHealthyPhasor {F : Type u} [OrderedField F] (Vpk : F) (p : Fin 4) : 
 
 /-- Masked surviving perimeter voltage phasor `hMask(p) · V_th(p)` (`hMask p = 1` when healthy,
     `hMask p = 0` when port `p` is welded dead-short `0 Ω`). -/
-def m177_plmMaskedPhasor {F : Type u} [OrderedField F]
+def smc_plmMaskedPhasor {F : Type u} [OrderedField F]
     (Vpk : F) (hMask : Fin 4 → F) (p : Fin 4) : ComplexExt F :=
-  ComplexExt.ofReal (hMask p) * m177_plmHealthyPhasor Vpk p
+  ComplexExt.ofReal (hMask p) * smc_plmHealthyPhasor Vpk p
 
 /-- Surviving healthy-port count scalar `k = ∑_{p < 4} hMask(p) : F`. -/
-def m177_plmHealthyCount {F : Type u} [OrderedField F] (hMask : Fin 4 → F) : F :=
+def smc_plmHealthyCount {F : Type u} [OrderedField F] (hMask : Fin 4 → F) : F :=
   finSum 4 hMask
 
 /-- 0-short mask: all 4 perimeter ports healthy (`[1, 1, 1, 1]`). -/
-def m177_plmAllHealthyMask {F : Type u} [OrderedField F] : Fin 4 → F :=
+def smc_plmAllHealthyMask {F : Type u} [OrderedField F] : Fin 4 → F :=
   fun _ => 1
 
 /-- Single-port dead-short mask: port `q` welded `0 Ω`, remaining 3 ports healthy (`1`). -/
-def m177_plmOneShortMask {F : Type u} [OrderedField F] (q : Fin 4) : Fin 4 → F :=
+def smc_plmOneShortMask {F : Type u} [OrderedField F] (q : Fin 4) : Fin 4 → F :=
   fun p => if p.val = q.val then 0 else 1
 
 /-- Antipodal 2-short mask: ports `0` and `2` welded `0 Ω`, ports `1` and `3` healthy (`[0, 1, 0, 1]`). -/
-def m177_plmAntipodalTwoShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
+def smc_plmAntipodalTwoShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
   fun p => if p.val = 0 then 0 else if p.val = 2 then 0 else 1
 
 /-- Adjacent 2-short mask: ports `0` and `1` welded `0 Ω`, ports `2` and `3` healthy (`[0, 0, 1, 1]`). -/
-def m177_plmAdjacentTwoShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
+def smc_plmAdjacentTwoShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
   fun p => if p.val = 0 then 0 else if p.val = 1 then 0 else 1
 
 /-- 3-short emergency mask: ports `0, 1, 2` welded `0 Ω`, only port `3` surviving (`[0, 0, 0, 1]`). -/
-def m177_plmThreeShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
+def smc_plmThreeShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
   fun p => if p.val = 3 then 1 else 0
 
 /-- 4-short total blackout mask: all 4 perimeter ports welded `0 Ω` (`[0, 0, 0, 0]`). -/
-def m177_plmFourShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
+def smc_plmFourShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
   fun _ => 0
 
 /-- Bottom-up nodal & branch circuit law predicate for the 5-port Pentagrammic Lazarus Matrix (`PLM-177`):
@@ -5008,24 +5008,24 @@ def m177_plmFourShortMask {F : Type u} [OrderedField F] : Fin 4 → F :=
        `Vp(p) = hMask(p) · (V_th(p) - R0 · Ip(p))` (`hMask p = 1` healthy source/load, `hMask p = 0` dead-short `Vp(p) = 0`),
     3. Exact Kirchhoff Current Law + Ohm's law at Apex Lazarus Port `P0` across load `Rlaz`:
        `Rlaz · ∑_{p < 4} (-I0p(p)) = V0`. -/
-def m177_isPlmStarApexKclSolution {F : Type u} [OrderedField F]
+def smc_isPlmStarApexKclSolution {F : Type u} [OrderedField F]
     (Vpk R0 Xlaz Rlaz : F) (hMask : Fin 4 → F)
     (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F) : Prop :=
   (∀ p : Fin 4, Vp p = -((ComplexExt.ofReal Xlaz * ComplexExt.I) * I0p p)) ∧
   (∀ p : Fin 4, V0 = -((ComplexExt.ofReal Xlaz * ComplexExt.I) * Ip p)) ∧
   (∀ p : Fin 4,
     Vp p = ComplexExt.ofReal (hMask p) *
-      (m177_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip p)) ∧
+      (smc_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip p)) ∧
   (ComplexExt.ofReal Rlaz * finSum 4 (fun p => -(I0p p)) = V0)
 
 private theorem p177e_finSum4_expand {F : Type u} [OrderedField F] (g : Fin 4 → F) :
     finSum 4 g =
-      (((0 + g m177_plmPort0) + g m177_plmPort1) + g m177_plmPort2) + g m177_plmPort3 :=
+      (((0 + g smc_plmPort0) + g smc_plmPort1) + g smc_plmPort2) + g smc_plmPort3 :=
   rfl
 
 private theorem p177e_nof_finSum4_expand {K : Type u} [NonOrderedField K] (g : Fin 4 → K) :
     finSum 4 g =
-      (((0 + g m177_plmPort0) + g m177_plmPort1) + g m177_plmPort2) + g m177_plmPort3 :=
+      (((0 + g smc_plmPort0) + g smc_plmPort1) + g smc_plmPort2) + g smc_plmPort3 :=
   rfl
 
 private theorem p177e_c_ofReal_finSum {F : Type u} [OrderedField F] :
@@ -5052,19 +5052,19 @@ private theorem p177e_plm_denom_pos {F : Type u} [OrderedField F]
     {R0 Xlaz Rlaz : F} {hMask : Fin 4 → F}
     (hXlaz : (0 : F) < Xlaz) (hR0 : (0 : F) ≤ R0) (hRlaz : (0 : F) < Rlaz)
     (hMask_nn : ∀ p : Fin 4, (0 : F) ≤ hMask p) :
-    (0 : F) < sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0) := by
+    (0 : F) < sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0) := by
   have h_sq_pos : (0 : F) < sq Xlaz := sq_pos_of_ne_zero (ne_of_gt hXlaz)
-  have h_cnt_nn : (0 : F) ≤ m177_plmHealthyCount hMask := by
-    unfold m177_plmHealthyCount
+  have h_cnt_nn : (0 : F) ≤ smc_plmHealthyCount hMask := by
+    unfold smc_plmHealthyCount
     rw [p177e_finSum4_expand]
     exact add_nonneg
       (add_nonneg
         (add_nonneg
-          (add_nonneg (le_refl 0) (hMask_nn m177_plmPort0))
-          (hMask_nn m177_plmPort1))
-        (hMask_nn m177_plmPort2))
-      (hMask_nn m177_plmPort3)
-  have h_prod_nn : (0 : F) ≤ m177_plmHealthyCount hMask * (Rlaz * R0) :=
+          (add_nonneg (le_refl 0) (hMask_nn smc_plmPort0))
+          (hMask_nn smc_plmPort1))
+        (hMask_nn smc_plmPort2))
+      (hMask_nn smc_plmPort3)
+  have h_prod_nn : (0 : F) ≤ smc_plmHealthyCount hMask * (Rlaz * R0) :=
     _root_.AxiomaticCircuits.mul_nonneg h_cnt_nn (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hRlaz) hR0)
   exact add_pos_of_pos_of_nonneg h_sq_pos h_prod_nn
 
@@ -5072,25 +5072,25 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
     (Vpk R0 Xlaz Rlaz : F) (hMask : Fin 4 → F)
     (hXlaz : (0 : F) < Xlaz) (hR0 : (0 : F) ≤ R0) (hRlaz : (0 : F) < Rlaz)
     (hMask_nn : ∀ p : Fin 4, (0 : F) ≤ hMask p) :
-    (0 : F) < sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0) ∧
+    (0 : F) < sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0) ∧
     (∃ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-      m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0) ∧
+      smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0) ∧
     (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-      m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0 →
+      smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0 →
       V0 =
         (ComplexExt.ofReal
-            (-(Rlaz * Xlaz) / (sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0))) *
+            (-(Rlaz * Xlaz) / (sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0))) *
           ComplexExt.I) *
-        finSum 4 (fun p => m177_plmMaskedPhasor Vpk hMask p)) := by
-  have hD_pos : (0 : F) < sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0) :=
+        finSum 4 (fun p => smc_plmMaskedPhasor Vpk hMask p)) := by
+  have hD_pos : (0 : F) < sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0) :=
     p177e_plm_denom_pos hXlaz hR0 hRlaz hMask_nn
-  have hD_ne : sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0) ≠ 0 := ne_of_gt hD_pos
+  have hD_ne : sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0) ≠ 0 := ne_of_gt hD_pos
   have hX_ne : Xlaz ≠ 0 := ne_of_gt hXlaz
   have hsqX_ne : sq Xlaz ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hX_ne)
-  let D : F := sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0)
+  let D : F := sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0)
   let jX : ComplexExt F := ComplexExt.ofReal Xlaz * ComplexExt.I
   let jInvX : ComplexExt F := ComplexExt.ofReal (inv Xlaz) * ComplexExt.I
-  let S_mask : ComplexExt F := finSum 4 (fun p => m177_plmMaskedPhasor Vpk hMask p)
+  let S_mask : ComplexExt F := finSum 4 (fun p => smc_plmMaskedPhasor Vpk hMask p)
   let V0_star : ComplexExt F :=
     (ComplexExt.ofReal (-(Rlaz * Xlaz) / D) * ComplexExt.I) * S_mask
   have h_inv_jX : ∀ z : ComplexExt F, -(jX * (jInvX * z)) = z := by
@@ -5114,9 +5114,9 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
         Vp_p = -(jX * I0p_p) →
         V0_cur = -(jX * Ip_p) →
         Vp_p = ComplexExt.ofReal (hMask p) *
-                 (m177_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_p) →
+                 (smc_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_p) →
         ComplexExt.ofReal (sq Xlaz) * (-(I0p_p)) =
-          -(jX * m177_plmMaskedPhasor Vpk hMask p) -
+          -(jX * smc_plmMaskedPhasor Vpk hMask p) -
             ComplexExt.ofReal (hMask p * R0) * V0_cur := by
     intro Vp_p Ip_p I0p_p V0_cur p h1 h2 h3
     have h_lhs : ComplexExt.ofReal (sq Xlaz) * (-(I0p_p)) = -(jX * Vp_p) := by
@@ -5131,16 +5131,16 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
       rw [h2, _root_.AxiomaticCircuits.ComplexExt.neg_neg]
     rw [h_lhs, h3]
     calc -(jX * (ComplexExt.ofReal (hMask p) *
-            (m177_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_p)))
-      _ = -((jX * (ComplexExt.ofReal (hMask p) * m177_plmHealthyPhasor Vpk p)) -
+            (smc_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_p)))
+      _ = -((jX * (ComplexExt.ofReal (hMask p) * smc_plmHealthyPhasor Vpk p)) -
             (jX * (ComplexExt.ofReal (hMask p) * (ComplexExt.ofReal R0 * Ip_p)))) := by
         rw [_root_.AxiomaticCircuits.shared_753_p07_mul_subC (ComplexExt.ofReal (hMask p)), _root_.AxiomaticCircuits.shared_753_p07_mul_subC jX]
-      _ = -(jX * m177_plmMaskedPhasor Vpk hMask p) -
+      _ = -(jX * smc_plmMaskedPhasor Vpk hMask p) -
             (-(jX * (ComplexExt.ofReal (hMask p) * (ComplexExt.ofReal R0 * Ip_p)))) := by
-        unfold m177_plmMaskedPhasor
-        rw [NonOrderedField.sub_def (jX * (ComplexExt.ofReal (hMask p) * m177_plmHealthyPhasor Vpk p)),
+        unfold smc_plmMaskedPhasor
+        rw [NonOrderedField.sub_def (jX * (ComplexExt.ofReal (hMask p) * smc_plmHealthyPhasor Vpk p)),
             _root_.AxiomaticCircuits.shared_480_p06_complex_neg_add, _root_.AxiomaticCircuits.ComplexExt.neg_neg, p177e_c_sub_neg]
-      _ = -(jX * m177_plmMaskedPhasor Vpk hMask p) -
+      _ = -(jX * smc_plmMaskedPhasor Vpk hMask p) -
             ComplexExt.ofReal (hMask p * R0) * V0_cur := by
         have h_term2 :
             -(jX * (ComplexExt.ofReal (hMask p) * (ComplexExt.ofReal R0 * Ip_p))) =
@@ -5166,11 +5166,11 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
         (∀ p : Fin 4, V0_cur = -(jX * Ip p)) →
         (∀ p : Fin 4,
           Vp p = ComplexExt.ofReal (hMask p) *
-            (m177_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip p)) →
+            (smc_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip p)) →
         ComplexExt.ofReal (sq Xlaz) *
           (ComplexExt.ofReal Rlaz * finSum 4 (fun p => -(I0p p))) =
           (ComplexExt.ofReal (-(Rlaz * Xlaz)) * ComplexExt.I) * S_mask -
-            ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0_cur := by
+            ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0_cur := by
     intro Vp Ip I0p V0_cur h1 h2 h3
     have h_comm_R :
         ComplexExt.ofReal (sq Xlaz) *
@@ -5185,17 +5185,17 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
     have h_congr :
         finSum 4 (fun p => ComplexExt.ofReal (sq Xlaz) * (-(I0p p))) =
         finSum 4 (fun p =>
-          (-(jX) * m177_plmMaskedPhasor Vpk hMask p) -
+          (-(jX) * smc_plmMaskedPhasor Vpk hMask p) -
             (ComplexExt.ofReal (hMask p) * ComplexExt.ofReal R0) * V0_cur) := by
       apply _root_.AxiomaticCircuits.finSum_congr
       intro p
       rw [h_spoke_elim (Vp p) (Ip p) (I0p p) V0_cur p (h1 p) (h2 p) (h3 p),
-          _root_.AxiomaticCircuits.ComplexExt.neg_mul jX (m177_plmMaskedPhasor Vpk hMask p),
+          _root_.AxiomaticCircuits.ComplexExt.neg_mul jX (smc_plmMaskedPhasor Vpk hMask p),
           ComplexExt.ofReal_mul (hMask p) R0]
     rw [h_congr, _root_.AxiomaticCircuits.finSum_sub, ← _root_.AxiomaticCircuits.mul_finSum 4 (-(jX))]
     have h_cnt_sum :
         finSum 4 (fun p => (ComplexExt.ofReal (hMask p) * ComplexExt.ofReal R0) * V0_cur) =
-          (ComplexExt.ofReal (m177_plmHealthyCount hMask) * ComplexExt.ofReal R0) * V0_cur := by
+          (ComplexExt.ofReal (smc_plmHealthyCount hMask) * ComplexExt.ofReal R0) * V0_cur := by
       rw [_root_.AxiomaticCircuits.shared_803_p177e_nof_finSum_mul_right 4
             (fun p => ComplexExt.ofReal (hMask p) * ComplexExt.ofReal R0) V0_cur,
           _root_.AxiomaticCircuits.shared_803_p177e_nof_finSum_mul_right 4 (fun p => ComplexExt.ofReal (hMask p)) (ComplexExt.ofReal R0),
@@ -5219,17 +5219,17 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
           rw [← ComplexExt.ofReal_mul Rlaz Xlaz, _root_.AxiomaticCircuits.ComplexExt.ofReal_neg]
     have h_second :
         ComplexExt.ofReal Rlaz *
-          ((ComplexExt.ofReal (m177_plmHealthyCount hMask) * ComplexExt.ofReal R0) * V0_cur) =
-          ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0_cur := by
+          ((ComplexExt.ofReal (smc_plmHealthyCount hMask) * ComplexExt.ofReal R0) * V0_cur) =
+          ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0_cur := by
       rw [← NonOrderedField.mul_assoc (ComplexExt.ofReal Rlaz)
-            (ComplexExt.ofReal (m177_plmHealthyCount hMask) * ComplexExt.ofReal R0) V0_cur,
-          ← ComplexExt.ofReal_mul (m177_plmHealthyCount hMask) R0,
-          ← ComplexExt.ofReal_mul Rlaz (m177_plmHealthyCount hMask * R0)]
-      have h_scalar : Rlaz * (m177_plmHealthyCount hMask * R0) =
-          m177_plmHealthyCount hMask * (Rlaz * R0) := by
-        rw [← mul_assoc Rlaz (m177_plmHealthyCount hMask) R0,
-            mul_comm Rlaz (m177_plmHealthyCount hMask),
-            mul_assoc (m177_plmHealthyCount hMask) Rlaz R0]
+            (ComplexExt.ofReal (smc_plmHealthyCount hMask) * ComplexExt.ofReal R0) V0_cur,
+          ← ComplexExt.ofReal_mul (smc_plmHealthyCount hMask) R0,
+          ← ComplexExt.ofReal_mul Rlaz (smc_plmHealthyCount hMask * R0)]
+      have h_scalar : Rlaz * (smc_plmHealthyCount hMask * R0) =
+          smc_plmHealthyCount hMask * (Rlaz * R0) := by
+        rw [← mul_assoc Rlaz (smc_plmHealthyCount hMask) R0,
+            mul_comm Rlaz (smc_plmHealthyCount hMask),
+            mul_assoc (smc_plmHealthyCount hMask) Rlaz R0]
       rw [h_scalar]
     rw [h_first, h_second]
   have h_D_V0_star :
@@ -5247,18 +5247,18 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
   refine ⟨hD_pos, ?_, ?_⟩
   · let Ip_w : Fin 4 → ComplexExt F := fun _ => jInvX * V0_star
     let Vp_w : Fin 4 → ComplexExt F := fun p =>
-      ComplexExt.ofReal (hMask p) * (m177_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_w p)
+      ComplexExt.ofReal (hMask p) * (smc_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_w p)
     let I0p_w : Fin 4 → ComplexExt F := fun p => jInvX * Vp_w p
     have h1_w : ∀ p : Fin 4, Vp_w p = -(jX * I0p_w p) := fun p => (h_inv_jX (Vp_w p)).symm
     have h2_w : ∀ p : Fin 4, V0_star = -(jX * Ip_w p) := fun _ => (h_inv_jX V0_star).symm
     have h3_w : ∀ p : Fin 4,
         Vp_w p = ComplexExt.ofReal (hMask p) *
-          (m177_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_w p) := fun _ => rfl
+          (smc_plmHealthyPhasor Vpk p - ComplexExt.ofReal R0 * Ip_w p) := fun _ => rfl
     have h4_w : ComplexExt.ofReal Rlaz * finSum 4 (fun p => -(I0p_w p)) = V0_star := by
       apply NonOrderedField.eq_of_mul_left_cancel (_root_.AxiomaticCircuits.shared_135_p177e_c_ofReal_ne_zero hsqX_ne)
       rw [h_sum_elim Vp_w Ip_w I0p_w V0_star h1_w h2_w h3_w, ← h_D_V0_star]
-      show (ComplexExt.ofReal (sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0)) * V0_star) -
-             ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0_star =
+      show (ComplexExt.ofReal (sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0)) * V0_star) -
+             ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0_star =
            ComplexExt.ofReal (sq Xlaz) * V0_star
       rw [ComplexExt.ofReal_add, NonOrderedField.right_distrib,
           NonOrderedField.sub_def,
@@ -5272,22 +5272,22 @@ private theorem p177e_plm_master_kcl_exist_and_unique {F : Type u} [OrderedField
     have h_eq1 :
         ComplexExt.ofReal (sq Xlaz) * V0 =
           (ComplexExt.ofReal (-(Rlaz * Xlaz)) * ComplexExt.I) * S_mask -
-            ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0 := by
+            ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0 := by
       calc ComplexExt.ofReal (sq Xlaz) * V0
         _ = ComplexExt.ofReal (sq Xlaz) *
               (ComplexExt.ofReal Rlaz * finSum 4 (fun p => -(I0p p))) := by
           rw [h4]
         _ = (ComplexExt.ofReal (-(Rlaz * Xlaz)) * ComplexExt.I) * S_mask -
-              ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0 :=
+              ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0 :=
           h_sum_elim Vp Ip I0p V0 h1 h2 h3
     calc ComplexExt.ofReal D * V0
       _ = ComplexExt.ofReal (sq Xlaz) * V0 +
-            ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0 := by
-        show ComplexExt.ofReal (sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0)) * V0 = _
+            ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0 := by
+        show ComplexExt.ofReal (sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0)) * V0 = _
         rw [ComplexExt.ofReal_add, NonOrderedField.right_distrib]
       _ = ((ComplexExt.ofReal (-(Rlaz * Xlaz)) * ComplexExt.I) * S_mask -
-            ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0) +
-            ComplexExt.ofReal (m177_plmHealthyCount hMask * (Rlaz * R0)) * V0 := by
+            ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0) +
+            ComplexExt.ofReal (smc_plmHealthyCount hMask * (Rlaz * R0)) * V0 := by
         rw [h_eq1]
       _ = (ComplexExt.ofReal (-(Rlaz * Xlaz)) * ComplexExt.I) * S_mask := by
         rw [NonOrderedField.sub_def,
@@ -5412,7 +5412,7 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
   have h_r1 :
       ((10 : F) * ((1000 : F) * 300)) /
         (sq (300 : F) + ((1 + 1 + 1 : F)) * ((1000 : F) * 100)) = (100 : F) / 13 := by
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h_d1_ne h13_ne
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h_d1_ne h13_ne
     rw [p177e_cots_num, h_d1]
     show (((3 : F) * 100) * M) * 13 = (100 : F) * (((3 : F) * 13) * M)
     calc (((3 : F) * 100) * M) * 13
@@ -5433,7 +5433,7 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
   have h_r2 :
       ((10 : F) * ((1000 : F) * 300)) /
         (sq (300 : F) + (2 : F) * ((1000 : F) * 100)) = (300 : F) / 29 := by
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h_d2_ne h29_ne
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h_d2_ne h29_ne
     rw [p177e_cots_num, h_d2, mul_assoc (300 : F) M 29, mul_comm M 29, ← mul_assoc (300 : F) 29 M]
   have h_nsq2 : sq ((300 : F) / 29) + sq ((300 : F) / 29) = (180000 : F) / 841 := by
     unfold sq
@@ -5455,8 +5455,8 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
     exact h1
   have h_841_lt_900 : (841 : F) < (9 : F) * 100 := by
     have h30_pos : (0 : F) < 30 := hb.2.2.2.2.2.2.2.2.2.2.1
-    have h_step1 : (29 : F) * 29 < 29 * 30 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h29_pos h_29_lt_30
-    have h_step2 : (29 : F) * 30 < 30 * 30 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right h30_pos h_29_lt_30
+    have h_step1 : (29 : F) * 29 < 29 * 30 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left h29_pos h_29_lt_30
+    have h_step2 : (29 : F) * 30 < 30 * 30 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right h30_pos h_29_lt_30
     have h_30_sq : (30 : F) * 30 = (9 : F) * 100 := by
       rw [← p177e_three_mul_ten,
           NonOrderedField.mul_mul_mul_comm (K := F) (3 : F) 10 3 10,
@@ -5467,7 +5467,7 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
   have h_gt_100 : (100 : F) < (180000 : F) / 841 := by
     apply p177e_lt_div_of_mul_lt h841_pos
     have h_mul100 : (100 : F) * 841 < 100 * ((9 : F) * 100) :=
-      _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h100_pos h_841_lt_900
+      _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left h100_pos h_841_lt_900
     have h_rhs_eq : (100 : F) * ((9 : F) * 100) = (300 : F) * 300 := by
       calc (100 : F) * ((9 : F) * 100)
         _ = (9 : F) * ((100 : F) * 100) := by
@@ -5491,7 +5491,7 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
   have h_r3 :
       ((10 : F) * ((1000 : F) * 300)) /
         (sq (300 : F) + (1000 : F) * 100) = (300 : F) / 19 := by
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h_d3_ne h19_ne
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h_d3_ne h19_ne
     rw [p177e_cots_num, h_d3, mul_assoc (300 : F) M 19, mul_comm M 19, ← mul_assoc (300 : F) 19 M]
   have h_19_lt_30 : (19 : F) < 30 := by
     have h_19_lt_20 : (19 : F) < 20 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h_9_lt_10 10
@@ -5502,7 +5502,7 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
     exact OrderedField.lt_trans h_19_lt_20 h_20_lt_30
   have h_gt_10 : (10 : F) < (300 : F) / 19 := by
     apply p177e_lt_div_of_mul_lt h19_pos
-    have hm : (10 : F) * 19 < 10 * 30 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h10_pos h_19_lt_30
+    have hm : (10 : F) * 19 < 10 * 30 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left h10_pos h_19_lt_30
     have h_10_30 : (10 : F) * 30 = 300 := by
       rw [← p177e_three_mul_ten,
           ← mul_assoc (10 : F) 3 10,
@@ -5513,16 +5513,16 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
     exact hm
   exact ⟨h_r1, h_r2, h_nsq2, h_gt_100, h_r3, h_gt_10⟩
 
-/-- **Theorem 177.35 (`m177_pentagrammic_lazarus_overrail_synthesis`)**:
+/-- **Theorem 177.35 (`smc_pentagrammic_lazarus_overrail_synthesis`)**:
     **Capstone `PLM-177` Pentagrammic Lazarus Matrix Bottom-Up Nodal & Over-Rail Synthesis over `ComplexExt F`**:
     Derived strictly bottom-up from the 4 resonant `L-C-L` star T-gyrator branch laws + perimeter Norton/dead-short
-    boundary laws + Apex Port `P0` Kirchhoff Current Law (`m177_isPlmStarApexKclSolution`) over ANY `[OrderedField F]`:
+    boundary laws + Apex Port `P0` Kirchhoff Current Law (`smc_isPlmStarApexKclSolution`) over ANY `[OrderedField F]`:
     1. **Master Apex KCL Existence & Uniqueness**:
        Whenever `(0 : F) < Xlaz`, `(0 : F) ≤ R0`, `(0 : F) < Rlaz`, and `∀ p, (0 : F) ≤ hMask p`:
-       `0 < D := sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0)`, a constructive nodal KCL solution exists,
+       `0 < D := sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0)`, a constructive nodal KCL solution exists,
        and EVERY nodal KCL solution `(Vp, Ip, I0p, V0)` uniquely determines
-       `V0 = (ComplexExt.ofReal (-(Rlaz * Xlaz) / D) * ComplexExt.I) * ∑_{p < 4} m177_plmMaskedPhasor Vpk hMask p`.
-    2. **0-Short Electromagnetic Cloak (`m177_plmAllHealthyMask`)**:
+       `V0 = (ComplexExt.ofReal (-(Rlaz * Xlaz) / D) * ComplexExt.I) * ∑_{p < 4} smc_plmMaskedPhasor Vpk hMask p`.
+    2. **0-Short Electromagnetic Cloak (`smc_plmAllHealthyMask`)**:
        The 4 healthy `GF5ˣ` perimeter phasors sum identically to `ComplexExt.zero`, forcing `V0 = ComplexExt.zero`
        (`0 V` silent apex) AND `∀ p, Ip p = ComplexExt.zero` (ZERO loading on all 4 active ports!).
     3. **1-Short 4-Quadrant `GF5ˣ` Holographic Fault Compass**:
@@ -5543,43 +5543,43 @@ private theorem p177e_cots_ratios_and_bounds {F : Type u} [OrderedField F] :
          `ComplexExt.normSq V0 = (180000 : F) / 841` with `(100 : F) < ComplexExt.normSq V0` (already over-rail `|V0|² > 10²`!),
          3-short (`ports 0, 1, 2 shorted`) forces `V0 = ComplexExt.ofReal ((300 : F) / 19)` with `(10 : F) < V0.re`
          (`15.789 V > 10 V` supply rail!), and 4-short forces `V0 = ComplexExt.zero`! -/
-theorem m177_pentagrammic_lazarus_overrail_synthesis
+theorem smc_pentagrammic_lazarus_overrail_synthesis
     {F : Type u} [OrderedField F] :
     (∀ (Vpk R0 Xlaz Rlaz : F) (hMask : Fin 4 → F),
       (0 : F) < Xlaz → (0 : F) ≤ R0 → (0 : F) < Rlaz → (∀ p : Fin 4, (0 : F) ≤ hMask p) →
-      (0 : F) < sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0) ∧
+      (0 : F) < sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0) ∧
       (∃ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0) ∧
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0) ∧
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0 →
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz hMask Vp Ip I0p V0 →
         V0 =
           (ComplexExt.ofReal
-              (-(Rlaz * Xlaz) / (sq Xlaz + m177_plmHealthyCount hMask * (Rlaz * R0))) *
+              (-(Rlaz * Xlaz) / (sq Xlaz + smc_plmHealthyCount hMask * (Rlaz * R0))) *
             ComplexExt.I) *
-          finSum 4 (fun p => m177_plmMaskedPhasor Vpk hMask p))) ∧
+          finSum 4 (fun p => smc_plmMaskedPhasor Vpk hMask p))) ∧
     (∀ (Vpk R0 Xlaz Rlaz : F),
-      finSum 4 (fun p => m177_plmHealthyPhasor Vpk p) = ComplexExt.zero ∧
+      finSum 4 (fun p => smc_plmHealthyPhasor Vpk p) = ComplexExt.zero ∧
       ((0 : F) < Xlaz → (0 : F) ≤ R0 → (0 : F) < Rlaz →
         ∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-          m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz m177_plmAllHealthyMask Vp Ip I0p V0 →
+          smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz smc_plmAllHealthyMask Vp Ip I0p V0 →
           V0 = ComplexExt.zero ∧ (∀ p : Fin 4, Ip p = ComplexExt.zero))) ∧
     (∀ (Vpk R0 Xlaz Rlaz : F),
       (0 : F) < Xlaz → (0 : F) ≤ R0 → (0 : F) < Rlaz →
       let A1 : F := (Vpk * (Rlaz * Xlaz)) / (sq Xlaz + ((1 + 1 + 1 : F)) * (Rlaz * R0))
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort0)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort0)
           Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal A1 * ComplexExt.I) ∧
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort1)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort1)
           Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal A1) ∧
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort2)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort2)
           Vp Ip I0p V0 →
         V0 = -(ComplexExt.ofReal A1 * ComplexExt.I)) ∧
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort3)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort3)
           Vp Ip I0p V0 →
         V0 = -(ComplexExt.ofReal A1)) ∧
       ((0 : F) < Vpk →
@@ -5592,31 +5592,31 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
     ((∀ (Vpk R0 Xlaz Rlaz : F),
         (0 : F) < Xlaz → (0 : F) ≤ R0 → (0 : F) < Rlaz →
         (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-          m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz m177_plmAntipodalTwoShortMask
+          smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz smc_plmAntipodalTwoShortMask
             Vp Ip I0p V0 →
           V0 = ComplexExt.zero) ∧
         (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-          m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz m177_plmThreeShortMask
+          smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz smc_plmThreeShortMask
             Vp Ip I0p V0 →
           V0 = ComplexExt.ofReal ((Vpk * (Rlaz * Xlaz)) / (sq Xlaz + Rlaz * R0)) ∧
           V0.im = 0 ∧
           ((0 : F) < Vpk → sq Xlaz + Rlaz * R0 < Rlaz * Xlaz → Vpk < V0.re)) ∧
         (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-          m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz m177_plmFourShortMask
+          smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz smc_plmFourShortMask
             Vp Ip I0p V0 →
           V0 = ComplexExt.zero ∧ (∀ p : Fin 4, Ip p = ComplexExt.zero))) ∧
      (((10 : F) * ((1000 : F) * 300)) /
         (sq (300 : F) + ((1 + 1 + 1 : F)) * ((1000 : F) * 100)) = (100 : F) / 13 ∧
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 300 1000 m177_plmAdjacentTwoShortMask
+        smc_isPlmStarApexKclSolution (10 : F) 100 300 1000 smc_plmAdjacentTwoShortMask
           Vp Ip I0p V0 →
         ComplexExt.normSq V0 = (180000 : F) / 841 ∧ (100 : F) < ComplexExt.normSq V0) ∧
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 300 1000 m177_plmThreeShortMask
+        smc_isPlmStarApexKclSolution (10 : F) 100 300 1000 smc_plmThreeShortMask
           Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal ((300 : F) / 19) ∧ (10 : F) < V0.re) ∧
       (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 300 1000 m177_plmFourShortMask
+        smc_isPlmStarApexKclSolution (10 : F) 100 300 1000 smc_plmFourShortMask
           Vp Ip I0p V0 →
         V0 = ComplexExt.zero))) := by
   have h_one_nn : (0 : F) ≤ 1 := le_of_lt OrderedField.zero_lt_one
@@ -5629,7 +5629,7 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
     exact p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz hMask hXlaz hR0 hRlaz hMask_nn
   · intro Vpk R0 Xlaz Rlaz
     have h_sum_healthy :
-        finSum 4 (fun p => m177_plmHealthyPhasor Vpk p) = ComplexExt.zero := by
+        finSum 4 (fun p => smc_plmHealthyPhasor Vpk p) = ComplexExt.zero := by
       rw [p177e_nof_finSum4_expand]
       show (((0 + ComplexExt.ofReal Vpk) + (-(ComplexExt.ofReal Vpk * ComplexExt.I))) +
              (-(ComplexExt.ofReal Vpk))) + (ComplexExt.ofReal Vpk * ComplexExt.I) =
@@ -5646,16 +5646,16 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
           p177e_c_neg_add_cancel (ComplexExt.ofReal Vpk * ComplexExt.I)]
     refine ⟨h_sum_healthy, ?_⟩
     intro hXlaz hR0 hRlaz Vp Ip I0p V0 hSol
-    have h_mask_all : ∀ p : Fin 4, (0 : F) ≤ m177_plmAllHealthyMask p := fun _ => h_one_nn
+    have h_mask_all : ∀ p : Fin 4, (0 : F) ≤ smc_plmAllHealthyMask p := fun _ => h_one_nn
     have hV0_formula :=
-      (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz m177_plmAllHealthyMask
+      (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz smc_plmAllHealthyMask
         hXlaz hR0 hRlaz h_mask_all).2.2 Vp Ip I0p V0 hSol
     have h_masked_eq :
-        finSum 4 (fun p => m177_plmMaskedPhasor Vpk m177_plmAllHealthyMask p) =
+        finSum 4 (fun p => smc_plmMaskedPhasor Vpk smc_plmAllHealthyMask p) =
           (0 : ComplexExt F) := by
-      calc finSum 4 (fun p => ComplexExt.ofReal (1 : F) * m177_plmHealthyPhasor Vpk p)
-        _ = finSum 4 (fun p => m177_plmHealthyPhasor Vpk p) :=
-          _root_.AxiomaticCircuits.finSum_congr (fun p => h_c1 (m177_plmHealthyPhasor Vpk p))
+      calc finSum 4 (fun p => ComplexExt.ofReal (1 : F) * smc_plmHealthyPhasor Vpk p)
+        _ = finSum 4 (fun p => smc_plmHealthyPhasor Vpk p) :=
+          _root_.AxiomaticCircuits.finSum_congr (fun p => h_c1 (smc_plmHealthyPhasor Vpk p))
         _ = (0 : ComplexExt F) := h_sum_healthy
     have hV0_zero : V0 = ComplexExt.zero := by
       rw [hV0_formula, h_masked_eq]
@@ -5677,9 +5677,9 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
   · intro Vpk R0 Xlaz Rlaz hXlaz hR0 hRlaz
     let D1 : F := sq Xlaz + ((1 + 1 + 1 : F)) * (Rlaz * R0)
     let A1 : F := (Vpk * (Rlaz * Xlaz)) / D1
-    have h_oneShort_nn : ∀ (q p : Fin 4), (0 : F) ≤ m177_plmOneShortMask q p := by
+    have h_oneShort_nn : ∀ (q p : Fin 4), (0 : F) ≤ smc_plmOneShortMask q p := by
       intro q p
-      unfold m177_plmOneShortMask
+      unfold smc_plmOneShortMask
       cases (inferInstance : Decidable (p.val = q.val)) with
       | isTrue h =>
         rw [if_pos h]
@@ -5695,22 +5695,22 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
         _ = -((Vpk * (Rlaz * Xlaz)) / D1) := by rw [mul_comm (Rlaz * Xlaz) Vpk]
         _ = -A1 := rfl
     have h_p0 : ∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort0)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort0)
           Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal A1 * ComplexExt.I := by
       intro Vp Ip I0p V0 hSol
       have hV0 :=
         (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz
-          (m177_plmOneShortMask m177_plmPort0) hXlaz hR0 hRlaz
-          (h_oneShort_nn m177_plmPort0)).2.2 Vp Ip I0p V0 hSol
-      have h_cnt : m177_plmHealthyCount (m177_plmOneShortMask m177_plmPort0) = (1 + 1 + 1 : F) := by
-        unfold m177_plmHealthyCount
+          (smc_plmOneShortMask smc_plmPort0) hXlaz hR0 hRlaz
+          (h_oneShort_nn smc_plmPort0)).2.2 Vp Ip I0p V0 hSol
+      have h_cnt : smc_plmHealthyCount (smc_plmOneShortMask smc_plmPort0) = (1 + 1 + 1 : F) := by
+        unfold smc_plmHealthyCount
         rw [p177e_finSum4_expand]
         show (((0 + 0) + (1 : F)) + 1) + 1 = (1 + 1) + 1
         rw [add_zero, zero_add]
       have h_sum :
           finSum 4
-            (fun p => m177_plmMaskedPhasor Vpk (m177_plmOneShortMask m177_plmPort0) p) =
+            (fun p => smc_plmMaskedPhasor Vpk (smc_plmOneShortMask smc_plmPort0) p) =
             -(ComplexExt.ofReal Vpk) := by
         rw [p177e_nof_finSum4_expand]
         show (((0 + ComplexExt.ofReal (0 : F) * ComplexExt.ofReal Vpk) +
@@ -5740,22 +5740,22 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
         _ = ComplexExt.ofReal A1 * ComplexExt.I := by
           rw [_root_.AxiomaticCircuits.ComplexExt.ofReal_neg, _root_.AxiomaticCircuits.ComplexExt.neg_mul, _root_.AxiomaticCircuits.ComplexExt.neg_neg]
     have h_p1 : ∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort1)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort1)
           Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal A1 := by
       intro Vp Ip I0p V0 hSol
       have hV0 :=
         (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz
-          (m177_plmOneShortMask m177_plmPort1) hXlaz hR0 hRlaz
-          (h_oneShort_nn m177_plmPort1)).2.2 Vp Ip I0p V0 hSol
-      have h_cnt : m177_plmHealthyCount (m177_plmOneShortMask m177_plmPort1) = (1 + 1 + 1 : F) := by
-        unfold m177_plmHealthyCount
+          (smc_plmOneShortMask smc_plmPort1) hXlaz hR0 hRlaz
+          (h_oneShort_nn smc_plmPort1)).2.2 Vp Ip I0p V0 hSol
+      have h_cnt : smc_plmHealthyCount (smc_plmOneShortMask smc_plmPort1) = (1 + 1 + 1 : F) := by
+        unfold smc_plmHealthyCount
         rw [p177e_finSum4_expand]
         show (((0 + (1 : F)) + 0) + 1) + 1 = (1 + 1) + 1
         rw [zero_add, add_zero]
       have h_sum :
           finSum 4
-            (fun p => m177_plmMaskedPhasor Vpk (m177_plmOneShortMask m177_plmPort1) p) =
+            (fun p => smc_plmMaskedPhasor Vpk (smc_plmOneShortMask smc_plmPort1) p) =
             ComplexExt.ofReal Vpk * ComplexExt.I := by
         rw [p177e_nof_finSum4_expand]
         show (((0 + ComplexExt.ofReal (1 : F) * ComplexExt.ofReal Vpk) +
@@ -5777,22 +5777,22 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
           rw [_root_.AxiomaticCircuits.ComplexExt.ofReal_neg, p177e_c_neg_mul_neg]
           exact NonOrderedField.mul_one (ComplexExt.ofReal A1)
     have h_p2 : ∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort2)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort2)
           Vp Ip I0p V0 →
         V0 = -(ComplexExt.ofReal A1 * ComplexExt.I) := by
       intro Vp Ip I0p V0 hSol
       have hV0 :=
         (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz
-          (m177_plmOneShortMask m177_plmPort2) hXlaz hR0 hRlaz
-          (h_oneShort_nn m177_plmPort2)).2.2 Vp Ip I0p V0 hSol
-      have h_cnt : m177_plmHealthyCount (m177_plmOneShortMask m177_plmPort2) = (1 + 1 + 1 : F) := by
-        unfold m177_plmHealthyCount
+          (smc_plmOneShortMask smc_plmPort2) hXlaz hR0 hRlaz
+          (h_oneShort_nn smc_plmPort2)).2.2 Vp Ip I0p V0 hSol
+      have h_cnt : smc_plmHealthyCount (smc_plmOneShortMask smc_plmPort2) = (1 + 1 + 1 : F) := by
+        unfold smc_plmHealthyCount
         rw [p177e_finSum4_expand]
         show (((0 + (1 : F)) + 1) + 0) + 1 = (1 + 1) + 1
         rw [zero_add, add_zero]
       have h_sum :
           finSum 4
-            (fun p => m177_plmMaskedPhasor Vpk (m177_plmOneShortMask m177_plmPort2) p) =
+            (fun p => smc_plmMaskedPhasor Vpk (smc_plmOneShortMask smc_plmPort2) p) =
             ComplexExt.ofReal Vpk := by
         rw [p177e_nof_finSum4_expand]
         show (((0 + ComplexExt.ofReal (1 : F) * ComplexExt.ofReal Vpk) +
@@ -5817,22 +5817,22 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
         _ = -(ComplexExt.ofReal A1 * ComplexExt.I) := by
           rw [← ComplexExt.ofReal_mul, h_neg_coeff_mul_Vpk, _root_.AxiomaticCircuits.ComplexExt.ofReal_neg, _root_.AxiomaticCircuits.ComplexExt.neg_mul]
     have h_p3 : ∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (m177_plmOneShortMask m177_plmPort3)
+        smc_isPlmStarApexKclSolution Vpk R0 Xlaz Rlaz (smc_plmOneShortMask smc_plmPort3)
           Vp Ip I0p V0 →
         V0 = -(ComplexExt.ofReal A1) := by
       intro Vp Ip I0p V0 hSol
       have hV0 :=
         (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz
-          (m177_plmOneShortMask m177_plmPort3) hXlaz hR0 hRlaz
-          (h_oneShort_nn m177_plmPort3)).2.2 Vp Ip I0p V0 hSol
-      have h_cnt : m177_plmHealthyCount (m177_plmOneShortMask m177_plmPort3) = (1 + 1 + 1 : F) := by
-        unfold m177_plmHealthyCount
+          (smc_plmOneShortMask smc_plmPort3) hXlaz hR0 hRlaz
+          (h_oneShort_nn smc_plmPort3)).2.2 Vp Ip I0p V0 hSol
+      have h_cnt : smc_plmHealthyCount (smc_plmOneShortMask smc_plmPort3) = (1 + 1 + 1 : F) := by
+        unfold smc_plmHealthyCount
         rw [p177e_finSum4_expand]
         show (((0 + (1 : F)) + 1) + 1) + 0 = (1 + 1) + 1
         rw [zero_add, add_zero]
       have h_sum :
           finSum 4
-            (fun p => m177_plmMaskedPhasor Vpk (m177_plmOneShortMask m177_plmPort3) p) =
+            (fun p => smc_plmMaskedPhasor Vpk (smc_plmOneShortMask smc_plmPort3) p) =
             -(ComplexExt.ofReal Vpk * ComplexExt.I) := by
         rw [p177e_nof_finSum4_expand]
         show (((0 + ComplexExt.ofReal (1 : F) * ComplexExt.ofReal Vpk) +
@@ -5917,9 +5917,9 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
     exact ⟨h_p0, h_p1, h_p2, h_p3, h_distinct⟩
   · refine ⟨?_, ?_⟩
     · intro Vpk R0 Xlaz Rlaz hXlaz hR0 hRlaz
-      have h_antipodal_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmAntipodalTwoShortMask p := by
+      have h_antipodal_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmAntipodalTwoShortMask p := by
         intro p
-        unfold m177_plmAntipodalTwoShortMask
+        unfold smc_plmAntipodalTwoShortMask
         cases (inferInstance : Decidable (p.val = 0)) with
         | isTrue h0 =>
           rw [if_pos h0]
@@ -5933,9 +5933,9 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
           | isFalse h2 =>
             rw [if_neg h2]
             exact h_one_nn
-      have h_threeShort_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmThreeShortMask p := by
+      have h_threeShort_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmThreeShortMask p := by
         intro p
-        unfold m177_plmThreeShortMask
+        unfold smc_plmThreeShortMask
         cases (inferInstance : Decidable (p.val = 3)) with
         | isTrue h3 =>
           rw [if_pos h3]
@@ -5943,17 +5943,17 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
         | isFalse h3 =>
           rw [if_neg h3]
           exact le_refl 0
-      have h_fourShort_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmFourShortMask p :=
+      have h_fourShort_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmFourShortMask p :=
         fun _ => le_refl 0
       refine ⟨?_, ?_, ?_⟩
       · intro Vp Ip I0p V0 hSol
         have hV0 :=
           (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz
-            m177_plmAntipodalTwoShortMask hXlaz hR0 hRlaz h_antipodal_nn).2.2
+            smc_plmAntipodalTwoShortMask hXlaz hR0 hRlaz h_antipodal_nn).2.2
             Vp Ip I0p V0 hSol
         have h_sum :
             finSum 4
-              (fun p => m177_plmMaskedPhasor Vpk m177_plmAntipodalTwoShortMask p) =
+              (fun p => smc_plmMaskedPhasor Vpk smc_plmAntipodalTwoShortMask p) =
               (0 : ComplexExt F) := by
           rw [p177e_nof_finSum4_expand]
           show (((0 + ComplexExt.ofReal (0 : F) * ComplexExt.ofReal Vpk) +
@@ -5968,16 +5968,16 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
       · intro Vp Ip I0p V0 hSol
         have hV0 :=
           (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz
-            m177_plmThreeShortMask hXlaz hR0 hRlaz h_threeShort_nn).2.2
+            smc_plmThreeShortMask hXlaz hR0 hRlaz h_threeShort_nn).2.2
             Vp Ip I0p V0 hSol
-        have h_cnt : m177_plmHealthyCount m177_plmThreeShortMask = (1 : F) := by
-          unfold m177_plmHealthyCount
+        have h_cnt : smc_plmHealthyCount smc_plmThreeShortMask = (1 : F) := by
+          unfold smc_plmHealthyCount
           rw [p177e_finSum4_expand]
           show (((0 + (0 : F)) + 0) + 0) + 1 = 1
           rw [add_zero, add_zero, add_zero, zero_add]
         have h_sum :
             finSum 4
-              (fun p => m177_plmMaskedPhasor Vpk m177_plmThreeShortMask p) =
+              (fun p => smc_plmMaskedPhasor Vpk smc_plmThreeShortMask p) =
               ComplexExt.ofReal Vpk * ComplexExt.I := by
           rw [p177e_nof_finSum4_expand]
           show (((0 + ComplexExt.ofReal (0 : F) * ComplexExt.ofReal Vpk) +
@@ -6014,19 +6014,19 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
             add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (ne_of_gt hXlaz))
               (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hRlaz) hR0)
           apply p177e_lt_div_of_mul_lt hD3_pos
-          exact _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hVpk_pos h_over
+          exact _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left hVpk_pos h_over
       · intro Vp Ip I0p V0 hSol
         have hV0 :=
           (p177e_plm_master_kcl_exist_and_unique Vpk R0 Xlaz Rlaz
-            m177_plmFourShortMask hXlaz hR0 hRlaz h_fourShort_nn).2.2
+            smc_plmFourShortMask hXlaz hR0 hRlaz h_fourShort_nn).2.2
             Vp Ip I0p V0 hSol
         have h_sum :
             finSum 4
-              (fun p => m177_plmMaskedPhasor Vpk m177_plmFourShortMask p) =
+              (fun p => smc_plmMaskedPhasor Vpk smc_plmFourShortMask p) =
               (0 : ComplexExt F) := by
-          calc finSum 4 (fun p => ComplexExt.ofReal (0 : F) * m177_plmHealthyPhasor Vpk p)
+          calc finSum 4 (fun p => ComplexExt.ofReal (0 : F) * smc_plmHealthyPhasor Vpk p)
             _ = finSum 4 (fun _ => (0 : ComplexExt F)) :=
-              _root_.AxiomaticCircuits.finSum_congr (fun p => h_c0 (m177_plmHealthyPhasor Vpk p))
+              _root_.AxiomaticCircuits.finSum_congr (fun p => h_c0 (smc_plmHealthyPhasor Vpk p))
             _ = (0 : ComplexExt F) := _root_.AxiomaticCircuits.finSum_zero 4
         have hV0_zero : V0 = ComplexExt.zero := by
           rw [hV0, h_sum]
@@ -6052,9 +6052,9 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
       have h1000_pos : (0 : F) < 1000 := hb.2.2.2.2.2.2.2.2.2.2.2.2.2.2
       refine ⟨hcots.1, ?_, ?_, ?_⟩
       · intro Vp Ip I0p V0 hSol
-        have h_adj_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmAdjacentTwoShortMask p := by
+        have h_adj_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmAdjacentTwoShortMask p := by
           intro p
-          unfold m177_plmAdjacentTwoShortMask
+          unfold smc_plmAdjacentTwoShortMask
           cases (inferInstance : Decidable (p.val = 0)) with
           | isTrue h0 =>
             rw [if_pos h0]
@@ -6070,16 +6070,16 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
               exact h_one_nn
         have hV0 :=
           (p177e_plm_master_kcl_exist_and_unique (10 : F) 100 300 1000
-            m177_plmAdjacentTwoShortMask h300_pos h100_nn h1000_pos h_adj_nn).2.2
+            smc_plmAdjacentTwoShortMask h300_pos h100_nn h1000_pos h_adj_nn).2.2
             Vp Ip I0p V0 hSol
-        have h_cnt : m177_plmHealthyCount m177_plmAdjacentTwoShortMask = (2 : F) := by
-          unfold m177_plmHealthyCount
+        have h_cnt : smc_plmHealthyCount smc_plmAdjacentTwoShortMask = (2 : F) := by
+          unfold smc_plmHealthyCount
           rw [p177e_finSum4_expand]
           show (((0 + (0 : F)) + 0) + 1) + 1 = 1 + 1
           rw [add_zero, add_zero, zero_add]
         have h_sum :
             finSum 4
-              (fun p => m177_plmMaskedPhasor (10 : F) m177_plmAdjacentTwoShortMask p) =
+              (fun p => smc_plmMaskedPhasor (10 : F) smc_plmAdjacentTwoShortMask p) =
               (-(ComplexExt.ofReal (10 : F))) +
                 (ComplexExt.ofReal (10 : F) * ComplexExt.I) := by
           rw [p177e_nof_finSum4_expand]
@@ -6144,9 +6144,9 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
         rw [h_nsq]
         exact hcots.2.2.2.1
       · intro Vp Ip I0p V0 hSol
-        have h_three_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmThreeShortMask p := by
+        have h_three_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmThreeShortMask p := by
           intro p
-          unfold m177_plmThreeShortMask
+          unfold smc_plmThreeShortMask
           cases (inferInstance : Decidable (p.val = 3)) with
           | isTrue h3 =>
             rw [if_pos h3]
@@ -6156,16 +6156,16 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
             exact le_refl 0
         have hV0 :=
           (p177e_plm_master_kcl_exist_and_unique (10 : F) 100 300 1000
-            m177_plmThreeShortMask h300_pos h100_nn h1000_pos h_three_nn).2.2
+            smc_plmThreeShortMask h300_pos h100_nn h1000_pos h_three_nn).2.2
             Vp Ip I0p V0 hSol
-        have h_cnt : m177_plmHealthyCount m177_plmThreeShortMask = (1 : F) := by
-          unfold m177_plmHealthyCount
+        have h_cnt : smc_plmHealthyCount smc_plmThreeShortMask = (1 : F) := by
+          unfold smc_plmHealthyCount
           rw [p177e_finSum4_expand]
           show (((0 + (0 : F)) + 0) + 0) + 1 = 1
           rw [add_zero, add_zero, add_zero, zero_add]
         have h_sum :
             finSum 4
-              (fun p => m177_plmMaskedPhasor (10 : F) m177_plmThreeShortMask p) =
+              (fun p => smc_plmMaskedPhasor (10 : F) smc_plmThreeShortMask p) =
               ComplexExt.ofReal (10 : F) * ComplexExt.I := by
           rw [p177e_nof_finSum4_expand]
           show (((0 + ComplexExt.ofReal (0 : F) * ComplexExt.ofReal (10 : F)) +
@@ -6194,20 +6194,20 @@ theorem m177_pentagrammic_lazarus_overrail_synthesis
         rw [hV0_eq]
         exact hcots.2.2.2.2.2
       · intro Vp Ip I0p V0 hSol
-        have h_four_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmFourShortMask p :=
+        have h_four_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmFourShortMask p :=
           fun _ => le_refl 0
         have hV0 :=
           (p177e_plm_master_kcl_exist_and_unique (10 : F) 100 300 1000
-            m177_plmFourShortMask h300_pos h100_nn h1000_pos h_four_nn).2.2
+            smc_plmFourShortMask h300_pos h100_nn h1000_pos h_four_nn).2.2
             Vp Ip I0p V0 hSol
         have h_sum :
             finSum 4
-              (fun p => m177_plmMaskedPhasor (10 : F) m177_plmFourShortMask p) =
+              (fun p => smc_plmMaskedPhasor (10 : F) smc_plmFourShortMask p) =
               (0 : ComplexExt F) := by
           calc finSum 4
-                (fun p => ComplexExt.ofReal (0 : F) * m177_plmHealthyPhasor (10 : F) p)
+                (fun p => ComplexExt.ofReal (0 : F) * smc_plmHealthyPhasor (10 : F) p)
             _ = finSum 4 (fun _ => (0 : ComplexExt F)) :=
-              _root_.AxiomaticCircuits.finSum_congr (fun p => h_c0 (m177_plmHealthyPhasor (10 : F) p))
+              _root_.AxiomaticCircuits.finSum_congr (fun p => h_c0 (smc_plmHealthyPhasor (10 : F) p))
             _ = (0 : ComplexExt F) := _root_.AxiomaticCircuits.finSum_zero 4
         rw [hV0, h_sum]
         exact p177e_c_mul_zero _
@@ -6352,49 +6352,49 @@ private theorem p177f1_ord_one_sub_and_one_add_pos_of_sq_lt_one {F : Type u} [Or
 
 /-- Categorical traced monoidal feedback operator `Tr^k_{m, n}(R) : m → n` closing the last `k`
     ports of an `(m + k) → (n + k)` open multiphysics network into feedback loops (`vFb`, `iFb`). -/
-def m177_traceOpenPort {K : Type u} {m n k : Nat}
-    (R : m177_OpenPortRel K (m + k) (n + k)) : m177_OpenPortRel K m n where
+def smc_traceOpenPort {K : Type u} {m n k : Nat}
+    (R : smc_OpenPortRel K (m + k) (n + k)) : smc_OpenPortRel K m n where
   rel := fun vIn iIn vOut iOut =>
     ∃ (vFb iFb : Fin k → K),
-      R.rel (m177_appendVec vIn vFb) (m177_appendVec iIn iFb)
-            (m177_appendVec vOut vFb) (m177_appendVec iOut iFb)
+      R.rel (smc_appendVec vIn vFb) (smc_appendVec iIn iFb)
+            (smc_appendVec vOut vFb) (smc_appendVec iOut iFb)
 
-/-- **Theorem 177.36 (`m177_traced_monoidal_feedback_yanking_superposing_and_conservation`)**:
+/-- **Theorem 177.36 (`smc_traced_monoidal_feedback_yanking_superposing_and_conservation`)**:
     1. **Yanking Untangling Law (`Tr(braid) ≈ extId`)**: tracing the last `n` wires of
-       `m177_openPortBraid K n n` untangles into exact `n`-port wire continuity
+       `smc_openPortBraid K n n` untangles into exact `n`-port wire continuity
        `(∀ p, vOut p = vIn p) ∧ (∀ p, iOut p = iIn p)` via pointwise split projections,
     2. **Tightening / Pre-Post Naturality**: pre- and post-composing on the external wires
-       slides cleanly outside `m177_traceOpenPort`,
+       slides cleanly outside `smc_traceOpenPort`,
     3. **Arbitrary-Hidden-Loop Lossless Conservation (`0` energy axioms)**: over ANY
-       `[NonOrderedField K]`, `m177_isLosslessOpenPort R → m177_isLosslessOpenPort (m177_traceOpenPort R)`
-       (even when internal circulating feedback power `m175_nof_dot vFb iFb ≠ 0`),
+       `[NonOrderedField K]`, `smc_isLosslessOpenPort R → smc_isLosslessOpenPort (smc_traceOpenPort R)`
+       (even when internal circulating feedback power `nofFld_nof_dot vFb iFb ≠ 0`),
     4. **Arbitrary-Hidden-Loop Brune Passivity Closure**: over ANY `[OrderedField F]`,
-       `m177_isPassiveOpenPort R → m177_isPassiveOpenPort (m177_traceOpenPort R)`. -/
-theorem m177_traced_monoidal_feedback_yanking_superposing_and_conservation :
+       `smc_isPassiveOpenPort R → smc_isPassiveOpenPort (smc_traceOpenPort R)`. -/
+theorem smc_traced_monoidal_feedback_yanking_superposing_and_conservation :
     (∀ {K : Type u} (n : Nat) (vIn iIn vOut iOut : Fin n → K),
-      (m177_traceOpenPort (m := n) (n := n) (k := n) (m177_openPortBraid K n n)).rel
+      (smc_traceOpenPort (m := n) (n := n) (k := n) (smc_openPortBraid K n n)).rel
         vIn iIn vOut iOut ↔
       ((∀ p : Fin n, vOut p = vIn p) ∧ (∀ p : Fin n, iOut p = iIn p))) ∧
     (∀ {K : Type u} {m1 m2 n1 n2 k : Nat}
-       (A : m177_OpenPortRel K m1 m2)
-       (R : m177_OpenPortRel K (m2 + k) (n1 + k))
-       (B : m177_OpenPortRel K n1 n2),
-      m177_isExtOpenPort A → m177_isExtOpenPort R → m177_isExtOpenPort B →
-      (m177_OpenPortECat K).equiv
-        (m177_traceOpenPort
-          ((m177_OpenPortECat K).comp
-            (m177_tensorOpenPort A ((m177_OpenPortECat K).id k))
-            ((m177_OpenPortECat K).comp R
-              (m177_tensorOpenPort B ((m177_OpenPortECat K).id k)))))
-        ((m177_OpenPortECat K).comp A
-          ((m177_OpenPortECat K).comp (m177_traceOpenPort R) B))) ∧
+       (A : smc_OpenPortRel K m1 m2)
+       (R : smc_OpenPortRel K (m2 + k) (n1 + k))
+       (B : smc_OpenPortRel K n1 n2),
+      smc_isExtOpenPort A → smc_isExtOpenPort R → smc_isExtOpenPort B →
+      (smc_OpenPortECat K).equiv
+        (smc_traceOpenPort
+          ((smc_OpenPortECat K).comp
+            (smc_tensorOpenPort A ((smc_OpenPortECat K).id k))
+            ((smc_OpenPortECat K).comp R
+              (smc_tensorOpenPort B ((smc_OpenPortECat K).id k)))))
+        ((smc_OpenPortECat K).comp A
+          ((smc_OpenPortECat K).comp (smc_traceOpenPort R) B))) ∧
     (∀ {K : Type u} [NonOrderedField K] {m n k : Nat}
-       (R : m177_OpenPortRel K (m + k) (n + k)),
-      m177_isLosslessOpenPort R → m177_isLosslessOpenPort (m177_traceOpenPort R)) ∧
+       (R : smc_OpenPortRel K (m + k) (n + k)),
+      smc_isLosslessOpenPort R → smc_isLosslessOpenPort (smc_traceOpenPort R)) ∧
     (∀ {F : Type u} [OrderedField F] {m n k : Nat}
-       (R : m177_OpenPortRel F (m + k) (n + k)),
-      m177_isPassiveOpenPort R → m177_isPassiveOpenPort (m177_traceOpenPort R)) := by
-  have hsplit := m177_appendVec_split_projections_and_openPort_braid_sym_monoidal
+       (R : smc_OpenPortRel F (m + k) (n + k)),
+      smc_isPassiveOpenPort R → smc_isPassiveOpenPort (smc_traceOpenPort R)) := by
+  have hsplit := smc_appendVec_split_projections_and_openPort_braid_sym_monoidal
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro K n vIn iIn vOut iOut
     constructor
@@ -6403,30 +6403,30 @@ theorem m177_traced_monoidal_feedback_yanking_superposing_and_conservation :
       · intro p
         have hv1 : vIn p = v1 p :=
           ((hsplit.1 vIn vFb).1 p).symm.trans
-            ((hvIn (m177_castAddFin n (n := n) p)).trans ((hsplit.1 v1 v2).1 p))
+            ((hvIn (smc_castAddFin n (n := n) p)).trans ((hsplit.1 v1 v2).1 p))
         have hvFb1 : vFb p = v1 p :=
           ((hsplit.1 vOut vFb).2 p).symm.trans
-            ((hvOut (m177_natAddFin n (n := n) p)).trans ((hsplit.1 v2 v1).2 p))
+            ((hvOut (smc_natAddFin n (n := n) p)).trans ((hsplit.1 v2 v1).2 p))
         have hvFb2 : vFb p = v2 p :=
           ((hsplit.1 vIn vFb).2 p).symm.trans
-            ((hvIn (m177_natAddFin n (n := n) p)).trans ((hsplit.1 v1 v2).2 p))
+            ((hvIn (smc_natAddFin n (n := n) p)).trans ((hsplit.1 v1 v2).2 p))
         have hvOut2 : vOut p = v2 p :=
           ((hsplit.1 vOut vFb).1 p).symm.trans
-            ((hvOut (m177_castAddFin n (n := n) p)).trans ((hsplit.1 v2 v1).1 p))
+            ((hvOut (smc_castAddFin n (n := n) p)).trans ((hsplit.1 v2 v1).1 p))
         exact hvOut2.trans (hvFb2.symm.trans (hvFb1.trans hv1.symm))
       · intro p
         have hi1 : iIn p = i1 p :=
           ((hsplit.1 iIn iFb).1 p).symm.trans
-            ((hiIn (m177_castAddFin n (n := n) p)).trans ((hsplit.1 i1 i2).1 p))
+            ((hiIn (smc_castAddFin n (n := n) p)).trans ((hsplit.1 i1 i2).1 p))
         have hiFb1 : iFb p = i1 p :=
           ((hsplit.1 iOut iFb).2 p).symm.trans
-            ((hiOut (m177_natAddFin n (n := n) p)).trans ((hsplit.1 i2 i1).2 p))
+            ((hiOut (smc_natAddFin n (n := n) p)).trans ((hsplit.1 i2 i1).2 p))
         have hiFb2 : iFb p = i2 p :=
           ((hsplit.1 iIn iFb).2 p).symm.trans
-            ((hiIn (m177_natAddFin n (n := n) p)).trans ((hsplit.1 i1 i2).2 p))
+            ((hiIn (smc_natAddFin n (n := n) p)).trans ((hsplit.1 i1 i2).2 p))
         have hiOut2 : iOut p = i2 p :=
           ((hsplit.1 iOut iFb).1 p).symm.trans
-            ((hiOut (m177_castAddFin n (n := n) p)).trans ((hsplit.1 i2 i1).1 p))
+            ((hiOut (smc_castAddFin n (n := n) p)).trans ((hsplit.1 i2 i1).1 p))
         exact hiOut2.trans (hiFb2.symm.trans (hiFb1.trans hi1.symm))
     · intro ⟨hv, hi⟩
       exact ⟨vIn, iIn, vIn, iIn, vIn, iIn,
@@ -6444,82 +6444,82 @@ theorem m177_traced_monoidal_feedback_yanking_superposing_and_conservation :
               hvB_in, hiB_in, hvB_out, hiB_out, hB, ⟨hvId2, hiId2⟩⟩⟩
       have hvIn1_eq : ∀ a : Fin m1, vIn1 a = vIn a := fun a =>
         ((hsplit.1 vIn1 vIn2).1 a).symm.trans
-          ((hvA_in (m177_castAddFin m1 (n := k) a)).symm.trans ((hsplit.1 vIn vFb).1 a))
+          ((hvA_in (smc_castAddFin m1 (n := k) a)).symm.trans ((hsplit.1 vIn vFb).1 a))
       have hiIn1_eq : ∀ a : Fin m1, iIn1 a = iIn a := fun a =>
         ((hsplit.1 iIn1 iIn2).1 a).symm.trans
-          ((hiA_in (m177_castAddFin m1 (n := k) a)).symm.trans ((hsplit.1 iIn iFb).1 a))
+          ((hiA_in (smc_castAddFin m1 (n := k) a)).symm.trans ((hsplit.1 iIn iFb).1 a))
       have hvOut2_fb : ∀ c : Fin k, vOut2 c = vFb c := by
         intro c
         rw [hvId1]
         exact ((hsplit.1 vIn1 vIn2).2 c).symm.trans
-          ((hvA_in (m177_natAddFin m1 (n := k) c)).symm.trans ((hsplit.1 vIn vFb).2 c))
+          ((hvA_in (smc_natAddFin m1 (n := k) c)).symm.trans ((hsplit.1 vIn vFb).2 c))
       have hiOut2_fb : ∀ c : Fin k, iOut2 c = iFb c := by
         intro c
         rw [hiId1]
         exact ((hsplit.1 iIn1 iIn2).2 c).symm.trans
-          ((hiA_in (m177_natAddFin m1 (n := k) c)).symm.trans ((hsplit.1 iIn iFb).2 c))
+          ((hiA_in (smc_natAddFin m1 (n := k) c)).symm.trans ((hsplit.1 iIn iFb).2 c))
       have hvIn2'_fb : ∀ c : Fin k, vIn2' c = vFb c := by
         intro c
         rw [← hvId2]
         exact ((hsplit.1 vOut1' vOut2').2 c).symm.trans
-          ((hvB_out (m177_natAddFin n2 (n := k) c)).symm.trans ((hsplit.1 vOut vFb).2 c))
+          ((hvB_out (smc_natAddFin n2 (n := k) c)).symm.trans ((hsplit.1 vOut vFb).2 c))
       have hiIn2'_fb : ∀ c : Fin k, iIn2' c = iFb c := by
         intro c
         rw [← hiId2]
         exact ((hsplit.1 iOut1' iOut2').2 c).symm.trans
-          ((hiB_out (m177_natAddFin n2 (n := k) c)).symm.trans ((hsplit.1 iOut iFb).2 c))
+          ((hiB_out (smc_natAddFin n2 (n := k) c)).symm.trans ((hsplit.1 iOut iFb).2 c))
       have hvOut1'_eq : ∀ b : Fin n2, vOut1' b = vOut b := fun b =>
         ((hsplit.1 vOut1' vOut2').1 b).symm.trans
-          ((hvB_out (m177_castAddFin n2 (n := k) b)).symm.trans ((hsplit.1 vOut vFb).1 b))
+          ((hvB_out (smc_castAddFin n2 (n := k) b)).symm.trans ((hsplit.1 vOut vFb).1 b))
       have hiOut1'_eq : ∀ b : Fin n2, iOut1' b = iOut b := fun b =>
         ((hsplit.1 iOut1' iOut2').1 b).symm.trans
-          ((hiB_out (m177_castAddFin n2 (n := k) b)).symm.trans ((hsplit.1 iOut iFb).1 b))
+          ((hiB_out (smc_castAddFin n2 (n := k) b)).symm.trans ((hsplit.1 iOut iFb).1 b))
       have hA' : A.rel vIn iIn vOut1 iOut1 :=
         hExtA hvIn1_eq hiIn1_eq (fun _ => rfl) (fun _ => rfl) hA
       have hB' : B.rel vIn1' iIn1' vOut iOut :=
         hExtB (fun _ => rfl) (fun _ => rfl) hvOut1'_eq hiOut1'_eq hB
-      have hvM1_eq : ∀ q : Fin (m2 + k), vM1 q = m177_appendVec vOut1 vFb q := fun q =>
+      have hvM1_eq : ∀ q : Fin (m2 + k), vM1 q = smc_appendVec vOut1 vFb q := fun q =>
         (hvA_out q).trans (p177d_appendVec_congr (fun _ => rfl) hvOut2_fb q)
-      have hiM1_eq : ∀ q : Fin (m2 + k), iM1 q = m177_appendVec iOut1 iFb q := fun q =>
+      have hiM1_eq : ∀ q : Fin (m2 + k), iM1 q = smc_appendVec iOut1 iFb q := fun q =>
         (hiA_out q).trans (p177d_appendVec_congr (fun _ => rfl) hiOut2_fb q)
-      have hvM2_eq : ∀ q : Fin (n1 + k), vM2 q = m177_appendVec vIn1' vFb q := fun q =>
+      have hvM2_eq : ∀ q : Fin (n1 + k), vM2 q = smc_appendVec vIn1' vFb q := fun q =>
         (hvB_in q).trans (p177d_appendVec_congr (fun _ => rfl) hvIn2'_fb q)
-      have hiM2_eq : ∀ q : Fin (n1 + k), iM2 q = m177_appendVec iIn1' iFb q := fun q =>
+      have hiM2_eq : ∀ q : Fin (n1 + k), iM2 q = smc_appendVec iIn1' iFb q := fun q =>
         (hiB_in q).trans (p177d_appendVec_congr (fun _ => rfl) hiIn2'_fb q)
-      have hR' : R.rel (m177_appendVec vOut1 vFb) (m177_appendVec iOut1 iFb)
-                       (m177_appendVec vIn1' vFb) (m177_appendVec iIn1' iFb) :=
+      have hR' : R.rel (smc_appendVec vOut1 vFb) (smc_appendVec iOut1 iFb)
+                       (smc_appendVec vIn1' vFb) (smc_appendVec iIn1' iFb) :=
         hExtR hvM1_eq hiM1_eq hvM2_eq hiM2_eq hR
       exact ⟨vOut1, iOut1, hA', ⟨vIn1', iIn1', ⟨vFb, iFb, hR'⟩, hB'⟩⟩
     · intro ⟨vMid1, iMid1, hA, ⟨vMid2, iMid2, ⟨vFb, iFb, hR⟩, hB⟩⟩
       refine ⟨vFb, iFb,
-              m177_appendVec vMid1 vFb, m177_appendVec iMid1 iFb,
+              smc_appendVec vMid1 vFb, smc_appendVec iMid1 iFb,
               ⟨vIn, iIn, vFb, iFb, vMid1, iMid1, vFb, iFb,
                fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, hA, ⟨rfl, rfl⟩⟩,
-              m177_appendVec vMid2 vFb, m177_appendVec iMid2 iFb,
+              smc_appendVec vMid2 vFb, smc_appendVec iMid2 iFb,
               hR,
               ⟨vMid2, iMid2, vFb, iFb, vOut, iOut, vFb, iFb,
                fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, hB, ⟨rfl, rfl⟩⟩⟩
   · intro K _ m n k R hLoss vIn iIn vOut iOut ⟨vFb, iFb, hR⟩
     have h_eq := hLoss
-      (m177_appendVec vIn vFb) (m177_appendVec iIn iFb)
-      (m177_appendVec vOut vFb) (m177_appendVec iOut iFb) hR
-    rw [(m177_nof_finSum_append_and_dot_append (K := K)).2 m k vIn iIn vFb iFb,
-        (m177_nof_finSum_append_and_dot_append (K := K)).2 n k vOut iOut vFb iFb] at h_eq
+      (smc_appendVec vIn vFb) (smc_appendVec iIn iFb)
+      (smc_appendVec vOut vFb) (smc_appendVec iOut iFb) hR
+    rw [(smc_nof_finSum_append_and_dot_append (K := K)).2 m k vIn iIn vFb iFb,
+        (smc_nof_finSum_append_and_dot_append (K := K)).2 n k vOut iOut vFb iFb] at h_eq
     exact NonOrderedField.add_right_cancel h_eq
   · intro F _ m n k R hPass vIn iIn vOut iOut ⟨vFb, iFb, hR⟩
     have h_le := hPass
-      (m177_appendVec vIn vFb) (m177_appendVec iIn iFb)
-      (m177_appendVec vOut vFb) (m177_appendVec iOut iFb) hR
-    have h_in : dot (m177_appendVec vIn vFb) (m177_appendVec iIn iFb) =
+      (smc_appendVec vIn vFb) (smc_appendVec iIn iFb)
+      (smc_appendVec vOut vFb) (smc_appendVec iOut iFb) hR
+    have h_in : dot (smc_appendVec vIn vFb) (smc_appendVec iIn iFb) =
         dot vIn iIn + dot vFb iFb := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot]
-      exact (m177_nof_finSum_append_and_dot_append (K := F)).2 m k vIn iIn vFb iFb
-    have h_out : dot (m177_appendVec vOut vFb) (m177_appendVec iOut iFb) =
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot]
+      exact (smc_nof_finSum_append_and_dot_append (K := F)).2 m k vIn iIn vFb iFb
+    have h_out : dot (smc_appendVec vOut vFb) (smc_appendVec iOut iFb) =
         dot vOut iOut + dot vFb iFb := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot]
-      exact (m177_nof_finSum_append_and_dot_append (K := F)).2 n k vOut iOut vFb iFb
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot]
+      exact (smc_nof_finSum_append_and_dot_append (K := F)).2 n k vOut iOut vFb iFb
     have h_cancel : (dot vIn iIn + dot vFb iFb) - (dot vOut iOut + dot vFb iFb) =
         dot vIn iIn - dot vOut iOut := by
       rw [← sub_add_sub_comm (dot vIn iIn) (dot vOut iOut) (dot vFb iFb) (dot vFb iFb),
@@ -6531,13 +6531,13 @@ theorem m177_traced_monoidal_feedback_yanking_superposing_and_conservation :
 
 private theorem p177f1_double_gyrator_bank_lossless_and_id_fixed {K : Type u} [NonOrderedField K]
     (N : Nat) (X : Fin N → K) (hX : ∀ p : Fin N, X p ≠ 0) :
-    let R_ring := (m177_OpenPortECat K).comp
-      (m177_nPortGyratorBank N X) (m177_nPortGyratorBank N X)
-    m177_isLosslessOpenPort R_ring ∧
+    let R_ring := (smc_OpenPortECat K).comp
+      (smc_nPortGyratorBank N X) (smc_nPortGyratorBank N X)
+    smc_isLosslessOpenPort R_ring ∧
     (∀ (v0 i0 : Fin N → K), R_ring.rel v0 i0 v0 i0) := by
-  have hGyrLoss : m177_isLosslessOpenPort (m177_nPortGyratorBank N X) :=
-    (m177_arbitrary_n_port_boucherot_fault_firewall_synthesis N X (fun _ => (0 : K)) hX).1
-  refine ⟨(m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1
+  have hGyrLoss : smc_isLosslessOpenPort (smc_nPortGyratorBank N X) :=
+    (smc_arbitrary_n_port_boucherot_fault_firewall_synthesis N X (fun _ => (0 : K)) hX).1
+  refine ⟨(smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1
             hGyrLoss hGyrLoss, ?_⟩
   intro v0 i0
   refine ⟨fun p => X p * i0 p, fun p => v0 p / X p, ⟨?_, fun _ => rfl⟩, ⟨fun _ => rfl, ?_⟩⟩
@@ -6546,7 +6546,7 @@ private theorem p177f1_double_gyrator_bank_lossless_and_id_fixed {K : Type u} [N
   · intro p
     exact (NonOrderedField.mul_div_cancel_left (v0 p) (hX p)).symm
 
-/-- **Theorem 177.37 (`m177_feedback_trace_autonomous_persistent_mode_vs_strict_damping_dichotomy`)**:
+/-- **Theorem 177.37 (`smc_feedback_trace_autonomous_persistent_mode_vs_strict_damping_dichotomy`)**:
     **Closed-Box Zero-Port (`0 → 0`) Autonomous Persistent Mode vs. Strict Damping Extinction Dichotomy**:
     1. **Strict Dissipative Vacuum Extinction**: Over ANY `[OrderedField F]`, if an internal
        `k → k` block `R` has positive resistive damping `0 < α`
@@ -6555,12 +6555,12 @@ private theorem p177f1_double_gyrator_bank_lossless_and_id_fixed {K : Type u} [N
        `(∀ p, vFb p = 0) ∧ (∀ p, iFb p = 0)`!
     2. **Emergent Non-Trivial Persistent Closed-Loop Mode**: Over ANY `[NonOrderedField K]`,
        cascading two matched non-zero `k`-port gyrator banks
-       `R_ring := comp (m177_nPortGyratorBank k X) (m177_nPortGyratorBank k X)` (`∀ p, X p ≠ 0`)
+       `R_ring := comp (smc_nPortGyratorBank k X) (smc_nPortGyratorBank k X)` (`∀ p, X p ≠ 0`)
        is strictly lossless AND admits EVERY chosen circulating loop state `(v0, i0)` (`R_ring.rel v0 i0 v0 i0`),
-       so the closed-box zero-port trace `m177_traceOpenPort (m := 0) (n := 0) (k := k)` is inhabited
+       so the closed-box zero-port trace `smc_traceOpenPort (m := 0) (n := 0) (k := k)` is inhabited
        for every non-zero persistent circulating current amplitude `i0`! -/
-theorem m177_feedback_trace_autonomous_persistent_mode_vs_strict_damping_dichotomy :
-    (∀ {F : Type u} [OrderedField F] (k : Nat) (R : m177_OpenPortRel F k k) (α : F),
+theorem smc_feedback_trace_autonomous_persistent_mode_vs_strict_damping_dichotomy :
+    (∀ {F : Type u} [OrderedField F] (k : Nat) (R : smc_OpenPortRel F k k) (α : F),
       (0 : F) < α →
       (∀ (vIn iIn vOut iOut : Fin k → F),
         R.rel vIn iIn vOut iOut →
@@ -6570,18 +6570,18 @@ theorem m177_feedback_trace_autonomous_persistent_mode_vs_strict_damping_dichoto
         (∀ p : Fin k, vFb p = 0) ∧ (∀ p : Fin k, iFb p = 0)) ∧
     (∀ {K : Type u} [NonOrderedField K] (k : Nat) (X : Fin k → K),
       (∀ p : Fin k, X p ≠ 0) →
-      let R_ring := (m177_OpenPortECat K).comp
-        (m177_nPortGyratorBank k X) (m177_nPortGyratorBank k X)
-      m177_isLosslessOpenPort R_ring ∧
+      let R_ring := (smc_OpenPortECat K).comp
+        (smc_nPortGyratorBank k X) (smc_nPortGyratorBank k X)
+      smc_isLosslessOpenPort R_ring ∧
       (∀ (v0 i0 : Fin k → K), R_ring.rel v0 i0 v0 i0)) ∧
     (∀ {K : Type u} [NonOrderedField K] (k : Nat) (X : Fin (0 + k) → K),
       (∀ p : Fin (0 + k), X p ≠ 0) →
-      let R_ring0 := (m177_OpenPortECat K).comp
-        (m177_nPortGyratorBank (0 + k) X) (m177_nPortGyratorBank (0 + k) X)
+      let R_ring0 := (smc_OpenPortECat K).comp
+        (smc_nPortGyratorBank (0 + k) X) (smc_nPortGyratorBank (0 + k) X)
       ∀ (vEmp iEmp : Fin 0 → K) (v0 i0 : Fin k → K),
-        R_ring0.rel (m177_appendVec vEmp v0) (m177_appendVec iEmp i0)
-                    (m177_appendVec vEmp v0) (m177_appendVec iEmp i0) ∧
-        (m177_traceOpenPort (m := 0) (n := 0) (k := k) R_ring0).rel vEmp iEmp vEmp iEmp) := by
+        R_ring0.rel (smc_appendVec vEmp v0) (smc_appendVec iEmp i0)
+                    (smc_appendVec vEmp v0) (smc_appendVec iEmp i0) ∧
+        (smc_traceOpenPort (m := 0) (n := 0) (k := k) R_ring0).rel vEmp iEmp vEmp iEmp) := by
   refine ⟨?_, ?_, ?_⟩
   · intro F _ k R α hα hDamp vFb iFb hLoop
     have h_le : α * finSum k (fun p => sq (vFb p) + sq (iFb p)) ≤ 0 := by
@@ -6618,21 +6618,21 @@ theorem m177_feedback_trace_autonomous_persistent_mode_vs_strict_damping_dichoto
     exact p177f1_double_gyrator_bank_lossless_and_id_fixed k X hX
   · intro K _ k X hX _R_ring0 vEmp iEmp v0 i0
     have h0 := (p177f1_double_gyrator_bank_lossless_and_id_fixed (0 + k) X hX).2
-      (m177_appendVec vEmp v0) (m177_appendVec iEmp i0)
+      (smc_appendVec vEmp v0) (smc_appendVec iEmp i0)
     exact ⟨h0, ⟨v0, i0, h0⟩⟩
 
 /-! #### 3. Redheffer–Einstein Relativistic Addition & Ramsauer–Townsend Transparency (`T177.38`) -/
 
 /-- Symmetric lossless 2-port Redheffer star-product scattering reflection / Einstein velocity-addition map
     `r₁ ⊕ r₂ = (r₁ + r₂) / (1 + r₁ · r₂)` over any `[NonOrderedField K]`. -/
-def m177_redhefferSymCascade {K : Type u} [NonOrderedField K] (r1 r2 : K) : K :=
+def smc_redhefferSymCascade {K : Type u} [NonOrderedField K] (r1 r2 : K) : K :=
   (r1 + r2) / ((1 : K) + r1 * r2)
 
-/-- **Theorem 177.38 (`m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency`)**:
+/-- **Theorem 177.38 (`smc_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency`)**:
     1. **Bottom-Up Emergence from Wave Feedback Equations**: over ANY `[NonOrderedField K]`,
        eliminating the internal feedback wave `(x2, y2)` from a unitary symmetric 2-port scattering
        barrier (`y1 = r1 * x1 + b * x2`, `y2 = c * x1 - r1 * x2`, `r1² + b * c = 1`) terminated
-       by reflection `x2 = r2 * y2` (`1 + r1 * r2 ≠ 0`) yields `y1 = m177_redhefferSymCascade r1 r2 * x1`,
+       by reflection `x2 = r2 * y2` (`1 + r1 * r2 ≠ 0`) yields `y1 = smc_redhefferSymCascade r1 r2 * x1`,
     2. **Lorentz-Disk Passivity Invariance (`0 sqrt`, `0 tanh`)**: over ANY `[OrderedField F]`,
        `sq r1 < 1` and `sq r2 < 1` force `0 < 1 + r1 * r2`,
        `1 - sq (r1 ⊕ r2) = ((1 - sq r1) * (1 - sq r2)) / sq (1 + r1 * r2)`, and `sq (r1 ⊕ r2) < 1`,
@@ -6640,33 +6640,33 @@ def m177_redhefferSymCascade {K : Type u} [NonOrderedField K] (r1 r2 : K) : K :=
        intermediate feedback denominators are non-vanishing,
     4. **Ramsauer–Townsend / Fabry–Pérot 100% Barrier Transparency**: pairing ANY barrier `r`
        (`r² ≠ 1`) with its conjugate barrier `-r` yields non-singular feedback `1 + r * (-r) ≠ 0`
-       and `m177_redhefferSymCascade r (-r) = 0` (`0%` net reflection, `100%` transmission!). -/
-theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency :
+       and `smc_redhefferSymCascade r (-r) = 0` (`0%` net reflection, `100%` transmission!). -/
+theorem smc_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency :
     (∀ {K : Type u} [NonOrderedField K] (r1 r2 b c x1 y1 x2 y2 : K),
       y1 = r1 * x1 + b * x2 →
       y2 = c * x1 - r1 * x2 →
       NonOrderedField.sq r1 + b * c = 1 →
       x2 = r2 * y2 →
       (1 : K) + r1 * r2 ≠ 0 →
-      y1 = m177_redhefferSymCascade r1 r2 * x1) ∧
+      y1 = smc_redhefferSymCascade r1 r2 * x1) ∧
     (∀ {F : Type u} [OrderedField F] (r1 r2 : F),
       sq r1 < 1 →
       sq r2 < 1 →
       (0 : F) < (1 : F) + r1 * r2 ∧
       (1 : F) + r1 * r2 ≠ 0 ∧
-      (1 : F) - sq (m177_redhefferSymCascade r1 r2) =
+      (1 : F) - sq (smc_redhefferSymCascade r1 r2) =
         (((1 : F) - sq r1) * ((1 : F) - sq r2)) / sq ((1 : F) + r1 * r2) ∧
-      sq (m177_redhefferSymCascade r1 r2) < 1) ∧
+      sq (smc_redhefferSymCascade r1 r2) < 1) ∧
     (∀ {K : Type u} [NonOrderedField K] (r1 r2 r3 : K),
       (1 : K) + r1 * r2 ≠ 0 →
       (1 : K) + r2 * r3 ≠ 0 →
-      (1 : K) + r1 * m177_redhefferSymCascade r2 r3 ≠ 0 →
-      (1 : K) + m177_redhefferSymCascade r1 r2 * r3 ≠ 0 ∧
-      m177_redhefferSymCascade (m177_redhefferSymCascade r1 r2) r3 =
-        m177_redhefferSymCascade r1 (m177_redhefferSymCascade r2 r3)) ∧
+      (1 : K) + r1 * smc_redhefferSymCascade r2 r3 ≠ 0 →
+      (1 : K) + smc_redhefferSymCascade r1 r2 * r3 ≠ 0 ∧
+      smc_redhefferSymCascade (smc_redhefferSymCascade r1 r2) r3 =
+        smc_redhefferSymCascade r1 (smc_redhefferSymCascade r2 r3)) ∧
     (∀ {K : Type u} [NonOrderedField K] (r : K),
       NonOrderedField.sq r ≠ 1 →
-      (1 : K) + r * (-r) ≠ 0 ∧ m177_redhefferSymCascade r (-r) = 0) := by
+      (1 : K) + r * (-r) ≠ 0 ∧ smc_redhefferSymCascade r (-r) = 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro K _ r1 r2 b c x1 y1 x2 y2 hy1 hy2 hdet hfb hden
     have h_y2 : ((1 : K) + r1 * r2) * y2 = c * x1 := by
@@ -6678,9 +6678,9 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
         _ = (c * x1 - r1 * x2) + r1 * x2 := by rw [hy2]
         _ = c * x1 := _root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel (c * x1) (r1 * x2)
     apply NonOrderedField.eq_of_mul_left_cancel hden
-    have h_rhs : ((1 : K) + r1 * r2) * (m177_redhefferSymCascade r1 r2 * x1) =
+    have h_rhs : ((1 : K) + r1 * r2) * (smc_redhefferSymCascade r1 r2 * x1) =
         (r1 + r2) * x1 := by
-      unfold m177_redhefferSymCascade
+      unfold smc_redhefferSymCascade
       rw [← NonOrderedField.mul_assoc ((1 : K) + r1 * r2) _ x1,
           NonOrderedField.mul_div_cancel_left (r1 + r2) hden]
     rw [h_rhs, hy1, hfb]
@@ -6825,21 +6825,21 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
            ((1 : F) - r1 * r1) * ((1 : F) - r2 * r2)
       rw [hL, hR, hDiff, hFact]
     have h_lorentz_id :
-        (1 : F) - sq (m177_redhefferSymCascade r1 r2) =
+        (1 : F) - sq (smc_redhefferSymCascade r1 r2) =
           (((1 : F) - sq r1) * ((1 : F) - sq r2)) / sq D := by
       apply _root_.AxiomaticCircuits.shared_655_p177f1_nof_eq_of_mul_right_cancel (K := F) h_sqD_ne
       rw [_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel (K := F) _ h_sqD_ne,
-          sub_mul 1 (sq (m177_redhefferSymCascade r1 r2)) (sq D),
+          sub_mul 1 (sq (smc_redhefferSymCascade r1 r2)) (sq D),
           one_mul, ← h_num_poly]
-      have h_sq_div : sq (m177_redhefferSymCascade r1 r2) * sq D = sq (r1 + r2) := by
-        unfold m177_redhefferSymCascade sq
+      have h_sq_div : sq (smc_redhefferSymCascade r1 r2) * sq D = sq (r1 + r2) := by
+        unfold smc_redhefferSymCascade sq
         calc (((r1 + r2) / D) * ((r1 + r2) / D)) * (D * D)
           _ = (((r1 + r2) / D) * D) * (((r1 + r2) / D) * D) :=
             NonOrderedField.mul_mul_mul_comm (K := F) _ _ _ _
           _ = (r1 + r2) * (r1 + r2) := by
             rw [_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel (K := F) (r1 + r2) h_den_ne]
       rw [h_sq_div]
-    have h_sub_pos : (0 : F) < (1 : F) - sq (m177_redhefferSymCascade r1 r2) := by
+    have h_sub_pos : (0 : F) < (1 : F) - sq (smc_redhefferSymCascade r1 r2) := by
       rw [h_lorentz_id, div_eq_mul_inv]
       exact OrderedField.mul_pos
         (OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hr1) (_root_.AxiomaticCircuits.sub_pos_of_lt hr2))
@@ -6850,8 +6850,8 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
     let D23 : K := (1 : K) + r2 * r3
     let N123 : K := ((1 : K) + r1 * r2) + (r1 + r2) * r3
     let M123 : K := ((r1 + r2) + r3) + (r1 * r2) * r3
-    have h_N_right : D23 * ((1 : K) + r1 * m177_redhefferSymCascade r2 r3) = N123 := by
-      unfold m177_redhefferSymCascade
+    have h_N_right : D23 * ((1 : K) + r1 * smc_redhefferSymCascade r2 r3) = N123 := by
+      unfold smc_redhefferSymCascade
       calc D23 * ((1 : K) + r1 * ((r2 + r3) / D23))
         _ = D23 * 1 + D23 * (r1 * ((r2 + r3) / D23)) :=
           NonOrderedField.left_distrib D23 1 (r1 * ((r2 + r3) / D23))
@@ -6866,8 +6866,8 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
               NonOrderedField.right_distrib r1 r2 r3,
               NonOrderedField.add_add_add_comm 1 (r2 * r3) (r1 * r2) (r1 * r3),
               NonOrderedField.add_comm (r2 * r3) (r1 * r3)]
-    have h_N_left : D12 * ((1 : K) + m177_redhefferSymCascade r1 r2 * r3) = N123 := by
-      unfold m177_redhefferSymCascade
+    have h_N_left : D12 * ((1 : K) + smc_redhefferSymCascade r1 r2 * r3) = N123 := by
+      unfold smc_redhefferSymCascade
       calc D12 * ((1 : K) + ((r1 + r2) / D12) * r3)
         _ = D12 * 1 + D12 * (((r1 + r2) / D12) * r3) :=
           NonOrderedField.left_distrib D12 1 (((r1 + r2) / D12) * r3)
@@ -6878,12 +6878,12 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
     have hN123_ne : N123 ≠ 0 := by
       rw [← h_N_right]
       exact NonOrderedField.mul_ne_zero h23 h1_23
-    have h12_3 : (1 : K) + m177_redhefferSymCascade r1 r2 * r3 ≠ 0 := by
+    have h12_3 : (1 : K) + smc_redhefferSymCascade r1 r2 * r3 ≠ 0 := by
       intro h0
       apply hN123_ne
       rw [← h_N_left, h0, _root_.AxiomaticCircuits.NonOrderedField.mul_zero]
-    have h_M_left : D12 * (m177_redhefferSymCascade r1 r2 + r3) = M123 := by
-      unfold m177_redhefferSymCascade
+    have h_M_left : D12 * (smc_redhefferSymCascade r1 r2 + r3) = M123 := by
+      unfold smc_redhefferSymCascade
       calc D12 * (((r1 + r2) / D12) + r3)
         _ = D12 * ((r1 + r2) / D12) + D12 * r3 :=
           NonOrderedField.left_distrib D12 ((r1 + r2) / D12) r3
@@ -6893,8 +6893,8 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
               _root_.AxiomaticCircuits.one_mul r3]
         _ = ((r1 + r2) + r3) + (r1 * r2) * r3 :=
           (NonOrderedField.add_assoc (r1 + r2) r3 ((r1 * r2) * r3)).symm
-    have h_M_right : D23 * (r1 + m177_redhefferSymCascade r2 r3) = M123 := by
-      unfold m177_redhefferSymCascade
+    have h_M_right : D23 * (r1 + smc_redhefferSymCascade r2 r3) = M123 := by
+      unfold smc_redhefferSymCascade
       calc D23 * (r1 + ((r2 + r3) / D23))
         _ = D23 * r1 + D23 * ((r2 + r3) / D23) :=
           NonOrderedField.left_distrib D23 r1 ((r2 + r3) / D23)
@@ -6912,32 +6912,32 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
               NonOrderedField.add_comm ((r1 * r2) * r3) (r1 + (r2 + r3)),
               ← NonOrderedField.add_assoc r1 r2 r3]
     have h_lhs_eq :
-        m177_redhefferSymCascade (m177_redhefferSymCascade r1 r2) r3 = M123 / N123 := by
-      unfold m177_redhefferSymCascade
+        smc_redhefferSymCascade (smc_redhefferSymCascade r1 r2) r3 = M123 / N123 := by
+      unfold smc_redhefferSymCascade
       apply _root_.AxiomaticCircuits.shared_137_p177f1_nof_div_eq_div_of_cross_mul h12_3 hN123_ne
-      calc (m177_redhefferSymCascade r1 r2 + r3) * N123
-        _ = (m177_redhefferSymCascade r1 r2 + r3) *
-              (D12 * ((1 : K) + m177_redhefferSymCascade r1 r2 * r3)) := by
+      calc (smc_redhefferSymCascade r1 r2 + r3) * N123
+        _ = (smc_redhefferSymCascade r1 r2 + r3) *
+              (D12 * ((1 : K) + smc_redhefferSymCascade r1 r2 * r3)) := by
           rw [← h_N_left]
-        _ = (D12 * (m177_redhefferSymCascade r1 r2 + r3)) *
-              ((1 : K) + m177_redhefferSymCascade r1 r2 * r3) := by
+        _ = (D12 * (smc_redhefferSymCascade r1 r2 + r3)) *
+              ((1 : K) + smc_redhefferSymCascade r1 r2 * r3) := by
           rw [← NonOrderedField.mul_assoc,
-              NonOrderedField.mul_comm (m177_redhefferSymCascade r1 r2 + r3) D12]
-        _ = M123 * ((1 : K) + m177_redhefferSymCascade r1 r2 * r3) := by
+              NonOrderedField.mul_comm (smc_redhefferSymCascade r1 r2 + r3) D12]
+        _ = M123 * ((1 : K) + smc_redhefferSymCascade r1 r2 * r3) := by
           rw [h_M_left]
     have h_rhs_eq :
-        m177_redhefferSymCascade r1 (m177_redhefferSymCascade r2 r3) = M123 / N123 := by
-      unfold m177_redhefferSymCascade
+        smc_redhefferSymCascade r1 (smc_redhefferSymCascade r2 r3) = M123 / N123 := by
+      unfold smc_redhefferSymCascade
       apply _root_.AxiomaticCircuits.shared_137_p177f1_nof_div_eq_div_of_cross_mul h1_23 hN123_ne
-      calc (r1 + m177_redhefferSymCascade r2 r3) * N123
-        _ = (r1 + m177_redhefferSymCascade r2 r3) *
-              (D23 * ((1 : K) + r1 * m177_redhefferSymCascade r2 r3)) := by
+      calc (r1 + smc_redhefferSymCascade r2 r3) * N123
+        _ = (r1 + smc_redhefferSymCascade r2 r3) *
+              (D23 * ((1 : K) + r1 * smc_redhefferSymCascade r2 r3)) := by
           rw [← h_N_right]
-        _ = (D23 * (r1 + m177_redhefferSymCascade r2 r3)) *
-              ((1 : K) + r1 * m177_redhefferSymCascade r2 r3) := by
+        _ = (D23 * (r1 + smc_redhefferSymCascade r2 r3)) *
+              ((1 : K) + r1 * smc_redhefferSymCascade r2 r3) := by
           rw [← NonOrderedField.mul_assoc,
-              NonOrderedField.mul_comm (r1 + m177_redhefferSymCascade r2 r3) D23]
-        _ = M123 * ((1 : K) + r1 * m177_redhefferSymCascade r2 r3) := by
+              NonOrderedField.mul_comm (r1 + smc_redhefferSymCascade r2 r3) D23]
+        _ = M123 * ((1 : K) + r1 * smc_redhefferSymCascade r2 r3) := by
           rw [h_M_right]
     exact ⟨h12_3, h_lhs_eq.trans h_rhs_eq.symm⟩
   · intro K _ r hr
@@ -6945,14 +6945,14 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
       intro h0
       rw [NonOrderedField.mul_neg r r, ← NonOrderedField.sub_def 1 (r * r)] at h0
       exact hr (NonOrderedField.sub_eq_zero_iff.mp h0).symm
-    have h_zero : m177_redhefferSymCascade r (-r) = 0 := by
-      unfold m177_redhefferSymCascade
+    have h_zero : smc_redhefferSymCascade r (-r) = 0 := by
+      unfold smc_redhefferSymCascade
       rw [_root_.AxiomaticCircuits.add_neg_cancel r, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
     exact ⟨h_den, h_zero⟩
 
 /-! #### 4. Odd 3-Port Gyrator Triangle `C₃` = Exact 100% Unidirectional Circulator (`T177.39`) -/
 
-/-- **Theorem 177.39 (`m177_three_port_gyrator_triangle_perfect_unidirectional_circulator`)**:
+/-- **Theorem 177.39 (`smc_three_port_gyrator_triangle_perfect_unidirectional_circulator`)**:
     **Odd 3-Port Gyrator Triangle `C₃` = Exact 100% Unidirectional Circulator**:
     Over ANY `[NonOrderedField K]` for 3 ports `(v0, v1, v2)` coupled by the directed triangle
     `0 → 1 → 2 → 0` of elementary 2-port Tellegen gyrators
@@ -6964,7 +6964,7 @@ theorem m177_redheffer_star_feedback_einstein_addition_and_ramsauer_transparency
        into matched loads on Ports 1 and 2 (`i1 = -(g * v1)`, `i2 = -(g * v2)`) admits a unique
        solution: `v0 = Vs / 2`, `v1 = Vs / 2`, and `v2 = 0` (`i2 = 0`, infinite isolation on Port 2!),
        with `100%` of input power `v0 * i0 = g * (Vs / 2)²` delivered to Port 1 and `0` power to Port 2! -/
-theorem m177_three_port_gyrator_triangle_perfect_unidirectional_circulator
+theorem smc_three_port_gyrator_triangle_perfect_unidirectional_circulator
     {K : Type u} [NonOrderedField K] :
     (∀ (g v0 v1 v2 i0 i1 i2 : K),
       i0 = g * (v1 - v2) →
@@ -7109,7 +7109,7 @@ theorem m177_three_port_gyrator_triangle_perfect_unidirectional_circulator
 
 /-! #### 5. Even Bipartite 4-Port Gyrator Square `C₄` = Antipodal Beamforming Dichotomy (`T177.40`) -/
 
-/-- **Theorem 177.40 (`m177_even_bipartite_four_port_gyrator_ring_antipodal_beamforming_dichotomy`)**:
+/-- **Theorem 177.40 (`smc_even_bipartite_four_port_gyrator_ring_antipodal_beamforming_dichotomy`)**:
     **Even Bipartite 4-Port Gyrator Square `C₄` = Collapse of Neighbor Chirality & `4 : 1` Antipodal Beamforming**:
     Over ANY `[NonOrderedField K]` for 4 ports `(v0, v1, v2, v3)` coupled by the directed square
     `0 → 1 → 2 → 3 → 0` of elementary gyrators
@@ -7124,7 +7124,7 @@ theorem m177_three_port_gyrator_triangle_perfect_unidirectional_circulator
        so left and right neighbor load powers are strictly equal (`g * v1² = g * v3²`, ZERO neighbor
        power chirality!), antipodal Port 2 receives `4×` the power of either neighbor (`g * v2² = 4 * (g * v1²)`),
        and total load power equals input power `(g * v1² + g * v2²) + g * v3² = v0 * i0`! -/
-theorem m177_even_bipartite_four_port_gyrator_ring_antipodal_beamforming_dichotomy
+theorem smc_even_bipartite_four_port_gyrator_ring_antipodal_beamforming_dichotomy
     {K : Type u} [NonOrderedField K] :
     (∀ (g v0 v1 v2 v3 i0 i1 i2 i3 : K),
       i0 = g * (v1 - v3) →
@@ -7377,7 +7377,7 @@ theorem m177_even_bipartite_four_port_gyrator_ring_antipodal_beamforming_dichoto
 /-- Canonical 2-vertex symmetric bipartite dipole object `K₂` (`V = 2, E = 2`,
     edge `0 : 0 → 1` and edge `1 : 1 → 0`) in `CircGraph`, serving as the
     categorical 2-coloring classifier (`Hom(G, K₂) = BipartiteColorings(G)`). -/
-def m177_bipartiteDipoleObj : m177_CircuitGraphObj where
+def smc_bipartiteDipoleObj : smc_CircuitGraphObj where
   V := 2
   E := 2
   graph :=
@@ -7443,10 +7443,10 @@ private theorem p177f1_skew3_nullcovector_elim {K : Type u} [NonOrderedField K]
       ← NonOrderedField.right_distrib (c * p) ((-b) * q) w,
       ← NonOrderedField.right_distrib (c * p + (-b) * q) (a * r) w]
 
-/-- **Theorem 177.41 (`m177_bipartite_graph_hom_no_self_color_edges_and_pfaffian_parity_dichotomy`)**:
+/-- **Theorem 177.41 (`smc_bipartite_graph_hom_no_self_color_edges_and_pfaffian_parity_dichotomy`)**:
     **Categorical `K₂`-Morphism Bipartite Classifier & `3×3` Odd vs. `4×4` Even Pfaffian Parity Dichotomy**:
-    1. **Universal `K₂`-Morphism Bipartite Edge Separation**: For ANY `G : m177_CircuitGraphObj`
-       admitting a morphism `χ : m177_CircuitGraphHom G m177_bipartiteDipoleObj`, NO edge of `G`
+    1. **Universal `K₂`-Morphism Bipartite Edge Separation**: For ANY `G : smc_CircuitGraphObj`
+       admitting a morphism `χ : smc_CircuitGraphHom G smc_bipartiteDipoleObj`, NO edge of `G`
        connects two vertices of the same color (`∀ e, χ.mapV (G.graph.src e) ≠ χ.mapV (G.graph.dst e)`),
     2. **`3×3` Odd Skew-Symmetric Singularity**: Over ANY `[NonOrderedField K]`, for ANY
        `g01 g12 g20 : K`, the general `3×3` skew-symmetric gyrator determinant vanishes identically
@@ -7457,8 +7457,8 @@ private theorem p177f1_skew3_nullcovector_elim {K : Type u} [NonOrderedField K]
        equals `Pf²` (`NonOrderedField.sq Pf`) AND the skew-symmetric Pfaffian-adjugate reconstructs
        `Pf * v0, Pf * v1, Pf * v2, Pf * v3` directly from `(i0, i1, i2, i3)`, so `Pf ≠ 0` forces
        `i = 0 → v = 0` (zero non-trivial floating null-modes in even non-degenerate skew networks!). -/
-theorem m177_bipartite_graph_hom_no_self_color_edges_and_pfaffian_parity_dichotomy :
-    (∀ (G : m177_CircuitGraphObj) (χ : m177_CircuitGraphHom G m177_bipartiteDipoleObj)
+theorem smc_bipartite_graph_hom_no_self_color_edges_and_pfaffian_parity_dichotomy :
+    (∀ (G : smc_CircuitGraphObj) (χ : smc_CircuitGraphHom G smc_bipartiteDipoleObj)
        (e : Fin G.E),
       χ.mapV (G.graph.src e) ≠ χ.mapV (G.graph.dst e)) ∧
     (∀ {K : Type u} [NonOrderedField K] (g01 g12 g20 : K),
@@ -7500,8 +7500,8 @@ theorem m177_bipartite_graph_hom_no_self_color_edges_and_pfaffian_parity_dichoto
   · intro G χ e h_eq
     have hsrc := χ.comm_src e
     have hdst := χ.comm_dst e
-    have h_dipole : m177_bipartiteDipoleObj.graph.src (χ.mapE e) =
-        m177_bipartiteDipoleObj.graph.dst (χ.mapE e) :=
+    have h_dipole : smc_bipartiteDipoleObj.graph.src (χ.mapE e) =
+        smc_bipartiteDipoleObj.graph.dst (χ.mapE e) :=
       hsrc.trans (h_eq.trans hdst.symm)
     change (if (χ.mapE e).val = 0 then castSuccFin (lastFin 0) else lastFin 1) =
            (if (χ.mapE e).val = 0 then lastFin 1 else castSuccFin (lastFin 0)) at h_dipole
@@ -7879,7 +7879,7 @@ theorem shared_w2_96_nof_sq_sub {K : Type u} [NonOrderedField K] (x y : K) :
     _ = (x * x + y * y) - (1 + 1 : K) * (x * y) := by
       rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_add (x * y) (x * y),
           ← NonOrderedField.sub_def (x * x + y * y) (x * y + x * y),
-          ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (x * y)]
+          ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (x * y)]
       rfl
 
 
@@ -7894,12 +7894,12 @@ private theorem p177f2_lagrange_general {K : Type u} [NonOrderedField K]
     (m : Nat) (g v : Fin m → K) :
     (1 + 1 : K) * finSum m g *
       finSum m (fun b => g b * NonOrderedField.sq (v b)) -
-    (1 + 1 : K) * NonOrderedField.sq (m175_nof_dot g v) =
+    (1 + 1 : K) * NonOrderedField.sq (nofFld_nof_dot g v) =
     finSum m (fun a =>
       finSum m (fun b => (g a * g b) * NonOrderedField.sq (v a - v b))) := by
   let Gsum : K := finSum m g
   let S2 : K := finSum m (fun b => g b * NonOrderedField.sq (v b))
-  let D : K := m175_nof_dot g v
+  let D : K := nofFld_nof_dot g v
   have h_term1 :
       finSum m (fun a => finSum m (fun b =>
         (g a * g b) * NonOrderedField.sq (v a))) = Gsum * S2 := by
@@ -7917,7 +7917,7 @@ private theorem p177f2_lagrange_general {K : Type u} [NonOrderedField K]
                   ← NonOrderedField.mul_assoc (g a) (NonOrderedField.sq (v a)) (g b)])
           _ = (g a * NonOrderedField.sq (v a)) * Gsum :=
             (_root_.AxiomaticCircuits.mul_finSum m (g a * NonOrderedField.sq (v a)) g).symm
-      _ = S2 * Gsum := (_root_.AxiomaticCircuits.m175_nof_finSum_mul m (fun a => g a * NonOrderedField.sq (v a)) Gsum).symm
+      _ = S2 * Gsum := (_root_.AxiomaticCircuits.nofFld_nof_finSum_mul m (fun a => g a * NonOrderedField.sq (v a)) Gsum).symm
       _ = Gsum * S2 := NonOrderedField.mul_comm S2 Gsum
   have h_term2 :
       finSum m (fun a => finSum m (fun b =>
@@ -7931,7 +7931,7 @@ private theorem p177f2_lagrange_general {K : Type u} [NonOrderedField K]
           _ = finSum m (fun b => g a * (g b * NonOrderedField.sq (v b))) :=
             _root_.AxiomaticCircuits.finSum_congr (fun b => NonOrderedField.mul_assoc (g a) (g b) _)
           _ = g a * S2 := (_root_.AxiomaticCircuits.mul_finSum m (g a) _).symm
-      _ = Gsum * S2 := (_root_.AxiomaticCircuits.m175_nof_finSum_mul m g S2).symm
+      _ = Gsum * S2 := (_root_.AxiomaticCircuits.nofFld_nof_finSum_mul m g S2).symm
   have h_cross :
       finSum m (fun a => finSum m (fun b =>
         (g a * g b) * ((1 + 1 : K) * (v a * v b)))) =
@@ -7965,7 +7965,7 @@ private theorem p177f2_lagrange_general {K : Type u} [NonOrderedField K]
       _ = (1 + 1 : K) * finSum m (fun a => (g a * v a) * D) :=
         (_root_.AxiomaticCircuits.mul_finSum m (1 + 1 : K) _).symm
       _ = (1 + 1 : K) * NonOrderedField.sq D := by
-        rw [← _root_.AxiomaticCircuits.m175_nof_finSum_mul m (fun a => g a * v a) D]
+        rw [← _root_.AxiomaticCircuits.nofFld_nof_finSum_mul m (fun a => g a * v a) D]
         rfl
   apply Eq.symm
   calc finSum m (fun a => finSum m (fun b =>
@@ -7992,11 +7992,11 @@ private theorem p177f2_lagrange_general {K : Type u} [NonOrderedField K]
     _ = (Gsum * S2 + Gsum * S2) - (1 + 1 : K) * NonOrderedField.sq D := by
       rw [_root_.AxiomaticCircuits.finSum_sub, _root_.AxiomaticCircuits.finSum_add, h_term1, h_term2, h_cross]
     _ = (1 + 1 : K) * Gsum * S2 - (1 + 1 : K) * NonOrderedField.sq D := by
-      rw [← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (Gsum * S2),
+      rw [← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (Gsum * S2),
           ← NonOrderedField.mul_assoc (2 : K) Gsum S2]
       rfl
 
-/-- **Theorem 177.42 (`m177_schur_complement_star_mesh_lagrange_dtn_identity`)**:
+/-- **Theorem 177.42 (`smc_schur_complement_star_mesh_lagrange_dtn_identity`)**:
     **$m$-Pin Schur-Complement Dirichlet-to-Neumann (DtN) Star-Clique Reduction & Generalized Lagrange Identity**:
     1. Over ANY `[NonOrderedField K]` with non-zero total star conductance `Gsum := finSum m g` (`Gsum ≠ 0`),
        interior KCL `∑_b g_b (v_b - v_int) = 0` holds **if and only if** `v_int = (⟨g, v⟩) / Gsum`;
@@ -8006,29 +8006,29 @@ private theorem p177f2_lagrange_general {K : Type u} [NonOrderedField K]
        - Generalized characteristic-free Lagrange identity (valid for ALL `g, v : Fin m → K` without dividing by `2`)
          and exact clique DtN dissipation `(1 + 1) * (Gsum * ⟨v, i_b⟩) = ∑_a ∑_b (g_a * g_b) (v_a - v_b)²`;
     3. Over `[OrderedField F]`, if `∀ b, 0 ≤ g b` and `0 < finSum m g`, then `0 ≤ dot v ib` for all `v`. -/
-theorem m177_schur_complement_star_mesh_lagrange_dtn_identity :
+theorem smc_schur_complement_star_mesh_lagrange_dtn_identity :
     (∀ {K : Type u} [NonOrderedField K] (m : Nat) (g v : Fin m → K),
       let Gsum := finSum m g
       Gsum ≠ 0 →
       (∀ vint : K,
         finSum m (fun b => g b * (v b - vint)) = 0 ↔
-          vint = (m175_nof_dot g v) / Gsum) ∧
-      (let vint := (m175_nof_dot g v) / Gsum
+          vint = (nofFld_nof_dot g v) / Gsum) ∧
+      (let vint := (nofFld_nof_dot g v) / Gsum
        let ib := fun b => g b * (v b - vint)
        finSum m ib = 0 ∧
-       m175_nof_dot v ib =
+       nofFld_nof_dot v ib =
          finSum m (fun b => g b * NonOrderedField.sq (v b - vint)) ∧
        (1 + 1 : K) * Gsum * finSum m (fun b => g b * NonOrderedField.sq (v b)) -
-         (1 + 1 : K) * NonOrderedField.sq (m175_nof_dot g v) =
+         (1 + 1 : K) * NonOrderedField.sq (nofFld_nof_dot g v) =
          finSum m (fun a =>
            finSum m (fun b => (g a * g b) * NonOrderedField.sq (v a - v b))) ∧
-       (1 + 1 : K) * (Gsum * m175_nof_dot v ib) =
+       (1 + 1 : K) * (Gsum * nofFld_nof_dot v ib) =
          finSum m (fun a =>
            finSum m (fun b => (g a * g b) * NonOrderedField.sq (v a - v b))))) ∧
     (∀ (K : Type u) [NonOrderedField K] (m : Nat) (g v : Fin m → K),
       (1 + 1 : K) * finSum m g *
         finSum m (fun b => g b * NonOrderedField.sq (v b)) -
-      (1 + 1 : K) * NonOrderedField.sq (m175_nof_dot g v) =
+      (1 + 1 : K) * NonOrderedField.sq (nofFld_nof_dot g v) =
       finSum m (fun a =>
         finSum m (fun b => (g a * g b) * NonOrderedField.sq (v a - v b)))) ∧
     (∀ {F : Type u} [OrderedField F] (m : Nat) (g v : Fin m → F),
@@ -8041,41 +8041,41 @@ theorem m177_schur_complement_star_mesh_lagrange_dtn_identity :
   · intro K _ m g v Gsum hG_nz
     have h_kcl_lin : ∀ vint : K,
         finSum m (fun b => g b * (v b - vint)) =
-        m175_nof_dot g v - Gsum * vint := by
+        nofFld_nof_dot g v - Gsum * vint := by
       intro vint
       calc finSum m (fun b => g b * (v b - vint))
         _ = finSum m (fun b => g b * v b - g b * vint) :=
           _root_.AxiomaticCircuits.finSum_congr (fun b => _root_.AxiomaticCircuits.NonOrderedField.mul_sub (g b) (v b) vint)
-        _ = m175_nof_dot g v - finSum m (fun b => g b * vint) :=
+        _ = nofFld_nof_dot g v - finSum m (fun b => g b * vint) :=
           _root_.AxiomaticCircuits.finSum_sub m (fun b => g b * v b) (fun b => g b * vint)
-        _ = m175_nof_dot g v - Gsum * vint := by
-          rw [← _root_.AxiomaticCircuits.m175_nof_finSum_mul m g vint]
+        _ = nofFld_nof_dot g v - Gsum * vint := by
+          rw [← _root_.AxiomaticCircuits.nofFld_nof_finSum_mul m g vint]
     have h_iff : ∀ vint : K,
         finSum m (fun b => g b * (v b - vint)) = 0 ↔
-        vint = (m175_nof_dot g v) / Gsum := by
+        vint = (nofFld_nof_dot g v) / Gsum := by
       intro vint
       constructor
       · intro h0
         rw [h_kcl_lin vint] at h0
-        have h_eq : m175_nof_dot g v = Gsum * vint :=
+        have h_eq : nofFld_nof_dot g v = Gsum * vint :=
           NonOrderedField.sub_eq_zero_iff.mp h0
         exact (NonOrderedField.eq_div_iff_mul_eq hG_nz).mpr h_eq.symm
       · intro h_div
         rw [h_kcl_lin vint]
-        have h_eq : Gsum * vint = m175_nof_dot g v :=
+        have h_eq : Gsum * vint = nofFld_nof_dot g v :=
           (NonOrderedField.eq_div_iff_mul_eq hG_nz).mp h_div
         exact NonOrderedField.sub_eq_zero_iff.mpr h_eq.symm
     refine ⟨h_iff, ?_⟩
-    let vint : K := (m175_nof_dot g v) / Gsum
+    let vint : K := (nofFld_nof_dot g v) / Gsum
     let ib : Fin m → K := fun b => g b * (v b - vint)
     have h_ib_sum : finSum m ib = 0 := (h_iff vint).mpr rfl
     have h_tellegen :
-        m175_nof_dot v ib =
+        nofFld_nof_dot v ib =
         finSum m (fun b => g b * NonOrderedField.sq (v b - vint)) := by
       have h_vint_orth : finSum m (fun b => vint * ib b) = 0 := by
         rw [← _root_.AxiomaticCircuits.mul_finSum m vint ib, h_ib_sum, NonOrderedField.mul_zero]
-      calc m175_nof_dot v ib
-        _ = m175_nof_dot v ib - 0 := (_root_.AxiomaticCircuits.NonOrderedField.sub_zero _).symm
+      calc nofFld_nof_dot v ib
+        _ = nofFld_nof_dot v ib - 0 := (_root_.AxiomaticCircuits.NonOrderedField.sub_zero _).symm
         _ = finSum m (fun b => v b * ib b) -
             finSum m (fun b => vint * ib b) := by rw [← h_vint_orth]; rfl
         _ = finSum m (fun b => v b * ib b - vint * ib b) :=
@@ -8091,14 +8091,14 @@ theorem m177_schur_complement_star_mesh_lagrange_dtn_identity :
               _ = g b * NonOrderedField.sq (v b - vint) :=
                 NonOrderedField.mul_assoc (g b) (v b - vint) (v b - vint))
     have h_gsum_dot :
-        Gsum * m175_nof_dot v ib =
+        Gsum * nofFld_nof_dot v ib =
         Gsum * finSum m (fun b => g b * NonOrderedField.sq (v b)) -
-          NonOrderedField.sq (m175_nof_dot g v) := by
+          NonOrderedField.sq (nofFld_nof_dot g v) := by
       have h_dot_expand :
-          m175_nof_dot v ib =
+          nofFld_nof_dot v ib =
           finSum m (fun b => g b * NonOrderedField.sq (v b)) -
-            (m175_nof_dot g v) * vint := by
-        calc m175_nof_dot v ib
+            (nofFld_nof_dot g v) * vint := by
+        calc nofFld_nof_dot v ib
           _ = finSum m (fun b => v b * (g b * v b - g b * vint)) :=
             _root_.AxiomaticCircuits.finSum_congr (fun b => by
               show v b * (g b * (v b - vint)) = v b * (g b * v b - g b * vint)
@@ -8121,24 +8121,24 @@ theorem m177_schur_complement_star_mesh_lagrange_dtn_identity :
               finSum m (fun b => (g b * v b) * vint) :=
             _root_.AxiomaticCircuits.finSum_sub m _ _
           _ = finSum m (fun b => g b * NonOrderedField.sq (v b)) -
-              (m175_nof_dot g v) * vint := by
-            rw [← _root_.AxiomaticCircuits.m175_nof_finSum_mul m (fun b => g b * v b) vint]
+              (nofFld_nof_dot g v) * vint := by
+            rw [← _root_.AxiomaticCircuits.nofFld_nof_finSum_mul m (fun b => g b * v b) vint]
             rfl
       rw [h_dot_expand, _root_.AxiomaticCircuits.NonOrderedField.mul_sub Gsum]
-      have h_cancel : Gsum * ((m175_nof_dot g v) * vint) =
-          NonOrderedField.sq (m175_nof_dot g v) := by
-        calc Gsum * ((m175_nof_dot g v) * vint)
-          _ = (m175_nof_dot g v) * (Gsum * vint) := by
-            rw [← NonOrderedField.mul_assoc Gsum (m175_nof_dot g v) vint,
-                NonOrderedField.mul_comm Gsum (m175_nof_dot g v),
-                NonOrderedField.mul_assoc (m175_nof_dot g v) Gsum vint]
-          _ = NonOrderedField.sq (m175_nof_dot g v) := by
-            rw [NonOrderedField.mul_div_cancel_left (m175_nof_dot g v) hG_nz]
+      have h_cancel : Gsum * ((nofFld_nof_dot g v) * vint) =
+          NonOrderedField.sq (nofFld_nof_dot g v) := by
+        calc Gsum * ((nofFld_nof_dot g v) * vint)
+          _ = (nofFld_nof_dot g v) * (Gsum * vint) := by
+            rw [← NonOrderedField.mul_assoc Gsum (nofFld_nof_dot g v) vint,
+                NonOrderedField.mul_comm Gsum (nofFld_nof_dot g v),
+                NonOrderedField.mul_assoc (nofFld_nof_dot g v) Gsum vint]
+          _ = NonOrderedField.sq (nofFld_nof_dot g v) := by
+            rw [NonOrderedField.mul_div_cancel_left (nofFld_nof_dot g v) hG_nz]
             rfl
       rw [h_cancel]
     have h_lag := p177f2_lagrange_general m g v
     have h_dtn :
-        (1 + 1 : K) * (Gsum * m175_nof_dot v ib) =
+        (1 + 1 : K) * (Gsum * nofFld_nof_dot v ib) =
         finSum m (fun a =>
           finSum m (fun b => (g a * g b) * NonOrderedField.sq (v a - v b))) := by
       rw [h_gsum_dot, _root_.AxiomaticCircuits.NonOrderedField.mul_sub (1 + 1 : K),
@@ -8146,35 +8146,35 @@ theorem m177_schur_complement_star_mesh_lagrange_dtn_identity :
       exact h_lag
     exact ⟨h_ib_sum, h_tellegen, h_lag, h_dtn⟩
   · intro F _ m g v hg_nn hG_pos
-    have hdot_gv : m175_nof_dot g v = dot g v := m175_nof_dot_eq_ordered_dot g v
+    have hdot_gv : nofFld_nof_dot g v = dot g v := nofFld_nof_dot_eq_ordered_dot g v
     have hG_nz : finSum m g ≠ 0 := ne_of_gt hG_pos
     let vint : F := (dot g v) / (finSum m g)
     let ib : Fin m → F := fun b => g b * (v b - vint)
-    let vintN : F := (m175_nof_dot g v) / (finSum m g)
+    let vintN : F := (nofFld_nof_dot g v) / (finSum m g)
     let ibN : Fin m → F := fun b => g b * (v b - vintN)
     have h_vint_eq : vintN = vint := by
-      show (m175_nof_dot g v) / (finSum m g) = (dot g v) / (finSum m g)
+      show (nofFld_nof_dot g v) / (finSum m g) = (dot g v) / (finSum m g)
       rw [hdot_gv]
     have h_ib_sum : finSum m ibN = 0 := by
       calc finSum m (fun b => g b * (v b - vintN))
         _ = finSum m (fun b => g b * v b - g b * vintN) :=
           _root_.AxiomaticCircuits.finSum_congr (fun b => _root_.AxiomaticCircuits.NonOrderedField.mul_sub (g b) (v b) vintN)
-        _ = m175_nof_dot g v - (finSum m g) * vintN := by
-          rw [_root_.AxiomaticCircuits.finSum_sub, ← _root_.AxiomaticCircuits.m175_nof_finSum_mul m g vintN]
+        _ = nofFld_nof_dot g v - (finSum m g) * vintN := by
+          rw [_root_.AxiomaticCircuits.finSum_sub, ← _root_.AxiomaticCircuits.nofFld_nof_finSum_mul m g vintN]
           rfl
         _ = 0 := by
-          rw [NonOrderedField.mul_div_cancel_left (m175_nof_dot g v) hG_nz,
+          rw [NonOrderedField.mul_div_cancel_left (nofFld_nof_dot g v) hG_nz,
               NonOrderedField.sub_self]
     have h_tell :
         dot v ib = finSum m (fun b => g b * sq (v b - vint)) := by
-      rw [← m175_nof_dot_eq_ordered_dot v ib]
+      rw [← nofFld_nof_dot_eq_ordered_dot v ib]
       have h_orth : finSum m (fun b => vint * ib b) = 0 := by
         have h_ib_eq : finSum m ib = finSum m ibN :=
           _root_.AxiomaticCircuits.finSum_congr (fun b => by
             show g b * (v b - vint) = g b * (v b - vintN)
             rw [h_vint_eq])
         rw [← _root_.AxiomaticCircuits.mul_finSum m vint ib, h_ib_eq, h_ib_sum, mul_zero]
-      calc m175_nof_dot v ib
+      calc nofFld_nof_dot v ib
         _ = finSum m (fun b => v b * ib b) - 0 := (sub_zero _).symm
         _ = finSum m (fun b => v b * ib b) -
             finSum m (fun b => vint * ib b) := by rw [← h_orth]
@@ -8196,27 +8196,27 @@ theorem m177_schur_complement_star_mesh_lagrange_dtn_identity :
 
 /-- Exact Schur-complement interior star node potential `(g0 v0 + g1 v1 + g2 v2) / (g0 + g1 + g2)`
     for a 3-pin star `(g0, g1, g2)` over `[NonOrderedField K]`. -/
-def m177_threeStarIntPot {K : Type u} [NonOrderedField K]
+def smc_threeStarIntPot {K : Type u} [NonOrderedField K]
     (g0 g1 g2 v0 v1 v2 : K) : K :=
   (g0 * v0 + g1 * v1 + g2 * v2) / (g0 + g1 + g2)
 
 /-- Boundary pin-0 current `g0 (v0 - v_int) + d01 (v0 - v1) + d20 (v0 - v2)` of a combined
     hidden 3-star `(g0, g1, g2)` plus direct perimeter `Δ` `(d01, d12, d20)` network. -/
-def m177_starDeltaPinCurrent0 {K : Type u} [NonOrderedField K]
+def smc_starDeltaPinCurrent0 {K : Type u} [NonOrderedField K]
     (g0 g1 g2 d01 _d12 d20 v0 v1 v2 : K) : K :=
-  g0 * (v0 - m177_threeStarIntPot g0 g1 g2 v0 v1 v2) + d01 * (v0 - v1) + d20 * (v0 - v2)
+  g0 * (v0 - smc_threeStarIntPot g0 g1 g2 v0 v1 v2) + d01 * (v0 - v1) + d20 * (v0 - v2)
 
 /-- Boundary pin-1 current `g1 (v1 - v_int) + d01 (v1 - v0) + d12 (v1 - v2)` of a combined
     hidden 3-star `(g0, g1, g2)` plus direct perimeter `Δ` `(d01, d12, d20)` network. -/
-def m177_starDeltaPinCurrent1 {K : Type u} [NonOrderedField K]
+def smc_starDeltaPinCurrent1 {K : Type u} [NonOrderedField K]
     (g0 g1 g2 d01 d12 _d20 v0 v1 v2 : K) : K :=
-  g1 * (v1 - m177_threeStarIntPot g0 g1 g2 v0 v1 v2) + d01 * (v1 - v0) + d12 * (v1 - v2)
+  g1 * (v1 - smc_threeStarIntPot g0 g1 g2 v0 v1 v2) + d01 * (v1 - v0) + d12 * (v1 - v2)
 
 /-- Boundary pin-2 current `g2 (v2 - v_int) + d20 (v2 - v0) + d12 (v2 - v1)` of a combined
     hidden 3-star `(g0, g1, g2)` plus direct perimeter `Δ` `(d01, d12, d20)` network. -/
-def m177_starDeltaPinCurrent2 {K : Type u} [NonOrderedField K]
+def smc_starDeltaPinCurrent2 {K : Type u} [NonOrderedField K]
     (g0 g1 g2 _d01 d12 d20 v0 v1 v2 : K) : K :=
-  g2 * (v2 - m177_threeStarIntPot g0 g1 g2 v0 v1 v2) + d20 * (v2 - v0) + d12 * (v2 - v1)
+  g2 * (v2 - smc_threeStarIntPot g0 g1 g2 v0 v1 v2) + d20 * (v2 - v0) + d12 * (v2 - v1)
 
 private theorem p177f2_three_star_pin_current_expand {K : Type u} [NonOrderedField K]
     (a b c va vb vc : K) (hG : a + b + c ≠ 0) :
@@ -8256,7 +8256,7 @@ private theorem p177f2_three_star_pin_current_expand {K : Type u} [NonOrderedFie
       rw [← _root_.AxiomaticCircuits.shared_957_p177f2_nof_div_mul_eq_mul_div (a * b) G (va - vb),
           ← _root_.AxiomaticCircuits.shared_957_p177f2_nof_div_mul_eq_mul_div (c * a) G (va - vc)]
 
-/-- **Theorem 177.43 (`m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak`)**:
+/-- **Theorem 177.43 (`smc_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak`)**:
     **3-Pin `Y ↔ Δ` Holographic Boundary Uniqueness vs. 1-Loop Calderón DtN Invisibility Cloak Dichotomy**:
     Over ANY `[OrderedField F]` and any positive hidden 3-star `(g0, g1, g2 : F)` (`0 < g0, 0 < g1, 0 < g2`):
     1. **0-Loop Holographic Star Uniqueness**: The effective pairwise boundary transconductances
@@ -8269,7 +8269,7 @@ private theorem p177f2_three_star_pin_current_expand {K : Type u} [NonOrderedFie
        strictly positive**, is physically distinct from the pure star (`g0' ≠ g0 ∧ g1' ≠ g1 ∧ g2' ≠ g2`), yet produces
        **100% identical boundary pin currents `(i0', i1', i2') = (i0, i1, i2)`** for EVERY boundary potential triple
        `(v0, v1, v2 : F)`! -/
-theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
+theorem smc_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
     {F : Type u} [OrderedField F]
     (g0 g1 g2 : F) (hg0 : (0 : F) < g0) (hg1 : (0 : F) < g1) (hg2 : (0 : F) < g2) :
     let Gsum := g0 + g1 + g2
@@ -8290,12 +8290,12 @@ theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
        (0 : F) < d01 ∧ (0 : F) < d12 ∧ (0 : F) < d20) ∧
       (g0' ≠ g0 ∧ g1' ≠ g1 ∧ g2' ≠ g2) ∧
       (∀ v0 v1 v2 : F,
-        m177_starDeltaPinCurrent0 g0' g1' g2' d01 d12 d20 v0 v1 v2 =
-          m177_starDeltaPinCurrent0 g0 g1 g2 0 0 0 v0 v1 v2 ∧
-        m177_starDeltaPinCurrent1 g0' g1' g2' d01 d12 d20 v0 v1 v2 =
-          m177_starDeltaPinCurrent1 g0 g1 g2 0 0 0 v0 v1 v2 ∧
-        m177_starDeltaPinCurrent2 g0' g1' g2' d01 d12 d20 v0 v1 v2 =
-          m177_starDeltaPinCurrent2 g0 g1 g2 0 0 0 v0 v1 v2)) := by
+        smc_starDeltaPinCurrent0 g0' g1' g2' d01 d12 d20 v0 v1 v2 =
+          smc_starDeltaPinCurrent0 g0 g1 g2 0 0 0 v0 v1 v2 ∧
+        smc_starDeltaPinCurrent1 g0' g1' g2' d01 d12 d20 v0 v1 v2 =
+          smc_starDeltaPinCurrent1 g0 g1 g2 0 0 0 v0 v1 v2 ∧
+        smc_starDeltaPinCurrent2 g0' g1' g2' d01 d12 d20 v0 v1 v2 =
+          smc_starDeltaPinCurrent2 g0 g1 g2 0 0 0 v0 v1 v2)) := by
   intro Gsum G01 G12 G20 Pi
   have hG_pos : (0 : F) < Gsum := add_pos (add_pos hg0 hg1) hg2
   have hG_nz : Gsum ≠ 0 := ne_of_gt hG_pos
@@ -8380,8 +8380,8 @@ theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
           ?_⟩
   intro v0 v1 v2
   have h_int_inv :
-      m177_threeStarIntPot g0' g1' g2' v0 v1 v2 = m177_threeStarIntPot g0 g1 g2 v0 v1 v2 := by
-    unfold m177_threeStarIntPot
+      smc_threeStarIntPot g0' g1' g2' v0 v1 v2 = smc_threeStarIntPot g0 g1 g2 v0 v1 v2 := by
+    unfold smc_threeStarIntPot
     have h_num_μ :
         g0' * v0 + g1' * v1 + g2' * v2 = μ * (g0 * v0 + g1 * v1 + g2 * v2) := by
       show (μ * g0) * v0 + (μ * g1) * v1 + (μ * g2) * v2 = μ * (g0 * v0 + g1 * v1 + g2 * v2)
@@ -8393,7 +8393,7 @@ theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
       rw [← mul_add μ g0 g1, ← mul_add μ (g0 + g1) g2]
     rw [h_num_μ, h_den_μ]
     exact _root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left μ (g0 * v0 + g1 * v1 + g2 * v2) Gsum hμ_nz hG_nz
-  let vint : F := m177_threeStarIntPot g0 g1 g2 v0 v1 v2
+  let vint : F := smc_threeStarIntPot g0 g1 g2 v0 v1 v2
   have h_convex : ∀ A : F, μ * A + ((1 : F) - μ) * A = A := by
     intro A
     rw [← add_mul μ ((1 : F) - μ) A, add_comm μ ((1 : F) - μ),
@@ -8432,7 +8432,7 @@ theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
     rw [hvint2, hG2] at h_exp
     rw [h_exp]
   refine ⟨?_, ?_, ?_⟩
-  · unfold m177_starDeltaPinCurrent0
+  · unfold smc_starDeltaPinCurrent0
     rw [h_int_inv, zero_mul, zero_mul, add_zero, add_zero]
     calc (μ * g0) * (v0 - vint) + (((1 : F) - μ) * G01) * (v0 - v1) +
             (((1 : F) - μ) * G20) * (v0 - v2)
@@ -8446,7 +8446,7 @@ theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
       _ = g0 * (v0 - vint) := by
         rw [← h_star0]
         exact h_convex (g0 * (v0 - vint))
-  · unfold m177_starDeltaPinCurrent1
+  · unfold smc_starDeltaPinCurrent1
     rw [h_int_inv, zero_mul, zero_mul, add_zero, add_zero]
     calc (μ * g1) * (v1 - vint) + (((1 : F) - μ) * G01) * (v1 - v0) +
             (((1 : F) - μ) * G12) * (v1 - v2)
@@ -8460,7 +8460,7 @@ theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
       _ = g1 * (v1 - vint) := by
         rw [← h_star1]
         exact h_convex (g1 * (v1 - vint))
-  · unfold m177_starDeltaPinCurrent2
+  · unfold smc_starDeltaPinCurrent2
     rw [h_int_inv, zero_mul, zero_mul, add_zero, add_zero]
     calc (μ * g2) * (v2 - vint) + (((1 : F) - μ) * G20) * (v2 - v0) +
             (((1 : F) - μ) * G12) * (v2 - v1)
@@ -8478,42 +8478,42 @@ theorem m177_three_pin_star_uniqueness_vs_one_loop_calderon_invisibility_cloak
 /-! #### Theorem 177.44: Symplectic Unimodular 2-Port Ladder Reciprocity & $R_f$-Invariant Blind Dual-End Fault Locator -/
 
 /-- `2 × 2` transmission (ABCD) matrix `[A, B; C, D]` over `K` mapping `(V₂, I₂) ↦ (A V₂ + B I₂, C V₂ + D I₂)`. -/
-structure m177_ABCDMatrix (K : Type u) where
+structure smc_ABCDMatrix (K : Type u) where
   A : K
   B : K
   C : K
   D : K
 
 /-- Matrix product `M₁ · M₂` of 2-port ABCD transmission matrices. -/
-def m177_abcdMul {K : Type u} [NonOrderedField K]
-    (M1 M2 : m177_ABCDMatrix K) : m177_ABCDMatrix K where
+def smc_abcdMul {K : Type u} [NonOrderedField K]
+    (M1 M2 : smc_ABCDMatrix K) : smc_ABCDMatrix K where
   A := M1.A * M2.A + M1.B * M2.C
   B := M1.A * M2.B + M1.B * M2.D
   C := M1.C * M2.A + M1.D * M2.C
   D := M1.C * M2.B + M1.D * M2.D
 
 /-- Symplectic reciprocity determinant `det(M) = A D - B C` of a 2-port ABCD matrix. -/
-def m177_abcdDet {K : Type u} [NonOrderedField K] (M : m177_ABCDMatrix K) : K :=
+def smc_abcdDet {K : Type u} [NonOrderedField K] (M : smc_ABCDMatrix K) : K :=
   M.A * M.D - M.B * M.C
 
 /-- Elementary series-impedance ABCD stage `[1, Z; 0, 1]`. -/
-def m177_abcdSeries {K : Type u} [NonOrderedField K] (Z : K) : m177_ABCDMatrix K :=
+def smc_abcdSeries {K : Type u} [NonOrderedField K] (Z : K) : smc_ABCDMatrix K :=
   ⟨1, Z, 0, 1⟩
 
 /-- Elementary shunt-admittance ABCD stage `[1, 0; Y, 1]`. -/
-def m177_abcdShunt {K : Type u} [NonOrderedField K] (Y : K) : m177_ABCDMatrix K :=
+def smc_abcdShunt {K : Type u} [NonOrderedField K] (Y : K) : smc_ABCDMatrix K :=
   ⟨1, 0, Y, 1⟩
 
 /-- Finite `n`-stage series-shunt Cauer ladder ABCD cascade over `K`. -/
-def m177_abcdLadder {K : Type u} [NonOrderedField K] :
-    (n : Nat) → (Fin n → K) → (Fin n → K) → m177_ABCDMatrix K
+def smc_abcdLadder {K : Type u} [NonOrderedField K] :
+    (n : Nat) → (Fin n → K) → (Fin n → K) → smc_ABCDMatrix K
   | 0, _, _ => ⟨1, 0, 0, 1⟩
   | n + 1, Zs, Ys =>
-    m177_abcdMul
-      (m177_abcdLadder n (fun i => Zs (castSuccFin i)) (fun i => Ys (castSuccFin i)))
-      (m177_abcdMul (m177_abcdSeries (Zs (lastFin n))) (m177_abcdShunt (Ys (lastFin n))))
+    smc_abcdMul
+      (smc_abcdLadder n (fun i => Zs (castSuccFin i)) (fun i => Ys (castSuccFin i)))
+      (smc_abcdMul (smc_abcdSeries (Zs (lastFin n))) (smc_abcdShunt (Ys (lastFin n))))
 
-/-- **Theorem 177.44 (`m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator`)**:
+/-- **Theorem 177.44 (`smc_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator`)**:
     **Symplectic Unimodular 2-Port Ladder Reciprocity & $R_f$-Invariant Blind Dual-End Fault Locator**:
     Over ANY `[NonOrderedField K]`:
     1. **ABCD Determinant Multiplicativity, `SL(2, K)` Ladder Closure & Reciprocal 2-Port Wronskian**:
@@ -8527,15 +8527,15 @@ def m177_abcdLadder {K : Type u} [NonOrderedField K] :
        with unknown shunt fault resistance `Rf` (`Vf = Rf * (IL + IR)`, `IL + IR ≠ 0`) under equal dual-end voltage `V0`:
        - **`xFault = Ltot * (IR / (IL + IR))`** (completely invariant to `Rf` and `r`),
        - **`Rf = (V0 / (IL + IR)) - ((xFault * (Ltot - xFault)) / Ltot) * r`**. -/
-theorem m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator
+theorem smc_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator
     {K : Type u} [NonOrderedField K] :
-    (∀ M1 M2 : m177_ABCDMatrix K,
-      m177_abcdDet (m177_abcdMul M1 M2) = m177_abcdDet M1 * m177_abcdDet M2) ∧
-    ((∀ Z : K, m177_abcdDet (m177_abcdSeries Z) = 1) ∧
-     (∀ Y : K, m177_abcdDet (m177_abcdShunt Y) = 1) ∧
-     (∀ (n : Nat) (Zs Ys : Fin n → K), m177_abcdDet (m177_abcdLadder n Zs Ys) = 1)) ∧
-    (∀ (M : m177_ABCDMatrix K) (V2a I2a V2b I2b : K),
-      m177_abcdDet M = 1 →
+    (∀ M1 M2 : smc_ABCDMatrix K,
+      smc_abcdDet (smc_abcdMul M1 M2) = smc_abcdDet M1 * smc_abcdDet M2) ∧
+    ((∀ Z : K, smc_abcdDet (smc_abcdSeries Z) = 1) ∧
+     (∀ Y : K, smc_abcdDet (smc_abcdShunt Y) = 1) ∧
+     (∀ (n : Nat) (Zs Ys : Fin n → K), smc_abcdDet (smc_abcdLadder n Zs Ys) = 1)) ∧
+    (∀ (M : smc_ABCDMatrix K) (V2a I2a V2b I2b : K),
+      smc_abcdDet M = 1 →
       let V1a := M.A * V2a + M.B * I2a
       let I1a := M.C * V2a + M.D * I2a
       let V1b := M.A * V2b + M.B * I2b
@@ -8550,10 +8550,10 @@ theorem m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator
       Vf = Rf * (IL + IR) →
       xFault = Ltot * (IR / (IL + IR)) ∧
       Rf = (V0 / (IL + IR)) - ((xFault * (Ltot - xFault)) / Ltot) * r) := by
-  have h_det_mul : ∀ M1 M2 : m177_ABCDMatrix K,
-      m177_abcdDet (m177_abcdMul M1 M2) = m177_abcdDet M1 * m177_abcdDet M2 := by
+  have h_det_mul : ∀ M1 M2 : smc_ABCDMatrix K,
+      smc_abcdDet (smc_abcdMul M1 M2) = smc_abcdDet M1 * smc_abcdDet M2 := by
     intro M1 M2
-    unfold m177_abcdDet m177_abcdMul
+    unfold smc_abcdDet smc_abcdMul
     dsimp
     let a1 := M1.A; let b1 := M1.B; let c1 := M1.C; let d1 := M1.D
     let a2 := M2.A; let b2 := M2.B; let c2 := M2.C; let d2 := M2.D
@@ -8621,16 +8621,16 @@ theorem m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator
             ← NonOrderedField.sub_def]
       _ = (a1 * d1 - b1 * c1) * (a2 * d2 - b2 * c2) :=
         (_root_.AxiomaticCircuits.NonOrderedField.sub_mul (a1 * d1) (b1 * c1) (a2 * d2 - b2 * c2)).symm
-  have h_det_ser : ∀ Z : K, m177_abcdDet (m177_abcdSeries Z) = 1 := by
+  have h_det_ser : ∀ Z : K, smc_abcdDet (smc_abcdSeries Z) = 1 := by
     intro Z
     show (1 : K) * 1 - Z * 0 = 1
     rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-  have h_det_sh : ∀ Y : K, m177_abcdDet (m177_abcdShunt Y) = 1 := by
+  have h_det_sh : ∀ Y : K, smc_abcdDet (smc_abcdShunt Y) = 1 := by
     intro Y
     show (1 : K) * 1 - (0 : K) * Y = 1
     rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
   have h_det_lad : ∀ (n : Nat) (Zs Ys : Fin n → K),
-      m177_abcdDet (m177_abcdLadder n Zs Ys) = 1 := by
+      smc_abcdDet (smc_abcdLadder n Zs Ys) = 1 := by
     intro n
     induction n with
     | zero =>
@@ -8639,26 +8639,26 @@ theorem m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
     | succ k ih =>
       intro Zs Ys
-      show m177_abcdDet
-        (m177_abcdMul
-          (m177_abcdLadder k (fun i => Zs (castSuccFin i)) (fun i => Ys (castSuccFin i)))
-          (m177_abcdMul (m177_abcdSeries (Zs (lastFin k))) (m177_abcdShunt (Ys (lastFin k))))) = 1
+      show smc_abcdDet
+        (smc_abcdMul
+          (smc_abcdLadder k (fun i => Zs (castSuccFin i)) (fun i => Ys (castSuccFin i)))
+          (smc_abcdMul (smc_abcdSeries (Zs (lastFin k))) (smc_abcdShunt (Ys (lastFin k))))) = 1
       rw [h_det_mul, h_det_mul,
           ih (fun i => Zs (castSuccFin i)) (fun i => Ys (castSuccFin i)),
           h_det_ser, h_det_sh,
           _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.one_mul]
   have h_wron :
-      ∀ (M : m177_ABCDMatrix K) (V2a I2a V2b I2b : K),
-        m177_abcdDet M = 1 →
+      ∀ (M : smc_ABCDMatrix K) (V2a I2a V2b I2b : K),
+        smc_abcdDet M = 1 →
         (M.A * V2a + M.B * I2a) * (M.C * V2b + M.D * I2b) -
         (M.A * V2b + M.B * I2b) * (M.C * V2a + M.D * I2a) =
         V2a * I2b - V2b * I2a := by
     intro M V2a I2a V2b I2b hdet
-    let M2 : m177_ABCDMatrix K := ⟨V2a, V2b, I2a, I2b⟩
+    let M2 : smc_ABCDMatrix K := ⟨V2a, V2b, I2a, I2b⟩
     calc (M.A * V2a + M.B * I2a) * (M.C * V2b + M.D * I2b) -
            (M.A * V2b + M.B * I2b) * (M.C * V2a + M.D * I2a)
-      _ = m177_abcdDet (m177_abcdMul M M2) := rfl
-      _ = m177_abcdDet M * m177_abcdDet M2 := h_det_mul M M2
+      _ = smc_abcdDet (smc_abcdMul M M2) := rfl
+      _ = smc_abcdDet M * smc_abcdDet M2 := h_det_mul M M2
       _ = V2a * I2b - V2b * I2a := by
         rw [hdet, _root_.AxiomaticCircuits.one_mul]
         rfl
@@ -8786,7 +8786,7 @@ private theorem p177f2_zobel_nof_core {K : Type u} [NonOrderedField K]
     _ = (1 : K) / R0 :=
       _root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left (R0 + Z) 1 R0 hRZ hR0
 
-/-- **Theorem 177.45 (`m177_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer`)**:
+/-- **Theorem 177.45 (`smc_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer`)**:
     **Universal All-Frequency Zobel–Boucherot Dual Constant-Resistance Diplexer**:
     1. **Characteristic-Free Constant-Admittance Law (`[NonOrderedField K]`)**:
        For ANY `R0 Z : K` with `R0 ≠ 0`, `Z ≠ 0`, and `R0 + Z ≠ 0`, the dual branch `R0 + R0² / Z`
@@ -8800,7 +8800,7 @@ private theorem p177f2_zobel_nof_core {K : Type u} [NonOrderedField K]
        - For any lossless reactive filter branch `Z = ofReal X * I` (`X ≠ 0`), the normalized active branch conductances
          `Re(1 / (R0 + j X)) * R0 = sq R0 / (sq R0 + sq X)` and `Re(1 / (R0 + R0² / (j X))) * R0 = sq X / (sq R0 + sq X)`
          are strictly positive and partition unity identically (`P₁ + P₂ = 1`)! -/
-theorem m177_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer :
+theorem smc_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer :
     (∀ {K : Type u} [NonOrderedField K] (R0 Z : K),
       R0 ≠ 0 → Z ≠ 0 → R0 + Z ≠ 0 →
       R0 + NonOrderedField.sq R0 / Z ≠ 0 ∧
@@ -8934,12 +8934,12 @@ theorem m177_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer :
 /-! #### Theorem 177.46: Discrete-Time Symplectic Cayley Midpoint Exact Energy Conservation vs. Euler Drift Dichotomy -/
 
 /-- `N`-step discrete-time propagator `z_N = stepFn^[N](z₀)` for an autonomous time-stepping scheme. -/
-def m177_iterStep {α : Type u} (stepFn : α → α) : Nat → α → α
+def smc_iterStep {α : Type u} (stepFn : α → α) : Nat → α → α
   | 0, z0 => z0
-  | k + 1, z0 => stepFn (m177_iterStep stepFn k z0)
+  | k + 1, z0 => stepFn (smc_iterStep stepFn k z0)
 
 
-/-- **Theorem 177.46 (`m177_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy`)**:
+/-- **Theorem 177.46 (`smc_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy`)**:
     **Discrete-Time Symplectic Cayley Midpoint Exact Energy Conservation vs. Forward/Backward Euler Drift Dichotomy**:
     Over ANY `[OrderedField F]`, for any non-zero dimensionless time-step `h : F` (`h ≠ 0`) and non-zero initial
     harmonic oscillator state `z0 : ComplexExt F` (`z0 ≠ ComplexExt.zero`):
@@ -8950,8 +8950,8 @@ def m177_iterStep {α : Type u} (stepFn : α → α) : Nat → α → α
        `normSq (stepBE z0) < normSq z0`),
     3. **Implicit Midpoint / Cayley Symplectic All-Horizon Exact Conservation**:
        `1 + h I ≠ 0` and `stepCN z := ((1 - h I) / (1 + h I)) * z` conserves `normSq` **identically across all
-       horizons `N : Nat`** (`∀ N : Nat, normSq (m177_iterStep stepCN N z0) = normSq z0`)! -/
-theorem m177_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy
+       horizons `N : Nat`** (`∀ N : Nat, normSq (smc_iterStep stepCN N z0) = normSq z0`)! -/
+theorem smc_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy
     {F : Type u} [OrderedField F]
     (h : F) (z0 : ComplexExt F) (hh : h ≠ 0) (hz0 : z0 ≠ ComplexExt.zero) :
     let stepFE := fun z : ComplexExt F =>
@@ -8968,9 +8968,9 @@ theorem m177_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy
      ComplexExt.normSq (stepBE z0) = ComplexExt.normSq z0 / ((1 : F) + sq h) ∧
      ComplexExt.normSq (stepBE z0) < ComplexExt.normSq z0) ∧
     (ComplexExt.one + ComplexExt.ofReal h * ComplexExt.I ≠ ComplexExt.zero ∧
-     ∀ N : Nat, ComplexExt.normSq (m177_iterStep stepCN N z0) = ComplexExt.normSq z0) := by
+     ∀ N : Nat, ComplexExt.normSq (smc_iterStep stepCN N z0) = ComplexExt.normSq z0) := by
   intro stepFE stepBE stepCN
-  have h23 := m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)
+  have h23 := smc_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)
   have h_mul_norm := h23.2.2.1
   have h_inv_norm := h23.2.2.2.1
   have h_cayley := h23.2.2.2.2 h
@@ -9048,7 +9048,7 @@ theorem m177_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy
     rw [h_diff]
     exact _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos h_sqh_pos hE0_pos) h_1ph2_pos
   have h_cn_all : ∀ N : Nat,
-      ComplexExt.normSq (m177_iterStep stepCN N z0) = ComplexExt.normSq z0 := by
+      ComplexExt.normSq (smc_iterStep stepCN N z0) = ComplexExt.normSq z0 := by
     intro N
     induction N with
     | zero => rfl
@@ -9056,61 +9056,61 @@ theorem m177_symplectic_cayley_midpoint_conservation_vs_euler_drift_dichotomy
       show ComplexExt.normSq
         (((ComplexExt.one - ComplexExt.ofReal h * ComplexExt.I) /
           (ComplexExt.one + ComplexExt.ofReal h * ComplexExt.I)) *
-         m177_iterStep stepCN k z0) = ComplexExt.normSq z0
+         smc_iterStep stepCN k z0) = ComplexExt.normSq z0
       rw [h_mul_norm, h_cayley.2, one_mul, ih]
   exact ⟨hE0_pos, ⟨h_fe_eq, h_fe_gt⟩, ⟨h_be_nz, h_be_eq, h_be_lt⟩, ⟨h_cayley.1, h_cn_all⟩⟩
 
 /-! #### Theorem 177.47: `GF5` Frobenius Galois Identity & Exact 4-Point NTT Convolution / Parseval Inversion -/
 
 /-- Recursive `Nat` power `n ↦ 2^n ∈ GF5` of the primitive 4th root of unity `ω = .z2` in `GF5`. -/
-def m177_gf5OmegaPow : Nat → GF5
+def smc_gf5OmegaPow : Nat → GF5
   | 0 => .z1
-  | n + 1 => .z2 * m177_gf5OmegaPow n
+  | n + 1 => .z2 * smc_gf5OmegaPow n
 
 /-- Recursive `Nat` power `n ↦ 3^n ∈ GF5` of the inverse 4th root of unity `ω⁻¹ = .z3` in `GF5`. -/
-def m177_gf5InvOmegaPow : Nat → GF5
+def smc_gf5InvOmegaPow : Nat → GF5
   | 0 => .z1
-  | n + 1 => .z3 * m177_gf5InvOmegaPow n
+  | n + 1 => .z3 * smc_gf5InvOmegaPow n
 
 /-- Forward 4-point Number-Theoretic Fourier Transform `F̂(k) = ∑_{t < 4} 2^(t·k) f(t)` over `GF5`. -/
-def m177_gf5NTT (f : Fin 4 → GF5) (k : Fin 4) : GF5 :=
-  finSum 4 (fun t => m177_gf5OmegaPow (t.val * k.val) * f t)
+def smc_gf5NTT (f : Fin 4 → GF5) (k : Fin 4) : GF5 :=
+  finSum 4 (fun t => smc_gf5OmegaPow (t.val * k.val) * f t)
 
 /-- Inverse 4-point Number-Theoretic Fourier Transform `f(t) = 4 · ∑_{k < 4} 3^(t·k) F̂(k)` over `GF5`
     (`4 ≡ -1 ≡ 4⁻¹ (mod 5)`, `3 ≡ 2⁻¹ (mod 5)`). -/
-def m177_gf5INTT (Fhat : Fin 4 → GF5) (t : Fin 4) : GF5 :=
-  GF5.z4 * finSum 4 (fun k => m177_gf5InvOmegaPow (t.val * k.val) * Fhat k)
+def smc_gf5INTT (Fhat : Fin 4 → GF5) (t : Fin 4) : GF5 :=
+  GF5.z4 * finSum 4 (fun k => smc_gf5InvOmegaPow (t.val * k.val) * Fhat k)
 
 /-- Modular 4-sample index subtraction `(t - s) mod 4` on `Fin 4` for 4-tap cyclic convolution. -/
-def m177_fin4ModSub (t s : Fin 4) : Fin 4 :=
+def smc_fin4ModSub (t s : Fin 4) : Fin 4 :=
   match t.val, s.val with
-  | 0, 0 => m177_plmPort0
-  | 0, 1 => m177_plmPort3
-  | 0, 2 => m177_plmPort2
-  | 0, _ => m177_plmPort1
-  | 1, 0 => m177_plmPort1
-  | 1, 1 => m177_plmPort0
-  | 1, 2 => m177_plmPort3
-  | 1, _ => m177_plmPort2
-  | 2, 0 => m177_plmPort2
-  | 2, 1 => m177_plmPort1
-  | 2, 2 => m177_plmPort0
-  | 2, _ => m177_plmPort3
-  | _, 0 => m177_plmPort3
-  | _, 1 => m177_plmPort2
-  | _, 2 => m177_plmPort1
-  | _, _ => m177_plmPort0
+  | 0, 0 => smc_plmPort0
+  | 0, 1 => smc_plmPort3
+  | 0, 2 => smc_plmPort2
+  | 0, _ => smc_plmPort1
+  | 1, 0 => smc_plmPort1
+  | 1, 1 => smc_plmPort0
+  | 1, 2 => smc_plmPort3
+  | 1, _ => smc_plmPort2
+  | 2, 0 => smc_plmPort2
+  | 2, 1 => smc_plmPort1
+  | 2, 2 => smc_plmPort0
+  | 2, _ => smc_plmPort3
+  | _, 0 => smc_plmPort3
+  | _, 1 => smc_plmPort2
+  | _, 2 => smc_plmPort1
+  | _, _ => smc_plmPort0
 
 /-- Modular 4-sample time-reversal index `(-t) mod 4` (`0 ↦ 0, 1 ↦ 3, 2 ↦ 2, 3 ↦ 1`) on `Fin 4`. -/
-def m177_fin4ModNeg (t : Fin 4) : Fin 4 :=
-  m177_fin4ModSub m177_plmPort0 t
+def smc_fin4ModNeg (t : Fin 4) : Fin 4 :=
+  smc_fin4ModSub smc_plmPort0 t
 
 /-- Exact 4-tap cyclic convolution `(f ⊛ g)(t) = ∑_{s < 4} f(s) g((t - s) mod 4)` over `GF5`. -/
-def m177_gf5CyclicConv (f g : Fin 4 → GF5) (t : Fin 4) : GF5 :=
-  finSum 4 (fun s => f s * g (m177_fin4ModSub t s))
+def smc_gf5CyclicConv (f g : Fin 4 → GF5) (t : Fin 4) : GF5 :=
+  finSum 4 (fun s => f s * g (smc_fin4ModSub t s))
 
 private theorem p177f2_fin4_cases (i : Fin 4) :
-    i = m177_plmPort0 ∨ i = m177_plmPort1 ∨ i = m177_plmPort2 ∨ i = m177_plmPort3 := by
+    i = smc_plmPort0 ∨ i = smc_plmPort1 ∨ i = smc_plmPort2 ∨ i = smc_plmPort3 := by
   cases lt_or_eq_of_lt_succ i.isLt with
   | inr h3 => exact Or.inr (Or.inr (Or.inr (fin_eq_of_val_eq h3)))
   | inl hlt3 =>
@@ -9126,33 +9126,33 @@ private theorem p177f2_fin4_cases (i : Fin 4) :
 
 private theorem p177f2_gf5_finSum4_expand (h : Fin 4 → GF5) :
     finSum 4 h =
-      (((GF5.z0 + h m177_plmPort0) + h m177_plmPort1) + h m177_plmPort2) + h m177_plmPort3 :=
+      (((GF5.z0 + h smc_plmPort0) + h smc_plmPort1) + h smc_plmPort2) + h smc_plmPort3 :=
   rfl
 
 
-/-- **Theorem 177.47 (`m177_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion`)**:
+/-- **Theorem 177.47 (`smc_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion`)**:
     **`GF5` Frobenius Galois Identity & Exact 4-Point Number-Theoretic Fourier Transform (NTT)
     Inversion, Cyclic Convolution–Multiplication & Parseval–Plancherel Theorem**:
     1. **Fermat / Frobenius Galois Identity on `GF5`**:
        `∀ x : GF5, x⁵ = x` (`((x * x) * (x * x)) * x = x`), `(∀ x : GF5, x ≠ .z0 → x⁴ = .z1)`,
        and Frobenius 5th-power additivity `(x + y)⁵ = x⁵ + y⁵`;
     2. **Exact 4-Point NTT Inversion (`INTT(NTT(f)) = f`)**:
-       `∀ (f : Fin 4 → GF5) (t : Fin 4), m177_gf5INTT (m177_gf5NTT f) t = f t`;
+       `∀ (f : Fin 4 → GF5) (t : Fin 4), smc_gf5INTT (smc_gf5NTT f) t = f t`;
     3. **Exact 4-Point Cyclic Convolution–Multiplication Theorem**:
-       `∀ (f g : Fin 4 → GF5) (k : Fin 4), m177_gf5NTT (m177_gf5CyclicConv f g) k = m177_gf5NTT f k * m177_gf5NTT g k`;
+       `∀ (f g : Fin 4 → GF5) (k : Fin 4), smc_gf5NTT (smc_gf5CyclicConv f g) k = smc_gf5NTT f k * smc_gf5NTT g k`;
     4. **Exact `GF5` Parseval–Plancherel Identity**:
-       With modular time-reversal `gRev := fun t => g (m177_fin4ModNeg t)`,
-       `m175_nof_dot (m177_gf5NTT f) (m177_gf5NTT gRev) = GF5.z4 * m175_nof_dot f g`! -/
-theorem m177_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion
+       With modular time-reversal `gRev := fun t => g (smc_fin4ModNeg t)`,
+       `nofFld_nof_dot (smc_gf5NTT f) (smc_gf5NTT gRev) = GF5.z4 * nofFld_nof_dot f g`! -/
+theorem smc_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion
     (x y : GF5) (f g : Fin 4 → GF5) (k : Fin 4) :
     ((((x * x) * (x * x)) * x = x) ∧
      (x ≠ .z0 → (x * x) * (x * x) = .z1) ∧
      ((((x + y) * (x + y)) * ((x + y) * (x + y))) * (x + y) =
        (((x * x) * (x * x)) * x) + (((y * y) * (y * y)) * y))) ∧
-    (m177_gf5INTT (m177_gf5NTT f) k = f k) ∧
-    (m177_gf5NTT (m177_gf5CyclicConv f g) k = m177_gf5NTT f k * m177_gf5NTT g k) ∧
-    (let gRev := fun t : Fin 4 => g (m177_fin4ModNeg t)
-     m175_nof_dot (m177_gf5NTT f) (m177_gf5NTT gRev) = GF5.z4 * m175_nof_dot f g) := by
+    (smc_gf5INTT (smc_gf5NTT f) k = f k) ∧
+    (smc_gf5NTT (smc_gf5CyclicConv f g) k = smc_gf5NTT f k * smc_gf5NTT g k) ∧
+    (let gRev := fun t : Fin 4 => g (smc_fin4ModNeg t)
+     nofFld_nof_dot (smc_gf5NTT f) (smc_gf5NTT gRev) = GF5.z4 * nofFld_nof_dot f g) := by
   have h_frob5 : ∀ x : GF5, ((x * x) * (x * x)) * x = x :=
     fun x => by cases x <;> rfl
   have h_fermat4 : ∀ x : GF5, x ≠ .z0 → (x * x) * (x * x) = .z1 := by
@@ -9165,78 +9165,78 @@ theorem m177_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion
       (((x * x) * (x * x)) * x) + (((y * y) * (y * y)) * y) :=
     fun x y => by cases x <;> cases y <;> rfl
   have h_intt : ∀ (f : Fin 4 → GF5) (t : Fin 4),
-      m177_gf5INTT (m177_gf5NTT f) t = f t := by
+      smc_gf5INTT (smc_gf5NTT f) t = f t := by
     intro f t
-    unfold m177_gf5INTT m177_gf5NTT
+    unfold smc_gf5INTT smc_gf5NTT
     rw [p177f2_gf5_finSum4_expand]
     cases p177f2_fin4_cases t with
     | inl ht0 =>
       rw [ht0]
       change GF5.z4 *
         ((((GF5.z0 +
-            m177_gf5InvOmegaPow 0 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 0) * f s)) +
-           m177_gf5InvOmegaPow 0 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 1) * f s)) +
-          m177_gf5InvOmegaPow 0 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 2) * f s)) +
-         m177_gf5InvOmegaPow 0 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 3) * f s)) =
-        f m177_plmPort0
-      rw [p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 0) * f s),
-          p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 1) * f s),
-          p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 2) * f s),
-          p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 3) * f s)]
-      cases f m177_plmPort0 <;> cases f m177_plmPort1 <;>
-        cases f m177_plmPort2 <;> cases f m177_plmPort3 <;> rfl
+            smc_gf5InvOmegaPow 0 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 0) * f s)) +
+           smc_gf5InvOmegaPow 0 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 1) * f s)) +
+          smc_gf5InvOmegaPow 0 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 2) * f s)) +
+         smc_gf5InvOmegaPow 0 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 3) * f s)) =
+        f smc_plmPort0
+      rw [p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 0) * f s),
+          p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 1) * f s),
+          p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 2) * f s),
+          p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 3) * f s)]
+      cases f smc_plmPort0 <;> cases f smc_plmPort1 <;>
+        cases f smc_plmPort2 <;> cases f smc_plmPort3 <;> rfl
     | inr hr1 =>
       cases hr1 with
       | inl ht1 =>
         rw [ht1]
         change GF5.z4 *
           ((((GF5.z0 +
-              m177_gf5InvOmegaPow 0 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 0) * f s)) +
-             m177_gf5InvOmegaPow 1 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 1) * f s)) +
-            m177_gf5InvOmegaPow 2 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 2) * f s)) +
-           m177_gf5InvOmegaPow 3 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 3) * f s)) =
-          f m177_plmPort1
-        rw [p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 0) * f s),
-            p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 1) * f s),
-            p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 2) * f s),
-            p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 3) * f s)]
-        cases f m177_plmPort0 <;> cases f m177_plmPort1 <;>
-          cases f m177_plmPort2 <;> cases f m177_plmPort3 <;> rfl
+              smc_gf5InvOmegaPow 0 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 0) * f s)) +
+             smc_gf5InvOmegaPow 1 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 1) * f s)) +
+            smc_gf5InvOmegaPow 2 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 2) * f s)) +
+           smc_gf5InvOmegaPow 3 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 3) * f s)) =
+          f smc_plmPort1
+        rw [p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 0) * f s),
+            p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 1) * f s),
+            p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 2) * f s),
+            p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 3) * f s)]
+        cases f smc_plmPort0 <;> cases f smc_plmPort1 <;>
+          cases f smc_plmPort2 <;> cases f smc_plmPort3 <;> rfl
       | inr hr2 =>
         cases hr2 with
         | inl ht2 =>
           rw [ht2]
           change GF5.z4 *
             ((((GF5.z0 +
-                m177_gf5InvOmegaPow 0 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 0) * f s)) +
-               m177_gf5InvOmegaPow 2 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 1) * f s)) +
-              m177_gf5InvOmegaPow 4 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 2) * f s)) +
-             m177_gf5InvOmegaPow 6 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 3) * f s)) =
-            f m177_plmPort2
-          rw [p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 0) * f s),
-              p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 1) * f s),
-              p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 2) * f s),
-              p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 3) * f s)]
-          cases f m177_plmPort0 <;> cases f m177_plmPort1 <;>
-            cases f m177_plmPort2 <;> cases f m177_plmPort3 <;> rfl
+                smc_gf5InvOmegaPow 0 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 0) * f s)) +
+               smc_gf5InvOmegaPow 2 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 1) * f s)) +
+              smc_gf5InvOmegaPow 4 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 2) * f s)) +
+             smc_gf5InvOmegaPow 6 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 3) * f s)) =
+            f smc_plmPort2
+          rw [p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 0) * f s),
+              p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 1) * f s),
+              p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 2) * f s),
+              p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 3) * f s)]
+          cases f smc_plmPort0 <;> cases f smc_plmPort1 <;>
+            cases f smc_plmPort2 <;> cases f smc_plmPort3 <;> rfl
         | inr ht3 =>
           rw [ht3]
           change GF5.z4 *
             ((((GF5.z0 +
-                m177_gf5InvOmegaPow 0 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 0) * f s)) +
-               m177_gf5InvOmegaPow 3 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 1) * f s)) +
-              m177_gf5InvOmegaPow 6 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 2) * f s)) +
-             m177_gf5InvOmegaPow 9 * finSum 4 (fun s => m177_gf5OmegaPow (s.val * 3) * f s)) =
-            f m177_plmPort3
-          rw [p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 0) * f s),
-              p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 1) * f s),
-              p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 2) * f s),
-              p177f2_gf5_finSum4_expand (fun s => m177_gf5OmegaPow (s.val * 3) * f s)]
-          cases f m177_plmPort0 <;> cases f m177_plmPort1 <;>
-            cases f m177_plmPort2 <;> cases f m177_plmPort3 <;> rfl
+                smc_gf5InvOmegaPow 0 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 0) * f s)) +
+               smc_gf5InvOmegaPow 3 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 1) * f s)) +
+              smc_gf5InvOmegaPow 6 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 2) * f s)) +
+             smc_gf5InvOmegaPow 9 * finSum 4 (fun s => smc_gf5OmegaPow (s.val * 3) * f s)) =
+            f smc_plmPort3
+          rw [p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 0) * f s),
+              p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 1) * f s),
+              p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 2) * f s),
+              p177f2_gf5_finSum4_expand (fun s => smc_gf5OmegaPow (s.val * 3) * f s)]
+          cases f smc_plmPort0 <;> cases f smc_plmPort1 <;>
+            cases f smc_plmPort2 <;> cases f smc_plmPort3 <;> rfl
   have h_twiddle_all : ∀ (k t s : Fin 4),
-      m177_gf5OmegaPow (t.val * k.val) =
-        m177_gf5OmegaPow (s.val * k.val) * m177_gf5OmegaPow ((m177_fin4ModSub t s).val * k.val) := by
+      smc_gf5OmegaPow (t.val * k.val) =
+        smc_gf5OmegaPow (s.val * k.val) * smc_gf5OmegaPow ((smc_fin4ModSub t s).val * k.val) := by
     intro k t s
     cases p177f2_fin4_cases k with
     | inl hk =>
@@ -9352,13 +9352,13 @@ theorem m177_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion
                 | inl hs => rw [hs]; rfl
                 | inr hs1 => cases hs1 with | inl hs => rw [hs]; rfl | inr hs2 => cases hs2 with | inl hs => rw [hs]; rfl | inr hs => rw [hs]; rfl
   have h_conv : ∀ (f g : Fin 4 → GF5) (k : Fin 4),
-      m177_gf5NTT (m177_gf5CyclicConv f g) k = m177_gf5NTT f k * m177_gf5NTT g k := by
+      smc_gf5NTT (smc_gf5CyclicConv f g) k = smc_gf5NTT f k * smc_gf5NTT g k := by
     intro f g k
-    let w : Fin 4 → GF5 := fun t => m177_gf5OmegaPow (t.val * k.val)
-    have h_twiddle : ∀ (t s : Fin 4), w t = w s * w (m177_fin4ModSub t s) :=
+    let w : Fin 4 → GF5 := fun t => smc_gf5OmegaPow (t.val * k.val)
+    have h_twiddle : ∀ (t s : Fin 4), w t = w s * w (smc_fin4ModSub t s) :=
       fun t s => h_twiddle_all k t s
     have h_perm_sum : ∀ (s : Fin 4),
-        finSum 4 (fun t => w (m177_fin4ModSub t s) * g (m177_fin4ModSub t s)) =
+        finSum 4 (fun t => w (smc_fin4ModSub t s) * g (smc_fin4ModSub t s)) =
         finSum 4 (fun u => w u * g u) := by
       intro s
       rw [p177f2_gf5_finSum4_expand, p177f2_gf5_finSum4_expand]
@@ -9370,78 +9370,78 @@ theorem m177_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion
         cases hs1 with
         | inl hs =>
           rw [hs]
-          change (((GF5.z0 + (w m177_plmPort3 * g m177_plmPort3)) +
-                    (w m177_plmPort0 * g m177_plmPort0)) +
-                   (w m177_plmPort1 * g m177_plmPort1)) +
-                  (w m177_plmPort2 * g m177_plmPort2) =
-                 (((GF5.z0 + (w m177_plmPort0 * g m177_plmPort0)) +
-                    (w m177_plmPort1 * g m177_plmPort1)) +
-                   (w m177_plmPort2 * g m177_plmPort2)) +
-                  (w m177_plmPort3 * g m177_plmPort3)
-          cases (w m177_plmPort0 * g m177_plmPort0) <;>
-            cases (w m177_plmPort1 * g m177_plmPort1) <;>
-            cases (w m177_plmPort2 * g m177_plmPort2) <;>
-            cases (w m177_plmPort3 * g m177_plmPort3) <;> rfl
+          change (((GF5.z0 + (w smc_plmPort3 * g smc_plmPort3)) +
+                    (w smc_plmPort0 * g smc_plmPort0)) +
+                   (w smc_plmPort1 * g smc_plmPort1)) +
+                  (w smc_plmPort2 * g smc_plmPort2) =
+                 (((GF5.z0 + (w smc_plmPort0 * g smc_plmPort0)) +
+                    (w smc_plmPort1 * g smc_plmPort1)) +
+                   (w smc_plmPort2 * g smc_plmPort2)) +
+                  (w smc_plmPort3 * g smc_plmPort3)
+          cases (w smc_plmPort0 * g smc_plmPort0) <;>
+            cases (w smc_plmPort1 * g smc_plmPort1) <;>
+            cases (w smc_plmPort2 * g smc_plmPort2) <;>
+            cases (w smc_plmPort3 * g smc_plmPort3) <;> rfl
         | inr hs2 =>
           cases hs2 with
           | inl hs =>
             rw [hs]
-            change (((GF5.z0 + (w m177_plmPort2 * g m177_plmPort2)) +
-                      (w m177_plmPort3 * g m177_plmPort3)) +
-                     (w m177_plmPort0 * g m177_plmPort0)) +
-                    (w m177_plmPort1 * g m177_plmPort1) =
-                   (((GF5.z0 + (w m177_plmPort0 * g m177_plmPort0)) +
-                      (w m177_plmPort1 * g m177_plmPort1)) +
-                     (w m177_plmPort2 * g m177_plmPort2)) +
-                    (w m177_plmPort3 * g m177_plmPort3)
-            cases (w m177_plmPort0 * g m177_plmPort0) <;>
-              cases (w m177_plmPort1 * g m177_plmPort1) <;>
-              cases (w m177_plmPort2 * g m177_plmPort2) <;>
-              cases (w m177_plmPort3 * g m177_plmPort3) <;> rfl
+            change (((GF5.z0 + (w smc_plmPort2 * g smc_plmPort2)) +
+                      (w smc_plmPort3 * g smc_plmPort3)) +
+                     (w smc_plmPort0 * g smc_plmPort0)) +
+                    (w smc_plmPort1 * g smc_plmPort1) =
+                   (((GF5.z0 + (w smc_plmPort0 * g smc_plmPort0)) +
+                      (w smc_plmPort1 * g smc_plmPort1)) +
+                     (w smc_plmPort2 * g smc_plmPort2)) +
+                    (w smc_plmPort3 * g smc_plmPort3)
+            cases (w smc_plmPort0 * g smc_plmPort0) <;>
+              cases (w smc_plmPort1 * g smc_plmPort1) <;>
+              cases (w smc_plmPort2 * g smc_plmPort2) <;>
+              cases (w smc_plmPort3 * g smc_plmPort3) <;> rfl
           | inr hs =>
             rw [hs]
-            change (((GF5.z0 + (w m177_plmPort1 * g m177_plmPort1)) +
-                      (w m177_plmPort2 * g m177_plmPort2)) +
-                     (w m177_plmPort3 * g m177_plmPort3)) +
-                    (w m177_plmPort0 * g m177_plmPort0) =
-                   (((GF5.z0 + (w m177_plmPort0 * g m177_plmPort0)) +
-                      (w m177_plmPort1 * g m177_plmPort1)) +
-                     (w m177_plmPort2 * g m177_plmPort2)) +
-                    (w m177_plmPort3 * g m177_plmPort3)
-            cases (w m177_plmPort0 * g m177_plmPort0) <;>
-              cases (w m177_plmPort1 * g m177_plmPort1) <;>
-              cases (w m177_plmPort2 * g m177_plmPort2) <;>
-              cases (w m177_plmPort3 * g m177_plmPort3) <;> rfl
-    unfold m177_gf5NTT m177_gf5CyclicConv
-    calc finSum 4 (fun t => w t * finSum 4 (fun s => f s * g (m177_fin4ModSub t s)))
+            change (((GF5.z0 + (w smc_plmPort1 * g smc_plmPort1)) +
+                      (w smc_plmPort2 * g smc_plmPort2)) +
+                     (w smc_plmPort3 * g smc_plmPort3)) +
+                    (w smc_plmPort0 * g smc_plmPort0) =
+                   (((GF5.z0 + (w smc_plmPort0 * g smc_plmPort0)) +
+                      (w smc_plmPort1 * g smc_plmPort1)) +
+                     (w smc_plmPort2 * g smc_plmPort2)) +
+                    (w smc_plmPort3 * g smc_plmPort3)
+            cases (w smc_plmPort0 * g smc_plmPort0) <;>
+              cases (w smc_plmPort1 * g smc_plmPort1) <;>
+              cases (w smc_plmPort2 * g smc_plmPort2) <;>
+              cases (w smc_plmPort3 * g smc_plmPort3) <;> rfl
+    unfold smc_gf5NTT smc_gf5CyclicConv
+    calc finSum 4 (fun t => w t * finSum 4 (fun s => f s * g (smc_fin4ModSub t s)))
       _ = finSum 4 (fun t =>
-            finSum 4 (fun s => (w s * f s) * (w (m177_fin4ModSub t s) * g (m177_fin4ModSub t s)))) := by
+            finSum 4 (fun s => (w s * f s) * (w (smc_fin4ModSub t s) * g (smc_fin4ModSub t s)))) := by
         apply _root_.AxiomaticCircuits.finSum_congr
         intro t
         rw [_root_.AxiomaticCircuits.mul_finSum]
         apply _root_.AxiomaticCircuits.finSum_congr
         intro s
         rw [h_twiddle t s,
-            NonOrderedField.mul_mul_mul_comm (w s) (w (m177_fin4ModSub t s)) (f s) (g (m177_fin4ModSub t s))]
+            NonOrderedField.mul_mul_mul_comm (w s) (w (smc_fin4ModSub t s)) (f s) (g (smc_fin4ModSub t s))]
       _ = finSum 4 (fun s =>
-            finSum 4 (fun t => (w s * f s) * (w (m177_fin4ModSub t s) * g (m177_fin4ModSub t s)))) :=
+            finSum 4 (fun t => (w s * f s) * (w (smc_fin4ModSub t s) * g (smc_fin4ModSub t s)))) :=
         _root_.AxiomaticCircuits.finSum_comm 4 4 _
       _ = finSum 4 (fun s => (w s * f s) * finSum 4 (fun u => w u * g u)) := by
         apply _root_.AxiomaticCircuits.finSum_congr
         intro s
         rw [← _root_.AxiomaticCircuits.mul_finSum 4 (w s * f s), h_perm_sum s]
       _ = finSum 4 (fun s => w s * f s) * finSum 4 (fun u => w u * g u) :=
-        (_root_.AxiomaticCircuits.m175_nof_finSum_mul 4 _ _).symm
+        (_root_.AxiomaticCircuits.nofFld_nof_finSum_mul 4 _ _).symm
   have h_parseval : ∀ (f g : Fin 4 → GF5),
-      let gRev := fun t : Fin 4 => g (m177_fin4ModNeg t)
-      m175_nof_dot (m177_gf5NTT f) (m177_gf5NTT gRev) = GF5.z4 * m175_nof_dot f g := by
+      let gRev := fun t : Fin 4 => g (smc_fin4ModNeg t)
+      nofFld_nof_dot (smc_gf5NTT f) (smc_gf5NTT gRev) = GF5.z4 * nofFld_nof_dot f g := by
     intro f g gRev
     have h_conv0 :
-        m177_gf5CyclicConv f gRev m177_plmPort0 = m175_nof_dot f g := by
-      unfold m177_gf5CyclicConv m175_nof_dot
+        smc_gf5CyclicConv f gRev smc_plmPort0 = nofFld_nof_dot f g := by
+      unfold smc_gf5CyclicConv nofFld_nof_dot
       apply _root_.AxiomaticCircuits.finSum_congr
       intro s
-      have h_idx : m177_fin4ModNeg (m177_fin4ModSub m177_plmPort0 s) = s := by
+      have h_idx : smc_fin4ModNeg (smc_fin4ModSub smc_plmPort0 s) = s := by
         cases p177f2_fin4_cases s with
         | inl h0 => rw [h0]; rfl
         | inr h1 =>
@@ -9451,31 +9451,31 @@ theorem m177_gf5_frobenius_and_four_point_ntt_convolution_parseval_inversion
             cases h2 with
             | inl h => rw [h]; rfl
             | inr h => rw [h]; rfl
-      show f s * g (m177_fin4ModNeg (m177_fin4ModSub m177_plmPort0 s)) = f s * g s
+      show f s * g (smc_fin4ModNeg (smc_fin4ModSub smc_plmPort0 s)) = f s * g s
       rw [h_idx]
-    have h_inv_at0 := h_intt (m177_gf5CyclicConv f gRev) m177_plmPort0
+    have h_inv_at0 := h_intt (smc_gf5CyclicConv f gRev) smc_plmPort0
     rw [h_conv0] at h_inv_at0
     have h_intt0_eq :
-        m177_gf5INTT (m177_gf5NTT (m177_gf5CyclicConv f gRev)) m177_plmPort0 =
-        GF5.z4 * m175_nof_dot (m177_gf5NTT f) (m177_gf5NTT gRev) := by
-      unfold m177_gf5INTT m175_nof_dot
+        smc_gf5INTT (smc_gf5NTT (smc_gf5CyclicConv f gRev)) smc_plmPort0 =
+        GF5.z4 * nofFld_nof_dot (smc_gf5NTT f) (smc_gf5NTT gRev) := by
+      unfold smc_gf5INTT nofFld_nof_dot
       apply congrArg (fun x => GF5.z4 * x)
       apply _root_.AxiomaticCircuits.finSum_congr
       intro k
-      have h_p0_val : m177_plmPort0.val * k.val = 0 := _root_.FieldLean.Core.uNat_zero_mul k.val
-      have h_pow0 : m177_gf5InvOmegaPow (m177_plmPort0.val * k.val) = GF5.z1 := by
+      have h_p0_val : smc_plmPort0.val * k.val = 0 := _root_.FieldLean.Core.uNat_zero_mul k.val
+      have h_pow0 : smc_gf5InvOmegaPow (smc_plmPort0.val * k.val) = GF5.z1 := by
         rw [h_p0_val]
         rfl
       have h_1m : ∀ y : GF5, GF5.z1 * y = y := fun y => by cases y <;> rfl
       rw [h_pow0, h_1m, h_conv f gRev k]
     have h_z4_sq : ∀ x : GF5, GF5.z4 * (GF5.z4 * x) = x :=
       fun x => by cases x <;> rfl
-    calc m175_nof_dot (m177_gf5NTT f) (m177_gf5NTT gRev)
-      _ = GF5.z4 * (GF5.z4 * m175_nof_dot (m177_gf5NTT f) (m177_gf5NTT gRev)) :=
+    calc nofFld_nof_dot (smc_gf5NTT f) (smc_gf5NTT gRev)
+      _ = GF5.z4 * (GF5.z4 * nofFld_nof_dot (smc_gf5NTT f) (smc_gf5NTT gRev)) :=
         (h_z4_sq _).symm
-      _ = GF5.z4 * m177_gf5INTT (m177_gf5NTT (m177_gf5CyclicConv f gRev)) m177_plmPort0 := by
+      _ = GF5.z4 * smc_gf5INTT (smc_gf5NTT (smc_gf5CyclicConv f gRev)) smc_plmPort0 := by
         rw [← h_intt0_eq]
-      _ = GF5.z4 * m175_nof_dot f g := by rw [h_inv_at0]
+      _ = GF5.z4 * nofFld_nof_dot f g := by rw [h_inv_at0]
   exact ⟨⟨h_frob5 x, h_fermat4 x, h_frob_add x y⟩, h_intt f k, h_conv f g k, h_parseval f g⟩
 
 end M177BlockF2HolographicZobelSymplecticNTT
@@ -9704,8 +9704,8 @@ private theorem p177f3_lt_iff_sq_lt_sq_of_pos {F : Type u} [OrderedField F]
   · intro hab
     unfold sq
     exact OrderedField.lt_trans
-      (_root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left ha hab)
-      (_root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right hb hab)
+      (_root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left ha hab)
+      (_root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right hb hab)
   · intro hsq
     cases OrderedField.lt_trichotomy a b with
     | inl hlt => exact hlt
@@ -9717,55 +9717,55 @@ private theorem p177f3_lt_iff_sq_lt_sq_of_pos {F : Type u} [OrderedField F]
       | inr hgt =>
         have h_rev : sq b < sq a :=
           OrderedField.lt_trans
-            (_root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hb hgt)
-            (_root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right ha hgt)
+            (_root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left hb hgt)
+            (_root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right ha hgt)
         exact False.elim (OrderedField.lt_irrefl (sq b) (OrderedField.lt_trans h_rev hsq))
 
 /-! #### 1. Public Definitions & Theorem 177.48: Non-Commutative Series-Parallel Conductance Commutator & Self-Dual Wheatstone Balance Law -/
 
 /-- Open-bridge parallel-of-series 4-branch conductance `(a ⊕_s b) + (c ⊕_s d) = ab/(a+b) + cd/(c+d)`
     over any `[NonOrderedField K]`. -/
-def m177_parallelOfSeriesCond {K : Type u} [NonOrderedField K] (a b c d : K) : K :=
+def smc_parallelOfSeriesCond {K : Type u} [NonOrderedField K] (a b c d : K) : K :=
   (a * b) / (a + b) + (c * d) / (c + d)
 
 /-- Shorted-bridge series-of-parallel 4-branch conductance `(a + c) ⊕_s (b + d) = (a+c)(b+d)/((a+b)+(c+d))`
     over any `[NonOrderedField K]`. -/
-def m177_seriesOfParallelCond {K : Type u} [NonOrderedField K] (a b c d : K) : K :=
+def smc_seriesOfParallelCond {K : Type u} [NonOrderedField K] (a b c d : K) : K :=
   ((a + c) * (b + d)) / ((a + b) + (c + d))
 
-/-- **Theorem 177.48 (`m177_series_parallel_conductance_commutator_and_wheatstone_determinant_iff`)**:
+/-- **Theorem 177.48 (`smc_series_parallel_conductance_commutator_and_wheatstone_determinant_iff`)**:
     **Non-Commutative Series-Parallel Conductance Commutator & Self-Dual Wheatstone Balance Law**:
     1. **Exact Determinant-Squared Bridge-Shorting Identity over `[NonOrderedField K]`**:
        Whenever `a + b ≠ 0`, `c + d ≠ 0`, and `(a + b) + (c + d) ≠ 0`, shorting the central
        Wheatstone bridge node increases total port conductance by the exact algebraic commutator
-       `m177_seriesOfParallelCond a b c d - m177_parallelOfSeriesCond a b c d = (a*d - b*c)² / (((a+b)*(c+d)) * ((a+b)+(c+d)))`.
+       `smc_seriesOfParallelCond a b c d - smc_parallelOfSeriesCond a b c d = (a*d - b*c)² / (((a+b)*(c+d)) * ((a+b)+(c+d)))`.
     2. **Strict Rayleigh Monotonicity & Self-Dual Wheatstone Balance Necessary/Sufficient Condition over `[OrderedField F]`**:
        Whenever `(0 : F) < a + b` and `(0 : F) < c + d` (in particular whenever `0 < a, 0 < b, 0 < c, 0 < d`):
-       - `m177_parallelOfSeriesCond a b c d ≤ m177_seriesOfParallelCond a b c d`,
-       - `m177_parallelOfSeriesCond a b c d = m177_seriesOfParallelCond a b c d ↔ a * d = b * c`,
-       - `m177_parallelOfSeriesCond a b c d < m177_seriesOfParallelCond a b c d ↔ a * d ≠ b * c`. -/
-theorem m177_series_parallel_conductance_commutator_and_wheatstone_determinant_iff :
+       - `smc_parallelOfSeriesCond a b c d ≤ smc_seriesOfParallelCond a b c d`,
+       - `smc_parallelOfSeriesCond a b c d = smc_seriesOfParallelCond a b c d ↔ a * d = b * c`,
+       - `smc_parallelOfSeriesCond a b c d < smc_seriesOfParallelCond a b c d ↔ a * d ≠ b * c`. -/
+theorem smc_series_parallel_conductance_commutator_and_wheatstone_determinant_iff :
     (∀ {K : Type u} [NonOrderedField K] (a b c d : K),
       a + b ≠ 0 → c + d ≠ 0 → (a + b) + (c + d) ≠ 0 →
-      m177_seriesOfParallelCond a b c d - m177_parallelOfSeriesCond a b c d =
+      smc_seriesOfParallelCond a b c d - smc_parallelOfSeriesCond a b c d =
         NonOrderedField.sq (a * d - b * c) / (((a + b) * (c + d)) * ((a + b) + (c + d)))) ∧
     (∀ {F : Type u} [OrderedField F] (a b c d : F),
       (0 : F) < a + b → (0 : F) < c + d →
-      m177_parallelOfSeriesCond a b c d ≤ m177_seriesOfParallelCond a b c d ∧
-      (m177_parallelOfSeriesCond a b c d = m177_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
-      (m177_parallelOfSeriesCond a b c d < m177_seriesOfParallelCond a b c d ↔ a * d ≠ b * c)) ∧
+      smc_parallelOfSeriesCond a b c d ≤ smc_seriesOfParallelCond a b c d ∧
+      (smc_parallelOfSeriesCond a b c d = smc_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
+      (smc_parallelOfSeriesCond a b c d < smc_seriesOfParallelCond a b c d ↔ a * d ≠ b * c)) ∧
     (∀ {F : Type u} [OrderedField F] (a b c d : F),
       (0 : F) < a → (0 : F) < b → (0 : F) < c → (0 : F) < d →
-      m177_parallelOfSeriesCond a b c d ≤ m177_seriesOfParallelCond a b c d ∧
-      (m177_parallelOfSeriesCond a b c d = m177_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
-      (m177_parallelOfSeriesCond a b c d < m177_seriesOfParallelCond a b c d ↔ a * d ≠ b * c)) := by
+      smc_parallelOfSeriesCond a b c d ≤ smc_seriesOfParallelCond a b c d ∧
+      (smc_parallelOfSeriesCond a b c d = smc_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
+      (smc_parallelOfSeriesCond a b c d < smc_seriesOfParallelCond a b c d ↔ a * d ≠ b * c)) := by
   have h_comm_id :
       ∀ {K : Type u} [NonOrderedField K] (a b c d : K),
         a + b ≠ 0 → c + d ≠ 0 → (a + b) + (c + d) ≠ 0 →
-        m177_seriesOfParallelCond a b c d - m177_parallelOfSeriesCond a b c d =
+        smc_seriesOfParallelCond a b c d - smc_parallelOfSeriesCond a b c d =
           NonOrderedField.sq (a * d - b * c) / (((a + b) * (c + d)) * ((a + b) + (c + d))) := by
     intro K _ a b c d hs1 hs2 htot
-    unfold m177_seriesOfParallelCond m177_parallelOfSeriesCond
+    unfold smc_seriesOfParallelCond smc_parallelOfSeriesCond
     rw [p177f3_nof_add_div_add_div (a * b) (c * d) (a + b) (c + d) hs1 hs2,
         p177f3_nof_div_sub_div_rev_denom
           ((a + c) * (b + d))
@@ -9778,30 +9778,30 @@ theorem m177_series_parallel_conductance_commutator_and_wheatstone_determinant_i
   have h_ord :
       ∀ {F : Type u} [OrderedField F] (a b c d : F),
         (0 : F) < a + b → (0 : F) < c + d →
-        m177_parallelOfSeriesCond a b c d ≤ m177_seriesOfParallelCond a b c d ∧
-        (m177_parallelOfSeriesCond a b c d = m177_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
-        (m177_parallelOfSeriesCond a b c d < m177_seriesOfParallelCond a b c d ↔ a * d ≠ b * c) := by
+        smc_parallelOfSeriesCond a b c d ≤ smc_seriesOfParallelCond a b c d ∧
+        (smc_parallelOfSeriesCond a b c d = smc_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
+        (smc_parallelOfSeriesCond a b c d < smc_seriesOfParallelCond a b c d ↔ a * d ≠ b * c) := by
     intro F _ a b c d hs1_pos hs2_pos
     have htot_pos : (0 : F) < (a + b) + (c + d) := add_pos hs1_pos hs2_pos
     have hden_pos : (0 : F) < ((a + b) * (c + d)) * ((a + b) + (c + d)) :=
       OrderedField.mul_pos (OrderedField.mul_pos hs1_pos hs2_pos) htot_pos
     have hden_ne : ((a + b) * (c + d)) * ((a + b) + (c + d)) ≠ 0 := ne_of_gt hden_pos
     have h_gap :
-        m177_seriesOfParallelCond a b c d - m177_parallelOfSeriesCond a b c d =
+        smc_seriesOfParallelCond a b c d - smc_parallelOfSeriesCond a b c d =
           sq (a * d - b * c) / (((a + b) * (c + d)) * ((a + b) + (c + d))) :=
       h_comm_id (K := F) a b c d (ne_of_gt hs1_pos) (ne_of_gt hs2_pos) (ne_of_gt htot_pos)
-    have h_le : m177_parallelOfSeriesCond a b c d ≤ m177_seriesOfParallelCond a b c d := by
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+    have h_le : smc_parallelOfSeriesCond a b c d ≤ smc_seriesOfParallelCond a b c d := by
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [h_gap]
       exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg (a * d - b * c)) hden_pos
     have h_eq_iff :
-        m177_parallelOfSeriesCond a b c d = m177_seriesOfParallelCond a b c d ↔ a * d = b * c := by
+        smc_parallelOfSeriesCond a b c d = smc_seriesOfParallelCond a b c d ↔ a * d = b * c := by
       constructor
       · intro heq
         have h_sub0 : sq (a * d - b * c) / (((a + b) * (c + d)) * ((a + b) + (c + d))) = 0 := by
           rw [← h_gap, heq, sub_self]
         have h_sq0 : sq (a * d - b * c) = 0 :=
-          (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff hden_ne).mp h_sub0
+          (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff hden_ne).mp h_sub0
         have h_det0 : a * d - b * c = 0 :=
           ((fun {_dx0} [_dx1 : _] _dx2 => @_root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff _dx0 _dx1 _dx2) (a * d - b * c)).mp h_sq0
         exact NonOrderedField.sub_eq_zero_iff.mp h_det0
@@ -9810,12 +9810,12 @@ theorem m177_series_parallel_conductance_commutator_and_wheatstone_determinant_i
           NonOrderedField.sub_eq_zero_iff.mpr hbal
         have h_sq0 : sq (a * d - b * c) = 0 :=
           ((fun {_dx0} [_dx1 : _] _dx2 => @_root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff _dx0 _dx1 _dx2) (a * d - b * c)).mpr h_det0
-        have h_sub0 : m177_seriesOfParallelCond a b c d - m177_parallelOfSeriesCond a b c d = 0 := by
+        have h_sub0 : smc_seriesOfParallelCond a b c d - smc_parallelOfSeriesCond a b c d = 0 := by
           rw [h_gap]
-          exact (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff hden_ne).mpr h_sq0
+          exact (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff hden_ne).mpr h_sq0
         exact (NonOrderedField.sub_eq_zero_iff.mp h_sub0).symm
     have h_lt_iff :
-        m177_parallelOfSeriesCond a b c d < m177_seriesOfParallelCond a b c d ↔ a * d ≠ b * c := by
+        smc_parallelOfSeriesCond a b c d < smc_seriesOfParallelCond a b c d ↔ a * d ≠ b * c := by
       constructor
       · intro hlt hbal
         have heq := h_eq_iff.mpr hbal
@@ -9834,7 +9834,7 @@ theorem m177_series_parallel_conductance_commutator_and_wheatstone_determinant_i
 
 /-- Single-survivor (`k = 1`, 3 perimeter ports dead-shorted) Pentagrammic Lazarus Matrix apex
     voltage amplitude `(Vpk · Rlaz · Xlaz) / (Xlaz² + Rlaz · R0)` over any `[OrderedField F]`. -/
-def m177_lazarusSingleSurvivorAmp {F : Type u} [OrderedField F]
+def smc_lazarusSingleSurvivorAmp {F : Type u} [OrderedField F]
     (Vpk R0 Rlaz Xlaz : F) : F :=
   (Vpk * (Rlaz * Xlaz)) / (sq Xlaz + Rlaz * R0)
 
@@ -9908,8 +9908,8 @@ private theorem p177f3_cots_50v_helpers {F : Type u} [OrderedField F] :
     (50 : F) = (5 : F) * 10 ∧
     (300 : F) ≠ 1000 ∧ (3000 : F) ≠ 1000 ∧
     (30 : F) < 50 ∧ (10 : F) < 50 ∧
-    m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 ∧
-    m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 ∧
+    smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 ∧
+    smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 ∧
     sq (10 : F) / ((4 : F) * 100) = (1 : F) / 4 := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
@@ -9978,7 +9978,7 @@ private theorem p177f3_cots_50v_helpers {F : Type u} [OrderedField F] :
       exact ha
     exact OrderedField.lt_trans (OrderedField.lt_trans h_3_lt_4 h_4_lt_5) h_5_lt_10
   have h_300_ne_1000 : (300 : F) ≠ 1000 := by
-    have hlt : (300 : F) < 1000 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right h100 h_3_lt_10
+    have hlt : (300 : F) < 1000 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right h100 h_3_lt_10
     exact fun heq => OrderedField.lt_irrefl (1000 : F) (heq ▸ hlt)
   have h_3000_eq_3_mul_1000 : (3000 : F) = (3 : F) * 1000 := by
     calc (10 : F) * ((3 : F) * 100)
@@ -9990,7 +9990,7 @@ private theorem p177f3_cots_50v_helpers {F : Type u} [OrderedField F] :
       have ha : (0 : F) + 1 < 2 + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h2 1
       rw [zero_add] at ha
       exact ha
-    have hlt : (1 : F) * 1000 < (3 : F) * 1000 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right h1000 h_1_lt_3
+    have hlt : (1 : F) * 1000 < (3 : F) * 1000 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right h1000 h_1_lt_3
     rw [one_mul, ← h_3000_eq_3_mul_1000] at hlt
     exact ne_of_gt hlt
   have h_30_lt_50 : (30 : F) < 50 := by
@@ -10013,8 +10013,8 @@ private theorem p177f3_cots_50v_helpers {F : Type u} [OrderedField F] :
       _ = (4 + 2) + (2 + 1) := by rw [h2_2, mul_one, one_mul, one_mul]
       _ = 4 + ((2 + 2) + 1) := by rw [add_assoc (4 : F) 2 (2 + 1), ← add_assoc (2 : F) 2 1]
       _ = 9 := rfl
-  have h_amp_300 : m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 := by
-    unfold m177_lazarusSingleSurvivorAmp
+  have h_amp_300 : smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 := by
+    unfold smc_lazarusSingleSurvivorAmp
     have h_d : sq (300 : F) + (10000 : F) * 100 = (109 : F) * 10000 := by
       have h_sq300 : sq (300 : F) = (9 : F) * 10000 := by
         unfold sq
@@ -10028,15 +10028,15 @@ private theorem p177f3_cots_50v_helpers {F : Type u} [OrderedField F] :
     have h_d_ne : sq (300 : F) + (10000 : F) * 100 ≠ 0 := by
       rw [h_d]
       exact NonOrderedField.mul_ne_zero (ne_of_gt h109) (ne_of_gt h10000)
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h_d_ne (ne_of_gt h109)
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h_d_ne (ne_of_gt h109)
     rw [h_d]
     calc ((10 : F) * ((10000 : F) * 300)) * 109
       _ = ((10 : F) * ((300 : F) * 10000)) * 109 := by rw [mul_comm (10000 : F) 300]
       _ = ((3000 : F) * 10000) * 109 := by rw [← mul_assoc (10 : F) 300 10000, ← h_3000_def]
       _ = (3000 : F) * ((109 : F) * 10000) := by
         rw [mul_assoc (3000 : F) 10000 109, mul_comm (10000 : F) 109]
-  have h_amp_3000 : m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 := by
-    unfold m177_lazarusSingleSurvivorAmp
+  have h_amp_3000 : smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 := by
+    unfold smc_lazarusSingleSurvivorAmp
     let K6 : F := (1000 : F) * 1000
     have hK6_def : K6 = (1000 : F) * 1000 := rfl
     have hK6_pos : (0 : F) < K6 := OrderedField.mul_pos h1000 h1000
@@ -10088,7 +10088,7 @@ private theorem p177f3_cots_50v_helpers {F : Type u} [OrderedField F] :
             NonOrderedField.mul_mul_mul_comm (K := F) (10 : F) 1000 3 1000,
             ← hK6_def]
   have h_pow_4 : sq (10 : F) / ((4 : F) * 100) = (1 : F) / 4 := by
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
       (NonOrderedField.mul_ne_zero (ne_of_gt h4) (ne_of_gt h100))
       (ne_of_gt h4)
     show (100 : F) * 4 = (1 : F) * ((4 : F) * 100)
@@ -10097,80 +10097,80 @@ private theorem p177f3_cots_50v_helpers {F : Type u} [OrderedField F] :
          h_300_ne_1000, h_3000_ne_1000, h_30_lt_50, h_10_lt_50,
          h_amp_300, h_amp_3000, h_pow_4⟩
 
-/-- **Theorem 177.49 (`m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum`)**:
+/-- **Theorem 177.49 (`smc_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum`)**:
     **Zero-`sqrt` Universal Optimal Lazarus Over-Rail Amplification Theorem**:
     Over ANY `[OrderedField F]`, parametrizing the Lazarus apex load by voltage step-up ratio `ρ : F`
     (`Rlaz := sq ρ * R0`, with `(0 : F) < Vpk`, `(0 : F) < R0`, `(0 : F) < ρ`):
     1. **Optimal Geometric-Mean Reactance Peak (`0` square roots!) & Conjugate-Matched Power Invariance**:
-       At `Xopt := ρ * R0`, `m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) = (ρ * Vpk) / (1 + 1 : F)`,
+       At `Xopt := ρ * R0`, `smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) = (ρ * Vpk) / (1 + 1 : F)`,
        with `ρ`-invariant conjugate-matched Thevenin peak power
        `sq ((ρ * Vpk) / (1 + 1 : F)) / (sq ρ * R0) = sq Vpk / ((4 : F) * R0)`.
     2. **Strict Global Maximum Across All Reactances `Xlaz > 0`**:
        For every `(0 : F) < Xlaz`:
-       `((ρ * Vpk) / (1 + 1 : F)) - m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = ((ρ * Vpk) * sq (Xlaz - ρ * R0)) / ((1 + 1 : F) * (sq Xlaz + sq (ρ * R0)))`,
-       forcing `m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F)` globally,
+       `((ρ * Vpk) / (1 + 1 : F)) - smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = ((ρ * Vpk) * sq (Xlaz - ρ * R0)) / ((1 + 1 : F) * (sq Xlaz + sq (ρ * R0)))`,
+       forcing `smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F)` globally,
        with strict `<` iff `Xlaz ≠ ρ * R0` and equality `=` iff `Xlaz = ρ * R0`.
     3. **Arbitrarily High Passive Over-Rail Amplification Criterion (`(1 + 1 : F) < ρ ↔ (4 : F) * R0 < sq ρ * R0`)**:
-       Whenever `(1 + 1 : F) < ρ`, dead-shorting 3 of 4 perimeter ports (`m177_plmThreeShortMask`) at
+       Whenever `(1 + 1 : F) < ρ`, dead-shorting 3 of 4 perimeter ports (`smc_plmThreeShortMask`) at
        `Xlaz = ρ * R0` passively boosts Apex Port `P0` strictly above the supply rail (`Vpk < V0.re`,
-       `V0 = ComplexExt.ofReal ((ρ * Vpk) / (1 + 1 : F))`), while `m177_plmAllHealthyMask` remains
+       `V0 = ComplexExt.ofReal ((ρ * Vpk) / (1 + 1 : F))`), while `smc_plmAllHealthyMask` remains
        cloaked at `V0 = ComplexExt.zero` (`0 V`, `0 A` on all 4 healthy ports).
     4. **Concrete `5.0×`-Rail (`50 V` from `10 V` Supply Rail!) Benchtop COTS Witness (`Vpk = 10, R0 = 100, ρ = 10, Xopt = 1000, Rlaz = 10000`)**:
        - Healthy 0-short apex voltage is `ComplexExt.zero` (`0 V` cloak),
-       - 3-short (`m177_plmThreeShortMask`) apex voltage is `ComplexExt.ofReal 50` (`50 V = 5 × 10 V` rail,
+       - 3-short (`smc_plmThreeShortMask`) apex voltage is `ComplexExt.ofReal 50` (`50 V = 5 × 10 V` rail,
          strictly exceeding `(10 : F) < 50`, off-peak `Xlaz = 300` amplitude `3000 / 109 < 50`, and
          off-peak `Xlaz = 3000` amplitude `30 < 50`),
        - Maximum extracted apex load power `sq (50 : F) / 10000 = (1 : F) / 4 = sq (10 : F) / (4 * 100)`. -/
-theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
+theorem smc_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
     {F : Type u} [OrderedField F] :
     (∀ (Vpk R0 ρ : F),
       (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < ρ →
-      m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
+      smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
         (ρ * Vpk) / (1 + 1 : F) ∧
       sq ((ρ * Vpk) / (1 + 1 : F)) / (sq ρ * R0) = sq Vpk / ((4 : F) * R0)) ∧
     (∀ (Vpk R0 ρ Xlaz : F),
       (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < ρ → (0 : F) < Xlaz →
       ((ρ * Vpk) / (1 + 1 : F)) -
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz =
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz =
         ((ρ * Vpk) * sq (Xlaz - ρ * R0)) / ((1 + 1 : F) * (sq Xlaz + sq (ρ * R0))) ∧
-      m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) ∧
-      (m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
+      smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) ∧
+      (smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
         Xlaz ≠ ρ * R0) ∧
-      (m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = (ρ * Vpk) / (1 + 1 : F) ↔
+      (smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = (ρ * Vpk) / (1 + 1 : F) ↔
         Xlaz = ρ * R0)) ∧
     (∀ (Vpk R0 ρ : F),
       (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < ρ →
       (((1 + 1 : F) < ρ ↔ (4 : F) * R0 < sq ρ * R0) ∧
        ((1 + 1 : F) < ρ →
          (∃ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-           m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-             m177_plmAllHealthyMask Vp Ip I0p V0) ∧
+           smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+             smc_plmAllHealthyMask Vp Ip I0p V0) ∧
          (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-           m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-             m177_plmAllHealthyMask Vp Ip I0p V0 →
+           smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+             smc_plmAllHealthyMask Vp Ip I0p V0 →
            V0 = ComplexExt.zero ∧ (∀ p : Fin 4, Ip p = ComplexExt.zero)) ∧
          (∃ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-           m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-             m177_plmThreeShortMask Vp Ip I0p V0) ∧
+           smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+             smc_plmThreeShortMask Vp Ip I0p V0) ∧
          (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-           m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-             m177_plmThreeShortMask Vp Ip I0p V0 →
+           smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+             smc_plmThreeShortMask Vp Ip I0p V0 →
            V0 = ComplexExt.ofReal ((ρ * Vpk) / (1 + 1 : F)) ∧ Vpk < V0.re)))) ∧
     ((∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 1000 10000
-          m177_plmAllHealthyMask Vp Ip I0p V0 →
+        smc_isPlmStarApexKclSolution (10 : F) 100 1000 10000
+          smc_plmAllHealthyMask Vp Ip I0p V0 →
         V0 = ComplexExt.zero ∧ (∀ p : Fin 4, Ip p = ComplexExt.zero)) ∧
      (∃ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 1000 10000
-          m177_plmThreeShortMask Vp Ip I0p V0) ∧
+        smc_isPlmStarApexKclSolution (10 : F) 100 1000 10000
+          smc_plmThreeShortMask Vp Ip I0p V0) ∧
      (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 1000 10000
-          m177_plmThreeShortMask Vp Ip I0p V0 →
+        smc_isPlmStarApexKclSolution (10 : F) 100 1000 10000
+          smc_plmThreeShortMask Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal (50 : F) ∧ V0.re = (5 : F) * 10 ∧ (10 : F) < V0.re) ∧
-     m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 1000 = 50 ∧
-     m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 ∧
+     smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 1000 = 50 ∧
+     smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 ∧
      (3000 : F) / 109 < 50 ∧
-     m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 ∧
+     smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 ∧
      (30 : F) < 50 ∧ (10 : F) < 50 ∧
      sq (50 : F) / 10000 = (1 : F) / 4 ∧
      sq (10 : F) / ((4 : F) * 100) = (1 : F) / 4) := by
@@ -10180,7 +10180,7 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
   have h_part1 :
       ∀ (Vpk R0 ρ : F),
         (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < ρ →
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
           (ρ * Vpk) / (1 + 1 : F) ∧
         sq ((ρ * Vpk) / (1 + 1 : F)) / (sq ρ * R0) = sq Vpk / ((4 : F) * R0) := by
     intro Vpk R0 ρ _ hR0 hρ
@@ -10192,10 +10192,10 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
       rw [h_d]
       exact NonOrderedField.mul_ne_zero h2_ne (ne_of_gt hsqXopt_pos)
     have h_peak :
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
           (ρ * Vpk) / (1 + 1 : F) := by
-      unfold m177_lazarusSingleSurvivorAmp
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h_d_ne h2_ne
+      unfold smc_lazarusSingleSurvivorAmp
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h_d_ne h2_ne
       rw [p177f3_lazarus_num_factor Vpk R0 ρ (ρ * R0), h_d]
       show ((ρ * Vpk) * sq (ρ * R0)) * (1 + 1 : F) =
            (ρ * Vpk) * ((1 + 1 : F) * sq (ρ * R0))
@@ -10206,12 +10206,12 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
       ∀ (Vpk R0 ρ Xlaz : F),
         (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < ρ → (0 : F) < Xlaz →
         ((ρ * Vpk) / (1 + 1 : F)) -
-          m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz =
+          smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz =
           ((ρ * Vpk) * sq (Xlaz - ρ * R0)) / ((1 + 1 : F) * (sq Xlaz + sq (ρ * R0))) ∧
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) ∧
-        (m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) ∧
+        (smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
           Xlaz ≠ ρ * R0) ∧
-        (m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = (ρ * Vpk) / (1 + 1 : F) ↔
+        (smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = (ρ * Vpk) / (1 + 1 : F) ↔
           Xlaz = ρ * R0) := by
     intro Vpk R0 ρ Xlaz hVpk hR0 hρ hXlaz
     have h_sum_sq_pos : (0 : F) < sq Xlaz + sq (ρ * R0) :=
@@ -10224,9 +10224,9 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
     have h_ρV_ne : ρ * Vpk ≠ 0 := ne_of_gt h_ρV_pos
     have h_gap :
         ((ρ * Vpk) / (1 + 1 : F)) -
-          m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz =
+          smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz =
           ((ρ * Vpk) * sq (Xlaz - ρ * R0)) / ((1 + 1 : F) * (sq Xlaz + sq (ρ * R0))) := by
-      unfold m177_lazarusSingleSurvivorAmp
+      unfold smc_lazarusSingleSurvivorAmp
       rw [p177f3_lazarus_denom_opt R0 ρ,
           p177f3_lazarus_num_factor Vpk R0 ρ Xlaz,
           p177f3_nof_div_sub_div_rev_denom (K := F)
@@ -10251,14 +10251,14 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
             rw [p177f3_sq_sub_identity Xlaz (ρ * R0)]
       rw [h_num, mul_comm (sq Xlaz + sq (ρ * R0)) (1 + 1 : F)]
     have h_le :
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) := by
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) := by
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [h_gap]
       exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg
         (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt h_ρV_pos) (sq_nonneg (Xlaz - ρ * R0)))
         h_den_pos
     have h_eq_iff :
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = (ρ * Vpk) / (1 + 1 : F) ↔
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz = (ρ * Vpk) / (1 + 1 : F) ↔
           Xlaz = ρ * R0 := by
       constructor
       · intro heq
@@ -10266,7 +10266,7 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
             ((ρ * Vpk) * sq (Xlaz - ρ * R0)) / ((1 + 1 : F) * (sq Xlaz + sq (ρ * R0))) = 0 := by
           rw [← h_gap, heq, sub_self]
         have h_prod0 : (ρ * Vpk) * sq (Xlaz - ρ * R0) = 0 :=
-          (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff h_den_ne).mp h_sub0
+          (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff h_den_ne).mp h_sub0
         have h_sq0 : sq (Xlaz - ρ * R0) = 0 := by
           apply NonOrderedField.eq_of_mul_left_cancel (K := F) h_ρV_ne
           rw [h_prod0, mul_zero]
@@ -10276,7 +10276,7 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
         rw [hXeq]
         exact (h_part1 Vpk R0 ρ hVpk hR0 hρ).1
     have h_lt_iff :
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
           Xlaz ≠ ρ * R0 := by
       constructor
       · intro hlt hXeq
@@ -10294,18 +10294,18 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
         (((1 + 1 : F) < ρ ↔ (4 : F) * R0 < sq ρ * R0) ∧
          ((1 + 1 : F) < ρ →
            (∃ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-             m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-               m177_plmAllHealthyMask Vp Ip I0p V0) ∧
+             smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+               smc_plmAllHealthyMask Vp Ip I0p V0) ∧
            (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-             m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-               m177_plmAllHealthyMask Vp Ip I0p V0 →
+             smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+               smc_plmAllHealthyMask Vp Ip I0p V0 →
              V0 = ComplexExt.zero ∧ (∀ p : Fin 4, Ip p = ComplexExt.zero)) ∧
            (∃ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-             m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-               m177_plmThreeShortMask Vp Ip I0p V0) ∧
+             smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+               smc_plmThreeShortMask Vp Ip I0p V0) ∧
            (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-             m177_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
-               m177_plmThreeShortMask Vp Ip I0p V0 →
+             smc_isPlmStarApexKclSolution Vpk R0 (ρ * R0) (sq ρ * R0)
+               smc_plmThreeShortMask Vp Ip I0p V0 →
              V0 = ComplexExt.ofReal ((ρ * Vpk) / (1 + 1 : F)) ∧ Vpk < V0.re))) := by
     intro Vpk R0 ρ hVpk hR0 hρ
     have h_sq2 : sq (1 + 1 : F) = (4 : F) := by
@@ -10317,12 +10317,12 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
         have hsq : sq (1 + 1 : F) < sq ρ :=
           (p177f3_lt_iff_sq_lt_sq_of_pos h2_pos hρ).mp hlt
         rw [h_sq2] at hsq
-        exact _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right hR0 hsq
+        exact _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right hR0 hsq
       · intro hmul
         have hsq : sq (1 + 1 : F) < sq ρ := by
           rw [h_sq2]
           have hinvR0 : (0 : F) < inv R0 := _root_.AxiomaticCircuits.inv_pos hR0
-          have hm := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right hinvR0 hmul
+          have hm := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right hinvR0 hmul
           rw [mul_assoc (4 : F) R0 (inv R0),
               mul_assoc (sq ρ) R0 (inv R0),
               mul_inv_cancel (ne_of_gt hR0),
@@ -10336,10 +10336,10 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
       OrderedField.mul_pos (sq_pos_of_ne_zero (ne_of_gt hρ)) hR0
     have hR0_nn : (0 : F) ≤ R0 := le_of_lt hR0
     have h_one_nn : (0 : F) ≤ 1 := le_of_lt OrderedField.zero_lt_one
-    have h_all_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmAllHealthyMask p := fun _ => h_one_nn
-    have h_three_nn : ∀ p : Fin 4, (0 : F) ≤ m177_plmThreeShortMask p := by
+    have h_all_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmAllHealthyMask p := fun _ => h_one_nn
+    have h_three_nn : ∀ p : Fin 4, (0 : F) ≤ smc_plmThreeShortMask p := by
       intro p
-      unfold m177_plmThreeShortMask
+      unfold smc_plmThreeShortMask
       cases (inferInstance : Decidable (p.val = 3)) with
       | isTrue h3 =>
         rw [if_pos h3]
@@ -10347,14 +10347,14 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
       | isFalse h3 =>
         rw [if_neg h3]
         exact le_refl 0
-    have h_plm := m177_pentagrammic_lazarus_overrail_synthesis (F := F)
+    have h_plm := smc_pentagrammic_lazarus_overrail_synthesis (F := F)
     have h_ex_all :=
-      (h_plm.1 Vpk R0 (ρ * R0) (sq ρ * R0) m177_plmAllHealthyMask
+      (h_plm.1 Vpk R0 (ρ * R0) (sq ρ * R0) smc_plmAllHealthyMask
         hXopt_pos hR0_nn hRlaz_pos h_all_nn).2.1
     have h_cloak :=
       (h_plm.2.1 Vpk R0 (ρ * R0) (sq ρ * R0)).2 hXopt_pos hR0_nn hRlaz_pos
     have h_ex_three :=
-      (h_plm.1 Vpk R0 (ρ * R0) (sq ρ * R0) m177_plmThreeShortMask
+      (h_plm.1 Vpk R0 (ρ * R0) (sq ρ * R0) smc_plmThreeShortMask
         hXopt_pos hR0_nn hRlaz_pos h_three_nn).2.1
     have h_three_law :=
       (h_plm.2.2.2.1 Vpk R0 (ρ * R0) (sq ρ * R0) hXopt_pos hR0_nn hRlaz_pos).2.1
@@ -10372,7 +10372,7 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
     show Vpk < (ρ * Vpk) / (1 + 1 : F)
     apply p177e_lt_div_of_mul_lt h2_pos
     rw [mul_comm Vpk (1 + 1 : F)]
-    exact _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right hVpk hρ_gt_2
+    exact _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right hVpk hρ_gt_2
   refine ⟨h_part1, h_part2, h_part3, ?_⟩
   have hc := p177f3_cots_50v_helpers (F := F)
   have h10_pos : (0 : F) < 10 := hc.1
@@ -10384,16 +10384,16 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
   have h_300_ne : (300 : F) ≠ 1000 := hc.2.2.2.2.2.2.2.2.2.1
   have h_30_lt_50 : (30 : F) < 50 := hc.2.2.2.2.2.2.2.2.2.2.2.1
   have h_10_lt_50 : (10 : F) < 50 := hc.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have h_amp_300 : m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 :=
+  have h_amp_300 : smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 300 = (3000 : F) / 109 :=
     hc.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have h_amp_3000 : m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 :=
+  have h_amp_3000 : smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 3000 = 30 :=
     hc.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have h_pow_10 : sq (10 : F) / ((4 : F) * 100) = (1 : F) / 4 :=
     hc.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have h_sq10_mul_100 : sq (10 : F) * 100 = 10000 := rfl
   have h_10_mul_100 : (10 : F) * 100 = 1000 := rfl
   have h_p3_cots := (h_part3 (10 : F) 100 10 h10_pos h100_pos h10_pos).2 h_2_lt_10
-  have h_amp_1000 : m177_lazarusSingleSurvivorAmp (10 : F) 100 10000 1000 = 50 := by
+  have h_amp_1000 : smc_lazarusSingleSurvivorAmp (10 : F) 100 10000 1000 = 50 := by
     have h1 := (h_part1 (10 : F) 100 10 h10_pos h100_pos h10_pos).1
     rw [h_sq10_mul_100, h_10_mul_100, h_100_div_2] at h1
     exact h1
@@ -10418,7 +10418,7 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
 
 /-! #### 3. Capstone Theorem 177.50: 50-Theorem Master Categorical & Emergent Pattern Synthesis -/
 
-/-- **Theorem 177.50 (`m177_fifty_theorem_categorical_emergent_patterns_master_synthesis`)**:
+/-- **Theorem 177.50 (`smc_fifty_theorem_categorical_emergent_patterns_master_synthesis`)**:
     **50-Theorem Master Categorical & Emergent Pattern Synthesis over `[OrderedField F]`**:
     Unifies all seven foundational and emergent pillars of Module 177 with ZERO axioms:
     1. **Galois Automorphism Dichotomy (`Aut_F(ComplexExt F) = {id, conj}`)**:
@@ -10429,7 +10429,7 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
        `div_{G₂}(f₁_* i₁) = f₀_*(div_{G₁} i₁)` for every graph morphism `f : G₁ → G₂` and
        `∑_{v < V} div_G i v = 0` for every directed circuit graph `G`,
     4. **Emergent Open-Port Thermodynamic Reversibility Dichotomy**:
-       `(Passive(R) ∧ Passive(R†)) ↔ Lossless(R)` over `m177_OpenPortRel F m n`,
+       `(Passive(R) ∧ Passive(R†)) ↔ Lossless(R)` over `smc_OpenPortRel F m n`,
     5. **Cascaded Gyrator–Transformer Duality & Self-Inverse `EIso`**:
        `Gyr(X1) ∘ Gyr(X2) ≈ IdealTransformer(X2 / X1)` and `Gyr(X)` is its own categorical `EIso` inverse,
     6. **Non-Commutative Series-Parallel Wheatstone Determinant Gap `(a*d - b*c)²`**:
@@ -10437,9 +10437,9 @@ theorem m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum
     7. **Unbounded Optimal `(ρ/2)·Vpk` (`50 V` from `10 V` Rail at `ρ = 10`, `0 V` Healthy Cloak) Pentagrammic Lazarus Matrix Over-Rail Synthesis**:
        Global maximum across all `Xlaz > 0` at `Xopt = ρ·R0`, `ρ`-invariant Thevenin matched power `Vpk²/(4·R0)`,
        and concrete `50 V = 5 × 10 V` (`1/4 W` peak power) benchtop COTS witness. -/
-theorem m177_fifty_theorem_categorical_emergent_patterns_master_synthesis
+theorem smc_fifty_theorem_categorical_emergent_patterns_master_synthesis
     {F : Type u} [OrderedField F] :
-    (∀ (ψ : m177_FieldHom (ComplexExt F) (ComplexExt F)),
+    (∀ (ψ : smc_FieldHom (ComplexExt F) (ComplexExt F)),
       (∀ x : F, ψ.toFun (ComplexExt.ofReal x) = ComplexExt.ofReal x) →
       (ψ.toFun ComplexExt.I = ComplexExt.I ∨ ψ.toFun ComplexExt.I = -ComplexExt.I) ∧
       ((∀ z : ComplexExt F, ψ.toFun z = z) ∨
@@ -10449,57 +10449,57 @@ theorem m177_fifty_theorem_categorical_emergent_patterns_master_synthesis
       ComplexExt.normSq
         ((ComplexExt.one - ComplexExt.ofReal x * ComplexExt.I) /
          (ComplexExt.one + ComplexExt.ofReal x * ComplexExt.I)) = 1) ∧
-    ((∀ {G1 G2 : m177_CircuitGraphObj} (f : m177_CircuitGraphHom G1 G2)
+    ((∀ {G1 G2 : smc_CircuitGraphObj} (f : smc_CircuitGraphHom G1 G2)
         (i1 : Fin G1.E → F) (v2 : Fin G2.V),
-       m175_nof_divergence G2.graph (m177_pushforwardCurrent f i1) v2 =
-         m177_pushforwardNode f (m175_nof_divergence G1.graph i1) v2) ∧
+       nofFld_nof_divergence G2.graph (smc_pushforwardCurrent f i1) v2 =
+         smc_pushforwardNode f (nofFld_nof_divergence G1.graph i1) v2) ∧
      (∀ {V E : Nat} (G : CircuitGraph V E) (i : Fin E → F),
-       finSum V (m175_nof_divergence G i) = 0)) ∧
-    (∀ {m n : Nat} (R : m177_OpenPortRel F m n),
-      (m177_isPassiveOpenPort R ∧ m177_isPassiveOpenPort (m177_converseOpenPort R)) ↔
-        m177_isLosslessOpenPort R) ∧
+       finSum V (nofFld_nof_divergence G i) = 0)) ∧
+    (∀ {m n : Nat} (R : smc_OpenPortRel F m n),
+      (smc_isPassiveOpenPort R ∧ smc_isPassiveOpenPort (smc_converseOpenPort R)) ↔
+        smc_isLosslessOpenPort R) ∧
     (∀ (N : Nat) (X1 X2 : Fin N → F),
       (∀ p : Fin N, X1 p ≠ 0) → (∀ p : Fin N, X2 p ≠ 0) →
-      (m177_OpenPortECat F).equiv
-        ((m177_OpenPortECat F).comp (m177_nPortGyratorBank N X1) (m177_nPortGyratorBank N X2))
-        (m177_nPortIdealTransformer N (fun p => X2 p / X1 p)) ∧
-      (∃ e : m177_EIso (m177_ExtOpenPortECat F) N N,
-        e.hom = m177_extNPortGyratorBank N X1 ∧ e.hom = e.inv)) ∧
+      (smc_OpenPortECat F).equiv
+        ((smc_OpenPortECat F).comp (smc_nPortGyratorBank N X1) (smc_nPortGyratorBank N X2))
+        (smc_nPortIdealTransformer N (fun p => X2 p / X1 p)) ∧
+      (∃ e : smc_EIso (smc_ExtOpenPortECat F) N N,
+        e.hom = smc_extNPortGyratorBank N X1 ∧ e.hom = e.inv)) ∧
     (∀ (a b c d : F),
       (0 : F) < a + b → (0 : F) < c + d →
-      m177_seriesOfParallelCond a b c d - m177_parallelOfSeriesCond a b c d =
+      smc_seriesOfParallelCond a b c d - smc_parallelOfSeriesCond a b c d =
         NonOrderedField.sq (a * d - b * c) / (((a + b) * (c + d)) * ((a + b) + (c + d))) ∧
-      m177_parallelOfSeriesCond a b c d ≤ m177_seriesOfParallelCond a b c d ∧
-      (m177_parallelOfSeriesCond a b c d = m177_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
-      (m177_parallelOfSeriesCond a b c d < m177_seriesOfParallelCond a b c d ↔ a * d ≠ b * c)) ∧
+      smc_parallelOfSeriesCond a b c d ≤ smc_seriesOfParallelCond a b c d ∧
+      (smc_parallelOfSeriesCond a b c d = smc_seriesOfParallelCond a b c d ↔ a * d = b * c) ∧
+      (smc_parallelOfSeriesCond a b c d < smc_seriesOfParallelCond a b c d ↔ a * d ≠ b * c)) ∧
     ((∀ (Vpk R0 ρ Xlaz : F),
         (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < ρ → (0 : F) < Xlaz →
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) (ρ * R0) =
           (ρ * Vpk) / (1 + 1 : F) ∧
-        m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) ∧
-        (m177_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
+        smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz ≤ (ρ * Vpk) / (1 + 1 : F) ∧
+        (smc_lazarusSingleSurvivorAmp Vpk R0 (sq ρ * R0) Xlaz < (ρ * Vpk) / (1 + 1 : F) ↔
           Xlaz ≠ ρ * R0)) ∧
      (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 1000 10000
-          m177_plmAllHealthyMask Vp Ip I0p V0 →
+        smc_isPlmStarApexKclSolution (10 : F) 100 1000 10000
+          smc_plmAllHealthyMask Vp Ip I0p V0 →
         V0 = ComplexExt.zero ∧ (∀ p : Fin 4, Ip p = ComplexExt.zero)) ∧
      (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 1000 10000
-          m177_plmThreeShortMask Vp Ip I0p V0 →
+        smc_isPlmStarApexKclSolution (10 : F) 100 1000 10000
+          smc_plmThreeShortMask Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal (50 : F) ∧ (10 : F) < V0.re) ∧
      sq (50 : F) / 10000 = (1 : F) / 4) := by
-  have h48 := m177_series_parallel_conductance_commutator_and_wheatstone_determinant_iff
-  have h49 := m177_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum (F := F)
+  have h48 := smc_series_parallel_conductance_commutator_and_wheatstone_determinant_iff
+  have h49 := smc_lazarus_unbounded_overrail_scaling_and_optimal_reactance_maximum (F := F)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro ψ h_fix
-    exact m177_complexExt_galois_automorphism_rigidity_dichotomy ψ h_fix
-  · exact (m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)).2.2.2.2
-  · have h_div := m177_divergence_pushforward_naturality_and_global_charge_conservation (K := F)
+    exact smc_complexExt_galois_automorphism_rigidity_dichotomy ψ h_fix
+  · exact (smc_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)).2.2.2.2
+  · have h_div := smc_divergence_pushforward_naturality_and_global_charge_conservation (K := F)
     exact ⟨h_div.1, h_div.2.2⟩
   · intro m n R
-    exact m177_openPort_converse_dagger_and_thermodynamic_reversibility_iff.2.2.2.2 R
+    exact smc_openPort_converse_dagger_and_thermodynamic_reversibility_iff.2.2.2.2 R
   · intro N X1 X2 hX1 hX2
-    have h_gyr := m177_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse (K := F) N
+    have h_gyr := smc_cascade_two_gyrator_banks_equiv_ideal_transformer_and_self_inverse (K := F) N
     have ⟨e, he_hom, _, he_self⟩ := h_gyr.2 X1 hX1
     exact ⟨(h_gyr.1 X1 X2 hX1 hX2).1, ⟨e, he_hom, he_self⟩⟩
   · intro a b c d hs1 hs2
@@ -10581,8 +10581,8 @@ theorem shared_594_p177g1_nof_div_sub_div {K : Type u} [NonOrderedField K]
 
 private theorem p177g1_nof_dot_neg_right {K : Type u} [NonOrderedField K] {n : Nat}
     (v i : Fin n → K) :
-    m175_nof_dot v (fun p => -(i p)) = -(m175_nof_dot v i) := by
-  unfold m175_nof_dot
+    nofFld_nof_dot v (fun p => -(i p)) = -(nofFld_nof_dot v i) := by
+  unfold nofFld_nof_dot
   calc finSum n (fun p => v p * (-(i p)))
     _ = finSum n (fun p => -(v p * i p)) :=
       _root_.AxiomaticCircuits.finSum_congr (fun p => NonOrderedField.mul_neg (v p) (i p))
@@ -10592,15 +10592,15 @@ private theorem p177g1_nof_dot_neg_right {K : Type u} [NonOrderedField K] {n : N
 private theorem p177g1_nof_dot_congr {K : Type u} [NonOrderedField K] {n : Nat}
     {v1 v2 i1 i2 : Fin n → K}
     (hv : ∀ p : Fin n, v1 p = v2 p) (hi : ∀ p : Fin n, i1 p = i2 p) :
-    m175_nof_dot v1 i1 = m175_nof_dot v2 i2 :=
+    nofFld_nof_dot v1 i1 = nofFld_nof_dot v2 i2 :=
   _root_.AxiomaticCircuits.finSum_congr (fun p => by rw [hv p, hi p])
 
 
 /-! #### 1. Setoid-Enriched Yoneda Embedding & Representable Isomorphism Rigidity (`Theorem 177.51`) -/
 
 /-- Setoid-respecting natural transformation `η : Hom_C(A, -) ⟹ Hom_C(B, -)` between covariant
-    hom-functors on an `m177_ECategory` (`C.comp : Hom A X → Hom X Y → Hom A Y`). -/
-structure m177_YonedaHomTrans {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A B : Obj) where
+    hom-functors on an `smc_ECategory` (`C.comp : Hom A X → Hom X Y → Hom A Y`). -/
+structure smc_YonedaHomTrans {Obj : Type u} (C : smc_ECategory.{u, v} Obj) (A B : Obj) where
   app : (X : Obj) → C.Hom A X → C.Hom B X
   respect : {X : Obj} → ∀ {f f' : C.Hom A X}, C.equiv f f' → C.equiv (app X f) (app X f')
   natural : {X Y : Obj} → ∀ (f : C.Hom A X) (g : C.Hom X Y),
@@ -10608,56 +10608,56 @@ structure m177_YonedaHomTrans {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A 
 
 /-- Forward contravariant Yoneda action sending `u : C.Hom B A` to pre-composition
     `f ↦ C.comp u f : C.Hom A X → C.Hom B X`. -/
-def m177_yonedaFwd {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A B : Obj)
-    (u : C.Hom B A) : m177_YonedaHomTrans C A B where
+def smc_yonedaFwd {Obj : Type u} (C : smc_ECategory.{u, v} Obj) (A B : Obj)
+    (u : C.Hom B A) : smc_YonedaHomTrans C A B where
   app := fun _ f => C.comp u f
   respect := fun h => C.comp_congr (C.equiv_refl u) h
   natural := fun f g => C.equiv_symm (C.assoc u f g)
 
 /-- Inverse Yoneda evaluation evaluating `η : Hom_C(A, -) ⟹ Hom_C(B, -)` at `C.id A : C.Hom A A`. -/
-def m177_yonedaInv {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A B : Obj)
-    (η : m177_YonedaHomTrans C A B) : C.Hom B A :=
+def smc_yonedaInv {Obj : Type u} (C : smc_ECategory.{u, v} Obj) (A B : Obj)
+    (η : smc_YonedaHomTrans C A B) : C.Hom B A :=
   η.app A (C.id A)
 
 /-- Identity natural transformation on `Hom_C(A, -)`. -/
-def m177_yonedaId {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A : Obj) :
-    m177_YonedaHomTrans C A A where
+def smc_yonedaId {Obj : Type u} (C : smc_ECategory.{u, v} Obj) (A : Obj) :
+    smc_YonedaHomTrans C A A where
   app := fun _ f => f
   respect := fun h => h
   natural := fun f g => C.equiv_refl (C.comp f g)
 
 /-- Composition `(η₂ ∘ η₁) : Hom_C(A, -) ⟹ Hom_C(D, -)` of `η₁ : Hom_C(A, -) ⟹ Hom_C(B, -)`
     followed by `η₂ : Hom_C(B, -) ⟹ Hom_C(D, -)`. -/
-def m177_yonedaComp {Obj : Type u} (C : m177_ECategory.{u, v} Obj) {A B D : Obj}
-    (η2 : m177_YonedaHomTrans C B D) (η1 : m177_YonedaHomTrans C A B) :
-    m177_YonedaHomTrans C A D where
+def smc_yonedaComp {Obj : Type u} (C : smc_ECategory.{u, v} Obj) {A B D : Obj}
+    (η2 : smc_YonedaHomTrans C B D) (η1 : smc_YonedaHomTrans C A B) :
+    smc_YonedaHomTrans C A D where
   app := fun X f => η2.app X (η1.app X f)
   respect := fun h => η2.respect (η1.respect h)
   natural := fun f g =>
     C.equiv_trans (η2.respect (η1.natural f g)) (η2.natural (η1.app _ f) g)
 
-private theorem p177g1_yoneda_fwd_inv {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
-    {A B : Obj} (η : m177_YonedaHomTrans C A B) (X : Obj) (f : C.Hom A X) :
-    C.equiv ((m177_yonedaFwd C A B (m177_yonedaInv C A B η)).app X f) (η.app X f) :=
+private theorem p177g1_yoneda_fwd_inv {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
+    {A B : Obj} (η : smc_YonedaHomTrans C A B) (X : Obj) (f : C.Hom A X) :
+    C.equiv ((smc_yonedaFwd C A B (smc_yonedaInv C A B η)).app X f) (η.app X f) :=
   C.equiv_trans
     (C.equiv_symm (η.natural (C.id A) f))
     (η.respect (C.id_comp f))
 
-private theorem p177g1_yoneda_inv_comp {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
-    {A B D : Obj} (η1 : m177_YonedaHomTrans C A B) (η2 : m177_YonedaHomTrans C B D) :
-    C.equiv (m177_yonedaInv C A D (m177_yonedaComp C η2 η1))
-            (C.comp (m177_yonedaInv C B D η2) (m177_yonedaInv C A B η1)) :=
-  C.equiv_symm (p177g1_yoneda_fwd_inv C η2 A (m177_yonedaInv C A B η1))
+private theorem p177g1_yoneda_inv_comp {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
+    {A B D : Obj} (η1 : smc_YonedaHomTrans C A B) (η2 : smc_YonedaHomTrans C B D) :
+    C.equiv (smc_yonedaInv C A D (smc_yonedaComp C η2 η1))
+            (C.comp (smc_yonedaInv C B D η2) (smc_yonedaInv C A B η1)) :=
+  C.equiv_symm (p177g1_yoneda_fwd_inv C η2 A (smc_yonedaInv C A B η1))
 
-/-- Constructive `m177_EIso C B A` extracted from any mutually inverse pair of representable
+/-- Constructive `smc_EIso C B A` extracted from any mutually inverse pair of representable
     hom-functor transformations `(η : Hom_C(A, -) ⟹ Hom_C(B, -), ξ : Hom_C(B, -) ⟹ Hom_C(A, -))`. -/
-def m177_eisoOfYonedaPair {Obj : Type u} (C : m177_ECategory.{u, v} Obj) {A B : Obj}
-    (η : m177_YonedaHomTrans C A B) (ξ : m177_YonedaHomTrans C B A)
+def smc_eisoOfYonedaPair {Obj : Type u} (C : smc_ECategory.{u, v} Obj) {A B : Obj}
+    (η : smc_YonedaHomTrans C A B) (ξ : smc_YonedaHomTrans C B A)
     (h_left : ∀ (X : Obj) (f : C.Hom A X), C.equiv (ξ.app X (η.app X f)) f)
     (h_right : ∀ (X : Obj) (g : C.Hom B X), C.equiv (η.app X (ξ.app X g)) g) :
-    m177_EIso C B A where
-  hom := m177_yonedaInv C A B η
-  inv := m177_yonedaInv C B A ξ
+    smc_EIso C B A where
+  hom := smc_yonedaInv C A B η
+  inv := smc_yonedaInv C B A ξ
   hom_inv_id :=
     C.equiv_trans
       (C.equiv_symm (p177g1_yoneda_inv_comp C ξ η))
@@ -10667,47 +10667,47 @@ def m177_eisoOfYonedaPair {Obj : Type u} (C : m177_ECategory.{u, v} Obj) {A B : 
       (C.equiv_symm (p177g1_yoneda_inv_comp C η ξ))
       (h_left A (C.id A))
 
-/-- **Theorem 177.51 (`m177_eyoneda_covariant_contravariant_fully_faithful_lemma`)**:
+/-- **Theorem 177.51 (`smc_eyoneda_covariant_contravariant_fully_faithful_lemma`)**:
     **Setoid-Enriched Yoneda Fully Faithful Embedding & Representable Isomorphism Rigidity**:
-    For every Setoid-enriched category `C : m177_ECategory Obj`:
+    For every Setoid-enriched category `C : smc_ECategory Obj`:
     1. **Left Retraction & Faithfulness**: `yonedaInv (yonedaFwd u) ≈ u` for all `u : C.Hom B A`,
        and `(∀ X f, (yonedaFwd u₁)_X f ≈ (yonedaFwd u₂)_X f) ↔ u₁ ≈ u₂`;
     2. **Right Retraction & Fullness**: `(yonedaFwd (yonedaInv η))_X f ≈ η_X f` for all `η`, `X`, `f`;
     3. **Contravariant Composition Reversal**: `yonedaInv (η₂ ∘ η₁) ≈ C.comp (yonedaInv η₂) (yonedaInv η₁)`
        (reversing `A → B → D` on `Hom_C(-, X)` to `D → B → A` in `C`) and
        `(yonedaFwd (C.comp v u))_X f ≈ ((yonedaFwd v) ∘ (yonedaFwd u))_X f`;
-    4. **Representable Isomorphism Rigidity**: every `e : m177_EIso C B A` induces a mutually
+    4. **Representable Isomorphism Rigidity**: every `e : smc_EIso C B A` induces a mutually
        inverse `(YonedaHomTrans C A B, YonedaHomTrans C B A)` pair, and conversely every mutually
-       inverse `(η, ξ)` pair constructs an explicit `m177_EIso C B A` (`m177_eisoOfYonedaPair`). -/
-theorem m177_eyoneda_covariant_contravariant_fully_faithful_lemma
-    {Obj : Type u} (C : m177_ECategory.{u, v} Obj) :
+       inverse `(η, ξ)` pair constructs an explicit `smc_EIso C B A` (`smc_eisoOfYonedaPair`). -/
+theorem smc_eyoneda_covariant_contravariant_fully_faithful_lemma
+    {Obj : Type u} (C : smc_ECategory.{u, v} Obj) :
     (∀ {A B : Obj} (u : C.Hom B A),
-      C.equiv (m177_yonedaInv C A B (m177_yonedaFwd C A B u)) u) ∧
+      C.equiv (smc_yonedaInv C A B (smc_yonedaFwd C A B u)) u) ∧
     (∀ {A B : Obj} (u1 u2 : C.Hom B A),
       (∀ (X : Obj) (f : C.Hom A X),
-        C.equiv ((m177_yonedaFwd C A B u1).app X f) ((m177_yonedaFwd C A B u2).app X f)) ↔
+        C.equiv ((smc_yonedaFwd C A B u1).app X f) ((smc_yonedaFwd C A B u2).app X f)) ↔
       C.equiv u1 u2) ∧
-    (∀ {A B : Obj} (η : m177_YonedaHomTrans C A B) (X : Obj) (f : C.Hom A X),
-      C.equiv ((m177_yonedaFwd C A B (m177_yonedaInv C A B η)).app X f) (η.app X f)) ∧
-    ((∀ {A B D : Obj} (η1 : m177_YonedaHomTrans C A B) (η2 : m177_YonedaHomTrans C B D),
-        C.equiv (m177_yonedaInv C A D (m177_yonedaComp C η2 η1))
-                (C.comp (m177_yonedaInv C B D η2) (m177_yonedaInv C A B η1))) ∧
+    (∀ {A B : Obj} (η : smc_YonedaHomTrans C A B) (X : Obj) (f : C.Hom A X),
+      C.equiv ((smc_yonedaFwd C A B (smc_yonedaInv C A B η)).app X f) (η.app X f)) ∧
+    ((∀ {A B D : Obj} (η1 : smc_YonedaHomTrans C A B) (η2 : smc_YonedaHomTrans C B D),
+        C.equiv (smc_yonedaInv C A D (smc_yonedaComp C η2 η1))
+                (C.comp (smc_yonedaInv C B D η2) (smc_yonedaInv C A B η1))) ∧
      (∀ {A B D : Obj} (v : C.Hom D B) (u : C.Hom B A) (X : Obj) (f : C.Hom A X),
-        C.equiv ((m177_yonedaFwd C A D (C.comp v u)).app X f)
-                ((m177_yonedaComp C (m177_yonedaFwd C B D v) (m177_yonedaFwd C A B u)).app X f))) ∧
-    ((∀ {A B : Obj} (e : m177_EIso C B A),
+        C.equiv ((smc_yonedaFwd C A D (C.comp v u)).app X f)
+                ((smc_yonedaComp C (smc_yonedaFwd C B D v) (smc_yonedaFwd C A B u)).app X f))) ∧
+    ((∀ {A B : Obj} (e : smc_EIso C B A),
         (∀ (X : Obj) (f : C.Hom A X),
-          C.equiv ((m177_yonedaFwd C B A e.inv).app X ((m177_yonedaFwd C A B e.hom).app X f)) f) ∧
+          C.equiv ((smc_yonedaFwd C B A e.inv).app X ((smc_yonedaFwd C A B e.hom).app X f)) f) ∧
         (∀ (X : Obj) (g : C.Hom B X),
-          C.equiv ((m177_yonedaFwd C A B e.hom).app X ((m177_yonedaFwd C B A e.inv).app X g)) g)) ∧
-     (∀ {A B : Obj} (η : m177_YonedaHomTrans C A B) (ξ : m177_YonedaHomTrans C B A)
+          C.equiv ((smc_yonedaFwd C A B e.hom).app X ((smc_yonedaFwd C B A e.inv).app X g)) g)) ∧
+     (∀ {A B : Obj} (η : smc_YonedaHomTrans C A B) (ξ : smc_YonedaHomTrans C B A)
         (h_left : ∀ (X : Obj) (f : C.Hom A X), C.equiv (ξ.app X (η.app X f)) f)
         (h_right : ∀ (X : Obj) (g : C.Hom B X), C.equiv (η.app X (ξ.app X g)) g),
-        C.equiv (C.comp (m177_eisoOfYonedaPair C η ξ h_left h_right).hom
-                        (m177_eisoOfYonedaPair C η ξ h_left h_right).inv)
+        C.equiv (C.comp (smc_eisoOfYonedaPair C η ξ h_left h_right).hom
+                        (smc_eisoOfYonedaPair C η ξ h_left h_right).inv)
                 (C.id B) ∧
-        C.equiv (C.comp (m177_eisoOfYonedaPair C η ξ h_left h_right).inv
-                        (m177_eisoOfYonedaPair C η ξ h_left h_right).hom)
+        C.equiv (C.comp (smc_eisoOfYonedaPair C η ξ h_left h_right).inv
+                        (smc_eisoOfYonedaPair C η ξ h_left h_right).hom)
                 (C.id A))) := by
   refine ⟨?_, ?_, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · intro A _B u
@@ -10740,20 +10740,20 @@ theorem m177_eyoneda_covariant_contravariant_fully_faithful_lemma
         (C.comp_congr e.hom_inv_id (C.equiv_refl g))
         (C.id_comp g)
   · intro _A _B η ξ h_left h_right
-    exact ⟨(m177_eisoOfYonedaPair C η ξ h_left h_right).hom_inv_id,
-           (m177_eisoOfYonedaPair C η ξ h_left h_right).inv_hom_id⟩
+    exact ⟨(smc_eisoOfYonedaPair C η ξ h_left h_right).hom_inv_id,
+           (smc_eisoOfYonedaPair C η ξ h_left h_right).inv_hom_id⟩
 
 /-! #### 2. E-Adjunction Composition, Enriched Monad & Kleisli Category (`Theorem 177.52`) -/
 
 /-- Composition `(F₂ ∘ F₁) ⊣ (G₁ ∘ G₂)` of Setoid-enriched E-Adjunctions
     `adj1 : F₁ ⊣ G₁` (`C ⇄ D`) and `adj2 : F₂ ⊣ G₂` (`D ⇄ E`). -/
-def m177_compEAdjunction {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {E : m177_ECategory.{w1, w2} ObjE}
-    {F1 : m177_EFunctor C D} {G1 : m177_EFunctor D C}
-    {F2 : m177_EFunctor D E} {G2 : m177_EFunctor E D}
-    (adj1 : m177_EAdjunction F1 G1) (adj2 : m177_EAdjunction F2 G2) :
-    m177_EAdjunction (m177_compEFunctor F1 F2) (m177_compEFunctor G2 G1) where
+def smc_compEAdjunction {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {E : smc_ECategory.{w1, w2} ObjE}
+    {F1 : smc_EFunctor C D} {G1 : smc_EFunctor D C}
+    {F2 : smc_EFunctor D E} {G2 : smc_EFunctor E D}
+    (adj1 : smc_EAdjunction F1 G1) (adj2 : smc_EAdjunction F2 G2) :
+    smc_EAdjunction (smc_compEFunctor F1 F2) (smc_compEFunctor G2 G1) where
   unit :=
     { app := fun A => C.comp (adj1.unit.app A) (G1.map (adj2.unit.app (F1.obj A)))
       naturality := fun {A B} f =>
@@ -10798,8 +10798,8 @@ def m177_compEAdjunction {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
                                  (adj2.counit.app Z) h)) }
   left_triangle := fun A =>
     let u2 : D.Hom (F1.obj A) (G2.obj (F2.obj (F1.obj A))) := adj2.unit.app (F1.obj A)
-    have h_mate : D.equiv (m177_adjLeftMate adj1 (m177_adjRightMate adj1 u2)) u2 :=
-      (m177_eadjunction_hom_setoid_bijection_and_naturality adj1).2.1 u2
+    have h_mate : D.equiv (smc_adjLeftMate adj1 (smc_adjRightMate adj1 u2)) u2 :=
+      (smc_eadjunction_hom_setoid_bijection_and_naturality adj1).2.1 u2
     p177a_equiv_trans4 E
       (E.equiv_symm (E.assoc
         (F2.map (F1.map (C.comp (adj1.unit.app A) (G1.map u2))))
@@ -10815,8 +10815,8 @@ def m177_compEAdjunction {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
       (adj2.left_triangle (F1.obj A))
   right_triangle := fun Z =>
     let c1 : D.Hom (F1.obj (G1.obj (G2.obj Z))) (G2.obj Z) := adj1.counit.app (G2.obj Z)
-    have h_mate : D.equiv (m177_adjRightMate adj2 (m177_adjLeftMate adj2 c1)) c1 :=
-      (m177_eadjunction_hom_setoid_bijection_and_naturality adj2).2.2.1 c1
+    have h_mate : D.equiv (smc_adjRightMate adj2 (smc_adjLeftMate adj2 c1)) c1 :=
+      (smc_eadjunction_hom_setoid_bijection_and_naturality adj2).2.2.1 c1
     p177a_equiv_trans4 C
       (C.assoc
         (adj1.unit.app (G1.obj (G2.obj Z)))
@@ -10831,11 +10831,11 @@ def m177_compEAdjunction {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
                     (G1.map_congr h_mate))
       (adj1.right_triangle (G2.obj Z))
 
-/-- Setoid-enriched E-Monad `(T, η, μ)` on `C : m177_ECategory Obj`. -/
-structure m177_EMonad {Obj : Type u} (C : m177_ECategory.{u, v} Obj) where
-  T : m177_EFunctor C C
-  eta : m177_ENatTrans (m177_idEFunctor C) T
-  mu : m177_ENatTrans (m177_compEFunctor T T) T
+/-- Setoid-enriched E-Monad `(T, η, μ)` on `C : smc_ECategory Obj`. -/
+structure smc_EMonad {Obj : Type u} (C : smc_ECategory.{u, v} Obj) where
+  T : smc_EFunctor C C
+  eta : smc_ENatTrans (smc_idEFunctor C) T
+  mu : smc_ENatTrans (smc_compEFunctor T T) T
   assoc : ∀ X : Obj,
     C.equiv (C.comp (T.map (mu.app X)) (mu.app X))
             (C.comp (mu.app (T.obj X)) (mu.app X))
@@ -10845,11 +10845,11 @@ structure m177_EMonad {Obj : Type u} (C : m177_ECategory.{u, v} Obj) where
     C.equiv (C.comp (T.map (eta.app X)) (mu.app X)) (C.id (T.obj X))
 
 /-- Canonical E-Monad `(G ∘ F, η, G ε F)` induced by any E-Adjunction `adj : F ⊣ G`. -/
-def m177_emonadOfAdjunction {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {F : m177_EFunctor C D} {G : m177_EFunctor D C}
-    (adj : m177_EAdjunction F G) : m177_EMonad C where
-  T := m177_compEFunctor F G
+def smc_emonadOfAdjunction {ObjC : Type u1} {ObjD : Type u2}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {F : smc_EFunctor C D} {G : smc_EFunctor D C}
+    (adj : smc_EAdjunction F G) : smc_EMonad C where
+  T := smc_compEFunctor F G
   eta := adj.unit
   mu :=
     { app := fun X => G.map (adj.counit.app (F.obj X))
@@ -10872,8 +10872,8 @@ def m177_emonadOfAdjunction {ObjC : Type u1} {ObjD : Type u2}
       (G.map_congr (adj.left_triangle X))
       (G.map_id (F.obj X))
 
-private theorem p177g1_kleisli_ext_comp {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_EMonad C) {X Y Z : Obj}
+private theorem p177g1_kleisli_ext_comp {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_EMonad C) {X Y Z : Obj}
     (g : C.Hom X (M.T.obj Y)) (h : C.Hom Y (M.T.obj Z)) :
     C.equiv
       (C.comp (C.comp (M.T.map g) (M.mu.app Y)) (C.comp (M.T.map h) (M.mu.app Z)))
@@ -10914,11 +10914,11 @@ private theorem p177g1_kleisli_ext_comp {Obj : Type u} {C : m177_ECategory.{u, v
     h3
     (C.comp_congr h4 (C.equiv_refl (M.mu.app Z)))
 
-/-- Enriched Kleisli category `C_M` of an E-Monad `M : m177_EMonad C`
+/-- Enriched Kleisli category `C_M` of an E-Monad `M : smc_EMonad C`
     (`Hom X Y := C.Hom X (M.T.obj Y)`, `id X := M.eta.app X`,
     `comp f g := C.comp f (C.comp (M.T.map g) (M.mu.app Z))`). -/
-def m177_KleisliECat {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_EMonad C) : m177_ECategory.{u, v} Obj where
+def smc_KleisliECat {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_EMonad C) : smc_ECategory.{u, v} Obj where
   Hom := fun X Y => C.Hom X (M.T.obj Y)
   equiv := fun {_ _} f g => C.equiv f g
   id := fun X => M.eta.app X
@@ -10945,8 +10945,8 @@ def m177_KleisliECat {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
       (C.comp_congr (C.equiv_refl f) (p177g1_kleisli_ext_comp M g h))
 
 /-- Free Kleisli E-Functor `F_M : C ⥤ C_M` (`X ↦ X`, `f ↦ C.comp f (M.eta.app Y)`). -/
-def m177_kleisliFreeEFunctor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_EMonad C) : m177_EFunctor C (m177_KleisliECat M) where
+def smc_kleisliFreeEFunctor {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_EMonad C) : smc_EFunctor C (smc_KleisliECat M) where
   obj := fun X => X
   map := fun {_ Y} f => C.comp f (M.eta.app Y)
   map_congr := fun h => C.comp_congr h (C.equiv_refl _)
@@ -10968,8 +10968,8 @@ def m177_kleisliFreeEFunctor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
 
 /-- Forgetful Kleisli E-Functor `U_M : C_M ⥤ C` (`Y ↦ M.T.obj Y`,
     `f ↦ C.comp (M.T.map f) (M.mu.app Y)`). -/
-def m177_kleisliForgetEFunctor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_EMonad C) : m177_EFunctor (m177_KleisliECat M) C where
+def smc_kleisliForgetEFunctor {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_EMonad C) : smc_EFunctor (smc_KleisliECat M) C where
   obj := fun Y => M.T.obj Y
   map := fun {_ Y} f => C.comp (M.T.map f) (M.mu.app Y)
   map_congr := fun {_ Y} {_ _} h => C.comp_congr (M.T.map_congr h) (C.equiv_refl (M.mu.app Y))
@@ -10977,9 +10977,9 @@ def m177_kleisliForgetEFunctor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
   map_comp := fun f g => C.equiv_symm (p177g1_kleisli_ext_comp M f g)
 
 /-- Canonical Kleisli E-Adjunction `F_M ⊣ U_M` whose induced E-Monad recovers `M`. -/
-def m177_kleisliEAdjunction {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_EMonad C) :
-    m177_EAdjunction (m177_kleisliFreeEFunctor M) (m177_kleisliForgetEFunctor M) where
+def smc_kleisliEAdjunction {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_EMonad C) :
+    smc_EAdjunction (smc_kleisliFreeEFunctor M) (smc_kleisliForgetEFunctor M) where
   unit :=
     { app := fun A => M.eta.app A
       naturality := fun {A B} f =>
@@ -11040,52 +11040,52 @@ def m177_kleisliEAdjunction {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
       (C.comp_congr (C.equiv_refl (M.eta.app (M.T.obj B))) h_id_mu)
       (M.left_unit B)
 
-/-- **Theorem 177.52 (`m177_eadjunction_composition_and_emonad_kleisli_category`)**:
+/-- **Theorem 177.52 (`smc_eadjunction_composition_and_emonad_kleisli_category`)**:
     **E-Adjunction Composition, Mate Factorization, Canonical E-Monad & Kleisli Category**:
     1. **Composite Adjunction Mate Factorization**: across `adj1 : F₁ ⊣ G₁` and `adj2 : F₂ ⊣ G₂`,
-       `m177_adjRightMate (m177_compEAdjunction adj1 adj2) h ≈ m177_adjRightMate adj1 (m177_adjRightMate adj2 h)`
-       and `m177_adjLeftMate (m177_compEAdjunction adj1 adj2) k ≈ m177_adjLeftMate adj2 (m177_adjLeftMate adj1 k)`;
-    2. **Canonical Adjunction-Induced E-Monad Laws**: `m177_emonadOfAdjunction adj1` satisfies
+       `smc_adjRightMate (smc_compEAdjunction adj1 adj2) h ≈ smc_adjRightMate adj1 (smc_adjRightMate adj2 h)`
+       and `smc_adjLeftMate (smc_compEAdjunction adj1 adj2) k ≈ smc_adjLeftMate adj2 (smc_adjLeftMate adj1 k)`;
+    2. **Canonical Adjunction-Induced E-Monad Laws**: `smc_emonadOfAdjunction adj1` satisfies
        enriched monad associativity, left-unit, and right-unit identities;
-    3. **Kleisli E-Category & Free-Forgetful Adjunction Reconstruction**: for any `M : m177_EMonad C`,
-       `m177_kleisliFreeEFunctor M : C ⥤ m177_KleisliECat M` (`X ↦ X`, `f ↦ C.comp f (M.eta.app Y)`)
-       preserves identities and composition, and `m177_kleisliEAdjunction M` (`F_M ⊣ U_M`) reconstructs
+    3. **Kleisli E-Category & Free-Forgetful Adjunction Reconstruction**: for any `M : smc_EMonad C`,
+       `smc_kleisliFreeEFunctor M : C ⥤ smc_KleisliECat M` (`X ↦ X`, `f ↦ C.comp f (M.eta.app Y)`)
+       preserves identities and composition, and `smc_kleisliEAdjunction M` (`F_M ⊣ U_M`) reconstructs
        `M`'s endofunctor, unit `η`, and multiplication `μ` up to `C.equiv`. -/
-theorem m177_eadjunction_composition_and_emonad_kleisli_category
+theorem smc_eadjunction_composition_and_emonad_kleisli_category
     {ObjC : Type u1} {ObjD : Type u2} {ObjE : Type w1}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    {E : m177_ECategory.{w1, w2} ObjE}
-    {F1 : m177_EFunctor C D} {G1 : m177_EFunctor D C}
-    {F2 : m177_EFunctor D E} {G2 : m177_EFunctor E D}
-    (adj1 : m177_EAdjunction F1 G1) (adj2 : m177_EAdjunction F2 G2) :
-    ((∀ {A : ObjC} {Z : ObjE} (h : E.Hom ((m177_compEFunctor F1 F2).obj A) Z),
-        C.equiv (m177_adjRightMate (m177_compEAdjunction adj1 adj2) h)
-                (m177_adjRightMate adj1 (m177_adjRightMate adj2 h))) ∧
-     (∀ {A : ObjC} {Z : ObjE} (k : C.Hom A ((m177_compEFunctor G2 G1).obj Z)),
-        E.equiv (m177_adjLeftMate (m177_compEAdjunction adj1 adj2) k)
-                (m177_adjLeftMate adj2 (m177_adjLeftMate adj1 k)))) ∧
-    (let M1 := m177_emonadOfAdjunction adj1
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    {E : smc_ECategory.{w1, w2} ObjE}
+    {F1 : smc_EFunctor C D} {G1 : smc_EFunctor D C}
+    {F2 : smc_EFunctor D E} {G2 : smc_EFunctor E D}
+    (adj1 : smc_EAdjunction F1 G1) (adj2 : smc_EAdjunction F2 G2) :
+    ((∀ {A : ObjC} {Z : ObjE} (h : E.Hom ((smc_compEFunctor F1 F2).obj A) Z),
+        C.equiv (smc_adjRightMate (smc_compEAdjunction adj1 adj2) h)
+                (smc_adjRightMate adj1 (smc_adjRightMate adj2 h))) ∧
+     (∀ {A : ObjC} {Z : ObjE} (k : C.Hom A ((smc_compEFunctor G2 G1).obj Z)),
+        E.equiv (smc_adjLeftMate (smc_compEAdjunction adj1 adj2) k)
+                (smc_adjLeftMate adj2 (smc_adjLeftMate adj1 k)))) ∧
+    (let M1 := smc_emonadOfAdjunction adj1
      (∀ X : ObjC, C.equiv (C.comp (M1.T.map (M1.mu.app X)) (M1.mu.app X))
                           (C.comp (M1.mu.app (M1.T.obj X)) (M1.mu.app X))) ∧
      (∀ X : ObjC, C.equiv (C.comp (M1.eta.app (M1.T.obj X)) (M1.mu.app X))
                           (C.id (M1.T.obj X))) ∧
      (∀ X : ObjC, C.equiv (C.comp (M1.T.map (M1.eta.app X)) (M1.mu.app X))
                           (C.id (M1.T.obj X)))) ∧
-    (∀ (M : m177_EMonad C),
+    (∀ (M : smc_EMonad C),
       (∀ A : ObjC,
-        (m177_KleisliECat M).equiv
-          ((m177_kleisliFreeEFunctor M).map (C.id A))
-          ((m177_KleisliECat M).id A)) ∧
+        (smc_KleisliECat M).equiv
+          ((smc_kleisliFreeEFunctor M).map (C.id A))
+          ((smc_KleisliECat M).id A)) ∧
       (∀ {X Y W : ObjC} (f : C.Hom X Y) (g : C.Hom Y W),
-        (m177_KleisliECat M).equiv
-          ((m177_kleisliFreeEFunctor M).map (C.comp f g))
-          ((m177_KleisliECat M).comp
-            ((m177_kleisliFreeEFunctor M).map f)
-            ((m177_kleisliFreeEFunctor M).map g))) ∧
+        (smc_KleisliECat M).equiv
+          ((smc_kleisliFreeEFunctor M).map (C.comp f g))
+          ((smc_KleisliECat M).comp
+            ((smc_kleisliFreeEFunctor M).map f)
+            ((smc_kleisliFreeEFunctor M).map g))) ∧
       (∀ X : ObjC,
-        C.equiv ((m177_emonadOfAdjunction (m177_kleisliEAdjunction M)).eta.app X)
+        C.equiv ((smc_emonadOfAdjunction (smc_kleisliEAdjunction M)).eta.app X)
                 (M.eta.app X) ∧
-        C.equiv ((m177_emonadOfAdjunction (m177_kleisliEAdjunction M)).mu.app X)
+        C.equiv ((smc_emonadOfAdjunction (smc_kleisliEAdjunction M)).mu.app X)
                 (M.mu.app X))) := by
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_⟩
   · intro A _Z h
@@ -11100,12 +11100,12 @@ theorem m177_eadjunction_composition_and_emonad_kleisli_category
                              (adj2.counit.app Z)))
       (E.comp_congr (E.equiv_symm (F2.map_comp (F1.map k) (adj1.counit.app (G2.obj Z))))
                     (E.equiv_refl (adj2.counit.app Z)))
-  · exact (m177_emonadOfAdjunction adj1).assoc
-  · exact (m177_emonadOfAdjunction adj1).left_unit
-  · exact (m177_emonadOfAdjunction adj1).right_unit
+  · exact (smc_emonadOfAdjunction adj1).assoc
+  · exact (smc_emonadOfAdjunction adj1).left_unit
+  · exact (smc_emonadOfAdjunction adj1).right_unit
   · intro M
-    refine ⟨(m177_kleisliFreeEFunctor M).map_id,
-            fun f g => (m177_kleisliFreeEFunctor M).map_comp f g,
+    refine ⟨(smc_kleisliFreeEFunctor M).map_id,
+            fun f g => (smc_kleisliFreeEFunctor M).map_comp f g,
             fun X => ⟨C.equiv_refl (M.eta.app X), ?_⟩⟩
     exact C.equiv_trans
       (C.comp_congr (M.T.map_id (M.T.obj X)) (C.equiv_refl (M.mu.app X)))
@@ -11114,96 +11114,96 @@ theorem m177_eadjunction_composition_and_emonad_kleisli_category
 /-! #### 3. Compact-Closed Cup/Cap Wire-Bending, Snake Straightening & Transpose Duality (`Theorem 177.53`) -/
 
 /-- Pointwise-extensional `n`-port identity wire bus `(∀ p, vOut p = vIn p) ∧ (∀ p, iOut p = iIn p)`. -/
-def m177_openPortExtId (K : Type u) (n : Nat) : m177_OpenPortRel K n n :=
-  ((m177_ExtOpenPortECat K).id n).toRel
+def smc_openPortExtId (K : Type u) (n : Nat) : smc_OpenPortRel K n n :=
+  ((smc_ExtOpenPortECat K).id n).toRel
 
 /-- Compact-closed `n`-wire cup unit `η_n : 0 → (n + n)` bending `n` ideal lossless KVL/KCL wires
     forward (`vL = vR` and `iL + iR = 0`, where `iOut` exits both right-hand ports). -/
-def m177_openPortCup (K : Type u) [NonOrderedField K] (n : Nat) :
-    m177_OpenPortRel K 0 (n + n) where
+def smc_openPortCup (K : Type u) [NonOrderedField K] (n : Nat) :
+    smc_OpenPortRel K 0 (n + n) where
   rel := fun _ _ vOut iOut =>
     ∀ p : Fin n,
-      m177_projLeftVec vOut p = m177_projRightVec vOut p ∧
-      m177_projLeftVec iOut p + m177_projRightVec iOut p = 0
+      smc_projLeftVec vOut p = smc_projRightVec vOut p ∧
+      smc_projLeftVec iOut p + smc_projRightVec iOut p = 0
 
 /-- Compact-closed `n`-wire cap counit `ε_n : (n + n) → 0` bending `n` ideal lossless KVL/KCL wires
     backward (`vL = vR` and `iL + iR = 0`, where `iIn` enters both left-hand ports). -/
-def m177_openPortCap (K : Type u) [NonOrderedField K] (n : Nat) :
-    m177_OpenPortRel K (n + n) 0 where
+def smc_openPortCap (K : Type u) [NonOrderedField K] (n : Nat) :
+    smc_OpenPortRel K (n + n) 0 where
   rel := fun vIn iIn _ _ =>
     ∀ p : Fin n,
-      m177_projLeftVec vIn p = m177_projRightVec vIn p ∧
-      m177_projLeftVec iIn p + m177_projRightVec iIn p = 0
+      smc_projLeftVec vIn p = smc_projRightVec vIn p ∧
+      smc_projLeftVec iIn p + smc_projRightVec iIn p = 0
 
 /-- Monoidal associator `((a + b) + c) → (a + (b + c))` on open multi-port buses. -/
-def m177_openPortAssocFwd (K : Type u) (a b c : Nat) :
-    m177_OpenPortRel K ((a + b) + c) (a + (b + c)) where
+def smc_openPortAssocFwd (K : Type u) (a b c : Nat) :
+    smc_OpenPortRel K ((a + b) + c) (a + (b + c)) where
   rel := fun vIn iIn vOut iOut =>
-    (∀ p, vOut p = m177_appendVec
-      (m177_projLeftVec (m177_projLeftVec vIn))
-      (m177_appendVec (m177_projRightVec (m177_projLeftVec vIn)) (m177_projRightVec vIn)) p) ∧
-    (∀ p, iOut p = m177_appendVec
-      (m177_projLeftVec (m177_projLeftVec iIn))
-      (m177_appendVec (m177_projRightVec (m177_projLeftVec iIn)) (m177_projRightVec iIn)) p)
+    (∀ p, vOut p = smc_appendVec
+      (smc_projLeftVec (smc_projLeftVec vIn))
+      (smc_appendVec (smc_projRightVec (smc_projLeftVec vIn)) (smc_projRightVec vIn)) p) ∧
+    (∀ p, iOut p = smc_appendVec
+      (smc_projLeftVec (smc_projLeftVec iIn))
+      (smc_appendVec (smc_projRightVec (smc_projLeftVec iIn)) (smc_projRightVec iIn)) p)
 
 /-- Inverse monoidal associator `(a + (b + c)) → ((a + b) + c)` on open multi-port buses. -/
-def m177_openPortAssocInv (K : Type u) (a b c : Nat) :
-    m177_OpenPortRel K (a + (b + c)) ((a + b) + c) where
+def smc_openPortAssocInv (K : Type u) (a b c : Nat) :
+    smc_OpenPortRel K (a + (b + c)) ((a + b) + c) where
   rel := fun vIn iIn vOut iOut =>
-    (∀ p, vOut p = m177_appendVec
-      (m177_appendVec (m177_projLeftVec vIn) (m177_projLeftVec (m177_projRightVec vIn)))
-      (m177_projRightVec (m177_projRightVec vIn)) p) ∧
-    (∀ p, iOut p = m177_appendVec
-      (m177_appendVec (m177_projLeftVec iIn) (m177_projLeftVec (m177_projRightVec iIn)))
-      (m177_projRightVec (m177_projRightVec iIn)) p)
+    (∀ p, vOut p = smc_appendVec
+      (smc_appendVec (smc_projLeftVec vIn) (smc_projLeftVec (smc_projRightVec vIn)))
+      (smc_projRightVec (smc_projRightVec vIn)) p) ∧
+    (∀ p, iOut p = smc_appendVec
+      (smc_appendVec (smc_projLeftVec iIn) (smc_projLeftVec (smc_projRightVec iIn)))
+      (smc_projRightVec (smc_projRightVec iIn)) p)
 
 /-- Forward left-unitor `(0 + n) → n` projecting away the vacuous `0`-port block. -/
-def m177_openPortLeftUnitorFwd (K : Type u) (n : Nat) :
-    m177_OpenPortRel K (0 + n) n where
+def smc_openPortLeftUnitorFwd (K : Type u) (n : Nat) :
+    smc_OpenPortRel K (0 + n) n where
   rel := fun vIn iIn vOut iOut =>
-    (∀ p : Fin n, vOut p = m177_projRightVec vIn p) ∧
-    (∀ p : Fin n, iOut p = m177_projRightVec iIn p)
+    (∀ p : Fin n, vOut p = smc_projRightVec vIn p) ∧
+    (∀ p : Fin n, iOut p = smc_projRightVec iIn p)
 
 /-- Inverse left-unitor `n → (0 + n)` embedding an `n`-port bus into `0 + n` ports. -/
-def m177_openPortLeftUnitorInv (K : Type u) (n : Nat) :
-    m177_OpenPortRel K n (0 + n) where
+def smc_openPortLeftUnitorInv (K : Type u) (n : Nat) :
+    smc_OpenPortRel K n (0 + n) where
   rel := fun vIn iIn vOut iOut =>
-    (∀ p : Fin n, m177_projRightVec vOut p = vIn p) ∧
-    (∀ p : Fin n, m177_projRightVec iOut p = iIn p)
+    (∀ p : Fin n, smc_projRightVec vOut p = vIn p) ∧
+    (∀ p : Fin n, smc_projRightVec iOut p = iIn p)
 
 /-- Compact-closed dual transpose `R^* : n → m` reversing port roles while negating port currents
     to account for KCL entry/exit orientation across `Cup_m` and `Cap_n` wire-bending. -/
-def m177_openPortDualTranspose {K : Type u} [NonOrderedField K] {m n : Nat}
-    (R : m177_OpenPortRel K m n) : m177_OpenPortRel K n m where
+def smc_openPortDualTranspose {K : Type u} [NonOrderedField K] {m n : Nat}
+    (R : smc_OpenPortRel K m n) : smc_OpenPortRel K n m where
   rel := fun v2 i2 v1 i1 => R.rel v1 (fun p => -(i1 p)) v2 (fun q => -(i2 q))
 
 private theorem p177g1_cup_ext {K : Type u} [NonOrderedField K] (n : Nat) :
-    m177_isExtOpenPort (m177_openPortCup K n) := by
+    smc_isExtOpenPort (smc_openPortCup K n) := by
   intro _ _ _ _ vOut vOut' iOut iOut' _ _ hvOut hiOut hCup p
   have ⟨hv, hi⟩ := hCup p
-  have hvL : m177_projLeftVec vOut p = m177_projLeftVec vOut' p :=
+  have hvL : smc_projLeftVec vOut p = smc_projLeftVec vOut' p :=
     p177d_projLeftVec_congr hvOut p
-  have hvR : m177_projRightVec vOut p = m177_projRightVec vOut' p :=
+  have hvR : smc_projRightVec vOut p = smc_projRightVec vOut' p :=
     p177d_projRightVec_congr hvOut p
-  have hiL : m177_projLeftVec iOut p = m177_projLeftVec iOut' p :=
+  have hiL : smc_projLeftVec iOut p = smc_projLeftVec iOut' p :=
     p177d_projLeftVec_congr hiOut p
-  have hiR : m177_projRightVec iOut p = m177_projRightVec iOut' p :=
+  have hiR : smc_projRightVec iOut p = smc_projRightVec iOut' p :=
     p177d_projRightVec_congr hiOut p
   refine ⟨hvL.symm.trans (hv.trans hvR), ?_⟩
   rw [← hiL, ← hiR]
   exact hi
 
 private theorem p177g1_cap_ext {K : Type u} [NonOrderedField K] (n : Nat) :
-    m177_isExtOpenPort (m177_openPortCap K n) := by
+    smc_isExtOpenPort (smc_openPortCap K n) := by
   intro vIn vIn' iIn iIn' _ _ _ _ hvIn hiIn _ _ hCap p
   have ⟨hv, hi⟩ := hCap p
-  have hvL : m177_projLeftVec vIn p = m177_projLeftVec vIn' p :=
+  have hvL : smc_projLeftVec vIn p = smc_projLeftVec vIn' p :=
     p177d_projLeftVec_congr hvIn p
-  have hvR : m177_projRightVec vIn p = m177_projRightVec vIn' p :=
+  have hvR : smc_projRightVec vIn p = smc_projRightVec vIn' p :=
     p177d_projRightVec_congr hvIn p
-  have hiL : m177_projLeftVec iIn p = m177_projLeftVec iIn' p :=
+  have hiL : smc_projLeftVec iIn p = smc_projLeftVec iIn' p :=
     p177d_projLeftVec_congr hiIn p
-  have hiR : m177_projRightVec iIn p = m177_projRightVec iIn' p :=
+  have hiR : smc_projRightVec iIn p = smc_projRightVec iIn' p :=
     p177d_projRightVec_congr hiIn p
   refine ⟨hvL.symm.trans (hv.trans hvR), ?_⟩
   rw [← hiL, ← hiR]
@@ -11212,97 +11212,97 @@ private theorem p177g1_cap_ext {K : Type u} [NonOrderedField K] (n : Nat) :
 private theorem p177g1_balanced_pair_dot_eq_zero {K : Type u} [NonOrderedField K] {n : Nat}
     (v i : Fin (n + n) → K)
     (h : ∀ p : Fin n,
-      m177_projLeftVec v p = m177_projRightVec v p ∧
-      m177_projLeftVec i p + m177_projRightVec i p = 0) :
-    m175_nof_dot v i = 0 := by
-  have h_decomp : m175_nof_dot v i =
-      m175_nof_dot (m177_projLeftVec v) (m177_projLeftVec i) +
-      m175_nof_dot (m177_projRightVec v) (m177_projRightVec i) := by
-    calc m175_nof_dot v i
-      _ = m175_nof_dot
-            (m177_appendVec (m177_projLeftVec v) (m177_projRightVec v))
-            (m177_appendVec (m177_projLeftVec i) (m177_projRightVec i)) :=
+      smc_projLeftVec v p = smc_projRightVec v p ∧
+      smc_projLeftVec i p + smc_projRightVec i p = 0) :
+    nofFld_nof_dot v i = 0 := by
+  have h_decomp : nofFld_nof_dot v i =
+      nofFld_nof_dot (smc_projLeftVec v) (smc_projLeftVec i) +
+      nofFld_nof_dot (smc_projRightVec v) (smc_projRightVec i) := by
+    calc nofFld_nof_dot v i
+      _ = nofFld_nof_dot
+            (smc_appendVec (smc_projLeftVec v) (smc_projRightVec v))
+            (smc_appendVec (smc_projLeftVec i) (smc_projRightVec i)) :=
         p177g1_nof_dot_congr
           (fun q => (p177d_appendVec_projLeft_projRight v q).symm)
           (fun q => (p177d_appendVec_projLeft_projRight i q).symm)
-      _ = m175_nof_dot (m177_projLeftVec v) (m177_projLeftVec i) +
-          m175_nof_dot (m177_projRightVec v) (m177_projRightVec i) :=
-        (m177_nof_finSum_append_and_dot_append (K := K)).2 n n _ _ _ _
+      _ = nofFld_nof_dot (smc_projLeftVec v) (smc_projLeftVec i) +
+          nofFld_nof_dot (smc_projRightVec v) (smc_projRightVec i) :=
+        (smc_nof_finSum_append_and_dot_append (K := K)).2 n n _ _ _ _
   rw [h_decomp]
-  unfold m175_nof_dot
+  unfold nofFld_nof_dot
   rw [← _root_.AxiomaticCircuits.finSum_add n]
   calc finSum n (fun p =>
-        m177_projLeftVec v p * m177_projLeftVec i p +
-        m177_projRightVec v p * m177_projRightVec i p)
+        smc_projLeftVec v p * smc_projLeftVec i p +
+        smc_projRightVec v p * smc_projRightVec i p)
     _ = finSum n (fun _ => (0 : K)) := by
       apply _root_.AxiomaticCircuits.finSum_congr
       intro p
       have ⟨hv, hi⟩ := h p
-      rw [hv, ← NonOrderedField.left_distrib (m177_projRightVec v p),
+      rw [hv, ← NonOrderedField.left_distrib (smc_projRightVec v p),
           hi, _root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     _ = 0 := _root_.AxiomaticCircuits.finSum_zero n
 
 private theorem p177g1_cup_lossless {K : Type u} [NonOrderedField K] (n : Nat) :
-    m177_isLosslessOpenPort (m177_openPortCup K n) := by
+    smc_isLosslessOpenPort (smc_openPortCup K n) := by
   intro _ _ vOut iOut hCup
   exact (p177g1_balanced_pair_dot_eq_zero vOut iOut hCup).symm
 
 private theorem p177g1_cap_lossless {K : Type u} [NonOrderedField K] (n : Nat) :
-    m177_isLosslessOpenPort (m177_openPortCap K n) := by
+    smc_isLosslessOpenPort (smc_openPortCap K n) := by
   intro vIn iIn _ _ hCap
   exact p177g1_balanced_pair_dot_eq_zero vIn iIn hCap
 
 private def p177g1_emptyVec {α : Type u} : Fin 0 → α :=
   fun q => False.elim (not_lt_zero q.isLt)
 
-/-- **Theorem 177.53 (`m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality`)**:
+/-- **Theorem 177.53 (`smc_openPort_compact_closed_cup_cap_snake_and_transpose_duality`)**:
     **Compact-Closed Open-Port Cup/Cap Conservation, Exact Snake Straightening & Transpose Duality**:
     1. **Losslessness & Brune Passivity of `Cup_n` and `Cap_n`**:
-       `m177_openPortCup K n` and `m177_openPortCap K n` are strictly lossless over ANY
+       `smc_openPortCup K n` and `smc_openPortCap K n` are strictly lossless over ANY
        `[NonOrderedField K]` and strictly passive over ANY `[OrderedField F]`;
     2. **Exact Left & Right Snake / Zig-Zag Wire-Straightening Laws**:
        Over ANY `[NonOrderedField K]`, both categorical `3n`-wire snake composites
        `(extId_n ⊗ Cup_n) ≫ assocInv ≫ (Cap_n ⊗ extId_n) ≫ leftUnitorFwd` and
        `leftUnitorInv ≫ (Cup_n ⊗ extId_n) ≫ assocFwd ≫ (extId_n ⊗ Cap_n)` straighten in
-       `m177_OpenPortECat K` to exact `n`-port wire continuity `m177_openPortExtId K n`;
+       `smc_OpenPortECat K` to exact `n`-port wire continuity `smc_openPortExtId K n`;
     3. **Compact-Closed Dual Transpose Involution & Lossless Symmetry**:
-       `m177_openPortDualTranspose (m177_openPortDualTranspose R)` is equivalent in
-       `m177_OpenPortECat K` to `R` for every extensional `R`, and
-       `m177_isLosslessOpenPort R ↔ m177_isLosslessOpenPort (m177_openPortDualTranspose R)`. -/
-theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
+       `smc_openPortDualTranspose (smc_openPortDualTranspose R)` is equivalent in
+       `smc_OpenPortECat K` to `R` for every extensional `R`, and
+       `smc_isLosslessOpenPort R ↔ smc_isLosslessOpenPort (smc_openPortDualTranspose R)`. -/
+theorem smc_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
     (∀ {K : Type u} [NonOrderedField K] (n : Nat),
-      m177_isLosslessOpenPort (m177_openPortCup K n) ∧
-      m177_isLosslessOpenPort (m177_openPortCap K n)) ∧
+      smc_isLosslessOpenPort (smc_openPortCup K n) ∧
+      smc_isLosslessOpenPort (smc_openPortCap K n)) ∧
     (∀ {F : Type u} [OrderedField F] (n : Nat),
-      m177_isPassiveOpenPort (m177_openPortCup F n) ∧
-      m177_isPassiveOpenPort (m177_openPortCap F n)) ∧
+      smc_isPassiveOpenPort (smc_openPortCup F n) ∧
+      smc_isPassiveOpenPort (smc_openPortCap F n)) ∧
     (∀ {K : Type u} [NonOrderedField K] (n : Nat),
-      (m177_OpenPortECat K).equiv
-        ((m177_OpenPortECat K).comp
-          (m177_tensorOpenPort (m177_openPortExtId K n) (m177_openPortCup K n))
-          ((m177_OpenPortECat K).comp
-            (m177_openPortAssocInv K n n n)
-            ((m177_OpenPortECat K).comp
-              (m177_tensorOpenPort (m177_openPortCap K n) (m177_openPortExtId K n))
-              (m177_openPortLeftUnitorFwd K n))))
-        (m177_openPortExtId K n) ∧
-      (m177_OpenPortECat K).equiv
-        ((m177_OpenPortECat K).comp
-          (m177_openPortLeftUnitorInv K n)
-          ((m177_OpenPortECat K).comp
-            (m177_tensorOpenPort (m177_openPortCup K n) (m177_openPortExtId K n))
-            ((m177_OpenPortECat K).comp
-              (m177_openPortAssocFwd K n n n)
-              (m177_tensorOpenPort (m177_openPortExtId K n) (m177_openPortCap K n)))))
-        (m177_openPortExtId K n)) ∧
-    (∀ {K : Type u} [NonOrderedField K] {m n : Nat} (R : m177_OpenPortRel K m n),
-      (m177_isLosslessOpenPort R →
-        m177_isLosslessOpenPort (m177_openPortDualTranspose R)) ∧
-      (m177_isExtOpenPort R →
-        (m177_OpenPortECat K).equiv
-          (m177_openPortDualTranspose (m177_openPortDualTranspose R)) R ∧
-        (m177_isLosslessOpenPort R ↔
-          m177_isLosslessOpenPort (m177_openPortDualTranspose R)))) := by
+      (smc_OpenPortECat K).equiv
+        ((smc_OpenPortECat K).comp
+          (smc_tensorOpenPort (smc_openPortExtId K n) (smc_openPortCup K n))
+          ((smc_OpenPortECat K).comp
+            (smc_openPortAssocInv K n n n)
+            ((smc_OpenPortECat K).comp
+              (smc_tensorOpenPort (smc_openPortCap K n) (smc_openPortExtId K n))
+              (smc_openPortLeftUnitorFwd K n))))
+        (smc_openPortExtId K n) ∧
+      (smc_OpenPortECat K).equiv
+        ((smc_OpenPortECat K).comp
+          (smc_openPortLeftUnitorInv K n)
+          ((smc_OpenPortECat K).comp
+            (smc_tensorOpenPort (smc_openPortCup K n) (smc_openPortExtId K n))
+            ((smc_OpenPortECat K).comp
+              (smc_openPortAssocFwd K n n n)
+              (smc_tensorOpenPort (smc_openPortExtId K n) (smc_openPortCap K n)))))
+        (smc_openPortExtId K n)) ∧
+    (∀ {K : Type u} [NonOrderedField K] {m n : Nat} (R : smc_OpenPortRel K m n),
+      (smc_isLosslessOpenPort R →
+        smc_isLosslessOpenPort (smc_openPortDualTranspose R)) ∧
+      (smc_isExtOpenPort R →
+        (smc_OpenPortECat K).equiv
+          (smc_openPortDualTranspose (smc_openPortDualTranspose R)) R ∧
+        (smc_isLosslessOpenPort R ↔
+          smc_isLosslessOpenPort (smc_openPortDualTranspose R)))) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro K _ n
     exact ⟨p177g1_cup_lossless n, p177g1_cap_lossless n⟩
@@ -11310,10 +11310,10 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
     exact ⟨p177d_passive_of_lossless (p177g1_cup_lossless n),
            p177d_passive_of_lossless (p177g1_cap_lossless n)⟩
   · intro K _ n
-    have hExtId : m177_isExtOpenPort (m177_openPortExtId K n) :=
-      ((m177_ExtOpenPortECat K).id n).ext_congr
-    have hExtCup : m177_isExtOpenPort (m177_openPortCup K n) := p177g1_cup_ext n
-    have hExtCap : m177_isExtOpenPort (m177_openPortCap K n) := p177g1_cap_ext n
+    have hExtId : smc_isExtOpenPort (smc_openPortExtId K n) :=
+      ((smc_ExtOpenPortECat K).id n).ext_congr
+    have hExtCup : smc_isExtOpenPort (smc_openPortCup K n) := p177g1_cup_ext n
+    have hExtCap : smc_isExtOpenPort (smc_openPortCap K n) := p177g1_cap_ext n
     refine ⟨?_, ?_⟩
     · intro vIn iIn vOut iOut
       constructor
@@ -11322,24 +11322,24 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
           (p177d_tensorOpenPort_iff_of_ext hExtId hExtCup vIn iIn vA iA).mp hStage1
         have ⟨hCap, ⟨hv3, hi3⟩⟩ :=
           (p177d_tensorOpenPort_iff_of_ext hExtCap hExtId vB iB vC iC).mp hStage3
-        let v1 := m177_projLeftVec vA
-        let v2 := m177_projLeftVec (m177_projRightVec vA)
-        let v3 := m177_projRightVec (m177_projRightVec vA)
-        let i1 := m177_projLeftVec iA
-        let i2 := m177_projLeftVec (m177_projRightVec iA)
-        let i3 := m177_projRightVec (m177_projRightVec iA)
-        have hvBL : ∀ q : Fin (n + n), m177_projLeftVec vB q = m177_appendVec v1 v2 q :=
+        let v1 := smc_projLeftVec vA
+        let v2 := smc_projLeftVec (smc_projRightVec vA)
+        let v3 := smc_projRightVec (smc_projRightVec vA)
+        let i1 := smc_projLeftVec iA
+        let i2 := smc_projLeftVec (smc_projRightVec iA)
+        let i3 := smc_projRightVec (smc_projRightVec iA)
+        have hvBL : ∀ q : Fin (n + n), smc_projLeftVec vB q = smc_appendVec v1 v2 q :=
           fun q => (p177d_projLeftVec_congr hvAssoc q).trans
-                     (p177d_projLeftVec_appendVec (m177_appendVec v1 v2) v3 q)
-        have hvBR : ∀ p : Fin n, m177_projRightVec vB p = v3 p :=
+                     (p177d_projLeftVec_appendVec (smc_appendVec v1 v2) v3 q)
+        have hvBR : ∀ p : Fin n, smc_projRightVec vB p = v3 p :=
           fun p => (p177d_projRightVec_congr hvAssoc p).trans
-                     (p177d_projRightVec_appendVec (m177_appendVec v1 v2) v3 p)
-        have hiBL : ∀ q : Fin (n + n), m177_projLeftVec iB q = m177_appendVec i1 i2 q :=
+                     (p177d_projRightVec_appendVec (smc_appendVec v1 v2) v3 p)
+        have hiBL : ∀ q : Fin (n + n), smc_projLeftVec iB q = smc_appendVec i1 i2 q :=
           fun q => (p177d_projLeftVec_congr hiAssoc q).trans
-                     (p177d_projLeftVec_appendVec (m177_appendVec i1 i2) i3 q)
-        have hiBR : ∀ p : Fin n, m177_projRightVec iB p = i3 p :=
+                     (p177d_projLeftVec_appendVec (smc_appendVec i1 i2) i3 q)
+        have hiBR : ∀ p : Fin n, smc_projRightVec iB p = i3 p :=
           fun p => (p177d_projRightVec_congr hiAssoc p).trans
-                     (p177d_projRightVec_appendVec (m177_appendVec i1 i2) i3 p)
+                     (p177d_projRightVec_appendVec (smc_appendVec i1 i2) i3 p)
         refine ⟨?_, ?_⟩
         · intro p
           have hvCap_p : v1 p = v2 p :=
@@ -11352,9 +11352,9 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
           exact hvOut_3.trans (hvCup_p.symm.trans (hvCap_p.symm.trans hv1_in))
         · intro p
           have hiCap_sum : i1 p + i2 p = 0 := by
-            have hL : m177_projLeftVec (m177_projLeftVec iB) p = i1 p :=
+            have hL : smc_projLeftVec (smc_projLeftVec iB) p = i1 p :=
               (p177d_projLeftVec_congr hiBL p).trans (p177d_projLeftVec_appendVec i1 i2 p)
-            have hR : m177_projRightVec (m177_projLeftVec iB) p = i2 p :=
+            have hR : smc_projRightVec (smc_projLeftVec iB) p = i2 p :=
               (p177d_projRightVec_congr hiBL p).trans (p177d_projRightVec_appendVec i1 i2 p)
             rw [← hL, ← hR]
             exact (hCap p).2
@@ -11368,88 +11368,88 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
           exact hiOut_3.trans (hi3_eq.trans (hi1 p))
       · intro ⟨hv, hi⟩
         let iNeg : Fin n → K := fun p => -(iIn p)
-        let vA : Fin (n + (n + n)) → K := m177_appendVec vIn (m177_appendVec vIn vIn)
-        let iA : Fin (n + (n + n)) → K := m177_appendVec iIn (m177_appendVec iNeg iIn)
-        let vB : Fin ((n + n) + n) → K := m177_appendVec (m177_appendVec vIn vIn) vIn
-        let iB : Fin ((n + n) + n) → K := m177_appendVec (m177_appendVec iIn iNeg) iIn
-        let vC : Fin (0 + n) → K := m177_appendVec p177g1_emptyVec vIn
-        let iC : Fin (0 + n) → K := m177_appendVec p177g1_emptyVec iIn
+        let vA : Fin (n + (n + n)) → K := smc_appendVec vIn (smc_appendVec vIn vIn)
+        let iA : Fin (n + (n + n)) → K := smc_appendVec iIn (smc_appendVec iNeg iIn)
+        let vB : Fin ((n + n) + n) → K := smc_appendVec (smc_appendVec vIn vIn) vIn
+        let iB : Fin ((n + n) + n) → K := smc_appendVec (smc_appendVec iIn iNeg) iIn
+        let vC : Fin (0 + n) → K := smc_appendVec p177g1_emptyVec vIn
+        let iC : Fin (0 + n) → K := smc_appendVec p177g1_emptyVec iIn
         refine ⟨vA, iA, ?_, vB, iB, ?_, vC, iC, ?_, ?_⟩
         · exact (p177d_tensorOpenPort_iff_of_ext hExtId hExtCup vIn iIn vA iA).mpr
-            ⟨⟨fun p => p177d_projLeftVec_appendVec vIn (m177_appendVec vIn vIn) p,
-              fun p => p177d_projLeftVec_appendVec iIn (m177_appendVec iNeg iIn) p⟩,
+            ⟨⟨fun p => p177d_projLeftVec_appendVec vIn (smc_appendVec vIn vIn) p,
+              fun p => p177d_projLeftVec_appendVec iIn (smc_appendVec iNeg iIn) p⟩,
              fun p => by
-               have hL_v : m177_projLeftVec (m177_projRightVec vA) p = vIn p :=
+               have hL_v : smc_projLeftVec (smc_projRightVec vA) p = vIn p :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projRightVec_appendVec vIn (m177_appendVec vIn vIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec vIn (smc_appendVec vIn vIn) q) p).trans
                    (p177d_projLeftVec_appendVec vIn vIn p)
-               have hR_v : m177_projRightVec (m177_projRightVec vA) p = vIn p :=
+               have hR_v : smc_projRightVec (smc_projRightVec vA) p = vIn p :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projRightVec_appendVec vIn (m177_appendVec vIn vIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec vIn (smc_appendVec vIn vIn) q) p).trans
                    (p177d_projRightVec_appendVec vIn vIn p)
-               have hL_i : m177_projLeftVec (m177_projRightVec iA) p = -(iIn p) :=
+               have hL_i : smc_projLeftVec (smc_projRightVec iA) p = -(iIn p) :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projRightVec_appendVec iIn (m177_appendVec iNeg iIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec iIn (smc_appendVec iNeg iIn) q) p).trans
                    (p177d_projLeftVec_appendVec iNeg iIn p)
-               have hR_i : m177_projRightVec (m177_projRightVec iA) p = iIn p :=
+               have hR_i : smc_projRightVec (smc_projRightVec iA) p = iIn p :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projRightVec_appendVec iIn (m177_appendVec iNeg iIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec iIn (smc_appendVec iNeg iIn) q) p).trans
                    (p177d_projRightVec_appendVec iNeg iIn p)
                refine ⟨hL_v.trans hR_v.symm, ?_⟩
                rw [hL_i, hR_i]
                exact _root_.AxiomaticCircuits.neg_add_cancel (iIn p)⟩
         · refine ⟨?_, ?_⟩
           · intro r
-            have h1 : ∀ p : Fin n, m177_projLeftVec vA p = vIn p :=
-              fun p => p177d_projLeftVec_appendVec vIn (m177_appendVec vIn vIn) p
-            have h2 : ∀ p : Fin n, m177_projLeftVec (m177_projRightVec vA) p = vIn p :=
+            have h1 : ∀ p : Fin n, smc_projLeftVec vA p = vIn p :=
+              fun p => p177d_projLeftVec_appendVec vIn (smc_appendVec vIn vIn) p
+            have h2 : ∀ p : Fin n, smc_projLeftVec (smc_projRightVec vA) p = vIn p :=
               fun p => (p177d_projLeftVec_congr
-                (fun q => p177d_projRightVec_appendVec vIn (m177_appendVec vIn vIn) q) p).trans
+                (fun q => p177d_projRightVec_appendVec vIn (smc_appendVec vIn vIn) q) p).trans
                 (p177d_projLeftVec_appendVec vIn vIn p)
-            have h3 : ∀ p : Fin n, m177_projRightVec (m177_projRightVec vA) p = vIn p :=
+            have h3 : ∀ p : Fin n, smc_projRightVec (smc_projRightVec vA) p = vIn p :=
               fun p => (p177d_projRightVec_congr
-                (fun q => p177d_projRightVec_appendVec vIn (m177_appendVec vIn vIn) q) p).trans
+                (fun q => p177d_projRightVec_appendVec vIn (smc_appendVec vIn vIn) q) p).trans
                 (p177d_projRightVec_appendVec vIn vIn p)
             exact (p177d_appendVec_congr
               (p177d_appendVec_congr h1 h2) h3 r).symm
           · intro r
-            have h1 : ∀ p : Fin n, m177_projLeftVec iA p = iIn p :=
-              fun p => p177d_projLeftVec_appendVec iIn (m177_appendVec iNeg iIn) p
-            have h2 : ∀ p : Fin n, m177_projLeftVec (m177_projRightVec iA) p = iNeg p :=
+            have h1 : ∀ p : Fin n, smc_projLeftVec iA p = iIn p :=
+              fun p => p177d_projLeftVec_appendVec iIn (smc_appendVec iNeg iIn) p
+            have h2 : ∀ p : Fin n, smc_projLeftVec (smc_projRightVec iA) p = iNeg p :=
               fun p => (p177d_projLeftVec_congr
-                (fun q => p177d_projRightVec_appendVec iIn (m177_appendVec iNeg iIn) q) p).trans
+                (fun q => p177d_projRightVec_appendVec iIn (smc_appendVec iNeg iIn) q) p).trans
                 (p177d_projLeftVec_appendVec iNeg iIn p)
-            have h3 : ∀ p : Fin n, m177_projRightVec (m177_projRightVec iA) p = iIn p :=
+            have h3 : ∀ p : Fin n, smc_projRightVec (smc_projRightVec iA) p = iIn p :=
               fun p => (p177d_projRightVec_congr
-                (fun q => p177d_projRightVec_appendVec iIn (m177_appendVec iNeg iIn) q) p).trans
+                (fun q => p177d_projRightVec_appendVec iIn (smc_appendVec iNeg iIn) q) p).trans
                 (p177d_projRightVec_appendVec iNeg iIn p)
             exact (p177d_appendVec_congr
               (p177d_appendVec_congr h1 h2) h3 r).symm
         · exact (p177d_tensorOpenPort_iff_of_ext hExtCap hExtId vB iB vC iC).mpr
             ⟨fun p => by
-               have hL_v : m177_projLeftVec (m177_projLeftVec vB) p = vIn p :=
+               have hL_v : smc_projLeftVec (smc_projLeftVec vB) p = vIn p :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec vIn vIn) vIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec vIn vIn) vIn q) p).trans
                    (p177d_projLeftVec_appendVec vIn vIn p)
-               have hR_v : m177_projRightVec (m177_projLeftVec vB) p = vIn p :=
+               have hR_v : smc_projRightVec (smc_projLeftVec vB) p = vIn p :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec vIn vIn) vIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec vIn vIn) vIn q) p).trans
                    (p177d_projRightVec_appendVec vIn vIn p)
-               have hL_i : m177_projLeftVec (m177_projLeftVec iB) p = iIn p :=
+               have hL_i : smc_projLeftVec (smc_projLeftVec iB) p = iIn p :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec iIn iNeg) iIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec iIn iNeg) iIn q) p).trans
                    (p177d_projLeftVec_appendVec iIn iNeg p)
-               have hR_i : m177_projRightVec (m177_projLeftVec iB) p = -(iIn p) :=
+               have hR_i : smc_projRightVec (smc_projLeftVec iB) p = -(iIn p) :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec iIn iNeg) iIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec iIn iNeg) iIn q) p).trans
                    (p177d_projRightVec_appendVec iIn iNeg p)
                refine ⟨hL_v.trans hR_v.symm, ?_⟩
                rw [hL_i, hR_i]
                exact _root_.AxiomaticCircuits.add_neg_cancel (iIn p),
              ⟨fun p => (p177d_projRightVec_appendVec p177g1_emptyVec vIn p).trans
-                         (p177d_projRightVec_appendVec (m177_appendVec vIn vIn) vIn p).symm,
+                         (p177d_projRightVec_appendVec (smc_appendVec vIn vIn) vIn p).symm,
               fun p => (p177d_projRightVec_appendVec p177g1_emptyVec iIn p).trans
-                         (p177d_projRightVec_appendVec (m177_appendVec iIn iNeg) iIn p).symm⟩⟩
+                         (p177d_projRightVec_appendVec (smc_appendVec iIn iNeg) iIn p).symm⟩⟩
         · exact ⟨fun p => (hv p).trans (p177d_projRightVec_appendVec p177g1_emptyVec vIn p).symm,
                  fun p => (hi p).trans (p177d_projRightVec_appendVec p177g1_emptyVec iIn p).symm⟩
     · intro vIn iIn vOut iOut
@@ -11459,24 +11459,24 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
           (p177d_tensorOpenPort_iff_of_ext hExtCup hExtId vU iU vA iA).mp hStage2
         have ⟨⟨hv1_out, hi1_out⟩, hCap⟩ :=
           (p177d_tensorOpenPort_iff_of_ext hExtId hExtCap vB iB vOut iOut).mp hStage4
-        let v1 := m177_projLeftVec (m177_projLeftVec vA)
-        let v2 := m177_projRightVec (m177_projLeftVec vA)
-        let v3 := m177_projRightVec vA
-        let i1 := m177_projLeftVec (m177_projLeftVec iA)
-        let i2 := m177_projRightVec (m177_projLeftVec iA)
-        let i3 := m177_projRightVec iA
-        have hvBL : ∀ p : Fin n, m177_projLeftVec vB p = v1 p :=
+        let v1 := smc_projLeftVec (smc_projLeftVec vA)
+        let v2 := smc_projRightVec (smc_projLeftVec vA)
+        let v3 := smc_projRightVec vA
+        let i1 := smc_projLeftVec (smc_projLeftVec iA)
+        let i2 := smc_projRightVec (smc_projLeftVec iA)
+        let i3 := smc_projRightVec iA
+        have hvBL : ∀ p : Fin n, smc_projLeftVec vB p = v1 p :=
           fun p => (p177d_projLeftVec_congr hvAssoc p).trans
-                     (p177d_projLeftVec_appendVec v1 (m177_appendVec v2 v3) p)
-        have hvBR : ∀ q : Fin (n + n), m177_projRightVec vB q = m177_appendVec v2 v3 q :=
+                     (p177d_projLeftVec_appendVec v1 (smc_appendVec v2 v3) p)
+        have hvBR : ∀ q : Fin (n + n), smc_projRightVec vB q = smc_appendVec v2 v3 q :=
           fun q => (p177d_projRightVec_congr hvAssoc q).trans
-                     (p177d_projRightVec_appendVec v1 (m177_appendVec v2 v3) q)
-        have hiBL : ∀ p : Fin n, m177_projLeftVec iB p = i1 p :=
+                     (p177d_projRightVec_appendVec v1 (smc_appendVec v2 v3) q)
+        have hiBL : ∀ p : Fin n, smc_projLeftVec iB p = i1 p :=
           fun p => (p177d_projLeftVec_congr hiAssoc p).trans
-                     (p177d_projLeftVec_appendVec i1 (m177_appendVec i2 i3) p)
-        have hiBR : ∀ q : Fin (n + n), m177_projRightVec iB q = m177_appendVec i2 i3 q :=
+                     (p177d_projLeftVec_appendVec i1 (smc_appendVec i2 i3) p)
+        have hiBR : ∀ q : Fin (n + n), smc_projRightVec iB q = smc_appendVec i2 i3 q :=
           fun q => (p177d_projRightVec_congr hiAssoc q).trans
-                     (p177d_projRightVec_appendVec i1 (m177_appendVec i2 i3) q)
+                     (p177d_projRightVec_appendVec i1 (smc_appendVec i2 i3) q)
         refine ⟨?_, ?_⟩
         · intro p
           have hvCup_p : v1 p = v2 p := (hCup p).1
@@ -11490,9 +11490,9 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
         · intro p
           have hiCup_sum : i1 p + i2 p = 0 := (hCup p).2
           have hiCap_sum : i2 p + i3 p = 0 := by
-            have hL : m177_projLeftVec (m177_projRightVec iB) p = i2 p :=
+            have hL : smc_projLeftVec (smc_projRightVec iB) p = i2 p :=
               (p177d_projLeftVec_congr hiBR p).trans (p177d_projLeftVec_appendVec i2 i3 p)
-            have hR : m177_projRightVec (m177_projRightVec iB) p = i3 p :=
+            have hR : smc_projRightVec (smc_projRightVec iB) p = i3 p :=
               (p177d_projRightVec_congr hiBR p).trans (p177d_projRightVec_appendVec i2 i3 p)
             rw [← hL, ← hR]
             exact (hCap p).2
@@ -11506,103 +11506,103 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
           exact hiOut_1.trans (hi1_eq.trans hi3_in)
       · intro ⟨hv, hi⟩
         let iNeg : Fin n → K := fun p => -(iIn p)
-        let vU : Fin (0 + n) → K := m177_appendVec p177g1_emptyVec vIn
-        let iU : Fin (0 + n) → K := m177_appendVec p177g1_emptyVec iIn
-        let vA : Fin ((n + n) + n) → K := m177_appendVec (m177_appendVec vIn vIn) vIn
-        let iA : Fin ((n + n) + n) → K := m177_appendVec (m177_appendVec iIn iNeg) iIn
-        let vB : Fin (n + (n + n)) → K := m177_appendVec vIn (m177_appendVec vIn vIn)
-        let iB : Fin (n + (n + n)) → K := m177_appendVec iIn (m177_appendVec iNeg iIn)
+        let vU : Fin (0 + n) → K := smc_appendVec p177g1_emptyVec vIn
+        let iU : Fin (0 + n) → K := smc_appendVec p177g1_emptyVec iIn
+        let vA : Fin ((n + n) + n) → K := smc_appendVec (smc_appendVec vIn vIn) vIn
+        let iA : Fin ((n + n) + n) → K := smc_appendVec (smc_appendVec iIn iNeg) iIn
+        let vB : Fin (n + (n + n)) → K := smc_appendVec vIn (smc_appendVec vIn vIn)
+        let iB : Fin (n + (n + n)) → K := smc_appendVec iIn (smc_appendVec iNeg iIn)
         refine ⟨vU, iU, ?_, vA, iA, ?_, vB, iB, ?_, ?_⟩
         · exact ⟨fun p => p177d_projRightVec_appendVec p177g1_emptyVec vIn p,
                  fun p => p177d_projRightVec_appendVec p177g1_emptyVec iIn p⟩
         · exact (p177d_tensorOpenPort_iff_of_ext hExtCup hExtId vU iU vA iA).mpr
             ⟨fun p => by
-               have hL_v : m177_projLeftVec (m177_projLeftVec vA) p = vIn p :=
+               have hL_v : smc_projLeftVec (smc_projLeftVec vA) p = vIn p :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec vIn vIn) vIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec vIn vIn) vIn q) p).trans
                    (p177d_projLeftVec_appendVec vIn vIn p)
-               have hR_v : m177_projRightVec (m177_projLeftVec vA) p = vIn p :=
+               have hR_v : smc_projRightVec (smc_projLeftVec vA) p = vIn p :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec vIn vIn) vIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec vIn vIn) vIn q) p).trans
                    (p177d_projRightVec_appendVec vIn vIn p)
-               have hL_i : m177_projLeftVec (m177_projLeftVec iA) p = iIn p :=
+               have hL_i : smc_projLeftVec (smc_projLeftVec iA) p = iIn p :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec iIn iNeg) iIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec iIn iNeg) iIn q) p).trans
                    (p177d_projLeftVec_appendVec iIn iNeg p)
-               have hR_i : m177_projRightVec (m177_projLeftVec iA) p = -(iIn p) :=
+               have hR_i : smc_projRightVec (smc_projLeftVec iA) p = -(iIn p) :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projLeftVec_appendVec (m177_appendVec iIn iNeg) iIn q) p).trans
+                   (fun q => p177d_projLeftVec_appendVec (smc_appendVec iIn iNeg) iIn q) p).trans
                    (p177d_projRightVec_appendVec iIn iNeg p)
                refine ⟨hL_v.trans hR_v.symm, ?_⟩
                rw [hL_i, hR_i]
                exact _root_.AxiomaticCircuits.add_neg_cancel (iIn p),
-             ⟨fun p => (p177d_projRightVec_appendVec (m177_appendVec vIn vIn) vIn p).trans
+             ⟨fun p => (p177d_projRightVec_appendVec (smc_appendVec vIn vIn) vIn p).trans
                          (p177d_projRightVec_appendVec p177g1_emptyVec vIn p).symm,
-              fun p => (p177d_projRightVec_appendVec (m177_appendVec iIn iNeg) iIn p).trans
+              fun p => (p177d_projRightVec_appendVec (smc_appendVec iIn iNeg) iIn p).trans
                          (p177d_projRightVec_appendVec p177g1_emptyVec iIn p).symm⟩⟩
         · refine ⟨?_, ?_⟩
           · intro r
-            have h1 : ∀ p : Fin n, m177_projLeftVec (m177_projLeftVec vA) p = vIn p :=
+            have h1 : ∀ p : Fin n, smc_projLeftVec (smc_projLeftVec vA) p = vIn p :=
               fun p => (p177d_projLeftVec_congr
-                (fun q => p177d_projLeftVec_appendVec (m177_appendVec vIn vIn) vIn q) p).trans
+                (fun q => p177d_projLeftVec_appendVec (smc_appendVec vIn vIn) vIn q) p).trans
                 (p177d_projLeftVec_appendVec vIn vIn p)
-            have h2 : ∀ p : Fin n, m177_projRightVec (m177_projLeftVec vA) p = vIn p :=
+            have h2 : ∀ p : Fin n, smc_projRightVec (smc_projLeftVec vA) p = vIn p :=
               fun p => (p177d_projRightVec_congr
-                (fun q => p177d_projLeftVec_appendVec (m177_appendVec vIn vIn) vIn q) p).trans
+                (fun q => p177d_projLeftVec_appendVec (smc_appendVec vIn vIn) vIn q) p).trans
                 (p177d_projRightVec_appendVec vIn vIn p)
-            have h3 : ∀ p : Fin n, m177_projRightVec vA p = vIn p :=
-              fun p => p177d_projRightVec_appendVec (m177_appendVec vIn vIn) vIn p
+            have h3 : ∀ p : Fin n, smc_projRightVec vA p = vIn p :=
+              fun p => p177d_projRightVec_appendVec (smc_appendVec vIn vIn) vIn p
             exact (p177d_appendVec_congr h1 (p177d_appendVec_congr h2 h3) r).symm
           · intro r
-            have h1 : ∀ p : Fin n, m177_projLeftVec (m177_projLeftVec iA) p = iIn p :=
+            have h1 : ∀ p : Fin n, smc_projLeftVec (smc_projLeftVec iA) p = iIn p :=
               fun p => (p177d_projLeftVec_congr
-                (fun q => p177d_projLeftVec_appendVec (m177_appendVec iIn iNeg) iIn q) p).trans
+                (fun q => p177d_projLeftVec_appendVec (smc_appendVec iIn iNeg) iIn q) p).trans
                 (p177d_projLeftVec_appendVec iIn iNeg p)
-            have h2 : ∀ p : Fin n, m177_projRightVec (m177_projLeftVec iA) p = iNeg p :=
+            have h2 : ∀ p : Fin n, smc_projRightVec (smc_projLeftVec iA) p = iNeg p :=
               fun p => (p177d_projRightVec_congr
-                (fun q => p177d_projLeftVec_appendVec (m177_appendVec iIn iNeg) iIn q) p).trans
+                (fun q => p177d_projLeftVec_appendVec (smc_appendVec iIn iNeg) iIn q) p).trans
                 (p177d_projRightVec_appendVec iIn iNeg p)
-            have h3 : ∀ p : Fin n, m177_projRightVec iA p = iIn p :=
-              fun p => p177d_projRightVec_appendVec (m177_appendVec iIn iNeg) iIn p
+            have h3 : ∀ p : Fin n, smc_projRightVec iA p = iIn p :=
+              fun p => p177d_projRightVec_appendVec (smc_appendVec iIn iNeg) iIn p
             exact (p177d_appendVec_congr h1 (p177d_appendVec_congr h2 h3) r).symm
         · exact (p177d_tensorOpenPort_iff_of_ext hExtId hExtCap vB iB vOut iOut).mpr
-            ⟨⟨fun p => (hv p).trans (p177d_projLeftVec_appendVec vIn (m177_appendVec vIn vIn) p).symm,
-              fun p => (hi p).trans (p177d_projLeftVec_appendVec iIn (m177_appendVec iNeg iIn) p).symm⟩,
+            ⟨⟨fun p => (hv p).trans (p177d_projLeftVec_appendVec vIn (smc_appendVec vIn vIn) p).symm,
+              fun p => (hi p).trans (p177d_projLeftVec_appendVec iIn (smc_appendVec iNeg iIn) p).symm⟩,
              fun p => by
-               have hL_v : m177_projLeftVec (m177_projRightVec vB) p = vIn p :=
+               have hL_v : smc_projLeftVec (smc_projRightVec vB) p = vIn p :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projRightVec_appendVec vIn (m177_appendVec vIn vIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec vIn (smc_appendVec vIn vIn) q) p).trans
                    (p177d_projLeftVec_appendVec vIn vIn p)
-               have hR_v : m177_projRightVec (m177_projRightVec vB) p = vIn p :=
+               have hR_v : smc_projRightVec (smc_projRightVec vB) p = vIn p :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projRightVec_appendVec vIn (m177_appendVec vIn vIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec vIn (smc_appendVec vIn vIn) q) p).trans
                    (p177d_projRightVec_appendVec vIn vIn p)
-               have hL_i : m177_projLeftVec (m177_projRightVec iB) p = -(iIn p) :=
+               have hL_i : smc_projLeftVec (smc_projRightVec iB) p = -(iIn p) :=
                  (p177d_projLeftVec_congr
-                   (fun q => p177d_projRightVec_appendVec iIn (m177_appendVec iNeg iIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec iIn (smc_appendVec iNeg iIn) q) p).trans
                    (p177d_projLeftVec_appendVec iNeg iIn p)
-               have hR_i : m177_projRightVec (m177_projRightVec iB) p = iIn p :=
+               have hR_i : smc_projRightVec (smc_projRightVec iB) p = iIn p :=
                  (p177d_projRightVec_congr
-                   (fun q => p177d_projRightVec_appendVec iIn (m177_appendVec iNeg iIn) q) p).trans
+                   (fun q => p177d_projRightVec_appendVec iIn (smc_appendVec iNeg iIn) q) p).trans
                    (p177d_projRightVec_appendVec iNeg iIn p)
                refine ⟨hL_v.trans hR_v.symm, ?_⟩
                rw [hL_i, hR_i]
                exact _root_.AxiomaticCircuits.neg_add_cancel (iIn p)⟩
   · intro K _ m n R
-    have h_fwd : m177_isLosslessOpenPort R →
-        m177_isLosslessOpenPort (m177_openPortDualTranspose R) := by
+    have h_fwd : smc_isLosslessOpenPort R →
+        smc_isLosslessOpenPort (smc_openPortDualTranspose R) := by
       intro hL v2 i2 v1 i1 hRT
-      have h1 : m175_nof_dot v1 (fun p => -(i1 p)) = m175_nof_dot v2 (fun q => -(i2 q)) :=
+      have h1 : nofFld_nof_dot v1 (fun p => -(i1 p)) = nofFld_nof_dot v2 (fun q => -(i2 q)) :=
         hL v1 (fun p => -(i1 p)) v2 (fun q => -(i2 q)) hRT
       rw [p177g1_nof_dot_neg_right v1 i1, p177g1_nof_dot_neg_right v2 i2] at h1
-      calc m175_nof_dot v2 i2
-        _ = -(-(m175_nof_dot v2 i2)) := (_root_.AxiomaticCircuits.NonOrderedField.neg_neg _).symm
-        _ = -(-(m175_nof_dot v1 i1)) := by rw [← h1]
-        _ = m175_nof_dot v1 i1 := _root_.AxiomaticCircuits.NonOrderedField.neg_neg _
+      calc nofFld_nof_dot v2 i2
+        _ = -(-(nofFld_nof_dot v2 i2)) := (_root_.AxiomaticCircuits.NonOrderedField.neg_neg _).symm
+        _ = -(-(nofFld_nof_dot v1 i1)) := by rw [← h1]
+        _ = nofFld_nof_dot v1 i1 := _root_.AxiomaticCircuits.NonOrderedField.neg_neg _
     refine ⟨h_fwd, ?_⟩
     intro hExt
-    have h_inv : (m177_OpenPortECat K).equiv
-        (m177_openPortDualTranspose (m177_openPortDualTranspose R)) R := by
+    have h_inv : (smc_OpenPortECat K).equiv
+        (smc_openPortDualTranspose (smc_openPortDualTranspose R)) R := by
       intro v1 i1 v2 i2
       constructor
       · intro hRR
@@ -11613,46 +11613,46 @@ theorem m177_openPort_compact_closed_cup_cap_snake_and_transpose_duality :
                    (fun _ => rfl) (fun q => (_root_.AxiomaticCircuits.NonOrderedField.neg_neg (i2 q)).symm) hR
     refine ⟨h_inv, ⟨h_fwd, ?_⟩⟩
     intro hLT v1 i1 v2 i2 hR
-    have hRR : (m177_openPortDualTranspose (m177_openPortDualTranspose R)).rel v1 i1 v2 i2 :=
+    have hRR : (smc_openPortDualTranspose (smc_openPortDualTranspose R)).rel v1 i1 v2 i2 :=
       (h_inv v1 i1 v2 i2).mpr hR
-    have h1 : m175_nof_dot v2 (fun q => -(i2 q)) = m175_nof_dot v1 (fun p => -(i1 p)) :=
+    have h1 : nofFld_nof_dot v2 (fun q => -(i2 q)) = nofFld_nof_dot v1 (fun p => -(i1 p)) :=
       hLT v2 (fun q => -(i2 q)) v1 (fun p => -(i1 p)) hRR
     rw [p177g1_nof_dot_neg_right v2 i2, p177g1_nof_dot_neg_right v1 i1] at h1
-    calc m175_nof_dot v1 i1
-      _ = -(-(m175_nof_dot v1 i1)) := (_root_.AxiomaticCircuits.NonOrderedField.neg_neg _).symm
-      _ = -(-(m175_nof_dot v2 i2)) := by rw [← h1]
-      _ = m175_nof_dot v2 i2 := _root_.AxiomaticCircuits.NonOrderedField.neg_neg _
+    calc nofFld_nof_dot v1 i1
+      _ = -(-(nofFld_nof_dot v1 i1)) := (_root_.AxiomaticCircuits.NonOrderedField.neg_neg _).symm
+      _ = -(-(nofFld_nof_dot v2 i2)) := by rw [← h1]
+      _ = nofFld_nof_dot v2 i2 := _root_.AxiomaticCircuits.NonOrderedField.neg_neg _
 
 /-! #### 4. Compact-Closed Cup/Cap + KCL Sign-Twist Reconstruction of Traced Feedback (`Theorem 177.54`) -/
 
 /-- Compact-closed `Cup_k` + `Cap_k` + KCL sign-twist feedback construction on an
     `(m + k) → (n + k)` open multiphysics network `R`:
-    1. Creates a `2k`-wire `m177_openPortCup K k` pair `(vCupL ++ vCupR, iCupL ++ iCupR)`,
+    1. Creates a `2k`-wire `smc_openPortCup K k` pair `(vCupL ++ vCupR, iCupL ++ iCupR)`,
     2. Applies the KCL orientation sign-twist `iFbIn = -iCupR` on the feedback-entry branch,
     3. Feeds `(vIn ++ vCupL, iIn ++ iFbIn)` into `R` producing `(vOut ++ vFbOut, iOut ++ iFbOut)`,
-    4. Annihilates `(vFbOut ++ vCupR, iFbOut ++ iCupR)` via `m177_openPortCap K k`. -/
-def m177_cupCapFeedback {K : Type u} [NonOrderedField K] {m n k : Nat}
-    (R : m177_OpenPortRel K (m + k) (n + k)) : m177_OpenPortRel K m n where
+    4. Annihilates `(vFbOut ++ vCupR, iFbOut ++ iCupR)` via `smc_openPortCap K k`. -/
+def smc_cupCapFeedback {K : Type u} [NonOrderedField K] {m n k : Nat}
+    (R : smc_OpenPortRel K (m + k) (n + k)) : smc_OpenPortRel K m n where
   rel := fun vIn iIn vOut iOut =>
     ∃ (vZero iZero : Fin 0 → K)
       (vCupL vCupR iCupL iCupR iFbIn vFbOut iFbOut : Fin k → K),
-      (m177_openPortCup K k).rel vZero iZero
-        (m177_appendVec vCupL vCupR) (m177_appendVec iCupL iCupR) ∧
+      (smc_openPortCup K k).rel vZero iZero
+        (smc_appendVec vCupL vCupR) (smc_appendVec iCupL iCupR) ∧
       (∀ c : Fin k, iFbIn c = -(iCupR c)) ∧
-      R.rel (m177_appendVec vIn vCupL) (m177_appendVec iIn iFbIn)
-            (m177_appendVec vOut vFbOut) (m177_appendVec iOut iFbOut) ∧
-      (m177_openPortCap K k).rel
-        (m177_appendVec vFbOut vCupR) (m177_appendVec iFbOut iCupR)
+      R.rel (smc_appendVec vIn vCupL) (smc_appendVec iIn iFbIn)
+            (smc_appendVec vOut vFbOut) (smc_appendVec iOut iFbOut) ∧
+      (smc_openPortCap K k).rel
+        (smc_appendVec vFbOut vCupR) (smc_appendVec iFbOut iCupR)
         vZero iZero
 
 private theorem p177g1_cupCapFeedback_loop_eq {K : Type u} [NonOrderedField K] {k : Nat}
     {vZero iZero : Fin 0 → K}
     {vCupL vCupR iCupL iCupR iFbIn vFbOut iFbOut : Fin k → K}
-    (hCup : (m177_openPortCup K k).rel vZero iZero
-      (m177_appendVec vCupL vCupR) (m177_appendVec iCupL iCupR))
+    (hCup : (smc_openPortCup K k).rel vZero iZero
+      (smc_appendVec vCupL vCupR) (smc_appendVec iCupL iCupR))
     (hTwist : ∀ c : Fin k, iFbIn c = -(iCupR c))
-    (hCap : (m177_openPortCap K k).rel
-      (m177_appendVec vFbOut vCupR) (m177_appendVec iFbOut iCupR)
+    (hCap : (smc_openPortCap K k).rel
+      (smc_appendVec vFbOut vCupR) (smc_appendVec iFbOut iCupR)
       vZero iZero) :
     (∀ c : Fin k, vFbOut c = vCupL c) ∧
     (∀ c : Fin k, iFbOut c = iFbIn c) := by
@@ -11675,47 +11675,47 @@ private theorem p177g1_cupCapFeedback_loop_eq {K : Type u} [NonOrderedField K] {
       p177g1_nof_eq_neg_of_add_eq_zero_left hiCap_sum
     exact hiOut_neg.trans (hTwist c).symm
 
-/-- **Theorem 177.54 (`m177_compact_closed_cup_cap_induces_traced_feedback`)**:
-    **Compact-Closed `Cup_k + Cap_k + KCL Sign-Twist` Identically Reconstructs `m177_traceOpenPort`**:
+/-- **Theorem 177.54 (`smc_compact_closed_cup_cap_induces_traced_feedback`)**:
+    **Compact-Closed `Cup_k + Cap_k + KCL Sign-Twist` Identically Reconstructs `smc_traceOpenPort`**:
     Over ANY `[NonOrderedField K]`:
     1. **Exact Extensional Equivalence (`Cup_k + Cap_k + Twist ≈ Tr^k`)**:
-       For every extensional `(m + k) → (n + k)` network `R` (`m177_isExtOpenPort R`, including every
-       morphism of `m177_ExtOpenPortECat K`),
-       `∀ vIn iIn vOut iOut, (m177_cupCapFeedback R).rel vIn iIn vOut iOut ↔ (m177_traceOpenPort R).rel vIn iIn vOut iOut`
+       For every extensional `(m + k) → (n + k)` network `R` (`smc_isExtOpenPort R`, including every
+       morphism of `smc_ExtOpenPortECat K`),
+       `∀ vIn iIn vOut iOut, (smc_cupCapFeedback R).rel vIn iIn vOut iOut ↔ (smc_traceOpenPort R).rel vIn iIn vOut iOut`
        (and the reverse embedding `traceOpenPort R → cupCapFeedback R` holds unconditionally for ALL `R`);
     2. **Unconditional Tellegen Losslessness & Brune Passivity Closure**:
-       For EVERY `R` (even without extensionality), `m177_isLosslessOpenPort R → m177_isLosslessOpenPort (m177_cupCapFeedback R)`
-       over `[NonOrderedField K]` and `m177_isPassiveOpenPort R → m177_isPassiveOpenPort (m177_cupCapFeedback R)`
+       For EVERY `R` (even without extensionality), `smc_isLosslessOpenPort R → smc_isLosslessOpenPort (smc_cupCapFeedback R)`
+       over `[NonOrderedField K]` and `smc_isPassiveOpenPort R → smc_isPassiveOpenPort (smc_cupCapFeedback R)`
        over `[OrderedField F]`. -/
-theorem m177_compact_closed_cup_cap_induces_traced_feedback :
+theorem smc_compact_closed_cup_cap_induces_traced_feedback :
     (∀ {K : Type u} [NonOrderedField K] {m n k : Nat}
-       (R : m177_OpenPortRel K (m + k) (n + k)),
-      m177_isExtOpenPort R →
+       (R : smc_OpenPortRel K (m + k) (n + k)),
+      smc_isExtOpenPort R →
       ∀ (vIn iIn : Fin m → K) (vOut iOut : Fin n → K),
-        (m177_cupCapFeedback R).rel vIn iIn vOut iOut ↔
-        (m177_traceOpenPort R).rel vIn iIn vOut iOut) ∧
+        (smc_cupCapFeedback R).rel vIn iIn vOut iOut ↔
+        (smc_traceOpenPort R).rel vIn iIn vOut iOut) ∧
     (∀ {K : Type u} [NonOrderedField K] {m n k : Nat}
-       (R : m177_ExtOpenPortRel K (m + k) (n + k))
+       (R : smc_ExtOpenPortRel K (m + k) (n + k))
        (vIn iIn : Fin m → K) (vOut iOut : Fin n → K),
-      (m177_cupCapFeedback R.toRel).rel vIn iIn vOut iOut ↔
-      (m177_traceOpenPort R.toRel).rel vIn iIn vOut iOut) ∧
+      (smc_cupCapFeedback R.toRel).rel vIn iIn vOut iOut ↔
+      (smc_traceOpenPort R.toRel).rel vIn iIn vOut iOut) ∧
     (∀ {K : Type u} [NonOrderedField K] {m n k : Nat}
-       (R : m177_OpenPortRel K (m + k) (n + k))
+       (R : smc_OpenPortRel K (m + k) (n + k))
        (vIn iIn : Fin m → K) (vOut iOut : Fin n → K),
-      (m177_traceOpenPort R).rel vIn iIn vOut iOut →
-      (m177_cupCapFeedback R).rel vIn iIn vOut iOut) ∧
+      (smc_traceOpenPort R).rel vIn iIn vOut iOut →
+      (smc_cupCapFeedback R).rel vIn iIn vOut iOut) ∧
     (∀ {K : Type u} [NonOrderedField K] {m n k : Nat}
-       (R : m177_OpenPortRel K (m + k) (n + k)),
-      m177_isLosslessOpenPort R → m177_isLosslessOpenPort (m177_cupCapFeedback R)) ∧
+       (R : smc_OpenPortRel K (m + k) (n + k)),
+      smc_isLosslessOpenPort R → smc_isLosslessOpenPort (smc_cupCapFeedback R)) ∧
     (∀ {F : Type u} [OrderedField F] {m n k : Nat}
-       (R : m177_OpenPortRel F (m + k) (n + k)),
-      m177_isPassiveOpenPort R → m177_isPassiveOpenPort (m177_cupCapFeedback R)) := by
+       (R : smc_OpenPortRel F (m + k) (n + k)),
+      smc_isPassiveOpenPort R → smc_isPassiveOpenPort (smc_cupCapFeedback R)) := by
   have h_trace_to_cupCap :
       ∀ {K : Type u} [NonOrderedField K] {m n k : Nat}
-        (R : m177_OpenPortRel K (m + k) (n + k))
+        (R : smc_OpenPortRel K (m + k) (n + k))
         (vIn iIn : Fin m → K) (vOut iOut : Fin n → K),
-        (m177_traceOpenPort R).rel vIn iIn vOut iOut →
-        (m177_cupCapFeedback R).rel vIn iIn vOut iOut := by
+        (smc_traceOpenPort R).rel vIn iIn vOut iOut →
+        (smc_cupCapFeedback R).rel vIn iIn vOut iOut := by
     intro K _ m n k R vIn iIn vOut iOut ⟨vFb, iFb, hR⟩
     let iCupR : Fin k → K := fun c => -(iFb c)
     refine ⟨p177g1_emptyVec, p177g1_emptyVec,
@@ -11740,11 +11740,11 @@ theorem m177_compact_closed_cup_cap_induces_traced_feedback :
       exact _root_.AxiomaticCircuits.add_neg_cancel (iFb c)
   have h_iff_of_ext :
       ∀ {K : Type u} [NonOrderedField K] {m n k : Nat}
-        (R : m177_OpenPortRel K (m + k) (n + k)),
-        m177_isExtOpenPort R →
+        (R : smc_OpenPortRel K (m + k) (n + k)),
+        smc_isExtOpenPort R →
         ∀ (vIn iIn : Fin m → K) (vOut iOut : Fin n → K),
-          (m177_cupCapFeedback R).rel vIn iIn vOut iOut ↔
-          (m177_traceOpenPort R).rel vIn iIn vOut iOut := by
+          (smc_cupCapFeedback R).rel vIn iIn vOut iOut ↔
+          (smc_traceOpenPort R).rel vIn iIn vOut iOut := by
     intro K _ m n k R hExt vIn iIn vOut iOut
     constructor
     · intro ⟨vZero, iZero, vCupL, vCupR, iCupL, iCupR, iFbIn, vFbOut, iFbOut,
@@ -11764,38 +11764,38 @@ theorem m177_compact_closed_cup_cap_induces_traced_feedback :
        hCup, hTwist, hR, hCap⟩
     have ⟨hvLoop, hiLoop⟩ := p177g1_cupCapFeedback_loop_eq hCup hTwist hCap
     have h_eq := hLossless
-      (m177_appendVec vIn vCupL) (m177_appendVec iIn iFbIn)
-      (m177_appendVec vOut vFbOut) (m177_appendVec iOut iFbOut) hR
-    rw [(m177_nof_finSum_append_and_dot_append (K := K)).2 m k vIn iIn vCupL iFbIn,
-        (m177_nof_finSum_append_and_dot_append (K := K)).2 n k vOut iOut vFbOut iFbOut] at h_eq
-    have h_fb_dot : m175_nof_dot vFbOut iFbOut = m175_nof_dot vCupL iFbIn :=
+      (smc_appendVec vIn vCupL) (smc_appendVec iIn iFbIn)
+      (smc_appendVec vOut vFbOut) (smc_appendVec iOut iFbOut) hR
+    rw [(smc_nof_finSum_append_and_dot_append (K := K)).2 m k vIn iIn vCupL iFbIn,
+        (smc_nof_finSum_append_and_dot_append (K := K)).2 n k vOut iOut vFbOut iFbOut] at h_eq
+    have h_fb_dot : nofFld_nof_dot vFbOut iFbOut = nofFld_nof_dot vCupL iFbIn :=
       p177g1_nof_dot_congr hvLoop hiLoop
     rw [h_fb_dot] at h_eq
-    calc m175_nof_dot vIn iIn
-      _ = (m175_nof_dot vIn iIn + m175_nof_dot vCupL iFbIn) - m175_nof_dot vCupL iFbIn :=
+    calc nofFld_nof_dot vIn iIn
+      _ = (nofFld_nof_dot vIn iIn + nofFld_nof_dot vCupL iFbIn) - nofFld_nof_dot vCupL iFbIn :=
         (_root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _).symm
-      _ = (m175_nof_dot vOut iOut + m175_nof_dot vCupL iFbIn) - m175_nof_dot vCupL iFbIn := by
+      _ = (nofFld_nof_dot vOut iOut + nofFld_nof_dot vCupL iFbIn) - nofFld_nof_dot vCupL iFbIn := by
         rw [h_eq]
-      _ = m175_nof_dot vOut iOut := _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _
+      _ = nofFld_nof_dot vOut iOut := _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _
   · intro F _ m n k R hPassive vIn iIn vOut iOut
       ⟨vZero, iZero, vCupL, vCupR, iCupL, iCupR, iFbIn, vFbOut, iFbOut,
        hCup, hTwist, hR, hCap⟩
     have ⟨hvLoop, hiLoop⟩ := p177g1_cupCapFeedback_loop_eq hCup hTwist hCap
     have h_ineq := hPassive
-      (m177_appendVec vIn vCupL) (m177_appendVec iIn iFbIn)
-      (m177_appendVec vOut vFbOut) (m177_appendVec iOut iFbOut) hR
+      (smc_appendVec vIn vCupL) (smc_appendVec iIn iFbIn)
+      (smc_appendVec vOut vFbOut) (smc_appendVec iOut iFbOut) hR
     have h_in_split :
-        dot (m177_appendVec vIn vCupL) (m177_appendVec iIn iFbIn) =
+        dot (smc_appendVec vIn vCupL) (smc_appendVec iIn iFbIn) =
           dot vIn iIn + dot vCupL iFbIn := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot]
-      exact (m177_nof_finSum_append_and_dot_append (K := F)).2 m k vIn iIn vCupL iFbIn
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot]
+      exact (smc_nof_finSum_append_and_dot_append (K := F)).2 m k vIn iIn vCupL iFbIn
     have h_out_split :
-        dot (m177_appendVec vOut vFbOut) (m177_appendVec iOut iFbOut) =
+        dot (smc_appendVec vOut vFbOut) (smc_appendVec iOut iFbOut) =
           dot vOut iOut + dot vCupL iFbIn := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot,
-          (m177_nof_finSum_append_and_dot_append (K := F)).2 n k vOut iOut vFbOut iFbOut,
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot,
+          (smc_nof_finSum_append_and_dot_append (K := F)).2 n k vOut iOut vFbOut iFbOut,
           p177g1_nof_dot_congr hvLoop hiLoop]
     have h_cancel :
         (dot vIn iIn + dot vCupL iFbIn) - (dot vOut iOut + dot vCupL iFbIn) =
@@ -11811,15 +11811,15 @@ theorem m177_compact_closed_cup_cap_induces_traced_feedback :
 
 /-- Projective `GL(2, K)` / `SL(2, K)` Möbius driving-point impedance transformation
     `M ⋆ Z = (A Z + B) / (C Z + D)` of a 2-port ABCD matrix `M = [A, B; C, D]` terminated in `Z`. -/
-def m177_abcdMobius {K : Type u} [NonOrderedField K] (M : m177_ABCDMatrix K) (Z : K) : K :=
+def smc_abcdMobius {K : Type u} [NonOrderedField K] (M : smc_ABCDMatrix K) (Z : K) : K :=
   (M.A * Z + M.B) / (M.C * Z + M.D)
 
 private theorem p177g1_abcd_linear_comb_mul_den {K : Type u} [NonOrderedField K]
-    (p q : K) (M2 : m177_ABCDMatrix K) (Z : K)
+    (p q : K) (M2 : smc_ABCDMatrix K) (Z : K)
     (hd2 : M2.C * Z + M2.D ≠ 0) :
-    (p * m177_abcdMobius M2 Z + q) * (M2.C * Z + M2.D) =
+    (p * smc_abcdMobius M2 Z + q) * (M2.C * Z + M2.D) =
       (p * M2.A + q * M2.C) * Z + (p * M2.B + q * M2.D) := by
-  unfold m177_abcdMobius
+  unfold smc_abcdMobius
   let N2 := M2.A * Z + M2.B
   let D2 := M2.C * Z + M2.D
   calc (p * (N2 / D2) + q) * D2
@@ -11840,9 +11840,9 @@ private theorem p177g1_abcd_linear_comb_mul_den {K : Type u} [NonOrderedField K]
       rw [← NonOrderedField.right_distrib (p * M2.A) (q * M2.C) Z]
 
 private theorem p177g1_abcd_cross_diff {K : Type u} [NonOrderedField K]
-    (M : m177_ABCDMatrix K) (Z1 Z2 : K) :
+    (M : smc_ABCDMatrix K) (Z1 Z2 : K) :
     (M.A * Z1 + M.B) * (M.C * Z2 + M.D) - (M.A * Z2 + M.B) * (M.C * Z1 + M.D) =
-      m177_abcdDet M * (Z1 - Z2) := by
+      smc_abcdDet M * (Z1 - Z2) := by
   have h1 : (M.A * Z1 + M.B) * (M.C * Z2 + M.D) =
       ((M.A * M.C) * (Z1 * Z2) + (M.B * M.D)) + ((M.A * M.D) * Z1 + (M.B * M.C) * Z2) := by
     calc (M.A * Z1 + M.B) * (M.C * Z2 + M.D)
@@ -11917,61 +11917,61 @@ private theorem p177g1_abcd_cross_diff {K : Type u} [NonOrderedField K]
             NonOrderedField.add_comm (-((M.B * M.C) * Z1)) ((M.B * M.C) * Z2),
             ← NonOrderedField.sub_def]
       rw [h_neg, ← NonOrderedField.sub_def]
-    _ = m177_abcdDet M * (Z1 - Z2) :=
+    _ = smc_abcdDet M * (Z1 - Z2) :=
       (_root_.AxiomaticCircuits.NonOrderedField.sub_mul (M.A * M.D) (M.B * M.C) (Z1 - Z2)).symm
 
-/-- **Theorem 177.55 (`m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_points`)**:
+/-- **Theorem 177.55 (`smc_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_points`)**:
     **`SL(2, K)` Projective Möbius ABCD Impedance Action, Determinant Difference Quotient & Cayley Eigen-Scaling**:
     Over ANY `[NonOrderedField K]`:
     1. **Möbius Identity & Cascade Homomorphism**:
-       `m177_abcdMobius ⟨1, 0, 0, 1⟩ Z = Z`, and whenever `M2.C * Z + M2.D ≠ 0` and
-       `M1.C * (m177_abcdMobius M2 Z) + M1.D ≠ 0`, `(m177_abcdMul M1 M2).C * Z + (m177_abcdMul M1 M2).D ≠ 0`
-       and `m177_abcdMobius (m177_abcdMul M1 M2) Z = m177_abcdMobius M1 (m177_abcdMobius M2 Z)`;
+       `smc_abcdMobius ⟨1, 0, 0, 1⟩ Z = Z`, and whenever `M2.C * Z + M2.D ≠ 0` and
+       `M1.C * (smc_abcdMobius M2 Z) + M1.D ≠ 0`, `(smc_abcdMul M1 M2).C * Z + (smc_abcdMul M1 M2).D ≠ 0`
+       and `smc_abcdMobius (smc_abcdMul M1 M2) Z = smc_abcdMobius M1 (smc_abcdMobius M2 Z)`;
     2. **Exact Determinant Difference Quotient & Isolation-Injectivity Dichotomy**:
        Whenever `M.C * Z1 + M.D ≠ 0` and `M.C * Z2 + M.D ≠ 0`,
-       `m177_abcdMobius M Z1 - m177_abcdMobius M Z2 = (m177_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D))`
+       `smc_abcdMobius M Z1 - smc_abcdMobius M Z2 = (smc_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D))`
        (forcing `abcdMobius M Z1 = abcdMobius M Z2` complete load isolation when `det M = 0`, and
        strict injectivity `abcdMobius M Z1 = abcdMobius M Z2 ↔ Z1 = Z2` when `det M ≠ 0`);
     3. **Symmetric Image-Impedance Fixed-Point & Hyperbolic Cayley Reflection Multiplicativity**:
-       For a symmetric unimodular stage (`M.A = M.D`, `m177_abcdDet M = 1`) with characteristic
+       For a symmetric unimodular stage (`M.A = M.D`, `smc_abcdDet M = 1`) with characteristic
        impedance `Z0 : K` satisfying `M.C * (Z0 * Z0) = M.B`:
        - `(M.A - M.C * Z0) * (M.A + M.C * Z0) = 1` (reciprocal hyperbolic eigenvalues),
-       - if `M.C * Z0 + M.A ≠ 0`, then `m177_abcdMobius M Z0 = Z0`,
-       - whenever `M.C * Z + M.D ≠ 0`, `m177_abcdMobius M Z + Z0 ≠ 0`, `Z + Z0 ≠ 0`, and
+       - if `M.C * Z0 + M.A ≠ 0`, then `smc_abcdMobius M Z0 = Z0`,
+       - whenever `M.C * Z + M.D ≠ 0`, `smc_abcdMobius M Z + Z0 ≠ 0`, `Z + Z0 ≠ 0`, and
          `M.A + M.C * Z0 ≠ 0`,
-         `(m177_abcdMobius M Z - Z0) / (m177_abcdMobius M Z + Z0) = ((M.A - M.C * Z0) / (M.A + M.C * Z0)) * ((Z - Z0) / (Z + Z0))`. -/
-theorem m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_points
+         `(smc_abcdMobius M Z - Z0) / (smc_abcdMobius M Z + Z0) = ((M.A - M.C * Z0) / (M.A + M.C * Z0)) * ((Z - Z0) / (Z + Z0))`. -/
+theorem smc_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_points
     {K : Type u} [NonOrderedField K] :
-    ((∀ Z : K, m177_abcdMobius (⟨1, 0, 0, 1⟩ : m177_ABCDMatrix K) Z = Z) ∧
-     (∀ (M1 M2 : m177_ABCDMatrix K) (Z : K),
+    ((∀ Z : K, smc_abcdMobius (⟨1, 0, 0, 1⟩ : smc_ABCDMatrix K) Z = Z) ∧
+     (∀ (M1 M2 : smc_ABCDMatrix K) (Z : K),
         M2.C * Z + M2.D ≠ 0 →
-        M1.C * (m177_abcdMobius M2 Z) + M1.D ≠ 0 →
-        (m177_abcdMul M1 M2).C * Z + (m177_abcdMul M1 M2).D ≠ 0 ∧
-        m177_abcdMobius (m177_abcdMul M1 M2) Z =
-          m177_abcdMobius M1 (m177_abcdMobius M2 Z))) ∧
-    (∀ (M : m177_ABCDMatrix K) (Z1 Z2 : K),
+        M1.C * (smc_abcdMobius M2 Z) + M1.D ≠ 0 →
+        (smc_abcdMul M1 M2).C * Z + (smc_abcdMul M1 M2).D ≠ 0 ∧
+        smc_abcdMobius (smc_abcdMul M1 M2) Z =
+          smc_abcdMobius M1 (smc_abcdMobius M2 Z))) ∧
+    (∀ (M : smc_ABCDMatrix K) (Z1 Z2 : K),
       M.C * Z1 + M.D ≠ 0 →
       M.C * Z2 + M.D ≠ 0 →
-      m177_abcdMobius M Z1 - m177_abcdMobius M Z2 =
-        (m177_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D)) ∧
-      (m177_abcdDet M = 0 → m177_abcdMobius M Z1 = m177_abcdMobius M Z2) ∧
-      (m177_abcdDet M ≠ 0 → (m177_abcdMobius M Z1 = m177_abcdMobius M Z2 ↔ Z1 = Z2))) ∧
-    (∀ (M : m177_ABCDMatrix K) (Z0 : K),
+      smc_abcdMobius M Z1 - smc_abcdMobius M Z2 =
+        (smc_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D)) ∧
+      (smc_abcdDet M = 0 → smc_abcdMobius M Z1 = smc_abcdMobius M Z2) ∧
+      (smc_abcdDet M ≠ 0 → (smc_abcdMobius M Z1 = smc_abcdMobius M Z2 ↔ Z1 = Z2))) ∧
+    (∀ (M : smc_ABCDMatrix K) (Z0 : K),
       M.A = M.D →
-      m177_abcdDet M = 1 →
+      smc_abcdDet M = 1 →
       M.C * (Z0 * Z0) = M.B →
       (M.A - M.C * Z0) * (M.A + M.C * Z0) = 1 ∧
-      (M.C * Z0 + M.A ≠ 0 → m177_abcdMobius M Z0 = Z0) ∧
+      (M.C * Z0 + M.A ≠ 0 → smc_abcdMobius M Z0 = Z0) ∧
       (∀ Z : K,
         M.C * Z + M.D ≠ 0 →
-        m177_abcdMobius M Z + Z0 ≠ 0 →
+        smc_abcdMobius M Z + Z0 ≠ 0 →
         Z + Z0 ≠ 0 →
         M.A + M.C * Z0 ≠ 0 →
-        (m177_abcdMobius M Z - Z0) / (m177_abcdMobius M Z + Z0) =
+        (smc_abcdMobius M Z - Z0) / (smc_abcdMobius M Z + Z0) =
           ((M.A - M.C * Z0) / (M.A + M.C * Z0)) * ((Z - Z0) / (Z + Z0)))) := by
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · intro Z
-    unfold m177_abcdMobius
+    unfold smc_abcdMobius
     show ((1 : K) * Z + 0) / ((0 : K) * Z + 1) = Z
     rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.add_zero,
         _root_.AxiomaticCircuits.NonOrderedField.zero_mul, _root_.AxiomaticCircuits.zero_add]
@@ -11980,18 +11980,18 @@ theorem m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_po
       _ = Z := NonOrderedField.mul_div_cancel_right Z NonOrderedField.one_ne_zero
   · intro M1 M2 Z hd2 hd1
     have h_num :
-        (M1.A * m177_abcdMobius M2 Z + M1.B) * (M2.C * Z + M2.D) =
-          (m177_abcdMul M1 M2).A * Z + (m177_abcdMul M1 M2).B :=
+        (M1.A * smc_abcdMobius M2 Z + M1.B) * (M2.C * Z + M2.D) =
+          (smc_abcdMul M1 M2).A * Z + (smc_abcdMul M1 M2).B :=
       p177g1_abcd_linear_comb_mul_den M1.A M1.B M2 Z hd2
     have h_den :
-        (M1.C * m177_abcdMobius M2 Z + M1.D) * (M2.C * Z + M2.D) =
-          (m177_abcdMul M1 M2).C * Z + (m177_abcdMul M1 M2).D :=
+        (M1.C * smc_abcdMobius M2 Z + M1.D) * (M2.C * Z + M2.D) =
+          (smc_abcdMul M1 M2).C * Z + (smc_abcdMul M1 M2).D :=
       p177g1_abcd_linear_comb_mul_den M1.C M1.D M2 Z hd2
-    have hd12 : (m177_abcdMul M1 M2).C * Z + (m177_abcdMul M1 M2).D ≠ 0 := by
+    have hd12 : (smc_abcdMul M1 M2).C * Z + (smc_abcdMul M1 M2).D ≠ 0 := by
       rw [← h_den]
       exact NonOrderedField.mul_ne_zero hd1 hd2
     refine ⟨hd12, ?_⟩
-    unfold m177_abcdMobius at *
+    unfold smc_abcdMobius at *
     apply _root_.AxiomaticCircuits.shared_137_p177f1_nof_div_eq_div_of_cross_mul hd12 hd1
     rw [← h_num, ← h_den,
         NonOrderedField.mul_assoc (M1.A * ((M2.A * Z + M2.B) / (M2.C * Z + M2.D)) + M1.B)
@@ -12002,9 +12002,9 @@ theorem m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_po
     have h_prod_ne : (M.C * Z1 + M.D) * (M.C * Z2 + M.D) ≠ 0 :=
       NonOrderedField.mul_ne_zero hd1 hd2
     have h_diff :
-        m177_abcdMobius M Z1 - m177_abcdMobius M Z2 =
-          (m177_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D)) := by
-      unfold m177_abcdMobius
+        smc_abcdMobius M Z1 - smc_abcdMobius M Z2 =
+          (smc_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D)) := by
+      unfold smc_abcdMobius
       rw [_root_.AxiomaticCircuits.shared_594_p177g1_nof_div_sub_div (M.A * Z1 + M.B) (M.A * Z2 + M.B) hd1 hd2,
           p177g1_abcd_cross_diff M Z1 Z2]
     refine ⟨h_diff, ?_, ?_⟩
@@ -12014,12 +12014,12 @@ theorem m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_po
     · intro hdet_ne
       constructor
       · intro h_eq
-        have h_sub0 : m177_abcdMobius M Z1 - m177_abcdMobius M Z2 = 0 :=
+        have h_sub0 : smc_abcdMobius M Z1 - smc_abcdMobius M Z2 = 0 :=
           NonOrderedField.sub_eq_zero_iff.mpr h_eq
         rw [h_diff] at h_sub0
-        have h_num0 : m177_abcdDet M * (Z1 - Z2) = 0 := by
-          calc m177_abcdDet M * (Z1 - Z2)
-            _ = ((m177_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D))) *
+        have h_num0 : smc_abcdDet M * (Z1 - Z2) = 0 := by
+          calc smc_abcdDet M * (Z1 - Z2)
+            _ = ((smc_abcdDet M * (Z1 - Z2)) / ((M.C * Z1 + M.D) * (M.C * Z2 + M.D))) *
                   ((M.C * Z1 + M.D) * (M.C * Z2 + M.D)) :=
               (_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ h_prod_ne).symm
             _ = 0 * ((M.C * Z1 + M.D) * (M.C * Z2 + M.D)) := by rw [h_sub0]
@@ -12057,7 +12057,7 @@ theorem m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_po
         _ = 1 := hDet
     refine ⟨h_eigen_prod, ?_, ?_⟩
     · intro hDen0
-      unfold m177_abcdMobius
+      unfold smc_abcdMobius
       rw [← hSym, ← hZ0]
       have h_num_fac : M.A * Z0 + M.C * (Z0 * Z0) = Z0 * (M.C * Z0 + M.A) := by
         calc M.A * Z0 + M.C * (Z0 * Z0)
@@ -12072,7 +12072,7 @@ theorem m177_hyperbolic_mobius_abcd_action_and_characteristic_impedance_fixed_po
       exact NonOrderedField.mul_div_cancel_right Z0 hDen0
     · intro Z hd hW_add hZ_add hEigen_add
       let D := M.C * Z + M.D
-      let W := m177_abcdMobius M Z
+      let W := smc_abcdMobius M Z
       have hWD : W * D = M.A * Z + M.B := _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel (M.A * Z + M.B) hd
       have hZ0D : Z0 * D = (M.C * Z0) * Z + M.A * Z0 := by
         show Z0 * (M.C * Z + M.D) = (M.C * Z0) * Z + M.A * Z0
@@ -12244,10 +12244,10 @@ theorem shared_606_p177g2_nof_div_div_cancel_denom {K : Type u} [NonOrderedField
 
 /-! #### 1. Theorem 177.56: Symplectic `2 × 2` Block Power Balance & Real Lossless 2-Port Transformer-vs-Gyrator Dichotomy -/
 
-/-- **Theorem 177.56 (`m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2`)**:
+/-- **Theorem 177.56 (`smc_symplectic_2x2_block_group_and_lossless_2port_iff_sl2`)**:
     **Universal Quadratic ABCD Power Balance, Lossless 2-Port Algebraic Equivalence &
     Emergent Real Transformer-vs-Gyrator Dichotomy**:
-    For ANY `M : m177_ABCDMatrix K` over `[NonOrderedField K]` (`v1 = M.A * v2 + M.B * i2`,
+    For ANY `M : smc_ABCDMatrix K` over `[NonOrderedField K]` (`v1 = M.A * v2 + M.B * i2`,
     `i1 = M.C * v2 + M.D * i2`):
     1. **Exact Quadratic Power Balance Identity**:
        `(M.A * v2 + M.B * i2) * (M.C * v2 + M.D * i2) - v2 * i2 =
@@ -12256,12 +12256,12 @@ theorem shared_606_p177g2_nof_div_div_cancel_denom {K : Type u} [NonOrderedField
        `(∀ v2 i2 : K, (M.A * v2 + M.B * i2) * (M.C * v2 + M.D * i2) = v2 * i2) ↔
           (M.A * M.C = 0 ∧ M.B * M.D = 0 ∧ M.A * M.D + M.B * M.C = 1)`;
     3. **Emergent Real Transformer-vs-Gyrator Dichotomy** (when `(1 : K) + 1 ≠ 0`):
-       - **Lossless + Reciprocal (`m177_abcdDet M = 1`)** `↔`
+       - **Lossless + Reciprocal (`smc_abcdDet M = 1`)** `↔`
          `M.B = 0 ∧ M.C = 0 ∧ M.A * M.D = 1` (pure ideal transformer, forbidding nonzero series/shunt `B, C`!),
-       - **Lossless + Anti-Reciprocal (`m177_abcdDet M = -(1 : K)`)** `↔`
+       - **Lossless + Anti-Reciprocal (`smc_abcdDet M = -(1 : K)`)** `↔`
          `M.A = 0 ∧ M.D = 0 ∧ M.B * M.C = 1` (pure Tellegen gyrator!). -/
-theorem m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
-    {K : Type u} [NonOrderedField K] (M : m177_ABCDMatrix K) :
+theorem smc_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
+    {K : Type u} [NonOrderedField K] (M : smc_ABCDMatrix K) :
     (∀ v2 i2 : K,
       (M.A * v2 + M.B * i2) * (M.C * v2 + M.D * i2) - v2 * i2 =
         (M.A * M.C) * (v2 * v2) + (M.A * M.D + M.B * M.C - 1) * (v2 * i2) +
@@ -12270,10 +12270,10 @@ theorem m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
       (M.A * M.C = 0 ∧ M.B * M.D = 0 ∧ M.A * M.D + M.B * M.C = 1)) ∧
     (((1 : K) + 1 ≠ 0) →
       (((∀ v2 i2 : K, (M.A * v2 + M.B * i2) * (M.C * v2 + M.D * i2) = v2 * i2) ∧
-          m177_abcdDet M = 1 ↔
+          smc_abcdDet M = 1 ↔
         (M.B = 0 ∧ M.C = 0 ∧ M.A * M.D = 1)) ∧
        ((∀ v2 i2 : K, (M.A * v2 + M.B * i2) * (M.C * v2 + M.D * i2) = v2 * i2) ∧
-          m177_abcdDet M = -(1 : K) ↔
+          smc_abcdDet M = -(1 : K) ↔
         (M.A = 0 ∧ M.D = 0 ∧ M.B * M.C = 1)))) := by
   have h_quad : ∀ v2 i2 : K,
       (M.A * v2 + M.B * i2) * (M.C * v2 + M.D * i2) - v2 * i2 =
@@ -12348,7 +12348,7 @@ theorem m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
   · constructor
     · intro ⟨h_loss, h_det⟩
       have ⟨hac, hbd, hsum⟩ := h_iff.mp h_loss
-      unfold m177_abcdDet at h_det
+      unfold smc_abcdDet at h_det
       have h_2ad : ((1 : K) + 1) * (M.A * M.D) = (1 : K) + 1 := by
         calc ((1 : K) + 1) * (M.A * M.D)
           _ = M.A * M.D + M.A * M.D := by
@@ -12379,14 +12379,14 @@ theorem m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
       have hbd : M.B * M.D = 0 := by rw [hB0, NonOrderedField.zero_mul]
       have hbc : M.B * M.C = 0 := by rw [hB0, NonOrderedField.zero_mul]
       have hsum : M.A * M.D + M.B * M.C = 1 := by rw [hbc, _root_.AxiomaticCircuits.add_zero, had]
-      have hdet : m177_abcdDet M = 1 := by
-        unfold m177_abcdDet
+      have hdet : smc_abcdDet M = 1 := by
+        unfold smc_abcdDet
         rw [hbc, _root_.AxiomaticCircuits.NonOrderedField.sub_zero, had]
       exact ⟨h_iff.mpr ⟨hac, hbd, hsum⟩, hdet⟩
   · constructor
     · intro ⟨h_loss, h_det⟩
       have ⟨hac, hbd, hsum⟩ := h_iff.mp h_loss
-      unfold m177_abcdDet at h_det
+      unfold smc_abcdDet at h_det
       have h_2bc : ((1 : K) + 1) * (M.B * M.C) = (1 : K) + 1 := by
         calc ((1 : K) + 1) * (M.B * M.C)
           _ = M.B * M.C + M.B * M.C := by
@@ -12422,8 +12422,8 @@ theorem m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
       have hbd : M.B * M.D = 0 := by rw [hD0, NonOrderedField.mul_zero]
       have had : M.A * M.D = 0 := by rw [hA0, NonOrderedField.zero_mul]
       have hsum : M.A * M.D + M.B * M.C = 1 := by rw [had, _root_.AxiomaticCircuits.zero_add, hbc]
-      have hdet : m177_abcdDet M = -(1 : K) := by
-        unfold m177_abcdDet
+      have hdet : smc_abcdDet M = -(1 : K) := by
+        unfold smc_abcdDet
         rw [had, hbc, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
       exact ⟨h_iff.mpr ⟨hac, hbd, hsum⟩, hdet⟩
 
@@ -12431,17 +12431,17 @@ theorem m177_symplectic_2x2_block_group_and_lossless_2port_iff_sl2
 
 /-- Canonical reactive 2-port ABCD matrix `[a, i·b; i·c, d]` over `ComplexExt F`
     (real diagonal `a, d`, purely imaginary off-diagonal `i·b, i·c`), encompassing all lossless LC ladders. -/
-def m177_reactiveComplexABCD {F : Type u} [OrderedField F] (a b c d : F) :
-    m177_ABCDMatrix (ComplexExt F) :=
+def smc_reactiveComplexABCD {F : Type u} [OrderedField F] (a b c d : F) :
+    smc_ABCDMatrix (ComplexExt F) :=
   ⟨ComplexExt.ofReal a, ⟨0, b⟩, ⟨0, c⟩, ComplexExt.ofReal d⟩
 
-/-- **Theorem 177.57 (`m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization`)**:
+/-- **Theorem 177.57 (`smc_complex_ac_lossless_abcd_conjugate_symplectic_characterization`)**:
     **Complex AC Lossless ABCD Conjugate-Symplectic Characterization & Escape from the Real `B = C = 0` Obstruction**:
-    Over ANY `[OrderedField F]` and `a b c d : F` with `M = m177_reactiveComplexABCD a b c d`:
+    Over ANY `[OrderedField F]` and `a b c d : F` with `M = smc_reactiveComplexABCD a b c d`:
     1. **Determinant & Reactive Cascade Groupoid Closure**:
-       - `m177_abcdDet (m177_reactiveComplexABCD a b c d) = ComplexExt.ofReal (a * d + b * c)`,
-       - `m177_abcdMul (m177_reactiveComplexABCD a1 b1 c1 d1) (m177_reactiveComplexABCD a2 b2 c2 d2) =
-            m177_reactiveComplexABCD (a1 * a2 - b1 * c2) (a1 * b2 + b1 * d2)
+       - `smc_abcdDet (smc_reactiveComplexABCD a b c d) = ComplexExt.ofReal (a * d + b * c)`,
+       - `smc_abcdMul (smc_reactiveComplexABCD a1 b1 c1 d1) (smc_reactiveComplexABCD a2 b2 c2 d2) =
+            smc_reactiveComplexABCD (a1 * a2 - b1 * c2) (a1 * b2 + b1 * d2)
               (c1 * a2 + d1 * c2) (d1 * d2 - c1 * b2)`;
     2. **Exact Sesquilinear Active AC Power Identity**:
        For ANY complex phasor load `(v2, i2 : ComplexExt F)`, with `v1 = M.A * v2 + M.B * i2` and
@@ -12451,40 +12451,40 @@ def m177_reactiveComplexABCD {F : Type u} [OrderedField F] (a b c d : F) :
        `(∀ v2 i2 : ComplexExt F,
           ((ComplexExt.conj (M.A * v2 + M.B * i2)) * (M.C * v2 + M.D * i2)).re =
             ((ComplexExt.conj v2) * i2).re) ↔
-        (a * d + b * c = 1 ∧ m177_abcdDet M = ComplexExt.one)`,
+        (a * d + b * c = 1 ∧ smc_abcdDet M = ComplexExt.one)`,
        and for every `w L C : F` with `w ≠ 0`, `L ≠ 0`, `C ≠ 0`, the LC ladder section
        `(a, b, c, d) = (1 - (w * L) * (w * C), w * L, w * C, 1)` satisfies `a * d + b * c = 1`
        with `b ≠ 0` and `c ≠ 0` simultaneously! -/
-theorem m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization
+theorem smc_complex_ac_lossless_abcd_conjugate_symplectic_characterization
     {F : Type u} [OrderedField F] :
     ((∀ a b c d : F,
-        m177_abcdDet (m177_reactiveComplexABCD a b c d) =
+        smc_abcdDet (smc_reactiveComplexABCD a b c d) =
           ComplexExt.ofReal (a * d + b * c)) ∧
      (∀ a1 b1 c1 d1 a2 b2 c2 d2 : F,
-        m177_abcdMul (m177_reactiveComplexABCD a1 b1 c1 d1)
-          (m177_reactiveComplexABCD a2 b2 c2 d2) =
-        m177_reactiveComplexABCD (a1 * a2 - b1 * c2) (a1 * b2 + b1 * d2)
+        smc_abcdMul (smc_reactiveComplexABCD a1 b1 c1 d1)
+          (smc_reactiveComplexABCD a2 b2 c2 d2) =
+        smc_reactiveComplexABCD (a1 * a2 - b1 * c2) (a1 * b2 + b1 * d2)
           (c1 * a2 + d1 * c2) (d1 * d2 - c1 * b2))) ∧
     (∀ (a b c d : F) (v2 i2 : ComplexExt F),
-      let M := m177_reactiveComplexABCD a b c d
+      let M := smc_reactiveComplexABCD a b c d
       let v1 := M.A * v2 + M.B * i2
       let i1 := M.C * v2 + M.D * i2
       ((ComplexExt.conj v1) * i1).re = (a * d + b * c) * ((ComplexExt.conj v2) * i2).re) ∧
     ((∀ a b c d : F,
-        let M := m177_reactiveComplexABCD a b c d
+        let M := smc_reactiveComplexABCD a b c d
         (∀ v2 i2 : ComplexExt F,
           ((ComplexExt.conj (M.A * v2 + M.B * i2)) * (M.C * v2 + M.D * i2)).re =
             ((ComplexExt.conj v2) * i2).re) ↔
-        (a * d + b * c = 1 ∧ m177_abcdDet M = ComplexExt.one)) ∧
+        (a * d + b * c = 1 ∧ smc_abcdDet M = ComplexExt.one)) ∧
      (∀ w L C : F,
         w ≠ 0 → L ≠ 0 → C ≠ 0 →
         w * L ≠ 0 ∧ w * C ≠ 0 ∧
         (1 - (w * L) * (w * C)) * 1 + (w * L) * (w * C) = 1 ∧
-        m177_abcdDet
-          (m177_reactiveComplexABCD (1 - (w * L) * (w * C)) (w * L) (w * C) 1) =
+        smc_abcdDet
+          (smc_reactiveComplexABCD (1 - (w * L) * (w * C)) (w * L) (w * C) 1) =
           ComplexExt.one)) := by
   have h_det : ∀ a b c d : F,
-      m177_abcdDet (m177_reactiveComplexABCD a b c d) =
+      smc_abcdDet (smc_reactiveComplexABCD a b c d) =
         ComplexExt.ofReal (a * d + b * c) := by
     intro a b c d
     apply ComplexExt.ext
@@ -12493,12 +12493,12 @@ theorem m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization
     · show (a * (0 : F) + (0 : F) * d) - ((0 : F) * c + b * 0) = 0
       rw [mul_zero, zero_mul, zero_mul, mul_zero, add_zero, sub_self]
   have h_mul : ∀ a1 b1 c1 d1 a2 b2 c2 d2 : F,
-      m177_abcdMul (m177_reactiveComplexABCD a1 b1 c1 d1)
-        (m177_reactiveComplexABCD a2 b2 c2 d2) =
-      m177_reactiveComplexABCD (a1 * a2 - b1 * c2) (a1 * b2 + b1 * d2)
+      smc_abcdMul (smc_reactiveComplexABCD a1 b1 c1 d1)
+        (smc_reactiveComplexABCD a2 b2 c2 d2) =
+      smc_reactiveComplexABCD (a1 * a2 - b1 * c2) (a1 * b2 + b1 * d2)
         (c1 * a2 + d1 * c2) (d1 * d2 - c1 * b2) := by
     intro a1 b1 c1 d1 a2 b2 c2 d2
-    unfold m177_abcdMul m177_reactiveComplexABCD
+    unfold smc_abcdMul smc_reactiveComplexABCD
     dsimp
     have hA :
         ComplexExt.ofReal a1 * ComplexExt.ofReal a2 + (⟨0, b1⟩ : ComplexExt F) * ⟨0, c2⟩ =
@@ -12535,7 +12535,7 @@ theorem m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization
         rw [zero_mul, mul_zero, mul_zero, zero_mul, add_zero, add_zero]
     rw [hA, hB, hC, hD]
   have h_sesqui : ∀ (a b c d : F) (v2 i2 : ComplexExt F),
-      let M := m177_reactiveComplexABCD a b c d
+      let M := smc_reactiveComplexABCD a b c d
       let v1 := M.A * v2 + M.B * i2
       let i1 := M.C * v2 + M.D * i2
       ((ComplexExt.conj v1) * i1).re = (a * d + b * c) * ((ComplexExt.conj v2) * i2).re := by
@@ -12632,7 +12632,7 @@ theorem m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization
         rw [mul_one, mul_zero, sub_zero]
       rw [h_one_re, mul_one] at h_s11
       have h_eq : a * d + b * c = 1 := h_s11.symm
-      have h_mdet : m177_abcdDet (m177_reactiveComplexABCD a b c d) = ComplexExt.one := by
+      have h_mdet : smc_abcdDet (smc_reactiveComplexABCD a b c d) = ComplexExt.one := by
         rw [h_det, h_eq]
         rfl
       exact ⟨h_eq, h_mdet⟩
@@ -12648,8 +12648,8 @@ theorem m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization
       rw [mul_one]
       exact _root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel 1 ((w * L) * (w * C))
     have h_lc_det :
-        m177_abcdDet
-          (m177_reactiveComplexABCD (1 - (w * L) * (w * C)) (w * L) (w * C) 1) =
+        smc_abcdDet
+          (smc_reactiveComplexABCD (1 - (w * L) * (w * C)) (w * L) (w * C) 1) =
           ComplexExt.one := by
       rw [h_det, h_lc]
       rfl
@@ -12658,14 +12658,14 @@ theorem m177_complex_ac_lossless_abcd_conjugate_symplectic_characterization
 /-! #### 3. Theorem 177.58: Constructive Foster Reactance Zero-Calculus Secant Slope Identity & Strict Positivity -/
 
 /-- Single resonant pole term `2·k·ω / (ω_p² - ω²)` of a lossless Foster reactance function. -/
-def m177_fosterPoleTerm {F : Type u} [OrderedField F] (k wpSq w : F) : F :=
+def smc_fosterPoleTerm {F : Type u} [OrderedField F] (k wpSq w : F) : F :=
   ((k + k) * w) / (wpSq - w * w)
 
 /-- `N`-pole lossless Foster driving-point reactance function
     `X(ω) = L₀·ω - C₀⁻¹/ω + ∑_{p < N} 2·k_p·ω / (ω_{p}² - ω²)` over `[OrderedField F]`. -/
-def m177_fosterReactance {F : Type u} [OrderedField F] {N : Nat}
+def smc_fosterReactance {F : Type u} [OrderedField F] {N : Nat}
     (L0 C0inv : F) (k wpSq : Fin N → F) (w : F) : F :=
-  L0 * w - C0inv / w + finSum N (fun p => m177_fosterPoleTerm (k p) (wpSq p) w)
+  L0 * w - C0inv / w + finSum N (fun p => smc_fosterPoleTerm (k p) (wpSq p) w)
 
 
 private theorem p177g2_foster_pole_secant {F : Type u} [OrderedField F]
@@ -12673,9 +12673,9 @@ private theorem p177g2_foster_pole_secant {F : Type u} [OrderedField F]
     (hw12 : w2 - w1 ≠ 0)
     (hd1 : wpSq - w1 * w1 ≠ 0)
     (hd2 : wpSq - w2 * w2 ≠ 0) :
-    (m177_fosterPoleTerm k wpSq w2 - m177_fosterPoleTerm k wpSq w1) / (w2 - w1) =
+    (smc_fosterPoleTerm k wpSq w2 - smc_fosterPoleTerm k wpSq w1) / (w2 - w1) =
       ((k + k) * (wpSq + w1 * w2)) / ((wpSq - w1 * w1) * (wpSq - w2 * w2)) := by
-  unfold m177_fosterPoleTerm
+  unfold smc_fosterPoleTerm
   rw [p177g2_nof_div_sub_div ((k + k) * w2) ((k + k) * w1)
         (wpSq - w2 * w2) (wpSq - w1 * w1) hd2 hd1]
   have h_num :
@@ -12716,27 +12716,27 @@ private theorem p177g2_foster_pole_secant {F : Type u} [OrderedField F]
     ((wpSq - w1 * w1) * (wpSq - w2 * w2)) (w2 - w1)
     (NonOrderedField.mul_ne_zero (K := F) hd1 hd2) hw12
 
-/-- **Theorem 177.58 (`m177_foster_reactance_frequency_derivative_strict_positivity`)**:
+/-- **Theorem 177.58 (`smc_foster_reactance_frequency_derivative_strict_positivity`)**:
     **Constructive Zero-Calculus Foster Reactance Secant Slope Identity & Strict Positivity (`dX/dω > 0`)**:
-    Over ANY `[OrderedField F]` and ANY `N`-pole Foster reactance `m177_fosterReactance L0 C0inv k wpSq`,
+    Over ANY `[OrderedField F]` and ANY `N`-pole Foster reactance `smc_fosterReactance L0 C0inv k wpSq`,
     for `0 < w1`, `0 < w2`, `w1 ≠ w2` with `∀ p, wpSq p - w1 * w1 ≠ 0` and `∀ p, wpSq p - w2 * w2 ≠ 0`:
     1. **Exact Zero-Calculus Secant Slope Identity**:
-       `(m177_fosterReactance L0 C0inv k wpSq w2 - m177_fosterReactance L0 C0inv k wpSq w1) / (w2 - w1) =
+       `(smc_fosterReactance L0 C0inv k wpSq w2 - smc_fosterReactance L0 C0inv k wpSq w1) / (w2 - w1) =
           L0 + C0inv / (w1 * w2) +
             finSum N (fun p =>
               ((k p + k p) * (wpSq p + w1 * w2)) / ((wpSq p - w1 * w1) * (wpSq p - w2 * w2)))`;
     2. **Strict Positivity in Every Same-Branch Interval (`(X(w2) - X(w1)) / (w2 - w1) > 0`)**:
        whenever `0 ≤ L0`, `0 ≤ C0inv`, `∀ p, 0 ≤ k p`, `∀ p, 0 < wpSq p`,
        `∀ p, 0 < (wpSq p - w1 * w1) * (wpSq p - w2 * w2)`, and `(0 < L0 ∨ 0 < C0inv)`,
-       `(0 : F) < (m177_fosterReactance L0 C0inv k wpSq w2 -
-                   m177_fosterReactance L0 C0inv k wpSq w1) / (w2 - w1)`! -/
-theorem m177_foster_reactance_frequency_derivative_strict_positivity
+       `(0 : F) < (smc_fosterReactance L0 C0inv k wpSq w2 -
+                   smc_fosterReactance L0 C0inv k wpSq w1) / (w2 - w1)`! -/
+theorem smc_foster_reactance_frequency_derivative_strict_positivity
     {F : Type u} [OrderedField F] {N : Nat}
     (L0 C0inv : F) (k wpSq : Fin N → F) (w1 w2 : F)
     (hw1 : (0 : F) < w1) (hw2 : (0 : F) < w2) (hw_ne : w1 ≠ w2)
     (hd1 : ∀ p : Fin N, wpSq p - w1 * w1 ≠ 0)
     (hd2 : ∀ p : Fin N, wpSq p - w2 * w2 ≠ 0) :
-    ((m177_fosterReactance L0 C0inv k wpSq w2 - m177_fosterReactance L0 C0inv k wpSq w1) /
+    ((smc_fosterReactance L0 C0inv k wpSq w2 - smc_fosterReactance L0 C0inv k wpSq w1) /
         (w2 - w1) =
       L0 + C0inv / (w1 * w2) +
         finSum N (fun p =>
@@ -12749,23 +12749,23 @@ theorem m177_foster_reactance_frequency_derivative_strict_positivity
      (∀ p : Fin N, (0 : F) < (wpSq p - w1 * w1) * (wpSq p - w2 * w2)) →
      ((0 : F) < L0 ∨ (0 : F) < C0inv) →
      (0 : F) <
-       (m177_fosterReactance L0 C0inv k wpSq w2 -
-        m177_fosterReactance L0 C0inv k wpSq w1) / (w2 - w1)) := by
+       (smc_fosterReactance L0 C0inv k wpSq w2 -
+        smc_fosterReactance L0 C0inv k wpSq w1) / (w2 - w1)) := by
   have hw1_ne : w1 ≠ 0 := ne_of_gt hw1
   have hw2_ne : w2 ≠ 0 := ne_of_gt hw2
   have hw21_ne : w2 - w1 ≠ 0 := fun h => hw_ne (NonOrderedField.sub_eq_zero_iff.mp h).symm
   have h_secant :
-      (m177_fosterReactance L0 C0inv k wpSq w2 - m177_fosterReactance L0 C0inv k wpSq w1) /
+      (smc_fosterReactance L0 C0inv k wpSq w2 - smc_fosterReactance L0 C0inv k wpSq w1) /
           (w2 - w1) =
         L0 + C0inv / (w1 * w2) +
           finSum N (fun p =>
             ((k p + k p) * (wpSq p + w1 * w2)) /
               ((wpSq p - w1 * w1) * (wpSq p - w2 * w2))) := by
-    unfold m177_fosterReactance
+    unfold smc_fosterReactance
     let A2 : F := L0 * w2 - C0inv / w2
     let A1 : F := L0 * w1 - C0inv / w1
-    let S2 : F := finSum N (fun p => m177_fosterPoleTerm (k p) (wpSq p) w2)
-    let S1 : F := finSum N (fun p => m177_fosterPoleTerm (k p) (wpSq p) w1)
+    let S2 : F := finSum N (fun p => smc_fosterPoleTerm (k p) (wpSq p) w2)
+    let S1 : F := finSum N (fun p => smc_fosterPoleTerm (k p) (wpSq p) w1)
     have h_split : (A2 + S2) - (A1 + S1) = (A2 - A1) + (S2 - S1) :=
       (sub_add_sub_comm A2 A1 S2 S1).symm
     have h_A :
@@ -12790,8 +12790,8 @@ theorem m177_foster_reactance_frequency_derivative_strict_positivity
           finSum N (fun p =>
             ((k p + k p) * (wpSq p + w1 * w2)) /
               ((wpSq p - w1 * w1) * (wpSq p - w2 * w2))) := by
-      show (finSum N (fun p => m177_fosterPoleTerm (k p) (wpSq p) w2) -
-            finSum N (fun p => m177_fosterPoleTerm (k p) (wpSq p) w1)) / (w2 - w1) = _
+      show (finSum N (fun p => smc_fosterPoleTerm (k p) (wpSq p) w2) -
+            finSum N (fun p => smc_fosterPoleTerm (k p) (wpSq p) w1)) / (w2 - w1) = _
       rw [← _root_.AxiomaticCircuits.finSum_sub N, p177g2_nof_finSum_div N]
       exact _root_.AxiomaticCircuits.finSum_congr (fun p =>
         p177g2_foster_pole_secant (k p) (wpSq p) w1 w2 hw21_ne (hd1 p) (hd2 p))
@@ -12823,10 +12823,10 @@ theorem m177_foster_reactance_frequency_derivative_strict_positivity
 
 /-- Harmonic / parallel 2-branch impedance combination `Z_a ∥ Z_b = (Z_a · Z_b) / (Z_a + Z_b)`
     over any `[NonOrderedField K]`. -/
-def m177_impParallel {K : Type u} [NonOrderedField K] (Za Zb : K) : K :=
+def smc_impParallel {K : Type u} [NonOrderedField K] (Za Zb : K) : K :=
   (Za * Zb) / (Za + Zb)
 
-/-- **Theorem 177.59 (`m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis`)**:
+/-- **Theorem 177.59 (`smc_bott_duffin_transformerless_balanced_bridge_exact_synthesis`)**:
     **Bott–Duffin (1949) Transformerless Balanced Wheatstone Bridge Exact Driving-Point Synthesis & Passivity**:
     1. **Exact Dual-Arm Wheatstone Balance & Open/Short Bridge Equivalence (`[NonOrderedField K]`)**:
        For ANY `R0 W u : K` with `R0 ≠ 0`, `W ≠ 0`, `u ≠ 0`, `W + u ≠ 0`, `(1 : K) + W * u ≠ 0`,
@@ -12836,14 +12836,14 @@ def m177_impParallel {K : Type u} [NonOrderedField K] (Za Zb : K) : K :=
          (zero current flows through ANY central detector impedance connecting the `(Z1, Z2)` and
          `(Z3, Z4)` mid-nodes!),
        - **Exact Shorted-Detector Driving-Point Synthesis**:
-         `m177_impParallel Z1 Z2 + m177_impParallel Z3 Z4 = (R0 * (W + u)) / ((1 : K) + W * u)`,
+         `smc_impParallel Z1 Z2 + smc_impParallel Z3 Z4 = (R0 * (W + u)) / ((1 : K) + W * u)`,
        - **Exact Open-Detector Driving-Point Synthesis**:
-         `m177_impParallel (Z1 + Z3) (Z2 + Z4) = (R0 * (W + u)) / ((1 : K) + W * u)`;
+         `smc_impParallel (Z1 + Z3) (Z2 + Z4) = (R0 * (W + u)) / ((1 : K) + W * u)`;
     2. **100% Passive Transformerless Realizability (`[OrderedField F]`)**:
        Whenever `(0 : F) < R0`, `(0 : F) < W`, `(0 : F) < u`, all four bridge arms `Z1, Z2, Z3, Z4` and
        the synthesized driving-point impedance `Z_target` are strictly positive (`> 0`)—synthesizing
        Richards' rational reduction with 100% passive positive elements and zero transformers! -/
-theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
+theorem smc_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
     (∀ {K : Type u} [NonOrderedField K] (R0 W u : K),
       R0 ≠ 0 → W ≠ 0 → u ≠ 0 → W + u ≠ 0 → (1 : K) + W * u ≠ 0 →
       let Z1 := R0 * W
@@ -12852,8 +12852,8 @@ theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
       let Z4 := R0 / W
       let Z_target := (R0 * (W + u)) / ((1 : K) + W * u)
       (Z1 * Z4 = R0 * R0 ∧ Z2 * Z3 = R0 * R0 ∧ Z1 * Z4 = Z2 * Z3) ∧
-      (m177_impParallel Z1 Z2 + m177_impParallel Z3 Z4 = Z_target ∧
-       m177_impParallel (Z1 + Z3) (Z2 + Z4) = Z_target)) ∧
+      (smc_impParallel Z1 Z2 + smc_impParallel Z3 Z4 = Z_target ∧
+       smc_impParallel (Z1 + Z3) (Z2 + Z4) = Z_target)) ∧
     (∀ {F : Type u} [OrderedField F] (R0 W u : F),
       (0 : F) < R0 → (0 : F) < W → (0 : F) < u →
       let Z1 := R0 * W
@@ -12862,8 +12862,8 @@ theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
       let Z4 := R0 / W
       let Z_target := (R0 * (W + u)) / ((1 : F) + W * u)
       (0 : F) < Z1 ∧ (0 : F) < Z2 ∧ (0 : F) < Z3 ∧ (0 : F) < Z4 ∧ (0 : F) < Z_target ∧
-      m177_impParallel Z1 Z2 + m177_impParallel Z3 Z4 = Z_target ∧
-      m177_impParallel (Z1 + Z3) (Z2 + Z4) = Z_target) := by
+      smc_impParallel Z1 Z2 + smc_impParallel Z3 Z4 = Z_target ∧
+      smc_impParallel (Z1 + Z3) (Z2 + Z4) = Z_target) := by
   have h_alg :
       ∀ {K : Type u} [NonOrderedField K] (R0 W u : K),
         R0 ≠ 0 → W ≠ 0 → u ≠ 0 → W + u ≠ 0 → (1 : K) + W * u ≠ 0 →
@@ -12873,8 +12873,8 @@ theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
         let Z4 := R0 / W
         let Z_target := (R0 * (W + u)) / ((1 : K) + W * u)
         (Z1 * Z4 = R0 * R0 ∧ Z2 * Z3 = R0 * R0 ∧ Z1 * Z4 = Z2 * Z3) ∧
-        (m177_impParallel Z1 Z2 + m177_impParallel Z3 Z4 = Z_target ∧
-         m177_impParallel (Z1 + Z3) (Z2 + Z4) = Z_target) := by
+        (smc_impParallel Z1 Z2 + smc_impParallel Z3 Z4 = Z_target ∧
+         smc_impParallel (Z1 + Z3) (Z2 + Z4) = Z_target) := by
     intro K _ R0 W u hR0 hW hu hWu h1Wu
     dsimp
     have h_bal1 : (R0 * W) * (R0 / W) = R0 * R0 := by
@@ -12890,8 +12890,8 @@ theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
       h_bal1.trans h_bal2.symm
     have hR0_1Wu_ne : R0 * ((1 : K) + W * u) ≠ 0 := NonOrderedField.mul_ne_zero hR0 h1Wu
     have huW_ne : u * W ≠ 0 := NonOrderedField.mul_ne_zero hu hW
-    have h_p12 : m177_impParallel (R0 * W) (R0 / u) = (R0 * W) / ((1 : K) + W * u) := by
-      unfold m177_impParallel
+    have h_p12 : smc_impParallel (R0 * W) (R0 / u) = (R0 * W) / ((1 : K) + W * u) := by
+      unfold smc_impParallel
       have h_num12 : (R0 * W) * (R0 / u) = (R0 * (R0 * W)) / u := by
         calc (R0 * W) * (R0 / u)
           _ = ((R0 * W) * R0) / u := _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc (R0 * W) R0 u
@@ -12914,8 +12914,8 @@ theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
           _root_.AxiomaticCircuits.shared_606_p177g2_nof_div_div_cancel_denom (R0 * (R0 * W)) (R0 * ((1 : K) + W * u)) u
             hR0_1Wu_ne hu]
       exact _root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left R0 (R0 * W) ((1 : K) + W * u) hR0 h1Wu
-    have h_p34 : m177_impParallel (R0 * u) (R0 / W) = (R0 * u) / ((1 : K) + W * u) := by
-      unfold m177_impParallel
+    have h_p34 : smc_impParallel (R0 * u) (R0 / W) = (R0 * u) / ((1 : K) + W * u) := by
+      unfold smc_impParallel
       have h_num34 : (R0 * u) * (R0 / W) = (R0 * (R0 * u)) / W := by
         calc (R0 * u) * (R0 / W)
           _ = ((R0 * u) * R0) / W := _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc (R0 * u) R0 W
@@ -12940,13 +12940,13 @@ theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
             hR0_1Wu_ne hW]
       exact _root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left R0 (R0 * u) ((1 : K) + W * u) hR0 h1Wu
     have h_short :
-        m177_impParallel (R0 * W) (R0 / u) + m177_impParallel (R0 * u) (R0 / W) =
+        smc_impParallel (R0 * W) (R0 / u) + smc_impParallel (R0 * u) (R0 / W) =
           (R0 * (W + u)) / ((1 : K) + W * u) := by
       rw [h_p12, h_p34, ← _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.nof_add_div, ← NonOrderedField.left_distrib R0 W u]
     have h_open :
-        m177_impParallel (R0 * W + R0 * u) (R0 / u + R0 / W) =
+        smc_impParallel (R0 * W + R0 * u) (R0 / u + R0 / W) =
           (R0 * (W + u)) / ((1 : K) + W * u) := by
-      unfold m177_impParallel
+      unfold smc_impParallel
       have hR0Wu_ne : R0 * (W + u) ≠ 0 := NonOrderedField.mul_ne_zero hR0 hWu
       have h_s13 : R0 * W + R0 * u = R0 * (W + u) :=
         (NonOrderedField.left_distrib R0 W u).symm
@@ -13002,105 +13002,105 @@ theorem m177_bott_duffin_transformerless_balanced_bridge_exact_synthesis :
 /-! #### 5. Theorem 177.60: Exact Bilinear Tellegen–Dirichlet Green Identity & Finite-Nudge Cohn Sensitivity Theorem -/
 
 /-- Edge voltage drop (0-cochain coboundary) `d_G v(e) = v(src e) - v(dst e)` on a bundled
-    directed circuit graph `G : m177_CircuitGraphObj`. -/
-def m177_edgeDrop {K : Type u} [NonOrderedField K]
-    (G : m177_CircuitGraphObj) (v : Fin G.V → K) (e : Fin G.E) : K :=
-  m175_nof_coboundary G.graph v e
+    directed circuit graph `G : smc_CircuitGraphObj`. -/
+def smc_edgeDrop {K : Type u} [NonOrderedField K]
+    (G : smc_CircuitGraphObj) (v : Fin G.V → K) (e : Fin G.E) : K :=
+  nofFld_nof_coboundary G.graph v e
 
 /-- Discrete nodal current divergence `(div_G i)(v)` on a bundled directed circuit graph
-    `G : m177_CircuitGraphObj`. -/
-def m177_nodalDivergence {K : Type u} [NonOrderedField K]
-    (G : m177_CircuitGraphObj) (i : Fin G.E → K) (v : Fin G.V) : K :=
-  m175_nof_divergence G.graph i v
+    `G : smc_CircuitGraphObj`. -/
+def smc_nodalDivergence {K : Type u} [NonOrderedField K]
+    (G : smc_CircuitGraphObj) (i : Fin G.E → K) (v : Fin G.V) : K :=
+  nofFld_nof_divergence G.graph i v
 
 /-- External 1-port nodal current injection entering terminal `s` and leaving terminal `t` with
-    amplitude `I_in` on `G : m177_CircuitGraphObj`. -/
-def m177_onePortCurrentSource {K : Type u} [NonOrderedField K]
-    (G : m177_CircuitGraphObj) (s t : Fin G.V) (I_in : K) (v : Fin G.V) : K :=
+    amplitude `I_in` on `G : smc_CircuitGraphObj`. -/
+def smc_onePortCurrentSource {K : Type u} [NonOrderedField K]
+    (G : smc_CircuitGraphObj) (s t : Fin G.V) (I_in : K) (v : Fin G.V) : K :=
   (if s = v then I_in else 0) - (if t = v then I_in else 0)
 
-/-- **Theorem 177.60 (`m177_tellegen_adjoint_exact_finite_nudge_sensitivity_and_cohn_theorem`)**:
+/-- **Theorem 177.60 (`smc_tellegen_adjoint_exact_finite_nudge_sensitivity_and_cohn_theorem`)**:
     **Exact Bilinear Tellegen–Dirichlet Green Identity, Finite-Nudge Cohn–Tellegen Perturbation Law &
     1-Port Driving-Point Cohn Sensitivity Corollary (`char(K)`-Free, Zero Taylor Truncation!)**:
-    On ANY directed circuit graph `G : m177_CircuitGraphObj` over ANY `[NonOrderedField K]`,
+    On ANY directed circuit graph `G : smc_CircuitGraphObj` over ANY `[NonOrderedField K]`,
     for ANY edge-conductance profiles `g1 g2 : Fin G.E → K` and ANY vertex potential fields
-    `v1 v2 : Fin G.V → K` (with Ohm branch currents `i1 e = g1 e * m177_edgeDrop G v1 e` and
-    `i2 e = g2 e * m177_edgeDrop G v2 e`):
+    `v1 v2 : Fin G.V → K` (with Ohm branch currents `i1 e = g1 e * smc_edgeDrop G v1 e` and
+    `i2 e = g2 e * smc_edgeDrop G v2 e`):
     1. **Exact Bilinear Tellegen–Dirichlet Green Identity**:
-       `m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e)) =
-          finSum G.E (fun e => g1 e * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e)`;
+       `nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e)) =
+          finSum G.E (fun e => g1 e * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e)`;
     2. **Exact Finite-Nudge Cohn–Tellegen Perturbation Law (Valid for Arbitrarily Large `g1 - g2`!)**:
-       `m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e)) -
-        m175_nof_dot v1 (m177_nodalDivergence G (fun e => g2 e * m177_edgeDrop G v2 e)) =
-          finSum G.E (fun e => (g1 e - g2 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e)`;
+       `nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e)) -
+        nofFld_nof_dot v1 (smc_nodalDivergence G (fun e => g2 e * smc_edgeDrop G v2 e)) =
+          finSum G.E (fun e => (g1 e - g2 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e)`;
     3. **Exact 1-Port Driving-Point Cohn Sensitivity Corollary (`ΔZ_dp` & `ΔV_port`)**:
        - For every potential field `v : Fin G.V → K`, terminals `s t : Fin G.V`, and `I_in : K`:
-         `m175_nof_dot v (m177_onePortCurrentSource G s t I_in) = I_in * (v s - v t)`;
+         `nofFld_nof_dot v (smc_onePortCurrentSource G s t I_in) = I_in * (v s - v t)`;
        - Whenever both networks `g1, g2` are driven by the SAME port current `I_in ≠ 0` entering `s`
          and leaving `t`:
          - **Port Voltage Perturbation**:
            `(v1 s - v1 t) - (v2 s - v2 t) =
               ((1 : K) / I_in) *
                 finSum G.E (fun e =>
-                  (g2 e - g1 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e)`,
+                  (g2 e - g1 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e)`,
          - **Driving-Point Impedance Perturbation (Cohn's Theorem)**:
            `((v1 s - v1 t) / I_in) - ((v2 s - v2 t) / I_in) =
               ((1 : K) / (I_in * I_in)) *
                 finSum G.E (fun e =>
-                  (g2 e - g1 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e)`. -/
-theorem m177_tellegen_adjoint_exact_finite_nudge_sensitivity_and_cohn_theorem
-    {K : Type u} [NonOrderedField K] (G : m177_CircuitGraphObj) :
+                  (g2 e - g1 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e)`. -/
+theorem smc_tellegen_adjoint_exact_finite_nudge_sensitivity_and_cohn_theorem
+    {K : Type u} [NonOrderedField K] (G : smc_CircuitGraphObj) :
     (∀ (g1 : Fin G.E → K) (v1 v2 : Fin G.V → K),
-      m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e)) =
-        finSum G.E (fun e => g1 e * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e)) ∧
+      nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e)) =
+        finSum G.E (fun e => g1 e * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e)) ∧
     (∀ (g1 g2 : Fin G.E → K) (v1 v2 : Fin G.V → K),
-      m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e)) -
-      m175_nof_dot v1 (m177_nodalDivergence G (fun e => g2 e * m177_edgeDrop G v2 e)) =
+      nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e)) -
+      nofFld_nof_dot v1 (smc_nodalDivergence G (fun e => g2 e * smc_edgeDrop G v2 e)) =
         finSum G.E (fun e =>
-          (g1 e - g2 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e)) ∧
+          (g1 e - g2 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e)) ∧
     ((∀ (v : Fin G.V → K) (s t : Fin G.V) (I_in : K),
-        m175_nof_dot v (m177_onePortCurrentSource G s t I_in) = I_in * (v s - v t)) ∧
+        nofFld_nof_dot v (smc_onePortCurrentSource G s t I_in) = I_in * (v s - v t)) ∧
      (∀ (g1 g2 : Fin G.E → K) (v1 v2 : Fin G.V → K) (s t : Fin G.V) (I_in : K),
         I_in ≠ 0 →
         (∀ v : Fin G.V,
-          m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e) v =
-            m177_onePortCurrentSource G s t I_in v) →
+          smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e) v =
+            smc_onePortCurrentSource G s t I_in v) →
         (∀ v : Fin G.V,
-          m177_nodalDivergence G (fun e => g2 e * m177_edgeDrop G v2 e) v =
-            m177_onePortCurrentSource G s t I_in v) →
+          smc_nodalDivergence G (fun e => g2 e * smc_edgeDrop G v2 e) v =
+            smc_onePortCurrentSource G s t I_in v) →
         (v1 s - v1 t) - (v2 s - v2 t) =
           ((1 : K) / I_in) *
             finSum G.E (fun e =>
-              (g2 e - g1 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e) ∧
+              (g2 e - g1 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e) ∧
         ((v1 s - v1 t) / I_in) - ((v2 s - v2 t) / I_in) =
           ((1 : K) / (I_in * I_in)) *
             finSum G.E (fun e =>
-              (g2 e - g1 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e))) := by
+              (g2 e - g1 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e))) := by
   have h_green :
       ∀ (g1 : Fin G.E → K) (v1 v2 : Fin G.V → K),
-        m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e)) =
-          finSum G.E (fun e => g1 e * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e) := by
+        nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e)) =
+          finSum G.E (fun e => g1 e * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e) := by
     intro g1 v1 v2
-    unfold m177_nodalDivergence m177_edgeDrop
-    rw [← m175_nof_discrete_green_gauss G.graph v2
-          (fun e => g1 e * m175_nof_coboundary G.graph v1 e)]
-    unfold m175_nof_dot
+    unfold smc_nodalDivergence smc_edgeDrop
+    rw [← nofFld_nof_discrete_green_gauss G.graph v2
+          (fun e => g1 e * nofFld_nof_coboundary G.graph v1 e)]
+    unfold nofFld_nof_dot
     exact _root_.AxiomaticCircuits.finSum_congr (fun e =>
       NonOrderedField.mul_comm
-        (m175_nof_coboundary G.graph v2 e)
-        (g1 e * m175_nof_coboundary G.graph v1 e))
+        (nofFld_nof_coboundary G.graph v2 e)
+        (g1 e * nofFld_nof_coboundary G.graph v1 e))
   have h_nudge :
       ∀ (g1 g2 : Fin G.E → K) (v1 v2 : Fin G.V → K),
-        m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e)) -
-        m175_nof_dot v1 (m177_nodalDivergence G (fun e => g2 e * m177_edgeDrop G v2 e)) =
+        nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e)) -
+        nofFld_nof_dot v1 (smc_nodalDivergence G (fun e => g2 e * smc_edgeDrop G v2 e)) =
           finSum G.E (fun e =>
-            (g1 e - g2 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e) := by
+            (g1 e - g2 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e) := by
     intro g1 g2 v1 v2
     rw [h_green g1 v1 v2, h_green g2 v2 v1, ← _root_.AxiomaticCircuits.finSum_sub G.E]
     apply _root_.AxiomaticCircuits.finSum_congr
     intro e
-    let dv1 : K := m177_edgeDrop G v1 e
-    let dv2 : K := m177_edgeDrop G v2 e
+    let dv1 : K := smc_edgeDrop G v1 e
+    let dv2 : K := smc_edgeDrop G v2 e
     show (g1 e * dv1) * dv2 - (g2 e * dv2) * dv1 = ((g1 e - g2 e) * dv1) * dv2
     have h_comm : (g2 e * dv2) * dv1 = (g2 e * dv1) * dv2 := by
       rw [NonOrderedField.mul_assoc (g2 e) dv2 dv1,
@@ -13110,9 +13110,9 @@ theorem m177_tellegen_adjoint_exact_finite_nudge_sensitivity_and_cohn_theorem
         ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul (g1 e) (g2 e) dv1]
   have h_port :
       ∀ (v : Fin G.V → K) (s t : Fin G.V) (I_in : K),
-        m175_nof_dot v (m177_onePortCurrentSource G s t I_in) = I_in * (v s - v t) := by
+        nofFld_nof_dot v (smc_onePortCurrentSource G s t I_in) = I_in * (v s - v t) := by
     intro v s t I_in
-    unfold m175_nof_dot m177_onePortCurrentSource
+    unfold nofFld_nof_dot smc_onePortCurrentSource
     calc finSum G.V (fun x =>
           v x * ((if s = x then I_in else 0) - (if t = x then I_in else 0)))
       _ = finSum G.V (fun x =>
@@ -13130,34 +13130,34 @@ theorem m177_tellegen_adjoint_exact_finite_nudge_sensitivity_and_cohn_theorem
   refine ⟨h_green, h_nudge, ⟨h_port, ?_⟩⟩
   intro g1 g2 v1 v2 s t I_in hI_ne hkcl1 hkcl2
   have h_dot1 :
-      m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e)) =
+      nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e)) =
         I_in * (v2 s - v2 t) := by
-    calc m175_nof_dot v2 (m177_nodalDivergence G (fun e => g1 e * m177_edgeDrop G v1 e))
-      _ = m175_nof_dot v2 (m177_onePortCurrentSource G s t I_in) :=
+    calc nofFld_nof_dot v2 (smc_nodalDivergence G (fun e => g1 e * smc_edgeDrop G v1 e))
+      _ = nofFld_nof_dot v2 (smc_onePortCurrentSource G s t I_in) :=
         _root_.AxiomaticCircuits.finSum_congr (fun x => by rw [hkcl1 x])
       _ = I_in * (v2 s - v2 t) := h_port v2 s t I_in
   have h_dot2 :
-      m175_nof_dot v1 (m177_nodalDivergence G (fun e => g2 e * m177_edgeDrop G v2 e)) =
+      nofFld_nof_dot v1 (smc_nodalDivergence G (fun e => g2 e * smc_edgeDrop G v2 e)) =
         I_in * (v1 s - v1 t) := by
-    calc m175_nof_dot v1 (m177_nodalDivergence G (fun e => g2 e * m177_edgeDrop G v2 e))
-      _ = m175_nof_dot v1 (m177_onePortCurrentSource G s t I_in) :=
+    calc nofFld_nof_dot v1 (smc_nodalDivergence G (fun e => g2 e * smc_edgeDrop G v2 e))
+      _ = nofFld_nof_dot v1 (smc_onePortCurrentSource G s t I_in) :=
         _root_.AxiomaticCircuits.finSum_congr (fun x => by rw [hkcl2 x])
       _ = I_in * (v1 s - v1 t) := h_port v1 s t I_in
   have h_swapped := h_nudge g2 g1 v2 v1
   rw [h_dot2, h_dot1, ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub I_in (v1 s - v1 t) (v2 s - v2 t)] at h_swapped
   have h_sum_comm :
       finSum G.E (fun e =>
-        (g2 e - g1 e) * m177_edgeDrop G v2 e * m177_edgeDrop G v1 e) =
+        (g2 e - g1 e) * smc_edgeDrop G v2 e * smc_edgeDrop G v1 e) =
       finSum G.E (fun e =>
-        (g2 e - g1 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e) :=
+        (g2 e - g1 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e) :=
     _root_.AxiomaticCircuits.finSum_congr (fun e => by
       rw [NonOrderedField.mul_assoc (g2 e - g1 e),
-          NonOrderedField.mul_comm (m177_edgeDrop G v2 e) (m177_edgeDrop G v1 e),
+          NonOrderedField.mul_comm (smc_edgeDrop G v2 e) (smc_edgeDrop G v1 e),
           ← NonOrderedField.mul_assoc (g2 e - g1 e)])
   rw [h_sum_comm] at h_swapped
   let S : K :=
     finSum G.E (fun e =>
-      (g2 e - g1 e) * m177_edgeDrop G v1 e * m177_edgeDrop G v2 e)
+      (g2 e - g1 e) * smc_edgeDrop G v1 e * smc_edgeDrop G v2 e)
   have h_one_div_mul : ∀ (x y : K), y / x = ((1 : K) / x) * y := by
     intro x y
     calc y / x
@@ -13262,7 +13262,7 @@ theorem shared_404_p177g3_div_lt_of_lt_mul {F : Type u} [OrderedField F]
     {a b c : F} (hb : (0 : F) < b) (h : a < c * b) : a / b < c := by
   have hinv : (0 : F) < inv b := _root_.AxiomaticCircuits.inv_pos hb
   have hne : b ≠ 0 := ne_of_gt hb
-  have hm : a * inv b < (c * b) * inv b := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right hinv h
+  have hm : a * inv b < (c * b) * inv b := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right hinv h
   rw [← div_eq_mul_inv a b, mul_assoc c b (inv b), mul_inv_cancel hne, mul_one] at hm
   exact hm
 
@@ -13296,7 +13296,7 @@ private theorem p177g3_nof_finSum_eq_zero_of_nonneg {F : Type u} [OrderedField F
 /-! #### 1. Theorem 177.61: `GF5` Quadratic Reciprocity Legendre Character & Sum-of-Two-Squares Classification -/
 
 /-- Exact Legendre quadratic character `χ₅(x) = x² ∈ {0, +1, -1} = {z0, z1, z4}` on `GF5`. -/
-def m177_gf5Legendre (x : GF5) : GF5 := x * x
+def smc_gf5Legendre (x : GF5) : GF5 := x * x
 
 private theorem p177g3_gf5_null_cone_factor (a b : GF5) :
     (b - GF5.z2 * a) * (b - GF5.z3 * a) = a * a + b * b := by
@@ -13326,27 +13326,27 @@ private theorem p177g3_gf5_mul_eq_zero_iff (x y : GF5) :
     | inl hx => rw [hx]; rfl
     | inr hy => rw [hy]; exact p177g3_gf5_mul_z0 x
 
-/-- **Theorem 177.61 (`m177_gf5_quadratic_reciprocity_legendre_and_sum_of_two_squares_classification`)**:
+/-- **Theorem 177.61 (`smc_gf5_quadratic_reciprocity_legendre_and_sum_of_two_squares_classification`)**:
     **`GF5` Legendre Quadratic Character, Universal Sum-of-Two-Squares Surjectivity, Transverse Isotropic
     Null-Cone Factorization & `SO(2, GF5)` 4-Point Unit Circle Classification**:
     1. **Exact Multiplicative Character, Range, Euler Square Criterion & Zero-Sum Orthogonality**:
-       - `m177_gf5Legendre (x * y) = m177_gf5Legendre x * m177_gf5Legendre y`,
-       - `m177_gf5Legendre x ∈ {z0, z1, z4}` (`{0, +1, -1}`),
-       - `m177_gf5Legendre x = z1 ↔ ∃ y ≠ z0, y * y = x`,
-       - `∑_{x ∈ GF5} m177_gf5Legendre x = z0`.
+       - `smc_gf5Legendre (x * y) = smc_gf5Legendre x * smc_gf5Legendre y`,
+       - `smc_gf5Legendre x ∈ {z0, z1, z4}` (`{0, +1, -1}`),
+       - `smc_gf5Legendre x = z1 ↔ ∃ y ≠ z0, y * y = x`,
+       - `∑_{x ∈ GF5} smc_gf5Legendre x = z0`.
     2. **Universal Sum-of-Two-Squares Surjectivity, Isotropic Wave-Cone Factorization & `SO(2, GF5)` Circle**:
        - Every `c : GF5` is a sum of two squares `a² + b² = c`,
        - `(b - 2a)(b - 3a) = a² + b²` and `a² + b² = 0 ↔ (b = 2a ∨ b = 3a)` (splitting the null cone into two transverse Galois rays),
        - `a² + b² = 1 ↔ (a, b) ∈ {(1,0), (0,1), (4,0), (0,4)}`, with all 4 unit-circle points pairwise distinct. -/
-theorem m177_gf5_quadratic_reciprocity_legendre_and_sum_of_two_squares_classification
+theorem smc_gf5_quadratic_reciprocity_legendre_and_sum_of_two_squares_classification
     (x y a b : GF5) :
-    ((m177_gf5Legendre (x * y) = m177_gf5Legendre x * m177_gf5Legendre y) ∧
-     (m177_gf5Legendre x = GF5.z0 ∨
-      m177_gf5Legendre x = GF5.z1 ∨
-      m177_gf5Legendre x = GF5.z4) ∧
-     (m177_gf5Legendre x = GF5.z1 ↔ (∃ w : GF5, w ≠ GF5.z0 ∧ w * w = x)) ∧
-     (m177_gf5Legendre GF5.z0 + m177_gf5Legendre GF5.z1 + m177_gf5Legendre GF5.z2 +
-        m177_gf5Legendre GF5.z3 + m177_gf5Legendre GF5.z4 = GF5.z0)) ∧
+    ((smc_gf5Legendre (x * y) = smc_gf5Legendre x * smc_gf5Legendre y) ∧
+     (smc_gf5Legendre x = GF5.z0 ∨
+      smc_gf5Legendre x = GF5.z1 ∨
+      smc_gf5Legendre x = GF5.z4) ∧
+     (smc_gf5Legendre x = GF5.z1 ↔ (∃ w : GF5, w ≠ GF5.z0 ∧ w * w = x)) ∧
+     (smc_gf5Legendre GF5.z0 + smc_gf5Legendre GF5.z1 + smc_gf5Legendre GF5.z2 +
+        smc_gf5Legendre GF5.z3 + smc_gf5Legendre GF5.z4 = GF5.z0)) ∧
     ((∃ u v : GF5, u * u + v * v = x) ∧
      ((b - GF5.z2 * a) * (b - GF5.z3 * a) = a * a + b * b) ∧
      (a * a + b * b = GF5.z0 ↔ (b = GF5.z2 * a ∨ b = GF5.z3 * a)) ∧
@@ -13425,51 +13425,51 @@ theorem m177_gf5_quadratic_reciprocity_legendre_and_sum_of_two_squares_classific
 /-! #### 2. Theorem 177.62: 6-Point Projective Line `ℙ¹(GF5)`, `GL(2, GF5)` / `SL(2, GF5)` Möbius Action & Cross-Ratio Invariance -/
 
 /-- The 6 points `{0, 1, 2, 3, 4, ∞}` of the finite projective line `ℙ¹(GF5)`. -/
-inductive m177_P1GF5 : Type
-  | fin (x : GF5) : m177_P1GF5
-  | inf : m177_P1GF5
+inductive smc_P1GF5 : Type
+  | fin (x : GF5) : smc_P1GF5
+  | inf : smc_P1GF5
 
 /-- Homogeneous coordinate projection `[x : y] ↦ x / y ∈ ℙ¹(GF5)` (`[x : 0] ↦ ∞`). -/
-def m177_p1GF5OfHomog (x y : GF5) : m177_P1GF5 :=
+def smc_p1GF5OfHomog (x y : GF5) : smc_P1GF5 :=
   match y with
-  | GF5.z0 => m177_P1GF5.inf
-  | GF5.z1 => m177_P1GF5.fin (x / GF5.z1)
-  | GF5.z2 => m177_P1GF5.fin (x / GF5.z2)
-  | GF5.z3 => m177_P1GF5.fin (x / GF5.z3)
-  | GF5.z4 => m177_P1GF5.fin (x / GF5.z4)
+  | GF5.z0 => smc_P1GF5.inf
+  | GF5.z1 => smc_P1GF5.fin (x / GF5.z1)
+  | GF5.z2 => smc_P1GF5.fin (x / GF5.z2)
+  | GF5.z3 => smc_P1GF5.fin (x / GF5.z3)
+  | GF5.z4 => smc_P1GF5.fin (x / GF5.z4)
 
 /-- Canonical non-zero homogeneous lift `ℙ¹(GF5) → GF5 × GF5` (`fin x ↦ (x, 1)`, `inf ↦ (1, 0)`). -/
-def m177_p1GF5ToHomog : m177_P1GF5 → GF5 × GF5
-  | m177_P1GF5.fin x => (x, GF5.z1)
-  | m177_P1GF5.inf => (GF5.z1, GF5.z0)
+def smc_p1GF5ToHomog : smc_P1GF5 → GF5 × GF5
+  | smc_P1GF5.fin x => (x, GF5.z1)
+  | smc_P1GF5.inf => (GF5.z1, GF5.z0)
 
 /-- Projective Möbius fractional-linear action of `M ∈ GL(2, GF5)` on `ℙ¹(GF5)`. -/
-def m177_p1GF5Act (M : m177_ABCDMatrix GF5) : m177_P1GF5 → m177_P1GF5
-  | m177_P1GF5.fin x => m177_p1GF5OfHomog (M.A * x + M.B) (M.C * x + M.D)
-  | m177_P1GF5.inf => m177_p1GF5OfHomog M.A M.C
+def smc_p1GF5Act (M : smc_ABCDMatrix GF5) : smc_P1GF5 → smc_P1GF5
+  | smc_P1GF5.fin x => smc_p1GF5OfHomog (M.A * x + M.B) (M.C * x + M.D)
+  | smc_P1GF5.inf => smc_p1GF5OfHomog M.A M.C
 
 /-- Homogeneous `2 × 2` Wronskian determinant `det(u, v) = u₁ v₂ - u₂ v₁` on `GF5 × GF5`. -/
-def m177_p1GF5HomogDet (u v : GF5 × GF5) : GF5 :=
+def smc_p1GF5HomogDet (u v : GF5 × GF5) : GF5 :=
   u.1 * v.2 - u.2 * v.1
 
 /-- Projective 4-point cross-ratio `[p₁, p₂; p₃, p₄] = [det₁₃·det₂₄ : det₁₄·det₂₃] ∈ ℙ¹(GF5)`. -/
-def m177_p1GF5CrossRatio (p1 p2 p3 p4 : m177_P1GF5) : m177_P1GF5 :=
-  let u1 := m177_p1GF5ToHomog p1
-  let u2 := m177_p1GF5ToHomog p2
-  let u3 := m177_p1GF5ToHomog p3
-  let u4 := m177_p1GF5ToHomog p4
-  let det13 := m177_p1GF5HomogDet u1 u3
-  let det24 := m177_p1GF5HomogDet u2 u4
-  let det14 := m177_p1GF5HomogDet u1 u4
-  let det23 := m177_p1GF5HomogDet u2 u3
-  m177_p1GF5OfHomog (det13 * det24) (det14 * det23)
+def smc_p1GF5CrossRatio (p1 p2 p3 p4 : smc_P1GF5) : smc_P1GF5 :=
+  let u1 := smc_p1GF5ToHomog p1
+  let u2 := smc_p1GF5ToHomog p2
+  let u3 := smc_p1GF5ToHomog p3
+  let u4 := smc_p1GF5ToHomog p4
+  let det13 := smc_p1GF5HomogDet u1 u3
+  let det24 := smc_p1GF5HomogDet u2 u4
+  let det14 := smc_p1GF5HomogDet u1 u4
+  let det23 := smc_p1GF5HomogDet u2 u3
+  smc_p1GF5OfHomog (det13 * det24) (det14 * det23)
 
 private def p177g3_linAct {K : Type u} [NonOrderedField K]
-    (M : m177_ABCDMatrix K) (u : K × K) : K × K :=
+    (M : smc_ABCDMatrix K) (u : K × K) : K × K :=
   (M.A * u.1 + M.B * u.2, M.C * u.1 + M.D * u.2)
 
 private theorem p177g3_p1GF5OfHomog_scale (k x y : GF5) (hk : k ≠ GF5.z0) :
-    m177_p1GF5OfHomog (k * x) (k * y) = m177_p1GF5OfHomog x y := by
+    smc_p1GF5OfHomog (k * x) (k * y) = smc_p1GF5OfHomog x y := by
   cases k with
   | z0 => exact False.elim (hk rfl)
   | z1 => cases x <;> cases y <;> rfl
@@ -13477,32 +13477,32 @@ private theorem p177g3_p1GF5OfHomog_scale (k x y : GF5) (hk : k ≠ GF5.z0) :
   | z3 => cases x <;> cases y <;> rfl
   | z4 => cases x <;> cases y <;> rfl
 
-private theorem p177g3_toHomog_nonzero (p : m177_P1GF5) :
-    (m177_p1GF5ToHomog p).1 ≠ GF5.z0 ∨ (m177_p1GF5ToHomog p).2 ≠ GF5.z0 := by
+private theorem p177g3_toHomog_nonzero (p : smc_P1GF5) :
+    (smc_p1GF5ToHomog p).1 ≠ GF5.z0 ∨ (smc_p1GF5ToHomog p).2 ≠ GF5.z0 := by
   cases p with
   | fin _ => exact Or.inr p177g3_gf5_z1_ne_z0
   | inf => exact Or.inl p177g3_gf5_z1_ne_z0
 
-private theorem p177g3_p1GF5Act_eq_linAct (M : m177_ABCDMatrix GF5) (p : m177_P1GF5) :
-    m177_p1GF5Act M p =
-      m177_p1GF5OfHomog (p177g3_linAct M (m177_p1GF5ToHomog p)).1
-                        (p177g3_linAct M (m177_p1GF5ToHomog p)).2 := by
+private theorem p177g3_p1GF5Act_eq_linAct (M : smc_ABCDMatrix GF5) (p : smc_P1GF5) :
+    smc_p1GF5Act M p =
+      smc_p1GF5OfHomog (p177g3_linAct M (smc_p1GF5ToHomog p)).1
+                        (p177g3_linAct M (smc_p1GF5ToHomog p)).2 := by
   cases p with
   | fin x =>
-    show m177_p1GF5OfHomog (M.A * x + M.B) (M.C * x + M.D) =
-         m177_p1GF5OfHomog (M.A * x + M.B * GF5.z1) (M.C * x + M.D * GF5.z1)
+    show smc_p1GF5OfHomog (M.A * x + M.B) (M.C * x + M.D) =
+         smc_p1GF5OfHomog (M.A * x + M.B * GF5.z1) (M.C * x + M.D * GF5.z1)
     rw [_root_.AxiomaticCircuits.GF5.mul_one M.B, _root_.AxiomaticCircuits.GF5.mul_one M.D]
   | inf =>
-    show m177_p1GF5OfHomog M.A M.C =
-         m177_p1GF5OfHomog (M.A * GF5.z1 + M.B * GF5.z0) (M.C * GF5.z1 + M.D * GF5.z0)
+    show smc_p1GF5OfHomog M.A M.C =
+         smc_p1GF5OfHomog (M.A * GF5.z1 + M.B * GF5.z0) (M.C * GF5.z1 + M.D * GF5.z0)
     rw [_root_.AxiomaticCircuits.GF5.mul_one, _root_.AxiomaticCircuits.GF5.mul_one,
         p177g3_gf5_mul_z0, p177g3_gf5_mul_z0,
         _root_.AxiomaticCircuits.GF5.add_zero, _root_.AxiomaticCircuits.GF5.add_zero]
 
 private theorem p177g3_linAct_mul {K : Type u} [NonOrderedField K]
-    (M1 M2 : m177_ABCDMatrix K) (u : K × K) :
-    p177g3_linAct (m177_abcdMul M1 M2) u = p177g3_linAct M1 (p177g3_linAct M2 u) := by
-  unfold p177g3_linAct m177_abcdMul
+    (M1 M2 : smc_ABCDMatrix K) (u : K × K) :
+    p177g3_linAct (smc_abcdMul M1 M2) u = p177g3_linAct M1 (p177g3_linAct M2 u) := by
+  unfold p177g3_linAct smc_abcdMul
   have h1 :
       (M1.A * M2.A + M1.B * M2.C) * u.1 + (M1.A * M2.B + M1.B * M2.D) * u.2 =
         M1.A * (M2.A * u.1 + M2.B * u.2) + M1.B * (M2.C * u.1 + M2.D * u.2) := by
@@ -13540,7 +13540,7 @@ private theorem p177g3_linAct_mul {K : Type u} [NonOrderedField K]
   rw [h1, h2]
 
 private theorem p177g3_linAct_scale {K : Type u} [NonOrderedField K]
-    (M : m177_ABCDMatrix K) (k : K) (u : K × K) :
+    (M : smc_ABCDMatrix K) (k : K) (u : K × K) :
     p177g3_linAct M (k * u.1, k * u.2) =
       (k * (p177g3_linAct M u).1, k * (p177g3_linAct M u).2) := by
   unfold p177g3_linAct
@@ -13557,7 +13557,7 @@ private theorem p177g3_linAct_scale {K : Type u} [NonOrderedField K]
   rw [hL M.A M.B u.1 u.2, hL M.C M.D u.1 u.2]
 
 private theorem p177g3_linAct_nonzero_of_det_ne_zero
-    (M : m177_ABCDMatrix GF5) (hM : m177_abcdDet M ≠ GF5.z0)
+    (M : smc_ABCDMatrix GF5) (hM : smc_abcdDet M ≠ GF5.z0)
     (u : GF5 × GF5) (hu : u.1 ≠ GF5.z0 ∨ u.2 ≠ GF5.z0) :
     (p177g3_linAct M u).1 ≠ GF5.z0 ∨ (p177g3_linAct M u).2 ≠ GF5.z0 := by
   cases p177g3_gf5_eq_zero_or_ne_zero (p177g3_linAct M u).1 with
@@ -13566,11 +13566,11 @@ private theorem p177g3_linAct_nonzero_of_det_ne_zero
     cases p177g3_gf5_eq_zero_or_ne_zero (p177g3_linAct M u).2 with
     | inr h2 => exact Or.inr h2
     | inl h2 =>
-      let Madj : m177_ABCDMatrix GF5 := ⟨M.D, -M.B, -M.C, M.A⟩
-      have h_adj_mul : m177_abcdMul Madj M = ⟨m177_abcdDet M, GF5.z0, GF5.z0, m177_abcdDet M⟩ := by
-        unfold m177_abcdMul
-        have hA : M.D * M.A + (-M.B) * M.C = m177_abcdDet M := by
-          unfold m177_abcdDet
+      let Madj : smc_ABCDMatrix GF5 := ⟨M.D, -M.B, -M.C, M.A⟩
+      have h_adj_mul : smc_abcdMul Madj M = ⟨smc_abcdDet M, GF5.z0, GF5.z0, smc_abcdDet M⟩ := by
+        unfold smc_abcdMul
+        have hA : M.D * M.A + (-M.B) * M.C = smc_abcdDet M := by
+          unfold smc_abcdDet
           rw [NonOrderedField.mul_comm M.D M.A, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, ← NonOrderedField.sub_def]
         have hB : M.D * M.B + (-M.B) * M.D = GF5.z0 := by
           rw [NonOrderedField.mul_comm M.D M.B, _root_.AxiomaticCircuits.NonOrderedField.neg_mul]
@@ -13578,19 +13578,19 @@ private theorem p177g3_linAct_nonzero_of_det_ne_zero
         have hC : (-M.C) * M.A + M.A * M.C = GF5.z0 := by
           rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul, NonOrderedField.mul_comm M.C M.A]
           exact NonOrderedField.neg_add_cancel (M.A * M.C)
-        have hD : (-M.C) * M.B + M.A * M.D = m177_abcdDet M := by
-          unfold m177_abcdDet
+        have hD : (-M.C) * M.B + M.A * M.D = smc_abcdDet M := by
+          unfold smc_abcdDet
           rw [NonOrderedField.add_comm, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, NonOrderedField.mul_comm M.C M.B,
               ← NonOrderedField.sub_def]
         show ({ A := M.D * M.A + (-M.B) * M.C
                 B := M.D * M.B + (-M.B) * M.D
                 C := (-M.C) * M.A + M.A * M.C
-                D := (-M.C) * M.B + M.A * M.D } : m177_ABCDMatrix GF5) =
-             ⟨m177_abcdDet M, GF5.z0, GF5.z0, m177_abcdDet M⟩
+                D := (-M.C) * M.B + M.A * M.D } : smc_ABCDMatrix GF5) =
+             ⟨smc_abcdDet M, GF5.z0, GF5.z0, smc_abcdDet M⟩
         rw [hA, hB, hC, hD]
       have h_vec_zero : p177g3_linAct M u = (GF5.z0, GF5.z0) := Prod.ext h1 h2
       have h_cramer :
-          p177g3_linAct ⟨m177_abcdDet M, GF5.z0, GF5.z0, m177_abcdDet M⟩ u =
+          p177g3_linAct ⟨smc_abcdDet M, GF5.z0, GF5.z0, smc_abcdDet M⟩ u =
             (GF5.z0, GF5.z0) := by
         rw [← h_adj_mul, p177g3_linAct_mul, h_vec_zero]
         show (Madj.A * GF5.z0 + Madj.B * GF5.z0, Madj.C * GF5.z0 + Madj.D * GF5.z0) =
@@ -13600,13 +13600,13 @@ private theorem p177g3_linAct_nonzero_of_det_ne_zero
         rfl
       have hu1_zero : u.1 = GF5.z0 := by
         apply NonOrderedField.eq_of_mul_left_cancel (K := GF5) hM
-        have hc1 : m177_abcdDet M * u.1 + GF5.z0 * u.2 = GF5.z0 :=
+        have hc1 : smc_abcdDet M * u.1 + GF5.z0 * u.2 = GF5.z0 :=
           congrArg Prod.fst h_cramer
         rw [p177g3_gf5_z0_mul, _root_.AxiomaticCircuits.GF5.add_zero] at hc1
         rw [hc1, p177g3_gf5_mul_z0]
       have hu2_zero : u.2 = GF5.z0 := by
         apply NonOrderedField.eq_of_mul_left_cancel (K := GF5) hM
-        have hc2 : GF5.z0 * u.1 + m177_abcdDet M * u.2 = GF5.z0 :=
+        have hc2 : GF5.z0 * u.1 + smc_abcdDet M * u.2 = GF5.z0 :=
           congrArg Prod.snd h_cramer
         rw [p177g3_gf5_z0_mul, _root_.AxiomaticCircuits.GF5.zero_add] at hc2
         rw [hc2, p177g3_gf5_mul_z0]
@@ -13617,8 +13617,8 @@ private theorem p177g3_linAct_nonzero_of_det_ne_zero
 private theorem p177g3_toHomog_ofHomog_prop
     (u v : GF5) (huv : u ≠ GF5.z0 ∨ v ≠ GF5.z0) :
     ∃ k : GF5, k ≠ GF5.z0 ∧
-      u = k * (m177_p1GF5ToHomog (m177_p1GF5OfHomog u v)).1 ∧
-      v = k * (m177_p1GF5ToHomog (m177_p1GF5OfHomog u v)).2 := by
+      u = k * (smc_p1GF5ToHomog (smc_p1GF5OfHomog u v)).1 ∧
+      v = k * (smc_p1GF5ToHomog (smc_p1GF5OfHomog u v)).2 := by
   cases v with
   | z0 =>
     cases huv with
@@ -13641,14 +13641,14 @@ private theorem p177g3_toHomog_ofHomog_prop
     cases u <;> rfl
 
 private theorem p177g3_toHomog_act_prop
-    (M : m177_ABCDMatrix GF5) (hM : m177_abcdDet M ≠ GF5.z0) (p : m177_P1GF5) :
+    (M : smc_ABCDMatrix GF5) (hM : smc_abcdDet M ≠ GF5.z0) (p : smc_P1GF5) :
     ∃ μ : GF5, μ ≠ GF5.z0 ∧
-      m177_p1GF5ToHomog (m177_p1GF5Act M p) =
-        (μ * (p177g3_linAct M (m177_p1GF5ToHomog p)).1,
-         μ * (p177g3_linAct M (m177_p1GF5ToHomog p)).2) := by
-  let w := p177g3_linAct M (m177_p1GF5ToHomog p)
+      smc_p1GF5ToHomog (smc_p1GF5Act M p) =
+        (μ * (p177g3_linAct M (smc_p1GF5ToHomog p)).1,
+         μ * (p177g3_linAct M (smc_p1GF5ToHomog p)).2) := by
+  let w := p177g3_linAct M (smc_p1GF5ToHomog p)
   have hw : w.1 ≠ GF5.z0 ∨ w.2 ≠ GF5.z0 :=
-    p177g3_linAct_nonzero_of_det_ne_zero M hM (m177_p1GF5ToHomog p) (p177g3_toHomog_nonzero p)
+    p177g3_linAct_nonzero_of_det_ne_zero M hM (smc_p1GF5ToHomog p) (p177g3_toHomog_nonzero p)
   have ⟨k, hk_ne, hk1, hk2⟩ := p177g3_toHomog_ofHomog_prop w.1 w.2 hw
   have h_inv_ne : GF5.inv k ≠ GF5.z0 := by
     cases k with
@@ -13659,9 +13659,9 @@ private theorem p177g3_toHomog_act_prop
     | z4 => exact p177g3_gf5_z4_ne_z0
   refine ⟨GF5.inv k, h_inv_ne, ?_⟩
   rw [p177g3_p1GF5Act_eq_linAct M p]
-  change m177_p1GF5ToHomog (m177_p1GF5OfHomog w.1 w.2) = (GF5.inv k * w.1, GF5.inv k * w.2)
+  change smc_p1GF5ToHomog (smc_p1GF5OfHomog w.1 w.2) = (GF5.inv k * w.1, GF5.inv k * w.2)
   have h_inv_k : GF5.inv k * k = GF5.z1 := NonOrderedField.inv_mul_cancel (K := GF5) hk_ne
-  cases hq : m177_p1GF5ToHomog (m177_p1GF5OfHomog w.1 w.2) with
+  cases hq : smc_p1GF5ToHomog (smc_p1GF5OfHomog w.1 w.2) with
   | mk q1 q2 =>
     have hq1 : GF5.inv k * w.1 = q1 := by
       have hw1 : w.1 = k * q1 := by
@@ -13674,22 +13674,22 @@ private theorem p177g3_toHomog_act_prop
     rw [hq1, hq2]
 
 private theorem p177g3_homogDet_linAct
-    (M : m177_ABCDMatrix GF5) (u v : GF5 × GF5) :
-    m177_p1GF5HomogDet (p177g3_linAct M u) (p177g3_linAct M v) =
-      m177_abcdDet M * m177_p1GF5HomogDet u v := by
-  let U : m177_ABCDMatrix GF5 := ⟨u.1, v.1, u.2, v.2⟩
+    (M : smc_ABCDMatrix GF5) (u v : GF5 × GF5) :
+    smc_p1GF5HomogDet (p177g3_linAct M u) (p177g3_linAct M v) =
+      smc_abcdDet M * smc_p1GF5HomogDet u v := by
+  let U : smc_ABCDMatrix GF5 := ⟨u.1, v.1, u.2, v.2⟩
   have h_det_mul :=
-    (m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator (K := GF5)).1 M U
-  have h_lhs : m177_abcdDet (m177_abcdMul M U) =
-      m177_p1GF5HomogDet (p177g3_linAct M u) (p177g3_linAct M v) := by
-    unfold m177_abcdDet m177_abcdMul m177_p1GF5HomogDet p177g3_linAct
+    (smc_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator (K := GF5)).1 M U
+  have h_lhs : smc_abcdDet (smc_abcdMul M U) =
+      smc_p1GF5HomogDet (p177g3_linAct M u) (p177g3_linAct M v) := by
+    unfold smc_abcdDet smc_abcdMul smc_p1GF5HomogDet p177g3_linAct
     show (M.A * u.1 + M.B * u.2) * (M.C * v.1 + M.D * v.2) -
            (M.A * v.1 + M.B * v.2) * (M.C * u.1 + M.D * u.2) =
          (M.A * u.1 + M.B * u.2) * (M.C * v.1 + M.D * v.2) -
            (M.C * u.1 + M.D * u.2) * (M.A * v.1 + M.B * v.2)
     rw [NonOrderedField.mul_comm (M.A * v.1 + M.B * v.2) (M.C * u.1 + M.D * u.2)]
-  have h_rhs : m177_abcdDet U = m177_p1GF5HomogDet u v := by
-    unfold m177_abcdDet m177_p1GF5HomogDet
+  have h_rhs : smc_abcdDet U = smc_p1GF5HomogDet u v := by
+    unfold smc_abcdDet smc_p1GF5HomogDet
     show u.1 * v.2 - v.1 * u.2 = u.1 * v.2 - u.2 * v.1
     rw [NonOrderedField.mul_comm v.1 u.2]
   rw [← h_lhs, ← h_rhs]
@@ -13697,15 +13697,15 @@ private theorem p177g3_homogDet_linAct
 
 private theorem p177g3_homogDet_scale
     (a b : GF5) (u v : GF5 × GF5) :
-    m177_p1GF5HomogDet (a * u.1, a * u.2) (b * v.1, b * v.2) =
-      (a * b) * m177_p1GF5HomogDet u v := by
-  unfold m177_p1GF5HomogDet
+    smc_p1GF5HomogDet (a * u.1, a * u.2) (b * v.1, b * v.2) =
+      (a * b) * smc_p1GF5HomogDet u v := by
+  unfold smc_p1GF5HomogDet
   rw [NonOrderedField.mul_mul_mul_comm a u.1 b v.2,
       NonOrderedField.mul_mul_mul_comm a u.2 b v.1,
       ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub (a * b) (u.1 * v.2) (u.2 * v.1)]
 
-private theorem p177g3_homogDet_eq_zero_iff (p q : m177_P1GF5) :
-    m177_p1GF5HomogDet (m177_p1GF5ToHomog p) (m177_p1GF5ToHomog q) = GF5.z0 ↔ p = q := by
+private theorem p177g3_homogDet_eq_zero_iff (p q : smc_P1GF5) :
+    smc_p1GF5HomogDet (smc_p1GF5ToHomog p) (smc_p1GF5ToHomog q) = GF5.z0 ↔ p = q := by
   constructor
   · cases p with
     | fin x =>
@@ -13727,130 +13727,130 @@ private theorem p177g3_homogDet_eq_zero_iff (p q : m177_P1GF5) :
     | fin y => cases y <;> rfl
     | inf => rfl
 
-private def p177g3_sl2FromInf : m177_P1GF5 → m177_ABCDMatrix GF5
-  | m177_P1GF5.fin x => ⟨x, GF5.z4, GF5.z1, GF5.z0⟩
-  | m177_P1GF5.inf => ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
+private def p177g3_sl2FromInf : smc_P1GF5 → smc_ABCDMatrix GF5
+  | smc_P1GF5.fin x => ⟨x, GF5.z4, GF5.z1, GF5.z0⟩
+  | smc_P1GF5.inf => ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
 
-private def p177g3_sl2ToInf : m177_P1GF5 → m177_ABCDMatrix GF5
-  | m177_P1GF5.fin x => ⟨GF5.z0, GF5.z1, GF5.z4, x⟩
-  | m177_P1GF5.inf => ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
+private def p177g3_sl2ToInf : smc_P1GF5 → smc_ABCDMatrix GF5
+  | smc_P1GF5.fin x => ⟨GF5.z0, GF5.z1, GF5.z4, x⟩
+  | smc_P1GF5.inf => ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
 
-/-- **Theorem 177.62 (`m177_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_ratio`)**:
+/-- **Theorem 177.62 (`smc_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_ratio`)**:
     **6-Point Projective Line `ℙ¹(GF5)`, `GL(2, GF5)` Möbius Group Action, `SL(2, GF5)` Transitivity
     & Exact 4-Point Cross-Ratio Invariance**:
     1. **Identity & `GL(2, GF5)` Group Action Law**:
-       `m177_p1GF5Act ⟨1, 0, 0, 1⟩ p = p`, and for all `M₁, M₂ ∈ GL(2, GF5)` (`det ≠ 0`),
-       `m177_p1GF5Act (m177_abcdMul M₁ M₂) p = m177_p1GF5Act M₁ (m177_p1GF5Act M₂ p)`.
+       `smc_p1GF5Act ⟨1, 0, 0, 1⟩ p = p`, and for all `M₁, M₂ ∈ GL(2, GF5)` (`det ≠ 0`),
+       `smc_p1GF5Act (smc_abcdMul M₁ M₂) p = smc_p1GF5Act M₁ (smc_p1GF5Act M₂ p)`.
     2. **`SL(2, GF5)` Unimodular Transitivity on All 6 Projective Points**:
-       For every `p, q ∈ ℙ¹(GF5)`, there exists `M` with `m177_abcdDet M = 1` and `m177_p1GF5Act M p = q`.
+       For every `p, q ∈ ℙ¹(GF5)`, there exists `M` with `smc_abcdDet M = 1` and `smc_p1GF5Act M p = q`.
     3. **Exact `GL(2, GF5)` 4-Point Cross-Ratio Invariance & Distinct-Quadruple Non-Degeneracy**:
-       For any `M ∈ GL(2, GF5)` (`m177_abcdDet M ≠ 0`) and any 4 pairwise-distinct points `p₁, p₂, p₃, p₄ ∈ ℙ¹(GF5)`,
-       `m177_p1GF5CrossRatio (M·p₁) (M·p₂) (M·p₃) (M·p₄) = m177_p1GF5CrossRatio p₁ p₂ p₃ p₄`,
+       For any `M ∈ GL(2, GF5)` (`smc_abcdDet M ≠ 0`) and any 4 pairwise-distinct points `p₁, p₂, p₃, p₄ ∈ ℙ¹(GF5)`,
+       `smc_p1GF5CrossRatio (M·p₁) (M·p₂) (M·p₃) (M·p₄) = smc_p1GF5CrossRatio p₁ p₂ p₃ p₄`,
        with non-vanishing homogeneous numerator and denominator `det₁₃·det₂₄ ≠ 0` and `det₁₄·det₂₃ ≠ 0`. -/
-theorem m177_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_ratio :
-    ((∀ p : m177_P1GF5,
-        m177_p1GF5Act ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩ p = p) ∧
-     (∀ (M1 M2 : m177_ABCDMatrix GF5) (p : m177_P1GF5),
-        m177_abcdDet M1 ≠ GF5.z0 →
-        m177_abcdDet M2 ≠ GF5.z0 →
-        m177_p1GF5Act (m177_abcdMul M1 M2) p =
-          m177_p1GF5Act M1 (m177_p1GF5Act M2 p))) ∧
-    (∀ p q : m177_P1GF5,
-      ∃ M : m177_ABCDMatrix GF5,
-        m177_abcdDet M = GF5.z1 ∧ m177_p1GF5Act M p = q) ∧
-    (∀ (M : m177_ABCDMatrix GF5) (p1 p2 p3 p4 : m177_P1GF5),
-      m177_abcdDet M ≠ GF5.z0 →
+theorem smc_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_ratio :
+    ((∀ p : smc_P1GF5,
+        smc_p1GF5Act ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩ p = p) ∧
+     (∀ (M1 M2 : smc_ABCDMatrix GF5) (p : smc_P1GF5),
+        smc_abcdDet M1 ≠ GF5.z0 →
+        smc_abcdDet M2 ≠ GF5.z0 →
+        smc_p1GF5Act (smc_abcdMul M1 M2) p =
+          smc_p1GF5Act M1 (smc_p1GF5Act M2 p))) ∧
+    (∀ p q : smc_P1GF5,
+      ∃ M : smc_ABCDMatrix GF5,
+        smc_abcdDet M = GF5.z1 ∧ smc_p1GF5Act M p = q) ∧
+    (∀ (M : smc_ABCDMatrix GF5) (p1 p2 p3 p4 : smc_P1GF5),
+      smc_abcdDet M ≠ GF5.z0 →
       p1 ≠ p2 → p1 ≠ p3 → p1 ≠ p4 → p2 ≠ p3 → p2 ≠ p4 → p3 ≠ p4 →
-      (m177_p1GF5HomogDet (m177_p1GF5ToHomog p1) (m177_p1GF5ToHomog p3) *
-         m177_p1GF5HomogDet (m177_p1GF5ToHomog p2) (m177_p1GF5ToHomog p4) ≠ GF5.z0 ∧
-       m177_p1GF5HomogDet (m177_p1GF5ToHomog p1) (m177_p1GF5ToHomog p4) *
-         m177_p1GF5HomogDet (m177_p1GF5ToHomog p2) (m177_p1GF5ToHomog p3) ≠ GF5.z0) ∧
-      m177_p1GF5CrossRatio
-        (m177_p1GF5Act M p1) (m177_p1GF5Act M p2)
-        (m177_p1GF5Act M p3) (m177_p1GF5Act M p4) =
-        m177_p1GF5CrossRatio p1 p2 p3 p4) := by
-  have h_id : ∀ p : m177_P1GF5,
-      m177_p1GF5Act ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩ p = p := by
+      (smc_p1GF5HomogDet (smc_p1GF5ToHomog p1) (smc_p1GF5ToHomog p3) *
+         smc_p1GF5HomogDet (smc_p1GF5ToHomog p2) (smc_p1GF5ToHomog p4) ≠ GF5.z0 ∧
+       smc_p1GF5HomogDet (smc_p1GF5ToHomog p1) (smc_p1GF5ToHomog p4) *
+         smc_p1GF5HomogDet (smc_p1GF5ToHomog p2) (smc_p1GF5ToHomog p3) ≠ GF5.z0) ∧
+      smc_p1GF5CrossRatio
+        (smc_p1GF5Act M p1) (smc_p1GF5Act M p2)
+        (smc_p1GF5Act M p3) (smc_p1GF5Act M p4) =
+        smc_p1GF5CrossRatio p1 p2 p3 p4) := by
+  have h_id : ∀ p : smc_P1GF5,
+      smc_p1GF5Act ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩ p = p := by
     intro p
     cases p with
     | fin x => cases x <;> rfl
     | inf => rfl
   have h_comp :
-      ∀ (M1 M2 : m177_ABCDMatrix GF5) (p : m177_P1GF5),
-        m177_abcdDet M1 ≠ GF5.z0 →
-        m177_abcdDet M2 ≠ GF5.z0 →
-        m177_p1GF5Act (m177_abcdMul M1 M2) p =
-          m177_p1GF5Act M1 (m177_p1GF5Act M2 p) := by
+      ∀ (M1 M2 : smc_ABCDMatrix GF5) (p : smc_P1GF5),
+        smc_abcdDet M1 ≠ GF5.z0 →
+        smc_abcdDet M2 ≠ GF5.z0 →
+        smc_p1GF5Act (smc_abcdMul M1 M2) p =
+          smc_p1GF5Act M1 (smc_p1GF5Act M2 p) := by
     intro M1 M2 p _ hM2
-    let u := m177_p1GF5ToHomog p
+    let u := smc_p1GF5ToHomog p
     let w := p177g3_linAct M2 u
     have hw_nz : w.1 ≠ GF5.z0 ∨ w.2 ≠ GF5.z0 :=
       p177g3_linAct_nonzero_of_det_ne_zero M2 hM2 u (p177g3_toHomog_nonzero p)
     have ⟨k, hk_ne, hk1, hk2⟩ := p177g3_toHomog_ofHomog_prop w.1 w.2 hw_nz
     have hw_eq :
-        w = (k * (m177_p1GF5ToHomog (m177_p1GF5Act M2 p)).1,
-             k * (m177_p1GF5ToHomog (m177_p1GF5Act M2 p)).2) := by
+        w = (k * (smc_p1GF5ToHomog (smc_p1GF5Act M2 p)).1,
+             k * (smc_p1GF5ToHomog (smc_p1GF5Act M2 p)).2) := by
       rw [p177g3_p1GF5Act_eq_linAct M2 p]
       exact Prod.ext hk1 hk2
-    rw [p177g3_p1GF5Act_eq_linAct (m177_abcdMul M1 M2) p,
+    rw [p177g3_p1GF5Act_eq_linAct (smc_abcdMul M1 M2) p,
         p177g3_linAct_mul M1 M2 u]
-    change m177_p1GF5OfHomog (p177g3_linAct M1 w).1 (p177g3_linAct M1 w).2 =
-           m177_p1GF5Act M1 (m177_p1GF5Act M2 p)
+    change smc_p1GF5OfHomog (p177g3_linAct M1 w).1 (p177g3_linAct M1 w).2 =
+           smc_p1GF5Act M1 (smc_p1GF5Act M2 p)
     rw [hw_eq,
-        p177g3_linAct_scale M1 k (m177_p1GF5ToHomog (m177_p1GF5Act M2 p)),
+        p177g3_linAct_scale M1 k (smc_p1GF5ToHomog (smc_p1GF5Act M2 p)),
         p177g3_p1GF5OfHomog_scale k _ _ hk_ne,
-        ← p177g3_p1GF5Act_eq_linAct M1 (m177_p1GF5Act M2 p)]
+        ← p177g3_p1GF5Act_eq_linAct M1 (smc_p1GF5Act M2 p)]
   have h_trans :
-      ∀ p q : m177_P1GF5,
-        ∃ M : m177_ABCDMatrix GF5,
-          m177_abcdDet M = GF5.z1 ∧ m177_p1GF5Act M p = q := by
+      ∀ p q : smc_P1GF5,
+        ∃ M : smc_ABCDMatrix GF5,
+          smc_abcdDet M = GF5.z1 ∧ smc_p1GF5Act M p = q := by
     intro p q
-    have h_det_from : m177_abcdDet (p177g3_sl2FromInf q) = GF5.z1 := by
+    have h_det_from : smc_abcdDet (p177g3_sl2FromInf q) = GF5.z1 := by
       cases q with
       | fin y => cases y <;> rfl
       | inf => rfl
-    have h_det_to : m177_abcdDet (p177g3_sl2ToInf p) = GF5.z1 := by
+    have h_det_to : smc_abcdDet (p177g3_sl2ToInf p) = GF5.z1 := by
       cases p with
       | fin x => cases x <;> rfl
       | inf => rfl
-    have h_act_to : m177_p1GF5Act (p177g3_sl2ToInf p) p = m177_P1GF5.inf := by
+    have h_act_to : smc_p1GF5Act (p177g3_sl2ToInf p) p = smc_P1GF5.inf := by
       cases p with
       | fin x => cases x <;> rfl
       | inf => rfl
-    have h_act_from : m177_p1GF5Act (p177g3_sl2FromInf q) m177_P1GF5.inf = q := by
+    have h_act_from : smc_p1GF5Act (p177g3_sl2FromInf q) smc_P1GF5.inf = q := by
       cases q with
       | fin y => cases y <;> rfl
       | inf => rfl
-    let M := m177_abcdMul (p177g3_sl2FromInf q) (p177g3_sl2ToInf p)
-    have h_det_M : m177_abcdDet M = GF5.z1 := by
-      rw [(m177_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator (K := GF5)).1
+    let M := smc_abcdMul (p177g3_sl2FromInf q) (p177g3_sl2ToInf p)
+    have h_det_M : smc_abcdDet M = GF5.z1 := by
+      rw [(smc_unimodular_abcd_reciprocity_and_blind_dual_end_fault_locator (K := GF5)).1
             (p177g3_sl2FromInf q) (p177g3_sl2ToInf p),
           h_det_from, h_det_to]
       rfl
-    have h1_ne : m177_abcdDet (p177g3_sl2FromInf q) ≠ GF5.z0 := by
+    have h1_ne : smc_abcdDet (p177g3_sl2FromInf q) ≠ GF5.z0 := by
       rw [h_det_from]; exact p177g3_gf5_z1_ne_z0
-    have h2_ne : m177_abcdDet (p177g3_sl2ToInf p) ≠ GF5.z0 := by
+    have h2_ne : smc_abcdDet (p177g3_sl2ToInf p) ≠ GF5.z0 := by
       rw [h_det_to]; exact p177g3_gf5_z1_ne_z0
     refine ⟨M, h_det_M, ?_⟩
     rw [h_comp (p177g3_sl2FromInf q) (p177g3_sl2ToInf p) p h1_ne h2_ne,
         h_act_to, h_act_from]
   refine ⟨⟨h_id, h_comp⟩, h_trans, ?_⟩
   intro M p1 p2 p3 p4 hM _ hp13 hp14 hp23 hp24 _
-  let u1 := m177_p1GF5ToHomog p1
-  let u2 := m177_p1GF5ToHomog p2
-  let u3 := m177_p1GF5ToHomog p3
-  let u4 := m177_p1GF5ToHomog p4
-  have hd13_ne : m177_p1GF5HomogDet u1 u3 ≠ GF5.z0 :=
+  let u1 := smc_p1GF5ToHomog p1
+  let u2 := smc_p1GF5ToHomog p2
+  let u3 := smc_p1GF5ToHomog p3
+  let u4 := smc_p1GF5ToHomog p4
+  have hd13_ne : smc_p1GF5HomogDet u1 u3 ≠ GF5.z0 :=
     fun h => hp13 ((p177g3_homogDet_eq_zero_iff p1 p3).mp h)
-  have hd24_ne : m177_p1GF5HomogDet u2 u4 ≠ GF5.z0 :=
+  have hd24_ne : smc_p1GF5HomogDet u2 u4 ≠ GF5.z0 :=
     fun h => hp24 ((p177g3_homogDet_eq_zero_iff p2 p4).mp h)
-  have hd14_ne : m177_p1GF5HomogDet u1 u4 ≠ GF5.z0 :=
+  have hd14_ne : smc_p1GF5HomogDet u1 u4 ≠ GF5.z0 :=
     fun h => hp14 ((p177g3_homogDet_eq_zero_iff p1 p4).mp h)
-  have hd23_ne : m177_p1GF5HomogDet u2 u3 ≠ GF5.z0 :=
+  have hd23_ne : smc_p1GF5HomogDet u2 u3 ≠ GF5.z0 :=
     fun h => hp23 ((p177g3_homogDet_eq_zero_iff p2 p3).mp h)
   have h_nondeg :
-      m177_p1GF5HomogDet u1 u3 * m177_p1GF5HomogDet u2 u4 ≠ GF5.z0 ∧
-      m177_p1GF5HomogDet u1 u4 * m177_p1GF5HomogDet u2 u3 ≠ GF5.z0 :=
+      smc_p1GF5HomogDet u1 u3 * smc_p1GF5HomogDet u2 u4 ≠ GF5.z0 ∧
+      smc_p1GF5HomogDet u1 u4 * smc_p1GF5HomogDet u2 u3 ≠ GF5.z0 :=
     ⟨NonOrderedField.mul_ne_zero (K := GF5) hd13_ne hd24_ne,
      NonOrderedField.mul_ne_zero (K := GF5) hd14_ne hd23_ne⟩
   refine ⟨h_nondeg, ?_⟩
@@ -13858,18 +13858,18 @@ theorem m177_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_
   have ⟨μ2, hμ2_ne, hμ2⟩ := p177g3_toHomog_act_prop M hM p2
   have ⟨μ3, hμ3_ne, hμ3⟩ := p177g3_toHomog_act_prop M hM p3
   have ⟨μ4, hμ4_ne, hμ4⟩ := p177g3_toHomog_act_prop M hM p4
-  show m177_p1GF5OfHomog
-        (m177_p1GF5HomogDet (m177_p1GF5ToHomog (m177_p1GF5Act M p1))
-                            (m177_p1GF5ToHomog (m177_p1GF5Act M p3)) *
-         m177_p1GF5HomogDet (m177_p1GF5ToHomog (m177_p1GF5Act M p2))
-                            (m177_p1GF5ToHomog (m177_p1GF5Act M p4)))
-        (m177_p1GF5HomogDet (m177_p1GF5ToHomog (m177_p1GF5Act M p1))
-                            (m177_p1GF5ToHomog (m177_p1GF5Act M p4)) *
-         m177_p1GF5HomogDet (m177_p1GF5ToHomog (m177_p1GF5Act M p2))
-                            (m177_p1GF5ToHomog (m177_p1GF5Act M p3))) =
-      m177_p1GF5OfHomog
-        (m177_p1GF5HomogDet u1 u3 * m177_p1GF5HomogDet u2 u4)
-        (m177_p1GF5HomogDet u1 u4 * m177_p1GF5HomogDet u2 u3)
+  show smc_p1GF5OfHomog
+        (smc_p1GF5HomogDet (smc_p1GF5ToHomog (smc_p1GF5Act M p1))
+                            (smc_p1GF5ToHomog (smc_p1GF5Act M p3)) *
+         smc_p1GF5HomogDet (smc_p1GF5ToHomog (smc_p1GF5Act M p2))
+                            (smc_p1GF5ToHomog (smc_p1GF5Act M p4)))
+        (smc_p1GF5HomogDet (smc_p1GF5ToHomog (smc_p1GF5Act M p1))
+                            (smc_p1GF5ToHomog (smc_p1GF5Act M p4)) *
+         smc_p1GF5HomogDet (smc_p1GF5ToHomog (smc_p1GF5Act M p2))
+                            (smc_p1GF5ToHomog (smc_p1GF5Act M p3))) =
+      smc_p1GF5OfHomog
+        (smc_p1GF5HomogDet u1 u3 * smc_p1GF5HomogDet u2 u4)
+        (smc_p1GF5HomogDet u1 u4 * smc_p1GF5HomogDet u2 u3)
   rw [hμ1, hμ2, hμ3, hμ4,
       p177g3_homogDet_scale μ1 μ3 (p177g3_linAct M u1) (p177g3_linAct M u3),
       p177g3_homogDet_scale μ2 μ4 (p177g3_linAct M u2) (p177g3_linAct M u4),
@@ -13879,7 +13879,7 @@ theorem m177_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_
       p177g3_homogDet_linAct M u2 u4,
       p177g3_homogDet_linAct M u1 u4,
       p177g3_homogDet_linAct M u2 u3]
-  let Kscale : GF5 := ((μ1 * μ3) * (μ2 * μ4)) * (m177_abcdDet M * m177_abcdDet M)
+  let Kscale : GF5 := ((μ1 * μ3) * (μ2 * μ4)) * (smc_abcdDet M * smc_abcdDet M)
   have hK_ne : Kscale ≠ GF5.z0 :=
     NonOrderedField.mul_ne_zero (K := GF5)
       (NonOrderedField.mul_ne_zero (K := GF5)
@@ -13898,40 +13898,40 @@ theorem m177_projective_line_p1_gf5_six_point_gl2_mobius_transitivity_and_cross_
         rw [NonOrderedField.mul_mul_mul_comm d x d y]
       _ = ((a * b) * (d * d)) * (x * y) :=
         (NonOrderedField.mul_assoc (a * b) (d * d) (x * y)).symm
-  rw [h_pair_factor (μ1 * μ3) (μ2 * μ4) (m177_abcdDet M)
-        (m177_p1GF5HomogDet u1 u3) (m177_p1GF5HomogDet u2 u4),
-      h_pair_factor (μ1 * μ4) (μ2 * μ3) (m177_abcdDet M)
-        (m177_p1GF5HomogDet u1 u4) (m177_p1GF5HomogDet u2 u3),
+  rw [h_pair_factor (μ1 * μ3) (μ2 * μ4) (smc_abcdDet M)
+        (smc_p1GF5HomogDet u1 u3) (smc_p1GF5HomogDet u2 u4),
+      h_pair_factor (μ1 * μ4) (μ2 * μ3) (smc_abcdDet M)
+        (smc_p1GF5HomogDet u1 u4) (smc_p1GF5HomogDet u2 u3),
       h_mu_perm]
   exact p177g3_p1GF5OfHomog_scale Kscale
-    (m177_p1GF5HomogDet u1 u3 * m177_p1GF5HomogDet u2 u4)
-    (m177_p1GF5HomogDet u1 u4 * m177_p1GF5HomogDet u2 u3)
+    (smc_p1GF5HomogDet u1 u3 * smc_p1GF5HomogDet u2 u4)
+    (smc_p1GF5HomogDet u1 u4 * smc_p1GF5HomogDet u2 u3)
     hK_ne
 
 /-! #### 3. Theorem 177.63: Passive Electrical Braess Paradox, Exact Load-Tap Shift & Current Redistribution Dichotomy -/
 
 /-- Exact nodal KCL determinant `(a + b)(c + d) + gm(a + b + c + d)` of the 5-conductance
     Wheatstone / dual-divider Braess bridge network over `[OrderedField F]`. -/
-def m177_braessDenom {F : Type u} [OrderedField F] (a b c d gm : F) : F :=
+def smc_braessDenom {F : Type u} [OrderedField F] (a b c d gm : F) : F :=
   (a + b) * (c + d) + gm * (a + b + c + d)
 
 /-- Exact left interior node potential `V_A(gm)` of the passive Braess bridge network. -/
-def m177_braessVA {F : Type u} [OrderedField F] (Vs a b c d gm : F) : F :=
-  Vs * (a * (c + d) + gm * (a + c)) / m177_braessDenom a b c d gm
+def smc_braessVA {F : Type u} [OrderedField F] (Vs a b c d gm : F) : F :=
+  Vs * (a * (c + d) + gm * (a + c)) / smc_braessDenom a b c d gm
 
 /-- Exact right target load-tap node potential `V_B(gm)` of the passive Braess bridge network. -/
-def m177_braessVB {F : Type u} [OrderedField F] (Vs a b c d gm : F) : F :=
-  Vs * (c * (a + b) + gm * (a + c)) / m177_braessDenom a b c d gm
+def smc_braessVB {F : Type u} [OrderedField F] (Vs a b c d gm : F) : F :=
+  Vs * (c * (a + b) + gm * (a + c)) / smc_braessDenom a b c d gm
 
 /-- Total source input current `I_in(gm) = a(Vs - VA(gm)) + c(Vs - VB(gm))` drawn from `Vs`. -/
-def m177_braessInputCurrent {F : Type u} [OrderedField F] (Vs a b c d gm : F) : F :=
-  a * (Vs - m177_braessVA Vs a b c d gm) + c * (Vs - m177_braessVB Vs a b c d gm)
+def smc_braessInputCurrent {F : Type u} [OrderedField F] (Vs a b c d gm : F) : F :=
+  a * (Vs - smc_braessVA Vs a b c d gm) + c * (Vs - smc_braessVB Vs a b c d gm)
 
 private theorem p177g3_braessDenom_pos {F : Type u} [OrderedField F]
     {a b c d gm : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
     (hc : (0 : F) < c) (hd : (0 : F) < d) (hgm : (0 : F) ≤ gm) :
-    (0 : F) < m177_braessDenom a b c d gm := by
-  unfold m177_braessDenom
+    (0 : F) < smc_braessDenom a b c d gm := by
+  unfold smc_braessDenom
   have hab : (0 : F) < a + b := add_pos ha hb
   have hcd : (0 : F) < c + d := add_pos hc hd
   have htot : (0 : F) < a + b + c + d := add_pos (add_pos hab hc) hd
@@ -13940,9 +13940,9 @@ private theorem p177g3_braessDenom_pos {F : Type u} [OrderedField F]
     (_root_.AxiomaticCircuits.mul_nonneg hgm (le_of_lt htot))
 
 private theorem p177g3_braess_poly_A {F : Type u} [OrderedField F] (a b c d gm : F) :
-    m177_braessDenom a b c d gm - (a * (c + d) + gm * (a + c)) =
+    smc_braessDenom a b c d gm - (a * (c + d) + gm * (a + c)) =
       b * (c + d) + gm * (b + d) := by
-  unfold m177_braessDenom
+  unfold smc_braessDenom
   have h1 : (a + b) * (c + d) = a * (c + d) + b * (c + d) := add_mul a b (c + d)
   have h2 : a + b + c + d = (a + c) + (b + d) := by
     calc ((a + b) + c) + d
@@ -13957,9 +13957,9 @@ private theorem p177g3_braess_poly_A {F : Type u} [OrderedField F] (a b c d gm :
     (a * (c + d) + gm * (a + c))
 
 private theorem p177g3_braess_poly_B {F : Type u} [OrderedField F] (a b c d gm : F) :
-    m177_braessDenom a b c d gm - (c * (a + b) + gm * (a + c)) =
+    smc_braessDenom a b c d gm - (c * (a + b) + gm * (a + c)) =
       d * (a + b) + gm * (b + d) := by
-  unfold m177_braessDenom
+  unfold smc_braessDenom
   have h1 : (a + b) * (c + d) = c * (a + b) + d * (a + b) := by
     rw [mul_comm (a + b) (c + d), add_mul c d (a + b)]
   have h2 : a + b + c + d = (a + c) + (b + d) := by
@@ -14094,9 +14094,9 @@ private theorem p177g3_braess_wheatstone_poly {F : Type u} [OrderedField F]
   have hden : ((a + b) * (c + d)) * ((a + b) + (c + d)) ≠ 0 :=
     NonOrderedField.mul_ne_zero hp htot
   have h48 :=
-    (m177_series_parallel_conductance_commutator_and_wheatstone_determinant_iff).1
+    (smc_series_parallel_conductance_commutator_and_wheatstone_determinant_iff).1
       (K := F) a b c d hs1 hs2 htot
-  unfold m177_seriesOfParallelCond m177_parallelOfSeriesCond at h48
+  unfold smc_seriesOfParallelCond smc_parallelOfSeriesCond at h48
   have h_par :
       (a * b) / (a + b) + (c * d) / (c + d) =
         ((a * b) * (c + d) + (c * d) * (a + b)) / ((a + b) * (c + d)) := by
@@ -14117,7 +14117,7 @@ private theorem p177g3_braess_wheatstone_poly {F : Type u} [OrderedField F]
         _ = (c * d) * (a + b) := mul_comm (a + b) (c * d)
     rw [t1, t2]
   rw [h_par,
-      (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.m97_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7)
+      (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.braess_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7)
         ((a + c) * (b + d))
         ((a * b) * (c + d) + (c * d) * (a + b))
         ((a + b) + (c + d))
@@ -14139,13 +14139,13 @@ private theorem p177g3_braess_wheatstone_poly {F : Type u} [OrderedField F]
 private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
     (0 : F) < 10 ∧ (0 : F) < 1 ∧ (0 : F) < 4 ∧ (0 : F) < 5 ∧
     (1 : F) * 1 < (4 : F) * 4 ∧
-    m177_braessVB (10 : F) 1 4 4 1 0 = 8 ∧
-    m177_braessVA (10 : F) 1 4 4 1 5 = 4 ∧
-    m177_braessVB (10 : F) 1 4 4 1 5 = 6 ∧
+    smc_braessVB (10 : F) 1 4 4 1 0 = 8 ∧
+    smc_braessVA (10 : F) 1 4 4 1 5 = 4 ∧
+    smc_braessVB (10 : F) 1 4 4 1 5 = 6 ∧
     (6 : F) < 8 ∧
     (1 : F) * sq (6 : F) < (1 : F) * sq (8 : F) ∧
-    m177_braessInputCurrent (10 : F) 1 4 4 1 0 = 16 ∧
-    m177_braessInputCurrent (10 : F) 1 4 4 1 5 = 22 ∧
+    smc_braessInputCurrent (10 : F) 1 4 4 1 0 = 16 ∧
+    smc_braessInputCurrent (10 : F) 1 4 4 1 5 = 22 ∧
     (16 : F) < 22 := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
@@ -14204,8 +14204,8 @@ private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
         _ = ((4 : F) + 4) + ((4 : F) + 4) := add_assoc ((4 : F) + 4) 4 4
     rw [add_zero, h_sum16] at ha
     exact ha
-  have h_denom0 : m177_braessDenom (1 : F) 4 4 1 0 = 25 := by
-    unfold m177_braessDenom
+  have h_denom0 : smc_braessDenom (1 : F) 4 4 1 0 = 25 := by
+    unfold smc_braessDenom
     rw [h_1_add_4, h_4_add_1, zero_mul, add_zero]
     rfl
   have h_tot10 : (1 : F) + 4 + 4 + 1 = 10 := by
@@ -14220,12 +14220,12 @@ private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
       _ = ((1 : F) * 25 + 1 * 25) + 1 * 25 := by rw [one_mul]
       _ = (((1 : F) + 1) + 1) * 25 := by rw [← add_mul, ← add_mul]
       _ = 75 := rfl
-  have h_denom5 : m177_braessDenom (1 : F) 4 4 1 5 = 75 := by
-    unfold m177_braessDenom
+  have h_denom5 : smc_braessDenom (1 : F) 4 4 1 5 = 75 := by
+    unfold smc_braessDenom
     rw [h_tot10, h_1_add_4, h_4_add_1]
     exact h_25_add_50
-  have h_VB0 : m177_braessVB (10 : F) 1 4 4 1 0 = 8 := by
-    unfold m177_braessVB
+  have h_VB0 : smc_braessVB (10 : F) 1 4 4 1 0 = 8 := by
+    unfold smc_braessVB
     rw [h_denom0, h_1_add_4, zero_mul, add_zero]
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) (ne_of_gt h25)).mpr
@@ -14235,8 +14235,8 @@ private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
         NonOrderedField.mul_mul_mul_comm (K := F) 5 5 2 4
       _ = (10 : F) * ((4 : F) * 5) := by
         rw [h_5_mul_2, mul_comm (5 : F) 4]
-  have h_VA0 : m177_braessVA (10 : F) 1 4 4 1 0 = 2 := by
-    unfold m177_braessVA
+  have h_VA0 : smc_braessVA (10 : F) 1 4 4 1 0 = 2 := by
+    unfold smc_braessVA
     rw [h_denom0, h_4_add_1, zero_mul, add_zero, one_mul]
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) (ne_of_gt h25)).mpr
@@ -14244,8 +14244,8 @@ private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
       _ = (5 : F) * ((5 : F) * 2) := mul_assoc 5 5 2
       _ = ((5 : F) * 2) * 5 := mul_comm 5 (5 * 2)
       _ = (10 : F) * 5 := by rw [h_5_mul_2]
-  have h_VA5 : m177_braessVA (10 : F) 1 4 4 1 5 = 4 := by
-    unfold m177_braessVA
+  have h_VA5 : smc_braessVA (10 : F) 1 4 4 1 5 = 4 := by
+    unfold smc_braessVA
     rw [h_denom5, h_4_add_1, h_1_add_4, one_mul]
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) (ne_of_gt h75)).mpr
@@ -14276,8 +14276,8 @@ private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
       _ = ((2 : F) * 5) * ((6 : F) * 5) :=
         NonOrderedField.mul_mul_mul_comm (K := F) 2 6 5 5
       _ = (10 : F) * ((6 : F) * 5) := by rw [h_2_mul_5]
-  have h_VB5 : m177_braessVB (10 : F) 1 4 4 1 5 = 6 := by
-    unfold m177_braessVB
+  have h_VB5 : smc_braessVB (10 : F) 1 4 4 1 5 = 6 := by
+    unfold smc_braessVB
     rw [h_denom5, h_1_add_4]
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) (ne_of_gt h75)).mpr
@@ -14310,7 +14310,7 @@ private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
         NonOrderedField.mul_mul_mul_comm (K := F) 2 ((4 : F) + 5) 5 5
       _ = (10 : F) * (((4 : F) + 5) * 5) := by rw [h_2_mul_5]
   have h_pow_drop : (1 : F) * sq (6 : F) < (1 : F) * sq (8 : F) :=
-    _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h1 (_root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h6 h_6_lt_8)
+    _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left h1 (_root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h6 h_6_lt_8)
   have h_10_sub_2 : (10 : F) - 2 = 8 := by
     have h82 : (8 : F) + 2 = 10 := by
       show ((4 : F) + 4) + 2 = ((4 : F) + 1) + ((4 : F) + 1)
@@ -14341,145 +14341,145 @@ private theorem p177g3_braess_witness_arith {F : Type u} [OrderedField F] :
       rfl
     rw [← h46]
     exact _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel (K := F) 4 6
-  have h_Iin0 : m177_braessInputCurrent (10 : F) 1 4 4 1 0 = 16 := by
-    unfold m177_braessInputCurrent
+  have h_Iin0 : smc_braessInputCurrent (10 : F) 1 4 4 1 0 = 16 := by
+    unfold smc_braessInputCurrent
     rw [h_VA0, h_VB0, h_10_sub_2, h_10_sub_8, one_mul, mul_comm (4 : F) 2, h_2_mul_4]
     rfl
-  have h_Iin5 : m177_braessInputCurrent (10 : F) 1 4 4 1 5 = 22 := by
-    unfold m177_braessInputCurrent
+  have h_Iin5 : smc_braessInputCurrent (10 : F) 1 4 4 1 5 = 22 := by
+    unfold smc_braessInputCurrent
     rw [h_VA5, h_VB5, h_10_sub_4, h_10_sub_6, one_mul, h_4_mul_4, add_comm (6 : F) 16]
     rfl
   exact ⟨h10, h1, h4, h5, h_ad_lt_bc, h_VB0, h_VA5, h_VB5, h_6_lt_8,
          h_pow_drop, h_Iin0, h_Iin5, h_16_lt_22⟩
 
-/-- **Theorem 177.63 (`m177_passive_braess_voltage_overshoot_and_current_redistribution_dichotomy`)**:
+/-- **Theorem 177.63 (`smc_passive_braess_voltage_overshoot_and_current_redistribution_dichotomy`)**:
     **Passive Electrical Braess Paradox, Exact Load-Tap Voltage Shift & Source Current Redistribution Dichotomy**:
     Over ANY `[OrderedField F]` with conductances `a > 0, b > 0, c > 0, d > 0` and supply `Vs > 0`:
     1. **Exact Interior Nodal KCL Existence & Uniqueness (`gm ≥ 0`)**:
-       `0 < m177_braessDenom a b c d gm`, `(VA, VB) = (m177_braessVA Vs a b c d gm, m177_braessVB Vs a b c d gm)`
+       `0 < smc_braessDenom a b c d gm`, `(VA, VB) = (smc_braessVA Vs a b c d gm, smc_braessVB Vs a b c d gm)`
        satisfies exact KCL at both interior nodes `A` and `B`, and EVERY pair `(vA, vB)` satisfying KCL at `A` and `B`
        equals `(VA, VB)`.
     2. **Exact Closed-Form Load-Tap Shift Identity (`gm ≥ 0`)**:
-       `m177_braessVB Vs a b c d gm - m177_braessVB Vs a b c d 0 = (Vs * gm * (a * d - b * c)) / ((c + d) * m177_braessDenom a b c d gm)`.
+       `smc_braessVB Vs a b c d gm - smc_braessVB Vs a b c d 0 = (Vs * gm * (a * d - b * c)) / ((c + d) * smc_braessDenom a b c d gm)`.
     3. **Passive Electrical Braess Paradox Trichotomy (`gm > 0`) & Concrete Witness**:
        - Total input current increases non-negatively:
-         `I_in(gm) - I_in(0) = (Vs * gm * sq (a * d - b * c)) / (((a + b) * (c + d)) * m177_braessDenom a b c d gm)`,
+         `I_in(gm) - I_in(0) = (Vs * gm * sq (a * d - b * c)) / (((a + b) * (c + d)) * smc_braessDenom a b c d gm)`,
          forcing `I_in(0) ≤ I_in(gm)` ALWAYS and `I_in(0) < I_in(gm) ↔ a * d ≠ b * c`;
        - **YET** whenever `a * d < b * c`, adding strictly positive bridge conductance `gm > 0` strictly DROPS target
          load voltage `VB(gm) < VB(0)` and target load power `d * sq (VB(gm)) < d * sq (VB(0))` (while `a * d = b * c`
          gives `VB(gm) = VB(0)` and `b * c < a * d` gives `VB(0) < VB(gm)`);
        - Concrete witness `(Vs = 10, a = 1, b = 4, c = 4, d = 1, gm = 5)`: `VB(0) = 8`, `VB(5) = 6 < 8`,
          `1 * sq 6 < 1 * sq 8`, while `I_in(0) = 16` and `I_in(5) = 22 > 16`. -/
-theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichotomy
+theorem smc_passive_braess_voltage_overshoot_and_current_redistribution_dichotomy
     {F : Type u} [OrderedField F] :
     (∀ (Vs a b c d gm : F),
       (0 : F) < a → (0 : F) < b → (0 : F) < c → (0 : F) < d → (0 : F) ≤ gm →
-      (0 : F) < m177_braessDenom a b c d gm ∧
-      a * (Vs - m177_braessVA Vs a b c d gm) - b * m177_braessVA Vs a b c d gm -
-        gm * (m177_braessVA Vs a b c d gm - m177_braessVB Vs a b c d gm) = 0 ∧
-      c * (Vs - m177_braessVB Vs a b c d gm) - d * m177_braessVB Vs a b c d gm +
-        gm * (m177_braessVA Vs a b c d gm - m177_braessVB Vs a b c d gm) = 0 ∧
+      (0 : F) < smc_braessDenom a b c d gm ∧
+      a * (Vs - smc_braessVA Vs a b c d gm) - b * smc_braessVA Vs a b c d gm -
+        gm * (smc_braessVA Vs a b c d gm - smc_braessVB Vs a b c d gm) = 0 ∧
+      c * (Vs - smc_braessVB Vs a b c d gm) - d * smc_braessVB Vs a b c d gm +
+        gm * (smc_braessVA Vs a b c d gm - smc_braessVB Vs a b c d gm) = 0 ∧
       (∀ vA vB : F,
         a * (Vs - vA) - b * vA - gm * (vA - vB) = 0 →
         c * (Vs - vB) - d * vB + gm * (vA - vB) = 0 →
-        vA = m177_braessVA Vs a b c d gm ∧ vB = m177_braessVB Vs a b c d gm)) ∧
+        vA = smc_braessVA Vs a b c d gm ∧ vB = smc_braessVB Vs a b c d gm)) ∧
     (∀ (Vs a b c d gm : F),
       (0 : F) < a → (0 : F) < b → (0 : F) < c → (0 : F) < d → (0 : F) ≤ gm →
-      m177_braessVB Vs a b c d gm - m177_braessVB Vs a b c d 0 =
-        (Vs * gm * (a * d - b * c)) / ((c + d) * m177_braessDenom a b c d gm)) ∧
+      smc_braessVB Vs a b c d gm - smc_braessVB Vs a b c d 0 =
+        (Vs * gm * (a * d - b * c)) / ((c + d) * smc_braessDenom a b c d gm)) ∧
     ((∀ (Vs a b c d gm : F),
         (0 : F) < Vs → (0 : F) < a → (0 : F) < b → (0 : F) < c → (0 : F) < d → (0 : F) < gm →
-        m177_braessInputCurrent Vs a b c d gm - m177_braessInputCurrent Vs a b c d 0 =
+        smc_braessInputCurrent Vs a b c d gm - smc_braessInputCurrent Vs a b c d 0 =
           (Vs * gm * sq (a * d - b * c)) /
-            (((a + b) * (c + d)) * m177_braessDenom a b c d gm) ∧
-        m177_braessInputCurrent Vs a b c d 0 ≤ m177_braessInputCurrent Vs a b c d gm ∧
-        (m177_braessInputCurrent Vs a b c d 0 < m177_braessInputCurrent Vs a b c d gm ↔
+            (((a + b) * (c + d)) * smc_braessDenom a b c d gm) ∧
+        smc_braessInputCurrent Vs a b c d 0 ≤ smc_braessInputCurrent Vs a b c d gm ∧
+        (smc_braessInputCurrent Vs a b c d 0 < smc_braessInputCurrent Vs a b c d gm ↔
           a * d ≠ b * c) ∧
         (a * d < b * c →
-          m177_braessVB Vs a b c d gm < m177_braessVB Vs a b c d 0 ∧
-          d * sq (m177_braessVB Vs a b c d gm) < d * sq (m177_braessVB Vs a b c d 0)) ∧
-        (a * d = b * c → m177_braessVB Vs a b c d gm = m177_braessVB Vs a b c d 0) ∧
-        (b * c < a * d → m177_braessVB Vs a b c d 0 < m177_braessVB Vs a b c d gm)) ∧
-     (m177_braessVB (10 : F) 1 4 4 1 0 = 8 ∧
-      m177_braessVA (10 : F) 1 4 4 1 5 = 4 ∧
-      m177_braessVB (10 : F) 1 4 4 1 5 = 6 ∧
+          smc_braessVB Vs a b c d gm < smc_braessVB Vs a b c d 0 ∧
+          d * sq (smc_braessVB Vs a b c d gm) < d * sq (smc_braessVB Vs a b c d 0)) ∧
+        (a * d = b * c → smc_braessVB Vs a b c d gm = smc_braessVB Vs a b c d 0) ∧
+        (b * c < a * d → smc_braessVB Vs a b c d 0 < smc_braessVB Vs a b c d gm)) ∧
+     (smc_braessVB (10 : F) 1 4 4 1 0 = 8 ∧
+      smc_braessVA (10 : F) 1 4 4 1 5 = 4 ∧
+      smc_braessVB (10 : F) 1 4 4 1 5 = 6 ∧
       (6 : F) < 8 ∧
       (1 : F) * sq (6 : F) < (1 : F) * sq (8 : F) ∧
-      m177_braessInputCurrent (10 : F) 1 4 4 1 0 = 16 ∧
-      m177_braessInputCurrent (10 : F) 1 4 4 1 5 = 22 ∧
+      smc_braessInputCurrent (10 : F) 1 4 4 1 0 = 16 ∧
+      smc_braessInputCurrent (10 : F) 1 4 4 1 5 = 22 ∧
       (16 : F) < 22)) := by
   have h_Vs_minus_VA :
       ∀ (Vs a b c d gm : F),
-        m177_braessDenom a b c d gm ≠ 0 →
-        Vs - m177_braessVA Vs a b c d gm =
-          (Vs * (b * (c + d) + gm * (b + d))) / m177_braessDenom a b c d gm := by
+        smc_braessDenom a b c d gm ≠ 0 →
+        Vs - smc_braessVA Vs a b c d gm =
+          (Vs * (b * (c + d) + gm * (b + d))) / smc_braessDenom a b c d gm := by
     intro Vs a b c d gm hD_ne
-    unfold m177_braessVA
-    have hVs_div : Vs = (Vs * m177_braessDenom a b c d gm) / m177_braessDenom a b c d gm :=
+    unfold smc_braessVA
+    have hVs_div : Vs = (Vs * smc_braessDenom a b c d gm) / smc_braessDenom a b c d gm :=
       (NonOrderedField.mul_div_cancel_right (K := F) Vs hD_ne).symm
-    calc Vs - (Vs * (a * (c + d) + gm * (a + c))) / m177_braessDenom a b c d gm
-      _ = (Vs * m177_braessDenom a b c d gm) / m177_braessDenom a b c d gm -
-            (Vs * (a * (c + d) + gm * (a + c))) / m177_braessDenom a b c d gm := by
+    calc Vs - (Vs * (a * (c + d) + gm * (a + c))) / smc_braessDenom a b c d gm
+      _ = (Vs * smc_braessDenom a b c d gm) / smc_braessDenom a b c d gm -
+            (Vs * (a * (c + d) + gm * (a + c))) / smc_braessDenom a b c d gm := by
         rw [← hVs_div]
-      _ = (Vs * m177_braessDenom a b c d gm - Vs * (a * (c + d) + gm * (a + c))) /
-            m177_braessDenom a b c d gm :=
+      _ = (Vs * smc_braessDenom a b c d gm - Vs * (a * (c + d) + gm * (a + c))) /
+            smc_braessDenom a b c d gm :=
         _root_.AxiomaticCircuits.ord_div_sub_div_same _ _ _
-      _ = (Vs * (b * (c + d) + gm * (b + d))) / m177_braessDenom a b c d gm := by
-        rw [← mul_sub Vs (m177_braessDenom a b c d gm) (a * (c + d) + gm * (a + c)),
+      _ = (Vs * (b * (c + d) + gm * (b + d))) / smc_braessDenom a b c d gm := by
+        rw [← mul_sub Vs (smc_braessDenom a b c d gm) (a * (c + d) + gm * (a + c)),
             p177g3_braess_poly_A a b c d gm]
   have h_Vs_minus_VB :
       ∀ (Vs a b c d gm : F),
-        m177_braessDenom a b c d gm ≠ 0 →
-        Vs - m177_braessVB Vs a b c d gm =
-          (Vs * (d * (a + b) + gm * (b + d))) / m177_braessDenom a b c d gm := by
+        smc_braessDenom a b c d gm ≠ 0 →
+        Vs - smc_braessVB Vs a b c d gm =
+          (Vs * (d * (a + b) + gm * (b + d))) / smc_braessDenom a b c d gm := by
     intro Vs a b c d gm hD_ne
-    unfold m177_braessVB
-    have hVs_div : Vs = (Vs * m177_braessDenom a b c d gm) / m177_braessDenom a b c d gm :=
+    unfold smc_braessVB
+    have hVs_div : Vs = (Vs * smc_braessDenom a b c d gm) / smc_braessDenom a b c d gm :=
       (NonOrderedField.mul_div_cancel_right (K := F) Vs hD_ne).symm
-    calc Vs - (Vs * (c * (a + b) + gm * (a + c))) / m177_braessDenom a b c d gm
-      _ = (Vs * m177_braessDenom a b c d gm) / m177_braessDenom a b c d gm -
-            (Vs * (c * (a + b) + gm * (a + c))) / m177_braessDenom a b c d gm := by
+    calc Vs - (Vs * (c * (a + b) + gm * (a + c))) / smc_braessDenom a b c d gm
+      _ = (Vs * smc_braessDenom a b c d gm) / smc_braessDenom a b c d gm -
+            (Vs * (c * (a + b) + gm * (a + c))) / smc_braessDenom a b c d gm := by
         rw [← hVs_div]
-      _ = (Vs * m177_braessDenom a b c d gm - Vs * (c * (a + b) + gm * (a + c))) /
-            m177_braessDenom a b c d gm :=
+      _ = (Vs * smc_braessDenom a b c d gm - Vs * (c * (a + b) + gm * (a + c))) /
+            smc_braessDenom a b c d gm :=
         _root_.AxiomaticCircuits.ord_div_sub_div_same _ _ _
-      _ = (Vs * (d * (a + b) + gm * (b + d))) / m177_braessDenom a b c d gm := by
-        rw [← mul_sub Vs (m177_braessDenom a b c d gm) (c * (a + b) + gm * (a + c)),
+      _ = (Vs * (d * (a + b) + gm * (b + d))) / smc_braessDenom a b c d gm := by
+        rw [← mul_sub Vs (smc_braessDenom a b c d gm) (c * (a + b) + gm * (a + c)),
             p177g3_braess_poly_B a b c d gm]
   have h_VA_minus_VB :
       ∀ (Vs a b c d gm : F),
-        m177_braessVA Vs a b c d gm - m177_braessVB Vs a b c d gm =
-          (Vs * (a * d - b * c)) / m177_braessDenom a b c d gm := by
+        smc_braessVA Vs a b c d gm - smc_braessVB Vs a b c d gm =
+          (Vs * (a * d - b * c)) / smc_braessDenom a b c d gm := by
     intro Vs a b c d gm
-    unfold m177_braessVA m177_braessVB
+    unfold smc_braessVA smc_braessVB
     rw [_root_.AxiomaticCircuits.ord_div_sub_div_same,
         ← mul_sub Vs (a * (c + d) + gm * (a + c)) (c * (a + b) + gm * (a + c)),
         p177g3_braess_diff_NA_NB a b c d gm]
   have h_part1 :
       ∀ (Vs a b c d gm : F),
         (0 : F) < a → (0 : F) < b → (0 : F) < c → (0 : F) < d → (0 : F) ≤ gm →
-        (0 : F) < m177_braessDenom a b c d gm ∧
-        a * (Vs - m177_braessVA Vs a b c d gm) - b * m177_braessVA Vs a b c d gm -
-          gm * (m177_braessVA Vs a b c d gm - m177_braessVB Vs a b c d gm) = 0 ∧
-        c * (Vs - m177_braessVB Vs a b c d gm) - d * m177_braessVB Vs a b c d gm +
-          gm * (m177_braessVA Vs a b c d gm - m177_braessVB Vs a b c d gm) = 0 ∧
+        (0 : F) < smc_braessDenom a b c d gm ∧
+        a * (Vs - smc_braessVA Vs a b c d gm) - b * smc_braessVA Vs a b c d gm -
+          gm * (smc_braessVA Vs a b c d gm - smc_braessVB Vs a b c d gm) = 0 ∧
+        c * (Vs - smc_braessVB Vs a b c d gm) - d * smc_braessVB Vs a b c d gm +
+          gm * (smc_braessVA Vs a b c d gm - smc_braessVB Vs a b c d gm) = 0 ∧
         (∀ vA vB : F,
           a * (Vs - vA) - b * vA - gm * (vA - vB) = 0 →
           c * (Vs - vB) - d * vB + gm * (vA - vB) = 0 →
-          vA = m177_braessVA Vs a b c d gm ∧ vB = m177_braessVB Vs a b c d gm) := by
+          vA = smc_braessVA Vs a b c d gm ∧ vB = smc_braessVB Vs a b c d gm) := by
     intro Vs a b c d gm ha hb hc hd hgm
-    have hD_pos : (0 : F) < m177_braessDenom a b c d gm :=
+    have hD_pos : (0 : F) < smc_braessDenom a b c d gm :=
       p177g3_braessDenom_pos ha hb hc hd hgm
-    have hD_ne : m177_braessDenom a b c d gm ≠ 0 := ne_of_gt hD_pos
+    have hD_ne : smc_braessDenom a b c d gm ≠ 0 := ne_of_gt hD_pos
     have h_kclA :
-        a * (Vs - m177_braessVA Vs a b c d gm) - b * m177_braessVA Vs a b c d gm -
-          gm * (m177_braessVA Vs a b c d gm - m177_braessVB Vs a b c d gm) = 0 := by
+        a * (Vs - smc_braessVA Vs a b c d gm) - b * smc_braessVA Vs a b c d gm -
+          gm * (smc_braessVA Vs a b c d gm - smc_braessVB Vs a b c d gm) = 0 := by
       rw [h_Vs_minus_VA Vs a b c d gm hD_ne,
           h_VA_minus_VB Vs a b c d gm]
-      unfold m177_braessVA
+      unfold smc_braessVA
       rw [_root_.AxiomaticCircuits.ord_mul_div_assoc a, _root_.AxiomaticCircuits.ord_mul_div_assoc b, _root_.AxiomaticCircuits.ord_mul_div_assoc gm,
           _root_.AxiomaticCircuits.ord_div_sub_div_same, _root_.AxiomaticCircuits.ord_div_sub_div_same]
-      apply (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff hD_ne).mpr
+      apply (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff hD_ne).mpr
       have h_factor_Vs : ∀ x y z : F,
           (a * (Vs * x) - b * (Vs * y)) - gm * (Vs * z) =
             Vs * ((a * x - b * y) - gm * z) := by
@@ -14493,14 +14493,14 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
         rw [t1, t2, t3, ← mul_sub Vs (a * x) (b * y), ← mul_sub Vs (a * x - b * y) (gm * z)]
       rw [h_factor_Vs, p177g3_braess_kcl_A_num a b c d gm, mul_zero]
     have h_kclB :
-        c * (Vs - m177_braessVB Vs a b c d gm) - d * m177_braessVB Vs a b c d gm +
-          gm * (m177_braessVA Vs a b c d gm - m177_braessVB Vs a b c d gm) = 0 := by
+        c * (Vs - smc_braessVB Vs a b c d gm) - d * smc_braessVB Vs a b c d gm +
+          gm * (smc_braessVA Vs a b c d gm - smc_braessVB Vs a b c d gm) = 0 := by
       rw [h_Vs_minus_VB Vs a b c d gm hD_ne,
           h_VA_minus_VB Vs a b c d gm]
-      unfold m177_braessVB
+      unfold smc_braessVB
       rw [_root_.AxiomaticCircuits.ord_mul_div_assoc c, _root_.AxiomaticCircuits.ord_mul_div_assoc d, _root_.AxiomaticCircuits.ord_mul_div_assoc gm,
           _root_.AxiomaticCircuits.ord_div_sub_div_same, _root_.AxiomaticCircuits.ord_div_add_div_same]
-      apply (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff hD_ne).mpr
+      apply (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff hD_ne).mpr
       have h_factor_Vs : ∀ x y z : F,
           (c * (Vs * x) - d * (Vs * y)) + gm * (Vs * z) =
             Vs * ((c * x - d * y) + gm * z) := by
@@ -14515,8 +14515,8 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
       rw [h_factor_Vs, p177g3_braess_kcl_B_num a b c d gm, mul_zero]
     refine ⟨hD_pos, h_kclA, h_kclB, ?_⟩
     intro vA vB hvA hvB
-    let VA0 := m177_braessVA Vs a b c d gm
-    let VB0 := m177_braessVB Vs a b c d gm
+    let VA0 := smc_braessVA Vs a b c d gm
+    let VB0 := smc_braessVB Vs a b c d gm
     let eA := vA - VA0
     let eB := vB - VB0
     have h_linA : ∀ x y : F,
@@ -14664,32 +14664,32 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
   have h_part2 :
       ∀ (Vs a b c d gm : F),
         (0 : F) < a → (0 : F) < b → (0 : F) < c → (0 : F) < d → (0 : F) ≤ gm →
-        m177_braessVB Vs a b c d gm - m177_braessVB Vs a b c d 0 =
-          (Vs * gm * (a * d - b * c)) / ((c + d) * m177_braessDenom a b c d gm) := by
+        smc_braessVB Vs a b c d gm - smc_braessVB Vs a b c d 0 =
+          (Vs * gm * (a * d - b * c)) / ((c + d) * smc_braessDenom a b c d gm) := by
     intro Vs a b c d gm ha hb hc hd hgm
     have hab_ne : a + b ≠ 0 := ne_of_gt (add_pos ha hb)
     have hcd_ne : c + d ≠ 0 := ne_of_gt (add_pos hc hd)
-    have hD_ne : m177_braessDenom a b c d gm ≠ 0 :=
+    have hD_ne : smc_braessDenom a b c d gm ≠ 0 :=
       ne_of_gt (p177g3_braessDenom_pos ha hb hc hd hgm)
-    have h_VB0_red : m177_braessVB Vs a b c d 0 = (Vs * c) / (c + d) := by
-      unfold m177_braessVB m177_braessDenom
+    have h_VB0_red : smc_braessVB Vs a b c d 0 = (Vs * c) / (c + d) := by
+      unfold smc_braessVB smc_braessDenom
       rw [zero_mul, zero_mul, add_zero, add_zero]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (NonOrderedField.mul_ne_zero hab_ne hcd_ne) hcd_ne
       calc (Vs * (c * (a + b))) * (c + d)
         _ = (Vs * c) * ((a + b) * (c + d)) := by
           rw [← mul_assoc Vs c (a + b), mul_assoc (Vs * c) (a + b) (c + d)]
     rw [h_VB0_red]
-    unfold m177_braessVB
-    rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.m97_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7)
+    unfold smc_braessVB
+    rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.braess_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7)
           (Vs * (c * (a + b) + gm * (a + c)))
           (Vs * c)
-          (m177_braessDenom a b c d gm)
+          (smc_braessDenom a b c d gm)
           (c + d)
           hD_ne hcd_ne,
-        mul_comm (m177_braessDenom a b c d gm) (c + d)]
-    apply congrArg (fun num => num / ((c + d) * m177_braessDenom a b c d gm))
-    unfold m177_braessDenom
+        mul_comm (smc_braessDenom a b c d gm) (c + d)]
+    apply congrArg (fun num => num / ((c + d) * smc_braessDenom a b c d gm))
+    unfold smc_braessDenom
     have h_num_poly :
         (c * (a + b) + gm * (a + c)) * (c + d) -
           c * ((a + b) * (c + d) + gm * (a + b + c + d)) =
@@ -14745,24 +14745,24 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
     have hab_pos : (0 : F) < a + b := add_pos ha hb
     have hcd_pos : (0 : F) < c + d := add_pos hc hd
     have hp_pos : (0 : F) < (a + b) * (c + d) := OrderedField.mul_pos hab_pos hcd_pos
-    have hD_pos : (0 : F) < m177_braessDenom a b c d gm :=
+    have hD_pos : (0 : F) < smc_braessDenom a b c d gm :=
       p177g3_braessDenom_pos ha hb hc hd hgm_nn
-    have hD0_pos : (0 : F) < m177_braessDenom a b c d 0 :=
+    have hD0_pos : (0 : F) < smc_braessDenom a b c d 0 :=
       p177g3_braessDenom_pos ha hb hc hd h0_nn
-    have hD_ne : m177_braessDenom a b c d gm ≠ 0 := ne_of_gt hD_pos
+    have hD_ne : smc_braessDenom a b c d gm ≠ 0 := ne_of_gt hD_pos
     have hp_ne : (a + b) * (c + d) ≠ 0 := ne_of_gt hp_pos
     have h_Iin_closed :
-        ∀ g : F, m177_braessDenom a b c d g ≠ 0 →
-          m177_braessInputCurrent Vs a b c d g =
+        ∀ g : F, smc_braessDenom a b c d g ≠ 0 →
+          smc_braessInputCurrent Vs a b c d g =
             (Vs * (((a * b) * (c + d) + (c * d) * (a + b)) + g * ((a + c) * (b + d)))) /
-              m177_braessDenom a b c d g := by
+              smc_braessDenom a b c d g := by
       intro g hDg
-      unfold m177_braessInputCurrent
+      unfold smc_braessInputCurrent
       rw [h_Vs_minus_VA Vs a b c d g hDg,
           h_Vs_minus_VB Vs a b c d g hDg,
           _root_.AxiomaticCircuits.ord_mul_div_assoc a, _root_.AxiomaticCircuits.ord_mul_div_assoc c,
           _root_.AxiomaticCircuits.ord_div_add_div_same]
-      apply congrArg (fun num => num / m177_braessDenom a b c d g)
+      apply congrArg (fun num => num / smc_braessDenom a b c d g)
       have t1 : a * (Vs * (b * (c + d) + g * (b + d))) =
           Vs * ((a * b) * (c + d) + g * (a * (b + d))) := by
         rw [← mul_assoc a Vs _, mul_comm a Vs, mul_assoc Vs a _,
@@ -14782,18 +14782,18 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
           ← mul_add g (a * (b + d)) (c * (b + d)),
           ← add_mul a c (b + d)]
     have h_Iin_diff :
-        m177_braessInputCurrent Vs a b c d gm - m177_braessInputCurrent Vs a b c d 0 =
+        smc_braessInputCurrent Vs a b c d gm - smc_braessInputCurrent Vs a b c d 0 =
           (Vs * gm * sq (a * d - b * c)) /
-            (((a + b) * (c + d)) * m177_braessDenom a b c d gm) := by
+            (((a + b) * (c + d)) * smc_braessDenom a b c d gm) := by
       rw [h_Iin_closed gm hD_ne, h_Iin_closed 0 (ne_of_gt hD0_pos)]
-      have hD0_eq : m177_braessDenom a b c d 0 = (a + b) * (c + d) := by
-        unfold m177_braessDenom
+      have hD0_eq : smc_braessDenom a b c d 0 = (a + b) * (c + d) := by
+        unfold smc_braessDenom
         rw [zero_mul, add_zero]
       rw [hD0_eq, zero_mul, add_zero,
-          (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.m97_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) _ _ (m177_braessDenom a b c d gm) ((a + b) * (c + d)) hD_ne hp_ne,
-          mul_comm (m177_braessDenom a b c d gm) ((a + b) * (c + d))]
-      apply congrArg (fun num => num / (((a + b) * (c + d)) * m177_braessDenom a b c d gm))
-      unfold m177_braessDenom
+          (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.braess_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) _ _ (smc_braessDenom a b c d gm) ((a + b) * (c + d)) hD_ne hp_ne,
+          mul_comm (smc_braessDenom a b c d gm) ((a + b) * (c + d))]
+      apply congrArg (fun num => num / (((a + b) * (c + d)) * smc_braessDenom a b c d gm))
+      unfold smc_braessDenom
       let U : F := (a * b) * (c + d) + (c * d) * (a + b)
       let P : F := (a + b) * (c + d)
       let T : F := a + b + c + d
@@ -14816,31 +14816,31 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
           rw [h_core, ← mul_assoc Vs gm (W * P - U * T)]
         _ = (Vs * gm) * sq (a * d - b * c) := by
           rw [p177g3_braess_wheatstone_poly ha hb hc hd]
-    have h_Iin_den_pos : (0 : F) < ((a + b) * (c + d)) * m177_braessDenom a b c d gm :=
+    have h_Iin_den_pos : (0 : F) < ((a + b) * (c + d)) * smc_braessDenom a b c d gm :=
       OrderedField.mul_pos hp_pos hD_pos
-    have h_Iin_den_ne : ((a + b) * (c + d)) * m177_braessDenom a b c d gm ≠ 0 :=
+    have h_Iin_den_ne : ((a + b) * (c + d)) * smc_braessDenom a b c d gm ≠ 0 :=
       ne_of_gt h_Iin_den_pos
     have h_Vsgm_pos : (0 : F) < Vs * gm := OrderedField.mul_pos hVs hgm
     have h_Iin_le :
-        m177_braessInputCurrent Vs a b c d 0 ≤ m177_braessInputCurrent Vs a b c d gm := by
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+        smc_braessInputCurrent Vs a b c d 0 ≤ smc_braessInputCurrent Vs a b c d gm := by
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [h_Iin_diff]
       exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg
         (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt h_Vsgm_pos) (sq_nonneg (a * d - b * c)))
         h_Iin_den_pos
     have h_Iin_lt_iff :
-        m177_braessInputCurrent Vs a b c d 0 < m177_braessInputCurrent Vs a b c d gm ↔
+        smc_braessInputCurrent Vs a b c d 0 < smc_braessInputCurrent Vs a b c d gm ↔
           a * d ≠ b * c := by
       constructor
       · intro hlt hbal
         have h_det0 : a * d - b * c = 0 := NonOrderedField.sub_eq_zero_iff.mpr hbal
         have h_sq0 : sq (a * d - b * c) = 0 := ((fun {_dx0} [_dx1 : _] _dx2 => @_root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff _dx0 _dx1 _dx2) _).mpr h_det0
         have h_diff0 :
-            m177_braessInputCurrent Vs a b c d gm - m177_braessInputCurrent Vs a b c d 0 = 0 := by
+            smc_braessInputCurrent Vs a b c d gm - smc_braessInputCurrent Vs a b c d 0 = 0 := by
           rw [h_Iin_diff, h_sq0, mul_zero]
-          exact (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff h_Iin_den_ne).mpr rfl
+          exact (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff h_Iin_den_ne).mpr rfl
         have heq :
-            m177_braessInputCurrent Vs a b c d gm = m177_braessInputCurrent Vs a b c d 0 :=
+            smc_braessInputCurrent Vs a b c d gm = smc_braessInputCurrent Vs a b c d 0 :=
           NonOrderedField.sub_eq_zero_iff.mp h_diff0
         rw [heq] at hlt
         exact OrderedField.lt_irrefl _ hlt
@@ -14853,10 +14853,10 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
           (OrderedField.mul_pos h_Vsgm_pos (sq_pos_of_ne_zero h_det_ne))
           h_Iin_den_pos
     have h_VB_shift := h_part2 Vs a b c d gm ha hb hc hd hgm_nn
-    have h_VB_den_pos : (0 : F) < (c + d) * m177_braessDenom a b c d gm :=
+    have h_VB_den_pos : (0 : F) < (c + d) * smc_braessDenom a b c d gm :=
       OrderedField.mul_pos hcd_pos hD_pos
-    have h_VB_pos : (0 : F) < m177_braessVB Vs a b c d gm := by
-      unfold m177_braessVB
+    have h_VB_pos : (0 : F) < smc_braessVB Vs a b c d gm := by
+      unfold smc_braessVB
       have h_num_pos : (0 : F) < Vs * (c * (a + b) + gm * (a + c)) :=
         OrderedField.mul_pos hVs
           (add_pos (OrderedField.mul_pos hc hab_pos)
@@ -14864,20 +14864,20 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
       exact _root_.AxiomaticCircuits.div_pos h_num_pos hD_pos
     refine ⟨h_Iin_diff, h_Iin_le, h_Iin_lt_iff, ?_, ?_, ?_⟩
     · intro h_ad_lt_bc
-      have h_VB_lt : m177_braessVB Vs a b c d gm < m177_braessVB Vs a b c d 0 := by
+      have h_VB_lt : smc_braessVB Vs a b c d gm < smc_braessVB Vs a b c d 0 := by
         apply _root_.AxiomaticCircuits.shared_265_lt_of_sub_neg
         rw [h_VB_shift]
         exact _root_.AxiomaticCircuits.shared_373_div_neg_of_neg_of_pos
-          (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg h_Vsgm_pos (_root_.AxiomaticCircuits.m76_sub_neg_of_lt h_ad_lt_bc))
+          (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg h_Vsgm_pos (_root_.AxiomaticCircuits.hawkSq_sub_neg_of_lt h_ad_lt_bc))
           h_VB_den_pos
       have h_pow_lt :
-          d * sq (m177_braessVB Vs a b c d gm) < d * sq (m177_braessVB Vs a b c d 0) :=
-        _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hd (_root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h_VB_pos h_VB_lt)
+          d * sq (smc_braessVB Vs a b c d gm) < d * sq (smc_braessVB Vs a b c d 0) :=
+        _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left hd (_root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h_VB_pos h_VB_lt)
       exact ⟨h_VB_lt, h_pow_lt⟩
     · intro h_bal
       apply NonOrderedField.sub_eq_zero_iff.mp
       rw [h_VB_shift, NonOrderedField.sub_eq_zero_iff.mpr h_bal, mul_zero]
-      exact (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff (ne_of_gt h_VB_den_pos)).mpr rfl
+      exact (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff (ne_of_gt h_VB_den_pos)).mpr rfl
     · intro h_bc_lt_ad
       apply _root_.AxiomaticCircuits.lt_of_sub_pos
       rw [h_VB_shift]
@@ -14889,12 +14889,12 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
 
 /-! #### 4. Theorem 177.64: Discrete Laplacian Green's Reciprocity & Constructive Harmonic Maximum Principle -/
 
-/-- **Theorem 177.64 (`m177_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principle`)**:
-    **Symmetric Discrete Green's / Maxwell–Betti Reciprocity on Arbitrary `m177_CircuitGraphObj`
+/-- **Theorem 177.64 (`smc_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principle`)**:
+    **Symmetric Discrete Green's / Maxwell–Betti Reciprocity on Arbitrary `smc_CircuitGraphObj`
     & Constructive Sourceless Nodal Maximum / Minimum Principle (Zero Passive DC Overshoot)**:
     Over ANY `[OrderedField F]`:
     1. **Symmetric Discrete Green's / Maxwell–Betti Reciprocity**:
-       For any directed circuit graph `G : m177_CircuitGraphObj`, edge conductances `g : Fin G.E → F`,
+       For any directed circuit graph `G : smc_CircuitGraphObj`, edge conductances `g : Fin G.E → F`,
        and potential fields `u, w : Fin G.V → F`:
        `⟨u, div_G(g · d_G w)⟩_V = ⟨w, div_G(g · d_G u)⟩_V = ∑_{e < E} g(e) · (d_G u(e) · d_G w(e))`.
     2. **Constructive Sourceless Nodal Maximum & Minimum Principle (`Zero Passive DC Overshoot`)**:
@@ -14903,17 +14903,17 @@ theorem m177_passive_braess_voltage_overshoot_and_current_redistribution_dichoto
        `∑_{k < m} gNbr k * (u₀ - uNbr k) = 0` and positive total conductance `0 < ∑_{k < m} gNbr k`:
        - If `∀ k, uNbr k ≤ Vmax`, then `u₀ ≤ Vmax`, and if `u₀ = Vmax` then `∀ k, 0 < gNbr k → uNbr k = Vmax`;
        - If `∀ k, Vmin ≤ uNbr k`, then `Vmin ≤ u₀`, and if `u₀ = Vmin` then `∀ k, 0 < gNbr k → uNbr k = Vmin`. -/
-theorem m177_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principle
+theorem smc_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principle
     {F : Type u} [OrderedField F] :
-    (∀ (G : m177_CircuitGraphObj) (g : Fin G.E → F) (u w : Fin G.V → F),
-      m175_nof_dot u
-        (m175_nof_divergence G.graph (fun e => g e * m175_nof_coboundary G.graph w e)) =
-        m175_nof_dot w
-          (m175_nof_divergence G.graph (fun e => g e * m175_nof_coboundary G.graph u e)) ∧
-      m175_nof_dot u
-        (m175_nof_divergence G.graph (fun e => g e * m175_nof_coboundary G.graph w e)) =
+    (∀ (G : smc_CircuitGraphObj) (g : Fin G.E → F) (u w : Fin G.V → F),
+      nofFld_nof_dot u
+        (nofFld_nof_divergence G.graph (fun e => g e * nofFld_nof_coboundary G.graph w e)) =
+        nofFld_nof_dot w
+          (nofFld_nof_divergence G.graph (fun e => g e * nofFld_nof_coboundary G.graph u e)) ∧
+      nofFld_nof_dot u
+        (nofFld_nof_divergence G.graph (fun e => g e * nofFld_nof_coboundary G.graph w e)) =
         finSum G.E
-          (fun e => g e * (m175_nof_coboundary G.graph u e * m175_nof_coboundary G.graph w e))) ∧
+          (fun e => g e * (nofFld_nof_coboundary G.graph u e * nofFld_nof_coboundary G.graph w e))) ∧
     (∀ {m : Nat} (u0 : F) (uNbr gNbr : Fin m → F),
       (∀ k : Fin m, (0 : F) ≤ gNbr k) →
       finSum m (fun k => gNbr k * (u0 - uNbr k)) = 0 →
@@ -14935,40 +14935,40 @@ theorem m177_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principl
   refine ⟨?_, ?_⟩
   · intro G g u w
     have h_u_bilin :
-        m175_nof_dot u
-          (m175_nof_divergence G.graph (fun e => g e * m175_nof_coboundary G.graph w e)) =
+        nofFld_nof_dot u
+          (nofFld_nof_divergence G.graph (fun e => g e * nofFld_nof_coboundary G.graph w e)) =
           finSum G.E
-            (fun e => g e * (m175_nof_coboundary G.graph u e * m175_nof_coboundary G.graph w e)) := by
-      rw [← m175_nof_discrete_green_gauss G.graph u
-            (fun e => g e * m175_nof_coboundary G.graph w e)]
-      unfold m175_nof_dot
+            (fun e => g e * (nofFld_nof_coboundary G.graph u e * nofFld_nof_coboundary G.graph w e)) := by
+      rw [← nofFld_nof_discrete_green_gauss G.graph u
+            (fun e => g e * nofFld_nof_coboundary G.graph w e)]
+      unfold nofFld_nof_dot
       apply _root_.AxiomaticCircuits.finSum_congr
       intro e
-      calc m175_nof_coboundary G.graph u e * (g e * m175_nof_coboundary G.graph w e)
-        _ = (m175_nof_coboundary G.graph u e * g e) * m175_nof_coboundary G.graph w e :=
+      calc nofFld_nof_coboundary G.graph u e * (g e * nofFld_nof_coboundary G.graph w e)
+        _ = (nofFld_nof_coboundary G.graph u e * g e) * nofFld_nof_coboundary G.graph w e :=
           (mul_assoc _ _ _).symm
-        _ = (g e * m175_nof_coboundary G.graph u e) * m175_nof_coboundary G.graph w e := by
-          rw [mul_comm (m175_nof_coboundary G.graph u e) (g e)]
-        _ = g e * (m175_nof_coboundary G.graph u e * m175_nof_coboundary G.graph w e) :=
+        _ = (g e * nofFld_nof_coboundary G.graph u e) * nofFld_nof_coboundary G.graph w e := by
+          rw [mul_comm (nofFld_nof_coboundary G.graph u e) (g e)]
+        _ = g e * (nofFld_nof_coboundary G.graph u e * nofFld_nof_coboundary G.graph w e) :=
           mul_assoc _ _ _
     have h_w_bilin :
-        m175_nof_dot w
-          (m175_nof_divergence G.graph (fun e => g e * m175_nof_coboundary G.graph u e)) =
+        nofFld_nof_dot w
+          (nofFld_nof_divergence G.graph (fun e => g e * nofFld_nof_coboundary G.graph u e)) =
           finSum G.E
-            (fun e => g e * (m175_nof_coboundary G.graph u e * m175_nof_coboundary G.graph w e)) := by
-      rw [← m175_nof_discrete_green_gauss G.graph w
-            (fun e => g e * m175_nof_coboundary G.graph u e)]
-      unfold m175_nof_dot
+            (fun e => g e * (nofFld_nof_coboundary G.graph u e * nofFld_nof_coboundary G.graph w e)) := by
+      rw [← nofFld_nof_discrete_green_gauss G.graph w
+            (fun e => g e * nofFld_nof_coboundary G.graph u e)]
+      unfold nofFld_nof_dot
       apply _root_.AxiomaticCircuits.finSum_congr
       intro e
-      calc m175_nof_coboundary G.graph w e * (g e * m175_nof_coboundary G.graph u e)
-        _ = (m175_nof_coboundary G.graph w e * g e) * m175_nof_coboundary G.graph u e :=
+      calc nofFld_nof_coboundary G.graph w e * (g e * nofFld_nof_coboundary G.graph u e)
+        _ = (nofFld_nof_coboundary G.graph w e * g e) * nofFld_nof_coboundary G.graph u e :=
           (mul_assoc _ _ _).symm
-        _ = (g e * m175_nof_coboundary G.graph w e) * m175_nof_coboundary G.graph u e := by
-          rw [mul_comm (m175_nof_coboundary G.graph w e) (g e)]
-        _ = g e * (m175_nof_coboundary G.graph u e * m175_nof_coboundary G.graph w e) := by
+        _ = (g e * nofFld_nof_coboundary G.graph w e) * nofFld_nof_coboundary G.graph u e := by
+          rw [mul_comm (nofFld_nof_coboundary G.graph w e) (g e)]
+        _ = g e * (nofFld_nof_coboundary G.graph u e * nofFld_nof_coboundary G.graph w e) := by
           rw [mul_assoc (g e),
-              mul_comm (m175_nof_coboundary G.graph w e) (m175_nof_coboundary G.graph u e)]
+              mul_comm (nofFld_nof_coboundary G.graph w e) (nofFld_nof_coboundary G.graph u e)]
     exact ⟨h_u_bilin.trans h_w_bilin.symm, h_u_bilin⟩
   · intro m u0 uNbr gNbr hg_nn h_kcl hG_pos
     have hinvG_pos : (0 : F) < inv (finSum m gNbr) := _root_.AxiomaticCircuits.inv_pos hG_pos
@@ -14990,12 +14990,12 @@ theorem m177_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principl
           _ = finSum m gNbr * (Vmax - u0) := by
             rw [h_kcl, add_zero, h_sum_mul m gNbr (Vmax - u0)]
       have ht_nn : ∀ k : Fin m, (0 : F) ≤ gNbr k * (Vmax - uNbr k) :=
-        fun k => _root_.AxiomaticCircuits.mul_nonneg (hg_nn k) (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le (h_ub k))
+        fun k => _root_.AxiomaticCircuits.mul_nonneg (hg_nn k) (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le (h_ub k))
       have h_prod_nn : (0 : F) ≤ finSum m gNbr * (Vmax - u0) := by
         rw [← h_decomp]
         exact _root_.AxiomaticCircuits.finSum_nonneg m _ ht_nn
       have h_u0_le : u0 ≤ Vmax := by
-        apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+        apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
         have hm := _root_.AxiomaticCircuits.mul_nonneg (le_of_lt hinvG_pos) h_prod_nn
         rw [← mul_assoc (inv (finSum m gNbr)) (finSum m gNbr) (Vmax - u0),
             inv_mul_cancel hG_ne, one_mul] at hm
@@ -15032,12 +15032,12 @@ theorem m177_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principl
                   sub_add_sub_cancel u0 (uNbr k) Vmin])
           _ = finSum m gNbr * (u0 - Vmin) := h_sum_mul m gNbr (u0 - Vmin)
       have ht_nn : ∀ k : Fin m, (0 : F) ≤ gNbr k * (uNbr k - Vmin) :=
-        fun k => _root_.AxiomaticCircuits.mul_nonneg (hg_nn k) (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le (h_lb k))
+        fun k => _root_.AxiomaticCircuits.mul_nonneg (hg_nn k) (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le (h_lb k))
       have h_prod_nn : (0 : F) ≤ finSum m gNbr * (u0 - Vmin) := by
         rw [← h_decomp]
         exact _root_.AxiomaticCircuits.finSum_nonneg m _ ht_nn
       have h_Vmin_le : Vmin ≤ u0 := by
-        apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+        apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
         have hm := _root_.AxiomaticCircuits.mul_nonneg (le_of_lt hinvG_pos) h_prod_nn
         rw [← mul_assoc (inv (finSum m gNbr)) (finSum m gNbr) (u0 - Vmin),
             inv_mul_cancel hG_ne, one_mul] at hm
@@ -15057,7 +15057,7 @@ theorem m177_discrete_laplacian_greens_reciprocity_and_harmonic_maximum_principl
 
 /-- Universal `m`-survivor Pentagrammic Lazarus Matrix squared apex voltage amplitude
     `|V₀|² = S₂ · Vpk² · (X · Rlaz)² / (X² + m · R0 · Rlaz)²` over `[OrderedField F]`. -/
-def m177_lazarusGenNormSq {F : Type u} [OrderedField F]
+def smc_lazarusGenNormSq {F : Type u} [OrderedField F]
     (Vpk R0 Rlaz m S2 X : F) : F :=
   S2 * sq Vpk * sq (X * Rlaz) / sq (sq X + m * R0 * Rlaz)
 
@@ -15098,7 +15098,7 @@ private theorem p177g3_sq_add_sub_four_mul {F : Type u} [OrderedField F] (A B : 
   rw [← h_sum]
   exact _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel (K := F) (sq (A - B)) (((4 : F) * A) * B)
 
-/-- **Theorem 177.65 (`m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy`)**:
+/-- **Theorem 177.65 (`smc_lazarus_complete_k_survivor_optimal_scaling_hierarchy`)**:
     **Complete `k`-Survivor Pentagrammic Lazarus Optimal Scaling Bound & Equal-Ceiling Coincidence Hierarchy**:
     Over ANY `[OrderedField F]`:
     1. **Exact Phasor Sum Classification of the 4 Quadrature `GF5ˣ` Satellite Rails
@@ -15110,8 +15110,8 @@ private theorem p177g3_sq_add_sub_four_mul {F : Type u} [OrderedField F] (A B : 
        - `3`-short (`1` rail): `ComplexExt.normSq ⟨1,0⟩ = 1` (`m = 1, S2 = 1`).
     2. **Universal `m`-Survivor Squared-Amplitude Bound (`0 sqrt` required)**:
        For all `Vpk > 0, R0 > 0, Rlaz > 0, m > 0, S2 > 0, X > 0`:
-       `((S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk) - m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X = ((S2 * Rlaz * sq Vpk) * sq (sq X - m * R0 * Rlaz)) / (((4 : F) * m * R0) * sq (sq X + m * R0 * Rlaz))`,
-       hence `m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤ (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk`,
+       `((S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk) - smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X = ((S2 * Rlaz * sq Vpk) * sq (sq X - m * R0 * Rlaz)) / (((4 : F) * m * R0) * sq (sq X + m * R0 * Rlaz))`,
+       hence `smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤ (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk`,
        with **equality if and only if `sq X = m * R0 * Rlaz`** (and strict `<` iff `sq X ≠ m * R0 * Rlaz`).
     3. **Emergent Equal-Ceiling Coincidence (`2`-Adjacent-Short `=` `3`-Short `= 3×` `1`-Short Power)**:
        Parametrizing `Rlaz = sq ρ * R0` (`Vpk > 0, R0 > 0, ρ > 0`):
@@ -15119,7 +15119,7 @@ private theorem p177g3_sq_add_sub_four_mul {F : Type u} [OrderedField F] (A B : 
          universal squared-voltage ceiling `(sq ρ / (4 : F)) * sq Vpk` (`2500 = sq 50` at `Vpk = 10, ρ = 10`),
        - whereas **`1`-short (`m = 3, S2 = 1`)** has ceiling `(sq ρ / (12 : F)) * sq Vpk` (`2500 / 3 < 2500` at `Vpk = 10, ρ = 10`,
          strictly `3×` smaller squared voltage / load power). -/
-theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
+theorem smc_lazarus_complete_k_survivor_optimal_scaling_hierarchy
     {F : Type u} [OrderedField F] :
     ((((⟨(1 : F), 0⟩ : ComplexExt F) + ⟨0, 1⟩ + ⟨-1, 0⟩ + ⟨0, -1⟩) = ⟨0, 0⟩ ∧
       ComplexExt.normSq ((⟨(1 : F), 0⟩ : ComplexExt F) + ⟨0, 1⟩ + ⟨-1, 0⟩ + ⟨0, -1⟩) = 0) ∧
@@ -15136,15 +15136,15 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
       (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < Rlaz →
       (0 : F) < m → (0 : F) < S2 → (0 : F) < X →
       ((S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk) -
-          m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
+          smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
         ((S2 * Rlaz * sq Vpk) * sq (sq X - m * R0 * Rlaz)) /
           (((4 : F) * m * R0) * sq (sq X + m * R0 * Rlaz)) ∧
-      m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤
+      smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤
         (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ∧
-      (m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
+      (smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
          (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ↔
          sq X = m * R0 * Rlaz) ∧
-      (m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X <
+      (smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X <
          (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ↔
          sq X ≠ m * R0 * Rlaz)) ∧
     ((∀ (Vpk R0 ρ m S2 : F),
@@ -15240,15 +15240,15 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
         (0 : F) < Vpk → (0 : F) < R0 → (0 : F) < Rlaz →
         (0 : F) < m → (0 : F) < S2 → (0 : F) < X →
         ((S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk) -
-            m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
+            smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
           ((S2 * Rlaz * sq Vpk) * sq (sq X - m * R0 * Rlaz)) /
             (((4 : F) * m * R0) * sq (sq X + m * R0 * Rlaz)) ∧
-        m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤
+        smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤
           (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ∧
-        (m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
+        (smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
            (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ↔
            sq X = m * R0 * Rlaz) ∧
-        (m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X <
+        (smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X <
            (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ↔
            sq X ≠ m * R0 * Rlaz) := by
     intro Vpk R0 Rlaz m S2 X hVpk hR0 hRlaz hm hS2 hX
@@ -15280,15 +15280,15 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
           mul_comm (sq Vpk) (S2 * Rlaz)]
     have h_gap :
         ((S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk) -
-            m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
+            smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
           ((S2 * Rlaz * sq Vpk) * sq (A - B)) /
             (((4 : F) * m * R0) * sq (A + B)) := by
       rw [h_ceil_red]
-      unfold m177_lazarusGenNormSq
+      unfold smc_lazarusGenNormSq
       change (S2 * Rlaz * sq Vpk) / ((4 : F) * m * R0) -
                (S2 * sq Vpk * sq (X * Rlaz)) / sq (A + B) =
              ((S2 * Rlaz * sq Vpk) * sq (A - B)) / (((4 : F) * m * R0) * sq (A + B))
-      rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.m97_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7)
+      rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.braess_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7)
             (S2 * Rlaz * sq Vpk)
             (S2 * sq Vpk * sq (X * Rlaz))
             ((4 : F) * m * R0)
@@ -15320,15 +15320,15 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
       rw [h_cross_term, ← mul_sub (S2 * Rlaz * sq Vpk) (sq (A + B)) (((4 : F) * A) * B),
           p177g3_sq_add_sub_four_mul A B]
     have h_le :
-        m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤
+        smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X ≤
           (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk := by
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [h_gap]
       exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg
         (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hK_pos) (sq_nonneg (A - B)))
         h_den_pos
     have h_eq_iff :
-        m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
+        smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X =
           (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ↔ A = B := by
       constructor
       · intro heq
@@ -15337,7 +15337,7 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
               (((4 : F) * m * R0) * sq (A + B)) = 0 := by
           rw [← h_gap, heq, sub_self]
         have h_prod0 : (S2 * Rlaz * sq Vpk) * sq (A - B) = 0 :=
-          (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff h_den_ne).mp h_sub0
+          (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff h_den_ne).mp h_sub0
         have h_sq0 : sq (A - B) = 0 := by
           apply NonOrderedField.eq_of_mul_left_cancel (K := F) hK_ne
           rw [h_prod0, mul_zero]
@@ -15347,12 +15347,12 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
           ((fun {_dx0} [_dx1 : _] _dx2 => @_root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff _dx0 _dx1 _dx2) (A - B)).mpr (NonOrderedField.sub_eq_zero_iff.mpr hAB_eq)
         have h_sub0 :
             ((S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk) -
-              m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X = 0 := by
+              smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X = 0 := by
           rw [h_gap, h_sq0, mul_zero]
-          exact (_root_.AxiomaticCircuits.shared_160_p09_m176_div_eq_zero_iff h_den_ne).mpr rfl
+          exact (_root_.AxiomaticCircuits.shared_160_p09_nofOsc_div_eq_zero_iff h_den_ne).mpr rfl
         exact (NonOrderedField.sub_eq_zero_iff.mp h_sub0).symm
     have h_lt_iff :
-        m177_lazarusGenNormSq Vpk R0 Rlaz m S2 X <
+        smc_lazarusGenNormSq Vpk R0 Rlaz m S2 X <
           (S2 / ((4 : F) * m)) * (Rlaz / R0) * sq Vpk ↔ A ≠ B := by
       constructor
       · intro hlt hAB_eq
@@ -15372,7 +15372,7 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
       show (4 : F) * ((1 + 1) + 1) = ((4 : F) + 4) + 4
       rw [mul_add, mul_add, mul_one]
     have h_2_div_42 : (2 : F) / ((4 : F) * 2) = (1 : F) / 4 := by
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (NonOrderedField.mul_ne_zero h4_ne h2_ne) h4_ne
       rw [one_mul, mul_comm (4 : F) 2]
     have h_1_div_4_mul : ∀ x : F, ((1 : F) / 4) * x = x / 4 := by
@@ -15391,7 +15391,7 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
         (sq ρ / (4 : F)) * sq Vpk = (3 : F) * ((sq ρ / (12 : F)) * sq Vpk) := by
       have h_3_div12 : (3 : F) * (sq ρ / (12 : F)) = sq ρ / (4 : F) := by
         rw [_root_.AxiomaticCircuits.ord_mul_div_assoc (3 : F) (sq ρ) 12]
-        apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h12_ne h4_ne
+        apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h12_ne h4_ne
         calc ((3 : F) * sq ρ) * 4
           _ = (3 : F) * (sq ρ * 4) := mul_assoc (3 : F) (sq ρ) 4
           _ = (3 : F) * ((4 : F) * sq ρ) := by rw [mul_comm (sq ρ) 4]
@@ -15409,7 +15409,7 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
         have ha : (0 : F) + 1 < 2 + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h2_pos 1
         rw [zero_add] at ha
         exact ha
-      have hm := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right h_base_pos h_1_lt_3
+      have hm := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right h_base_pos h_1_lt_3
       rw [one_mul] at hm
       exact hm
     exact ⟨h_c2, h_c1, h_c2.trans h_c1.symm, h_c3, h_three_times, h_lt_3x⟩
@@ -15445,7 +15445,7 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
     have h_2500_div3 : (sq (10 : F) / (12 : F)) * sq (10 : F) = (2500 : F) / 3 := by
       rw [mul_comm (sq (10 : F) / (12 : F)) (sq (10 : F)),
           _root_.AxiomaticCircuits.ord_mul_div_assoc (sq (10 : F)) (sq (10 : F)) 12]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h12_ne h3_ne
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h12_ne h3_ne
       calc ((100 : F) * 100) * 3
         _ = (((4 : F) * 25) * 100) * 3 := by rw [← h_4_mul_25]
         _ = ((4 : F) * 2500) * 3 := by
@@ -15462,7 +15462,7 @@ theorem m177_lazarus_complete_k_survivor_optimal_scaling_hierarchy
         have ha : (0 : F) + 1 < 2 + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h2_pos 1
         rw [zero_add] at ha
         exact ha
-      have hm := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h2500_pos h_1_lt_3
+      have hm := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left h2500_pos h_1_lt_3
       rw [mul_one] at hm
       exact hm
     exact ⟨h_2500_eq, h_sq50, h_2500_div3, h_div3_lt⟩
@@ -15545,9 +15545,9 @@ private theorem p177g4_eq_or_ne {F : Type u} [OrderedField F] (a b : F) : a = b 
 
 theorem shared_1_p177g4_mul_lt_mul_right {F : Type u} [OrderedField F]
     {c a b : F} (hc : (0 : F) < c) (hab : a < b) : a * c < b * c := by
-  apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+  apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
   rw [← sub_mul]
-  exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hab) hc
+  exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hab) hc
 
 
 
@@ -15597,31 +15597,31 @@ private theorem p177g4_c_imag_mul {F : Type u} [OrderedField F] (b : F) (z : Com
 
 /-- Action of the `2 × 2` balanced gain/loss PT-symmetric coupled dimer Hamiltonian
     `H(γ, κ) = [⟨0, γ⟩, ⟨κ, 0⟩; ⟨κ, 0⟩, ⟨0, -γ⟩]` on `(z1, z2 : ComplexExt F)`. -/
-def m177_ptDimerAct {F : Type u} [OrderedField F] (γ κ : F) (z1 z2 : ComplexExt F) :
+def smc_ptDimerAct {F : Type u} [OrderedField F] (γ κ : F) (z1 z2 : ComplexExt F) :
     ComplexExt F × ComplexExt F :=
   (⟨0, γ⟩ * z1 + ComplexExt.ofReal κ * z2, ComplexExt.ofReal κ * z1 + ⟨0, -γ⟩ * z2)
 
 /-- Krein-`η` (`η = P · H(γ, κ) = [κ, -iγ; iγ, κ]`) PT pseudo-energy quadratic invariant
     `Re(conj z₁ · (H z)₂ + conj z₂ · (H z)₁) = κ (|z₁|² + |z₂|²) + 2γ (x₁ y₂ - y₁ x₂)` over `OrderedField F`. -/
-def m177_ptKreinEta {F : Type u} [OrderedField F] (γ κ : F) (z1 z2 : ComplexExt F) : F :=
-  (ComplexExt.conj z1 * (m177_ptDimerAct γ κ z1 z2).2 +
-   ComplexExt.conj z2 * (m177_ptDimerAct γ κ z1 z2).1).re
+def smc_ptKreinEta {F : Type u} [OrderedField F] (γ κ : F) (z1 z2 : ComplexExt F) : F :=
+  (ComplexExt.conj z1 * (smc_ptDimerAct γ κ z1 z2).2 +
+   ComplexExt.conj z2 * (smc_ptDimerAct γ κ z1 z2).1).re
 
 /-- Exact first-order-truncated exponential propagator `(I + (-i t) H(κ, κ))` at the `EP2`
     exceptional point `γ = κ` (where `H(κ, κ)² = 0` annihilates all quadratic and higher powers). -/
-def m177_ptEP2Propagator {F : Type u} [OrderedField F] (κ t : F) (z1 z2 : ComplexExt F) :
+def smc_ptEP2Propagator {F : Type u} [OrderedField F] (κ t : F) (z1 z2 : ComplexExt F) :
     ComplexExt F × ComplexExt F :=
-  (z1 + ⟨0, -t⟩ * (m177_ptDimerAct κ κ z1 z2).1,
-   z2 + ⟨0, -t⟩ * (m177_ptDimerAct κ κ z1 z2).2)
+  (z1 + ⟨0, -t⟩ * (smc_ptDimerAct κ κ z1 z2).1,
+   z2 + ⟨0, -t⟩ * (smc_ptDimerAct κ κ z1 z2).2)
 
 private theorem p177g4_ptDimerAct_explicit {F : Type u} [OrderedField F]
     (γ κ : F) (z1 z2 : ComplexExt F) :
-    m177_ptDimerAct γ κ z1 z2 =
+    smc_ptDimerAct γ κ z1 z2 =
       (⟨-(γ * z1.im) + κ * z2.re, γ * z1.re + κ * z2.im⟩,
        ⟨κ * z1.re + γ * z2.im, κ * z1.im - γ * z2.re⟩) := by
-  unfold m177_ptDimerAct
-  rw [p177g4_c_imag_mul γ z1, _root_.AxiomaticCircuits.shared_222_p07_m176_ofReal_mulC κ z2,
-      _root_.AxiomaticCircuits.shared_222_p07_m176_ofReal_mulC κ z1, p177g4_c_imag_mul (-γ) z2]
+  unfold smc_ptDimerAct
+  rw [p177g4_c_imag_mul γ z1, _root_.AxiomaticCircuits.shared_222_p07_nofOsc_ofReal_mulC κ z2,
+      _root_.AxiomaticCircuits.shared_222_p07_nofOsc_ofReal_mulC κ z1, p177g4_c_imag_mul (-γ) z2]
   apply p177b_prod_ext
   · exact ComplexExt.ext rfl rfl
   · apply ComplexExt.ext
@@ -15632,8 +15632,8 @@ private theorem p177g4_ptDimerAct_explicit {F : Type u} [OrderedField F]
 
 private theorem p177g4_ptDimer_linear_scale {F : Type u} [OrderedField F]
     (γ κ : F) (α z1 z2 : ComplexExt F) :
-    m177_ptDimerAct γ κ (α * z1) (α * z2) =
-      (α * (m177_ptDimerAct γ κ z1 z2).1, α * (m177_ptDimerAct γ κ z1 z2).2) := by
+    smc_ptDimerAct γ κ (α * z1) (α * z2) =
+      (α * (smc_ptDimerAct γ κ z1 z2).1, α * (smc_ptDimerAct γ κ z1 z2).2) := by
   apply p177b_prod_ext
   · show ⟨0, γ⟩ * (α * z1) + ComplexExt.ofReal κ * (α * z2) =
          α * (⟨0, γ⟩ * z1 + ComplexExt.ofReal κ * z2)
@@ -15656,9 +15656,9 @@ private theorem p177g4_ptDimer_linear_scale {F : Type u} [OrderedField F]
 
 private theorem p177g4_ptDimer_linear_add {F : Type u} [OrderedField F]
     (γ κ : F) (z1 z2 w1 w2 : ComplexExt F) :
-    m177_ptDimerAct γ κ (z1 + w1) (z2 + w2) =
-      ((m177_ptDimerAct γ κ z1 z2).1 + (m177_ptDimerAct γ κ w1 w2).1,
-       (m177_ptDimerAct γ κ z1 z2).2 + (m177_ptDimerAct γ κ w1 w2).2) := by
+    smc_ptDimerAct γ κ (z1 + w1) (z2 + w2) =
+      ((smc_ptDimerAct γ κ z1 z2).1 + (smc_ptDimerAct γ κ w1 w2).1,
+       (smc_ptDimerAct γ κ z1 z2).2 + (smc_ptDimerAct γ κ w1 w2).2) := by
   apply p177b_prod_ext
   · show ⟨0, γ⟩ * (z1 + w1) + ComplexExt.ofReal κ * (z2 + w2) =
          (⟨0, γ⟩ * z1 + ComplexExt.ofReal κ * z2) + (⟨0, γ⟩ * w1 + ComplexExt.ofReal κ * w2)
@@ -15671,9 +15671,9 @@ private theorem p177g4_ptDimer_linear_add {F : Type u} [OrderedField F]
 
 private theorem p177g4_ptDimer_intertwine {F : Type u} [OrderedField F]
     (γ κ : F) (z1 z2 : ComplexExt F) :
-    m177_ptDimerAct γ κ (ComplexExt.conj z2) (ComplexExt.conj z1) =
-      (ComplexExt.conj (m177_ptDimerAct γ κ z1 z2).2,
-       ComplexExt.conj (m177_ptDimerAct γ κ z1 z2).1) := by
+    smc_ptDimerAct γ κ (ComplexExt.conj z2) (ComplexExt.conj z1) =
+      (ComplexExt.conj (smc_ptDimerAct γ κ z1 z2).2,
+       ComplexExt.conj (smc_ptDimerAct γ κ z1 z2).1) := by
   have h_conj_k : ComplexExt.conj (ComplexExt.ofReal κ) = ComplexExt.ofReal κ :=
     ComplexExt.ext rfl neg_zero
   have h_conj_ig : ComplexExt.conj (⟨0, γ⟩ : ComplexExt F) = ⟨0, -γ⟩ := rfl
@@ -15691,7 +15691,7 @@ private theorem p177g4_ptDimer_intertwine {F : Type u} [OrderedField F]
 
 private theorem p177g4_ptDimer_square {F : Type u} [OrderedField F]
     (γ κ : F) (z1 z2 : ComplexExt F) :
-    m177_ptDimerAct γ κ (m177_ptDimerAct γ κ z1 z2).1 (m177_ptDimerAct γ κ z1 z2).2 =
+    smc_ptDimerAct γ κ (smc_ptDimerAct γ κ z1 z2).1 (smc_ptDimerAct γ κ z1 z2).2 =
       (ComplexExt.ofReal (sq κ - sq γ) * z1, ComplexExt.ofReal (sq κ - sq γ) * z2) := by
   have h_ig_sq : (⟨0, γ⟩ : ComplexExt F) * ⟨0, γ⟩ = ComplexExt.ofReal (-(sq γ)) := by
     rw [p177g4_c_imag_mul, mul_zero]
@@ -15755,18 +15755,18 @@ private theorem p177g4_ptDimer_square {F : Type u} [OrderedField F]
 
 private theorem p177g4_ptKreinEta_completion {F : Type u} [OrderedField F]
     (γ κ : F) (z1 z2 : ComplexExt F) :
-    κ * m177_ptKreinEta γ κ z1 z2 =
+    κ * smc_ptKreinEta γ κ z1 z2 =
       (sq κ - sq γ) * ComplexExt.normSq z1 +
-      ComplexExt.normSq (m177_ptDimerAct γ κ z1 z2).1 := by
+      ComplexExt.normSq (smc_ptDimerAct γ κ z1 z2).1 := by
   let x1 := z1.re
   let y1 := z1.im
   let x2 := z2.re
   let y2 := z2.im
   have h_eta_expand :
-      m177_ptKreinEta γ κ z1 z2 =
+      smc_ptKreinEta γ κ z1 z2 =
       (κ * (sq x1 + sq y1) + κ * (sq x2 + sq y2)) +
       (2 : F) * (γ * (x1 * y2 - y1 * x2)) := by
-    unfold m177_ptKreinEta
+    unfold smc_ptKreinEta
     rw [p177g4_ptDimerAct_explicit γ κ z1 z2]
     change (x1 * (κ * x1 + γ * y2) - (-y1) * (κ * y1 - γ * x2)) +
            (x2 * (-(γ * y1) + κ * x2) - (-y2) * (γ * x1 + κ * y2)) =
@@ -15802,14 +15802,14 @@ private theorem p177g4_ptKreinEta_completion {F : Type u} [OrderedField F]
               ← sub_eq_add_neg]
     rw [h1, h2, add_add_add_comm, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul (γ * (x1 * y2 - y1 * x2))]
   have h_hz1_norm :
-      ComplexExt.normSq (m177_ptDimerAct γ κ z1 z2).1 =
+      ComplexExt.normSq (smc_ptDimerAct γ κ z1 z2).1 =
       (sq γ * (sq x1 + sq y1) + sq κ * (sq x2 + sq y2)) +
       (2 : F) * ((κ * γ) * (x1 * y2 - y1 * x2)) := by
-    have hre : (m177_ptDimerAct γ κ z1 z2).1.re = κ * x2 - γ * y1 := by
+    have hre : (smc_ptDimerAct γ κ z1 z2).1.re = κ * x2 - γ * y1 := by
       rw [p177g4_ptDimerAct_explicit γ κ z1 z2]
       show -(γ * y1) + κ * x2 = κ * x2 - γ * y1
       rw [add_comm, ← sub_eq_add_neg]
-    have him : (m177_ptDimerAct γ κ z1 z2).1.im = γ * x1 + κ * y2 := by
+    have him : (smc_ptDimerAct γ κ z1 z2).1.im = γ * x1 + κ * y2 := by
       rw [p177g4_ptDimerAct_explicit γ κ z1 z2]
     unfold ComplexExt.normSq
     rw [hre, him, _root_.AxiomaticCircuits.shared_917_sq_sub_expand, _root_.AxiomaticCircuits.shared_664_p01_add_sq,
@@ -15864,12 +15864,12 @@ private theorem p177g4_ptKreinEta_completion {F : Type u} [OrderedField F]
 
 private theorem p177g4_pt_parity_bilinear_pullback {F : Type u} [OrderedField F]
     (γ κ : F) (z1 z2 : ComplexExt F) :
-    let hz := m177_ptDimerAct γ κ z1 z2
+    let hz := smc_ptDimerAct γ κ z1 z2
     ComplexExt.conj hz.1 * hz.2 + ComplexExt.conj hz.2 * hz.1 =
       ComplexExt.ofReal (sq κ - sq γ) *
         (ComplexExt.conj z1 * z2 + ComplexExt.conj z2 * z1) := by
   intro hz
-  have h23 := m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)
+  have h23 := smc_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)
   have h_conj_k : ComplexExt.conj (ComplexExt.ofReal κ) = ComplexExt.ofReal κ :=
     ComplexExt.ext rfl neg_zero
   have h_conj_ig : ComplexExt.conj (⟨0, γ⟩ : ComplexExt F) = ⟨0, -γ⟩ := rfl
@@ -15955,10 +15955,10 @@ private theorem p177g4_pt_parity_bilinear_pullback {F : Type u} [OrderedField F]
           ← NonOrderedField.right_distrib, ← NonOrderedField.right_distrib,
           h_sum_coeff, ← NonOrderedField.left_distrib]
 
-/-- **Theorem 177.66 (`m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_dichotomy`)**:
+/-- **Theorem 177.66 (`smc_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_dichotomy`)**:
     **Non-Hermitian PT-Symmetric Gain/Loss Dimer, Exceptional-Point (`EP2`) Jordan Nilpotency & Krein-`η` Norm Dichotomy**:
     Over ANY `[OrderedField F]` and `ComplexExt F`, for the `2 × 2` balanced gain/loss PT-symmetric dimer
-    `H(γ, κ) = [⟨0, γ⟩, ⟨κ, 0⟩; ⟨κ, 0⟩, ⟨0, -γ⟩]` (`m177_ptDimerAct γ κ`):
+    `H(γ, κ) = [⟨0, γ⟩, ⟨κ, 0⟩; ⟨κ, 0⟩, ⟨0, -γ⟩]` (`smc_ptDimerAct γ κ`):
     1. **Exact PT Intertwining & Characteristic Square Operator Law**:
        - `H(γ, κ)` commutes identically with combined parity-time `(z₁, z₂) ↦ (conj z₂, conj z₁)`, and
        - Applying `H(γ, κ)` twice scales EVERY state `(z₁, z₂)` by the real scalar `sq κ - sq γ`:
@@ -15968,26 +15968,26 @@ private theorem p177g4_pt_parity_bilinear_pullback {F : Type u} [OrderedField F]
          real eigenmodes `ψ₊, ψ₋ ≠ (0, 0)` exist with `H ψ₊ = +ω ψ₊` and `H ψ₋ = -ω ψ₋`;
          whenever `γ ≠ 0`, standard Euclidean norm `|z₁|² + |z₂|²` is NOT invariant under `-i H`
          (non-vanishing Lie derivative `2γ(|z₁|² - |z₂|²) ≠ 0` and quarter-period amplification `1 + 2γ²/ω² > 1`),
-         whereas the Krein-`η` PT pseudo-energy `m177_ptKreinEta γ κ` has identically ZERO Lie derivative under `-i H`,
+         whereas the Krein-`η` PT pseudo-energy `smc_ptKreinEta γ κ` has identically ZERO Lie derivative under `-i H`,
          is strictly conserved across EVERY trigonometric flow step `(c I - i s H)` (`c² + (κ² - γ²) s² = 1`),
-         and is strictly positive-definite (`(0 : F) < κ → (z₁ ≠ 0 ∨ z₂ ≠ 0) → 0 < m177_ptKreinEta γ κ z₁ z₂`);
+         and is strictly positive-definite (`(0 : F) < κ → (z₁ ≠ 0 ∨ z₂ ≠ 0) → 0 < smc_ptKreinEta γ κ z₁ z₂`);
        - **Exceptional Point `EP2` (`γ = κ`, `κ ≠ 0`)**:
          `H(κ, κ)` is **non-zero yet nilpotent of index 2** (`H(κ, κ)² = 0`), its unique coalesced eigen-direction
          `(⟨0, 1⟩, ⟨1, 0⟩)` satisfies `H(κ, κ)(i, 1) = (0, 0)` (every eigenpair `H z = μ z` collapses to `μ = 0` and
-         `z₁ = i z₂`), and the exact first-order exponential propagator `m177_ptEP2Propagator κ t` forms an exact
+         `z₁ = i z₂`), and the exact first-order exponential propagator `smc_ptEP2Propagator κ t` forms an exact
          1-parameter group (`U(t₁) ∘ U(t₂) = U(t₁ + t₂)`) with **pure linear amplitude / quadratic `normSq` secular growth**
          (`1 + 2(κ t) + 2(κ t)²` on `(1, 0)` and `2 + 8(κ t)²` on `(i, -1)`);
        - **Broken PT Phase (`sq γ - sq κ = sq σ` with `(0 : F) < σ`)**:
          purely imaginary PT-conjugate eigenmodes `ϕ₊, ϕ₋ = PT(ϕ₊)` exist with eigenvalues `±⟨0, σ⟩` and
          real exponential growth/decay rates `±σ` under `-i H` (`-i H ϕ₊ = +σ ϕ₊`, `-i H ϕ₋ = -σ ϕ₋`). -/
-theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_dichotomy
+theorem smc_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_dichotomy
     {F : Type u} [OrderedField F] :
     ((∀ (γ κ : F) (z1 z2 : ComplexExt F),
-        m177_ptDimerAct γ κ (ComplexExt.conj z2) (ComplexExt.conj z1) =
-          (ComplexExt.conj (m177_ptDimerAct γ κ z1 z2).2,
-           ComplexExt.conj (m177_ptDimerAct γ κ z1 z2).1)) ∧
+        smc_ptDimerAct γ κ (ComplexExt.conj z2) (ComplexExt.conj z1) =
+          (ComplexExt.conj (smc_ptDimerAct γ κ z1 z2).2,
+           ComplexExt.conj (smc_ptDimerAct γ κ z1 z2).1)) ∧
      (∀ (γ κ : F) (z1 z2 : ComplexExt F),
-        m177_ptDimerAct γ κ (m177_ptDimerAct γ κ z1 z2).1 (m177_ptDimerAct γ κ z1 z2).2 =
+        smc_ptDimerAct γ κ (smc_ptDimerAct γ κ z1 z2).1 (smc_ptDimerAct γ κ z1 z2).2 =
           (ComplexExt.ofReal (sq κ - sq γ) * z1, ComplexExt.ofReal (sq κ - sq γ) * z2))) ∧
     (∀ (γ κ ω : F),
       (0 : F) < ω →
@@ -15995,52 +15995,52 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
       (∃ (p1 p2 m1 m2 : ComplexExt F),
         p2 ≠ ComplexExt.zero ∧
         m2 ≠ ComplexExt.zero ∧
-        m177_ptDimerAct γ κ p1 p2 = (ComplexExt.ofReal ω * p1, ComplexExt.ofReal ω * p2) ∧
-        m177_ptDimerAct γ κ m1 m2 = (ComplexExt.ofReal (-ω) * m1, ComplexExt.ofReal (-ω) * m2)) ∧
+        smc_ptDimerAct γ κ p1 p2 = (ComplexExt.ofReal ω * p1, ComplexExt.ofReal ω * p2) ∧
+        smc_ptDimerAct γ κ m1 m2 = (ComplexExt.ofReal (-ω) * m1, ComplexExt.ofReal (-ω) * m2)) ∧
       (∀ (z1 z2 : ComplexExt F),
-        let dz1 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).1
-        let dz2 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).2
+        let dz1 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).1
+        let dz2 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).2
         ((ComplexExt.conj dz1 * z1 + ComplexExt.conj z1 * dz1) +
          (ComplexExt.conj dz2 * z2 + ComplexExt.conj z2 * dz2)).re =
           (2 : F) * γ * (ComplexExt.normSq z1 - ComplexExt.normSq z2) ∧
-        (ComplexExt.conj dz1 * (m177_ptDimerAct γ κ z1 z2).2 +
-         ComplexExt.conj dz2 * (m177_ptDimerAct γ κ z1 z2).1 +
-         (ComplexExt.conj z1 * (m177_ptDimerAct γ κ dz1 dz2).2 +
-          ComplexExt.conj z2 * (m177_ptDimerAct γ κ dz1 dz2).1)) = ComplexExt.zero) ∧
+        (ComplexExt.conj dz1 * (smc_ptDimerAct γ κ z1 z2).2 +
+         ComplexExt.conj dz2 * (smc_ptDimerAct γ κ z1 z2).1 +
+         (ComplexExt.conj z1 * (smc_ptDimerAct γ κ dz1 dz2).2 +
+          ComplexExt.conj z2 * (smc_ptDimerAct γ κ dz1 dz2).1)) = ComplexExt.zero) ∧
       (γ ≠ 0 →
         let u1 := (⟨0, -((1 : F) / ω)⟩ : ComplexExt F) *
-          (m177_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).1
+          (smc_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).1
         let u2 := (⟨0, -((1 : F) / ω)⟩ : ComplexExt F) *
-          (m177_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).2
+          (smc_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).2
         ComplexExt.normSq ComplexExt.one + ComplexExt.normSq (ComplexExt.zero : ComplexExt F) <
           ComplexExt.normSq u1 + ComplexExt.normSq u2) ∧
       (∀ (c s : F) (z1 z2 : ComplexExt F),
         sq c + (sq κ - sq γ) * sq s = 1 →
-        let u1 := ComplexExt.ofReal c * z1 + (⟨0, -s⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).1
-        let u2 := ComplexExt.ofReal c * z2 + (⟨0, -s⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).2
-        m177_ptKreinEta γ κ u1 u2 = m177_ptKreinEta γ κ z1 z2) ∧
+        let u1 := ComplexExt.ofReal c * z1 + (⟨0, -s⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).1
+        let u2 := ComplexExt.ofReal c * z2 + (⟨0, -s⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).2
+        smc_ptKreinEta γ κ u1 u2 = smc_ptKreinEta γ κ z1 z2) ∧
       ((0 : F) < κ → ∀ (z1 z2 : ComplexExt F),
         (z1 ≠ ComplexExt.zero ∨ z2 ≠ ComplexExt.zero) →
-        (0 : F) < m177_ptKreinEta γ κ z1 z2)) ∧
+        (0 : F) < smc_ptKreinEta γ κ z1 z2)) ∧
     (∀ (κ : F),
       κ ≠ 0 →
-      m177_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) ∧
+      smc_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) ∧
       (∀ z1 z2 : ComplexExt F,
-        m177_ptDimerAct κ κ (m177_ptDimerAct κ κ z1 z2).1 (m177_ptDimerAct κ κ z1 z2).2 =
+        smc_ptDimerAct κ κ (smc_ptDimerAct κ κ z1 z2).1 (smc_ptDimerAct κ κ z1 z2).2 =
           (ComplexExt.zero, ComplexExt.zero)) ∧
-      m177_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) ∧
+      smc_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) ∧
       (∀ (z1 z2 μ : ComplexExt F),
-        m177_ptDimerAct κ κ z1 z2 = (μ * z1, μ * z2) →
+        smc_ptDimerAct κ κ z1 z2 = (μ * z1, μ * z2) →
         (z1 ≠ ComplexExt.zero ∨ z2 ≠ ComplexExt.zero) →
         μ = ComplexExt.zero ∧ z1 = (⟨0, 1⟩ : ComplexExt F) * z2) ∧
       (∀ (t1 t2 : F) (z1 z2 : ComplexExt F),
-        m177_ptEP2Propagator κ t1
-          (m177_ptEP2Propagator κ t2 z1 z2).1
-          (m177_ptEP2Propagator κ t2 z1 z2).2 =
-          m177_ptEP2Propagator κ (t1 + t2) z1 z2) ∧
+        smc_ptEP2Propagator κ t1
+          (smc_ptEP2Propagator κ t2 z1 z2).1
+          (smc_ptEP2Propagator κ t2 z1 z2).2 =
+          smc_ptEP2Propagator κ (t1 + t2) z1 z2) ∧
       (∀ t : F,
-        let u := m177_ptEP2Propagator κ t ComplexExt.one ComplexExt.zero
-        let w := m177_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
+        let u := smc_ptEP2Propagator κ t ComplexExt.one ComplexExt.zero
+        let w := smc_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
         (ComplexExt.normSq u.1 + ComplexExt.normSq u.2 =
           (1 : F) + (2 : F) * (κ * t) + (2 : F) * sq (κ * t)) ∧
         (ComplexExt.normSq w.1 + ComplexExt.normSq w.2 =
@@ -16051,14 +16051,14 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
       ∃ (zp1 zp2 zm1 zm2 : ComplexExt F),
         (zp1 ≠ ComplexExt.zero ∨ zp2 ≠ ComplexExt.zero) ∧
         (zm1 ≠ ComplexExt.zero ∨ zm2 ≠ ComplexExt.zero) ∧
-        m177_ptDimerAct γ κ zp1 zp2 = (⟨0, σ⟩ * zp1, ⟨0, σ⟩ * zp2) ∧
-        m177_ptDimerAct γ κ zm1 zm2 = (⟨0, -σ⟩ * zm1, ⟨0, -σ⟩ * zm2) ∧
+        smc_ptDimerAct γ κ zp1 zp2 = (⟨0, σ⟩ * zp1, ⟨0, σ⟩ * zp2) ∧
+        smc_ptDimerAct γ κ zm1 zm2 = (⟨0, -σ⟩ * zm1, ⟨0, -σ⟩ * zm2) ∧
         (zm1, zm2) = (ComplexExt.conj zp2, ComplexExt.conj zp1) ∧
-        ((⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ zp1 zp2).1,
-         (⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ zp1 zp2).2) =
+        ((⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ zp1 zp2).1,
+         (⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ zp1 zp2).2) =
           (ComplexExt.ofReal σ * zp1, ComplexExt.ofReal σ * zp2) ∧
-        ((⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ zm1 zm2).1,
-         (⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ zm1 zm2).2) =
+        ((⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ zm1 zm2).1,
+         (⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ zm1 zm2).2) =
           (ComplexExt.ofReal (-σ) * zm1, ComplexExt.ofReal (-σ) * zm2)) := by
   refine ⟨⟨p177g4_ptDimer_intertwine, p177g4_ptDimer_square⟩, ?_, ?_, ?_⟩
   · -- (b.1) Unbroken PT Phase
@@ -16069,8 +16069,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
         ∃ (p1 p2 m1 m2 : ComplexExt F),
           p2 ≠ ComplexExt.zero ∧
           m2 ≠ ComplexExt.zero ∧
-          m177_ptDimerAct γ κ p1 p2 = (ComplexExt.ofReal ω * p1, ComplexExt.ofReal ω * p2) ∧
-          m177_ptDimerAct γ κ m1 m2 = (ComplexExt.ofReal (-ω) * m1, ComplexExt.ofReal (-ω) * m2) := by
+          smc_ptDimerAct γ κ p1 p2 = (ComplexExt.ofReal ω * p1, ComplexExt.ofReal ω * p2) ∧
+          smc_ptDimerAct γ κ m1 m2 = (ComplexExt.ofReal (-ω) * m1, ComplexExt.ofReal (-ω) * m2) := by
       refine ⟨⟨κ, 0⟩, ⟨ω, -γ⟩, ⟨κ, 0⟩, ⟨-ω, -γ⟩, ?_, ?_, ?_, ?_⟩
       · intro h0
         exact ne_of_gt hω (congrArg ComplexExt.re h0)
@@ -16082,7 +16082,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
             _ = -(0 : F) := by rw [hnw]
             _ = 0 := neg_zero
         exact ne_of_gt hω hw0
-      · rw [p177g4_ptDimerAct_explicit, _root_.AxiomaticCircuits.shared_222_p07_m176_ofReal_mulC, _root_.AxiomaticCircuits.shared_222_p07_m176_ofReal_mulC]
+      · rw [p177g4_ptDimerAct_explicit, _root_.AxiomaticCircuits.shared_222_p07_nofOsc_ofReal_mulC, _root_.AxiomaticCircuits.shared_222_p07_nofOsc_ofReal_mulC]
         apply p177b_prod_ext
         · apply ComplexExt.ext
           · show -(γ * (0 : F)) + κ * ω = ω * κ
@@ -16095,7 +16095,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
             exact h_unbroken
           · show κ * (0 : F) - γ * ω = ω * (-γ)
             rw [mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, mul_neg, mul_comm γ ω]
-      · rw [p177g4_ptDimerAct_explicit, _root_.AxiomaticCircuits.shared_222_p07_m176_ofReal_mulC, _root_.AxiomaticCircuits.shared_222_p07_m176_ofReal_mulC]
+      · rw [p177g4_ptDimerAct_explicit, _root_.AxiomaticCircuits.shared_222_p07_nofOsc_ofReal_mulC, _root_.AxiomaticCircuits.shared_222_p07_nofOsc_ofReal_mulC]
         apply p177b_prod_ext
         · apply ComplexExt.ext
           · show -(γ * (0 : F)) + κ * (-ω) = (-ω) * κ
@@ -16110,17 +16110,17 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
             rw [mul_zero, mul_neg, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_neg, neg_mul_neg, mul_comm γ ω]
     have h_lie :
         ∀ (z1 z2 : ComplexExt F),
-          let dz1 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).1
-          let dz2 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).2
+          let dz1 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).1
+          let dz2 := (⟨0, -(1 : F)⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).2
           ((ComplexExt.conj dz1 * z1 + ComplexExt.conj z1 * dz1) +
            (ComplexExt.conj dz2 * z2 + ComplexExt.conj z2 * dz2)).re =
             (2 : F) * γ * (ComplexExt.normSq z1 - ComplexExt.normSq z2) ∧
-          (ComplexExt.conj dz1 * (m177_ptDimerAct γ κ z1 z2).2 +
-           ComplexExt.conj dz2 * (m177_ptDimerAct γ κ z1 z2).1 +
-           (ComplexExt.conj z1 * (m177_ptDimerAct γ κ dz1 dz2).2 +
-            ComplexExt.conj z2 * (m177_ptDimerAct γ κ dz1 dz2).1)) = ComplexExt.zero := by
+          (ComplexExt.conj dz1 * (smc_ptDimerAct γ κ z1 z2).2 +
+           ComplexExt.conj dz2 * (smc_ptDimerAct γ κ z1 z2).1 +
+           (ComplexExt.conj z1 * (smc_ptDimerAct γ κ dz1 dz2).2 +
+            ComplexExt.conj z2 * (smc_ptDimerAct γ κ dz1 dz2).1)) = ComplexExt.zero := by
       intro z1 z2 dz1 dz2
-      have h23 := m177_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)
+      have h23 := smc_complexExt_brahmagupta_normSq_and_cayley_allpass_unitarity (F := F)
       have h_conj_ni : ComplexExt.conj (⟨0, -(1 : F)⟩ : ComplexExt F) = ⟨0, 1⟩ :=
         ComplexExt.ext rfl (neg_neg 1)
       have h_ni_ig : (⟨0, -(1 : F)⟩ : ComplexExt F) * ⟨0, γ⟩ = ComplexExt.ofReal γ := by
@@ -16238,15 +16238,15 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
               NonOrderedField.add_add_add_comm _ _ _ _
         rw [h_tot_eq, h_re_sym, h_pair, ← mul_assoc (2 : F) γ]
       · -- Exact vanishing of Krein-η Lie derivative under -i H
-        let hz := m177_ptDimerAct γ κ z1 z2
+        let hz := smc_ptDimerAct γ κ z1 z2
         have h_hdz :
-            m177_ptDimerAct γ κ dz1 dz2 =
+            smc_ptDimerAct γ κ dz1 dz2 =
             ((⟨0, -(1 : F)⟩ * ComplexExt.ofReal (sq κ - sq γ)) * z1,
              (⟨0, -(1 : F)⟩ * ComplexExt.ofReal (sq κ - sq γ)) * z2) := by
-          calc m177_ptDimerAct γ κ ((⟨0, -(1 : F)⟩ : ComplexExt F) * hz.1)
+          calc smc_ptDimerAct γ κ ((⟨0, -(1 : F)⟩ : ComplexExt F) * hz.1)
                                    ((⟨0, -(1 : F)⟩ : ComplexExt F) * hz.2)
-            _ = (⟨0, -(1 : F)⟩ * (m177_ptDimerAct γ κ hz.1 hz.2).1,
-                 ⟨0, -(1 : F)⟩ * (m177_ptDimerAct γ κ hz.1 hz.2).2) :=
+            _ = (⟨0, -(1 : F)⟩ * (smc_ptDimerAct γ κ hz.1 hz.2).1,
+                 ⟨0, -(1 : F)⟩ * (smc_ptDimerAct γ κ hz.1 hz.2).2) :=
               p177g4_ptDimer_linear_scale γ κ ⟨0, -(1 : F)⟩ hz.1 hz.2
             _ = ((⟨0, -(1 : F)⟩ * ComplexExt.ofReal (sq κ - sq γ)) * z1,
                  (⟨0, -(1 : F)⟩ * ComplexExt.ofReal (sq κ - sq γ)) * z2) := by
@@ -16273,8 +16273,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
               p177g4_pt_parity_bilinear_pullback γ κ z1 z2,
               ← NonOrderedField.mul_assoc iPos]
         have h_right :
-            ComplexExt.conj z1 * (m177_ptDimerAct γ κ dz1 dz2).2 +
-            ComplexExt.conj z2 * (m177_ptDimerAct γ κ dz1 dz2).1 =
+            ComplexExt.conj z1 * (smc_ptDimerAct γ κ dz1 dz2).2 +
+            ComplexExt.conj z2 * (smc_ptDimerAct γ κ dz1 dz2).1 =
             (iNeg * ComplexExt.ofReal (sq κ - sq γ)) *
               (ComplexExt.conj z1 * z2 + ComplexExt.conj z2 * z1) := by
           rw [h_hdz]
@@ -16294,22 +16294,22 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
     have h_qtr_amp :
         γ ≠ 0 →
         let u1 := (⟨0, -((1 : F) / ω)⟩ : ComplexExt F) *
-          (m177_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).1
+          (smc_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).1
         let u2 := (⟨0, -((1 : F) / ω)⟩ : ComplexExt F) *
-          (m177_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).2
+          (smc_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).2
         ComplexExt.normSq ComplexExt.one + ComplexExt.normSq (ComplexExt.zero : ComplexExt F) <
           ComplexExt.normSq u1 + ComplexExt.normSq u2 := by
       intro hγ u1 u2
       have hω_ne : ω ≠ 0 := ne_of_gt hω
       have h_act10 :
-          m177_ptDimerAct γ κ ComplexExt.one ComplexExt.zero = (⟨0, γ⟩, ⟨κ, 0⟩) := by
-        unfold m177_ptDimerAct
+          smc_ptDimerAct γ κ ComplexExt.one ComplexExt.zero = (⟨0, γ⟩, ⟨κ, 0⟩) := by
+        unfold smc_ptDimerAct
         rw [_root_.AxiomaticCircuits.ComplexExt.mul_zero, _root_.AxiomaticCircuits.ComplexExt.mul_zero, _root_.AxiomaticCircuits.ComplexExt.add_zero, _root_.AxiomaticCircuits.ComplexExt.add_zero,
             _root_.AxiomaticCircuits.ComplexExt.mul_one, _root_.AxiomaticCircuits.ComplexExt.mul_one]
         rfl
       have h_u1 : u1 = ⟨γ / ω, 0⟩ := by
         show (⟨0, -((1 : F) / ω)⟩ : ComplexExt F) *
-             (m177_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).1 = ⟨γ / ω, 0⟩
+             (smc_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).1 = ⟨γ / ω, 0⟩
         rw [h_act10, p177g4_c_imag_mul (-((1 : F) / ω)) ⟨0, γ⟩]
         apply ComplexExt.ext
         · show -((-((1 : F) / ω)) * γ) = γ / ω
@@ -16318,7 +16318,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
           exact mul_zero _
       have h_u2 : u2 = ⟨0, -(κ / ω)⟩ := by
         show (⟨0, -((1 : F) / ω)⟩ : ComplexExt F) *
-             (m177_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).2 = ⟨0, -(κ / ω)⟩
+             (smc_ptDimerAct γ κ ComplexExt.one ComplexExt.zero).2 = ⟨0, -(κ / ω)⟩
         rw [h_act10, p177g4_c_imag_mul (-((1 : F) / ω)) ⟨κ, 0⟩]
         apply ComplexExt.ext
         · show -((-((1 : F) / ω)) * (0 : F)) = 0
@@ -16341,7 +16341,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
             ← _root_.AxiomaticCircuits.shared_485_p06_two_mul (sq γ), ← _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same,
             _root_.AxiomaticCircuits.NonOrderedField.div_self (ne_of_gt (sq_pos_of_ne_zero hω_ne))]
       rw [h_init, h_u_norm]
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [add_comm (1 : F) (((2 : F) * sq γ) / sq ω), _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
       exact _root_.AxiomaticCircuits.div_pos
         (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos (sq_pos_of_ne_zero hγ))
@@ -16349,15 +16349,15 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
     have h_flow_cons :
         ∀ (c s : F) (z1 z2 : ComplexExt F),
           sq c + (sq κ - sq γ) * sq s = 1 →
-          let u1 := ComplexExt.ofReal c * z1 + (⟨0, -s⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).1
-          let u2 := ComplexExt.ofReal c * z2 + (⟨0, -s⟩ : ComplexExt F) * (m177_ptDimerAct γ κ z1 z2).2
-          m177_ptKreinEta γ κ u1 u2 = m177_ptKreinEta γ κ z1 z2 := by
+          let u1 := ComplexExt.ofReal c * z1 + (⟨0, -s⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).1
+          let u2 := ComplexExt.ofReal c * z2 + (⟨0, -s⟩ : ComplexExt F) * (smc_ptDimerAct γ κ z1 z2).2
+          smc_ptKreinEta γ κ u1 u2 = smc_ptKreinEta γ κ z1 z2 := by
       intro c s z1 z2 hcs u1 u2
-      let hz := m177_ptDimerAct γ κ z1 z2
+      let hz := smc_ptDimerAct γ κ z1 z2
       let sPos : ComplexExt F := ⟨0, s⟩
       let sNeg : ComplexExt F := ⟨0, -s⟩
       have h_hu :
-          m177_ptDimerAct γ κ u1 u2 =
+          smc_ptDimerAct γ κ u1 u2 =
           (ComplexExt.ofReal c * hz.1 +
              (sNeg * ComplexExt.ofReal (sq κ - sq γ)) * z1,
            ComplexExt.ofReal c * hz.2 +
@@ -16391,8 +16391,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
         show ComplexExt.conj (ComplexExt.ofReal c * z2 + sNeg * hz.2) = _
         rw [ComplexExt.conj_add, ComplexExt.conj_mul, ComplexExt.conj_mul, h_conj_c, h_conj_ns]
       have h_full :
-          ComplexExt.conj u1 * (m177_ptDimerAct γ κ u1 u2).2 +
-          ComplexExt.conj u2 * (m177_ptDimerAct γ κ u1 u2).1 =
+          ComplexExt.conj u1 * (smc_ptDimerAct γ κ u1 u2).2 +
+          ComplexExt.conj u2 * (smc_ptDimerAct γ κ u1 u2).1 =
           ComplexExt.conj z1 * hz.2 + ComplexExt.conj z2 * hz.1 := by
         rw [h_hu, h_cu1, h_cu2]
         show (ComplexExt.ofReal c * ComplexExt.conj z1 + sPos * ComplexExt.conj hz.1) *
@@ -16526,19 +16526,19 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
     have h_pos_def :
         (0 : F) < κ → ∀ (z1 z2 : ComplexExt F),
           (z1 ≠ ComplexExt.zero ∨ z2 ≠ ComplexExt.zero) →
-          (0 : F) < m177_ptKreinEta γ κ z1 z2 := by
+          (0 : F) < smc_ptKreinEta γ κ z1 z2 := by
       intro hκ z1 z2 hnz
       have h_comp := p177g4_ptKreinEta_completion γ κ z1 z2
       rw [h_unbroken] at h_comp
       have h_rhs_pos :
-          (0 : F) < sq ω * ComplexExt.normSq z1 + ComplexExt.normSq (m177_ptDimerAct γ κ z1 z2).1 := by
+          (0 : F) < sq ω * ComplexExt.normSq z1 + ComplexExt.normSq (smc_ptDimerAct γ κ z1 z2).1 := by
         cases p177g4_complex_eq_or_ne z1 ComplexExt.zero with
         | inl hz1_zero =>
           have hz2_ne : z2 ≠ ComplexExt.zero := by
             cases hnz with
             | inl h1 => exact False.elim (h1 hz1_zero)
             | inr h2 => exact h2
-          have h_hz1_ne : (m177_ptDimerAct γ κ z1 z2).1 ≠ ComplexExt.zero := by
+          have h_hz1_ne : (smc_ptDimerAct γ κ z1 z2).1 ≠ ComplexExt.zero := by
             rw [hz1_zero]
             show ⟨0, γ⟩ * ComplexExt.zero + ComplexExt.ofReal κ * z2 ≠ ComplexExt.zero
             rw [_root_.AxiomaticCircuits.ComplexExt.mul_zero, _root_.AxiomaticCircuits.ComplexExt.zero_add]
@@ -16563,25 +16563,25 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
   · -- (b.2) Exceptional Point EP2 (γ = κ, κ ≠ 0)
     intro κ hκ
     have h_act10_ep :
-        m177_ptDimerAct κ κ ComplexExt.one ComplexExt.zero = (⟨0, κ⟩, ⟨κ, 0⟩) := by
-      unfold m177_ptDimerAct
+        smc_ptDimerAct κ κ ComplexExt.one ComplexExt.zero = (⟨0, κ⟩, ⟨κ, 0⟩) := by
+      unfold smc_ptDimerAct
       rw [_root_.AxiomaticCircuits.ComplexExt.mul_zero, _root_.AxiomaticCircuits.ComplexExt.mul_zero, _root_.AxiomaticCircuits.ComplexExt.add_zero, _root_.AxiomaticCircuits.ComplexExt.add_zero,
           _root_.AxiomaticCircuits.ComplexExt.mul_one, _root_.AxiomaticCircuits.ComplexExt.mul_one]
       rfl
     have h_nz :
-        m177_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) := by
+        smc_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) := by
       intro h0
       rw [h_act10_ep] at h0
       exact hκ (congrArg ComplexExt.re (congrArg Prod.snd h0))
     have h_nilp :
         ∀ z1 z2 : ComplexExt F,
-          m177_ptDimerAct κ κ (m177_ptDimerAct κ κ z1 z2).1 (m177_ptDimerAct κ κ z1 z2).2 =
+          smc_ptDimerAct κ κ (smc_ptDimerAct κ κ z1 z2).1 (smc_ptDimerAct κ κ z1 z2).2 =
             (ComplexExt.zero, ComplexExt.zero) := by
       intro z1 z2
       rw [p177g4_ptDimer_square κ κ z1 z2, sub_self (sq κ)]
       have h0 : ComplexExt.ofReal (0 : F) = ComplexExt.zero := rfl
       rw [h0, _root_.AxiomaticCircuits.ComplexExt.zero_mul, _root_.AxiomaticCircuits.ComplexExt.zero_mul]
-    have h_coal_vec : m177_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) := by
+    have h_coal_vec : smc_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) := by
       rw [p177g4_ptDimerAct_explicit]
       apply p177b_prod_ext
       · apply ComplexExt.ext
@@ -16596,7 +16596,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
           rw [mul_one, sub_self]
     have h_coal_uniq :
         ∀ (z1 z2 μ : ComplexExt F),
-          m177_ptDimerAct κ κ z1 z2 = (μ * z1, μ * z2) →
+          smc_ptDimerAct κ κ z1 z2 = (μ * z1, μ * z2) →
           (z1 ≠ ComplexExt.zero ∨ z2 ≠ ComplexExt.zero) →
           μ = ComplexExt.zero ∧ z1 = (⟨0, 1⟩ : ComplexExt F) * z2 := by
       intro z1 z2 μ heig hnz
@@ -16619,7 +16619,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
             have h2 : (μ * μ) * z2 = ComplexExt.zero := congrArg Prod.snd h_sq_mu
             exact False.elim (NonOrderedField.mul_ne_zero h_mumu_ne hz2 h2)
       rw [h_mu0, _root_.AxiomaticCircuits.ComplexExt.zero_mul, _root_.AxiomaticCircuits.ComplexExt.zero_mul] at heig
-      have h1 : (m177_ptDimerAct κ κ z1 z2).1 = ComplexExt.zero :=
+      have h1 : (smc_ptDimerAct κ κ z1 z2).1 = ComplexExt.zero :=
         congrArg Prod.fst heig
       rw [p177g4_ptDimerAct_explicit] at h1
       have h_re1 : κ * (-z1.im + z2.re) = 0 := by
@@ -16644,14 +16644,14 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
       exact ComplexExt.ext h_re_eq h_im_eq
     have h_grp :
         ∀ (t1 t2 : F) (z1 z2 : ComplexExt F),
-          m177_ptEP2Propagator κ t1
-            (m177_ptEP2Propagator κ t2 z1 z2).1
-            (m177_ptEP2Propagator κ t2 z1 z2).2 =
-            m177_ptEP2Propagator κ (t1 + t2) z1 z2 := by
+          smc_ptEP2Propagator κ t1
+            (smc_ptEP2Propagator κ t2 z1 z2).1
+            (smc_ptEP2Propagator κ t2 z1 z2).2 =
+            smc_ptEP2Propagator κ (t1 + t2) z1 z2 := by
       intro t1 t2 z1 z2
-      let hz := m177_ptDimerAct κ κ z1 z2
+      let hz := smc_ptDimerAct κ κ z1 z2
       have h_h_prop :
-          m177_ptDimerAct κ κ
+          smc_ptDimerAct κ κ
             (z1 + ⟨0, -t2⟩ * hz.1)
             (z2 + ⟨0, -t2⟩ * hz.2) = hz := by
         rw [p177g4_ptDimer_linear_add κ κ z1 z2 (⟨0, -t2⟩ * hz.1) (⟨0, -t2⟩ * hz.2),
@@ -16665,7 +16665,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
         · exact add_zero 0
         · show -t2 + (-t1) = -(t1 + t2)
           rw [neg_add, add_comm (-t1) (-t2)]
-      unfold m177_ptEP2Propagator
+      unfold smc_ptEP2Propagator
       rw [h_h_prop]
       apply p177b_prod_ext
       · rw [NonOrderedField.add_assoc z1 (⟨0, -t2⟩ * hz.1) (⟨0, -t1⟩ * hz.1),
@@ -16674,8 +16674,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
             ← NonOrderedField.right_distrib, h_t_sum]
     have h_secular :
         ∀ t : F,
-          let u := m177_ptEP2Propagator κ t ComplexExt.one ComplexExt.zero
-          let w := m177_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
+          let u := smc_ptEP2Propagator κ t ComplexExt.one ComplexExt.zero
+          let w := smc_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
           (ComplexExt.normSq u.1 + ComplexExt.normSq u.2 =
             (1 : F) + (2 : F) * (κ * t) + (2 : F) * sq (κ * t)) ∧
           (ComplexExt.normSq w.1 + ComplexExt.normSq w.2 =
@@ -16684,8 +16684,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
       have hsq0 : sq (0 : F) = 0 := by unfold sq; exact mul_zero 0
       have hsq1 : sq (1 : F) = 1 := by unfold sq; exact mul_one 1
       have h_u_eq : u = (⟨(1 : F) + κ * t, 0⟩, ⟨0, -(κ * t)⟩) := by
-        show m177_ptEP2Propagator κ t ComplexExt.one ComplexExt.zero = _
-        unfold m177_ptEP2Propagator
+        show smc_ptEP2Propagator κ t ComplexExt.one ComplexExt.zero = _
+        unfold smc_ptEP2Propagator
         rw [h_act10_ep]
         change (ComplexExt.one + (⟨0, -t⟩ : ComplexExt F) * ⟨0, κ⟩,
                 ComplexExt.zero + (⟨0, -t⟩ : ComplexExt F) * ⟨κ, 0⟩) = _
@@ -16702,7 +16702,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
           · show (-t) * κ = -(κ * t)
             rw [neg_mul, mul_comm t κ]
       have h_act_w0 :
-          m177_ptDimerAct κ κ ⟨0, 1⟩ ⟨-(1 : F), 0⟩ = (⟨-(2 : F) * κ, 0⟩, ⟨0, (2 : F) * κ⟩) := by
+          smc_ptDimerAct κ κ ⟨0, 1⟩ ⟨-(1 : F), 0⟩ = (⟨-(2 : F) * κ, 0⟩, ⟨0, (2 : F) * κ⟩) := by
         rw [p177g4_ptDimerAct_explicit]
         apply p177b_prod_ext
         · apply ComplexExt.ext
@@ -16716,8 +16716,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
           · show κ * (1 : F) - κ * (-(1 : F)) = (2 : F) * κ
             rw [mul_one, mul_neg, mul_one, sub_eq_add_neg, neg_neg, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul κ]
       have h_w_eq : w = (⟨0, (1 : F) + (2 : F) * (κ * t)⟩, ⟨-(1 : F) + (2 : F) * (κ * t), 0⟩) := by
-        show m177_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩ = _
-        unfold m177_ptEP2Propagator
+        show smc_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩ = _
+        unfold smc_ptEP2Propagator
         rw [h_act_w0]
         change ((⟨0, (1 : F)⟩ : ComplexExt F) + (⟨0, -t⟩ : ComplexExt F) * ⟨-(2 : F) * κ, 0⟩,
                 (⟨-(1 : F), 0⟩ : ComplexExt F) + (⟨0, -t⟩ : ComplexExt F) * ⟨0, (2 : F) * κ⟩) = _
@@ -16784,7 +16784,7 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
       let zm2 : ComplexExt F := ComplexExt.conj zp1
       have hzp_nz : zp1 ≠ ComplexExt.zero := fun h0 => hgs_ne (congrArg ComplexExt.re h0)
       have hzm_nz : zm2 ≠ ComplexExt.zero := fun h0 => hgs_ne (congrArg ComplexExt.re h0)
-      have h_eig_p : m177_ptDimerAct γ κ zp1 zp2 = (⟨0, σ⟩ * zp1, ⟨0, σ⟩ * zp2) := by
+      have h_eig_p : smc_ptDimerAct γ κ zp1 zp2 = (⟨0, σ⟩ * zp1, ⟨0, σ⟩ * zp2) := by
         rw [p177g4_ptDimerAct_explicit,
             p177g4_c_imag_mul σ zp1, p177g4_c_imag_mul σ zp2]
         apply p177b_prod_ext
@@ -16804,8 +16804,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
                 mul_neg σ κ, neg_neg, mul_comm κ σ]
           · show κ * (0 : F) - γ * 0 = σ * 0
             rw [mul_zero, mul_zero, mul_zero, sub_self]
-      have h_eig_m : m177_ptDimerAct γ κ zm1 zm2 = (⟨0, -σ⟩ * zm1, ⟨0, -σ⟩ * zm2) := by
-        show m177_ptDimerAct γ κ (ComplexExt.conj zp2) (ComplexExt.conj zp1) = _
+      have h_eig_m : smc_ptDimerAct γ κ zm1 zm2 = (⟨0, -σ⟩ * zm1, ⟨0, -σ⟩ * zm2) := by
+        show smc_ptDimerAct γ κ (ComplexExt.conj zp2) (ComplexExt.conj zp1) = _
         rw [p177g4_ptDimer_intertwine γ κ zp1 zp2, h_eig_p]
         apply p177b_prod_ext
         · exact ComplexExt.conj_mul ⟨0, σ⟩ zp2
@@ -16840,8 +16840,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
         NonOrderedField.one_ne_zero
       have hzm1_eq : zm1 = ComplexExt.one := ComplexExt.conj_one
       have h_ofReal0 : ComplexExt.ofReal (0 : F) = ComplexExt.zero := rfl
-      have h_eig_p : m177_ptDimerAct γ κ zp1 zp2 = (⟨0, σ⟩ * zp1, ⟨0, σ⟩ * zp2) := by
-        unfold m177_ptDimerAct
+      have h_eig_p : smc_ptDimerAct γ κ zp1 zp2 = (⟨0, σ⟩ * zp1, ⟨0, σ⟩ * zp2) := by
+        unfold smc_ptDimerAct
         rw [hγ_eq, hκ0, h_ofReal0]
         change ((⟨0, -σ⟩ : ComplexExt F) * ComplexExt.zero + ComplexExt.zero * ComplexExt.one,
                 ComplexExt.zero * ComplexExt.zero + (⟨0, -(-σ)⟩ : ComplexExt F) * ComplexExt.one) =
@@ -16849,8 +16849,8 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
                 (⟨0, σ⟩ : ComplexExt F) * ComplexExt.one)
         rw [neg_neg σ, _root_.AxiomaticCircuits.ComplexExt.mul_zero, _root_.AxiomaticCircuits.ComplexExt.zero_mul, _root_.AxiomaticCircuits.ComplexExt.add_zero,
             _root_.AxiomaticCircuits.ComplexExt.zero_mul, _root_.AxiomaticCircuits.ComplexExt.zero_add, _root_.AxiomaticCircuits.ComplexExt.mul_zero]
-      have h_eig_m : m177_ptDimerAct γ κ zm1 zm2 = (⟨0, -σ⟩ * zm1, ⟨0, -σ⟩ * zm2) := by
-        show m177_ptDimerAct γ κ (ComplexExt.conj zp2) (ComplexExt.conj zp1) = _
+      have h_eig_m : smc_ptDimerAct γ κ zm1 zm2 = (⟨0, -σ⟩ * zm1, ⟨0, -σ⟩ * zm2) := by
+        show smc_ptDimerAct γ κ (ComplexExt.conj zp2) (ComplexExt.conj zp1) = _
         rw [p177g4_ptDimer_intertwine γ κ zp1 zp2, h_eig_p]
         apply p177b_prod_ext
         · exact ComplexExt.conj_mul ⟨0, σ⟩ zp2
@@ -16870,21 +16870,21 @@ theorem m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_di
 
 /-- Lossless quarter-wave (`β ℓ = π / 2`) transmission-line ABCD matrix
     `[0, i Z₀; i / Z₀, 0]` over `ComplexExt F`. -/
-def m177_quarterWaveABCD {F : Type u} [OrderedField F] (Z0 : F) :
-    m177_ABCDMatrix (ComplexExt F) :=
+def smc_quarterWaveABCD {F : Type u} [OrderedField F] (Z0 : F) :
+    smc_ABCDMatrix (ComplexExt F) :=
   ⟨ComplexExt.zero, ⟨0, Z0⟩, ⟨0, (1 : F) / Z0⟩, ComplexExt.zero⟩
 
-/-- **Theorem 177.67 (`m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound`)**:
+/-- **Theorem 177.67 (`smc_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound`)**:
     **Quarter-Wave Transmission-Line ABCD Gyrator Inversion, Half-Wave Transformer Cascade & Universal Smith-Chart Power Partition**:
     Over ANY `[OrderedField F]` and `ComplexExt F`:
     1. **Quarter-Wave Unimodularity, Boucherot `Z₀² / Z_L` Impedance Inversion & Half-Wave Transformer Cascade**:
-       - For every `Z0 ≠ 0`, `m177_abcdDet (m177_quarterWaveABCD Z0) = ComplexExt.one`;
+       - For every `Z0 ≠ 0`, `smc_abcdDet (smc_quarterWaveABCD Z0) = ComplexExt.one`;
        - **Exact Boucherot Quarter-Wave Impedance Inversion**: for every non-zero complex load
          `ZL : ComplexExt F` (`ZL ≠ ComplexExt.zero`), `M.C * ZL + M.D ≠ ComplexExt.zero` and
          `(M.A * ZL + M.B) / (M.C * ZL + M.D) = ComplexExt.ofReal (sq Z0) / ZL`
-         where `M := m177_quarterWaveABCD Z0`;
+         where `M := smc_quarterWaveABCD Z0`;
        - **Half-Wave Transformer Cascade**: for `Z01 ≠ 0` and `Z02 ≠ 0`,
-         `m177_abcdMul (m177_quarterWaveABCD Z01) (m177_quarterWaveABCD Z02)` equals the polarity-inverting
+         `smc_abcdMul (smc_quarterWaveABCD Z01) (smc_quarterWaveABCD Z02)` equals the polarity-inverting
          ideal transformer `⟨ofReal (-(Z01 / Z02)), 0, 0, ofReal (-(Z02 / Z01))⟩`, mapping every `ZL` to
          `ofReal (sq (Z01 / Z02)) * ZL` (and `ZL` itself when `Z01 = Z02`);
     2. **Universal Complex Smith-Chart Reflection vs. Absorbed Power Partition**:
@@ -16893,16 +16893,16 @@ def m177_quarterWaveABCD {F : Type u} [OrderedField F] (Z0 : F) :
          `(1 : F) - ComplexExt.normSq Γ = ((4 : F) * R0 * RL) / (sq (R0 + RL) + sq XL)`;
        - Whenever `(0 : F) ≤ RL`, `ZL + ofReal R0 ≠ 0`, `ComplexExt.normSq Γ ≤ 1`,
          `(ComplexExt.normSq Γ = 1 ↔ RL = 0)`, and `(Γ = ComplexExt.zero ↔ (RL = R0 ∧ XL = 0))`. -/
-theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
+theorem smc_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
     {F : Type u} [OrderedField F] :
     ((∀ (Z0 : F), Z0 ≠ 0 →
-        m177_abcdDet (m177_quarterWaveABCD Z0) = ComplexExt.one ∧
+        smc_abcdDet (smc_quarterWaveABCD Z0) = ComplexExt.one ∧
         (∀ (ZL : ComplexExt F), ZL ≠ ComplexExt.zero →
-          let M := m177_quarterWaveABCD Z0
+          let M := smc_quarterWaveABCD Z0
           M.C * ZL + M.D ≠ ComplexExt.zero ∧
           (M.A * ZL + M.B) / (M.C * ZL + M.D) = ComplexExt.ofReal (sq Z0) / ZL)) ∧
      (∀ (Z01 Z02 : F), Z01 ≠ 0 → Z02 ≠ 0 →
-        let M12 := m177_abcdMul (m177_quarterWaveABCD Z01) (m177_quarterWaveABCD Z02)
+        let M12 := smc_abcdMul (smc_quarterWaveABCD Z01) (smc_quarterWaveABCD Z02)
         M12 = ⟨ComplexExt.ofReal (-(Z01 / Z02)), ComplexExt.zero,
                ComplexExt.zero, ComplexExt.ofReal (-(Z02 / Z01))⟩ ∧
         (∀ ZL : ComplexExt F,
@@ -16910,7 +16910,7 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
           (M12.A * ZL + M12.B) / (M12.C * ZL + M12.D) =
             ComplexExt.ofReal (sq (Z01 / Z02)) * ZL)) ∧
      (∀ (Z0 : F) (ZL : ComplexExt F), Z0 ≠ 0 →
-        let Mhalf := m177_abcdMul (m177_quarterWaveABCD Z0) (m177_quarterWaveABCD Z0)
+        let Mhalf := smc_abcdMul (smc_quarterWaveABCD Z0) (smc_quarterWaveABCD Z0)
         (Mhalf.A * ZL + Mhalf.B) / (Mhalf.C * ZL + Mhalf.D) = ZL)) ∧
     ((∀ (R0 RL XL : F), (0 : F) < R0 → RL + R0 ≠ 0 →
         let ZL : ComplexExt F := ⟨RL, XL⟩
@@ -16926,9 +16926,9 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
         (Γ = ComplexExt.zero ↔ (RL = R0 ∧ XL = 0)))) := by
   have h_part1a :
       ∀ (Z0 : F), Z0 ≠ 0 →
-        m177_abcdDet (m177_quarterWaveABCD Z0) = ComplexExt.one ∧
+        smc_abcdDet (smc_quarterWaveABCD Z0) = ComplexExt.one ∧
         (∀ (ZL : ComplexExt F), ZL ≠ ComplexExt.zero →
-          let M := m177_quarterWaveABCD Z0
+          let M := smc_quarterWaveABCD Z0
           M.C * ZL + M.D ≠ ComplexExt.zero ∧
           (M.A * ZL + M.B) / (M.C * ZL + M.D) = ComplexExt.ofReal (sq Z0) / ZL) := by
     intro Z0 hZ0
@@ -16940,7 +16940,7 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
           _ = Z0 * 0 := by rw [h0]
           _ = 0 := mul_zero Z0
       exact ne_of_gt OrderedField.zero_lt_one h1
-    have h_det : m177_abcdDet (m177_quarterWaveABCD Z0) = ComplexExt.one := by
+    have h_det : smc_abcdDet (smc_quarterWaveABCD Z0) = ComplexExt.one := by
       show ComplexExt.zero * ComplexExt.zero -
            (⟨0, Z0⟩ : ComplexExt F) * ⟨0, (1 : F) / Z0⟩ = ComplexExt.one
       rw [_root_.AxiomaticCircuits.ComplexExt.zero_mul, p177g4_c_imag_mul Z0 ⟨0, (1 : F) / Z0⟩]
@@ -16974,7 +16974,7 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
           NonOrderedField.mul_div_cancel_right Z0 hZ0]
   have h_part1b :
       ∀ (Z01 Z02 : F), Z01 ≠ 0 → Z02 ≠ 0 →
-        let M12 := m177_abcdMul (m177_quarterWaveABCD Z01) (m177_quarterWaveABCD Z02)
+        let M12 := smc_abcdMul (smc_quarterWaveABCD Z01) (smc_quarterWaveABCD Z02)
         M12 = ⟨ComplexExt.ofReal (-(Z01 / Z02)), ComplexExt.zero,
                ComplexExt.zero, ComplexExt.ofReal (-(Z02 / Z01))⟩ ∧
         (∀ ZL : ComplexExt F,
@@ -16984,8 +16984,8 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
     intro Z01 Z02 hZ01 hZ02 M12
     have h_M12 : M12 = ⟨ComplexExt.ofReal (-(Z01 / Z02)), ComplexExt.zero,
                         ComplexExt.zero, ComplexExt.ofReal (-(Z02 / Z01))⟩ := by
-      show m177_abcdMul (m177_quarterWaveABCD Z01) (m177_quarterWaveABCD Z02) = _
-      unfold m177_abcdMul m177_quarterWaveABCD
+      show smc_abcdMul (smc_quarterWaveABCD Z01) (smc_quarterWaveABCD Z02) = _
+      unfold smc_abcdMul smc_quarterWaveABCD
       have hA : ComplexExt.zero * ComplexExt.zero +
           (⟨0, Z01⟩ : ComplexExt F) * ⟨0, (1 : F) / Z02⟩ =
           ComplexExt.ofReal (-(Z01 / Z02)) := by
@@ -17015,7 +17015,7 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
                (⟨0, (1 : F) / Z01⟩ : ComplexExt F) * ComplexExt.zero +
                  ComplexExt.zero * (⟨0, (1 : F) / Z02⟩ : ComplexExt F),
                (⟨0, (1 : F) / Z01⟩ : ComplexExt F) * ⟨0, Z02⟩ + ComplexExt.zero * ComplexExt.zero⟩ :
-               m177_ABCDMatrix (ComplexExt F)) = _
+               smc_ABCDMatrix (ComplexExt F)) = _
       rw [hA, hB, hC, hD]
     refine ⟨h_M12, ?_⟩
     intro ZL
@@ -17056,7 +17056,7 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
     rw [h_prod]
   have h_part1c :
       ∀ (Z0 : F) (ZL : ComplexExt F), Z0 ≠ 0 →
-        let Mhalf := m177_abcdMul (m177_quarterWaveABCD Z0) (m177_quarterWaveABCD Z0)
+        let Mhalf := smc_abcdMul (smc_quarterWaveABCD Z0) (smc_quarterWaveABCD Z0)
         (Mhalf.A * ZL + Mhalf.B) / (Mhalf.C * ZL + Mhalf.D) = ZL := by
     intro Z0 ZL hZ0 Mhalf
     have h12 : (Mhalf.A * ZL + Mhalf.B) / (Mhalf.C * ZL + Mhalf.D) =
@@ -17088,7 +17088,7 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
     have h_norm_gamma :
         ComplexExt.normSq Γ = (sq (RL - R0) + sq XL) / (sq (R0 + RL) + sq XL) := by
       show ComplexExt.normSq ((ZL - ComplexExt.ofReal R0) / (ZL + ComplexExt.ofReal R0)) = _
-      rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_279_p09_m176_normSq_div _dx0 _dx1 _dx2 _dx3 _dx4) _ _ h_den_ne, h_num_z, h_den_z]
+      rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_279_p09_nofOsc_normSq_div _dx0 _dx1 _dx2 _dx3 _dx4) _ _ h_den_ne, h_num_z, h_den_z]
       unfold ComplexExt.normSq
       rw [add_comm RL R0]
     have h_four_R0_RL : sq (R0 + RL) - sq (RL - R0) = (4 : F) * R0 * RL := by
@@ -17178,16 +17178,16 @@ theorem m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound
 /-! #### Theorem 177.68: Two-Capacitor Charge Conservation, `R_sw`-Invariant Missing-Energy Identity & Adiabatic `N`-Step Staircase Charging -/
 
 /-- Equilibrium shared voltage `(C₁ V₁ + C₂ V₂) / (C₁ + C₂)` of two parallel-connected capacitors. -/
-def m177_capShareEqVolt {F : Type u} [OrderedField F] (C1 C2 V1 V2 : F) : F :=
+def smc_capShareEqVolt {F : Type u} [OrderedField F] (C1 C2 V1 V2 : F) : F :=
   (C1 * V1 + C2 * V2) / (C1 + C2)
 
 /-- Canonical recursive embedding `Nat → F` (`0 ↦ 0`, `n + 1 ↦ natCastField n + 1`) into `[OrderedField F]`. -/
-def m177_natCastField {F : Type u} [OrderedField F] : Nat → F
+def smc_natCastField {F : Type u} [OrderedField F] : Nat → F
   | 0 => 0
-  | n + 1 => m177_natCastField n + 1
+  | n + 1 => smc_natCastField n + 1
 
 private theorem p177g4_natCastField_succ_pos {F : Type u} [OrderedField F] :
-    ∀ n : Nat, (0 : F) < m177_natCastField (n + 1)
+    ∀ n : Nat, (0 : F) < smc_natCastField (n + 1)
   | 0 => by
     show (0 : F) < (0 : F) + 1
     rw [zero_add]
@@ -17195,20 +17195,20 @@ private theorem p177g4_natCastField_succ_pos {F : Type u} [OrderedField F] :
   | n + 1 => add_pos (p177g4_natCastField_succ_pos n) OrderedField.zero_lt_one
 
 private theorem p177g4_finSum_const {F : Type u} [OrderedField F] :
-    ∀ (n : Nat) (c : F), finSum n (fun _ => c) = m177_natCastField n * c
+    ∀ (n : Nat) (c : F), finSum n (fun _ => c) = smc_natCastField n * c
   | 0, c => (zero_mul c).symm
   | n + 1, c => by
-    show finSum n (fun _ => c) + c = (m177_natCastField n + 1) * c
+    show finSum n (fun _ => c) + c = (smc_natCastField n + 1) * c
     rw [p177g4_finSum_const n c, add_mul, one_mul]
 
 
 
-/-- **Theorem 177.68 (`m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_deficit`)**:
+/-- **Theorem 177.68 (`smc_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_deficit`)**:
     **Two-Capacitor Charge Conservation, `R_sw`-Invariant Missing-Energy Identity & Adiabatic `N`-Step Staircase Charging**:
     Over ANY `[OrderedField F]`:
     1. **Two-Capacitor Total Charge Invariance & `R_sw`-Invariant Missing-Energy Identity**:
        For all `(0 : F) < C1`, `(0 : F) < C2`, and initial voltages `V1 V2 : F` with
-       `Veq := m177_capShareEqVolt C1 C2 V1 V2`:
+       `Veq := smc_capShareEqVolt C1 C2 V1 V2`:
        - **Exact Charge Conservation**: `C1 * Veq + C2 * Veq = C1 * V1 + C2 * V2`,
        - **`R_sw`-Invariant Missing-Energy Identity**:
          `(C1 * sq V1 + C2 * sq V2) - (C1 + C2) * sq Veq = ((C1 * C2) / (C1 + C2)) * sq (V1 - V2)`,
@@ -17216,32 +17216,32 @@ private theorem p177g4_finSum_const {F : Type u} [OrderedField F] :
          `(C1 + C2) * sq Veq ≤ C1 * sq V1 + C2 * sq V2` and
          `((C1 * sq V1 + C2 * sq V2) - (C1 + C2) * sq Veq = 0 ↔ V1 = V2)`;
     2. **Adiabatic `N`-Step Staircase Charging Theorem (`N = n + 1`)**:
-       - For all `n : Nat`, `(0 : F) < m177_natCastField (n + 1)`;
+       - For all `n : Nat`, `(0 : F) < smc_natCastField (n + 1)`;
        - Charging `C > 0` from `0` to `Vdd` across `N = n + 1` equal rail steps
-         `vStep k := m177_natCastField k * ΔV` (`ΔV := Vdd / m177_natCastField (n + 1)`) satisfies
+         `vStep k := smc_natCastField k * ΔV` (`ΔV := Vdd / smc_natCastField (n + 1)`) satisfies
          `vStep 0 = 0`, `vStep (n + 1) = Vdd`, exact telescoping stored energy `C * sq Vdd`,
          and derived cumulative rail-minus-capacitor step dissipation
-         `finSum (n + 1) (fun i => (2 : F) * vStep (i.val + 1) * (C * (vStep (i.val + 1) - vStep i.val)) - (C * sq (vStep (i.val + 1)) - C * sq (vStep i.val))) = ((1 : F) / m177_natCastField (n + 1)) * (C * sq Vdd)`;
+         `finSum (n + 1) (fun i => (2 : F) * vStep (i.val + 1) * (C * (vStep (i.val + 1) - vStep i.val)) - (C * sq (vStep (i.val + 1)) - C * sq (vStep i.val))) = ((1 : F) / smc_natCastField (n + 1)) * (C * sq Vdd)`;
        - Whenever `Vdd ≠ 0` and `C > 0`, every multi-step staircase (`N = (m + 1) + 1 ≥ 2`) dissipates
-         **strictly less** energy than single-step direct charging (`((1 : F) / m177_natCastField ((m + 1) + 1)) * (C * sq Vdd) < C * sq Vdd`),
+         **strictly less** energy than single-step direct charging (`((1 : F) / smc_natCastField ((m + 1) + 1)) * (C * sq Vdd) < C * sq Vdd`),
          and dissipation decreases strictly monotonically with step count `n`. -/
-theorem m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_deficit
+theorem smc_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_deficit
     {F : Type u} [OrderedField F] :
     (∀ (C1 C2 V1 V2 : F),
       (0 : F) < C1 →
       (0 : F) < C2 →
-      let Veq := m177_capShareEqVolt C1 C2 V1 V2
+      let Veq := smc_capShareEqVolt C1 C2 V1 V2
       (C1 * Veq + C2 * Veq = C1 * V1 + C2 * V2) ∧
       ((C1 * sq V1 + C2 * sq V2) - (C1 + C2) * sq Veq =
         ((C1 * C2) / (C1 + C2)) * sq (V1 - V2)) ∧
       ((C1 + C2) * sq Veq ≤ C1 * sq V1 + C2 * sq V2) ∧
       ((C1 * sq V1 + C2 * sq V2) - (C1 + C2) * sq Veq = 0 ↔ V1 = V2)) ∧
-    ((∀ n : Nat, (0 : F) < m177_natCastField (n + 1)) ∧
+    ((∀ n : Nat, (0 : F) < smc_natCastField (n + 1)) ∧
      (∀ (n : Nat) (C Vdd : F),
         (0 : F) < C →
-        let NF := m177_natCastField (n + 1)
+        let NF := smc_natCastField (n + 1)
         let dV := Vdd / NF
-        let vStep : Nat → F := fun k => m177_natCastField k * dV
+        let vStep : Nat → F := fun k => smc_natCastField k * dV
         vStep 0 = 0 ∧
         vStep (n + 1) = Vdd ∧
         finSum (n + 1) (fun i => C * sq (vStep (i.val + 1)) - C * sq (vStep i.val)) =
@@ -17253,15 +17253,15 @@ theorem m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_
         NF * (C * sq dV) = ((1 : F) / NF) * (C * sq Vdd)) ∧
      (∀ (m : Nat) (C Vdd : F),
         (0 : F) < C → Vdd ≠ 0 →
-        ((1 : F) / m177_natCastField ((m + 1) + 1)) * (C * sq Vdd) < C * sq Vdd) ∧
+        ((1 : F) / smc_natCastField ((m + 1) + 1)) * (C * sq Vdd) < C * sq Vdd) ∧
      (∀ (n : Nat) (C Vdd : F),
         (0 : F) < C → Vdd ≠ 0 →
-        ((1 : F) / m177_natCastField ((n + 1) + 1)) * (C * sq Vdd) <
-          ((1 : F) / m177_natCastField (n + 1)) * (C * sq Vdd))) := by
+        ((1 : F) / smc_natCastField ((n + 1) + 1)) * (C * sq Vdd) <
+          ((1 : F) / smc_natCastField (n + 1)) * (C * sq Vdd))) := by
   have h_part1 :
       ∀ (C1 C2 V1 V2 : F),
         (0 : F) < C1 → (0 : F) < C2 →
-        let Veq := m177_capShareEqVolt C1 C2 V1 V2
+        let Veq := smc_capShareEqVolt C1 C2 V1 V2
         (C1 * Veq + C2 * Veq = C1 * V1 + C2 * V2) ∧
         ((C1 * sq V1 + C2 * sq V2) - (C1 + C2) * sq Veq =
           ((C1 * C2) / (C1 + C2)) * sq (V1 - V2)) ∧
@@ -17357,8 +17357,8 @@ theorem m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_
       NonOrderedField.mul_div_cancel_left Vdd hNF_ne
     have h_step_diff : ∀ k : Nat, vStep (k + 1) - vStep k = dV := by
       intro k
-      show (m177_natCastField k + 1) * dV - m177_natCastField k * dV = dV
-      rw [add_mul, one_mul, add_comm (m177_natCastField k * dV) dV, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
+      show (smc_natCastField k + 1) * dV - smc_natCastField k * dV = dV
+      rw [add_mul, one_mul, add_comm (smc_natCastField k * dV) dV, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     have h_tele :
         finSum (n + 1) (fun i => C * sq (vStep (i.val + 1)) - C * sq (vStep i.val)) =
         C * sq Vdd := by
@@ -17420,10 +17420,10 @@ theorem m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_
         _ = ((1 : F) / NF) * (C * sq Vdd) := h_N_dV
     exact ⟨hv0, hvn, h_tele, h_diss_sum, h_N_dV⟩
   · intro m C Vdd hC hVdd
-    let N2 : F := m177_natCastField ((m + 1) + 1)
+    let N2 : F := smc_natCastField ((m + 1) + 1)
     have h1_lt_N2 : (1 : F) < N2 := by
-      show (1 : F) < m177_natCastField (F := F) (m + 1) + 1
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      show (1 : F) < smc_natCastField (F := F) (m + 1) + 1
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [_root_.AxiomaticCircuits.ord_add_sub_cancel_right]
       exact p177g4_natCastField_succ_pos m
     have hN2_pos : (0 : F) < N2 := OrderedField.lt_trans OrderedField.zero_lt_one h1_lt_N2
@@ -17437,17 +17437,17 @@ theorem m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_
     rw [one_mul] at hmul
     exact hmul
   · intro n C Vdd hC hVdd
-    let N1 : F := m177_natCastField (n + 1)
-    let N2 : F := m177_natCastField ((n + 1) + 1)
+    let N1 : F := smc_natCastField (n + 1)
+    let N2 : F := smc_natCastField ((n + 1) + 1)
     have hN1_pos : (0 : F) < N1 := p177g4_natCastField_succ_pos n
     have hN2_pos : (0 : F) < N2 := p177g4_natCastField_succ_pos (n + 1)
     have hN1_lt_N2 : N1 < N2 := by
       show N1 < N1 + 1
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [add_comm N1 1, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
       exact OrderedField.zero_lt_one
     have h_inv_lt : (1 : F) / N2 < (1 : F) / N1 := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       have h_diff : (1 : F) / N1 - (1 : F) / N2 = (N2 - N1) / (N1 * N2) := by
         apply (NonOrderedField.eq_div_iff_mul_eq
           (NonOrderedField.mul_ne_zero (ne_of_gt hN1_pos) (ne_of_gt hN2_pos))).mpr
@@ -17460,7 +17460,7 @@ theorem m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_
               NonOrderedField.mul_div_cancel_left _ (ne_of_gt hN2_pos), mul_one]
         rw [hL, hR]
       rw [h_diff]
-      exact _root_.AxiomaticCircuits.div_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hN1_lt_N2)
+      exact _root_.AxiomaticCircuits.div_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hN1_lt_N2)
         (OrderedField.mul_pos hN1_pos hN2_pos)
     exact _root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right (OrderedField.mul_pos hC (sq_pos_of_ne_zero hVdd)) h_inv_lt
 
@@ -17468,12 +17468,12 @@ theorem m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_
 
 /-- Passive charge-sharing switch projection across adjacent equal capacitors `1` and `2`:
     `(v₁, v₂, v₃) ↦ ((v₁ + v₂)/2, (v₁ + v₂)/2, v₃)`. -/
-def m177_share12 {F : Type u} [OrderedField F] (v : F × F × F) : F × F × F :=
+def smc_share12 {F : Type u} [OrderedField F] (v : F × F × F) : F × F × F :=
   ((v.1 + v.2.1) / (2 : F), (v.1 + v.2.1) / (2 : F), v.2.2)
 
 /-- Passive charge-sharing switch projection across adjacent equal capacitors `2` and `3`:
     `(v₁, v₂, v₃) ↦ (v₁, (v₂ + v₃)/2, (v₂ + v₃)/2)`. -/
-def m177_share23 {F : Type u} [OrderedField F] (v : F × F × F) : F × F × F :=
+def smc_share23 {F : Type u} [OrderedField F] (v : F × F × F) : F × F × F :=
   (v.1, (v.2.1 + v.2.2) / (2 : F), (v.2.1 + v.2.2) / (2 : F))
 
 private theorem p177g4_avg_two_props {F : Type u} [OrderedField F] (a b : F) :
@@ -17611,50 +17611,50 @@ private theorem p177g4_braid_numeral_helpers {F : Type u} [OrderedField F] :
   exact ⟨h22, h42, h24, h44, h2_16, h84, h4_16, h88, h2_32,
          h33, h_994, h2_11, h_822, h_4_sub_3, h_12_sub_11⟩
 
-/-- **Theorem 177.69 (`m177_noncommutative_three_capacitor_charge_sharing_braid_inequality`)**:
+/-- **Theorem 177.69 (`smc_noncommutative_three_capacitor_charge_sharing_braid_inequality`)**:
     **Yang–Baxter-Breaking Non-Commutative 3-Capacitor Passive Charge-Sharing Braid Inequality**:
     Over ANY `[OrderedField F]`, for the adjacent passive charge-sharing switch projections
-    `m177_share12` and `m177_share23` on `3` equal capacitors `v = (v₁, v₂, v₃)`:
+    `smc_share12` and `smc_share23` on `3` equal capacitors `v = (v₁, v₂, v₃)`:
     1. **Projection Idempotence, Total Charge Invariance & Monotone Stored-Energy Non-Increase**:
-       For EVERY state `v : F × F × F`, both `s12 := m177_share12 v` and `s23 := m177_share23 v` are
+       For EVERY state `v : F × F × F`, both `s12 := smc_share12 v` and `s23 := smc_share23 v` are
        idempotent (`share12 (share12 v) = share12 v`, `share23 (share23 v) = share23 v`), conserve exact
        total sum/charge (`s.1 + s.2.1 + s.2.2 = v.1 + v.2.1 + v.2.2`), and never increase stored quadratic
        energy (`sq s.1 + sq s.2.1 + sq s.2.2 ≤ sq v.1 + sq v.2.1 + sq v.2.2`);
     2. **Non-Commutativity (`share23 ∘ share12 ≠ share12 ∘ share23`) & Broken Yang–Baxter Braid Relation
        (`share12 ∘ share23 ∘ share12 ≠ share23 ∘ share12 ∘ share23`)**:
        Starting from `v₀ = (V, 0, 0)`:
-       - **Word A** `wA := m177_share12 (m177_share23 (m177_share12 (V, 0, 0)))` equals
+       - **Word A** `wA := smc_share12 (smc_share23 (smc_share12 (V, 0, 0)))` equals
          `(((3 : F) / (8 : F)) * V, ((3 : F) / (8 : F)) * V, ((1 : F) / (4 : F)) * V)` with twice-energy
          `sq wA.1 + sq wA.2.1 + sq wA.2.2 = ((11 : F) / (32 : F)) * sq V`;
-       - **Word B** `wB := m177_share23 (m177_share12 (m177_share23 (V, 0, 0)))` equals
+       - **Word B** `wB := smc_share23 (smc_share12 (smc_share23 (V, 0, 0)))` equals
          `(((1 : F) / (2 : F)) * V, ((1 : F) / (4 : F)) * V, ((1 : F) / (4 : F)) * V)` with twice-energy
          `sq wB.1 + sq wB.2.1 + sq wB.2.2 = ((12 : F) / (32 : F)) * sq V`;
        - Whenever `V ≠ 0` and `(0 : F) < C`, `(share23 (share12 (V, 0, 0))).2.2 ≠ (share12 (share23 (V, 0, 0))).2.2`,
          `wA.1 ≠ wB.1` (`wB.1 - wA.1 = ((1 : F) / (8 : F)) * V`), and Word B retains **strictly MORE stored energy**
          than Word A by `((1 : F) / (32 : F)) * C * sq V > 0` despite using the exact same passive switches on the
          exact same initial charge! -/
-theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
+theorem smc_noncommutative_three_capacitor_charge_sharing_braid_inequality
     {F : Type u} [OrderedField F] :
     (∀ v : F × F × F,
-      let s12 := m177_share12 v
-      let s23 := m177_share23 v
-      m177_share12 s12 = s12 ∧
-      m177_share23 s23 = s23 ∧
+      let s12 := smc_share12 v
+      let s23 := smc_share23 v
+      smc_share12 s12 = s12 ∧
+      smc_share23 s23 = s23 ∧
       (s12.1 + s12.2.1 + s12.2.2 = v.1 + v.2.1 + v.2.2) ∧
       (s23.1 + s23.2.1 + s23.2.2 = v.1 + v.2.1 + v.2.2) ∧
       (sq s12.1 + sq s12.2.1 + sq s12.2.2 ≤ sq v.1 + sq v.2.1 + sq v.2.2) ∧
       (sq s23.1 + sq s23.2.1 + sq s23.2.2 ≤ sq v.1 + sq v.2.1 + sq v.2.2)) ∧
     (∀ V : F,
-      let wA := m177_share12 (m177_share23 (m177_share12 (V, (0 : F), (0 : F))))
-      let wB := m177_share23 (m177_share12 (m177_share23 (V, (0 : F), (0 : F))))
+      let wA := smc_share12 (smc_share23 (smc_share12 (V, (0 : F), (0 : F))))
+      let wB := smc_share23 (smc_share12 (smc_share23 (V, (0 : F), (0 : F))))
       wA = (((3 : F) / (8 : F)) * V, ((3 : F) / (8 : F)) * V, ((1 : F) / (4 : F)) * V) ∧
       wB = (((1 : F) / (2 : F)) * V, ((1 : F) / (4 : F)) * V, ((1 : F) / (4 : F)) * V) ∧
       (sq wA.1 + sq wA.2.1 + sq wA.2.2 = ((11 : F) / (32 : F)) * sq V) ∧
       (sq wB.1 + sq wB.2.1 + sq wB.2.2 = ((12 : F) / (32 : F)) * sq V) ∧
       (wB.1 - wA.1 = ((1 : F) / (8 : F)) * V) ∧
       (V ≠ 0 →
-        (m177_share23 (m177_share12 (V, (0 : F), (0 : F)))).2.2 ≠
-          (m177_share12 (m177_share23 (V, (0 : F), (0 : F)))).2.2 ∧
+        (smc_share23 (smc_share12 (V, (0 : F), (0 : F)))).2.2 ≠
+          (smc_share12 (smc_share23 (V, (0 : F), (0 : F)))).2.2 ∧
         wA.1 ≠ wB.1 ∧
         wA ≠ wB) ∧
       (∀ C : F, (0 : F) < C → V ≠ 0 →
@@ -17666,9 +17666,9 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
   · intro v s12 s23
     have hp12 := p177g4_avg_two_props v.1 v.2.1
     have hp23 := p177g4_avg_two_props v.2.1 v.2.2
-    have h_idem12 : m177_share12 s12 = s12 :=
+    have h_idem12 : smc_share12 s12 = s12 :=
       p177g4_triple_ext hp12.1 hp12.1 rfl
-    have h_idem23 : m177_share23 s23 = s23 :=
+    have h_idem23 : smc_share23 s23 = s23 :=
       p177g4_triple_ext rfl hp23.1 hp23.1
     have h_sum12 : s12.1 + s12.2.1 + s12.2.2 = v.1 + v.2.1 + v.2.2 := by
       show (v.1 + v.2.1) / (2 : F) + (v.1 + v.2.1) / (2 : F) + v.2.2 = v.1 + v.2.1 + v.2.2
@@ -17705,18 +17705,18 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
     have h16_ne : (16 : F) ≠ 0 := p177g4_sixteen_ne_zero
     have h32_ne : (32 : F) ≠ 0 := p177g4_thirtytwo_ne_zero
     have h_s12_v0 :
-        m177_share12 (V, (0 : F), (0 : F)) =
+        smc_share12 (V, (0 : F), (0 : F)) =
         (((1 : F) / (2 : F)) * V, ((1 : F) / (2 : F)) * V, (0 : F)) := by
       have hv : (V + 0) / (2 : F) = ((1 : F) / (2 : F)) * V := by
         rw [add_zero, _root_.AxiomaticCircuits.shared_957_p177f2_nof_div_mul_eq_mul_div, one_mul]
       exact p177g4_triple_ext hv hv rfl
     have h_s23_v0 :
-        m177_share23 (V, (0 : F), (0 : F)) = (V, (0 : F), (0 : F)) := by
+        smc_share23 (V, (0 : F), (0 : F)) = (V, (0 : F), (0 : F)) := by
       have hz : ((0 : F) + 0) / (2 : F) = 0 := by
         rw [add_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
       exact p177g4_triple_ext rfl hz hz
     have h_s23_s12_v0 :
-        m177_share23 (m177_share12 (V, (0 : F), (0 : F))) =
+        smc_share23 (smc_share12 (V, (0 : F), (0 : F))) =
         (((1 : F) / (2 : F)) * V, ((1 : F) / (4 : F)) * V, ((1 : F) / (4 : F)) * V) := by
       rw [h_s12_v0]
       have hq : (((1 : F) / (2 : F)) * V + 0) / (2 : F) = ((1 : F) / (4 : F)) * V := by
@@ -17726,7 +17726,7 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
       exact p177g4_triple_ext rfl hq hq
     have h_wB :
         wB = (((1 : F) / (2 : F)) * V, ((1 : F) / (4 : F)) * V, ((1 : F) / (4 : F)) * V) := by
-      show m177_share23 (m177_share12 (m177_share23 (V, (0 : F), (0 : F)))) = _
+      show smc_share23 (smc_share12 (smc_share23 (V, (0 : F), (0 : F)))) = _
       rw [h_s23_v0]
       exact h_s23_s12_v0
     have h_1_2_eq_2_4 : (1 : F) / (2 : F) = (2 : F) / (4 : F) := by
@@ -17736,7 +17736,7 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
         _ = (2 : F) / (4 : F) := by rw [mul_one, hn.1]
     have h_wA :
         wA = (((3 : F) / (8 : F)) * V, ((3 : F) / (8 : F)) * V, ((1 : F) / (4 : F)) * V) := by
-      show m177_share12 (m177_share23 (m177_share12 (V, (0 : F), (0 : F)))) = _
+      show smc_share12 (smc_share23 (smc_share12 (V, (0 : F), (0 : F)))) = _
       rw [h_s23_s12_v0]
       have h38 :
           (((1 : F) / (2 : F)) * V + ((1 : F) / (4 : F)) * V) / (2 : F) =
@@ -17806,8 +17806,8 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
           hn.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
     have h_noncomm :
         V ≠ 0 →
-        (m177_share23 (m177_share12 (V, (0 : F), (0 : F)))).2.2 ≠
-          (m177_share12 (m177_share23 (V, (0 : F), (0 : F)))).2.2 ∧
+        (smc_share23 (smc_share12 (V, (0 : F), (0 : F)))).2.2 ≠
+          (smc_share12 (smc_share23 (V, (0 : F), (0 : F)))).2.2 ∧
         wA.1 ≠ wB.1 ∧
         wA ≠ wB := by
       intro hV
@@ -17816,8 +17816,8 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
       have h_1_8_ne : (1 : F) / (8 : F) ≠ 0 :=
         ne_of_gt (_root_.AxiomaticCircuits.div_pos OrderedField.zero_lt_one p177_eight_pos)
       have h2_ne_comm :
-          (m177_share23 (m177_share12 (V, (0 : F), (0 : F)))).2.2 ≠
-            (m177_share12 (m177_share23 (V, (0 : F), (0 : F)))).2.2 := by
+          (smc_share23 (smc_share12 (V, (0 : F), (0 : F)))).2.2 ≠
+            (smc_share12 (smc_share23 (V, (0 : F), (0 : F)))).2.2 := by
         rw [h_s23_s12_v0, h_s23_v0, h_s12_v0]
         show ((1 : F) / (4 : F)) * V ≠ 0
         exact NonOrderedField.mul_ne_zero h_1_4_ne hV
@@ -17848,7 +17848,7 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
             (_root_.AxiomaticCircuits.div_pos OrderedField.zero_lt_one p177_thirtytwo_pos) hC)
           (sq_pos_of_ne_zero hV)
       have h_lt : C * (sq wA.1 + sq wA.2.1 + sq wA.2.2) < C * (sq wB.1 + sq wB.2.1 + sq wB.2.2) := by
-        apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+        apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
         rw [h_diff_E]
         exact h_gap_pos
       exact ⟨h_diff_E, h_gap_pos, h_lt⟩
@@ -17856,7 +17856,7 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
 
 /-! #### Theorem 177.70: 70-Theorem Grand Categorical & Emergent Multi-Port Pattern Synthesis -/
 
-/-- **Theorem 177.70 (`m177_seventy_theorem_categorical_emergent_patterns_grand_synthesis`)**:
+/-- **Theorem 177.70 (`smc_seventy_theorem_categorical_emergent_patterns_grand_synthesis`)**:
     **70-Theorem Grand Categorical & Emergent Multi-Port Pattern Synthesis over `[OrderedField F]`**:
     Zero-axiom grand synthesis unifying all foundational and emergent physical-algebraic pillars of Module 177:
     1. **50-Theorem Foundation & Lazarus Synthesis (`T177.1–T177.50`)**:
@@ -17879,9 +17879,9 @@ theorem m177_noncommutative_three_capacitor_charge_sharing_braid_inequality
        Idempotent charge-conserving passive switches `share12` and `share23` violate the Yang–Baxter braid
        equation on `(V, 0, 0)` (`V ≠ 0`, `C > 0`) with `wB.1 - wA.1 = (1/8) V ≠ 0` and strict stored
        twice-energy gap `((1 : F) / (32 : F)) * C * sq V > 0`. -/
-theorem m177_seventy_theorem_categorical_emergent_patterns_grand_synthesis
+theorem smc_seventy_theorem_categorical_emergent_patterns_grand_synthesis
     {F : Type u} [OrderedField F] :
-    ((∀ (ψ : m177_FieldHom (ComplexExt F) (ComplexExt F)),
+    ((∀ (ψ : smc_FieldHom (ComplexExt F) (ComplexExt F)),
         (∀ x : F, ψ.toFun (ComplexExt.ofReal x) = ComplexExt.ofReal x) →
         ((∀ z : ComplexExt F, ψ.toFun z = z) ∨
          (∀ z : ComplexExt F, ψ.toFun z = ComplexExt.conj z))) ∧
@@ -17890,52 +17890,52 @@ theorem m177_seventy_theorem_categorical_emergent_patterns_grand_synthesis
         ComplexExt.normSq
           ((ComplexExt.one - ComplexExt.ofReal x * ComplexExt.I) /
            (ComplexExt.one + ComplexExt.ofReal x * ComplexExt.I)) = 1) ∧
-     (∀ {m n : Nat} (R : m177_OpenPortRel F m n),
-        (m177_isPassiveOpenPort R ∧ m177_isPassiveOpenPort (m177_converseOpenPort R)) ↔
-          m177_isLosslessOpenPort R) ∧
+     (∀ {m n : Nat} (R : smc_OpenPortRel F m n),
+        (smc_isPassiveOpenPort R ∧ smc_isPassiveOpenPort (smc_converseOpenPort R)) ↔
+          smc_isLosslessOpenPort R) ∧
      (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-        m177_isPlmStarApexKclSolution (10 : F) 100 1000 10000
-          m177_plmThreeShortMask Vp Ip I0p V0 →
+        smc_isPlmStarApexKclSolution (10 : F) 100 1000 10000
+          smc_plmThreeShortMask Vp Ip I0p V0 →
         V0 = ComplexExt.ofReal (50 : F) ∧ (10 : F) < V0.re)) ∧
     ((∀ (γ κ : F) (z1 z2 : ComplexExt F),
-        m177_ptDimerAct γ κ (m177_ptDimerAct γ κ z1 z2).1 (m177_ptDimerAct γ κ z1 z2).2 =
+        smc_ptDimerAct γ κ (smc_ptDimerAct γ κ z1 z2).1 (smc_ptDimerAct γ κ z1 z2).2 =
           (ComplexExt.ofReal (sq κ - sq γ) * z1, ComplexExt.ofReal (sq κ - sq γ) * z2)) ∧
      (∀ (κ t : F), κ ≠ 0 →
-        m177_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) ∧
-        m177_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) ∧
-        let w := m177_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
+        smc_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) ∧
+        smc_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) ∧
+        let w := smc_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
         ComplexExt.normSq w.1 + ComplexExt.normSq w.2 = (2 : F) + (8 : F) * sq (κ * t))) ∧
     ((∀ (Z0 : F) (ZL : ComplexExt F), Z0 ≠ 0 → ZL ≠ ComplexExt.zero →
-        let M := m177_quarterWaveABCD Z0
-        m177_abcdDet M = ComplexExt.one ∧
+        let M := smc_quarterWaveABCD Z0
+        smc_abcdDet M = ComplexExt.one ∧
         (M.A * ZL + M.B) / (M.C * ZL + M.D) = ComplexExt.ofReal (sq Z0) / ZL) ∧
      (∀ (R0 RL XL : F), (0 : F) < R0 → RL + R0 ≠ 0 →
         let ZL : ComplexExt F := ⟨RL, XL⟩
         let Γ : ComplexExt F := (ZL - ComplexExt.ofReal R0) / (ZL + ComplexExt.ofReal R0)
         (1 : F) - ComplexExt.normSq Γ = ((4 : F) * R0 * RL) / (sq (R0 + RL) + sq XL))) ∧
     ((∀ (C1 C2 V1 V2 : F), (0 : F) < C1 → (0 : F) < C2 →
-        let Veq := m177_capShareEqVolt C1 C2 V1 V2
+        let Veq := smc_capShareEqVolt C1 C2 V1 V2
         C1 * Veq + C2 * Veq = C1 * V1 + C2 * V2 ∧
         (C1 * sq V1 + C2 * sq V2) - (C1 + C2) * sq Veq =
           ((C1 * C2) / (C1 + C2)) * sq (V1 - V2)) ∧
      (∀ (m : Nat) (C Vdd : F), (0 : F) < C → Vdd ≠ 0 →
-        let NF := m177_natCastField ((m + 1) + 1)
+        let NF := smc_natCastField ((m + 1) + 1)
         let dV := Vdd / NF
         NF * (C * sq dV) = ((1 : F) / NF) * (C * sq Vdd) ∧
         ((1 : F) / NF) * (C * sq Vdd) < C * sq Vdd)) ∧
     (∀ (C V : F), (0 : F) < C → V ≠ 0 →
-      let wA := m177_share12 (m177_share23 (m177_share12 (V, (0 : F), (0 : F))))
-      let wB := m177_share23 (m177_share12 (m177_share23 (V, (0 : F), (0 : F))))
+      let wA := smc_share12 (smc_share23 (smc_share12 (V, (0 : F), (0 : F))))
+      let wB := smc_share23 (smc_share12 (smc_share23 (V, (0 : F), (0 : F))))
       wA.1 ≠ wB.1 ∧
       wB.1 - wA.1 = ((1 : F) / (8 : F)) * V ∧
       C * (sq wB.1 + sq wB.2.1 + sq wB.2.2) - C * (sq wA.1 + sq wA.2.1 + sq wA.2.2) =
         ((1 : F) / (32 : F)) * C * sq V ∧
       (0 : F) < ((1 : F) / (32 : F)) * C * sq V) := by
-  have h50 := m177_fifty_theorem_categorical_emergent_patterns_master_synthesis (F := F)
-  have h66 := m177_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_dichotomy (F := F)
-  have h67 := m177_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound (F := F)
-  have h68 := m177_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_deficit (F := F)
-  have h69 := m177_noncommutative_three_capacitor_charge_sharing_braid_inequality (F := F)
+  have h50 := smc_fifty_theorem_categorical_emergent_patterns_master_synthesis (F := F)
+  have h66 := smc_pt_symmetric_gain_loss_dimer_exceptional_point_and_unbroken_norm_dichotomy (F := F)
+  have h67 := smc_quarter_wave_abcd_gyrator_inversion_and_standing_wave_vswr_bound (F := F)
+  have h68 := smc_capacitive_charge_sharing_total_charge_invariance_and_exact_energy_deficit (F := F)
+  have h69 := smc_noncommutative_three_capacitor_charge_sharing_braid_inequality (F := F)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨?_, h50.2.1, h50.2.2.2.1, h50.2.2.2.2.2.2.2.2.1⟩
     intro ψ hfix
@@ -18114,7 +18114,7 @@ private theorem p177h1_two_mul_eight {F : Type u} [OrderedField F] :
 
 theorem p177h1_four_mul_four {F : Type u} [OrderedField F] :
     (4 : F) * (4 : F) = (16 : F) := by
-  rw [_root_.AxiomaticCircuits.shared_m111_four_mul (4 : F), p177h1_two_mul_four]
+  rw [_root_.AxiomaticCircuits.shared_rhomb_four_mul (4 : F), p177h1_two_mul_four]
   rfl
 
 private theorem p177h1_sq_four {F : Type u} [OrderedField F] : sq (4 : F) = (16 : F) :=
@@ -18155,7 +18155,7 @@ private theorem p177h1_sq_twentyfive {F : Type u} [OrderedField F] : sq (25 : F)
 /-- Mean oscillator energy of a symplectic / quantized LC resonator (`L, C > 0`) with
     charge variance `sQQ` and flux-linkage variance `sPP`:
     `E = sPP / (2 L) + sQQ / (2 C)`. -/
-def m177_lcMeanEnergy {F : Type u} [OrderedField F] (L C sQQ sPP : F) : F :=
+def smc_lcMeanEnergy {F : Type u} [OrderedField F] (L C sQQ sPP : F) : F :=
   sPP / ((2 : F) * L) + sQQ / ((2 : F) * C)
 
 private theorem p177h1_finSum_cycle_telescope {F : Type u} [OrderedField F] :
@@ -18217,37 +18217,37 @@ private theorem p177h1_finSum_cycle_telescope {F : Type u} [OrderedField F] :
     rw [h_congr, p177h1_finSum_cycle_telescope N ePre, h0_eq, hN_eq, hN1_eq]
     exact sub_add_sub_cancel _ _ _
 
-/-- **Theorem 177.71 (`m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work`)**:
+/-- **Theorem 177.71 (`smc_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work`)**:
     **Symplectic Uncertainty Zero-Point Ground-State Floor, Characteristic-Impedance Uniqueness
     & Closed-Cycle Vacuum Zero-Work Theorem over `[OrderedField F]`**:
     1. **(a) Exact Algebraic Zero-Point Gap Identity (`0 sqrt` needed)**:
        For `L > 0, C > 0`,
-       `(4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) - sq hbar = sq (C * sPP - L * sQQ) / (L * C) + (4 : F) * ((sQQ * sPP - sq sQP) - sq (hbar / (2 : F))) + (4 : F) * sq sQP`;
+       `(4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) - sq hbar = sq (C * sPP - L * sQQ) / (L * C) + (4 : F) * ((sQQ * sPP - sq sQP) - sq (hbar / (2 : F))) + (4 : F) * sq sQP`;
     2. **(b) Strict Zero-Point Floor & Characteristic-Impedance Ground-State Uniqueness**:
        Under `L > 0, C > 0, hbar > 0, sQQ > 0, sPP > 0` and Robertson–Schrödinger symplectic
-       uncertainty `sq (hbar / (2 : F)) ≤ sQQ * sPP - sq sQP`, we have `(0 : F) < m177_lcMeanEnergy L C sQQ sPP`,
-       `(0 : F) < sq hbar`, `sq hbar ≤ (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP)`,
-       equality `(4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) = sq hbar` holds **iff**
+       uncertainty `sq (hbar / (2 : F)) ≤ sQQ * sPP - sq sQP`, we have `(0 : F) < smc_lcMeanEnergy L C sQQ sPP`,
+       `(0 : F) < sq hbar`, `sq hbar ≤ (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP)`,
+       equality `(4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) = sq hbar` holds **iff**
        `sQP = 0 ∧ sQQ * sPP = sq (hbar / (2 : F)) ∧ C * sPP = L * sQQ`, and `C * sPP = L * sQQ ↔ sPP / sQQ = L / C`;
     3. **(c) Closed-Cycle Vacuum Ground-State Zero-Work Theorem**:
        For any finite parameter schedule `eGround : Fin (N + 1) → F`, the cumulative step-by-step
        work extracted telescopes to `eGround ⟨0, ...⟩ - eGround ⟨N, ...⟩`, and vanishes identically
        (`= 0`) whenever the cycle closes (`eGround ⟨N, ...⟩ = eGround ⟨0, ...⟩`). -/
-theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
+theorem smc_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
     {F : Type u} [OrderedField F] :
     (∀ (L C hbar sQQ sPP sQP : F),
       (0 : F) < L → (0 : F) < C →
-      (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) - sq hbar =
+      (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) - sq hbar =
         sq (C * sPP - L * sQQ) / (L * C) +
         (4 : F) * ((sQQ * sPP - sq sQP) - sq (hbar / (2 : F))) +
         (4 : F) * sq sQP) ∧
     (∀ (L C hbar sQQ sPP sQP : F),
       (0 : F) < L → (0 : F) < C → (0 : F) < hbar → (0 : F) < sQQ → (0 : F) < sPP →
       sq (hbar / (2 : F)) ≤ sQQ * sPP - sq sQP →
-      (0 : F) < m177_lcMeanEnergy L C sQQ sPP ∧
+      (0 : F) < smc_lcMeanEnergy L C sQQ sPP ∧
       (0 : F) < sq hbar ∧
-      sq hbar ≤ (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) ∧
-      ((4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) = sq hbar ↔
+      sq hbar ≤ (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) ∧
+      ((4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) = sq hbar ↔
         (sQP = 0 ∧ sQQ * sPP = sq (hbar / (2 : F)) ∧ C * sPP = L * sQQ)) ∧
       (C * sPP = L * sQQ ↔ sPP / sQQ = L / C)) ∧
     (∀ (N : Nat) (eGround : Fin (N + 1) → F),
@@ -18264,7 +18264,7 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
   have h_gap :
       ∀ (L C hbar sQQ sPP sQP : F),
         (0 : F) < L → (0 : F) < C →
-        (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) - sq hbar =
+        (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) - sq hbar =
           sq (C * sPP - L * sQQ) / (L * C) +
           (4 : F) * ((sQQ * sPP - sq sQP) - sq (hbar / (2 : F))) +
           (4 : F) * sq sQP := by
@@ -18278,8 +18278,8 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
     have h2C_ne : (2 : F) * C ≠ 0 := NonOrderedField.mul_ne_zero h2_ne hC_ne
     have h2LC_ne : (2 : F) * (L * C) ≠ 0 := NonOrderedField.mul_ne_zero h2_ne hLC_ne
     have h_mean :
-        m177_lcMeanEnergy L C sQQ sPP = (C * sPP + L * sQQ) / ((2 : F) * (L * C)) := by
-      unfold m177_lcMeanEnergy
+        smc_lcMeanEnergy L C sQQ sPP = (C * sPP + L * sQQ) / ((2 : F) * (L * C)) := by
+      unfold smc_lcMeanEnergy
       apply (NonOrderedField.eq_div_iff_mul_eq h2LC_ne).mpr
       rw [mul_add ((2 : F) * (L * C))]
       have ht1 : ((2 : F) * (L * C)) * (sPP / ((2 : F) * L)) = C * sPP := by
@@ -18296,14 +18296,14 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
           _ = L * sQQ := by rw [NonOrderedField.mul_div_cancel_left sQQ h2C_ne]
       rw [ht1, ht2]
     have h_4LC_sq :
-        (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) =
+        (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) =
         sq (C * sPP + L * sQQ) / (L * C) := by
-      rw [h_mean, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F _ _ h2LC_ne, _root_.AxiomaticCircuits.shared_119_p01_sq_mul (2 : F) (L * C), _root_.AxiomaticCircuits.m64_sq_two]
+      rw [h_mean, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F _ _ h2LC_ne, _root_.AxiomaticCircuits.shared_119_p01_sq_mul (2 : F) (L * C), _root_.AxiomaticCircuits.tEff_sq_two]
       unfold sq at *
       have h4LC_assoc : (4 : F) * L * C = (4 : F) * (L * C) := mul_assoc (4 : F) L C
       rw [h4LC_assoc, _root_.AxiomaticCircuits.ord_mul_div_assoc ((4 : F) * (L * C)),
           ← mul_assoc (4 : F) (L * C) (L * C),
-          (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) _ (L * C) ((4 : F) * (L * C)) hLC_ne
+          (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_nofOsc_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) _ (L * C) ((4 : F) * (L * C)) hLC_ne
             (NonOrderedField.mul_ne_zero h4_ne hLC_ne)]
     have h_pol :
         sq (C * sPP + L * sQQ) / (L * C) =
@@ -18320,7 +18320,7 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
           NonOrderedField.mul_div_cancel_right ((4 : F) * (sQQ * sPP)) hLC_ne]
     have h_hbar_quarter :
         (4 : F) * sq (hbar / (2 : F)) = sq hbar := by
-      rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F hbar (2 : F) h2_ne, _root_.AxiomaticCircuits.m64_sq_two]
+      rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F hbar (2 : F) h2_ne, _root_.AxiomaticCircuits.tEff_sq_two]
       exact NonOrderedField.mul_div_cancel_left (sq hbar) h4_ne
     have h_tail :
         (4 : F) * ((sQQ * sPP - sq sQP) - sq (hbar / (2 : F))) + (4 : F) * sq sQP =
@@ -18328,13 +18328,13 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
       rw [mul_sub (4 : F) (sQQ * sPP - sq sQP) (sq (hbar / (2 : F))),
           mul_sub (4 : F) (sQQ * sPP) (sq sQP),
           h_hbar_quarter,
-          _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub ((4 : F) * (sQQ * sPP) - (4 : F) * sq sQP)
+          _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub ((4 : F) * (sQQ * sPP) - (4 : F) * sq sQP)
             (sq hbar) ((4 : F) * sq sQP),
           _root_.AxiomaticCircuits.ord_sub_add_cancel ((4 : F) * (sQQ * sPP)) ((4 : F) * sq sQP)]
     rw [h_4LC_sq, h_pol]
     calc (sq (C * sPP - L * sQQ) / (L * C) + (4 : F) * (sQQ * sPP)) - sq hbar
       _ = sq (C * sPP - L * sQQ) / (L * C) + ((4 : F) * (sQQ * sPP) - sq hbar) :=
-        (_root_.AxiomaticCircuits.m44_add_sub_assoc _ _ _).symm
+        (_root_.AxiomaticCircuits.clarke_add_sub_assoc _ _ _).symm
       _ = sq (C * sPP - L * sQQ) / (L * C) +
           ((4 : F) * ((sQQ * sPP - sq sQP) - sq (hbar / (2 : F))) + (4 : F) * sq sQP) := by
         rw [← h_tail]
@@ -18343,7 +18343,7 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
           (4 : F) * sq sQP := (add_assoc _ _ _).symm
   refine ⟨h_gap, ?_, ?_⟩
   · intro L C hbar sQQ sPP sQP hL hC hhbar hsQQ hsPP hRS
-    have hE_pos : (0 : F) < m177_lcMeanEnergy L C sQQ sPP :=
+    have hE_pos : (0 : F) < smc_lcMeanEnergy L C sQQ sPP :=
       add_pos
         (_root_.AxiomaticCircuits.div_pos hsPP (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hL))
         (_root_.AxiomaticCircuits.div_pos hsQQ (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hC))
@@ -18355,16 +18355,16 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
       _root_.AxiomaticCircuits.mul_nonneg (le_of_lt _root_.AxiomaticCircuits.four_pos) (_root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mpr hRS)
     have hT3_nn : (0 : F) ≤ (4 : F) * sq sQP :=
       _root_.AxiomaticCircuits.mul_nonneg (le_of_lt _root_.AxiomaticCircuits.four_pos) (sq_nonneg sQP)
-    have h_floor : sq hbar ≤ (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) := by
+    have h_floor : sq hbar ≤ (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) := by
       apply _root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mp
       rw [h_gap L C hbar sQQ sPP sQP hL hC]
       exact add_nonneg (add_nonneg hT1_nn hT2_nn) hT3_nn
     have h_eq_iff :
-        (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) = sq hbar ↔
+        (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) = sq hbar ↔
         (sQP = 0 ∧ sQQ * sPP = sq (hbar / (2 : F)) ∧ C * sPP = L * sQQ) := by
       constructor
       · intro heq
-        have hdiff0 : (4 : F) * L * C * sq (m177_lcMeanEnergy L C sQQ sPP) - sq hbar = 0 :=
+        have hdiff0 : (4 : F) * L * C * sq (smc_lcMeanEnergy L C sQQ sPP) - sq hbar = 0 :=
           NonOrderedField.sub_eq_zero_iff.mpr heq
         rw [h_gap L C hbar sQQ sPP sQP hL hC] at hdiff0
         have h3 := p177h1_add_three_nonneg_eq_zero hT1_nn hT2_nn hT3_nn hdiff0
@@ -18416,23 +18416,23 @@ theorem m177_symplectic_uncertainty_zero_point_floor_and_no_cyclic_vacuum_work
 /-! #### Theorem 177.72: Cayley-Regularized Casimir Piston Bulk Cancellation & Attractive Potential -/
 
 /-- Natural-number power `r^n` in `[OrderedField F]`. -/
-def m177_fieldPow {F : Type u} [OrderedField F] (r : F) : Nat → F
+def smc_fieldPow {F : Type u} [OrderedField F] (r : F) : Nat → F
   | 0 => 1
-  | n + 1 => m177_fieldPow r n * r
+  | n + 1 => smc_fieldPow r n * r
 
 /-- Arithmetic-geometric mode sum `∑_{m=1}^M m r^m` in `[OrderedField F]`. -/
-def m177_arithGeomModeSum {F : Type u} [OrderedField F] (r : F) : Nat → F
+def smc_arithGeomModeSum {F : Type u} [OrderedField F] (r : F) : Nat → F
   | 0 => 0
   | M + 1 =>
-    m177_arithGeomModeSum r M + m177_natCastField (M + 1) * m177_fieldPow r (M + 1)
+    smc_arithGeomModeSum r M + smc_natCastField (M + 1) * smc_fieldPow r (M + 1)
 
 /-- Cayley rational exponential plasma-cutoff `r(h) = (1 - h/2) / (1 + h/2)`. -/
-def m177_cayleyCutoff {F : Type u} [OrderedField F] (h : F) : F :=
+def smc_cayleyCutoff {F : Type u} [OrderedField F] (h : F) : F :=
   ((1 : F) - h / (2 : F)) / ((1 : F) + h / (2 : F))
 
 /-- Renormalized 1D Casimir piston interaction energy after exact UV bulk cancellation:
     `E_int(d) = -(c0 / 4) * (1 / d + 1 / (Ltot - d))`. -/
-def m177_casimirPistonIntEnergy {F : Type u} [OrderedField F] (c0 Ltot d : F) : F :=
+def smc_casimirPistonIntEnergy {F : Type u} [OrderedField F] (c0 Ltot d : F) : F :=
   -(c0 / (4 : F)) * ((1 : F) / d + (1 : F) / (Ltot - d))
 
 private theorem p177h1_arithGeom_step {F : Type u} [OrderedField F] (r B P : F) :
@@ -18480,35 +18480,35 @@ private theorem p177h1_arithGeom_step {F : Type u} [OrderedField F] (r B P : F) 
       rw [sub_add_sub_cancel r (A * P) ((A + A) * (P * r))]
     _ = (r - (A + 1) * (P * r)) + A * ((P * r) * r) := by
       rw [h_AA, add_mul B (A + 1) (P * r),
-          ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add r (B * (P * r)) ((A + 1) * (P * r)),
-          _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub (r - B * (P * r)) ((A + 1) * (P * r)) (B * (P * r)),
+          ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add r (B * (P * r)) ((A + 1) * (P * r)),
+          _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub (r - B * (P * r)) ((A + 1) * (P * r)) (B * (P * r)),
           _root_.AxiomaticCircuits.ord_sub_add_cancel r (B * (P * r))]
 
-/-- **Theorem 177.72 (`m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force`)**:
+/-- **Theorem 177.72 (`smc_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force`)**:
     **Cayley-Regularized Arithmetic-Geometric Mode Sum, Exact UV Bulk-Volume Cancellation &
     Attractive Casimir Piston Potential over `[OrderedField F]`**:
     1. **(a) Exact Finite Geometric-Arithmetic Mode Sum**:
        For all `r : F` and `M : Nat`,
-       `(1 - r) * (1 - r) * m177_arithGeomModeSum r M = r - m177_natCastField (M + 1) * m177_fieldPow r (M + 1) + m177_natCastField M * m177_fieldPow r (M + 2)`;
+       `(1 - r) * (1 - r) * smc_arithGeomModeSum r M = r - smc_natCastField (M + 1) * smc_fieldPow r (M + 1) + smc_natCastField M * smc_fieldPow r (M + 2)`;
     2. **(b) Exact Cayley Plasma-Cutoff Regularization Identity**:
-       For `h > 0`, `1 + h / 2 ≠ 0`, `1 - m177_cayleyCutoff h ≠ 0`, and
-       `m177_cayleyCutoff h / sq (1 - m177_cayleyCutoff h) = (1 : F) / sq h - (1 : F) / (4 : F)`;
+       For `h > 0`, `1 + h / 2 ≠ 0`, `1 - smc_cayleyCutoff h ≠ 0`, and
+       `smc_cayleyCutoff h / sq (1 - smc_cayleyCutoff h) = (1 : F) / sq h - (1 : F) / (4 : F)`;
     3. **(c) Exact UV Bulk Cancellation, Negative Casimir Piston Potential, Midpoint Global Maximum & Zero Round-Trip Work**:
        For `c0 > 0, Ltot > 0, d > 0, Ltot - d > 0` with `hL = c0 / d` and `hR = c0 / (Ltot - d)`,
        the UV bulk terms sum to `d / c0 + (Ltot - d) / c0 = Ltot / c0` independently of `d`,
-       total regularized zero-point energy equals `Ltot / c0 - (c0 / 4) * (1 / d + 1 / (Ltot - d)) = Ltot / c0 + m177_casimirPistonIntEnergy c0 Ltot d`,
-       `m177_casimirPistonIntEnergy c0 Ltot d < 0`, `m177_casimirPistonIntEnergy c0 Ltot d ≤ -c0 / Ltot` with equality
+       total regularized zero-point energy equals `Ltot / c0 - (c0 / 4) * (1 / d + 1 / (Ltot - d)) = Ltot / c0 + smc_casimirPistonIntEnergy c0 Ltot d`,
+       `smc_casimirPistonIntEnergy c0 Ltot d < 0`, `smc_casimirPistonIntEnergy c0 Ltot d ≤ -c0 / Ltot` with equality
        **iff** `d = Ltot / 2` (strictly `< -c0 / Ltot` whenever `d ≠ Ltot / 2`), and any round-trip piston cycle extracts `0` net work. -/
-theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
+theorem smc_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
     {F : Type u} [OrderedField F] :
     (∀ (r : F) (M : Nat),
-      ((1 : F) - r) * ((1 : F) - r) * m177_arithGeomModeSum r M =
-        r - m177_natCastField (M + 1) * m177_fieldPow r (M + 1) +
-        m177_natCastField M * m177_fieldPow r (M + 2)) ∧
+      ((1 : F) - r) * ((1 : F) - r) * smc_arithGeomModeSum r M =
+        r - smc_natCastField (M + 1) * smc_fieldPow r (M + 1) +
+        smc_natCastField M * smc_fieldPow r (M + 2)) ∧
     (∀ (h : F), (0 : F) < h →
       (1 : F) + h / (2 : F) ≠ 0 ∧
-      (1 : F) - m177_cayleyCutoff h ≠ 0 ∧
-      m177_cayleyCutoff h / sq ((1 : F) - m177_cayleyCutoff h) =
+      (1 : F) - smc_cayleyCutoff h ≠ 0 ∧
+      smc_cayleyCutoff h / sq ((1 : F) - smc_cayleyCutoff h) =
         (1 : F) / sq h - (1 : F) / (4 : F)) ∧
     (∀ (c0 Ltot d : F),
       (0 : F) < c0 → (0 : F) < Ltot → (0 : F) < d → (0 : F) < Ltot - d →
@@ -18520,16 +18520,16 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
         Ltot / c0 - (c0 / (4 : F)) * ((1 : F) / d + (1 : F) / (Ltot - d)) ∧
       hL * ((1 : F) / sq hL - (1 : F) / (4 : F)) +
         hR * ((1 : F) / sq hR - (1 : F) / (4 : F)) =
-        Ltot / c0 + m177_casimirPistonIntEnergy c0 Ltot d ∧
-      m177_casimirPistonIntEnergy c0 Ltot d < 0 ∧
-      (-c0 / Ltot) - m177_casimirPistonIntEnergy c0 Ltot d =
+        Ltot / c0 + smc_casimirPistonIntEnergy c0 Ltot d ∧
+      smc_casimirPistonIntEnergy c0 Ltot d < 0 ∧
+      (-c0 / Ltot) - smc_casimirPistonIntEnergy c0 Ltot d =
         (c0 * sq ((2 : F) * d - Ltot)) / ((4 : F) * Ltot * d * (Ltot - d)) ∧
-      m177_casimirPistonIntEnergy c0 Ltot d ≤ -c0 / Ltot ∧
-      (m177_casimirPistonIntEnergy c0 Ltot d = -c0 / Ltot ↔ d = Ltot / (2 : F)) ∧
-      (d ≠ Ltot / (2 : F) → m177_casimirPistonIntEnergy c0 Ltot d < -c0 / Ltot) ∧
+      smc_casimirPistonIntEnergy c0 Ltot d ≤ -c0 / Ltot ∧
+      (smc_casimirPistonIntEnergy c0 Ltot d = -c0 / Ltot ↔ d = Ltot / (2 : F)) ∧
+      (d ≠ Ltot / (2 : F) → smc_casimirPistonIntEnergy c0 Ltot d < -c0 / Ltot) ∧
       (∀ (d1 d2 : F),
-        (m177_casimirPistonIntEnergy c0 Ltot d2 - m177_casimirPistonIntEnergy c0 Ltot d1) +
-        (m177_casimirPistonIntEnergy c0 Ltot d1 - m177_casimirPistonIntEnergy c0 Ltot d2) = 0)) := by
+        (smc_casimirPistonIntEnergy c0 Ltot d2 - smc_casimirPistonIntEnergy c0 Ltot d1) +
+        (smc_casimirPistonIntEnergy c0 Ltot d1 - smc_casimirPistonIntEnergy c0 Ltot d2) = 0)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro r M
     induction M with
@@ -18539,12 +18539,12 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
       rw [mul_zero, zero_add, one_mul, one_mul, zero_mul, add_zero, sub_self]
     | succ M ih =>
       show (((1 : F) - r) * ((1 : F) - r)) *
-             (m177_arithGeomModeSum r M +
-              (m177_natCastField M + 1) * m177_fieldPow r (M + 1)) =
-           (r - ((m177_natCastField M + 1) + 1) * (m177_fieldPow r (M + 1) * r)) +
-           (m177_natCastField M + 1) * ((m177_fieldPow r (M + 1) * r) * r)
+             (smc_arithGeomModeSum r M +
+              (smc_natCastField M + 1) * smc_fieldPow r (M + 1)) =
+           (r - ((smc_natCastField M + 1) + 1) * (smc_fieldPow r (M + 1) * r)) +
+           (smc_natCastField M + 1) * ((smc_fieldPow r (M + 1) * r) * r)
       rw [mul_add (((1 : F) - r) * ((1 : F) - r)), ih]
-      exact p177h1_arithGeom_step r (m177_natCastField M) (m177_fieldPow r (M + 1))
+      exact p177h1_arithGeom_step r (smc_natCastField M) (smc_fieldPow r (M + 1))
   · intro h hh
     have h2_pos : (0 : F) < (2 : F) := _root_.AxiomaticCircuits.two_pos
     have h2_ne : (2 : F) ≠ 0 := ne_of_gt h2_pos
@@ -18554,10 +18554,10 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
       add_pos OrderedField.zero_lt_one (_root_.AxiomaticCircuits.div_pos hh h2_pos)
     have hD_ne : (1 : F) + h / (2 : F) ≠ 0 := ne_of_gt hD_pos
     have hD_sq_ne : sq ((1 : F) + h / (2 : F)) ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hD_ne)
-    have h_1mr : (1 : F) - m177_cayleyCutoff h = h / ((1 : F) + h / (2 : F)) := by
-      unfold m177_cayleyCutoff
+    have h_1mr : (1 : F) - smc_cayleyCutoff h = h / ((1 : F) + h / (2 : F)) := by
+      unfold smc_cayleyCutoff
       have h_num : ((1 : F) + h / (2 : F)) - ((1 : F) - h / (2 : F)) = h := by
-        rw [_root_.AxiomaticCircuits.m44_sub_sub_neg ((1 : F) + h / (2 : F)) (1 : F) (h / (2 : F)),
+        rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg ((1 : F) + h / (2 : F)) (1 : F) (h / (2 : F)),
             add_comm (1 : F) (h / (2 : F)), _root_.AxiomaticCircuits.ord_add_sub_cancel_right,
             ← _root_.AxiomaticCircuits.shared_485_p06_two_mul (h / (2 : F)),
             NonOrderedField.mul_div_cancel_left h h2_ne]
@@ -18568,23 +18568,23 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
         _ = (((1 : F) + h / (2 : F)) - ((1 : F) - h / (2 : F))) /
             ((1 : F) + h / (2 : F)) := _root_.AxiomaticCircuits.ord_div_sub_div_same _ _ _
         _ = h / ((1 : F) + h / (2 : F)) := by rw [h_num]
-    have h_1mr_ne : (1 : F) - m177_cayleyCutoff h ≠ 0 := by
+    have h_1mr_ne : (1 : F) - smc_cayleyCutoff h ≠ 0 := by
       rw [h_1mr]
       exact _root_.AxiomaticCircuits.shared_255_div_ne_zero h_ne hD_ne
     have h_cayley_id :
-        m177_cayleyCutoff h / sq ((1 : F) - m177_cayleyCutoff h) =
+        smc_cayleyCutoff h / sq ((1 : F) - smc_cayleyCutoff h) =
         (1 : F) / sq h - (1 : F) / (4 : F) := by
       rw [h_1mr, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F h ((1 : F) + h / (2 : F)) hD_ne]
       have h_lift :
-          m177_cayleyCutoff h =
+          smc_cayleyCutoff h =
           (((1 : F) - h / (2 : F)) * ((1 : F) + h / (2 : F))) /
           sq ((1 : F) + h / (2 : F)) := by
-        unfold m177_cayleyCutoff sq
+        unfold smc_cayleyCutoff sq
         exact (_root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _ _ _ hD_ne hD_ne).symm
       rw [h_lift,
           (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_4_div_div_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) _ (sq h) (sq ((1 : F) + h / (2 : F))) h_sq_ne hD_sq_ne,
           _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq (1 : F) (h / (2 : F)),
-          _root_.AxiomaticCircuits.shared_934_p01_sq_one, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F h (2 : F) h2_ne, _root_.AxiomaticCircuits.m64_sq_two,
+          _root_.AxiomaticCircuits.shared_934_p01_sq_one, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F h (2 : F) h2_ne, _root_.AxiomaticCircuits.tEff_sq_two,
           ← _root_.AxiomaticCircuits.ord_div_sub_div_same (1 : F) (sq h / (4 : F)) (sq h)]
       have h_quarter : (sq h / (4 : F)) / sq h = (1 : F) / (4 : F) := by
         have h4_ne : (4 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.four_pos
@@ -18597,7 +18597,7 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
             (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_4_div_div_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (sq h) (sq h * (4 : F)) (4 : F)
               (NonOrderedField.mul_ne_zero h_sq_ne h4_ne) h4_ne
           _ = (sq h * (1 : F)) / (sq h * (4 : F)) := by rw [mul_one (sq h)]
-          _ = (1 : F) / (4 : F) := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) 1 (4 : F) (sq h) h4_ne h_sq_ne
+          _ = (1 : F) / (4 : F) := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_nofOsc_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) 1 (4 : F) (sq h) h4_ne h_sq_ne
       rw [h_quarter]
     exact ⟨hD_ne, h_1mr_ne, h_cayley_id⟩
   · intro c0 Ltot d hc0 hLtot hd hLd hL hR
@@ -18620,7 +18620,7 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
           _ = ((c0 / x) * (1 : F)) / ((c0 / x) * (c0 / x)) :=
             _root_.AxiomaticCircuits.ord_mul_div_assoc (c0 / x) (1 : F) _
           _ = (1 : F) / (c0 / x) :=
-            (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (1 : F) (c0 / x) (c0 / x) hcx_ne hcx_ne
+            (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_nofOsc_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (1 : F) (c0 / x) (c0 / x) hcx_ne hcx_ne
           _ = x / c0 := by
             apply (_root_.AxiomaticCircuits.shared_873_div_eq_iff_mul_eq hcx_ne).mpr
             rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div c0 x x c0 hx_ne hc0_ne, mul_comm x c0,
@@ -18640,12 +18640,12 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
     have h_tot2 :
         hL * ((1 : F) / sq hL - (1 : F) / (4 : F)) +
           hR * ((1 : F) / sq hR - (1 : F) / (4 : F)) =
-        Ltot / c0 + m177_casimirPistonIntEnergy c0 Ltot d := by
+        Ltot / c0 + smc_casimirPistonIntEnergy c0 Ltot d := by
       rw [h_tot1]
-      unfold m177_casimirPistonIntEnergy
+      unfold smc_casimirPistonIntEnergy
       rw [neg_mul, ← sub_eq_add_neg]
-    have h_int_neg : m177_casimirPistonIntEnergy c0 Ltot d < 0 := by
-      unfold m177_casimirPistonIntEnergy
+    have h_int_neg : smc_casimirPistonIntEnergy c0 Ltot d < 0 := by
+      unfold smc_casimirPistonIntEnergy
       rw [neg_mul]
       exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos
         (OrderedField.mul_pos
@@ -18653,9 +18653,9 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
           (add_pos (_root_.AxiomaticCircuits.div_pos OrderedField.zero_lt_one hd)
                    (_root_.AxiomaticCircuits.div_pos OrderedField.zero_lt_one hLd)))
     have h_mid_gap :
-        (-c0 / Ltot) - m177_casimirPistonIntEnergy c0 Ltot d =
+        (-c0 / Ltot) - smc_casimirPistonIntEnergy c0 Ltot d =
         (c0 * sq ((2 : F) * d - Ltot)) / ((4 : F) * Ltot * d * (Ltot - d)) := by
-      unfold m177_casimirPistonIntEnergy
+      unfold smc_casimirPistonIntEnergy
       rw [_root_.AxiomaticCircuits.ord_neg_div c0 Ltot, neg_mul, sub_eq_add_neg (-(c0 / Ltot)), neg_neg,
           add_comm (-(c0 / Ltot)), ← sub_eq_add_neg]
       have h_sum_inv :
@@ -18704,35 +18704,35 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
       have h_quad :
           sq Ltot - (4 : F) * (d * (Ltot - d)) = sq ((2 : F) * d - Ltot) := by
         rw [mul_sub d Ltot d, mul_sub (4 : F) (d * Ltot) (d * d),
-            _root_.AxiomaticCircuits.m44_sub_sub_neg (sq Ltot) ((4 : F) * (d * Ltot)) ((4 : F) * (d * d)),
+            _root_.AxiomaticCircuits.clarke_sub_sub_neg (sq Ltot) ((4 : F) * (d * Ltot)) ((4 : F) * (d * d)),
             _root_.AxiomaticCircuits.shared_917_sq_sub_expand ((2 : F) * d) Ltot,
-            _root_.AxiomaticCircuits.shared_119_p01_sq_mul (2 : F) d, _root_.AxiomaticCircuits.m64_sq_two]
+            _root_.AxiomaticCircuits.shared_119_p01_sq_mul (2 : F) d, _root_.AxiomaticCircuits.tEff_sq_two]
         have h_mid : (2 : F) * (((2 : F) * d) * Ltot) = (4 : F) * (d * Ltot) := by
           rw [← mul_assoc (2 : F) ((2 : F) * d) Ltot, ← mul_assoc (2 : F) (2 : F) d,
               _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, mul_assoc (4 : F) d Ltot]
         rw [h_mid]
         change (sq Ltot - (4 : F) * (d * Ltot)) + (4 : F) * sq d =
                ((4 : F) * sq d - (4 : F) * (d * Ltot)) + sq Ltot
-        rw [_root_.AxiomaticCircuits.m44_sub_add_eq_add_sub (sq Ltot) ((4 : F) * (d * Ltot)) ((4 : F) * sq d),
+        rw [_root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub (sq Ltot) ((4 : F) * (d * Ltot)) ((4 : F) * sq d),
             add_comm (sq Ltot) ((4 : F) * sq d),
-            ← _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub ((4 : F) * sq d) ((4 : F) * (d * Ltot)) (sq Ltot)]
+            ← _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub ((4 : F) * sq d) ((4 : F) * (d * Ltot)) (sq Ltot)]
       rw [h_t1, h_t2, ← mul_sub c0, h_quad]
     have h_denom_pos : (0 : F) < ((4 : F) * Ltot * d) * (Ltot - d) :=
       OrderedField.mul_pos
         (OrderedField.mul_pos (OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hLtot) hd)
         hLd
-    have h_le_mid : m177_casimirPistonIntEnergy c0 Ltot d ≤ -c0 / Ltot := by
+    have h_le_mid : smc_casimirPistonIntEnergy c0 Ltot d ≤ -c0 / Ltot := by
       apply _root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mp
       rw [h_mid_gap]
       exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg
         (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hc0) (sq_nonneg _))
         h_denom_pos
     have h_eq_mid_iff :
-        m177_casimirPistonIntEnergy c0 Ltot d = -c0 / Ltot ↔ d = Ltot / (2 : F) := by
+        smc_casimirPistonIntEnergy c0 Ltot d = -c0 / Ltot ↔ d = Ltot / (2 : F) := by
       have h2_ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
       constructor
       · intro heq
-        have h0 : (-c0 / Ltot) - m177_casimirPistonIntEnergy c0 Ltot d = 0 :=
+        have h0 : (-c0 / Ltot) - smc_casimirPistonIntEnergy c0 Ltot d = 0 :=
           NonOrderedField.sub_eq_zero_iff.mpr heq.symm
         rw [h_mid_gap] at h0
         have hnum0 : c0 * sq ((2 : F) * d - Ltot) = 0 :=
@@ -18747,19 +18747,19 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
         have h2d : (2 : F) * d - Ltot = 0 :=
           NonOrderedField.sub_eq_zero_iff.mpr
             ((NonOrderedField.eq_div_iff_mul_eq h2_ne).mp hd_mid)
-        have h0 : (-c0 / Ltot) - m177_casimirPistonIntEnergy c0 Ltot d = 0 := by
+        have h0 : (-c0 / Ltot) - smc_casimirPistonIntEnergy c0 Ltot d = 0 := by
           rw [h_mid_gap, h2d, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, mul_zero, _root_.AxiomaticCircuits.ord_zero_div]
         exact (NonOrderedField.sub_eq_zero_iff.mp h0).symm
     have h_strict_off_mid :
-        d ≠ Ltot / (2 : F) → m177_casimirPistonIntEnergy c0 Ltot d < -c0 / Ltot := by
+        d ≠ Ltot / (2 : F) → smc_casimirPistonIntEnergy c0 Ltot d < -c0 / Ltot := by
       intro hne
       cases (le_iff_lt_or_eq _ _).mp h_le_mid with
       | inl hlt => exact hlt
       | inr heq => exact False.elim (hne (h_eq_mid_iff.mp heq))
     have h_roundtrip :
         ∀ (d1 d2 : F),
-          (m177_casimirPistonIntEnergy c0 Ltot d2 - m177_casimirPistonIntEnergy c0 Ltot d1) +
-          (m177_casimirPistonIntEnergy c0 Ltot d1 - m177_casimirPistonIntEnergy c0 Ltot d2) = 0 := by
+          (smc_casimirPistonIntEnergy c0 Ltot d2 - smc_casimirPistonIntEnergy c0 Ltot d1) +
+          (smc_casimirPistonIntEnergy c0 Ltot d1 - smc_casimirPistonIntEnergy c0 Ltot d2) = 0 := by
       intro d1 d2
       rw [sub_add_sub_cancel, sub_self]
     exact ⟨h_bulk, h_tot1, h_tot2, h_int_neg, h_mid_gap, h_le_mid,
@@ -18769,49 +18769,49 @@ theorem m177_cayley_cutoff_casimir_piston_bulk_cancellation_and_attractive_force
 
 /-- Integer-harmonic (`PEC–PEC` short–short) Cayley-regularized waveguide mode energy
     at half-step cutoff `s = (1 - u) / (1 + u)` (`u = c0 / (4 d) > 0`). -/
-def m177_pecPecModeEnergy {F : Type u} [OrderedField F] (u : F) : F :=
+def smc_pecPecModeEnergy {F : Type u} [OrderedField F] (u : F) : F :=
   let s := ((1 : F) - u) / ((1 : F) + u)
   (4 : F) * u * (((2 : F) * sq s) / sq ((1 : F) - sq s))
 
 /-- Odd half-integer-harmonic (`PEC–PMC` short–open / Tellegen-gyrator-inverted Boyer dual)
     Cayley-regularized waveguide mode energy at half-step cutoff `s = (1 - u) / (1 + u)`. -/
-def m177_pecPmcBoyerModeEnergy {F : Type u} [OrderedField F] (u : F) : F :=
+def smc_pecPmcBoyerModeEnergy {F : Type u} [OrderedField F] (u : F) : F :=
   let s := ((1 : F) - u) / ((1 : F) + u)
   (4 : F) * u * ((s * ((1 : F) + sq s)) / sq ((1 : F) - sq s))
 
 /-- Third-order Padé-logarithm continuum bulk reference integral `sq (1 - sq u / 3) / (2 u)`. -/
-def m177_casimirContinuumBulk {F : Type u} [OrderedField F] (u : F) : F :=
+def smc_casimirContinuumBulk {F : Type u} [OrderedField F] (u : F) : F :=
   sq ((1 : F) - sq u / (3 : F)) / ((2 : F) * u)
 
-/-- **Theorem 177.73 (`m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_dichotomy`)**:
+/-- **Theorem 177.73 (`smc_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_dichotomy`)**:
     **Lifshitz Impedance-Mismatch Attractive (`PEC–PEC`) vs. Boyer Gyrator-Dual Repulsive (`PEC–PMC`)
     Casimir Dichotomy & Exact `-1/2` Leading Coefficient Ratio over `[OrderedField F]`**:
     1. **(a) Exact Closed-Form Laurent Decompositions & Continuum-Free Boyer Repulsive Lift**:
        For all `u > 0`,
-       - `m177_pecPecModeEnergy u = (1 : F) / ((2 : F) * u) - u + (u * sq u) / (2 : F)`,
-       - `m177_pecPmcBoyerModeEnergy u = (1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F)`,
-       - `m177_pecPmcBoyerModeEnergy u - m177_pecPecModeEnergy u = u * ((1 : F) - sq u)` (strictly `> 0` for all `0 < u < 1`);
+       - `smc_pecPecModeEnergy u = (1 : F) / ((2 : F) * u) - u + (u * sq u) / (2 : F)`,
+       - `smc_pecPmcBoyerModeEnergy u = (1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F)`,
+       - `smc_pecPmcBoyerModeEnergy u - smc_pecPecModeEnergy u = u * ((1 : F) - sq u)` (strictly `> 0` for all `0 < u < 1`);
     2. **(b) Opposite-Sign Attractive vs. Repulsive Casimir Interaction Dichotomy & `-1/2` Ratio**:
        For all `u > 0`,
-       - `m177_pecPecModeEnergy u - m177_casimirContinuumBulk u = -((2 : F) / (3 : F)) * u + ((4 : F) / (9 : F)) * (u * sq u)` (`< 0`, attractive, whenever `(2 : F) * sq u < (3 : F)`),
-       - `m177_pecPmcBoyerModeEnergy u - m177_casimirContinuumBulk u = ((1 : F) / (3 : F)) * u - ((5 : F) / (9 : F)) * (u * sq u)` (`> 0`, repulsive anti-stiction levitation, whenever `(5 : F) * sq u < (3 : F)`),
+       - `smc_pecPecModeEnergy u - smc_casimirContinuumBulk u = -((2 : F) / (3 : F)) * u + ((4 : F) / (9 : F)) * (u * sq u)` (`< 0`, attractive, whenever `(2 : F) * sq u < (3 : F)`),
+       - `smc_pecPmcBoyerModeEnergy u - smc_casimirContinuumBulk u = ((1 : F) / (3 : F)) * u - ((5 : F) / (9 : F)) * (u * sq u)` (`> 0`, repulsive anti-stiction levitation, whenever `(5 : F) * sq u < (3 : F)`),
        - Exact leading Boyer-to-Casimir coefficient ratio: `((1 : F) / (3 : F)) / (-((2 : F) / (3 : F))) = -((1 : F) / (2 : F))`. -/
-theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_dichotomy
+theorem smc_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_dichotomy
     {F : Type u} [OrderedField F] :
     (∀ (u : F), (0 : F) < u →
-      m177_pecPecModeEnergy u = (1 : F) / ((2 : F) * u) - u + (u * sq u) / (2 : F) ∧
-      m177_pecPmcBoyerModeEnergy u = (1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F) ∧
-      m177_pecPmcBoyerModeEnergy u - m177_pecPecModeEnergy u = u * ((1 : F) - sq u) ∧
-      (u < (1 : F) → (0 : F) < m177_pecPmcBoyerModeEnergy u - m177_pecPecModeEnergy u)) ∧
+      smc_pecPecModeEnergy u = (1 : F) / ((2 : F) * u) - u + (u * sq u) / (2 : F) ∧
+      smc_pecPmcBoyerModeEnergy u = (1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F) ∧
+      smc_pecPmcBoyerModeEnergy u - smc_pecPecModeEnergy u = u * ((1 : F) - sq u) ∧
+      (u < (1 : F) → (0 : F) < smc_pecPmcBoyerModeEnergy u - smc_pecPecModeEnergy u)) ∧
     ((∀ (u : F), (0 : F) < u →
-        m177_pecPecModeEnergy u - m177_casimirContinuumBulk u =
+        smc_pecPecModeEnergy u - smc_casimirContinuumBulk u =
           -((2 : F) / (3 : F)) * u + ((4 : F) / (9 : F)) * (u * sq u) ∧
         ((2 : F) * sq u < (3 : F) →
-          m177_pecPecModeEnergy u - m177_casimirContinuumBulk u < 0) ∧
-        m177_pecPmcBoyerModeEnergy u - m177_casimirContinuumBulk u =
+          smc_pecPecModeEnergy u - smc_casimirContinuumBulk u < 0) ∧
+        smc_pecPmcBoyerModeEnergy u - smc_casimirContinuumBulk u =
           ((1 : F) / (3 : F)) * u - ((5 : F) / (9 : F)) * (u * sq u) ∧
         ((5 : F) * sq u < (3 : F) →
-          (0 : F) < m177_pecPmcBoyerModeEnergy u - m177_casimirContinuumBulk u)) ∧
+          (0 : F) < smc_pecPmcBoyerModeEnergy u - smc_casimirContinuumBulk u)) ∧
      (((1 : F) / (3 : F)) / (-((2 : F) / (3 : F))) = -((1 : F) / (2 : F)))) := by
   have h2_ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
   have h3_ne : (3 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.three_pos
@@ -18820,8 +18820,8 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
   have h16_ne : (16 : F) ≠ 0 := ne_of_gt p177_sixteen_pos
   have h_common :
       ∀ (u : F), (0 : F) < u →
-        m177_pecPecModeEnergy u = sq ((1 : F) - sq u) / ((2 : F) * u) ∧
-        m177_pecPmcBoyerModeEnergy u = ((1 : F) - sq (sq u)) / ((2 : F) * u) := by
+        smc_pecPecModeEnergy u = sq ((1 : F) - sq u) / ((2 : F) * u) ∧
+        smc_pecPmcBoyerModeEnergy u = ((1 : F) - sq (sq u)) / ((2 : F) * u) := by
     intro u hu
     have hu_ne : u ≠ 0 := ne_of_gt hu
     have hu_sq_ne : sq u ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hu_ne)
@@ -18840,7 +18840,7 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
           add_comm (sq ((1 : F) - u)) ((4 : F) * u), _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     have hP2_add_M2 : sq P + sq M = (2 : F) * ((1 : F) + sq u) := by
       show sq ((1 : F) + u) + sq ((1 : F) - u) = (2 : F) * ((1 : F) + sq u)
-      rw [_root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (1 : F) u, _root_.AxiomaticCircuits.shared_934_p01_sq_one]
+      rw [_root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (1 : F) u, _root_.AxiomaticCircuits.shared_934_p01_sq_one]
     have h_1ms2 : (1 : F) - sq (M / P) = ((4 : F) * u) / sq P := by
       rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F M P hP_ne]
       calc (1 : F) - sq M / sq P
@@ -18850,7 +18850,7 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
     have h_denom_sq : sq ((1 : F) - sq (M / P)) = ((16 : F) * sq u) / sq (sq P) := by
       rw [h_1ms2, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F _ _ hP2_ne, _root_.AxiomaticCircuits.shared_119_p01_sq_mul (4 : F) u, p177h1_sq_four]
     have h16u2_ne : (16 : F) * sq u ≠ 0 := NonOrderedField.mul_ne_zero h16_ne hu_sq_ne
-    have h_pec_pec : m177_pecPecModeEnergy u = sq ((1 : F) - sq u) / ((2 : F) * u) := by
+    have h_pec_pec : smc_pecPecModeEnergy u = sq ((1 : F) - sq u) / ((2 : F) * u) := by
       show (4 : F) * u * (((2 : F) * sq (M / P)) / sq ((1 : F) - sq (M / P))) = _
       have h_num : (2 : F) * sq (M / P) = ((2 : F) * sq ((1 : F) - sq u)) / sq (sq P) := by
         rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F M P hP_ne, _root_.AxiomaticCircuits.ord_mul_div_assoc (2 : F) (sq M) (sq P)]
@@ -18878,10 +18878,10 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
           _ = ((8 : F) * (2 : F)) * (u * u) := by rw [mul_comm (2 : F) (8 : F)]
           _ = ((8 : F) * u) * ((2 : F) * u) := NonOrderedField.mul_mul_mul_comm (8 : F) (2 : F) u u
       rw [h_scale_num, h_scale_den]
-      exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (sq ((1 : F) - sq u)) ((2 : F) * u) ((8 : F) * u)
+      exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_nofOsc_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (sq ((1 : F) - sq u)) ((2 : F) * u) ((8 : F) * u)
         (NonOrderedField.mul_ne_zero h2_ne hu_ne)
         (NonOrderedField.mul_ne_zero h8_ne hu_ne)
-    have h_pec_pmc : m177_pecPmcBoyerModeEnergy u = ((1 : F) - sq (sq u)) / ((2 : F) * u) := by
+    have h_pec_pmc : smc_pecPmcBoyerModeEnergy u = ((1 : F) - sq (sq u)) / ((2 : F) * u) := by
       show (4 : F) * u * (((M / P) * ((1 : F) + sq (M / P))) / sq ((1 : F) - sq (M / P))) = _
       have h_num :
           (M / P) * ((1 : F) + sq (M / P)) =
@@ -18926,7 +18926,7 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
           _ = ((8 : F) * (2 : F)) * (u * u) := by rw [mul_comm (2 : F) (8 : F)]
           _ = ((8 : F) * u) * ((2 : F) * u) := NonOrderedField.mul_mul_mul_comm (8 : F) (2 : F) u u
       rw [h_scale_num, h_scale_den]
-      exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_m176_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) ((1 : F) - sq (sq u)) ((2 : F) * u) ((8 : F) * u)
+      exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_738_p08_nofOsc_div_mul_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) ((1 : F) - sq (sq u)) ((2 : F) * u) ((8 : F) * u)
         (NonOrderedField.mul_ne_zero h2_ne hu_ne)
         (NonOrderedField.mul_ne_zero h8_ne hu_ne)
     exact ⟨h_pec_pec, h_pec_pmc⟩
@@ -18946,16 +18946,16 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
       rw [← mul_assoc (2 : F) u u, mul_comm ((2 : F) * u) u]
       exact NonOrderedField.mul_div_cancel_right u h2u_ne
     have h_laurent_pec :
-        m177_pecPecModeEnergy u = (1 : F) / ((2 : F) * u) - u + (u * sq u) / (2 : F) := by
+        smc_pecPecModeEnergy u = (1 : F) / ((2 : F) * u) - u + (u * sq u) / (2 : F) := by
       rw [h_pair.1, _root_.AxiomaticCircuits.shared_917_sq_sub_expand (1 : F) (sq u), _root_.AxiomaticCircuits.shared_934_p01_sq_one, one_mul,
           ← _root_.AxiomaticCircuits.ord_div_add_div_same ((1 : F) - (2 : F) * sq u) (sq (sq u)) ((2 : F) * u),
           ← _root_.AxiomaticCircuits.ord_div_sub_div_same (1 : F) ((2 : F) * sq u) ((2 : F) * u),
           h_2u2_div, h_u4_div]
     have h_laurent_pmc :
-        m177_pecPmcBoyerModeEnergy u = (1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F) := by
+        smc_pecPmcBoyerModeEnergy u = (1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F) := by
       rw [h_pair.2, ← _root_.AxiomaticCircuits.ord_div_sub_div_same (1 : F) (sq (sq u)) ((2 : F) * u), h_u4_div]
     have h_lift :
-        m177_pecPmcBoyerModeEnergy u - m177_pecPecModeEnergy u = u * ((1 : F) - sq u) := by
+        smc_pecPmcBoyerModeEnergy u - smc_pecPecModeEnergy u = u * ((1 : F) - sq u) := by
       rw [h_laurent_pmc, h_laurent_pec]
       have h_u3 : (u * sq u) / (2 : F) + (u * sq u) / (2 : F) = u * sq u := by
         rw [_root_.AxiomaticCircuits.ord_div_add_div_same, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul (u * sq u),
@@ -18965,30 +18965,30 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
              (((1 : F) / ((2 : F) * u) - u) + (u * sq u) / (2 : F))
         _ = (((1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F)) -
               ((1 : F) / ((2 : F) * u) - u)) -
-            (u * sq u) / (2 : F) := (_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add _ _ _).symm
+            (u * sq u) / (2 : F) := (_root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add _ _ _).symm
         _ = (u - (u * sq u) / (2 : F)) - (u * sq u) / (2 : F) := by
           have hc :
               ((1 : F) / ((2 : F) * u) - (u * sq u) / (2 : F)) -
               ((1 : F) / ((2 : F) * u) - u) =
               u - (u * sq u) / (2 : F) := by
-            rw [_root_.AxiomaticCircuits.m44_sub_sub_neg,
-                _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add ((1 : F) / ((2 : F) * u)) ((u * sq u) / (2 : F))
+            rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg,
+                _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add ((1 : F) / ((2 : F) * u)) ((u * sq u) / (2 : F))
                   ((1 : F) / ((2 : F) * u)),
                 add_comm ((u * sq u) / (2 : F)) ((1 : F) / ((2 : F) * u)),
-                ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add ((1 : F) / ((2 : F) * u)) ((1 : F) / ((2 : F) * u))
+                ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add ((1 : F) / ((2 : F) * u)) ((1 : F) / ((2 : F) * u))
                   ((u * sq u) / (2 : F)),
                 sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, add_comm (-((u * sq u) / (2 : F))) u,
                 ← sub_eq_add_neg]
           rw [hc]
         _ = u - u * sq u := by
-          rw [_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add, h_u3]
+          rw [_root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add, h_u3]
         _ = u * ((1 : F) - sq u) := by
           rw [mul_sub u (1 : F) (sq u), mul_one]
     have h_lift_pos :
-        u < (1 : F) → (0 : F) < m177_pecPmcBoyerModeEnergy u - m177_pecPecModeEnergy u := by
+        u < (1 : F) → (0 : F) < smc_pecPmcBoyerModeEnergy u - smc_pecPecModeEnergy u := by
       intro hu_lt1
       rw [h_lift]
-      have h1_sub_u : (0 : F) < (1 : F) - u := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hu_lt1
+      have h1_sub_u : (0 : F) < (1 : F) - u := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hu_lt1
       have h1_add_u : (0 : F) < (1 : F) + u := add_pos OrderedField.zero_lt_one hu
       have h1_sub_sq : (0 : F) < (1 : F) - sq u := by
         rw [← _root_.AxiomaticCircuits.shared_934_p01_sq_one, ← _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq (1 : F) u]
@@ -19007,9 +19007,9 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
           ← _root_.AxiomaticCircuits.shared_518_div_mul_eq_mul_div (2 : F) (3 : F) (sq u),
           _root_.AxiomaticCircuits.shared_675_p04_sq_div_F (sq u) (3 : F) h3_ne, p177h1_sq_three]
     have h_pec_int :
-        m177_pecPecModeEnergy u - m177_casimirContinuumBulk u =
+        smc_pecPecModeEnergy u - smc_casimirContinuumBulk u =
         -((2 : F) / (3 : F)) * u + ((4 : F) / (9 : F)) * (u * sq u) := by
-      unfold m177_casimirContinuumBulk
+      unfold smc_casimirContinuumBulk
       rw [h_pair.1, _root_.AxiomaticCircuits.ord_div_sub_div_same]
       apply (_root_.AxiomaticCircuits.shared_873_div_eq_iff_mul_eq h2u_ne).mpr
       rw [mul_add ((2 : F) * u),
@@ -19073,10 +19073,10 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
           have ha :
               ((1 : F) - (2 : F) * sq u) - ((1 : F) - ((2 : F) / (3 : F)) * sq u) =
               -(((2 : F) - (2 : F) / (3 : F)) * sq u) := by
-            rw [_root_.AxiomaticCircuits.m44_sub_sub_neg,
-                _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (1 : F) ((2 : F) * sq u) (1 : F),
+            rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg,
+                _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (1 : F) ((2 : F) * sq u) (1 : F),
                 add_comm ((2 : F) * sq u) (1 : F),
-                ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (1 : F) (1 : F) ((2 : F) * sq u),
+                ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (1 : F) (1 : F) ((2 : F) * sq u),
                 sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_sub,
                 add_comm (-((2 : F) * sq u)) (((2 : F) / (3 : F)) * sq u),
                 ← sub_eq_add_neg, ← _root_.AxiomaticCircuits.shared_902_p177h1_neg_sub ((2 : F) * sq u),
@@ -19090,7 +19090,7 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
           rw [h_2_sub_23, h_1_sub_19]
     have h_pec_neg :
         (2 : F) * sq u < (3 : F) →
-        m177_pecPecModeEnergy u - m177_casimirContinuumBulk u < 0 := by
+        smc_pecPecModeEnergy u - smc_casimirContinuumBulk u < 0 := by
       intro h_lt
       rw [h_pec_int]
       have h_fact :
@@ -19115,11 +19115,11 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
       exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos
         (OrderedField.mul_pos
           (_root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hu) p177h1_nine_pos)
-          (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_lt))
+          (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_lt))
     have h_pmc_int :
-        m177_pecPmcBoyerModeEnergy u - m177_casimirContinuumBulk u =
+        smc_pecPmcBoyerModeEnergy u - smc_casimirContinuumBulk u =
         ((1 : F) / (3 : F)) * u - ((5 : F) / (9 : F)) * (u * sq u) := by
-      unfold m177_casimirContinuumBulk
+      unfold smc_casimirContinuumBulk
       rw [h_pair.2, _root_.AxiomaticCircuits.ord_div_sub_div_same]
       apply (_root_.AxiomaticCircuits.shared_873_div_eq_iff_mul_eq h2u_ne).mpr
       rw [mul_sub ((2 : F) * u), h_bulk_expand]
@@ -19156,22 +19156,22 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
       calc ((1 : F) - sq (sq u)) -
              (((1 : F) - ((2 : F) / (3 : F)) * sq u) + ((1 : F) / (9 : F)) * sq (sq u))
         _ = (((1 : F) - sq (sq u)) - ((1 : F) - ((2 : F) / (3 : F)) * sq u)) -
-            ((1 : F) / (9 : F)) * sq (sq u) := (_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add _ _ _).symm
+            ((1 : F) / (9 : F)) * sq (sq u) := (_root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add _ _ _).symm
         _ = (((2 : F) / (3 : F)) * sq u - sq (sq u)) - ((1 : F) / (9 : F)) * sq (sq u) := by
           have hc :
               ((1 : F) - sq (sq u)) - ((1 : F) - ((2 : F) / (3 : F)) * sq u) =
               ((2 : F) / (3 : F)) * sq u - sq (sq u) := by
-            rw [_root_.AxiomaticCircuits.m44_sub_sub_neg,
-                _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (1 : F) (sq (sq u)) (1 : F),
+            rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg,
+                _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (1 : F) (sq (sq u)) (1 : F),
                 add_comm (sq (sq u)) (1 : F),
-                ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (1 : F) (1 : F) (sq (sq u)),
+                ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (1 : F) (1 : F) (sq (sq u)),
                 sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, add_comm (-(sq (sq u))), ← sub_eq_add_neg]
           rw [hc]
         _ = ((2 : F) / (3 : F)) * sq u - (sq (sq u) + ((1 : F) / (9 : F)) * sq (sq u)) :=
-          _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add _ _ _
+          _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add _ _ _
     have h_pmc_pos :
         (5 : F) * sq u < (3 : F) →
-        (0 : F) < m177_pecPmcBoyerModeEnergy u - m177_casimirContinuumBulk u := by
+        (0 : F) < smc_pecPmcBoyerModeEnergy u - smc_casimirContinuumBulk u := by
       intro h_lt
       rw [h_pmc_int]
       have h_fact :
@@ -19191,7 +19191,7 @@ theorem m177_lifshitz_impedance_mismatch_attractive_vs_boyer_repulsive_casimir_d
       rw [h_fact]
       exact OrderedField.mul_pos
         (_root_.AxiomaticCircuits.div_pos hu p177h1_nine_pos)
-        (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_lt)
+        (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_lt)
     exact ⟨h_pec_int, h_pec_neg, h_pmc_int, h_pmc_pos⟩
   · have h_neg2_ne : -(2 : F) ≠ 0 := by
       intro h0
@@ -19215,7 +19215,7 @@ private theorem p177h1_electrostatic_cubic_poly {F : Type u} [OrderedField F] (d
   have h_sq :
       sq (X - (2 : F) * d0) = (sq X - (4 : F) * (d0 * X)) + (4 : F) * sq d0 := by
     rw [_root_.AxiomaticCircuits.shared_917_sq_sub_expand X ((2 : F) * d0),
-        _root_.AxiomaticCircuits.shared_119_p01_sq_mul (2 : F) d0, _root_.AxiomaticCircuits.m64_sq_two]
+        _root_.AxiomaticCircuits.shared_119_p01_sq_mul (2 : F) d0, _root_.AxiomaticCircuits.tEff_sq_two]
     have h_mid : (2 : F) * (X * ((2 : F) * d0)) = (4 : F) * (d0 * X) := by
       calc (2 : F) * (X * ((2 : F) * d0))
         _ = ((2 : F) * X) * ((2 : F) * d0) := (mul_assoc (2 : F) X ((2 : F) * d0)).symm
@@ -19246,7 +19246,7 @@ private theorem p177h1_electrostatic_cubic_poly {F : Type u} [OrderedField F] (d
       ((sq X * X - (4 : F) * (d0 * sq X)) + ((4 : F) * sq d0) * X) =
       (4 : F) * (d0 * sq d0) + (sq X * X - (3 : F) * (d0 * sq X)) := by
     rw [mul_assoc (4 : F) (sq d0) X,
-        _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub (d0 * sq X) ((4 : F) * (sq d0 * X)) ((4 : F) * (d0 * sq d0)),
+        _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub (d0 * sq X) ((4 : F) * (sq d0 * X)) ((4 : F) * (d0 * sq d0)),
         sub_eq_add_neg (d0 * sq X + (4 : F) * (d0 * sq d0)),
         add_add_add_comm (d0 * sq X + (4 : F) * (d0 * sq d0))
           (-((4 : F) * (sq d0 * X)))
@@ -19256,7 +19256,7 @@ private theorem p177h1_electrostatic_cubic_poly {F : Type u} [OrderedField F] (d
         add_comm (d0 * sq X) ((4 : F) * (d0 * sq d0)),
         add_assoc ((4 : F) * (d0 * sq d0)) (d0 * sq X),
         add_comm (d0 * sq X) (sq X * X - (4 : F) * (d0 * sq X)),
-        _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub (sq X * X) ((4 : F) * (d0 * sq X)) (d0 * sq X)]
+        _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub (sq X * X) ((4 : F) * (d0 * sq X)) (d0 * sq X)]
     have h4_eq_3p1 : (4 : F) = (3 : F) + 1 := by
       show ((2 : F) + (1 + 1)) = ((2 : F) + 1) + 1
       exact (add_assoc (2 : F) 1 1).symm
@@ -19265,15 +19265,15 @@ private theorem p177h1_electrostatic_cubic_poly {F : Type u} [OrderedField F] (d
         sq X * X - (3 : F) * (d0 * sq X) := by
       rw [add_mul (3 : F) 1 (d0 * sq X), one_mul,
           add_comm ((3 : F) * (d0 * sq X)) (d0 * sq X),
-          ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (sq X * X + d0 * sq X) (d0 * sq X) ((3 : F) * (d0 * sq X)),
+          ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (sq X * X + d0 * sq X) (d0 * sq X) ((3 : F) * (d0 * sq X)),
           _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     rw [show (4 : F) * (d0 * sq X) = ((3 : F) + 1) * (d0 * sq X) by rw [← h4_eq_3p1], h_sub3]
   rw [h_left, mul_sub (sq X) ((3 : F) * d0) X]
   have h_3d0X2 : sq X * ((3 : F) * d0) = (3 : F) * (d0 * sq X) := by
     rw [mul_comm (sq X) ((3 : F) * d0), mul_assoc (3 : F) d0 (sq X)]
-  rw [h_3d0X2, _root_.AxiomaticCircuits.m44_sub_sub_neg ((4 : F) * (d0 * sq d0)),
-      _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub ((4 : F) * (d0 * sq d0)) ((3 : F) * (d0 * sq X)) (sq X * X),
-      ← _root_.AxiomaticCircuits.m44_add_sub_assoc ((4 : F) * (d0 * sq d0)) (sq X * X) ((3 : F) * (d0 * sq X))]
+  rw [h_3d0X2, _root_.AxiomaticCircuits.clarke_sub_sub_neg ((4 : F) * (d0 * sq d0)),
+      _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub ((4 : F) * (d0 * sq d0)) ((3 : F) * (d0 * sq X)) (sq X * X),
+      ← _root_.AxiomaticCircuits.clarke_add_sub_assoc ((4 : F) * (d0 * sq d0)) (sq X * X) ((3 : F) * (d0 * sq X))]
 
 private theorem p177h1_diff_fourth {F : Type u} [OrderedField F] (a b : F) :
     (a - b) * ((a + b) * (sq a + sq b)) = sq (sq a) - sq (sq b) := by
@@ -19404,27 +19404,27 @@ private theorem p177h1_casimir_quintic_poly {F : Type u} [OrderedField F] (d0 Y 
     have h_p1 : (A1 - B1) + (A2 - (A1 + B2)) = A2 - (B1 + B2) := by
       calc (A1 - B1) + (A2 - (A1 + B2))
         _ = (A2 - A1 - B2) + (A1 - B1) := by
-          rw [add_comm, ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add A2 A1 B2]
-        _ = ((A2 - A1) + (A1 - B1)) - B2 := _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub (A2 - A1) B2 (A1 - B1)
+          rw [add_comm, ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add A2 A1 B2]
+        _ = ((A2 - A1) + (A1 - B1)) - B2 := _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub (A2 - A1) B2 (A1 - B1)
         _ = A2 - B1 - B2 := by rw [sub_add_sub_cancel]
-        _ = A2 - (B1 + B2) := _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add A2 B1 B2
+        _ = A2 - (B1 + B2) := _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add A2 B1 B2
     have h_p2 : (A3 - (A2 + B3)) + (sq (sq Y) - (A3 + B4)) = sq (sq Y) - (A2 + (B3 + B4)) := by
       calc (A3 - (A2 + B3)) + (sq (sq Y) - (A3 + B4))
         _ = (sq (sq Y) - A3 - B4) + (A3 - (A2 + B3)) := by
-          rw [add_comm, ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (sq (sq Y)) A3 B4]
+          rw [add_comm, ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (sq (sq Y)) A3 B4]
         _ = ((sq (sq Y) - A3) + (A3 - (A2 + B3))) - B4 :=
-          _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub _ B4 _
+          _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub _ B4 _
         _ = sq (sq Y) - (A2 + B3) - B4 := by rw [sub_add_sub_cancel]
         _ = sq (sq Y) - (A2 + (B3 + B4)) := by
-          rw [_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add, add_assoc A2 B3 B4]
+          rw [_root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add, add_assoc A2 B3 B4]
     rw [h_p1, h_p2]
     calc (A2 - (B1 + B2)) + (sq (sq Y) - (A2 + (B3 + B4)))
       _ = (sq (sq Y) - A2 - (B3 + B4)) + (A2 - (B1 + B2)) := by
-        rw [add_comm, ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (sq (sq Y)) A2 (B3 + B4)]
+        rw [add_comm, ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (sq (sq Y)) A2 (B3 + B4)]
       _ = ((sq (sq Y) - A2) + (A2 - (B1 + B2))) - (B3 + B4) :=
-        _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub _ (B3 + B4) _
+        _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub _ (B3 + B4) _
       _ = sq (sq Y) - (B1 + B2) - (B3 + B4) := by rw [sub_add_sub_cancel]
-      _ = sq (sq Y) - ((B1 + B2) + (B3 + B4)) := _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add _ _ _
+      _ = sq (sq Y) - ((B1 + B2) + (B3 + B4)) := _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add _ _ _
   calc (256 : F) * (d0 * sq (sq d0)) - sq (sq Y) * ((5 : F) * d0 - Y)
     _ = d0 * sq (sq W) - (sq (sq Y) * (W + d0) - sq (sq Y) * Y) := by
       have hd256 : (256 : F) * (d0 * sq (sq d0)) = d0 * sq (sq W) := by
@@ -19436,12 +19436,12 @@ private theorem p177h1_casimir_quintic_poly {F : Type u} [OrderedField F] (d0 Y 
       rw [hd256, mul_sub (sq (sq Y)) ((5 : F) * d0) Y, h5d0]
     _ = (sq (sq Y) * Y - sq (sq Y) * W) - (d0 * sq (sq Y) - d0 * sq (sq W)) := by
       rw [mul_add (sq (sq Y)) W d0, mul_comm (sq (sq Y)) d0,
-          _root_.AxiomaticCircuits.m44_sub_sub_neg (d0 * sq (sq W)),
-          _root_.AxiomaticCircuits.m44_sub_sub_neg (sq (sq Y) * Y - sq (sq Y) * W),
+          _root_.AxiomaticCircuits.clarke_sub_sub_neg (d0 * sq (sq W)),
+          _root_.AxiomaticCircuits.clarke_sub_sub_neg (sq (sq Y) * Y - sq (sq Y) * W),
           add_comm (d0 * sq (sq W) - (sq (sq Y) * W + d0 * sq (sq Y))) (sq (sq Y) * Y),
-          _root_.AxiomaticCircuits.m44_add_sub_assoc (sq (sq Y) * Y) (d0 * sq (sq W)) (sq (sq Y) * W + d0 * sq (sq Y)),
-          ← _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub (sq (sq Y) * Y) (sq (sq Y) * W + d0 * sq (sq Y)) (d0 * sq (sq W)),
-          ← _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (sq (sq Y) * Y) (sq (sq Y) * W) (d0 * sq (sq Y))]
+          _root_.AxiomaticCircuits.clarke_add_sub_assoc (sq (sq Y) * Y) (d0 * sq (sq W)) (sq (sq Y) * W + d0 * sq (sq Y)),
+          ← _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub (sq (sq Y) * Y) (sq (sq Y) * W + d0 * sq (sq Y)) (d0 * sq (sq W)),
+          ← _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (sq (sq Y) * Y) (sq (sq Y) * W) (d0 * sq (sq Y))]
     _ = (Y - W) * sq (sq Y) - d0 * ((Y - W) * ((Y + W) * (sq Y + sq W))) := by
       rw [sub_mul Y W (sq (sq Y)), mul_comm Y (sq (sq Y)), mul_comm W (sq (sq Y)),
           p177h1_diff_fourth Y W, mul_sub d0 (sq (sq Y)) (sq (sq W))]
@@ -19476,7 +19476,7 @@ private theorem p177h1_seeger_crary_diff {F : Type u} [OrderedField F] (S u1 u2 
     calc ((u2 * sq u2 + sq u2 * u1) + u2 * sq u1) -
            ((sq u2 * u1 + u2 * sq u1) + u1 * sq u1)
       _ = (((u2 * sq u2 + sq u2 * u1) + u2 * sq u1) -
-            (sq u2 * u1 + u2 * sq u1)) - u1 * sq u1 := (_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add _ _ _).symm
+            (sq u2 * u1 + u2 * sq u1)) - u1 * sq u1 := (_root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add _ _ _).symm
       _ = u2 * sq u2 - u1 * sq u1 := by
         rw [add_assoc (u2 * sq u2) (sq u2 * u1) (u2 * sq u1),
             _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
@@ -19489,14 +19489,14 @@ private theorem p177h1_seeger_crary_diff {F : Type u} [OrderedField F] (S u1 u2 
       mul_comm (sq u2) S, mul_comm (sq u2) u2]
   calc (S * sq u1 - u1 * sq u1) - (S * sq u2 - u2 * sq u2)
     _ = (u2 * sq u2 - u1 * sq u1) - (S * sq u2 - S * sq u1) := by
-      rw [_root_.AxiomaticCircuits.m44_sub_sub_neg (S * sq u1 - u1 * sq u1),
-          _root_.AxiomaticCircuits.m44_sub_sub_neg (u2 * sq u2 - u1 * sq u1),
-          _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (S * sq u1) (u1 * sq u1) (S * sq u2),
-          _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (u2 * sq u2) (u1 * sq u1) (S * sq u2),
+      rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg (S * sq u1 - u1 * sq u1),
+          _root_.AxiomaticCircuits.clarke_sub_sub_neg (u2 * sq u2 - u1 * sq u1),
+          _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (S * sq u1) (u1 * sq u1) (S * sq u2),
+          _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (u2 * sq u2) (u1 * sq u1) (S * sq u2),
           add_comm (S * sq u1 - (u1 * sq u1 + S * sq u2)) (u2 * sq u2),
-          _root_.AxiomaticCircuits.m44_add_sub_assoc (u2 * sq u2) (S * sq u1) (u1 * sq u1 + S * sq u2),
+          _root_.AxiomaticCircuits.clarke_add_sub_assoc (u2 * sq u2) (S * sq u1) (u1 * sq u1 + S * sq u2),
           add_comm (u2 * sq u2 - (u1 * sq u1 + S * sq u2)) (S * sq u1),
-          _root_.AxiomaticCircuits.m44_add_sub_assoc (S * sq u1) (u2 * sq u2) (u1 * sq u1 + S * sq u2),
+          _root_.AxiomaticCircuits.clarke_add_sub_assoc (S * sq u1) (u2 * sq u2) (u1 * sq u1 + S * sq u2),
           add_comm (S * sq u1) (u2 * sq u2)]
     _ = (u2 - u1) * ((sq u2 + u2 * u1) + sq u1) - (u2 - u1) * (S * (u2 + u1)) := by
       rw [h_cube, h_sq_diff]
@@ -19536,7 +19536,7 @@ private theorem p177h1_seeger_crary_quad {F : Type u} [OrderedField F] (S u1 u2 
             add_assoc ((3 : F) * sq u2 + (4 : F) * (u2 * u1)) ((2 : F) * (u2 * u1)) ((3 : F) * sq u1),
             add_comm ((2 : F) * (u2 * u1)) ((3 : F) * sq u1),
             ← add_assoc ((3 : F) * sq u2 + (4 : F) * (u2 * u1)) ((3 : F) * sq u1) ((2 : F) * (u2 * u1)),
-            _root_.AxiomaticCircuits.m44_sub_add_eq_add_sub (sq u2) ((2 : F) * (u2 * u1)) (sq u1)]
+            _root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub (sq u2) ((2 : F) * (u2 * u1)) (sq u1)]
       _ = (((3 : F) * sq u2 + (4 : F) * (u2 * u1)) + (3 : F) * sq u1) + (sq u2 + sq u1) := by
         rw [sub_eq_add_neg (sq u2 + sq u1),
             add_add_add_comm _ ((2 : F) * (u2 * u1)) (sq u2 + sq u1) (-((2 : F) * (u2 * u1))),
@@ -19557,10 +19557,10 @@ private theorem p177h1_seeger_crary_quad {F : Type u} [OrderedField F] (S u1 u2 
       mul_assoc (4 : F) S (u2 + u1)]
   change ((3 : F) * sq (u2 + u1) + sq (u2 - u1)) - (4 : F) * (S * (u2 + u1)) =
          ((3 : F) * sq (u2 + u1) - (4 : F) * (S * (u2 + u1))) + sq (u2 - u1)
-  rw [_root_.AxiomaticCircuits.m44_sub_add_eq_add_sub ((3 : F) * sq (u2 + u1)) ((4 : F) * (S * (u2 + u1)))
+  rw [_root_.AxiomaticCircuits.clarke_sub_add_eq_add_sub ((3 : F) * sq (u2 + u1)) ((4 : F) * (S * (u2 + u1)))
         (sq (u2 - u1))]
 
-/-- **Theorem 177.74 (`m177_mems_casimir_electrostatic_quartic_pullin_bifurcation`)**:
+/-- **Theorem 177.74 (`smc_mems_casimir_electrostatic_quartic_pullin_bifurcation`)**:
     **MEMS Electrostatic `2/3` Pull-In Collapse, Zero-Voltage Nanoscale Casimir `4/5` Stiction,
     and Seeger–Crary Series-Capacitor Full-Stroke Stabilization over `[OrderedField F]`**:
     1. **(a) Derivative-Free Electrostatic `2/3` Pull-In Collapse**:
@@ -19574,7 +19574,7 @@ private theorem p177h1_seeger_crary_quad {F : Type u} [OrderedField F] (S u1 u2 
     3. **(c) Practical Seeger–Crary Series-Capacitor Full-Stroke Anti-Pull-In Cure**:
        Whenever `(2 : F) * d0 ≤ ds` (`d0 > 0`), for all `0 ≤ x1 < x2 ≤ d0`,
        `0 ≤ sq (x2 + ds) * (d0 - x2)` and `sq (x2 + ds) * (d0 - x2) < sq (x1 + ds) * (d0 - x1)`. -/
-theorem m177_mems_casimir_electrostatic_quartic_pullin_bifurcation
+theorem smc_mems_casimir_electrostatic_quartic_pullin_bifurcation
     {F : Type u} [OrderedField F] :
     ((∀ (d0 x : F),
         ((4 : F) / (27 : F)) * (d0 * sq d0) - sq x * (d0 - x) =
@@ -19873,7 +19873,7 @@ theorem m177_mems_casimir_electrostatic_quartic_pullin_bifurcation
             add_neg_cancel ((4 : F) * ds), zero_add,
             ← sub_eq_add_neg, ← mul_sub (2 : F)]
       rw [h6_ds, h4_S,
-          ← _root_.AxiomaticCircuits.m44_add_sub_assoc ((3 : F) * (x2 + x1)) ((4 : F) * ds + (2 : F) * ds),
+          ← _root_.AxiomaticCircuits.clarke_add_sub_assoc ((3 : F) * (x2 + x1)) ((4 : F) * ds + (2 : F) * ds),
           hc]
     have h_lin_pos : (0 : F) < (3 : F) * (u2 + u1) - (4 : F) * S := by
       rw [h_lin]
@@ -19887,18 +19887,18 @@ theorem m177_mems_casimir_electrostatic_quartic_pullin_bifurcation
         (OrderedField.mul_pos (add_pos hu2_pos hu1_pos) h_lin_pos)
         (sq_nonneg (u2 - u1))
     have h_quad_pos : (0 : F) < ((sq u2 + u2 * u1) + sq u1) - S * (u2 + u1) :=
-      _root_.AxiomaticCircuits.m65_pos_of_mul_pos_left _root_.AxiomaticCircuits.four_pos h_4quad_pos
+      _root_.AxiomaticCircuits.guill_pos_of_mul_pos_left _root_.AxiomaticCircuits.four_pos h_4quad_pos
     have h_strict : sq (x2 + ds) * (d0 - x2) < sq (x1 + ds) * (d0 - x1) := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       show (0 : F) < sq u1 * (d0 - x1) - sq u2 * (d0 - x2)
       rw [h_S_u1, h_S_u2, p177h1_seeger_crary_diff S u1 u2, h_u2_sub_u1]
-      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hx12) h_quad_pos
+      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hx12) h_quad_pos
     exact ⟨h_nn2, h_strict⟩
 
 /-! #### Theorem 177.75: Isothermal Callen–Welton / Zero-Point Detailed Balance vs. Cold-Sky Harvesting -/
 
 /-- Non-reciprocal chiral 3-port circulator power-scattering matrix (`0 → 1 → 2 → 0`). -/
-def m177_chiralCirculator3Pow {F : Type u} [OrderedField F] (p q : Fin 3) : F :=
+def smc_chiralCirculator3Pow {F : Type u} [OrderedField F] (p q : Fin 3) : F :=
   match p.val, q.val with
   | 0, 1 => (1 : F)
   | 1, 2 => (1 : F)
@@ -19917,7 +19917,7 @@ private theorem p177h1_fin3_cases (p : Fin 3) :
       | inr h0 => exact Or.inl h0
       | inl hlt0 => exact False.elim (not_lt_zero hlt0)
 
-/-- **Theorem 177.75 (`m177_isothermal_nyquist_zero_point_detailed_balance_vs_rectifier_nogo`)**:
+/-- **Theorem 177.75 (`smc_isothermal_nyquist_zero_point_detailed_balance_vs_rectifier_nogo`)**:
     **Isothermal Callen–Welton / Vacuum Zero-Point Detailed Balance (Including Non-Reciprocal
     Chiral Circulators) vs. Non-Equilibrium Cold-Sky Radiative Fluctuation Harvesting
     over `[OrderedField F]`**:
@@ -19928,13 +19928,13 @@ private theorem p177h1_fin3_cases (p : Fin 3) :
          energies `Eport : Fin N → F`, total network power balance `∑_p (∑_q Spow p q * Eport q - Eport p) = 0`;
        - Any lossless 2-port doubly-stochastic matrix (`R11 + T12 = 1`, `T21 + R22 = 1`, `R11 + T21 = 1`,
          `T12 + R22 = 1`) automatically obeys `T12 = T21` and `R11 = R22`, whereas the chiral 3-port
-         circulator `m177_chiralCirculator3Pow` is strictly non-reciprocal (`S_01 = 1 ≠ 0 = S_10`) yet
+         circulator `smc_chiralCirculator3Pow` is strictly non-reciprocal (`S_01 = 1 ≠ 0 = S_10`) yet
          doubly-stochastic and still transfers **identically `0`** net power at uniform `E_bath`;
     2. **(b) Non-Equilibrium Cold-Sky Radiative Fluctuation Harvesting**:
        When `0 ≤ E_cold < E_hot` across a reciprocal channel (`0 < τ ≤ 1`), net fluctuation power
        `P_net := τ * E_hot - τ * E_cold = τ * (E_hot - E_cold)` satisfies `0 < E_hot`, `0 < P_net`,
        `P_net ≤ E_hot - E_cold`, and `P_net = E_hot - E_cold ↔ τ = 1` (conjugate impedance match). -/
-theorem m177_isothermal_nyquist_zero_point_detailed_balance_vs_rectifier_nogo
+theorem smc_isothermal_nyquist_zero_point_detailed_balance_vs_rectifier_nogo
     {F : Type u} [OrderedField F] :
     ((∀ (N : Nat) (Spow : Fin N → Fin N → F) (E_bath : F),
         (∀ p : Fin N, finSum N (fun q => Spow p q) = (1 : F)) →
@@ -19947,14 +19947,14 @@ theorem m177_isothermal_nyquist_zero_point_detailed_balance_vs_rectifier_nogo
         R11 + T12 = (1 : F) → T21 + R22 = (1 : F) →
         R11 + T21 = (1 : F) → T12 + R22 = (1 : F) →
         T12 = T21 ∧ R11 = R22) ∧
-     (m177_chiralCirculator3Pow (F := F) ⟨0, Nat.zero_lt_succ 2⟩
+     (smc_chiralCirculator3Pow (F := F) ⟨0, Nat.zero_lt_succ 2⟩
         ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ ≠
-      m177_chiralCirculator3Pow (F := F)
+      smc_chiralCirculator3Pow (F := F)
         ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ ⟨0, Nat.zero_lt_succ 2⟩ ∧
-      (∀ p : Fin 3, finSum 3 (fun q => m177_chiralCirculator3Pow (F := F) p q) = (1 : F)) ∧
-      (∀ q : Fin 3, finSum 3 (fun p => m177_chiralCirculator3Pow (F := F) p q) = (1 : F)) ∧
+      (∀ p : Fin 3, finSum 3 (fun q => smc_chiralCirculator3Pow (F := F) p q) = (1 : F)) ∧
+      (∀ q : Fin 3, finSum 3 (fun p => smc_chiralCirculator3Pow (F := F) p q) = (1 : F)) ∧
       (∀ (E_bath : F) (p : Fin 3),
-        finSum 3 (fun q => m177_chiralCirculator3Pow (F := F) p q * E_bath) - E_bath = 0))) ∧
+        finSum 3 (fun q => smc_chiralCirculator3Pow (F := F) p q * E_bath) - E_bath = 0))) ∧
     (∀ (E_cold E_hot τ : F),
       (0 : F) ≤ E_cold → E_cold < E_hot → (0 : F) < τ → τ ≤ (1 : F) →
       let P_net := τ * E_hot - τ * E_cold
@@ -19994,68 +19994,68 @@ theorem m177_isothermal_nyquist_zero_point_detailed_balance_vs_rectifier_nogo
       rw [add_comm T12 R11, h_r1, h_c2]
     exact ⟨hT, hR⟩
   · have h_nonrecip :
-        m177_chiralCirculator3Pow (F := F) ⟨0, Nat.zero_lt_succ 2⟩
+        smc_chiralCirculator3Pow (F := F) ⟨0, Nat.zero_lt_succ 2⟩
           ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ ≠
-        m177_chiralCirculator3Pow (F := F)
+        smc_chiralCirculator3Pow (F := F)
           ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 1)⟩ ⟨0, Nat.zero_lt_succ 2⟩ :=
       NonOrderedField.one_ne_zero
     have h_circ_row :
-        ∀ p : Fin 3, finSum 3 (fun q => m177_chiralCirculator3Pow (F := F) p q) = (1 : F) := by
+        ∀ p : Fin 3, finSum 3 (fun q => smc_chiralCirculator3Pow (F := F) p q) = (1 : F) := by
       intro p
-      show (((0 : F) + m177_chiralCirculator3Pow p ⟨0, _⟩) +
-             m177_chiralCirculator3Pow p ⟨1, _⟩) +
-           m177_chiralCirculator3Pow p ⟨2, _⟩ = (1 : F)
+      show (((0 : F) + smc_chiralCirculator3Pow p ⟨0, _⟩) +
+             smc_chiralCirculator3Pow p ⟨1, _⟩) +
+           smc_chiralCirculator3Pow p ⟨2, _⟩ = (1 : F)
       cases p177h1_fin3_cases p with
       | inl hp0 =>
-        unfold m177_chiralCirculator3Pow
+        unfold smc_chiralCirculator3Pow
         rw [hp0]
         show (((0 : F) + 0) + (1 : F)) + 0 = (1 : F)
         rw [add_zero (((0 : F) + 0) + (1 : F)), add_zero (0 : F), zero_add]
       | inr hrest =>
         cases hrest with
         | inl hp1 =>
-          unfold m177_chiralCirculator3Pow
+          unfold smc_chiralCirculator3Pow
           rw [hp1]
           show (((0 : F) + 0) + 0) + (1 : F) = (1 : F)
           rw [add_zero ((0 : F) + 0), add_zero (0 : F), zero_add]
         | inr hp2 =>
-          unfold m177_chiralCirculator3Pow
+          unfold smc_chiralCirculator3Pow
           rw [hp2]
           show (((0 : F) + (1 : F)) + 0) + 0 = (1 : F)
           rw [zero_add (1 : F), add_zero (1 : F), add_zero (1 : F)]
     have h_circ_col :
-        ∀ q : Fin 3, finSum 3 (fun p => m177_chiralCirculator3Pow (F := F) p q) = (1 : F) := by
+        ∀ q : Fin 3, finSum 3 (fun p => smc_chiralCirculator3Pow (F := F) p q) = (1 : F) := by
       intro q
-      show (((0 : F) + m177_chiralCirculator3Pow ⟨0, _⟩ q) +
-             m177_chiralCirculator3Pow ⟨1, _⟩ q) +
-           m177_chiralCirculator3Pow ⟨2, _⟩ q = (1 : F)
+      show (((0 : F) + smc_chiralCirculator3Pow ⟨0, _⟩ q) +
+             smc_chiralCirculator3Pow ⟨1, _⟩ q) +
+           smc_chiralCirculator3Pow ⟨2, _⟩ q = (1 : F)
       cases p177h1_fin3_cases q with
       | inl hq0 =>
-        unfold m177_chiralCirculator3Pow
+        unfold smc_chiralCirculator3Pow
         rw [hq0]
         show (((0 : F) + 0) + 0) + (1 : F) = (1 : F)
         rw [add_zero ((0 : F) + 0), add_zero (0 : F), zero_add]
       | inr hrest =>
         cases hrest with
         | inl hq1 =>
-          unfold m177_chiralCirculator3Pow
+          unfold smc_chiralCirculator3Pow
           rw [hq1]
           show (((0 : F) + (1 : F)) + 0) + 0 = (1 : F)
           rw [zero_add (1 : F), add_zero (1 : F), add_zero (1 : F)]
         | inr hq2 =>
-          unfold m177_chiralCirculator3Pow
+          unfold smc_chiralCirculator3Pow
           rw [hq2]
           show (((0 : F) + 0) + (1 : F)) + 0 = (1 : F)
           rw [add_zero (((0 : F) + 0) + (1 : F)), add_zero (0 : F), zero_add]
     have h_circ_zero :
         ∀ (E_bath : F) (p : Fin 3),
-          finSum 3 (fun q => m177_chiralCirculator3Pow (F := F) p q * E_bath) - E_bath = 0 :=
-      fun E_bath p => (h_nport 3 m177_chiralCirculator3Pow E_bath h_circ_row h_circ_col).1 p
+          finSum 3 (fun q => smc_chiralCirculator3Pow (F := F) p q * E_bath) - E_bath = 0 :=
+      fun E_bath p => (h_nport 3 smc_chiralCirculator3Pow E_bath h_circ_row h_circ_col).1 p
     exact ⟨h_nonrecip, h_circ_row, h_circ_col, h_circ_zero⟩
   · intro E_cold E_hot τ hEc_nn hEc_lt_Eh hτ_pos hτ_le1 P_net
     have hEh_pos : (0 : F) < E_hot := _root_.AxiomaticCircuits.ord_lt_of_le_of_lt hEc_nn hEc_lt_Eh
     have h_fact : P_net = τ * (E_hot - E_cold) := (mul_sub τ E_hot E_cold).symm
-    have h_diff_pos : (0 : F) < E_hot - E_cold := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hEc_lt_Eh
+    have h_diff_pos : (0 : F) < E_hot - E_cold := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hEc_lt_Eh
     have hP_pos : (0 : F) < P_net := by
       rw [h_fact]
       exact OrderedField.mul_pos hτ_pos h_diff_pos
@@ -20165,17 +20165,17 @@ private theorem p177h2_sixtyfour_pos {F : Type u} [OrderedField F] : (0 : F) < (
 
 /-- Rational hyperbolic cosine parametrization `(1 + t²) / (1 - t²)` of `SU(1, 1)` two-mode
     Bogoliubov squeezing over `[OrderedField F]` (zero transcendental functions required). -/
-def m177_bogoliubovCosh {F : Type u} [OrderedField F] (t : F) : F :=
+def smc_bogoliubovCosh {F : Type u} [OrderedField F] (t : F) : F :=
   ((1 : F) + sq t) / ((1 : F) - sq t)
 
 /-- Rational hyperbolic sine parametrization `(2 t) / (1 - t²)` of `SU(1, 1)` two-mode
     Bogoliubov squeezing over `[OrderedField F]`. -/
-def m177_bogoliubovSinh {F : Type u} [OrderedField F] (t : F) : F :=
+def smc_bogoliubovSinh {F : Type u} [OrderedField F] (t : F) : F :=
   ((2 : F) * t) / ((1 : F) - sq t)
 
 /-- Two-mode Dynamical Casimir / Josephson Parametric Amplifier (JPA) Bogoliubov transformation
     `(a₁, a₂) ↦ (c a₁ + s conj(a₂), s conj(a₁) + c a₂)` over `ComplexExt F`. -/
-def m177_bogoliubovSqueeze {F : Type u} [OrderedField F] (c s : F)
+def smc_bogoliubovSqueeze {F : Type u} [OrderedField F] (c s : F)
     (a1 a2 : ComplexExt F) : ComplexExt F × ComplexExt F :=
   (ComplexExt.ofReal c * a1 + ComplexExt.ofReal s * ComplexExt.conj a2,
    ComplexExt.ofReal s * ComplexExt.conj a1 + ComplexExt.ofReal c * a2)
@@ -20221,13 +20221,13 @@ private theorem p177h2_bogoliubov_branch_normSq {F : Type u} [OrderedField F]
     rw [← mul_sub (2 : F), ← mul_sub (c * s)]
   rw [hP, hQ, hX]
 
-/-- **Theorem 177.76 (`m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation`)**:
+/-- **Theorem 177.76 (`smc_dynamical_casimir_parametric_manley_rowe_squeezing_conservation`)**:
     **Dynamical Casimir Effect / Josephson Parametric Amplifier (JPA) Two-Mode `SU(1,1)` Squeezing, Manley–Rowe Difference Conservation & Sub-Vacuum Quadrature Squeezing**:
     Over ANY `[OrderedField F]` and `ComplexExt F`:
     1. **Exact Hyperbolic Unitarity & Symplectic Manley–Rowe Difference Invariance**:
        - For every rational parameter `t : F` with `sq t ≠ 1`, `1 - sq t ≠ 0` and
-         `sq (m177_bogoliubovCosh t) - sq (m177_bogoliubovSinh t) = 1`;
-       - For ANY `c s : F` and ANY `a1 a2 : ComplexExt F`, letting `b := m177_bogoliubovSqueeze c s a1 a2`,
+         `sq (smc_bogoliubovCosh t) - sq (smc_bogoliubovSinh t) = 1`;
+       - For ANY `c s : F` and ANY `a1 a2 : ComplexExt F`, letting `b := smc_bogoliubovSqueeze c s a1 a2`,
          `normSq b.1 - normSq b.2 = (sq c - sq s) * (normSq a1 - normSq a2)`, and whenever `sq c - sq s = 1`,
          `normSq b.1 - normSq b.2 = normSq a1 - normSq a2` (**exact Manley–Rowe signal-minus-idler conservation**);
     2. **Pump-Powered Vacuum Pair Creation (`ω_p = ω₁ + ω₂`, Zero Free Energy)**:
@@ -20237,24 +20237,24 @@ private theorem p177h2_bogoliubov_branch_normSq {F : Type u} [OrderedField F]
        `hbar * w1 * Δn1 + hbar * w2 * Δn2` equals `hbar * wp * sq s` identically (100% supplied by pump quanta at `wp`);
     3. **Sub-Zero-Point Quadrature Noise Squeezing Below Vacuum Floor & Heisenberg Uncertainty Invariance**:
        - For ANY `c s : F` with `sq c - sq s = 1`, `sq (c - s) * sq (c + s) = 1`;
-       - For `0 < t` and `t < 1`, `sq t ≠ 1`, `m177_bogoliubovCosh t - m177_bogoliubovSinh t = (1 - t) / (1 + t)`,
-         `m177_bogoliubovCosh t + m177_bogoliubovSinh t = (1 + t) / (1 - t)`, the squeezed quadrature variance factor
-         `sq (m177_bogoliubovCosh t - m177_bogoliubovSinh t) = sq ((1 - t) / (1 + t))` satisfies
+       - For `0 < t` and `t < 1`, `sq t ≠ 1`, `smc_bogoliubovCosh t - smc_bogoliubovSinh t = (1 - t) / (1 + t)`,
+         `smc_bogoliubovCosh t + smc_bogoliubovSinh t = (1 + t) / (1 - t)`, the squeezed quadrature variance factor
+         `sq (smc_bogoliubovCosh t - smc_bogoliubovSinh t) = sq ((1 - t) / (1 + t))` satisfies
          **`0 < sq ((1 - t) / (1 + t)) ∧ sq ((1 - t) / (1 + t)) < 1`** (strictly below the `1` vacuum floor),
          the conjugate anti-squeezed quadrature satisfies `1 < sq ((1 + t) / (1 - t))`, and their Heisenberg
          uncertainty product equals `1` identically! -/
-theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
+theorem smc_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
     {F : Type u} [OrderedField F] :
     ((∀ t : F, sq t ≠ (1 : F) →
         (1 : F) - sq t ≠ 0 ∧
-        sq (m177_bogoliubovCosh t) - sq (m177_bogoliubovSinh t) = (1 : F)) ∧
+        sq (smc_bogoliubovCosh t) - sq (smc_bogoliubovSinh t) = (1 : F)) ∧
      (∀ (c s : F) (a1 a2 : ComplexExt F),
-        let b := m177_bogoliubovSqueeze c s a1 a2
+        let b := smc_bogoliubovSqueeze c s a1 a2
         ComplexExt.normSq b.1 - ComplexExt.normSq b.2 =
           (sq c - sq s) * (ComplexExt.normSq a1 - ComplexExt.normSq a2)) ∧
      (∀ (c s : F) (a1 a2 : ComplexExt F),
         sq c - sq s = (1 : F) →
-        let b := m177_bogoliubovSqueeze c s a1 a2
+        let b := smc_bogoliubovSqueeze c s a1 a2
         ComplexExt.normSq b.1 - ComplexExt.normSq b.2 =
           ComplexExt.normSq a1 - ComplexExt.normSq a2)) ∧
     (∀ (hbar w1 w2 wp c s : F),
@@ -20272,19 +20272,19 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
         sq (c - s) * sq (c + s) = (1 : F)) ∧
      (∀ t : F, (0 : F) < t → t < (1 : F) →
         sq t ≠ (1 : F) ∧
-        m177_bogoliubovCosh t - m177_bogoliubovSinh t = ((1 : F) - t) / ((1 : F) + t) ∧
-        m177_bogoliubovCosh t + m177_bogoliubovSinh t = ((1 : F) + t) / ((1 : F) - t) ∧
-        sq (m177_bogoliubovCosh t - m177_bogoliubovSinh t) = sq (((1 : F) - t) / ((1 : F) + t)) ∧
+        smc_bogoliubovCosh t - smc_bogoliubovSinh t = ((1 : F) - t) / ((1 : F) + t) ∧
+        smc_bogoliubovCosh t + smc_bogoliubovSinh t = ((1 : F) + t) / ((1 : F) - t) ∧
+        sq (smc_bogoliubovCosh t - smc_bogoliubovSinh t) = sq (((1 : F) - t) / ((1 : F) + t)) ∧
         (0 : F) < sq (((1 : F) - t) / ((1 : F) + t)) ∧
         sq (((1 : F) - t) / ((1 : F) + t)) < (1 : F) ∧
-        sq (m177_bogoliubovCosh t + m177_bogoliubovSinh t) = sq (((1 : F) + t) / ((1 : F) - t)) ∧
+        sq (smc_bogoliubovCosh t + smc_bogoliubovSinh t) = sq (((1 : F) + t) / ((1 : F) - t)) ∧
         (1 : F) < sq (((1 : F) + t) / ((1 : F) - t)) ∧
-        sq (m177_bogoliubovCosh t - m177_bogoliubovSinh t) *
-          sq (m177_bogoliubovCosh t + m177_bogoliubovSinh t) = (1 : F))) := by
+        sq (smc_bogoliubovCosh t - smc_bogoliubovSinh t) *
+          sq (smc_bogoliubovCosh t + smc_bogoliubovSinh t) = (1 : F))) := by
   have h_unit :
       ∀ t : F, sq t ≠ (1 : F) →
         (1 : F) - sq t ≠ 0 ∧
-        sq (m177_bogoliubovCosh t) - sq (m177_bogoliubovSinh t) = (1 : F) := by
+        sq (smc_bogoliubovCosh t) - sq (smc_bogoliubovSinh t) = (1 : F) := by
     intro t hsqt
     have hden_ne : (1 : F) - sq t ≠ 0 := by
       intro h0
@@ -20292,7 +20292,7 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
     have hsq_den_ne : sq ((1 : F) - sq t) ≠ 0 :=
       ne_of_gt (sq_pos_of_ne_zero hden_ne)
     refine ⟨hden_ne, ?_⟩
-    unfold m177_bogoliubovCosh m177_bogoliubovSinh
+    unfold smc_bogoliubovCosh smc_bogoliubovSinh
     rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F ((1 : F) + sq t) ((1 : F) - sq t) hden_ne,
         _root_.AxiomaticCircuits.shared_675_p04_sq_div_F ((2 : F) * t) ((1 : F) - sq t) hden_ne,
         _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same]
@@ -20321,7 +20321,7 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
     exact _root_.AxiomaticCircuits.NonOrderedField.div_self hsq_den_ne
   have h_diff_gen :
       ∀ (c s : F) (a1 a2 : ComplexExt F),
-        let b := m177_bogoliubovSqueeze c s a1 a2
+        let b := smc_bogoliubovSqueeze c s a1 a2
         ComplexExt.normSq b.1 - ComplexExt.normSq b.2 =
           (sq c - sq s) * (ComplexExt.normSq a1 - ComplexExt.normSq a2) := by
     intro c s a1 a2 b
@@ -20369,8 +20369,8 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
     rw [← _root_.AxiomaticCircuits.shared_119_p01_sq_mul (c - s) (c + s), _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq c s, hcs, _root_.AxiomaticCircuits.shared_934_p01_sq_one]
   refine ⟨⟨h_unit, h_diff_gen, ?_⟩, ?_, ⟨h_heis_gen, ?_⟩⟩
   · intro c s a1 a2 hcs
-    show ComplexExt.normSq (m177_bogoliubovSqueeze c s a1 a2).1 -
-         ComplexExt.normSq (m177_bogoliubovSqueeze c s a1 a2).2 = _
+    show ComplexExt.normSq (smc_bogoliubovSqueeze c s a1 a2).1 -
+         ComplexExt.normSq (smc_bogoliubovSqueeze c s a1 a2).2 = _
     rw [h_diff_gen c s a1 a2, hcs, one_mul]
   · intro hbar w1 w2 wp c s hbar_pos hw1 hw2 hwp hcs hs_ne Δn1 Δn2
     have h_dn1_pos : (0 : F) < Δn1 := sq_pos_of_ne_zero hs_ne
@@ -20388,7 +20388,7 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
       OrderedField.mul_pos (OrderedField.mul_pos hbar_pos h_wp_pos) h_dn1_pos
     exact ⟨h_dn1_pos, rfl, sub_self Δn1, h_sqc, h_pump_en, h_en_pos⟩
   · intro t ht0 ht1
-    have h1mt_pos : (0 : F) < (1 : F) - t := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr ht1
+    have h1mt_pos : (0 : F) < (1 : F) - t := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr ht1
     have h1pt_pos : (0 : F) < (1 : F) + t := add_pos OrderedField.zero_lt_one ht0
     have h1mt_ne : (1 : F) - t ≠ 0 := ne_of_gt h1mt_pos
     have h1pt_ne : (1 : F) + t ≠ 0 := ne_of_gt h1pt_pos
@@ -20401,9 +20401,9 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
       intro h1
       have h0 : (1 : F) - sq t = 0 := by rw [h1, sub_self]
       exact ne_of_gt h_den_pos h0
-    have h_c_sub_s : m177_bogoliubovCosh t - m177_bogoliubovSinh t =
+    have h_c_sub_s : smc_bogoliubovCosh t - smc_bogoliubovSinh t =
         ((1 : F) - t) / ((1 : F) + t) := by
-      unfold m177_bogoliubovCosh m177_bogoliubovSinh
+      unfold smc_bogoliubovCosh smc_bogoliubovSinh
       rw [_root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same]
       have h_num : ((1 : F) + sq t) - (2 : F) * t = ((1 : F) - t) * ((1 : F) - t) := by
         show ((1 : F) + sq t) - (2 : F) * t = sq ((1 : F) - t)
@@ -20415,9 +20415,9 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
             ← sub_eq_add_neg]
       rw [h_num, h_den_fac]
       exact p177g4_nof_div_cancel_left ((1 : F) - t) ((1 : F) + t) ((1 : F) - t) h1pt_ne h1mt_ne
-    have h_c_add_s : m177_bogoliubovCosh t + m177_bogoliubovSinh t =
+    have h_c_add_s : smc_bogoliubovCosh t + smc_bogoliubovSinh t =
         ((1 : F) + t) / ((1 : F) - t) := by
-      unfold m177_bogoliubovCosh m177_bogoliubovSinh
+      unfold smc_bogoliubovCosh smc_bogoliubovSinh
       rw [_root_.AxiomaticCircuits.NonOrderedField.div_add_div_same]
       have h_num : ((1 : F) + sq t) + (2 : F) * t = ((1 : F) + t) * ((1 : F) + t) := by
         show ((1 : F) + sq t) + (2 : F) * t = sq ((1 : F) + t)
@@ -20451,7 +20451,7 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
       rw [hdiff]
       exact _root_.AxiomaticCircuits.div_pos h_two_t_pos h1pt_pos
     have h_sqr_lt1 : sq r < (1 : F) := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       have hfac : (1 : F) - sq r = ((1 : F) - r) * ((1 : F) + r) := by
         rw [_root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq (1 : F) r, _root_.AxiomaticCircuits.shared_934_p01_sq_one]
       rw [hfac]
@@ -20467,18 +20467,18 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
       rw [hdiff]
       exact _root_.AxiomaticCircuits.div_pos h_two_t_pos h1mt_pos
     have h_1lt_sqR : (1 : F) < sq R := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       have hfac : sq R - (1 : F) = (R - (1 : F)) * (R + (1 : F)) := by
         rw [_root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq R (1 : F), _root_.AxiomaticCircuits.shared_934_p01_sq_one]
       rw [hfac]
       exact OrderedField.mul_pos h_Rm1_pos (add_pos hR_pos OrderedField.zero_lt_one)
-    have h_sq_sub : sq (m177_bogoliubovCosh t - m177_bogoliubovSinh t) = sq r :=
+    have h_sq_sub : sq (smc_bogoliubovCosh t - smc_bogoliubovSinh t) = sq r :=
       congrArg sq h_c_sub_s
-    have h_sq_add : sq (m177_bogoliubovCosh t + m177_bogoliubovSinh t) = sq R :=
+    have h_sq_add : sq (smc_bogoliubovCosh t + smc_bogoliubovSinh t) = sq R :=
       congrArg sq h_c_add_s
     have h_heis_t :
-        sq (m177_bogoliubovCosh t - m177_bogoliubovSinh t) *
-          sq (m177_bogoliubovCosh t + m177_bogoliubovSinh t) = (1 : F) :=
+        sq (smc_bogoliubovCosh t - smc_bogoliubovSinh t) *
+          sq (smc_bogoliubovCosh t + smc_bogoliubovSinh t) = (1 : F) :=
       h_heis_gen _ _ (h_unit t hsqt_ne).2
     exact ⟨hsqt_ne, h_c_sub_s, h_c_add_s, h_sq_sub, h_sqr_pos, h_sqr_lt1,
            h_sq_add, h_1lt_sqR, h_heis_t⟩
@@ -20487,12 +20487,12 @@ theorem m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation
 
 /-- Normalized active power fraction `R₀² / (R₀² + X_cav²)` delivered into the protected
     Casimir quiet-zone sensor cavity branch `(R₀ + j X_cav)`. -/
-def m177_casimirZobelQuietFrac {F : Type u} [OrderedField F] (R0 Xcav : F) : F :=
+def smc_casimirZobelQuietFrac {F : Type u} [OrderedField F] (R0 Xcav : F) : F :=
   sq R0 / (sq R0 + sq Xcav)
 
 /-- Normalized excluded-mode EMI power fraction `X_cav² / (R₀² + X_cav²)` diverted into the
     Zobel–Boucherot dual harvester/rectifier dump branch `(R₀ + R₀² / (j X_cav))`. -/
-def m177_casimirZobelHarvestFrac {F : Type u} [OrderedField F] (R0 Xcav : F) : F :=
+def smc_casimirZobelHarvestFrac {F : Type u} [OrderedField F] (R0 Xcav : F) : F :=
   sq Xcav / (sq R0 + sq Xcav)
 
 private theorem p177h2_sq_le_sq_of_abs_ge {F : Type u} [OrderedField F]
@@ -20515,7 +20515,7 @@ private theorem p177h2_sq_le_sq_of_abs_ge {F : Type u} [OrderedField F]
     rw [← _root_.AxiomaticCircuits.shared_490_p06_sq_neg x]
     exact h_nonneg_case ha h_negx
 
-/-- **Theorem 177.77 (`m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bridge`)**:
+/-- **Theorem 177.77 (`smc_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bridge`)**:
     **Zero-Reflection Casimir-Zobel Mode-Exclusion Quiet-Zone & Excluded-EMI Energy Recycler**:
     Over ANY `[OrderedField F]` and `ComplexExt F`, combining a mode-excluding Casimir cavity reactance
     `Z_quiet = ⟨0, X_cav⟩` with its Zobel–Boucherot dual EMI harvester dump `Z_dump = ofReal (sq R0) / Z_quiet`:
@@ -20524,7 +20524,7 @@ private theorem p177h2_sq_le_sq_of_abs_ge {F : Type u} [OrderedField F]
          `ofReal R0 + Z_dump` are non-zero, and their parallel input admittance equals `1 / ofReal R0`
          (`Z_in = ofReal R0`, reflection coefficient `Γ_in = ComplexExt.zero` identically — zero reflected EMI!);
        - The normalized real conductances of the quiet-cavity and EMI-harvester branches equal
-         `m177_casimirZobelQuietFrac R0 Xcav` and `m177_casimirZobelHarvestFrac R0 Xcav` identically;
+         `smc_casimirZobelQuietFrac R0 Xcav` and `smc_casimirZobelHarvestFrac R0 Xcav` identically;
     2. **Complementary Quiet-Zone Exclusion vs. Harvester Power Recycling**:
        - **Exact All-Mode Lossless Partition**: for ALL `R0 > 0` and ALL `Xcav : F`,
          `0 < QuietFrac`, `0 ≤ HarvestFrac`, and `QuietFrac + HarvestFrac = 1`;
@@ -20535,7 +20535,7 @@ private theorem p177h2_sq_le_sq_of_abs_ge {F : Type u} [OrderedField F]
          quiet-zone leakage is bounded above by `QuietFrac ≤ 1 / (1 + sq M)` while harvested EMI power
          efficiency satisfies **`sq M / (1 + sq M) ≤ HarvestFrac`** (so at `M = 10`, `QuietFrac ≤ 1 / 101`
          and `(100 : F) / 101 ≤ HarvestFrac`, diverting `> 99%` of excluded EMI cleanly to the harvester!). -/
-theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bridge
+theorem smc_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bridge
     {F : Type u} [OrderedField F] :
     (∀ (R0 Xcav : F), (0 : F) < R0 → Xcav ≠ 0 →
       let Z_quiet : ComplexExt F := ⟨0, Xcav⟩
@@ -20553,27 +20553,27 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
       Z_in + ComplexExt.ofReal R0 ≠ ComplexExt.zero ∧
       Γ_in = ComplexExt.zero ∧
       (ComplexExt.one / (ComplexExt.ofReal R0 + Z_quiet)).re * R0 =
-        m177_casimirZobelQuietFrac R0 Xcav ∧
+        smc_casimirZobelQuietFrac R0 Xcav ∧
       (ComplexExt.one / (ComplexExt.ofReal R0 + Z_dump)).re * R0 =
-        m177_casimirZobelHarvestFrac R0 Xcav) ∧
+        smc_casimirZobelHarvestFrac R0 Xcav) ∧
     ((∀ (R0 Xcav : F), (0 : F) < R0 →
         sq R0 + sq Xcav ≠ 0 ∧
-        (0 : F) < m177_casimirZobelQuietFrac R0 Xcav ∧
-        (0 : F) ≤ m177_casimirZobelHarvestFrac R0 Xcav ∧
-        m177_casimirZobelQuietFrac R0 Xcav + m177_casimirZobelHarvestFrac R0 Xcav = (1 : F)) ∧
+        (0 : F) < smc_casimirZobelQuietFrac R0 Xcav ∧
+        (0 : F) ≤ smc_casimirZobelHarvestFrac R0 Xcav ∧
+        smc_casimirZobelQuietFrac R0 Xcav + smc_casimirZobelHarvestFrac R0 Xcav = (1 : F)) ∧
      (∀ R0 : F, (0 : F) < R0 →
-        m177_casimirZobelQuietFrac R0 (0 : F) = (1 : F) ∧
-        m177_casimirZobelHarvestFrac R0 (0 : F) = (0 : F)) ∧
+        smc_casimirZobelQuietFrac R0 (0 : F) = (1 : F) ∧
+        smc_casimirZobelHarvestFrac R0 (0 : F) = (0 : F)) ∧
      (∀ (R0 Xcav M : F), (0 : F) < R0 → (0 : F) < M →
         (M * R0 ≤ Xcav ∨ Xcav ≤ -(M * R0)) →
         sq (M * R0) ≤ sq Xcav ∧
-        m177_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) ∧
-        sq M / ((1 : F) + sq M) ≤ m177_casimirZobelHarvestFrac R0 Xcav) ∧
+        smc_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) ∧
+        sq M / ((1 : F) + sq M) ≤ smc_casimirZobelHarvestFrac R0 Xcav) ∧
      (∀ (R0 Xcav : F), (0 : F) < R0 →
         ((10 : F) * R0 ≤ Xcav ∨ Xcav ≤ -((10 : F) * R0)) →
-        m177_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / (101 : F) ∧
-        (100 : F) / (101 : F) ≤ m177_casimirZobelHarvestFrac R0 Xcav)) := by
-  have hzob := m177_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer
+        smc_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / (101 : F) ∧
+        (100 : F) / (101 : F) ≤ smc_casimirZobelHarvestFrac R0 Xcav)) := by
+  have hzob := smc_zobel_boucherot_dual_constant_resistance_all_frequency_diplexer
   have h_part_a :
       ∀ (R0 Xcav : F), (0 : F) < R0 → Xcav ≠ 0 →
         let Z_quiet : ComplexExt F := ⟨0, Xcav⟩
@@ -20591,9 +20591,9 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
         Z_in + ComplexExt.ofReal R0 ≠ ComplexExt.zero ∧
         Γ_in = ComplexExt.zero ∧
         (ComplexExt.one / (ComplexExt.ofReal R0 + Z_quiet)).re * R0 =
-          m177_casimirZobelQuietFrac R0 Xcav ∧
+          smc_casimirZobelQuietFrac R0 Xcav ∧
         (ComplexExt.one / (ComplexExt.ofReal R0 + Z_dump)).re * R0 =
-          m177_casimirZobelHarvestFrac R0 Xcav := by
+          smc_casimirZobelHarvestFrac R0 Xcav := by
     intro R0 Xcav hR0 hXcav Z_quiet Z_dump Y_in Z_in Γ_in
     have hZq_ne : Z_quiet ≠ ComplexExt.zero := fun h0 => hXcav (congrArg ComplexExt.im h0)
     have hZq_eq_i : ComplexExt.ofReal Xcav * ComplexExt.I = Z_quiet := by
@@ -20646,13 +20646,13 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
       exact _root_.AxiomaticCircuits.NonOrderedField.zero_div _
     have h_br1 :
         (ComplexExt.one / (ComplexExt.ofReal R0 + Z_quiet)).re * R0 =
-          m177_casimirZobelQuietFrac R0 Xcav := by
+          smc_casimirZobelQuietFrac R0 Xcav := by
       have h1 := hz3.1
       rw [hZq_eq_i] at h1
       exact h1
     have h_br2 :
         (ComplexExt.one / (ComplexExt.ofReal R0 + Z_dump)).re * R0 =
-          m177_casimirZobelHarvestFrac R0 Xcav := by
+          smc_casimirZobelHarvestFrac R0 Xcav := by
       have h2 := hz3.2.1
       rw [hZq_eq_i] at h2
       exact h2
@@ -20660,38 +20660,38 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
   have h_part_b1 :
       ∀ (R0 Xcav : F), (0 : F) < R0 →
         sq R0 + sq Xcav ≠ 0 ∧
-        (0 : F) < m177_casimirZobelQuietFrac R0 Xcav ∧
-        (0 : F) ≤ m177_casimirZobelHarvestFrac R0 Xcav ∧
-        m177_casimirZobelQuietFrac R0 Xcav + m177_casimirZobelHarvestFrac R0 Xcav = (1 : F) := by
+        (0 : F) < smc_casimirZobelQuietFrac R0 Xcav ∧
+        (0 : F) ≤ smc_casimirZobelHarvestFrac R0 Xcav ∧
+        smc_casimirZobelQuietFrac R0 Xcav + smc_casimirZobelHarvestFrac R0 Xcav = (1 : F) := by
     intro R0 Xcav hR0
     have hsqR_pos : (0 : F) < sq R0 := sq_pos_of_ne_zero (ne_of_gt hR0)
     have hden_pos : (0 : F) < sq R0 + sq Xcav :=
       add_pos_of_pos_of_nonneg hsqR_pos (sq_nonneg Xcav)
     have hden_ne : sq R0 + sq Xcav ≠ 0 := ne_of_gt hden_pos
-    have hq_pos : (0 : F) < m177_casimirZobelQuietFrac R0 Xcav :=
+    have hq_pos : (0 : F) < smc_casimirZobelQuietFrac R0 Xcav :=
       _root_.AxiomaticCircuits.div_pos hsqR_pos hden_pos
-    have hh_nn : (0 : F) ≤ m177_casimirZobelHarvestFrac R0 Xcav :=
+    have hh_nn : (0 : F) ≤ smc_casimirZobelHarvestFrac R0 Xcav :=
       _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg Xcav) hden_pos
     have hsum :
-        m177_casimirZobelQuietFrac R0 Xcav + m177_casimirZobelHarvestFrac R0 Xcav = (1 : F) := by
-      unfold m177_casimirZobelQuietFrac m177_casimirZobelHarvestFrac
+        smc_casimirZobelQuietFrac R0 Xcav + smc_casimirZobelHarvestFrac R0 Xcav = (1 : F) := by
+      unfold smc_casimirZobelQuietFrac smc_casimirZobelHarvestFrac
       rw [_root_.AxiomaticCircuits.NonOrderedField.div_add_div_same, _root_.AxiomaticCircuits.NonOrderedField.div_self hden_ne]
     exact ⟨hden_ne, hq_pos, hh_nn, hsum⟩
   have h_part_b2 :
       ∀ R0 : F, (0 : F) < R0 →
-        m177_casimirZobelQuietFrac R0 (0 : F) = (1 : F) ∧
-        m177_casimirZobelHarvestFrac R0 (0 : F) = (0 : F) := by
+        smc_casimirZobelQuietFrac R0 (0 : F) = (1 : F) ∧
+        smc_casimirZobelHarvestFrac R0 (0 : F) = (0 : F) := by
     intro R0 hR0
     have hsqR_ne : sq R0 ≠ 0 := ne_of_gt (sq_pos_of_ne_zero (ne_of_gt hR0))
-    unfold m177_casimirZobelQuietFrac m177_casimirZobelHarvestFrac
+    unfold smc_casimirZobelQuietFrac smc_casimirZobelHarvestFrac
     rw [_root_.AxiomaticCircuits.shared_104_p01_sq_zero, add_zero]
     exact ⟨_root_.AxiomaticCircuits.NonOrderedField.div_self hsqR_ne, _root_.AxiomaticCircuits.NonOrderedField.zero_div (sq R0)⟩
   have h_part_b3 :
       ∀ (R0 Xcav M : F), (0 : F) < R0 → (0 : F) < M →
         (M * R0 ≤ Xcav ∨ Xcav ≤ -(M * R0)) →
         sq (M * R0) ≤ sq Xcav ∧
-        m177_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) ∧
-        sq M / ((1 : F) + sq M) ≤ m177_casimirZobelHarvestFrac R0 Xcav := by
+        smc_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) ∧
+        sq M / ((1 : F) + sq M) ≤ smc_casimirZobelHarvestFrac R0 Xcav := by
     intro R0 Xcav M hR0 hM h_excl
     have hMR_nn : (0 : F) ≤ M * R0 := le_of_lt (OrderedField.mul_pos hM hR0)
     have h_sq_excl : sq (M * R0) ≤ sq Xcav := p177h2_sq_le_sq_of_abs_ge hMR_nn h_excl
@@ -20705,9 +20705,9 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
     have h_prod_pos : (0 : F) < ((1 : F) + sq M) * (sq R0 + sq Xcav) :=
       OrderedField.mul_pos h1pM_pos hden_pos
     have h_quiet_diff :
-        (1 : F) / ((1 : F) + sq M) - m177_casimirZobelQuietFrac R0 Xcav =
+        (1 : F) / ((1 : F) + sq M) - smc_casimirZobelQuietFrac R0 Xcav =
           (sq Xcav - sq (M * R0)) / (((1 : F) + sq M) * (sq R0 + sq Xcav)) := by
-      unfold m177_casimirZobelQuietFrac
+      unfold smc_casimirZobelQuietFrac
       apply (NonOrderedField.eq_div_iff_mul_eq (ne_of_gt h_prod_pos)).mpr
       rw [mul_sub]
       have hL :
@@ -20726,27 +20726,27 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
           add_add_add_comm (sq R0) (sq Xcav) (-(sq R0)) (-(sq (M * R0))),
           add_neg_cancel (sq R0), zero_add, ← sub_eq_add_neg]
     have h_quiet_nn :
-        (0 : F) ≤ (1 : F) / ((1 : F) + sq M) - m177_casimirZobelQuietFrac R0 Xcav := by
+        (0 : F) ≤ (1 : F) / ((1 : F) + sq M) - smc_casimirZobelQuietFrac R0 Xcav := by
       rw [h_quiet_diff]
       exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (_root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mpr h_sq_excl) h_prod_pos
-    have h_quiet_bound : m177_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) :=
+    have h_quiet_bound : smc_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) :=
       _root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mp h_quiet_nn
-    have h_harv_bound : sq M / ((1 : F) + sq M) ≤ m177_casimirZobelHarvestFrac R0 Xcav := by
+    have h_harv_bound : sq M / ((1 : F) + sq M) ≤ smc_casimirZobelHarvestFrac R0 Xcav := by
       apply _root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mp
       have h_part1 := (h_part_b1 R0 Xcav hR0).2.2.2
       have h_M_part : (1 : F) / ((1 : F) + sq M) + sq M / ((1 : F) + sq M) = (1 : F) := by
         rw [_root_.AxiomaticCircuits.NonOrderedField.div_add_div_same, _root_.AxiomaticCircuits.NonOrderedField.div_self h1pM_ne]
       have h_same_diff :
-          m177_casimirZobelHarvestFrac R0 Xcav - sq M / ((1 : F) + sq M) =
-            (1 : F) / ((1 : F) + sq M) - m177_casimirZobelQuietFrac R0 Xcav := by
-        have hH : m177_casimirZobelHarvestFrac R0 Xcav =
-            (1 : F) - m177_casimirZobelQuietFrac R0 Xcav := by
-          calc m177_casimirZobelHarvestFrac R0 Xcav
-            _ = (m177_casimirZobelHarvestFrac R0 Xcav + m177_casimirZobelQuietFrac R0 Xcav) -
-                  m177_casimirZobelQuietFrac R0 Xcav :=
+          smc_casimirZobelHarvestFrac R0 Xcav - sq M / ((1 : F) + sq M) =
+            (1 : F) / ((1 : F) + sq M) - smc_casimirZobelQuietFrac R0 Xcav := by
+        have hH : smc_casimirZobelHarvestFrac R0 Xcav =
+            (1 : F) - smc_casimirZobelQuietFrac R0 Xcav := by
+          calc smc_casimirZobelHarvestFrac R0 Xcav
+            _ = (smc_casimirZobelHarvestFrac R0 Xcav + smc_casimirZobelQuietFrac R0 Xcav) -
+                  smc_casimirZobelQuietFrac R0 Xcav :=
               (_root_.AxiomaticCircuits.ord_add_sub_cancel_right _ _).symm
-            _ = (1 : F) - m177_casimirZobelQuietFrac R0 Xcav := by
-              rw [add_comm (m177_casimirZobelHarvestFrac R0 Xcav), h_part1]
+            _ = (1 : F) - smc_casimirZobelQuietFrac R0 Xcav := by
+              rw [add_comm (smc_casimirZobelHarvestFrac R0 Xcav), h_part1]
         have hSM : sq M / ((1 : F) + sq M) = (1 : F) - (1 : F) / ((1 : F) + sq M) := by
           calc sq M / ((1 : F) + sq M)
             _ = (sq M / ((1 : F) + sq M) + (1 : F) / ((1 : F) + sq M)) -
@@ -20755,10 +20755,10 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
             _ = (1 : F) - (1 : F) / ((1 : F) + sq M) := by
               rw [add_comm (sq M / ((1 : F) + sq M)), h_M_part]
         rw [hH, hSM,
-            sub_eq_add_neg ((1 : F) - m177_casimirZobelQuietFrac R0 Xcav),
+            sub_eq_add_neg ((1 : F) - smc_casimirZobelQuietFrac R0 Xcav),
             sub_eq_add_neg (1 : F) ((1 : F) / ((1 : F) + sq M)),
-            neg_add, neg_neg, sub_eq_add_neg (1 : F) (m177_casimirZobelQuietFrac R0 Xcav),
-            add_add_add_comm (1 : F) (-(m177_casimirZobelQuietFrac R0 Xcav))
+            neg_add, neg_neg, sub_eq_add_neg (1 : F) (smc_casimirZobelQuietFrac R0 Xcav),
+            add_add_add_comm (1 : F) (-(smc_casimirZobelQuietFrac R0 Xcav))
               (-(1 : F)) ((1 : F) / ((1 : F) + sq M)),
             add_neg_cancel, zero_add, add_comm, ← sub_eq_add_neg]
       rw [h_same_diff]
@@ -20779,48 +20779,48 @@ theorem m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bri
 
 /-- Synthetic noiseless reflected damping conductance `g_syn = R_cold / X²` presented across
     a sensor tank by a lossless Tellegen gyrator of reactance `X` terminated in `R_cold`. -/
-def m177_gyratorSynCond {F : Type u} [OrderedField F] (Rcold X : F) : F :=
+def smc_gyratorSynCond {F : Type u} [OrderedField F] (Rcold X : F) : F :=
   Rcold / sq X
 
 /-- Steady-state Langevin / Nyquist fluctuation temperature
     `T_eff = (g_s T_sensor + g_syn T_cold) / (g_s + g_syn)` of a cold-damped LC sensor tank. -/
-def m177_coldDampedEffTemp {F : Type u} [OrderedField F]
+def smc_coldDampedEffTemp {F : Type u} [OrderedField F]
     (gs Tsensor Rcold Tcold X : F) : F :=
-  (gs * Tsensor + m177_gyratorSynCond Rcold X * Tcold) /
-    (gs + m177_gyratorSynCond Rcold X)
+  (gs * Tsensor + smc_gyratorSynCond Rcold X * Tcold) /
+    (gs + smc_gyratorSynCond Rcold X)
 
-/-- **Theorem 177.78 (`m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_cancellation`)**:
+/-- **Theorem 177.78 (`smc_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_cancellation`)**:
     **Room-Temperature Sub-Ambient Lossless Gyrator "Cold Damping" & Bandwidth-Noise Decoupling Theorem**:
     Over ANY `[OrderedField F]`, for a room-temperature (`T_sensor`) sensor tank of parasitic conductance
     `g_s > 0` coupled through a lossless gyrator (`X ≠ 0`) to a cold termination `R_cold > 0` at `T_cold`:
     1. **Exact Closed-Form Rational Formula & Isothermal Second-Law Consistency**:
-       - `0 < m177_gyratorSynCond Rcold X`, `0 < gs + m177_gyratorSynCond Rcold X`, and
-         `m177_coldDampedEffTemp gs Tsensor Rcold Tcold X = (gs * sq X * Tsensor + Rcold * Tcold) / (gs * sq X + Rcold)`;
-       - When `Tcold = Tsensor` (local isothermal termination), `m177_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor`
+       - `0 < smc_gyratorSynCond Rcold X`, `0 < gs + smc_gyratorSynCond Rcold X`, and
+         `smc_coldDampedEffTemp gs Tsensor Rcold Tcold X = (gs * sq X * Tsensor + Rcold * Tcold) / (gs * sq X + Rcold)`;
+       - When `Tcold = Tsensor` (local isothermal termination), `smc_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor`
          identically (confirming a `300 K`-terminated resistor or gyrator can never cool `k_B T / C` variance);
     2. **Strict Sub-Ambient Fluctuation Cooling & Bandwidth-Noise Decoupling (`Tcold < Tsensor`)**:
        - Whenever `Tcold < Tsensor` (with `gs > 0, Rcold > 0, X ≠ 0`),
-         **`Tcold < m177_coldDampedEffTemp gs Tsensor Rcold Tcold X ∧ m177_coldDampedEffTemp gs Tsensor Rcold Tcold X < Tsensor`**;
+         **`Tcold < smc_coldDampedEffTemp gs Tsensor Rcold Tcold X ∧ smc_coldDampedEffTemp gs Tsensor Rcold Tcold X < Tsensor`**;
        - Total damping conductance increases by factor `D := (gs + g_syn) / gs > 1` while the sub-ambient cooling
          depth obeys the exact decoupling law **`Tsensor - T_eff = ((D - 1) / D) * (Tsensor - Tcold)`**;
        - **Concrete `300 K → 30 K` Benchmark**: at `Tsensor = 300`, `Tcold = 3`, and `10×` synthetic cold damping
          `Rcold = 10 * (gs * sq X)` (`D = 11`), `T_eff = 30` identically (`10×` room-temperature noise reduction!). -/
-theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_cancellation
+theorem smc_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_cancellation
     {F : Type u} [OrderedField F] :
     ((∀ (gs Tsensor Rcold Tcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 →
-        (0 : F) < m177_gyratorSynCond Rcold X ∧
-        (0 : F) < gs + m177_gyratorSynCond Rcold X ∧
+        (0 : F) < smc_gyratorSynCond Rcold X ∧
+        (0 : F) < gs + smc_gyratorSynCond Rcold X ∧
         (0 : F) < gs * sq X + Rcold ∧
-        m177_coldDampedEffTemp gs Tsensor Rcold Tcold X =
+        smc_coldDampedEffTemp gs Tsensor Rcold Tcold X =
           (gs * sq X * Tsensor + Rcold * Tcold) / (gs * sq X + Rcold)) ∧
      (∀ (gs Tsensor Rcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 →
-        m177_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor)) ∧
+        smc_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor)) ∧
     ((∀ (gs Tsensor Rcold Tcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 → Tcold < Tsensor →
-        let g_syn := m177_gyratorSynCond Rcold X
-        let Teff := m177_coldDampedEffTemp gs Tsensor Rcold Tcold X
+        let g_syn := smc_gyratorSynCond Rcold X
+        let Teff := smc_coldDampedEffTemp gs Tsensor Rcold Tcold X
         let D := (gs + g_syn) / gs
         Tcold < Teff ∧
         Teff < Tsensor ∧
@@ -20828,27 +20828,27 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
         Tsensor - Teff = ((D - (1 : F)) / D) * (Tsensor - Tcold)) ∧
      (∀ (gs X : F), (0 : F) < gs → X ≠ 0 →
         let Rcold10 := (10 : F) * (gs * sq X)
-        (gs + m177_gyratorSynCond Rcold10 X) / gs = (11 : F) ∧
-        m177_coldDampedEffTemp gs (300 : F) Rcold10 (3 : F) X = (30 : F))) := by
+        (gs + smc_gyratorSynCond Rcold10 X) / gs = (11 : F) ∧
+        smc_coldDampedEffTemp gs (300 : F) Rcold10 (3 : F) X = (30 : F))) := by
   have h_rational :
       ∀ (gs Tsensor Rcold Tcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 →
-        (0 : F) < m177_gyratorSynCond Rcold X ∧
-        (0 : F) < gs + m177_gyratorSynCond Rcold X ∧
+        (0 : F) < smc_gyratorSynCond Rcold X ∧
+        (0 : F) < gs + smc_gyratorSynCond Rcold X ∧
         (0 : F) < gs * sq X + Rcold ∧
-        m177_coldDampedEffTemp gs Tsensor Rcold Tcold X =
+        smc_coldDampedEffTemp gs Tsensor Rcold Tcold X =
           (gs * sq X * Tsensor + Rcold * Tcold) / (gs * sq X + Rcold) := by
     intro gs Tsensor Rcold Tcold X hgs hRcold hX
     have hsqX_pos : (0 : F) < sq X := sq_pos_of_ne_zero hX
     have hsqX_ne : sq X ≠ 0 := ne_of_gt hsqX_pos
-    have hgsyn_pos : (0 : F) < m177_gyratorSynCond Rcold X :=
+    have hgsyn_pos : (0 : F) < smc_gyratorSynCond Rcold X :=
       _root_.AxiomaticCircuits.div_pos hRcold hsqX_pos
-    have hsum_pos : (0 : F) < gs + m177_gyratorSynCond Rcold X :=
+    have hsum_pos : (0 : F) < gs + smc_gyratorSynCond Rcold X :=
       add_pos hgs hgsyn_pos
     have hden2_pos : (0 : F) < gs * sq X + Rcold :=
       add_pos (OrderedField.mul_pos hgs hsqX_pos) hRcold
     refine ⟨hgsyn_pos, hsum_pos, hden2_pos, ?_⟩
-    unfold m177_coldDampedEffTemp m177_gyratorSynCond
+    unfold smc_coldDampedEffTemp smc_gyratorSynCond
     calc (gs * Tsensor + (Rcold / sq X) * Tcold) / (gs + Rcold / sq X)
       _ = (sq X * (gs * Tsensor + (Rcold / sq X) * Tcold)) /
             (sq X * (gs + Rcold / sq X)) :=
@@ -20867,19 +20867,19 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
   have h_iso :
       ∀ (gs Tsensor Rcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 →
-        m177_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor := by
+        smc_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor := by
     intro gs Tsensor Rcold X hgs hRcold hX
-    have hsum_ne : gs + m177_gyratorSynCond Rcold X ≠ 0 :=
+    have hsum_ne : gs + smc_gyratorSynCond Rcold X ≠ 0 :=
       ne_of_gt (h_rational gs Tsensor Rcold Tsensor X hgs hRcold hX).2.1
-    unfold m177_coldDampedEffTemp
-    rw [← add_mul gs (m177_gyratorSynCond Rcold X) Tsensor,
-        mul_comm (gs + m177_gyratorSynCond Rcold X) Tsensor,
+    unfold smc_coldDampedEffTemp
+    rw [← add_mul gs (smc_gyratorSynCond Rcold X) Tsensor,
+        mul_comm (gs + smc_gyratorSynCond Rcold X) Tsensor,
         NonOrderedField.mul_div_cancel_right Tsensor hsum_ne]
   have h_cool :
       ∀ (gs Tsensor Rcold Tcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 → Tcold < Tsensor →
-        let g_syn := m177_gyratorSynCond Rcold X
-        let Teff := m177_coldDampedEffTemp gs Tsensor Rcold Tcold X
+        let g_syn := smc_gyratorSynCond Rcold X
+        let Teff := smc_coldDampedEffTemp gs Tsensor Rcold Tcold X
         let D := (gs + g_syn) / gs
         Tcold < Teff ∧
         Teff < Tsensor ∧
@@ -20891,7 +20891,7 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
     have hgtot_pos : (0 : F) < gs + g_syn := h_rat.2.1
     have hgtot_ne : gs + g_syn ≠ 0 := ne_of_gt hgtot_pos
     have hgs_ne : gs ≠ 0 := ne_of_gt hgs
-    have hTdiff_pos : (0 : F) < Tsensor - Tcold := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hTlt
+    have hTdiff_pos : (0 : F) < Tsensor - Tcold := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hTlt
     have h_low_diff : Teff - Tcold = (gs * (Tsensor - Tcold)) / (gs + g_syn) := by
       show (gs * Tsensor + g_syn * Tcold) / (gs + g_syn) - Tcold = _
       calc (gs * Tsensor + g_syn * Tcold) / (gs + g_syn) - Tcold
@@ -20923,11 +20923,11 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
               add_neg_cancel (gs * Tsensor), zero_add,
               ← sub_eq_add_neg, ← mul_sub g_syn Tsensor Tcold]
     have h_Tcold_lt : Tcold < Teff := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [h_low_diff]
       exact _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hgs hTdiff_pos) hgtot_pos
     have h_Teff_lt : Teff < Tsensor := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [h_high_diff]
       exact _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hgsyn_pos hTdiff_pos) hgtot_pos
     have h_Dm1 : D - (1 : F) = g_syn / gs := by
@@ -20937,7 +20937,7 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
         _ = ((gs + g_syn) - gs) / gs := _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same _ _ _
         _ = g_syn / gs := by rw [add_comm gs g_syn, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     have h_1ltD : (1 : F) < D := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [h_Dm1]
       exact _root_.AxiomaticCircuits.div_pos hgsyn_pos hgs
     have hD_ne : D ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.div_pos hgtot_pos hgs)
@@ -20961,11 +20961,11 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
   have hK_pos : (0 : F) < gs * sq X := OrderedField.mul_pos hgs hsqX_pos
   have hK_ne : gs * sq X ≠ 0 := ne_of_gt hK_pos
   have hR10_pos : (0 : F) < Rcold10 := OrderedField.mul_pos p177_ten_pos hK_pos
-  have h_gsyn10 : m177_gyratorSynCond Rcold10 X = (10 : F) * gs := by
+  have h_gsyn10 : smc_gyratorSynCond Rcold10 X = (10 : F) * gs := by
     show ((10 : F) * (gs * sq X)) / sq X = (10 : F) * gs
     rw [← mul_assoc (10 : F) gs (sq X)]
     exact NonOrderedField.mul_div_cancel_right ((10 : F) * gs) hsqX_ne
-  have hD11 : (gs + m177_gyratorSynCond Rcold10 X) / gs = (11 : F) := by
+  have hD11 : (gs + smc_gyratorSynCond Rcold10 X) / gs = (11 : F) := by
     rw [h_gsyn10]
     have h11_gs : gs + (10 : F) * gs = (11 : F) * gs := by
       calc gs + (10 : F) * gs
@@ -20974,7 +20974,7 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
         _ = (11 : F) * gs := by rw [add_comm (1 : F) 10]; rfl
     rw [h11_gs]
     exact NonOrderedField.mul_div_cancel_right (11 : F) hgs_ne
-  have hTeff30 : m177_coldDampedEffTemp gs (300 : F) Rcold10 (3 : F) X = (30 : F) := by
+  have hTeff30 : smc_coldDampedEffTemp gs (300 : F) Rcold10 (3 : F) X = (30 : F) := by
     rw [(h_rational gs (300 : F) Rcold10 (3 : F) X hgs hR10_pos hX).2.2.2]
     let K := gs * sq X
     have h3_10 : (3 : F) * 10 = (30 : F) := by
@@ -21012,36 +21012,36 @@ theorem m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_canc
 
 /-- Exact rational per-cycle voltage/charge multiplier `γ(κ) = (2 κ) / (κ + 1)` of a 2-capacitor
     passive Bennet electrostatic charge-doubler shuttle at capacitance modulation ratio `κ > 1`. -/
-def m177_bennetCycleGain {F : Type u} [OrderedField F] (κ : F) : F :=
+def smc_bennetCycleGain {F : Type u} [OrderedField F] (κ : F) : F :=
   ((2 : F) * κ) / (κ + (1 : F))
 
 private theorem p177h2_iterStep_scale {F : Type u} [OrderedField F] (γ : F) :
     ∀ (N : Nat) (v : F),
-      m177_iterStep (fun x : F => γ * x) N v =
-        m177_iterStep (fun x : F => γ * x) N (1 : F) * v
+      smc_iterStep (fun x : F => γ * x) N v =
+        smc_iterStep (fun x : F => γ * x) N (1 : F) * v
   | 0, v => (one_mul v).symm
   | k + 1, v => by
-    show γ * m177_iterStep (fun x : F => γ * x) k v =
-         (γ * m177_iterStep (fun x : F => γ * x) k (1 : F)) * v
+    show γ * smc_iterStep (fun x : F => γ * x) k v =
+         (γ * smc_iterStep (fun x : F => γ * x) k (1 : F)) * v
     rw [p177h2_iterStep_scale γ k v, mul_assoc]
 
 private theorem p177h2_iterStep_pos {F : Type u} [OrderedField F] {γ : F} (hγ : (0 : F) < γ) :
-    ∀ (N : Nat) {v : F}, (0 : F) < v → (0 : F) < m177_iterStep (fun x : F => γ * x) N v
+    ∀ (N : Nat) {v : F}, (0 : F) < v → (0 : F) < smc_iterStep (fun x : F => γ * x) N v
   | 0, _, hv => hv
   | k + 1, _, hv => OrderedField.mul_pos hγ (p177h2_iterStep_pos hγ k hv)
 
 private theorem p177h2_iterStep_ge_seed {F : Type u} [OrderedField F] {γ : F}
     (h1γ : (1 : F) < γ) :
-    ∀ (N : Nat) {v : F}, (0 : F) < v → v ≤ m177_iterStep (fun x : F => γ * x) N v
+    ∀ (N : Nat) {v : F}, (0 : F) < v → v ≤ smc_iterStep (fun x : F => γ * x) N v
   | 0, v, _ => le_refl v
   | k + 1, v, hv => by
     have hγ_pos : (0 : F) < γ := OrderedField.lt_trans OrderedField.zero_lt_one h1γ
-    have hk_le : v ≤ m177_iterStep (fun x : F => γ * x) k v :=
+    have hk_le : v ≤ smc_iterStep (fun x : F => γ * x) k v :=
       p177h2_iterStep_ge_seed h1γ k hv
-    have hk_pos : (0 : F) < m177_iterStep (fun x : F => γ * x) k v :=
+    have hk_pos : (0 : F) < smc_iterStep (fun x : F => γ * x) k v :=
       p177h2_iterStep_pos hγ_pos k hv
-    have h_step : m177_iterStep (fun x : F => γ * x) k v <
-        γ * m177_iterStep (fun x : F => γ * x) k v := by
+    have h_step : smc_iterStep (fun x : F => γ * x) k v <
+        γ * smc_iterStep (fun x : F => γ * x) k v := by
       have hm := _root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right hk_pos h1γ
       rw [one_mul] at hm
       exact hm
@@ -21049,13 +21049,13 @@ private theorem p177h2_iterStep_ge_seed {F : Type u} [OrderedField F] {γ : F}
 
 private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
     ((1 : F) < (3 : F)) ∧
-    (m177_bennetCycleGain (3 : F) = (3 : F) / (2 : F)) ∧
-    (m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 6 (1 : F) = (729 : F) / (64 : F)) ∧
+    (smc_bennetCycleGain (3 : F) = (3 : F) / (2 : F)) ∧
+    (smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 6 (1 : F) = (729 : F) / (64 : F)) ∧
     ((11 : F) < (729 : F) / (64 : F)) ∧
     ((129 : F) < sq ((729 : F) / (64 : F))) := by
   have h1_lt_3 : (1 : F) < (3 : F) := by
     show (1 : F) < ((1 : F) + 1) + 1
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [add_assoc (1 : F) 1 1, add_comm (1 : F) ((1 : F) + 1), _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     exact _root_.AxiomaticCircuits.two_pos
   have h2_ne : (2 : F) ≠ 0 := _root_.AxiomaticCircuits.two_ne_zero
@@ -21072,8 +21072,8 @@ private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
   have h2_32 : (2 : F) * 32 = (64 : F) := _root_.AxiomaticCircuits.shared_485_p06_two_mul 32
   have h3_add_1 : (3 : F) + 1 = (4 : F) :=
     add_assoc ((1 : F) + 1) 1 1
-  have h_gain3 : m177_bennetCycleGain (3 : F) = (3 : F) / (2 : F) := by
-    unfold m177_bennetCycleGain
+  have h_gain3 : smc_bennetCycleGain (3 : F) = (3 : F) / (2 : F) := by
+    unfold smc_bennetCycleGain
     rw [h3_add_1, ← h22]
     exact p177g4_nof_div_cancel_left (3 : F) (2 : F) (2 : F) h2_ne h2_ne
   have h3_add_3 : (3 : F) + 3 = (6 : F) := by
@@ -21095,27 +21095,27 @@ private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
     show (3 : F) * ((3 : F) * 81) = (9 : F) * 81
     rw [← mul_assoc (3 : F) 3 81, h33]
   have h_iter6 :
-      m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 6 (1 : F) =
+      smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 6 (1 : F) =
         (729 : F) / (64 : F) := by
-    have hs1 : m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 1 (1 : F) =
+    have hs1 : smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 1 (1 : F) =
         (3 : F) / (2 : F) := mul_one ((3 : F) / (2 : F))
-    have hs2 : m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 2 (1 : F) =
+    have hs2 : smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 2 (1 : F) =
         (9 : F) / (4 : F) := by
-      show ((3 : F) / (2 : F)) * m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 1 (1 : F) = _
+      show ((3 : F) / (2 : F)) * smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 1 (1 : F) = _
       rw [hs1, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) 3 2 3 2 h2_ne h2_ne, h33, h22]
-    have hs3 : m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 3 (1 : F) =
+    have hs3 : smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 3 (1 : F) =
         (27 : F) / (8 : F) := by
-      show ((3 : F) / (2 : F)) * m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 2 (1 : F) = _
+      show ((3 : F) / (2 : F)) * smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 2 (1 : F) = _
       rw [hs2, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) 3 2 9 4 h2_ne h4_ne, h3_9, h24]
-    have hs4 : m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 4 (1 : F) =
+    have hs4 : smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 4 (1 : F) =
         (81 : F) / (16 : F) := by
-      show ((3 : F) / (2 : F)) * m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 3 (1 : F) = _
+      show ((3 : F) / (2 : F)) * smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 3 (1 : F) = _
       rw [hs3, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) 3 2 27 8 h2_ne h8_ne, h3_27, h28]
-    have hs5 : m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 5 (1 : F) =
+    have hs5 : smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 5 (1 : F) =
         (243 : F) / (32 : F) := by
-      show ((3 : F) / (2 : F)) * m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 4 (1 : F) = _
+      show ((3 : F) / (2 : F)) * smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 4 (1 : F) = _
       rw [hs4, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) 3 2 81 16 h2_ne h16_ne, h3_81, h2_16]
-    show ((3 : F) / (2 : F)) * m177_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 5 (1 : F) = _
+    show ((3 : F) / (2 : F)) * smc_iterStep (fun x : F => ((3 : F) / (2 : F)) * x) 5 (1 : F) = _
     rw [hs5, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) 3 2 243 32 h2_ne h32_ne, h3_243, h2_32]
   have h4_16 : (4 : F) * 16 = (64 : F) := by
     show ((2 : F) + 2) * 16 = (32 : F) + 32
@@ -21164,7 +21164,7 @@ private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
   have h25_pos : (0 : F) < (25 : F) :=
     add_pos (add_pos p177_ten_pos p177_ten_pos) orderedField_five_pos
   have h_11_lt : (11 : F) < (729 : F) / (64 : F) := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [h_quot_decomp, add_comm (11 : F) ((25 : F) / (64 : F)), _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     exact _root_.AxiomaticCircuits.div_pos h25_pos h64_pos
   have h_sq11 : sq (11 : F) = ((100 : F) + 20) + 1 := by
@@ -21184,7 +21184,7 @@ private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
       show (16 : F) + ((8 : F) + 1) = (8 : F) * 3 + 1
       rw [← add_assoc (16 : F) 8 1, h_8_3]
     have h_8_3_lt_25 : (8 : F) * 3 < (25 : F) := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [h_25_eq, add_comm ((8 : F) * 3) 1, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
       exact OrderedField.zero_lt_one
     have h11_eq_8_3 : (11 : F) = (8 : F) + 3 := by
@@ -21197,7 +21197,7 @@ private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
       rw [← add_assoc ((16 : F) + 8) 8 1, add_assoc (16 : F) 8 8]
       rfl
     have h_32_lt_11_3 : (32 : F) < (11 : F) * 3 := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       rw [h_11_3, add_comm (32 : F) 1, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
       exact OrderedField.zero_lt_one
     have h11_pos : (0 : F) < (11 : F) := add_pos p177_ten_pos OrderedField.zero_lt_one
@@ -21235,7 +21235,7 @@ private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
     exact _root_.AxiomaticCircuits.ord_lt_of_lt_of_le h_lt1 h_le2
   exact ⟨h1_lt_3, h_gain3, h_iter6, h_11_lt, h_129_lt_sq⟩
 
-/-- **Theorem 177.79 (`m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley_rowe`)**:
+/-- **Theorem 177.79 (`smc_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley_rowe`)**:
     **Constant-Charge Capacitive Elastance Squeeze Transduction & Passive Bennet `(2 κ) / (κ + 1)` Exponential Seed-Charge Multiplier**:
     Over ANY `[OrderedField F]`:
     1. **Open-Circuit Capacitive Elastance Squeeze (`C_max → C_min = C_max / κ`, `1 < κ`)**:
@@ -21249,16 +21249,16 @@ private theorem p177h2_bennet_six_cycle_numerals {F : Type u} [OrderedField F] :
        - **Exact 2-Capacitor Bennet Charge-Sharing Equilibrium Step (`T177.68` bridge)**:
          pre-charging `C_store = C0` and `C_var = C0` to `V_n`, squeezing `C_var` at constant charge `C0 * V_n`
          to `C0 / κ` (open-circuit voltage `κ * V_n`), and sharing `C0 / κ` back into `C0` yields exact equilibrium
-         voltage **`m177_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = m177_bennetCycleGain κ * Vn`** with
-         `m177_bennetCycleGain κ = (2 * κ) / (κ + 1)`;
+         voltage **`smc_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = smc_bennetCycleGain κ * Vn`** with
+         `smc_bennetCycleGain κ = (2 * κ) / (κ + 1)`;
        - **Universal Gain Bounds & Monotone Exponential Growth for EVERY `κ > 1`**:
-         for ANY capacitance modulation `1 < κ`, **`1 < m177_bennetCycleGain κ ∧ m177_bennetCycleGain κ < 2`**,
-         and iterating `N` cycles (`m177_iterStep (fun v => γ * v) N Vseed`) from any passive contact-potential
+         for ANY capacitance modulation `1 < κ`, **`1 < smc_bennetCycleGain κ ∧ smc_bennetCycleGain κ < 2`**,
+         and iterating `N` cycles (`smc_iterStep (fun v => γ * v) N Vseed`) from any passive contact-potential
          seed `0 < Vseed` satisfies `V_N = γ^N * Vseed`, `0 < V_N`, `Vseed ≤ V_N`, and **`V_N < V_{N+1}`**;
        - **Concrete 6-Cycle Passive Seed Bootstrap Witness (`κ = 3 ⇒ γ = 3 / 2`)**:
-         `m177_bennetCycleGain 3 = 3 / 2`, and 6 passive cycles multiply `Vseed > 0` to
+         `smc_bennetCycleGain 3 = 3 / 2`, and 6 passive cycles multiply `Vseed > 0` to
          `V6 = (729 / 64) * Vseed > 11 * Vseed` and stored energy `C0 * sq V6 > 129 * (C0 * sq Vseed)`! -/
-theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley_rowe
+theorem smc_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley_rowe
     {F : Type u} [OrderedField F] :
     (∀ (Cmax κ Q0 : F), (0 : F) < Cmax → (1 : F) < κ → Q0 ≠ 0 →
       let Cmin := Cmax / κ
@@ -21275,20 +21275,20 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
       E2_final - E2_init = (κ - (1 : F)) * (sq Q0 / Cmax) ∧
       (0 : F) < E2_final - E2_init) ∧
     ((∀ (C0 κ Vn : F), (0 : F) < C0 → (1 : F) < κ →
-        m177_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = m177_bennetCycleGain κ * Vn) ∧
+        smc_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = smc_bennetCycleGain κ * Vn) ∧
      (∀ κ : F, (1 : F) < κ →
-        (1 : F) < m177_bennetCycleGain κ ∧ m177_bennetCycleGain κ < (2 : F)) ∧
+        (1 : F) < smc_bennetCycleGain κ ∧ smc_bennetCycleGain κ < (2 : F)) ∧
      (∀ (κ Vseed : F) (N : Nat), (1 : F) < κ → (0 : F) < Vseed →
-        let γ := m177_bennetCycleGain κ
+        let γ := smc_bennetCycleGain κ
         let stepFn := fun v : F => γ * v
-        m177_iterStep stepFn N Vseed = m177_iterStep stepFn N (1 : F) * Vseed ∧
-        (0 : F) < m177_iterStep stepFn N Vseed ∧
-        Vseed ≤ m177_iterStep stepFn N Vseed ∧
-        m177_iterStep stepFn N Vseed < m177_iterStep stepFn (N + 1) Vseed) ∧
+        smc_iterStep stepFn N Vseed = smc_iterStep stepFn N (1 : F) * Vseed ∧
+        (0 : F) < smc_iterStep stepFn N Vseed ∧
+        Vseed ≤ smc_iterStep stepFn N Vseed ∧
+        smc_iterStep stepFn N Vseed < smc_iterStep stepFn (N + 1) Vseed) ∧
      ((1 : F) < (3 : F) ∧
-      m177_bennetCycleGain (3 : F) = (3 : F) / (2 : F) ∧
+      smc_bennetCycleGain (3 : F) = (3 : F) / (2 : F) ∧
       (∀ (C0 Vseed : F), (0 : F) < C0 → (0 : F) < Vseed →
-        let V6 := m177_iterStep (fun v : F => m177_bennetCycleGain (3 : F) * v) 6 Vseed
+        let V6 := smc_iterStep (fun v : F => smc_bennetCycleGain (3 : F) * v) 6 Vseed
         V6 = ((729 : F) / (64 : F)) * Vseed ∧
         (11 : F) * Vseed < V6 ∧
         (129 : F) * (C0 * sq Vseed) < C0 * sq V6))) := by
@@ -21313,9 +21313,9 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
     have hCmax_ne : Cmax ≠ 0 := ne_of_gt hCmax
     have hCmin_pos : (0 : F) < Cmin := _root_.AxiomaticCircuits.div_pos hCmax hκ_pos
     have hCmin_ne : Cmin ≠ 0 := ne_of_gt hCmin_pos
-    have hκm1_pos : (0 : F) < κ - (1 : F) := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h1κ
+    have hκm1_pos : (0 : F) < κ - (1 : F) := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h1κ
     have hCmin_lt : Cmin < Cmax := by
-      apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
       have hdiff : Cmax - Cmax / κ = (Cmax * (κ - (1 : F))) / κ := by
         calc Cmax - Cmax / κ
           _ = (Cmax * κ) / κ - (Cmax * (1 : F)) / κ := by
@@ -21358,7 +21358,7 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
     exact ⟨hCmin_pos, hCmin_lt, hV1, hCV0, hCV1, hE_final, hE_gain, hE_gain_pos⟩
   have h_bennet_eq :
       ∀ (C0 κ Vn : F), (0 : F) < C0 → (1 : F) < κ →
-        m177_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = m177_bennetCycleGain κ * Vn := by
+        smc_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = smc_bennetCycleGain κ * Vn := by
     intro C0 κ Vn hC0 h1κ
     have hκ_pos : (0 : F) < κ := OrderedField.lt_trans OrderedField.zero_lt_one h1κ
     have hκ_ne : κ ≠ 0 := ne_of_gt hκ_pos
@@ -21366,7 +21366,7 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
     have hκ1_ne : κ + (1 : F) ≠ 0 := ne_of_gt hκ1_pos
     have h_den_pos : (0 : F) < C0 + C0 / κ := add_pos hC0 (_root_.AxiomaticCircuits.div_pos hC0 hκ_pos)
     have h_den_ne : C0 + C0 / κ ≠ 0 := ne_of_gt h_den_pos
-    unfold m177_capShareEqVolt m177_bennetCycleGain
+    unfold smc_capShareEqVolt smc_bennetCycleGain
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq h_den_ne).mpr
     have h_num : C0 * Vn + (C0 / κ) * (κ * Vn) = ((2 : F) * C0) * Vn := by
@@ -21394,15 +21394,15 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
     rw [h_num, h_den_sum, ← mul_assoc ((C0 * (κ + (1 : F))) / κ), h_prod]
   have h_gain_bounds :
       ∀ κ : F, (1 : F) < κ →
-        (1 : F) < m177_bennetCycleGain κ ∧ m177_bennetCycleGain κ < (2 : F) := by
+        (1 : F) < smc_bennetCycleGain κ ∧ smc_bennetCycleGain κ < (2 : F) := by
     intro κ h1κ
     have hκ_pos : (0 : F) < κ := OrderedField.lt_trans OrderedField.zero_lt_one h1κ
     have hκ1_pos : (0 : F) < κ + (1 : F) := add_pos hκ_pos OrderedField.zero_lt_one
     have hκ1_ne : κ + (1 : F) ≠ 0 := ne_of_gt hκ1_pos
     refine ⟨?_, ?_⟩
-    · apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
-      have hdiff1 : m177_bennetCycleGain κ - (1 : F) = (κ - (1 : F)) / (κ + (1 : F)) := by
-        unfold m177_bennetCycleGain
+    · apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
+      have hdiff1 : smc_bennetCycleGain κ - (1 : F) = (κ - (1 : F)) / (κ + (1 : F)) := by
+        unfold smc_bennetCycleGain
         calc ((2 : F) * κ) / (κ + (1 : F)) - (1 : F)
           _ = ((2 : F) * κ) / (κ + (1 : F)) - (κ + (1 : F)) / (κ + (1 : F)) := by
             rw [_root_.AxiomaticCircuits.NonOrderedField.div_self hκ1_ne]
@@ -21412,10 +21412,10 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
                 neg_add κ 1, add_add_add_comm κ κ (-κ) (-(1 : F)),
                 add_neg_cancel κ, zero_add, ← sub_eq_add_neg]
       rw [hdiff1]
-      exact _root_.AxiomaticCircuits.div_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h1κ) hκ1_pos
-    · apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
-      have hdiff2 : (2 : F) - m177_bennetCycleGain κ = (2 : F) / (κ + (1 : F)) := by
-        unfold m177_bennetCycleGain
+      exact _root_.AxiomaticCircuits.div_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h1κ) hκ1_pos
+    · apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
+      have hdiff2 : (2 : F) - smc_bennetCycleGain κ = (2 : F) / (κ + (1 : F)) := by
+        unfold smc_bennetCycleGain
         calc (2 : F) - ((2 : F) * κ) / (κ + (1 : F))
           _ = ((2 : F) * (κ + (1 : F))) / (κ + (1 : F)) - ((2 : F) * κ) / (κ + (1 : F)) := by
             rw [NonOrderedField.mul_div_cancel_right (2 : F) hκ1_ne]
@@ -21428,19 +21428,19 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
       exact _root_.AxiomaticCircuits.div_pos _root_.AxiomaticCircuits.two_pos hκ1_pos
   have h_iter :
       ∀ (κ Vseed : F) (N : Nat), (1 : F) < κ → (0 : F) < Vseed →
-        let γ := m177_bennetCycleGain κ
+        let γ := smc_bennetCycleGain κ
         let stepFn := fun v : F => γ * v
-        m177_iterStep stepFn N Vseed = m177_iterStep stepFn N (1 : F) * Vseed ∧
-        (0 : F) < m177_iterStep stepFn N Vseed ∧
-        Vseed ≤ m177_iterStep stepFn N Vseed ∧
-        m177_iterStep stepFn N Vseed < m177_iterStep stepFn (N + 1) Vseed := by
+        smc_iterStep stepFn N Vseed = smc_iterStep stepFn N (1 : F) * Vseed ∧
+        (0 : F) < smc_iterStep stepFn N Vseed ∧
+        Vseed ≤ smc_iterStep stepFn N Vseed ∧
+        smc_iterStep stepFn N Vseed < smc_iterStep stepFn (N + 1) Vseed := by
     intro κ Vseed N h1κ hVseed γ stepFn
     have h1γ : (1 : F) < γ := (h_gain_bounds κ h1κ).1
     have hγ_pos : (0 : F) < γ := OrderedField.lt_trans OrderedField.zero_lt_one h1γ
-    have hVN_pos : (0 : F) < m177_iterStep stepFn N Vseed :=
+    have hVN_pos : (0 : F) < smc_iterStep stepFn N Vseed :=
       p177h2_iterStep_pos hγ_pos N hVseed
-    have hVN_lt : m177_iterStep stepFn N Vseed < m177_iterStep stepFn (N + 1) Vseed := by
-      show m177_iterStep stepFn N Vseed < γ * m177_iterStep stepFn N Vseed
+    have hVN_lt : smc_iterStep stepFn N Vseed < smc_iterStep stepFn (N + 1) Vseed := by
+      show smc_iterStep stepFn N Vseed < γ * smc_iterStep stepFn N Vseed
       have hm := _root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right hVN_pos h1γ
       rw [one_mul] at hm
       exact hm
@@ -21450,7 +21450,7 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
   refine ⟨h_part_a, h_bennet_eq, h_gain_bounds, h_iter, ⟨hn6.1, hn6.2.1, ?_⟩⟩
   intro C0 Vseed hC0 hVseed V6
   have hV6_eq : V6 = ((729 : F) / (64 : F)) * Vseed := by
-    show m177_iterStep (fun x : F => m177_bennetCycleGain (3 : F) * x) 6 Vseed = _
+    show smc_iterStep (fun x : F => smc_bennetCycleGain (3 : F) * x) 6 Vseed = _
     rw [hn6.2.1, p177h2_iterStep_scale ((3 : F) / (2 : F)) 6 Vseed, hn6.2.2.1]
   have hV6_gt11 : (11 : F) * Vseed < V6 := by
     rw [hV6_eq]
@@ -21467,7 +21467,7 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
 
 /-! #### Theorem 177.80: 80-Theorem Grand Master Categorical, Casimir/ZPE & Emergent Hardware Synthesis -/
 
-/-- **Theorem 177.80 (`m177_eighty_theorem_categorical_casimir_zpe_and_emergent_hardware_synthesis`)**:
+/-- **Theorem 177.80 (`smc_eighty_theorem_categorical_casimir_zpe_and_emergent_hardware_synthesis`)**:
     **80-Theorem Grand Master Categorical, Casimir/ZPE & Emergent Hardware Synthesis over `[OrderedField F]`**:
     Zero-axiom grand capstone theorem unifying the 70-theorem categorical & emergent multi-port foundation
     (`T177.70`) with the dynamical Casimir, Zobel mode-exclusion recycling, sub-ambient gyrator cold-damping,
@@ -21494,9 +21494,9 @@ theorem m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley
        Constant-charge mechanical-to-electrical energy gain `(κ - 1)(Q₀² / C_max) > 0`, exact 2-capacitor
        charge-sharing Bennet multiplier `γ = (2 κ) / (κ + 1) ∈ (1, 2)`, strict exponential seed growth
        `V_N < V_{N+1}`, and 6-cycle `κ = 3` (`γ = 3/2`) `729/64 > 11×` voltage / `> 129×` energy bootstrap! -/
-theorem m177_eighty_theorem_categorical_casimir_zpe_and_emergent_hardware_synthesis
+theorem smc_eighty_theorem_categorical_casimir_zpe_and_emergent_hardware_synthesis
     {F : Type u} [OrderedField F] :
-    (((∀ (ψ : m177_FieldHom (ComplexExt F) (ComplexExt F)),
+    (((∀ (ψ : smc_FieldHom (ComplexExt F) (ComplexExt F)),
           (∀ x : F, ψ.toFun (ComplexExt.ofReal x) = ComplexExt.ofReal x) →
           ((∀ z : ComplexExt F, ψ.toFun z = z) ∨
            (∀ z : ComplexExt F, ψ.toFun z = ComplexExt.conj z))) ∧
@@ -21505,62 +21505,62 @@ theorem m177_eighty_theorem_categorical_casimir_zpe_and_emergent_hardware_synthe
           ComplexExt.normSq
             ((ComplexExt.one - ComplexExt.ofReal x * ComplexExt.I) /
              (ComplexExt.one + ComplexExt.ofReal x * ComplexExt.I)) = 1) ∧
-       (∀ {m n : Nat} (R : m177_OpenPortRel F m n),
-          (m177_isPassiveOpenPort R ∧ m177_isPassiveOpenPort (m177_converseOpenPort R)) ↔
-            m177_isLosslessOpenPort R) ∧
+       (∀ {m n : Nat} (R : smc_OpenPortRel F m n),
+          (smc_isPassiveOpenPort R ∧ smc_isPassiveOpenPort (smc_converseOpenPort R)) ↔
+            smc_isLosslessOpenPort R) ∧
        (∀ (Vp Ip I0p : Fin 4 → ComplexExt F) (V0 : ComplexExt F),
-          m177_isPlmStarApexKclSolution (10 : F) 100 1000 10000
-            m177_plmThreeShortMask Vp Ip I0p V0 →
+          smc_isPlmStarApexKclSolution (10 : F) 100 1000 10000
+            smc_plmThreeShortMask Vp Ip I0p V0 →
           V0 = ComplexExt.ofReal (50 : F) ∧ (10 : F) < V0.re)) ∧
       ((∀ (γ κ : F) (z1 z2 : ComplexExt F),
-          m177_ptDimerAct γ κ (m177_ptDimerAct γ κ z1 z2).1 (m177_ptDimerAct γ κ z1 z2).2 =
+          smc_ptDimerAct γ κ (smc_ptDimerAct γ κ z1 z2).1 (smc_ptDimerAct γ κ z1 z2).2 =
             (ComplexExt.ofReal (sq κ - sq γ) * z1, ComplexExt.ofReal (sq κ - sq γ) * z2)) ∧
        (∀ (κ t : F), κ ≠ 0 →
-          m177_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) ∧
-          m177_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) ∧
-          let w := m177_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
+          smc_ptDimerAct κ κ ComplexExt.one ComplexExt.zero ≠ (ComplexExt.zero, ComplexExt.zero) ∧
+          smc_ptDimerAct κ κ ⟨0, 1⟩ ⟨1, 0⟩ = (ComplexExt.zero, ComplexExt.zero) ∧
+          let w := smc_ptEP2Propagator κ t ⟨0, 1⟩ ⟨-(1 : F), 0⟩
           ComplexExt.normSq w.1 + ComplexExt.normSq w.2 = (2 : F) + (8 : F) * sq (κ * t))) ∧
       ((∀ (Z0 : F) (ZL : ComplexExt F), Z0 ≠ 0 → ZL ≠ ComplexExt.zero →
-          let M := m177_quarterWaveABCD Z0
-          m177_abcdDet M = ComplexExt.one ∧
+          let M := smc_quarterWaveABCD Z0
+          smc_abcdDet M = ComplexExt.one ∧
           (M.A * ZL + M.B) / (M.C * ZL + M.D) = ComplexExt.ofReal (sq Z0) / ZL) ∧
        (∀ (R0 RL XL : F), (0 : F) < R0 → RL + R0 ≠ 0 →
           let ZL : ComplexExt F := ⟨RL, XL⟩
           let Γ : ComplexExt F := (ZL - ComplexExt.ofReal R0) / (ZL + ComplexExt.ofReal R0)
           (1 : F) - ComplexExt.normSq Γ = ((4 : F) * R0 * RL) / (sq (R0 + RL) + sq XL))) ∧
       ((∀ (C1 C2 V1 V2 : F), (0 : F) < C1 → (0 : F) < C2 →
-          let Veq := m177_capShareEqVolt C1 C2 V1 V2
+          let Veq := smc_capShareEqVolt C1 C2 V1 V2
           C1 * Veq + C2 * Veq = C1 * V1 + C2 * V2 ∧
           (C1 * sq V1 + C2 * sq V2) - (C1 + C2) * sq Veq =
             ((C1 * C2) / (C1 + C2)) * sq (V1 - V2)) ∧
        (∀ (m : Nat) (C Vdd : F), (0 : F) < C → Vdd ≠ 0 →
-          let NF := m177_natCastField ((m + 1) + 1)
+          let NF := smc_natCastField ((m + 1) + 1)
           let dV := Vdd / NF
           NF * (C * sq dV) = ((1 : F) / NF) * (C * sq Vdd) ∧
           ((1 : F) / NF) * (C * sq Vdd) < C * sq Vdd)) ∧
       (∀ (C V : F), (0 : F) < C → V ≠ 0 →
-        let wA := m177_share12 (m177_share23 (m177_share12 (V, (0 : F), (0 : F))))
-        let wB := m177_share23 (m177_share12 (m177_share23 (V, (0 : F), (0 : F))))
+        let wA := smc_share12 (smc_share23 (smc_share12 (V, (0 : F), (0 : F))))
+        let wB := smc_share23 (smc_share12 (smc_share23 (V, (0 : F), (0 : F))))
         wA.1 ≠ wB.1 ∧
         wB.1 - wA.1 = ((1 : F) / (8 : F)) * V ∧
         C * (sq wB.1 + sq wB.2.1 + sq wB.2.2) - C * (sq wA.1 + sq wA.2.1 + sq wA.2.2) =
           ((1 : F) / (32 : F)) * C * sq V ∧
         (0 : F) < ((1 : F) / (32 : F)) * C * sq V)) ∧
     ((∀ t : F, sq t ≠ (1 : F) →
-        sq (m177_bogoliubovCosh t) - sq (m177_bogoliubovSinh t) = (1 : F)) ∧
+        sq (smc_bogoliubovCosh t) - sq (smc_bogoliubovSinh t) = (1 : F)) ∧
      (∀ (c s : F) (a1 a2 : ComplexExt F), sq c - sq s = (1 : F) →
-        let b := m177_bogoliubovSqueeze c s a1 a2
+        let b := smc_bogoliubovSqueeze c s a1 a2
         ComplexExt.normSq b.1 - ComplexExt.normSq b.2 =
           ComplexExt.normSq a1 - ComplexExt.normSq a2) ∧
      (∀ (hbar w1 w2 s : F), (0 : F) < hbar → (0 : F) < w1 → (0 : F) < w2 → s ≠ 0 →
         hbar * w1 * sq s + hbar * w2 * sq s = hbar * (w1 + w2) * sq s ∧
         (0 : F) < hbar * (w1 + w2) * sq s) ∧
      (∀ t : F, (0 : F) < t → t < (1 : F) →
-        sq (m177_bogoliubovCosh t - m177_bogoliubovSinh t) = sq (((1 : F) - t) / ((1 : F) + t)) ∧
+        sq (smc_bogoliubovCosh t - smc_bogoliubovSinh t) = sq (((1 : F) - t) / ((1 : F) + t)) ∧
         (0 : F) < sq (((1 : F) - t) / ((1 : F) + t)) ∧
         sq (((1 : F) - t) / ((1 : F) + t)) < (1 : F) ∧
-        sq (m177_bogoliubovCosh t - m177_bogoliubovSinh t) *
-          sq (m177_bogoliubovCosh t + m177_bogoliubovSinh t) = (1 : F))) ∧
+        sq (smc_bogoliubovCosh t - smc_bogoliubovSinh t) *
+          sq (smc_bogoliubovCosh t + smc_bogoliubovSinh t) = (1 : F))) ∧
     ((∀ (R0 Xcav : F), (0 : F) < R0 → Xcav ≠ 0 →
         let Z_quiet : ComplexExt F := ⟨0, Xcav⟩
         let Z_dump : ComplexExt F := (ComplexExt.ofReal (sq R0)) / Z_quiet
@@ -21571,47 +21571,47 @@ theorem m177_eighty_theorem_categorical_casimir_zpe_and_emergent_hardware_synthe
         Y_in = ComplexExt.one / ComplexExt.ofReal R0 ∧
         (Z_in - ComplexExt.ofReal R0) / (Z_in + ComplexExt.ofReal R0) = ComplexExt.zero) ∧
      (∀ (R0 Xcav : F), (0 : F) < R0 →
-        m177_casimirZobelQuietFrac R0 Xcav + m177_casimirZobelHarvestFrac R0 Xcav = (1 : F) ∧
-        m177_casimirZobelQuietFrac R0 (0 : F) = (1 : F) ∧
-        m177_casimirZobelHarvestFrac R0 (0 : F) = (0 : F)) ∧
+        smc_casimirZobelQuietFrac R0 Xcav + smc_casimirZobelHarvestFrac R0 Xcav = (1 : F) ∧
+        smc_casimirZobelQuietFrac R0 (0 : F) = (1 : F) ∧
+        smc_casimirZobelHarvestFrac R0 (0 : F) = (0 : F)) ∧
      (∀ (R0 Xcav M : F), (0 : F) < R0 → (0 : F) < M →
         (M * R0 ≤ Xcav ∨ Xcav ≤ -(M * R0)) →
-        m177_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) ∧
-        sq M / ((1 : F) + sq M) ≤ m177_casimirZobelHarvestFrac R0 Xcav)) ∧
+        smc_casimirZobelQuietFrac R0 Xcav ≤ (1 : F) / ((1 : F) + sq M) ∧
+        sq M / ((1 : F) + sq M) ≤ smc_casimirZobelHarvestFrac R0 Xcav)) ∧
     ((∀ (gs Tsensor Rcold Tcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 →
-        m177_coldDampedEffTemp gs Tsensor Rcold Tcold X =
+        smc_coldDampedEffTemp gs Tsensor Rcold Tcold X =
           (gs * sq X * Tsensor + Rcold * Tcold) / (gs * sq X + Rcold) ∧
-        m177_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor) ∧
+        smc_coldDampedEffTemp gs Tsensor Rcold Tsensor X = Tsensor) ∧
      (∀ (gs Tsensor Rcold Tcold X : F),
         (0 : F) < gs → (0 : F) < Rcold → X ≠ 0 → Tcold < Tsensor →
-        let g_syn := m177_gyratorSynCond Rcold X
-        let Teff := m177_coldDampedEffTemp gs Tsensor Rcold Tcold X
+        let g_syn := smc_gyratorSynCond Rcold X
+        let Teff := smc_coldDampedEffTemp gs Tsensor Rcold Tcold X
         let D := (gs + g_syn) / gs
         Tcold < Teff ∧ Teff < Tsensor ∧ (1 : F) < D ∧
         Tsensor - Teff = ((D - (1 : F)) / D) * (Tsensor - Tcold)) ∧
      (∀ (gs X : F), (0 : F) < gs → X ≠ 0 →
-        m177_coldDampedEffTemp gs (300 : F) ((10 : F) * (gs * sq X)) (3 : F) X = (30 : F))) ∧
+        smc_coldDampedEffTemp gs (300 : F) ((10 : F) * (gs * sq X)) (3 : F) X = (30 : F))) ∧
     ((∀ (Cmax κ Q0 : F), (0 : F) < Cmax → (1 : F) < κ → Q0 ≠ 0 →
         (sq Q0 / (Cmax / κ)) - (sq Q0 / Cmax) = (κ - (1 : F)) * (sq Q0 / Cmax) ∧
         (0 : F) < (sq Q0 / (Cmax / κ)) - (sq Q0 / Cmax)) ∧
      (∀ (C0 κ Vn : F), (0 : F) < C0 → (1 : F) < κ →
-        m177_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = m177_bennetCycleGain κ * Vn ∧
-        (1 : F) < m177_bennetCycleGain κ ∧
-        m177_bennetCycleGain κ < (2 : F)) ∧
+        smc_capShareEqVolt C0 (C0 / κ) Vn (κ * Vn) = smc_bennetCycleGain κ * Vn ∧
+        (1 : F) < smc_bennetCycleGain κ ∧
+        smc_bennetCycleGain κ < (2 : F)) ∧
      (∀ (κ Vseed : F) (N : Nat), (1 : F) < κ → (0 : F) < Vseed →
-        let stepFn := fun v : F => m177_bennetCycleGain κ * v
-        m177_iterStep stepFn N Vseed < m177_iterStep stepFn (N + 1) Vseed) ∧
+        let stepFn := fun v : F => smc_bennetCycleGain κ * v
+        smc_iterStep stepFn N Vseed < smc_iterStep stepFn (N + 1) Vseed) ∧
      (∀ (C0 Vseed : F), (0 : F) < C0 → (0 : F) < Vseed →
-        let V6 := m177_iterStep (fun v : F => m177_bennetCycleGain (3 : F) * v) 6 Vseed
+        let V6 := smc_iterStep (fun v : F => smc_bennetCycleGain (3 : F) * v) 6 Vseed
         V6 = ((729 : F) / (64 : F)) * Vseed ∧
         (11 : F) * Vseed < V6 ∧
         (129 : F) * (C0 * sq Vseed) < C0 * sq V6)) := by
-  have h70 := m177_seventy_theorem_categorical_emergent_patterns_grand_synthesis (F := F)
-  have h76 := m177_dynamical_casimir_parametric_manley_rowe_squeezing_conservation (F := F)
-  have h77 := m177_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bridge (F := F)
-  have h78 := m177_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_cancellation (F := F)
-  have h79 := m177_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley_rowe (F := F)
+  have h70 := smc_seventy_theorem_categorical_emergent_patterns_grand_synthesis (F := F)
+  have h76 := smc_dynamical_casimir_parametric_manley_rowe_squeezing_conservation (F := F)
+  have h77 := smc_acoustic_rf_transmission_line_radiation_pressure_casimir_analog_bridge (F := F)
+  have h78 := smc_zero_bias_virtual_ground_casimir_bridge_cold_damping_and_noise_cancellation (F := F)
+  have h79 := smc_casimir_parametric_varactor_adiabatic_frequency_upconversion_manley_rowe (F := F)
   refine ⟨h70, ?_, ?_, ?_, ?_⟩
   · refine ⟨fun t ht => (h76.1.1 t ht).2, h76.1.2.2, ?_, ?_⟩
     · intro hbar w1 w2 s hbar_pos hw1 hw2 hs_ne
@@ -21686,45 +21686,45 @@ private theorem p177j1_div_eq_of_mul_eq {K : Type u} [NonOrderedField K] {a b c 
 
 /-- Symmetrized Weyl–Fock harmonic oscillator energy expectation
     `⟨H⟩_ψ = (ħ ω / 2) · (‖a† ψ‖² + ‖a ψ‖²) / ‖ψ‖²`. -/
-def m177_bosonicWeylEnergy {F : Type u} [OrderedField F]
+def smc_bosonicWeylEnergy {F : Type u} [OrderedField F]
     (hw normPsiSq normAPsiSq normAdagPsiSq : F) : F :=
   ((hw / (2 : F)) * (normAdagPsiSq + normAPsiSq)) / normPsiSq
 
-/-- **Theorem 177.81 (`m177_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_iff`)**:
+/-- **Theorem 177.81 (`smc_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_iff`)**:
     From the canonical bosonic commutation norm relation `‖a† ψ‖² - ‖a ψ‖² = ‖ψ‖²` (`[a, a†] = 1`):
     1. **Exact Fock Number-Plus-Half Decomposition**:
-       `m177_bosonicWeylEnergy hw ‖ψ‖² ‖a ψ‖² ‖a† ψ‖² = hw * (‖a ψ‖² / ‖ψ‖² + 1/2)`,
+       `smc_bosonicWeylEnergy hw ‖ψ‖² ‖a ψ‖² ‖a† ψ‖² = hw * (‖a ψ‖² / ‖ψ‖² + 1/2)`,
     2. **Zero-Point Ground-State Floor & Vacuum Annihilation Criterion**:
        for `hw > 0`, `‖ψ‖² > 0`, `‖a ψ‖² ≥ 0`, `hw / 2 ≤ ⟨H⟩_ψ`, with **equality `⟨H⟩_ψ = hw / 2`
        if and only if `‖a ψ‖² = 0`** (`a |0⟩ = 0`: the ground state contains zero annihilatable quanta),
     3. **Discrete Fock Eigenvalue Ladder**: when `‖a ψ_n‖² = n · ‖ψ_n‖²`,
        `‖a† ψ_n‖² = (n + 1) · ‖ψ_n‖²` and `⟨H⟩_{ψ_n} = hw * (n + 1/2)`. -/
-theorem m177_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_iff
+theorem smc_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_iff
     {F : Type u} [OrderedField F] :
     (∀ (hw normPsiSq normAPsiSq normAdagPsiSq : F),
       normPsiSq ≠ 0 →
       normAdagPsiSq - normAPsiSq = normPsiSq →
-      m177_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq =
+      smc_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq =
         hw * (normAPsiSq / normPsiSq + (1 : F) / (2 : F))) ∧
     (∀ (hw normPsiSq normAPsiSq normAdagPsiSq : F),
       (0 : F) < hw → (0 : F) < normPsiSq → (0 : F) ≤ normAPsiSq →
       normAdagPsiSq - normAPsiSq = normPsiSq →
-      hw / (2 : F) ≤ m177_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq ∧
-      (m177_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq = hw / (2 : F) ↔
+      hw / (2 : F) ≤ smc_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq ∧
+      (smc_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq = hw / (2 : F) ↔
         normAPsiSq = 0)) ∧
     (∀ (hw normPsiSq : F) (n : Nat),
       normPsiSq ≠ 0 →
-      let normA := m177_natCastField n * normPsiSq
-      let normAdag := m177_natCastField (n + 1) * normPsiSq
+      let normA := smc_natCastField n * normPsiSq
+      let normAdag := smc_natCastField (n + 1) * normPsiSq
       normAdag - normA = normPsiSq ∧
-      m177_bosonicWeylEnergy hw normPsiSq normA normAdag =
-        hw * (m177_natCastField n + (1 : F) / (2 : F))) := by
+      smc_bosonicWeylEnergy hw normPsiSq normA normAdag =
+        hw * (smc_natCastField n + (1 : F) / (2 : F))) := by
   have h2ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
   have h_decomp :
       ∀ (hw normPsiSq normAPsiSq normAdagPsiSq : F),
         normPsiSq ≠ 0 →
         normAdagPsiSq - normAPsiSq = normPsiSq →
-        m177_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq =
+        smc_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq =
           hw * (normAPsiSq / normPsiSq + (1 : F) / (2 : F)) := by
     intro hw pSq aSq adSq hp hccr
     have had : adSq = pSq + aSq := by
@@ -21732,7 +21732,7 @@ theorem m177_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_if
         _ = (adSq - aSq) + aSq := by
           rw [sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero]
         _ = pSq + aSq := by rw [hccr]
-    unfold m177_bosonicWeylEnergy
+    unfold smc_bosonicWeylEnergy
     rw [had]
     have hsum : (pSq + aSq) + aSq = pSq + (2 : F) * aSq := by
       rw [add_assoc, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul aSq]
@@ -21757,12 +21757,12 @@ theorem m177_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_if
     have hp_ne : pSq ≠ 0 := ne_of_gt hp
     have hd := h_decomp hw pSq aSq adSq hp_ne hccr
     have hgap :
-        m177_bosonicWeylEnergy hw pSq aSq adSq - hw / (2 : F) = hw * (aSq / pSq) := by
+        smc_bosonicWeylEnergy hw pSq aSq adSq - hw / (2 : F) = hw * (aSq / pSq) := by
       rw [hd, mul_add, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc hw 1 2, mul_one,
           sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
     have hquot_nn : (0 : F) ≤ aSq / pSq := _root_.AxiomaticCircuits.shared_715_p05_div_nonneg ha hp
     have hprod_nn : (0 : F) ≤ hw * (aSq / pSq) := _root_.AxiomaticCircuits.mul_nonneg (le_of_lt hhw) hquot_nn
-    have hle : hw / (2 : F) ≤ m177_bosonicWeylEnergy hw pSq aSq adSq := by
+    have hle : hw / (2 : F) ≤ smc_bosonicWeylEnergy hw pSq aSq adSq := by
       apply _root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mp
       rw [hgap]
       exact hprod_nn
@@ -21785,45 +21785,45 @@ theorem m177_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_if
           _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, mul_one]
   · intro hw pSq n hp_ne
     dsimp
-    have hcast : m177_natCastField (n + 1) = m177_natCastField n + (1 : F) := rfl
+    have hcast : smc_natCastField (n + 1) = smc_natCastField n + (1 : F) := rfl
     have hccr :
-        m177_natCastField (n + 1) * pSq - m177_natCastField n * pSq = pSq := by
-      rw [hcast, add_mul, one_mul, add_comm (m177_natCastField n * pSq) pSq,
+        smc_natCastField (n + 1) * pSq - smc_natCastField n * pSq = pSq := by
+      rw [hcast, add_mul, one_mul, add_comm (smc_natCastField n * pSq) pSq,
           sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
     refine ⟨hccr, ?_⟩
-    rw [h_decomp hw pSq (m177_natCastField n * pSq) (m177_natCastField (n + 1) * pSq) hp_ne hccr]
-    have hdiv : (m177_natCastField n * pSq) / pSq = m177_natCastField n := by
+    rw [h_decomp hw pSq (smc_natCastField n * pSq) (smc_natCastField (n + 1) * pSq) hp_ne hccr]
+    have hdiv : (smc_natCastField n * pSq) / pSq = smc_natCastField n := by
       apply p177j1_div_eq_of_mul_eq hp_ne
-      exact mul_comm pSq (m177_natCastField n)
+      exact mul_comm pSq (smc_natCastField n)
     rw [hdiv]
 
 /-! #### 2. Public Definitions & Theorem 177.82: Circuit-QED Zero-Point Virial Equipartition -/
 
 /-- Zero-point charge variance `σ_{Q,0}² = ħ / (2 Z₀)` of a quantum LC resonator. -/
-def m177_zpeChargeVar {F : Type u} [OrderedField F] (hbar Z0 : F) : F :=
+def smc_zpeChargeVar {F : Type u} [OrderedField F] (hbar Z0 : F) : F :=
   hbar / ((2 : F) * Z0)
 
 /-- Zero-point magnetic-flux variance `σ_{Φ,0}² = (ħ Z₀) / 2` of a quantum LC resonator. -/
-def m177_zpeFluxVar {F : Type u} [OrderedField F] (hbar Z0 : F) : F :=
+def smc_zpeFluxVar {F : Type u} [OrderedField F] (hbar Z0 : F) : F :=
   (hbar * Z0) / (2 : F)
 
-/-- **Theorem 177.82 (`m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling`)**:
+/-- **Theorem 177.82 (`smc_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling`)**:
     In the Circuit-QED quantum LC ground state (`L = Z₀ / ω₀`, `C = 1 / (ω₀ Z₀)`):
     1. **Minimum-Uncertainty Product & Impedance Ratio**:
        `σ_{Q,0}² · σ_{Φ,0}² = (ħ / 2)²` and `σ_{Φ,0}² / σ_{Q,0}² = Z₀²`,
     2. **Exact Virial Zero-Point Equipartition**:
        magnetic zero-point energy `σ_{Φ,0}² / (2 L) = ħ ω₀ / 4`, electric zero-point energy
        `σ_{Q,0}² / (2 C) = ħ ω₀ / 4`, and total ground-state energy equals `ħ ω₀ / 2`. -/
-theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
+theorem smc_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
     {F : Type u} [OrderedField F]
     (hbar w0 Z0 : F) (hhbar : hbar ≠ 0) (hw0 : w0 ≠ 0) (hZ0 : Z0 ≠ 0) :
-    m177_zpeChargeVar hbar Z0 * m177_zpeFluxVar hbar Z0 = sq (hbar / (2 : F)) ∧
-    m177_zpeFluxVar hbar Z0 / m177_zpeChargeVar hbar Z0 = sq Z0 ∧
+    smc_zpeChargeVar hbar Z0 * smc_zpeFluxVar hbar Z0 = sq (hbar / (2 : F)) ∧
+    smc_zpeFluxVar hbar Z0 / smc_zpeChargeVar hbar Z0 = sq Z0 ∧
     (let L := Z0 / w0
      let C := (1 : F) / (w0 * Z0)
-     m177_zpeFluxVar hbar Z0 / ((2 : F) * L) = (hbar * w0) / (4 : F) ∧
-     m177_zpeChargeVar hbar Z0 / ((2 : F) * C) = (hbar * w0) / (4 : F) ∧
-     m177_lcMeanEnergy L C (m177_zpeChargeVar hbar Z0) (m177_zpeFluxVar hbar Z0) =
+     smc_zpeFluxVar hbar Z0 / ((2 : F) * L) = (hbar * w0) / (4 : F) ∧
+     smc_zpeChargeVar hbar Z0 / ((2 : F) * C) = (hbar * w0) / (4 : F) ∧
+     smc_lcMeanEnergy L C (smc_zpeChargeVar hbar Z0) (smc_zpeFluxVar hbar Z0) =
        (hbar * w0) / (2 : F)) := by
   have h2ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
   have h4ne : (4 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.four_pos
@@ -21831,8 +21831,8 @@ theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
   have h4eq : (2 : F) * (2 : F) = (4 : F) := by
     show ((1 : F) + 1) * (2 : F) = (2 : F) + 2
     rw [add_mul, one_mul]
-  have h_prod : m177_zpeChargeVar hbar Z0 * m177_zpeFluxVar hbar Z0 = sq (hbar / (2 : F)) := by
-    unfold m177_zpeChargeVar m177_zpeFluxVar sq
+  have h_prod : smc_zpeChargeVar hbar Z0 * smc_zpeFluxVar hbar Z0 = sq (hbar / (2 : F)) := by
+    unfold smc_zpeChargeVar smc_zpeFluxVar sq
     rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) hbar ((2 : F) * Z0) (hbar * Z0) (2 : F) h2Zne h2ne,
         (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) hbar (2 : F) hbar (2 : F) h2ne h2ne]
     apply p177j1_div_eq_of_mul_eq (NonOrderedField.mul_ne_zero h2Zne h2ne)
@@ -21847,13 +21847,13 @@ theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
         rw [NonOrderedField.mul_div_cancel_left (hbar * hbar) (NonOrderedField.mul_ne_zero h2ne h2ne)]
       _ = hbar * (hbar * Z0) := by
         rw [mul_comm Z0 (hbar * hbar), mul_assoc]
-  have h_ratio : m177_zpeFluxVar hbar Z0 / m177_zpeChargeVar hbar Z0 = sq Z0 := by
-    have hq_ne : m177_zpeChargeVar hbar Z0 ≠ 0 := by
-      unfold m177_zpeChargeVar
+  have h_ratio : smc_zpeFluxVar hbar Z0 / smc_zpeChargeVar hbar Z0 = sq Z0 := by
+    have hq_ne : smc_zpeChargeVar hbar Z0 ≠ 0 := by
+      unfold smc_zpeChargeVar
       rw [NonOrderedField.div_def]
       exact NonOrderedField.mul_ne_zero hhbar (_root_.AxiomaticCircuits.NonOrderedField.inv_ne_zero h2Zne)
     apply p177j1_div_eq_of_mul_eq hq_ne
-    unfold m177_zpeChargeVar m177_zpeFluxVar sq
+    unfold smc_zpeChargeVar smc_zpeFluxVar sq
     apply Eq.symm
     apply p177j1_div_eq_of_mul_eq h2ne
     calc (2 : F) * ((hbar / ((2 : F) * Z0)) * (Z0 * Z0))
@@ -21874,9 +21874,9 @@ theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
   have hC_ne : (1 : F) / (w0 * Z0) ≠ 0 := by
     rw [NonOrderedField.div_def, one_mul]
     exact _root_.AxiomaticCircuits.NonOrderedField.inv_ne_zero hwZ_ne
-  have h_mag : m177_zpeFluxVar hbar Z0 / ((2 : F) * (Z0 / w0)) = (hbar * w0) / (4 : F) := by
+  have h_mag : smc_zpeFluxVar hbar Z0 / ((2 : F) * (Z0 / w0)) = (hbar * w0) / (4 : F) := by
     apply p177j1_div_eq_of_mul_eq (NonOrderedField.mul_ne_zero h2ne hL_ne)
-    unfold m177_zpeFluxVar
+    unfold smc_zpeFluxVar
     apply Eq.symm
     apply p177j1_div_eq_of_mul_eq h2ne
     calc (2 : F) * (((2 : F) * (Z0 / w0)) * ((hbar * w0) / (4 : F)))
@@ -21892,9 +21892,9 @@ theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
         rw [← mul_assoc (Z0 / w0) w0 hbar, mul_comm (Z0 / w0) w0]
       _ = hbar * Z0 := by
         rw [NonOrderedField.mul_div_cancel_left Z0 hw0, mul_comm Z0 hbar]
-  have h_elec : m177_zpeChargeVar hbar Z0 / ((2 : F) * ((1 : F) / (w0 * Z0))) = (hbar * w0) / (4 : F) := by
+  have h_elec : smc_zpeChargeVar hbar Z0 / ((2 : F) * ((1 : F) / (w0 * Z0))) = (hbar * w0) / (4 : F) := by
     apply p177j1_div_eq_of_mul_eq (NonOrderedField.mul_ne_zero h2ne hC_ne)
-    unfold m177_zpeChargeVar
+    unfold smc_zpeChargeVar
     apply Eq.symm
     apply p177j1_div_eq_of_mul_eq h2Zne
     rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc (2 : F) 1 (w0 * Z0), mul_one,
@@ -21913,14 +21913,14 @@ theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
       _ = ((2 : F) * Z0) * ((2 : F) * (hbar * w0)) := by
         rw [mul_assoc (2 : F) w0 hbar, mul_comm w0 hbar]
   refine ⟨h_mag, h_elec, ?_⟩
-  unfold m177_lcMeanEnergy
+  unfold smc_lcMeanEnergy
   rw [h_mag, h_elec, _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul (hbar * w0)]
   apply p177j1_div_eq_of_mul_eq h4ne
   rw [← h4eq, mul_assoc (2 : F) (2 : F), NonOrderedField.mul_div_cancel_left (hbar * w0) h2ne]
 
 /-! #### 3. Theorem 177.83: Coupled Two-Mode London Dispersion Zero-Point Energy Lowering -/
 
-/-- **Theorem 177.83 (`m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering`)**:
+/-- **Theorem 177.83 (`smc_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering`)**:
     When two identical harmonic modes (`ω₀ > 0, ħ > 0`) couple conservatively with dimensionless
     coupling `0 < κ < 1`, splitting into normal modes `ω₊ > 0, ω₋ > 0` with `ω₊² = ω₀²(1 + κ)`
     and `ω₋² = ω₀²(1 - κ)`:
@@ -21930,7 +21930,7 @@ theorem m177_zero_point_virial_equipartition_and_circuit_qed_impedance_scaling
        `(ħ / 2) * (ω₊ + ω₋) < ħ * ω₀` (coupling two neutral modes strictly lowers their combined
        zero-point ground-state energy),
     4. **Sub-Critical Stability Margin**: `0 < 1 - κ`. -/
-theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
+theorem smc_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
     {F : Type u} [OrderedField F]
     (hbar w0 wPlus wMinus κ : F)
     (hhbar : (0 : F) < hbar) (hw0 : (0 : F) < w0)
@@ -21944,7 +21944,7 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
     wPlus + wMinus < (2 : F) * w0 ∧
     (hbar / (2 : F)) * (wPlus + wMinus) < hbar * w0 ∧
     (0 : F) < (1 : F) - κ := by
-  have h_one_sub_k_pos : (0 : F) < (1 : F) - κ := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hκ1
+  have h_one_sub_k_pos : (0 : F) < (1 : F) - κ := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hκ1
   have h_sum_sq : sq wPlus + sq wMinus = (2 : F) * sq w0 := by
     rw [hSqP, hSqM, ← mul_add]
     have h1 : ((1 : F) + κ) + ((1 : F) - κ) = (2 : F) := by
@@ -21975,7 +21975,7 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
   have h_w04_pos : (0 : F) < sq (sq w0) := OrderedField.mul_pos h_w0sq_pos h_w0sq_pos
   have h_k2_pos : (0 : F) < sq κ := OrderedField.mul_pos hκ0 hκ0
   have h_prod_lt_sq : sq (wPlus * wMinus) < sq (sq w0) := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [h_prod_sq]
     have hsimp : sq (sq w0) - sq (sq w0) * ((1 : F) - sq κ) = sq (sq w0) * sq κ := by
       calc sq (sq w0) - sq (sq w0) * ((1 : F) - sq κ)
@@ -22010,7 +22010,7 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
           rw [h22]
         _ = (2 : F) * sq w0 + (2 : F) * sq w0 := add_mul 2 2 (sq w0)
     rw [hexp1, h_sum_sq, hexp2]
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have hdiff2 :
         ((2 : F) * sq w0 + (2 : F) * sq w0) - ((2 : F) * sq w0 + (2 : F) * (wPlus * wMinus)) =
         (2 : F) * (sq w0 - wPlus * wMinus) := by
@@ -22018,53 +22018,53 @@ theorem m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowerin
           add_add_add_comm ((2 : F) * sq w0) ((2 : F) * sq w0) (-((2 : F) * sq w0)) (-((2 : F) * (wPlus * wMinus))),
           add_neg_cancel, zero_add, ← sub_eq_add_neg, ← mul_sub]
     rw [hdiff2]
-    exact OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_prod_lt)
+    exact OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_prod_lt)
   have h_sum_lt : wPlus + wMinus < (2 : F) * w0 :=
     _root_.AxiomaticCircuits.shared_871_lt_of_sq_lt_sq_pos (add_pos hwP hwM) (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hw0) h_sum_sq_lt
   have h_zpe_lt : (hbar / (2 : F)) * (wPlus + wMinus) < hbar * w0 := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have hhw0 : hbar * w0 = (hbar / (2 : F)) * ((2 : F) * w0) := by
       rw [← mul_assoc (hbar / (2 : F)) (2 : F) w0, mul_comm (hbar / (2 : F)) (2 : F),
           NonOrderedField.mul_div_cancel_left hbar (ne_of_gt _root_.AxiomaticCircuits.two_pos)]
     rw [hhw0, ← mul_sub]
-    exact OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos hhbar _root_.AxiomaticCircuits.two_pos) (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_sum_lt)
+    exact OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos hhbar _root_.AxiomaticCircuits.two_pos) (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_sum_lt)
   exact ⟨h_sum_sq, h_prod_sq, h_prod_lt, h_sum_lt, h_zpe_lt, h_one_sub_k_pos⟩
 
 /-! #### 4. Public Definition & Theorem 177.84: Exact Planck–Callen–Welton Quantum-vs-Thermal Crossover -/
 
 /-- Exact Planck / Callen–Welton mean oscillator energy `E(ħω, B) = (ħω / 2) · (B + 1) / (B - 1)`
     parameterized by Boltzmann factor `B = exp(ħω / k_B T) > 1`. -/
-def m177_planckCallenWeltonEnergy {F : Type u} [OrderedField F] (hw B : F) : F :=
+def smc_planckCallenWeltonEnergy {F : Type u} [OrderedField F] (hw B : F) : F :=
   (hw / (2 : F)) * ((B + (1 : F)) / (B - (1 : F)))
 
-/-- **Theorem 177.84 (`m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal`)**:
-    1. **Bose–Einstein Decomposition**: `m177_planckCallenWeltonEnergy hw B = hw / 2 + hw / (B - 1)`
+/-- **Theorem 177.84 (`smc_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal`)**:
+    1. **Bose–Einstein Decomposition**: `smc_planckCallenWeltonEnergy hw B = hw / 2 + hw / (B - 1)`
        (strictly above the `hw / 2` zero-point floor for every finite temperature `B > 1`),
     2. **Cryogenic Millikelvin Regime (`B ≥ 1001`, e.g., `5 GHz` transmon/JPA at `~35 mK`)**:
        thermal excess `E - hw / 2 = hw / (B - 1) ≤ hw / 1000`, so zero-point energy accounts for
        `> 99.8%` of total oscillator fluctuations,
     3. **Classical High-Temperature Cayley Equipartition & Room-Temperature Scale Gap**:
        under the Cayley Boltzmann map `B = (1 + x/2)/(1 - x/2)` with `x = hw / kBT` (`0 < x < 2`),
-       `m177_planckCallenWeltonEnergy hw B = kBT` identically. -/
-theorem m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal
+       `smc_planckCallenWeltonEnergy hw B = kBT` identically. -/
+theorem smc_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal
     {F : Type u} [OrderedField F] :
     (∀ (hw B : F), (0 : F) < hw → (1 : F) < B →
-      m177_planckCallenWeltonEnergy hw B = hw / (2 : F) + hw / (B - (1 : F)) ∧
-      hw / (2 : F) < m177_planckCallenWeltonEnergy hw B) ∧
+      smc_planckCallenWeltonEnergy hw B = hw / (2 : F) + hw / (B - (1 : F)) ∧
+      hw / (2 : F) < smc_planckCallenWeltonEnergy hw B) ∧
     (∀ (hw B : F), (0 : F) < hw → (1001 : F) ≤ B →
-      m177_planckCallenWeltonEnergy hw B - hw / (2 : F) ≤ hw / (1000 : F)) ∧
+      smc_planckCallenWeltonEnergy hw B - hw / (2 : F) ≤ hw / (1000 : F)) ∧
     (∀ (hw kBT : F), (0 : F) < hw → (0 : F) < kBT → hw < (2 : F) * kBT →
       let x := hw / kBT
       let B := ((1 : F) + x / (2 : F)) / ((1 : F) - x / (2 : F))
-      m177_planckCallenWeltonEnergy hw B = kBT) := by
+      smc_planckCallenWeltonEnergy hw B = kBT) := by
   have h2ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
   have h_bose :
       ∀ (hw B : F), (1 : F) < B →
-        m177_planckCallenWeltonEnergy hw B = hw / (2 : F) + hw / (B - (1 : F)) := by
+        smc_planckCallenWeltonEnergy hw B = hw / (2 : F) + hw / (B - (1 : F)) := by
     intro hw B hB1
-    have hBm1_pos : (0 : F) < B - (1 : F) := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hB1
+    have hBm1_pos : (0 : F) < B - (1 : F) := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hB1
     have hBm1_ne : B - (1 : F) ≠ 0 := ne_of_gt hBm1_pos
-    unfold m177_planckCallenWeltonEnergy
+    unfold smc_planckCallenWeltonEnergy
     have hsplit : (B + (1 : F)) / (B - (1 : F)) = (1 : F) + (2 : F) / (B - (1 : F)) := by
       have hnum : B + (1 : F) = (B - (1 : F)) + (2 : F) := by
         show B + (1 : F) = (B - (1 : F)) + ((1 : F) + 1)
@@ -22084,10 +22084,10 @@ theorem m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal
   · intro hw B hhw hB1
     have hb := h_bose hw B hB1
     refine ⟨hb, ?_⟩
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [hb, add_comm (hw / (2 : F)) (hw / (B - (1 : F))),
         sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
-    exact _root_.AxiomaticCircuits.div_pos hhw (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hB1)
+    exact _root_.AxiomaticCircuits.div_pos hhw (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hB1)
   · intro hw B hhw hB1001
     have h10_pos : (0 : F) < (4 : F) + 4 + 2 :=
       add_pos (add_pos _root_.AxiomaticCircuits.four_pos _root_.AxiomaticCircuits.four_pos) _root_.AxiomaticCircuits.two_pos
@@ -22105,7 +22105,7 @@ theorem m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal
       cases (le_iff_lt_or_eq (1000 : F) (B - (1 : F))).mp h1000_le_Bm1 with
       | inl hlt => exact OrderedField.lt_trans h1000_pos hlt
       | inr heq => rw [← heq]; exact h1000_pos
-    have hB1 : (1 : F) < B := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp hBm1_pos
+    have hB1 : (1 : F) < B := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp hBm1_pos
     rw [h_bose hw B hB1, add_comm (hw / (2 : F)), sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
     apply _root_.AxiomaticCircuits.hyst_sub_nonneg_iff.mp
     have hdiff_div :
@@ -22130,7 +22130,7 @@ theorem m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal
     have hx_pos : (0 : F) < hw / kBT := _root_.AxiomaticCircuits.div_pos hhw hkBT
     have hx_ne : hw / kBT ≠ 0 := ne_of_gt hx_pos
     have hden_pos : (0 : F) < (1 : F) - (hw / kBT) / (2 : F) := by
-      have hdiff_pos : (0 : F) < (2 : F) * kBT - hw := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hlt2
+      have hdiff_pos : (0 : F) < (2 : F) * kBT - hw := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hlt2
       have hq := _root_.AxiomaticCircuits.div_pos hdiff_pos (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hkBT)
       have hrew : ((2 : F) * kBT - hw) / ((2 : F) * kBT) = (1 : F) - (hw / kBT) / (2 : F) := by
         apply p177j1_div_eq_of_mul_eq (NonOrderedField.mul_ne_zero h2ne hk_ne)
@@ -22143,7 +22143,7 @@ theorem m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal
       rw [← hrew]
       exact hq
     have hden_ne : (1 : F) - (hw / kBT) / (2 : F) ≠ 0 := ne_of_gt hden_pos
-    unfold m177_planckCallenWeltonEnergy
+    unfold smc_planckCallenWeltonEnergy
     let x := hw / kBT
     let d := (1 : F) - x / (2 : F)
     have hBp1 : (((1 : F) + x / (2 : F)) / d) + (1 : F) = (2 : F) / d := by
@@ -22204,7 +22204,7 @@ private theorem p177j1_finSum_mul_zero {F : Type u} [OrderedField F] :
     rw [hrec, hlast]
     exact NonOrderedField.add_zero (0 : ComplexExt F)
 
-/-- **Theorem 177.85 (`m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthesis`)**:
+/-- **Theorem 177.85 (`smc_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthesis`)**:
     1. **Passive Multi-Port Vacuum Annihilation Invariance**: for ANY `N`-port passive linear
        mixing matrix `U : Fin N → Fin N → ComplexExt F`, if every input mode sits in the vacuum
        state (`aVec k = ComplexExt.zero`), every output linear combination
@@ -22213,23 +22213,23 @@ private theorem p177j1_finSum_mul_zero {F : Type u} [OrderedField F] :
        squeezing (`|u|² - |v|² = 1`) shifts energy above `ħ ω₀ / 2` by `ħ ω₀ |v|² > 0` iff `v ≠ 0`,
     2. **85-Theorem Master Synthesis**: packages the 80-theorem foundation (`T177.80`) together
        with `T177.81–T177.84`. -/
-theorem m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthesis
+theorem smc_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthesis
     {F : Type u} [OrderedField F] :
     (∀ (N : Nat) (U : Fin N → Fin N → ComplexExt F) (j : Fin N),
       finSum N (fun k => U j k * ComplexExt.zero) = ComplexExt.zero) ∧
     (∀ (hw : F) (u v : ComplexExt F),
       (0 : F) < hw →
       ComplexExt.normSq u - ComplexExt.normSq v = (1 : F) →
-      m177_bosonicWeylEnergy hw (1 : F) (ComplexExt.normSq v) (ComplexExt.normSq u) =
+      smc_bosonicWeylEnergy hw (1 : F) (ComplexExt.normSq v) (ComplexExt.normSq u) =
         hw * (ComplexExt.normSq v + (1 : F) / (2 : F)) ∧
       (hw / (2 : F) <
-        m177_bosonicWeylEnergy hw (1 : F) (ComplexExt.normSq v) (ComplexExt.normSq u) ↔
+        smc_bosonicWeylEnergy hw (1 : F) (ComplexExt.normSq v) (ComplexExt.normSq u) ↔
         v ≠ ComplexExt.zero)) ∧
     (∀ (hw normPsiSq normAPsiSq normAdagPsiSq : F),
       (0 : F) < hw → (0 : F) < normPsiSq → (0 : F) ≤ normAPsiSq →
       normAdagPsiSq - normAPsiSq = normPsiSq →
-      hw / (2 : F) ≤ m177_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq ∧
-      (m177_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq = hw / (2 : F) ↔
+      hw / (2 : F) ≤ smc_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq ∧
+      (smc_bosonicWeylEnergy hw normPsiSq normAPsiSq normAdagPsiSq = hw / (2 : F) ↔
         normAPsiSq = 0)) ∧
     (∀ (hbar w0 wPlus wMinus κ : F),
       (0 : F) < hbar → (0 : F) < w0 → (0 : F) < wPlus → (0 : F) < wMinus →
@@ -22237,10 +22237,10 @@ theorem m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthes
       sq wPlus = sq w0 * ((1 : F) + κ) → sq wMinus = sq w0 * ((1 : F) - κ) →
       (hbar / (2 : F)) * (wPlus + wMinus) < hbar * w0) ∧
     (∀ (hw B : F), (0 : F) < hw → (1 : F) < B →
-      m177_planckCallenWeltonEnergy hw B = hw / (2 : F) + hw / (B - (1 : F)) ∧
-      hw / (2 : F) < m177_planckCallenWeltonEnergy hw B) := by
-  have h81 := m177_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_iff (F := F)
-  have h84 := m177_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal (F := F)
+      smc_planckCallenWeltonEnergy hw B = hw / (2 : F) + hw / (B - (1 : F)) ∧
+      hw / (2 : F) < smc_planckCallenWeltonEnergy hw B) := by
+  have h81 := smc_bosonic_fock_commutator_zero_point_floor_and_vacuum_annihilation_iff (F := F)
+  have h84 := smc_callen_welton_pade_crossover_cryogenic_quantum_vs_room_temp_thermal (F := F)
   refine ⟨fun N U j => p177j1_finSum_mul_zero N (U j), ?_, h81.2.1, ?_, h84.1⟩
   · intro hw u v hhw huv
     have h1_ne : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
@@ -22264,7 +22264,7 @@ theorem m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthes
       exact OrderedField.lt_irrefl _ hlt
     · intro hv_ne
       cases (le_iff_lt_or_eq (hw / (2 : F))
-        (m177_bosonicWeylEnergy hw (1 : F) (ComplexExt.normSq v) (ComplexExt.normSq u))).mp hfl.1 with
+        (smc_bosonicWeylEnergy hw (1 : F) (ComplexExt.normSq v) (ComplexExt.normSq u))).mp hfl.1 with
       | inl hlt => exact hlt
       | inr heq =>
         have hns0 : ComplexExt.normSq v = 0 := hfl.2.mp heq.symm
@@ -22310,7 +22310,7 @@ theorem m177_passive_unitary_multiport_vacuum_invariance_and_eighty_five_synthes
               exact False.elim (OrderedField.lt_irrefl (0 : F) hp)
         exact False.elim (hv_ne (ComplexExt.ext hre0 him0))
   · intro hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM
-    exact (m177_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
+    exact (smc_coupled_oscillator_normal_mode_zero_point_london_dispersion_lowering
       hbar w0 wPlus wMinus κ hhbar hw0 hwP hwM hκ0 hκ1 hSqP hSqM).2.2.2.2.1
 
 end M177BlockJ1BosonicFockVirialLondonPlanckZPE
@@ -22319,24 +22319,24 @@ end M177ZeroAxiomCategoricalRootFoundationModule
 
 
 /-- Compatibility unbundled view for CircuitGraph morphisms (bridging M183/M184 into M177/M185). -/
-abbrev m177_CircuitGraphHom_unbundled {V1 E1 V2 E2 : Nat}
+abbrev smc_CircuitGraphHom_unbundled {V1 E1 V2 E2 : Nat}
     (G1 : CircuitGraph V1 E1) (G2 : CircuitGraph V2 E2) : Type :=
-  m177_CircuitGraphHom ⟨V1, E1, G1⟩ ⟨V2, E2, G2⟩
+  smc_CircuitGraphHom ⟨V1, E1, G1⟩ ⟨V2, E2, G2⟩
 
-def m177_pullback0Cochain_b {K : Type u} {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) : Fin G1.V → K :=
+def smc_pullback0Cochain_b {K : Type u} {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) : Fin G1.V → K :=
   fun v1 => phi2 (f.mapV v1)
 
-def m177_pullback1Cochain_b {K : Type u} {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) (w2 : Fin G2.E → K) : Fin G1.E → K :=
+def smc_pullback1Cochain_b {K : Type u} {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) (w2 : Fin G2.E → K) : Fin G1.E → K :=
   fun e1 => w2 (f.mapE e1)
 
-theorem m177_cochain_pullback_naturality_b
-    {K : Type u} [NonOrderedField K] {G1 G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) (e1 : Fin G1.E) :
-    m175_nof_coboundary G1.graph (m177_pullback0Cochain_b f phi2) e1 =
-      m177_pullback1Cochain_b f (m175_nof_coboundary G2.graph phi2) e1 := by
-  dsimp only [m175_nof_coboundary, m177_pullback0Cochain_b, m177_pullback1Cochain_b]
+theorem smc_cochain_pullback_naturality_b
+    {K : Type u} [NonOrderedField K] {G1 G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom G1 G2) (phi2 : Fin G2.V → K) (e1 : Fin G1.E) :
+    nofFld_nof_coboundary G1.graph (smc_pullback0Cochain_b f phi2) e1 =
+      smc_pullback1Cochain_b f (nofFld_nof_coboundary G2.graph phi2) e1 := by
+  dsimp only [nofFld_nof_coboundary, smc_pullback0Cochain_b, smc_pullback1Cochain_b]
   rw [f.comm_src e1, f.comm_dst e1]
 
 
@@ -22347,8 +22347,8 @@ theorem m177_cochain_pullback_naturality_b
     1. Mac Lane Coherent Symmetric Monoidal E-Category
     ========================================================================== -/
 
-structure CoherentSymMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
-    extends m177_SymMonoidalECat C where
+structure CoherentSymMonoidalECat {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
+    extends smc_SymMonoidalECat C where
   assocHom : (A B D : Obj) → C.Hom (tensorObj (tensorObj A B) D) (tensorObj A (tensorObj B D))
   assocInv : (A B D : Obj) → C.Hom (tensorObj A (tensorObj B D)) (tensorObj (tensorObj A B) D)
   assoc_hom_inv : ∀ A B D, C.equiv (C.comp (assocHom A B D) (assocInv A B D)) (C.id _)
@@ -22390,7 +22390,7 @@ structure CoherentSymMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
     2. Polymorphic Hochschild Cohomology H²(A, M) & Formal Deformations
     ========================================================================== -/
 
-structure AssocAlgOver {R : Type u} (C : m177_CommRingCore R) (A : Type v) where
+structure AssocAlgOver {R : Type u} (C : smc_CommRingCore R) (A : Type v) where
   zero : A
   add : A → A → A
   neg : A → A
@@ -22411,7 +22411,7 @@ structure AssocAlgOver {R : Type u} (C : m177_CommRingCore R) (A : Type v) where
   smul_mul_assoc : ∀ r a b, smul r (mul a b) = mul (smul r a) b
   mul_smul_comm : ∀ r a b, mul a (smul r b) = smul r (mul a b)
 
-structure AlgBimodule {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+structure AlgBimodule {R : Type u} {C : smc_CommRingCore R} {A : Type v}
     (Alg : AssocAlgOver C A) (M : Type v) where
   zero : M
   add : M → M → M
@@ -22430,11 +22430,11 @@ structure AlgBimodule {R : Type u} {C : m177_CommRingCore R} {A : Type v}
   rAct_assoc : ∀ m a b, rAct (rAct m a) b = rAct m (Alg.mul a b)
   lrAct_comm : ∀ a m b, rAct (lAct a m) b = lAct a (rAct m b)
 
-private theorem abm_neg_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+private theorem abm_neg_zero {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) : B.neg B.zero = B.zero := by
   have h := B.add_neg B.zero; rw [B.zero_add] at h; exact h
 
-private theorem abm_neg_add {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+private theorem abm_neg_add {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (x y : M) :
     B.neg (B.add x y) = B.add (B.neg x) (B.neg y) := by
   have h1 : B.add (B.add x y) (B.neg (B.add x y)) = B.zero := B.add_neg _
@@ -22446,7 +22446,7 @@ private theorem abm_neg_add {R : Type u} {C : m177_CommRingCore R} {A M : Type v
   rw [← B.add_assoc, B.neg_add, B.zero_add, ← B.add_assoc, B.neg_add, B.zero_add] at h3
   exact h3
 
-private theorem abm_neg_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+private theorem abm_neg_neg {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (x : M) :
     B.neg (B.neg x) = x := by
   have h := congrArg (fun z => B.add z x) (B.neg_add (B.neg x))
@@ -22454,7 +22454,7 @@ private theorem abm_neg_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v
   rw [B.zero_add, B.add_assoc, B.neg_add, B.add_zero] at h
   exact h
 
-private theorem abm_lAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+private theorem abm_lAct_neg {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (a : A) (m : M) :
     B.lAct a (B.neg m) = B.neg (B.lAct a m) := by
   have hz : B.lAct a B.zero = B.zero := by
@@ -22465,7 +22465,7 @@ private theorem abm_lAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type 
   have h2 := congrArg (fun z => B.add (B.neg (B.lAct a m)) z) h
   dsimp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
 
-private theorem abm_rAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+private theorem abm_rAct_neg {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) (a : A) :
     B.rAct (B.neg m) a = B.neg (B.rAct m a) := by
   have hz : B.rAct B.zero a = B.zero := by
@@ -22476,22 +22476,22 @@ private theorem abm_rAct_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type 
   have h2 := congrArg (fun z => B.add (B.neg (B.rAct m a)) z) h
   dsimp only at h2; rw [B.add_zero, ← B.add_assoc, B.neg_add, B.zero_add] at h2; exact h2.symm
 
-def hochschildD0 {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def hochschildD0 {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) : A → M :=
   fun a => B.add (B.lAct a m) (B.neg (B.rAct m a))
 
-def hochschildD1 {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def hochschildD1 {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (f : A → M) : A → A → M :=
   fun a b => B.add (B.add (B.lAct a (f b)) (B.neg (f (Alg.mul a b)))) (B.rAct (f a) b)
 
-def hochschildD2 {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def hochschildD2 {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (ω : A → A → M) : A → A → A → M :=
   fun a b c =>
     B.add
       (B.add (B.lAct a (ω b c)) (B.neg (ω (Alg.mul a b) c)))
       (B.add (ω a (Alg.mul b c)) (B.neg (B.rAct (ω a b) c)))
 
-theorem hochschild_d1_d0_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+theorem hochschild_d1_d0_zero {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (m : M) (a b : A) :
     hochschildD1 B (hochschildD0 B m) a b = B.zero := by
   unfold hochschildD1 hochschildD0
@@ -22507,7 +22507,7 @@ theorem hochschild_d1_d0_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type
   rw [h1, B.add_assoc, ← B.add_assoc z y (B.neg z), B.add_comm z y,
       B.add_assoc y z (B.neg z), B.add_neg, B.add_zero, B.neg_add]
 
-theorem hochschild_d2_d1_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+theorem hochschild_d2_d1_zero {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (f : A → M) (a b c : A) :
     hochschildD2 B (hochschildD1 B f) a b c = B.zero := by
   unfold hochschildD2 hochschildD1
@@ -22562,12 +22562,12 @@ theorem hochschild_d2_d1_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type
   rw [hmid, B.add_assoc (B.neg q) r,
       ← B.add_assoc r (B.neg r) q, B.add_neg, B.zero_add, B.neg_add]
 
-def hochschildDefMul {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+def hochschildDefMul {R : Type u} {C : smc_CommRingCore R} {A : Type v}
     (Alg : AssocAlgOver C A) (ω : A → A → A) (x y : A × A) : A × A :=
   (Alg.mul x.1 y.1,
    Alg.add (Alg.add (Alg.mul x.1 y.2) (Alg.mul x.2 y.1)) (ω x.1 y.1))
 
-private theorem alg_mul_zero_r {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+private theorem alg_mul_zero_r {R : Type u} {C : smc_CommRingCore R} {A : Type v}
     (Alg : AssocAlgOver C A) (a : A) : Alg.mul a Alg.zero = Alg.zero := by
   have h := Alg.left_distrib a Alg.zero Alg.zero
   rw [Alg.zero_add] at h
@@ -22576,7 +22576,7 @@ private theorem alg_mul_zero_r {R : Type u} {C : m177_CommRingCore R} {A : Type 
   rw [Alg.add_neg, Alg.add_assoc, Alg.add_neg, Alg.add_zero] at h2
   exact h2.symm
 
-private theorem alg_mul_zero_l {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+private theorem alg_mul_zero_l {R : Type u} {C : smc_CommRingCore R} {A : Type v}
     (Alg : AssocAlgOver C A) (a : A) : Alg.mul Alg.zero a = Alg.zero := by
   have h := Alg.right_distrib Alg.zero Alg.zero a
   rw [Alg.zero_add] at h
@@ -22586,7 +22586,7 @@ private theorem alg_mul_zero_l {R : Type u} {C : m177_CommRingCore R} {A : Type 
   exact h2.symm
 
 theorem hochschild_deformation_assoc_iff_2cocycle
-    {R : Type u} {C : m177_CommRingCore R} {A : Type v}
+    {R : Type u} {C : smc_CommRingCore R} {A : Type v}
     (Alg : AssocAlgOver C A) (ω : A → A → A) :
     (∀ a b c : A,
       Alg.add (Alg.mul a (ω b c)) (ω a (Alg.mul b c)) =
@@ -22617,11 +22617,11 @@ theorem hochschild_deformation_assoc_iff_2cocycle
     exact h.symm
 
 /-- Constructive Setoid structure for `H²(A, M) = Z²(A, M) / B²(A, M)` (zero `Quot.sound`). -/
-def Hochschild2Cocycle {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def Hochschild2Cocycle {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) : Type v :=
   { ω : A → A → M // ∀ a b c : A, hochschildD2 B ω a b c = B.zero }
 
-def HochschildH2Setoid {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def HochschildH2Setoid {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) : Setoid (Hochschild2Cocycle B) where
   r := fun ω1 ω2 => ∃ f : A → M, ∀ a b : A, B.add (ω1.1 a b) (B.neg (ω2.1 a b)) = hochschildD1 B f a b
   iseqv :=
@@ -22666,7 +22666,7 @@ def HochschildH2Setoid {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
     `rsmul` compatible with addition and both left/right `A`-actions. Keeping this separate from
     `AlgBimodule` preserves source compatibility for existing `AlgBimodule` instances while
     enabling genuine `R`-bilinear Hochschild cochain theorems. -/
-structure RLinearAlgBimodule {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+structure RLinearAlgBimodule {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) where
   rsmul : R → M → M
   rsmul_add : ∀ r m1 m2, rsmul r (B.add m1 m2) = B.add (rsmul r m1) (rsmul r m2)
@@ -22675,7 +22675,7 @@ structure RLinearAlgBimodule {R : Type u} {C : m177_CommRingCore R} {A M : Type 
   lAct_smul_arg : ∀ r a m, B.lAct (Alg.smul r a) m = rsmul r (B.lAct a m)
   rAct_smul_arg : ∀ r m a, B.rAct m (Alg.smul r a) = rsmul r (B.rAct m a)
 
-private theorem rsmul_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+private theorem rsmul_zero {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
     (r : R) : RB.rsmul r B.zero = B.zero := by
   have h0 := RB.rsmul_add r B.zero B.zero
@@ -22685,7 +22685,7 @@ private theorem rsmul_zero {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
   rw [B.neg_add, ← B.add_assoc, B.neg_add, B.zero_add] at h1
   exact h1.symm
 
-private theorem rsmul_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+private theorem rsmul_neg {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
     (r : R) (m : M) : RB.rsmul r (B.neg m) = B.neg (RB.rsmul r m) := by
   have h := RB.rsmul_add r m (B.neg m)
@@ -22696,13 +22696,13 @@ private theorem rsmul_neg {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
   exact h2.symm
 
 /-- Predicate asserting that a 1-cochain `f : A → M` is `R`-linear. -/
-def IsRLinear1Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def IsRLinear1Cochain {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
     (f : A → M) : Prop :=
   ∀ r : R, ∀ a : A, f (Alg.smul r a) = RB.rsmul r (f a)
 
 /-- Predicate asserting that a 2-cochain `ω : A → A → M` is `R`-bilinear. -/
-def IsRBilinear2Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def IsRBilinear2Cochain {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
     (ω : A → A → M) : Prop :=
   (∀ r : R, ∀ a b : A, ω (Alg.smul r a) b = RB.rsmul r (ω a b)) ∧
@@ -22710,7 +22710,7 @@ def IsRBilinear2Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
 
 /-- The Hochschild coboundary `hochschildD1` maps every `R`-linear 1-cochain to an `R`-bilinear
     2-cochain with respect to any `RLinearAlgBimodule`. -/
-theorem hochschildD1_rbilinear {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+theorem hochschildD1_rbilinear {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B)
     (f : A → M) (hf : IsRLinear1Cochain RB f) :
     IsRBilinear2Cochain RB (hochschildD1 B f) := by
@@ -22728,18 +22728,18 @@ theorem hochschildD1_rbilinear {R : Type u} {C : m177_CommRingCore R} {A M : Typ
 
 
 /-- Predicate asserting that a 1-cochain `f : A → M` is additive (`f(a + b) = f(a) + f(b)`). -/
-def IsAdditive1Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def IsAdditive1Cochain {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (f : A → M) : Prop :=
   ∀ a b : A, f (Alg.add a b) = B.add (f a) (f b)
 
 /-- Predicate asserting that a 2-cochain `ω : A → A → M` is biadditive in both arguments. -/
-def IsBiadditive2Cochain {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def IsBiadditive2Cochain {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} (B : AlgBimodule Alg M) (ω : A → A → M) : Prop :=
   (∀ a1 a2 b : A, ω (Alg.add a1 a2) b = B.add (ω a1 b) (ω a2 b)) ∧
   (∀ a b1 b2 : A, ω a (Alg.add b1 b2) = B.add (ω a b1) (ω a b2))
 
 /-- Genuine `R`-bilinear, biadditive Hochschild 2-cocycles `Z²_R(A, M)` over a commutative base ring `R`. -/
-def RLinearHochschild2Cocycle {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def RLinearHochschild2Cocycle {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B) : Type v :=
   { ω : A → A → M //
     IsBiadditive2Cochain B ω ∧
@@ -22749,7 +22749,7 @@ def RLinearHochschild2Cocycle {R : Type u} {C : m177_CommRingCore R} {A M : Type
 /-- Constructive Setoid quotient for genuine `R`-linear Hochschild cohomology
     `H²_R(A, M) = Z²_R(A, M) / B²_R(A, M)`, quotienting `R`-bilinear biadditive 2-cocycles
     strictly by coboundaries `hochschildD1 B f` of additive `R`-linear 1-cochains `f : A → M`. -/
-def RLinearHochschildH2Setoid {R : Type u} {C : m177_CommRingCore R} {A M : Type v}
+def RLinearHochschildH2Setoid {R : Type u} {C : smc_CommRingCore R} {A M : Type v}
     {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M} (RB : RLinearAlgBimodule B) :
     Setoid (RLinearHochschild2Cocycle RB) where
   r := fun ω1 ω2 =>
@@ -22815,7 +22815,7 @@ def RLinearHochschildH2Setoid {R : Type u} {C : m177_CommRingCore R} {A M : Type
              rw [hlcomm x3 y1, hlcomm x2 y1, hlcomm x3 y2]
            exact h6 _ _ _ _ _ _⟩ }
 
-private theorem ecat_cancel_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+private theorem ecat_cancel_right {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     {X Y Z : Obj} {f g : C.Hom X Y} {i : C.Hom Y Z} {j : C.Hom Z Y}
     (hij : C.equiv (C.comp i j) (C.id Y))
     (h : C.equiv (C.comp f i) (C.comp g i)) :
@@ -22831,7 +22831,7 @@ private theorem ecat_cancel_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
       (C.equiv_trans (C.comp_congr (C.equiv_refl g) hij) (C.comp_id g))
   exact C.equiv_trans hL (C.equiv_trans h1 hR)
 
-private theorem ecat_cancel_left {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+private theorem ecat_cancel_left {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     {X Y Z : Obj} {i : C.Hom X Y} {j : C.Hom Y X} {f g : C.Hom Y Z}
     (hji : C.equiv (C.comp j i) (C.id Y))
     (h : C.equiv (C.comp i f) (C.comp i g)) :
@@ -22847,19 +22847,19 @@ private theorem ecat_cancel_left {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
       (C.equiv_trans (C.comp_congr hji (C.equiv_refl g)) (C.id_comp g))
   exact C.equiv_trans hL (C.equiv_trans h1 hR)
 
-private theorem kelly_left_unitor_id_tensor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+private theorem kelly_left_unitor_id_tensor {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (B : Obj) :
     C.equiv (M.tensorHom (C.id M.unitObj) (M.leftUnitorHom B))
             (M.leftUnitorHom (M.tensorObj M.unitObj B)) :=
   ecat_cancel_right (M.leftUnitor_hom_inv B) (M.leftUnitor_nat (M.leftUnitorHom B))
 
-private theorem kelly_right_unitor_tensor_id {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+private theorem kelly_right_unitor_tensor_id {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (A : Obj) :
     C.equiv (M.tensorHom (M.rightUnitorHom A) (C.id M.unitObj))
             (M.rightUnitorHom (M.tensorObj A M.unitObj)) :=
   ecat_cancel_right (M.rightUnitor_hom_inv A) (M.rightUnitor_nat (M.rightUnitorHom A))
 
-private theorem kelly_faithful_tensor_unit_right {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+private theorem kelly_faithful_tensor_unit_right {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) {A A' : Obj} {f g : C.Hom A A'}
     (h : C.equiv (M.tensorHom f (C.id M.unitObj)) (M.tensorHom g (C.id M.unitObj))) :
     C.equiv f g := by
@@ -22872,7 +22872,7 @@ private theorem kelly_faithful_tensor_unit_right {Obj : Type u} {C : m177_ECateg
     C.comp_congr h (C.equiv_refl _)
   exact C.equiv_trans h1 (C.equiv_trans h2 (M.rightUnitor_nat g))
 
-private theorem kelly_faithful_unit_tensor_left {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+private theorem kelly_faithful_unit_tensor_left {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) {B B' : Obj} {f g : C.Hom B B'}
     (h : C.equiv (M.tensorHom (C.id M.unitObj) f) (M.tensorHom (C.id M.unitObj) g)) :
     C.equiv f g := by
@@ -22886,7 +22886,7 @@ private theorem kelly_faithful_unit_tensor_left {Obj : Type u} {C : m177_ECatego
   exact C.equiv_trans h1 (C.equiv_trans h2 (M.leftUnitor_nat g))
 
 /-- Kelly (1964) unit coherence Lemma: `ρ_{A ⊗ I} ≈ α_{A, I, I} ≫ (id_A ⊗ ρ_I)`. -/
-theorem kelly_right_unitor_tensor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+theorem kelly_right_unitor_tensor {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) (A : Obj) :
     C.equiv (M.rightUnitorHom (M.tensorObj A M.unitObj))
             (C.comp (M.assocHom A M.unitObj M.unitObj)
@@ -22967,7 +22967,7 @@ theorem kelly_right_unitor_tensor {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
   exact C.equiv_trans hLHS (C.equiv_trans hp (C.equiv_trans hR1 (C.equiv_trans hR2 hR3)))
 
 /-- Kelly (1964) unit coherence Theorem: `λ_I ≈ ρ_I` in every `CoherentSymMonoidalECat`. -/
-theorem kelly_left_unitor_unit_eq_right_unitor_unit {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+theorem kelly_left_unitor_unit_eq_right_unitor_unit {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (M : CoherentSymMonoidalECat C) :
     C.equiv (M.leftUnitorHom M.unitObj) (M.rightUnitorHom M.unitObj) := by
   let I := M.unitObj
@@ -22993,7 +22993,7 @@ theorem shared_27_p186b_nof_add_div {K : Type u} [NonOrderedField K]
 
 theorem shared_45_w1a4_sub_le_sub_of_le_of_le {F : Type u} [OrderedField F]
     {a b c d : F} (hab : a ≤ b) (hcd : d ≤ c) : a - c ≤ b - d := by
-  apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+  apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
   have h_eq : (b - d) - (a - c) = (b - a) + (c - d) := by
     rw [sub_eq_add_neg (b - d) (a - c), sub_eq_add_neg b d, neg_sub a c,
         sub_eq_add_neg c a, sub_eq_add_neg b a, sub_eq_add_neg c d,
@@ -23001,7 +23001,7 @@ theorem shared_45_w1a4_sub_le_sub_of_le_of_le {F : Type u} [OrderedField F]
         add_comm (-d) (-a),
         add_add_add_comm b (-a) c (-d)]
   rw [h_eq]
-  exact add_nonneg (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le hab) (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le hcd)
+  exact add_nonneg (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hab) (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hcd)
 
 section
 variable {F : Type u} [OrderedField F]
@@ -23068,7 +23068,7 @@ theorem shared_93_b10s10_of_left_distrib_sub (a b c : F) : a * (b - c) = a * b -
   rw [OrderedField.sub_def, OrderedField.sub_def, OrderedField.left_distrib, mul_neg]
 end
 
-theorem AlgebraStd.SharedLemmas.cr_add_sub_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+theorem AlgebraStd.SharedLemmas.cr_add_sub_cancel {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.sub (C.add a b) b = a := by
   rw [C.sub_def, C.add_assoc, C.add_neg_cancel, C.add_zero]
 
@@ -23094,7 +23094,7 @@ theorem shared_159_p187e_lt_asymm {F : Type u} [OrderedField F] {a b : F} (h : a
     ¬ (b < a) :=
   fun hba => OrderedField.lt_irrefl a (OrderedField.lt_trans h hba)
 
-theorem AlgebraStd.SharedLemmas.cr_sub_self {R : Type u} (C : m177_CommRingCore R) (a : R) :
+theorem AlgebraStd.SharedLemmas.cr_sub_self {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.sub a a = C.zero := by
   rw [C.sub_def, C.add_neg_cancel]
 
@@ -23130,7 +23130,7 @@ theorem shared_303_p185j_nof_sub_sub {K : Type u} [NonOrderedField K] (a b c : K
   rw [NonOrderedField.sub_eq_add_neg a b, NonOrderedField.sub_eq_add_neg (a + (-b)) c,
       NonOrderedField.add_assoc, ← _root_.AxiomaticCircuits.NonOrderedField.neg_add b c, ← NonOrderedField.sub_eq_add_neg]
 
-theorem lift06_transformer_emergent_reciprocity {R : Type u} (C : m177_CommRingCore R)
+theorem lift06_transformer_emergent_reciprocity {R : Type u} (C : smc_CommRingCore R)
     (N1 N2 dphi_c : R) :
     C.mul N1 (C.mul N2 dphi_c) = C.mul N2 (C.mul N1 dphi_c) := by
   rw [← C.mul_assoc, C.mul_comm N1 N2, C.mul_assoc]
@@ -23147,7 +23147,7 @@ theorem shared_408_p184b_mul_nonneg_of_pos_of_nonneg {F : Type u} [OrderedField 
     rw [← heq, mul_zero]
     exact le_refl 0
 
-theorem AlgebraStd.Ring.neg_neg {R : Type u} (C : m177_CommRingCore R) (x : R) :
+theorem AlgebraStd.Ring.neg_neg {R : Type u} (C : smc_CommRingCore R) (x : R) :
     C.neg (C.neg x) = x := by
   calc C.neg (C.neg x)
     _ = C.add (C.neg (C.neg x)) C.zero := (C.add_zero _).symm
@@ -23156,7 +23156,7 @@ theorem AlgebraStd.Ring.neg_neg {R : Type u} (C : m177_CommRingCore R) (x : R) :
     _ = C.add C.zero x := by rw [C.neg_add_cancel]
     _ = x := C.zero_add _
 
-theorem AlgebraStd.Ring.neg_mul_neg {R : Type u} (cr : m177_CommRingCore R) (a b : R) :
+theorem AlgebraStd.Ring.neg_mul_neg {R : Type u} (cr : smc_CommRingCore R) (a b : R) :
     cr.mul (cr.neg a) (cr.neg b) = cr.mul a b :=
   calc
     cr.mul (cr.neg a) (cr.neg b) = cr.neg (cr.mul a (cr.neg b)) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul cr a (cr.neg b)
@@ -23267,7 +23267,7 @@ theorem shared_763_p189c_add_sub_cancel {F : Type u} [OrderedField F] (a b : F) 
     _ = (0 : F) + b := by rw [add_neg_cancel a]
     _ = b := zero_add b
 
-theorem shared_771_b10s09_add_left_comm {R : Type u} (c : m177_CommRingCore R)
+theorem shared_771_b10s09_add_left_comm {R : Type u} (c : smc_CommRingCore R)
     (a b d : R) : c.add a (c.add b d) = c.add b (c.add a d) := by
   rw [← c.add_assoc, c.add_comm a b, c.add_assoc]
 
@@ -23396,8 +23396,8 @@ theorem shared_955_p185n_nof_div_mul_eq {K : Type u} [NonOrderedField K] (a b c 
   rw [NonOrderedField.mul_comm (a / c) b, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc,
       NonOrderedField.mul_comm b a]
 
-/-- Canonical Brahmagupta-Fibonacci 2-square identity over ANY `m177_CommRingCore R`. -/
-theorem univ_cr_brahmagupta_two_square {R : Type u} (C : m177_CommRingCore R)
+/-- Canonical Brahmagupta-Fibonacci 2-square identity over ANY `smc_CommRingCore R`. -/
+theorem univ_cr_brahmagupta_two_square {R : Type u} (C : smc_CommRingCore R)
     (a b c d : R) :
     C.mul (C.add (C.mul a a) (C.mul b b)) (C.add (C.mul c c) (C.mul d d)) =
     C.add

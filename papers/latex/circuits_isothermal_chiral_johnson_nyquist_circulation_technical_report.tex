@@ -98,14 +98,14 @@ For an arbitrary asymmetric 2-port $RC$ + lossless gyrator network $(G_1,G_2,C_1
 \begin{equation}
   P_{1\to 2} = P_{2\to 1} = \frac{G_1 G_2 g^2 \theta}{(C_1 G_2 + C_2 G_1)(G_1 G_2 + g^2)} \implies J_{\mathrm{circ}}^{(2)} \equiv 0
 \end{equation}
-(\lid{m167\ub{}two\ub{}port\ub{}universal\ub{}isothermal\ub{}circulation\ub{}nogo}).
+(\lid{chiJn\ub{}two\ub{}port\ub{}universal\ub{}isothermal\ub{}circulation\ub{}nogo}).
 
 \begin{theorem}[Persistent $4{:}1$ Isothermal Circulation \& Bottom-Up Clausius Second Law]
-On a 3-port cyclic $RC$ + gyrator ring $(G_0, C, g) > 0$, bath-decomposed Green--Lyapunov covariances partition equipartition exactly, derive $\sum_{k=1}^3 \dot{Q}_k = 0$ (\lid{m167\ub{}three\ub{}port\ub{}emergent\ub{}first\ub{}law\ub{}heat\ub{}conservation}) and $\dot{S} \ge 0$ bottom-up via the two-term cyclic sum-of-squares identity $(y/x + z/y + x/z) - 3 = \frac{(y-x)^2}{xy} + \frac{(z-x)(z-y)}{yz} \ge 0$ (\lid{m167\ub{}three\ub{}cycle\ub{}clausius\ub{}sos\ub{}inequality}), and sustain persistent clockwise isothermal circulation
+On a 3-port cyclic $RC$ + gyrator ring $(G_0, C, g) > 0$, bath-decomposed Green--Lyapunov covariances partition equipartition exactly, derive $\sum_{k=1}^3 \dot{Q}_k = 0$ (\lid{chiJn\ub{}three\ub{}port\ub{}emergent\ub{}first\ub{}law\ub{}heat\ub{}conservation}) and $\dot{S} \ge 0$ bottom-up via the two-term cyclic sum-of-squares identity $(y/x + z/y + x/z) - 3 = \frac{(y-x)^2}{xy} + \frac{(z-x)(z-y)}{yz} \ge 0$ (\lid{chiJn\ub{}three\ub{}cycle\ub{}clausius\ub{}sos\ub{}inequality}), and sustain persistent clockwise isothermal circulation
 \begin{equation}
   J_{\mathrm{circ}}^{\mathrm{eq}} = \frac{6 G_0^2 g^3 \theta}{\Pi_3} \in \Big(0, \frac{G_0 \theta}{3C}\Big), \qquad \frac{c_{\mathrm{fwd}}}{c_{\mathrm{bwd}}}\Big|_{g=G_0} = 4
 \end{equation}
-(\lid{m167\ub{}persistent\ub{}isothermal\ub{}chiral\ub{}power\ub{}circulation}, \lid{m167\ub{}matched\ub{}gyrator\ub{}exact\ub{}four\ub{}to\ub{}one\ub{}isothermal\ub{}ratio}), partitioning port variance as $(\tfrac{9}{14}, \tfrac{4}{14}, \tfrac{1}{14})\frac{\theta}{C}$ and splitting heat from a hot Port~3 into isothermal Ports~1 and~2 by $\dot{Q}_1 = 4\dot{Q}_2$.
+(\lid{chiJn\ub{}persistent\ub{}isothermal\ub{}chiral\ub{}power\ub{}circulation}, \lid{chiJn\ub{}matched\ub{}gyrator\ub{}exact\ub{}four\ub{}to\ub{}one\ub{}isothermal\ub{}ratio}), partitioning port variance as $(\tfrac{9}{14}, \tfrac{4}{14}, \tfrac{1}{14})\frac{\theta}{C}$ and splitting heat from a hot Port~3 into isothermal Ports~1 and~2 by $\dot{Q}_1 = 4\dot{Q}_2$.
 \end{theorem}
 
 
@@ -125,7 +125,7 @@ On a 3-port cyclic $RC$ + gyrator ring $(G_0, C, g) > 0$, bath-decomposed Green-
   \node[font=\scriptsize,align=center,color=primary] at (0,0) {$P_{12}/P_{21} = 3.9996$\\$(\tfrac{9}{14},\tfrac{4}{14},\tfrac{1}{14})$};
 \end{tikzpicture}
 \caption{3-port cyclic Howland gyrator thermal ring (\texttt{M167}, \texttt{B167\_\allowbreak{}02--03}): strict $4{:}1$ clockwise isothermal Johnson--Nyquist power circulation at $300\,\text{K}$ and $4{:}1$ Thermal Hall split when Port~3 is heated to $1200\,\text{K}$.}
-\label{fig:m167_main}
+\label{fig:chiJn_main}
 \end{figure}
 
 
@@ -143,29 +143,29 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m167\ub{}two\ub{}port\ub{}nonreciprocal\ub{}lyapunov\ub{}exact\ub{}solution} & Exact verification of the 2x2 Sylvester-Lyapunov equations A Sigma\textasciicircum{}(1) + Sigma\textasciicircum{}(1) A\textasciicircum{}T + 2 * D\textasciicircum{}(1) = 0 for an arbitrary asymmetric 2-port RC + lossless Tellegen gyrator network over... & \texttt{0 ax.} \\
+1 & \lid{chiJn\ub{}two\ub{}port\ub{}nonreciprocal\ub{}lyapunov\ub{}exact\ub{}solution} & Exact verification of the 2x2 Sylvester-Lyapunov equations A Sigma\textasciicircum{}(1) + Sigma\textasciicircum{}(1) A\textasciicircum{}T + 2 * D\textasciicircum{}(1) = 0 for an arbitrary asymmetric 2-port RC + lossless Tellegen gyrator network over... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m167\ub{}two\ub{}port\ub{}universal\ub{}isothermal\ub{}circulation\ub{}nogo} & UNIVERSAL 2-PORT NON-RECIPROCAL ISOTHERMAL NO-GO THEOREM. & \texttt{0 ax.} \\
+2 & \lid{chiJn\ub{}two\ub{}port\ub{}universal\ub{}isothermal\ub{}circulation\ub{}nogo} & UNIVERSAL 2-PORT NON-RECIPROCAL ISOTHERMAL NO-GO THEOREM. & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m167\ub{}three\ub{}port\ub{}partition\ub{}of\ub{}equipartition\ub{}and\ub{}zero\ub{}offdiag\ub{}sum} & Exact Green-Lyapunov polynomial partition identities on the 3-port chiral ring. & \texttt{0 ax.} \\
+3 & \lid{chiJn\ub{}three\ub{}port\ub{}partition\ub{}of\ub{}equipartition\ub{}and\ub{}zero\ub{}offdiag\ub{}sum} & Exact Green-Lyapunov polynomial partition identities on the 3-port chiral ring. & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m167\ub{}three\ub{}port\ub{}chiral\ub{}transfer\ub{}conductances\ub{}strict\ub{}pos} & Constructive sum-of-squares proof that BOTH cFwd \textgreater{} 0 and cBwd \textgreater{} 0 strictly whenever g != 0. & \texttt{0 ax.} \\
+4 & \lid{chiJn\ub{}three\ub{}port\ub{}chiral\ub{}transfer\ub{}conductances\ub{}strict\ub{}pos} & Constructive sum-of-squares proof that BOTH cFwd \textgreater{} 0 and cBwd \textgreater{} 0 strictly whenever g != 0. & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m167\ub{}three\ub{}port\ub{}emergent\ub{}first\ub{}law\ub{}heat\ub{}conservation} & EMERGENT FIRST LAW (Qdot\_\allowbreak\{\}1 + Qdot\_\allowbreak\{\}2 + Qdot\_\allowbreak\{\}3 = 0) across all (th1, th2, th3). & \texttt{0 ax.} \\
+5 & \lid{chiJn\ub{}three\ub{}port\ub{}emergent\ub{}first\ub{}law\ub{}heat\ub{}conservation} & EMERGENT FIRST LAW (Qdot\_\allowbreak\{\}1 + Qdot\_\allowbreak\{\}2 + Qdot\_\allowbreak\{\}3 = 0) across all (th1, th2, th3). & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m167\ub{}three\ub{}cycle\ub{}clausius\ub{}sos\ub{}inequality} & TWO-TERM TELESCOPING CLAUSIUS INEQUALITY OVER OrderedField F: For ANY x, y, z \textgreater{} 0, (y/x + z/y + x/z) - 3 \textgreater{}= 0! Proved constructively via (y/x + z/y + x/z) - 3 = (y - x)\textasciicircum{}2 / (x * y) + ((z... & \texttt{0 ax.} \\
+6 & \lid{chiJn\ub{}three\ub{}cycle\ub{}clausius\ub{}sos\ub{}inequality} & TWO-TERM TELESCOPING CLAUSIUS INEQUALITY OVER OrderedField F: For ANY x, y, z \textgreater{} 0, (y/x + z/y + x/z) - 3 \textgreater{}= 0! Proved constructively via (y/x + z/y + x/z) - 3 = (y - x)\textasciicircum{}2 / (x * y) + ((z... & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m167\ub{}three\ub{}port\ub{}emergent\ub{}second\ub{}law\ub{}clausius\ub{}positivity} & EMERGENT SECOND LAW OF THERMODYNAMICS (entropyRate \textgreater{}= 0): Derived bottom-up without assuming Clausius's postulate! Total bath entropy production equals cFwd * ((th3/th1 + th1/th2 + th2/th3) -... & \texttt{0 ax.} \\
+7 & \lid{chiJn\ub{}three\ub{}port\ub{}emergent\ub{}second\ub{}law\ub{}clausius\ub{}positivity} & EMERGENT SECOND LAW OF THERMODYNAMICS (entropyRate \textgreater{}= 0): Derived bottom-up without assuming Clausius's postulate! Total bath entropy production equals cFwd * ((th3/th1 + th1/th2 + th2/th3) -... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m167\ub{}isothermal\ub{}equipartition\ub{}and\ub{}zero\ub{}net\ub{}port\ub{}heat} & At strict isothermal equilibrium (th1 = th2 = th3 = th), total capacitor variance at every port equals exact equipartition th / C, inter-port voltage correlation vanishes (0), net heat... & \texttt{0 ax.} \\
+8 & \lid{chiJn\ub{}isothermal\ub{}equipartition\ub{}and\ub{}zero\ub{}net\ub{}port\ub{}heat} & At strict isothermal equilibrium (th1 = th2 = th3 = th), total capacitor variance at every port equals exact equipartition th / C, inter-port voltage correlation vanishes (0), net heat... & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m167\ub{}persistent\ub{}isothermal\ub{}chiral\ub{}power\ub{}circulation} & PERSISTENT ISOTHERMAL CHIRAL JOHNSON-NYQUIST POWER CIRCULATION THEOREM: At strict thermal equilibrium (th1 = th2 = th3 = th, Qdot\_\allowbreak\{\}k = 0, Sdot = 0), clockwise broadband Johnson-Nyquist... & \texttt{0 ax.} \\
+9 & \lid{chiJn\ub{}persistent\ub{}isothermal\ub{}chiral\ub{}power\ub{}circulation} & PERSISTENT ISOTHERMAL CHIRAL JOHNSON-NYQUIST POWER CIRCULATION THEOREM: At strict thermal equilibrium (th1 = th2 = th3 = th, Qdot\_\allowbreak\{\}k = 0, Sdot = 0), clockwise broadband Johnson-Nyquist... & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m167\ub{}matched\ub{}gyrator\ub{}exact\ub{}four\ub{}to\ub{}one\ub{}isothermal\ub{}ratio} & EXACT 4 : 1 MATCHED-IMPEDANCE ISOTHERMAL CHIRAL RATIO: When gyration conductance matches port conductance (g = G0), clockwise thermal transfer cFwd equals 4 * cBwd identically (P\_\allowbreak\{\}\{1-\textgreater{}2\}... & \texttt{0 ax.} \\
+10 & \lid{chiJn\ub{}matched\ub{}gyrator\ub{}exact\ub{}four\ub{}to\ub{}one\ub{}isothermal\ub{}ratio} & EXACT 4 : 1 MATCHED-IMPEDANCE ISOTHERMAL CHIRAL RATIO: When gyration conductance matches port conductance (g = G0), clockwise thermal transfer cFwd equals 4 * cBwd identically (P\_\allowbreak\{\}\{1-\textgreater{}2\}... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m167\ub{}lumped\ub{}electronic\ub{}thermal\ub{}hall\ub{}effect\ub{}and\ub{}upper\ub{}bound} & LUMPED ELECTRONIC THERMAL HALL EFFECT \& UNIVERSAL G0 th / (3 C) ENVELOPE: (1) Holding Ports 1 and 2 at the EXACT SAME temperature th while heating Port 3 to th3 splits heat delivery... & \texttt{0 ax.} \\
+11 & \lid{chiJn\ub{}lumped\ub{}electronic\ub{}thermal\ub{}hall\ub{}effect\ub{}and\ub{}upper\ub{}bound} & LUMPED ELECTRONIC THERMAL HALL EFFECT \& UNIVERSAL G0 th / (3 C) ENVELOPE: (1) Holding Ports 1 and 2 at the EXACT SAME temperature th while heating Port 3 to th3 splits heat delivery... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m167\ub{}howland\ub{}ring\ub{}300k\ub{}rational\ub{}master\ub{}witness} & CONCRETE RATIONAL \& ngspice-39 300K HARDWARE MASTER WITNESS: At (G0, C, g) = (1, 1, 1) (10 kOhm, 10 nF, 100 uS Howland ring): Pi = 28, (numSelf, numFwd, numBwd) = (18, 8, 2) (9/14... & \texttt{0 ax.} \\
+12 & \lid{chiJn\ub{}howland\ub{}ring\ub{}300k\ub{}rational\ub{}master\ub{}witness} & CONCRETE RATIONAL \& ngspice-39 300K HARDWARE MASTER WITNESS: At (G0, C, g) = (1, 1, 1) (10 kOhm, 10 nF, 100 uS Howland ring): Pi = 28, (numSelf, numFwd, numBwd) = (18, 8, 2) (9/14... & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

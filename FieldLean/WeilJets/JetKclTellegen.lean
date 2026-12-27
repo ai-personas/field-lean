@@ -14,20 +14,20 @@ set_option autoImplicit false
 # FieldLean.Emergent.Lift03
 Slice 3 of 10: Finite Sums, 3D Grid Sums, Inner Products, Complex Phasor Fubini,
 Order-Free Field Homomorphisms, Graph Coboundary, Emergent KCL & 3-Component Weil 2-Jet
-KCL/Tellegen Sensitivity across `m177_CommRingCore R`, `NonOrderedField K`, `GF5`,
-and `m186d_Jet2`.
+KCL/Tellegen Sensitivity across `smc_CommRingCore R`, `NonOrderedField K`, `GF5`,
+and `cotsJet_Jet2`.
 
 Covers all 27 assigned `order_free_theorems`:
 - Finite sums & 3D grid sums (10): `finSum.eq_def`, `finSum_add`, `finSum_comm`,
   `finSum_congr`, `finSum_neg`, `finSum_sub`, `finSum_zero`, `mul_finSum`,
-  `m27_finSum3_congr`, `m27_finSum3_zero`.
+  `lortel_finSum3_congr`, `lortel_finSum3_zero`.
 - Inner products across dimensions (7): `dot_sub_left`, `dot_zero_right`,
-  `m24_dot_comm`, `m24_dot_zero_left`, `m100_dot_comm`, `m113_dot_comm`, `m114_dot_comm`.
+  `jos_dot_comm`, `jos_dot_zero_left`, `cloak_dot_comm`, `spanQ_dot_comm`, `sp2n_dot_comm`.
 - Complex embedding, phasor sums & field homomorphisms (7): `ComplexExt.ofReal_inj`,
-  `ComplexExt.ofReal_one`, `ComplexExt.ofReal_zero`, `m175_phasor_finSumC_comm`,
-  `m175_phasor_finSumC_re_im`, `m177_OrdFieldHom.map_one`, `m177_OrdFieldHom.map_zero`.
-- Graph coboundary & Emergent KCL (3): `m98_coboundary_const_zero`,
-  `m53_IsOhmKCLState.kcl_law`, `emergent_kcl`.
+  `ComplexExt.ofReal_one`, `ComplexExt.ofReal_zero`, `nofFld_phasor_finSumC_comm`,
+  `nofFld_phasor_finSumC_re_im`, `smc_OrdFieldHom.map_one`, `smc_OrdFieldHom.map_zero`.
+- Graph coboundary & Emergent KCL (3): `gHodge_coboundary_const_zero`,
+  `faultT_IsOhmKCLState.kcl_law`, `emergent_kcl`.
 -/
 
 namespace AxiomaticCircuits
@@ -41,24 +41,24 @@ universe u
 -- ============================================================================
 -- Section 1: Universal Ring Finite Sums, 3D Grid Sums & Inner Products
 -- Covers (17): finSum.{eq_def,add,comm,congr,neg,sub,zero}, mul_finSum,
---   m27_finSum3_{congr,zero}, dot_sub_left, dot_zero_right,
---   m24_dot_{comm,zero_left}, m100_dot_comm, m113_dot_comm, m114_dot_comm
+--   lortel_finSum3_{congr,zero}, dot_sub_left, dot_zero_right,
+--   jos_dot_{comm,zero_left}, cloak_dot_comm, spanQ_dot_comm, sp2n_dot_comm
 -- ============================================================================
 
-def lift03_finSum3 {R : Type u} (C : m177_CommRingCore R)
+def lift03_finSum3 {R : Type u} (C : smc_CommRingCore R)
     (nx ny nz : Nat) (f : Fin nx → Fin ny → Fin nz → R) : R :=
   univRingFinSum C nx (fun i =>
     univRingFinSum C ny (fun j =>
       univRingFinSum C nz (fun k => f i j k)))
 
-theorem lift03_finSum_eq_def_zero {R : Type u} (C : m177_CommRingCore R) (f : Fin 0 → R) :
+theorem lift03_finSum_eq_def_zero {R : Type u} (C : smc_CommRingCore R) (f : Fin 0 → R) :
     univRingFinSum C 0 f = C.zero :=
   rfl
 
 
 
 
-theorem lift03_finSum3_congr {R : Type u} (C : m177_CommRingCore R)
+theorem lift03_finSum3_congr {R : Type u} (C : smc_CommRingCore R)
     (nx ny nz : Nat) {f g : Fin nx → Fin ny → Fin nz → R}
     (h : ∀ i j k, f i j k = g i j k) :
     lift03_finSum3 C nx ny nz f = lift03_finSum3 C nx ny nz g :=
@@ -66,7 +66,7 @@ theorem lift03_finSum3_congr {R : Type u} (C : m177_CommRingCore R)
     lift_finSum_congr C ny (fun j =>
       lift_finSum_congr C nz (fun k => h i j k)))
 
-theorem lift03_finSum3_zero {R : Type u} (C : m177_CommRingCore R) (nx ny nz : Nat) :
+theorem lift03_finSum3_zero {R : Type u} (C : smc_CommRingCore R) (nx ny nz : Nat) :
     lift03_finSum3 C nx ny nz (fun _ _ _ => C.zero) = C.zero := by
   unfold lift03_finSum3
   have h1 : ∀ i : Fin nx, ∀ j : Fin ny,
@@ -75,23 +75,23 @@ theorem lift03_finSum3_zero {R : Type u} (C : m177_CommRingCore R) (nx ny nz : N
   rw [lift_finSum_congr C nx (fun _ => lift_finSum_zero C ny)]
   exact lift_finSum_zero C nx
 
-theorem lift03_dot_comm {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+theorem lift03_dot_comm {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (x y : Fin n → R) :
     univRingDot C x y = univRingDot C y x :=
   lift_finSum_congr C n (fun i => C.mul_comm (x i) (y i))
 
-theorem lift03_dot_zero_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+theorem lift03_dot_zero_left {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (x : Fin n → R) :
     univRingDot C (fun _ => C.zero) x = C.zero := by
   unfold univRingDot
   rw [lift_finSum_congr C n (fun i => AlgebraStd.Ring.zero_mul C (x i)), lift_finSum_zero]
 
-theorem lift03_dot_zero_right {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+theorem lift03_dot_zero_right {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (x : Fin n → R) :
     univRingDot C x (fun _ => C.zero) = C.zero := by
   rw [lift03_dot_comm, lift03_dot_zero_left]
 
-theorem lift03_dot_sub_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+theorem lift03_dot_sub_left {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (u v w : Fin n → R) :
     univRingDot C (fun i => C.sub (u i) (v i)) w =
       C.sub (univRingDot C u w) (univRingDot C v w) := by
@@ -104,10 +104,10 @@ theorem lift03_dot_sub_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
 
 /-- **Public Theorem 1 (`lift03_ring_finSum_and_dot_algebra`)**:
     Complete universal finite-sum, 3D grid-sum, and inner-product algebra over ANY
-    `m177_CommRingCore R` (simultaneously covering `NonOrderedField K`, `GF5`, and `m186d_Jet2 R`).
+    `smc_CommRingCore R` (simultaneously covering `NonOrderedField K`, `GF5`, and `cotsJet_Jet2 R`).
     Unifies all 10 finite-sum/3D-grid items and all 7 inner-product items (`dot_comm`
     across arbitrary dimension `n`, covering `m24`, `m100`, `m113`, `m114`). -/
-theorem lift03_ring_finSum_and_dot_algebra {R : Type u} (C : m177_CommRingCore R)
+theorem lift03_ring_finSum_and_dot_algebra {R : Type u} (C : smc_CommRingCore R)
     (n m nx ny nz : Nat) (a : R) (f g : Fin n → R) (h : Fin n → Fin m → R)
     (u v w : Fin n → R) :
     (univRingFinSum C n (fun _ => C.zero) = C.zero) ∧
@@ -139,25 +139,25 @@ theorem lift03_ring_finSum_and_dot_algebra {R : Type u} (C : m177_CommRingCore R
 
 -- ============================================================================
 -- Section 2: Ring-Indexed Complex Embedding, Phasor Fubini & Field Homomorphisms
--- Covers (7): ComplexExt.ofReal_{inj,one,zero}, m175_phasor_finSumC_{comm,re_im},
---   m177_OrdFieldHom.{map_one,map_zero}
+-- Covers (7): ComplexExt.ofReal_{inj,one,zero}, nofFld_phasor_finSumC_{comm,re_im},
+--   smc_OrdFieldHom.{map_one,map_zero}
 -- ============================================================================
 
-/-- Ring-indexed complex pair `(re, im)` over ANY `m177_CommRingCore R`,
+/-- Ring-indexed complex pair `(re, im)` over ANY `smc_CommRingCore R`,
     unified onto `ComplexExt R`. -/
 abbrev lift03_ComplexR (R : Type u) : Type u := ComplexExt R
 
 
-def lift03_ofRing {R : Type u} (C : m177_CommRingCore R) (x : R) : lift03_ComplexR R :=
+def lift03_ofRing {R : Type u} (C : smc_CommRingCore R) (x : R) : lift03_ComplexR R :=
   ⟨x, C.zero⟩
 
-def lift03_complexR_zero {R : Type u} (C : m177_CommRingCore R) : lift03_ComplexR R :=
+def lift03_complexR_zero {R : Type u} (C : smc_CommRingCore R) : lift03_ComplexR R :=
   ⟨C.zero, C.zero⟩
 
-def lift03_complexR_one {R : Type u} (C : m177_CommRingCore R) : lift03_ComplexR R :=
+def lift03_complexR_one {R : Type u} (C : smc_CommRingCore R) : lift03_ComplexR R :=
   ⟨C.one, C.zero⟩
 
-def lift03_finSumC {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+def lift03_finSumC {R : Type u} (C : smc_CommRingCore R) (n : Nat)
     (f : Fin n → lift03_ComplexR R) : lift03_ComplexR R :=
   ⟨univRingFinSum C n (fun i => (f i).re), univRingFinSum C n (fun i => (f i).im)⟩
 
@@ -171,38 +171,38 @@ structure lift03_NoFFieldHom (K1 : Type u) [NonOrderedField K1]
   map_mul : ∀ x y : K1, toFun (x * y) = toFun x * toFun y
   map_inv : ∀ x : K1, toFun (NonOrderedField.inv x) = NonOrderedField.inv (toFun x)
 
-/-- Forgetful conversion from `lift03_NoFFieldHom` to `m177_RingHom`. -/
+/-- Forgetful conversion from `lift03_NoFFieldHom` to `smc_RingHom`. -/
 def lift03_nofHomToRingHom {K1 : Type u} [NonOrderedField K1]
     {K2 : Type u} [NonOrderedField K2]
     (f : lift03_NoFFieldHom K1 K2) :
-    m177_RingHom (univNoFToCommRingCore K1) (univNoFToCommRingCore K2) where
+    smc_RingHom (univNoFToCommRingCore K1) (univNoFToCommRingCore K2) where
   toFun := f.toFun
   map_zero := f.map_zero
   map_one := f.map_one
   map_add := f.map_add
   map_mul := f.map_mul
 
-/-- Functorial pushforward of a `lift03_NoFFieldHom` onto Weil 2-jets `m186d_Jet2`. -/
+/-- Functorial pushforward of a `lift03_NoFFieldHom` onto Weil 2-jets `cotsJet_Jet2`. -/
 def lift03_nofHomJet2 {K1 : Type u} [NonOrderedField K1]
     {K2 : Type u} [NonOrderedField K2]
     (f : lift03_NoFFieldHom K1 K2) :
-    m177_RingHom
+    smc_RingHom
       (disc_ringJet2CommRingCore (univNoFToCommRingCore K1))
       (disc_ringJet2CommRingCore (univNoFToCommRingCore K2)) :=
   disc_ringJet2MapHom (univNoFToCommRingCore K1) (univNoFToCommRingCore K2)
     (lift03_nofHomToRingHom f)
 
-theorem lift03_ofRing_inj {R : Type u} (C : m177_CommRingCore R) {x y : R}
+theorem lift03_ofRing_inj {R : Type u} (C : smc_CommRingCore R) {x y : R}
     (h : lift03_ofRing C x = lift03_ofRing C y) : x = y :=
   congrArg ComplexExt.re h
 
-theorem lift03_finSumC_re_im {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+theorem lift03_finSumC_re_im {R : Type u} (C : smc_CommRingCore R) (n : Nat)
     (f : Fin n → lift03_ComplexR R) :
     (lift03_finSumC C n f).re = univRingFinSum C n (fun i => (f i).re) ∧
     (lift03_finSumC C n f).im = univRingFinSum C n (fun i => (f i).im) :=
   ⟨rfl, rfl⟩
 
-theorem lift03_finSumC_comm {R : Type u} (C : m177_CommRingCore R) (n m : Nat)
+theorem lift03_finSumC_comm {R : Type u} (C : smc_CommRingCore R) (n m : Nat)
     (f : Fin n → Fin m → lift03_ComplexR R) :
     lift03_finSumC C n (fun i => lift03_finSumC C m (fun j => f i j)) =
       lift03_finSumC C m (fun j => lift03_finSumC C n (fun i => f i j)) := by
@@ -213,11 +213,11 @@ theorem lift03_finSumC_comm {R : Type u} (C : m177_CommRingCore R) (n m : Nat)
   rw [hre, him]
 
 /-- **Public Theorem 2 (`lift03_complex_phasor_fubini_and_field_hom_lift`)**:
-    Lifts `ComplexExt.ofReal_{inj,one,zero}`, `m175_phasor_finSumC_{re_im,comm}`, and
-    `m177_OrdFieldHom.{map_zero,map_one}` over arbitrary `m177_CommRingCore R`,
+    Lifts `ComplexExt.ofReal_{inj,one,zero}`, `nofFld_phasor_finSumC_{re_im,comm}`, and
+    `smc_OrdFieldHom.{map_zero,map_one}` over arbitrary `smc_CommRingCore R`,
     `NonOrderedField K1 → K2`, and functorial Weil 2-jet pushforward `disc_ringJet2MapHom`. -/
 theorem lift03_complex_phasor_fubini_and_field_hom_lift
-    {R : Type u} (C : m177_CommRingCore R)
+    {R : Type u} (C : smc_CommRingCore R)
     {K1 : Type u} [NonOrderedField K1] {K2 : Type u} [NonOrderedField K2]
     (fh : lift03_NoFFieldHom K1 K2)
     (x y : R) (n m : Nat)
@@ -245,32 +245,32 @@ theorem lift03_complex_phasor_fubini_and_field_hom_lift
 
 -- ============================================================================
 -- Section 3: Graph Coboundary, IsOhmKCLState, emergent_kcl & Tellegen Duality
--- Covers (3): m98_coboundary_const_zero, m53_IsOhmKCLState.kcl_law, emergent_kcl
+-- Covers (3): gHodge_coboundary_const_zero, faultT_IsOhmKCLState.kcl_law, emergent_kcl
 -- ============================================================================
 
-/-- Ring-indexed Ohm + KCL equilibrium state (lifts `m53_IsOhmKCLState`). -/
-structure lift03_IsOhmKCLState {R : Type u} (C : m177_CommRingCore R)
+/-- Ring-indexed Ohm + KCL equilibrium state (lifts `faultT_IsOhmKCLState`). -/
+structure lift03_IsOhmKCLState {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) (g : Fin E → R)
     (phi : Fin V → R) (i : Fin E → R) (I_ext : Fin V → R) : Prop where
   ohm_law : ∀ e : Fin E, i e = C.mul (g e) (univRingCoboundary C G phi e)
   kcl_law : ∀ v : Fin V, univRingDivergence C G i v = I_ext v
 
-/-- Universal graph coboundary vanishes on every constant potential (lifts `m98_coboundary_const_zero`). -/
-theorem lift03_coboundary_const_zero {R : Type u} (C : m177_CommRingCore R)
+/-- Universal graph coboundary vanishes on every constant potential (lifts `gHodge_coboundary_const_zero`). -/
+theorem lift03_coboundary_const_zero {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) (c : R) (e : Fin E) :
     univRingCoboundary C G (fun _ => c) e = C.zero := by
   unfold univRingCoboundary
   rw [C.sub_def, C.add_neg_cancel]
 
 /-- **Public Theorem 3 (`lift03_emergent_kcl_and_tellegen_orthogonality`)**:
-    Over ANY `m177_CommRingCore R` (covering `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`,
-    and `m186d_Jet2 GF5`):
+    Over ANY `smc_CommRingCore R` (covering `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`,
+    and `cotsJet_Jet2 GF5`):
     1. Constant potentials lie in `ker(δ)` (`univRingCoboundary C G (fun _ => c) e = 0`),
     2. Any `lift03_IsOhmKCLState` satisfies nodal KCL (`divergence = I_ext`),
     3. Exact Tellegen Green–Gauss identity `⟨δφ, i⟩_E + ⟨φ, ∂i⟩_V = 0`, AND
     4. **Emergent KCL (`emergent_kcl`)**: if `⟨δφ, i⟩_E = 0` for all `φ`, then `∂i v = 0`
        at every vertex `v`, and conversely `∂i = 0` implies `⟨δφ, i⟩_E = 0` for all `φ`. -/
-theorem lift03_emergent_kcl_and_tellegen_orthogonality {R : Type u} (C : m177_CommRingCore R)
+theorem lift03_emergent_kcl_and_tellegen_orthogonality {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) (g : Fin E → R)
     (phi_eq : Fin V → R) (i_eq : Fin E → R) (I_ext : Fin V → R)
     (h_state : lift03_IsOhmKCLState C G g phi_eq i_eq I_ext)
@@ -351,8 +351,8 @@ theorem lift03_emergent_kcl_and_tellegen_orthogonality {R : Type u} (C : m177_Co
 -- ============================================================================
 
 
-private theorem lift03_jet2_ite_components {R : Type u} (C : m177_CommRingCore R)
-    (cond : Prop) [Decidable cond] (x : m186d_Jet2 R) :
+private theorem lift03_jet2_ite_components {R : Type u} (C : smc_CommRingCore R)
+    (cond : Prop) [Decidable cond] (x : cotsJet_Jet2 R) :
     (if cond then x else disc_ringJet2Zero C).val = (if cond then x.val else C.zero) ∧
     (if cond then x else disc_ringJet2Zero C).d1 = (if cond then x.d1 else C.zero) ∧
     (if cond then x else disc_ringJet2Zero C).d2 = (if cond then x.d2 else C.zero) := by
@@ -366,14 +366,14 @@ private theorem lift03_jet2_ite_components {R : Type u} (C : m177_CommRingCore R
 
 /-- **Public Theorem 4 (`lift03_jet2_kcl_tellegen_three_component_iff`)**:
     **Emergent 3-Component Weil 2-Jet KCL & Tellegen Sensitivity Theorem**.
-    Over ANY `(C : m177_CommRingCore R)`, a current 1-cochain `i : Fin E → m186d_Jet2 R`
+    Over ANY `(C : smc_CommRingCore R)`, a current 1-cochain `i : Fin E → cotsJet_Jet2 R`
     satisfies Weil 2-jet KCL if and only if its nominal current `.val`, first-order
     tolerance sensitivity `.d1`, and second-order curvature `.d2` EACH independently
     satisfy KCL; furthermore, it implies exact Tellegen virtual-work orthogonality
-    against every perturbed node potential `phi : Fin V → m186d_Jet2 R` in `J₂(R)` and
+    against every perturbed node potential `phi : Fin V → cotsJet_Jet2 R` in `J₂(R)` and
     componentwise in `R`. -/
-theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_CommRingCore R)
-    {V E : Nat} (G : CircuitGraph V E) (i : Fin E → m186d_Jet2 R) :
+theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : smc_CommRingCore R)
+    {V E : Nat} (G : CircuitGraph V E) (i : Fin E → cotsJet_Jet2 R) :
     let JR := disc_ringJet2CommRingCore C
     let iv : Fin E → R := fun e => (i e).val
     let i1 : Fin E → R := fun e => (i e).d1
@@ -383,7 +383,7 @@ theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_Comm
       (∀ v : Fin V, univRingDivergence C G i1 v = C.zero) ∧
       (∀ v : Fin V, univRingDivergence C G i2 v = C.zero))) ∧
     ((∀ v : Fin V, univRingDivergence JR G i v = disc_ringJet2Zero C) →
-      ∀ phi : Fin V → m186d_Jet2 R,
+      ∀ phi : Fin V → cotsJet_Jet2 R,
         univRingDot JR (univRingCoboundary JR G phi) i = disc_ringJet2Zero C ∧
         univRingDot C (univRingCoboundary C G (fun v => (phi v).val)) iv = C.zero ∧
         univRingDot C (univRingCoboundary C G (fun v => (phi v).val)) i1 = C.zero ∧
@@ -434,7 +434,7 @@ theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_Comm
   refine ⟨h_iff, ?_⟩
   intro h_kcl phi
   have h_comps := h_iff.mp h_kcl
-  have h_orth := fun {S : Type u} (CS : m177_CommRingCore S) (j : Fin E → S)
+  have h_orth := fun {S : Type u} (CS : smc_CommRingCore S) (j : Fin E → S)
       (hj : ∀ v : Fin V, univRingDivergence CS G j v = CS.zero) (p : Fin V → S) => by
     have ht := univ_ring_green_gauss_tellegen CS G p j
     have hz : univRingDot CS p (univRingDivergence CS G j) = CS.zero := by
@@ -449,7 +449,7 @@ theorem lift03_jet2_kcl_tellegen_three_component_iff {R : Type u} (C : m177_Comm
          h_orth C (fun e => (i e).d2) h_comps.2.2 (fun v => (phi v).val)⟩
 
 -- ============================================================================
--- Section 5: Concrete GF5 / m186d_Jet2 GF5 Witnesses & Slice Grand Synthesis
+-- Section 5: Concrete GF5 / cotsJet_Jet2 GF5 Witnesses & Slice Grand Synthesis
 -- ============================================================================
 
 /-- Directed Wheatstone bridge graph `K_4 - e` (`CircuitGraph 4 5`). -/
@@ -471,7 +471,7 @@ def lift03_wheatstoneGraph : CircuitGraph 4 5 where
 
 /-- Non-trivial Weil 2-jet circulating current on the Wheatstone bridge upper triangle
     `0 → 1 → 2 → 0` over `GF5[ε]/(ε³)` (`val = 1, d1 = 2, d2 = 3`). -/
-def lift03_wheatstoneJet2Loop : Fin 5 → m186d_Jet2 GF5 :=
+def lift03_wheatstoneJet2Loop : Fin 5 → cotsJet_Jet2 GF5 :=
   fun e =>
     match e.val with
     | 0 => ⟨GF5.z1, GF5.z2, GF5.z3⟩
@@ -497,7 +497,7 @@ theorem lift03_wheatstone_gf5_jet2_kcl_witness :
     (∀ v : Fin 4,
       univRingDivergence univGF5CommRingCore lift03_wheatstoneGraph
         (fun e => (lift03_wheatstoneJet2Loop e).d2) v = GF5.z0) ∧
-    (∀ phi : Fin 4 → m186d_Jet2 GF5,
+    (∀ phi : Fin 4 → cotsJet_Jet2 GF5,
       univRingDot J5 (univRingCoboundary J5 lift03_wheatstoneGraph phi)
         lift03_wheatstoneJet2Loop = disc_ringJet2Zero univGF5CommRingCore) := by
   have hkcl : ∀ v : Fin 4,
@@ -527,15 +527,15 @@ theorem lift03_wheatstone_gf5_jet2_kcl_witness :
   exact ⟨hkcl, hcomps.1, hcomps.2.1, hcomps.2.2, fun phi => (ht.2 hkcl phi).1⟩
 
 /-- **Public Theorem 6 (`lift03_slice_grand_synthesis`)**:
-    Grand multi-carrier synthesis uniting `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`,
-    `lift03_ComplexR (m186d_Jet2 K)`, and `m186d_Jet2 GF5` across finite sums,
+    Grand multi-carrier synthesis uniting `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`,
+    `lift03_ComplexR (cotsJet_Jet2 K)`, and `cotsJet_Jet2 GF5` across finite sums,
     inner products, phasor Fubini, coboundary, KCL, and Tellegen duality. -/
 theorem lift03_slice_grand_synthesis
     {K : Type u} [NonOrderedField K]
     {V E : Nat} (G : CircuitGraph V E)
     (n m : Nat) (x y : Fin n → K)
-    (hC : Fin n → Fin m → lift03_ComplexR (m186d_Jet2 K))
-    (iJ : Fin E → m186d_Jet2 K)
+    (hC : Fin n → Fin m → lift03_ComplexR (cotsJet_Jet2 K))
+    (iJ : Fin E → cotsJet_Jet2 K)
     (c : K) :
     let CK := univNoFToCommRingCore K
     let JK := disc_ringJet2CommRingCore CK

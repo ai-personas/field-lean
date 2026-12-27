@@ -1,7 +1,7 @@
 # `FieldLean.Core.Functors.TropicalAndPadic`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Core/Functors/TropicalAndPadic.lean`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean)
-- **Verified Metrics:** `875` lines · `9` public theorems · `6` private theorems · `28` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `1,372` lines · `21` public theorems · `11` private theorems · `38` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -9,7 +9,7 @@
 
 FieldLean.Core.Functors.TropicalAndPadic — Tropical Semirings, Ultrametric Valuations & `p`-adic `ℤ_p / ℚ_p` Universal non-Archimedean and idempotent system-generating functors (`0` axioms, `0` `simp`, `0` `funext`): 1. **Universal Tropical Min-Plus Semiring (`UTropical M`, $(M \cup \{\infty\}, \min, +)$)**: - Instantiates BOTH `UIdempSemiring` and…
 
-## Public Zero-Axiom Theorems (`9`)
+## Public Zero-Axiom Theorems (`21`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -22,3 +22,15 @@ FieldLean.Core.Functors.TropicalAndPadic — Tropical Semirings, Ultrametric Val
 | [`L540`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L540) | `uHensel_quadratic_defect_identity` | Universal algebraic identity behind Newton–Hensel lifting, proved ONCE by Rule-1 normalization: `1 - x * (u * (2 - x * u)) ≈ (1 - x * u) * (1 - x * u)` in… |
 | [`L575`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L575) | `uHenselInvApprox_mul_cancel` | At every level `k`, Newton–Hensel approximation satisfies `x_k * u_k ≡ 1 (mod p^{k+1})`! |
 | [`L637`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L637) | `uHenselInvApprox_coherent` | Coherence of Newton–Hensel sequence: `u_{k+1} ≡ u_k (mod p^{k+1})`! |
+| [`L904`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L904) | `uListRel_refl` | — |
+| [`L909`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L909) | `uUniPolyEval_congr` | — |
+| [`L918`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L918) | `uUniPolyDerivEval_congr` | — |
+| [`L952`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L952) | `uUniPoly_taylor_expand` | **Universal Zero-Axiom Algebraic Taylor Expansion (`uUniPoly_taylor_expand`)**: Over EVERY `USetoidCommRing R` (no division by 2!)… |
+| [`L996`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L996) | `uPadicPolyTrunc_coherent` | — |
+| [`L1003`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L1003) | `uPadicPolyTrunc_descend` | — |
+| [`L1031`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L1031) | `uPadicIntEval_approx` | — |
+| [`L1101`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L1101) | `uPadicHenselSeq_spec` | Simultaneous induction proving at every precision `k`: (1) `P_k(a_k) ≡ 0 (mod p^{k+1})`, and (2) `a_k ≡ a_0 (mod p)`. |
+| [`L1217`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L1217) | `uPadicHenselRoot_eval_zero` | **General Polynomial Hensel's Lemma — Root Verification (`uPadicHenselRoot_eval_zero`)**: The lifted `p`-adic root satisfies `P(r) ≈ 0` identically in… |
+| [`L1231`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L1231) | `uPadicHenselRoot_unique` | **General Polynomial Hensel's Lemma — Uniqueness (`uPadicHenselRoot_unique`)**: Any `b ∈ ℤ_p` with `P(b) ≈ 0` and `b_0 ≡ a_0 (mod p)` is `ℤ_p`-equal to… |
+| [`L1330`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L1330) | `uPadicSqrt2InZ7_root0` | — |
+| [`L1346`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L1346) | `uPadicSqrt2InZ7_sq_eq_two` | Certified `p`-adic square root of `2` in `ℤ_7`: `uPadicSqrt2InZ7 * uPadicSqrt2InZ7 ≈ 2` in `ℤ_7`! |

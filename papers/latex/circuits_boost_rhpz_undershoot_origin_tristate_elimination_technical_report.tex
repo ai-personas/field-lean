@@ -186,7 +186,7 @@ In classical power electronics, the boost RHPZ is derived by averaging the switc
 \section{Axiomatic Architecture and Theorem Families}
 \label{sec:theorems}
 
-All theorems are proved in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} (compiled standalone inside \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean}) over a polymorphic \texttt{OrderedField F} with \code{m149\_\allowbreak{}BoostParams F} bundling $(V_{\mathrm{in}}, L, C, R_{\mathrm{load}}, \Delta t)$ and strict positivity witnesses $V_{\mathrm{in}}, L, C, R_{\mathrm{load}}, \Delta t > 0$. No conservation postulate or transfer-function model is assumed.
+All theorems are proved in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} (compiled standalone inside \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean}) over a polymorphic \texttt{OrderedField F} with \code{bstRhp\_\allowbreak{}BoostParams F} bundling $(V_{\mathrm{in}}, L, C, R_{\mathrm{load}}, \Delta t)$ and strict positivity witnesses $V_{\mathrm{in}}, L, C, R_{\mathrm{load}}, \Delta t > 0$. No conservation postulate or transfer-function model is assumed.
 
 \subsection{Family I: Emergent Boost Equilibrium and Inductor Kinetic-Energy Bottleneck}
 
@@ -306,7 +306,7 @@ In \code{m149\ub boost\ub 12v\ub to\ub 24v\ub rational\ub master\ub witness}, in
 \section{Constructive Zero-Axiom Proof Architecture}
 \label{sec:lean}
 
-Module~149 comprises \textbf{1,551 lines} of Stock Lean~4.15.0 (\texttt{Init}-only) containing \textbf{39 \code{m149\_\allowbreak{}}-prefixed declarations} and \textbf{23 total theorems} (11 public theorems + 12 private algebraic lemmas). Compilation with \texttt{lean -DwarningAsError=true} produces zero warnings, and \texttt{\#print axioms} confirms that all 11 public theorems depend on \textbf{zero} axioms (0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}).
+Module~149 comprises \textbf{1,551 lines} of Stock Lean~4.15.0 (\texttt{Init}-only) containing \textbf{39 \code{bstRhp\_\allowbreak{}}-prefixed declarations} and \textbf{23 total theorems} (11 public theorems + 12 private algebraic lemmas). Compilation with \texttt{lean -DwarningAsError=true} produces zero warnings, and \texttt{\#print axioms} confirms that all 11 public theorems depend on \textbf{zero} axioms (0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, 0 \texttt{sorryAx}).
 
 Three constructive techniques replace classical tactics (\texttt{ring}, \texttt{linarith}, \texttt{field\_\allowbreak{}simp}, \texttt{simp}):
 \begin{enumerate}

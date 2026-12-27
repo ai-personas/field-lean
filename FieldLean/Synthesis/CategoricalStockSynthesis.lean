@@ -44,7 +44,7 @@ import FieldLean.Hardware.SynchronousStreamCoalgebra
 /-! # B11 Categorical Stock Hub
 
 Wave 2/3 Slice 16 categorical COTS-stock integration hub connecting `M186` stock functors
-(`m186a_stockRealizationFunctor`), `UniversalMath`, `M190`, `M167`, `M51` bridge rectifier
+(`cotsCat_stockRealizationFunctor`), `UniversalMath`, `M190`, `M167`, `M51` bridge rectifier
 conservation, `FieldLeanRat`, `Categorical.lean` Hochschild `H²(A, M)` setoid quotient, and
 the non-trivial truncated cubic witness `truncCubic_not_2coboundary` with zero axioms,
 zero pointer ledgers, and zero duplicates.
@@ -56,95 +56,95 @@ universe u
 
 /-- Faithful monoidal embedding of `M186` COTS stock catalogs into `OpenPortECat`. -/
 theorem b11_cots_stock_faithful_embedding
-    {K : Type u} [NonOrderedField K] (cat : m186a_StockCatalog K)
-    {m n : Nat} {e1 e2 : (m186a_StockPortECat cat).Hom m n}
-    (h_eq : (m177_OpenPortECat K).equiv
-      ((m186a_stockRealizationFunctor cat).map e1)
-      ((m186a_stockRealizationFunctor cat).map e2)) :
-    (m186a_StockPortECat cat).equiv e1 e2 :=
-  (m186_cots_stock_catalog_monoidal_embedding_functor cat).2.2.1 h_eq
+    {K : Type u} [NonOrderedField K] (cat : cotsCat_StockCatalog K)
+    {m n : Nat} {e1 e2 : (cotsCat_StockPortECat cat).Hom m n}
+    (h_eq : (smc_OpenPortECat K).equiv
+      ((cotsCat_stockRealizationFunctor cat).map e1)
+      ((cotsCat_stockRealizationFunctor cat).map e2)) :
+    (cotsCat_StockPortECat cat).equiv e1 e2 :=
+  (cots_cots_stock_catalog_monoidal_embedding_functor cat).2.2.1 h_eq
 
 /-- `M167` three-port chiral first-law heat conservation coupled with `M186` stock embedding. -/
-theorem b11_m167_chiral_heat_and_m186_stock_embedding
-    {F : Type u} [OrderedField F] (R : m167_ThreePortChiralRing F)
-    (th1 th2 th3 : F) (cat : m186a_StockCatalog F) (n : Nat) :
-    ((m167_qDot1 R th1 th2 th3 + m167_qDot2 R th1 th2 th3) + m167_qDot3 R th1 th2 th3 = 0) ∧
-    (m177_OpenPortECat F).equiv
-      ((m186a_stockRealizationFunctor cat).map ((m186a_StockPortECat cat).id n))
-      ((m177_OpenPortECat F).id ((m186a_stockRealizationFunctor cat).obj n)) :=
-  ⟨m167_three_port_emergent_first_law_heat_conservation R th1 th2 th3,
-   (m186_cots_stock_catalog_monoidal_embedding_functor cat).1 n⟩
+theorem b11_chiJn_chiral_heat_and_cots_stock_embedding
+    {F : Type u} [OrderedField F] (R : chiJn_ThreePortChiralRing F)
+    (th1 th2 th3 : F) (cat : cotsCat_StockCatalog F) (n : Nat) :
+    ((chiJn_qDot1 R th1 th2 th3 + chiJn_qDot2 R th1 th2 th3) + chiJn_qDot3 R th1 th2 th3 = 0) ∧
+    (smc_OpenPortECat F).equiv
+      ((cotsCat_stockRealizationFunctor cat).map ((cotsCat_StockPortECat cat).id n))
+      ((smc_OpenPortECat F).id ((cotsCat_stockRealizationFunctor cat).obj n)) :=
+  ⟨chiJn_three_port_emergent_first_law_heat_conservation R th1 th2 th3,
+   (cots_cots_stock_catalog_monoidal_embedding_functor cat).1 n⟩
 
 /-- `M167` isothermal equipartition coupled with `M186` Stern-Brocot mediant unimodularity. -/
-theorem b11_m167_isothermal_and_m186_stern_brocot_stock
-    {F : Type u} [OrderedField F] (R : m167_ThreePortChiralRing F)
+theorem b11_chiJn_isothermal_and_cots_stern_brocot_stock
+    {F : Type u} [OrderedField F] (R : chiJn_ThreePortChiralRing F)
     (th a b c d : F)
     (hG0 : (0 : F) < R.G0) (hC : (0 : F) < R.C)
     (hb : (0 : F) < b) (hd : (0 : F) < d) (h_lt : a * d < b * c) :
-    (m167_entropyRate R th th th = 0) ∧
+    (chiJn_entropyRate R th th th = 0) ∧
     (0 : F) < b + d ∧
-    (a / b < m186b_sternBrocotMediant a b c d ∧
-     m186b_sternBrocotMediant a b c d < c / d) := by
-  have h167 := m167_isothermal_equipartition_and_zero_net_port_heat R th hG0 hC
-  have h186 := m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity a b c d hb hd h_lt
+    (a / b < cotsCauer_sternBrocotMediant a b c d ∧
+     cotsCauer_sternBrocotMediant a b c d < c / d) := by
+  have h167 := chiJn_isothermal_equipartition_and_zero_net_port_heat R th hG0 hC
+  have h186 := cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity a b c d hb hd h_lt
   exact ⟨h167.2.2.2.2.2, h186.1, h186.2.1⟩
 
 /-- `M190` Weil 2-jet first-order MPPT stationary tolerance shielding coupled with `M186`
-    normalized quadratic power-transfer bound (`m186d_normPowerTransfer δ ≤ 1`). -/
-theorem b11_m190_m186_s07_tolerance_shielding_84x_44x_exact
+    normalized quadratic power-transfer bound (`cotsJet_normPowerTransfer δ ≤ 1`). -/
+theorem b11_pv_cots_s07_tolerance_shielding_84x_44x_exact
     {F : Type u} [OrderedField F] (Vs Rs δ : F)
     (I_ph G_sh i_D_0 g_D_tan c2 v_mpp δ2 : F)
     (h_inc : I_ph - (i_D_0 + G_sh * v_mpp) = v_mpp * (g_D_tan + G_sh))
     (hRs : (0 : F) < Rs) (h1d : (0 : F) < (1 : F) + δ) :
-    (m190_s07_pvHarvestedPowerJet2 (univOrderedCommRingCore F)
+    (pv_s07_pvHarvestedPowerJet2 (univOrderedCommRingCore F)
       I_ph G_sh i_D_0 g_D_tan c2 v_mpp ⟨v_mpp, δ, δ2⟩).d1 = 0 ∧
-    m186d_normPowerTransfer δ ≤ 1 := by
-  have h190 := m190_s07_weil_2jet_zero_first_order_mppt_shielding
+    cotsJet_normPowerTransfer δ ≤ 1 := by
+  have h190 := pv_s07_weil_2jet_zero_first_order_mppt_shielding
     (univOrderedCommRingCore F) I_ph G_sh i_D_0 g_D_tan c2 v_mpp δ δ2 h_inc
-  have h186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).1 Vs Rs δ hRs h1d
+  have h186 := (cots_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).1 Vs Rs δ hRs h1d
   exact ⟨h190.2, h186.2.2.2.1⟩
 
 /-- `M190` Posicast two-step deadbeat precharger coupled with `M186` adiabatic compression. -/
-theorem b11_m190_m186_s09_posicast_deadbeat_and_adiabatic_compression
+theorem b11_pv_cots_s09_posicast_deadbeat_and_adiabatic_compression
     {F : Type u} [OrderedField F] {C V_dd R V_str V_brk Z_0 : F}
     (hC : (0 : F) < C) (hV : (0 : F) < V_dd) (hR : (0 : F) < R)
     (hVstr : (0 : F) < V_str) (hVbrk : V_str < V_brk) (hZ0 : (0 : F) < Z_0) :
-    (m190_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F) = (V_str, (0 : F))) ∧
-    (m186g_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 2) * (((1 : F) / 2) * C * sq V_dd)) := by
-  have h190 := m190_s09_posicast_two_step_deadbeat_solar_dclink_precharger hVstr hVbrk hZ0
-  have h186 := m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression hC hV hR
+    (pv_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F) = (V_str, (0 : F))) ∧
+    (cotsRefl_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 2) * (((1 : F) / 2) * C * sq V_dd)) := by
+  have h190 := pv_s09_posicast_two_step_deadbeat_solar_dclink_precharger hVstr hVbrk hZ0
+  have h186 := cots_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression hC hV hR
   exact ⟨h190.1, h186.2.2.1.2.1⟩
 
 /-- `M190` Bregman adiabatic `K`-step reduction coupled with `M186` Stern-Brocot unimodularity. -/
-theorem b11_m190_m186_s08_bregman_adiabatic_and_sb_unimodular
+theorem b11_pv_cots_s08_bregman_adiabatic_and_sb_unimodular
     {F : Type u} [OrderedField F] (K_F dV a b c d : F)
     (hK : (1 : F) < K_F) (hdV : (0 : F) < dV)
     (hb : (0 : F) < b) (hd : (0 : F) < d) (h_lt : a * d < b * c)
     (h_uni : b * c - a * d = 1) :
     (K_F * (dV * dV) < (K_F * dV) * (K_F * dV)) ∧
     (b * (a + c) - a * (b + d) = 1 ∧ (b + d) * c - (a + c) * d = 1) := by
-  have h190 := m190_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV
-  have h186 := m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity a b c d hb hd h_lt
+  have h190 := pv_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV
+  have h186 := cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity a b c d hb hd h_lt
   exact ⟨h190, h186.2.2.2 h_uni⟩
 
 /-- `M190` Kohmoto Fibonacci trace map coupled with `M186` Cauer Euclidean unit-stock step. -/
-theorem b11_m190_m186_s06_kohmoto_and_cauer_fibonacci_single_sku
-    {R : Type u} (CR : m177_CommRingCore R) (A B : m190_s06_Mat2 R) (x y z : R)
-    (hdetA : m190_s06_matDet CR A = CR.one)
+theorem b11_pv_cots_s06_kohmoto_and_cauer_fibonacci_single_sku
+    {R : Type u} (CR : smc_CommRingCore R) (A B : pv_s06_Mat2 R) (x y z : R)
+    (hdetA : pv_s06_matDet CR A = CR.one)
     {F : Type u} [OrderedField F] (R_stock pF qF rF aF : F)
     (hR : (0 : F) < R_stock) (hq : (0 : F) < qF) (hr : (0 : F) < rF)
     (ha_nonneg : (0 : F) ≤ aF) (h_euclid : pF = aF * qF + rF) :
-    (m190_s06_kohmotoInvariant CR y z (CR.add (CR.mul y z) (CR.neg x)) =
-      m190_s06_kohmotoInvariant CR x y z) ∧
+    (pv_s06_kohmotoInvariant CR y z (CR.add (CR.mul y z) (CR.neg x)) =
+      pv_s06_kohmotoInvariant CR x y z) ∧
     (aF * R_stock + (rF / qF) * R_stock = (pF / qF) * R_stock) := by
-  have h190 := m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector CR A B x y z hdetA
-  have h186 := m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis R_stock pF qF rF aF hR hq hr ha_nonneg h_euclid
+  have h190 := pv_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector CR A B x y z hdetA
+  have h186 := cots_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis R_stock pF qF rF aF hR hq hr ha_nonneg h_euclid
   exact ⟨h190.2, h186.1⟩
 
 /-- Concrete `FieldLeanRat` evaluation of `M186` single-step Cauer unit-stock synthesis. -/
-theorem b11_field_lean_rat_m186_concrete_cauer_stock_eval (r1 : FieldLeanRat) :
-    m186b_cauerEval r1 [1] = r1 := by
-  unfold m186b_cauerEval m186b_cauerAux
+theorem b11_field_lean_rat_cots_concrete_cauer_stock_eval (r1 : FieldLeanRat) :
+    cotsCauer_cauerEval r1 [1] = r1 := by
+  unfold cotsCauer_cauerEval cotsCauer_cauerAux
   show ((0 : FieldLeanRat) + 1) * r1 = r1
   rw [zero_add, one_mul]
 
@@ -159,8 +159,8 @@ theorem b11_universal_traced_rel_and_stock_catalog_witness
   ⟨Iff.rfl, rfl⟩
 
 /-- Genuine `M51` bridge-rectifier algebraic & KCL conservation theorem (replaces the former
-    trivial `m51_ite_true` pointer-ledger entry). -/
-theorem b11_m51_rectifier_bridge_conservation
+    trivial `harvRc_ite_true` pointer-ledger entry). -/
+theorem b11_harvRc_rectifier_bridge_conservation
     {F : Type u} [OrderedField F]
     (V_ac V_out i_dc : F) (pol : Bool) (hV : (0 : F) < V_ac) :
     (V_ac - V_ac / 2 = V_ac / 2) ∧
@@ -168,20 +168,20 @@ theorem b11_m51_rectifier_bridge_conservation
     (V_ac / 2 < V_ac) ∧
     (sq (V_ac / 2) = sq V_ac / 4) ∧
     (V_out * (V_ac - V_out) = sq (V_ac / 2) - sq (V_out - V_ac / 2)) ∧
-    (∀ w : Fin 4, divergence m51_bridgeGraph (m51_bridgeBranchCurrents pol i_dc) w = 0) :=
-  ⟨m51_sub_half V_ac,
-   m51_half_pos hV,
-   m51_half_lt_self hV,
-   m51_sq_half V_ac,
-   m51_complete_square_num V_ac V_out,
-   m51_bridge_divergence_zero pol i_dc⟩
+    (∀ w : Fin 4, divergence harvRc_bridgeGraph (harvRc_bridgeBranchCurrents pol i_dc) w = 0) :=
+  ⟨harvRc_sub_half V_ac,
+   harvRc_half_pos hV,
+   harvRc_half_lt_self hV,
+   harvRc_sq_half V_ac,
+   harvRc_complete_square_num V_ac V_out,
+   harvRc_bridge_divergence_zero pol i_dc⟩
 
 
 /-! ## Wave 5 Non-Trivial Hochschild `H²(ℚ[ε]/(ε²), ℚ)` Witness -/
 namespace HochschildH2Witness
 
-/-- `m177_CommRingCore` instance for `FieldLeanRat`. -/
-def ratCommRingCore : m177_CommRingCore FieldLeanRat where
+/-- `smc_CommRingCore` instance for `FieldLeanRat`. -/
+def ratCommRingCore : smc_CommRingCore FieldLeanRat where
   zero := 0
   one := 1
   add := (· + ·)
@@ -206,7 +206,7 @@ def ratCommRingCore : m177_CommRingCore FieldLeanRat where
 abbrev DualRat : Type := FieldLeanRat × FieldLeanRat
 
 /-- Commutative ring core on `DualRat = ℚ[ε]/(ε²)`. -/
-def dualRatAlg : m177_CommRingCore DualRat where
+def dualRatAlg : smc_CommRingCore DualRat where
   zero := (0, 0)
   one := (1, 0)
   add := fun x y => (x.1 + y.1, x.2 + y.2)
@@ -274,9 +274,9 @@ def dualRatAlg : m177_CommRingCore DualRat where
           ← add_assoc (x.1 * z.2) (x.2 * z.1),
           add_comm (y.2 * z.1) (y.1 * z.2)]
 
-/-- Lawful bimodule over a `m177_CommRingCore` algebra `A` with coefficients in `m177_CommRingCore M`,
+/-- Lawful bimodule over a `smc_CommRingCore` algebra `A` with coefficients in `smc_CommRingCore M`,
     equipped with left/right additivity, left/right multiplicative associativity, and bimodule compatibility. -/
-structure AlgBimodule {A M : Type} (CA : m177_CommRingCore A) (CM : m177_CommRingCore M) where
+structure AlgBimodule {A M : Type} (CA : smc_CommRingCore A) (CM : smc_CommRingCore M) where
   smulL : A → M → M
   smulR : M → A → M
   smulL_add : ∀ a m1 m2, smulL a (CM.add m1 m2) = CM.add (smulL a m1) (smulL a m2)
@@ -296,7 +296,7 @@ def ratAugBimodule : AlgBimodule dualRatAlg ratCommRingCore where
   smulLR_comm := fun a m b => mul_assoc a.1 m b.1
 
 /-- Hochschild 2-cocycle predicate: `δf(x, y, z) = 0`. -/
-def isHochschild2Cocycle {A M : Type} (CA : m177_CommRingCore A) (CM : m177_CommRingCore M)
+def isHochschild2Cocycle {A M : Type} (CA : smc_CommRingCore A) (CM : smc_CommRingCore M)
     (B : AlgBimodule CA CM) (f : A → A → M) : Prop :=
   ∀ x y z : A,
     CM.add
@@ -304,7 +304,7 @@ def isHochschild2Cocycle {A M : Type} (CA : m177_CommRingCore A) (CM : m177_Comm
       (CM.sub (f x (CA.mul y z)) (B.smulR (f x y) z)) = CM.zero
 
 /-- Hochschild 2-coboundary predicate: `∃ g, ∀ x y, f x y = (δg)(x, y)`. -/
-def isHochschild2Coboundary {A M : Type} (CA : m177_CommRingCore A) (CM : m177_CommRingCore M)
+def isHochschild2Coboundary {A M : Type} (CA : smc_CommRingCore A) (CM : smc_CommRingCore M)
     (B : AlgBimodule CA CM) (f : A → A → M) : Prop :=
   ∃ g : A → M, ∀ x y : A,
     f x y = CM.add (CM.sub (B.smulL x (g y)) (g (CA.mul x y))) (B.smulR (g x) y)
@@ -691,10 +691,10 @@ theorem b11_w01_thomson_kelvin_yee_cross_bridge
     (sq ((a + b) / 2) - a * b = sq ((b - a) / 2)) ∧
     ((a + b) - (c - d) = (a - c) + (b + d)) ∧
     (((a - b) + (c - a)) + (b - c) = 0) :=
-  ⟨m24_four_mul_mul a b,
-   m25_am_sq_sub_gm_sq a b,
-   m26_add_sub_sub_rearrange a b c d,
-   m27_cyclic_three_sub_zero a b c⟩
+  ⟨jos_four_mul_mul a b,
+   lorGyr_am_sq_sub_gm_sq a b,
+   qetm_add_sub_sub_rearrange a b c d,
+   lortel_cyclic_three_sub_zero a b c⟩
 
 /-- Cross-wave wave-impedance, incremental passivity, exergy, and Foster sum identities (`M28`..`M39`). -/
 theorem b11_w02a_wave_passivity_exergy_foster_cross_bridge
@@ -704,15 +704,15 @@ theorem b11_w02a_wave_passivity_exergy_foster_cross_bridge
     IsIncrementallyPassiveChannel (fun _ : F => (0 : F)) ∧
     ((x - y) - z = (x - z) - y) ∧
     (finSum k f / z = finSum k (fun i => f i / z)) ∧
-    (m38_natScale k (1 : F) * x = m38_natScale k x) ∧
+    (manRow_natScale k (1 : F) * x = manRow_natScale k x) ∧
     (sq (x - y) + 4 * (x * y) = sq (x + y)) :=
-  ⟨m28_half_diag x,
-   m30_cyclic_wave_id x y z,
-   m31_open_channel_incrementally_passive,
-   m33_sub_sub_swap x y z,
-   m37_finSum_div k f z,
-   m38_natScale_mul k x,
-   m39_sq_sub_add_four_mul x y⟩
+  ⟨absZero_half_diag x,
+   yeeCoh_cyclic_wave_id x y z,
+   coEn_open_channel_incrementally_passive,
+   hallTr_sub_sub_swap x y z,
+   foster_finSum_div k f z,
+   manRow_natScale_mul k x,
+   nyqFdt_sq_sub_add_four_mul x y⟩
 
 /-- Cross-wave Wye-Delta, Bregman difference-of-squares, and telegrapher bilinear synthesis (`M40`..`M43`). -/
 theorem b11_w02a_wye_bregman_telegrapher_cross_bridge
@@ -721,26 +721,26 @@ theorem b11_w02a_wye_bregman_telegrapher_cross_bridge
     (a - (b - c) = (a + c) - b) ∧
     ((sq b - sq a) / 2 = ((b + a) / 2) * (b - a)) ∧
     ((a + b) * (c + d) + (a - b) * (c - d) = 2 * (a * c + b * d)) :=
-  ⟨shared_m40_sq_neg_sub a b,
-   m41_sub_sub_eq_add_sub a b c,
-   m42_half_diff_sq a b,
-   (m43_bilinear_plus_minus a b c d).1⟩
+  ⟨shared_kronYd_sq_neg_sub a b,
+   pvPn_sub_sub_eq_add_sub a b c,
+   memEl_half_diff_sq a b,
+   (heavTl_bilinear_plus_minus a b c d).1⟩
 
 /-- Cross-wave Clarke scaling, coboundary division, LC precharge energy, and ZCS Bregman polynomial (`M44`..`M50`). -/
 theorem b11_w02_clarke_coboundary_precharge_shuttle_cross_bridge
     {F : Type u} [OrderedField F] (a b c v1 v2 : F) (n : Nat) (hc : c ≠ 0) :
     (a * (3 : F) = (a + a) + a) ∧
-    ((0 : F) < m45_natToField (n + 1)) ∧
+    ((0 : F) < adiab_natToField (n + 1)) ∧
     ((4 : F) / 2 = 2) ∧
     ((a + b) / c = a / c + b / c) ∧
-    (m49_storedEnergy a b v1 v2 = (b * sq v1) / 2 + (a * sq v2) / 2) ∧
+    (deadbt_storedEnergy a b v1 v2 = (b * sq v1) / 2 + (a * sq v2) / 2) ∧
     ((a * sq v1 + b * sq v2) * (a + b) - sq (a * v1 + b * v2) = (a * b) * sq (v1 - v2)) :=
-  ⟨m44_mul_three a,
-   m45_natToField_succ_pos n,
-   m46_four_div_two,
-   m48_add_div hc,
+  ⟨clarke_mul_three a,
+   adiab_natToField_succ_pos n,
+   symp2_four_div_two,
+   omni16_add_div hc,
    rfl,
-   m50_lagrange_bregman_poly a b v1 v2⟩
+   zcsBat_lagrange_bregman_poly a b v1 v2⟩
 
 /-- Cross-wave eFuse bound, fault-tomography delta sum, three-winding core, and common-mode polarization (`M52`..`M55`). -/
 theorem b11_w02_efuse_tomography_core_choke_cross_bridge
@@ -748,47 +748,47 @@ theorem b11_w02_efuse_tomography_core_choke_cross_bridge
     (a < sq a + 1) ∧
     (finSum n (fun e => if e = e0 then f e else 0) = f e0 ∧
      ∀ {V : Nat} (G : CircuitGraph V n) (psi : Fin V → F),
-       finSum V (fun v => m53_edgeDipole G e0 v * psi v) = coboundary G psi e0) ∧
+       finSum V (fun v => faultT_edgeDipole G e0 v * psi v) = coboundary G psi e0) ∧
     ((2 * a) / 2 = a) ∧
     ((a + b) * (c + d) + (a - b) * (c - d) = (a * c + b * d) * 2) :=
-  ⟨m52_lt_sq_add_one a,
-   ⟨shared_m53_finSum_ite_eq_right e0 f, fun G psi => m53_edgeDipole_pairing G e0 psi⟩,
-   m54_two_mul_half a,
-   m55_polarization_sum a b c d⟩
+  ⟨efuse_lt_sq_add_one a,
+   ⟨shared_faultT_finSum_ite_eq_right e0 f, fun G psi => faultT_edgeDipole_pairing G e0 psi⟩,
+   cplInd_two_mul_half a,
+   cmdm_polarization_sum a b c d⟩
 
 /-- Cross-wave Fibonacci positivity, ZVS dead-time commutation energy, circulator scaling, and radiative fourth-power identity (`M57`..`M63`). -/
 theorem b11_w03a_fibonacci_zvs_circulator_peltier_cross_bridge
-    {F : Type u} [OrderedField F] (S : m60_ZVSDeadTimeStep F) (L C V : F) :
-    ((0 : F) < m57_three) ∧
-    ((0 : F) < m59_sixtyfour) ∧
+    {F : Type u} [OrderedField F] (S : zvsGan_ZVSDeadTimeStep F) (L C V : F) :
+    ((0 : F) < fibCp_three) ∧
+    ((0 : F) < palin_sixtyfour) ∧
     (((S.C_sw * sq S.v1) / 2 - (S.C_sw * sq S.v0) / 2) +
        ((S.L_comm * sq S.i1) / 2 - (S.L_comm * sq S.i0) / 2) =
      S.V_ref * (S.C_sw * (S.v1 - S.v0))) ∧
     ((L * (2 : F)) * ((2 : F) * (C * V)) = ((4 : F) * (L * C)) * V) ∧
     (L * (C / V) = (C * L) / V) ∧
     (sq (sq L) - sq (sq C) = (L - C) * ((L + C) * (sq L + sq C))) :=
-  ⟨m57_three_pos,
-   m59_sixtyfour_pos,
-   m60_zvs_deadtime_step_energy_conservation S,
-   m61_four_lc_factor L C V,
-   m62_mul_div_left L C V,
-   m63_diff_of_fourth_powers L C⟩
+  ⟨fibCp_three_pos,
+   palin_sixtyfour_pos,
+   zvsGan_zvs_deadtime_step_energy_conservation S,
+   pisi_four_lc_factor L C V,
+   npath_mul_div_left L C V,
+   radSky_diff_of_fourth_powers L C⟩
 
 /-- Cross-wave ensemble variance, LC ladder scaling, passive susceptance, ABCD identity, and standby parity (`M64`..`M69`). -/
 theorem b11_w03a_ensemble_ladder_reactance_abcd_correlator_cross_bridge
-    {F : Type u} [OrderedField F] (a x : F) (s : m68_PortState F) :
+    {F : Type u} [OrderedField F] (a x : F) (s : negPh_PortState F) :
     (sq (2 : F) = 4) ∧
     (sq ((a / 2) * x) = ((sq a) / 4) * sq x) ∧
     (sq (a - x) + (a * x + a * x) = sq a + sq x) ∧
-    (m67_passiveCapSusceptance a x = x * a) ∧
-    (m68_abcdApply m68_abcdId s = s) ∧
+    (negFst_passiveCapSusceptance a x = x * a) ∧
+    (negPh_abcdApply negPh_abcdId s = s) ∧
     (sq (-(1 : F)) = (1 : F)) :=
-  ⟨m64_sq_two,
-   m65_sq_div_two_mul a x,
-   m66_sq_sub_add_two_mul a x,
+  ⟨tEff_sq_two,
+   guill_sq_div_two_mul a x,
+   ptSym_sq_sub_add_two_mul a x,
    rfl,
-   m68_abcdApply_id s,
-   m69_sq_neg_one⟩
+   negPh_abcdApply_id s,
+   walsh_sq_neg_one⟩
 
 /-- Cross-wave acoustic-piezo energy positivity, Ising discrete gradient, tether impulse, SSH reciprocal product, and SQUID horizon (`M71`..`M76`). -/
 theorem b11_w03_metamaterial_ising_tether_ssh_clock_cross_bridge
@@ -799,171 +799,171 @@ theorem b11_w03_metamaterial_ising_tether_ssh_clock_cross_bridge
     ((0 : F) ≤ m71StoredMechanicalEnergy M_0 m_loc k_loc w_sq u0 v0) ∧
     ((M_0 * sq (u1 + v1)) / 2 - (M_0 * sq (u0 + v0)) / 2 =
       ((u1 - u0) + (v1 - v0)) * (M_0 * (((u1 + u0) / 2) + ((v1 + v0) / 2)))) ∧
-    (m73_tsiolkovsky_linear_dv u0 v0 = u0 * v0) ∧
+    (tether_tsiolkovsky_linear_dv u0 v0 = u0 * v0) ∧
     ((1 : F) / (M_0 * m_loc) = ((1 : F) / M_0) * ((1 : F) / m_loc)) ∧
     (sq ((1 : F) - u0) = (1 : F) + u0 * (u0 - 2)) ∧
-    ((0 : F) < (m76_nine : F)) :=
-  ⟨(m71_passive_stored_energy_strictly_positive hM0 hm hk hw u0 v0).1,
-   m72_differential_resistor_midpoint_discrete_gradient M_0 u0 u1 v0 v1,
+    ((0 : F) < (hawkSq_nine : F)) :=
+  ⟨(locRes_passive_stored_energy_strictly_positive hM0 hm hk hw u0 v0).1,
+   ising_differential_resistor_midpoint_discrete_gradient M_0 u0 u1 v0 v1,
    rfl,
-   m74_one_div_mul (ne_of_gt hM0) (ne_of_gt hm),
-   m75_sq_one_sub u0,
-   m76_nine_pos⟩
+   sshTop_one_div_mul (ne_of_gt hM0) (ne_of_gt hm),
+   dtcPer_sq_one_sub u0,
+   hawkSq_nine_pos⟩
 
 /-- Cross-wave quarter-parallelogram, hypercube handshaking, `0-π` nonvanishing, Kramers magnetic valve, and fractal `3×3` scaling (`M77`..`M82`). -/
 theorem b11_w03_logic_hypercube_zeropi_valve_fractal_cross_bridge
     {F : Type u} [OrderedField F] (a b : F) (D : Nat) :
     ((sq a + sq b) / 2 - sq ((a + b) / 2) = sq (a - b) / 4) ∧
-    (2 * m78_hypercubeEdges D = D * m78_hypercubeVertices D) ∧
-    (m79_five F ≠ 0) ∧
-    (m80_magneticValveScatter (0 : F) = m80_identityKramersScatter) ∧
-    ((3 : F) * 3 = m82_nine F) :=
-  ⟨m77_parallelogram_quarter_identity a b,
-   m78_hypercube_handshaking_identity D,
-   m79_five_ne_zero,
-   m80_magnetic_valve_zero_restores_kramers,
-   m82_three_mul_three⟩
+    (2 * hyperD_hypercubeEdges D = D * hyperD_hypercubeVertices D) ∧
+    (piJunc_five F ≠ 0) ∧
+    (kramWf_magneticValveScatter (0 : F) = kramWf_identityKramersScatter) ∧
+    ((3 : F) * 3 = stMeta_nine F) :=
+  ⟨revLog_parallelogram_quarter_identity a b,
+   hyperD_hypercube_handshaking_identity D,
+   piJunc_five_ne_zero,
+   kramWf_magnetic_valve_zero_restores_kramers,
+   stMeta_three_mul_three⟩
 
 /-- Cross-wave hygroelectric positivity, series Ohmic power split, elastance difference, Carnot scaling, and dual-layer dielectric thickness (`M86`..`M94`). -/
 theorem b11_w04a_hygro_ohmic_elastance_carnot_dielectric_cross_bridge
     {F : Type u} [OrderedField F] (n : Nat) (Ra Rb I : F) (hRa : Ra ≠ 0) (hRb : Rb ≠ 0) :
-    ((0 : F) < m86_ofNat (n + 1)) ∧
+    ((0 : F) < hygroE_ofNat (n + 1)) ∧
     (((Ra + Rb) * I) * I = Ra * sq I + Rb * sq I) ∧
     ((1 : F) / Ra - (1 : F) / Rb = (Rb - Ra) / (Ra * Rb)) ∧
     (((I / Rb) - (I / Ra)) * (Ra * Rb) = I * Ra - I * Rb) ∧
     ((1 : F) - sq I = ((1 : F) - I) * ((1 : F) + I)) ∧
-    ((0 : F) < (m92_nat (n + 1) : F)) ∧
-    ((0 : F) < m93_ofNat (n + 1)) ∧
+    ((0 : F) < (mptEff_nat (n + 1) : F)) ∧
+    ((0 : F) < tpvSq_ofNat (n + 1)) ∧
     (I / (Ra / Rb) = (I * Rb) / Ra) :=
-  ⟨_root_.AxiomaticCircuits.m85_nat_embed_succ_pos n,
-   m87_series_ohmic_power_split Ra Rb I,
-   m89_inv_sub_inv hRa hRb,
-   m90_frac_diff_mul_denoms hRa hRb,
-   m91_one_sub_sq_factor I,
-   (m92_nat_algebra.1 n).2,
-   _root_.AxiomaticCircuits.m85_nat_embed_succ_pos n,
-   m94_div_div_eq_mul_div I hRa hRb⟩
+  ⟨_root_.AxiomaticCircuits.hydroV_nat_embed_succ_pos n,
+   homop_series_ohmic_power_split Ra Rb I,
+   thMag_inv_sub_inv hRa hRb,
+   olsen_frac_diff_mul_denoms hRa hRb,
+   piezoS_one_sub_sq_factor I,
+   (mptEff_nat_algebra.1 n).2,
+   _root_.AxiomaticCircuits.hydroV_nat_embed_succ_pos n,
+   teng_div_div_eq_mul_div I hRa hRb⟩
 
 /-- Cross-wave Kron BOM compression, double-reciprocal involution, power-law additivity, Euclidean dot anisotropy, and parallelogram law (`M98`..`M107`). -/
 theorem b11_w04_kron_phasor_laplacian_anisotropy_parallelogram_cross_bridge
     {F : Type u} [OrderedField F] {N : Nat} (n aNat bNat : Nat) (r b : F)
     (hr : r ≠ 0) (y : Fin (N + 1) → F) (hy : dot y y = 0) :
-    ((0 : F) < m98_natToF (n + 1)) ∧
+    ((0 : F) < gHodge_natToF (n + 1)) ∧
     ((aNat + bNat) * n = aNat * n + bNat * n) ∧
     (2 * (n + 4) < (n + 4) * (n + 3)) ∧
     (inv (inv r) = r) ∧
-    (m102_powF r (aNat + bNat) = m102_powF r aNat * m102_powF r bNat) ∧
+    (plaqG_powF r (aNat + bNat) = plaqG_powF r aNat * plaqG_powF r bNat) ∧
     (y (lastFin N) = 0) ∧
     (sq (r - b) + sq (r + b) = (sq r + sq b) * 2) :=
-  ⟨m98_natToF_pos_of_succ n,
-   m99_nat_cancel_and_sub_lemmas.1 aNat bNat n,
-   m100_kron_clique_to_star_bom_compression_ratio n,
-   m101_inv_inv hr,
-   m102_powF_add r aNat bNat,
-   m105_eq_zero_of_dot_self_zero y hy (lastFin N),
-   m107_parallelogram_identity r b⟩
+  ⟨gHodge_natToF_pos_of_succ n,
+   kurat_nat_cancel_and_sub_lemmas.1 aNat bNat n,
+   cloak_kron_clique_to_star_bom_compression_ratio n,
+   nullor_inv_inv hr,
+   plaqG_powF_add r aNat bNat,
+   simp2_eq_zero_of_dot_self_zero y hy (lastFin N),
+   negGr_parallelogram_identity r b⟩
 
 /-- Cross-wave Hadamard mode energy, Josephson quartet potential, GKP parity, triangle KVL, Bogoliubov commutator, Majorana/braid matrices, and Cauer unit-stock duality (`M110`..`M120`). -/
 theorem b11_w05a_hadamard_rhombus_gkp_bogoliubov_braid_cauer_cross_bridge
-    {F : Type u} [OrderedField F] (a b c : F) (z w : M117Complex F)
-    (A : M119RMat2 F) (R_stock : F) (hR : (0 : F) < R_stock) :
+    {F : Type u} [OrderedField F] (a b c : F) (z w : MajoraComplex F)
+    (A : FibAnyRMat2 F) (R_stock : F) (hR : (0 : F) < R_stock) :
     (sq ((a + b) / 2) + sq ((a - b) / 2) = (sq a + sq b) / 2) ∧
-    (m111_pureQuartetPotential a b = -2 * a * b) ∧
+    (rhomb_pureQuartetPotential a b = -2 * a * b) ∧
     (-(1 : F) ≠ (1 : F)) ∧
     ((a - b) + (b - c) + (c - a) = 0) ∧
-    (m114_bosonicBogoliubovCommutator a b c = (sq a - sq b) * c) ∧
+    (sp2n_bosonicBogoliubovCommutator a b c = (sq a - sq b) * c) ∧
     (m117CAdd z w = m117CAdd w z) ∧
-    (((a + b, c, a, b) : M118Vec4 F) = (b + a, c, a, b)) ∧
-    (({ a11 := A.a11 + 0, a12 := A.a12, a21 := A.a21, a22 := A.a22 } : M119RMat2 F) = A) ∧
+    (((a + b, c, a, b) : SpinQ8Vec4 F) = (b + a, c, a, b)) ∧
+    (({ a11 := A.a11 + 0, a12 := A.a12, a21 := A.a21, a22 := A.a22 } : FibAnyRMat2 F) = A) ∧
     ((1 : F) * R_stock + ((1 : F) / 2) * R_stock = ((3 : F) / 2) * R_stock) := by
-  have h120 := m120_cauer_unit_stock_step_duality R_stock (3 : F) (2 : F) (1 : F) (1 : F)
+  have h120 := qGrand_cauer_unit_stock_step_duality R_stock (3 : F) (2 : F) (1 : F) (1 : F)
     hR two_pos OrderedField.zero_lt_one (le_of_lt OrderedField.zero_lt_one)
     (by show (2 : F) + 1 = 1 * 2 + 1; rw [one_mul])
-  exact ⟨m110_half_hadamard_sq_identity a b,
+  exact ⟨zeroPi_half_hadamard_sq_identity a b,
          rfl,
-         m112_neg_one_ne_one,
-         m113_triangle_node_coboundary_kvl_zero a b c,
+         gkpGyr_neg_one_ne_one,
+         spanQ_triangle_node_coboundary_kvl_zero a b c,
          rfl,
-         m117_complex_ext (add_comm z.1 w.1) (add_comm z.2 w.2),
-         m118_vec4_ext (add_comm a b) rfl rfl rfl,
-         m119_rmat2_ext (add_zero A.a11) rfl rfl rfl,
+         majora_complex_ext (add_comm z.1 w.1) (add_comm z.2 w.2),
+         spinQ8_vec4_ext (add_comm a b) rfl rfl rfl,
+         fibAny_rmat2_ext (add_zero A.a11) rfl rfl rfl,
          h120.1⟩
 
 /-- Cross-wave quadrupole solenoidal invariance, Pythagorean 3-4-5 stock, inductor ripple, multipole dipole basis, and two-branch Lagrange identity (`M121`..`M133`). -/
 theorem b11_w05_earnshaw_pythagorean_coupled_inductor_ngd_cross_bridge
     {F : Type u} [OrderedField F] (w1 w2 x1 x2 : F) (n : Nat) :
-    (m121_quadrupoleDivergence w1 w2 = 0) ∧
-    ((0 : F) < (m122_five : F)) ∧
-    (m124_magEnergy2W { L1 := w1, L2 := w2, M := 0 } x1 x2 =
-      m124_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2 / 2) ∧
-    ((0 : F) < m125_nat_to_f (n + 1)) ∧
-    (dot (m126_dipoleBasis4 (F := F)) m126_quadrupoleBasis4 = (0 : F)) ∧
+    (earnsh_quadrupoleDivergence w1 w2 = 0) ∧
+    ((0 : F) < (halb_five : F)) ∧
+    (cukZrp_magEnergy2W { L1 := w1, L2 := w2, M := 0 } x1 x2 =
+      cukZrp_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2 / 2) ∧
+    ((0 : F) < hfProx_nat_to_f (n + 1)) ∧
+    (dot (magGr_dipoleBasis4 (F := F)) magGr_quadrupoleBasis4 = (0 : F)) ∧
     ((w1 + w2) * (w1 * sq x1 + w2 * sq x2) = (w1 * w2) * sq (x1 + x2) + sq (w1 * x1 - w2 * x2) ∧
      ((0 : F) < w1 → w1 < w2 → (0 : F) < x1 → x1 < x2 → w1 * x1 < w2 * x2)) :=
-  ⟨m121_quadrupole_divergence_free w1 w2,
-   m122_five_pos,
-   m124_magEnergy2W_eq_half_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2,
-   m125_nat_to_f_pos_of_succ n,
-   (m126_discrete_dipole_quadrupole_orthogonality (F := F)).1,
-   ⟨shared_m133_weighted_lagrange_two_branch_identity w1 w2 x1 x2,
-    fun hw1 hw12 hx1 hx12 => m133_mul_lt_mul_of_pos hw1 hw12 hx1 hx12⟩⟩
+  ⟨earnsh_quadrupole_divergence_free w1 w2,
+   halb_five_pos,
+   cukZrp_magEnergy2W_eq_half_quadForm2W { L1 := w1, L2 := w2, M := 0 } x1 x2,
+   hfProx_nat_to_f_pos_of_succ n,
+   (magGr_discrete_dipole_quadrupole_orthogonality (F := F)).1,
+   ⟨shared_bicZen_weighted_lagrange_two_branch_identity w1 w2 x1 x2,
+    fun hw1 hw12 hx1 hx12 => bicZen_mul_lt_mul_of_pos hw1 hw12 hx1 hx12⟩⟩
 
 /-- Cross-wave 3-inductor ladder, capacitive pair energy, Cauer discrete natural cast, bridged-T power, Gauss sum, Boucherot phasor addition, and 4-phase polyphase sum (`M137`..`M144`). -/
 theorem b11_w06a_ladder_sharing_cauer_phasor_polyphase_cross_bridge
-    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
-    (L : m137_Ind3Ladder F) (Ca Cb va vb : F)
-    (p q : m143_Phasor F) (u v : m144_Phasor2D F) (n : Nat) :
-    (m137_ind3TotalL L = L.L1 + (L.L2 + L.L3)) ∧
-    (m138_twoPairE Ca Cb va vb = Cb * sq vb + Ca * sq va) ∧
-    (φ.toFun (m137_ind3TotalL L) = φ.toFun L.L1 + (φ.toFun L.L2 + φ.toFun L.L3)) ∧
-    (m141_normSq (Ca, Cb) = sq Cb + sq Ca) ∧
-    (m142_sumIdNat (n + 1) = (n + 1) + m142_sumIdNat n) ∧
-    ((m143_pAdd p q).re = q.re + p.re) ∧
-    ((m144_pAdd u v).re = v.re + u.re) := by
+    {F : Type u} [OrderedField F] (φ : smc_FieldHom F F)
+    (L : flxBr_Ind3Ladder F) (Ca Cb va vb : F)
+    (p q : bouch_Phasor F) (u v : poly4_Phasor2D F) (n : Nat) :
+    (flxBr_ind3TotalL L = L.L1 + (L.L2 + L.L3)) ∧
+    (hbrBr_twoPairE Ca Cb va vb = Cb * sq vb + Ca * sq va) ∧
+    (φ.toFun (flxBr_ind3TotalL L) = φ.toFun L.L1 + (φ.toFun L.L2 + φ.toFun L.L3)) ∧
+    (absNt_normSq (Ca, Cb) = sq Cb + sq Ca) ∧
+    (dickCp_sumIdNat (n + 1) = (n + 1) + dickCp_sumIdNat n) ∧
+    ((bouch_pAdd p q).re = q.re + p.re) ∧
+    ((poly4_pAdd u v).re = v.re + u.re) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · unfold m137_ind3TotalL; exact add_assoc L.L1 L.L2 L.L3
-  · unfold m138_twoPairE; exact add_comm (Ca * sq va) (Cb * sq vb)
-  · unfold m137_ind3TotalL
+  · unfold flxBr_ind3TotalL; exact add_assoc L.L1 L.L2 L.L3
+  · unfold hbrBr_twoPairE; exact add_comm (Ca * sq va) (Cb * sq vb)
+  · unfold flxBr_ind3TotalL
     rw [φ.map_add, φ.map_add, add_assoc]
-  · unfold m141_normSq; exact add_comm (sq Ca) (sq Cb)
-  · change m142_sumIdNat n + (n + 1) = (n + 1) + m142_sumIdNat n; exact Nat.add_comm _ _
-  · unfold m143_pAdd; exact add_comm p.re q.re
-  · unfold m144_pAdd; exact add_comm u.re v.re
+  · unfold absNt_normSq; exact add_comm (sq Ca) (sq Cb)
+  · change dickCp_sumIdNat n + (n + 1) = (n + 1) + dickCp_sumIdNat n; exact Nat.add_comm _ _
+  · unfold bouch_pAdd; exact add_comm p.re q.re
+  · unfold poly4_pAdd; exact add_comm u.re v.re
 
 /-- Cross-wave 3-port scattering cast, Miller phasor scaling, R-2R binary weights, boost steady-state gain, kinetic proofreading power, coupled busbar determinant, and Hadamard projection mean (`M146`..`M152`). -/
 theorem b11_w06_scattering_miller_r2r_boost_affinity_busbar_hadamard_cross_bridge
-    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
+    {F : Type u} [OrderedField F] (φ : smc_FieldHom F F)
     (c Vin D : F)
-    (z : m147_Phasor F) (B : m151_CoupledBusbarPair F) :
-    (φ.toFun (m147_pScale c z).re = φ.toFun z.re * φ.toFun c) ∧
-    ((m147_pScale c z).re = z.re * c) ∧
-    ((m148_pow2 2 : F) = 2 * 2) ∧
-    (m149_boostSteadyV Vin D = Vin * OrderedField.inv (1 - D)) ∧
-    (m150_singleStageError c Vin D = (D + c) / (Vin + D)) ∧
-    (m151_detL B = B.L2 * B.L1 - sq B.M) ∧
-    (m152_projMean c Vin 1 c Vin = (c * c + Vin * Vin) / (c + Vin)) := by
+    (z : millBt_Phasor F) (B : busPrx_CoupledBusbarPair F) :
+    (φ.toFun (millBt_pScale c z).re = φ.toFun z.re * φ.toFun c) ∧
+    ((millBt_pScale c z).re = z.re * c) ∧
+    ((r2rLad_pow2 2 : F) = 2 * 2) ∧
+    (bstRhp_boostSteadyV Vin D = Vin * OrderedField.inv (1 - D)) ∧
+    (kinPrf_singleStageError c Vin D = (D + c) / (Vin + D)) ∧
+    (busPrx_detL B = B.L2 * B.L1 - sq B.M) ∧
+    (wav11_projMean c Vin 1 c Vin = (c * c + Vin * Vin) / (c + Vin)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · unfold m147_pScale; rw [φ.map_mul, mul_comm]
-  · unfold m147_pScale; exact mul_comm c z.re
+  · unfold millBt_pScale; rw [φ.map_mul, mul_comm]
+  · unfold millBt_pScale; exact mul_comm c z.re
   · change (2 : F) * (2 * 1) = 2 * 2; rw [mul_one]
-  · unfold m149_boostSteadyV; exact div_eq_mul_inv Vin (1 - D)
-  · unfold m150_singleStageError; rw [add_comm c D]
-  · unfold m151_detL; rw [mul_comm B.L1 B.L2]
-  · unfold m152_projMean; rw [one_mul]
+  · unfold bstRhp_boostSteadyV; exact div_eq_mul_inv Vin (1 - D)
+  · unfold kinPrf_singleStageError; rw [add_comm c D]
+  · unfold busPrx_detL; rw [mul_comm B.L1 B.L2]
+  · unfold wav11_projMean; rw [one_mul]
 
 /-- Cross-wave open-torsion cast, capacitor voltage energy, ABCD determinant, SMES-capacitor ratio denominator, Hall skew current, symplectic area form, and holonomy power (`M154`..`M160`). -/
 theorem b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
-    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
+    {F : Type u} [OrderedField F] (φ : smc_FieldHom F F)
     (Ca Cb r x : F)
-    (u w : m159_PhasePoint F) :
-    (φ.toFun (m156_abcdDet Ca Cb r x) =
+    (u w : openSy_PhasePoint F) :
+    (φ.toFun (liouv_abcdDet Ca Cb r x) =
       φ.toFun x * φ.toFun Ca - φ.toFun r * φ.toFun Cb) ∧
-    (m155_capEnergyFromVoltage Ca r = (sq r * Ca) / 2) ∧
-    (m156_abcdDet Ca Cb r x = x * Ca - r * Cb) ∧
-    (m157_ratioDenom Ca Cb r = Cb * sq r + Ca) ∧
-    (m158_skewCurrent1 r Ca Cb = r * Ca - r * Cb) ∧
-    (m159_symplecticForm u w = - m159_symplecticForm w u) ∧
-    (m160_powF x 2 = x * x) := by
+    (tmEnrg_capEnergyFromVoltage Ca r = (sq r * Ca) / 2) ∧
+    (liouv_abcdDet Ca Cb r x = x * Ca - r * Cb) ∧
+    (frustG_ratioDenom Ca Cb r = Cb * sq r + Ca) ∧
+    (onsDef_skewCurrent1 r Ca Cb = r * Ca - r * Cb) ∧
+    (openSy_symplecticForm u w = - openSy_symplecticForm w u) ∧
+    (wav12_powF x 2 = x * x) := by
   have h_sub : ∀ a b : F, φ.toFun (a - b) = φ.toFun a - φ.toFun b := by
     intro a b
     have h := φ.map_add (a - b) b
@@ -974,13 +974,13 @@ theorem b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
         add_assoc, add_neg_cancel, add_zero] at h2
     exact h2.symm
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · unfold m156_abcdDet
+  · unfold liouv_abcdDet
     rw [h_sub, φ.map_mul, φ.map_mul, mul_comm (φ.toFun Ca), mul_comm (φ.toFun Cb)]
-  · unfold m155_capEnergyFromVoltage; rw [mul_comm Ca (sq r)]
-  · unfold m156_abcdDet; rw [mul_comm Ca x, mul_comm Cb r]
-  · unfold m157_ratioDenom; rw [add_comm, mul_comm (sq r) Cb]
-  · unfold m158_skewCurrent1; exact mul_sub r Ca Cb
-  · unfold m159_symplecticForm
+  · unfold tmEnrg_capEnergyFromVoltage; rw [mul_comm Ca (sq r)]
+  · unfold liouv_abcdDet; rw [mul_comm Ca x, mul_comm Cb r]
+  · unfold frustG_ratioDenom; rw [add_comm, mul_comm (sq r) Cb]
+  · unfold onsDef_skewCurrent1; exact mul_sub r Ca Cb
+  · unfold openSy_symplecticForm
     rw [sub_eq_add_neg (u.q * w.psi) (u.psi * w.q),
         sub_eq_add_neg (w.q * u.psi) (w.psi * u.q),
         neg_add, neg_neg, add_comm (-(w.q * u.psi)) (w.psi * u.q),
@@ -990,53 +990,53 @@ theorem b11_w07a_torsion_energy_abcd_smes_hall_symplectic_defect_cross_bridge
 /-- Cross-wave Weierstrass stereographic unit-circle identity, `K₄` Calderón outer-cloak universal cancellation, cubic passive branch first-order increment identity, series-parallel effective conductance positivity, and chiral Foster COTS stock bound (`M161`..`M165`). -/
 theorem b11_w07a_octant_stealth_cubic_spnet_chiral_foster_cross_bridge
     {F : Type u} [OrderedField F] (v g : F) :
-    (sq (m161_weierC v) + sq (m161_weierS v) = 1) ∧
+    (sq (marxRc_weierC v) + sq (marxRc_weierS v) = 1) ∧
     (∀ (f1 f12 f31 : F → F),
-      let I1_00 := m162_deltaCurr1 f12 f31 0 0 0 + f1 (0 - 0)
-      let I1_a0 := m162_deltaCurr1 f12 f31 0 v 0 + f1 (0 - v)
-      let I1_0b := m162_deltaCurr1 f12 f31 0 0 g + f1 (0 - g)
-      let I1_ab := m162_deltaCurr1 f12 f31 0 v g + f1 (0 - (v + g))
+      let I1_00 := ydk4Tm_deltaCurr1 f12 f31 0 0 0 + f1 (0 - 0)
+      let I1_a0 := ydk4Tm_deltaCurr1 f12 f31 0 v 0 + f1 (0 - v)
+      let I1_0b := ydk4Tm_deltaCurr1 f12 f31 0 0 g + f1 (0 - g)
+      let I1_ab := ydk4Tm_deltaCurr1 f12 f31 0 v g + f1 (0 - (v + g))
       ((I1_ab - I1_a0) - I1_0b) + I1_00 =
         ((f1 (0 - (v + g)) - f1 (0 - v)) - f1 (0 - g)) + f1 (0 - 0)) ∧
-    (∀ B : m163_CubicPassiveBranch F,
-      m163_cubicCurrent B (v + g) - m163_cubicCurrent B v =
-        m163_cubicDiffCond B v * g + B.beta * (3 * (v * sq g) + g * sq g)) ∧
-    (∀ N : m164_SPNet F, m164_spAllPos N → (0 : F) < m164_spEffG N) ∧
-    ((1 : F) / sq (m153_natF 41) < (1 : F) / sq (m153_natF 40)) :=
-  ⟨(m161_weierstrass_unit_circle_and_step_overlap_identity v g).2.1,
+    (∀ B : secRay_CubicPassiveBranch F,
+      secRay_cubicCurrent B (v + g) - secRay_cubicCurrent B v =
+        secRay_cubicDiffCond B v * g + B.beta * (3 * (v * sq g) + g * sq g)) ∧
+    (∀ N : monTr_SPNet F, monTr_spAllPos N → (0 : F) < monTr_spEffG N) ∧
+    ((1 : F) / sq (gainKcl_natF 41) < (1 : F) / sq (gainKcl_natF 40)) :=
+  ⟨(marxRc_weierstrass_unit_circle_and_step_overlap_identity v g).2.1,
    fun f1 f12 f31 =>
-     m162_k4_calderon_outer_cloak_universal_cancellation f1 f12 f12 f31 v g 0 v g (v + g),
-   fun B => m163_cubic_exact_first_order_increment_identity B v g,
-   (m164_sp_eff_secant_conductance_pos_and_port_laws (F := F)).1,
-   m165_chiral_foster_scale_invariance_cots_stock⟩
+     ydk4Tm_k4_calderon_outer_cloak_universal_cancellation f1 f12 f12 f31 v g 0 v g (v + g),
+   fun B => secRay_cubic_exact_first_order_increment_identity B v g,
+   (monTr_sp_eff_secant_conductance_pos_and_port_laws (F := F)).1,
+   chiFst_chiral_foster_scale_invariance_cots_stock⟩
 
 /-- Cross-wave signed integer cochain addition, physical learning cast, charge-pump conservation, TLVR differential inductance, fundamental cycle projection, cubic conductance monomial, and time-varying elastance Joule step (`M168`..`M174`). -/
 theorem b11_w07_sint_learning_pump_tlvr_cutset_cubic_elastance_cross_bridge
-    {F : Type u} [OrderedField F] (φ : m177_FieldHom F F)
-    (c1 c2 : m168_SInt)
-    (g dt R i_bar : F) (s : m170_ThreeCapState F) (A : m171_TLVRArray F) (br : m172_Branch4 F) :
-    ((m168_sAdd c1 c2).pos = (m168_sAdd c2 c1).pos) ∧
-    (φ.toFun (m171_tlvrLDM A) = φ.toFun A.L_lk + φ.toFun A.L_m) ∧
-    (m170_totalCharge3 g s = (s.vb + s.va) + s.vc * g) ∧
-    (m171_tlvrLDM A = A.L_lk + A.L_m) ∧
-    ((m172_cycleB br).u1 = br.x1 + (-br.x2)) ∧
-    (m173_cube g = g * (g * g)) ∧
-    (m174_joule_step dt R i_bar = (dt * R) * sq i_bar) := by
+    {F : Type u} [OrderedField F] (φ : smc_FieldHom F F)
+    (c1 c2 : galGap_SInt)
+    (g dt R i_bar : F) (s : elCat_ThreeCapState F) (A : tlvr_TLVRArray F) (br : capHdg_Branch4 F) :
+    ((galGap_sAdd c1 c2).pos = (galGap_sAdd c2 c1).pos) ∧
+    (φ.toFun (tlvr_tlvrLDM A) = φ.toFun A.L_lk + φ.toFun A.L_m) ∧
+    (elCat_totalCharge3 g s = (s.vb + s.va) + s.vc * g) ∧
+    (tlvr_tlvrLDM A = A.L_lk + A.L_m) ∧
+    ((capHdg_cycleB br).u1 = br.x1 + (-br.x2)) ∧
+    (zCasDc_cube g = g * (g * g)) ∧
+    (parPmp_joule_step dt R i_bar = (dt * R) * sq i_bar) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · unfold m168_sAdd; exact Nat.add_comm c1.pos c2.pos
-  · unfold m171_tlvrLDM; rw [φ.map_add, add_comm]
-  · unfold m170_totalCharge3; rw [add_comm s.va s.vb, mul_comm g s.vc]
-  · unfold m171_tlvrLDM; exact add_comm A.L_m A.L_lk
-  · unfold m172_cycleB; exact sub_eq_add_neg br.x1 br.x2
-  · unfold m173_cube; exact mul_assoc g g g
-  · unfold m174_joule_step; exact (mul_assoc dt R (sq i_bar)).symm
+  · unfold galGap_sAdd; exact Nat.add_comm c1.pos c2.pos
+  · unfold tlvr_tlvrLDM; rw [φ.map_add, add_comm]
+  · unfold elCat_totalCharge3; rw [add_comm s.va s.vb, mul_comm g s.vc]
+  · unfold tlvr_tlvrLDM; exact add_comm A.L_m A.L_lk
+  · unfold capHdg_cycleB; exact sub_eq_add_neg br.x1 br.x2
+  · unfold zCasDc_cube; exact mul_assoc g g g
+  · unfold parPmp_joule_step; exact (mul_assoc dt R (sq i_bar)).symm
 
 /-- Cross-frontier CDI Gaussian shuttle norm identity, multivalent `z²` electrophoretic flux scaling, thermal fiber-draw area invariance, and single-mode Fourier monotone no-crossing law (`M178`, `M180`, `M182`, `M184`). -/
 theorem b11_frontier_cdi_multivalent_galois_mpemba_cross_bridge
     {F : Type u} [OrderedField F] (z z_abs κ_dl c ψ m0 E_θ G1 G12 x1 x2 : F) :
     ((⟨z, z_abs⟩ : ComplexExt F) * ⟨z + z_abs, z - z_abs⟩ =
       ⟨sq z + sq z_abs, sq z + sq z_abs⟩) ∧
-    (m180_speciesFlux z κ_dl c ψ m0 E_θ = sq z * (((κ_dl * c) * ψ) * (m0 * E_θ))) ∧
+    (ssp_speciesFlux z κ_dl c ψ m0 E_θ = sq z * (((κ_dl * c) * ψ) * (m0 * E_θ))) ∧
     ((0 : F) < x1 → (1 : F) < x2 →
       sq x2 * sq (x1 * OrderedField.inv x2) = sq x1) ∧
     (∀ (TA TB : Nat → F),
@@ -1045,12 +1045,12 @@ theorem b11_frontier_cdi_multivalent_galois_mpemba_cross_bridge
       (∀ k : Nat, TB (k + 1) - G12 = G1 * (TB k - G12)) →
       TB 0 < TA 0 →
       ∀ k : Nat, TB k < TA k) :=
-  ⟨(m178_universal_two_step_mobius_gaussian_swap z z_abs).1,
-   (m180_multivalent_z_squared_selectivity_and_colloid_shield z z_abs κ_dl c ψ m0 E_θ).1,
+  ⟨(cdi_universal_two_step_mobius_gaussian_swap z z_abs).1,
+   (ssp_multivalent_z_squared_selectivity_and_colloid_shield z z_abs κ_dl c ψ m0 E_θ).1,
    fun hx1 hx2 =>
-     (m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence x1 x2 hx1 hx2).1,
+     (sdi_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence x1 x2 hx1 hx2).1,
    fun TA TB hG1 heA heB h0 =>
-     m184_single_mode_fourier_monotone_no_crossing_nogo TA TB G12 G1 hG1 heA heB h0⟩
+     mre_single_mode_fourier_monotone_no_crossing_nogo TA TB G12 G1 hG1 heA heB h0⟩
 
 
 /-- Cross-module Wave 4/5 flat-band Bloch CLS eigenvalue (`M106`) and 4-phase Halbach front/back flux contrast (`M132`) bridge. -/
@@ -1060,9 +1060,9 @@ theorem b11_w04_w05_bloch_cls_and_halbach_flux_contrast_bridge
        (ComplexExt.mul (ComplexExt.mul (ComplexExt.ofReal c_0)
          (ComplexExt.conj (ComplexExt.add (ComplexExt.ofReal 1) z))) ComplexExt.zero) =
      ComplexExt.mul (ComplexExt.ofReal (2 * c_0)) ComplexExt.one) ∧
-    ((m132_halbachFluxPair 1 b_0).1 + (m132_halbachFluxPair (-1) b_0).1 = b_0 + b_0) := by
-  refine ⟨(m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase c_0 z).2.1, ?_⟩
-  have h132 := m132_halbach_four_phase_quadrature_superposition b_0
+    ((mag12_halbachFluxPair 1 b_0).1 + (mag12_halbachFluxPair (-1) b_0).1 = b_0 + b_0) := by
+  refine ⟨(flatB_complex_bloch_cls_exact_flat_eigenvalue_all_phase c_0 z).2.1, ?_⟩
+  have h132 := mag12_halbach_four_phase_quadrature_superposition b_0
   rw [congrArg Prod.fst h132.1, congrArg Prod.fst h132.2, add_zero]
 
 /-- **Universal Zero-Axiom Cross-Domain Synthesis I (`b11_universal_core_kirchhoff_weiljet_and_foundry`)**:
@@ -1078,11 +1078,11 @@ theorem b11_universal_core_kirchhoff_weiljet_and_foundry
     (hQr : (0 : FieldLeanRat) ≤ Q_rad) (hQt : (0 : FieldLeanRat) ≤ Q_tail) :
     (CwKirchhoffHodge.detMat n (CwKirchhoffHodge.groundedLaplacian G g_cond) =
        CwKirchhoffHodge.kirchhoffTreePoly E (CwKirchhoffHodge.isGraphSpanningTree G) g_cond) ∧
-    ((m186d_addJet2
-        (m186d_addJet2
-          (m186d_addJet2 (m186d_mulJet2 ⟨c3, 0, 0⟩ (m186d_mulJet2 (m186d_mulJet2 ⟨xJet, v1Jet, v2Jet⟩ ⟨xJet, v1Jet, v2Jet⟩) ⟨xJet, v1Jet, v2Jet⟩))
-                         (m186d_mulJet2 ⟨c2, 0, 0⟩ (m186d_mulJet2 ⟨xJet, v1Jet, v2Jet⟩ ⟨xJet, v1Jet, v2Jet⟩)))
-          (m186d_mulJet2 ⟨c1, 0, 0⟩ ⟨xJet, v1Jet, v2Jet⟩))
+    ((cotsJet_addJet2
+        (cotsJet_addJet2
+          (cotsJet_addJet2 (cotsJet_mulJet2 ⟨c3, 0, 0⟩ (cotsJet_mulJet2 (cotsJet_mulJet2 ⟨xJet, v1Jet, v2Jet⟩ ⟨xJet, v1Jet, v2Jet⟩) ⟨xJet, v1Jet, v2Jet⟩))
+                         (cotsJet_mulJet2 ⟨c2, 0, 0⟩ (cotsJet_mulJet2 ⟨xJet, v1Jet, v2Jet⟩ ⟨xJet, v1Jet, v2Jet⟩)))
+          (cotsJet_mulJet2 ⟨c1, 0, 0⟩ ⟨xJet, v1Jet, v2Jet⟩))
         ⟨c0, 0, 0⟩).val =
       ((c3 * (xJet * xJet * xJet) + c2 * (xJet * xJet)) + c1 * xJet) + c0) ∧
     (((((P_in * dt - P_loss1 * dt) - sq I2 * R2 * dt) - (E1 - E0)) - Q_rad) - Q_tail ≤ P_in * dt) ∧

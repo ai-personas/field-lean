@@ -779,7 +779,7 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
           -- (2, 2): re > 0, im < 0, norm > 0
           have hre : (0 : F) < u.re * v.re + d * (u.im * v.im) :=
             add_pos (OrderedField.mul_pos hu2.1 hv2.1)
-              (OrderedField.mul_pos hd (_root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hu2.2.1 hv2.2.1))
+              (OrderedField.mul_pos hd (_root_.AxiomaticCircuits.negPh_mul_pos_of_neg_of_neg hu2.2.1 hv2.2.1))
           have him : u.re * v.im + u.im * v.re < 0 := by
             have ha := _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hu2.1 hv2.2.1
             have hb := _root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos hu2.2.1 hv2.1
@@ -802,7 +802,7 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
             have ha : (0 : F) < u.re * v.im := OrderedField.mul_pos hu2.1 hv3.2.1
             have hb : (0 : F) ≤ u.im * v.re := by
               cases (le_iff_lt_or_eq v.re 0).mp hv3.1 with
-              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hu2.2.1 hlt)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.negPh_mul_pos_of_neg_of_neg hu2.2.1 hlt)
               | inr heq => rw [heq, mul_zero]; exact le_refl 0
             exact add_pos_of_pos_of_nonneg ha hb
           have hnorm_neg : norm (mul u v) < 0 := by
@@ -837,7 +837,7 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
             have ha : (0 : F) < v.re * u.im := OrderedField.mul_pos hv2.1 hu3.2.1
             have hb : (0 : F) ≤ v.im * u.re := by
               cases (le_iff_lt_or_eq u.re 0).mp hu3.1 with
-              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hv2.2.1 hlt)
+              | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.negPh_mul_pos_of_neg_of_neg hv2.2.1 hlt)
               | inr heq => rw [heq, mul_zero]; exact le_refl 0
             exact add_pos_of_pos_of_nonneg ha hb
           have hnorm_neg : norm (mul v u) < 0 := by
@@ -894,7 +894,7 @@ private theorem quadPos_mul (hd : (0 : F) < d) {u v : QuadExt F d}
               unfold norm at h1' ⊢
               rw [add_zero, sub_add_sub_cancel, sub_self] at h1'
               exact h1'
-            exact _root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hnu hnv
+            exact _root_.AxiomaticCircuits.negPh_mul_pos_of_neg_of_neg hnu hnv
           cases (le_iff_lt_or_eq (mul u v).im 0).mp him with
           | inl hlt => exact Or.inr (Or.inl ⟨hre, hlt, _root_.AxiomaticCircuits.lt_of_sub_pos hnorm⟩)
           | inr heq => exact Or.inl ⟨hre, by rw [heq]; exact le_refl 0⟩
@@ -1542,7 +1542,7 @@ theorem goldenPhi_sq : sq goldenPhi = goldenPhi + 1 := by
   apply eq_of_mul_right_cancel (_root_.AxiomaticCircuits.four_ne_zero (F := RatSqrt5))
   rw [div_mul_cancel _ (_root_.AxiomaticCircuits.four_ne_zero (F := RatSqrt5)), add_mul, one_mul]
   have hphi4 : ((1 : RatSqrt5) + sqrt5) / 2 * 4 = 2 * ((1 : RatSqrt5) + sqrt5) := by
-    rw [show (4 : RatSqrt5) = 2 * 2 by rw [_root_.AxiomaticCircuits.m66_four_eq_two_add_two, ar_two_eq, mul_add, mul_one]]
+    rw [show (4 : RatSqrt5) = 2 * 2 by rw [_root_.AxiomaticCircuits.ptSym_four_eq_two_add_two, ar_two_eq, mul_add, mul_one]]
     rw [← mul_assoc, div_mul_cancel _ two_ne_zero, mul_comm]
   rw [hphi4, mul_add, mul_one,
       show (2 : RatSqrt5) + 2 * sqrt5 + 4 = (2 + 4) + 2 * sqrt5 by
@@ -1550,7 +1550,7 @@ theorem goldenPhi_sq : sq goldenPhi = goldenPhi + 1 := by
   exact congrArg (fun x => x + 2 * sqrt5) (by
     have hgen : ∀ {K : Type} [OrderedField K], (1 : K) + 5 = 2 + 4 := by
       intro K _
-      rw [ar_five_eq, _root_.AxiomaticCircuits.m66_four_eq_two_add_two, ar_two_eq]
+      rw [ar_five_eq, _root_.AxiomaticCircuits.ptSym_four_eq_two_add_two, ar_two_eq]
       calc (1 : K) + ((1 + 1) + ((1 + 1) + 1))
         _ = ((1 + 1) + ((1 + 1) + 1)) + 1 := add_comm _ _
         _ = (1 + 1) + (((1 + 1) + 1) + 1) := add_assoc _ _ _
@@ -1658,7 +1658,7 @@ theorem cos72_minimal_poly :
       intro K _
       rw [add_add_add_comm (5 : K) (-2) 1 (-4), ← neg_add (2 : K) 4]
       have hl : (5 : K) + 1 = 2 + 4 := by
-        rw [ar_five_eq, _root_.AxiomaticCircuits.m66_four_eq_two_add_two, ar_two_eq, add_assoc ((1 : K) + 1) ((1 + 1) + 1) 1,
+        rw [ar_five_eq, _root_.AxiomaticCircuits.ptSym_four_eq_two_add_two, ar_two_eq, add_assoc ((1 : K) + 1) ((1 + 1) + 1) 1,
             add_assoc ((1 : K) + 1) 1 1]
       rw [hl, add_neg_cancel]
     exact hgen)

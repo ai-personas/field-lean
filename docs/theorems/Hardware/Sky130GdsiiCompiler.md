@@ -13,7 +13,7 @@ FieldLean.VerifiedFoundryGdsCompiler — End-to-End Net-Tagged Left-Edge Channel
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L225`](../../../FieldLean/Hardware/Sky130GdsiiCompiler.lean#L225) | `assignTaggedLeftEdgeTracks_map_toPair` | Exact functorial projection from `assignTaggedLeftEdgeTracks` to `m188_assignLeftEdgeTracks`. |
+| [`L225`](../../../FieldLean/Hardware/Sky130GdsiiCompiler.lean#L225) | `assignTaggedLeftEdgeTracks_map_toPair` | Exact functorial projection from `assignTaggedLeftEdgeTracks` to `rtl_assignLeftEdgeTracks`. |
 | [`L301`](../../../FieldLean/Hardware/Sky130GdsiiCompiler.lean#L301) | `countTaggedPredTracks_assignLeftEdge` | Exact multiset count preservation for ANY boolean predicate `p : TaggedInterval → Bool` across `assignTaggedLeftEdgeTracks`. |
 | [`L337`](../../../FieldLean/Hardware/Sky130GdsiiCompiler.lean#L337) | `assignTaggedLeftEdgeTracks_mem_iff` | Exact tagged membership equivalence: `iv` appears in an assigned track iff `iv ∈ ivs`. |
 | [`L400`](../../../FieldLean/Hardware/Sky130GdsiiCompiler.lean#L400) | `assignTaggedLeftEdgeTracks_sound_and_optimal` | **Theorem 1A (Net-Tagged Left-Edge Soundness, Exact Multiset Preservation & Clique-Density Optimality)**: For ANY well-formed tagged netlist `ivs`… |

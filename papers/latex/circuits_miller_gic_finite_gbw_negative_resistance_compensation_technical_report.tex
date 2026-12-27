@@ -178,7 +178,7 @@ Because our theorems model linear small-signal phasor response under a single do
 \section{Constructive Phasor Algebra \& Theorem Families}
 \label{sec:theorems}
 
-All results are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} inside section \texttt{\footnotesize M147MillerGIC\allowbreak FiniteGBW\allowbreak NegativeResistance\allowbreak Module} over any \texttt{OrderedField F} (\texttt{Init}-only, every top-level identifier prefixed with \code{m147\_\allowbreak{}}, zero axioms). Complex phasors are constructed directly as pairs $z = (\mathrm{re},\mathrm{im}) \in F^2$ (\code{m147\ub Phasor F}) with multiplication $(a_r b_r - a_i b_i,\; a_r b_i + a_i b_r)$, norm-squared $|w|^2 = w_r^2 + w_i^2$, and exact constructive field division (\code{m147\ub phasor\ub div\ub mul\ub identity}, Lean Theorem~1) satisfying $(z/w)\cdot w = w\cdot (z/w) = z$ whenever $|w|^2 > 0$.
+All results are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean} inside section \texttt{\footnotesize M147MillerGIC\allowbreak FiniteGBW\allowbreak NegativeResistance\allowbreak Module} over any \texttt{OrderedField F} (\texttt{Init}-only, every top-level identifier prefixed with \code{millBt\_\allowbreak{}}, zero axioms). Complex phasors are constructed directly as pairs $z = (\mathrm{re},\mathrm{im}) \in F^2$ (\code{m147\ub Phasor F}) with multiplication $(a_r b_r - a_i b_i,\; a_r b_i + a_i b_r)$, norm-squared $|w|^2 = w_r^2 + w_i^2$, and exact constructive field division (\code{m147\ub phasor\ub div\ub mul\ub identity}, Lean Theorem~1) satisfying $(z/w)\cdot w = w\cdot (z/w) = z$ whenever $|w|^2 > 0$.
 
 \subsection{Family I: Miller Passivity vs.\ Bootstrap Crossover}
 

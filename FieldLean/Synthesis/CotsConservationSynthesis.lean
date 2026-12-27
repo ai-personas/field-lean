@@ -18,22 +18,22 @@ DEFECT & TELLEGEN COHOMOLOGY, PLUS WAVE-13 COTS GYRATOR CLOCKS (`M161–M174`)
 -/
 
 /-- **Theorem B07.1 (`b07_conservation_breaking_adjoint_defect_unification`)**:
-    Unifies Wave-12's non-unit branch-gain KCL anomaly (`M153` `m153_global_gain_kcl_anomaly_identity`
-    and `m153_single_branch_kcl_conservation_iff_unit_gain`) directly with `UniversalMath`'s
+    Unifies Wave-12's non-unit branch-gain KCL anomaly (`M153` `gainKcl_global_gain_kcl_anomaly_identity`
+    and `gainKcl_single_branch_kcl_conservation_iff_unit_gain`) directly with `UniversalMath`'s
     system-agnostic `univ_ring_green_gauss_tellegen` and bilinear adjoint-defect residual
     decomposition `univ_ring_adjoint_defect_dichotomy` (`⟨L J, φ⟩ = ⟨J, L* φ⟩ + (⟨L J, φ⟩ - ⟨J, L* φ⟩)`)
     across `GF5`, `ComplexExt F`, and `OrderedField F`, and connects `M166`'s lossless
-    gyrator-clock zero-power theorem (`m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear`)
-    directly to `m177_nPortGyratorBank`! -/
+    gyrator-clock zero-power theorem (`gyrClk_tellegen_gyrator_zero_power_and_quadrature_work_bilinear`)
+    directly to `smc_nPortGyratorBank`! -/
 theorem b07_conservation_breaking_adjoint_defect_unification
     {F : Type u} [OrderedField F]
     {V E : Nat} (G : CircuitGraph V E) (alpha : Fin E → F) (i : Fin E → F)
     (e0 : Fin E) {I0 : F} (hI0 : I0 ≠ 0)
-    (P : m166_GyratorRLCClock F) (hL : (0 : F) < P.L) (hC : (0 : F) < P.C)
+    (P : gyrClk_GyratorRLCClock F) (hL : (0 : F) < P.L) (hC : (0 : F) < P.C)
     (φ5 : Fin V → GF5) (J5 : Fin E → GF5) :
     -- (1) M153 global non-unit gain KCL anomaly & iff-unit-gain dichotomy
-    (finSum V (m153_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)) ∧
-    (finSum V (m153_gainDivergence G alpha (m153_kroneckerEdge e0 I0)) = 0 ↔ alpha e0 = 1) ∧
+    (finSum V (gainKcl_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)) ∧
+    (finSum V (gainKcl_gainDivergence G alpha (gainKcl_kroneckerEdge e0 I0)) = 0 ↔ alpha e0 = 1) ∧
     -- (2) Universal Ring Green-Gauss / Tellegen conservation over GF5 when alpha = 1
     (univGF5CommRingCore.add
       (univRingDot univGF5CommRingCore (univRingCoboundary univGF5CommRingCore G φ5) J5)
@@ -47,21 +47,21 @@ theorem b07_conservation_breaking_adjoint_defect_unification
          (univGF5CommRingCore.sub (univRingDot univGF5CommRingCore (L J5) φ5)
                                   (univRingDot univGF5CommRingCore J5 (L_adj φ5)))) ∧
     -- (4) Wave-13 M166 Gyrator-RLC Clock lossless zero-power Tellegen law & M177 N-Port Gyrator Bank
-    (∀ i1 i2 : F, m166_gyratorV1 P i2 * i1 + m166_gyratorV2 P i1 * i2 = 0) ∧
-    m177_isLosslessOpenPort (m177_nPortGyratorBank (K := ComplexExt F) 1 (fun _ => ComplexExt.one)) := by
-  have h153_glob := (m153_global_gain_kcl_anomaly_identity G alpha i).1
-  have h153_iff := (m153_single_branch_kcl_conservation_iff_unit_gain G alpha e0 hI0).2
+    (∀ i1 i2 : F, gyrClk_gyratorV1 P i2 * i1 + gyrClk_gyratorV2 P i1 * i2 = 0) ∧
+    smc_isLosslessOpenPort (smc_nPortGyratorBank (K := ComplexExt F) 1 (fun _ => ComplexExt.one)) := by
+  have h153_glob := (gainKcl_global_gain_kcl_anomaly_identity G alpha i).1
+  have h153_iff := (gainKcl_single_branch_kcl_conservation_iff_unit_gain G alpha e0 hI0).2
   have h_gf5 := univ_ring_green_gauss_tellegen univGF5CommRingCore G φ5 J5
   have h_def := (univ_ring_adjoint_defect_dichotomy univGF5CommRingCore
     (univRingDivergence univGF5CommRingCore G)
     (fun φ e => univGF5CommRingCore.neg (univRingCoboundary univGF5CommRingCore G φ e))
     J5 φ5).1
-  have h166 := (m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1
+  have h166 := (gyrClk_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1
   have h_one_ne : (ComplexExt.one : ComplexExt F) ≠ ComplexExt.zero := by
     intro h
     have h10 : (1 : F) = 0 := congrArg ComplexExt.re h
     exact (ne_of_gt OrderedField.zero_lt_one) h10
-  have h177 := (m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
+  have h177 := (smc_arbitrary_n_port_boucherot_fault_firewall_synthesis
     (K := ComplexExt F) 1 (fun _ => ComplexExt.one) (fun _ => ComplexExt.zero)
     (fun _ => h_one_ne)).1
   exact ⟨h153_glob, h153_iff, h_gf5, h_def, h166, h177⟩
@@ -72,37 +72,37 @@ theorem b07_conservation_breaking_adjoint_defect_unification
     `M166` lossless gyrator-RLC clock over the exact same graph `G`, branch gain `alpha`,
     current `i`, and edge `e0`!
     1. When `alpha e0 = 1`, the `M153` Kronecker KCL anomaly vanishes identically;
-    2. For ANY `alpha` and `i`, `finSum V (m153_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)`,
+    2. For ANY `alpha` and `i`, `finSum V (gainKcl_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)`,
        coupled directly to the `UniversalMath` adjoint-defect identity over `univOrderedCommRingCore F`
        on the exact same `G, i, phi`;
     3. Driving the `M166` gyrator clock with the exact same edge current `i e0` yields zero instantaneous
-       gyrator power `m166_gyratorV1 P (i e0) * i e0 + m166_gyratorV2 P (i e0) * i e0 = 0`! -/
+       gyrator power `gyrClk_gyratorV1 P (i e0) * i e0 + gyrClk_gyratorV2 P (i e0) * i e0 = 0`! -/
 theorem b07_coupled_tellegen_adjoint_defect_cots_ledger
     {F : Type u} [OrderedField F]
     {V E : Nat} (G : CircuitGraph V E) (alpha : Fin E → F)
     (phi : Fin V → F) (i : Fin E → F)
     (e0 : Fin E) {I0 : F} (hI0 : I0 ≠ 0)
-    (P : m166_GyratorRLCClock F) (hL : (0 : F) < P.L) (hC : (0 : F) < P.C) :
-    (finSum V (m153_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)) ∧
-    (finSum V (m153_gainDivergence G alpha (m153_kroneckerEdge e0 I0)) = 0 ↔ alpha e0 = 1) ∧
+    (P : gyrClk_GyratorRLCClock F) (hL : (0 : F) < P.L) (hC : (0 : F) < P.C) :
+    (finSum V (gainKcl_gainDivergence G alpha i) = finSum E (fun e => (1 - alpha e) * i e)) ∧
+    (finSum V (gainKcl_gainDivergence G alpha (gainKcl_kroneckerEdge e0 I0)) = 0 ↔ alpha e0 = 1) ∧
     (let C := univOrderedCommRingCore F
      let L : (Fin E → F) → (Fin V → F) := univRingDivergence C G
      let L_adj : (Fin V → F) → (Fin E → F) := fun ψ e => C.neg (univRingCoboundary C G ψ e)
      univRingDot C (L i) phi =
        C.add (univRingDot C i (L_adj phi))
          (C.sub (univRingDot C (L i) phi) (univRingDot C i (L_adj phi)))) ∧
-    (finSum V (m153_gainDivergence G (fun _ => 1) i) +
-      (m166_gyratorV1 P (i e0) * i e0 + m166_gyratorV2 P (i e0) * i e0) = 0) := by
-  refine ⟨(m153_global_gain_kcl_anomaly_identity G alpha i).1,
-          (m153_single_branch_kcl_conservation_iff_unit_gain G alpha e0 hI0).2,
+    (finSum V (gainKcl_gainDivergence G (fun _ => 1) i) +
+      (gyrClk_gyratorV1 P (i e0) * i e0 + gyrClk_gyratorV2 P (i e0) * i e0) = 0) := by
+  refine ⟨(gainKcl_global_gain_kcl_anomaly_identity G alpha i).1,
+          (gainKcl_single_branch_kcl_conservation_iff_unit_gain G alpha e0 hI0).2,
           (univ_ring_adjoint_defect_dichotomy (univOrderedCommRingCore F)
             (univRingDivergence (univOrderedCommRingCore F) G)
             (fun ψ e => (univOrderedCommRingCore F).neg
               (univRingCoboundary (univOrderedCommRingCore F) G ψ e))
             i phi).1,
           ?_⟩
-  rw [(m153_global_gain_kcl_anomaly_identity G (fun _ => 1) i).1,
-      (m166_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1 (i e0) (i e0),
+  rw [(gainKcl_global_gain_kcl_anomaly_identity G (fun _ => 1) i).1,
+      (gyrClk_tellegen_gyrator_zero_power_and_quadrature_work_bilinear P hL hC).1 (i e0) (i e0),
       add_zero]
   rw [finSum_congr (fun e => by rw [sub_self, zero_mul])]
   exact finSum_zero E
@@ -110,13 +110,13 @@ theorem b07_coupled_tellegen_adjoint_defect_cots_ledger
 /-! ### 3. Multi-Node `CircuitGraph` Interior-to-Boundary Discrete Poynting/Tellegen Flux Conservation -/
 
 
-private theorem b07_ringFinSum_zero {R : Type u} (C : m177_CommRingCore R)
+private theorem b07_ringFinSum_zero {R : Type u} (C : smc_CommRingCore R)
     (n : Nat) (f : Fin n → R) (hf : ∀ i, f i = C.zero) : univRingFinSum C n f = C.zero := by
   rw [(fun {_dx0} _dx1 _dx2 _dx3 _dx4 _dx5 => @_root_.AxiomaticCircuits.lift_finSum_congr _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) C n f (fun _ => C.zero) hf]
   exact univ_semiring_fin_sum_const_zero (univCommRingToSemiring C) n
 
 
-private theorem b07_ringDot_add_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+private theorem b07_ringDot_add_left {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (u v w : Fin n → R) :
     univRingDot C (fun i => C.add (u i) (v i)) w =
       C.add (univRingDot C u w) (univRingDot C v w) := by

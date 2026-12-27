@@ -187,7 +187,7 @@ def verify_b176_01(cir_dir: Path) -> dict:
         "modules": ["M176"],
         "theorem_name": (
             "1D Ordered-Field RC Exponential Extinction vs. 2D Complex/Symplectic High-Q LC 90-Deg Quadrature "
-            "Conservation (m176_p01_rcEnergy_strict_step_decay, m176_p03_cayleyOrbit_tankEnergy_conservation)"
+            "Conservation (nofOsc_p01_rcEnergy_strict_step_decay, nofOsc_p03_cayleyOrbit_tankEnergy_conservation)"
         ),
         "theoretical_value": (
             "RC: monotone decay E(1ms) = 2uJ * exp(-40) = 8.5e-24 J (zero oscillation); "
@@ -268,7 +268,7 @@ def verify_b176_02(cir_dir: Path) -> dict:
         "modules": ["M176"],
         "theorem_name": (
             "Unbroken PT-Symmetric Inductively Coupled 2N3904 Wireless Harvester Dimer "
-            "(m176_p04_unbroken_equal_modal_tank_energy, m176_p04_unbroken_positive_power_delivery_plus)"
+            "(nofOsc_p04_unbroken_equal_modal_tank_energy, nofOsc_p04_unbroken_positive_power_delivery_plus)"
         ),
         "theoretical_value": (
             "k = 0.25 > Z0/R_load = 0.147 => Unbroken PT steady oscillation near f_PT = 142.4/183.8 kHz, "
@@ -352,8 +352,8 @@ def verify_b176_03(cir_dir: Path) -> dict:
         "modules": ["M176"],
         "theorem_name": (
             "Self-Starting 2N3904 Harvester Open Ambient Overtake vs. Sealed Closed-Reservoir Exhaustion "
-            "(m176_p08_open_limit_cycle_seed_energy_overtake_and_amplification_ratio, "
-            "m176_p08_closed_box_harvested_energy_ceiling)"
+            "(nofOsc_p08_open_limit_cycle_seed_energy_overtake_and_amplification_ratio, "
+            "nofOsc_p08_closed_box_harvested_energy_ceiling)"
         ),
         "theoretical_value": (
             "Open (1 mV / 5 fJ seed): self-starts to steady DC harvest W_load >> 100x E_seed (< W_amb); "
@@ -454,8 +454,8 @@ def verify_b176_04(cir_dir: Path) -> dict:
         "modules": ["M176"],
         "theorem_name": (
             "Inductorless (0-L) 2N3904/2N3906 Chiral Capacitive-Gyrator Quadrature Ring & Non-Zero "
-            "Polyphase Power vs. Single-Phase Dropout (m176_p07_twoPhase_constant_zero_ripple_power, "
-            "m176_p07_singlePhase_quarter_wave_dropout_contrast)"
+            "Polyphase Power vs. Single-Phase Dropout (nofOsc_p07_twoPhase_constant_zero_ripple_power, "
+            "nofOsc_p07_singlePhase_quarter_wave_dropout_contrast)"
         ),
         "theoretical_value": (
             "0 inductors (L_eff = C / gm^2); 90.00 deg quadrature V_C1, V_C2; "
@@ -541,8 +541,8 @@ def verify_b176_05(cir_dir: Path) -> dict:
         "modules": ["M176"],
         "theorem_name": (
             "1 MHz High-Q (Q_s = 10) Complex-Conjugate Harvester 26x Power Multiplication & 1N4148 Rectenna Tap "
-            "(m176_p09_equal_resistance_real_match_multiplication_factor, "
-            "m176_p10_b05_high_q10_resistive_vs_conjugate_26x_boost)"
+            "(nofOsc_p09_equal_resistance_real_match_multiplication_factor, "
+            "nofOsc_p10_b05_high_q10_resistive_vs_conjugate_26x_boost)"
         ),
         "theoretical_value": (
             "Ideal lossless boost 1 + Q_s^2/4 = 26.000x (25.693x with COTS Lm DCR=0.05 Ohm & Cs ESR=0.01 Ohm); "
@@ -625,8 +625,8 @@ def verify_b176_06(cir_dir: Path) -> dict:
         "modules": ["M176"],
         "theorem_name": (
             "Balanced Dual-Varactor (DVAR) 2*f0 Parametric Subharmonic f0 Harvester Threshold & Power Generation "
-            "(m176_p06_active_power_generation_iff_pump_exceeds_loss, "
-            "m176_p10_b06_parametric_phase_conjugate_generator_master)"
+            "(nofOsc_p06_active_power_generation_iff_pump_exceeds_loss, "
+            "nofOsc_p10_b06_parametric_phase_conjugate_generator_master)"
         ),
         "theoretical_value": (
             "Balanced DVAR bridge cancels 2*f0 feedthrough; V_pump=1.85V (> threshold) self-starts "

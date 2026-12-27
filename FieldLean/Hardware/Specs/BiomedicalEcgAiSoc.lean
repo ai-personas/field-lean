@@ -10,7 +10,7 @@ Classifier MVM + `10-bit` SAR ADC + CMOS QRS Spike-Detect FSM + Dickson Charge-P
 -/
 
 namespace AxiomaticCircuits
-namespace M188UniversalIrSpecs
+namespace TracedRtlIrSpecs
 
 universe u
 
@@ -261,12 +261,12 @@ theorem spec_universal_biomedical_ecg_ai_soc_notch_zero_50_60hz
 
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
     Biomedical ECG Analog-AI SoC, invoking:
-    1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
-    2. `m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
-    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
-    4. `m188_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence` (`T188.19`)
+    1. `rtl_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
+    2. `rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
+    3. `rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
+    4. `rtl_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence` (`T188.19`)
        instantiated at `B = 10` bits for the `10-bit` ECG SAR ADC. -/
-theorem spec_universal_biomedical_ecg_ai_soc_m188_signoff
+theorem spec_universal_biomedical_ecg_ai_soc_rtl_signoff
     {F : Type u} [OrderedField F]
     (r0Pcb r0Asic gain dieW dieH : F) (hDieW : (0 : F) < dieW) (hDieH : (0 : F) < dieH)
     {N : Nat} (yBase pitchX pitchY wTrace wStub dPad dMin : F)
@@ -274,43 +274,43 @@ theorem spec_universal_biomedical_ecg_ai_soc_m188_signoff
     (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
     (h_sched : ∀ a b : Fin N, a ≠ b →
-      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
+      t a ≠ t b ∨ (t a = t b ∧ rtlBox_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
     (v_in V_ref : F) (bits : Fin 10 → Bool)
     (hVref : (0 : F) < V_ref) (h_lo0 : (0 : F) ≤ v_in) (h_hi0 : v_in ≤ V_ref)
-    (htr : m188d_ValidSarTrace v_in 10 (0, V_ref) bits) :
+    (htr : rtlSar_ValidSarTrace v_in 10 (0, V_ref) bits) :
     let s := spec_universal_biomedical_ecg_ai_soc
     let A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic
     let hom := lowerSpecToGraphHom (F := F) s gain
-    let v := m188g_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
-    let iv := m188d_sarRun 10 (0, V_ref) bits
+    let v := rtlGds_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
+    let iv := rtlSar_sarRun 10 (0, V_ref) bits
     let v_dac := (iv.1 + iv.2) / 2
-    ((((m188j_UniversalCompile F).map (A := A) (B := A) hom).1 =
-        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
-      ((m188j_UniversalCompile F).map (A := A) (B := A) hom).2 =
-        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
-     ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+    ((((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).1 =
+        (rtlDual_PcbEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
+      ((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).2 =
+        (rtlDual_GdsiiEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
+     ((rtlGds_gdsXyHeader 5).byte_len = 44 ∧
       v ⟨4, Nat.le.refl⟩ = v ⟨0, Nat.le.step (Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl)))⟩ ∧
-      m188g_gdsPoly5NetDx v = 0 ∧
-      m188g_gdsPoly5NetDy v = 0 ∧
-      m188g_gdsPoly5ShoelaceArea v = dieW * dieH ∧
-      (0 : F) < m188g_gdsPoly5ShoelaceArea v) ∧
+      rtlGds_gdsPoly5NetDx v = 0 ∧
+      rtlGds_gdsPoly5NetDy v = 0 ∧
+      rtlGds_gdsPoly5ShoelaceArea v = dieW * dieH ∧
+      (0 : F) < rtlGds_gdsPoly5ShoelaceArea v) ∧
      (∀ a b : Fin N, a ≠ b →
-       m188e_sameLayerSep2D
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+       rtlBox_sameLayerSep2D
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
        (∀ px py : F,
-         ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
-            m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
+         ¬ (rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+            rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
     (iv.1 ≤ v_in ∧
      v_in ≤ iv.2 ∧
-     iv.2 - iv.1 = V_ref / m188d_pow2 10 ∧
-     iv.1 = (V_ref * m188d_sarCode 10 bits) / m188d_pow2 10 ∧
-     -(V_ref / m188d_pow2 11) ≤ v_in - v_dac ∧
-     v_in - v_dac ≤ V_ref / m188d_pow2 11) :=
-  ⟨m188_ir_base_universal_compiler_signoff spec_universal_biomedical_ecg_ai_soc
+     iv.2 - iv.1 = V_ref / rtlSar_pow2 10 ∧
+     iv.1 = (V_ref * rtlSar_sarCode 10 bits) / rtlSar_pow2 10 ∧
+     -(V_ref / rtlSar_pow2 11) ≤ v_in - v_dac ∧
+     v_in - v_dac ≤ V_ref / rtlSar_pow2 11) :=
+  ⟨rtl_ir_base_universal_compiler_signoff spec_universal_biomedical_ecg_ai_soc
       r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
       xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
-   let hsar := m188_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence
+   let hsar := rtl_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence
       10 v_in V_ref bits hVref h_lo0 h_hi0 htr
    ⟨hsar.1, hsar.2.1, hsar.2.2.2⟩⟩
 
@@ -403,5 +403,5 @@ theorem spec_universal_biomedical_ecg_ai_soc_power_budget
       exact le_refl 0
   exact ⟨hMargin, Nat.le_of_ble_eq_true rfl⟩
 
-end M188UniversalIrSpecs
+end TracedRtlIrSpecs
 end AxiomaticCircuits

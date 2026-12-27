@@ -12,10 +12,10 @@ universe u
 /-!
   Lift01 — Core Ring, Additive Cancellation, and Weil 2-Jet Local-Ring Unit Inversion
   Covers 41 order-free theorems across:
-    - Any commutative ring core `C : m177_CommRingCore R`
+    - Any commutative ring core `C : smc_CommRingCore R`
     - Any non-ordered field `[NonOrderedField K]`
     - `GF5`
-    - `m186d_Jet2 R` and `m186d_Jet2 K` and `m186d_Jet2 GF5`
+    - `cotsJet_Jet2 R` and `cotsJet_Jet2 K` and `cotsJet_Jet2 GF5`
 -/
 
 -- ============================================================================
@@ -26,7 +26,7 @@ universe u
 
 
 
-theorem lift01_ring_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
+theorem lift01_ring_eq_neg_of_add_eq_zero {R : Type u} (C : smc_CommRingCore R)
     {a b : R} (h : C.add a b = C.zero) : a = C.neg b := by
   apply lift01_ring_add_right_cancel C (c := b)
   rw [h, C.neg_add_cancel]
@@ -42,13 +42,13 @@ theorem lift01_ring_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
 
 
 
-theorem lift01_ring_add_sub_assoc {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+theorem lift01_ring_add_sub_assoc {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.add a (C.sub b c) = C.sub (C.add a b) c := by
   rw [C.sub_def, C.sub_def, C.add_assoc]
 
 /-- Bundle capturing all 13 ring projections of `OrderedField` and all 25 core
-    additive/subtractive/cancellation laws for any `m177_CommRingCore R`. -/
-structure lift01_RingLawBundle {R : Type u} (C : m177_CommRingCore R) : Prop where
+    additive/subtractive/cancellation laws for any `smc_CommRingCore R`. -/
+structure lift01_RingLawBundle {R : Type u} (C : smc_CommRingCore R) : Prop where
   add_add_add_comm : ∀ a b c d : R, C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d)
   add_assoc : ∀ a b c : R, C.add (C.add a b) c = C.add a (C.add b c)
   add_comm : ∀ a b : R, C.add a b = C.add b a
@@ -80,7 +80,7 @@ structure lift01_RingLawBundle {R : Type u} (C : m177_CommRingCore R) : Prop whe
   sub_zero : ∀ a : R, C.sub a C.zero = a
   zero_add : ∀ a : R, C.add C.zero a = a
 
-theorem lift01_ring_law_bundle {R : Type u} (C : m177_CommRingCore R) :
+theorem lift01_ring_law_bundle {R : Type u} (C : smc_CommRingCore R) :
     lift01_RingLawBundle C where
   add_add_add_comm := lift01_ring_add_add_add_comm C
   add_assoc := C.add_assoc
@@ -113,7 +113,7 @@ theorem lift01_ring_law_bundle {R : Type u} (C : m177_CommRingCore R) :
   sub_zero := lift01_ring_sub_zero C
   zero_add := C.zero_add
 
--- Explicit instantiations across NonOrderedField K, GF5, m186d_Jet2 R, m186d_Jet2 GF5
+-- Explicit instantiations across NonOrderedField K, GF5, cotsJet_Jet2 R, cotsJet_Jet2 GF5
 
 theorem lift01_nof_ring_laws (K : Type u) [NonOrderedField K] :
     lift01_RingLawBundle (univNoFToCommRingCore K) :=
@@ -123,7 +123,7 @@ theorem lift01_gf5_ring_laws :
     lift01_RingLawBundle univGF5CommRingCore :=
   lift01_ring_law_bundle univGF5CommRingCore
 
-theorem lift01_ringJet2_ring_laws {R : Type u} (C : m177_CommRingCore R) :
+theorem lift01_ringJet2_ring_laws {R : Type u} (C : smc_CommRingCore R) :
     lift01_RingLawBundle (disc_ringJet2CommRingCore C) :=
   lift01_ring_law_bundle (disc_ringJet2CommRingCore C)
 
@@ -165,51 +165,51 @@ private theorem lift01_nof_mul_inv_of_factor {K : Type u} [NonOrderedField K]
 -- Section 3: Weil 2-Jet Local-Ring Division, Inverse & Unit Classification
 -- ============================================================================
 
-theorem lift01_jet2_div_def {K : Type u} [NonOrderedField K] (x y : m186d_Jet2 K) :
-    m186d_divJet2 x y = m186d_mulJet2 x (m186d_invJet2 y) :=
+theorem lift01_jet2_div_def {K : Type u} [NonOrderedField K] (x y : cotsJet_Jet2 K) :
+    cotsJet_divJet2 x y = cotsJet_mulJet2 x (cotsJet_invJet2 y) :=
   rfl
 
 
 
 theorem lift01_jet2_inv_mul_cancel {K : Type u} [NonOrderedField K]
-    {u : m186d_Jet2 K} (hu : u.val ≠ 0) :
-    m186d_mulJet2 (m186d_invJet2 u) u = m186d_oneJet2 := by
-  have hcomm := (m186d_jet2CommRingCore K).mul_comm (m186d_invJet2 u) u
+    {u : cotsJet_Jet2 K} (hu : u.val ≠ 0) :
+    cotsJet_mulJet2 (cotsJet_invJet2 u) u = cotsJet_oneJet2 := by
+  have hcomm := (cotsJet_jet2CommRingCore K).mul_comm (cotsJet_invJet2 u) u
   calc
-    m186d_mulJet2 (m186d_invJet2 u) u = m186d_mulJet2 u (m186d_invJet2 u) := hcomm
-    _ = m186d_oneJet2 := lift01_jet2_mul_inv_cancel hu
+    cotsJet_mulJet2 (cotsJet_invJet2 u) u = cotsJet_mulJet2 u (cotsJet_invJet2 u) := hcomm
+    _ = cotsJet_oneJet2 := lift01_jet2_mul_inv_cancel hu
 
 /-- Non-unit half of local-ring classification: if `u.val = 0`, then for every `v`,
     `(u * v).val = 0 ≠ 1`. -/
 theorem lift01_jet2_not_unit_of_val_eq_zero {K : Type u} [NonOrderedField K]
-    {u : m186d_Jet2 K} (hu : u.val = 0) (v : m186d_Jet2 K) :
-    (m186d_mulJet2 u v).val = 0 ∧ m186d_mulJet2 u v ≠ m186d_oneJet2 := by
-  have hv : (m186d_mulJet2 u v).val = 0 := by
+    {u : cotsJet_Jet2 K} (hu : u.val = 0) (v : cotsJet_Jet2 K) :
+    (cotsJet_mulJet2 u v).val = 0 ∧ cotsJet_mulJet2 u v ≠ cotsJet_oneJet2 := by
+  have hv : (cotsJet_mulJet2 u v).val = 0 := by
     change u.val * v.val = 0
     rw [hu, NonOrderedField.zero_mul]
   refine ⟨hv, ?_⟩
   intro h
-  have hval : (m186d_mulJet2 u v).val = (1 : K) := congrArg FieldLean.Core.UJet2.val h
+  have hval : (cotsJet_mulJet2 u v).val = (1 : K) := congrArg FieldLean.Core.UJet2.val h
   rw [hv] at hval
   exact NonOrderedField.zero_ne_one hval
 
 /-- Exact Weil 2-jet local-ring unit classification over any `[NonOrderedField K]`:
-    `u` has a two-sided multiplicative inverse in `m186d_Jet2 K` iff `u.val ≠ 0`. -/
+    `u` has a two-sided multiplicative inverse in `cotsJet_Jet2 K` iff `u.val ≠ 0`. -/
 theorem lift01_jet2_isUnit_iff_val_ne_zero {K : Type u} [NonOrderedField K]
-    (u : m186d_Jet2 K) :
-    (∃ v : m186d_Jet2 K,
-      m186d_mulJet2 u v = m186d_oneJet2 ∧ m186d_mulJet2 v u = m186d_oneJet2)
+    (u : cotsJet_Jet2 K) :
+    (∃ v : cotsJet_Jet2 K,
+      cotsJet_mulJet2 u v = cotsJet_oneJet2 ∧ cotsJet_mulJet2 v u = cotsJet_oneJet2)
     ↔ u.val ≠ 0 := by
   constructor
   · rintro ⟨v, huv, _⟩ hzero
     exact (lift01_jet2_not_unit_of_val_eq_zero hzero v).2 huv
   · intro hu
-    exact ⟨m186d_invJet2 u, lift01_jet2_mul_inv_cancel hu, lift01_jet2_inv_mul_cancel hu⟩
+    exact ⟨cotsJet_invJet2 u, lift01_jet2_mul_inv_cancel hu, lift01_jet2_inv_mul_cancel hu⟩
 
-/-- Specialization of the Weil 2-jet local-ring unit classification to `m186d_Jet2 GF5`. -/
-theorem lift01_gf5_jet2_isUnit_iff (u : m186d_Jet2 GF5) :
-    (∃ v : m186d_Jet2 GF5,
-      m186d_mulJet2 u v = m186d_oneJet2 ∧ m186d_mulJet2 v u = m186d_oneJet2)
+/-- Specialization of the Weil 2-jet local-ring unit classification to `cotsJet_Jet2 GF5`. -/
+theorem lift01_gf5_jet2_isUnit_iff (u : cotsJet_Jet2 GF5) :
+    (∃ v : cotsJet_Jet2 GF5,
+      cotsJet_mulJet2 u v = cotsJet_oneJet2 ∧ cotsJet_mulJet2 v u = cotsJet_oneJet2)
     ↔ u.val ≠ GF5.z0 :=
   lift01_jet2_isUnit_iff_val_ne_zero u
 
@@ -220,25 +220,25 @@ theorem lift01_gf5_jet2_isUnit_iff (u : m186d_Jet2 GF5) :
 private def lift01_gf5All : List GF5 :=
   [GF5.z0, GF5.z1, GF5.z2, GF5.z3, GF5.z4]
 
-private def lift01_gf5Jet2All : List (m186d_Jet2 GF5) :=
+private def lift01_gf5Jet2All : List (cotsJet_Jet2 GF5) :=
   lift01_gf5All.flatMap fun a =>
     lift01_gf5All.flatMap fun b =>
-      lift01_gf5All.map fun c => m186d_Jet2.mk a b c
+      lift01_gf5All.map fun c => cotsJet_Jet2.mk a b c
 
-private def lift01_gf5IsZeroVal (u : m186d_Jet2 GF5) : Bool :=
+private def lift01_gf5IsZeroVal (u : cotsJet_Jet2 GF5) : Bool :=
   match u.val with
   | GF5.z0 => true
   | _ => false
 
-private def lift01_gf5IsUnitVal (u : m186d_Jet2 GF5) : Bool :=
+private def lift01_gf5IsUnitVal (u : cotsJet_Jet2 GF5) : Bool :=
   match u.val with
   | GF5.z0 => false
   | _ => true
 
-/-- Every element of the maximal ideal `𝔪 = {u | u.val = 0}` in `m186d_Jet2 GF5` is
+/-- Every element of the maximal ideal `𝔪 = {u | u.val = 0}` in `cotsJet_Jet2 GF5` is
     nilpotent of index at most 3 (`u^3 = 0`). -/
-theorem lift01_gf5_jet2_nilpotent_cube {u : m186d_Jet2 GF5} (hu : u.val = GF5.z0) :
-    m186d_mulJet2 (m186d_mulJet2 u u) u = m186d_zeroJet2 := by
+theorem lift01_gf5_jet2_nilpotent_cube {u : cotsJet_Jet2 GF5} (hu : u.val = GF5.z0) :
+    cotsJet_mulJet2 (cotsJet_mulJet2 u u) u = cotsJet_zeroJet2 := by
   cases u with
   | mk a b c =>
     cases a with
@@ -269,10 +269,10 @@ private theorem lift01_filter_length_append {α : Type u} (p : α → Bool) (xs 
   Eq.trans (congrArg List.length (lift01_filter_append p xs ys))
            (_root_.FieldLean.Core.shared_963_hs_list_length_append (xs.filter p) (ys.filter p))
 
-private def lift01_gf5Cell (a b : GF5) : List (m186d_Jet2 GF5) :=
-  lift01_gf5All.map fun c => m186d_Jet2.mk a b c
+private def lift01_gf5Cell (a b : GF5) : List (cotsJet_Jet2 GF5) :=
+  lift01_gf5All.map fun c => cotsJet_Jet2.mk a b c
 
-private def lift01_gf5Row (a : GF5) : List (m186d_Jet2 GF5) :=
+private def lift01_gf5Row (a : GF5) : List (cotsJet_Jet2 GF5) :=
   lift01_gf5Cell a GF5.z0 ++ (lift01_gf5Cell a GF5.z1 ++
   (lift01_gf5Cell a GF5.z2 ++ (lift01_gf5Cell a GF5.z3 ++ lift01_gf5Cell a GF5.z4)))
 
@@ -288,7 +288,7 @@ private theorem lift01_gf5Row_filter1_length (a : GF5) :
       match a with | GF5.z0 => 0 | _ => 25 := by
   cases a <;> rfl
 
-/-- Exact cardinality split of the 125-element local ring `m186d_Jet2 GF5`:
+/-- Exact cardinality split of the 125-element local ring `cotsJet_Jet2 GF5`:
     `25` nilpotent maximal-ideal elements vs `100` invertible units. -/
 theorem lift01_gf5_jet2_counts :
     lift01_gf5Jet2All.length = 125 ∧
@@ -314,11 +314,11 @@ theorem lift01_gf5_jet2_counts :
         lift01_gf5Row_filter1_length]
     rfl
 
-/-- Concrete two-sided inverse witness for `u = ⟨2, 1, 3⟩` in `m186d_Jet2 GF5`. -/
+/-- Concrete two-sided inverse witness for `u = ⟨2, 1, 3⟩` in `cotsJet_Jet2 GF5`. -/
 theorem lift01_gf5_jet2_unit_witness :
-    let u : m186d_Jet2 GF5 := m186d_Jet2.mk GF5.z2 GF5.z1 GF5.z3
-    m186d_mulJet2 u (m186d_invJet2 u) = m186d_oneJet2 ∧
-    m186d_mulJet2 (m186d_invJet2 u) u = m186d_oneJet2 := by
+    let u : cotsJet_Jet2 GF5 := cotsJet_Jet2.mk GF5.z2 GF5.z1 GF5.z3
+    cotsJet_mulJet2 u (cotsJet_invJet2 u) = cotsJet_oneJet2 ∧
+    cotsJet_mulJet2 (cotsJet_invJet2 u) u = cotsJet_oneJet2 := by
   constructor <;> rfl
 
 -- ============================================================================
@@ -327,20 +327,20 @@ theorem lift01_gf5_jet2_unit_witness :
 
 theorem lift01_slice_synthesis (K : Type u) [NonOrderedField K] :
     (lift01_RingLawBundle (univNoFToCommRingCore K) ∧
-     lift01_RingLawBundle (m186d_jet2CommRingCore K) ∧
+     lift01_RingLawBundle (cotsJet_jet2CommRingCore K) ∧
      lift01_DivInvBundle K ∧
-     (∀ u : m186d_Jet2 K,
-       (∃ v : m186d_Jet2 K,
-         m186d_mulJet2 u v = m186d_oneJet2 ∧ m186d_mulJet2 v u = m186d_oneJet2)
+     (∀ u : cotsJet_Jet2 K,
+       (∃ v : cotsJet_Jet2 K,
+         cotsJet_mulJet2 u v = cotsJet_oneJet2 ∧ cotsJet_mulJet2 v u = cotsJet_oneJet2)
        ↔ u.val ≠ 0)) ∧
-    (∀ u : m186d_Jet2 GF5,
+    (∀ u : cotsJet_Jet2 GF5,
       lift01_RingLawBundle univGF5CommRingCore ∧
       lift01_RingLawBundle (disc_ringJet2CommRingCore univGF5CommRingCore) ∧
       lift01_DivInvBundle GF5 ∧
-      ((∃ v : m186d_Jet2 GF5,
-         m186d_mulJet2 u v = m186d_oneJet2 ∧ m186d_mulJet2 v u = m186d_oneJet2)
+      ((∃ v : cotsJet_Jet2 GF5,
+         cotsJet_mulJet2 u v = cotsJet_oneJet2 ∧ cotsJet_mulJet2 v u = cotsJet_oneJet2)
        ↔ u.val ≠ GF5.z0) ∧
-      (u.val = GF5.z0 → m186d_mulJet2 (m186d_mulJet2 u u) u = m186d_zeroJet2)) ∧
+      (u.val = GF5.z0 → cotsJet_mulJet2 (cotsJet_mulJet2 u u) u = cotsJet_zeroJet2)) ∧
     (∀ i : Fin 3,
       match i.val with
       | 0 => lift01_gf5Jet2All.length = 125
@@ -348,7 +348,7 @@ theorem lift01_slice_synthesis (K : Type u) [NonOrderedField K] :
       | _ => (lift01_gf5Jet2All.filter lift01_gf5IsUnitVal).length = 100) := by
   have hc := lift01_gf5_jet2_counts
   refine ⟨⟨lift01_nof_ring_laws K,
-           lift01_ring_law_bundle (m186d_jet2CommRingCore K),
+           lift01_ring_law_bundle (cotsJet_jet2CommRingCore K),
            lift01_nof_div_inv_bundle K,
            lift01_jet2_isUnit_iff_val_ne_zero⟩,
           fun u =>
@@ -374,10 +374,10 @@ theorem lift01_slice_synthesis (K : Type u) [NonOrderedField K] :
 -- Order-Forgetting Bridges & Shared Canonical Ring Helpers (Used by Lift02-10)
 -- ============================================================================
 
-/-- Explicit order-forgetting bridge from `[OrderedField F]` to `m177_CommRingCore F`.
+/-- Explicit order-forgetting bridge from `[OrderedField F]` to `smc_CommRingCore F`.
     Defined as an explicit adapter `def` (not a global orphan instance) to avoid
     typeclass coherence diamonds. -/
-def lift_orderedFieldToCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F where
+def lift_orderedFieldToCommRingCore (F : Type u) [OrderedField F] : smc_CommRingCore F where
   zero := OrderedField.zero
   one := OrderedField.one
   add := (· + ·)
@@ -429,14 +429,14 @@ def lift_orderedFieldToNonOrderedField (F : Type u) [OrderedField F] : NonOrdere
 
 /-- Wheatstone bridge determinant balance over any commutative ring `C`:
     `R1 * R4 - R2 * R3 = 0 ↔ R1 * R4 = R2 * R3`. -/
-theorem lift01_wheatstone_det_balance {R : Type u} (C : m177_CommRingCore R)
+theorem lift01_wheatstone_det_balance {R : Type u} (C : smc_CommRingCore R)
     (R1 R2 R3 R4 : R) :
     C.sub (C.mul R1 R4) (C.mul R2 R3) = C.zero ↔ C.mul R1 R4 = C.mul R2 R3 :=
   lift01_ring_sub_eq_zero_iff C (C.mul R1 R4) (C.mul R2 R3)
 
 /-- 2-branch Tellegen inner-product orthogonality over any commutative ring `C`:
     if `i1 + i2 = 0` (KCL) and `v1 = v2` (KVL), then `v1 * i1 + v2 * i2 = 0`. -/
-theorem lift01_tellegen_inner_product_orthogonality {R : Type u} (C : m177_CommRingCore R)
+theorem lift01_tellegen_inner_product_orthogonality {R : Type u} (C : smc_CommRingCore R)
     (v1 v2 i1 i2 : R)
     (h_kcl : C.add i1 i2 = C.zero)
     (h_kvl : v1 = v2) :
@@ -446,7 +446,7 @@ theorem lift01_tellegen_inner_product_orthogonality {R : Type u} (C : m177_CommR
 /-- Boucherot reactive power duality over any commutative ring `C`:
     if `qL + qC = 0`, then total apparent-power squared `(p^2 + (qL + qC)^2)` collapses
     to `p^2` and dual branch power splits linearly `v * (iL + iC) = v * iL + v * iC`. -/
-theorem lift01_boucherot_reactive_power_duality {R : Type u} (C : m177_CommRingCore R)
+theorem lift01_boucherot_reactive_power_duality {R : Type u} (C : smc_CommRingCore R)
     (p qL qC v iL iC : R) (h_res : C.add qL qC = C.zero) :
     C.add (C.mul p p) (C.mul (C.add qL qC) (C.add qL qC)) = C.mul p p ∧
     C.mul v (C.add iL iC) = C.add (C.mul v iL) (C.mul v iC) := by
@@ -546,7 +546,7 @@ theorem lift01_cayley_bilinear_transform_involution {K : Type u} [NonOrderedFiel
 
 /-- `2×2` ABCD cascade determinant conservation over any commutative ring `C`:
     `det(T1 * T2) = det(T1) * det(T2)`. -/
-theorem lift01_abcd_cascade_det_conservation {R : Type u} (C : m177_CommRingCore R)
+theorem lift01_abcd_cascade_det_conservation {R : Type u} (C : smc_CommRingCore R)
     (a1 b1 c1 d1 a2 b2 c2 d2 : R) :
     let m11 := C.add (C.mul a1 a2) (C.mul b1 c2)
     let m12 := C.add (C.mul a1 b2) (C.mul b1 d2)
@@ -676,7 +676,7 @@ theorem lift01_orderedField_bridge_and_duality_transfer
 
 
 
-theorem lift_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+theorem lift_finSum_sub {R : Type u} (C : smc_CommRingCore R) (n : Nat)
     (f g : Fin n → R) :
     univRingFinSum C n (fun i => C.sub (f i) (g i)) =
       C.sub (univRingFinSum C n f) (univRingFinSum C n g) := by
@@ -684,7 +684,7 @@ theorem lift_finSum_sub {R : Type u} (C : m177_CommRingCore R) (n : Nat)
               (g := fun i => C.add (f i) (C.neg (g i))) (fun i => C.sub_def (f i) (g i))
   rw [h, lift_finSum_add, lift_finSum_neg, ← C.sub_def]
 
-theorem lift_finSum_mul_left {R : Type u} (C : m177_CommRingCore R) (n : Nat)
+theorem lift_finSum_mul_left {R : Type u} (C : smc_CommRingCore R) (n : Nat)
     (c : R) (f : Fin n → R) :
     univRingFinSum C n (fun i => C.mul c (f i)) = C.mul c (univRingFinSum C n f) := by
   induction n with
@@ -701,8 +701,8 @@ theorem lift_finSum_mul_left {R : Type u} (C : m177_CommRingCore R) (n : Nat)
 /-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
 section SharedKernelDedup
 
-theorem lift09_jet2_finSum_components {R : Type u} (C : m177_CommRingCore R)
-    (n : Nat) (f : Fin n → m186d_Jet2 R) :
+theorem lift09_jet2_finSum_components {R : Type u} (C : smc_CommRingCore R)
+    (n : Nat) (f : Fin n → cotsJet_Jet2 R) :
     (univRingFinSum (disc_ringJet2CommRingCore C) n f).val =
       univRingFinSum C n (fun i => (f i).val) ∧
     (univRingFinSum (disc_ringJet2CommRingCore C) n f).d1 =
@@ -724,7 +724,7 @@ theorem lift09_jet2_finSum_components {R : Type u} (C : m177_CommRingCore R)
         (f ⟨k, Nat.lt_succ_self k⟩).d2 = _
       rw [h2]; rfl
 
-theorem shared_86_lift05_ring_green_gauss_orth {R : Type u} (C : m177_CommRingCore R)
+theorem shared_86_lift05_ring_green_gauss_orth {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) (phi : Fin V → R) (J : Fin E → R)
     (h_cont : ∀ w : Fin V, univRingDivergence C G J w = C.zero) :
     univRingDot C (univRingCoboundary C G phi) J = C.zero := by
@@ -738,7 +738,7 @@ theorem shared_86_lift05_ring_green_gauss_orth {R : Type u} (C : m177_CommRingCo
   rw [hdiv0, C.add_zero] at hgg
   exact hgg
 
-theorem shared_88_lift07_dot_zero_right {R : Type u} (C : m177_CommRingCore R)
+theorem shared_88_lift07_dot_zero_right {R : Type u} (C : smc_CommRingCore R)
     {n : Nat} (x y : Fin n → R) (hy : ∀ i : Fin n, y i = C.zero) :
     univRingDot C x y = C.zero := by
   unfold univRingDot

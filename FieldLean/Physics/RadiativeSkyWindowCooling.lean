@@ -25,21 +25,21 @@ short-circuit isolation over `OrderedField F` and `ComplexExt F` (idealized
 lumped thermal-circuit models, not atmospheric radiative-transfer PDEs).
 
 Constructively formalizes 12 zero-axiom public theorems (`Theorems 183.1–183.12`)
-grounded on `Module 177` (`m177_OpenPortECat`, `ComplexExt F`, `GF5`,
-`m177_CircuitGraphHom_unbundled` cochain pullback, and
-`m177_arbitrary_n_port_boucherot_fault_firewall_synthesis`):
-  - `T183.1`  `m183_local_exhaust_ac_urban_heating_nogo`
-  - `T183.2`  `m183_passive_subambient_sky_radiator_flux_ceiling_nogo`
-  - `T183.3`  `m183_unrecovered_rail_electrocaloric_joule_swamping_nogo`
-  - `T183.4`  `m183_gf5_zero_dc_ehd_uniform_wronskian_shear`
-  - `T183.5`  `m183_gf5_ehd_boundary_layer_thinning_and_22x_witness`
-  - `T183.6`  `m183_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop`
-  - `T183.7`  `m183_afe_landau_series_elastance_snap_and_lyapunov_passivity`
-  - `T183.8`  `m183_cochain_pullback_solid_state_thermal_graetz_rectifier`
-  - `T183.9`  `m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup`
-  - `T183.10` `m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal`
-  - `T183.11` `m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall`
-  - `T183.12` `m183_cosmic_space_portal_environmental_cooling_master_synthesis`
+grounded on `Module 177` (`smc_OpenPortECat`, `ComplexExt F`, `GF5`,
+`smc_CircuitGraphHom_unbundled` cochain pullback, and
+`smc_arbitrary_n_port_boucherot_fault_firewall_synthesis`):
+  - `T183.1`  `rsw_local_exhaust_ac_urban_heating_nogo`
+  - `T183.2`  `rsw_passive_subambient_sky_radiator_flux_ceiling_nogo`
+  - `T183.3`  `rsw_unrecovered_rail_electrocaloric_joule_swamping_nogo`
+  - `T183.4`  `rsw_gf5_zero_dc_ehd_uniform_wronskian_shear`
+  - `T183.5`  `rsw_gf5_ehd_boundary_layer_thinning_and_22x_witness`
+  - `T183.6`  `rsw_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop`
+  - `T183.7`  `rsw_afe_landau_series_elastance_snap_and_lyapunov_passivity`
+  - `T183.8`  `rsw_cochain_pullback_solid_state_thermal_graetz_rectifier`
+  - `T183.9`  `rsw_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup`
+  - `T183.10` `rsw_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal`
+  - `T183.11` `rsw_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall`
+  - `T183.12` `rsw_cosmic_space_portal_environmental_cooling_master_synthesis`
 -/
 
 section M183CosmicSpacePortalEnvironmentalCoolingModule
@@ -48,7 +48,7 @@ section M183CosmicSpacePortalEnvironmentalCoolingModule
 section M183PartAThreeClassicalNoGoTheorems
 
 /-- Fourth power `T⁴ = (T²)²` over `[OrderedField F]` for Stefan–Boltzmann radiative fluxes. -/
-def m183_pow4 {F : Type u} [OrderedField F] (x : F) : F :=
+def rsw_pow4 {F : Type u} [OrderedField F] (x : F) : F :=
   sq (sq x)
 
 
@@ -73,16 +73,16 @@ def m183_pow4 {F : Type u} [OrderedField F] (x : F) : F :=
 
 private theorem p183a_quartic_diff_factorization
     {F : Type u} [OrderedField F] (a b c : F) :
-    (m183_pow4 a - m183_pow4 c) - (m183_pow4 b - m183_pow4 c) =
+    (rsw_pow4 a - rsw_pow4 c) - (rsw_pow4 b - rsw_pow4 c) =
     (a - b) * ((a + b) * (sq a + sq b)) := by
-  have h_cancel_c : (m183_pow4 a - m183_pow4 c) - (m183_pow4 b - m183_pow4 c) =
-      m183_pow4 a - m183_pow4 b := by
-    calc (m183_pow4 a - m183_pow4 c) - (m183_pow4 b - m183_pow4 c)
-      _ = (m183_pow4 a - m183_pow4 c) + (m183_pow4 c - m183_pow4 b) := by
-        rw [sub_eq_add_neg (m183_pow4 a - m183_pow4 c) (m183_pow4 b - m183_pow4 c),
-            neg_sub (m183_pow4 b) (m183_pow4 c)]
-      _ = m183_pow4 a - m183_pow4 b :=
-        sub_add_sub_cancel (m183_pow4 a) (m183_pow4 c) (m183_pow4 b)
+  have h_cancel_c : (rsw_pow4 a - rsw_pow4 c) - (rsw_pow4 b - rsw_pow4 c) =
+      rsw_pow4 a - rsw_pow4 b := by
+    calc (rsw_pow4 a - rsw_pow4 c) - (rsw_pow4 b - rsw_pow4 c)
+      _ = (rsw_pow4 a - rsw_pow4 c) + (rsw_pow4 c - rsw_pow4 b) := by
+        rw [sub_eq_add_neg (rsw_pow4 a - rsw_pow4 c) (rsw_pow4 b - rsw_pow4 c),
+            neg_sub (rsw_pow4 b) (rsw_pow4 c)]
+      _ = rsw_pow4 a - rsw_pow4 b :=
+        sub_add_sub_cancel (rsw_pow4 a) (rsw_pow4 c) (rsw_pow4 b)
   have h_sq_diff : ∀ u v : F, sq u - sq v = (u - v) * (u + v) := by
     intro u v
     unfold sq
@@ -92,7 +92,7 @@ private theorem p183a_quartic_diff_factorization
       _ = (u * u - v * u) + (u * v - v * v) := by rw [mul_comm v u]
       _ = (u - v) * u + (u - v) * v := by rw [← sub_mul u v u, ← sub_mul u v v]
       _ = (u - v) * (u + v) := (mul_add (u - v) u v).symm
-  calc (m183_pow4 a - m183_pow4 c) - (m183_pow4 b - m183_pow4 c)
+  calc (rsw_pow4 a - rsw_pow4 c) - (rsw_pow4 b - rsw_pow4 c)
     _ = sq (sq a) - sq (sq b) := h_cancel_c
     _ = (sq a - sq b) * (sq a + sq b) := h_sq_diff (sq a) (sq b)
     _ = ((a - b) * (a + b)) * (sq a + sq b) := by rw [h_sq_diff a b]
@@ -170,7 +170,7 @@ private theorem p183a_midpoint_rc_multi_step_sum
         add_comm (p183a_rcRailPotential C V_rail (v n) - p183a_rcRailPotential C V_rail (v 0))]
     exact sub_add_sub_cancel _ _ _
 
-/-- **Theorem 183.1 (`m183_local_exhaust_ac_urban_heating_nogo`)**:
+/-- **Theorem 183.1 (`rsw_local_exhaust_ac_urban_heating_nogo`)**:
     From the 4-stroke cyclic internal-energy work-heat balance (`U_a → U_b → U_c → U_d → U_a'`
     with `U_a' = U_a`) of any local-air-rejecting heat pump coupled to an indoor/street
     two-zone envelope across arbitrary wall leakage `Q_leak`, proves constructively:
@@ -178,7 +178,7 @@ private theorem p183a_midpoint_rc_multi_step_sum
     2. `Delta_H_env = Q_exhaust - Q_absorbed`,
     3. `Delta_H_env = W_elec` (`Q_absorbed` cancels for every finite COP), and
     4. `0 < W_elec → 0 < Delta_H_env` (every active local-exhaust device strictly heats local air). -/
-theorem m183_local_exhaust_ac_urban_heating_nogo
+theorem rsw_local_exhaust_ac_urban_heating_nogo
     {F : Type u} [OrderedField F]
     (U_a U_b U_c U_d U_a' W_rev Q_irr W_elec Q_exhaust Q_absorbed Q_leak
      Delta_H_outdoor Delta_H_indoor Delta_H_env : F)
@@ -240,7 +240,7 @@ theorem m183_local_exhaust_ac_urban_heating_nogo
     exact h_act
   exact ⟨h_pump, h_env, h_eq, h_pos⟩
 
-/-- **Theorem 183.2 (`m183_passive_subambient_sky_radiator_flux_ceiling_nogo`)**:
+/-- **Theorem 183.2 (`rsw_passive_subambient_sky_radiator_flux_ceiling_nogo`)**:
     For any passive sky radiator extracting `Q_cool = G_th * (T_target - T_emit) ≥ 0` across
     `0 < G_th` from an ambient or sub-ambient target (`T_target ≤ T_amb`) toward sky sink
     `0 ≤ T_sky < T_emit`:
@@ -249,7 +249,7 @@ theorem m183_local_exhaust_ac_urban_heating_nogo
     3. Locks window rejection behind the ambient Planck ceiling `T_emit⁴ - T_sky⁴ ≤ T_amb⁴ - T_sky⁴`,
     4. Proves strict sub-ambient drop `T_emit < T_amb` and `T_emit⁴ - T_sky⁴ < T_amb⁴ - T_sky⁴`
        whenever `0 < Q_cool`. -/
-theorem m183_passive_subambient_sky_radiator_flux_ceiling_nogo
+theorem rsw_passive_subambient_sky_radiator_flux_ceiling_nogo
     {F : Type u} [OrderedField F]
     (Q_cool G_th T_sky T_emit T_target T_amb : F)
     (h_sky_nn  : (0 : F) ≤ T_sky)
@@ -259,26 +259,26 @@ theorem m183_passive_subambient_sky_radiator_flux_ceiling_nogo
     (h_fourier : Q_cool = G_th * (T_target - T_emit))
     (hQ_nn     : (0 : F) ≤ Q_cool) :
     T_emit ≤ T_amb ∧
-    (0 : F) < m183_pow4 T_emit - m183_pow4 T_sky ∧
-    m183_pow4 T_emit - m183_pow4 T_sky ≤ m183_pow4 T_amb - m183_pow4 T_sky ∧
+    (0 : F) < rsw_pow4 T_emit - rsw_pow4 T_sky ∧
+    rsw_pow4 T_emit - rsw_pow4 T_sky ≤ rsw_pow4 T_amb - rsw_pow4 T_sky ∧
     ((0 : F) < Q_cool →
       T_emit < T_amb ∧
-      m183_pow4 T_emit - m183_pow4 T_sky < m183_pow4 T_amb - m183_pow4 T_sky) := by
+      rsw_pow4 T_emit - rsw_pow4 T_sky < rsw_pow4 T_amb - rsw_pow4 T_sky) := by
   have hQ_nn_prod : (0 : F) ≤ G_th * (T_target - T_emit) := by
     rw [← h_fourier]
     exact hQ_nn
   have h_emit_le : T_emit ≤ T_amb :=
     _root_.AxiomaticCircuits.hyst_le_trans
-      (_root_.AxiomaticCircuits.m52_le_of_sub_nonneg (_root_.AxiomaticCircuits.shared_825_nonneg_of_mul_pos_left hG_th hQ_nn_prod))
+      (_root_.AxiomaticCircuits.efuse_le_of_sub_nonneg (_root_.AxiomaticCircuits.shared_825_nonneg_of_mul_pos_left hG_th hQ_nn_prod))
       h_target
   have h_emit_pos : (0 : F) < T_emit := _root_.AxiomaticCircuits.ord_lt_of_le_of_lt h_sky_nn h_sky_lt
   have h_amb_pos : (0 : F) < T_amb := _root_.AxiomaticCircuits.ord_lt_of_lt_of_le h_emit_pos h_emit_le
   have h_emit_ne : T_emit ≠ 0 := ne_of_gt h_emit_pos
   have h_amb_ne : T_amb ≠ 0 := ne_of_gt h_amb_pos
-  have h_rad_pos : (0 : F) < m183_pow4 T_emit - m183_pow4 T_sky := by
+  have h_rad_pos : (0 : F) < rsw_pow4 T_emit - rsw_pow4 T_sky := by
     have h_fact_sky := p183a_quartic_diff_factorization T_emit T_sky 0
-    have h_p4_0 : m183_pow4 (0 : F) = 0 := by
-      unfold m183_pow4 sq
+    have h_p4_0 : rsw_pow4 (0 : F) = 0 := by
+      unfold rsw_pow4 sq
       rw [mul_zero, mul_zero]
     rw [h_p4_0, sub_zero, sub_zero] at h_fact_sky
     rw [h_fact_sky]
@@ -291,13 +291,13 @@ theorem m183_passive_subambient_sky_radiator_flux_ceiling_nogo
       (add_pos h_amb_pos h_emit_pos)
       (add_pos (sq_pos_of_ne_zero h_amb_ne) (sq_pos_of_ne_zero h_emit_ne))
   have h_strict_temp : T_emit < T_amb →
-      m183_pow4 T_emit - m183_pow4 T_sky < m183_pow4 T_amb - m183_pow4 T_sky := by
+      rsw_pow4 T_emit - rsw_pow4 T_sky < rsw_pow4 T_amb - rsw_pow4 T_sky := by
     intro h_lt
     apply _root_.AxiomaticCircuits.lt_of_sub_pos
     rw [p183a_quartic_diff_factorization T_amb T_emit T_sky]
     exact OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt h_lt) h_K4_pos
   have h_nonstrict :
-      m183_pow4 T_emit - m183_pow4 T_sky ≤ m183_pow4 T_amb - m183_pow4 T_sky := by
+      rsw_pow4 T_emit - rsw_pow4 T_sky ≤ rsw_pow4 T_amb - rsw_pow4 T_sky := by
     cases (le_iff_lt_or_eq T_emit T_amb).mp h_emit_le with
     | inl h_lt => exact le_of_lt (h_strict_temp h_lt)
     | inr h_eq =>
@@ -305,17 +305,17 @@ theorem m183_passive_subambient_sky_radiator_flux_ceiling_nogo
       exact le_refl _
   have h_pos_cool : (0 : F) < Q_cool →
       T_emit < T_amb ∧
-      m183_pow4 T_emit - m183_pow4 T_sky < m183_pow4 T_amb - m183_pow4 T_sky := by
+      rsw_pow4 T_emit - rsw_pow4 T_sky < rsw_pow4 T_amb - rsw_pow4 T_sky := by
     intro hQ_pos
     rw [h_fourier] at hQ_pos
     have h_lt : T_emit < T_amb :=
       _root_.AxiomaticCircuits.ord_lt_of_lt_of_le
-        (_root_.AxiomaticCircuits.lt_of_sub_pos (_root_.AxiomaticCircuits.m65_pos_of_mul_pos_left hG_th hQ_pos))
+        (_root_.AxiomaticCircuits.lt_of_sub_pos (_root_.AxiomaticCircuits.guill_pos_of_mul_pos_left hG_th hQ_pos))
         h_target
     exact ⟨h_lt, h_strict_temp h_lt⟩
   exact ⟨h_emit_le, h_rad_pos, h_nonstrict, h_pos_cool⟩
 
-/-- **Theorem 183.3 (`m183_unrecovered_rail_electrocaloric_joule_swamping_nogo`)**:
+/-- **Theorem 183.3 (`rsw_unrecovered_rail_electrocaloric_joule_swamping_nogo`)**:
     Across ANY `N`-step discrete midpoint RC charging mesh (`0 → V₀` on rail `V₀`) and ANY
     `M`-step discharging mesh (`V₀ → 0` on rail `0`) through ANY positive resistance `0 < R`
     and capacitance `0 < C`:
@@ -324,7 +324,7 @@ theorem m183_passive_subambient_sky_radiator_flux_ceiling_nogo
     2. Proves charging and discharging Ohmic sums each equal `(C * V₀²) / 2` so total cycle
        Ohmic dissipation equals `Q_ohmic = C * V₀²` (independent of `R`, `N`, `M`, and step sizes),
     3. Proves `Q_ec < Q_ohmic` and `Q_ec - Q_ohmic < 0` whenever `alpha_ec * T_c < 2 * C` and `V₀ ≠ 0`. -/
-theorem m183_unrecovered_rail_electrocaloric_joule_swamping_nogo
+theorem rsw_unrecovered_rail_electrocaloric_joule_swamping_nogo
     {F : Type u} [OrderedField F]
     (R C V0 alpha_ec T_c : F)
     (N M : Nat) (v_chg i_chg dt_chg v_dis i_dis dt_dis : Nat → F)
@@ -478,43 +478,43 @@ MODULE 183 (PART B — THEOREMS 183.4 & 183.5):
 
 section M183PartBGaloisZeroDCEHDBoundaryLayerStripper
 
-local instance m183_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance rsw_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance m183_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance rsw_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance m183_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance rsw_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-local instance m183_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
+local instance rsw_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
   ofNat := (20 : F) + 1
 
-local instance m183_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 22) where
+local instance rsw_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 22) where
   ofNat := (21 : F) + 1
 
-local instance m183_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 50) where
+local instance rsw_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 50) where
   ofNat := ((20 : F) + 20) + 10
 
-local instance m183_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance rsw_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := (50 : F) + 50
 
-local instance m183_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
+local instance rsw_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
   ofNat := (100 : F) + 10
 
 /-- Explicit 5x5 multiplication on `GF5 = {0, 1, 2, 3, 4}`, canonically aliased to `GF5.mul`. -/
-abbrev m183_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
+abbrev rsw_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
 /-- 4-phase Galois temporal generator `3^t mod 5 = [1, 3, 4, 2]`. -/
-def m183_galoisPow3 : Nat → GF5
+def rsw_galoisPow3 : Nat → GF5
   | 0 => GF5.z1
   | 1 => GF5.z3
   | 2 => GF5.z4
   | 3 => GF5.z2
-  | n + 4 => m183_galoisPow3 n
+  | n + 4 => rsw_galoisPow3 n
 
 /-- Zero-DC balanced 5-level Galois transformer tap `0->0, 1->+1, 2->+2, 3->-2, 4->-1`. -/
-def m183_galoisTap {F : Type u} [OrderedField F] : GF5 → F
+def rsw_galoisTap {F : Type u} [OrderedField F] : GF5 → F
   | GF5.z0 => 0
   | GF5.z1 => 1
   | GF5.z2 => 2
@@ -522,16 +522,16 @@ def m183_galoisTap {F : Type u} [OrderedField F] : GF5 → F
   | GF5.z4 => -(1 : F)
 
 /-- Traveling Galois EHD wave across dielectric-barrier louver strip `x` at clock tick `t`. -/
-def m183_ehdWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
-  m183_galoisTap (m183_gf5Mul (m183_galoisPow3 t) x)
+def rsw_ehdWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
+  rsw_galoisTap (rsw_gf5Mul (rsw_galoisPow3 t) x)
 
 /-- Iso-energy normalized 4-tick discrete EHD Wronskian `(2 / 5) * W_raw(x, y)`. -/
-def m183_ehdWronskianIso {F : Type u} [OrderedField F] (x y : GF5) : F :=
+def rsw_ehdWronskianIso {F : Type u} [OrderedField F] (x y : GF5) : F :=
   ((2 : F) / 5) *
-    ((m183_ehdWave 0 x * m183_ehdWave 1 y - m183_ehdWave 1 x * m183_ehdWave 0 y) +
-     (m183_ehdWave 1 x * m183_ehdWave 2 y - m183_ehdWave 2 x * m183_ehdWave 1 y) +
-     (m183_ehdWave 2 x * m183_ehdWave 3 y - m183_ehdWave 3 x * m183_ehdWave 2 y) +
-     (m183_ehdWave 3 x * m183_ehdWave 0 y - m183_ehdWave 0 x * m183_ehdWave 3 y))
+    ((rsw_ehdWave 0 x * rsw_ehdWave 1 y - rsw_ehdWave 1 x * rsw_ehdWave 0 y) +
+     (rsw_ehdWave 1 x * rsw_ehdWave 2 y - rsw_ehdWave 2 x * rsw_ehdWave 1 y) +
+     (rsw_ehdWave 2 x * rsw_ehdWave 3 y - rsw_ehdWave 3 x * rsw_ehdWave 2 y) +
+     (rsw_ehdWave 3 x * rsw_ehdWave 0 y - rsw_ehdWave 0 x * rsw_ehdWave 3 y))
 
 
 
@@ -568,11 +568,11 @@ private theorem p183b_iso_scale_five_quad {F : Type u} [OrderedField F] :
 
 private theorem p183b_wronskian_step_eight {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0) :
-    m183_ehdWronskianIso (F := F) x (m183_gf5Mul GF5.z2 x) = (4 : F) + 4 := by
+    rsw_ehdWronskianIso (F := F) x (rsw_gf5Mul GF5.z2 x) = (4 : F) + 4 := by
   cases x with
   | z0 => exact False.elim (hx rfl)
   | z1 =>
-    unfold m183_ehdWronskianIso
+    unfold rsw_ehdWronskianIso
     show ((2 : F) / 5) *
       ((((1 : F) * 1 - (-(2 : F)) * 2) +
         ((-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1)) +
@@ -581,7 +581,7 @@ private theorem p183b_wronskian_step_eight {F : Type u} [OrderedField F]
     rw [shared_kapitza_det_a, shared_kapitza_det_b, shared_kapitza_det_c, shared_kapitza_det_d]
     exact p183b_iso_scale_five_quad
   | z2 =>
-    unfold m183_ehdWronskianIso
+    unfold rsw_ehdWronskianIso
     show ((2 : F) / 5) *
       ((((2 : F) * 2 - (1 : F) * (-(1 : F))) +
         ((1 : F) * 1 - (-(2 : F)) * 2)) +
@@ -590,7 +590,7 @@ private theorem p183b_wronskian_step_eight {F : Type u} [OrderedField F]
     rw [shared_kapitza_det_d, shared_kapitza_det_a, shared_kapitza_det_b, shared_kapitza_det_c]
     exact p183b_iso_scale_five_quad
   | z3 =>
-    unfold m183_ehdWronskianIso
+    unfold rsw_ehdWronskianIso
     show ((2 : F) / 5) *
       ((((-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1) +
         ((-(1 : F)) * (-(1 : F)) - (2 : F) * (-(2 : F)))) +
@@ -599,7 +599,7 @@ private theorem p183b_wronskian_step_eight {F : Type u} [OrderedField F]
     rw [shared_kapitza_det_b, shared_kapitza_det_c, shared_kapitza_det_d, shared_kapitza_det_a]
     exact p183b_iso_scale_five_quad
   | z4 =>
-    unfold m183_ehdWronskianIso
+    unfold rsw_ehdWronskianIso
     show ((2 : F) / 5) *
       ((((-(1 : F)) * (-(1 : F)) - (2 : F) * (-(2 : F))) +
         ((2 : F) * 2 - (1 : F) * (-(1 : F)))) +
@@ -672,7 +672,7 @@ private theorem p183b_twenty_two_mul_five {F : Type u} [OrderedField F] :
     _ = (100 : F) + (5 + 5) := add_assoc 100 5 5
     _ = 110 := rfl
 
-/-- **Theorem 183.4 (`m183_gf5_zero_dc_ehd_uniform_wronskian_shear`)**:
+/-- **Theorem 183.4 (`rsw_gf5_zero_dc_ehd_uniform_wronskian_shear`)**:
     **`GF5` Galois Zero-DC Traveling Wave & Uniform `+8` EHD Tangential Shear Theorem**:
     Over any `OrderedField F`:
     1. Exact zero 4-tick temporal DC sum at every strip `x : GF5`, preventing dielectric
@@ -684,30 +684,30 @@ private theorem p183b_twenty_two_mul_five {F : Type u} [OrderedField F] :
        mid-sheet recirculation stall.
     5. Strictly positive unidirectional tangential EHD shear force
        `0 < alpha_ehd * sq V0 * W(x, 2x)` whenever `0 < alpha_ehd` and `V0 ≠ 0`. -/
-theorem m183_gf5_zero_dc_ehd_uniform_wronskian_shear
+theorem rsw_gf5_zero_dc_ehd_uniform_wronskian_shear
     {F : Type u} [OrderedField F]
     (alpha_ehd V0 : F) (h_alpha : (0 : F) < alpha_ehd) (h_V0 : V0 ≠ 0) :
     (∀ x : GF5,
-      ((m183_ehdWave (F := F) 0 x + m183_ehdWave 1 x) + m183_ehdWave 2 x) +
-        m183_ehdWave 3 x = 0) ∧
-    (((((m183_ehdWave (F := F) 0 GF5.z0 + m183_ehdWave 0 GF5.z1) + m183_ehdWave 0 GF5.z2) +
-        m183_ehdWave 0 GF5.z3) + m183_ehdWave 0 GF5.z4 = 0) ∧
-     ((((m183_ehdWave (F := F) 1 GF5.z0 + m183_ehdWave 1 GF5.z1) + m183_ehdWave 1 GF5.z2) +
-        m183_ehdWave 1 GF5.z3) + m183_ehdWave 1 GF5.z4 = 0) ∧
-     ((((m183_ehdWave (F := F) 2 GF5.z0 + m183_ehdWave 2 GF5.z1) + m183_ehdWave 2 GF5.z2) +
-        m183_ehdWave 2 GF5.z3) + m183_ehdWave 2 GF5.z4 = 0) ∧
-     ((((m183_ehdWave (F := F) 3 GF5.z0 + m183_ehdWave 3 GF5.z1) + m183_ehdWave 3 GF5.z2) +
-        m183_ehdWave 3 GF5.z3) + m183_ehdWave 3 GF5.z4 = 0)) ∧
+      ((rsw_ehdWave (F := F) 0 x + rsw_ehdWave 1 x) + rsw_ehdWave 2 x) +
+        rsw_ehdWave 3 x = 0) ∧
+    (((((rsw_ehdWave (F := F) 0 GF5.z0 + rsw_ehdWave 0 GF5.z1) + rsw_ehdWave 0 GF5.z2) +
+        rsw_ehdWave 0 GF5.z3) + rsw_ehdWave 0 GF5.z4 = 0) ∧
+     ((((rsw_ehdWave (F := F) 1 GF5.z0 + rsw_ehdWave 1 GF5.z1) + rsw_ehdWave 1 GF5.z2) +
+        rsw_ehdWave 1 GF5.z3) + rsw_ehdWave 1 GF5.z4 = 0) ∧
+     ((((rsw_ehdWave (F := F) 2 GF5.z0 + rsw_ehdWave 2 GF5.z1) + rsw_ehdWave 2 GF5.z2) +
+        rsw_ehdWave 2 GF5.z3) + rsw_ehdWave 2 GF5.z4 = 0) ∧
+     ((((rsw_ehdWave (F := F) 3 GF5.z0 + rsw_ehdWave 3 GF5.z1) + rsw_ehdWave 3 GF5.z2) +
+        rsw_ehdWave 3 GF5.z3) + rsw_ehdWave 3 GF5.z4 = 0)) ∧
     (∀ x : GF5, x ≠ GF5.z0 →
-      m183_ehdWronskianIso (F := F) x (m183_gf5Mul GF5.z2 x) = (4 : F) + 4) ∧
+      rsw_ehdWronskianIso (F := F) x (rsw_gf5Mul GF5.z2 x) = (4 : F) + 4) ∧
     (∀ x : GF5,
-      m183_ehdWronskianIso (F := F) x (m183_gf5Mul GF5.z2 x) -
-        m183_ehdWronskianIso (F := F) (m183_gf5Mul GF5.z3 x) x = 0) ∧
+      rsw_ehdWronskianIso (F := F) x (rsw_gf5Mul GF5.z2 x) -
+        rsw_ehdWronskianIso (F := F) (rsw_gf5Mul GF5.z3 x) x = 0) ∧
     (∀ x : GF5, x ≠ GF5.z0 →
-      (0 : F) < alpha_ehd * sq V0 * m183_ehdWronskianIso x (m183_gf5Mul GF5.z2 x)) := by
+      (0 : F) < alpha_ehd * sq V0 * rsw_ehdWronskianIso x (rsw_gf5Mul GF5.z2 x)) := by
   have h_temp : ∀ x : GF5,
-      ((m183_ehdWave (F := F) 0 x + m183_ehdWave 1 x) + m183_ehdWave 2 x) +
-        m183_ehdWave 3 x = 0 := by
+      ((rsw_ehdWave (F := F) 0 x + rsw_ehdWave 1 x) + rsw_ehdWave 2 x) +
+        rsw_ehdWave 3 x = 0 := by
     intro x
     cases x with
     | z0 =>
@@ -731,65 +731,65 @@ theorem m183_gf5_zero_dc_ehd_uniform_wronskian_shear
       have h := _root_.AxiomaticCircuits.shared_395_s03_four_cycle_cancel (-(1 : F)) (2 : F)
       rw [neg_neg (1 : F)] at h
       exact h
-  have h_sp0 : ((((m183_ehdWave (F := F) 0 GF5.z0 + m183_ehdWave 0 GF5.z1) +
-      m183_ehdWave 0 GF5.z2) + m183_ehdWave 0 GF5.z3) + m183_ehdWave 0 GF5.z4) = 0 := by
+  have h_sp0 : ((((rsw_ehdWave (F := F) 0 GF5.z0 + rsw_ehdWave 0 GF5.z1) +
+      rsw_ehdWave 0 GF5.z2) + rsw_ehdWave 0 GF5.z3) + rsw_ehdWave 0 GF5.z4) = 0 := by
     show ((((0 : F) + 1) + 2) + (-(2 : F))) + (-(1 : F)) = 0
     rw [zero_add, add_assoc (1 : F) 2 (-(2 : F)), add_neg_cancel 2, add_zero, add_neg_cancel 1]
-  have h_sp1 : ((((m183_ehdWave (F := F) 1 GF5.z0 + m183_ehdWave 1 GF5.z1) +
-      m183_ehdWave 1 GF5.z2) + m183_ehdWave 1 GF5.z3) + m183_ehdWave 1 GF5.z4) = 0 := by
+  have h_sp1 : ((((rsw_ehdWave (F := F) 1 GF5.z0 + rsw_ehdWave 1 GF5.z1) +
+      rsw_ehdWave 1 GF5.z2) + rsw_ehdWave 1 GF5.z3) + rsw_ehdWave 1 GF5.z4) = 0 := by
     show ((((0 : F) + (-(2 : F))) + 1) + (-(1 : F))) + 2 = 0
     rw [zero_add, add_assoc (-(2 : F)) 1 (-(1 : F)), add_neg_cancel 1, add_zero, neg_add_cancel 2]
-  have h_sp2 : ((((m183_ehdWave (F := F) 2 GF5.z0 + m183_ehdWave 2 GF5.z1) +
-      m183_ehdWave 2 GF5.z2) + m183_ehdWave 2 GF5.z3) + m183_ehdWave 2 GF5.z4) = 0 := by
+  have h_sp2 : ((((rsw_ehdWave (F := F) 2 GF5.z0 + rsw_ehdWave 2 GF5.z1) +
+      rsw_ehdWave 2 GF5.z2) + rsw_ehdWave 2 GF5.z3) + rsw_ehdWave 2 GF5.z4) = 0 := by
     show ((((0 : F) + (-(1 : F))) + (-(2 : F))) + 2) + 1 = 0
     rw [zero_add, add_assoc (-(1 : F)) (-(2 : F)) 2, neg_add_cancel 2, add_zero, neg_add_cancel 1]
-  have h_sp3 : ((((m183_ehdWave (F := F) 3 GF5.z0 + m183_ehdWave 3 GF5.z1) +
-      m183_ehdWave 3 GF5.z2) + m183_ehdWave 3 GF5.z3) + m183_ehdWave 3 GF5.z4) = 0 := by
+  have h_sp3 : ((((rsw_ehdWave (F := F) 3 GF5.z0 + rsw_ehdWave 3 GF5.z1) +
+      rsw_ehdWave 3 GF5.z2) + rsw_ehdWave 3 GF5.z3) + rsw_ehdWave 3 GF5.z4) = 0 := by
     show ((((0 : F) + 2) + (-(1 : F))) + 1) + (-(2 : F)) = 0
     rw [zero_add, add_assoc (2 : F) (-(1 : F)) 1, neg_add_cancel 1, add_zero, add_neg_cancel 2]
   have h_div : ∀ x : GF5,
-      m183_ehdWronskianIso (F := F) x (m183_gf5Mul GF5.z2 x) -
-        m183_ehdWronskianIso (F := F) (m183_gf5Mul GF5.z3 x) x = 0 := by
+      rsw_ehdWronskianIso (F := F) x (rsw_gf5Mul GF5.z2 x) -
+        rsw_ehdWronskianIso (F := F) (rsw_gf5Mul GF5.z3 x) x = 0 := by
     intro x
     cases x with
     | z0 =>
-      show m183_ehdWronskianIso (F := F) GF5.z0 GF5.z0 -
-        m183_ehdWronskianIso (F := F) GF5.z0 GF5.z0 = 0
+      show rsw_ehdWronskianIso (F := F) GF5.z0 GF5.z0 -
+        rsw_ehdWronskianIso (F := F) GF5.z0 GF5.z0 = 0
       exact sub_self _
     | z1 =>
-      have hw1 : m183_ehdWronskianIso (F := F) GF5.z1 (m183_gf5Mul GF5.z2 GF5.z1) = (4 : F) + 4 :=
+      have hw1 : rsw_ehdWronskianIso (F := F) GF5.z1 (rsw_gf5Mul GF5.z2 GF5.z1) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z1 (fun h => GF5.noConfusion h)
-      have hw3 : m183_ehdWronskianIso (F := F) GF5.z3 (m183_gf5Mul GF5.z2 GF5.z3) = (4 : F) + 4 :=
+      have hw3 : rsw_ehdWronskianIso (F := F) GF5.z3 (rsw_gf5Mul GF5.z2 GF5.z3) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z3 (fun h => GF5.noConfusion h)
-      change m183_ehdWronskianIso (F := F) GF5.z1 (m183_gf5Mul GF5.z2 GF5.z1) -
-        m183_ehdWronskianIso (F := F) GF5.z3 (m183_gf5Mul GF5.z2 GF5.z3) = 0
+      change rsw_ehdWronskianIso (F := F) GF5.z1 (rsw_gf5Mul GF5.z2 GF5.z1) -
+        rsw_ehdWronskianIso (F := F) GF5.z3 (rsw_gf5Mul GF5.z2 GF5.z3) = 0
       rw [hw1, hw3, sub_self]
     | z2 =>
-      have hw2 : m183_ehdWronskianIso (F := F) GF5.z2 (m183_gf5Mul GF5.z2 GF5.z2) = (4 : F) + 4 :=
+      have hw2 : rsw_ehdWronskianIso (F := F) GF5.z2 (rsw_gf5Mul GF5.z2 GF5.z2) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z2 (fun h => GF5.noConfusion h)
-      have hw1 : m183_ehdWronskianIso (F := F) GF5.z1 (m183_gf5Mul GF5.z2 GF5.z1) = (4 : F) + 4 :=
+      have hw1 : rsw_ehdWronskianIso (F := F) GF5.z1 (rsw_gf5Mul GF5.z2 GF5.z1) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z1 (fun h => GF5.noConfusion h)
-      change m183_ehdWronskianIso (F := F) GF5.z2 (m183_gf5Mul GF5.z2 GF5.z2) -
-        m183_ehdWronskianIso (F := F) GF5.z1 (m183_gf5Mul GF5.z2 GF5.z1) = 0
+      change rsw_ehdWronskianIso (F := F) GF5.z2 (rsw_gf5Mul GF5.z2 GF5.z2) -
+        rsw_ehdWronskianIso (F := F) GF5.z1 (rsw_gf5Mul GF5.z2 GF5.z1) = 0
       rw [hw2, hw1, sub_self]
     | z3 =>
-      have hw3 : m183_ehdWronskianIso (F := F) GF5.z3 (m183_gf5Mul GF5.z2 GF5.z3) = (4 : F) + 4 :=
+      have hw3 : rsw_ehdWronskianIso (F := F) GF5.z3 (rsw_gf5Mul GF5.z2 GF5.z3) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z3 (fun h => GF5.noConfusion h)
-      have hw4 : m183_ehdWronskianIso (F := F) GF5.z4 (m183_gf5Mul GF5.z2 GF5.z4) = (4 : F) + 4 :=
+      have hw4 : rsw_ehdWronskianIso (F := F) GF5.z4 (rsw_gf5Mul GF5.z2 GF5.z4) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z4 (fun h => GF5.noConfusion h)
-      change m183_ehdWronskianIso (F := F) GF5.z3 (m183_gf5Mul GF5.z2 GF5.z3) -
-        m183_ehdWronskianIso (F := F) GF5.z4 (m183_gf5Mul GF5.z2 GF5.z4) = 0
+      change rsw_ehdWronskianIso (F := F) GF5.z3 (rsw_gf5Mul GF5.z2 GF5.z3) -
+        rsw_ehdWronskianIso (F := F) GF5.z4 (rsw_gf5Mul GF5.z2 GF5.z4) = 0
       rw [hw3, hw4, sub_self]
     | z4 =>
-      have hw4 : m183_ehdWronskianIso (F := F) GF5.z4 (m183_gf5Mul GF5.z2 GF5.z4) = (4 : F) + 4 :=
+      have hw4 : rsw_ehdWronskianIso (F := F) GF5.z4 (rsw_gf5Mul GF5.z2 GF5.z4) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z4 (fun h => GF5.noConfusion h)
-      have hw2 : m183_ehdWronskianIso (F := F) GF5.z2 (m183_gf5Mul GF5.z2 GF5.z2) = (4 : F) + 4 :=
+      have hw2 : rsw_ehdWronskianIso (F := F) GF5.z2 (rsw_gf5Mul GF5.z2 GF5.z2) = (4 : F) + 4 :=
         p183b_wronskian_step_eight GF5.z2 (fun h => GF5.noConfusion h)
-      change m183_ehdWronskianIso (F := F) GF5.z4 (m183_gf5Mul GF5.z2 GF5.z4) -
-        m183_ehdWronskianIso (F := F) GF5.z2 (m183_gf5Mul GF5.z2 GF5.z2) = 0
+      change rsw_ehdWronskianIso (F := F) GF5.z4 (rsw_gf5Mul GF5.z2 GF5.z4) -
+        rsw_ehdWronskianIso (F := F) GF5.z2 (rsw_gf5Mul GF5.z2 GF5.z2) = 0
       rw [hw4, hw2, sub_self]
   have h_shear : ∀ x : GF5, x ≠ GF5.z0 →
-      (0 : F) < alpha_ehd * sq V0 * m183_ehdWronskianIso x (m183_gf5Mul GF5.z2 x) := by
+      (0 : F) < alpha_ehd * sq V0 * rsw_ehdWronskianIso x (rsw_gf5Mul GF5.z2 x) := by
     intro x hx
     rw [p183b_wronskian_step_eight x hx]
     have h_av_pos : (0 : F) < alpha_ehd * sq V0 :=
@@ -797,9 +797,9 @@ theorem m183_gf5_zero_dc_ehd_uniform_wronskian_shear
     exact OrderedField.mul_pos h_av_pos _root_.AxiomaticCircuits.p177_eight_pos
   exact ⟨h_temp, ⟨h_sp0, h_sp1, h_sp2, h_sp3⟩, p183b_wronskian_step_eight, h_div, h_shear⟩
 
-/-- **Theorem 183.5 (`m183_gf5_ehd_boundary_layer_thinning_and_22x_witness`)**:
+/-- **Theorem 183.5 (`rsw_gf5_ehd_boundary_layer_thinning_and_22x_witness`)**:
     **Constructive EHD Boundary-Layer Thinning & `22x` Convective Heat-Grab Speedup Theorem**:
-    For every active louver strip `x ≠ GF5.z0` with `W := m183_ehdWronskianIso x (2x)`:
+    For every active louver strip `x ≠ GF5.z0` with `W := rsw_ehdWronskianIso x (2x)`:
     1. Strict thermal boundary-layer thinning `R0 / (1 + beta_ehd * W) < R0` for `0 < R0`,
        `0 < beta_ehd` (constructed directly from `W = 4 + 4` with zero assumed `W > 0` premise).
     2. Exact convective heat-extraction flux amplification
@@ -807,11 +807,11 @@ theorem m183_gf5_zero_dc_ehd_uniform_wronskian_shear
     3. Concrete physical witness: stagnant natural-convection air film `R0 = 1 / 5`
        (`h_nat = 5 W/(m²·K)`) at `beta_ehd = 21 / 8` achieves `1 / R_bl = 110` and `110 = 22 * 5`
        (`22x` solid-state heat-extraction speedup without mechanical fans or DC ozone). -/
-theorem m183_gf5_ehd_boundary_layer_thinning_and_22x_witness
+theorem rsw_gf5_ehd_boundary_layer_thinning_and_22x_witness
     {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0)
     (R0 beta_ehd dT : F) (hR0 : (0 : F) < R0) (hBeta : (0 : F) < beta_ehd) :
-    let W := m183_ehdWronskianIso (F := F) x (m183_gf5Mul GF5.z2 x)
+    let W := rsw_ehdWronskianIso (F := F) x (rsw_gf5Mul GF5.z2 x)
     R0 / (1 + beta_ehd * W) < R0 ∧
     dT / (R0 / (1 + beta_ehd * W)) = (1 + ((4 : F) + 4) * beta_ehd) * (dT / R0) ∧
     (1 : F) / (((1 : F) / 5) / (1 + ((21 : F) / 8) * W)) = 110 ∧
@@ -913,7 +913,7 @@ private theorem p183c1_cayley_num_id {F : Type u} [OrderedField F] (tau : F) :
   calc sq (1 - sq tau) + sq ((2 : F) * tau)
     _ = ((sq (1 : F) + sq (sq tau)) - (2 : F) * ((1 : F) * sq tau)) +
         (sq (2 : F) * sq tau) := by
-      rw [_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub, _root_.AxiomaticCircuits.shared_119_p01_sq_mul]
+      rw [_root_.AxiomaticCircuits.shared_698_p06_nofOsc_sq_sub, _root_.AxiomaticCircuits.shared_119_p01_sq_mul]
     _ = ((sq (1 : F) + sq (sq tau)) - (2 : F) * sq tau) + ((4 : F) * sq tau) := by
       unfold sq
       rw [one_mul (tau * tau), _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
@@ -930,7 +930,7 @@ private theorem p183c1_cayley_num_id {F : Type u} [OrderedField F] (tau : F) :
           ← add_assoc (-((2 : F) * sq tau)) ((2 : F) * sq tau) ((2 : F) * sq tau)]
     _ = (sq (1 : F) + sq (sq tau)) + (2 : F) * ((1 : F) * sq tau) := by
       rw [neg_add_cancel, zero_add, one_mul]
-    _ = sq (1 + sq tau) := (_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add 1 (sq tau)).symm
+    _ = sq (1 + sq tau) := (_root_.AxiomaticCircuits.shared_601_p06_nofOsc_sq_add 1 (sq tau)).symm
 
 
 
@@ -1047,39 +1047,39 @@ private theorem p183c1_ec_core_poly {F : Type u} [OrderedField F]
   rw [hL, hR]
 
 /-- Bilinear electrocaloric capacitance `C(T) = C0 - alpha_ec * (T - T_ref)`. -/
-def m183_ecCap {F : Type u} [OrderedField F] (C0 alpha_ec T_ref T : F) : F :=
+def rsw_ecCap {F : Type u} [OrderedField F] (C0 alpha_ec T_ref T : F) : F :=
   C0 - alpha_ec * (T - T_ref)
 
 /-- Bilinear electrocaloric terminal charge `q(v, T) = C(T) * v`. -/
-def m183_ecCharge {F : Type u} [OrderedField F] (C0 alpha_ec T_ref v T : F) : F :=
-  m183_ecCap C0 alpha_ec T_ref T * v
+def rsw_ecCharge {F : Type u} [OrderedField F] (C0 alpha_ec T_ref v T : F) : F :=
+  rsw_ecCap C0 alpha_ec T_ref T * v
 
 /-- Legendre electrocaloric internal energy `U_int(v, T)`. -/
-def m183_ecUint {F : Type u} [OrderedField F] (C_th C0 alpha_ec T_ref v T : F) : F :=
+def rsw_ecUint {F : Type u} [OrderedField F] (C_th C0 alpha_ec T_ref v T : F) : F :=
   C_th * (T - T_ref) + ((C0 + alpha_ec * T_ref - 2 * (alpha_ec * T)) * sq v) / 2
 
 /-- Discrete-gradient midpoint electrical port work `W_elec`. -/
-def m183_ecWork {F : Type u} [OrderedField F] (C0 alpha_ec T_ref v0 T0 v1 T1 : F) : F :=
-  ((v0 + v1) / 2) * (m183_ecCharge C0 alpha_ec T_ref v1 T1 - m183_ecCharge C0 alpha_ec T_ref v0 T0)
+def rsw_ecWork {F : Type u} [OrderedField F] (C0 alpha_ec T_ref v0 T0 v1 T1 : F) : F :=
+  ((v0 + v1) / 2) * (rsw_ecCharge C0 alpha_ec T_ref v1 T1 - rsw_ecCharge C0 alpha_ec T_ref v0 T0)
 
 /-- Discrete-gradient thermal port heat released `Q_released`. -/
-def m183_ecHeatReleased {F : Type u} [OrderedField F] (C_th alpha_ec v0 T0 v1 T1 : F) : F :=
+def rsw_ecHeatReleased {F : Type u} [OrderedField F] (C_th alpha_ec v0 T0 v1 T1 : F) : F :=
   -(C_th * (T1 - T0)) + ((alpha_ec * (v1 - v0)) * (T0 * v0 + T1 * v1)) / 2
 
 /-- Symplectic Cayley Boucherot-gyrator `u`-component step over `OrderedField F`. -/
-def m183_cayleyU {F : Type u} [OrderedField F] (tau u w : F) : F :=
+def rsw_cayleyU {F : Type u} [OrderedField F] (tau u w : F) : F :=
   ((1 - sq tau) * u - (2 * tau) * w) / (1 + sq tau)
 
 /-- Symplectic Cayley Boucherot-gyrator `w`-component step over `OrderedField F`. -/
-def m183_cayleyW {F : Type u} [OrderedField F] (tau u w : F) : F :=
+def rsw_cayleyW {F : Type u} [OrderedField F] (tau u w : F) : F :=
   ((2 * tau) * u + (1 - sq tau) * w) / (1 + sq tau)
 
 private theorem p183c1_cap_rewrite {F : Type u} [OrderedField F]
     (C0 alpha_ec T_ref T : F) :
-    m183_ecCap C0 alpha_ec T_ref T = (C0 + alpha_ec * T_ref) - alpha_ec * T :=
-  calc m183_ecCap C0 alpha_ec T_ref T
+    rsw_ecCap C0 alpha_ec T_ref T = (C0 + alpha_ec * T_ref) - alpha_ec * T :=
+  calc rsw_ecCap C0 alpha_ec T_ref T
     _ = C0 - (alpha_ec * T - alpha_ec * T_ref) := by
-      unfold m183_ecCap
+      unfold rsw_ecCap
       rw [mul_sub]
     _ = C0 + ((-(alpha_ec * T)) + alpha_ec * T_ref) := by
       rw [sub_eq_add_neg C0 _, sub_eq_add_neg (alpha_ec * T) _, neg_add, neg_neg]
@@ -1088,27 +1088,27 @@ private theorem p183c1_cap_rewrite {F : Type u} [OrderedField F]
 
 private theorem p183c1_first_law {F : Type u} [OrderedField F]
     (C_th C0 alpha_ec T_ref v0 T0 v1 T1 : F) :
-    m183_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 =
-      (m183_ecUint C_th C0 alpha_ec T_ref v1 T1 - m183_ecUint C_th C0 alpha_ec T_ref v0 T0) +
-        m183_ecHeatReleased C_th alpha_ec v0 T0 v1 T1 := by
+    rsw_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 =
+      (rsw_ecUint C_th C0 alpha_ec T_ref v1 T1 - rsw_ecUint C_th C0 alpha_ec T_ref v0 T0) +
+        rsw_ecHeatReleased C_th alpha_ec v0 T0 v1 T1 := by
   apply _root_.AxiomaticCircuits.shared_49_p177e_eq_of_mul_right_cancel _root_.AxiomaticCircuits.two_ne_zero
-  have hLHS : m183_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 * 2 =
+  have hLHS : rsw_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 * 2 =
       (v0 + v1) * (((C0 + alpha_ec * T_ref) - alpha_ec * T1) * v1 -
                    ((C0 + alpha_ec * T_ref) - alpha_ec * T0) * v0) := by
-    unfold m183_ecWork m183_ecCharge
+    unfold rsw_ecWork rsw_ecCharge
     rw [mul_comm (((v0 + v1) / 2)) _,
         mul_assoc _ ((v0 + v1) / 2) 2,
         _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel (v0 + v1) _root_.AxiomaticCircuits.two_ne_zero,
         mul_comm _ (v0 + v1),
         p183c1_cap_rewrite C0 alpha_ec T_ref T1,
         p183c1_cap_rewrite C0 alpha_ec T_ref T0]
-  have hRHS : ((m183_ecUint C_th C0 alpha_ec T_ref v1 T1 -
-                m183_ecUint C_th C0 alpha_ec T_ref v0 T0) +
-               m183_ecHeatReleased C_th alpha_ec v0 T0 v1 T1) * 2 =
+  have hRHS : ((rsw_ecUint C_th C0 alpha_ec T_ref v1 T1 -
+                rsw_ecUint C_th C0 alpha_ec T_ref v0 T0) +
+               rsw_ecHeatReleased C_th alpha_ec v0 T0 v1 T1) * 2 =
       ((((C0 + alpha_ec * T_ref) - 2 * (alpha_ec * T1)) * sq v1) -
        (((C0 + alpha_ec * T_ref) - 2 * (alpha_ec * T0)) * sq v0)) +
       (v1 - v0) * ((alpha_ec * T0) * v0 + (alpha_ec * T1) * v1) := by
-    unfold m183_ecUint m183_ecHeatReleased
+    unfold rsw_ecUint rsw_ecHeatReleased
     have h_cth : (C_th * (T1 - T_ref) +
                   (((C0 + alpha_ec * T_ref) - 2 * (alpha_ec * T1)) * sq v1) / 2) -
                  (C_th * (T0 - T_ref) +
@@ -1154,71 +1154,71 @@ private theorem p183c1_first_law {F : Type u} [OrderedField F]
   rw [hLHS, hRHS]
   exact p183c1_ec_core_poly (C0 + alpha_ec * T_ref) (alpha_ec * T0) (alpha_ec * T1) v0 v1
 
-/-- **Theorem 183.6 (`m183_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop`)**:
+/-- **Theorem 183.6 (`rsw_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop`)**:
     Constructive zero-axiom verification of:
     1. Exact single-step discrete-gradient electrocaloric First Law (`W_elec = ΔU_int + Q_released`),
     2. Closed 4-phase regenerated cycle Carnot lift work `(α_ec * (Th - Tc) * V0^2) / 2`,
     3. `GF5` / `ComplexExt F` Cayley symplectic norm invariance, zero Port-0 common-mode ripple,
        and constant 4-bank reference energy `(3 / 4) * (C0 * V0^2)`,
     4. Strict Boucherot gyrator cycle-work reduction below hard-switched resistive dumping. -/
-theorem m183_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop
+theorem rsw_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop
     {F : Type u} [OrderedField F]
     (C_th C0 alpha_ec T_ref v0 T0 v1 T1 Tc Th V0 tau u w delta_loss W_carnot : F)
     (hOrbit : sq u + sq w = sq (V0 / 2))
     (hC0 : (0 : F) < C0) (hV0 : V0 ≠ 0) (hDelta : delta_loss < 1) :
-    (m183_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 =
-      (m183_ecUint C_th C0 alpha_ec T_ref v1 T1 - m183_ecUint C_th C0 alpha_ec T_ref v0 T0) +
-        m183_ecHeatReleased C_th alpha_ec v0 T0 v1 T1) ∧
-    (((m183_ecWork C0 alpha_ec T_ref 0 Tc 0 Th +
-       m183_ecWork C0 alpha_ec T_ref 0 Th V0 Th) +
-       m183_ecWork C0 alpha_ec T_ref V0 Th V0 Tc) +
-       m183_ecWork C0 alpha_ec T_ref V0 Tc 0 Tc =
+    (rsw_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 =
+      (rsw_ecUint C_th C0 alpha_ec T_ref v1 T1 - rsw_ecUint C_th C0 alpha_ec T_ref v0 T0) +
+        rsw_ecHeatReleased C_th alpha_ec v0 T0 v1 T1) ∧
+    (((rsw_ecWork C0 alpha_ec T_ref 0 Tc 0 Th +
+       rsw_ecWork C0 alpha_ec T_ref 0 Th V0 Th) +
+       rsw_ecWork C0 alpha_ec T_ref V0 Th V0 Tc) +
+       rsw_ecWork C0 alpha_ec T_ref V0 Tc 0 Tc =
       ((alpha_ec * (Th - Tc)) * sq V0) / 2) ∧
-    ((sq (m183_cayleyU tau u w) + sq (m183_cayleyW tau u w) = sq u + sq w) ∧
+    ((sq (rsw_cayleyU tau u w) + sq (rsw_cayleyW tau u w) = sq u + sq w) ∧
      ((((V0 / 2 + u) + (V0 / 2 + w)) + (V0 / 2 - u)) + (V0 / 2 - w) = 2 * V0) ∧
      ((C0 / 2) * (((sq (V0 / 2 + u) + sq (V0 / 2 + w)) + sq (V0 / 2 - u)) + sq (V0 / 2 - w)) =
       (3 / 4) * (C0 * sq V0))) ∧
     (delta_loss * (C0 * sq V0) + W_carnot < (C0 * sq V0) + W_carnot) := by
   have h_part1 :
-      m183_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 =
-        (m183_ecUint C_th C0 alpha_ec T_ref v1 T1 - m183_ecUint C_th C0 alpha_ec T_ref v0 T0) +
-          m183_ecHeatReleased C_th alpha_ec v0 T0 v1 T1 :=
+      rsw_ecWork C0 alpha_ec T_ref v0 T0 v1 T1 =
+        (rsw_ecUint C_th C0 alpha_ec T_ref v1 T1 - rsw_ecUint C_th C0 alpha_ec T_ref v0 T0) +
+          rsw_ecHeatReleased C_th alpha_ec v0 T0 v1 T1 :=
     p183c1_first_law C_th C0 alpha_ec T_ref v0 T0 v1 T1
   have h_part2 :
-      ((m183_ecWork C0 alpha_ec T_ref 0 Tc 0 Th +
-        m183_ecWork C0 alpha_ec T_ref 0 Th V0 Th) +
-        m183_ecWork C0 alpha_ec T_ref V0 Th V0 Tc) +
-        m183_ecWork C0 alpha_ec T_ref V0 Tc 0 Tc =
+      ((rsw_ecWork C0 alpha_ec T_ref 0 Tc 0 Th +
+        rsw_ecWork C0 alpha_ec T_ref 0 Th V0 Th) +
+        rsw_ecWork C0 alpha_ec T_ref V0 Th V0 Tc) +
+        rsw_ecWork C0 alpha_ec T_ref V0 Tc 0 Tc =
       ((alpha_ec * (Th - Tc)) * sq V0) / 2 := by
     apply _root_.AxiomaticCircuits.shared_49_p177e_eq_of_mul_right_cancel _root_.AxiomaticCircuits.two_ne_zero
-    have hw1 : m183_ecWork C0 alpha_ec T_ref 0 Tc 0 Th = 0 := by
-      unfold m183_ecWork
+    have hw1 : rsw_ecWork C0 alpha_ec T_ref 0 Tc 0 Th = 0 := by
+      unfold rsw_ecWork
       rw [add_zero 0, _root_.AxiomaticCircuits.ord_zero_div, zero_mul]
-    have hw2 : m183_ecWork C0 alpha_ec T_ref 0 Th V0 Th * 2 =
-        m183_ecCap C0 alpha_ec T_ref Th * sq V0 := by
-      unfold m183_ecWork m183_ecCharge sq
+    have hw2 : rsw_ecWork C0 alpha_ec T_ref 0 Th V0 Th * 2 =
+        rsw_ecCap C0 alpha_ec T_ref Th * sq V0 := by
+      unfold rsw_ecWork rsw_ecCharge sq
       rw [zero_add V0, mul_zero, sub_zero,
           mul_comm (V0 / 2) _, mul_assoc _ (V0 / 2) 2,
           _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel V0 _root_.AxiomaticCircuits.two_ne_zero,
-          mul_assoc (m183_ecCap C0 alpha_ec T_ref Th) V0 V0]
-    have hw3 : m183_ecWork C0 alpha_ec T_ref V0 Th V0 Tc * 2 =
-        ((m183_ecCap C0 alpha_ec T_ref Tc - m183_ecCap C0 alpha_ec T_ref Th) * sq V0) * 2 := by
-      unfold m183_ecWork m183_ecCharge sq
-      rw [← _root_.AxiomaticCircuits.shared_511_p05_mul_two V0, ← sub_mul (m183_ecCap C0 alpha_ec T_ref Tc) _ V0,
+          mul_assoc (rsw_ecCap C0 alpha_ec T_ref Th) V0 V0]
+    have hw3 : rsw_ecWork C0 alpha_ec T_ref V0 Th V0 Tc * 2 =
+        ((rsw_ecCap C0 alpha_ec T_ref Tc - rsw_ecCap C0 alpha_ec T_ref Th) * sq V0) * 2 := by
+      unfold rsw_ecWork rsw_ecCharge sq
+      rw [← _root_.AxiomaticCircuits.shared_511_p05_mul_two V0, ← sub_mul (rsw_ecCap C0 alpha_ec T_ref Tc) _ V0,
           mul_comm ((V0 * 2) / 2) _,
           mul_assoc _ ((V0 * 2) / 2) 2,
           _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel (V0 * 2) _root_.AxiomaticCircuits.two_ne_zero,
           ← mul_assoc _ V0 2,
-          mul_assoc (m183_ecCap C0 alpha_ec T_ref Tc - m183_ecCap C0 alpha_ec T_ref Th) V0 V0]
-    have hw4 : m183_ecWork C0 alpha_ec T_ref V0 Tc 0 Tc * 2 =
-        -(m183_ecCap C0 alpha_ec T_ref Tc * sq V0) := by
-      unfold m183_ecWork m183_ecCharge sq
+          mul_assoc (rsw_ecCap C0 alpha_ec T_ref Tc - rsw_ecCap C0 alpha_ec T_ref Th) V0 V0]
+    have hw4 : rsw_ecWork C0 alpha_ec T_ref V0 Tc 0 Tc * 2 =
+        -(rsw_ecCap C0 alpha_ec T_ref Tc * sq V0) := by
+      unfold rsw_ecWork rsw_ecCharge sq
       rw [add_zero V0, mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub,
           mul_comm (V0 / 2) _, mul_assoc _ (V0 / 2) 2,
           _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel V0 _root_.AxiomaticCircuits.two_ne_zero,
-          neg_mul, mul_assoc (m183_ecCap C0 alpha_ec T_ref Tc) V0 V0]
+          neg_mul, mul_assoc (rsw_ecCap C0 alpha_ec T_ref Tc) V0 V0]
     have h_cap_diff :
-        m183_ecCap C0 alpha_ec T_ref Tc - m183_ecCap C0 alpha_ec T_ref Th =
+        rsw_ecCap C0 alpha_ec T_ref Tc - rsw_ecCap C0 alpha_ec T_ref Th =
           alpha_ec * (Th - Tc) := by
       rw [p183c1_cap_rewrite C0 alpha_ec T_ref Tc,
           p183c1_cap_rewrite C0 alpha_ec T_ref Th,
@@ -1233,35 +1233,35 @@ theorem m183_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop
           ← sub_eq_add_neg, ← mul_sub alpha_ec Th Tc]
     rw [hw1, zero_add, add_mul, add_mul, hw2, hw3, hw4,
         _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel ((alpha_ec * (Th - Tc)) * sq V0) _root_.AxiomaticCircuits.two_ne_zero,
-        _root_.AxiomaticCircuits.shared_511_p05_mul_two ((m183_ecCap C0 alpha_ec T_ref Tc - m183_ecCap C0 alpha_ec T_ref Th) * sq V0),
-        sub_mul (m183_ecCap C0 alpha_ec T_ref Tc) (m183_ecCap C0 alpha_ec T_ref Th) (sq V0)]
-    calc (m183_ecCap C0 alpha_ec T_ref Th * sq V0 +
-          ((m183_ecCap C0 alpha_ec T_ref Tc * sq V0 - m183_ecCap C0 alpha_ec T_ref Th * sq V0) +
-           (m183_ecCap C0 alpha_ec T_ref Tc * sq V0 - m183_ecCap C0 alpha_ec T_ref Th * sq V0))) +
-         (-(m183_ecCap C0 alpha_ec T_ref Tc * sq V0))
-      _ = ((m183_ecCap C0 alpha_ec T_ref Th * sq V0 +
-            (m183_ecCap C0 alpha_ec T_ref Tc * sq V0 - m183_ecCap C0 alpha_ec T_ref Th * sq V0)) +
-           (-(m183_ecCap C0 alpha_ec T_ref Tc * sq V0))) +
-          (m183_ecCap C0 alpha_ec T_ref Tc * sq V0 - m183_ecCap C0 alpha_ec T_ref Th * sq V0) := by
-        rw [← add_assoc (m183_ecCap C0 alpha_ec T_ref Th * sq V0) _ _,
-            add_assoc _ (m183_ecCap C0 alpha_ec T_ref Tc * sq V0 - m183_ecCap C0 alpha_ec T_ref Th * sq V0) _,
-            add_comm (m183_ecCap C0 alpha_ec T_ref Tc * sq V0 - m183_ecCap C0 alpha_ec T_ref Th * sq V0)
-                     (-(m183_ecCap C0 alpha_ec T_ref Tc * sq V0)),
+        _root_.AxiomaticCircuits.shared_511_p05_mul_two ((rsw_ecCap C0 alpha_ec T_ref Tc - rsw_ecCap C0 alpha_ec T_ref Th) * sq V0),
+        sub_mul (rsw_ecCap C0 alpha_ec T_ref Tc) (rsw_ecCap C0 alpha_ec T_ref Th) (sq V0)]
+    calc (rsw_ecCap C0 alpha_ec T_ref Th * sq V0 +
+          ((rsw_ecCap C0 alpha_ec T_ref Tc * sq V0 - rsw_ecCap C0 alpha_ec T_ref Th * sq V0) +
+           (rsw_ecCap C0 alpha_ec T_ref Tc * sq V0 - rsw_ecCap C0 alpha_ec T_ref Th * sq V0))) +
+         (-(rsw_ecCap C0 alpha_ec T_ref Tc * sq V0))
+      _ = ((rsw_ecCap C0 alpha_ec T_ref Th * sq V0 +
+            (rsw_ecCap C0 alpha_ec T_ref Tc * sq V0 - rsw_ecCap C0 alpha_ec T_ref Th * sq V0)) +
+           (-(rsw_ecCap C0 alpha_ec T_ref Tc * sq V0))) +
+          (rsw_ecCap C0 alpha_ec T_ref Tc * sq V0 - rsw_ecCap C0 alpha_ec T_ref Th * sq V0) := by
+        rw [← add_assoc (rsw_ecCap C0 alpha_ec T_ref Th * sq V0) _ _,
+            add_assoc _ (rsw_ecCap C0 alpha_ec T_ref Tc * sq V0 - rsw_ecCap C0 alpha_ec T_ref Th * sq V0) _,
+            add_comm (rsw_ecCap C0 alpha_ec T_ref Tc * sq V0 - rsw_ecCap C0 alpha_ec T_ref Th * sq V0)
+                     (-(rsw_ecCap C0 alpha_ec T_ref Tc * sq V0)),
             ← add_assoc]
-      _ = m183_ecCap C0 alpha_ec T_ref Tc * sq V0 - m183_ecCap C0 alpha_ec T_ref Th * sq V0 := by
-        rw [add_comm (m183_ecCap C0 alpha_ec T_ref Th * sq V0) _,
+      _ = rsw_ecCap C0 alpha_ec T_ref Tc * sq V0 - rsw_ecCap C0 alpha_ec T_ref Th * sq V0 := by
+        rw [add_comm (rsw_ecCap C0 alpha_ec T_ref Th * sq V0) _,
             sub_add_cancel, add_neg_cancel, zero_add]
-      _ = (m183_ecCap C0 alpha_ec T_ref Tc - m183_ecCap C0 alpha_ec T_ref Th) * sq V0 :=
+      _ = (rsw_ecCap C0 alpha_ec T_ref Tc - rsw_ecCap C0 alpha_ec T_ref Th) * sq V0 :=
         (sub_mul _ _ (sq V0)).symm
       _ = (alpha_ec * (Th - Tc)) * sq V0 := by rw [h_cap_diff]
   have h_cayley :
-      sq (m183_cayleyU tau u w) + sq (m183_cayleyW tau u w) = sq u + sq w := by
+      sq (rsw_cayleyU tau u w) + sq (rsw_cayleyW tau u w) = sq u + sq w := by
     have hD_pos : (0 : F) < 1 + sq tau :=
       add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg tau)
     have hD_ne : (1 : F) + sq tau ≠ 0 := ne_of_gt hD_pos
     have hD2_ne : sq (1 + sq tau) ≠ 0 := p183c1_sq_ne_zero hD_ne
     apply _root_.AxiomaticCircuits.shared_49_p177e_eq_of_mul_right_cancel hD2_ne
-    unfold m183_cayleyU m183_cayleyW
+    unfold rsw_cayleyU rsw_cayleyW
     calc (sq (((1 - sq tau) * u - (2 * tau) * w) / (1 + sq tau)) +
           sq (((2 * tau) * u + (1 - sq tau) * w) / (1 + sq tau))) * sq (1 + sq tau)
       _ = sq (((1 - sq tau) * u - (2 * tau) * w) / (1 + sq tau)) * sq (1 + sq tau) +
@@ -1308,7 +1308,7 @@ theorem m183_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop
               add_assoc (sq (V0 / 2 - u)) (sq (V0 / 2 + w)) (sq (V0 / 2 - w)),
               ← add_assoc (sq (V0 / 2 + u)) (sq (V0 / 2 - u)) _]
         _ = (2 : F) * (sq (V0 / 2) + sq u) + (2 : F) * (sq (V0 / 2) + sq w) := by
-          rw [_root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (V0 / 2) u, _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (V0 / 2) w]
+          rw [_root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (V0 / 2) u, _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (V0 / 2) w]
         _ = (2 : F) * ((sq (V0 / 2) + sq u) + (sq (V0 / 2) + sq w)) :=
           (mul_add 2 _ _).symm
         _ = (2 : F) * ((sq (V0 / 2) + sq (V0 / 2)) + (sq u + sq w)) := by
@@ -1360,20 +1360,20 @@ section M183PartC2
 /-- Effective series elastance `S_eff = S_pos - S_afe` of a positive dielectric/Brune buffer
     elastance `S_pos > 0` in series with an antiferroelectric (AFE-FE) Landau double-well
     negative differential tangent elastance `-S_afe` (`0 < S_afe < S_pos`). -/
-def m183_effSeriesElastance {F : Type u} [OrderedField F] (S_pos S_afe : F) : F :=
+def rsw_effSeriesElastance {F : Type u} [OrderedField F] (S_pos S_afe : F) : F :=
   S_pos - S_afe
 
 /-- Differential charge and polarization/entropy-snap swing amplification ratio
     `G_q = (dq/dV)_eff / (dq/dV)_pos = S_pos / (S_pos - S_afe)`. -/
-def m183_chargeSwingGain {F : Type u} [OrderedField F] (S_pos S_afe : F) : F :=
+def rsw_chargeSwingGain {F : Type u} [OrderedField F] (S_pos S_afe : F) : F :=
   S_pos / (S_pos - S_afe)
 
 /-- Quadratic Helmholtz / Lyapunov electrostatic perturbation free energy
     `U_eff(q) = (1 / 2) · S_eff · q²`. -/
-def m183_lyapunovElastanceEnergy {F : Type u} [OrderedField F] (S_eff q : F) : F :=
+def rsw_lyapunovElastanceEnergy {F : Type u} [OrderedField F] (S_eff q : F) : F :=
   ((1 : F) / 2) * (S_eff * sq q)
 
-/-- **Theorem 183.7 (`m183_afe_landau_series_elastance_snap_and_lyapunov_passivity`)**:
+/-- **Theorem 183.7 (`rsw_afe_landau_series_elastance_snap_and_lyapunov_passivity`)**:
     **Antiferroelectric Landau Double-Well Series Elastance Pre-Amplifier & Unconditional
     Lyapunov Passivity Theorem**:
     Series-matching a positive dielectric buffer elastance `S_pos` with a subcritical AFE-FE
@@ -1388,25 +1388,25 @@ def m183_lyapunovElastanceEnergy {F : Type u} [OrderedField F] (S_eff q : F) : F
        and unconditional quadratic Lyapunov passivity `(1/2) · S_eff · q² > 0`;
     4. Achieves exact `5×` charge/entropy-snap amplification at `1/5` drive voltage for the
        rational witness `S_pos = 5, S_afe = 4` (`S_eff = 1, G_q = 5`). -/
-theorem m183_afe_landau_series_elastance_snap_and_lyapunov_passivity
+theorem rsw_afe_landau_series_elastance_snap_and_lyapunov_passivity
     {F : Type u} [OrderedField F]
     (S_pos S_afe q : F)
     (h_afe_pos : (0 : F) < S_afe)
     (h_subcrit : S_afe < S_pos)
     (hq_ne : q ≠ 0) :
-    (0 : F) < m183_effSeriesElastance S_pos S_afe ∧
-    m183_effSeriesElastance S_pos S_afe < S_pos ∧
-    m183_chargeSwingGain S_pos S_afe = 1 + S_afe / m183_effSeriesElastance S_pos S_afe ∧
-    (1 : F) < m183_chargeSwingGain S_pos S_afe ∧
-    (m183_effSeriesElastance S_pos S_afe * q) * m183_chargeSwingGain S_pos S_afe = S_pos * q ∧
-    m183_effSeriesElastance S_pos S_afe * q = (S_pos * q) / m183_chargeSwingGain S_pos S_afe ∧
-    m183_lyapunovElastanceEnergy S_pos q - m183_lyapunovElastanceEnergy S_afe q =
-      m183_lyapunovElastanceEnergy (m183_effSeriesElastance S_pos S_afe) q ∧
-    (0 : F) < m183_lyapunovElastanceEnergy (m183_effSeriesElastance S_pos S_afe) q ∧
-    m183_effSeriesElastance (5 : F) 4 = 1 ∧
-    m183_chargeSwingGain (5 : F) 4 = 5 ∧
-    m183_effSeriesElastance (5 : F) 4 * q = ((5 : F) * q) / 5 ∧
-    (0 : F) < m183_lyapunovElastanceEnergy (m183_effSeriesElastance (5 : F) 4) q := by
+    (0 : F) < rsw_effSeriesElastance S_pos S_afe ∧
+    rsw_effSeriesElastance S_pos S_afe < S_pos ∧
+    rsw_chargeSwingGain S_pos S_afe = 1 + S_afe / rsw_effSeriesElastance S_pos S_afe ∧
+    (1 : F) < rsw_chargeSwingGain S_pos S_afe ∧
+    (rsw_effSeriesElastance S_pos S_afe * q) * rsw_chargeSwingGain S_pos S_afe = S_pos * q ∧
+    rsw_effSeriesElastance S_pos S_afe * q = (S_pos * q) / rsw_chargeSwingGain S_pos S_afe ∧
+    rsw_lyapunovElastanceEnergy S_pos q - rsw_lyapunovElastanceEnergy S_afe q =
+      rsw_lyapunovElastanceEnergy (rsw_effSeriesElastance S_pos S_afe) q ∧
+    (0 : F) < rsw_lyapunovElastanceEnergy (rsw_effSeriesElastance S_pos S_afe) q ∧
+    rsw_effSeriesElastance (5 : F) 4 = 1 ∧
+    rsw_chargeSwingGain (5 : F) 4 = 5 ∧
+    rsw_effSeriesElastance (5 : F) 4 * q = ((5 : F) * q) / 5 ∧
+    (0 : F) < rsw_lyapunovElastanceEnergy (rsw_effSeriesElastance (5 : F) 4) q := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
   have h4 : (0 : F) < 4 := add_pos h2 h2
@@ -1416,12 +1416,12 @@ theorem m183_afe_landau_series_elastance_snap_and_lyapunov_passivity
   have h_q2_pos : (0 : F) < sq q := sq_pos_of_ne_zero hq_ne
   have h_sub_pos : (0 : F) < S_pos - S_afe := _root_.AxiomaticCircuits.sub_pos_of_lt h_subcrit
   have h_sub_ne : S_pos - S_afe ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos h_sub_pos
-  have h_eff_pos : (0 : F) < m183_effSeriesElastance S_pos S_afe := h_sub_pos
-  have h_eff_lt : m183_effSeriesElastance S_pos S_afe < S_pos :=
-    (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) S_pos h_afe_pos
+  have h_eff_pos : (0 : F) < rsw_effSeriesElastance S_pos S_afe := h_sub_pos
+  have h_eff_lt : rsw_effSeriesElastance S_pos S_afe < S_pos :=
+    (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) S_pos h_afe_pos
   have h_gain_decomp :
-      m183_chargeSwingGain S_pos S_afe = 1 + S_afe / m183_effSeriesElastance S_pos S_afe := by
-    unfold m183_chargeSwingGain m183_effSeriesElastance
+      rsw_chargeSwingGain S_pos S_afe = 1 + S_afe / rsw_effSeriesElastance S_pos S_afe := by
+    unfold rsw_chargeSwingGain rsw_effSeriesElastance
     have h_mul : (1 + S_afe / (S_pos - S_afe)) * (S_pos - S_afe) = S_pos :=
       calc (1 + S_afe / (S_pos - S_afe)) * (S_pos - S_afe)
         _ = 1 * (S_pos - S_afe) + (S_afe / (S_pos - S_afe)) * (S_pos - S_afe) :=
@@ -1432,21 +1432,21 @@ theorem m183_afe_landau_series_elastance_snap_and_lyapunov_passivity
     calc S_pos / (S_pos - S_afe)
       _ = ((1 + S_afe / (S_pos - S_afe)) * (S_pos - S_afe)) / (S_pos - S_afe) := by rw [h_mul]
       _ = 1 + S_afe / (S_pos - S_afe) := _root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right _ h_sub_ne
-  have h_gain_gt1 : (1 : F) < m183_chargeSwingGain S_pos S_afe := by
+  have h_gain_gt1 : (1 : F) < rsw_chargeSwingGain S_pos S_afe := by
     rw [h_gain_decomp]
-    have h_boost_pos : (0 : F) < S_afe / m183_effSeriesElastance S_pos S_afe :=
+    have h_boost_pos : (0 : F) < S_afe / rsw_effSeriesElastance S_pos S_afe :=
       _root_.AxiomaticCircuits.div_pos h_afe_pos h_eff_pos
-    have h0 : (1 : F) + 0 < 1 + S_afe / m183_effSeriesElastance S_pos S_afe :=
+    have h0 : (1 : F) + 0 < 1 + S_afe / rsw_effSeriesElastance S_pos S_afe :=
       OrderedField.add_lt_add_left h_boost_pos 1
     rw [add_zero] at h0
     exact h0
-  have h_gain_pos : (0 : F) < m183_chargeSwingGain S_pos S_afe :=
+  have h_gain_pos : (0 : F) < rsw_chargeSwingGain S_pos S_afe :=
     OrderedField.lt_trans h1 h_gain_gt1
-  have h_gain_ne : m183_chargeSwingGain S_pos S_afe ≠ 0 :=
+  have h_gain_ne : rsw_chargeSwingGain S_pos S_afe ≠ 0 :=
     _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos h_gain_pos
   have h_volt_mul :
-      (m183_effSeriesElastance S_pos S_afe * q) * m183_chargeSwingGain S_pos S_afe = S_pos * q := by
-    unfold m183_chargeSwingGain m183_effSeriesElastance
+      (rsw_effSeriesElastance S_pos S_afe * q) * rsw_chargeSwingGain S_pos S_afe = S_pos * q := by
+    unfold rsw_chargeSwingGain rsw_effSeriesElastance
     calc ((S_pos - S_afe) * q) * (S_pos / (S_pos - S_afe))
       _ = (q * (S_pos - S_afe)) * (S_pos / (S_pos - S_afe)) := by rw [mul_comm (S_pos - S_afe) q]
       _ = q * ((S_pos - S_afe) * (S_pos / (S_pos - S_afe))) := mul_assoc q _ _
@@ -1455,33 +1455,33 @@ theorem m183_afe_landau_series_elastance_snap_and_lyapunov_passivity
       _ = q * S_pos := by rw [_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel S_pos h_sub_ne]
       _ = S_pos * q := mul_comm q S_pos
   have h_volt_div :
-      m183_effSeriesElastance S_pos S_afe * q = (S_pos * q) / m183_chargeSwingGain S_pos S_afe := by
-    calc m183_effSeriesElastance S_pos S_afe * q
-      _ = ((m183_effSeriesElastance S_pos S_afe * q) * m183_chargeSwingGain S_pos S_afe) /
-            m183_chargeSwingGain S_pos S_afe :=
+      rsw_effSeriesElastance S_pos S_afe * q = (S_pos * q) / rsw_chargeSwingGain S_pos S_afe := by
+    calc rsw_effSeriesElastance S_pos S_afe * q
+      _ = ((rsw_effSeriesElastance S_pos S_afe * q) * rsw_chargeSwingGain S_pos S_afe) /
+            rsw_chargeSwingGain S_pos S_afe :=
         (_root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right _ h_gain_ne).symm
-      _ = (S_pos * q) / m183_chargeSwingGain S_pos S_afe := by rw [h_volt_mul]
+      _ = (S_pos * q) / rsw_chargeSwingGain S_pos S_afe := by rw [h_volt_mul]
   have h_lyap_diff :
-      m183_lyapunovElastanceEnergy S_pos q - m183_lyapunovElastanceEnergy S_afe q =
-        m183_lyapunovElastanceEnergy (m183_effSeriesElastance S_pos S_afe) q := by
-    unfold m183_lyapunovElastanceEnergy m183_effSeriesElastance
+      rsw_lyapunovElastanceEnergy S_pos q - rsw_lyapunovElastanceEnergy S_afe q =
+        rsw_lyapunovElastanceEnergy (rsw_effSeriesElastance S_pos S_afe) q := by
+    unfold rsw_lyapunovElastanceEnergy rsw_effSeriesElastance
     rw [← mul_sub ((1 : F) / 2) (S_pos * sq q) (S_afe * sq q), ← sub_mul S_pos S_afe (sq q)]
   have h_lyap_pos :
-      (0 : F) < m183_lyapunovElastanceEnergy (m183_effSeriesElastance S_pos S_afe) q :=
+      (0 : F) < rsw_lyapunovElastanceEnergy (rsw_effSeriesElastance S_pos S_afe) q :=
     OrderedField.mul_pos h_half_pos (OrderedField.mul_pos h_eff_pos h_q2_pos)
-  have h_w_eff : m183_effSeriesElastance (5 : F) 4 = 1 := by
+  have h_w_eff : rsw_effSeriesElastance (5 : F) 4 = 1 := by
     show ((4 : F) + 1) - 4 = 1
     rw [add_comm (4 : F) 1, _root_.AxiomaticCircuits.ord_add_sub_cancel_right 1 4]
-  have h_w_gain : m183_chargeSwingGain (5 : F) 4 = 5 := by
-    unfold m183_chargeSwingGain
-    change (5 : F) / m183_effSeriesElastance (5 : F) 4 = 5
+  have h_w_gain : rsw_chargeSwingGain (5 : F) 4 = 5 := by
+    unfold rsw_chargeSwingGain
+    change (5 : F) / rsw_effSeriesElastance (5 : F) 4 = 5
     rw [h_w_eff]
     exact _root_.AxiomaticCircuits.ord_div_one 5
-  have h_w_volt : m183_effSeriesElastance (5 : F) 4 * q = ((5 : F) * q) / 5 := by
+  have h_w_volt : rsw_effSeriesElastance (5 : F) 4 * q = ((5 : F) * q) / 5 := by
     rw [h_w_eff, one_mul, mul_comm (5 : F) q, _root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right q h5_ne]
-  have h_w_lyap : (0 : F) < m183_lyapunovElastanceEnergy (m183_effSeriesElastance (5 : F) 4) q := by
+  have h_w_lyap : (0 : F) < rsw_lyapunovElastanceEnergy (rsw_effSeriesElastance (5 : F) 4) q := by
     rw [h_w_eff]
-    unfold m183_lyapunovElastanceEnergy
+    unfold rsw_lyapunovElastanceEnergy
     rw [one_mul]
     exact OrderedField.mul_pos h_half_pos h_q2_pos
   exact ⟨h_eff_pos, h_eff_lt, h_gain_decomp, h_gain_gt1, h_volt_mul, h_volt_div,
@@ -1561,14 +1561,14 @@ private def p183d1_divergence {K : Type u} [NonOrderedField K] {V E : Nat}
 
 private def p183d1_pushforward1Chain {K : Type u} [NonOrderedField K] {V1 E1 V2 E2 : Nat}
     {G1 : CircuitGraph V1 E1} {G2 : CircuitGraph V2 E2}
-    (f : m177_CircuitGraphHom_unbundled G1 G2) (i1 : Fin E1 → K) : Fin E2 → K :=
+    (f : smc_CircuitGraphHom_unbundled G1 G2) (i1 : Fin E1 → K) : Fin E2 → K :=
   fun e2 => finSum E1 (fun e1 => if f.mapE e1 = e2 then i1 e1 else 0)
 
 /-- 4-vertex, 4-edge directed square Solid-State Thermal Graetz Bridge `G_square`:
     Vertices: `0 = C` (cold environmental intake), `1 = A` (EC branch A),
     `2 = B` (EC branch B), `3 = H` (high-T emitter).
     Directed conductance switch edges: `0 : C → A`, `1 : A → H`, `2 : C → B`, `3 : B → H`. -/
-def m183_graetzSquareGraph : CircuitGraph 4 4 where
+def rsw_graetzSquareGraph : CircuitGraph 4 4 where
   src := fun e =>
     match e with
     | ⟨0, _⟩ => p183d1_f4_0
@@ -1586,7 +1586,7 @@ def m183_graetzSquareGraph : CircuitGraph 4 4 where
     Vertices: `0 = C_port` (cold intake dipole port), `1 = H_port` (hot emitter dipole port).
     Directed edges: `0 : 0 → 1` (macro dipole transport edge),
     `1 : 0 → 0` (cold-side shunt loop), `2 : 1 → 1` (hot-side shunt loop). -/
-def m183_thermalDipoleGraph : CircuitGraph 2 3 where
+def rsw_thermalDipoleGraph : CircuitGraph 2 3 where
   src := fun d =>
     match d with
     | ⟨0, _⟩ => p183d1_f2_0
@@ -1599,7 +1599,7 @@ def m183_thermalDipoleGraph : CircuitGraph 2 3 where
     | ⟨_ + 2, _⟩ => p183d1_f2_1
 
 /-- Symmetric diagonal Graetz morphism `f_diag : G_square → G_dipole` (`{C, A} ↦ 0`, `{B, H} ↦ 1`). -/
-def m183_graetzDiagHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph m183_thermalDipoleGraph where
+def rsw_graetzDiagHom : smc_CircuitGraphHom_unbundled rsw_graetzSquareGraph rsw_thermalDipoleGraph where
   mapV := fun v =>
     match v with
     | ⟨0, _⟩ => p183d1_f2_0
@@ -1622,7 +1622,7 @@ def m183_graetzDiagHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph m
     | ⟨_ + 4, h⟩ => exact False.elim (not_lt_zero (pred_le_pred (pred_le_pred (pred_le_pred (pred_le_pred h)))))
 
 /-- Cold-intake boundary cut morphism `f_in : G_square → G_dipole` (`{C} ↦ 0`, `{A, B, H} ↦ 1`). -/
-def m183_graetzIntakeHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph m183_thermalDipoleGraph where
+def rsw_graetzIntakeHom : smc_CircuitGraphHom_unbundled rsw_graetzSquareGraph rsw_thermalDipoleGraph where
   mapV := fun v =>
     match v with
     | ⟨0, _⟩ => p183d1_f2_0
@@ -1643,7 +1643,7 @@ def m183_graetzIntakeHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph
     | ⟨_ + 4, h⟩ => exact False.elim (not_lt_zero (pred_le_pred (pred_le_pred (pred_le_pred (pred_le_pred h)))))
 
 /-- Hot-emitter boundary cut morphism `f_out : G_square → G_dipole` (`{C, A, B} ↦ 0`, `{H} ↦ 1`). -/
-def m183_graetzEmitterHom : m177_CircuitGraphHom_unbundled m183_graetzSquareGraph m183_thermalDipoleGraph where
+def rsw_graetzEmitterHom : smc_CircuitGraphHom_unbundled rsw_graetzSquareGraph rsw_thermalDipoleGraph where
   mapV := fun v =>
     match v with
     | ⟨0, _⟩ => p183d1_f2_0
@@ -1693,29 +1693,29 @@ private def p183d1_condPhase2 {F : Type u} [OrderedField F] (G_on G_off : F) : F
 
 private def p183d1_fourierFlux {F : Type u} [OrderedField F] {V E : Nat}
     (G : CircuitGraph V E) (cond : Fin E → F) (pot : Fin V → F) : Fin E → F :=
-  fun e => cond e * m175_nof_coboundary G pot e
+  fun e => cond e * nofFld_nof_coboundary G pot e
 
-/-- Cycle-averaged 4-edge thermal-flux 1-chain on `m183_graetzSquareGraph` across one
+/-- Cycle-averaged 4-edge thermal-flux 1-chain on `rsw_graetzSquareGraph` across one
     depolarization–polarization electrocaloric period. -/
-def m183_graetzCycleAvgFlux {F : Type u} [OrderedField F]
+def rsw_graetzCycleAvgFlux {F : Type u} [OrderedField F]
     (T_C T_H T_barA T_barB dT_ec G_on G_off : F) : Fin 4 → F :=
   fun e =>
-    (p183d1_fourierFlux m183_graetzSquareGraph (p183d1_condPhase1 G_on G_off)
+    (p183d1_fourierFlux rsw_graetzSquareGraph (p183d1_condPhase1 G_on G_off)
        (p183d1_potPhase1 T_C T_H T_barA T_barB dT_ec) e +
-     p183d1_fourierFlux m183_graetzSquareGraph (p183d1_condPhase2 G_on G_off)
+     p183d1_fourierFlux rsw_graetzSquareGraph (p183d1_condPhase2 G_on G_off)
        (p183d1_potPhase2 T_C T_H T_barA T_barB dT_ec) e) / (2 : F)
 
-/-- Macro thermal dipole 0-cochain `[T_C, T_H]` on `m183_thermalDipoleGraph`. -/
-def m183_graetzDipolePot {F : Type u} [OrderedField F] (T_C T_H : F) : Fin 2 → F
+/-- Macro thermal dipole 0-cochain `[T_C, T_H]` on `rsw_thermalDipoleGraph`. -/
+def rsw_graetzDipolePot {F : Type u} [OrderedField F] (T_C T_H : F) : Fin 2 → F
   | ⟨0, _⟩ => T_C
   | ⟨_ + 1, _⟩ => T_H
 
 /-- Thermal Graetz bridge conductance selectivity `(G_on - G_off) / (G_on + G_off)`. -/
-def m183_graetzSelectivity {F : Type u} [OrderedField F] (G_on G_off : F) : F :=
+def rsw_graetzSelectivity {F : Type u} [OrderedField F] (G_on G_off : F) : F :=
   (G_on - G_off) / (G_on + G_off)
 
 /-- Closed-form rectified cooling flux `J_cool = (G_on - G_off) * dT_ec - (G_on + G_off) * dT_lift / 2`. -/
-def m183_graetzCoolingFlux {F : Type u} [OrderedField F]
+def rsw_graetzCoolingFlux {F : Type u} [OrderedField F]
     (G_on G_off dT_ec dT_lift : F) : F :=
   (G_on - G_off) * dT_ec - (G_on + G_off) * dT_lift / (2 : F)
 
@@ -1725,7 +1725,7 @@ private theorem p183d1_branch_avg_intake {F : Type u} [OrderedField F]
     (T_C T_H dT_ec G_on G_off : F) :
     (G_on * (T_C - ((T_C + T_H) / (2 : F) - dT_ec)) +
      G_off * (T_C - ((T_C + T_H) / (2 : F) + dT_ec))) / (2 : F) =
-    m183_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) / (2 : F) := by
+    rsw_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) / (2 : F) := by
   have h_tc := _root_.AxiomaticCircuits.shared_83_p183d1_tc_minus_mean T_C T_H
   have h_diff1 : T_C - ((T_C + T_H) / (2 : F) - dT_ec) = dT_ec - (T_H - T_C) / (2 : F) := by
     calc T_C - ((T_C + T_H) / (2 : F) - dT_ec)
@@ -1747,8 +1747,8 @@ private theorem p183d1_branch_avg_intake {F : Type u} [OrderedField F]
   rw [h_diff1, h_diff2]
   have h_num :
       G_on * (dT_ec - (T_H - T_C) / (2 : F)) + G_off * ((-dT_ec) - (T_H - T_C) / (2 : F)) =
-      m183_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) := by
-    unfold m183_graetzCoolingFlux
+      rsw_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) := by
+    unfold rsw_graetzCoolingFlux
     have h_div_assoc : (G_on + G_off) * (T_H - T_C) / (2 : F) =
                        (G_on + G_off) * ((T_H - T_C) / (2 : F)) := by
       rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
@@ -1761,7 +1761,7 @@ private theorem p183d1_branch_avg_exhaust {F : Type u} [OrderedField F]
     (T_C T_H dT_ec G_on G_off : F) :
     (G_off * (((T_C + T_H) / (2 : F) - dT_ec) - T_H) +
      G_on * (((T_C + T_H) / (2 : F) + dT_ec) - T_H)) / (2 : F) =
-    m183_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) / (2 : F) := by
+    rsw_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) / (2 : F) := by
   have h_tc := _root_.AxiomaticCircuits.shared_83_p183d1_tc_minus_mean T_C T_H
   have h_th := _root_.AxiomaticCircuits.shared_887_p183d1_mean_minus_th T_C T_H
   have h_d1 : ((T_C + T_H) / (2 : F) - dT_ec) - T_H = T_C - ((T_C + T_H) / (2 : F) + dT_ec) := by
@@ -1803,8 +1803,8 @@ private theorem p183d1_branch_avg_exhaust {F : Type u} [OrderedField F]
 private theorem p183d1_steady_state_all_edges {F : Type u} [OrderedField F]
     (T_C T_H dT_ec G_on G_off : F) :
     let T_bar := (T_C + T_H) / (2 : F)
-    let i_avg := m183_graetzCycleAvgFlux T_C T_H T_bar T_bar dT_ec G_on G_off
-    let J_half := m183_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) / (2 : F)
+    let i_avg := rsw_graetzCycleAvgFlux T_C T_H T_bar T_bar dT_ec G_on G_off
+    let J_half := rsw_graetzCoolingFlux G_on G_off dT_ec (T_H - T_C) / (2 : F)
     i_avg p183d1_f4_0 = J_half ∧
     i_avg p183d1_f4_1 = J_half ∧
     i_avg p183d1_f4_2 = J_half ∧
@@ -1884,10 +1884,10 @@ private theorem p183d1_kcl_arm_solve {F : Type u} [OrderedField F]
           ← add_assoc T_C T_H (-T_bar), add_assoc (T_C + T_H) (-T_bar) T_bar,
           neg_add_cancel, add_zero]
 
-/-- **Theorem 183.8 (`m183_cochain_pullback_solid_state_thermal_graetz_rectifier`)**:
+/-- **Theorem 183.8 (`rsw_cochain_pullback_solid_state_thermal_graetz_rectifier`)**:
     **M177 Cochain-Pullback Solid-State Thermal Graetz Bridge Rectifier (`G_square → G_dipole`)**:
     Constructively over any `[OrderedField F]`, for synchronous 2-phase electrostatic/near-field
-    thermal conductance switching `(G_on, G_off)` across `m183_graetzSquareGraph` coupled to an
+    thermal conductance switching `(G_on, G_off)` across `rsw_graetzSquareGraph` coupled to an
     electrocaloric adiabatic swing `dT_ec` between cold environmental intake `T_C` and high-T
     emitter `T_H` (`dT_lift := T_H - T_C`):
     1. **Interior KCL Floating-Mean Lock & Full 4-Node Divergence Conservation**:
@@ -1905,87 +1905,87 @@ private theorem p183d1_kcl_arm_solve {F : Type u} [OrderedField F]
        Whenever `0 ≤ G_off < G_on` and `0 < dT_ec`,
        `0 < J_cool ↔ dT_lift / (2 * dT_ec) < (G_on - G_off) / (G_on + G_off)`.
     4. **M177 Cochain Pullback Naturality & Cut-Invariant Pushforward Conservation**:
-       For macro dipole potential `phi_dip = [T_C, T_H]` and every `m177_CircuitGraphHom_unbundled` cut
-       morphism `f ∈ {m183_graetzIntakeHom, m183_graetzDiagHom, m183_graetzEmitterHom}`,
+       For macro dipole potential `phi_dip = [T_C, T_H]` and every `smc_CircuitGraphHom_unbundled` cut
+       morphism `f ∈ {rsw_graetzIntakeHom, rsw_graetzDiagHom, rsw_graetzEmitterHom}`,
        coboundary pullback naturality `d(f⁰* phi_dip) = f¹*(d phi_dip)` holds, the pushed-forward
        macro dipole flux `(f₁_* i_avg)(0) = J_cool` is cut-invariant, and pullback–pushforward
        thermal lift power equals `-(dT_lift * J_cool)`.
     5. **Exact Rational Witness (`G_on = 50, G_off = 1 ⇒ selectivity = 49/51`)**:
        At `G_on = 50, G_off = 1, dT_ec = 5, dT_lift = 4`, selectivity is `49 / 51 > 4 / (2 * 5)`
        and rectified cooling flux is `J_cool = 143 > 0`. -/
-theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
+theorem rsw_cochain_pullback_solid_state_thermal_graetz_rectifier
     {F : Type u} [OrderedField F]
     (T_C T_H T_barA T_barB dT_ec G_on G_off : F) :
     let T_bar := (T_C + T_H) / (2 : F)
     let dT_lift := T_H - T_C
-    let i_float := m183_graetzCycleAvgFlux T_C T_H T_barA T_barB dT_ec G_on G_off
-    let i_avg := m183_graetzCycleAvgFlux T_C T_H T_bar T_bar dT_ec G_on G_off
-    let i_sym := m183_graetzCycleAvgFlux T_C T_H T_bar T_bar dT_ec G_on G_on
-    let J_cool := m183_graetzCoolingFlux G_on G_off dT_ec dT_lift
-    let phi_dip := m183_graetzDipolePot T_C T_H
+    let i_float := rsw_graetzCycleAvgFlux T_C T_H T_barA T_barB dT_ec G_on G_off
+    let i_avg := rsw_graetzCycleAvgFlux T_C T_H T_bar T_bar dT_ec G_on G_off
+    let i_sym := rsw_graetzCycleAvgFlux T_C T_H T_bar T_bar dT_ec G_on G_on
+    let J_cool := rsw_graetzCoolingFlux G_on G_off dT_ec dT_lift
+    let phi_dip := rsw_graetzDipolePot T_C T_H
     -- (1) Interior KCL floating-mean lock & 4-node heat-continuity conservation
     (((0 : F) ≤ G_off → G_off < G_on →
-        ((p183d1_divergence m183_graetzSquareGraph i_float p183d1_f4_1 = 0 ∧
-          p183d1_divergence m183_graetzSquareGraph i_float p183d1_f4_2 = 0) ↔
+        ((p183d1_divergence rsw_graetzSquareGraph i_float p183d1_f4_1 = 0 ∧
+          p183d1_divergence rsw_graetzSquareGraph i_float p183d1_f4_2 = 0) ↔
          (T_barA = T_bar ∧ T_barB = T_bar))) ∧
-     p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_0 = J_cool ∧
-     p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_1 = 0 ∧
-     p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_2 = 0 ∧
-     p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_3 = -J_cool) ∧
+     p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_0 = J_cool ∧
+     p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_1 = 0 ∧
+     p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_2 = 0 ∧
+     p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_3 = -J_cool) ∧
     -- (2) Symmetric unrectified sloshing No-Go (G_on = G_off)
-    (p183d1_divergence m183_graetzSquareGraph i_sym p183d1_f4_0 = -(G_on * dT_lift) ∧
+    (p183d1_divergence rsw_graetzSquareGraph i_sym p183d1_f4_0 = -(G_on * dT_lift) ∧
      (T_H = T_C →
-       p183d1_divergence m183_graetzSquareGraph i_sym p183d1_f4_0 = 0 ∧
+       p183d1_divergence rsw_graetzSquareGraph i_sym p183d1_f4_0 = 0 ∧
        (∀ e : Fin 4, i_sym e = 0)) ∧
      ((0 : F) ≤ G_on → T_C ≤ T_H →
-       p183d1_divergence m183_graetzSquareGraph i_sym p183d1_f4_0 ≤ 0)) ∧
+       p183d1_divergence rsw_graetzSquareGraph i_sym p183d1_f4_0 ≤ 0)) ∧
     -- (3) Bidirectional selectivity threshold
     ((0 : F) ≤ G_off → G_off < G_on → (0 : F) < dT_ec →
-      ((0 : F) < J_cool ↔ dT_lift / ((2 : F) * dT_ec) < m183_graetzSelectivity G_on G_off)) ∧
+      ((0 : F) < J_cool ↔ dT_lift / ((2 : F) * dT_ec) < rsw_graetzSelectivity G_on G_off)) ∧
     -- (4) M177 cochain pullback naturality & cut-invariant dipole pushforward conservation
     ((∀ e : Fin 4,
-        m175_nof_coboundary m183_graetzSquareGraph (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip) e =
-        m177_pullback1Cochain_b m183_graetzDiagHom (m175_nof_coboundary m183_thermalDipoleGraph phi_dip) e) ∧
-     p183d1_pushforward1Chain m183_graetzIntakeHom i_avg p183d1_f3_0 = J_cool ∧
-     p183d1_pushforward1Chain m183_graetzDiagHom i_avg p183d1_f3_0 = J_cool ∧
-     p183d1_pushforward1Chain m183_graetzEmitterHom i_avg p183d1_f3_0 = J_cool ∧
-     m175_nof_dot (m177_pullback1Cochain_b m183_graetzDiagHom
-       (m175_nof_coboundary m183_thermalDipoleGraph phi_dip)) i_avg = -(dT_lift * J_cool) ∧
-     m175_nof_dot (m175_nof_coboundary m183_thermalDipoleGraph phi_dip)
-       (p183d1_pushforward1Chain m183_graetzDiagHom i_avg) = -(dT_lift * J_cool) ∧
-     m175_nof_dot (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip)
-       (p183d1_divergence m183_graetzSquareGraph i_avg) = -(dT_lift * J_cool)) ∧
+        nofFld_nof_coboundary rsw_graetzSquareGraph (smc_pullback0Cochain_b rsw_graetzDiagHom phi_dip) e =
+        smc_pullback1Cochain_b rsw_graetzDiagHom (nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip) e) ∧
+     p183d1_pushforward1Chain rsw_graetzIntakeHom i_avg p183d1_f3_0 = J_cool ∧
+     p183d1_pushforward1Chain rsw_graetzDiagHom i_avg p183d1_f3_0 = J_cool ∧
+     p183d1_pushforward1Chain rsw_graetzEmitterHom i_avg p183d1_f3_0 = J_cool ∧
+     nofFld_nof_dot (smc_pullback1Cochain_b rsw_graetzDiagHom
+       (nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip)) i_avg = -(dT_lift * J_cool) ∧
+     nofFld_nof_dot (nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip)
+       (p183d1_pushforward1Chain rsw_graetzDiagHom i_avg) = -(dT_lift * J_cool) ∧
+     nofFld_nof_dot (smc_pullback0Cochain_b rsw_graetzDiagHom phi_dip)
+       (p183d1_divergence rsw_graetzSquareGraph i_avg) = -(dT_lift * J_cool)) ∧
     -- (5) Rational witness (G_on = 50, G_off = 1 => selectivity = 49/51, J_cool = 143 > 0)
-    (m183_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) =
+    (rsw_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) =
        p183d1_natCast 49 / p183d1_natCast 51 ∧
      (4 : F) / ((2 : F) * (5 : F)) <
-       m183_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) ∧
-     m183_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F) =
+       rsw_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) ∧
+     rsw_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F) =
        p183d1_natCast 143 ∧
-     (0 : F) < m183_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F)) := by
+     (0 : F) < rsw_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F)) := by
   intro T_bar dT_lift i_float i_avg i_sym J_cool phi_dip
   have hedges := p183d1_steady_state_all_edges T_C T_H dT_ec G_on G_off
   have he0 : i_avg p183d1_f4_0 = J_cool / (2 : F) := hedges.1
   have he1 : i_avg p183d1_f4_1 = J_cool / (2 : F) := hedges.2.1
   have he2 : i_avg p183d1_f4_2 = J_cool / (2 : F) := hedges.2.2.1
   have he3 : i_avg p183d1_f4_3 = J_cool / (2 : F) := hedges.2.2.2
-  have h_div0 : p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_0 = J_cool := by
+  have h_div0 : p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_0 = J_cool := by
     show ((((0 + (i_avg p183d1_f4_0 - 0)) + (0 - 0)) + (i_avg p183d1_f4_2 - 0)) + (0 - 0)) = J_cool
     rw [he0, he2, sub_zero, sub_self, zero_add, add_zero, add_zero, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
-  have h_div1 : p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_1 = 0 := by
+  have h_div1 : p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_1 = 0 := by
     show ((((0 + (0 - i_avg p183d1_f4_0)) + (i_avg p183d1_f4_1 - 0)) + (0 - 0)) + (0 - 0)) = 0
     rw [he0, he1, sub_zero, sub_self, zero_add, add_zero, add_zero, sub_eq_add_neg 0, zero_add, neg_add_cancel]
-  have h_div2 : p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_2 = 0 := by
+  have h_div2 : p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_2 = 0 := by
     show ((((0 + (0 - 0)) + (0 - 0)) + (0 - i_avg p183d1_f4_2)) + (i_avg p183d1_f4_3 - 0)) = 0
     rw [he2, he3, sub_self (0 : F), add_zero, add_zero, zero_add,
         sub_zero (J_cool / (2 : F)), sub_eq_add_neg 0, zero_add, neg_add_cancel]
-  have h_div3 : p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_3 = -J_cool := by
+  have h_div3 : p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_3 = -J_cool := by
     show ((((0 + (0 - 0)) + (0 - i_avg p183d1_f4_1)) + (0 - 0)) + (0 - i_avg p183d1_f4_3)) = -J_cool
     rw [he1, he3, sub_self (0 : F), add_zero (0 : F), zero_add, add_zero,
         sub_eq_add_neg 0, zero_add, ← neg_add, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
   have h_kcl_lock : (0 : F) ≤ G_off → G_off < G_on →
-      ((p183d1_divergence m183_graetzSquareGraph i_float p183d1_f4_1 = 0 ∧
-        p183d1_divergence m183_graetzSquareGraph i_float p183d1_f4_2 = 0) ↔
+      ((p183d1_divergence rsw_graetzSquareGraph i_float p183d1_f4_1 = 0 ∧
+        p183d1_divergence rsw_graetzSquareGraph i_float p183d1_f4_2 = 0) ↔
        (T_barA = T_bar ∧ T_barB = T_bar)) := by
     intro h_goff_nn h_gon_gt
     constructor
@@ -2018,19 +2018,19 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
         p183d1_kcl_arm_solve T_C T_H T_barB dT_ec G_on G_off h_goff_nn h_gon_gt h_eqB_norm
       exact ⟨hA, hB⟩
     · intro ⟨hA, hB⟩
-      show p183d1_divergence m183_graetzSquareGraph
-             (m183_graetzCycleAvgFlux T_C T_H T_barA T_barB dT_ec G_on G_off) p183d1_f4_1 = 0 ∧
-           p183d1_divergence m183_graetzSquareGraph
-             (m183_graetzCycleAvgFlux T_C T_H T_barA T_barB dT_ec G_on G_off) p183d1_f4_2 = 0
+      show p183d1_divergence rsw_graetzSquareGraph
+             (rsw_graetzCycleAvgFlux T_C T_H T_barA T_barB dT_ec G_on G_off) p183d1_f4_1 = 0 ∧
+           p183d1_divergence rsw_graetzSquareGraph
+             (rsw_graetzCycleAvgFlux T_C T_H T_barA T_barB dT_ec G_on G_off) p183d1_f4_2 = 0
       rw [hA, hB]
       exact ⟨h_div1, h_div2⟩
   have hedges_sym := p183d1_steady_state_all_edges T_C T_H dT_ec G_on G_on
-  have hs0 : i_sym p183d1_f4_0 = m183_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.1
-  have hs1 : i_sym p183d1_f4_1 = m183_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.2.1
-  have hs2 : i_sym p183d1_f4_2 = m183_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.2.2.1
-  have hs3 : i_sym p183d1_f4_3 = m183_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.2.2.2
-  have h_sym_flux : m183_graetzCoolingFlux G_on G_on dT_ec dT_lift = -(G_on * dT_lift) := by
-    unfold m183_graetzCoolingFlux
+  have hs0 : i_sym p183d1_f4_0 = rsw_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.1
+  have hs1 : i_sym p183d1_f4_1 = rsw_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.2.1
+  have hs2 : i_sym p183d1_f4_2 = rsw_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.2.2.1
+  have hs3 : i_sym p183d1_f4_3 = rsw_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) := hedges_sym.2.2.2
+  have h_sym_flux : rsw_graetzCoolingFlux G_on G_on dT_ec dT_lift = -(G_on * dT_lift) := by
+    unfold rsw_graetzCoolingFlux
     have h2nz : (2 : F) ≠ 0 := _root_.AxiomaticCircuits.two_ne_zero
     have h_g2 : (G_on + G_on) * dT_lift / (2 : F) = G_on * dT_lift := by
       have hg2 : G_on + G_on = G_on * (2 : F) := by
@@ -2039,19 +2039,19 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
       rw [hg2, mul_assoc G_on (2 : F) dT_lift, mul_comm (2 : F) dT_lift,
           ← mul_assoc G_on dT_lift (2 : F), NonOrderedField.mul_div_cancel_right _ h2nz]
     rw [sub_self G_on, zero_mul, h_g2, sub_eq_add_neg, zero_add]
-  have h_sym_div0 : p183d1_divergence m183_graetzSquareGraph i_sym p183d1_f4_0 = -(G_on * dT_lift) := by
-    have h_div_sym : p183d1_divergence m183_graetzSquareGraph i_sym p183d1_f4_0 =
-        m183_graetzCoolingFlux G_on G_on dT_ec dT_lift := by
+  have h_sym_div0 : p183d1_divergence rsw_graetzSquareGraph i_sym p183d1_f4_0 = -(G_on * dT_lift) := by
+    have h_div_sym : p183d1_divergence rsw_graetzSquareGraph i_sym p183d1_f4_0 =
+        rsw_graetzCoolingFlux G_on G_on dT_ec dT_lift := by
       show ((((0 + (i_sym p183d1_f4_0 - 0)) + (0 - 0)) + (i_sym p183d1_f4_2 - 0)) + (0 - 0)) = _
       rw [hs0, hs2, sub_zero, sub_self, zero_add, add_zero, add_zero, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
     rw [h_div_sym, h_sym_flux]
   have h_sym_iso : T_H = T_C →
-      p183d1_divergence m183_graetzSquareGraph i_sym p183d1_f4_0 = 0 ∧ (∀ e : Fin 4, i_sym e = 0) := by
+      p183d1_divergence rsw_graetzSquareGraph i_sym p183d1_f4_0 = 0 ∧ (∀ e : Fin 4, i_sym e = 0) := by
     intro h_eq
     have h_lift0 : dT_lift = 0 := by
       show T_H - T_C = 0
       rw [h_eq, sub_self]
-    have h_j0 : m183_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) = 0 := by
+    have h_j0 : rsw_graetzCoolingFlux G_on G_on dT_ec dT_lift / (2 : F) = 0 := by
       rw [h_sym_flux, h_lift0, mul_zero, neg_zero, div_eq_mul_inv, zero_mul]
     refine ⟨?_, ?_⟩
     · rw [h_sym_div0, h_lift0, mul_zero, neg_zero]
@@ -2072,14 +2072,14 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
       | ⟨_ + 4, h⟩ =>
         exact False.elim (not_lt_zero (pred_le_pred (pred_le_pred (pred_le_pred (pred_le_pred h)))))
   have h_sym_nonpos : (0 : F) ≤ G_on → T_C ≤ T_H →
-      p183d1_divergence m183_graetzSquareGraph i_sym p183d1_f4_0 ≤ 0 := by
+      p183d1_divergence rsw_graetzSquareGraph i_sym p183d1_f4_0 ≤ 0 := by
     intro h_gon_nn h_le
     rw [h_sym_div0]
-    exact _root_.AxiomaticCircuits.m41_neg_nonpos_of_nonneg (_root_.AxiomaticCircuits.mul_nonneg h_gon_nn (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le h_le))
+    exact _root_.AxiomaticCircuits.pvPn_neg_nonpos_of_nonneg (_root_.AxiomaticCircuits.mul_nonneg h_gon_nn (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le h_le))
   have h_thresh : ∀ {g_on g_off dt_ec dt_lift : F},
       (0 : F) ≤ g_off → g_off < g_on → (0 : F) < dt_ec →
-      ((0 : F) < m183_graetzCoolingFlux g_on g_off dt_ec dt_lift ↔
-       dt_lift / ((2 : F) * dt_ec) < m183_graetzSelectivity g_on g_off) := by
+      ((0 : F) < rsw_graetzCoolingFlux g_on g_off dt_ec dt_lift ↔
+       dt_lift / ((2 : F) * dt_ec) < rsw_graetzSelectivity g_on g_off) := by
     intro g_on g_off dt_ec dt_lift h_goff_nn h_gon_gt h_dtec_pos
     have h_gon_pos : (0 : F) < g_on := by
       cases (le_iff_lt_or_eq 0 g_off).mp h_goff_nn with
@@ -2088,7 +2088,7 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
     have h_gsum_pos : (0 : F) < g_on + g_off := add_pos_of_pos_of_nonneg h_gon_pos h_goff_nn
     have h_2dtec_pos : (0 : F) < (2 : F) * dt_ec := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos h_dtec_pos
     have h2nz : (2 : F) ≠ 0 := _root_.AxiomaticCircuits.two_ne_zero
-    unfold m183_graetzCoolingFlux m183_graetzSelectivity
+    unfold rsw_graetzCoolingFlux rsw_graetzSelectivity
     refine Iff.trans _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff (Iff.trans ?_ (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff h_2dtec_pos h_gsum_pos).symm)
     constructor
     · intro hlt
@@ -2116,48 +2116,48 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
       rw [sub_mul, h_lhs, h_rhs] at hm
       exact _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mp hm
   have h_nat_diag : ∀ e : Fin 4,
-      m175_nof_coboundary m183_graetzSquareGraph (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip) e =
-      m177_pullback1Cochain_b m183_graetzDiagHom (m175_nof_coboundary m183_thermalDipoleGraph phi_dip) e :=
-    m177_cochain_pullback_naturality_b m183_graetzDiagHom phi_dip
-  have h_pf_in : p183d1_pushforward1Chain m183_graetzIntakeHom i_avg p183d1_f3_0 = J_cool := by
+      nofFld_nof_coboundary rsw_graetzSquareGraph (smc_pullback0Cochain_b rsw_graetzDiagHom phi_dip) e =
+      smc_pullback1Cochain_b rsw_graetzDiagHom (nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip) e :=
+    smc_cochain_pullback_naturality_b rsw_graetzDiagHom phi_dip
+  have h_pf_in : p183d1_pushforward1Chain rsw_graetzIntakeHom i_avg p183d1_f3_0 = J_cool := by
     show ((((0 + i_avg p183d1_f4_0) + 0) + i_avg p183d1_f4_2) + 0) = J_cool
     rw [he0, he2, zero_add, add_zero, add_zero, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
-  have h_pf_diag : p183d1_pushforward1Chain m183_graetzDiagHom i_avg p183d1_f3_0 = J_cool := by
+  have h_pf_diag : p183d1_pushforward1Chain rsw_graetzDiagHom i_avg p183d1_f3_0 = J_cool := by
     show ((((0 + 0) + i_avg p183d1_f4_1) + i_avg p183d1_f4_2) + 0) = J_cool
     rw [he1, he2, add_zero (0 : F), zero_add, add_zero, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
-  have h_pf_out : p183d1_pushforward1Chain m183_graetzEmitterHom i_avg p183d1_f3_0 = J_cool := by
+  have h_pf_out : p183d1_pushforward1Chain rsw_graetzEmitterHom i_avg p183d1_f3_0 = J_cool := by
     show ((((0 + 0) + i_avg p183d1_f4_1) + 0) + i_avg p183d1_f4_3) = J_cool
     rw [he1, he3, add_zero (0 : F), zero_add, add_zero, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
-  have hd0 : m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_0 = -dT_lift := by
+  have hd0 : nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_0 = -dT_lift := by
     show T_C - T_H = -(T_H - T_C)
     apply NonOrderedField.eq_neg_of_add_eq_zero
     rw [sub_add_sub_cancel, sub_self]
-  have hd1 : m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_1 = 0 := sub_self T_C
-  have hd2 : m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_2 = 0 := sub_self T_H
-  have h_dot_dip : m175_nof_dot (m175_nof_coboundary m183_thermalDipoleGraph phi_dip)
-      (p183d1_pushforward1Chain m183_graetzDiagHom i_avg) = -(dT_lift * J_cool) := by
-    show (((0 + m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_0 *
-                  p183d1_pushforward1Chain m183_graetzDiagHom i_avg p183d1_f3_0) +
-            m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_1 *
-              p183d1_pushforward1Chain m183_graetzDiagHom i_avg p183d1_f3_1) +
-            m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_2 *
-              p183d1_pushforward1Chain m183_graetzDiagHom i_avg p183d1_f3_2) = -(dT_lift * J_cool)
+  have hd1 : nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_1 = 0 := sub_self T_C
+  have hd2 : nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_2 = 0 := sub_self T_H
+  have h_dot_dip : nofFld_nof_dot (nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip)
+      (p183d1_pushforward1Chain rsw_graetzDiagHom i_avg) = -(dT_lift * J_cool) := by
+    show (((0 + nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_0 *
+                  p183d1_pushforward1Chain rsw_graetzDiagHom i_avg p183d1_f3_0) +
+            nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_1 *
+              p183d1_pushforward1Chain rsw_graetzDiagHom i_avg p183d1_f3_1) +
+            nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_2 *
+              p183d1_pushforward1Chain rsw_graetzDiagHom i_avg p183d1_f3_2) = -(dT_lift * J_cool)
     rw [hd0, hd1, hd2, h_pf_diag, zero_mul, zero_mul, zero_add, add_zero, add_zero, neg_mul]
-  have h_dot_sq : m175_nof_dot (m177_pullback1Cochain_b m183_graetzDiagHom
-      (m175_nof_coboundary m183_thermalDipoleGraph phi_dip)) i_avg = -(dT_lift * J_cool) := by
-    show ((((0 + m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_1 * i_avg p183d1_f4_0) +
-             m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_0 * i_avg p183d1_f4_1) +
-             m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_0 * i_avg p183d1_f4_2) +
-             m175_nof_coboundary m183_thermalDipoleGraph phi_dip p183d1_f3_2 * i_avg p183d1_f4_3) =
+  have h_dot_sq : nofFld_nof_dot (smc_pullback1Cochain_b rsw_graetzDiagHom
+      (nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip)) i_avg = -(dT_lift * J_cool) := by
+    show ((((0 + nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_1 * i_avg p183d1_f4_0) +
+             nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_0 * i_avg p183d1_f4_1) +
+             nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_0 * i_avg p183d1_f4_2) +
+             nofFld_nof_coboundary rsw_thermalDipoleGraph phi_dip p183d1_f3_2 * i_avg p183d1_f4_3) =
          -(dT_lift * J_cool)
     rw [hd0, hd1, hd2, he1, he2, zero_mul, zero_mul, add_zero (0 : F), zero_add, add_zero,
         ← mul_add, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half, neg_mul]
-  have h_dot_pot_div : m175_nof_dot (m177_pullback0Cochain_b m183_graetzDiagHom phi_dip)
-      (p183d1_divergence m183_graetzSquareGraph i_avg) = -(dT_lift * J_cool) := by
-    show ((((0 + T_C * p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_0) +
-             T_C * p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_1) +
-             T_H * p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_2) +
-             T_H * p183d1_divergence m183_graetzSquareGraph i_avg p183d1_f4_3) = -(dT_lift * J_cool)
+  have h_dot_pot_div : nofFld_nof_dot (smc_pullback0Cochain_b rsw_graetzDiagHom phi_dip)
+      (p183d1_divergence rsw_graetzSquareGraph i_avg) = -(dT_lift * J_cool) := by
+    show ((((0 + T_C * p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_0) +
+             T_C * p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_1) +
+             T_H * p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_2) +
+             T_H * p183d1_divergence rsw_graetzSquareGraph i_avg p183d1_f4_3) = -(dT_lift * J_cool)
     rw [h_div0, h_div1, h_div2, h_div3, mul_zero, mul_zero, zero_add, add_zero, add_zero,
         mul_neg, ← sub_eq_add_neg, ← sub_mul]
     have h_neg_lift : T_C - T_H = -dT_lift := hd0
@@ -2182,13 +2182,13 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
   have hw_add : (p183d1_natCast 50 : F) + p183d1_natCast 1 = p183d1_natCast 51 := by
     show p183d1_natCast 50 + p183d1_natCast 1 = p183d1_natCast 50 + 1
     rw [hw1]
-  have hw_sel : m183_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) =
+  have hw_sel : rsw_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) =
       p183d1_natCast 49 / p183d1_natCast 51 := by
-    unfold m183_graetzSelectivity
+    unfold rsw_graetzSelectivity
     rw [hw_sub, hw_add]
-  have hw_flux : m183_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F) =
+  have hw_flux : rsw_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F) =
       p183d1_natCast 143 := by
-    unfold m183_graetzCoolingFlux
+    unfold rsw_graetzCoolingFlux
     rw [hw_sub, hw_add, ← hw5, ← p183d1_natCast_mul 49 5]
     have h4_split : (4 : F) = p183d1_natCast 2 * (2 : F) := by
       rw [← hw4, ← hw2, ← p183d1_natCast_mul 2 2]
@@ -2199,11 +2199,11 @@ theorem m183_cochain_pullback_solid_state_thermal_graetz_rectifier
     have h245 : (245 : Nat) = 143 + 102 := rfl
     show (p183d1_natCast 245 : F) - p183d1_natCast 102 = p183d1_natCast 143
     rw [h245, p183d1_natCast_add 143 102, sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
-  have hw_pos : (0 : F) < m183_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F) := by
+  have hw_pos : (0 : F) < rsw_graetzCoolingFlux (p183d1_natCast 50 : F) (p183d1_natCast 1) (5 : F) (4 : F) := by
     rw [hw_flux]
     exact p183d1_natCast_pos_succ 142
   have hw_lt : (4 : F) / ((2 : F) * (5 : F)) <
-      m183_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) := by
+      rsw_graetzSelectivity (p183d1_natCast 50 : F) (p183d1_natCast 1) := by
     have h_goff_nn : (0 : F) ≤ p183d1_natCast 1 := le_of_lt (p183d1_natCast_pos_succ 0)
     have h_gon_gt : (p183d1_natCast 1 : F) < p183d1_natCast 50 := by
       apply _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mp
@@ -2230,24 +2230,24 @@ section M183PartD2Section
 /-! ### Part D2: Symmetric-Monoidal `N`-Stage Geometric Thermal Taper & Time-Constant Scaling (Theorem 183.9) -/
 
 /-- Recursive natural power `x^n` over an arbitrary `[OrderedField F]`. -/
-def m183_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
+def rsw_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
   | 0 => 1
-  | n + 1 => x * m183_powF x n
+  | n + 1 => x * rsw_powF x n
 
 /-- Cumulative `N`-stage geometric work input `∑_{k=0}^{N-1} (r^{k+1} Q₀ - r^k Q₀)`. -/
-def m183_stageWorkSumF {F : Type u} [OrderedField F] (r Q0 : F) : Nat → F
+def rsw_stageWorkSumF {F : Type u} [OrderedField F] (r Q0 : F) : Nat → F
   | 0 => 0
   | n + 1 =>
-    m183_stageWorkSumF r Q0 n + (m183_powF r (n + 1) * Q0 - m183_powF r n * Q0)
+    rsw_stageWorkSumF r Q0 n + (rsw_powF r (n + 1) * Q0 - rsw_powF r n * Q0)
 
 /-- Cumulative `N`-stage Clausius entropy production
     `∑_{k=0}^{N-1} ((r^{k+1} Q₀) / (r_T^{k+1} T₀) - (r^k Q₀) / (r_T^k T₀))`. -/
-def m183_stageEntropySumF {F : Type u} [OrderedField F] (r rT Q0 T0 : F) : Nat → F
+def rsw_stageEntropySumF {F : Type u} [OrderedField F] (r rT Q0 T0 : F) : Nat → F
   | 0 => 0
   | n + 1 =>
-    m183_stageEntropySumF r rT Q0 T0 n +
-      ((m183_powF r (n + 1) * Q0) / (m183_powF rT (n + 1) * T0) -
-       (m183_powF r n * Q0) / (m183_powF rT n * T0))
+    rsw_stageEntropySumF r rT Q0 T0 n +
+      ((rsw_powF r (n + 1) * Q0) / (rsw_powF rT (n + 1) * T0) -
+       (rsw_powF r n * Q0) / (rsw_powF rT n * T0))
 
 
 
@@ -2257,7 +2257,7 @@ def m183_stageEntropySumF {F : Type u} [OrderedField F] (r rT Q0 T0 : F) : Nat �
 
 
 private theorem p183d2_powF_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : ∀ n : Nat, (0 : F) < m183_powF x n
+    {x : F} (hx : (0 : F) < x) : ∀ n : Nat, (0 : F) < rsw_powF x n
   | 0 => OrderedField.zero_lt_one
   | n + 1 => OrderedField.mul_pos hx (p183d2_powF_pos hx n)
 
@@ -2280,20 +2280,20 @@ private theorem p183d2_stage_entropy_nonneg {F : Type u} [OrderedField F]
     (hrT : (0 : F) < rT) (hloss : (0 : F) ≤ delta_loss)
     (hQ0 : (0 : F) < Q0) (hT0 : (0 : F) < T0) :
     let r := rT + delta_loss
-    (0 : F) ≤ (m183_powF r (n + 1) * Q0) / (m183_powF rT (n + 1) * T0) -
-              (m183_powF r n * Q0) / (m183_powF rT n * T0) := by
+    (0 : F) ≤ (rsw_powF r (n + 1) * Q0) / (rsw_powF rT (n + 1) * T0) -
+              (rsw_powF r n * Q0) / (rsw_powF rT n * T0) := by
   intro r
   have hr : (0 : F) < r := add_pos_of_pos_of_nonneg hrT hloss
-  let Qn : F := m183_powF r n * Q0
-  let Tn : F := m183_powF rT n * T0
+  let Qn : F := rsw_powF r n * Q0
+  let Tn : F := rsw_powF rT n * T0
   have hQn : (0 : F) < Qn := OrderedField.mul_pos (p183d2_powF_pos hr n) hQ0
   have hTn : (0 : F) < Tn := OrderedField.mul_pos (p183d2_powF_pos hrT n) hT0
   have hrT_ne : rT ≠ 0 := ne_of_gt hrT
-  have h_num : m183_powF r (n + 1) * Q0 = r * Qn := mul_assoc r (m183_powF r n) Q0
-  have h_den : m183_powF rT (n + 1) * T0 = rT * Tn := mul_assoc rT (m183_powF rT n) T0
+  have h_num : rsw_powF r (n + 1) * Q0 = r * Qn := mul_assoc r (rsw_powF r n) Q0
+  have h_den : rsw_powF rT (n + 1) * T0 = rT * Tn := mul_assoc rT (rsw_powF rT n) T0
   have h_step_eq :
-      (m183_powF r (n + 1) * Q0) / (m183_powF rT (n + 1) * T0) -
-      (m183_powF r n * Q0) / (m183_powF rT n * T0) =
+      (rsw_powF r (n + 1) * Q0) / (rsw_powF rT (n + 1) * T0) -
+      (rsw_powF r n * Q0) / (rsw_powF rT n * T0) =
       (delta_loss * inv rT) * (Qn * inv Tn) := by
     rw [h_num, h_den]
     change (r * Qn) / (rT * Tn) - Qn / Tn = (delta_loss * inv rT) * (Qn * inv Tn)
@@ -2313,22 +2313,22 @@ private theorem p183d2_stage_entropy_nonneg {F : Type u} [OrderedField F]
     OrderedField.mul_pos hQn (_root_.AxiomaticCircuits.inv_pos hTn)
   exact p183d2_mul_nonneg_of_nonneg_of_pos h_dloss_rT h_Qn_Tn
 
-/-- **Theorem 183.9 (`m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup`)**:
+/-- **Theorem 183.9 (`rsw_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup`)**:
     **Symmetric-Monoidal `N`-Stage Geometric Thermal Taper & Time-Constant Scaling**:
     For an `N`-stage micro-lamina cascade with stage temperature ratio `rT > 0`, passive port loss
     ratio `delta_loss ≥ 0`, stage heat-rejection ratio `r = rT + delta_loss`, cold-plate load
     `Q0 > 0` at `T0 > 0`, and bulk thermal parameters `C_bulk > 0`, `R_bulk > 0`:
     1. **Exact Inter-Stage Bus Enthalpy Continuity (`comp`)**:
-       `r * (m183_powF r k * Q0) = m183_powF r (k + 1) * Q0` (zero inter-stage heat bottleneck).
+       `r * (rsw_powF r k * Q0) = rsw_powF r (k + 1) * Q0` (zero inter-stage heat bottleneck).
     2. **First-Law Geometric Work Telescope**:
-       `m183_stageWorkSumF r Q0 N = (m183_powF r N - 1) * Q0`.
+       `rsw_stageWorkSumF r Q0 N = (rsw_powF r N - 1) * Q0`.
     3. **Clausius Entropy Telescope & Constructive Non-Negativity**:
-       `m183_stageEntropySumF r rT Q0 T0 N = (m183_powF r N * Q0) / (m183_powF rT N * T0) - Q0 / T0`
-       and `0 ≤ m183_stageEntropySumF r rT Q0 T0 N`.
+       `rsw_stageEntropySumF r rT Q0 T0 N = (rsw_powF r N * Q0) / (rsw_powF rT N * T0) - Q0 / T0`
+       and `0 ≤ rsw_stageEntropySumF r rT Q0 T0 N`.
     4. **Micro-Lamina Quadratic Speedup & Tensor-Area RC Invariance (`N = n + 2`)**:
-       For `NF = ∑_{i=0}^{n+1} 1`, `(m183_powF r k * (C_bulk / NF)) * (inv (m183_powF r k) * (R_bulk / NF)) = (C_bulk * R_bulk) / sq NF`
+       For `NF = ∑_{i=0}^{n+1} 1`, `(rsw_powF r k * (C_bulk / NF)) * (inv (rsw_powF r k) * (R_bulk / NF)) = (C_bulk * R_bulk) / sq NF`
        and `(C_bulk * R_bulk) / sq NF < C_bulk * R_bulk`. -/
-theorem m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup
+theorem rsw_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup
     {F : Type u} [OrderedField F]
     (rT delta_loss Q0 T0 C_bulk R_bulk : F) (N k n : Nat)
     (hrT : (0 : F) < rT) (hloss : (0 : F) ≤ delta_loss)
@@ -2336,50 +2336,50 @@ theorem m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup
     (hC : (0 : F) < C_bulk) (hR : (0 : F) < R_bulk) :
     let r : F := rT + delta_loss
     let NF : F := finSum (n + 2) (fun _ => 1)
-    r * (m183_powF r k * Q0) = m183_powF r (k + 1) * Q0 ∧
-    m183_stageWorkSumF r Q0 N = (m183_powF r N - 1) * Q0 ∧
-    (m183_stageEntropySumF r rT Q0 T0 N =
-      (m183_powF r N * Q0) / (m183_powF rT N * T0) - Q0 / T0 ∧
-     (0 : F) ≤ m183_stageEntropySumF r rT Q0 T0 N) ∧
-    ((m183_powF r k * (C_bulk / NF)) * (inv (m183_powF r k) * (R_bulk / NF)) =
+    r * (rsw_powF r k * Q0) = rsw_powF r (k + 1) * Q0 ∧
+    rsw_stageWorkSumF r Q0 N = (rsw_powF r N - 1) * Q0 ∧
+    (rsw_stageEntropySumF r rT Q0 T0 N =
+      (rsw_powF r N * Q0) / (rsw_powF rT N * T0) - Q0 / T0 ∧
+     (0 : F) ≤ rsw_stageEntropySumF r rT Q0 T0 N) ∧
+    ((rsw_powF r k * (C_bulk / NF)) * (inv (rsw_powF r k) * (R_bulk / NF)) =
       (C_bulk * R_bulk) / sq NF ∧
      (C_bulk * R_bulk) / sq NF < C_bulk * R_bulk) := by
   intro r NF
-  have h_cont : r * (m183_powF r k * Q0) = m183_powF r (k + 1) * Q0 :=
-    (mul_assoc r (m183_powF r k) Q0).symm
-  have h_work_raw : ∀ m : Nat, m183_stageWorkSumF r Q0 m = m183_powF r m * Q0 - Q0 := by
+  have h_cont : r * (rsw_powF r k * Q0) = rsw_powF r (k + 1) * Q0 :=
+    (mul_assoc r (rsw_powF r k) Q0).symm
+  have h_work_raw : ∀ m : Nat, rsw_stageWorkSumF r Q0 m = rsw_powF r m * Q0 - Q0 := by
     intro m
     induction m with
     | zero =>
       show (0 : F) = 1 * Q0 - Q0
       rw [one_mul, sub_self]
     | succ m ih =>
-      show m183_stageWorkSumF r Q0 m + (m183_powF r (m + 1) * Q0 - m183_powF r m * Q0) =
-           m183_powF r (m + 1) * Q0 - Q0
+      show rsw_stageWorkSumF r Q0 m + (rsw_powF r (m + 1) * Q0 - rsw_powF r m * Q0) =
+           rsw_powF r (m + 1) * Q0 - Q0
       rw [ih,
-          add_comm (m183_powF r m * Q0 - Q0) (m183_powF r (m + 1) * Q0 - m183_powF r m * Q0),
+          add_comm (rsw_powF r m * Q0 - Q0) (rsw_powF r (m + 1) * Q0 - rsw_powF r m * Q0),
           sub_add_sub_cancel]
-  have h_work : m183_stageWorkSumF r Q0 N = (m183_powF r N - 1) * Q0 := by
-    rw [h_work_raw N, sub_mul (m183_powF r N) 1 Q0, one_mul]
+  have h_work : rsw_stageWorkSumF r Q0 N = (rsw_powF r N - 1) * Q0 := by
+    rw [h_work_raw N, sub_mul (rsw_powF r N) 1 Q0, one_mul]
   have h_ent_tel : ∀ m : Nat,
-      m183_stageEntropySumF r rT Q0 T0 m =
-      (m183_powF r m * Q0) / (m183_powF rT m * T0) - Q0 / T0 := by
+      rsw_stageEntropySumF r rT Q0 T0 m =
+      (rsw_powF r m * Q0) / (rsw_powF rT m * T0) - Q0 / T0 := by
     intro m
     induction m with
     | zero =>
       show (0 : F) = (1 * Q0) / (1 * T0) - Q0 / T0
       rw [one_mul Q0, one_mul T0, sub_self]
     | succ m ih =>
-      show m183_stageEntropySumF r rT Q0 T0 m +
-             ((m183_powF r (m + 1) * Q0) / (m183_powF rT (m + 1) * T0) -
-              (m183_powF r m * Q0) / (m183_powF rT m * T0)) =
-           (m183_powF r (m + 1) * Q0) / (m183_powF rT (m + 1) * T0) - Q0 / T0
+      show rsw_stageEntropySumF r rT Q0 T0 m +
+             ((rsw_powF r (m + 1) * Q0) / (rsw_powF rT (m + 1) * T0) -
+              (rsw_powF r m * Q0) / (rsw_powF rT m * T0)) =
+           (rsw_powF r (m + 1) * Q0) / (rsw_powF rT (m + 1) * T0) - Q0 / T0
       rw [ih,
-          add_comm ((m183_powF r m * Q0) / (m183_powF rT m * T0) - Q0 / T0)
-                   ((m183_powF r (m + 1) * Q0) / (m183_powF rT (m + 1) * T0) -
-                    (m183_powF r m * Q0) / (m183_powF rT m * T0)),
+          add_comm ((rsw_powF r m * Q0) / (rsw_powF rT m * T0) - Q0 / T0)
+                   ((rsw_powF r (m + 1) * Q0) / (rsw_powF rT (m + 1) * T0) -
+                    (rsw_powF r m * Q0) / (rsw_powF rT m * T0)),
           sub_add_sub_cancel]
-  have h_ent_nonneg : ∀ m : Nat, (0 : F) ≤ m183_stageEntropySumF r rT Q0 T0 m := by
+  have h_ent_nonneg : ∀ m : Nat, (0 : F) ≤ rsw_stageEntropySumF r rT Q0 T0 m := by
     intro m
     induction m with
     | zero => exact le_refl 0
@@ -2387,7 +2387,7 @@ theorem m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup
       exact add_nonneg ih (p183d2_stage_entropy_nonneg rT delta_loss Q0 T0 m hrT hloss hQ0 hT0)
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have hr : (0 : F) < r := add_pos_of_pos_of_nonneg hrT hloss
-  have hrk_ne : m183_powF r k ≠ 0 := ne_of_gt (p183d2_powF_pos hr k)
+  have hrk_ne : rsw_powF r k ≠ 0 := ne_of_gt (p183d2_powF_pos hr k)
   have h_n1_pos : (0 : F) < finSum n (fun _ => (1 : F)) + 1 :=
     add_pos_of_nonneg_of_pos (p183d2_finSum_ones_nonneg n) h1
   have hNF_gt1 : (1 : F) < NF := by
@@ -2398,11 +2398,11 @@ theorem m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup
     exact h0
   have hNF_pos : (0 : F) < NF := OrderedField.lt_trans h1 hNF_gt1
   have h_rc_eq :
-      (m183_powF r k * (C_bulk / NF)) * (inv (m183_powF r k) * (R_bulk / NF)) =
+      (rsw_powF r k * (C_bulk / NF)) * (inv (rsw_powF r k) * (R_bulk / NF)) =
       (C_bulk * R_bulk) / sq NF := by
-    calc (m183_powF r k * (C_bulk / NF)) * (inv (m183_powF r k) * (R_bulk / NF))
-      _ = (m183_powF r k * inv (m183_powF r k)) * ((C_bulk / NF) * (R_bulk / NF)) :=
-        _root_.AxiomaticCircuits.mul_mul_mul_comm (m183_powF r k) (C_bulk / NF) (inv (m183_powF r k)) (R_bulk / NF)
+    calc (rsw_powF r k * (C_bulk / NF)) * (inv (rsw_powF r k) * (R_bulk / NF))
+      _ = (rsw_powF r k * inv (rsw_powF r k)) * ((C_bulk / NF) * (R_bulk / NF)) :=
+        _root_.AxiomaticCircuits.mul_mul_mul_comm (rsw_powF r k) (C_bulk / NF) (inv (rsw_powF r k)) (R_bulk / NF)
       _ = 1 * ((C_bulk / NF) * (R_bulk / NF)) := by rw [mul_inv_cancel hrk_ne]
       _ = (C_bulk / NF) * (R_bulk / NF) := one_mul _
       _ = (C_bulk * inv NF) * (R_bulk * inv NF) := by
@@ -2444,67 +2444,67 @@ section M183PartE1
 private def p183e1_b0 {F : Type u} [OrderedField F] (x : F) : F := x + x
 private def p183e1_b1 {F : Type u} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance m183_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
+local instance rsw_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
   ofNat := p183e1_b1 (p183e1_b1 ((1 : F)))
 
-local instance m183_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance rsw_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F))))
 
-local instance m183_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance rsw_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := p183e1_b0 (p183e1_b1 (p183e1_b0 ((1 : F))))
 
-local instance m183_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
+local instance rsw_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
   ofNat := p183e1_b1 (p183e1_b1 (p183e1_b1 ((1 : F))))
 
-local instance m183_locInst_14 {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
+local instance rsw_locInst_14 {F : Type u} [OrderedField F] : OfNat F (nat_lit 21) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 ((1 : F)))))
 
-local instance m183_locInst_15 {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
+local instance rsw_locInst_15 {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F)))))
 
-local instance m183_locInst_16 {F : Type u} [OrderedField F] : OfNat F (nat_lit 49) where
+local instance rsw_locInst_16 {F : Type u} [OrderedField F] : OfNat F (nat_lit 49) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F))))))
 
-local instance m183_locInst_17 {F : Type u} [OrderedField F] : OfNat F (nat_lit 51) where
+local instance rsw_locInst_17 {F : Type u} [OrderedField F] : OfNat F (nat_lit 51) where
   ofNat := p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F))))))
 
-local instance m183_locInst_18 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance rsw_locInst_18 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F)))))))
 
-local instance m183_locInst_19 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
+local instance rsw_locInst_19 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
   ofNat := p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 ((1 : F)))))))
 
-local instance m183_locInst_20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 181) where
+local instance rsw_locInst_20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 181) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 ((1 : F))))))))
 
-local instance m183_locInst_21 {F : Type u} [OrderedField F] : OfNat F (nat_lit 264) where
+local instance rsw_locInst_21 {F : Type u} [OrderedField F] : OfNat F (nat_lit 264) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F)))))))))
 
-local instance m183_locInst_22 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
+local instance rsw_locInst_22 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F)))))))))
 
-local instance m183_locInst_23 {F : Type u} [OrderedField F] : OfNat F (nat_lit 303) where
+local instance rsw_locInst_23 {F : Type u} [OrderedField F] : OfNat F (nat_lit 303) where
   ofNat := p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F)))))))))
 
-local instance m183_locInst_24 {F : Type u} [OrderedField F] : OfNat F (nat_lit 360) where
+local instance rsw_locInst_24 {F : Type u} [OrderedField F] : OfNat F (nat_lit 360) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 ((1 : F)))))))))
 
-local instance m183_locInst_25 {F : Type u} [OrderedField F] : OfNat F (nat_lit 420) where
+local instance rsw_locInst_25 {F : Type u} [OrderedField F] : OfNat F (nat_lit 420) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 ((1 : F)))))))))
 
-local instance m183_locInst_26 {F : Type u} [OrderedField F] : OfNat F (nat_lit 460) where
+local instance rsw_locInst_26 {F : Type u} [OrderedField F] : OfNat F (nat_lit 460) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 ((1 : F)))))))))
 
-local instance m183_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 624) where
+local instance rsw_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 624) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
 
-local instance m183_locInst_28 {F : Type u} [OrderedField F] : OfNat F (nat_lit 625) where
+local instance rsw_locInst_28 {F : Type u} [OrderedField F] : OfNat F (nat_lit 625) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))
 
-local instance m183_locInst_29 {F : Type u} [OrderedField F] : OfNat F (nat_lit 2401) where
+local instance rsw_locInst_29 {F : Type u} [OrderedField F] : OfNat F (nat_lit 2401) where
   ofNat := p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 ((1 : F))))))))))))
 
-local instance m183_locInst_30 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
+local instance rsw_locInst_30 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
   ofNat := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 ((1 : F))))))))))))))))))))
 
 private theorem p183e1_b0_pos {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) < x) :
@@ -2590,7 +2590,7 @@ private theorem p183e1_pow4_sub_pow4 {F : Type u} [OrderedField F] (a b : F) :
     sq (sq a) - sq (sq b) = ((a - b) * (a + b)) * (sq a + sq b) := by
   rw [← _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq (sq a) (sq b), ← _root_.AxiomaticCircuits.shared_874_p01_diff_mul_sum_eq_sq_sub_sq a b]
 
-/-- **Theorem 183.10 (`m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal`)**:
+/-- **Theorem 183.10 (`rsw_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal`)**:
     1. **3-Port Chiral Non-Reciprocal Circulator**: `i₁ = g_c(v₂ - v₃)`, `i₂ = g_c(v₃ - v₁)`,
        `i₃ = g_c(v₁ - v₂)` satisfies lossless non-reciprocal orthogonality `v₁ i₁ + v₂ i₂ + v₃ i₃ = 0`
        and exact impedance-matched (`G₀ = g_c > 0`) scattering `S₁₁ = 0`, `S₁₂ = 0`, `S₂₁ = 1`.
@@ -2603,7 +2603,7 @@ private theorem p183e1_pow4_sub_pow4 {F : Type u} [OrderedField F] (a b : F) :
        derives `Q_space + Q_atm = Q_cool + W_elec`, local ambient heat balance
        `W_elec < Q_space → Q_atm - Q_cool < 0`, and non-negative two-reservoir Clausius
        entropy production `0 ≤ Q_space / T_space + Q_atm / T_amb - Q_cool / T_amb`. -/
-theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
+theorem rsw_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     {F : Type u} [OrderedField F]
     (gc G0 v1 v2 v3 i1 i2 i3 : F)
     (T_sky T_space T_amb T_emit Tc dS_dip Q_cool W_elec Q_space Q_atm Q_irrc Q_irrh : F)
@@ -2711,7 +2711,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
       | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
       | rw [p183e1_one_add_one]
   have h_ratio_7_5 : (420 : F) / 300 = (7 : F) / 5 :=
-    _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq (ne_of_gt h300_pos) (ne_of_gt h5_pos) h_420_5
+    _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq (ne_of_gt h300_pos) (ne_of_gt h5_pos) h_420_5
   have h_pow4_eq1 : sq (sq ((420 : F) / 300)) = sq (sq ((7 : F) / 5)) := by
     rw [h_ratio_7_5]
   have h_7_sq : sq (7 : F) = 49 := by
@@ -2758,7 +2758,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
       | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
       | rw [p183e1_one_add_one]
   have h_pow4_gt1 : (1 : F) < (2401 : F) / 625 :=
-    _root_.AxiomaticCircuits.m82_one_lt_div_of_pos_of_lt h625_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos hd1776_pos h_625_add_1776)
+    _root_.AxiomaticCircuits.stMeta_one_lt_div_of_pos_of_lt h625_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hd1776_pos h_625_add_1776)
   -- 3. Constructive Two-Sink Radiative-Window First & Second Law
   have h_lhs_1st : Q_space + Q_atm = T_emit * dS_dip + Q_irrh := by
     rw [hQ_space_def, sub_add_cancel]
@@ -2792,7 +2792,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
           rw [← add_assoc Q_cool (W_elec - Q_space) Q_space, add_comm Q_cool (W_elec - Q_space),
               add_assoc (W_elec - Q_space) Q_cool Q_space]
     rw [h_diff_eq]
-    exact _root_.AxiomaticCircuits.m76_sub_neg_of_lt h_w_lt_q
+    exact _root_.AxiomaticCircuits.hawkSq_sub_neg_of_lt h_w_lt_q
   -- Second Law: 0 <= Q_space / T_space + Q_atm / T_amb - Q_cool / T_amb
   have hT_space_emit : T_space < T_emit := OrderedField.lt_trans hT_space_amb hT_amb_emit
   have h_qsp_le : Q_space / T_emit ≤ Q_space / T_space := by
@@ -2844,7 +2844,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
   exact ⟨h_circ_zero, h_s11, h_s12, h_s21, h_q_amb_pos, h_q_emit_gt,
          h_pow4_eq1, h_pow4_eq2, h_pow4_gt1, h_first_law, h_neg_enthalpy, h_second_law⟩
 
-/-- **Theorem 183.12 (`m183_cosmic_space_portal_environmental_cooling_master_synthesis`)**:
+/-- **Theorem 183.12 (`rsw_cosmic_space_portal_environmental_cooling_master_synthesis`)**:
     Lumped Parametric Synthesis Witness (`Q_space = 460`, `P_sol = 15`, `W_elec = 264`, `Q_cool = 360`)
     over `[OrderedField F]`:
     1. Rational boundary-conductance ratio witness: `1 / ((1/5) / (1 + 8·(21/8))) = 110`.
@@ -2854,7 +2854,7 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     5. Lumped two-sink enthalpy & Clausius entropy arithmetic check: `264 + 15 - 460 = -181 < 0`
        with `0 < 460 / 3 + (624 - 460 + 15) / 303 - 360 / 303`.
     6. Boucherot gyrator finite-resistance power ratio: `sq (10 / (1 / 100)) = 1000000`. -/
-theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
+theorem rsw_cosmic_space_portal_environmental_cooling_master_synthesis
     {F : Type u} [OrderedField F] :
     (1 : F) / (((1 : F) / 5) / (1 + 8 * ((21 : F) / 8))) = 110 ∧
     (5 : F) / ((5 : F) - 4) = 5 ∧
@@ -2937,14 +2937,14 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
       | rw [p183e1_one_add_one]
   have h_2_5_pos : (0 : F) < (2 : F) * 5 := by rw [h_2_mul_5]; exact h10_pos
   have h_graetz : (4 : F) / ((2 : F) * 5) < (49 : F) / 51 :=
-    _root_.AxiomaticCircuits.m90_cross_mul_lt_div h_2_5_pos h51_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos hd286_pos h_204_286)
+    _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h_2_5_pos h51_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hd286_pos h_204_286)
   let d24 : F := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 ((1 : F)))))
   have hd24_pos : (0 : F) < d24 := p183e1_b0_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (h1_pos))))
   have h_1_24 : (1 : F) + d24 = 25 := by
     rw [p183e1_one_add_b0]
     rfl
   have h_lamina : (1 : F) / 25 < 1 :=
-    _root_.AxiomaticCircuits.shared_225_p10_div_lt_one h25_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos hd24_pos h_1_24)
+    _root_.AxiomaticCircuits.shared_225_p10_div_lt_one h25_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hd24_pos h_1_24)
   -- 4. 420 K window gain: 1 < 2401 / 625
   let d1776 : F := p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b1 ((1 : F)))))))))))
   have hd1776_pos : (0 : F) < d1776 := p183e1_b0_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b1_pos (p183e1_b1_pos (p183e1_b1_pos (p183e1_b0_pos (p183e1_b1_pos (h1_pos))))))))))
@@ -2955,7 +2955,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
       | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
       | rw [p183e1_one_add_one]
   have h_win_gain : (1 : F) < (2401 : F) / 625 :=
-    _root_.AxiomaticCircuits.m82_one_lt_div_of_pos_of_lt h625_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos hd1776_pos h_625_1776)
+    _root_.AxiomaticCircuits.stMeta_one_lt_div_of_pos_of_lt h625_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hd1776_pos h_625_1776)
   -- 5. High-noon net negative planetary enthalpy & strictly positive Clausius entropy
   have h_264_15_181 : ((264 : F) + 15) + 181 = 460 := by
     change (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b0 (p183e1_b0 ((1 : F))))))))) + p183e1_b1 (p183e1_b1 (p183e1_b1 ((1 : F))))) + p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 ((1 : F)))))))) = p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b1 ((1 : F)))))))))
@@ -2979,7 +2979,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
         | rw [p183e1_b0_add_b0] | rw [p183e1_b0_add_b1] | rw [p183e1_b1_add_b0] | rw [p183e1_b1_add_b1]
         | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
         | rw [p183e1_one_add_one]
-    exact _root_.AxiomaticCircuits.m80_lt_of_add_pos h300_pos h_3_300
+    exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h300_pos h_3_300
   have h_360_pos : (0 : F) < 360 := p183e1_b0_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b1_pos (p183e1_b0_pos (h1_pos))))))))
   have h_360_lt_460 : (360 : F) < 460 := by
     have h_360_100 : (360 : F) + 100 = 460 := by
@@ -2988,7 +2988,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
         | rw [p183e1_b0_add_b0] | rw [p183e1_b0_add_b1] | rw [p183e1_b1_add_b0] | rw [p183e1_b1_add_b1]
         | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
         | rw [p183e1_one_add_one]
-    exact _root_.AxiomaticCircuits.m80_lt_of_add_pos h100_pos h_360_100
+    exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h100_pos h_360_100
   have h_460_lt_624 : (460 : F) < 624 := by
     let d164 : F := p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 (p183e1_b0 (p183e1_b1 (p183e1_b0 ((1 : F))))))))
     have hd164_pos : (0 : F) < d164 := p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b0_pos (p183e1_b0_pos (p183e1_b1_pos (p183e1_b0_pos ((h1_pos))))))))
@@ -2998,7 +2998,7 @@ theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
         | rw [p183e1_b0_add_b0] | rw [p183e1_b0_add_b1] | rw [p183e1_b1_add_b0] | rw [p183e1_b1_add_b1]
         | rw [p183e1_b0_add_one] | rw [p183e1_one_add_b0] | rw [p183e1_b1_add_one] | rw [p183e1_one_add_b1]
         | rw [p183e1_one_add_one]
-    exact _root_.AxiomaticCircuits.m80_lt_of_add_pos hd164_pos h_460_164
+    exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hd164_pos h_460_164
   have h_cool_lt_space_ent : (360 : F) / 303 < (460 : F) / 3 := by
     rw [div_eq_mul_inv (360 : F) 303, div_eq_mul_inv (460 : F) 3]
     exact OrderedField.lt_trans
@@ -3047,28 +3047,28 @@ end M183PartE1
 -- BEGIN PART E2
 section M183PartE2BoucherotPinholeFirewall
 
-local instance m183_locInst_31 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance rsw_locInst_31 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance m183_locInst_32 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance rsw_locInst_32 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := ((5 : F) + 5) * ((5 : F) + 5)
 
-local instance m183_locInst_33 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000) where
+local instance rsw_locInst_33 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000) where
   ofNat := ((5 : F) + 5) * (((5 : F) + 5) * ((5 : F) + 5))
 
-local instance m183_locInst_34 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10000) where
+local instance rsw_locInst_34 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10000) where
   ofNat := (((5 : F) + 5) * ((5 : F) + 5)) * (((5 : F) + 5) * ((5 : F) + 5))
 
-local instance m183_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
+local instance rsw_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
   ofNat :=
     (((5 : F) + 5) * (((5 : F) + 5) * ((5 : F) + 5))) *
     (((5 : F) + 5) * (((5 : F) + 5) * ((5 : F) + 5)))
 
 
-/-- **Theorem 183.11 (`m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall`)**:
+/-- **Theorem 183.11 (`rsw_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall`)**:
     **Arbitrary-`N`-Port Boucherot Gyrator Short-Circuit Current & Power Isolation**:
     1. **Categorical `ComplexExt F` `N`-Port Short-Circuit Isolation** (invoking Theorem 177.13):
-       Driving an `N`-pixel metasheet via `m177_nPortGyratorBank N X_c` (`∀ p, X_c p ≠ 0`) into
+       Driving an `N`-pixel metasheet via `smc_nPortGyratorBank N X_c` (`∀ p, X_c p ≠ 0`) into
        complex pixel immittances `Z_pixel : Fin N → ComplexExt F` is strictly lossless, clamps
        every pixel current to `iMid p = vIn p / X_c p`, forces upstream bus current `iIn p = 0`
        and active hotspot Joule power `Re(Z_pixel p * |iMid p|²) = 0` on ANY subset of dead-shorted
@@ -3082,17 +3082,17 @@ local instance m183_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 
        current `V_bus / R_short` vs `(R_short * V_bus) / sq X`) obeys exact quadratic ratio
        `sq (X / R_short)`, exceeds `10,000` whenever `100 * R_short < X`, and equals
        `1,000,000` at `X = 10, R_short = 1/100`. -/
-theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
+theorem rsw_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
     {F : Type u} [OrderedField F] (N : Nat)
     (X_c Z_pixel : Fin N → ComplexExt F)
     (hXc : ∀ p : Fin N, X_c p ≠ ComplexExt.zero)
     (V_bus X R_short : F)
     (hV : V_bus ≠ 0) (hX : (0 : F) < X) (hR : (0 : F) < R_short) :
-    (m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) ∧
+    (smc_isLosslessOpenPort (smc_nPortGyratorBank N X_c) ∧
      ∀ (vIn iIn vTerm iTerm : Fin N → ComplexExt F),
-       ((m177_OpenPortECat (ComplexExt F)).comp
-         (m177_nPortGyratorBank N X_c)
-         (m177_nPortLoadTermination N Z_pixel)).rel vIn iIn vTerm iTerm →
+       ((smc_OpenPortECat (ComplexExt F)).comp
+         (smc_nPortGyratorBank N X_c)
+         (smc_nPortLoadTermination N Z_pixel)).rel vIn iIn vTerm iTerm →
        ∃ (vMid iMid : Fin N → ComplexExt F),
          (∀ p : Fin N, vMid p = Z_pixel p * iMid p) ∧
          (∀ p : Fin N, iMid p = vIn p / X_c p) ∧
@@ -3104,7 +3104,7 @@ theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
            vIn q = (NonOrderedField.sq (X_c q) / Z_pixel q) * iIn q ∧
            (Z_pixel q * ComplexExt.ofReal (ComplexExt.normSq (iMid q))).re =
              (Z_pixel q).re * ComplexExt.normSq (iMid q)) ∧
-         m175_nof_dot vIn iIn =
+         nofFld_nof_dot vIn iIn =
            finSum N (fun p => Z_pixel p * NonOrderedField.sq (iMid p))) ∧
     ((sq V_bus / R_short) / (R_short * sq (V_bus / X)) = sq (X / R_short)) ∧
     ((V_bus / R_short) / ((R_short * V_bus) / sq X) = sq (X / R_short)) ∧
@@ -3114,7 +3114,7 @@ theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
      (sq V_bus / ((1 : F) / (100 : F))) /
        (((1 : F) / (100 : F)) * sq (V_bus / (10 : F))) = (1000000 : F)) := by
   have h177 :=
-    m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
+    smc_arbitrary_n_port_boucherot_fault_firewall_synthesis
       (K := ComplexExt F) N X_c Z_pixel hXc
   have h_re_law : ∀ (Z iM : ComplexExt F),
       (Z * ComplexExt.ofReal (ComplexExt.normSq iM)).re = Z.re * ComplexExt.normSq iM := by
@@ -3122,11 +3122,11 @@ theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
     show Z.re * ComplexExt.normSq iM - Z.im * (0 : F) = Z.re * ComplexExt.normSq iM
     rw [mul_zero, sub_zero]
   have h_part1 :
-      m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) ∧
+      smc_isLosslessOpenPort (smc_nPortGyratorBank N X_c) ∧
       ∀ (vIn iIn vTerm iTerm : Fin N → ComplexExt F),
-        ((m177_OpenPortECat (ComplexExt F)).comp
-          (m177_nPortGyratorBank N X_c)
-          (m177_nPortLoadTermination N Z_pixel)).rel vIn iIn vTerm iTerm →
+        ((smc_OpenPortECat (ComplexExt F)).comp
+          (smc_nPortGyratorBank N X_c)
+          (smc_nPortLoadTermination N Z_pixel)).rel vIn iIn vTerm iTerm →
         ∃ (vMid iMid : Fin N → ComplexExt F),
           (∀ p : Fin N, vMid p = Z_pixel p * iMid p) ∧
           (∀ p : Fin N, iMid p = vIn p / X_c p) ∧
@@ -3138,7 +3138,7 @@ theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
             vIn q = (NonOrderedField.sq (X_c q) / Z_pixel q) * iIn q ∧
             (Z_pixel q * ComplexExt.ofReal (ComplexExt.normSq (iMid q))).re =
               (Z_pixel q).re * ComplexExt.normSq (iMid q)) ∧
-          m175_nof_dot vIn iIn =
+          nofFld_nof_dot vIn iIn =
             finSum N (fun p => Z_pixel p * NonOrderedField.sq (iMid p)) := by
     refine ⟨h177.1, ?_⟩
     intro vIn iIn vTerm iTerm hRel
@@ -3248,7 +3248,7 @@ end M183CosmicSpacePortalEnvironmentalCoolingModule
 section M183Wave1BottomUpRadiativeClausius
 
 /-- 2-band lumped gray-body radiative-convective-solar emitter parameters. -/
-structure m183_DaytimeSkyEmitter (F : Type u) [OrderedField F] where
+structure rsw_DaytimeSkyEmitter (F : Type u) [OrderedField F] where
   eps_win : F
   eps_out : F
   sigma_sb : F
@@ -3269,21 +3269,21 @@ structure m183_DaytimeSkyEmitter (F : Type u) [OrderedField F] where
 
 /-- 2-band lumped gray-body radiative-convective-solar net cooling flux balance
     from an emitter at temperature `T_e`. -/
-def m183_netCoolingFlux {F : Type u} [OrderedField F]
-    (P : m183_DaytimeSkyEmitter F) (T_e : F) : F :=
-  P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)
-    - P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+def rsw_netCoolingFlux {F : Type u} [OrderedField F]
+    (P : rsw_DaytimeSkyEmitter F) (T_e : F) : F :=
+  P.eps_win * P.sigma_sb * (rsw_pow4 T_e - rsw_pow4 P.T_sky)
+    - P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T_e)
     - P.h_conv * (P.T_amb - T_e)
     - P.alpha_sol * P.I_solar
 
 
 
 private theorem w1a4_pow4_strict_mono {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) < a) (hab : a < b) : m183_pow4 a < m183_pow4 b := by
+    {a b : F} (ha : (0 : F) < a) (hab : a < b) : rsw_pow4 a < rsw_pow4 b := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   apply _root_.AxiomaticCircuits.lt_of_sub_pos
   have hfact := p183a_quartic_diff_factorization b a 0
-  have h0 : m183_pow4 (0 : F) = 0 := by unfold m183_pow4 sq; rw [mul_zero, mul_zero]
+  have h0 : rsw_pow4 (0 : F) = 0 := by unfold rsw_pow4 sq; rw [mul_zero, mul_zero]
   rw [h0, sub_zero, sub_zero] at hfact
   rw [hfact]
   exact OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hab)
@@ -3291,7 +3291,7 @@ private theorem w1a4_pow4_strict_mono {F : Type u} [OrderedField F]
       (add_pos (sq_pos_of_ne_zero (ne_of_gt hb)) (sq_pos_of_ne_zero (ne_of_gt ha))))
 
 private theorem w1a4_pow4_mono {F : Type u} [OrderedField F]
-    {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) : m183_pow4 a ≤ m183_pow4 b := by
+    {a b : F} (ha : (0 : F) < a) (hab : a ≤ b) : rsw_pow4 a ≤ rsw_pow4 b := by
   cases (le_iff_lt_or_eq a b).mp hab with
   | inl hlt => exact le_of_lt (w1a4_pow4_strict_mono ha hlt)
   | inr heq => rw [heq]; exact le_refl _
@@ -3308,64 +3308,64 @@ private theorem w1a4_sub_lt_sub_of_lt_of_le {F : Type u} [OrderedField F]
         add_comm (-d) (-a),
         add_add_add_comm b (-a) c (-d)]
   rw [h_eq]
-  exact add_pos_of_pos_of_nonneg (_root_.AxiomaticCircuits.sub_pos_of_lt hab) (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le hcd)
+  exact add_pos_of_pos_of_nonneg (_root_.AxiomaticCircuits.sub_pos_of_lt hab) (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hcd)
 
 /-- **Bottom-Up Daytime Sub-Ambient Cooling Criterion & Parasitic Ceiling**:
-    From the microscopic radiative-convective-solar emitter `m183_DaytimeSkyEmitter`, proves:
+    From the microscopic radiative-convective-solar emitter `rsw_DaytimeSkyEmitter`, proves:
     1. At `T_e = P.T_amb`, net cooling is strictly positive **iff** solar absorption stays below
        the atmospheric-window radiative margin `eps_win * sigma_sb * (T_amb^4 - T_sky^4)`.
-    2. `m183_netCoolingFlux P` is strictly monotonically increasing on `T_e > 0` (so any
-       stagnation temperature `m183_netCoolingFlux P T_stag = 0` with `T_stag > 0` is unique).
+    2. `rsw_netCoolingFlux P` is strictly monotonically increasing on `T_e > 0` (so any
+       stagnation temperature `rsw_netCoolingFlux P T_stag = 0` with `T_stag > 0` is unique).
     3. For any sub-ambient emitter `0 < T_e ≤ P.T_amb`, parasitic out-of-band radiation,
        convection, and solar absorption bound cooling below the window flux (and strictly below
        whenever any parasitic term is positive), and below the ideal blackbody ceiling. -/
-theorem m183_subambient_daytime_cooling_iff_solar_below_window_margin
+theorem rsw_subambient_daytime_cooling_iff_solar_below_window_margin
     {F : Type u} [OrderedField F]
-    (P : m183_DaytimeSkyEmitter F) :
-    ((0 : F) < m183_netCoolingFlux P P.T_amb ↔
+    (P : rsw_DaytimeSkyEmitter F) :
+    ((0 : F) < rsw_netCoolingFlux P P.T_amb ↔
       P.alpha_sol * P.I_solar <
-        P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) ∧
+        P.eps_win * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky)) ∧
     (∀ T1 T2 : F, (0 : F) < T1 → T1 < T2 →
-      m183_netCoolingFlux P T1 < m183_netCoolingFlux P T2) ∧
+      rsw_netCoolingFlux P T1 < rsw_netCoolingFlux P T2) ∧
     (∀ T_e : F, (0 : F) < T_e → T_e ≤ P.T_amb →
-      m183_netCoolingFlux P T_e ≤
-        P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky) ∧
-      ((0 : F) < P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+      rsw_netCoolingFlux P T_e ≤
+        P.eps_win * P.sigma_sb * (rsw_pow4 T_e - rsw_pow4 P.T_sky) ∧
+      ((0 : F) < P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T_e)
                 + P.h_conv * (P.T_amb - T_e) + P.alpha_sol * P.I_solar →
-        m183_netCoolingFlux P T_e <
-          P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)) ∧
-      m183_netCoolingFlux P T_e ≤
-        P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) := by
+        rsw_netCoolingFlux P T_e <
+          P.eps_win * P.sigma_sb * (rsw_pow4 T_e - rsw_pow4 P.T_sky)) ∧
+      rsw_netCoolingFlux P T_e ≤
+        P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky)) := by
   have h_amb_flux :
-      m183_netCoolingFlux P P.T_amb =
-        P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) -
+      rsw_netCoolingFlux P P.T_amb =
+        P.eps_win * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky) -
           P.alpha_sol * P.I_solar := by
-    unfold m183_netCoolingFlux
+    unfold rsw_netCoolingFlux
     rw [sub_self, sub_self, mul_zero, mul_zero, sub_zero, sub_zero]
   have h_iff :
-      (0 : F) < m183_netCoolingFlux P P.T_amb ↔
+      (0 : F) < rsw_netCoolingFlux P P.T_amb ↔
         P.alpha_sol * P.I_solar <
-          P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) := by
+          P.eps_win * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky) := by
     rw [h_amb_flux]
     exact ⟨_root_.AxiomaticCircuits.lt_of_sub_pos, _root_.AxiomaticCircuits.sub_pos_of_lt⟩
   have h_mono :
       ∀ T1 T2 : F, (0 : F) < T1 → T1 < T2 →
-        m183_netCoolingFlux P T1 < m183_netCoolingFlux P T2 := by
+        rsw_netCoolingFlux P T1 < rsw_netCoolingFlux P T2 := by
     intro T1 T2 hT1 h12
-    unfold m183_netCoolingFlux
-    have h_p4 : m183_pow4 T1 < m183_pow4 T2 := w1a4_pow4_strict_mono hT1 h12
+    unfold rsw_netCoolingFlux
+    have h_p4 : rsw_pow4 T1 < rsw_pow4 T2 := w1a4_pow4_strict_mono hT1 h12
     have h_ew : (0 : F) < P.eps_win * P.sigma_sb :=
       OrderedField.mul_pos P.h_eps_win_pos P.h_sigma_pos
     have h_eo : (0 : F) ≤ P.eps_out * P.sigma_sb :=
       _root_.AxiomaticCircuits.mul_nonneg P.h_eps_out_nn (le_of_lt P.h_sigma_pos)
     have h_t1 :
-        P.eps_win * P.sigma_sb * (m183_pow4 T1 - m183_pow4 P.T_sky) <
-        P.eps_win * P.sigma_sb * (m183_pow4 T2 - m183_pow4 P.T_sky) :=
+        P.eps_win * P.sigma_sb * (rsw_pow4 T1 - rsw_pow4 P.T_sky) <
+        P.eps_win * P.sigma_sb * (rsw_pow4 T2 - rsw_pow4 P.T_sky) :=
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left
         (w1a4_sub_lt_sub_of_lt_of_le h_p4 (le_refl _)) h_ew
     have h_t2 :
-        P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T2) ≤
-        P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T1) :=
+        P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T2) ≤
+        P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T1) :=
       _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left
         (_root_.AxiomaticCircuits.shared_45_w1a4_sub_le_sub_of_le_of_le (le_refl _) (le_of_lt h_p4)) h_eo
     have h_t3 :
@@ -3377,23 +3377,23 @@ theorem m183_subambient_daytime_cooling_iff_solar_below_window_margin
     exact w1a4_sub_lt_sub_of_lt_of_le h_123 (le_refl _)
   have h_ceil :
       ∀ T_e : F, (0 : F) < T_e → T_e ≤ P.T_amb →
-        m183_netCoolingFlux P T_e ≤
-          P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky) ∧
-        ((0 : F) < P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+        rsw_netCoolingFlux P T_e ≤
+          P.eps_win * P.sigma_sb * (rsw_pow4 T_e - rsw_pow4 P.T_sky) ∧
+        ((0 : F) < P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T_e)
                   + P.h_conv * (P.T_amb - T_e) + P.alpha_sol * P.I_solar →
-          m183_netCoolingFlux P T_e <
-            P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)) ∧
-        m183_netCoolingFlux P T_e ≤
-          P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) := by
+          rsw_netCoolingFlux P T_e <
+            P.eps_win * P.sigma_sb * (rsw_pow4 T_e - rsw_pow4 P.T_sky)) ∧
+        rsw_netCoolingFlux P T_e ≤
+          P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky) := by
     intro T_e hTe_pos hTe_le
-    let W_e := P.eps_win * P.sigma_sb * (m183_pow4 T_e - m183_pow4 P.T_sky)
-    let para := P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+    let W_e := P.eps_win * P.sigma_sb * (rsw_pow4 T_e - rsw_pow4 P.T_sky)
+    let para := P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T_e)
                   + P.h_conv * (P.T_amb - T_e) + P.alpha_sol * P.I_solar
-    have h_eq : m183_netCoolingFlux P T_e = W_e - para := by
-      unfold m183_netCoolingFlux
-      show ((W_e - P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e))
+    have h_eq : rsw_netCoolingFlux P T_e = W_e - para := by
+      unfold rsw_netCoolingFlux
+      show ((W_e - P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T_e))
             - P.h_conv * (P.T_amb - T_e)) - P.alpha_sol * P.I_solar =
-           W_e - ((P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e)
+           W_e - ((P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T_e)
             + P.h_conv * (P.T_amb - T_e)) + P.alpha_sol * P.I_solar)
       rw [sub_eq_add_neg W_e para,
           neg_add, neg_add,
@@ -3401,25 +3401,25 @@ theorem m183_subambient_daytime_cooling_iff_solar_below_window_margin
           sub_eq_add_neg (W_e - _),
           sub_eq_add_neg W_e,
           add_assoc, add_assoc, add_assoc]
-    have h_p4_le : m183_pow4 T_e ≤ m183_pow4 P.T_amb := w1a4_pow4_mono hTe_pos hTe_le
-    have h_eo_nn : (0 : F) ≤ P.eps_out * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 T_e) :=
+    have h_p4_le : rsw_pow4 T_e ≤ rsw_pow4 P.T_amb := w1a4_pow4_mono hTe_pos hTe_le
+    have h_eo_nn : (0 : F) ≤ P.eps_out * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 T_e) :=
       _root_.AxiomaticCircuits.mul_nonneg
         (_root_.AxiomaticCircuits.mul_nonneg P.h_eps_out_nn (le_of_lt P.h_sigma_pos))
-        (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le h_p4_le)
+        (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le h_p4_le)
     have h_hc_nn : (0 : F) ≤ P.h_conv * (P.T_amb - T_e) :=
-      _root_.AxiomaticCircuits.mul_nonneg P.h_conv_nn (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le hTe_le)
+      _root_.AxiomaticCircuits.mul_nonneg P.h_conv_nn (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hTe_le)
     have h_sol_nn : (0 : F) ≤ P.alpha_sol * P.I_solar :=
       _root_.AxiomaticCircuits.mul_nonneg P.h_alpha_nn P.h_I_solar_nn
     have h_para_nn : (0 : F) ≤ para := add_nonneg (add_nonneg h_eo_nn h_hc_nn) h_sol_nn
-    have h_le_win : m183_netCoolingFlux P T_e ≤ W_e := by
+    have h_le_win : rsw_netCoolingFlux P T_e ≤ W_e := by
       rw [h_eq]
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       have hd : W_e - (W_e - para) = para := by
         rw [sub_eq_add_neg W_e (W_e - para), neg_sub W_e para,
             add_comm W_e (para - W_e), sub_add_cancel]
       rw [hd]
       exact h_para_nn
-    have h_lt_win : (0 : F) < para → m183_netCoolingFlux P T_e < W_e := by
+    have h_lt_win : (0 : F) < para → rsw_netCoolingFlux P T_e < W_e := by
       intro hpp
       rw [h_eq]
       apply _root_.AxiomaticCircuits.lt_of_sub_pos
@@ -3428,18 +3428,18 @@ theorem m183_subambient_daytime_cooling_iff_solar_below_window_margin
             add_comm W_e (para - W_e), sub_add_cancel]
       rw [hd]
       exact hpp
-    have h_bb_amb_nn : (0 : F) ≤ m183_pow4 P.T_amb - m183_pow4 P.T_sky :=
-      _root_.AxiomaticCircuits.m52_sub_nonneg_of_le (le_of_lt (w1a4_pow4_strict_mono P.h_T_sky_pos P.h_T_sky_lt_amb))
+    have h_bb_amb_nn : (0 : F) ≤ rsw_pow4 P.T_amb - rsw_pow4 P.T_sky :=
+      _root_.AxiomaticCircuits.efuse_sub_nonneg_of_le (le_of_lt (w1a4_pow4_strict_mono P.h_T_sky_pos P.h_T_sky_lt_amb))
     have h_win_le_bb :
-        W_e ≤ P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) := by
+        W_e ≤ P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky) := by
       have h1 :
-          W_e ≤ P.eps_win * P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky) :=
+          W_e ≤ P.eps_win * P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky) :=
         _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left
           (_root_.AxiomaticCircuits.shared_45_w1a4_sub_le_sub_of_le_of_le h_p4_le (le_refl _))
           (le_of_lt (OrderedField.mul_pos P.h_eps_win_pos P.h_sigma_pos))
       have h2 :
-          P.eps_win * (P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) ≤
-          1 * (P.sigma_sb * (m183_pow4 P.T_amb - m183_pow4 P.T_sky)) :=
+          P.eps_win * (P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky)) ≤
+          1 * (P.sigma_sb * (rsw_pow4 P.T_amb - rsw_pow4 P.T_sky)) :=
         _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right P.h_eps_win_le_one
           (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt P.h_sigma_pos) h_bb_amb_nn)
       rw [mul_assoc] at h1
@@ -3456,7 +3456,7 @@ theorem m183_subambient_daytime_cooling_iff_solar_below_window_margin
     3. Required emitter area `A_req = Q_rad / (eps_win * sigma_sb * (T_emit^4 - T_sky^4)) > 0`.
     4. Strict Carnot-work vs. emitter-area trade-off: for any `T_cold < T1 < T2`,
        Carnot work strictly increases while required area for a fixed `Q_r > 0` strictly decreases. -/
-theorem m183_second_law_active_radiative_heat_pump_minimum_work
+theorem rsw_second_law_active_radiative_heat_pump_minimum_work
     {F : Type u} [OrderedField F]
     (eps_win sigma_sb T_sky T_cold T_emit Q_cold W_elec S_gen : F)
     (h_eps : (0 : F) < eps_win)
@@ -3469,7 +3469,7 @@ theorem m183_second_law_active_radiative_heat_pump_minimum_work
     (h_ent_bal : (W_elec + Q_cold) / T_emit = Q_cold / T_cold + S_gen) :
     let Q_rad := W_elec + Q_cold
     let W_carnot := Q_cold * (T_emit - T_cold) / T_cold
-    let flux := fun T => eps_win * sigma_sb * (m183_pow4 T - m183_pow4 T_sky)
+    let flux := fun T => eps_win * sigma_sb * (rsw_pow4 T - rsw_pow4 T_sky)
     let A_req := fun Q_r T => Q_r / flux T
     W_carnot ≤ W_elec ∧
     (0 : F) < W_elec ∧
@@ -3514,7 +3514,7 @@ theorem m183_second_law_active_radiative_heat_pump_minimum_work
           _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel Q_cold h_Tcold_ne]
     exact h_lhs.trans h_rhs.symm
   have h_carnot_le : Q_cold * (T_emit - T_cold) / T_cold ≤ W_elec := by
-    apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+    apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
     rw [h_W_diff]
     exact _root_.AxiomaticCircuits.mul_nonneg (le_of_lt h_Temit_pos) h_ent_nn
   have h_carnot_pos : (0 : F) < Q_cold * (T_emit - T_cold) / T_cold :=
@@ -3540,21 +3540,21 @@ theorem m183_second_law_active_radiative_heat_pump_minimum_work
       exact h_mul
   have h_es_pos : (0 : F) < eps_win * sigma_sb := OrderedField.mul_pos h_eps h_sigma
   have h_flux_pos :
-      (0 : F) < eps_win * sigma_sb * (m183_pow4 T_emit - m183_pow4 T_sky) :=
+      (0 : F) < eps_win * sigma_sb * (rsw_pow4 T_emit - rsw_pow4 T_sky) :=
     OrderedField.mul_pos h_es_pos
       (_root_.AxiomaticCircuits.sub_pos_of_lt
         (w1a4_pow4_strict_mono h_Tsky_pos (OrderedField.lt_trans h_Tsky_lt_cold h_Tcold_lt_emit)))
   have h_area_pos :
-      (0 : F) < (W_elec + Q_cold) / (eps_win * sigma_sb * (m183_pow4 T_emit - m183_pow4 T_sky)) :=
+      (0 : F) < (W_elec + Q_cold) / (eps_win * sigma_sb * (rsw_pow4 T_emit - rsw_pow4 T_sky)) :=
     _root_.AxiomaticCircuits.div_pos (add_pos h_Welec_pos h_Qcold_pos) h_flux_pos
   have h_tradeoff :
       ∀ T1 T2 : F, T_cold < T1 → T1 < T2 →
         Q_cold * (T1 - T_cold) / T_cold < Q_cold * (T2 - T_cold) / T_cold ∧
-        eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky) <
-          eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky) ∧
+        eps_win * sigma_sb * (rsw_pow4 T1 - rsw_pow4 T_sky) <
+          eps_win * sigma_sb * (rsw_pow4 T2 - rsw_pow4 T_sky) ∧
         (∀ Q_r : F, (0 : F) < Q_r →
-          Q_r / (eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky)) <
-          Q_r / (eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky))) := by
+          Q_r / (eps_win * sigma_sb * (rsw_pow4 T2 - rsw_pow4 T_sky)) <
+          Q_r / (eps_win * sigma_sb * (rsw_pow4 T1 - rsw_pow4 T_sky))) := by
     intro T1 T2 hT1 h12
     have hT1_pos : (0 : F) < T1 := OrderedField.lt_trans h_Tcold_pos hT1
     have h_w_lt :
@@ -3565,26 +3565,26 @@ theorem m183_second_law_active_radiative_heat_pump_minimum_work
           (w1a4_sub_lt_sub_of_lt_of_le h12 (le_refl _)) h_Qcold_pos)
         (_root_.AxiomaticCircuits.inv_pos h_Tcold_pos)
     have h_f1_pos :
-        (0 : F) < eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky) :=
+        (0 : F) < eps_win * sigma_sb * (rsw_pow4 T1 - rsw_pow4 T_sky) :=
       OrderedField.mul_pos h_es_pos
         (_root_.AxiomaticCircuits.sub_pos_of_lt
           (w1a4_pow4_strict_mono h_Tsky_pos (OrderedField.lt_trans h_Tsky_lt_cold hT1)))
     have h_f_lt :
-        eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky) <
-        eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky) :=
+        eps_win * sigma_sb * (rsw_pow4 T1 - rsw_pow4 T_sky) <
+        eps_win * sigma_sb * (rsw_pow4 T2 - rsw_pow4 T_sky) :=
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left
         (w1a4_sub_lt_sub_of_lt_of_le (w1a4_pow4_strict_mono hT1_pos h12) (le_refl _))
         h_es_pos
     have h_f2_pos :
-        (0 : F) < eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky) :=
+        (0 : F) < eps_win * sigma_sb * (rsw_pow4 T2 - rsw_pow4 T_sky) :=
       OrderedField.lt_trans h_f1_pos h_f_lt
     have h_a_lt :
         ∀ Q_r : F, (0 : F) < Q_r →
-          Q_r / (eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky)) <
-          Q_r / (eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky)) := by
+          Q_r / (eps_win * sigma_sb * (rsw_pow4 T2 - rsw_pow4 T_sky)) <
+          Q_r / (eps_win * sigma_sb * (rsw_pow4 T1 - rsw_pow4 T_sky)) := by
       intro Q_r hQr
-      let f1 := eps_win * sigma_sb * (m183_pow4 T1 - m183_pow4 T_sky)
-      let f2 := eps_win * sigma_sb * (m183_pow4 T2 - m183_pow4 T_sky)
+      let f1 := eps_win * sigma_sb * (rsw_pow4 T1 - rsw_pow4 T_sky)
+      let f2 := eps_win * sigma_sb * (rsw_pow4 T2 - rsw_pow4 T_sky)
       apply _root_.AxiomaticCircuits.lt_of_sub_pos
       have hd : Q_r / f1 - Q_r / f2 = (Q_r * (f2 - f1)) / (f1 * f2) := by
         apply _root_.AxiomaticCircuits.shared_49_p177e_eq_of_mul_right_cancel (ne_of_gt (OrderedField.mul_pos h_f1_pos h_f2_pos))
@@ -3614,7 +3614,7 @@ balance `(W_elec + Q_cold) / T_emit = Q_cold / T_cold + S_gen`, derives:
 3. Reversible equality iff `S_gen = 0 ↔ W_elec = W_carnot`,
 4. Strictly positive required emitter area `0 < A_req Q_rad T_emit`,
 5. Strict Carnot-work vs. emitter-area trade-off for `T_cold < T1 < T2`. -/
-theorem m183_derived_fourier_entropy_production_and_active_carnot_work
+theorem rsw_derived_fourier_entropy_production_and_active_carnot_work
     {F : Type u} [OrderedField F]
     (eps_win sigma_sb T_sky T_cold T_emit T_amb Q_cold W_elec G_par sigma_internal : F)
     (h_eps : (0 : F) < eps_win)
@@ -3633,7 +3633,7 @@ theorem m183_derived_fourier_entropy_production_and_active_carnot_work
     let S_gen := G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal
     let Q_rad := W_elec + Q_cold
     let W_carnot := Q_cold * (T_emit - T_cold) / T_cold
-    let flux := fun T => eps_win * sigma_sb * (m183_pow4 T - m183_pow4 T_sky)
+    let flux := fun T => eps_win * sigma_sb * (rsw_pow4 T - rsw_pow4 T_sky)
     let A_req := fun Q_r T => Q_r / flux T
     (0 : F) ≤ S_gen ∧
     W_carnot ≤ W_elec ∧
@@ -3654,7 +3654,7 @@ theorem m183_derived_fourier_entropy_production_and_active_carnot_work
   have hS_gen_nn : (0 : F) ≤ G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal :=
     add_nonneg h_fourier_nn h_sigma_int_nn
   have hbase :=
-    m183_second_law_active_radiative_heat_pump_minimum_work
+    rsw_second_law_active_radiative_heat_pump_minimum_work
       eps_win sigma_sb T_sky T_cold T_emit Q_cold W_elec
       (G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal)
       h_eps h_sigma h_Tsky_pos h_Tsky_lt_cold h_Tcold_lt_emit h_Qcold_pos hS_gen_nn h_ent_bal

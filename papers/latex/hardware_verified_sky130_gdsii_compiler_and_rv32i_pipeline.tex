@@ -56,6 +56,7 @@
   columns=fullflexible,
   keepspaces=true,
   literate=
+    {_}{{\textunderscore\allowbreak}}1
     {→}{{$\to$}}1
     {∀}{{$\forall$}}1
     {∃}{{$\exists$}}1
@@ -104,9 +105,9 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-Formal hardware verification traditionally terminates at register-transfer-level (RTL) Verilog emission or abstract instruction-set refinement, leaving back-end physical routing, foundry Design-Rule Checking (DRC), Layout-Versus-Schematic (LVS) extraction, binary mask serialization (Calma GDSII v6.0), and binary-IMEM pipeline livelock freedom outside the trusted proof kernel. We close both gaps inside \textsc{FieldLean} (\texttt{v2.0.1}), presenting a zero-axiom, Mathlib-free silicon layout compiler and RISC-V processor verification stack built strictly in stock \texttt{Init}-only Lean 4.15.0 ($102{,}839$ lines across $8$ core hardware compiler modules and $18$ SoC specification modules; $717$ public and $1{,}181$ private deduplicated theorems, $2{,}667$ definitions/structures, $0$ axioms, $0$ \texttt{simp}, $0$ \texttt{funext}).
+Formal hardware verification traditionally terminates at register-transfer-level (RTL) Verilog emission or abstract instruction-set refinement, leaving back-end physical routing, foundry Design-Rule Checking (DRC), Layout-Versus-Schematic (LVS) extraction, binary mask serialization (Calma GDSII v6.0), and binary-IMEM pipeline livelock freedom outside the trusted proof kernel. We close both gaps inside \textsc{FieldLean} (\texttt{v2.0.1}), presenting a zero-axiom, Mathlib-free silicon layout compiler and RISC-V processor verification stack built strictly in stock \texttt{Init}-only Lean 4.15.0 ($102{,}839$ lines across $8$ core hardware compiler modules and $18$ SoC specification modules; $719$ public and $1{,}181$ private deduplicated theorems, $2{,}671$ definitions/structures, $0$ axioms, $0$ \texttt{simp}, $0$ \texttt{funext}), with the $4$-file SKY130+RV32I core cluster ($16{,}744$ lines, $161$ public and $313$ private theorems, $446$ definitions) independently re-typechecked via Pass-0 \texttt{Lean.Environment.replay} across $39{,}097$ raw transitive constants in $63.9\,\mathrm{s}$ ($0$ replay errors, $0$ axioms).
 
-First, we formalize an end-to-end physical back-end pipeline from net-tagged compositional hardware graphs (\lid{HwGraphIr}) through a Hashimoto--Stevens Left-Edge channel router proved clique-density optimal with exact multiset track conservation, lowering multi-pin nets onto a 2-layer back-end-of-line (BEOL) SkyWater SKY130 grid (\texttt{M1}/\texttt{M2} + centered $150\times 150\,\mathrm{nm}$ via-cut) certified for positive-spacing DRC ($\ge 140\,\mathrm{nm}$), 4-sided $55\,\mathrm{nm}$ via enclosure, tag-blind geometric LVS reachability equivalence (stripping all net-ID tags), and byte-exact \texttt{List UInt8} Calma GDSII v6.0 stream round-trips (\texttt{PROPATTR}/\texttt{PROPVALUE}, \texttt{SREF}, IBM excess-64 \texttt{REAL8}, and $D_4$ \texttt{STRANS}). Complementing layout synthesis, we verify Kahn/dogleg vertical constraint resolution, Euclidean single-SKU Cauer impedance synthesis, and an executable Bellman--Ford clock-retiming solver. Second, we verify a full 40-instruction unprivileged RV32I 5-stage forwarded pipeline (37 base control/memory/ALU opcodes plus \texttt{FENCE}, \texttt{ECALL}, and \texttt{EBREAK}) featuring true \texttt{EX/MEM}-stage data memory, \texttt{EX/MEM}-over-\texttt{MEM/WB} priority forwarding, byte-addressed binary-IMEM decoding, \texttt{IALIGN=32} and load/store alignment trap halting, Burch--Dill flushing commutation, and a sharp linear forward-progress bound ($n \le 3k$) ruling out pipeline livelock. We evaluate all proofs via \texttt{trustLevel := 0} kernel reflection, concrete kernel-checked witnesses, cross-checks against independent Python GDSII/Gerber codec oracles, and a candid analysis of physical and microarchitectural scope limits.
+First, we formalize an end-to-end physical back-end pipeline from net-tagged compositional hardware graphs (\lid{HwGraphIr}) through a Hashimoto--Stevens Left-Edge channel router proved clique-density optimal with exact multiset track conservation, lowering multi-pin nets onto a 2-layer back-end-of-line (BEOL) SkyWater SKY130 grid (\texttt{M1}/\texttt{M2} + centered $150\times 150\,\mathrm{nm}$ via-cut) certified for positive-spacing DRC ($\ge 140\,\mathrm{nm}$), 4-sided $55\,\mathrm{nm}$ via enclosure, tag-blind geometric LVS reachability equivalence (stripping all net-ID tags), and byte-exact \texttt{List UInt8} Calma GDSII v6.0 stream round-trips (\texttt{PROPATTR}/\texttt{PROPVALUE}, \texttt{SREF}, IBM excess-64 \texttt{REAL8}, and $D_4$ \texttt{STRANS}). Complementing layout synthesis, we verify Kahn/dogleg vertical constraint resolution, Euclidean single-SKU Cauer impedance synthesis, and an executable Bellman--Ford clock-retiming solver. Second, we verify a layered 40-instruction unprivileged RV32I processor verification stack (37 base control/memory/ALU opcodes plus \texttt{FENCE}, \texttt{ECALL}, and \texttt{EBREAK}) comprising a 5-stage forwarded pipeline with Burch--Dill flushing commutation, raw byte-addressed binary-IMEM decoding, and a sharp linear forward-progress bound ($n \le 3k$) ruling out livelock; a refined 5-stage \texttt{EX/MEM}-memory pipeline with \texttt{EX/MEM}-over-\texttt{MEM/WB} priority forwarding and full-state PC/register/memory drain equality; and a 2-stage trap-checked 40-instruction pipeline enforcing \texttt{IALIGN=32} and load/store alignment trap halting. We evaluate all proofs via Pass-0 independent kernel replay, \texttt{trustLevel := 0} reflection across $15$ hygiene gates, concrete kernel-checked witnesses, independent Python GDSII/Gerber codec oracles, and a candid analysis of physical and microarchitectural scope limits.
 \end{abstract}
 
 \vspace{4pt}\noindent\textbf{Keywords:} Formal Hardware Verification; Lean~4; Silicon Layout Compilation; SkyWater SKY130 DRC and Tag-Blind LVS; Calma GDSII v6.0; RISC-V RV32I Pipeline; Non-Livelock Progress.
@@ -127,13 +128,13 @@ Mechanized hardware verification frameworks such as Kami~\cite{Choi2017}, K\^oik
 \end{enumerate}
 
 \paragraph{Contributions.}
-Within \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, we close both verification gaps end-to-end inside stock \texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} (\texttt{-DwarningAsError=true}) audited at \texttt{trustLevel := 0} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, \texttt{0 simp}, \texttt{0 funext}). Table~\ref{tab:hw_modules} summarizes the 8 core hardware modules and 18 formal SoC specifications ($102{,}839$ lines, $717$ public and $1{,}181$ private deduplicated theorems). Our primary contributions are:
+Within \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, we close both verification gaps end-to-end inside stock \texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} (\texttt{-DwarningAsError=true}), independently re-typechecked via Pass-0 \texttt{Lean.Environment.replay} (\texttt{--replay-kernel}) and audited at \texttt{trustLevel := 0} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, \texttt{0 simp}, \texttt{0 funext}). Table~\ref{tab:hw_modules} summarizes the 8 core hardware modules and 18 formal SoC specifications ($102{,}839$ lines, $719$ public and $1{,}181$ private deduplicated theorems, $2{,}671$ definitions), led by our $4$-file SKY130+RV32I core cluster ($16{,}744$ lines, $161$ public and $313$ private theorems, $446$ definitions). Our primary contributions are:
 \begin{enumerate}
   \item \textbf{Optimal Multiset Left-Edge Routing, Single-SKU Synthesis, and Verified Retiming (\S\ref{sec:routing}):} Clique-density optimal Hashimoto--Stevens channel routing with multiset preservation, Kahn/dogleg VCG cycle resolution, Euclidean single-SKU Cauer impedance synthesis, and an executable Bellman--Ford clock-retiming checker.
   \item \textbf{SKY130 Positive-Spacing DRC, Via Enclosure, and Tag-Blind Geometric LVS (\S\ref{sec:drc_lvs}):} End-to-end geometric lowering onto a SkyWater SKY130 BEOL channel grid certified for $140\,\mathrm{nm}$ spacing clearance, $55\,\mathrm{nm}$ 4-sided via enclosure, pin coverage, and tag-blind geometric reachability LVS isomorphism.
   \item \textbf{Byte-Exact Calma GDSII v6.0 Binary Codec (\S\ref{sec:gdsii}):} Formalization of IBM excess-64 \texttt{REAL8}, $D_4$ \texttt{STRANS}, closed 5-point polygons, \texttt{SREF}, \texttt{PROPATTR}/\texttt{PROPVALUE}, and exact \texttt{List UInt8} parse-compile round-trip soundness.
-  \item \textbf{Non-Livelock 40-Instruction RV32I 5-Stage Forwarded Pipeline (\S\ref{sec:rv32i}):} Full-state Burch--Dill equivalence with true \texttt{EX/MEM} memory, exact stall/flush conservation, sharp $n \le 3k$ non-livelock progress, binary-IMEM decoding, and sticky alignment/system trap halting across all 40 RV32I instructions.
-  \item \textbf{Kernel-Evaluated Witnesses, Cross-Verification, and Honest Scope Analysis (\S\ref{sec:eval}--\S\ref{sec:limits}):} Non-vacuous kernel witnesses, zero-axiom audit metrics, cross-checks against independent Python GDSII/Gerber parsers, detailed comparison with 8 formal hardware systems, and explicit delineation of BEOL/microarchitectural boundaries.
+  \item \textbf{Layered Non-Livelock 40-Instruction RV32I Pipeline Stack (\S\ref{sec:rv32i}):} Sharp $n \le 3k$ non-livelock forward progress and raw byte-addressed binary-IMEM decoding on \lid{ForwardPipeState}, true \texttt{EX/MEM}-stage memory and full-state PC/register/memory Burch--Dill equality on \lid{MemStagePipeState}, and 40-instruction alignment/system trap halting on \lid{CheckedSysPipeState}.
+  \item \textbf{Pass-0 Kernel Replay, Concrete Witnesses, Cross-Verification, and Honest Scope Analysis (\S\ref{sec:eval}--\S\ref{sec:limits}):} Live \texttt{Lean.Environment.replay} benchmarks ($39{,}097$ raw cluster constants in $63.9\,\mathrm{s}$; $97{,}591$ repository constants in $148.5\,\mathrm{s}$), non-vacuous kernel witnesses, independent Python GDSII/Gerber oracles, comparison with 8 formal hardware systems, and explicit BEOL/microarchitectural boundaries.
 \end{enumerate}
 
 \begin{table*}[t]
@@ -145,16 +146,19 @@ Within \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, we close both 
 \textbf{Canonical Lean 4.15.0 Module (\lid{FieldLean/})} & \textbf{Verified EDA, Foundry Codec, Silicon Layout \& RISC-V Pipeline Scope (\texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
 \midrule
 \lid{Hardware/Sky130GdsiiCompiler.lean} & Net-tagged Left-Edge clique optimality, SKY130 $140\,\mathrm{nm}$ DRC, $55\,\mathrm{nm}$ via enclosure, tag-blind LVS, strict \texttt{List UInt8} GDSII v6.0 & 23 & 124 & 108 & 4{,}757 \\
-\lid{Hardware/Rv32iFiveStagePipeline.lean} & 40-inst RV32I 5-stage forwarded pipeline, \texttt{EX/MEM} memory, $n \le 3k$ non-livelock, binary IMEM, alignment traps & 22 & 42 & 43 & 3{,}716 \\
-\lid{Hardware/GdsiiGerberVerilogCodecs.lean} & GDSII v6.0 IBM excess-64 \texttt{REAL8}, $D_4$ \texttt{STRANS}, closed polygons, RS-274X Gerber, 40-inst RV32I codecs & 90 & 113 & 251 & 6{,}148 \\
-\lid{Hardware/UnifiedHardwareCompiler.lean} & Cross-module hardware compiler DAG, Bellman--Ford clock retiming solver, Euclidean single-SKU Cauer \& E12 $<10\%$ & 26 & 34 & 44 & 2{,}123 \\
-\lid{Hardware/CotsCatalogMonoidal.lean} & Monoidal COTS-stock compiler, Redheffer composition, Weil 2-jet $84\times$ tolerance shielding & 80 & 127 & 241 & 14{,}077 \\
-\lid{Hardware/PcbTileGuardBandDrc.lean} & Monoidal $d_{\min}/2$ zero-DRC PCB tiles, copper PEX pre-absorption, SMPS \& analog crossbar specs & 64 & 145 & 332 & 16{,}119 \\
-\lid{Hardware/TracedMonoidalRtlRouter.lean} & Traced SMC hardware IR, Kahn VCG + dogleg router, dual PCB Gerber + SKY130 CMOS GDSII lowering & 75 & 187 & 482 & 18{,}912 \\
-\lid{Hardware/SynchronousStreamCoalgebra.lean} & Mealy/Moore stream coalgebras, FIRRTL/Verilog bijection, Penfield--Rubinstein \lid{m189\ub{}GeneralRcTree} Elmore, DME CTS & 77 & 298 & 580 & 20{,}507 \\
-\lid{Hardware/Specs/*.lean} (\texttt{18} files) & 3 shared IR bases + 15 formal mixed-signal/3D-IC/RV32I SoC specifications ($18{,}134$ audited constants) & 260 & 111 & 586 & 16{,}480 \\
+\lid{Hardware/Rv32iFiveStagePipeline.lean} & Layered 40-inst RV32I pipelines: $n \le 3k$ non-livelock, binary IMEM, true \texttt{EX/MEM} memory, alignment/system trap halting & 22 & 42 & 43 & 3{,}716 \\
+\lid{Hardware/GdsiiGerberVerilogCodecs.lean} & GDSII v6.0 IBM excess-64 \texttt{REAL8}, closed 5-pt polygons, RS-274X Gerber, 40-inst RV32I binary/ISA codecs & 90 & 113 & 251 & 6{,}148 \\
+\lid{Hardware/UnifiedHardwareCompiler.lean} & Cross-module compiler DAG, $D_4$ \texttt{STRANS} group laws, Bellman--Ford clock retiming solver, single-SKU Cauer \& E12 $<10\%$ & 26 & 34 & 44 & 2{,}123 \\
 \midrule
-\textbf{Total Verified Hardware Stack} & \textbf{Audited via \lid{verify\ub{}zero\ub{}axioms.sh --unified --specs --strict-audit} (\texttt{0} axioms)} & \textbf{717} & \textbf{1{,}181} & \textbf{2{,}667} & \textbf{102{,}839} \\
+\textbf{Subtotal: SKY130 + RV32I Cluster (\texttt{4} files)} & \textbf{Pass-0 \texttt{Environment.replay}: $39{,}097$ raw consts ($63.9\,\mathrm{s}$), $11{,}575$ audited, $69{,}505$ edges} & \textbf{161} & \textbf{313} & \textbf{446} & \textbf{16{,}744} \\
+\midrule
+\lid{Hardware/CotsCatalogMonoidal.lean} & Monoidal COTS-stock compiler, Redheffer composition, Weil 2-jet $84\times$ tolerance shielding & 80 & 127 & 241 & 14{,}077 \\
+\lid{Hardware/PcbTileGuardBandDrc.lean} & Monoidal $d_{\min}/2$ zero-DRC PCB tiles, copper PEX pre-absorption, SMPS \& analog crossbar specs & 64 & 145 & 333 & 16{,}119 \\
+\lid{Hardware/TracedMonoidalRtlRouter.lean} & Traced SMC hardware IR, Kahn VCG + dogleg router, dual PCB Gerber + SKY130 CMOS GDSII lowering & 75 & 187 & 482 & 18{,}912 \\
+\lid{Hardware/SynchronousStreamCoalgebra.lean} & Mealy/Moore stream coalgebras, FIRRTL/Verilog bijection, Penfield--Rubinstein \lid{sync\ub{}GeneralRcTree} Elmore, DME CTS & 77 & 298 & 581 & 20{,}507 \\
+\lid{Hardware/Specs/*.lean} (\texttt{18} files) & 3 shared IR bases + 15 formal mixed-signal/3D-IC/RV32I SoC specs ($18{,}205$ audited constants, $115{,}107$ edges) & 262 & 111 & 588 & 16{,}480 \\
+\midrule
+\textbf{Total Verified Hardware Stack (\texttt{26} files)} & \textbf{Audited via \lid{DiscoveryCli.lean} (Pass-0 replay + 15 Pass-5 + 12 static gates; \texttt{0} axioms)} & \textbf{719} & \textbf{1{,}181} & \textbf{2{,}671} & \textbf{102{,}839} \\
 \bottomrule
 \end{tabularx}
 \caption{Exact module inventory and verified metrics of \textsc{FieldLean}'s hardware compiler and RV32I verification stack (\texttt{v2.0.1}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
@@ -170,7 +174,7 @@ Within \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, we close both 
   parr/.style={-{Stealth[length=2.1mm]},thick,subaccent!85}
 ]
   % Track A
-  \node[font=\scriptsize\bfseries,anchor=west,text=accent] at (-0.1,1.65) {Track A: End-to-End Zero-Axiom Silicon Compiler (\lid{HwGraphIr} $\to$ \lid{List UInt8} Calma GDSII v6.0)};
+  \node[font=\scriptsize\bfseries,anchor=west,text=accent] at (-0.1,1.65) {Track A: End-to-End Zero-Axiom Silicon Compiler (\lid{HwGraphIr} $\to$ \texttt{List UInt8} Calma GDSII v6.0)};
   \node[stage] (a1) at (1.35,0.95) {\textbf{Hardware Graph IR}\\Multi-Pin Boundary\\Nets (\lid{HwGraphIr})};
   \node[stage,right=0.45cm of a1] (a2) {\textbf{Left-Edge + VCG}\\Clique-Optimal Tracks\\Multiset Conservation};
   \node[stage,right=0.45cm of a2] (a3) {\textbf{SKY130 BEOL Grid}\\$140\,\mathrm{nm}$ Spacing DRC\\$55\,\mathrm{nm}$ Via Enclosure};
@@ -198,7 +202,7 @@ Within \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, we close both 
   \draw[-{Stealth[length=2mm]},thick,viacolor,dashed] (b5.south) -- ++(0,-0.68) -| ([xshift=-0.35cm]b3.south);
   \node[font=\tiny\bfseries,text=viacolor,fill=white,inner sep=1pt] at ($(b4.south)!0.5!(b5.south)+(0.0,-0.68)$) {{\fontseries{b}\ttfamily MEM/WB} $\to$ {\fontseries{b}\ttfamily EX} (Priority 2)};
 \end{tikzpicture}
-\caption{\textbf{Top (Track A):} Verified physical back-end lowering from compositional hardware graphs to byte-exact Calma GDSII v6.0 streams in \lid{Sky130GdsiiCompiler.lean}. \textbf{Bottom (Track B):} Verified 40-instruction RV32I 5-stage forwarded pipeline with true \texttt{EX/MEM} data memory, priority forwarding, binary IMEM decoding, alignment traps, and sharp $n \le 3k$ non-livelock progress in \lid{Rv32iFiveStagePipeline.lean}.}
+\caption{\textbf{Top (Track A):} Verified physical back-end lowering from compositional hardware graphs to byte-exact Calma GDSII v6.0 streams in \lid{Sky130GdsiiCompiler.lean}. \textbf{Bottom (Track B):} Verified layered 40-instruction RV32I pipeline stack (\lid{ForwardPipeState}, \lid{MemStagePipeState}, and \lid{CheckedSysPipeState}) with true \texttt{EX/MEM} data memory, priority forwarding, binary IMEM decoding, alignment/system traps, and sharp $n \le 3k$ non-livelock progress in \lid{Rv32iFiveStagePipeline.lean}.}
 \label{fig:arch}
 \end{figure*}
 
@@ -210,8 +214,8 @@ Figure~\ref{fig:arch} illustrates the two verified tracks in \textsc{FieldLean}'
 
 \subsection{Multiset-Preserving Hashimoto--Stevens Left-Edge Routing}
 
-Given horizontal net intervals $\mathcal{I} = [iv_1, \dots, iv_m]$ with clearance margin $d_{\min} > 0$ and well-formed endpoints $x_{\mathrm{lo}} \le x_{\mathrm{hi}}$, \lid{Sky130GdsiiCompiler.lean} sorts intervals by left endpoint and greedily packs non-overlapping intervals into horizontal tracks~\cite{HashimotoStevens1971}:
-\begin{lstlisting}[caption={Net-tagged Left-Edge channel router (\lid{Sky130GdsiiCompiler.lean:162}).},label={lst:le}]
+Given horizontal net intervals $\mathcal{I} = [iv_1, \dots, iv_m]$ with clearance margin $d_{\min} > 0$ and well-formed endpoints $x_{\mathrm{lo}} \le x_{\mathrm{hi}}$, \lid{Sky130GdsiiCompiler.lean} sorts intervals by left endpoint and greedily packs non-overlapping intervals into horizontal tracks~\cite{HashimotoStevens1971} (Listing~\ref{lst:le}).
+\begin{lstlisting}[float=t,caption={Net-tagged Left-Edge channel router (\lid{Sky130GdsiiCompiler.lean:162}).},label={lst:le}]
 def assignTaggedLeftEdgeTracks (dMin : Nat)
     (ivs : List TaggedInterval) :
     List (List TaggedInterval) :=
@@ -233,12 +237,12 @@ For any $d_{\min} > 0$ and well-formed interval list $\mathcal{I}$ (\lid{assignT
 Stripping net tags commutes with left-endpoint sorting and greedy track insertion (\lid{assignTaggedLeftEdgeTracks\ub{}map\ub{}toPair}), preserving exact element multiplicities across all emitted tracks. Because greedy placement appends an interval to a track only when $x_{\mathrm{hi},\mathrm{prev}} + d_{\min} \le x_{\mathrm{lo}}$, every emitted track is pairwise $d_{\min}$-disjoint and contributes at most $1$ to $\mathrm{density}_{d_{\min}}(x, \mathcal{I})$, proving $\mathrm{density}_{d_{\min}}(x, \mathcal{I}) \le |\mathcal{T}|$ for all $x$. Conversely, whenever a sorted interval $iv$ opens a new track at $x_\star = iv.x_{\mathrm{lo}}$, every previously opened track already holds an earlier interval whose half-open span $[x_{\mathrm{lo}}', x_{\mathrm{hi}}' + d_{\min})$ covers $x_\star$; induction over the sorted input yields a witness column $x_\star$ covered by all $|\mathcal{T}|$ tracks, giving $|\mathcal{T}| \le \mathrm{density}_{d_{\min}}(x_\star, \mathcal{I})$ and exact equality by antisymmetry.
 \end{proof}
 
-When vertical pin columns introduce cyclic top-to-bottom ordering constraints in the Vertical Constraint Graph (VCG), \lid{TracedMonoidalRtlRouter.lean} certifies Kahn's topological VCG solver (\lid{m188\ub{}solveVcgTopoOrder\ub{}sound}) and proves that 1-track dogleg splitting~\cite{Deutsch1976} breaks 2-net VCG cycles without vertical metal overlap (\lid{m188\ub{}dogleg\ub{}breaks\ub{}2net\ub{}vcg\ub{}cycle}).
+When vertical pin columns introduce cyclic top-to-bottom ordering constraints in the Vertical Constraint Graph (VCG), \lid{TracedMonoidalRtlRouter.lean} certifies Kahn's topological VCG solver (\lid{rtl\ub{}solveVcgTopoOrder\ub{}sound}) and proves that 1-track dogleg splitting~\cite{Deutsch1976} breaks 2-net VCG cycles without vertical metal overlap (\lid{rtl\ub{}dogleg\ub{}breaks\ub{}2net\ub{}vcg\ub{}cycle}).
 
 \subsection{Euclidean Single-SKU Cauer Synthesis and Bellman--Ford Retiming}
 
-In \lid{FieldLean/Hardware/UnifiedHardwareCompiler.lean}, two additional synthesis passes provide verified discrete-component and synchronous-timing compilation:
-\begin{lstlisting}[caption={Single-SKU Euclidean Cauer synthesis and executable Bellman--Ford retiming soundness (\lid{UnifiedHardwareCompiler.lean:475,1338}).},label={lst:uhc}]
+In \lid{FieldLean/Hardware/UnifiedHardwareCompiler.lean}, two additional synthesis passes provide verified discrete-component and synchronous-timing compilation (Listing~\ref{lst:uhc}).
+\begin{lstlisting}[float=t,caption={Single-SKU Euclidean Cauer synthesis and executable Bellman--Ford retiming soundness (\lid{UnifiedHardwareCompiler.lean:475,1338}).},label={lst:uhc}]
 theorem compileRationalToSingleSku_sound_and_complete
     {F : Type u} [OrderedField F] {R_stock : F}
     (hR : (0 : F) < R_stock) :
@@ -254,7 +258,7 @@ theorem solveBellmanFordClockFeasible_sound
     (arr : Nat → Int)
     (h : solveBellmanFordClockFeasible numV edges tClk =
          some arr) :
-    (∀ v, v < numV → (0 : Int) ≤ arr v ∧ arr v ≤ tClk) ∧
+    (∀ v : Nat, v < numV → (0 : Int) ≤ arr v ∧ arr v ≤ tClk) ∧
     (∀ e ∈ edges, arr e.src + e.weight ≤ arr e.dst)
 \end{lstlisting}
 The Euclidean continued-fraction compiler synthesizes any positive rational impedance $\frac{p+1}{q+1}R_{\mathrm{stock}}$ from a single COTS stock component in at most $p+q$ series/parallel steps, complemented by IEC~60063 E12 decade coverage within $10\%$ (\lid{e12\ub{}decade\ub{}coverage\ub{}within\ub{}10pct}). For synchronous sequential graphs, we formalize Leiserson--Saxe retiming~\cite{LeisersonSaxe1991} path and cycle register-weight invariance (\lid{retiming\ub{}arbitrary\ub{}path\ub{}and\ub{}cycle\ub{}weight\ub{}invariance}) paired with the executable Bellman--Ford arrival-time feasibility solver above. Downstream in \lid{SynchronousStreamCoalgebra.lean}, Penfield--Rubinstein--Elmore RC-tree delay bounds~\cite{Elmore1948,RubinsteinPenfieldHorowitz1983} and zero-skew Deferred-Merge Embedding (DME) clock routing~\cite{Chao1992} are formalized in the same zero-axiom framework.
@@ -267,8 +271,8 @@ Physical silicon verification requires bridging abstract track assignments to co
 
 \subsection{Parameterized Foundry DRC Grid and SKY130 Witness}
 
-In \lid{Sky130GdsiiCompiler.lean}, foundry BEOL geometry rules are encapsulated in \lid{DrcChannelGridSpec} and certified via \lid{ValidDrcChannelGrid}:
-\begin{lstlisting}[caption={Foundry BEOL channel grid parameters (\lid{Sky130GdsiiCompiler.lean:1994}).},label={lst:grid}]
+In \lid{Sky130GdsiiCompiler.lean}, foundry BEOL geometry rules are encapsulated in \lid{DrcChannelGridSpec} (Listing~\ref{lst:grid}) and certified via \lid{ValidDrcChannelGrid}.
+\begin{lstlisting}[float=t,caption={Foundry BEOL channel grid parameters (\lid{Sky130GdsiiCompiler.lean:1994}).},label={lst:grid}]
 structure DrcChannelGridSpec where
   layerM1     : Nat
   layerM2     : Nat
@@ -328,8 +332,8 @@ The concrete SkyWater SKY130 witness \lid{sky130FullDrcChannelGrid} instantiates
 
 A recurring flaw in toy layout proofs is certifying LVS by comparing \texttt{netId} metadata carried on rectangle records. Such tag-aware LVS is physically meaningless: two distinct-net polygons that overlap and create a fatal silicon short still carry distinct \texttt{netId}s, and two same-net segments missing a connecting via still share a \texttt{netId}.
 
-In \lid{Sky130GdsiiCompiler.lean}, we completely strip \texttt{netId} annotations during connectivity extraction. Two rectangles touch geometrically iff they occupy the same metal layer and intersect, or one is a via cut contained in a metal rectangle (\lid{rectsAdjViaCutBlind}). Transitive reachability executes bounded frontier flood-fill strictly over coordinates and layers:
-\begin{lstlisting}[caption={Tag-blind geometric flood-fill LVS and end-to-end SKY130 DRC/enclosure/LVS theorem (\lid{Sky130GdsiiCompiler.lean:2922,3282}).},label={lst:drc_lvs}]
+In \lid{Sky130GdsiiCompiler.lean}, we completely strip \texttt{netId} annotations during connectivity extraction. Two rectangles touch geometrically iff they occupy the same metal layer and intersect, or one is a via cut contained in a metal rectangle (\lid{rectsAdjViaCutBlind}). Transitive reachability executes bounded frontier flood-fill strictly over coordinates and layers (Listing~\ref{lst:drc_lvs}).
+\begin{lstlisting}[float=t,caption={Tag-blind geometric flood-fill LVS and end-to-end SKY130 DRC/enclosure/LVS theorem (\lid{Sky130GdsiiCompiler.lean:2922,3282}).},label={lst:drc_lvs}]
 def geomViaCutReachableBlind (layerViaCut : Nat)
     (rects : List PlacedRect) (a b : PlacedRect) : Bool :=
   (expandBlindFrontier layerViaCut rects rects.length [a]).any
@@ -357,7 +361,7 @@ theorem boundary_channel_drc_enclosure_and_blind_lvs
         pointInRect r (p.xCol * grid.colPitchX)
           (boundaryY grid numTracks p.side) = true) ∧
     (∀ r ∈ rects, ∃ e ∈ assigned, r.netId = e.1.netId) ∧
-    (∀ a b, a ∈ rects → b ∈ rects →
+    (∀ a b : PlacedRect, a ∈ rects → b ∈ rects →
       (geomViaCutReachableBlind grid.layerViaCut rects a b
         = true ↔ a.netId = b.netId))
 \end{lstlisting}
@@ -381,24 +385,22 @@ Positive-spacing DRC follows from \lid{ValidDrcChannelGrid} pitch inequalities s
 \section{Byte-Exact Calma GDSII v6.0 and RS-274X Binary Codecs}
 \label{sec:gdsii}
 
-Closing the gap to physical mask files requires certifying exact binary serialization~\cite{Calma1987}. Across \lid{GdsiiGerberVerilogCodecs.lean} and \lid{Sky130GdsiiCompiler.lean}, we formalize every record type of the Calma GDSII v6.0 binary stream format down to raw \texttt{List UInt8} bytes:
+Closing the gap to physical mask files requires certifying exact binary serialization~\cite{Calma1987}. Across \lid{GdsiiGerberVerilogCodecs.lean}, \lid{UnifiedHardwareCompiler.lean}, and \lid{Sky130GdsiiCompiler.lean}, we formalize every record type of the Calma GDSII v6.0 binary stream format down to raw \texttt{List UInt8} bytes (Listings~\ref{lst:real8}--\ref{lst:gdsrt}):
 \begin{itemize}
-  \item \textbf{IBM Excess-64 \texttt{REAL8} Units:} 8-byte hexadecimal floating-point records used for GDSII database/user units, proving normalized zero uniqueness (\lid{gdsReal8\ub{}normalized\ub{}zero\ub{}unique}):
-  \begin{lstlisting}[caption={Normalized IBM excess-64 \texttt{REAL8} zero uniqueness (\lid{GdsiiGerberVerilogCodecs.lean:767}).},label={lst:real8}]
-theorem gdsReal8_normalized_zero_unique (r : GdsReal8)
-    (hnorm : GdsReal8.isNormalized r)
-    (hm : gdsReal8Mantissa r = 0) :
-    r = GdsReal8.zero
-  \end{lstlisting}
-  \item \textbf{Dihedral $D_4$ \texttt{STRANS} Placement Group:} Reflection and $90^\circ$-increment rotation bitmasks satisfy full group axioms (\lid{gdsStrans\ub{}group\ub{}laws}) and preserve squared Euclidean distance and bounding-box area (\lid{gdsStrans\ub{}preserves\ub{}distSq\ub{}and\ub{}bboxArea}).
+  \item \textbf{IBM Excess-64 \texttt{REAL8} Units:} 8-byte hexadecimal floating-point records used for GDSII database/user units, proving normalized zero uniqueness (\lid{gdsReal8\ub{}normalized\ub{}zero\ub{}unique}, Listing~\ref{lst:real8}).
+  \item \textbf{Dihedral $D_4$ \texttt{STRANS} Placement Group:} In \lid{UnifiedHardwareCompiler.lean}, reflection and $90^\circ$-increment rotation bitmasks satisfy full group axioms (\lid{gdsStrans\ub{}group\ub{}laws}, line~1076) and preserve squared Euclidean distance and bounding-box area (\lid{gdsStrans\ub{}preserves\ub{}distSq\ub{}and\ub{}bboxArea}, line~990).
   \item \textbf{Closed 5-Point \texttt{XY} Polygons \& Hierarchical Records:} \lid{decodeGdsRect\ub{}rejects\ub{}unclosed\ub{}xy} rejects malformed polygons whose 5th vertex does not equal the 1st; even-padded ASCII \texttt{LIBNAME}/\texttt{STRNAME}/\texttt{SNAME} strings, \texttt{SREF} hierarchical cell references, and \texttt{PROPATTR} (\texttt{0x2B02}) / \texttt{PROPVALUE} (\texttt{0x2C06}) attributes are encoded in big-endian byte streams.
   \item \textbf{RS-274X PCB Gerber Codec:} Parallel integer-grid RS-274X coordinate formatting and round-trip parsing for PCB foundry targets.
 \end{itemize}
 
-\begin{theorem}[Byte-Exact Calma GDSII v6.0 Stream Round-Trip]
-\label{thm:gdsii}
-For any valid hierarchical GDSII library specification \texttt{lib} satisfying \lid{ValidStrictGdsLibrary} (with erased \texttt{netId = 0} metadata, \lid{strict\ub{}gdsii\ub{}uint8\ub{}stream\ub{}roundtrip}):
-\begin{lstlisting}[caption={Unconditional \texttt{List UInt8} GDSII v6.0 round-trip (\lid{Sky130GdsiiCompiler.lean:4667}).},label={lst:gdsrt}]
+\begin{lstlisting}[float=t,caption={Normalized IBM excess-64 \texttt{REAL8} zero uniqueness (\lid{GdsiiGerberVerilogCodecs.lean:767}).},label={lst:real8}]
+theorem gdsReal8_normalized_zero_unique (r : GdsReal8)
+    (hnorm : GdsReal8.isNormalized r)
+    (hm : gdsReal8Mantissa r = 0) :
+    r = GdsReal8.zero
+\end{lstlisting}
+
+\begin{lstlisting}[float=t,caption={Unconditional \texttt{List UInt8} GDSII v6.0 round-trip (\lid{Sky130GdsiiCompiler.lean:4667}).},label={lst:gdsrt}]
 theorem strict_gdsii_uint8_stream_roundtrip
     (lib : StrictGdsLibrarySpec)
     (hlib : ValidStrictGdsLibrary lib)
@@ -407,8 +409,19 @@ theorem strict_gdsii_uint8_stream_roundtrip
     parseStrictGdsiiUInt8Stream
       (compileStrictGdsiiUInt8Stream lib) = some lib
 \end{lstlisting}
+
+\begin{theorem}[Byte-Exact Calma GDSII v6.0 Stream Round-Trip]
+\label{thm:gdsii}
+For any valid hierarchical GDSII library specification \texttt{lib} satisfying \lid{ValidStrictGdsLibrary} with erased logical-net metadata ($\forall s \in \mathrm{lib}.\mathrm{structures},\; \forall r \in s.\mathrm{rects},\; r.\mathrm{rect}.\mathrm{netId} = 0$), \lid{strict\ub{}gdsii\ub{}uint8\ub{}stream\ub{}roundtrip} (Listing~\ref{lst:gdsrt}) proves unconditionally:
+\begin{multline}
+  \mathrm{parseStrictGdsiiUInt8Stream}\big(\\
+    \mathrm{compileStrictGdsiiUInt8Stream}(\mathrm{lib})\big) = \mathrm{some}\;\mathrm{lib}.
+\end{multline}
 \end{theorem}
-The proof establishes a strict byte-range invariant ($\forall b \in \text{bytes},\; b < 256$) guaranteeing lossless \texttt{Nat} $\leftrightarrow$ \texttt{UInt8} conversion, then composes prefix-parsing lemmas across \texttt{HEADER}, \texttt{BGNLIB}, \texttt{LIBNAME}, \texttt{UNITS}, \texttt{BGNSTR}, \texttt{BOUNDARY}/\texttt{SREF} lists, \texttt{ENDSTR}, and \texttt{ENDLIB}.
+
+\begin{proof}[Proof sketch]
+First, structural induction over header, structure, boundary, and \texttt{SREF} encoders proves that every emitted byte lies strictly below $256$ (\lid{compileStrictGdsiiBytes\ub{}all\ub{}lt\ub{}256}), ensuring lossless conversion between \texttt{List Nat} and \texttt{List UInt8} via \lid{vfg\ub{}bytesToNats\ub{}map\ub{}byteToUInt8}. Next, prefix-matching inversion lemmas (\lid{vfgExpectBytes\ub{}append} and \lid{decodeEvenGdsStringRec\ub{}encode}) peel off big-endian \texttt{HEADER}, \texttt{BGNLIB}, NUL-padded even-length \texttt{LIBNAME}, and \texttt{UNITS} records in sequence. Finally, bounded-fuel structural induction over \texttt{lib.structures}---using fuel strictly exceeding the encoded byte length---inverts each \texttt{BGNSTR}, \texttt{STRNAME}, 5-point closed \texttt{BOUNDARY} with \texttt{PROPATTR}/\texttt{PROPVALUE} and signed 32-bit coordinates ($< 2^{31}$), \texttt{SREF} cell reference, and \texttt{ENDSTR}, terminating on \texttt{ENDLIB} with empty trailing input to recover \texttt{some lib}.
+\end{proof}
 
 % =============================================================================
 \section{Non-Livelock 40-Instruction RV32I 5-Stage Pipeline}
@@ -416,10 +429,16 @@ The proof establishes a strict byte-range invariant ($\forall b \in \text{bytes}
 
 In \lid{FieldLean/Hardware/Rv32iFiveStagePipeline.lean} and \lid{FieldLean/Hardware/GdsiiGerberVerilogCodecs.lean}, we model the 32-bit architectural state \lid{Rv32iState} (PC, 32-entry register file with hardwired $x_0 \equiv 0$, byte-addressed data memory, and 32-bit wraparound arithmetic \lid{wrap32}) covering all 40 unprivileged RV32I opcodes~\cite{Waterman2019}: \texttt{LUI}, \texttt{AUIPC}, \texttt{JAL}, \texttt{JALR}, \texttt{BEQ}--\texttt{BGEU}, \texttt{LB}--\texttt{LHU}, \texttt{SB}--\texttt{SW}, \texttt{ADDI}--\texttt{SRAI}, \texttt{ADD}--\texttt{AND}, plus \texttt{FENCE}, \texttt{ECALL}, and \texttt{EBREAK}.
 
-\subsection{True \texorpdfstring{\normalfont\fontseries{b}\ttfamily EX/MEM}{EX/MEM}-Stage Memory and Forwarding Architecture}
+\subsection{Layered Forwarded, \texorpdfstring{\normalfont\fontseries{b}\ttfamily EX/MEM}{EX/MEM}-Memory, and Trap-Checked Pipelines}
 
-Unlike simplified verification models that execute loads and stores in \texttt{WB} or omit control-flow flushing, \lid{MemStagePipeState} models a classic 5-stage pipeline with explicit inter-stage pipeline latches, forwarding latches, and stall/flush counters:
-\begin{lstlisting}[caption={True \texttt{EX/MEM}-stage forwarded pipeline state (\lid{Rv32iFiveStagePipeline.lean:1894}).},label={lst:rv32state}]
+To keep zero-axiom proofs modular without tactic automation, \lid{Rv32iFiveStagePipeline.lean} structures microarchitectural verification across three explicit layered models sharing the same \lid{Rv32iState} architectural semantics:
+\begin{enumerate}
+  \item \textbf{5-Stage Forwarded Pipeline (\lid{ForwardPipeState}):} Models \texttt{IF/ID/EX/MEM/WB} latches, forwarding paths, load-use stalls, and 2-stage control-flow flushes; establishes Burch--Dill flushing commutation (\lid{stepForwardPipe\ub{}burch\ub{}dill\ub{}commutes}, line~735), sharp $n \le 3k$ non-livelock forward progress, and raw byte-addressed binary-IMEM fetch/decode equivalence.
+  \item \textbf{True \textup{\fontseries{b}\ttfamily EX/MEM}-Stage Memory Pipeline (\lid{MemStagePipeState}, Listing~\ref{lst:rv32state}):} Refines memory timing by executing loads and stores strictly in the \texttt{EX/MEM} stage via \lid{stepMemStagePipe} (line~1959) with \texttt{EX/MEM}-over-\texttt{MEM/WB} forwarding priority, proving full-state (\texttt{pc}, \texttt{regs}, and \texttt{mem}) drain equality.
+  \item \textbf{40-Instruction Trap-Checked Wrapper (\lid{CheckedSysPipeState}, line~3295):} A 2-stage (\texttt{ifId}, \texttt{idEx}) checked pipeline extending the 37 base opcodes with \texttt{FENCE}, \texttt{ECALL}, and \texttt{EBREAK} plus \texttt{IALIGN=32} and load/store alignment checks behind a sticky \texttt{trapLatch}.
+\end{enumerate}
+
+\begin{lstlisting}[float=t,caption={True \texttt{EX/MEM}-stage forwarded pipeline state (\lid{Rv32iFiveStagePipeline.lean:1894}).},label={lst:rv32state}]
 structure MemStagePipeState where
   arch     : Rv32iState
   ifId     : Option (Nat × Rv32iFullInst)
@@ -433,12 +452,11 @@ structure MemStagePipeState where
   flushes  : Nat
   stalls   : Nat
 \end{lstlisting}
-The step function \lid{stepMemStagePipe} executes memory loads and stores strictly in the \texttt{EX/MEM} stage, inserts a 1-cycle bubble in \texttt{ID} on load-use hazards, flushes 2 wrong-path stages (\texttt{IF/ID} and \texttt{ID/EX}) upon taken branches or jumps in \texttt{EX}, and prioritizes \texttt{EX/MEM} forwarding over \texttt{MEM/WB} forwarding for back-to-back ALU/load consumers.
 
 \subsection{Exact Cycle Accounting and Sharp \texorpdfstring{$n \le 3k$}{n <= 3k} Non-Livelock}
 
-To close the Burch--Dill liveness loophole, we prove exact cycle-conservation and retirement-budget invariants alongside full-state drain commutation:
-\begin{lstlisting}[caption={Sharp linear forward progress ($n \le 3k$) and \texttt{EX/MEM} full-state equivalence (\lid{Rv32iFiveStagePipeline.lean:\allowbreak{}1584,\allowbreak{}3142}).},label={lst:rv32thms}]
+To close the Burch--Dill liveness loophole, we prove exact cycle-conservation and retirement-budget invariants on \lid{ForwardPipeState} alongside full-state \texttt{EX/MEM} drain commutation on \lid{MemStagePipeState} (Listing~\ref{lst:rv32thms}).
+\begin{lstlisting}[float=t,caption={Sharp linear forward progress ($n \le 3k$) and \texttt{EX/MEM} full-state equivalence (\lid{Rv32iFiveStagePipeline.lean:\allowbreak{}1584,\allowbreak{}3142}).},label={lst:rv32thms}]
 theorem rv32i_pipeline_linear_forward_progress_no_livelock
     (prog : Nat → Rv32iFullInst) (s0 : Rv32iState)
     (n : Nat) :
@@ -454,7 +472,11 @@ theorem rv32i_pipeline_linear_forward_progress_no_livelock
       pn.stalls ≤ k ∧ pn.flushes ≤ k ∧
       n ≤ 3 * k ∧ (0 < n → 0 < k) ∧
       pipeDrainState (eraseForwardLatches pn) =
-        stepArchRomIter prog k s0 ∧ ...
+        stepArchRomIter prog k s0 ∧
+      (pDrained.ifId = none ∧ pDrained.idEx = none ∧
+        pDrained.exMem = none ∧ pDrained.memWb = none) ∧
+      pDrained.arch.regs = (stepArchRomIter prog k s0).regs ∧
+      pDrained.arch.mem = (stepArchRomIter prog k s0).mem
 
 theorem rv32i_memStage_pipeline_full_state_matches_sequential
     (prog : Nat → Rv32iFullInst) (s0 : Rv32iState)
@@ -467,26 +489,28 @@ theorem rv32i_memStage_pipeline_full_state_matches_sequential
       (k + pn.stalls + 2 * pn.flushes +
         memPendingFlushCount pn = n) ∧
       memPipeDrainState pn = stepArchRomIter prog k s0 ∧
+      (pDrained.ifId = none ∧ pDrained.idEx = none ∧
+        pDrained.exMem = none ∧ pDrained.memWb = none) ∧
       pDrained.arch = stepArchRomIter prog k s0
 \end{lstlisting}
 
-\begin{theorem}[Sharp $n \le 3k$ Non-Livelock, Binary IMEM, and Trap Soundness]
+\begin{theorem}[Sharp $n \le 3k$ Non-Livelock, \textup{\fontseries{b}\ttfamily EX/MEM} Drain, Binary IMEM, and Trap Soundness]
 \label{thm:rv32i}
 For any program, initial state $s_0$, and cycle count $n \in \mathbb{N}$:
 \begin{enumerate}
-  \item \textbf{Cycle-Exact Non-Livelock} (\lid{rv32i\ub{}pipeline\ub{}linear\ub{}forward\ub{}progress\ub{}no\ub{}livelock}): Every cycle is accounted for by either an instruction retirement, a load-use stall, a 2-cycle control-flow flush, or an in-flight flush bubble:
+  \item \textbf{Cycle-Exact Non-Livelock on {\normalfont\fontseries{b}\ttfamily\footnotesize ForwardPipeState}} (\lid{rv32i\ub{}pipeline\ub{}linear\ub{}forward\ub{}progress\ub{}no\ub{}livelock}): Every cycle is accounted for by an instruction retirement, a load-use stall, a 2-cycle control-flow flush, or an in-flight flush bubble:
   \begin{align}
     k + \mathrm{stalls}_n + 2\,\mathrm{flushes}_n + \mathrm{pendFlush}_n &= n, \\
     \mathrm{stalls}_n + \mathrm{flushes}_n + \mathrm{pipeBudget}_n &\le k.
   \end{align}
   Because every load-use stall immediately clears the hazard on the next cycle and every 2-cycle flush is triggered strictly by an actual branch/jump retiring from \texttt{EX}, combining both invariants yields the sharp bound $n \le 3k$ (saturated tightly by a self-jump loop \texttt{JAL x0, 0}) and $0 < n \implies 0 < k$.
-  \item \textbf{Full-State \textup{\fontseries{b}\ttfamily EX/MEM} Drain Commutation} (\lid{stepMemStagePipe\ub{}burch\ub{}dill\ub{}commutes}, \lid{rv32i\ub{}memStage\ub{}pipeline\ub{}full\ub{}state\ub{}matches\ub{}sequential}): Flushing \lid{MemStagePipeState} by 5 empty cycles empties all four latches and produces exact equality \texttt{pDrained.arch = stepArchRomIter prog k s0} over \emph{all} architectural state (PC, registers, and byte memory).
-  \item \textbf{Binary IMEM Decoding \& 40-Instruction Alignment Traps} (\lid{rv32i\ub{}binary\ub{}imem\ub{}decoded\ub{}pipeline\ub{}matches\ub{}sequential}, \lid{rv32i\ub{}checked\ub{}40inst\ub{}pipeline\ub{}trap\ub{}and\ub{}commit\ub{}sound}): Fetching raw little-endian 32-bit words from byte-addressed instruction memory via \lid{decodeRv32iWord} refines architectural execution identically; \texttt{FENCE} executes as a pipeline NOP (\lid{fence\ub{}is\ub{}nop\ub{}checked\ub{}and\ub{}pipe}), while \texttt{ECALL}, \texttt{EBREAK}, misaligned jump targets (\texttt{IALIGN=32}), and misaligned halfword/word loads/stores raise a sticky architectural trap latch that halts subsequent commits permanently (\lid{checkedSysPipe\ub{}trap\ub{}halts\ub{}permanently}).
+  \item \textbf{Full-State \textup{\fontseries{b}\ttfamily EX/MEM} Drain Commutation on {\normalfont\fontseries{b}\ttfamily\footnotesize MemStagePipeState}} (\lid{stepMemStagePipe\ub{}burch\ub{}dill\ub{}commutes}, \lid{rv32i\ub{}memStage\ub{}pipeline\ub{}full\ub{}state\ub{}matches\ub{}sequential}): Flushing \lid{MemStagePipeState} by 5 empty cycles empties all four latches while conserving exact cycle accounting ($k + \mathrm{stalls}_n + 2\,\mathrm{flushes}_n + \mathrm{memPendFlush}_n = n$) and yields exact equality \texttt{pDrained.arch = stepArchRomIter prog k s0} over \emph{all} architectural state (PC, registers, and byte memory).
+  \item \textbf{Binary IMEM Decoding \& 40-Instruction Alignment Traps} (\lid{rv32i\ub{}binary\ub{}imem\ub{}decoded\ub{}pipeline\ub{}matches\ub{}sequential}, \lid{rv32i\ub{}checked\ub{}40inst\ub{}pipeline\ub{}trap\ub{}and\ub{}commit\ub{}sound}): Fetching raw little-endian 32-bit words from byte-addressed instruction memory via \lid{decodeRv32iWord} refines architectural execution identically on \lid{ForwardPipeState} while preserving $n \le 3k$. On \lid{CheckedSysPipeState}, \texttt{FENCE} executes as an in-order NOP (\lid{fence\ub{}is\ub{}nop\ub{}checked\ub{}and\ub{}pipe}), trap-free programs commit $k$ instructions in $2k$ cycles with exact full-state equality, and \texttt{ECALL}, \texttt{EBREAK}, misaligned jump targets (\texttt{IALIGN=32}), or misaligned halfword/word loads/stores raise a sticky \texttt{trapLatch} that halts subsequent commits permanently (\lid{checkedSysPipe\ub{}trap\ub{}halts\ub{}permanently}).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Induction on cycle count $n$ preserves the pipeline well-formedness invariant \lid{ValidForwardPipe} (resp.\ \lid{ValidMemPipe}) across each single-cycle step: every transition advances the accounting identity $k + \mathrm{stalls}_n + 2\,\mathrm{flushes}_n + \mathrm{pendFlush}_n = n$ by one while preserving $\mathrm{stalls}_n + \mathrm{flushes}_n + \mathrm{pipeBudget}_n \le k$ and $\mathrm{pendFlush}_n \le \mathrm{pipeBudget}_n$, which combine directly into $n \le 3k$ and $0 < n \implies 0 < k$. Five empty drain cycles clear all four latches while preserving drained registers and memory, yielding Burch--Dill equality with \lid{stepArchRomIter}. Binary IMEM execution factors deterministically through \lid{decodeRv32iWord}, and the sticky trap flag freezes architectural commits permanently upon system or alignment exceptions.
+For~(1), induction on cycle count $n$ preserves \lid{ValidForwardPipe} across each step: every transition advances $k + \mathrm{stalls}_n + 2\,\mathrm{flushes}_n + \mathrm{pendFlush}_n = n$ by $1$ while preserving $\mathrm{stalls}_n + \mathrm{flushes}_n + \mathrm{pipeBudget}_n \le k$ and $\mathrm{pendFlush}_n \le \mathrm{pipeBudget}_n$, which combine directly into $n \le 3k$ and $0 < n \implies 0 < k$; 5 empty drain cycles clear all four latches while preserving drained registers and memory. For~(2), single-cycle Burch--Dill commutation on \lid{MemStagePipeState} preserves \lid{ValidMemPipe} and lifts by induction on $n$, while 5 bubble cycles drain \texttt{arch} (including \texttt{pc}) to \lid{stepArchRomIter prog k s0}. For~(3), fetch congruence (\lid{stepForwardPipe\ub{}fetch\ub{}congr}) transports~(1) verbatim through \lid{decodeRv32iWord}; on \lid{CheckedSysPipeState}, induction on $k$ pairs each fetch/execute 2-cycle step with \lid{stepArchCheckedRom}, while any \texttt{some (pc, t)} in \texttt{trapLatch} is a fixed point of \lid{stepCheckedSysPipe}, proving permanent halting by induction on $m$.
 \end{proof}
 
 % =============================================================================
@@ -497,14 +521,35 @@ Induction on cycle count $n$ preserves the pipeline well-formedness invariant \l
 
 A critical safeguard against vacuous preconditions in formal hardware compilers is instantiating top-level theorems on concrete designs evaluated inside the proof kernel:
 \begin{itemize}
-  \item \textbf{Multi-Pin Braided SKY130 Channel Witness} (\lid{demoSharedCol\allowbreak{}MultiPinChannel\ub{}verified}, \lid{Sky130GdsiiCompiler.lean:\allowbreak{}3740}): Instantiates Theorem~\ref{thm:drc_lvs} on a shared-column, multi-pin braided netlist on \lid{sky130FullDrcChannelGrid}, certifying DRC clearance, $55\,\mathrm{nm}$ via enclosure, and tag-blind LVS isomorphism.
-  \item \textbf{Binary GDSII Byte-Stream Witness} (\lid{demoStrict\allowbreak{}GdsLibrary\ub{}roundtrip}, \lid{Sky130Gdsii\allowbreak{}Compiler.lean:\allowbreak{}4745}): Compiles the concrete routed SKY130 geometry into a \texttt{List UInt8} Calma GDSII v6.0 byte array and parses it back losslessly inside Lean's kernel.
-  \item \textbf{8-Cycle RV32I Control-and-Memory Witness} (\lid{demoControlMemProg\ub{}8cycle\ub{}exact\ub{}outcome}, \lid{Rv32iFiveStage\allowbreak{}Pipeline.lean:\allowbreak{}3704}): Executes an 8-cycle binary-encoded RV32I program exercising load-use stalls, priority forwarding, store/load memory accesses, and branch flushing, certifying exact cycle-level register and memory state.
+  \item \textbf{Multi-Pin Braided SKY130 Channel Witness} (\lid{demoSharedCol\allowbreak{}MultiPinChannel\ub{}verified}, \lid{Sky130GdsiiCompiler.lean:\allowbreak{}3740}): Instantiates \lid{boundary\ub{}channel\ub{}drc\ub{}enclosure\ub{}and\ub{}blind\ub{}lvs} (Theorem~\ref{thm:drc_lvs}) on the shared-column multi-pin braided netlist \lid{demoSharedColMultiPinChannel} over \lid{sky130FullDrcChannelGrid}, projecting $140\,\mathrm{nm}$ positive-spacing DRC clearance and tag-blind geometric LVS isomorphism.
+  \item \textbf{Binary GDSII Byte-Stream Witness} (\lid{demoStrict\allowbreak{}GdsLibrary\ub{}roundtrip}, \lid{Sky130Gdsii\allowbreak{}Compiler.lean:\allowbreak{}4745}): Compiles \lid{demoStrictGdsLibrary} into an even-length \texttt{List UInt8} Calma GDSII v6.0 byte array and parses it back losslessly inside Lean's kernel.
+  \item \textbf{8-Cycle RV32I Control-and-Memory \& Binary-IMEM Witnesses} (\lid{demoControlMemProg\ub{}8cycle\ub{}exact\ub{}outcome}, \lid{Rv32iFiveStage\allowbreak{}Pipeline.lean:\allowbreak{}3704}): Evaluates an 8-cycle instruction-ROM program (\lid{demoControlMemProg}) exercising load-use stalls, priority forwarding, store/load memory accesses, and branch flushing, certifying \texttt{pn.stalls = 1}, \texttt{pn.flushes = 1}, \texttt{regs 1 = 42}, \texttt{regs 2 = 42}, \texttt{regs 3 = 84}, and \texttt{readMemWord mem 0 = 42} by kernel \texttt{decide}. Complementarily, \lid{demoBinaryImem\ub{}decodes\ub{}pc0} (line~3669) and \lid{demoBinaryImem\ub{}decodes\ub{}pc12} (line~3684) certify raw little-endian 32-bit binary word fetch/decoding from byte-addressed \lid{demoBinaryImem}.
 \end{itemize}
 
-\subsection{Zero-Axiom Kernel Audit and External Cross-Checks}
+\subsection{Pass-0 Independent Kernel Replay, Audit Benchmarks, and External Cross-Checks}
 
-Across the entire unified repository ($113$ canonical \texttt{.lean} files across $10$ Lake libraries, $31{,}422$ deduplicated audited library constants + $18{,}134$ hardware spec constants in \texttt{FieldLeanHardwareSpecs}), \lid{FieldLean/Audit/DiscoveryCli.lean} verifies at \texttt{trustLevel := 0} that every constant depends on \textbf{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}) with \textbf{zero findings across all $15$ Pass-5 anti-smuggling \& deduplication gates} and the $12$-gate static/semantic verifier (\lid{verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py}). Independently of Lean, emitted GDSII v6.0 and RS-274X Gerber byte streams are cross-checked on disk by our Python verification oracle (\lid{verification/simulator/checks/check\ub{}lean\ub{}gds\ub{}gerber\ub{}roundtrip.py}), contributing to $533/533$ passing \texttt{pytest} checks across $30$ verification suites and $465/465$ passing \texttt{ngspice} hardware benchmarks across $85$ packs.
+Across the entire unified repository ($113$ canonical \texttt{.lean} files, $585{,}216$ lines, $10$ Lake libraries, $8{,}446$ deduplicated public theorems, $31{,}499$ unified audited constants [$26{,}077$ public + $5{,}422$ private, $274{,}700$ edges], and $18{,}205$ hardware spec constants in \texttt{FieldLeanHardwareSpecs} [$14{,}196$ public + $4{,}009$ private, $115{,}107$ edges, $262/262$ \texttt{OfNat}]), our compiled auditor \lid{FieldLean/Audit/DiscoveryCli.lean} ($1{,}800$ lines) executes \textbf{Pass~0} independent kernel replay (\texttt{--replay-kernel}) followed by Passes~1--5 at \texttt{trustLevel := 0}. Because \texttt{importModules} trusts on-disk \texttt{.olean} binaries, Pass~0 initializes a fresh stock \texttt{Init}/\texttt{Std}/\texttt{Lean} environment and invokes \texttt{Lean.Environment.replay}~\cite{lean4checker} to re-typecheck every declaration directly inside Lean's kernel before Pass~4 runs \texttt{CollectAxioms.collect} and Pass~5 enforces all $15$ anti-smuggling, canonical-deduplication, and symbolic \texttt{OfNat} gates, paired with the $12$-gate static verifier \texttt{verify\_bottom\_up\_zero\_postulation.py}. Table~\ref{tab:replay_bench} reports live post-refactor replay and audit measurements on stock Lean 4.15.0: the 4-module SKY130+RV32I cluster replays $39{,}097$ raw transitive constants in $63.9\,\mathrm{s}$ ($84.1\,\mathrm{s}$ total with Passes~1--5), while full \lid{FieldLean.All} replays $97{,}591$ raw constants in $148.5\,\mathrm{s}$ with $0$ replay errors, $0$ axioms, and $0$ findings across all $15$ Pass-5 and $12$ static gates.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\columnwidth}{@{}Y r r@{}}
+\toprule
+\textbf{Live Audit / Replay Target (Lean 4.15.0)} & \textbf{Constants / Edges} & \textbf{Time / Result} \\
+\midrule
+SKY130+RV32I cluster (4 files, Pass-0 replay) & 39{,}097 raw & 63.9\,s (0 err) \\
+SKY130+RV32I cluster (Pass-0 + Passes 1--5) & 11{,}575 / 69{,}505 & 84.1\,s (0 ax) \\
+\texttt{FieldLeanHardwareSpecs} (18 files, P1--5) & 18{,}205 / 115{,}107 & 36.0\,s (262/262) \\
+Full \lid{FieldLean.All} (113 files, Pass-0) & 97{,}591 raw & 148.5\,s (0 err) \\
+Full \lid{FieldLean.All} (unified P1--5 gates) & 31{,}499 / 274{,}700 & 0 ax / 0 find. \\
+\bottomrule
+\end{tabularx}
+\caption{Live post-refactor Pass-0 \texttt{Lean.Environment.replay} (\texttt{--replay-kernel}) and 15-gate \lid{DiscoveryCli.lean} ($1{,}800$ lines) measurements across the SKY130+RV32I cluster, \texttt{FieldLeanHardwareSpecs}, and full \lid{FieldLean.All} ($585{,}216$ lines).}
+\label{tab:replay_bench}
+\end{table}
+
+Independently of Lean (and outside the Lean proof TCB), emitted GDSII v6.0 and RS-274X Gerber byte streams are cross-checked on disk by our Python verification oracle (\texttt{verification/\allowbreak{}simulator/\allowbreak{}checks/\allowbreak{}check\ub{}lean\ub{}gds\ub{}gerber\ub{}roundtrip.py}), contributing to $533/533$ passing \texttt{pytest} checks across $30$ verification suites and $465/465$ passing \texttt{ngspice} benchmarks across $85$ packs.
 
 \begin{table*}[t]
 \centering
@@ -538,9 +583,9 @@ Table~\ref{tab:hw_compare} situates \textsc{FieldLean} relative to eight landmar
 
 To support realistic evaluation and avoid overstating foundry signoff claims, we explicitly delineate current boundaries:
 \begin{enumerate}
-  \item \textbf{BEOL Channel-Grid Scope vs.\ Full Foundry PDK Signoff:} \lid{Sky130GdsiiCompiler.lean} certifies 2-layer Manhattan BEOL channel routing (\texttt{M1}/\texttt{M2}/\texttt{Via}) with rectangular boundary pins and symmetric 4-sided $55\,\mathrm{nm}$ via enclosure (SKY130 rule \texttt{via.4a}). It does \emph{not} cover front-end-of-line (FEOL) devices (diffusion, poly, wells, standard-cell layout), arbitrary 2D maze/global routing, antenna/density/CMP fill rules, asymmetric $85\,\mathrm{nm}$ adjacent-side enclosure (\texttt{via.5a}), or 3D electromagnetic parasitic extraction. Furthermore, \lid{sky130FullDrcChannelGrid} represents via cuts internally with disambiguated flat layer tag \texttt{6801} (datatype \texttt{20}) to simplify flat-layer DRC disambiguation; lowering to official SkyWater SKY130 tapeout mask pairs (\texttt{via.drawing} = \texttt{(68, 44)}, \texttt{met1.drawing} = \texttt{(68, 20)}, \texttt{met2.drawing} = \texttt{(69, 20)}) prior to Magic/KLayout DRC signoff is left as a verified follow-on pass.
-  \item \textbf{RV32I Microarchitecture Boundaries:} \lid{Rv32iFiveStagePipeline.lean} verifies the unprivileged 40-instruction RV32I subset over ideal single-cycle flat byte-addressed memory in an in-order 5-stage pipeline. It does \emph{not} model multi-cycle memory stalls, instruction/data caches, memory-mapped I/O, privileged modes (\texttt{M}/\texttt{S}/\texttt{U}), CSRs, asynchronous external interrupts, or the \texttt{M}/\texttt{A}/\texttt{F}/\texttt{D}/\texttt{C} extensions. Moreover, while our Lean models specify cycle-exact RTL semantics, verified lowering directly from \lid{Rv32iFiveStagePipeline.lean} to synthesized SKY130 standard-cell GDSII remains future integration work.
-  \item \textbf{Proof Verbosity vs.\ Minimal TCB:} Operating strictly in \texttt{Init}-only Lean 4 without Mathlib, \texttt{simp}, or SMT backends yields an extraordinarily small TCB and zero-axiom guarantees, but increases manual proof length compared to tactic-heavy Coq or SMT-backed verification flows.
+  \item \textbf{BEOL Channel-Grid Scope vs.\ Full Foundry PDK Signoff:} \lid{Sky130GdsiiCompiler.lean} certifies 2-layer Manhattan BEOL channel routing (\texttt{M1}/\texttt{M2}/\texttt{Via}) with rectangular boundary pins and symmetric 4-sided $55\,\mathrm{nm}$ via enclosure (SKY130 rule \texttt{via.4a}). It does \emph{not} replace full foundry DRC/LVS signoff decks (Magic/Calibre runsets), front-end-of-line (FEOL) device layout (diffusion, poly, wells, standard cells), arbitrary 2D maze/global routing, antenna/density/CMP fill rules, asymmetric $85\,\mathrm{nm}$ adjacent-side enclosure (\texttt{via.5a}), full 3D parasitic extraction (PEX), transistor-level SPICE/layout-dependent variability, or multi-clock CDC metastability. Furthermore, \lid{sky130FullDrcChannelGrid} represents via cuts internally with disambiguated flat layer tag \texttt{6801} (datatype \texttt{20}) to simplify flat-layer DRC disambiguation; lowering to official SkyWater SKY130 tapeout mask pairs (\texttt{via.drawing} = \texttt{(68, 44)}, \texttt{met1.drawing} = \texttt{(68, 20)}, \texttt{met2.drawing} = \texttt{(69, 20)}) prior to Magic/KLayout DRC signoff is left as a verified follow-on pass.
+  \item \textbf{Layered RV32I Models \& Microarchitecture Boundaries:} \lid{Rv32iFiveStagePipeline.lean} verifies the unprivileged 40-instruction RV32I subset over ideal single-cycle flat byte-addressed memory across three layered models (\lid{ForwardPipeState} for $n \le 3k$ non-livelock and binary IMEM, \lid{MemStagePipeState} for true \texttt{EX/MEM} memory and full-state PC/register/memory drain, and 2-stage \lid{CheckedSysPipeState} for 40-instruction alignment/system traps). Unifying all three into a single 5-stage forwarded \texttt{EX/MEM} + sticky-trap machine with $n \le 3k$ proved directly on the unified state remains future work, as do multi-cycle memory stalls, caches, MMIO, privileged modes (\texttt{M}/\texttt{S}/\texttt{U}), CSRs, asynchronous interrupts, \texttt{M}/\texttt{A}/\texttt{F}/\texttt{D}/\texttt{C} extensions, and verified RTL-to-SKY130 standard-cell GDSII synthesis of the processor itself.
+  \item \textbf{Setoid Boilerplate \& Kernel Trust Boundary:} Operating strictly in \texttt{Init}-only Lean 4 without Mathlib, \texttt{Quot.sound}, \texttt{simp}, or SMT backends yields zero-axiom guarantees at the cost of manual Setoid congruence boilerplate. Moreover, while Pass-0 \texttt{Lean.Environment.replay} defeats \texttt{.olean} tampering inside Lean 4.15.0's C++ kernel, independent external-kernel replay (e.g., \texttt{Lean4Lean}~\cite{Carneiro2026} or \texttt{lean4export}/\texttt{nanoda\_lib}) remains orthogonal and complementary.
 \end{enumerate}
 
 % =============================================================================
@@ -555,22 +600,23 @@ On the physical EDA side, Hashimoto and Stevens~\cite{HashimotoStevens1971} intr
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have presented a zero-axiom hardware verification stack in stock \texttt{Init}-only Lean 4.15.0 spanning two historically disconnected layers: (1) an end-to-end physical BEOL compiler from compositional hardware graphs through clique-optimal multiset Left-Edge routing, SKY130 $140\,\mathrm{nm}$ positive-spacing DRC, $55\,\mathrm{nm}$ 4-sided via enclosure, and tag-blind geometric LVS down to byte-exact \texttt{List UInt8} Calma GDSII v6.0 streams; and (2) a full 40-instruction RV32I 5-stage forwarded pipeline with true \texttt{EX/MEM} memory, binary-IMEM decoding, alignment-trap halting, and a sharp $n \le 3k$ non-livelock guarantee. Together with our \texttt{trustLevel := 0} kernel reflection audit and concrete evaluated witnesses, these results demonstrate that both physical mask generation and processor liveness can be certified inside a minimal, axiom-free theorem-proving kernel.
+We have presented a zero-axiom hardware verification stack in stock \texttt{Init}-only Lean 4.15.0 spanning two historically disconnected layers: (1) an end-to-end physical BEOL compiler from compositional hardware graphs through clique-optimal multiset Left-Edge routing, SKY130 $140\,\mathrm{nm}$ positive-spacing DRC, $55\,\mathrm{nm}$ 4-sided via enclosure, and tag-blind geometric LVS down to byte-exact \texttt{List UInt8} Calma GDSII v6.0 streams; and (2) a layered 40-instruction RV32I verification stack certifying sharp $n \le 3k$ non-livelock progress and raw binary-IMEM decoding, true \texttt{EX/MEM} full-state drain commutation, and sticky alignment/system trap halting. Together with Pass-0 independent kernel replay ($39{,}097$ cluster constants in $63.9\,\mathrm{s}$; $97{,}591$ repository constants in $148.5\,\mathrm{s}$), \texttt{trustLevel := 0} reflection across $15$ hygiene gates, and concrete evaluated witnesses, these results demonstrate that both physical mask generation and processor liveness can be certified inside a minimal, axiom-free theorem-proving kernel.
 
 % =============================================================================
 \section*{Statements and Declarations}
 
 \paragraph{Data and Artifact Availability.}
-All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.1}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:947491c853\allowbreak{}74440bd9f7\allowbreak{}6d3946fb62\allowbreak{}90e1b499f9}. All theorems and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --specs --strict-audit}.
+All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.1}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:947491c853\allowbreak{}74440bd9f7\allowbreak{}6d3946fb62\allowbreak{}90e1b499f9}. All theorems, Pass-0 kernel replay, and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --specs --strict-audit}.
 
 \paragraph{Funding and Competing Interests.}
 This work received no external funding. The author declares no competing financial or non-financial interests.
 
 \paragraph{Acknowledgments and AI Assistance Disclosure.}
-Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean 4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently replayed and checked from first principles by stock Lean 4.15.0 (\texttt{Lean.Environment.replay}, \texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
 
 % =============================================================================
-\begin{thebibliography}{24}\small\setlength{\itemsep}{1.0pt}
+{\emergencystretch=2.2em
+\begin{thebibliography}{26}\footnotesize\setlength{\itemsep}{0.4pt}\setlength{\parskip}{0pt}
 \bibitem{Ajayi2019}
 T.~Ajayi \emph{et al.}, ``Toward an open-source digital flow: first learnings from the OpenROAD project,'' in \emph{Proc.\ 56th Annual Design Automation Conference (DAC)}, ACM, 2019, art.~76, pp.~76:1--76:4, doi:\,\href{https://doi.org/10.1145/3316781.3326334}{10.1145/3316781.3326334}.
 
@@ -588,6 +634,9 @@ J.~R.~Burch and D.~L.~Dill, ``Automatic verification of pipelined microprocessor
 
 \bibitem{Calma1987}
 Calma Company, \emph{GDSII Stream Format Manual, Release 6.0}, Feb.\ 1987.
+
+\bibitem{Carneiro2026}
+M.~Carneiro, ``Lean4Lean: Verifying a typechecker for Lean, in Lean,'' in \emph{Proc.\ TYPES 2025}, LIPIcs, vol.~384, pp.~2:1--2:23, Schloss Dagstuhl, 2026, doi:\,\href{https://doi.org/10.4230/LIPIcs.TYPES.2025.2}{10.4230/LIPIcs.TYPES.2025.2}.
 
 \bibitem{Chao1992}
 T.-H.~Chao, Y.-C.~Hsu, J.-M.~Ho, K.~D.~Boese, and A.~B.~Kahng, ``Zero skew clock routing with minimum wirelength,'' \emph{IEEE Trans.\ Circuits Syst.\ II}, vol.~39, no.~11, pp.~799--814, 1992.
@@ -608,7 +657,7 @@ W.~C.~Elmore, ``The transient response of damped linear networks with particular
 A.~Erbsen, S.~Gruetter, J.~Choi, C.~Wood, and A.~Chlipala, ``Integration verification across software and hardware for a simple embedded system,'' in \emph{Proc.\ 42nd ACM SIGPLAN Conf.\ Programming Language Design and Implementation (PLDI)}, 2021, pp.~604--619.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/\allowbreak{}zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/\allowbreak{}zenodo.25278540}, 2026.
 
 \bibitem{HashimotoStevens1971}
 A.~Hashimoto and J.~Stevens, ``Wire routing by optimizing channel assignment within large apertures,'' in \emph{Proc.\ 8th Design Automation Workshop (DAC)}, 1971, pp.~155--169.
@@ -618,6 +667,9 @@ Y.~Herklotz, J.~D.~Pollard, N.~Ramanathan, and J.~Wickerson, ``Formal verificati
 
 \bibitem{Hunt1989}
 W.~A.~Hunt~Jr., ``Microprocessor design verification,'' \emph{J.\ Autom.\ Reasoning}, vol.~5, no.~4, pp.~429--460, 1989.
+
+\bibitem{lean4checker}
+K.~Morrison and Lean FRO, ``\texttt{lean4checker}: Replay \texttt{.olean} files through the Lean 4 kernel,'' \url{https://github.com/leanprover/lean4checker}, 2024.
 
 \bibitem{LeisersonSaxe1991}
 C.~E.~Leiserson and J.~B.~Saxe, ``Retiming synchronous circuitry,'' \emph{Algorithmica}, vol.~6, pp.~5--35, 1991.
@@ -640,4 +692,5 @@ M.~Vijayaraghavan, A.~Chlipala, Arvind, and N.~Dave, ``Modular deductive verific
 \bibitem{Waterman2019}
 A.~Waterman and K.~Asanovi\'c, Eds., \emph{The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA, Document Version 20191213}, RISC-V Foundation, 2019.
 \end{thebibliography}
+}
 \end{document}

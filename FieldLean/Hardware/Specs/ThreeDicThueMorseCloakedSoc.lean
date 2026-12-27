@@ -10,7 +10,7 @@ namespace AxiomaticCircuits
 
 universe u v
 
-/-! ### Shared Private `m177_CommRingCore` Ring Helpers (Deduplicated Across `S42`–`S50`) -/
+/-! ### Shared Private `smc_CommRingCore` Ring Helpers (Deduplicated Across `S42`–`S50`) -/
 section Spec15SharedRingHelpers
 
 
@@ -37,12 +37,12 @@ Engineering scope note: All physical models here are algebraic/discrete certific
 (discrete DtN exterior-invisibility equivalence on keep-out zones, Prouhet–Thue–Morse
 Walsh-spectrum peak suppression, 3D-IC Elmore RC balance, and Haah/surface-code
 syndrome localization). All 10 slices (`S41–S50`) and 19 upstream track prefixes
-(`m176_`, `m191_`, `m192_`, `t03_`..`t20_`) are wired into the end-of-file signoffs.
+(`nofOsc_`, `hdl_`, `poh_`, `t03_`..`t20_`) are wired into the end-of-file signoffs.
 ================================================================================
 Binds a concrete `(8, 8)`-port, `16`-block (`2` blocks per die across `8` stacked
 silicon tiers `0..7`), `24`-edge combinational-loop-free 3D-IC System-on-Chip DAG
 directly to multi-carrier (`OrderedField F`, `ComplexExt F`, `GF5`, `TropNat`,
-`Bool`, and `m177_CommRingCore R`) silicon, package, and companion COTS power-board
+`Bool`, and `smc_CommRingCore R`) silicon, package, and companion COTS power-board
 proofs across 10 hardware-verified signoff slices (`S41–S50`):
 
   - `S41` (`spec15s41_*`): 16-Block, 24-Edge, 8-Tier 3D-IC SoC Netlist DAG
@@ -317,7 +317,7 @@ section Suite_Spec15_S42
 /-! ### Section 1: Basic Commutative Ring Helpers -/
 
 section RingHelpers
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 private abbrev spec15s42_add_left_cancel {a b c : R} (h : cr.add a b = cr.add a c) : b = c :=
   _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel cr h
@@ -349,7 +349,7 @@ abbrev spec15s42_Vec4 (R : Type u) : Type u := FieldLean.Core.UQuat R
 abbrev spec15s42_Vec4.r0 {R : Type u} (q : spec15s42_Vec4 R) : R := FieldLean.Core.UQuat.r0 q
 
 section Quaternions
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 def spec15s42_qZero : spec15s42_Vec4 R := ⟨cr.zero, cr.zero, cr.zero, cr.zero⟩
 def spec15s42_qOne : spec15s42_Vec4 R := ⟨cr.one, cr.zero, cr.zero, cr.zero⟩
@@ -1037,7 +1037,7 @@ end Quaternions
 abbrev spec15s42_Oct (R : Type u) : Type u := FieldLean.Core.UOct R
 
 section Octonions
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 /-- Cayley-Dickson octonion multiplication:
     `(a, b) * (c, d) = (a c - d* b, d a + b c*)`. -/
@@ -1161,7 +1161,7 @@ end Octonions
 /-! ### Section 3: Unit-8-Norm All-Ones Octonionic Mixer (`L_{x*} ∘ L_x = 8 • I₈`) -/
 
 section AllOnesMixer
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 def spec15s42_natCast : Nat → R
   | 0 => cr.zero
@@ -1179,7 +1179,7 @@ private theorem spec15s42_natCast_add (m n : Nat) :
 def spec15s42_allOnes : spec15s42_Oct R :=
   ⟨⟨cr.one, cr.one, cr.one, cr.one⟩, ⟨cr.one, cr.one, cr.one, cr.one⟩⟩
 
-/-- **Unit-8-Norm Identity**: `‖(1,1,1,1,1,1,1,1)‖² = 8` over any `m177_CommRingCore R`. -/
+/-- **Unit-8-Norm Identity**: `‖(1,1,1,1,1,1,1,1)‖² = 8` over any `smc_CommRingCore R`. -/
 theorem spec15s42_allOnes_normSq :
     spec15s42_octNormSq cr (spec15s42_allOnes cr) = spec15s42_natCast cr 8 := by
   change cr.add (cr.add (cr.add (cr.mul cr.one cr.one) (cr.mul cr.one cr.one))
@@ -1193,7 +1193,7 @@ theorem spec15s42_allOnes_normSq :
       ← spec15s42_natCast_add cr 4 4]
 
 /-- **All-Ones Left-Alternative Equalizer Identity**:
-    `L_{x*} (L_x y) = 8 • y` over any `m177_CommRingCore R`. -/
+    `L_{x*} (L_x y) = 8 • y` over any `smc_CommRingCore R`. -/
 theorem spec15s42_allOnes_left_alternative (y : spec15s42_Oct R) :
     spec15s42_octMul cr (spec15s42_octConj cr (spec15s42_allOnes cr))
       (spec15s42_octMul cr (spec15s42_allOnes cr) y) =
@@ -1202,7 +1202,7 @@ theorem spec15s42_allOnes_left_alternative (y : spec15s42_Oct R) :
       spec15s42_allOnes_normSq cr]
 
 /-- **All-Ones Euclidean Signal Power Scaling**:
-    `‖L_x y‖² = 8 * ‖y‖²` over any `m177_CommRingCore R`. -/
+    `‖L_x y‖² = 8 * ‖y‖²` over any `smc_CommRingCore R`. -/
 theorem spec15s42_allOnes_power_scaling (y : spec15s42_Oct R) :
     spec15s42_octNormSq cr (spec15s42_octMul cr (spec15s42_allOnes cr) y) =
     cr.mul (spec15s42_natCast cr 8) (spec15s42_octNormSq cr y) := by
@@ -1216,7 +1216,7 @@ end AllOnesMixer
 section WeilPowerShield
 variable {F : Type u} [OrderedField F]
 
-def spec15s42_ord_to_commRing : m177_CommRingCore F where
+def spec15s42_ord_to_commRing : smc_CommRingCore F where
   zero := OrderedField.zero
   one := OrderedField.one
   add := fun a b => a + b
@@ -1502,7 +1502,7 @@ abbrev spec15s42_gf5_neg : GF5 → GF5 := GF5.neg
 
 abbrev spec15s42_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
 
-abbrev spec15s42_gf5CommRing : m177_CommRingCore GF5 := univGF5CommRingCore
+abbrev spec15s42_gf5CommRing : smc_CommRingCore GF5 := univGF5CommRingCore
 
 
 theorem spec15s42_gf5_allOnes_mixer_inverse (y : spec15s42_Oct GF5) :
@@ -1939,11 +1939,11 @@ theorem spec15s43_remote_corners_zero_skew (p : spec15s43_CTree64Params F) :
 
 end ComplexHTree64
 
-/-! ### Section 3: Exact Closed-Form 64-Sink Root Capacitance over `m177_CommRingCore R` -/
+/-! ### Section 3: Exact Closed-Form 64-Sink Root Capacitance over `smc_CommRingCore R` -/
 
 section RootCapClosedForm
 
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 
 private def spec15s43_double (x : R) : R := cr.add x x
 
@@ -1965,7 +1965,7 @@ private theorem spec15s43_double_add (a b : R) :
     _ = cr.add a (cr.add a (cr.add b b)) := by rw [cr.add_assoc a b b]
     _ = cr.add (cr.add a a) (cr.add b b) := (cr.add_assoc _ _ _).symm
 
-/-- Recursive 6-level binary tree root capacitance over an arbitrary `m177_CommRingCore R`. -/
+/-- Recursive 6-level binary tree root capacitance over an arbitrary `smc_CommRingCore R`. -/
 def spec15s43_croot64_rec
     (cv0 cv1 cv2 ch0 ch1 ch2 csink : R) : R :=
   let c6 := csink
@@ -2151,36 +2151,36 @@ variable {R : Type u}
 
 
 
-private abbrev spec15s44_add_left_cancel (cr : m177_CommRingCore R) (_a _b _c : R)
+private abbrev spec15s44_add_left_cancel (cr : smc_CommRingCore R) (_a _b _c : R)
     (h : cr.add _a _b = cr.add _a _c) : _b = _c := _root_.AxiomaticCircuits.AlgebraStd.Ring.add_left_cancel cr h
-private abbrev spec15s44_neg_add (cr : m177_CommRingCore R) (a b : R) :
+private abbrev spec15s44_neg_add (cr : smc_CommRingCore R) (a b : R) :
     cr.neg (cr.add a b) = cr.add (cr.neg a) (cr.neg b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr a b
-private abbrev spec15s44_neg_zero (cr : m177_CommRingCore R) :
+private abbrev spec15s44_neg_zero (cr : smc_CommRingCore R) :
     cr.neg cr.zero = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero cr
-private abbrev spec15s44_mul_zero (cr : m177_CommRingCore R) (a : R) :
+private abbrev spec15s44_mul_zero (cr : smc_CommRingCore R) (a : R) :
     cr.mul a cr.zero = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr a
-private abbrev spec15s44_mul_neg (cr : m177_CommRingCore R) (a b : R) :
+private abbrev spec15s44_mul_neg (cr : smc_CommRingCore R) (a b : R) :
     cr.mul a (cr.neg b) = cr.neg (cr.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr a b
-private abbrev spec15s44_sub_self (cr : m177_CommRingCore R) (a : R) :
+private abbrev spec15s44_sub_self (cr : smc_CommRingCore R) (a : R) :
     cr.sub a a = cr.zero := _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr a
 
 
-/-! #### Section 1: Recursive Prouhet-Thue-Morse Evaluators over ANY `m177_CommRingCore R` -/
+/-! #### Section 1: Recursive Prouhet-Thue-Morse Evaluators over ANY `smc_CommRingCore R` -/
 
-/-- Exact natural-number embedding into `m177_CommRingCore R`. -/
-def spec15s44_nat (cr : m177_CommRingCore R) : Nat → R
+/-- Exact natural-number embedding into `smc_CommRingCore R`. -/
+def spec15s44_nat (cr : smc_CommRingCore R) : Nat → R
   | 0 => cr.zero
   | n + 1 => cr.add (spec15s44_nat cr n) cr.one
 
 /-- Exact ring power `x^k`. -/
-def spec15s44_pow (cr : m177_CommRingCore R) (x : R) : Nat → R
+def spec15s44_pow (cr : smc_CommRingCore R) (x : R) : Nat → R
   | 0 => cr.one
   | k + 1 => cr.mul (spec15s44_pow cr x k) x
 
 /-- Recursive Prouhet-Thue-Morse signed sum of order `n` starting at offset `a`:
     `PTM_0(f, a) = f(a)`
     `PTM_{n+1}(f, a) = PTM_n(f, a) - PTM_n(f, a + 2^n)`. -/
-def spec15s44_ptmEval (cr : m177_CommRingCore R) : Nat → (R → R) → R → R
+def spec15s44_ptmEval (cr : smc_CommRingCore R) : Nat → (R → R) → R → R
   | 0, f, a => f a
   | n + 1, f, a =>
       cr.sub (spec15s44_ptmEval cr n f a)
@@ -2188,11 +2188,11 @@ def spec15s44_ptmEval (cr : m177_CommRingCore R) : Nat → (R → R) → R → R
 
 /-- Repeated 8-tier `PTM_3 ++ PTM_3` on `z = 0..15`:
     `PTM3x2(f, 0) = PTM_3(f, 0) + PTM_3(f, 8)`. -/
-def spec15s44_ptm3x2 (cr : m177_CommRingCore R) (f : R → R) (a : R) : R :=
+def spec15s44_ptm3x2 (cr : smc_CommRingCore R) (f : R → R) (a : R) : R :=
   cr.add (spec15s44_ptmEval cr 3 f a)
          (spec15s44_ptmEval cr 3 f (cr.add a (spec15s44_nat cr 8)))
 
-private theorem spec15s44_ptm_add (cr : m177_CommRingCore R) (n : Nat) (f g : R → R) (a : R) :
+private theorem spec15s44_ptm_add (cr : smc_CommRingCore R) (n : Nat) (f g : R → R) (a : R) :
     spec15s44_ptmEval cr n (fun z => cr.add (f z) (g z)) a =
     cr.add (spec15s44_ptmEval cr n f a) (spec15s44_ptmEval cr n g a) := by
   induction n generalizing a with
@@ -2201,7 +2201,7 @@ private theorem spec15s44_ptm_add (cr : m177_CommRingCore R) (n : Nat) (f g : R 
     unfold spec15s44_ptmEval
     rw [ih a, ih (cr.add a (spec15s44_nat cr (Nat.pow 2 k))), _root_.AxiomaticCircuits.shared_53_sub_add_sub]
 
-private theorem spec15s44_ptm_const_mul (cr : m177_CommRingCore R) (n : Nat) (c : R) (f : R → R) (a : R) :
+private theorem spec15s44_ptm_const_mul (cr : smc_CommRingCore R) (n : Nat) (c : R) (f : R → R) (a : R) :
     spec15s44_ptmEval cr n (fun z => cr.mul c (f z)) a = cr.mul c (spec15s44_ptmEval cr n f a) := by
   induction n generalizing a with
   | zero => rfl
@@ -2210,7 +2210,7 @@ private theorem spec15s44_ptm_const_mul (cr : m177_CommRingCore R) (n : Nat) (c 
     rw [ih a, ih (cr.add a (spec15s44_nat cr (Nat.pow 2 k))),
         cr.sub_def, cr.sub_def, cr.left_distrib, spec15s44_mul_neg]
 
-private theorem spec15s44_nat_add (cr : m177_CommRingCore R) (m n : Nat) :
+private theorem spec15s44_nat_add (cr : smc_CommRingCore R) (m n : Nat) :
     spec15s44_nat cr (m + n) = cr.add (spec15s44_nat cr m) (spec15s44_nat cr n) := by
   induction n with
   | zero => exact (cr.add_zero (spec15s44_nat cr m)).symm
@@ -2219,7 +2219,7 @@ private theorem spec15s44_nat_add (cr : m177_CommRingCore R) (m n : Nat) :
            cr.add (spec15s44_nat cr m) (cr.add (spec15s44_nat cr k) cr.one)
     rw [ih, cr.add_assoc]
 
-private theorem spec15s44_nat_mul (cr : m177_CommRingCore R) (m n : Nat) :
+private theorem spec15s44_nat_mul (cr : smc_CommRingCore R) (m n : Nat) :
     spec15s44_nat cr (m * n) = cr.mul (spec15s44_nat cr m) (spec15s44_nat cr n) := by
   induction n with
   | zero => exact (spec15s44_mul_zero cr (spec15s44_nat cr m)).symm
@@ -2232,33 +2232,33 @@ private def spec15s44_ptmInt : Nat → (Int → Int) → Int → Int
   | 0, f, a => f a
   | n + 1, f, a => spec15s44_ptmInt n f a - spec15s44_ptmInt n f (a + Int.ofNat (Nat.pow 2 n))
 
-private def spec15s44_intToR (cr : m177_CommRingCore R) (i : Int) : R :=
+private def spec15s44_intToR (cr : smc_CommRingCore R) (i : Int) : R :=
   match i with
   | Int.ofNat n => spec15s44_nat cr n
   | Int.negSucc n => cr.neg (spec15s44_nat cr (n + 1))
 
-private theorem spec15s44_ptm_eval_const_zero (cr : m177_CommRingCore R) (n : Nat) (f : R → R) (c : R)
+private theorem spec15s44_ptm_eval_const_zero (cr : smc_CommRingCore R) (n : Nat) (f : R → R) (c : R)
     (h : ∀ a : R, spec15s44_ptmEval cr n f a = c) (a : R) :
     spec15s44_ptmEval cr (n + 1) f a = cr.zero := by
   unfold spec15s44_ptmEval
   rw [h a, h (cr.add a (spec15s44_nat cr (Nat.pow 2 n))), spec15s44_sub_self]
 
-private theorem spec15s44_ptm1_const (cr : m177_CommRingCore R) (c a : R) :
+private theorem spec15s44_ptm1_const (cr : smc_CommRingCore R) (c a : R) :
     spec15s44_ptmEval cr 1 (fun _ => c) a = cr.zero :=
   spec15s44_sub_self cr c
 
-private theorem spec15s44_ptm1_z (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_ptm1_z (cr : smc_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 1 (fun z => z) a = cr.neg (spec15s44_nat cr 1) := by
   unfold spec15s44_ptmEval
   change cr.sub a (cr.add a (spec15s44_nat cr 1)) = cr.neg (spec15s44_nat cr 1)
   rw [cr.sub_def, spec15s44_neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
 
-private theorem spec15s44_ptm2_z (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_ptm2_z (cr : smc_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 2 (fun z => z) a = cr.zero :=
   spec15s44_ptm_eval_const_zero cr 1 (fun z => z) (cr.neg (spec15s44_nat cr 1))
     (spec15s44_ptm1_z cr) a
 
-private theorem spec15s44_ptm1_z2 (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_ptm1_z2 (cr : smc_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 1 (fun z => cr.mul z z) a =
     cr.add (cr.mul (cr.neg (spec15s44_nat cr 2)) a) (cr.neg (spec15s44_nat cr 1)) := by
   unfold spec15s44_ptmEval
@@ -2279,7 +2279,7 @@ private theorem spec15s44_ptm1_z2 (cr : m177_CommRingCore R) (a : R) :
          cr.add (cr.add (cr.neg a) (cr.neg a)) (cr.neg (cr.add cr.zero cr.one))
   rw [cr.zero_add, cr.add_assoc]
 
-private theorem spec15s44_ptm2_z2 (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_ptm2_z2 (cr : smc_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 2 (fun z => cr.mul z z) a = spec15s44_nat cr 4 := by
   change cr.sub (spec15s44_ptmEval cr 1 (fun z => cr.mul z z) a)
                 (spec15s44_ptmEval cr 1 (fun z => cr.mul z z) (cr.add a (spec15s44_nat cr 2))) = _
@@ -2291,27 +2291,27 @@ private theorem spec15s44_ptm2_z2 (cr : m177_CommRingCore R) (a : R) :
       spec15s44_mul_neg, hneg_neg]
   exact (spec15s44_nat_mul cr 2 2).symm
 
-private theorem spec15s44_ptm3_z (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_ptm3_z (cr : smc_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 3 (fun z => z) a = cr.zero :=
   spec15s44_ptm_eval_const_zero cr 2 (fun z => z) cr.zero (spec15s44_ptm2_z cr) a
 
-private theorem spec15s44_ptm3_z2 (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_ptm3_z2 (cr : smc_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 3 (fun z => cr.mul z z) a = cr.zero :=
   spec15s44_ptm_eval_const_zero cr 2 (fun z => cr.mul z z) (spec15s44_nat cr 4)
     (spec15s44_ptm2_z2 cr) a
 
-private theorem spec15s44_ptm2_const (cr : m177_CommRingCore R) (c a : R) :
+private theorem spec15s44_ptm2_const (cr : smc_CommRingCore R) (c a : R) :
     spec15s44_ptmEval cr 2 (fun _ => c) a = cr.zero :=
   spec15s44_ptm_eval_const_zero cr 1 (fun _ => c) cr.zero (spec15s44_ptm1_const cr c) a
 
-private theorem spec15s44_ptm3_const (cr : m177_CommRingCore R) (c a : R) :
+private theorem spec15s44_ptm3_const (cr : smc_CommRingCore R) (c a : R) :
     spec15s44_ptmEval cr 3 (fun _ => c) a = cr.zero :=
   spec15s44_ptm_eval_const_zero cr 2 (fun _ => c) cr.zero (spec15s44_ptm2_const cr c) a
 
-private abbrev spec15s44_neg_neg (cr : m177_CommRingCore R) (x : R) :
+private abbrev spec15s44_neg_neg (cr : smc_CommRingCore R) (x : R) :
     cr.neg (cr.neg x) = x := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr x
 
-private theorem spec15s44_ptm_neg (cr : m177_CommRingCore R) (n : Nat) (f : R → R) (a : R) :
+private theorem spec15s44_ptm_neg (cr : smc_CommRingCore R) (n : Nat) (f : R → R) (a : R) :
     spec15s44_ptmEval cr n (fun z => cr.neg (f z)) a = cr.neg (spec15s44_ptmEval cr n f a) := by
   induction n generalizing a with
   | zero => rfl
@@ -2320,7 +2320,7 @@ private theorem spec15s44_ptm_neg (cr : m177_CommRingCore R) (n : Nat) (f : R �
     rw [ih a, ih (cr.add a (spec15s44_nat cr (Nat.pow 2 k))),
         cr.sub_def, cr.sub_def, spec15s44_neg_add, spec15s44_neg_neg]
 
-private theorem spec15s44_ptm1_shift_z3 (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_ptm1_shift_z3 (cr : smc_CommRingCore R) (a : R) :
     cr.sub (cr.mul (cr.mul a a) a)
            (cr.mul (cr.mul (cr.add a cr.one) (cr.add a cr.one)) (cr.add a cr.one)) =
     cr.neg (cr.add (cr.add (cr.mul (spec15s44_nat cr 3) (cr.mul a a))
@@ -2373,8 +2373,8 @@ private theorem spec15s44_int_ptm_eval :
 
 /-! #### Section 3: Public `Spec 15` S44 Theorems (`PTM_3x2`, `PTM_4`, `GF5`, `Bool`) -/
 
-/-- Exact stride-`(2, 4)` outer difference of `z²` equals `16 = 2 * 2 * 4` over ANY `m177_CommRingCore R`. -/
-private theorem spec15s44_diff24_z2 (cr : m177_CommRingCore R) (a : R) :
+/-- Exact stride-`(2, 4)` outer difference of `z²` equals `16 = 2 * 2 * 4` over ANY `smc_CommRingCore R`. -/
+private theorem spec15s44_diff24_z2 (cr : smc_CommRingCore R) (a : R) :
     cr.sub (cr.sub (cr.mul a a) (cr.mul (cr.add a (spec15s44_nat cr 2)) (cr.add a (spec15s44_nat cr 2))))
            (cr.sub (cr.mul (cr.add a (spec15s44_nat cr 4)) (cr.add a (spec15s44_nat cr 4)))
                    (cr.mul (cr.add (cr.add a (spec15s44_nat cr 4)) (spec15s44_nat cr 2))
@@ -2407,7 +2407,7 @@ private theorem spec15s44_diff24_z2 (cr : m177_CommRingCore R) (a : R) :
   exact (spec15s44_nat_mul cr 4 4).symm
 
 /-- Exact stride-`(2, 4)` outer difference of `z` equals `0`. -/
-private theorem spec15s44_diff24_z (cr : m177_CommRingCore R) (a : R) :
+private theorem spec15s44_diff24_z (cr : smc_CommRingCore R) (a : R) :
     cr.sub (cr.sub a (cr.add a (spec15s44_nat cr 2)))
            (cr.sub (cr.add a (spec15s44_nat cr 4)) (cr.add (cr.add a (spec15s44_nat cr 4)) (spec15s44_nat cr 2))) =
     cr.zero := by
@@ -2415,8 +2415,8 @@ private theorem spec15s44_diff24_z (cr : m177_CommRingCore R) (a : R) :
     intro x; rw [cr.sub_def, spec15s44_neg_add, ← cr.add_assoc, cr.add_neg_cancel, cr.zero_add]
   rw [hd a, hd (cr.add a (spec15s44_nat cr 4)), spec15s44_sub_self]
 
-/-- Exact `PTM_3` of `z³` over ANY `m177_CommRingCore R`: `PTM_3(z³, a) = -48` (`-3 * 16`). -/
-private theorem spec15s44_ptm3_z3_eq_neg48 (cr : m177_CommRingCore R) (a : R) :
+/-- Exact `PTM_3` of `z³` over ANY `smc_CommRingCore R`: `PTM_3(z³, a) = -48` (`-3 * 16`). -/
+private theorem spec15s44_ptm3_z3_eq_neg48 (cr : smc_CommRingCore R) (a : R) :
     spec15s44_ptmEval cr 3 (fun z => cr.mul (cr.mul z z) z) a = cr.neg (spec15s44_nat cr 48) := by
   have h1 : ∀ x : R,
       spec15s44_ptmEval cr 1 (fun z => cr.mul (cr.mul z z) z) x =
@@ -2464,8 +2464,8 @@ private theorem spec15s44_ptm3_z3_eq_neg48 (cr : m177_CommRingCore R) (a : R) :
       spec15s44_mul_zero, cr.add_zero, cr.add_zero, ← spec15s44_nat_mul]
 
 /-- Theorem 1: Repeated 8-tier `PTM_3 ++ PTM_3` annihilates any quadratic wafer-bow polynomial
-    `c0 + c1*z + c2*z²` over ANY `m177_CommRingCore R`. -/
-theorem spec15s44_ptm3x2_annihilates_deg2 (cr : m177_CommRingCore R) (c0 c1 c2 a : R) :
+    `c0 + c1*z + c2*z²` over ANY `smc_CommRingCore R`. -/
+theorem spec15s44_ptm3x2_annihilates_deg2 (cr : smc_CommRingCore R) (c0 c1 c2 a : R) :
     spec15s44_ptm3x2 cr (fun z => cr.add (cr.add c0 (cr.mul c1 z)) (cr.mul c2 (cr.mul z z))) a =
     cr.zero := by
   have h8 : ∀ x : R,
@@ -2479,8 +2479,8 @@ theorem spec15s44_ptm3x2_annihilates_deg2 (cr : m177_CommRingCore R) (c0 c1 c2 a
   unfold spec15s44_ptm3x2
   rw [h8 a, h8 (cr.add a (spec15s44_nat cr 8)), cr.add_zero]
 
-/-- Theorem 2: Exact recursive `PTM_3 ++ PTM_3` cubic leak `-96 * c3` over ANY `m177_CommRingCore R`. -/
-theorem spec15s44_ptm3x2_cubic_leak_neg96 (cr : m177_CommRingCore R) (c3 : R) :
+/-- Theorem 2: Exact recursive `PTM_3 ++ PTM_3` cubic leak `-96 * c3` over ANY `smc_CommRingCore R`. -/
+theorem spec15s44_ptm3x2_cubic_leak_neg96 (cr : smc_CommRingCore R) (c3 : R) :
     spec15s44_ptm3x2 cr (fun z => cr.mul c3 (cr.mul (cr.mul z z) z)) cr.zero =
     cr.mul c3 (cr.neg (spec15s44_nat cr 96)) := by
   unfold spec15s44_ptm3x2
@@ -2492,8 +2492,8 @@ theorem spec15s44_ptm3x2_cubic_leak_neg96 (cr : m177_CommRingCore R) (c3 : R) :
       ← spec15s44_neg_add, ← spec15s44_nat_add]
 
 /-- Theorem 3: Full 16-tier `PTM_4` annihilates `c0 + c1*z + c2*z² + c3*z³ = 0` identically
-    over ANY `m177_CommRingCore R`. -/
-theorem spec15s44_ptm4_annihilates_cubic_all (cr : m177_CommRingCore R) (c0 c1 c2 c3 : R) :
+    over ANY `smc_CommRingCore R`. -/
+theorem spec15s44_ptm4_annihilates_cubic_all (cr : smc_CommRingCore R) (c0 c1 c2 c3 : R) :
     spec15s44_ptmEval cr 4
       (fun z => cr.add (cr.add c0 (cr.mul c1 z))
                        (cr.add (cr.mul c2 (cr.mul z z)) (cr.mul c3 (cr.mul (cr.mul z z) z))))
@@ -2528,7 +2528,7 @@ abbrev spec15s44_gf5_sub (a b : GF5) : GF5 := GF5.sub a b
 
 abbrev spec15s44_gf5_mul : GF5 → GF5 → GF5 := GF5.mul
 
-abbrev spec15s44_gf5_cr : m177_CommRingCore GF5 := univGF5CommRingCore
+abbrev spec15s44_gf5_cr : smc_CommRingCore GF5 := univGF5CommRingCore
 
 /-- Theorem 5: `GF(5)` `PTM_4` quartic BIST: cubic sum = `z0`, `PTM_3 ++ PTM_3` cubic leak = `z4 = -96 mod 5`,
     and `PTM_4` quartic residual = `z1 = 1536 mod 5 ≠ z0`. -/
@@ -2557,15 +2557,15 @@ structure spec15s44_HaahState (R : Type u) where
   b011 : R
   b111 : R
 
-/-- Exact Haah `(S_A, S_B)` stabilizer syndrome pair over any `m177_CommRingCore R`. -/
-def spec15s44_haah_syndrome (cr : m177_CommRingCore R) (s : spec15s44_HaahState R) : R × R :=
+/-- Exact Haah `(S_A, S_B)` stabilizer syndrome pair over any `smc_CommRingCore R`. -/
+def spec15s44_haah_syndrome (cr : smc_CommRingCore R) (s : spec15s44_HaahState R) : R × R :=
   let sa := cr.sub (cr.add (cr.add s.a000 s.a100) (cr.add s.a010 s.a001))
                    (cr.add (cr.add s.b000 s.b110) (cr.add s.b101 s.b011))
   let sb := cr.sub (cr.add (cr.add s.b111 s.b011) (cr.add s.b101 s.b110))
                    (cr.add (cr.add s.a111 s.a100) (cr.add s.a010 s.a001))
   (sa, sb)
 
-def spec15s44_f2_cr : m177_CommRingCore Bool where
+def spec15s44_f2_cr : smc_CommRingCore Bool where
   zero := false
   one := true
   add := Bool.xor
@@ -2586,27 +2586,27 @@ def spec15s44_f2_cr : m177_CommRingCore Bool where
   left_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
   right_distrib := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
 
-def spec15s44_st_valid (cr : m177_CommRingCore R) : spec15s44_HaahState R :=
+def spec15s44_st_valid (cr : smc_CommRingCore R) : spec15s44_HaahState R :=
   ⟨cr.one, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero,
    cr.one, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def spec15s44_st_a000 (cr : m177_CommRingCore R) : spec15s44_HaahState R :=
+def spec15s44_st_a000 (cr : smc_CommRingCore R) : spec15s44_HaahState R :=
   ⟨cr.one, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def spec15s44_st_b111 (cr : m177_CommRingCore R) : spec15s44_HaahState R :=
+def spec15s44_st_b111 (cr : smc_CommRingCore R) : spec15s44_HaahState R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.one⟩
 
-def spec15s44_st_dx (cr : m177_CommRingCore R) : spec15s44_HaahState R :=
+def spec15s44_st_dx (cr : smc_CommRingCore R) : spec15s44_HaahState R :=
   ⟨cr.one, cr.one, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def spec15s44_st_dy (cr : m177_CommRingCore R) : spec15s44_HaahState R :=
+def spec15s44_st_dy (cr : smc_CommRingCore R) : spec15s44_HaahState R :=
   ⟨cr.one, cr.zero, cr.one, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def spec15s44_st_dz (cr : m177_CommRingCore R) : spec15s44_HaahState R :=
+def spec15s44_st_dz (cr : smc_CommRingCore R) : spec15s44_HaahState R :=
   ⟨cr.one, cr.zero, cr.zero, cr.one, cr.zero, cr.zero, cr.zero, cr.zero,
    cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
@@ -2674,7 +2674,7 @@ theorem spec15s44_haah_dual_field_completeness :
 /-- 3-component directional stabilizer syndrome resolving `dx`, `dy`, and `dz` axis dipoles
     independently (unlike the symmetric 2-component `(sa, sb)` syndrome which maps all three
     axis dipoles to `(GF5.z2, GF5.z4)`). -/
-def spec15s44_haah_dir_syndrome (cr : m177_CommRingCore R) (s : spec15s44_HaahState R) :
+def spec15s44_haah_dir_syndrome (cr : smc_CommRingCore R) (s : spec15s44_HaahState R) :
     R × R × R :=
   (cr.sub (cr.add s.a100 s.b110) (cr.add s.a110 s.b100),
    cr.sub (cr.add s.a010 s.b011) (cr.add s.a011 s.b010),
@@ -2945,29 +2945,29 @@ section Suite_Spec15_S46
 
 /-! ## Ring & Field Algebraic Helpers -/
 
-private abbrev spec15s46_mul_zero {R : Type u} (r : m177_CommRingCore R) (a : R) :
+private abbrev spec15s46_mul_zero {R : Type u} (r : smc_CommRingCore R) (a : R) :
     r.mul a r.zero = r.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero r a
-private abbrev spec15s46_zero_mul {R : Type u} (r : m177_CommRingCore R) (a : R) :
+private abbrev spec15s46_zero_mul {R : Type u} (r : smc_CommRingCore R) (a : R) :
     r.mul r.zero a = r.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul r a
-private abbrev spec15s46_neg_unique {R : Type u} (r : m177_CommRingCore R) {a b : R}
+private abbrev spec15s46_neg_unique {R : Type u} (r : smc_CommRingCore R) {a b : R}
     (h : r.add a b = r.zero) : b = r.neg a := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_unique r h
-private abbrev spec15s46_neg_zero {R : Type u} (r : m177_CommRingCore R) :
+private abbrev spec15s46_neg_zero {R : Type u} (r : smc_CommRingCore R) :
     r.neg r.zero = r.zero := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero r
-private abbrev spec15s46_neg_neg {R : Type u} (r : m177_CommRingCore R) (a : R) :
+private abbrev spec15s46_neg_neg {R : Type u} (r : smc_CommRingCore R) (a : R) :
     r.neg (r.neg a) = a := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg r a
-private abbrev spec15s46_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private abbrev spec15s46_mul_neg {R : Type u} (r : smc_CommRingCore R) (a b : R) :
     r.mul a (r.neg b) = r.neg (r.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg r a b
-private abbrev spec15s46_neg_mul {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private abbrev spec15s46_neg_mul {R : Type u} (r : smc_CommRingCore R) (a b : R) :
     r.mul (r.neg a) b = r.neg (r.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul r a b
-private abbrev spec15s46_neg_mul_neg {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private abbrev spec15s46_neg_mul_neg {R : Type u} (r : smc_CommRingCore R) (a b : R) :
     r.mul (r.neg a) (r.neg b) = r.mul a b := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg r a b
-private abbrev spec15s46_neg_add {R : Type u} (r : m177_CommRingCore R) (a b : R) :
+private abbrev spec15s46_neg_add {R : Type u} (r : smc_CommRingCore R) (a b : R) :
     r.neg (r.add a b) = r.add (r.neg a) (r.neg b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add r a b
 
 
 
 def spec15s46_ringOfNonOrderedField (K : Type u) [inst : NonOrderedField K] :
-    m177_CommRingCore K where
+    smc_CommRingCore K where
   zero := inst.zero
   one := inst.one
   add := fun a b => a + b
@@ -2995,42 +2995,42 @@ structure spec15s46_Vec3 (R : Type u) where
   y : R
   z : R
 
-def spec15s46_vZero {R : Type u} (r : m177_CommRingCore R) : spec15s46_Vec3 R :=
+def spec15s46_vZero {R : Type u} (r : smc_CommRingCore R) : spec15s46_Vec3 R :=
   ⟨r.zero, r.zero, r.zero⟩
 
-def spec15s46_vAdd {R : Type u} (r : m177_CommRingCore R)
+def spec15s46_vAdd {R : Type u} (r : smc_CommRingCore R)
     (u v : spec15s46_Vec3 R) : spec15s46_Vec3 R :=
   ⟨r.add u.x v.x, r.add u.y v.y, r.add u.z v.z⟩
 
-def spec15s46_vSub {R : Type u} (r : m177_CommRingCore R)
+def spec15s46_vSub {R : Type u} (r : smc_CommRingCore R)
     (u v : spec15s46_Vec3 R) : spec15s46_Vec3 R :=
   ⟨r.sub u.x v.x, r.sub u.y v.y, r.sub u.z v.z⟩
 
-def spec15s46_vScale {R : Type u} (r : m177_CommRingCore R)
+def spec15s46_vScale {R : Type u} (r : smc_CommRingCore R)
     (s : R) (v : spec15s46_Vec3 R) : spec15s46_Vec3 R :=
   ⟨r.mul s v.x, r.mul s v.y, r.mul s v.z⟩
 
-def spec15s46_dot3 {R : Type u} (r : m177_CommRingCore R)
+def spec15s46_dot3 {R : Type u} (r : smc_CommRingCore R)
     (u v : spec15s46_Vec3 R) : R :=
   r.add (r.add (r.mul u.x v.x) (r.mul u.y v.y)) (r.mul u.z v.z)
 
-def spec15s46_normSq3 {R : Type u} (r : m177_CommRingCore R) (d : spec15s46_Vec3 R) : R :=
+def spec15s46_normSq3 {R : Type u} (r : smc_CommRingCore R) (d : spec15s46_Vec3 R) : R :=
   spec15s46_dot3 r d d
 
 /-- Spin-1 Maxwell-curl operator `M(d) v = d × v`. -/
-def spec15s46_curlApply {R : Type u} (r : m177_CommRingCore R)
+def spec15s46_curlApply {R : Type u} (r : smc_CommRingCore R)
     (d v : spec15s46_Vec3 R) : spec15s46_Vec3 R :=
   ⟨r.sub (r.mul d.y v.z) (r.mul d.z v.y),
    r.sub (r.mul d.z v.x) (r.mul d.x v.z),
    r.sub (r.mul d.x v.y) (r.mul d.y v.x)⟩
 
 /-- Coupled 3-port Spin-1 MNA admittance action `(y • I_3 + M(d)) v`. -/
-def spec15s46_mnaApply {R : Type u} (r : m177_CommRingCore R)
+def spec15s46_mnaApply {R : Type u} (r : smc_CommRingCore R)
     (y : R) (d v : spec15s46_Vec3 R) : spec15s46_Vec3 R :=
   spec15s46_vAdd r (spec15s46_vScale r y v) (spec15s46_curlApply r d v)
 
-/-- Theorem 1: Longitudinal zero-curl flat-band mode `M(d) · d = 0` over any `m177_CommRingCore R`. -/
-theorem spec15s46_curl_longitudinal_zero {R : Type u} (r : m177_CommRingCore R)
+/-- Theorem 1: Longitudinal zero-curl flat-band mode `M(d) · d = 0` over any `smc_CommRingCore R`. -/
+theorem spec15s46_curl_longitudinal_zero {R : Type u} (r : smc_CommRingCore R)
     (d : spec15s46_Vec3 R) :
     spec15s46_curlApply r d d = spec15s46_vZero r := by
   unfold spec15s46_curlApply spec15s46_vZero
@@ -3043,7 +3043,7 @@ theorem spec15s46_curl_longitudinal_zero {R : Type u} (r : m177_CommRingCore R)
   rw [hx, hy, hz]
 
 /-- Linearity of `M(d)` under scalar multiplication. -/
-private theorem spec15s46_curl_scale {R : Type u} (r : m177_CommRingCore R)
+private theorem spec15s46_curl_scale {R : Type u} (r : smc_CommRingCore R)
     (d v : spec15s46_Vec3 R) (s : R) :
     spec15s46_curlApply r d (spec15s46_vScale r s v) =
     spec15s46_vScale r s (spec15s46_curlApply r d v) := by
@@ -3104,7 +3104,7 @@ def spec15s46_cInv {F : Type u} [inst : OrderedField F] (a : ComplexExt F) : Com
   ⟨a.re / n, (-a.im) / n⟩
 
 private def spec15s46_ringOfOrderedField (F : Type u) [inst : OrderedField F] :
-    m177_CommRingCore F where
+    smc_CommRingCore F where
   zero := inst.zero
   one := inst.one
   add := fun a b => a + b
@@ -3262,7 +3262,7 @@ theorem spec15s46_spin1_mna_longitudinal_complex {F : Type u} [inst : OrderedFie
 
 /-- Theorem 4: On any transverse vector `v` orthogonal to `d` (`⟨d, v⟩ = 0`),
     the squared Spin-1 curl acts as scalar multiplication by `-‖d‖²`. -/
-theorem spec15s46_spin1_curl_sq_on_transverse {R : Type u} (r : m177_CommRingCore R)
+theorem spec15s46_spin1_curl_sq_on_transverse {R : Type u} (r : smc_CommRingCore R)
     (d v : spec15s46_Vec3 R) (horth : spec15s46_dot3 r d v = r.zero) :
     spec15s46_curlApply r d (spec15s46_curlApply r d v) =
     spec15s46_vScale r (r.neg (spec15s46_normSq3 r d)) v := by
@@ -3349,7 +3349,7 @@ theorem spec15s46_spin1_curl_sq_on_transverse {R : Type u} (r : m177_CommRingCor
 
 /-- Theorem 5: Exact factored transverse AC MNA identity giving split poles `y² + ‖d‖² = 0`:
     `(y • I_3 - M(d)) ((y • I_3 + M(d)) v) = (y² + ‖d‖²) • v` for any `⟨d, v⟩ = 0`. -/
-theorem spec15s46_spin1_transverse_split_poles {R : Type u} (r : m177_CommRingCore R)
+theorem spec15s46_spin1_transverse_split_poles {R : Type u} (r : smc_CommRingCore R)
     (y : R) (d v : spec15s46_Vec3 R) (horth : spec15s46_dot3 r d v = r.zero) :
     spec15s46_mnaApply r y (spec15s46_vScale r (r.neg r.one) d) (spec15s46_mnaApply r y d v) =
     spec15s46_vScale r (r.add (r.mul y y) (spec15s46_normSq3 r d)) v := by
@@ -3392,8 +3392,8 @@ theorem spec15s46_spin1_transverse_split_poles {R : Type u} (r : m177_CommRingCo
   rw [hc v.x _, hc v.y _, hc v.z _]
 
 /-- Theorem 6: Universal Spin-1 cubic Cayley–Hamilton identity `M(d)³ = -‖d‖² • M(d)`
-    over any `m177_CommRingCore R`. -/
-theorem spec15s46_spin1_curl_cube_identity {R : Type u} (r : m177_CommRingCore R)
+    over any `smc_CommRingCore R`. -/
+theorem spec15s46_spin1_curl_cube_identity {R : Type u} (r : smc_CommRingCore R)
     (d v : spec15s46_Vec3 R) :
     spec15s46_curlApply r d (spec15s46_curlApply r d (spec15s46_curlApply r d v)) =
     spec15s46_vScale r (r.neg (spec15s46_normSq3 r d)) (spec15s46_curlApply r d v) := by
@@ -3438,7 +3438,7 @@ abbrev spec15s46_gf5Sub (a b : GF5) : GF5 := GF5.sub a b
 
 abbrev spec15s46_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
-abbrev spec15s46_gf5Ring : m177_CommRingCore GF5 := univGF5CommRingCore
+abbrev spec15s46_gf5Ring : smc_CommRingCore GF5 := univGF5CommRingCore
 
 /-- Theorem 7: In `GF5`, the Pythagorean Spin-1 coupling `d = (3, 4, 0)` has `‖d‖² = 3² + 4² = 0`
     and exact nilpotent triple-point coalescence `(M(3, 4, 0))³ = 0` on every vector `v`. -/
@@ -3460,22 +3460,22 @@ theorem spec15s46_gf5_pythagorean_triple_point (v : spec15s46_Vec3 GF5) :
 
 abbrev spec15s46_Quat (R : Type u) : Type u := FieldLean.Core.UQuat R
 
-def spec15s46_qMul {R : Type u} (r : m177_CommRingCore R)
+def spec15s46_qMul {R : Type u} (r : smc_CommRingCore R)
     (p q : spec15s46_Quat R) : spec15s46_Quat R :=
   ⟨r.sub (r.sub (r.sub (r.mul p.w q.w) (r.mul p.x q.x)) (r.mul p.y q.y)) (r.mul p.z q.z),
    r.sub (r.add (r.add (r.mul p.w q.x) (r.mul p.x q.w)) (r.mul p.y q.z)) (r.mul p.z q.y),
    r.add (r.add (r.sub (r.mul p.w q.y) (r.mul p.x q.z)) (r.mul p.y q.w)) (r.mul p.z q.x),
    r.add (r.sub (r.add (r.mul p.w q.z) (r.mul p.x q.y)) (r.mul p.y q.x)) (r.mul p.z q.w)⟩
 
-def spec15s46_qConj {R : Type u} (r : m177_CommRingCore R) (q : spec15s46_Quat R) :
+def spec15s46_qConj {R : Type u} (r : smc_CommRingCore R) (q : spec15s46_Quat R) :
     spec15s46_Quat R :=
   ⟨q.w, r.neg q.x, r.neg q.y, r.neg q.z⟩
 
-def spec15s46_qNormSq {R : Type u} (r : m177_CommRingCore R) (q : spec15s46_Quat R) : R :=
+def spec15s46_qNormSq {R : Type u} (r : smc_CommRingCore R) (q : spec15s46_Quat R) : R :=
   r.add (r.add (r.mul q.w q.w) (r.mul q.x q.x)) (r.add (r.mul q.y q.y) (r.mul q.z q.z))
 
-/-- Cyclicity of the quaternion real trace `Re(p q) = Re(q p)` over any `m177_CommRingCore R`. -/
-private theorem spec15s46_qRe_comm {R : Type u} (r : m177_CommRingCore R)
+/-- Cyclicity of the quaternion real trace `Re(p q) = Re(q p)` over any `smc_CommRingCore R`. -/
+private theorem spec15s46_qRe_comm {R : Type u} (r : smc_CommRingCore R)
     (p q : spec15s46_Quat R) :
     (spec15s46_qMul r p q).w = (spec15s46_qMul r q p).w := by
   unfold spec15s46_qMul; dsimp only [FieldLean.Core.UQuat.w]
@@ -4035,14 +4035,14 @@ theorem spec15s48_ep_root_hierarchy {F : Type u} [OrderedField F]
 
 /-! ## HOSTE Bulk Unit-Cell Reciprocity & Edge Skin Accumulation -/
 
-private def spec15s48_rpow {R : Type u} (CR : m177_CommRingCore R) (x : R) : Nat → R
+private def spec15s48_rpow {R : Type u} (CR : smc_CommRingCore R) (x : R) : Nat → R
   | 0 => CR.one
   | n + 1 => CR.mul x (spec15s48_rpow CR x n)
 
 /-- **Theorem S48.4 (HOSTE `N`-Cell Bulk Reciprocity `(r_A * r_B)^N = 1`)**:
-In any `m177_CommRingCore R`, whenever sublattices `A` and `B` satisfy `r_A * r_B = 1`,
+In any `smc_CommRingCore R`, whenever sublattices `A` and `B` satisfy `r_A * r_B = 1`,
 an arbitrary `N`-unit-cell bulk chain exhibits exact unit-determinant reciprocity. -/
-theorem spec15s48_hoste_bulk_reciprocity_pow {R : Type u} (CR : m177_CommRingCore R)
+theorem spec15s48_hoste_bulk_reciprocity_pow {R : Type u} (CR : smc_CommRingCore R)
     (rA rB : R) (hrec : CR.mul rA rB = CR.one) (N : Nat) :
     spec15s48_rpow CR (CR.mul rA rB) N = CR.one := by
   rw [hrec]
@@ -4086,9 +4086,9 @@ theorem spec15s48_hoste_edge_skin_growth {F : Type u} [OrderedField F]
 /-! ## Lossless Gyrator Power Conservation Across Any `M`-Gyrator Network -/
 
 /-- **Theorem S48.6 (Single Gyrator Pair Zero Instantaneous Power)**:
-In any `m177_CommRingCore R`, a gyrator with transconductance `γ` linking node voltages
+In any `smc_CommRingCore R`, a gyrator with transconductance `γ` linking node voltages
 `V_i, V_j` absorbs exactly zero power: `V_i * (γ * V_j) + V_j * (-(γ * V_i)) = 0`. -/
-theorem spec15s48_gyrator_pair_zero_power {R : Type u} (CR : m177_CommRingCore R)
+theorem spec15s48_gyrator_pair_zero_power {R : Type u} (CR : smc_CommRingCore R)
     (g vi vj : R) :
     CR.add (CR.mul vi (CR.mul g vj)) (CR.mul vj (CR.neg (CR.mul g vi))) = CR.zero := by
   have hmul_zero : ∀ a : R, CR.mul a CR.zero = CR.zero := fun a => by
@@ -4111,7 +4111,7 @@ theorem spec15s48_gyrator_pair_zero_power {R : Type u} (CR : m177_CommRingCore R
   exact CR.add_neg_cancel _
 
 /-- Total instantaneous power across a list of `(g, vi, vj)` gyrator edges. -/
-private def spec15s48_gyrator_total_power {R : Type u} (CR : m177_CommRingCore R) :
+private def spec15s48_gyrator_total_power {R : Type u} (CR : smc_CommRingCore R) :
     List (R × R × R) → R
   | [] => CR.zero
   | (g, vi, vj) :: rest =>
@@ -4120,8 +4120,8 @@ private def spec15s48_gyrator_total_power {R : Type u} (CR : m177_CommRingCore R
 
 /-- **Theorem S48.7 (`M`-Gyrator HOSTE Network Zero Total Power)**:
 By structural induction over any finite list of `M` gyrators in a `HOSTE` lattice,
-total power absorbed by all gyrators is identically `0` over any `m177_CommRingCore R`. -/
-theorem spec15s48_gyrator_network_zero_power {R : Type u} (CR : m177_CommRingCore R)
+total power absorbed by all gyrators is identically `0` over any `smc_CommRingCore R`. -/
+theorem spec15s48_gyrator_network_zero_power {R : Type u} (CR : smc_CommRingCore R)
     (edges : List (R × R × R)) :
     spec15s48_gyrator_total_power CR edges = CR.zero := by
   induction edges with
@@ -4169,13 +4169,13 @@ section Suite_Spec15_S49
 
 /-- Exact differential current of one symmetric `2×2` stalk `[[gp, gm], [gm, gp]]`
     driven by `(vd, -vd)`. -/
-def spec15s49_row_i_diff {R : Type u} (c : m177_CommRingCore R) (gp gm vd : R) : R :=
+def spec15s49_row_i_diff {R : Type u} (c : smc_CommRingCore R) (gp gm vd : R) : R :=
   let ip := c.add (c.mul gp vd) (c.mul gm (c.neg vd))
   let in_ := c.add (c.mul gm vd) (c.mul gp (c.neg vd))
   c.sub ip in_
 
 /-- THEOREM 1: Single-row differential current simplifies to `(1 + 1) * (gp - gm) * vd`. -/
-theorem spec15s49_row_diff_current_exact {R : Type u} (c : m177_CommRingCore R)
+theorem spec15s49_row_diff_current_exact {R : Type u} (c : smc_CommRingCore R)
     (gp gm vd : R) :
     spec15s49_row_i_diff c gp gm vd =
     c.mul (c.add c.one c.one) (c.mul (c.sub gp gm) vd) := by
@@ -4202,8 +4202,8 @@ theorem spec15s49_row_prewarp_wire_and_tia_cancel {F : Type u} [O : OrderedField
   show dd * (gd / dd) = gd
   rw [O.div_def, O.mul_comm gd (O.inv dd), ← O.mul_assoc, O.mul_inv_cancel hd_ne, O.one_mul]
 
-/-- THEOREM 3: Hierarchical 2-tile × 4-row partition additivity over any `m177_CommRingCore R`. -/
-theorem spec15s49_tiled_mvm_partition_additivity {R : Type u} (c : m177_CommRingCore R)
+/-- THEOREM 3: Hierarchical 2-tile × 4-row partition additivity over any `smc_CommRingCore R`. -/
+theorem spec15s49_tiled_mvm_partition_additivity {R : Type u} (c : smc_CommRingCore R)
     (i0 i1 i2 i3 i4 i5 i6 i7 : R) :
     let tile0 := c.add (c.add i0 i1) (c.add i2 i3)
     let tile1 := c.add (c.add i4 i5) (c.add i6 i7)
@@ -4218,7 +4218,7 @@ theorem spec15s49_tiled_mvm_partition_additivity {R : Type u} (c : m177_CommRing
 
 /-- THEOREM 4: Exact 2-tile × 4-row hierarchical differential MAC output equals
     `(1 + 1) * ∑_{k=0}^7 (gp_k - gm_k) * vd_k`. -/
-theorem spec15s49_tiled_mvm_exact_mac {R : Type u} (c : m177_CommRingCore R)
+theorem spec15s49_tiled_mvm_exact_mac {R : Type u} (c : smc_CommRingCore R)
     (gp0 gm0 vd0 gp1 gm1 vd1 gp2 gm2 vd2 gp3 gm3 vd3
      gp4 gm4 vd4 gp5 gm5 vd5 gp6 gm6 vd6 gp7 gm7 vd7 : R) :
     let r := fun gp gm vd => spec15s49_row_i_diff c gp gm vd
@@ -4733,7 +4733,7 @@ end Suite_Spec15_S50
 /-! ### Spec 15 Unified Cross-Module 8-Tier 3D-IC SoC Signoff Theorem -/
 
 theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
-    {R : Type u} (CR : m177_CommRingCore R)
+    {R : Type u} (CR : smc_CommRingCore R)
     {F : Type u} [OrderedField F] :
     (∀ i : Fin 8,
       match i.val with
@@ -4742,21 +4742,21 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
       | 2 => spec15s41_isCombLoopFree = true
       | 3 => spec15s41_extPortCounts = (8, 8)
       | 4 => spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true
-      | 5 => m192s40_gdsii_xy_bytes 5 = 44
-      | 6 => m192s40_gdsii_stack_bytes 8 = 352
+      | 5 => pohS40_gdsii_xy_bytes 5 = 44
+      | 6 => pohS40_gdsii_stack_bytes 8 = 352
       | _ => (t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
     (∀ (p : spec15s43_CTree64Params F) (s1 s2 : Fin 6 → Bool),
       spec15s43_csub (spec15s43_delay64 p s1) (spec15s43_delay64 p s2) = spec15s43_czero) ∧
     ((∀ (s y e : GF5), e ≠ GF5.z0 →
         spec15s50_gf5_misr_step s (spec15s50_gf5_add y e) ≠ spec15s50_gf5_misr_step s y) ∧
      spec15s47_of_nat (F := F) 50 + spec15s47_of_nat 75 / spec15s47_of_nat 3 = spec15s47_of_nat 75) ∧
-    (((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
-      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
+    (((1 : F) - cotsJet_normPowerTransfer ((1 : F) / (cotsJet_twenty (F := F))) = (1 : F) / cotsJet_c1681 ∧
+      (1 : F) / (cotsJet_c1681 (F := F)) < (1 : F) / cotsJet_c1600) ∧
      ((∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
         t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
-      (∀ (x y : m192s12_Oct R),
-        m192s12_octNormSq CR (m192s12_octMul CR x y) =
-          CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y)) ∧
+      (∀ (x y : pohS12_Oct R),
+        pohS12_octNormSq CR (pohS12_octMul CR x y) =
+          CR.mul (pohS12_octNormSq CR x) (pohS12_octNormSq CR y)) ∧
       (∀ (b : F) (bNat : Nat) (c_leaf : F)
          (r_branch c_branch : Nat → Fin bNat → F) (c_ref : Nat → F),
         (∀ (lvl : Nat) (i j : Fin bNat),
@@ -4765,23 +4765,23 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
           b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p1 -
             b10s07_treeBranchElmoreDelay b bNat c_leaf r_branch c_branch c_ref L p2 =
           OrderedField.zero) ∧
-      (∀ {A B : m189j_SoCPortObj (ComplexExt F)}
-         (f : (disc_m189_SyncIrECat (ComplexExt F)).Hom A B),
-        ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).sta.clockSkew = 0 ∧
-        ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map f).gdsii.lvsResidual = 0))) := by
-  have h186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
-  have hgds := m192s40_8tier_gdsii_koz_budget
-  have h_rp2 := b10_m191_rp2_cw_torsion_bridge CR
+      (∀ {A B : syncSoc_SoCPortObj (ComplexExt F)}
+         (f : (disc_sync_SyncIrECat (ComplexExt F)).Hom A B),
+        ((disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map f).sta.clockSkew = 0 ∧
+        ((disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map f).gdsii.lvsResidual = 0))) := by
+  have h186 := (cots_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
+  have hgds := pohS40_8tier_gdsii_koz_budget
+  have h_rp2 := b10_hdl_rp2_cw_torsion_bridge CR
   refine ⟨fun ⟨i, hi⟩ => ?_,
           spec15s43_delay64_path_independent,
           ⟨spec15s50_gf5_misr_fault_detection, spec15s47_hyperbolic_tapered_fixed_point_75⟩,
           ⟨⟨h186.1.1, h186.1.2.1⟩,
            ⟨h_rp2.2.1,
-            fun x y => m192s12_degen_graves_eight_square CR x y,
+            fun x y => pohS12_degen_graves_eight_square CR x y,
             fun b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2 =>
               b10s07_treeBranchElmoreDelay_zero_skew b bNat c_leaf r_branch c_branch c_ref h_sym L p1 p2,
-            fun f => ⟨((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.1,
-                      ((disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.2⟩⟩⟩⟩
+            fun f => ⟨((disc_nof_sync_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.1,
+                      ((disc_nof_sync_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)).1 f).2.2⟩⟩⟩⟩
   match i with
   | 0 => exact spec15s41_soc_block_count
   | 1 => exact spec15s41_soc_edge_count
@@ -4798,7 +4798,7 @@ theorem spec15_eight_tier_3dic_topological_foundry_soc_complete_signoff
 
 /-- Unified master signoff wiring ALL 10 slices (`S41`–`S50`) together. -/
 theorem spec15_all_slices_s41_s50_unified_signoff
-    {R : Type u} (CR : m177_CommRingCore R)
+    {R : Type u} (CR : smc_CommRingCore R)
     {F : Type u} [OrderedField F] :
     ((∀ i : Fin 8,
         match i.val with
@@ -4807,8 +4807,8 @@ theorem spec15_all_slices_s41_s50_unified_signoff
         | 2 => spec15s41_isCombLoopFree = true
         | 3 => spec15s41_extPortCounts = (8, 8)
         | 4 => spec15s41_allTiersTwo [0, 1, 2, 3, 4, 5, 6, 7] = true
-        | 5 => m192s40_gdsii_xy_bytes 5 = 44
-        | 6 => m192s40_gdsii_stack_bytes 8 = 352
+        | 5 => pohS40_gdsii_xy_bytes 5 = 44
+        | 6 => pohS40_gdsii_stack_bytes 8 = 352
         | _ => (t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
      (∀ (y : spec15s42_Oct GF5) (d : Fin 3) (k1 k2 k3 : Bool)
         (v : spec15s46_Vec3 GF5) (s y_m e : GF5),
@@ -4869,24 +4869,24 @@ theorem spec15_all_slices_s41_s50_unified_signoff
          ⟨spec15s48_gyrator_network_zero_power CR, h_base.2.2.2.2.1⟩⟩
 
 /-- Full 20-track cross-module signoff directly consuming one theorem from each of
-    the 19 upstream prefixes (`m176_`, `m191_`, `m192_`, `t03_`..`t20_`) so
+    the 19 upstream prefixes (`nofOsc_`, `hdl_`, `poh_`, `t03_`..`t20_`) so
     `Discovery.lean --specs --strict-audit` reports `zeroCrossEdgePrefixes = 0`. -/
 theorem spec15_full_20track_3dic_topological_signoff
-    {R : Type u} (CR : m177_CommRingCore R)
+    {R : Type u} (CR : smc_CommRingCore R)
     {F : Type u} [OrderedField F]
     (G1 G2 : F) (hG1 : (0 : F) ≤ G1) (hG2 : (0 : F) ≤ G2) (v1 v2 : F)
-    (k : Nat) (x y z : m192s12_Oct R) (J : t03_CubeC1 F)
+    (k : Nat) (x y z : pohS12_Oct R) (J : t03_CubeC1 F)
     (c0 cx cy cz cxy cyz czx : R)
     (C_d C_o M_d M_o v_ap v_am di_ap di_am : R)
     (ex ey ez bx by_ bz : R)
     (τ_stage L : Nat) (rz inv_rz : R) (h_inv : CR.mul rz inv_rz = CR.one)
     (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 : R) :
-    ((0 : F) ≤ m176_p01_ohmicPower2 G1 G2 v1 v2) ∧
+    ((0 : F) ≤ nofOsc_p01_ohmicPower2 G1 G2 v1 v2) ∧
     (∀ b : Bool,
       if b then 2 * (k + 6) < (k + 6) * (k + 5)
       else t17_tree_elmore_delay τ_stage L = L * τ_stage) ∧
-    (m192s12_octNormSq CR (m192s12_octMul CR (m192s12_octMul CR x y) z) =
-      CR.mul (CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y)) (m192s12_octNormSq CR z)) ∧
+    (pohS12_octNormSq CR (pohS12_octMul CR (pohS12_octMul CR x y) z) =
+      CR.mul (CR.mul (pohS12_octNormSq CR x) (pohS12_octNormSq CR y)) (pohS12_octNormSq CR z)) ∧
     (OrderedField.zero ≤ t03_Cube_inner1 (t03_FieldRing F) J J) ∧
     ((t04_D_fracton CR (t04_bilinear_potential CR c0 cx cy cz cxy cyz czx)).pxyz = CR.zero) ∧
     (∀ i : Fin 5,
@@ -4911,12 +4911,12 @@ theorem spec15_full_20track_3dic_topological_signoff
     (CR.mul inv_rz rz = CR.one) ∧
     (t20_thue_morse_4tier_diff_xtalk CR Cd0 Cd1 Co0 Co1 v_ap v_am = CR.zero ∧
      t20_thue_morse_4tier_diff_xtalk CR Md0 Md1 Mo0 Mo1 di_ap di_am = CR.zero) := by
-  refine ⟨m176_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
+  refine ⟨nofOsc_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
           fun b => by
             cases b
             · exact t17_tree_elmore_linear τ_stage L
-            · exact (m191_m186_kron_star_clique_bom_saving k).2.2,
-          m192_oct_cascade3_norm_invariant CR x y z,
+            · exact (hdl_cots_kron_star_clique_bom_saving k).2.2,
+          poh_oct_cascade3_norm_invariant CR x y z,
           t03_Cube_inner1_self_nonneg F J,
           t04_octupole_7d_gauge_kernel CR c0 cx cy cz cxy cyz czx,
           fun ⟨i, hi⟩ => ?_,

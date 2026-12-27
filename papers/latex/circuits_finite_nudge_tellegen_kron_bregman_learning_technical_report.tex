@@ -98,16 +98,16 @@ Subtracting free ($0$) and current-nudged ($\beta$) KCL states on any resistive 
 \begin{equation}
   \widehat{G}_p^{\mathrm{CB}}(\beta) \coloneqq -\frac{v_p^0 (v_p^\beta - v_p^0)}{\beta} = \frac{\partial \mathcal{L}}{\partial g_p}
 \end{equation}
-with identically zero $O(\beta)$ truncation bias at arbitrary finite $\beta \neq 0$ (\lid{m169\ub{}exact\ub{}zero\ub{}bias\ub{}finite\ub{}beta\ub{}linear\ub{}and\ub{}active\ub{}cone\ub{}relu}), extending identically to finite 30--50\% digipot conductance jumps $\Delta g_p$ (\lid{m169\ub{}exact\ub{}finite\ub{}nudge\ub{}jump\ub{}tellegen\ub{}kron\ub{}identity}).
+with identically zero $O(\beta)$ truncation bias at arbitrary finite $\beta \neq 0$ (\lid{fnJump\ub{}exact\ub{}zero\ub{}bias\ub{}finite\ub{}beta\ub{}linear\ub{}and\ub{}active\ub{}cone\ub{}relu}), extending identically to finite 30--50\% digipot conductance jumps $\Delta g_p$ (\lid{fnJump\ub{}exact\ub{}finite\ub{}nudge\ub{}jump\ub{}tellegen\ub{}kron\ub{}identity}).
 
 \begin{theorem}[Squared Bregman--Tellegen Bound \& Passive Diode Primal-Dual LP Sandwich]\leavevmode
 \begin{enumerate}\setlength{\itemsep}{1pt}
-  \item In any passive monotone nonlinear mesh, the local sensitivity cap $\sum_d g_{\mathrm{diff},d}^0 (\delta^{(p)} v_d)^2 \le \frac{(v_p^0)^2}{4 g_p}$ (\lid{m169\ub{}universal\ub{}local\ub{}rayleigh\ub{}tellegen\ub{}sensitivity\ub{}cap}) yields a topology-free, $\sqrt{\cdot}$-free Squared Bregman--Tellegen bound on nonlinear gradient error (\lid{m169\ub{}squared\ub{}bregman\ub{}tellegen\ub{}one\ub{}sided\ub{}nonlinear\ub{}bound}).
+  \item In any passive monotone nonlinear mesh, the local sensitivity cap $\sum_d g_{\mathrm{diff},d}^0 (\delta^{(p)} v_d)^2 \le \frac{(v_p^0)^2}{4 g_p}$ (\lid{fnJump\ub{}universal\ub{}local\ub{}rayleigh\ub{}tellegen\ub{}sensitivity\ub{}cap}) yields a topology-free, $\sqrt{\cdot}$-free Squared Bregman--Tellegen bound on nonlinear gradient error (\lid{fnJump\ub{}squared\ub{}bregman\ub{}tellegen\ub{}one\ub{}sided\ub{}nonlinear\ub{}bound}).
   \item In any passive diode-offset network solving a Shortest-Path LP, the primal-dual duality gap equals total diode Joule dissipation identically:
   \begin{equation}
     J^\top u^{\mathrm{phys}} - c^\top i^{\mathrm{phys}} = P_{\mathrm{diss}}^{\mathrm{diode}} \ge 0,
   \end{equation}
-  sandwiching the exact LP optimum while extinguishing all suboptimal chords (\lid{m169\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}fenchel\ub{}tellegen\ub{}sandwich}, \lid{m169\ub{}passive\ub{}diode\ub{}suboptimal\ub{}chord\ub{}extinction}).
+  sandwiching the exact LP optimum while extinguishing all suboptimal chords (\lid{fnJump\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}fenchel\ub{}tellegen\ub{}sandwich}, \lid{fnJump\ub{}passive\ub{}diode\ub{}suboptimal\ub{}chord\ub{}extinction}).
 \end{enumerate}
 \end{theorem}
 
@@ -133,7 +133,7 @@ with identically zero $O(\beta)$ truncation bias at arbitrary finite $\beta \neq
 \end{axis}
 \end{tikzpicture}
 \caption{Multi-output gradient angle distortion at finite nudge $\beta$ (\texttt{B169\_\allowbreak{}01}): the Cross-Bilinear Adjoint achieves $0.0000^\circ$ exact recovery ($6.47\times 10^{-16}$ relative error) versus $19.12^\circ$ for Coupled Learning and $24.08^\circ$ for 1-sided EP.}
-\label{fig:m169_main}
+\label{fig:fnJump_main}
 \end{figure}
 
 
@@ -151,31 +151,31 @@ Table~\ref{tab:thm_ledger} enumerates all 13 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m169\ub{}exact\ub{}finite\ub{}nudge\ub{}jump\ub{}tellegen\ub{}kron\ub{}identity} & From raw coboundary potential drops and nodal divergence KCL alone (zero energy or gradient postulates), comparing the free equilibrium u0 (at conductances g), ANY finitely-nudged... & \texttt{0 ax.} \\
+1 & \lid{fnJump\ub{}exact\ub{}finite\ub{}nudge\ub{}jump\ub{}tellegen\ub{}kron\ub{}identity} & From raw coboundary potential drops and nodal divergence KCL alone (zero energy or gradient postulates), comparing the free equilibrium u0 (at conductances g), ANY finitely-nudged... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m169\ub{}exact\ub{}finite\ub{}beta\ub{}nonlinear\ub{}tangent\ub{}decomposition} & For ANY finite output current nudge beta != 0 and ANY trainable branch p, comparing the tangent sensitivity state du (satisfying linearized KCL around u0 with nonlinear differential... & \texttt{0 ax.} \\
+2 & \lid{fnJump\ub{}exact\ub{}finite\ub{}beta\ub{}nonlinear\ub{}tangent\ub{}decomposition} & For ANY finite output current nudge beta != 0 and ANY trainable branch p, comparing the tangent sensitivity state du (satisfying linearized KCL around u0 with nonlinear differential... & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m169\ub{}exact\ub{}zero\ub{}bias\ub{}finite\ub{}beta\ub{}linear\ub{}and\ub{}active\ub{}cone\ub{}relu} & Whenever every nonlinear branch stays inside its active affine cone under the finite nudge beta != 0 (iNlb d - iNl0 d = gDiffNl d * (v\_\allowbreak\{\}d\textasciicircum{}beta - v\_\allowbreak\{\}d\textasciicircum{}0), which holds vacuously for arbitrary... & \texttt{0 ax.} \\
+3 & \lid{fnJump\ub{}exact\ub{}zero\ub{}bias\ub{}finite\ub{}beta\ub{}linear\ub{}and\ub{}active\ub{}cone\ub{}relu} & Whenever every nonlinear branch stays inside its active affine cone under the finite nudge beta != 0 (iNlb d - iNl0 d = gDiffNl d * (v\_\allowbreak\{\}d\textasciicircum{}beta - v\_\allowbreak\{\}d\textasciicircum{}0), which holds vacuously for arbitrary... & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m169\ub{}passive\ub{}switch\ub{}resistor\ub{}nudge\ub{}exact\ub{}shunt\ub{}gradient} & In a single-output COTS learning circuit (kOut) where nudging is performed WITHOUT an active current-source DAC simply by closing a passive switch resistor to uTargetPort (injecting measured... & \texttt{0 ax.} \\
+4 & \lid{fnJump\ub{}passive\ub{}switch\ub{}resistor\ub{}nudge\ub{}exact\ub{}shunt\ub{}gradient} & In a single-output COTS learning circuit (kOut) where nudging is performed WITHOUT an active current-source DAC simply by closing a passive switch resistor to uTargetPort (injecting measured... & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m169\ub{}standard\ub{}one\ub{}sided\ub{}ep\ub{}explicit\ub{}self\ub{}quadratic\ub{}bias} & Classical 1-sided Equilibrium Propagation (sq v\_\allowbreak\{\}p\textasciicircum{}beta - sq v\_\allowbreak\{\}p\textasciicircum{}0) / (2 beta) differs from the exact Cross-Bilinear Adjoint estimator ((v\_\allowbreak\{\}p\textasciicircum{}beta - v\_\allowbreak\{\}p\textasciicircum{}0) v\_\allowbreak\{\}p\textasciicircum{}0) / beta by the parasitic... & \texttt{0 ax.} \\
+5 & \lid{fnJump\ub{}standard\ub{}one\ub{}sided\ub{}ep\ub{}explicit\ub{}self\ub{}quadratic\ub{}bias} & Classical 1-sided Equilibrium Propagation (sq v\_\allowbreak\{\}p\textasciicircum{}beta - sq v\_\allowbreak\{\}p\textasciicircum{}0) / (2 beta) differs from the exact Cross-Bilinear Adjoint estimator ((v\_\allowbreak\{\}p\textasciicircum{}beta - v\_\allowbreak\{\}p\textasciicircum{}0) v\_\allowbreak\{\}p\textasciicircum{}0) / beta by the parasitic... & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m169\ub{}coupled\ub{}learning\ub{}multi\ub{}output\ub{}thevenin\ub{}angle\ub{}distortion} & On a two-output resistive mesh M with port driving-point conductances G\_\allowbreak\{\}Th1 = g1 + gLoad1 \textgreater{} 0 and G\_\allowbreak\{\}Th2 = g2 + gLoad2 \textgreater{} 0, EVEN in the exact infinitesimal clamping limit -\textgreater{} 0,... & \texttt{0 ax.} \\
+6 & \lid{fnJump\ub{}coupled\ub{}learning\ub{}multi\ub{}output\ub{}thevenin\ub{}angle\ub{}distortion} & On a two-output resistive mesh M with port driving-point conductances G\_\allowbreak\{\}Th1 = g1 + gLoad1 \textgreater{} 0 and G\_\allowbreak\{\}Th2 = g2 + gLoad2 \textgreater{} 0, EVEN in the exact infinitesimal clamping limit -\textgreater{} 0,... & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m169\ub{}universal\ub{}local\ub{}rayleigh\ub{}tellegen\ub{}sensitivity\ub{}cap} & In ANY passive monotone nonlinear circuit of arbitrary size, connectivity, or depth (g e \textgreater{}= 0, g p \textgreater{} 0, gDiffNl d \textgreater{}= 0), testing the tangent KCL for u/ g\_\allowbreak\{\}p against du and completing the... & \texttt{0 ax.} \\
+7 & \lid{fnJump\ub{}universal\ub{}local\ub{}rayleigh\ub{}tellegen\ub{}sensitivity\ub{}cap} & In ANY passive monotone nonlinear circuit of arbitrary size, connectivity, or depth (g e \textgreater{}= 0, g p \textgreater{} 0, gDiffNl d \textgreater{}= 0), testing the tangent KCL for u/ g\_\allowbreak\{\}p against du and completing the... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m169\ub{}squared\ub{}bregman\ub{}tellegen\ub{}one\ub{}sided\ub{}nonlinear\ub{}bound} & Constructive sqrt-free, topology-independent hardware certificate for 1-sided finite-beta Cross-Bilinear learning on arbitrary nonlinear monotone circuits (g e \textgreater{}= 0, g p \textgreater{} 0, gDiffNl d \textgreater{}... & \texttt{0 ax.} \\
+8 & \lid{fnJump\ub{}squared\ub{}bregman\ub{}tellegen\ub{}one\ub{}sided\ub{}nonlinear\ub{}bound} & Constructive sqrt-free, topology-independent hardware certificate for 1-sided finite-beta Cross-Bilinear learning on arbitrary nonlinear monotone circuits (g e \textgreater{}= 0, g p \textgreater{} 0, gDiffNl d \textgreater{}... & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m169\ub{}squared\ub{}bregman\ub{}tellegen\ub{}two\ub{}sided\ub{}symmetric\ub{}bound} & Under symmetric +/-beta output current nudges (uPos, iNlPos) and (uNeg, iNlNeg): 1. The symmetric Cross-Bilinear estimator ((v\_\allowbreak\{\}p\textasciicircum{}\{+beta\} - v\_\allowbreak\{\}p\textasciicircum{}\{-beta\}) v\_\allowbreak\{\}p\textasciicircum{}0) / (2 beta) satisfies L/ g\_\allowbreak\{\}p =... & \texttt{0 ax.} \\
+9 & \lid{fnJump\ub{}squared\ub{}bregman\ub{}tellegen\ub{}two\ub{}sided\ub{}symmetric\ub{}bound} & Under symmetric +/-beta output current nudges (uPos, iNlPos) and (uNeg, iNlNeg): 1. The symmetric Cross-Bilinear estimator ((v\_\allowbreak\{\}p\textasciicircum{}\{+beta\} - v\_\allowbreak\{\}p\textasciicircum{}\{-beta\}) v\_\allowbreak\{\}p\textasciicircum{}0) / (2 beta) satisfies L/ g\_\allowbreak\{\}p =... & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m169\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}gap\ub{}equals\ub{}dissipation} & In ANY passive diode-offset network G where branch e drops v\_\allowbreak\{\}D e = (u\_\allowbreak\{\}\{src(e)\} - u\_\allowbreak\{\}\{dst(e)\}) - c\_\allowbreak\{\}e and nodal divergence satisfies divergence G iPhys = J, raw KCL + KVL alone force the... & \texttt{0 ax.} \\
+10 & \lid{fnJump\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}gap\ub{}equals\ub{}dissipation} & In ANY passive diode-offset network G where branch e drops v\_\allowbreak\{\}D e = (u\_\allowbreak\{\}\{src(e)\} - u\_\allowbreak\{\}\{dst(e)\}) - c\_\allowbreak\{\}e and nodal divergence satisfies divergence G iPhys = J, raw KCL + KVL alone force the... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m169\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}fenchel\ub{}tellegen\ub{}sandwich} & Constructive two-sided hardware certificate bracketing ANY primal-feasible LP potential uStar (B uStar \textless{}= c) and ANY dual-feasible LP flow iStar (B iStar = J, iStar \textgreater{}= 0) around the... & \texttt{0 ax.} \\
+11 & \lid{fnJump\ub{}passive\ub{}diode\ub{}primal\ub{}dual\ub{}fenchel\ub{}tellegen\ub{}sandwich} & Constructive two-sided hardware certificate bracketing ANY primal-feasible LP potential uStar (B uStar \textless{}= c) and ANY dual-feasible LP flow iStar (B iStar = J, iStar \textgreater{}= 0) around the... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m169\ub{}passive\ub{}diode\ub{}suboptimal\ub{}chord\ub{}extinction} & Along ANY K-hop directed path pathNode 0 -\textgreater{} ... -\textgreater{} pathNode K whose edges satisfy forward knee ceiling v\_\allowbreak\{\}D (pathEdge s) \textless{}= vKnee (pathEdge s), KVL telescopes constructively to cap uPhys... & \texttt{0 ax.} \\
+12 & \lid{fnJump\ub{}passive\ub{}diode\ub{}suboptimal\ub{}chord\ub{}extinction} & Along ANY K-hop directed path pathNode 0 -\textgreater{} ... -\textgreater{} pathNode K whose edges satisfy forward knee ceiling v\_\allowbreak\{\}D (pathEdge s) \textless{}= vKnee (pathEdge s), KVL telescopes constructively to cap uPhys... & \texttt{0 ax.} \\
 \midrule
-13 & \lid{m169\ub{}finite\ub{}nudge\ub{}and\ub{}diode\ub{}lp\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F [DecidableRel (\textless{})], concrete rational circuit witnesses verify: 1. At finite nudge beta = 5 (vp0 = 2, vpb = 7), Cross-Bilinear Adjoint recovers the exact... & \texttt{0 ax.} \\
+13 & \lid{fnJump\ub{}finite\ub{}nudge\ub{}and\ub{}diode\ub{}lp\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F [DecidableRel (\textless{})], concrete rational circuit witnesses verify: 1. At finite nudge beta = 5 (vp0 = 2, vpb = 7), Cross-Bilinear Adjoint recovers the exact... & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

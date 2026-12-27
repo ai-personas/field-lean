@@ -20,37 +20,37 @@ universe u
 UNIFIED 10-SLICE MULTI-CARRIER ORDER-FREE LIFTER ROOT (`FieldLean.Emergent.LiftAll`)
 ================================================================================
 Unifies all 10 parallel ring-polymorphic lifting modules (`Lift01` through `Lift10`).
-All polymorphic base-change lifts hold over any `m177_CommRingCore R` or
+All polymorphic base-change lifts hold over any `smc_CommRingCore R` or
 `[NonOrderedField K]`, with concrete carrier specializations to `GF5`, `ComplexExt F`,
-`m186d_Jet2 K`, and `m186d_Jet2 GF5` (including Weil 2-jet Hasse sensitivity lifting
+`cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5` (including Weil 2-jet Hasse sensitivity lifting
 and the characteristic-5 `ℤ → 𝔽₅` reduction homomorphism below).
 Provides explicit order-forgetting bridges (`lift_orderedFieldToCommRingCore`,
 `lift_orderedFieldToNonOrderedField`) recovering `[OrderedField F]` identities while
 simultaneously instantiating across `[NonOrderedField K]`, `GF5`, `ComplexExt F`,
-`m186d_Jet2` (Weil 2-Jets), and `m186d_Jet2 GF5`.
+`cotsJet_Jet2` (Weil 2-Jets), and `cotsJet_Jet2 GF5`.
 ================================================================================
 -/
 
 /-- **10-Slice Universal Multi-Carrier Order-Free Lifter Capstone**:
     Composes verified multi-carrier results across all 10 parallel lifting tracks
     (`Lift01` through `Lift10`) simultaneously over `[NonOrderedField K]`, `GF5`,
-    `m186d_Jet2 K`, and the 125-element Galois Weil 2-jet ring `m186d_Jet2 GF5`:
+    `cotsJet_Jet2 K`, and the 125-element Galois Weil 2-jet ring `cotsJet_Jet2 GF5`:
     1. `Lift01`: Weil 2-jet local-ring unit criterion (`u` invertible iff `u.val ≠ 0`),
        maximal-ideal cube nilpotency (`u.val = z0 → u³ = 0`), and two-sided `GF5` 2-jet unit;
     2. `Lift02`: Integral-domain vs. Weil 2-jet nilpotent square dichotomy
        (`sq x = 0 ↔ x.val = 0 ∧ x.d1 = 0`) and cubic varactor `qCubic` 2-jet curvature;
     3. `Lift03`: 3-component Weil 2-jet emergent KCL & Tellegen virtual-work orthogonality
-       plus `m186d_Jet2 GF5` Wheatstone circulating-loop witness;
+       plus `cotsJet_Jet2 GF5` Wheatstone circulating-loop witness;
     4. `Lift04`: Weil 2-jet discrete Maxwell-Ampere pure-`ε`/`ε²` non-zero `B`,
        open-torsion boundary anomaly, two-capacitor Faraday loop power, and network balance;
-    5. `Lift05`: `GF5` and `m186d_Jet2 GF5` midpoint `2⁻¹ = z3` witnesses and multi-step
+    5. `Lift05`: `GF5` and `cotsJet_Jet2 GF5` midpoint `2⁻¹ = z3` witnesses and multi-step
        3-component `(val, d1, d2)` nonlinear secant trajectory conservation;
     6. `Lift06`: Order-free transformer reciprocity, determinant expansion, and Weil 2-jet
        exponential/Josephson/secant constitutive prolongation;
     7. `Lift07`: Unified electromagnetic, MOSFET-memristor Grand Unified electrodynamic,
-       and Zero-Current-Switching (`ZCS`) shuttle zero-loss conservation in `m186d_Jet2`;
+       and Zero-Current-Switching (`ZCS`) shuttle zero-loss conservation in `cotsJet_Jet2`;
     8. `Lift08`: 3-terminal MOSFET gate-pin power decomposition and Complete/Universal
-       Quantum-Electro-Thermo-Magnetic `m186d_Jet2 GF5` subsystem balance;
+       Quantum-Electro-Thermo-Magnetic `cotsJet_Jet2 GF5` subsystem balance;
     9. `Lift09`: Weil 2-jet ensemble zero-sum sensitivities (`∑ d1 = 0, ∑ d2 = 0`),
        EPR zero-drift trace, circulator-isolator mismatch leakage, and topological braid phase;
     10. `Lift10`: Ratio-tracking Weil 2-jet voltage-divider `d1 = 0 ∧ d2 = 0` sensitivity
@@ -59,18 +59,18 @@ simultaneously instantiating across `[NonOrderedField K]`, `GF5`, `ComplexExt F`
 theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
     (K : Type u) [NonOrderedField K] [DecidableEq K]
     (C0 alpha u0 u1 : K)
-    (N1 N2 Ll1 Ll2 dphi_c : m186d_Jet2 K)
-    {C1_z C2_z L_sh R_sw : m186d_Jet2 K}
+    (N1 N2 Ll1 Ll2 dphi_c : cotsJet_Jet2 K)
+    {C1_z C2_z L_sh R_sw : cotsJet_Jet2 K}
     (S_zcs : lift07_ZCSShuttleStep (disc_ringJet2CommRingCore (univNoFToCommRingCore K))
                C1_z C2_z L_sh R_sw)
     (N_steps : Nat)
-    (U_J2 dJ_J2 dD_J2 dW_J2 : Nat → m186d_Jet2 K)
+    (U_J2 dJ_J2 dD_J2 dW_J2 : Nat → cotsJet_Jet2 K)
     (h_traj : ∀ k : Nat,
       let JR := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
       JR.add (JR.add (JR.sub (U_J2 (k + 1)) (U_J2 k)) (dJ_J2 k)) (dD_J2 k) = dW_J2 k)
     {Omega M_j J_j : Nat}
     (Ens : lift09_EnsembleSpace (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) Omega)
-    (p_epr : Fin M_j → Fin J_j → m186d_Jet2 K)
+    (p_epr : Fin M_j → Fin J_j → cotsJet_Jet2 K)
     (h_epr : ∀ j : Fin J_j,
       univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) M_j
         (fun m => p_epr m j) = disc_ringJet2One (univNoFToCommRingCore K)) :
@@ -78,26 +78,26 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
     let JK := disc_ringJet2CommRingCore CK
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
     -- (1) Lift01: Local-ring unit classification & GF5 2-jet maximal-ideal cube nilpotency
-    ((∀ u : m186d_Jet2 K,
-        (∃ v : m186d_Jet2 K,
-          m186d_mulJet2 u v = m186d_oneJet2 ∧ m186d_mulJet2 v u = m186d_oneJet2)
+    ((∀ u : cotsJet_Jet2 K,
+        (∃ v : cotsJet_Jet2 K,
+          cotsJet_mulJet2 u v = cotsJet_oneJet2 ∧ cotsJet_mulJet2 v u = cotsJet_oneJet2)
         ↔ u.val ≠ 0) ∧
-     (∀ u : m186d_Jet2 GF5, u.val = GF5.z0 →
-        m186d_mulJet2 (m186d_mulJet2 u u) u = J5.zero) ∧
-     m186d_mulJet2 (m186d_Jet2.mk GF5.z2 GF5.z1 GF5.z3)
-       (m186d_invJet2 (m186d_Jet2.mk GF5.z2 GF5.z1 GF5.z3)) = J5.one) ∧
+     (∀ u : cotsJet_Jet2 GF5, u.val = GF5.z0 →
+        cotsJet_mulJet2 (cotsJet_mulJet2 u u) u = J5.zero) ∧
+     cotsJet_mulJet2 (cotsJet_Jet2.mk GF5.z2 GF5.z1 GF5.z3)
+       (cotsJet_invJet2 (cotsJet_Jet2.mk GF5.z2 GF5.z1 GF5.z3)) = J5.one) ∧
     -- (2) Lift02: Nilpotent square dichotomy & GF5 domain law
-    ((∀ x : m186d_Jet2 K, m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
+    ((∀ x : cotsJet_Jet2 K, cotsJet_sqJet2 x = cotsJet_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
      (∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0)) ∧
-    -- (3) Lift03: Wheatstone m186d_Jet2 GF5 KCL & Tellegen orthogonality
-    (∀ phi : Fin 4 → m186d_Jet2 GF5,
+    -- (3) Lift03: Wheatstone cotsJet_Jet2 GF5 KCL & Tellegen orthogonality
+    (∀ phi : Fin 4 → cotsJet_Jet2 GF5,
       univRingDot J5 (univRingCoboundary J5 lift03_wheatstoneGraph phi)
         lift03_wheatstoneJet2Loop = J5.zero) ∧
     -- (4) Lift04: Pure-eps Ampere non-zero B + open-torsion boundary anomaly in Jet2 GF5
     (((∀ f : Fin 1, (fun _ : Fin 1 => disc_ringJet2Eps univGF5CommRingCore) f =
         J5.zero) → False) ∧
      ((lift04_openTorsionWitnessComplex J5).torsionOp
-        (fun _ => (⟨.z1, .z2, .z3⟩ : m186d_Jet2 GF5)) ⟨0, Nat.zero_lt_one⟩ ≠ J5.zero)) ∧
+        (fun _ => (⟨.z1, .z2, .z3⟩ : cotsJet_Jet2 GF5)) ⟨0, Nat.zero_lt_one⟩ ≠ J5.zero)) ∧
     -- (5) Lift05: 3-component (val, d1, d2) nonlinear trajectory conservation + GF5 midpoint half
     (let lhs5 := JK.add (JK.sub (U_J2 N_steps) (U_J2 0))
                    (lift05_cumTrajectorySum JK (fun k => JK.add (dJ_J2 k) (dD_J2 k)) N_steps)
@@ -114,8 +114,8 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
     -- (7) Lift07: Weil 2-jet ZCS shuttle 3-component zero inductive switching loss
     (let E_loss := lift07_scaledEnergy JK L_sh S_zcs.phase2.i_end
      E_loss.val = CK.zero ∧ E_loss.d1 = CK.zero ∧ E_loss.d2 = CK.zero) ∧
-    -- (8) Lift08: 3-terminal MOSFET & QETM m186d_Jet2 GF5 multi-physics balance
-    (∀ vG vD vS iDS : m186d_Jet2 GF5,
+    -- (8) Lift08: 3-terminal MOSFET & QETM cotsJet_Jet2 GF5 multi-physics balance
+    (∀ vG vD vS iDS : cotsJet_Jet2 GF5,
       J5.mul (J5.sub vD vS) iDS = J5.mul (J5.add (J5.sub vD vG) (J5.sub vG vS)) iDS) ∧
     -- (9) Lift09: Weil 2-jet ensemble zero-sum sensitivities & EPR zero-drift trace
     ((univRingFinSum CK Omega (fun i => (Ens.p i).d1) = CK.zero ∧
@@ -123,9 +123,9 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
      (univRingFinSum CK M_j (fun m => univRingFinSum CK J_j (fun j => (p_epr m j).d1)) = CK.zero ∧
       univRingFinSum CK M_j (fun m => univRingFinSum CK J_j (fun j => (p_epr m j).d2)) = CK.zero)) ∧
     -- (10) Lift10: Ratio-tracking Weil 2-jet divider zero sensitivity & curvature
-    (let R1j : m186d_Jet2 GF5 := ⟨.z1, .z1, .z0⟩
-     let R2j : m186d_Jet2 GF5 := ⟨.z2, .z2, .z0⟩
-     let ratio : m186d_Jet2 GF5 := m186d_divJet2 R2j (m186d_addJet2 R1j R2j)
+    (let R1j : cotsJet_Jet2 GF5 := ⟨.z1, .z1, .z0⟩
+     let R2j : cotsJet_Jet2 GF5 := ⟨.z2, .z2, .z0⟩
+     let ratio : cotsJet_Jet2 GF5 := cotsJet_divJet2 R2j (cotsJet_addJet2 R1j R2j)
      ratio.d1 = .z0 ∧ ratio.d2 = .z0) := by
   have h1 := lift01_slice_synthesis K
   have h2 := lift02_slice2_multi_carrier_synthesis (K := K) C0 alpha u0 u1
@@ -140,7 +140,7 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
                 (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) Ll1 Ll2 N1 N2 dphi_c
   have h7 := lift07_zcs_shuttle_jet2_zero_switching_loss (univNoFToCommRingCore K) S_zcs
   have h9a := lift09_ensemble_jet2_zero_sum_sensitivities (univNoFToCommRingCore K) Ens
-  have h9b := lift09_m115_epr_jet2_zero_drift_trace (univNoFToCommRingCore K) p_epr h_epr
+  have h9b := lift09_bbqEpr_epr_jet2_zero_drift_trace (univNoFToCommRingCore K) p_epr h_epr
   have h10 := lift10_divider_gf5_and_jet2_witness
   exact ⟨⟨h1.1.2.2.2, fun u => (h1.2.1 u).2.2.2.2, lift01_gf5_jet2_unit_witness.1⟩,
          ⟨h2.2.2.1, h2.2.1⟩,
@@ -157,7 +157,7 @@ theorem lift_all_273_order_free_nof_gf5_weil2jet_master_capstone
 
 /-- **10-Slice `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
     Certifies across `Lift01`, `Lift06`, `Lift08`, and `Lift10` that the shared
-    `m177_CommRingCore` lifts simultaneously recover `[OrderedField F]` via
+    `smc_CommRingCore` lifts simultaneously recover `[OrderedField F]` via
     `lift_orderedFieldToCommRingCore F` and instantiate on `GF5` (characteristic 5)
     and `ComplexExt F` (`i² = -1`), where no compatible `OrderedField` exists. -/
 theorem lift_all_orderedField_bridge_and_duality_transfer
@@ -190,10 +190,10 @@ theorem lift_all_orderedField_bridge_and_duality_transfer
 
 
 
-/-- **Unified `OrderedField F` / `GF5` / `ComplexExt F` / `m186d_Jet2 GF5` COTS-Stock Bridge**:
+/-- **Unified `OrderedField F` / `GF5` / `ComplexExt F` / `cotsJet_Jet2 GF5` COTS-Stock Bridge**:
     Wires `Lift10`'s order-free COTS-stock synthesis lifts (`kelvin`, `stern_brocot`,
     `ratio_stock_jet2`) across `[OrderedField F]` (via `lift_orderedFieldToCommRingCore`),
-    `ComplexExt F`, `GF5`, and `m186d_Jet2 GF5`. -/
+    `ComplexExt F`, `GF5`, and `cotsJet_Jet2 GF5`. -/
 theorem lift_all_cots_stock_multi_carrier_bridge
     (F : Type u) [OrderedField F]
     (vF r1F r2F : F)
@@ -290,14 +290,14 @@ theorem lift_all_gf5_char5_and_int_reduction_hom (x : GF5) (m n : Nat) :
 theorem lift_all_weil2jet_cubic_conductance_ad_taylor
     {K : Type u} [NonOrderedField K]
     (c0 c1 c2 c3 : K) (x v1 v2 : K) :
-    let j : m186d_Jet2 K := ⟨x, v1, v2⟩
-    let j2 := m186d_mulJet2 j j
-    let j3 := m186d_mulJet2 j2 j
+    let j : cotsJet_Jet2 K := ⟨x, v1, v2⟩
+    let j2 := cotsJet_mulJet2 j j
+    let j3 := cotsJet_mulJet2 j2 j
     let g_j :=
-      m186d_addJet2
-        (m186d_addJet2
-          (m186d_addJet2 (m186d_mulJet2 ⟨c3, 0, 0⟩ j3) (m186d_mulJet2 ⟨c2, 0, 0⟩ j2))
-          (m186d_mulJet2 ⟨c1, 0, 0⟩ j))
+      cotsJet_addJet2
+        (cotsJet_addJet2
+          (cotsJet_addJet2 (cotsJet_mulJet2 ⟨c3, 0, 0⟩ j3) (cotsJet_mulJet2 ⟨c2, 0, 0⟩ j2))
+          (cotsJet_mulJet2 ⟨c1, 0, 0⟩ j))
         ⟨c0, 0, 0⟩
     let gx := ((c3 * (x * x * x) + c2 * (x * x)) + c1 * x) + c0
     let gpx := ((c3 * (x * x) + c3 * (x * x) + c3 * (x * x)) + (c2 * x + c2 * x)) + c1
@@ -316,7 +316,7 @@ theorem lift_all_weil2jet_cubic_conductance_ad_taylor
   have hswap : ∀ a b c d : K, (a + b) + (c + d) = (a + c) + (b + d) := fun a b c d => by
     rw [hadd_assoc a b (c + d), ← hadd_assoc b c d, hadd_comm b c, hadd_assoc c b d, ← hadd_assoc a c (b + d)]
   refine ⟨rfl, ?_, ?_⟩
-  · unfold m186d_addJet2 m186d_mulJet2
+  · unfold cotsJet_addJet2 cotsJet_mulJet2
     dsimp only
     rw [h0m, h0m, h0m, hz0, hz0, hz0, hz0]
     have hsq : x * v1 + v1 * x = (x + x) * v1 := by
@@ -326,7 +326,7 @@ theorem lift_all_weil2jet_cubic_conductance_ad_taylor
           hadd_mul x x x, ← hadd_mul (x * x) (x * x + x * x) v1,
           hadd_comm (x * x) (x * x + x * x)]
     rw [hcube, hsq, ← hmul_assoc c3, ← hmul_assoc c2, ← hadd_mul, ← hadd_mul, hmul_add c3, hmul_add c3, hmul_add c2]
-  · unfold m186d_addJet2 m186d_mulJet2
+  · unfold cotsJet_addJet2 cotsJet_mulJet2
     dsimp only
     rw [h0m, h0m, h0m, h0m, h0m, h0m, hz0, hz0, hz0, hz0, hz0, hz0, hz0]
     have hsq1 : x * v1 + v1 * x = (x + x) * v1 := by
@@ -367,10 +367,10 @@ theorem lift_all_weil2jet_cubic_conductance_ad_taylor
 theorem lift_all_weil2jet_nonlinear_power_ad_taylor
     {K : Type u} [NonOrderedField K]
     (G0 beta v d1 d2 : K) :
-    let j : m186d_Jet2 K := ⟨v, d1, d2⟩
-    let j2 := m186d_mulJet2 j j
-    let j4 := m186d_mulJet2 j2 j2
-    let Pj := m186d_addJet2 (m186d_mulJet2 ⟨G0, 0, 0⟩ j2) (m186d_mulJet2 ⟨beta, 0, 0⟩ j4)
+    let j : cotsJet_Jet2 K := ⟨v, d1, d2⟩
+    let j2 := cotsJet_mulJet2 j j
+    let j4 := cotsJet_mulJet2 j2 j2
+    let Pj := cotsJet_addJet2 (cotsJet_mulJet2 ⟨G0, 0, 0⟩ j2) (cotsJet_mulJet2 ⟨beta, 0, 0⟩ j4)
     Pj.val = G0 * (v * v) + beta * ((v * v) * (v * v)) ∧
     Pj.d1 = (G0 * (v + v) + beta * ((v * v) * (v + v) + (v + v) * (v * v))) * d1 := by
   have hz0 : ∀ a : K, a + 0 = a := fun a => NonOrderedField.add_zero a
@@ -379,7 +379,7 @@ theorem lift_all_weil2jet_nonlinear_power_ad_taylor
   have hmul_comm : ∀ a b : K, a * b = b * a := fun a b => NonOrderedField.mul_comm a b
   have hadd_mul : ∀ a b c : K, (a + b) * c = a * c + b * c := fun a b c => NonOrderedField.add_mul a b c
   refine ⟨rfl, ?_⟩
-  unfold m186d_addJet2 m186d_mulJet2
+  unfold cotsJet_addJet2 cotsJet_mulJet2
   dsimp only
   rw [h0m, h0m, hz0, hz0]
   have hsq : v * d1 + d1 * v = (v + v) * d1 := by

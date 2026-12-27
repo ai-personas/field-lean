@@ -97,7 +97,7 @@
 
 In reciprocal RLC ladders and lossless transmission lines, the ABCD cascade determinant equals $+1$, scattering matrices are symmetric and sub-unitary, and coupled oscillators conserve total momentum. However, Tellegen gyrators~\cite{tellegen1948}, active CMOS transconductance stages, Hall/ferrite isolators, and active op-amp/piezoelectric non-reciprocal metamaterials~\cite{brandenbourger2019,fruchart2021} deliberately break $Y_{12} = Y_{21}$ and $k_{12} = k_{21}$.
 
-Module~\texttt{M156} derives all 16 public theorems (Table~\ref{tab:m156_theorems}) strictly bottom-up over \texttt{OrderedField F} without complex numbers, matrix determinants external to \texttt{Init}, or postulated Liouville/Newton-3 axioms.
+Module~\texttt{M156} derives all 16 public theorems (Table~\ref{tab:liouv_theorems}) strictly bottom-up over \texttt{OrderedField F} without complex numbers, matrix determinants external to \texttt{Init}, or postulated Liouville/Newton-3 axioms.
 
 \section{Admittance-to-ABCD Symplectic Scaling and the Four Regimes}
 \label{sec:abcd}
@@ -151,7 +151,7 @@ vanishing for $x_2 \neq x_1$ \textbf{if and only if} $k_{12} = k_{21}$ (Newton's
   \begin{axis}[
     at={(0cm,-0.85cm)},
     width=7.8cm, height=3.35cm,
-    xlabel={\scriptsize Transconductance Ratio $g_m / G$ (\code{m156\_\allowbreak{}yToABCD})},
+    xlabel={\scriptsize Transconductance Ratio $g_m / G$ (\code{liouv\_\allowbreak{}yToABCD})},
     ylabel={\scriptsize $\det\mathbf{T} = (G-g_m)/(G+g_m)$},
     xmin=-0.6, xmax=2.0, ymin=-0.6, ymax=3.4,
     xtick={-0.5,0,0.5,1,1.5,2},
@@ -193,13 +193,13 @@ vanishing for $x_2 \neq x_1$ \textbf{if and only if} $k_{12} = k_{21}$ (Newton's
 \end{tikzpicture}
 \vspace{-4pt}
 \caption{Module~\texttt{M156} phase-space and momentum nonconservative open-system: (a) continuous transition across Liouville expansion ($\det>1$), reciprocal preservation ($\det=1$), contraction ($0<\det<1$), isolator collapse ($\det=0$), and orientation reversal ($\det<0$); (b) self-propelling anti-reciprocal dimer soliton measured in \texttt{B156\_\allowbreak{}04}.}
-\label{fig:m156_schem}
+\label{fig:liouv_schem}
 \end{figure*}
 
 \begin{table}[!t]
 \centering
 \caption{Complete Roster of All 16 Public Zero-Axiom Theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}.}
-\label{tab:m156_theorems}
+\label{tab:liouv_theorems}
 \scriptsize
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.10}

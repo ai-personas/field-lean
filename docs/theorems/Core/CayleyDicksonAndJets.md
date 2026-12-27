@@ -32,7 +32,7 @@ FieldLean.Core.Functors.CayleyDicksonAndJets — Cayley–Dickson Tower (`ℂ, �
 | [`L1395`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1395) | `shared_289_beq_false` | Helper: `nat_beq_false` when `a ≠ b`. |
 | [`L1400`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1400) | `shared_482_ct_nat_le_of_add_le_add_left` | — |
 | [`L1407`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1407) | `shared_567_p185e_nat_lt_trans` | — |
-| [`L1413`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1413) | `_root_.AxiomaticCircuits.m192s17_nat_mul_pos` | — |
+| [`L1413`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1413) | `_root_.AxiomaticCircuits.pohS17_nat_mul_pos` | — |
 | [`L1423`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1423) | `shared_587_p189b_nat_mul_zero` | — |
 | [`L1425`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1425) | `shared_808_nat_sub_sub` | — |
 | [`L1431`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1431) | `shared_839_za_int_neg_mul_neg` | — |

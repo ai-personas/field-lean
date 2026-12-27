@@ -7,22 +7,22 @@
 
 ## Module Overview
 
-B11 Categorical Stock Hub Wave 2/3 Slice 16 categorical COTS-stock integration hub connecting `M186` stock functors (`m186a_stockRealizationFunctor`), `UniversalMath`, `M190`, `M167`, `M51` bridge rectifier conservation, `FieldLeanRat`, `Categorical.lean` Hochschild `H²(A, M)` setoid quotient, and
+B11 Categorical Stock Hub Wave 2/3 Slice 16 categorical COTS-stock integration hub connecting `M186` stock functors (`cotsCat_stockRealizationFunctor`), `UniversalMath`, `M190`, `M167`, `M51` bridge rectifier conservation, `FieldLeanRat`, `Categorical.lean` Hochschild `H²(A, M)` setoid quotient, and
 
 ## Public Zero-Axiom Theorems (`40`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
 | [`L58`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L58) | `b11_cots_stock_faithful_embedding` | Faithful monoidal embedding of `M186` COTS stock catalogs into `OpenPortECat`. |
-| [`L68`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L68) | `b11_m167_chiral_heat_and_m186_stock_embedding` | `M167` three-port chiral first-law heat conservation coupled with `M186` stock embedding. |
-| [`L79`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L79) | `b11_m167_isothermal_and_m186_stern_brocot_stock` | `M167` isothermal equipartition coupled with `M186` Stern-Brocot mediant unimodularity. |
-| [`L94`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L94) | `b11_m190_m186_s07_tolerance_shielding_84x_44x_exact` | `M190` Weil 2-jet first-order MPPT stationary tolerance shielding coupled with `M186` normalized quadratic power-transfer bound… |
-| [`L108`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L108) | `b11_m190_m186_s09_posicast_deadbeat_and_adiabatic_compression` | `M190` Posicast two-step deadbeat precharger coupled with `M186` adiabatic compression. |
-| [`L119`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L119) | `b11_m190_m186_s08_bregman_adiabatic_and_sb_unimodular` | `M190` Bregman adiabatic `K`-step reduction coupled with `M186` Stern-Brocot unimodularity. |
-| [`L131`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L131) | `b11_m190_m186_s06_kohmoto_and_cauer_fibonacci_single_sku` | `M190` Kohmoto Fibonacci trace map coupled with `M186` Cauer Euclidean unit-stock step. |
-| [`L145`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L145) | `b11_field_lean_rat_m186_concrete_cauer_stock_eval` | Concrete `FieldLeanRat` evaluation of `M186` single-step Cauer unit-stock synthesis. |
+| [`L68`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L68) | `b11_chiJn_chiral_heat_and_cots_stock_embedding` | `M167` three-port chiral first-law heat conservation coupled with `M186` stock embedding. |
+| [`L79`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L79) | `b11_chiJn_isothermal_and_cots_stern_brocot_stock` | `M167` isothermal equipartition coupled with `M186` Stern-Brocot mediant unimodularity. |
+| [`L94`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L94) | `b11_pv_cots_s07_tolerance_shielding_84x_44x_exact` | `M190` Weil 2-jet first-order MPPT stationary tolerance shielding coupled with `M186` normalized quadratic power-transfer bound… |
+| [`L108`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L108) | `b11_pv_cots_s09_posicast_deadbeat_and_adiabatic_compression` | `M190` Posicast two-step deadbeat precharger coupled with `M186` adiabatic compression. |
+| [`L119`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L119) | `b11_pv_cots_s08_bregman_adiabatic_and_sb_unimodular` | `M190` Bregman adiabatic `K`-step reduction coupled with `M186` Stern-Brocot unimodularity. |
+| [`L131`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L131) | `b11_pv_cots_s06_kohmoto_and_cauer_fibonacci_single_sku` | `M190` Kohmoto Fibonacci trace map coupled with `M186` Cauer Euclidean unit-stock step. |
+| [`L145`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L145) | `b11_field_lean_rat_cots_concrete_cauer_stock_eval` | Concrete `FieldLeanRat` evaluation of `M186` single-step Cauer unit-stock synthesis. |
 | [`L152`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L152) | `b11_universal_traced_rel_and_stock_catalog_witness` | `UniversalMath` dagger & traced relation characterization. |
-| [`L163`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L163) | `b11_m51_rectifier_bridge_conservation` | Genuine `M51` bridge-rectifier algebraic & KCL conservation theorem (replaces the former trivial `m51_ite_true` pointer-ledger entry). |
+| [`L163`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L163) | `b11_harvRc_rectifier_bridge_conservation` | Genuine `M51` bridge-rectifier algebraic & KCL conservation theorem (replaces the former trivial `harvRc_ite_true` pointer-ledger entry). |
 | [`L318`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L318) | `truncCubic_is_2cocycle` | Exact algebraic proof that `truncCubicCochain` satisfies the Hochschild 2-cocycle identity. |
 | [`L343`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L343) | `truncCubic_not_2coboundary` | Proof that `truncCubicCochain` is NOT a Hochschild 2-coboundary, establishing `[truncCubicCochain] ≠ 0` in `H²(ℚ[ε]/(ε²), ℚ)`. |
 | [`L450`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L450) | `truncCubic_is_rbilinear_2cochain` | `truncCubicCochain` is `FieldLeanRat`-bilinear over `dualRatAssocAlg` and `ratAugRLinearBimodule`. |

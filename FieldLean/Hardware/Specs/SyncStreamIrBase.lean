@@ -14,7 +14,7 @@ dependency tracker `combPortDep` and `k`-step transitive feedback closure.
 -/
 
 namespace AxiomaticCircuits
-namespace M189SyncMixedSocSpecs
+namespace SyncMixedSocSpecs
 
 /-- Open compositional basis of 10 Synchronous Digital RTL + 14 Analog/RF/Power Mixed-Signal primitives. -/
 inductive SyncMixedPrimIr where
@@ -409,7 +409,7 @@ def nestedRegBypassLoop : SyncMixedGraphIr :=
     Both `multiLaneBypassLoop` (registered lane 0 + combinational ALU lane 1 inside `.seq`)
     and `nestedRegBypassLoop` (outer `.feedback_comb` wrapping inner `.feedback_reg` with a
     combinational bypass lane) are port-valid yet rejected by the sound per-port analyzer. -/
-theorem m189_spec_comb_loop_multi_lane_bypass_rejected :
+theorem sync_spec_comb_loop_multi_lane_bypass_rejected :
     inferSocPorts multiLaneBypassLoop = some (2, 1) ∧
     isCombLoopFree multiLaneBypassLoop = false ∧
     inferSocPorts nestedRegBypassLoop = some (1, 1) ∧
@@ -417,15 +417,15 @@ theorem m189_spec_comb_loop_multi_lane_bypass_rejected :
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-- **Soundness Theorem 2 (Bridge to `Module_189` `T189.4`)**:
-    Any finite combinational netlist `G : m189a_CombNetGraph V E` certified by a strict
-    topological rank witness `m189a_CombDagCert G rank` rejects all closed walks
-    `m189a_CombWalk G v v`. -/
-theorem m189_spec_topological_rank_soundness_bridge.{u}
+    Any finite combinational netlist `G : syncDag_CombNetGraph V E` certified by a strict
+    topological rank witness `syncDag_CombDagCert G rank` rejects all closed walks
+    `syncDag_CombWalk G v v`. -/
+theorem sync_spec_topological_rank_soundness_bridge.{u}
     {F : Type u} [OrderedField F] {V E : Nat}
-    (G : m189a_CombNetGraph V E) (rank : Fin V → F)
-    (cert : m189a_CombDagCert G rank) :
-    ∀ v : Fin V, m189a_CombWalk G v v → False :=
-  ((m189_combinational_loop_freedom_topological_rank_certificate_dichotomy
+    (G : syncDag_CombNetGraph V E) (rank : Fin V → F)
+    (cert : syncDag_CombDagCert G rank) :
+    ∀ v : Fin V, syncDag_CombWalk G v v → False :=
+  ((sync_combinational_loop_freedom_topological_rank_certificate_dichotomy
       (F := F) (Val := Unit)).2.2.2.1 cert).2.1
 
 
@@ -442,7 +442,7 @@ def m189SharedRegDelay : Nat → (Nat → Bool) → Nat → Bool
   | d + 1, s, n + 1 => m189SharedRegDelay d s n
 
 /-- Extensionality of `m189SharedRegDelay`. -/
-theorem m189SharedRegDelay_ext (d : Nat) : m189j_StreamExt (m189SharedRegDelay d) := by
+theorem m189SharedRegDelay_ext (d : Nat) : syncSoc_StreamExt (m189SharedRegDelay d) := by
   intro s1 s2 h n
   induction d generalizing n with
   | zero => exact h n
@@ -480,16 +480,16 @@ theorem m189IrStockSignoff.{u}
     (hp : (0 : F) < pF)
     (hq : (0 : F) < qF)
     (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
-    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
-    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    let Z1 : F := cotsComp_compileBridgeZ pF qF R_stock
+    let Z2 : F := cotsComp_compileShuntZ pF qF R0 R_stock
     Z1 * Z2 = sq R0 ∧
-    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    cotsComp_nofBridgedTZin R0 Z1 Z2 = R0 ∧
     R0 / (R0 + Z1) = g_spec ∧
-    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock ∧
+    cotsQuad_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock ∧
     (∀ (s : Nat → Bool), m189SharedRegDelay 1 s 0 = false) := by
-  have h186 := m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
+  have h186 := cots_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
     (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
-  have hq186 := m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
+  have hq186 := cots_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
     (F := F) R_stock hR_stock
   exact ⟨h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1, fun _ => rfl⟩
 
@@ -546,7 +546,7 @@ def specChainSum {F : Type} [OrderedField F] (d : Nat → F) : Nat → F
 def mkConcreteStaChain {F : Type} (N : Nat)
     (dMax dMin : Nat → F)
     (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F) :
-    m189c_StaTimingDag F N where
+    syncSta_StaTimingDag F N where
   hasArc := fun u v => Nat.beq (u + 1) v && Nat.ble v N
   arcDelayMax := fun u _ => dMax u
   arcDelayMin := fun u _ => dMin u
@@ -588,7 +588,7 @@ def mkConcreteStaPath {F : Type} (N : Nat)
     (dMax dMin : Nat → F)
     (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F) :
     (k : Nat) → k ≤ N →
-    m189c_DagPath (mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert) 0 k
+    syncSta_DagPath (mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert) 0 k
   | 0, _ => .refl 0
   | k + 1, hk =>
     let G := mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert
@@ -597,34 +597,34 @@ def mkConcreteStaPath {F : Type} (N : Nat)
       show (Nat.beq (k + 1) (k + 1) && Nat.ble (k + 1) N) = true
       rw [_root_.AxiomaticCircuits.shared_nat_beq_refl (k + 1), Nat.ble_eq_true_of_le hk]
       rfl
-    m189c_pathAppend prev (.step hArc (.refl (k + 1)))
+    syncSta_pathAppend prev (.step hArc (.refl (k + 1)))
 
 private theorem spec_pathDelayMax_append {F : Type} [OrderedField F] {N : Nat}
-    (G : m189c_StaTimingDag F N) {u w v : Nat}
-    (p : m189c_DagPath G u w) (q : m189c_DagPath G w v) :
-    m189c_pathCombDelayMax G (m189c_pathAppend p q) =
-      m189c_pathCombDelayMax G p + m189c_pathCombDelayMax G q := by
+    (G : syncSta_StaTimingDag F N) {u w v : Nat}
+    (p : syncSta_DagPath G u w) (q : syncSta_DagPath G w v) :
+    syncSta_pathCombDelayMax G (syncSta_pathAppend p q) =
+      syncSta_pathCombDelayMax G p + syncSta_pathCombDelayMax G q := by
   induction p with
   | refl _ =>
-    unfold m189c_pathAppend m189c_pathCombDelayMax
+    unfold syncSta_pathAppend syncSta_pathCombDelayMax
     exact (zero_add _).symm
   | step hArc rest ih =>
-    change G.arcDelayMax _ _ + m189c_pathCombDelayMax G (m189c_pathAppend rest q) =
-      (G.arcDelayMax _ _ + m189c_pathCombDelayMax G rest) + m189c_pathCombDelayMax G q
+    change G.arcDelayMax _ _ + syncSta_pathCombDelayMax G (syncSta_pathAppend rest q) =
+      (G.arcDelayMax _ _ + syncSta_pathCombDelayMax G rest) + syncSta_pathCombDelayMax G q
     rw [ih q, add_assoc]
 
 private theorem spec_pathDelayMin_append {F : Type} [OrderedField F] {N : Nat}
-    (G : m189c_StaTimingDag F N) {u w v : Nat}
-    (p : m189c_DagPath G u w) (q : m189c_DagPath G w v) :
-    m189c_pathCombDelayMin G (m189c_pathAppend p q) =
-      m189c_pathCombDelayMin G p + m189c_pathCombDelayMin G q := by
+    (G : syncSta_StaTimingDag F N) {u w v : Nat}
+    (p : syncSta_DagPath G u w) (q : syncSta_DagPath G w v) :
+    syncSta_pathCombDelayMin G (syncSta_pathAppend p q) =
+      syncSta_pathCombDelayMin G p + syncSta_pathCombDelayMin G q := by
   induction p with
   | refl _ =>
-    unfold m189c_pathAppend m189c_pathCombDelayMin
+    unfold syncSta_pathAppend syncSta_pathCombDelayMin
     exact (zero_add _).symm
   | step hArc rest ih =>
-    change G.arcDelayMin _ _ + m189c_pathCombDelayMin G (m189c_pathAppend rest q) =
-      (G.arcDelayMin _ _ + m189c_pathCombDelayMin G rest) + m189c_pathCombDelayMin G q
+    change G.arcDelayMin _ _ + syncSta_pathCombDelayMin G (syncSta_pathAppend rest q) =
+      (G.arcDelayMin _ _ + syncSta_pathCombDelayMin G rest) + syncSta_pathCombDelayMin G q
     rw [ih q, add_assoc]
 
 /-- Exact maximum combinational delay along `mkConcreteStaPath`. -/
@@ -632,7 +632,7 @@ theorem mkConcreteStaChain_pathCombDelayMax {F : Type} [OrderedField F] (N : Nat
     (dMax dMin : Nat → F)
     (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F)
     (k : Nat) (hk : k ≤ N) :
-    m189c_pathCombDelayMax
+    syncSta_pathCombDelayMax
       (mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert)
       (mkConcreteStaPath N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert k hk) =
       specChainSum dMax k := by
@@ -650,7 +650,7 @@ theorem mkConcreteStaChain_pathCombDelayMin {F : Type} [OrderedField F] (N : Nat
     (dMax dMin : Nat → F)
     (tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert : F)
     (k : Nat) (hk : k ≤ N) :
-    m189c_pathCombDelayMin
+    syncSta_pathCombDelayMin
       (mkConcreteStaChain N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert)
       (mkConcreteStaPath N dMax dMin tLaunch tClkToQMax tClkToQMin tClk tCap tSetup tHold tUncert k hk) =
       specChainSum dMin k := by
@@ -665,7 +665,7 @@ theorem mkConcreteStaChain_pathCombDelayMin {F : Type} [OrderedField F] (N : Nat
 
 /-- Uniform H-tree level specification helper for concrete `CTS` balanced clock trees. -/
 def mkConcreteHTreeLevelSpec {F : Type}
-    (armLen : F) (hasBuf : Bool) (R_buf C_buf t_buf_intr : F) : Nat → m189d_HTreeLevelSpec F :=
+    (armLen : F) (hasBuf : Bool) (R_buf C_buf t_buf_intr : F) : Nat → syncCts_HTreeLevelSpec F :=
   fun _ =>
     { armLen := armLen
       hasBuf := hasBuf
@@ -735,11 +735,11 @@ def stageDelayMinAt (xs : List (Nat × Nat)) (i : Nat) : FieldLeanRat :=
   qNat (stageDelayPairAt xs i).2
 
 /-- Compile a `SyncMixedGraphIr` AST and its `ClockTimingTargetSpec` directly into a concrete
-    `m189c_StaTimingDag FieldLeanRat N` whose stage delays are derived directly from the
+    `syncSta_StaTimingDag FieldLeanRat N` whose stage delays are derived directly from the
     AST's digital primitives (no disconnected manual delay tables). -/
 def compileSyncIrToStaChain (g : SyncMixedGraphIr) (ct : ClockTimingTargetSpec)
     (tClkToQMax tClkToQMin tSetup tHold : FieldLeanRat) :
-    m189c_StaTimingDag FieldLeanRat (collectGraphStageDelaysPs g).length :=
+    syncSta_StaTimingDag FieldLeanRat (collectGraphStageDelaysPs g).length :=
   let stages := collectGraphStageDelaysPs g
   mkConcreteStaChain stages.length
     (stageDelayMaxAt stages)
@@ -800,7 +800,7 @@ theorem compileSyncIrToStaChain_pathCombDelayMax
       (stageDelayMaxAt stages) (stageDelayMinAt stages)
       (qNat 0) tClkToQMax tClkToQMin (qNat ct.period_ps) (qNat 0) tSetup tHold (qNat ct.uncertainty_ps)
       stages.length (Nat.le_refl stages.length)
-    m189c_pathCombDelayMax G p = specChainSum (stageDelayMaxAt stages) stages.length :=
+    syncSta_pathCombDelayMax G p = specChainSum (stageDelayMaxAt stages) stages.length :=
   mkConcreteStaChain_pathCombDelayMax _ _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- Exact combinational min-delay soundness for `compileSyncIrToStaChain`. -/
@@ -813,7 +813,7 @@ theorem compileSyncIrToStaChain_pathCombDelayMin
       (stageDelayMaxAt stages) (stageDelayMinAt stages)
       (qNat 0) tClkToQMax tClkToQMin (qNat ct.period_ps) (qNat 0) tSetup tHold (qNat ct.uncertainty_ps)
       stages.length (Nat.le_refl stages.length)
-    m189c_pathCombDelayMin G p = specChainSum (stageDelayMinAt stages) stages.length :=
+    syncSta_pathCombDelayMin G p = specChainSum (stageDelayMinAt stages) stages.length :=
   mkConcreteStaChain_pathCombDelayMin _ _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- Universal Core `UDiracCochainNetwork` Green–Gauss bridge paired with `compileSyncIrToStaChain` max-delay soundness. -/
@@ -828,12 +828,12 @@ theorem syncStreamIr_universal_core_sta_delay_and_dirac
       (stageDelayMaxAt stages) (stageDelayMinAt stages)
       (qNat 0) tClkToQMax tClkToQMin (qNat ct.period_ps) (qNat 0) tSetup tHold (qNat ct.uncertainty_ps)
       stages.length (Nat.le_refl stages.length)
-    m189c_pathCombDelayMax G p = specChainSum (stageDelayMaxAt stages) stages.length ∧
+    syncSta_pathCombDelayMax G p = specChainSum (stageDelayMaxAt stages) stages.length ∧
     FieldLean.Core.UGrothIntSetoid.equiv
       (FieldLean.Core.udot FieldLean.Core.UGrothIntRing (FieldLean.Core.uCoboundary N pot) flow)
       (FieldLean.Core.udot FieldLean.Core.UGrothIntRing pot (FieldLean.Core.uDivergence N flow)) :=
   ⟨compileSyncIrToStaChain_pathCombDelayMax g ct tClkToQMax tClkToQMin tSetup tHold,
    (FieldLean.Core.uDirac_green_gauss_and_tellegen FieldLean.Core.UGrothIntRing N pot flow).1⟩
 
-end M189SyncMixedSocSpecs
+end SyncMixedSocSpecs
 end AxiomaticCircuits

@@ -12,7 +12,7 @@ LVS-verified `M1`/`M2`/`Via` physical geometry and binary GDSII v6.0 byte stream
 
 1. **Net-Tagged Left-Edge Channel Router & Clique-Density Optimality**:
    - `TaggedInterval`, `assignTaggedLeftEdgeTracks`: net-preserving Left-Edge track allocator
-     commuting functorially with `M188.m188_assignLeftEdgeTracks` (`assignTaggedLeftEdgeTracks_map_toPair`).
+     commuting functorially with `M188.rtl_assignLeftEdgeTracks` (`assignTaggedLeftEdgeTracks_map_toPair`).
    - `assignTaggedLeftEdgeTracks_sound_and_optimal`: inherits Hashimoto–Stevens critical-column
      clique-density optimality and pairwise `dMin`-disjointness while preserving exact net tags
      and multiset counts (`countTaggedPredTracks_assignLeftEdge`).
@@ -132,7 +132,7 @@ private theorem vfg_placedRect_beq_refl (r : PlacedRect) : (r == r) = true := by
 /-- Check whether `iv` is `dMin`-separated from every interval already placed on `tr`. -/
 def taggedFitsTrack (dMin : Nat) (iv : TaggedInterval) : List TaggedInterval → Bool
   | [] => true
-  | hd :: tl => m188_intervalDisjointB dMin iv.toPair hd.toPair && taggedFitsTrack dMin iv tl
+  | hd :: tl => rtl_intervalDisjointB dMin iv.toPair hd.toPair && taggedFitsTrack dMin iv tl
 
 /-- Greedy Left-Edge track insertion preserving `TaggedInterval` net IDs. -/
 def insertTaggedIntoTracks (dMin : Nat) (iv : TaggedInterval) :
@@ -165,21 +165,21 @@ def assignTaggedLeftEdgeTracks (dMin : Nat) (ivs : List TaggedInterval) :
 
 private theorem taggedFitsTrack_toPair (dMin : Nat) (iv : TaggedInterval) :
     ∀ (tr : List TaggedInterval),
-      taggedFitsTrack dMin iv tr = m188_fitsTrack dMin iv.toPair (tr.map TaggedInterval.toPair)
+      taggedFitsTrack dMin iv tr = rtl_fitsTrack dMin iv.toPair (tr.map TaggedInterval.toPair)
   | [] => rfl
   | _ :: tl => by
-    dsimp only [List.map, taggedFitsTrack, m188_fitsTrack]
+    dsimp only [List.map, taggedFitsTrack, rtl_fitsTrack]
     rw [taggedFitsTrack_toPair dMin iv tl]
 
 private theorem insertTaggedIntoTracks_toPair (dMin : Nat) (iv : TaggedInterval) :
     ∀ (tracks : List (List TaggedInterval)),
       (insertTaggedIntoTracks dMin iv tracks).map (List.map TaggedInterval.toPair) =
-        m188_insertIntoTracks dMin iv.toPair (tracks.map (List.map TaggedInterval.toPair))
+        rtl_insertIntoTracks dMin iv.toPair (tracks.map (List.map TaggedInterval.toPair))
   | [] => rfl
   | tr :: rest => by
-    dsimp only [List.map, insertTaggedIntoTracks, m188_insertIntoTracks]
+    dsimp only [List.map, insertTaggedIntoTracks, rtl_insertIntoTracks]
     rw [taggedFitsTrack_toPair dMin iv tr]
-    cases m188_fitsTrack dMin iv.toPair (tr.map TaggedInterval.toPair) with
+    cases rtl_fitsTrack dMin iv.toPair (tr.map TaggedInterval.toPair) with
     | true => rfl
     | false =>
       dsimp only [List.map]
@@ -188,10 +188,10 @@ private theorem insertTaggedIntoTracks_toPair (dMin : Nat) (iv : TaggedInterval)
 private theorem insertTaggedSortedByLeft_toPair (iv : TaggedInterval) :
     ∀ (xs : List TaggedInterval),
       (insertTaggedSortedByLeft iv xs).map TaggedInterval.toPair =
-        m188_insertSortedByLeft iv.toPair (xs.map TaggedInterval.toPair)
+        rtl_insertSortedByLeft iv.toPair (xs.map TaggedInterval.toPair)
   | [] => rfl
   | x :: xs => by
-    dsimp only [List.map, insertTaggedSortedByLeft, m188_insertSortedByLeft]
+    dsimp only [List.map, insertTaggedSortedByLeft, rtl_insertSortedByLeft]
     by_cases h : iv.xLo ≤ x.xLo
     · have h' : iv.toPair.1 ≤ x.toPair.1 := h
       rw [if_pos h, if_pos h']
@@ -204,28 +204,28 @@ private theorem insertTaggedSortedByLeft_toPair (iv : TaggedInterval) :
 private theorem sortTaggedByLeft_toPair :
     ∀ (ivs : List TaggedInterval),
       (sortTaggedByLeft ivs).map TaggedInterval.toPair =
-        m188_sortIntervalsByLeft (ivs.map TaggedInterval.toPair)
+        rtl_sortIntervalsByLeft (ivs.map TaggedInterval.toPair)
   | [] => rfl
   | iv :: rest => by
-    dsimp only [List.map, sortTaggedByLeft, m188_sortIntervalsByLeft]
+    dsimp only [List.map, sortTaggedByLeft, rtl_sortIntervalsByLeft]
     rw [insertTaggedSortedByLeft_toPair, sortTaggedByLeft_toPair rest]
 
 private theorem assignTaggedSortedTracksAcc_toPair (dMin : Nat) :
     ∀ (ivs : List TaggedInterval) (acc : List (List TaggedInterval)),
       (assignTaggedSortedTracksAcc dMin acc ivs).map (List.map TaggedInterval.toPair) =
-        m188_assignSortedTracksAcc dMin (acc.map (List.map TaggedInterval.toPair))
+        rtl_assignSortedTracksAcc dMin (acc.map (List.map TaggedInterval.toPair))
           (ivs.map TaggedInterval.toPair)
   | [], _ => rfl
   | iv :: rest, acc => by
-    dsimp only [List.map, assignTaggedSortedTracksAcc, m188_assignSortedTracksAcc]
+    dsimp only [List.map, assignTaggedSortedTracksAcc, rtl_assignSortedTracksAcc]
     rw [← insertTaggedIntoTracks_toPair dMin iv acc]
     exact assignTaggedSortedTracksAcc_toPair dMin rest (insertTaggedIntoTracks dMin iv acc)
 
-/-- Exact functorial projection from `assignTaggedLeftEdgeTracks` to `m188_assignLeftEdgeTracks`. -/
+/-- Exact functorial projection from `assignTaggedLeftEdgeTracks` to `rtl_assignLeftEdgeTracks`. -/
 theorem assignTaggedLeftEdgeTracks_map_toPair (dMin : Nat) (ivs : List TaggedInterval) :
     (assignTaggedLeftEdgeTracks dMin ivs).map (List.map TaggedInterval.toPair) =
-      m188_assignLeftEdgeTracks dMin (ivs.map TaggedInterval.toPair) := by
-  unfold assignTaggedLeftEdgeTracks m188_assignLeftEdgeTracks m188_assignSortedTracks
+      rtl_assignLeftEdgeTracks dMin (ivs.map TaggedInterval.toPair) := by
+  unfold assignTaggedLeftEdgeTracks rtl_assignLeftEdgeTracks rtl_assignSortedTracks
   rw [assignTaggedSortedTracksAcc_toPair, sortTaggedByLeft_toPair]
   rfl
 
@@ -391,21 +391,21 @@ private theorem list_mem_map_of_mem {α β : Type} (f : α → β) {x : α} :
 
 /-- **Theorem 1A (Net-Tagged Left-Edge Soundness, Exact Multiset Preservation & Clique-Density Optimality)**:
     For ANY well-formed tagged netlist `ivs` (`∀ iv ∈ ivs, iv.xLo ≤ iv.xHi`) and positive spacing `0 < dMin`:
-    1. Every emitted track is pairwise `dMin`-disjoint (`m188_trackPairwiseDisjoint`),
+    1. Every emitted track is pairwise `dMin`-disjoint (`rtl_trackPairwiseDisjoint`),
     2. Tagged net membership and exact multiplicity are preserved,
     3. Emitted track count is bounded below by `dMin`-bloated half-open column density
        (counting intervals whose `[iv.xLo, iv.xHi + dMin)` span covers `x`) at every column `x` and
-       attains exact equality `(assignTaggedLeftEdgeTracks dMin ivs).length = m188_columnDensityAt dMin xStar pairs`
+       attains exact equality `(assignTaggedLeftEdgeTracks dMin ivs).length = rtl_columnDensityAt dMin xStar pairs`
        at a critical column `xStar`. -/
 theorem assignTaggedLeftEdgeTracks_sound_and_optimal
     (dMin : Nat) (hdMin : 0 < dMin) (ivs : List TaggedInterval)
     (hwf : ∀ iv ∈ ivs, iv.xLo ≤ iv.xHi) :
     let tracks := assignTaggedLeftEdgeTracks dMin ivs
     let pairs := ivs.map TaggedInterval.toPair
-    (∀ tr ∈ tracks, m188_trackPairwiseDisjoint dMin (tr.map TaggedInterval.toPair)) ∧
+    (∀ tr ∈ tracks, rtl_trackPairwiseDisjoint dMin (tr.map TaggedInterval.toPair)) ∧
     (∀ iv : TaggedInterval, (∃ tr ∈ tracks, iv ∈ tr) ↔ iv ∈ ivs) ∧
-    (∀ x : Nat, m188_columnDensityAt dMin x pairs ≤ tracks.length) ∧
-    (∃ xStar : Nat, tracks.length = m188_columnDensityAt dMin xStar pairs) := by
+    (∀ x : Nat, rtl_columnDensityAt dMin x pairs ≤ tracks.length) ∧
+    (∃ xStar : Nat, tracks.length = rtl_columnDensityAt dMin xStar pairs) := by
   have hwfPairs : ∀ p ∈ ivs.map TaggedInterval.toPair, p.1 ≤ p.2 := by
     intro p hp
     induction ivs with
@@ -417,17 +417,17 @@ theorem assignTaggedLeftEdgeTracks_sound_and_optimal
         exact ih (fun x hx => hwf x (List.Mem.tail _ hx)) htl
   have hMapEq := assignTaggedLeftEdgeTracks_map_toPair dMin ivs
   have hLenEq : (assignTaggedLeftEdgeTracks dMin ivs).length =
-      (m188_assignLeftEdgeTracks dMin (ivs.map TaggedInterval.toPair)).length := by
+      (rtl_assignLeftEdgeTracks dMin (ivs.map TaggedInterval.toPair)).length := by
     rw [← vfgListLengthMap (List.map TaggedInterval.toPair) (assignTaggedLeftEdgeTracks dMin ivs), hMapEq]
   obtain ⟨hUb, xStar, hxStar⟩ :=
-    m188_assignLeftEdgeTracks_achieves_clique_density dMin hdMin (ivs.map TaggedInterval.toPair) hwfPairs
+    rtl_assignLeftEdgeTracks_achieves_clique_density dMin hdMin (ivs.map TaggedInterval.toPair) hwfPairs
   refine ⟨?_, assignTaggedLeftEdgeTracks_mem_iff dMin ivs, ?_, ⟨xStar, ?_⟩⟩
   · intro tr htr
     have hmemMap : tr.map TaggedInterval.toPair ∈
         (assignTaggedLeftEdgeTracks dMin ivs).map (List.map TaggedInterval.toPair) :=
       list_mem_map_of_mem (List.map TaggedInterval.toPair) htr
     rw [hMapEq] at hmemMap
-    exact m188_assignLeftEdgeTracks_pairwise_disjoint dMin (ivs.map TaggedInterval.toPair)
+    exact rtl_assignLeftEdgeTracks_pairwise_disjoint dMin (ivs.map TaggedInterval.toPair)
       (tr.map TaggedInterval.toPair) hmemMap
   · intro x; rw [hLenEq]; exact hUb x
   · rw [hLenEq]; exact hxStar
@@ -887,9 +887,9 @@ private theorem getTrackAt?_unique_of_count_le_one (p : TaggedInterval → Bool)
 
 private theorem track_ne_elem_disjoint (dMin : Nat) :
     ∀ {tr : List TaggedInterval} {a b : TaggedInterval},
-      m188_trackPairwiseDisjoint dMin (tr.map TaggedInterval.toPair) →
+      rtl_trackPairwiseDisjoint dMin (tr.map TaggedInterval.toPair) →
       a ∈ tr → b ∈ tr → a.netId ≠ b.netId →
-      m188_intervalDisjoint dMin a.toPair b.toPair
+      rtl_intervalDisjoint dMin a.toPair b.toPair
   | [], _, _, _, ha, _, _ => nomatch ha
   | _ :: _, a, b, ⟨hhead, htail⟩, ha, hb, hne => by
     cases ha with
@@ -2361,7 +2361,7 @@ def ValidBoundaryAssignment (grid : DrcChannelGridSpec) (numTracks : Nat)
   (∀ e1 ∈ assigned, ∀ e2 ∈ assigned, e1 ≠ e2 →
     e1.1.netId ≠ e2.1.netId ∧
     (e1.2 = e2.2 →
-      m188_intervalDisjoint grid.dMinCols
+      rtl_intervalDisjoint grid.dMinCols
         (pinsMinCol e1.1.pins, pinsMaxCol e1.1.pins)
         (pinsMinCol e2.1.pins, pinsMaxCol e2.1.pins)) ∧
     (∀ p1 ∈ e1.1.pins, ∀ p2 ∈ e2.1.pins, p1.xCol = p2.xCol →
@@ -2611,7 +2611,7 @@ private theorem boundary_rects_sep_pair (grid : DrcChannelGridSpec)
     (ht1 : t1 < numTracks) (ht2 : t2 < numTracks)
     (hne1 : net1.pins ≠ []) (hne2 : net2.pins ≠ [])
     (hSameTr : t1 = t2 →
-      m188_intervalDisjoint grid.dMinCols
+      rtl_intervalDisjoint grid.dMinCols
         (pinsMinCol net1.pins, pinsMaxCol net1.pins)
         (pinsMinCol net2.pins, pinsMaxCol net2.pins))
     (hVcg : ∀ p1 ∈ net1.pins, ∀ p2 ∈ net2.pins, p1.xCol = p2.xCol →
@@ -3085,7 +3085,7 @@ private theorem boundary_no_cross_net_via_box (grid : DrcChannelGridSpec)
     (hg : ValidDrcChannelGrid grid) (numTracks : Nat)
     {t1 t2 : Nat} {net1 net2 : BoundaryPinNet}
     (hSameTr : t1 = t2 →
-      m188_intervalDisjoint grid.dMinCols
+      rtl_intervalDisjoint grid.dMinCols
         (pinsMinCol net1.pins, pinsMaxCol net1.pins)
         (pinsMinCol net2.pins, pinsMaxCol net2.pins))
     (hVcg : ∀ p1 ∈ net1.pins, ∀ p2 ∈ net2.pins, p1.xCol = p2.xCol →

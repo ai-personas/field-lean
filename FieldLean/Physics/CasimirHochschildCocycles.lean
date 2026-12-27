@@ -38,66 +38,66 @@ covering Redheffer and Schur 2- and 3-cocycles, finite-field base change,
 projective cross-ratios, quaternionic skew-symmetric matrices, nilpotent Jordan
 resolvents, Householder orthogonal transport, Doppler-shifted rational
 dispersion, and `N`-port gyrator impedance inversion:
-  - `T185.1`  `m185_redheffer_and_schur_casimir_hochschild_2cocycle`
-  - `T185.2`  `m185_open_port_setoid_bulk_invariance_casimir_shielding`
-  - `T185.3`  `m185_mayer_vietoris_betti_cut_vertex_casimir_firewall`
-  - `T185.4`  `m185_hochschild_3cocycle_pentagon_four_cavity_coherence`
-  - `T185.5`  `m185_calderon_kron_schur_complement_casimir_bulk_subtraction`
-  - `T185.6`  `m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product`
-  - `T185.7`  `m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change`
-  - `T185.8`  `m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole`
-  - `T185.9`  `m185_projective_mobius_cross_ratio_invariance_of_casimir_cocycle`
-  - `T185.10` `m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion`
-  - `T185.11` `m185_passive_smith_chart_quantum_levitation_completed_square_trap`
-  - `T185.12` `m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole`
-  - `T185.13` `m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape`
-  - `T185.14` `m185_three_port_circulator_unidirectional_casimir_whispering_gallery`
-  - `T185.15` `m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy`
-  - `T185.16` `m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing`
-  - `T185.17` `m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch`
-  - `T185.18` `m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window`
-  - `T185.19` `m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction`
-  - `T185.20` `m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution`
-  - `T185.21` `m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity`
-  - `T185.22` `m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting`
-  - `T185.23` `m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`
-  - `T185.24` `m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque`
-  - `T185.25` `m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance`
-  - `T185.26` `m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate`
-  - `T185.27` `m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet`
-  - `T185.28` `m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion`
-  - `T185.29` `m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion`
-  - `T185.30` `m185_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction`
-  - `T185.31` `m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction`
-  - `T185.32` `m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe`
-  - `T185.33` `m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall`
-  - `T185.34` `m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover`
-  - `T185.35` `m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget`
-  - `T185.36` `m185_categorical_casimir_cohomology_grand_frontier_synthesis`
-  - `T185.37` `m185_weinstein_aronszajn_sylvester_noncommutative_casimir_reciprocity`
-  - `T185.38` `m185_traced_monoidal_cup_cap_feedback_self_casimir_sagnac_loop`
-  - `T185.39` `m185_second_jet_weil_algebra_casimir_stiffness_lyapunov_criterion`
-  - `T185.40` `m185_bernoulli_b6_5d_casimir_sign_restoration_and_von_staudt_char7_jump`
-  - `T185.41` `m185_gf5_four_point_ntt_circulant_4cavity_ring_exact_diagonalization`
-  - `T185.42` `m185_eisenstein_cyclotomic_c3_honeycomb_valley_chiral_casimir_splitting`
-  - `T185.43` `m185_bistable_double_well_dispersive_smith_casimir_memory_latch`
-  - `T185.44` `m185_anisotropic_birefringent_chiral_casimir_torque_equilibrium_shift`
-  - `T185.45` `m185_three_plate_floating_membrane_earnsahw_instability_vs_chiral_centering`
-  - `T185.46` `m185_pt_symmetric_lin_unidirectional_invisible_mirror_casimir_asymmetry`
-  - `T185.47` `m185_dynamical_casimir_su11_bogoliubov_squeezing_and_vacuum_eraser`
-  - `T185.48` `m185_cayley_brune_positive_real_immittance_casimir_pole_free_equivalence`
-  - `T185.49` `m185_8d_octonionic_hurwitz_fourth_chern_omnidirectional_anti_stiction`
-  - `T185.50` `m185_ssh_topological_jackiw_rebbi_edge_mode_casimir_phase_transition`
-  - `T185.51` `m185_pythagorean_fractal_rg_doubling_casimir_localization_fixed_point`
-  - `T185.52` `m185_hatano_nelson_nonhermitian_skin_effect_obc_invariance_vs_pbc_asymmetry`
-  - `T185.53` `m185_ep4_quartic_nilpotent_resolvent_thousandfold_casimir_hyper_sensor`
-  - `T185.54` `m185_thouless_quantized_four_stroke_topological_casimir_winding_pump`
-  - `T185.55` `m185_pendry_nearfield_evanescent_radiative_heat_transfer_quantum_bound`
-  - `T185.56` `m185_sagnac_rotating_ring_casimir_doppler_splitting_and_gyro_sensitivity`
-  - `T185.57` `m185_wick_imaginary_frequency_plasma_drude_uv_casimir_convergence_bound`
-  - `T185.58` `m185_borromean_three_body_casimir_interaction_with_zero_pairwise_forces`
-  - `T185.59` `m185_pauli_stabilizer_code_casimir_error_syndrome_logical_invariance`
-  - `T185.60` `m185_wave2_sixty_theorem_categorical_casimir_grand_synthesis`
+  - `T185.1`  `cas_redheffer_and_schur_casimir_hochschild_2cocycle`
+  - `T185.2`  `cas_open_port_setoid_bulk_invariance_casimir_shielding`
+  - `T185.3`  `cas_mayer_vietoris_betti_cut_vertex_casimir_firewall`
+  - `T185.4`  `cas_hochschild_3cocycle_pentagon_four_cavity_coherence`
+  - `T185.5`  `cas_calderon_kron_schur_complement_casimir_bulk_subtraction`
+  - `T185.6`  `cas_boyer_dual_chebyshev_casimir_sign_inversion_and_product`
+  - `T185.7`  `cas_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change`
+  - `T185.8`  `cas_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole`
+  - `T185.9`  `cas_projective_mobius_cross_ratio_invariance_of_casimir_cocycle`
+  - `T185.10` `cas_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion`
+  - `T185.11` `cas_passive_smith_chart_quantum_levitation_completed_square_trap`
+  - `T185.12` `cas_galois_conjugate_nonfoster_active_casimir_amplification_and_pole`
+  - `T185.13` `cas_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape`
+  - `T185.14` `cas_three_port_circulator_unidirectional_casimir_whispering_gallery`
+  - `T185.15` `cas_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy`
+  - `T185.16` `cas_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing`
+  - `T185.17` `cas_kramers_magnetic_gyrator_valve_on_demand_casimir_switch`
+  - `T185.18` `cas_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window`
+  - `T185.19` `cas_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction`
+  - `T185.20` `cas_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution`
+  - `T185.21` `cas_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity`
+  - `T185.22` `cas_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting`
+  - `T185.23` `cas_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`
+  - `T185.24` `cas_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque`
+  - `T185.25` `cas_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance`
+  - `T185.26` `cas_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate`
+  - `T185.27` `cas_fresnel_drag_propellantless_lateral_casimir_shear_ratchet`
+  - `T185.28` `cas_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion`
+  - `T185.29` `cas_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion`
+  - `T185.30` `cas_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction`
+  - `T185.31` `cas_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction`
+  - `T185.32` `cas_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe`
+  - `T185.33` `cas_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall`
+  - `T185.34` `cas_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover`
+  - `T185.35` `cas_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget`
+  - `T185.36` `cas_categorical_casimir_cohomology_grand_frontier_synthesis`
+  - `T185.37` `cas_weinstein_aronszajn_sylvester_noncommutative_casimir_reciprocity`
+  - `T185.38` `cas_traced_monoidal_cup_cap_feedback_self_casimir_sagnac_loop`
+  - `T185.39` `cas_second_jet_weil_algebra_casimir_stiffness_lyapunov_criterion`
+  - `T185.40` `cas_bernoulli_b6_5d_casimir_sign_restoration_and_von_staudt_char7_jump`
+  - `T185.41` `cas_gf5_four_point_ntt_circulant_4cavity_ring_exact_diagonalization`
+  - `T185.42` `cas_eisenstein_cyclotomic_c3_honeycomb_valley_chiral_casimir_splitting`
+  - `T185.43` `cas_bistable_double_well_dispersive_smith_casimir_memory_latch`
+  - `T185.44` `cas_anisotropic_birefringent_chiral_casimir_torque_equilibrium_shift`
+  - `T185.45` `cas_three_plate_floating_membrane_earnsahw_instability_vs_chiral_centering`
+  - `T185.46` `cas_pt_symmetric_lin_unidirectional_invisible_mirror_casimir_asymmetry`
+  - `T185.47` `cas_dynamical_casimir_su11_bogoliubov_squeezing_and_vacuum_eraser`
+  - `T185.48` `cas_cayley_brune_positive_real_immittance_casimir_pole_free_equivalence`
+  - `T185.49` `cas_8d_octonionic_hurwitz_fourth_chern_omnidirectional_anti_stiction`
+  - `T185.50` `cas_ssh_topological_jackiw_rebbi_edge_mode_casimir_phase_transition`
+  - `T185.51` `cas_pythagorean_fractal_rg_doubling_casimir_localization_fixed_point`
+  - `T185.52` `cas_hatano_nelson_nonhermitian_skin_effect_obc_invariance_vs_pbc_asymmetry`
+  - `T185.53` `cas_ep4_quartic_nilpotent_resolvent_thousandfold_casimir_hyper_sensor`
+  - `T185.54` `cas_thouless_quantized_four_stroke_topological_casimir_winding_pump`
+  - `T185.55` `cas_pendry_nearfield_evanescent_radiative_heat_transfer_quantum_bound`
+  - `T185.56` `cas_sagnac_rotating_ring_casimir_doppler_splitting_and_gyro_sensitivity`
+  - `T185.57` `cas_wick_imaginary_frequency_plasma_drude_uv_casimir_convergence_bound`
+  - `T185.58` `cas_borromean_three_body_casimir_interaction_with_zero_pairwise_forces`
+  - `T185.59` `cas_pauli_stabilizer_code_casimir_error_syndrome_logical_invariance`
+  - `T185.60` `cas_wave2_sixty_theorem_categorical_casimir_grand_synthesis`
 -/
 
 section M185CategoricalCasimirCohomologyModule
@@ -163,32 +163,32 @@ theorem shared_345_p185a_div_eq_of_mul_eq {K : Type u} [NonOrderedField K]
 
 /-- General 2-port open-cavity scattering operator over any scalar, complex, or dual ring `K`:
     `rL` (`s11`), `tL` (`s12`), `tR` (`s21`), `rR` (`s22`), canonically unified onto `FieldLean.Core.UScatter2Port K`. -/
-abbrev m185_Scatter2Port (K : Type u) : Type u := FieldLean.Core.UScatter2Port K
+abbrev cas_Scatter2Port (K : Type u) : Type u := FieldLean.Core.UScatter2Port K
 
 /-- Multiplicative Fabry–Pérot / Casimir gluing 2-cocycle `Ω(A, B) = 1 - A.rR * B.rL`
     formed at the internal cavity interface between `A`'s right port and `B`'s left port. -/
-def m185_casimirCocycleS {K : Type u} [NonOrderedField K]
-    (A B : m185_Scatter2Port K) : K :=
+def cas_casimirCocycleS {K : Type u} [NonOrderedField K]
+    (A B : cas_Scatter2Port K) : K :=
   1 - A.rR * B.rL
 
 /-- Redheffer star product `A ⋆ B` gluing two sequential open 2-port cavities `A` and `B`
     by eliminating internal cavity multiple reflections `(1 - A.rR * B.rL)⁻¹`. -/
-def m185_redhefferGlue {K : Type u} [NonOrderedField K]
-    (A B : m185_Scatter2Port K) : m185_Scatter2Port K where
-  s11 := A.rL + ((A.tR * B.rL) * A.tL) / m185_casimirCocycleS A B
-  s12 := (A.tL * B.tL) / m185_casimirCocycleS A B
-  s21 := (A.tR * B.tR) / m185_casimirCocycleS A B
-  s22 := B.rR + ((A.rR * B.tR) * B.tL) / m185_casimirCocycleS A B
+def cas_redhefferGlue {K : Type u} [NonOrderedField K]
+    (A B : cas_Scatter2Port K) : cas_Scatter2Port K where
+  s11 := A.rL + ((A.tR * B.rL) * A.tL) / cas_casimirCocycleS A B
+  s12 := (A.tL * B.tL) / cas_casimirCocycleS A B
+  s21 := (A.tR * B.tR) / cas_casimirCocycleS A B
+  s22 := B.rR + ((A.rR * B.tR) * B.tL) / cas_casimirCocycleS A B
 
 /-- Master 3-cavity secular polynomial
     `Ω_123 = Ω(M1, M2) * Ω(M2, M3) - ((M1.rR * M2.tR) * M2.tL) * M3.rL`. -/
-def m185_hochschildMaster3 {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_Scatter2Port K) : K :=
-  m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M2 M3 -
+def cas_hochschildMaster3 {K : Type u} [NonOrderedField K]
+    (M1 M2 M3 : cas_Scatter2Port K) : K :=
+  cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M2 M3 -
     ((M1.rR * M2.tR) * M2.tL) * M3.rL
 
 /-- 2-port nodal Dirichlet-to-Neumann admittance block `[[yLL, yLR], [yRL, yRR]]`. -/
-structure m185_NodalDtN2Port (K : Type u) where
+structure cas_NodalDtN2Port (K : Type u) where
   yLL : K
   yLR : K
   yRL : K
@@ -196,67 +196,67 @@ structure m185_NodalDtN2Port (K : Type u) where
 
 /-- Nodal Schur-complement 1-port interface admittance cocycle `Σ(Y1, Y2) = Y1.yRR + Y2.yLL`
     (`y1_bb + y2_bb` at the shared boundary node `b`). -/
-def m185_nodalDtNCocycle {K : Type u} [NonOrderedField K]
-    (Y1 Y2 : m185_NodalDtN2Port K) : K :=
+def cas_nodalDtNCocycle {K : Type u} [NonOrderedField K]
+    (Y1 Y2 : cas_NodalDtN2Port K) : K :=
   Y1.yRR + Y2.yLL
 
 /-- Kron / Gaussian Schur elimination of the shared internal boundary interface between
     two sequential 2-port nodal admittance blocks `Y1` and `Y2`. -/
-def m185_nodalDtNSchurGlue {K : Type u} [NonOrderedField K]
-    (Y1 Y2 : m185_NodalDtN2Port K) : m185_NodalDtN2Port K where
-  yLL := Y1.yLL - (Y1.yLR * Y1.yRL) / m185_nodalDtNCocycle Y1 Y2
-  yLR := (-(Y1.yLR * Y2.yLR)) / m185_nodalDtNCocycle Y1 Y2
-  yRL := (-(Y2.yRL * Y1.yRL)) / m185_nodalDtNCocycle Y1 Y2
-  yRR := Y2.yRR - (Y2.yRL * Y2.yLR) / m185_nodalDtNCocycle Y1 Y2
+def cas_nodalDtNSchurGlue {K : Type u} [NonOrderedField K]
+    (Y1 Y2 : cas_NodalDtN2Port K) : cas_NodalDtN2Port K where
+  yLL := Y1.yLL - (Y1.yLR * Y1.yRL) / cas_nodalDtNCocycle Y1 Y2
+  yLR := (-(Y1.yLR * Y2.yLR)) / cas_nodalDtNCocycle Y1 Y2
+  yRL := (-(Y2.yRL * Y1.yRL)) / cas_nodalDtNCocycle Y1 Y2
+  yRR := Y2.yRR - (Y2.yRL * Y2.yLR) / cas_nodalDtNCocycle Y1 Y2
 
 /-- Calculus-free algebraic ring of first-order dual numbers `K[ε]/(ε²)` (`val + ε * eps`),
     canonically unified onto `FieldLean.Core.UDual K`. -/
-abbrev m185_DualNum (K : Type u) : Type u := FieldLean.Core.UDual K
+abbrev cas_DualNum (K : Type u) : Type u := FieldLean.Core.UDual K
 
-/-- Addition in `m185_DualNum K`. -/
-def m185_dualAdd {K : Type u} [NonOrderedField K]
-    (u v : m185_DualNum K) : m185_DualNum K :=
+/-- Addition in `cas_DualNum K`. -/
+def cas_dualAdd {K : Type u} [NonOrderedField K]
+    (u v : cas_DualNum K) : cas_DualNum K :=
   ⟨u.val + v.val, u.eps + v.eps⟩
 
-/-- Subtraction in `m185_DualNum K`. -/
-def m185_dualSub {K : Type u} [NonOrderedField K]
-    (u v : m185_DualNum K) : m185_DualNum K :=
+/-- Subtraction in `cas_DualNum K`. -/
+def cas_dualSub {K : Type u} [NonOrderedField K]
+    (u v : cas_DualNum K) : cas_DualNum K :=
   ⟨u.val - v.val, u.eps - v.eps⟩
 
-/-- Multiplication `⟨a0 * b0, a0 * b1 + a1 * b0⟩` in `m185_DualNum K` (`ε² = 0`). -/
-def m185_dualMul {K : Type u} [NonOrderedField K]
-    (u v : m185_DualNum K) : m185_DualNum K :=
+/-- Multiplication `⟨a0 * b0, a0 * b1 + a1 * b0⟩` in `cas_DualNum K` (`ε² = 0`). -/
+def cas_dualMul {K : Type u} [NonOrderedField K]
+    (u v : cas_DualNum K) : cas_DualNum K :=
   ⟨u.val * v.val, u.val * v.eps + u.eps * v.val⟩
 
-/-- Exact division in `m185_DualNum K` for non-zero scalar part `v.val ≠ 0`. -/
-def m185_dualDiv {K : Type u} [NonOrderedField K]
-    (u v : m185_DualNum K) : m185_DualNum K :=
+/-- Exact division in `cas_DualNum K` for non-zero scalar part `v.val ≠ 0`. -/
+def cas_dualDiv {K : Type u} [NonOrderedField K]
+    (u v : cas_DualNum K) : cas_DualNum K :=
   ⟨u.val / v.val, (u.eps * v.val - u.val * v.eps) / (v.val * v.val)⟩
 
 /-- Calculus-free negative logarithmic-derivative Casimir generalized force map
     `F(u) = -∂_ε ln(u) = -u.eps / u.val`. -/
-def m185_dualForce {K : Type u} [NonOrderedField K] (u : m185_DualNum K) : K :=
+def cas_dualForce {K : Type u} [NonOrderedField K] (u : cas_DualNum K) : K :=
   -u.eps / u.val
 
 /-- Dual-number Casimir 2-cocycle `1 - A.rR * B.rL` for dual-perturbed 2-port cavities. -/
-def m185_dualCasimirCocycleS {K : Type u} [NonOrderedField K]
-    (A B : m185_Scatter2Port (m185_DualNum K)) : m185_DualNum K :=
-  m185_dualSub ⟨1, 0⟩ (m185_dualMul A.rR B.rL)
+def cas_dualCasimirCocycleS {K : Type u} [NonOrderedField K]
+    (A B : cas_Scatter2Port (cas_DualNum K)) : cas_DualNum K :=
+  cas_dualSub ⟨1, 0⟩ (cas_dualMul A.rR B.rL)
 
 /-- Dual-number Redheffer star gluing `A ⋆_ε B` of two dual-perturbed 2-port cavities. -/
-def m185_dualRedhefferGlue {K : Type u} [NonOrderedField K]
-    (A B : m185_Scatter2Port (m185_DualNum K)) : m185_Scatter2Port (m185_DualNum K) where
-  s11 := m185_dualAdd A.rL
-          (m185_dualDiv (m185_dualMul (m185_dualMul A.tR B.rL) A.tL)
-                        (m185_dualCasimirCocycleS A B))
-  s12 := m185_dualDiv (m185_dualMul A.tL B.tL) (m185_dualCasimirCocycleS A B)
-  s21 := m185_dualDiv (m185_dualMul A.tR B.tR) (m185_dualCasimirCocycleS A B)
-  s22 := m185_dualAdd B.rR
-          (m185_dualDiv (m185_dualMul (m185_dualMul A.rR B.tR) B.tL)
-                        (m185_dualCasimirCocycleS A B))
+def cas_dualRedhefferGlue {K : Type u} [NonOrderedField K]
+    (A B : cas_Scatter2Port (cas_DualNum K)) : cas_Scatter2Port (cas_DualNum K) where
+  s11 := cas_dualAdd A.rL
+          (cas_dualDiv (cas_dualMul (cas_dualMul A.tR B.rL) A.tL)
+                        (cas_dualCasimirCocycleS A B))
+  s12 := cas_dualDiv (cas_dualMul A.tL B.tL) (cas_dualCasimirCocycleS A B)
+  s21 := cas_dualDiv (cas_dualMul A.tR B.tR) (cas_dualCasimirCocycleS A B)
+  s22 := cas_dualAdd B.rR
+          (cas_dualDiv (cas_dualMul (cas_dualMul A.rR B.tR) B.tL)
+                        (cas_dualCasimirCocycleS A B))
 
 private theorem p185a_dualMul_comm {K : Type u} [NonOrderedField K]
-    (u v : m185_DualNum K) : m185_dualMul u v = m185_dualMul v u := by
+    (u v : cas_DualNum K) : cas_dualMul u v = cas_dualMul v u := by
   apply FieldLean.Core.uDualExt
   · exact NonOrderedField.mul_comm u.val v.val
   · show u.val * v.eps + u.eps * v.val = v.val * u.eps + v.eps * u.val
@@ -265,8 +265,8 @@ private theorem p185a_dualMul_comm {K : Type u} [NonOrderedField K]
         NonOrderedField.add_comm]
 
 private theorem p185a_dualMul_assoc {K : Type u} [NonOrderedField K]
-    (u v w : m185_DualNum K) :
-    m185_dualMul (m185_dualMul u v) w = m185_dualMul u (m185_dualMul v w) := by
+    (u v w : cas_DualNum K) :
+    cas_dualMul (cas_dualMul u v) w = cas_dualMul u (cas_dualMul v w) := by
   apply FieldLean.Core.uDualExt
   · exact NonOrderedField.mul_assoc u.val v.val w.val
   · show (u.val * v.val) * w.eps + (u.val * v.eps + u.eps * v.val) * w.val =
@@ -279,16 +279,16 @@ private theorem p185a_dualMul_assoc {K : Type u} [NonOrderedField K]
         NonOrderedField.add_assoc (u.val * (v.val * w.eps)) _ _]
 
 private theorem p185a_dualMul_one {K : Type u} [NonOrderedField K]
-    (u : m185_DualNum K) : m185_dualMul u ⟨1, 0⟩ = u := by
+    (u : cas_DualNum K) : cas_dualMul u ⟨1, 0⟩ = u := by
   apply FieldLean.Core.uDualExt
   · exact _root_.AxiomaticCircuits.mul_one u.val
   · show u.val * 0 + u.eps * 1 = u.eps
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.zero_add]
 
 private theorem p185a_dualMul_add {K : Type u} [NonOrderedField K]
-    (u v w : m185_DualNum K) :
-    m185_dualMul u (m185_dualAdd v w) =
-      m185_dualAdd (m185_dualMul u v) (m185_dualMul u w) := by
+    (u v w : cas_DualNum K) :
+    cas_dualMul u (cas_dualAdd v w) =
+      cas_dualAdd (cas_dualMul u v) (cas_dualMul u w) := by
   apply FieldLean.Core.uDualExt
   · exact NonOrderedField.left_distrib u.val v.val w.val
   · show u.val * (v.eps + w.eps) + u.eps * (v.val + w.val) =
@@ -298,9 +298,9 @@ private theorem p185a_dualMul_add {K : Type u} [NonOrderedField K]
         NonOrderedField.add_add_add_comm]
 
 private theorem p185a_dualMul_sub {K : Type u} [NonOrderedField K]
-    (u v w : m185_DualNum K) :
-    m185_dualMul u (m185_dualSub v w) =
-      m185_dualSub (m185_dualMul u v) (m185_dualMul u w) := by
+    (u v w : cas_DualNum K) :
+    cas_dualMul u (cas_dualSub v w) =
+      cas_dualSub (cas_dualMul u v) (cas_dualMul u w) := by
   apply FieldLean.Core.uDualExt
   · exact _root_.AxiomaticCircuits.NonOrderedField.mul_sub u.val v.val w.val
   · show u.val * (v.eps - w.eps) + u.eps * (v.val - w.val) =
@@ -309,8 +309,8 @@ private theorem p185a_dualMul_sub {K : Type u} [NonOrderedField K]
         _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm]
 
 private theorem p185a_dualSub_add_eq_sub_sub {K : Type u} [NonOrderedField K]
-    (u v w : m185_DualNum K) :
-    m185_dualSub u (m185_dualAdd v w) = m185_dualSub (m185_dualSub u v) w := by
+    (u v w : cas_DualNum K) :
+    cas_dualSub u (cas_dualAdd v w) = cas_dualSub (cas_dualSub u v) w := by
   have h_scalar : ∀ a b c : K, a - (b + c) = (a - b) - c := by
     intro a b c
     rw [NonOrderedField.sub_eq_add_neg a (b + c), _root_.AxiomaticCircuits.NonOrderedField.neg_add b c,
@@ -322,8 +322,8 @@ private theorem p185a_dualSub_add_eq_sub_sub {K : Type u} [NonOrderedField K]
   · exact h_scalar u.eps v.eps w.eps
 
 private theorem p185a_dualMul_div_cancel {K : Type u} [NonOrderedField K]
-    {a : m185_DualNum K} (b : m185_DualNum K) (ha : a.val ≠ 0) :
-    m185_dualMul a (m185_dualDiv b a) = b := by
+    {a : cas_DualNum K} (b : cas_DualNum K) (ha : a.val ≠ 0) :
+    cas_dualMul a (cas_dualDiv b a) = b := by
   apply FieldLean.Core.uDualExt
   · exact NonOrderedField.mul_div_cancel_left b.val ha
   · show a.val * ((b.eps * a.val - b.val * a.eps) / (a.val * a.val)) +
@@ -343,120 +343,120 @@ private theorem p185a_dualMul_div_cancel {K : Type u} [NonOrderedField K]
     exact NonOrderedField.mul_div_cancel_right b.eps ha
 
 private theorem p185a_dual_cocycle_eq {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_Scatter2Port (m185_DualNum K))
-    (h12 : (m185_dualCasimirCocycleS M1 M2).val ≠ 0)
-    (h23 : (m185_dualCasimirCocycleS M2 M3).val ≠ 0) :
-    m185_dualMul (m185_dualCasimirCocycleS M1 M2)
-      (m185_dualCasimirCocycleS (m185_dualRedhefferGlue M1 M2) M3) =
-    m185_dualMul (m185_dualCasimirCocycleS M2 M3)
-      (m185_dualCasimirCocycleS M1 (m185_dualRedhefferGlue M2 M3)) := by
-  let Ω12 := m185_dualCasimirCocycleS M1 M2
-  let Ω23 := m185_dualCasimirCocycleS M2 M3
-  let numL := m185_dualMul (m185_dualMul M1.rR M2.tR) M2.tL
-  let numR := m185_dualMul (m185_dualMul M2.tR M3.rL) M2.tL
+    (M1 M2 M3 : cas_Scatter2Port (cas_DualNum K))
+    (h12 : (cas_dualCasimirCocycleS M1 M2).val ≠ 0)
+    (h23 : (cas_dualCasimirCocycleS M2 M3).val ≠ 0) :
+    cas_dualMul (cas_dualCasimirCocycleS M1 M2)
+      (cas_dualCasimirCocycleS (cas_dualRedhefferGlue M1 M2) M3) =
+    cas_dualMul (cas_dualCasimirCocycleS M2 M3)
+      (cas_dualCasimirCocycleS M1 (cas_dualRedhefferGlue M2 M3)) := by
+  let Ω12 := cas_dualCasimirCocycleS M1 M2
+  let Ω23 := cas_dualCasimirCocycleS M2 M3
+  let numL := cas_dualMul (cas_dualMul M1.rR M2.tR) M2.tL
+  let numR := cas_dualMul (cas_dualMul M2.tR M3.rL) M2.tL
   have hL :
-      m185_dualMul Ω12 (m185_dualCasimirCocycleS (m185_dualRedhefferGlue M1 M2) M3) =
-      m185_dualSub (m185_dualMul Ω12 Ω23) (m185_dualMul numL M3.rL) := by
-    calc m185_dualMul Ω12
-           (m185_dualSub ⟨1, 0⟩
-             (m185_dualMul (m185_dualAdd M2.rR (m185_dualDiv numL Ω12)) M3.rL))
-      _ = m185_dualSub (m185_dualMul Ω12 ⟨1, 0⟩)
-            (m185_dualMul Ω12
-              (m185_dualAdd (m185_dualMul M2.rR M3.rL)
-                (m185_dualMul (m185_dualDiv numL Ω12) M3.rL))) := by
-        rw [p185a_dualMul_sub, p185a_dualMul_comm (m185_dualAdd M2.rR _) M3.rL,
+      cas_dualMul Ω12 (cas_dualCasimirCocycleS (cas_dualRedhefferGlue M1 M2) M3) =
+      cas_dualSub (cas_dualMul Ω12 Ω23) (cas_dualMul numL M3.rL) := by
+    calc cas_dualMul Ω12
+           (cas_dualSub ⟨1, 0⟩
+             (cas_dualMul (cas_dualAdd M2.rR (cas_dualDiv numL Ω12)) M3.rL))
+      _ = cas_dualSub (cas_dualMul Ω12 ⟨1, 0⟩)
+            (cas_dualMul Ω12
+              (cas_dualAdd (cas_dualMul M2.rR M3.rL)
+                (cas_dualMul (cas_dualDiv numL Ω12) M3.rL))) := by
+        rw [p185a_dualMul_sub, p185a_dualMul_comm (cas_dualAdd M2.rR _) M3.rL,
             p185a_dualMul_add,
             p185a_dualMul_comm M3.rL M2.rR,
-            p185a_dualMul_comm M3.rL (m185_dualDiv numL Ω12)]
-      _ = m185_dualSub
-            (m185_dualSub Ω12 (m185_dualMul Ω12 (m185_dualMul M2.rR M3.rL)))
-            (m185_dualMul (m185_dualMul Ω12 (m185_dualDiv numL Ω12)) M3.rL) := by
+            p185a_dualMul_comm M3.rL (cas_dualDiv numL Ω12)]
+      _ = cas_dualSub
+            (cas_dualSub Ω12 (cas_dualMul Ω12 (cas_dualMul M2.rR M3.rL)))
+            (cas_dualMul (cas_dualMul Ω12 (cas_dualDiv numL Ω12)) M3.rL) := by
         rw [p185a_dualMul_one, p185a_dualMul_add, p185a_dualSub_add_eq_sub_sub,
-            ← p185a_dualMul_assoc Ω12 (m185_dualDiv numL Ω12) M3.rL]
-      _ = m185_dualSub (m185_dualMul Ω12 Ω23) (m185_dualMul numL M3.rL) := by
-        have h_lead12 : m185_dualSub Ω12 (m185_dualMul Ω12 (m185_dualMul M2.rR M3.rL)) =
-            m185_dualMul Ω12 Ω23 := by
-          calc m185_dualSub Ω12 (m185_dualMul Ω12 (m185_dualMul M2.rR M3.rL))
-            _ = m185_dualSub (m185_dualMul Ω12 ⟨1, 0⟩) (m185_dualMul Ω12 (m185_dualMul M2.rR M3.rL)) :=
-              congrArg (fun z => m185_dualSub z (m185_dualMul Ω12 (m185_dualMul M2.rR M3.rL)))
+            ← p185a_dualMul_assoc Ω12 (cas_dualDiv numL Ω12) M3.rL]
+      _ = cas_dualSub (cas_dualMul Ω12 Ω23) (cas_dualMul numL M3.rL) := by
+        have h_lead12 : cas_dualSub Ω12 (cas_dualMul Ω12 (cas_dualMul M2.rR M3.rL)) =
+            cas_dualMul Ω12 Ω23 := by
+          calc cas_dualSub Ω12 (cas_dualMul Ω12 (cas_dualMul M2.rR M3.rL))
+            _ = cas_dualSub (cas_dualMul Ω12 ⟨1, 0⟩) (cas_dualMul Ω12 (cas_dualMul M2.rR M3.rL)) :=
+              congrArg (fun z => cas_dualSub z (cas_dualMul Ω12 (cas_dualMul M2.rR M3.rL)))
                 (p185a_dualMul_one Ω12).symm
-            _ = m185_dualMul Ω12 Ω23 :=
-              (p185a_dualMul_sub Ω12 ⟨1, 0⟩ (m185_dualMul M2.rR M3.rL)).symm
+            _ = cas_dualMul Ω12 Ω23 :=
+              (p185a_dualMul_sub Ω12 ⟨1, 0⟩ (cas_dualMul M2.rR M3.rL)).symm
         rw [p185a_dualMul_div_cancel numL h12, h_lead12]
   have hR :
-      m185_dualMul Ω23 (m185_dualCasimirCocycleS M1 (m185_dualRedhefferGlue M2 M3)) =
-      m185_dualSub (m185_dualMul Ω12 Ω23) (m185_dualMul numL M3.rL) := by
-    have h_num_comm : m185_dualMul M1.rR numR = m185_dualMul numL M3.rL := by
-      calc m185_dualMul M1.rR (m185_dualMul (m185_dualMul M2.tR M3.rL) M2.tL)
-        _ = m185_dualMul M1.rR (m185_dualMul (m185_dualMul M2.tR M2.tL) M3.rL) := by
+      cas_dualMul Ω23 (cas_dualCasimirCocycleS M1 (cas_dualRedhefferGlue M2 M3)) =
+      cas_dualSub (cas_dualMul Ω12 Ω23) (cas_dualMul numL M3.rL) := by
+    have h_num_comm : cas_dualMul M1.rR numR = cas_dualMul numL M3.rL := by
+      calc cas_dualMul M1.rR (cas_dualMul (cas_dualMul M2.tR M3.rL) M2.tL)
+        _ = cas_dualMul M1.rR (cas_dualMul (cas_dualMul M2.tR M2.tL) M3.rL) := by
           rw [p185a_dualMul_assoc M2.tR M3.rL M2.tL,
               p185a_dualMul_comm M3.rL M2.tL,
               ← p185a_dualMul_assoc M2.tR M2.tL M3.rL]
-        _ = m185_dualMul (m185_dualMul M1.rR (m185_dualMul M2.tR M2.tL)) M3.rL :=
-          (p185a_dualMul_assoc M1.rR (m185_dualMul M2.tR M2.tL) M3.rL).symm
-        _ = m185_dualMul numL M3.rL := by
+        _ = cas_dualMul (cas_dualMul M1.rR (cas_dualMul M2.tR M2.tL)) M3.rL :=
+          (p185a_dualMul_assoc M1.rR (cas_dualMul M2.tR M2.tL) M3.rL).symm
+        _ = cas_dualMul numL M3.rL := by
           rw [← p185a_dualMul_assoc M1.rR M2.tR M2.tL]
-    calc m185_dualMul Ω23
-           (m185_dualSub ⟨1, 0⟩
-             (m185_dualMul M1.rR (m185_dualAdd M2.rL (m185_dualDiv numR Ω23))))
-      _ = m185_dualSub
-            (m185_dualSub Ω23 (m185_dualMul Ω23 (m185_dualMul M1.rR M2.rL)))
-            (m185_dualMul Ω23 (m185_dualMul M1.rR (m185_dualDiv numR Ω23))) := by
+    calc cas_dualMul Ω23
+           (cas_dualSub ⟨1, 0⟩
+             (cas_dualMul M1.rR (cas_dualAdd M2.rL (cas_dualDiv numR Ω23))))
+      _ = cas_dualSub
+            (cas_dualSub Ω23 (cas_dualMul Ω23 (cas_dualMul M1.rR M2.rL)))
+            (cas_dualMul Ω23 (cas_dualMul M1.rR (cas_dualDiv numR Ω23))) := by
         rw [p185a_dualMul_sub, p185a_dualMul_one, p185a_dualMul_add,
             p185a_dualMul_add, p185a_dualSub_add_eq_sub_sub]
-      _ = m185_dualSub (m185_dualMul Ω23 Ω12)
-            (m185_dualMul M1.rR (m185_dualMul Ω23 (m185_dualDiv numR Ω23))) := by
-        have h_lead23 : m185_dualSub Ω23 (m185_dualMul Ω23 (m185_dualMul M1.rR M2.rL)) =
-            m185_dualMul Ω23 Ω12 := by
-          calc m185_dualSub Ω23 (m185_dualMul Ω23 (m185_dualMul M1.rR M2.rL))
-            _ = m185_dualSub (m185_dualMul Ω23 ⟨1, 0⟩) (m185_dualMul Ω23 (m185_dualMul M1.rR M2.rL)) :=
-              congrArg (fun z => m185_dualSub z (m185_dualMul Ω23 (m185_dualMul M1.rR M2.rL)))
+      _ = cas_dualSub (cas_dualMul Ω23 Ω12)
+            (cas_dualMul M1.rR (cas_dualMul Ω23 (cas_dualDiv numR Ω23))) := by
+        have h_lead23 : cas_dualSub Ω23 (cas_dualMul Ω23 (cas_dualMul M1.rR M2.rL)) =
+            cas_dualMul Ω23 Ω12 := by
+          calc cas_dualSub Ω23 (cas_dualMul Ω23 (cas_dualMul M1.rR M2.rL))
+            _ = cas_dualSub (cas_dualMul Ω23 ⟨1, 0⟩) (cas_dualMul Ω23 (cas_dualMul M1.rR M2.rL)) :=
+              congrArg (fun z => cas_dualSub z (cas_dualMul Ω23 (cas_dualMul M1.rR M2.rL)))
                 (p185a_dualMul_one Ω23).symm
-            _ = m185_dualMul Ω23 Ω12 :=
-              (p185a_dualMul_sub Ω23 ⟨1, 0⟩ (m185_dualMul M1.rR M2.rL)).symm
+            _ = cas_dualMul Ω23 Ω12 :=
+              (p185a_dualMul_sub Ω23 ⟨1, 0⟩ (cas_dualMul M1.rR M2.rL)).symm
         rw [h_lead23,
-            ← p185a_dualMul_assoc Ω23 M1.rR (m185_dualDiv numR Ω23),
+            ← p185a_dualMul_assoc Ω23 M1.rR (cas_dualDiv numR Ω23),
             p185a_dualMul_comm Ω23 M1.rR,
-            p185a_dualMul_assoc M1.rR Ω23 (m185_dualDiv numR Ω23)]
-      _ = m185_dualSub (m185_dualMul Ω12 Ω23) (m185_dualMul numL M3.rL) := by
+            p185a_dualMul_assoc M1.rR Ω23 (cas_dualDiv numR Ω23)]
+      _ = cas_dualSub (cas_dualMul Ω12 Ω23) (cas_dualMul numL M3.rL) := by
         rw [p185a_dualMul_comm Ω23 Ω12, p185a_dualMul_div_cancel numR h23, h_num_comm]
   exact hL.trans hR.symm
 
-/-- Left-right mirror involution on `m185_Scatter2Port K` swapping `(rL, tL) ↔ (rR, tR)`. -/
-private def p185a_scatterMirror {K : Type u} (M : m185_Scatter2Port K) : m185_Scatter2Port K :=
+/-- Left-right mirror involution on `cas_Scatter2Port K` swapping `(rL, tL) ↔ (rR, tR)`. -/
+private def p185a_scatterMirror {K : Type u} (M : cas_Scatter2Port K) : cas_Scatter2Port K :=
   ⟨M.rR, M.tR, M.tL, M.rL⟩
 
 private theorem p185a_cocycle_mirror {K : Type u} [NonOrderedField K]
-    (A B : m185_Scatter2Port K) :
-    m185_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A) =
-      m185_casimirCocycleS A B := by
-  unfold m185_casimirCocycleS p185a_scatterMirror
+    (A B : cas_Scatter2Port K) :
+    cas_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A) =
+      cas_casimirCocycleS A B := by
+  unfold cas_casimirCocycleS p185a_scatterMirror
   show 1 - B.rL * A.rR = 1 - A.rR * B.rL
   rw [NonOrderedField.mul_comm B.rL A.rR]
 
 private theorem p185a_glue_mirror {K : Type u} [NonOrderedField K]
-    (A B : m185_Scatter2Port K) :
-    m185_redhefferGlue (p185a_scatterMirror B) (p185a_scatterMirror A) =
-      p185a_scatterMirror (m185_redhefferGlue A B) := by
+    (A B : cas_Scatter2Port K) :
+    cas_redhefferGlue (p185a_scatterMirror B) (p185a_scatterMirror A) =
+      p185a_scatterMirror (cas_redhefferGlue A B) := by
   apply FieldLean.Core.uScatter2PortExt
   · show B.rR + (((B.tL * A.rR) * B.tR) /
-        m185_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A)) =
-      B.rR + (((A.rR * B.tR) * B.tL) / m185_casimirCocycleS A B)
+        cas_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A)) =
+      B.rR + (((A.rR * B.tR) * B.tL) / cas_casimirCocycleS A B)
     rw [p185a_cocycle_mirror]
     have hnum : (B.tL * A.rR) * B.tR = (A.rR * B.tR) * B.tL := by
       calc (B.tL * A.rR) * B.tR
         _ = B.tL * (A.rR * B.tR) := NonOrderedField.mul_assoc B.tL A.rR B.tR
         _ = (A.rR * B.tR) * B.tL := NonOrderedField.mul_comm B.tL (A.rR * B.tR)
     rw [hnum]
-  · show (B.tR * A.tR) / m185_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A) =
-      (A.tR * B.tR) / m185_casimirCocycleS A B
+  · show (B.tR * A.tR) / cas_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A) =
+      (A.tR * B.tR) / cas_casimirCocycleS A B
     rw [p185a_cocycle_mirror, NonOrderedField.mul_comm B.tR A.tR]
-  · show (B.tL * A.tL) / m185_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A) =
-      (A.tL * B.tL) / m185_casimirCocycleS A B
+  · show (B.tL * A.tL) / cas_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A) =
+      (A.tL * B.tL) / cas_casimirCocycleS A B
     rw [p185a_cocycle_mirror, NonOrderedField.mul_comm B.tL A.tL]
   · show A.rL + (((B.rL * A.tL) * A.tR) /
-        m185_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A)) =
-      A.rL + (((A.tR * B.rL) * A.tL) / m185_casimirCocycleS A B)
+        cas_casimirCocycleS (p185a_scatterMirror B) (p185a_scatterMirror A)) =
+      A.rL + (((A.tR * B.rL) * A.tL) / cas_casimirCocycleS A B)
     rw [p185a_cocycle_mirror]
     have hnum : (B.rL * A.tL) * A.tR = (A.tR * B.rL) * A.tL := by
       calc (B.rL * A.tL) * A.tR
@@ -467,16 +467,16 @@ private theorem p185a_glue_mirror {K : Type u} [NonOrderedField K]
     rw [hnum]
 
 private theorem p185a_master3_mirror {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_Scatter2Port K) :
-    m185_hochschildMaster3
+    (M1 M2 M3 : cas_Scatter2Port K) :
+    cas_hochschildMaster3
       (p185a_scatterMirror M3) (p185a_scatterMirror M2) (p185a_scatterMirror M1) =
-    m185_hochschildMaster3 M1 M2 M3 := by
-  unfold m185_hochschildMaster3
+    cas_hochschildMaster3 M1 M2 M3 := by
+  unfold cas_hochschildMaster3
   rw [p185a_cocycle_mirror M2 M3, p185a_cocycle_mirror M1 M2,
-      NonOrderedField.mul_comm (m185_casimirCocycleS M2 M3) (m185_casimirCocycleS M1 M2)]
-  show m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M2 M3 -
+      NonOrderedField.mul_comm (cas_casimirCocycleS M2 M3) (cas_casimirCocycleS M1 M2)]
+  show cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M2 M3 -
       ((M3.rL * M2.tL) * M2.tR) * M1.rR =
-    m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M2 M3 -
+    cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M2 M3 -
       ((M1.rR * M2.tR) * M2.tL) * M3.rL
   have hterm : ((M3.rL * M2.tL) * M2.tR) * M1.rR = ((M1.rR * M2.tR) * M2.tL) * M3.rL := by
     calc ((M3.rL * M2.tL) * M2.tR) * M1.rR
@@ -491,12 +491,12 @@ private theorem p185a_master3_mirror {K : Type u} [NonOrderedField K]
   rw [hterm]
 
 private theorem p185a_cocycle_left {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_Scatter2Port K)
-    (h12 : m185_casimirCocycleS M1 M2 ≠ 0) :
-    m185_casimirCocycleS M1 M2 *
-      m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 =
-    m185_hochschildMaster3 M1 M2 M3 := by
-  let Ω12 := m185_casimirCocycleS M1 M2
+    (M1 M2 M3 : cas_Scatter2Port K)
+    (h12 : cas_casimirCocycleS M1 M2 ≠ 0) :
+    cas_casimirCocycleS M1 M2 *
+      cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 =
+    cas_hochschildMaster3 M1 M2 M3 := by
+  let Ω12 := cas_casimirCocycleS M1 M2
   let num := (M1.rR * M2.tR) * M2.tL
   show Ω12 * (1 - (M2.rR + num / Ω12) * M3.rL) =
        Ω12 * (1 - M2.rR * M3.rL) - num * M3.rL
@@ -517,41 +517,41 @@ private theorem p185a_cocycle_left {K : Type u} [NonOrderedField K]
       rw [NonOrderedField.mul_div_cancel_left num h12]
 
 private theorem p185a_cocycle_right {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_Scatter2Port K)
-    (h23 : m185_casimirCocycleS M2 M3 ≠ 0) :
-    m185_casimirCocycleS M2 M3 *
-      m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3) =
-    m185_hochschildMaster3 M1 M2 M3 := by
-  have h23m : m185_casimirCocycleS (p185a_scatterMirror M3) (p185a_scatterMirror M2) ≠ 0 := by
+    (M1 M2 M3 : cas_Scatter2Port K)
+    (h23 : cas_casimirCocycleS M2 M3 ≠ 0) :
+    cas_casimirCocycleS M2 M3 *
+      cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3) =
+    cas_hochschildMaster3 M1 M2 M3 := by
+  have h23m : cas_casimirCocycleS (p185a_scatterMirror M3) (p185a_scatterMirror M2) ≠ 0 := by
     rw [p185a_cocycle_mirror]
     exact h23
   have hm := p185a_cocycle_left
     (p185a_scatterMirror M3) (p185a_scatterMirror M2) (p185a_scatterMirror M1) h23m
   rw [p185a_cocycle_mirror M2 M3, p185a_glue_mirror M2 M3,
-      p185a_cocycle_mirror M1 (m185_redhefferGlue M2 M3),
+      p185a_cocycle_mirror M1 (cas_redhefferGlue M2 M3),
       p185a_master3_mirror M1 M2 M3] at hm
   exact hm
 
 private theorem p185a_redheffer_rL_assoc {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_Scatter2Port K)
-    (h12 : m185_casimirCocycleS M1 M2 ≠ 0)
-    (h23 : m185_casimirCocycleS M2 M3 ≠ 0)
-    (h123 : m185_hochschildMaster3 M1 M2 M3 ≠ 0) :
-    (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3).rL =
-      (m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)).rL := by
+    (M1 M2 M3 : cas_Scatter2Port K)
+    (h12 : cas_casimirCocycleS M1 M2 ≠ 0)
+    (h23 : cas_casimirCocycleS M2 M3 ≠ 0)
+    (h123 : cas_hochschildMaster3 M1 M2 M3 ≠ 0) :
+    (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3).rL =
+      (cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)).rL := by
   have h_cL_eq := p185a_cocycle_left M1 M2 M3 h12
   have h_cR_eq := p185a_cocycle_right M1 M2 M3 h23
-  have h_s12_3 : m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 ≠ 0 := by
+  have h_s12_3 : cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 ≠ 0 := by
     intro h0
     apply h123
     rw [← h_cL_eq, h0, NonOrderedField.mul_zero]
-  have h_1_s23 : m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3) ≠ 0 := by
+  have h_1_s23 : cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3) ≠ 0 := by
     intro h0
     apply h123
     rw [← h_cR_eq, h0, NonOrderedField.mul_zero]
-  let Ω12 := m185_casimirCocycleS M1 M2
-  let Ω23 := m185_casimirCocycleS M2 M3
-  let Ω123 := m185_hochschildMaster3 M1 M2 M3
+  let Ω12 := cas_casimirCocycleS M1 M2
+  let Ω23 := cas_casimirCocycleS M2 M3
+  let Ω123 := cas_hochschildMaster3 M1 M2 M3
   let T1 := M1.tR * M1.tL
   let W := (M2.tR * M3.rL) * M2.tL
   have h_poly : Ω123 * M2.rL + W = Ω12 * (Ω23 * M2.rL + W) := by
@@ -581,11 +581,11 @@ private theorem p185a_redheffer_rL_assoc {K : Type u} [NonOrderedField K]
             NonOrderedField.sub_eq_add_neg, NonOrderedField.add_assoc,
             NonOrderedField.add_comm (-((M1.rR * M2.rL) * W)) (1 * W)]
       _ = Ω12 * (Ω23 * M2.rL + W) := (NonOrderedField.left_distrib Ω12 (Ω23 * M2.rL) W).symm
-  have h_lhs : (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3).rL =
+  have h_lhs : (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3).rL =
       M1.rL + (T1 * (Ω23 * M2.rL + W)) / Ω123 := by
     show (M1.rL + ((M1.tR * M2.rL) * M1.tL) / Ω12) +
          ((((M1.tR * M2.tR) / Ω12) * M3.rL) * ((M1.tL * M2.tL) / Ω12)) /
-           m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 =
+           cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 =
          M1.rL + (T1 * (Ω23 * M2.rL + W)) / Ω123
     rw [NonOrderedField.add_assoc]
     apply congrArg (fun z => M1.rL + z)
@@ -607,7 +607,7 @@ private theorem p185a_redheffer_rL_assoc {K : Type u} [NonOrderedField K]
       rw [h_tw]
     rw [h_t1_r2, h_mid_num,
         (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.NonOrderedField.div_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (NonOrderedField.mul_ne_zero h12 h12) h_s12_3,
-        NonOrderedField.mul_assoc Ω12 Ω12 (m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3),
+        NonOrderedField.mul_assoc Ω12 Ω12 (cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3),
         h_cL_eq]
     have h_first : (T1 * M2.rL) / Ω12 = ((T1 * M2.rL) * Ω123) / (Ω12 * Ω123) := by
       apply p185a_eq_div_of_mul_eq (NonOrderedField.mul_ne_zero h12 h123)
@@ -633,10 +633,10 @@ private theorem p185a_redheffer_rL_assoc {K : Type u} [NonOrderedField K]
         rw [← NonOrderedField.mul_assoc Ω12 _ Ω123,
             NonOrderedField.mul_comm Ω12 ((T1 * (Ω23 * M2.rL + W)) / Ω123),
             NonOrderedField.mul_assoc _ Ω12 Ω123]
-  have h_rhs : (m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)).rL =
+  have h_rhs : (cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)).rL =
       M1.rL + (T1 * (Ω23 * M2.rL + W)) / Ω123 := by
     show M1.rL + ((M1.tR * (M2.rL + W / Ω23)) * M1.tL) /
-           m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3) =
+           cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3) =
          M1.rL + (T1 * (Ω23 * M2.rL + W)) / Ω123
     apply congrArg (fun z => M1.rL + z)
     rw [_root_.AxiomaticCircuits.shared_27_p186b_nof_add_div h23]
@@ -654,56 +654,56 @@ private theorem p185a_redheffer_rL_assoc {K : Type u} [NonOrderedField K]
   rw [h_lhs, h_rhs]
 
 private theorem p185a_redheffer_assoc {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_Scatter2Port K)
-    (h12 : m185_casimirCocycleS M1 M2 ≠ 0)
-    (h23 : m185_casimirCocycleS M2 M3 ≠ 0)
-    (h123 : m185_hochschildMaster3 M1 M2 M3 ≠ 0) :
-    m185_redhefferGlue (m185_redhefferGlue M1 M2) M3 =
-      m185_redhefferGlue M1 (m185_redhefferGlue M2 M3) := by
+    (M1 M2 M3 : cas_Scatter2Port K)
+    (h12 : cas_casimirCocycleS M1 M2 ≠ 0)
+    (h23 : cas_casimirCocycleS M2 M3 ≠ 0)
+    (h123 : cas_hochschildMaster3 M1 M2 M3 ≠ 0) :
+    cas_redhefferGlue (cas_redhefferGlue M1 M2) M3 =
+      cas_redhefferGlue M1 (cas_redhefferGlue M2 M3) := by
   have h_cL_eq := p185a_cocycle_left M1 M2 M3 h12
   have h_cR_eq := p185a_cocycle_right M1 M2 M3 h23
-  have h_s12_3 : m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 ≠ 0 := by
+  have h_s12_3 : cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 ≠ 0 := by
     intro h0
     apply h123
     rw [← h_cL_eq, h0, NonOrderedField.mul_zero]
-  have h_1_s23 : m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3) ≠ 0 := by
+  have h_1_s23 : cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3) ≠ 0 := by
     intro h0
     apply h123
     rw [← h_cR_eq, h0, NonOrderedField.mul_zero]
   apply FieldLean.Core.uScatter2PortExt
   · exact p185a_redheffer_rL_assoc M1 M2 M3 h12 h23 h123
-  · show (((M1.tL * M2.tL) / m185_casimirCocycleS M1 M2) * M3.tL) /
-           m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 =
-         (M1.tL * ((M2.tL * M3.tL) / m185_casimirCocycleS M2 M3)) /
-           m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3)
+  · show (((M1.tL * M2.tL) / cas_casimirCocycleS M1 M2) * M3.tL) /
+           cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 =
+         (M1.tL * ((M2.tL * M3.tL) / cas_casimirCocycleS M2 M3)) /
+           cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3)
     rw [_root_.AxiomaticCircuits.shared_957_p177f2_nof_div_mul_eq_mul_div, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.NonOrderedField.div_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) h12 h_s12_3, h_cL_eq,
         _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.NonOrderedField.div_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) h23 h_1_s23, h_cR_eq,
         NonOrderedField.mul_assoc M1.tL M2.tL M3.tL]
-  · show (((M1.tR * M2.tR) / m185_casimirCocycleS M1 M2) * M3.tR) /
-           m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 =
-         (M1.tR * ((M2.tR * M3.tR) / m185_casimirCocycleS M2 M3)) /
-           m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3)
+  · show (((M1.tR * M2.tR) / cas_casimirCocycleS M1 M2) * M3.tR) /
+           cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 =
+         (M1.tR * ((M2.tR * M3.tR) / cas_casimirCocycleS M2 M3)) /
+           cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3)
     rw [_root_.AxiomaticCircuits.shared_957_p177f2_nof_div_mul_eq_mul_div, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.NonOrderedField.div_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) h12 h_s12_3, h_cL_eq,
         _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.NonOrderedField.div_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) h23 h_1_s23, h_cR_eq,
         NonOrderedField.mul_assoc M1.tR M2.tR M3.tR]
-  · have h32m : m185_casimirCocycleS (p185a_scatterMirror M3) (p185a_scatterMirror M2) ≠ 0 := by
+  · have h32m : cas_casimirCocycleS (p185a_scatterMirror M3) (p185a_scatterMirror M2) ≠ 0 := by
       rw [p185a_cocycle_mirror]; exact h23
-    have h21m : m185_casimirCocycleS (p185a_scatterMirror M2) (p185a_scatterMirror M1) ≠ 0 := by
+    have h21m : cas_casimirCocycleS (p185a_scatterMirror M2) (p185a_scatterMirror M1) ≠ 0 := by
       rw [p185a_cocycle_mirror]; exact h12
-    have h321m : m185_hochschildMaster3
+    have h321m : cas_hochschildMaster3
         (p185a_scatterMirror M3) (p185a_scatterMirror M2) (p185a_scatterMirror M1) ≠ 0 := by
       rw [p185a_master3_mirror]; exact h123
     have hm := p185a_redheffer_rL_assoc
       (p185a_scatterMirror M3) (p185a_scatterMirror M2) (p185a_scatterMirror M1)
       h32m h21m h321m
-    rw [p185a_glue_mirror M2 M3, p185a_glue_mirror M1 (m185_redhefferGlue M2 M3),
-        p185a_glue_mirror M1 M2, p185a_glue_mirror (m185_redhefferGlue M1 M2) M3] at hm
+    rw [p185a_glue_mirror M2 M3, p185a_glue_mirror M1 (cas_redhefferGlue M2 M3),
+        p185a_glue_mirror M1 M2, p185a_glue_mirror (cas_redhefferGlue M1 M2) M3] at hm
     exact hm.symm
 
 private theorem p185a_dualForce_mul {K : Type u} [NonOrderedField K]
-    (U V : m185_DualNum K) (hU : U.val ≠ 0) (hV : V.val ≠ 0) :
-    m185_dualForce (m185_dualMul U V) = m185_dualForce U + m185_dualForce V := by
-  unfold m185_dualForce m185_dualMul
+    (U V : cas_DualNum K) (hU : U.val ≠ 0) (hV : V.val ≠ 0) :
+    cas_dualForce (cas_dualMul U V) = cas_dualForce U + cas_dualForce V := by
+  unfold cas_dualForce cas_dualMul
   show (-(U.val * V.eps + U.eps * V.val)) / (U.val * V.val) =
        (-U.eps) / U.val + (-V.eps) / V.val
   rw [_root_.AxiomaticCircuits.shared_623_p186b_nof_div_add_div hU hV]
@@ -716,7 +716,7 @@ private theorem p185a_dualForce_mul {K : Type u} [NonOrderedField K]
             NonOrderedField.mul_comm V.eps U.val]
   rw [hnum]
 
-/-- **Theorem 185.1 (`m185_redheffer_and_schur_casimir_hochschild_2cocycle`)**:
+/-- **Theorem 185.1 (`cas_redheffer_and_schur_casimir_hochschild_2cocycle`)**:
     **Universal Multiplicative Hochschild 2-Cocycle Law for Redheffer Scattering & Nodal Schur
     Gluing, Associativity, Opacity Screening, and Calculus-Free Dual-Number 3-Body Force Reciprocity**:
     Over ANY `[NonOrderedField K]` (including real `OrderedField F`, complex `ComplexExt F`, and `GF5`):
@@ -729,57 +729,57 @@ private theorem p185a_dualForce_mul {K : Type u} [NonOrderedField K]
        - Eliminating two sequential 1-port cavity interfaces in either order yields the exact same
          2-interface Schur determinant `(Y1.yRR + Y2.yLL) * (Y2.yRR + Y3.yLL) - Y2.yLR * Y2.yRL`.
     3. **(c) Calculus-Free Dual-Number Logarithmic-Derivative Force Homomorphism & `GF5` Witness**:
-       - `m185_dualForce (m185_dualMul U V) = m185_dualForce U + m185_dualForce V` (`U.val ≠ 0, V.val ≠ 0`),
+       - `cas_dualForce (cas_dualMul U V) = cas_dualForce U + cas_dualForce V` (`U.val ≠ 0, V.val ≠ 0`),
        - Converts BOTH general multiplicative dual cocycles `D12 * D_(12)3 = D23 * D_1(23)` AND
          explicit dual-perturbed 3-cavity Redheffer gluing `(DM1, DM2, DM3)` directly into the
          4-term additive 3-body Casimir force reciprocity law `F_12 + F_(12)3 = F_23 + F_1(23)`,
        - Non-singular finite-field `GF5` witness `GF5.z2 * GF5.z3 = GF5.z1`. -/
-theorem m185_redheffer_and_schur_casimir_hochschild_2cocycle
+theorem cas_redheffer_and_schur_casimir_hochschild_2cocycle
     {K : Type u} [NonOrderedField K] :
-    (∀ (M1 M2 M3 : m185_Scatter2Port K),
-      (m185_casimirCocycleS M1 M2 ≠ 0 →
-        m185_casimirCocycleS M1 M2 *
-          m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 =
-        m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M2 M3 -
+    (∀ (M1 M2 M3 : cas_Scatter2Port K),
+      (cas_casimirCocycleS M1 M2 ≠ 0 →
+        cas_casimirCocycleS M1 M2 *
+          cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 =
+        cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M2 M3 -
           ((M1.rR * M2.tR) * M2.tL) * M3.rL) ∧
-      (m185_casimirCocycleS M2 M3 ≠ 0 →
-        m185_casimirCocycleS M2 M3 *
-          m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3) =
-        m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M2 M3 -
+      (cas_casimirCocycleS M2 M3 ≠ 0 →
+        cas_casimirCocycleS M2 M3 *
+          cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3) =
+        cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M2 M3 -
           ((M1.rR * M2.tR) * M2.tL) * M3.rL) ∧
-      (m185_casimirCocycleS M1 M2 ≠ 0 →
-        m185_casimirCocycleS M2 M3 ≠ 0 →
-        m185_hochschildMaster3 M1 M2 M3 ≠ 0 →
-        m185_redhefferGlue (m185_redhefferGlue M1 M2) M3 =
-          m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)) ∧
+      (cas_casimirCocycleS M1 M2 ≠ 0 →
+        cas_casimirCocycleS M2 M3 ≠ 0 →
+        cas_hochschildMaster3 M1 M2 M3 ≠ 0 →
+        cas_redhefferGlue (cas_redhefferGlue M1 M2) M3 =
+          cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)) ∧
       (M2.tR * M2.tL = 0 →
-        m185_hochschildMaster3 M1 M2 M3 =
-          m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M2 M3)) ∧
-    (∀ (Y1 Y2 Y3 : m185_NodalDtN2Port K),
-      (m185_nodalDtNCocycle Y1 Y2 ≠ 0 →
-        m185_nodalDtNCocycle Y1 Y2 *
-          m185_nodalDtNCocycle (m185_nodalDtNSchurGlue Y1 Y2) Y3 =
+        cas_hochschildMaster3 M1 M2 M3 =
+          cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M2 M3)) ∧
+    (∀ (Y1 Y2 Y3 : cas_NodalDtN2Port K),
+      (cas_nodalDtNCocycle Y1 Y2 ≠ 0 →
+        cas_nodalDtNCocycle Y1 Y2 *
+          cas_nodalDtNCocycle (cas_nodalDtNSchurGlue Y1 Y2) Y3 =
         (Y1.yRR + Y2.yLL) * (Y2.yRR + Y3.yLL) - Y2.yLR * Y2.yRL) ∧
-      (m185_nodalDtNCocycle Y2 Y3 ≠ 0 →
-        m185_nodalDtNCocycle Y2 Y3 *
-          m185_nodalDtNCocycle Y1 (m185_nodalDtNSchurGlue Y2 Y3) =
+      (cas_nodalDtNCocycle Y2 Y3 ≠ 0 →
+        cas_nodalDtNCocycle Y2 Y3 *
+          cas_nodalDtNCocycle Y1 (cas_nodalDtNSchurGlue Y2 Y3) =
         (Y1.yRR + Y2.yLL) * (Y2.yRR + Y3.yLL) - Y2.yLR * Y2.yRL)) ∧
-    ((∀ (U V : m185_DualNum K), U.val ≠ 0 → V.val ≠ 0 →
-        m185_dualForce (m185_dualMul U V) = m185_dualForce U + m185_dualForce V) ∧
-     (∀ (D12 D12_3 D23 D1_23 : m185_DualNum K),
+    ((∀ (U V : cas_DualNum K), U.val ≠ 0 → V.val ≠ 0 →
+        cas_dualForce (cas_dualMul U V) = cas_dualForce U + cas_dualForce V) ∧
+     (∀ (D12 D12_3 D23 D1_23 : cas_DualNum K),
         D12.val ≠ 0 → D12_3.val ≠ 0 → D23.val ≠ 0 → D1_23.val ≠ 0 →
-        m185_dualMul D12 D12_3 = m185_dualMul D23 D1_23 →
-        m185_dualForce D12 + m185_dualForce D12_3 =
-          m185_dualForce D23 + m185_dualForce D1_23) ∧
-     (∀ (DM1 DM2 DM3 : m185_Scatter2Port (m185_DualNum K)),
-        (m185_dualCasimirCocycleS DM1 DM2).val ≠ 0 →
-        (m185_dualCasimirCocycleS (m185_dualRedhefferGlue DM1 DM2) DM3).val ≠ 0 →
-        (m185_dualCasimirCocycleS DM2 DM3).val ≠ 0 →
-        (m185_dualCasimirCocycleS DM1 (m185_dualRedhefferGlue DM2 DM3)).val ≠ 0 →
-        m185_dualForce (m185_dualCasimirCocycleS DM1 DM2) +
-          m185_dualForce (m185_dualCasimirCocycleS (m185_dualRedhefferGlue DM1 DM2) DM3) =
-        m185_dualForce (m185_dualCasimirCocycleS DM2 DM3) +
-          m185_dualForce (m185_dualCasimirCocycleS DM1 (m185_dualRedhefferGlue DM2 DM3))) ∧
+        cas_dualMul D12 D12_3 = cas_dualMul D23 D1_23 →
+        cas_dualForce D12 + cas_dualForce D12_3 =
+          cas_dualForce D23 + cas_dualForce D1_23) ∧
+     (∀ (DM1 DM2 DM3 : cas_Scatter2Port (cas_DualNum K)),
+        (cas_dualCasimirCocycleS DM1 DM2).val ≠ 0 →
+        (cas_dualCasimirCocycleS (cas_dualRedhefferGlue DM1 DM2) DM3).val ≠ 0 →
+        (cas_dualCasimirCocycleS DM2 DM3).val ≠ 0 →
+        (cas_dualCasimirCocycleS DM1 (cas_dualRedhefferGlue DM2 DM3)).val ≠ 0 →
+        cas_dualForce (cas_dualCasimirCocycleS DM1 DM2) +
+          cas_dualForce (cas_dualCasimirCocycleS (cas_dualRedhefferGlue DM1 DM2) DM3) =
+        cas_dualForce (cas_dualCasimirCocycleS DM2 DM3) +
+          cas_dualForce (cas_dualCasimirCocycleS DM1 (cas_dualRedhefferGlue DM2 DM3))) ∧
      (GF5.z2 * GF5.z3 = GF5.z1)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro M1 M2 M3
@@ -787,7 +787,7 @@ theorem m185_redheffer_and_schur_casimir_hochschild_2cocycle
             p185a_cocycle_right M1 M2 M3,
             p185a_redheffer_assoc M1 M2 M3, ?_⟩
     intro h_opaque
-    unfold m185_hochschildMaster3
+    unfold cas_hochschildMaster3
     have h_zero : ((M1.rR * M2.tR) * M2.tL) * M3.rL = 0 := by
       rw [NonOrderedField.mul_assoc M1.rR M2.tR M2.tL, h_opaque,
           NonOrderedField.mul_zero, NonOrderedField.zero_mul]
@@ -795,7 +795,7 @@ theorem m185_redheffer_and_schur_casimir_hochschild_2cocycle
   · intro Y1 Y2 Y3
     refine ⟨?_, ?_⟩
     · intro h12
-      let s12 := m185_nodalDtNCocycle Y1 Y2
+      let s12 := cas_nodalDtNCocycle Y1 Y2
       show s12 * ((Y2.yRR - (Y2.yRL * Y2.yLR) / s12) + Y3.yLL) =
            s12 * (Y2.yRR + Y3.yLL) - Y2.yLR * Y2.yRL
       calc s12 * ((Y2.yRR - (Y2.yRL * Y2.yLR) / s12) + Y3.yLL)
@@ -811,7 +811,7 @@ theorem m185_redheffer_and_schur_casimir_hochschild_2cocycle
           rw [NonOrderedField.mul_div_cancel_left _ h12,
               NonOrderedField.mul_comm Y2.yRL Y2.yLR]
     · intro h23
-      let s23 := m185_nodalDtNCocycle Y2 Y3
+      let s23 := cas_nodalDtNCocycle Y2 Y3
       show s23 * (Y1.yRR + (Y2.yLL - (Y2.yLR * Y2.yRL) / s23)) =
            (Y1.yRR + Y2.yLL) * s23 - Y2.yLR * Y2.yRL
       calc s23 * (Y1.yRR + (Y2.yLL - (Y2.yLR * Y2.yRL) / s23))
@@ -826,52 +826,52 @@ theorem m185_redheffer_and_schur_casimir_hochschild_2cocycle
               NonOrderedField.mul_comm s23 (Y1.yRR + Y2.yLL)]
   · refine ⟨p185a_dualForce_mul, ?_, ?_, rfl⟩
     · intro D12 D12_3 D23 D1_23 h1 h2 h3 h4 h_eq
-      calc m185_dualForce D12 + m185_dualForce D12_3
-        _ = m185_dualForce (m185_dualMul D12 D12_3) := (p185a_dualForce_mul D12 D12_3 h1 h2).symm
-        _ = m185_dualForce (m185_dualMul D23 D1_23) := congrArg m185_dualForce h_eq
-        _ = m185_dualForce D23 + m185_dualForce D1_23 := p185a_dualForce_mul D23 D1_23 h3 h4
+      calc cas_dualForce D12 + cas_dualForce D12_3
+        _ = cas_dualForce (cas_dualMul D12 D12_3) := (p185a_dualForce_mul D12 D12_3 h1 h2).symm
+        _ = cas_dualForce (cas_dualMul D23 D1_23) := congrArg cas_dualForce h_eq
+        _ = cas_dualForce D23 + cas_dualForce D1_23 := p185a_dualForce_mul D23 D1_23 h3 h4
     · intro DM1 DM2 DM3 h1 h2 h3 h4
       have h_dc := p185a_dual_cocycle_eq DM1 DM2 DM3 h1 h3
-      calc m185_dualForce (m185_dualCasimirCocycleS DM1 DM2) +
-             m185_dualForce (m185_dualCasimirCocycleS (m185_dualRedhefferGlue DM1 DM2) DM3)
-        _ = m185_dualForce
-              (m185_dualMul (m185_dualCasimirCocycleS DM1 DM2)
-                (m185_dualCasimirCocycleS (m185_dualRedhefferGlue DM1 DM2) DM3)) :=
+      calc cas_dualForce (cas_dualCasimirCocycleS DM1 DM2) +
+             cas_dualForce (cas_dualCasimirCocycleS (cas_dualRedhefferGlue DM1 DM2) DM3)
+        _ = cas_dualForce
+              (cas_dualMul (cas_dualCasimirCocycleS DM1 DM2)
+                (cas_dualCasimirCocycleS (cas_dualRedhefferGlue DM1 DM2) DM3)) :=
           (p185a_dualForce_mul _ _ h1 h2).symm
-        _ = m185_dualForce
-              (m185_dualMul (m185_dualCasimirCocycleS DM2 DM3)
-                (m185_dualCasimirCocycleS DM1 (m185_dualRedhefferGlue DM2 DM3))) :=
-          congrArg m185_dualForce h_dc
-        _ = m185_dualForce (m185_dualCasimirCocycleS DM2 DM3) +
-              m185_dualForce (m185_dualCasimirCocycleS DM1 (m185_dualRedhefferGlue DM2 DM3)) :=
+        _ = cas_dualForce
+              (cas_dualMul (cas_dualCasimirCocycleS DM2 DM3)
+                (cas_dualCasimirCocycleS DM1 (cas_dualRedhefferGlue DM2 DM3))) :=
+          congrArg cas_dualForce h_dc
+        _ = cas_dualForce (cas_dualCasimirCocycleS DM2 DM3) +
+              cas_dualForce (cas_dualCasimirCocycleS DM1 (cas_dualRedhefferGlue DM2 DM3)) :=
           p185a_dualForce_mul _ _ h3 h4
 
 /-! ### Part 2 (`T185.2`): `OpenPort` Setoid Bulk Invariance & Matched Zobel Diplexer Shielding -/
 
 /-- Open-port `1 → 0` boundary driving-point admittance termination morphism (`iIn 0 = Yin * vIn 0`). -/
-def m185_openPort1DrivingAdmittance {K : Type u} [NonOrderedField K] (Yin : K) :
-    m177_OpenPortRel K 1 0 where
+def cas_openPort1DrivingAdmittance {K : Type u} [NonOrderedField K] (Yin : K) :
+    smc_OpenPortRel K 1 0 where
   rel := fun vIn iIn _ _ => iIn (lastFin 0) = Yin * vIn (lastFin 0)
 
 /-- Complex impedance `⟨R0, w * L⟩` of the series `R0 + j w L` branch in a Zobel diplexer. -/
-def m185_zobelImpedanceRL {F : Type u} [OrderedField F] (R0 w L : F) : ComplexExt F :=
+def cas_zobelImpedanceRL {F : Type u} [OrderedField F] (R0 w L : F) : ComplexExt F :=
   ⟨R0, w * L⟩
 
 /-- Complex impedance `⟨R0, -(1 / (w * C))⟩` of the series `R0 + 1 / (j w C)` branch in a Zobel diplexer. -/
-def m185_zobelImpedanceRC {F : Type u} [OrderedField F] (R0 w C : F) : ComplexExt F :=
+def cas_zobelImpedanceRC {F : Type u} [OrderedField F] (R0 w C : F) : ComplexExt F :=
   ⟨R0, -(1 / (w * C))⟩
 
 /-- Complex Smith reflection coefficient `Γ(Z_in, Z0) = (Z_in - Z0) / (Z_in + Z0)`. -/
-def m185_smithReflection {K : Type u} [NonOrderedField K] (Zin Z0 : K) : K :=
+def cas_smithReflection {K : Type u} [NonOrderedField K] (Zin Z0 : K) : K :=
   (Zin - Z0) / (Zin + Z0)
 
-/-- **Theorem 185.2 (`m185_open_port_setoid_bulk_invariance_casimir_shielding`)**:
-    **Categorical `m177_OpenPortECat` Setoid Bulk Invariance & All-Frequency Matched Zobel
+/-- **Theorem 185.2 (`cas_open_port_setoid_bulk_invariance_casimir_shielding`)**:
+    **Categorical `smc_OpenPortECat` Setoid Bulk Invariance & All-Frequency Matched Zobel
     `RL || RC` Constant-Resistance Diplexer Casimir Shielding (`Γ = 0`, `Ω = 1` for all `w ≠ 0`)**:
-    1. **Sequential & Parallel Setoid Bulk Gluing Invariance in `m177_OpenPortECat K`**:
+    1. **Sequential & Parallel Setoid Bulk Gluing Invariance in `smc_OpenPortECat K`**:
        Setoid-equivalent open-port networks `R1 ≈ R1'` and `R2 ≈ R2'` induce logically identical
        sequentially glued cavity relations `comp R1 R2 ≈ comp R1' R2'` and parallel tensored
-       relations `m177_tensorOpenPort R1 R2 ≈ m177_tensorOpenPort R1' R2'`.
+       relations `smc_tensorOpenPort R1 R2 ≈ smc_tensorOpenPort R1' R2'`.
     2. **All-Frequency Constructive Zobel `RL || RC` Constant-Resistance Diplexer over `[OrderedField F]`**:
        Whenever `(0 : F) < R0`, `(0 : F) < C`, `w ≠ 0` (covering every `(0 : F) < w`), and `L = sq R0 * C`:
        - Adding complex branch admittances `Y_RL = 1 / ⟨R0, w * L⟩` and `Y_RC = 1 / ⟨R0, -(1 / (w * C))⟩`
@@ -879,45 +879,45 @@ def m185_smithReflection {K : Type u} [NonOrderedField K] (Zin Z0 : K) : K :=
        - Input impedance `Z_in = 1 / (Y_RL + Y_RC) = ⟨R0, 0⟩` with `Z_in + ⟨R0, 0⟩ ≠ 0`,
        - Smith reflection `Γ = (Z_in - ⟨R0, 0⟩) / (Z_in + ⟨R0, 0⟩) = 0` and Casimir cocycle
          `1 - r_cav * Γ = 1` for EVERY incident cavity reflection `r_cav : ComplexExt F`,
-       - Hence in `m177_OpenPortECat (ComplexExt F)`, gluing any upstream `m → 1` open cavity `Rcav`
+       - Hence in `smc_OpenPortECat (ComplexExt F)`, gluing any upstream `m → 1` open cavity `Rcav`
          onto the dispersive `RL || RC` Zobel diplexer produces the exact same Setoid-equivalent port
          relation as gluing `Rcav` onto a memoryless matched resistor `⟨1 / R0, 0⟩`! -/
-theorem m185_open_port_setoid_bulk_invariance_casimir_shielding :
+theorem cas_open_port_setoid_bulk_invariance_casimir_shielding :
     (∀ {K : Type u} {a b c : Nat}
-       {R1 R1' : m177_OpenPortRel K a b} {R2 R2' : m177_OpenPortRel K b c},
-      (m177_OpenPortECat K).equiv R1 R1' →
-      (m177_OpenPortECat K).equiv R2 R2' →
-      (m177_OpenPortECat K).equiv
-        ((m177_OpenPortECat K).comp R1 R2)
-        ((m177_OpenPortECat K).comp R1' R2')) ∧
+       {R1 R1' : smc_OpenPortRel K a b} {R2 R2' : smc_OpenPortRel K b c},
+      (smc_OpenPortECat K).equiv R1 R1' →
+      (smc_OpenPortECat K).equiv R2 R2' →
+      (smc_OpenPortECat K).equiv
+        ((smc_OpenPortECat K).comp R1 R2)
+        ((smc_OpenPortECat K).comp R1' R2')) ∧
     (∀ {K : Type u} {m1 n1 m2 n2 : Nat}
-       {R1 R1' : m177_OpenPortRel K m1 n1} {R2 R2' : m177_OpenPortRel K m2 n2},
-      (m177_OpenPortECat K).equiv R1 R1' →
-      (m177_OpenPortECat K).equiv R2 R2' →
-      (m177_OpenPortECat K).equiv
-        (m177_tensorOpenPort R1 R2)
-        (m177_tensorOpenPort R1' R2')) ∧
+       {R1 R1' : smc_OpenPortRel K m1 n1} {R2 R2' : smc_OpenPortRel K m2 n2},
+      (smc_OpenPortECat K).equiv R1 R1' →
+      (smc_OpenPortECat K).equiv R2 R2' →
+      (smc_OpenPortECat K).equiv
+        (smc_tensorOpenPort R1 R2)
+        (smc_tensorOpenPort R1' R2')) ∧
     (∀ {F : Type u} [OrderedField F] (R0 C L w : F),
       (0 : F) < R0 → (0 : F) < C → w ≠ 0 → L = sq R0 * C →
-      let Y_RL : ComplexExt F := (1 : ComplexExt F) / m185_zobelImpedanceRL R0 w L
-      let Y_RC : ComplexExt F := (1 : ComplexExt F) / m185_zobelImpedanceRC R0 w C
+      let Y_RL : ComplexExt F := (1 : ComplexExt F) / cas_zobelImpedanceRL R0 w L
+      let Y_RC : ComplexExt F := (1 : ComplexExt F) / cas_zobelImpedanceRC R0 w C
       let Z_in : ComplexExt F := (1 : ComplexExt F) / (Y_RL + Y_RC)
       let Z0 : ComplexExt F := ⟨R0, 0⟩
       (Y_RL + Y_RC = ⟨1 / R0, 0⟩) ∧
       (Z_in = Z0) ∧
       (Z_in + Z0 ≠ (0 : ComplexExt F)) ∧
-      (m185_smithReflection Z_in Z0 = (0 : ComplexExt F)) ∧
+      (cas_smithReflection Z_in Z0 = (0 : ComplexExt F)) ∧
       (∀ r_cav : ComplexExt F,
-        (1 : ComplexExt F) - r_cav * m185_smithReflection Z_in Z0 = (1 : ComplexExt F)) ∧
-      (∀ {m : Nat} (Rcav : m177_OpenPortRel (ComplexExt F) m 1),
-        (m177_OpenPortECat (ComplexExt F)).equiv
-          ((m177_OpenPortECat (ComplexExt F)).comp Rcav
-            (m185_openPort1DrivingAdmittance (Y_RL + Y_RC)))
-          ((m177_OpenPortECat (ComplexExt F)).comp Rcav
-            (m185_openPort1DrivingAdmittance ⟨1 / R0, 0⟩)))) := by
+        (1 : ComplexExt F) - r_cav * cas_smithReflection Z_in Z0 = (1 : ComplexExt F)) ∧
+      (∀ {m : Nat} (Rcav : smc_OpenPortRel (ComplexExt F) m 1),
+        (smc_OpenPortECat (ComplexExt F)).equiv
+          ((smc_OpenPortECat (ComplexExt F)).comp Rcav
+            (cas_openPort1DrivingAdmittance (Y_RL + Y_RC)))
+          ((smc_OpenPortECat (ComplexExt F)).comp Rcav
+            (cas_openPort1DrivingAdmittance ⟨1 / R0, 0⟩)))) := by
   refine ⟨?_, ?_, ?_⟩
   · intro K a b c R1 R1' R2 R2' h1 h2
-    exact (m177_OpenPortECat K).comp_congr h1 h2
+    exact (smc_OpenPortECat K).comp_congr h1 h2
   · intro K m1 n1 m2 n2 R1 R1' R2 R2' h1 h2 vIn iIn vOut iOut
     constructor
     · intro ⟨vIn1, iIn1, vIn2, iIn2, vOut1, iOut1, vOut2, iOut2,
@@ -936,8 +936,8 @@ theorem m185_open_port_setoid_bulk_invariance_casimir_shielding :
     have hR0_ne : R0 ≠ 0 := ne_of_gt hR0
     have hC_ne : C ≠ 0 := ne_of_gt hC
     have hwC_ne : w * C ≠ 0 := NonOrderedField.mul_ne_zero (K := F) hw hC_ne
-    let Z_RL : ComplexExt F := m185_zobelImpedanceRL R0 w L
-    let Z_RC : ComplexExt F := m185_zobelImpedanceRC R0 w C
+    let Z_RL : ComplexExt F := cas_zobelImpedanceRL R0 w L
+    let Z_RC : ComplexExt F := cas_zobelImpedanceRC R0 w C
     have hZ_RL_ne : Z_RL ≠ (0 : ComplexExt F) := by
       intro h0
       exact hR0_ne (congrArg ComplexExt.re h0)
@@ -1018,49 +1018,49 @@ theorem m185_open_port_setoid_bulk_invariance_casimir_shielding :
       rw [h_zin]
       exact h_2z0_ne
     have h_gamma :
-        m185_smithReflection
+        cas_smithReflection
           ((1 : ComplexExt F) / (((1 : ComplexExt F) / Z_RL) + ((1 : ComplexExt F) / Z_RC)))
           ⟨R0, 0⟩ = (0 : ComplexExt F) := by
-      unfold m185_smithReflection
+      unfold cas_smithReflection
       rw [h_zin, NonOrderedField.sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
     refine ⟨h_y_sum, h_zin, h_zin_add_ne, h_gamma, ?_, ?_⟩
     · intro r_cav
       rw [h_gamma, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
     · intro m Rcav
-      apply (m177_OpenPortECat (ComplexExt F)).comp_congr
-      · exact (m177_OpenPortECat (ComplexExt F)).equiv_refl Rcav
+      apply (smc_OpenPortECat (ComplexExt F)).comp_congr
+      · exact (smc_OpenPortECat (ComplexExt F)).equiv_refl Rcav
       · intro vIn iIn vOut iOut
-        unfold m185_openPort1DrivingAdmittance
+        unfold cas_openPort1DrivingAdmittance
         exact ⟨fun h => by rw [← h_y_sum]; exact h,
                fun h => by rw [h_y_sum]; exact h⟩
 
 /-! ### Part 3 (`T185.3`): Mayer–Vietoris Betti Shift & Cut-Vertex Block Decoupling -/
 
 /-- Canonical natural-number scalar embedding `Nat → K` into any `[NonOrderedField K]`. -/
-def m185_emNatCast {K : Type u} [NonOrderedField K] : Nat → K
+def cas_emNatCast {K : Type u} [NonOrderedField K] : Nat → K
   | 0 => 0
-  | n + 1 => m185_emNatCast n + 1
+  | n + 1 => cas_emNatCast n + 1
 
 private theorem p185a_natEmbedField_add {K : Type u} [NonOrderedField K] :
-    ∀ (a b : Nat), m185_emNatCast (K := K) (a + b) =
-      m185_emNatCast a + m185_emNatCast b
-  | a, 0 => (_root_.AxiomaticCircuits.add_zero (m185_emNatCast a)).symm
+    ∀ (a b : Nat), cas_emNatCast (K := K) (a + b) =
+      cas_emNatCast a + cas_emNatCast b
+  | a, 0 => (_root_.AxiomaticCircuits.add_zero (cas_emNatCast a)).symm
   | a, b + 1 => by
-    show m185_emNatCast (a + b) + 1 =
-         m185_emNatCast a + (m185_emNatCast b + 1)
+    show cas_emNatCast (a + b) + 1 =
+         cas_emNatCast a + (cas_emNatCast b + 1)
     rw [p185a_natEmbedField_add a b, NonOrderedField.add_assoc]
 
 /-- Determinant `a11 * a22 - a12 * a21` of a `2 × 2` block matrix over `K`. -/
-def m185_det2x2 {K : Type u} [NonOrderedField K] (a11 a12 a21 a22 : K) : K :=
+def cas_det2x2 {K : Type u} [NonOrderedField K] (a11 a12 a21 a22 : K) : K :=
   a11 * a22 - a12 * a21
 
-/-- **Theorem 185.3 (`m185_mayer_vietoris_betti_cut_vertex_casimir_firewall`)**:
+/-- **Theorem 185.3 (`cas_mayer_vietoris_betti_cut_vertex_casimir_firewall`)**:
     **Mayer–Vietoris Graph Betti-Number Shift & Constructive `2 × 2` Cut-Vertex vs 2-Terminal
     Nodal Determinant Dichotomy over `[NonOrderedField K]`**:
     1. **Exact Mayer–Vietoris First-Betti-Number Gluing Identity**:
        `((E_L + E_R) - ((V_L + V_R) - N)) + 1 = ((E_L - V_L) + 1) + ((E_R - V_R) + 1) + (N - 1)`
        for arbitrary field-embedded chain counts `(E_L, V_L, E_R, V_R, N : K)` as well as
-       `Nat`-embedded graph counts `m185_emNatCast`, yielding zero new cycles (`Δb₁ = 0`) at a
+       `Nat`-embedded graph counts `cas_emNatCast`, yielding zero new cycles (`Δb₁ = 0`) at a
        single cut-vertex (`N = 1`) and exactly one new return loop (`Δb₁ = 1`) at a 2-terminal port (`N = 2`).
     2. **(a) Cut-Vertex Block Decoupling (`N = 1`, `y_gap = 0`)**:
        Block-diagonal nodal determinant `det [[Y_L, 0], [0, Y_R]] = Y_L * Y_R`, so for `Y_L ≠ 0, Y_R ≠ 0`
@@ -1070,22 +1070,22 @@ def m185_det2x2 {K : Type u} [NonOrderedField K] (a11 a12 a21 a22 : K) : K :=
        `det [[Y_L + y_gap, -y_gap], [-y_gap, Y_R + y_gap]] = (Y_L + y_gap) * (Y_R + y_gap) - y_gap²`
        `= Y_L * Y_R + y_gap * (Y_L + Y_R)`, so for `Y_L ≠ 0, Y_R ≠ 0` the normalized 1-loop Casimir
        cocycle equals `Ω_1loop = 1 + y_gap * (1 / Y_L + 1 / Y_R) = 1 + y_gap * (Z_L + Z_R)`! -/
-theorem m185_mayer_vietoris_betti_cut_vertex_casimir_firewall
+theorem cas_mayer_vietoris_betti_cut_vertex_casimir_firewall
     {K : Type u} [NonOrderedField K] :
     (∀ (EL VL ER VR N : K),
       ((EL + ER) - ((VL + VR) - N)) + 1 =
         (((EL - VL) + 1) + ((ER - VR) + 1)) + (N - 1)) ∧
     (∀ (eL vL eR vR n : Nat),
-      ((m185_emNatCast (K := K) (eL + eR) -
-        ((m185_emNatCast vL + m185_emNatCast vR) - m185_emNatCast n)) + 1) =
-        (((m185_emNatCast eL - m185_emNatCast vL) + 1) +
-         ((m185_emNatCast eR - m185_emNatCast vR) + 1)) +
-         (m185_emNatCast n - 1)) ∧
+      ((cas_emNatCast (K := K) (eL + eR) -
+        ((cas_emNatCast vL + cas_emNatCast vR) - cas_emNatCast n)) + 1) =
+        (((cas_emNatCast eL - cas_emNatCast vL) + 1) +
+         ((cas_emNatCast eR - cas_emNatCast vR) + 1)) +
+         (cas_emNatCast n - 1)) ∧
     (∀ (YL YR : K),
-      m185_det2x2 YL 0 0 YR = YL * YR ∧
-      (YL ≠ 0 → YR ≠ 0 → m185_det2x2 YL 0 0 YR / (YL * YR) = 1)) ∧
+      cas_det2x2 YL 0 0 YR = YL * YR ∧
+      (YL ≠ 0 → YR ≠ 0 → cas_det2x2 YL 0 0 YR / (YL * YR) = 1)) ∧
     (∀ (YL YR y_gap : K),
-      m185_det2x2 (YL + y_gap) (-y_gap) (-y_gap) (YR + y_gap) =
+      cas_det2x2 (YL + y_gap) (-y_gap) (-y_gap) (YR + y_gap) =
         (YL + y_gap) * (YR + y_gap) - NonOrderedField.sq y_gap ∧
       (YL + y_gap) * (YR + y_gap) - NonOrderedField.sq y_gap =
         YL * YR + y_gap * (YL + YR) ∧
@@ -1124,17 +1124,17 @@ theorem m185_mayer_vietoris_betti_cut_vertex_casimir_firewall
     rw [p185a_natEmbedField_add eL eR]
     exact h_mv _ _ _ _ _
   · intro YL YR
-    have hdet : m185_det2x2 YL 0 0 YR = YL * YR := by
-      unfold m185_det2x2
+    have hdet : cas_det2x2 YL 0 0 YR = YL * YR := by
+      unfold cas_det2x2
       rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
     refine ⟨hdet, ?_⟩
     intro hYL hYR
     rw [hdet]
     exact _root_.AxiomaticCircuits.NonOrderedField.div_self (NonOrderedField.mul_ne_zero hYL hYR)
   · intro YL YR y_gap
-    have h_d : m185_det2x2 (YL + y_gap) (-y_gap) (-y_gap) (YR + y_gap) =
+    have h_d : cas_det2x2 (YL + y_gap) (-y_gap) (-y_gap) (YR + y_gap) =
         (YL + y_gap) * (YR + y_gap) - NonOrderedField.sq y_gap := by
-      unfold m185_det2x2 NonOrderedField.sq
+      unfold cas_det2x2 NonOrderedField.sq
       rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg y_gap y_gap]
     have h_exp : (YL + y_gap) * (YR + y_gap) - NonOrderedField.sq y_gap =
         YL * YR + y_gap * (YL + YR) := by
@@ -1164,11 +1164,11 @@ theorem m185_mayer_vietoris_betti_cut_vertex_casimir_firewall
     includes nearest-neighbor Fabry–Pérot cavity loops `(1-2)(2-3)(3-4)`, two-cavity tunneling
     terms `(1-2-3)` and `(2-3-4)`, and the end-to-end 4-body super-cavity tunnel term
     `((M1.rR * (M2.tR * M2.tL)) * (M3.tR * M3.tL)) * M4.rL`. -/
-def m185_hochschildMaster4 {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 M4 : m185_Scatter2Port K) : K :=
-  let Ω12 := m185_casimirCocycleS M1 M2
-  let Ω23 := m185_casimirCocycleS M2 M3
-  let Ω34 := m185_casimirCocycleS M3 M4
+def cas_hochschildMaster4 {K : Type u} [NonOrderedField K]
+    (M1 M2 M3 M4 : cas_Scatter2Port K) : K :=
+  let Ω12 := cas_casimirCocycleS M1 M2
+  let Ω23 := cas_casimirCocycleS M2 M3
+  let Ω34 := cas_casimirCocycleS M3 M4
   let T2 := M2.tR * M2.tL
   let T3 := M3.tR * M3.tL
   (((Ω12 * Ω23) * Ω34 - ((M1.rR * T2) * M3.rL) * Ω34) -
@@ -1176,14 +1176,14 @@ def m185_hochschildMaster4 {K : Type u} [NonOrderedField K]
     ((M1.rR * T2) * T3) * M4.rL
 
 private theorem p185a_pentagon_balanced_eq_master4 {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 M4 : m185_Scatter2Port K)
-    (h12 : m185_casimirCocycleS M1 M2 ≠ 0)
-    (h34 : m185_casimirCocycleS M3 M4 ≠ 0) :
-    (m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-      m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) =
-    m185_hochschildMaster4 M1 M2 M3 M4 := by
-  let a := m185_casimirCocycleS M1 M2
-  let c := m185_casimirCocycleS M3 M4
+    (M1 M2 M3 M4 : cas_Scatter2Port K)
+    (h12 : cas_casimirCocycleS M1 M2 ≠ 0)
+    (h34 : cas_casimirCocycleS M3 M4 ≠ 0) :
+    (cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+      cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) =
+    cas_hochschildMaster4 M1 M2 M3 M4 := by
+  let a := cas_casimirCocycleS M1 M2
+  let c := cas_casimirCocycleS M3 M4
   let b := M2.rR
   let d := M3.rL
   let T2 := M2.tR * M2.tL
@@ -1242,12 +1242,12 @@ private theorem p185a_pentagon_balanced_eq_master4 {K : Type u} [NonOrderedField
           ← NonOrderedField.sub_eq_add_neg ((a * (1 - b * d)) * c) Z,
           ← NonOrderedField.sub_eq_add_neg (((a * (1 - b * d)) * c) - Z) Y]
 
-/-- **Theorem 185.4 (`m185_hochschild_3cocycle_pentagon_four_cavity_coherence`)**:
+/-- **Theorem 185.4 (`cas_hochschild_3cocycle_pentagon_four_cavity_coherence`)**:
     **4-Cavity Mac Lane / Stasheff Pentagon Coherence & Multiplicative Hochschild
     3-Coboundary Law (`δ Ω = 1`) over `[NonOrderedField K]`**:
     For ANY four sequential open 2-port cavities `M1, M2, M3, M4` with non-singular 2-cavity and
     3-cavity sub-denominators:
-    1. **All Five Stasheff–Mac Lane Pentagon Cocycle Products Equal `m185_hochschildMaster4`**:
+    1. **All Five Stasheff–Mac Lane Pentagon Cocycle Products Equal `cas_hochschildMaster4`**:
        - `P1 = Ω(M1, M2) * Ω(M1 ⋆ M2, M3) * Ω((M1 ⋆ M2) ⋆ M3, M4) = Ω_1234`,
        - `P2 = Ω(M2, M3) * Ω(M1, M2 ⋆ M3) * Ω(M1 ⋆ (M2 ⋆ M3), M4) = Ω_1234`,
        - `P3 = Ω(M1, M2) * Ω(M3, M4) * Ω(M1 ⋆ M2, M3 ⋆ M4) = Ω_1234`,
@@ -1260,206 +1260,206 @@ private theorem p185a_pentagon_balanced_eq_master4 {K : Type u} [NonOrderedField
          `((M1 ⋆ M2) ⋆ M3) ⋆ M4`, `(M1 ⋆ (M2 ⋆ M3)) ⋆ M4`, `(M1 ⋆ M2) ⋆ (M3 ⋆ M4)`,
          `M1 ⋆ ((M2 ⋆ M3) ⋆ M4)`, and `M1 ⋆ (M2 ⋆ (M3 ⋆ M4))` evaluate to the exact same
          glued 4-cavity scattering operator! -/
-theorem m185_hochschild_3cocycle_pentagon_four_cavity_coherence
+theorem cas_hochschild_3cocycle_pentagon_four_cavity_coherence
     {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 M4 : m185_Scatter2Port K)
-    (h12 : m185_casimirCocycleS M1 M2 ≠ 0)
-    (h23 : m185_casimirCocycleS M2 M3 ≠ 0)
-    (h34 : m185_casimirCocycleS M3 M4 ≠ 0)
-    (h123 : m185_hochschildMaster3 M1 M2 M3 ≠ 0)
-    (h234 : m185_hochschildMaster3 M2 M3 M4 ≠ 0) :
-    let P1 := (m185_casimirCocycleS M1 M2 *
-                m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3) *
-              m185_casimirCocycleS
-                (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4
-    let P2 := (m185_casimirCocycleS M2 M3 *
-                m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3)) *
-              m185_casimirCocycleS
-                (m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)) M4
-    let P3 := (m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-              m185_casimirCocycleS
-                (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4)
-    let P4 := (m185_casimirCocycleS M2 M3 *
-                m185_casimirCocycleS (m185_redhefferGlue M2 M3) M4) *
-              m185_casimirCocycleS
-                M1 (m185_redhefferGlue (m185_redhefferGlue M2 M3) M4)
-    let P5 := (m185_casimirCocycleS M3 M4 *
-                m185_casimirCocycleS M2 (m185_redhefferGlue M3 M4)) *
-              m185_casimirCocycleS
-                M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4))
-    let Ω1234 := m185_hochschildMaster4 M1 M2 M3 M4
+    (M1 M2 M3 M4 : cas_Scatter2Port K)
+    (h12 : cas_casimirCocycleS M1 M2 ≠ 0)
+    (h23 : cas_casimirCocycleS M2 M3 ≠ 0)
+    (h34 : cas_casimirCocycleS M3 M4 ≠ 0)
+    (h123 : cas_hochschildMaster3 M1 M2 M3 ≠ 0)
+    (h234 : cas_hochschildMaster3 M2 M3 M4 ≠ 0) :
+    let P1 := (cas_casimirCocycleS M1 M2 *
+                cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3) *
+              cas_casimirCocycleS
+                (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4
+    let P2 := (cas_casimirCocycleS M2 M3 *
+                cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3)) *
+              cas_casimirCocycleS
+                (cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)) M4
+    let P3 := (cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+              cas_casimirCocycleS
+                (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4)
+    let P4 := (cas_casimirCocycleS M2 M3 *
+                cas_casimirCocycleS (cas_redhefferGlue M2 M3) M4) *
+              cas_casimirCocycleS
+                M1 (cas_redhefferGlue (cas_redhefferGlue M2 M3) M4)
+    let P5 := (cas_casimirCocycleS M3 M4 *
+                cas_casimirCocycleS M2 (cas_redhefferGlue M3 M4)) *
+              cas_casimirCocycleS
+                M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4))
+    let Ω1234 := cas_hochschildMaster4 M1 M2 M3 M4
     (P1 = Ω1234 ∧ P2 = Ω1234 ∧ P3 = Ω1234 ∧ P4 = Ω1234 ∧ P5 = Ω1234) ∧
     (P2 = P1 ∧ P1 = P3) ∧
     (Ω1234 ≠ 0 →
       (P2 / P1 = 1 ∧ P3 / P1 = 1) ∧
-      (m185_redhefferGlue (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 =
-        m185_redhefferGlue (m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)) M4) ∧
-      (m185_redhefferGlue (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 =
-        m185_redhefferGlue (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4)) ∧
-      (m185_redhefferGlue (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 =
-        m185_redhefferGlue M1 (m185_redhefferGlue (m185_redhefferGlue M2 M3) M4)) ∧
-      (m185_redhefferGlue (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 =
-        m185_redhefferGlue M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4)))) := by
+      (cas_redhefferGlue (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 =
+        cas_redhefferGlue (cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)) M4) ∧
+      (cas_redhefferGlue (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 =
+        cas_redhefferGlue (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4)) ∧
+      (cas_redhefferGlue (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 =
+        cas_redhefferGlue M1 (cas_redhefferGlue (cas_redhefferGlue M2 M3) M4)) ∧
+      (cas_redhefferGlue (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 =
+        cas_redhefferGlue M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4)))) := by
   have h_assoc123 :
-      m185_redhefferGlue (m185_redhefferGlue M1 M2) M3 =
-      m185_redhefferGlue M1 (m185_redhefferGlue M2 M3) :=
+      cas_redhefferGlue (cas_redhefferGlue M1 M2) M3 =
+      cas_redhefferGlue M1 (cas_redhefferGlue M2 M3) :=
     p185a_redheffer_assoc M1 M2 M3 h12 h23 h123
   have h_assoc234 :
-      m185_redhefferGlue (m185_redhefferGlue M2 M3) M4 =
-      m185_redhefferGlue M2 (m185_redhefferGlue M3 M4) :=
+      cas_redhefferGlue (cas_redhefferGlue M2 M3) M4 =
+      cas_redhefferGlue M2 (cas_redhefferGlue M3 M4) :=
     p185a_redheffer_assoc M2 M3 M4 h23 h34 h234
   have h_c12_3_eq := p185a_cocycle_left M1 M2 M3 h12
   have h_c1_23_eq := p185a_cocycle_right M1 M2 M3 h23
   have h_c23_4_eq := p185a_cocycle_left M2 M3 M4 h23
   have h_c2_34_eq := p185a_cocycle_right M2 M3 M4 h34
-  have h_s12_3_ne : m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 ≠ 0 := by
+  have h_s12_3_ne : cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 ≠ 0 := by
     intro h0; apply h123; rw [← h_c12_3_eq, h0, NonOrderedField.mul_zero]
-  have h_2_s34_ne : m185_casimirCocycleS M2 (m185_redhefferGlue M3 M4) ≠ 0 := by
+  have h_2_s34_ne : cas_casimirCocycleS M2 (cas_redhefferGlue M3 M4) ≠ 0 := by
     intro h0; apply h234; rw [← h_c2_34_eq, h0, NonOrderedField.mul_zero]
   have hP3 :
-      (m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-        m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) =
-      m185_hochschildMaster4 M1 M2 M3 M4 :=
+      (cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+        cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) =
+      cas_hochschildMaster4 M1 M2 M3 M4 :=
     p185a_pentagon_balanced_eq_master4 M1 M2 M3 M4 h12 h34
   have hP1_eq_P3 :
-      (m185_casimirCocycleS M1 M2 *
-        m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3) *
-        m185_casimirCocycleS (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 =
-      (m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-        m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) := by
-    have h_stepL := p185a_cocycle_left (m185_redhefferGlue M1 M2) M3 M4 h_s12_3_ne
-    have h_stepR := p185a_cocycle_right (m185_redhefferGlue M1 M2) M3 M4 h34
-    calc (m185_casimirCocycleS M1 M2 *
-            m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3) *
-          m185_casimirCocycleS (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4
-      _ = m185_casimirCocycleS M1 M2 *
-            (m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3 *
-              m185_casimirCocycleS (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4) :=
+      (cas_casimirCocycleS M1 M2 *
+        cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3) *
+        cas_casimirCocycleS (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 =
+      (cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+        cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) := by
+    have h_stepL := p185a_cocycle_left (cas_redhefferGlue M1 M2) M3 M4 h_s12_3_ne
+    have h_stepR := p185a_cocycle_right (cas_redhefferGlue M1 M2) M3 M4 h34
+    calc (cas_casimirCocycleS M1 M2 *
+            cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3) *
+          cas_casimirCocycleS (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4
+      _ = cas_casimirCocycleS M1 M2 *
+            (cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3 *
+              cas_casimirCocycleS (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4) :=
         NonOrderedField.mul_assoc _ _ _
-      _ = m185_casimirCocycleS M1 M2 *
-            (m185_casimirCocycleS M3 M4 *
-              m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4)) := by
+      _ = cas_casimirCocycleS M1 M2 *
+            (cas_casimirCocycleS M3 M4 *
+              cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4)) := by
         rw [h_stepL, ← h_stepR]
-      _ = (m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-            m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) :=
+      _ = (cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+            cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) :=
         (NonOrderedField.mul_assoc _ _ _).symm
   have hP2_eq_P1 :
-      (m185_casimirCocycleS M2 M3 *
-        m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3)) *
-        m185_casimirCocycleS (m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)) M4 =
-      (m185_casimirCocycleS M1 M2 *
-        m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3) *
-        m185_casimirCocycleS (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 := by
+      (cas_casimirCocycleS M2 M3 *
+        cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3)) *
+        cas_casimirCocycleS (cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)) M4 =
+      (cas_casimirCocycleS M1 M2 *
+        cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3) *
+        cas_casimirCocycleS (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 := by
     rw [h_c1_23_eq, h_c12_3_eq, h_assoc123]
   have hP5_eq_P3 :
-      (m185_casimirCocycleS M3 M4 *
-        m185_casimirCocycleS M2 (m185_redhefferGlue M3 M4)) *
-        m185_casimirCocycleS M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4)) =
-      (m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-        m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) := by
-    have h_stepR := p185a_cocycle_right M1 M2 (m185_redhefferGlue M3 M4) h_2_s34_ne
-    have h_stepL := p185a_cocycle_left M1 M2 (m185_redhefferGlue M3 M4) h12
-    calc (m185_casimirCocycleS M3 M4 *
-            m185_casimirCocycleS M2 (m185_redhefferGlue M3 M4)) *
-          m185_casimirCocycleS M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4))
-      _ = m185_casimirCocycleS M3 M4 *
-            (m185_casimirCocycleS M2 (m185_redhefferGlue M3 M4) *
-              m185_casimirCocycleS M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4))) :=
+      (cas_casimirCocycleS M3 M4 *
+        cas_casimirCocycleS M2 (cas_redhefferGlue M3 M4)) *
+        cas_casimirCocycleS M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4)) =
+      (cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+        cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) := by
+    have h_stepR := p185a_cocycle_right M1 M2 (cas_redhefferGlue M3 M4) h_2_s34_ne
+    have h_stepL := p185a_cocycle_left M1 M2 (cas_redhefferGlue M3 M4) h12
+    calc (cas_casimirCocycleS M3 M4 *
+            cas_casimirCocycleS M2 (cas_redhefferGlue M3 M4)) *
+          cas_casimirCocycleS M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4))
+      _ = cas_casimirCocycleS M3 M4 *
+            (cas_casimirCocycleS M2 (cas_redhefferGlue M3 M4) *
+              cas_casimirCocycleS M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4))) :=
         NonOrderedField.mul_assoc _ _ _
-      _ = m185_casimirCocycleS M3 M4 *
-            (m185_casimirCocycleS M1 M2 *
-              m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4)) := by
+      _ = cas_casimirCocycleS M3 M4 *
+            (cas_casimirCocycleS M1 M2 *
+              cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4)) := by
         rw [h_stepR, ← h_stepL]
-      _ = (m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-            m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) := by
-        rw [← NonOrderedField.mul_assoc (m185_casimirCocycleS M3 M4) (m185_casimirCocycleS M1 M2) _,
-            NonOrderedField.mul_comm (m185_casimirCocycleS M3 M4) (m185_casimirCocycleS M1 M2)]
+      _ = (cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+            cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) := by
+        rw [← NonOrderedField.mul_assoc (cas_casimirCocycleS M3 M4) (cas_casimirCocycleS M1 M2) _,
+            NonOrderedField.mul_comm (cas_casimirCocycleS M3 M4) (cas_casimirCocycleS M1 M2)]
   have hP4_eq_P5 :
-      (m185_casimirCocycleS M2 M3 *
-        m185_casimirCocycleS (m185_redhefferGlue M2 M3) M4) *
-        m185_casimirCocycleS M1 (m185_redhefferGlue (m185_redhefferGlue M2 M3) M4) =
-      (m185_casimirCocycleS M3 M4 *
-        m185_casimirCocycleS M2 (m185_redhefferGlue M3 M4)) *
-        m185_casimirCocycleS M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4)) := by
+      (cas_casimirCocycleS M2 M3 *
+        cas_casimirCocycleS (cas_redhefferGlue M2 M3) M4) *
+        cas_casimirCocycleS M1 (cas_redhefferGlue (cas_redhefferGlue M2 M3) M4) =
+      (cas_casimirCocycleS M3 M4 *
+        cas_casimirCocycleS M2 (cas_redhefferGlue M3 M4)) *
+        cas_casimirCocycleS M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4)) := by
     rw [h_c23_4_eq, h_c2_34_eq, h_assoc234]
-  have hP1 : _ = m185_hochschildMaster4 M1 M2 M3 M4 := hP1_eq_P3.trans hP3
-  have hP2 : _ = m185_hochschildMaster4 M1 M2 M3 M4 := hP2_eq_P1.trans hP1
-  have hP5 : _ = m185_hochschildMaster4 M1 M2 M3 M4 := hP5_eq_P3.trans hP3
-  have hP4 : _ = m185_hochschildMaster4 M1 M2 M3 M4 := hP4_eq_P5.trans hP5
+  have hP1 : _ = cas_hochschildMaster4 M1 M2 M3 M4 := hP1_eq_P3.trans hP3
+  have hP2 : _ = cas_hochschildMaster4 M1 M2 M3 M4 := hP2_eq_P1.trans hP1
+  have hP5 : _ = cas_hochschildMaster4 M1 M2 M3 M4 := hP5_eq_P3.trans hP3
+  have hP4 : _ = cas_hochschildMaster4 M1 M2 M3 M4 := hP4_eq_P5.trans hP5
   refine ⟨⟨hP1, hP2, hP3, hP4, hP5⟩, ⟨hP2_eq_P1, hP1_eq_P3⟩, ?_⟩
   intro h1234
   have h_ratio21 :
-      ((m185_casimirCocycleS M2 M3 *
-          m185_casimirCocycleS M1 (m185_redhefferGlue M2 M3)) *
-        m185_casimirCocycleS (m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)) M4) /
-      ((m185_casimirCocycleS M1 M2 *
-          m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3) *
-        m185_casimirCocycleS (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4) = 1 := by
+      ((cas_casimirCocycleS M2 M3 *
+          cas_casimirCocycleS M1 (cas_redhefferGlue M2 M3)) *
+        cas_casimirCocycleS (cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)) M4) /
+      ((cas_casimirCocycleS M1 M2 *
+          cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3) *
+        cas_casimirCocycleS (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4) = 1 := by
     rw [hP2, hP1]
     exact _root_.AxiomaticCircuits.NonOrderedField.div_self h1234
   have h_ratio31 :
-      ((m185_casimirCocycleS M1 M2 * m185_casimirCocycleS M3 M4) *
-        m185_casimirCocycleS (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4)) /
-      ((m185_casimirCocycleS M1 M2 *
-          m185_casimirCocycleS (m185_redhefferGlue M1 M2) M3) *
-        m185_casimirCocycleS (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4) = 1 := by
+      ((cas_casimirCocycleS M1 M2 * cas_casimirCocycleS M3 M4) *
+        cas_casimirCocycleS (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4)) /
+      ((cas_casimirCocycleS M1 M2 *
+          cas_casimirCocycleS (cas_redhefferGlue M1 M2) M3) *
+        cas_casimirCocycleS (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4) = 1 := by
     rw [hP3, hP1]
     exact _root_.AxiomaticCircuits.NonOrderedField.div_self h1234
   have h_m_12_3_4_ne :
-      m185_hochschildMaster3 (m185_redhefferGlue M1 M2) M3 M4 ≠ 0 := by
+      cas_hochschildMaster3 (cas_redhefferGlue M1 M2) M3 M4 ≠ 0 := by
     intro h0
     apply h1234
-    have h_stepL := p185a_cocycle_left (m185_redhefferGlue M1 M2) M3 M4 h_s12_3_ne
+    have h_stepL := p185a_cocycle_left (cas_redhefferGlue M1 M2) M3 M4 h_s12_3_ne
     rw [← hP1, NonOrderedField.mul_assoc, h_stepL, h0, NonOrderedField.mul_zero]
   have h_m_1_2_34_ne :
-      m185_hochschildMaster3 M1 M2 (m185_redhefferGlue M3 M4) ≠ 0 := by
+      cas_hochschildMaster3 M1 M2 (cas_redhefferGlue M3 M4) ≠ 0 := by
     intro h0
     apply h1234
-    have h_stepR := p185a_cocycle_right M1 M2 (m185_redhefferGlue M3 M4) h_2_s34_ne
+    have h_stepR := p185a_cocycle_right M1 M2 (cas_redhefferGlue M3 M4) h_2_s34_ne
     rw [← hP5, NonOrderedField.mul_assoc, h_stepR, h0, NonOrderedField.mul_zero]
   have hG12 :
-      m185_redhefferGlue (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 =
-      m185_redhefferGlue (m185_redhefferGlue M1 (m185_redhefferGlue M2 M3)) M4 :=
-    congrArg (fun X => m185_redhefferGlue X M4) h_assoc123
+      cas_redhefferGlue (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 =
+      cas_redhefferGlue (cas_redhefferGlue M1 (cas_redhefferGlue M2 M3)) M4 :=
+    congrArg (fun X => cas_redhefferGlue X M4) h_assoc123
   have hG13 :
-      m185_redhefferGlue (m185_redhefferGlue (m185_redhefferGlue M1 M2) M3) M4 =
-      m185_redhefferGlue (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) :=
-    p185a_redheffer_assoc (m185_redhefferGlue M1 M2) M3 M4 h_s12_3_ne h34 h_m_12_3_4_ne
+      cas_redhefferGlue (cas_redhefferGlue (cas_redhefferGlue M1 M2) M3) M4 =
+      cas_redhefferGlue (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) :=
+    p185a_redheffer_assoc (cas_redhefferGlue M1 M2) M3 M4 h_s12_3_ne h34 h_m_12_3_4_ne
   have hG35 :
-      m185_redhefferGlue (m185_redhefferGlue M1 M2) (m185_redhefferGlue M3 M4) =
-      m185_redhefferGlue M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4)) :=
-    p185a_redheffer_assoc M1 M2 (m185_redhefferGlue M3 M4) h12 h_2_s34_ne h_m_1_2_34_ne
+      cas_redhefferGlue (cas_redhefferGlue M1 M2) (cas_redhefferGlue M3 M4) =
+      cas_redhefferGlue M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4)) :=
+    p185a_redheffer_assoc M1 M2 (cas_redhefferGlue M3 M4) h12 h_2_s34_ne h_m_1_2_34_ne
   have hG15 := hG13.trans hG35
   have hG54 :
-      m185_redhefferGlue M1 (m185_redhefferGlue M2 (m185_redhefferGlue M3 M4)) =
-      m185_redhefferGlue M1 (m185_redhefferGlue (m185_redhefferGlue M2 M3) M4) :=
-    congrArg (fun X => m185_redhefferGlue M1 X) h_assoc234.symm
+      cas_redhefferGlue M1 (cas_redhefferGlue M2 (cas_redhefferGlue M3 M4)) =
+      cas_redhefferGlue M1 (cas_redhefferGlue (cas_redhefferGlue M2 M3) M4) :=
+    congrArg (fun X => cas_redhefferGlue M1 X) h_assoc234.symm
   have hG14 := hG15.trans hG54
   exact ⟨⟨h_ratio21, h_ratio31⟩, hG12, hG13, hG14, hG15⟩
 
 /-! ### Part 5 (`T185.5`): Calderón–Kron Schur Bulk Subtraction & Iterated RG Elimination -/
 
 /-- Calderón / Dirichlet-to-Neumann Schur complement `D - C * (B / A)` eliminating bulk block `A`. -/
-def m185_calderonSchur2x2 {K : Type u} [NonOrderedField K] (A B C D : K) : K :=
+def cas_calderonSchur2x2 {K : Type u} [NonOrderedField K] (A B C D : K) : K :=
   D - C * (B / A)
 
 /-- Explicit `2 × 2` block matrix over `K` for triangular LDU bulk-elimination verification. -/
-structure m185_BlockMat2x2 (K : Type u) where
+structure cas_BlockMat2x2 (K : Type u) where
   m11 : K
   m12 : K
   m21 : K
   m22 : K
 
 /-- Matrix product of two `2 × 2` block matrices over `K`. -/
-def m185_blockMat2x2Mul {K : Type u} [NonOrderedField K]
-    (P Q : m185_BlockMat2x2 K) : m185_BlockMat2x2 K where
+def cas_blockMat2x2Mul {K : Type u} [NonOrderedField K]
+    (P Q : cas_BlockMat2x2 K) : cas_BlockMat2x2 K where
   m11 := P.m11 * Q.m11 + P.m12 * Q.m21
   m12 := P.m11 * Q.m12 + P.m12 * Q.m22
   m21 := P.m21 * Q.m11 + P.m22 * Q.m21
   m22 := P.m21 * Q.m12 + P.m22 * Q.m22
 
 /-- Explicit `3 × 3` hierarchical block matrix (1 = deep UV bulk, 2 = mesoscopic shell, 3 = boundary). -/
-structure m185_BlockMat3x3 (K : Type u) where
+structure cas_BlockMat3x3 (K : Type u) where
   m11 : K
   m12 : K
   m13 : K
@@ -1471,16 +1471,16 @@ structure m185_BlockMat3x3 (K : Type u) where
   m33 : K
 
 /-- Exact `3 × 3` determinant expanded along row 1. -/
-def m185_calderonDet3x3 {K : Type u} [NonOrderedField K] (M : m185_BlockMat3x3 K) : K :=
+def cas_calderonDet3x3 {K : Type u} [NonOrderedField K] (M : cas_BlockMat3x3 K) : K :=
   (M.m11 * (M.m22 * M.m33 - M.m23 * M.m32) -
    M.m12 * (M.m21 * M.m33 - M.m23 * M.m31)) +
    M.m13 * (M.m21 * M.m32 - M.m22 * M.m31)
 
 private theorem p185a_sylvester_3x3_poly {K : Type u} [NonOrderedField K]
-    (M : m185_BlockMat3x3 K) :
+    (M : cas_BlockMat3x3 K) :
     (M.m11 * M.m22 - M.m21 * M.m12) * (M.m11 * M.m33 - M.m31 * M.m13) -
       (M.m11 * M.m23 - M.m21 * M.m13) * (M.m11 * M.m32 - M.m31 * M.m12) =
-    M.m11 * m185_calderonDet3x3 M := by
+    M.m11 * cas_calderonDet3x3 M := by
   let q := (M.m21 * M.m31) * (M.m12 * M.m13)
   have h1 : (M.m11 * M.m22 - M.m21 * M.m12) * (M.m11 * M.m33 - M.m31 * M.m13) =
       M.m11 * ((M.m11 * (M.m22 * M.m33) - M.m22 * (M.m31 * M.m13)) - M.m12 * (M.m21 * M.m33)) + q := by
@@ -1534,7 +1534,7 @@ private theorem p185a_sylvester_3x3_poly {K : Type u} [NonOrderedField K]
         ← NonOrderedField.add_assoc, ← NonOrderedField.sub_eq_add_neg]
   rw [h1, h2, _root_.AxiomaticCircuits.shared_985_p02_add_sub_add_right_eq_sub, ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub]
   apply congrArg (fun z => M.m11 * z)
-  unfold m185_calderonDet3x3
+  unfold cas_calderonDet3x3
   have hr1 : M.m22 * (M.m31 * M.m13) = M.m13 * (M.m22 * M.m31) := by
     rw [NonOrderedField.mul_comm M.m31 M.m13,
         ← NonOrderedField.mul_assoc M.m22 M.m13 M.m31,
@@ -1581,7 +1581,7 @@ private theorem p185a_sylvester_3x3_poly {K : Type u} [NonOrderedField K]
           NonOrderedField.sub_eq_add_neg B1 B2,
           _root_.AxiomaticCircuits.NonOrderedField.neg_add B1 (-B2), _root_.AxiomaticCircuits.NonOrderedField.neg_neg B2]
 
-/-- **Theorem 185.5 (`m185_calderon_kron_schur_complement_casimir_bulk_subtraction`)**:
+/-- **Theorem 185.5 (`cas_calderon_kron_schur_complement_casimir_bulk_subtraction`)**:
     **Calderón–Kron Schur-Complement Determinant Factorization, Exact Bulk-Subtraction
     Renormalization, and Iterated 3-Tier RG Shell Elimination over `[NonOrderedField K]`**:
     1. **Exact `2 × 2` LDU & Schur-Complement Factorization (`A ≠ 0`)**:
@@ -1600,39 +1600,39 @@ private theorem p185a_sylvester_3x3_poly {K : Type u} [NonOrderedField K]
        - Eliminating deep bulk `m11 ≠ 0` yields `det3(M) = m11 * det2(S_23)`, and subsequently
          eliminating mesoscopic shell `s22 ≠ 0` (so 2-tier bulk minor `det_bulk2 = m11 * s22 ≠ 0`)
          yields `det3(M) = det_bulk2 * s_final` and `det3(M) / det_bulk2 = s_final`! -/
-theorem m185_calderon_kron_schur_complement_casimir_bulk_subtraction
+theorem cas_calderon_kron_schur_complement_casimir_bulk_subtraction
     {K : Type u} [NonOrderedField K] :
     (∀ (A B C D : K), A ≠ 0 →
-      m185_det2x2 A B C D = A * m185_calderonSchur2x2 A B C D ∧
-      m185_blockMat2x2Mul
-        (m185_blockMat2x2Mul ⟨1, 0, C / A, 1⟩ ⟨A, 0, 0, m185_calderonSchur2x2 A B C D⟩)
+      cas_det2x2 A B C D = A * cas_calderonSchur2x2 A B C D ∧
+      cas_blockMat2x2Mul
+        (cas_blockMat2x2Mul ⟨1, 0, C / A, 1⟩ ⟨A, 0, 0, cas_calderonSchur2x2 A B C D⟩)
         ⟨1, B / A, 0, 1⟩ = ⟨A, B, C, D⟩ ∧
-      m185_det2x2 A B C D / A = D - C * (B / A)) ∧
-    (∀ (Ad Bd Cd Dd : m185_DualNum K),
+      cas_det2x2 A B C D / A = D - C * (B / A)) ∧
+    (∀ (Ad Bd Cd Dd : cas_DualNum K),
       Ad.val ≠ 0 →
-      let Sd := m185_dualSub Dd (m185_dualMul Cd (m185_dualDiv Bd Ad))
-      let Detd := m185_dualSub (m185_dualMul Ad Dd) (m185_dualMul Bd Cd)
-      Detd = m185_dualMul Ad Sd ∧
+      let Sd := cas_dualSub Dd (cas_dualMul Cd (cas_dualDiv Bd Ad))
+      let Detd := cas_dualSub (cas_dualMul Ad Dd) (cas_dualMul Bd Cd)
+      Detd = cas_dualMul Ad Sd ∧
       (Sd.val ≠ 0 →
-        m185_dualForce Detd - m185_dualForce Ad = m185_dualForce Sd ∧
-        (Ad.eps = 0 → m185_dualForce Detd = m185_dualForce Sd))) ∧
-    (∀ (M : m185_BlockMat3x3 K), M.m11 ≠ 0 →
-      let s22 := m185_calderonSchur2x2 M.m11 M.m12 M.m21 M.m22
-      let s23 := m185_calderonSchur2x2 M.m11 M.m13 M.m21 M.m23
-      let s32 := m185_calderonSchur2x2 M.m11 M.m12 M.m31 M.m32
-      let s33 := m185_calderonSchur2x2 M.m11 M.m13 M.m31 M.m33
-      let det_bulk2 := m185_det2x2 M.m11 M.m12 M.m21 M.m22
-      let s_final := m185_calderonSchur2x2 s22 s23 s32 s33
-      m185_calderonDet3x3 M = M.m11 * m185_det2x2 s22 s23 s32 s33 ∧
+        cas_dualForce Detd - cas_dualForce Ad = cas_dualForce Sd ∧
+        (Ad.eps = 0 → cas_dualForce Detd = cas_dualForce Sd))) ∧
+    (∀ (M : cas_BlockMat3x3 K), M.m11 ≠ 0 →
+      let s22 := cas_calderonSchur2x2 M.m11 M.m12 M.m21 M.m22
+      let s23 := cas_calderonSchur2x2 M.m11 M.m13 M.m21 M.m23
+      let s32 := cas_calderonSchur2x2 M.m11 M.m12 M.m31 M.m32
+      let s33 := cas_calderonSchur2x2 M.m11 M.m13 M.m31 M.m33
+      let det_bulk2 := cas_det2x2 M.m11 M.m12 M.m21 M.m22
+      let s_final := cas_calderonSchur2x2 s22 s23 s32 s33
+      cas_calderonDet3x3 M = M.m11 * cas_det2x2 s22 s23 s32 s33 ∧
       det_bulk2 = M.m11 * s22 ∧
       (s22 ≠ 0 →
         det_bulk2 ≠ 0 ∧
-        m185_calderonDet3x3 M = det_bulk2 * s_final ∧
-        m185_calderonDet3x3 M / det_bulk2 = s_final)) := by
+        cas_calderonDet3x3 M = det_bulk2 * s_final ∧
+        cas_calderonDet3x3 M / det_bulk2 = s_final)) := by
   have h_schur2 : ∀ (A B C D : K), A ≠ 0 →
-      m185_det2x2 A B C D = A * m185_calderonSchur2x2 A B C D := by
+      cas_det2x2 A B C D = A * cas_calderonSchur2x2 A B C D := by
     intro A B C D hA
-    unfold m185_det2x2 m185_calderonSchur2x2
+    unfold cas_det2x2 cas_calderonSchur2x2
     calc A * D - B * C
       _ = A * D - (A * (B / A)) * C := by rw [NonOrderedField.mul_div_cancel_left B hA]
       _ = A * D - A * (C * (B / A)) := by
@@ -1641,8 +1641,8 @@ theorem m185_calderon_kron_schur_complement_casimir_bulk_subtraction
   refine ⟨?_, ?_, ?_⟩
   · intro A B C D hA
     have h_det := h_schur2 A B C D hA
-    have h_quot : m185_det2x2 A B C D / A = D - C * (B / A) := by
-      rw [h_det, NonOrderedField.mul_comm A (m185_calderonSchur2x2 A B C D),
+    have h_quot : cas_det2x2 A B C D / A = D - C * (B / A) := by
+      rw [h_det, NonOrderedField.mul_comm A (cas_calderonSchur2x2 A B C D),
           NonOrderedField.mul_div_cancel_right _ hA]
       rfl
     refine ⟨h_det, ?_, h_quot⟩
@@ -1672,67 +1672,67 @@ theorem m185_calderon_kron_schur_complement_casimir_bulk_subtraction
            ((1 : K) * A + 0 * 0) * (B / A) + ((1 : K) * 0 + 0 * (D - C * (B / A))) * 1,
            ((C / A) * A + 1 * 0) * 1 + ((C / A) * 0 + 1 * (D - C * (B / A))) * 0,
            ((C / A) * A + 1 * 0) * (B / A) + ((C / A) * 0 + 1 * (D - C * (B / A))) * 1⟩ :
-          m185_BlockMat2x2 K) = ⟨A, B, C, D⟩
+          cas_BlockMat2x2 K) = ⟨A, B, C, D⟩
     rw [hm11, hm12, hm21, hm22]
   · intro Ad Bd Cd Dd hAd
     have h_det_dual :
-        m185_dualSub (m185_dualMul Ad Dd) (m185_dualMul Bd Cd) =
-        m185_dualMul Ad (m185_dualSub Dd (m185_dualMul Cd (m185_dualDiv Bd Ad))) := by
-      have h_ac : m185_dualMul Ad (m185_dualMul Cd (m185_dualDiv Bd Ad)) =
-          m185_dualMul Bd Cd := by
-        calc m185_dualMul Ad (m185_dualMul Cd (m185_dualDiv Bd Ad))
-          _ = m185_dualMul Cd (m185_dualMul Ad (m185_dualDiv Bd Ad)) := by
+        cas_dualSub (cas_dualMul Ad Dd) (cas_dualMul Bd Cd) =
+        cas_dualMul Ad (cas_dualSub Dd (cas_dualMul Cd (cas_dualDiv Bd Ad))) := by
+      have h_ac : cas_dualMul Ad (cas_dualMul Cd (cas_dualDiv Bd Ad)) =
+          cas_dualMul Bd Cd := by
+        calc cas_dualMul Ad (cas_dualMul Cd (cas_dualDiv Bd Ad))
+          _ = cas_dualMul Cd (cas_dualMul Ad (cas_dualDiv Bd Ad)) := by
             rw [← p185a_dualMul_assoc Ad Cd _, p185a_dualMul_comm Ad Cd,
                 p185a_dualMul_assoc Cd Ad _]
-          _ = m185_dualMul Cd Bd := congrArg (m185_dualMul Cd) (p185a_dualMul_div_cancel Bd hAd)
-          _ = m185_dualMul Bd Cd := p185a_dualMul_comm Cd Bd
+          _ = cas_dualMul Cd Bd := congrArg (cas_dualMul Cd) (p185a_dualMul_div_cancel Bd hAd)
+          _ = cas_dualMul Bd Cd := p185a_dualMul_comm Cd Bd
       rw [p185a_dualMul_sub, h_ac]
     refine ⟨h_det_dual, ?_⟩
     intro hSd
     have h_f_sum :
-        m185_dualForce (m185_dualSub (m185_dualMul Ad Dd) (m185_dualMul Bd Cd)) =
-        m185_dualForce Ad +
-          m185_dualForce (m185_dualSub Dd (m185_dualMul Cd (m185_dualDiv Bd Ad))) := by
+        cas_dualForce (cas_dualSub (cas_dualMul Ad Dd) (cas_dualMul Bd Cd)) =
+        cas_dualForce Ad +
+          cas_dualForce (cas_dualSub Dd (cas_dualMul Cd (cas_dualDiv Bd Ad))) := by
       rw [h_det_dual]
       exact p185a_dualForce_mul Ad _ hAd hSd
     have h_f_sub :
-        m185_dualForce (m185_dualSub (m185_dualMul Ad Dd) (m185_dualMul Bd Cd)) -
-          m185_dualForce Ad =
-        m185_dualForce (m185_dualSub Dd (m185_dualMul Cd (m185_dualDiv Bd Ad))) := by
-      rw [h_f_sum, NonOrderedField.add_comm (m185_dualForce Ad) _,
+        cas_dualForce (cas_dualSub (cas_dualMul Ad Dd) (cas_dualMul Bd Cd)) -
+          cas_dualForce Ad =
+        cas_dualForce (cas_dualSub Dd (cas_dualMul Cd (cas_dualDiv Bd Ad))) := by
+      rw [h_f_sum, NonOrderedField.add_comm (cas_dualForce Ad) _,
           NonOrderedField.sub_eq_add_neg,
-          NonOrderedField.add_assoc _ (m185_dualForce Ad) (-m185_dualForce Ad),
+          NonOrderedField.add_assoc _ (cas_dualForce Ad) (-cas_dualForce Ad),
           _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.add_zero]
     refine ⟨h_f_sub, ?_⟩
     intro hAeps
-    have h_fA0 : m185_dualForce Ad = 0 := by
-      unfold m185_dualForce
+    have h_fA0 : cas_dualForce Ad = 0 := by
+      unfold cas_dualForce
       rw [hAeps, _root_.AxiomaticCircuits.NonOrderedField.neg_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
     rw [h_f_sum, h_fA0, _root_.AxiomaticCircuits.zero_add]
   · intro M hm11
-    let s22 := m185_calderonSchur2x2 M.m11 M.m12 M.m21 M.m22
-    let s23 := m185_calderonSchur2x2 M.m11 M.m13 M.m21 M.m23
-    let s32 := m185_calderonSchur2x2 M.m11 M.m12 M.m31 M.m32
-    let s33 := m185_calderonSchur2x2 M.m11 M.m13 M.m31 M.m33
+    let s22 := cas_calderonSchur2x2 M.m11 M.m12 M.m21 M.m22
+    let s23 := cas_calderonSchur2x2 M.m11 M.m13 M.m21 M.m23
+    let s32 := cas_calderonSchur2x2 M.m11 M.m12 M.m31 M.m32
+    let s33 := cas_calderonSchur2x2 M.m11 M.m13 M.m31 M.m33
     have hs22 : M.m11 * s22 = M.m11 * M.m22 - M.m21 * M.m12 := by
       rw [← h_schur2 M.m11 M.m12 M.m21 M.m22 hm11]
-      unfold m185_det2x2
+      unfold cas_det2x2
       rw [NonOrderedField.mul_comm M.m12 M.m21]
     have hs23 : M.m11 * s23 = M.m11 * M.m23 - M.m21 * M.m13 := by
       rw [← h_schur2 M.m11 M.m13 M.m21 M.m23 hm11]
-      unfold m185_det2x2
+      unfold cas_det2x2
       rw [NonOrderedField.mul_comm M.m13 M.m21]
     have hs32 : M.m11 * s32 = M.m11 * M.m32 - M.m31 * M.m12 := by
       rw [← h_schur2 M.m11 M.m12 M.m31 M.m32 hm11]
-      unfold m185_det2x2
+      unfold cas_det2x2
       rw [NonOrderedField.mul_comm M.m12 M.m31]
     have hs33 : M.m11 * s33 = M.m11 * M.m33 - M.m31 * M.m13 := by
       rw [← h_schur2 M.m11 M.m13 M.m31 M.m33 hm11]
-      unfold m185_det2x2
+      unfold cas_det2x2
       rw [NonOrderedField.mul_comm M.m13 M.m31]
-    have h_stage1 : m185_calderonDet3x3 M = M.m11 * m185_det2x2 s22 s23 s32 s33 := by
+    have h_stage1 : cas_calderonDet3x3 M = M.m11 * cas_det2x2 s22 s23 s32 s33 := by
       apply NonOrderedField.eq_of_mul_left_cancel hm11
-      calc M.m11 * m185_calderonDet3x3 M
+      calc M.m11 * cas_calderonDet3x3 M
         _ = (M.m11 * M.m22 - M.m21 * M.m12) * (M.m11 * M.m33 - M.m31 * M.m13) -
               (M.m11 * M.m23 - M.m21 * M.m13) * (M.m11 * M.m32 - M.m31 * M.m12) :=
           (p185a_sylvester_3x3_poly M).symm
@@ -1741,27 +1741,27 @@ theorem m185_calderon_kron_schur_complement_casimir_bulk_subtraction
         _ = (M.m11 * M.m11) * (s22 * s33) - (M.m11 * M.m11) * (s23 * s32) := by
           rw [NonOrderedField.mul_mul_mul_comm M.m11 s22 M.m11 s33,
               NonOrderedField.mul_mul_mul_comm M.m11 s23 M.m11 s32]
-        _ = (M.m11 * M.m11) * m185_det2x2 s22 s23 s32 s33 :=
+        _ = (M.m11 * M.m11) * cas_det2x2 s22 s23 s32 s33 :=
           (_root_.AxiomaticCircuits.NonOrderedField.mul_sub (M.m11 * M.m11) (s22 * s33) (s23 * s32)).symm
-        _ = M.m11 * (M.m11 * m185_det2x2 s22 s23 s32 s33) :=
+        _ = M.m11 * (M.m11 * cas_det2x2 s22 s23 s32 s33) :=
           NonOrderedField.mul_assoc M.m11 M.m11 _
     refine ⟨h_stage1, h_schur2 M.m11 M.m12 M.m21 M.m22 hm11, ?_⟩
     intro hs22_ne
-    have h_bulk2_eq : m185_det2x2 M.m11 M.m12 M.m21 M.m22 = M.m11 * s22 :=
+    have h_bulk2_eq : cas_det2x2 M.m11 M.m12 M.m21 M.m22 = M.m11 * s22 :=
       h_schur2 M.m11 M.m12 M.m21 M.m22 hm11
-    have h_bulk2_ne : m185_det2x2 M.m11 M.m12 M.m21 M.m22 ≠ 0 := by
+    have h_bulk2_ne : cas_det2x2 M.m11 M.m12 M.m21 M.m22 ≠ 0 := by
       rw [h_bulk2_eq]
       exact NonOrderedField.mul_ne_zero hm11 hs22_ne
     have h_stage2 :
-        m185_calderonDet3x3 M =
-        m185_det2x2 M.m11 M.m12 M.m21 M.m22 * m185_calderonSchur2x2 s22 s23 s32 s33 := by
+        cas_calderonDet3x3 M =
+        cas_det2x2 M.m11 M.m12 M.m21 M.m22 * cas_calderonSchur2x2 s22 s23 s32 s33 := by
       rw [h_stage1, h_schur2 s22 s23 s32 s33 hs22_ne,
           ← NonOrderedField.mul_assoc M.m11 s22 _, ← h_bulk2_eq]
     have h_quot2 :
-        m185_calderonDet3x3 M / m185_det2x2 M.m11 M.m12 M.m21 M.m22 =
-        m185_calderonSchur2x2 s22 s23 s32 s33 := by
+        cas_calderonDet3x3 M / cas_det2x2 M.m11 M.m12 M.m21 M.m22 =
+        cas_calderonSchur2x2 s22 s23 s32 s33 := by
       rw [h_stage2,
-          NonOrderedField.mul_comm (m185_det2x2 M.m11 M.m12 M.m21 M.m22) _,
+          NonOrderedField.mul_comm (cas_det2x2 M.m11 M.m12 M.m21 M.m22) _,
           NonOrderedField.mul_div_cancel_right _ h_bulk2_ne]
     exact ⟨h_bulk2_ne, h_stage2, h_quot2⟩
 
@@ -1778,109 +1778,109 @@ Dichotomy, and Projective `P^1(K)` Möbius Cross-Ratio Gauge Invariance
 -/
 
 /-- Recursive integer power `u^n` over any `[NonOrderedField K]` (including any `[OrderedField F]`). -/
-def m185_boyerPow {K : Type u} [NonOrderedField K] (u : K) : Nat → K
+def cas_boyerPow {K : Type u} [NonOrderedField K] (u : K) : Nat → K
   | 0 => 1
-  | n + 1 => m185_boyerPow u n * u
+  | n + 1 => cas_boyerPow u n * u
 
 local instance (priority := 90) p185b_ofNatK5 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 5) where
-  ofNat := m185_emNatCast 5
+  ofNat := cas_emNatCast 5
 
 local instance (priority := 90) p185b_ofNatK6 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 6) where
-  ofNat := m185_emNatCast 6
+  ofNat := cas_emNatCast 6
 
 local instance (priority := 90) p185b_ofNatK7 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 7) where
-  ofNat := m185_emNatCast 7
+  ofNat := cas_emNatCast 7
 
 local instance (priority := 90) p185b_ofNatK8 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 8) where
-  ofNat := m185_emNatCast 8
+  ofNat := cas_emNatCast 8
 
 local instance (priority := 90) p185b_ofNatK10 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 10) where
-  ofNat := m185_emNatCast 10
+  ofNat := cas_emNatCast 10
 
 local instance (priority := 90) p185b_ofNatK12 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 12) where
-  ofNat := m185_emNatCast 12
+  ofNat := cas_emNatCast 12
 
 local instance (priority := 90) p185b_ofNatK15 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 15) where
-  ofNat := m185_emNatCast 15
+  ofNat := cas_emNatCast 15
 
 local instance (priority := 90) p185b_ofNatK16 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 16) where
-  ofNat := m185_emNatCast 16
+  ofNat := cas_emNatCast 16
 
 local instance (priority := 90) p185b_ofNatK24 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 24) where
-  ofNat := m185_emNatCast 24
+  ofNat := cas_emNatCast 24
 
 local instance (priority := 90) p185b_ofNatK30 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 30) where
-  ofNat := m185_emNatCast 30
+  ofNat := cas_emNatCast 30
 
 local instance (priority := 90) p185b_ofNatK32 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 32) where
-  ofNat := m185_emNatCast 32
+  ofNat := cas_emNatCast 32
 
 local instance (priority := 90) p185b_ofNatK40 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 40) where
-  ofNat := m185_emNatCast 40
+  ofNat := cas_emNatCast 40
 
 local instance (priority := 90) p185b_ofNatK48 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 48) where
-  ofNat := m185_emNatCast 48
+  ofNat := cas_emNatCast 48
 
 local instance (priority := 90) p185b_ofNatK55 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 55) where
-  ofNat := m185_emNatCast 55
+  ofNat := cas_emNatCast 55
 
 local instance (priority := 90) p185b_ofNatK60 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 60) where
-  ofNat := m185_emNatCast 60
+  ofNat := cas_emNatCast 60
 
 local instance (priority := 90) p185b_ofNatK63 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 63) where
-  ofNat := m185_emNatCast 63
+  ofNat := cas_emNatCast 63
 
 local instance (priority := 90) p185b_ofNatK64 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 64) where
-  ofNat := m185_emNatCast 64
+  ofNat := cas_emNatCast 64
 
 local instance (priority := 90) p185b_ofNatK65 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 65) where
-  ofNat := m185_emNatCast 65
+  ofNat := cas_emNatCast 65
 
 local instance (priority := 90) p185b_ofNatK90 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 90) where
-  ofNat := m185_emNatCast 90
+  ofNat := cas_emNatCast 90
 
 local instance (priority := 90) p185b_ofNatK120 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 120) where
-  ofNat := m185_emNatCast 120
+  ofNat := cas_emNatCast 120
 
 local instance (priority := 90) p185b_ofNatK240 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 240) where
-  ofNat := m185_emNatCast 240
+  ofNat := cas_emNatCast 240
 
 local instance (priority := 90) p185b_ofNatK360 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 360) where
-  ofNat := m185_emNatCast 360
+  ofNat := cas_emNatCast 360
 
 local instance (priority := 90) p185b_ofNatK480 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 480) where
-  ofNat := m185_emNatCast 480
+  ofNat := cas_emNatCast 480
 
 local instance (priority := 90) p185b_ofNatK4095 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 4095) where
-  ofNat := m185_emNatCast 4095
+  ofNat := cas_emNatCast 4095
 
 local instance (priority := 90) p185b_ofNatK4096 {K : Type u} [NonOrderedField K] :
     OfNat K (nat_lit 4096) where
-  ofNat := m185_emNatCast 4096
+  ofNat := cas_emNatCast 4096
 
 /-! #### Private Constructive Ring, Division, Horner & Order Helpers (`p185b_*`) -/
 
@@ -1997,37 +1997,37 @@ private theorem p185b_nof_div_neg_one {K : Type u} [NonOrderedField K] (a : K) :
 
 
 
-/-! #### `m185_emNatCast`, `m185_boyerPow` & Horner Polynomial Helpers -/
+/-! #### `cas_emNatCast`, `cas_boyerPow` & Horner Polynomial Helpers -/
 
 private theorem p185b_emNatCast_zero {K : Type u} [NonOrderedField K] :
-    m185_emNatCast (K := K) 0 = 0 := rfl
+    cas_emNatCast (K := K) 0 = 0 := rfl
 
 private theorem p185b_emNatCast_one {K : Type u} [NonOrderedField K] :
-    m185_emNatCast (K := K) 1 = 1 :=
+    cas_emNatCast (K := K) 1 = 1 :=
   _root_.AxiomaticCircuits.zero_add 1
 
 private theorem p185b_emNatCast_two {K : Type u} [NonOrderedField K] :
-    m185_emNatCast (K := K) 2 = 2 := by
-  show (m185_emNatCast (K := K) 1) + 1 = (1 : K) + 1
+    cas_emNatCast (K := K) 2 = 2 := by
+  show (cas_emNatCast (K := K) 1) + 1 = (1 : K) + 1
   rw [p185b_emNatCast_one]
 
 private theorem p185b_emNatCast_three {K : Type u} [NonOrderedField K] :
-    m185_emNatCast (K := K) 3 = 3 := by
-  show (m185_emNatCast (K := K) 2) + 1 = (2 : K) + 1
+    cas_emNatCast (K := K) 3 = 3 := by
+  show (cas_emNatCast (K := K) 2) + 1 = (2 : K) + 1
   rw [p185b_emNatCast_two]
 
 private theorem p185b_emNatCast_four {K : Type u} [NonOrderedField K] :
-    m185_emNatCast (K := K) 4 = 4 := by
-  show (m185_emNatCast (K := K) 3) + 1 = ((1 : K) + 1) + ((1 : K) + 1)
+    cas_emNatCast (K := K) 4 = 4 := by
+  show (cas_emNatCast (K := K) 3) + 1 = ((1 : K) + 1) + ((1 : K) + 1)
   rw [p185b_emNatCast_three]
   exact NonOrderedField.add_assoc ((1 : K) + 1) 1 1
 
 
 private theorem p185b_emNatCast_mul {K : Type u} [NonOrderedField K] (m : Nat) :
-    ∀ n : Nat, m185_emNatCast (K := K) (m * n) = m185_emNatCast m * m185_emNatCast n
-  | 0 => (NonOrderedField.mul_zero (m185_emNatCast m)).symm
+    ∀ n : Nat, cas_emNatCast (K := K) (m * n) = cas_emNatCast m * cas_emNatCast n
+  | 0 => (NonOrderedField.mul_zero (cas_emNatCast m)).symm
   | n + 1 => by
-    show m185_emNatCast (m * n + m) = m185_emNatCast m * (m185_emNatCast n + 1)
+    show cas_emNatCast (m * n + m) = cas_emNatCast m * (cas_emNatCast n + 1)
     rw [p185a_natEmbedField_add (m * n) m, p185b_emNatCast_mul m n,
         NonOrderedField.left_distrib, _root_.AxiomaticCircuits.mul_one]
 
@@ -2042,33 +2042,33 @@ private theorem p185b_nat_two_mul : ∀ (N : Nat), 2 * N = N + N
       _ = (N + 1) + (N + 1) := rfl
 
 private theorem p185b_pow_three {K : Type u} [NonOrderedField K] (x : K) :
-    m185_boyerPow x 3 = NonOrderedField.sq x * x := by
+    cas_boyerPow x 3 = NonOrderedField.sq x * x := by
   show (((1 : K) * x) * x) * x = (x * x) * x
   rw [_root_.AxiomaticCircuits.one_mul]
 
 private theorem p185b_pow_add {K : Type u} [NonOrderedField K] (u : K) (m : Nat) :
-    ∀ (n : Nat), m185_boyerPow u (m + n) = m185_boyerPow u m * m185_boyerPow u n
-  | 0 => (_root_.AxiomaticCircuits.mul_one (m185_boyerPow u m)).symm
+    ∀ (n : Nat), cas_boyerPow u (m + n) = cas_boyerPow u m * cas_boyerPow u n
+  | 0 => (_root_.AxiomaticCircuits.mul_one (cas_boyerPow u m)).symm
   | n + 1 => by
-    show m185_boyerPow u (m + n) * u = m185_boyerPow u m * (m185_boyerPow u n * u)
+    show cas_boyerPow u (m + n) * u = cas_boyerPow u m * (cas_boyerPow u n * u)
     rw [p185b_pow_add u m n, NonOrderedField.mul_assoc]
 
 private theorem p185b_pow_two_mul {K : Type u} [NonOrderedField K] (u : K) (N : Nat) :
-    m185_boyerPow u (2 * N) = m185_boyerPow u N * m185_boyerPow u N := by
+    cas_boyerPow u (2 * N) = cas_boyerPow u N * cas_boyerPow u N := by
   rw [p185b_nat_two_mul N, p185b_pow_add u N N]
 
 private theorem p185b_pow_ne_zero {K : Type u} [NonOrderedField K] {u : K} (hu : u ≠ 0) :
-    ∀ (n : Nat), m185_boyerPow u n ≠ 0
+    ∀ (n : Nat), cas_boyerPow u n ≠ 0
   | 0 => NonOrderedField.one_ne_zero
   | n + 1 => NonOrderedField.mul_ne_zero (p185b_pow_ne_zero hu n) hu
 
 private theorem p185b_emNatCast_pow {K : Type u} [NonOrderedField K] (b : Nat) :
-    ∀ (n : Nat), m185_boyerPow (m185_emNatCast (K := K) b) n =
-      m185_emNatCast (K := K) (Nat.pow b n)
+    ∀ (n : Nat), cas_boyerPow (cas_emNatCast (K := K) b) n =
+      cas_emNatCast (K := K) (Nat.pow b n)
   | 0 => p185b_emNatCast_one.symm
   | n + 1 => by
-    show m185_boyerPow (m185_emNatCast b) n * m185_emNatCast b =
-         m185_emNatCast (Nat.pow b n * b)
+    show cas_boyerPow (cas_emNatCast b) n * cas_emNatCast b =
+         cas_emNatCast (Nat.pow b n * b)
     rw [p185b_emNatCast_pow b n, p185b_emNatCast_mul]
 
 private theorem p185b_horner_add {K : Type u} [NonOrderedField K] (P Q k a b : K) :
@@ -2116,7 +2116,7 @@ private theorem p185b_ord_one_div_lt_one {F : Type u} [OrderedField F]
   exact hm
 
 private theorem p185b_ord_emNatCast_pos {F : Type u} [OrderedField F] :
-    ∀ (n : Nat), (0 : F) < m185_emNatCast (K := F) (n + 1)
+    ∀ (n : Nat), (0 : F) < cas_emNatCast (K := F) (n + 1)
   | 0 => by
     change (0 : F) < (0 : F) + 1
     rw [zero_add]
@@ -2125,7 +2125,7 @@ private theorem p185b_ord_emNatCast_pos {F : Type u} [OrderedField F] :
 
 private theorem p185b_ord_pow_gt_one {F : Type u} [OrderedField F]
     {u : F} (hu : (1 : F) < u) :
-    ∀ (m : Nat), (1 : F) < m185_boyerPow u (m + 1)
+    ∀ (m : Nat), (1 : F) < cas_boyerPow u (m + 1)
   | 0 => by
     change (1 : F) < (1 : F) * u
     rw [one_mul]
@@ -2133,57 +2133,57 @@ private theorem p185b_ord_pow_gt_one {F : Type u} [OrderedField F]
   | m + 1 => by
     have ih := p185b_ord_pow_gt_one hu m
     have hu0 : (0 : F) < u := OrderedField.lt_trans OrderedField.zero_lt_one hu
-    have hstep : (1 : F) * u < m185_boyerPow u (m + 1) * u :=
+    have hstep : (1 : F) * u < cas_boyerPow u (m + 1) * u :=
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right ih hu0
     rw [one_mul] at hstep
     exact OrderedField.lt_trans hu hstep
 
 /-!
-### Theorem 185.6 (`m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product`):
+### Theorem 185.6 (`cas_boyer_dual_chebyshev_casimir_sign_inversion_and_product`):
 ### 1D Euclidean `LC` Waveguide Tridiagonal Determinants, Boyer Dual Repulsion & Doubling Functor
 -/
 
 /-- Recursive Short-Short (Dirichlet-Dirichlet) `(N-1)×(N-1)` interior tridiagonal secular
     determinant of an `N`-cell Euclidean `LC` waveguide with cell trace `t = u + 1 / u = 2 + s`. -/
-def m185_detSS {F : Type u} [OrderedField F] (u : F) : Nat → F
+def cas_detSS {F : Type u} [OrderedField F] (u : F) : Nat → F
   | 0 => 0
   | 1 => 1
-  | N + 2 => (u + 1 / u) * m185_detSS u (N + 1) - m185_detSS u N
+  | N + 2 => (u + 1 / u) * cas_detSS u (N + 1) - cas_detSS u N
 
 /-- Recursive Boyer Short-Open (Dirichlet-Neumann) `N×N` tridiagonal secular determinant
     with half-shunt open `Π`-termination (`2 * det M_SO_pi(N)`). -/
-def m185_detSO {F : Type u} [OrderedField F] (u : F) : Nat → F
+def cas_detSO {F : Type u} [OrderedField F] (u : F) : Nat → F
   | 0 => 2
   | 1 => u + 1 / u
-  | N + 2 => (u + 1 / u) * m185_detSO u (N + 1) - m185_detSO u N
+  | N + 2 => (u + 1 / u) * cas_detSO u (N + 1) - cas_detSO u N
 
 /-- Recursive Open-Open (Neumann-Neumann) `(N+1)×(N+1)` tridiagonal secular determinant
     with symmetric half-shunt open `Π`-terminations (`4 * det M_OO_pi(N)`). -/
-def m185_detOO {F : Type u} [OrderedField F] (u : F) : Nat → F
+def cas_detOO {F : Type u} [OrderedField F] (u : F) : Nat → F
   | 0 => 0
   | 1 => sq (u + 1 / u) - 4
-  | N + 2 => (u + 1 / u) * m185_detOO u (N + 1) - m185_detOO u N
+  | N + 2 => (u + 1 / u) * cas_detOO u (N + 1) - cas_detOO u N
 
 /-- Anti-periodic Möbius `M`-cell ring secular determinant (`V_M = -V_0` cyclic twist). -/
-def m185_boyerDetAnti {F : Type u} [OrderedField F] (u : F) (M : Nat) : F :=
-  m185_detSO u M + 2
+def cas_boyerDetAnti {F : Type u} [OrderedField F] (u : F) (M : Nat) : F :=
+  cas_detSO u M + 2
 
 /-- Normalized homogeneous Short-Short / Open-Open Casimir interaction cocycle `Ω_SS(N, u)`. -/
-def m185_boyerOmegaSS {F : Type u} [OrderedField F] (u : F) (N : Nat) : F :=
-  1 - 1 / m185_boyerPow u (2 * N)
+def cas_boyerOmegaSS {F : Type u} [OrderedField F] (u : F) (N : Nat) : F :=
+  1 - 1 / cas_boyerPow u (2 * N)
 
 /-- Normalized Boyer Short-Open dual Casimir interaction cocycle `Ω_SO(N, u)`. -/
-def m185_boyerOmegaSO {F : Type u} [OrderedField F] (u : F) (N : Nat) : F :=
-  1 + 1 / m185_boyerPow u (2 * N)
+def cas_boyerOmegaSO {F : Type u} [OrderedField F] (u : F) (N : Nat) : F :=
+  1 + 1 / cas_boyerPow u (2 * N)
 
 private theorem p185b_laurent_step_plus {F : Type u} [OrderedField F]
     {u : F} (hu : u ≠ 0) (N : Nat) :
-    (u + 1 / u) * (m185_boyerPow u (N + 1) + 1 / m185_boyerPow u (N + 1)) -
-      (m185_boyerPow u N + 1 / m185_boyerPow u N) =
-    m185_boyerPow u (N + 2) + 1 / m185_boyerPow u (N + 2) := by
-  let pN := m185_boyerPow u N
-  let pN1 := m185_boyerPow u (N + 1)
-  let pN2 := m185_boyerPow u (N + 2)
+    (u + 1 / u) * (cas_boyerPow u (N + 1) + 1 / cas_boyerPow u (N + 1)) -
+      (cas_boyerPow u N + 1 / cas_boyerPow u N) =
+    cas_boyerPow u (N + 2) + 1 / cas_boyerPow u (N + 2) := by
+  let pN := cas_boyerPow u N
+  let pN1 := cas_boyerPow u (N + 1)
+  let pN2 := cas_boyerPow u (N + 2)
   have hpN : pN ≠ 0 := p185b_pow_ne_zero hu N
   have hpN1 : pN1 ≠ 0 := p185b_pow_ne_zero hu (N + 1)
   have hpN1_def : pN1 = pN * u := rfl
@@ -2214,12 +2214,12 @@ private theorem p185b_laurent_step_plus {F : Type u} [OrderedField F]
 
 private theorem p185b_laurent_step_minus {F : Type u} [OrderedField F]
     {u : F} (hu : u ≠ 0) (N : Nat) :
-    (u + 1 / u) * (m185_boyerPow u (N + 1) - 1 / m185_boyerPow u (N + 1)) -
-      (m185_boyerPow u N - 1 / m185_boyerPow u N) =
-    m185_boyerPow u (N + 2) - 1 / m185_boyerPow u (N + 2) := by
-  let pN := m185_boyerPow u N
-  let pN1 := m185_boyerPow u (N + 1)
-  let pN2 := m185_boyerPow u (N + 2)
+    (u + 1 / u) * (cas_boyerPow u (N + 1) - 1 / cas_boyerPow u (N + 1)) -
+      (cas_boyerPow u N - 1 / cas_boyerPow u N) =
+    cas_boyerPow u (N + 2) - 1 / cas_boyerPow u (N + 2) := by
+  let pN := cas_boyerPow u N
+  let pN1 := cas_boyerPow u (N + 1)
+  let pN2 := cas_boyerPow u (N + 2)
   have hpN : pN ≠ 0 := p185b_pow_ne_zero hu N
   have hpN1 : pN1 ≠ 0 := p185b_pow_ne_zero hu (N + 1)
   have hpN1_def : pN1 = pN * u := rfl
@@ -2254,8 +2254,8 @@ private theorem p185b_laurent_step_minus {F : Type u} [OrderedField F]
 private theorem p185b_detSO_closed_pair {F : Type u} [OrderedField F]
     {u : F} (hu : u ≠ 0) :
     ∀ (N : Nat),
-      (m185_detSO u N = m185_boyerPow u N + 1 / m185_boyerPow u N) ∧
-      (m185_detSO u (N + 1) = m185_boyerPow u (N + 1) + 1 / m185_boyerPow u (N + 1))
+      (cas_detSO u N = cas_boyerPow u N + 1 / cas_boyerPow u N) ∧
+      (cas_detSO u (N + 1) = cas_boyerPow u (N + 1) + 1 / cas_boyerPow u (N + 1))
   | 0 => by
     constructor
     · show (2 : F) = (1 : F) + (1 : F) / 1
@@ -2266,17 +2266,17 @@ private theorem p185b_detSO_closed_pair {F : Type u} [OrderedField F]
   | N + 1 => by
     have ih := p185b_detSO_closed_pair hu N
     refine ⟨ih.2, ?_⟩
-    show (u + 1 / u) * m185_detSO u (N + 1) - m185_detSO u N =
-         m185_boyerPow u (N + 2) + 1 / m185_boyerPow u (N + 2)
+    show (u + 1 / u) * cas_detSO u (N + 1) - cas_detSO u N =
+         cas_boyerPow u (N + 2) + 1 / cas_boyerPow u (N + 2)
     rw [ih.1, ih.2]
     exact p185b_laurent_step_plus hu N
 
 private theorem p185b_detSS_closed_pair {F : Type u} [OrderedField F]
     {u : F} (hu : u ≠ 0) :
     ∀ (N : Nat),
-      ((u - 1 / u) * m185_detSS u N = m185_boyerPow u N - 1 / m185_boyerPow u N) ∧
-      ((u - 1 / u) * m185_detSS u (N + 1) =
-        m185_boyerPow u (N + 1) - 1 / m185_boyerPow u (N + 1))
+      ((u - 1 / u) * cas_detSS u N = cas_boyerPow u N - 1 / cas_boyerPow u N) ∧
+      ((u - 1 / u) * cas_detSS u (N + 1) =
+        cas_boyerPow u (N + 1) - 1 / cas_boyerPow u (N + 1))
   | 0 => by
     constructor
     · show (u - 1 / u) * (0 : F) = (1 : F) - (1 : F) / 1
@@ -2286,18 +2286,18 @@ private theorem p185b_detSS_closed_pair {F : Type u} [OrderedField F]
   | N + 1 => by
     have ih := p185b_detSS_closed_pair hu N
     refine ⟨ih.2, ?_⟩
-    show (u - 1 / u) * ((u + 1 / u) * m185_detSS u (N + 1) - m185_detSS u N) =
-         m185_boyerPow u (N + 2) - 1 / m185_boyerPow u (N + 2)
-    calc (u - 1 / u) * ((u + 1 / u) * m185_detSS u (N + 1) - m185_detSS u N)
-      _ = (u + 1 / u) * ((u - 1 / u) * m185_detSS u (N + 1)) -
-          ((u - 1 / u) * m185_detSS u N) := by
-        rw [mul_sub, ← mul_assoc (u - 1 / u) (u + 1 / u) (m185_detSS u (N + 1)),
+    show (u - 1 / u) * ((u + 1 / u) * cas_detSS u (N + 1) - cas_detSS u N) =
+         cas_boyerPow u (N + 2) - 1 / cas_boyerPow u (N + 2)
+    calc (u - 1 / u) * ((u + 1 / u) * cas_detSS u (N + 1) - cas_detSS u N)
+      _ = (u + 1 / u) * ((u - 1 / u) * cas_detSS u (N + 1)) -
+          ((u - 1 / u) * cas_detSS u N) := by
+        rw [mul_sub, ← mul_assoc (u - 1 / u) (u + 1 / u) (cas_detSS u (N + 1)),
             mul_comm (u - 1 / u) (u + 1 / u),
-            mul_assoc (u + 1 / u) (u - 1 / u) (m185_detSS u (N + 1))]
-      _ = (u + 1 / u) * (m185_boyerPow u (N + 1) - 1 / m185_boyerPow u (N + 1)) -
-          (m185_boyerPow u N - 1 / m185_boyerPow u N) := by
+            mul_assoc (u + 1 / u) (u - 1 / u) (cas_detSS u (N + 1))]
+      _ = (u + 1 / u) * (cas_boyerPow u (N + 1) - 1 / cas_boyerPow u (N + 1)) -
+          (cas_boyerPow u N - 1 / cas_boyerPow u N) := by
         rw [ih.1, ih.2]
-      _ = m185_boyerPow u (N + 2) - 1 / m185_boyerPow u (N + 2) :=
+      _ = cas_boyerPow u (N + 2) - 1 / cas_boyerPow u (N + 2) :=
         p185b_laurent_step_minus hu N
 
 private theorem p185b_laurent_sq_plus {F : Type u} [OrderedField F]
@@ -2346,8 +2346,8 @@ private theorem p185b_laurent_sq_minus {F : Type u} [OrderedField F]
 private theorem p185b_detOO_eq_sq_mul_detSS_pair {F : Type u} [OrderedField F]
     {u : F} (hu : u ≠ 0) :
     ∀ (N : Nat),
-      (m185_detOO u N = sq (u - 1 / u) * m185_detSS u N) ∧
-      (m185_detOO u (N + 1) = sq (u - 1 / u) * m185_detSS u (N + 1))
+      (cas_detOO u N = sq (u - 1 / u) * cas_detSS u N) ∧
+      (cas_detOO u (N + 1) = sq (u - 1 / u) * cas_detSS u (N + 1))
   | 0 => by
     constructor
     · show (0 : F) = sq (u - 1 / u) * 0
@@ -2363,20 +2363,20 @@ private theorem p185b_detOO_eq_sq_mul_detSS_pair {F : Type u} [OrderedField F]
   | N + 1 => by
     have ih := p185b_detOO_eq_sq_mul_detSS_pair hu N
     refine ⟨ih.2, ?_⟩
-    show (u + 1 / u) * m185_detOO u (N + 1) - m185_detOO u N =
-         sq (u - 1 / u) * ((u + 1 / u) * m185_detSS u (N + 1) - m185_detSS u N)
+    show (u + 1 / u) * cas_detOO u (N + 1) - cas_detOO u N =
+         sq (u - 1 / u) * ((u + 1 / u) * cas_detSS u (N + 1) - cas_detSS u N)
     rw [ih.1, ih.2, mul_sub,
-        ← mul_assoc (u + 1 / u) (sq (u - 1 / u)) (m185_detSS u (N + 1)),
+        ← mul_assoc (u + 1 / u) (sq (u - 1 / u)) (cas_detSS u (N + 1)),
         mul_comm (u + 1 / u) (sq (u - 1 / u)),
-        mul_assoc (sq (u - 1 / u)) (u + 1 / u) (m185_detSS u (N + 1))]
+        mul_assoc (sq (u - 1 / u)) (u + 1 / u) (cas_detSS u (N + 1))]
 
-/-- **Theorem 185.6 (`m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product`)**:
+/-- **Theorem 185.6 (`cas_boyer_dual_chebyshev_casimir_sign_inversion_and_product`)**:
     **1D Euclidean `LC` Waveguide Secular Determinants, Boyer Dual Repulsion, Exact Doubling
     Functor & Anti-Periodic Möbius `2N`-Ring Factorization**:
     Over any `[OrderedField F]` with `u : F` (`1 < u`) parameterizing the 1D Euclidean `LC` cell
     factor `2 + s = u + 1 / u` (`s = sq (u - 1) / u > 0` without square roots):
-    1. All three recursive tridiagonal waveguide secular determinants (`m185_detSS`, `m185_detOO`,
-       `m185_detSO`) normalize by induction on `N : Nat` to the exact Casimir Laurent cocycles
+    1. All three recursive tridiagonal waveguide secular determinants (`cas_detSS`, `cas_detOO`,
+       `cas_detSO`) normalize by induction on `N : Nat` to the exact Casimir Laurent cocycles
        `Ω_SS(N, u) = 1 - 1 / u^(2N)` (for both Short-Short and Open-Open by Babinet duality)
        and `Ω_SO(N, u) = 1 + 1 / u^(2N)` (for Boyer Short-Open);
     2. For all `N ≥ 1`:
@@ -2385,25 +2385,25 @@ private theorem p185b_detOO_eq_sq_mul_detSS_pair {F : Type u} [OrderedField F]
        (c) `Ω_SS(N, u) * Ω_SO(N, u) = Ω_SS(2 * N, u)` (exact Doubling Functor, with concrete
            `N = 3, u = 2` witness `(63 / 64) * (65 / 64) = 4095 / 4096`);
        (d) `D_anti(2 * N) = u^(2N) + 1 / u^(2N) + 2 = sq (u^N + 1 / u^N) = sq (D_SO(N))`! -/
-theorem m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product
+theorem cas_boyer_dual_chebyshev_casimir_sign_inversion_and_product
     {F : Type u} [OrderedField F] (u : F) (hu : (1 : F) < u) (N : Nat) (hN : Nat.le 1 N) :
     let s := (u + 1 / u) - 2
     ((2 : F) + s = u + 1 / u ∧ s = sq (u - 1) / u ∧ (0 : F) < s) ∧
-    (((u - 1 / u) * m185_detSS u N) / m185_boyerPow u N = m185_boyerOmegaSS u N ∧
-     m185_detOO u N / ((u - 1 / u) * m185_boyerPow u N) = m185_boyerOmegaSS u N ∧
-     m185_detSO u N / m185_boyerPow u N = m185_boyerOmegaSO u N) ∧
-    ((0 : F) < m185_boyerOmegaSS u N ∧ m185_boyerOmegaSS u N < 1) ∧
-    ((1 : F) < m185_boyerOmegaSO u N) ∧
-    (m185_boyerOmegaSS u N * m185_boyerOmegaSO u N = m185_boyerOmegaSS u (2 * N) ∧
-     m185_boyerOmegaSS (2 : F) 3 = (63 : F) / (64 : F) ∧
-     m185_boyerOmegaSO (2 : F) 3 = (65 : F) / (64 : F) ∧
-     m185_boyerOmegaSS (2 : F) (2 * 3) = (4095 : F) / (4096 : F) ∧
+    (((u - 1 / u) * cas_detSS u N) / cas_boyerPow u N = cas_boyerOmegaSS u N ∧
+     cas_detOO u N / ((u - 1 / u) * cas_boyerPow u N) = cas_boyerOmegaSS u N ∧
+     cas_detSO u N / cas_boyerPow u N = cas_boyerOmegaSO u N) ∧
+    ((0 : F) < cas_boyerOmegaSS u N ∧ cas_boyerOmegaSS u N < 1) ∧
+    ((1 : F) < cas_boyerOmegaSO u N) ∧
+    (cas_boyerOmegaSS u N * cas_boyerOmegaSO u N = cas_boyerOmegaSS u (2 * N) ∧
+     cas_boyerOmegaSS (2 : F) 3 = (63 : F) / (64 : F) ∧
+     cas_boyerOmegaSO (2 : F) 3 = (65 : F) / (64 : F) ∧
+     cas_boyerOmegaSS (2 : F) (2 * 3) = (4095 : F) / (4096 : F) ∧
      ((63 : F) / (64 : F)) * ((65 : F) / (64 : F)) = (4095 : F) / (4096 : F)) ∧
-    (m185_boyerDetAnti u (2 * N) =
-       m185_boyerPow u (2 * N) + 1 / m185_boyerPow u (2 * N) + 2 ∧
-     m185_boyerPow u (2 * N) + 1 / m185_boyerPow u (2 * N) + 2 =
-       sq (m185_boyerPow u N + 1 / m185_boyerPow u N) ∧
-     m185_boyerDetAnti u (2 * N) = sq (m185_detSO u N)) := by
+    (cas_boyerDetAnti u (2 * N) =
+       cas_boyerPow u (2 * N) + 1 / cas_boyerPow u (2 * N) + 2 ∧
+     cas_boyerPow u (2 * N) + 1 / cas_boyerPow u (2 * N) + 2 =
+       sq (cas_boyerPow u N + 1 / cas_boyerPow u N) ∧
+     cas_boyerDetAnti u (2 * N) = sq (cas_detSO u N)) := by
   intro s
   have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
   have hu0 : (0 : F) < u := OrderedField.lt_trans h01 hu
@@ -2419,7 +2419,7 @@ theorem m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product
     calc u * ((u + 1 / u) - 2)
       _ = (u * u + 1) - (u + u) := by
         rw [mul_sub, mul_add, NonOrderedField.mul_div_cancel_left 1 hu_ne,
-            mul_comm u 2, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul u]
+            mul_comm u 2, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul u]
       _ = (u * u - u) - (u - 1) := by
         rw [sub_eq_add_neg (u * u + 1) (u + u), neg_add u u,
             add_add_add_comm (u * u) 1 (-u) (-u),
@@ -2436,104 +2436,104 @@ theorem m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product
   have hu_diff_pos : (0 : F) < u - 1 / u :=
     _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr (OrderedField.lt_trans hu_inv_lt hu)
   have hu_diff_ne : u - 1 / u ≠ 0 := ne_of_gt hu_diff_pos
-  have hpN_ne : m185_boyerPow u N ≠ 0 := p185b_pow_ne_zero hu_ne N
-  have hp2N_ne : m185_boyerPow u (2 * N) ≠ 0 := p185b_pow_ne_zero hu_ne (2 * N)
-  have hp2N_eq : m185_boyerPow u (2 * N) = m185_boyerPow u N * m185_boyerPow u N :=
+  have hpN_ne : cas_boyerPow u N ≠ 0 := p185b_pow_ne_zero hu_ne N
+  have hp2N_ne : cas_boyerPow u (2 * N) ≠ 0 := p185b_pow_ne_zero hu_ne (2 * N)
+  have hp2N_eq : cas_boyerPow u (2 * N) = cas_boyerPow u N * cas_boyerPow u N :=
     p185b_pow_two_mul u N
   have h_div_pN_minus :
-      (m185_boyerPow u N - 1 / m185_boyerPow u N) / m185_boyerPow u N =
-      m185_boyerOmegaSS u N := by
-    unfold m185_boyerOmegaSS
-    calc (m185_boyerPow u N - 1 / m185_boyerPow u N) / m185_boyerPow u N
-      _ = m185_boyerPow u N / m185_boyerPow u N -
-          (1 / m185_boyerPow u N) / m185_boyerPow u N :=
+      (cas_boyerPow u N - 1 / cas_boyerPow u N) / cas_boyerPow u N =
+      cas_boyerOmegaSS u N := by
+    unfold cas_boyerOmegaSS
+    calc (cas_boyerPow u N - 1 / cas_boyerPow u N) / cas_boyerPow u N
+      _ = cas_boyerPow u N / cas_boyerPow u N -
+          (1 / cas_boyerPow u N) / cas_boyerPow u N :=
         (_root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same _ _ _).symm
-      _ = 1 - (1 / m185_boyerPow u N) * (1 / m185_boyerPow u N) := by
+      _ = 1 - (1 / cas_boyerPow u N) * (1 / cas_boyerPow u N) := by
         rw [_root_.AxiomaticCircuits.NonOrderedField.div_self hpN_ne,
-            NonOrderedField.div_def (1 / m185_boyerPow u N) (m185_boyerPow u N),
-            NonOrderedField.div_def (1 : F) (m185_boyerPow u N), one_mul]
-      _ = 1 - ((1 : F) * 1) / (m185_boyerPow u N * m185_boyerPow u N) := by
+            NonOrderedField.div_def (1 / cas_boyerPow u N) (cas_boyerPow u N),
+            NonOrderedField.div_def (1 : F) (cas_boyerPow u N), one_mul]
+      _ = 1 - ((1 : F) * 1) / (cas_boyerPow u N * cas_boyerPow u N) := by
         rw [_root_.AxiomaticCircuits.shared_730_p187h_nof_div_mul_div 1 1 hpN_ne hpN_ne]
-      _ = 1 - 1 / m185_boyerPow u (2 * N) := by rw [one_mul, ← hp2N_eq]
+      _ = 1 - 1 / cas_boyerPow u (2 * N) := by rw [one_mul, ← hp2N_eq]
   have h_div_pN_plus :
-      (m185_boyerPow u N + 1 / m185_boyerPow u N) / m185_boyerPow u N =
-      m185_boyerOmegaSO u N := by
-    unfold m185_boyerOmegaSO
-    calc (m185_boyerPow u N + 1 / m185_boyerPow u N) / m185_boyerPow u N
-      _ = m185_boyerPow u N / m185_boyerPow u N +
-          (1 / m185_boyerPow u N) / m185_boyerPow u N :=
+      (cas_boyerPow u N + 1 / cas_boyerPow u N) / cas_boyerPow u N =
+      cas_boyerOmegaSO u N := by
+    unfold cas_boyerOmegaSO
+    calc (cas_boyerPow u N + 1 / cas_boyerPow u N) / cas_boyerPow u N
+      _ = cas_boyerPow u N / cas_boyerPow u N +
+          (1 / cas_boyerPow u N) / cas_boyerPow u N :=
         (_root_.AxiomaticCircuits.NonOrderedField.div_add_div_same _ _ _).symm
-      _ = 1 + (1 / m185_boyerPow u N) * (1 / m185_boyerPow u N) := by
+      _ = 1 + (1 / cas_boyerPow u N) * (1 / cas_boyerPow u N) := by
         rw [_root_.AxiomaticCircuits.NonOrderedField.div_self hpN_ne,
-            NonOrderedField.div_def (1 / m185_boyerPow u N) (m185_boyerPow u N),
-            NonOrderedField.div_def (1 : F) (m185_boyerPow u N), one_mul]
-      _ = 1 + ((1 : F) * 1) / (m185_boyerPow u N * m185_boyerPow u N) := by
+            NonOrderedField.div_def (1 / cas_boyerPow u N) (cas_boyerPow u N),
+            NonOrderedField.div_def (1 : F) (cas_boyerPow u N), one_mul]
+      _ = 1 + ((1 : F) * 1) / (cas_boyerPow u N * cas_boyerPow u N) := by
         rw [_root_.AxiomaticCircuits.shared_730_p187h_nof_div_mul_div 1 1 hpN_ne hpN_ne]
-      _ = 1 + 1 / m185_boyerPow u (2 * N) := by rw [one_mul, ← hp2N_eq]
+      _ = 1 + 1 / cas_boyerPow u (2 * N) := by rw [one_mul, ← hp2N_eq]
   have h_norm_SS :
-      ((u - 1 / u) * m185_detSS u N) / m185_boyerPow u N = m185_boyerOmegaSS u N := by
+      ((u - 1 / u) * cas_detSS u N) / cas_boyerPow u N = cas_boyerOmegaSS u N := by
     rw [(p185b_detSS_closed_pair hu_ne N).1, h_div_pN_minus]
   have h_norm_OO :
-      m185_detOO u N / ((u - 1 / u) * m185_boyerPow u N) = m185_boyerOmegaSS u N := by
+      cas_detOO u N / ((u - 1 / u) * cas_boyerPow u N) = cas_boyerOmegaSS u N := by
     rw [(p185b_detOO_eq_sq_mul_detSS_pair hu_ne N).1]
     unfold sq
-    rw [mul_assoc (u - 1 / u) (u - 1 / u) (m185_detSS u N),
-        (fun {_dx0} [_dx1 : _] _dx2 _dx3 {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (u - 1 / u) ((u - 1 / u) * m185_detSS u N) hu_diff_ne hpN_ne,
+    rw [mul_assoc (u - 1 / u) (u - 1 / u) (cas_detSS u N),
+        (fun {_dx0} [_dx1 : _] _dx2 _dx3 {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (u - 1 / u) ((u - 1 / u) * cas_detSS u N) hu_diff_ne hpN_ne,
         h_norm_SS]
   have h_norm_SO :
-      m185_detSO u N / m185_boyerPow u N = m185_boyerOmegaSO u N := by
+      cas_detSO u N / cas_boyerPow u N = cas_boyerOmegaSO u N := by
     rw [(p185b_detSO_closed_pair hu_ne N).1, h_div_pN_plus]
-  have hp2N_gt1 : (1 : F) < m185_boyerPow u (2 * N) := by
+  have hp2N_gt1 : (1 : F) < cas_boyerPow u (2 * N) := by
     cases N with
     | zero => exact False.elim (not_succ_le_zero hN)
     | succ m =>
       have h2m : 2 * (m + 1) = (2 * m + 1) + 1 := rfl
       rw [h2m]
       exact p185b_ord_pow_gt_one hu (2 * m + 1)
-  have hp2N_pos : (0 : F) < m185_boyerPow u (2 * N) :=
+  have hp2N_pos : (0 : F) < cas_boyerPow u (2 * N) :=
     OrderedField.lt_trans h01 hp2N_gt1
-  have h_inv_p2N_pos : (0 : F) < 1 / m185_boyerPow u (2 * N) :=
+  have h_inv_p2N_pos : (0 : F) < 1 / cas_boyerPow u (2 * N) :=
     _root_.AxiomaticCircuits.div_pos h01 hp2N_pos
-  have h_inv_p2N_lt1 : (1 : F) / m185_boyerPow u (2 * N) < 1 :=
+  have h_inv_p2N_lt1 : (1 : F) / cas_boyerPow u (2 * N) < 1 :=
     p185b_ord_one_div_lt_one hp2N_gt1
-  have h_ss_pos : (0 : F) < m185_boyerOmegaSS u N :=
+  have h_ss_pos : (0 : F) < cas_boyerOmegaSS u N :=
     _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr h_inv_p2N_lt1
-  have h_ss_lt1 : m185_boyerOmegaSS u N < 1 := by
+  have h_ss_lt1 : cas_boyerOmegaSS u N < 1 := by
     apply _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mp
-    have hd : (1 : F) - (1 - 1 / m185_boyerPow u (2 * N)) = 1 / m185_boyerPow u (2 * N) := by
-      calc (1 : F) - (1 - 1 / m185_boyerPow u (2 * N))
-        _ = (1 + 0) - (1 + (-(1 / m185_boyerPow u (2 * N)))) := by
+    have hd : (1 : F) - (1 - 1 / cas_boyerPow u (2 * N)) = 1 / cas_boyerPow u (2 * N) := by
+      calc (1 : F) - (1 - 1 / cas_boyerPow u (2 * N))
+        _ = (1 + 0) - (1 + (-(1 / cas_boyerPow u (2 * N)))) := by
           rw [add_zero, ← sub_eq_add_neg]
-        _ = 0 - (-(1 / m185_boyerPow u (2 * N))) :=
-          _root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left 1 0 (-(1 / m185_boyerPow u (2 * N)))
-        _ = 1 / m185_boyerPow u (2 * N) := by
+        _ = 0 - (-(1 / cas_boyerPow u (2 * N))) :=
+          _root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left 1 0 (-(1 / cas_boyerPow u (2 * N)))
+        _ = 1 / cas_boyerPow u (2 * N) := by
           rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-    unfold m185_boyerOmegaSS
+    unfold cas_boyerOmegaSS
     rw [hd]
     exact h_inv_p2N_pos
-  have h_so_gt1 : (1 : F) < m185_boyerOmegaSO u N := by
-    unfold m185_boyerOmegaSO
-    have h1 : (1 : F) + 0 < 1 + 1 / m185_boyerPow u (2 * N) :=
+  have h_so_gt1 : (1 : F) < cas_boyerOmegaSO u N := by
+    unfold cas_boyerOmegaSO
+    have h1 : (1 : F) + 0 < 1 + 1 / cas_boyerPow u (2 * N) :=
       OrderedField.add_lt_add_left h_inv_p2N_pos 1
     rw [add_zero] at h1
     exact h1
   have h_double :
-      m185_boyerOmegaSS u N * m185_boyerOmegaSO u N = m185_boyerOmegaSS u (2 * N) := by
-    unfold m185_boyerOmegaSS m185_boyerOmegaSO
-    rw [_root_.AxiomaticCircuits.shared_541_p185b_nof_diff_mul_sum (1 : F) (1 / m185_boyerPow u (2 * N))]
+      cas_boyerOmegaSS u N * cas_boyerOmegaSO u N = cas_boyerOmegaSS u (2 * N) := by
+    unfold cas_boyerOmegaSS cas_boyerOmegaSO
+    rw [_root_.AxiomaticCircuits.shared_541_p185b_nof_diff_mul_sum (1 : F) (1 / cas_boyerPow u (2 * N))]
     unfold NonOrderedField.sq
     rw [one_mul, _root_.AxiomaticCircuits.shared_730_p187h_nof_div_mul_div 1 1 hp2N_ne hp2N_ne, one_mul,
         ← p185b_pow_two_mul u (2 * N)]
   have h64_ne : (64 : F) ≠ 0 := ne_of_gt (p185b_ord_emNatCast_pos 63)
   have h4096_ne : (4096 : F) ≠ 0 := ne_of_gt (p185b_ord_emNatCast_pos 4095)
-  have h_pow2_6 : m185_boyerPow (2 : F) (2 * 3) = (64 : F) := by
+  have h_pow2_6 : cas_boyerPow (2 : F) (2 * 3) = (64 : F) := by
     rw [← p185b_emNatCast_two (K := F), p185b_emNatCast_pow (K := F) 2 6]
     rfl
-  have h_pow2_12 : m185_boyerPow (2 : F) (2 * (2 * 3)) = (4096 : F) := by
+  have h_pow2_12 : cas_boyerPow (2 : F) (2 * (2 * 3)) = (4096 : F) := by
     rw [← p185b_emNatCast_two (K := F), p185b_emNatCast_pow (K := F) 2 12]
     rfl
-  have h_w_ss3 : m185_boyerOmegaSS (2 : F) 3 = (63 : F) / (64 : F) := by
-    unfold m185_boyerOmegaSS
+  have h_w_ss3 : cas_boyerOmegaSS (2 : F) 3 = (63 : F) / (64 : F) := by
+    unfold cas_boyerOmegaSS
     rw [h_pow2_6]
     calc (1 : F) - (1 : F) / 64
       _ = (64 : F) / 64 - (1 : F) / 64 :=
@@ -2542,16 +2542,16 @@ theorem m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product
       _ = (63 : F) / 64 := by
         have h64_eq : (64 : F) = (63 : F) + 1 := rfl
         rw [h64_eq, _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel]
-  have h_w_so3 : m185_boyerOmegaSO (2 : F) 3 = (65 : F) / (64 : F) := by
-    unfold m185_boyerOmegaSO
+  have h_w_so3 : cas_boyerOmegaSO (2 : F) 3 = (65 : F) / (64 : F) := by
+    unfold cas_boyerOmegaSO
     rw [h_pow2_6]
     calc (1 : F) + (1 : F) / 64
       _ = (64 : F) / 64 + (1 : F) / 64 :=
         congrArg (fun x => x + (1 : F) / 64) (_root_.AxiomaticCircuits.NonOrderedField.div_self h64_ne).symm
       _ = ((64 : F) + 1) / 64 := _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same 64 1 64
       _ = (65 : F) / 64 := rfl
-  have h_w_ss6 : m185_boyerOmegaSS (2 : F) (2 * 3) = (4095 : F) / (4096 : F) := by
-    unfold m185_boyerOmegaSS
+  have h_w_ss6 : cas_boyerOmegaSS (2 : F) (2 * 3) = (4095 : F) / (4096 : F) := by
+    unfold cas_boyerOmegaSS
     rw [h_pow2_12]
     calc (1 : F) - (1 : F) / 4096
       _ = (4096 : F) / 4096 - (1 : F) / 4096 :=
@@ -2566,17 +2566,17 @@ theorem m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product
     have hden : (64 : F) * (64 : F) = (4096 : F) := (p185b_emNatCast_mul (K := F) 64 64).symm
     rw [hnum, hden]
   have h_anti1 :
-      m185_boyerDetAnti u (2 * N) =
-      m185_boyerPow u (2 * N) + 1 / m185_boyerPow u (2 * N) + 2 := by
-    unfold m185_boyerDetAnti
+      cas_boyerDetAnti u (2 * N) =
+      cas_boyerPow u (2 * N) + 1 / cas_boyerPow u (2 * N) + 2 := by
+    unfold cas_boyerDetAnti
     rw [(p185b_detSO_closed_pair hu_ne (2 * N)).1]
   have h_anti2 :
-      m185_boyerPow u (2 * N) + 1 / m185_boyerPow u (2 * N) + 2 =
-      sq (m185_boyerPow u N + 1 / m185_boyerPow u N) := by
+      cas_boyerPow u (2 * N) + 1 / cas_boyerPow u (2 * N) + 2 =
+      sq (cas_boyerPow u N + 1 / cas_boyerPow u N) := by
     rw [p185b_laurent_sq_plus hpN_ne, hp2N_eq]
     rfl
   have h_anti3 :
-      m185_boyerDetAnti u (2 * N) = sq (m185_detSO u N) := by
+      cas_boyerDetAnti u (2 * N) = sq (cas_detSO u N) := by
     rw [h_anti1, h_anti2, (p185b_detSO_closed_pair hu_ne N).1]
   exact ⟨⟨h2s, hs_eq, hs_pos⟩,
          ⟨h_norm_SS, h_norm_OO, h_norm_SO⟩,
@@ -2590,66 +2590,66 @@ theorem m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product
 -/
 
 private theorem p185b_poly_kp1_horner {K : Type u} [NonOrderedField K] (k : K) :
-    k + 1 = m185_emNatCast 1 * k + m185_emNatCast 1 := by
+    k + 1 = cas_emNatCast 1 * k + cas_emNatCast 1 := by
   rw [p185b_emNatCast_one, _root_.AxiomaticCircuits.one_mul]
 
 private theorem p185b_poly_2kp1_horner {K : Type u} [NonOrderedField K] (k : K) :
-    2 * k + 1 = m185_emNatCast 2 * k + m185_emNatCast 1 := by
+    2 * k + 1 = cas_emNatCast 2 * k + cas_emNatCast 1 := by
   rw [p185b_emNatCast_two, p185b_emNatCast_one]
 
 private theorem p185b_poly_k_sq {K : Type u} [NonOrderedField K] (k : K) :
-    NonOrderedField.sq k = (m185_emNatCast 1 * k + m185_emNatCast 0) * k + m185_emNatCast 0 := by
+    NonOrderedField.sq k = (cas_emNatCast 1 * k + cas_emNatCast 0) * k + cas_emNatCast 0 := by
   unfold NonOrderedField.sq
   rw [p185b_emNatCast_one, p185b_emNatCast_zero, _root_.AxiomaticCircuits.one_mul,
       _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
 
 private theorem p185b_poly_kp1_sq {K : Type u} [NonOrderedField K] (k : K) :
     NonOrderedField.sq (k + 1) =
-      (m185_emNatCast 1 * k + m185_emNatCast 2) * k + m185_emNatCast 1 := by
+      (cas_emNatCast 1 * k + cas_emNatCast 2) * k + cas_emNatCast 1 := by
   unfold NonOrderedField.sq
   calc (k + 1) * (k + 1)
-    _ = (m185_emNatCast 1 * k + m185_emNatCast 1) *
-        (m185_emNatCast 1 * k + m185_emNatCast 1) := by
+    _ = (cas_emNatCast 1 * k + cas_emNatCast 1) *
+        (cas_emNatCast 1 * k + cas_emNatCast 1) := by
       rw [← p185b_poly_kp1_horner k]
-    _ = ((m185_emNatCast 1 * m185_emNatCast 1) * k +
-         (m185_emNatCast 1 * m185_emNatCast 1 + m185_emNatCast 1 * m185_emNatCast 1)) * k +
-        m185_emNatCast 1 * m185_emNatCast 1 :=
+    _ = ((cas_emNatCast 1 * cas_emNatCast 1) * k +
+         (cas_emNatCast 1 * cas_emNatCast 1 + cas_emNatCast 1 * cas_emNatCast 1)) * k +
+        cas_emNatCast 1 * cas_emNatCast 1 :=
       p185b_horner_mul_lin _ k _ _ _
-    _ = (m185_emNatCast 1 * k + m185_emNatCast 2) * k + m185_emNatCast 1 := by
+    _ = (cas_emNatCast 1 * k + cas_emNatCast 2) * k + cas_emNatCast 1 := by
       rw [← p185b_emNatCast_mul 1 1, ← p185a_natEmbedField_add 1 1]
 
 private theorem p185b_poly_sum_sq {K : Type u} [NonOrderedField K] (k : K) :
     NonOrderedField.sq k + NonOrderedField.sq (k + 1) =
-      (m185_emNatCast 2 * k + m185_emNatCast 2) * k + m185_emNatCast 1 := by
+      (cas_emNatCast 2 * k + cas_emNatCast 2) * k + cas_emNatCast 1 := by
   rw [p185b_poly_k_sq k, p185b_poly_kp1_sq k,
       p185b_horner_add, p185b_horner_add,
       ← p185a_natEmbedField_add 1 1, ← p185a_natEmbedField_add 0 2, ← p185a_natEmbedField_add 0 1]
 
 private theorem p185b_poly_2kp1_sq {K : Type u} [NonOrderedField K] (k : K) :
     NonOrderedField.sq (2 * k + 1) =
-      (m185_emNatCast 4 * k + m185_emNatCast 4) * k + m185_emNatCast 1 := by
+      (cas_emNatCast 4 * k + cas_emNatCast 4) * k + cas_emNatCast 1 := by
   unfold NonOrderedField.sq
   calc (2 * k + 1) * (2 * k + 1)
-    _ = (m185_emNatCast 2 * k + m185_emNatCast 1) *
-        (m185_emNatCast 2 * k + m185_emNatCast 1) := by
+    _ = (cas_emNatCast 2 * k + cas_emNatCast 1) *
+        (cas_emNatCast 2 * k + cas_emNatCast 1) := by
       rw [← p185b_poly_2kp1_horner k]
-    _ = ((m185_emNatCast 2 * m185_emNatCast 2) * k +
-         (m185_emNatCast 2 * m185_emNatCast 1 + m185_emNatCast 1 * m185_emNatCast 2)) * k +
-        m185_emNatCast 1 * m185_emNatCast 1 :=
+    _ = ((cas_emNatCast 2 * cas_emNatCast 2) * k +
+         (cas_emNatCast 2 * cas_emNatCast 1 + cas_emNatCast 1 * cas_emNatCast 2)) * k +
+        cas_emNatCast 1 * cas_emNatCast 1 :=
       p185b_horner_mul_lin _ k _ _ _
-    _ = (m185_emNatCast 4 * k + m185_emNatCast 4) * k + m185_emNatCast 1 := by
+    _ = (cas_emNatCast 4 * k + cas_emNatCast 4) * k + cas_emNatCast 1 := by
       rw [← p185b_emNatCast_mul 2 2, ← p185b_emNatCast_mul 2 1,
           ← p185b_emNatCast_mul 1 2, ← p185b_emNatCast_mul 1 1,
           ← p185a_natEmbedField_add 2 2]
 
 private theorem p185b_horner_step_mul_ck1 {K : Type u} [NonOrderedField K]
     (Q b a c k : K) :
-    ((Q * k + b) * k + a) * (c * k + m185_emNatCast 1) =
+    ((Q * k + b) * k + a) * (c * k + cas_emNatCast 1) =
       (((Q * c) * k + (Q + b * c)) * k + (b + a * c)) * k + a := by
-  calc ((Q * k + b) * k + a) * (c * k + m185_emNatCast 1)
-    _ = (((Q * k + b) * c) * k + ((Q * k + b) * m185_emNatCast 1 + a * c)) * k +
-        a * m185_emNatCast 1 :=
-      p185b_horner_mul_lin (Q * k + b) k a c (m185_emNatCast 1)
+  calc ((Q * k + b) * k + a) * (c * k + cas_emNatCast 1)
+    _ = (((Q * k + b) * c) * k + ((Q * k + b) * cas_emNatCast 1 + a * c)) * k +
+        a * cas_emNatCast 1 :=
+      p185b_horner_mul_lin (Q * k + b) k a c (cas_emNatCast 1)
     _ = (((Q * c) * k + b * c) * k + (Q * k + (b + a * c))) * k + a := by
       rw [p185b_emNatCast_one, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.mul_one,
           NonOrderedField.right_distrib (Q * k) b c,
@@ -2663,299 +2663,299 @@ private theorem p185b_horner_step_mul_ck1 {K : Type u} [NonOrderedField K]
           NonOrderedField.add_comm (b * c) Q]
 
 private theorem p185b_poly_kp1_pow3 {K : Type u} [NonOrderedField K] (k : K) :
-    m185_boyerPow (k + 1) 3 =
-      ((m185_emNatCast 1 * k + m185_emNatCast 3) * k + m185_emNatCast 3) * k +
-      m185_emNatCast 1 := by
+    cas_boyerPow (k + 1) 3 =
+      ((cas_emNatCast 1 * k + cas_emNatCast 3) * k + cas_emNatCast 3) * k +
+      cas_emNatCast 1 := by
   rw [p185b_pow_three (k + 1), p185b_poly_kp1_sq k]
-  calc ((m185_emNatCast 1 * k + m185_emNatCast 2) * k + m185_emNatCast 1) * (k + 1)
-    _ = ((m185_emNatCast 1 * k + m185_emNatCast 2) * k + m185_emNatCast 1) *
-        (m185_emNatCast 1 * k + m185_emNatCast 1) := by
+  calc ((cas_emNatCast 1 * k + cas_emNatCast 2) * k + cas_emNatCast 1) * (k + 1)
+    _ = ((cas_emNatCast 1 * k + cas_emNatCast 2) * k + cas_emNatCast 1) *
+        (cas_emNatCast 1 * k + cas_emNatCast 1) := by
       rw [← p185b_poly_kp1_horner k]
-    _ = (((m185_emNatCast 1 * m185_emNatCast 1) * k +
-          (m185_emNatCast 1 + m185_emNatCast 2 * m185_emNatCast 1)) * k +
-         (m185_emNatCast 2 + m185_emNatCast 1 * m185_emNatCast 1)) * k +
-        m185_emNatCast 1 :=
-      p185b_horner_step_mul_ck1 (m185_emNatCast 1) (m185_emNatCast 2)
-        (m185_emNatCast 1) (m185_emNatCast 1) k
-    _ = ((m185_emNatCast 1 * k + m185_emNatCast 3) * k + m185_emNatCast 3) * k +
-        m185_emNatCast 1 := by
+    _ = (((cas_emNatCast 1 * cas_emNatCast 1) * k +
+          (cas_emNatCast 1 + cas_emNatCast 2 * cas_emNatCast 1)) * k +
+         (cas_emNatCast 2 + cas_emNatCast 1 * cas_emNatCast 1)) * k +
+        cas_emNatCast 1 :=
+      p185b_horner_step_mul_ck1 (cas_emNatCast 1) (cas_emNatCast 2)
+        (cas_emNatCast 1) (cas_emNatCast 1) k
+    _ = ((cas_emNatCast 1 * k + cas_emNatCast 3) * k + cas_emNatCast 3) * k +
+        cas_emNatCast 1 := by
       rw [← p185b_emNatCast_mul 1 1, ← p185b_emNatCast_mul 2 1,
           ← p185a_natEmbedField_add 1 2, ← p185a_natEmbedField_add 2 1]
 
 private theorem p185b_poly_delta_pow3 {K : Type u} [NonOrderedField K] (k : K) :
-    m185_boyerPow (k + 1) 3 - m185_boyerPow k 3 =
-      (m185_emNatCast 3 * k + m185_emNatCast 3) * k + m185_emNatCast 1 := by
-  have hk3 : m185_boyerPow k 3 = (m185_emNatCast 1 * k) * k * k := by
-    show ((1 * k) * k) * k = (m185_emNatCast 1 * k) * k * k
+    cas_boyerPow (k + 1) 3 - cas_boyerPow k 3 =
+      (cas_emNatCast 3 * k + cas_emNatCast 3) * k + cas_emNatCast 1 := by
+  have hk3 : cas_boyerPow k 3 = (cas_emNatCast 1 * k) * k * k := by
+    show ((1 * k) * k) * k = (cas_emNatCast 1 * k) * k * k
     rw [p185b_emNatCast_one]
   rw [p185b_poly_kp1_pow3 k, hk3]
-  calc (((m185_emNatCast 1 * k + m185_emNatCast 3) * k + m185_emNatCast 3) * k +
-        m185_emNatCast 1) - ((m185_emNatCast 1 * k) * k * k)
-    _ = ((((m185_emNatCast 1 * k) * k * k) +
-          ((m185_emNatCast 3 * k + m185_emNatCast 3) * k + m185_emNatCast 1))) -
-        ((m185_emNatCast 1 * k) * k * k) := by
-      rw [NonOrderedField.right_distrib (m185_emNatCast 1 * k) (m185_emNatCast 3) k,
-          NonOrderedField.add_assoc ((m185_emNatCast 1 * k) * k) (m185_emNatCast 3 * k)
-            (m185_emNatCast 3),
-          NonOrderedField.right_distrib ((m185_emNatCast 1 * k) * k)
-            (m185_emNatCast 3 * k + m185_emNatCast 3) k,
-          NonOrderedField.add_assoc (((m185_emNatCast 1 * k) * k) * k)
-            ((m185_emNatCast 3 * k + m185_emNatCast 3) * k) (m185_emNatCast 1)]
-    _ = (m185_emNatCast 3 * k + m185_emNatCast 3) * k + m185_emNatCast 1 :=
+  calc (((cas_emNatCast 1 * k + cas_emNatCast 3) * k + cas_emNatCast 3) * k +
+        cas_emNatCast 1) - ((cas_emNatCast 1 * k) * k * k)
+    _ = ((((cas_emNatCast 1 * k) * k * k) +
+          ((cas_emNatCast 3 * k + cas_emNatCast 3) * k + cas_emNatCast 1))) -
+        ((cas_emNatCast 1 * k) * k * k) := by
+      rw [NonOrderedField.right_distrib (cas_emNatCast 1 * k) (cas_emNatCast 3) k,
+          NonOrderedField.add_assoc ((cas_emNatCast 1 * k) * k) (cas_emNatCast 3 * k)
+            (cas_emNatCast 3),
+          NonOrderedField.right_distrib ((cas_emNatCast 1 * k) * k)
+            (cas_emNatCast 3 * k + cas_emNatCast 3) k,
+          NonOrderedField.add_assoc (((cas_emNatCast 1 * k) * k) * k)
+            ((cas_emNatCast 3 * k + cas_emNatCast 3) * k) (cas_emNatCast 1)]
+    _ = (cas_emNatCast 3 * k + cas_emNatCast 3) * k + cas_emNatCast 1 :=
       _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel _ _
 
 private theorem p185b_poly_kp1_pow4 {K : Type u} [NonOrderedField K] (k : K) :
-    m185_boyerPow (k + 1) 4 =
-      (((m185_emNatCast 1 * k + m185_emNatCast 4) * k + m185_emNatCast 6) * k +
-       m185_emNatCast 4) * k + m185_emNatCast 1 := by
-  show m185_boyerPow (k + 1) 3 * (k + 1) = _
+    cas_boyerPow (k + 1) 4 =
+      (((cas_emNatCast 1 * k + cas_emNatCast 4) * k + cas_emNatCast 6) * k +
+       cas_emNatCast 4) * k + cas_emNatCast 1 := by
+  show cas_boyerPow (k + 1) 3 * (k + 1) = _
   rw [p185b_poly_kp1_pow3 k]
-  calc (((m185_emNatCast 1 * k + m185_emNatCast 3) * k + m185_emNatCast 3) * k +
-        m185_emNatCast 1) * (k + 1)
-    _ = (((m185_emNatCast 1 * k + m185_emNatCast 3) * k + m185_emNatCast 3) * k +
-         m185_emNatCast 1) * (m185_emNatCast 1 * k + m185_emNatCast 1) := by
+  calc (((cas_emNatCast 1 * k + cas_emNatCast 3) * k + cas_emNatCast 3) * k +
+        cas_emNatCast 1) * (k + 1)
+    _ = (((cas_emNatCast 1 * k + cas_emNatCast 3) * k + cas_emNatCast 3) * k +
+         cas_emNatCast 1) * (cas_emNatCast 1 * k + cas_emNatCast 1) := by
       rw [← p185b_poly_kp1_horner k]
-    _ = ((((m185_emNatCast 1 * k + m185_emNatCast 3) * m185_emNatCast 1) * k +
-          ((m185_emNatCast 1 * k + m185_emNatCast 3) +
-           m185_emNatCast 3 * m185_emNatCast 1)) * k +
-         (m185_emNatCast 3 + m185_emNatCast 1 * m185_emNatCast 1)) * k + m185_emNatCast 1 :=
-      p185b_horner_step_mul_ck1 (m185_emNatCast 1 * k + m185_emNatCast 3)
-        (m185_emNatCast 3) (m185_emNatCast 1) (m185_emNatCast 1) k
-    _ = (((m185_emNatCast 1 * k + m185_emNatCast 4) * k + m185_emNatCast 6) * k +
-         m185_emNatCast 4) * k + m185_emNatCast 1 := by
+    _ = ((((cas_emNatCast 1 * k + cas_emNatCast 3) * cas_emNatCast 1) * k +
+          ((cas_emNatCast 1 * k + cas_emNatCast 3) +
+           cas_emNatCast 3 * cas_emNatCast 1)) * k +
+         (cas_emNatCast 3 + cas_emNatCast 1 * cas_emNatCast 1)) * k + cas_emNatCast 1 :=
+      p185b_horner_step_mul_ck1 (cas_emNatCast 1 * k + cas_emNatCast 3)
+        (cas_emNatCast 3) (cas_emNatCast 1) (cas_emNatCast 1) k
+    _ = (((cas_emNatCast 1 * k + cas_emNatCast 4) * k + cas_emNatCast 6) * k +
+         cas_emNatCast 4) * k + cas_emNatCast 1 := by
       rw [← p185b_emNatCast_mul 3 1, ← p185b_emNatCast_mul 1 1,
           ← p185a_natEmbedField_add 3 1,
-          NonOrderedField.add_assoc (m185_emNatCast 1 * k) (m185_emNatCast 3) (m185_emNatCast 3),
+          NonOrderedField.add_assoc (cas_emNatCast 1 * k) (cas_emNatCast 3) (cas_emNatCast 3),
           ← p185a_natEmbedField_add 3 3]
-      have h1 : (m185_emNatCast 1 * k + m185_emNatCast 3) * m185_emNatCast 1 =
-                m185_emNatCast 1 * k + m185_emNatCast 3 := by
+      have h1 : (cas_emNatCast 1 * k + cas_emNatCast 3) * cas_emNatCast 1 =
+                cas_emNatCast 1 * k + cas_emNatCast 3 := by
         rw [p185b_emNatCast_one, _root_.AxiomaticCircuits.mul_one]
       rw [h1,
-          ← NonOrderedField.add_assoc ((m185_emNatCast 1 * k + m185_emNatCast 3) * k)
-              (m185_emNatCast 1 * k) (m185_emNatCast 6),
-          ← NonOrderedField.right_distrib (m185_emNatCast 1 * k + m185_emNatCast 3)
-              (m185_emNatCast 1) k,
-          NonOrderedField.add_assoc (m185_emNatCast 1 * k) (m185_emNatCast 3) (m185_emNatCast 1),
+          ← NonOrderedField.add_assoc ((cas_emNatCast 1 * k + cas_emNatCast 3) * k)
+              (cas_emNatCast 1 * k) (cas_emNatCast 6),
+          ← NonOrderedField.right_distrib (cas_emNatCast 1 * k + cas_emNatCast 3)
+              (cas_emNatCast 1) k,
+          NonOrderedField.add_assoc (cas_emNatCast 1 * k) (cas_emNatCast 3) (cas_emNatCast 1),
           ← p185a_natEmbedField_add 3 1]
 
 private theorem p185b_poly_sum_pow4 {K : Type u} [NonOrderedField K] (k : K) :
-    m185_boyerPow k 4 + m185_boyerPow (k + 1) 4 =
-      (((m185_emNatCast 2 * k + m185_emNatCast 4) * k + m185_emNatCast 6) * k +
-       m185_emNatCast 4) * k + m185_emNatCast 1 := by
-  have hk4 : m185_boyerPow k 4 = ((((m185_emNatCast 1 * k) * k) * k) * k) := by
-    show ((((1 * k) * k) * k) * k) = ((((m185_emNatCast 1 * k) * k) * k) * k)
+    cas_boyerPow k 4 + cas_boyerPow (k + 1) 4 =
+      (((cas_emNatCast 2 * k + cas_emNatCast 4) * k + cas_emNatCast 6) * k +
+       cas_emNatCast 4) * k + cas_emNatCast 1 := by
+  have hk4 : cas_boyerPow k 4 = ((((cas_emNatCast 1 * k) * k) * k) * k) := by
+    show ((((1 * k) * k) * k) * k) = ((((cas_emNatCast 1 * k) * k) * k) * k)
     rw [p185b_emNatCast_one]
   rw [hk4, p185b_poly_kp1_pow4 k]
   have hsplit :
-      (((m185_emNatCast 2 * k + m185_emNatCast 4) * k + m185_emNatCast 6) * k +
-       m185_emNatCast 4) * k =
-      ((((m185_emNatCast 1 * k) * k) * k) * k) +
-      (((m185_emNatCast 1 * k + m185_emNatCast 4) * k + m185_emNatCast 6) * k +
-       m185_emNatCast 4) * k := by
-    have h2 : m185_emNatCast (K := K) 2 = m185_emNatCast 1 + m185_emNatCast 1 :=
+      (((cas_emNatCast 2 * k + cas_emNatCast 4) * k + cas_emNatCast 6) * k +
+       cas_emNatCast 4) * k =
+      ((((cas_emNatCast 1 * k) * k) * k) * k) +
+      (((cas_emNatCast 1 * k + cas_emNatCast 4) * k + cas_emNatCast 6) * k +
+       cas_emNatCast 4) * k := by
+    have h2 : cas_emNatCast (K := K) 2 = cas_emNatCast 1 + cas_emNatCast 1 :=
       p185a_natEmbedField_add 1 1
-    rw [h2, NonOrderedField.right_distrib (m185_emNatCast 1) (m185_emNatCast 1) k,
-        NonOrderedField.add_assoc (m185_emNatCast 1 * k) (m185_emNatCast 1 * k) (m185_emNatCast 4),
-        NonOrderedField.right_distrib (m185_emNatCast 1 * k)
-          (m185_emNatCast 1 * k + m185_emNatCast 4) k,
-        NonOrderedField.add_assoc ((m185_emNatCast 1 * k) * k)
-          ((m185_emNatCast 1 * k + m185_emNatCast 4) * k) (m185_emNatCast 6),
-        NonOrderedField.right_distrib ((m185_emNatCast 1 * k) * k)
-          ((m185_emNatCast 1 * k + m185_emNatCast 4) * k + m185_emNatCast 6) k,
-        NonOrderedField.add_assoc (((m185_emNatCast 1 * k) * k) * k)
-          (((m185_emNatCast 1 * k + m185_emNatCast 4) * k + m185_emNatCast 6) * k)
-          (m185_emNatCast 4),
-        NonOrderedField.right_distrib (((m185_emNatCast 1 * k) * k) * k)
-          (((m185_emNatCast 1 * k + m185_emNatCast 4) * k + m185_emNatCast 6) * k +
-           m185_emNatCast 4) k]
+    rw [h2, NonOrderedField.right_distrib (cas_emNatCast 1) (cas_emNatCast 1) k,
+        NonOrderedField.add_assoc (cas_emNatCast 1 * k) (cas_emNatCast 1 * k) (cas_emNatCast 4),
+        NonOrderedField.right_distrib (cas_emNatCast 1 * k)
+          (cas_emNatCast 1 * k + cas_emNatCast 4) k,
+        NonOrderedField.add_assoc ((cas_emNatCast 1 * k) * k)
+          ((cas_emNatCast 1 * k + cas_emNatCast 4) * k) (cas_emNatCast 6),
+        NonOrderedField.right_distrib ((cas_emNatCast 1 * k) * k)
+          ((cas_emNatCast 1 * k + cas_emNatCast 4) * k + cas_emNatCast 6) k,
+        NonOrderedField.add_assoc (((cas_emNatCast 1 * k) * k) * k)
+          (((cas_emNatCast 1 * k + cas_emNatCast 4) * k + cas_emNatCast 6) * k)
+          (cas_emNatCast 4),
+        NonOrderedField.right_distrib (((cas_emNatCast 1 * k) * k) * k)
+          (((cas_emNatCast 1 * k + cas_emNatCast 4) * k + cas_emNatCast 6) * k +
+           cas_emNatCast 4) k]
   rw [hsplit, NonOrderedField.add_assoc]
 
 private theorem p185b_poly_delta_pow5 {K : Type u} [NonOrderedField K] (k : K) :
-    m185_boyerPow (k + 1) 5 - m185_boyerPow k 5 =
-      (((m185_emNatCast 5 * k + m185_emNatCast 10) * k + m185_emNatCast 10) * k +
-       m185_emNatCast 5) * k + m185_emNatCast 1 := by
-  have hk4 : m185_boyerPow (k + 1) 4 =
-      ((((m185_emNatCast 1 * k) * k) * k) * k) +
-      (((m185_emNatCast 4 * k + m185_emNatCast 6) * k + m185_emNatCast 4) * k +
-       m185_emNatCast 1) := by
+    cas_boyerPow (k + 1) 5 - cas_boyerPow k 5 =
+      (((cas_emNatCast 5 * k + cas_emNatCast 10) * k + cas_emNatCast 10) * k +
+       cas_emNatCast 5) * k + cas_emNatCast 1 := by
+  have hk4 : cas_boyerPow (k + 1) 4 =
+      ((((cas_emNatCast 1 * k) * k) * k) * k) +
+      (((cas_emNatCast 4 * k + cas_emNatCast 6) * k + cas_emNatCast 4) * k +
+       cas_emNatCast 1) := by
     rw [p185b_poly_kp1_pow4 k,
-        NonOrderedField.right_distrib (m185_emNatCast 1 * k) (m185_emNatCast 4) k,
-        NonOrderedField.add_assoc ((m185_emNatCast 1 * k) * k) (m185_emNatCast 4 * k)
-          (m185_emNatCast 6),
-        NonOrderedField.right_distrib ((m185_emNatCast 1 * k) * k)
-          (m185_emNatCast 4 * k + m185_emNatCast 6) k,
-        NonOrderedField.add_assoc (((m185_emNatCast 1 * k) * k) * k)
-          ((m185_emNatCast 4 * k + m185_emNatCast 6) * k) (m185_emNatCast 4),
-        NonOrderedField.right_distrib (((m185_emNatCast 1 * k) * k) * k)
-          ((m185_emNatCast 4 * k + m185_emNatCast 6) * k + m185_emNatCast 4) k,
+        NonOrderedField.right_distrib (cas_emNatCast 1 * k) (cas_emNatCast 4) k,
+        NonOrderedField.add_assoc ((cas_emNatCast 1 * k) * k) (cas_emNatCast 4 * k)
+          (cas_emNatCast 6),
+        NonOrderedField.right_distrib ((cas_emNatCast 1 * k) * k)
+          (cas_emNatCast 4 * k + cas_emNatCast 6) k,
+        NonOrderedField.add_assoc (((cas_emNatCast 1 * k) * k) * k)
+          ((cas_emNatCast 4 * k + cas_emNatCast 6) * k) (cas_emNatCast 4),
+        NonOrderedField.right_distrib (((cas_emNatCast 1 * k) * k) * k)
+          ((cas_emNatCast 4 * k + cas_emNatCast 6) * k + cas_emNatCast 4) k,
         NonOrderedField.add_assoc]
-  have hk5 : m185_boyerPow k 5 = (((((m185_emNatCast 1 * k) * k) * k) * k) * k) := by
-    show (((((1 * k) * k) * k) * k) * k) = (((((m185_emNatCast 1 * k) * k) * k) * k) * k)
+  have hk5 : cas_boyerPow k 5 = (((((cas_emNatCast 1 * k) * k) * k) * k) * k) := by
+    show (((((1 * k) * k) * k) * k) * k) = (((((cas_emNatCast 1 * k) * k) * k) * k) * k)
     rw [p185b_emNatCast_one]
-  let k4_lead := ((((m185_emNatCast 1 * k) * k) * k) * k)
-  let R3 := ((m185_emNatCast 4 * k + m185_emNatCast 6) * k + m185_emNatCast 4) * k +
-            m185_emNatCast 1
-  show m185_boyerPow (k + 1) 4 * (k + 1) - m185_boyerPow k 5 = _
+  let k4_lead := ((((cas_emNatCast 1 * k) * k) * k) * k)
+  let R3 := ((cas_emNatCast 4 * k + cas_emNatCast 6) * k + cas_emNatCast 4) * k +
+            cas_emNatCast 1
+  show cas_boyerPow (k + 1) 4 * (k + 1) - cas_boyerPow k 5 = _
   rw [hk4, hk5]
   calc ((k4_lead + R3) * (k + 1)) - (k4_lead * k)
-    _ = ((k4_lead * k + k4_lead) + R3 * (m185_emNatCast 1 * k + m185_emNatCast 1)) -
+    _ = ((k4_lead * k + k4_lead) + R3 * (cas_emNatCast 1 * k + cas_emNatCast 1)) -
         (k4_lead * k) := by
       rw [NonOrderedField.right_distrib k4_lead R3 (k + 1),
           NonOrderedField.left_distrib k4_lead k 1, _root_.AxiomaticCircuits.mul_one,
           ← p185b_poly_kp1_horner k]
-    _ = k4_lead + R3 * (m185_emNatCast 1 * k + m185_emNatCast 1) := by
+    _ = k4_lead + R3 * (cas_emNatCast 1 * k + cas_emNatCast 1) := by
       rw [NonOrderedField.add_assoc (k4_lead * k) k4_lead _,
           _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel (k4_lead * k) _]
     _ = k4_lead +
-        (((((m185_emNatCast 4 * k + m185_emNatCast 6) * m185_emNatCast 1) * k +
-           ((m185_emNatCast 4 * k + m185_emNatCast 6) +
-            m185_emNatCast 4 * m185_emNatCast 1)) * k +
-          (m185_emNatCast 4 + m185_emNatCast 1 * m185_emNatCast 1)) * k +
-         m185_emNatCast 1) := by
-      rw [p185b_horner_step_mul_ck1 (m185_emNatCast 4 * k + m185_emNatCast 6)
-            (m185_emNatCast 4) (m185_emNatCast 1) (m185_emNatCast 1) k]
-    _ = (((m185_emNatCast 5 * k + m185_emNatCast 10) * k + m185_emNatCast 10) * k +
-         m185_emNatCast 5) * k + m185_emNatCast 1 := by
-      have h1 : (m185_emNatCast 4 * k + m185_emNatCast 6) * m185_emNatCast 1 =
-                m185_emNatCast 4 * k + m185_emNatCast 6 := by
+        (((((cas_emNatCast 4 * k + cas_emNatCast 6) * cas_emNatCast 1) * k +
+           ((cas_emNatCast 4 * k + cas_emNatCast 6) +
+            cas_emNatCast 4 * cas_emNatCast 1)) * k +
+          (cas_emNatCast 4 + cas_emNatCast 1 * cas_emNatCast 1)) * k +
+         cas_emNatCast 1) := by
+      rw [p185b_horner_step_mul_ck1 (cas_emNatCast 4 * k + cas_emNatCast 6)
+            (cas_emNatCast 4) (cas_emNatCast 1) (cas_emNatCast 1) k]
+    _ = (((cas_emNatCast 5 * k + cas_emNatCast 10) * k + cas_emNatCast 10) * k +
+         cas_emNatCast 5) * k + cas_emNatCast 1 := by
+      have h1 : (cas_emNatCast 4 * k + cas_emNatCast 6) * cas_emNatCast 1 =
+                cas_emNatCast 4 * k + cas_emNatCast 6 := by
         rw [p185b_emNatCast_one, _root_.AxiomaticCircuits.mul_one]
       rw [h1, ← p185b_emNatCast_mul 4 1, ← p185b_emNatCast_mul 1 1,
           ← p185a_natEmbedField_add 4 1,
-          NonOrderedField.add_assoc (m185_emNatCast 4 * k) (m185_emNatCast 6) (m185_emNatCast 4),
+          NonOrderedField.add_assoc (cas_emNatCast 4 * k) (cas_emNatCast 6) (cas_emNatCast 4),
           ← p185a_natEmbedField_add 6 4,
-          ← NonOrderedField.add_assoc ((m185_emNatCast 4 * k + m185_emNatCast 6) * k)
-              (m185_emNatCast 4 * k) (m185_emNatCast 10),
-          ← NonOrderedField.right_distrib (m185_emNatCast 4 * k + m185_emNatCast 6)
-              (m185_emNatCast 4) k,
-          NonOrderedField.add_assoc (m185_emNatCast 4 * k) (m185_emNatCast 6) (m185_emNatCast 4),
+          ← NonOrderedField.add_assoc ((cas_emNatCast 4 * k + cas_emNatCast 6) * k)
+              (cas_emNatCast 4 * k) (cas_emNatCast 10),
+          ← NonOrderedField.right_distrib (cas_emNatCast 4 * k + cas_emNatCast 6)
+              (cas_emNatCast 4) k,
+          NonOrderedField.add_assoc (cas_emNatCast 4 * k) (cas_emNatCast 6) (cas_emNatCast 4),
           ← p185a_natEmbedField_add 6 4]
       show k4_lead +
-           ((((m185_emNatCast 4 * k + m185_emNatCast 10) * k + m185_emNatCast 10) * k +
-             m185_emNatCast 5) * k + m185_emNatCast 1) = _
+           ((((cas_emNatCast 4 * k + cas_emNatCast 10) * k + cas_emNatCast 10) * k +
+             cas_emNatCast 5) * k + cas_emNatCast 1) = _
       rw [← NonOrderedField.add_assoc k4_lead
-            ((((m185_emNatCast 4 * k + m185_emNatCast 10) * k + m185_emNatCast 10) * k +
-              m185_emNatCast 5) * k) (m185_emNatCast 1),
-          ← NonOrderedField.right_distrib (((m185_emNatCast 1 * k) * k) * k)
-            (((m185_emNatCast 4 * k + m185_emNatCast 10) * k + m185_emNatCast 10) * k +
-             m185_emNatCast 5) k,
-          ← NonOrderedField.add_assoc (((m185_emNatCast 1 * k) * k) * k)
-            (((m185_emNatCast 4 * k + m185_emNatCast 10) * k + m185_emNatCast 10) * k)
-            (m185_emNatCast 5),
-          ← NonOrderedField.right_distrib ((m185_emNatCast 1 * k) * k)
-            ((m185_emNatCast 4 * k + m185_emNatCast 10) * k + m185_emNatCast 10) k,
-          ← NonOrderedField.add_assoc ((m185_emNatCast 1 * k) * k)
-            ((m185_emNatCast 4 * k + m185_emNatCast 10) * k) (m185_emNatCast 10),
-          ← NonOrderedField.right_distrib (m185_emNatCast 1 * k)
-            (m185_emNatCast 4 * k + m185_emNatCast 10) k,
-          ← NonOrderedField.add_assoc (m185_emNatCast 1 * k)
-            (m185_emNatCast 4 * k) (m185_emNatCast 10),
-          ← NonOrderedField.right_distrib (m185_emNatCast 1) (m185_emNatCast 4) k,
+            ((((cas_emNatCast 4 * k + cas_emNatCast 10) * k + cas_emNatCast 10) * k +
+              cas_emNatCast 5) * k) (cas_emNatCast 1),
+          ← NonOrderedField.right_distrib (((cas_emNatCast 1 * k) * k) * k)
+            (((cas_emNatCast 4 * k + cas_emNatCast 10) * k + cas_emNatCast 10) * k +
+             cas_emNatCast 5) k,
+          ← NonOrderedField.add_assoc (((cas_emNatCast 1 * k) * k) * k)
+            (((cas_emNatCast 4 * k + cas_emNatCast 10) * k + cas_emNatCast 10) * k)
+            (cas_emNatCast 5),
+          ← NonOrderedField.right_distrib ((cas_emNatCast 1 * k) * k)
+            ((cas_emNatCast 4 * k + cas_emNatCast 10) * k + cas_emNatCast 10) k,
+          ← NonOrderedField.add_assoc ((cas_emNatCast 1 * k) * k)
+            ((cas_emNatCast 4 * k + cas_emNatCast 10) * k) (cas_emNatCast 10),
+          ← NonOrderedField.right_distrib (cas_emNatCast 1 * k)
+            (cas_emNatCast 4 * k + cas_emNatCast 10) k,
+          ← NonOrderedField.add_assoc (cas_emNatCast 1 * k)
+            (cas_emNatCast 4 * k) (cas_emNatCast 10),
+          ← NonOrderedField.right_distrib (cas_emNatCast 1) (cas_emNatCast 4) k,
           ← p185a_natEmbedField_add 1 4]
 
 private theorem p185b_poly_2kp1_pow4 {K : Type u} [NonOrderedField K] (k : K) :
-    m185_boyerPow (2 * k + 1) 4 =
-      (((m185_emNatCast 16 * k + m185_emNatCast 32) * k + m185_emNatCast 24) * k +
-       m185_emNatCast 8) * k + m185_emNatCast 1 := by
-  have hp3 : m185_boyerPow (2 * k + 1) 3 =
-      ((m185_emNatCast 8 * k + m185_emNatCast 12) * k + m185_emNatCast 6) * k +
-      m185_emNatCast 1 := by
+    cas_boyerPow (2 * k + 1) 4 =
+      (((cas_emNatCast 16 * k + cas_emNatCast 32) * k + cas_emNatCast 24) * k +
+       cas_emNatCast 8) * k + cas_emNatCast 1 := by
+  have hp3 : cas_boyerPow (2 * k + 1) 3 =
+      ((cas_emNatCast 8 * k + cas_emNatCast 12) * k + cas_emNatCast 6) * k +
+      cas_emNatCast 1 := by
     rw [p185b_pow_three (2 * k + 1), p185b_poly_2kp1_sq k]
-    calc ((m185_emNatCast 4 * k + m185_emNatCast 4) * k + m185_emNatCast 1) * (2 * k + 1)
-      _ = ((m185_emNatCast 4 * k + m185_emNatCast 4) * k + m185_emNatCast 1) *
-          (m185_emNatCast 2 * k + m185_emNatCast 1) := by
+    calc ((cas_emNatCast 4 * k + cas_emNatCast 4) * k + cas_emNatCast 1) * (2 * k + 1)
+      _ = ((cas_emNatCast 4 * k + cas_emNatCast 4) * k + cas_emNatCast 1) *
+          (cas_emNatCast 2 * k + cas_emNatCast 1) := by
         rw [← p185b_poly_2kp1_horner k]
-      _ = (((m185_emNatCast 4 * m185_emNatCast 2) * k +
-            (m185_emNatCast 4 + m185_emNatCast 4 * m185_emNatCast 2)) * k +
-           (m185_emNatCast 4 + m185_emNatCast 1 * m185_emNatCast 2)) * k +
-          m185_emNatCast 1 :=
-        p185b_horner_step_mul_ck1 (m185_emNatCast 4) (m185_emNatCast 4)
-          (m185_emNatCast 1) (m185_emNatCast 2) k
-      _ = ((m185_emNatCast 8 * k + m185_emNatCast 12) * k + m185_emNatCast 6) * k +
-          m185_emNatCast 1 := by
+      _ = (((cas_emNatCast 4 * cas_emNatCast 2) * k +
+            (cas_emNatCast 4 + cas_emNatCast 4 * cas_emNatCast 2)) * k +
+           (cas_emNatCast 4 + cas_emNatCast 1 * cas_emNatCast 2)) * k +
+          cas_emNatCast 1 :=
+        p185b_horner_step_mul_ck1 (cas_emNatCast 4) (cas_emNatCast 4)
+          (cas_emNatCast 1) (cas_emNatCast 2) k
+      _ = ((cas_emNatCast 8 * k + cas_emNatCast 12) * k + cas_emNatCast 6) * k +
+          cas_emNatCast 1 := by
         rw [← p185b_emNatCast_mul 4 2, ← p185b_emNatCast_mul 1 2,
             ← p185a_natEmbedField_add 4 8, ← p185a_natEmbedField_add 4 2]
-  show m185_boyerPow (2 * k + 1) 3 * (2 * k + 1) = _
+  show cas_boyerPow (2 * k + 1) 3 * (2 * k + 1) = _
   rw [hp3]
-  calc (((m185_emNatCast 8 * k + m185_emNatCast 12) * k + m185_emNatCast 6) * k +
-        m185_emNatCast 1) * (2 * k + 1)
-    _ = (((m185_emNatCast 8 * k + m185_emNatCast 12) * k + m185_emNatCast 6) * k +
-         m185_emNatCast 1) * (m185_emNatCast 2 * k + m185_emNatCast 1) := by
+  calc (((cas_emNatCast 8 * k + cas_emNatCast 12) * k + cas_emNatCast 6) * k +
+        cas_emNatCast 1) * (2 * k + 1)
+    _ = (((cas_emNatCast 8 * k + cas_emNatCast 12) * k + cas_emNatCast 6) * k +
+         cas_emNatCast 1) * (cas_emNatCast 2 * k + cas_emNatCast 1) := by
       rw [← p185b_poly_2kp1_horner k]
-    _ = ((((m185_emNatCast 8 * k + m185_emNatCast 12) * m185_emNatCast 2) * k +
-          ((m185_emNatCast 8 * k + m185_emNatCast 12) +
-           m185_emNatCast 6 * m185_emNatCast 2)) * k +
-         (m185_emNatCast 6 + m185_emNatCast 1 * m185_emNatCast 2)) * k +
-        m185_emNatCast 1 :=
-      p185b_horner_step_mul_ck1 (m185_emNatCast 8 * k + m185_emNatCast 12)
-        (m185_emNatCast 6) (m185_emNatCast 1) (m185_emNatCast 2) k
-    _ = (((m185_emNatCast 16 * k + m185_emNatCast 32) * k + m185_emNatCast 24) * k +
-         m185_emNatCast 8) * k + m185_emNatCast 1 := by
-      have h2 : (m185_emNatCast 8 * k + m185_emNatCast 12) * m185_emNatCast 2 =
-                m185_emNatCast 16 * k + m185_emNatCast 24 := by
+    _ = ((((cas_emNatCast 8 * k + cas_emNatCast 12) * cas_emNatCast 2) * k +
+          ((cas_emNatCast 8 * k + cas_emNatCast 12) +
+           cas_emNatCast 6 * cas_emNatCast 2)) * k +
+         (cas_emNatCast 6 + cas_emNatCast 1 * cas_emNatCast 2)) * k +
+        cas_emNatCast 1 :=
+      p185b_horner_step_mul_ck1 (cas_emNatCast 8 * k + cas_emNatCast 12)
+        (cas_emNatCast 6) (cas_emNatCast 1) (cas_emNatCast 2) k
+    _ = (((cas_emNatCast 16 * k + cas_emNatCast 32) * k + cas_emNatCast 24) * k +
+         cas_emNatCast 8) * k + cas_emNatCast 1 := by
+      have h2 : (cas_emNatCast 8 * k + cas_emNatCast 12) * cas_emNatCast 2 =
+                cas_emNatCast 16 * k + cas_emNatCast 24 := by
         rw [NonOrderedField.right_distrib,
-            NonOrderedField.mul_assoc (m185_emNatCast 8) k (m185_emNatCast 2),
-            NonOrderedField.mul_comm k (m185_emNatCast 2),
-            ← NonOrderedField.mul_assoc (m185_emNatCast 8) (m185_emNatCast 2) k,
+            NonOrderedField.mul_assoc (cas_emNatCast 8) k (cas_emNatCast 2),
+            NonOrderedField.mul_comm k (cas_emNatCast 2),
+            ← NonOrderedField.mul_assoc (cas_emNatCast 8) (cas_emNatCast 2) k,
             ← p185b_emNatCast_mul 8 2, ← p185b_emNatCast_mul 12 2]
       rw [h2, ← p185b_emNatCast_mul 6 2, ← p185b_emNatCast_mul 1 2,
           ← p185a_natEmbedField_add 6 2,
-          NonOrderedField.add_assoc (m185_emNatCast 8 * k) (m185_emNatCast 12) (m185_emNatCast 12),
+          NonOrderedField.add_assoc (cas_emNatCast 8 * k) (cas_emNatCast 12) (cas_emNatCast 12),
           ← p185a_natEmbedField_add 12 12,
-          ← NonOrderedField.add_assoc ((m185_emNatCast 16 * k + m185_emNatCast 24) * k)
-              (m185_emNatCast 8 * k) (m185_emNatCast 24),
-          ← NonOrderedField.right_distrib (m185_emNatCast 16 * k + m185_emNatCast 24)
-              (m185_emNatCast 8) k,
-          NonOrderedField.add_assoc (m185_emNatCast 16 * k) (m185_emNatCast 24) (m185_emNatCast 8),
+          ← NonOrderedField.add_assoc ((cas_emNatCast 16 * k + cas_emNatCast 24) * k)
+              (cas_emNatCast 8 * k) (cas_emNatCast 24),
+          ← NonOrderedField.right_distrib (cas_emNatCast 16 * k + cas_emNatCast 24)
+              (cas_emNatCast 8) k,
+          NonOrderedField.add_assoc (cas_emNatCast 16 * k) (cas_emNatCast 24) (cas_emNatCast 8),
           ← p185a_natEmbedField_add 24 8]
 
 /-!
-### Theorem 185.7 (`m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change`):
+### Theorem 185.7 (`cas_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change`):
 ### Discrete Euler-Maclaurin `-1/12` & `+1/6` Telescoping Sums and `GF5` Imaginary-Unit Base Change
 -/
 
 private theorem p185b_em_quad_mid_cell {K : Type u} [NonOrderedField K] (k : K) :
     3 * NonOrderedField.sq (2 * k + 1) -
-      4 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = -(1 : K) := by
+      4 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = -(1 : K) := by
   rw [p185b_poly_2kp1_sq k, p185b_poly_delta_pow3 k,
       ← p185b_emNatCast_three, ← p185b_emNatCast_four,
       p185b_horner_scale, p185b_horner_scale,
       p185b_horner_scale, p185b_horner_scale,
       ← p185b_emNatCast_mul 3 4, ← p185b_emNatCast_mul 3 1,
       ← p185b_emNatCast_mul 4 3, ← p185b_emNatCast_mul 4 1]
-  let Q := (m185_emNatCast 12 * k + m185_emNatCast 12) * k
-  change (Q + m185_emNatCast 3) - (Q + m185_emNatCast 4) = -(1 : K)
-  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (m185_emNatCast 3) (m185_emNatCast 4)]
-  show m185_emNatCast 3 - (m185_emNatCast 3 + 1) = -(1 : K)
-  rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (m185_emNatCast 3 + 1) (m185_emNatCast 3),
+  let Q := (cas_emNatCast 12 * k + cas_emNatCast 12) * k
+  change (Q + cas_emNatCast 3) - (Q + cas_emNatCast 4) = -(1 : K)
+  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (cas_emNatCast 3) (cas_emNatCast 4)]
+  show cas_emNatCast 3 - (cas_emNatCast 3 + 1) = -(1 : K)
+  rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (cas_emNatCast 3 + 1) (cas_emNatCast 3),
       _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel]
 
 private theorem p185b_em_quad_trap_cell {K : Type u} [NonOrderedField K] (k : K) :
     3 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1)) -
-      2 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = (1 : K) := by
+      2 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = (1 : K) := by
   rw [p185b_poly_sum_sq k, p185b_poly_delta_pow3 k,
       ← p185b_emNatCast_three, ← p185b_emNatCast_two,
       p185b_horner_scale, p185b_horner_scale,
       p185b_horner_scale, p185b_horner_scale,
       ← p185b_emNatCast_mul 3 2, ← p185b_emNatCast_mul 3 1,
       ← p185b_emNatCast_mul 2 3, ← p185b_emNatCast_mul 2 1]
-  let Q := (m185_emNatCast 6 * k + m185_emNatCast 6) * k
-  change (Q + m185_emNatCast 3) - (Q + m185_emNatCast 2) = (1 : K)
-  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (m185_emNatCast 3) (m185_emNatCast 2)]
-  show (m185_emNatCast 2 + 1) - m185_emNatCast 2 = (1 : K)
+  let Q := (cas_emNatCast 6 * k + cas_emNatCast 6) * k
+  change (Q + cas_emNatCast 3) - (Q + cas_emNatCast 2) = (1 : K)
+  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (cas_emNatCast 3) (cas_emNatCast 2)]
+  show (cas_emNatCast 2 + 1) - cas_emNatCast 2 = (1 : K)
   exact _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel _ _
 
 private theorem p185b_em_quad_trap_cell_x2 {K : Type u} [NonOrderedField K] (k : K) :
     6 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1)) -
-      4 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = (2 : K) := by
+      4 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = (2 : K) := by
   have h6 : (6 : K) = (2 : K) * 3 := by
     calc (6 : K)
-      _ = m185_emNatCast (K := K) (2 * 3) := rfl
-      _ = m185_emNatCast 2 * m185_emNatCast 3 := p185b_emNatCast_mul 2 3
+      _ = cas_emNatCast (K := K) (2 * 3) := rfl
+      _ = cas_emNatCast 2 * cas_emNatCast 3 := p185b_emNatCast_mul 2 3
       _ = (2 : K) * 3 := by rw [p185b_emNatCast_two, p185b_emNatCast_three]
   have h4 : (4 : K) = (2 : K) * 2 := by
     calc (4 : K)
-      _ = m185_emNatCast (K := K) (2 * 2) := p185b_emNatCast_four.symm
-      _ = m185_emNatCast 2 * m185_emNatCast 2 := p185b_emNatCast_mul 2 2
+      _ = cas_emNatCast (K := K) (2 * 2) := p185b_emNatCast_four.symm
+      _ = cas_emNatCast 2 * cas_emNatCast 2 := p185b_emNatCast_mul 2 2
       _ = (2 : K) * 2 := by rw [p185b_emNatCast_two]
   rw [h6, h4,
       NonOrderedField.mul_assoc (2 : K) 3 _,
@@ -2968,89 +2968,89 @@ private theorem p185b_em_quad_boyer_defect_cell {K : Type u} [NonOrderedField K]
   rw [p185b_poly_2kp1_sq k, p185b_poly_sum_sq k, ← p185b_emNatCast_two,
       p185b_horner_scale, p185b_horner_scale,
       ← p185b_emNatCast_mul 2 2, ← p185b_emNatCast_mul 2 1]
-  let Q := (m185_emNatCast 4 * k + m185_emNatCast 4) * k
-  change (Q + m185_emNatCast 1) - (Q + m185_emNatCast 2) = -(1 : K)
-  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (m185_emNatCast 1) (m185_emNatCast 2)]
-  show m185_emNatCast 1 - (m185_emNatCast 1 + 1) = -(1 : K)
-  rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (m185_emNatCast 1 + 1) (m185_emNatCast 1),
+  let Q := (cas_emNatCast 4 * k + cas_emNatCast 4) * k
+  change (Q + cas_emNatCast 1) - (Q + cas_emNatCast 2) = -(1 : K)
+  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (cas_emNatCast 1) (cas_emNatCast 2)]
+  show cas_emNatCast 1 - (cas_emNatCast 1 + 1) = -(1 : K)
+  rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (cas_emNatCast 1 + 1) (cas_emNatCast 1),
       _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel]
 
 private theorem p185b_pow3_zero {K : Type u} [NonOrderedField K] :
-    m185_boyerPow (0 : K) 3 = 0 := by
-  show (m185_boyerPow (0 : K) 2) * (0 : K) = 0
+    cas_boyerPow (0 : K) 3 = 0 := by
+  show (cas_boyerPow (0 : K) 2) * (0 : K) = 0
   exact NonOrderedField.mul_zero _
 
 private theorem p185b_em_quad_mid_sum {K : Type u} [NonOrderedField K] :
     ∀ (N : Nat),
       finSum N (fun i : Fin N =>
-        3 * NonOrderedField.sq (2 * m185_emNatCast (K := K) i.val + 1)) -
-      4 * m185_boyerPow (m185_emNatCast (K := K) N) 3 = -(m185_emNatCast (K := K) N) := by
+        3 * NonOrderedField.sq (2 * cas_emNatCast (K := K) i.val + 1)) -
+      4 * cas_boyerPow (cas_emNatCast (K := K) N) 3 = -(cas_emNatCast (K := K) N) := by
   intro N
   induction N with
   | zero =>
-    change (0 : K) - 4 * m185_boyerPow (0 : K) 3 = -(0 : K)
+    change (0 : K) - 4 * cas_boyerPow (0 : K) 3 = -(0 : K)
     rw [p185b_pow3_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
   | succ N ih =>
-    let k : K := m185_emNatCast (K := K) N
+    let k : K := cas_emNatCast (K := K) N
     let SN : K := finSum N (fun i : Fin N =>
-      3 * NonOrderedField.sq (2 * m185_emNatCast (K := K) i.val + 1))
-    change (SN + 3 * NonOrderedField.sq (2 * k + 1)) - 4 * m185_boyerPow (k + 1) 3 = -(k + 1)
-    calc (SN + 3 * NonOrderedField.sq (2 * k + 1)) - 4 * m185_boyerPow (k + 1) 3
-      _ = (SN - 4 * m185_boyerPow k 3) +
+      3 * NonOrderedField.sq (2 * cas_emNatCast (K := K) i.val + 1))
+    change (SN + 3 * NonOrderedField.sq (2 * k + 1)) - 4 * cas_boyerPow (k + 1) 3 = -(k + 1)
+    calc (SN + 3 * NonOrderedField.sq (2 * k + 1)) - 4 * cas_boyerPow (k + 1) 3
+      _ = (SN - 4 * cas_boyerPow k 3) +
           (3 * NonOrderedField.sq (2 * k + 1) -
-           (4 * m185_boyerPow (k + 1) 3 - 4 * m185_boyerPow k 3)) :=
-        _root_.AxiomaticCircuits.shared_869_p185b_nof_telescope_step SN _ (4 * m185_boyerPow k 3) (4 * m185_boyerPow (k + 1) 3)
+           (4 * cas_boyerPow (k + 1) 3 - 4 * cas_boyerPow k 3)) :=
+        _root_.AxiomaticCircuits.shared_869_p185b_nof_telescope_step SN _ (4 * cas_boyerPow k 3) (4 * cas_boyerPow (k + 1) 3)
       _ = (-k) + (-(1 : K)) := by
-        rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 4 (m185_boyerPow (k + 1) 3) (m185_boyerPow k 3),
+        rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 4 (cas_boyerPow (k + 1) 3) (cas_boyerPow k 3),
             ih, p185b_em_quad_mid_cell k]
       _ = -(k + 1) := (_root_.AxiomaticCircuits.NonOrderedField.neg_add k 1).symm
 
 private theorem p185b_em_quad_trap_sum {K : Type u} [NonOrderedField K] :
     ∀ (N : Nat),
       finSum N (fun i : Fin N =>
-        3 * (NonOrderedField.sq (m185_emNatCast (K := K) i.val) +
-             NonOrderedField.sq (m185_emNatCast (K := K) i.val + 1))) -
-      2 * m185_boyerPow (m185_emNatCast (K := K) N) 3 = m185_emNatCast (K := K) N := by
+        3 * (NonOrderedField.sq (cas_emNatCast (K := K) i.val) +
+             NonOrderedField.sq (cas_emNatCast (K := K) i.val + 1))) -
+      2 * cas_boyerPow (cas_emNatCast (K := K) N) 3 = cas_emNatCast (K := K) N := by
   intro N
   induction N with
   | zero =>
-    change (0 : K) - 2 * m185_boyerPow (0 : K) 3 = (0 : K)
+    change (0 : K) - 2 * cas_boyerPow (0 : K) 3 = (0 : K)
     rw [p185b_pow3_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
   | succ N ih =>
-    let k : K := m185_emNatCast (K := K) N
+    let k : K := cas_emNatCast (K := K) N
     let SN : K := finSum N (fun i : Fin N =>
-      3 * (NonOrderedField.sq (m185_emNatCast (K := K) i.val) +
-           NonOrderedField.sq (m185_emNatCast (K := K) i.val + 1)))
+      3 * (NonOrderedField.sq (cas_emNatCast (K := K) i.val) +
+           NonOrderedField.sq (cas_emNatCast (K := K) i.val + 1)))
     change (SN + 3 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1))) -
-           2 * m185_boyerPow (k + 1) 3 = k + 1
+           2 * cas_boyerPow (k + 1) 3 = k + 1
     calc (SN + 3 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1))) -
-         2 * m185_boyerPow (k + 1) 3
-      _ = (SN - 2 * m185_boyerPow k 3) +
+         2 * cas_boyerPow (k + 1) 3
+      _ = (SN - 2 * cas_boyerPow k 3) +
           (3 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1)) -
-           (2 * m185_boyerPow (k + 1) 3 - 2 * m185_boyerPow k 3)) :=
-        _root_.AxiomaticCircuits.shared_869_p185b_nof_telescope_step SN _ (2 * m185_boyerPow k 3) (2 * m185_boyerPow (k + 1) 3)
+           (2 * cas_boyerPow (k + 1) 3 - 2 * cas_boyerPow k 3)) :=
+        _root_.AxiomaticCircuits.shared_869_p185b_nof_telescope_step SN _ (2 * cas_boyerPow k 3) (2 * cas_boyerPow (k + 1) 3)
       _ = k + 1 := by
-        rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 2 (m185_boyerPow (k + 1) 3) (m185_boyerPow k 3),
+        rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 2 (cas_boyerPow (k + 1) 3) (cas_boyerPow k 3),
             ih, p185b_em_quad_trap_cell k]
 
 private theorem p185b_em_quad_boyer_defect_sum {K : Type u} [NonOrderedField K] :
     ∀ (N : Nat),
       finSum N (fun i : Fin N =>
-        NonOrderedField.sq (2 * m185_emNatCast (K := K) i.val + 1) -
-        2 * (NonOrderedField.sq (m185_emNatCast (K := K) i.val) +
-             NonOrderedField.sq (m185_emNatCast (K := K) i.val + 1))) =
-      -(m185_emNatCast (K := K) N) := by
+        NonOrderedField.sq (2 * cas_emNatCast (K := K) i.val + 1) -
+        2 * (NonOrderedField.sq (cas_emNatCast (K := K) i.val) +
+             NonOrderedField.sq (cas_emNatCast (K := K) i.val + 1))) =
+      -(cas_emNatCast (K := K) N) := by
   intro N
   induction N with
   | zero =>
     change (0 : K) = -(0 : K)
     exact _root_.AxiomaticCircuits.NonOrderedField.neg_zero.symm
   | succ N ih =>
-    let k : K := m185_emNatCast (K := K) N
+    let k : K := cas_emNatCast (K := K) N
     let SN : K := finSum N (fun i : Fin N =>
-      NonOrderedField.sq (2 * m185_emNatCast (K := K) i.val + 1) -
-      2 * (NonOrderedField.sq (m185_emNatCast (K := K) i.val) +
-           NonOrderedField.sq (m185_emNatCast (K := K) i.val + 1)))
+      NonOrderedField.sq (2 * cas_emNatCast (K := K) i.val + 1) -
+      2 * (NonOrderedField.sq (cas_emNatCast (K := K) i.val) +
+           NonOrderedField.sq (cas_emNatCast (K := K) i.val + 1)))
     have hih : SN = -k := ih
     change SN + (NonOrderedField.sq (2 * k + 1) -
                  2 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1))) = -(k + 1)
@@ -3058,12 +3058,12 @@ private theorem p185b_em_quad_boyer_defect_sum {K : Type u} [NonOrderedField K] 
 
 private theorem p185b_char5_five_eq {K : Type u} [NonOrderedField K] :
     (5 : K) = ((((1 : K) + 1) + 1) + 1) + 1 := by
-  show m185_emNatCast 4 + 1 = ((((1 : K) + 1) + 1) + 1) + 1
+  show cas_emNatCast 4 + 1 = ((((1 : K) + 1) + 1) + 1) + 1
   rw [p185b_emNatCast_four]
   change (((1 : K) + 1) + ((1 : K) + 1)) + 1 = ((((1 : K) + 1) + 1) + 1) + 1
   rw [← NonOrderedField.add_assoc ((1 : K) + 1) 1 1]
 
-/-- **Theorem 185.7 (`m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change`)**:
+/-- **Theorem 185.7 (`cas_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change`)**:
     **Universal Discrete Euler-Maclaurin `-1/12` & `+1/6` Telescoping Theorem and `GF5`
     Imaginary-Unit Base Change**:
     Over ANY `[NonOrderedField K]`:
@@ -3073,34 +3073,34 @@ private theorem p185b_char5_five_eq {K : Type u} [NonOrderedField K] :
        cell defect `(2k+1)^2 - 2*(k^2 + (k+1)^2) = -1` (`-1/4` per cell);
     2. Full finite-`N` induction (`∀ N : Nat`) proving exact telescoping sums `-N_K`, `+N_K`,
        and `-N_K` across `N` cells;
-    3. Functorial base-change via `m177_gf5PrimeMap` into `GF5` and ANY characteristic-5
+    3. Functorial base-change via `smc_gf5PrimeMap` into `GF5` and ANY characteristic-5
        `[NonOrderedField L]` (`(5 : L) = 0`): `(12 : GF5) = GF5.z2`, `-(inv GF5.z2) = GF5.z2`,
-       `GF5.z2 * GF5.z2 = -GF5.z1`, and `-(1 : L) / (12 : L) = m177_gf5PrimeMap GF5.z2`
+       `GF5.z2 * GF5.z2 = -GF5.z1`, and `-(1 : L) / (12 : L) = smc_gf5PrimeMap GF5.z2`
        satisfying `sq (-(1 : L) / (12 : L)) = -(1 : L)` (`(-1/12) mod 5 = 2 = √(-1)`)! -/
-theorem m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change
+theorem cas_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change
     {K : Type u} [NonOrderedField K] :
     (∀ k : K,
       3 * NonOrderedField.sq (2 * k + 1) -
-        4 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = -(1 : K) ∧
+        4 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = -(1 : K) ∧
       3 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1)) -
-        2 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = (1 : K) ∧
+        2 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = (1 : K) ∧
       6 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1)) -
-        4 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = (2 : K) ∧
+        4 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = (2 : K) ∧
       NonOrderedField.sq (2 * k + 1) -
         2 * (NonOrderedField.sq k + NonOrderedField.sq (k + 1)) = -(1 : K)) ∧
     (∀ N : Nat,
       finSum N (fun i : Fin N =>
-        3 * NonOrderedField.sq (2 * m185_emNatCast (K := K) i.val + 1)) -
-      4 * m185_boyerPow (m185_emNatCast (K := K) N) 3 = -(m185_emNatCast (K := K) N) ∧
+        3 * NonOrderedField.sq (2 * cas_emNatCast (K := K) i.val + 1)) -
+      4 * cas_boyerPow (cas_emNatCast (K := K) N) 3 = -(cas_emNatCast (K := K) N) ∧
       finSum N (fun i : Fin N =>
-        3 * (NonOrderedField.sq (m185_emNatCast (K := K) i.val) +
-             NonOrderedField.sq (m185_emNatCast (K := K) i.val + 1))) -
-      2 * m185_boyerPow (m185_emNatCast (K := K) N) 3 = m185_emNatCast (K := K) N ∧
+        3 * (NonOrderedField.sq (cas_emNatCast (K := K) i.val) +
+             NonOrderedField.sq (cas_emNatCast (K := K) i.val + 1))) -
+      2 * cas_boyerPow (cas_emNatCast (K := K) N) 3 = cas_emNatCast (K := K) N ∧
       finSum N (fun i : Fin N =>
-        NonOrderedField.sq (2 * m185_emNatCast (K := K) i.val + 1) -
-        2 * (NonOrderedField.sq (m185_emNatCast (K := K) i.val) +
-             NonOrderedField.sq (m185_emNatCast (K := K) i.val + 1))) =
-      -(m185_emNatCast (K := K) N)) ∧
+        NonOrderedField.sq (2 * cas_emNatCast (K := K) i.val + 1) -
+        2 * (NonOrderedField.sq (cas_emNatCast (K := K) i.val) +
+             NonOrderedField.sq (cas_emNatCast (K := K) i.val + 1))) =
+      -(cas_emNatCast (K := K) N)) ∧
     ((∀ i : Fin 4,
        match i.val with
        | 0 => (12 : GF5) = GF5.z2
@@ -3108,7 +3108,7 @@ theorem m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change
        | 2 => -(1 : GF5) / (12 : GF5) = GF5.z2
        | _ => GF5.z2 * GF5.z2 = -GF5.z1) ∧
      ∀ {L : Type v} [NonOrderedField L], (5 : L) = 0 →
-       let ι : GF5 → L := m177_gf5PrimeMap
+       let ι : GF5 → L := smc_gf5PrimeMap
        (12 : L) = ι GF5.z2 ∧
        (12 : L) ≠ 0 ∧
        -(1 : L) / (12 : L) = ι GF5.z2 ∧
@@ -3128,18 +3128,18 @@ theorem m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change
   have h_char5 : ((((1 : L) + 1) + 1) + 1) + 1 = 0 := by
     rw [← p185b_char5_five_eq]
     exact h5L
-  have hcat := m177_gf5_model_theoretic_categoricity (K := L) h_char5
-  let homL : m177_FieldHom GF5 L :=
+  have hcat := smc_gf5_model_theoretic_categoricity (K := L) h_char5
+  let homL : smc_FieldHom GF5 L :=
     { toFun := ι
       map_zero := rfl
       map_one := rfl
       map_add := hcat.1
       map_mul := hcat.2.1 }
-  have hpres := m177_fieldHom_preserves_neg_sub_nonzero_and_inv homL
+  have hpres := smc_fieldHom_preserves_neg_sub_nonzero_and_inv homL
   have h12_eq : (12 : L) = ι GF5.z2 := by
-    change m185_emNatCast (K := L) (5 * 2 + 2) = (1 : L) + 1
+    change cas_emNatCast (K := L) (5 * 2 + 2) = (1 : L) + 1
     rw [p185a_natEmbedField_add 10 2, p185b_emNatCast_mul 5 2]
-    change (5 : L) * m185_emNatCast 2 + m185_emNatCast 2 = (1 : L) + 1
+    change (5 : L) * cas_emNatCast 2 + cas_emNatCast 2 = (1 : L) + 1
     rw [h5L, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.zero_add, p185b_emNatCast_two]
     rfl
   have h12_ne : (12 : L) ≠ 0 := by
@@ -3161,153 +3161,153 @@ theorem m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change
   exact ⟨h12_eq, h12_ne, h_div12, h_sq_z2⟩
 
 /-!
-### Theorem 185.8 (`m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole`):
+### Theorem 185.8 (`cas_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole`):
 ### Quartic Bernoulli `B_4 = -1/30`, 3D Casimir `+7/240` & `+1/120` Sign Flip, and
 ### Clausen–von Staudt Characteristic-5 Pole Dichotomy
 -/
 
 private theorem p185b_em_quartic_mid_cell {K : Type u} [NonOrderedField K] (k : K) :
-    15 * m185_boyerPow (2 * k + 1) 4 -
-      48 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) +
-      40 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = (7 : K) := by
+    15 * cas_boyerPow (2 * k + 1) 4 -
+      48 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) +
+      40 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = (7 : K) := by
   have h15_4 :
-      (15 : K) * m185_boyerPow (2 * k + 1) 4 =
-      (((m185_emNatCast 240 * k + m185_emNatCast 480) * k + m185_emNatCast 360) * k +
-       m185_emNatCast 120) * k + m185_emNatCast 15 := by
-    show m185_emNatCast 15 * m185_boyerPow (2 * k + 1) 4 = _
+      (15 : K) * cas_boyerPow (2 * k + 1) 4 =
+      (((cas_emNatCast 240 * k + cas_emNatCast 480) * k + cas_emNatCast 360) * k +
+       cas_emNatCast 120) * k + cas_emNatCast 15 := by
+    show cas_emNatCast 15 * cas_boyerPow (2 * k + 1) 4 = _
     rw [p185b_poly_2kp1_pow4 k,
         p185b_horner_scale, p185b_horner_scale, p185b_horner_scale, p185b_horner_scale,
         ← p185b_emNatCast_mul 15 16, ← p185b_emNatCast_mul 15 32,
         ← p185b_emNatCast_mul 15 24, ← p185b_emNatCast_mul 15 8,
         ← p185b_emNatCast_mul 15 1]
   have h40_3 :
-      (40 : K) * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) =
-      (m185_emNatCast 120 * k + m185_emNatCast 120) * k + m185_emNatCast 40 := by
-    show m185_emNatCast 40 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = _
+      (40 : K) * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) =
+      (cas_emNatCast 120 * k + cas_emNatCast 120) * k + cas_emNatCast 40 := by
+    show cas_emNatCast 40 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = _
     rw [p185b_poly_delta_pow3 k, p185b_horner_scale, p185b_horner_scale,
         ← p185b_emNatCast_mul 40 3, ← p185b_emNatCast_mul 40 1]
   have h48_5 :
-      (48 : K) * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) =
-      (((m185_emNatCast 240 * k + m185_emNatCast 480) * k + m185_emNatCast 480) * k +
-       m185_emNatCast 240) * k + m185_emNatCast 48 := by
-    show m185_emNatCast 48 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) = _
+      (48 : K) * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) =
+      (((cas_emNatCast 240 * k + cas_emNatCast 480) * k + cas_emNatCast 480) * k +
+       cas_emNatCast 240) * k + cas_emNatCast 48 := by
+    show cas_emNatCast 48 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) = _
     rw [p185b_poly_delta_pow5 k,
         p185b_horner_scale, p185b_horner_scale, p185b_horner_scale, p185b_horner_scale,
         ← p185b_emNatCast_mul 48 5, ← p185b_emNatCast_mul 48 10,
         ← p185b_emNatCast_mul 48 1]
   rw [_root_.AxiomaticCircuits.shared_337_p185b_nof_sub_add_eq_add_sub, h15_4, h40_3, h48_5]
   have hcomb :
-      ((((m185_emNatCast 240 * k + m185_emNatCast 480) * k + m185_emNatCast 360) * k +
-        m185_emNatCast 120) * k + m185_emNatCast 15) +
-      ((m185_emNatCast 120 * k + m185_emNatCast 120) * k + m185_emNatCast 40) =
-      (((m185_emNatCast 240 * k + m185_emNatCast 480) * k + m185_emNatCast 480) * k +
-       m185_emNatCast 240) * k + m185_emNatCast 55 := by
+      ((((cas_emNatCast 240 * k + cas_emNatCast 480) * k + cas_emNatCast 360) * k +
+        cas_emNatCast 120) * k + cas_emNatCast 15) +
+      ((cas_emNatCast 120 * k + cas_emNatCast 120) * k + cas_emNatCast 40) =
+      (((cas_emNatCast 240 * k + cas_emNatCast 480) * k + cas_emNatCast 480) * k +
+       cas_emNatCast 240) * k + cas_emNatCast 55 := by
     rw [p185b_horner_add, p185b_horner_add,
-        NonOrderedField.add_assoc ((m185_emNatCast 240 * k + m185_emNatCast 480) * k)
-          (m185_emNatCast 360) (m185_emNatCast 120),
+        NonOrderedField.add_assoc ((cas_emNatCast 240 * k + cas_emNatCast 480) * k)
+          (cas_emNatCast 360) (cas_emNatCast 120),
         ← p185a_natEmbedField_add 360 120,
         ← p185a_natEmbedField_add 120 120,
         ← p185a_natEmbedField_add 15 40]
   rw [hcomb]
-  let Q := (((m185_emNatCast 240 * k + m185_emNatCast 480) * k + m185_emNatCast 480) * k +
-            m185_emNatCast 240) * k
-  change (Q + m185_emNatCast 55) - (Q + m185_emNatCast 48) = m185_emNatCast 7
-  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (m185_emNatCast 55) (m185_emNatCast 48)]
-  have h55 : m185_emNatCast (K := K) 55 = m185_emNatCast 48 + m185_emNatCast 7 :=
+  let Q := (((cas_emNatCast 240 * k + cas_emNatCast 480) * k + cas_emNatCast 480) * k +
+            cas_emNatCast 240) * k
+  change (Q + cas_emNatCast 55) - (Q + cas_emNatCast 48) = cas_emNatCast 7
+  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Q (cas_emNatCast 55) (cas_emNatCast 48)]
+  have h55 : cas_emNatCast (K := K) 55 = cas_emNatCast 48 + cas_emNatCast 7 :=
     p185a_natEmbedField_add 48 7
   rw [h55, _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel]
 
 private theorem p185b_em_quartic_trap_cell {K : Type u} [NonOrderedField K] (k : K) :
-    15 * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4) -
-      6 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) -
-      10 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = -(1 : K) := by
+    15 * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4) -
+      6 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) -
+      10 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = -(1 : K) := by
   have h15_4 :
-      (15 : K) * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4) =
-      (((m185_emNatCast 30 * k + m185_emNatCast 60) * k + m185_emNatCast 90) * k +
-       m185_emNatCast 60) * k + m185_emNatCast 15 := by
-    show m185_emNatCast 15 * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4) = _
+      (15 : K) * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4) =
+      (((cas_emNatCast 30 * k + cas_emNatCast 60) * k + cas_emNatCast 90) * k +
+       cas_emNatCast 60) * k + cas_emNatCast 15 := by
+    show cas_emNatCast 15 * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4) = _
     rw [p185b_poly_sum_pow4 k,
         p185b_horner_scale, p185b_horner_scale, p185b_horner_scale, p185b_horner_scale,
         ← p185b_emNatCast_mul 15 2, ← p185b_emNatCast_mul 15 4,
         ← p185b_emNatCast_mul 15 6, ← p185b_emNatCast_mul 15 1]
   have h6_5 :
-      (6 : K) * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) =
-      (((m185_emNatCast 30 * k + m185_emNatCast 60) * k + m185_emNatCast 60) * k +
-       m185_emNatCast 30) * k + m185_emNatCast 6 := by
-    show m185_emNatCast 6 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) = _
+      (6 : K) * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) =
+      (((cas_emNatCast 30 * k + cas_emNatCast 60) * k + cas_emNatCast 60) * k +
+       cas_emNatCast 30) * k + cas_emNatCast 6 := by
+    show cas_emNatCast 6 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) = _
     rw [p185b_poly_delta_pow5 k,
         p185b_horner_scale, p185b_horner_scale, p185b_horner_scale, p185b_horner_scale,
         ← p185b_emNatCast_mul 6 5, ← p185b_emNatCast_mul 6 10,
         ← p185b_emNatCast_mul 6 1]
   have h10_3 :
-      (10 : K) * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) =
-      (m185_emNatCast 30 * k + m185_emNatCast 30) * k + m185_emNatCast 10 := by
-    show m185_emNatCast 10 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = _
+      (10 : K) * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) =
+      (cas_emNatCast 30 * k + cas_emNatCast 30) * k + cas_emNatCast 10 := by
+    show cas_emNatCast 10 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = _
     rw [p185b_poly_delta_pow3 k, p185b_horner_scale, p185b_horner_scale,
         ← p185b_emNatCast_mul 10 3, ← p185b_emNatCast_mul 10 1]
   rw [_root_.AxiomaticCircuits.shared_303_p185j_nof_sub_sub, h15_4, h6_5, h10_3]
   have hcomb :
-      ((((m185_emNatCast 30 * k + m185_emNatCast 60) * k + m185_emNatCast 60) * k +
-        m185_emNatCast 30) * k + m185_emNatCast 6) +
-      ((m185_emNatCast 30 * k + m185_emNatCast 30) * k + m185_emNatCast 10) =
-      (((m185_emNatCast 30 * k + m185_emNatCast 60) * k + m185_emNatCast 90) * k +
-       m185_emNatCast 60) * k + m185_emNatCast 16 := by
+      ((((cas_emNatCast 30 * k + cas_emNatCast 60) * k + cas_emNatCast 60) * k +
+        cas_emNatCast 30) * k + cas_emNatCast 6) +
+      ((cas_emNatCast 30 * k + cas_emNatCast 30) * k + cas_emNatCast 10) =
+      (((cas_emNatCast 30 * k + cas_emNatCast 60) * k + cas_emNatCast 90) * k +
+       cas_emNatCast 60) * k + cas_emNatCast 16 := by
     rw [p185b_horner_add, p185b_horner_add,
-        NonOrderedField.add_assoc ((m185_emNatCast 30 * k + m185_emNatCast 60) * k)
-          (m185_emNatCast 60) (m185_emNatCast 30),
+        NonOrderedField.add_assoc ((cas_emNatCast 30 * k + cas_emNatCast 60) * k)
+          (cas_emNatCast 60) (cas_emNatCast 30),
         ← p185a_natEmbedField_add 60 30,
         ← p185a_natEmbedField_add 30 30,
         ← p185a_natEmbedField_add 6 10]
   rw [hcomb]
-  let R := (((m185_emNatCast 30 * k + m185_emNatCast 60) * k + m185_emNatCast 90) * k +
-            m185_emNatCast 60) * k
-  change (R + m185_emNatCast 15) - (R + m185_emNatCast 16) = -(1 : K)
-  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left R (m185_emNatCast 15) (m185_emNatCast 16)]
-  show m185_emNatCast 15 - (m185_emNatCast 15 + 1) = -(1 : K)
-  rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (m185_emNatCast 15 + 1) (m185_emNatCast 15),
+  let R := (((cas_emNatCast 30 * k + cas_emNatCast 60) * k + cas_emNatCast 90) * k +
+            cas_emNatCast 60) * k
+  change (R + cas_emNatCast 15) - (R + cas_emNatCast 16) = -(1 : K)
+  rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left R (cas_emNatCast 15) (cas_emNatCast 16)]
+  show cas_emNatCast 15 - (cas_emNatCast 15 + 1) = -(1 : K)
+  rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (cas_emNatCast 15 + 1) (cas_emNatCast 15),
       _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel]
 
 private theorem p185b_pow5_zero {K : Type u} [NonOrderedField K] :
-    m185_boyerPow (0 : K) 5 = 0 := by
-  show (m185_boyerPow (0 : K) 4) * (0 : K) = 0
+    cas_boyerPow (0 : K) 5 = 0 := by
+  show (cas_boyerPow (0 : K) 4) * (0 : K) = 0
   exact NonOrderedField.mul_zero _
 
 private theorem p185b_em_quartic_mid_sum {K : Type u} [NonOrderedField K] :
     ∀ (N : Nat),
       finSum N (fun i : Fin N =>
-        15 * m185_boyerPow (2 * m185_emNatCast (K := K) i.val + 1) 4) -
-      48 * m185_boyerPow (m185_emNatCast (K := K) N) 5 +
-      40 * m185_boyerPow (m185_emNatCast (K := K) N) 3 =
-      7 * m185_emNatCast (K := K) N := by
+        15 * cas_boyerPow (2 * cas_emNatCast (K := K) i.val + 1) 4) -
+      48 * cas_boyerPow (cas_emNatCast (K := K) N) 5 +
+      40 * cas_boyerPow (cas_emNatCast (K := K) N) 3 =
+      7 * cas_emNatCast (K := K) N := by
   intro N
   induction N with
   | zero =>
-    change (0 : K) - 48 * m185_boyerPow (0 : K) 5 + 40 * m185_boyerPow (0 : K) 3 = 7 * (0 : K)
+    change (0 : K) - 48 * cas_boyerPow (0 : K) 5 + 40 * cas_boyerPow (0 : K) 3 = 7 * (0 : K)
     rw [p185b_pow5_zero, p185b_pow3_zero, NonOrderedField.mul_zero,
         NonOrderedField.mul_zero, NonOrderedField.mul_zero,
         _root_.AxiomaticCircuits.NonOrderedField.sub_zero, _root_.AxiomaticCircuits.add_zero]
   | succ N ih =>
-    let k : K := m185_emNatCast (K := K) N
+    let k : K := cas_emNatCast (K := K) N
     let SN : K := finSum N (fun i : Fin N =>
-      15 * m185_boyerPow (2 * m185_emNatCast (K := K) i.val + 1) 4)
-    let B0 : K := (48 : K) * m185_boyerPow k 5 - 40 * m185_boyerPow k 3
-    let B1 : K := (48 : K) * m185_boyerPow (k + 1) 5 - 40 * m185_boyerPow (k + 1) 3
-    change (SN + 15 * m185_boyerPow (2 * k + 1) 4) -
-           48 * m185_boyerPow (k + 1) 5 + 40 * m185_boyerPow (k + 1) 3 = 7 * (k + 1)
+      15 * cas_boyerPow (2 * cas_emNatCast (K := K) i.val + 1) 4)
+    let B0 : K := (48 : K) * cas_boyerPow k 5 - 40 * cas_boyerPow k 3
+    let B1 : K := (48 : K) * cas_boyerPow (k + 1) 5 - 40 * cas_boyerPow (k + 1) 3
+    change (SN + 15 * cas_boyerPow (2 * k + 1) 4) -
+           48 * cas_boyerPow (k + 1) 5 + 40 * cas_boyerPow (k + 1) 3 = 7 * (k + 1)
     rw [_root_.AxiomaticCircuits.shared_750_p185b_nof_sub_add_eq_sub_sub]
-    change (SN + 15 * m185_boyerPow (2 * k + 1) 4) - B1 = 7 * (k + 1)
+    change (SN + 15 * cas_boyerPow (2 * k + 1) 4) - B1 = 7 * (k + 1)
     have hih : SN - B0 = 7 * k := by
-      change SN - (48 * m185_boyerPow k 5 - 40 * m185_boyerPow k 3) = 7 * k
+      change SN - (48 * cas_boyerPow k 5 - 40 * cas_boyerPow k 3) = 7 * k
       rw [← _root_.AxiomaticCircuits.shared_750_p185b_nof_sub_add_eq_sub_sub]
       exact ih
     have hBdiff : B1 - B0 =
-        48 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) -
-        40 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) := by
+        48 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) -
+        40 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) := by
       unfold B1 B0
       rw [_root_.AxiomaticCircuits.shared_848_p185b_nof_sub_sub_sub_comm,
           ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 48, ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 40]
-    calc (SN + 15 * m185_boyerPow (2 * k + 1) 4) - B1
-      _ = (SN - B0) + (15 * m185_boyerPow (2 * k + 1) 4 - (B1 - B0)) :=
+    calc (SN + 15 * cas_boyerPow (2 * k + 1) 4) - B1
+      _ = (SN - B0) + (15 * cas_boyerPow (2 * k + 1) 4 - (B1 - B0)) :=
         _root_.AxiomaticCircuits.shared_869_p185b_nof_telescope_step SN _ B0 B1
       _ = 7 * k + 7 := by
         rw [hih, hBdiff, ← _root_.AxiomaticCircuits.shared_750_p185b_nof_sub_add_eq_sub_sub, p185b_em_quartic_mid_cell k]
@@ -3317,56 +3317,56 @@ private theorem p185b_em_quartic_mid_sum {K : Type u} [NonOrderedField K] :
 private theorem p185b_em_quartic_trap_sum {K : Type u} [NonOrderedField K] :
     ∀ (N : Nat),
       finSum N (fun i : Fin N =>
-        15 * (m185_boyerPow (m185_emNatCast (K := K) i.val) 4 +
-              m185_boyerPow (m185_emNatCast (K := K) i.val + 1) 4)) -
-      6 * m185_boyerPow (m185_emNatCast (K := K) N) 5 -
-      10 * m185_boyerPow (m185_emNatCast (K := K) N) 3 =
-      -(m185_emNatCast (K := K) N) := by
+        15 * (cas_boyerPow (cas_emNatCast (K := K) i.val) 4 +
+              cas_boyerPow (cas_emNatCast (K := K) i.val + 1) 4)) -
+      6 * cas_boyerPow (cas_emNatCast (K := K) N) 5 -
+      10 * cas_boyerPow (cas_emNatCast (K := K) N) 3 =
+      -(cas_emNatCast (K := K) N) := by
   intro N
   induction N with
   | zero =>
-    change (0 : K) - 6 * m185_boyerPow (0 : K) 5 - 10 * m185_boyerPow (0 : K) 3 = -(0 : K)
+    change (0 : K) - 6 * cas_boyerPow (0 : K) 5 - 10 * cas_boyerPow (0 : K) 3 = -(0 : K)
     rw [p185b_pow5_zero, p185b_pow3_zero, NonOrderedField.mul_zero,
         NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero,
         _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
   | succ N ih =>
-    let k : K := m185_emNatCast (K := K) N
+    let k : K := cas_emNatCast (K := K) N
     let SN : K := finSum N (fun i : Fin N =>
-      15 * (m185_boyerPow (m185_emNatCast (K := K) i.val) 4 +
-            m185_boyerPow (m185_emNatCast (K := K) i.val + 1) 4))
-    let B0 : K := (6 : K) * m185_boyerPow k 5 + 10 * m185_boyerPow k 3
-    let B1 : K := (6 : K) * m185_boyerPow (k + 1) 5 + 10 * m185_boyerPow (k + 1) 3
-    change (SN + 15 * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4)) -
-           6 * m185_boyerPow (k + 1) 5 - 10 * m185_boyerPow (k + 1) 3 = -(k + 1)
+      15 * (cas_boyerPow (cas_emNatCast (K := K) i.val) 4 +
+            cas_boyerPow (cas_emNatCast (K := K) i.val + 1) 4))
+    let B0 : K := (6 : K) * cas_boyerPow k 5 + 10 * cas_boyerPow k 3
+    let B1 : K := (6 : K) * cas_boyerPow (k + 1) 5 + 10 * cas_boyerPow (k + 1) 3
+    change (SN + 15 * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4)) -
+           6 * cas_boyerPow (k + 1) 5 - 10 * cas_boyerPow (k + 1) 3 = -(k + 1)
     rw [_root_.AxiomaticCircuits.shared_303_p185j_nof_sub_sub]
-    change (SN + 15 * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4)) - B1 = -(k + 1)
+    change (SN + 15 * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4)) - B1 = -(k + 1)
     have hih : SN - B0 = -k := by
-      change SN - (6 * m185_boyerPow k 5 + 10 * m185_boyerPow k 3) = -k
+      change SN - (6 * cas_boyerPow k 5 + 10 * cas_boyerPow k 3) = -k
       rw [← _root_.AxiomaticCircuits.shared_303_p185j_nof_sub_sub]
       exact ih
     have hBdiff : B1 - B0 =
-        6 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) +
-        10 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) := by
+        6 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) +
+        10 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) := by
       unfold B1 B0
       rw [← _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm,
           ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 6, ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub 10]
-    calc (SN + 15 * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4)) - B1
-      _ = (SN - B0) + (15 * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4) - (B1 - B0)) :=
+    calc (SN + 15 * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4)) - B1
+      _ = (SN - B0) + (15 * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4) - (B1 - B0)) :=
         _root_.AxiomaticCircuits.shared_869_p185b_nof_telescope_step SN _ B0 B1
       _ = (-k) + (-(1 : K)) := by
         rw [hih, hBdiff, ← _root_.AxiomaticCircuits.shared_303_p185j_nof_sub_sub, p185b_em_quartic_trap_cell k]
       _ = -(k + 1) := (_root_.AxiomaticCircuits.NonOrderedField.neg_add k 1).symm
 
 /-- `GF(5)` Fermat quartic residue & Bernoulli `B_4` power-sum obstruction certificate. -/
-theorem m185_gf5_bernoulli_b4_power_sums :
+theorem cas_gf5_bernoulli_b4_power_sums :
     (∀ q : Nat, 4 * q ≠ 2) ∧
     ((NonOrderedField.sq GF5.z0 + NonOrderedField.sq GF5.z1) +
      NonOrderedField.sq GF5.z2 + NonOrderedField.sq GF5.z3 +
      NonOrderedField.sq GF5.z4 = GF5.z0) ∧
-    (∀ x : GF5, x ≠ GF5.z0 → m185_boyerPow x 4 = GF5.z1) ∧
-    ((m185_boyerPow GF5.z0 4 + m185_boyerPow GF5.z1 4) +
-     m185_boyerPow GF5.z2 4 + m185_boyerPow GF5.z3 4 +
-     m185_boyerPow GF5.z4 4 = -GF5.z1) := by
+    (∀ x : GF5, x ≠ GF5.z0 → cas_boyerPow x 4 = GF5.z1) ∧
+    ((cas_boyerPow GF5.z0 4 + cas_boyerPow GF5.z1 4) +
+     cas_boyerPow GF5.z2 4 + cas_boyerPow GF5.z3 4 +
+     cas_boyerPow GF5.z4 4 = -GF5.z1) := by
   have h_not_two : ∀ q : Nat, p185b_isTwoNat (4 * q) → False
     | 0 => fun hf => hf
     | _ + 1 => fun hf => hf
@@ -3377,7 +3377,7 @@ theorem m185_gf5_bernoulli_b4_power_sums :
   | z0 => exact False.elim (hx rfl)
   | z1 => rfl | z2 => rfl | z3 => rfl | z4 => rfl
 
-/-- **Theorem 185.8 (`m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole`)**:
+/-- **Theorem 185.8 (`cas_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole`)**:
     **Quartic Discrete Euler-Maclaurin Bernoulli `B_4 = -1/30`, 1D vs 3D Casimir Sign Flip
     (`ζ(-1) = -1/12 < 0` vs `ζ(-3) = +1/120 > 0`), and Clausen–von Staudt Characteristic-5 Pole Dichotomy**:
     1. Over ANY `[NonOrderedField K]`, proves the exact cleared-denominator quartic cell-midpoint
@@ -3397,27 +3397,27 @@ theorem m185_gf5_bernoulli_b4_power_sums :
        (`(5 : L) = 0`), `(30 : L) = 0 ∧ (120 : L) = 0 ∧ (240 : L) = 0` while the cleared quartic
        numerators remain nonzero (`(7 : L) ≠ 0`, `-(1 : L) ≠ 0`), obstructing any `b4, m4 : L`
        with `30 * b4 = -1` or `240 * m4 = 7`! -/
-theorem m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
+theorem cas_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
     {K : Type u} [NonOrderedField K] :
     (∀ k : K,
-      15 * m185_boyerPow (2 * k + 1) 4 -
-        48 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) +
-        40 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = (7 : K) ∧
-      15 * (m185_boyerPow k 4 + m185_boyerPow (k + 1) 4) -
-        6 * (m185_boyerPow (k + 1) 5 - m185_boyerPow k 5) -
-        10 * (m185_boyerPow (k + 1) 3 - m185_boyerPow k 3) = -(1 : K)) ∧
+      15 * cas_boyerPow (2 * k + 1) 4 -
+        48 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) +
+        40 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = (7 : K) ∧
+      15 * (cas_boyerPow k 4 + cas_boyerPow (k + 1) 4) -
+        6 * (cas_boyerPow (k + 1) 5 - cas_boyerPow k 5) -
+        10 * (cas_boyerPow (k + 1) 3 - cas_boyerPow k 3) = -(1 : K)) ∧
     (∀ N : Nat,
       finSum N (fun i : Fin N =>
-        15 * m185_boyerPow (2 * m185_emNatCast (K := K) i.val + 1) 4) -
-      48 * m185_boyerPow (m185_emNatCast (K := K) N) 5 +
-      40 * m185_boyerPow (m185_emNatCast (K := K) N) 3 =
-      7 * m185_emNatCast (K := K) N ∧
+        15 * cas_boyerPow (2 * cas_emNatCast (K := K) i.val + 1) 4) -
+      48 * cas_boyerPow (cas_emNatCast (K := K) N) 5 +
+      40 * cas_boyerPow (cas_emNatCast (K := K) N) 3 =
+      7 * cas_emNatCast (K := K) N ∧
       finSum N (fun i : Fin N =>
-        15 * (m185_boyerPow (m185_emNatCast (K := K) i.val) 4 +
-              m185_boyerPow (m185_emNatCast (K := K) i.val + 1) 4)) -
-      6 * m185_boyerPow (m185_emNatCast (K := K) N) 5 -
-      10 * m185_boyerPow (m185_emNatCast (K := K) N) 3 =
-      -(m185_emNatCast (K := K) N)) ∧
+        15 * (cas_boyerPow (cas_emNatCast (K := K) i.val) 4 +
+              cas_boyerPow (cas_emNatCast (K := K) i.val + 1) 4)) -
+      6 * cas_boyerPow (cas_emNatCast (K := K) N) 5 -
+      10 * cas_boyerPow (cas_emNatCast (K := K) N) 3 =
+      -(cas_emNatCast (K := K) N)) ∧
     (∀ {F : Type v} [OrderedField F],
       let B2 : F := (1 : F) / 6
       let B4 : F := -((1 : F) / 30)
@@ -3431,7 +3431,7 @@ theorem m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
       zeta1D < (0 : F) ∧
       (0 : F) < zeta3D ∧
       B2 * B4 < (0 : F)) ∧
-    ((∀ x : GF5, x ≠ GF5.z0 → m185_boyerPow x 4 = GF5.z1) ∧
+    ((∀ x : GF5, x ≠ GF5.z0 → cas_boyerPow x 4 = GF5.z1) ∧
      (∀ {L : Type w} [NonOrderedField L], (5 : L) = 0 →
        (30 : L) = 0 ∧ (120 : L) = 0 ∧ (240 : L) = 0 ∧
        (7 : L) ≠ 0 ∧ -(1 : L) ≠ 0 ∧
@@ -3497,8 +3497,8 @@ theorem m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
           _root_.AxiomaticCircuits.NonOrderedField.div_add_div_same, _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same,
           ha6_10, ← _root_.AxiomaticCircuits.shared_146_p186i_nof_neg_div]
       have h15_16 : (15 : F) - (16 : F) = -(1 : F) := by
-        show m185_emNatCast 15 - (m185_emNatCast 15 + 1) = -(1 : F)
-        rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (m185_emNatCast 15 + 1) (m185_emNatCast 15),
+        show cas_emNatCast 15 - (cas_emNatCast 15 + 1) = -(1 : F)
+        rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (cas_emNatCast 15 + 1) (cas_emNatCast 15),
             _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel]
       rw [h15_16]
     have h_boyer3d : (-((7 : F) / 8)) * B4 = (7 : F) / 240 := by
@@ -3543,38 +3543,38 @@ theorem m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
       exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos
         (OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos h01 h6_pos) (_root_.AxiomaticCircuits.div_pos h01 h30_pos))
     exact ⟨h_f1, h_f2, h_boyer3d, h_z1, h_z3, h_z1_neg, h_z3_pos, h_b2b4_neg⟩
-  · refine ⟨m185_gf5_bernoulli_b4_power_sums.2.2.1, ?_⟩
+  · refine ⟨cas_gf5_bernoulli_b4_power_sums.2.2.1, ?_⟩
     intro L _ h5L
     have h30_0 : (30 : L) = 0 := by
-      change m185_emNatCast (K := L) (5 * 6) = 0
+      change cas_emNatCast (K := L) (5 * 6) = 0
       rw [p185b_emNatCast_mul 5 6]
-      change (5 : L) * m185_emNatCast 6 = 0
+      change (5 : L) * cas_emNatCast 6 = 0
       rw [h5L, NonOrderedField.zero_mul]
     have h120_0 : (120 : L) = 0 := by
-      change m185_emNatCast (K := L) (5 * 24) = 0
+      change cas_emNatCast (K := L) (5 * 24) = 0
       rw [p185b_emNatCast_mul 5 24]
-      change (5 : L) * m185_emNatCast 24 = 0
+      change (5 : L) * cas_emNatCast 24 = 0
       rw [h5L, NonOrderedField.zero_mul]
     have h240_0 : (240 : L) = 0 := by
-      change m185_emNatCast (K := L) (5 * 48) = 0
+      change cas_emNatCast (K := L) (5 * 48) = 0
       rw [p185b_emNatCast_mul 5 48]
-      change (5 : L) * m185_emNatCast 48 = 0
+      change (5 : L) * cas_emNatCast 48 = 0
       rw [h5L, NonOrderedField.zero_mul]
     have h_char5 : ((((1 : L) + 1) + 1) + 1) + 1 = 0 := by
       rw [← p185b_char5_five_eq]
       exact h5L
-    have hcat := m177_gf5_model_theoretic_categoricity (K := L) h_char5
-    let homL : m177_FieldHom GF5 L :=
-      { toFun := m177_gf5PrimeMap
+    have hcat := smc_gf5_model_theoretic_categoricity (K := L) h_char5
+    let homL : smc_FieldHom GF5 L :=
+      { toFun := smc_gf5PrimeMap
         map_zero := rfl
         map_one := rfl
         map_add := hcat.1
         map_mul := hcat.2.1 }
-    have hpres := m177_fieldHom_preserves_neg_sub_nonzero_and_inv homL
-    have h7_eq : (7 : L) = m177_gf5PrimeMap GF5.z2 := by
-      change m185_emNatCast (K := L) (5 + 2) = (1 : L) + 1
+    have hpres := smc_fieldHom_preserves_neg_sub_nonzero_and_inv homL
+    have h7_eq : (7 : L) = smc_gf5PrimeMap GF5.z2 := by
+      change cas_emNatCast (K := L) (5 + 2) = (1 : L) + 1
       rw [p185a_natEmbedField_add 5 2]
-      change (5 : L) + m185_emNatCast 2 = (1 : L) + 1
+      change (5 : L) + cas_emNatCast 2 = (1 : L) + 1
       rw [h5L, _root_.AxiomaticCircuits.zero_add, p185b_emNatCast_two]
       rfl
     have h7_ne : (7 : L) ≠ 0 := by
@@ -3600,29 +3600,29 @@ theorem m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
     exact ⟨h30_0, h120_0, h240_0, h7_ne, hneg1_ne, h_no_b4, h_no_m4⟩
 
 /-!
-### Theorem 185.9 (`m185_projective_mobius_cross_ratio_invariance_of_casimir_cocycle`):
+### Theorem 185.9 (`cas_projective_mobius_cross_ratio_invariance_of_casimir_cocycle`):
 ### Projective `P^1(K)` Cross-Ratio Realization & `GL(2, K)` Möbius Gauge Invariance of Casimir Cocycle
 -/
 
 /-- Homogeneous symplectic `2×2` determinant `[p, q] = x1 * y2 - y1 * x2` on `K × K`. -/
-def m185_p1HomDet2 {K : Type u} [NonOrderedField K] (p q : K × K) : K :=
+def cas_p1HomDet2 {K : Type u} [NonOrderedField K] (p q : K × K) : K :=
   p.1 * q.2 - p.2 * q.1
 
 /-- Homogeneous 4-point projective cross-ratio on `P^1(K)`:
     `CR(p1, p2; p3, p4) = ((x1*y3 - y1*x3)*(x2*y4 - y2*x4)) / ((x1*y4 - y1*x4)*(x2*y3 - y2*x3))`. -/
-def m185_p1HomCrossRatio {K : Type u} [NonOrderedField K] (p1 p2 p3 p4 : K × K) : K :=
-  (m185_p1HomDet2 p1 p3 * m185_p1HomDet2 p2 p4) /
-  (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3)
+def cas_p1HomCrossRatio {K : Type u} [NonOrderedField K] (p1 p2 p3 p4 : K × K) : K :=
+  (cas_p1HomDet2 p1 p3 * cas_p1HomDet2 p2 p4) /
+  (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3)
 
 /-- Linear homogeneous `GL(2, K)` Möbius action `(x, y) ↦ (a*x + b*y, c*x + d*y)` on `P^1(K)`. -/
-def m185_p1MobiusAct {K : Type u} [NonOrderedField K] (a b c d : K) (p : K × K) : K × K :=
+def cas_p1MobiusAct {K : Type u} [NonOrderedField K] (a b c d : K) (p : K × K) : K × K :=
   (a * p.1 + b * p.2, c * p.1 + d * p.2)
 
 private theorem p185b_p1_det2_scale {K : Type u} [NonOrderedField K]
     (l1 l2 : K) (p q : K × K) :
-    m185_p1HomDet2 (l1 * p.1, l1 * p.2) (l2 * q.1, l2 * q.2) =
-      (l1 * l2) * m185_p1HomDet2 p q := by
-  unfold m185_p1HomDet2
+    cas_p1HomDet2 (l1 * p.1, l1 * p.2) (l2 * q.1, l2 * q.2) =
+      (l1 * l2) * cas_p1HomDet2 p q := by
+  unfold cas_p1HomDet2
   show (l1 * p.1) * (l2 * q.2) - (l1 * p.2) * (l2 * q.1) =
        (l1 * l2) * (p.1 * q.2 - p.2 * q.1)
   rw [NonOrderedField.mul_mul_mul_comm l1 p.1 l2 q.2,
@@ -3631,9 +3631,9 @@ private theorem p185b_p1_det2_scale {K : Type u} [NonOrderedField K]
 
 private theorem p185b_p1_det2_mobius_covariant {K : Type u} [NonOrderedField K]
     (a b c d : K) (p q : K × K) :
-    m185_p1HomDet2 (m185_p1MobiusAct a b c d p) (m185_p1MobiusAct a b c d q) =
-      (a * d - b * c) * m185_p1HomDet2 p q := by
-  unfold m185_p1HomDet2 m185_p1MobiusAct
+    cas_p1HomDet2 (cas_p1MobiusAct a b c d p) (cas_p1MobiusAct a b c d q) =
+      (a * d - b * c) * cas_p1HomDet2 p q := by
+  unfold cas_p1HomDet2 cas_p1MobiusAct
   let x1 := p.1
   let y1 := p.2
   let x2 := q.1
@@ -3684,10 +3684,10 @@ private theorem p185b_p1_det2_mobius_covariant {K : Type u} [NonOrderedField K]
 
 private theorem p185b_p1_plucker_syzygy {K : Type u} [NonOrderedField K]
     (p1 p2 p3 p4 : K × K) :
-    m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3 -
-      m185_p1HomDet2 p1 p3 * m185_p1HomDet2 p2 p4 =
-    m185_p1HomDet2 p1 p2 * m185_p1HomDet2 p4 p3 := by
-  unfold m185_p1HomDet2
+    cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3 -
+      cas_p1HomDet2 p1 p3 * cas_p1HomDet2 p2 p4 =
+    cas_p1HomDet2 p1 p2 * cas_p1HomDet2 p4 p3 := by
+  unfold cas_p1HomDet2
   let x1 := p1.1; let y1 := p1.2
   let x2 := p2.1; let y2 := p2.2
   let x3 := p3.1; let y3 := p3.2
@@ -3713,7 +3713,7 @@ private theorem p185b_p1_plucker_syzygy {K : Type u} [NonOrderedField K]
   rw [h1, h2, p185b_nof_sub_sub_sub_left]
   exact (_root_.AxiomaticCircuits.shared_120_p185b_nof_sub_mul_sub (x1 * y2) (y1 * x2) (x4 * y3) (y4 * x3)).symm
 
-/-- **Theorem 185.9 (`m185_projective_mobius_cross_ratio_invariance_of_casimir_cocycle`)**:
+/-- **Theorem 185.9 (`cas_projective_mobius_cross_ratio_invariance_of_casimir_cocycle`)**:
     **Projective `P^1(K)` Cross-Ratio Realization & `GL(2, K)` Möbius Impedance-Matching Gauge
     Invariance of the 2-Body Scattering Casimir Cocycle**:
     Over ANY `[NonOrderedField K]` (including `[OrderedField F]`, `ComplexExt F`, and `GF5`):
@@ -3730,154 +3730,154 @@ private theorem p185b_p1_plucker_syzygy {K : Type u} [NonOrderedField K]
        four homogeneous interface points `[x_i : y_i]` on `P^1(K)` preserves both the general
        cross-ratio `(x1*y3 - y1*x3)*(x2*y4 - y2*x4) / ((x1*y4 - y1*x4)*(x2*y3 - y2*x3))` and the
        Casimir secular cocycle `1 - r1 * r2` identically! -/
-theorem m185_projective_mobius_cross_ratio_invariance_of_casimir_cocycle
+theorem cas_projective_mobius_cross_ratio_invariance_of_casimir_cocycle
     {K : Type u} [NonOrderedField K] :
     (∀ r1 r2 : K,
-      m185_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = r1 * r2 ∧
-      1 - m185_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = 1 - r1 * r2 ∧
-      m185_p1HomCrossRatio (0, 1) (r1, 1) (1, 0) (1, r2) = 1 - r1 * r2 ∧
-      m185_p1HomCrossRatio (1, 1) (1, 0) (r1 * r2, 1) (0, 1) = 1 - r1 * r2) ∧
+      cas_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = r1 * r2 ∧
+      1 - cas_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = 1 - r1 * r2 ∧
+      cas_p1HomCrossRatio (0, 1) (r1, 1) (1, 0) (1, r2) = 1 - r1 * r2 ∧
+      cas_p1HomCrossRatio (1, 1) (1, 0) (r1 * r2, 1) (0, 1) = 1 - r1 * r2) ∧
     (∀ (p1 p2 p3 p4 : K × K),
-      m185_p1HomDet2 p1 p4 ≠ 0 → m185_p1HomDet2 p2 p3 ≠ 0 →
-      1 - m185_p1HomCrossRatio p1 p2 p3 p4 = m185_p1HomCrossRatio p1 p3 p2 p4) ∧
+      cas_p1HomDet2 p1 p4 ≠ 0 → cas_p1HomDet2 p2 p3 ≠ 0 →
+      1 - cas_p1HomCrossRatio p1 p2 p3 p4 = cas_p1HomCrossRatio p1 p3 p2 p4) ∧
     (∀ (l1 l2 l3 l4 : K) (p1 p2 p3 p4 : K × K),
       l1 ≠ 0 → l2 ≠ 0 → l3 ≠ 0 → l4 ≠ 0 →
-      m185_p1HomDet2 p1 p4 ≠ 0 → m185_p1HomDet2 p2 p3 ≠ 0 →
-      m185_p1HomCrossRatio (l1 * p1.1, l1 * p1.2) (l2 * p2.1, l2 * p2.2)
+      cas_p1HomDet2 p1 p4 ≠ 0 → cas_p1HomDet2 p2 p3 ≠ 0 →
+      cas_p1HomCrossRatio (l1 * p1.1, l1 * p1.2) (l2 * p2.1, l2 * p2.2)
                            (l3 * p3.1, l3 * p3.2) (l4 * p4.1, l4 * p4.2) =
-      m185_p1HomCrossRatio p1 p2 p3 p4) ∧
+      cas_p1HomCrossRatio p1 p2 p3 p4) ∧
     (∀ (a b c d : K) (p1 p2 p3 p4 : K × K),
       a * d - b * c ≠ 0 →
-      m185_p1HomDet2 p1 p4 ≠ 0 → m185_p1HomDet2 p2 p3 ≠ 0 →
-      m185_p1HomCrossRatio (m185_p1MobiusAct a b c d p1)
-                           (m185_p1MobiusAct a b c d p2)
-                           (m185_p1MobiusAct a b c d p3)
-                           (m185_p1MobiusAct a b c d p4) =
-      m185_p1HomCrossRatio p1 p2 p3 p4) ∧
+      cas_p1HomDet2 p1 p4 ≠ 0 → cas_p1HomDet2 p2 p3 ≠ 0 →
+      cas_p1HomCrossRatio (cas_p1MobiusAct a b c d p1)
+                           (cas_p1MobiusAct a b c d p2)
+                           (cas_p1MobiusAct a b c d p3)
+                           (cas_p1MobiusAct a b c d p4) =
+      cas_p1HomCrossRatio p1 p2 p3 p4) ∧
     (∀ (a b c d r1 r2 : K),
       a * d - b * c ≠ 0 →
-      m185_p1HomCrossRatio (m185_p1MobiusAct a b c d (0, 1))
-                           (m185_p1MobiusAct a b c d (r1, 1))
-                           (m185_p1MobiusAct a b c d (1, 0))
-                           (m185_p1MobiusAct a b c d (1, r2)) =
+      cas_p1HomCrossRatio (cas_p1MobiusAct a b c d (0, 1))
+                           (cas_p1MobiusAct a b c d (r1, 1))
+                           (cas_p1MobiusAct a b c d (1, 0))
+                           (cas_p1MobiusAct a b c d (1, r2)) =
       1 - r1 * r2 ∧
-      m185_p1HomCrossRatio (m185_p1MobiusAct a b c d (1, 1))
-                           (m185_p1MobiusAct a b c d (1, 0))
-                           (m185_p1MobiusAct a b c d (r1 * r2, 1))
-                           (m185_p1MobiusAct a b c d (0, 1)) =
+      cas_p1HomCrossRatio (cas_p1MobiusAct a b c d (1, 1))
+                           (cas_p1MobiusAct a b c d (1, 0))
+                           (cas_p1MobiusAct a b c d (r1 * r2, 1))
+                           (cas_p1MobiusAct a b c d (0, 1)) =
       1 - r1 * r2) := by
   have hn1_ne : -(1 : K) ≠ 0 := by
     intro h0
     have h10 : (1 : K) = 0 := by
       rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_neg (1 : K), h0, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
     exact NonOrderedField.one_ne_zero h10
-  have hd_0_1r2 : ∀ r2 : K, m185_p1HomDet2 (0, 1) (1, r2) = -(1 : K) := by
+  have hd_0_1r2 : ∀ r2 : K, cas_p1HomDet2 (0, 1) (1, r2) = -(1 : K) := by
     intro r2
     show (0 : K) * r2 - (1 : K) * 1 = -(1 : K)
     rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
-  have hd_r1_inf : ∀ r1 : K, m185_p1HomDet2 (r1, 1) (1, 0) = -(1 : K) := by
+  have hd_r1_inf : ∀ r1 : K, cas_p1HomDet2 (r1, 1) (1, 0) = -(1 : K) := by
     intro r1
     show r1 * (0 : K) - (1 : K) * 1 = -(1 : K)
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
-  have hd_1_0 : m185_p1HomDet2 ((1 : K), 1) (0, 1) = (1 : K) := by
+  have hd_1_0 : cas_p1HomDet2 ((1 : K), 1) (0, 1) = (1 : K) := by
     show (1 : K) * 1 - (1 : K) * 0 = 1
     rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-  have hd_inf_rr : ∀ r1 r2 : K, m185_p1HomDet2 ((1 : K), 0) (r1 * r2, 1) = (1 : K) := by
+  have hd_inf_rr : ∀ r1 r2 : K, cas_p1HomDet2 ((1 : K), 0) (r1 * r2, 1) = (1 : K) := by
     intro r1 r2
     show (1 : K) * 1 - (0 : K) * (r1 * r2) = 1
     rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
   have h_cr_eval : ∀ r1 r2 : K,
-      m185_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = r1 * r2 ∧
-      1 - m185_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = 1 - r1 * r2 ∧
-      m185_p1HomCrossRatio (0, 1) (r1, 1) (1, 0) (1, r2) = 1 - r1 * r2 ∧
-      m185_p1HomCrossRatio (1, 1) (1, 0) (r1 * r2, 1) (0, 1) = 1 - r1 * r2 := by
+      cas_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = r1 * r2 ∧
+      1 - cas_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = 1 - r1 * r2 ∧
+      cas_p1HomCrossRatio (0, 1) (r1, 1) (1, 0) (1, r2) = 1 - r1 * r2 ∧
+      cas_p1HomCrossRatio (1, 1) (1, 0) (r1 * r2, 1) (0, 1) = 1 - r1 * r2 := by
     intro r1 r2
-    have hd_0_r1 : m185_p1HomDet2 (0, 1) (r1, 1) = -r1 := by
+    have hd_0_r1 : cas_p1HomDet2 (0, 1) (r1, 1) = -r1 := by
       show (0 : K) * 1 - (1 : K) * r1 = -r1
       rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
-    have hd_inf_1r2 : m185_p1HomDet2 (1, 0) (1, r2) = r2 := by
+    have hd_inf_1r2 : cas_p1HomDet2 (1, 0) (1, r2) = r2 := by
       show (1 : K) * r2 - (0 : K) * 1 = r2
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-    have hd_inf_r1 : m185_p1HomDet2 (1, 0) (r1, 1) = (1 : K) := by
+    have hd_inf_r1 : cas_p1HomDet2 (1, 0) (r1, 1) = (1 : K) := by
       show (1 : K) * 1 - (0 : K) * r1 = 1
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-    have hd_0_inf : m185_p1HomDet2 (0, 1) (1, 0) = -(1 : K) := by
+    have hd_0_inf : cas_p1HomDet2 (0, 1) (1, 0) = -(1 : K) := by
       show (0 : K) * 0 - (1 : K) * 1 = -(1 : K)
       rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
-    have hd_r1_1r2 : m185_p1HomDet2 (r1, 1) (1, r2) = r1 * r2 - 1 := by
+    have hd_r1_1r2 : cas_p1HomDet2 (r1, 1) (1, r2) = r1 * r2 - 1 := by
       show r1 * r2 - (1 : K) * 1 = r1 * r2 - 1
       rw [_root_.AxiomaticCircuits.one_mul]
-    have hd_1_rr : m185_p1HomDet2 (1, 1) (r1 * r2, 1) = 1 - r1 * r2 := by
+    have hd_1_rr : cas_p1HomDet2 (1, 1) (r1 * r2, 1) = 1 - r1 * r2 := by
       show (1 : K) * 1 - (1 : K) * (r1 * r2) = 1 - r1 * r2
       rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.one_mul]
-    have hd_inf_0 : m185_p1HomDet2 ((1 : K), 0) (0, 1) = (1 : K) := by
+    have hd_inf_0 : cas_p1HomDet2 ((1 : K), 0) (0, 1) = (1 : K) := by
       show (1 : K) * 1 - (0 : K) * 0 = 1
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-    have hc1 : m185_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = r1 * r2 := by
-      unfold m185_p1HomCrossRatio
+    have hc1 : cas_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = r1 * r2 := by
+      unfold cas_p1HomCrossRatio
       rw [hd_0_r1, hd_inf_1r2, hd_0_1r2 r2, hd_inf_r1,
           _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.mul_one, p185b_nof_div_neg_one, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-    have hc2 : 1 - m185_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = 1 - r1 * r2 := by
+    have hc2 : 1 - cas_p1HomCrossRatio (0, 1) (1, 0) (r1, 1) (1, r2) = 1 - r1 * r2 := by
       rw [hc1]
-    have hc3 : m185_p1HomCrossRatio (0, 1) (r1, 1) (1, 0) (1, r2) = 1 - r1 * r2 := by
-      unfold m185_p1HomCrossRatio
+    have hc3 : cas_p1HomCrossRatio (0, 1) (r1, 1) (1, 0) (1, r2) = 1 - r1 * r2 := by
+      unfold cas_p1HomCrossRatio
       rw [hd_0_inf, hd_r1_1r2, hd_0_1r2 r2, hd_r1_inf r1,
           _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.div_one,
           _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_sub]
-    have hc4 : m185_p1HomCrossRatio (1, 1) (1, 0) (r1 * r2, 1) (0, 1) = 1 - r1 * r2 := by
-      unfold m185_p1HomCrossRatio
+    have hc4 : cas_p1HomCrossRatio (1, 1) (1, 0) (r1 * r2, 1) (0, 1) = 1 - r1 * r2 := by
+      unfold cas_p1HomCrossRatio
       rw [hd_1_rr, hd_inf_0, hd_1_0, hd_inf_rr r1 r2,
           _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.div_one]
     exact ⟨hc1, hc2, hc3, hc4⟩
   have h_compl :
       ∀ (p1 p2 p3 p4 : K × K),
-        m185_p1HomDet2 p1 p4 ≠ 0 → m185_p1HomDet2 p2 p3 ≠ 0 →
-        1 - m185_p1HomCrossRatio p1 p2 p3 p4 = m185_p1HomCrossRatio p1 p3 p2 p4 := by
+        cas_p1HomDet2 p1 p4 ≠ 0 → cas_p1HomDet2 p2 p3 ≠ 0 →
+        1 - cas_p1HomCrossRatio p1 p2 p3 p4 = cas_p1HomCrossRatio p1 p3 p2 p4 := by
     intro p1 p2 p3 p4 h14 h23
-    have hskew : ∀ u v : K × K, m185_p1HomDet2 v u = -(m185_p1HomDet2 u v) := by
+    have hskew : ∀ u v : K × K, cas_p1HomDet2 v u = -(cas_p1HomDet2 u v) := by
       intro u v
-      unfold m185_p1HomDet2
+      unfold cas_p1HomDet2
       rw [NonOrderedField.mul_comm v.1 u.2, NonOrderedField.mul_comm v.2 u.1,
           _root_.AxiomaticCircuits.NonOrderedField.neg_sub]
-    have h32_ne : m185_p1HomDet2 p3 p2 ≠ 0 := by
+    have h32_ne : cas_p1HomDet2 p3 p2 ≠ 0 := by
       intro h0
       rw [hskew p2 p3] at h0
-      have h23_0 : m185_p1HomDet2 p2 p3 = 0 := by
-        rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_neg (m185_p1HomDet2 p2 p3), h0, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
+      have h23_0 : cas_p1HomDet2 p2 p3 = 0 := by
+        rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_neg (cas_p1HomDet2 p2 p3), h0, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
       exact h23 h23_0
-    have hden : m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3 ≠ 0 :=
+    have hden : cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3 ≠ 0 :=
       NonOrderedField.mul_ne_zero h14 h23
-    unfold m185_p1HomCrossRatio
-    calc (1 : K) - (m185_p1HomDet2 p1 p3 * m185_p1HomDet2 p2 p4) /
-                   (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3)
-      _ = (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3) /
-          (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3) -
-          (m185_p1HomDet2 p1 p3 * m185_p1HomDet2 p2 p4) /
-          (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3) :=
+    unfold cas_p1HomCrossRatio
+    calc (1 : K) - (cas_p1HomDet2 p1 p3 * cas_p1HomDet2 p2 p4) /
+                   (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3)
+      _ = (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3) /
+          (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3) -
+          (cas_p1HomDet2 p1 p3 * cas_p1HomDet2 p2 p4) /
+          (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3) :=
         congrArg (fun x => x - _) (_root_.AxiomaticCircuits.NonOrderedField.div_self hden).symm
-      _ = (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3 -
-           m185_p1HomDet2 p1 p3 * m185_p1HomDet2 p2 p4) /
-          (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3) :=
+      _ = (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3 -
+           cas_p1HomDet2 p1 p3 * cas_p1HomDet2 p2 p4) /
+          (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3) :=
         _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same _ _ _
-      _ = (m185_p1HomDet2 p1 p2 * m185_p1HomDet2 p4 p3) /
-          (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3) := by
+      _ = (cas_p1HomDet2 p1 p2 * cas_p1HomDet2 p4 p3) /
+          (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3) := by
         rw [p185b_p1_plucker_syzygy]
-      _ = ((-(1 : K)) * (m185_p1HomDet2 p1 p2 * m185_p1HomDet2 p3 p4)) /
-          ((-(1 : K)) * (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p3 p2)) := by
+      _ = ((-(1 : K)) * (cas_p1HomDet2 p1 p2 * cas_p1HomDet2 p3 p4)) /
+          ((-(1 : K)) * (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p3 p2)) := by
         rw [hskew p3 p4, hskew p3 p2,
             NonOrderedField.mul_neg, NonOrderedField.mul_neg,
             _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_mul,
             _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.one_mul]
-      _ = (m185_p1HomDet2 p1 p2 * m185_p1HomDet2 p3 p4) /
-          (m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p3 p2) :=
+      _ = (cas_p1HomDet2 p1 p2 * cas_p1HomDet2 p3 p4) /
+          (cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p3 p2) :=
         (fun {_dx0} [_dx1 : _] _dx2 _dx3 {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (-(1 : K)) _ hn1_ne (NonOrderedField.mul_ne_zero h14 h32_ne)
   have h_scale :
       ∀ (l1 l2 l3 l4 : K) (p1 p2 p3 p4 : K × K),
         l1 ≠ 0 → l2 ≠ 0 → l3 ≠ 0 → l4 ≠ 0 →
-        m185_p1HomDet2 p1 p4 ≠ 0 → m185_p1HomDet2 p2 p3 ≠ 0 →
-        m185_p1HomCrossRatio (l1 * p1.1, l1 * p1.2) (l2 * p2.1, l2 * p2.2)
+        cas_p1HomDet2 p1 p4 ≠ 0 → cas_p1HomDet2 p2 p3 ≠ 0 →
+        cas_p1HomCrossRatio (l1 * p1.1, l1 * p1.2) (l2 * p2.1, l2 * p2.2)
                              (l3 * p3.1, l3 * p3.2) (l4 * p4.1, l4 * p4.2) =
-        m185_p1HomCrossRatio p1 p2 p3 p4 := by
+        cas_p1HomCrossRatio p1 p2 p3 p4 := by
     intro l1 l2 l3 l4 p1 p2 p3 p4 hl1 hl2 hl3 hl4 h14 h23
     let L4 := (l1 * l3) * (l2 * l4)
     have hL4_ne : L4 ≠ 0 :=
@@ -3888,9 +3888,9 @@ theorem m185_projective_mobius_cross_ratio_invariance_of_casimir_cocycle
         _ = (l1 * l2) * (l4 * l3) := NonOrderedField.mul_mul_mul_comm l1 l4 l2 l3
         _ = (l1 * l2) * (l3 * l4) := by rw [NonOrderedField.mul_comm l4 l3]
         _ = (l1 * l3) * (l2 * l4) := NonOrderedField.mul_mul_mul_comm l1 l2 l3 l4
-    have hden : m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3 ≠ 0 :=
+    have hden : cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3 ≠ 0 :=
       NonOrderedField.mul_ne_zero h14 h23
-    unfold m185_p1HomCrossRatio
+    unfold cas_p1HomCrossRatio
     rw [p185b_p1_det2_scale l1 l3 p1 p3,
         p185b_p1_det2_scale l2 l4 p2 p4,
         p185b_p1_det2_scale l1 l4 p1 p4,
@@ -3902,46 +3902,46 @@ theorem m185_projective_mobius_cross_ratio_invariance_of_casimir_cocycle
   have h_cr_mobius :
       ∀ (a b c d : K) (p1 p2 p3 p4 : K × K),
         a * d - b * c ≠ 0 →
-        m185_p1HomDet2 p1 p4 ≠ 0 → m185_p1HomDet2 p2 p3 ≠ 0 →
-        m185_p1HomCrossRatio (m185_p1MobiusAct a b c d p1)
-                             (m185_p1MobiusAct a b c d p2)
-                             (m185_p1MobiusAct a b c d p3)
-                             (m185_p1MobiusAct a b c d p4) =
-        m185_p1HomCrossRatio p1 p2 p3 p4 := by
+        cas_p1HomDet2 p1 p4 ≠ 0 → cas_p1HomDet2 p2 p3 ≠ 0 →
+        cas_p1HomCrossRatio (cas_p1MobiusAct a b c d p1)
+                             (cas_p1MobiusAct a b c d p2)
+                             (cas_p1MobiusAct a b c d p3)
+                             (cas_p1MobiusAct a b c d p4) =
+        cas_p1HomCrossRatio p1 p2 p3 p4 := by
     intro a b c d p1 p2 p3 p4 hdet h14 h23
     let Δ := a * d - b * c
     have hΔ2 : Δ * Δ ≠ 0 := NonOrderedField.mul_ne_zero hdet hdet
-    have hden : m185_p1HomDet2 p1 p4 * m185_p1HomDet2 p2 p3 ≠ 0 :=
+    have hden : cas_p1HomDet2 p1 p4 * cas_p1HomDet2 p2 p3 ≠ 0 :=
       NonOrderedField.mul_ne_zero h14 h23
-    unfold m185_p1HomCrossRatio
+    unfold cas_p1HomCrossRatio
     rw [p185b_p1_det2_mobius_covariant a b c d p1 p3,
         p185b_p1_det2_mobius_covariant a b c d p2 p4,
         p185b_p1_det2_mobius_covariant a b c d p1 p4,
         p185b_p1_det2_mobius_covariant a b c d p2 p3,
-        NonOrderedField.mul_mul_mul_comm Δ (m185_p1HomDet2 p1 p3) Δ (m185_p1HomDet2 p2 p4),
-        NonOrderedField.mul_mul_mul_comm Δ (m185_p1HomDet2 p1 p4) Δ (m185_p1HomDet2 p2 p3),
+        NonOrderedField.mul_mul_mul_comm Δ (cas_p1HomDet2 p1 p3) Δ (cas_p1HomDet2 p2 p4),
+        NonOrderedField.mul_mul_mul_comm Δ (cas_p1HomDet2 p1 p4) Δ (cas_p1HomDet2 p2 p3),
         (fun {_dx0} [_dx1 : _] _dx2 _dx3 {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_340_p177f2_nof_mul_div_mul_left _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (Δ * Δ) _ hΔ2 hden]
   have h_casimir_gauge :
       ∀ (a b c d r1 r2 : K),
         a * d - b * c ≠ 0 →
-        m185_p1HomCrossRatio (m185_p1MobiusAct a b c d (0, 1))
-                             (m185_p1MobiusAct a b c d (r1, 1))
-                             (m185_p1MobiusAct a b c d (1, 0))
-                             (m185_p1MobiusAct a b c d (1, r2)) =
+        cas_p1HomCrossRatio (cas_p1MobiusAct a b c d (0, 1))
+                             (cas_p1MobiusAct a b c d (r1, 1))
+                             (cas_p1MobiusAct a b c d (1, 0))
+                             (cas_p1MobiusAct a b c d (1, r2)) =
         1 - r1 * r2 ∧
-        m185_p1HomCrossRatio (m185_p1MobiusAct a b c d (1, 1))
-                             (m185_p1MobiusAct a b c d (1, 0))
-                             (m185_p1MobiusAct a b c d (r1 * r2, 1))
-                             (m185_p1MobiusAct a b c d (0, 1)) =
+        cas_p1HomCrossRatio (cas_p1MobiusAct a b c d (1, 1))
+                             (cas_p1MobiusAct a b c d (1, 0))
+                             (cas_p1MobiusAct a b c d (r1 * r2, 1))
+                             (cas_p1MobiusAct a b c d (0, 1)) =
         1 - r1 * r2 := by
     intro a b c d r1 r2 hdet
-    have h14_a : m185_p1HomDet2 ((0 : K), 1) (1, r2) ≠ 0 := by
+    have h14_a : cas_p1HomDet2 ((0 : K), 1) (1, r2) ≠ 0 := by
       rw [hd_0_1r2 r2]; exact hn1_ne
-    have h23_a : m185_p1HomDet2 (r1, 1) (1, 0) ≠ 0 := by
+    have h23_a : cas_p1HomDet2 (r1, 1) (1, 0) ≠ 0 := by
       rw [hd_r1_inf r1]; exact hn1_ne
-    have h14_b : m185_p1HomDet2 ((1 : K), 1) (0, 1) ≠ 0 := by
+    have h14_b : cas_p1HomDet2 ((1 : K), 1) (0, 1) ≠ 0 := by
       rw [hd_1_0]; exact NonOrderedField.one_ne_zero
-    have h23_b : m185_p1HomDet2 ((1 : K), 0) (r1 * r2, 1) ≠ 0 := by
+    have h23_b : cas_p1HomDet2 ((1 : K), 0) (r1 * r2, 1) ≠ 0 := by
       rw [hd_inf_rr r1 r2]; exact NonOrderedField.one_ne_zero
     constructor
     · rw [h_cr_mobius a b c d (0, 1) (r1, 1) (1, 0) (1, r2) hdet h14_a h23_a]
@@ -4111,7 +4111,7 @@ private theorem p185c_nof_add_add_sub_mid {K : Type u} [NonOrderedField K] (a b 
 
 theorem shared_312_p185c_nof_two_mul_two {K : Type u} [NonOrderedField K] :
     (2 : K) * 2 = 4 :=
-  _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul 2
+  _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul 2
 
 
 
@@ -4124,7 +4124,7 @@ theorem shared_324_p185c_nof_sq_add {K : Type u} [NonOrderedField K] (a b : K) :
     _ = ((a * a + a * b) + a * b) + b * b := by rw [NonOrderedField.mul_comm b a]
     _ = (a * a + (a * b + a * b)) + b * b := by
       rw [NonOrderedField.add_assoc (a * a) (a * b) (a * b)]
-    _ = (a * a + (2 : K) * (a * b)) + b * b := by rw [← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (a * b)]
+    _ = (a * a + (2 : K) * (a * b)) + b * b := by rw [← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (a * b)]
 
 theorem shared_710_p185c_nof_sq_sub {K : Type u} [NonOrderedField K] (a b : K) :
     NonOrderedField.sq (a - b) =
@@ -4185,105 +4185,105 @@ private theorem p185c_sub_mul_sub_mul {F : Type u} [OrderedField F] (a u x y : F
 
 
 
-/-! ### Public `2×2` and `3×3` Chiral Matrix & Smith-Chart Definitions (`m185_*`) -/
+/-! ### Public `2×2` and `3×3` Chiral Matrix & Smith-Chart Definitions (`cas_*`) -/
 
 /-- Explicit `2×2` polarization reflection matrix over any field `K`. -/
-structure m185_Mat2 (K : Type u) where
+structure cas_Mat2 (K : Type u) where
   m00 : K
   m01 : K
   m10 : K
   m11 : K
 
 /-- `2×2` identity matrix `I_2`. -/
-def m185_mat2Id {K : Type u} [NonOrderedField K] : m185_Mat2 K :=
+def cas_mat2Id {K : Type u} [NonOrderedField K] : cas_Mat2 K :=
   ⟨1, 0, 0, 1⟩
 
 /-- `2×2` matrix addition. -/
-def m185_mat2Add {K : Type u} [NonOrderedField K] (A B : m185_Mat2 K) : m185_Mat2 K :=
+def cas_mat2Add {K : Type u} [NonOrderedField K] (A B : cas_Mat2 K) : cas_Mat2 K :=
   ⟨A.m00 + B.m00, A.m01 + B.m01, A.m10 + B.m10, A.m11 + B.m11⟩
 
 /-- `2×2` matrix subtraction. -/
-def m185_mat2Sub {K : Type u} [NonOrderedField K] (A B : m185_Mat2 K) : m185_Mat2 K :=
+def cas_mat2Sub {K : Type u} [NonOrderedField K] (A B : cas_Mat2 K) : cas_Mat2 K :=
   ⟨A.m00 - B.m00, A.m01 - B.m01, A.m10 - B.m10, A.m11 - B.m11⟩
 
 /-- `2×2` scalar multiplication. -/
-def m185_mat2Smul {K : Type u} [NonOrderedField K] (s : K) (A : m185_Mat2 K) : m185_Mat2 K :=
+def cas_mat2Smul {K : Type u} [NonOrderedField K] (s : K) (A : cas_Mat2 K) : cas_Mat2 K :=
   ⟨s * A.m00, s * A.m01, s * A.m10, s * A.m11⟩
 
 /-- `2×2` matrix multiplication. -/
-def m185_mat2Mul {K : Type u} [NonOrderedField K] (A B : m185_Mat2 K) : m185_Mat2 K :=
+def cas_mat2Mul {K : Type u} [NonOrderedField K] (A B : cas_Mat2 K) : cas_Mat2 K :=
   ⟨A.m00 * B.m00 + A.m01 * B.m10,
    A.m00 * B.m01 + A.m01 * B.m11,
    A.m10 * B.m00 + A.m11 * B.m10,
    A.m10 * B.m01 + A.m11 * B.m11⟩
 
 /-- `2×2` matrix transpose. -/
-def m185_mat2Transpose {K : Type u} (A : m185_Mat2 K) : m185_Mat2 K :=
+def cas_mat2Transpose {K : Type u} (A : cas_Mat2 K) : cas_Mat2 K :=
   ⟨A.m00, A.m10, A.m01, A.m11⟩
 
 /-- `2×2` matrix trace `Tr(A) = A_00 + A_11`. -/
-def m185_mat2Trace {K : Type u} [NonOrderedField K] (A : m185_Mat2 K) : K :=
+def cas_mat2Trace {K : Type u} [NonOrderedField K] (A : cas_Mat2 K) : K :=
   A.m00 + A.m11
 
 /-- `2×2` matrix determinant `det(A) = A_00 * A_11 - A_01 * A_10`. -/
-def m185_mat2Det {K : Type u} [NonOrderedField K] (A : m185_Mat2 K) : K :=
+def cas_mat2Det {K : Type u} [NonOrderedField K] (A : cas_Mat2 K) : K :=
   A.m00 * A.m11 - A.m01 * A.m10
 
 /-- Reciprocal symmetric `2×2` polarization reflection matrix `[[a, b], [b, c]]`. -/
-def m185_symRefl2 {K : Type u} (a b c : K) : m185_Mat2 K :=
+def cas_symRefl2 {K : Type u} (a b c : K) : cas_Mat2 K :=
   ⟨a, b, b, c⟩
 
 /-- Skew-symmetric Lorentz-Hall gyrator reflection matrix `[[0, -g], [g, 0]]`. -/
-def m185_gyrSkew2 {K : Type u} [NonOrderedField K] (g : K) : m185_Mat2 K :=
+def cas_gyrSkew2 {K : Type u} [NonOrderedField K] (g : K) : cas_Mat2 K :=
   ⟨0, -g, g, 0⟩
 
 /-- Symplectic unit gyrator `J_2 = [[0, -1], [1, 0]]`. -/
-def m185_mat2J {K : Type u} [NonOrderedField K] : m185_Mat2 K :=
+def cas_mat2J {K : Type u} [NonOrderedField K] : cas_Mat2 K :=
   ⟨0, -(1 : K), 1, 0⟩
 
 /-- Chiral `2×2` reflection matrix `A(+) + A(-) = [[a, b], [b, c]] + [[0, -g], [g, 0]]`. -/
-def m185_chiralRefl2 {K : Type u} [NonOrderedField K] (a b c g : K) : m185_Mat2 K :=
-  m185_mat2Add (m185_symRefl2 a b c) (m185_gyrSkew2 g)
+def cas_chiralRefl2 {K : Type u} [NonOrderedField K] (a b c g : K) : cas_Mat2 K :=
+  cas_mat2Add (cas_symRefl2 a b c) (cas_gyrSkew2 g)
 
 /-- Round-trip `2×2` Casimir secular operator `I_2 - q^2 * M_1 * M_2`. -/
-def m185_casimirSecular2 {K : Type u} [NonOrderedField K]
-    (q : K) (M1 M2 : m185_Mat2 K) : m185_Mat2 K :=
-  m185_mat2Sub m185_mat2Id
-    (m185_mat2Smul (NonOrderedField.sq q) (m185_mat2Mul M1 M2))
+def cas_casimirSecular2 {K : Type u} [NonOrderedField K]
+    (q : K) (M1 M2 : cas_Mat2 K) : cas_Mat2 K :=
+  cas_mat2Sub cas_mat2Id
+    (cas_mat2Smul (NonOrderedField.sq q) (cas_mat2Mul M1 M2))
 
 /-- All-order `2×2` Casimir secular determinant `Ω(q; M_1, M_2) = det(I_2 - q^2 * M_1 * M_2)`. -/
-def m185_casimirOmega2 {K : Type u} [NonOrderedField K]
-    (q : K) (M1 M2 : m185_Mat2 K) : K :=
-  m185_mat2Det (m185_casimirSecular2 q M1 M2)
+def cas_casimirOmega2 {K : Type u} [NonOrderedField K]
+    (q : K) (M1 M2 : cas_Mat2 K) : K :=
+  cas_mat2Det (cas_casimirSecular2 q M1 M2)
 
 /-- Euclidean Smith-chart passivity predicate `‖M v‖² ≤ ‖v‖²` for `2×2` real reflection matrices. -/
-def m185_isPassiveMat2 {F : Type u} [OrderedField F] (M : m185_Mat2 F) : Prop :=
+def cas_isPassiveMat2 {F : Type u} [OrderedField F] (M : cas_Mat2 F) : Prop :=
   ∀ v0 v1 : F,
     sq (M.m00 * v0 + M.m01 * v1) + sq (M.m10 * v0 + M.m11 * v1) ≤ sq v0 + sq v1
 
 /-- Complex circular-polarization Casimir potential `Ω(u) = |1 - u * P|²` on `ComplexExt F`. -/
-def m185_smithCasimirOmega {F : Type u} [OrderedField F] (P : ComplexExt F) (u : F) : F :=
+def cas_smithCasimirOmega {F : Type u} [OrderedField F] (P : ComplexExt F) (u : F) : F :=
   ComplexExt.normSq (ComplexExt.one - ComplexExt.ofReal u * P)
 
-/-- Exact polynomial first derivative `∂_u Ω(u) = 2 * (|P|² * u - Re(P))` of `m185_smithCasimirOmega`. -/
-def m185_smithCasimirSlope {F : Type u} [OrderedField F] (P : ComplexExt F) (u : F) : F :=
+/-- Exact polynomial first derivative `∂_u Ω(u) = 2 * (|P|² * u - Re(P))` of `cas_smithCasimirOmega`. -/
+def cas_smithCasimirSlope {F : Type u} [OrderedField F] (P : ComplexExt F) (u : F) : F :=
   2 * (ComplexExt.normSq P * u - P.re)
 
 /-- Driving-point 1-port voltage reflection coefficient `Γ = (Z_1 - Z_0) / (Z_1 + Z_0)`. -/
-def m185_impedanceGamma {F : Type u} [OrderedField F] (Z1 Z0 : F) : F :=
+def cas_impedanceGamma {F : Type u} [OrderedField F] (Z1 Z0 : F) : F :=
   (Z1 - Z0) / (Z1 + Z0)
 
 /-- Galois-conjugate `2ω₀` parametric shunt current `I(V) = G * V - i * η * conj(V)`. -/
-def m185_galoisParamCurrent {F : Type u} [OrderedField F]
+def cas_galoisParamCurrent {F : Type u} [OrderedField F]
     (G eta : F) (V : ComplexExt F) : ComplexExt F :=
   ComplexExt.ofReal G * V - ComplexExt.I * (ComplexExt.ofReal eta * ComplexExt.conj V)
 
 /-- Amplifying `+45°` squeezed quadrature wave reflection `Γ_+ = (G_0 + (η - G)) / (G_0 - (η - G))`. -/
-def m185_galoisParamGammaPlus {F : Type u} [OrderedField F] (G0 G eta : F) : F :=
+def cas_galoisParamGammaPlus {F : Type u} [OrderedField F] (G0 G eta : F) : F :=
   (G0 + (eta - G)) / (G0 - (eta - G))
 
 /-- Explicit `3×3` matrix over any field `K` for 3-port circulator ring analysis. -/
-structure m185_Mat3 (K : Type u) where
+structure cas_Mat3 (K : Type u) where
   m00 : K
   m01 : K
   m02 : K
@@ -4295,31 +4295,31 @@ structure m185_Mat3 (K : Type u) where
   m22 : K
 
 /-- `3×3` identity matrix `I_3`. -/
-def m185_mat3Id {K : Type u} [NonOrderedField K] : m185_Mat3 K :=
+def cas_mat3Id {K : Type u} [NonOrderedField K] : cas_Mat3 K :=
   ⟨1, 0, 0,
    0, 1, 0,
    0, 0, 1⟩
 
 /-- `3×3` matrix addition. -/
-def m185_mat3Add {K : Type u} [NonOrderedField K] (A B : m185_Mat3 K) : m185_Mat3 K :=
+def cas_mat3Add {K : Type u} [NonOrderedField K] (A B : cas_Mat3 K) : cas_Mat3 K :=
   ⟨A.m00 + B.m00, A.m01 + B.m01, A.m02 + B.m02,
    A.m10 + B.m10, A.m11 + B.m11, A.m12 + B.m12,
    A.m20 + B.m20, A.m21 + B.m21, A.m22 + B.m22⟩
 
 /-- `3×3` matrix subtraction. -/
-def m185_mat3Sub {K : Type u} [NonOrderedField K] (A B : m185_Mat3 K) : m185_Mat3 K :=
+def cas_mat3Sub {K : Type u} [NonOrderedField K] (A B : cas_Mat3 K) : cas_Mat3 K :=
   ⟨A.m00 - B.m00, A.m01 - B.m01, A.m02 - B.m02,
    A.m10 - B.m10, A.m11 - B.m11, A.m12 - B.m12,
    A.m20 - B.m20, A.m21 - B.m21, A.m22 - B.m22⟩
 
 /-- `3×3` scalar multiplication. -/
-def m185_mat3Smul {K : Type u} [NonOrderedField K] (s : K) (A : m185_Mat3 K) : m185_Mat3 K :=
+def cas_mat3Smul {K : Type u} [NonOrderedField K] (s : K) (A : cas_Mat3 K) : cas_Mat3 K :=
   ⟨s * A.m00, s * A.m01, s * A.m02,
    s * A.m10, s * A.m11, s * A.m12,
    s * A.m20, s * A.m21, s * A.m22⟩
 
 /-- `3×3` matrix multiplication. -/
-def m185_mat3Mul {K : Type u} [NonOrderedField K] (A B : m185_Mat3 K) : m185_Mat3 K :=
+def cas_mat3Mul {K : Type u} [NonOrderedField K] (A B : cas_Mat3 K) : cas_Mat3 K :=
   ⟨A.m00 * B.m00 + A.m01 * B.m10 + A.m02 * B.m20,
    A.m00 * B.m01 + A.m01 * B.m11 + A.m02 * B.m21,
    A.m00 * B.m02 + A.m01 * B.m12 + A.m02 * B.m22,
@@ -4331,51 +4331,51 @@ def m185_mat3Mul {K : Type u} [NonOrderedField K] (A B : m185_Mat3 K) : m185_Mat
    A.m20 * B.m02 + A.m21 * B.m12 + A.m22 * B.m22⟩
 
 /-- `3×3` matrix transpose. -/
-def m185_mat3Transpose {K : Type u} (A : m185_Mat3 K) : m185_Mat3 K :=
+def cas_mat3Transpose {K : Type u} (A : cas_Mat3 K) : cas_Mat3 K :=
   ⟨A.m00, A.m10, A.m20,
    A.m01, A.m11, A.m21,
    A.m02, A.m12, A.m22⟩
 
 /-- `3×3` matrix trace `Tr(A) = A_00 + A_11 + A_22`. -/
-def m185_mat3Trace {K : Type u} [NonOrderedField K] (A : m185_Mat3 K) : K :=
+def cas_mat3Trace {K : Type u} [NonOrderedField K] (A : cas_Mat3 K) : K :=
   A.m00 + A.m11 + A.m22
 
 /-- `3×3` cofactor determinant `det(A)`. -/
-def m185_mat3Det {K : Type u} [NonOrderedField K] (A : m185_Mat3 K) : K :=
+def cas_mat3Det {K : Type u} [NonOrderedField K] (A : cas_Mat3 K) : K :=
   A.m00 * (A.m11 * A.m22 - A.m12 * A.m21) -
   A.m01 * (A.m10 * A.m22 - A.m12 * A.m20) +
   A.m02 * (A.m10 * A.m21 - A.m11 * A.m20)
 
 /-- Diagonal 3-cavity boundary reflection matrix `diag(r1, r2, r3)`. -/
-def m185_diag3 {K : Type u} [NonOrderedField K] (r1 r2 r3 : K) : m185_Mat3 K :=
+def cas_diag3 {K : Type u} [NonOrderedField K] (r1 r2 r3 : K) : cas_Mat3 K :=
   ⟨r1, 0, 0,
    0, r2, 0,
    0, 0, r3⟩
 
 /-- Forward (`+B`) lossless 3-port chiral circulator permutation `C_+ = [[0, 0, 1], [1, 0, 0], [0, 1, 0]]`. -/
-def m185_circulatorPlus3 {K : Type u} [NonOrderedField K] : m185_Mat3 K :=
+def cas_circulatorPlus3 {K : Type u} [NonOrderedField K] : cas_Mat3 K :=
   ⟨0, 0, 1,
    1, 0, 0,
    0, 1, 0⟩
 
 /-- Magnetic-reversed (`-B`) lossless 3-port circulator permutation `C_- = C_+^T`. -/
-def m185_circulatorMinus3 {K : Type u} [NonOrderedField K] : m185_Mat3 K :=
-  m185_mat3Transpose m185_circulatorPlus3
+def cas_circulatorMinus3 {K : Type u} [NonOrderedField K] : cas_Mat3 K :=
+  cas_mat3Transpose cas_circulatorPlus3
 
 /-- 3-cavity boundary reflection matrix with local Hall/gyrator junction `g` between ports 0 and 1. -/
-def m185_chiralJunction3 {K : Type u} [NonOrderedField K] (r1 r2 r3 g : K) : m185_Mat3 K :=
+def cas_chiralJunction3 {K : Type u} [NonOrderedField K] (r1 r2 r3 g : K) : cas_Mat3 K :=
   ⟨r1, -g, 0,
    g, r2, 0,
    0, 0, r3⟩
 
 /-! ### Private `2×2` and `3×3` Matrix Lemmas (`p185c_mat*`) -/
 
-private theorem p185c_mat2_ext {K : Type u} {A B : m185_Mat2 K}
+private theorem p185c_mat2_ext {K : Type u} {A B : cas_Mat2 K}
     (h00 : A.m00 = B.m00) (h01 : A.m01 = B.m01)
     (h10 : A.m10 = B.m10) (h11 : A.m11 = B.m11) : A = B := by
   cases A; cases B; cases h00; cases h01; cases h10; cases h11; rfl
 
-private theorem p185c_mat3_ext {K : Type u} {A B : m185_Mat3 K}
+private theorem p185c_mat3_ext {K : Type u} {A B : cas_Mat3 K}
     (h00 : A.m00 = B.m00) (h01 : A.m01 = B.m01) (h02 : A.m02 = B.m02)
     (h10 : A.m10 = B.m10) (h11 : A.m11 = B.m11) (h12 : A.m12 = B.m12)
     (h20 : A.m20 = B.m20) (h21 : A.m21 = B.m21) (h22 : A.m22 = B.m22) : A = B := by
@@ -4385,14 +4385,14 @@ private theorem p185c_mat3_ext {K : Type u} {A B : m185_Mat3 K}
   cases h20; cases h21; cases h22
   rfl
 
-private theorem p185c_mat2Trace_add {K : Type u} [NonOrderedField K] (A B : m185_Mat2 K) :
-    m185_mat2Trace (m185_mat2Add A B) = m185_mat2Trace A + m185_mat2Trace B :=
+private theorem p185c_mat2Trace_add {K : Type u} [NonOrderedField K] (A B : cas_Mat2 K) :
+    cas_mat2Trace (cas_mat2Add A B) = cas_mat2Trace A + cas_mat2Trace B :=
   NonOrderedField.add_add_add_comm A.m00 B.m00 A.m11 B.m11
 
 private theorem p185c_mat2Mul_add_left {K : Type u} [NonOrderedField K]
-    (A B C : m185_Mat2 K) :
-    m185_mat2Mul (m185_mat2Add A B) C =
-      m185_mat2Add (m185_mat2Mul A C) (m185_mat2Mul B C) := by
+    (A B C : cas_Mat2 K) :
+    cas_mat2Mul (cas_mat2Add A B) C =
+      cas_mat2Add (cas_mat2Mul A C) (cas_mat2Mul B C) := by
   apply p185c_mat2_ext
   · show (A.m00 + B.m00) * C.m00 + (A.m01 + B.m01) * C.m10 =
          (A.m00 * C.m00 + A.m01 * C.m10) + (B.m00 * C.m00 + B.m01 * C.m10)
@@ -4412,9 +4412,9 @@ private theorem p185c_mat2Mul_add_left {K : Type u} [NonOrderedField K]
         NonOrderedField.add_add_add_comm]
 
 private theorem p185c_mat2Mul_add_right {K : Type u} [NonOrderedField K]
-    (A B C : m185_Mat2 K) :
-    m185_mat2Mul A (m185_mat2Add B C) =
-      m185_mat2Add (m185_mat2Mul A B) (m185_mat2Mul A C) := by
+    (A B C : cas_Mat2 K) :
+    cas_mat2Mul A (cas_mat2Add B C) =
+      cas_mat2Add (cas_mat2Mul A B) (cas_mat2Mul A C) := by
   apply p185c_mat2_ext
   · show A.m00 * (B.m00 + C.m00) + A.m01 * (B.m10 + C.m10) =
          (A.m00 * B.m00 + A.m01 * B.m10) + (A.m00 * C.m00 + A.m01 * C.m10)
@@ -4433,9 +4433,9 @@ private theorem p185c_mat2Mul_add_right {K : Type u} [NonOrderedField K]
     rw [NonOrderedField.left_distrib, NonOrderedField.left_distrib,
         NonOrderedField.add_add_add_comm]
 
-private theorem p185c_mat2Det_mul {K : Type u} [NonOrderedField K] (A B : m185_Mat2 K) :
-    m185_mat2Det (m185_mat2Mul A B) = m185_mat2Det A * m185_mat2Det B := by
-  unfold m185_mat2Det m185_mat2Mul
+private theorem p185c_mat2Det_mul {K : Type u} [NonOrderedField K] (A B : cas_Mat2 K) :
+    cas_mat2Det (cas_mat2Mul A B) = cas_mat2Det A * cas_mat2Det B := by
+  unfold cas_mat2Det cas_mat2Mul
   have hL :
       (A.m00 * B.m00 + A.m01 * B.m10) * (A.m10 * B.m01 + A.m11 * B.m11) =
       ((A.m00 * A.m10) * (B.m00 * B.m01) + (A.m01 * A.m11) * (B.m10 * B.m11)) +
@@ -4504,10 +4504,10 @@ private theorem p185c_mat2Det_mul {K : Type u} [NonOrderedField K] (A B : m185_M
       (_root_.AxiomaticCircuits.NonOrderedField.sub_mul _ _ _).symm
 
 private theorem p185c_mat2Det_id_sub_smul {K : Type u} [NonOrderedField K]
-    (u : K) (M : m185_Mat2 K) :
-    m185_mat2Det (m185_mat2Sub m185_mat2Id (m185_mat2Smul u M)) =
-      1 - u * m185_mat2Trace M + NonOrderedField.sq u * m185_mat2Det M := by
-  unfold m185_mat2Det m185_mat2Sub m185_mat2Id m185_mat2Smul m185_mat2Trace
+    (u : K) (M : cas_Mat2 K) :
+    cas_mat2Det (cas_mat2Sub cas_mat2Id (cas_mat2Smul u M)) =
+      1 - u * cas_mat2Trace M + NonOrderedField.sq u * cas_mat2Det M := by
+  unfold cas_mat2Det cas_mat2Sub cas_mat2Id cas_mat2Smul cas_mat2Trace
   rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub (u * M.m01), _root_.AxiomaticCircuits.NonOrderedField.zero_sub (u * M.m10), _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
   have hprod :
       (1 - u * M.m00) * (1 - u * M.m11) =
@@ -4541,7 +4541,7 @@ private theorem p185c_mat2Det_id_sub_smul {K : Type u} [NonOrderedField K]
 
 private theorem p185c_mat2Trace_sym_mul_gyr {K : Type u} [NonOrderedField K]
     (a1 b1 c1 g2 : K) :
-    m185_mat2Trace (m185_mat2Mul (m185_symRefl2 a1 b1 c1) (m185_gyrSkew2 g2)) = 0 := by
+    cas_mat2Trace (cas_mat2Mul (cas_symRefl2 a1 b1 c1) (cas_gyrSkew2 g2)) = 0 := by
   show (a1 * 0 + b1 * g2) + (b1 * (-g2) + c1 * 0) = 0
   rw [NonOrderedField.mul_zero a1, NonOrderedField.mul_zero c1,
       NonOrderedField.mul_neg b1 g2, _root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.add_zero,
@@ -4549,7 +4549,7 @@ private theorem p185c_mat2Trace_sym_mul_gyr {K : Type u} [NonOrderedField K]
 
 private theorem p185c_mat2Trace_gyr_mul_sym {K : Type u} [NonOrderedField K]
     (g1 a2 b2 c2 : K) :
-    m185_mat2Trace (m185_mat2Mul (m185_gyrSkew2 g1) (m185_symRefl2 a2 b2 c2)) = 0 := by
+    cas_mat2Trace (cas_mat2Mul (cas_gyrSkew2 g1) (cas_symRefl2 a2 b2 c2)) = 0 := by
   show ((0 : K) * a2 + (-g1) * b2) + (g1 * b2 + (0 : K) * c2) = 0
   rw [NonOrderedField.zero_mul a2, NonOrderedField.zero_mul c2,
       _root_.AxiomaticCircuits.NonOrderedField.neg_mul g1 b2, _root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.add_zero,
@@ -4557,34 +4557,34 @@ private theorem p185c_mat2Trace_gyr_mul_sym {K : Type u} [NonOrderedField K]
 
 private theorem p185c_mat2Trace_chiral_mul_chiral {K : Type u} [NonOrderedField K]
     (a1 b1 c1 g1 a2 b2 c2 g2 : K) :
-    m185_mat2Trace
-      (m185_mat2Mul (m185_chiralRefl2 a1 b1 c1 g1) (m185_chiralRefl2 a2 b2 c2 g2)) =
+    cas_mat2Trace
+      (cas_mat2Mul (cas_chiralRefl2 a1 b1 c1 g1) (cas_chiralRefl2 a2 b2 c2 g2)) =
     (a1 * a2 + 2 * b1 * b2 + c1 * c2) - 2 * g1 * g2 := by
-  unfold m185_chiralRefl2
+  unfold cas_chiralRefl2
   rw [p185c_mat2Mul_add_left, p185c_mat2Mul_add_right, p185c_mat2Mul_add_right,
       p185c_mat2Trace_add, p185c_mat2Trace_add, p185c_mat2Trace_add,
       p185c_mat2Trace_sym_mul_gyr, p185c_mat2Trace_gyr_mul_sym,
       _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.zero_add]
   have hsym :
-      m185_mat2Trace (m185_mat2Mul (m185_symRefl2 a1 b1 c1) (m185_symRefl2 a2 b2 c2)) =
+      cas_mat2Trace (cas_mat2Mul (cas_symRefl2 a1 b1 c1) (cas_symRefl2 a2 b2 c2)) =
       a1 * a2 + 2 * b1 * b2 + c1 * c2 := by
     show (a1 * a2 + b1 * b2) + (b1 * b2 + c1 * c2) = (a1 * a2 + (2 * b1) * b2) + c1 * c2
-    rw [NonOrderedField.mul_assoc 2 b1 b2, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (b1 * b2),
+    rw [NonOrderedField.mul_assoc 2 b1 b2, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (b1 * b2),
         ← NonOrderedField.add_assoc (a1 * a2 + b1 * b2) (b1 * b2) (c1 * c2),
         NonOrderedField.add_assoc (a1 * a2) (b1 * b2) (b1 * b2)]
   have hgyr :
-      m185_mat2Trace (m185_mat2Mul (m185_gyrSkew2 g1) (m185_gyrSkew2 g2)) =
+      cas_mat2Trace (cas_mat2Mul (cas_gyrSkew2 g1) (cas_gyrSkew2 g2)) =
       -(2 * g1 * g2) := by
     show ((0 : K) * 0 + (-g1) * g2) + (g1 * (-g2) + (0 : K) * 0) = -((2 * g1) * g2)
     rw [NonOrderedField.mul_zero (0 : K), _root_.AxiomaticCircuits.NonOrderedField.neg_mul g1 g2, NonOrderedField.mul_neg g1 g2,
         _root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.add_zero,
         ← _root_.AxiomaticCircuits.NonOrderedField.neg_add (g1 * g2) (g1 * g2),
-        NonOrderedField.mul_assoc 2 g1 g2, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (g1 * g2)]
+        NonOrderedField.mul_assoc 2 g1 g2, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (g1 * g2)]
   rw [hsym, hgyr, ← NonOrderedField.sub_eq_add_neg]
 
 private theorem p185c_mat2Det_chiralRefl2 {K : Type u} [NonOrderedField K]
     (a b c g : K) :
-    m185_mat2Det (m185_chiralRefl2 a b c g) =
+    cas_mat2Det (cas_chiralRefl2 a b c g) =
       a * c - (NonOrderedField.sq b - NonOrderedField.sq g) := by
   show (a + 0) * (c + 0) - (b + (-g)) * (b + g) =
        a * c - (NonOrderedField.sq b - NonOrderedField.sq g)
@@ -4593,7 +4593,7 @@ private theorem p185c_mat2Det_chiralRefl2 {K : Type u} [NonOrderedField K]
 
 /-! ### Theorem `T185.10`: Single-Gyrator Onsager–Casimir Shielding vs. Dual-Gyrator Repulsion -/
 
-/-- **`T185.10` (`m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion`)**:
+/-- **`T185.10` (`cas_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion`)**:
     Over ANY `[NonOrderedField K]`, decomposing 2-polarization cavity boundaries into reciprocal
     symmetric `A_i(+) = [[a_i, b_i], [b_i, c_i]]` and skew-symmetric Lorentz-Hall gyrator
     `A_i(-) = [[0, -g_i], [g_i, 0]]` yields:
@@ -4605,75 +4605,75 @@ private theorem p185c_mat2Det_chiralRefl2 {K : Type u} [NonOrderedField K]
     (c) Dual-Gyrator Chirality Toggle (`A_i(+) = r * I_2`): aligned `g1 = g, g2 = g` yields
         `(1 + q^2*(r^2 + g^2))^2 - 4*q^2*r^2`, whereas anti-aligned `g1 = g, g2 = -g` collapses
         to `(1 - q^2*(r^2 + g^2))^2`, with chirality gap `Ω(g, g) - Ω(g, -g) = 4 * q^2 * g^2`. -/
-theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
+theorem cas_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
     {K : Type u} [NonOrderedField K]
     (q a1 b1 c1 g1 a2 b2 c2 g2 r g : K) :
-    let A1p := m185_symRefl2 a1 b1 c1
-    let A1m := m185_gyrSkew2 g1
-    let A2p := m185_symRefl2 a2 b2 c2
-    let A2m := m185_gyrSkew2 g2
-    let A1 := m185_mat2Add A1p A1m
-    let A2 := m185_mat2Add A2p A2m
+    let A1p := cas_symRefl2 a1 b1 c1
+    let A1m := cas_gyrSkew2 g1
+    let A2p := cas_symRefl2 a2 b2 c2
+    let A2m := cas_gyrSkew2 g2
+    let A1 := cas_mat2Add A1p A1m
+    let A2 := cas_mat2Add A2p A2m
     -- (a) Exact trace orthogonality & all-order secular determinant formula
-    (m185_mat2Transpose A1p = A1p ∧
-     m185_mat2Transpose A1m = m185_gyrSkew2 (-g1) ∧
-     m185_mat2Trace (m185_mat2Mul A1p A2m) = 0 ∧
-     m185_mat2Trace (m185_mat2Mul A1m A2p) = 0 ∧
-     m185_casimirOmega2 q A1 A2 =
+    (cas_mat2Transpose A1p = A1p ∧
+     cas_mat2Transpose A1m = cas_gyrSkew2 (-g1) ∧
+     cas_mat2Trace (cas_mat2Mul A1p A2m) = 0 ∧
+     cas_mat2Trace (cas_mat2Mul A1m A2p) = 0 ∧
+     cas_casimirOmega2 q A1 A2 =
        1 - NonOrderedField.sq q * ((a1 * a2 + 2 * b1 * b2 + c1 * c2) - 2 * g1 * g2) +
-       NonOrderedField.sq (NonOrderedField.sq q) * (m185_mat2Det A1 * m185_mat2Det A2)) ∧
+       NonOrderedField.sq (NonOrderedField.sq q) * (cas_mat2Det A1 * cas_mat2Det A2)) ∧
     -- (b) Single-gyrator magnetic-reversal shielding (`g2 = 0`) at all orders in `q`
-    (m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a1 b1 c1 g1) (m185_chiralRefl2 a2 b2 c2 0)) =
+    (cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a1 b1 c1 g1) (cas_chiralRefl2 a2 b2 c2 0)) =
        a1 * a2 + 2 * b1 * b2 + c1 * c2 ∧
-     m185_casimirOmega2 q (m185_chiralRefl2 a1 b1 c1 g1) (m185_chiralRefl2 a2 b2 c2 0) =
-       m185_casimirOmega2 q (m185_chiralRefl2 a1 b1 c1 (-g1)) (m185_chiralRefl2 a2 b2 c2 0)) ∧
+     cas_casimirOmega2 q (cas_chiralRefl2 a1 b1 c1 g1) (cas_chiralRefl2 a2 b2 c2 0) =
+       cas_casimirOmega2 q (cas_chiralRefl2 a1 b1 c1 (-g1)) (cas_chiralRefl2 a2 b2 c2 0)) ∧
     -- (c) Dual-gyrator chirality toggle (`A_i(+) = r * I_2`): aligned vs. anti-aligned collapse
-    (m185_symRefl2 r 0 r = m185_mat2Smul r m185_mat2Id ∧
-     m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r g) =
+    (cas_symRefl2 r 0 r = cas_mat2Smul r cas_mat2Id ∧
+     cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r g) =
        NonOrderedField.sq (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq g)) -
        4 * NonOrderedField.sq q * NonOrderedField.sq r ∧
-     m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r (-g)) =
+     cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r (-g)) =
        NonOrderedField.sq (1 - NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq g)) ∧
-     m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r g) -
-       m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r (-g)) =
+     cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r g) -
+       cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r (-g)) =
        4 * NonOrderedField.sq q * NonOrderedField.sq g) := by
   intro A1p A1m A2p A2m A1 A2
   have h_all_order : ∀ x1 y1 z1 w1 x2 y2 z2 w2 : K,
-      m185_casimirOmega2 q (m185_chiralRefl2 x1 y1 z1 w1) (m185_chiralRefl2 x2 y2 z2 w2) =
+      cas_casimirOmega2 q (cas_chiralRefl2 x1 y1 z1 w1) (cas_chiralRefl2 x2 y2 z2 w2) =
       1 - NonOrderedField.sq q * ((x1 * x2 + 2 * y1 * y2 + z1 * z2) - 2 * w1 * w2) +
       NonOrderedField.sq (NonOrderedField.sq q) *
-        (m185_mat2Det (m185_chiralRefl2 x1 y1 z1 w1) *
-         m185_mat2Det (m185_chiralRefl2 x2 y2 z2 w2)) := by
+        (cas_mat2Det (cas_chiralRefl2 x1 y1 z1 w1) *
+         cas_mat2Det (cas_chiralRefl2 x2 y2 z2 w2)) := by
     intro x1 y1 z1 w1 x2 y2 z2 w2
-    unfold m185_casimirOmega2 m185_casimirSecular2
+    unfold cas_casimirOmega2 cas_casimirSecular2
     rw [p185c_mat2Det_id_sub_smul, p185c_mat2Trace_chiral_mul_chiral, p185c_mat2Det_mul]
   have h_tr_g2_zero :
-      m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a1 b1 c1 g1) (m185_chiralRefl2 a2 b2 c2 0)) =
+      cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a1 b1 c1 g1) (cas_chiralRefl2 a2 b2 c2 0)) =
       a1 * a2 + 2 * b1 * b2 + c1 * c2 := by
     rw [p185c_mat2Trace_chiral_mul_chiral, NonOrderedField.mul_zero (2 * g1), _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
   have h_det_even :
-      m185_mat2Det (m185_chiralRefl2 a1 b1 c1 g1) =
-      m185_mat2Det (m185_chiralRefl2 a1 b1 c1 (-g1)) := by
+      cas_mat2Det (cas_chiralRefl2 a1 b1 c1 g1) =
+      cas_mat2Det (cas_chiralRefl2 a1 b1 c1 (-g1)) := by
     rw [p185c_mat2Det_chiralRefl2, p185c_mat2Det_chiralRefl2, _root_.AxiomaticCircuits.NonOrderedField.sq_neg]
   have h_shield :
-      m185_casimirOmega2 q (m185_chiralRefl2 a1 b1 c1 g1) (m185_chiralRefl2 a2 b2 c2 0) =
-      m185_casimirOmega2 q (m185_chiralRefl2 a1 b1 c1 (-g1)) (m185_chiralRefl2 a2 b2 c2 0) := by
+      cas_casimirOmega2 q (cas_chiralRefl2 a1 b1 c1 g1) (cas_chiralRefl2 a2 b2 c2 0) =
+      cas_casimirOmega2 q (cas_chiralRefl2 a1 b1 c1 (-g1)) (cas_chiralRefl2 a2 b2 c2 0) := by
     rw [h_all_order a1 b1 c1 g1 a2 b2 c2 0, h_all_order a1 b1 c1 (-g1) a2 b2 c2 0,
         NonOrderedField.mul_zero (2 * g1), NonOrderedField.mul_zero (2 * (-g1)), h_det_even]
-  have h_rId : m185_symRefl2 r 0 r = m185_mat2Smul r m185_mat2Id := by
+  have h_rId : cas_symRefl2 r 0 r = cas_mat2Smul r cas_mat2Id := by
     apply p185c_mat2_ext
     · exact (_root_.AxiomaticCircuits.mul_one r).symm
     · exact (NonOrderedField.mul_zero r).symm
     · exact (NonOrderedField.mul_zero r).symm
     · exact (_root_.AxiomaticCircuits.mul_one r).symm
   have h_det_iso :
-      m185_mat2Det (m185_chiralRefl2 r 0 r g) = NonOrderedField.sq r + NonOrderedField.sq g := by
+      cas_mat2Det (cas_chiralRefl2 r 0 r g) = NonOrderedField.sq r + NonOrderedField.sq g := by
     rw [p185c_mat2Det_chiralRefl2]
     have hsq0 : NonOrderedField.sq (0 : K) = 0 := NonOrderedField.mul_zero 0
     rw [hsq0, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, NonOrderedField.sub_eq_add_neg (r * r), _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
     rfl
   have h_det_iso_neg :
-      m185_mat2Det (m185_chiralRefl2 r 0 r (-g)) = NonOrderedField.sq r + NonOrderedField.sq g := by
+      cas_mat2Det (cas_chiralRefl2 r 0 r (-g)) = NonOrderedField.sq r + NonOrderedField.sq g := by
     rw [p185c_mat2Det_chiralRefl2, _root_.AxiomaticCircuits.NonOrderedField.sq_neg]
     have hsq0 : NonOrderedField.sq (0 : K) = 0 := NonOrderedField.mul_zero 0
     rw [hsq0, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, NonOrderedField.sub_eq_add_neg (r * r), _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
@@ -4681,10 +4681,10 @@ theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
   have h_tr_iso_base :
       r * r + (2 : K) * 0 * 0 + r * r = 2 * NonOrderedField.sq r := by
     have hz : (2 : K) * 0 * 0 = 0 := NonOrderedField.mul_zero ((2 : K) * 0)
-    rw [hz, _root_.AxiomaticCircuits.add_zero (r * r), ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (r * r)]
+    rw [hz, _root_.AxiomaticCircuits.add_zero (r * r), ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (r * r)]
     rfl
   have h_aligned :
-      m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r g) =
+      cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r g) =
       NonOrderedField.sq (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq g)) -
       4 * NonOrderedField.sq q * NonOrderedField.sq r := by
     rw [h_all_order r 0 r g r 0 r g, h_det_iso, h_tr_iso_base]
@@ -4705,13 +4705,13 @@ theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
           (2 : K) * (u * (R2 + G2)) - 4 * u * R2 = -(u * (2 * R2 - 2 * G2)) := by
         calc (2 : K) * (u * (R2 + G2)) - 4 * u * R2
           _ = (u * (R2 + G2) + u * (R2 + G2)) - ((2 * 2) * u) * R2 := by
-            rw [_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (u * (R2 + G2)), _root_.AxiomaticCircuits.shared_312_p185c_nof_two_mul_two]
+            rw [_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (u * (R2 + G2)), _root_.AxiomaticCircuits.shared_312_p185c_nof_two_mul_two]
           _ = ((u * R2 + u * R2) + (u * G2 + u * G2)) - ((u * R2 + u * R2) + (u * R2 + u * R2)) := by
             rw [NonOrderedField.left_distrib u R2 G2,
                 NonOrderedField.add_add_add_comm (u * R2) (u * G2) (u * R2) (u * G2),
-                NonOrderedField.mul_assoc 2 2 u, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (2 * u),
+                NonOrderedField.mul_assoc 2 2 u, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (2 * u),
                 NonOrderedField.right_distrib (2 * u) (2 * u) R2,
-                NonOrderedField.mul_assoc 2 u R2, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (u * R2)]
+                NonOrderedField.mul_assoc 2 u R2, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (u * R2)]
           _ = (u * G2 + u * G2) - (u * R2 + u * R2) := by
             have hp : ∀ p x y : K, (p + x) - (p + y) = x - y := by
               intro p x y
@@ -4721,7 +4721,7 @@ theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
             exact hp (u * R2 + u * R2) (u * G2 + u * G2) (u * R2 + u * R2)
           _ = u * (2 * G2) - u * (2 * R2) := by
             rw [← NonOrderedField.left_distrib u G2 G2, ← NonOrderedField.left_distrib u R2 R2,
-                ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul G2, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul R2]
+                ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul G2, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul R2]
           _ = -(u * (2 * R2 - 2 * G2)) := by
             rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub u (2 * G2) (2 * R2),
                 ← _root_.AxiomaticCircuits.NonOrderedField.neg_sub (2 * R2) (2 * G2), NonOrderedField.mul_neg]
@@ -4730,7 +4730,7 @@ theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
     rw [_root_.AxiomaticCircuits.shared_324_p185c_nof_sq_add 1 (u * (R2 + G2)), hsq1, _root_.AxiomaticCircuits.one_mul, hsq_us]
     exact hmid
   have h_anti :
-      m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r (-g)) =
+      cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r (-g)) =
       NonOrderedField.sq (1 - NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq g)) := by
     rw [h_all_order r 0 r g r 0 r (-g), h_det_iso, h_det_iso_neg, h_tr_iso_base]
     let u := NonOrderedField.sq q
@@ -4752,8 +4752,8 @@ theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
           NonOrderedField.mul_assoc u 2 (R2 + G2)]
     rw [_root_.AxiomaticCircuits.shared_710_p185c_nof_sq_sub 1 (u * (R2 + G2)), hsq1, _root_.AxiomaticCircuits.one_mul, hsq_us, h2u]
   have h_gap :
-      m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r g) -
-        m185_casimirOmega2 q (m185_chiralRefl2 r 0 r g) (m185_chiralRefl2 r 0 r (-g)) =
+      cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r g) -
+        cas_casimirOmega2 q (cas_chiralRefl2 r 0 r g) (cas_chiralRefl2 r 0 r (-g)) =
       4 * NonOrderedField.sq q * NonOrderedField.sq g := by
     rw [h_aligned, h_anti]
     let u := NonOrderedField.sq q
@@ -4773,10 +4773,10 @@ theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
             NonOrderedField.add_comm b (-a),
             NonOrderedField.add_add_add_comm a b (-a) b,
             _root_.AxiomaticCircuits.add_neg_cancel a, _root_.AxiomaticCircuits.zero_add]
-      rw [hcan, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (u * (R2 + G2)), ← _root_.AxiomaticCircuits.shared_312_p185c_nof_two_mul_two,
-          NonOrderedField.mul_assoc 2 2 u, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (2 * u),
+      rw [hcan, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (u * (R2 + G2)), ← _root_.AxiomaticCircuits.shared_312_p185c_nof_two_mul_two,
+          NonOrderedField.mul_assoc 2 2 u, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (2 * u),
           NonOrderedField.right_distrib (2 * u) (2 * u) (R2 + G2),
-          NonOrderedField.mul_assoc 2 u (R2 + G2), _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (u * (R2 + G2))]
+          NonOrderedField.mul_assoc 2 u (R2 + G2), _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (u * (R2 + G2))]
     calc (NonOrderedField.sq (1 + u * (R2 + G2)) - 4 * u * R2) -
            NonOrderedField.sq (1 - u * (R2 + G2))
       _ = (NonOrderedField.sq (1 + u * (R2 + G2)) - NonOrderedField.sq (1 - u * (R2 + G2))) -
@@ -4802,7 +4802,7 @@ theorem m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
 
 private theorem p185c_smithOmega_quad {F : Type u} [OrderedField F]
     (P : ComplexExt F) (u : F) :
-    m185_smithCasimirOmega P u = ComplexExt.normSq P * sq u - 2 * (u * P.re) + 1 := by
+    cas_smithCasimirOmega P u = ComplexExt.normSq P * sq u - 2 * (u * P.re) + 1 := by
   show sq ((1 : F) - (u * P.re - 0 * P.im)) + sq ((0 : F) - (u * P.im + 0 * P.re)) =
        (sq P.re + sq P.im) * sq u - 2 * (u * P.re) + 1
   rw [zero_mul, sub_zero, zero_mul, add_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.shared_490_p06_sq_neg,
@@ -4828,7 +4828,7 @@ theorem shared_213_p185c_smithOmega_completed_square {F : Type u} [OrderedField 
   intro nsq
   have h_nsq_pos : (0 : F) < nsq := _root_.AxiomaticCircuits.ComplexExt.normSq_pos_of_ne_zero hP
   have h_nsq_ne : nsq ≠ 0 := ne_of_gt h_nsq_pos
-  change m185_smithCasimirOmega P u = nsq * sq (u - P.re / nsq) + sq P.im / nsq
+  change cas_smithCasimirOmega P u = nsq * sq (u - P.re / nsq) + sq P.im / nsq
   rw [p185c_smithOmega_quad]
   apply _root_.AxiomaticCircuits.shared_49_p177e_eq_of_mul_right_cancel h_nsq_ne
   have h_rhs :
@@ -4870,12 +4870,12 @@ theorem shared_213_p185c_smithOmega_completed_square {F : Type u} [OrderedField 
 
 /-! ### Theorem `T185.11`: Completed-Square Smith-Chart Reflection Quadratic Minimum -/
 
-/-- **`T185.11` (`m185_passive_smith_chart_quantum_levitation_completed_square_trap`)**:
+/-- **`T185.11` (`cas_passive_smith_chart_quantum_levitation_completed_square_trap`)**:
     Over ANY `[OrderedField F]`:
     1. **Exact Completed-Square Reflection Potential**: For any `P ≠ ComplexExt.zero` (`nsq = normSq P > 0`)
        and `u : F`, `normSq (1 - ofReal u * P) = nsq * sq (u - P.re / nsq) + sq P.im / nsq`,
        attaining global minimum `sq P.im / nsq` uniquely at `u_star = P.re / nsq`, with exact
-       first-order polynomial derivative `m185_smithCasimirSlope P u = 2 * (nsq * u - P.re)`.
+       first-order polynomial derivative `cas_smithCasimirSlope P u = 2 * (nsq * u - P.re)`.
     2. **Three Passive Smith-Chart Parameter Regimes**:
        (a) Lossless Pythagorean twins `z1 = z2 = ⟨4/5, 3/5⟩` (`normSq z1 = 1`):
            `P = ⟨7/25, 24/25⟩`, `u_star = 7/25 ∈ (0, 1)`, `Ω(u_star) = 576/625`, negative
@@ -4885,7 +4885,7 @@ theorem shared_213_p185c_smithOmega_completed_square {F : Type u} [OrderedField 
        (c) Gyrator-dominant passive twins `z1 = z2 = ⟨3/5, 4/5⟩` (`normSq z1 = 1`):
            `u_star = -7/25 < 0`, yielding strictly increasing unconditional repulsion `1 < Ω(u)`
            across all `u > 0`. -/
-theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
+theorem cas_passive_smith_chart_quantum_levitation_completed_square_trap
     {F : Type u} [OrderedField F] :
     -- General completed-square potential, unique minimum, and exact slope Taylor identity
     (∀ (P : ComplexExt F) (u : F), P ≠ ComplexExt.zero →
@@ -4897,8 +4897,8 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
       (ComplexExt.normSq (ComplexExt.one - ComplexExt.ofReal u * P) = sq P.im / nsq ↔
         u = P.re / nsq) ∧
       (∀ delta : F,
-        m185_smithCasimirOmega P (u + delta) - m185_smithCasimirOmega P u =
-          m185_smithCasimirSlope P u * delta + nsq * sq delta)) ∧
+        cas_smithCasimirOmega P (u + delta) - cas_smithCasimirOmega P u =
+          cas_smithCasimirSlope P u * delta + nsq * sq delta)) ∧
     -- (a) 100% passive lossless Pythagorean twins z1 = z2 = ⟨4/5, 3/5⟩
     (let zA : ComplexExt F := ⟨(4 : F) / 5, (3 : F) / 5⟩
      let PA : ComplexExt F := zA * zA
@@ -4907,11 +4907,11 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
      PA = ⟨(7 : F) / 25, (24 : F) / 25⟩ ∧
      u_starA = (7 : F) / 25 ∧
      (0 : F) < u_starA ∧ u_starA < 1 ∧
-     m185_smithCasimirOmega PA u_starA = (576 : F) / 625 ∧
-     m185_smithCasimirSlope PA ((1 : F) / 5) = -((4 : F) / 25) ∧
-     m185_smithCasimirSlope PA ((1 : F) / 5) < 0 ∧
-     m185_smithCasimirSlope PA ((1 : F) / 2) = (11 : F) / 25 ∧
-     (0 : F) < m185_smithCasimirSlope PA ((1 : F) / 2)) ∧
+     cas_smithCasimirOmega PA u_starA = (576 : F) / 625 ∧
+     cas_smithCasimirSlope PA ((1 : F) / 5) = -((4 : F) / 25) ∧
+     cas_smithCasimirSlope PA ((1 : F) / 5) < 0 ∧
+     cas_smithCasimirSlope PA ((1 : F) / 2) = (11 : F) / 25 ∧
+     (0 : F) < cas_smithCasimirSlope PA ((1 : F) / 2)) ∧
     -- (b) Strictly lossy passive twins z1 = z2 = ⟨3/5, 2/5⟩
     (let zB : ComplexExt F := ⟨(3 : F) / 5, (2 : F) / 5⟩
      let PB : ComplexExt F := zB * zB
@@ -4928,9 +4928,9 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
      PC = ⟨-((7 : F) / 25), (24 : F) / 25⟩ ∧
      u_starC = -((7 : F) / 25) ∧
      u_starC < 0 ∧
-     (∀ u : F, (0 : F) < u → (1 : F) < m185_smithCasimirOmega PC u) ∧
+     (∀ u : F, (0 : F) < u → (1 : F) < cas_smithCasimirOmega PC u) ∧
      (∀ u1 u2 : F, (0 : F) < u1 → u1 < u2 →
-       m185_smithCasimirOmega PC u1 < m185_smithCasimirOmega PC u2)) := by
+       cas_smithCasimirOmega PC u1 < cas_smithCasimirOmega PC u2)) := by
   have h1_pos : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2_pos : (0 : F) < 2 := _root_.AxiomaticCircuits.two_pos
   have h4_pos : (0 : F) < 4 := _root_.AxiomaticCircuits.four_pos
@@ -4965,8 +4965,8 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
         (ComplexExt.normSq (ComplexExt.one - ComplexExt.ofReal u * P) = sq P.im / nsq ↔
           u = P.re / nsq) ∧
         (∀ delta : F,
-          m185_smithCasimirOmega P (u + delta) - m185_smithCasimirOmega P u =
-            m185_smithCasimirSlope P u * delta + nsq * sq delta) := by
+          cas_smithCasimirOmega P (u + delta) - cas_smithCasimirOmega P u =
+            cas_smithCasimirSlope P u * delta + nsq * sq delta) := by
     intro P u hP nsq
     have h_nsq_pos : (0 : F) < nsq := _root_.AxiomaticCircuits.ComplexExt.normSq_pos_of_ne_zero hP
     have h_nsq_ne : nsq ≠ 0 := ne_of_gt h_nsq_pos
@@ -5003,11 +5003,11 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
         have hsq0 : sq (0 : F) = 0 := mul_zero 0
         rw [hsq0, mul_zero, zero_add]
     have h_taylor : ∀ delta : F,
-        m185_smithCasimirOmega P (u + delta) - m185_smithCasimirOmega P u =
-          m185_smithCasimirSlope P u * delta + nsq * sq delta := by
+        cas_smithCasimirOmega P (u + delta) - cas_smithCasimirOmega P u =
+          cas_smithCasimirSlope P u * delta + nsq * sq delta := by
       intro delta
       rw [p185c_smithOmega_quad P (u + delta), p185c_smithOmega_quad P u]
-      unfold m185_smithCasimirSlope
+      unfold cas_smithCasimirSlope
       have hcan1 : ∀ a b : F, (a + 1) - (b + 1) = a - b := by
         intro a b
         rw [sub_eq_add_neg (a + 1) (b + 1), neg_add b 1,
@@ -5116,7 +5116,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     rw [h_PA_nsq, h_PA_eq]
     exact _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (ne_of_gt h1_pos) (mul_one _).symm
   have h_7_lt_25 : (7 : F) < 25 := by
-    apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h18_pos
+    apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h18_pos
     change p185c_b1 (p185c_b1 (1 : F)) + p185c_b0 (p185c_b1 (p185c_b0 (p185c_b0 (1 : F)))) =
            p185c_b1 (p185c_b0 (p185c_b0 (p185c_b1 (1 : F))))
     repeat first
@@ -5137,9 +5137,9 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
       rw [mul_zero, add_zero]
     rw [h_PA_nsq] at hns0
     exact ne_of_gt h1_pos hns0
-  have h_omega_ustarA : m185_smithCasimirOmega PA (PA.re / ComplexExt.normSq PA) = (576 : F) / 625 := by
+  have h_omega_ustarA : cas_smithCasimirOmega PA (PA.re / ComplexExt.normSq PA) = (576 : F) / 625 := by
     have hcs := _root_.AxiomaticCircuits.shared_213_p185c_smithOmega_completed_square PA (PA.re / ComplexExt.normSq PA) h_PA_ne
-    unfold m185_smithCasimirOmega
+    unfold cas_smithCasimirOmega
     rw [hcs, sub_self]
     have hsq0 : sq (0 : F) = 0 := mul_zero 0
     rw [hsq0, mul_zero, zero_add, h_PA_nsq, h_PA_eq]
@@ -5148,11 +5148,11 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     rw [hdiv1, _root_.AxiomaticCircuits.shared_675_p04_sq_div_F 24 25 h25_ne]
     unfold sq
     rw [h24_24, h25_25]
-  have h_slope_1_5 : m185_smithCasimirSlope PA ((1 : F) / 5) = -((4 : F) / 25) := by
-    unfold m185_smithCasimirSlope
+  have h_slope_1_5 : cas_smithCasimirSlope PA ((1 : F) / 5) = -((4 : F) / 25) := by
+    unfold cas_smithCasimirSlope
     rw [h_PA_nsq, one_mul, h_PA_eq]
     have h15_eq : (1 : F) / 5 = (5 : F) / 25 := by
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h5_ne h25_ne
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h5_ne h25_ne
       rw [one_mul, h5_5]
     rw [h15_eq, _root_.AxiomaticCircuits.ord_div_sub_div_same]
     have h5_sub_7 : (5 : F) - 7 = -(2 : F) := by
@@ -5167,11 +5167,11 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     apply congrArg Neg.neg
     rw [div_eq_mul_inv (2 : F) 25, ← mul_assoc (2 : F) 2 (inv 25),
         _root_.AxiomaticCircuits.shared_312_p185c_nof_two_mul_two, ← div_eq_mul_inv]
-  have h_slope_1_5_neg : m185_smithCasimirSlope PA ((1 : F) / 5) < 0 := by
+  have h_slope_1_5_neg : cas_smithCasimirSlope PA ((1 : F) / 5) < 0 := by
     rw [h_slope_1_5]
     exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos (_root_.AxiomaticCircuits.div_pos h4_pos h25_pos)
-  have h_slope_1_2 : m185_smithCasimirSlope PA ((1 : F) / 2) = (11 : F) / 25 := by
-    unfold m185_smithCasimirSlope
+  have h_slope_1_2 : cas_smithCasimirSlope PA ((1 : F) / 2) = (11 : F) / 25 := by
+    unfold cas_smithCasimirSlope
     rw [h_PA_nsq, one_mul, h_PA_eq, mul_sub 2 ((1 : F) / 2) ((7 : F) / 25)]
     have h2_half : (2 : F) * ((1 : F) / 2) = 1 := by
       rw [mul_comm, _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel 1 h2_ne]
@@ -5192,7 +5192,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
         | rw [p185c_one_add_one]
     rw [h2_half, h2_7, h1_25, _root_.AxiomaticCircuits.ord_div_sub_div_same, ← h14_11, add_comm (14 : F) 11,
         _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
-  have h_slope_1_2_pos : (0 : F) < m185_smithCasimirSlope PA ((1 : F) / 2) := by
+  have h_slope_1_2_pos : (0 : F) < cas_smithCasimirSlope PA ((1 : F) / 2) := by
     rw [h_slope_1_2]
     exact _root_.AxiomaticCircuits.div_pos h11_pos h25_pos
   -- (b) Regime B: Strictly lossy passive twins zB = ⟨3/5, 2/5⟩
@@ -5212,7 +5212,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     unfold sq
     rw [h5_5, h9_4_13]
   have h_13_lt_25 : (13 : F) < 25 := by
-    apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h12_pos
+    apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h12_pos
     change p185c_b1 (p185c_b0 (p185c_b1 (1 : F))) +
              p185c_b0 (p185c_b0 (p185c_b1 (1 : F))) =
            p185c_b1 (p185c_b0 (p185c_b0 (p185c_b1 (1 : F))))
@@ -5254,7 +5254,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     have hnsqB_ne : ((169 : F) / 625) ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.div_pos h169_pos h625_pos)
     apply _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul hnsqB_ne
     rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 125 169 169 625 h169_ne h625_ne]
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq h25_ne (NonOrderedField.mul_ne_zero h169_ne h625_ne)
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq h25_ne (NonOrderedField.mul_ne_zero h169_ne h625_ne)
     have h5_625_125_25 : (5 : F) * 625 = (125 : F) * 25 := by
       change p185c_b1 (p185c_b0 (1 : F)) *
                p185c_b1 (p185c_b0 (p185c_b0 (p185c_b0 (p185c_b1 (p185c_b1 (p185c_b1 (p185c_b0 (p185c_b0 (1 : F))))))))) =
@@ -5268,7 +5268,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
     rw [← mul_assoc (5 : F) 169 625, mul_comm (5 : F) 169, mul_assoc (169 : F) 5 625,
         h5_625_125_25, ← mul_assoc (169 : F) 125 25, mul_comm (169 : F) 125]
   have h_125_lt_169 : (125 : F) < 169 := by
-    apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h44_pos
+    apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h44_pos
     change p185c_b1 (p185c_b0 (p185c_b1 (p185c_b1 (p185c_b1 (p185c_b1 (1 : F)))))) +
              p185c_b0 (p185c_b0 (p185c_b1 (p185c_b1 (p185c_b0 (1 : F))))) =
            p185c_b1 (p185c_b0 (p185c_b0 (p185c_b1 (p185c_b0 (p185c_b1 (p185c_b0 (1 : F)))))))
@@ -5308,22 +5308,22 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
   have h_ustarC_neg : PC.re / ComplexExt.normSq PC < 0 := by
     rw [h_ustarC]
     exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos (_root_.AxiomaticCircuits.div_pos h7_pos h25_pos)
-  have h_PC_form : ∀ u : F, m185_smithCasimirOmega PC u = (sq u + (2 * ((7 : F) / 25)) * u) + 1 := by
+  have h_PC_form : ∀ u : F, cas_smithCasimirOmega PC u = (sq u + (2 * ((7 : F) / 25)) * u) + 1 := by
     intro u
     rw [p185c_smithOmega_quad, h_PC_nsq, one_mul, h_PC_eq]
     show sq u - 2 * (u * (-((7 : F) / 25))) + 1 = (sq u + (2 * ((7 : F) / 25)) * u) + 1
     rw [mul_neg u ((7 : F) / 25), mul_neg 2 (u * ((7 : F) / 25)),
         sub_eq_add_neg (sq u), neg_neg,
         mul_comm u ((7 : F) / 25), ← mul_assoc 2 ((7 : F) / 25) u]
-  have h_PC_gt1 : ∀ u : F, (0 : F) < u → (1 : F) < m185_smithCasimirOmega PC u := by
+  have h_PC_gt1 : ∀ u : F, (0 : F) < u → (1 : F) < cas_smithCasimirOmega PC u := by
     intro u hu
     rw [h_PC_form u]
     have hpos_term : (0 : F) < sq u + (2 * ((7 : F) / 25)) * u :=
       add_pos (OrderedField.mul_pos hu hu)
         (OrderedField.mul_pos (OrderedField.mul_pos h2_pos (_root_.AxiomaticCircuits.div_pos h7_pos h25_pos)) hu)
-    exact _root_.AxiomaticCircuits.m80_lt_of_add_pos hpos_term (add_comm (1 : F) _)
+    exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hpos_term (add_comm (1 : F) _)
   have h_PC_mono : ∀ u1 u2 : F, (0 : F) < u1 → u1 < u2 →
-      m185_smithCasimirOmega PC u1 < m185_smithCasimirOmega PC u2 := by
+      cas_smithCasimirOmega PC u1 < cas_smithCasimirOmega PC u2 := by
     intro u1 u2 hu1 hu12
     rw [h_PC_form u1, h_PC_form u2]
     have hsq_lt : sq u1 < sq u2 := _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos hu1 hu12
@@ -5342,7 +5342,7 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
 
 /-! ### Theorem `T185.12`: Galois-Conjugate & Non-Foster Active Casimir Amplification and Lasing Pole -/
 
-/-- **`T185.12` (`m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole`)**:
+/-- **`T185.12` (`cas_galois_conjugate_nonfoster_active_casimir_amplification_and_pole`)**:
     Over ANY `[OrderedField F]`:
     (a) **Linvill-NIC Active Negative Resistance**: For `Z1 < 0 < Z0` (`Z1 + Z0 ≠ 0`),
         `Γ1 = (Z1 - Z0)/(Z1 + Z0)` satisfies `1 - sq Γ1 = (4 * Z1 * Z0) / sq (Z1 + Z0) < 0`
@@ -5355,30 +5355,30 @@ theorem m185_passive_smith_chart_quantum_levitation_completed_square_trap
         passive absorber `0 < Γ2 < 1`, `Γ1 < 0` gives active repulsion `1 < 1 - u * Γ1 * Γ2`
         for all `u > 0`, whereas `1 < Γ1 * Γ2` hits the exact Casimir Self-Oscillation / Parametric
         Lasing Horizon `1 - u_crit * Γ1 * Γ2 = 0` at `u_crit = 1 / (Γ1 * Γ2)` strictly inside `(0, 1)`. -/
-theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
+theorem cas_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
     {F : Type u} [OrderedField F] :
     -- (a) Linvill-NIC active negative resistance breaks Smith passivity (with Z1 = -25, Z0 = 50 witness)
     ((∀ Z1 Z0 : F, Z1 < 0 → (0 : F) < Z0 → Z1 + Z0 ≠ 0 →
-        1 - sq (m185_impedanceGamma Z1 Z0) = (4 * Z1 * Z0) / sq (Z1 + Z0) ∧
-        1 - sq (m185_impedanceGamma Z1 Z0) < 0 ∧
-        (1 : F) < sq (m185_impedanceGamma Z1 Z0)) ∧
-     m185_impedanceGamma (-(25 : F)) (50 : F) = -(3 : F) ∧
-     sq (m185_impedanceGamma (-(25 : F)) (50 : F)) = (9 : F) ∧
+        1 - sq (cas_impedanceGamma Z1 Z0) = (4 * Z1 * Z0) / sq (Z1 + Z0) ∧
+        1 - sq (cas_impedanceGamma Z1 Z0) < 0 ∧
+        (1 : F) < sq (cas_impedanceGamma Z1 Z0)) ∧
+     cas_impedanceGamma (-(25 : F)) (50 : F) = -(3 : F) ∧
+     sq (cas_impedanceGamma (-(25 : F)) (50 : F)) = (9 : F) ∧
      (1 : F) < (9 : F) ∧
-     (1 : F) - sq (m185_impedanceGamma (-(25 : F)) (50 : F)) < 0) ∧
+     (1 : F) - sq (cas_impedanceGamma (-(25 : F)) (50 : F)) < 0) ∧
     -- (b) Galois-conjugate 2ω₀ parametric shunt over-unity reflection (with G0 = 2*(η - G) witness)
     ((∀ G0 G eta : F, (0 : F) < G0 → (0 : F) < G → G < eta → eta - G < G0 →
         (∀ v : F,
           let a_in : ComplexExt F := ⟨v, v⟩
           let b_out : ComplexExt F :=
-            ComplexExt.ofReal (m185_galoisParamGammaPlus G0 G eta) * a_in
+            ComplexExt.ofReal (cas_galoisParamGammaPlus G0 G eta) * a_in
           ComplexExt.ofReal G0 * (a_in - b_out) =
-            m185_galoisParamCurrent G eta (a_in + b_out)) ∧
-        (1 : F) < m185_galoisParamGammaPlus G0 G eta ∧
-        (1 : F) < sq (m185_galoisParamGammaPlus G0 G eta)) ∧
+            cas_galoisParamCurrent G eta (a_in + b_out)) ∧
+        (1 : F) < cas_galoisParamGammaPlus G0 G eta ∧
+        (1 : F) < sq (cas_galoisParamGammaPlus G0 G eta)) ∧
      (∀ G eta : F, (0 : F) < G → G < eta →
-        m185_galoisParamGammaPlus (2 * (eta - G)) G eta = (3 : F) ∧
-        sq (m185_galoisParamGammaPlus (2 * (eta - G)) G eta) = (9 : F))) ∧
+        cas_galoisParamGammaPlus (2 * (eta - G)) G eta = (3 : F) ∧
+        sq (cas_galoisParamGammaPlus (2 * (eta - G)) G eta) = (9 : F))) ∧
     -- (c) Active repulsion (Γ1 < 0) vs. Parametric Lasing Horizon (Γ1 * Γ2 > 1) inside (0, 1)
     (∀ gamma2 : F, (0 : F) < gamma2 → gamma2 < 1 →
       (∀ gamma1 u : F, gamma1 < 0 → (0 : F) < u →
@@ -5398,14 +5398,14 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
   have h25_ne : (25 : F) ≠ 0 := ne_of_gt h25_pos
   -- (a) Linvill-NIC active negative resistance
   have h_nic_gen : ∀ Z1 Z0 : F, Z1 < 0 → (0 : F) < Z0 → Z1 + Z0 ≠ 0 →
-      1 - sq (m185_impedanceGamma Z1 Z0) = (4 * Z1 * Z0) / sq (Z1 + Z0) ∧
-      1 - sq (m185_impedanceGamma Z1 Z0) < 0 ∧
-      (1 : F) < sq (m185_impedanceGamma Z1 Z0) := by
+      1 - sq (cas_impedanceGamma Z1 Z0) = (4 * Z1 * Z0) / sq (Z1 + Z0) ∧
+      1 - sq (cas_impedanceGamma Z1 Z0) < 0 ∧
+      (1 : F) < sq (cas_impedanceGamma Z1 Z0) := by
     intro Z1 Z0 hZ1 hZ0 hsum_ne
     have hsq_pos : (0 : F) < sq (Z1 + Z0) := sq_pos_of_ne_zero hsum_ne
     have hsq_ne : sq (Z1 + Z0) ≠ 0 := ne_of_gt hsq_pos
-    have hid : 1 - sq (m185_impedanceGamma Z1 Z0) = (4 * Z1 * Z0) / sq (Z1 + Z0) := by
-      unfold m185_impedanceGamma
+    have hid : 1 - sq (cas_impedanceGamma Z1 Z0) = (4 * Z1 * Z0) / sq (Z1 + Z0) := by
+      unfold cas_impedanceGamma
       rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F (Z1 - Z0) (Z1 + Z0) hsum_ne,
           ← _root_.AxiomaticCircuits.ord_div_self hsq_ne, _root_.AxiomaticCircuits.ord_div_sub_div_same]
       apply congrArg (fun x => x / sq (Z1 + Z0))
@@ -5427,18 +5427,18 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
       _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos (OrderedField.mul_pos h4_pos hnZ1) hZ0) hsq_pos
     have hnum_eq : (4 * Z1 * Z0) / sq (Z1 + Z0) = -((4 * (-Z1) * Z0) / sq (Z1 + Z0)) := by
       rw [mul_neg 4 Z1, neg_mul (4 * Z1) Z0, _root_.AxiomaticCircuits.ord_neg_div, neg_neg]
-    have hlt0 : 1 - sq (m185_impedanceGamma Z1 Z0) < 0 := by
+    have hlt0 : 1 - sq (cas_impedanceGamma Z1 Z0) < 0 := by
       rw [hid, hnum_eq]
       exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos hnum_neg_pos
-    have hgt1 : (1 : F) < sq (m185_impedanceGamma Z1 Z0) := by
-      have hpos : (0 : F) < sq (m185_impedanceGamma Z1 Z0) - 1 := by
-        rw [← _root_.AxiomaticCircuits.shared_902_p177h1_neg_sub 1 (sq (m185_impedanceGamma Z1 Z0))]
+    have hgt1 : (1 : F) < sq (cas_impedanceGamma Z1 Z0) := by
+      have hpos : (0 : F) < sq (cas_impedanceGamma Z1 Z0) - 1 := by
+        rw [← _root_.AxiomaticCircuits.shared_902_p177h1_neg_sub 1 (sq (cas_impedanceGamma Z1 Z0))]
         exact neg_pos_of_neg hlt0
       exact _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mp hpos
     exact ⟨hid, hlt0, hgt1⟩
   have h50_eq : (50 : F) = 25 + 25 := rfl
-  have h_nic_g : m185_impedanceGamma (-(25 : F)) (50 : F) = -(3 : F) := by
-    unfold m185_impedanceGamma
+  have h_nic_g : cas_impedanceGamma (-(25 : F)) (50 : F) = -(3 : F) := by
+    unfold cas_impedanceGamma
     have hden : -(25 : F) + 50 = 25 := by
       rw [h50_eq, ← add_assoc (-(25 : F)) 25 25, neg_add_cancel 25, zero_add]
     have hnum : -(25 : F) - 50 = -((3 : F) * 25) := by
@@ -5455,19 +5455,19 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
       | rw [p185c_b0_add_b0] | rw [p185c_b0_add_b1] | rw [p185c_b1_add_b0] | rw [p185c_b1_add_b1]
       | rw [p185c_b0_add_one] | rw [p185c_one_add_b0] | rw [p185c_b1_add_one] | rw [p185c_one_add_b1]
       | rw [p185c_one_add_one]
-  have h_nic_sq : sq (m185_impedanceGamma (-(25 : F)) (50 : F)) = (9 : F) := by
+  have h_nic_sq : sq (cas_impedanceGamma (-(25 : F)) (50 : F)) = (9 : F) := by
     rw [h_nic_g, _root_.AxiomaticCircuits.shared_490_p06_sq_neg, h3_3_9]
   have h1_8_9 : (1 : F) + 8 = 9 := by
     change (1 : F) + p185c_b0 (p185c_b0 (p185c_b0 (1 : F))) =
            p185c_b1 (p185c_b0 (p185c_b0 (1 : F)))
     rw [p185c_one_add_b0]
-  have h_1_lt_9 : (1 : F) < 9 := _root_.AxiomaticCircuits.m80_lt_of_add_pos h8_pos h1_8_9
-  have h_nic_break : (1 : F) - sq (m185_impedanceGamma (-(25 : F)) (50 : F)) < 0 := by
+  have h_1_lt_9 : (1 : F) < 9 := _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h8_pos h1_8_9
+  have h_nic_break : (1 : F) - sq (cas_impedanceGamma (-(25 : F)) (50 : F)) < 0 := by
     rw [h_nic_sq, ← _root_.AxiomaticCircuits.shared_902_p177h1_neg_sub 9 1, ← h1_8_9, add_comm (1 : F) 8, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos h8_pos
   -- (b) Galois-conjugate 2ω₀ parametric shunt
   have h_param_eig : ∀ G eta w : F,
-      m185_galoisParamCurrent G eta ⟨w, w⟩ = ComplexExt.ofReal (G - eta) * ⟨w, w⟩ := by
+      cas_galoisParamCurrent G eta ⟨w, w⟩ = ComplexExt.ofReal (G - eta) * ⟨w, w⟩ := by
     intro G eta w
     apply ComplexExt.ext
     · show (G * w - 0 * w) - (0 * (eta * w - 0 * (-w)) - 1 * (eta * (-w) + 0 * w)) =
@@ -5483,19 +5483,19 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
       (∀ v : F,
         let a_in : ComplexExt F := ⟨v, v⟩
         let b_out : ComplexExt F :=
-          ComplexExt.ofReal (m185_galoisParamGammaPlus G0 G eta) * a_in
+          ComplexExt.ofReal (cas_galoisParamGammaPlus G0 G eta) * a_in
         ComplexExt.ofReal G0 * (a_in - b_out) =
-          m185_galoisParamCurrent G eta (a_in + b_out)) ∧
-      (1 : F) < m185_galoisParamGammaPlus G0 G eta ∧
-      (1 : F) < sq (m185_galoisParamGammaPlus G0 G eta) := by
+          cas_galoisParamCurrent G eta (a_in + b_out)) ∧
+      (1 : F) < cas_galoisParamGammaPlus G0 G eta ∧
+      (1 : F) < sq (cas_galoisParamGammaPlus G0 G eta) := by
     intro G0 G eta _ _ hG_lt_eta h_stable
     have h_diff_pos : (0 : F) < eta - G := _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr hG_lt_eta
     have h_den_pos : (0 : F) < G0 - (eta - G) := _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr h_stable
     have h_den_ne : G0 - (eta - G) ≠ 0 := ne_of_gt h_den_pos
-    let gp := m185_galoisParamGammaPlus G0 G eta
+    let gp := cas_galoisParamGammaPlus G0 G eta
     have h_gp_gt1 : (1 : F) < gp := by
-      apply _root_.AxiomaticCircuits.m82_one_lt_div_of_pos_of_lt h_den_pos
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos (OrderedField.mul_pos h2_pos h_diff_pos)
+      apply _root_.AxiomaticCircuits.stMeta_one_lt_div_of_pos_of_lt h_den_pos
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos (OrderedField.mul_pos h2_pos h_diff_pos)
       rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul (eta - G), ← add_assoc (G0 - (eta - G)) (eta - G) (eta - G),
           _root_.AxiomaticCircuits.ord_sub_add_cancel]
     have h_sq_gp_gt1 : (1 : F) < sq gp := by
@@ -5505,7 +5505,7 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
     have h_scalar_bc : G0 * (1 - gp) = (G - eta) * (1 + gp) := by
       apply _root_.AxiomaticCircuits.shared_49_p177e_eq_of_mul_right_cancel h_den_ne
       change (G0 * (1 - gp)) * (G0 - (eta - G)) = ((G - eta) * (1 + gp)) * (G0 - (eta - G))
-      unfold gp m185_galoisParamGammaPlus
+      unfold gp cas_galoisParamGammaPlus
       have h1_minus :
           (1 - (G0 + (eta - G)) / (G0 - (eta - G))) * (G0 - (eta - G)) = -(2 * (eta - G)) := by
         rw [sub_mul 1 _ (G0 - (eta - G)), one_mul,
@@ -5531,7 +5531,7 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
         let a_in : ComplexExt F := ⟨v, v⟩
         let b_out : ComplexExt F := ComplexExt.ofReal gp * a_in
         ComplexExt.ofReal G0 * (a_in - b_out) =
-          m185_galoisParamCurrent G eta (a_in + b_out) := by
+          cas_galoisParamCurrent G eta (a_in + b_out) := by
       intro v a_in b_out
       have h_apb : a_in + b_out = ⟨(1 + gp) * v, (1 + gp) * v⟩ := by
         apply ComplexExt.ext
@@ -5557,12 +5557,12 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
             ← mul_assoc (G - eta) (1 + gp) v, h_scalar_bc]
     exact ⟨h_bc, h_gp_gt1, h_sq_gp_gt1⟩
   have h_param_2x : ∀ G eta : F, (0 : F) < G → G < eta →
-      m185_galoisParamGammaPlus (2 * (eta - G)) G eta = (3 : F) ∧
-      sq (m185_galoisParamGammaPlus (2 * (eta - G)) G eta) = (9 : F) := by
+      cas_galoisParamGammaPlus (2 * (eta - G)) G eta = (3 : F) ∧
+      sq (cas_galoisParamGammaPlus (2 * (eta - G)) G eta) = (9 : F) := by
     intro G eta _ hG_lt_eta
     have hd_ne : eta - G ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr hG_lt_eta)
-    have hgp3 : m185_galoisParamGammaPlus (2 * (eta - G)) G eta = (3 : F) := by
-      unfold m185_galoisParamGammaPlus
+    have hgp3 : cas_galoisParamGammaPlus (2 * (eta - G)) G eta = (3 : F) := by
+      unfold cas_galoisParamGammaPlus
       have hden : 2 * (eta - G) - (eta - G) = eta - G := by
         rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
       have hnum : 2 * (eta - G) + (eta - G) = 3 * (eta - G) := by
@@ -5595,7 +5595,7 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
           _ = 1 + u * (-gamma1) * gamma2 := by
             rw [mul_neg u gamma1, neg_mul (u * gamma1) gamma2]
       rw [hrw]
-      exact _root_.AxiomaticCircuits.m80_lt_of_add_pos hterm_pos rfl
+      exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hterm_pos rfl
     · intro gamma1 h_lase u_crit
       have hprod_pos : (0 : F) < gamma1 * gamma2 := OrderedField.lt_trans h1_pos h_lase
       have hprod_ne : gamma1 * gamma2 ≠ 0 := ne_of_gt hprod_pos
@@ -5631,7 +5631,7 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
 
 /-! ### Theorem `T185.13`: Kenneth–Klich Passive Reciprocal Mirror Attraction vs. Chiral Escape -/
 
-/-- **`T185.13` (`m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape`)**:
+/-- **`T185.13` (`cas_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape`)**:
     Constructive Algebraic Kenneth–Klich Mirror-Attraction Theorem & Unique Chiral Gyrator Escape
     over ANY `[OrderedField F]`:
     (a) **Passive Reciprocal Mirror Attraction**: For ANY non-zero `2×2` real symmetric reciprocal
@@ -5649,38 +5649,38 @@ theorem m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
         (`< 0`) iff `sq a + 2 * sq b + sq c < 2 * sq g`, escaping Kenneth–Klich attraction into
         strict all-gap Casimir repulsion `1 < det(I_2 - q^2 * (R + g * J_2)^2)` for all `0 < q`
         — witnessed by the 100% passive lossless chiral boundary `(3/5) * I_2 + (4/5) * J_2`! -/
-theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
+theorem cas_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
     {F : Type u} [OrderedField F] (a b c : F) :
-    let R := m185_symRefl2 a b c
+    let R := cas_symRefl2 a b c
     -- (a) Algebraic Kenneth-Klich Mirror-Attraction Theorem
-    (m185_mat2Transpose R = R ∧
-     m185_mat2Trace (m185_mat2Mul R R) = sq a + 2 * sq b + sq c ∧
-     ((a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → (0 : F) < m185_mat2Trace (m185_mat2Mul R R)) ∧
+    (cas_mat2Transpose R = R ∧
+     cas_mat2Trace (cas_mat2Mul R R) = sq a + 2 * sq b + sq c ∧
+     ((a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → (0 : F) < cas_mat2Trace (cas_mat2Mul R R)) ∧
      (∀ lam1 lam2 q : F,
-       m185_casimirOmega2 q (m185_symRefl2 lam1 0 lam2) (m185_symRefl2 lam1 0 lam2) =
+       cas_casimirOmega2 q (cas_symRefl2 lam1 0 lam2) (cas_symRefl2 lam1 0 lam2) =
          (1 - sq q * sq lam1) * (1 - sq q * sq lam2)) ∧
      (∀ q : F, (0 : F) < q →
-       sq q * sq (m185_mat2Det R) < sq a + 2 * sq b + sq c →
-       (0 : F) < 1 - m185_casimirOmega2 q R R) ∧
-     ((a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → m185_isPassiveMat2 R →
+       sq q * sq (cas_mat2Det R) < sq a + 2 * sq b + sq c →
+       (0 : F) < 1 - cas_casimirOmega2 q R R) ∧
+     ((a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → cas_isPassiveMat2 R →
        ∀ q : F, (0 : F) < q → q < 1 →
-         (0 : F) < m185_casimirOmega2 q R R ∧
-         (0 : F) < 1 - m185_casimirOmega2 q R R)) ∧
+         (0 : F) < cas_casimirOmega2 q R R ∧
+         (0 : F) < 1 - cas_casimirOmega2 q R R)) ∧
     -- (b) Unique Chiral Gyrator Escape
     ((∀ g : F,
-       m185_mat2Add R (m185_mat2Smul g m185_mat2J) = m185_chiralRefl2 a b c g ∧
-       m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g)) =
+       cas_mat2Add R (cas_mat2Smul g cas_mat2J) = cas_chiralRefl2 a b c g ∧
+       cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g)) =
          (sq a + 2 * sq b + sq c) - 2 * sq g ∧
-       (m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g)) < 0 ↔
+       (cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g)) < 0 ↔
          sq a + 2 * sq b + sq c < 2 * sq g) ∧
        (sq a + 2 * sq b + sq c < 2 * sq g →
          ∀ q : F, (0 : F) < q →
-           (1 : F) < m185_casimirOmega2 q (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g))) ∧
-     (let M_esc := m185_chiralRefl2 ((3 : F) / 5) 0 ((3 : F) / 5) ((4 : F) / 5)
-      m185_isPassiveMat2 M_esc ∧
-      m185_mat2Trace (m185_mat2Mul M_esc M_esc) = -((14 : F) / 25) ∧
-      m185_mat2Trace (m185_mat2Mul M_esc M_esc) < 0 ∧
-      (∀ q : F, (0 : F) < q → (1 : F) < m185_casimirOmega2 q M_esc M_esc))) := by
+           (1 : F) < cas_casimirOmega2 q (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g))) ∧
+     (let M_esc := cas_chiralRefl2 ((3 : F) / 5) 0 ((3 : F) / 5) ((4 : F) / 5)
+      cas_isPassiveMat2 M_esc ∧
+      cas_mat2Trace (cas_mat2Mul M_esc M_esc) = -((14 : F) / 25) ∧
+      cas_mat2Trace (cas_mat2Mul M_esc M_esc) < 0 ∧
+      (∀ q : F, (0 : F) < q → (1 : F) < cas_casimirOmega2 q M_esc M_esc))) := by
   intro R
   have h1_pos : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2_pos : (0 : F) < 2 := _root_.AxiomaticCircuits.two_pos
@@ -5689,13 +5689,13 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
   have h25_pos : (0 : F) < 25 := p185c_twenty_five_pos
   have h25_ne : (25 : F) ≠ 0 := ne_of_gt h25_pos
   -- Trace of R^2
-  have h_tr_R2 : m185_mat2Trace (m185_mat2Mul R R) = sq a + 2 * sq b + sq c := by
+  have h_tr_R2 : cas_mat2Trace (cas_mat2Mul R R) = sq a + 2 * sq b + sq c := by
     show (a * a + b * b) + (b * b + c * c) = (sq a + 2 * sq b) + sq c
     unfold sq
     rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul (b * b),
         ← add_assoc (a * a + b * b) (b * b) (c * c),
         add_assoc (a * a) (b * b) (b * b)]
-  have h_tr_pos : (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → (0 : F) < m185_mat2Trace (m185_mat2Mul R R) := by
+  have h_tr_pos : (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → (0 : F) < cas_mat2Trace (cas_mat2Mul R R) := by
     intro h_nz
     rw [h_tr_R2]
     have h2b_nn : (0 : F) ≤ 2 * sq b := _root_.AxiomaticCircuits.mul_nonneg (le_of_lt h2_pos) (sq_nonneg b)
@@ -5714,7 +5714,7 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
         exact add_pos_of_nonneg_of_pos
           (add_nonneg (sq_nonneg a) h2b_nn) (sq_pos_of_ne_zero hc)
   have h_diag_fac : ∀ lam1 lam2 q : F,
-      m185_casimirOmega2 q (m185_symRefl2 lam1 0 lam2) (m185_symRefl2 lam1 0 lam2) =
+      cas_casimirOmega2 q (cas_symRefl2 lam1 0 lam2) (cas_symRefl2 lam1 0 lam2) =
         (1 - sq q * sq lam1) * (1 - sq q * sq lam2) := by
     intro lam1 lam2 q
     change (1 - sq q * (sq lam1 + 0 * 0)) * (1 - sq q * (0 * 0 + sq lam2)) -
@@ -5724,16 +5724,16 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
         add_zero (sq lam1), zero_add (sq lam2), add_zero (0 : F),
         mul_zero (sq q), sub_self, zero_mul, sub_zero]
   have h_omega_R_poly : ∀ q : F,
-      1 - m185_casimirOmega2 q R R =
-        sq q * ((sq a + 2 * sq b + sq c) - sq q * sq (m185_mat2Det R)) := by
+      1 - cas_casimirOmega2 q R R =
+        sq q * ((sq a + 2 * sq b + sq c) - sq q * sq (cas_mat2Det R)) := by
     intro q
-    unfold m185_casimirOmega2 m185_casimirSecular2
+    unfold cas_casimirOmega2 cas_casimirSecular2
     rw [p185c_mat2Det_id_sub_smul, p185c_mat2Det_mul, h_tr_R2]
-    change 1 - (1 - sq q * (sq a + 2 * sq b + sq c) + sq (sq q) * sq (m185_mat2Det R)) =
-           sq q * ((sq a + 2 * sq b + sq c) - sq q * sq (m185_mat2Det R))
+    change 1 - (1 - sq q * (sq a + 2 * sq b + sq c) + sq (sq q) * sq (cas_mat2Det R)) =
+           sq q * ((sq a + 2 * sq b + sq c) - sq q * sq (cas_mat2Det R))
     let u := sq q
     let T := sq a + 2 * sq b + sq c
-    let D2 := sq (m185_mat2Det R)
+    let D2 := sq (cas_mat2Det R)
     calc 1 - ((1 - u * T) + sq u * D2)
       _ = (1 - (1 - u * T)) - sq u * D2 := by
         rw [sub_eq_add_neg 1 ((1 - u * T) + sq u * D2), neg_add (1 - u * T) (sq u * D2),
@@ -5745,17 +5745,17 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
       _ = u * (T - u * D2) := by
         rw [mul_assoc u u D2, ← mul_sub u T (u * D2)]
   have h_short_attr : ∀ q : F, (0 : F) < q →
-      sq q * sq (m185_mat2Det R) < sq a + 2 * sq b + sq c →
-      (0 : F) < 1 - m185_casimirOmega2 q R R := by
+      sq q * sq (cas_mat2Det R) < sq a + 2 * sq b + sq c →
+      (0 : F) < 1 - cas_casimirOmega2 q R R := by
     intro q hq hbound
     rw [h_omega_R_poly q]
     exact OrderedField.mul_pos (OrderedField.mul_pos hq hq) (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr hbound)
   -- Universal passive 2×2 symmetric mirror attraction 0 < Ω(q) < 1 across all 0 < q < 1
   have h_passive_all_q :
-      (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → m185_isPassiveMat2 R →
+      (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) → cas_isPassiveMat2 R →
         ∀ q : F, (0 : F) < q → q < 1 →
-          (0 : F) < m185_casimirOmega2 q R R ∧
-          (0 : F) < 1 - m185_casimirOmega2 q R R := by
+          (0 : F) < cas_casimirOmega2 q R R ∧
+          (0 : F) < 1 - cas_casimirOmega2 q R R := by
     intro h_nz h_pass q hq_pos hq_lt1
     let u := sq q
     have hu_pos : (0 : F) < u := OrderedField.mul_pos hq_pos hq_pos
@@ -5769,14 +5769,14 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
     let beta := a * b + b * c
     have h_alpha_le1 : alpha ≤ 1 := by
       have hp10 := h_pass 1 0
-      unfold R m185_symRefl2 at hp10
+      unfold R cas_symRefl2 at hp10
       have hsq1 : sq (1 : F) = 1 := mul_one 1
       have hsq0 : sq (0 : F) = 0 := mul_zero 0
       rw [mul_one, mul_zero, add_zero, mul_one, mul_zero, add_zero, hsq1, hsq0, add_zero] at hp10
       exact hp10
     have h_gamma_le1 : gamma ≤ 1 := by
       have hp01 := h_pass 0 1
-      unfold R m185_symRefl2 at hp01
+      unfold R cas_symRefl2 at hp01
       have hsq1 : sq (1 : F) = 1 := mul_one 1
       have hsq0 : sq (0 : F) = 0 := mul_zero 0
       rw [mul_zero, mul_one, zero_add, mul_zero, mul_one, zero_add, hsq0, hsq1, zero_add] at hp01
@@ -5796,7 +5796,7 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
         exact hm
       exact _root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr (_root_.AxiomaticCircuits.ord_lt_of_le_of_lt hug_le_u hu_lt1)
     have h_omega_form :
-        m185_casimirOmega2 q R R = (1 - u * alpha) * (1 - u * gamma) - sq (u * beta) := by
+        cas_casimirOmega2 q R R = (1 - u * alpha) * (1 - u * gamma) - sq (u * beta) := by
       change (1 - u * alpha) * (1 - u * gamma) -
              ((0 : F) - u * beta) * ((0 : F) - u * (b * a + c * b)) =
              (1 - u * alpha) * (1 - u * gamma) - sq (u * beta)
@@ -5805,9 +5805,9 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
         rw [mul_comm b a, mul_comm c b]
       rw [hba, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_mul_neg]
       rfl
-    -- Proof of 0 < 1 - m185_casimirOmega2 q R R
+    -- Proof of 0 < 1 - cas_casimirOmega2 q R R
     have h_one_sub_id :
-        1 - m185_casimirOmega2 q R R =
+        1 - cas_casimirOmega2 q R R =
         u * ((alpha * (1 - u * gamma) + gamma) + u * sq beta) := by
       rw [h_omega_form]
       have hexp :
@@ -5848,10 +5848,10 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
             (add_pos_of_nonneg_of_pos
               (_root_.AxiomaticCircuits.mul_nonneg h_alpha_nn (le_of_lt h_1_sub_ug_pos)) hg_pos)
             hub_nn
-    have h_one_sub_pos : (0 : F) < 1 - m185_casimirOmega2 q R R := by
+    have h_one_sub_pos : (0 : F) < 1 - cas_casimirOmega2 q R R := by
       rw [h_one_sub_id]
       exact OrderedField.mul_pos hu_pos h_inner_pos
-    -- Proof of 0 < m185_casimirOmega2 q R R via positive-definite quadratic form v^T (I - u R^2) v
+    -- Proof of 0 < cas_casimirOmega2 q R R via positive-definite quadratic form v^T (I - u R^2) v
     have h_qform_id : ∀ v0 v1 : F,
         (sq v0 + sq v1) - u * (sq (a * v0 + b * v1) + sq (b * v0 + c * v1)) =
         ((1 - u * alpha) * sq v0 - 2 * ((u * beta) * (v0 * v1))) + (1 - u * gamma) * sq v1 := by
@@ -5927,7 +5927,7 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
       have h_vnorm_pos : (0 : F) < sq s01 + sq m00 :=
         add_pos_of_nonneg_of_pos (sq_nonneg s01) (sq_pos_of_ne_zero (ne_of_gt h_1_sub_ua_pos))
       exact _root_.AxiomaticCircuits.ord_lt_of_lt_of_le (OrderedField.mul_pos h1mu_pos h_vnorm_pos) h_lbound
-    have h_omega_pos : (0 : F) < m185_casimirOmega2 q R R := by
+    have h_omega_pos : (0 : F) < cas_casimirOmega2 q R R := by
       rw [h_omega_form]
       have hm00_ne : m00 ≠ 0 := ne_of_gt h_1_sub_ua_pos
       have hm := OrderedField.mul_pos (_root_.AxiomaticCircuits.inv_pos h_1_sub_ua_pos) h_qf_pos
@@ -5937,16 +5937,16 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
   -- (b) Unique Chiral Gyrator Escape
   have h_chiral_part :
       ∀ g : F,
-        m185_mat2Add R (m185_mat2Smul g m185_mat2J) = m185_chiralRefl2 a b c g ∧
-        m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g)) =
+        cas_mat2Add R (cas_mat2Smul g cas_mat2J) = cas_chiralRefl2 a b c g ∧
+        cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g)) =
           (sq a + 2 * sq b + sq c) - 2 * sq g ∧
-        (m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g)) < 0 ↔
+        (cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g)) < 0 ↔
           sq a + 2 * sq b + sq c < 2 * sq g) ∧
         (sq a + 2 * sq b + sq c < 2 * sq g →
           ∀ q : F, (0 : F) < q →
-            (1 : F) < m185_casimirOmega2 q (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g)) := by
+            (1 : F) < cas_casimirOmega2 q (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g)) := by
     intro g
-    have h_j_eq : m185_mat2Add R (m185_mat2Smul g m185_mat2J) = m185_chiralRefl2 a b c g := by
+    have h_j_eq : cas_mat2Add R (cas_mat2Smul g cas_mat2J) = cas_chiralRefl2 a b c g := by
       apply p185c_mat2_ext
       · show a + g * 0 = a + 0
         rw [mul_zero]
@@ -5957,12 +5957,12 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
       · show c + g * 0 = c + 0
         rw [mul_zero]
     have h_tr_chiral :
-        m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g)) =
+        cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g)) =
         (sq a + 2 * sq b + sq c) - 2 * sq g := by
       rw [p185c_mat2Trace_chiral_mul_chiral, mul_assoc 2 b b, mul_assoc 2 g g]
       rfl
     have h_iff_neg :
-        m185_mat2Trace (m185_mat2Mul (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g)) < 0 ↔
+        cas_mat2Trace (cas_mat2Mul (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g)) < 0 ↔
           sq a + 2 * sq b + sq c < 2 * sq g := by
       rw [h_tr_chiral]
       constructor
@@ -5978,13 +5978,13 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
     have h_escape_rep :
         sq a + 2 * sq b + sq c < 2 * sq g →
           ∀ q : F, (0 : F) < q →
-            (1 : F) < m185_casimirOmega2 q (m185_chiralRefl2 a b c g) (m185_chiralRefl2 a b c g) := by
+            (1 : F) < cas_casimirOmega2 q (cas_chiralRefl2 a b c g) (cas_chiralRefl2 a b c g) := by
       intro hthresh q hq
-      unfold m185_casimirOmega2 m185_casimirSecular2
+      unfold cas_casimirOmega2 cas_casimirSecular2
       rw [p185c_mat2Det_id_sub_smul, p185c_mat2Det_mul, h_tr_chiral]
       change (1 : F) <
         (1 - sq q * ((sq a + 2 * sq b + sq c) - 2 * sq g)) +
-        sq (sq q) * sq (m185_mat2Det (m185_chiralRefl2 a b c g))
+        sq (sq q) * sq (cas_mat2Det (cas_chiralRefl2 a b c g))
       have h_neg_tr_rewrite :
           1 - sq q * ((sq a + 2 * sq b + sq c) - 2 * sq g) =
           1 + sq q * (2 * sq g - (sq a + 2 * sq b + sq c)) := by
@@ -5993,15 +5993,15 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
       rw [h_neg_tr_rewrite, add_assoc 1]
       have hexcess_pos :
           (0 : F) < sq q * (2 * sq g - (sq a + 2 * sq b + sq c)) +
-                    sq (sq q) * sq (m185_mat2Det (m185_chiralRefl2 a b c g)) :=
+                    sq (sq q) * sq (cas_mat2Det (cas_chiralRefl2 a b c g)) :=
         add_pos_of_pos_of_nonneg
           (OrderedField.mul_pos (OrderedField.mul_pos hq hq) (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff.mpr hthresh))
           (_root_.AxiomaticCircuits.mul_nonneg (sq_nonneg (sq q))
-            (sq_nonneg (m185_mat2Det (m185_chiralRefl2 a b c g))))
-      exact _root_.AxiomaticCircuits.m80_lt_of_add_pos hexcess_pos rfl
+            (sq_nonneg (cas_mat2Det (cas_chiralRefl2 a b c g))))
+      exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hexcess_pos rfl
     exact ⟨h_j_eq, h_tr_chiral, h_iff_neg, h_escape_rep⟩
   -- Concrete 100% passive lossless chiral escape witness M_esc = (3/5) I_2 + (4/5) J_2
-  let M_esc := m185_chiralRefl2 ((3 : F) / 5) 0 ((3 : F) / 5) ((4 : F) / 5)
+  let M_esc := cas_chiralRefl2 ((3 : F) / 5) 0 ((3 : F) / 5) ((4 : F) / 5)
   have h5_5 : (5 : F) * 5 = 25 := by
     change p185c_b1 (p185c_b0 (1 : F)) * p185c_b1 (p185c_b0 (1 : F)) =
            p185c_b1 (p185c_b0 (p185c_b0 (p185c_b1 (1 : F))))
@@ -6024,7 +6024,7 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
     unfold sq
     rw [h5_5, h9_16_25]
     exact _root_.AxiomaticCircuits.ord_div_self h25_ne
-  have h_esc_passive : m185_isPassiveMat2 M_esc := by
+  have h_esc_passive : cas_isPassiveMat2 M_esc := by
     intro v0 v1
     have hiso :
         sq (M_esc.m00 * v0 + M_esc.m01 * v1) + sq (M_esc.m10 * v0 + M_esc.m11 * v1) =
@@ -6084,7 +6084,7 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
       | rw [p185c_b0_add_b0] | rw [p185c_b0_add_b1] | rw [p185c_b1_add_b0] | rw [p185c_b1_add_b1]
       | rw [p185c_b0_add_one] | rw [p185c_one_add_b0] | rw [p185c_b1_add_one] | rw [p185c_one_add_b1]
       | rw [p185c_one_add_one]
-  have h_esc_tr : m185_mat2Trace (m185_mat2Mul M_esc M_esc) = -((14 : F) / 25) := by
+  have h_esc_tr : cas_mat2Trace (cas_mat2Mul M_esc M_esc) = -((14 : F) / 25) := by
     rw [p185c_mat2Trace_chiral_mul_chiral]
     have hz : (2 : F) * 0 * 0 = 0 := mul_zero (2 * 0)
     rw [hz, add_zero, mul_assoc 2 ((4 : F) / 5) ((4 : F) / 5), _root_.AxiomaticCircuits.shared_485_p06_two_mul,
@@ -6092,37 +6092,37 @@ theorem m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
         h5_5, _root_.AxiomaticCircuits.ord_div_add_div_same, _root_.AxiomaticCircuits.ord_div_add_div_same, h9_9_18, h2_16_32,
         _root_.AxiomaticCircuits.ord_div_sub_div_same, ← _root_.AxiomaticCircuits.shared_902_p177h1_neg_sub 32 18, ← h18_14_32,
         add_comm (18 : F) 14, _root_.AxiomaticCircuits.ord_add_sub_cancel_right, _root_.AxiomaticCircuits.ord_neg_div]
-  have h_esc_tr_neg : m185_mat2Trace (m185_mat2Mul M_esc M_esc) < 0 := by
+  have h_esc_tr_neg : cas_mat2Trace (cas_mat2Mul M_esc M_esc) < 0 := by
     rw [h_esc_tr]
     exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos (_root_.AxiomaticCircuits.div_pos h14_pos h25_pos)
-  have h_esc_rep : ∀ q : F, (0 : F) < q → (1 : F) < m185_casimirOmega2 q M_esc M_esc := by
+  have h_esc_rep : ∀ q : F, (0 : F) < q → (1 : F) < cas_casimirOmega2 q M_esc M_esc := by
     intro q hq
-    unfold M_esc m185_casimirOmega2 m185_casimirSecular2
+    unfold M_esc cas_casimirOmega2 cas_casimirSecular2
     rw [p185c_mat2Det_id_sub_smul, p185c_mat2Det_mul]
     change (1 : F) <
-      (1 - sq q * m185_mat2Trace (m185_mat2Mul M_esc M_esc)) +
-      sq (sq q) * sq (m185_mat2Det M_esc)
+      (1 - sq q * cas_mat2Trace (cas_mat2Mul M_esc M_esc)) +
+      sq (sq q) * sq (cas_mat2Det M_esc)
     rw [h_esc_tr, mul_neg (sq q) ((14 : F) / 25), sub_eq_add_neg 1 _, neg_neg, add_assoc 1]
-    have hpos : (0 : F) < sq q * ((14 : F) / 25) + sq (sq q) * sq (m185_mat2Det M_esc) :=
+    have hpos : (0 : F) < sq q * ((14 : F) / 25) + sq (sq q) * sq (cas_mat2Det M_esc) :=
       add_pos_of_pos_of_nonneg
         (OrderedField.mul_pos (OrderedField.mul_pos hq hq) (_root_.AxiomaticCircuits.div_pos h14_pos h25_pos))
-        (_root_.AxiomaticCircuits.mul_nonneg (sq_nonneg (sq q)) (sq_nonneg (m185_mat2Det M_esc)))
-    exact _root_.AxiomaticCircuits.m80_lt_of_add_pos hpos rfl
+        (_root_.AxiomaticCircuits.mul_nonneg (sq_nonneg (sq q)) (sq_nonneg (cas_mat2Det M_esc)))
+    exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hpos rfl
   exact ⟨⟨rfl, h_tr_R2, h_tr_pos, h_diag_fac, h_short_attr, h_passive_all_q⟩,
          ⟨h_chiral_part, ⟨h_esc_passive, h_esc_tr, h_esc_tr_neg, h_esc_rep⟩⟩⟩
 
 /-! ### Private `3×3` Circulator Matrix Helpers (`p185c_circ3_*`) -/
 
 private theorem p185c_circ3_powers {K : Type u} [NonOrderedField K] :
-    m185_mat3Mul (m185_circulatorPlus3 : m185_Mat3 K) m185_circulatorPlus3 =
-      m185_circulatorMinus3 ∧
-    m185_mat3Mul
-      (m185_mat3Mul (m185_circulatorPlus3 : m185_Mat3 K) m185_circulatorPlus3)
-      m185_circulatorPlus3 = m185_mat3Id ∧
-    m185_mat3Mul (m185_circulatorPlus3 : m185_Mat3 K) m185_circulatorMinus3 =
-      m185_mat3Id ∧
-    m185_mat3Mul (m185_circulatorMinus3 : m185_Mat3 K) m185_circulatorPlus3 =
-      m185_mat3Id := by
+    cas_mat3Mul (cas_circulatorPlus3 : cas_Mat3 K) cas_circulatorPlus3 =
+      cas_circulatorMinus3 ∧
+    cas_mat3Mul
+      (cas_mat3Mul (cas_circulatorPlus3 : cas_Mat3 K) cas_circulatorPlus3)
+      cas_circulatorPlus3 = cas_mat3Id ∧
+    cas_mat3Mul (cas_circulatorPlus3 : cas_Mat3 K) cas_circulatorMinus3 =
+      cas_mat3Id ∧
+    cas_mat3Mul (cas_circulatorMinus3 : cas_Mat3 K) cas_circulatorPlus3 =
+      cas_mat3Id := by
   have h0 : (0 : K) * 0 = 0 := NonOrderedField.mul_zero 0
   have h01 : (0 : K) * 1 = 0 := NonOrderedField.zero_mul 1
   have h10 : (1 : K) * 0 = 0 := NonOrderedField.mul_zero 1
@@ -6131,8 +6131,8 @@ private theorem p185c_circ3_powers {K : Type u} [NonOrderedField K] :
   have ha01 : (0 : K) + 1 = 1 := _root_.AxiomaticCircuits.zero_add 1
   have ha10 : (1 : K) + 0 = 1 := _root_.AxiomaticCircuits.add_zero 1
   have hsq :
-      m185_mat3Mul (m185_circulatorPlus3 : m185_Mat3 K) m185_circulatorPlus3 =
-      m185_circulatorMinus3 := by
+      cas_mat3Mul (cas_circulatorPlus3 : cas_Mat3 K) cas_circulatorPlus3 =
+      cas_circulatorMinus3 := by
     apply p185c_mat3_ext
     · show (0 : K) * 0 + 0 * 1 + 1 * 0 = 0; rw [h0, h01, h10, ha0, ha0]
     · show (0 : K) * 0 + 0 * 0 + 1 * 1 = 1; rw [h0, h11, ha0, ha01]
@@ -6144,8 +6144,8 @@ private theorem p185c_circ3_powers {K : Type u} [NonOrderedField K] :
     · show (0 : K) * 0 + 1 * 0 + 0 * 1 = 0; rw [h0, h10, h01, ha0, ha0]
     · show (0 : K) * 1 + 1 * 0 + 0 * 0 = 0; rw [h01, h10, h0, ha0, ha0]
   have hmc :
-      m185_mat3Mul (m185_circulatorMinus3 : m185_Mat3 K) m185_circulatorPlus3 =
-      m185_mat3Id := by
+      cas_mat3Mul (cas_circulatorMinus3 : cas_Mat3 K) cas_circulatorPlus3 =
+      cas_mat3Id := by
     apply p185c_mat3_ext
     · show (0 : K) * 0 + 1 * 1 + 0 * 0 = 1; rw [h0, h11, ha01, ha10]
     · show (0 : K) * 0 + 1 * 0 + 0 * 1 = 0; rw [h0, h10, h01, ha0, ha0]
@@ -6157,8 +6157,8 @@ private theorem p185c_circ3_powers {K : Type u} [NonOrderedField K] :
     · show (1 : K) * 0 + 0 * 0 + 0 * 1 = 0; rw [h10, h0, h01, ha0, ha0]
     · show (1 : K) * 1 + 0 * 0 + 0 * 0 = 1; rw [h11, h0, ha10, ha10]
   have hcm :
-      m185_mat3Mul (m185_circulatorPlus3 : m185_Mat3 K) m185_circulatorMinus3 =
-      m185_mat3Id := by
+      cas_mat3Mul (cas_circulatorPlus3 : cas_Mat3 K) cas_circulatorMinus3 =
+      cas_mat3Id := by
     apply p185c_mat3_ext
     · show (0 : K) * 0 + 0 * 0 + 1 * 1 = 1; rw [h0, h11, ha0, ha01]
     · show (0 : K) * 1 + 0 * 0 + 1 * 0 = 0; rw [h01, h0, h10, ha0, ha0]
@@ -6170,15 +6170,15 @@ private theorem p185c_circ3_powers {K : Type u} [NonOrderedField K] :
     · show (0 : K) * 1 + 1 * 0 + 0 * 0 = 0; rw [h01, h10, h0, ha0, ha0]
     · show (0 : K) * 0 + 1 * 1 + 0 * 0 = 1; rw [h0, h11, ha01, ha10]
   have hcube :
-      m185_mat3Mul
-        (m185_mat3Mul (m185_circulatorPlus3 : m185_Mat3 K) m185_circulatorPlus3)
-        m185_circulatorPlus3 = m185_mat3Id := by
+      cas_mat3Mul
+        (cas_mat3Mul (cas_circulatorPlus3 : cas_Mat3 K) cas_circulatorPlus3)
+        cas_circulatorPlus3 = cas_mat3Id := by
     rw [hsq, hmc]
   exact ⟨hsq, hcube, hcm, hmc⟩
 
 private theorem p185c_diag3_mul_circPlus {K : Type u} [NonOrderedField K]
     (r1 r2 r3 : K) :
-    m185_mat3Mul (m185_diag3 r1 r2 r3) m185_circulatorPlus3 =
+    cas_mat3Mul (cas_diag3 r1 r2 r3) cas_circulatorPlus3 =
       ⟨0, 0, r1,
        r2, 0, 0,
        0, r3, 0⟩ := by
@@ -6201,7 +6201,7 @@ private theorem p185c_diag3_mul_circPlus {K : Type u} [NonOrderedField K]
 
 private theorem p185c_diag3_mul_circMinus {K : Type u} [NonOrderedField K]
     (r1 r2 r3 : K) :
-    m185_mat3Mul (m185_diag3 r1 r2 r3) m185_circulatorMinus3 =
+    cas_mat3Mul (cas_diag3 r1 r2 r3) cas_circulatorMinus3 =
       ⟨0, r1, 0,
        0, 0, r2,
        r3, 0, 0⟩ := by
@@ -6223,7 +6223,7 @@ private theorem p185c_diag3_mul_circMinus {K : Type u} [NonOrderedField K]
   · show (0 : K) * 0 + 0 * 1 + r3 * 0 = 0; rw [hz0, hz1, NonOrderedField.mul_zero r3, ha0, ha0]
 
 private theorem p185c_whisper_plus_sq {K : Type u} [NonOrderedField K] (a b c : K) :
-    m185_mat3Mul (⟨0, 0, a, b, 0, 0, 0, c, 0⟩ : m185_Mat3 K)
+    cas_mat3Mul (⟨0, 0, a, b, 0, 0, 0, c, 0⟩ : cas_Mat3 K)
                  ⟨0, 0, a, b, 0, 0, 0, c, 0⟩ =
       ⟨0, a * c, 0,
        0, 0, b * a,
@@ -6251,7 +6251,7 @@ private theorem p185c_whisper_plus_sq {K : Type u} [NonOrderedField K] (a b c : 
     rw [NonOrderedField.zero_mul a, NonOrderedField.mul_zero c, hz0, ha0, ha0]
 
 private theorem p185c_whisper_minus_sq {K : Type u} [NonOrderedField K] (a b c : K) :
-    m185_mat3Mul (⟨0, a, 0, 0, 0, b, c, 0, 0⟩ : m185_Mat3 K)
+    cas_mat3Mul (⟨0, a, 0, 0, 0, b, c, 0, 0⟩ : cas_Mat3 K)
                  ⟨0, a, 0, 0, 0, b, c, 0, 0⟩ =
       ⟨0, 0, a * b,
        b * c, 0, 0,
@@ -6279,11 +6279,11 @@ private theorem p185c_whisper_minus_sq {K : Type u} [NonOrderedField K] (a b c :
     rw [NonOrderedField.mul_zero c, NonOrderedField.zero_mul b, hz0, ha0, ha0]
 
 private theorem p185c_whisper_plus_cube {K : Type u} [NonOrderedField K] (a b c : K) :
-    m185_mat3Mul
-      (m185_mat3Mul (⟨0, 0, a, b, 0, 0, 0, c, 0⟩ : m185_Mat3 K)
+    cas_mat3Mul
+      (cas_mat3Mul (⟨0, 0, a, b, 0, 0, 0, c, 0⟩ : cas_Mat3 K)
                     ⟨0, 0, a, b, 0, 0, 0, c, 0⟩)
       ⟨0, 0, a, b, 0, 0, 0, c, 0⟩ =
-    m185_mat3Smul (a * b * c) m185_mat3Id := by
+    cas_mat3Smul (a * b * c) cas_mat3Id := by
   rw [p185c_whisper_plus_sq]
   have hz0 : (0 : K) * 0 = 0 := NonOrderedField.mul_zero 0
   have ha0 : (0 : K) + 0 = 0 := _root_.AxiomaticCircuits.add_zero 0
@@ -6315,17 +6315,17 @@ private theorem p185c_whisper_plus_cube {K : Type u} [NonOrderedField K] (a b c 
 
 private theorem p185c_circ3_det_and_cocycle {L : Type v} [NonOrderedField L]
     (qL r1L r2L r3L : L) :
-    let DL : m185_Mat3 L := m185_diag3 r1L r2L r3L
-    let WpL : m185_Mat3 L := m185_mat3Mul DL m185_circulatorPlus3
-    let WmL : m185_Mat3 L := m185_mat3Mul DL m185_circulatorMinus3
-    let SpL : m185_Mat3 L := m185_mat3Smul qL WpL
-    let SmL : m185_Mat3 L := m185_mat3Smul qL WmL
-    let NpL : m185_Mat3 L := m185_mat3Add (m185_mat3Add m185_mat3Id SpL) (m185_mat3Mul SpL SpL)
-    let NmL : m185_Mat3 L := m185_mat3Add (m185_mat3Add m185_mat3Id SmL) (m185_mat3Mul SmL SmL)
-    m185_mat3Det (m185_mat3Sub m185_mat3Id SpL) =
+    let DL : cas_Mat3 L := cas_diag3 r1L r2L r3L
+    let WpL : cas_Mat3 L := cas_mat3Mul DL cas_circulatorPlus3
+    let WmL : cas_Mat3 L := cas_mat3Mul DL cas_circulatorMinus3
+    let SpL : cas_Mat3 L := cas_mat3Smul qL WpL
+    let SmL : cas_Mat3 L := cas_mat3Smul qL WmL
+    let NpL : cas_Mat3 L := cas_mat3Add (cas_mat3Add cas_mat3Id SpL) (cas_mat3Mul SpL SpL)
+    let NmL : cas_Mat3 L := cas_mat3Add (cas_mat3Add cas_mat3Id SmL) (cas_mat3Mul SmL SmL)
+    cas_mat3Det (cas_mat3Sub cas_mat3Id SpL) =
       1 - (qL * qL * qL) * (r1L * r2L * r3L) ∧
-    m185_mat3Mul (m185_mat3Sub m185_mat3Id SpL) NpL =
-      m185_mat3Smul (1 - (qL * qL * qL) * (r1L * r2L * r3L)) m185_mat3Id ∧
+    cas_mat3Mul (cas_mat3Sub cas_mat3Id SpL) NpL =
+      cas_mat3Smul (1 - (qL * qL * qL) * (r1L * r2L * r3L)) cas_mat3Id ∧
     NpL.m10 = qL * r2L ∧
     NmL.m10 = (qL * qL) * (r2L * r3L) := by
   intro DL WpL WmL SpL SmL NpL NmL
@@ -6351,7 +6351,7 @@ private theorem p185c_circ3_det_and_cocycle {L : Type v} [NonOrderedField L]
       _ = ((qL * qL) * qL) * ((r1L * r2L) * r3L) :=
         NonOrderedField.mul_mul_mul_comm (qL * qL) (r1L * r2L) qL r3L
   have h_det3 :
-      m185_mat3Det (m185_mat3Sub m185_mat3Id SpL) =
+      cas_mat3Det (cas_mat3Sub cas_mat3Id SpL) =
       1 - (qL * qL * qL) * (r1L * r2L * r3L) := by
     rw [hSp_eq]
     show (1 - (0 : L)) * ((1 - 0) * (1 - 0) - (0 - 0) * (0 - qL * r3L)) -
@@ -6373,8 +6373,8 @@ private theorem p185c_circ3_det_and_cocycle {L : Type v} [NonOrderedField L]
         ← NonOrderedField.mul_assoc (qL * r1L) (qL * r2L) (qL * r3L),
         h_prod_qr, ← NonOrderedField.sub_eq_add_neg]
   have h_neumann :
-      m185_mat3Mul (m185_mat3Sub m185_mat3Id SpL) NpL =
-      m185_mat3Smul (1 - (qL * qL * qL) * (r1L * r2L * r3L)) m185_mat3Id := by
+      cas_mat3Mul (cas_mat3Sub cas_mat3Id SpL) NpL =
+      cas_mat3Smul (1 - (qL * qL * qL) * (r1L * r2L * r3L)) cas_mat3Id := by
     unfold NpL
     rw [hSp_eq, p185c_whisper_plus_sq]
     let a := qL * r1L
@@ -6382,14 +6382,14 @@ private theorem p185c_circ3_det_and_cocycle {L : Type v} [NonOrderedField L]
     let c := qL * r3L
     have habc : a * b * c = (qL * qL * qL) * (r1L * r2L * r3L) := h_prod_qr
     have hId_p :
-        m185_mat3Sub m185_mat3Id ⟨0, 0, a, b, 0, 0, 0, c, 0⟩ =
+        cas_mat3Sub cas_mat3Id ⟨0, 0, a, b, 0, 0, 0, c, 0⟩ =
         ⟨1, 0, -a, -b, 1, 0, 0, -c, 1⟩ :=
       p185c_mat3_ext
         (_root_.AxiomaticCircuits.NonOrderedField.sub_zero 1) (_root_.AxiomaticCircuits.NonOrderedField.sub_zero 0) (_root_.AxiomaticCircuits.NonOrderedField.zero_sub a)
         (_root_.AxiomaticCircuits.NonOrderedField.zero_sub b) (_root_.AxiomaticCircuits.NonOrderedField.sub_zero 1) (_root_.AxiomaticCircuits.NonOrderedField.sub_zero 0)
         (_root_.AxiomaticCircuits.NonOrderedField.sub_zero 0) (_root_.AxiomaticCircuits.NonOrderedField.zero_sub c) (_root_.AxiomaticCircuits.NonOrderedField.sub_zero 1)
     have hN_p :
-        m185_mat3Add (m185_mat3Add m185_mat3Id ⟨0, 0, a, b, 0, 0, 0, c, 0⟩)
+        cas_mat3Add (cas_mat3Add cas_mat3Id ⟨0, 0, a, b, 0, 0, 0, c, 0⟩)
           ⟨0, a * c, 0, 0, 0, b * a, c * b, 0, 0⟩ =
         ⟨1, a * c, a, b, 1, b * a, c * b, c, 1⟩ := by
       apply p185c_mat3_ext
@@ -6452,15 +6452,15 @@ private theorem p185c_circ3_det_and_cocycle {L : Type v} [NonOrderedField L]
 
 private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
     (q r1 r2 r3 g : L) :
-    let RJ := m185_chiralJunction3 r1 r2 r3 g
-    let Ap := m185_mat3Sub m185_mat3Id (m185_mat3Smul q (m185_mat3Mul RJ m185_circulatorPlus3))
-    let Am := m185_mat3Sub m185_mat3Id (m185_mat3Smul q (m185_mat3Mul RJ m185_circulatorMinus3))
-    m185_mat3Det Ap - m185_mat3Det Am = 2 * q * g * (1 - q * r3) := by
+    let RJ := cas_chiralJunction3 r1 r2 r3 g
+    let Ap := cas_mat3Sub cas_mat3Id (cas_mat3Smul q (cas_mat3Mul RJ cas_circulatorPlus3))
+    let Am := cas_mat3Sub cas_mat3Id (cas_mat3Smul q (cas_mat3Mul RJ cas_circulatorMinus3))
+    cas_mat3Det Ap - cas_mat3Det Am = 2 * q * g * (1 - q * r3) := by
   intro RJ Ap Am
   have hz0 : (0 : L) * 0 = 0 := NonOrderedField.mul_zero 0
   have hz1 : (0 : L) * 1 = 0 := NonOrderedField.zero_mul 1
   have ha0 : (0 : L) + 0 = 0 := _root_.AxiomaticCircuits.add_zero 0
-  have hRJ_p : m185_mat3Mul RJ m185_circulatorPlus3 =
+  have hRJ_p : cas_mat3Mul RJ cas_circulatorPlus3 =
       ⟨-g, 0, r1,
        r2, 0, g,
        0, r3, 0⟩ := by
@@ -6485,7 +6485,7 @@ private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
     · show (0 : L) * 0 + 0 * 0 + r3 * 1 = r3
       rw [hz0, ha0, _root_.AxiomaticCircuits.mul_one r3, _root_.AxiomaticCircuits.zero_add]
     · show (0 : L) * 1 + 0 * 0 + r3 * 0 = 0; rw [hz1, hz0, NonOrderedField.mul_zero r3, ha0, ha0]
-  have hRJ_m : m185_mat3Mul RJ m185_circulatorMinus3 =
+  have hRJ_m : cas_mat3Mul RJ cas_circulatorMinus3 =
       ⟨0, r1, -g,
        0, g, r2,
        r3, 0, 0⟩ := by
@@ -6511,7 +6511,7 @@ private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
     · show (0 : L) * 1 + 0 * 0 + r3 * 0 = 0; rw [hz1, hz0, NonOrderedField.mul_zero r3, ha0, ha0]
     · show (0 : L) * 0 + 0 * 1 + r3 * 0 = 0; rw [hz0, hz1, NonOrderedField.mul_zero r3, ha0, ha0]
   have hAp_det :
-      m185_mat3Det Ap =
+      cas_mat3Det Ap =
       (1 + q * g) * (1 - (q * g) * (q * r3)) - (q * r1) * ((q * r2) * (q * r3)) := by
     unfold Ap
     rw [hRJ_p]
@@ -6533,7 +6533,7 @@ private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
         _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg (q * r2) (q * r3),
         _root_.AxiomaticCircuits.NonOrderedField.neg_mul (q * r1) _, ← NonOrderedField.sub_eq_add_neg]
   have hAm_det :
-      m185_mat3Det Am =
+      cas_mat3Det Am =
       ((1 - q * g) + (q * g) * ((1 - q * g) * (q * r3))) - (q * r1) * ((q * r2) * (q * r3)) := by
     unfold Am
     rw [hRJ_m]
@@ -6599,7 +6599,7 @@ private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
         NonOrderedField.sub_eq_add_neg v0 u0, NonOrderedField.add_comm v0 (-u0),
         NonOrderedField.add_add_add_comm u0 v0 (-u0) v0,
         _root_.AxiomaticCircuits.add_neg_cancel u0, _root_.AxiomaticCircuits.zero_add,
-        ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul v0]
+        ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul v0]
   rw [hdiff2 1 (a0 - a0 * b0)]
   calc (2 : L) * (a0 - a0 * b0)
     _ = 2 * (a0 * (1 - b0)) := by rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub a0 1 b0, _root_.AxiomaticCircuits.mul_one]
@@ -6610,7 +6610,7 @@ private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
 
 /-! ### Theorem `T185.14`: 3-Port Circulator Cubic Ring Secular Cocycle -/
 
-/-- **`T185.14` (`m185_three_port_circulator_unidirectional_casimir_whispering_gallery`)**:
+/-- **`T185.14` (`cas_three_port_circulator_unidirectional_casimir_whispering_gallery`)**:
     Over ANY `[NonOrderedField K]`, a 3-cavity ring coupled through the lossless 3-port chiral
     circulator permutation `C_+ = [[0, 0, 1], [1, 0, 0], [0, 1, 0]]` (`C_+^3 = I_3`, `C_- = C_+^T`)
     with boundary reflections `D = diag(r1, r2, r3)` and propagator `q` satisfies:
@@ -6625,82 +6625,82 @@ private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
        `det(I_3 - q * RJ * C_+) - det(I_3 - q * RJ * C_-) = 2 * q * g * (1 - q * r3)` across a
        local Hall junction `RJ(g)` — explicitly distinguishing `+B` vs. `-B` under asymmetric
        attenuation/phase in both `ComplexExt F` and `GF5`! -/
-theorem m185_three_port_circulator_unidirectional_casimir_whispering_gallery
+theorem cas_three_port_circulator_unidirectional_casimir_whispering_gallery
     {K : Type u} [NonOrderedField K] (q r1 r2 r3 : K) :
-    let Cp : m185_Mat3 K := m185_circulatorPlus3
-    let Cm : m185_Mat3 K := m185_circulatorMinus3
-    let D : m185_Mat3 K := m185_diag3 r1 r2 r3
-    let Wp : m185_Mat3 K := m185_mat3Mul D Cp
-    let Wm : m185_Mat3 K := m185_mat3Mul D Cm
-    let Sp : m185_Mat3 K := m185_mat3Smul q Wp
-    let Sm : m185_Mat3 K := m185_mat3Smul q Wm
-    let Np : m185_Mat3 K := m185_mat3Add (m185_mat3Add m185_mat3Id Sp) (m185_mat3Mul Sp Sp)
-    let Nm : m185_Mat3 K := m185_mat3Add (m185_mat3Add m185_mat3Id Sm) (m185_mat3Mul Sm Sm)
+    let Cp : cas_Mat3 K := cas_circulatorPlus3
+    let Cm : cas_Mat3 K := cas_circulatorMinus3
+    let D : cas_Mat3 K := cas_diag3 r1 r2 r3
+    let Wp : cas_Mat3 K := cas_mat3Mul D Cp
+    let Wm : cas_Mat3 K := cas_mat3Mul D Cm
+    let Sp : cas_Mat3 K := cas_mat3Smul q Wp
+    let Sm : cas_Mat3 K := cas_mat3Smul q Wm
+    let Np : cas_Mat3 K := cas_mat3Add (cas_mat3Add cas_mat3Id Sp) (cas_mat3Mul Sp Sp)
+    let Nm : cas_Mat3 K := cas_mat3Add (cas_mat3Add cas_mat3Id Sm) (cas_mat3Mul Sm Sm)
     -- (a) Circulator group / unitarity laws & vanishing O(q), O(q^2) standing-wave traces
-    (m185_mat3Mul (m185_mat3Mul Cp Cp) Cp = m185_mat3Id ∧
-     Cm = m185_mat3Transpose Cp ∧
-     m185_mat3Mul Cp Cm = m185_mat3Id ∧
-     m185_mat3Mul Cm Cp = m185_mat3Id ∧
-     m185_mat3Trace Wp = 0 ∧
-     m185_mat3Trace (m185_mat3Mul Wp Wp) = 0 ∧
-     m185_mat3Mul (m185_mat3Mul Wp Wp) Wp = m185_mat3Smul (r1 * r2 * r3) m185_mat3Id) ∧
+    (cas_mat3Mul (cas_mat3Mul Cp Cp) Cp = cas_mat3Id ∧
+     Cm = cas_mat3Transpose Cp ∧
+     cas_mat3Mul Cp Cm = cas_mat3Id ∧
+     cas_mat3Mul Cm Cp = cas_mat3Id ∧
+     cas_mat3Trace Wp = 0 ∧
+     cas_mat3Trace (cas_mat3Mul Wp Wp) = 0 ∧
+     cas_mat3Mul (cas_mat3Mul Wp Wp) Wp = cas_mat3Smul (r1 * r2 * r3) cas_mat3Id) ∧
     -- (b) Pure cubic 3-cycle secular determinant & exact Neumann cocycle inverse
-    (m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Smul q (m185_mat3Mul D Cp))) =
+    (cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Smul q (cas_mat3Mul D Cp))) =
        1 - (q * q * q) * (r1 * r2 * r3) ∧
-     m185_mat3Mul (m185_mat3Sub m185_mat3Id Sp) Np =
-       m185_mat3Smul (1 - (q * q * q) * (r1 * r2 * r3)) m185_mat3Id ∧
+     cas_mat3Mul (cas_mat3Sub cas_mat3Id Sp) Np =
+       cas_mat3Smul (1 - (q * q * q) * (r1 * r2 * r3)) cas_mat3Id ∧
      Np.m10 = q * r2 ∧
      Nm.m10 = (q * q) * (r2 * r3) ∧
      (∀ g : K,
-       m185_mat3Det
-         (m185_mat3Sub m185_mat3Id
-           (m185_mat3Smul q (m185_mat3Mul (m185_chiralJunction3 r1 r2 r3 g) Cp))) -
-       m185_mat3Det
-         (m185_mat3Sub m185_mat3Id
-           (m185_mat3Smul q (m185_mat3Mul (m185_chiralJunction3 r1 r2 r3 g) Cm))) =
+       cas_mat3Det
+         (cas_mat3Sub cas_mat3Id
+           (cas_mat3Smul q (cas_mat3Mul (cas_chiralJunction3 r1 r2 r3 g) Cp))) -
+       cas_mat3Det
+         (cas_mat3Sub cas_mat3Id
+           (cas_mat3Smul q (cas_mat3Mul (cas_chiralJunction3 r1 r2 r3 g) Cm))) =
        2 * q * g * (1 - q * r3))) ∧
     -- (c) Asymmetric attenuation/phase +B vs -B discrimination in ComplexExt F
     (∀ {F : Type u} [OrderedField F],
       let qC : ComplexExt F := ComplexExt.ofReal ((1 : F) / 2)
-      let DC : m185_Mat3 (ComplexExt F) := m185_diag3 ComplexExt.one ComplexExt.I ComplexExt.one
-      let SpC := m185_mat3Smul qC (m185_mat3Mul DC m185_circulatorPlus3)
-      let SmC := m185_mat3Smul qC (m185_mat3Mul DC m185_circulatorMinus3)
-      let NpC := m185_mat3Add (m185_mat3Add m185_mat3Id SpC) (m185_mat3Mul SpC SpC)
-      let NmC := m185_mat3Add (m185_mat3Add m185_mat3Id SmC) (m185_mat3Mul SmC SmC)
-      let RJC : m185_Mat3 (ComplexExt F) :=
-        m185_chiralJunction3 ComplexExt.one ComplexExt.one ComplexExt.I ComplexExt.one
-      m185_mat3Det (m185_mat3Sub m185_mat3Id SpC) = ⟨(1 : F), -((1 : F) / 8)⟩ ∧
+      let DC : cas_Mat3 (ComplexExt F) := cas_diag3 ComplexExt.one ComplexExt.I ComplexExt.one
+      let SpC := cas_mat3Smul qC (cas_mat3Mul DC cas_circulatorPlus3)
+      let SmC := cas_mat3Smul qC (cas_mat3Mul DC cas_circulatorMinus3)
+      let NpC := cas_mat3Add (cas_mat3Add cas_mat3Id SpC) (cas_mat3Mul SpC SpC)
+      let NmC := cas_mat3Add (cas_mat3Add cas_mat3Id SmC) (cas_mat3Mul SmC SmC)
+      let RJC : cas_Mat3 (ComplexExt F) :=
+        cas_chiralJunction3 ComplexExt.one ComplexExt.one ComplexExt.I ComplexExt.one
+      cas_mat3Det (cas_mat3Sub cas_mat3Id SpC) = ⟨(1 : F), -((1 : F) / 8)⟩ ∧
       NpC.m10 = ⟨0, (1 : F) / 2⟩ ∧
       NmC.m10 = ⟨0, (1 : F) / 4⟩ ∧
       NpC.m10 ≠ NmC.m10 ∧
-      m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJC m185_circulatorPlus3)) ≠
-        m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJC m185_circulatorMinus3))) ∧
+      cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJC cas_circulatorPlus3)) ≠
+        cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJC cas_circulatorMinus3))) ∧
     -- (d) Asymmetric phase +B vs -B discrimination in finite characteristic field GF5
-    (let DG : m185_Mat3 GF5 := m185_diag3 GF5.z1 GF5.z2 GF5.z2
-     let SpG := m185_mat3Smul GF5.z2 (m185_mat3Mul DG m185_circulatorPlus3)
-     let SmG := m185_mat3Smul GF5.z2 (m185_mat3Mul DG m185_circulatorMinus3)
-     let NpG := m185_mat3Add (m185_mat3Add m185_mat3Id SpG) (m185_mat3Mul SpG SpG)
-     let NmG := m185_mat3Add (m185_mat3Add m185_mat3Id SmG) (m185_mat3Mul SmG SmG)
-     let RJG : m185_Mat3 GF5 := m185_chiralJunction3 GF5.z1 GF5.z2 GF5.z2 GF5.z1
-     m185_mat3Det (m185_mat3Sub m185_mat3Id SpG) = GF5.z4 ∧
+    (let DG : cas_Mat3 GF5 := cas_diag3 GF5.z1 GF5.z2 GF5.z2
+     let SpG := cas_mat3Smul GF5.z2 (cas_mat3Mul DG cas_circulatorPlus3)
+     let SmG := cas_mat3Smul GF5.z2 (cas_mat3Mul DG cas_circulatorMinus3)
+     let NpG := cas_mat3Add (cas_mat3Add cas_mat3Id SpG) (cas_mat3Mul SpG SpG)
+     let NmG := cas_mat3Add (cas_mat3Add cas_mat3Id SmG) (cas_mat3Mul SmG SmG)
+     let RJG : cas_Mat3 GF5 := cas_chiralJunction3 GF5.z1 GF5.z2 GF5.z2 GF5.z1
+     cas_mat3Det (cas_mat3Sub cas_mat3Id SpG) = GF5.z4 ∧
      NpG.m10 = GF5.z4 ∧
      NmG.m10 = GF5.z1 ∧
      NpG.m10 ≠ NmG.m10 ∧
-     m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJG m185_circulatorPlus3)) ≠
-       m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJG m185_circulatorMinus3))) := by
+     cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJG cas_circulatorPlus3)) ≠
+       cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJG cas_circulatorMinus3))) := by
   intro Cp Cm D Wp Wm Sp Sm Np Nm
   have h_cp := p185c_circ3_powers (K := K)
   have hWp_eq : Wp = ⟨0, 0, r1, r2, 0, 0, 0, r3, 0⟩ := p185c_diag3_mul_circPlus r1 r2 r3
   have ha0 : (0 : K) + 0 = 0 := _root_.AxiomaticCircuits.add_zero 0
-  have h_tr1 : m185_mat3Trace Wp = 0 := by
+  have h_tr1 : cas_mat3Trace Wp = 0 := by
     rw [hWp_eq]
     show (0 : K) + 0 + 0 = 0
     rw [ha0, ha0]
-  have h_tr2 : m185_mat3Trace (m185_mat3Mul Wp Wp) = 0 := by
+  have h_tr2 : cas_mat3Trace (cas_mat3Mul Wp Wp) = 0 := by
     rw [hWp_eq, p185c_whisper_plus_sq]
     show (0 : K) + 0 + 0 = 0
     rw [ha0, ha0]
-  have h_cube3 : m185_mat3Mul (m185_mat3Mul Wp Wp) Wp = m185_mat3Smul (r1 * r2 * r3) m185_mat3Id := by
+  have h_cube3 : cas_mat3Mul (cas_mat3Mul Wp Wp) Wp = cas_mat3Smul (r1 * r2 * r3) cas_mat3Id := by
     rw [hWp_eq]
     exact p185c_whisper_plus_cube r1 r2 r3
   have h_cocycleK := p185c_circ3_det_and_cocycle q r1 r2 r3
@@ -6708,19 +6708,19 @@ theorem m185_three_port_circulator_unidirectional_casimir_whispering_gallery
   have h_complex_witness :
       ∀ {F : Type u} [OrderedField F],
         let qC : ComplexExt F := ComplexExt.ofReal ((1 : F) / 2)
-        let DC : m185_Mat3 (ComplexExt F) := m185_diag3 ComplexExt.one ComplexExt.I ComplexExt.one
-        let SpC := m185_mat3Smul qC (m185_mat3Mul DC m185_circulatorPlus3)
-        let SmC := m185_mat3Smul qC (m185_mat3Mul DC m185_circulatorMinus3)
-        let NpC := m185_mat3Add (m185_mat3Add m185_mat3Id SpC) (m185_mat3Mul SpC SpC)
-        let NmC := m185_mat3Add (m185_mat3Add m185_mat3Id SmC) (m185_mat3Mul SmC SmC)
-        let RJC : m185_Mat3 (ComplexExt F) :=
-          m185_chiralJunction3 ComplexExt.one ComplexExt.one ComplexExt.I ComplexExt.one
-        m185_mat3Det (m185_mat3Sub m185_mat3Id SpC) = ⟨(1 : F), -((1 : F) / 8)⟩ ∧
+        let DC : cas_Mat3 (ComplexExt F) := cas_diag3 ComplexExt.one ComplexExt.I ComplexExt.one
+        let SpC := cas_mat3Smul qC (cas_mat3Mul DC cas_circulatorPlus3)
+        let SmC := cas_mat3Smul qC (cas_mat3Mul DC cas_circulatorMinus3)
+        let NpC := cas_mat3Add (cas_mat3Add cas_mat3Id SpC) (cas_mat3Mul SpC SpC)
+        let NmC := cas_mat3Add (cas_mat3Add cas_mat3Id SmC) (cas_mat3Mul SmC SmC)
+        let RJC : cas_Mat3 (ComplexExt F) :=
+          cas_chiralJunction3 ComplexExt.one ComplexExt.one ComplexExt.I ComplexExt.one
+        cas_mat3Det (cas_mat3Sub cas_mat3Id SpC) = ⟨(1 : F), -((1 : F) / 8)⟩ ∧
         NpC.m10 = ⟨0, (1 : F) / 2⟩ ∧
         NmC.m10 = ⟨0, (1 : F) / 4⟩ ∧
         NpC.m10 ≠ NmC.m10 ∧
-        m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJC m185_circulatorPlus3)) ≠
-          m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJC m185_circulatorMinus3)) := by
+        cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJC cas_circulatorPlus3)) ≠
+          cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJC cas_circulatorMinus3)) := by
     intro F _ qC DC SpC SmC NpC NmC RJC
     have h2_posF : (0 : F) < 2 := _root_.AxiomaticCircuits.two_pos
     have h2_neF : (2 : F) ≠ 0 := ne_of_gt h2_posF
@@ -6749,7 +6749,7 @@ theorem m185_three_port_circulator_unidirectional_casimir_whispering_gallery
         ComplexExt.I := by
       change (1 : ComplexExt F) * ComplexExt.I * 1 = ComplexExt.I
       rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.mul_one]
-    have h_detC : m185_mat3Det (m185_mat3Sub m185_mat3Id SpC) = ⟨(1 : F), -((1 : F) / 8)⟩ := by
+    have h_detC : cas_mat3Det (cas_mat3Sub cas_mat3Id SpC) = ⟨(1 : F), -((1 : F) / 8)⟩ := by
       rw [h_cocycleC.1, h_qC_cube, h_rC_prod]
       apply ComplexExt.ext
       · show (1 : F) - (((1 : F) / 8) * 0 - 0 * 1) = 1
@@ -6779,12 +6779,12 @@ theorem m185_three_port_circulator_unidirectional_casimir_whispering_gallery
       have hmul4 : ((1 : F) / 2) * 4 = ((1 : F) / 4) * 4 := congrArg (fun x => x * 4) him
       rw [_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel 1 h4_neF, ← _root_.AxiomaticCircuits.shared_312_p185c_nof_two_mul_two,
           ← mul_assoc ((1 : F) / 2) 2 2, _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel 1 h2_neF, one_mul] at hmul4
-      have h1_lt_2 : (1 : F) < 2 := _root_.AxiomaticCircuits.m80_lt_of_add_pos OrderedField.zero_lt_one rfl
+      have h1_lt_2 : (1 : F) < 2 := _root_.AxiomaticCircuits.kramWf_lt_of_add_pos OrderedField.zero_lt_one rfl
       exact ne_of_gt h1_lt_2 hmul4
     have h_RJC_ne :
-        m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJC m185_circulatorPlus3)) ≠
-        m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJC m185_circulatorMinus3)) := by
-      have h1smul : ∀ M : m185_Mat3 (ComplexExt F), m185_mat3Smul (1 : ComplexExt F) M = M := by
+        cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJC cas_circulatorPlus3)) ≠
+        cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJC cas_circulatorMinus3)) := by
+      have h1smul : ∀ M : cas_Mat3 (ComplexExt F), cas_mat3Smul (1 : ComplexExt F) M = M := by
         intro M
         exact p185c_mat3_ext
           (_root_.AxiomaticCircuits.one_mul _) (_root_.AxiomaticCircuits.one_mul _) (_root_.AxiomaticCircuits.one_mul _)
@@ -6792,14 +6792,14 @@ theorem m185_three_port_circulator_unidirectional_casimir_whispering_gallery
           (_root_.AxiomaticCircuits.one_mul _) (_root_.AxiomaticCircuits.one_mul _) (_root_.AxiomaticCircuits.one_mul _)
       have hsplit := p185c_chiralJunction_det_split
         (1 : ComplexExt F) ComplexExt.one ComplexExt.one ComplexExt.I (1 : ComplexExt F)
-      change m185_mat3Det (m185_mat3Sub m185_mat3Id
-               (m185_mat3Smul (1 : ComplexExt F) (m185_mat3Mul RJC m185_circulatorPlus3))) -
-             m185_mat3Det (m185_mat3Sub m185_mat3Id
-               (m185_mat3Smul (1 : ComplexExt F) (m185_mat3Mul RJC m185_circulatorMinus3))) =
+      change cas_mat3Det (cas_mat3Sub cas_mat3Id
+               (cas_mat3Smul (1 : ComplexExt F) (cas_mat3Mul RJC cas_circulatorPlus3))) -
+             cas_mat3Det (cas_mat3Sub cas_mat3Id
+               (cas_mat3Smul (1 : ComplexExt F) (cas_mat3Mul RJC cas_circulatorMinus3))) =
              2 * (1 : ComplexExt F) * (1 : ComplexExt F) * (1 - (1 : ComplexExt F) * ComplexExt.I)
         at hsplit
-      rw [h1smul (m185_mat3Mul RJC m185_circulatorPlus3),
-          h1smul (m185_mat3Mul RJC m185_circulatorMinus3),
+      rw [h1smul (cas_mat3Mul RJC cas_circulatorPlus3),
+          h1smul (cas_mat3Mul RJC cas_circulatorMinus3),
           _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.one_mul] at hsplit
       intro heq
       rw [heq, NonOrderedField.sub_self] at hsplit
@@ -6823,18 +6823,18 @@ theorem m185_three_port_circulator_unidirectional_casimir_whispering_gallery
     exact ⟨h_detC, h_NpC, h_NmC, h_NpC_ne_NmC, h_RJC_ne⟩
   -- (d) GF5 asymmetric phase +B vs -B discrimination
   have h_gf5_witness :
-      let DG : m185_Mat3 GF5 := m185_diag3 GF5.z1 GF5.z2 GF5.z2
-      let SpG := m185_mat3Smul GF5.z2 (m185_mat3Mul DG m185_circulatorPlus3)
-      let SmG := m185_mat3Smul GF5.z2 (m185_mat3Mul DG m185_circulatorMinus3)
-      let NpG := m185_mat3Add (m185_mat3Add m185_mat3Id SpG) (m185_mat3Mul SpG SpG)
-      let NmG := m185_mat3Add (m185_mat3Add m185_mat3Id SmG) (m185_mat3Mul SmG SmG)
-      let RJG : m185_Mat3 GF5 := m185_chiralJunction3 GF5.z1 GF5.z2 GF5.z2 GF5.z1
-      m185_mat3Det (m185_mat3Sub m185_mat3Id SpG) = GF5.z4 ∧
+      let DG : cas_Mat3 GF5 := cas_diag3 GF5.z1 GF5.z2 GF5.z2
+      let SpG := cas_mat3Smul GF5.z2 (cas_mat3Mul DG cas_circulatorPlus3)
+      let SmG := cas_mat3Smul GF5.z2 (cas_mat3Mul DG cas_circulatorMinus3)
+      let NpG := cas_mat3Add (cas_mat3Add cas_mat3Id SpG) (cas_mat3Mul SpG SpG)
+      let NmG := cas_mat3Add (cas_mat3Add cas_mat3Id SmG) (cas_mat3Mul SmG SmG)
+      let RJG : cas_Mat3 GF5 := cas_chiralJunction3 GF5.z1 GF5.z2 GF5.z2 GF5.z1
+      cas_mat3Det (cas_mat3Sub cas_mat3Id SpG) = GF5.z4 ∧
       NpG.m10 = GF5.z4 ∧
       NmG.m10 = GF5.z1 ∧
       NpG.m10 ≠ NmG.m10 ∧
-      m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJG m185_circulatorPlus3)) ≠
-        m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Mul RJG m185_circulatorMinus3)) := by
+      cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJG cas_circulatorPlus3)) ≠
+        cas_mat3Det (cas_mat3Sub cas_mat3Id (cas_mat3Mul RJG cas_circulatorMinus3)) := by
     have hne41 : GF5.z4 ≠ GF5.z1 := fun h => GF5.noConfusion h
     exact ⟨rfl, rfl, rfl, hne41, hne41⟩
   exact ⟨⟨h_cp.2.1, rfl, h_cp.2.2.1, h_cp.2.2.2, h_tr1, h_tr2, h_cube3⟩,
@@ -6933,13 +6933,13 @@ private theorem p185d_ord_one_sub_lt_one_of_pos {F : Type u} [OrderedField F] {d
 /-! ### 2. `2×2` Kramers Channel Matrices, 4-Wire `(I+, I-, Q+, Q-)` Crossover & `2×2`-Block Redheffer Star -/
 
 /-- `2×2` channel matrix over any field `K` (representing `(I, Q)` Kramers doublet operators). -/
-structure m185_KramersMat2 (K : Type u) where
+structure cas_KramersMat2 (K : Type u) where
   m11 : K
   m12 : K
   m21 : K
   m22 : K
 
-private theorem p185d_mat2_ext {K : Type u} {A B : m185_KramersMat2 K}
+private theorem p185d_mat2_ext {K : Type u} {A B : cas_KramersMat2 K}
     (h11 : A.m11 = B.m11) (h12 : A.m12 = B.m12)
     (h21 : A.m21 = B.m21) (h22 : A.m22 = B.m22) : A = B := by
   cases A
@@ -6951,82 +6951,82 @@ private theorem p185d_mat2_ext {K : Type u} {A B : m185_KramersMat2 K}
   rfl
 
 /-- `2×2` zero matrix. -/
-def m185_kramersMat2Zero {K : Type u} [NonOrderedField K] : m185_KramersMat2 K :=
+def cas_kramersMat2Zero {K : Type u} [NonOrderedField K] : cas_KramersMat2 K :=
   ⟨0, 0, 0, 0⟩
 
 /-- `2×2` identity matrix `I_2`. -/
-def m185_kramersMat2Id {K : Type u} [NonOrderedField K] : m185_KramersMat2 K :=
+def cas_kramersMat2Id {K : Type u} [NonOrderedField K] : cas_KramersMat2 K :=
   ⟨1, 0, 0, 1⟩
 
 /-- Symplectic spin-`1/2` Kramers time-reversal matrix `J_2 = [[0, -1], [1, 0]]` (`J_2^2 = -I_2`). -/
-def m185_kramersJ2 {K : Type u} [NonOrderedField K] : m185_KramersMat2 K :=
+def cas_kramersJ2 {K : Type u} [NonOrderedField K] : cas_KramersMat2 K :=
   ⟨0, -(1 : K), 1, 0⟩
 
 /-- `2×2` matrix addition. -/
-def m185_kramersMat2Add {K : Type u} [NonOrderedField K]
-    (A B : m185_KramersMat2 K) : m185_KramersMat2 K :=
+def cas_kramersMat2Add {K : Type u} [NonOrderedField K]
+    (A B : cas_KramersMat2 K) : cas_KramersMat2 K :=
   ⟨A.m11 + B.m11, A.m12 + B.m12, A.m21 + B.m21, A.m22 + B.m22⟩
 
 /-- `2×2` matrix subtraction. -/
-def m185_kramersMat2Sub {K : Type u} [NonOrderedField K]
-    (A B : m185_KramersMat2 K) : m185_KramersMat2 K :=
+def cas_kramersMat2Sub {K : Type u} [NonOrderedField K]
+    (A B : cas_KramersMat2 K) : cas_KramersMat2 K :=
   ⟨A.m11 - B.m11, A.m12 - B.m12, A.m21 - B.m21, A.m22 - B.m22⟩
 
 /-- `2×2` matrix negation. -/
-def m185_kramersMat2Neg {K : Type u} [NonOrderedField K]
-    (A : m185_KramersMat2 K) : m185_KramersMat2 K :=
+def cas_kramersMat2Neg {K : Type u} [NonOrderedField K]
+    (A : cas_KramersMat2 K) : cas_KramersMat2 K :=
   ⟨-A.m11, -A.m12, -A.m21, -A.m22⟩
 
 /-- `2×2` scalar multiplication. -/
-def m185_kramersMat2Scale {K : Type u} [NonOrderedField K]
-    (c : K) (A : m185_KramersMat2 K) : m185_KramersMat2 K :=
+def cas_kramersMat2Scale {K : Type u} [NonOrderedField K]
+    (c : K) (A : cas_KramersMat2 K) : cas_KramersMat2 K :=
   ⟨c * A.m11, c * A.m12, c * A.m21, c * A.m22⟩
 
 /-- `2×2` matrix transpose. -/
-def m185_kramersMat2Transpose {K : Type u}
-    (A : m185_KramersMat2 K) : m185_KramersMat2 K :=
+def cas_kramersMat2Transpose {K : Type u}
+    (A : cas_KramersMat2 K) : cas_KramersMat2 K :=
   ⟨A.m11, A.m21, A.m12, A.m22⟩
 
 /-- `2×2` matrix multiplication. -/
-def m185_kramersMat2Mul {K : Type u} [NonOrderedField K]
-    (A B : m185_KramersMat2 K) : m185_KramersMat2 K :=
+def cas_kramersMat2Mul {K : Type u} [NonOrderedField K]
+    (A B : cas_KramersMat2 K) : cas_KramersMat2 K :=
   ⟨A.m11 * B.m11 + A.m12 * B.m21,
    A.m11 * B.m12 + A.m12 * B.m22,
    A.m21 * B.m11 + A.m22 * B.m21,
    A.m21 * B.m12 + A.m22 * B.m22⟩
 
 /-- `2×2` determinant `det2(A) = a11 * a22 - a12 * a21`. -/
-def m185_kramersDet2 {K : Type u} [NonOrderedField K]
-    (A : m185_KramersMat2 K) : K :=
+def cas_kramersDet2 {K : Type u} [NonOrderedField K]
+    (A : cas_KramersMat2 K) : K :=
   A.m11 * A.m22 - A.m12 * A.m21
 
 /-- Constructive Cramér adjugate inverse `(1 / det2 A) * [[a22, -a12], [-a21, a11]]`. -/
-def m185_kramersMat2Inv {K : Type u} [NonOrderedField K]
-    (A : m185_KramersMat2 K) : m185_KramersMat2 K :=
-  let d := m185_kramersDet2 A
+def cas_kramersMat2Inv {K : Type u} [NonOrderedField K]
+    (A : cas_KramersMat2 K) : cas_KramersMat2 K :=
+  let d := cas_kramersDet2 A
   ⟨A.m22 / d, (-A.m12) / d, (-A.m21) / d, A.m11 / d⟩
 
 /-- Squared Frobenius norm `‖A‖_F^2 = a11^2 + a12^2 + a21^2 + a22^2 = Tr(A^T A)`. -/
-def m185_kramersFrobSq {K : Type u} [NonOrderedField K]
-    (A : m185_KramersMat2 K) : K :=
+def cas_kramersFrobSq {K : Type u} [NonOrderedField K]
+    (A : cas_KramersMat2 K) : K :=
   (NonOrderedField.sq A.m11 + NonOrderedField.sq A.m21) +
   (NonOrderedField.sq A.m12 + NonOrderedField.sq A.m22)
 
 /-- Two-sided `2×2` orthogonal group membership `T ∈ O(2, K)` (`T^T T = I_2` and `T T^T = I_2`). -/
-def m185_isOrtho2 {K : Type u} [NonOrderedField K] (T : m185_KramersMat2 K) : Prop :=
-  m185_kramersMat2Mul (m185_kramersMat2Transpose T) T = m185_kramersMat2Id ∧
-  m185_kramersMat2Mul T (m185_kramersMat2Transpose T) = m185_kramersMat2Id
+def cas_isOrtho2 {K : Type u} [NonOrderedField K] (T : cas_KramersMat2 K) : Prop :=
+  cas_kramersMat2Mul (cas_kramersMat2Transpose T) T = cas_kramersMat2Id ∧
+  cas_kramersMat2Mul T (cas_kramersMat2Transpose T) = cas_kramersMat2Id
 
 /-- Exact `2×2` Lifshitz-Casimir Fredholm determinant cocycle `Ω(q, R) = det2(I_2 - q^2 R^T R)`. -/
-def m185_kramersCasimirDet2 {K : Type u} [NonOrderedField K]
-    (q : K) (R : m185_KramersMat2 K) : K :=
-  m185_kramersDet2
-    (m185_kramersMat2Sub m185_kramersMat2Id
-      (m185_kramersMat2Scale (NonOrderedField.sq q)
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose R) R)))
+def cas_kramersCasimirDet2 {K : Type u} [NonOrderedField K]
+    (q : K) (R : cas_KramersMat2 K) : K :=
+  cas_kramersDet2
+    (cas_kramersMat2Sub cas_kramersMat2Id
+      (cas_kramersMat2Scale (NonOrderedField.sq q)
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose R) R)))
 
 /-- 4-wire `(I+, I-, Q+, Q-)` differential twisted-pair bus state. -/
-structure m185_KramersWire4 (K : Type u) where
+structure cas_KramersWire4 (K : Type u) where
   vIp : K
   vIm : K
   vQp : K
@@ -7035,68 +7035,68 @@ structure m185_KramersWire4 (K : Type u) where
 /-- Passive 4-wire pair-swap + polarity crossover `(I+, I-, Q+, Q-) ↦ (Q-, Q+, I+, I-)`
     realizing `J_2 (v_I, v_Q) = (-v_Q, v_I)` on differential modes `(v_Ip - v_Im, v_Qp - v_Qm)`
     with zero transformers and zero active elements. -/
-def m185_kramersWire4Crossover {K : Type u} (w : m185_KramersWire4 K) : m185_KramersWire4 K :=
+def cas_kramersWire4Crossover {K : Type u} (w : cas_KramersWire4 K) : cas_KramersWire4 K :=
   ⟨w.vQm, w.vQp, w.vIp, w.vIm⟩
 
 /-- Differential `(I, Q)` 2-channel projection `(v_Ip - v_Im, v_Qp - v_Qm)`. -/
-def m185_kramersWire4Diff {K : Type u} [NonOrderedField K] (w : m185_KramersWire4 K) : K × K :=
+def cas_kramersWire4Diff {K : Type u} [NonOrderedField K] (w : cas_KramersWire4 K) : K × K :=
   (w.vIp - w.vIm, w.vQp - w.vQm)
 
 /-- `2×2`-block 4-wire scattering operator `S = [[rL, tL], [tR, rR]]` mapping incoming doublet waves
     `(a_L, a_R)` to outgoing doublet waves `(b_L, b_R)`. -/
-structure m185_KramersBlock4 (K : Type u) where
-  rL : m185_KramersMat2 K
-  tL : m185_KramersMat2 K
-  tR : m185_KramersMat2 K
-  rR : m185_KramersMat2 K
+structure cas_KramersBlock4 (K : Type u) where
+  rL : cas_KramersMat2 K
+  tL : cas_KramersMat2 K
+  tR : cas_KramersMat2 K
+  rR : cas_KramersMat2 K
 
 /-- Zero-defect 2-channel helical waveguide identity block `[[0, I_2], [I_2, 0]]`. -/
-def m185_kramersBlockId {K : Type u} [NonOrderedField K] : m185_KramersBlock4 K :=
-  ⟨m185_kramersMat2Zero, m185_kramersMat2Id, m185_kramersMat2Id, m185_kramersMat2Zero⟩
+def cas_kramersBlockId {K : Type u} [NonOrderedField K] : cas_KramersBlock4 K :=
+  ⟨cas_kramersMat2Zero, cas_kramersMat2Id, cas_kramersMat2Id, cas_kramersMat2Zero⟩
 
 /-- Full `2×2`-block Redheffer star composition `SA ⋆ SB` obtained by eliminating internal
     junction waves `a_{L,B} = b_{R,A}` and `a_{R,A} = b_{L,B}` via `(I_2 - R_{R,A} R_{L,B})⁻¹`
     and `(I_2 - R_{L,B} R_{R,A})⁻¹`. -/
-def m185_kramersBlockRedhefferStar {K : Type u} [NonOrderedField K]
-    (SA SB : m185_KramersBlock4 K) : m185_KramersBlock4 K :=
-  let dAB := m185_kramersMat2Inv
-    (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul SA.rR SB.rL))
-  let dBA := m185_kramersMat2Inv
-    (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul SB.rL SA.rR))
-  { rL := m185_kramersMat2Add SA.rL
-      (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Mul SA.tL dBA) SB.rL) SA.tR)
-    tL := m185_kramersMat2Mul (m185_kramersMat2Mul SA.tL dBA) SB.tL
-    tR := m185_kramersMat2Mul (m185_kramersMat2Mul SB.tR dAB) SA.tR
-    rR := m185_kramersMat2Add SB.rR
-      (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Mul SB.tR dAB) SA.rR) SB.tL) }
+def cas_kramersBlockRedhefferStar {K : Type u} [NonOrderedField K]
+    (SA SB : cas_KramersBlock4 K) : cas_KramersBlock4 K :=
+  let dAB := cas_kramersMat2Inv
+    (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul SA.rR SB.rL))
+  let dBA := cas_kramersMat2Inv
+    (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul SB.rL SA.rR))
+  { rL := cas_kramersMat2Add SA.rL
+      (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Mul SA.tL dBA) SB.rL) SA.tR)
+    tL := cas_kramersMat2Mul (cas_kramersMat2Mul SA.tL dBA) SB.tL
+    tR := cas_kramersMat2Mul (cas_kramersMat2Mul SB.tR dAB) SA.tR
+    rR := cas_kramersMat2Add SB.rR
+      (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Mul SB.tR dAB) SA.rR) SB.tL) }
 
 /-- Kramers time-reversal-protected helical 2-channel scattering block predicate:
     zero left/right back-reflection (`rL = 0, rR = 0`), orthogonal forward transmission
     `tR ∈ O(2, K)`, and reciprocal time-reversed backward transmission `tL = tR^T`. -/
-def m185_isKramersHelicalBlock {K : Type u} [NonOrderedField K]
-    (S : m185_KramersBlock4 K) : Prop :=
-  S.rL = m185_kramersMat2Zero ∧
-  S.rR = m185_kramersMat2Zero ∧
-  m185_isOrtho2 S.tR ∧
-  S.tL = m185_kramersMat2Transpose S.tR
+def cas_isKramersHelicalBlock {K : Type u} [NonOrderedField K]
+    (S : cas_KramersBlock4 K) : Prop :=
+  S.rL = cas_kramersMat2Zero ∧
+  S.rR = cas_kramersMat2Zero ∧
+  cas_isOrtho2 S.tR ∧
+  S.tL = cas_kramersMat2Transpose S.tR
 
 /-- Recursive `K_def`-defect non-uniform `2×2`-block Redheffer star cascade. -/
-def m185_kramersCascade {K : Type u} [NonOrderedField K]
-    (defs : Nat → m185_KramersBlock4 K) : Nat → m185_KramersBlock4 K
-  | 0 => m185_kramersBlockId
-  | k + 1 => m185_kramersBlockRedhefferStar (m185_kramersCascade defs k) (defs k)
+def cas_kramersCascade {K : Type u} [NonOrderedField K]
+    (defs : Nat → cas_KramersBlock4 K) : Nat → cas_KramersBlock4 K
+  | 0 => cas_kramersBlockId
+  | k + 1 => cas_kramersBlockRedhefferStar (cas_kramersCascade defs k) (defs k)
 
 /-- Parametric rational Cayley `SO(2, F)` Kramers helical defect block for arbitrary disorder `theta : F`. -/
-def m185_cayleyKramersDefect {F : Type u} [OrderedField F] (theta : F) : m185_KramersBlock4 F :=
+def cas_cayleyKramersDefect {F : Type u} [OrderedField F] (theta : F) : cas_KramersBlock4 F :=
   let d := (1 : F) + sq theta
   let c := ((1 : F) - sq theta) / d
   let s := ((2 : F) * theta) / d
-  let rot : m185_KramersMat2 F := ⟨c, -s, s, c⟩
-  ⟨m185_kramersMat2Zero, m185_kramersMat2Transpose rot, rot, m185_kramersMat2Zero⟩
+  let rot : cas_KramersMat2 F := ⟨c, -s, s, c⟩
+  ⟨cas_kramersMat2Zero, cas_kramersMat2Transpose rot, rot, cas_kramersMat2Zero⟩
 
 /-- Scalar 1-channel 2-port unsigned Redheffer star composition (for bosonic defect chains). -/
-def m185_bosonicRedhefferStar {K : Type u} [NonOrderedField K]
-    (SA SB : m185_KramersMat2 K) : m185_KramersMat2 K :=
+def cas_bosonicRedhefferStar {K : Type u} [NonOrderedField K]
+    (SA SB : cas_KramersMat2 K) : cas_KramersMat2 K :=
   let denom := (1 : K) - SA.m22 * SB.m11
   ⟨SA.m11 + ((SA.m12 * SB.m11) * SA.m21) / denom,
    (SA.m12 * SB.m12) / denom,
@@ -7105,14 +7105,14 @@ def m185_bosonicRedhefferStar {K : Type u} [NonOrderedField K]
 
 /-- Bosonic transmission-line shunt-admittance defect scattering matrix on characteristic conductance `G0`:
     `S11 = S22 = -Y / (2*G0 + Y)`, `S12 = S21 = (2*G0) / (2*G0 + Y)`. -/
-def m185_bosonicShuntScatter {F : Type u} [OrderedField F] (G0 Y : F) : m185_KramersMat2 F :=
+def cas_bosonicShuntScatter {F : Type u} [OrderedField F] (G0 Y : F) : cas_KramersMat2 F :=
   let denom := (2 : F) * G0 + Y
   ⟨(-Y) / denom, ((2 : F) * G0) / denom, ((2 : F) * G0) / denom, (-Y) / denom⟩
 
 /-! ### 3. `4×4` Skew-Symmetric Pfaffian & Majorana-Kramers Classical Circuit SUSY Definitions -/
 
 /-- General `4×4` matrix over any `[NonOrderedField K]` for Pfaffian / Majorana-Kramers SUSY. -/
-structure m185_SusyMat4 (K : Type u) where
+structure cas_SusyMat4 (K : Type u) where
   a11 : K
   a12 : K
   a13 : K
@@ -7131,14 +7131,14 @@ structure m185_SusyMat4 (K : Type u) where
   a44 : K
 
 /-- `4×4` matrix transpose. -/
-def m185_susyTranspose4 {K : Type u} (M : m185_SusyMat4 K) : m185_SusyMat4 K :=
+def cas_susyTranspose4 {K : Type u} (M : cas_SusyMat4 K) : cas_SusyMat4 K :=
   { a11 := M.a11, a12 := M.a21, a13 := M.a31, a14 := M.a41
     a21 := M.a12, a22 := M.a22, a23 := M.a32, a24 := M.a42
     a31 := M.a13, a32 := M.a23, a33 := M.a33, a34 := M.a43
     a41 := M.a14, a42 := M.a24, a43 := M.a34, a44 := M.a44 }
 
 /-- `4×4` matrix negation. -/
-def m185_susyNeg4 {K : Type u} [NonOrderedField K] (M : m185_SusyMat4 K) : m185_SusyMat4 K :=
+def cas_susyNeg4 {K : Type u} [NonOrderedField K] (M : cas_SusyMat4 K) : cas_SusyMat4 K :=
   { a11 := -M.a11, a12 := -M.a12, a13 := -M.a13, a14 := -M.a14
     a21 := -M.a21, a22 := -M.a22, a23 := -M.a23, a24 := -M.a24
     a31 := -M.a31, a32 := -M.a32, a33 := -M.a33, a34 := -M.a34
@@ -7150,20 +7150,20 @@ private def p185d_det3 {K : Type u} [NonOrderedField K]
   b13 * (b21 * b32 - b22 * b31)
 
 /-- General `4×4` Laplace cofactor determinant over any `[NonOrderedField K]`. -/
-def m185_susyDet4 {K : Type u} [NonOrderedField K] (M : m185_SusyMat4 K) : K :=
+def cas_susyDet4 {K : Type u} [NonOrderedField K] (M : cas_SusyMat4 K) : K :=
   ((M.a11 * p185d_det3 M.a22 M.a23 M.a24 M.a32 M.a33 M.a34 M.a42 M.a43 M.a44 -
     M.a12 * p185d_det3 M.a21 M.a23 M.a24 M.a31 M.a33 M.a34 M.a41 M.a43 M.a44) +
     M.a13 * p185d_det3 M.a21 M.a22 M.a24 M.a31 M.a32 M.a34 M.a41 M.a42 M.a44) -
     M.a14 * p185d_det3 M.a21 M.a22 M.a23 M.a31 M.a32 M.a33 M.a41 M.a42 M.a43
 
 /-- Exact `4×4` skew-symmetric Pfaffian `Pf(M) = M_12 M_34 - M_13 M_24 + M_14 M_23`. -/
-def m185_pfaffian4 {K : Type u} [NonOrderedField K] (M : m185_SusyMat4 K) : K :=
+def cas_pfaffian4 {K : Type u} [NonOrderedField K] (M : cas_SusyMat4 K) : K :=
   (M.a12 * M.a34 - M.a13 * M.a24) + M.a14 * M.a23
 
 /-- Majorana-Kramers `4×4` skew-symmetric embedding `M_ferm(A) = [[0, A], [-A^T, 0]]`
     of an arbitrary `2×2` bosonic operator `A`. -/
-def m185_majoranaKramersSusy4 {K : Type u} [NonOrderedField K]
-    (A : m185_KramersMat2 K) : m185_SusyMat4 K :=
+def cas_majoranaKramersSusy4 {K : Type u} [NonOrderedField K]
+    (A : cas_KramersMat2 K) : cas_SusyMat4 K :=
   { a11 := 0,      a12 := 0,      a13 := A.m11, a14 := A.m12
     a21 := 0,      a22 := 0,      a23 := A.m21, a24 := A.m22
     a31 := -A.m11, a32 := -A.m21, a33 := 0,     a34 := 0
@@ -7172,18 +7172,18 @@ def m185_majoranaKramersSusy4 {K : Type u} [NonOrderedField K]
 /-! ### 4. Magnetic Gyrator Time-Reversal-Breaking Valve Definitions (`T185.17`) -/
 
 /-- Lossless Cayley magnetic gyrator reflection amplitude `r_mag(g) = (2*g) / (1 + g^2)`. -/
-def m185_kramersMagneticValveAmp {F : Type u} [OrderedField F] (g_mag : F) : F :=
+def cas_kramersMagneticValveAmp {F : Type u} [OrderedField F] (g_mag : F) : F :=
   ((2 : F) * g_mag) / ((1 : F) + sq g_mag)
 
 /-- Passive magnetic shunt reflection amplitude `Γ_mag(g) = g / (1 + g)`. -/
-def m185_kramersMagneticShuntGamma {F : Type u} [OrderedField F] (g_mag : F) : F :=
+def cas_kramersMagneticShuntGamma {F : Type u} [OrderedField F] (g_mag : F) : F :=
   g_mag / ((1 : F) + g_mag)
 
 /-- Lossless `4×4` time-reversal-breaking single-channel magnetic gyrator valve scattering block:
     couples channel `I` with reflection `r_mag = (2*g)/(1+g^2)` and transmission `t_mag = (1-g^2)/(1+g^2)`
     while channel `Q` propagates ballistically (`S_mag^T * S_mag = I_4`). -/
-def m185_kramersMagneticValveBlock {F : Type u} [OrderedField F]
-    (g_mag : F) : m185_KramersBlock4 F :=
+def cas_kramersMagneticValveBlock {F : Type u} [OrderedField F]
+    (g_mag : F) : cas_KramersBlock4 F :=
   let d := (1 : F) + sq g_mag
   let r := ((2 : F) * g_mag) / d
   let t := ((1 : F) - sq g_mag) / d
@@ -7194,11 +7194,11 @@ def m185_kramersMagneticValveBlock {F : Type u} [OrderedField F]
 
 /-! ### 5. Private `2×2` Matrix, Orthogonal Conjugation & Redheffer Lemmas (`p185d_*`) -/
 
-private def p185d_trace2 {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) : K :=
+private def p185d_trace2 {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) : K :=
   A.m11 + A.m22
 
-private theorem p185d_mat2Mul_id_left {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) :
-    m185_kramersMat2Mul m185_kramersMat2Id A = A := by
+private theorem p185d_mat2Mul_id_left {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) :
+    cas_kramersMat2Mul cas_kramersMat2Id A = A := by
   apply p185d_mat2_ext
   · show (1 : K) * A.m11 + (0 : K) * A.m21 = A.m11
     rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
@@ -7209,8 +7209,8 @@ private theorem p185d_mat2Mul_id_left {K : Type u} [NonOrderedField K] (A : m185
   · show (0 : K) * A.m12 + (1 : K) * A.m22 = A.m22
     rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.zero_add]
 
-private theorem p185d_mat2Mul_id_right {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) :
-    m185_kramersMat2Mul A m185_kramersMat2Id = A := by
+private theorem p185d_mat2Mul_id_right {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) :
+    cas_kramersMat2Mul A cas_kramersMat2Id = A := by
   apply p185d_mat2_ext
   · show A.m11 * (1 : K) + A.m12 * 0 = A.m11
     rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
@@ -7221,8 +7221,8 @@ private theorem p185d_mat2Mul_id_right {K : Type u} [NonOrderedField K] (A : m18
   · show A.m21 * 0 + A.m22 * (1 : K) = A.m22
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.zero_add]
 
-private theorem p185d_mat2Mul_zero_left {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) :
-    m185_kramersMat2Mul m185_kramersMat2Zero A = m185_kramersMat2Zero := by
+private theorem p185d_mat2Mul_zero_left {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) :
+    cas_kramersMat2Mul cas_kramersMat2Zero A = cas_kramersMat2Zero := by
   apply p185d_mat2_ext
   · show (0 : K) * A.m11 + (0 : K) * A.m21 = 0
     rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
@@ -7233,8 +7233,8 @@ private theorem p185d_mat2Mul_zero_left {K : Type u} [NonOrderedField K] (A : m1
   · show (0 : K) * A.m12 + (0 : K) * A.m22 = 0
     rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
 
-private theorem p185d_mat2Mul_zero_right {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) :
-    m185_kramersMat2Mul A m185_kramersMat2Zero = m185_kramersMat2Zero := by
+private theorem p185d_mat2Mul_zero_right {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) :
+    cas_kramersMat2Mul A cas_kramersMat2Zero = cas_kramersMat2Zero := by
   apply p185d_mat2_ext
   · show A.m11 * 0 + A.m12 * 0 = 0
     rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
@@ -7245,42 +7245,42 @@ private theorem p185d_mat2Mul_zero_right {K : Type u} [NonOrderedField K] (A : m
   · show A.m21 * 0 + A.m22 * 0 = 0
     rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
 
-private theorem p185d_mat2Add_zero_left {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) :
-    m185_kramersMat2Add m185_kramersMat2Zero A = A :=
+private theorem p185d_mat2Add_zero_left {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) :
+    cas_kramersMat2Add cas_kramersMat2Zero A = A :=
   p185d_mat2_ext (_root_.AxiomaticCircuits.zero_add _) (_root_.AxiomaticCircuits.zero_add _)
     (_root_.AxiomaticCircuits.zero_add _) (_root_.AxiomaticCircuits.zero_add _)
 
-private theorem p185d_mat2Add_zero_right {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) :
-    m185_kramersMat2Add A m185_kramersMat2Zero = A :=
+private theorem p185d_mat2Add_zero_right {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) :
+    cas_kramersMat2Add A cas_kramersMat2Zero = A :=
   p185d_mat2_ext (_root_.AxiomaticCircuits.add_zero _) (_root_.AxiomaticCircuits.add_zero _)
     (_root_.AxiomaticCircuits.add_zero _) (_root_.AxiomaticCircuits.add_zero _)
 
-private theorem p185d_mat2Sub_zero_right {K : Type u} [NonOrderedField K] (A : m185_KramersMat2 K) :
-    m185_kramersMat2Sub A m185_kramersMat2Zero = A :=
+private theorem p185d_mat2Sub_zero_right {K : Type u} [NonOrderedField K] (A : cas_KramersMat2 K) :
+    cas_kramersMat2Sub A cas_kramersMat2Zero = A :=
   p185d_mat2_ext (_root_.AxiomaticCircuits.NonOrderedField.sub_zero _) (_root_.AxiomaticCircuits.NonOrderedField.sub_zero _)
     (_root_.AxiomaticCircuits.NonOrderedField.sub_zero _) (_root_.AxiomaticCircuits.NonOrderedField.sub_zero _)
 
 private theorem p185d_mat2Inv_id {K : Type u} [NonOrderedField K] :
-    m185_kramersMat2Inv (m185_kramersMat2Id (K := K)) = m185_kramersMat2Id := by
-  have hd : m185_kramersDet2 (m185_kramersMat2Id (K := K)) = 1 := by
-    unfold m185_kramersDet2 m185_kramersMat2Id
+    cas_kramersMat2Inv (cas_kramersMat2Id (K := K)) = cas_kramersMat2Id := by
+  have hd : cas_kramersDet2 (cas_kramersMat2Id (K := K)) = 1 := by
+    unfold cas_kramersDet2 cas_kramersMat2Id
     show (1 : K) * 1 - (0 : K) * 0 = 1
     rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-  unfold m185_kramersMat2Inv
+  unfold cas_kramersMat2Inv
   apply p185d_mat2_ext
-  · show (1 : K) / m185_kramersDet2 m185_kramersMat2Id = 1
+  · show (1 : K) / cas_kramersDet2 cas_kramersMat2Id = 1
     rw [hd, _root_.AxiomaticCircuits.NonOrderedField.div_one]
-  · show (-(0 : K)) / m185_kramersDet2 m185_kramersMat2Id = 0
+  · show (-(0 : K)) / cas_kramersDet2 cas_kramersMat2Id = 0
     rw [_root_.AxiomaticCircuits.NonOrderedField.neg_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
-  · show (-(0 : K)) / m185_kramersDet2 m185_kramersMat2Id = 0
+  · show (-(0 : K)) / cas_kramersDet2 cas_kramersMat2Id = 0
     rw [_root_.AxiomaticCircuits.NonOrderedField.neg_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
-  · show (1 : K) / m185_kramersDet2 m185_kramersMat2Id = 1
+  · show (1 : K) / cas_kramersDet2 cas_kramersMat2Id = 1
     rw [hd, _root_.AxiomaticCircuits.NonOrderedField.div_one]
 
 private theorem p185d_mat2Mul_assoc {K : Type u} [NonOrderedField K]
-    (A B C : m185_KramersMat2 K) :
-    m185_kramersMat2Mul (m185_kramersMat2Mul A B) C =
-      m185_kramersMat2Mul A (m185_kramersMat2Mul B C) := by
+    (A B C : cas_KramersMat2 K) :
+    cas_kramersMat2Mul (cas_kramersMat2Mul A B) C =
+      cas_kramersMat2Mul A (cas_kramersMat2Mul B C) := by
   apply p185d_mat2_ext
   · show (A.m11 * B.m11 + A.m12 * B.m21) * C.m11 + (A.m11 * B.m12 + A.m12 * B.m22) * C.m21 =
          A.m11 * (B.m11 * C.m11 + B.m12 * C.m21) + A.m12 * (B.m21 * C.m11 + B.m22 * C.m21)
@@ -7311,15 +7311,15 @@ private theorem p185d_mat2Mul_assoc {K : Type u} [NonOrderedField K]
         NonOrderedField.mul_assoc A.m21 B.m12 C.m22, NonOrderedField.mul_assoc A.m22 B.m22 C.m22,
         NonOrderedField.add_add_add_comm]
 
-private theorem p185d_mat2Transpose_transpose {K : Type u} (A : m185_KramersMat2 K) :
-    m185_kramersMat2Transpose (m185_kramersMat2Transpose A) = A := by
+private theorem p185d_mat2Transpose_transpose {K : Type u} (A : cas_KramersMat2 K) :
+    cas_kramersMat2Transpose (cas_kramersMat2Transpose A) = A := by
   cases A
   rfl
 
 private theorem p185d_mat2Transpose_mul {K : Type u} [NonOrderedField K]
-    (A B : m185_KramersMat2 K) :
-    m185_kramersMat2Transpose (m185_kramersMat2Mul A B) =
-      m185_kramersMat2Mul (m185_kramersMat2Transpose B) (m185_kramersMat2Transpose A) := by
+    (A B : cas_KramersMat2 K) :
+    cas_kramersMat2Transpose (cas_kramersMat2Mul A B) =
+      cas_kramersMat2Mul (cas_kramersMat2Transpose B) (cas_kramersMat2Transpose A) := by
   apply p185d_mat2_ext
   · show A.m11 * B.m11 + A.m12 * B.m21 = B.m11 * A.m11 + B.m21 * A.m12
     rw [NonOrderedField.mul_comm A.m11 B.m11, NonOrderedField.mul_comm A.m12 B.m21]
@@ -7331,9 +7331,9 @@ private theorem p185d_mat2Transpose_mul {K : Type u} [NonOrderedField K]
     rw [NonOrderedField.mul_comm A.m21 B.m12, NonOrderedField.mul_comm A.m22 B.m22]
 
 private theorem p185d_mat2Sub_mul_left {K : Type u} [NonOrderedField K]
-    (U A B : m185_KramersMat2 K) :
-    m185_kramersMat2Mul U (m185_kramersMat2Sub A B) =
-      m185_kramersMat2Sub (m185_kramersMat2Mul U A) (m185_kramersMat2Mul U B) := by
+    (U A B : cas_KramersMat2 K) :
+    cas_kramersMat2Mul U (cas_kramersMat2Sub A B) =
+      cas_kramersMat2Sub (cas_kramersMat2Mul U A) (cas_kramersMat2Mul U B) := by
   apply p185d_mat2_ext
   · show U.m11 * (A.m11 - B.m11) + U.m12 * (A.m21 - B.m21) =
          (U.m11 * A.m11 + U.m12 * A.m21) - (U.m11 * B.m11 + U.m12 * B.m21)
@@ -7349,9 +7349,9 @@ private theorem p185d_mat2Sub_mul_left {K : Type u} [NonOrderedField K]
     rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm]
 
 private theorem p185d_mat2Sub_mul_right {K : Type u} [NonOrderedField K]
-    (A B U : m185_KramersMat2 K) :
-    m185_kramersMat2Mul (m185_kramersMat2Sub A B) U =
-      m185_kramersMat2Sub (m185_kramersMat2Mul A U) (m185_kramersMat2Mul B U) := by
+    (A B U : cas_KramersMat2 K) :
+    cas_kramersMat2Mul (cas_kramersMat2Sub A B) U =
+      cas_kramersMat2Sub (cas_kramersMat2Mul A U) (cas_kramersMat2Mul B U) := by
   apply p185d_mat2_ext
   · show (A.m11 - B.m11) * U.m11 + (A.m12 - B.m12) * U.m21 =
          (A.m11 * U.m11 + A.m12 * U.m21) - (B.m11 * U.m11 + B.m12 * U.m21)
@@ -7367,9 +7367,9 @@ private theorem p185d_mat2Sub_mul_right {K : Type u} [NonOrderedField K]
     rw [_root_.AxiomaticCircuits.NonOrderedField.sub_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm]
 
 private theorem p185d_mat2Scale_mul_left {K : Type u} [NonOrderedField K]
-    (c : K) (A B : m185_KramersMat2 K) :
-    m185_kramersMat2Mul (m185_kramersMat2Scale c A) B =
-      m185_kramersMat2Scale c (m185_kramersMat2Mul A B) := by
+    (c : K) (A B : cas_KramersMat2 K) :
+    cas_kramersMat2Mul (cas_kramersMat2Scale c A) B =
+      cas_kramersMat2Scale c (cas_kramersMat2Mul A B) := by
   apply p185d_mat2_ext
   · show (c * A.m11) * B.m11 + (c * A.m12) * B.m21 = c * (A.m11 * B.m11 + A.m12 * B.m21)
     rw [NonOrderedField.mul_assoc, NonOrderedField.mul_assoc, ← NonOrderedField.left_distrib]
@@ -7381,9 +7381,9 @@ private theorem p185d_mat2Scale_mul_left {K : Type u} [NonOrderedField K]
     rw [NonOrderedField.mul_assoc, NonOrderedField.mul_assoc, ← NonOrderedField.left_distrib]
 
 private theorem p185d_mat2Scale_mul_right {K : Type u} [NonOrderedField K]
-    (c : K) (A B : m185_KramersMat2 K) :
-    m185_kramersMat2Mul A (m185_kramersMat2Scale c B) =
-      m185_kramersMat2Scale c (m185_kramersMat2Mul A B) := by
+    (c : K) (A B : cas_KramersMat2 K) :
+    cas_kramersMat2Mul A (cas_kramersMat2Scale c B) =
+      cas_kramersMat2Scale c (cas_kramersMat2Mul A B) := by
   apply p185d_mat2_ext
   · show A.m11 * (c * B.m11) + A.m12 * (c * B.m21) = c * (A.m11 * B.m11 + A.m12 * B.m21)
     rw [← NonOrderedField.mul_assoc A.m11 c B.m11, NonOrderedField.mul_comm A.m11 c,
@@ -7411,10 +7411,10 @@ private theorem p185d_mat2Scale_mul_right {K : Type u} [NonOrderedField K]
         ← NonOrderedField.left_distrib]
 
 private theorem p185d_det2_mul {K : Type u} [NonOrderedField K]
-    (M1 M2 : m185_KramersMat2 K) :
-    m185_kramersDet2 (m185_kramersMat2Mul M1 M2) =
-      m185_kramersDet2 M1 * m185_kramersDet2 M2 := by
-  unfold m185_kramersDet2 m185_kramersMat2Mul
+    (M1 M2 : cas_KramersMat2 K) :
+    cas_kramersDet2 (cas_kramersMat2Mul M1 M2) =
+      cas_kramersDet2 M1 * cas_kramersDet2 M2 := by
+  unfold cas_kramersDet2 cas_kramersMat2Mul
   show (M1.m11 * M2.m11 + M1.m12 * M2.m21) * (M1.m21 * M2.m12 + M1.m22 * M2.m22) -
          (M1.m11 * M2.m12 + M1.m12 * M2.m22) * (M1.m21 * M2.m11 + M1.m22 * M2.m21) =
        (M1.m11 * M1.m22 - M1.m12 * M1.m21) * (M2.m11 * M2.m22 - M2.m12 * M2.m21)
@@ -7471,9 +7471,9 @@ private theorem p185d_det2_mul {K : Type u} [NonOrderedField K]
   rw [p1, p2, ← NonOrderedField.sub_eq_add_neg, ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul]
 
 private theorem p185d_trace2_mul_comm {K : Type u} [NonOrderedField K]
-    (A B : m185_KramersMat2 K) :
-    p185d_trace2 (m185_kramersMat2Mul A B) = p185d_trace2 (m185_kramersMat2Mul B A) := by
-  unfold p185d_trace2 m185_kramersMat2Mul
+    (A B : cas_KramersMat2 K) :
+    p185d_trace2 (cas_kramersMat2Mul A B) = p185d_trace2 (cas_kramersMat2Mul B A) := by
+  unfold p185d_trace2 cas_kramersMat2Mul
   show (A.m11 * B.m11 + A.m12 * B.m21) + (A.m21 * B.m12 + A.m22 * B.m22) =
        (B.m11 * A.m11 + B.m12 * A.m21) + (B.m21 * A.m12 + B.m22 * A.m22)
   rw [NonOrderedField.mul_comm A.m11 B.m11,
@@ -7483,183 +7483,183 @@ private theorem p185d_trace2_mul_comm {K : Type u} [NonOrderedField K]
       NonOrderedField.add_add_add_comm]
 
 private theorem p185d_frobSq_eq_trace_gram {K : Type u} [NonOrderedField K]
-    (A : m185_KramersMat2 K) :
-    m185_kramersFrobSq A =
-      p185d_trace2 (m185_kramersMat2Mul (m185_kramersMat2Transpose A) A) :=
+    (A : cas_KramersMat2 K) :
+    cas_kramersFrobSq A =
+      p185d_trace2 (cas_kramersMat2Mul (cas_kramersMat2Transpose A) A) :=
   rfl
 
 private theorem p185d_ortho_conj_preserves_det_frob_and_casimir {K : Type u} [NonOrderedField K]
-    (q : K) (R T : m185_KramersMat2 K) (hT : m185_isOrtho2 T) :
-    let R_conj := m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Transpose T) R) T
-    m185_kramersDet2 R_conj = m185_kramersDet2 R ∧
-    m185_kramersFrobSq R_conj = m185_kramersFrobSq R ∧
-    m185_kramersCasimirDet2 q R_conj = m185_kramersCasimirDet2 q R := by
-  have hdetId : m185_kramersDet2 (m185_kramersMat2Id (K := K)) = 1 := by
-    unfold m185_kramersDet2 m185_kramersMat2Id
+    (q : K) (R T : cas_KramersMat2 K) (hT : cas_isOrtho2 T) :
+    let R_conj := cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Transpose T) R) T
+    cas_kramersDet2 R_conj = cas_kramersDet2 R ∧
+    cas_kramersFrobSq R_conj = cas_kramersFrobSq R ∧
+    cas_kramersCasimirDet2 q R_conj = cas_kramersCasimirDet2 q R := by
+  have hdetId : cas_kramersDet2 (cas_kramersMat2Id (K := K)) = 1 := by
+    unfold cas_kramersDet2 cas_kramersMat2Id
     show (1 : K) * 1 - (0 : K) * 0 = 1
     rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-  have hdetTT : m185_kramersDet2 (m185_kramersMat2Transpose T) * m185_kramersDet2 T = 1 := by
+  have hdetTT : cas_kramersDet2 (cas_kramersMat2Transpose T) * cas_kramersDet2 T = 1 := by
     rw [← p185d_det2_mul, hT.1, hdetId]
-  let R_conj := m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Transpose T) R) T
-  have h_det : m185_kramersDet2 R_conj = m185_kramersDet2 R := by
-    calc m185_kramersDet2 R_conj
-      _ = (m185_kramersDet2 (m185_kramersMat2Transpose T) * m185_kramersDet2 R) *
-            m185_kramersDet2 T := by
+  let R_conj := cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Transpose T) R) T
+  have h_det : cas_kramersDet2 R_conj = cas_kramersDet2 R := by
+    calc cas_kramersDet2 R_conj
+      _ = (cas_kramersDet2 (cas_kramersMat2Transpose T) * cas_kramersDet2 R) *
+            cas_kramersDet2 T := by
         rw [p185d_det2_mul, p185d_det2_mul]
-      _ = (m185_kramersDet2 (m185_kramersMat2Transpose T) * m185_kramersDet2 T) *
-            m185_kramersDet2 R := by
+      _ = (cas_kramersDet2 (cas_kramersMat2Transpose T) * cas_kramersDet2 T) *
+            cas_kramersDet2 R := by
         rw [NonOrderedField.mul_assoc,
-            NonOrderedField.mul_comm (m185_kramersDet2 R) (m185_kramersDet2 T),
+            NonOrderedField.mul_comm (cas_kramersDet2 R) (cas_kramersDet2 T),
             ← NonOrderedField.mul_assoc]
-      _ = m185_kramersDet2 R := by rw [hdetTT, _root_.AxiomaticCircuits.one_mul]
+      _ = cas_kramersDet2 R := by rw [hdetTT, _root_.AxiomaticCircuits.one_mul]
   have h_gram_conj :
-      m185_kramersMat2Mul (m185_kramersMat2Transpose R_conj) R_conj =
-        m185_kramersMat2Mul
-          (m185_kramersMat2Mul (m185_kramersMat2Transpose T)
-            (m185_kramersMat2Mul (m185_kramersMat2Transpose R) R)) T := by
-    have htr : m185_kramersMat2Transpose R_conj =
-        m185_kramersMat2Mul (m185_kramersMat2Transpose T)
-          (m185_kramersMat2Mul (m185_kramersMat2Transpose R) T) := by
-      show m185_kramersMat2Transpose
-             (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Transpose T) R) T) = _
+      cas_kramersMat2Mul (cas_kramersMat2Transpose R_conj) R_conj =
+        cas_kramersMat2Mul
+          (cas_kramersMat2Mul (cas_kramersMat2Transpose T)
+            (cas_kramersMat2Mul (cas_kramersMat2Transpose R) R)) T := by
+    have htr : cas_kramersMat2Transpose R_conj =
+        cas_kramersMat2Mul (cas_kramersMat2Transpose T)
+          (cas_kramersMat2Mul (cas_kramersMat2Transpose R) T) := by
+      show cas_kramersMat2Transpose
+             (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Transpose T) R) T) = _
       rw [p185d_mat2Transpose_mul, p185d_mat2Transpose_mul, p185d_mat2Transpose_transpose]
     rw [htr]
-    calc m185_kramersMat2Mul
-           (m185_kramersMat2Mul (m185_kramersMat2Transpose T)
-             (m185_kramersMat2Mul (m185_kramersMat2Transpose R) T))
-           (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Transpose T) R) T)
-      _ = m185_kramersMat2Mul
-            (m185_kramersMat2Mul (m185_kramersMat2Transpose T)
-              (m185_kramersMat2Mul (m185_kramersMat2Transpose R)
-                (m185_kramersMat2Mul (m185_kramersMat2Mul T (m185_kramersMat2Transpose T)) R)))
+    calc cas_kramersMat2Mul
+           (cas_kramersMat2Mul (cas_kramersMat2Transpose T)
+             (cas_kramersMat2Mul (cas_kramersMat2Transpose R) T))
+           (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Transpose T) R) T)
+      _ = cas_kramersMat2Mul
+            (cas_kramersMat2Mul (cas_kramersMat2Transpose T)
+              (cas_kramersMat2Mul (cas_kramersMat2Transpose R)
+                (cas_kramersMat2Mul (cas_kramersMat2Mul T (cas_kramersMat2Transpose T)) R)))
             T := by
         rw [← p185d_mat2Mul_assoc
-              (m185_kramersMat2Mul (m185_kramersMat2Transpose T)
-                (m185_kramersMat2Mul (m185_kramersMat2Transpose R) T))
-              (m185_kramersMat2Mul (m185_kramersMat2Transpose T) R) T,
-            p185d_mat2Mul_assoc (m185_kramersMat2Transpose T)
-              (m185_kramersMat2Mul (m185_kramersMat2Transpose R) T)
-              (m185_kramersMat2Mul (m185_kramersMat2Transpose T) R),
-            p185d_mat2Mul_assoc (m185_kramersMat2Transpose R) T
-              (m185_kramersMat2Mul (m185_kramersMat2Transpose T) R),
-            ← p185d_mat2Mul_assoc T (m185_kramersMat2Transpose T) R]
-      _ = m185_kramersMat2Mul
-            (m185_kramersMat2Mul (m185_kramersMat2Transpose T)
-              (m185_kramersMat2Mul (m185_kramersMat2Transpose R) R)) T := by
+              (cas_kramersMat2Mul (cas_kramersMat2Transpose T)
+                (cas_kramersMat2Mul (cas_kramersMat2Transpose R) T))
+              (cas_kramersMat2Mul (cas_kramersMat2Transpose T) R) T,
+            p185d_mat2Mul_assoc (cas_kramersMat2Transpose T)
+              (cas_kramersMat2Mul (cas_kramersMat2Transpose R) T)
+              (cas_kramersMat2Mul (cas_kramersMat2Transpose T) R),
+            p185d_mat2Mul_assoc (cas_kramersMat2Transpose R) T
+              (cas_kramersMat2Mul (cas_kramersMat2Transpose T) R),
+            ← p185d_mat2Mul_assoc T (cas_kramersMat2Transpose T) R]
+      _ = cas_kramersMat2Mul
+            (cas_kramersMat2Mul (cas_kramersMat2Transpose T)
+              (cas_kramersMat2Mul (cas_kramersMat2Transpose R) R)) T := by
         rw [hT.2, p185d_mat2Mul_id_left]
-  have h_frob : m185_kramersFrobSq R_conj = m185_kramersFrobSq R := by
+  have h_frob : cas_kramersFrobSq R_conj = cas_kramersFrobSq R := by
     rw [p185d_frobSq_eq_trace_gram, p185d_frobSq_eq_trace_gram, h_gram_conj,
-        p185d_trace2_mul_comm, ← p185d_mat2Mul_assoc T (m185_kramersMat2Transpose T),
+        p185d_trace2_mul_comm, ← p185d_mat2Mul_assoc T (cas_kramersMat2Transpose T),
         hT.2, p185d_mat2Mul_id_left]
-  have h_cas : m185_kramersCasimirDet2 q R_conj = m185_kramersCasimirDet2 q R := by
-    unfold m185_kramersCasimirDet2
+  have h_cas : cas_kramersCasimirDet2 q R_conj = cas_kramersCasimirDet2 q R := by
+    unfold cas_kramersCasimirDet2
     rw [h_gram_conj]
-    let G := m185_kramersMat2Mul (m185_kramersMat2Transpose R) R
+    let G := cas_kramersMat2Mul (cas_kramersMat2Transpose R) R
     have h_factor :
-        m185_kramersMat2Sub m185_kramersMat2Id
-          (m185_kramersMat2Scale (NonOrderedField.sq q)
-            (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Transpose T) G) T)) =
-        m185_kramersMat2Mul
-          (m185_kramersMat2Mul (m185_kramersMat2Transpose T)
-            (m185_kramersMat2Sub m185_kramersMat2Id
-              (m185_kramersMat2Scale (NonOrderedField.sq q) G))) T := by
+        cas_kramersMat2Sub cas_kramersMat2Id
+          (cas_kramersMat2Scale (NonOrderedField.sq q)
+            (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Transpose T) G) T)) =
+        cas_kramersMat2Mul
+          (cas_kramersMat2Mul (cas_kramersMat2Transpose T)
+            (cas_kramersMat2Sub cas_kramersMat2Id
+              (cas_kramersMat2Scale (NonOrderedField.sq q) G))) T := by
       rw [p185d_mat2Sub_mul_left, p185d_mat2Sub_mul_right,
           p185d_mat2Mul_id_right, hT.1,
           p185d_mat2Scale_mul_right, p185d_mat2Scale_mul_left]
     rw [h_factor]
-    let M := m185_kramersMat2Sub m185_kramersMat2Id
-      (m185_kramersMat2Scale (NonOrderedField.sq q) G)
-    calc m185_kramersDet2
-           (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Transpose T) M) T)
-      _ = (m185_kramersDet2 (m185_kramersMat2Transpose T) * m185_kramersDet2 M) *
-            m185_kramersDet2 T := by
+    let M := cas_kramersMat2Sub cas_kramersMat2Id
+      (cas_kramersMat2Scale (NonOrderedField.sq q) G)
+    calc cas_kramersDet2
+           (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Transpose T) M) T)
+      _ = (cas_kramersDet2 (cas_kramersMat2Transpose T) * cas_kramersDet2 M) *
+            cas_kramersDet2 T := by
         rw [p185d_det2_mul, p185d_det2_mul]
-      _ = (m185_kramersDet2 (m185_kramersMat2Transpose T) * m185_kramersDet2 T) *
-            m185_kramersDet2 M := by
+      _ = (cas_kramersDet2 (cas_kramersMat2Transpose T) * cas_kramersDet2 T) *
+            cas_kramersDet2 M := by
         rw [NonOrderedField.mul_assoc,
-            NonOrderedField.mul_comm (m185_kramersDet2 M) (m185_kramersDet2 T),
+            NonOrderedField.mul_comm (cas_kramersDet2 M) (cas_kramersDet2 T),
             ← NonOrderedField.mul_assoc]
-      _ = m185_kramersDet2 M := by rw [hdetTT, _root_.AxiomaticCircuits.one_mul]
+      _ = cas_kramersDet2 M := by rw [hdetTT, _root_.AxiomaticCircuits.one_mul]
   exact ⟨h_det, h_frob, h_cas⟩
 
 private theorem p185d_isOrtho2_id {K : Type u} [NonOrderedField K] :
-    m185_isOrtho2 (m185_kramersMat2Id (K := K)) := by
-  have htr : m185_kramersMat2Transpose (m185_kramersMat2Id (K := K)) = m185_kramersMat2Id := rfl
+    cas_isOrtho2 (cas_kramersMat2Id (K := K)) := by
+  have htr : cas_kramersMat2Transpose (cas_kramersMat2Id (K := K)) = cas_kramersMat2Id := rfl
   refine ⟨?_, ?_⟩
   · rw [htr, p185d_mat2Mul_id_left]
   · rw [htr, p185d_mat2Mul_id_left]
 
 private theorem p185d_isOrtho2_mul {K : Type u} [NonOrderedField K]
-    {U V : m185_KramersMat2 K} (hU : m185_isOrtho2 U) (hV : m185_isOrtho2 V) :
-    m185_isOrtho2 (m185_kramersMat2Mul U V) := by
+    {U V : cas_KramersMat2 K} (hU : cas_isOrtho2 U) (hV : cas_isOrtho2 V) :
+    cas_isOrtho2 (cas_kramersMat2Mul U V) := by
   refine ⟨?_, ?_⟩
   · rw [p185d_mat2Transpose_mul,
-        p185d_mat2Mul_assoc (m185_kramersMat2Transpose V) (m185_kramersMat2Transpose U),
-        ← p185d_mat2Mul_assoc (m185_kramersMat2Transpose U) U V,
+        p185d_mat2Mul_assoc (cas_kramersMat2Transpose V) (cas_kramersMat2Transpose U),
+        ← p185d_mat2Mul_assoc (cas_kramersMat2Transpose U) U V,
         hU.1, p185d_mat2Mul_id_left, hV.1]
   · rw [p185d_mat2Transpose_mul,
         p185d_mat2Mul_assoc U V,
-        ← p185d_mat2Mul_assoc V (m185_kramersMat2Transpose V),
+        ← p185d_mat2Mul_assoc V (cas_kramersMat2Transpose V),
         hV.2, p185d_mat2Mul_id_left, hU.2]
 
 private theorem p185d_helical_block_id {K : Type u} [NonOrderedField K] :
-    m185_isKramersHelicalBlock (m185_kramersBlockId (K := K)) :=
+    cas_isKramersHelicalBlock (cas_kramersBlockId (K := K)) :=
   ⟨rfl, rfl, p185d_isOrtho2_id, rfl⟩
 
 private theorem p185d_helical_block_redheffer_closed {K : Type u} [NonOrderedField K]
-    {SA SB : m185_KramersBlock4 K}
-    (hA : m185_isKramersHelicalBlock SA)
-    (hB : m185_isKramersHelicalBlock SB) :
-    m185_isKramersHelicalBlock (m185_kramersBlockRedhefferStar SA SB) ∧
-    (m185_kramersBlockRedhefferStar SA SB).tR = m185_kramersMat2Mul SB.tR SA.tR := by
+    {SA SB : cas_KramersBlock4 K}
+    (hA : cas_isKramersHelicalBlock SA)
+    (hB : cas_isKramersHelicalBlock SB) :
+    cas_isKramersHelicalBlock (cas_kramersBlockRedhefferStar SA SB) ∧
+    (cas_kramersBlockRedhefferStar SA SB).tR = cas_kramersMat2Mul SB.tR SA.tR := by
   have hdAB :
-      m185_kramersMat2Inv
-        (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul SA.rR SB.rL)) =
-      m185_kramersMat2Id := by
+      cas_kramersMat2Inv
+        (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul SA.rR SB.rL)) =
+      cas_kramersMat2Id := by
     rw [hA.2.1, p185d_mat2Mul_zero_left, p185d_mat2Sub_zero_right, p185d_mat2Inv_id]
   have hdBA :
-      m185_kramersMat2Inv
-        (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul SB.rL SA.rR)) =
-      m185_kramersMat2Id := by
+      cas_kramersMat2Inv
+        (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul SB.rL SA.rR)) =
+      cas_kramersMat2Id := by
     rw [hB.1, p185d_mat2Mul_zero_left, p185d_mat2Sub_zero_right, p185d_mat2Inv_id]
-  let dAB := m185_kramersMat2Inv
-    (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul SA.rR SB.rL))
-  let dBA := m185_kramersMat2Inv
-    (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul SB.rL SA.rR))
-  have hrL : (m185_kramersBlockRedhefferStar SA SB).rL = m185_kramersMat2Zero := by
-    show m185_kramersMat2Add SA.rL
-      (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Mul SA.tL dBA) SB.rL) SA.tR) =
-      m185_kramersMat2Zero
+  let dAB := cas_kramersMat2Inv
+    (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul SA.rR SB.rL))
+  let dBA := cas_kramersMat2Inv
+    (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul SB.rL SA.rR))
+  have hrL : (cas_kramersBlockRedhefferStar SA SB).rL = cas_kramersMat2Zero := by
+    show cas_kramersMat2Add SA.rL
+      (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Mul SA.tL dBA) SB.rL) SA.tR) =
+      cas_kramersMat2Zero
     unfold dBA
     rw [hdBA, hA.1, hB.1, p185d_mat2Mul_zero_right, p185d_mat2Mul_zero_left,
         p185d_mat2Add_zero_left]
-  have hrR : (m185_kramersBlockRedhefferStar SA SB).rR = m185_kramersMat2Zero := by
-    show m185_kramersMat2Add SB.rR
-      (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Mul SB.tR dAB) SA.rR) SB.tL) =
-      m185_kramersMat2Zero
+  have hrR : (cas_kramersBlockRedhefferStar SA SB).rR = cas_kramersMat2Zero := by
+    show cas_kramersMat2Add SB.rR
+      (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Mul SB.tR dAB) SA.rR) SB.tL) =
+      cas_kramersMat2Zero
     unfold dAB
     rw [hdAB, hB.2.1, hA.2.1, p185d_mat2Mul_zero_right, p185d_mat2Mul_zero_left,
         p185d_mat2Add_zero_left]
-  have htR : (m185_kramersBlockRedhefferStar SA SB).tR = m185_kramersMat2Mul SB.tR SA.tR := by
-    show m185_kramersMat2Mul (m185_kramersMat2Mul SB.tR dAB) SA.tR =
-      m185_kramersMat2Mul SB.tR SA.tR
+  have htR : (cas_kramersBlockRedhefferStar SA SB).tR = cas_kramersMat2Mul SB.tR SA.tR := by
+    show cas_kramersMat2Mul (cas_kramersMat2Mul SB.tR dAB) SA.tR =
+      cas_kramersMat2Mul SB.tR SA.tR
     unfold dAB
     rw [hdAB, p185d_mat2Mul_id_right]
   have htL :
-      (m185_kramersBlockRedhefferStar SA SB).tL =
-        m185_kramersMat2Transpose (m185_kramersBlockRedhefferStar SA SB).tR := by
+      (cas_kramersBlockRedhefferStar SA SB).tL =
+        cas_kramersMat2Transpose (cas_kramersBlockRedhefferStar SA SB).tR := by
     rw [htR, p185d_mat2Transpose_mul]
-    show m185_kramersMat2Mul (m185_kramersMat2Mul SA.tL dBA) SB.tL =
-      m185_kramersMat2Mul (m185_kramersMat2Transpose SA.tR) (m185_kramersMat2Transpose SB.tR)
+    show cas_kramersMat2Mul (cas_kramersMat2Mul SA.tL dBA) SB.tL =
+      cas_kramersMat2Mul (cas_kramersMat2Transpose SA.tR) (cas_kramersMat2Transpose SB.tR)
     unfold dBA
     rw [hdBA, p185d_mat2Mul_id_right, hA.2.2.2, hB.2.2.2]
   exact ⟨⟨hrL, hrR, htR ▸ p185d_isOrtho2_mul hB.2.2.1 hA.2.2.1, htL⟩, htR⟩
 
 private theorem p185d_kramers_cascade_induction {K : Type u} [NonOrderedField K]
-    (defs : Nat → m185_KramersBlock4 K) :
+    (defs : Nat → cas_KramersBlock4 K) :
     ∀ (K_def : Nat),
-      (∀ k : Nat, k < K_def → m185_isKramersHelicalBlock (defs k)) →
-      m185_isKramersHelicalBlock (m185_kramersCascade defs K_def)
+      (∀ k : Nat, k < K_def → cas_isKramersHelicalBlock (defs k)) →
+      cas_isKramersHelicalBlock (cas_kramersCascade defs K_def)
   | 0, _ => p185d_helical_block_id
   | k + 1, h_defs => by
     have h_prev := p185d_kramers_cascade_induction defs k (fun j hj => h_defs j (Nat.le.step hj))
@@ -7667,20 +7667,20 @@ private theorem p185d_kramers_cascade_induction {K : Type u} [NonOrderedField K]
     exact (p185d_helical_block_redheffer_closed h_prev h_cur).1
 
 private theorem p185d_casimirDet2_zero {K : Type u} [NonOrderedField K] (q : K) :
-    m185_kramersCasimirDet2 q m185_kramersMat2Zero = 1 := by
-  unfold m185_kramersCasimirDet2
-  have h0 : m185_kramersMat2Mul (m185_kramersMat2Transpose (m185_kramersMat2Zero (K := K)))
-      m185_kramersMat2Zero = m185_kramersMat2Zero :=
+    cas_kramersCasimirDet2 q cas_kramersMat2Zero = 1 := by
+  unfold cas_kramersCasimirDet2
+  have h0 : cas_kramersMat2Mul (cas_kramersMat2Transpose (cas_kramersMat2Zero (K := K)))
+      cas_kramersMat2Zero = cas_kramersMat2Zero :=
     p185d_mat2Mul_zero_right _
-  have hs0 : m185_kramersMat2Scale (NonOrderedField.sq q) (m185_kramersMat2Zero (K := K)) =
-      m185_kramersMat2Zero := by
+  have hs0 : cas_kramersMat2Scale (NonOrderedField.sq q) (cas_kramersMat2Zero (K := K)) =
+      cas_kramersMat2Zero := by
     apply p185d_mat2_ext
     · exact NonOrderedField.mul_zero _
     · exact NonOrderedField.mul_zero _
     · exact NonOrderedField.mul_zero _
     · exact NonOrderedField.mul_zero _
   rw [h0, hs0, p185d_mat2Sub_zero_right]
-  unfold m185_kramersDet2 m185_kramersMat2Id
+  unfold cas_kramersDet2 cas_kramersMat2Id
   show (1 : K) * 1 - (0 : K) * 0 = 1
   rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
 
@@ -7748,7 +7748,7 @@ private theorem p185d_cayley_pythagoras {F : Type u} [OrderedField F] (g : F) :
   exact _root_.AxiomaticCircuits.NonOrderedField.div_self (K := F) (NonOrderedField.mul_ne_zero (K := F) hd_ne hd_ne)
 
 private theorem p185d_cayley_kramers_defect_valid {F : Type u} [OrderedField F] (theta : F) :
-    m185_isKramersHelicalBlock (m185_cayleyKramersDefect theta) := by
+    cas_isKramersHelicalBlock (cas_cayleyKramersDefect theta) := by
   have ⟨_, hpyth⟩ := p185d_cayley_pythagoras theta
   let d := (1 : F) + sq theta
   let c := ((1 : F) - sq theta) / d
@@ -7756,7 +7756,7 @@ private theorem p185d_cayley_kramers_defect_valid {F : Type u} [OrderedField F] 
   have hcs : c * c + s * s = 1 := by
     rw [add_comm]
     exact hpyth
-  have hortho : m185_isOrtho2 (⟨c, -s, s, c⟩ : m185_KramersMat2 F) := by
+  have hortho : cas_isOrtho2 (⟨c, -s, s, c⟩ : cas_KramersMat2 F) := by
     refine ⟨?_, ?_⟩
     · apply p185d_mat2_ext
       · exact hcs
@@ -7878,8 +7878,8 @@ private theorem p185d_bosonic_shunt_refl_step {F : Type u} [OrderedField F]
 
 private theorem p185d_bosonic_shunt_star_add {F : Type u} [OrderedField F]
     {G0 YA YB : F} (hG0 : (0 : F) < G0) (hYA : (0 : F) ≤ YA) (hYB : (0 : F) ≤ YB) :
-    m185_bosonicRedhefferStar (m185_bosonicShuntScatter G0 YA) (m185_bosonicShuntScatter G0 YB) =
-      m185_bosonicShuntScatter G0 (YA + YB) := by
+    cas_bosonicRedhefferStar (cas_bosonicShuntScatter G0 YA) (cas_bosonicShuntScatter G0 YB) =
+      cas_bosonicShuntScatter G0 (YA + YB) := by
   have hg2_pos : (0 : F) < (2 : F) * G0 := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hG0
   have hAB := p185d_bosonic_shunt_refl_step hg2_pos hYA hYB
   have hBA := p185d_bosonic_shunt_refl_step hg2_pos hYB hYA
@@ -7902,77 +7902,77 @@ private theorem p185d_bosonic_shunt_star_add {F : Type u} [OrderedField F]
 
 /-! ### 6. Public Theorem `T185.15`: `K_def`-Stage Kramers Redheffer Reflectionless Cascade & Pfaffian Identity -/
 
-/-- **Theorem 185.15 (`m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy`)**:
+/-- **Theorem 185.15 (`cas_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy`)**:
     1. **4-Wire `(I+, I-, Q+, Q-)` Kramers Time-Reversal (`J_2^2 = -I_2`) & Skew-Reciprocal Annihilation**:
        - Passive 4-wire crossover `(I+, I-, Q+, Q-) ↦ (Q-, Q+, I+, I-)` induces `J_2 (v_I, v_Q) = (-v_Q, v_I)`
          with `J_2 * J_2 = -I_2`,
        - Over any `[NonOrderedField K]` with `(1 : K) + 1 ≠ 0`, simultaneous reciprocal symmetry `R^T = R`
          and Kramers time-reversal skew-symmetry `R^T = -R` forces `R = 0`, and every parametric Cayley
-         rotation `m185_cayleyKramersDefect theta` is a valid non-uniform Kramers helical block;
+         rotation `cas_cayleyKramersDefect theta` is a valid non-uniform Kramers helical block;
     2. **Arbitrary `K_def`-Stage Reflectionless Redheffer Cascade (with `K_def = 10^6` Instantiation)**:
        - By induction on `K_def : Nat`, cascading `K_def` arbitrary non-uniform Kramers helical defects
          via `2×2`-block Redheffer star composition preserves identically zero back-reflection (`rL = 0, rR = 0`),
          orthogonal transmission `tR ∈ O(2, K)`, and unit Lifshitz-Casimir Fredholm determinant
-         `m185_kramersCasimirDet2 q (cascade.rL) = 1`, instantiated at `K_def = 1000000`;
+         `cas_kramersCasimirDet2 q (cascade.rL) = 1`, instantiated at `K_def = 1000000`;
     3. **Contrasted Against 4-Defect Bosonic Transmission-Line Witness (`G0 = 1, Y_def = [2, 1, 3, 2]`)**:
        - Cascading the 4 bosonic shunt defects `[2, 1, 3, 2]` on `G0 = 1` via Redheffer star composition
-         yields `m185_bosonicShuntScatter 1 8` with `S11 = -4 / 5` and across gap `q = 1 / 2` gives
+         yields `cas_bosonicShuntScatter 1 8` with `S11 = -4 / 5` and across gap `q = 1 / 2` gives
          `Ω_bos = 21 / 25 < 1`;
     4. **`4×4` Pfaffian Classical Circuit Supersymmetry (SUSY) over ANY `[NonOrderedField K]`**:
        - For any `2×2` bosonic matrix `A`, `M_ferm(A) = [[0, A], [-A^T, 0]]` satisfies `M_ferm(A)^T = -M_ferm(A)`,
-         `m185_pfaffian4 (M_ferm(A)) = -m185_kramersDet2 A`, `m185_susyDet4 (M_ferm(A)) = sq (m185_kramersDet2 A)`,
-         and when `m185_kramersDet2 A ≠ 0`, unit Berezinian ratio `m185_kramersDet2 A / (-m185_pfaffian4 (M_ferm(A))) = 1`. -/
-theorem m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
+         `cas_pfaffian4 (M_ferm(A)) = -cas_kramersDet2 A`, `cas_susyDet4 (M_ferm(A)) = sq (cas_kramersDet2 A)`,
+         and when `cas_kramersDet2 A ≠ 0`, unit Berezinian ratio `cas_kramersDet2 A / (-cas_pfaffian4 (M_ferm(A))) = 1`. -/
+theorem cas_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
     {K : Type u} [NonOrderedField K] {F : Type u} [OrderedField F] :
-    ((∀ (w : m185_KramersWire4 K),
-        m185_kramersMat2Mul (m185_kramersJ2 (K := K)) m185_kramersJ2 =
-          m185_kramersMat2Neg m185_kramersMat2Id ∧
-        m185_kramersWire4Diff (m185_kramersWire4Crossover w) =
-          (-(m185_kramersWire4Diff w).2, (m185_kramersWire4Diff w).1)) ∧
-     (∀ (R : m185_KramersMat2 K),
+    ((∀ (w : cas_KramersWire4 K),
+        cas_kramersMat2Mul (cas_kramersJ2 (K := K)) cas_kramersJ2 =
+          cas_kramersMat2Neg cas_kramersMat2Id ∧
+        cas_kramersWire4Diff (cas_kramersWire4Crossover w) =
+          (-(cas_kramersWire4Diff w).2, (cas_kramersWire4Diff w).1)) ∧
+     (∀ (R : cas_KramersMat2 K),
         (1 : K) + 1 ≠ 0 →
-        m185_kramersMat2Transpose R = R →
-        m185_kramersMat2Transpose R = m185_kramersMat2Neg R →
-        R = m185_kramersMat2Zero) ∧
+        cas_kramersMat2Transpose R = R →
+        cas_kramersMat2Transpose R = cas_kramersMat2Neg R →
+        R = cas_kramersMat2Zero) ∧
      (∀ (theta : F),
-        m185_isKramersHelicalBlock (m185_cayleyKramersDefect theta))) ∧
+        cas_isKramersHelicalBlock (cas_cayleyKramersDefect theta))) ∧
     ((∀ (q : K)
-        (defs : Nat → m185_KramersBlock4 K) (K_def : Nat),
-        (∀ k : Nat, k < K_def → m185_isKramersHelicalBlock (defs k)) →
-        (m185_kramersCascade defs K_def).rL = m185_kramersMat2Zero ∧
-        (m185_kramersCascade defs K_def).rR = m185_kramersMat2Zero ∧
-        m185_isOrtho2 (m185_kramersCascade defs K_def).tR ∧
-        m185_kramersCasimirDet2 q (m185_kramersCascade defs K_def).rL = 1) ∧
+        (defs : Nat → cas_KramersBlock4 K) (K_def : Nat),
+        (∀ k : Nat, k < K_def → cas_isKramersHelicalBlock (defs k)) →
+        (cas_kramersCascade defs K_def).rL = cas_kramersMat2Zero ∧
+        (cas_kramersCascade defs K_def).rR = cas_kramersMat2Zero ∧
+        cas_isOrtho2 (cas_kramersCascade defs K_def).tR ∧
+        cas_kramersCasimirDet2 q (cas_kramersCascade defs K_def).rL = 1) ∧
      (∀ (q : K)
-        (defs : Nat → m185_KramersBlock4 K),
-        (∀ k : Nat, k < 1000000 → m185_isKramersHelicalBlock (defs k)) →
-        (m185_kramersCascade defs 1000000).rL = m185_kramersMat2Zero ∧
-        (m185_kramersCascade defs 1000000).rR = m185_kramersMat2Zero ∧
-        m185_isOrtho2 (m185_kramersCascade defs 1000000).tR ∧
-        m185_kramersCasimirDet2 q (m185_kramersCascade defs 1000000).rL = 1)) ∧
-    (let S_bos4 := m185_bosonicRedhefferStar
-       (m185_bosonicRedhefferStar
-         (m185_bosonicRedhefferStar
-           (m185_bosonicShuntScatter (1 : F) 2)
-           (m185_bosonicShuntScatter (1 : F) 1))
-         (m185_bosonicShuntScatter (1 : F) 3))
-       (m185_bosonicShuntScatter (1 : F) 2)
+        (defs : Nat → cas_KramersBlock4 K),
+        (∀ k : Nat, k < 1000000 → cas_isKramersHelicalBlock (defs k)) →
+        (cas_kramersCascade defs 1000000).rL = cas_kramersMat2Zero ∧
+        (cas_kramersCascade defs 1000000).rR = cas_kramersMat2Zero ∧
+        cas_isOrtho2 (cas_kramersCascade defs 1000000).tR ∧
+        cas_kramersCasimirDet2 q (cas_kramersCascade defs 1000000).rL = 1)) ∧
+    (let S_bos4 := cas_bosonicRedhefferStar
+       (cas_bosonicRedhefferStar
+         (cas_bosonicRedhefferStar
+           (cas_bosonicShuntScatter (1 : F) 2)
+           (cas_bosonicShuntScatter (1 : F) 1))
+         (cas_bosonicShuntScatter (1 : F) 3))
+       (cas_bosonicShuntScatter (1 : F) 2)
      let c5 : F := (4 : F) + 1
      let c8 : F := (4 : F) + 4
      let c21 : F := (4 : F) * 4 + c5
      let c25 : F := c5 * c5
      let q : F := (1 : F) / 2
      let omega_bos : F := (1 : F) - sq q * sq S_bos4.m11
-     S_bos4 = m185_bosonicShuntScatter (1 : F) c8 ∧
+     S_bos4 = cas_bosonicShuntScatter (1 : F) c8 ∧
      S_bos4.m11 = (-(4 : F)) / c5 ∧
      omega_bos = c21 / c25 ∧
      omega_bos < 1) ∧
-    (∀ (A : m185_KramersMat2 K),
-      let Mf := m185_majoranaKramersSusy4 A
-      m185_susyTranspose4 Mf = m185_susyNeg4 Mf ∧
-      m185_pfaffian4 Mf = -(m185_kramersDet2 A) ∧
-      m185_susyDet4 Mf = NonOrderedField.sq (m185_kramersDet2 A) ∧
-      (m185_kramersDet2 A ≠ 0 → m185_kramersDet2 A / (-(m185_pfaffian4 Mf)) = 1)) := by
+    (∀ (A : cas_KramersMat2 K),
+      let Mf := cas_majoranaKramersSusy4 A
+      cas_susyTranspose4 Mf = cas_susyNeg4 Mf ∧
+      cas_pfaffian4 Mf = -(cas_kramersDet2 A) ∧
+      cas_susyDet4 Mf = NonOrderedField.sq (cas_kramersDet2 A) ∧
+      (cas_kramersDet2 A ≠ 0 → cas_kramersDet2 A / (-(cas_pfaffian4 Mf)) = 1)) := by
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩
   · intro w
     refine ⟨?_, ?_⟩
@@ -7985,16 +7985,16 @@ theorem m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
         rw [NonOrderedField.mul_zero, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
       · show (1 : K) * (-(1 : K)) + (0 : K) * 0 = -(1 : K)
         rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
-    · unfold m185_kramersWire4Diff m185_kramersWire4Crossover
+    · unfold cas_kramersWire4Diff cas_kramersWire4Crossover
       show (w.vQm - w.vQp, w.vIp - w.vIm) = (-(w.vQp - w.vQm), w.vIp - w.vIm)
       rw [_root_.AxiomaticCircuits.NonOrderedField.neg_sub]
   · intro R h2 hsym hskew
-    have heq : R = m185_kramersMat2Neg R := hsym.symm.trans hskew
+    have heq : R = cas_kramersMat2Neg R := hsym.symm.trans hskew
     apply p185d_mat2_ext
-    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg m185_KramersMat2.m11 heq)
-    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg m185_KramersMat2.m12 heq)
-    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg m185_KramersMat2.m21 heq)
-    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg m185_KramersMat2.m22 heq)
+    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg cas_KramersMat2.m11 heq)
+    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg cas_KramersMat2.m12 heq)
+    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg cas_KramersMat2.m21 heq)
+    · exact p185d_nof_eq_zero_of_eq_neg_self h2 (congrArg cas_KramersMat2.m22 heq)
   · intro theta
     exact p185d_cayley_kramers_defect_valid theta
   · intro q defs K_def h_defs
@@ -8032,17 +8032,17 @@ theorem m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
     have hc5_ne : c5 ≠ 0 := ne_of_gt hc5_pos
     have hc25_ne : c25 ≠ 0 := NonOrderedField.mul_ne_zero (K := F) hc5_ne hc5_ne
     have h_casc :
-        m185_bosonicRedhefferStar
-          (m185_bosonicRedhefferStar
-            (m185_bosonicRedhefferStar
-              (m185_bosonicShuntScatter (1 : F) 2)
-              (m185_bosonicShuntScatter (1 : F) 1))
-            (m185_bosonicShuntScatter (1 : F) 3))
-          (m185_bosonicShuntScatter (1 : F) 2) =
-        m185_bosonicShuntScatter (1 : F) c8 := by
+        cas_bosonicRedhefferStar
+          (cas_bosonicRedhefferStar
+            (cas_bosonicRedhefferStar
+              (cas_bosonicShuntScatter (1 : F) 2)
+              (cas_bosonicShuntScatter (1 : F) 1))
+            (cas_bosonicShuntScatter (1 : F) 3))
+          (cas_bosonicShuntScatter (1 : F) 2) =
+        cas_bosonicShuntScatter (1 : F) c8 := by
       rw [h_step1, h_step2, h_step3, h_sum8]
-    have h_s11 : (m185_bosonicShuntScatter (1 : F) c8).m11 = (-(4 : F)) / c5 := by
-      unfold m185_bosonicShuntScatter
+    have h_s11 : (cas_bosonicShuntScatter (1 : F) c8).m11 = (-(4 : F)) / c5 := by
+      unfold cas_bosonicShuntScatter
       show (-c8) / ((2 : F) * 1 + c8) = (-(4 : F)) / c5
       have h_num : -c8 = (2 : F) * (-(4 : F)) := by
         show -((4 : F) + 4) = ((1 : F) + 1) * (-(4 : F))
@@ -8088,47 +8088,47 @@ theorem m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
       exact p185d_ord_one_sub_lt_one_of_pos
         (_root_.AxiomaticCircuits.div_pos _root_.AxiomaticCircuits.four_pos (OrderedField.mul_pos hc5_pos hc5_pos))
     have h_m11_casc :
-        (m185_bosonicRedhefferStar
-          (m185_bosonicRedhefferStar
-            (m185_bosonicRedhefferStar (m185_bosonicShuntScatter 1 2)
-              (m185_bosonicShuntScatter 1 1))
-            (m185_bosonicShuntScatter 1 3))
-          (m185_bosonicShuntScatter 1 2)).m11 = (-(4 : F)) / c5 :=
-      (congrArg m185_KramersMat2.m11 h_casc).trans h_s11
+        (cas_bosonicRedhefferStar
+          (cas_bosonicRedhefferStar
+            (cas_bosonicRedhefferStar (cas_bosonicShuntScatter 1 2)
+              (cas_bosonicShuntScatter 1 1))
+            (cas_bosonicShuntScatter 1 3))
+          (cas_bosonicShuntScatter 1 2)).m11 = (-(4 : F)) / c5 :=
+      (congrArg cas_KramersMat2.m11 h_casc).trans h_s11
     have h_om_casc :=
       (congrArg (fun x => (1 : F) - sq ((1 : F) / 2) * sq x) h_m11_casc).trans h_omega
     have h_lt_casc :
         (1 : F) - sq ((1 : F) / 2) * sq
-          (m185_bosonicRedhefferStar
-            (m185_bosonicRedhefferStar
-              (m185_bosonicRedhefferStar (m185_bosonicShuntScatter 1 2)
-                (m185_bosonicShuntScatter 1 1))
-              (m185_bosonicShuntScatter 1 3))
-            (m185_bosonicShuntScatter 1 2)).m11 < 1 := by
+          (cas_bosonicRedhefferStar
+            (cas_bosonicRedhefferStar
+              (cas_bosonicRedhefferStar (cas_bosonicShuntScatter 1 2)
+                (cas_bosonicShuntScatter 1 1))
+              (cas_bosonicShuntScatter 1 3))
+            (cas_bosonicShuntScatter 1 2)).m11 < 1 := by
       rw [h_m11_casc]
       exact h_omega_lt
     exact ⟨h_casc, h_m11_casc, h_om_casc, h_lt_casc⟩
   · intro A
-    have h_skew : m185_susyTranspose4 (m185_majoranaKramersSusy4 A) =
-        m185_susyNeg4 (m185_majoranaKramersSusy4 A) := by
-      unfold m185_susyTranspose4 m185_susyNeg4 m185_majoranaKramersSusy4
+    have h_skew : cas_susyTranspose4 (cas_majoranaKramersSusy4 A) =
+        cas_susyNeg4 (cas_majoranaKramersSusy4 A) := by
+      unfold cas_susyTranspose4 cas_susyNeg4 cas_majoranaKramersSusy4
       rw [_root_.AxiomaticCircuits.NonOrderedField.neg_zero, _root_.AxiomaticCircuits.NonOrderedField.neg_neg, _root_.AxiomaticCircuits.NonOrderedField.neg_neg,
           _root_.AxiomaticCircuits.NonOrderedField.neg_neg, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-    have h_pf : m185_pfaffian4 (m185_majoranaKramersSusy4 A) = -(m185_kramersDet2 A) := by
-      unfold m185_pfaffian4 m185_majoranaKramersSusy4 m185_kramersDet2
+    have h_pf : cas_pfaffian4 (cas_majoranaKramersSusy4 A) = -(cas_kramersDet2 A) := by
+      unfold cas_pfaffian4 cas_majoranaKramersSusy4 cas_kramersDet2
       show ((0 : K) * 0 - A.m11 * A.m22) + A.m12 * A.m21 = -(A.m11 * A.m22 - A.m12 * A.m21)
       rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.neg_sub,
           NonOrderedField.sub_eq_add_neg (A.m12 * A.m21) (A.m11 * A.m22),
           NonOrderedField.add_comm (-(A.m11 * A.m22)) (A.m12 * A.m21)]
-    have h_det4 : m185_susyDet4 (m185_majoranaKramersSusy4 A) =
-        NonOrderedField.sq (m185_kramersDet2 A) := by
-      unfold m185_susyDet4 m185_majoranaKramersSusy4
+    have h_det4 : cas_susyDet4 (cas_majoranaKramersSusy4 A) =
+        NonOrderedField.sq (cas_kramersDet2 A) := by
+      unfold cas_susyDet4 cas_majoranaKramersSusy4
       rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul,
           NonOrderedField.sub_self, _root_.AxiomaticCircuits.zero_add]
       have h_c13 :
           p185d_det3 (0 : K) 0 A.m22 (-A.m11) (-A.m21) 0 (-A.m12) (-A.m22) 0 =
-            A.m22 * m185_kramersDet2 A := by
-        unfold p185d_det3 m185_kramersDet2
+            A.m22 * cas_kramersDet2 A := by
+        unfold p185d_det3 cas_kramersDet2
         rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul,
             NonOrderedField.sub_self, _root_.AxiomaticCircuits.zero_add,
             _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg A.m11 A.m22,
@@ -8136,17 +8136,17 @@ theorem m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
             NonOrderedField.mul_comm A.m21 A.m12]
       have h_c14 :
           p185d_det3 (0 : K) 0 A.m21 (-A.m11) (-A.m21) 0 (-A.m12) (-A.m22) 0 =
-            A.m21 * m185_kramersDet2 A := by
-        unfold p185d_det3 m185_kramersDet2
+            A.m21 * cas_kramersDet2 A := by
+        unfold p185d_det3 cas_kramersDet2
         rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul,
             NonOrderedField.sub_self, _root_.AxiomaticCircuits.zero_add,
             _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg A.m11 A.m22,
             _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg A.m21 A.m12,
             NonOrderedField.mul_comm A.m21 A.m12]
       rw [h_c13, h_c14,
-          ← NonOrderedField.mul_assoc A.m11 A.m22 (m185_kramersDet2 A),
-          ← NonOrderedField.mul_assoc A.m12 A.m21 (m185_kramersDet2 A),
-          ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul (A.m11 * A.m22) (A.m12 * A.m21) (m185_kramersDet2 A)]
+          ← NonOrderedField.mul_assoc A.m11 A.m22 (cas_kramersDet2 A),
+          ← NonOrderedField.mul_assoc A.m12 A.m21 (cas_kramersDet2 A),
+          ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul (A.m11 * A.m22) (A.m12 * A.m21) (cas_kramersDet2 A)]
       rfl
     refine ⟨h_skew, h_pf, h_det4, ?_⟩
     intro hdet_ne
@@ -8156,13 +8156,13 @@ theorem m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
 /-! ### 7. Conjugate `SL(2, K)` / `SL(2, F)` ABCD Transfer Matrices & Public Theorem `T185.16` -/
 
 /-- `2×2` ABCD transfer matrix `[[a, b], [c, d]]` over any `[NonOrderedField K]`. -/
-structure m185_PendrySL2 (K : Type u) where
+structure cas_PendrySL2 (K : Type u) where
   a : K
   b : K
   c : K
   d : K
 
-private theorem p185d_pendry_ext {K : Type u} {M1 M2 : m185_PendrySL2 K}
+private theorem p185d_pendry_ext {K : Type u} {M1 M2 : cas_PendrySL2 K}
     (ha : M1.a = M2.a) (hb : M1.b = M2.b) (hc : M1.c = M2.c) (hd : M1.d = M2.d) :
     M1 = M2 := by
   cases M1
@@ -8174,50 +8174,50 @@ private theorem p185d_pendry_ext {K : Type u} {M1 M2 : m185_PendrySL2 K}
   rfl
 
 /-- `SL(2, K)` identity transfer matrix `I_2 = [[1, 0], [0, 1]]`. -/
-def m185_pendryId {K : Type u} [NonOrderedField K] : m185_PendrySL2 K :=
+def cas_pendryId {K : Type u} [NonOrderedField K] : cas_PendrySL2 K :=
   ⟨1, 0, 0, 1⟩
 
 /-- `SL(2, K)` ABCD cascade multiplication. -/
-def m185_pendryMul {K : Type u} [NonOrderedField K]
-    (M1 M2 : m185_PendrySL2 K) : m185_PendrySL2 K :=
+def cas_pendryMul {K : Type u} [NonOrderedField K]
+    (M1 M2 : cas_PendrySL2 K) : cas_PendrySL2 K :=
   ⟨M1.a * M2.a + M1.b * M2.c,
    M1.a * M2.b + M1.b * M2.d,
    M1.c * M2.a + M1.d * M2.c,
    M1.c * M2.b + M1.d * M2.d⟩
 
 /-- `SL(2, K)` determinant `a * d - b * c`. -/
-def m185_pendryDet {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) : K :=
+def cas_pendryDet {K : Type u} [NonOrderedField K] (M : cas_PendrySL2 K) : K :=
   M.a * M.d - M.b * M.c
 
 /-- Recursive `K`-cell transfer matrix power `powSL2 M K`. -/
-def m185_powSL2 {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) : Nat → m185_PendrySL2 K
-  | 0 => m185_pendryId
-  | k + 1 => m185_pendryMul M (m185_powSL2 M k)
+def cas_powSL2 {K : Type u} [NonOrderedField K] (M : cas_PendrySL2 K) : Nat → cas_PendrySL2 K
+  | 0 => cas_pendryId
+  | k + 1 => cas_pendryMul M (cas_powSL2 M k)
 
 /-- Elementary series-impedance 2-port ABCD cell `[[1, X], [0, 1]]`. -/
-def m185_pendrySeriesCell {K : Type u} [NonOrderedField K] (X : K) : m185_PendrySL2 K :=
+def cas_pendrySeriesCell {K : Type u} [NonOrderedField K] (X : K) : cas_PendrySL2 K :=
   ⟨1, X, 0, 1⟩
 
 /-- Elementary shunt-admittance 2-port ABCD cell `[[1, 0], [B, 1]]`. -/
-def m185_pendryShuntCell {K : Type u} [NonOrderedField K] (B : K) : m185_PendrySL2 K :=
+def cas_pendryShuntCell {K : Type u} [NonOrderedField K] (B : K) : cas_PendrySL2 K :=
   ⟨1, 0, B, 1⟩
 
 /-- Right-Handed discrete vacuum unit cell `T_RH(X, B) = [[1 + X*B, X], [B, 1]]`. -/
-def m185_pendryRH {K : Type u} [NonOrderedField K] (X B : K) : m185_PendrySL2 K :=
+def cas_pendryRH {K : Type u} [NonOrderedField K] (X B : K) : cas_PendrySL2 K :=
   ⟨(1 : K) + X * B, X, B, 1⟩
 
 /-- Left-Handed Pendry negative-index mirror cell `T_LH(X, B) = [[1, -X], [-B, 1 + X*B]]`. -/
-def m185_pendryLH {K : Type u} [NonOrderedField K] (X B : K) : m185_PendrySL2 K :=
+def cas_pendryLH {K : Type u} [NonOrderedField K] (X B : K) : cas_PendrySL2 K :=
   ⟨1, -X, -B, (1 : K) + X * B⟩
 
 /-- Normalized ABCD Casimir secular cocycle between boundary impedances `Z1, Z2`:
     `Ω_ABCD(Z1, Z2, T) = (T.a*Z2 + T.b + Z1*T.c*Z2 + Z1*T.d) / (Z1 + Z2)`. -/
-def m185_pendryCasimirCocycle {K : Type u} [NonOrderedField K]
-    (Z1 Z2 : K) (T : m185_PendrySL2 K) : K :=
+def cas_pendryCasimirCocycle {K : Type u} [NonOrderedField K]
+    (Z1 Z2 : K) (T : cas_PendrySL2 K) : K :=
   (T.a * Z2 + T.b + Z1 * T.c * Z2 + Z1 * T.d) / (Z1 + Z2)
 
-private theorem p185d_pendryMul_id_left {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) :
-    m185_pendryMul m185_pendryId M = M := by
+private theorem p185d_pendryMul_id_left {K : Type u} [NonOrderedField K] (M : cas_PendrySL2 K) :
+    cas_pendryMul cas_pendryId M = M := by
   apply p185d_pendry_ext
   · show (1 : K) * M.a + (0 : K) * M.c = M.a
     rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
@@ -8228,8 +8228,8 @@ private theorem p185d_pendryMul_id_left {K : Type u} [NonOrderedField K] (M : m1
   · show (0 : K) * M.b + (1 : K) * M.d = M.d
     rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.zero_add]
 
-private theorem p185d_pendryMul_id_right {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) :
-    m185_pendryMul M m185_pendryId = M := by
+private theorem p185d_pendryMul_id_right {K : Type u} [NonOrderedField K] (M : cas_PendrySL2 K) :
+    cas_pendryMul M cas_pendryId = M := by
   apply p185d_pendry_ext
   · show M.a * (1 : K) + M.b * 0 = M.a
     rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
@@ -8241,8 +8241,8 @@ private theorem p185d_pendryMul_id_right {K : Type u} [NonOrderedField K] (M : m
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.zero_add]
 
 private theorem p185d_pendryMul_assoc {K : Type u} [NonOrderedField K]
-    (M1 M2 M3 : m185_PendrySL2 K) :
-    m185_pendryMul (m185_pendryMul M1 M2) M3 = m185_pendryMul M1 (m185_pendryMul M2 M3) := by
+    (M1 M2 M3 : cas_PendrySL2 K) :
+    cas_pendryMul (cas_pendryMul M1 M2) M3 = cas_pendryMul M1 (cas_pendryMul M2 M3) := by
   apply p185d_pendry_ext
   · show (M1.a * M2.a + M1.b * M2.c) * M3.a + (M1.a * M2.b + M1.b * M2.d) * M3.c =
          M1.a * (M2.a * M3.a + M2.b * M3.c) + M1.b * (M2.c * M3.a + M2.d * M3.c)
@@ -8273,20 +8273,20 @@ private theorem p185d_pendryMul_assoc {K : Type u} [NonOrderedField K]
         NonOrderedField.mul_assoc M1.c M2.b M3.d, NonOrderedField.mul_assoc M1.d M2.d M3.d,
         NonOrderedField.add_add_add_comm]
 
-private theorem p185d_powSL2_succ_right {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) :
-    ∀ (n : Nat), m185_powSL2 M (n + 1) = m185_pendryMul (m185_powSL2 M n) M
+private theorem p185d_powSL2_succ_right {K : Type u} [NonOrderedField K] (M : cas_PendrySL2 K) :
+    ∀ (n : Nat), cas_powSL2 M (n + 1) = cas_pendryMul (cas_powSL2 M n) M
   | 0 => by
-    show m185_pendryMul M m185_pendryId = m185_pendryMul m185_pendryId M
+    show cas_pendryMul M cas_pendryId = cas_pendryMul cas_pendryId M
     rw [p185d_pendryMul_id_right, p185d_pendryMul_id_left]
   | k + 1 => by
-    show m185_pendryMul M (m185_powSL2 M (k + 1)) =
-         m185_pendryMul (m185_pendryMul M (m185_powSL2 M k)) M
+    show cas_pendryMul M (cas_powSL2 M (k + 1)) =
+         cas_pendryMul (cas_pendryMul M (cas_powSL2 M k)) M
     rw [p185d_powSL2_succ_right M k, p185d_pendryMul_assoc]
 
-private theorem p185d_powSL2_add {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) :
-    ∀ (n m : Nat), m185_powSL2 M (n + m) = m185_pendryMul (m185_powSL2 M n) (m185_powSL2 M m)
+private theorem p185d_powSL2_add {K : Type u} [NonOrderedField K] (M : cas_PendrySL2 K) :
+    ∀ (n m : Nat), cas_powSL2 M (n + m) = cas_pendryMul (cas_powSL2 M n) (cas_powSL2 M m)
   | n, 0 => by
-    show m185_powSL2 M n = m185_pendryMul (m185_powSL2 M n) m185_pendryId
+    show cas_powSL2 M n = cas_pendryMul (cas_powSL2 M n) cas_pendryId
     exact (p185d_pendryMul_id_right _).symm
   | n, m + 1 => by
     have hadd : n + (m + 1) = (n + m) + 1 := rfl
@@ -8294,15 +8294,15 @@ private theorem p185d_powSL2_add {K : Type u} [NonOrderedField K] (M : m185_Pend
         p185d_pendryMul_assoc, ← p185d_powSL2_succ_right M m]
 
 private theorem p185d_pendry_rh_lh_inv {K : Type u} [NonOrderedField K] (X B : K) :
-    m185_pendryDet (m185_pendryRH X B) = 1 ∧
-    m185_pendryDet (m185_pendryLH X B) = 1 ∧
-    m185_pendryMul (m185_pendryRH X B) (m185_pendryLH X B) = m185_pendryId ∧
-    m185_pendryMul (m185_pendryLH X B) (m185_pendryRH X B) = m185_pendryId := by
+    cas_pendryDet (cas_pendryRH X B) = 1 ∧
+    cas_pendryDet (cas_pendryLH X B) = 1 ∧
+    cas_pendryMul (cas_pendryRH X B) (cas_pendryLH X B) = cas_pendryId ∧
+    cas_pendryMul (cas_pendryLH X B) (cas_pendryRH X B) = cas_pendryId := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · unfold m185_pendryDet m185_pendryRH
+  · unfold cas_pendryDet cas_pendryRH
     show ((1 : K) + X * B) * 1 - X * B = 1
     rw [_root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel]
-  · unfold m185_pendryDet m185_pendryLH
+  · unfold cas_pendryDet cas_pendryLH
     show (1 : K) * ((1 : K) + X * B) - (-X) * (-B) = 1
     rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg, _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel]
   · apply p185d_pendry_ext
@@ -8334,36 +8334,36 @@ private theorem p185d_pendry_rh_lh_inv {K : Type u} [NonOrderedField K] (X B : K
 
 private theorem p185d_pendry_pow_cancel {K : Type u} [NonOrderedField K] (X B : K) :
     ∀ (K_gap : Nat),
-      m185_pendryMul (m185_powSL2 (m185_pendryRH X B) K_gap)
-        (m185_powSL2 (m185_pendryLH X B) K_gap) = m185_pendryId ∧
-      m185_pendryMul (m185_powSL2 (m185_pendryLH X B) K_gap)
-        (m185_powSL2 (m185_pendryRH X B) K_gap) = m185_pendryId
+      cas_pendryMul (cas_powSL2 (cas_pendryRH X B) K_gap)
+        (cas_powSL2 (cas_pendryLH X B) K_gap) = cas_pendryId ∧
+      cas_pendryMul (cas_powSL2 (cas_pendryLH X B) K_gap)
+        (cas_powSL2 (cas_pendryRH X B) K_gap) = cas_pendryId
   | 0 => ⟨p185d_pendryMul_id_left _, p185d_pendryMul_id_left _⟩
   | k + 1 => by
     have h1 := p185d_pendry_rh_lh_inv X B
     have ih := p185d_pendry_pow_cancel X B k
     refine ⟨?_, ?_⟩
-    · rw [p185d_powSL2_succ_right (m185_pendryRH X B) k]
-      show m185_pendryMul
-             (m185_pendryMul (m185_powSL2 (m185_pendryRH X B) k) (m185_pendryRH X B))
-             (m185_pendryMul (m185_pendryLH X B) (m185_powSL2 (m185_pendryLH X B) k)) =
-           m185_pendryId
-      rw [p185d_pendryMul_assoc (m185_powSL2 (m185_pendryRH X B) k) (m185_pendryRH X B),
-          ← p185d_pendryMul_assoc (m185_pendryRH X B) (m185_pendryLH X B),
+    · rw [p185d_powSL2_succ_right (cas_pendryRH X B) k]
+      show cas_pendryMul
+             (cas_pendryMul (cas_powSL2 (cas_pendryRH X B) k) (cas_pendryRH X B))
+             (cas_pendryMul (cas_pendryLH X B) (cas_powSL2 (cas_pendryLH X B) k)) =
+           cas_pendryId
+      rw [p185d_pendryMul_assoc (cas_powSL2 (cas_pendryRH X B) k) (cas_pendryRH X B),
+          ← p185d_pendryMul_assoc (cas_pendryRH X B) (cas_pendryLH X B),
           h1.2.2.1, p185d_pendryMul_id_left, ih.1]
-    · rw [p185d_powSL2_succ_right (m185_pendryLH X B) k]
-      show m185_pendryMul
-             (m185_pendryMul (m185_powSL2 (m185_pendryLH X B) k) (m185_pendryLH X B))
-             (m185_pendryMul (m185_pendryRH X B) (m185_powSL2 (m185_pendryRH X B) k)) =
-           m185_pendryId
-      rw [p185d_pendryMul_assoc (m185_powSL2 (m185_pendryLH X B) k) (m185_pendryLH X B),
-          ← p185d_pendryMul_assoc (m185_pendryLH X B) (m185_pendryRH X B),
+    · rw [p185d_powSL2_succ_right (cas_pendryLH X B) k]
+      show cas_pendryMul
+             (cas_pendryMul (cas_powSL2 (cas_pendryLH X B) k) (cas_pendryLH X B))
+             (cas_pendryMul (cas_pendryRH X B) (cas_powSL2 (cas_pendryRH X B) k)) =
+           cas_pendryId
+      rw [p185d_pendryMul_assoc (cas_powSL2 (cas_pendryLH X B) k) (cas_pendryLH X B),
+          ← p185d_pendryMul_assoc (cas_pendryLH X B) (cas_pendryRH X B),
           h1.2.2.2, p185d_pendryMul_id_left, ih.2]
 
-private theorem p185d_pendry_quarter_eval {F : Type u} [OrderedField F] (T : m185_PendrySL2 F) :
-    m185_pendryCasimirCocycle ((1 : F) / 4) ((1 : F) / 4) T =
+private theorem p185d_pendry_quarter_eval {F : Type u} [OrderedField F] (T : cas_PendrySL2 F) :
+    cas_pendryCasimirCocycle ((1 : F) / 4) ((1 : F) / 4) T =
       ((((4 : F) * T.a + ((4 : F) * 4) * T.b) + T.c) + (4 : F) * T.d) / ((4 : F) * 2) := by
-  unfold m185_pendryCasimirCocycle
+  unfold cas_pendryCasimirCocycle
   let q4 : F := (1 : F) / 4
   let c16 : F := (4 : F) * 4
   let c8 : F := (4 : F) * 2
@@ -8405,7 +8405,7 @@ private theorem p185d_pendry_quarter_eval {F : Type u} [OrderedField F] (T : m18
     rw [ht1, ht3, ht4]
   rw [h_num, h_den]
 
-/-- **Theorem 185.16 (`m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing`)**:
+/-- **Theorem 185.16 (`cas_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing`)**:
     1. **Bottom-Up `SL(2, K)` Series-Shunt Synthesis & Constructive Two-Sided Inverse**:
        - Over ANY `[NonOrderedField K]`, `T_RH(X, B) = [[1, X], [0, 1]] * [[1, 0], [B, 1]]` and
          `T_LH(X, B) = [[1, 0], [-B, 1]] * [[1, -X], [0, 1]]` satisfy `det(T_RH) = 1`, `det(T_LH) = 1`,
@@ -8414,51 +8414,51 @@ private theorem p185d_pendry_quarter_eval {F : Type u} [OrderedField F] (T : m18
        - By induction on `K_gap : Nat`, `powSL2 (T_RH X B) K_gap * powSL2 (T_LH X B) K_gap = I_2`
          (and `powSL2 (T_LH X B) K_gap * powSL2 (T_RH X B) K_gap = I_2`),
        - Whenever `Z1 + Z2 ≠ 0`, inserting a balanced `K_lens = K_gap` conjugate `SL(2)` transfer cascade inside
-         a `K_gap` vacuum cavity collapses `m185_pendryCasimirCocycle Z1 Z2 (T_RH^K_gap * T_LH^K_gap)`
-         identically to `m185_pendryCasimirCocycle Z1 Z2 I_2 = 1` across macroscopic separation `2 * K_gap`
+         a `K_gap` vacuum cavity collapses `cas_pendryCasimirCocycle Z1 Z2 (T_RH^K_gap * T_LH^K_gap)`
+         identically to `cas_pendryCasimirCocycle Z1 Z2 I_2 = 1` across macroscopic separation `2 * K_gap`
          (and for over-focused thickness `K_lens = K_gap + m`, collapses to `powSL2 (T_LH X B) m`);
     3. **Over-Focused Negative-Gap Anomaly (`K_lens > K_gap`, `Ω_ABCD < 0`)**:
        - Over `[OrderedField F]` at `X = 1, B = 1, Z1 = 1 / 4, Z2 = 1 / 4`:
          - At `ΔK = -1` (`T = T_LH(1, 1)`): `Ω_ABCD = -5 / 8 < 0`,
          - At `ΔK = -2` (`T = powSL2 (T_LH(1, 1)) 2`): `Ω_ABCD = -23 / 8 < 0`. -/
-theorem m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
+theorem cas_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
     (∀ {K : Type u} [NonOrderedField K] (X B : K),
-      m185_pendryMul (m185_pendrySeriesCell X) (m185_pendryShuntCell B) = m185_pendryRH X B ∧
-      m185_pendryMul (m185_pendryShuntCell (-B)) (m185_pendrySeriesCell (-X)) = m185_pendryLH X B ∧
-      m185_pendryDet (m185_pendryRH X B) = 1 ∧
-      m185_pendryDet (m185_pendryLH X B) = 1 ∧
-      m185_pendryMul (m185_pendryRH X B) (m185_pendryLH X B) = m185_pendryId ∧
-      m185_pendryMul (m185_pendryLH X B) (m185_pendryRH X B) = m185_pendryId) ∧
+      cas_pendryMul (cas_pendrySeriesCell X) (cas_pendryShuntCell B) = cas_pendryRH X B ∧
+      cas_pendryMul (cas_pendryShuntCell (-B)) (cas_pendrySeriesCell (-X)) = cas_pendryLH X B ∧
+      cas_pendryDet (cas_pendryRH X B) = 1 ∧
+      cas_pendryDet (cas_pendryLH X B) = 1 ∧
+      cas_pendryMul (cas_pendryRH X B) (cas_pendryLH X B) = cas_pendryId ∧
+      cas_pendryMul (cas_pendryLH X B) (cas_pendryRH X B) = cas_pendryId) ∧
     (∀ {K : Type u} [NonOrderedField K] (X B Z1 Z2 : K) (K_gap m : Nat),
       Z1 + Z2 ≠ 0 →
-      m185_pendryMul (m185_powSL2 (m185_pendryRH X B) K_gap)
-        (m185_powSL2 (m185_pendryLH X B) K_gap) = m185_pendryId ∧
-      m185_pendryMul (m185_powSL2 (m185_pendryLH X B) K_gap)
-        (m185_powSL2 (m185_pendryRH X B) K_gap) = m185_pendryId ∧
-      m185_pendryCasimirCocycle Z1 Z2 m185_pendryId = 1 ∧
-      m185_pendryCasimirCocycle Z1 Z2
-        (m185_pendryMul (m185_powSL2 (m185_pendryRH X B) K_gap)
-          (m185_powSL2 (m185_pendryLH X B) K_gap)) = 1 ∧
-      m185_pendryMul (m185_powSL2 (m185_pendryRH X B) K_gap)
-        (m185_powSL2 (m185_pendryLH X B) (K_gap + m)) =
-          m185_powSL2 (m185_pendryLH X B) m) ∧
+      cas_pendryMul (cas_powSL2 (cas_pendryRH X B) K_gap)
+        (cas_powSL2 (cas_pendryLH X B) K_gap) = cas_pendryId ∧
+      cas_pendryMul (cas_powSL2 (cas_pendryLH X B) K_gap)
+        (cas_powSL2 (cas_pendryRH X B) K_gap) = cas_pendryId ∧
+      cas_pendryCasimirCocycle Z1 Z2 cas_pendryId = 1 ∧
+      cas_pendryCasimirCocycle Z1 Z2
+        (cas_pendryMul (cas_powSL2 (cas_pendryRH X B) K_gap)
+          (cas_powSL2 (cas_pendryLH X B) K_gap)) = 1 ∧
+      cas_pendryMul (cas_powSL2 (cas_pendryRH X B) K_gap)
+        (cas_powSL2 (cas_pendryLH X B) (K_gap + m)) =
+          cas_powSL2 (cas_pendryLH X B) m) ∧
     (∀ {F : Type u} [OrderedField F],
       let Z1 : F := (1 : F) / 4
       let Z2 : F := (1 : F) / 4
       let c5 : F := (4 : F) + 1
       let c8 : F := (4 : F) * 2
       let c23 : F := (4 : F) * c5 + 3
-      let T_m1 := m185_pendryLH (1 : F) 1
-      let T_m2 := m185_powSL2 (m185_pendryLH (1 : F) 1) 2
-      m185_pendryCasimirCocycle Z1 Z2 T_m1 = (-c5) / c8 ∧
-      m185_pendryCasimirCocycle Z1 Z2 T_m1 < 0 ∧
-      m185_pendryCasimirCocycle Z1 Z2 T_m2 = (-c23) / c8 ∧
-      m185_pendryCasimirCocycle Z1 Z2 T_m2 < 0) := by
+      let T_m1 := cas_pendryLH (1 : F) 1
+      let T_m2 := cas_powSL2 (cas_pendryLH (1 : F) 1) 2
+      cas_pendryCasimirCocycle Z1 Z2 T_m1 = (-c5) / c8 ∧
+      cas_pendryCasimirCocycle Z1 Z2 T_m1 < 0 ∧
+      cas_pendryCasimirCocycle Z1 Z2 T_m2 = (-c23) / c8 ∧
+      cas_pendryCasimirCocycle Z1 Z2 T_m2 < 0) := by
   refine ⟨?_, ?_, ?_⟩
   · intro K _ X B
     have h_inv := p185d_pendry_rh_lh_inv X B
-    have h_ser_sh : m185_pendryMul (m185_pendrySeriesCell X) (m185_pendryShuntCell B) =
-        m185_pendryRH X B := by
+    have h_ser_sh : cas_pendryMul (cas_pendrySeriesCell X) (cas_pendryShuntCell B) =
+        cas_pendryRH X B := by
       apply p185d_pendry_ext
       · show (1 : K) * 1 + X * B = (1 : K) + X * B
         rw [_root_.AxiomaticCircuits.mul_one]
@@ -8468,8 +8468,8 @@ theorem m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
         rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.zero_add]
       · show (0 : K) * 0 + (1 : K) * 1 = 1
         rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.zero_add]
-    have h_sh_ser : m185_pendryMul (m185_pendryShuntCell (-B)) (m185_pendrySeriesCell (-X)) =
-        m185_pendryLH X B := by
+    have h_sh_ser : cas_pendryMul (cas_pendryShuntCell (-B)) (cas_pendrySeriesCell (-X)) =
+        cas_pendryLH X B := by
       apply p185d_pendry_ext
       · show (1 : K) * 1 + (0 : K) * 0 = 1
         rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
@@ -8483,18 +8483,18 @@ theorem m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
     exact ⟨h_ser_sh, h_sh_ser, h_inv.1, h_inv.2.1, h_inv.2.2.1, h_inv.2.2.2⟩
   · intro K _ X B Z1 Z2 K_gap m hZ
     have h_pow := p185d_pendry_pow_cancel X B K_gap
-    have h_id_cocycle : m185_pendryCasimirCocycle Z1 Z2 m185_pendryId = 1 := by
-      unfold m185_pendryCasimirCocycle m185_pendryId
+    have h_id_cocycle : cas_pendryCasimirCocycle Z1 Z2 cas_pendryId = 1 := by
+      unfold cas_pendryCasimirCocycle cas_pendryId
       show ((((1 : K) * Z2 + 0) + (Z1 * 0) * Z2) + Z1 * 1) / (Z1 + Z2) = 1
       rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.add_zero, NonOrderedField.mul_zero,
           NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.mul_one,
           NonOrderedField.add_comm Z2 Z1]
       exact _root_.AxiomaticCircuits.NonOrderedField.div_self hZ
     have h_over :
-        m185_pendryMul (m185_powSL2 (m185_pendryRH X B) K_gap)
-          (m185_powSL2 (m185_pendryLH X B) (K_gap + m)) =
-        m185_powSL2 (m185_pendryLH X B) m := by
-      rw [p185d_powSL2_add (m185_pendryLH X B) K_gap m,
+        cas_pendryMul (cas_powSL2 (cas_pendryRH X B) K_gap)
+          (cas_powSL2 (cas_pendryLH X B) (K_gap + m)) =
+        cas_powSL2 (cas_pendryLH X B) m := by
+      rw [p185d_powSL2_add (cas_pendryLH X B) K_gap m,
           ← p185d_pendryMul_assoc, h_pow.1, p185d_pendryMul_id_left]
     refine ⟨h_pow.1, h_pow.2, h_id_cocycle, ?_, h_over⟩
     rw [h_pow.1]
@@ -8508,9 +8508,9 @@ theorem m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
     have hc23_pos : (0 : F) < c23 :=
       add_pos (OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hc5_pos) _root_.AxiomaticCircuits.three_pos
     have h_m1_eval :
-        m185_pendryCasimirCocycle ((1 : F) / 4) ((1 : F) / 4) (m185_pendryLH 1 1) =
+        cas_pendryCasimirCocycle ((1 : F) / 4) ((1 : F) / 4) (cas_pendryLH 1 1) =
           (-c5) / c8 := by
-      rw [p185d_pendry_quarter_eval (m185_pendryLH 1 1)]
+      rw [p185d_pendry_quarter_eval (cas_pendryLH 1 1)]
       apply congrArg (fun x => x / c8)
       show (((4 : F) * 1 + ((4 : F) * 4) * (-(1 : F))) + (-(1 : F))) +
              (4 : F) * ((1 : F) + (1 : F) * 1) = -((4 : F) + 1)
@@ -8540,12 +8540,12 @@ theorem m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
               add_neg_cancel (4 : F), zero_add]
         _ = -((4 : F) + 1) := (neg_add 4 1).symm
     have h_Tm2 :
-        m185_powSL2 (m185_pendryLH (1 : F) 1) 2 =
+        cas_powSL2 (cas_pendryLH (1 : F) 1) 2 =
           ⟨2, -(3 : F), -(3 : F), (4 : F) + 1⟩ := by
-      have h1 : m185_powSL2 (m185_pendryLH (1 : F) 1) 1 = m185_pendryLH (1 : F) 1 :=
+      have h1 : cas_powSL2 (cas_pendryLH (1 : F) 1) 1 = cas_pendryLH (1 : F) 1 :=
         p185d_pendryMul_id_right _
-      show m185_pendryMul (m185_pendryLH (1 : F) 1)
-             (m185_powSL2 (m185_pendryLH (1 : F) 1) 1) = _
+      show cas_pendryMul (cas_pendryLH (1 : F) 1)
+             (cas_powSL2 (cas_pendryLH (1 : F) 1) 1) = _
       rw [h1]
       have h1p1 : (1 : F) + (1 : F) * 1 = 2 := by
         rw [mul_one]
@@ -8568,8 +8568,8 @@ theorem m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
           rw [mul_add, mul_one]
         rw [h22, add_comm (1 : F) 4]
     have h_m2_eval :
-        m185_pendryCasimirCocycle ((1 : F) / 4) ((1 : F) / 4)
-          (m185_powSL2 (m185_pendryLH (1 : F) 1) 2) = (-c23) / c8 := by
+        cas_pendryCasimirCocycle ((1 : F) / 4) ((1 : F) / 4)
+          (cas_powSL2 (cas_pendryLH (1 : F) 1) 2) = (-c23) / c8 := by
       rw [h_Tm2, p185d_pendry_quarter_eval]
       apply congrArg (fun x => x / c8)
       show (((4 : F) * 2 + ((4 : F) * 4) * (-(3 : F))) + (-(3 : F))) +
@@ -8628,159 +8628,159 @@ theorem m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing :
 /-! ### 8. Public Theorem `T185.17`: Kramers Magnetic Gyrator Valve On-Demand Casimir Switch -/
 
 private theorem p185d_sandwich_reflection_conjugation {K : Type u} [NonOrderedField K]
-    {S_left S_mag S_right : m185_KramersBlock4 K}
-    (hL : m185_isKramersHelicalBlock S_left)
-    (hR : m185_isKramersHelicalBlock S_right) :
-    (m185_kramersBlockRedhefferStar (m185_kramersBlockRedhefferStar S_left S_mag) S_right).rL =
-      m185_kramersMat2Mul
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_left.tR) S_mag.rL)
+    {S_left S_mag S_right : cas_KramersBlock4 K}
+    (hL : cas_isKramersHelicalBlock S_left)
+    (hR : cas_isKramersHelicalBlock S_right) :
+    (cas_kramersBlockRedhefferStar (cas_kramersBlockRedhefferStar S_left S_mag) S_right).rL =
+      cas_kramersMat2Mul
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_left.tR) S_mag.rL)
         S_left.tR := by
-  let S_LM := m185_kramersBlockRedhefferStar S_left S_mag
+  let S_LM := cas_kramersBlockRedhefferStar S_left S_mag
   have hdBA_1 :
-      m185_kramersMat2Inv
-        (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul S_mag.rL S_left.rR)) =
-      m185_kramersMat2Id := by
+      cas_kramersMat2Inv
+        (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul S_mag.rL S_left.rR)) =
+      cas_kramersMat2Id := by
     rw [hL.2.1, p185d_mat2Mul_zero_right, p185d_mat2Sub_zero_right, p185d_mat2Inv_id]
-  let dBA1 := m185_kramersMat2Inv
-    (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul S_mag.rL S_left.rR))
+  let dBA1 := cas_kramersMat2Inv
+    (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul S_mag.rL S_left.rR))
   have hLM_rL :
       S_LM.rL =
-        m185_kramersMat2Mul
-          (m185_kramersMat2Mul (m185_kramersMat2Transpose S_left.tR) S_mag.rL)
+        cas_kramersMat2Mul
+          (cas_kramersMat2Mul (cas_kramersMat2Transpose S_left.tR) S_mag.rL)
           S_left.tR := by
-    show m185_kramersMat2Add S_left.rL
-      (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Mul S_left.tL dBA1) S_mag.rL)
+    show cas_kramersMat2Add S_left.rL
+      (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Mul S_left.tL dBA1) S_mag.rL)
         S_left.tR) = _
     unfold dBA1
     rw [hdBA_1, hL.1, p185d_mat2Add_zero_left, p185d_mat2Mul_id_right, hL.2.2.2]
-  let dBA2 := m185_kramersMat2Inv
-    (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul S_right.rL S_LM.rR))
-  have hdBA_2 : dBA2 = m185_kramersMat2Id := by
-    show m185_kramersMat2Inv
-      (m185_kramersMat2Sub m185_kramersMat2Id (m185_kramersMat2Mul S_right.rL S_LM.rR)) =
-      m185_kramersMat2Id
+  let dBA2 := cas_kramersMat2Inv
+    (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul S_right.rL S_LM.rR))
+  have hdBA_2 : dBA2 = cas_kramersMat2Id := by
+    show cas_kramersMat2Inv
+      (cas_kramersMat2Sub cas_kramersMat2Id (cas_kramersMat2Mul S_right.rL S_LM.rR)) =
+      cas_kramersMat2Id
     rw [hR.1, p185d_mat2Mul_zero_left, p185d_mat2Sub_zero_right, p185d_mat2Inv_id]
-  show m185_kramersMat2Add S_LM.rL
-    (m185_kramersMat2Mul (m185_kramersMat2Mul (m185_kramersMat2Mul S_LM.tL dBA2) S_right.rL)
+  show cas_kramersMat2Add S_LM.rL
+    (cas_kramersMat2Mul (cas_kramersMat2Mul (cas_kramersMat2Mul S_LM.tL dBA2) S_right.rL)
       S_LM.tR) = _
   rw [hdBA_2, hR.1, p185d_mat2Mul_zero_right, p185d_mat2Mul_zero_left,
       p185d_mat2Add_zero_right, hLM_rL]
 
-/-- **Theorem 185.17 (`m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch`)**:
+/-- **Theorem 185.17 (`cas_kramers_magnetic_gyrator_valve_on_demand_casimir_switch`)**:
     1. **Disorder-Invariant Orthogonal Conjugation Across Arbitrary `(K_L, K_R)` Kramers Helical Cloaks**:
        - Embedding ANY defect block `S_mag` inside a `K_L`-defect left Kramers cascade `S_left`
          (`U_L := S_left.tR ∈ O(2, K)`) and a `K_R`-defect right Kramers cascade `S_right`
          yields outer reflection `R_tot = ((S_left ⋆ S_mag) ⋆ S_right).rL = U_L^T * S_mag.rL * U_L`,
        - Squared Frobenius norm `‖R_tot‖_F^2 = ‖S_mag.rL‖_F^2`, `det2(R_tot) = det2(S_mag.rL)`, and
-         Lifshitz-Casimir Fredholm determinant `m185_kramersCasimirDet2 q R_tot = m185_kramersCasimirDet2 q S_mag.rL`
+         Lifshitz-Casimir Fredholm determinant `cas_kramersCasimirDet2 q R_tot = cas_kramersCasimirDet2 q S_mag.rL`
          are completely invariant under `K_L` and `K_R`;
     2. **Lossless `4×4` Magnetic Gyrator Valve & `1,000,000`-Defect On-Demand Casimir Switch**:
-       - `S_mag(g_mag) = m185_kramersMagneticValveBlock g_mag` is `4×4` lossless orthogonal,
+       - `S_mag(g_mag) = cas_kramersMagneticValveBlock g_mag` is `4×4` lossless orthogonal,
        - Instantiated at `K_L = 1,000,000` random left Kramers defects and arbitrary `K_R` right defects:
-         `m185_kramersFrobSq R_tot = sq (m185_kramersMagneticValveAmp g_mag)` and
-         `m185_kramersCasimirDet2 q R_tot = 1 - sq q * sq (m185_kramersMagneticValveAmp g_mag)`,
+         `cas_kramersFrobSq R_tot = sq (cas_kramersMagneticValveAmp g_mag)` and
+         `cas_kramersCasimirDet2 q R_tot = 1 - sq q * sq (cas_kramersMagneticValveAmp g_mag)`,
          switching cleanly from `Ω = 1` (`g_mag = 0`, 100% cloaked) to `Ω < 1` (`g_mag ≠ 0, q ≠ 0`, uncloaked;
          and `1 - sq q * sq (g_mag / (1 + g_mag)) < 1` for `0 < g_mag`) independent of all `1,000,000` defects. -/
-theorem m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch :
+theorem cas_kramers_magnetic_gyrator_valve_on_demand_casimir_switch :
     (∀ {K : Type u} [NonOrderedField K] (q : K)
-      (defs_L defs_R : Nat → m185_KramersBlock4 K) (K_L K_R : Nat)
-      (S_mag : m185_KramersBlock4 K),
-      (∀ k : Nat, k < K_L → m185_isKramersHelicalBlock (defs_L k)) →
-      (∀ k : Nat, k < K_R → m185_isKramersHelicalBlock (defs_R k)) →
-      let S_left := m185_kramersCascade defs_L K_L
-      let S_right := m185_kramersCascade defs_R K_R
-      let S_tot := m185_kramersBlockRedhefferStar
-        (m185_kramersBlockRedhefferStar S_left S_mag) S_right
-      S_tot.rL = m185_kramersMat2Mul
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_left.tR) S_mag.rL) S_left.tR ∧
-      m185_kramersDet2 S_tot.rL = m185_kramersDet2 S_mag.rL ∧
-      m185_kramersFrobSq S_tot.rL = m185_kramersFrobSq S_mag.rL ∧
-      m185_kramersCasimirDet2 q S_tot.rL = m185_kramersCasimirDet2 q S_mag.rL) ∧
+      (defs_L defs_R : Nat → cas_KramersBlock4 K) (K_L K_R : Nat)
+      (S_mag : cas_KramersBlock4 K),
+      (∀ k : Nat, k < K_L → cas_isKramersHelicalBlock (defs_L k)) →
+      (∀ k : Nat, k < K_R → cas_isKramersHelicalBlock (defs_R k)) →
+      let S_left := cas_kramersCascade defs_L K_L
+      let S_right := cas_kramersCascade defs_R K_R
+      let S_tot := cas_kramersBlockRedhefferStar
+        (cas_kramersBlockRedhefferStar S_left S_mag) S_right
+      S_tot.rL = cas_kramersMat2Mul
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_left.tR) S_mag.rL) S_left.tR ∧
+      cas_kramersDet2 S_tot.rL = cas_kramersDet2 S_mag.rL ∧
+      cas_kramersFrobSq S_tot.rL = cas_kramersFrobSq S_mag.rL ∧
+      cas_kramersCasimirDet2 q S_tot.rL = cas_kramersCasimirDet2 q S_mag.rL) ∧
     (∀ {F : Type u} [OrderedField F] (q g_mag : F)
-      (defs_L defs_R : Nat → m185_KramersBlock4 F) (K_R : Nat),
-      (∀ k : Nat, k < 1000000 → m185_isKramersHelicalBlock (defs_L k)) →
-      (∀ k : Nat, k < K_R → m185_isKramersHelicalBlock (defs_R k)) →
-      let S_mag := m185_kramersMagneticValveBlock g_mag
-      let S_tot := m185_kramersBlockRedhefferStar
-        (m185_kramersBlockRedhefferStar (m185_kramersCascade defs_L 1000000) S_mag)
-        (m185_kramersCascade defs_R K_R)
-      let r_mag := m185_kramersMagneticValveAmp g_mag
-      (m185_kramersMat2Add
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_mag.rL) S_mag.rL)
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_mag.tR) S_mag.tR) =
-          m185_kramersMat2Id ∧
-       m185_kramersMat2Add
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_mag.rL) S_mag.tL)
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_mag.tR) S_mag.rR) =
-          m185_kramersMat2Zero ∧
-       m185_kramersMat2Add
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_mag.tL) S_mag.tL)
-        (m185_kramersMat2Mul (m185_kramersMat2Transpose S_mag.rR) S_mag.rR) =
-          m185_kramersMat2Id) ∧
-      m185_kramersFrobSq S_tot.rL = sq r_mag ∧
-      m185_kramersCasimirDet2 q S_tot.rL = (1 : F) - sq q * sq r_mag ∧
+      (defs_L defs_R : Nat → cas_KramersBlock4 F) (K_R : Nat),
+      (∀ k : Nat, k < 1000000 → cas_isKramersHelicalBlock (defs_L k)) →
+      (∀ k : Nat, k < K_R → cas_isKramersHelicalBlock (defs_R k)) →
+      let S_mag := cas_kramersMagneticValveBlock g_mag
+      let S_tot := cas_kramersBlockRedhefferStar
+        (cas_kramersBlockRedhefferStar (cas_kramersCascade defs_L 1000000) S_mag)
+        (cas_kramersCascade defs_R K_R)
+      let r_mag := cas_kramersMagneticValveAmp g_mag
+      (cas_kramersMat2Add
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_mag.rL) S_mag.rL)
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_mag.tR) S_mag.tR) =
+          cas_kramersMat2Id ∧
+       cas_kramersMat2Add
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_mag.rL) S_mag.tL)
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_mag.tR) S_mag.rR) =
+          cas_kramersMat2Zero ∧
+       cas_kramersMat2Add
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_mag.tL) S_mag.tL)
+        (cas_kramersMat2Mul (cas_kramersMat2Transpose S_mag.rR) S_mag.rR) =
+          cas_kramersMat2Id) ∧
+      cas_kramersFrobSq S_tot.rL = sq r_mag ∧
+      cas_kramersCasimirDet2 q S_tot.rL = (1 : F) - sq q * sq r_mag ∧
       (g_mag = 0 →
-        S_tot.rL = m185_kramersMat2Zero ∧
-        m185_kramersFrobSq S_tot.rL = 0 ∧
-        m185_kramersCasimirDet2 q S_tot.rL = 1) ∧
+        S_tot.rL = cas_kramersMat2Zero ∧
+        cas_kramersFrobSq S_tot.rL = 0 ∧
+        cas_kramersCasimirDet2 q S_tot.rL = 1) ∧
       (g_mag ≠ 0 → q ≠ 0 →
-        (0 : F) < m185_kramersFrobSq S_tot.rL ∧
-        m185_kramersCasimirDet2 q S_tot.rL < 1) ∧
+        (0 : F) < cas_kramersFrobSq S_tot.rL ∧
+        cas_kramersCasimirDet2 q S_tot.rL < 1) ∧
       ((0 : F) < g_mag → q ≠ 0 →
-        (1 : F) - sq q * sq (m185_kramersMagneticShuntGamma g_mag) < 1)) := by
+        (1 : F) - sq q * sq (cas_kramersMagneticShuntGamma g_mag) < 1)) := by
   have h_gen :
       ∀ {K : Type u} [NonOrderedField K] (q : K)
-        (defs_L defs_R : Nat → m185_KramersBlock4 K) (K_L K_R : Nat)
-        (S_mag : m185_KramersBlock4 K),
-        (∀ k : Nat, k < K_L → m185_isKramersHelicalBlock (defs_L k)) →
-        (∀ k : Nat, k < K_R → m185_isKramersHelicalBlock (defs_R k)) →
-        let S_left := m185_kramersCascade defs_L K_L
-        let S_right := m185_kramersCascade defs_R K_R
-        let S_tot := m185_kramersBlockRedhefferStar
-          (m185_kramersBlockRedhefferStar S_left S_mag) S_right
-        S_tot.rL = m185_kramersMat2Mul
-          (m185_kramersMat2Mul (m185_kramersMat2Transpose S_left.tR) S_mag.rL) S_left.tR ∧
-        m185_kramersDet2 S_tot.rL = m185_kramersDet2 S_mag.rL ∧
-        m185_kramersFrobSq S_tot.rL = m185_kramersFrobSq S_mag.rL ∧
-        m185_kramersCasimirDet2 q S_tot.rL = m185_kramersCasimirDet2 q S_mag.rL := by
+        (defs_L defs_R : Nat → cas_KramersBlock4 K) (K_L K_R : Nat)
+        (S_mag : cas_KramersBlock4 K),
+        (∀ k : Nat, k < K_L → cas_isKramersHelicalBlock (defs_L k)) →
+        (∀ k : Nat, k < K_R → cas_isKramersHelicalBlock (defs_R k)) →
+        let S_left := cas_kramersCascade defs_L K_L
+        let S_right := cas_kramersCascade defs_R K_R
+        let S_tot := cas_kramersBlockRedhefferStar
+          (cas_kramersBlockRedhefferStar S_left S_mag) S_right
+        S_tot.rL = cas_kramersMat2Mul
+          (cas_kramersMat2Mul (cas_kramersMat2Transpose S_left.tR) S_mag.rL) S_left.tR ∧
+        cas_kramersDet2 S_tot.rL = cas_kramersDet2 S_mag.rL ∧
+        cas_kramersFrobSq S_tot.rL = cas_kramersFrobSq S_mag.rL ∧
+        cas_kramersCasimirDet2 q S_tot.rL = cas_kramersCasimirDet2 q S_mag.rL := by
     intro K _ q defs_L defs_R K_L K_R S_mag hL_defs hR_defs
     have hL := p185d_kramers_cascade_induction defs_L K_L hL_defs
     have hR := p185d_kramers_cascade_induction defs_R K_R hR_defs
     have h_rL := p185d_sandwich_reflection_conjugation (S_mag := S_mag) hL hR
     have h_inv := p185d_ortho_conj_preserves_det_frob_and_casimir q S_mag.rL
-      (m185_kramersCascade defs_L K_L).tR hL.2.2.1
+      (cas_kramersCascade defs_L K_L).tR hL.2.2.1
     exact ⟨h_rL,
-      (congrArg m185_kramersDet2 h_rL).trans h_inv.1,
-      (congrArg m185_kramersFrobSq h_rL).trans h_inv.2.1,
-      (congrArg (m185_kramersCasimirDet2 q) h_rL).trans h_inv.2.2⟩
+      (congrArg cas_kramersDet2 h_rL).trans h_inv.1,
+      (congrArg cas_kramersFrobSq h_rL).trans h_inv.2.1,
+      (congrArg (cas_kramersCasimirDet2 q) h_rL).trans h_inv.2.2⟩
   refine ⟨h_gen, ?_⟩
   intro F _ q g_mag defs_L defs_R K_R hL_defs hR_defs
   have ⟨hd_ne, hpyth⟩ := p185d_cayley_pythagoras g_mag
-  let r_mag : F := m185_kramersMagneticValveAmp g_mag
+  let r_mag : F := cas_kramersMagneticValveAmp g_mag
   let t_mag : F := ((1 : F) - sq g_mag) / ((1 : F) + sq g_mag)
   have h_rt_one : r_mag * r_mag + t_mag * t_mag = 1 := hpyth
   have h_unitary :
-      m185_kramersMat2Add
-        (m185_kramersMat2Mul
-          (m185_kramersMat2Transpose (m185_kramersMagneticValveBlock g_mag).rL)
-          (m185_kramersMagneticValveBlock g_mag).rL)
-        (m185_kramersMat2Mul
-          (m185_kramersMat2Transpose (m185_kramersMagneticValveBlock g_mag).tR)
-          (m185_kramersMagneticValveBlock g_mag).tR) = m185_kramersMat2Id ∧
-      m185_kramersMat2Add
-        (m185_kramersMat2Mul
-          (m185_kramersMat2Transpose (m185_kramersMagneticValveBlock g_mag).rL)
-          (m185_kramersMagneticValveBlock g_mag).tL)
-        (m185_kramersMat2Mul
-          (m185_kramersMat2Transpose (m185_kramersMagneticValveBlock g_mag).tR)
-          (m185_kramersMagneticValveBlock g_mag).rR) = m185_kramersMat2Zero ∧
-      m185_kramersMat2Add
-        (m185_kramersMat2Mul
-          (m185_kramersMat2Transpose (m185_kramersMagneticValveBlock g_mag).tL)
-          (m185_kramersMagneticValveBlock g_mag).tL)
-        (m185_kramersMat2Mul
-          (m185_kramersMat2Transpose (m185_kramersMagneticValveBlock g_mag).rR)
-          (m185_kramersMagneticValveBlock g_mag).rR) = m185_kramersMat2Id := by
+      cas_kramersMat2Add
+        (cas_kramersMat2Mul
+          (cas_kramersMat2Transpose (cas_kramersMagneticValveBlock g_mag).rL)
+          (cas_kramersMagneticValveBlock g_mag).rL)
+        (cas_kramersMat2Mul
+          (cas_kramersMat2Transpose (cas_kramersMagneticValveBlock g_mag).tR)
+          (cas_kramersMagneticValveBlock g_mag).tR) = cas_kramersMat2Id ∧
+      cas_kramersMat2Add
+        (cas_kramersMat2Mul
+          (cas_kramersMat2Transpose (cas_kramersMagneticValveBlock g_mag).rL)
+          (cas_kramersMagneticValveBlock g_mag).tL)
+        (cas_kramersMat2Mul
+          (cas_kramersMat2Transpose (cas_kramersMagneticValveBlock g_mag).tR)
+          (cas_kramersMagneticValveBlock g_mag).rR) = cas_kramersMat2Zero ∧
+      cas_kramersMat2Add
+        (cas_kramersMat2Mul
+          (cas_kramersMat2Transpose (cas_kramersMagneticValveBlock g_mag).tL)
+          (cas_kramersMagneticValveBlock g_mag).tL)
+        (cas_kramersMat2Mul
+          (cas_kramersMat2Transpose (cas_kramersMagneticValveBlock g_mag).rR)
+          (cas_kramersMagneticValveBlock g_mag).rR) = cas_kramersMat2Id := by
     refine ⟨?_, ?_, ?_⟩
     · apply p185d_mat2_ext
       · show (r_mag * r_mag + (0 : F) * 0) + (t_mag * t_mag + (0 : F) * 0) = 1
@@ -8819,19 +8819,19 @@ theorem m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch :
       · show ((0 : F) * 0 + 1 * 1) + ((0 : F) * 0 + 0 * 0) = 1
         rw [zero_mul (0 : F), mul_one (1 : F), zero_add (1 : F), add_zero (0 : F), add_zero (1 : F)]
   have h_sand := h_gen (K := F) q defs_L defs_R 1000000 K_R
-    (m185_kramersMagneticValveBlock g_mag) hL_defs hR_defs
-  have h_rL_entry : (m185_kramersMagneticValveBlock g_mag).rL = ⟨r_mag, 0, 0, 0⟩ := rfl
-  have h_frob_mag : m185_kramersFrobSq (m185_kramersMagneticValveBlock g_mag).rL = sq r_mag := by
+    (cas_kramersMagneticValveBlock g_mag) hL_defs hR_defs
+  have h_rL_entry : (cas_kramersMagneticValveBlock g_mag).rL = ⟨r_mag, 0, 0, 0⟩ := rfl
+  have h_frob_mag : cas_kramersFrobSq (cas_kramersMagneticValveBlock g_mag).rL = sq r_mag := by
     rw [h_rL_entry]
-    unfold m185_kramersFrobSq NonOrderedField.sq sq
+    unfold cas_kramersFrobSq NonOrderedField.sq sq
     show (r_mag * r_mag + (0 : F) * 0) + ((0 : F) * 0 + (0 : F) * 0) = r_mag * r_mag
     rw [zero_mul (0 : F), add_zero (r_mag * r_mag), add_zero (0 : F), add_zero (r_mag * r_mag)]
   have h_cas_mag :
-      m185_kramersCasimirDet2 q (m185_kramersMagneticValveBlock g_mag).rL =
+      cas_kramersCasimirDet2 q (cas_kramersMagneticValveBlock g_mag).rL =
         (1 : F) - sq q * sq r_mag := by
     rw [h_rL_entry]
-    unfold m185_kramersCasimirDet2 m185_kramersDet2 m185_kramersMat2Sub m185_kramersMat2Id
-      m185_kramersMat2Scale m185_kramersMat2Mul m185_kramersMat2Transpose NonOrderedField.sq sq
+    unfold cas_kramersCasimirDet2 cas_kramersDet2 cas_kramersMat2Sub cas_kramersMat2Id
+      cas_kramersMat2Scale cas_kramersMat2Mul cas_kramersMat2Transpose NonOrderedField.sq sq
     show ((1 : F) - (q * q) * (r_mag * r_mag + (0 : F) * 0)) *
            ((1 : F) - (q * q) * ((0 : F) * 0 + 0 * 0)) -
          ((0 : F) - (q * q) * (r_mag * 0 + (0 : F) * 0)) *
@@ -8843,10 +8843,10 @@ theorem m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch :
         mul_one, zero_mul (0 : F), sub_zero]
   refine ⟨h_unitary, h_sand.2.2.1.trans h_frob_mag, h_sand.2.2.2.trans h_cas_mag, ?_, ?_, ?_⟩
   · intro hg0
-    have hr0 : m185_kramersMagneticValveAmp (0 : F) = 0 := by
-      unfold m185_kramersMagneticValveAmp
+    have hr0 : cas_kramersMagneticValveAmp (0 : F) = 0 := by
+      unfold cas_kramersMagneticValveAmp
       rw [mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_div (K := F)]
-    have hrmat0 : (m185_kramersMagneticValveBlock (0 : F)).rL = m185_kramersMat2Zero := by
+    have hrmat0 : (cas_kramersMagneticValveBlock (0 : F)).rL = cas_kramersMat2Zero := by
       apply p185d_mat2_ext
       · exact hr0
       · rfl
@@ -8854,11 +8854,11 @@ theorem m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch :
       · rfl
     rw [hg0]
     have h_sand0 := h_gen (K := F) q defs_L defs_R 1000000 K_R
-      (m185_kramersMagneticValveBlock (0 : F)) hL_defs hR_defs
+      (cas_kramersMagneticValveBlock (0 : F)) hL_defs hR_defs
     refine ⟨?_, ?_, ?_⟩
     · rw [h_sand0.1, hrmat0, p185d_mat2Mul_zero_right, p185d_mat2Mul_zero_left]
     · rw [h_sand0.2.2.1, hrmat0]
-      unfold m185_kramersFrobSq m185_kramersMat2Zero NonOrderedField.sq
+      unfold cas_kramersFrobSq cas_kramersMat2Zero NonOrderedField.sq
       show ((0 : F) * 0 + 0 * 0) + (0 * 0 + 0 * 0) = 0
       rw [zero_mul (0 : F), add_zero, add_zero]
     · rw [h_sand0.2.2.2, hrmat0]
@@ -8877,46 +8877,46 @@ theorem m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch :
       exact p185d_ord_one_sub_lt_one_of_pos h_prod_pos
   · intro hg_pos hq_ne
     have h1g_pos : (0 : F) < (1 : F) + g_mag := add_pos OrderedField.zero_lt_one hg_pos
-    have hgamma_pos : (0 : F) < m185_kramersMagneticShuntGamma g_mag :=
+    have hgamma_pos : (0 : F) < cas_kramersMagneticShuntGamma g_mag :=
       _root_.AxiomaticCircuits.div_pos hg_pos h1g_pos
-    have h_prod_pos : (0 : F) < sq q * sq (m185_kramersMagneticShuntGamma g_mag) :=
+    have h_prod_pos : (0 : F) < sq q * sq (cas_kramersMagneticShuntGamma g_mag) :=
       OrderedField.mul_pos (sq_pos_of_ne_zero hq_ne) (sq_pos_of_ne_zero (ne_of_gt hgamma_pos))
     exact p185d_ord_one_sub_lt_one_of_pos h_prod_pos
 
 /-! ### 9. Bott-Duffin Transformerless Cloak & Fabry-Pérot Ramsauer Transparency Window (`T185.18`) -/
 
 /-- Harmonic parallel impedance combination `(Z1 * Z2) / (Z1 + Z2)` over any `[NonOrderedField K]`. -/
-def m185_bottDuffinImpParallel {K : Type u} [NonOrderedField K] (Z1 Z2 : K) : K :=
+def cas_bottDuffinImpParallel {K : Type u} [NonOrderedField K] (Z1 Z2 : K) : K :=
   (Z1 * Z2) / (Z1 + Z2)
 
 /-- Dual reactive bridge arm `Z_b = ofReal (sq R0) / Z_a` over `ComplexExt F` (`Z_a * Z_b = sq R0`). -/
-def m185_bottDuffinDualArm {F : Type u} [OrderedField F]
+def cas_bottDuffinDualArm {F : Type u} [OrderedField F]
     (R0 : F) (Za : ComplexExt F) : ComplexExt F :=
   ComplexExt.ofReal (sq R0) / Za
 
 /-- Driving-point input impedance of the 5-element passive Wheatstone / Bott-Duffin bridge
     with arm impedances `(R0, Z_a, Z_b = R0^2 / Z_a, R0)` and balanced central bridge detector. -/
-def m185_bottDuffinBridgeImpedance {F : Type u} [OrderedField F]
+def cas_bottDuffinBridgeImpedance {F : Type u} [OrderedField F]
     (R0 : F) (Za : ComplexExt F) : ComplexExt F :=
-  m185_bottDuffinImpParallel
-    (ComplexExt.ofReal R0 + m185_bottDuffinDualArm R0 Za)
+  cas_bottDuffinImpParallel
+    (ComplexExt.ofReal R0 + cas_bottDuffinDualArm R0 Za)
     (Za + ComplexExt.ofReal R0)
 
 /-- Complex scattering reflection coefficient `Γ = (Z_in - R0) / (Z_in + R0)` over `ComplexExt F`. -/
-def m185_bottDuffinReflection {F : Type u} [OrderedField F]
+def cas_bottDuffinReflection {F : Type u} [OrderedField F]
     (R0 : F) (Z_in : ComplexExt F) : ComplexExt F :=
   (Z_in - ComplexExt.ofReal R0) / (Z_in + ComplexExt.ofReal R0)
 
 /-- 1D two-port scalar scattering block `(rL, tL, tR, rR)` for Fabry-Pérot / Ramsauer dielectric slabs. -/
-structure m185_RamsauerScatter2 (K : Type u) where
+structure cas_RamsauerScatter2 (K : Type u) where
   rL : K
   tL : K
   tR : K
   rR : K
 
 /-- 1D scalar Redheffer star composition `SA ⋆ SB` for Fabry-Pérot / Ramsauer multi-interface slabs. -/
-def m185_ramsauerRedhefferStar {K : Type u} [NonOrderedField K]
-    (SA SB : m185_RamsauerScatter2 K) : m185_RamsauerScatter2 K :=
+def cas_ramsauerRedhefferStar {K : Type u} [NonOrderedField K]
+    (SA SB : cas_RamsauerScatter2 K) : cas_RamsauerScatter2 K :=
   let d := (1 : K) - SA.rR * SB.rL
   { rL := SA.rL + ((SA.tL * SB.rL) * SA.tR) / d
     tL := (SA.tL * SB.tL) / d
@@ -8925,12 +8925,12 @@ def m185_ramsauerRedhefferStar {K : Type u} [NonOrderedField K]
 
 /-- Fabry-Pérot dielectric slab Redheffer cascade `(S_left ⋆ S_phase(φ)) ⋆ S_right`
     with symmetric Fresnel boundary reflections `(r, -r)` and one-way propagation phase `phi`. -/
-def m185_ramsauerFabryPerotSlab {K : Type u} [NonOrderedField K]
-    (r t0d td0 phi : K) : m185_RamsauerScatter2 K :=
-  let sL : m185_RamsauerScatter2 K := ⟨r, td0, t0d, -r⟩
-  let sP : m185_RamsauerScatter2 K := ⟨0, phi, phi, 0⟩
-  let sR : m185_RamsauerScatter2 K := ⟨-r, t0d, td0, r⟩
-  m185_ramsauerRedhefferStar (m185_ramsauerRedhefferStar sL sP) sR
+def cas_ramsauerFabryPerotSlab {K : Type u} [NonOrderedField K]
+    (r t0d td0 phi : K) : cas_RamsauerScatter2 K :=
+  let sL : cas_RamsauerScatter2 K := ⟨r, td0, t0d, -r⟩
+  let sP : cas_RamsauerScatter2 K := ⟨0, phi, phi, 0⟩
+  let sR : cas_RamsauerScatter2 K := ⟨-r, t0d, td0, r⟩
+  cas_ramsauerRedhefferStar (cas_ramsauerRedhefferStar sL sP) sR
 
 private theorem p185d_complex_ne_zero_of_re_pos {F : Type u} [OrderedField F]
     {z : ComplexExt F} (hpos : (0 : F) < z.re) : z ≠ (0 : ComplexExt F) := by
@@ -8943,8 +8943,8 @@ private theorem p185d_bott_duffin_constant_resistance_algebra {K : Type u} [NonO
     {R Za Zb : K} (hR : R ≠ 0) (hZa : Za ≠ 0) (hbal : Za * Zb = R * R)
     (h_s1 : R + Zb ≠ 0) (h_s2 : Za + R ≠ 0)
     (h_tot : (R + Zb) + (Za + R) ≠ 0) :
-    m185_bottDuffinImpParallel (R + Zb) (Za + R) = R ∧
-    m185_bottDuffinImpParallel R Za + m185_bottDuffinImpParallel Zb R = R ∧
+    cas_bottDuffinImpParallel (R + Zb) (Za + R) = R ∧
+    cas_bottDuffinImpParallel R Za + cas_bottDuffinImpParallel Zb R = R ∧
     (∀ (v_in Y5 : K),
       let v1 := (v_in * R) / (Za + R)
       let v2 := (v_in * Zb) / (R + Zb)
@@ -8969,8 +8969,8 @@ private theorem p185d_bott_duffin_constant_resistance_algebra {K : Type u} [NonO
         rw [← NonOrderedField.left_distrib R R Zb,
             ← NonOrderedField.left_distrib R Za R,
             ← NonOrderedField.left_distrib R (R + Zb) (Za + R)]
-  have h_open : m185_bottDuffinImpParallel (R + Zb) (Za + R) = R := by
-    unfold m185_bottDuffinImpParallel
+  have h_open : cas_bottDuffinImpParallel (R + Zb) (Za + R) = R := by
+    unfold cas_bottDuffinImpParallel
     rw [h_open_num]
     exact NonOrderedField.mul_div_cancel_right R h_tot
   have h_ZaR_eq : R + Za = Za + R := NonOrderedField.add_comm R Za
@@ -8980,8 +8980,8 @@ private theorem p185d_bott_duffin_constant_resistance_algebra {K : Type u} [NonO
       _ = Za * Zb + R * Zb := NonOrderedField.right_distrib Za R Zb
       _ = R * R + R * Zb := by rw [hbal]
       _ = R * (R + Zb) := (NonOrderedField.left_distrib R R Zb).symm
-  have h_short : m185_bottDuffinImpParallel R Za + m185_bottDuffinImpParallel Zb R = R := by
-    unfold m185_bottDuffinImpParallel
+  have h_short : cas_bottDuffinImpParallel R Za + cas_bottDuffinImpParallel Zb R = R := by
+    unfold cas_bottDuffinImpParallel
     rw [h_ZaR_eq, h_ZbR_eq]
     have h_p2 : (Zb * R) / (R + Zb) = (R * R) / (Za + R) := by
       apply (p185d_nof_div_eq_iff h_s1).mpr
@@ -9051,35 +9051,35 @@ private theorem p185d_bott_duffin_constant_resistance_algebra {K : Type u} [NonO
     exact NonOrderedField.mul_div_cancel_right q_in h_s2
   exact ⟨hv_eq, hi5, hi_in⟩
 
-/-- **Theorem 185.18 (`m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window`)**:
+/-- **Theorem 185.18 (`cas_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window`)**:
     1. **Transformerless Balanced-Bridge Bott-Duffin Casimir Cloak (`Z_bridge = ofReal R0`, `Γ_BD = 0`, `Ω_BD = 1`)**:
        - Over `[OrderedField F]` and `ComplexExt F`, for ANY characteristic resistance `0 < R0` and ANY
          non-zero passive driving-point impedance `Za : ComplexExt F` (`Za ≠ ComplexExt.zero`, `0 ≤ Za.re`),
-         the dual arm `Zb = m185_bottDuffinDualArm R0 Za = ofReal (sq R0) / Za` satisfies passive realizability
+         the dual arm `Zb = cas_bottDuffinDualArm R0 Za = ofReal (sq R0) / Za` satisfies passive realizability
          `0 ≤ Zb.re` and exact dual balance `Za * Zb = ComplexExt.ofReal (sq R0)` with zero transformers,
        - Across ALL complex frequencies and for ANY arbitrary 5th detector/cloaked admittance `Y5 : ComplexExt F`
          bridging the mid-nodes, `v1 = v2`, `i5 = ComplexExt.zero`, `i_in = v_in / ComplexExt.ofReal R0`,
-         `m185_bottDuffinBridgeImpedance R0 Za = ComplexExt.ofReal R0` (both open and shorted detector),
-         `Γ_BD = m185_bottDuffinReflection R0 (m185_bottDuffinBridgeImpedance R0 Za) = ComplexExt.zero`,
+         `cas_bottDuffinBridgeImpedance R0 Za = ComplexExt.ofReal R0` (both open and shorted detector),
+         `Γ_BD = cas_bottDuffinReflection R0 (cas_bottDuffinBridgeImpedance R0 Za) = ComplexExt.zero`,
          and Casimir secular cocycle `Ω_BD = ComplexExt.one - (q_c * q_c) * (gamma_ext * Γ_BD) = ComplexExt.one`;
     2. **Fabry-Pérot Ramsauer Vacuum Transparency Window (`M_slab.rL = 0`, `Ω = 1`)**:
        - From Fresnel impedance discontinuity `r = (Zd - Z0) / (Zd + Z0)` (`0 < Z0`, `0 < Zd`),
          `-1 < r`, `r < 1`, and `((2 * Zd) / (Zd + Z0)) * ((2 * Z0) / (Zd + Z0)) = 1 - sq r`,
        - For ANY dielectric slab with symmetric boundary reflections `r` (`-1 < r < 1`) and lossless
          interface transmission product `t0d * td0 = 1 - sq r` tuned to half-wave phase `phi = -1`
-         or full-wave phase `phi = 1`, the Redheffer cascade `M_slab = m185_ramsauerFabryPerotSlab r t0d td0 phi`
+         or full-wave phase `phi = 1`, the Redheffer cascade `M_slab = cas_ramsauerFabryPerotSlab r t0d td0 phi`
          has non-singular cavity denominator `0 < 1 - sq r * sq phi` and satisfies `M_slab.rL = 0`,
          `M_slab.rR = 0`, `M_slab.tR = phi`, `M_slab.tL = phi`, rendering the slab 100% invisible
          (`1 - sq q * (M_slab.rR * r_mirror) = 1` and `(M_slab ⋆ S_mirror).rL = r_mirror`) to any outer mirror. -/
-theorem m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window :
+theorem cas_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window :
     (∀ {F : Type u} [OrderedField F] (R0 : F) (Za v_in Y5 q_c gamma_ext : ComplexExt F),
       (0 : F) < R0 →
       Za ≠ ComplexExt.zero →
       (0 : F) ≤ Za.re →
       let R0c := ComplexExt.ofReal R0
-      let Zb := m185_bottDuffinDualArm R0 Za
-      let Z_bridge := m185_bottDuffinBridgeImpedance R0 Za
-      let Gamma_BD := m185_bottDuffinReflection R0 Z_bridge
+      let Zb := cas_bottDuffinDualArm R0 Za
+      let Z_bridge := cas_bottDuffinBridgeImpedance R0 Za
+      let Gamma_BD := cas_bottDuffinReflection R0 Z_bridge
       let Omega_BD := ComplexExt.one - (q_c * q_c) * (gamma_ext * Gamma_BD)
       let v1 := (v_in * R0c) / (Za + R0c)
       let v2 := (v_in * Zb) / (R0c + Zb)
@@ -9089,7 +9089,7 @@ theorem m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window 
       Y5 * (v1 - v2) = ComplexExt.zero ∧
       (v_in - v1) / R0c + (v_in - v2) / Za = v_in / R0c ∧
       Z_bridge = R0c ∧
-      m185_bottDuffinImpParallel R0c Za + m185_bottDuffinImpParallel Zb R0c = R0c ∧
+      cas_bottDuffinImpParallel R0c Za + cas_bottDuffinImpParallel Zb R0c = R0c ∧
       Gamma_BD = ComplexExt.zero ∧
       Omega_BD = ComplexExt.one) ∧
     ((∀ {F : Type u} [OrderedField F] (Z0 Zd : F),
@@ -9103,18 +9103,18 @@ theorem m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window 
         r < 1 →
         t0d * td0 = (1 : F) - sq r →
         (phi = -(1 : F) ∨ phi = (1 : F)) →
-        let M_slab := m185_ramsauerFabryPerotSlab r t0d td0 phi
+        let M_slab := cas_ramsauerFabryPerotSlab r t0d td0 phi
         (0 : F) < (1 : F) - sq r * sq phi ∧
         M_slab.rL = 0 ∧
         M_slab.rR = 0 ∧
         M_slab.tR = phi ∧
         M_slab.tL = phi ∧
         (1 : F) - sq q * (M_slab.rR * r_mirror) = 1 ∧
-        (m185_ramsauerRedhefferStar M_slab ⟨r_mirror, 0, 0, 0⟩).rL = r_mirror)) := by
+        (cas_ramsauerRedhefferStar M_slab ⟨r_mirror, 0, 0, 0⟩).rL = r_mirror)) := by
   refine ⟨?_, ⟨?_, ?_⟩⟩
   · intro F _ R0 Za v_in Y5 q_c gamma_ext hR0 hZa_ne hZa_re
     let R0c : ComplexExt F := ComplexExt.ofReal R0
-    let Zb : ComplexExt F := m185_bottDuffinDualArm R0 Za
+    let Zb : ComplexExt F := cas_bottDuffinDualArm R0 Za
     have hZa_ne0 : Za ≠ (0 : ComplexExt F) := hZa_ne
     have hR0c_ne : R0c ≠ (0 : ComplexExt F) := p185d_complex_ne_zero_of_re_pos hR0
     have hnorm_pos : (0 : F) < ComplexExt.normSq Za := _root_.AxiomaticCircuits.shared_689_p185d_complex_normSq_pos hZa_ne0
@@ -9138,15 +9138,15 @@ theorem m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window 
     have h_bd := p185d_bott_duffin_constant_resistance_algebra
       hR0c_ne hZa_ne0 h_bal_RR h_s1 h_s2 h_tot
     have h_nodal := h_bd.2.2 v_in Y5
-    have h_gamma : m185_bottDuffinReflection R0 (m185_bottDuffinBridgeImpedance R0 Za) =
+    have h_gamma : cas_bottDuffinReflection R0 (cas_bottDuffinBridgeImpedance R0 Za) =
         ComplexExt.zero := by
-      unfold m185_bottDuffinReflection m185_bottDuffinBridgeImpedance
+      unfold cas_bottDuffinReflection cas_bottDuffinBridgeImpedance
       rw [h_bd.1, NonOrderedField.sub_self (K := ComplexExt F)]
       exact _root_.AxiomaticCircuits.NonOrderedField.zero_div (K := ComplexExt F) (R0c + R0c)
     have h_omega :
         ComplexExt.one -
           (q_c * q_c) *
-            (gamma_ext * m185_bottDuffinReflection R0 (m185_bottDuffinBridgeImpedance R0 Za)) =
+            (gamma_ext * cas_bottDuffinReflection R0 (cas_bottDuffinBridgeImpedance R0 Za)) =
         ComplexExt.one := by
       rw [h_gamma]
       show (1 : ComplexExt F) - (q_c * q_c) * (gamma_ext * (0 : ComplexExt F)) = (1 : ComplexExt F)
@@ -9269,10 +9269,10 @@ theorem m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window 
       rw [h_sq_phi, mul_one]
       exact h_1msqr_pos
     -- Evaluate stage 1: sLP := sL ⋆ sP
-    let sL : m185_RamsauerScatter2 F := ⟨r, td0, t0d, -r⟩
-    let sP : m185_RamsauerScatter2 F := ⟨0, phi, phi, 0⟩
-    let sR : m185_RamsauerScatter2 F := ⟨-r, t0d, td0, r⟩
-    let sLP := m185_ramsauerRedhefferStar sL sP
+    let sL : cas_RamsauerScatter2 F := ⟨r, td0, t0d, -r⟩
+    let sP : cas_RamsauerScatter2 F := ⟨0, phi, phi, 0⟩
+    let sR : cas_RamsauerScatter2 F := ⟨-r, t0d, td0, r⟩
+    let sLP := cas_ramsauerRedhefferStar sL sP
     have hsLP_rL : sLP.rL = r := by
       show r + ((td0 * 0) * t0d) / ((1 : F) - (-r) * 0) = r
       rw [mul_zero, zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_div (K := F), add_zero]
@@ -9291,7 +9291,7 @@ theorem m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window 
           _ = (-r) * sq phi := rfl
           _ = -r := by rw [h_sq_phi, mul_one]
       rw [zero_add, mul_zero, sub_zero, _root_.AxiomaticCircuits.NonOrderedField.div_one (K := F), h_prp]
-    let M_slab := m185_ramsauerFabryPerotSlab r t0d td0 phi
+    let M_slab := cas_ramsauerFabryPerotSlab r t0d td0 phi
     have h_d2 : (1 : F) - sLP.rR * sR.rL = (1 : F) - sq r := by
       show (1 : F) - sLP.rR * (-r) = (1 : F) - r * r
       rw [hsLP_rR, neg_mul_neg]
@@ -9350,7 +9350,7 @@ theorem m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window 
     have h_cas_inv : (1 : F) - sq q * (M_slab.rR * r_mirror) = 1 := by
       rw [hM_rR, zero_mul, mul_zero, sub_zero]
     have h_win :
-        (m185_ramsauerRedhefferStar M_slab ⟨r_mirror, 0, 0, 0⟩).rL = r_mirror := by
+        (cas_ramsauerRedhefferStar M_slab ⟨r_mirror, 0, 0, 0⟩).rL = r_mirror := by
       show M_slab.rL + ((M_slab.tL * r_mirror) * M_slab.tR) /
              ((1 : F) - M_slab.rR * r_mirror) = r_mirror
       rw [hM_rL, hM_rR, hM_tL, hM_tR, zero_mul, sub_zero, zero_add,
@@ -9422,156 +9422,156 @@ private theorem p185e_eq_of_mul_right_cancel {F : Type u} [OrderedField F]
 
 
 /-- Canonical constructive embedding of `Nat` into any `OrderedField F`. -/
-def m185_tesseractNatCast {F : Type u} [OrderedField F] : Nat → F
+def cas_tesseractNatCast {F : Type u} [OrderedField F] : Nat → F
   | 0 => 0
-  | n + 1 => m185_tesseractNatCast n + 1
+  | n + 1 => cas_tesseractNatCast n + 1
 
 private theorem p185e_natCast_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ b : Nat, (m185_tesseractNatCast (a + b) : F) =
-      m185_tesseractNatCast a + m185_tesseractNatCast b
-  | 0 => (add_zero (m185_tesseractNatCast a)).symm
+    ∀ b : Nat, (cas_tesseractNatCast (a + b) : F) =
+      cas_tesseractNatCast a + cas_tesseractNatCast b
+  | 0 => (add_zero (cas_tesseractNatCast a)).symm
   | b + 1 => by
-    show (m185_tesseractNatCast (a + b) : F) + 1 =
-      m185_tesseractNatCast a + (m185_tesseractNatCast b + 1)
+    show (cas_tesseractNatCast (a + b) : F) + 1 =
+      cas_tesseractNatCast a + (cas_tesseractNatCast b + 1)
     rw [p185e_natCast_add a b, add_assoc]
 
 private theorem p185e_natCast_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ b : Nat, (m185_tesseractNatCast (a * b) : F) =
-      m185_tesseractNatCast a * m185_tesseractNatCast b
-  | 0 => (mul_zero (m185_tesseractNatCast a)).symm
+    ∀ b : Nat, (cas_tesseractNatCast (a * b) : F) =
+      cas_tesseractNatCast a * cas_tesseractNatCast b
+  | 0 => (mul_zero (cas_tesseractNatCast a)).symm
   | b + 1 => by
     have h_step : a * (b + 1) = a * b + a := rfl
     rw [h_step, p185e_natCast_add]
-    show (m185_tesseractNatCast (a * b) : F) + m185_tesseractNatCast a =
-      m185_tesseractNatCast a * (m185_tesseractNatCast b + 1)
+    show (cas_tesseractNatCast (a * b) : F) + cas_tesseractNatCast a =
+      cas_tesseractNatCast a * (cas_tesseractNatCast b + 1)
     rw [p185e_natCast_mul a b, mul_add, mul_one]
 
 private theorem p185e_natCast_succ_pos {F : Type u} [OrderedField F] :
-    ∀ k : Nat, (0 : F) < m185_tesseractNatCast (k + 1)
+    ∀ k : Nat, (0 : F) < cas_tesseractNatCast (k + 1)
   | 0 => by
     show (0 : F) < 0 + 1
     rw [zero_add]
     exact OrderedField.zero_lt_one
   | k + 1 => by
-    show (0 : F) < m185_tesseractNatCast (k + 1) + 1
+    show (0 : F) < cas_tesseractNatCast (k + 1) + 1
     exact add_pos (p185e_natCast_succ_pos k) OrderedField.zero_lt_one
 
 private theorem p185e_natCast_succ_ne_zero {F : Type u} [OrderedField F] (k : Nat) :
-    (m185_tesseractNatCast (k + 1) : F) ≠ 0 :=
+    (cas_tesseractNatCast (k + 1) : F) ≠ 0 :=
   ne_of_gt (p185e_natCast_succ_pos k)
 
 private theorem p185e_natCast_lt_of_add {F : Type u} [OrderedField F] {a b : Nat} (k : Nat)
-    (h : a + (k + 1) = b) : (m185_tesseractNatCast a : F) < m185_tesseractNatCast b := by
+    (h : a + (k + 1) = b) : (cas_tesseractNatCast a : F) < cas_tesseractNatCast b := by
   rw [← h, p185e_natCast_add]
-  have hp : (0 : F) < m185_tesseractNatCast (k + 1) := p185e_natCast_succ_pos k
-  have h1 := OrderedField.add_lt_add_left hp (m185_tesseractNatCast a)
+  have hp : (0 : F) < cas_tesseractNatCast (k + 1) := p185e_natCast_succ_pos k
+  have h1 := OrderedField.add_lt_add_left hp (cas_tesseractNatCast a)
   rw [add_zero] at h1
   exact h1
 
 private theorem p185e_natRatio_eq {F : Type u} [OrderedField F]
     {a b c d : Nat} (h_cross : a * (d + 1) = c * (b + 1)) :
-    (m185_tesseractNatCast a : F) / m185_tesseractNatCast (b + 1) =
-      m185_tesseractNatCast c / m185_tesseractNatCast (d + 1) := by
-  have hb_ne : (m185_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
-  have hd_ne : (m185_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
-  calc (m185_tesseractNatCast a : F) / m185_tesseractNatCast (b + 1)
-    _ = (m185_tesseractNatCast a * m185_tesseractNatCast (d + 1)) /
-          (m185_tesseractNatCast (b + 1) * m185_tesseractNatCast (d + 1)) :=
+    (cas_tesseractNatCast a : F) / cas_tesseractNatCast (b + 1) =
+      cas_tesseractNatCast c / cas_tesseractNatCast (d + 1) := by
+  have hb_ne : (cas_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
+  have hd_ne : (cas_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
+  calc (cas_tesseractNatCast a : F) / cas_tesseractNatCast (b + 1)
+    _ = (cas_tesseractNatCast a * cas_tesseractNatCast (d + 1)) /
+          (cas_tesseractNatCast (b + 1) * cas_tesseractNatCast (d + 1)) :=
         (_root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _ _ _ hb_ne hd_ne).symm
-    _ = m185_tesseractNatCast (a * (d + 1)) /
-          (m185_tesseractNatCast (b + 1) * m185_tesseractNatCast (d + 1)) := by
+    _ = cas_tesseractNatCast (a * (d + 1)) /
+          (cas_tesseractNatCast (b + 1) * cas_tesseractNatCast (d + 1)) := by
         rw [← p185e_natCast_mul a (d + 1)]
-    _ = m185_tesseractNatCast (c * (b + 1)) /
-          (m185_tesseractNatCast (d + 1) * m185_tesseractNatCast (b + 1)) := by
-        rw [h_cross, mul_comm (m185_tesseractNatCast (b + 1)) (m185_tesseractNatCast (d + 1))]
-    _ = (m185_tesseractNatCast c * m185_tesseractNatCast (b + 1)) /
-          (m185_tesseractNatCast (d + 1) * m185_tesseractNatCast (b + 1)) := by
+    _ = cas_tesseractNatCast (c * (b + 1)) /
+          (cas_tesseractNatCast (d + 1) * cas_tesseractNatCast (b + 1)) := by
+        rw [h_cross, mul_comm (cas_tesseractNatCast (b + 1)) (cas_tesseractNatCast (d + 1))]
+    _ = (cas_tesseractNatCast c * cas_tesseractNatCast (b + 1)) /
+          (cas_tesseractNatCast (d + 1) * cas_tesseractNatCast (b + 1)) := by
         rw [p185e_natCast_mul c (b + 1)]
-    _ = (m185_tesseractNatCast c : F) / m185_tesseractNatCast (d + 1) :=
+    _ = (cas_tesseractNatCast c : F) / cas_tesseractNatCast (d + 1) :=
         _root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _ _ _ hd_ne hb_ne
 
 private theorem p185e_natRatio_mul {F : Type u} [OrderedField F] (a b c d : Nat) :
-    ((m185_tesseractNatCast a : F) / m185_tesseractNatCast (b + 1)) *
-      (m185_tesseractNatCast c / m185_tesseractNatCast (d + 1)) =
-      m185_tesseractNatCast (a * c) / m185_tesseractNatCast ((b + 1) * (d + 1)) := by
-  have hb_ne : (m185_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
-  have hd_ne : (m185_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
-  have hbd_ne : (m185_tesseractNatCast ((b + 1) * (d + 1)) : F) ≠ 0 := by
+    ((cas_tesseractNatCast a : F) / cas_tesseractNatCast (b + 1)) *
+      (cas_tesseractNatCast c / cas_tesseractNatCast (d + 1)) =
+      cas_tesseractNatCast (a * c) / cas_tesseractNatCast ((b + 1) * (d + 1)) := by
+  have hb_ne : (cas_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
+  have hd_ne : (cas_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
+  have hbd_ne : (cas_tesseractNatCast ((b + 1) * (d + 1)) : F) ≠ 0 := by
     rw [p185e_natCast_mul]
     exact NonOrderedField.mul_ne_zero hb_ne hd_ne
   apply p185e_eq_of_mul_right_cancel hbd_ne
   rw [_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hbd_ne, p185e_natCast_mul (b + 1) (d + 1),
       p185e_natCast_mul a c,
-      _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (m185_tesseractNatCast a / m185_tesseractNatCast (b + 1))
-        (m185_tesseractNatCast c / m185_tesseractNatCast (d + 1))
-        (m185_tesseractNatCast (b + 1)) (m185_tesseractNatCast (d + 1)),
+      _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (cas_tesseractNatCast a / cas_tesseractNatCast (b + 1))
+        (cas_tesseractNatCast c / cas_tesseractNatCast (d + 1))
+        (cas_tesseractNatCast (b + 1)) (cas_tesseractNatCast (d + 1)),
       _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hb_ne, _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hd_ne]
 
 private theorem p185e_natRatio_add {F : Type u} [OrderedField F] (a b c d : Nat) :
-    ((m185_tesseractNatCast a : F) / m185_tesseractNatCast (b + 1)) +
-      (m185_tesseractNatCast c / m185_tesseractNatCast (d + 1)) =
-      m185_tesseractNatCast (a * (d + 1) + c * (b + 1)) /
-        m185_tesseractNatCast ((b + 1) * (d + 1)) := by
-  have hb_ne : (m185_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
-  have hd_ne : (m185_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
-  have hbd_ne : (m185_tesseractNatCast ((b + 1) * (d + 1)) : F) ≠ 0 := by
+    ((cas_tesseractNatCast a : F) / cas_tesseractNatCast (b + 1)) +
+      (cas_tesseractNatCast c / cas_tesseractNatCast (d + 1)) =
+      cas_tesseractNatCast (a * (d + 1) + c * (b + 1)) /
+        cas_tesseractNatCast ((b + 1) * (d + 1)) := by
+  have hb_ne : (cas_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
+  have hd_ne : (cas_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
+  have hbd_ne : (cas_tesseractNatCast ((b + 1) * (d + 1)) : F) ≠ 0 := by
     rw [p185e_natCast_mul]
     exact NonOrderedField.mul_ne_zero hb_ne hd_ne
   apply p185e_eq_of_mul_right_cancel hbd_ne
   rw [_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hbd_ne, p185e_natCast_mul (b + 1) (d + 1),
       add_mul,
-      ← mul_assoc (m185_tesseractNatCast a / m185_tesseractNatCast (b + 1))
-          (m185_tesseractNatCast (b + 1)) (m185_tesseractNatCast (d + 1)),
+      ← mul_assoc (cas_tesseractNatCast a / cas_tesseractNatCast (b + 1))
+          (cas_tesseractNatCast (b + 1)) (cas_tesseractNatCast (d + 1)),
       _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hb_ne,
-      mul_comm (m185_tesseractNatCast (b + 1)) (m185_tesseractNatCast (d + 1)),
-      ← mul_assoc (m185_tesseractNatCast c / m185_tesseractNatCast (d + 1))
-          (m185_tesseractNatCast (d + 1)) (m185_tesseractNatCast (b + 1)),
+      mul_comm (cas_tesseractNatCast (b + 1)) (cas_tesseractNatCast (d + 1)),
+      ← mul_assoc (cas_tesseractNatCast c / cas_tesseractNatCast (d + 1))
+          (cas_tesseractNatCast (d + 1)) (cas_tesseractNatCast (b + 1)),
       _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hd_ne,
       ← p185e_natCast_mul a (d + 1), ← p185e_natCast_mul c (b + 1),
       ← p185e_natCast_add]
 
 private theorem p185e_natRatio_sub {F : Type u} [OrderedField F]
     {a b c d m : Nat} (hm : c * (b + 1) + m = a * (d + 1)) :
-    ((m185_tesseractNatCast a : F) / m185_tesseractNatCast (b + 1)) -
-      (m185_tesseractNatCast c / m185_tesseractNatCast (d + 1)) =
-      m185_tesseractNatCast m / m185_tesseractNatCast ((b + 1) * (d + 1)) := by
-  have hb_ne : (m185_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
-  have hd_ne : (m185_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
-  have hbd_ne : (m185_tesseractNatCast ((b + 1) * (d + 1)) : F) ≠ 0 := by
+    ((cas_tesseractNatCast a : F) / cas_tesseractNatCast (b + 1)) -
+      (cas_tesseractNatCast c / cas_tesseractNatCast (d + 1)) =
+      cas_tesseractNatCast m / cas_tesseractNatCast ((b + 1) * (d + 1)) := by
+  have hb_ne : (cas_tesseractNatCast (b + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero b
+  have hd_ne : (cas_tesseractNatCast (d + 1) : F) ≠ 0 := p185e_natCast_succ_ne_zero d
+  have hbd_ne : (cas_tesseractNatCast ((b + 1) * (d + 1)) : F) ≠ 0 := by
     rw [p185e_natCast_mul]
     exact NonOrderedField.mul_ne_zero hb_ne hd_ne
   apply p185e_eq_of_mul_right_cancel hbd_ne
   rw [_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hbd_ne, p185e_natCast_mul (b + 1) (d + 1),
       sub_mul,
-      ← mul_assoc (m185_tesseractNatCast a / m185_tesseractNatCast (b + 1))
-          (m185_tesseractNatCast (b + 1)) (m185_tesseractNatCast (d + 1)),
+      ← mul_assoc (cas_tesseractNatCast a / cas_tesseractNatCast (b + 1))
+          (cas_tesseractNatCast (b + 1)) (cas_tesseractNatCast (d + 1)),
       _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hb_ne,
-      mul_comm (m185_tesseractNatCast (b + 1)) (m185_tesseractNatCast (d + 1)),
-      ← mul_assoc (m185_tesseractNatCast c / m185_tesseractNatCast (d + 1))
-          (m185_tesseractNatCast (d + 1)) (m185_tesseractNatCast (b + 1)),
+      mul_comm (cas_tesseractNatCast (b + 1)) (cas_tesseractNatCast (d + 1)),
+      ← mul_assoc (cas_tesseractNatCast c / cas_tesseractNatCast (d + 1))
+          (cas_tesseractNatCast (d + 1)) (cas_tesseractNatCast (b + 1)),
       _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ hd_ne,
       ← p185e_natCast_mul a (d + 1), ← p185e_natCast_mul c (b + 1),
-      ← hm, p185e_natCast_add, add_comm (m185_tesseractNatCast (c * (b + 1))),
+      ← hm, p185e_natCast_add, add_comm (cas_tesseractNatCast (c * (b + 1))),
       _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel]
 
 private theorem p185e_natRatio_lt {F : Type u} [OrderedField F]
     {a b c d : Nat} (k : Nat) (hk : a * (d + 1) + (k + 1) = c * (b + 1)) :
-    (m185_tesseractNatCast a : F) / m185_tesseractNatCast (b + 1) <
-      m185_tesseractNatCast c / m185_tesseractNatCast (d + 1) := by
-  have hb_pos : (0 : F) < m185_tesseractNatCast (b + 1) := p185e_natCast_succ_pos b
-  have hd_pos : (0 : F) < m185_tesseractNatCast (d + 1) := p185e_natCast_succ_pos d
-  have hb_ne : (m185_tesseractNatCast (b + 1) : F) ≠ 0 := ne_of_gt hb_pos
-  have hd_ne : (m185_tesseractNatCast (d + 1) : F) ≠ 0 := ne_of_gt hd_pos
-  have h1 : (m185_tesseractNatCast a : F) / m185_tesseractNatCast (b + 1) =
-      (m185_tesseractNatCast (a * (d + 1))) /
-        (m185_tesseractNatCast (b + 1) * m185_tesseractNatCast (d + 1)) := by
+    (cas_tesseractNatCast a : F) / cas_tesseractNatCast (b + 1) <
+      cas_tesseractNatCast c / cas_tesseractNatCast (d + 1) := by
+  have hb_pos : (0 : F) < cas_tesseractNatCast (b + 1) := p185e_natCast_succ_pos b
+  have hd_pos : (0 : F) < cas_tesseractNatCast (d + 1) := p185e_natCast_succ_pos d
+  have hb_ne : (cas_tesseractNatCast (b + 1) : F) ≠ 0 := ne_of_gt hb_pos
+  have hd_ne : (cas_tesseractNatCast (d + 1) : F) ≠ 0 := ne_of_gt hd_pos
+  have h1 : (cas_tesseractNatCast a : F) / cas_tesseractNatCast (b + 1) =
+      (cas_tesseractNatCast (a * (d + 1))) /
+        (cas_tesseractNatCast (b + 1) * cas_tesseractNatCast (d + 1)) := by
     rw [p185e_natCast_mul a (d + 1)]
     exact (_root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _ _ _ hb_ne hd_ne).symm
-  have h2 : (m185_tesseractNatCast c : F) / m185_tesseractNatCast (d + 1) =
-      (m185_tesseractNatCast (c * (b + 1))) /
-        (m185_tesseractNatCast (b + 1) * m185_tesseractNatCast (d + 1)) := by
+  have h2 : (cas_tesseractNatCast c : F) / cas_tesseractNatCast (d + 1) =
+      (cas_tesseractNatCast (c * (b + 1))) /
+        (cas_tesseractNatCast (b + 1) * cas_tesseractNatCast (d + 1)) := by
     rw [p185e_natCast_mul c (b + 1),
-        mul_comm (m185_tesseractNatCast (b + 1)) (m185_tesseractNatCast (d + 1))]
+        mul_comm (cas_tesseractNatCast (b + 1)) (cas_tesseractNatCast (d + 1))]
     exact (_root_.AxiomaticCircuits.shared_458_p10_div_mul_cancel_right _ _ _ hd_ne hb_ne).symm
   rw [h1, h2, div_eq_mul_inv, div_eq_mul_inv]
   exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right
@@ -9579,20 +9579,20 @@ private theorem p185e_natRatio_lt {F : Type u} [OrderedField F]
     (_root_.AxiomaticCircuits.inv_pos (OrderedField.mul_pos hb_pos hd_pos))
 
 private theorem p185e_natCast_one {F : Type u} [OrderedField F] :
-    (m185_tesseractNatCast 1 : F) = 1 :=
+    (cas_tesseractNatCast 1 : F) = 1 :=
   zero_add 1
 
 private theorem p185e_natRatio_one {F : Type u} [OrderedField F] :
-    (m185_tesseractNatCast 1 : F) / m185_tesseractNatCast 1 = 1 := by
-  have h1 : (m185_tesseractNatCast 1 : F) ≠ 0 := p185e_natCast_succ_ne_zero 0
-  calc (m185_tesseractNatCast 1 : F) / m185_tesseractNatCast 1
-    _ = ((1 : F) * m185_tesseractNatCast 1) / m185_tesseractNatCast 1 := by rw [one_mul]
+    (cas_tesseractNatCast 1 : F) / cas_tesseractNatCast 1 = 1 := by
+  have h1 : (cas_tesseractNatCast 1 : F) ≠ 0 := p185e_natCast_succ_ne_zero 0
+  calc (cas_tesseractNatCast 1 : F) / cas_tesseractNatCast 1
+    _ = ((1 : F) * cas_tesseractNatCast 1) / cas_tesseractNatCast 1 := by rw [one_mul]
     _ = 1 := NonOrderedField.mul_div_cancel_right 1 h1
 
 private theorem p185e_four_eq_natRatio {F : Type u} [OrderedField F] :
-    (4 : F) = m185_tesseractNatCast 4 / m185_tesseractNatCast 1 := by
-  have h1_ne : (m185_tesseractNatCast 1 : F) ≠ 0 := p185e_natCast_succ_ne_zero 0
-  have h4_eq : (m185_tesseractNatCast 4 : F) = 4 := by
+    (4 : F) = cas_tesseractNatCast 4 / cas_tesseractNatCast 1 := by
+  have h1_ne : (cas_tesseractNatCast 1 : F) ≠ 0 := p185e_natCast_succ_ne_zero 0
+  have h4_eq : (cas_tesseractNatCast 4 : F) = 4 := by
     show (((0 : F) + 1 + 1) + 1) + 1 = (1 + 1) + (1 + 1)
     rw [zero_add, add_assoc (1 + 1) 1 1]
   apply Eq.symm
@@ -9602,13 +9602,13 @@ private theorem p185e_four_eq_natRatio {F : Type u} [OrderedField F] :
 /-! ### Part E.2: `2×2`, `3×3`, and `4×4` Matrix & Pfaffian Operators over `[NonOrderedField K]` -/
 
 /-- `2×2` matrix over `K`. -/
-structure m185_eMat2 (K : Type u) where
+structure cas_eMat2 (K : Type u) where
   a11 : K
   a12 : K
   a21 : K
   a22 : K
 
-private theorem p185e_mat2_ext {K : Type u} {A B : m185_eMat2 K}
+private theorem p185e_mat2_ext {K : Type u} {A B : cas_eMat2 K}
     (h11 : A.a11 = B.a11) (h12 : A.a12 = B.a12)
     (h21 : A.a21 = B.a21) (h22 : A.a22 = B.a22) : A = B := by
   cases A
@@ -9617,53 +9617,53 @@ private theorem p185e_mat2_ext {K : Type u} {A B : m185_eMat2 K}
   rw [h11, h12, h21, h22]
 
 /-- `2×2` identity matrix `I_2`. -/
-def m185_idMat2 {K : Type u} [NonOrderedField K] : m185_eMat2 K :=
+def cas_idMat2 {K : Type u} [NonOrderedField K] : cas_eMat2 K :=
   ⟨1, 0, 0, 1⟩
 
 /-- Entrywise negation `-A` of a `2×2` matrix. -/
-def m185_negMat2 {K : Type u} [NonOrderedField K] (A : m185_eMat2 K) : m185_eMat2 K :=
+def cas_negMat2 {K : Type u} [NonOrderedField K] (A : cas_eMat2 K) : cas_eMat2 K :=
   ⟨-A.a11, -A.a12, -A.a21, -A.a22⟩
 
 /-- Entrywise addition `A + B` of `2×2` matrices. -/
-def m185_addMat2 {K : Type u} [NonOrderedField K] (A B : m185_eMat2 K) : m185_eMat2 K :=
+def cas_addMat2 {K : Type u} [NonOrderedField K] (A B : cas_eMat2 K) : cas_eMat2 K :=
   ⟨A.a11 + B.a11, A.a12 + B.a12, A.a21 + B.a21, A.a22 + B.a22⟩
 
 /-- Entrywise subtraction `A - B` of `2×2` matrices. -/
-def m185_subMat2 {K : Type u} [NonOrderedField K] (A B : m185_eMat2 K) : m185_eMat2 K :=
+def cas_subMat2 {K : Type u} [NonOrderedField K] (A B : cas_eMat2 K) : cas_eMat2 K :=
   ⟨A.a11 - B.a11, A.a12 - B.a12, A.a21 - B.a21, A.a22 - B.a22⟩
 
 /-- Scalar multiplication `c • A` of a `2×2` matrix. -/
-def m185_scaleMat2 {K : Type u} [NonOrderedField K] (c : K) (A : m185_eMat2 K) : m185_eMat2 K :=
+def cas_scaleMat2 {K : Type u} [NonOrderedField K] (c : K) (A : cas_eMat2 K) : cas_eMat2 K :=
   ⟨c * A.a11, c * A.a12, c * A.a21, c * A.a22⟩
 
 /-- `2×2` matrix product `A * B`. -/
-def m185_mulMat2 {K : Type u} [NonOrderedField K] (A B : m185_eMat2 K) : m185_eMat2 K :=
+def cas_mulMat2 {K : Type u} [NonOrderedField K] (A B : cas_eMat2 K) : cas_eMat2 K :=
   { a11 := A.a11 * B.a11 + A.a12 * B.a21
     a12 := A.a11 * B.a12 + A.a12 * B.a22
     a21 := A.a21 * B.a11 + A.a22 * B.a21
     a22 := A.a21 * B.a12 + A.a22 * B.a22 }
 
 /-- Exact `2×2` determinant `det2(A) = a11 * a22 - a12 * a21`. -/
-def m185_det2 {K : Type u} [NonOrderedField K] (A : m185_eMat2 K) : K :=
+def cas_det2 {K : Type u} [NonOrderedField K] (A : cas_eMat2 K) : K :=
   A.a11 * A.a22 - A.a12 * A.a21
 
 /-- Symplectic `2×2` skew-gyrator block `g J_2 = [[0, -g], [g, 0]]`. -/
-def m185_gyratorMat2 {K : Type u} [NonOrderedField K] (g : K) : m185_eMat2 K :=
+def cas_gyratorMat2 {K : Type u} [NonOrderedField K] (g : K) : cas_eMat2 K :=
   ⟨0, -g, g, 0⟩
 
 /-- Single-plane `2×2` dissipative-gyrator reflection block `r I_2 + g J_2 = [[r, -g], [g, r]]`. -/
-def m185_reflMat2 {K : Type u} [NonOrderedField K] (r g : K) : m185_eMat2 K :=
+def cas_reflMat2 {K : Type u} [NonOrderedField K] (r g : K) : cas_eMat2 K :=
   ⟨r, -g, g, r⟩
 
 private theorem p185e_det2_symplectic_plane_casimir {K : Type u} [NonOrderedField K]
     (q r g : K) :
-    m185_det2
-      (m185_subMat2 m185_idMat2
-        (m185_scaleMat2 (NonOrderedField.sq q)
-          (m185_mulMat2 (m185_reflMat2 r g) (m185_reflMat2 r g)))) =
+    cas_det2
+      (cas_subMat2 cas_idMat2
+        (cas_scaleMat2 (NonOrderedField.sq q)
+          (cas_mulMat2 (cas_reflMat2 r g) (cas_reflMat2 r g)))) =
       NonOrderedField.sq (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq g)) -
         (4 : K) * NonOrderedField.sq q * NonOrderedField.sq r := by
-  unfold m185_det2 m185_subMat2 m185_idMat2 m185_scaleMat2 m185_mulMat2 m185_reflMat2
+  unfold cas_det2 cas_subMat2 cas_idMat2 cas_scaleMat2 cas_mulMat2 cas_reflMat2
   dsimp only
   let Q := NonOrderedField.sq q
   let R := NonOrderedField.sq r
@@ -9673,9 +9673,9 @@ private theorem p185e_det2_symplectic_plane_casimir {K : Type u} [NonOrderedFiel
     rfl
   have h12 : r * (-g) + (-g) * r = -((2 : K) * (r * g)) := by
     rw [NonOrderedField.mul_neg, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, NonOrderedField.mul_comm g r,
-        ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (r * g)]
+        ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (r * g)]
   have h21 : g * r + r * g = (2 : K) * (r * g) := by
-    rw [NonOrderedField.mul_comm g r, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (r * g)]
+    rw [NonOrderedField.mul_comm g r, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (r * g)]
   have h22 : g * (-g) + r * r = R - G := by
     rw [NonOrderedField.mul_neg, NonOrderedField.add_comm, ← NonOrderedField.sub_eq_add_neg]
     rfl
@@ -9735,7 +9735,7 @@ private theorem p185e_det2_symplectic_plane_casimir {K : Type u} [NonOrderedFiel
           NonOrderedField.add_assoc (A * A) (A * B + A * B) (B * B),
           NonOrderedField.add_comm (A * B + A * B) (B * B),
           ← NonOrderedField.add_assoc (A * A) (B * B) (A * B + A * B),
-          ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (A * B)]
+          ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (A * B)]
     have h_m : (A - B) * (A - B) = (A * A + B * B) - (2 : K) * (A * B) := by
       rw [NonOrderedField.sub_eq_add_neg A B,
           NonOrderedField.bilinear_four_term_identity A (-B) A (-B),
@@ -9746,7 +9746,7 @@ private theorem p185e_det2_symplectic_plane_casimir {K : Type u} [NonOrderedFiel
           NonOrderedField.add_comm (-(A * B) + -(A * B)) (B * B),
           ← NonOrderedField.add_assoc (A * A) (B * B) (-(A * B) + -(A * B)),
           ← _root_.AxiomaticCircuits.NonOrderedField.neg_add (A * B) (A * B), ← NonOrderedField.sub_eq_add_neg,
-          ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (A * B)]
+          ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (A * B)]
     rw [h_p, h_m,
         NonOrderedField.sub_eq_add_neg ((A * A + B * B) + (2 : K) * (A * B))
           ((A * A + B * B) - (2 : K) * (A * B)),
@@ -9830,13 +9830,13 @@ private theorem p185e_plane_factor_gt_one {F : Type u} [OrderedField F]
     (sq_nonneg (sq q * (sq r + sq g)))
 
 /-- `3D` vector over `K`. -/
-structure m185_eVec3 (K : Type u) where
+structure cas_eVec3 (K : Type u) where
   x : K
   y : K
   z : K
 
 /-- `3×3` matrix over `K`. -/
-structure m185_eMat3 (K : Type u) where
+structure cas_eMat3 (K : Type u) where
   a11 : K
   a12 : K
   a13 : K
@@ -9847,7 +9847,7 @@ structure m185_eMat3 (K : Type u) where
   a32 : K
   a33 : K
 
-private theorem p185e_mat3_ext {K : Type u} {A B : m185_eMat3 K}
+private theorem p185e_mat3_ext {K : Type u} {A B : cas_eMat3 K}
     (h11 : A.a11 = B.a11) (h12 : A.a12 = B.a12) (h13 : A.a13 = B.a13)
     (h21 : A.a21 = B.a21) (h22 : A.a22 = B.a22) (h23 : A.a23 = B.a23)
     (h31 : A.a31 = B.a31) (h32 : A.a32 = B.a32) (h33 : A.a33 = B.a33) : A = B := by
@@ -9857,36 +9857,36 @@ private theorem p185e_mat3_ext {K : Type u} {A B : m185_eMat3 K}
   rw [h11, h12, h13, h21, h22, h23, h31, h32, h33]
 
 /-- `3×3` identity matrix `I_3`. -/
-def m185_idMat3 {K : Type u} [NonOrderedField K] : m185_eMat3 K :=
+def cas_idMat3 {K : Type u} [NonOrderedField K] : cas_eMat3 K :=
   ⟨1, 0, 0, 0, 1, 0, 0, 0, 1⟩
 
 /-- Entrywise addition `A + B` of `3×3` matrices. -/
-def m185_addMat3 {K : Type u} [NonOrderedField K] (A B : m185_eMat3 K) : m185_eMat3 K :=
+def cas_addMat3 {K : Type u} [NonOrderedField K] (A B : cas_eMat3 K) : cas_eMat3 K :=
   ⟨A.a11 + B.a11, A.a12 + B.a12, A.a13 + B.a13,
    A.a21 + B.a21, A.a22 + B.a22, A.a23 + B.a23,
    A.a31 + B.a31, A.a32 + B.a32, A.a33 + B.a33⟩
 
 /-- Entrywise subtraction `A - B` of `3×3` matrices. -/
-def m185_subMat3 {K : Type u} [NonOrderedField K] (A B : m185_eMat3 K) : m185_eMat3 K :=
+def cas_subMat3 {K : Type u} [NonOrderedField K] (A B : cas_eMat3 K) : cas_eMat3 K :=
   ⟨A.a11 - B.a11, A.a12 - B.a12, A.a13 - B.a13,
    A.a21 - B.a21, A.a22 - B.a22, A.a23 - B.a23,
    A.a31 - B.a31, A.a32 - B.a32, A.a33 - B.a33⟩
 
 /-- Scalar multiplication `c • A` of a `3×3` matrix. -/
-def m185_scaleMat3 {K : Type u} [NonOrderedField K] (c : K) (A : m185_eMat3 K) : m185_eMat3 K :=
+def cas_scaleMat3 {K : Type u} [NonOrderedField K] (c : K) (A : cas_eMat3 K) : cas_eMat3 K :=
   ⟨c * A.a11, c * A.a12, c * A.a13,
    c * A.a21, c * A.a22, c * A.a23,
    c * A.a31, c * A.a32, c * A.a33⟩
 
 /-- `3×3` matrix-vector product `M * v`. -/
-def m185_mulMat3Vec3 {K : Type u} [NonOrderedField K]
-    (M : m185_eMat3 K) (v : m185_eVec3 K) : m185_eVec3 K :=
+def cas_mulMat3Vec3 {K : Type u} [NonOrderedField K]
+    (M : cas_eMat3 K) (v : cas_eVec3 K) : cas_eVec3 K :=
   { x := (M.a11 * v.x + M.a12 * v.y) + M.a13 * v.z
     y := (M.a21 * v.x + M.a22 * v.y) + M.a23 * v.z
     z := (M.a31 * v.x + M.a32 * v.y) + M.a33 * v.z }
 
 /-- `3×3` matrix multiplication `A * B`. -/
-def m185_mulMat3 {K : Type u} [NonOrderedField K] (A B : m185_eMat3 K) : m185_eMat3 K :=
+def cas_mulMat3 {K : Type u} [NonOrderedField K] (A B : cas_eMat3 K) : cas_eMat3 K :=
   { a11 := (A.a11 * B.a11 + A.a12 * B.a21) + A.a13 * B.a31
     a12 := (A.a11 * B.a12 + A.a12 * B.a22) + A.a13 * B.a32
     a13 := (A.a11 * B.a13 + A.a12 * B.a23) + A.a13 * B.a33
@@ -9898,35 +9898,35 @@ def m185_mulMat3 {K : Type u} [NonOrderedField K] (A B : m185_eMat3 K) : m185_eM
     a33 := (A.a31 * B.a13 + A.a32 * B.a23) + A.a33 * B.a33 }
 
 /-- Exact `3×3` cofactor determinant `det3(M)`. -/
-def m185_det3 {K : Type u} [NonOrderedField K] (M : m185_eMat3 K) : K :=
+def cas_det3 {K : Type u} [NonOrderedField K] (M : cas_eMat3 K) : K :=
   (M.a11 * (M.a22 * M.a33 - M.a23 * M.a32) -
    M.a12 * (M.a21 * M.a33 - M.a23 * M.a31)) +
    M.a13 * (M.a21 * M.a32 - M.a22 * M.a31)
 
 /-- General `3×3` skew-symmetric 3D Hall/gyrator matrix
     `G_3D(g1, g2, g3) = [[0, -g3, g2], [g3, 0, -g1], [-g2, g1, 0]]`. -/
-def m185_gyrator3D {K : Type u} [NonOrderedField K] (g1 g2 g3 : K) : m185_eMat3 K :=
+def cas_gyrator3D {K : Type u} [NonOrderedField K] (g1 g2 g3 : K) : cas_eMat3 K :=
   { a11 := 0,   a12 := -g3, a13 := g2
     a21 := g3,  a22 := 0,   a23 := -g1
     a31 := -g2, a32 := g1,  a33 := 0 }
 
 /-- `3D` reflection matrix `R_3D = r * I_3 + G_3D(g1, g2, g3)`. -/
-def m185_refl3D {K : Type u} [NonOrderedField K] (r g1 g2 g3 : K) : m185_eMat3 K :=
-  m185_addMat3 (m185_scaleMat3 r m185_idMat3) (m185_gyrator3D g1 g2 g3)
+def cas_refl3D {K : Type u} [NonOrderedField K] (r g1 g2 g3 : K) : cas_eMat3 K :=
+  cas_addMat3 (cas_scaleMat3 r cas_idMat3) (cas_gyrator3D g1 g2 g3)
 
 private theorem p185e_refl3D_explicit {K : Type u} [NonOrderedField K] (r g1 g2 g3 : K) :
-    m185_refl3D r g1 g2 g3 =
+    cas_refl3D r g1 g2 g3 =
       ⟨r, -g3, g2,
        g3, r, -g1,
        -g2, g1, r⟩ := by
-  unfold m185_refl3D m185_addMat3 m185_scaleMat3 m185_idMat3 m185_gyrator3D
+  unfold cas_refl3D cas_addMat3 cas_scaleMat3 cas_idMat3 cas_gyrator3D
   apply p185e_mat3_ext <;> dsimp only <;>
     first
     | (rw [_root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.add_zero])
     | (rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.zero_add])
 
 private def p185e_rank1Skew3D {K : Type u} [NonOrderedField K]
-    (a b c g1 g2 g3 : K) : m185_eMat3 K :=
+    (a b c g1 g2 g3 : K) : cas_eMat3 K :=
   { a11 := a + c * (g1 * g1)
     a12 := -(b * g3) + c * (g1 * g2)
     a13 := b * g2 + c * (g1 * g3)
@@ -10021,7 +10021,7 @@ private theorem p185e_rank1_skew_cofactor12 {K : Type u} [NonOrderedField K]
 private theorem p185e_det3_rank1_skew_formula {K : Type u} [NonOrderedField K]
     (a b c g1 g2 g3 : K) :
     let S := (g1 * g1 + g2 * g2) + g3 * g3
-    m185_det3 (p185e_rank1Skew3D a b c g1 g2 g3) =
+    cas_det3 (p185e_rank1Skew3D a b c g1 g2 g3) =
       (a + c * S) * (a * a + (b * b) * S) := by
   dsimp only
   let S := (g1 * g1 + g2 * g2) + g3 * g3
@@ -10103,7 +10103,7 @@ private theorem p185e_det3_rank1_skew_formula {K : Type u} [NonOrderedField K]
           NonOrderedField.mul_comm M.a31 M.a22]
     rw [h_lhs_neg, h_sym, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_mul (b * g2) U,
         _root_.AxiomaticCircuits.NonOrderedField.neg_neg ((b * g2) * U), ← NonOrderedField.sub_eq_add_neg]
-  unfold m185_det3
+  unfold cas_det3
   rw [hC11, hnC12, hC13]
   have h1 : M.a11 * (a * U - (g1 * g1) * V) = (M.a11 * a) * U - (M.a11 * (g1 * g1)) * V := by
     rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub,
@@ -10248,19 +10248,19 @@ private theorem p185e_det3_rank1_skew_formula {K : Type u} [NonOrderedField K]
 
 private theorem p185e_casimir3D_eq_rank1_skew {K : Type u} [NonOrderedField K]
     (q r g1 g2 g3 : K) :
-    let R3 := m185_refl3D r g1 g2 g3
+    let R3 := cas_refl3D r g1 g2 g3
     let S := (g1 * g1 + g2 * g2) + g3 * g3
     let Q := NonOrderedField.sq q
-    m185_subMat3 m185_idMat3 (m185_scaleMat3 Q (m185_mulMat3 R3 R3)) =
+    cas_subMat3 cas_idMat3 (cas_scaleMat3 Q (cas_mulMat3 R3 R3)) =
       p185e_rank1Skew3D (1 - Q * (r * r - S)) (-((2 : K) * (Q * r))) (-Q) g1 g2 g3 := by
   dsimp only
   rw [p185e_refl3D_explicit r g1 g2 g3]
-  unfold m185_idMat3 m185_scaleMat3 m185_subMat3 m185_mulMat3 p185e_rank1Skew3D
+  unfold cas_idMat3 cas_scaleMat3 cas_subMat3 cas_mulMat3 p185e_rank1Skew3D
   let Q := NonOrderedField.sq q
   let S := (g1 * g1 + g2 * g2) + g3 * g3
   have h2r : ∀ x : K, (r * x + x * r) = (2 : K) * (r * x) := by
     intro x
-    rw [NonOrderedField.mul_comm x r, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (r * x)]
+    rw [NonOrderedField.mul_comm x r, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (r * x)]
   have h_diag_sub : ∀ (x y z : K),
       1 - Q * ((r * r + (-z) * z) + (-y) * y) =
         (1 - Q * (r * r - ((x * x + y * y) + z * z))) + (-Q) * (x * x) := by
@@ -10300,7 +10300,7 @@ private theorem p185e_casimir3D_eq_rank1_skew {K : Type u} [NonOrderedField K]
   · -- (1,2)
     rw [NonOrderedField.mul_neg r g3, _root_.AxiomaticCircuits.NonOrderedField.neg_mul g3 r,
         NonOrderedField.mul_comm g3 r, ← _root_.AxiomaticCircuits.NonOrderedField.neg_add,
-        ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (r * g3), NonOrderedField.mul_comm g2 g1,
+        ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (r * g3), NonOrderedField.mul_comm g2 g1,
         _root_.AxiomaticCircuits.NonOrderedField.zero_sub,
         NonOrderedField.left_distrib Q (-((2 : K) * (r * g3))) (g1 * g2),
         NonOrderedField.mul_neg Q ((2 : K) * (r * g3)),
@@ -10349,7 +10349,7 @@ private theorem p185e_casimir3D_eq_rank1_skew {K : Type u} [NonOrderedField K]
     rw [NonOrderedField.mul_neg r g1, _root_.AxiomaticCircuits.NonOrderedField.neg_mul g1 r,
         NonOrderedField.mul_comm g1 r,
         NonOrderedField.add_assoc (g3 * g2) (-(r * g1)) (-(r * g1)),
-        ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (r * g1),
+        ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (r * g1),
         NonOrderedField.mul_comm g3 g2,
         NonOrderedField.add_comm (g2 * g3) (-((2 : K) * (r * g1))),
         _root_.AxiomaticCircuits.NonOrderedField.zero_sub,
@@ -10367,7 +10367,7 @@ private theorem p185e_casimir3D_eq_rank1_skew {K : Type u} [NonOrderedField K]
         NonOrderedField.mul_comm g2 r,
         NonOrderedField.add_comm (-(r * g2)) (g1 * g3),
         NonOrderedField.add_assoc (g1 * g3) (-(r * g2)) (-(r * g2)),
-        ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (r * g2),
+        ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (r * g2),
         NonOrderedField.mul_comm g1 g3,
         NonOrderedField.add_comm (g3 * g1) (-((2 : K) * (r * g2))),
         _root_.AxiomaticCircuits.NonOrderedField.zero_sub,
@@ -10411,11 +10411,11 @@ private theorem p185e_casimir3D_eq_rank1_skew {K : Type u} [NonOrderedField K]
 
 private theorem p185e_det3_casimir_3d_factorization {K : Type u} [NonOrderedField K]
     (q r g1 g2 g3 : K) :
-    let R3 := m185_refl3D r g1 g2 g3
+    let R3 := cas_refl3D r g1 g2 g3
     let S := (NonOrderedField.sq g1 + NonOrderedField.sq g2) + NonOrderedField.sq g3
     let Q := NonOrderedField.sq q
     let R := NonOrderedField.sq r
-    m185_det3 (m185_subMat3 m185_idMat3 (m185_scaleMat3 Q (m185_mulMat3 R3 R3))) =
+    cas_det3 (cas_subMat3 cas_idMat3 (cas_scaleMat3 Q (cas_mulMat3 R3 R3))) =
       (1 - Q * R) * (NonOrderedField.sq (1 + Q * (R + S)) - (4 : K) * Q * R) := by
   dsimp only
   rw [p185e_casimir3D_eq_rank1_skew q r g1 g2 g3,
@@ -10473,7 +10473,7 @@ private theorem p185e_det3_casimir_3d_factorization {K : Type u} [NonOrderedFiel
             NonOrderedField.add_assoc (A * A) (A * B + A * B) (B * B),
             NonOrderedField.add_comm (A * B + A * B) (B * B),
             ← NonOrderedField.add_assoc (A * A) (B * B) (A * B + A * B),
-            ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (A * B)]
+            ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (A * B)]
       have h_m : (A - B) * (A - B) = (A * A + B * B) - (2 : K) * (A * B) := by
         rw [NonOrderedField.sub_eq_add_neg A B,
             NonOrderedField.bilinear_four_term_identity A (-B) A (-B),
@@ -10484,7 +10484,7 @@ private theorem p185e_det3_casimir_3d_factorization {K : Type u} [NonOrderedFiel
             NonOrderedField.add_comm (-(A * B) + -(A * B)) (B * B),
             ← NonOrderedField.add_assoc (A * A) (B * B) (-(A * B) + -(A * B)),
             ← _root_.AxiomaticCircuits.NonOrderedField.neg_add (A * B) (A * B), ← NonOrderedField.sub_eq_add_neg,
-            ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (A * B)]
+            ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (A * B)]
       rw [h_p, h_m,
           NonOrderedField.sub_eq_add_neg ((A * A + B * B) + (2 : K) * (A * B))
             ((A * A + B * B) - (2 : K) * (A * B)),
@@ -10515,7 +10515,7 @@ private theorem p185e_det3_casimir_3d_factorization {K : Type u} [NonOrderedFiel
   rw [h1, h2]
 
 /-- `4×4` matrix over `K`. -/
-structure m185_eMat4 (K : Type u) where
+structure cas_eMat4 (K : Type u) where
   a11 : K
   a12 : K
   a13 : K
@@ -10533,7 +10533,7 @@ structure m185_eMat4 (K : Type u) where
   a43 : K
   a44 : K
 
-private theorem p185e_mat4_ext {K : Type u} {A B : m185_eMat4 K}
+private theorem p185e_mat4_ext {K : Type u} {A B : cas_eMat4 K}
     (h11 : A.a11 = B.a11) (h12 : A.a12 = B.a12) (h13 : A.a13 = B.a13) (h14 : A.a14 = B.a14)
     (h21 : A.a21 = B.a21) (h22 : A.a22 = B.a22) (h23 : A.a23 = B.a23) (h24 : A.a24 = B.a24)
     (h31 : A.a31 = B.a31) (h32 : A.a32 = B.a32) (h33 : A.a33 = B.a33) (h34 : A.a34 = B.a34)
@@ -10545,35 +10545,35 @@ private theorem p185e_mat4_ext {K : Type u} {A B : m185_eMat4 K}
   rw [h11, h12, h13, h14, h21, h22, h23, h24, h31, h32, h33, h34, h41, h42, h43, h44]
 
 /-- `4×4` identity matrix `I_4`. -/
-def m185_idMat4 {K : Type u} [NonOrderedField K] : m185_eMat4 K :=
+def cas_idMat4 {K : Type u} [NonOrderedField K] : cas_eMat4 K :=
   ⟨1, 0, 0, 0,
    0, 1, 0, 0,
    0, 0, 1, 0,
    0, 0, 0, 1⟩
 
 /-- Entrywise addition `A + B` of `4×4` matrices. -/
-def m185_addMat4 {K : Type u} [NonOrderedField K] (A B : m185_eMat4 K) : m185_eMat4 K :=
+def cas_addMat4 {K : Type u} [NonOrderedField K] (A B : cas_eMat4 K) : cas_eMat4 K :=
   ⟨A.a11 + B.a11, A.a12 + B.a12, A.a13 + B.a13, A.a14 + B.a14,
    A.a21 + B.a21, A.a22 + B.a22, A.a23 + B.a23, A.a24 + B.a24,
    A.a31 + B.a31, A.a32 + B.a32, A.a33 + B.a33, A.a34 + B.a34,
    A.a41 + B.a41, A.a42 + B.a42, A.a43 + B.a43, A.a44 + B.a44⟩
 
 /-- Entrywise subtraction `A - B` of `4×4` matrices. -/
-def m185_subMat4 {K : Type u} [NonOrderedField K] (A B : m185_eMat4 K) : m185_eMat4 K :=
+def cas_subMat4 {K : Type u} [NonOrderedField K] (A B : cas_eMat4 K) : cas_eMat4 K :=
   ⟨A.a11 - B.a11, A.a12 - B.a12, A.a13 - B.a13, A.a14 - B.a14,
    A.a21 - B.a21, A.a22 - B.a22, A.a23 - B.a23, A.a24 - B.a24,
    A.a31 - B.a31, A.a32 - B.a32, A.a33 - B.a33, A.a34 - B.a34,
    A.a41 - B.a41, A.a42 - B.a42, A.a43 - B.a43, A.a44 - B.a44⟩
 
 /-- Scalar multiplication `c • A` of a `4×4` matrix. -/
-def m185_scaleMat4 {K : Type u} [NonOrderedField K] (c : K) (A : m185_eMat4 K) : m185_eMat4 K :=
+def cas_scaleMat4 {K : Type u} [NonOrderedField K] (c : K) (A : cas_eMat4 K) : cas_eMat4 K :=
   ⟨c * A.a11, c * A.a12, c * A.a13, c * A.a14,
    c * A.a21, c * A.a22, c * A.a23, c * A.a24,
    c * A.a31, c * A.a32, c * A.a33, c * A.a34,
    c * A.a41, c * A.a42, c * A.a43, c * A.a44⟩
 
 /-- `4×4` matrix multiplication `A * B`. -/
-def m185_mulMat4 {K : Type u} [NonOrderedField K] (A B : m185_eMat4 K) : m185_eMat4 K :=
+def cas_mulMat4 {K : Type u} [NonOrderedField K] (A B : cas_eMat4 K) : cas_eMat4 K :=
   { a11 := ((A.a11 * B.a11 + A.a12 * B.a21) + A.a13 * B.a31) + A.a14 * B.a41
     a12 := ((A.a11 * B.a12 + A.a12 * B.a22) + A.a13 * B.a32) + A.a14 * B.a42
     a13 := ((A.a11 * B.a13 + A.a12 * B.a23) + A.a13 * B.a33) + A.a14 * B.a43
@@ -10592,19 +10592,19 @@ def m185_mulMat4 {K : Type u} [NonOrderedField K] (A B : m185_eMat4 K) : m185_eM
     a44 := ((A.a41 * B.a14 + A.a42 * B.a24) + A.a43 * B.a34) + A.a44 * B.a44 }
 
 /-- Exact `4×4` Laplace cofactor determinant `det4(M)`. -/
-def m185_det4 {K : Type u} [NonOrderedField K] (M : m185_eMat4 K) : K :=
-  ((M.a11 * m185_det3 ⟨M.a22, M.a23, M.a24, M.a32, M.a33, M.a34, M.a42, M.a43, M.a44⟩ -
-    M.a12 * m185_det3 ⟨M.a21, M.a23, M.a24, M.a31, M.a33, M.a34, M.a41, M.a43, M.a44⟩) +
-    M.a13 * m185_det3 ⟨M.a21, M.a22, M.a24, M.a31, M.a32, M.a34, M.a41, M.a42, M.a44⟩) -
-    M.a14 * m185_det3 ⟨M.a21, M.a22, M.a23, M.a31, M.a32, M.a33, M.a41, M.a42, M.a43⟩
+def cas_det4 {K : Type u} [NonOrderedField K] (M : cas_eMat4 K) : K :=
+  ((M.a11 * cas_det3 ⟨M.a22, M.a23, M.a24, M.a32, M.a33, M.a34, M.a42, M.a43, M.a44⟩ -
+    M.a12 * cas_det3 ⟨M.a21, M.a23, M.a24, M.a31, M.a33, M.a34, M.a41, M.a43, M.a44⟩) +
+    M.a13 * cas_det3 ⟨M.a21, M.a22, M.a24, M.a31, M.a32, M.a34, M.a41, M.a42, M.a44⟩) -
+    M.a14 * cas_det3 ⟨M.a21, M.a22, M.a23, M.a31, M.a32, M.a33, M.a41, M.a42, M.a43⟩
 
 /-- Exact `4×4` Second-Chern skew-symmetric Pfaffian `pfaffian4(M) = M_12 M_34 - M_13 M_24 + M_14 M_23`. -/
-def m185_pfaffian4Chern {K : Type u} [NonOrderedField K] (M : m185_eMat4 K) : K :=
+def cas_pfaffian4Chern {K : Type u} [NonOrderedField K] (M : cas_eMat4 K) : K :=
   (M.a12 * M.a34 - M.a13 * M.a24) + M.a14 * M.a23
 
 /-- Block-diagonal `4×4` matrix `diag(A, B)` from two `2×2` blocks `A, B`. -/
-def m185_blockDiagMat4 {K : Type u} [NonOrderedField K]
-    (A B : m185_eMat2 K) : m185_eMat4 K :=
+def cas_blockDiagMat4 {K : Type u} [NonOrderedField K]
+    (A B : cas_eMat2 K) : cas_eMat4 K :=
   ⟨A.a11, A.a12, 0,     0,
    A.a21, A.a22, 0,     0,
    0,     0,     B.a11, B.a12,
@@ -10612,32 +10612,32 @@ def m185_blockDiagMat4 {K : Type u} [NonOrderedField K]
 
 /-- `4D` Tesseract dual-plane gyrator `G_4D(g_xy, g_zw) = diag(g_xy J_2, g_zw J_2)`
     with `J_2 = [[0, -1], [1, 0]]`. -/
-def m185_dualPlaneGyrator4D {K : Type u} [NonOrderedField K] (g_xy g_zw : K) : m185_eMat4 K :=
+def cas_dualPlaneGyrator4D {K : Type u} [NonOrderedField K] (g_xy g_zw : K) : cas_eMat4 K :=
   ⟨0,    -g_xy, 0,    0,
    g_xy, 0,     0,    0,
    0,    0,     0,    -g_zw,
    0,    0,     g_zw, 0⟩
 
 /-- `4D` Tesseract dissipative-gyrator reflection operator `R_4D = r * I_4 + G_4D(g_xy, g_zw)`. -/
-def m185_refl4D {K : Type u} [NonOrderedField K] (r g_xy g_zw : K) : m185_eMat4 K :=
-  m185_addMat4 (m185_scaleMat4 r m185_idMat4) (m185_dualPlaneGyrator4D g_xy g_zw)
+def cas_refl4D {K : Type u} [NonOrderedField K] (r g_xy g_zw : K) : cas_eMat4 K :=
+  cas_addMat4 (cas_scaleMat4 r cas_idMat4) (cas_dualPlaneGyrator4D g_xy g_zw)
 
 private theorem p185e_det4_blockDiag {K : Type u} [NonOrderedField K]
-    (A B : m185_eMat2 K) :
-    m185_det4 (m185_blockDiagMat4 A B) = m185_det2 A * m185_det2 B := by
-  unfold m185_det4 m185_blockDiagMat4 m185_det2
+    (A B : cas_eMat2 K) :
+    cas_det4 (cas_blockDiagMat4 A B) = cas_det2 A * cas_det2 B := by
+  unfold cas_det4 cas_blockDiagMat4 cas_det2
   dsimp only
   rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul,
       _root_.AxiomaticCircuits.NonOrderedField.sub_zero, _root_.AxiomaticCircuits.add_zero]
-  have hm1 : m185_det3 ⟨A.a22, 0, 0, 0, B.a11, B.a12, 0, B.a21, B.a22⟩ =
+  have hm1 : cas_det3 ⟨A.a22, 0, 0, 0, B.a11, B.a12, 0, B.a21, B.a22⟩ =
       A.a22 * (B.a11 * B.a22 - B.a12 * B.a21) := by
-    unfold m185_det3
+    unfold cas_det3
     dsimp only
     rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul,
         _root_.AxiomaticCircuits.NonOrderedField.sub_zero, _root_.AxiomaticCircuits.add_zero]
-  have hm2 : m185_det3 ⟨A.a21, 0, 0, 0, B.a11, B.a12, 0, B.a21, B.a22⟩ =
+  have hm2 : cas_det3 ⟨A.a21, 0, 0, 0, B.a11, B.a12, 0, B.a21, B.a22⟩ =
       A.a21 * (B.a11 * B.a22 - B.a12 * B.a21) := by
-    unfold m185_det3
+    unfold cas_det3
     dsimp only
     rw [NonOrderedField.zero_mul, NonOrderedField.zero_mul,
         _root_.AxiomaticCircuits.NonOrderedField.sub_zero, _root_.AxiomaticCircuits.add_zero]
@@ -10645,10 +10645,10 @@ private theorem p185e_det4_blockDiag {K : Type u} [NonOrderedField K]
       ← NonOrderedField.mul_assoc A.a12 A.a21, ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul]
 
 private theorem p185e_blockDiag_mul {K : Type u} [NonOrderedField K]
-    (A1 B1 A2 B2 : m185_eMat2 K) :
-    m185_mulMat4 (m185_blockDiagMat4 A1 B1) (m185_blockDiagMat4 A2 B2) =
-      m185_blockDiagMat4 (m185_mulMat2 A1 A2) (m185_mulMat2 B1 B2) := by
-  unfold m185_mulMat4 m185_blockDiagMat4 m185_mulMat2
+    (A1 B1 A2 B2 : cas_eMat2 K) :
+    cas_mulMat4 (cas_blockDiagMat4 A1 B1) (cas_blockDiagMat4 A2 B2) =
+      cas_blockDiagMat4 (cas_mulMat2 A1 A2) (cas_mulMat2 B1 B2) := by
+  unfold cas_mulMat4 cas_blockDiagMat4 cas_mulMat2
   apply p185e_mat4_ext <;> dsimp only
   · rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
   · rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
@@ -10685,10 +10685,10 @@ private theorem p185e_blockDiag_mul {K : Type u} [NonOrderedField K]
 
 private theorem p185e_refl4D_eq_blockDiag {K : Type u} [NonOrderedField K]
     (r g_xy g_zw : K) :
-    m185_refl4D r g_xy g_zw =
-      m185_blockDiagMat4 (m185_reflMat2 r g_xy) (m185_reflMat2 r g_zw) := by
-  unfold m185_refl4D m185_addMat4 m185_scaleMat4 m185_idMat4 m185_dualPlaneGyrator4D
-         m185_blockDiagMat4 m185_reflMat2
+    cas_refl4D r g_xy g_zw =
+      cas_blockDiagMat4 (cas_reflMat2 r g_xy) (cas_reflMat2 r g_zw) := by
+  unfold cas_refl4D cas_addMat4 cas_scaleMat4 cas_idMat4 cas_dualPlaneGyrator4D
+         cas_blockDiagMat4 cas_reflMat2
   apply p185e_mat4_ext <;> dsimp only <;>
     first
     | (rw [_root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.add_zero])
@@ -10696,18 +10696,18 @@ private theorem p185e_refl4D_eq_blockDiag {K : Type u} [NonOrderedField K]
 
 private theorem p185e_casimir4D_eq_blockDiag {K : Type u} [NonOrderedField K]
     (q r g_xy g_zw : K) :
-    let R4 := m185_refl4D r g_xy g_zw
+    let R4 := cas_refl4D r g_xy g_zw
     let Q := NonOrderedField.sq q
-    m185_subMat4 m185_idMat4 (m185_scaleMat4 Q (m185_mulMat4 R4 R4)) =
-      m185_blockDiagMat4
-        (m185_subMat2 m185_idMat2
-          (m185_scaleMat2 Q (m185_mulMat2 (m185_reflMat2 r g_xy) (m185_reflMat2 r g_xy))))
-        (m185_subMat2 m185_idMat2
-          (m185_scaleMat2 Q (m185_mulMat2 (m185_reflMat2 r g_zw) (m185_reflMat2 r g_zw)))) := by
+    cas_subMat4 cas_idMat4 (cas_scaleMat4 Q (cas_mulMat4 R4 R4)) =
+      cas_blockDiagMat4
+        (cas_subMat2 cas_idMat2
+          (cas_scaleMat2 Q (cas_mulMat2 (cas_reflMat2 r g_xy) (cas_reflMat2 r g_xy))))
+        (cas_subMat2 cas_idMat2
+          (cas_scaleMat2 Q (cas_mulMat2 (cas_reflMat2 r g_zw) (cas_reflMat2 r g_zw)))) := by
   dsimp only
   rw [p185e_refl4D_eq_blockDiag r g_xy g_zw, p185e_blockDiag_mul]
-  unfold m185_subMat4 m185_idMat4 m185_scaleMat4 m185_blockDiagMat4 m185_subMat2
-         m185_idMat2 m185_scaleMat2
+  unfold cas_subMat4 cas_idMat4 cas_scaleMat4 cas_blockDiagMat4 cas_subMat2
+         cas_idMat2 cas_scaleMat2
   apply p185e_mat4_ext <;> dsimp only <;>
     first
     | rfl
@@ -10715,10 +10715,10 @@ private theorem p185e_casimir4D_eq_blockDiag {K : Type u} [NonOrderedField K]
 
 private theorem p185e_det4_casimir_4d_factorization {K : Type u} [NonOrderedField K]
     (q r g_xy g_zw : K) :
-    let R4 := m185_refl4D r g_xy g_zw
+    let R4 := cas_refl4D r g_xy g_zw
     let Q := NonOrderedField.sq q
     let R := NonOrderedField.sq r
-    m185_det4 (m185_subMat4 m185_idMat4 (m185_scaleMat4 Q (m185_mulMat4 R4 R4))) =
+    cas_det4 (cas_subMat4 cas_idMat4 (cas_scaleMat4 Q (cas_mulMat4 R4 R4))) =
       (NonOrderedField.sq (1 + Q * (R + NonOrderedField.sq g_xy)) - (4 : K) * Q * R) *
       (NonOrderedField.sq (1 + Q * (R + NonOrderedField.sq g_zw)) - (4 : K) * Q * R) := by
   dsimp only
@@ -10730,23 +10730,23 @@ private theorem p185e_det4_casimir_4d_factorization {K : Type u} [NonOrderedFiel
 /-! ### Part E.3: `4D` Tesseract `Q_4` Combinatorics, Explicit `CircuitGraph 16 32` & `(-1)^D` Weyl Parity -/
 
 /-- Pure `Nat` power of `2` (`2^d`). -/
-def m185_natPow2 : Nat → Nat
+def cas_natPow2 : Nat → Nat
   | 0 => 1
-  | d + 1 => 2 * m185_natPow2 d
+  | d + 1 => 2 * cas_natPow2 d
 
 /-- Constructive Pascal binomial coefficient `C(n, k)`. -/
-def m185_weylBinom : Nat → Nat → Nat
+def cas_weylBinom : Nat → Nat → Nat
   | 0, 0 => 1
   | 0, _ + 1 => 0
   | _ + 1, 0 => 1
-  | n + 1, k + 1 => m185_weylBinom n k + m185_weylBinom n (k + 1)
+  | n + 1, k + 1 => cas_weylBinom n k + cas_weylBinom n (k + 1)
 
 /-- Number of `k`-dimensional faces `C(D, k) * 2^(D - k)` of the `D`-hypercube `Q_D`. -/
-def m185_hypercubeKFaceCount (D k : Nat) : Nat :=
-  m185_weylBinom D k * m185_natPow2 (D - k)
+def cas_hypercubeKFaceCount (D k : Nat) : Nat :=
+  cas_weylBinom D k * cas_natPow2 (D - k)
 
 /-- Source vertex `src(n) ∈ {0, ..., 15}` of edge `n < 32` of the 4D Tesseract `Q_4`. -/
-def m185_tesseractSrcNat (n : Nat) : Nat :=
+def cas_tesseractSrcNat (n : Nat) : Nat :=
   let j := n / 8
   let m := n % 8
   match j with
@@ -10756,13 +10756,13 @@ def m185_tesseractSrcNat (n : Nat) : Nat :=
   | _ => m
 
 /-- Destination vertex `dst(n) = src(n) + 2^j ∈ {0, ..., 15}` of edge `n < 32` of `Q_4`. -/
-def m185_tesseractDstNat (n : Nat) : Nat :=
+def cas_tesseractDstNat (n : Nat) : Nat :=
   let j := n / 8
   match j with
-  | 0 => m185_tesseractSrcNat n + 1
-  | 1 => m185_tesseractSrcNat n + 2
-  | 2 => m185_tesseractSrcNat n + 4
-  | _ => m185_tesseractSrcNat n + 8
+  | 0 => cas_tesseractSrcNat n + 1
+  | 1 => cas_tesseractSrcNat n + 2
+  | 2 => cas_tesseractSrcNat n + 4
+  | _ => cas_tesseractSrcNat n + 8
 
 
 
@@ -10778,10 +10778,10 @@ private theorem p185e_not_add_lt_right : ∀ (m c : Nat), ¬ (m + c < c)
 
 
 private theorem p185e_tesseract_edge_bounds (e : Fin 32) :
-    m185_tesseractSrcNat e.val < m185_tesseractDstNat e.val ∧
-    m185_tesseractDstNat e.val < 16 := by
+    cas_tesseractSrcNat e.val < cas_tesseractDstNat e.val ∧
+    cas_tesseractDstNat e.val < 16 := by
   have h_all : ∀ n : Nat, n < 32 →
-      m185_tesseractSrcNat n < m185_tesseractDstNat n ∧ m185_tesseractDstNat n < 16
+      cas_tesseractSrcNat n < cas_tesseractDstNat n ∧ cas_tesseractDstNat n < 16
     | 0, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 1 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 2 14⟩
     | 1, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 3 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 4 12⟩
     | 2, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 5 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 6 10⟩
@@ -10818,36 +10818,36 @@ private theorem p185e_tesseract_edge_bounds (e : Fin 32) :
   exact h_all e.val e.isLt
 
 /-- Explicit `16`-node, `32`-edge `CircuitGraph 16 32` of the 4D Tesseract `Q_4`. -/
-def m185_tesseractGraph : CircuitGraph 16 32 where
+def cas_tesseractGraph : CircuitGraph 16 32 where
   src := fun e =>
-    ⟨m185_tesseractSrcNat e.val,
+    ⟨cas_tesseractSrcNat e.val,
      _root_.FieldLean.Core.shared_567_p185e_nat_lt_trans (p185e_tesseract_edge_bounds e).1 (p185e_tesseract_edge_bounds e).2⟩
   dst := fun e =>
-    ⟨m185_tesseractDstNat e.val, (p185e_tesseract_edge_bounds e).2⟩
+    ⟨cas_tesseractDstNat e.val, (p185e_tesseract_edge_bounds e).2⟩
 
 /-- Natural-number power `x^d` in `OrderedField F`. -/
-def m185_weylPow {F : Type u} [OrderedField F] (x : F) : Nat → F
+def cas_weylPow {F : Type u} [OrderedField F] (x : F) : Nat → F
   | 0 => 1
-  | d + 1 => m185_weylPow x d * x
+  | d + 1 => cas_weylPow x d * x
 
 /-- Alternating Weyl boundary face subtraction sum on an `N^D` Dirichlet hypercube:
     `∑_{k=1}^D (-1)^(D - k) * C(D, k) * N^k`. -/
-def m185_weylFaceSum {F : Type u} [OrderedField F] (D : Nat) (N : F) : F :=
+def cas_weylFaceSum {F : Type u} [OrderedField F] (D : Nat) (N : F) : F :=
   finSum D (fun j : Fin D =>
-    (m185_weylPow (-(1 : F)) (D - (j.val + 1)) *
-      m185_tesseractNatCast (m185_weylBinom D (j.val + 1))) *
-      m185_weylPow N (j.val + 1))
+    (cas_weylPow (-(1 : F)) (D - (j.val + 1)) *
+      cas_tesseractNatCast (cas_weylBinom D (j.val + 1))) *
+      cas_weylPow N (j.val + 1))
 
-private theorem p185e_binom_zero_right : ∀ d : Nat, m185_weylBinom d 0 = 1
+private theorem p185e_binom_zero_right : ∀ d : Nat, cas_weylBinom d 0 = 1
   | 0 => rfl
   | _ + 1 => rfl
 
-private theorem p185e_binom_gt : ∀ (n k : Nat), Nat.le (n + 1) k → m185_weylBinom n k = 0
+private theorem p185e_binom_gt : ∀ (n k : Nat), Nat.le (n + 1) k → cas_weylBinom n k = 0
   | 0, 0, h => False.elim (not_succ_le_zero h)
   | 0, _ + 1, _ => rfl
   | _ + 1, 0, h => False.elim (not_succ_le_zero h)
   | n + 1, k + 1, h => by
-    show m185_weylBinom n k + m185_weylBinom n (k + 1) = 0
+    show cas_weylBinom n k + cas_weylBinom n (k + 1) = 0
     have h1 : Nat.le (n + 1) k := pred_le_pred h
     have h2 : Nat.le (n + 1) (k + 1) := Nat.le.step h1
     rw [p185e_binom_gt n k h1, p185e_binom_gt n (k + 1) h2]
@@ -10886,30 +10886,30 @@ private theorem p185e_finSum_succ_head {F : Type u} [OrderedField F] :
 
 private theorem p185e_weyl_hypercube_corner_parity_identity {F : Type u} [OrderedField F]
     (D : Nat) (N : F) :
-    m185_weylPow (N - 1) D - m185_weylFaceSum D N = m185_weylPow (-(1 : F)) D := by
+    cas_weylPow (N - 1) D - cas_weylFaceSum D N = cas_weylPow (-(1 : F)) D := by
   induction D with
   | zero =>
     show (1 : F) - 0 = 1
     exact sub_zero 1
   | succ d ih =>
     let fA : Nat → F := fun k =>
-      (m185_weylPow (-(1 : F)) (d - k) *
-        m185_tesseractNatCast (m185_weylBinom d k)) *
-        m185_weylPow N (k + 1)
+      (cas_weylPow (-(1 : F)) (d - k) *
+        cas_tesseractNatCast (cas_weylBinom d k)) *
+        cas_weylPow N (k + 1)
     let fB : Fin (d + 1) → F := fun j =>
-      (m185_weylPow (-(1 : F)) ((d + 1) - (j.val + 1)) *
-        m185_tesseractNatCast (m185_weylBinom d (j.val + 1))) *
-        m185_weylPow N (j.val + 1)
+      (cas_weylPow (-(1 : F)) ((d + 1) - (j.val + 1)) *
+        cas_tesseractNatCast (cas_weylBinom d (j.val + 1))) *
+        cas_weylPow N (j.val + 1)
     have h_split :
-        m185_weylFaceSum (d + 1) N =
+        cas_weylFaceSum (d + 1) N =
           finSum (d + 1) (fun j => fA j.val) + finSum (d + 1) fB := by
-      unfold m185_weylFaceSum
+      unfold cas_weylFaceSum
       rw [← _root_.AxiomaticCircuits.shared_651_p186e_finSum_add (d + 1) (fun j => fA j.val) fB]
       apply _root_.AxiomaticCircuits.shared_922_p177g4_finSum_congr
       intro j
-      show (m185_weylPow (-(1 : F)) ((d + 1) - (j.val + 1)) *
-              m185_tesseractNatCast (m185_weylBinom d j.val + m185_weylBinom d (j.val + 1))) *
-              m185_weylPow N (j.val + 1) =
+      show (cas_weylPow (-(1 : F)) ((d + 1) - (j.val + 1)) *
+              cas_tesseractNatCast (cas_weylBinom d j.val + cas_weylBinom d (j.val + 1))) *
+              cas_weylPow N (j.val + 1) =
            fA j.val + fB j
       have h_sub : (d + 1) - (j.val + 1) = d - j.val :=
         _root_.FieldLean.Core.uNat_succ_sub_succ d j.val
@@ -10918,68 +10918,68 @@ private theorem p185e_weyl_hypercube_corner_parity_identity {F : Type u} [Ordere
       rw [h_sub]
     have h_sumA :
         finSum (d + 1) (fun j => fA j.val) =
-          m185_weylPow (-(1 : F)) d * N + m185_weylFaceSum d N * N := by
+          cas_weylPow (-(1 : F)) d * N + cas_weylFaceSum d N * N := by
       rw [p185e_finSum_succ_head d fA]
-      have hfA0 : fA 0 = m185_weylPow (-(1 : F)) d * N := by
-        show (m185_weylPow (-(1 : F)) (d - 0) *
-                m185_tesseractNatCast (m185_weylBinom d 0)) *
-                (1 * N) = m185_weylPow (-(1 : F)) d * N
+      have hfA0 : fA 0 = cas_weylPow (-(1 : F)) d * N := by
+        show (cas_weylPow (-(1 : F)) (d - 0) *
+                cas_tesseractNatCast (cas_weylBinom d 0)) *
+                (1 * N) = cas_weylPow (-(1 : F)) d * N
         have hd0 : d - 0 = d := rfl
         rw [hd0, p185e_binom_zero_right d, p185e_natCast_one, mul_one, one_mul]
       have hfA_tail :
-          finSum d (fun m : Fin d => fA (m.val + 1)) = m185_weylFaceSum d N * N := by
-        unfold m185_weylFaceSum
-        rw [← _root_.AxiomaticCircuits.m69_finSum_mul_right d _ N]
+          finSum d (fun m : Fin d => fA (m.val + 1)) = cas_weylFaceSum d N * N := by
+        unfold cas_weylFaceSum
+        rw [← _root_.AxiomaticCircuits.walsh_finSum_mul_right d _ N]
         apply _root_.AxiomaticCircuits.shared_922_p177g4_finSum_congr
         intro m
-        show (m185_weylPow (-(1 : F)) (d - (m.val + 1)) *
-                m185_tesseractNatCast (m185_weylBinom d (m.val + 1))) *
-                (m185_weylPow N (m.val + 1) * N) =
-             ((m185_weylPow (-(1 : F)) (d - (m.val + 1)) *
-                m185_tesseractNatCast (m185_weylBinom d (m.val + 1))) *
-                m185_weylPow N (m.val + 1)) * N
+        show (cas_weylPow (-(1 : F)) (d - (m.val + 1)) *
+                cas_tesseractNatCast (cas_weylBinom d (m.val + 1))) *
+                (cas_weylPow N (m.val + 1) * N) =
+             ((cas_weylPow (-(1 : F)) (d - (m.val + 1)) *
+                cas_tesseractNatCast (cas_weylBinom d (m.val + 1))) *
+                cas_weylPow N (m.val + 1)) * N
         rw [← mul_assoc]
       rw [hfA0, hfA_tail]
-    have h_sumB : finSum (d + 1) fB = -(m185_weylFaceSum d N) := by
-      show finSum d (fun i => fB (castSuccFin i)) + fB (lastFin d) = -(m185_weylFaceSum d N)
+    have h_sumB : finSum (d + 1) fB = -(cas_weylFaceSum d N) := by
+      show finSum d (fun i => fB (castSuccFin i)) + fB (lastFin d) = -(cas_weylFaceSum d N)
       have h_last0 : fB (lastFin d) = 0 := by
-        show (m185_weylPow (-(1 : F)) ((d + 1) - (d + 1)) *
-                m185_tesseractNatCast (m185_weylBinom d (d + 1))) *
-                m185_weylPow N (d + 1) = 0
+        show (cas_weylPow (-(1 : F)) ((d + 1) - (d + 1)) *
+                cas_tesseractNatCast (cas_weylBinom d (d + 1))) *
+                cas_weylPow N (d + 1) = 0
         rw [p185e_binom_gt d (d + 1) Nat.le.refl]
-        show (m185_weylPow (-(1 : F)) ((d + 1) - (d + 1)) * 0) * m185_weylPow N (d + 1) = 0
+        show (cas_weylPow (-(1 : F)) ((d + 1) - (d + 1)) * 0) * cas_weylPow N (d + 1) = 0
         rw [mul_zero, zero_mul]
       rw [h_last0, add_zero]
-      unfold m185_weylFaceSum
+      unfold cas_weylFaceSum
       rw [← p185e_finSum_neg d]
       apply _root_.AxiomaticCircuits.shared_922_p177g4_finSum_congr
       intro i
       have h_exp : (d + 1) - (i.val + 1) = (d - (i.val + 1)) + 1 := by
         rw [_root_.FieldLean.Core.uNat_succ_sub_succ d i.val]
         exact p185e_sub_eq_sub_succ_add_one d i.val i.isLt
-      show (m185_weylPow (-(1 : F)) ((d + 1) - (i.val + 1)) *
-              m185_tesseractNatCast (m185_weylBinom d (i.val + 1))) *
-              m185_weylPow N (i.val + 1) =
-           -(((m185_weylPow (-(1 : F)) (d - (i.val + 1)) *
-              m185_tesseractNatCast (m185_weylBinom d (i.val + 1))) *
-              m185_weylPow N (i.val + 1)))
+      show (cas_weylPow (-(1 : F)) ((d + 1) - (i.val + 1)) *
+              cas_tesseractNatCast (cas_weylBinom d (i.val + 1))) *
+              cas_weylPow N (i.val + 1) =
+           -(((cas_weylPow (-(1 : F)) (d - (i.val + 1)) *
+              cas_tesseractNatCast (cas_weylBinom d (i.val + 1))) *
+              cas_weylPow N (i.val + 1)))
       rw [h_exp]
-      show ((m185_weylPow (-(1 : F)) (d - (i.val + 1)) * (-(1 : F))) *
-              m185_tesseractNatCast (m185_weylBinom d (i.val + 1))) *
-              m185_weylPow N (i.val + 1) = _
-      rw [mul_neg (m185_weylPow (-(1 : F)) (d - (i.val + 1))) 1, mul_one,
+      show ((cas_weylPow (-(1 : F)) (d - (i.val + 1)) * (-(1 : F))) *
+              cas_tesseractNatCast (cas_weylBinom d (i.val + 1))) *
+              cas_weylPow N (i.val + 1) = _
+      rw [mul_neg (cas_weylPow (-(1 : F)) (d - (i.val + 1))) 1, mul_one,
           neg_mul, neg_mul]
-    have h_pow_d : m185_weylPow (N - 1) d = m185_weylFaceSum d N + m185_weylPow (-(1 : F)) d := by
-      rw [← ih, add_comm (m185_weylFaceSum d N), _root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel]
+    have h_pow_d : cas_weylPow (N - 1) d = cas_weylFaceSum d N + cas_weylPow (-(1 : F)) d := by
+      rw [← ih, add_comm (cas_weylFaceSum d N), _root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel]
     rw [h_split, h_sumA, h_sumB]
-    show m185_weylPow (N - 1) d * (N - 1) -
-           ((m185_weylPow (-(1 : F)) d * N + m185_weylFaceSum d N * N) + -(m185_weylFaceSum d N)) =
-         m185_weylPow (-(1 : F)) d * (-(1 : F))
-    rw [h_pow_d, add_mul, mul_sub (m185_weylFaceSum d N) N 1, mul_one,
-        mul_sub (m185_weylPow (-(1 : F)) d) N 1, mul_one,
-        mul_neg (m185_weylPow (-(1 : F)) d) 1, mul_one]
-    let S_d := m185_weylFaceSum d N
-    let P_d := m185_weylPow (-(1 : F)) d
+    show cas_weylPow (N - 1) d * (N - 1) -
+           ((cas_weylPow (-(1 : F)) d * N + cas_weylFaceSum d N * N) + -(cas_weylFaceSum d N)) =
+         cas_weylPow (-(1 : F)) d * (-(1 : F))
+    rw [h_pow_d, add_mul, mul_sub (cas_weylFaceSum d N) N 1, mul_one,
+        mul_sub (cas_weylPow (-(1 : F)) d) N 1, mul_one,
+        mul_neg (cas_weylPow (-(1 : F)) d) 1, mul_one]
+    let S_d := cas_weylFaceSum d N
+    let P_d := cas_weylPow (-(1 : F)) d
     show ((S_d * N - S_d) + (P_d * N - P_d)) - ((P_d * N + S_d * N) + -S_d) = -P_d
     rw [add_comm (P_d * N) (S_d * N),
         add_assoc (S_d * N) (P_d * N) (-S_d),
@@ -10997,7 +10997,7 @@ private theorem p185e_weyl_hypercube_corner_parity_identity {F : Type u} [Ordere
 
 /-! ### Theorem 1 (`T185.19` / Blueprint L11): 4D Tesseract Second-Chern Repulsion vs. 3D Stiction -/
 
-/-- **Theorem `T185.19` (`m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction`)**:
+/-- **Theorem `T185.19` (`cas_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction`)**:
     1. **(3D Dead-Axis No-Go)**: Every `3×3` skew-symmetric 3D Hall/gyrator matrix
        `G_3D(g1, g2, g3) = [[0, -g3, g2], [g3, 0, -g1], [-g2, g1, 0]]` has `det3(G_3D) = 0`
        and exact magnetic-axis null-vector `G_3D * [g1, g2, g3]^T = [0, 0, 0]^T`.
@@ -11015,71 +11015,71 @@ private theorem p185e_weyl_hypercube_corner_parity_identity {F : Type u} [Ordere
     4. **(Arbitrary-`D` Weyl Corner Parity)**: By Pascal binomial induction on `D : Nat`,
        `(N - 1)^D - ∑_{k=1}^D (-1)^(D-k) * C(D, k) * N^k = (-1)^D` (`-1` for `D = 1, 3, 5`;
        `+1` for `D = 2, 4` Tesseract), independent of `N`. -/
-theorem m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
+theorem cas_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
     {F : Type u} [OrderedField F]
     (q r g1 g2 g3 g_xy g_zw N : F) :
-    let nc := m185_tesseractNatCast (F := F)
+    let nc := cas_tesseractNatCast (F := F)
     let r_w : F := nc 3 / nc 5
     let g_w : F := nc 4 / nc 5
     let q_w : F := nc 1 / nc 2
-    let R3 := m185_refl3D r g1 g2 g3
-    let R3_w := m185_refl3D r_w (0 : F) (0 : F) g_w
-    let R4 := m185_refl4D r g_xy g_zw
-    let R4_w := m185_refl4D r_w g_w g_w
+    let R3 := cas_refl3D r g1 g2 g3
+    let R3_w := cas_refl3D r_w (0 : F) (0 : F) g_w
+    let R4 := cas_refl4D r g_xy g_zw
+    let R4_w := cas_refl4D r_w g_w g_w
     -- (a) 3D skew-symmetric gyrator singular determinant and magnetic-axis null-vector
-    (m185_det3 (m185_gyrator3D g1 g2 g3) = 0 ∧
-     m185_mulMat3Vec3 (m185_gyrator3D g1 g2 g3) ⟨g1, g2, g3⟩ = ⟨0, 0, 0⟩) ∧
+    (cas_det3 (cas_gyrator3D g1 g2 g3) = 0 ∧
+     cas_mulMat3Vec3 (cas_gyrator3D g1 g2 g3) ⟨g1, g2, g3⟩ = ⟨0, 0, 0⟩) ∧
     -- (b) 3D 3-polarization Casimir factorization and longitudinal `< 1` stiction witness
-    (m185_det3 (m185_subMat3 m185_idMat3 (m185_scaleMat3 (sq q) (m185_mulMat3 R3 R3))) =
+    (cas_det3 (cas_subMat3 cas_idMat3 (cas_scaleMat3 (sq q) (cas_mulMat3 R3 R3))) =
        (1 - sq q * sq r) *
          (sq (1 + sq q * (sq r + ((sq g1 + sq g2) + sq g3))) - (4 : F) * sq q * sq r) ∧
      (q ≠ 0 → r ≠ 0 → 1 - sq q * sq r < 1) ∧
      (1 - sq q_w * sq r_w = nc 91 / nc 100) ∧
      (nc 91 / nc 100 < (1 : F)) ∧
-     m185_det3 (m185_subMat3 m185_idMat3 (m185_scaleMat3 (sq q_w) (m185_mulMat3 R3_w R3_w))) =
+     cas_det3 (cas_subMat3 cas_idMat3 (cas_scaleMat3 (sq q_w) (cas_mulMat3 R3_w R3_w))) =
        nc 43771 / nc 40000) ∧
     -- (c) 4D Tesseract combinatorics, Second-Chern Pfaffian, and omnidirectional `> 1` witness
     ((∀ k : Fin 4,
-        m185_hypercubeKFaceCount 4 k.val =
+        cas_hypercubeKFaceCount 4 k.val =
           match k.val with | 0 => 16 | 1 => 32 | 2 => 24 | _ => 8) ∧
-     ((nc (m185_hypercubeKFaceCount 4 0) - nc (m185_hypercubeKFaceCount 4 1)) +
-      (nc (m185_hypercubeKFaceCount 4 2) - nc (m185_hypercubeKFaceCount 4 3)) = 0) ∧
-     (∀ e : Fin 32, m185_tesseractGraph.src e ≠ m185_tesseractGraph.dst e) ∧
-     m185_pfaffian4Chern (m185_dualPlaneGyrator4D g_xy g_zw) = g_xy * g_zw ∧
-     (g_xy ≠ 0 → g_zw ≠ 0 → m185_pfaffian4Chern (m185_dualPlaneGyrator4D g_xy g_zw) ≠ 0) ∧
-     m185_det4 (m185_dualPlaneGyrator4D g_xy g_zw) = sq (g_xy * g_zw) ∧
-     (g_xy ≠ 0 → g_zw ≠ 0 → (0 : F) < m185_det4 (m185_dualPlaneGyrator4D g_xy g_zw)) ∧
-     m185_det4 (m185_subMat4 m185_idMat4 (m185_scaleMat4 (sq q) (m185_mulMat4 R4 R4))) =
+     ((nc (cas_hypercubeKFaceCount 4 0) - nc (cas_hypercubeKFaceCount 4 1)) +
+      (nc (cas_hypercubeKFaceCount 4 2) - nc (cas_hypercubeKFaceCount 4 3)) = 0) ∧
+     (∀ e : Fin 32, cas_tesseractGraph.src e ≠ cas_tesseractGraph.dst e) ∧
+     cas_pfaffian4Chern (cas_dualPlaneGyrator4D g_xy g_zw) = g_xy * g_zw ∧
+     (g_xy ≠ 0 → g_zw ≠ 0 → cas_pfaffian4Chern (cas_dualPlaneGyrator4D g_xy g_zw) ≠ 0) ∧
+     cas_det4 (cas_dualPlaneGyrator4D g_xy g_zw) = sq (g_xy * g_zw) ∧
+     (g_xy ≠ 0 → g_zw ≠ 0 → (0 : F) < cas_det4 (cas_dualPlaneGyrator4D g_xy g_zw)) ∧
+     cas_det4 (cas_subMat4 cas_idMat4 (cas_scaleMat4 (sq q) (cas_mulMat4 R4 R4))) =
        (sq (1 + sq q * (sq r + sq g_xy)) - (4 : F) * sq q * sq r) *
        (sq (1 + sq q * (sq r + sq g_zw)) - (4 : F) * sq q * sq r) ∧
      (sq (1 + sq q_w * (sq r_w + sq g_w)) - (4 : F) * sq q_w * sq r_w = nc 481 / nc 400) ∧
      ((1 : F) < nc 481 / nc 400) ∧
-     m185_det4 (m185_subMat4 m185_idMat4 (m185_scaleMat4 (sq q_w) (m185_mulMat4 R4_w R4_w))) =
+     cas_det4 (cas_subMat4 cas_idMat4 (cas_scaleMat4 (sq q_w) (cas_mulMat4 R4_w R4_w))) =
        sq (nc 481 / nc 400) ∧
      sq (nc 481 / nc 400) = nc 231361 / nc 160000 ∧
      ((1 : F) < nc 231361 / nc 160000)) ∧
     -- (d) Inductive Weyl bulk/face subtraction identity `(-1)^D` across arbitrary dimension `D`
-    ((∀ D : Nat, m185_weylPow (N - 1) D - m185_weylFaceSum D N = m185_weylPow (-(1 : F)) D) ∧
-     m185_weylPow (-(1 : F)) 1 = -(1 : F) ∧
-     m185_weylPow (-(1 : F)) 2 = (1 : F) ∧
-     m185_weylPow (-(1 : F)) 3 = -(1 : F) ∧
-     m185_weylPow (-(1 : F)) 4 = (1 : F) ∧
-     m185_weylPow (-(1 : F)) 5 = -(1 : F)) := by
+    ((∀ D : Nat, cas_weylPow (N - 1) D - cas_weylFaceSum D N = cas_weylPow (-(1 : F)) D) ∧
+     cas_weylPow (-(1 : F)) 1 = -(1 : F) ∧
+     cas_weylPow (-(1 : F)) 2 = (1 : F) ∧
+     cas_weylPow (-(1 : F)) 3 = -(1 : F) ∧
+     cas_weylPow (-(1 : F)) 4 = (1 : F) ∧
+     cas_weylPow (-(1 : F)) 5 = -(1 : F)) := by
   dsimp only
-  let nc := m185_tesseractNatCast (F := F)
+  let nc := cas_tesseractNatCast (F := F)
   let r_w : F := nc 3 / nc 5
   let g_w : F := nc 4 / nc 5
   let q_w : F := nc 1 / nc 2
-  have h_det3_gyr : m185_det3 (m185_gyrator3D g1 g2 g3) = 0 := by
-    unfold m185_det3 m185_gyrator3D
+  have h_det3_gyr : cas_det3 (cas_gyrator3D g1 g2 g3) = 0 := by
+    unfold cas_det3 cas_gyrator3D
     show ((0 : F) * (0 * 0 - (-g1) * g1) - (-g3) * (g3 * 0 - (-g1) * (-g2))) +
            g2 * (g3 * g1 - 0 * (-g2)) = 0
     rw [zero_mul, mul_zero, zero_mul, sub_zero,
         neg_mul_neg g1 g2, sub_eq_add_neg 0 (g1 * g2), zero_add,
         neg_mul_neg g3 (g1 * g2), sub_eq_add_neg 0 (g3 * (g1 * g2)), zero_add,
         ← mul_assoc g3 g1 g2, mul_comm g2 (g3 * g1), neg_add_cancel]
-  have h_null3_gyr : m185_mulMat3Vec3 (m185_gyrator3D g1 g2 g3) ⟨g1, g2, g3⟩ = ⟨0, 0, 0⟩ := by
-    unfold m185_mulMat3Vec3 m185_gyrator3D
+  have h_null3_gyr : cas_mulMat3Vec3 (cas_gyrator3D g1 g2 g3) ⟨g1, g2, g3⟩ = ⟨0, 0, 0⟩ := by
+    unfold cas_mulMat3Vec3 cas_gyrator3D
     have c1 : ((0 : F) * g1 + (-g3) * g2) + g2 * g3 = 0 := by
       rw [zero_mul, zero_add, neg_mul, mul_comm g3 g2, neg_add_cancel]
     have c2 : (g3 * g1 + (0 : F) * g2) + (-g1) * g3 = 0 := by
@@ -11088,9 +11088,9 @@ theorem m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
       rw [zero_mul, add_zero, neg_mul, mul_comm g2 g1, neg_add_cancel]
     rw [c1, c2, c3]
   have h_det3_cas :
-      m185_det3
-        (m185_subMat3 m185_idMat3
-          (m185_scaleMat3 (sq q) (m185_mulMat3 (m185_refl3D r g1 g2 g3) (m185_refl3D r g1 g2 g3)))) =
+      cas_det3
+        (cas_subMat3 cas_idMat3
+          (cas_scaleMat3 (sq q) (cas_mulMat3 (cas_refl3D r g1 g2 g3) (cas_refl3D r g1 g2 g3)))) =
         (1 - sq q * sq r) *
           (sq (1 + sq q * (sq r + ((sq g1 + sq g2) + sq g3))) - (4 : F) * sq q * sq r) :=
     p185e_det3_casimir_3d_factorization q r g1 g2 g3
@@ -11132,16 +11132,16 @@ theorem m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
     rw [h_1q, h_sq54, h_4qr]
     exact p185e_natRatio_sub (m := 481) rfl
   have h_det3_w :
-      m185_det3
-        (m185_subMat3 m185_idMat3
-          (m185_scaleMat3 (sq q_w)
-            (m185_mulMat3 (m185_refl3D r_w 0 0 g_w) (m185_refl3D r_w 0 0 g_w)))) =
+      cas_det3
+        (cas_subMat3 cas_idMat3
+          (cas_scaleMat3 (sq q_w)
+            (cas_mulMat3 (cas_refl3D r_w 0 0 g_w) (cas_refl3D r_w 0 0 g_w)))) =
         nc 43771 / nc 40000 := by
     have h_fac3 :
-        m185_det3
-          (m185_subMat3 m185_idMat3
-            (m185_scaleMat3 (sq q_w)
-              (m185_mulMat3 (m185_refl3D r_w 0 0 g_w) (m185_refl3D r_w 0 0 g_w)))) =
+        cas_det3
+          (cas_subMat3 cas_idMat3
+            (cas_scaleMat3 (sq q_w)
+              (cas_mulMat3 (cas_refl3D r_w 0 0 g_w) (cas_refl3D r_w 0 0 g_w)))) =
           (1 - sq q_w * sq r_w) *
             (sq (1 + sq q_w * (sq r_w + ((sq (0 : F) + sq (0 : F)) + sq g_w))) -
               (4 : F) * sq q_w * sq r_w) :=
@@ -11151,43 +11151,43 @@ theorem m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
     rw [h0sq, add_zero, zero_add, h_long_w, h_mode_w]
     exact p185e_natRatio_mul 91 99 481 399
   have h_euler :
-      (nc (m185_hypercubeKFaceCount 4 0) - nc (m185_hypercubeKFaceCount 4 1)) +
-      (nc (m185_hypercubeKFaceCount 4 2) - nc (m185_hypercubeKFaceCount 4 3)) = 0 := by
+      (nc (cas_hypercubeKFaceCount 4 0) - nc (cas_hypercubeKFaceCount 4 1)) +
+      (nc (cas_hypercubeKFaceCount 4 2) - nc (cas_hypercubeKFaceCount 4 3)) = 0 := by
     change (nc 16 - nc 32) + (nc 24 - nc 8) = 0
     rw [_root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm, ← p185e_natCast_add 16 24, ← p185e_natCast_add 32 8]
     exact sub_self (nc 40)
-  have h_graph_no_self : ∀ e : Fin 32, m185_tesseractGraph.src e ≠ m185_tesseractGraph.dst e := by
+  have h_graph_no_self : ∀ e : Fin 32, cas_tesseractGraph.src e ≠ cas_tesseractGraph.dst e := by
     intro e heq
-    have hv : (m185_tesseractGraph.src e).val = (m185_tesseractGraph.dst e).val :=
+    have hv : (cas_tesseractGraph.src e).val = (cas_tesseractGraph.dst e).val :=
       congrArg Fin.val heq
     exact nat_ne_of_lt (p185e_tesseract_edge_bounds e).1 hv
-  have h_pf4 : m185_pfaffian4Chern (m185_dualPlaneGyrator4D g_xy g_zw) = g_xy * g_zw := by
-    unfold m185_pfaffian4Chern m185_dualPlaneGyrator4D
+  have h_pf4 : cas_pfaffian4Chern (cas_dualPlaneGyrator4D g_xy g_zw) = g_xy * g_zw := by
+    unfold cas_pfaffian4Chern cas_dualPlaneGyrator4D
     dsimp only
     rw [neg_mul_neg g_xy g_zw, zero_mul, sub_zero, add_zero]
   have h_pf4_ne :
-      g_xy ≠ 0 → g_zw ≠ 0 → m185_pfaffian4Chern (m185_dualPlaneGyrator4D g_xy g_zw) ≠ 0 := by
+      g_xy ≠ 0 → g_zw ≠ 0 → cas_pfaffian4Chern (cas_dualPlaneGyrator4D g_xy g_zw) ≠ 0 := by
     intro hxy hzw
     rw [h_pf4]
     exact NonOrderedField.mul_ne_zero hxy hzw
-  have h_det4_gyr : m185_det4 (m185_dualPlaneGyrator4D g_xy g_zw) = sq (g_xy * g_zw) := by
-    have h_blk : m185_dualPlaneGyrator4D g_xy g_zw =
-        m185_blockDiagMat4 (m185_gyratorMat2 g_xy) (m185_gyratorMat2 g_zw) := rfl
+  have h_det4_gyr : cas_det4 (cas_dualPlaneGyrator4D g_xy g_zw) = sq (g_xy * g_zw) := by
+    have h_blk : cas_dualPlaneGyrator4D g_xy g_zw =
+        cas_blockDiagMat4 (cas_gyratorMat2 g_xy) (cas_gyratorMat2 g_zw) := rfl
     rw [h_blk, p185e_det4_blockDiag]
-    unfold m185_det2 m185_gyratorMat2 sq
+    unfold cas_det2 cas_gyratorMat2 sq
     dsimp only
     rw [zero_mul, neg_mul, neg_mul, sub_eq_add_neg 0 (-(g_xy * g_xy)),
         sub_eq_add_neg 0 (-(g_zw * g_zw)), neg_neg, neg_neg, zero_add, zero_add]
     exact _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm g_xy g_xy g_zw g_zw
   have h_det4_pos :
-      g_xy ≠ 0 → g_zw ≠ 0 → (0 : F) < m185_det4 (m185_dualPlaneGyrator4D g_xy g_zw) := by
+      g_xy ≠ 0 → g_zw ≠ 0 → (0 : F) < cas_det4 (cas_dualPlaneGyrator4D g_xy g_zw) := by
     intro hxy hzw
     rw [h_det4_gyr]
     exact sq_pos_of_ne_zero (NonOrderedField.mul_ne_zero hxy hzw)
   have h_det4_cas :
-      m185_det4
-        (m185_subMat4 m185_idMat4
-          (m185_scaleMat4 (sq q) (m185_mulMat4 (m185_refl4D r g_xy g_zw) (m185_refl4D r g_xy g_zw)))) =
+      cas_det4
+        (cas_subMat4 cas_idMat4
+          (cas_scaleMat4 (sq q) (cas_mulMat4 (cas_refl4D r g_xy g_zw) (cas_refl4D r g_xy g_zw)))) =
         (sq (1 + sq q * (sq r + sq g_xy)) - (4 : F) * sq q * sq r) *
         (sq (1 + sq q * (sq r + sq g_zw)) - (4 : F) * sq q * sq r) :=
     p185e_det4_casimir_4d_factorization q r g_xy g_zw
@@ -11195,14 +11195,14 @@ theorem m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
     rw [← p185e_natRatio_one (F := F)]
     exact p185e_natRatio_lt 80 rfl
   have h_det4_w :
-      m185_det4
-        (m185_subMat4 m185_idMat4
-          (m185_scaleMat4 (sq q_w) (m185_mulMat4 (m185_refl4D r_w g_w g_w) (m185_refl4D r_w g_w g_w)))) =
+      cas_det4
+        (cas_subMat4 cas_idMat4
+          (cas_scaleMat4 (sq q_w) (cas_mulMat4 (cas_refl4D r_w g_w g_w) (cas_refl4D r_w g_w g_w)))) =
         sq (nc 481 / nc 400) := by
     have h_fac4 :
-        m185_det4
-          (m185_subMat4 m185_idMat4
-            (m185_scaleMat4 (sq q_w) (m185_mulMat4 (m185_refl4D r_w g_w g_w) (m185_refl4D r_w g_w g_w)))) =
+        cas_det4
+          (cas_subMat4 cas_idMat4
+            (cas_scaleMat4 (sq q_w) (cas_mulMat4 (cas_refl4D r_w g_w g_w) (cas_refl4D r_w g_w g_w)))) =
           (sq (1 + sq q_w * (sq r_w + sq g_w)) - (4 : F) * sq q_w * sq r_w) *
           (sq (1 + sq q_w * (sq r_w + sq g_w)) - (4 : F) * sq q_w * sq r_w) :=
       p185e_det4_casimir_4d_factorization q_w r_w g_w g_w
@@ -11213,18 +11213,18 @@ theorem m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
   have h_231361_gt_1 : (1 : F) < nc 231361 / nc 160000 := by
     rw [← p185e_natRatio_one (F := F)]
     exact p185e_natRatio_lt 71360 rfl
-  have hp1 : m185_weylPow (-(1 : F)) 1 = -(1 : F) := one_mul (-(1 : F))
-  have hp2 : m185_weylPow (-(1 : F)) 2 = (1 : F) := by
-    show m185_weylPow (-(1 : F)) 1 * (-(1 : F)) = 1
+  have hp1 : cas_weylPow (-(1 : F)) 1 = -(1 : F) := one_mul (-(1 : F))
+  have hp2 : cas_weylPow (-(1 : F)) 2 = (1 : F) := by
+    show cas_weylPow (-(1 : F)) 1 * (-(1 : F)) = 1
     rw [hp1, neg_mul_neg, one_mul]
-  have hp3 : m185_weylPow (-(1 : F)) 3 = -(1 : F) := by
-    show m185_weylPow (-(1 : F)) 2 * (-(1 : F)) = -(1 : F)
+  have hp3 : cas_weylPow (-(1 : F)) 3 = -(1 : F) := by
+    show cas_weylPow (-(1 : F)) 2 * (-(1 : F)) = -(1 : F)
     rw [hp2, one_mul]
-  have hp4 : m185_weylPow (-(1 : F)) 4 = (1 : F) := by
-    show m185_weylPow (-(1 : F)) 3 * (-(1 : F)) = 1
+  have hp4 : cas_weylPow (-(1 : F)) 4 = (1 : F) := by
+    show cas_weylPow (-(1 : F)) 3 * (-(1 : F)) = 1
     rw [hp3, neg_mul_neg, one_mul]
-  have hp5 : m185_weylPow (-(1 : F)) 5 = -(1 : F) := by
-    show m185_weylPow (-(1 : F)) 4 * (-(1 : F)) = -(1 : F)
+  have hp5 : cas_weylPow (-(1 : F)) 5 = -(1 : F) := by
+    show cas_weylPow (-(1 : F)) 4 * (-(1 : F)) = -(1 : F)
     rw [hp4, one_mul]
   exact ⟨⟨h_det3_gyr, h_null3_gyr⟩,
          ⟨h_det3_cas, h_long_lt1, h_long_w, h_91_lt_1, h_det3_w⟩,
@@ -11240,40 +11240,40 @@ theorem m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
 /-! ### Part E.4: Friedrich-Wintgen BIC Vacuum-Noise Cloaking & Fibonacci Anyon Pentagon (`T185.20`) -/
 
 /-- Stored electromagnetic energy `(L * i^2) / 2 + q^2 / (2 * C)` of a single `LC` branch. -/
-def m185_lcBranchEnergy {F : Type u} [OrderedField F] (L C q i : F) : F :=
+def cas_lcBranchEnergy {F : Type u} [OrderedField F] (L C q i : F) : F :=
   (L * sq i) / 2 + sq q / ((2 : F) * C)
 
 /-- Total stored energy of two parallel `LC` resonator branches `(L1, C1)` and `(L2, C2)`. -/
-def m185_twoBranchTotalEnergy {F : Type u} [OrderedField F]
+def cas_twoBranchTotalEnergy {F : Type u} [OrderedField F]
     (L1 C1 L2 C2 q1 i1 q2 i2 : F) : F :=
-  m185_lcBranchEnergy L1 C1 q1 i1 + m185_lcBranchEnergy L2 C2 q2 i2
+  cas_lcBranchEnergy L1 C1 q1 i1 + cas_lcBranchEnergy L2 C2 q2 i2
 
 /-- Antisymmetric dark/BIC charge coordinate `q_BIC = C2 * q1 - C1 * q2`. -/
-def m185_bicCharge {F : Type u} [OrderedField F] (C1 C2 q1 q2 : F) : F :=
+def cas_bicCharge {F : Type u} [OrderedField F] (C1 C2 q1 q2 : F) : F :=
   C2 * q1 - C1 * q2
 
 /-- Antisymmetric dark/BIC flux/current coordinate `i_BIC = L1 * i1 - L2 * i2`. -/
-def m185_bicCurrent {F : Type u} [OrderedField F] (L1 L2 i1 i2 : F) : F :=
+def cas_bicCurrent {F : Type u} [OrderedField F] (L1 L2 i1 i2 : F) : F :=
   L1 * i1 - L2 * i2
 
 /-- Symmetric port-coupled bright-mode energy in `(q1 + q2, i1 + i2)`. -/
-def m185_brightModeEnergy {F : Type u} [OrderedField F]
+def cas_brightModeEnergy {F : Type u} [OrderedField F]
     (L1 C1 L2 C2 q1 i1 q2 i2 : F) : F :=
   ((L1 * L2) * sq (i1 + i2)) / ((2 : F) * (L1 + L2)) +
     sq (q1 + q2) / ((2 : F) * (C1 + C2))
 
 /-- Antisymmetric radiationless Friedrich-Wintgen dark/BIC mode energy in `(q_BIC, i_BIC)`. -/
-def m185_bicModeEnergy {F : Type u} [OrderedField F]
+def cas_bicModeEnergy {F : Type u} [OrderedField F]
     (L1 C1 L2 C2 q1 i1 q2 i2 : F) : F :=
-  sq (m185_bicCurrent L1 L2 i1 i2) / ((2 : F) * (L1 + L2)) +
-    sq (m185_bicCharge C1 C2 q1 q2) / (((2 : F) * (C1 + C2)) * (C1 * C2))
+  sq (cas_bicCurrent L1 L2 i1 i2) / ((2 : F) * (L1 + L2)) +
+    sq (cas_bicCharge C1 C2 q1 q2) / (((2 : F) * (C1 + C2)) * (C1 * C2))
 
 /-- Fibonacci anyon pentagon fusion matrix `F_Fib = [[t, s_tau], [s_tau, -t]]`. -/
-def m185_fibPentagonMat {F : Type u} [OrderedField F] (t s_tau : F) : m185_eMat2 F :=
+def cas_fibPentagonMat {F : Type u} [OrderedField F] (t s_tau : F) : cas_eMat2 F :=
   ⟨t, s_tau, s_tau, -t⟩
 
 /-- Single-channel linear polarizer projection matrix `P1 = [[1, 0], [0, 0]]`. -/
-def m185_polarizerP1 {F : Type u} [OrderedField F] : m185_eMat2 F :=
+def cas_polarizerP1 {F : Type u} [OrderedField F] : cas_eMat2 F :=
   ⟨1, 0, 0, 0⟩
 
 
@@ -11281,9 +11281,9 @@ private theorem p185e_bic_pythagorean_energy_split {F : Type u} [OrderedField F]
     {L1 C1 L2 C2 : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (q1 i1 q2 i2 : F) :
-    m185_twoBranchTotalEnergy L1 C1 L2 C2 q1 i1 q2 i2 =
-      m185_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 +
-      m185_bicModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 := by
+    cas_twoBranchTotalEnergy L1 C1 L2 C2 q1 i1 q2 i2 =
+      cas_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 +
+      cas_bicModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 := by
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hC2_ne : C2 ≠ 0 := ne_of_gt hC2
   have hL12_ne : L1 + L2 ≠ 0 := ne_of_gt (add_pos hL1 hL2)
@@ -11294,8 +11294,8 @@ private theorem p185e_bic_pythagorean_energy_split {F : Type u} [OrderedField F]
   have h2C12_ne : (2 : F) * (C1 + C2) ≠ 0 := NonOrderedField.mul_ne_zero _root_.AxiomaticCircuits.two_ne_zero hC12_ne
   have hD_ne : ((2 : F) * (C1 + C2)) * (C1 * C2) ≠ 0 :=
     NonOrderedField.mul_ne_zero h2C12_ne (NonOrderedField.mul_ne_zero hC1_ne hC2_ne)
-  unfold m185_twoBranchTotalEnergy m185_lcBranchEnergy m185_brightModeEnergy m185_bicModeEnergy
-         m185_bicCurrent m185_bicCharge
+  unfold cas_twoBranchTotalEnergy cas_lcBranchEnergy cas_brightModeEnergy cas_bicModeEnergy
+         cas_bicCurrent cas_bicCharge
   have h_mag :
       (L1 * sq i1) / 2 + (L2 * sq i2) / 2 =
         ((L1 * L2) * sq (i1 + i2)) / ((2 : F) * (L1 + L2)) +
@@ -11306,7 +11306,7 @@ private theorem p185e_bic_pythagorean_energy_split {F : Type u} [OrderedField F]
         ← mul_assoc ((L1 * sq i1) / 2) 2 (L1 + L2), _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ _root_.AxiomaticCircuits.two_ne_zero,
         ← mul_assoc ((L2 * sq i2) / 2) 2 (L1 + L2), _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ _root_.AxiomaticCircuits.two_ne_zero,
         ← add_mul, mul_comm _ (L1 + L2)]
-    exact _root_.AxiomaticCircuits.shared_m133_weighted_lagrange_two_branch_identity L1 L2 i1 i2
+    exact _root_.AxiomaticCircuits.shared_bicZen_weighted_lagrange_two_branch_identity L1 L2 i1 i2
   have h_cap :
       sq q1 / ((2 : F) * C1) + sq q2 / ((2 : F) * C2) =
         sq (q1 + q2) / ((2 : F) * (C1 + C2)) +
@@ -11328,7 +11328,7 @@ private theorem p185e_bic_pythagorean_energy_split {F : Type u} [OrderedField F]
       rw [hp, ← mul_assoc, _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _ h2C2_ne,
           mul_comm (sq q2) ((C1 + C2) * C1), mul_assoc (C1 + C2) C1 (sq q2)]
     rw [p1, p2, ← mul_add (C1 + C2)]
-    have h_lag := _root_.AxiomaticCircuits.shared_m133_weighted_lagrange_two_branch_identity C2 C1 q1 q2
+    have h_lag := _root_.AxiomaticCircuits.shared_bicZen_weighted_lagrange_two_branch_identity C2 C1 q1 q2
     rw [add_comm C2 C1, mul_comm C2 C1] at h_lag
     exact h_lag
   rw [add_add_add_comm ((L1 * sq i1) / 2) (sq q1 / ((2 : F) * C1))
@@ -11359,8 +11359,8 @@ private theorem p185e_bic_single_step_invariance {F : Type u} [OrderedField F]
     (hq2 : q2_1 - q2_0 = dt * ((i2_1 + i2_0) / 2))
     (hi1 : L1 * (i1_1 - i1_0) + dt * (((q1_1 + q1_0) / 2) / C1) = -(dt * v_port))
     (hi2 : L2 * (i2_1 - i2_0) + dt * (((q2_1 + q2_0) / 2) / C2) = -(dt * v_port)) :
-    m185_bicModeEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 =
-      m185_bicModeEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 := by
+    cas_bicModeEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 =
+      cas_bicModeEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 := by
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hC2_ne : C2 ≠ 0 := ne_of_gt hC2
   have hC12_prod_ne : C1 * C2 ≠ 0 := NonOrderedField.mul_ne_zero hC1_ne hC2_ne
@@ -11370,10 +11370,10 @@ private theorem p185e_bic_single_step_invariance {F : Type u} [OrderedField F]
   have h2C12_ne : (2 : F) * (C1 + C2) ≠ 0 := NonOrderedField.mul_ne_zero _root_.AxiomaticCircuits.two_ne_zero hC12_ne
   have hD_ne : ((2 : F) * (C1 + C2)) * (C1 * C2) ≠ 0 :=
     NonOrderedField.mul_ne_zero h2C12_ne hC12_prod_ne
-  let Q0 := m185_bicCharge C1 C2 q1_0 q2_0
-  let Q1 := m185_bicCharge C1 C2 q1_1 q2_1
-  let I0 := m185_bicCurrent L1 L2 i1_0 i2_0
-  let I1 := m185_bicCurrent L1 L2 i1_1 i2_1
+  let Q0 := cas_bicCharge C1 C2 q1_0 q2_0
+  let Q1 := cas_bicCharge C1 C2 q1_1 q2_1
+  let I0 := cas_bicCurrent L1 L2 i1_0 i2_0
+  let I1 := cas_bicCurrent L1 L2 i1_1 i2_1
   have hQ_step : L1 * (Q1 - Q0) = dt * (C2 * ((I1 + I0) / 2)) := by
     have hQ_diff : Q1 - Q0 = C2 * (q1_1 - q1_0) - C1 * (q2_1 - q2_0) := by
       show (C2 * q1_1 - C1 * q2_1) - (C2 * q1_0 - C1 * q2_0) = _
@@ -11442,7 +11442,7 @@ private theorem p185e_bic_single_step_invariance {F : Type u} [OrderedField F]
   have h_LC_sum : L1 * (C1 + C2) = (L1 + L2) * C2 := by
     rw [mul_add, add_mul, h_res, add_comm (L2 * C2) (L1 * C2)]
   apply (NonOrderedField.sub_eq_zero_iff).mp
-  unfold m185_bicModeEnergy
+  unfold cas_bicModeEnergy
   show (sq I1 / ((2 : F) * (L1 + L2)) + sq Q1 / (((2 : F) * (C1 + C2)) * (C1 * C2))) -
        (sq I0 / ((2 : F) * (L1 + L2)) + sq Q0 / (((2 : F) * (C1 + C2)) * (C1 * C2))) = 0
   rw [← _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm]
@@ -11522,7 +11522,7 @@ private theorem p185e_bic_single_step_invariance {F : Type u} [OrderedField F]
         mul_comm ((I1 + I0) / 2) ((Q1 + Q0) / 2)]
   rw [termI, termQ, neg_add_cancel]
 
-/-- **Theorem `T185.20` (`m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution`)**:
+/-- **Theorem `T185.20` (`cas_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution`)**:
     1. **(Friedrich-Wintgen BIC Vacuum-Noise Cloaking)**: For two coupled `LC` branches satisfying
        equal resonance `L1 * C1 = L2 * C2` (`L1, C1, L2, C2 > 0`) coupled symmetrically to an open
        fluctuating Casimir waveguide port `(v_port, i1 + i2)`, total energy decomposes orthogonally
@@ -11538,7 +11538,7 @@ private theorem p185e_bic_single_step_invariance {F : Type u} [OrderedField F]
        into rational repulsion `det2(I_2 - q^2 * R1 * R2) = sq (1 + q^2) > 1` (`q ≠ 0`), and
        pairing `F_Fib` against polarizer `P1 = [[1, 0], [0, 0]]` yields
        `det2(I_2 - q^2 * F_Fib * P1) = 1 - q^2 * t` (evaluating at `q = 1` to `1 - t = sq t`). -/
-theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
+theorem cas_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
     {F : Type u} [OrderedField F]
     {L1 C1 L2 C2 dt t s_tau : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
@@ -11551,56 +11551,56 @@ theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
     (hi2 : ∀ k : Nat,
       L2 * (i2 (k + 1) - i2 k) + dt * (((q2 (k + 1) + q2 k) / 2) / C2) = -(dt * v_port k))
     (ht : t * t + t = 1) (hs : s_tau * s_tau = t) (q : F) :
-    let F_Fib := m185_fibPentagonMat t s_tau
-    let P1 := m185_polarizerP1 (F := F)
+    let F_Fib := cas_fibPentagonMat t s_tau
+    let P1 := cas_polarizerP1 (F := F)
     -- (a) Friedrich-Wintgen BIC energy decomposition, zero Lamb work on dark mode, & N-step invariance
     ((∀ k : Nat,
-        m185_twoBranchTotalEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) =
-          m185_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) +
-          m185_bicModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k)) ∧
+        cas_twoBranchTotalEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) =
+          cas_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) +
+          cas_bicModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k)) ∧
      (∀ k : Nat, q1 k + q2 k = 0 → i1 k + i2 k = 0 →
         v_port k * (i1 k + i2 k) = 0 ∧
-        m185_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) = 0) ∧
+        cas_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) = 0) ∧
      (∀ N_steps : Nat,
-        m185_bicModeEnergy L1 C1 L2 C2 (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) =
-          m185_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ∧
-        m185_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ≤
-          m185_twoBranchTotalEnergy L1 C1 L2 C2
+        cas_bicModeEnergy L1 C1 L2 C2 (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) =
+          cas_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ∧
+        cas_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ≤
+          cas_twoBranchTotalEnergy L1 C1 L2 C2
             (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps))) ∧
     -- (b) Fibonacci anyon pentagon F-matrix involution, rational repulsion, & polarizer τ^(-2) witness
-    (m185_det2 F_Fib = -(1 : F) ∧
-     m185_mulMat2 F_Fib F_Fib = m185_idMat2 ∧
-     m185_det2
-       (m185_subMat2 m185_idMat2
-         (m185_scaleMat2 (sq q) (m185_mulMat2 F_Fib (m185_negMat2 F_Fib)))) =
+    (cas_det2 F_Fib = -(1 : F) ∧
+     cas_mulMat2 F_Fib F_Fib = cas_idMat2 ∧
+     cas_det2
+       (cas_subMat2 cas_idMat2
+         (cas_scaleMat2 (sq q) (cas_mulMat2 F_Fib (cas_negMat2 F_Fib)))) =
        sq (1 + sq q) ∧
      (q ≠ 0 → (1 : F) < sq (1 + sq q)) ∧
-     m185_det2
-       (m185_subMat2 m185_idMat2
-         (m185_scaleMat2 (sq q) (m185_mulMat2 F_Fib P1))) =
+     cas_det2
+       (cas_subMat2 cas_idMat2
+         (cas_scaleMat2 (sq q) (cas_mulMat2 F_Fib P1))) =
        1 - sq q * t ∧
-     m185_det2
-       (m185_subMat2 m185_idMat2
-         (m185_scaleMat2 (sq (1 : F)) (m185_mulMat2 F_Fib P1))) =
+     cas_det2
+       (cas_subMat2 cas_idMat2
+         (cas_scaleMat2 (sq (1 : F)) (cas_mulMat2 F_Fib P1))) =
        1 - t ∧
      1 - t = sq t) := by
   dsimp only
   have h_pyth : ∀ k : Nat,
-      m185_twoBranchTotalEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) =
-        m185_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) +
-        m185_bicModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) :=
+      cas_twoBranchTotalEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) =
+        cas_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) +
+        cas_bicModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) :=
     fun k => p185e_bic_pythagorean_energy_split hL1 hC1 hL2 hC2 (q1 k) (i1 k) (q2 k) (i2 k)
   have h_dark0 : ∀ k : Nat, q1 k + q2 k = 0 → i1 k + i2 k = 0 →
       v_port k * (i1 k + i2 k) = 0 ∧
-      m185_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) = 0 := by
+      cas_brightModeEnergy L1 C1 L2 C2 (q1 k) (i1 k) (q2 k) (i2 k) = 0 := by
     intro k hqk hik
     refine ⟨by rw [hik, mul_zero], ?_⟩
-    unfold m185_brightModeEnergy sq
+    unfold cas_brightModeEnergy sq
     rw [hik, hqk, mul_zero, mul_zero, div_eq_mul_inv 0, zero_mul,
         div_eq_mul_inv 0, zero_mul, add_zero]
   have h_bic_ind : ∀ N_steps : Nat,
-      m185_bicModeEnergy L1 C1 L2 C2 (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) =
-        m185_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) := by
+      cas_bicModeEnergy L1 C1 L2 C2 (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) =
+        cas_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) := by
     intro N_steps
     induction N_steps with
     | zero => rfl
@@ -11609,19 +11609,19 @@ theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
         p185e_bic_single_step_invariance hL1 hC1 hL2 hC2 h_res (hq1 k) (hq2 k) (hi1 k) (hi2 k)
       exact h_step.trans ih
   have h_multistep : ∀ N_steps : Nat,
-      m185_bicModeEnergy L1 C1 L2 C2 (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) =
-        m185_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ∧
-      m185_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ≤
-        m185_twoBranchTotalEnergy L1 C1 L2 C2
+      cas_bicModeEnergy L1 C1 L2 C2 (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) =
+        cas_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ∧
+      cas_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0) ≤
+        cas_twoBranchTotalEnergy L1 C1 L2 C2
           (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) := by
     intro N_steps
     have hN := h_bic_ind N_steps
     refine ⟨hN, ?_⟩
     rw [h_pyth N_steps, hN]
     have h_br_nonneg :
-        (0 : F) ≤ m185_brightModeEnergy L1 C1 L2 C2
+        (0 : F) ≤ cas_brightModeEnergy L1 C1 L2 C2
           (q1 N_steps) (i1 N_steps) (q2 N_steps) (i2 N_steps) := by
-      unfold m185_brightModeEnergy
+      unfold cas_brightModeEnergy
       have h1_nn :
           (0 : F) ≤ ((L1 * L2) * sq (i1 N_steps + i2 N_steps)) / ((2 : F) * (L1 + L2)) := by
         rw [div_eq_mul_inv]
@@ -11638,30 +11638,30 @@ theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
     | inl hlt =>
       apply le_of_lt
       have hp := OrderedField.add_lt_add_left hlt
-        (m185_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0))
-      rw [add_zero, add_comm (m185_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0))] at hp
+        (cas_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0))
+      rw [add_zero, add_comm (cas_bicModeEnergy L1 C1 L2 C2 (q1 0) (i1 0) (q2 0) (i2 0))] at hp
       exact hp
     | inr heq =>
       rw [← heq, zero_add]
       exact le_refl _
   have h_sum_sq : t * t + s_tau * s_tau = 1 := by
     rw [hs, ht]
-  have h_det_fib : m185_det2 (m185_fibPentagonMat t s_tau) = -(1 : F) := by
-    unfold m185_det2 m185_fibPentagonMat
+  have h_det_fib : cas_det2 (cas_fibPentagonMat t s_tau) = -(1 : F) := by
+    unfold cas_det2 cas_fibPentagonMat
     dsimp only
     rw [mul_neg, sub_eq_add_neg, ← neg_add, h_sum_sq]
   have h_inv_fib :
-      m185_mulMat2 (m185_fibPentagonMat t s_tau) (m185_fibPentagonMat t s_tau) = m185_idMat2 := by
-    unfold m185_mulMat2 m185_fibPentagonMat m185_idMat2
+      cas_mulMat2 (cas_fibPentagonMat t s_tau) (cas_fibPentagonMat t s_tau) = cas_idMat2 := by
+    unfold cas_mulMat2 cas_fibPentagonMat cas_idMat2
     apply p185e_mat2_ext <;> dsimp only
     · exact h_sum_sq
     · rw [mul_neg s_tau t, mul_comm s_tau t, add_neg_cancel]
     · rw [neg_mul t s_tau, mul_comm s_tau t, add_neg_cancel]
     · rw [neg_mul_neg, add_comm (s_tau * s_tau) (t * t), h_sum_sq]
   have h_mul_neg_fib :
-      m185_mulMat2 (m185_fibPentagonMat t s_tau)
-        (m185_negMat2 (m185_fibPentagonMat t s_tau)) = m185_negMat2 m185_idMat2 := by
-    unfold m185_mulMat2 m185_negMat2 m185_fibPentagonMat m185_idMat2
+      cas_mulMat2 (cas_fibPentagonMat t s_tau)
+        (cas_negMat2 (cas_fibPentagonMat t s_tau)) = cas_negMat2 cas_idMat2 := by
+    unfold cas_mulMat2 cas_negMat2 cas_fibPentagonMat cas_idMat2
     apply p185e_mat2_ext <;> dsimp only
     · rw [mul_neg t t, mul_neg s_tau s_tau, ← neg_add, h_sum_sq]
     · rw [neg_neg t, mul_neg t s_tau, mul_comm s_tau t, neg_add_cancel, neg_zero]
@@ -11669,14 +11669,14 @@ theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
     · rw [mul_neg s_tau s_tau, neg_neg t, neg_mul t t,
           ← neg_add, add_comm (s_tau * s_tau) (t * t), h_sum_sq]
   have h_conj_det :
-      m185_det2
-        (m185_subMat2 m185_idMat2
-          (m185_scaleMat2 (sq q)
-            (m185_mulMat2 (m185_fibPentagonMat t s_tau)
-              (m185_negMat2 (m185_fibPentagonMat t s_tau))))) =
+      cas_det2
+        (cas_subMat2 cas_idMat2
+          (cas_scaleMat2 (sq q)
+            (cas_mulMat2 (cas_fibPentagonMat t s_tau)
+              (cas_negMat2 (cas_fibPentagonMat t s_tau))))) =
         sq (1 + sq q) := by
     rw [h_mul_neg_fib]
-    unfold m185_det2 m185_subMat2 m185_idMat2 m185_scaleMat2 m185_negMat2 sq
+    unfold cas_det2 cas_subMat2 cas_idMat2 cas_scaleMat2 cas_negMat2 sq
     dsimp only
     rw [neg_zero, mul_zero, sub_self, mul_zero, sub_zero,
         mul_neg (q * q) 1, mul_one, sub_eq_add_neg 1 (-(q * q)), neg_neg]
@@ -11691,14 +11691,14 @@ theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
       _ = sq 1 := (mul_one 1).symm
       _ < sq (1 + sq q) := _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos OrderedField.zero_lt_one h1lt
   have h_pol_det : ∀ q0 : F,
-      m185_det2
-        (m185_subMat2 m185_idMat2
-          (m185_scaleMat2 (sq q0)
-            (m185_mulMat2 (m185_fibPentagonMat t s_tau) (m185_polarizerP1 (F := F))))) =
+      cas_det2
+        (cas_subMat2 cas_idMat2
+          (cas_scaleMat2 (sq q0)
+            (cas_mulMat2 (cas_fibPentagonMat t s_tau) (cas_polarizerP1 (F := F))))) =
         1 - sq q0 * t := by
     intro q0
-    unfold m185_det2 m185_subMat2 m185_idMat2 m185_scaleMat2 m185_mulMat2
-           m185_fibPentagonMat m185_polarizerP1
+    unfold cas_det2 cas_subMat2 cas_idMat2 cas_scaleMat2 cas_mulMat2
+           cas_fibPentagonMat cas_polarizerP1
     dsimp only
     rw [mul_one t, mul_zero s_tau, add_zero t,
         mul_zero (-t), mul_zero t, add_zero (0 : F),
@@ -11706,10 +11706,10 @@ theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
         mul_zero (sq q0), sub_zero (1 : F), sub_zero (0 : F),
         zero_mul, sub_zero, mul_one (1 - sq q0 * t)]
   have h_pol_q1 :
-      m185_det2
-        (m185_subMat2 m185_idMat2
-          (m185_scaleMat2 (sq (1 : F))
-            (m185_mulMat2 (m185_fibPentagonMat t s_tau) (m185_polarizerP1 (F := F))))) =
+      cas_det2
+        (cas_subMat2 cas_idMat2
+          (cas_scaleMat2 (sq (1 : F))
+            (cas_mulMat2 (cas_fibPentagonMat t s_tau) (cas_polarizerP1 (F := F))))) =
         1 - t := by
     rw [h_pol_det 1]
     have h1 : sq (1 : F) = 1 := mul_one 1
@@ -11724,51 +11724,51 @@ theorem m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
 /-! ### Part E.5: Arbitrary `2m` Symplectic Higher-Chern Pfaffian vs. Odd `(2m+1)` Stiction (`T185.21`) -/
 
 /-- Constructive finite product `∏_{j=0}^{m-1} f(j)` over `Fin m`. -/
-def m185_finProd {F : Type u} [OrderedField F] : (m : Nat) → (Fin m → F) → F
+def cas_finProd {F : Type u} [OrderedField F] : (m : Nat) → (Fin m → F) → F
   | 0, _ => 1
-  | m + 1, f => m185_finProd m (fun j => f (castSuccFin j)) * f (lastFin m)
+  | m + 1, f => cas_finProd m (fun j => f (castSuccFin j)) * f (lastFin m)
 
 /-- Single-plane `2D` symplectic Casimir repulsion factor
     `Φ(q, r, g_j) = (1 + q^2 * (r^2 + g_j^2))^2 - 4 * q^2 * r^2`. -/
-def m185_symplecticPlaneFactor {F : Type u} [OrderedField F] (q r g_j : F) : F :=
+def cas_symplecticPlaneFactor {F : Type u} [OrderedField F] (q r g_j : F) : F :=
   sq (1 + sq q * (sq r + sq g_j)) - (4 : F) * sq q * sq r
 
 /-- `2m`-mode Higher-Chern Pfaffian product `∏_{j=0}^{m-1} g_j`. -/
-def m185_higherChernPfaffianProd {F : Type u} [OrderedField F]
+def cas_higherChernPfaffianProd {F : Type u} [OrderedField F]
     (m : Nat) (g : Fin m → F) : F :=
-  m185_finProd m g
+  cas_finProd m g
 
 /-- `2m`-dimensional symplectic Casimir product cocycle
     `Ω_{2m} = ∏_{j=0}^{m-1} ((1 + q^2*(r^2 + g_j^2))^2 - 4*q^2*r^2)`. -/
-def m185_symplecticCasimir2m {F : Type u} [OrderedField F]
+def cas_symplecticCasimir2m {F : Type u} [OrderedField F]
     (m : Nat) (q r : F) (g : Fin m → F) : F :=
-  m185_finProd m (fun j => m185_symplecticPlaneFactor q r (g j))
+  cas_finProd m (fun j => cas_symplecticPlaneFactor q r (g j))
 
 /-- `(2m + 1)`-dimensional odd-parity Casimir cocycle adjoining a single ungyrated longitudinal axis:
     `Ω_{2m+1} = (1 - q^2 * r^2) * Ω_{2m}`. -/
-def m185_oddSymplecticCasimir2mPlus1 {F : Type u} [OrderedField F]
+def cas_oddSymplecticCasimir2mPlus1 {F : Type u} [OrderedField F]
     (m : Nat) (q r : F) (g : Fin m → F) : F :=
-  (1 - sq q * sq r) * m185_symplecticCasimir2m m q r g
+  (1 - sq q * sq r) * cas_symplecticCasimir2m m q r g
 
 /-- Action of the `(2m + 1)`-dimensional pure skew-gyrator `G_{2m} ⊕ 0` on `(u, z) : (Fin m → F × F) × F`. -/
-def m185_oddSymplecticGyratorApply {F : Type u} [OrderedField F]
+def cas_oddSymplecticGyratorApply {F : Type u} [OrderedField F]
     (m : Nat) (g : Fin m → F) (uz : (Fin m → F × F) × F) : (Fin m → F × F) × F :=
   (fun j => (-(g j) * (uz.1 j).2, (g j) * (uz.1 j).1), 0)
 
 /-- Action of the `(2m + 1)`-dimensional reflection operator `R_{2m+1} = r I_{2m+1} + (G_{2m} ⊕ 0)`. -/
-def m185_oddSymplecticReflApply {F : Type u} [OrderedField F]
+def cas_oddSymplecticReflApply {F : Type u} [OrderedField F]
     (m : Nat) (r : F) (g : Fin m → F) (uz : (Fin m → F × F) × F) : (Fin m → F × F) × F :=
   (fun j => (r * (uz.1 j).1 - (g j) * (uz.1 j).2, (g j) * (uz.1 j).1 + r * (uz.1 j).2),
    r * uz.2)
 
 /-- Action of the `(2m + 1)`-dimensional Casimir cavity operator `I_{2m+1} - q^2 * R_{2m+1}^2`. -/
-def m185_oddSymplecticCavityApply {F : Type u} [OrderedField F]
+def cas_oddSymplecticCavityApply {F : Type u} [OrderedField F]
     (m : Nat) (q r : F) (g : Fin m → F) (uz : (Fin m → F × F) × F) : (Fin m → F × F) × F :=
-  let w := m185_oddSymplecticReflApply m r g (m185_oddSymplecticReflApply m r g uz)
+  let w := cas_oddSymplecticReflApply m r g (cas_oddSymplecticReflApply m r g uz)
   (fun j => ((uz.1 j).1 - sq q * (w.1 j).1, (uz.1 j).2 - sq q * (w.1 j).2),
    uz.2 - sq q * w.2)
 
-/-- **Theorem `T185.21` (`m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity`)**:
+/-- **Theorem `T185.21` (`cas_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity`)**:
     **Arbitrary-`2m` Symplectic Pfaffian Block Positivity vs.
     `(2m + 1)` Odd-Dimension Skew-Symmetric Kernel Parity**:
     For `m : Nat` orthogonal gyrated planes with couplings `g : Fin m → F` satisfying `|r| < |g j|`
@@ -11783,41 +11783,41 @@ def m185_oddSymplecticCavityApply {F : Type u} [OrderedField F]
        eigenvector of `I_{2m+1} - q^2 * R_{2m+1}^2` with eigenvalue `1 - q^2 * r^2`, and whenever
        `r ≠ 0` and `sq (q * r) < 1` (`0 < q * |r| < 1`), enforces strict `< 1` stiction
        `0 < 1 - q^2 * r^2 < 1` and strictly degrades the cavity cocycle `Ω_{2m+1} < Ω_{2m}`! -/
-theorem m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
+theorem cas_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
     {F : Type u} [OrderedField F]
     (m : Nat) {q r : F} (hq : (0 : F) < q) (g : Fin m → F)
     (h_dom : ∀ j : Fin m, sq r < sq (g j)) :
     let e_long : (Fin m → F × F) × F := (fun _ => (0, 0), 1)
     -- (1) Bottom-up 2x2 block determinant realization & per-plane strict repulsion
     (∀ j : Fin m,
-      m185_det2
-        (m185_subMat2 m185_idMat2
-          (m185_scaleMat2 (sq q)
-            (m185_mulMat2 (m185_reflMat2 r (g j)) (m185_reflMat2 r (g j))))) =
-        m185_symplecticPlaneFactor q r (g j) ∧
-      (1 : F) < m185_symplecticPlaneFactor q r (g j)) ∧
+      cas_det2
+        (cas_subMat2 cas_idMat2
+          (cas_scaleMat2 (sq q)
+            (cas_mulMat2 (cas_reflMat2 r (g j)) (cas_reflMat2 r (g j))))) =
+        cas_symplecticPlaneFactor q r (g j) ∧
+      (1 : F) < cas_symplecticPlaneFactor q r (g j)) ∧
     -- (2) Inductive 2m Higher-Chern Pfaffian non-vanishing & omnidirectional Casimir repulsion
-    (m185_higherChernPfaffianProd m g ≠ 0 ∧
-     (1 : F) ≤ m185_symplecticCasimir2m m q r g ∧
-     (0 < m → (1 : F) < m185_symplecticCasimir2m m q r g)) ∧
+    (cas_higherChernPfaffianProd m g ≠ 0 ∧
+     (1 : F) ≤ cas_symplecticCasimir2m m q r g ∧
+     (0 < m → (1 : F) < cas_symplecticCasimir2m m q r g)) ∧
     -- (3) Odd (2m+1)-th longitudinal dead-axis zero-mode & attractive `< 1` stiction collapse
-    ((∀ j : Fin m, (m185_oddSymplecticGyratorApply m g e_long).1 j = (0, 0)) ∧
-     (m185_oddSymplecticGyratorApply m g e_long).2 = 0 ∧
-     (∀ j : Fin m, (m185_oddSymplecticCavityApply m q r g e_long).1 j = (0, 0)) ∧
-     (m185_oddSymplecticCavityApply m q r g e_long).2 = 1 - sq q * sq r ∧
+    ((∀ j : Fin m, (cas_oddSymplecticGyratorApply m g e_long).1 j = (0, 0)) ∧
+     (cas_oddSymplecticGyratorApply m g e_long).2 = 0 ∧
+     (∀ j : Fin m, (cas_oddSymplecticCavityApply m q r g e_long).1 j = (0, 0)) ∧
+     (cas_oddSymplecticCavityApply m q r g e_long).2 = 1 - sq q * sq r ∧
      (r ≠ 0 → sq (q * r) < 1 →
        (0 : F) < 1 - sq q * sq r ∧
        1 - sq q * sq r < 1 ∧
-       m185_oddSymplecticCasimir2mPlus1 m q r g < m185_symplecticCasimir2m m q r g)) := by
+       cas_oddSymplecticCasimir2mPlus1 m q r g < cas_symplecticCasimir2m m q r g)) := by
   dsimp only
   have hq_ne : q ≠ 0 := ne_of_gt hq
   have h_plane : ∀ j : Fin m,
-      m185_det2
-        (m185_subMat2 m185_idMat2
-          (m185_scaleMat2 (sq q)
-            (m185_mulMat2 (m185_reflMat2 r (g j)) (m185_reflMat2 r (g j))))) =
-        m185_symplecticPlaneFactor q r (g j) ∧
-      (1 : F) < m185_symplecticPlaneFactor q r (g j) := by
+      cas_det2
+        (cas_subMat2 cas_idMat2
+          (cas_scaleMat2 (sq q)
+            (cas_mulMat2 (cas_reflMat2 r (g j)) (cas_reflMat2 r (g j))))) =
+        cas_symplecticPlaneFactor q r (g j) ∧
+      (1 : F) < cas_symplecticPlaneFactor q r (g j) := by
     intro j
     exact ⟨p185e_det2_symplectic_plane_casimir q r (g j),
            p185e_plane_factor_gt_one hq_ne (h_dom j)⟩
@@ -11836,7 +11836,7 @@ theorem m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
       exact OrderedField.lt_irrefl 0 hlt
   have h_ind_pf :
       ∀ (k : Nat) (gk : Fin k → F),
-        (∀ j : Fin k, gk j ≠ 0) → m185_higherChernPfaffianProd k gk ≠ 0 := by
+        (∀ j : Fin k, gk j ≠ 0) → cas_higherChernPfaffianProd k gk ≠ 0 := by
     intro k
     induction k with
     | zero =>
@@ -11844,15 +11844,15 @@ theorem m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
       exact ne_of_gt OrderedField.zero_lt_one
     | succ d ih =>
       intro gk hgk
-      show m185_higherChernPfaffianProd d (fun j => gk (castSuccFin j)) * gk (lastFin d) ≠ 0
+      show cas_higherChernPfaffianProd d (fun j => gk (castSuccFin j)) * gk (lastFin d) ≠ 0
       exact NonOrderedField.mul_ne_zero
         (ih (fun j => gk (castSuccFin j)) (fun j => hgk (castSuccFin j)))
         (hgk (lastFin d))
   have h_ind_cas :
       ∀ (k : Nat) (gk : Fin k → F),
-        (∀ j : Fin k, (1 : F) < m185_symplecticPlaneFactor q r (gk j)) →
-        (1 : F) ≤ m185_symplecticCasimir2m k q r gk ∧
-        (0 < k → (1 : F) < m185_symplecticCasimir2m k q r gk) := by
+        (∀ j : Fin k, (1 : F) < cas_symplecticPlaneFactor q r (gk j)) →
+        (1 : F) ≤ cas_symplecticCasimir2m k q r gk ∧
+        (0 < k → (1 : F) < cas_symplecticCasimir2m k q r gk) := by
     intro k
     induction k with
     | zero =>
@@ -11863,21 +11863,21 @@ theorem m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
     | succ d ih =>
       intro gk hgk
       have h_prev := ih (fun j => gk (castSuccFin j)) (fun j => hgk (castSuccFin j))
-      have h_last_gt1 : (1 : F) < m185_symplecticPlaneFactor q r (gk (lastFin d)) :=
+      have h_last_gt1 : (1 : F) < cas_symplecticPlaneFactor q r (gk (lastFin d)) :=
         hgk (lastFin d)
-      have h_last_pos : (0 : F) < m185_symplecticPlaneFactor q r (gk (lastFin d)) :=
+      have h_last_pos : (0 : F) < cas_symplecticPlaneFactor q r (gk (lastFin d)) :=
         OrderedField.lt_trans OrderedField.zero_lt_one h_last_gt1
-      have h_prod_gt1 : (1 : F) < m185_symplecticCasimir2m (d + 1) q r gk := by
+      have h_prod_gt1 : (1 : F) < cas_symplecticCasimir2m (d + 1) q r gk := by
         show (1 : F) <
-          m185_symplecticCasimir2m d q r (fun j => gk (castSuccFin j)) *
-            m185_symplecticPlaneFactor q r (gk (lastFin d))
+          cas_symplecticCasimir2m d q r (fun j => gk (castSuccFin j)) *
+            cas_symplecticPlaneFactor q r (gk (lastFin d))
         cases (le_iff_lt_or_eq 1
-          (m185_symplecticCasimir2m d q r (fun j => gk (castSuccFin j)))).mp h_prev.1 with
+          (cas_symplecticCasimir2m d q r (fun j => gk (castSuccFin j)))).mp h_prev.1 with
         | inl h_prev_gt1 =>
           have h1 :
-              (1 : F) * m185_symplecticPlaneFactor q r (gk (lastFin d)) <
-                m185_symplecticCasimir2m d q r (fun j => gk (castSuccFin j)) *
-                  m185_symplecticPlaneFactor q r (gk (lastFin d)) :=
+              (1 : F) * cas_symplecticPlaneFactor q r (gk (lastFin d)) <
+                cas_symplecticCasimir2m d q r (fun j => gk (castSuccFin j)) *
+                  cas_symplecticPlaneFactor q r (gk (lastFin d)) :=
             _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_prev_gt1 h_last_pos
           rw [one_mul] at h1
           exact OrderedField.lt_trans h_last_gt1 h1
@@ -11887,26 +11887,26 @@ theorem m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
       exact ⟨le_of_lt h_prod_gt1, fun _ => h_prod_gt1⟩
   have h_cas_m := h_ind_cas m g (fun j => (h_plane j).2)
   let e_long : (Fin m → F × F) × F := (fun _ => (0, 0), 1)
-  have h_gyr_planes : ∀ j : Fin m, (m185_oddSymplecticGyratorApply m g e_long).1 j = (0, 0) := by
+  have h_gyr_planes : ∀ j : Fin m, (cas_oddSymplecticGyratorApply m g e_long).1 j = (0, 0) := by
     intro j
     show (-(g j) * (0 : F), (g j) * (0 : F)) = (0, 0)
     rw [mul_zero, mul_zero]
-  have h_cav_planes : ∀ j : Fin m, (m185_oddSymplecticCavityApply m q r g e_long).1 j = (0, 0) := by
+  have h_cav_planes : ∀ j : Fin m, (cas_oddSymplecticCavityApply m q r g e_long).1 j = (0, 0) := by
     intro j
-    unfold m185_oddSymplecticCavityApply m185_oddSymplecticReflApply
+    unfold cas_oddSymplecticCavityApply cas_oddSymplecticReflApply
     dsimp only
     rw [mul_zero, mul_zero, sub_zero, add_zero,
         mul_zero, mul_zero, sub_zero, add_zero,
         mul_zero, sub_zero]
-  have h_cav_long : (m185_oddSymplecticCavityApply m q r g e_long).2 = 1 - sq q * sq r := by
-    unfold m185_oddSymplecticCavityApply m185_oddSymplecticReflApply sq
+  have h_cav_long : (cas_oddSymplecticCavityApply m q r g e_long).2 = 1 - sq q * sq r := by
+    unfold cas_oddSymplecticCavityApply cas_oddSymplecticReflApply sq
     dsimp only
     rw [mul_one]
   have h_odd_stiction :
       r ≠ 0 → sq (q * r) < 1 →
         (0 : F) < 1 - sq q * sq r ∧
         1 - sq q * sq r < 1 ∧
-        m185_oddSymplecticCasimir2mPlus1 m q r g < m185_symplecticCasimir2m m q r g := by
+        cas_oddSymplecticCasimir2mPlus1 m q r g < cas_symplecticCasimir2m m q r g := by
     intro hr_ne hqr_lt1
     have h_qr_sq : sq q * sq r = sq (q * r) := by
       unfold sq
@@ -11923,15 +11923,15 @@ theorem m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
           add_comm 1 (sq q * sq r + -1), add_assoc (sq q * sq r) (-1) 1,
           neg_add_cancel, add_zero]
       exact hprod_pos
-    have h_omega_pos : (0 : F) < m185_symplecticCasimir2m m q r g := by
-      cases (le_iff_lt_or_eq 1 (m185_symplecticCasimir2m m q r g)).mp h_cas_m.1 with
+    have h_omega_pos : (0 : F) < cas_symplecticCasimir2m m q r g := by
+      cases (le_iff_lt_or_eq 1 (cas_symplecticCasimir2m m q r g)).mp h_cas_m.1 with
       | inl hgt1 => exact OrderedField.lt_trans OrderedField.zero_lt_one hgt1
       | inr heq1 =>
         rw [← heq1]
         exact OrderedField.zero_lt_one
     have h_degrade :
-        m185_oddSymplecticCasimir2mPlus1 m q r g < m185_symplecticCasimir2m m q r g := by
-      unfold m185_oddSymplecticCasimir2mPlus1
+        cas_oddSymplecticCasimir2mPlus1 m q r g < cas_symplecticCasimir2m m q r g := by
+      unfold cas_oddSymplecticCasimir2mPlus1
       have hm_lt := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_lt1_fac h_omega_pos
       rw [one_mul] at hm_lt
       exact hm_lt
@@ -11944,21 +11944,21 @@ theorem m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
 
 /-- Explicit 8-element non-abelian Quaternion group `Q₈ = {±1, ±i, ±j, ±k}`,
     unified onto `FieldLean.Core.UQuat8`. -/
-abbrev m185_Quat8 : Type := FieldLean.Core.UQuat8
+abbrev cas_Quat8 : Type := FieldLean.Core.UQuat8
 
 /-- Sign negation `-q` in `Q₈`. -/
-def m185_q8Neg : m185_Quat8 → m185_Quat8
+def cas_q8Neg : cas_Quat8 → cas_Quat8
   | .p1 => .m1 | .m1 => .p1
   | .pi => .mi | .mi => .pi
   | .pj => .mj | .mj => .pj
   | .pk => .mk | .mk => .pk
 
 /-- Exact Hamilton multiplication table on `Q₈`. -/
-def m185_q8Mul : m185_Quat8 → m185_Quat8 → m185_Quat8
+def cas_q8Mul : cas_Quat8 → cas_Quat8 → cas_Quat8
   | .p1, q => q
-  | .m1, q => m185_q8Neg q
+  | .m1, q => cas_q8Neg q
   | q, .p1 => q
-  | q, .m1 => m185_q8Neg q
+  | q, .m1 => cas_q8Neg q
   | .pi, .pi => .m1 | .pi, .mi => .p1 | .pi, .pj => .pk | .pi, .mj => .mk | .pi, .pk => .mj | .pi, .mk => .pj
   | .mi, .pi => .p1 | .mi, .mi => .m1 | .mi, .pj => .mk | .mi, .mj => .pk | .mi, .pk => .pj | .mi, .mk => .mj
   | .pj, .pi => .mk | .pj, .mi => .pk | .pj, .pj => .m1 | .pj, .mj => .p1 | .pj, .pk => .pi | .pj, .mk => .mi
@@ -11968,8 +11968,8 @@ def m185_q8Mul : m185_Quat8 → m185_Quat8 → m185_Quat8
 
 /-- Left-isoclinic self-dual skew-quaternion gyrator
     `Q_L(a) = a * [[0,-1,0,0],[1,0,0,0],[0,0,0,-1],[0,0,1,0]]` (Pfaffian `+a^2`). -/
-def m185_quatLeftIsoclinic4D {K : Type u} [NonOrderedField K] (a : K) : m185_eMat4 K :=
-  m185_scaleMat4 a
+def cas_quatLeftIsoclinic4D {K : Type u} [NonOrderedField K] (a : K) : cas_eMat4 K :=
+  cas_scaleMat4 a
     ⟨0, -(1 : K), 0, 0,
      1, 0,        0, 0,
      0, 0,        0, -(1 : K),
@@ -11977,20 +11977,20 @@ def m185_quatLeftIsoclinic4D {K : Type u} [NonOrderedField K] (a : K) : m185_eMa
 
 /-- Right-isoclinic anti-self-dual skew-quaternion gyrator
     `Q_R(b) = b * [[0,-1,0,0],[1,0,0,0],[0,0,0,1],[0,0,-1,0]]` (Pfaffian `-b^2`). -/
-def m185_quatRightIsoclinic4D {K : Type u} [NonOrderedField K] (b : K) : m185_eMat4 K :=
-  m185_scaleMat4 b
+def cas_quatRightIsoclinic4D {K : Type u} [NonOrderedField K] (b : K) : cas_eMat4 K :=
+  cas_scaleMat4 b
     ⟨0, -(1 : K), 0, 0,
      1, 0,        0, 0,
      0, 0,        0, 1,
      0, 0,        -(1 : K), 0⟩
 
 /-- Combined `so(4) ≅ su(2)_L ⊕ su(2)_R` isoclinic gyrator `G_iso(a, b) = Q_L(a) + Q_R(b)`. -/
-def m185_quatIsoclinicSum4D {K : Type u} [NonOrderedField K] (a b : K) : m185_eMat4 K :=
-  m185_addMat4 (m185_quatLeftIsoclinic4D a) (m185_quatRightIsoclinic4D b)
+def cas_quatIsoclinicSum4D {K : Type u} [NonOrderedField K] (a b : K) : cas_eMat4 K :=
+  cas_addMat4 (cas_quatLeftIsoclinic4D a) (cas_quatRightIsoclinic4D b)
 
 private theorem p185e_quatLeft_eq_dualPlane {K : Type u} [NonOrderedField K] (a : K) :
-    m185_quatLeftIsoclinic4D a = m185_dualPlaneGyrator4D a a := by
-  unfold m185_quatLeftIsoclinic4D m185_scaleMat4 m185_dualPlaneGyrator4D
+    cas_quatLeftIsoclinic4D a = cas_dualPlaneGyrator4D a a := by
+  unfold cas_quatLeftIsoclinic4D cas_scaleMat4 cas_dualPlaneGyrator4D
   apply p185e_mat4_ext <;> dsimp only <;>
     first
     | exact NonOrderedField.mul_zero a
@@ -11998,8 +11998,8 @@ private theorem p185e_quatLeft_eq_dualPlane {K : Type u} [NonOrderedField K] (a 
     | (rw [NonOrderedField.mul_neg a 1, _root_.AxiomaticCircuits.mul_one])
 
 private theorem p185e_quatRight_eq_dualPlane {K : Type u} [NonOrderedField K] (b : K) :
-    m185_quatRightIsoclinic4D b = m185_dualPlaneGyrator4D b (-b) := by
-  unfold m185_quatRightIsoclinic4D m185_scaleMat4 m185_dualPlaneGyrator4D
+    cas_quatRightIsoclinic4D b = cas_dualPlaneGyrator4D b (-b) := by
+  unfold cas_quatRightIsoclinic4D cas_scaleMat4 cas_dualPlaneGyrator4D
   apply p185e_mat4_ext <;> dsimp only <;>
     first
     | exact NonOrderedField.mul_zero b
@@ -12008,10 +12008,10 @@ private theorem p185e_quatRight_eq_dualPlane {K : Type u} [NonOrderedField K] (b
     | (rw [_root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.NonOrderedField.neg_neg])
 
 private theorem p185e_quatIso_eq_dualPlane {K : Type u} [NonOrderedField K] (x y : K) :
-    m185_quatIsoclinicSum4D x y = m185_dualPlaneGyrator4D (x + y) (x - y) := by
-  unfold m185_quatIsoclinicSum4D
+    cas_quatIsoclinicSum4D x y = cas_dualPlaneGyrator4D (x + y) (x - y) := by
+  unfold cas_quatIsoclinicSum4D
   rw [p185e_quatLeft_eq_dualPlane x, p185e_quatRight_eq_dualPlane y]
-  unfold m185_addMat4 m185_dualPlaneGyrator4D
+  unfold cas_addMat4 cas_dualPlaneGyrator4D
   apply p185e_mat4_ext <;> dsimp only <;>
     first
     | exact _root_.AxiomaticCircuits.add_zero 0
@@ -12022,9 +12022,9 @@ private theorem p185e_quatIso_eq_dualPlane {K : Type u} [NonOrderedField K] (x y
     | (rw [← NonOrderedField.sub_eq_add_neg x y])
 
 private theorem p185e_gyratorMat2_mul {K : Type u} [NonOrderedField K] (u v : K) :
-    m185_mulMat2 (m185_gyratorMat2 u) (m185_gyratorMat2 v) =
-      m185_scaleMat2 (-(u * v)) m185_idMat2 := by
-  unfold m185_mulMat2 m185_gyratorMat2 m185_scaleMat2 m185_idMat2
+    cas_mulMat2 (cas_gyratorMat2 u) (cas_gyratorMat2 v) =
+      cas_scaleMat2 (-(u * v)) cas_idMat2 := by
+  unfold cas_mulMat2 cas_gyratorMat2 cas_scaleMat2 cas_idMat2
   apply p185e_mat2_ext <;> dsimp only
   · rw [NonOrderedField.zero_mul, _root_.AxiomaticCircuits.zero_add,
         _root_.AxiomaticCircuits.NonOrderedField.neg_mul u v, _root_.AxiomaticCircuits.mul_one]
@@ -12036,15 +12036,15 @@ private theorem p185e_gyratorMat2_mul {K : Type u} [NonOrderedField K] (u v : K)
         NonOrderedField.mul_neg u v, _root_.AxiomaticCircuits.mul_one]
 
 /-- `Q_8` imaginary-unit multiplication table (`i² = j² = k² = -1`, `ij = k`, `ji = -k`). -/
-theorem m185_q8_generator_table :
-    m185_q8Mul .pi .pi = .m1 ∧
-    m185_q8Mul .pj .pj = .m1 ∧
-    m185_q8Mul .pk .pk = .m1 ∧
-    m185_q8Mul .pi .pj = .pk ∧
-    m185_q8Mul .pj .pi = .mk :=
+theorem cas_q8_generator_table :
+    cas_q8Mul .pi .pi = .m1 ∧
+    cas_q8Mul .pj .pj = .m1 ∧
+    cas_q8Mul .pk .pk = .m1 ∧
+    cas_q8Mul .pi .pj = .pk ∧
+    cas_q8Mul .pj .pi = .mk :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **Theorem `T185.22` (`m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting`)**:
+/-- **Theorem `T185.22` (`cas_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting`)**:
     **Quaternionic `Q₈` & Isoclinic `su(2)_L ⊕ su(2)_R ≅ so(4)` Block-Matrix
     Factorization in 4D**:
     1. **(Non-Abelian `Q₈` Chiral Origin)**: In `Q₈`, `i^2 = j^2 = k^2 = -1`, multiplication is
@@ -12060,34 +12060,34 @@ theorem m185_q8_generator_table :
        (`0 < (1 - q_F^2 * r_F^2)^2 < 1`, evaluating to `8281/10000 < 1` at `r = 3/5, q = 1/2`)
        while keeping the `(a + b) = 2a` spinor doublet levitated (`> 1`, evaluating to
        `481/400 > 1` at `a = b = 2/5, r = 3/5, q = 1/2`)! -/
-theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
+theorem cas_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
     {K : Type u} [NonOrderedField K] {F : Type v} [OrderedField F]
     (a b q r : K) (a_F q_F r_F : F) :
-    let QL := m185_quatLeftIsoclinic4D a
-    let QR := m185_quatRightIsoclinic4D b
-    let Giso := m185_quatIsoclinicSum4D a b
-    let Riso := m185_addMat4 (m185_scaleMat4 r m185_idMat4) Giso
-    let Gcrit := m185_quatIsoclinicSum4D a a
-    let Rcrit := m185_addMat4 (m185_scaleMat4 r m185_idMat4) Gcrit
-    let nc := m185_tesseractNatCast (F := F)
+    let QL := cas_quatLeftIsoclinic4D a
+    let QR := cas_quatRightIsoclinic4D b
+    let Giso := cas_quatIsoclinicSum4D a b
+    let Riso := cas_addMat4 (cas_scaleMat4 r cas_idMat4) Giso
+    let Gcrit := cas_quatIsoclinicSum4D a a
+    let Rcrit := cas_addMat4 (cas_scaleMat4 r cas_idMat4) Gcrit
+    let nc := cas_tesseractNatCast (F := F)
     let a_w : F := nc 2 / nc 5
     let r_w : F := nc 3 / nc 5
     let q_w : F := nc 1 / nc 2
     -- (0) Non-abelian Q8 chiral algebra
-    (m185_q8Mul .pi .pj ≠ m185_q8Mul .pj .pi ∧
-     (∀ x y z : m185_Quat8, m185_q8Mul (m185_q8Mul x y) z = m185_q8Mul x (m185_q8Mul y z))) ∧
+    (cas_q8Mul .pi .pj ≠ cas_q8Mul .pj .pi ∧
+     (∀ x y z : cas_Quat8, cas_q8Mul (cas_q8Mul x y) z = cas_q8Mul x (cas_q8Mul y z))) ∧
     -- (a) Opposite Second-Chern Pfaffians, quaternion squares, and exact chiral commutativity
-    (m185_pfaffian4Chern QL = NonOrderedField.sq a ∧
-     m185_pfaffian4Chern QR = -(NonOrderedField.sq b) ∧
-     m185_mulMat4 QL QL = m185_scaleMat4 (-(NonOrderedField.sq a)) m185_idMat4 ∧
-     m185_mulMat4 QR QR = m185_scaleMat4 (-(NonOrderedField.sq b)) m185_idMat4 ∧
-     m185_mulMat4 QL QR = m185_mulMat4 QR QL) ∧
+    (cas_pfaffian4Chern QL = NonOrderedField.sq a ∧
+     cas_pfaffian4Chern QR = -(NonOrderedField.sq b) ∧
+     cas_mulMat4 QL QL = cas_scaleMat4 (-(NonOrderedField.sq a)) cas_idMat4 ∧
+     cas_mulMat4 QR QR = cas_scaleMat4 (-(NonOrderedField.sq b)) cas_idMat4 ∧
+     cas_mulMat4 QL QR = cas_mulMat4 QR QL) ∧
     -- (b) Spinor doublet decomposition into effective gyrator strengths `(a + b)` and `(a - b)`
-    (Giso = m185_dualPlaneGyrator4D (a + b) (a - b) ∧
-     m185_pfaffian4Chern Giso = NonOrderedField.sq a - NonOrderedField.sq b ∧
-     m185_det4
-       (m185_subMat4 m185_idMat4
-         (m185_scaleMat4 (NonOrderedField.sq q) (m185_mulMat4 Riso Riso))) =
+    (Giso = cas_dualPlaneGyrator4D (a + b) (a - b) ∧
+     cas_pfaffian4Chern Giso = NonOrderedField.sq a - NonOrderedField.sq b ∧
+     cas_det4
+       (cas_subMat4 cas_idMat4
+         (cas_scaleMat4 (NonOrderedField.sq q) (cas_mulMat4 Riso Riso))) =
        (NonOrderedField.sq
           (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq (a + b))) -
           (4 : K) * NonOrderedField.sq q * NonOrderedField.sq r) *
@@ -12095,16 +12095,16 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
           (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq (a - b))) -
           (4 : K) * NonOrderedField.sq q * NonOrderedField.sq r)) ∧
     -- (c) Self-dual chiral critical point `a = b`: 2D stiction channel + 2D levitated doublet valve
-    (m185_pfaffian4Chern Gcrit = 0 ∧
-     m185_det4
-       (m185_subMat4 m185_idMat4
-         (m185_scaleMat4 (NonOrderedField.sq q) (m185_mulMat4 Rcrit Rcrit))) =
+    (cas_pfaffian4Chern Gcrit = 0 ∧
+     cas_det4
+       (cas_subMat4 cas_idMat4
+         (cas_scaleMat4 (NonOrderedField.sq q) (cas_mulMat4 Rcrit Rcrit))) =
        (NonOrderedField.sq
           (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq ((2 : K) * a))) -
           (4 : K) * NonOrderedField.sq q * NonOrderedField.sq r) *
        NonOrderedField.sq (1 - NonOrderedField.sq q * NonOrderedField.sq r) ∧
      (a_F ≠ 0 → (0 : F) < q_F → r_F ≠ 0 → sq (q_F * r_F) < 1 → sq r_F < sq ((2 : F) * a_F) →
-       m185_pfaffian4Chern (m185_quatIsoclinicSum4D a_F a_F) = 0 ∧
+       cas_pfaffian4Chern (cas_quatIsoclinicSum4D a_F a_F) = 0 ∧
        (2 : F) * a_F ≠ 0 ∧
        (0 : F) < sq (1 - sq q_F * sq r_F) ∧
        sq (1 - sq q_F * sq r_F) < 1 ∧
@@ -12116,54 +12116,54 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
         nc 481 / nc 400 ∧
       (1 : F) < nc 481 / nc 400)) := by
   dsimp only
-  have h_q8_assoc : ∀ x y z : m185_Quat8,
-      m185_q8Mul (m185_q8Mul x y) z = m185_q8Mul x (m185_q8Mul y z) := by
+  have h_q8_assoc : ∀ x y z : cas_Quat8,
+      cas_q8Mul (cas_q8Mul x y) z = cas_q8Mul x (cas_q8Mul y z) := by
     intro x y z
     cases x <;> cases y <;> cases z <;> rfl
-  have h_q8_ne : m185_q8Mul .pi .pj ≠ m185_q8Mul .pj .pi := by
+  have h_q8_ne : cas_q8Mul .pi .pj ≠ cas_q8Mul .pj .pi := by
     intro h_eq
     cases h_eq
   have h_dp_blk : ∀ (u v : K),
-      m185_dualPlaneGyrator4D u v =
-        m185_blockDiagMat4 (m185_gyratorMat2 u) (m185_gyratorMat2 v) :=
+      cas_dualPlaneGyrator4D u v =
+        cas_blockDiagMat4 (cas_gyratorMat2 u) (cas_gyratorMat2 v) :=
     fun _ _ => rfl
   have h_scale_id4_blk : ∀ c : K,
-      m185_scaleMat4 c m185_idMat4 =
-        m185_blockDiagMat4 (m185_scaleMat2 c m185_idMat2) (m185_scaleMat2 c m185_idMat2) := by
+      cas_scaleMat4 c cas_idMat4 =
+        cas_blockDiagMat4 (cas_scaleMat2 c cas_idMat2) (cas_scaleMat2 c cas_idMat2) := by
     intro c
-    unfold m185_scaleMat4 m185_idMat4 m185_blockDiagMat4 m185_scaleMat2 m185_idMat2
+    unfold cas_scaleMat4 cas_idMat4 cas_blockDiagMat4 cas_scaleMat2 cas_idMat2
     apply p185e_mat4_ext <;> dsimp only <;>
       first
       | rfl
       | exact NonOrderedField.mul_zero c
-  have h_pf_dp : ∀ (u v : K), m185_pfaffian4Chern (m185_dualPlaneGyrator4D u v) = u * v := by
+  have h_pf_dp : ∀ (u v : K), cas_pfaffian4Chern (cas_dualPlaneGyrator4D u v) = u * v := by
     intro u v
-    unfold m185_pfaffian4Chern m185_dualPlaneGyrator4D
+    unfold cas_pfaffian4Chern cas_dualPlaneGyrator4D
     dsimp only
     rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg u v, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero,
         _root_.AxiomaticCircuits.add_zero]
-  have h_pf_QL : m185_pfaffian4Chern (m185_quatLeftIsoclinic4D a) = NonOrderedField.sq a := by
+  have h_pf_QL : cas_pfaffian4Chern (cas_quatLeftIsoclinic4D a) = NonOrderedField.sq a := by
     rw [p185e_quatLeft_eq_dualPlane a, h_pf_dp]
     rfl
-  have h_pf_QR : m185_pfaffian4Chern (m185_quatRightIsoclinic4D b) = -(NonOrderedField.sq b) := by
+  have h_pf_QR : cas_pfaffian4Chern (cas_quatRightIsoclinic4D b) = -(NonOrderedField.sq b) := by
     rw [p185e_quatRight_eq_dualPlane b, h_pf_dp, NonOrderedField.mul_neg]
     rfl
   have h_QL_sq :
-      m185_mulMat4 (m185_quatLeftIsoclinic4D a) (m185_quatLeftIsoclinic4D a) =
-        m185_scaleMat4 (-(NonOrderedField.sq a)) m185_idMat4 := by
+      cas_mulMat4 (cas_quatLeftIsoclinic4D a) (cas_quatLeftIsoclinic4D a) =
+        cas_scaleMat4 (-(NonOrderedField.sq a)) cas_idMat4 := by
     rw [p185e_quatLeft_eq_dualPlane a, h_dp_blk, p185e_blockDiag_mul,
         p185e_gyratorMat2_mul a a, h_scale_id4_blk]
     rfl
   have h_QR_sq :
-      m185_mulMat4 (m185_quatRightIsoclinic4D b) (m185_quatRightIsoclinic4D b) =
-        m185_scaleMat4 (-(NonOrderedField.sq b)) m185_idMat4 := by
+      cas_mulMat4 (cas_quatRightIsoclinic4D b) (cas_quatRightIsoclinic4D b) =
+        cas_scaleMat4 (-(NonOrderedField.sq b)) cas_idMat4 := by
     rw [p185e_quatRight_eq_dualPlane b, h_dp_blk, p185e_blockDiag_mul,
         p185e_gyratorMat2_mul b b, p185e_gyratorMat2_mul (-b) (-b),
         _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg b b, h_scale_id4_blk]
     rfl
   have h_QL_QR_comm :
-      m185_mulMat4 (m185_quatLeftIsoclinic4D a) (m185_quatRightIsoclinic4D b) =
-        m185_mulMat4 (m185_quatRightIsoclinic4D b) (m185_quatLeftIsoclinic4D a) := by
+      cas_mulMat4 (cas_quatLeftIsoclinic4D a) (cas_quatRightIsoclinic4D b) =
+        cas_mulMat4 (cas_quatRightIsoclinic4D b) (cas_quatLeftIsoclinic4D a) := by
     rw [p185e_quatLeft_eq_dualPlane a, p185e_quatRight_eq_dualPlane b,
         h_dp_blk a a, h_dp_blk b (-b),
         p185e_blockDiag_mul, p185e_blockDiag_mul,
@@ -12173,7 +12173,7 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
         _root_.AxiomaticCircuits.NonOrderedField.neg_mul b a, NonOrderedField.mul_comm b a,
         ← NonOrderedField.mul_neg a b]
   have h_pf_Giso :
-      m185_pfaffian4Chern (m185_quatIsoclinicSum4D a b) =
+      cas_pfaffian4Chern (cas_quatIsoclinicSum4D a b) =
         NonOrderedField.sq a - NonOrderedField.sq b := by
     rw [p185e_quatIso_eq_dualPlane a b, h_pf_dp]
     unfold NonOrderedField.sq
@@ -12185,12 +12185,12 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
         _root_.AxiomaticCircuits.neg_add_cancel, _root_.AxiomaticCircuits.add_zero,
         ← NonOrderedField.sub_eq_add_neg]
   have h_det_Giso :
-      m185_det4
-        (m185_subMat4 m185_idMat4
-          (m185_scaleMat4 (NonOrderedField.sq q)
-            (m185_mulMat4
-              (m185_addMat4 (m185_scaleMat4 r m185_idMat4) (m185_quatIsoclinicSum4D a b))
-              (m185_addMat4 (m185_scaleMat4 r m185_idMat4) (m185_quatIsoclinicSum4D a b))))) =
+      cas_det4
+        (cas_subMat4 cas_idMat4
+          (cas_scaleMat4 (NonOrderedField.sq q)
+            (cas_mulMat4
+              (cas_addMat4 (cas_scaleMat4 r cas_idMat4) (cas_quatIsoclinicSum4D a b))
+              (cas_addMat4 (cas_scaleMat4 r cas_idMat4) (cas_quatIsoclinicSum4D a b))))) =
         (NonOrderedField.sq
            (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq (a + b))) -
            (4 : K) * NonOrderedField.sq q * NonOrderedField.sq r) *
@@ -12199,7 +12199,7 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
            (4 : K) * NonOrderedField.sq q * NonOrderedField.sq r) := by
     rw [p185e_quatIso_eq_dualPlane a b]
     exact p185e_det4_casimir_4d_factorization q r (a + b) (a - b)
-  have h_pf_crit : m185_pfaffian4Chern (m185_quatIsoclinicSum4D a a) = 0 := by
+  have h_pf_crit : cas_pfaffian4Chern (cas_quatIsoclinicSum4D a a) = 0 := by
     rw [p185e_quatIso_eq_dualPlane a a, h_pf_dp, NonOrderedField.sub_self,
         NonOrderedField.mul_zero]
   have h_zero_plane_fac : ∀ (q0 r0 : K),
@@ -12218,7 +12218,7 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
     have hp : (1 + B) * (1 + B) = ((1 + B * B) - (2 : K) * B) + (4 : K) * B := by
       rw [NonOrderedField.bilinear_four_term_identity 1 B 1 B,
           _root_.AxiomaticCircuits.mul_one 1, _root_.AxiomaticCircuits.one_mul B, _root_.AxiomaticCircuits.mul_one B,
-          NonOrderedField.add_assoc 1 B B, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul B,
+          NonOrderedField.add_assoc 1 B B, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul B,
           NonOrderedField.add_assoc 1 ((2 : K) * B) (B * B),
           NonOrderedField.add_comm ((2 : K) * B) (B * B),
           ← NonOrderedField.add_assoc 1 (B * B) ((2 : K) * B),
@@ -12233,40 +12233,40 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
           _root_.AxiomaticCircuits.mul_one 1, _root_.AxiomaticCircuits.one_mul (-B), _root_.AxiomaticCircuits.mul_one (-B),
           _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg B B,
           NonOrderedField.add_assoc 1 (-B) (-B), ← _root_.AxiomaticCircuits.NonOrderedField.neg_add B B,
-          ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul B,
+          ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul B,
           NonOrderedField.add_assoc 1 (-((2 : K) * B)) (B * B),
           NonOrderedField.add_comm (-((2 : K) * B)) (B * B),
           ← NonOrderedField.add_assoc 1 (B * B) (-((2 : K) * B)),
           ← NonOrderedField.sub_eq_add_neg]
     rw [hp, hm, _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel]
   have h_det_crit :
-      m185_det4
-        (m185_subMat4 m185_idMat4
-          (m185_scaleMat4 (NonOrderedField.sq q)
-            (m185_mulMat4
-              (m185_addMat4 (m185_scaleMat4 r m185_idMat4) (m185_quatIsoclinicSum4D a a))
-              (m185_addMat4 (m185_scaleMat4 r m185_idMat4) (m185_quatIsoclinicSum4D a a))))) =
+      cas_det4
+        (cas_subMat4 cas_idMat4
+          (cas_scaleMat4 (NonOrderedField.sq q)
+            (cas_mulMat4
+              (cas_addMat4 (cas_scaleMat4 r cas_idMat4) (cas_quatIsoclinicSum4D a a))
+              (cas_addMat4 (cas_scaleMat4 r cas_idMat4) (cas_quatIsoclinicSum4D a a))))) =
         (NonOrderedField.sq
            (1 + NonOrderedField.sq q * (NonOrderedField.sq r + NonOrderedField.sq ((2 : K) * a))) -
            (4 : K) * NonOrderedField.sq q * NonOrderedField.sq r) *
         NonOrderedField.sq (1 - NonOrderedField.sq q * NonOrderedField.sq r) := by
-    rw [p185e_quatIso_eq_dualPlane a a, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul a, NonOrderedField.sub_self a]
+    rw [p185e_quatIso_eq_dualPlane a a, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul a, NonOrderedField.sub_self a]
     have h_fac_c := p185e_det4_casimir_4d_factorization q r ((2 : K) * a) 0
-    unfold m185_refl4D at h_fac_c
+    unfold cas_refl4D at h_fac_c
     rw [h_fac_c, h_zero_plane_fac q r]
   have h_ord_valve :
       a_F ≠ 0 → (0 : F) < q_F → r_F ≠ 0 → sq (q_F * r_F) < 1 →
       sq r_F < sq ((2 : F) * a_F) →
-        m185_pfaffian4Chern (m185_quatIsoclinicSum4D a_F a_F) = 0 ∧
+        cas_pfaffian4Chern (cas_quatIsoclinicSum4D a_F a_F) = 0 ∧
         (2 : F) * a_F ≠ 0 ∧
         (0 : F) < sq (1 - sq q_F * sq r_F) ∧
         sq (1 - sq q_F * sq r_F) < 1 ∧
         (1 : F) <
           sq (1 + sq q_F * (sq r_F + sq ((2 : F) * a_F))) - (4 : F) * sq q_F * sq r_F := by
     intro haF hqF hrF hqrF hlevF
-    have h_pf_aF : m185_pfaffian4Chern (m185_quatIsoclinicSum4D a_F a_F) = 0 := by
+    have h_pf_aF : cas_pfaffian4Chern (cas_quatIsoclinicSum4D a_F a_F) = 0 := by
       rw [p185e_quatIso_eq_dualPlane a_F a_F]
-      unfold m185_pfaffian4Chern m185_dualPlaneGyrator4D
+      unfold cas_pfaffian4Chern cas_dualPlaneGyrator4D
       dsimp only
       rw [sub_self a_F, neg_zero, mul_zero (-(a_F + a_F)), zero_mul (0 : F), sub_zero (0 : F), add_zero (0 : F)]
     have h2a_ne : (2 : F) * a_F ≠ 0 := NonOrderedField.mul_ne_zero _root_.AxiomaticCircuits.two_ne_zero haF
@@ -12297,7 +12297,7 @@ theorem m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
           sq (1 + sq q_F * (sq r_F + sq ((2 : F) * a_F))) - (4 : F) * sq q_F * sq r_F :=
       p185e_plane_factor_gt_one hqF_ne hlevF
     exact ⟨h_pf_aF, h2a_ne, h_stic_pos, h_stic_lt1, h_lev_gt1⟩
-  let nc := m185_tesseractNatCast (F := F)
+  let nc := cas_tesseractNatCast (F := F)
   let a_w : F := nc 2 / nc 5
   let r_w : F := nc 3 / nc 5
   let q_w : F := nc 1 / nc 2
@@ -12359,10 +12359,10 @@ GAIN-LOSS DETUNING & PETERMANN EXCESS-NOISE FACTOR IDENTITIES,
 ORTHOGONAL-SUBSPACE HOUSEHOLDER PARALLEL TRANSPORT & `GF5` HOLONOMY MATRICES
 ================================================================================
 Public Theorems (`T185.23`–`T185.26`):
-  1. `m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`
-  2. `m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque`
-  3. `m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance`
-  4. `m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate`
+  1. `cas_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`
+  2. `cas_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque`
+  3. `cas_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance`
+  4. `cas_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate`
 ================================================================================
 -/
 
@@ -12488,140 +12488,140 @@ private theorem p185f_sq_eq_zero_iff {F : Type u} [OrderedField F] {a : F} :
 
 
 
-/-! ### Part F.1: Public Algebraic & Geometric Structures (`m185_f_*`) -/
+/-! ### Part F.1: Public Algebraic & Geometric Structures (`cas_f_*`) -/
 
 /-- Cube `x^3 = x * (x * x)` over any `NonOrderedField K`. -/
-def m185_f_cube {K : Type u} [NonOrderedField K] (x : K) : K :=
+def cas_f_cube {K : Type u} [NonOrderedField K] (x : K) : K :=
   x * (x * x)
 
 /-- Fourth power `x^4 = (x * x) * (x * x)` over any `NonOrderedField K`. -/
-def m185_f_pow4 {K : Type u} [NonOrderedField K] (x : K) : K :=
+def cas_f_pow4 {K : Type u} [NonOrderedField K] (x : K) : K :=
   (x * x) * (x * x)
 
 /-- Inductive natural power `x^n` over any `NonOrderedField K`. -/
-def m185_f_pow {K : Type u} [NonOrderedField K] (x : K) : Nat → K
+def cas_f_pow {K : Type u} [NonOrderedField K] (x : K) : Nat → K
   | 0 => 1
-  | n + 1 => x * m185_f_pow x n
+  | n + 1 => x * cas_f_pow x n
 
 /-- Inductive terminating geometric polynomial `∑_{m=0}^{n-1} x^m` over any `NonOrderedField K`. -/
-def m185_f_geomSum {K : Type u} [NonOrderedField K] (x : K) : Nat → K
+def cas_f_geomSum {K : Type u} [NonOrderedField K] (x : K) : Nat → K
   | 0 => 0
-  | n + 1 => m185_f_geomSum x n + m185_f_pow x n
+  | n + 1 => cas_f_geomSum x n + cas_f_pow x n
 
 /-- Arbitrary-dimension `d × d` identity operator over `NonOrderedField K`. -/
-def m185_f_opId {K : Type u} [NonOrderedField K] (d : Nat) : Fin d → Fin d → K :=
+def cas_f_opId {K : Type u} [NonOrderedField K] (d : Nat) : Fin d → Fin d → K :=
   fun i j => if i = j then 1 else 0
 
 /-- Arbitrary-dimension `d × d` operator addition. -/
-def m185_f_opAdd {K : Type u} [NonOrderedField K] {d : Nat}
+def cas_f_opAdd {K : Type u} [NonOrderedField K] {d : Nat}
     (A B : Fin d → Fin d → K) : Fin d → Fin d → K :=
   fun i j => A i j + B i j
 
 /-- Arbitrary-dimension `d × d` operator subtraction. -/
-def m185_f_opSub {K : Type u} [NonOrderedField K] {d : Nat}
+def cas_f_opSub {K : Type u} [NonOrderedField K] {d : Nat}
     (A B : Fin d → Fin d → K) : Fin d → Fin d → K :=
   fun i j => A i j - B i j
 
 /-- Arbitrary-dimension `d × d` operator composition / matrix product. -/
-def m185_f_opMul {K : Type u} [NonOrderedField K] {d : Nat}
+def cas_f_opMul {K : Type u} [NonOrderedField K] {d : Nat}
     (A B : Fin d → Fin d → K) : Fin d → Fin d → K :=
   fun i j => finSum d (fun k => A i k * B k j)
 
 /-- Arbitrary-dimension `d × d` operator power `A^n`. -/
-def m185_f_opPow {K : Type u} [NonOrderedField K] {d : Nat}
+def cas_f_opPow {K : Type u} [NonOrderedField K] {d : Nat}
     (A : Fin d → Fin d → K) : Nat → (Fin d → Fin d → K)
-  | 0 => m185_f_opId d
-  | m + 1 => m185_f_opMul A (m185_f_opPow A m)
+  | 0 => cas_f_opId d
+  | m + 1 => cas_f_opMul A (cas_f_opPow A m)
 
 /-- Arbitrary-dimension `d × d` terminating Neumann polynomial `∑_{m=0}^{n-1} A^m`. -/
-def m185_f_opGeomSum {K : Type u} [NonOrderedField K] {d : Nat}
+def cas_f_opGeomSum {K : Type u} [NonOrderedField K] {d : Nat}
     (A : Fin d → Fin d → K) : Nat → (Fin d → Fin d → K)
   | 0 => fun _ _ => 0
-  | m + 1 => m185_f_opAdd (m185_f_opGeomSum A m) (m185_f_opPow A m)
+  | m + 1 => cas_f_opAdd (cas_f_opGeomSum A m) (cas_f_opPow A m)
 
 /-- `2×2` matrix over any carrier `K` (`EP2` resolvents, Petermann noise & `O(2, K)` holonomy). -/
-structure m185_f_Mat2 (K : Type u) where
+structure cas_f_Mat2 (K : Type u) where
   m11 : K
   m12 : K
   m21 : K
   m22 : K
 
-def m185_f_mat2Zero {K : Type u} [NonOrderedField K] : m185_f_Mat2 K :=
+def cas_f_mat2Zero {K : Type u} [NonOrderedField K] : cas_f_Mat2 K :=
   ⟨0, 0, 0, 0⟩
 
-def m185_f_mat2Id {K : Type u} [NonOrderedField K] : m185_f_Mat2 K :=
+def cas_f_mat2Id {K : Type u} [NonOrderedField K] : cas_f_Mat2 K :=
   ⟨1, 0, 0, 1⟩
 
-def m185_f_mat2Add {K : Type u} [NonOrderedField K] (A B : m185_f_Mat2 K) : m185_f_Mat2 K :=
+def cas_f_mat2Add {K : Type u} [NonOrderedField K] (A B : cas_f_Mat2 K) : cas_f_Mat2 K :=
   ⟨A.m11 + B.m11, A.m12 + B.m12, A.m21 + B.m21, A.m22 + B.m22⟩
 
-def m185_f_mat2Sub {K : Type u} [NonOrderedField K] (A B : m185_f_Mat2 K) : m185_f_Mat2 K :=
+def cas_f_mat2Sub {K : Type u} [NonOrderedField K] (A B : cas_f_Mat2 K) : cas_f_Mat2 K :=
   ⟨A.m11 - B.m11, A.m12 - B.m12, A.m21 - B.m21, A.m22 - B.m22⟩
 
-def m185_f_mat2Smul {K : Type u} [NonOrderedField K] (c : K) (A : m185_f_Mat2 K) : m185_f_Mat2 K :=
+def cas_f_mat2Smul {K : Type u} [NonOrderedField K] (c : K) (A : cas_f_Mat2 K) : cas_f_Mat2 K :=
   ⟨c * A.m11, c * A.m12, c * A.m21, c * A.m22⟩
 
-def m185_f_mat2Mul {K : Type u} [NonOrderedField K] (A B : m185_f_Mat2 K) : m185_f_Mat2 K :=
+def cas_f_mat2Mul {K : Type u} [NonOrderedField K] (A B : cas_f_Mat2 K) : cas_f_Mat2 K :=
   ⟨A.m11 * B.m11 + A.m12 * B.m21,
    A.m11 * B.m12 + A.m12 * B.m22,
    A.m21 * B.m11 + A.m22 * B.m21,
    A.m21 * B.m12 + A.m22 * B.m22⟩
 
-def m185_f_mat2Trans {K : Type u} (A : m185_f_Mat2 K) : m185_f_Mat2 K :=
+def cas_f_mat2Trans {K : Type u} (A : cas_f_Mat2 K) : cas_f_Mat2 K :=
   ⟨A.m11, A.m21, A.m12, A.m22⟩
 
-def m185_f_mat2Trace {K : Type u} [NonOrderedField K] (A : m185_f_Mat2 K) : K :=
+def cas_f_mat2Trace {K : Type u} [NonOrderedField K] (A : cas_f_Mat2 K) : K :=
   A.m11 + A.m22
 
-def m185_f_mat2Det {K : Type u} [NonOrderedField K] (A : m185_f_Mat2 K) : K :=
+def cas_f_mat2Det {K : Type u} [NonOrderedField K] (A : cas_f_Mat2 K) : K :=
   A.m11 * A.m22 - A.m12 * A.m21
 
-def m185_f_mat2FrobSq {K : Type u} [NonOrderedField K] (A : m185_f_Mat2 K) : K :=
+def cas_f_mat2FrobSq {K : Type u} [NonOrderedField K] (A : cas_f_Mat2 K) : K :=
   ((A.m11 * A.m11 + A.m12 * A.m12) + A.m21 * A.m21) + A.m22 * A.m22
 
-def m185_f_mat2Comm {K : Type u} [NonOrderedField K] (A B : m185_f_Mat2 K) : m185_f_Mat2 K :=
-  m185_f_mat2Sub (m185_f_mat2Mul A B) (m185_f_mat2Mul B A)
+def cas_f_mat2Comm {K : Type u} [NonOrderedField K] (A B : cas_f_Mat2 K) : cas_f_Mat2 K :=
+  cas_f_mat2Sub (cas_f_mat2Mul A B) (cas_f_mat2Mul B A)
 
 /-- General traceless `2×2` matrix `[[n11, n12], [n21, -n11]]` (nilpotent iff `n11^2 + n12*n21 = 0`). -/
-def m185_f_ep2Traceless {K : Type u} [NonOrderedField K] (n11 n12 n21 : K) : m185_f_Mat2 K :=
+def cas_f_ep2Traceless {K : Type u} [NonOrderedField K] (n11 n12 n21 : K) : cas_f_Mat2 K :=
   ⟨n11, n12, n21, -n11⟩
 
 /-- Canonical `2×2` Jordan block `[[0, κ], [0, 0]]`. -/
-def m185_f_ep2Jordan {K : Type u} [NonOrderedField K] (kappa : K) : m185_f_Mat2 K :=
+def cas_f_ep2Jordan {K : Type u} [NonOrderedField K] (kappa : K) : cas_f_Mat2 K :=
   ⟨0, kappa, 0, 0⟩
 
 /-- `M176` `PT`-symmetric `EP2` dimer operator `[[-i*G, G], [G, i*G]]` in `ComplexExt F`. -/
-def m185_f_ep2PtDimer {F : Type u} [OrderedField F] (G : F) : m185_f_Mat2 (ComplexExt F) :=
+def cas_f_ep2PtDimer {F : Type u} [OrderedField F] (G : F) : cas_f_Mat2 (ComplexExt F) :=
   ⟨⟨0, -G⟩, ⟨G, 0⟩, ⟨G, 0⟩, ⟨0, G⟩⟩
 
 /-- Gain-loss / coupling-mismatched `EP2` operator `[[G, -κ], [κ, -G]]` (`N_μ^2 = (G^2 - κ^2) I_2`). -/
-def m185_f_ep2MismatchDimer {K : Type u} [NonOrderedField K] (G kappa : K) : m185_f_Mat2 K :=
+def cas_f_ep2MismatchDimer {K : Type u} [NonOrderedField K] (G kappa : K) : cas_f_Mat2 K :=
   ⟨G, -kappa, kappa, -G⟩
 
 /-- Symmetric mutual Casimir reactive perturbation `V_cas = [[0, eps_g], [eps_g, 0]]`. -/
-def m185_f_casimirSym2 {K : Type u} [NonOrderedField K] (eps_g : K) : m185_f_Mat2 K :=
+def cas_f_casimirSym2 {K : Type u} [NonOrderedField K] (eps_g : K) : cas_f_Mat2 K :=
   ⟨0, eps_g, eps_g, 0⟩
 
 /-- Single-channel corner Casimir perturbation `eps_g * E_21 = [[0, 0], [eps_g, 0]]`. -/
-def m185_f_casimirCorner21 {K : Type u} [NonOrderedField K] (eps_g : K) : m185_f_Mat2 K :=
+def cas_f_casimirCorner21 {K : Type u} [NonOrderedField K] (eps_g : K) : cas_f_Mat2 K :=
   ⟨0, 0, eps_g, 0⟩
 
 /-- 2-term terminating-polynomial `EP2` resolvent `(1/δ) I_2 + (1/δ^2) N`. -/
-def m185_f_ep2Resolvent {K : Type u} [NonOrderedField K]
-    (delta : K) (N : m185_f_Mat2 K) : m185_f_Mat2 K :=
-  m185_f_mat2Add
-    (m185_f_mat2Smul ((1 : K) / delta) m185_f_mat2Id)
-    (m185_f_mat2Smul ((1 : K) / (delta * delta)) N)
+def cas_f_ep2Resolvent {K : Type u} [NonOrderedField K]
+    (delta : K) (N : cas_f_Mat2 K) : cas_f_Mat2 K :=
+  cas_f_mat2Add
+    (cas_f_mat2Smul ((1 : K) / delta) cas_f_mat2Id)
+    (cas_f_mat2Smul ((1 : K) / (delta * delta)) N)
 
 /-- Generalized 2-term detuned `EP2` resolvent `(δ / (δ^2 - μ)) I_2 + (1 / (δ^2 - μ)) N_μ`. -/
-def m185_f_ep2MismatchResolvent {K : Type u} [NonOrderedField K]
-    (delta mu : K) (N_mu : m185_f_Mat2 K) : m185_f_Mat2 K :=
-  m185_f_mat2Add
-    (m185_f_mat2Smul (delta / (delta * delta - mu)) m185_f_mat2Id)
-    (m185_f_mat2Smul ((1 : K) / (delta * delta - mu)) N_mu)
+def cas_f_ep2MismatchResolvent {K : Type u} [NonOrderedField K]
+    (delta mu : K) (N_mu : cas_f_Mat2 K) : cas_f_Mat2 K :=
+  cas_f_mat2Add
+    (cas_f_mat2Smul (delta / (delta * delta - mu)) cas_f_mat2Id)
+    (cas_f_mat2Smul ((1 : K) / (delta * delta - mu)) N_mu)
 
 /-- `3×3` matrix over any carrier `K` (`EP3` resolvents & `SO(3, K)` tetrapod holonomy). -/
-structure m185_f_Mat3 (K : Type u) where
+structure cas_f_Mat3 (K : Type u) where
   m11 : K
   m12 : K
   m13 : K
@@ -12632,28 +12632,28 @@ structure m185_f_Mat3 (K : Type u) where
   m32 : K
   m33 : K
 
-def m185_f_mat3Zero {K : Type u} [NonOrderedField K] : m185_f_Mat3 K :=
+def cas_f_mat3Zero {K : Type u} [NonOrderedField K] : cas_f_Mat3 K :=
   ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
-def m185_f_mat3Id {K : Type u} [NonOrderedField K] : m185_f_Mat3 K :=
+def cas_f_mat3Id {K : Type u} [NonOrderedField K] : cas_f_Mat3 K :=
   ⟨1, 0, 0, 0, 1, 0, 0, 0, 1⟩
 
-def m185_f_mat3Add {K : Type u} [NonOrderedField K] (A B : m185_f_Mat3 K) : m185_f_Mat3 K :=
+def cas_f_mat3Add {K : Type u} [NonOrderedField K] (A B : cas_f_Mat3 K) : cas_f_Mat3 K :=
   ⟨A.m11 + B.m11, A.m12 + B.m12, A.m13 + B.m13,
    A.m21 + B.m21, A.m22 + B.m22, A.m23 + B.m23,
    A.m31 + B.m31, A.m32 + B.m32, A.m33 + B.m33⟩
 
-def m185_f_mat3Sub {K : Type u} [NonOrderedField K] (A B : m185_f_Mat3 K) : m185_f_Mat3 K :=
+def cas_f_mat3Sub {K : Type u} [NonOrderedField K] (A B : cas_f_Mat3 K) : cas_f_Mat3 K :=
   ⟨A.m11 - B.m11, A.m12 - B.m12, A.m13 - B.m13,
    A.m21 - B.m21, A.m22 - B.m22, A.m23 - B.m23,
    A.m31 - B.m31, A.m32 - B.m32, A.m33 - B.m33⟩
 
-def m185_f_mat3Smul {K : Type u} [NonOrderedField K] (c : K) (A : m185_f_Mat3 K) : m185_f_Mat3 K :=
+def cas_f_mat3Smul {K : Type u} [NonOrderedField K] (c : K) (A : cas_f_Mat3 K) : cas_f_Mat3 K :=
   ⟨c * A.m11, c * A.m12, c * A.m13,
    c * A.m21, c * A.m22, c * A.m23,
    c * A.m31, c * A.m32, c * A.m33⟩
 
-def m185_f_mat3Mul {K : Type u} [NonOrderedField K] (A B : m185_f_Mat3 K) : m185_f_Mat3 K :=
+def cas_f_mat3Mul {K : Type u} [NonOrderedField K] (A B : cas_f_Mat3 K) : cas_f_Mat3 K :=
   ⟨(A.m11 * B.m11 + A.m12 * B.m21) + A.m13 * B.m31,
    (A.m11 * B.m12 + A.m12 * B.m22) + A.m13 * B.m32,
    (A.m11 * B.m13 + A.m12 * B.m23) + A.m13 * B.m33,
@@ -12664,169 +12664,169 @@ def m185_f_mat3Mul {K : Type u} [NonOrderedField K] (A B : m185_f_Mat3 K) : m185
    (A.m31 * B.m12 + A.m32 * B.m22) + A.m33 * B.m32,
    (A.m31 * B.m13 + A.m32 * B.m23) + A.m33 * B.m33⟩
 
-def m185_f_mat3Trans {K : Type u} (A : m185_f_Mat3 K) : m185_f_Mat3 K :=
+def cas_f_mat3Trans {K : Type u} (A : cas_f_Mat3 K) : cas_f_Mat3 K :=
   ⟨A.m11, A.m21, A.m31,
    A.m12, A.m22, A.m32,
    A.m13, A.m23, A.m33⟩
 
-def m185_f_mat3Trace {K : Type u} [NonOrderedField K] (A : m185_f_Mat3 K) : K :=
+def cas_f_mat3Trace {K : Type u} [NonOrderedField K] (A : cas_f_Mat3 K) : K :=
   (A.m11 + A.m22) + A.m33
 
-def m185_f_mat3Det {K : Type u} [NonOrderedField K] (A : m185_f_Mat3 K) : K :=
+def cas_f_mat3Det {K : Type u} [NonOrderedField K] (A : cas_f_Mat3 K) : K :=
   (A.m11 * (A.m22 * A.m33 - A.m23 * A.m32) -
    A.m12 * (A.m21 * A.m33 - A.m23 * A.m31)) +
   A.m13 * (A.m21 * A.m32 - A.m22 * A.m31)
 
-def m185_f_mat3FrobSq {K : Type u} [NonOrderedField K] (A : m185_f_Mat3 K) : K :=
+def cas_f_mat3FrobSq {K : Type u} [NonOrderedField K] (A : cas_f_Mat3 K) : K :=
   ((((((((A.m11 * A.m11 + A.m12 * A.m12) + A.m13 * A.m13) +
        A.m21 * A.m21) + A.m22 * A.m22) + A.m23 * A.m23) +
      A.m31 * A.m31) + A.m32 * A.m32) + A.m33 * A.m33)
 
-def m185_f_mat3Comm {K : Type u} [NonOrderedField K] (A B : m185_f_Mat3 K) : m185_f_Mat3 K :=
-  m185_f_mat3Sub (m185_f_mat3Mul A B) (m185_f_mat3Mul B A)
+def cas_f_mat3Comm {K : Type u} [NonOrderedField K] (A B : cas_f_Mat3 K) : cas_f_Mat3 K :=
+  cas_f_mat3Sub (cas_f_mat3Mul A B) (cas_f_mat3Mul B A)
 
 /-- Index-3 `EP3` Jordan block `N_3(κ) = [[0, κ, 0], [0, 0, κ], [0, 0, 0]]`. -/
-def m185_f_ep3Jordan {K : Type u} [NonOrderedField K] (kappa : K) : m185_f_Mat3 K :=
+def cas_f_ep3Jordan {K : Type u} [NonOrderedField K] (kappa : K) : cas_f_Mat3 K :=
   ⟨0, kappa, 0, 0, 0, kappa, 0, 0, 0⟩
 
 /-- `3×3` corner Casimir perturbation `E_31(eps_g) = [[0, 0, 0], [0, 0, 0], [eps_g, 0, 0]]`. -/
-def m185_f_casimirCorner31 {K : Type u} [NonOrderedField K] (eps_g : K) : m185_f_Mat3 K :=
+def cas_f_casimirCorner31 {K : Type u} [NonOrderedField K] (eps_g : K) : cas_f_Mat3 K :=
   ⟨0, 0, 0, 0, 0, 0, eps_g, 0, 0⟩
 
 /-- 3-term terminating-polynomial `EP3` resolvent `(1/δ) I_3 + (1/δ^2) N_3 + (1/δ^3) N_3^2`. -/
-def m185_f_ep3Resolvent {K : Type u} [NonOrderedField K]
-    (delta : K) (N3 : m185_f_Mat3 K) : m185_f_Mat3 K :=
-  m185_f_mat3Add
-    (m185_f_mat3Add
-      (m185_f_mat3Smul ((1 : K) / delta) m185_f_mat3Id)
-      (m185_f_mat3Smul ((1 : K) / (delta * delta)) N3))
-    (m185_f_mat3Smul ((1 : K) / m185_f_cube delta) (m185_f_mat3Mul N3 N3))
+def cas_f_ep3Resolvent {K : Type u} [NonOrderedField K]
+    (delta : K) (N3 : cas_f_Mat3 K) : cas_f_Mat3 K :=
+  cas_f_mat3Add
+    (cas_f_mat3Add
+      (cas_f_mat3Smul ((1 : K) / delta) cas_f_mat3Id)
+      (cas_f_mat3Smul ((1 : K) / (delta * delta)) N3))
+    (cas_f_mat3Smul ((1 : K) / cas_f_cube delta) (cas_f_mat3Mul N3 N3))
 
 /-- `3D` coordinate vector `(x1, x2, x3)`. -/
-structure m185_f_Vec3 (K : Type u) where
+structure cas_f_Vec3 (K : Type u) where
   x1 : K
   x2 : K
   x3 : K
 
-def m185_f_zero3 {K : Type u} [NonOrderedField K] : m185_f_Vec3 K := ⟨0, 0, 0⟩
-def m185_f_e1_3 {K : Type u} [NonOrderedField K] : m185_f_Vec3 K := ⟨1, 0, 0⟩
-def m185_f_e2_3 {K : Type u} [NonOrderedField K] : m185_f_Vec3 K := ⟨0, 1, 0⟩
-def m185_f_e3_3 {K : Type u} [NonOrderedField K] : m185_f_Vec3 K := ⟨0, 0, 1⟩
+def cas_f_zero3 {K : Type u} [NonOrderedField K] : cas_f_Vec3 K := ⟨0, 0, 0⟩
+def cas_f_e1_3 {K : Type u} [NonOrderedField K] : cas_f_Vec3 K := ⟨1, 0, 0⟩
+def cas_f_e2_3 {K : Type u} [NonOrderedField K] : cas_f_Vec3 K := ⟨0, 1, 0⟩
+def cas_f_e3_3 {K : Type u} [NonOrderedField K] : cas_f_Vec3 K := ⟨0, 0, 1⟩
 
-def m185_f_add3 {K : Type u} [NonOrderedField K] (u v : m185_f_Vec3 K) : m185_f_Vec3 K :=
+def cas_f_add3 {K : Type u} [NonOrderedField K] (u v : cas_f_Vec3 K) : cas_f_Vec3 K :=
   ⟨u.x1 + v.x1, u.x2 + v.x2, u.x3 + v.x3⟩
 
-def m185_f_sub3 {K : Type u} [NonOrderedField K] (u v : m185_f_Vec3 K) : m185_f_Vec3 K :=
+def cas_f_sub3 {K : Type u} [NonOrderedField K] (u v : cas_f_Vec3 K) : cas_f_Vec3 K :=
   ⟨u.x1 - v.x1, u.x2 - v.x2, u.x3 - v.x3⟩
 
-def m185_f_neg3 {K : Type u} [NonOrderedField K] (u : m185_f_Vec3 K) : m185_f_Vec3 K :=
+def cas_f_neg3 {K : Type u} [NonOrderedField K] (u : cas_f_Vec3 K) : cas_f_Vec3 K :=
   ⟨-u.x1, -u.x2, -u.x3⟩
 
-def m185_f_smul3 {K : Type u} [NonOrderedField K] (c : K) (u : m185_f_Vec3 K) : m185_f_Vec3 K :=
+def cas_f_smul3 {K : Type u} [NonOrderedField K] (c : K) (u : cas_f_Vec3 K) : cas_f_Vec3 K :=
   ⟨c * u.x1, c * u.x2, c * u.x3⟩
 
-def m185_f_dot3 {K : Type u} [NonOrderedField K] (u v : m185_f_Vec3 K) : K :=
+def cas_f_dot3 {K : Type u} [NonOrderedField K] (u v : cas_f_Vec3 K) : K :=
   (u.x1 * v.x1 + u.x2 * v.x2) + u.x3 * v.x3
 
-def m185_f_hubVoltage3 {K : Type u} [NonOrderedField K] (g v : m185_f_Vec3 K) : K :=
-  m185_f_dot3 g v
+def cas_f_hubVoltage3 {K : Type u} [NonOrderedField K] (g v : cas_f_Vec3 K) : K :=
+  cas_f_dot3 g v
 
-def m185_f_hubJoulePower {K : Type u} [NonOrderedField K] (G_hub v_hub : K) : K :=
+def cas_f_hubJoulePower {K : Type u} [NonOrderedField K] (G_hub v_hub : K) : K :=
   G_hub * (v_hub * v_hub)
 
-def m185_f_casimirParamWork3 {K : Type u} [NonOrderedField K]
-    (C_cas i_hub : K) (g g' v v' : m185_f_Vec3 K) : K :=
+def cas_f_casimirParamWork3 {K : Type u} [NonOrderedField K]
+    (C_cas i_hub : K) (g g' v v' : cas_f_Vec3 K) : K :=
   (C_cas / 2) *
-    (m185_f_hubVoltage3 g' v' * m185_f_hubVoltage3 g' v' -
-     m185_f_hubVoltage3 g v * m185_f_hubVoltage3 g v) +
-  i_hub * m185_f_dot3 (m185_f_sub3 g' g) v
+    (cas_f_hubVoltage3 g' v' * cas_f_hubVoltage3 g' v' -
+     cas_f_hubVoltage3 g v * cas_f_hubVoltage3 g v) +
+  i_hub * cas_f_dot3 (cas_f_sub3 g' g) v
 
 /-- Householder reflection `H(u) v = v - (2 * (u · v) / (u · u)) • u` on `M = 3` tripod. -/
-def m185_f_householder3 {K : Type u} [NonOrderedField K]
-    (u v : m185_f_Vec3 K) : m185_f_Vec3 K :=
-  m185_f_sub3 v (m185_f_smul3 (((2 : K) * m185_f_dot3 u v) / m185_f_dot3 u u) u)
+def cas_f_householder3 {K : Type u} [NonOrderedField K]
+    (u v : cas_f_Vec3 K) : cas_f_Vec3 K :=
+  cas_f_sub3 v (cas_f_smul3 (((2 : K) * cas_f_dot3 u v) / cas_f_dot3 u u) u)
 
 /-- Householder orthogonal-subspace parallel-transport step `T(g, g') v = H(g + g') v` on `M = 3`. -/
-def m185_f_transportStep3 {K : Type u} [NonOrderedField K]
-    (g g' v : m185_f_Vec3 K) : m185_f_Vec3 K :=
-  m185_f_householder3 (m185_f_add3 g g') v
+def cas_f_transportStep3 {K : Type u} [NonOrderedField K]
+    (g g' v : cas_f_Vec3 K) : cas_f_Vec3 K :=
+  cas_f_householder3 (cas_f_add3 g g') v
 
 /-- Multi-step geodesic transport along a list of coupling targets on `M = 3`. -/
-def m185_f_transportPath3 {K : Type u} [NonOrderedField K] :
-    m185_f_Vec3 K → List (m185_f_Vec3 K) → m185_f_Vec3 K → m185_f_Vec3 K
+def cas_f_transportPath3 {K : Type u} [NonOrderedField K] :
+    cas_f_Vec3 K → List (cas_f_Vec3 K) → cas_f_Vec3 K → cas_f_Vec3 K
   | _, [], v => v
-  | g, g' :: rest, v => m185_f_transportPath3 g' rest (m185_f_transportStep3 g g' v)
+  | g, g' :: rest, v => cas_f_transportPath3 g' rest (cas_f_transportStep3 g g' v)
 
 /-- `4D` coordinate vector `(x1, x2, x3, x4)`. -/
-structure m185_f_Vec4 (K : Type u) where
+structure cas_f_Vec4 (K : Type u) where
   x1 : K
   x2 : K
   x3 : K
   x4 : K
 
-def m185_f_zero4 {K : Type u} [NonOrderedField K] : m185_f_Vec4 K := ⟨0, 0, 0, 0⟩
-def m185_f_e1_4 {K : Type u} [NonOrderedField K] : m185_f_Vec4 K := ⟨1, 0, 0, 0⟩
-def m185_f_e2_4 {K : Type u} [NonOrderedField K] : m185_f_Vec4 K := ⟨0, 1, 0, 0⟩
-def m185_f_e3_4 {K : Type u} [NonOrderedField K] : m185_f_Vec4 K := ⟨0, 0, 1, 0⟩
-def m185_f_e4_4 {K : Type u} [NonOrderedField K] : m185_f_Vec4 K := ⟨0, 0, 0, 1⟩
+def cas_f_zero4 {K : Type u} [NonOrderedField K] : cas_f_Vec4 K := ⟨0, 0, 0, 0⟩
+def cas_f_e1_4 {K : Type u} [NonOrderedField K] : cas_f_Vec4 K := ⟨1, 0, 0, 0⟩
+def cas_f_e2_4 {K : Type u} [NonOrderedField K] : cas_f_Vec4 K := ⟨0, 1, 0, 0⟩
+def cas_f_e3_4 {K : Type u} [NonOrderedField K] : cas_f_Vec4 K := ⟨0, 0, 1, 0⟩
+def cas_f_e4_4 {K : Type u} [NonOrderedField K] : cas_f_Vec4 K := ⟨0, 0, 0, 1⟩
 
-def m185_f_add4 {K : Type u} [NonOrderedField K] (u v : m185_f_Vec4 K) : m185_f_Vec4 K :=
+def cas_f_add4 {K : Type u} [NonOrderedField K] (u v : cas_f_Vec4 K) : cas_f_Vec4 K :=
   ⟨u.x1 + v.x1, u.x2 + v.x2, u.x3 + v.x3, u.x4 + v.x4⟩
 
-def m185_f_sub4 {K : Type u} [NonOrderedField K] (u v : m185_f_Vec4 K) : m185_f_Vec4 K :=
+def cas_f_sub4 {K : Type u} [NonOrderedField K] (u v : cas_f_Vec4 K) : cas_f_Vec4 K :=
   ⟨u.x1 - v.x1, u.x2 - v.x2, u.x3 - v.x3, u.x4 - v.x4⟩
 
-def m185_f_neg4 {K : Type u} [NonOrderedField K] (u : m185_f_Vec4 K) : m185_f_Vec4 K :=
+def cas_f_neg4 {K : Type u} [NonOrderedField K] (u : cas_f_Vec4 K) : cas_f_Vec4 K :=
   ⟨-u.x1, -u.x2, -u.x3, -u.x4⟩
 
-def m185_f_smul4 {K : Type u} [NonOrderedField K] (c : K) (u : m185_f_Vec4 K) : m185_f_Vec4 K :=
+def cas_f_smul4 {K : Type u} [NonOrderedField K] (c : K) (u : cas_f_Vec4 K) : cas_f_Vec4 K :=
   ⟨c * u.x1, c * u.x2, c * u.x3, c * u.x4⟩
 
-def m185_f_dot4 {K : Type u} [NonOrderedField K] (u v : m185_f_Vec4 K) : K :=
+def cas_f_dot4 {K : Type u} [NonOrderedField K] (u v : cas_f_Vec4 K) : K :=
   ((u.x1 * v.x1 + u.x2 * v.x2) + u.x3 * v.x3) + u.x4 * v.x4
 
-def m185_f_hubVoltage4 {K : Type u} [NonOrderedField K] (g v : m185_f_Vec4 K) : K :=
-  m185_f_dot4 g v
+def cas_f_hubVoltage4 {K : Type u} [NonOrderedField K] (g v : cas_f_Vec4 K) : K :=
+  cas_f_dot4 g v
 
-def m185_f_casimirParamWork4 {K : Type u} [NonOrderedField K]
-    (C_cas i_hub : K) (g g' v v' : m185_f_Vec4 K) : K :=
+def cas_f_casimirParamWork4 {K : Type u} [NonOrderedField K]
+    (C_cas i_hub : K) (g g' v v' : cas_f_Vec4 K) : K :=
   (C_cas / 2) *
-    (m185_f_hubVoltage4 g' v' * m185_f_hubVoltage4 g' v' -
-     m185_f_hubVoltage4 g v * m185_f_hubVoltage4 g v) +
-  i_hub * m185_f_dot4 (m185_f_sub4 g' g) v
+    (cas_f_hubVoltage4 g' v' * cas_f_hubVoltage4 g' v' -
+     cas_f_hubVoltage4 g v * cas_f_hubVoltage4 g v) +
+  i_hub * cas_f_dot4 (cas_f_sub4 g' g) v
 
 /-- Householder reflection `H(u) v = v - (2 * (u · v) / (u · u)) • u` on `M = 4` tetrapod. -/
-def m185_f_householder4 {K : Type u} [NonOrderedField K]
-    (u v : m185_f_Vec4 K) : m185_f_Vec4 K :=
-  m185_f_sub4 v (m185_f_smul4 (((2 : K) * m185_f_dot4 u v) / m185_f_dot4 u u) u)
+def cas_f_householder4 {K : Type u} [NonOrderedField K]
+    (u v : cas_f_Vec4 K) : cas_f_Vec4 K :=
+  cas_f_sub4 v (cas_f_smul4 (((2 : K) * cas_f_dot4 u v) / cas_f_dot4 u u) u)
 
 /-- Householder orthogonal-subspace parallel-transport step `T(g, g') v = H(g + g') v` on `M = 4`. -/
-def m185_f_transportStep4 {K : Type u} [NonOrderedField K]
-    (g g' v : m185_f_Vec4 K) : m185_f_Vec4 K :=
-  m185_f_householder4 (m185_f_add4 g g') v
+def cas_f_transportStep4 {K : Type u} [NonOrderedField K]
+    (g g' v : cas_f_Vec4 K) : cas_f_Vec4 K :=
+  cas_f_householder4 (cas_f_add4 g g') v
 
 /-- Multi-step geodesic transport along a list of coupling targets on `M = 4`. -/
-def m185_f_transportPath4 {K : Type u} [NonOrderedField K] :
-    m185_f_Vec4 K → List (m185_f_Vec4 K) → m185_f_Vec4 K → m185_f_Vec4 K
+def cas_f_transportPath4 {K : Type u} [NonOrderedField K] :
+    cas_f_Vec4 K → List (cas_f_Vec4 K) → cas_f_Vec4 K → cas_f_Vec4 K
   | _, [], v => v
-  | g, g' :: rest, v => m185_f_transportPath4 g' rest (m185_f_transportStep4 g g' v)
+  | g, g' :: rest, v => cas_f_transportPath4 g' rest (cas_f_transportStep4 g g' v)
 
 /-- Tripod octant holonomy matrix `U_A = [[0, -1], [1, 0]] ∈ SO(2, K)`. -/
-def m185_f_holonomyUA {K : Type u} [NonOrderedField K] : m185_f_Mat2 K :=
+def cas_f_holonomyUA {K : Type u} [NonOrderedField K] : cas_f_Mat2 K :=
   ⟨0, -(1 : K), 1, 0⟩
 
 /-- Tripod antipodal holonomy matrix `U_B = [[-1, 0], [0, 1]] ∈ O(2, K)`. -/
-def m185_f_holonomyUB {K : Type u} [NonOrderedField K] : m185_f_Mat2 K :=
+def cas_f_holonomyUB {K : Type u} [NonOrderedField K] : cas_f_Mat2 K :=
   ⟨-(1 : K), 0, 0, 1⟩
 
 /-- Tetrapod loop `L_1 : e_4 → e_1 → e_2 → e_4` holonomy matrix `W_1 ∈ SO(3, K)`. -/
-def m185_f_holonomyW1 {K : Type u} [NonOrderedField K] : m185_f_Mat3 K :=
+def cas_f_holonomyW1 {K : Type u} [NonOrderedField K] : cas_f_Mat3 K :=
   ⟨0, -(1 : K), 0,
    1, 0, 0,
    0, 0, 1⟩
 
 /-- Tetrapod loop `L_2 : e_4 → e_2 → e_3 → e_4` holonomy matrix `W_2 ∈ SO(3, K)`. -/
-def m185_f_holonomyW2 {K : Type u} [NonOrderedField K] : m185_f_Mat3 K :=
+def cas_f_holonomyW2 {K : Type u} [NonOrderedField K] : cas_f_Mat3 K :=
   ⟨1, 0, 0,
    0, 0, -(1 : K),
    0, 1, 0⟩
@@ -12834,7 +12834,7 @@ def m185_f_holonomyW2 {K : Type u} [NonOrderedField K] : m185_f_Mat3 K :=
 
 /-! ### Part F.2: Private Matrix, Resolvent & Terminating-Polynomial Helpers (`p185f_*`) -/
 
-private theorem p185f_mat2_ext {K : Type u} {A B : m185_f_Mat2 K}
+private theorem p185f_mat2_ext {K : Type u} {A B : cas_f_Mat2 K}
     (h11 : A.m11 = B.m11) (h12 : A.m12 = B.m12)
     (h21 : A.m21 = B.m21) (h22 : A.m22 = B.m22) : A = B := by
   cases A
@@ -12842,7 +12842,7 @@ private theorem p185f_mat2_ext {K : Type u} {A B : m185_f_Mat2 K}
   dsimp at h11 h12 h21 h22
   rw [h11, h12, h21, h22]
 
-private theorem p185f_mat3_ext {K : Type u} {A B : m185_f_Mat3 K}
+private theorem p185f_mat3_ext {K : Type u} {A B : cas_f_Mat3 K}
     (h11 : A.m11 = B.m11) (h12 : A.m12 = B.m12) (h13 : A.m13 = B.m13)
     (h21 : A.m21 = B.m21) (h22 : A.m22 = B.m22) (h23 : A.m23 = B.m23)
     (h31 : A.m31 = B.m31) (h32 : A.m32 = B.m32) (h33 : A.m33 = B.m33) : A = B := by
@@ -12851,14 +12851,14 @@ private theorem p185f_mat3_ext {K : Type u} {A B : m185_f_Mat3 K}
   dsimp at h11 h12 h13 h21 h22 h23 h31 h32 h33
   rw [h11, h12, h13, h21, h22, h23, h31, h32, h33]
 
-private theorem p185f_vec3_ext {K : Type u} {u v : m185_f_Vec3 K}
+private theorem p185f_vec3_ext {K : Type u} {u v : cas_f_Vec3 K}
     (h1 : u.x1 = v.x1) (h2 : u.x2 = v.x2) (h3 : u.x3 = v.x3) : u = v := by
   cases u
   cases v
   dsimp at h1 h2 h3
   rw [h1, h2, h3]
 
-private theorem p185f_vec4_ext {K : Type u} {u v : m185_f_Vec4 K}
+private theorem p185f_vec4_ext {K : Type u} {u v : cas_f_Vec4 K}
     (h1 : u.x1 = v.x1) (h2 : u.x2 = v.x2) (h3 : u.x3 = v.x3) (h4 : u.x4 = v.x4) : u = v := by
   cases u
   cases v
@@ -12867,36 +12867,36 @@ private theorem p185f_vec4_ext {K : Type u} {u v : m185_f_Vec4 K}
 
 /-- General `2×2` matrix algebraic laws needed for `(δ I_2 - N_μ) * (a I_2 + b N_μ)` expansion. -/
 private theorem p185f_mat2_mismatch_resolvent_general {K : Type u} [NonOrderedField K]
-    (delta mu : K) (N_mu : m185_f_Mat2 K)
-    (h_sq : m185_f_mat2Mul N_mu N_mu = m185_f_mat2Smul mu m185_f_mat2Id)
+    (delta mu : K) (N_mu : cas_f_Mat2 K)
+    (h_sq : cas_f_mat2Mul N_mu N_mu = cas_f_mat2Smul mu cas_f_mat2Id)
     (h_det : delta * delta - mu ≠ 0) :
-    m185_f_mat2Mul
-      (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id) N_mu)
-      (m185_f_ep2MismatchResolvent delta mu N_mu) = m185_f_mat2Id ∧
-    m185_f_mat2Mul
-      (m185_f_ep2MismatchResolvent delta mu N_mu)
-      (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id) N_mu) = m185_f_mat2Id := by
+    cas_f_mat2Mul
+      (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id) N_mu)
+      (cas_f_ep2MismatchResolvent delta mu N_mu) = cas_f_mat2Id ∧
+    cas_f_mat2Mul
+      (cas_f_ep2MismatchResolvent delta mu N_mu)
+      (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id) N_mu) = cas_f_mat2Id := by
   let D : K := delta * delta - mu
   let a : K := delta / D
   let b : K := (1 : K) / D
   have h_sq11 : N_mu.m11 * N_mu.m11 + N_mu.m12 * N_mu.m21 = mu := by
-    have h := congrArg m185_f_Mat2.m11 h_sq
-    dsimp [m185_f_mat2Mul, m185_f_mat2Smul, m185_f_mat2Id] at h
+    have h := congrArg cas_f_Mat2.m11 h_sq
+    dsimp [cas_f_mat2Mul, cas_f_mat2Smul, cas_f_mat2Id] at h
     rw [_root_.AxiomaticCircuits.mul_one] at h
     exact h
   have h_sq12 : N_mu.m11 * N_mu.m12 + N_mu.m12 * N_mu.m22 = 0 := by
-    have h := congrArg m185_f_Mat2.m12 h_sq
-    dsimp [m185_f_mat2Mul, m185_f_mat2Smul, m185_f_mat2Id] at h
+    have h := congrArg cas_f_Mat2.m12 h_sq
+    dsimp [cas_f_mat2Mul, cas_f_mat2Smul, cas_f_mat2Id] at h
     rw [NonOrderedField.mul_zero] at h
     exact h
   have h_sq21 : N_mu.m21 * N_mu.m11 + N_mu.m22 * N_mu.m21 = 0 := by
-    have h := congrArg m185_f_Mat2.m21 h_sq
-    dsimp [m185_f_mat2Mul, m185_f_mat2Smul, m185_f_mat2Id] at h
+    have h := congrArg cas_f_Mat2.m21 h_sq
+    dsimp [cas_f_mat2Mul, cas_f_mat2Smul, cas_f_mat2Id] at h
     rw [NonOrderedField.mul_zero] at h
     exact h
   have h_sq22 : N_mu.m21 * N_mu.m12 + N_mu.m22 * N_mu.m22 = mu := by
-    have h := congrArg m185_f_Mat2.m22 h_sq
-    dsimp [m185_f_mat2Mul, m185_f_mat2Smul, m185_f_mat2Id] at h
+    have h := congrArg cas_f_Mat2.m22 h_sq
+    dsimp [cas_f_mat2Mul, cas_f_mat2Smul, cas_f_mat2Id] at h
     rw [_root_.AxiomaticCircuits.mul_one] at h
     exact h
   have h_db : delta * b = a := by
@@ -13077,8 +13077,8 @@ private theorem p185f_mat2_mismatch_resolvent_general {K : Type u} [NonOrderedFi
     `N^2 = (n11^2 + n12*n21) • I_2`. -/
 private theorem p185f_ep2_traceless_sq {K : Type u} [NonOrderedField K]
     (n11 n12 n21 : K) :
-    m185_f_mat2Mul (m185_f_ep2Traceless n11 n12 n21) (m185_f_ep2Traceless n11 n12 n21) =
-      m185_f_mat2Smul (n11 * n11 + n12 * n21) m185_f_mat2Id := by
+    cas_f_mat2Mul (cas_f_ep2Traceless n11 n12 n21) (cas_f_ep2Traceless n11 n12 n21) =
+      cas_f_mat2Smul (n11 * n11 + n12 * n21) cas_f_mat2Id := by
   apply p185f_mat2_ext
   · show n11 * n11 + n12 * n21 = (n11 * n11 + n12 * n21) * 1
     exact (_root_.AxiomaticCircuits.mul_one _).symm
@@ -13092,11 +13092,11 @@ private theorem p185f_ep2_traceless_sq {K : Type u} [NonOrderedField K]
     rw [_root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg,
         NonOrderedField.mul_comm n21 n12, NonOrderedField.add_comm]
 
-/-- Specialization of `m185_f_ep2MismatchResolvent` at `μ = 0` equals `m185_f_ep2Resolvent`. -/
+/-- Specialization of `cas_f_ep2MismatchResolvent` at `μ = 0` equals `cas_f_ep2Resolvent`. -/
 private theorem p185f_ep2_mismatch_zero_eq_resolvent {K : Type u} [NonOrderedField K]
-    {delta : K} (h_delta : delta ≠ 0) (N : m185_f_Mat2 K) :
-    m185_f_ep2MismatchResolvent delta 0 N = m185_f_ep2Resolvent delta N := by
-  unfold m185_f_ep2MismatchResolvent m185_f_ep2Resolvent
+    {delta : K} (h_delta : delta ≠ 0) (N : cas_f_Mat2 K) :
+    cas_f_ep2MismatchResolvent delta 0 N = cas_f_ep2Resolvent delta N := by
+  unfold cas_f_ep2MismatchResolvent cas_f_ep2Resolvent
   have h_sub0 : delta * delta - 0 = delta * delta := _root_.AxiomaticCircuits.NonOrderedField.sub_zero (delta * delta)
   have h_dd : delta / (delta * delta) = (1 : K) / delta := by
     calc delta / (delta * delta)
@@ -13107,8 +13107,8 @@ private theorem p185f_ep2_mismatch_zero_eq_resolvent {K : Type u} [NonOrderedFie
 /-- Inductive scalar polynomial identity `(1 - x) * ∑_{m=0}^{n-1} x^m = 1 - x^n` and `finSum` bridge. -/
 private theorem p185f_scalar_geom_identity {K : Type u} [NonOrderedField K]
     (x : K) (n : Nat) :
-    m185_f_geomSum x n = finSum n (fun m => m185_f_pow x m.val) ∧
-    ((1 : K) - x) * m185_f_geomSum x n = (1 : K) - m185_f_pow x n := by
+    cas_f_geomSum x n = finSum n (fun m => cas_f_pow x m.val) ∧
+    ((1 : K) - x) * cas_f_geomSum x n = (1 : K) - cas_f_pow x n := by
   induction n with
   | zero =>
     constructor
@@ -13117,106 +13117,106 @@ private theorem p185f_scalar_geom_identity {K : Type u} [NonOrderedField K]
       rw [NonOrderedField.mul_zero, NonOrderedField.sub_self]
   | succ m ih =>
     constructor
-    · show m185_f_geomSum x m + m185_f_pow x m =
-           finSum m (fun i => m185_f_pow x (castSuccFin i).val) +
-           m185_f_pow x (lastFin m).val
+    · show cas_f_geomSum x m + cas_f_pow x m =
+           finSum m (fun i => cas_f_pow x (castSuccFin i).val) +
+           cas_f_pow x (lastFin m).val
       rw [ih.1]
       rfl
-    · show ((1 : K) - x) * (m185_f_geomSum x m + m185_f_pow x m) =
-           (1 : K) - x * m185_f_pow x m
-      rw [NonOrderedField.left_distrib, ih.2, _root_.AxiomaticCircuits.NonOrderedField.sub_mul 1 x (m185_f_pow x m),
+    · show ((1 : K) - x) * (cas_f_geomSum x m + cas_f_pow x m) =
+           (1 : K) - x * cas_f_pow x m
+      rw [NonOrderedField.left_distrib, ih.2, _root_.AxiomaticCircuits.NonOrderedField.sub_mul 1 x (cas_f_pow x m),
           _root_.AxiomaticCircuits.one_mul]
-      exact _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel 1 (m185_f_pow x m) (x * m185_f_pow x m)
+      exact _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel 1 (cas_f_pow x m) (x * cas_f_pow x m)
 
 /-- Inductive `d × d` operator polynomial identity `((I_d - A) * ∑_{m=0}^{n-1} A^m)_{ij} = (I_d - A^n)_{ij}`. -/
 private theorem p185f_operator_geom_identity {K : Type u} [NonOrderedField K]
     (d n : Nat) (A : Fin d → Fin d → K) (i j : Fin d) :
-    m185_f_opMul (m185_f_opSub (m185_f_opId d) A) (m185_f_opGeomSum A n) i j =
-      m185_f_opSub (m185_f_opId d) (m185_f_opPow A n) i j := by
+    cas_f_opMul (cas_f_opSub (cas_f_opId d) A) (cas_f_opGeomSum A n) i j =
+      cas_f_opSub (cas_f_opId d) (cas_f_opPow A n) i j := by
   induction n with
   | zero =>
-    show finSum d (fun k => (m185_f_opId d i k - A i k) * (0 : K)) =
-         m185_f_opId d i j - m185_f_opId d i j
-    have hz : finSum d (fun k => (m185_f_opId d i k - A i k) * (0 : K)) =
+    show finSum d (fun k => (cas_f_opId d i k - A i k) * (0 : K)) =
+         cas_f_opId d i j - cas_f_opId d i j
+    have hz : finSum d (fun k => (cas_f_opId d i k - A i k) * (0 : K)) =
         finSum d (fun _ => (0 : K)) :=
       _root_.AxiomaticCircuits.finSum_congr (fun k => NonOrderedField.mul_zero _)
     rw [hz, _root_.AxiomaticCircuits.finSum_zero, NonOrderedField.sub_self]
   | succ m ih =>
     have h_add :
-        m185_f_opMul (m185_f_opSub (m185_f_opId d) A)
-          (m185_f_opAdd (m185_f_opGeomSum A m) (m185_f_opPow A m)) i j =
-        m185_f_opMul (m185_f_opSub (m185_f_opId d) A) (m185_f_opGeomSum A m) i j +
-        m185_f_opMul (m185_f_opSub (m185_f_opId d) A) (m185_f_opPow A m) i j := by
-      unfold m185_f_opMul m185_f_opAdd
+        cas_f_opMul (cas_f_opSub (cas_f_opId d) A)
+          (cas_f_opAdd (cas_f_opGeomSum A m) (cas_f_opPow A m)) i j =
+        cas_f_opMul (cas_f_opSub (cas_f_opId d) A) (cas_f_opGeomSum A m) i j +
+        cas_f_opMul (cas_f_opSub (cas_f_opId d) A) (cas_f_opPow A m) i j := by
+      unfold cas_f_opMul cas_f_opAdd
       rw [← _root_.AxiomaticCircuits.finSum_add]
       exact _root_.AxiomaticCircuits.finSum_congr (fun k => NonOrderedField.left_distrib _ _ _)
     have h_term :
-        m185_f_opMul (m185_f_opSub (m185_f_opId d) A) (m185_f_opPow A m) i j =
-        m185_f_opPow A m i j - m185_f_opPow A (m + 1) i j := by
-      unfold m185_f_opMul m185_f_opSub
+        cas_f_opMul (cas_f_opSub (cas_f_opId d) A) (cas_f_opPow A m) i j =
+        cas_f_opPow A m i j - cas_f_opPow A (m + 1) i j := by
+      unfold cas_f_opMul cas_f_opSub
       have h_split :
-          finSum d (fun k => (m185_f_opId d i k - A i k) * m185_f_opPow A m k j) =
-          finSum d (fun k => m185_f_opId d i k * m185_f_opPow A m k j) -
-          finSum d (fun k => A i k * m185_f_opPow A m k j) := by
+          finSum d (fun k => (cas_f_opId d i k - A i k) * cas_f_opPow A m k j) =
+          finSum d (fun k => cas_f_opId d i k * cas_f_opPow A m k j) -
+          finSum d (fun k => A i k * cas_f_opPow A m k j) := by
         rw [← _root_.AxiomaticCircuits.finSum_sub]
         exact _root_.AxiomaticCircuits.finSum_congr (fun k => _root_.AxiomaticCircuits.NonOrderedField.sub_mul _ _ _)
       have h_id_mul :
-          finSum d (fun k => m185_f_opId d i k * m185_f_opPow A m k j) =
-          m185_f_opPow A m i j := by
+          finSum d (fun k => cas_f_opId d i k * cas_f_opPow A m k j) =
+          cas_f_opPow A m i j := by
         have h_ite :
-            finSum d (fun k => m185_f_opId d i k * m185_f_opPow A m k j) =
-            finSum d (fun k => if i = k then m185_f_opPow A m k j else 0) := by
+            finSum d (fun k => cas_f_opId d i k * cas_f_opPow A m k j) =
+            finSum d (fun k => if i = k then cas_f_opPow A m k j else 0) := by
           apply _root_.AxiomaticCircuits.finSum_congr
           intro k
-          unfold m185_f_opId
+          unfold cas_f_opId
           cases (inferInstance : Decidable (i = k)) with
           | isTrue hik =>
             rw [if_pos hik, if_pos hik, _root_.AxiomaticCircuits.one_mul]
           | isFalse hik =>
             rw [if_neg hik, if_neg hik, NonOrderedField.zero_mul]
-        rw [h_ite, _root_.AxiomaticCircuits.finSum_ite_eq d i (fun k => m185_f_opPow A m k j)]
+        rw [h_ite, _root_.AxiomaticCircuits.finSum_ite_eq d i (fun k => cas_f_opPow A m k j)]
       rw [h_split, h_id_mul]
       rfl
-    show m185_f_opMul (m185_f_opSub (m185_f_opId d) A)
-           (m185_f_opAdd (m185_f_opGeomSum A m) (m185_f_opPow A m)) i j =
-         m185_f_opId d i j - m185_f_opPow A (m + 1) i j
+    show cas_f_opMul (cas_f_opSub (cas_f_opId d) A)
+           (cas_f_opAdd (cas_f_opGeomSum A m) (cas_f_opPow A m)) i j =
+         cas_f_opId d i j - cas_f_opPow A (m + 1) i j
     rw [h_add, ih, h_term]
     exact _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel _ _ _
 
 
 /-! ### Part F.3: Private `3D` & `4D` Householder Orthogonal-Subspace Helpers (`p185f_*`) -/
 
-private theorem p185f_dot3_comm {K : Type u} [NonOrderedField K] (u v : m185_f_Vec3 K) :
-    m185_f_dot3 u v = m185_f_dot3 v u := by
-  unfold m185_f_dot3
+private theorem p185f_dot3_comm {K : Type u} [NonOrderedField K] (u v : cas_f_Vec3 K) :
+    cas_f_dot3 u v = cas_f_dot3 v u := by
+  unfold cas_f_dot3
   rw [NonOrderedField.mul_comm u.x1 v.x1,
       NonOrderedField.mul_comm u.x2 v.x2,
       NonOrderedField.mul_comm u.x3 v.x3]
 
-private theorem p185f_dot3_add_right {K : Type u} [NonOrderedField K] (u v w : m185_f_Vec3 K) :
-    m185_f_dot3 u (m185_f_add3 v w) = m185_f_dot3 u v + m185_f_dot3 u w := by
-  unfold m185_f_dot3 m185_f_add3; dsimp
+private theorem p185f_dot3_add_right {K : Type u} [NonOrderedField K] (u v w : cas_f_Vec3 K) :
+    cas_f_dot3 u (cas_f_add3 v w) = cas_f_dot3 u v + cas_f_dot3 u w := by
+  unfold cas_f_dot3 cas_f_add3; dsimp
   rw [NonOrderedField.left_distrib, NonOrderedField.left_distrib, NonOrderedField.left_distrib,
       NonOrderedField.add_add_add_comm (u.x1 * v.x1) (u.x1 * w.x1) (u.x2 * v.x2) (u.x2 * w.x2),
       NonOrderedField.add_add_add_comm (u.x1 * v.x1 + u.x2 * v.x2) (u.x1 * w.x1 + u.x2 * w.x2)
         (u.x3 * v.x3) (u.x3 * w.x3)]
 
-private theorem p185f_dot3_sub_right {K : Type u} [NonOrderedField K] (u v w : m185_f_Vec3 K) :
-    m185_f_dot3 u (m185_f_sub3 v w) = m185_f_dot3 u v - m185_f_dot3 u w := by
-  unfold m185_f_dot3 m185_f_sub3; dsimp
+private theorem p185f_dot3_sub_right {K : Type u} [NonOrderedField K] (u v w : cas_f_Vec3 K) :
+    cas_f_dot3 u (cas_f_sub3 v w) = cas_f_dot3 u v - cas_f_dot3 u w := by
+  unfold cas_f_dot3 cas_f_sub3; dsimp
   rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub,
       _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm (u.x1 * v.x1) (u.x1 * w.x1) (u.x2 * v.x2) (u.x2 * w.x2),
       _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm (u.x1 * v.x1 + u.x2 * v.x2) (u.x1 * w.x1 + u.x2 * w.x2)
         (u.x3 * v.x3) (u.x3 * w.x3)]
 
-private theorem p185f_dot3_sub_left {K : Type u} [NonOrderedField K] (u v w : m185_f_Vec3 K) :
-    m185_f_dot3 (m185_f_sub3 u v) w = m185_f_dot3 u w - m185_f_dot3 v w := by
+private theorem p185f_dot3_sub_left {K : Type u} [NonOrderedField K] (u v w : cas_f_Vec3 K) :
+    cas_f_dot3 (cas_f_sub3 u v) w = cas_f_dot3 u w - cas_f_dot3 v w := by
   rw [p185f_dot3_comm, p185f_dot3_sub_right, p185f_dot3_comm w u, p185f_dot3_comm w v]
 
 private theorem p185f_dot3_smul_right {K : Type u} [NonOrderedField K]
-    (c : K) (u v : m185_f_Vec3 K) :
-    m185_f_dot3 u (m185_f_smul3 c v) = c * m185_f_dot3 u v := by
-  unfold m185_f_dot3 m185_f_smul3; dsimp
+    (c : K) (u v : cas_f_Vec3 K) :
+    cas_f_dot3 u (cas_f_smul3 c v) = c * cas_f_dot3 u v := by
+  unfold cas_f_dot3 cas_f_smul3; dsimp
   have h1 : u.x1 * (c * v.x1) = c * (u.x1 * v.x1) := by
     rw [← NonOrderedField.mul_assoc, NonOrderedField.mul_comm u.x1 c, NonOrderedField.mul_assoc]
   have h2 : u.x2 * (c * v.x2) = c * (u.x2 * v.x2) := by
@@ -13226,71 +13226,71 @@ private theorem p185f_dot3_smul_right {K : Type u} [NonOrderedField K]
   rw [h1, h2, h3, ← NonOrderedField.left_distrib, ← NonOrderedField.left_distrib]
 
 private theorem p185f_dot3_smul_left {K : Type u} [NonOrderedField K]
-    (c : K) (u v : m185_f_Vec3 K) :
-    m185_f_dot3 (m185_f_smul3 c u) v = c * m185_f_dot3 u v := by
+    (c : K) (u v : cas_f_Vec3 K) :
+    cas_f_dot3 (cas_f_smul3 c u) v = c * cas_f_dot3 u v := by
   rw [p185f_dot3_comm, p185f_dot3_smul_right, p185f_dot3_comm]
 
-private theorem p185f_dot3_neg_left {K : Type u} [NonOrderedField K] (u v : m185_f_Vec3 K) :
-    m185_f_dot3 (m185_f_neg3 u) v = -(m185_f_dot3 u v) := by
-  unfold m185_f_dot3 m185_f_neg3; dsimp
+private theorem p185f_dot3_neg_left {K : Type u} [NonOrderedField K] (u v : cas_f_Vec3 K) :
+    cas_f_dot3 (cas_f_neg3 u) v = -(cas_f_dot3 u v) := by
+  unfold cas_f_dot3 cas_f_neg3; dsimp
   rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_mul,
       ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.NonOrderedField.neg_add]
 
 private theorem p185f_householder3_of_scale {K : Type u} [NonOrderedField K]
-    (u v : m185_f_Vec3 K) (s : K)
-    (huu : m185_f_dot3 u u ≠ 0)
-    (hs : s * m185_f_dot3 u u = (2 : K) * m185_f_dot3 u v) :
-    m185_f_householder3 u v = m185_f_sub3 v (m185_f_smul3 s u) := by
-  unfold m185_f_householder3
-  have hs_eq : ((2 : K) * m185_f_dot3 u v) / m185_f_dot3 u u = s := by
+    (u v : cas_f_Vec3 K) (s : K)
+    (huu : cas_f_dot3 u u ≠ 0)
+    (hs : s * cas_f_dot3 u u = (2 : K) * cas_f_dot3 u v) :
+    cas_f_householder3 u v = cas_f_sub3 v (cas_f_smul3 s u) := by
+  unfold cas_f_householder3
+  have hs_eq : ((2 : K) * cas_f_dot3 u v) / cas_f_dot3 u u = s := by
     apply _root_.AxiomaticCircuits.shared_655_p177f1_nof_eq_of_mul_right_cancel huu
     rw [_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu, hs]
   rw [hs_eq]
 
 /-- Division-guarded (`u · u ≠ 0`) Householder orthogonality & involution over ANY `NonOrderedField K`. -/
 private theorem p185f_householder3_orth_and_inv {K : Type u} [NonOrderedField K]
-    {u : m185_f_Vec3 K} (huu : m185_f_dot3 u u ≠ 0) (v w : m185_f_Vec3 K) :
-    m185_f_dot3 (m185_f_householder3 u v) (m185_f_householder3 u w) = m185_f_dot3 v w ∧
-    m185_f_householder3 u (m185_f_householder3 u v) = v := by
-  let sa : K := ((2 : K) * m185_f_dot3 u v) / m185_f_dot3 u u
-  let sb : K := ((2 : K) * m185_f_dot3 u w) / m185_f_dot3 u u
-  have h_orth : m185_f_dot3 (m185_f_householder3 u v) (m185_f_householder3 u w) =
-      m185_f_dot3 v w := by
-    show m185_f_dot3 (m185_f_sub3 v (m185_f_smul3 sa u))
-                     (m185_f_sub3 w (m185_f_smul3 sb u)) = m185_f_dot3 v w
+    {u : cas_f_Vec3 K} (huu : cas_f_dot3 u u ≠ 0) (v w : cas_f_Vec3 K) :
+    cas_f_dot3 (cas_f_householder3 u v) (cas_f_householder3 u w) = cas_f_dot3 v w ∧
+    cas_f_householder3 u (cas_f_householder3 u v) = v := by
+  let sa : K := ((2 : K) * cas_f_dot3 u v) / cas_f_dot3 u u
+  let sb : K := ((2 : K) * cas_f_dot3 u w) / cas_f_dot3 u u
+  have h_orth : cas_f_dot3 (cas_f_householder3 u v) (cas_f_householder3 u w) =
+      cas_f_dot3 v w := by
+    show cas_f_dot3 (cas_f_sub3 v (cas_f_smul3 sa u))
+                     (cas_f_sub3 w (cas_f_smul3 sb u)) = cas_f_dot3 v w
     rw [p185f_dot3_sub_left, p185f_dot3_sub_right, p185f_dot3_sub_right,
         p185f_dot3_smul_right sb v u, p185f_dot3_smul_left sa u w,
-        p185f_dot3_smul_left sa u (m185_f_smul3 sb u), p185f_dot3_smul_right sb u u]
-    have h_sb_uu : sb * m185_f_dot3 u u = (2 : K) * m185_f_dot3 u w :=
+        p185f_dot3_smul_left sa u (cas_f_smul3 sb u), p185f_dot3_smul_right sb u u]
+    have h_sb_uu : sb * cas_f_dot3 u u = (2 : K) * cas_f_dot3 u w :=
       _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu
-    have h_quad : sa * (sb * m185_f_dot3 u u) =
-        (sa * m185_f_dot3 u w) + (sa * m185_f_dot3 u w) := by
-      rw [h_sb_uu, ← NonOrderedField.mul_assoc sa 2 (m185_f_dot3 u w),
-          NonOrderedField.mul_comm sa 2, NonOrderedField.mul_assoc 2 sa (m185_f_dot3 u w),
-          _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul]
-    have h_symm : sb * m185_f_dot3 v u = sa * m185_f_dot3 u w := by
+    have h_quad : sa * (sb * cas_f_dot3 u u) =
+        (sa * cas_f_dot3 u w) + (sa * cas_f_dot3 u w) := by
+      rw [h_sb_uu, ← NonOrderedField.mul_assoc sa 2 (cas_f_dot3 u w),
+          NonOrderedField.mul_comm sa 2, NonOrderedField.mul_assoc 2 sa (cas_f_dot3 u w),
+          _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul]
+    have h_symm : sb * cas_f_dot3 v u = sa * cas_f_dot3 u w := by
       dsimp only [sa, sb]
       rw [p185f_dot3_comm v u, _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq,
-          NonOrderedField.mul_assoc 2 (m185_f_dot3 u w) (m185_f_dot3 u v),
-          NonOrderedField.mul_comm (m185_f_dot3 u w) (m185_f_dot3 u v),
-          ← NonOrderedField.mul_assoc 2 (m185_f_dot3 u v) (m185_f_dot3 u w)]
+          NonOrderedField.mul_assoc 2 (cas_f_dot3 u w) (cas_f_dot3 u v),
+          NonOrderedField.mul_comm (cas_f_dot3 u w) (cas_f_dot3 u v),
+          ← NonOrderedField.mul_assoc 2 (cas_f_dot3 u v) (cas_f_dot3 u w)]
     rw [h_quad, h_symm]
-    let q : K := sa * m185_f_dot3 u w
+    let q : K := sa * cas_f_dot3 u w
     have hqq : q - (q + q) = -q := by
       rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← NonOrderedField.add_assoc,
           _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-    show (m185_f_dot3 v w - q) - (q - (q + q)) = m185_f_dot3 v w
-    rw [hqq, NonOrderedField.sub_def (m185_f_dot3 v w - q) (-q),
+    show (cas_f_dot3 v w - q) - (q - (q + q)) = cas_f_dot3 v w
+    rw [hqq, NonOrderedField.sub_def (cas_f_dot3 v w - q) (-q),
         _root_.AxiomaticCircuits.NonOrderedField.neg_neg, _root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel]
-  have h_inv : m185_f_householder3 u (m185_f_householder3 u v) = v := by
-    have h_du : m185_f_dot3 u (m185_f_householder3 u v) = -(m185_f_dot3 u v) := by
-      show m185_f_dot3 u (m185_f_sub3 v (m185_f_smul3 sa u)) = -(m185_f_dot3 u v)
+  have h_inv : cas_f_householder3 u (cas_f_householder3 u v) = v := by
+    have h_du : cas_f_dot3 u (cas_f_householder3 u v) = -(cas_f_dot3 u v) := by
+      show cas_f_dot3 u (cas_f_sub3 v (cas_f_smul3 sa u)) = -(cas_f_dot3 u v)
       rw [p185f_dot3_sub_right, p185f_dot3_smul_right, _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu,
-          _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
+          _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
           ← NonOrderedField.add_assoc, _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-    have hs_inv : (-sa) * m185_f_dot3 u u = (2 : K) * m185_f_dot3 u (m185_f_householder3 u v) := by
+    have hs_inv : (-sa) * cas_f_dot3 u u = (2 : K) * cas_f_dot3 u (cas_f_householder3 u v) := by
       rw [h_du, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu, NonOrderedField.mul_neg]
-    rw [p185f_householder3_of_scale u (m185_f_householder3 u v) (-sa) huu hs_inv]
+    rw [p185f_householder3_of_scale u (cas_f_householder3 u v) (-sa) huu hs_inv]
     apply p185f_vec3_ext
     · show (v.x1 - sa * u.x1) - (-sa) * u.x1 = v.x1
       rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul, NonOrderedField.sub_def (v.x1 - sa * u.x1),
@@ -13305,29 +13305,29 @@ private theorem p185f_householder3_orth_and_inv {K : Type u} [NonOrderedField K]
 
 /-- Division-guarded geodesic transport `T(g, g')` maps `g ↦ -g'` and `D(g) → D(g')` over ANY `NonOrderedField K`. -/
 private theorem p185f_transportStep3_dark_vault {K : Type u} [NonOrderedField K]
-    {g g' v : m185_f_Vec3 K}
-    (hg : m185_f_dot3 g g = 1) (hg' : m185_f_dot3 g' g' = 1)
-    (huu : m185_f_dot3 (m185_f_add3 g g') (m185_f_add3 g g') ≠ 0)
-    (hdark : m185_f_dot3 g v = 0) :
-    m185_f_transportStep3 g g' g = m185_f_neg3 g' ∧
-    m185_f_dot3 g' (m185_f_transportStep3 g g' v) = 0 ∧
-    m185_f_dot3 (m185_f_transportStep3 g g' v) (m185_f_transportStep3 g g' v) =
-      m185_f_dot3 v v := by
-  let u := m185_f_add3 g g'
-  have h_uu_g : (1 : K) * m185_f_dot3 u u = (2 : K) * m185_f_dot3 u g := by
-    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul]
+    {g g' v : cas_f_Vec3 K}
+    (hg : cas_f_dot3 g g = 1) (hg' : cas_f_dot3 g' g' = 1)
+    (huu : cas_f_dot3 (cas_f_add3 g g') (cas_f_add3 g g') ≠ 0)
+    (hdark : cas_f_dot3 g v = 0) :
+    cas_f_transportStep3 g g' g = cas_f_neg3 g' ∧
+    cas_f_dot3 g' (cas_f_transportStep3 g g' v) = 0 ∧
+    cas_f_dot3 (cas_f_transportStep3 g g' v) (cas_f_transportStep3 g g' v) =
+      cas_f_dot3 v v := by
+  let u := cas_f_add3 g g'
+  have h_uu_g : (1 : K) * cas_f_dot3 u u = (2 : K) * cas_f_dot3 u g := by
+    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul]
     dsimp only [u]
-    rw [p185f_dot3_add_right, p185f_dot3_comm (m185_f_add3 g g') g', p185f_dot3_add_right,
-        p185f_dot3_comm (m185_f_add3 g g') g, p185f_dot3_add_right,
-        hg, hg', p185f_dot3_comm g' g, NonOrderedField.add_comm (m185_f_dot3 g g') 1]
-  have h_uu_g' : (1 : K) * m185_f_dot3 u u = (2 : K) * m185_f_dot3 u g' := by
-    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul]
+    rw [p185f_dot3_add_right, p185f_dot3_comm (cas_f_add3 g g') g', p185f_dot3_add_right,
+        p185f_dot3_comm (cas_f_add3 g g') g, p185f_dot3_add_right,
+        hg, hg', p185f_dot3_comm g' g, NonOrderedField.add_comm (cas_f_dot3 g g') 1]
+  have h_uu_g' : (1 : K) * cas_f_dot3 u u = (2 : K) * cas_f_dot3 u g' := by
+    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul]
     dsimp only [u]
-    rw [p185f_dot3_add_right, p185f_dot3_comm (m185_f_add3 g g') g, p185f_dot3_add_right,
-        p185f_dot3_comm (m185_f_add3 g g') g', p185f_dot3_add_right,
-        hg, hg', p185f_dot3_comm g' g, NonOrderedField.add_comm (m185_f_dot3 g g') 1]
-  have h_Tg : m185_f_transportStep3 g g' g = m185_f_neg3 g' := by
-    unfold m185_f_transportStep3
+    rw [p185f_dot3_add_right, p185f_dot3_comm (cas_f_add3 g g') g, p185f_dot3_add_right,
+        p185f_dot3_comm (cas_f_add3 g g') g', p185f_dot3_add_right,
+        hg, hg', p185f_dot3_comm g' g, NonOrderedField.add_comm (cas_f_dot3 g g') 1]
+  have h_Tg : cas_f_transportStep3 g g' g = cas_f_neg3 g' := by
+    unfold cas_f_transportStep3
     rw [p185f_householder3_of_scale u g 1 huu h_uu_g]
     apply p185f_vec3_ext
     · show g.x1 - (1 : K) * (g.x1 + g'.x1) = -g'.x1
@@ -13339,7 +13339,7 @@ private theorem p185f_transportStep3_dark_vault {K : Type u} [NonOrderedField K]
     · show g.x3 - (1 : K) * (g.x3 + g'.x3) = -g'.x3
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
           ← NonOrderedField.add_assoc, _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-  have h_Tg' : m185_f_householder3 u g' = m185_f_neg3 g := by
+  have h_Tg' : cas_f_householder3 u g' = cas_f_neg3 g := by
     rw [p185f_householder3_of_scale u g' 1 huu h_uu_g']
     apply p185f_vec3_ext
     · show g'.x1 - (1 : K) * (g.x1 + g'.x1) = -g.x1
@@ -13354,34 +13354,34 @@ private theorem p185f_transportStep3_dark_vault {K : Type u} [NonOrderedField K]
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.add_comm g.x3 g'.x3,
           NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
           ← NonOrderedField.add_assoc, _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-  have h_oi_g' := p185f_householder3_orth_and_inv huu g' (m185_f_householder3 u v)
+  have h_oi_g' := p185f_householder3_orth_and_inv huu g' (cas_f_householder3 u v)
   have h_oi_v := p185f_householder3_orth_and_inv huu v v
-  have h_dark' : m185_f_dot3 g' (m185_f_transportStep3 g g' v) = 0 := by
-    unfold m185_f_transportStep3
+  have h_dark' : cas_f_dot3 g' (cas_f_transportStep3 g g' v) = 0 := by
+    unfold cas_f_transportStep3
     rw [← h_oi_g'.1, h_Tg', h_oi_v.2, p185f_dot3_neg_left, hdark, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
   exact ⟨h_Tg, h_dark', h_oi_v.1⟩
 
 /-- Exact octant loop `e_3 → e_1 → e_2 → e_3` and antipodal path `e_3 → e_1 → -e_3` over ANY `NonOrderedField K` with `2 ≠ 0`. -/
 private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
     (h2 : (2 : K) ≠ 0) (v1 v2 : K) :
-    let e1 : m185_f_Vec3 K := m185_f_e1_3
-    let e2 : m185_f_Vec3 K := m185_f_e2_3
-    let e3 : m185_f_Vec3 K := m185_f_e3_3
-    let ne3 : m185_f_Vec3 K := m185_f_neg3 e3
-    m185_f_dot3 (m185_f_add3 e3 e1) (m185_f_add3 e3 e1) = 2 ∧
-    m185_f_dot3 (m185_f_add3 e1 e2) (m185_f_add3 e1 e2) = 2 ∧
-    m185_f_dot3 (m185_f_add3 e2 e3) (m185_f_add3 e2 e3) = 2 ∧
-    m185_f_dot3 (m185_f_add3 e1 ne3) (m185_f_add3 e1 ne3) = 2 ∧
-    m185_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩ = ⟨0, v2, -v1⟩ ∧
-    m185_f_transportPath3 e3 [e1, e2, e3] ⟨v1, v2, 0⟩ = ⟨-v2, v1, 0⟩ ∧
-    m185_f_transportPath3 e3 [e1, ne3] ⟨v1, v2, 0⟩ = ⟨-v1, v2, 0⟩ := by
+    let e1 : cas_f_Vec3 K := cas_f_e1_3
+    let e2 : cas_f_Vec3 K := cas_f_e2_3
+    let e3 : cas_f_Vec3 K := cas_f_e3_3
+    let ne3 : cas_f_Vec3 K := cas_f_neg3 e3
+    cas_f_dot3 (cas_f_add3 e3 e1) (cas_f_add3 e3 e1) = 2 ∧
+    cas_f_dot3 (cas_f_add3 e1 e2) (cas_f_add3 e1 e2) = 2 ∧
+    cas_f_dot3 (cas_f_add3 e2 e3) (cas_f_add3 e2 e3) = 2 ∧
+    cas_f_dot3 (cas_f_add3 e1 ne3) (cas_f_add3 e1 ne3) = 2 ∧
+    cas_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩ = ⟨0, v2, -v1⟩ ∧
+    cas_f_transportPath3 e3 [e1, e2, e3] ⟨v1, v2, 0⟩ = ⟨-v2, v1, 0⟩ ∧
+    cas_f_transportPath3 e3 [e1, ne3] ⟨v1, v2, 0⟩ = ⟨-v1, v2, 0⟩ := by
   dsimp only
-  let e1 : m185_f_Vec3 K := m185_f_e1_3
-  let e2 : m185_f_Vec3 K := m185_f_e2_3
-  let e3 : m185_f_Vec3 K := m185_f_e3_3
-  let ne3 : m185_f_Vec3 K := m185_f_neg3 e3
-  have hu_31 : m185_f_dot3 (m185_f_add3 e3 e1) (m185_f_add3 e3 e1) = 2 := by
-    unfold m185_f_dot3 m185_f_add3; dsimp [e1, e3, m185_f_e1_3, m185_f_e3_3]
+  let e1 : cas_f_Vec3 K := cas_f_e1_3
+  let e2 : cas_f_Vec3 K := cas_f_e2_3
+  let e3 : cas_f_Vec3 K := cas_f_e3_3
+  let ne3 : cas_f_Vec3 K := cas_f_neg3 e3
+  have hu_31 : cas_f_dot3 (cas_f_add3 e3 e1) (cas_f_add3 e3 e1) = 2 := by
+    unfold cas_f_dot3 cas_f_add3; dsimp [e1, e3, cas_f_e1_3, cas_f_e3_3]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.mul_one]
@@ -13389,8 +13389,8 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     rfl
-  have hu_12 : m185_f_dot3 (m185_f_add3 e1 e2) (m185_f_add3 e1 e2) = 2 := by
-    unfold m185_f_dot3 m185_f_add3; dsimp [e1, e2, m185_f_e1_3, m185_f_e2_3]
+  have hu_12 : cas_f_dot3 (cas_f_add3 e1 e2) (cas_f_add3 e1 e2) = 2 := by
+    unfold cas_f_dot3 cas_f_add3; dsimp [e1, e2, cas_f_e1_3, cas_f_e2_3]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.mul_one]
@@ -13398,8 +13398,8 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     rfl
-  have hu_23 : m185_f_dot3 (m185_f_add3 e2 e3) (m185_f_add3 e2 e3) = 2 := by
-    unfold m185_f_dot3 m185_f_add3; dsimp [e2, e3, m185_f_e2_3, m185_f_e3_3]
+  have hu_23 : cas_f_dot3 (cas_f_add3 e2 e3) (cas_f_add3 e2 e3) = 2 := by
+    unfold cas_f_dot3 cas_f_add3; dsimp [e2, e3, cas_f_e2_3, cas_f_e3_3]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.mul_one]
@@ -13407,8 +13407,8 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     rfl
-  have hu_1n3 : m185_f_dot3 (m185_f_add3 e1 ne3) (m185_f_add3 e1 ne3) = 2 := by
-    unfold m185_f_dot3 m185_f_add3; dsimp [e1, ne3, e3, m185_f_e1_3, m185_f_e3_3, m185_f_neg3]
+  have hu_1n3 : cas_f_dot3 (cas_f_add3 e1 ne3) (cas_f_add3 e1 ne3) = 2 := by
+    unfold cas_f_dot3 cas_f_add3; dsimp [e1, ne3, e3, cas_f_e1_3, cas_f_e3_3, cas_f_neg3]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
@@ -13418,21 +13418,21 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     rfl
-  have hne_31 : m185_f_dot3 (m185_f_add3 e3 e1) (m185_f_add3 e3 e1) ≠ 0 := by
+  have hne_31 : cas_f_dot3 (cas_f_add3 e3 e1) (cas_f_add3 e3 e1) ≠ 0 := by
     rw [hu_31]; exact h2
-  have hne_12 : m185_f_dot3 (m185_f_add3 e1 e2) (m185_f_add3 e1 e2) ≠ 0 := by
+  have hne_12 : cas_f_dot3 (cas_f_add3 e1 e2) (cas_f_add3 e1 e2) ≠ 0 := by
     rw [hu_12]; exact h2
-  have hne_23 : m185_f_dot3 (m185_f_add3 e2 e3) (m185_f_add3 e2 e3) ≠ 0 := by
+  have hne_23 : cas_f_dot3 (cas_f_add3 e2 e3) (cas_f_add3 e2 e3) ≠ 0 := by
     rw [hu_23]; exact h2
-  have hne_1n3 : m185_f_dot3 (m185_f_add3 e1 ne3) (m185_f_add3 e1 ne3) ≠ 0 := by
+  have hne_1n3 : cas_f_dot3 (cas_f_add3 e1 ne3) (cas_f_add3 e1 ne3) ≠ 0 := by
     rw [hu_1n3]; exact h2
-  have h_s1 : m185_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩ = ⟨0, v2, -v1⟩ := by
-    unfold m185_f_transportStep3
-    have hs : v1 * m185_f_dot3 (m185_f_add3 e3 e1) (m185_f_add3 e3 e1) =
-        (2 : K) * m185_f_dot3 (m185_f_add3 e3 e1) ⟨v1, v2, 0⟩ := by
+  have h_s1 : cas_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩ = ⟨0, v2, -v1⟩ := by
+    unfold cas_f_transportStep3
+    have hs : v1 * cas_f_dot3 (cas_f_add3 e3 e1) (cas_f_add3 e3 e1) =
+        (2 : K) * cas_f_dot3 (cas_f_add3 e3 e1) ⟨v1, v2, 0⟩ := by
       rw [hu_31, NonOrderedField.mul_comm v1 2]
-      have hd : m185_f_dot3 (m185_f_add3 e3 e1) ⟨v1, v2, 0⟩ = v1 := by
-        unfold m185_f_dot3 m185_f_add3; dsimp [e1, e3, m185_f_e1_3, m185_f_e3_3]
+      have hd : cas_f_dot3 (cas_f_add3 e3 e1) ⟨v1, v2, 0⟩ = v1 := by
+        unfold cas_f_dot3 cas_f_add3; dsimp [e1, e3, cas_f_e1_3, cas_f_e3_3]
         rw [_root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.one_mul,
             NonOrderedField.zero_mul, NonOrderedField.mul_zero,
             _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
@@ -13445,13 +13445,13 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
       rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
     · show (0 : K) - v1 * (1 + 0) = -v1
       rw [_root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
-  have h_s2 : m185_f_transportStep3 e1 e2 ⟨0, v2, -v1⟩ = ⟨-v2, 0, -v1⟩ := by
-    unfold m185_f_transportStep3
-    have hs : v2 * m185_f_dot3 (m185_f_add3 e1 e2) (m185_f_add3 e1 e2) =
-        (2 : K) * m185_f_dot3 (m185_f_add3 e1 e2) ⟨0, v2, -v1⟩ := by
+  have h_s2 : cas_f_transportStep3 e1 e2 ⟨0, v2, -v1⟩ = ⟨-v2, 0, -v1⟩ := by
+    unfold cas_f_transportStep3
+    have hs : v2 * cas_f_dot3 (cas_f_add3 e1 e2) (cas_f_add3 e1 e2) =
+        (2 : K) * cas_f_dot3 (cas_f_add3 e1 e2) ⟨0, v2, -v1⟩ := by
       rw [hu_12, NonOrderedField.mul_comm v2 2]
-      have hd : m185_f_dot3 (m185_f_add3 e1 e2) ⟨0, v2, -v1⟩ = v2 := by
-        unfold m185_f_dot3 m185_f_add3; dsimp [e1, e2, m185_f_e1_3, m185_f_e2_3]
+      have hd : cas_f_dot3 (cas_f_add3 e1 e2) ⟨0, v2, -v1⟩ = v2 := by
+        unfold cas_f_dot3 cas_f_add3; dsimp [e1, e2, cas_f_e1_3, cas_f_e2_3]
         repeat rw [_root_.AxiomaticCircuits.add_zero]
         repeat rw [_root_.AxiomaticCircuits.zero_add]
         repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
@@ -13468,13 +13468,13 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
       rw [_root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.mul_one, NonOrderedField.sub_self]
     · show -v1 - v2 * (0 + 0) = -v1
       rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-  have h_s3 : m185_f_transportStep3 e2 e3 ⟨-v2, 0, -v1⟩ = ⟨-v2, v1, 0⟩ := by
-    unfold m185_f_transportStep3
-    have hs : (-v1) * m185_f_dot3 (m185_f_add3 e2 e3) (m185_f_add3 e2 e3) =
-        (2 : K) * m185_f_dot3 (m185_f_add3 e2 e3) ⟨-v2, 0, -v1⟩ := by
+  have h_s3 : cas_f_transportStep3 e2 e3 ⟨-v2, 0, -v1⟩ = ⟨-v2, v1, 0⟩ := by
+    unfold cas_f_transportStep3
+    have hs : (-v1) * cas_f_dot3 (cas_f_add3 e2 e3) (cas_f_add3 e2 e3) =
+        (2 : K) * cas_f_dot3 (cas_f_add3 e2 e3) ⟨-v2, 0, -v1⟩ := by
       rw [hu_23, NonOrderedField.mul_comm (-v1) 2]
-      have hd : m185_f_dot3 (m185_f_add3 e2 e3) ⟨-v2, 0, -v1⟩ = -v1 := by
-        unfold m185_f_dot3 m185_f_add3; dsimp [e2, e3, m185_f_e2_3, m185_f_e3_3]
+      have hd : cas_f_dot3 (cas_f_add3 e2 e3) ⟨-v2, 0, -v1⟩ = -v1 := by
+        unfold cas_f_dot3 cas_f_add3; dsimp [e2, e3, cas_f_e2_3, cas_f_e3_3]
         rw [_root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.zero_add, NonOrderedField.zero_mul,
             NonOrderedField.mul_zero, _root_.AxiomaticCircuits.one_mul,
             _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.zero_add]
@@ -13487,13 +13487,13 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
       rw [_root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
     · show -v1 - (-v1) * (0 + 1) = 0
       rw [_root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.mul_one, NonOrderedField.sub_self]
-  have h_b2 : m185_f_transportStep3 e1 ne3 ⟨0, v2, -v1⟩ = ⟨-v1, v2, 0⟩ := by
-    unfold m185_f_transportStep3
-    have hs : v1 * m185_f_dot3 (m185_f_add3 e1 ne3) (m185_f_add3 e1 ne3) =
-        (2 : K) * m185_f_dot3 (m185_f_add3 e1 ne3) ⟨0, v2, -v1⟩ := by
+  have h_b2 : cas_f_transportStep3 e1 ne3 ⟨0, v2, -v1⟩ = ⟨-v1, v2, 0⟩ := by
+    unfold cas_f_transportStep3
+    have hs : v1 * cas_f_dot3 (cas_f_add3 e1 ne3) (cas_f_add3 e1 ne3) =
+        (2 : K) * cas_f_dot3 (cas_f_add3 e1 ne3) ⟨0, v2, -v1⟩ := by
       rw [hu_1n3, NonOrderedField.mul_comm v1 2]
-      have hd : m185_f_dot3 (m185_f_add3 e1 ne3) ⟨0, v2, -v1⟩ = v1 := by
-        unfold m185_f_dot3 m185_f_add3; dsimp [e1, ne3, e3, m185_f_e1_3, m185_f_e3_3, m185_f_neg3]
+      have hd : cas_f_dot3 (cas_f_add3 e1 ne3) ⟨0, v2, -v1⟩ = v1 := by
+        unfold cas_f_dot3 cas_f_add3; dsimp [e1, ne3, e3, cas_f_e1_3, cas_f_e3_3, cas_f_neg3]
         repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_zero]
         repeat rw [_root_.AxiomaticCircuits.add_zero]
         repeat rw [_root_.AxiomaticCircuits.zero_add]
@@ -13513,39 +13513,39 @@ private theorem p185f_eval_tripod_loops {K : Type u} [NonOrderedField K]
     · show -v1 - v1 * (0 + -(1 : K)) = 0
       rw [_root_.AxiomaticCircuits.zero_add, NonOrderedField.mul_neg, _root_.AxiomaticCircuits.mul_one,
           NonOrderedField.sub_def (-v1) (-v1), _root_.AxiomaticCircuits.NonOrderedField.neg_neg, _root_.AxiomaticCircuits.neg_add_cancel]
-  have h_loopA : m185_f_transportPath3 e3 [e1, e2, e3] ⟨v1, v2, 0⟩ = ⟨-v2, v1, 0⟩ := by
-    show m185_f_transportStep3 e2 e3
-           (m185_f_transportStep3 e1 e2
-             (m185_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩)) = ⟨-v2, v1, 0⟩
+  have h_loopA : cas_f_transportPath3 e3 [e1, e2, e3] ⟨v1, v2, 0⟩ = ⟨-v2, v1, 0⟩ := by
+    show cas_f_transportStep3 e2 e3
+           (cas_f_transportStep3 e1 e2
+             (cas_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩)) = ⟨-v2, v1, 0⟩
     rw [h_s1, h_s2, h_s3]
-  have h_pathB : m185_f_transportPath3 e3 [e1, ne3] ⟨v1, v2, 0⟩ = ⟨-v1, v2, 0⟩ := by
-    show m185_f_transportStep3 e1 ne3 (m185_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩) = ⟨-v1, v2, 0⟩
+  have h_pathB : cas_f_transportPath3 e3 [e1, ne3] ⟨v1, v2, 0⟩ = ⟨-v1, v2, 0⟩ := by
+    show cas_f_transportStep3 e1 ne3 (cas_f_transportStep3 e3 e1 ⟨v1, v2, 0⟩) = ⟨-v1, v2, 0⟩
     rw [h_s1, h_b2]
   exact ⟨hu_31, hu_12, hu_23, hu_1n3, h_s1, h_loopA, h_pathB⟩
 
 /-! #### `4D` Tetrapod Sub-Tripod Embeddings & `NonOrderedField K` Orthogonality -/
 
-private def p185f_embed_124 {K : Type u} [NonOrderedField K] (g : m185_f_Vec3 K) : m185_f_Vec4 K :=
+private def p185f_embed_124 {K : Type u} [NonOrderedField K] (g : cas_f_Vec3 K) : cas_f_Vec4 K :=
   ⟨g.x1, g.x2, 0, g.x3⟩
 
-private def p185f_embed_234 {K : Type u} [NonOrderedField K] (g : m185_f_Vec3 K) : m185_f_Vec4 K :=
+private def p185f_embed_234 {K : Type u} [NonOrderedField K] (g : cas_f_Vec3 K) : cas_f_Vec4 K :=
   ⟨0, g.x1, g.x2, g.x3⟩
 
-private def p185f_vec4_from_124 {K : Type u} (c : K) (w : m185_f_Vec3 K) : m185_f_Vec4 K :=
+private def p185f_vec4_from_124 {K : Type u} (c : K) (w : cas_f_Vec3 K) : cas_f_Vec4 K :=
   ⟨w.x1, w.x2, c, w.x3⟩
 
-private def p185f_vec4_from_234 {K : Type u} (a : K) (w : m185_f_Vec3 K) : m185_f_Vec4 K :=
+private def p185f_vec4_from_234 {K : Type u} (a : K) (w : cas_f_Vec3 K) : cas_f_Vec4 K :=
   ⟨a, w.x1, w.x2, w.x3⟩
 
-private theorem p185f_dot4_comm {K : Type u} [NonOrderedField K] (u v : m185_f_Vec4 K) :
-    m185_f_dot4 u v = m185_f_dot4 v u := by
-  unfold m185_f_dot4
+private theorem p185f_dot4_comm {K : Type u} [NonOrderedField K] (u v : cas_f_Vec4 K) :
+    cas_f_dot4 u v = cas_f_dot4 v u := by
+  unfold cas_f_dot4
   rw [NonOrderedField.mul_comm u.x1 v.x1, NonOrderedField.mul_comm u.x2 v.x2,
       NonOrderedField.mul_comm u.x3 v.x3, NonOrderedField.mul_comm u.x4 v.x4]
 
-private theorem p185f_dot4_add_right {K : Type u} [NonOrderedField K] (u v w : m185_f_Vec4 K) :
-    m185_f_dot4 u (m185_f_add4 v w) = m185_f_dot4 u v + m185_f_dot4 u w := by
-  unfold m185_f_dot4 m185_f_add4; dsimp
+private theorem p185f_dot4_add_right {K : Type u} [NonOrderedField K] (u v w : cas_f_Vec4 K) :
+    cas_f_dot4 u (cas_f_add4 v w) = cas_f_dot4 u v + cas_f_dot4 u w := by
+  unfold cas_f_dot4 cas_f_add4; dsimp
   rw [NonOrderedField.left_distrib, NonOrderedField.left_distrib,
       NonOrderedField.left_distrib, NonOrderedField.left_distrib,
       NonOrderedField.add_add_add_comm (u.x1 * v.x1) (u.x1 * w.x1) (u.x2 * v.x2) (u.x2 * w.x2),
@@ -13554,9 +13554,9 @@ private theorem p185f_dot4_add_right {K : Type u} [NonOrderedField K] (u v w : m
       NonOrderedField.add_add_add_comm ((u.x1 * v.x1 + u.x2 * v.x2) + u.x3 * v.x3)
         ((u.x1 * w.x1 + u.x2 * w.x2) + u.x3 * w.x3) (u.x4 * v.x4) (u.x4 * w.x4)]
 
-private theorem p185f_dot4_sub_right {K : Type u} [NonOrderedField K] (u v w : m185_f_Vec4 K) :
-    m185_f_dot4 u (m185_f_sub4 v w) = m185_f_dot4 u v - m185_f_dot4 u w := by
-  unfold m185_f_dot4 m185_f_sub4; dsimp
+private theorem p185f_dot4_sub_right {K : Type u} [NonOrderedField K] (u v w : cas_f_Vec4 K) :
+    cas_f_dot4 u (cas_f_sub4 v w) = cas_f_dot4 u v - cas_f_dot4 u w := by
+  unfold cas_f_dot4 cas_f_sub4; dsimp
   rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.NonOrderedField.mul_sub,
       _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm (u.x1 * v.x1) (u.x1 * w.x1) (u.x2 * v.x2) (u.x2 * w.x2),
       _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm (u.x1 * v.x1 + u.x2 * v.x2) (u.x1 * w.x1 + u.x2 * w.x2)
@@ -13564,14 +13564,14 @@ private theorem p185f_dot4_sub_right {K : Type u} [NonOrderedField K] (u v w : m
       _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_comm ((u.x1 * v.x1 + u.x2 * v.x2) + u.x3 * v.x3)
         ((u.x1 * w.x1 + u.x2 * w.x2) + u.x3 * w.x3) (u.x4 * v.x4) (u.x4 * w.x4)]
 
-private theorem p185f_dot4_sub_left {K : Type u} [NonOrderedField K] (u v w : m185_f_Vec4 K) :
-    m185_f_dot4 (m185_f_sub4 u v) w = m185_f_dot4 u w - m185_f_dot4 v w := by
+private theorem p185f_dot4_sub_left {K : Type u} [NonOrderedField K] (u v w : cas_f_Vec4 K) :
+    cas_f_dot4 (cas_f_sub4 u v) w = cas_f_dot4 u w - cas_f_dot4 v w := by
   rw [p185f_dot4_comm, p185f_dot4_sub_right, p185f_dot4_comm w u, p185f_dot4_comm w v]
 
 private theorem p185f_dot4_smul_right {K : Type u} [NonOrderedField K]
-    (c : K) (u v : m185_f_Vec4 K) :
-    m185_f_dot4 u (m185_f_smul4 c v) = c * m185_f_dot4 u v := by
-  unfold m185_f_dot4 m185_f_smul4; dsimp
+    (c : K) (u v : cas_f_Vec4 K) :
+    cas_f_dot4 u (cas_f_smul4 c v) = c * cas_f_dot4 u v := by
+  unfold cas_f_dot4 cas_f_smul4; dsimp
   have h1 : u.x1 * (c * v.x1) = c * (u.x1 * v.x1) := by
     rw [← NonOrderedField.mul_assoc, NonOrderedField.mul_comm u.x1 c, NonOrderedField.mul_assoc]
   have h2 : u.x2 * (c * v.x2) = c * (u.x2 * v.x2) := by
@@ -13584,70 +13584,70 @@ private theorem p185f_dot4_smul_right {K : Type u} [NonOrderedField K]
       ← NonOrderedField.left_distrib, ← NonOrderedField.left_distrib]
 
 private theorem p185f_dot4_smul_left {K : Type u} [NonOrderedField K]
-    (c : K) (u v : m185_f_Vec4 K) :
-    m185_f_dot4 (m185_f_smul4 c u) v = c * m185_f_dot4 u v := by
+    (c : K) (u v : cas_f_Vec4 K) :
+    cas_f_dot4 (cas_f_smul4 c u) v = c * cas_f_dot4 u v := by
   rw [p185f_dot4_comm, p185f_dot4_smul_right, p185f_dot4_comm]
 
-private theorem p185f_dot4_neg_left {K : Type u} [NonOrderedField K] (u v : m185_f_Vec4 K) :
-    m185_f_dot4 (m185_f_neg4 u) v = -(m185_f_dot4 u v) := by
-  unfold m185_f_dot4 m185_f_neg4; dsimp
+private theorem p185f_dot4_neg_left {K : Type u} [NonOrderedField K] (u v : cas_f_Vec4 K) :
+    cas_f_dot4 (cas_f_neg4 u) v = -(cas_f_dot4 u v) := by
+  unfold cas_f_dot4 cas_f_neg4; dsimp
   rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.neg_mul,
       ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← _root_.AxiomaticCircuits.NonOrderedField.neg_add]
 
 private theorem p185f_householder4_of_scale {K : Type u} [NonOrderedField K]
-    (u v : m185_f_Vec4 K) (s : K)
-    (huu : m185_f_dot4 u u ≠ 0)
-    (hs : s * m185_f_dot4 u u = (2 : K) * m185_f_dot4 u v) :
-    m185_f_householder4 u v = m185_f_sub4 v (m185_f_smul4 s u) := by
-  unfold m185_f_householder4
-  have hs_eq : ((2 : K) * m185_f_dot4 u v) / m185_f_dot4 u u = s := by
+    (u v : cas_f_Vec4 K) (s : K)
+    (huu : cas_f_dot4 u u ≠ 0)
+    (hs : s * cas_f_dot4 u u = (2 : K) * cas_f_dot4 u v) :
+    cas_f_householder4 u v = cas_f_sub4 v (cas_f_smul4 s u) := by
+  unfold cas_f_householder4
+  have hs_eq : ((2 : K) * cas_f_dot4 u v) / cas_f_dot4 u u = s := by
     apply _root_.AxiomaticCircuits.shared_655_p177f1_nof_eq_of_mul_right_cancel huu
     rw [_root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu, hs]
   rw [hs_eq]
 
 private theorem p185f_householder4_orth_and_inv {K : Type u} [NonOrderedField K]
-    {u : m185_f_Vec4 K} (huu : m185_f_dot4 u u ≠ 0) (v w : m185_f_Vec4 K) :
-    m185_f_dot4 (m185_f_householder4 u v) (m185_f_householder4 u w) = m185_f_dot4 v w ∧
-    m185_f_householder4 u (m185_f_householder4 u v) = v := by
-  let sa : K := ((2 : K) * m185_f_dot4 u v) / m185_f_dot4 u u
-  let sb : K := ((2 : K) * m185_f_dot4 u w) / m185_f_dot4 u u
-  have h_orth : m185_f_dot4 (m185_f_householder4 u v) (m185_f_householder4 u w) =
-      m185_f_dot4 v w := by
-    show m185_f_dot4 (m185_f_sub4 v (m185_f_smul4 sa u))
-                     (m185_f_sub4 w (m185_f_smul4 sb u)) = m185_f_dot4 v w
+    {u : cas_f_Vec4 K} (huu : cas_f_dot4 u u ≠ 0) (v w : cas_f_Vec4 K) :
+    cas_f_dot4 (cas_f_householder4 u v) (cas_f_householder4 u w) = cas_f_dot4 v w ∧
+    cas_f_householder4 u (cas_f_householder4 u v) = v := by
+  let sa : K := ((2 : K) * cas_f_dot4 u v) / cas_f_dot4 u u
+  let sb : K := ((2 : K) * cas_f_dot4 u w) / cas_f_dot4 u u
+  have h_orth : cas_f_dot4 (cas_f_householder4 u v) (cas_f_householder4 u w) =
+      cas_f_dot4 v w := by
+    show cas_f_dot4 (cas_f_sub4 v (cas_f_smul4 sa u))
+                     (cas_f_sub4 w (cas_f_smul4 sb u)) = cas_f_dot4 v w
     rw [p185f_dot4_sub_left, p185f_dot4_sub_right, p185f_dot4_sub_right,
         p185f_dot4_smul_right sb v u, p185f_dot4_smul_left sa u w,
-        p185f_dot4_smul_left sa u (m185_f_smul4 sb u), p185f_dot4_smul_right sb u u]
-    have h_sb_uu : sb * m185_f_dot4 u u = (2 : K) * m185_f_dot4 u w :=
+        p185f_dot4_smul_left sa u (cas_f_smul4 sb u), p185f_dot4_smul_right sb u u]
+    have h_sb_uu : sb * cas_f_dot4 u u = (2 : K) * cas_f_dot4 u w :=
       _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu
-    have h_quad : sa * (sb * m185_f_dot4 u u) =
-        (sa * m185_f_dot4 u w) + (sa * m185_f_dot4 u w) := by
-      rw [h_sb_uu, ← NonOrderedField.mul_assoc sa 2 (m185_f_dot4 u w),
-          NonOrderedField.mul_comm sa 2, NonOrderedField.mul_assoc 2 sa (m185_f_dot4 u w),
-          _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul]
-    have h_symm : sb * m185_f_dot4 v u = sa * m185_f_dot4 u w := by
+    have h_quad : sa * (sb * cas_f_dot4 u u) =
+        (sa * cas_f_dot4 u w) + (sa * cas_f_dot4 u w) := by
+      rw [h_sb_uu, ← NonOrderedField.mul_assoc sa 2 (cas_f_dot4 u w),
+          NonOrderedField.mul_comm sa 2, NonOrderedField.mul_assoc 2 sa (cas_f_dot4 u w),
+          _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul]
+    have h_symm : sb * cas_f_dot4 v u = sa * cas_f_dot4 u w := by
       dsimp only [sa, sb]
       rw [p185f_dot4_comm v u, _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq,
-          NonOrderedField.mul_assoc 2 (m185_f_dot4 u w) (m185_f_dot4 u v),
-          NonOrderedField.mul_comm (m185_f_dot4 u w) (m185_f_dot4 u v),
-          ← NonOrderedField.mul_assoc 2 (m185_f_dot4 u v) (m185_f_dot4 u w)]
+          NonOrderedField.mul_assoc 2 (cas_f_dot4 u w) (cas_f_dot4 u v),
+          NonOrderedField.mul_comm (cas_f_dot4 u w) (cas_f_dot4 u v),
+          ← NonOrderedField.mul_assoc 2 (cas_f_dot4 u v) (cas_f_dot4 u w)]
     rw [h_quad, h_symm]
-    let q : K := sa * m185_f_dot4 u w
+    let q : K := sa * cas_f_dot4 u w
     have hqq : q - (q + q) = -q := by
       rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← NonOrderedField.add_assoc,
           _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-    show (m185_f_dot4 v w - q) - (q - (q + q)) = m185_f_dot4 v w
-    rw [hqq, NonOrderedField.sub_def (m185_f_dot4 v w - q) (-q),
+    show (cas_f_dot4 v w - q) - (q - (q + q)) = cas_f_dot4 v w
+    rw [hqq, NonOrderedField.sub_def (cas_f_dot4 v w - q) (-q),
         _root_.AxiomaticCircuits.NonOrderedField.neg_neg, _root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel]
-  have h_inv : m185_f_householder4 u (m185_f_householder4 u v) = v := by
-    have h_du : m185_f_dot4 u (m185_f_householder4 u v) = -(m185_f_dot4 u v) := by
-      show m185_f_dot4 u (m185_f_sub4 v (m185_f_smul4 sa u)) = -(m185_f_dot4 u v)
+  have h_inv : cas_f_householder4 u (cas_f_householder4 u v) = v := by
+    have h_du : cas_f_dot4 u (cas_f_householder4 u v) = -(cas_f_dot4 u v) := by
+      show cas_f_dot4 u (cas_f_sub4 v (cas_f_smul4 sa u)) = -(cas_f_dot4 u v)
       rw [p185f_dot4_sub_right, p185f_dot4_smul_right, _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu,
-          _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
+          _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
           ← NonOrderedField.add_assoc, _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-    have hs_inv : (-sa) * m185_f_dot4 u u = (2 : K) * m185_f_dot4 u (m185_f_householder4 u v) := by
+    have hs_inv : (-sa) * cas_f_dot4 u u = (2 : K) * cas_f_dot4 u (cas_f_householder4 u v) := by
       rw [h_du, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel _ huu, NonOrderedField.mul_neg]
-    rw [p185f_householder4_of_scale u (m185_f_householder4 u v) (-sa) huu hs_inv]
+    rw [p185f_householder4_of_scale u (cas_f_householder4 u v) (-sa) huu hs_inv]
     apply p185f_vec4_ext
     · show (v.x1 - sa * u.x1) - (-sa) * u.x1 = v.x1
       rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul, NonOrderedField.sub_def (v.x1 - sa * u.x1),
@@ -13664,29 +13664,29 @@ private theorem p185f_householder4_orth_and_inv {K : Type u} [NonOrderedField K]
   exact ⟨h_orth, h_inv⟩
 
 private theorem p185f_transportStep4_dark_vault {K : Type u} [NonOrderedField K]
-    {g g' v : m185_f_Vec4 K}
-    (hg : m185_f_dot4 g g = 1) (hg' : m185_f_dot4 g' g' = 1)
-    (huu : m185_f_dot4 (m185_f_add4 g g') (m185_f_add4 g g') ≠ 0)
-    (hdark : m185_f_dot4 g v = 0) :
-    m185_f_transportStep4 g g' g = m185_f_neg4 g' ∧
-    m185_f_dot4 g' (m185_f_transportStep4 g g' v) = 0 ∧
-    m185_f_dot4 (m185_f_transportStep4 g g' v) (m185_f_transportStep4 g g' v) =
-      m185_f_dot4 v v := by
-  let u := m185_f_add4 g g'
-  have h_uu_g : (1 : K) * m185_f_dot4 u u = (2 : K) * m185_f_dot4 u g := by
-    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul]
+    {g g' v : cas_f_Vec4 K}
+    (hg : cas_f_dot4 g g = 1) (hg' : cas_f_dot4 g' g' = 1)
+    (huu : cas_f_dot4 (cas_f_add4 g g') (cas_f_add4 g g') ≠ 0)
+    (hdark : cas_f_dot4 g v = 0) :
+    cas_f_transportStep4 g g' g = cas_f_neg4 g' ∧
+    cas_f_dot4 g' (cas_f_transportStep4 g g' v) = 0 ∧
+    cas_f_dot4 (cas_f_transportStep4 g g' v) (cas_f_transportStep4 g g' v) =
+      cas_f_dot4 v v := by
+  let u := cas_f_add4 g g'
+  have h_uu_g : (1 : K) * cas_f_dot4 u u = (2 : K) * cas_f_dot4 u g := by
+    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul]
     dsimp only [u]
-    rw [p185f_dot4_add_right, p185f_dot4_comm (m185_f_add4 g g') g', p185f_dot4_add_right,
-        p185f_dot4_comm (m185_f_add4 g g') g, p185f_dot4_add_right,
-        hg, hg', p185f_dot4_comm g' g, NonOrderedField.add_comm (m185_f_dot4 g g') 1]
-  have h_uu_g' : (1 : K) * m185_f_dot4 u u = (2 : K) * m185_f_dot4 u g' := by
-    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul]
+    rw [p185f_dot4_add_right, p185f_dot4_comm (cas_f_add4 g g') g', p185f_dot4_add_right,
+        p185f_dot4_comm (cas_f_add4 g g') g, p185f_dot4_add_right,
+        hg, hg', p185f_dot4_comm g' g, NonOrderedField.add_comm (cas_f_dot4 g g') 1]
+  have h_uu_g' : (1 : K) * cas_f_dot4 u u = (2 : K) * cas_f_dot4 u g' := by
+    rw [_root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul]
     dsimp only [u]
-    rw [p185f_dot4_add_right, p185f_dot4_comm (m185_f_add4 g g') g, p185f_dot4_add_right,
-        p185f_dot4_comm (m185_f_add4 g g') g', p185f_dot4_add_right,
-        hg, hg', p185f_dot4_comm g' g, NonOrderedField.add_comm (m185_f_dot4 g g') 1]
-  have h_Tg : m185_f_transportStep4 g g' g = m185_f_neg4 g' := by
-    unfold m185_f_transportStep4
+    rw [p185f_dot4_add_right, p185f_dot4_comm (cas_f_add4 g g') g, p185f_dot4_add_right,
+        p185f_dot4_comm (cas_f_add4 g g') g', p185f_dot4_add_right,
+        hg, hg', p185f_dot4_comm g' g, NonOrderedField.add_comm (cas_f_dot4 g g') 1]
+  have h_Tg : cas_f_transportStep4 g g' g = cas_f_neg4 g' := by
+    unfold cas_f_transportStep4
     rw [p185f_householder4_of_scale u g 1 huu h_uu_g]
     apply p185f_vec4_ext
     · show g.x1 - (1 : K) * (g.x1 + g'.x1) = -g'.x1
@@ -13701,7 +13701,7 @@ private theorem p185f_transportStep4_dark_vault {K : Type u} [NonOrderedField K]
     · show g.x4 - (1 : K) * (g.x4 + g'.x4) = -g'.x4
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
           ← NonOrderedField.add_assoc, _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-  have h_Tg' : m185_f_householder4 u g' = m185_f_neg4 g := by
+  have h_Tg' : cas_f_householder4 u g' = cas_f_neg4 g := by
     rw [p185f_householder4_of_scale u g' 1 huu h_uu_g']
     apply p185f_vec4_ext
     · show g'.x1 - (1 : K) * (g.x1 + g'.x1) = -g.x1
@@ -13720,61 +13720,61 @@ private theorem p185f_transportStep4_dark_vault {K : Type u} [NonOrderedField K]
       rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.add_comm g.x4 g'.x4,
           NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
           ← NonOrderedField.add_assoc, _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
-  have h_oi_g' := p185f_householder4_orth_and_inv huu g' (m185_f_householder4 u v)
+  have h_oi_g' := p185f_householder4_orth_and_inv huu g' (cas_f_householder4 u v)
   have h_oi_v := p185f_householder4_orth_and_inv huu v v
-  have h_dark' : m185_f_dot4 g' (m185_f_transportStep4 g g' v) = 0 := by
-    unfold m185_f_transportStep4
+  have h_dark' : cas_f_dot4 g' (cas_f_transportStep4 g g' v) = 0 := by
+    unfold cas_f_transportStep4
     rw [← h_oi_g'.1, h_Tg', h_oi_v.2, p185f_dot4_neg_left, hdark, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
   exact ⟨h_Tg, h_dark', h_oi_v.1⟩
 
 private theorem p185f_tetrapod_subtripod_steps {K : Type u} [NonOrderedField K]
-    (g g' w : m185_f_Vec3 K) (a : K) :
-    m185_f_transportStep4 (p185f_embed_124 g) (p185f_embed_124 g') (p185f_vec4_from_124 a w) =
-      p185f_vec4_from_124 a (m185_f_transportStep3 g g' w) ∧
-    m185_f_transportStep4 (p185f_embed_234 g) (p185f_embed_234 g') (p185f_vec4_from_234 a w) =
-      p185f_vec4_from_234 a (m185_f_transportStep3 g g' w) := by
+    (g g' w : cas_f_Vec3 K) (a : K) :
+    cas_f_transportStep4 (p185f_embed_124 g) (p185f_embed_124 g') (p185f_vec4_from_124 a w) =
+      p185f_vec4_from_124 a (cas_f_transportStep3 g g' w) ∧
+    cas_f_transportStep4 (p185f_embed_234 g) (p185f_embed_234 g') (p185f_vec4_from_234 a w) =
+      p185f_vec4_from_234 a (cas_f_transportStep3 g g' w) := by
   have h124_uv :
-      m185_f_dot4 (m185_f_add4 (p185f_embed_124 g) (p185f_embed_124 g'))
+      cas_f_dot4 (cas_f_add4 (p185f_embed_124 g) (p185f_embed_124 g'))
                   (p185f_vec4_from_124 a w) =
-      m185_f_dot3 (m185_f_add3 g g') w := by
-    unfold m185_f_dot4 m185_f_add4 p185f_embed_124 p185f_vec4_from_124 m185_f_dot3 m185_f_add3
+      cas_f_dot3 (cas_f_add3 g g') w := by
+    unfold cas_f_dot4 cas_f_add4 p185f_embed_124 p185f_vec4_from_124 cas_f_dot3 cas_f_add3
     dsimp
     rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
   have h124_uu :
-      m185_f_dot4 (m185_f_add4 (p185f_embed_124 g) (p185f_embed_124 g'))
-                  (m185_f_add4 (p185f_embed_124 g) (p185f_embed_124 g')) =
-      m185_f_dot3 (m185_f_add3 g g') (m185_f_add3 g g') := by
-    unfold m185_f_dot4 m185_f_add4 p185f_embed_124 m185_f_dot3 m185_f_add3
+      cas_f_dot4 (cas_f_add4 (p185f_embed_124 g) (p185f_embed_124 g'))
+                  (cas_f_add4 (p185f_embed_124 g) (p185f_embed_124 g')) =
+      cas_f_dot3 (cas_f_add3 g g') (cas_f_add3 g g') := by
+    unfold cas_f_dot4 cas_f_add4 p185f_embed_124 cas_f_dot3 cas_f_add3
     dsimp
     rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.add_zero]
   have h234_uv :
-      m185_f_dot4 (m185_f_add4 (p185f_embed_234 g) (p185f_embed_234 g'))
+      cas_f_dot4 (cas_f_add4 (p185f_embed_234 g) (p185f_embed_234 g'))
                   (p185f_vec4_from_234 a w) =
-      m185_f_dot3 (m185_f_add3 g g') w := by
-    unfold m185_f_dot4 m185_f_add4 p185f_embed_234 p185f_vec4_from_234 m185_f_dot3 m185_f_add3
+      cas_f_dot3 (cas_f_add3 g g') w := by
+    unfold cas_f_dot4 cas_f_add4 p185f_embed_234 p185f_vec4_from_234 cas_f_dot3 cas_f_add3
     dsimp
     rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.zero_add]
   have h234_uu :
-      m185_f_dot4 (m185_f_add4 (p185f_embed_234 g) (p185f_embed_234 g'))
-                  (m185_f_add4 (p185f_embed_234 g) (p185f_embed_234 g')) =
-      m185_f_dot3 (m185_f_add3 g g') (m185_f_add3 g g') := by
-    unfold m185_f_dot4 m185_f_add4 p185f_embed_234 m185_f_dot3 m185_f_add3
+      cas_f_dot4 (cas_f_add4 (p185f_embed_234 g) (p185f_embed_234 g'))
+                  (cas_f_add4 (p185f_embed_234 g) (p185f_embed_234 g')) =
+      cas_f_dot3 (cas_f_add3 g g') (cas_f_add3 g g') := by
+    unfold cas_f_dot4 cas_f_add4 p185f_embed_234 cas_f_dot3 cas_f_add3
     dsimp
     rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.zero_add]
   constructor
-  · unfold m185_f_transportStep4 m185_f_householder4
+  · unfold cas_f_transportStep4 cas_f_householder4
     rw [h124_uv, h124_uu]
-    unfold m185_f_transportStep3 m185_f_householder3 p185f_embed_124 p185f_vec4_from_124
-    unfold m185_f_add4 m185_f_add3 m185_f_sub4 m185_f_sub3 m185_f_smul4 m185_f_smul3; dsimp
+    unfold cas_f_transportStep3 cas_f_householder3 p185f_embed_124 p185f_vec4_from_124
+    unfold cas_f_add4 cas_f_add3 cas_f_sub4 cas_f_sub3 cas_f_smul4 cas_f_smul3; dsimp
     apply p185f_vec4_ext
     · rfl
     · rfl
     · rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
     · rfl
-  · unfold m185_f_transportStep4 m185_f_householder4
+  · unfold cas_f_transportStep4 cas_f_householder4
     rw [h234_uv, h234_uu]
-    unfold m185_f_transportStep3 m185_f_householder3 p185f_embed_234 p185f_vec4_from_234
-    unfold m185_f_add4 m185_f_add3 m185_f_sub4 m185_f_sub3 m185_f_smul4 m185_f_smul3; dsimp
+    unfold cas_f_transportStep3 cas_f_householder3 p185f_embed_234 p185f_vec4_from_234
+    unfold cas_f_add4 cas_f_add3 cas_f_sub4 cas_f_sub3 cas_f_smul4 cas_f_smul3; dsimp
     apply p185f_vec4_ext
     · rw [_root_.AxiomaticCircuits.add_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
     · rfl
@@ -13783,26 +13783,26 @@ private theorem p185f_tetrapod_subtripod_steps {K : Type u} [NonOrderedField K]
 
 private theorem p185f_eval_tetrapod_loops {K : Type u} [NonOrderedField K]
     (h2 : (2 : K) ≠ 0) (v1 v2 v3 : K) :
-    let e1 : m185_f_Vec4 K := m185_f_e1_4
-    let e2 : m185_f_Vec4 K := m185_f_e2_4
-    let e3 : m185_f_Vec4 K := m185_f_e3_4
-    let e4 : m185_f_Vec4 K := m185_f_e4_4
-    m185_f_transportPath4 e4 [e1, e2, e4] ⟨v1, v2, v3, 0⟩ = ⟨-v2, v1, v3, 0⟩ ∧
-    m185_f_transportPath4 e4 [e2, e3, e4] ⟨v1, v2, v3, 0⟩ = ⟨v1, -v3, v2, 0⟩ := by
+    let e1 : cas_f_Vec4 K := cas_f_e1_4
+    let e2 : cas_f_Vec4 K := cas_f_e2_4
+    let e3 : cas_f_Vec4 K := cas_f_e3_4
+    let e4 : cas_f_Vec4 K := cas_f_e4_4
+    cas_f_transportPath4 e4 [e1, e2, e4] ⟨v1, v2, v3, 0⟩ = ⟨-v2, v1, v3, 0⟩ ∧
+    cas_f_transportPath4 e4 [e2, e3, e4] ⟨v1, v2, v3, 0⟩ = ⟨v1, -v3, v2, 0⟩ := by
   dsimp only
   constructor
-  · change m185_f_transportStep4 (p185f_embed_124 m185_f_e2_3) (p185f_embed_124 m185_f_e3_3)
-             (m185_f_transportStep4 (p185f_embed_124 m185_f_e1_3) (p185f_embed_124 m185_f_e2_3)
-               (m185_f_transportStep4 (p185f_embed_124 m185_f_e3_3) (p185f_embed_124 m185_f_e1_3)
+  · change cas_f_transportStep4 (p185f_embed_124 cas_f_e2_3) (p185f_embed_124 cas_f_e3_3)
+             (cas_f_transportStep4 (p185f_embed_124 cas_f_e1_3) (p185f_embed_124 cas_f_e2_3)
+               (cas_f_transportStep4 (p185f_embed_124 cas_f_e3_3) (p185f_embed_124 cas_f_e1_3)
                  (p185f_vec4_from_124 v3 ⟨v1, v2, 0⟩))) =
            p185f_vec4_from_124 v3 ⟨-v2, v1, 0⟩
     rw [(p185f_tetrapod_subtripod_steps _ _ _ v3).1,
         (p185f_tetrapod_subtripod_steps _ _ _ v3).1,
         (p185f_tetrapod_subtripod_steps _ _ _ v3).1]
     exact congrArg (p185f_vec4_from_124 v3) (p185f_eval_tripod_loops h2 v1 v2).2.2.2.2.2.1
-  · change m185_f_transportStep4 (p185f_embed_234 m185_f_e2_3) (p185f_embed_234 m185_f_e3_3)
-             (m185_f_transportStep4 (p185f_embed_234 m185_f_e1_3) (p185f_embed_234 m185_f_e2_3)
-               (m185_f_transportStep4 (p185f_embed_234 m185_f_e3_3) (p185f_embed_234 m185_f_e1_3)
+  · change cas_f_transportStep4 (p185f_embed_234 cas_f_e2_3) (p185f_embed_234 cas_f_e3_3)
+             (cas_f_transportStep4 (p185f_embed_234 cas_f_e1_3) (p185f_embed_234 cas_f_e2_3)
+               (cas_f_transportStep4 (p185f_embed_234 cas_f_e3_3) (p185f_embed_234 cas_f_e1_3)
                  (p185f_vec4_from_234 v1 ⟨v2, v3, 0⟩))) =
            p185f_vec4_from_234 v1 ⟨-v3, v2, 0⟩
     rw [(p185f_tetrapod_subtripod_steps _ _ _ v1).2,
@@ -13812,28 +13812,28 @@ private theorem p185f_eval_tetrapod_loops {K : Type u} [NonOrderedField K]
 
 /-- Orthogonal group (`U^T U = I`), determinant, and Frobenius commutator evaluations for `(U_A, U_B)` and `(W_1, W_2)` over ANY `NonOrderedField K`. -/
 private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K] :
-    let UA := (m185_f_holonomyUA : m185_f_Mat2 K)
-    let UB := (m185_f_holonomyUB : m185_f_Mat2 K)
-    let W1 := (m185_f_holonomyW1 : m185_f_Mat3 K)
-    let W2 := (m185_f_holonomyW2 : m185_f_Mat3 K)
-    m185_f_mat2Mul (m185_f_mat2Trans UA) UA = m185_f_mat2Id ∧
-    m185_f_mat2Mul (m185_f_mat2Trans UB) UB = m185_f_mat2Id ∧
-    m185_f_mat2Det UA = 1 ∧
-    m185_f_mat2Det UB = -(1 : K) ∧
-    m185_f_mat2Comm UA UB = ⟨0, -(2 : K), -(2 : K), 0⟩ ∧
-    m185_f_mat2FrobSq (m185_f_mat2Comm UA UB) = 8 ∧
-    m185_f_mat3Mul (m185_f_mat3Trans W1) W1 = m185_f_mat3Id ∧
-    m185_f_mat3Mul (m185_f_mat3Trans W2) W2 = m185_f_mat3Id ∧
-    m185_f_mat3Det W1 = 1 ∧
-    m185_f_mat3Det W2 = 1 ∧
-    m185_f_mat3Comm W1 W2 = ⟨0, 1, 1, 1, 0, 1, -(1 : K), 1, 0⟩ ∧
-    m185_f_mat3FrobSq (m185_f_mat3Comm W1 W2) = 6 := by
+    let UA := (cas_f_holonomyUA : cas_f_Mat2 K)
+    let UB := (cas_f_holonomyUB : cas_f_Mat2 K)
+    let W1 := (cas_f_holonomyW1 : cas_f_Mat3 K)
+    let W2 := (cas_f_holonomyW2 : cas_f_Mat3 K)
+    cas_f_mat2Mul (cas_f_mat2Trans UA) UA = cas_f_mat2Id ∧
+    cas_f_mat2Mul (cas_f_mat2Trans UB) UB = cas_f_mat2Id ∧
+    cas_f_mat2Det UA = 1 ∧
+    cas_f_mat2Det UB = -(1 : K) ∧
+    cas_f_mat2Comm UA UB = ⟨0, -(2 : K), -(2 : K), 0⟩ ∧
+    cas_f_mat2FrobSq (cas_f_mat2Comm UA UB) = 8 ∧
+    cas_f_mat3Mul (cas_f_mat3Trans W1) W1 = cas_f_mat3Id ∧
+    cas_f_mat3Mul (cas_f_mat3Trans W2) W2 = cas_f_mat3Id ∧
+    cas_f_mat3Det W1 = 1 ∧
+    cas_f_mat3Det W2 = 1 ∧
+    cas_f_mat3Comm W1 W2 = ⟨0, 1, 1, 1, 0, 1, -(1 : K), 1, 0⟩ ∧
+    cas_f_mat3FrobSq (cas_f_mat3Comm W1 W2) = 6 := by
   dsimp only
   have h22 : (2 : K) * 2 = 4 := by
-    rw [_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul]
+    rw [_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul]
     rfl
-  have h_UA_orth : m185_f_mat2Mul (m185_f_mat2Trans (m185_f_holonomyUA : m185_f_Mat2 K))
-      m185_f_holonomyUA = m185_f_mat2Id := by
+  have h_UA_orth : cas_f_mat2Mul (cas_f_mat2Trans (cas_f_holonomyUA : cas_f_Mat2 K))
+      cas_f_holonomyUA = cas_f_mat2Id := by
     apply p185f_mat2_ext
     · show (0 : K) * 0 + 1 * 1 = 1
       rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.zero_add]
@@ -13844,8 +13844,8 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
     · show (-(1 : K)) * (-(1 : K)) + 0 * 0 = 1
       rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg, _root_.AxiomaticCircuits.mul_one,
           NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
-  have h_UB_orth : m185_f_mat2Mul (m185_f_mat2Trans (m185_f_holonomyUB : m185_f_Mat2 K))
-      m185_f_holonomyUB = m185_f_mat2Id := by
+  have h_UB_orth : cas_f_mat2Mul (cas_f_mat2Trans (cas_f_holonomyUB : cas_f_Mat2 K))
+      cas_f_holonomyUB = cas_f_mat2Id := by
     apply p185f_mat2_ext
     · show (-(1 : K)) * (-(1 : K)) + 0 * 0 = 1
       rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg, _root_.AxiomaticCircuits.mul_one,
@@ -13856,14 +13856,14 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
       rw [NonOrderedField.zero_mul, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
     · show (0 : K) * 0 + 1 * 1 = 1
       rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.zero_add]
-  have h_UA_det : m185_f_mat2Det (m185_f_holonomyUA : m185_f_Mat2 K) = 1 := by
+  have h_UA_det : cas_f_mat2Det (cas_f_holonomyUA : cas_f_Mat2 K) = 1 := by
     show (0 : K) * 0 - (-(1 : K)) * 1 = 1
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.mul_one,
         _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-  have h_UB_det : m185_f_mat2Det (m185_f_holonomyUB : m185_f_Mat2 K) = -(1 : K) := by
+  have h_UB_det : cas_f_mat2Det (cas_f_holonomyUB : cas_f_Mat2 K) = -(1 : K) := by
     show (-(1 : K)) * 1 - 0 * 0 = -(1 : K)
     rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-  have h_comm2 : m185_f_mat2Comm (m185_f_holonomyUA : m185_f_Mat2 K) m185_f_holonomyUB =
+  have h_comm2 : cas_f_mat2Comm (cas_f_holonomyUA : cas_f_Mat2 K) cas_f_holonomyUB =
       ⟨0, -(2 : K), -(2 : K), 0⟩ := by
     apply p185f_mat2_ext
     · show ((0 : K) * (-1) + (-1) * 0) - ((-1) * 0 + 0 * 1) = 0
@@ -13926,19 +13926,19 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_neg]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.sub_self]
-  have h_frob2 : m185_f_mat2FrobSq
-      (m185_f_mat2Comm (m185_f_holonomyUA : m185_f_Mat2 K) m185_f_holonomyUB) = 8 := by
+  have h_frob2 : cas_f_mat2FrobSq
+      (cas_f_mat2Comm (cas_f_holonomyUA : cas_f_Mat2 K) cas_f_holonomyUB) = 8 := by
     rw [h_comm2]
-    unfold m185_f_mat2FrobSq; dsimp
+    unfold cas_f_mat2FrobSq; dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
     repeat rw [h22]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     rfl
-  have h_W1_orth : m185_f_mat3Mul (m185_f_mat3Trans (m185_f_holonomyW1 : m185_f_Mat3 K))
-      m185_f_holonomyW1 = m185_f_mat3Id := by
-    apply p185f_mat3_ext <;> dsimp [m185_f_mat3Mul, m185_f_mat3Trans, m185_f_holonomyW1, m185_f_mat3Id] <;> (
+  have h_W1_orth : cas_f_mat3Mul (cas_f_mat3Trans (cas_f_holonomyW1 : cas_f_Mat3 K))
+      cas_f_holonomyW1 = cas_f_mat3Id := by
+    apply p185f_mat3_ext <;> dsimp [cas_f_mat3Mul, cas_f_mat3Trans, cas_f_holonomyW1, cas_f_mat3Id] <;> (
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
@@ -13952,9 +13952,9 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_neg]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.sub_self])
-  have h_W2_orth : m185_f_mat3Mul (m185_f_mat3Trans (m185_f_holonomyW2 : m185_f_Mat3 K))
-      m185_f_holonomyW2 = m185_f_mat3Id := by
-    apply p185f_mat3_ext <;> dsimp [m185_f_mat3Mul, m185_f_mat3Trans, m185_f_holonomyW2, m185_f_mat3Id] <;> (
+  have h_W2_orth : cas_f_mat3Mul (cas_f_mat3Trans (cas_f_holonomyW2 : cas_f_Mat3 K))
+      cas_f_holonomyW2 = cas_f_mat3Id := by
+    apply p185f_mat3_ext <;> dsimp [cas_f_mat3Mul, cas_f_mat3Trans, cas_f_holonomyW2, cas_f_mat3Id] <;> (
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
@@ -13968,8 +13968,8 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_neg]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.sub_self])
-  have h_W1_det : m185_f_mat3Det (m185_f_holonomyW1 : m185_f_Mat3 K) = 1 := by
-    dsimp [m185_f_mat3Det, m185_f_holonomyW1]
+  have h_W1_det : cas_f_mat3Det (cas_f_holonomyW1 : cas_f_Mat3 K) = 1 := by
+    dsimp [cas_f_mat3Det, cas_f_holonomyW1]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
@@ -13983,8 +13983,8 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_neg]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.sub_self]
-  have h_W2_det : m185_f_mat3Det (m185_f_holonomyW2 : m185_f_Mat3 K) = 1 := by
-    dsimp [m185_f_mat3Det, m185_f_holonomyW2]
+  have h_W2_det : cas_f_mat3Det (cas_f_holonomyW2 : cas_f_Mat3 K) = 1 := by
+    dsimp [cas_f_mat3Det, cas_f_holonomyW2]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
@@ -13998,9 +13998,9 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_neg]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.sub_self]
-  have h_comm3 : m185_f_mat3Comm (m185_f_holonomyW1 : m185_f_Mat3 K) m185_f_holonomyW2 =
+  have h_comm3 : cas_f_mat3Comm (cas_f_holonomyW1 : cas_f_Mat3 K) cas_f_holonomyW2 =
       ⟨0, 1, 1, 1, 0, 1, -(1 : K), 1, 0⟩ := by
-    apply p185f_mat3_ext <;> dsimp [m185_f_mat3Comm, m185_f_mat3Sub, m185_f_mat3Mul, m185_f_holonomyW1, m185_f_holonomyW2] <;> (
+    apply p185f_mat3_ext <;> dsimp [cas_f_mat3Comm, cas_f_mat3Sub, cas_f_mat3Mul, cas_f_holonomyW1, cas_f_holonomyW2] <;> (
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
@@ -14014,10 +14014,10 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_neg]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.sub_self])
-  have h_frob3 : m185_f_mat3FrobSq
-      (m185_f_mat3Comm (m185_f_holonomyW1 : m185_f_Mat3 K) m185_f_holonomyW2) = 6 := by
+  have h_frob3 : cas_f_mat3FrobSq
+      (cas_f_mat3Comm (cas_f_holonomyW1 : cas_f_Mat3 K) cas_f_holonomyW2) = 6 := by
     rw [h_comm3]
-    unfold m185_f_mat3FrobSq; dsimp
+    unfold cas_f_mat3FrobSq; dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.mul_one]
@@ -14035,7 +14035,7 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
 
 /-! ### Part F.4: The Four Public Zero-Axiom Theorems (`T185.23`–`T185.26`) -/
 
-/-- **Theorem 185.23 (`m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`)**:
+/-- **Theorem 185.23 (`cas_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`)**:
     Index-2 & Index-3 Jordan Nilpotent Terminating-Polynomial Resolvents, Perturbation Trace
     Scaling (`δ⁻²` / `δ⁻³`), `M176` `PT`-Symmetric Dimer Instantiation, Rational `20×` / `100×`
     Scaling Witness & Arbitrary-Order `EP_n` Inductive Identity:
@@ -14054,74 +14054,74 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
       susceptibility is `eps_g / δ = 1/10`, `EP2` susceptibility is `2` (`20×` boost!), and `EP3`
       susceptibility is `10` (`100×` boost!), while `(1 - x) * ∑_{m=0}^{n-1} x^m = 1 - x^n` holds
       inductively for all scalars and arbitrary-dimension `d × d` operators at any order `n : Nat`. -/
-theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
+theorem cas_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
     {K : Type u} [NonOrderedField K] {F : Type v} [OrderedField F]
     (delta n11 n12 n21 n11_sym kappa eps_g : K)
     (h_delta : delta ≠ 0)
     (h_nil2 : n11 * n11 + n12 * n21 = 0)
     (h_nil2_sym : n11_sym * n11_sym + kappa * kappa = 0)
     (G_pt : F) :
-    let N2 := m185_f_ep2Traceless n11 n12 n21
-    let N2_sym := m185_f_ep2Traceless n11_sym kappa kappa
-    let V_cas := m185_f_casimirSym2 eps_g
-    let N_PT := m185_f_ep2PtDimer G_pt
-    let N3 := m185_f_ep3Jordan kappa
-    let E31 := m185_f_casimirCorner31 eps_g
+    let N2 := cas_f_ep2Traceless n11 n12 n21
+    let N2_sym := cas_f_ep2Traceless n11_sym kappa kappa
+    let V_cas := cas_f_casimirSym2 eps_g
+    let N_PT := cas_f_ep2PtDimer G_pt
+    let N3 := cas_f_ep3Jordan kappa
+    let E31 := cas_f_casimirCorner31 eps_g
     let d_w : F := (1 : F) / 10
     let k_w : F := 1
     let e_w : F := (1 : F) / 100
     -- (a) 2x2 Index-2 Jordan Nilpotent (including M176 PT-symmetric EP2 in ComplexExt F)
-    (m185_f_mat2Mul N2 N2 = m185_f_mat2Zero ∧
-     m185_f_mat2Mul (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id) N2)
-       (m185_f_ep2Resolvent delta N2) = m185_f_mat2Id ∧
-     m185_f_mat2Mul (m185_f_ep2Resolvent delta N2)
-       (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id) N2) = m185_f_mat2Id ∧
-     m185_f_mat2Trace (m185_f_mat2Mul (m185_f_ep2Resolvent delta N2) V_cas) =
+    (cas_f_mat2Mul N2 N2 = cas_f_mat2Zero ∧
+     cas_f_mat2Mul (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id) N2)
+       (cas_f_ep2Resolvent delta N2) = cas_f_mat2Id ∧
+     cas_f_mat2Mul (cas_f_ep2Resolvent delta N2)
+       (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id) N2) = cas_f_mat2Id ∧
+     cas_f_mat2Trace (cas_f_mat2Mul (cas_f_ep2Resolvent delta N2) V_cas) =
        ((n12 + n21) * eps_g) / (delta * delta) ∧
-     m185_f_mat2Trace (m185_f_mat2Mul (m185_f_ep2Resolvent delta N2_sym) V_cas) =
+     cas_f_mat2Trace (cas_f_mat2Mul (cas_f_ep2Resolvent delta N2_sym) V_cas) =
        ((2 : K) * eps_g * kappa) / (delta * delta) ∧
-     m185_f_mat2Det
-       (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id) (m185_f_mat2Add N2_sym V_cas)) =
+     cas_f_mat2Det
+       (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id) (cas_f_mat2Add N2_sym V_cas)) =
        delta * delta - ((2 : K) * kappa * eps_g + eps_g * eps_g) ∧
-     m185_f_mat2Mul N_PT N_PT = m185_f_mat2Zero ∧
+     cas_f_mat2Mul N_PT N_PT = cas_f_mat2Zero ∧
      (∀ (dc ec : ComplexExt F), dc ≠ ComplexExt.zero →
-       m185_f_mat2Mul (m185_f_mat2Sub (m185_f_mat2Smul dc m185_f_mat2Id) N_PT)
-         (m185_f_ep2Resolvent dc N_PT) = m185_f_mat2Id ∧
-       m185_f_mat2Trace (m185_f_mat2Mul (m185_f_ep2Resolvent dc N_PT) (m185_f_casimirSym2 ec)) =
+       cas_f_mat2Mul (cas_f_mat2Sub (cas_f_mat2Smul dc cas_f_mat2Id) N_PT)
+         (cas_f_ep2Resolvent dc N_PT) = cas_f_mat2Id ∧
+       cas_f_mat2Trace (cas_f_mat2Mul (cas_f_ep2Resolvent dc N_PT) (cas_f_casimirSym2 ec)) =
          ((2 : ComplexExt F) * ec * ⟨G_pt, 0⟩) / (dc * dc))) ∧
     -- (b) 3x3 Index-3 EP3 Jordan Block Terminating Resolvent, Trace & Cube-Root Secular Polynomial
-    (m185_f_mat3Mul N3 (m185_f_mat3Mul N3 N3) = m185_f_mat3Zero ∧
-     m185_f_mat3Mul (m185_f_mat3Sub (m185_f_mat3Smul delta m185_f_mat3Id) N3)
-       (m185_f_ep3Resolvent delta N3) = m185_f_mat3Id ∧
-     m185_f_mat3Mul (m185_f_ep3Resolvent delta N3)
-       (m185_f_mat3Sub (m185_f_mat3Smul delta m185_f_mat3Id) N3) = m185_f_mat3Id ∧
-     m185_f_mat3Trace (m185_f_mat3Mul (m185_f_ep3Resolvent delta N3) E31) =
-       (eps_g * (kappa * kappa)) / m185_f_cube delta ∧
-     m185_f_mat3Det
-       (m185_f_mat3Sub (m185_f_mat3Smul delta m185_f_mat3Id) (m185_f_mat3Add N3 E31)) =
-       m185_f_cube delta - (kappa * kappa) * eps_g) ∧
+    (cas_f_mat3Mul N3 (cas_f_mat3Mul N3 N3) = cas_f_mat3Zero ∧
+     cas_f_mat3Mul (cas_f_mat3Sub (cas_f_mat3Smul delta cas_f_mat3Id) N3)
+       (cas_f_ep3Resolvent delta N3) = cas_f_mat3Id ∧
+     cas_f_mat3Mul (cas_f_ep3Resolvent delta N3)
+       (cas_f_mat3Sub (cas_f_mat3Smul delta cas_f_mat3Id) N3) = cas_f_mat3Id ∧
+     cas_f_mat3Trace (cas_f_mat3Mul (cas_f_ep3Resolvent delta N3) E31) =
+       (eps_g * (kappa * kappa)) / cas_f_cube delta ∧
+     cas_f_mat3Det
+       (cas_f_mat3Sub (cas_f_mat3Smul delta cas_f_mat3Id) (cas_f_mat3Add N3 E31)) =
+       cas_f_cube delta - (kappa * kappa) * eps_g) ∧
     -- (c) Concrete Metrology Amplification Witness (1/10 vs 2 [20x] vs 10 [100x]) & Order-n Polynomial Law
     ((e_w / d_w = (1 : F) / 10 ∧
       ((2 : F) * e_w * k_w) / (d_w * d_w) = 2 ∧
-      (e_w * (k_w * k_w)) / m185_f_cube d_w = 10 ∧
+      (e_w * (k_w * k_w)) / cas_f_cube d_w = 10 ∧
       ((2 : F) * e_w * k_w) / (d_w * d_w) = (20 : F) * (e_w / d_w) ∧
-      (e_w * (k_w * k_w)) / m185_f_cube d_w = (100 : F) * (e_w / d_w) ∧
+      (e_w * (k_w * k_w)) / cas_f_cube d_w = (100 : F) * (e_w / d_w) ∧
       (e_w / d_w) < ((2 : F) * e_w * k_w) / (d_w * d_w) ∧
-      ((2 : F) * e_w * k_w) / (d_w * d_w) < (e_w * (k_w * k_w)) / m185_f_cube d_w) ∧
+      ((2 : F) * e_w * k_w) / (d_w * d_w) < (e_w * (k_w * k_w)) / cas_f_cube d_w) ∧
      (∀ (x : K) (n : Nat),
-       m185_f_geomSum x n = finSum n (fun m => m185_f_pow x m.val) ∧
-       ((1 : K) - x) * m185_f_geomSum x n = (1 : K) - m185_f_pow x n) ∧
+       cas_f_geomSum x n = finSum n (fun m => cas_f_pow x m.val) ∧
+       ((1 : K) - x) * cas_f_geomSum x n = (1 : K) - cas_f_pow x n) ∧
      (∀ (d n : Nat) (A : Fin d → Fin d → K) (i j : Fin d),
-       m185_f_opMul (m185_f_opSub (m185_f_opId d) A) (m185_f_opGeomSum A n) i j =
-         m185_f_opSub (m185_f_opId d) (m185_f_opPow A n) i j)) := by
+       cas_f_opMul (cas_f_opSub (cas_f_opId d) A) (cas_f_opGeomSum A n) i j =
+         cas_f_opSub (cas_f_opId d) (cas_f_opPow A n) i j)) := by
   dsimp only
   have h_dd_ne : delta * delta ≠ 0 := NonOrderedField.mul_ne_zero h_delta h_delta
   have h_dd0_ne : delta * delta - 0 ≠ 0 := by
     rw [_root_.AxiomaticCircuits.NonOrderedField.sub_zero]; exact h_dd_ne
   -- (a.1) General 2x2 nilpotent square & resolvent
   have h_N2_sq :
-      m185_f_mat2Mul (m185_f_ep2Traceless n11 n12 n21) (m185_f_ep2Traceless n11 n12 n21) =
-        m185_f_mat2Zero := by
+      cas_f_mat2Mul (cas_f_ep2Traceless n11 n12 n21) (cas_f_ep2Traceless n11 n12 n21) =
+        cas_f_mat2Zero := by
     rw [p185f_ep2_traceless_sq, h_nil2]
     apply p185f_mat2_ext
     · exact NonOrderedField.zero_mul 1
@@ -14129,22 +14129,22 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
     · exact NonOrderedField.zero_mul 0
     · exact NonOrderedField.zero_mul 1
   have h_N2_smul0 :
-      m185_f_mat2Mul (m185_f_ep2Traceless n11 n12 n21) (m185_f_ep2Traceless n11 n12 n21) =
-        m185_f_mat2Smul 0 m185_f_mat2Id := by
+      cas_f_mat2Mul (cas_f_ep2Traceless n11 n12 n21) (cas_f_ep2Traceless n11 n12 n21) =
+        cas_f_mat2Smul 0 cas_f_mat2Id := by
     rw [p185f_ep2_traceless_sq, h_nil2]
   have h_res2_both :=
-    p185f_mat2_mismatch_resolvent_general delta 0 (m185_f_ep2Traceless n11 n12 n21)
+    p185f_mat2_mismatch_resolvent_general delta 0 (cas_f_ep2Traceless n11 n12 n21)
       h_N2_smul0 h_dd0_ne
   rw [p185f_ep2_mismatch_zero_eq_resolvent h_delta] at h_res2_both
   -- (a.2) Susceptibility trace ((n12 + n21) * eps_g) / delta^2
   have h_trace2_gen : ∀ (a11 a12 a21 : K),
-      m185_f_mat2Trace
-        (m185_f_mat2Mul (m185_f_ep2Resolvent delta (m185_f_ep2Traceless a11 a12 a21))
-          (m185_f_casimirSym2 eps_g)) =
+      cas_f_mat2Trace
+        (cas_f_mat2Mul (cas_f_ep2Resolvent delta (cas_f_ep2Traceless a11 a12 a21))
+          (cas_f_casimirSym2 eps_g)) =
       ((a12 + a21) * eps_g) / (delta * delta) := by
     intro a11 a12 a21
-    unfold m185_f_mat2Trace m185_f_mat2Mul m185_f_ep2Resolvent
-    unfold m185_f_mat2Add m185_f_mat2Smul m185_f_mat2Id m185_f_ep2Traceless m185_f_casimirSym2
+    unfold cas_f_mat2Trace cas_f_mat2Mul cas_f_ep2Resolvent
+    unfold cas_f_mat2Add cas_f_mat2Smul cas_f_mat2Id cas_f_ep2Traceless cas_f_casimirSym2
     dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
@@ -14156,21 +14156,21 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
         _root_.AxiomaticCircuits.one_mul, _root_.AxiomaticCircuits.one_mul,
         ← _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.nof_add_div, ← NonOrderedField.right_distrib]
   have h_trace2_sym :
-      m185_f_mat2Trace
-        (m185_f_mat2Mul (m185_f_ep2Resolvent delta (m185_f_ep2Traceless n11_sym kappa kappa))
-          (m185_f_casimirSym2 eps_g)) =
+      cas_f_mat2Trace
+        (cas_f_mat2Mul (cas_f_ep2Resolvent delta (cas_f_ep2Traceless n11_sym kappa kappa))
+          (cas_f_casimirSym2 eps_g)) =
       ((2 : K) * eps_g * kappa) / (delta * delta) := by
-    rw [h_trace2_gen n11_sym kappa kappa, ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul kappa,
+    rw [h_trace2_gen n11_sym kappa kappa, ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul kappa,
         NonOrderedField.mul_assoc 2 kappa eps_g, NonOrderedField.mul_comm kappa eps_g,
         ← NonOrderedField.mul_assoc 2 eps_g kappa]
   -- (a.3) Secular splitting det(delta I_2 - (N2_sym + V_cas)) = delta^2 - (2*kappa*eps_g + eps_g^2)
   have h_sec2 :
-      m185_f_mat2Det
-        (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id)
-          (m185_f_mat2Add (m185_f_ep2Traceless n11_sym kappa kappa) (m185_f_casimirSym2 eps_g))) =
+      cas_f_mat2Det
+        (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id)
+          (cas_f_mat2Add (cas_f_ep2Traceless n11_sym kappa kappa) (cas_f_casimirSym2 eps_g))) =
       delta * delta - ((2 : K) * kappa * eps_g + eps_g * eps_g) := by
-    unfold m185_f_mat2Det m185_f_mat2Sub m185_f_mat2Smul m185_f_mat2Id
-    unfold m185_f_mat2Add m185_f_ep2Traceless m185_f_casimirSym2; dsimp
+    unfold cas_f_mat2Det cas_f_mat2Sub cas_f_mat2Smul cas_f_mat2Id
+    unfold cas_f_mat2Add cas_f_ep2Traceless cas_f_casimirSym2; dsimp
     repeat rw [_root_.AxiomaticCircuits.mul_one]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
@@ -14194,7 +14194,7 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
         _ = (kappa * kappa + (2 : K) * kappa * eps_g) + eps_g * eps_g := by
           rw [NonOrderedField.mul_comm eps_g kappa,
               NonOrderedField.add_assoc (kappa * kappa) (kappa * eps_g) (kappa * eps_g),
-              ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (kappa * eps_g),
+              ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (kappa * eps_g),
               ← NonOrderedField.mul_assoc 2 kappa eps_g]
         _ = kappa * kappa + ((2 : K) * kappa * eps_g + eps_g * eps_g) :=
           NonOrderedField.add_assoc _ _ _
@@ -14208,8 +14208,8 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
         h_nil2_sym, _root_.AxiomaticCircuits.NonOrderedField.neg_zero, _root_.AxiomaticCircuits.zero_add,
         ← NonOrderedField.sub_def]
   -- (a.4) M176 PT-symmetric EP2 dimer [[-i*G_pt, G_pt], [G_pt, i*G_pt]] in ComplexExt F
-  have h_pt_eq : m185_f_ep2PtDimer G_pt =
-      m185_f_ep2Traceless (⟨0, -G_pt⟩ : ComplexExt F) ⟨G_pt, 0⟩ ⟨G_pt, 0⟩ := by
+  have h_pt_eq : cas_f_ep2PtDimer G_pt =
+      cas_f_ep2Traceless (⟨0, -G_pt⟩ : ComplexExt F) ⟨G_pt, 0⟩ ⟨G_pt, 0⟩ := by
     apply p185f_mat2_ext
     · rfl
     · rfl
@@ -14225,8 +14225,8 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
     · show ((0 : F) * (-G_pt) + (-G_pt) * 0) + (G_pt * 0 + 0 * G_pt) = 0
       rw [zero_mul (-G_pt), mul_zero (-G_pt), mul_zero G_pt, zero_mul G_pt]
       repeat rw [add_zero]
-  have h_pt_sq : m185_f_mat2Mul (m185_f_ep2PtDimer G_pt) (m185_f_ep2PtDimer G_pt) =
-      m185_f_mat2Zero := by
+  have h_pt_sq : cas_f_mat2Mul (cas_f_ep2PtDimer G_pt) (cas_f_ep2PtDimer G_pt) =
+      cas_f_mat2Zero := by
     rw [h_pt_eq, p185f_ep2_traceless_sq, h_pt_nil]
     apply p185f_mat2_ext
     · exact NonOrderedField.zero_mul 1
@@ -14235,30 +14235,30 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
     · exact NonOrderedField.zero_mul 1
   have h_pt_res :
       ∀ (dc ec : ComplexExt F), dc ≠ ComplexExt.zero →
-        m185_f_mat2Mul (m185_f_mat2Sub (m185_f_mat2Smul dc m185_f_mat2Id) (m185_f_ep2PtDimer G_pt))
-          (m185_f_ep2Resolvent dc (m185_f_ep2PtDimer G_pt)) = m185_f_mat2Id ∧
-        m185_f_mat2Trace
-          (m185_f_mat2Mul (m185_f_ep2Resolvent dc (m185_f_ep2PtDimer G_pt))
-            (m185_f_casimirSym2 ec)) =
+        cas_f_mat2Mul (cas_f_mat2Sub (cas_f_mat2Smul dc cas_f_mat2Id) (cas_f_ep2PtDimer G_pt))
+          (cas_f_ep2Resolvent dc (cas_f_ep2PtDimer G_pt)) = cas_f_mat2Id ∧
+        cas_f_mat2Trace
+          (cas_f_mat2Mul (cas_f_ep2Resolvent dc (cas_f_ep2PtDimer G_pt))
+            (cas_f_casimirSym2 ec)) =
           ((2 : ComplexExt F) * ec * ⟨G_pt, 0⟩) / (dc * dc) := by
     intro dc ec hdc
     have h_dc2 : dc * dc - 0 ≠ 0 := by
       rw [_root_.AxiomaticCircuits.NonOrderedField.sub_zero]; exact NonOrderedField.mul_ne_zero hdc hdc
     have h_pt_smul0 :
-        m185_f_mat2Mul (m185_f_ep2PtDimer G_pt) (m185_f_ep2PtDimer G_pt) =
-          m185_f_mat2Smul 0 m185_f_mat2Id := by
+        cas_f_mat2Mul (cas_f_ep2PtDimer G_pt) (cas_f_ep2PtDimer G_pt) =
+          cas_f_mat2Smul 0 cas_f_mat2Id := by
       rw [h_pt_eq, p185f_ep2_traceless_sq, h_pt_nil]; rfl
-    have hr := (p185f_mat2_mismatch_resolvent_general dc 0 (m185_f_ep2PtDimer G_pt)
+    have hr := (p185f_mat2_mismatch_resolvent_general dc 0 (cas_f_ep2PtDimer G_pt)
       h_pt_smul0 h_dc2).1
     rw [p185f_ep2_mismatch_zero_eq_resolvent hdc] at hr
     have htr :
-        m185_f_mat2Trace
-          (m185_f_mat2Mul (m185_f_ep2Resolvent dc (m185_f_ep2PtDimer G_pt))
-            (m185_f_casimirSym2 ec)) =
+        cas_f_mat2Trace
+          (cas_f_mat2Mul (cas_f_ep2Resolvent dc (cas_f_ep2PtDimer G_pt))
+            (cas_f_casimirSym2 ec)) =
         ((2 : ComplexExt F) * ec * ⟨G_pt, 0⟩) / (dc * dc) := by
       rw [h_pt_eq]
-      unfold m185_f_mat2Trace m185_f_mat2Mul m185_f_ep2Resolvent
-      unfold m185_f_mat2Add m185_f_mat2Smul m185_f_mat2Id m185_f_ep2Traceless m185_f_casimirSym2
+      unfold cas_f_mat2Trace cas_f_mat2Mul cas_f_ep2Resolvent
+      unfold cas_f_mat2Add cas_f_mat2Smul cas_f_mat2Id cas_f_ep2Traceless cas_f_casimirSym2
       dsimp
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.zero_add]
@@ -14266,74 +14266,74 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
       rw [_root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq 1 ⟨G_pt, 0⟩ (dc * dc),
           _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq ((1 : ComplexExt F) * ⟨G_pt, 0⟩) ec (dc * dc),
           _root_.AxiomaticCircuits.one_mul, ← _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.nof_add_div,
-          ← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul ((⟨G_pt, 0⟩ : ComplexExt F) * ec),
+          ← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul ((⟨G_pt, 0⟩ : ComplexExt F) * ec),
           NonOrderedField.mul_comm (⟨G_pt, 0⟩ : ComplexExt F) ec,
           ← NonOrderedField.mul_assoc]
     exact ⟨hr, htr⟩
   -- (b) 3x3 EP3 Jordan block N_3
-  have h_N3_sq : m185_f_mat3Mul (m185_f_ep3Jordan kappa) (m185_f_ep3Jordan kappa) =
+  have h_N3_sq : cas_f_mat3Mul (cas_f_ep3Jordan kappa) (cas_f_ep3Jordan kappa) =
       ⟨0, 0, kappa * kappa, 0, 0, 0, 0, 0, 0⟩ := by
-    apply p185f_mat3_ext <;> dsimp [m185_f_mat3Mul, m185_f_ep3Jordan] <;> (
+    apply p185f_mat3_ext <;> dsimp [cas_f_mat3Mul, cas_f_ep3Jordan] <;> (
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
       repeat rw [_root_.AxiomaticCircuits.add_zero]
       repeat rw [_root_.AxiomaticCircuits.zero_add])
   have h_N3_cube :
-      m185_f_mat3Mul (m185_f_ep3Jordan kappa)
-        (m185_f_mat3Mul (m185_f_ep3Jordan kappa) (m185_f_ep3Jordan kappa)) =
-      m185_f_mat3Zero := by
+      cas_f_mat3Mul (cas_f_ep3Jordan kappa)
+        (cas_f_mat3Mul (cas_f_ep3Jordan kappa) (cas_f_ep3Jordan kappa)) =
+      cas_f_mat3Zero := by
     rw [h_N3_sq]
-    apply p185f_mat3_ext <;> dsimp [m185_f_mat3Mul, m185_f_ep3Jordan, m185_f_mat3Zero] <;> (
+    apply p185f_mat3_ext <;> dsimp [cas_f_mat3Mul, cas_f_ep3Jordan, cas_f_mat3Zero] <;> (
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
       repeat rw [_root_.AxiomaticCircuits.add_zero]
       repeat rw [_root_.AxiomaticCircuits.zero_add])
-  have h_R3_clean : m185_f_ep3Resolvent delta (m185_f_ep3Jordan kappa) =
-      ⟨(1 : K) / delta, kappa / (delta * delta), (kappa * kappa) / m185_f_cube delta,
+  have h_R3_clean : cas_f_ep3Resolvent delta (cas_f_ep3Jordan kappa) =
+      ⟨(1 : K) / delta, kappa / (delta * delta), (kappa * kappa) / cas_f_cube delta,
        0, (1 : K) / delta, kappa / (delta * delta),
        0, 0, (1 : K) / delta⟩ := by
-    unfold m185_f_ep3Resolvent
+    unfold cas_f_ep3Resolvent
     rw [h_N3_sq]
-    unfold m185_f_mat3Add m185_f_mat3Smul m185_f_mat3Id m185_f_ep3Jordan
+    unfold cas_f_mat3Add cas_f_mat3Smul cas_f_mat3Id cas_f_ep3Jordan
     apply p185f_mat3_ext
     · show (((1 : K) / delta) * 1 + ((1 : K) / (delta * delta)) * 0) +
-           ((1 : K) / m185_f_cube delta) * 0 = (1 : K) / delta
+           ((1 : K) / cas_f_cube delta) * 0 = (1 : K) / delta
       rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, NonOrderedField.mul_zero,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
     · show (((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * kappa) +
-           ((1 : K) / m185_f_cube delta) * 0 = kappa / (delta * delta)
+           ((1 : K) / cas_f_cube delta) * 0 = kappa / (delta * delta)
       rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.zero_add,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.one_mul]
     · show (((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * 0) +
-           ((1 : K) / m185_f_cube delta) * (kappa * kappa) = (kappa * kappa) / m185_f_cube delta
+           ((1 : K) / cas_f_cube delta) * (kappa * kappa) = (kappa * kappa) / cas_f_cube delta
       rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero,
           _root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.one_mul]
     · show (((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * 0) +
-           ((1 : K) / m185_f_cube delta) * 0 = 0
+           ((1 : K) / cas_f_cube delta) * 0 = 0
       rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, NonOrderedField.mul_zero,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
     · show (((1 : K) / delta) * 1 + ((1 : K) / (delta * delta)) * 0) +
-           ((1 : K) / m185_f_cube delta) * 0 = (1 : K) / delta
+           ((1 : K) / cas_f_cube delta) * 0 = (1 : K) / delta
       rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, NonOrderedField.mul_zero,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
     · show (((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * kappa) +
-           ((1 : K) / m185_f_cube delta) * 0 = kappa / (delta * delta)
+           ((1 : K) / cas_f_cube delta) * 0 = kappa / (delta * delta)
       rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.zero_add,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.one_mul]
     · show (((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * 0) +
-           ((1 : K) / m185_f_cube delta) * 0 = 0
+           ((1 : K) / cas_f_cube delta) * 0 = 0
       rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, NonOrderedField.mul_zero,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
     · show (((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * 0) +
-           ((1 : K) / m185_f_cube delta) * 0 = 0
+           ((1 : K) / cas_f_cube delta) * 0 = 0
       rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, NonOrderedField.mul_zero,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
     · show (((1 : K) / delta) * 1 + ((1 : K) / (delta * delta)) * 0) +
-           ((1 : K) / m185_f_cube delta) * 0 = (1 : K) / delta
+           ((1 : K) / cas_f_cube delta) * 0 = (1 : K) / delta
       rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, NonOrderedField.mul_zero,
           _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
   have h_D3_clean :
-      m185_f_mat3Sub (m185_f_mat3Smul delta m185_f_mat3Id) (m185_f_ep3Jordan kappa) =
+      cas_f_mat3Sub (cas_f_mat3Smul delta cas_f_mat3Id) (cas_f_ep3Jordan kappa) =
       ⟨delta, -kappa, 0, 0, delta, -kappa, 0, 0, delta⟩ := by
     apply p185f_mat3_ext
     · show delta * 1 - 0 = delta; rw [_root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
@@ -14352,19 +14352,19 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
     exact _root_.AxiomaticCircuits.shared_52_p185f_nof_mul_div_mul_right kappa delta delta h_delta h_delta
   have h_kdd_d : (kappa / (delta * delta)) * delta = kappa / delta := by
     rw [NonOrderedField.mul_comm, h_d_kdd]
-  have h_d_kkd3 : delta * ((kappa * kappa) / m185_f_cube delta) = (kappa * kappa) / (delta * delta) := by
-    unfold m185_f_cube
+  have h_d_kkd3 : delta * ((kappa * kappa) / cas_f_cube delta) = (kappa * kappa) / (delta * delta) := by
+    unfold cas_f_cube
     rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, NonOrderedField.mul_comm delta (kappa * kappa),
         NonOrderedField.mul_comm delta (delta * delta)]
     exact _root_.AxiomaticCircuits.shared_52_p185f_nof_mul_div_mul_right (kappa * kappa) (delta * delta) delta h_delta h_dd_ne
-  have h_kkd3_d : ((kappa * kappa) / m185_f_cube delta) * delta = (kappa * kappa) / (delta * delta) := by
+  have h_kkd3_d : ((kappa * kappa) / cas_f_cube delta) * delta = (kappa * kappa) / (delta * delta) := by
     rw [NonOrderedField.mul_comm, h_d_kkd3]
   have h_res3_left :
-      m185_f_mat3Mul
-        (m185_f_mat3Sub (m185_f_mat3Smul delta m185_f_mat3Id) (m185_f_ep3Jordan kappa))
-        (m185_f_ep3Resolvent delta (m185_f_ep3Jordan kappa)) = m185_f_mat3Id := by
+      cas_f_mat3Mul
+        (cas_f_mat3Sub (cas_f_mat3Smul delta cas_f_mat3Id) (cas_f_ep3Jordan kappa))
+        (cas_f_ep3Resolvent delta (cas_f_ep3Jordan kappa)) = cas_f_mat3Id := by
     rw [h_D3_clean, h_R3_clean]
-    apply p185f_mat3_ext <;> dsimp [m185_f_mat3Mul, m185_f_mat3Id]
+    apply p185f_mat3_ext <;> dsimp [cas_f_mat3Mul, cas_f_mat3Id]
     · repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.add_zero]
       exact h_d_inv
@@ -14394,12 +14394,12 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
       repeat rw [_root_.AxiomaticCircuits.zero_add]
       exact h_d_inv
   have h_res3_right :
-      m185_f_mat3Mul
-        (m185_f_ep3Resolvent delta (m185_f_ep3Jordan kappa))
-        (m185_f_mat3Sub (m185_f_mat3Smul delta m185_f_mat3Id) (m185_f_ep3Jordan kappa)) =
-      m185_f_mat3Id := by
+      cas_f_mat3Mul
+        (cas_f_ep3Resolvent delta (cas_f_ep3Jordan kappa))
+        (cas_f_mat3Sub (cas_f_mat3Smul delta cas_f_mat3Id) (cas_f_ep3Jordan kappa)) =
+      cas_f_mat3Id := by
     rw [h_R3_clean, h_D3_clean]
-    apply p185f_mat3_ext <;> dsimp [m185_f_mat3Mul, m185_f_mat3Id]
+    apply p185f_mat3_ext <;> dsimp [cas_f_mat3Mul, cas_f_mat3Id]
     · repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       repeat rw [_root_.AxiomaticCircuits.add_zero]
       exact h_inv_d
@@ -14431,24 +14431,24 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
       repeat rw [_root_.AxiomaticCircuits.zero_add]
       exact h_inv_d
   have h_trace3 :
-      m185_f_mat3Trace
-        (m185_f_mat3Mul (m185_f_ep3Resolvent delta (m185_f_ep3Jordan kappa))
-          (m185_f_casimirCorner31 eps_g)) =
-      (eps_g * (kappa * kappa)) / m185_f_cube delta := by
+      cas_f_mat3Trace
+        (cas_f_mat3Mul (cas_f_ep3Resolvent delta (cas_f_ep3Jordan kappa))
+          (cas_f_casimirCorner31 eps_g)) =
+      (eps_g * (kappa * kappa)) / cas_f_cube delta := by
     rw [h_R3_clean]
-    unfold m185_f_mat3Trace m185_f_mat3Mul m185_f_casimirCorner31; dsimp
+    unfold cas_f_mat3Trace cas_f_mat3Mul cas_f_casimirCorner31; dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     rw [_root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, NonOrderedField.mul_comm (kappa * kappa) eps_g]
   have h_sec3 :
-      m185_f_mat3Det
-        (m185_f_mat3Sub (m185_f_mat3Smul delta m185_f_mat3Id)
-          (m185_f_mat3Add (m185_f_ep3Jordan kappa) (m185_f_casimirCorner31 eps_g))) =
-      m185_f_cube delta - (kappa * kappa) * eps_g := by
-    unfold m185_f_mat3Det m185_f_mat3Sub m185_f_mat3Smul m185_f_mat3Id
-    unfold m185_f_mat3Add m185_f_ep3Jordan m185_f_casimirCorner31; dsimp
+      cas_f_mat3Det
+        (cas_f_mat3Sub (cas_f_mat3Smul delta cas_f_mat3Id)
+          (cas_f_mat3Add (cas_f_ep3Jordan kappa) (cas_f_casimirCorner31 eps_g))) =
+      cas_f_cube delta - (kappa * kappa) * eps_g := by
+    unfold cas_f_mat3Det cas_f_mat3Sub cas_f_mat3Smul cas_f_mat3Id
+    unfold cas_f_mat3Add cas_f_ep3Jordan cas_f_casimirCorner31; dsimp
     repeat rw [_root_.AxiomaticCircuits.mul_one]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
@@ -14461,7 +14461,7 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.sub_zero]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub]
-    unfold m185_f_cube
+    unfold cas_f_cube
     rw [_root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg kappa eps_g,
         _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg kappa (kappa * eps_g),
         ← NonOrderedField.mul_assoc kappa kappa eps_g]
@@ -14493,12 +14493,12 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
     calc (2 : F) / 1
       _ = ((2 : F) / 1) * 1 := (mul_one _).symm
       _ = 2 := _root_.AxiomaticCircuits.NonOrderedField.div_mul_cancel 2 h1_ne
-  have h_dw3 : m185_f_cube d_w = (1 : F) / ((10 : F) * 100) := by
-    unfold m185_f_cube
+  have h_dw3 : cas_f_cube d_w = (1 : F) / ((10 : F) * 100) := by
+    unfold cas_f_cube
     rw [h_dw2]
     dsimp only [d_w]
     rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) 1 10 1 100 h10_ne h100_ne, one_mul]
-  have h_ep3_10 : (e_w * (k_w * k_w)) / m185_f_cube d_w = 10 := by
+  have h_ep3_10 : (e_w * (k_w * k_w)) / cas_f_cube d_w = 10 := by
     dsimp only [k_w, e_w]
     rw [mul_one, mul_one, h_dw3,
         (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 _dx8 => @_root_.AxiomaticCircuits.NonOrderedField.div_div_eq_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 _dx8) 1 100 1 ((10 : F) * 100) h100_ne h1_ne
@@ -14508,9 +14508,9 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
   have h_20x : ((2 : F) * e_w * k_w) / (d_w * d_w) = (20 : F) * (e_w / d_w) := by
     rw [h_ep2_2, h_herm_w, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc 20 1 10, mul_one]
     have h20_eq : (20 : F) = (2 : F) * 10 := by
-      rw [_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul 10]; rfl
+      rw [_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul 10]; rfl
     rw [h20_eq, div_eq_mul_inv ((2 : F) * 10) 10, mul_assoc, mul_inv_cancel h10_ne, mul_one]
-  have h_100x : (e_w * (k_w * k_w)) / m185_f_cube d_w = (100 : F) * (e_w / d_w) := by
+  have h_100x : (e_w * (k_w * k_w)) / cas_f_cube d_w = (100 : F) * (e_w / d_w) := by
     rw [h_ep3_10, h_herm_w, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc 100 1 10, mul_one, h100_eq,
         div_eq_mul_inv ((10 : F) * 10) 10, mul_assoc, mul_inv_cancel h10_ne, mul_one]
   have h_herm_lt_ep2 : (e_w / d_w) < ((2 : F) * e_w * k_w) / (d_w * d_w) := by
@@ -14535,7 +14535,7 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
       exact ha
     exact OrderedField.lt_trans h_tenth_lt_1 h1_lt_2
   have h_ep2_lt_ep3 :
-      ((2 : F) * e_w * k_w) / (d_w * d_w) < (e_w * (k_w * k_w)) / m185_f_cube d_w := by
+      ((2 : F) * e_w * k_w) / (d_w * d_w) < (e_w * (k_w * k_w)) / cas_f_cube d_w := by
     rw [h_ep2_2, h_ep3_10]
     have ha : (2 : F) + 0 < (2 : F) + 8 :=
       OrderedField.add_lt_add_left _root_.AxiomaticCircuits.p177_eight_pos (2 : F)
@@ -14553,7 +14553,7 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
           p185f_operator_geom_identity⟩⟩
 
 
-/-- **Theorem 185.24 (`m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque`)**:
+/-- **Theorem 185.24 (`cas_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque`)**:
     Orthogonal-Subspace Householder Parallel Transport & Non-Abelian `O(2)` / `SO(3)` Holonomy
     over `[OrderedField F]`:
     - **(a)** Along every division-guarded Householder reflection step `T(g, g') v = H(g + g') v`
@@ -14570,144 +14570,144 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
       `L_1 : e_4 → e_1 → e_2 → e_4` and `L_2 : e_4 → e_2 → e_3 → e_4` realize proper `SO(3, F)`
       matrices `W_1, W_2` (`det3 W_1 = 1, det3 W_2 = 1`) with squared Frobenius commutator norm
       `‖W_1 * W_2 - W_2 * W_1‖_F^2 = 6 > 0`. -/
-theorem m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
+theorem cas_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
     {F : Type u} [OrderedField F]
     (G_hub C_cas : F)
     (v1 v2 v3 : F) :
-    let e1_3 : m185_f_Vec3 F := m185_f_e1_3
-    let e2_3 : m185_f_Vec3 F := m185_f_e2_3
-    let e3_3 : m185_f_Vec3 F := m185_f_e3_3
-    let ne3_3 : m185_f_Vec3 F := m185_f_neg3 e3_3
-    let e1_4 : m185_f_Vec4 F := m185_f_e1_4
-    let e2_4 : m185_f_Vec4 F := m185_f_e2_4
-    let e3_4 : m185_f_Vec4 F := m185_f_e3_4
-    let e4_4 : m185_f_Vec4 F := m185_f_e4_4
-    let UA : m185_f_Mat2 F := m185_f_holonomyUA
-    let UB : m185_f_Mat2 F := m185_f_holonomyUB
-    let W1 : m185_f_Mat3 F := m185_f_holonomyW1
-    let W2 : m185_f_Mat3 F := m185_f_holonomyW2
+    let e1_3 : cas_f_Vec3 F := cas_f_e1_3
+    let e2_3 : cas_f_Vec3 F := cas_f_e2_3
+    let e3_3 : cas_f_Vec3 F := cas_f_e3_3
+    let ne3_3 : cas_f_Vec3 F := cas_f_neg3 e3_3
+    let e1_4 : cas_f_Vec4 F := cas_f_e1_4
+    let e2_4 : cas_f_Vec4 F := cas_f_e2_4
+    let e3_4 : cas_f_Vec4 F := cas_f_e3_4
+    let e4_4 : cas_f_Vec4 F := cas_f_e4_4
+    let UA : cas_f_Mat2 F := cas_f_holonomyUA
+    let UB : cas_f_Mat2 F := cas_f_holonomyUB
+    let W1 : cas_f_Mat3 F := cas_f_holonomyW1
+    let W2 : cas_f_Mat3 F := cas_f_holonomyW2
     -- (a) Division-guarded orthogonal-subspace invariants (single-step & K-step trajectories)
-    ((∀ (g g' v : m185_f_Vec3 F),
-        m185_f_dot3 g g = 1 → m185_f_dot3 g' g' = 1 →
-        m185_f_dot3 (m185_f_add3 g g') (m185_f_add3 g g') ≠ 0 →
-        m185_f_dot3 g v = 0 →
-        m185_f_transportStep3 g g' g = m185_f_neg3 g' ∧
-        m185_f_hubVoltage3 g v = 0 ∧
-        m185_f_hubJoulePower G_hub (m185_f_hubVoltage3 g v) = 0 ∧
-        m185_f_dot3 g' (m185_f_transportStep3 g g' v) = 0 ∧
-        m185_f_casimirParamWork3 C_cas 0 g g' v (m185_f_transportStep3 g g' v) = 0 ∧
-        m185_f_dot3 (m185_f_transportStep3 g g' v) (m185_f_transportStep3 g g' v) =
-          m185_f_dot3 v v) ∧
-     (∀ (g g' v : m185_f_Vec4 F),
-        m185_f_dot4 g g = 1 → m185_f_dot4 g' g' = 1 →
-        m185_f_dot4 (m185_f_add4 g g') (m185_f_add4 g g') ≠ 0 →
-        m185_f_dot4 g v = 0 →
-        m185_f_transportStep4 g g' g = m185_f_neg4 g' ∧
-        m185_f_hubVoltage4 g v = 0 ∧
-        m185_f_hubJoulePower G_hub (m185_f_hubVoltage4 g v) = 0 ∧
-        m185_f_dot4 g' (m185_f_transportStep4 g g' v) = 0 ∧
-        m185_f_casimirParamWork4 C_cas 0 g g' v (m185_f_transportStep4 g g' v) = 0 ∧
-        m185_f_dot4 (m185_f_transportStep4 g g' v) (m185_f_transportStep4 g g' v) =
-          m185_f_dot4 v v) ∧
-     (∀ (g_seq v_seq : Nat → m185_f_Vec3 F),
-        (∀ k : Nat, m185_f_dot3 (g_seq k) (g_seq k) = 1) →
+    ((∀ (g g' v : cas_f_Vec3 F),
+        cas_f_dot3 g g = 1 → cas_f_dot3 g' g' = 1 →
+        cas_f_dot3 (cas_f_add3 g g') (cas_f_add3 g g') ≠ 0 →
+        cas_f_dot3 g v = 0 →
+        cas_f_transportStep3 g g' g = cas_f_neg3 g' ∧
+        cas_f_hubVoltage3 g v = 0 ∧
+        cas_f_hubJoulePower G_hub (cas_f_hubVoltage3 g v) = 0 ∧
+        cas_f_dot3 g' (cas_f_transportStep3 g g' v) = 0 ∧
+        cas_f_casimirParamWork3 C_cas 0 g g' v (cas_f_transportStep3 g g' v) = 0 ∧
+        cas_f_dot3 (cas_f_transportStep3 g g' v) (cas_f_transportStep3 g g' v) =
+          cas_f_dot3 v v) ∧
+     (∀ (g g' v : cas_f_Vec4 F),
+        cas_f_dot4 g g = 1 → cas_f_dot4 g' g' = 1 →
+        cas_f_dot4 (cas_f_add4 g g') (cas_f_add4 g g') ≠ 0 →
+        cas_f_dot4 g v = 0 →
+        cas_f_transportStep4 g g' g = cas_f_neg4 g' ∧
+        cas_f_hubVoltage4 g v = 0 ∧
+        cas_f_hubJoulePower G_hub (cas_f_hubVoltage4 g v) = 0 ∧
+        cas_f_dot4 g' (cas_f_transportStep4 g g' v) = 0 ∧
+        cas_f_casimirParamWork4 C_cas 0 g g' v (cas_f_transportStep4 g g' v) = 0 ∧
+        cas_f_dot4 (cas_f_transportStep4 g g' v) (cas_f_transportStep4 g g' v) =
+          cas_f_dot4 v v) ∧
+     (∀ (g_seq v_seq : Nat → cas_f_Vec3 F),
+        (∀ k : Nat, cas_f_dot3 (g_seq k) (g_seq k) = 1) →
         (∀ k : Nat,
-          m185_f_dot3 (m185_f_add3 (g_seq k) (g_seq (k + 1)))
-                      (m185_f_add3 (g_seq k) (g_seq (k + 1))) ≠ 0) →
-        m185_f_dot3 (g_seq 0) (v_seq 0) = 0 →
-        (∀ k : Nat, v_seq (k + 1) = m185_f_transportStep3 (g_seq k) (g_seq (k + 1)) (v_seq k)) →
+          cas_f_dot3 (cas_f_add3 (g_seq k) (g_seq (k + 1)))
+                      (cas_f_add3 (g_seq k) (g_seq (k + 1))) ≠ 0) →
+        cas_f_dot3 (g_seq 0) (v_seq 0) = 0 →
+        (∀ k : Nat, v_seq (k + 1) = cas_f_transportStep3 (g_seq k) (g_seq (k + 1)) (v_seq k)) →
         ∀ k : Nat,
-          m185_f_hubVoltage3 (g_seq k) (v_seq k) = 0 ∧
-          m185_f_hubJoulePower G_hub (m185_f_hubVoltage3 (g_seq k) (v_seq k)) = 0 ∧
-          m185_f_casimirParamWork3 C_cas 0 (g_seq k) (g_seq (k + 1))
+          cas_f_hubVoltage3 (g_seq k) (v_seq k) = 0 ∧
+          cas_f_hubJoulePower G_hub (cas_f_hubVoltage3 (g_seq k) (v_seq k)) = 0 ∧
+          cas_f_casimirParamWork3 C_cas 0 (g_seq k) (g_seq (k + 1))
             (v_seq k) (v_seq (k + 1)) = 0 ∧
-          m185_f_dot3 (v_seq k) (v_seq k) = m185_f_dot3 (v_seq 0) (v_seq 0))) ∧
+          cas_f_dot3 (v_seq k) (v_seq k) = cas_f_dot3 (v_seq 0) (v_seq 0))) ∧
     -- (b) M = 3 tripod O(2, F) holonomy & Frobenius commutator norm = 8 > 0
-    (m185_f_transportPath3 e3_3 [e1_3, e2_3, e3_3] ⟨v1, v2, 0⟩ = ⟨-v2, v1, 0⟩ ∧
-     m185_f_transportPath3 e3_3 [e1_3, ne3_3] ⟨v1, v2, 0⟩ = ⟨-v1, v2, 0⟩ ∧
-     m185_f_hubVoltage3 ne3_3 ⟨-v1, v2, 0⟩ = 0 ∧
-     m185_f_mat2Mul (m185_f_mat2Trans UA) UA = m185_f_mat2Id ∧
-     m185_f_mat2Mul (m185_f_mat2Trans UB) UB = m185_f_mat2Id ∧
-     m185_f_mat2Det UA = 1 ∧
-     m185_f_mat2Det UB = -(1 : F) ∧
-     m185_f_mat2FrobSq (m185_f_mat2Comm UA UB) = 8 ∧
-     (0 : F) < m185_f_mat2FrobSq (m185_f_mat2Comm UA UB) ∧
-     m185_f_mat2Mul UA UB ≠ m185_f_mat2Mul UB UA) ∧
+    (cas_f_transportPath3 e3_3 [e1_3, e2_3, e3_3] ⟨v1, v2, 0⟩ = ⟨-v2, v1, 0⟩ ∧
+     cas_f_transportPath3 e3_3 [e1_3, ne3_3] ⟨v1, v2, 0⟩ = ⟨-v1, v2, 0⟩ ∧
+     cas_f_hubVoltage3 ne3_3 ⟨-v1, v2, 0⟩ = 0 ∧
+     cas_f_mat2Mul (cas_f_mat2Trans UA) UA = cas_f_mat2Id ∧
+     cas_f_mat2Mul (cas_f_mat2Trans UB) UB = cas_f_mat2Id ∧
+     cas_f_mat2Det UA = 1 ∧
+     cas_f_mat2Det UB = -(1 : F) ∧
+     cas_f_mat2FrobSq (cas_f_mat2Comm UA UB) = 8 ∧
+     (0 : F) < cas_f_mat2FrobSq (cas_f_mat2Comm UA UB) ∧
+     cas_f_mat2Mul UA UB ≠ cas_f_mat2Mul UB UA) ∧
     -- (c) M = 4 tetrapod SO(3, F) holonomy & Frobenius commutator norm = 6 > 0
-    (m185_f_transportPath4 e4_4 [e1_4, e2_4, e4_4] ⟨v1, v2, v3, 0⟩ = ⟨-v2, v1, v3, 0⟩ ∧
-     m185_f_transportPath4 e4_4 [e2_4, e3_4, e4_4] ⟨v1, v2, v3, 0⟩ = ⟨v1, -v3, v2, 0⟩ ∧
-     m185_f_mat3Mul (m185_f_mat3Trans W1) W1 = m185_f_mat3Id ∧
-     m185_f_mat3Mul (m185_f_mat3Trans W2) W2 = m185_f_mat3Id ∧
-     m185_f_mat3Det W1 = 1 ∧
-     m185_f_mat3Det W2 = 1 ∧
-     m185_f_mat3FrobSq (m185_f_mat3Comm W1 W2) = 6 ∧
-     (0 : F) < m185_f_mat3FrobSq (m185_f_mat3Comm W1 W2) ∧
-     m185_f_mat3Mul W1 W2 ≠ m185_f_mat3Mul W2 W1) := by
+    (cas_f_transportPath4 e4_4 [e1_4, e2_4, e4_4] ⟨v1, v2, v3, 0⟩ = ⟨-v2, v1, v3, 0⟩ ∧
+     cas_f_transportPath4 e4_4 [e2_4, e3_4, e4_4] ⟨v1, v2, v3, 0⟩ = ⟨v1, -v3, v2, 0⟩ ∧
+     cas_f_mat3Mul (cas_f_mat3Trans W1) W1 = cas_f_mat3Id ∧
+     cas_f_mat3Mul (cas_f_mat3Trans W2) W2 = cas_f_mat3Id ∧
+     cas_f_mat3Det W1 = 1 ∧
+     cas_f_mat3Det W2 = 1 ∧
+     cas_f_mat3FrobSq (cas_f_mat3Comm W1 W2) = 6 ∧
+     (0 : F) < cas_f_mat3FrobSq (cas_f_mat3Comm W1 W2) ∧
+     cas_f_mat3Mul W1 W2 ≠ cas_f_mat3Mul W2 W1) := by
   dsimp only
   have h2_ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
   have h_inv := p185f_holonomy_matrix_invariants (K := F)
   have h_tri := p185f_eval_tripod_loops h2_ne v1 v2
   have h_tet := p185f_eval_tetrapod_loops h2_ne v1 v2 v3
   have h_vault3 :
-      ∀ (g g' v : m185_f_Vec3 F),
-        m185_f_dot3 g g = 1 → m185_f_dot3 g' g' = 1 →
-        m185_f_dot3 (m185_f_add3 g g') (m185_f_add3 g g') ≠ 0 →
-        m185_f_dot3 g v = 0 →
-        m185_f_transportStep3 g g' g = m185_f_neg3 g' ∧
-        m185_f_hubVoltage3 g v = 0 ∧
-        m185_f_hubJoulePower G_hub (m185_f_hubVoltage3 g v) = 0 ∧
-        m185_f_dot3 g' (m185_f_transportStep3 g g' v) = 0 ∧
-        m185_f_casimirParamWork3 C_cas 0 g g' v (m185_f_transportStep3 g g' v) = 0 ∧
-        m185_f_dot3 (m185_f_transportStep3 g g' v) (m185_f_transportStep3 g g' v) =
-          m185_f_dot3 v v := by
+      ∀ (g g' v : cas_f_Vec3 F),
+        cas_f_dot3 g g = 1 → cas_f_dot3 g' g' = 1 →
+        cas_f_dot3 (cas_f_add3 g g') (cas_f_add3 g g') ≠ 0 →
+        cas_f_dot3 g v = 0 →
+        cas_f_transportStep3 g g' g = cas_f_neg3 g' ∧
+        cas_f_hubVoltage3 g v = 0 ∧
+        cas_f_hubJoulePower G_hub (cas_f_hubVoltage3 g v) = 0 ∧
+        cas_f_dot3 g' (cas_f_transportStep3 g g' v) = 0 ∧
+        cas_f_casimirParamWork3 C_cas 0 g g' v (cas_f_transportStep3 g g' v) = 0 ∧
+        cas_f_dot3 (cas_f_transportStep3 g g' v) (cas_f_transportStep3 g g' v) =
+          cas_f_dot3 v v := by
     intro g g' v hg hg' huu hdark
     have hd := p185f_transportStep3_dark_vault hg hg' huu hdark
-    have hp : m185_f_hubJoulePower G_hub (m185_f_hubVoltage3 g v) = 0 := by
-      unfold m185_f_hubJoulePower m185_f_hubVoltage3
+    have hp : cas_f_hubJoulePower G_hub (cas_f_hubVoltage3 g v) = 0 := by
+      unfold cas_f_hubJoulePower cas_f_hubVoltage3
       rw [hdark, mul_zero, mul_zero]
-    have hw : m185_f_casimirParamWork3 C_cas 0 g g' v (m185_f_transportStep3 g g' v) = 0 := by
-      unfold m185_f_casimirParamWork3 m185_f_hubVoltage3
+    have hw : cas_f_casimirParamWork3 C_cas 0 g g' v (cas_f_transportStep3 g g' v) = 0 := by
+      unfold cas_f_casimirParamWork3 cas_f_hubVoltage3
       rw [hd.2.1, hdark, mul_zero, sub_self, mul_zero, zero_mul, add_zero]
     exact ⟨hd.1, hdark, hp, hd.2.1, hw, hd.2.2⟩
   have h_vault4 :
-      ∀ (g g' v : m185_f_Vec4 F),
-        m185_f_dot4 g g = 1 → m185_f_dot4 g' g' = 1 →
-        m185_f_dot4 (m185_f_add4 g g') (m185_f_add4 g g') ≠ 0 →
-        m185_f_dot4 g v = 0 →
-        m185_f_transportStep4 g g' g = m185_f_neg4 g' ∧
-        m185_f_hubVoltage4 g v = 0 ∧
-        m185_f_hubJoulePower G_hub (m185_f_hubVoltage4 g v) = 0 ∧
-        m185_f_dot4 g' (m185_f_transportStep4 g g' v) = 0 ∧
-        m185_f_casimirParamWork4 C_cas 0 g g' v (m185_f_transportStep4 g g' v) = 0 ∧
-        m185_f_dot4 (m185_f_transportStep4 g g' v) (m185_f_transportStep4 g g' v) =
-          m185_f_dot4 v v := by
+      ∀ (g g' v : cas_f_Vec4 F),
+        cas_f_dot4 g g = 1 → cas_f_dot4 g' g' = 1 →
+        cas_f_dot4 (cas_f_add4 g g') (cas_f_add4 g g') ≠ 0 →
+        cas_f_dot4 g v = 0 →
+        cas_f_transportStep4 g g' g = cas_f_neg4 g' ∧
+        cas_f_hubVoltage4 g v = 0 ∧
+        cas_f_hubJoulePower G_hub (cas_f_hubVoltage4 g v) = 0 ∧
+        cas_f_dot4 g' (cas_f_transportStep4 g g' v) = 0 ∧
+        cas_f_casimirParamWork4 C_cas 0 g g' v (cas_f_transportStep4 g g' v) = 0 ∧
+        cas_f_dot4 (cas_f_transportStep4 g g' v) (cas_f_transportStep4 g g' v) =
+          cas_f_dot4 v v := by
     intro g g' v hg hg' huu hdark
     have hd := p185f_transportStep4_dark_vault hg hg' huu hdark
-    have hp : m185_f_hubJoulePower G_hub (m185_f_hubVoltage4 g v) = 0 := by
-      unfold m185_f_hubJoulePower m185_f_hubVoltage4
+    have hp : cas_f_hubJoulePower G_hub (cas_f_hubVoltage4 g v) = 0 := by
+      unfold cas_f_hubJoulePower cas_f_hubVoltage4
       rw [hdark, mul_zero, mul_zero]
-    have hw : m185_f_casimirParamWork4 C_cas 0 g g' v (m185_f_transportStep4 g g' v) = 0 := by
-      unfold m185_f_casimirParamWork4 m185_f_hubVoltage4
+    have hw : cas_f_casimirParamWork4 C_cas 0 g g' v (cas_f_transportStep4 g g' v) = 0 := by
+      unfold cas_f_casimirParamWork4 cas_f_hubVoltage4
       rw [hd.2.1, hdark, mul_zero, sub_self, mul_zero, zero_mul, add_zero]
     exact ⟨hd.1, hdark, hp, hd.2.1, hw, hd.2.2⟩
   have h_traj3 :
-      ∀ (g_seq v_seq : Nat → m185_f_Vec3 F),
-        (∀ k : Nat, m185_f_dot3 (g_seq k) (g_seq k) = 1) →
+      ∀ (g_seq v_seq : Nat → cas_f_Vec3 F),
+        (∀ k : Nat, cas_f_dot3 (g_seq k) (g_seq k) = 1) →
         (∀ k : Nat,
-          m185_f_dot3 (m185_f_add3 (g_seq k) (g_seq (k + 1)))
-                      (m185_f_add3 (g_seq k) (g_seq (k + 1))) ≠ 0) →
-        m185_f_dot3 (g_seq 0) (v_seq 0) = 0 →
-        (∀ k : Nat, v_seq (k + 1) = m185_f_transportStep3 (g_seq k) (g_seq (k + 1)) (v_seq k)) →
+          cas_f_dot3 (cas_f_add3 (g_seq k) (g_seq (k + 1)))
+                      (cas_f_add3 (g_seq k) (g_seq (k + 1))) ≠ 0) →
+        cas_f_dot3 (g_seq 0) (v_seq 0) = 0 →
+        (∀ k : Nat, v_seq (k + 1) = cas_f_transportStep3 (g_seq k) (g_seq (k + 1)) (v_seq k)) →
         ∀ k : Nat,
-          m185_f_hubVoltage3 (g_seq k) (v_seq k) = 0 ∧
-          m185_f_hubJoulePower G_hub (m185_f_hubVoltage3 (g_seq k) (v_seq k)) = 0 ∧
-          m185_f_casimirParamWork3 C_cas 0 (g_seq k) (g_seq (k + 1))
+          cas_f_hubVoltage3 (g_seq k) (v_seq k) = 0 ∧
+          cas_f_hubJoulePower G_hub (cas_f_hubVoltage3 (g_seq k) (v_seq k)) = 0 ∧
+          cas_f_casimirParamWork3 C_cas 0 (g_seq k) (g_seq (k + 1))
             (v_seq k) (v_seq (k + 1)) = 0 ∧
-          m185_f_dot3 (v_seq k) (v_seq k) = m185_f_dot3 (v_seq 0) (v_seq 0) := by
+          cas_f_dot3 (v_seq k) (v_seq k) = cas_f_dot3 (v_seq 0) (v_seq 0) := by
     intro g_seq v_seq hg_u hu_ne hv0 hv_ev
     have h_dark_norm : ∀ k : Nat,
-        m185_f_dot3 (g_seq k) (v_seq k) = 0 ∧
-        m185_f_dot3 (v_seq k) (v_seq k) = m185_f_dot3 (v_seq 0) (v_seq 0) := by
+        cas_f_dot3 (g_seq k) (v_seq k) = 0 ∧
+        cas_f_dot3 (v_seq k) (v_seq k) = cas_f_dot3 (v_seq 0) (v_seq 0) := by
       intro k
       induction k with
       | zero => exact ⟨hv0, rfl⟩
@@ -14718,56 +14718,56 @@ theorem m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
     intro k
     have hk := h_dark_norm k
     have hk1 := h_dark_norm (k + 1)
-    have hp : m185_f_hubJoulePower G_hub (m185_f_hubVoltage3 (g_seq k) (v_seq k)) = 0 := by
-      unfold m185_f_hubJoulePower m185_f_hubVoltage3
+    have hp : cas_f_hubJoulePower G_hub (cas_f_hubVoltage3 (g_seq k) (v_seq k)) = 0 := by
+      unfold cas_f_hubJoulePower cas_f_hubVoltage3
       rw [hk.1, mul_zero, mul_zero]
-    have hw : m185_f_casimirParamWork3 C_cas 0 (g_seq k) (g_seq (k + 1))
+    have hw : cas_f_casimirParamWork3 C_cas 0 (g_seq k) (g_seq (k + 1))
         (v_seq k) (v_seq (k + 1)) = 0 := by
-      unfold m185_f_casimirParamWork3 m185_f_hubVoltage3
+      unfold cas_f_casimirParamWork3 cas_f_hubVoltage3
       rw [hk1.1, hk.1, mul_zero, sub_self, mul_zero, zero_mul, add_zero]
     exact ⟨hk.1, hp, hw, hk.2⟩
-  have h_ne3_dark : m185_f_hubVoltage3 (m185_f_neg3 (m185_f_e3_3 : m185_f_Vec3 F)) ⟨-v1, v2, 0⟩ = 0 := by
-    unfold m185_f_hubVoltage3 m185_f_dot3 m185_f_neg3 m185_f_e3_3; dsimp
+  have h_ne3_dark : cas_f_hubVoltage3 (cas_f_neg3 (cas_f_e3_3 : cas_f_Vec3 F)) ⟨-v1, v2, 0⟩ = 0 := by
+    unfold cas_f_hubVoltage3 cas_f_dot3 cas_f_neg3 cas_f_e3_3; dsimp
     rw [neg_zero, zero_mul, zero_mul, mul_zero, add_zero, add_zero]
   have h_frob2_pos :
-      (0 : F) < m185_f_mat2FrobSq (m185_f_mat2Comm (m185_f_holonomyUA : m185_f_Mat2 F) m185_f_holonomyUB) := by
+      (0 : F) < cas_f_mat2FrobSq (cas_f_mat2Comm (cas_f_holonomyUA : cas_f_Mat2 F) cas_f_holonomyUB) := by
     rw [h_inv.2.2.2.2.2.1]
     exact _root_.AxiomaticCircuits.p177_eight_pos
   have h_UAUB_ne :
-      m185_f_mat2Mul (m185_f_holonomyUA : m185_f_Mat2 F) m185_f_holonomyUB ≠
-      m185_f_mat2Mul m185_f_holonomyUB m185_f_holonomyUA := by
+      cas_f_mat2Mul (cas_f_holonomyUA : cas_f_Mat2 F) cas_f_holonomyUB ≠
+      cas_f_mat2Mul cas_f_holonomyUB cas_f_holonomyUA := by
     intro heq
-    have h0 : m185_f_mat2FrobSq
-        (m185_f_mat2Comm (m185_f_holonomyUA : m185_f_Mat2 F) m185_f_holonomyUB) = 0 := by
-      unfold m185_f_mat2Comm
-      have hsub : m185_f_mat2Sub
-          (m185_f_mat2Mul (m185_f_holonomyUA : m185_f_Mat2 F) m185_f_holonomyUB)
-          (m185_f_mat2Mul m185_f_holonomyUB m185_f_holonomyUA) = m185_f_mat2Zero := by
+    have h0 : cas_f_mat2FrobSq
+        (cas_f_mat2Comm (cas_f_holonomyUA : cas_f_Mat2 F) cas_f_holonomyUB) = 0 := by
+      unfold cas_f_mat2Comm
+      have hsub : cas_f_mat2Sub
+          (cas_f_mat2Mul (cas_f_holonomyUA : cas_f_Mat2 F) cas_f_holonomyUB)
+          (cas_f_mat2Mul cas_f_holonomyUB cas_f_holonomyUA) = cas_f_mat2Zero := by
         rw [heq]
         exact p185f_mat2_ext (sub_self _) (sub_self _) (sub_self _) (sub_self _)
       rw [hsub]
-      unfold m185_f_mat2FrobSq m185_f_mat2Zero; dsimp
+      unfold cas_f_mat2FrobSq cas_f_mat2Zero; dsimp
       rw [mul_zero, add_zero, add_zero, add_zero]
     exact ne_of_gt h_frob2_pos h0
   have h_frob3_pos :
-      (0 : F) < m185_f_mat3FrobSq (m185_f_mat3Comm (m185_f_holonomyW1 : m185_f_Mat3 F) m185_f_holonomyW2) := by
+      (0 : F) < cas_f_mat3FrobSq (cas_f_mat3Comm (cas_f_holonomyW1 : cas_f_Mat3 F) cas_f_holonomyW2) := by
     rw [h_inv.2.2.2.2.2.2.2.2.2.2.2]
     exact p185f_six_pos
   have h_W1W2_ne :
-      m185_f_mat3Mul (m185_f_holonomyW1 : m185_f_Mat3 F) m185_f_holonomyW2 ≠
-      m185_f_mat3Mul m185_f_holonomyW2 m185_f_holonomyW1 := by
+      cas_f_mat3Mul (cas_f_holonomyW1 : cas_f_Mat3 F) cas_f_holonomyW2 ≠
+      cas_f_mat3Mul cas_f_holonomyW2 cas_f_holonomyW1 := by
     intro heq
-    have h0 : m185_f_mat3FrobSq
-        (m185_f_mat3Comm (m185_f_holonomyW1 : m185_f_Mat3 F) m185_f_holonomyW2) = 0 := by
-      unfold m185_f_mat3Comm
-      have hsub : m185_f_mat3Sub
-          (m185_f_mat3Mul (m185_f_holonomyW1 : m185_f_Mat3 F) m185_f_holonomyW2)
-          (m185_f_mat3Mul m185_f_holonomyW2 m185_f_holonomyW1) = m185_f_mat3Zero := by
+    have h0 : cas_f_mat3FrobSq
+        (cas_f_mat3Comm (cas_f_holonomyW1 : cas_f_Mat3 F) cas_f_holonomyW2) = 0 := by
+      unfold cas_f_mat3Comm
+      have hsub : cas_f_mat3Sub
+          (cas_f_mat3Mul (cas_f_holonomyW1 : cas_f_Mat3 F) cas_f_holonomyW2)
+          (cas_f_mat3Mul cas_f_holonomyW2 cas_f_holonomyW1) = cas_f_mat3Zero := by
         rw [heq]
         exact p185f_mat3_ext (sub_self _) (sub_self _) (sub_self _)
           (sub_self _) (sub_self _) (sub_self _) (sub_self _) (sub_self _) (sub_self _)
       rw [hsub]
-      unfold m185_f_mat3FrobSq m185_f_mat3Zero; dsimp
+      unfold cas_f_mat3FrobSq cas_f_mat3Zero; dsimp
       rw [mul_zero, add_zero, add_zero, add_zero, add_zero, add_zero, add_zero, add_zero, add_zero]
     exact ne_of_gt h_frob3_pos h0
   exact ⟨⟨h_vault3, h_vault4, h_traj3⟩,
@@ -14780,7 +14780,7 @@ theorem m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
           h_inv.2.2.2.2.2.2.2.2.2.2.2, h_frob3_pos, h_W1W2_ne⟩⟩
 
 
-/-- **Theorem 185.25 (`m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance`)**:
+/-- **Theorem 185.25 (`cas_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance`)**:
     Hardware Gain-Loss Mismatch Detuning Resolvent, Lorentzian Unbroken-`PT` Saturation vs.
     Broken-`PT` Lasing Poles & Petermann Excess-Noise Single-Port `SNR` Invariance vs.
     Multi-Port Differential Order Separation:
@@ -14797,11 +14797,11 @@ theorem m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
       `κ^2 / δ^4`, making single-port `SNR = eps_g^2 / σ_noise^2` strictly invariant under `δ ≠ 0`,
       while multi-port differential readouts `r12 - r11 = (κ - δ) / δ^2` and
       `(r11 + r12) - (r21 + r22) = κ / δ^2` separate `δ^(-2)` signal from `δ^(-1)` direct feedthrough! -/
-theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance
+theorem cas_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance
     {K : Type u} [NonOrderedField K] {F : Type v} [OrderedField F]
     (delta mu G_mis kappa eps_g sigma_noise : K)
-    (N_mu : m185_f_Mat2 K)
-    (h_Nmu_sq : m185_f_mat2Mul N_mu N_mu = m185_f_mat2Smul mu m185_f_mat2Id)
+    (N_mu : cas_f_Mat2 K)
+    (h_Nmu_sq : cas_f_mat2Mul N_mu N_mu = cas_f_mat2Smul mu cas_f_mat2Id)
     (h_det_ne : delta * delta - mu ≠ 0)
     (h_delta_ne : delta ≠ 0)
     (h_kappa_ne : kappa ≠ 0)
@@ -14809,26 +14809,26 @@ theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invarianc
     (mu_neg gamma_pos : F)
     (h_mu_neg : mu_neg < 0)
     (h_gamma_pos : (0 : F) < gamma_pos) :
-    let R_mu := m185_f_ep2MismatchResolvent delta mu N_mu
-    let N_dimer := m185_f_ep2MismatchDimer G_mis kappa
-    let N0 := m185_f_ep2Jordan kappa
-    let R0 := m185_f_ep2Resolvent delta N0
-    let E21 := m185_f_casimirCorner21 eps_g
-    let N_noise := m185_f_mat2Smul sigma_noise N0
+    let R_mu := cas_f_ep2MismatchResolvent delta mu N_mu
+    let N_dimer := cas_f_ep2MismatchDimer G_mis kappa
+    let N0 := cas_f_ep2Jordan kappa
+    let R0 := cas_f_ep2Resolvent delta N0
+    let E21 := cas_f_casimirCorner21 eps_g
+    let N_noise := cas_f_mat2Smul sigma_noise N0
     let S_sig :=
-      m185_f_mat2Trace (m185_f_mat2Mul R0 E21) *
-      m185_f_mat2Trace (m185_f_mat2Mul R0 E21)
+      cas_f_mat2Trace (cas_f_mat2Mul R0 E21) *
+      cas_f_mat2Trace (cas_f_mat2Mul R0 E21)
     let V_petermann :=
       (((1 : K) / (delta * delta)) * N_noise.m12) *
       (((1 : K) / (delta * delta)) * N_noise.m12)
     -- (a) Deformed N_mu^2 = mu * I_2 resolvent, Lorentzian saturation (mu < 0) & lasing poles (mu > 0)
-    (m185_f_mat2Mul N_dimer N_dimer =
-       m185_f_mat2Smul (G_mis * G_mis - kappa * kappa) m185_f_mat2Id ∧
-     m185_f_mat2Mul (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id) N_mu) R_mu =
-       m185_f_mat2Id ∧
-     m185_f_mat2Mul R_mu (m185_f_mat2Sub (m185_f_mat2Smul delta m185_f_mat2Id) N_mu) =
-       m185_f_mat2Id ∧
-     m185_f_mat2Trace (m185_f_mat2Mul R_mu E21) =
+    (cas_f_mat2Mul N_dimer N_dimer =
+       cas_f_mat2Smul (G_mis * G_mis - kappa * kappa) cas_f_mat2Id ∧
+     cas_f_mat2Mul (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id) N_mu) R_mu =
+       cas_f_mat2Id ∧
+     cas_f_mat2Mul R_mu (cas_f_mat2Sub (cas_f_mat2Smul delta cas_f_mat2Id) N_mu) =
+       cas_f_mat2Id ∧
+     cas_f_mat2Trace (cas_f_mat2Mul R_mu E21) =
        (eps_g * N_mu.m12) / (delta * delta - mu) ∧
      (∀ d_f : F,
        (0 : F) < d_f * d_f - mu_neg ∧
@@ -14840,10 +14840,10 @@ theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invarianc
        d_f * d_f - gamma_pos * gamma_pos = (d_f - gamma_pos) * (d_f + gamma_pos) ∧
        (d_f * d_f - gamma_pos * gamma_pos = 0 ↔ (d_f = gamma_pos ∨ d_f = -gamma_pos)))) ∧
     -- (b) Petermann Excess-Noise Cancellation (delta-invariant SNR) & Differential Order Separation
-    (m185_f_mat2Trace (m185_f_mat2Mul R0 E21) = (eps_g * kappa) / (delta * delta) ∧
-     S_sig = ((eps_g * kappa) * (eps_g * kappa)) / m185_f_pow4 delta ∧
-     V_petermann = ((sigma_noise * kappa) * (sigma_noise * kappa)) / m185_f_pow4 delta ∧
-     V_petermann = (sigma_noise * sigma_noise) * ((kappa * kappa) / m185_f_pow4 delta) ∧
+    (cas_f_mat2Trace (cas_f_mat2Mul R0 E21) = (eps_g * kappa) / (delta * delta) ∧
+     S_sig = ((eps_g * kappa) * (eps_g * kappa)) / cas_f_pow4 delta ∧
+     V_petermann = ((sigma_noise * kappa) * (sigma_noise * kappa)) / cas_f_pow4 delta ∧
+     V_petermann = (sigma_noise * sigma_noise) * ((kappa * kappa) / cas_f_pow4 delta) ∧
      V_petermann ≠ 0 ∧
      S_sig / V_petermann = (eps_g * eps_g) / (sigma_noise * sigma_noise) ∧
      R0.m11 = (1 : K) / delta ∧
@@ -14854,19 +14854,19 @@ theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invarianc
   dsimp only
   -- (a.1) Dimer mismatch N_dimer^2 = (G^2 - kappa^2) I_2
   have h_dimer_eq :
-      m185_f_ep2MismatchDimer G_mis kappa = m185_f_ep2Traceless G_mis (-kappa) kappa := rfl
+      cas_f_ep2MismatchDimer G_mis kappa = cas_f_ep2Traceless G_mis (-kappa) kappa := rfl
   have h_dimer_sq :
-      m185_f_mat2Mul (m185_f_ep2MismatchDimer G_mis kappa)
-                     (m185_f_ep2MismatchDimer G_mis kappa) =
-      m185_f_mat2Smul (G_mis * G_mis - kappa * kappa) m185_f_mat2Id := by
+      cas_f_mat2Mul (cas_f_ep2MismatchDimer G_mis kappa)
+                     (cas_f_ep2MismatchDimer G_mis kappa) =
+      cas_f_mat2Smul (G_mis * G_mis - kappa * kappa) cas_f_mat2Id := by
     rw [h_dimer_eq, p185f_ep2_traceless_sq, _root_.AxiomaticCircuits.NonOrderedField.neg_mul, ← NonOrderedField.sub_def]
   have h_res_mu := p185f_mat2_mismatch_resolvent_general delta mu N_mu h_Nmu_sq h_det_ne
   have h_tr_mu :
-      m185_f_mat2Trace (m185_f_mat2Mul (m185_f_ep2MismatchResolvent delta mu N_mu)
-        (m185_f_casimirCorner21 eps_g)) =
+      cas_f_mat2Trace (cas_f_mat2Mul (cas_f_ep2MismatchResolvent delta mu N_mu)
+        (cas_f_casimirCorner21 eps_g)) =
       (eps_g * N_mu.m12) / (delta * delta - mu) := by
-    unfold m185_f_mat2Trace m185_f_mat2Mul m185_f_ep2MismatchResolvent
-    unfold m185_f_mat2Add m185_f_mat2Smul m185_f_mat2Id m185_f_casimirCorner21; dsimp
+    unfold cas_f_mat2Trace cas_f_mat2Mul cas_f_ep2MismatchResolvent
+    unfold cas_f_mat2Add cas_f_mat2Smul cas_f_mat2Id cas_f_casimirCorner21; dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
     repeat rw [_root_.AxiomaticCircuits.add_zero]
@@ -14933,14 +14933,14 @@ theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invarianc
     exact ⟨h_fac, h_iff⟩
   -- (b) Petermann Excess-Noise Cancellation & Multi-Port Differential Separation
   have h_dd_ne : delta * delta ≠ 0 := NonOrderedField.mul_ne_zero h_delta_ne h_delta_ne
-  have h_d4_ne : m185_f_pow4 delta ≠ 0 := NonOrderedField.mul_ne_zero h_dd_ne h_dd_ne
+  have h_d4_ne : cas_f_pow4 delta ≠ 0 := NonOrderedField.mul_ne_zero h_dd_ne h_dd_ne
   have h_tr0 :
-      m185_f_mat2Trace
-        (m185_f_mat2Mul (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa))
-          (m185_f_casimirCorner21 eps_g)) =
+      cas_f_mat2Trace
+        (cas_f_mat2Mul (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa))
+          (cas_f_casimirCorner21 eps_g)) =
       (eps_g * kappa) / (delta * delta) := by
-    unfold m185_f_mat2Trace m185_f_mat2Mul m185_f_ep2Resolvent
-    unfold m185_f_mat2Add m185_f_mat2Smul m185_f_mat2Id m185_f_ep2Jordan m185_f_casimirCorner21
+    unfold cas_f_mat2Trace cas_f_mat2Mul cas_f_ep2Resolvent
+    unfold cas_f_mat2Add cas_f_mat2Smul cas_f_mat2Id cas_f_ep2Jordan cas_f_casimirCorner21
     dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero]
     repeat rw [_root_.AxiomaticCircuits.zero_add]
@@ -14949,71 +14949,71 @@ theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invarianc
         _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq ((1 : K) * kappa) eps_g (delta * delta),
         _root_.AxiomaticCircuits.one_mul, NonOrderedField.mul_comm kappa eps_g]
   have h_S_sig :
-      m185_f_mat2Trace
-        (m185_f_mat2Mul (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa))
-          (m185_f_casimirCorner21 eps_g)) *
-      m185_f_mat2Trace
-        (m185_f_mat2Mul (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa))
-          (m185_f_casimirCorner21 eps_g)) =
-      ((eps_g * kappa) * (eps_g * kappa)) / m185_f_pow4 delta := by
+      cas_f_mat2Trace
+        (cas_f_mat2Mul (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa))
+          (cas_f_casimirCorner21 eps_g)) *
+      cas_f_mat2Trace
+        (cas_f_mat2Mul (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa))
+          (cas_f_casimirCorner21 eps_g)) =
+      ((eps_g * kappa) * (eps_g * kappa)) / cas_f_pow4 delta := by
     rw [h_tr0]
     exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) _ (delta * delta) _ (delta * delta) h_dd_ne h_dd_ne
   have h_V_pet :
-      (((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12) *
-      (((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12) =
-      ((sigma_noise * kappa) * (sigma_noise * kappa)) / m185_f_pow4 delta := by
+      (((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12) *
+      (((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12) =
+      ((sigma_noise * kappa) * (sigma_noise * kappa)) / cas_f_pow4 delta := by
     show (((1 : K) / (delta * delta)) * (sigma_noise * kappa)) *
          (((1 : K) / (delta * delta)) * (sigma_noise * kappa)) =
-         ((sigma_noise * kappa) * (sigma_noise * kappa)) / m185_f_pow4 delta
+         ((sigma_noise * kappa) * (sigma_noise * kappa)) / cas_f_pow4 delta
     rw [_root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.one_mul]
     exact (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) _ (delta * delta) _ (delta * delta) h_dd_ne h_dd_ne
   have h_V_scale :
-      (((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12) *
-      (((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12) =
-      (sigma_noise * sigma_noise) * ((kappa * kappa) / m185_f_pow4 delta) := by
+      (((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12) *
+      (((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12) =
+      (sigma_noise * sigma_noise) * ((kappa * kappa) / cas_f_pow4 delta) := by
     rw [h_V_pet, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc,
         NonOrderedField.mul_mul_mul_comm sigma_noise kappa sigma_noise kappa]
   have h_sk_ne : sigma_noise * kappa ≠ 0 := NonOrderedField.mul_ne_zero h_sigma_ne h_kappa_ne
   have h_sk2_ne : (sigma_noise * kappa) * (sigma_noise * kappa) ≠ 0 :=
     NonOrderedField.mul_ne_zero h_sk_ne h_sk_ne
   have h_V_ne :
-      (((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12) *
-      (((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12) ≠ 0 := by
+      (((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12) *
+      (((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12) ≠ 0 := by
     rw [h_V_pet]
     exact _root_.AxiomaticCircuits.shared_635_p177f2_nof_div_ne_zero h_sk2_ne h_d4_ne
   have h_snr :
-      (m185_f_mat2Trace
-        (m185_f_mat2Mul (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa))
-          (m185_f_casimirCorner21 eps_g)) *
-       m185_f_mat2Trace
-        (m185_f_mat2Mul (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa))
-          (m185_f_casimirCorner21 eps_g))) /
-      ((((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12) *
-       (((1 : K) / (delta * delta)) * (m185_f_mat2Smul sigma_noise (m185_f_ep2Jordan kappa)).m12)) =
+      (cas_f_mat2Trace
+        (cas_f_mat2Mul (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa))
+          (cas_f_casimirCorner21 eps_g)) *
+       cas_f_mat2Trace
+        (cas_f_mat2Mul (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa))
+          (cas_f_casimirCorner21 eps_g))) /
+      ((((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12) *
+       (((1 : K) / (delta * delta)) * (cas_f_mat2Smul sigma_noise (cas_f_ep2Jordan kappa)).m12)) =
       (eps_g * eps_g) / (sigma_noise * sigma_noise) := by
     rw [h_S_sig, h_V_pet,
-        _root_.AxiomaticCircuits.shared_606_p177g2_nof_div_div_cancel_denom _ _ (m185_f_pow4 delta) h_sk2_ne h_d4_ne,
+        _root_.AxiomaticCircuits.shared_606_p177g2_nof_div_div_cancel_denom _ _ (cas_f_pow4 delta) h_sk2_ne h_d4_ne,
         NonOrderedField.mul_mul_mul_comm eps_g kappa eps_g kappa,
         NonOrderedField.mul_mul_mul_comm sigma_noise kappa sigma_noise kappa]
     exact _root_.AxiomaticCircuits.shared_52_p185f_nof_mul_div_mul_right (eps_g * eps_g) (sigma_noise * sigma_noise)
       (kappa * kappa) (NonOrderedField.mul_ne_zero h_kappa_ne h_kappa_ne)
       (NonOrderedField.mul_ne_zero h_sigma_ne h_sigma_ne)
-  have h_r11 : (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m11 = (1 : K) / delta := by
+  have h_r11 : (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m11 = (1 : K) / delta := by
     show ((1 : K) / delta) * 1 + ((1 : K) / (delta * delta)) * 0 = (1 : K) / delta
     rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
-  have h_r12 : (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m12 = kappa / (delta * delta) := by
+  have h_r12 : (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m12 = kappa / (delta * delta) := by
     show ((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * kappa = kappa / (delta * delta)
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.zero_add,
         _root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.one_mul]
-  have h_r21 : (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m21 = 0 := by
+  have h_r21 : (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m21 = 0 := by
     show ((1 : K) / delta) * 0 + ((1 : K) / (delta * delta)) * 0 = 0
     rw [NonOrderedField.mul_zero, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
-  have h_r22 : (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m22 = (1 : K) / delta := by
+  have h_r22 : (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m22 = (1 : K) / delta := by
     show ((1 : K) / delta) * 1 + ((1 : K) / (delta * delta)) * 0 = (1 : K) / delta
     rw [_root_.AxiomaticCircuits.mul_one, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero]
   have h_diff_r12_r11 :
-      (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m12 -
-      (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m11 =
+      (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m12 -
+      (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m11 =
       (kappa - delta) / (delta * delta) := by
     rw [h_r12, h_r11]
     have h_1d : (1 : K) / delta = delta / (delta * delta) := by
@@ -15023,18 +15023,18 @@ theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invarianc
         _ = (1 : K) / delta := _root_.AxiomaticCircuits.shared_52_p185f_nof_mul_div_mul_right 1 delta delta h_delta_ne h_delta_ne
     rw [h_1d, ← _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.nof_sub_div]
   have h_ratio_r12_r11 :
-      (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m12 /
-      (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m11 =
+      (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m12 /
+      (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m11 =
       kappa / delta := by
     rw [h_r12, h_r11,
         (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 _dx8 => @_root_.AxiomaticCircuits.NonOrderedField.div_div_eq_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 _dx8) kappa (delta * delta) 1 delta h_dd_ne NonOrderedField.one_ne_zero h_delta_ne,
         _root_.AxiomaticCircuits.mul_one]
     exact _root_.AxiomaticCircuits.shared_52_p185f_nof_mul_div_mul_right kappa delta delta h_delta_ne h_delta_ne
   have h_cm_cancel :
-      ((m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m11 +
-       (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m12) -
-      ((m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m21 +
-       (m185_f_ep2Resolvent delta (m185_f_ep2Jordan kappa)).m22) =
+      ((cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m11 +
+       (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m12) -
+      ((cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m21 +
+       (cas_f_ep2Resolvent delta (cas_f_ep2Jordan kappa)).m22) =
       kappa / (delta * delta) := by
     rw [h_r11, h_r12, h_r21, h_r22, _root_.AxiomaticCircuits.zero_add,
         NonOrderedField.add_comm ((1 : K) / delta) (kappa / (delta * delta)),
@@ -15045,7 +15045,7 @@ theorem m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invarianc
 
 
 /-- Characteristic-5 Householder unit-2 reduction certificate (`2 = z2 ≠ 0`, `inv z2 = z3`). -/
-theorem m185_gf5_householder_two_unit_facts :
+theorem cas_gf5_householder_two_unit_facts :
     GF5.z1 + GF5.z1 = GF5.z2 ∧
     GF5.z2 ≠ GF5.z0 ∧
     GF5.inv GF5.z2 = GF5.z3 ∧
@@ -15053,7 +15053,7 @@ theorem m185_gf5_householder_two_unit_facts :
     GF5.z2 * GF5.inv GF5.z2 = GF5.z1 :=
   ⟨rfl, (fun h => by cases h), rfl, rfl, rfl⟩
 
-/-- **Theorem 185.26 (`m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate`)**:
+/-- **Theorem 185.26 (`cas_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate`)**:
     Characteristic-5 `GF5` Division-Free Householder Orthogonal Transport &
     Non-Abelian `O(2, GF5)` / `SO(3, GF5)` Holonomy Matrices:
     - **(a)** Along every coordinate-octant / antipodal reflection vector `u = e_i ± e_j` (`i ≠ j`)
@@ -15068,173 +15068,173 @@ theorem m185_gf5_householder_two_unit_facts :
       `L_2 : e_4 → e_2 → e_3 → e_4` maintain `v_hub = GF5.z0` and `v · v` at every step, and realize
       non-commuting proper `SO(3, GF5)` holonomy gates `W_1, W_2` (`W_1 * W_2 ≠ W_2 * W_1`,
       `det3 W_1 = GF5.z1`, `det3 W_2 = GF5.z1`, Frobenius commutator invariant `GF5.z1 ≠ GF5.z0`). -/
-theorem m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate
+theorem cas_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate
     (v1 v2 v3 : GF5) :
-    let e1_3 : m185_f_Vec3 GF5 := m185_f_e1_3
-    let e2_3 : m185_f_Vec3 GF5 := m185_f_e2_3
-    let e3_3 : m185_f_Vec3 GF5 := m185_f_e3_3
-    let ne3_3 : m185_f_Vec3 GF5 := m185_f_neg3 e3_3
-    let e1_4 : m185_f_Vec4 GF5 := m185_f_e1_4
-    let e2_4 : m185_f_Vec4 GF5 := m185_f_e2_4
-    let e3_4 : m185_f_Vec4 GF5 := m185_f_e3_4
-    let e4_4 : m185_f_Vec4 GF5 := m185_f_e4_4
-    let UA : m185_f_Mat2 GF5 := m185_f_holonomyUA
-    let UB : m185_f_Mat2 GF5 := m185_f_holonomyUB
-    let W1 : m185_f_Mat3 GF5 := m185_f_holonomyW1
-    let W2 : m185_f_Mat3 GF5 := m185_f_holonomyW2
+    let e1_3 : cas_f_Vec3 GF5 := cas_f_e1_3
+    let e2_3 : cas_f_Vec3 GF5 := cas_f_e2_3
+    let e3_3 : cas_f_Vec3 GF5 := cas_f_e3_3
+    let ne3_3 : cas_f_Vec3 GF5 := cas_f_neg3 e3_3
+    let e1_4 : cas_f_Vec4 GF5 := cas_f_e1_4
+    let e2_4 : cas_f_Vec4 GF5 := cas_f_e2_4
+    let e3_4 : cas_f_Vec4 GF5 := cas_f_e3_4
+    let e4_4 : cas_f_Vec4 GF5 := cas_f_e4_4
+    let UA : cas_f_Mat2 GF5 := cas_f_holonomyUA
+    let UB : cas_f_Mat2 GF5 := cas_f_holonomyUB
+    let W1 : cas_f_Mat3 GF5 := cas_f_holonomyW1
+    let W2 : cas_f_Mat3 GF5 := cas_f_holonomyW2
     -- (a) Characteristic-5 division-free Householder reduction (2 / 2 = z2 * inv z2 = z1)
-    ((∀ (u v : m185_f_Vec3 GF5), m185_f_dot3 u u = GF5.z2 →
-       m185_f_householder3 u v = m185_f_sub3 v (m185_f_smul3 (m185_f_dot3 u v) u)) ∧
-     (∀ (u v : m185_f_Vec4 GF5), m185_f_dot4 u u = GF5.z2 →
-       m185_f_householder4 u v = m185_f_sub4 v (m185_f_smul4 (m185_f_dot4 u v) u))) ∧
+    ((∀ (u v : cas_f_Vec3 GF5), cas_f_dot3 u u = GF5.z2 →
+       cas_f_householder3 u v = cas_f_sub3 v (cas_f_smul3 (cas_f_dot3 u v) u)) ∧
+     (∀ (u v : cas_f_Vec4 GF5), cas_f_dot4 u u = GF5.z2 →
+       cas_f_householder4 u v = cas_f_sub4 v (cas_f_smul4 (cas_f_dot4 u v) u))) ∧
     -- (b) Non-commuting O(2, GF5) orthogonal-subspace holonomy matrices (U_A * U_B != U_B * U_A)
-    (m185_f_dot3 (m185_f_add3 e3_3 e1_3) (m185_f_add3 e3_3 e1_3) = GF5.z2 ∧
-     m185_f_dot3 (m185_f_add3 e1_3 e2_3) (m185_f_add3 e1_3 e2_3) = GF5.z2 ∧
-     m185_f_dot3 (m185_f_add3 e2_3 e3_3) (m185_f_add3 e2_3 e3_3) = GF5.z2 ∧
-     m185_f_dot3 (m185_f_add3 e1_3 ne3_3) (m185_f_add3 e1_3 ne3_3) = GF5.z2 ∧
-     m185_f_hubVoltage3 e3_3 ⟨v1, v2, GF5.z0⟩ = GF5.z0 ∧
-     m185_f_hubVoltage3 e1_3 (m185_f_transportStep3 e3_3 e1_3 ⟨v1, v2, GF5.z0⟩) = GF5.z0 ∧
-     m185_f_hubVoltage3 e2_3
-       (m185_f_transportStep3 e1_3 e2_3 (m185_f_transportStep3 e3_3 e1_3 ⟨v1, v2, GF5.z0⟩)) =
+    (cas_f_dot3 (cas_f_add3 e3_3 e1_3) (cas_f_add3 e3_3 e1_3) = GF5.z2 ∧
+     cas_f_dot3 (cas_f_add3 e1_3 e2_3) (cas_f_add3 e1_3 e2_3) = GF5.z2 ∧
+     cas_f_dot3 (cas_f_add3 e2_3 e3_3) (cas_f_add3 e2_3 e3_3) = GF5.z2 ∧
+     cas_f_dot3 (cas_f_add3 e1_3 ne3_3) (cas_f_add3 e1_3 ne3_3) = GF5.z2 ∧
+     cas_f_hubVoltage3 e3_3 ⟨v1, v2, GF5.z0⟩ = GF5.z0 ∧
+     cas_f_hubVoltage3 e1_3 (cas_f_transportStep3 e3_3 e1_3 ⟨v1, v2, GF5.z0⟩) = GF5.z0 ∧
+     cas_f_hubVoltage3 e2_3
+       (cas_f_transportStep3 e1_3 e2_3 (cas_f_transportStep3 e3_3 e1_3 ⟨v1, v2, GF5.z0⟩)) =
        GF5.z0 ∧
-     m185_f_transportPath3 e3_3 [e1_3, e2_3, e3_3] ⟨v1, v2, GF5.z0⟩ = ⟨-v2, v1, GF5.z0⟩ ∧
-     m185_f_transportPath3 e3_3 [e1_3, ne3_3] ⟨v1, v2, GF5.z0⟩ = ⟨-v1, v2, GF5.z0⟩ ∧
-     m185_f_hubVoltage3 e3_3 (m185_f_transportPath3 e3_3 [e1_3, e2_3, e3_3] ⟨v1, v2, GF5.z0⟩) =
+     cas_f_transportPath3 e3_3 [e1_3, e2_3, e3_3] ⟨v1, v2, GF5.z0⟩ = ⟨-v2, v1, GF5.z0⟩ ∧
+     cas_f_transportPath3 e3_3 [e1_3, ne3_3] ⟨v1, v2, GF5.z0⟩ = ⟨-v1, v2, GF5.z0⟩ ∧
+     cas_f_hubVoltage3 e3_3 (cas_f_transportPath3 e3_3 [e1_3, e2_3, e3_3] ⟨v1, v2, GF5.z0⟩) =
        GF5.z0 ∧
-     m185_f_hubVoltage3 ne3_3 (m185_f_transportPath3 e3_3 [e1_3, ne3_3] ⟨v1, v2, GF5.z0⟩) =
+     cas_f_hubVoltage3 ne3_3 (cas_f_transportPath3 e3_3 [e1_3, ne3_3] ⟨v1, v2, GF5.z0⟩) =
        GF5.z0 ∧
-     m185_f_mat2Mul (m185_f_mat2Trans UA) UA = m185_f_mat2Id ∧
-     m185_f_mat2Mul (m185_f_mat2Trans UB) UB = m185_f_mat2Id ∧
-     m185_f_mat2Det UA = GF5.z1 ∧
-     m185_f_mat2Det UB = GF5.z4 ∧
-     m185_f_mat2FrobSq (m185_f_mat2Comm UA UB) = GF5.z3 ∧
-     m185_f_mat2Mul UA UB ≠ m185_f_mat2Mul UB UA) ∧
+     cas_f_mat2Mul (cas_f_mat2Trans UA) UA = cas_f_mat2Id ∧
+     cas_f_mat2Mul (cas_f_mat2Trans UB) UB = cas_f_mat2Id ∧
+     cas_f_mat2Det UA = GF5.z1 ∧
+     cas_f_mat2Det UB = GF5.z4 ∧
+     cas_f_mat2FrobSq (cas_f_mat2Comm UA UB) = GF5.z3 ∧
+     cas_f_mat2Mul UA UB ≠ cas_f_mat2Mul UB UA) ∧
     -- (c) Non-commuting SO(3, GF5) orthogonal-subspace holonomy matrices (W_1 * W_2 != W_2 * W_1, det3 = z1)
-    (m185_f_dot4 (m185_f_add4 e4_4 e1_4) (m185_f_add4 e4_4 e1_4) = GF5.z2 ∧
-     m185_f_dot4 (m185_f_add4 e1_4 e2_4) (m185_f_add4 e1_4 e2_4) = GF5.z2 ∧
-     m185_f_dot4 (m185_f_add4 e2_4 e4_4) (m185_f_add4 e2_4 e4_4) = GF5.z2 ∧
-     m185_f_dot4 (m185_f_add4 e2_4 e3_4) (m185_f_add4 e2_4 e3_4) = GF5.z2 ∧
-     m185_f_dot4 (m185_f_add4 e3_4 e4_4) (m185_f_add4 e3_4 e4_4) = GF5.z2 ∧
-     m185_f_hubVoltage4 e4_4 ⟨v1, v2, v3, GF5.z0⟩ = GF5.z0 ∧
-     m185_f_hubVoltage4 e1_4 (m185_f_transportStep4 e4_4 e1_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
-     m185_f_hubVoltage4 e2_4 (m185_f_transportStep4 e4_4 e2_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
-     m185_f_transportPath4 e4_4 [e1_4, e2_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩ = ⟨-v2, v1, v3, GF5.z0⟩ ∧
-     m185_f_transportPath4 e4_4 [e2_4, e3_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩ = ⟨v1, -v3, v2, GF5.z0⟩ ∧
-     m185_f_hubVoltage4 e4_4
-       (m185_f_transportPath4 e4_4 [e1_4, e2_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
-     m185_f_hubVoltage4 e4_4
-       (m185_f_transportPath4 e4_4 [e2_4, e3_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
-     m185_f_mat3Mul (m185_f_mat3Trans W1) W1 = m185_f_mat3Id ∧
-     m185_f_mat3Mul (m185_f_mat3Trans W2) W2 = m185_f_mat3Id ∧
-     m185_f_mat3Det W1 = GF5.z1 ∧
-     m185_f_mat3Det W2 = GF5.z1 ∧
-     m185_f_mat3FrobSq (m185_f_mat3Comm W1 W2) = GF5.z1 ∧
-     m185_f_mat3Mul W1 W2 ≠ m185_f_mat3Mul W2 W1) := by
+    (cas_f_dot4 (cas_f_add4 e4_4 e1_4) (cas_f_add4 e4_4 e1_4) = GF5.z2 ∧
+     cas_f_dot4 (cas_f_add4 e1_4 e2_4) (cas_f_add4 e1_4 e2_4) = GF5.z2 ∧
+     cas_f_dot4 (cas_f_add4 e2_4 e4_4) (cas_f_add4 e2_4 e4_4) = GF5.z2 ∧
+     cas_f_dot4 (cas_f_add4 e2_4 e3_4) (cas_f_add4 e2_4 e3_4) = GF5.z2 ∧
+     cas_f_dot4 (cas_f_add4 e3_4 e4_4) (cas_f_add4 e3_4 e4_4) = GF5.z2 ∧
+     cas_f_hubVoltage4 e4_4 ⟨v1, v2, v3, GF5.z0⟩ = GF5.z0 ∧
+     cas_f_hubVoltage4 e1_4 (cas_f_transportStep4 e4_4 e1_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
+     cas_f_hubVoltage4 e2_4 (cas_f_transportStep4 e4_4 e2_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
+     cas_f_transportPath4 e4_4 [e1_4, e2_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩ = ⟨-v2, v1, v3, GF5.z0⟩ ∧
+     cas_f_transportPath4 e4_4 [e2_4, e3_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩ = ⟨v1, -v3, v2, GF5.z0⟩ ∧
+     cas_f_hubVoltage4 e4_4
+       (cas_f_transportPath4 e4_4 [e1_4, e2_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
+     cas_f_hubVoltage4 e4_4
+       (cas_f_transportPath4 e4_4 [e2_4, e3_4, e4_4] ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 ∧
+     cas_f_mat3Mul (cas_f_mat3Trans W1) W1 = cas_f_mat3Id ∧
+     cas_f_mat3Mul (cas_f_mat3Trans W2) W2 = cas_f_mat3Id ∧
+     cas_f_mat3Det W1 = GF5.z1 ∧
+     cas_f_mat3Det W2 = GF5.z1 ∧
+     cas_f_mat3FrobSq (cas_f_mat3Comm W1 W2) = GF5.z1 ∧
+     cas_f_mat3Mul W1 W2 ≠ cas_f_mat3Mul W2 W1) := by
   dsimp only
   have h_z2_ne : (2 : GF5) ≠ 0 := fun h => by cases h
   have h_tri := p185f_eval_tripod_loops h_z2_ne v1 v2
   have h_tet := p185f_eval_tetrapod_loops h_z2_ne v1 v2 v3
   have h_inv := p185f_holonomy_matrix_invariants (K := GF5)
   have h_divfree3 :
-      ∀ (u v : m185_f_Vec3 GF5), m185_f_dot3 u u = GF5.z2 →
-        m185_f_householder3 u v = m185_f_sub3 v (m185_f_smul3 (m185_f_dot3 u v) u) := by
+      ∀ (u v : cas_f_Vec3 GF5), cas_f_dot3 u u = GF5.z2 →
+        cas_f_householder3 u v = cas_f_sub3 v (cas_f_smul3 (cas_f_dot3 u v) u) := by
     intro u v huu
-    unfold m185_f_householder3
+    unfold cas_f_householder3
     rw [huu]
-    have h_coeff : ((2 : GF5) * m185_f_dot3 u v) / GF5.z2 = m185_f_dot3 u v := by
-      cases (m185_f_dot3 u v) <;> rfl
+    have h_coeff : ((2 : GF5) * cas_f_dot3 u v) / GF5.z2 = cas_f_dot3 u v := by
+      cases (cas_f_dot3 u v) <;> rfl
     rw [h_coeff]
   have h_divfree4 :
-      ∀ (u v : m185_f_Vec4 GF5), m185_f_dot4 u u = GF5.z2 →
-        m185_f_householder4 u v = m185_f_sub4 v (m185_f_smul4 (m185_f_dot4 u v) u) := by
+      ∀ (u v : cas_f_Vec4 GF5), cas_f_dot4 u u = GF5.z2 →
+        cas_f_householder4 u v = cas_f_sub4 v (cas_f_smul4 (cas_f_dot4 u v) u) := by
     intro u v huu
-    unfold m185_f_householder4
+    unfold cas_f_householder4
     rw [huu]
-    have h_coeff : ((2 : GF5) * m185_f_dot4 u v) / GF5.z2 = m185_f_dot4 u v := by
-      cases (m185_f_dot4 u v) <;> rfl
+    have h_coeff : ((2 : GF5) * cas_f_dot4 u v) / GF5.z2 = cas_f_dot4 u v := by
+      cases (cas_f_dot4 u v) <;> rfl
     rw [h_coeff]
-  have h_hub3_0 : m185_f_hubVoltage3 (m185_f_e3_3 : m185_f_Vec3 GF5) ⟨v1, v2, GF5.z0⟩ = GF5.z0 := by
-    unfold m185_f_hubVoltage3 m185_f_dot3 m185_f_e3_3; dsimp
+  have h_hub3_0 : cas_f_hubVoltage3 (cas_f_e3_3 : cas_f_Vec3 GF5) ⟨v1, v2, GF5.z0⟩ = GF5.z0 := by
+    unfold cas_f_hubVoltage3 cas_f_dot3 cas_f_e3_3; dsimp
     cases v1 <;> cases v2 <;> rfl
   have h_hub3_1 :
-      m185_f_hubVoltage3 (m185_f_e1_3 : m185_f_Vec3 GF5)
-        (m185_f_transportStep3 m185_f_e3_3 m185_f_e1_3 ⟨v1, v2, GF5.z0⟩) = GF5.z0 :=
+      cas_f_hubVoltage3 (cas_f_e1_3 : cas_f_Vec3 GF5)
+        (cas_f_transportStep3 cas_f_e3_3 cas_f_e1_3 ⟨v1, v2, GF5.z0⟩) = GF5.z0 :=
     (p185f_transportStep3_dark_vault (K := GF5) rfl rfl (by intro h; cases h) h_hub3_0).2.1
   have h_hub3_2 :
-      m185_f_hubVoltage3 (m185_f_e2_3 : m185_f_Vec3 GF5)
-        (m185_f_transportStep3 m185_f_e1_3 m185_f_e2_3
-          (m185_f_transportStep3 m185_f_e3_3 m185_f_e1_3 ⟨v1, v2, GF5.z0⟩)) = GF5.z0 :=
+      cas_f_hubVoltage3 (cas_f_e2_3 : cas_f_Vec3 GF5)
+        (cas_f_transportStep3 cas_f_e1_3 cas_f_e2_3
+          (cas_f_transportStep3 cas_f_e3_3 cas_f_e1_3 ⟨v1, v2, GF5.z0⟩)) = GF5.z0 :=
     (p185f_transportStep3_dark_vault (K := GF5) rfl rfl (by intro h; cases h) h_hub3_1).2.1
   have h_hub3_A :
-      m185_f_hubVoltage3 (m185_f_e3_3 : m185_f_Vec3 GF5)
-        (m185_f_transportPath3 m185_f_e3_3 [m185_f_e1_3, m185_f_e2_3, m185_f_e3_3]
+      cas_f_hubVoltage3 (cas_f_e3_3 : cas_f_Vec3 GF5)
+        (cas_f_transportPath3 cas_f_e3_3 [cas_f_e1_3, cas_f_e2_3, cas_f_e3_3]
           ⟨v1, v2, GF5.z0⟩) = GF5.z0 := by
-    change m185_f_hubVoltage3 (m185_f_e3_3 : m185_f_Vec3 GF5)
-      (m185_f_transportPath3 m185_f_e3_3 [m185_f_e1_3, m185_f_e2_3, m185_f_e3_3]
+    change cas_f_hubVoltage3 (cas_f_e3_3 : cas_f_Vec3 GF5)
+      (cas_f_transportPath3 cas_f_e3_3 [cas_f_e1_3, cas_f_e2_3, cas_f_e3_3]
         ⟨v1, v2, (0 : GF5)⟩) = GF5.z0
     rw [h_tri.2.2.2.2.2.1]
-    unfold m185_f_hubVoltage3 m185_f_dot3 m185_f_e3_3; dsimp
+    unfold cas_f_hubVoltage3 cas_f_dot3 cas_f_e3_3; dsimp
     cases v1 <;> cases v2 <;> rfl
   have h_hub3_B :
-      m185_f_hubVoltage3 (m185_f_neg3 (m185_f_e3_3 : m185_f_Vec3 GF5))
-        (m185_f_transportPath3 m185_f_e3_3
-          [m185_f_e1_3, m185_f_neg3 m185_f_e3_3] ⟨v1, v2, GF5.z0⟩) = GF5.z0 := by
-    change m185_f_hubVoltage3 (m185_f_neg3 (m185_f_e3_3 : m185_f_Vec3 GF5))
-      (m185_f_transportPath3 m185_f_e3_3
-        [m185_f_e1_3, m185_f_neg3 m185_f_e3_3] ⟨v1, v2, (0 : GF5)⟩) = GF5.z0
+      cas_f_hubVoltage3 (cas_f_neg3 (cas_f_e3_3 : cas_f_Vec3 GF5))
+        (cas_f_transportPath3 cas_f_e3_3
+          [cas_f_e1_3, cas_f_neg3 cas_f_e3_3] ⟨v1, v2, GF5.z0⟩) = GF5.z0 := by
+    change cas_f_hubVoltage3 (cas_f_neg3 (cas_f_e3_3 : cas_f_Vec3 GF5))
+      (cas_f_transportPath3 cas_f_e3_3
+        [cas_f_e1_3, cas_f_neg3 cas_f_e3_3] ⟨v1, v2, (0 : GF5)⟩) = GF5.z0
     rw [h_tri.2.2.2.2.2.2]
-    unfold m185_f_hubVoltage3 m185_f_dot3 m185_f_neg3 m185_f_e3_3; dsimp
+    unfold cas_f_hubVoltage3 cas_f_dot3 cas_f_neg3 cas_f_e3_3; dsimp
     cases v1 <;> cases v2 <;> rfl
   have h_hub4_0 :
-      m185_f_hubVoltage4 (m185_f_e4_4 : m185_f_Vec4 GF5) ⟨v1, v2, v3, GF5.z0⟩ = GF5.z0 := by
-    unfold m185_f_hubVoltage4 m185_f_dot4 m185_f_e4_4; dsimp
+      cas_f_hubVoltage4 (cas_f_e4_4 : cas_f_Vec4 GF5) ⟨v1, v2, v3, GF5.z0⟩ = GF5.z0 := by
+    unfold cas_f_hubVoltage4 cas_f_dot4 cas_f_e4_4; dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
     rfl
   have h_hub4_1 :
-      m185_f_hubVoltage4 (m185_f_e1_4 : m185_f_Vec4 GF5)
-        (m185_f_transportStep4 m185_f_e4_4 m185_f_e1_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 :=
+      cas_f_hubVoltage4 (cas_f_e1_4 : cas_f_Vec4 GF5)
+        (cas_f_transportStep4 cas_f_e4_4 cas_f_e1_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 :=
     (p185f_transportStep4_dark_vault (K := GF5) rfl rfl (by intro h; cases h) h_hub4_0).2.1
   have h_hub4_2 :
-      m185_f_hubVoltage4 (m185_f_e2_4 : m185_f_Vec4 GF5)
-        (m185_f_transportStep4 m185_f_e4_4 m185_f_e2_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 :=
+      cas_f_hubVoltage4 (cas_f_e2_4 : cas_f_Vec4 GF5)
+        (cas_f_transportStep4 cas_f_e4_4 cas_f_e2_4 ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 :=
     (p185f_transportStep4_dark_vault (K := GF5) rfl rfl (by intro h; cases h) h_hub4_0).2.1
   have h_hub4_L1 :
-      m185_f_hubVoltage4 (m185_f_e4_4 : m185_f_Vec4 GF5)
-        (m185_f_transportPath4 m185_f_e4_4 [m185_f_e1_4, m185_f_e2_4, m185_f_e4_4]
+      cas_f_hubVoltage4 (cas_f_e4_4 : cas_f_Vec4 GF5)
+        (cas_f_transportPath4 cas_f_e4_4 [cas_f_e1_4, cas_f_e2_4, cas_f_e4_4]
           ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 := by
-    change m185_f_hubVoltage4 (m185_f_e4_4 : m185_f_Vec4 GF5)
-      (m185_f_transportPath4 m185_f_e4_4 [m185_f_e1_4, m185_f_e2_4, m185_f_e4_4]
+    change cas_f_hubVoltage4 (cas_f_e4_4 : cas_f_Vec4 GF5)
+      (cas_f_transportPath4 cas_f_e4_4 [cas_f_e1_4, cas_f_e2_4, cas_f_e4_4]
         ⟨v1, v2, v3, (0 : GF5)⟩) = GF5.z0
     rw [h_tet.1]
-    unfold m185_f_hubVoltage4 m185_f_dot4 m185_f_e4_4; dsimp
+    unfold cas_f_hubVoltage4 cas_f_dot4 cas_f_e4_4; dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
     rfl
   have h_hub4_L2 :
-      m185_f_hubVoltage4 (m185_f_e4_4 : m185_f_Vec4 GF5)
-        (m185_f_transportPath4 m185_f_e4_4 [m185_f_e2_4, m185_f_e3_4, m185_f_e4_4]
+      cas_f_hubVoltage4 (cas_f_e4_4 : cas_f_Vec4 GF5)
+        (cas_f_transportPath4 cas_f_e4_4 [cas_f_e2_4, cas_f_e3_4, cas_f_e4_4]
           ⟨v1, v2, v3, GF5.z0⟩) = GF5.z0 := by
-    change m185_f_hubVoltage4 (m185_f_e4_4 : m185_f_Vec4 GF5)
-      (m185_f_transportPath4 m185_f_e4_4 [m185_f_e2_4, m185_f_e3_4, m185_f_e4_4]
+    change cas_f_hubVoltage4 (cas_f_e4_4 : cas_f_Vec4 GF5)
+      (cas_f_transportPath4 cas_f_e4_4 [cas_f_e2_4, cas_f_e3_4, cas_f_e4_4]
         ⟨v1, v2, v3, (0 : GF5)⟩) = GF5.z0
     rw [h_tet.2]
-    unfold m185_f_hubVoltage4 m185_f_dot4 m185_f_e4_4; dsimp
+    unfold cas_f_hubVoltage4 cas_f_dot4 cas_f_e4_4; dsimp
     repeat rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
     rfl
   have h_UAUB_gf5_ne :
-      m185_f_mat2Mul (m185_f_holonomyUA : m185_f_Mat2 GF5) m185_f_holonomyUB ≠
-      m185_f_mat2Mul m185_f_holonomyUB m185_f_holonomyUA := by
+      cas_f_mat2Mul (cas_f_holonomyUA : cas_f_Mat2 GF5) cas_f_holonomyUB ≠
+      cas_f_mat2Mul cas_f_holonomyUB cas_f_holonomyUA := by
     intro heq
-    have h12 : (m185_f_mat2Mul (m185_f_holonomyUA : m185_f_Mat2 GF5) m185_f_holonomyUB).m12 =
-               (m185_f_mat2Mul (m185_f_holonomyUB : m185_f_Mat2 GF5) m185_f_holonomyUA).m12 :=
-      congrArg m185_f_Mat2.m12 heq
+    have h12 : (cas_f_mat2Mul (cas_f_holonomyUA : cas_f_Mat2 GF5) cas_f_holonomyUB).m12 =
+               (cas_f_mat2Mul (cas_f_holonomyUB : cas_f_Mat2 GF5) cas_f_holonomyUA).m12 :=
+      congrArg cas_f_Mat2.m12 heq
     cases h12
   have h_W1W2_gf5_ne :
-      m185_f_mat3Mul (m185_f_holonomyW1 : m185_f_Mat3 GF5) m185_f_holonomyW2 ≠
-      m185_f_mat3Mul m185_f_holonomyW2 m185_f_holonomyW1 := by
+      cas_f_mat3Mul (cas_f_holonomyW1 : cas_f_Mat3 GF5) cas_f_holonomyW2 ≠
+      cas_f_mat3Mul cas_f_holonomyW2 cas_f_holonomyW1 := by
     intro heq
-    have h12 : (m185_f_mat3Mul (m185_f_holonomyW1 : m185_f_Mat3 GF5) m185_f_holonomyW2).m12 =
-               (m185_f_mat3Mul (m185_f_holonomyW2 : m185_f_Mat3 GF5) m185_f_holonomyW1).m12 :=
-      congrArg m185_f_Mat3.m12 heq
+    have h12 : (cas_f_mat3Mul (cas_f_holonomyW1 : cas_f_Mat3 GF5) cas_f_holonomyW2).m12 =
+               (cas_f_mat3Mul (cas_f_holonomyW2 : cas_f_Mat3 GF5) cas_f_holonomyW1).m12 :=
+      congrArg cas_f_Mat3.m12 heq
     cases h12
   exact ⟨⟨h_divfree3, h_divfree4⟩,
          ⟨rfl, rfl, rfl, rfl, h_hub3_0, h_hub3_1, h_hub3_2,
@@ -15265,48 +15265,48 @@ local instance p185g_ofNat8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) 
 /-! ### Part G Public Domain Definitions -/
 
 /-- Forward co-propagating synthetic-Fresnel-dragged dispersion branch `ω_+(k) = (c0 + α_drag) * k`. -/
-def m185_fresnel_omega_plus {F : Type u} [OrderedField F] (c0 alpha_drag k : F) : F :=
+def cas_fresnel_omega_plus {F : Type u} [OrderedField F] (c0 alpha_drag k : F) : F :=
   (c0 + alpha_drag) * k
 
 /-- Backward counter-propagating synthetic-Fresnel-dragged dispersion branch `ω_-(k) = (c0 - α_drag) * k`. -/
-def m185_fresnel_omega_minus {F : Type u} [OrderedField F] (c0 alpha_drag k : F) : F :=
+def cas_fresnel_omega_minus {F : Type u} [OrderedField F] (c0 alpha_drag k : F) : F :=
   (c0 - alpha_drag) * k
 
 /-- Dispersive Drude / RC-shunt Lorentzian boundary power reflectivity `R(ω) = γ_d^2 / (γ_d^2 + ω^2)`. -/
-def m185_fresnel_drude_refl {F : Type u} [OrderedField F] (gamma_d omega : F) : F :=
+def cas_fresnel_drude_refl {F : Type u} [OrderedField F] (gamma_d omega : F) : F :=
   sq gamma_d / (sq gamma_d + sq omega)
 
 /-- Doppler-shifted rational reflectivity difference `F_lat(α_drag) = k * (R(ω_-(k)) - R(ω_+(k)))`. -/
-def m185_fresnel_lateral_shear {F : Type u} [OrderedField F]
+def cas_fresnel_lateral_shear {F : Type u} [OrderedField F]
     (c0 alpha_drag gamma_d k : F) : F :=
-  k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 alpha_drag k) -
-       m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_plus c0 alpha_drag k))
+  k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 alpha_drag k) -
+       cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_plus c0 alpha_drag k))
 
 /-- Discrete mechanical-plate lateral momentum trajectory `p_mech(n+1) = p_mech(n) + dt * F_lat`. -/
-def m185_fresnel_mech_momentum_traj {F : Type u} [OrderedField F]
+def cas_fresnel_mech_momentum_traj {F : Type u} [OrderedField F]
     (p_mech0 dt f_lat : F) : Nat → F
   | 0 => p_mech0
-  | n + 1 => m185_fresnel_mech_momentum_traj p_mech0 dt f_lat n + dt * f_lat
+  | n + 1 => cas_fresnel_mech_momentum_traj p_mech0 dt f_lat n + dt * f_lat
 
 /-- Discrete varactor-pump wave-field recoil momentum trajectory `p_pump(n+1) = p_pump(n) - dt * F_lat`. -/
-def m185_fresnel_pump_momentum_traj {F : Type u} [OrderedField F]
+def cas_fresnel_pump_momentum_traj {F : Type u} [OrderedField F]
     (p_pump0 dt f_lat : F) : Nat → F
   | 0 => p_pump0
-  | n + 1 => m185_fresnel_pump_momentum_traj p_pump0 dt f_lat n - dt * f_lat
+  | n + 1 => cas_fresnel_pump_momentum_traj p_pump0 dt f_lat n - dt * f_lat
 
 /-- Natural-exponent power `r^k` in `[OrderedField F]`. -/
-def m185_g_powF {F : Type u} [OrderedField F] (r : F) : Nat → F
+def cas_g_powF {F : Type u} [OrderedField F] (r : F) : Nat → F
   | 0 => 1
-  | k + 1 => r * m185_g_powF r k
+  | k + 1 => r * cas_g_powF r k
 
 /-- Finite prefix sum `∑_{k=0}^{N-1} f(k)` over `Nat` in `[OrderedField F]`. -/
-def m185_g_natSum {F : Type u} [OrderedField F] (f : Nat → F) : Nat → F
+def cas_g_natSum {F : Type u} [OrderedField F] (f : Nat → F) : Nat → F
   | 0 => 0
-  | n + 1 => m185_g_natSum f n + f n
+  | n + 1 => cas_g_natSum f n + f n
 
 /-- Step mechanical work extracted during displacement `x_k → x_{k+1}` at fixed boundary mode `σ_k`:
     `dW_mech(k) = U_cas(x_k, σ_k) - U_cas(x_{k+1}, σ_k) - dQ_loss(k)`. -/
-def m185_casimir_cycle_step_mech_work {F : Type u} [OrderedField F]
+def cas_casimir_cycle_step_mech_work {F : Type u} [OrderedField F]
     {Pos : Type u} {Mode : Type u}
     (U_cas : Pos → Mode → F) (x : Nat → Pos) (sigma : Nat → Mode)
     (dQ_loss : Nat → F) (k : Nat) : F :=
@@ -15314,7 +15314,7 @@ def m185_casimir_cycle_step_mech_work {F : Type u} [OrderedField F]
 
 /-- Step microscopic boundary-switching back-action work required to toggle `σ_k → σ_{k+1}` at fixed `x_{k+1}`:
     `dW_sw(k) = U_cas(x_{k+1}, σ_{k+1}) - U_cas(x_{k+1}, σ_k) + dQ_sw(k)`. -/
-def m185_casimir_cycle_step_sw_work {F : Type u} [OrderedField F]
+def cas_casimir_cycle_step_sw_work {F : Type u} [OrderedField F]
     {Pos : Type u} {Mode : Type u}
     (U_cas : Pos → Mode → F) (x : Nat → Pos) (sigma : Nat → Mode)
     (dQ_sw : Nat → F) (k : Nat) : F :=
@@ -15322,55 +15322,55 @@ def m185_casimir_cycle_step_sw_work {F : Type u} [OrderedField F]
 
 /-- Constructive onboard battery/flywheel reservoir trajectory
     `E_res(k+1) = E_res(k) - dW_sw(k) + dE_amb(k)`. -/
-def m185_casimir_cycle_reservoir_traj {F : Type u} [OrderedField F]
+def cas_casimir_cycle_reservoir_traj {F : Type u} [OrderedField F]
     (E_res0 : F) (dW_sw dE_amb : Nat → F) : Nat → F
   | 0 => E_res0
-  | k + 1 => m185_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb k - dW_sw k + dE_amb k
+  | k + 1 => cas_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb k - dW_sw k + dE_amb k
 
 /-- `2×2` matrix over any `[NonOrderedField K]` for non-Abelian `GL(2, K)` Wilson-loop holonomy rings. -/
-structure m185_GL2Mat (K : Type u) where
+structure cas_GL2Mat (K : Type u) where
   a : K
   b : K
   c : K
   d : K
 
 /-- `2×2` identity matrix `I_2`. -/
-def m185_gl2_id {K : Type u} [NonOrderedField K] : m185_GL2Mat K :=
+def cas_gl2_id {K : Type u} [NonOrderedField K] : cas_GL2Mat K :=
   ⟨1, 0, 0, 1⟩
 
 /-- `2×2` matrix negation `-M`. -/
-def m185_gl2_neg {K : Type u} [NonOrderedField K] (M : m185_GL2Mat K) : m185_GL2Mat K :=
+def cas_gl2_neg {K : Type u} [NonOrderedField K] (M : cas_GL2Mat K) : cas_GL2Mat K :=
   ⟨-M.a, -M.b, -M.c, -M.d⟩
 
 /-- `2×2` matrix subtraction `A - B`. -/
-def m185_gl2_sub {K : Type u} [NonOrderedField K] (A B : m185_GL2Mat K) : m185_GL2Mat K :=
+def cas_gl2_sub {K : Type u} [NonOrderedField K] (A B : cas_GL2Mat K) : cas_GL2Mat K :=
   ⟨A.a - B.a, A.b - B.b, A.c - B.c, A.d - B.d⟩
 
 /-- `2×2` scalar multiplication `s • M`. -/
-def m185_gl2_smul {K : Type u} [NonOrderedField K] (s : K) (M : m185_GL2Mat K) : m185_GL2Mat K :=
+def cas_gl2_smul {K : Type u} [NonOrderedField K] (s : K) (M : cas_GL2Mat K) : cas_GL2Mat K :=
   ⟨s * M.a, s * M.b, s * M.c, s * M.d⟩
 
 /-- `2×2` non-Abelian matrix multiplication `A * B`. -/
-def m185_gl2_mul {K : Type u} [NonOrderedField K] (A B : m185_GL2Mat K) : m185_GL2Mat K :=
+def cas_gl2_mul {K : Type u} [NonOrderedField K] (A B : cas_GL2Mat K) : cas_GL2Mat K :=
   ⟨A.a * B.a + A.b * B.c, A.a * B.b + A.b * B.d,
    A.c * B.a + A.d * B.c, A.c * B.b + A.d * B.d⟩
 
 /-- `2×2` matrix trace `τ = a + d`. -/
-def m185_gl2_trace {K : Type u} [NonOrderedField K] (M : m185_GL2Mat K) : K :=
+def cas_gl2_trace {K : Type u} [NonOrderedField K] (M : cas_GL2Mat K) : K :=
   M.a + M.d
 
 /-- `2×2` matrix determinant `det2(M) = a * d - b * c`. -/
-def m185_gl2_det {K : Type u} [NonOrderedField K] (M : m185_GL2Mat K) : K :=
+def cas_gl2_det {K : Type u} [NonOrderedField K] (M : cas_GL2Mat K) : K :=
   M.a * M.d - M.b * M.c
 
 /-- `2×2` adjugate-scaled inverse `H⁻¹ = (1 / det2(H)) • [[d, -b], [-c, a]]`. -/
-def m185_gl2_inv {K : Type u} [NonOrderedField K] (M : m185_GL2Mat K) : m185_GL2Mat K :=
-  m185_gl2_smul ((1 : K) / m185_gl2_det M) ⟨M.d, -M.b, -M.c, M.a⟩
+def cas_gl2_inv {K : Type u} [NonOrderedField K] (M : cas_GL2Mat K) : cas_GL2Mat K :=
+  cas_gl2_smul ((1 : K) / cas_gl2_det M) ⟨M.d, -M.b, -M.c, M.a⟩
 
 /-- Directional `GL(2, K)` ring Casimir spectral determinant factor `det2(I_2 - qL • M)`. -/
-def m185_gl2_ring_casimir_factor {K : Type u} [NonOrderedField K]
-    (M : m185_GL2Mat K) (qL : K) : K :=
-  m185_gl2_det (m185_gl2_sub m185_gl2_id (m185_gl2_smul qL M))
+def cas_gl2_ring_casimir_factor {K : Type u} [NonOrderedField K]
+    (M : cas_GL2Mat K) (qL : K) : K :=
+  cas_gl2_det (cas_gl2_sub cas_gl2_id (cas_gl2_smul qL M))
 
 /-! ### Private Algebraic Helpers (`p185g_*`) — `NonOrderedField K` & `GL(2, K)` -/
 
@@ -15463,7 +15463,7 @@ private theorem p185g_complex_I_sq {F : Type u} [OrderedField F] :
   · show (0 : F) * 1 + (1 : F) * 0 = -(0 : F)
     rw [zero_mul, mul_zero, add_zero, neg_zero]
 
-private theorem p185g_gl2_ext {K : Type u} {A B : m185_GL2Mat K}
+private theorem p185g_gl2_ext {K : Type u} {A B : cas_GL2Mat K}
     (ha : A.a = B.a) (hb : A.b = B.b) (hc : A.c = B.c) (hd : A.d = B.d) : A = B := by
   cases A with
   | mk aa ab ac ad =>
@@ -15476,9 +15476,9 @@ private theorem p185g_gl2_ext {K : Type u} {A B : m185_GL2Mat K}
       rw [ha, hb, hc, hd]
 
 private theorem p185g_nof_det_id_sub_smul {K : Type u} [NonOrderedField K]
-    (M : m185_GL2Mat K) (qL : K) :
-    m185_gl2_ring_casimir_factor M qL =
-      1 - m185_gl2_trace M * qL + m185_gl2_det M * NonOrderedField.sq qL := by
+    (M : cas_GL2Mat K) (qL : K) :
+    cas_gl2_ring_casimir_factor M qL =
+      1 - cas_gl2_trace M * qL + cas_gl2_det M * NonOrderedField.sq qL := by
   have hprod1 : (qL * M.a) * (qL * M.d) = (M.a * M.d) * NonOrderedField.sq qL := by
     calc (qL * M.a) * (qL * M.d)
       _ = (qL * qL) * (M.a * M.d) := NonOrderedField.mul_mul_mul_comm qL M.a qL M.d
@@ -15518,12 +15518,12 @@ private theorem p185g_nof_det_id_sub_smul {K : Type u} [NonOrderedField K]
           ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul (M.a * M.d) (M.b * M.c) (NonOrderedField.sq qL)]
 
 private theorem p185g_nof_gl2_inv_props {K : Type u} [NonOrderedField K]
-    (H : m185_GL2Mat K) (hD : m185_gl2_det H ≠ 0) :
-    m185_gl2_mul H (m185_gl2_inv H) = m185_gl2_id ∧
-    m185_gl2_mul (m185_gl2_inv H) H = m185_gl2_id ∧
-    m185_gl2_trace (m185_gl2_inv H) = m185_gl2_trace H / m185_gl2_det H ∧
-    m185_gl2_det (m185_gl2_inv H) = (1 : K) / m185_gl2_det H := by
-  let D := m185_gl2_det H
+    (H : cas_GL2Mat K) (hD : cas_gl2_det H ≠ 0) :
+    cas_gl2_mul H (cas_gl2_inv H) = cas_gl2_id ∧
+    cas_gl2_mul (cas_gl2_inv H) H = cas_gl2_id ∧
+    cas_gl2_trace (cas_gl2_inv H) = cas_gl2_trace H / cas_gl2_det H ∧
+    cas_gl2_det (cas_gl2_inv H) = (1 : K) / cas_gl2_det H := by
+  let D := cas_gl2_det H
   let s := (1 : K) / D
   have hsD : s * D = 1 := _root_.AxiomaticCircuits.shared_529_p177d_one_div_mul_cancel hD
   have hmul_s : ∀ x : K, s * x = x / D := by
@@ -15531,7 +15531,7 @@ private theorem p185g_nof_gl2_inv_props {K : Type u} [NonOrderedField K]
     show ((1 : K) / D) * x = x / D
     rw [NonOrderedField.div_def 1 D, _root_.AxiomaticCircuits.one_mul,
         NonOrderedField.mul_comm, ← NonOrderedField.div_def x D]
-  have hright : m185_gl2_mul H (m185_gl2_inv H) = m185_gl2_id := by
+  have hright : cas_gl2_mul H (cas_gl2_inv H) = cas_gl2_id := by
     apply p185g_gl2_ext
     · show H.a * (s * H.d) + H.b * (s * (-H.c)) = 1
       calc H.a * (s * H.d) + H.b * (s * (-H.c))
@@ -15575,7 +15575,7 @@ private theorem p185g_nof_gl2_inv_props {K : Type u} [NonOrderedField K]
           rw [← NonOrderedField.left_distrib, NonOrderedField.add_comm, ← NonOrderedField.sub_def]
           rfl
         _ = 1 := hsD
-  have hleft : m185_gl2_mul (m185_gl2_inv H) H = m185_gl2_id := by
+  have hleft : cas_gl2_mul (cas_gl2_inv H) H = cas_gl2_id := by
     apply p185g_gl2_ext
     · show (s * H.d) * H.a + (s * (-H.b)) * H.c = 1
       calc (s * H.d) * H.a + (s * (-H.b)) * H.c
@@ -15609,10 +15609,10 @@ private theorem p185g_nof_gl2_inv_props {K : Type u} [NonOrderedField K]
           rw [← NonOrderedField.left_distrib, NonOrderedField.add_comm, ← NonOrderedField.sub_def]
           rfl
         _ = 1 := hsD
-  have htr : m185_gl2_trace (m185_gl2_inv H) = m185_gl2_trace H / D := by
+  have htr : cas_gl2_trace (cas_gl2_inv H) = cas_gl2_trace H / D := by
     show s * H.d + s * H.a = (H.a + H.d) / D
     rw [← NonOrderedField.left_distrib, NonOrderedField.add_comm H.d H.a, hmul_s]
-  have hdet : m185_gl2_det (m185_gl2_inv H) = (1 : K) / D := by
+  have hdet : cas_gl2_det (cas_gl2_inv H) = (1 : K) / D := by
     show (s * H.d) * (s * H.a) - (s * (-H.b)) * (s * (-H.c)) = s
     calc (s * H.d) * (s * H.a) - (s * (-H.b)) * (s * (-H.c))
       _ = (s * s) * (H.a * H.d) - (s * s) * (H.b * H.c) := by
@@ -15624,10 +15624,10 @@ private theorem p185g_nof_gl2_inv_props {K : Type u} [NonOrderedField K]
   exact ⟨hright, hleft, htr, hdet⟩
 
 private theorem p185g_nof_sl2_traceless_half_turn {K : Type u} [NonOrderedField K]
-    (H : m185_GL2Mat K) (hD1 : m185_gl2_det H = 1) (hT0 : m185_gl2_trace H = 0) :
-    m185_gl2_mul H H = m185_gl2_neg m185_gl2_id ∧
+    (H : cas_GL2Mat K) (hD1 : cas_gl2_det H = 1) (hT0 : cas_gl2_trace H = 0) :
+    cas_gl2_mul H H = cas_gl2_neg cas_gl2_id ∧
     (∀ qL : K,
-      m185_gl2_ring_casimir_factor H qL * m185_gl2_ring_casimir_factor (m185_gl2_inv H) qL =
+      cas_gl2_ring_casimir_factor H qL * cas_gl2_ring_casimir_factor (cas_gl2_inv H) qL =
         NonOrderedField.sq (1 + NonOrderedField.sq qL) ∧
       NonOrderedField.sq (1 + NonOrderedField.sq qL) =
         1 + 2 * NonOrderedField.sq qL + NonOrderedField.sq (NonOrderedField.sq qL)) := by
@@ -15644,7 +15644,7 @@ private theorem p185g_nof_sl2_traceless_half_turn {K : Type u} [NonOrderedField 
             NonOrderedField.sub_def]
       _ = -(H.b * H.c) + (H.a * H.d - 1) := by
         rw [NonOrderedField.add_assoc, ← NonOrderedField.sub_def]
-  have hsq : m185_gl2_mul H H = m185_gl2_neg m185_gl2_id := by
+  have hsq : cas_gl2_mul H H = cas_gl2_neg cas_gl2_id := by
     apply p185g_gl2_ext
     · show H.a * H.a + H.b * H.c = -1
       calc H.a * H.a + H.b * H.c
@@ -15675,17 +15675,17 @@ private theorem p185g_nof_sl2_traceless_half_turn {K : Type u} [NonOrderedField 
           rw [NonOrderedField.add_assoc, NonOrderedField.add_comm (-1) (H.a * H.a),
               ← NonOrderedField.add_assoc]
         _ = -1 := by rw [_root_.AxiomaticCircuits.neg_add_cancel, _root_.AxiomaticCircuits.zero_add]
-  have hD_ne : m185_gl2_det H ≠ 0 := by
+  have hD_ne : cas_gl2_det H ≠ 0 := by
     rw [hD1]
     exact NonOrderedField.one_ne_zero
   have hinv := p185g_nof_gl2_inv_props H hD_ne
   refine ⟨hsq, ?_⟩
   intro qL
-  have hf1 : m185_gl2_ring_casimir_factor H qL = 1 + NonOrderedField.sq qL := by
+  have hf1 : cas_gl2_ring_casimir_factor H qL = 1 + NonOrderedField.sq qL := by
     rw [p185g_nof_det_id_sub_smul H qL, hT0, hD1,
         NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero, _root_.AxiomaticCircuits.one_mul]
-  have hf2 : m185_gl2_ring_casimir_factor (m185_gl2_inv H) qL = 1 + NonOrderedField.sq qL := by
-    rw [p185g_nof_det_id_sub_smul (m185_gl2_inv H) qL, hinv.2.2.1, hinv.2.2.2,
+  have hf2 : cas_gl2_ring_casimir_factor (cas_gl2_inv H) qL = 1 + NonOrderedField.sq qL := by
+    rw [p185g_nof_det_id_sub_smul (cas_gl2_inv H) qL, hinv.2.2.1, hinv.2.2.2,
         hT0, hD1, _root_.AxiomaticCircuits.NonOrderedField.zero_div, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero,
         _root_.AxiomaticCircuits.NonOrderedField.div_one, _root_.AxiomaticCircuits.one_mul]
   have hexp :
@@ -15699,7 +15699,7 @@ private theorem p185g_nof_sl2_traceless_half_turn {K : Type u} [NonOrderedField 
         rw [_root_.AxiomaticCircuits.mul_one 1, _root_.AxiomaticCircuits.one_mul (qL * qL),
             _root_.AxiomaticCircuits.mul_one (qL * qL), NonOrderedField.add_assoc 1 (qL * qL) (qL * qL)]
       _ = 1 + 2 * (qL * qL) + (qL * qL) * (qL * qL) := by
-        rw [← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (qL * qL)]
+        rw [← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (qL * qL)]
   refine ⟨?_, hexp⟩
   rw [hf1, hf2]
   rfl
@@ -15714,31 +15714,31 @@ private theorem p185g_nof_sl2_traceless_half_turn {K : Type u} [NonOrderedField 
 
 
 private theorem p185g_eq_natF_small {F : Type u} [OrderedField F] :
-    (1 : F) = m185_tesseractNatCast 1 ∧
-    (2 : F) = m185_tesseractNatCast 2 ∧
-    (3 : F) = m185_tesseractNatCast 3 ∧
-    (4 : F) = m185_tesseractNatCast 4 ∧
-    (5 : F) = m185_tesseractNatCast 5 ∧
-    (8 : F) = m185_tesseractNatCast 8 := by
-  have h1 : (1 : F) = m185_tesseractNatCast 1 := (zero_add (1 : F)).symm
-  have h2 : (2 : F) = m185_tesseractNatCast 2 := by
+    (1 : F) = cas_tesseractNatCast 1 ∧
+    (2 : F) = cas_tesseractNatCast 2 ∧
+    (3 : F) = cas_tesseractNatCast 3 ∧
+    (4 : F) = cas_tesseractNatCast 4 ∧
+    (5 : F) = cas_tesseractNatCast 5 ∧
+    (8 : F) = cas_tesseractNatCast 8 := by
+  have h1 : (1 : F) = cas_tesseractNatCast 1 := (zero_add (1 : F)).symm
+  have h2 : (2 : F) = cas_tesseractNatCast 2 := by
     show (1 : F) + 1 = (0 + 1) + 1
     rw [zero_add]
-  have h3 : (3 : F) = m185_tesseractNatCast 3 := by
+  have h3 : (3 : F) = cas_tesseractNatCast 3 := by
     show ((1 : F) + 1) + 1 = ((0 + 1) + 1) + 1
     rw [zero_add]
-  have h4 : (4 : F) = m185_tesseractNatCast 4 := by
+  have h4 : (4 : F) = cas_tesseractNatCast 4 := by
     calc (4 : F)
-      _ = m185_tesseractNatCast 2 + m185_tesseractNatCast 2 := by show (2 : F) + 2 = _; rw [← h2]
-      _ = m185_tesseractNatCast 4 := (p185e_natCast_add 2 2).symm
-  have h5 : (5 : F) = m185_tesseractNatCast 5 := by
+      _ = cas_tesseractNatCast 2 + cas_tesseractNatCast 2 := by show (2 : F) + 2 = _; rw [← h2]
+      _ = cas_tesseractNatCast 4 := (p185e_natCast_add 2 2).symm
+  have h5 : (5 : F) = cas_tesseractNatCast 5 := by
     calc (5 : F)
-      _ = m185_tesseractNatCast 4 + 1 := by show (4 : F) + 1 = _; rw [← h4]
-      _ = m185_tesseractNatCast 5 := rfl
-  have h8 : (8 : F) = m185_tesseractNatCast 8 := by
+      _ = cas_tesseractNatCast 4 + 1 := by show (4 : F) + 1 = _; rw [← h4]
+      _ = cas_tesseractNatCast 5 := rfl
+  have h8 : (8 : F) = cas_tesseractNatCast 8 := by
     calc (8 : F)
-      _ = m185_tesseractNatCast 4 + m185_tesseractNatCast 4 := by show (4 : F) + 4 = _; rw [← h4]
-      _ = m185_tesseractNatCast 8 := (p185e_natCast_add 4 4).symm
+      _ = cas_tesseractNatCast 4 + cas_tesseractNatCast 4 := by show (4 : F) + 4 = _; rw [← h4]
+      _ = cas_tesseractNatCast 8 := (p185e_natCast_add 4 4).symm
   exact ⟨h1, h2, h3, h4, h5, h8⟩
 
 
@@ -15766,12 +15766,12 @@ private theorem p185g_drude_denom_pos {F : Type u} [OrderedField F]
 
 private theorem p185g_fresnel_shear_closed_form {F : Type u} [OrderedField F]
     {gamma_d : F} (hgd : (0 : F) < gamma_d) (c0 alpha_drag k : F) :
-    m185_fresnel_lateral_shear c0 alpha_drag gamma_d k =
+    cas_fresnel_lateral_shear c0 alpha_drag gamma_d k =
       (4 * alpha_drag * c0 * sq gamma_d * (k * sq k)) /
         ((sq gamma_d + sq ((c0 - alpha_drag) * k)) *
          (sq gamma_d + sq ((c0 + alpha_drag) * k))) := by
-  unfold m185_fresnel_lateral_shear m185_fresnel_drude_refl
-    m185_fresnel_omega_minus m185_fresnel_omega_plus
+  unfold cas_fresnel_lateral_shear cas_fresnel_drude_refl
+    cas_fresnel_omega_minus cas_fresnel_omega_plus
   let Dm := sq gamma_d + sq ((c0 - alpha_drag) * k)
   let Dp := sq gamma_d + sq ((c0 + alpha_drag) * k)
   have hDm_ne : Dm ≠ 0 := ne_of_gt (p185g_drude_denom_pos hgd ((c0 - alpha_drag) * k))
@@ -15805,27 +15805,27 @@ private theorem p185g_fresnel_shear_closed_form {F : Type u} [OrderedField F]
 
 private theorem p185g_natSum_nonneg {F : Type u} [OrderedField F]
     {f : Nat → F} (hf : ∀ k : Nat, (0 : F) ≤ f k) :
-    ∀ N : Nat, (0 : F) ≤ m185_g_natSum f N
+    ∀ N : Nat, (0 : F) ≤ cas_g_natSum f N
   | 0 => le_refl 0
   | n + 1 => add_nonneg (p185g_natSum_nonneg hf n) (hf n)
 
 private theorem p185g_natSum_const {F : Type u} [OrderedField F]
     {f : Nat → F} (c : F) (hf : ∀ k : Nat, f k = c) :
-    ∀ N : Nat, m185_g_natSum f N = m185_tesseractNatCast N * c
+    ∀ N : Nat, cas_g_natSum f N = cas_tesseractNatCast N * c
   | 0 => (zero_mul c).symm
   | n + 1 => by
-    show m185_g_natSum f n + f n = (m185_tesseractNatCast n + 1) * c
+    show cas_g_natSum f n + f n = (cas_tesseractNatCast n + 1) * c
     rw [p185g_natSum_const c hf n, hf n, add_mul, one_mul]
 
 private theorem p185g_casimir_step_diff {F : Type u} [OrderedField F]
     {Pos : Type u} {Mode : Type u}
     (U_cas : Pos → Mode → F) (x : Nat → Pos) (sigma : Nat → Mode)
     (dQ_loss dQ_sw : Nat → F) (k : Nat) :
-    m185_casimir_cycle_step_mech_work U_cas x sigma dQ_loss k -
-      m185_casimir_cycle_step_sw_work U_cas x sigma dQ_sw k =
+    cas_casimir_cycle_step_mech_work U_cas x sigma dQ_loss k -
+      cas_casimir_cycle_step_sw_work U_cas x sigma dQ_sw k =
     (U_cas (x k) (sigma k) - U_cas (x (k + 1)) (sigma (k + 1))) -
       (dQ_loss k + dQ_sw k) := by
-  unfold m185_casimir_cycle_step_mech_work m185_casimir_cycle_step_sw_work
+  unfold cas_casimir_cycle_step_mech_work cas_casimir_cycle_step_sw_work
   let u0 := U_cas (x k) (sigma k)
   let um := U_cas (x (k + 1)) (sigma k)
   let u1 := U_cas (x (k + 1)) (sigma (k + 1))
@@ -15848,16 +15848,16 @@ private theorem p185g_casimir_telescoping_ledger {F : Type u} [OrderedField F]
     {Pos : Type u} {Mode : Type u}
     (U_cas : Pos → Mode → F) (x : Nat → Pos) (sigma : Nat → Mode)
     (dQ_loss dQ_sw dE_amb : Nat → F) (E_res0 : F) :
-    let dW_mech := m185_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
-    let dW_sw := m185_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
-    let E_res := m185_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
+    let dW_mech := cas_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
+    let dW_sw := cas_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
+    let E_res := cas_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
     ∀ N : Nat,
-      m185_g_natSum (fun k => dW_mech k - dW_sw k) N =
+      cas_g_natSum (fun k => dW_mech k - dW_sw k) N =
         (U_cas (x 0) (sigma 0) - U_cas (x N) (sigma N)) -
-          m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N ∧
-      U_cas (x N) (sigma N) + E_res N + m185_g_natSum dW_mech N +
-        m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N =
-        U_cas (x 0) (sigma 0) + E_res0 + m185_g_natSum dE_amb N := by
+          cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N ∧
+      U_cas (x N) (sigma N) + E_res N + cas_g_natSum dW_mech N +
+        cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N =
+        U_cas (x 0) (sigma 0) + E_res0 + cas_g_natSum dE_amb N := by
   intro dW_mech dW_sw E_res N
   induction N with
   | zero =>
@@ -15868,18 +15868,18 @@ private theorem p185g_casimir_telescoping_ledger {F : Type u} [OrderedField F]
       rw [add_zero]
   | succ n ih =>
     constructor
-    · show m185_g_natSum (fun k => dW_mech k - dW_sw k) n + (dW_mech n - dW_sw n) =
+    · show cas_g_natSum (fun k => dW_mech k - dW_sw k) n + (dW_mech n - dW_sw n) =
              (U_cas (x 0) (sigma 0) - U_cas (x (n + 1)) (sigma (n + 1))) -
-               (m185_g_natSum (fun k => dQ_loss k + dQ_sw k) n + (dQ_loss n + dQ_sw n))
+               (cas_g_natSum (fun k => dQ_loss k + dQ_sw k) n + (dQ_loss n + dQ_sw n))
       rw [ih.1, p185g_casimir_step_diff, sub_add_sub_comm, sub_add_sub_cancel]
     · have hstep_sum :
           U_cas (x (n + 1)) (sigma (n + 1)) + ((E_res n - dW_sw n) + dE_amb n) +
-            (m185_g_natSum dW_mech n + dW_mech n) +
-            (m185_g_natSum (fun k => dQ_loss k + dQ_sw k) n + (dQ_loss n + dQ_sw n)) =
-          (U_cas (x n) (sigma n) + E_res n + m185_g_natSum dW_mech n +
-            m185_g_natSum (fun k => dQ_loss k + dQ_sw k) n) + dE_amb n := by
-        let Sn := m185_g_natSum dW_mech n
-        let Qn := m185_g_natSum (fun k => dQ_loss k + dQ_sw k) n
+            (cas_g_natSum dW_mech n + dW_mech n) +
+            (cas_g_natSum (fun k => dQ_loss k + dQ_sw k) n + (dQ_loss n + dQ_sw n)) =
+          (U_cas (x n) (sigma n) + E_res n + cas_g_natSum dW_mech n +
+            cas_g_natSum (fun k => dQ_loss k + dQ_sw k) n) + dE_amb n := by
+        let Sn := cas_g_natSum dW_mech n
+        let Qn := cas_g_natSum (fun k => dQ_loss k + dQ_sw k) n
         let Un := U_cas (x n) (sigma n)
         let Un1 := U_cas (x (n + 1)) (sigma (n + 1))
         let qn := dQ_loss n + dQ_sw n
@@ -15923,14 +15923,14 @@ private theorem p185g_casimir_telescoping_ledger {F : Type u} [OrderedField F]
                 ← add_assoc Un (E_res n + Sn) Qn,
                 ← add_assoc Un (E_res n) Sn]
       show U_cas (x (n + 1)) (sigma (n + 1)) + ((E_res n - dW_sw n) + dE_amb n) +
-             (m185_g_natSum dW_mech n + dW_mech n) +
-             (m185_g_natSum (fun k => dQ_loss k + dQ_sw k) n + (dQ_loss n + dQ_sw n)) =
-           (U_cas (x 0) (sigma 0) + E_res0) + (m185_g_natSum dE_amb n + dE_amb n)
+             (cas_g_natSum dW_mech n + dW_mech n) +
+             (cas_g_natSum (fun k => dQ_loss k + dQ_sw k) n + (dQ_loss n + dQ_sw n)) =
+           (U_cas (x 0) (sigma 0) + E_res0) + (cas_g_natSum dE_amb n + dE_amb n)
       rw [hstep_sum, ih.2, add_assoc]
 
 /-! ### Flagship Public Theorems (`T185.27`–`T185.30`) -/
 
-/-- **Theorem 185.27 (`m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet` / Blueprint L15)**:
+/-- **Theorem 185.27 (`cas_fresnel_drag_propellantless_lateral_casimir_shear_ratchet` / Blueprint L15)**:
     Doppler-Shifted Rational Lorentzian Reflectivity Asymmetry & Two-Body Momentum Balance over `[OrderedField F]`:
     (a) Exact closed-form algebraic identity for Doppler-tilted branches `ω_±(k) = (c0 ± α_drag) * k`
         facing Lorentzian reflectivity `R(ω) = γ_d^2 / (γ_d^2 + ω^2)`:
@@ -15942,44 +15942,44 @@ private theorem p185g_casimir_telescoping_ledger {F : Type u} [OrderedField F]
     (d) Bottom-up 2-body mechanical-plus-varactor-pump wave-momentum balance from discrete action-reaction
         step equations (`p_mech(n+1) = p_mech(n) + dt * F_lat`, `p_pump_field(n+1) = p_pump_field(n) - dt * F_lat`):
         `(p_mech(N) - p_mech(0)) + (p_pump_field(N) - p_pump_field(0)) = 0` across all `N : Nat`! -/
-theorem m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
+theorem cas_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
     {F : Type u} [OrderedField F]
     {c0 gamma_d k : F}
     (hc0 : (0 : F) < c0) (hgd : (0 : F) < gamma_d) (hk : (0 : F) < k)
     (dt p_mech0 p_pump0 : F) :
     -- (a) Exact closed-form rational lateral Casimir shear identity
     (∀ alpha_drag : F,
-      m185_fresnel_lateral_shear c0 alpha_drag gamma_d k =
+      cas_fresnel_lateral_shear c0 alpha_drag gamma_d k =
         (4 * alpha_drag * c0 * sq gamma_d * (k * sq k)) /
           ((sq gamma_d + sq ((c0 - alpha_drag) * k)) *
            (sq gamma_d + sq ((c0 + alpha_drag) * k)))) ∧
     -- (b) Strict positivity for all 0 < α_drag, zero at α_drag = 0, and odd sign reversal
     ((∀ alpha_drag : F, (0 : F) < alpha_drag →
-        (0 : F) < m185_fresnel_lateral_shear c0 alpha_drag gamma_d k) ∧
-     m185_fresnel_lateral_shear c0 0 gamma_d k = 0 ∧
+        (0 : F) < cas_fresnel_lateral_shear c0 alpha_drag gamma_d k) ∧
+     cas_fresnel_lateral_shear c0 0 gamma_d k = 0 ∧
      (∀ alpha_drag : F,
-        m185_fresnel_lateral_shear c0 (-alpha_drag) gamma_d k =
-          -(m185_fresnel_lateral_shear c0 alpha_drag gamma_d k))) ∧
+        cas_fresnel_lateral_shear c0 (-alpha_drag) gamma_d k =
+          -(cas_fresnel_lateral_shear c0 alpha_drag gamma_d k))) ∧
     -- (c) Rational half-lightspeed witness (c0 = 2, α_drag = 1, k = 1, γ_d = 1): F_lat = 2 / 5
-    (m185_fresnel_lateral_shear (2 : F) 1 1 1 = (2 : F) / 5) ∧
+    (cas_fresnel_lateral_shear (2 : F) 1 1 1 = (2 : F) / 5) ∧
     -- (d) Constructive 2-body mechanical-plus-varactor-pump wave-momentum balance across all N : Nat
     ((∀ (alpha_drag : F) (p_mech p_pump_field : Nat → F),
-        (∀ n : Nat, p_mech (n + 1) = p_mech n + dt * m185_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
-        (∀ n : Nat, p_pump_field (n + 1) = p_pump_field n - dt * m185_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
+        (∀ n : Nat, p_mech (n + 1) = p_mech n + dt * cas_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
+        (∀ n : Nat, p_pump_field (n + 1) = p_pump_field n - dt * cas_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
         ∀ N : Nat, (p_mech N - p_mech 0) + (p_pump_field N - p_pump_field 0) = 0) ∧
      (∀ (alpha_drag : F) (N : Nat),
-        let f_lat := m185_fresnel_lateral_shear c0 alpha_drag gamma_d k
-        let p_mech := m185_fresnel_mech_momentum_traj p_mech0 dt f_lat
-        let p_pump_field := m185_fresnel_pump_momentum_traj p_pump0 dt f_lat
+        let f_lat := cas_fresnel_lateral_shear c0 alpha_drag gamma_d k
+        let p_mech := cas_fresnel_mech_momentum_traj p_mech0 dt f_lat
+        let p_pump_field := cas_fresnel_pump_momentum_traj p_pump0 dt f_lat
         (p_mech N - p_mech 0) + (p_pump_field N - p_pump_field 0) = 0)) := by
   have hclosed : ∀ alpha_drag : F,
-      m185_fresnel_lateral_shear c0 alpha_drag gamma_d k =
+      cas_fresnel_lateral_shear c0 alpha_drag gamma_d k =
         (4 * alpha_drag * c0 * sq gamma_d * (k * sq k)) /
           ((sq gamma_d + sq ((c0 - alpha_drag) * k)) *
            (sq gamma_d + sq ((c0 + alpha_drag) * k))) :=
     fun alpha_drag => p185g_fresnel_shear_closed_form hgd c0 alpha_drag k
   have hpos : ∀ alpha_drag : F, (0 : F) < alpha_drag →
-      (0 : F) < m185_fresnel_lateral_shear c0 alpha_drag gamma_d k := by
+      (0 : F) < cas_fresnel_lateral_shear c0 alpha_drag gamma_d k := by
     intro alpha_drag halpha
     rw [hclosed alpha_drag]
     have hnum_pos : (0 : F) < 4 * alpha_drag * c0 * sq gamma_d * (k * sq k) :=
@@ -15995,69 +15995,69 @@ theorem m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
         (p185g_drude_denom_pos hgd ((c0 - alpha_drag) * k))
         (p185g_drude_denom_pos hgd ((c0 + alpha_drag) * k))
     exact _root_.AxiomaticCircuits.div_pos hnum_pos hden_pos
-  have hzero : m185_fresnel_lateral_shear c0 0 gamma_d k = 0 := by
-    unfold m185_fresnel_lateral_shear m185_fresnel_omega_minus m185_fresnel_omega_plus
+  have hzero : cas_fresnel_lateral_shear c0 0 gamma_d k = 0 := by
+    unfold cas_fresnel_lateral_shear cas_fresnel_omega_minus cas_fresnel_omega_plus
     rw [sub_zero, add_zero, sub_self, mul_zero]
   have hodd : ∀ alpha_drag : F,
-      m185_fresnel_lateral_shear c0 (-alpha_drag) gamma_d k =
-        -(m185_fresnel_lateral_shear c0 alpha_drag gamma_d k) := by
+      cas_fresnel_lateral_shear c0 (-alpha_drag) gamma_d k =
+        -(cas_fresnel_lateral_shear c0 alpha_drag gamma_d k) := by
     intro alpha_drag
-    unfold m185_fresnel_lateral_shear m185_fresnel_omega_minus m185_fresnel_omega_plus
+    unfold cas_fresnel_lateral_shear cas_fresnel_omega_minus cas_fresnel_omega_plus
     have hm : c0 - (-alpha_drag) = c0 + alpha_drag := by
       rw [sub_eq_add_neg, neg_neg]
     have hp : c0 + (-alpha_drag) = c0 - alpha_drag :=
       (sub_eq_add_neg c0 alpha_drag).symm
     rw [hm, hp]
-    let Rm := m185_fresnel_drude_refl gamma_d ((c0 - alpha_drag) * k)
-    let Rp := m185_fresnel_drude_refl gamma_d ((c0 + alpha_drag) * k)
+    let Rm := cas_fresnel_drude_refl gamma_d ((c0 - alpha_drag) * k)
+    let Rp := cas_fresnel_drude_refl gamma_d ((c0 + alpha_drag) * k)
     have hneg_sub : Rp - Rm = -(Rm - Rp) := by
       rw [sub_eq_add_neg Rm Rp, neg_add, neg_neg, add_comm (-Rm) Rp, ← sub_eq_add_neg]
     rw [hneg_sub, mul_neg]
-  have hwitness : m185_fresnel_lateral_shear (2 : F) 1 1 1 = (2 : F) / 5 := by
+  have hwitness : cas_fresnel_lateral_shear (2 : F) 1 1 1 = (2 : F) / 5 := by
     have hnat := p185g_eq_natF_small (F := F)
     have h1_pos : (0 : F) < 1 := OrderedField.zero_lt_one
     rw [p185g_fresnel_shear_closed_form h1_pos (2 : F) 1 1]
-    have hnum8 : (4 : F) * 1 * 2 * sq 1 * (1 * sq 1) = m185_tesseractNatCast 8 := by
+    have hnum8 : (4 : F) * 1 * 2 * sq 1 * (1 * sq 1) = cas_tesseractNatCast 8 := by
       unfold sq
       rw [mul_one, mul_one, mul_one, mul_one, mul_one,
           hnat.2.2.2.1, hnat.2.1, ← p185e_natCast_mul 4 2]
     have h2sub1 : (2 : F) - 1 = 1 := by
       show ((1 : F) + 1) - 1 = 1
       rw [sub_eq_add_neg, add_assoc, add_neg_cancel, add_zero]
-    have h2add1 : (2 : F) + 1 = m185_tesseractNatCast 3 := by
+    have h2add1 : (2 : F) + 1 = cas_tesseractNatCast 3 := by
       rw [hnat.2.1, hnat.1, ← p185e_natCast_add 2 1]
     have hden20 :
         (sq (1 : F) + sq (((2 : F) - 1) * 1)) * (sq (1 : F) + sq (((2 : F) + 1) * 1)) =
-          m185_tesseractNatCast 20 := by
+          cas_tesseractNatCast 20 := by
       rw [h2sub1, h2add1, mul_one, mul_one]
       unfold sq
       rw [mul_one, hnat.1, ← p185e_natCast_add 1 1, ← p185e_natCast_mul 3 3,
           ← p185e_natCast_add 1 (3 * 3), ← p185e_natCast_mul 2 10]
     rw [hnum8, hden20]
-    have h20_ne : (m185_tesseractNatCast 20 : F) ≠ 0 := ne_of_gt (p185e_natCast_succ_pos 19)
+    have h20_ne : (cas_tesseractNatCast 20 : F) ≠ 0 := ne_of_gt (p185e_natCast_succ_pos 19)
     have h5_ne : (5 : F) ≠ 0 := ne_of_gt orderedField_five_pos
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq h20_ne).mpr
     apply NonOrderedField.eq_of_mul_left_cancel h5_ne
-    calc (5 : F) * (m185_tesseractNatCast 20 * ((2 : F) / 5))
-      _ = m185_tesseractNatCast 20 * ((5 : F) * ((2 : F) / 5)) := by
-        rw [← mul_assoc (5 : F) (m185_tesseractNatCast 20) _, mul_comm (5 : F) (m185_tesseractNatCast 20), mul_assoc]
-      _ = m185_tesseractNatCast 20 * m185_tesseractNatCast 2 := by
+    calc (5 : F) * (cas_tesseractNatCast 20 * ((2 : F) / 5))
+      _ = cas_tesseractNatCast 20 * ((5 : F) * ((2 : F) / 5)) := by
+        rw [← mul_assoc (5 : F) (cas_tesseractNatCast 20) _, mul_comm (5 : F) (cas_tesseractNatCast 20), mul_assoc]
+      _ = cas_tesseractNatCast 20 * cas_tesseractNatCast 2 := by
         rw [NonOrderedField.mul_div_cancel_left 2 h5_ne, hnat.2.1]
-      _ = m185_tesseractNatCast 5 * m185_tesseractNatCast 8 := by
+      _ = cas_tesseractNatCast 5 * cas_tesseractNatCast 8 := by
         rw [← p185e_natCast_mul 20 2, ← p185e_natCast_mul 5 8]
-      _ = (5 : F) * m185_tesseractNatCast 8 := by rw [← hnat.2.2.2.2.1]
+      _ = (5 : F) * cas_tesseractNatCast 8 := by rw [← hnat.2.2.2.2.1]
   have hmom_gen :
       ∀ (alpha_drag : F) (p_mech p_pump_field : Nat → F),
-        (∀ n : Nat, p_mech (n + 1) = p_mech n + dt * m185_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
-        (∀ n : Nat, p_pump_field (n + 1) = p_pump_field n - dt * m185_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
+        (∀ n : Nat, p_mech (n + 1) = p_mech n + dt * cas_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
+        (∀ n : Nat, p_pump_field (n + 1) = p_pump_field n - dt * cas_fresnel_lateral_shear c0 alpha_drag gamma_d k) →
         ∀ N : Nat, (p_mech N - p_mech 0) + (p_pump_field N - p_pump_field 0) = 0 := by
     intro alpha_drag p_mech p_pump_field hmech hpump N
     induction N with
     | zero =>
       rw [sub_self, sub_self, add_zero]
     | succ n ih =>
-      let dp := dt * m185_fresnel_lateral_shear c0 alpha_drag gamma_d k
+      let dp := dt * cas_fresnel_lateral_shear c0 alpha_drag gamma_d k
       have hstep1 : p_mech (n + 1) - p_mech 0 = (p_mech n - p_mech 0) + dp := by
         rw [hmech n, sub_eq_add_neg (p_mech n + dp) (p_mech 0),
             add_assoc (p_mech n) dp (-p_mech 0), add_comm dp (-p_mech 0),
@@ -16075,18 +16075,18 @@ theorem m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
       rw [hstep1, hstep2, add_add_add_comm, ih, add_neg_cancel, add_zero]
   have hmom_traj :
       ∀ (alpha_drag : F) (N : Nat),
-        let f_lat := m185_fresnel_lateral_shear c0 alpha_drag gamma_d k
-        let p_mech := m185_fresnel_mech_momentum_traj p_mech0 dt f_lat
-        let p_pump_field := m185_fresnel_pump_momentum_traj p_pump0 dt f_lat
+        let f_lat := cas_fresnel_lateral_shear c0 alpha_drag gamma_d k
+        let p_mech := cas_fresnel_mech_momentum_traj p_mech0 dt f_lat
+        let p_pump_field := cas_fresnel_pump_momentum_traj p_pump0 dt f_lat
         (p_mech N - p_mech 0) + (p_pump_field N - p_pump_field 0) = 0 := by
     intro alpha_drag N
     exact hmom_gen alpha_drag
-      (m185_fresnel_mech_momentum_traj p_mech0 dt (m185_fresnel_lateral_shear c0 alpha_drag gamma_d k))
-      (m185_fresnel_pump_momentum_traj p_pump0 dt (m185_fresnel_lateral_shear c0 alpha_drag gamma_d k))
+      (cas_fresnel_mech_momentum_traj p_mech0 dt (cas_fresnel_lateral_shear c0 alpha_drag gamma_d k))
+      (cas_fresnel_pump_momentum_traj p_pump0 dt (cas_fresnel_lateral_shear c0 alpha_drag gamma_d k))
       (fun _ => rfl) (fun _ => rfl) N
   exact ⟨hclosed, ⟨hpos, hzero, hodd⟩, hwitness, ⟨hmom_gen, hmom_traj⟩⟩
 
-/-- **Theorem 185.28 (`m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion` / Blueprint L16)**:
+/-- **Theorem 185.28 (`cas_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion` / Blueprint L16)**:
     Frustrated `GL(1)` Aharonov–Bohm Gauge-Holonomy Ring Casimir Extinction & Bottom-Up 4-Channel
     First-Law Open-vs-Closed Dichotomy (zero postulated conservation or no-go hypotheses):
     (a) Over ANY `[NonOrderedField K]` with invertible Wilson-loop holonomy `H_loop ≠ 0`,
@@ -16104,7 +16104,7 @@ theorem m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
         `W_load(N) ≤ E_res(0)` when `dE_amb(k) = 0` (`0 ≤ E_res(N)`), whereas external ambient/2ω₀/thermal
         pumping `dE_amb(k) = P_amb > 0` grows cumulative net output linearly `N * (P_amb - loss)`
         unboundedly past `E_res(0)`! -/
-theorem m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion
+theorem cas_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion
     {K : Type u} [NonOrderedField K]
     {F : Type u} [OrderedField F]
     {Pos : Type u} {Mode : Type u}
@@ -16135,31 +16135,31 @@ theorem m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_pe
      ((2 : F) * 2 * 2 = 8 ∧ (8 : F) ≠ 1 ∧ ∀ w : F, (8 : F) * w = w → w = 0) ∧
      (∀ (e_relax : Nat → F),
         (∀ k : Nat, e_relax (k + 1) = ((3 : F) / 5) * e_relax k) →
-        ∀ k : Nat, e_relax k = m185_g_powF ((3 : F) / 5) k * e_relax 0)) ∧
+        ∀ k : Nat, e_relax k = cas_g_powF ((3 : F) / 5) k * e_relax 0)) ∧
     -- (c) Bottom-up 4-channel cyclic Casimir engine: closed-cycle vacuum cancellation & sealed First-Law ceiling
     (∀ (dE_amb : Nat → F) (N : Nat),
       x N = x 0 → sigma N = sigma 0 →
-      let dW_mech := m185_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
-      let dW_sw := m185_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
-      let E_res := m185_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
-      let W_load := m185_g_natSum dW_mech N
-      (m185_g_natSum (fun k => dW_mech k - dW_sw k) N =
-         -(m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N) ∧
-       m185_g_natSum (fun k => dW_mech k - dW_sw k) N ≤ 0) ∧
+      let dW_mech := cas_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
+      let dW_sw := cas_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
+      let E_res := cas_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
+      let W_load := cas_g_natSum dW_mech N
+      (cas_g_natSum (fun k => dW_mech k - dW_sw k) N =
+         -(cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N) ∧
+       cas_g_natSum (fun k => dW_mech k - dW_sw k) N ≤ 0) ∧
       ((∀ k : Nat, dE_amb k = 0) → (0 : F) ≤ E_res N → W_load ≤ E_res0)) ∧
     -- (d) Open ambient / 2ω₀ / thermal pumping linear growth N * (P_amb - loss) & unbounded seed overtake
     ((∀ (dE_amb : Nat → F) (P_amb loss : F) (N : Nat),
         x N = x 0 → sigma N = sigma 0 →
         (∀ k : Nat, dE_amb k = P_amb) →
         (∀ k : Nat, dQ_loss k + dQ_sw k = loss) →
-        let dW_mech := m185_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
-        let dW_sw := m185_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
-        let E_res := m185_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
-        let W_net := m185_g_natSum dW_mech N + (E_res N - E_res0)
-        W_net = m185_tesseractNatCast N * (P_amb - loss) ∧
-        (E_res N = E_res0 → m185_g_natSum dW_mech N = m185_tesseractNatCast N * (P_amb - loss)) ∧
-        (E_res0 < m185_tesseractNatCast N * (P_amb - loss) → E_res0 < W_net)) ∧
-     ((5 : F) < m185_tesseractNatCast 3 * ((3 : F) - 1))) := by
+        let dW_mech := cas_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
+        let dW_sw := cas_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
+        let E_res := cas_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
+        let W_net := cas_g_natSum dW_mech N + (E_res N - E_res0)
+        W_net = cas_tesseractNatCast N * (P_amb - loss) ∧
+        (E_res N = E_res0 → cas_g_natSum dW_mech N = cas_tesseractNatCast N * (P_amb - loss)) ∧
+        (E_res0 < cas_tesseractNatCast N * (P_amb - loss) → E_res0 < W_net)) ∧
+     ((5 : F) < cas_tesseractNatCast 3 * ((3 : F) - 1))) := by
   have hpartA :
       (∀ (H_loop qL : K), H_loop ≠ 0 →
         (1 - H_loop * qL) * (1 - ((1 : K) / H_loop) * qL) =
@@ -16202,69 +16202,69 @@ theorem m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_pe
   have h8_ne1 : (8 : F) ≠ 1 := by
     have hnat := p185g_eq_natF_small (F := F)
     rw [hnat.2.2.2.2.2, hnat.1]
-    have h1lt8 : (m185_tesseractNatCast 1 : F) < m185_tesseractNatCast 8 := by
-      have hsplit : (m185_tesseractNatCast 8 : F) = m185_tesseractNatCast 1 + m185_tesseractNatCast 7 := p185e_natCast_add 1 7
+    have h1lt8 : (cas_tesseractNatCast 1 : F) < cas_tesseractNatCast 8 := by
+      have hsplit : (cas_tesseractNatCast 8 : F) = cas_tesseractNatCast 1 + cas_tesseractNatCast 7 := p185e_natCast_add 1 7
       rw [hsplit]
-      have h7pos : (0 : F) < m185_tesseractNatCast 7 := p185e_natCast_succ_pos 6
-      have hlt := OrderedField.add_lt_add_left h7pos (m185_tesseractNatCast 1)
+      have h7pos : (0 : F) < cas_tesseractNatCast 7 := p185e_natCast_succ_pos 6
+      have hlt := OrderedField.add_lt_add_left h7pos (cas_tesseractNatCast 1)
       rw [add_zero] at hlt
       exact hlt
     exact ne_of_gt h1lt8
   have hrelax :
       ∀ (e_relax : Nat → F),
         (∀ k : Nat, e_relax (k + 1) = ((3 : F) / 5) * e_relax k) →
-        ∀ k : Nat, e_relax k = m185_g_powF ((3 : F) / 5) k * e_relax 0 := by
+        ∀ k : Nat, e_relax k = cas_g_powF ((3 : F) / 5) k * e_relax 0 := by
     intro e_relax hstep k
     induction k with
     | zero =>
       show e_relax 0 = 1 * e_relax 0
       exact (one_mul (e_relax 0)).symm
     | succ n ih =>
-      show e_relax (n + 1) = (((3 : F) / 5) * m185_g_powF ((3 : F) / 5) n) * e_relax 0
+      show e_relax (n + 1) = (((3 : F) / 5) * cas_g_powF ((3 : F) / 5) n) * e_relax 0
       rw [hstep n, ih, ← mul_assoc]
   have hpartC :
       ∀ (dE_amb : Nat → F) (N : Nat),
         x N = x 0 → sigma N = sigma 0 →
-        let dW_mech := m185_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
-        let dW_sw := m185_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
-        let E_res := m185_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
-        let W_load := m185_g_natSum dW_mech N
-        (m185_g_natSum (fun k => dW_mech k - dW_sw k) N =
-           -(m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N) ∧
-         m185_g_natSum (fun k => dW_mech k - dW_sw k) N ≤ 0) ∧
+        let dW_mech := cas_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
+        let dW_sw := cas_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
+        let E_res := cas_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
+        let W_load := cas_g_natSum dW_mech N
+        (cas_g_natSum (fun k => dW_mech k - dW_sw k) N =
+           -(cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N) ∧
+         cas_g_natSum (fun k => dW_mech k - dW_sw k) N ≤ 0) ∧
         ((∀ k : Nat, dE_amb k = 0) → (0 : F) ≤ E_res N → W_load ≤ E_res0) := by
     intro dE_amb N hxN hsigN dW_mech dW_sw E_res W_load
     have htele := p185g_casimir_telescoping_ledger U_cas x sigma dQ_loss dQ_sw dE_amb E_res0 N
-    have hQ_nn : (0 : F) ≤ m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N :=
+    have hQ_nn : (0 : F) ≤ cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N :=
       p185g_natSum_nonneg (fun k => add_nonneg (hQ_loss k) (hQ_sw k)) N
     have hcyc_cancel :
-        m185_g_natSum (fun k => dW_mech k - dW_sw k) N =
-          -(m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N) := by
+        cas_g_natSum (fun k => dW_mech k - dW_sw k) N =
+          -(cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N) := by
       have h1 := htele.1
       rw [hxN, hsigN, sub_self, sub_eq_add_neg, zero_add] at h1
       exact h1
-    have hcyc_nonpos : m185_g_natSum (fun k => dW_mech k - dW_sw k) N ≤ 0 := by
+    have hcyc_nonpos : cas_g_natSum (fun k => dW_mech k - dW_sw k) N ≤ 0 := by
       rw [hcyc_cancel]
-      exact _root_.AxiomaticCircuits.m41_neg_nonpos_of_nonneg hQ_nn
+      exact _root_.AxiomaticCircuits.pvPn_neg_nonpos_of_nonneg hQ_nn
     refine ⟨⟨hcyc_cancel, hcyc_nonpos⟩, ?_⟩
     intro hAmb0 hRes_nn
-    have hAmbSum0 : m185_g_natSum dE_amb N = 0 := by
+    have hAmbSum0 : cas_g_natSum dE_amb N = 0 := by
       rw [p185g_natSum_const (0 : F) hAmb0 N, mul_zero]
     have hglob := htele.2
     rw [hxN, hsigN, hAmbSum0, add_zero] at hglob
-    have hcancelU : E_res N + W_load + m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N = E_res0 := by
+    have hcancelU : E_res N + W_load + cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N = E_res0 := by
       apply add_left_cancel (a := U_cas (x 0) (sigma 0))
-      calc U_cas (x 0) (sigma 0) + (E_res N + W_load + m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N)
-        _ = U_cas (x 0) (sigma 0) + E_res N + W_load + m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N := by
+      calc U_cas (x 0) (sigma 0) + (E_res N + W_load + cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N)
+        _ = U_cas (x 0) (sigma 0) + E_res N + W_load + cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N := by
           rw [← add_assoc (U_cas (x 0) (sigma 0)) (E_res N + W_load) _,
               ← add_assoc (U_cas (x 0) (sigma 0)) (E_res N) W_load]
         _ = U_cas (x 0) (sigma 0) + E_res0 := hglob
-    have hrem_nn : (0 : F) ≤ E_res N + m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N :=
+    have hrem_nn : (0 : F) ≤ E_res N + cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N :=
       add_nonneg hRes_nn hQ_nn
-    have hle : W_load ≤ W_load + (E_res N + m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N) :=
-      (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.m51_le_add_of_nonneg_right _dx0 _dx1 _dx2 _dx3 _dx4) hrem_nn
+    have hle : W_load ≤ W_load + (E_res N + cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N) :=
+      (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.harvRc_le_add_of_nonneg_right _dx0 _dx1 _dx2 _dx3 _dx4) hrem_nn
     have hreord :
-        W_load + (E_res N + m185_g_natSum (fun k => dQ_loss k + dQ_sw k) N) = E_res0 := by
+        W_load + (E_res N + cas_g_natSum (fun k => dQ_loss k + dQ_sw k) N) = E_res0 := by
       rw [← add_assoc W_load (E_res N) _, add_comm W_load (E_res N), hcancelU]
     rw [hreord] at hle
     exact hle
@@ -16273,65 +16273,65 @@ theorem m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_pe
         x N = x 0 → sigma N = sigma 0 →
         (∀ k : Nat, dE_amb k = P_amb) →
         (∀ k : Nat, dQ_loss k + dQ_sw k = loss) →
-        let dW_mech := m185_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
-        let dW_sw := m185_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
-        let E_res := m185_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
-        let W_net := m185_g_natSum dW_mech N + (E_res N - E_res0)
-        W_net = m185_tesseractNatCast N * (P_amb - loss) ∧
-        (E_res N = E_res0 → m185_g_natSum dW_mech N = m185_tesseractNatCast N * (P_amb - loss)) ∧
-        (E_res0 < m185_tesseractNatCast N * (P_amb - loss) → E_res0 < W_net) := by
+        let dW_mech := cas_casimir_cycle_step_mech_work U_cas x sigma dQ_loss
+        let dW_sw := cas_casimir_cycle_step_sw_work U_cas x sigma dQ_sw
+        let E_res := cas_casimir_cycle_reservoir_traj E_res0 dW_sw dE_amb
+        let W_net := cas_g_natSum dW_mech N + (E_res N - E_res0)
+        W_net = cas_tesseractNatCast N * (P_amb - loss) ∧
+        (E_res N = E_res0 → cas_g_natSum dW_mech N = cas_tesseractNatCast N * (P_amb - loss)) ∧
+        (E_res0 < cas_tesseractNatCast N * (P_amb - loss) → E_res0 < W_net) := by
     intro dE_amb P_amb loss N hxN hsigN hAmbP hLoss dW_mech dW_sw E_res W_net
     have htele := (p185g_casimir_telescoping_ledger U_cas x sigma dQ_loss dQ_sw dE_amb E_res0 N).2
     rw [hxN, hsigN,
         p185g_natSum_const P_amb hAmbP N,
         p185g_natSum_const loss hLoss N] at htele
     have hcancelU :
-        E_res N + m185_g_natSum dW_mech N + m185_tesseractNatCast N * loss =
-          E_res0 + m185_tesseractNatCast N * P_amb := by
+        E_res N + cas_g_natSum dW_mech N + cas_tesseractNatCast N * loss =
+          E_res0 + cas_tesseractNatCast N * P_amb := by
       apply add_left_cancel (a := U_cas (x 0) (sigma 0))
-      calc U_cas (x 0) (sigma 0) + (E_res N + m185_g_natSum dW_mech N + m185_tesseractNatCast N * loss)
-        _ = U_cas (x 0) (sigma 0) + E_res N + m185_g_natSum dW_mech N + m185_tesseractNatCast N * loss := by
-          rw [← add_assoc (U_cas (x 0) (sigma 0)) (E_res N + m185_g_natSum dW_mech N) _,
+      calc U_cas (x 0) (sigma 0) + (E_res N + cas_g_natSum dW_mech N + cas_tesseractNatCast N * loss)
+        _ = U_cas (x 0) (sigma 0) + E_res N + cas_g_natSum dW_mech N + cas_tesseractNatCast N * loss := by
+          rw [← add_assoc (U_cas (x 0) (sigma 0)) (E_res N + cas_g_natSum dW_mech N) _,
               ← add_assoc (U_cas (x 0) (sigma 0)) (E_res N) _]
-        _ = U_cas (x 0) (sigma 0) + E_res0 + m185_tesseractNatCast N * P_amb := htele
-        _ = U_cas (x 0) (sigma 0) + (E_res0 + m185_tesseractNatCast N * P_amb) := add_assoc _ _ _
-    have hWnet : W_net = m185_tesseractNatCast N * (P_amb - loss) := by
-      apply add_left_cancel (a := E_res0 + m185_tesseractNatCast N * loss)
-      calc (E_res0 + m185_tesseractNatCast N * loss) + (m185_g_natSum dW_mech N + (E_res N - E_res0))
-        _ = (E_res0 + (E_res N - E_res0)) + (m185_tesseractNatCast N * loss + m185_g_natSum dW_mech N) := by
-          rw [add_comm (m185_g_natSum dW_mech N) (E_res N - E_res0)]
-          exact add_add_add_comm E_res0 (m185_tesseractNatCast N * loss) (E_res N - E_res0) (m185_g_natSum dW_mech N)
-        _ = E_res N + m185_g_natSum dW_mech N + m185_tesseractNatCast N * loss := by
+        _ = U_cas (x 0) (sigma 0) + E_res0 + cas_tesseractNatCast N * P_amb := htele
+        _ = U_cas (x 0) (sigma 0) + (E_res0 + cas_tesseractNatCast N * P_amb) := add_assoc _ _ _
+    have hWnet : W_net = cas_tesseractNatCast N * (P_amb - loss) := by
+      apply add_left_cancel (a := E_res0 + cas_tesseractNatCast N * loss)
+      calc (E_res0 + cas_tesseractNatCast N * loss) + (cas_g_natSum dW_mech N + (E_res N - E_res0))
+        _ = (E_res0 + (E_res N - E_res0)) + (cas_tesseractNatCast N * loss + cas_g_natSum dW_mech N) := by
+          rw [add_comm (cas_g_natSum dW_mech N) (E_res N - E_res0)]
+          exact add_add_add_comm E_res0 (cas_tesseractNatCast N * loss) (E_res N - E_res0) (cas_g_natSum dW_mech N)
+        _ = E_res N + cas_g_natSum dW_mech N + cas_tesseractNatCast N * loss := by
           rw [add_comm E_res0 (E_res N - E_res0), sub_eq_add_neg (E_res N) E_res0,
               add_assoc (E_res N) (-E_res0) E_res0, neg_add_cancel, add_zero,
-              add_comm (m185_tesseractNatCast N * loss) (m185_g_natSum dW_mech N),
+              add_comm (cas_tesseractNatCast N * loss) (cas_g_natSum dW_mech N),
               ← add_assoc]
-        _ = E_res0 + m185_tesseractNatCast N * P_amb := hcancelU
-        _ = (E_res0 + m185_tesseractNatCast N * loss) + m185_tesseractNatCast N * (P_amb - loss) := by
-          rw [mul_sub, sub_eq_add_neg (m185_tesseractNatCast N * P_amb) _,
-              add_assoc E_res0 (m185_tesseractNatCast N * loss) _,
-              add_comm (m185_tesseractNatCast N * loss) (m185_tesseractNatCast N * P_amb + (-(m185_tesseractNatCast N * loss))),
-              add_assoc (m185_tesseractNatCast N * P_amb) (-(m185_tesseractNatCast N * loss)) _,
+        _ = E_res0 + cas_tesseractNatCast N * P_amb := hcancelU
+        _ = (E_res0 + cas_tesseractNatCast N * loss) + cas_tesseractNatCast N * (P_amb - loss) := by
+          rw [mul_sub, sub_eq_add_neg (cas_tesseractNatCast N * P_amb) _,
+              add_assoc E_res0 (cas_tesseractNatCast N * loss) _,
+              add_comm (cas_tesseractNatCast N * loss) (cas_tesseractNatCast N * P_amb + (-(cas_tesseractNatCast N * loss))),
+              add_assoc (cas_tesseractNatCast N * P_amb) (-(cas_tesseractNatCast N * loss)) _,
               neg_add_cancel, add_zero]
     refine ⟨hWnet, ?_, ?_⟩
     · intro hHomeo
-      have h0 : W_net = m185_g_natSum dW_mech N := by
-        show m185_g_natSum dW_mech N + (E_res N - E_res0) = m185_g_natSum dW_mech N
+      have h0 : W_net = cas_g_natSum dW_mech N := by
+        show cas_g_natSum dW_mech N + (E_res N - E_res0) = cas_g_natSum dW_mech N
         rw [hHomeo, sub_self, add_zero]
       rw [← h0, hWnet]
     · intro hover
       rw [hWnet]
       exact hover
-  have hpartD_wit : (5 : F) < m185_tesseractNatCast 3 * ((3 : F) - 1) := by
+  have hpartD_wit : (5 : F) < cas_tesseractNatCast 3 * ((3 : F) - 1) := by
     have hnat := p185g_eq_natF_small (F := F)
-    have h3sub1 : (3 : F) - 1 = m185_tesseractNatCast 2 := by
-      show (((1 : F) + 1) + 1) - 1 = m185_tesseractNatCast 2
+    have h3sub1 : (3 : F) - 1 = cas_tesseractNatCast 2 := by
+      show (((1 : F) + 1) + 1) - 1 = cas_tesseractNatCast 2
       rw [sub_eq_add_neg, add_assoc ((1 : F) + 1) 1 (-1), add_neg_cancel, add_zero]
       exact hnat.2.1
     rw [h3sub1, ← p185e_natCast_mul 3 2, hnat.2.2.2.2.1]
-    show (m185_tesseractNatCast 5 : F) < m185_tesseractNatCast 5 + 1
-    have h1 : (m185_tesseractNatCast 5 : F) + 0 < m185_tesseractNatCast 5 + 1 :=
-      OrderedField.add_lt_add_left OrderedField.zero_lt_one (m185_tesseractNatCast 5)
+    show (cas_tesseractNatCast 5 : F) < cas_tesseractNatCast 5 + 1
+    have h1 : (cas_tesseractNatCast 5 : F) + 0 < cas_tesseractNatCast 5 + 1 :=
+      OrderedField.add_lt_add_left OrderedField.zero_lt_one (cas_tesseractNatCast 5)
     rw [add_zero] at h1
     exact h1
   exact ⟨hpartA,
@@ -16339,7 +16339,7 @@ theorem m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_pe
          hpartC,
          ⟨hpartD_gen, hpartD_wit⟩⟩
 
-/-- **Theorem 185.29 (`m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion`)**:
+/-- **Theorem 185.29 (`cas_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion`)**:
     Doppler-Tilted Linear Dispersion Sign-Reversal Trichotomy (`α_drag < c0`, `α_drag = c0`, `α_drag > c0`)
     over `[OrderedField F]` (`c0 > 0, γ_d > 0, k > 0`):
     (a) Sub-critical regime (`0 ≤ α_drag < c0`): both `ω_+(k) > 0` and `ω_-(k) > 0` remain positive,
@@ -16355,58 +16355,58 @@ theorem m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_pe
         its maximum with respect to `ω_-` at `α_drag = c0`
         and satisfies parameter-swap symmetry
         `F_lat(c0, α_drag) = F_lat(α_drag, c0)` (`F_lat(c0=1, α=2) = 2/5 < 4/5 = F_lat(c0=1, α=1)`). -/
-theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
+theorem cas_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
     {F : Type u} [OrderedField F]
     {c0 gamma_d k : F}
     (hc0 : (0 : F) < c0) (hgd : (0 : F) < gamma_d) (hk : (0 : F) < k) :
     -- (a) Sub-critical (0 ≤ α_drag < c0): positive frequencies, product > 0, positive damping term
     (∀ alpha_sub : F, (0 : F) ≤ alpha_sub → alpha_sub < c0 →
-      (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k ∧
-      (0 : F) < m185_fresnel_omega_minus c0 alpha_sub k ∧
-      (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k * m185_fresnel_omega_minus c0 alpha_sub k ∧
-      (0 : F) < gamma_d * (-m185_fresnel_omega_minus c0 alpha_sub k) *
-                  ((-m185_fresnel_omega_minus c0 alpha_sub k) - alpha_sub * k)) ∧
+      (0 : F) < cas_fresnel_omega_plus c0 alpha_sub k ∧
+      (0 : F) < cas_fresnel_omega_minus c0 alpha_sub k ∧
+      (0 : F) < cas_fresnel_omega_plus c0 alpha_sub k * cas_fresnel_omega_minus c0 alpha_sub k ∧
+      (0 : F) < gamma_d * (-cas_fresnel_omega_minus c0 alpha_sub k) *
+                  ((-cas_fresnel_omega_minus c0 alpha_sub k) - alpha_sub * k)) ∧
     -- (b) Critical point (α_drag = c0): zero-frequency branch ω_-(k) = 0 & unit Lorentzian ratio R = 1
-    (m185_fresnel_omega_minus c0 c0 k = 0 ∧
-     m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) = 1 ∧
-     m185_fresnel_lateral_shear c0 c0 gamma_d k =
+    (cas_fresnel_omega_minus c0 c0 k = 0 ∧
+     cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 c0 k) = 1 ∧
+     cas_fresnel_lateral_shear c0 c0 gamma_d k =
        (4 * sq c0 * (k * sq k)) / (sq gamma_d + 4 * sq c0 * sq k)) ∧
     -- (c) Super-critical (α_drag > c0): negative frequency ω_-(k) < 0 & parameter-swap turnover duality
     ((∀ alpha_sup : F, c0 < alpha_sup →
-        m185_fresnel_omega_minus c0 alpha_sup k < 0 ∧
-        m185_fresnel_omega_plus c0 alpha_sup k * m185_fresnel_omega_minus c0 alpha_sup k < 0 ∧
-        (0 : F) < m185_fresnel_omega_minus c0 alpha_sup k * (-(c0 * k)) ∧
-        gamma_d * (-m185_fresnel_omega_minus c0 alpha_sup k) *
-          ((-m185_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) =
-          gamma_d * m185_fresnel_omega_minus c0 alpha_sup k * (c0 * k) ∧
-        gamma_d * (-m185_fresnel_omega_minus c0 alpha_sup k) *
-          ((-m185_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) < 0) ∧
+        cas_fresnel_omega_minus c0 alpha_sup k < 0 ∧
+        cas_fresnel_omega_plus c0 alpha_sup k * cas_fresnel_omega_minus c0 alpha_sup k < 0 ∧
+        (0 : F) < cas_fresnel_omega_minus c0 alpha_sup k * (-(c0 * k)) ∧
+        gamma_d * (-cas_fresnel_omega_minus c0 alpha_sup k) *
+          ((-cas_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) =
+          gamma_d * cas_fresnel_omega_minus c0 alpha_sup k * (c0 * k) ∧
+        gamma_d * (-cas_fresnel_omega_minus c0 alpha_sup k) *
+          ((-cas_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) < 0) ∧
      (∀ (alpha_any omega_fwd : F),
-        k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) -
-             m185_fresnel_drude_refl gamma_d omega_fwd) -
-        k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 alpha_any k) -
-             m185_fresnel_drude_refl gamma_d omega_fwd) =
-          (k * sq (m185_fresnel_omega_minus c0 alpha_any k)) /
-            (sq gamma_d + sq (m185_fresnel_omega_minus c0 alpha_any k)) ∧
-        (0 : F) ≤ (k * sq (m185_fresnel_omega_minus c0 alpha_any k)) /
-                    (sq gamma_d + sq (m185_fresnel_omega_minus c0 alpha_any k)) ∧
+        k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 c0 k) -
+             cas_fresnel_drude_refl gamma_d omega_fwd) -
+        k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 alpha_any k) -
+             cas_fresnel_drude_refl gamma_d omega_fwd) =
+          (k * sq (cas_fresnel_omega_minus c0 alpha_any k)) /
+            (sq gamma_d + sq (cas_fresnel_omega_minus c0 alpha_any k)) ∧
+        (0 : F) ≤ (k * sq (cas_fresnel_omega_minus c0 alpha_any k)) /
+                    (sq gamma_d + sq (cas_fresnel_omega_minus c0 alpha_any k)) ∧
         (alpha_any ≠ c0 →
-          k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 alpha_any k) -
-               m185_fresnel_drude_refl gamma_d omega_fwd) <
-          k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) -
-               m185_fresnel_drude_refl gamma_d omega_fwd))) ∧
+          k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 alpha_any k) -
+               cas_fresnel_drude_refl gamma_d omega_fwd) <
+          k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 c0 k) -
+               cas_fresnel_drude_refl gamma_d omega_fwd))) ∧
      ((∀ alpha_any : F,
-        m185_fresnel_lateral_shear c0 alpha_any gamma_d k =
-          m185_fresnel_lateral_shear alpha_any c0 gamma_d k) ∧
-      m185_fresnel_lateral_shear (1 : F) 1 1 1 = (4 : F) / 5 ∧
-      m185_fresnel_lateral_shear (1 : F) 2 1 1 = (2 : F) / 5 ∧
-      m185_fresnel_lateral_shear (1 : F) 2 1 1 < m185_fresnel_lateral_shear (1 : F) 1 1 1)) := by
+        cas_fresnel_lateral_shear c0 alpha_any gamma_d k =
+          cas_fresnel_lateral_shear alpha_any c0 gamma_d k) ∧
+      cas_fresnel_lateral_shear (1 : F) 1 1 1 = (4 : F) / 5 ∧
+      cas_fresnel_lateral_shear (1 : F) 2 1 1 = (2 : F) / 5 ∧
+      cas_fresnel_lateral_shear (1 : F) 2 1 1 < cas_fresnel_lateral_shear (1 : F) 1 1 1)) := by
   have hconv_id : ∀ alpha_any : F,
-      gamma_d * (-m185_fresnel_omega_minus c0 alpha_any k) *
-        ((-m185_fresnel_omega_minus c0 alpha_any k) - alpha_any * k) =
-        gamma_d * m185_fresnel_omega_minus c0 alpha_any k * (c0 * k) := by
+      gamma_d * (-cas_fresnel_omega_minus c0 alpha_any k) *
+        ((-cas_fresnel_omega_minus c0 alpha_any k) - alpha_any * k) =
+        gamma_d * cas_fresnel_omega_minus c0 alpha_any k * (c0 * k) := by
     intro alpha_any
-    unfold m185_fresnel_omega_minus
+    unfold cas_fresnel_omega_minus
     have hcomov : (-((c0 - alpha_any) * k)) - alpha_any * k = -(c0 * k) := by
       calc (-((c0 - alpha_any) * k)) - alpha_any * k
         _ = (-(c0 * k) + alpha_any * k) + (-(alpha_any * k)) := by
@@ -16418,33 +16418,33 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
         neg_mul_neg, ← mul_assoc]
   have hsub :
       ∀ alpha_sub : F, (0 : F) ≤ alpha_sub → alpha_sub < c0 →
-        (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k ∧
-        (0 : F) < m185_fresnel_omega_minus c0 alpha_sub k ∧
-        (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k * m185_fresnel_omega_minus c0 alpha_sub k ∧
-        (0 : F) < gamma_d * (-m185_fresnel_omega_minus c0 alpha_sub k) *
-                    ((-m185_fresnel_omega_minus c0 alpha_sub k) - alpha_sub * k) := by
+        (0 : F) < cas_fresnel_omega_plus c0 alpha_sub k ∧
+        (0 : F) < cas_fresnel_omega_minus c0 alpha_sub k ∧
+        (0 : F) < cas_fresnel_omega_plus c0 alpha_sub k * cas_fresnel_omega_minus c0 alpha_sub k ∧
+        (0 : F) < gamma_d * (-cas_fresnel_omega_minus c0 alpha_sub k) *
+                    ((-cas_fresnel_omega_minus c0 alpha_sub k) - alpha_sub * k) := by
     intro alpha_sub hnn hlt
-    have hwp : (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k :=
+    have hwp : (0 : F) < cas_fresnel_omega_plus c0 alpha_sub k :=
       OrderedField.mul_pos (add_pos_of_pos_of_nonneg hc0 hnn) hk
-    have hwm : (0 : F) < m185_fresnel_omega_minus c0 alpha_sub k :=
+    have hwm : (0 : F) < cas_fresnel_omega_minus c0 alpha_sub k :=
       OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hlt) hk
-    have hact : (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k * m185_fresnel_omega_minus c0 alpha_sub k :=
+    have hact : (0 : F) < cas_fresnel_omega_plus c0 alpha_sub k * cas_fresnel_omega_minus c0 alpha_sub k :=
       OrderedField.mul_pos hwp hwm
-    have hdiss : (0 : F) < gamma_d * (-m185_fresnel_omega_minus c0 alpha_sub k) *
-                    ((-m185_fresnel_omega_minus c0 alpha_sub k) - alpha_sub * k) := by
+    have hdiss : (0 : F) < gamma_d * (-cas_fresnel_omega_minus c0 alpha_sub k) *
+                    ((-cas_fresnel_omega_minus c0 alpha_sub k) - alpha_sub * k) := by
       rw [hconv_id alpha_sub]
       exact OrderedField.mul_pos (OrderedField.mul_pos hgd hwm) (OrderedField.mul_pos hc0 hk)
     exact ⟨hwp, hwm, hact, hdiss⟩
-  have hhor_w0 : m185_fresnel_omega_minus c0 c0 k = 0 := by
-    unfold m185_fresnel_omega_minus
+  have hhor_w0 : cas_fresnel_omega_minus c0 c0 k = 0 := by
+    unfold cas_fresnel_omega_minus
     rw [sub_self, zero_mul]
-  have hhor_R1 : m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) = 1 := by
+  have hhor_R1 : cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 c0 k) = 1 := by
     rw [hhor_w0]
-    unfold m185_fresnel_drude_refl sq
+    unfold cas_fresnel_drude_refl sq
     rw [mul_zero, add_zero]
     exact _root_.AxiomaticCircuits.NonOrderedField.div_self (ne_of_gt (sq_pos_of_ne_zero (ne_of_gt hgd)))
   have hhor_shear :
-      m185_fresnel_lateral_shear c0 c0 gamma_d k =
+      cas_fresnel_lateral_shear c0 c0 gamma_d k =
         (4 * sq c0 * (k * sq k)) / (sq gamma_d + 4 * sq c0 * sq k) := by
     rw [p185g_fresnel_shear_closed_form hgd c0 c0 k]
     have h0sq : sq ((c0 - c0) * k) = 0 := by
@@ -16478,32 +16478,32 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
         rw [NonOrderedField.mul_div_cancel_left _ hden_ne]
   have hsup :
       ∀ alpha_sup : F, c0 < alpha_sup →
-        m185_fresnel_omega_minus c0 alpha_sup k < 0 ∧
-        m185_fresnel_omega_plus c0 alpha_sup k * m185_fresnel_omega_minus c0 alpha_sup k < 0 ∧
-        (0 : F) < m185_fresnel_omega_minus c0 alpha_sup k * (-(c0 * k)) ∧
-        gamma_d * (-m185_fresnel_omega_minus c0 alpha_sup k) *
-          ((-m185_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) =
-          gamma_d * m185_fresnel_omega_minus c0 alpha_sup k * (c0 * k) ∧
-        gamma_d * (-m185_fresnel_omega_minus c0 alpha_sup k) *
-          ((-m185_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) < 0 := by
+        cas_fresnel_omega_minus c0 alpha_sup k < 0 ∧
+        cas_fresnel_omega_plus c0 alpha_sup k * cas_fresnel_omega_minus c0 alpha_sup k < 0 ∧
+        (0 : F) < cas_fresnel_omega_minus c0 alpha_sup k * (-(c0 * k)) ∧
+        gamma_d * (-cas_fresnel_omega_minus c0 alpha_sup k) *
+          ((-cas_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) =
+          gamma_d * cas_fresnel_omega_minus c0 alpha_sup k * (c0 * k) ∧
+        gamma_d * (-cas_fresnel_omega_minus c0 alpha_sup k) *
+          ((-cas_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) < 0 := by
     intro alpha_sup hgt
     have ha_pos : (0 : F) < alpha_sup := OrderedField.lt_trans hc0 hgt
-    have hwp : (0 : F) < m185_fresnel_omega_plus c0 alpha_sup k :=
+    have hwp : (0 : F) < cas_fresnel_omega_plus c0 alpha_sup k :=
       OrderedField.mul_pos (add_pos hc0 ha_pos) hk
-    have hwm_neg : m185_fresnel_omega_minus c0 alpha_sup k < 0 :=
-      _root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos (_root_.AxiomaticCircuits.m76_sub_neg_of_lt hgt) hk
-    have hact_neg : m185_fresnel_omega_plus c0 alpha_sup k * m185_fresnel_omega_minus c0 alpha_sup k < 0 :=
+    have hwm_neg : cas_fresnel_omega_minus c0 alpha_sup k < 0 :=
+      _root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos (_root_.AxiomaticCircuits.hawkSq_sub_neg_of_lt hgt) hk
+    have hact_neg : cas_fresnel_omega_plus c0 alpha_sup k * cas_fresnel_omega_minus c0 alpha_sup k < 0 :=
       _root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hwp hwm_neg
     have hc0k_neg : -(c0 * k) < 0 := by
       have hck : (0 : F) < c0 * k := OrderedField.mul_pos hc0 hk
       have h1 := OrderedField.add_lt_add_left hck (-(c0 * k))
       rw [add_zero, neg_add_cancel] at h1
       exact h1
-    have hact_gain : (0 : F) < m185_fresnel_omega_minus c0 alpha_sup k * (-(c0 * k)) :=
-      _root_.AxiomaticCircuits.m68_mul_pos_of_neg_of_neg hwm_neg hc0k_neg
+    have hact_gain : (0 : F) < cas_fresnel_omega_minus c0 alpha_sup k * (-(c0 * k)) :=
+      _root_.AxiomaticCircuits.negPh_mul_pos_of_neg_of_neg hwm_neg hc0k_neg
     have hgain_neg :
-        gamma_d * (-m185_fresnel_omega_minus c0 alpha_sup k) *
-          ((-m185_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) < 0 := by
+        gamma_d * (-cas_fresnel_omega_minus c0 alpha_sup k) *
+          ((-cas_fresnel_omega_minus c0 alpha_sup k) - alpha_sup * k) < 0 := by
       rw [hconv_id alpha_sup]
       exact _root_.AxiomaticCircuits.shared_783_neg_of_neg_mul_pos
         (_root_.AxiomaticCircuits.shared_375_p05_mul_neg_of_pos_of_neg hgd hwm_neg)
@@ -16511,40 +16511,40 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
     exact ⟨hwm_neg, hact_neg, hact_gain, hconv_id alpha_sup, hgain_neg⟩
   have hpeak :
       ∀ (alpha_any omega_fwd : F),
-        k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) -
-             m185_fresnel_drude_refl gamma_d omega_fwd) -
-        k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 alpha_any k) -
-             m185_fresnel_drude_refl gamma_d omega_fwd) =
-          (k * sq (m185_fresnel_omega_minus c0 alpha_any k)) /
-            (sq gamma_d + sq (m185_fresnel_omega_minus c0 alpha_any k)) ∧
-        (0 : F) ≤ (k * sq (m185_fresnel_omega_minus c0 alpha_any k)) /
-                    (sq gamma_d + sq (m185_fresnel_omega_minus c0 alpha_any k)) ∧
+        k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 c0 k) -
+             cas_fresnel_drude_refl gamma_d omega_fwd) -
+        k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 alpha_any k) -
+             cas_fresnel_drude_refl gamma_d omega_fwd) =
+          (k * sq (cas_fresnel_omega_minus c0 alpha_any k)) /
+            (sq gamma_d + sq (cas_fresnel_omega_minus c0 alpha_any k)) ∧
+        (0 : F) ≤ (k * sq (cas_fresnel_omega_minus c0 alpha_any k)) /
+                    (sq gamma_d + sq (cas_fresnel_omega_minus c0 alpha_any k)) ∧
         (alpha_any ≠ c0 →
-          k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 alpha_any k) -
-               m185_fresnel_drude_refl gamma_d omega_fwd) <
-          k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) -
-               m185_fresnel_drude_refl gamma_d omega_fwd)) := by
+          k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 alpha_any k) -
+               cas_fresnel_drude_refl gamma_d omega_fwd) <
+          k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 c0 k) -
+               cas_fresnel_drude_refl gamma_d omega_fwd)) := by
     intro alpha_any omega_fwd
-    let wm := m185_fresnel_omega_minus c0 alpha_any k
-    let Rf := m185_fresnel_drude_refl gamma_d omega_fwd
+    let wm := cas_fresnel_omega_minus c0 alpha_any k
+    let Rf := cas_fresnel_drude_refl gamma_d omega_fwd
     let Dm := sq gamma_d + sq wm
     have hDm_pos : (0 : F) < Dm := p185g_drude_denom_pos hgd wm
     have hDm_ne : Dm ≠ 0 := ne_of_gt hDm_pos
     have hgap :
-        k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) - Rf) -
-        k * (m185_fresnel_drude_refl gamma_d wm - Rf) =
+        k * (cas_fresnel_drude_refl gamma_d (cas_fresnel_omega_minus c0 c0 k) - Rf) -
+        k * (cas_fresnel_drude_refl gamma_d wm - Rf) =
           (k * sq wm) / Dm := by
-      rw [hhor_R1, ← mul_sub k (1 - Rf) (m185_fresnel_drude_refl gamma_d wm - Rf)]
-      have hcancelRf : (1 - Rf) - (m185_fresnel_drude_refl gamma_d wm - Rf) =
-          1 - m185_fresnel_drude_refl gamma_d wm := by
-        calc (1 - Rf) - (m185_fresnel_drude_refl gamma_d wm - Rf)
-          _ = (1 + (-(m185_fresnel_drude_refl gamma_d wm))) + ((-Rf) + Rf) := by
-            rw [sub_eq_add_neg 1 Rf, sub_eq_add_neg (m185_fresnel_drude_refl gamma_d wm) Rf,
+      rw [hhor_R1, ← mul_sub k (1 - Rf) (cas_fresnel_drude_refl gamma_d wm - Rf)]
+      have hcancelRf : (1 - Rf) - (cas_fresnel_drude_refl gamma_d wm - Rf) =
+          1 - cas_fresnel_drude_refl gamma_d wm := by
+        calc (1 - Rf) - (cas_fresnel_drude_refl gamma_d wm - Rf)
+          _ = (1 + (-(cas_fresnel_drude_refl gamma_d wm))) + ((-Rf) + Rf) := by
+            rw [sub_eq_add_neg 1 Rf, sub_eq_add_neg (cas_fresnel_drude_refl gamma_d wm) Rf,
                 sub_eq_add_neg (1 + (-Rf)) _, neg_add, neg_neg, add_add_add_comm]
-          _ = 1 - m185_fresnel_drude_refl gamma_d wm := by
+          _ = 1 - cas_fresnel_drude_refl gamma_d wm := by
             rw [neg_add_cancel, add_zero, ← sub_eq_add_neg]
-      have hone_sub : 1 - m185_fresnel_drude_refl gamma_d wm = sq wm / Dm := by
-        unfold m185_fresnel_drude_refl
+      have hone_sub : 1 - cas_fresnel_drude_refl gamma_d wm = sq wm / Dm := by
+        unfold cas_fresnel_drude_refl
         have h1Dm : (1 : F) = Dm / Dm := (_root_.AxiomaticCircuits.NonOrderedField.div_self hDm_ne).symm
         calc 1 - sq gamma_d / Dm
           _ = Dm / Dm - sq gamma_d / Dm := by rw [← h1Dm]
@@ -16573,8 +16573,8 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
     have hwm_ne : wm ≠ 0 := NonOrderedField.mul_ne_zero hdiff_ne (ne_of_gt hk)
     exact _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hk (sq_pos_of_ne_zero hwm_ne)) hDm_pos
   have hdual : ∀ alpha_any : F,
-      m185_fresnel_lateral_shear c0 alpha_any gamma_d k =
-        m185_fresnel_lateral_shear alpha_any c0 gamma_d k := by
+      cas_fresnel_lateral_shear c0 alpha_any gamma_d k =
+        cas_fresnel_lateral_shear alpha_any c0 gamma_d k := by
     intro alpha_any
     rw [p185g_fresnel_shear_closed_form hgd c0 alpha_any k,
         p185g_fresnel_shear_closed_form hgd alpha_any c0 k]
@@ -16584,7 +16584,7 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
       rw [_root_.AxiomaticCircuits.shared_119_p01_sq_mul, _root_.AxiomaticCircuits.shared_119_p01_sq_mul, _root_.AxiomaticCircuits.shared_870_sq_sub_comm c0 alpha_any]
     rw [hnum_sym, hsub_sym, add_comm c0 alpha_any]
   have h1_pos : (0 : F) < 1 := OrderedField.zero_lt_one
-  have hF11 : m185_fresnel_lateral_shear (1 : F) 1 1 1 = (4 : F) / 5 := by
+  have hF11 : cas_fresnel_lateral_shear (1 : F) 1 1 1 = (4 : F) / 5 := by
     have hnat := p185g_eq_natF_small (F := F)
     rw [p185g_fresnel_shear_closed_form h1_pos (1 : F) 1 1]
     unfold sq
@@ -16597,9 +16597,9 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
       rw [add_comm (1 : F) 4]
       rfl
     rw [h11_4, h14_5]
-  have hF12 : m185_fresnel_lateral_shear (1 : F) 2 1 1 = (2 : F) / 5 := by
-    have hsym : m185_fresnel_lateral_shear (1 : F) 2 1 1 =
-        m185_fresnel_lateral_shear (2 : F) 1 1 1 := by
+  have hF12 : cas_fresnel_lateral_shear (1 : F) 2 1 1 = (2 : F) / 5 := by
+    have hsym : cas_fresnel_lateral_shear (1 : F) 2 1 1 =
+        cas_fresnel_lateral_shear (2 : F) 1 1 1 := by
       rw [p185g_fresnel_shear_closed_form h1_pos (1 : F) 2 1,
           p185g_fresnel_shear_closed_form h1_pos (2 : F) 1 1]
       have hn : (4 : F) * 2 * 1 = 4 * 1 * 2 := by rw [mul_one, mul_one]
@@ -16607,9 +16607,9 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
         rw [mul_one, mul_one, _root_.AxiomaticCircuits.shared_870_sq_sub_comm 1 2]
       rw [hn, hs, add_comm (1 : F) 2]
     rw [hsym]
-    exact (m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
+    exact (cas_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
       _root_.AxiomaticCircuits.two_pos h1_pos h1_pos 0 0 0).2.2.1
-  have hF_turn : m185_fresnel_lateral_shear (1 : F) 2 1 1 < m185_fresnel_lateral_shear (1 : F) 1 1 1 := by
+  have hF_turn : cas_fresnel_lateral_shear (1 : F) 2 1 1 < cas_fresnel_lateral_shear (1 : F) 1 1 1 := by
     rw [hF12, hF11]
     apply _root_.AxiomaticCircuits.lt_of_sub_pos
     have hdiff : (4 : F) / 5 - (2 : F) / 5 = (2 : F) / 5 := by
@@ -16621,7 +16621,7 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
     exact _root_.AxiomaticCircuits.div_pos _root_.AxiomaticCircuits.two_pos orderedField_five_pos
   exact ⟨hsub, ⟨hhor_w0, hhor_R1, hhor_shear⟩, ⟨hsup, hpeak, ⟨hdual, hF11, hF12, hF_turn⟩⟩⟩
 
-/-- **Theorem 185.30 (`m185_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction`)**:
+/-- **Theorem 185.30 (`cas_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction`)**:
     Non-Abelian `GL(2, K)` / `SL(2, K)` Spinor & Polarization Gauge-Holonomy Ring Casimir Double
     Harmonic Extinction over ANY `[NonOrderedField K]`:
     (a) For ANY invertible `2×2` Wilson-loop holonomy matrix `H = [[a, b], [c, d]]` with
@@ -16633,108 +16633,108 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
         the 2-channel ring Casimir cocycle to `sq (1 + sq qL) = 1 + 2 * qL^2 + qL^4` — verified
         explicitly for Kramers `J_2 = [[0, -1], [1, 0]]` over ANY `K`, Pauli `i σ_x, i σ_y, i σ_z`
         over `ComplexExt F`, and `[[GF5.z2, 0], [0, GF5.z3]]` over `GF5`! -/
-theorem m185_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction
+theorem cas_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction
     {K : Type u} [NonOrderedField K]
     {F : Type u} [OrderedField F] :
     -- (a) Exact GL(2, K) inverse & bidirectional non-Abelian ring Casimir characteristic polynomial
-    (∀ (H : m185_GL2Mat K) (qL : K),
-      m185_gl2_det H ≠ 0 →
-      m185_gl2_mul H (m185_gl2_inv H) = m185_gl2_id ∧
-      m185_gl2_mul (m185_gl2_inv H) H = m185_gl2_id ∧
-      m185_gl2_ring_casimir_factor H qL * m185_gl2_ring_casimir_factor (m185_gl2_inv H) qL =
-        (1 - m185_gl2_trace H * qL + m185_gl2_det H * NonOrderedField.sq qL) *
-        (1 - (m185_gl2_trace H / m185_gl2_det H) * qL +
-          ((1 : K) / m185_gl2_det H) * NonOrderedField.sq qL)) ∧
+    (∀ (H : cas_GL2Mat K) (qL : K),
+      cas_gl2_det H ≠ 0 →
+      cas_gl2_mul H (cas_gl2_inv H) = cas_gl2_id ∧
+      cas_gl2_mul (cas_gl2_inv H) H = cas_gl2_id ∧
+      cas_gl2_ring_casimir_factor H qL * cas_gl2_ring_casimir_factor (cas_gl2_inv H) qL =
+        (1 - cas_gl2_trace H * qL + cas_gl2_det H * NonOrderedField.sq qL) *
+        (1 - (cas_gl2_trace H / cas_gl2_det H) * qL +
+          ((1 : K) / cas_gl2_det H) * NonOrderedField.sq qL)) ∧
     -- (b) SL(2, K) traceless half-turn spinor Berry holonomy (D = 1, τ = 0 => H^2 = -I_2 & double harmonic extinction)
-    ((∀ (H : m185_GL2Mat K),
-        m185_gl2_det H = 1 → m185_gl2_trace H = 0 →
-        m185_gl2_mul H H = m185_gl2_neg m185_gl2_id ∧
+    ((∀ (H : cas_GL2Mat K),
+        cas_gl2_det H = 1 → cas_gl2_trace H = 0 →
+        cas_gl2_mul H H = cas_gl2_neg cas_gl2_id ∧
         ∀ qL : K,
-          m185_gl2_ring_casimir_factor H qL * m185_gl2_ring_casimir_factor (m185_gl2_inv H) qL =
+          cas_gl2_ring_casimir_factor H qL * cas_gl2_ring_casimir_factor (cas_gl2_inv H) qL =
             NonOrderedField.sq (1 + NonOrderedField.sq qL) ∧
           NonOrderedField.sq (1 + NonOrderedField.sq qL) =
             1 + 2 * NonOrderedField.sq qL + NonOrderedField.sq (NonOrderedField.sq qL)) ∧
      -- Witness 1: Kramers J_2 = [[0, -1], [1, 0]] over ANY NonOrderedField K
-     (let J2 : m185_GL2Mat K := ⟨0, -(1 : K), 1, 0⟩
-      m185_gl2_det J2 = 1 ∧ m185_gl2_trace J2 = 0 ∧
-      m185_gl2_mul J2 J2 = m185_gl2_neg m185_gl2_id ∧
+     (let J2 : cas_GL2Mat K := ⟨0, -(1 : K), 1, 0⟩
+      cas_gl2_det J2 = 1 ∧ cas_gl2_trace J2 = 0 ∧
+      cas_gl2_mul J2 J2 = cas_gl2_neg cas_gl2_id ∧
       ∀ qL : K,
-        m185_gl2_ring_casimir_factor J2 qL * m185_gl2_ring_casimir_factor (m185_gl2_inv J2) qL =
+        cas_gl2_ring_casimir_factor J2 qL * cas_gl2_ring_casimir_factor (cas_gl2_inv J2) qL =
           1 + 2 * NonOrderedField.sq qL + NonOrderedField.sq (NonOrderedField.sq qL)) ∧
      -- Witness 2: Pauli i σ_x, i σ_y, i σ_z over ComplexExt F
-     (let iSigmaX : m185_GL2Mat (ComplexExt F) := ⟨0, ComplexExt.I, ComplexExt.I, 0⟩
-      let iSigmaY : m185_GL2Mat (ComplexExt F) := ⟨0, 1, -(1 : ComplexExt F), 0⟩
-      let iSigmaZ : m185_GL2Mat (ComplexExt F) := ⟨ComplexExt.I, 0, 0, -ComplexExt.I⟩
-      (m185_gl2_det iSigmaX = 1 ∧ m185_gl2_trace iSigmaX = 0 ∧
-       m185_gl2_det iSigmaY = 1 ∧ m185_gl2_trace iSigmaY = 0 ∧
-       m185_gl2_det iSigmaZ = 1 ∧ m185_gl2_trace iSigmaZ = 0) ∧
+     (let iSigmaX : cas_GL2Mat (ComplexExt F) := ⟨0, ComplexExt.I, ComplexExt.I, 0⟩
+      let iSigmaY : cas_GL2Mat (ComplexExt F) := ⟨0, 1, -(1 : ComplexExt F), 0⟩
+      let iSigmaZ : cas_GL2Mat (ComplexExt F) := ⟨ComplexExt.I, 0, 0, -ComplexExt.I⟩
+      (cas_gl2_det iSigmaX = 1 ∧ cas_gl2_trace iSigmaX = 0 ∧
+       cas_gl2_det iSigmaY = 1 ∧ cas_gl2_trace iSigmaY = 0 ∧
+       cas_gl2_det iSigmaZ = 1 ∧ cas_gl2_trace iSigmaZ = 0) ∧
       ∀ qL_c : ComplexExt F,
-        m185_gl2_ring_casimir_factor iSigmaX qL_c *
-          m185_gl2_ring_casimir_factor (m185_gl2_inv iSigmaX) qL_c =
+        cas_gl2_ring_casimir_factor iSigmaX qL_c *
+          cas_gl2_ring_casimir_factor (cas_gl2_inv iSigmaX) qL_c =
             1 + 2 * NonOrderedField.sq qL_c + NonOrderedField.sq (NonOrderedField.sq qL_c) ∧
-        m185_gl2_ring_casimir_factor iSigmaY qL_c *
-          m185_gl2_ring_casimir_factor (m185_gl2_inv iSigmaY) qL_c =
+        cas_gl2_ring_casimir_factor iSigmaY qL_c *
+          cas_gl2_ring_casimir_factor (cas_gl2_inv iSigmaY) qL_c =
             1 + 2 * NonOrderedField.sq qL_c + NonOrderedField.sq (NonOrderedField.sq qL_c) ∧
-        m185_gl2_ring_casimir_factor iSigmaZ qL_c *
-          m185_gl2_ring_casimir_factor (m185_gl2_inv iSigmaZ) qL_c =
+        cas_gl2_ring_casimir_factor iSigmaZ qL_c *
+          cas_gl2_ring_casimir_factor (cas_gl2_inv iSigmaZ) qL_c =
             1 + 2 * NonOrderedField.sq qL_c + NonOrderedField.sq (NonOrderedField.sq qL_c)) ∧
      -- Witness 3: Modular SL(2, GF5) diagonal spinor [[z2, 0], [0, z3]] over GF5
-     (let H_gf5 : m185_GL2Mat GF5 := ⟨GF5.z2, GF5.z0, GF5.z0, GF5.z3⟩
-      m185_gl2_det H_gf5 = 1 ∧ m185_gl2_trace H_gf5 = 0 ∧
-      m185_gl2_mul H_gf5 H_gf5 = m185_gl2_neg m185_gl2_id ∧
+     (let H_gf5 : cas_GL2Mat GF5 := ⟨GF5.z2, GF5.z0, GF5.z0, GF5.z3⟩
+      cas_gl2_det H_gf5 = 1 ∧ cas_gl2_trace H_gf5 = 0 ∧
+      cas_gl2_mul H_gf5 H_gf5 = cas_gl2_neg cas_gl2_id ∧
       ∀ qL_5 : GF5,
-        m185_gl2_ring_casimir_factor H_gf5 qL_5 *
-          m185_gl2_ring_casimir_factor (m185_gl2_inv H_gf5) qL_5 =
+        cas_gl2_ring_casimir_factor H_gf5 qL_5 *
+          cas_gl2_ring_casimir_factor (cas_gl2_inv H_gf5) qL_5 =
             1 + 2 * NonOrderedField.sq qL_5 + NonOrderedField.sq (NonOrderedField.sq qL_5))) := by
   have hpartA :
-      ∀ (H : m185_GL2Mat K) (qL : K),
-        m185_gl2_det H ≠ 0 →
-        m185_gl2_mul H (m185_gl2_inv H) = m185_gl2_id ∧
-        m185_gl2_mul (m185_gl2_inv H) H = m185_gl2_id ∧
-        m185_gl2_ring_casimir_factor H qL * m185_gl2_ring_casimir_factor (m185_gl2_inv H) qL =
-          (1 - m185_gl2_trace H * qL + m185_gl2_det H * NonOrderedField.sq qL) *
-          (1 - (m185_gl2_trace H / m185_gl2_det H) * qL +
-            ((1 : K) / m185_gl2_det H) * NonOrderedField.sq qL) := by
+      ∀ (H : cas_GL2Mat K) (qL : K),
+        cas_gl2_det H ≠ 0 →
+        cas_gl2_mul H (cas_gl2_inv H) = cas_gl2_id ∧
+        cas_gl2_mul (cas_gl2_inv H) H = cas_gl2_id ∧
+        cas_gl2_ring_casimir_factor H qL * cas_gl2_ring_casimir_factor (cas_gl2_inv H) qL =
+          (1 - cas_gl2_trace H * qL + cas_gl2_det H * NonOrderedField.sq qL) *
+          (1 - (cas_gl2_trace H / cas_gl2_det H) * qL +
+            ((1 : K) / cas_gl2_det H) * NonOrderedField.sq qL) := by
     intro H qL hD
     have hinv := p185g_nof_gl2_inv_props H hD
     refine ⟨hinv.1, hinv.2.1, ?_⟩
     rw [p185g_nof_det_id_sub_smul H qL,
-        p185g_nof_det_id_sub_smul (m185_gl2_inv H) qL,
+        p185g_nof_det_id_sub_smul (cas_gl2_inv H) qL,
         hinv.2.2.1, hinv.2.2.2]
-  let J2 : m185_GL2Mat K := ⟨0, -(1 : K), 1, 0⟩
-  have hJ2_det : m185_gl2_det J2 = 1 := by
+  let J2 : cas_GL2Mat K := ⟨0, -(1 : K), 1, 0⟩
+  have hJ2_det : cas_gl2_det J2 = 1 := by
     show (0 : K) * 0 - (-(1 : K)) * 1 = 1
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.mul_one,
         _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-  have hJ2_tr : m185_gl2_trace J2 = 0 := _root_.AxiomaticCircuits.add_zero 0
+  have hJ2_tr : cas_gl2_trace J2 = 0 := _root_.AxiomaticCircuits.add_zero 0
   have hJ2_all := p185g_nof_sl2_traceless_half_turn J2 hJ2_det hJ2_tr
-  let iSigmaX : m185_GL2Mat (ComplexExt F) := ⟨0, ComplexExt.I, ComplexExt.I, 0⟩
-  let iSigmaY : m185_GL2Mat (ComplexExt F) := ⟨0, 1, -(1 : ComplexExt F), 0⟩
-  let iSigmaZ : m185_GL2Mat (ComplexExt F) := ⟨ComplexExt.I, 0, 0, -ComplexExt.I⟩
-  have hSX_det : m185_gl2_det iSigmaX = 1 := by
+  let iSigmaX : cas_GL2Mat (ComplexExt F) := ⟨0, ComplexExt.I, ComplexExt.I, 0⟩
+  let iSigmaY : cas_GL2Mat (ComplexExt F) := ⟨0, 1, -(1 : ComplexExt F), 0⟩
+  let iSigmaZ : cas_GL2Mat (ComplexExt F) := ⟨ComplexExt.I, 0, 0, -ComplexExt.I⟩
+  have hSX_det : cas_gl2_det iSigmaX = 1 := by
     show (0 : ComplexExt F) * 0 - ComplexExt.I * ComplexExt.I = 1
     have hIsq : (ComplexExt.I : ComplexExt F) * ComplexExt.I = -(1 : ComplexExt F) :=
       p185g_complex_I_sq
     rw [NonOrderedField.mul_zero, hIsq, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-  have hSX_tr : m185_gl2_trace iSigmaX = 0 := _root_.AxiomaticCircuits.add_zero 0
-  have hSY_det : m185_gl2_det iSigmaY = 1 := by
+  have hSX_tr : cas_gl2_trace iSigmaX = 0 := _root_.AxiomaticCircuits.add_zero 0
+  have hSY_det : cas_gl2_det iSigmaY = 1 := by
     show (0 : ComplexExt F) * 0 - (1 : ComplexExt F) * (-(1 : ComplexExt F)) = 1
     rw [NonOrderedField.mul_zero, _root_.AxiomaticCircuits.one_mul,
         _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-  have hSY_tr : m185_gl2_trace iSigmaY = 0 := _root_.AxiomaticCircuits.add_zero 0
-  have hSZ_det : m185_gl2_det iSigmaZ = 1 := by
+  have hSY_tr : cas_gl2_trace iSigmaY = 0 := _root_.AxiomaticCircuits.add_zero 0
+  have hSZ_det : cas_gl2_det iSigmaZ = 1 := by
     show (ComplexExt.I : ComplexExt F) * (-ComplexExt.I) - (0 : ComplexExt F) * 0 = 1
     have hIsq : (ComplexExt.I : ComplexExt F) * ComplexExt.I = -(1 : ComplexExt F) :=
       p185g_complex_I_sq
     rw [NonOrderedField.mul_neg, hIsq, _root_.AxiomaticCircuits.NonOrderedField.neg_neg,
         NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-  have hSZ_tr : m185_gl2_trace iSigmaZ = 0 := _root_.AxiomaticCircuits.add_neg_cancel ComplexExt.I
+  have hSZ_tr : cas_gl2_trace iSigmaZ = 0 := _root_.AxiomaticCircuits.add_neg_cancel ComplexExt.I
   have hSX_all := p185g_nof_sl2_traceless_half_turn iSigmaX hSX_det hSX_tr
   have hSY_all := p185g_nof_sl2_traceless_half_turn iSigmaY hSY_det hSY_tr
   have hSZ_all := p185g_nof_sl2_traceless_half_turn iSigmaZ hSZ_det hSZ_tr
-  let H_gf5 : m185_GL2Mat GF5 := ⟨GF5.z2, GF5.z0, GF5.z0, GF5.z3⟩
-  have hG5_det : m185_gl2_det H_gf5 = 1 := rfl
-  have hG5_tr : m185_gl2_trace H_gf5 = 0 := rfl
+  let H_gf5 : cas_GL2Mat GF5 := ⟨GF5.z2, GF5.z0, GF5.z0, GF5.z3⟩
+  have hG5_det : cas_gl2_det H_gf5 = 1 := rfl
+  have hG5_tr : cas_gl2_trace H_gf5 = 0 := rfl
   have hG5_all := p185g_nof_sl2_traceless_half_turn H_gf5 hG5_det hG5_tr
   refine ⟨hpartA, ⟨fun H hD1 hT0 => p185g_nof_sl2_traceless_half_turn H hD1 hT0, ?_, ?_, ?_⟩⟩
   · exact ⟨hJ2_det, hJ2_tr, hJ2_all.1, fun qL => (hJ2_all.2 qL).1.trans (hJ2_all.2 qL).2⟩
@@ -16985,11 +16985,11 @@ private theorem p185h_redheffer_left_poly {F : Type _} [OrderedField F]
     have ht2 : (sq t * a) * c = (a * c) * sq t := by
       rw [mul_assoc (sq t) a c, mul_comm (sq t) (a * c)]
     rw [ht1, ht2, mul_sub (a * c) (rL * rR) (sq t),
-        _root_.AxiomaticCircuits.m44_sub_sub_neg (c * rR) ((a * c) * (rL * rR)) ((a * c) * sq t)]
+        _root_.AxiomaticCircuits.clarke_sub_sub_neg (c * rR) ((a * c) * (rL * rR)) ((a * c) * sq t)]
   show ω12 * ((1 : F) - R12 * c) = (ω12 - c * rR) + (a * c) * (rL * rR - sq t)
   rw [h_step1]
   show ω12 - (((1 : F) - a * rL) * rR + sq t * a) * c = _
-  rw [h_term, _root_.AxiomaticCircuits.m44_sub_sub_neg]
+  rw [h_term, _root_.AxiomaticCircuits.clarke_sub_sub_neg]
 
 private theorem p185h_redheffer_right_poly {F : Type _} [OrderedField F]
     (a c rL rR t : F) (h23 : (1 : F) - rR * c ≠ 0) :
@@ -17005,7 +17005,7 @@ private theorem p185h_redheffer_right_poly {F : Type _} [OrderedField F]
     rw [mul_comm rR c, mul_comm a (rL + (sq t * c) / ((1 : F) - c * rR))]
   rw [h_lhs, h_sym]
   have h_sub_swap : ((1 : F) - c * rR) - a * rL = ((1 : F) - a * rL) - c * rR := by
-    rw [_root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add, _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add, add_comm (c * rR) (a * rL)]
+    rw [_root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add, _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add, add_comm (c * rR) (a * rL)]
   rw [h_sub_swap, mul_comm c a, mul_comm rR rL]
 
 private theorem p185h_redheffer_braess_diff {F : Type _} [OrderedField F]
@@ -17015,8 +17015,8 @@ private theorem p185h_redheffer_braess_diff {F : Type _} [OrderedField F]
   let S : F := a * rL + c * rR
   let D : F := rL * rR - sq t
   have h_s1 : ((1 : F) - a * rL) - c * rR = (1 : F) - S :=
-    _root_.AxiomaticCircuits.m44_sub_sub_eq_sub_add (1 : F) (a * rL) (c * rR)
-  rw [h_s1, _root_.AxiomaticCircuits.m44_sub_sub_neg (((1 : F) - S) + (a * c) * D) (1 : F) (a * c)]
+    _root_.AxiomaticCircuits.clarke_sub_sub_eq_sub_add (1 : F) (a * rL) (c * rR)
+  rw [h_s1, _root_.AxiomaticCircuits.clarke_sub_sub_neg (((1 : F) - S) + (a * c) * D) (1 : F) (a * c)]
   have h_cancel1 : (((1 : F) - S) + (a * c) * D) - (1 : F) = (a * c) * D - S := by
     calc (((1 : F) - S) + (a * c) * D) - (1 : F)
       _ = (((a * c) * D + (-S)) + (1 : F)) - (1 : F) := by
@@ -17043,7 +17043,7 @@ private theorem p185h_redheffer_braess_diff {F : Type _} [OrderedField F]
             ← add_assoc (1 : F) (-(sq t)) (rL * rR)]
       rw [h_in]
 
-/-- **Theorem 185.31 (`m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction`)**:
+/-- **Theorem 185.31 (`cas_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction`)**:
     **The Casimir Braess Paradox over `[OrderedField F]`**:
     1. **Classical Conductance Monotonicity Baseline**: adding any positive parallel conductance
        `0 < g_link` strictly increases total conductance `G0 < G0 + g_link`;
@@ -17063,7 +17063,7 @@ private theorem p185h_redheffer_braess_diff {F : Type _} [OrderedField F]
        (`sq (3/5) + sq (4/5) = 1`, zero energy dissipation), destructive Fabry-Pérot path
        interference strictly increases `Ω` from `Ω_open = 5/6` to `Ω_bridged = 14/15`
        (`5/6 < 14/15 ≤ 1`). -/
-theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction
+theorem cas_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction
     {F : Type _} [OrderedField F] :
     (∀ (G0 g_link : F), (0 : F) < g_link → G0 < G0 + g_link) ∧
     (∀ (a c rL rR t : F),
@@ -17122,7 +17122,7 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
       | rw [p185h_one_add_one]
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro G0 g_link hg
-    exact _root_.AxiomaticCircuits.m80_lt_of_add_pos hg rfl
+    exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hg rfl
   · intro a c rL rR t h12 h23
     have hL := p185h_redheffer_left_poly a c rL rR t h12
     have hR := p185h_redheffer_right_poly a c rL rR t h23
@@ -17144,17 +17144,17 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
   · -- Witness A: reciprocal passive pad (r_mid = 1/5, t_mid = 1/5) facing dual r_mirror = 1/2
     have h_fifth_pos : (0 : F) < (1 : F) / 5 := _root_.AxiomaticCircuits.div_pos h1_pos h5_pos
     have h_half_pos : (0 : F) < (1 : F) / 2 := _root_.AxiomaticCircuits.div_pos h1_pos h2_pos
-    have h_neg1_le_0 : -(1 : F) ≤ 0 := _root_.AxiomaticCircuits.m41_neg_nonpos_of_nonneg (le_of_lt h1_pos)
+    have h_neg1_le_0 : -(1 : F) ≤ 0 := _root_.AxiomaticCircuits.pvPn_neg_nonpos_of_nonneg (le_of_lt h1_pos)
     have h_neg1_le_half : -(1 : F) ≤ (1 : F) / 2 :=
       _root_.AxiomaticCircuits.hyst_le_trans h_neg1_le_0 (le_of_lt h_half_pos)
     have h_half_le_1 : (1 : F) / 2 ≤ 1 :=
-      le_of_lt (_root_.AxiomaticCircuits.shared_225_p10_div_lt_one h2_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos rfl))
+      le_of_lt (_root_.AxiomaticCircuits.shared_225_p10_div_lt_one h2_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos rfl))
     have h_neg1_le_fifth : -(1 : F) ≤ (1 : F) / 5 :=
       _root_.AxiomaticCircuits.hyst_le_trans h_neg1_le_0 (le_of_lt h_fifth_pos)
     have h_fifth_le_1 : (1 : F) / 5 ≤ 1 := by
       apply le_of_lt
       apply _root_.AxiomaticCircuits.shared_225_p10_div_lt_one h5_pos
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h4_pos
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h4_pos
       change (1 : F) + p185h_b0 (p185h_b0 ((1 : F))) = p185h_b1 (p185h_b0 ((1 : F)))
       rw [p185h_one_add_b0]
     have h_2_25_le_1 : sq ((1 : F) / 5) + sq ((1 : F) / 5) ≤ 1 := by
@@ -17165,7 +17165,7 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
       apply _root_.AxiomaticCircuits.shared_225_p10_div_lt_one h25_pos
       let n23 : F := p185h_b1 (p185h_b1 (p185h_b1 (p185h_b0 ((1 : F)))))
       have hn23 : (0 : F) < n23 := p185h_b1_pos (p185h_b1_pos (p185h_b1_pos (p185h_b0_pos h1_pos)))
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos hn23
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn23
       change p185h_b0 ((1 : F)) + p185h_b1 (p185h_b1 (p185h_b1 (p185h_b0 ((1 : F))))) =
              p185h_b1 (p185h_b0 (p185h_b0 (p185h_b1 ((1 : F)))))
       repeat first
@@ -17181,11 +17181,11 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
       rw [h2sq]
       apply le_of_lt
       rw [← h11]
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h25_pos h1_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h25_pos h1_pos
       rw [mul_one, one_mul]
       let n21 : F := p185h_b1 (p185h_b0 (p185h_b1 (p185h_b0 ((1 : F)))))
       have hn21 : (0 : F) < n21 := p185h_b1_pos (p185h_b0_pos (p185h_b1_pos (p185h_b0_pos h1_pos)))
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos hn21
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn21
       change p185h_b0 (p185h_b0 ((1 : F))) + p185h_b1 (p185h_b0 (p185h_b1 (p185h_b0 ((1 : F))))) =
              p185h_b1 (p185h_b0 (p185h_b0 (p185h_b1 ((1 : F)))))
       repeat first
@@ -17243,12 +17243,12 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
       rw [h_zero_det, mul_zero, add_zero, h_w12, h_prod_10, ← _root_.AxiomaticCircuits.shared_565_p09_sub_div]
       have h8p1 : (8 : F) + 1 = 9 := rfl
       rw [← h8p1, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq (ne_of_gt h10_pos) (ne_of_gt h5_pos)
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq (ne_of_gt h10_pos) (ne_of_gt h5_pos)
       change p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))) * p185h_b1 (p185h_b0 ((1 : F))) =
              p185h_b0 (p185h_b0 ((1 : F))) * p185h_b0 (p185h_b1 (p185h_b0 ((1 : F))))
       repeat first | rw [p185h_b0_mul] | rw [one_mul]
     have h_34_lt_45 : (3 : F) / 4 < (4 : F) / 5 := by
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h4_pos h5_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h4_pos h5_pos
       have h35 : (3 : F) * 5 = 15 := by
         change p185h_b1 ((1 : F)) * p185h_b1 (p185h_b0 ((1 : F))) =
                p185h_b1 (p185h_b1 (p185h_b1 ((1 : F))))
@@ -17262,16 +17262,16 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
                p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))))
         repeat first | rw [p185h_b0_mul] | rw [one_mul]
       rw [h35, h44']
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos
       change p185h_b1 (p185h_b1 (p185h_b1 ((1 : F)))) + 1 =
              p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))))
       repeat first | rw [p185h_b1_add_one] | rw [p185h_one_add_one]
     have h_45_le_1 : (4 : F) / 5 ≤ 1 := by
       apply le_of_lt
       rw [← h11]
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h5_pos h1_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h5_pos h1_pos
       rw [mul_one, one_mul]
-      exact _root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos rfl
+      exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos rfl
     exact ⟨h_fifth_pos, h_neg1_le_half, h_half_le_1, h_neg1_le_fifth, h_fifth_le_1,
            h_2_25_le_1, h_4_25_le_1, h_open_eq, h_bridged_eq, h_34_lt_45, h_45_le_1⟩
   · -- Witness B: lossless unitary Pythagorean beam-splitter (3/5, -3/5, 4/5), a = 1/3, c = 1/2
@@ -17292,15 +17292,15 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
     have h_35_le_1 : (3 : F) / 5 ≤ 1 := by
       apply le_of_lt
       rw [← h11]
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h5_pos h1_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h5_pos h1_pos
       rw [mul_one, one_mul]
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h2_pos
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h2_pos
       change p185h_b1 ((1 : F)) + p185h_b0 ((1 : F)) = p185h_b1 (p185h_b0 ((1 : F)))
       rw [p185h_b1_add_b0, p185h_one_add_one]
     have h_neg1_le_neg35 : -(1 : F) ≤ -((3 : F) / 5) := by
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [sub_eq_add_neg (-((3 : F) / 5)) (-(1 : F)), neg_neg, add_comm, ← sub_eq_add_neg]
-      exact _root_.AxiomaticCircuits.m52_sub_nonneg_of_le h_35_le_1
+      exact _root_.AxiomaticCircuits.efuse_sub_nonneg_of_le h_35_le_1
     have h_13_12 : ((1 : F) / 3) * ((1 : F) / 2) = (1 : F) / 6 := by
       rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 1 3 1 2 (ne_of_gt h3_pos) (ne_of_gt h2_pos), one_mul]
       have h32 : (3 : F) * 2 = 6 := by
@@ -17325,7 +17325,7 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
           rw [h6m1]
     have h_13_35 : ((1 : F) / 3) * ((3 : F) / 5) = (1 : F) / 5 := by
       rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 1 3 3 5 (ne_of_gt h3_pos) (ne_of_gt h5_pos), one_mul]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (ne_of_gt (OrderedField.mul_pos h3_pos h5_pos)) (ne_of_gt h5_pos)
       rw [one_mul]
     have h_w12_b : (1 : F) - ((1 : F) / 3) * ((3 : F) / 5) = (4 : F) / 5 := by
@@ -17364,7 +17364,7 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
           sub_eq_add_neg ((4 : F) / 5) (-((3 : F) / 10)), neg_neg, ← sub_eq_add_neg,
           p185h_div_add_div 4 5 3 10 (ne_of_gt h5_pos) (ne_of_gt h10_pos)]
       have h_sum11 : ((4 : F) * 10 + (3 : F) * 5) / ((5 : F) * 10) = (11 : F) / 10 := by
-        apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+        apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
           (ne_of_gt (OrderedField.mul_pos h5_pos h10_pos)) (ne_of_gt h10_pos)
         change (p185h_b0 (p185h_b0 ((1 : F))) * p185h_b0 (p185h_b1 (p185h_b0 ((1 : F)))) +
                 p185h_b1 ((1 : F)) * p185h_b1 (p185h_b0 ((1 : F)))) *
@@ -17377,7 +17377,7 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
           | rw [p185h_b0_add_one] | rw [p185h_one_add_b0] | rw [p185h_b1_add_one] | rw [p185h_one_add_b1]
           | rw [p185h_one_add_one]
       rw [h_sum11, _root_.AxiomaticCircuits.shared_184_p185h_div_sub_div 11 10 1 6 (ne_of_gt h10_pos) (ne_of_gt h6_pos)]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (ne_of_gt (OrderedField.mul_pos h10_pos h6_pos)) (ne_of_gt h15_pos)
       rw [sub_mul, one_mul]
       have h_add_eq :
@@ -17394,8 +17394,8 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
           | rw [p185h_one_add_one]
       rw [← h_add_eq, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
     have h_56_lt_1415 : (5 : F) / 6 < (14 : F) / 15 := by
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h6_pos h15_pos
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h9_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h6_pos h15_pos
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h9_pos
       change p185h_b1 (p185h_b0 ((1 : F))) * p185h_b1 (p185h_b1 (p185h_b1 ((1 : F)))) +
              p185h_b1 (p185h_b0 (p185h_b0 ((1 : F)))) =
              p185h_b0 (p185h_b1 (p185h_b1 ((1 : F)))) * p185h_b0 (p185h_b1 ((1 : F)))
@@ -17407,9 +17407,9 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
     have h_1415_le_1 : (14 : F) / 15 ≤ 1 := by
       apply le_of_lt
       rw [← h11]
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h15_pos h1_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h15_pos h1_pos
       rw [mul_one, one_mul]
-      exact _root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos rfl
+      exact _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos rfl
     exact ⟨h_pyth, h_neg1_le_neg35, h_35_le_1, h_open_b, h_bridged_b, h_56_lt_1415, h_1415_le_1⟩
 
 /-! ### 3. Theorem 185.32: Cubic Electrostatic Pull-In Bound vs. Completed-Square Smith Reflection Minimum -/
@@ -17576,7 +17576,7 @@ private theorem p185h_pythagorean_chiral_twin_props {F : Type _} [OrderedField F
       | rw [p185h_one_add_one]
   exact ⟨h_normG, h_mulG, h_sq24_25, h_normP⟩
 
-/-- **Theorem 185.32 (`m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe`)**:
+/-- **Theorem 185.32 (`cas_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe`)**:
     **MEMS Pull-In Catastrophe Elimination via Passive Smith-Chart Chiral Casimir Levitation**:
     Unifying `Module_177` `T177.74` reciprocal pull-in stiction with Smith-chart chiral levitation:
     1. **(a) Reciprocal Dielectric Monotonicity & Pull-In Collapse**:
@@ -17595,7 +17595,7 @@ private theorem p185h_pythagorean_chiral_twin_props {F : Type _} [OrderedField F
        `Ω_chiral(7/25 + δu) - Ω_chiral(7/25) = sq δu > 0` for EVERY `δu ≠ 0` (both compression
        `δu > 0` toward contact and expansion `δu < 0` toward infinity), creating a self-stabilizing
        zero-voltage passive vacuum spring without any series Seeger-Crary capacitor. -/
-theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
+theorem cas_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
     {F : Type _} [OrderedField F] :
     ((∀ (r u : F),
         ComplexExt.normSq (ComplexExt.one - ComplexExt.ofReal u * (⟨sq r, 0⟩ : ComplexExt F)) =
@@ -17655,7 +17655,7 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
     apply _root_.AxiomaticCircuits.lt_of_sub_pos
     rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq ((1 : F) - u1 * sq r) ((1 : F) - u2 * sq r)]
     have h_diff_ab : ((1 : F) - u1 * sq r) - ((1 : F) - u2 * sq r) = (u2 - u1) * sq r := by
-      rw [_root_.AxiomaticCircuits.m44_sub_sub_neg ((1 : F) - u1 * sq r) (1 : F) (u2 * sq r)]
+      rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg ((1 : F) - u1 * sq r) (1 : F) (u2 * sq r)]
       have hc1 : ((1 : F) - u1 * sq r) - (1 : F) = -(u1 * sq r) := by
         calc ((1 : F) - u1 * sq r) - (1 : F)
           _ = (-(u1 * sq r) + (1 : F)) - (1 : F) := by
@@ -17752,7 +17752,7 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
           (4 : F) * (d0 * sq d0) - sq y * ((3 : F) * d0 - y) =
           ((4 : F) * (d0 * sq d0) - (3 : F) * (d0 * sq y)) + sq y * y := by
         rw [mul_sub (sq y) ((3 : F) * d0) y,
-            _root_.AxiomaticCircuits.m44_sub_sub_neg ((4 : F) * (d0 * sq d0)) (sq y * ((3 : F) * d0)) (sq y * y)]
+            _root_.AxiomaticCircuits.clarke_sub_sub_neg ((4 : F) * (d0 * sq d0)) (sq y * ((3 : F) * d0)) (sq y * y)]
         have h_3dy : sq y * ((3 : F) * d0) = (3 : F) * (d0 * sq y) := by
           rw [mul_comm (sq y) ((3 : F) * d0), mul_assoc (3 : F) d0 (sq y)]
         rw [h_3dy]
@@ -17771,7 +17771,7 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
             ← sub_eq_add_neg (A + C) B, add_comm (D - E) B]
       rw [h_rhs1, sub_eq_add_neg (A + C) B, add_assoc (A + C) (-B) (B + (D - E)),
           ← add_assoc (-B) B (D - E), neg_add_cancel B, zero_add]
-      rw [_root_.AxiomaticCircuits.m44_sub_sub_neg C E A]
+      rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg C E A]
       calc (C - E + A) + D
         _ = (A + (C - E)) + D := by rw [add_comm (C - E) A]
         _ = A + (C + (-E + D)) := by
@@ -17795,7 +17795,7 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
         (_root_.AxiomaticCircuits.mul_nonneg (sq_nonneg _) (le_of_lt (add_pos hd0 (OrderedField.mul_pos h3_pos hx_pos))))
         (le_of_lt (_root_.AxiomaticCircuits.inv_pos h27_pos))
     have h_le_bound : sq x * (d0 - x) ≤ ((4 : F) / 27) * (d0 * sq d0) :=
-      _root_.AxiomaticCircuits.m52_le_of_sub_nonneg h_cubic_nonneg
+      _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg h_cubic_nonneg
     have h_k_bound : k * (sq x * (d0 - x)) ≤ ((4 : F) / 27) * k * (d0 * sq d0) := by
       have hm := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h_le_bound (le_of_lt hk)
       have h_reassoc : k * (((4 : F) / 27) * (d0 * sq d0)) = ((4 : F) / 27) * k * (d0 * sq d0) := by
@@ -17814,7 +17814,7 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
       let n18 : F := p185h_b0 (p185h_b1 (p185h_b0 (p185h_b0 ((1 : F)))))
       have hn18 : (0 : F) < n18 :=
         p185h_b0_pos (p185h_b1_pos (p185h_b0_pos (p185h_b0_pos h1_pos)))
-      apply _root_.AxiomaticCircuits.m80_lt_of_add_pos hn18
+      apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn18
       change p185h_b1 (p185h_b1 ((1 : F))) +
              p185h_b0 (p185h_b1 (p185h_b0 (p185h_b0 ((1 : F))))) =
              p185h_b1 (p185h_b0 (p185h_b0 (p185h_b1 ((1 : F)))))
@@ -17856,12 +17856,12 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
 
 /-! ### 4. Theorem 185.33: `N`-Port Boucherot Gyrator-Bank Short-Circuit Current Isolation -/
 
-/-- **Theorem 185.33 (`m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall`)**:
+/-- **Theorem 185.33 (`cas_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall`)**:
     **`N`-Port Boucherot Gyrator-Bank Short-Circuit Isolation (with `N = 10^6` `finSum` Instantiation)**:
-    Using `m177_nPortGyratorBank` and `m177_nPortLoadTermination` from `M185Spine`:
+    Using `smc_nPortGyratorBank` and `smc_nPortLoadTermination` from `M185Spine`:
     1. **Universal `N`-Port Lossless Gyrator Short-Circuit Isolation over `[NonOrderedField K]`**:
        In an `N`-port parallel load array coupled to common voltage bus
-       `vIn p = V_bus` through `m177_nPortGyratorBank N X` (`∀ p, X p ≠ 0`), `m177_nPortGyratorBank N X`
+       `vIn p = V_bus` through `smc_nPortGyratorBank N X` (`∀ p, X p ≠ 0`), `smc_nPortGyratorBank N X`
        is strictly lossless; every shorted port `i` (`Zload i = 0`) has `vTerm i = 0` AND
        draws **zero input bus current** (`iIn i = 0`, inverted into an open circuit at the bus),
        while every non-shorted port `j` (`Zload j ≠ 0`) maintains
@@ -17874,19 +17874,19 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
     3. **Explicit `N = 1,000,000`-Tile (`999,999` Punctured Tiles, `1` Survivor) Realization**:
        At `N = 1000000` with `999,999` dead-shorted tiles (`castSuccFin idx` for `idx : Fin 999999`)
        and lone survivor `s0 = lastFin 999999` (`Z_surv ≠ 0`), an explicit constructive `1,000,000`-port
-       solution satisfies the composed `m177_OpenPortECat F` relation with `iIn (castSuccFin idx) = 0`
+       solution satisfies the composed `smc_OpenPortECat F` relation with `iIn (castSuccFin idx) = 0`
        on all `999,999` punctured tiles, exact unperturbed survivor voltage `vTerm s0 = Z_surv * (V_bus / X0)`,
        total `1,000,000`-tile bus current `finSum 1000000 iIn = (Z_surv * V_bus) / sq X0`, and
        total `1,000,000`-tile bus power `dot (fun _ => V_bus) iIn = Z_surv * sq (V_bus / X0)`. -/
-theorem m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall
+theorem cas_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall
     {K : Type _} [NonOrderedField K] {F : Type _} [OrderedField F] :
     (∀ (N : Nat) (X Zload : Fin N → K)
        (V_bus : K) (iIn vTerm iTerm : Fin N → K),
       (∀ p : Fin N, X p ≠ 0) →
-      ((m177_OpenPortECat K).comp (m177_nPortGyratorBank N X)
-                                  (m177_nPortLoadTermination N Zload)).rel
+      ((smc_OpenPortECat K).comp (smc_nPortGyratorBank N X)
+                                  (smc_nPortLoadTermination N Zload)).rel
         (fun _ => V_bus) iIn vTerm iTerm →
-      m177_isLosslessOpenPort (m177_nPortGyratorBank N X) ∧
+      smc_isLosslessOpenPort (smc_nPortGyratorBank N X) ∧
       (∀ i : Fin N, Zload i = 0 → vTerm i = 0 ∧ iIn i = 0) ∧
       (∀ j : Fin N, Zload j ≠ 0 →
         vTerm j = Zload j * (V_bus / X j) ∧
@@ -17894,7 +17894,7 @@ theorem m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firew
     (∀ (m k : Nat) (V_bus X0 : F) (Z_surv : Fin k → F),
       X0 ≠ 0 →
       finSum (m + k)
-        (m177_appendVec (fun _ : Fin m => (0 : F))
+        (smc_appendVec (fun _ : Fin m => (0 : F))
                         (fun q : Fin k => (Z_surv q * V_bus) / sq X0)) =
         (V_bus / sq X0) * finSum k Z_surv) ∧
     (∀ (V_bus X0 Z_surv : F),
@@ -17902,9 +17902,9 @@ theorem m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firew
       let s0 : Fin 1000000 := lastFin 999999
       let Z_million : Fin 1000000 → F := fun p => if s0 = p then Z_surv else 0
       ∃ (iIn_m vTerm_m iTerm_m : Fin 1000000 → F),
-        ((m177_OpenPortECat F).comp
-          (m177_nPortGyratorBank 1000000 (fun _ => X0))
-          (m177_nPortLoadTermination 1000000 Z_million)).rel
+        ((smc_OpenPortECat F).comp
+          (smc_nPortGyratorBank 1000000 (fun _ => X0))
+          (smc_nPortLoadTermination 1000000 Z_million)).rel
             (fun _ => V_bus) iIn_m vTerm_m iTerm_m ∧
         (∀ idx : Fin 999999,
           Z_million (castSuccFin idx) = 0 ∧
@@ -17915,11 +17915,11 @@ theorem m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firew
         dot (fun _ : Fin 1000000 => V_bus) iIn_m = Z_surv * sq (V_bus / X0)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro N X Zload V_bus iIn vTerm iTerm hX hRel
-    have h177 := m177_arbitrary_n_port_boucherot_fault_firewall_synthesis N X Zload hX
+    have h177 := smc_arbitrary_n_port_boucherot_fault_firewall_synthesis N X Zload hX
     rcases hRel with ⟨vMid, iMid, ⟨h_gyr1, h_gyr2⟩, ⟨h_load, h_vTerm, h_iTerm⟩⟩
     have hRel_copy :
-        ((m177_OpenPortECat K).comp (m177_nPortGyratorBank N X)
-                                    (m177_nPortLoadTermination N Zload)).rel
+        ((smc_OpenPortECat K).comp (smc_nPortGyratorBank N X)
+                                    (smc_nPortLoadTermination N Zload)).rel
           (fun _ => V_bus) iIn vTerm iTerm :=
       ⟨vMid, iMid, ⟨h_gyr1, h_gyr2⟩, ⟨h_load, h_vTerm, h_iTerm⟩⟩
     rcases h177.2 (fun _ => V_bus) iIn vTerm iTerm hRel_copy with
@@ -17937,7 +17937,7 @@ theorem m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firew
         rw [h_vTerm j, h_load j, hiMid_exact j]
       exact ⟨hvTj, hHealthy j hZj⟩
   · intro m k V_bus X0 Z_surv _hX0
-    rw [(m177_nof_finSum_append_and_dot_append (K := F)).1 m k
+    rw [(smc_nof_finSum_append_and_dot_append (K := F)).1 m k
           (fun _ : Fin m => (0 : F))
           (fun q : Fin k => (Z_surv q * V_bus) / sq X0),
         _root_.AxiomaticCircuits.finSum_zero, zero_add]
@@ -18017,8 +18017,8 @@ theorem m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firew
           exact (if_neg hsp).symm
       rw [h_ite_i,
           _root_.AxiomaticCircuits.finSum_ite_eq 1000000 s0 (fun _ => (Z_surv * V_bus) / sq X0)]
-    · rw [← m175_nof_dot_eq_ordered_dot]
-      unfold m175_nof_dot
+    · rw [← nofFld_nof_dot_eq_ordered_dot]
+      unfold nofFld_nof_dot
       have h_ite_p :
           finSum 1000000 (fun p : Fin 1000000 => V_bus * iIn_m p) =
           finSum 1000000
@@ -18115,7 +18115,7 @@ private theorem p185h_cayley_chiral_map {F : Type _} [OrderedField F] :
       rw [h_num8, h_den10]
       apply _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (ne_of_gt (_root_.AxiomaticCircuits.div_pos h10_pos h9_pos))
       rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 4 5 10 9 (ne_of_gt h5_pos) (ne_of_gt h9_pos)]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (ne_of_gt h9_pos) (ne_of_gt (OrderedField.mul_pos h5_pos h9_pos))
       change p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))) *
                (p185h_b1 (p185h_b0 ((1 : F))) * p185h_b1 (p185h_b0 (p185h_b0 ((1 : F))))) =
@@ -18132,7 +18132,7 @@ private theorem p185h_cayley_chiral_map {F : Type _} [OrderedField F] :
       rw [h2_13, h_den10]
       apply _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (ne_of_gt (_root_.AxiomaticCircuits.div_pos h10_pos h9_pos))
       rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 3 5 10 9 (ne_of_gt h5_pos) (ne_of_gt h9_pos)]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (ne_of_gt h3_pos) (ne_of_gt (OrderedField.mul_pos h5_pos h9_pos))
       change p185h_b0 ((1 : F)) *
                (p185h_b1 (p185h_b0 ((1 : F))) * p185h_b1 (p185h_b0 (p185h_b0 ((1 : F))))) =
@@ -18155,7 +18155,7 @@ private theorem p185h_cayley_chiral_map {F : Type _} [OrderedField F] :
     rw [h_G13]
     exact h_twins.2.1
 
-/-- **Theorem 185.34 (`m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover`)**:
+/-- **Theorem 185.34 (`cas_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover`)**:
     **300 K Room-Temperature Johnson-Nyquist Thermal-Casimir (`n = 0` Matsubara Mode `ω → 0`)
     vs. AC Quantum-Wick (`ω = ω_0 > 0`) Gyrator Crossover over `[OrderedField F]`**:
     1. **(a) `L-C-L` Resonant Boucherot T-Gyrator AC Levitation vs. `n = 0` Static Matsubara Collapse**:
@@ -18178,7 +18178,7 @@ private theorem p185h_cayley_chiral_map {F : Type _} [OrderedField F] :
          `n = 0` static Matsubara mode `hw = 0` (`T = 300 K`, `kB > 0`) to `E_CW(kB * 300, 0) = kB * 300 > 0`,
          sustaining strictly positive room-temperature thermal-Casimir levitation restoring energy
          `(kB * 300) * (Ω_chiral(7/25 + δu) - Ω_chiral(7/25)) = (kB * 300) * sq δu > 0` for all `δu ≠ 0`. -/
-theorem m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
+theorem cas_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
     {F : Type _} [OrderedField F] :
     let Γ_fn : F → ComplexExt F :=
       fun χ => ⟨((1 : F) - sq χ) / ((1 : F) + sq χ), ((2 : F) * χ) / ((1 : F) + sq χ)⟩
@@ -18245,7 +18245,7 @@ theorem m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
   rcases h_cayley with ⟨_hG0, hP0_raw, _hG13, hP13_raw⟩
   have hP0 : Γ_fn 0 * Γ_fn 0 = ComplexExt.one := hP0_raw
   have hP13 : Γ_fn ((1 : F) / 3) * Γ_fn ((1 : F) / 3) = ⟨(7 : F) / 25, (24 : F) / 25⟩ := hP13_raw
-  have h32 := m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe (F := F)
+  have h32 := cas_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe (F := F)
   refine ⟨?_, ⟨?_, ?_, ?_⟩⟩
   · intro ω0 L C hω0 hL hC h_res
     have hX0_pos : (0 : F) < ω0 * L := OrderedField.mul_pos hω0 hL
@@ -18253,7 +18253,7 @@ theorem m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
     have hLC_prod : (ω0 * L) * (ω0 * C) = 1 := by
       rw [h_res, mul_comm, NonOrderedField.mul_div_cancel_left (1 : F) (ne_of_gt hYC_pos)]
     have h_ratio_13 : (ω0 * L) / ((3 : F) * (ω0 * L)) = (1 : F) / 3 := by
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (ne_of_gt (OrderedField.mul_pos h3_pos hX0_pos)) (ne_of_gt h3_pos)
       rw [one_mul, mul_comm (ω0 * L) 3]
     have h_kvl_kcl_ac :
@@ -18394,7 +18394,7 @@ theorem m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
           _ = v1 * (g_m * v2) := by rw [mul_comm v2 g_m]
       rw [h_comm_g, add_neg_cancel]
     have h_gm_ratio : g_m / ((3 : F) * g_m) = (1 : F) / 3 := by
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
         (ne_of_gt (OrderedField.mul_pos h3_pos hgm)) (ne_of_gt h3_pos)
       rw [one_mul, mul_comm g_m 3]
     refine ⟨hgm_ne, h_lossless, ?_⟩
@@ -18439,7 +18439,7 @@ theorem m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
     have hBm1 : (((1 : F) + x / 2) / d) - 1 = x / d := by
       have h_numx : ((1 : F) + x / 2) - d = x := by
         show ((1 : F) + x / 2) - ((1 : F) - x / 2) = x
-        rw [_root_.AxiomaticCircuits.m44_sub_sub_neg ((1 : F) + x / 2) (1 : F) (x / 2),
+        rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg ((1 : F) + x / 2) (1 : F) (x / 2),
             add_comm (1 : F) (x / 2), _root_.AxiomaticCircuits.ord_add_sub_cancel_right,
             ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div]
         apply _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul h2_ne
@@ -18455,7 +18455,7 @@ theorem m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
     have h_quot : ((2 : F) / d) / (x / d) = (2 : F) / x := by
       apply _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (ne_of_gt (_root_.AxiomaticCircuits.div_pos hx_pos hd_pos))
       rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 2 x x d hx_ne hd_ne]
-      apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq hd_ne (NonOrderedField.mul_ne_zero hx_ne hd_ne)
+      apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq hd_ne (NonOrderedField.mul_ne_zero hx_ne hd_ne)
       rw [mul_assoc (2 : F) x d, mul_comm x d, ← mul_assoc (2 : F) d x]
     rw [h_quot, _root_.AxiomaticCircuits.ord_div_eq_div_mul_div hw 2 2 x h2_ne hx_ne]
     apply _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (NonOrderedField.mul_ne_zero h2_ne hx_ne)
@@ -18524,7 +18524,7 @@ private theorem p185h_sq_thousand_eq_million {F : Type _} [OrderedField F] :
     | rw [p185h_b0_add_one] | rw [p185h_one_add_b0] | rw [p185h_b1_add_one] | rw [p185h_one_add_b1]
     | rw [p185h_one_add_one]
 
-/-- **Theorem 185.35 (`m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget`)**:
+/-- **Theorem 185.35 (`cas_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget`)**:
     **Hardware Tolerance Quadratic Null Stability & Parasitic `R_on + R_esr` Clausius Budget**:
     1. **(a) Quadratic Null Stability of Kramers & Zobel Cloaks**:
        - When hardware component tolerance `ε_tol` perturbs an exact reflection null `Γ(0) = 0`
@@ -18542,7 +18542,7 @@ private theorem p185h_sq_thousand_eq_million {F : Type _} [OrderedField F] :
          `Q_esr(N) = finSum N (fun k => dt * (R_on + R_esr) * sq (i_sw k))` satisfies `0 ≤ Q_esr(N)`
          unconditionally for `0 ≤ dt`, and `0 < Q_esr(N)` whenever `0 < dt` and any `i_sw k0 ≠ 0`,
          cleanly separating reactive Casimir energy increments `dE_cas` from parasitic heat. -/
-theorem m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
+theorem cas_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
     {F : Type _} [OrderedField F] :
     ((∀ (q α ε_tol : F),
         (1 : F) - sq q * sq (α * ε_tol) = (1 : F) - (sq q * sq α) * sq ε_tol) ∧
@@ -18576,7 +18576,7 @@ theorem m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
     exact sq_pos_of_ne_zero (ne_of_gt h1000_pos)
   have h_leak_cancel : ∀ x : F, (1 : F) - ((1 : F) - x) = x := by
     intro x
-    rw [_root_.AxiomaticCircuits.m44_sub_sub_neg (1 : F) (1 : F) x, sub_self, zero_add]
+    rw [_root_.AxiomaticCircuits.clarke_sub_sub_neg (1 : F) (1 : F) x, sub_self, zero_add]
   have h_sq_inv1000 : sq ((1 : F) / 1000) = (1 : F) / 1000000 := by
     rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F 1 1000 (ne_of_gt h1000_pos), p185h_sq_thousand_eq_million]
     have h1sq : sq (1 : F) = 1 := one_mul 1
@@ -18649,7 +18649,7 @@ theorem m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
 
 /-! ### 7. Theorem 185.36: Categorical Casimir Cohomology 8-Part Grand Frontier Master Synthesis -/
 
-/-- **Theorem 185.36 (`m185_categorical_casimir_cohomology_grand_frontier_synthesis`)**:
+/-- **Theorem 185.36 (`cas_categorical_casimir_cohomology_grand_frontier_synthesis`)**:
     **Module 185 8-Part Categorical Casimir Cohomology Grand Frontier Master Synthesis**:
     Simultaneously machine-certifies the headline constructive witnesses across all 5 Tiers of
     Module 185 in a single unified statement over `[OrderedField F]` (and `GF5`):
@@ -18671,7 +18671,7 @@ theorem m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
     8. **Tier V — Single-Nonzero `finSum 1000000` Sifting & `0.1%` Tolerance `10^(-6)` Quadratic Floor**:
        `sq (1/1000) = 1/1000000` and exact single-survivor `1,000,000`-port bus current isolation
        `finSum 1000000 (fun p => if lastFin 999999 = p then (Z_surv * V_bus) / sq X0 else 0) = (Z_surv * V_bus) / sq X0`. -/
-theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
+theorem cas_categorical_casimir_cohomology_grand_frontier_synthesis
     {F : Type _} [OrderedField F] :
     (((3 : F) / 4) * ((68 : F) / 81) = ((8 : F) / 9) * ((17 : F) / 24) ∧
      ((3 : F) / 4) * ((68 : F) / 81) = (17 : F) / 27 ∧
@@ -18729,13 +18729,13 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
       (p185h_b0_pos (p185h_b0_pos (p185h_b1_pos (p185h_b0_pos (p185h_b0_pos (p185h_b0_pos
         (p185h_b1_pos (p185h_b1_pos (p185h_b1_pos (p185h_b0_pos (p185h_b0_pos h1_pos))))))))))))))))
   have h11 : (1 : F) / 1 = 1 := _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (ne_of_gt h1_pos) (one_mul 1).symm
-  have h31 := m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction (F := F)
-  have h32 := m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe (F := F)
-  have h35 := m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget (F := F)
+  have h31 := cas_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction (F := F)
+  have h32 := cas_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe (F := F)
+  have h35 := cas_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget (F := F)
   -- (1) Tier I: Rational & GF5 3-Cavity Hochschild Cocycle
   have h_cocycle_L : ((3 : F) / 4) * ((68 : F) / 81) = (17 : F) / 27 := by
     rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 3 4 68 81 (ne_of_gt h4_pos) (ne_of_gt h81_pos)]
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
       (ne_of_gt (OrderedField.mul_pos h4_pos h81_pos)) (ne_of_gt h27_pos)
     change (p185h_b1 ((1 : F)) * p185h_b0 (p185h_b0 (p185h_b1 (p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))))))) *
              p185h_b1 (p185h_b1 (p185h_b0 (p185h_b1 ((1 : F))))) =
@@ -18749,7 +18749,7 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
       | rw [p185h_one_add_one]
   have h_cocycle_R : ((8 : F) / 9) * ((17 : F) / 24) = (17 : F) / 27 := by
     rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 8 9 17 24 (ne_of_gt h9_pos) (ne_of_gt h24_pos)]
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
       (ne_of_gt (OrderedField.mul_pos h9_pos h24_pos)) (ne_of_gt h27_pos)
     change (p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))) *
               p185h_b1 (p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))))) *
@@ -18784,16 +18784,16 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
     rw [h_63_65, h_64_64]
   have h_boyer_lt1 : (4095 : F) / 4096 < 1 := by
     rw [← h11]
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h4096_pos h1_pos
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h4096_pos h1_pos
     rw [mul_one, one_mul]
-    apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos
+    apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos
     change p185h_b1 (p185h_b1 (p185h_b1 (p185h_b1 (p185h_b1 (p185h_b1
              (p185h_b1 (p185h_b1 (p185h_b1 (p185h_b1 (p185h_b1 ((1 : F)))))))))))) + 1 =
            p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0
              (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 ((1 : F)))))))))))))
     repeat first | rw [p185h_b1_add_one] | rw [p185h_one_add_one]
   have h_boyer_gt1 : (1 : F) < (65 : F) / 64 :=
-    _root_.AxiomaticCircuits.m82_one_lt_div_of_pos_of_lt h64_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos rfl)
+    _root_.AxiomaticCircuits.stMeta_one_lt_div_of_pos_of_lt h64_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos rfl)
   -- (5) Tier III: 4D Tesseract 231361/160000 > 1 vs 3D Cuboid 91/100 < 1
   have h_tess_sq : sq ((481 : F) / 400) = (231361 : F) / 160000 := by
     rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F 481 400 (ne_of_gt h400_pos)]
@@ -18824,9 +18824,9 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
     rw [h481_sq, h400_sq]
   have h_3d_lt1 : (91 : F) / 100 < 1 := by
     rw [← h11]
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h100_pos h1_pos
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h100_pos h1_pos
     rw [mul_one, one_mul]
-    apply _root_.AxiomaticCircuits.m80_lt_of_add_pos h9_pos
+    apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h9_pos
     change p185h_b1 (p185h_b1 (p185h_b0 (p185h_b1 (p185h_b1 (p185h_b0 ((1 : F))))))) +
            p185h_b1 (p185h_b0 (p185h_b0 ((1 : F)))) =
            p185h_b0 (p185h_b0 (p185h_b1 (p185h_b0 (p185h_b0 (p185h_b1 ((1 : F)))))))
@@ -18835,7 +18835,7 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
       | rw [p185h_b0_add_one] | rw [p185h_one_add_b0] | rw [p185h_b1_add_one] | rw [p185h_one_add_b1]
       | rw [p185h_one_add_one]
   have h_4d_gt1 : (1 : F) < (231361 : F) / 160000 := by
-    apply _root_.AxiomaticCircuits.m82_one_lt_div_of_pos_of_lt h160000_pos
+    apply _root_.AxiomaticCircuits.stMeta_one_lt_div_of_pos_of_lt h160000_pos
     -- 231361 - 160000 = 71361 > 0
     let n71361 : F :=
       p185h_b1 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b1 (p185h_b1
@@ -18845,7 +18845,7 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
       p185h_b1_pos (p185h_b0_pos (p185h_b0_pos (p185h_b0_pos (p185h_b0_pos (p185h_b0_pos
         (p185h_b1_pos (p185h_b1_pos (p185h_b0_pos (p185h_b1_pos (p185h_b1_pos (p185h_b0_pos
           (p185h_b1_pos (p185h_b0_pos (p185h_b0_pos (p185h_b0_pos h1_pos)))))))))))))))
-    apply _root_.AxiomaticCircuits.m80_lt_of_add_pos hn71361
+    apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn71361
     change p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0
              (p185h_b1 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b1 (p185h_b1 (p185h_b1
                (p185h_b0 (p185h_b0 ((1 : F)))))))))))))))))) +
@@ -18889,7 +18889,7 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
     let n80 : F := p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b1 (p185h_b0 ((1 : F)))))))
     have hn80 : (0 : F) < n80 :=
       p185h_b0_pos (p185h_b0_pos (p185h_b0_pos (p185h_b0_pos (p185h_b1_pos (p185h_b0_pos h1_pos)))))
-    apply _root_.AxiomaticCircuits.m80_lt_of_add_pos hn80
+    apply _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn80
     change p185h_b0 (p185h_b0 (p185h_b1 (p185h_b0 ((1 : F))))) +
            p185h_b0 (p185h_b0 (p185h_b0 (p185h_b0 (p185h_b1 (p185h_b0 ((1 : F))))))) =
            p185h_b0 (p185h_b0 (p185h_b1 (p185h_b0 (p185h_b0 (p185h_b1 ((1 : F)))))))
@@ -18917,7 +18917,7 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
     rw [h_den54]
     apply _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (ne_of_gt (_root_.AxiomaticCircuits.div_pos h5_pos h4_pos))
     rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 2 5 5 4 (ne_of_gt h5_pos) (ne_of_gt h4_pos)]
-    apply _root_.AxiomaticCircuits.m66_div_eq_div_of_mul_eq
+    apply _root_.AxiomaticCircuits.ptSym_div_eq_div_of_mul_eq
       (ne_of_gt h2_pos) (ne_of_gt (OrderedField.mul_pos h5_pos h4_pos))
     change (1 : F) * (p185h_b1 (p185h_b0 ((1 : F))) * p185h_b0 (p185h_b0 ((1 : F)))) =
            (p185h_b0 ((1 : F)) * p185h_b1 (p185h_b0 ((1 : F)))) * p185h_b0 ((1 : F))
@@ -18967,14 +18967,14 @@ end M185PartHEmergentHardwareFirewallsAndMasterSynthesis
 end M185CategoricalCasimirCohomologyModule
 
 
-/-- Ambient single-object `m177_ECategory` of `2×2` `GL/Mat(2, K)` 2-port ABCD transfer matrices
-    `m185_PendrySL2 K` on which `m185_pendryDetFunctor` is a monoid/category homomorphism;
-    the `det = 1` unimodular subcategory is `m185_VerifiedSL2` in `M185.lean`. -/
-def m185_PendrySL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
-  Hom := fun _ _ => m185_PendrySL2 K
+/-- Ambient single-object `smc_ECategory` of `2×2` `GL/Mat(2, K)` 2-port ABCD transfer matrices
+    `cas_PendrySL2 K` on which `cas_pendryDetFunctor` is a monoid/category homomorphism;
+    the `det = 1` unimodular subcategory is `cas_VerifiedSL2` in `M185.lean`. -/
+def cas_PendrySL2Cat (K : Type u) [NonOrderedField K] : smc_ECategory Unit where
+  Hom := fun _ _ => cas_PendrySL2 K
   equiv := fun M1 M2 => M1 = M2
-  id := fun _ => m185_pendryId
-  comp := fun M1 M2 => m185_pendryMul M1 M2
+  id := fun _ => cas_pendryId
+  comp := fun M1 M2 => cas_pendryMul M1 M2
   equiv_refl := fun _ => rfl
   equiv_symm := fun h => h.symm
   equiv_trans := fun h1 h2 => h1.trans h2
@@ -18982,11 +18982,11 @@ def m185_PendrySL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit whe
   id_comp := fun M => by
     let cr := univNoFToCommRingCore K
     cases M with | mk a b c d =>
-    unfold m185_pendryMul m185_pendryId; dsimp only
+    unfold cas_pendryMul cas_pendryId; dsimp only
     change ({ a := cr.add (cr.mul cr.one a) (cr.mul cr.zero c)
               b := cr.add (cr.mul cr.one b) (cr.mul cr.zero d)
               c := cr.add (cr.mul cr.zero a) (cr.mul cr.one c)
-              d := cr.add (cr.mul cr.zero b) (cr.mul cr.one d) } : m185_PendrySL2 K) = ⟨a, b, c, d⟩
+              d := cr.add (cr.mul cr.zero b) (cr.mul cr.one d) } : cas_PendrySL2 K) = ⟨a, b, c, d⟩
     rw [cr.one_mul, AlgebraStd.Ring.zero_mul cr, cr.add_zero,
         cr.one_mul, AlgebraStd.Ring.zero_mul cr, cr.add_zero,
         AlgebraStd.Ring.zero_mul cr, cr.one_mul, cr.zero_add,
@@ -18994,17 +18994,17 @@ def m185_PendrySL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit whe
   comp_id := fun M => by
     let cr := univNoFToCommRingCore K
     cases M with | mk a b c d =>
-    unfold m185_pendryMul m185_pendryId; dsimp only
+    unfold cas_pendryMul cas_pendryId; dsimp only
     change ({ a := cr.add (cr.mul a cr.one) (cr.mul b cr.zero)
               b := cr.add (cr.mul a cr.zero) (cr.mul b cr.one)
               c := cr.add (cr.mul c cr.one) (cr.mul d cr.zero)
-              d := cr.add (cr.mul c cr.zero) (cr.mul d cr.one) } : m185_PendrySL2 K) = ⟨a, b, c, d⟩
+              d := cr.add (cr.mul c cr.zero) (cr.mul d cr.one) } : cas_PendrySL2 K) = ⟨a, b, c, d⟩
     rw [cr.mul_one, AlgebraStd.Ring.mul_zero cr, cr.add_zero,
         AlgebraStd.Ring.mul_zero cr, cr.mul_one, cr.zero_add,
         cr.mul_one, AlgebraStd.Ring.mul_zero cr, cr.add_zero,
         AlgebraStd.Ring.mul_zero cr, cr.mul_one, cr.zero_add]
   assoc := fun M1 M2 M3 => by
-    unfold m185_pendryMul; dsimp only
+    unfold cas_pendryMul; dsimp only
     have hcell : ∀ x1 x2 y1 y2 z1 z2 w1 w2 : K,
         (x1 * y1 + x2 * z1) * w1 + (x1 * y2 + x2 * z2) * w2 =
         x1 * (y1 * w1 + y2 * w2) + x2 * (z1 * w1 + z2 * w2) := by
@@ -19020,8 +19020,8 @@ def m185_PendrySL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit whe
           ← NonOrderedField.add_assoc (x1 * (y1 * w1))]
     rw [hcell, hcell, hcell, hcell]
 
-/-- Single-object multiplicative scalar `m177_ECategory` over `K`. -/
-def m185_ScalarMulCat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
+/-- Single-object multiplicative scalar `smc_ECategory` over `K`. -/
+def cas_ScalarMulCat (K : Type u) [NonOrderedField K] : smc_ECategory Unit where
   Hom := fun _ _ => K
   equiv := fun x y => x = y
   id := fun _ => 1
@@ -19048,12 +19048,12 @@ private def p185_det2RHS : AlgebraStd.PolyExpr :=
 private theorem p185_det2_norm_eq :
     AlgebraStd.normalizePoly p185_det2LHS = AlgebraStd.normalizePoly p185_det2RHS := rfl
 
-/-- Determinant `m177_EFunctor` from `m185_PendrySL2Cat K` to `m185_ScalarMulCat K`. -/
-def m185_pendryDetFunctor (K : Type u) [NonOrderedField K] :
-    m177_EFunctor (m185_PendrySL2Cat K) (m185_ScalarMulCat K) where
+/-- Determinant `smc_EFunctor` from `cas_PendrySL2Cat K` to `cas_ScalarMulCat K`. -/
+def cas_pendryDetFunctor (K : Type u) [NonOrderedField K] :
+    smc_EFunctor (cas_PendrySL2Cat K) (cas_ScalarMulCat K) where
   obj := fun u => u
-  map := fun M => m185_pendryDet (K := K) M
-  map_congr := fun h => by change m185_pendryDet _ = m185_pendryDet _; rw [h]
+  map := fun M => cas_pendryDet (K := K) M
+  map_congr := fun h => by change cas_pendryDet _ = cas_pendryDet _; rw [h]
   map_id := fun _ => by
     let cr := univNoFToCommRingCore K
     show cr.sub (cr.mul cr.one cr.one) (cr.mul cr.zero cr.zero) = cr.one
@@ -19070,45 +19070,45 @@ def m185_pendryDetFunctor (K : Type u) [NonOrderedField K] :
 section Track7M185Part1UnimodularPendry
 
 /-- Unimodular (`det = 1`) predicate carving `SL(2, K)` out of the ambient `GL/Mat(2, K)`
-    transfer-matrix carrier `m185_PendrySL2 K`. -/
-def m185_IsUnimodularPendry {K : Type u} [NonOrderedField K] (M : m185_PendrySL2 K) : Prop :=
-  m185_pendryDet M = 1
+    transfer-matrix carrier `cas_PendrySL2 K`. -/
+def cas_IsUnimodularPendry {K : Type u} [NonOrderedField K] (M : cas_PendrySL2 K) : Prop :=
+  cas_pendryDet M = 1
 
-/-- Explicit alias clarifying that `m185_PendrySL2Cat K` is the ambient `GL/Mat(2, K)` category
+/-- Explicit alias clarifying that `cas_PendrySL2Cat K` is the ambient `GL/Mat(2, K)` category
     of all `2×2` ABCD transfer matrices; the `det = 1` unimodular subcategory is
-    `m185_PendryUnimodularSL2Cat K` (and `m185_VerifiedSL2 K` in `M185.lean`). -/
-abbrev m185_PendryGL2MatCat (K : Type u) [NonOrderedField K] := m185_PendrySL2Cat K
+    `cas_PendryUnimodularSL2Cat K` (and `cas_VerifiedSL2 K` in `M185.lean`). -/
+abbrev cas_PendryGL2MatCat (K : Type u) [NonOrderedField K] := cas_PendrySL2Cat K
 
 /-- The `2×2` identity transfer matrix is unimodular (`det = 1`). -/
-theorem m185_isUnimodularPendry_id {K : Type u} [NonOrderedField K] :
-    m185_IsUnimodularPendry (m185_pendryId (K := K)) :=
-  (m185_pendryDetFunctor K).map_id ()
+theorem cas_isUnimodularPendry_id {K : Type u} [NonOrderedField K] :
+    cas_IsUnimodularPendry (cas_pendryId (K := K)) :=
+  (cas_pendryDetFunctor K).map_id ()
 
 /-- Unimodular (`det = 1`) transfer matrices are closed under cascade multiplication. -/
-theorem m185_isUnimodularPendry_mul {K : Type u} [NonOrderedField K]
-    {M1 M2 : m185_PendrySL2 K}
-    (h1 : m185_IsUnimodularPendry M1) (h2 : m185_IsUnimodularPendry M2) :
-    m185_IsUnimodularPendry (m185_pendryMul M1 M2) := by
-  unfold m185_IsUnimodularPendry at h1 h2 ⊢
-  have hmul : m185_pendryDet (m185_pendryMul M1 M2) =
-              m185_pendryDet M1 * m185_pendryDet M2 :=
-    (m185_pendryDetFunctor K).map_comp (A := ()) (B := ()) (E := ()) M1 M2
+theorem cas_isUnimodularPendry_mul {K : Type u} [NonOrderedField K]
+    {M1 M2 : cas_PendrySL2 K}
+    (h1 : cas_IsUnimodularPendry M1) (h2 : cas_IsUnimodularPendry M2) :
+    cas_IsUnimodularPendry (cas_pendryMul M1 M2) := by
+  unfold cas_IsUnimodularPendry at h1 h2 ⊢
+  have hmul : cas_pendryDet (cas_pendryMul M1 M2) =
+              cas_pendryDet M1 * cas_pendryDet M2 :=
+    (cas_pendryDetFunctor K).map_comp (A := ()) (B := ()) (E := ()) M1 M2
   rw [hmul, h1, h2]
   exact NonOrderedField.one_mul 1
 
-/-- The genuine `det = 1` unimodular `SL(2, K)` subcategory of `m185_PendryGL2MatCat K`. -/
-def m185_PendryUnimodularSL2Cat (K : Type u) [NonOrderedField K] : m177_ECategory Unit where
-  Hom := fun _ _ => { M : m185_PendrySL2 K // m185_IsUnimodularPendry M }
+/-- The genuine `det = 1` unimodular `SL(2, K)` subcategory of `cas_PendryGL2MatCat K`. -/
+def cas_PendryUnimodularSL2Cat (K : Type u) [NonOrderedField K] : smc_ECategory Unit where
+  Hom := fun _ _ => { M : cas_PendrySL2 K // cas_IsUnimodularPendry M }
   equiv := fun M1 M2 => M1.val = M2.val
-  id := fun _ => ⟨m185_pendryId, m185_isUnimodularPendry_id⟩
-  comp := fun M1 M2 => ⟨m185_pendryMul M1.val M2.val, m185_isUnimodularPendry_mul M1.property M2.property⟩
+  id := fun _ => ⟨cas_pendryId, cas_isUnimodularPendry_id⟩
+  comp := fun M1 M2 => ⟨cas_pendryMul M1.val M2.val, cas_isUnimodularPendry_mul M1.property M2.property⟩
   equiv_refl := fun _ => rfl
   equiv_symm := fun h => h.symm
   equiv_trans := fun h1 h2 => h1.trans h2
-  comp_congr := fun {A B C} _ _ _ _ h1 h2 => (m185_PendrySL2Cat K).comp_congr (A := A) (B := B) (C := C) h1 h2
-  id_comp := fun {A B} M => (m185_PendrySL2Cat K).id_comp (A := A) (B := B) M.val
-  comp_id := fun {A B} M => (m185_PendrySL2Cat K).comp_id (A := A) (B := B) M.val
-  assoc := fun {A B C D} M1 M2 M3 => (m185_PendrySL2Cat K).assoc (A := A) (B := B) (C := C) (D := D) M1.val M2.val M3.val
+  comp_congr := fun {A B C} _ _ _ _ h1 h2 => (cas_PendrySL2Cat K).comp_congr (A := A) (B := B) (C := C) h1 h2
+  id_comp := fun {A B} M => (cas_PendrySL2Cat K).id_comp (A := A) (B := B) M.val
+  comp_id := fun {A B} M => (cas_PendrySL2Cat K).comp_id (A := A) (B := B) M.val
+  assoc := fun {A B C D} M1 M2 M3 => (cas_PendrySL2Cat K).assoc (A := A) (B := B) (C := C) (D := D) M1.val M2.val M3.val
 
 end Track7M185Part1UnimodularPendry
 

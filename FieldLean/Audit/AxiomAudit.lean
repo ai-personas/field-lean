@@ -39,154 +39,154 @@ Kernel `#print axioms` audit covering 100% of public theorems across:
 -/
 
 -- === M178 (16 public theorems) ===
-#print axioms AxiomaticCircuits.m178_donnan_schur_polynomial_and_micro_dissipation
-#print axioms AxiomaticCircuits.m178_faradaic_non_electrolysis_gyrator_clamp
-#print axioms AxiomaticCircuits.m178_onsager_hydro_harvester_dissipation_and_matched_power
-#print axioms AxiomaticCircuits.m178_self_powered_zero_external_grid_equilibrium
-#print axioms AxiomaticCircuits.m178_harvester_series_vs_parallel_crossover_law
-#print axioms AxiomaticCircuits.m178_self_powered_desalination_ignition_threshold
-#print axioms AxiomaticCircuits.m178_complex_cayley_shuttle_norm_and_first_law_balance
-#print axioms AxiomaticCircuits.m178_quarter_turn_quadratic_gamma_brine_flush
-#print axioms AxiomaticCircuits.m178_universal_two_step_mobius_gaussian_swap
-#print axioms AxiomaticCircuits.m178_staggered_voltage_ladder_carousel_fixed_point
-#print axioms AxiomaticCircuits.m178_quadrature_polarity_reversal_antifouling_rectification
-#print axioms AxiomaticCircuits.m178_sensorless_purity_inversion_and_two_freq_cramer_hardness
-#print axioms AxiomaticCircuits.m178_traceOpenPort_preserves_lossless_and_passive
-#print axioms AxiomaticCircuits.m178_tensorPower_and_cascadePower_preserves_lossless_and_passive
-#print axioms AxiomaticCircuits.m178_exponential_cascade_attenuation_and_isovoltage_taper
-#print axioms AxiomaticCircuits.m178_scale_invariant_sbcg_cdi_master_synthesis
+#print axioms AxiomaticCircuits.cdi_donnan_schur_polynomial_and_micro_dissipation
+#print axioms AxiomaticCircuits.cdi_faradaic_non_electrolysis_gyrator_clamp
+#print axioms AxiomaticCircuits.cdi_onsager_hydro_harvester_dissipation_and_matched_power
+#print axioms AxiomaticCircuits.cdi_self_powered_zero_external_grid_equilibrium
+#print axioms AxiomaticCircuits.cdi_harvester_series_vs_parallel_crossover_law
+#print axioms AxiomaticCircuits.cdi_self_powered_desalination_ignition_threshold
+#print axioms AxiomaticCircuits.cdi_complex_cayley_shuttle_norm_and_first_law_balance
+#print axioms AxiomaticCircuits.cdi_quarter_turn_quadratic_gamma_brine_flush
+#print axioms AxiomaticCircuits.cdi_universal_two_step_mobius_gaussian_swap
+#print axioms AxiomaticCircuits.cdi_staggered_voltage_ladder_carousel_fixed_point
+#print axioms AxiomaticCircuits.cdi_quadrature_polarity_reversal_antifouling_rectification
+#print axioms AxiomaticCircuits.cdi_sensorless_purity_inversion_and_two_freq_cramer_hardness
+#print axioms AxiomaticCircuits.cdi_traceOpenPort_preserves_lossless_and_passive
+#print axioms AxiomaticCircuits.cdi_tensorPower_and_cascadePower_preserves_lossless_and_passive
+#print axioms AxiomaticCircuits.cdi_exponential_cascade_attenuation_and_isovoltage_taper
+#print axioms AxiomaticCircuits.cdi_scale_invariant_sbcg_cdi_master_synthesis
 
 -- === M179 (4 public theorems) ===
-#print axioms AxiomaticCircuits.m179_f3_no_galois_chiral_pumping_nogo
-#print axioms AxiomaticCircuits.m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy
-#print axioms AxiomaticCircuits.m179_gf5_bilateral_vortex_sump_and_clean_core
-#print axioms AxiomaticCircuits.m179_ambipolar_cation_anion_unidirectional_lorentz_ratchet
+#print axioms AxiomaticCircuits.gv_f3_no_galois_chiral_pumping_nogo
+#print axioms AxiomaticCircuits.gv_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy
+#print axioms AxiomaticCircuits.gv_gf5_bilateral_vortex_sump_and_clean_core
+#print axioms AxiomaticCircuits.gv_ambipolar_cation_anion_unidirectional_lorentz_ratchet
 
 -- === M180 (10 public theorems) ===
-#print axioms AxiomaticCircuits.m180_multivalent_z_squared_selectivity_and_colloid_shield
-#print axioms AxiomaticCircuits.m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
-#print axioms AxiomaticCircuits.m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
-#print axioms AxiomaticCircuits.m180_poiseuille_wafer_thickness_quadratic_pressure_law
-#print axioms AxiomaticCircuits.m180_tweo_stokes_washout_vs_noslip_brush_peclet_suppression
-#print axioms AxiomaticCircuits.m180_three_stage_multiplicative_contaminant_transmission_bound
-#print axioms AxiomaticCircuits.m180_divalent_pre_shield_extends_nanoporous_cdi_lifetime
-#print axioms AxiomaticCircuits.m180_hybrid_brine_concentrator_water_recovery_enhancement
-#print axioms AxiomaticCircuits.m180_categorical_hybrid_cascade_passivity_and_fault_quarantine
-#print axioms AxiomaticCircuits.m180_hundred_percent_solid_state_water_purifier_master_theorem
+#print axioms AxiomaticCircuits.ssp_multivalent_z_squared_selectivity_and_colloid_shield
+#print axioms AxiomaticCircuits.ssp_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
+#print axioms AxiomaticCircuits.ssp_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
+#print axioms AxiomaticCircuits.ssp_poiseuille_wafer_thickness_quadratic_pressure_law
+#print axioms AxiomaticCircuits.ssp_tweo_stokes_washout_vs_noslip_brush_peclet_suppression
+#print axioms AxiomaticCircuits.ssp_three_stage_multiplicative_contaminant_transmission_bound
+#print axioms AxiomaticCircuits.ssp_divalent_pre_shield_extends_nanoporous_cdi_lifetime
+#print axioms AxiomaticCircuits.ssp_hybrid_brine_concentrator_water_recovery_enhancement
+#print axioms AxiomaticCircuits.ssp_categorical_hybrid_cascade_passivity_and_fault_quarantine
+#print axioms AxiomaticCircuits.ssp_hundred_percent_solid_state_water_purifier_master_theorem
 
 -- === M181 (8 public theorems) ===
-#print axioms AxiomaticCircuits.m181_punctured_cyclone_zero_divergence_radial_separation_nogo
-#print axioms AxiomaticCircuits.m181_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
-#print axioms AxiomaticCircuits.m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination
-#print axioms AxiomaticCircuits.m181_p1_f5_unique_single_step_crystallographic_hexagon_classification
-#print axioms AxiomaticCircuits.m181_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality
-#print axioms AxiomaticCircuits.m181_divisor_blowup_octagon_core_ohmic_shielding
-#print axioms AxiomaticCircuits.m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
-#print axioms AxiomaticCircuits.m181_optimal_solid_state_water_system_pareto_dominance
+#print axioms AxiomaticCircuits.phd_punctured_cyclone_zero_divergence_radial_separation_nogo
+#print axioms AxiomaticCircuits.phd_ternary_sign_galois_unit_turn_isoenergy_and_crest_reduction
+#print axioms AxiomaticCircuits.phd_projective_p1_f5_dual_fixed_point_short_circuit_elimination
+#print axioms AxiomaticCircuits.phd_p1_f5_unique_single_step_crystallographic_hexagon_classification
+#print axioms AxiomaticCircuits.phd_eisenstein_hexagonal_honeycomb_100pct_shared_wall_duality
+#print axioms AxiomaticCircuits.phd_divisor_blowup_octagon_core_ohmic_shielding
+#print axioms AxiomaticCircuits.phd_quaternion_q8_anisotropic_rifled_self_pumping_crossover
+#print axioms AxiomaticCircuits.phd_optimal_solid_state_water_system_pareto_dominance
 
 -- === M182 (8 public theorems) ===
-#print axioms AxiomaticCircuits.m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation
-#print axioms AxiomaticCircuits.m182_shallow_slit_lubrication_ohmic_suppression_law
-#print axioms AxiomaticCircuits.m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall
-#print axioms AxiomaticCircuits.m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance
-#print axioms AxiomaticCircuits.m182_high_kappa_hzo_divalent_seawater_preshield_ratio
-#print axioms AxiomaticCircuits.m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery
-#print axioms AxiomaticCircuits.m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence
-#print axioms AxiomaticCircuits.m182_complete_zero_litho_seawater_purifier_master_synthesis
+#print axioms AxiomaticCircuits.sdi_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation
+#print axioms AxiomaticCircuits.sdi_shallow_slit_lubrication_ohmic_suppression_law
+#print axioms AxiomaticCircuits.sdi_bikerman_steric_crowding_open_bore_seawater_quadratic_wall
+#print axioms AxiomaticCircuits.sdi_sub_debye_crystal_cage_steric_coion_exclusion_invariance
+#print axioms AxiomaticCircuits.sdi_high_kappa_hzo_divalent_seawater_preshield_ratio
+#print axioms AxiomaticCircuits.sdi_four_bed_nernst_intercalation_zcs_carousel_work_recovery
+#print axioms AxiomaticCircuits.sdi_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence
+#print axioms AxiomaticCircuits.sdi_complete_zero_litho_seawater_purifier_master_synthesis
 
 -- === M183 (12 public theorems) ===
-#print axioms AxiomaticCircuits.m183_local_exhaust_ac_urban_heating_nogo
-#print axioms AxiomaticCircuits.m183_passive_subambient_sky_radiator_flux_ceiling_nogo
-#print axioms AxiomaticCircuits.m183_unrecovered_rail_electrocaloric_joule_swamping_nogo
-#print axioms AxiomaticCircuits.m183_gf5_zero_dc_ehd_uniform_wronskian_shear
-#print axioms AxiomaticCircuits.m183_gf5_ehd_boundary_layer_thinning_and_22x_witness
-#print axioms AxiomaticCircuits.m183_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop
-#print axioms AxiomaticCircuits.m183_afe_landau_series_elastance_snap_and_lyapunov_passivity
-#print axioms AxiomaticCircuits.m183_cochain_pullback_solid_state_thermal_graetz_rectifier
-#print axioms AxiomaticCircuits.m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup
-#print axioms AxiomaticCircuits.m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
-#print axioms AxiomaticCircuits.m183_cosmic_space_portal_environmental_cooling_master_synthesis
-#print axioms AxiomaticCircuits.m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
+#print axioms AxiomaticCircuits.rsw_local_exhaust_ac_urban_heating_nogo
+#print axioms AxiomaticCircuits.rsw_passive_subambient_sky_radiator_flux_ceiling_nogo
+#print axioms AxiomaticCircuits.rsw_unrecovered_rail_electrocaloric_joule_swamping_nogo
+#print axioms AxiomaticCircuits.rsw_gf5_zero_dc_ehd_uniform_wronskian_shear
+#print axioms AxiomaticCircuits.rsw_gf5_ehd_boundary_layer_thinning_and_22x_witness
+#print axioms AxiomaticCircuits.rsw_discrete_gradient_electrocaloric_first_law_and_cayley_boucherot_cop
+#print axioms AxiomaticCircuits.rsw_afe_landau_series_elastance_snap_and_lyapunov_passivity
+#print axioms AxiomaticCircuits.rsw_cochain_pullback_solid_state_thermal_graetz_rectifier
+#print axioms AxiomaticCircuits.rsw_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup
+#print axioms AxiomaticCircuits.rsw_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
+#print axioms AxiomaticCircuits.rsw_cosmic_space_portal_environmental_cooling_master_synthesis
+#print axioms AxiomaticCircuits.rsw_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
 
 -- === M184 (14 public theorems) ===
-#print axioms AxiomaticCircuits.m184_overdamped_fourier_bath_floor_nogo
-#print axioms AxiomaticCircuits.m184_zero_work_symplectic_ballistic_sub_bath_cooling
-#print axioms AxiomaticCircuits.m184_single_mode_fourier_monotone_no_crossing_nogo
-#print axioms AxiomaticCircuits.m184_passive_two_mode_mpemba_preheating_crossover
-#print axioms AxiomaticCircuits.m184_overdamped_thermal_zeno_sink_conductance_paradox
-#print axioms AxiomaticCircuits.m184_nonhermitian_exceptional_point_ep2_coalescence_maximum
-#print axioms AxiomaticCircuits.m184_parallel_fourier_conductance_monotonicity_nogo
-#print axioms AxiomaticCircuits.m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost
-#print axioms AxiomaticCircuits.m184_static_conductance_ac_joule_interior_heating_nogo
-#print axioms AxiomaticCircuits.m184_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling
-#print axioms AxiomaticCircuits.m184_two_reservoir_zero_work_sealed_room_cooling_nogo
-#print axioms AxiomaticCircuits.m184_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler
-#print axioms AxiomaticCircuits.m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
-#print axioms AxiomaticCircuits.m184_emergent_impossible_cooling_six_paradox_master_synthesis
+#print axioms AxiomaticCircuits.mre_overdamped_fourier_bath_floor_nogo
+#print axioms AxiomaticCircuits.mre_zero_work_symplectic_ballistic_sub_bath_cooling
+#print axioms AxiomaticCircuits.mre_single_mode_fourier_monotone_no_crossing_nogo
+#print axioms AxiomaticCircuits.mre_passive_two_mode_mpemba_preheating_crossover
+#print axioms AxiomaticCircuits.mre_overdamped_thermal_zeno_sink_conductance_paradox
+#print axioms AxiomaticCircuits.mre_nonhermitian_exceptional_point_ep2_coalescence_maximum
+#print axioms AxiomaticCircuits.mre_parallel_fourier_conductance_monotonicity_nogo
+#print axioms AxiomaticCircuits.mre_cochain_pullback_thermal_braess_paradox_link_cutting_boost
+#print axioms AxiomaticCircuits.mre_static_conductance_ac_joule_interior_heating_nogo
+#print axioms AxiomaticCircuits.mre_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling
+#print axioms AxiomaticCircuits.mre_two_reservoir_zero_work_sealed_room_cooling_nogo
+#print axioms AxiomaticCircuits.mre_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler
+#print axioms AxiomaticCircuits.mre_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
+#print axioms AxiomaticCircuits.mre_emergent_impossible_cooling_six_paradox_master_synthesis
 
 -- === M185Part1 (36 public theorems) ===
-#print axioms AxiomaticCircuits.m185_redheffer_and_schur_casimir_hochschild_2cocycle
-#print axioms AxiomaticCircuits.m185_open_port_setoid_bulk_invariance_casimir_shielding
-#print axioms AxiomaticCircuits.m185_mayer_vietoris_betti_cut_vertex_casimir_firewall
-#print axioms AxiomaticCircuits.m185_hochschild_3cocycle_pentagon_four_cavity_coherence
-#print axioms AxiomaticCircuits.m185_calderon_kron_schur_complement_casimir_bulk_subtraction
-#print axioms AxiomaticCircuits.m185_boyer_dual_chebyshev_casimir_sign_inversion_and_product
-#print axioms AxiomaticCircuits.m185_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change
-#print axioms AxiomaticCircuits.m185_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
-#print axioms AxiomaticCircuits.m185_projective_mobius_cross_ratio_invariance_of_casimir_cocycle
-#print axioms AxiomaticCircuits.m185_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
-#print axioms AxiomaticCircuits.m185_passive_smith_chart_quantum_levitation_completed_square_trap
-#print axioms AxiomaticCircuits.m185_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
-#print axioms AxiomaticCircuits.m185_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
-#print axioms AxiomaticCircuits.m185_three_port_circulator_unidirectional_casimir_whispering_gallery
-#print axioms AxiomaticCircuits.m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
-#print axioms AxiomaticCircuits.m185_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing
-#print axioms AxiomaticCircuits.m185_kramers_magnetic_gyrator_valve_on_demand_casimir_switch
-#print axioms AxiomaticCircuits.m185_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window
-#print axioms AxiomaticCircuits.m185_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
-#print axioms AxiomaticCircuits.m185_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
-#print axioms AxiomaticCircuits.m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
-#print axioms AxiomaticCircuits.m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
-#print axioms AxiomaticCircuits.m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
-#print axioms AxiomaticCircuits.m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
-#print axioms AxiomaticCircuits.m185_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance
-#print axioms AxiomaticCircuits.m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate
-#print axioms AxiomaticCircuits.m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
-#print axioms AxiomaticCircuits.m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion
-#print axioms AxiomaticCircuits.m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
-#print axioms AxiomaticCircuits.m185_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction
-#print axioms AxiomaticCircuits.m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction
-#print axioms AxiomaticCircuits.m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
-#print axioms AxiomaticCircuits.m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall
-#print axioms AxiomaticCircuits.m185_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
-#print axioms AxiomaticCircuits.m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
-#print axioms AxiomaticCircuits.m185_categorical_casimir_cohomology_grand_frontier_synthesis
+#print axioms AxiomaticCircuits.cas_redheffer_and_schur_casimir_hochschild_2cocycle
+#print axioms AxiomaticCircuits.cas_open_port_setoid_bulk_invariance_casimir_shielding
+#print axioms AxiomaticCircuits.cas_mayer_vietoris_betti_cut_vertex_casimir_firewall
+#print axioms AxiomaticCircuits.cas_hochschild_3cocycle_pentagon_four_cavity_coherence
+#print axioms AxiomaticCircuits.cas_calderon_kron_schur_complement_casimir_bulk_subtraction
+#print axioms AxiomaticCircuits.cas_boyer_dual_chebyshev_casimir_sign_inversion_and_product
+#print axioms AxiomaticCircuits.cas_discrete_euler_maclaurin_minus_one_twelfth_and_gf5_base_change
+#print axioms AxiomaticCircuits.cas_euler_maclaurin_bernoulli_b4_3d_casimir_sign_flip_and_char5_pole
+#print axioms AxiomaticCircuits.cas_projective_mobius_cross_ratio_invariance_of_casimir_cocycle
+#print axioms AxiomaticCircuits.cas_single_gyrator_onsager_casimir_shielding_vs_dual_gyrator_repulsion
+#print axioms AxiomaticCircuits.cas_passive_smith_chart_quantum_levitation_completed_square_trap
+#print axioms AxiomaticCircuits.cas_galois_conjugate_nonfoster_active_casimir_amplification_and_pole
+#print axioms AxiomaticCircuits.cas_kenneth_klich_passive_reciprocal_mirror_attraction_vs_chiral_escape
+#print axioms AxiomaticCircuits.cas_three_port_circulator_unidirectional_casimir_whispering_gallery
+#print axioms AxiomaticCircuits.cas_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
+#print axioms AxiomaticCircuits.cas_pendry_sl2_superlens_casimir_gap_annihilation_and_overfocusing
+#print axioms AxiomaticCircuits.cas_kramers_magnetic_gyrator_valve_on_demand_casimir_switch
+#print axioms AxiomaticCircuits.cas_bott_duffin_transformerless_cloak_and_ramsauer_transparency_window
+#print axioms AxiomaticCircuits.cas_4d_tesseract_second_chern_omnidirectional_repulsion_vs_3d_stiction
+#print axioms AxiomaticCircuits.cas_friedrich_wintgen_bic_casimir_decoupling_and_fibonacci_involution
+#print axioms AxiomaticCircuits.cas_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity
+#print axioms AxiomaticCircuits.cas_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting
+#print axioms AxiomaticCircuits.cas_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
+#print axioms AxiomaticCircuits.cas_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
+#print axioms AxiomaticCircuits.cas_ep2_gain_loss_mismatch_saturation_and_petermann_noise_snr_invariance
+#print axioms AxiomaticCircuits.cas_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate
+#print axioms AxiomaticCircuits.cas_fresnel_drag_propellantless_lateral_casimir_shear_ratchet
+#print axioms AxiomaticCircuits.cas_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_perpetual_motion
+#print axioms AxiomaticCircuits.cas_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
+#print axioms AxiomaticCircuits.cas_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction
+#print axioms AxiomaticCircuits.cas_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attraction
+#print axioms AxiomaticCircuits.cas_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
+#print axioms AxiomaticCircuits.cas_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall
+#print axioms AxiomaticCircuits.cas_matsubara_zero_mode_ac_vs_dc_gyrator_thermal_casimir_crossover
+#print axioms AxiomaticCircuits.cas_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
+#print axioms AxiomaticCircuits.cas_categorical_casimir_cohomology_grand_frontier_synthesis
 
 -- === M185 (24 public theorems) ===
-#print axioms AxiomaticCircuits.m185_weinstein_aronszajn_sylvester_noncommutative_casimir_reciprocity
-#print axioms AxiomaticCircuits.m185_traced_monoidal_cup_cap_feedback_self_casimir_sagnac_loop
-#print axioms AxiomaticCircuits.m185_second_jet_weil_algebra_casimir_stiffness_lyapunov_criterion
-#print axioms AxiomaticCircuits.m185_bernoulli_b6_5d_casimir_sign_restoration_and_von_staudt_char7_jump
-#print axioms AxiomaticCircuits.m185_gf5_four_point_ntt_circulant_4cavity_ring_exact_diagonalization
-#print axioms AxiomaticCircuits.m185_eisenstein_cyclotomic_c3_honeycomb_valley_chiral_casimir_splitting
-#print axioms AxiomaticCircuits.m185_bistable_double_well_dispersive_smith_casimir_memory_latch
-#print axioms AxiomaticCircuits.m185_anisotropic_birefringent_chiral_casimir_torque_equilibrium_shift
-#print axioms AxiomaticCircuits.m185_three_plate_floating_membrane_earnsahw_instability_vs_chiral_centering
-#print axioms AxiomaticCircuits.m185_pt_symmetric_lin_unidirectional_invisible_mirror_casimir_asymmetry
-#print axioms AxiomaticCircuits.m185_dynamical_casimir_su11_bogoliubov_squeezing_and_vacuum_eraser
-#print axioms AxiomaticCircuits.m185_cayley_brune_positive_real_immittance_casimir_pole_free_equivalence
-#print axioms AxiomaticCircuits.m185_8d_octonionic_hurwitz_fourth_chern_omnidirectional_anti_stiction
-#print axioms AxiomaticCircuits.m185_ssh_topological_jackiw_rebbi_edge_mode_casimir_phase_transition
-#print axioms AxiomaticCircuits.m185_pythagorean_fractal_rg_doubling_casimir_localization_fixed_point
-#print axioms AxiomaticCircuits.m185_hatano_nelson_nonhermitian_skin_effect_obc_invariance_vs_pbc_asymmetry
-#print axioms AxiomaticCircuits.m185_ep4_quartic_nilpotent_resolvent_thousandfold_casimir_hyper_sensor
-#print axioms AxiomaticCircuits.m185_thouless_quantized_four_stroke_topological_casimir_winding_pump
-#print axioms AxiomaticCircuits.m185_pendry_nearfield_evanescent_radiative_heat_transfer_quantum_bound
-#print axioms AxiomaticCircuits.m185_sagnac_rotating_ring_casimir_doppler_splitting_and_gyro_sensitivity
-#print axioms AxiomaticCircuits.m185_wick_imaginary_frequency_plasma_drude_uv_casimir_convergence_bound
-#print axioms AxiomaticCircuits.m185_borromean_three_body_casimir_interaction_with_zero_pairwise_forces
-#print axioms AxiomaticCircuits.m185_pauli_stabilizer_code_casimir_error_syndrome_logical_invariance
-#print axioms AxiomaticCircuits.m185_wave2_sixty_theorem_categorical_casimir_grand_synthesis
+#print axioms AxiomaticCircuits.cas_weinstein_aronszajn_sylvester_noncommutative_casimir_reciprocity
+#print axioms AxiomaticCircuits.cas_traced_monoidal_cup_cap_feedback_self_casimir_sagnac_loop
+#print axioms AxiomaticCircuits.cas_second_jet_weil_algebra_casimir_stiffness_lyapunov_criterion
+#print axioms AxiomaticCircuits.cas_bernoulli_b6_5d_casimir_sign_restoration_and_von_staudt_char7_jump
+#print axioms AxiomaticCircuits.cas_gf5_four_point_ntt_circulant_4cavity_ring_exact_diagonalization
+#print axioms AxiomaticCircuits.cas_eisenstein_cyclotomic_c3_honeycomb_valley_chiral_casimir_splitting
+#print axioms AxiomaticCircuits.cas_bistable_double_well_dispersive_smith_casimir_memory_latch
+#print axioms AxiomaticCircuits.cas_anisotropic_birefringent_chiral_casimir_torque_equilibrium_shift
+#print axioms AxiomaticCircuits.cas_three_plate_floating_membrane_earnsahw_instability_vs_chiral_centering
+#print axioms AxiomaticCircuits.cas_pt_symmetric_lin_unidirectional_invisible_mirror_casimir_asymmetry
+#print axioms AxiomaticCircuits.cas_dynamical_casimir_su11_bogoliubov_squeezing_and_vacuum_eraser
+#print axioms AxiomaticCircuits.cas_cayley_brune_positive_real_immittance_casimir_pole_free_equivalence
+#print axioms AxiomaticCircuits.cas_8d_octonionic_hurwitz_fourth_chern_omnidirectional_anti_stiction
+#print axioms AxiomaticCircuits.cas_ssh_topological_jackiw_rebbi_edge_mode_casimir_phase_transition
+#print axioms AxiomaticCircuits.cas_pythagorean_fractal_rg_doubling_casimir_localization_fixed_point
+#print axioms AxiomaticCircuits.cas_hatano_nelson_nonhermitian_skin_effect_obc_invariance_vs_pbc_asymmetry
+#print axioms AxiomaticCircuits.cas_ep4_quartic_nilpotent_resolvent_thousandfold_casimir_hyper_sensor
+#print axioms AxiomaticCircuits.cas_thouless_quantized_four_stroke_topological_casimir_winding_pump
+#print axioms AxiomaticCircuits.cas_pendry_nearfield_evanescent_radiative_heat_transfer_quantum_bound
+#print axioms AxiomaticCircuits.cas_sagnac_rotating_ring_casimir_doppler_splitting_and_gyro_sensitivity
+#print axioms AxiomaticCircuits.cas_wick_imaginary_frequency_plasma_drude_uv_casimir_convergence_bound
+#print axioms AxiomaticCircuits.cas_borromean_three_body_casimir_interaction_with_zero_pairwise_forces
+#print axioms AxiomaticCircuits.cas_pauli_stabilizer_code_casimir_error_syndrome_logical_invariance
+#print axioms AxiomaticCircuits.cas_wave2_sixty_theorem_categorical_casimir_grand_synthesis
 
 namespace AxiomaticCircuits
 
@@ -209,7 +209,7 @@ theorem frontier_cots_stock_unified_boucherot_short_firewall_ratio
   have hX : (0 : F) < X := OrderedField.lt_trans hR hRX
   have hR_ne : R_short ≠ 0 := ne_of_gt hR
   have hX_ne : X ≠ 0 := ne_of_gt hX
-  have h183 := m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
+  have h183 := rsw_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
     (F := F) 4 (fun _ => ⟨1, 1⟩) (fun _ => ⟨2, -1⟩)
     (fun _ h => ne_of_gt OrderedField.zero_lt_one (congrArg ComplexExt.re h))
     V_bus X R_short hV hX hR
@@ -252,12 +252,12 @@ theorem frontier_cots_stock_unified_boucherot_short_firewall_ratio
   exact ⟨h_ratio, h_gt1, h_lt⟩
 
 /-- **COTS-Stock Lemma 2 (`frontier_cots_stock_weil_2jet_stationary_tolerance_shielding`)**:
-    Connects `M185`'s Weil 2-jet algebra `m185_i_Jet2 K` (`K[ε]/(ε³)`) to `M186`'s
+    Connects `M185`'s Weil 2-jet algebra `cas_i_Jet2 K` (`K[ε]/(ε³)`) to `M186`'s
     quadratic tolerance-shielding law (`c1 = 0`, `c2 = -δ²`). -/
 theorem frontier_cots_stock_weil_2jet_stationary_tolerance_shielding
     {K : Type u} [NonOrderedField K] (δ : K) :
-    let j_pos : m185_i_Jet2 K := ⟨NonOrderedField.one, δ, NonOrderedField.zero⟩
-    let j_neg : m185_i_Jet2 K := ⟨NonOrderedField.one, -δ, NonOrderedField.zero⟩
+    let j_pos : cas_i_Jet2 K := ⟨NonOrderedField.one, δ, NonOrderedField.zero⟩
+    let j_neg : cas_i_Jet2 K := ⟨NonOrderedField.one, -δ, NonOrderedField.zero⟩
     (j_pos * j_neg).c0 = NonOrderedField.one ∧
     (j_pos * j_neg).c1 = NonOrderedField.zero ∧
     (j_pos * j_neg).c2 = -(δ * δ) := by
@@ -336,18 +336,18 @@ theorem frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
   exact ⟨h_quad, h_pow, h_open, h_lt⟩
 
 /-- **COTS-Stock Lemma 4 (`frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge`)**:
-    Connects `M183/M184/M185`'s `m177_nPortGyratorBank` to `M186` Antoniou COTS gyrator
+    Connects `M183/M184/M185`'s `smc_nPortGyratorBank` to `M186` Antoniou COTS gyrator
     inductance synthesis (`Z_in * Z_load = X_c²`) and lossless open-port power conservation. -/
 theorem frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge
     {F : Type u} [OrderedField F] (N : Nat)
     (X_c Z_load : Fin N → ComplexExt F)
     (hXc : ∀ p : Fin N, X_c p ≠ ComplexExt.zero)
     (hZl : ∀ p : Fin N, Z_load p ≠ ComplexExt.zero) :
-    m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) ∧
+    smc_isLosslessOpenPort (smc_nPortGyratorBank N X_c) ∧
     (∀ p : Fin N,
       (NonOrderedField.sq (X_c p) / Z_load p) * Z_load p = NonOrderedField.sq (X_c p)) := by
-  have h_lossless : m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) :=
-    (m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
+  have h_lossless : smc_isLosslessOpenPort (smc_nPortGyratorBank N X_c) :=
+    (rsw_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
       (F := F) N X_c Z_load hXc (1 : F) (1 : F) (1 : F)
       (ne_of_gt OrderedField.zero_lt_one)
       OrderedField.zero_lt_one OrderedField.zero_lt_one).1.1
@@ -361,7 +361,7 @@ theorem frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge
 /-- Non-trivial zero-axiom certificate witness coupling `BottomUpDerivations` (`M178` convex
     mixing separation work, `M183` two-bath Fourier entropy production, `M184` parametric
     Manley–Rowe photon-flux conservation) directly with `M178–M185` frontier theorems. -/
-theorem frontier_m178_to_m185_complete_axiom_audit_witness
+theorem frontier_cdi_to_cas_complete_axiom_audit_witness
     {F : Type u} [OrderedField F]
     {K_field : Type u} [NonOrderedField K_field]
     (α_mix c1 c2 : F) (hα_mix : (0 : F) < α_mix)
@@ -376,17 +376,17 @@ theorem frontier_m178_to_m185_complete_axiom_audit_witness
     ((0 : F) ≤ α_mix * (c1 * c1 + c2 * c2) - α_mix * (((c1 + c2) * (c1 + c2)) / (2 : F))) ∧
     ((0 : F) ≤ (κ_th * (T_h - T_c)) / T_c - (κ_th * (T_h - T_c)) / T_h) ∧
     (P1 / ω1 = P2 / ω2) ∧
-    (m179_gf5Dot (m179_modeC (F := F)) (m179_modeS (F := F)) = 0) ∧
+    (gv_gf5Dot (gv_modeC (F := F)) (gv_modeS (F := F)) = 0) ∧
     (∀ b : Bool,
-      m181_p1Mul3 (if b then .fin .z0 else .inf) = (if b then .fin .z0 else .inf)) ∧
+      phd_p1Mul3 (if b then .fin .z0 else .inf) = (if b then .fin .z0 else .inf)) ∧
     (R_short * sq (V_bus / X) < sq V_bus / R_short) := by
-  have h178_bu := (bottom_up_m178_convex_mixing_separation_work α_mix c1 c2 hα_mix).2
-  have h183_bu := (bottom_up_m183_two_bath_fourier_entropy_production κ_th T_h T_c hκ_th hT_c hT_h).2
-  have h184_bu := (bottom_up_m184_parametric_manley_rowe_from_quantum_action
+  have h178_bu := (bottom_up_cdi_convex_mixing_separation_work α_mix c1 c2 hα_mix).2
+  have h183_bu := (bottom_up_rsw_two_bath_fourier_entropy_production κ_th T_h T_c hκ_th hT_c hT_h).2
+  have h184_bu := (bottom_up_mre_parametric_manley_rowe_from_quantum_action
     ω1 ω2 J_mix P_pump P1 P2 hω1 hω2 h_sig h_energy_cons h_pump_action).2.2.2
-  have h179 := (m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy
+  have h179 := (gv_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy
     (1 : F) 0 1 (by unfold sq; rw [mul_zero, add_zero])).2.2.1
-  have h181 := m181_projective_p1_f5_dual_fixed_point_short_circuit_elimination
+  have h181 := phd_projective_p1_f5_dual_fixed_point_short_circuit_elimination
     (1 : F) 0 1 (by unfold sq; rw [mul_zero, add_zero])
     (by rw [add_zero]; exact ne_of_gt OrderedField.zero_lt_one)
   have h_bouch := (frontier_cots_stock_unified_boucherot_short_firewall_ratio
@@ -467,7 +467,7 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.frontier_cots_stock_weil_2jet_stationary_tolerance_shielding
 #print axioms AxiomaticCircuits.frontier_cots_stock_moore_shannon_quad_stock_boucherot_survival
 #print axioms AxiomaticCircuits.frontier_cots_stock_antoniou_gyrator_bank_duality_and_lossless_bridge
-#print axioms AxiomaticCircuits.frontier_m178_to_m185_complete_axiom_audit_witness
+#print axioms AxiomaticCircuits.frontier_cdi_to_cas_complete_axiom_audit_witness
 #print axioms AxiomaticCircuits.frontier_coupled_three_wave_phase_action_manley_rowe
 
 -- === Bottom-Up Flagship Audits: Continuum & Calculus ===
@@ -493,8 +493,8 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.hochschild_d2_d1_zero
 #print axioms AxiomaticCircuits.hochschild_deformation_assoc_iff_2cocycle
 #check @AxiomaticCircuits.UnivOpenRelCoherentSymMonoidal
-#check @AxiomaticCircuits.m185_PendrySL2Cat
-#check @AxiomaticCircuits.m185_pendryDetFunctor
+#check @AxiomaticCircuits.cas_PendrySL2Cat
+#check @AxiomaticCircuits.cas_pendryDetFunctor
 
 -- === Bottom-Up Flagship Audits: Verified Foundry & RV32I ===
 #print axioms AxiomaticCircuits.VerifiedFoundry.gdsii_bytes_roundtrip
@@ -502,9 +502,9 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.VerifiedFoundry.demo_gdsii_decoded_lvs_exact_recovery
 #print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_branch
 #print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_encode_decode_jal
-#print axioms AxiomaticCircuits.m188_assignLeftEdgeTracks_pairwise_disjoint
-#print axioms AxiomaticCircuits.m189g_spefMoment1_eq_totalCap
-#print axioms AxiomaticCircuits.m189g_spefMoments_1seg_exact
+#print axioms AxiomaticCircuits.rtl_assignLeftEdgeTracks_pairwise_disjoint
+#print axioms AxiomaticCircuits.syncSpef_spefMoment1_eq_totalCap
+#print axioms AxiomaticCircuits.syncSpef_spefMoments_1seg_exact
 
 -- === Bottom-Up Flagship Audits: Topology, 24-Cell, PG(2,3), Haah Torus & Desalination ===
 #print axioms AxiomaticCircuits.W1A7.rp2_H1_order2_torsion
@@ -515,8 +515,8 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.W1A7.pg23_every_line_has_4_points
 #print axioms AxiomaticCircuits.W1A7.pg23_unique_line_through_pair
 #print axioms AxiomaticCircuits.W1A7.haah_torus_commutativity_all_L
-#print axioms AxiomaticCircuits.m178_donnan_strict_coion_exclusion_and_counterion_enrichment
-#print axioms AxiomaticCircuits.m182_donnan_strict_coion_exclusion_and_counterion_enrichment
+#print axioms AxiomaticCircuits.cdi_donnan_strict_coion_exclusion_and_counterion_enrichment
+#print axioms AxiomaticCircuits.sdi_donnan_strict_coion_exclusion_and_counterion_enrichment
 
 -- === Wave 1 Bottom-Up Remediation Flagship Audits ===
 #print axioms AxiomaticCircuits.compileRationalToSingleSku_sound_and_complete
@@ -537,20 +537,20 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.clausius_entropy_all_pos_temps_cycle
 #print axioms AxiomaticCircuits.ftc_constructive_id
 #print axioms AxiomaticCircuits.ftc_constructive_const
-#print axioms AxiomaticCircuits.m183_subambient_daytime_cooling_iff_solar_below_window_margin
-#print axioms AxiomaticCircuits.m183_second_law_active_radiative_heat_pump_minimum_work
+#print axioms AxiomaticCircuits.rsw_subambient_daytime_cooling_iff_solar_below_window_margin
+#print axioms AxiomaticCircuits.rsw_second_law_active_radiative_heat_pump_minimum_work
 #print axioms AxiomaticCircuits.realPos_congr
 #print axioms AxiomaticCircuits.realLt_congr
 #print axioms AxiomaticCircuits.hochschildD1_rbilinear
-#print axioms AxiomaticCircuits.m188_assignLeftEdgeTracks_total_count_complete
-#print axioms AxiomaticCircuits.m189g_rcTreeY1_eq_totalCap
+#print axioms AxiomaticCircuits.rtl_assignLeftEdgeTracks_total_count_complete
+#print axioms AxiomaticCircuits.syncSpef_rcTreeY1_eq_totalCap
 #print axioms AxiomaticCircuits.t07_edgeBoundaryCount_compl
 #print axioms AxiomaticCircuits.retiming_clock_period_single_edge_lower_bound
 #print axioms AxiomaticCircuits.gdsStrans_group_laws
 #print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_dual_hazard_exmem_and_memwb_priority_forwarding_matches_sequential
 #print axioms AxiomaticCircuits.gdsReal8_normalized_zero_unique
-#print axioms AxiomaticCircuits.m106_complex_bloch_cls_exact_flat_eigenvalue_all_phase
-#print axioms AxiomaticCircuits.m132_halbach_four_phase_quadrature_superposition
+#print axioms AxiomaticCircuits.flatB_complex_bloch_cls_exact_flat_eigenvalue_all_phase
+#print axioms AxiomaticCircuits.mag12_halbach_four_phase_quadrature_superposition
 
 -- === Wave 3 Continuum Congruence, Hardware/EDA/ISA & Deduplicated Topology Audits ===
 #print axioms AxiomaticCircuits.realInvPos_congr
@@ -566,16 +566,16 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.realLnPos_congr
 #print axioms AxiomaticCircuits.hasUniformDeriv_sq
 #print axioms AxiomaticCircuits.ftc_constructive_sq
-#print axioms AxiomaticCircuits.m188_assignLeftEdgeTracks_mem_iff
-#print axioms AxiomaticCircuits.m188_vcg_topological_track_order_no_vertical_overlap
-#print axioms AxiomaticCircuits.m189g_rcTreeSinkPathDelay_nonneg
-#print axioms AxiomaticCircuits.m189g_rcTreeSinkPathDelay_le_treeElmoreDelay
-#print axioms AxiomaticCircuits.m189g_rcTreeSinkPathDelay_y_tree_sibling_res_independent
+#print axioms AxiomaticCircuits.rtl_assignLeftEdgeTracks_mem_iff
+#print axioms AxiomaticCircuits.rtl_vcg_topological_track_order_no_vertical_overlap
+#print axioms AxiomaticCircuits.syncSpef_rcTreeSinkPathDelay_nonneg
+#print axioms AxiomaticCircuits.syncSpef_rcTreeSinkPathDelay_le_treeElmoreDelay
+#print axioms AxiomaticCircuits.syncSpef_rcTreeSinkPathDelay_y_tree_sibling_res_independent
 #print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_auipc_lui_wrap32_overflow_safe
 #print axioms AxiomaticCircuits.VerifiedFoundry.stepForwardPipe_alu_chain_matches_arch
-#print axioms AxiomaticCircuits.m192s13_d3_d2_zero
-#print axioms AxiomaticCircuits.m192s33_kalb_ramond_3form_energy_invariance
-#print axioms AxiomaticCircuits.m192s33_kalb_ramond_bianchi_zero
+#print axioms AxiomaticCircuits.pohS13_d3_d2_zero
+#print axioms AxiomaticCircuits.pohS33_kalb_ramond_3form_energy_invariance
+#print axioms AxiomaticCircuits.pohS33_kalb_ramond_bianchi_zero
 
 -- === Wave 6 Full-Audit Remediation Flagship Audits ===
 #print axioms AxiomaticCircuits.VerifiedFoundry.decodeGdsRect_rejects_unclosed_xy
@@ -583,12 +583,12 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.VerifiedFoundry.rv32i_backward_jal_and_branch_signext_redirect
 #check @AxiomaticCircuits.RLinearHochschild2Cocycle
 #check @AxiomaticCircuits.RLinearHochschildH2Setoid
-#print axioms AxiomaticCircuits.m188_assignLeftEdgeTracks_achieves_clique_density
+#print axioms AxiomaticCircuits.rtl_assignLeftEdgeTracks_achieves_clique_density
 #print axioms AxiomaticCircuits.retiming_zero_reg_path_arrival_telescope
 #print axioms AxiomaticCircuits.retiming_bellman_ford_arrival_certifies_clock_period_feasible
 #print axioms AxiomaticCircuits.t07_hyp73_degree3_patch_trivalent_and_cheeger
-#print axioms AxiomaticCircuits.m184_kapitza_berry_second_law_carnot_work_bound
-#print axioms AxiomaticCircuits.m178_continuum_logarithmic_gibbs_mixing_pos
+#print axioms AxiomaticCircuits.mre_kapitza_berry_second_law_carnot_work_bound
+#print axioms AxiomaticCircuits.cdi_continuum_logarithmic_gibbs_mixing_pos
 
 -- === Constructive exp/ln Mutual Inverses & Harmonic Oscillator ODE Flagship Audits ===
 #print axioms AxiomaticCircuits.realCos_add
@@ -715,10 +715,17 @@ end AxiomaticCircuits
 #print axioms FieldLean.Core.rule4_mono_iff_opposite_epi
 #print axioms FieldLean.Core.cross_theory_theorem_transfer
 #print axioms FieldLean.Core.uCommRingNorm_decide
+#print axioms FieldLean.Core.uMonomMul_preserves_gradedLex_lt
+#print axioms FieldLean.Core.eval_uMergeCarry
+#print axioms FieldLean.Core.uCauchyCompleteField_transport
 #print axioms FieldLean.Core.uGaloisQuad_mul_conj_and_norm_mul
 #print axioms FieldLean.Core.UGF25
 #print axioms FieldLean.Core.uOct_degen_graves_eight_square
 #print axioms FieldLean.Core.uHenselInvApprox_mul_cancel
+#print axioms FieldLean.Core.uUniPoly_taylor_expand
+#print axioms FieldLean.Core.uPadicHenselRoot_eval_zero
+#print axioms FieldLean.Core.uPadicHenselRoot_unique
+#print axioms FieldLean.Core.uPadicSqrt2InZ7_sq_eq_two
 #print axioms FieldLean.Core.UPadicQCommRing
 #print axioms FieldLean.Core.uDirac_green_gauss_and_tellegen
 #print axioms FieldLean.Core.uDirac_base_change_preserves_kcl_and_power
@@ -727,6 +734,7 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.uRealToContinuumComplexFieldHom
 #print axioms AxiomaticCircuits.uRatToCauchyRealCompletionBridge
 #print axioms AxiomaticCircuits.uDyadicRealIsoCauchyReal
+#print axioms AxiomaticCircuits.uDyadicRealCompleteField
 #print axioms AxiomaticCircuits.uTropicalCauchyRealSemiring
 #print axioms AxiomaticCircuits.uMaslovAdd_semiring_laws
 #print axioms AxiomaticCircuits.uMaslovAdd_dequantization_sandwich

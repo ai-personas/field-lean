@@ -8,7 +8,7 @@ Constructive, zero-axiom formalization of seventy lumped-circuit and algebraic n
 theorem suites motivated by photovoltaic conversion, non-reciprocal circulators,
 transfer-matrix cascades, thermodynamic energy balances, sensor bridge metrology,
 and switched power stages over `OrderedField`, `NonOrderedField`, `ComplexExt`, `GF5`,
-`m177_CommRingCore`, second-order Weil jets, and Hamilton quaternions on stock
+`smc_CommRingCore`, second-order Weil jets, and Hamilton quaternions on stock
 `leanprover/lean4:v4.15.0`.
 
 Scope Note: All results formalize finite-dimensional algebraic, graph-theoretic, and
@@ -33,7 +33,7 @@ set_option autoImplicit false
 
 /-!
 ================================================================================
-TRACK S01 (`m190_s01_*`):
+TRACK S01 (`pv_s01_*`):
 NON-RECIPROCAL CIRCULATOR LUMPED SOLAR NETWORK +
 ASYMMETRIC BULK SHIFT-CURRENT MODEL (`V_oc > E_g / q` CENTROSYMMETRY
 NO-GO vs NON-CENTROSYMMETRIC SERIES CASCADE) +
@@ -45,7 +45,7 @@ Kernel Purity: 0 `propext`, 0 `Quot.sound`, 0 `Classical.choice`, 0 `sorryAx`,
 ================================================================================
 -/
 
-/-! ### 0. Private `m190_s01_*` Elementary `OrderedField` & `m177_CommRingCore` Helpers -/
+/-! ### 0. Private `pv_s01_*` Elementary `OrderedField` & `smc_CommRingCore` Helpers -/
 
 section M190S01Helpers
 
@@ -53,17 +53,17 @@ variable {F : Type u} [OrderedField F]
 
 
 
-private theorem m190_s01_ne_of_gt {a b : F} (h : a < b) : b ≠ a := by
+private theorem pv_s01_ne_of_gt {a b : F} (h : a < b) : b ≠ a := by
   intro heq; rw [heq] at h; exact OrderedField.lt_irrefl _ h
 
 
 
 
-private theorem m190_s01_div_self {a : F} (ha : a ≠ OrderedField.zero) : a / a = OrderedField.one := by
+private theorem pv_s01_div_self {a : F} (ha : a ≠ OrderedField.zero) : a / a = OrderedField.one := by
   rw [_root_.AxiomaticCircuits.OrderedField.div_def, OrderedField.mul_inv_cancel ha]
 
 
-private theorem m190_s01_div_div_eq_mul_div_ne {a b c : F}
+private theorem pv_s01_div_div_eq_mul_div_ne {a b c : F}
     (hb : b ≠ OrderedField.zero) (hc : c ≠ OrderedField.zero) :
     a / (b / c) = (a * c) / b := by
   have hbc_ne : b / c ≠ OrderedField.zero := by
@@ -99,40 +99,40 @@ private theorem m190_s01_div_div_eq_mul_div_ne {a b c : F}
 
 end M190S01Helpers
 
-/-! ### 1. Chiral Circulator Solar Theorems (`m190_s01_*`) -/
+/-! ### 1. Chiral Circulator Solar Theorems (`pv_s01_*`) -/
 
-inductive m190_s01_Port3 : Type
-  | p1 : m190_s01_Port3
-  | p2 : m190_s01_Port3
-  | p3 : m190_s01_Port3
+inductive pv_s01_Port3 : Type
+  | p1 : pv_s01_Port3
+  | p2 : pv_s01_Port3
+  | p3 : pv_s01_Port3
 
-def m190_s01_cayleyIPlusA {R : Type u} (C : m177_CommRingCore R) :
-    m190_s01_Port3 → m190_s01_Port3 → R
+def pv_s01_cayleyIPlusA {R : Type u} (C : smc_CommRingCore R) :
+    pv_s01_Port3 → pv_s01_Port3 → R
   | .p1, .p1 => C.one       | .p1, .p2 => C.one       | .p1, .p3 => C.neg C.one
   | .p2, .p1 => C.neg C.one | .p2, .p2 => C.one       | .p2, .p3 => C.one
   | .p3, .p1 => C.one       | .p3, .p2 => C.neg C.one | .p3, .p3 => C.one
 
-def m190_s01_cayleyIMinusA {R : Type u} (C : m177_CommRingCore R) :
-    m190_s01_Port3 → m190_s01_Port3 → R
+def pv_s01_cayleyIMinusA {R : Type u} (C : smc_CommRingCore R) :
+    pv_s01_Port3 → pv_s01_Port3 → R
   | .p1, .p1 => C.one       | .p1, .p2 => C.neg C.one | .p1, .p3 => C.one
   | .p2, .p1 => C.one       | .p2, .p2 => C.one       | .p2, .p3 => C.neg C.one
   | .p3, .p1 => C.neg C.one | .p3, .p2 => C.one       | .p3, .p3 => C.one
 
-def m190_s01_chiralCirculatorS {R : Type u} (C : m177_CommRingCore R) :
-    m190_s01_Port3 → m190_s01_Port3 → R
+def pv_s01_chiralCirculatorS {R : Type u} (C : smc_CommRingCore R) :
+    pv_s01_Port3 → pv_s01_Port3 → R
   | .p1, .p1 => C.zero | .p1, .p2 => C.zero | .p1, .p3 => C.one
   | .p2, .p1 => C.one  | .p2, .p2 => C.zero | .p2, .p3 => C.zero
   | .p3, .p1 => C.zero | .p3, .p2 => C.one  | .p3, .p3 => C.zero
 
-def m190_s01_mat3Mul {R : Type u} (C : m177_CommRingCore R)
-    (M N : m190_s01_Port3 → m190_s01_Port3 → R) (i j : m190_s01_Port3) : R :=
+def pv_s01_mat3Mul {R : Type u} (C : smc_CommRingCore R)
+    (M N : pv_s01_Port3 → pv_s01_Port3 → R) (i j : pv_s01_Port3) : R :=
   C.add (C.add (C.mul (M i .p1) (N .p1 j))
                (C.mul (M i .p2) (N .p2 j)))
         (C.mul (M i .p3) (N .p3 j))
 
-/-- **Theorem S01.1 (`m190_s01_reciprocal_kirchhoff_reemission_nogo`)**:
+/-- **Theorem S01.1 (`pv_s01_reciprocal_kirchhoff_reemission_nogo`)**:
     Reciprocal Kirchhoff detailed-balance re-emission no-go theorem over `OrderedField F`. -/
-theorem m190_s01_reciprocal_kirchhoff_reemission_nogo
+theorem pv_s01_reciprocal_kirchhoff_reemission_nogo
     {F : Type u} [OrderedField F]
     {i_D : F → F} (hd : IsDriftDiffusionDiode i_D)
     {I_ph v1 η_rad t_r J_nr : F}
@@ -200,41 +200,41 @@ theorem m190_s01_reciprocal_kirchhoff_reemission_nogo
     rw [h_iso_eq]; exact hback_pos
   exact ⟨hJrad_pos, hback_pos, hlt, h_iso_eq, h_iso_pos⟩
 
-/-- **Theorem S01.2 (`m190_s01_cayley_chiral_circulator_exact_ring`)**:
+/-- **Theorem S01.2 (`pv_s01_cayley_chiral_circulator_exact_ring`)**:
     Exact 3-port skew-symmetric Cayley circulator `(I + A) * S_chiral = I - A` and norm
-    conservation over ANY `m177_CommRingCore R`. -/
-theorem m190_s01_cayley_chiral_circulator_exact_ring
-    {R : Type u} (C : m177_CommRingCore R) :
-    (∀ i j : m190_s01_Port3,
-      m190_s01_mat3Mul C (m190_s01_cayleyIPlusA C) (m190_s01_chiralCirculatorS C) i j =
-      m190_s01_cayleyIMinusA C i j) ∧
-    (m190_s01_chiralCirculatorS C .p2 .p1 = C.one) ∧
-    (m190_s01_chiralCirculatorS C .p1 .p2 = C.zero) ∧
-    (m190_s01_chiralCirculatorS C .p3 .p2 = C.one) ∧
-    (m190_s01_chiralCirculatorS C .p1 .p3 = C.one) ∧
+    conservation over ANY `smc_CommRingCore R`. -/
+theorem pv_s01_cayley_chiral_circulator_exact_ring
+    {R : Type u} (C : smc_CommRingCore R) :
+    (∀ i j : pv_s01_Port3,
+      pv_s01_mat3Mul C (pv_s01_cayleyIPlusA C) (pv_s01_chiralCirculatorS C) i j =
+      pv_s01_cayleyIMinusA C i j) ∧
+    (pv_s01_chiralCirculatorS C .p2 .p1 = C.one) ∧
+    (pv_s01_chiralCirculatorS C .p1 .p2 = C.zero) ∧
+    (pv_s01_chiralCirculatorS C .p3 .p2 = C.one) ∧
+    (pv_s01_chiralCirculatorS C .p1 .p3 = C.one) ∧
     (∀ u1 u2 u3 : R,
       C.add (C.add (C.mul u3 u3) (C.mul u1 u1)) (C.mul u2 u2) =
       C.add (C.add (C.mul u1 u1) (C.mul u2 u2)) (C.mul u3 u3)) := by
   refine ⟨?_, rfl, rfl, rfl, rfl, ?_⟩
   · intro i j
     cases i <;> cases j
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.zero_add, C.add_zero]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.zero_add]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero, C.add_zero]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.zero_add, C.add_zero]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.zero_add]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero, C.add_zero]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.add_zero]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.zero_add]
-    · unfold m190_s01_mat3Mul m190_s01_cayleyIPlusA m190_s01_chiralCirculatorS m190_s01_cayleyIMinusA; dsimp only; rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero, C.add_zero]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.zero_add, C.add_zero]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.zero_add]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero, C.add_zero]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.zero_add, C.add_zero]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.zero_add]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero, C.add_zero]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.add_zero]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.zero_add]
+    · unfold pv_s01_mat3Mul pv_s01_cayleyIPlusA pv_s01_chiralCirculatorS pv_s01_cayleyIMinusA; dsimp only; rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero, C.add_zero]
   · intro u1 u2 u3
     rw [C.add_assoc (C.mul u3 u3) (C.mul u1 u1) (C.mul u2 u2),
         C.add_comm (C.mul u3 u3) (C.add (C.mul u1 u1) (C.mul u2 u2))]
 
-/-- **Theorem S01.3 (`m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity`)**:
+/-- **Theorem S01.3 (`pv_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity`)**:
     Chiral circulation beats reciprocal splitting iff `ε_ins < 1 - t_r` with Clausius Second-Law
     entropy positivity across `(T_sky, T_cell, T_sun)`. -/
-theorem m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
+theorem pv_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
     {F : Type u} [OrderedField F]
     {P1_base v2 J_rad1 iD2 ε_ins t_r : F}
     {W_tot Q_sun Q_cell Q_sky T_sky T_cell T_sun : F}
@@ -299,15 +299,15 @@ theorem m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
     apply _root_.AxiomaticCircuits.shared_791_b10s07_of_lt_of_sub_pos
     rw [h_pgap]
     exact OrderedField.mul_pos hv2 (OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt h_tr_lt) hJ1)
-  have hTsun_ne : T_sun ≠ (0 : F) := m190_s01_ne_of_gt hTsun
-  have hTsky_ne : T_sky ≠ (0 : F) := m190_s01_ne_of_gt hTsky
-  have hTcell_ne : T_cell ≠ (0 : F) := m190_s01_ne_of_gt hTcell
+  have hTsun_ne : T_sun ≠ (0 : F) := pv_s01_ne_of_gt hTsun
+  have hTsky_ne : T_sky ≠ (0 : F) := pv_s01_ne_of_gt hTsky
+  have hTcell_ne : T_cell ≠ (0 : F) := pv_s01_ne_of_gt hTcell
   have h_carnot_sun :
       ((T_sun - T_cell) / T_sun) * Q_sun = Q_sun - (T_cell / T_sun) * Q_sun := by
-    rw [_root_.AxiomaticCircuits.shared_565_p09_sub_div, m190_s01_div_self hTsun_ne, _root_.AxiomaticCircuits.shared_742_b10s10_of_right_distrib_sub, _root_.AxiomaticCircuits.OrderedField.one_mul]
+    rw [_root_.AxiomaticCircuits.shared_565_p09_sub_div, pv_s01_div_self hTsun_ne, _root_.AxiomaticCircuits.shared_742_b10s10_of_right_distrib_sub, _root_.AxiomaticCircuits.OrderedField.one_mul]
   have h_carnot_sky :
       ((T_cell - T_sky) / T_sky) * Q_sky = (T_cell / T_sky) * Q_sky - Q_sky := by
-    rw [_root_.AxiomaticCircuits.shared_565_p09_sub_div, m190_s01_div_self hTsky_ne, _root_.AxiomaticCircuits.shared_742_b10s10_of_right_distrib_sub, _root_.AxiomaticCircuits.OrderedField.one_mul]
+    rw [_root_.AxiomaticCircuits.shared_565_p09_sub_div, pv_s01_div_self hTsky_ne, _root_.AxiomaticCircuits.shared_742_b10s10_of_right_distrib_sub, _root_.AxiomaticCircuits.OrderedField.one_mul]
   have h_TdS_eq :
       T_cell * (Q_cell / T_cell + Q_sky / T_sky - Q_sun / T_sun) =
       (((T_sun - T_cell) / T_sun) * Q_sun + ((T_cell - T_sky) / T_sky) * Q_sky) - W_tot := by
@@ -361,24 +361,24 @@ theorem m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
     exact hm
   exact ⟨h_pgap, h_p_lt, h_dS_nn⟩
 
-/-- **Theorem S01.4 (`m190_s01_gf5_chiral_cayley_circulator_witness`)**:
+/-- **Theorem S01.4 (`pv_s01_gf5_chiral_cayley_circulator_witness`)**:
     Order-free `GF5` (`𝔽₅`) Cayley chiral circulator witness over `univGF5CommRingCore`. -/
-theorem m190_s01_gf5_chiral_cayley_circulator_witness :
-    (∀ i j : m190_s01_Port3,
-      m190_s01_mat3Mul univGF5CommRingCore (m190_s01_cayleyIPlusA univGF5CommRingCore)
-        (m190_s01_chiralCirculatorS univGF5CommRingCore) i j =
-      m190_s01_cayleyIMinusA univGF5CommRingCore i j) ∧
+theorem pv_s01_gf5_chiral_cayley_circulator_witness :
+    (∀ i j : pv_s01_Port3,
+      pv_s01_mat3Mul univGF5CommRingCore (pv_s01_cayleyIPlusA univGF5CommRingCore)
+        (pv_s01_chiralCirculatorS univGF5CommRingCore) i j =
+      pv_s01_cayleyIMinusA univGF5CommRingCore i j) ∧
     (GF5.z4 ≠ GF5.z0) ∧
     (∀ swap : Bool,
-      m190_s01_chiralCirculatorS univGF5CommRingCore
+      pv_s01_chiralCirculatorS univGF5CommRingCore
         (if swap then .p1 else .p2) (if swap then .p2 else .p1) =
         (if swap then GF5.z0 else GF5.z1)) ∧
-    (m190_s01_chiralCirculatorS univGF5CommRingCore .p2 .p1 ≠
-     m190_s01_chiralCirculatorS univGF5CommRingCore .p1 .p2) ∧
+    (pv_s01_chiralCirculatorS univGF5CommRingCore .p2 .p1 ≠
+     pv_s01_chiralCirculatorS univGF5CommRingCore .p1 .p2) ∧
     (∀ u1 u2 u3 : GF5,
       GF5.add (GF5.add (GF5.mul u3 u3) (GF5.mul u1 u1)) (GF5.mul u2 u2) =
       GF5.add (GF5.add (GF5.mul u1 u1) (GF5.mul u2 u2)) (GF5.mul u3 u3)) := by
-  have hring := m190_s01_cayley_chiral_circulator_exact_ring univGF5CommRingCore
+  have hring := pv_s01_cayley_chiral_circulator_exact_ring univGF5CommRingCore
   exact ⟨hring.1,
          fun h => GF5.noConfusion h,
          fun swap => by cases swap; exact hring.2.1; exact hring.2.2.1,
@@ -387,7 +387,7 @@ theorem m190_s01_gf5_chiral_cayley_circulator_witness :
 
 /-! ### 2. Bulk Photovoltaic Shift-Current (`V_oc > E_g / q`) -/
 
-/-- **Theorem S01.5 (`m190_s01_centrosymmetric_zero_shift_current_nogo`)**:
+/-- **Theorem S01.5 (`pv_s01_centrosymmetric_zero_shift_current_nogo`)**:
     **Centrosymmetric Inversion No-Go for Bulk Photovoltaic Shift Current**:
     Any second-order bulk photogalvanic tensor `J_shift(E) = χ_2 * (E * E)` invariant under
     spatial inversion (`J_shift(-E) = -J_shift(E)`) satisfies:
@@ -395,7 +395,7 @@ theorem m190_s01_gf5_chiral_cayley_circulator_witness :
     2. `J_shift E = 0` (zero bulk shift current without a p-n junction in centrosymmetric media);
     3. `V_oc = J_shift E / G_bulk = 0` for any bulk conductance `G_bulk`;
     4. If `E ≠ 0`, then `χ_2 = 0` identically. -/
-theorem m190_s01_centrosymmetric_zero_shift_current_nogo
+theorem pv_s01_centrosymmetric_zero_shift_current_nogo
     {F : Type u} [OrderedField F]
     (χ_2 E G_bulk : F)
     (h_inv : χ_2 * ((-E) * (-E)) = -(χ_2 * (E * E))) :
@@ -418,7 +418,7 @@ theorem m190_s01_centrosymmetric_zero_shift_current_nogo
     have h1 := OrderedField.add_lt_add_left OrderedField.zero_lt_one (1 : F)
     rw [_root_.AxiomaticCircuits.OrderedField.add_zero] at h1
     exact OrderedField.lt_trans OrderedField.zero_lt_one h1
-  have h_2_ne : ((1 : F) + 1) ≠ (0 : F) := m190_s01_ne_of_gt h_2_pos
+  have h_2_ne : ((1 : F) + 1) ≠ (0 : F) := pv_s01_ne_of_gt h_2_pos
   have h_J_zero : χ_2 * (E * E) = (0 : F) := by
     have h1 := congrArg (fun x => OrderedField.inv ((1 : F) + 1) * x) h_2J_zero
     dsimp at h1
@@ -441,7 +441,7 @@ theorem m190_s01_centrosymmetric_zero_shift_current_nogo
     exact h2.trans (_root_.AxiomaticCircuits.shared_699_zero_mul _)
   exact ⟨h_2J_zero, h_J_zero, h_Voc_zero, h_chi_zero⟩
 
-/-- **Theorem S01.6 (`m190_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost`)**:
+/-- **Theorem S01.6 (`pv_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost`)**:
     **Non-Centrosymmetric Polar Shift-Current Super-Bandgap `V_oc` + Chiral Circulator Cascade**:
     In an inversion-broken polar/ferroelectric perovskite absorber (`0 < χ_2`, `0 < I_opt`,
     `0 < σ_bulk`, `0 < A_cryst`, `0 < L_cryst`, `0 < E_g`, `0 < q_e`):
@@ -457,7 +457,7 @@ theorem m190_s01_centrosymmetric_zero_shift_current_nogo
        `0 < v2`, and `iD2 < (1 - ε_ins) * J_rad1`, Stage-2 adds strictly positive harvested power
        `P_stage2 = v2 * ((1 - ε_ins) * J_rad1 - iD2) > 0`, boosting total tile power
        `P_tile_base < P_tile_base + P_stage2`! -/
-theorem m190_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost
+theorem pv_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost
     {F : Type u} [OrderedField F]
     {χ_2 I_opt σ_bulk A_cryst L_cryst E_g q_e k : F}
     {P_tile_base v2 J_rad1 iD2 ε_ins : F}
@@ -485,15 +485,15 @@ theorem m190_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost
     (P_tile_base < P_tile_base + P_stage2) := by
   dsimp only
   have hσA_pos : (0 : F) < σ_bulk * A_cryst := OrderedField.mul_pos hσ hA
-  have hσA_ne : σ_bulk * A_cryst ≠ (0 : F) := m190_s01_ne_of_gt hσA_pos
-  have hL_ne : L_cryst ≠ (0 : F) := m190_s01_ne_of_gt hL
-  have hq_ne : q_e ≠ (0 : F) := m190_s01_ne_of_gt hq
+  have hσA_ne : σ_bulk * A_cryst ≠ (0 : F) := pv_s01_ne_of_gt hσA_pos
+  have hL_ne : L_cryst ≠ (0 : F) := pv_s01_ne_of_gt hL
+  have hq_ne : q_e ≠ (0 : F) := pv_s01_ne_of_gt hq
   have hI_pos : (0 : F) < χ_2 * I_opt := OrderedField.mul_pos hχ hIopt
   have hqI_pos : (0 : F) < q_e * (χ_2 * I_opt) := OrderedField.mul_pos hq hI_pos
   have h_voc_eq :
       (χ_2 * I_opt) / ((σ_bulk * A_cryst) / L_cryst) =
       ((χ_2 * I_opt) * L_cryst) / (σ_bulk * A_cryst) :=
-    m190_s01_div_div_eq_mul_div_ne hσA_ne hL_ne
+    pv_s01_div_div_eq_mul_div_ne hσA_ne hL_ne
   have h_voc_pos : (0 : F) < (χ_2 * I_opt) / ((σ_bulk * A_cryst) / L_cryst) := by
     rw [h_voc_eq]
     exact _root_.AxiomaticCircuits.t07_of_div_pos (OrderedField.mul_pos hI_pos hL) hσA_pos
@@ -508,7 +508,7 @@ theorem m190_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost
       rw [← _root_.AxiomaticCircuits.OrderedField.mul_assoc, OrderedField.inv_mul_cancel hk,
           _root_.AxiomaticCircuits.OrderedField.one_mul] at h1
       exact hL_ne (h1.trans (_root_.AxiomaticCircuits.shared_261_b10_of_mul_z _))
-    rw [m190_s01_div_div_eq_mul_div_ne hσA_ne hkL_ne,
+    rw [pv_s01_div_div_eq_mul_div_ne hσA_ne hkL_ne,
         _root_.AxiomaticCircuits.OrderedField.div_def, _root_.AxiomaticCircuits.OrderedField.div_def]
     calc (χ_2 * I_opt) * (k * L_cryst) * OrderedField.inv (σ_bulk * A_cryst)
       _ = k * ((χ_2 * I_opt) * L_cryst) * OrderedField.inv (σ_bulk * A_cryst) := by
@@ -521,7 +521,7 @@ theorem m190_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost
     have hdiff := _root_.AxiomaticCircuits.shared_392_b10s07_of_sub_pos_of_lt hL_thresh
     have hm := OrderedField.mul_pos hdiff hqI_pos
     rw [_root_.AxiomaticCircuits.shared_742_b10s10_of_right_distrib_sub, _root_.AxiomaticCircuits.OrderedField.mul_comm (_ / _) _,
-        _root_.AxiomaticCircuits.shared_183_of_mul_div_cancel_left (m190_s01_ne_of_gt hqI_pos)] at hm
+        _root_.AxiomaticCircuits.shared_183_of_mul_div_cancel_left (pv_s01_ne_of_gt hqI_pos)] at hm
     exact _root_.AxiomaticCircuits.shared_791_b10s07_of_lt_of_sub_pos hm
   have h_eg_lt_qvoc :
       E_g < q_e * ((χ_2 * I_opt) / ((σ_bulk * A_cryst) / L_cryst)) := by
@@ -573,36 +573,36 @@ theorem m190_s01_polar_shift_current_super_bandgap_voc_and_chiral_boost
 
 /-! ### 3. Fermionic Kramers Helical Zero-Backscatter Solar Waveguide (`J_2^2 = -I_2`) -/
 
-/-- `2×2` scattering / operator matrix over any `m177_CommRingCore R`. -/
-structure m190_s01_Mat2 (R : Type u) where
+/-- `2×2` scattering / operator matrix over any `smc_CommRingCore R`. -/
+structure pv_s01_Mat2 (R : Type u) where
   m11 : R
   m12 : R
   m21 : R
   m22 : R
 
 /-- Transpose of a `2×2` matrix. -/
-def m190_s01_mat2Transpose {R : Type u} (A : m190_s01_Mat2 R) : m190_s01_Mat2 R :=
+def pv_s01_mat2Transpose {R : Type u} (A : pv_s01_Mat2 R) : pv_s01_Mat2 R :=
   ⟨A.m11, A.m21, A.m12, A.m22⟩
 
-/-- Entrywise negation of a `2×2` matrix over `m177_CommRingCore R`. -/
-def m190_s01_mat2Neg {R : Type u} (C : m177_CommRingCore R) (A : m190_s01_Mat2 R) :
-    m190_s01_Mat2 R :=
+/-- Entrywise negation of a `2×2` matrix over `smc_CommRingCore R`. -/
+def pv_s01_mat2Neg {R : Type u} (C : smc_CommRingCore R) (A : pv_s01_Mat2 R) :
+    pv_s01_Mat2 R :=
   ⟨C.neg A.m11, C.neg A.m12, C.neg A.m21, C.neg A.m22⟩
 
-/-- Identity `2×2` matrix over `m177_CommRingCore R`. -/
-def m190_s01_mat2Id {R : Type u} (C : m177_CommRingCore R) : m190_s01_Mat2 R :=
+/-- Identity `2×2` matrix over `smc_CommRingCore R`. -/
+def pv_s01_mat2Id {R : Type u} (C : smc_CommRingCore R) : pv_s01_Mat2 R :=
   ⟨C.one, C.zero, C.zero, C.one⟩
 
-/-- Matrix multiplication of `2×2` matrices over `m177_CommRingCore R`. -/
-def m190_s01_mat2Mul {R : Type u} (C : m177_CommRingCore R)
-    (A B : m190_s01_Mat2 R) : m190_s01_Mat2 R :=
+/-- Matrix multiplication of `2×2` matrices over `smc_CommRingCore R`. -/
+def pv_s01_mat2Mul {R : Type u} (C : smc_CommRingCore R)
+    (A B : pv_s01_Mat2 R) : pv_s01_Mat2 R :=
   ⟨C.add (C.mul A.m11 B.m11) (C.mul A.m12 B.m21),
    C.add (C.mul A.m11 B.m12) (C.mul A.m12 B.m22),
    C.add (C.mul A.m21 B.m11) (C.mul A.m22 B.m21),
    C.add (C.mul A.m21 B.m12) (C.mul A.m22 B.m22)⟩
 
 /-- Fermionic Kramers symplectic generator `J_2 = [[0, 1], [-1, 0]]`. -/
-def m190_s01_J2Mat {R : Type u} (C : m177_CommRingCore R) : m190_s01_Mat2 R :=
+def pv_s01_J2Mat {R : Type u} (C : smc_CommRingCore R) : pv_s01_Mat2 R :=
   ⟨C.zero, C.one, C.neg C.one, C.zero⟩
 
 
@@ -611,12 +611,12 @@ def m190_s01_J2Mat {R : Type u} (C : m177_CommRingCore R) : m190_s01_Mat2 R :=
 
 
 
-/-- **Theorem S01.7 (`m190_s01_scalar_index_step_backreflection_nogo`)**:
+/-- **Theorem S01.7 (`pv_s01_scalar_index_step_backreflection_nogo`)**:
     For any standard 1-mode scalar dielectric solar cover interface (`0 < Z_1`, `0 < Z_2`,
     `Z_1 ≠ Z_2`), normal Fresnel reflection `Γ = (Z_2 - Z_1) / (Z_2 + Z_1)` is strictly
     non-zero and power reflectance `Γ * Γ > 0`, wasting incident photons across every
     refractive-index step. -/
-theorem m190_s01_scalar_index_step_backreflection_nogo
+theorem pv_s01_scalar_index_step_backreflection_nogo
     {F : Type u} [OrderedField F]
     {Z_1 Z_2 : F}
     (hZ1 : (0 : F) < Z_1)
@@ -632,7 +632,7 @@ theorem m190_s01_scalar_index_step_backreflection_nogo
     change Z_2 + OrderedField.zero < Z_2 + Z_1 at h1
     rw [_root_.AxiomaticCircuits.OrderedField.add_zero] at h1
     exact OrderedField.lt_trans hZ2 h1
-  have hsum_ne : Z_2 + Z_1 ≠ (0 : F) := m190_s01_ne_of_gt hsum_pos
+  have hsum_ne : Z_2 + Z_1 ≠ (0 : F) := pv_s01_ne_of_gt hsum_pos
   have hdiff_ne : Z_2 - Z_1 ≠ (0 : F) := by
     intro h0
     have h1 := congrArg (fun x => x + Z_1) h0
@@ -664,8 +664,8 @@ theorem m190_s01_scalar_index_step_backreflection_nogo
         exact hp
   exact ⟨hsum_ne, hG_ne, hG_sq_pos⟩
 
-/-- **Theorem S01.8 (`m190_s01_kramers_helical_zero_backscatter_solar_waveguide`)**:
-    Over ANY commutative ring core `C : m177_CommRingCore R` (covering `OrderedField F`,
+/-- **Theorem S01.8 (`pv_s01_kramers_helical_zero_backscatter_solar_waveguide`)**:
+    Over ANY commutative ring core `C : smc_CommRingCore R` (covering `OrderedField F`,
     `ComplexExt F`, and `GF5`), for a 2-spinor helical polarization-coupled optical collector
     channel `S` satisfying fermionic Kramers time-reversal symmetry `S^T * J_2 = J_2 * S`
     with `J_2 = [[0, 1], [-1, 0]]`:
@@ -676,17 +676,17 @@ theorem m190_s01_scalar_index_step_backreflection_nogo
        `2 * r.m11 = 0` and `2 * r.m22 = 0` across arbitrary refractive-index disorder;
     4. Whenever `2 = 1 + 1` is invertible (`∃ inv2, inv2 * (1 + 1) = 1`), both diagonal
        back-reflection entries vanish identically: `r.m11 = 0` and `r.m22 = 0`. -/
-theorem m190_s01_kramers_helical_zero_backscatter_solar_waveguide
-    {R : Type u} (C : m177_CommRingCore R)
-    (S : m190_s01_Mat2 R)
+theorem pv_s01_kramers_helical_zero_backscatter_solar_waveguide
+    {R : Type u} (C : smc_CommRingCore R)
+    (S : pv_s01_Mat2 R)
     (h_kramers :
-      m190_s01_mat2Mul C (m190_s01_mat2Transpose S) (m190_s01_J2Mat C) =
-      m190_s01_mat2Mul C (m190_s01_J2Mat C) S) :
-    let J2 := m190_s01_J2Mat C
-    let r_back := m190_s01_mat2Mul C J2 S
+      pv_s01_mat2Mul C (pv_s01_mat2Transpose S) (pv_s01_J2Mat C) =
+      pv_s01_mat2Mul C (pv_s01_J2Mat C) S) :
+    let J2 := pv_s01_J2Mat C
+    let r_back := pv_s01_mat2Mul C J2 S
     let two := C.add C.one C.one
-    (m190_s01_mat2Mul C J2 J2 = m190_s01_mat2Neg C (m190_s01_mat2Id C)) ∧
-    (m190_s01_mat2Transpose r_back = m190_s01_mat2Neg C r_back) ∧
+    (pv_s01_mat2Mul C J2 J2 = pv_s01_mat2Neg C (pv_s01_mat2Id C)) ∧
+    (pv_s01_mat2Transpose r_back = pv_s01_mat2Neg C r_back) ∧
     (r_back.m11 = C.neg r_back.m11) ∧
     (C.mul two r_back.m11 = C.zero) ∧
     (r_back.m22 = C.neg r_back.m22) ∧
@@ -694,83 +694,83 @@ theorem m190_s01_kramers_helical_zero_backscatter_solar_waveguide
     ((∃ inv2 : R, C.mul inv2 two = C.one) → r_back.m11 = C.zero ∧ r_back.m22 = C.zero) := by
   dsimp only
   have hJ2_sq :
-      m190_s01_mat2Mul C (m190_s01_J2Mat C) (m190_s01_J2Mat C) =
-      m190_s01_mat2Neg C (m190_s01_mat2Id C) := by
-    unfold m190_s01_mat2Mul m190_s01_J2Mat m190_s01_mat2Neg m190_s01_mat2Id
+      pv_s01_mat2Mul C (pv_s01_J2Mat C) (pv_s01_J2Mat C) =
+      pv_s01_mat2Neg C (pv_s01_mat2Id C) := by
+    unfold pv_s01_mat2Mul pv_s01_J2Mat pv_s01_mat2Neg pv_s01_mat2Id
     dsimp only
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, C.one_mul,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.add_zero,
         C.add_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero C, C.mul_one]
   have h_k11 : C.neg S.m21 = S.m21 := by
-    have h := congrArg m190_s01_Mat2.m11 h_kramers
-    unfold m190_s01_mat2Mul m190_s01_mat2Transpose m190_s01_J2Mat at h
+    have h := congrArg pv_s01_Mat2.m11 h_kramers
+    unfold pv_s01_mat2Mul pv_s01_mat2Transpose pv_s01_J2Mat at h
     dsimp only at h
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.zero_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, C.mul_one,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.zero_add, C.one_mul] at h
     exact h
   have h_k22 : S.m12 = C.neg S.m12 := by
-    have h := congrArg m190_s01_Mat2.m22 h_kramers
-    unfold m190_s01_mat2Mul m190_s01_mat2Transpose m190_s01_J2Mat at h
+    have h := congrArg pv_s01_Mat2.m22 h_kramers
+    unfold pv_s01_mat2Mul pv_s01_mat2Transpose pv_s01_J2Mat at h
     dsimp only at h
     rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.add_zero] at h
     exact h
   have h_k12 : S.m11 = S.m22 := by
-    have h := congrArg m190_s01_Mat2.m12 h_kramers
-    unfold m190_s01_mat2Mul m190_s01_mat2Transpose m190_s01_J2Mat at h
+    have h := congrArg pv_s01_Mat2.m12 h_kramers
+    unfold pv_s01_mat2Mul pv_s01_mat2Transpose pv_s01_J2Mat at h
     dsimp only at h
     rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.zero_add, C.one_mul] at h
     exact h
   have hr_eq :
-      m190_s01_mat2Mul C (m190_s01_J2Mat C) S =
+      pv_s01_mat2Mul C (pv_s01_J2Mat C) S =
       ⟨S.m21, S.m22, C.neg S.m11, C.neg S.m12⟩ := by
-    unfold m190_s01_mat2Mul m190_s01_J2Mat
+    unfold pv_s01_mat2Mul pv_s01_J2Mat
     dsimp only
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.zero_add, C.one_mul,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.zero_add, C.one_mul,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.add_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.add_zero]
   have hr_skew :
-      m190_s01_mat2Transpose (m190_s01_mat2Mul C (m190_s01_J2Mat C) S) =
-      m190_s01_mat2Neg C (m190_s01_mat2Mul C (m190_s01_J2Mat C) S) := by
+      pv_s01_mat2Transpose (pv_s01_mat2Mul C (pv_s01_J2Mat C) S) =
+      pv_s01_mat2Neg C (pv_s01_mat2Mul C (pv_s01_J2Mat C) S) := by
     rw [hr_eq]
-    unfold m190_s01_mat2Transpose m190_s01_mat2Neg
+    unfold pv_s01_mat2Transpose pv_s01_mat2Neg
     dsimp only
     rw [h_k11, h_k12, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C S.m22, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C S.m12, ← h_k22]
   have hm11_neg :
-      (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11 =
-      C.neg (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11 := by
-    exact congrArg m190_s01_Mat2.m11 hr_skew
+      (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11 =
+      C.neg (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11 := by
+    exact congrArg pv_s01_Mat2.m11 hr_skew
   have hm22_neg :
-      (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22 =
-      C.neg (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22 := by
-    exact congrArg m190_s01_Mat2.m22 hr_skew
-  have h2m11 : C.mul (C.add C.one C.one) (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11 = C.zero := by
-    calc C.mul (C.add C.one C.one) (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11
-      _ = C.add (C.mul C.one (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11)
-                (C.mul C.one (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11) := C.right_distrib _ _ _
-      _ = C.add (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11
-                (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11 := by rw [C.one_mul]
-      _ = C.add (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11
-                (C.neg (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11) :=
+      (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22 =
+      C.neg (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22 := by
+    exact congrArg pv_s01_Mat2.m22 hr_skew
+  have h2m11 : C.mul (C.add C.one C.one) (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11 = C.zero := by
+    calc C.mul (C.add C.one C.one) (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11
+      _ = C.add (C.mul C.one (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11)
+                (C.mul C.one (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11) := C.right_distrib _ _ _
+      _ = C.add (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11
+                (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11 := by rw [C.one_mul]
+      _ = C.add (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11
+                (C.neg (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11) :=
             congrArg (C.add _) hm11_neg
       _ = C.zero := C.add_neg_cancel _
-  have h2m22 : C.mul (C.add C.one C.one) (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22 = C.zero := by
-    calc C.mul (C.add C.one C.one) (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22
-      _ = C.add (C.mul C.one (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22)
-                (C.mul C.one (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22) := C.right_distrib _ _ _
-      _ = C.add (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22
-                (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22 := by rw [C.one_mul]
-      _ = C.add (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22
-                (C.neg (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22) :=
+  have h2m22 : C.mul (C.add C.one C.one) (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22 = C.zero := by
+    calc C.mul (C.add C.one C.one) (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22
+      _ = C.add (C.mul C.one (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22)
+                (C.mul C.one (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22) := C.right_distrib _ _ _
+      _ = C.add (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22
+                (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22 := by rw [C.one_mul]
+      _ = C.add (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22
+                (C.neg (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22) :=
             congrArg (C.add _) hm22_neg
       _ = C.zero := C.add_neg_cancel _
   have h_zero_of_inv2 :
       (∃ inv2 : R, C.mul inv2 (C.add C.one C.one) = C.one) →
-      (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m11 = C.zero ∧
-      (m190_s01_mat2Mul C (m190_s01_J2Mat C) S).m22 = C.zero := by
+      (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m11 = C.zero ∧
+      (pv_s01_mat2Mul C (pv_s01_J2Mat C) S).m22 = C.zero := by
     rintro ⟨inv2, hinv⟩
     constructor
     · have h1 := congrArg (fun x => C.mul inv2 x) h2m11
@@ -783,30 +783,30 @@ theorem m190_s01_kramers_helical_zero_backscatter_solar_waveguide
       exact h1
   exact ⟨hJ2_sq, hr_skew, hm11_neg, h2m11, hm22_neg, h2m22, h_zero_of_inv2⟩
 
-/-- **Theorem S01.9 (`m190_s01_gf5_kramers_helical_zero_backscatter_witness`)**:
+/-- **Theorem S01.9 (`pv_s01_gf5_kramers_helical_zero_backscatter_witness`)**:
     Order-free `GF5` instance of Kramers helical zero-backscatter (`2 * 3 = 1` in `GF5`). -/
-theorem m190_s01_gf5_kramers_helical_zero_backscatter_witness
-    (S : m190_s01_Mat2 GF5)
+theorem pv_s01_gf5_kramers_helical_zero_backscatter_witness
+    (S : pv_s01_Mat2 GF5)
     (h_kramers :
-      m190_s01_mat2Mul univGF5CommRingCore (m190_s01_mat2Transpose S)
-        (m190_s01_J2Mat univGF5CommRingCore) =
-      m190_s01_mat2Mul univGF5CommRingCore (m190_s01_J2Mat univGF5CommRingCore) S) :
-    let r_back := m190_s01_mat2Mul univGF5CommRingCore (m190_s01_J2Mat univGF5CommRingCore) S
+      pv_s01_mat2Mul univGF5CommRingCore (pv_s01_mat2Transpose S)
+        (pv_s01_J2Mat univGF5CommRingCore) =
+      pv_s01_mat2Mul univGF5CommRingCore (pv_s01_J2Mat univGF5CommRingCore) S) :
+    let r_back := pv_s01_mat2Mul univGF5CommRingCore (pv_s01_J2Mat univGF5CommRingCore) S
     (r_back.m11 = GF5.z0) ∧ (r_back.m22 = GF5.z0) := by
-  have hk := m190_s01_kramers_helical_zero_backscatter_solar_waveguide univGF5CommRingCore S h_kramers
+  have hk := pv_s01_kramers_helical_zero_backscatter_solar_waveguide univGF5CommRingCore S h_kramers
   exact hk.2.2.2.2.2.2 ⟨GF5.z3, rfl⟩
 
 /-! ### 4. Spacetime-Modulated Travelling-Wave Fresnel Drag & Magnet-Free Luminescence Diode -/
 
 
 
-/-- **Theorem S01.10 (`m190_s01_static_dielectric_symmetric_dispersion_reciprocity_nogo`)**:
-    In any unmodulated static dielectric (`v_drag = 0`) over any `m177_CommRingCore R`,
+/-- **Theorem S01.10 (`pv_s01_static_dielectric_symmetric_dispersion_reciprocity_nogo`)**:
+    In any unmodulated static dielectric (`v_drag = 0`) over any `smc_CommRingCore R`,
     Doppler-shifted forward and backward optical frequencies coincide identically
     (`ω_0 + k_opt * 0 = ω_0 - k_opt * 0 = ω_0`, splitting `= 0`), forbidding magnet-free
     directional Bragg stopband isolation. -/
-theorem m190_s01_static_dielectric_symmetric_dispersion_reciprocity_nogo
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s01_static_dielectric_symmetric_dispersion_reciprocity_nogo
+    {R : Type u} (C : smc_CommRingCore R)
     (ω_0 k_opt : R) :
     let ω_fwd := C.add ω_0 (C.mul k_opt C.zero)
     let ω_bwd := C.add ω_0 (C.neg (C.mul k_opt C.zero))
@@ -826,15 +826,15 @@ theorem m190_s01_static_dielectric_symmetric_dispersion_reciprocity_nogo
     rw [hf, hb, C.add_neg_cancel]
   exact ⟨hf, hb, hfeq, hdiff⟩
 
-/-- **Theorem S01.11 (`m190_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode`)**:
-    Over ANY commutative ring core `C : m177_CommRingCore R`, spacetime refractive-index
+/-- **Theorem S01.11 (`pv_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode`)**:
+    Over ANY commutative ring core `C : smc_CommRingCore R`, spacetime refractive-index
     travelling modulation with velocity `v_drag` shifts forward and backward optical modes to
     `ω_fwd = ω_0 + k_opt * v_drag` and `ω_bwd = ω_0 - k_opt * v_drag`, giving exact splitting
     `ω_fwd - ω_bwd = (1 + 1) * (k_opt * v_drag)`. Whenever `(1 + 1) * (k_opt * v_drag) ≠ 0`,
     forward and backward modes are strictly non-degenerate (`ω_fwd ≠ ω_bwd`) with zero static
     magnetic field. -/
-theorem m190_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
+    {R : Type u} (C : smc_CommRingCore R)
     (ω_0 k_opt v_drag : R)
     (h_nz : C.mul (C.add C.one C.one) (C.mul k_opt v_drag) ≠ C.zero) :
     let ω_fwd := C.add ω_0 (C.mul k_opt v_drag)
@@ -879,10 +879,10 @@ theorem m190_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
     rw [heq, C.add_neg_cancel]
   exact ⟨hsplit, hne0, hne⟩
 
-/-- **Theorem S01.12 (`m190_s01_nonordered_spacetime_fresnel_drag_diode`)**:
+/-- **Theorem S01.12 (`pv_s01_nonordered_spacetime_fresnel_drag_diode`)**:
     Order-free `[NonOrderedField K]` lift (`(1 + 1) ≠ 0`, `k_opt ≠ 0`, `v_drag ≠ 0`) proving
     exact Fresnel-drag mode splitting and directional non-degeneracy without any ordering axiom. -/
-theorem m190_s01_nonordered_spacetime_fresnel_drag_diode
+theorem pv_s01_nonordered_spacetime_fresnel_drag_diode
     {K : Type u} [NonOrderedField K]
     (ω_0 k_opt v_drag : K)
     (h2 : (univNoFToCommRingCore K).add (univNoFToCommRingCore K).one (univNoFToCommRingCore K).one ≠
@@ -911,16 +911,16 @@ theorem m190_s01_nonordered_spacetime_fresnel_drag_diode
       NonOrderedField.inv_mul_cancel h2
     rw [← C.mul_assoc, hinv_2, C.one_mul] at h1
     exact hkv_ne (h1.trans (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C _))
-  have hd := m190_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
+  have hd := pv_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
     C ω_0 k_opt v_drag h2kv_ne
   exact ⟨hd.1, hd.2.2⟩
 
-/-- **Theorem S01.13 (`m190_s01_ordered_spacetime_fresnel_drag_bragg_notch_diode`)**:
+/-- **Theorem S01.13 (`pv_s01_ordered_spacetime_fresnel_drag_bragg_notch_diode`)**:
     Over `[OrderedField F]`, positive travelling modulation (`0 < k_opt`, `0 < v_drag`)
     strictly splits `ω_bwd < ω_fwd` with `ω_fwd - ω_bwd = (1 + 1) * (k_opt * v_drag) > 0`,
     placing backward luminescence inside a Bragg notch `(ω_notch_lo, ω_notch_hi)` while keeping
     forward sunlight strictly above `ω_notch_hi` in the passband. -/
-theorem m190_s01_ordered_spacetime_fresnel_drag_bragg_notch_diode
+theorem pv_s01_ordered_spacetime_fresnel_drag_bragg_notch_diode
     {F : Type u} [OrderedField F]
     {ω_0 k_opt v_drag ω_notch_lo ω_notch_hi : F}
     (hk : (0 : F) < k_opt)
@@ -960,27 +960,27 @@ theorem m190_s01_ordered_spacetime_fresnel_drag_bragg_notch_diode
     _root_.AxiomaticCircuits.shared_791_b10s07_of_lt_of_sub_pos hdiff_pos
   exact ⟨hsplit, hdiff_pos, hlt, ⟨h_lo, h_hi⟩, h_pass⟩
 
-/-- **Theorem S01.14 (`m190_s01_gf5_spacetime_fresnel_drag_witness`)**:
+/-- **Theorem S01.14 (`pv_s01_gf5_spacetime_fresnel_drag_witness`)**:
     Order-free `GF5` instance (`k_opt = 1`, `v_drag = 1`) proving `ω_fwd - ω_bwd = 2 ≠ 0`
     and `ω_fwd ≠ ω_bwd`. -/
-theorem m190_s01_gf5_spacetime_fresnel_drag_witness (ω_0 : GF5) :
+theorem pv_s01_gf5_spacetime_fresnel_drag_witness (ω_0 : GF5) :
     let C := univGF5CommRingCore
     let ω_fwd := C.add ω_0 (C.mul GF5.z1 GF5.z1)
     let ω_bwd := C.add ω_0 (C.neg (C.mul GF5.z1 GF5.z1))
     (C.add ω_fwd (C.neg ω_bwd) = GF5.z2) ∧
     (ω_fwd ≠ ω_bwd) := by
-  have hd := m190_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
+  have hd := pv_s01_spacetime_fresnel_drag_magnet_free_luminescence_diode
     univGF5CommRingCore ω_0 GF5.z1 GF5.z1 (by intro h; cases h)
   exact ⟨hd.1, hd.2.2⟩
 
 /-! ### 5. Skewed Wheatstone Electrical-Balance Duplexer (EBD) for Full-Duplex Li-Fi + PV Harvesting -/
 
-/-- **Theorem S01.15 (`m190_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo`)**:
+/-- **Theorem S01.15 (`pv_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo`)**:
     In a symmetric `1:1` Wheatstone electrical-balance duplexer (`k_skew = 1`) sharing a solar cell
     between DC harvesting and full-duplex optical/RF Li-Fi communication, the bridge transfer
     efficiency `η_sym = 1 / (1 + 1)` locks an exact `50%` (`3 dB`) dummy-arm power penalty:
     `1 - η_sym = η_sym` and `0 < 1 - η_sym`. -/
-theorem m190_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo
+theorem pv_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo
     {F : Type u} [OrderedField F] :
     let eta_sym := (1 : F) / ((1 : F) + 1)
     ((1 : F) - eta_sym = eta_sym) ∧
@@ -991,7 +991,7 @@ theorem m190_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo
     change (1 : F) + OrderedField.zero < (1 : F) + 1 at h1
     rw [_root_.AxiomaticCircuits.OrderedField.add_zero] at h1
     exact OrderedField.lt_trans OrderedField.zero_lt_one h1
-  have h2_ne : ((1 : F) + 1) ≠ (0 : F) := m190_s01_ne_of_gt h2_pos
+  have h2_ne : ((1 : F) + 1) ≠ (0 : F) := pv_s01_ne_of_gt h2_pos
   have heta_pos : (0 : F) < (1 : F) / ((1 : F) + 1) :=
     _root_.AxiomaticCircuits.t07_of_div_pos OrderedField.zero_lt_one h2_pos
   have h_eq : (1 : F) - (1 : F) / ((1 : F) + 1) = (1 : F) / ((1 : F) + 1) := by
@@ -1008,7 +1008,7 @@ theorem m190_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo
     exact heta_pos
   exact ⟨h_eq, h_loss_pos⟩
 
-/-- **Theorem S01.16 (`m190_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer`)**:
+/-- **Theorem S01.16 (`pv_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer`)**:
     Over `[OrderedField F]`, skewing the balance-arm impedance by `1 < k_skew`
     (`Z_bal = k_skew * Z_pv`, `R_bal = k_skew * R_pv`) achieves:
     1. Exact `0` differential TX-to-RX self-interference:
@@ -1018,7 +1018,7 @@ theorem m190_s01_symmetric_bridge_half_power_lifi_pv_loss_nogo
     3. Strict upper bound `k_skew / (1 + k_skew) < 1`;
     4. Exact reciprocal Pareto conservation:
        `k_skew / (1 + k_skew) + 1 / (1 + k_skew) = 1`. -/
-theorem m190_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer
+theorem pv_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer
     {F : Type u} [OrderedField F]
     {k_skew R_pv Z_pv : F}
     (hk_gt1 : (1 : F) < k_skew)
@@ -1033,19 +1033,19 @@ theorem m190_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer
     (eta_skew + eta_bal = (1 : F)) := by
   dsimp only
   have hk_pos : (0 : F) < k_skew := OrderedField.lt_trans OrderedField.zero_lt_one hk_gt1
-  have hk_ne : k_skew ≠ (0 : F) := m190_s01_ne_of_gt hk_pos
+  have hk_ne : k_skew ≠ (0 : F) := pv_s01_ne_of_gt hk_pos
   have h1k_pos : (0 : F) < (1 : F) + k_skew := by
     have h1 := OrderedField.add_lt_add_left hk_pos (1 : F)
     change (1 : F) + OrderedField.zero < (1 : F) + k_skew at h1
     rw [_root_.AxiomaticCircuits.OrderedField.add_zero] at h1
     exact OrderedField.lt_trans OrderedField.zero_lt_one h1
-  have h1k_ne : ((1 : F) + k_skew) ≠ (0 : F) := m190_s01_ne_of_gt h1k_pos
+  have h1k_ne : ((1 : F) + k_skew) ≠ (0 : F) := pv_s01_ne_of_gt h1k_pos
   have h2_pos : (0 : F) < (1 : F) + 1 := by
     have h1 := OrderedField.add_lt_add_left OrderedField.zero_lt_one (1 : F)
     change (1 : F) + OrderedField.zero < (1 : F) + 1 at h1
     rw [_root_.AxiomaticCircuits.OrderedField.add_zero] at h1
     exact OrderedField.lt_trans OrderedField.zero_lt_one h1
-  have h2_ne : ((1 : F) + 1) ≠ (0 : F) := m190_s01_ne_of_gt h2_pos
+  have h2_ne : ((1 : F) + 1) ≠ (0 : F) := pv_s01_ne_of_gt h2_pos
   have h_bal_eq : (k_skew * Z_pv) / (k_skew * R_pv + k_skew * Z_pv) = Z_pv / (R_pv + Z_pv) := by
     have hksum_ne : k_skew * (R_pv + Z_pv) ≠ (0 : F) := by
       intro h0
@@ -1093,7 +1093,7 @@ theorem m190_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer
     have h_id :
         k_skew / ((1 : F) + k_skew) - (1 : F) / ((1 : F) + 1) =
         (k_skew - (1 : F)) / (((1 : F) + 1) * ((1 : F) + k_skew)) := by
-      have hden_ne : ((1 : F) + 1) * ((1 : F) + k_skew) ≠ (0 : F) := m190_s01_ne_of_gt hden_pos
+      have hden_ne : ((1 : F) + 1) * ((1 : F) + k_skew) ≠ (0 : F) := pv_s01_ne_of_gt hden_pos
       have h_mul_eq :
           (((1 : F) + 1) * ((1 : F) + k_skew)) *
             (k_skew / ((1 : F) + k_skew) - (1 : F) / ((1 : F) + 1)) =
@@ -1128,10 +1128,10 @@ theorem m190_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer
     exact hfrac_pos
   exact ⟨h_diff_zero, h_beat_sym, h_lt1, h_pareto⟩
 
-/-- **Theorem S01.17 (`m190_s01_nonordered_skewed_ebd_null_balance`)**:
+/-- **Theorem S01.17 (`pv_s01_nonordered_skewed_ebd_null_balance`)**:
     Order-free `[NonOrderedField K]` exact zero differential TX-to-RX self-interference
     for any nonzero skew factor `k_skew ≠ 0` and `R_pv + Z_pv ≠ 0`. -/
-theorem m190_s01_nonordered_skewed_ebd_null_balance
+theorem pv_s01_nonordered_skewed_ebd_null_balance
     {K : Type u} [NonOrderedField K]
     (k_skew R_pv Z_pv : K)
     (hk : k_skew ≠ (univNoFToCommRingCore K).zero)
@@ -1196,11 +1196,11 @@ theorem m190_s01_nonordered_skewed_ebd_null_balance
          C.zero
   rw [h_bal_eq, C.add_neg_cancel]
 
-/-- **Theorem S01.18 (`m190_s01_gf5_skewed_ebd_null_balance_witness`)**:
+/-- **Theorem S01.18 (`pv_s01_gf5_skewed_ebd_null_balance_witness`)**:
     Order-free `GF5` witness (`k_skew = 4`, `R_pv = 1`, `Z_pv = 2`, `R_pv + Z_pv = 3 ≠ 0`,
     `k_skew * (R_pv + Z_pv) = 4 * 3 = 2` with `inv(2) = 3` and `inv(3) = 2`) confirming exact
     zero differential TX-to-RX self-interference. -/
-theorem m190_s01_gf5_skewed_ebd_null_balance_witness :
+theorem pv_s01_gf5_skewed_ebd_null_balance_witness :
     let v_pv  := GF5.mul GF5.z2 GF5.z2
     let v_bal := GF5.mul (GF5.mul GF5.z4 GF5.z2) GF5.z3
     GF5.add v_pv (GF5.neg v_bal) = GF5.z0 := by
@@ -1208,7 +1208,7 @@ theorem m190_s01_gf5_skewed_ebd_null_balance_witness :
 
 /-! ### 6. Lyapunov-Stable Non-Foster Negative-Capacitance Broadband Solar Rectenna Matching -/
 
-private theorem m190_s01_sq_pos_of_ne {F : Type u} [OrderedField F] {v : F} (hv : v ≠ (0 : F)) :
+private theorem pv_s01_sq_pos_of_ne {F : Type u} [OrderedField F] {v : F} (hv : v ≠ (0 : F)) :
     (0 : F) < v * v := by
   cases OrderedField.lt_trichotomy (0 : F) v with
   | inl hpos => exact OrderedField.mul_pos hpos hpos
@@ -1225,12 +1225,12 @@ private theorem m190_s01_sq_pos_of_ne {F : Type u} [OrderedField F] {v : F} (hv 
       rw [_root_.AxiomaticCircuits.shared_828_neg_mul, _root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg] at hp
       exact hp
 
-/-- **Theorem S01.19 (`m190_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo`)**:
+/-- **Theorem S01.19 (`pv_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo`)**:
     Matching a capacitive infrared/optical solar nano-rectenna (`0 < C_ant`) with a passive
     Foster shunt inductor (`0 < L_0`) tuned to `ω_0^2 * (L_0 * C_ant) = 1` leaves strictly
     non-zero residual susceptance `ω * C_ant - 1 / (ω * L_0) ≠ 0` at every off-resonant
     frequency `0 < ω` with `ω * ω ≠ ω_0 * ω_0`. -/
-theorem m190_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo
+theorem pv_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo
     {F : Type u} [OrderedField F]
     {C_ant L_0 ω ω_0 : F}
     (hC : (0 : F) < C_ant)
@@ -1243,9 +1243,9 @@ theorem m190_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo
     (B_res ≠ (0 : F)) := by
   dsimp only
   have hLC_pos : (0 : F) < L_0 * C_ant := OrderedField.mul_pos hL hC
-  have hLC_ne : L_0 * C_ant ≠ (0 : F) := m190_s01_ne_of_gt hLC_pos
+  have hLC_ne : L_0 * C_ant ≠ (0 : F) := pv_s01_ne_of_gt hLC_pos
   have hωL_pos : (0 : F) < ω * L_0 := OrderedField.mul_pos hω hL
-  have hωL_ne : ω * L_0 ≠ (0 : F) := m190_s01_ne_of_gt hωL_pos
+  have hωL_ne : ω * L_0 ≠ (0 : F) := pv_s01_ne_of_gt hωL_pos
   have h_id :
       ω * C_ant - (1 : F) / (ω * L_0) =
       ((ω * ω) * (L_0 * C_ant) - (1 : F)) / (ω * L_0) := by
@@ -1289,7 +1289,7 @@ theorem m190_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo
     exact h_off hcancel
   exact ⟨h_id, h_ne0⟩
 
-/-- **Theorem S01.20 (`m190_s01_lyapunov_stable_non_foster_broadband_solar_rectenna`)**:
+/-- **Theorem S01.20 (`pv_s01_lyapunov_stable_non_foster_broadband_solar_rectenna`)**:
     Over `[OrderedField F]`, shunting a capacitive solar rectenna (`C_ant`) with a
     negative-capacitance non-Foster NIC (`C_nic = C_ant`, parasitic conductance `G_nic`)
     and stabilizing load/buffer (`0 < C_load`, `0 < G_ant + G_load - G_nic`):
@@ -1299,7 +1299,7 @@ theorem m190_s01_passive_inductive_rectenna_off_resonance_mismatch_nogo
     3. Guarantees strict Lyapunov storage positivity `0 < C_load * (v * v)` for all `v ≠ 0`;
     4. Guarantees strictly negative dissipation derivative
        `-(((1 : F) + 1) * (G_ant + G_load - G_nic) * (v * v)) < 0` for all `v ≠ 0`. -/
-theorem m190_s01_lyapunov_stable_non_foster_broadband_solar_rectenna
+theorem pv_s01_lyapunov_stable_non_foster_broadband_solar_rectenna
     {F : Type u} [OrderedField F]
     {C_ant C_nic C_load G_ant G_load G_nic ω v : F}
     (h_tune : C_nic = C_ant)
@@ -1320,7 +1320,7 @@ theorem m190_s01_lyapunov_stable_non_foster_broadband_solar_rectenna
     rfl
   have hCnet : C_load + C_ant - C_nic = C_load := by
     rw [h_tune, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
-  have hvsq_pos : (0 : F) < v * v := m190_s01_sq_pos_of_ne hv
+  have hvsq_pos : (0 : F) < v * v := pv_s01_sq_pos_of_ne hv
   have hE_pos : (0 : F) < C_load * (v * v) := OrderedField.mul_pos hCload hvsq_pos
   have h2_pos : (0 : F) < (1 : F) + 1 := by
     have h1 := OrderedField.add_lt_add_left OrderedField.zero_lt_one (1 : F)
@@ -1339,32 +1339,32 @@ theorem m190_s01_lyapunov_stable_non_foster_broadband_solar_rectenna
     exact h1
   exact ⟨hB, hCnet, hE_pos, hdE_neg⟩
 
-/-- **Theorem S01.21 (`m190_s01_ring_non_foster_susceptance_cancel`)**:
-    Over ANY commutative ring core `C : m177_CommRingCore R` (covering `[NonOrderedField K]`,
+/-- **Theorem S01.21 (`pv_s01_ring_non_foster_susceptance_cancel`)**:
+    Over ANY commutative ring core `C : smc_CommRingCore R` (covering `[NonOrderedField K]`,
     `ComplexExt F`, and `GF5`), tuned negative capacitance `C_nic = C_ant` cancels antenna
     susceptance identically at every frequency `ω : R`. -/
-theorem m190_s01_ring_non_foster_susceptance_cancel
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s01_ring_non_foster_susceptance_cancel
+    {R : Type u} (C : smc_CommRingCore R)
     {C_ant C_nic : R} (ω : R) (h_tune : C_nic = C_ant) :
     C.add (C.mul ω C_ant) (C.neg (C.mul ω C_nic)) = C.zero := by
   rw [h_tune, C.add_neg_cancel]
 
-/-- **Theorem S01.22 (`m190_s01_gf5_non_foster_susceptance_cancel_witness`)**:
+/-- **Theorem S01.22 (`pv_s01_gf5_non_foster_susceptance_cancel_witness`)**:
     Order-free `GF5` witness (`C_ant = C_nic = GF5.z3`) proving broadband susceptance
     cancellation across all `ω : GF5`. -/
-theorem m190_s01_gf5_non_foster_susceptance_cancel_witness (ω : GF5) :
+theorem pv_s01_gf5_non_foster_susceptance_cancel_witness (ω : GF5) :
     GF5.add (GF5.mul ω GF5.z3) (GF5.neg (GF5.mul ω GF5.z3)) = GF5.z0 :=
-  m190_s01_ring_non_foster_susceptance_cancel univGF5CommRingCore ω rfl
+  pv_s01_ring_non_foster_susceptance_cancel univGF5CommRingCore ω rfl
 
 /-! ## Section 7: Chiral Radiative Heat Diode & Unidirectional Thermal Noise Routing -/
 
-/-- **Theorem S01.23 (`m190_s01_ring_reciprocal_twoport_backradiation_nogo`)**:
-    Over ANY commutative ring core `C : m177_CommRingCore R`, a lossless reciprocal
+/-- **Theorem S01.23 (`pv_s01_ring_reciprocal_twoport_backradiation_nogo`)**:
+    Over ANY commutative ring core `C : smc_CommRingCore R`, a lossless reciprocal
     2-port optical/RF solar front-end (`S_12 = S_21`) with unit forward solar transmission
     (`S_21^2 = 1`) is forced to have unit reverse emission (`S_12^2 = 1`), coupling `100%`
     of receiver thermal noise `T_hot` back into the solar aperture. -/
-theorem m190_s01_ring_reciprocal_twoport_backradiation_nogo
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s01_ring_reciprocal_twoport_backradiation_nogo
+    {R : Type u} (C : smc_CommRingCore R)
     {S_12 S_21 T_sun T_hot : R}
     (h_recip : S_12 = S_21)
     (h_fwd : C.mul S_21 S_21 = C.one) :
@@ -1380,12 +1380,12 @@ theorem m190_s01_ring_reciprocal_twoport_backradiation_nogo
     rw [h_fwd, h_rev, C.one_mul, C.one_mul]
   exact ⟨h_rev, h_noise⟩
 
-/-- **Theorem S01.24 (`m190_s01_reciprocal_twoport_bidirectional_thermal_backradiation_nogo`)**:
+/-- **Theorem S01.24 (`pv_s01_reciprocal_twoport_bidirectional_thermal_backradiation_nogo`)**:
     Over `[OrderedField F]`, any lossless reciprocal 2-port solar front-end (`S_12 = S_21`)
     with unit forward transmission (`S_21^2 = 1`) suffers unit reverse thermal emission
     (`S_12^2 = 1`) and couples `100%` of hot receiver Johnson-Nyquist noise `T_hot > T_sky`
     back into the aperture, strictly forbidding replacement of `T_hot` by `T_sky`. -/
-theorem m190_s01_reciprocal_twoport_bidirectional_thermal_backradiation_nogo
+theorem pv_s01_reciprocal_twoport_bidirectional_thermal_backradiation_nogo
     {F : Type u} [OrderedField F]
     {S_12 S_21 T_sun T_hot T_sky : F}
     (h_recip : S_12 = S_21)
@@ -1408,18 +1408,18 @@ theorem m190_s01_reciprocal_twoport_bidirectional_thermal_backradiation_nogo
     rw [h_noise]
     exact OrderedField.add_lt_add_left h_hot T_sun
   have h_ne : S_21 * S_21 * T_sun + S_12 * S_12 * T_hot ≠ T_sun + T_sky :=
-    m190_s01_ne_of_gt h_gt
+    pv_s01_ne_of_gt h_gt
   exact ⟨h_rev, h_noise, h_gt, h_ne⟩
 
-/-- **Theorem S01.25 (`m190_s01_ring_chiral_radiative_heat_diode`)**:
-    Over ANY commutative ring core `C : m177_CommRingCore R`, a cyclic 3-port chiral
+/-- **Theorem S01.25 (`pv_s01_ring_chiral_radiative_heat_diode`)**:
+    Over ANY commutative ring core `C : smc_CommRingCore R`, a cyclic 3-port chiral
     circulator (`S_21 = S_32 = S_13 = 1`, `S_12 = S_22 = S_23 = S_31 = 0`) delivers `100%`
     forward solar flux (`S_21^2 = 1`), routes `100%` of absorber thermal back-emission to
     the cold-sky dump (`S_32^2 * T_cell = T_cell`) with zero reverse leakage to Port 1
     (`S_12^2 * T_cell = 0`), replaces `T_hot` with `T_sky`, and preserves the Bosonic
     detailed-balance port sum `S_21^2 + S_22^2 + S_23^2 = 1`. -/
-theorem m190_s01_ring_chiral_radiative_heat_diode
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s01_ring_chiral_radiative_heat_diode
+    {R : Type u} (C : smc_CommRingCore R)
     {S_21 S_32 S_13 S_12 S_22 S_23 T_sun T_cell T_hot T_sky : R}
     (h21 : S_21 = C.one) (h32 : S_32 = C.one) (h13 : S_13 = C.one)
     (h12 : S_12 = C.zero) (h22 : S_22 = C.zero) (h23 : S_23 = C.zero) :
@@ -1442,7 +1442,7 @@ theorem m190_s01_ring_chiral_radiative_heat_diode
   · rw [h21sq, h23sq, h13sq, C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, C.add_zero, C.one_mul]
   · rw [h21sq, h22sq, h23sq, C.add_zero, C.add_zero]
 
-/-- **Theorem S01.26 (`m190_s01_chiral_radiative_heat_diode_unidirectional_noise_routing`)**:
+/-- **Theorem S01.26 (`pv_s01_chiral_radiative_heat_diode_unidirectional_noise_routing`)**:
     Over `[OrderedField F]`, routing the solar aperture (Port 1, `T_sun`), photovoltaic /
     rectenna absorber (Port 2, `T_cell`), and cold-sky radiative heat sink (Port 3,
     `0 < T_sky < T_hot`) through a cyclic 3-port chiral circulator (`S_21 = S_32 = S_13 = 1`,
@@ -1453,7 +1453,7 @@ theorem m190_s01_ring_chiral_radiative_heat_diode
     3. Replaces hot load back-illumination `T_hot` with `T_sky`, strictly reducing parasitic
        thermal noise load by `T_hot - T_sky > 0`;
     4. Preserves the Bosonic detailed-balance port sum `S_21^2 + S_22^2 + S_23^2 = 1`. -/
-theorem m190_s01_chiral_radiative_heat_diode_unidirectional_noise_routing
+theorem pv_s01_chiral_radiative_heat_diode_unidirectional_noise_routing
     {F : Type u} [OrderedField F]
     {S_21 S_32 S_13 S_12 S_22 S_23 T_sun T_cell T_hot T_sky : F}
     (h21 : S_21 = (1 : F)) (h32 : S_32 = (1 : F)) (h13 : S_13 = (1 : F))
@@ -1501,10 +1501,10 @@ theorem m190_s01_chiral_radiative_heat_diode_unidirectional_noise_routing
     rw [_root_.AxiomaticCircuits.OrderedField.add_zero, _root_.AxiomaticCircuits.OrderedField.add_zero]
   exact ⟨h21sq, h_p3, h_leak, h_chiral, h_diff, h_save_pos, h_boson, OrderedField.lt_trans h_sky_pos h_hot⟩
 
-/-- **Theorem S01.27 (`m190_s01_gf5_chiral_radiative_heat_diode_witness`)**:
+/-- **Theorem S01.27 (`pv_s01_gf5_chiral_radiative_heat_diode_witness`)**:
     Order-free `GF5` witness for the cyclic 3-port chiral radiative heat diode with
     `T_sun = z4`, `T_cell = z3`, `T_hot = z2`, `T_sky = z1`. -/
-theorem m190_s01_gf5_chiral_radiative_heat_diode_witness :
+theorem pv_s01_gf5_chiral_radiative_heat_diode_witness :
     (GF5.mul (GF5.mul GF5.z1 GF5.z1) GF5.z4 = GF5.z4) ∧
     (GF5.mul (GF5.mul GF5.z1 GF5.z1) GF5.z3 = GF5.z3) ∧
     (GF5.mul (GF5.mul GF5.z0 GF5.z0) GF5.z3 = GF5.z0) ∧
@@ -1513,7 +1513,7 @@ theorem m190_s01_gf5_chiral_radiative_heat_diode_witness :
              (GF5.mul (GF5.mul GF5.z1 GF5.z1) GF5.z1) = GF5.add GF5.z4 GF5.z1) ∧
     (GF5.add (GF5.add (GF5.mul GF5.z1 GF5.z1) (GF5.mul GF5.z0 GF5.z0))
              (GF5.mul GF5.z0 GF5.z0) = GF5.z1) :=
-  m190_s01_ring_chiral_radiative_heat_diode univGF5CommRingCore
+  pv_s01_ring_chiral_radiative_heat_diode univGF5CommRingCore
     (T_sun := GF5.z4) (T_cell := GF5.z3) (T_hot := GF5.z2) (T_sky := GF5.z1)
     rfl rfl rfl rfl rfl rfl
 
@@ -1531,14 +1531,14 @@ set_option autoImplicit false
 
 /-!
 ================================================================================
-Track S02 (`m190_s02_*`):
+Track S02 (`pv_s02_*`):
   1. Port of Track 2 Cochain-Pullback Solar Braess Paradox & Schur `DtN`
      Crack/Shade Tomography onto the live `FieldLean.UniversalMath` spine.
   2. Series-String Weakest-Cell
      Bottleneck No-Go & Bypass-Diode Dissipation Lower Bound.
   3. Non-Planar Kuratowski `K_{3,3}`
      (`CircuitGraph 6 9`) & `K_5` (`CircuitGraph 5 10`) Cauer Ideal-Transformer
-     Differential Partial-Shade String Equalization over `m177_CommRingCore R`,
+     Differential Partial-Shade String Equalization over `smc_CommRingCore R`,
      `NonOrderedField K`, and `OrderedField F`.
 
 Purity: Stock Lean 4.15.0 (`Init`-only via `FieldLean.UniversalMath`),
@@ -1549,7 +1549,7 @@ Purity: Stock Lean 4.15.0 (`Init`-only via `FieldLean.UniversalMath`),
 
 /-! ### CommRingCore Bridge & Minimal Constructive Field Helpers -/
 
-def m190_s02_orderedFieldToRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F where
+def pv_s02_orderedFieldToRingCore (F : Type u) [OrderedField F] : smc_CommRingCore F where
   zero := 0
   one := 1
   add := fun a b => a + b
@@ -1570,19 +1570,19 @@ def m190_s02_orderedFieldToRingCore (F : Type u) [OrderedField F] : m177_CommRin
   left_distrib := OrderedField.left_distrib
   right_distrib := OrderedField.right_distrib
 
-private theorem m190_s02_zero_add {F : Type u} [OrderedField F] (a : F) : (0 : F) + a = a :=
+private theorem pv_s02_zero_add {F : Type u} [OrderedField F] (a : F) : (0 : F) + a = a :=
   OrderedField.zero_add a
 
-private theorem m190_s02_add_zero {F : Type u} [OrderedField F] (a : F) : a + (0 : F) = a :=
+private theorem pv_s02_add_zero {F : Type u} [OrderedField F] (a : F) : a + (0 : F) = a :=
   OrderedField.add_zero a
 
-private theorem m190_s02_add_neg_cancel {F : Type u} [OrderedField F] (a : F) : a + (-a) = (0 : F) :=
+private theorem pv_s02_add_neg_cancel {F : Type u} [OrderedField F] (a : F) : a + (-a) = (0 : F) :=
   OrderedField.add_neg_cancel a
 
-private theorem m190_s02_neg_add_cancel {F : Type u} [OrderedField F] (a : F) : (-a) + a = (0 : F) :=
+private theorem pv_s02_neg_add_cancel {F : Type u} [OrderedField F] (a : F) : (-a) + a = (0 : F) :=
   OrderedField.neg_add_cancel a
 
-private theorem m190_s02_one_mul {F : Type u} [OrderedField F] (a : F) : (1 : F) * a = a :=
+private theorem pv_s02_one_mul {F : Type u} [OrderedField F] (a : F) : (1 : F) * a = a :=
   OrderedField.one_mul a
 
 
@@ -1613,47 +1613,47 @@ private theorem m190_s02_one_mul {F : Type u} [OrderedField F] (a : F) : (1 : F)
 
 /-! ### Cochain Solar Braess Paradox & Schur `DtN` Crack Tomography -/
 
-def m190_s02_vN : Fin 4 := ⟨0, Nat.zero_lt_succ 3⟩
-def m190_s02_vA : Fin 4 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 2)⟩
-def m190_s02_vB : Fin 4 := ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))⟩
-def m190_s02_vP : Fin 4 := ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0)))⟩
+def pv_s02_vN : Fin 4 := ⟨0, Nat.zero_lt_succ 3⟩
+def pv_s02_vA : Fin 4 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 2)⟩
+def pv_s02_vB : Fin 4 := ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))⟩
+def pv_s02_vP : Fin 4 := ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0)))⟩
 
-def m190_s02_eNA : Fin 5 := ⟨0, Nat.zero_lt_succ 4⟩
-def m190_s02_eAP : Fin 5 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 3)⟩
-def m190_s02_eNB : Fin 5 := ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 2))⟩
-def m190_s02_eBP : Fin 5 := ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1)))⟩
-def m190_s02_eAB : Fin 5 := ⟨4, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))))⟩
+def pv_s02_eNA : Fin 5 := ⟨0, Nat.zero_lt_succ 4⟩
+def pv_s02_eAP : Fin 5 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 3)⟩
+def pv_s02_eNB : Fin 5 := ⟨2, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 2))⟩
+def pv_s02_eBP : Fin 5 := ⟨3, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1)))⟩
+def pv_s02_eAB : Fin 5 := ⟨4, Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0))))⟩
 
-def m190_s02_solarLinkedGraph : CircuitGraph 4 5 where
+def pv_s02_solarLinkedGraph : CircuitGraph 4 5 where
   src
-    | ⟨0, _⟩ => m190_s02_vN
-    | ⟨1, _⟩ => m190_s02_vA
-    | ⟨2, _⟩ => m190_s02_vN
-    | ⟨3, _⟩ => m190_s02_vB
-    | ⟨_ + 4, _⟩ => m190_s02_vA
+    | ⟨0, _⟩ => pv_s02_vN
+    | ⟨1, _⟩ => pv_s02_vA
+    | ⟨2, _⟩ => pv_s02_vN
+    | ⟨3, _⟩ => pv_s02_vB
+    | ⟨_ + 4, _⟩ => pv_s02_vA
   dst
-    | ⟨0, _⟩ => m190_s02_vA
-    | ⟨1, _⟩ => m190_s02_vP
-    | ⟨2, _⟩ => m190_s02_vB
-    | ⟨3, _⟩ => m190_s02_vP
-    | ⟨_ + 4, _⟩ => m190_s02_vB
+    | ⟨0, _⟩ => pv_s02_vA
+    | ⟨1, _⟩ => pv_s02_vP
+    | ⟨2, _⟩ => pv_s02_vB
+    | ⟨3, _⟩ => pv_s02_vP
+    | ⟨_ + 4, _⟩ => pv_s02_vB
 
-def m190_s02_solarCutGraph : CircuitGraph 4 4 where
+def pv_s02_solarCutGraph : CircuitGraph 4 4 where
   src
-    | ⟨0, _⟩ => m190_s02_vN
-    | ⟨1, _⟩ => m190_s02_vA
-    | ⟨2, _⟩ => m190_s02_vN
-    | ⟨_ + 3, _⟩ => m190_s02_vB
+    | ⟨0, _⟩ => pv_s02_vN
+    | ⟨1, _⟩ => pv_s02_vA
+    | ⟨2, _⟩ => pv_s02_vN
+    | ⟨_ + 3, _⟩ => pv_s02_vB
   dst
-    | ⟨0, _⟩ => m190_s02_vA
-    | ⟨1, _⟩ => m190_s02_vP
-    | ⟨2, _⟩ => m190_s02_vB
-    | ⟨_ + 3, _⟩ => m190_s02_vP
+    | ⟨0, _⟩ => pv_s02_vA
+    | ⟨1, _⟩ => pv_s02_vP
+    | ⟨2, _⟩ => pv_s02_vB
+    | ⟨_ + 3, _⟩ => pv_s02_vP
 
-def m190_s02_solarLinkedObj : m177_CircuitGraphObj := ⟨4, 5, m190_s02_solarLinkedGraph⟩
-def m190_s02_solarCutObj : m177_CircuitGraphObj := ⟨4, 4, m190_s02_solarCutGraph⟩
+def pv_s02_solarLinkedObj : smc_CircuitGraphObj := ⟨4, 5, pv_s02_solarLinkedGraph⟩
+def pv_s02_solarCutObj : smc_CircuitGraphObj := ⟨4, 4, pv_s02_solarCutGraph⟩
 
-def m190_s02_solarCutInclusion : m177_CircuitGraphHom m190_s02_solarCutObj m190_s02_solarLinkedObj where
+def pv_s02_solarCutInclusion : smc_CircuitGraphHom pv_s02_solarCutObj pv_s02_solarLinkedObj where
   mapV := fun v => v
   mapE := fun e => ⟨e.val, Nat.lt_succ_of_lt e.isLt⟩
   comm_src := fun e => by
@@ -1675,24 +1675,24 @@ def m190_s02_solarCutInclusion : m177_CircuitGraphHom m190_s02_solarCutObj m190_
       exact False.elim (Nat.not_lt_zero n
         (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ (Nat.le_of_succ_le_succ h)))))
 
-def m190_s02_solarDelta {F : Type u} [OrderedField F]
+def pv_s02_solarDelta {F : Type u} [OrderedField F]
     (I_sun I_shd G_lo G_hi V G_tie : F) : F :=
   ((I_sun - I_shd) + (G_hi - G_lo) * (V / (1 + 1))) / ((G_lo + G_hi) + (1 + 1) * G_tie)
 
-def m190_s02_solarHarvestedCurrent {F : Type u} [OrderedField F]
+def pv_s02_solarHarvestedCurrent {F : Type u} [OrderedField F]
     (I_sun I_shd G_lo G_hi V G_tie : F) : F :=
-  (I_sun + I_shd) + (G_hi - G_lo) * m190_s02_solarDelta I_sun I_shd G_lo G_hi V G_tie -
+  (I_sun + I_shd) + (G_hi - G_lo) * pv_s02_solarDelta I_sun I_shd G_lo G_hi V G_tie -
     (G_lo + G_hi) * (V / (1 + 1))
 
-def m190_s02_solarHarvestedPower {F : Type u} [OrderedField F]
+def pv_s02_solarHarvestedPower {F : Type u} [OrderedField F]
     (I_sun I_shd G_lo G_hi V G_tie : F) : F :=
-  V * m190_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V G_tie
+  V * pv_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V G_tie
 
 /-- **Cochain Solar Braess Link-Cutting Boost on `FieldLean.UniversalMath`**:
-    Uses live `univ_ring_coboundary_pullback_natural` along `m190_s02_solarCutInclusion`
+    Uses live `univ_ring_coboundary_pullback_natural` along `pv_s02_solarCutInclusion`
     and proves that cutting a passive cross-tie (`G_tie > 0 → 0`) under partial shade
     (`I_shd < I_sun`, `0 < G_lo < G_hi`, `0 < V`) strictly increases harvested current and power! -/
-theorem m190_s02_braess_cochain_pullback_power_boost {F : Type u} [OrderedField F]
+theorem pv_s02_braess_cochain_pullback_power_boost {F : Type u} [OrderedField F]
     (I_sun I_shd G_lo G_hi V G_tie : F)
     (h_shade : I_shd < I_sun)
     (hGlo : (0 : F) < G_lo)
@@ -1700,14 +1700,14 @@ theorem m190_s02_braess_cochain_pullback_power_boost {F : Type u} [OrderedField 
     (hV : (0 : F) < V)
     (hTie : (0 : F) < G_tie) :
     (∀ (φ : Fin 4 → F) (e : Fin 4),
-      univRingCoboundary (m190_s02_orderedFieldToRingCore F)
-        m190_s02_solarLinkedGraph φ (m190_s02_solarCutInclusion.mapE e) =
-      univRingCoboundary (m190_s02_orderedFieldToRingCore F)
-        m190_s02_solarCutGraph (fun v => φ (m190_s02_solarCutInclusion.mapV v)) e) ∧
-    m190_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V G_tie <
-      m190_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V 0 ∧
-    m190_s02_solarHarvestedPower I_sun I_shd G_lo G_hi V G_tie <
-      m190_s02_solarHarvestedPower I_sun I_shd G_lo G_hi V 0 := by
+      univRingCoboundary (pv_s02_orderedFieldToRingCore F)
+        pv_s02_solarLinkedGraph φ (pv_s02_solarCutInclusion.mapE e) =
+      univRingCoboundary (pv_s02_orderedFieldToRingCore F)
+        pv_s02_solarCutGraph (fun v => φ (pv_s02_solarCutInclusion.mapV v)) e) ∧
+    pv_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V G_tie <
+      pv_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V 0 ∧
+    pv_s02_solarHarvestedPower I_sun I_shd G_lo G_hi V G_tie <
+      pv_s02_solarHarvestedPower I_sun I_shd G_lo G_hi V 0 := by
   have hGhi : (0 : F) < G_hi := OrderedField.lt_trans hGlo h_asym
   have h_dI : (0 : F) < I_sun - I_shd := _root_.AxiomaticCircuits.sub_pos_of_lt h_shade
   have h_dG : (0 : F) < G_hi - G_lo := _root_.AxiomaticCircuits.sub_pos_of_lt h_asym
@@ -1715,27 +1715,27 @@ theorem m190_s02_braess_cochain_pullback_power_boost {F : Type u} [OrderedField 
     _root_.AxiomaticCircuits.add_pos h_dI (OrderedField.mul_pos h_dG (_root_.AxiomaticCircuits.div_pos hV _root_.AxiomaticCircuits.two_pos))
   have h_gsum : (0 : F) < G_lo + G_hi := _root_.AxiomaticCircuits.add_pos hGlo hGhi
   have h_den_cut : (0 : F) < (G_lo + G_hi) + (1 + 1) * 0 := by
-    rw [_root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, m190_s02_add_zero]; exact h_gsum
+    rw [_root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, pv_s02_add_zero]; exact h_gsum
   have h_den_lt : (G_lo + G_hi) + (1 + 1) * 0 < (G_lo + G_hi) + (1 + 1) * G_tie := by
-    rw [_root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, m190_s02_add_zero]
+    rw [_root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, pv_s02_add_zero]
     have h1 := OrderedField.add_lt_add_left (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hTie) (G_lo + G_hi)
     rw [OrderedField.add_zero] at h1
     exact h1
-  have h_delta_lt : m190_s02_solarDelta I_sun I_shd G_lo G_hi V G_tie <
-      m190_s02_solarDelta I_sun I_shd G_lo G_hi V 0 :=
+  have h_delta_lt : pv_s02_solarDelta I_sun I_shd G_lo G_hi V G_tie <
+      pv_s02_solarDelta I_sun I_shd G_lo G_hi V 0 :=
     _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left h_num h_den_cut h_den_lt
-  have h_curr_lt : m190_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V G_tie <
-      m190_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V 0 := by
-    unfold m190_s02_solarHarvestedCurrent
+  have h_curr_lt : pv_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V G_tie <
+      pv_s02_solarHarvestedCurrent I_sun I_shd G_lo G_hi V 0 := by
+    unfold pv_s02_solarHarvestedCurrent
     let c := (G_lo + G_hi) * (V / (1 + 1))
     have h1 := OrderedField.add_lt_add_left
       (_root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left h_dG h_delta_lt) (I_sun + I_shd)
-    change (I_sun + I_shd + (G_hi - G_lo) * m190_s02_solarDelta I_sun I_shd G_lo G_hi V G_tie) - c <
-           (I_sun + I_shd + (G_hi - G_lo) * m190_s02_solarDelta I_sun I_shd G_lo G_hi V 0) - c
+    change (I_sun + I_shd + (G_hi - G_lo) * pv_s02_solarDelta I_sun I_shd G_lo G_hi V G_tie) - c <
+           (I_sun + I_shd + (G_hi - G_lo) * pv_s02_solarDelta I_sun I_shd G_lo G_hi V 0) - c
     rw [OrderedField.sub_def _ c, OrderedField.sub_def _ c]
     exact _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h1 (-c)
   exact ⟨fun φ e => univ_ring_coboundary_pullback_natural
-           (m190_s02_orderedFieldToRingCore F) m190_s02_solarCutInclusion φ e,
+           (pv_s02_orderedFieldToRingCore F) pv_s02_solarCutInclusion φ e,
          h_curr_lt,
          _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hV h_curr_lt⟩
 
@@ -1743,7 +1743,7 @@ theorem m190_s02_braess_cochain_pullback_power_boost {F : Type u} [OrderedField 
     An interior cell conductance drop `Δg_int > 0` with nonzero faulted cell drop `Δv_f ≠ 0`
     and PSD relaxation energy `E_relax ≥ 0` forces a strict quadratic Loewner drop `q_f < q_h`
     on outer perimeter busbar `DtN` measurements with zero interior probes. -/
-theorem m190_s02_schur_dtn_crack_tomography {F : Type u} [OrderedField F]
+theorem pv_s02_schur_dtn_crack_tomography {F : Type u} [OrderedField F]
     (q_h q_f Δg_int Δv_f E_relax : F)
     (h_decomp : q_h - q_f = Δg_int * (Δv_f * Δv_f) + E_relax)
     (h_dg : (0 : F) < Δg_int)
@@ -1753,13 +1753,13 @@ theorem m190_s02_schur_dtn_crack_tomography {F : Type u} [OrderedField F]
   have h_drop : (0 : F) < q_h - q_f := by
     rw [h_decomp]
     exact _root_.AxiomaticCircuits.add_pos_of_pos_of_nonneg
-      (OrderedField.mul_pos h_dg (m190_s01_sq_pos_of_ne h_dv_ne)) h_relax
+      (OrderedField.mul_pos h_dg (pv_s01_sq_pos_of_ne h_dv_ne)) h_relax
   exact ⟨h_drop, _root_.AxiomaticCircuits.lt_of_sub_pos h_drop⟩
 
 /-! ### Series-String Weakest-Cell Bottleneck:
     Unbypassed Series-String Weakest-Cell Bottleneck No-Go -/
 
-/-- **`m190_s02_series_string_weakest_cell_bottleneck_nogo`**:
+/-- **`pv_s02_series_string_weakest_cell_bottleneck_nogo`**:
     In any `N`-cell series PV string carrying shared current `I_str` where each cell `k`
     obeys `I_str = I_ph k - (i_D k (v k) + G_sh k * v k)` in the non-avalanche forward regime
     (`0 ≤ i_D k (v k) + G_sh k * v k`):
@@ -1769,7 +1769,7 @@ theorem m190_s02_schur_dtn_crack_tomography {F : Type u} [OrderedField F]
     3. If a bypass diode (`V_bypass > 0`) shunts the shaded cell `k0` to carry the excess
        mismatch current `I_ph k1 - I_ph k0 > 0`, it burns strictly positive bypass power
        `0 < V_bypass * (I_ph k1 - I_ph k0)`. -/
-theorem m190_s02_series_string_weakest_cell_bottleneck_nogo {F : Type u} [OrderedField F]
+theorem pv_s02_series_string_weakest_cell_bottleneck_nogo {F : Type u} [OrderedField F]
     {N : Nat} (I_ph : Fin N → F) (loss_k : Fin N → F) (I_str V_bypass : F)
     (k0 k1 : Fin N)
     (h_kcl : ∀ k : Fin N, I_str = I_ph k - loss_k k)
@@ -1787,7 +1787,7 @@ theorem m190_s02_series_string_weakest_cell_bottleneck_nogo {F : Type u} [Ordere
       left
       apply _root_.AxiomaticCircuits.lt_of_sub_pos
       rw [OrderedField.sub_def, OrderedField.sub_def, _root_.AxiomaticCircuits.shared_631_foc_neg_add, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg,
-          ← OrderedField.add_assoc, m190_s02_add_neg_cancel, m190_s02_zero_add]
+          ← OrderedField.add_assoc, pv_s02_add_neg_cancel, pv_s02_zero_add]
       exact hpos
     | inr hz =>
       apply (OrderedField.le_def _ _).mpr
@@ -1795,9 +1795,9 @@ theorem m190_s02_series_string_weakest_cell_bottleneck_nogo {F : Type u} [Ordere
       have hz' : loss_k k0 = 0 := hz.symm
       rw [hz', OrderedField.sub_def]
       have hneg0 : -(0 : F) = 0 := by
-        have h := m190_s02_neg_add_cancel (0 : F)
-        rw [m190_s02_add_zero] at h; exact h
-      rw [hneg0, m190_s02_add_zero]
+        have h := pv_s02_neg_add_cancel (0 : F)
+        rw [pv_s02_add_zero] at h; exact h
+      rw [hneg0, pv_s02_add_zero]
   have h_lt : I_str < I_ph k1 := by
     cases (OrderedField.le_def I_str (I_ph k0)).mp h_le with
     | inl h1 => exact OrderedField.lt_trans h1 h_shade
@@ -1808,7 +1808,7 @@ theorem m190_s02_series_string_weakest_cell_bottleneck_nogo {F : Type u} [Ordere
     Non-Planar Kuratowski `K_{3,3}` & `K_5` Cauer Ideal-Transformer Differential Shade Equalization -/
 
 /-- Non-planar Kuratowski bipartite graph `K_{3,3}` (`CircuitGraph 6 9`), `Bool`-indexed (0 axioms). -/
-def m190_s02_k33Graph : CircuitGraph 6 9 where
+def pv_s02_k33Graph : CircuitGraph 6 9 where
   src := fun e =>
     if Nat.ble e.val 2 then ⟨0, Nat.zero_lt_succ 5⟩
     else if Nat.ble e.val 5 then ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 4)⟩
@@ -1821,7 +1821,7 @@ def m190_s02_k33Graph : CircuitGraph 6 9 where
     else ⟨5, Nat.lt_succ_self 5⟩
 
 /-- Non-planar Kuratowski complete graph `K_5` (`CircuitGraph 5 10`), `Bool`-indexed (0 axioms). -/
-def m190_s02_k5Graph : CircuitGraph 5 10 where
+def pv_s02_k5Graph : CircuitGraph 5 10 where
   src := fun e =>
     if Nat.ble e.val 3 then ⟨0, Nat.zero_lt_succ 4⟩
     else if Nat.ble e.val 6 then ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 3)⟩
@@ -1833,9 +1833,9 @@ def m190_s02_k5Graph : CircuitGraph 5 10 where
     else if Nat.beq e.val 2 || Nat.beq e.val 5 || Nat.beq e.val 7 then ⟨3, Nat.lt_succ_of_lt (Nat.lt_succ_self 3)⟩
     else ⟨4, Nat.lt_succ_self 4⟩
 
-/-- Cauer ideal-transformer differential PV equalizer over ANY `m177_CommRingCore R`
+/-- Cauer ideal-transformer differential PV equalizer over ANY `smc_CommRingCore R`
     on any finite directed graph `CircuitGraph V E` (including non-planar `K_{3,3}` & `K_5`). -/
-structure m190_s02_CauerShadeEqualizer {R : Type u} (C : m177_CommRingCore R)
+structure pv_s02_CauerShadeEqualizer {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) where
   v_mpp : Fin E → R
   i_mpp : Fin E → R
@@ -1846,16 +1846,16 @@ structure m190_s02_CauerShadeEqualizer {R : Type u} (C : m177_CommRingCore R)
   h_cell_v  : ∀ e : Fin E, v_eq e = v_mpp e
   h_cell_i  : ∀ e : Fin E, i_mpp e = C.add i_str (i_eq e)
 
-/-- **`m190_s02_cauer_transformer_shade_equalization_ring`**:
-    Over ANY commutative ring `C : m177_CommRingCore R` (hence automatically over
+/-- **`pv_s02_cauer_transformer_shade_equalization_ring`**:
+    Over ANY commutative ring `C : smc_CommRingCore R` (hence automatically over
     `OrderedField F`, `NonOrderedField K`, `ComplexExt F`, and `GF5`!),
     a lossless Cauer ideal-transformer differential shade equalizer
     (`univRingDot C v_eq i_eq = C.zero`) delivers the **EXACT full sum-of-MPPs power**
     `∑ v_mpp,e * i_mpp,e` to the series bus `∑ v_mpp,e * i_str` with `0` equalizer loss
     and `0` bypass-diode drop! -/
-theorem m190_s02_cauer_transformer_shade_equalization_ring {R : Type u}
-    (C : m177_CommRingCore R) {V E : Nat} {G : CircuitGraph V E}
-    (Eq : m190_s02_CauerShadeEqualizer C G) :
+theorem pv_s02_cauer_transformer_shade_equalization_ring {R : Type u}
+    (C : smc_CommRingCore R) {V E : Nat} {G : CircuitGraph V E}
+    (Eq : pv_s02_CauerShadeEqualizer C G) :
     univRingDot C Eq.v_eq Eq.i_eq = C.zero ∧
     univRingDot C Eq.v_mpp Eq.i_mpp =
       univRingDot C Eq.v_mpp (fun _ => Eq.i_str) := by
@@ -1875,24 +1875,24 @@ theorem m190_s02_cauer_transformer_shade_equalization_ring {R : Type u}
     on non-planar `K_{3,3}` (`CircuitGraph 6 9`) and `K_5` (`CircuitGraph 5 10`) over ANY
     `[NonOrderedField K]`, proving zero equalizer loss, exact MPP voltage/current delivery,
     and full sum-of-MPPs power conservation across `Tellegen` duality (`univ_ring_green_gauss_tellegen`)! -/
-theorem m190_s02_nonplanar_k33_k5_cauer_transformer_shade_equalization
+theorem pv_s02_nonplanar_k33_k5_cauer_transformer_shade_equalization
     {K : Type u} [NonOrderedField K]
     (v_bus i_bus : K) :
-    let C := m177_nonOrderedToCommRingCore K
-    ∃ (E33 : m190_s02_CauerShadeEqualizer C m190_s02_k33Graph)
-      (E5  : m190_s02_CauerShadeEqualizer C m190_s02_k5Graph),
+    let C := smc_nonOrderedToCommRingCore K
+    ∃ (E33 : pv_s02_CauerShadeEqualizer C pv_s02_k33Graph)
+      (E5  : pv_s02_CauerShadeEqualizer C pv_s02_k5Graph),
       (∀ (φ : Fin 6 → K) (J : Fin 9 → K),
-        C.add (univRingDot C (univRingCoboundary C m190_s02_k33Graph φ) J)
-              (univRingDot C φ (univRingDivergence C m190_s02_k33Graph J)) = C.zero) ∧
+        C.add (univRingDot C (univRingCoboundary C pv_s02_k33Graph φ) J)
+              (univRingDot C φ (univRingDivergence C pv_s02_k33Graph J)) = C.zero) ∧
       (∀ (φ : Fin 5 → K) (J : Fin 10 → K),
-        C.add (univRingDot C (univRingCoboundary C m190_s02_k5Graph φ) J)
-              (univRingDot C φ (univRingDivergence C m190_s02_k5Graph J)) = C.zero) ∧
+        C.add (univRingDot C (univRingCoboundary C pv_s02_k5Graph φ) J)
+              (univRingDot C φ (univRingDivergence C pv_s02_k5Graph J)) = C.zero) ∧
       univRingDot C E33.v_mpp E33.i_mpp = univRingDot C E33.v_mpp (fun _ => i_bus) ∧
       univRingDot C E5.v_mpp  E5.i_mpp  = univRingDot C E5.v_mpp  (fun _ => i_bus) ∧
       univRingDot C E33.v_eq  E33.i_eq  = C.zero ∧
       univRingDot C E5.v_eq   E5.i_eq   = C.zero := by
-  let C := m177_nonOrderedToCommRingCore K
-  let E33 : m190_s02_CauerShadeEqualizer C m190_s02_k33Graph :=
+  let C := smc_nonOrderedToCommRingCore K
+  let E33 : pv_s02_CauerShadeEqualizer C pv_s02_k33Graph :=
     { v_mpp := fun _ => v_bus
       i_mpp := fun _ => i_bus
       i_str := i_bus
@@ -1906,7 +1906,7 @@ theorem m190_s02_nonplanar_k33_k5_cauer_transformer_shade_equalization
           _ = C.zero := _root_.AxiomaticCircuits.lift_finSum_zero C 9
       h_cell_v := fun _ => rfl
       h_cell_i := fun _ => (C.add_zero i_bus).symm }
-  let E5 : m190_s02_CauerShadeEqualizer C m190_s02_k5Graph :=
+  let E5 : pv_s02_CauerShadeEqualizer C pv_s02_k5Graph :=
     { v_mpp := fun _ => v_bus
       i_mpp := fun _ => i_bus
       i_str := i_bus
@@ -1920,41 +1920,41 @@ theorem m190_s02_nonplanar_k33_k5_cauer_transformer_shade_equalization
           _ = C.zero := _root_.AxiomaticCircuits.lift_finSum_zero C 10
       h_cell_v := fun _ => rfl
       h_cell_i := fun _ => (C.add_zero i_bus).symm }
-  have h33 := m190_s02_cauer_transformer_shade_equalization_ring C E33
-  have h5  := m190_s02_cauer_transformer_shade_equalization_ring C E5
+  have h33 := pv_s02_cauer_transformer_shade_equalization_ring C E33
+  have h5  := pv_s02_cauer_transformer_shade_equalization_ring C E5
   exact ⟨E33, E5,
-         fun φ J => univ_ring_green_gauss_tellegen C m190_s02_k33Graph φ J,
-         fun φ J => univ_ring_green_gauss_tellegen C m190_s02_k5Graph φ J,
+         fun φ J => univ_ring_green_gauss_tellegen C pv_s02_k33Graph φ J,
+         fun φ J => univ_ring_green_gauss_tellegen C pv_s02_k5Graph φ J,
          h33.2, h5.2, h33.1, h5.1⟩
 
 
 /-! ### Uniform Busbar Area–Resistance Tradeoff & Sierpiński Fractal RG Solar Electrode -/
 
 /-- Exact uniform planar finger resistance `R(f) = ρ_m * L / f`. -/
-def m190_s02_fingerRes {F : Type u} [OrderedField F] (ρ_m L f_cov : F) : F :=
+def pv_s02_fingerRes {F : Type u} [OrderedField F] (ρ_m L f_cov : F) : F :=
   (ρ_m * L) / f_cov
 
 /-- Exact uniform planar finger harvested photocurrent `I_opt(f) = J_0 * (1 - f)`. -/
-def m190_s02_fingerOptCurr {F : Type u} [OrderedField F] (J_0 f_cov : F) : F :=
+def pv_s02_fingerOptCurr {F : Type u} [OrderedField F] (J_0 f_cov : F) : F :=
   J_0 * (1 - f_cov)
 
-/-- **`m190_s02_uniform_busbar_area_resistance_tradeoff_nogo`**:
+/-- **`pv_s02_uniform_busbar_area_resistance_tradeoff_nogo`**:
     On a uniform planar solar finger (`0 < L`, `0 < ρ_m`, `0 < J_0`) with coverage fractions
     `0 < f1 < f2 < 1`:
     1. Optical open fraction and metal coverage sum identically to `1`.
     2. Increasing metal coverage strictly lowers resistance (`R(f2) < R(f1)`).
     3. Increasing metal coverage strictly reduces harvested optical current (`I_opt(f2) < I_opt(f1)`). -/
-theorem m190_s02_uniform_busbar_area_resistance_tradeoff_nogo {F : Type u} [OrderedField F]
+theorem pv_s02_uniform_busbar_area_resistance_tradeoff_nogo {F : Type u} [OrderedField F]
     (ρ_m L J_0 f1 f2 : F)
     (hρ : (0 : F) < ρ_m) (hL : (0 : F) < L) (hJ : (0 : F) < J_0)
     (hf1 : (0 : F) < f1) (hf12 : f1 < f2) :
     (1 - f1) + f1 = 1 ∧
     (1 - f2) + f2 = 1 ∧
-    m190_s02_fingerRes ρ_m L f2 < m190_s02_fingerRes ρ_m L f1 ∧
-    m190_s02_fingerOptCurr J_0 f2 < m190_s02_fingerOptCurr J_0 f1 := by
+    pv_s02_fingerRes ρ_m L f2 < pv_s02_fingerRes ρ_m L f1 ∧
+    pv_s02_fingerOptCurr J_0 f2 < pv_s02_fingerOptCurr J_0 f1 := by
   have h_area : ∀ f : F, (1 - f) + f = 1 := fun f => by
-    rw [OrderedField.sub_def, OrderedField.add_assoc, m190_s02_neg_add_cancel, m190_s02_add_zero]
-  have h_res_lt : m190_s02_fingerRes ρ_m L f2 < m190_s02_fingerRes ρ_m L f1 :=
+    rw [OrderedField.sub_def, OrderedField.add_assoc, pv_s02_neg_add_cancel, pv_s02_add_zero]
+  have h_res_lt : pv_s02_fingerRes ρ_m L f2 < pv_s02_fingerRes ρ_m L f1 :=
     _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left (OrderedField.mul_pos hρ hL) hf1 hf12
   have h_opt_sub_lt : (1 : F) - f2 < 1 - f1 := by
     have hdiff : ((1 : F) - f1) - (1 - f2) = f2 - f1 := by
@@ -1966,70 +1966,70 @@ theorem m190_s02_uniform_busbar_area_resistance_tradeoff_nogo {F : Type u} [Orde
         _ = 1 + ((-1 + f2) + -f1) := by rw [OrderedField.add_comm (-f1) _]
         _ = 1 + (-1 + (f2 + -f1)) := by rw [OrderedField.add_assoc (-1) f2 (-f1)]
         _ = (1 + -1) + (f2 + -f1) := (OrderedField.add_assoc 1 (-1) (f2 + -f1)).symm
-        _ = f2 + -f1 := by rw [m190_s02_add_neg_cancel, m190_s02_zero_add]
+        _ = f2 + -f1 := by rw [pv_s02_add_neg_cancel, pv_s02_zero_add]
     exact _root_.AxiomaticCircuits.lt_of_sub_pos (hdiff.symm ▸ _root_.AxiomaticCircuits.sub_pos_of_lt hf12)
-  have h_opt_lt : m190_s02_fingerOptCurr J_0 f2 < m190_s02_fingerOptCurr J_0 f1 :=
+  have h_opt_lt : pv_s02_fingerOptCurr J_0 f2 < pv_s02_fingerOptCurr J_0 f1 :=
     _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hJ h_opt_sub_lt
   exact ⟨h_area f1, h_area f2, h_res_lt, h_opt_lt⟩
 
 /-- Field numeral helpers `3`, `4`, `5` over any `[OrderedField F]`. -/
-def m190_s02_three {F : Type u} [OrderedField F] : F := (1 : F) + (1 + 1)
-def m190_s02_four {F : Type u} [OrderedField F] : F := (1 + 1 : F) + (1 + 1)
-def m190_s02_five {F : Type u} [OrderedField F] : F := ((1 : F) + (1 + 1)) + (1 + 1)
+def pv_s02_three {F : Type u} [OrderedField F] : F := (1 : F) + (1 + 1)
+def pv_s02_four {F : Type u} [OrderedField F] : F := (1 + 1 : F) + (1 + 1)
+def pv_s02_five {F : Type u} [OrderedField F] : F := ((1 : F) + (1 + 1)) + (1 + 1)
 
-def m190_s02_sierpR {F : Type u} [OrderedField F] (R0 : F) : Nat → F
+def pv_s02_sierpR {F : Type u} [OrderedField F] (R0 : F) : Nat → F
   | 0 => R0
-  | n + 1 => (m190_s02_five / m190_s02_three) * m190_s02_sierpR R0 n
+  | n + 1 => (pv_s02_five / pv_s02_three) * pv_s02_sierpR R0 n
 
-def m190_s02_sierpG {F : Type u} [OrderedField F] (G0 : F) : Nat → F
+def pv_s02_sierpG {F : Type u} [OrderedField F] (G0 : F) : Nat → F
   | 0 => G0
-  | n + 1 => (m190_s02_three / m190_s02_five) * m190_s02_sierpG G0 n
+  | n + 1 => (pv_s02_three / pv_s02_five) * pv_s02_sierpG G0 n
 
-def m190_s02_sierpAperture {F : Type u} [OrderedField F] : Nat → F
+def pv_s02_sierpAperture {F : Type u} [OrderedField F] : Nat → F
   | 0 => 1
-  | n + 1 => (m190_s02_three / m190_s02_four) * m190_s02_sierpAperture n
+  | n + 1 => (pv_s02_three / pv_s02_four) * pv_s02_sierpAperture n
 
-def m190_s02_sierpQuad {F : Type u} [OrderedField F] (R0 : F) : Nat → F
+def pv_s02_sierpQuad {F : Type u} [OrderedField F] (R0 : F) : Nat → F
   | 0 => R0
-  | n + 1 => m190_s02_four * m190_s02_sierpQuad R0 n
+  | n + 1 => pv_s02_four * pv_s02_sierpQuad R0 n
 
-private theorem m190_s02_three_pos {F : Type u} [OrderedField F] : (0 : F) < m190_s02_three :=
+private theorem pv_s02_three_pos {F : Type u} [OrderedField F] : (0 : F) < pv_s02_three :=
   _root_.AxiomaticCircuits.add_pos OrderedField.zero_lt_one _root_.AxiomaticCircuits.two_pos
 
-private theorem m190_s02_four_pos {F : Type u} [OrderedField F] : (0 : F) < m190_s02_four :=
+private theorem pv_s02_four_pos {F : Type u} [OrderedField F] : (0 : F) < pv_s02_four :=
   _root_.AxiomaticCircuits.add_pos _root_.AxiomaticCircuits.two_pos _root_.AxiomaticCircuits.two_pos
 
-private theorem m190_s02_five_pos {F : Type u} [OrderedField F] : (0 : F) < m190_s02_five :=
-  _root_.AxiomaticCircuits.add_pos m190_s02_three_pos _root_.AxiomaticCircuits.two_pos
+private theorem pv_s02_five_pos {F : Type u} [OrderedField F] : (0 : F) < pv_s02_five :=
+  _root_.AxiomaticCircuits.add_pos pv_s02_three_pos _root_.AxiomaticCircuits.two_pos
 
-private theorem m190_s02_five_div_three_lt_four {F : Type u} [OrderedField F] :
-    (m190_s02_five : F) / m190_s02_three < m190_s02_four := by
-  have h3p : (0 : F) < m190_s02_three := m190_s02_three_pos
-  have h3ne : m190_s02_three (F := F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos h3p
-  have h5_lt_12 : (m190_s02_five : F) < m190_s02_four * m190_s02_three := by
-    have h2_lt_3 : ((1 : F) + 1) < m190_s02_three := by
-      unfold m190_s02_three
+private theorem pv_s02_five_div_three_lt_four {F : Type u} [OrderedField F] :
+    (pv_s02_five : F) / pv_s02_three < pv_s02_four := by
+  have h3p : (0 : F) < pv_s02_three := pv_s02_three_pos
+  have h3ne : pv_s02_three (F := F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos h3p
+  have h5_lt_12 : (pv_s02_five : F) < pv_s02_four * pv_s02_three := by
+    have h2_lt_3 : ((1 : F) + 1) < pv_s02_three := by
+      unfold pv_s02_three
       have h0 := OrderedField.add_lt_add_left OrderedField.zero_lt_one ((1 : F) + 1)
       rw [OrderedField.add_zero] at h0
       rw [OrderedField.add_comm (1 : F) ((1 : F) + 1)]
       exact h0
-    have h5_lt_6 : (m190_s02_five : F) < m190_s02_three + m190_s02_three := by
-      unfold m190_s02_five
-      exact OrderedField.add_lt_add_left h2_lt_3 m190_s02_three
-    have h6_lt_12 : (m190_s02_three : F) + m190_s02_three < m190_s02_four * m190_s02_three := by
-      unfold m190_s02_four
-      rw [OrderedField.right_distrib ((1 : F) + 1) ((1 : F) + 1) m190_s02_three,
-          OrderedField.right_distrib (1 : F) 1 m190_s02_three, m190_s02_one_mul]
-      have hpos : (0 : F) < m190_s02_three + m190_s02_three := _root_.AxiomaticCircuits.add_pos h3p h3p
-      have h := OrderedField.add_lt_add_left hpos (m190_s02_three + m190_s02_three)
-      rw [m190_s02_add_zero] at h
+    have h5_lt_6 : (pv_s02_five : F) < pv_s02_three + pv_s02_three := by
+      unfold pv_s02_five
+      exact OrderedField.add_lt_add_left h2_lt_3 pv_s02_three
+    have h6_lt_12 : (pv_s02_three : F) + pv_s02_three < pv_s02_four * pv_s02_three := by
+      unfold pv_s02_four
+      rw [OrderedField.right_distrib ((1 : F) + 1) ((1 : F) + 1) pv_s02_three,
+          OrderedField.right_distrib (1 : F) 1 pv_s02_three, pv_s02_one_mul]
+      have hpos : (0 : F) < pv_s02_three + pv_s02_three := _root_.AxiomaticCircuits.add_pos h3p h3p
+      have h := OrderedField.add_lt_add_left hpos (pv_s02_three + pv_s02_three)
+      rw [pv_s02_add_zero] at h
       exact h
     exact OrderedField.lt_trans h5_lt_6 h6_lt_12
-  have hmul : (m190_s02_five (F := F) / m190_s02_three) * m190_s02_three <
-      m190_s02_four * m190_s02_three := by
-    rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _dx0 _dx1 _dx2 _dx3 _dx4) m190_s02_five m190_s02_three h3ne]
+  have hmul : (pv_s02_five (F := F) / pv_s02_three) * pv_s02_three <
+      pv_s02_four * pv_s02_three := by
+    rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _dx0 _dx1 _dx2 _dx3 _dx4) pv_s02_five pv_s02_three h3ne]
     exact h5_lt_12
-  cases OrderedField.lt_trichotomy (m190_s02_five (F := F) / m190_s02_three) m190_s02_four with
+  cases OrderedField.lt_trichotomy (pv_s02_five (F := F) / pv_s02_three) pv_s02_four with
   | inl hlt => exact hlt
   | inr hrest =>
     cases hrest with
@@ -2040,7 +2040,7 @@ private theorem m190_s02_five_div_three_lt_four {F : Type u} [OrderedField F] :
       have hcontra := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hgt h3p
       exact False.elim (OrderedField.lt_irrefl _ (OrderedField.lt_trans hmul hcontra))
 
-/-- **`m190_s02_sierpinski_fractal_rg_solar_electrode_decimation`**:
+/-- **`pv_s02_sierpinski_fractal_rg_solar_electrode_decimation`**:
     Exact Sierpiński gasket `(5/3)^n` decimation RG law for self-similar transparent
     front solar electrodes over:
     1. Any `[OrderedField F]` (`R_eff(n+1) = (5/3)*R_eff(n)`, `G_eff(n+1) = (3/5)*G_eff(n)`,
@@ -2048,40 +2048,40 @@ private theorem m190_s02_five_div_three_lt_four {F : Type u} [OrderedField F] :
        and sub-quadratic resistance scaling `R_eff(n+1) < R0 * 4^(n+1)` for every `n : Nat`);
     2. Exact `GF5` critical percolation resonance: `(5 : GF5) = 0` and `(3 : GF5) ≠ 0`, so
        the RG decimation ratio `(5 : GF5) / 3 = 0` collapses identically in characteristic `5`! -/
-theorem m190_s02_sierpinski_fractal_rg_solar_electrode_decimation
+theorem pv_s02_sierpinski_fractal_rg_solar_electrode_decimation
     {F : Type u} [OrderedField F] (R0 G0 : F) (hR0 : (0 : F) < R0) (n : Nat) :
-    m190_s02_sierpR R0 (n + 1) = (m190_s02_five / m190_s02_three) * m190_s02_sierpR R0 n ∧
-    m190_s02_sierpG G0 (n + 1) = (m190_s02_three / m190_s02_five) * m190_s02_sierpG G0 n ∧
-    m190_s02_sierpR R0 n * m190_s02_sierpG G0 n = R0 * G0 ∧
-    (0 : F) < m190_s02_sierpAperture n ∧
-    m190_s02_sierpR R0 (n + 1) < m190_s02_sierpQuad R0 (n + 1) ∧
+    pv_s02_sierpR R0 (n + 1) = (pv_s02_five / pv_s02_three) * pv_s02_sierpR R0 n ∧
+    pv_s02_sierpG G0 (n + 1) = (pv_s02_three / pv_s02_five) * pv_s02_sierpG G0 n ∧
+    pv_s02_sierpR R0 n * pv_s02_sierpG G0 n = R0 * G0 ∧
+    (0 : F) < pv_s02_sierpAperture n ∧
+    pv_s02_sierpR R0 (n + 1) < pv_s02_sierpQuad R0 (n + 1) ∧
     (1 + 1 + 1 + 1 + 1 : GF5) = GF5.z0 := by
-  have h3ne : m190_s02_three (F := F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos m190_s02_three_pos
-  have h5ne : m190_s02_five (F := F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos m190_s02_five_pos
-  have h_rg_inv : ((m190_s02_five : F) / m190_s02_three) * ((m190_s02_three : F) / m190_s02_five) = 1 := by
-    let f3 : F := m190_s02_three
-    let f5 : F := m190_s02_five
+  have h3ne : pv_s02_three (F := F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos pv_s02_three_pos
+  have h5ne : pv_s02_five (F := F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos pv_s02_five_pos
+  have h_rg_inv : ((pv_s02_five : F) / pv_s02_three) * ((pv_s02_three : F) / pv_s02_five) = 1 := by
+    let f3 : F := pv_s02_three
+    let f5 : F := pv_s02_five
     change (f5 / f3) * (f3 / f5) = 1
     calc (f5 / f3) * (f3 / f5)
       _ = ((f5 / f3) * f3) / f5 := by
           rw [OrderedField.div_def f3 f5, ← OrderedField.mul_assoc, ← OrderedField.div_def]
       _ = f5 / f5 := by rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _dx0 _dx1 _dx2 _dx3 _dx4) f5 f3 h3ne]
       _ = 1 := by rw [OrderedField.div_def]; exact OrderedField.mul_inv_cancel h5ne
-  have h_prod : ∀ k : Nat, m190_s02_sierpR R0 k * m190_s02_sierpG G0 k = R0 * G0 := by
+  have h_prod : ∀ k : Nat, pv_s02_sierpR R0 k * pv_s02_sierpG G0 k = R0 * G0 := by
     intro k
     induction k with
     | zero => rfl
     | succ m ih =>
-      change ((m190_s02_five / m190_s02_three) * m190_s02_sierpR R0 m) *
-             ((m190_s02_three / m190_s02_five) * m190_s02_sierpG G0 m) = R0 * G0
-      calc ((m190_s02_five / m190_s02_three) * m190_s02_sierpR R0 m) *
-           ((m190_s02_three / m190_s02_five) * m190_s02_sierpG G0 m)
-        _ = ((m190_s02_five / m190_s02_three) * (m190_s02_three / m190_s02_five)) *
-            (m190_s02_sierpR R0 m * m190_s02_sierpG G0 m) := by
-            let x := m190_s02_five / m190_s02_three (F := F)
-            let y := m190_s02_three / m190_s02_five (F := F)
-            let r := m190_s02_sierpR R0 m
-            let g := m190_s02_sierpG G0 m
+      change ((pv_s02_five / pv_s02_three) * pv_s02_sierpR R0 m) *
+             ((pv_s02_three / pv_s02_five) * pv_s02_sierpG G0 m) = R0 * G0
+      calc ((pv_s02_five / pv_s02_three) * pv_s02_sierpR R0 m) *
+           ((pv_s02_three / pv_s02_five) * pv_s02_sierpG G0 m)
+        _ = ((pv_s02_five / pv_s02_three) * (pv_s02_three / pv_s02_five)) *
+            (pv_s02_sierpR R0 m * pv_s02_sierpG G0 m) := by
+            let x := pv_s02_five / pv_s02_three (F := F)
+            let y := pv_s02_three / pv_s02_five (F := F)
+            let r := pv_s02_sierpR R0 m
+            let g := pv_s02_sierpG G0 m
             calc (x * r) * (y * g)
               _ = x * (r * (y * g)) := OrderedField.mul_assoc _ _ _
               _ = x * ((r * y) * g) := by rw [← OrderedField.mul_assoc r y g]
@@ -2089,34 +2089,34 @@ theorem m190_s02_sierpinski_fractal_rg_solar_electrode_decimation
               _ = x * (y * (r * g)) := by rw [OrderedField.mul_assoc y r g]
               _ = (x * y) * (r * g) := (OrderedField.mul_assoc x y (r * g)).symm
         _ = 1 * (R0 * G0) := by rw [h_rg_inv, ih]
-        _ = R0 * G0 := m190_s02_one_mul _
-  have h_ap_pos : ∀ k : Nat, (0 : F) < m190_s02_sierpAperture k := by
+        _ = R0 * G0 := pv_s02_one_mul _
+  have h_ap_pos : ∀ k : Nat, (0 : F) < pv_s02_sierpAperture k := by
     intro k
     induction k with
     | zero => exact OrderedField.zero_lt_one
     | succ m ih =>
-      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos m190_s02_three_pos m190_s02_four_pos) ih
-  have h_r_pos : ∀ k : Nat, (0 : F) < m190_s02_sierpR R0 k := by
+      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos pv_s02_three_pos pv_s02_four_pos) ih
+  have h_r_pos : ∀ k : Nat, (0 : F) < pv_s02_sierpR R0 k := by
     intro k
     induction k with
     | zero => exact hR0
     | succ m ih =>
-      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos m190_s02_five_pos m190_s02_three_pos) ih
-  have h_subquad : ∀ k : Nat, m190_s02_sierpR R0 (k + 1) < m190_s02_sierpQuad R0 (k + 1) := by
+      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos pv_s02_five_pos pv_s02_three_pos) ih
+  have h_subquad : ∀ k : Nat, pv_s02_sierpR R0 (k + 1) < pv_s02_sierpQuad R0 (k + 1) := by
     intro k
     induction k with
     | zero =>
-      change (m190_s02_five / m190_s02_three) * R0 < m190_s02_four * R0
-      exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right m190_s02_five_div_three_lt_four hR0
+      change (pv_s02_five / pv_s02_three) * R0 < pv_s02_four * R0
+      exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right pv_s02_five_div_three_lt_four hR0
     | succ m ih =>
-      change (m190_s02_five / m190_s02_three) * m190_s02_sierpR R0 (m + 1) <
-             m190_s02_four * m190_s02_sierpQuad R0 (m + 1)
-      have h1 : (m190_s02_five / m190_s02_three) * m190_s02_sierpR R0 (m + 1) <
-                m190_s02_four * m190_s02_sierpR R0 (m + 1) :=
-        _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right m190_s02_five_div_three_lt_four (h_r_pos (m + 1))
-      have h2 : m190_s02_four * m190_s02_sierpR R0 (m + 1) <
-                m190_s02_four * m190_s02_sierpQuad R0 (m + 1) :=
-        _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left m190_s02_four_pos ih
+      change (pv_s02_five / pv_s02_three) * pv_s02_sierpR R0 (m + 1) <
+             pv_s02_four * pv_s02_sierpQuad R0 (m + 1)
+      have h1 : (pv_s02_five / pv_s02_three) * pv_s02_sierpR R0 (m + 1) <
+                pv_s02_four * pv_s02_sierpR R0 (m + 1) :=
+        _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right pv_s02_five_div_three_lt_four (h_r_pos (m + 1))
+      have h2 : pv_s02_four * pv_s02_sierpR R0 (m + 1) <
+                pv_s02_four * pv_s02_sierpQuad R0 (m + 1) :=
+        _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left pv_s02_four_pos ih
       exact OrderedField.lt_trans h1 h2
   exact ⟨rfl, rfl, h_prod n, h_ap_pos n, h_subquad n, rfl⟩
 
@@ -2124,36 +2124,36 @@ theorem m190_s02_sierpinski_fractal_rg_solar_electrode_decimation
 /-! ### Foster Effective-Resistance Solar Busbar Mesh Redundancy -/
 
 /-- Normalized Foster branch leverage (vulnerability factor) `ℓ_e = G_e * R_eff(e)`. -/
-def m190_s02_fosterLeverage {F : Type u} [OrderedField F] (G_e R_eff : F) : F :=
+def pv_s02_fosterLeverage {F : Type u} [OrderedField F] (G_e R_eff : F) : F :=
   G_e * R_eff
 
 /-- Parallel redundant bypass conductance around finger `e`:
     `G_bypass(e) = G_e * ((1 - G_e * R_eff(e)) / (G_e * R_eff(e)))`. -/
-def m190_s02_fosterBypassCond {F : Type u} [OrderedField F] (G_e R_eff : F) : F :=
-  G_e * ((1 - m190_s02_fosterLeverage G_e R_eff) / m190_s02_fosterLeverage G_e R_eff)
+def pv_s02_fosterBypassCond {F : Type u} [OrderedField F] (G_e R_eff : F) : F :=
+  G_e * ((1 - pv_s02_fosterLeverage G_e R_eff) / pv_s02_fosterLeverage G_e R_eff)
 
-/-- **`m190_s02_tree_busbar_single_cut_vulnerability_nogo`**:
+/-- **`pv_s02_tree_busbar_single_cut_vulnerability_nogo`**:
     On any bridge finger of a tree-connected solar busbar (`G_e * R_eff = 1`),
     the complementary cycle-bypass share vanishes identically (`1 - G_e * R_eff = 0`)
     and the parallel redundant bypass conductance is strictly zero (`G_bypass = 0`),
     so a single micro-crack disconnects the downstream subcell string. -/
-theorem m190_s02_tree_busbar_single_cut_vulnerability_nogo {F : Type u} [OrderedField F]
+theorem pv_s02_tree_busbar_single_cut_vulnerability_nogo {F : Type u} [OrderedField F]
     (G_e R_eff : F)
-    (h_bridge : m190_s02_fosterLeverage G_e R_eff = 1) :
-    (1 : F) - m190_s02_fosterLeverage G_e R_eff = 0 ∧
-    m190_s02_fosterBypassCond G_e R_eff = 0 ∧
-    (∀ I_load : F, m190_s02_fosterBypassCond G_e R_eff * I_load = 0) := by
-  have h_comp : (1 : F) - m190_s02_fosterLeverage G_e R_eff = 0 := by
-    rw [h_bridge, OrderedField.sub_def, m190_s02_add_neg_cancel]
-  have h_byp : m190_s02_fosterBypassCond G_e R_eff = 0 := by
-    unfold m190_s02_fosterBypassCond
-    rw [h_comp, h_bridge, OrderedField.div_def, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero]
-  have h_cur : ∀ I_load : F, m190_s02_fosterBypassCond G_e R_eff * I_load = 0 := by
+    (h_bridge : pv_s02_fosterLeverage G_e R_eff = 1) :
+    (1 : F) - pv_s02_fosterLeverage G_e R_eff = 0 ∧
+    pv_s02_fosterBypassCond G_e R_eff = 0 ∧
+    (∀ I_load : F, pv_s02_fosterBypassCond G_e R_eff * I_load = 0) := by
+  have h_comp : (1 : F) - pv_s02_fosterLeverage G_e R_eff = 0 := by
+    rw [h_bridge, OrderedField.sub_def, pv_s02_add_neg_cancel]
+  have h_byp : pv_s02_fosterBypassCond G_e R_eff = 0 := by
+    unfold pv_s02_fosterBypassCond
+    rw [h_comp, h_bridge, OrderedField.div_def, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero]
+  have h_cur : ∀ I_load : F, pv_s02_fosterBypassCond G_e R_eff * I_load = 0 := by
     intro I_load
     rw [h_byp, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul]
   exact ⟨h_comp, h_byp, h_cur⟩
 
-/-- **`m190_s02_foster_effective_resistance_solar_mesh_redundancy`**:
+/-- **`pv_s02_foster_effective_resistance_solar_mesh_redundancy`**:
     For any `V`-node meshed solar front grid with `E_F` conducting fingers satisfying
     Foster's invariant `∑ G_e R_eff(e) = V_minus_1` with `0 < V_minus_1 < E_F`:
     1. Cyclomatic loop redundancy is strictly positive (`0 < E_F - V_minus_1`).
@@ -2162,18 +2162,18 @@ theorem m190_s02_tree_busbar_single_cut_vulnerability_nogo {F : Type u} [Ordered
        parallel bypass conductance `0 < G_bypass(e)`, keeping cracked subcells connected.
     4. Exact triangle `K_3` Foster sum witness (`G_i > 0`): `∑_{i=1}^3 G_i R_eff(i) = 2`
        and `(1 + 1 : GF5) = GF5.z2`. -/
-theorem m190_s02_foster_effective_resistance_solar_mesh_redundancy {F : Type u} [OrderedField F]
+theorem pv_s02_foster_effective_resistance_solar_mesh_redundancy {F : Type u} [OrderedField F]
     (V_minus_1 E_F G_e R_eff g1 g2 g3 : F)
     (hV_pos : (0 : F) < V_minus_1)
     (h_mesh : V_minus_1 < E_F)
     (hG_pos : (0 : F) < G_e)
-    (hL_pos : (0 : F) < m190_s02_fosterLeverage G_e R_eff)
-    (hL_lt : m190_s02_fosterLeverage G_e R_eff < 1)
+    (hL_pos : (0 : F) < pv_s02_fosterLeverage G_e R_eff)
+    (hL_lt : pv_s02_fosterLeverage G_e R_eff < 1)
     (hg1 : (0 : F) < g1) (hg2 : (0 : F) < g2) (hg3 : (0 : F) < g3) :
     let D := g1 * g2 + g2 * g3 + g3 * g1
     (0 : F) < E_F - V_minus_1 ∧
     V_minus_1 / E_F < 1 ∧
-    (0 : F) < m190_s02_fosterBypassCond G_e R_eff ∧
+    (0 : F) < pv_s02_fosterBypassCond G_e R_eff ∧
     g1 * ((g2 + g3) / D) + g2 * ((g3 + g1) / D) + g3 * ((g1 + g2) / D) = (1 : F) + 1 ∧
     (1 + 1 : GF5) = GF5.z2 := by
   have hE_pos : (0 : F) < E_F := OrderedField.lt_trans hV_pos h_mesh
@@ -2181,7 +2181,7 @@ theorem m190_s02_foster_effective_resistance_solar_mesh_redundancy {F : Type u} 
   have h_loops : (0 : F) < E_F - V_minus_1 := _root_.AxiomaticCircuits.sub_pos_of_lt h_mesh
   have h_avg_lt : V_minus_1 / E_F < 1 := by
     have hmul : (V_minus_1 / E_F) * E_F < 1 * E_F := by
-      rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _dx0 _dx1 _dx2 _dx3 _dx4) V_minus_1 E_F hE_ne, m190_s02_one_mul]
+      rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _dx0 _dx1 _dx2 _dx3 _dx4) V_minus_1 E_F hE_ne, pv_s02_one_mul]
       exact h_mesh
     cases OrderedField.lt_trichotomy (V_minus_1 / E_F) 1 with
     | inl hlt => exact hlt
@@ -2193,7 +2193,7 @@ theorem m190_s02_foster_effective_resistance_solar_mesh_redundancy {F : Type u} 
       | inr hgt =>
         exact False.elim (OrderedField.lt_irrefl _
           (OrderedField.lt_trans hmul (_root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hgt hE_pos)))
-  have h_byp_pos : (0 : F) < m190_s02_fosterBypassCond G_e R_eff :=
+  have h_byp_pos : (0 : F) < pv_s02_fosterBypassCond G_e R_eff :=
     OrderedField.mul_pos hG_pos (_root_.AxiomaticCircuits.div_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hL_lt) hL_pos)
   let D := g1 * g2 + g2 * g3 + g3 * g1
   have hD_pos : (0 : F) < D :=
@@ -2210,7 +2210,7 @@ theorem m190_s02_foster_effective_resistance_solar_mesh_redundancy {F : Type u} 
           OrderedField.left_distrib g1 g2 g3,
           OrderedField.left_distrib g2 g3 g1,
           OrderedField.left_distrib g3 g1 g2,
-          OrderedField.right_distrib (1 : F) 1 D, m190_s02_one_mul]
+          OrderedField.right_distrib (1 : F) 1 D, pv_s02_one_mul]
       let a := g1 * g2
       let b := g2 * g3
       let c := g3 * g1
@@ -2242,12 +2242,12 @@ theorem m190_s02_foster_effective_resistance_solar_mesh_redundancy {F : Type u} 
 
 /-! ### Bott–Duffin Transformerless Positive-Real PV Impedance Synthesis -/
 
-/-- **`m190_s02_brune_transformer_dc_solar_core_saturation_nogo`**:
+/-- **`pv_s02_brune_transformer_dc_solar_core_saturation_nogo`**:
     A Brune mutual-inductance matching transformer carrying DC solar string current `I_dc > 0`
     across `N_turns > 0` with `Φ_sat < N_turns * I_dc` strictly exceeds magnetic core saturation
     (`0 < N_turns * I_dc - Φ_sat`), and any non-ideal coupling `(-1) < k_m` has strictly positive
     shortfall `0 < k_m + 1` relative to Brune's ideal negative tight coupling `k_m = -1`. -/
-theorem m190_s02_brune_transformer_dc_solar_core_saturation_nogo {F : Type u} [OrderedField F]
+theorem pv_s02_brune_transformer_dc_solar_core_saturation_nogo {F : Type u} [OrderedField F]
     (N_turns I_dc Φ_sat k_m : F)
     (hN : (0 : F) < N_turns)
     (hI : (0 : F) < I_dc)
@@ -2258,7 +2258,7 @@ theorem m190_s02_brune_transformer_dc_solar_core_saturation_nogo {F : Type u} [O
     (0 : F) < k_m + 1 := by
   have h_gap : (0 : F) < k_m + 1 := by
     have h1 := OrderedField.add_lt_add_left h_km (1 : F)
-    rw [m190_s02_add_neg_cancel, OrderedField.add_comm (1 : F) k_m] at h1
+    rw [pv_s02_add_neg_cancel, OrderedField.add_comm (1 : F) k_m] at h1
     exact h1
   exact ⟨OrderedField.mul_pos hN hI, _root_.AxiomaticCircuits.sub_pos_of_lt h_sat, h_gap⟩
 
@@ -2270,7 +2270,7 @@ theorem m190_s02_brune_transformer_dc_solar_core_saturation_nogo {F : Type u} [O
 
 
 
-/-- **`m190_s02_bott_duffin_transformerless_positive_real_pv_match`**:
+/-- **`pv_s02_bott_duffin_transformerless_positive_real_pv_match`**:
     Over ANY `[NonOrderedField K]` (hence uniformly over `[OrderedField F]`,
     `ComplexExt F`, and `GF5`), the parallel combination of the two dual transformerless
     Bott–Duffin branches `Z_A = R_0 * (w + u)` and `Z_B = R_0 * ((1 / w) + (1 / u))`
@@ -2278,7 +2278,7 @@ theorem m190_s02_brune_transformer_dc_solar_core_saturation_nogo {F : Type u} [O
       `1 / (1 / Z_A + 1 / Z_B) = R_0 * ((w + u) / (1 + w * u))`
     and collapses identically to `R_0` at the matched fixed point `w = 1`
     with zero mutual-inductance transformers! -/
-theorem m190_s02_bott_duffin_transformerless_positive_real_pv_match
+theorem pv_s02_bott_duffin_transformerless_positive_real_pv_match
     {K : Type u} [NonOrderedField K]
     (R_0 w u : K)
     (hR0 : R_0 ≠ 0) (hw : w ≠ 0) (hu : u ≠ 0)
@@ -2373,13 +2373,13 @@ theorem m190_s02_bott_duffin_transformerless_positive_real_pv_match
 
 
 
-/-- **`m190_s02_linear_ydelta_external_terminal_indistinguishability_nogo`**:
+/-- **`pv_s02_linear_ydelta_external_terminal_indistinguishability_nogo`**:
     Over ANY `[NonOrderedField K]` with `3 := 1 + 1 + 1 ≠ 0`, a symmetric 3-terminal
     linear star (`Y`) solar sub-module with branch conductance `G_Y = 3 * G_0` and
     floating center node `v_c = (v_1 + v_2 + v_3) / 3` satisfies exact interior KCL
     and yields external terminal currents identically equal to a symmetric delta (`Δ`)
     network with branch conductance `G_Δ = G_0` for ALL `(v_1, v_2, v_3)`. -/
-theorem m190_s02_linear_ydelta_external_terminal_indistinguishability_nogo
+theorem pv_s02_linear_ydelta_external_terminal_indistinguishability_nogo
     {K : Type u} [NonOrderedField K]
     (G_0 v_1 v_2 v_3 : K)
     (h3 : (1 : K) + 1 + 1 ≠ 0) :
@@ -2475,7 +2475,7 @@ theorem m190_s02_linear_ydelta_external_terminal_indistinguishability_nogo
   rw [h1, h2, h3_eq, ← NonOrderedField.left_distrib, ← NonOrderedField.left_distrib,
       hkcl, _root_.AxiomaticCircuits.NonOrderedField.mul_zero]
 
-/-- **`m190_s02_nonlinear_ydelta_cubic_intermodulation_crack_discriminator`**:
+/-- **`pv_s02_nonlinear_ydelta_cubic_intermodulation_crack_discriminator`**:
     Over ANY `[NonOrderedField K]` with cubic Shockley/micro-crack branch law
     `i(v) = G * v + γ * v^3`, linear small-signal equivalence (`G_Y = 3 * G_0`,
     `G_Δ = G_0`) is broken identically by large-signal/intermodulation probing:
@@ -2488,7 +2488,7 @@ theorem m190_s02_linear_ydelta_external_terminal_indistinguishability_nogo
        cubic KCL residual `6 * γ_Y * V^3 ≠ 0` at `v_c = 0`, breaking global
        topological cloaking over all characteristic `≠ 2, 3` fields (including
        `[OrderedField F]`, `ComplexExt F`, and `GF5`). -/
-theorem m190_s02_nonlinear_ydelta_cubic_intermodulation_crack_discriminator
+theorem pv_s02_nonlinear_ydelta_cubic_intermodulation_crack_discriminator
     {K : Type u} [NonOrderedField K]
     (G_0 γ V : K)
     (hγ : γ ≠ 0) (hV : V ≠ 0)
@@ -2682,11 +2682,11 @@ theorem m190_s02_nonlinear_ydelta_cubic_intermodulation_crack_discriminator
   · rw [h_asym]
     exact _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero (_root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero h6_ne hγ) hV3_ne
 
-/-- **`m190_s02_inline_series_fuse_blow_total_string_blackout_nogo`**:
+/-- **`pv_s02_inline_series_fuse_blow_total_string_blackout_nogo`**:
     In a series-fused solar string (`I_str = G_fuse * V_str`), opening the inline fuse
     (`G_fuse = 0`) collapses string current and harvest power identically to `0`
     (`100%` blackout across all bus voltages `V_str`, `V_load`). -/
-theorem m190_s02_inline_series_fuse_blow_total_string_blackout_nogo
+theorem pv_s02_inline_series_fuse_blow_total_string_blackout_nogo
     {K : Type u} [NonOrderedField K]
     (G_fuse G_bypass V_str V_load : K)
     (h_blown : G_fuse = 0)
@@ -2708,7 +2708,7 @@ theorem m190_s02_inline_series_fuse_blow_total_string_blackout_nogo
   have hPbyp : V_load * (G_bypass * V_str) ≠ 0 := _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero h_Vload hIbyp
   exact ⟨hI, hP, hIbyp, hPbyp⟩
 
-/-- **`m190_s02_non_series_parallel_k4_bridge_fault_current_limiter`**:
+/-- **`pv_s02_non_series_parallel_k4_bridge_fault_current_limiter`**:
     For 4 conductances `G_a, G_b, G_c, G_d` in a non-series-parallel `K_4` Wheatstone
     bridge (upper arms `G_a, G_b`, lower arms `G_c, G_d`, cross-tie switch between
     midpoints):
@@ -2720,7 +2720,7 @@ theorem m190_s02_inline_series_fuse_blow_total_string_blackout_nogo
     3. Over `[OrderedField F]` with `G_a, G_b, G_c, G_d > 0` and asymmetric fault
        `G_a * G_d ≠ G_b * G_c`, `G_open > 0` stays live (`0` string blackout) while
        `G_shorted - G_open > 0` strictly limits fault current. -/
-theorem m190_s02_non_series_parallel_k4_bridge_fault_current_limiter
+theorem pv_s02_non_series_parallel_k4_bridge_fault_current_limiter
     {K : Type u} [NonOrderedField K]
     (G_a G_b G_c G_d : K)
     (hac : G_a + G_c ≠ 0)
@@ -2962,7 +2962,7 @@ set_option autoImplicit false
 
 /-!
 ================================================================================
-TRACK S03 (`m190_s03_*`):
+TRACK S03 (`pv_s03_*`):
 `GF(5)` FIVE-PHASE CONSTANT-ENVELOPE ELECTRODE COMMUTATION,
 `N`-PORT BOUCHEROT GYRATOR SHORT-CIRCUIT ISOLATION, AND
 `GF(5)` ZERO-DC MODULATED LUMPED ELECTROTHERMAL BALANCE
@@ -2973,87 +2973,87 @@ Kernel Purity: 0 `propext` · 0 `Quot.sound` · 0 `Classical.choice` · 0 `sorry
 ================================================================================
 -/
 
-local instance m190_s03_locOfNat6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
+local instance pv_s03_locOfNat6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := ((2 : F) + 2) + 2
 
-local instance m190_s03_locOfNat10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance pv_s03_locOfNat10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) +
             ((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one))) +
            (OrderedField.one + OrderedField.one)
 
-local instance m190_s03_locOfNat20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance pv_s03_locOfNat20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-local instance m190_s03_locOfNat100 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance pv_s03_locOfNat100 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := ((((20 : F) + 20) + 20) + 20) + 20
 
-local instance m190_s03_locOfNat10000 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10000) where
+local instance pv_s03_locOfNat10000 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10000) where
   ofNat := (100 : F) * 100
 
-local instance m190_s03_locOfNat1000000 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
+local instance pv_s03_locOfNat1000000 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
   ofNat := (10000 : F) * 100
 
 /-! ### 0. Shared `GF(5)` Multiplication, Balanced Tap & Private OrderedField Helpers -/
 
-abbrev m190_s03_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
+abbrev pv_s03_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
-def m190_s03_gf5Double (x : GF5) : GF5 := m190_s03_gf5Mul .z2 x
+def pv_s03_gf5Double (x : GF5) : GF5 := pv_s03_gf5Mul .z2 x
 
-def m190_s03_gf5Pow3 : Nat → GF5
+def pv_s03_gf5Pow3 : Nat → GF5
   | 0 => .z1
   | 1 => .z3
   | 2 => .z4
   | 3 => .z2
-  | t + 4 => m190_s03_gf5Pow3 t
+  | t + 4 => pv_s03_gf5Pow3 t
 
-def m190_s03_tap {F : Type u} [OrderedField F] : GF5 → F
+def pv_s03_tap {F : Type u} [OrderedField F] : GF5 → F
   | .z0 => 0
   | .z1 => 1
   | .z2 => 2
   | .z3 => -(2 : F)
   | .z4 => -(1 : F)
 
-def m190_s03_modeC {F : Type u} [OrderedField F] (x : GF5) : F := m190_s03_tap x
+def pv_s03_modeC {F : Type u} [OrderedField F] (x : GF5) : F := pv_s03_tap x
 
-def m190_s03_modeS {F : Type u} [OrderedField F] (x : GF5) : F :=
-  m190_s03_tap (m190_s03_gf5Mul .z3 x)
+def pv_s03_modeS {F : Type u} [OrderedField F] (x : GF5) : F :=
+  pv_s03_tap (pv_s03_gf5Mul .z3 x)
 
-def m190_s03_sum5 {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
+def pv_s03_sum5 {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
   (((f .z0 + f .z1) + f .z2) + f .z3) + f .z4
 
-def m190_s03_dot5 {F : Type u} [OrderedField F] (f g : GF5 → F) : F :=
-  m190_s03_sum5 (fun x => f x * g x)
+def pv_s03_dot5 {F : Type u} [OrderedField F] (f g : GF5 → F) : F :=
+  pv_s03_sum5 (fun x => f x * g x)
 
-def m190_s03_wave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
-  m190_s03_tap (m190_s03_gf5Mul (m190_s03_gf5Pow3 t) x)
+def pv_s03_wave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
+  pv_s03_tap (pv_s03_gf5Mul (pv_s03_gf5Pow3 t) x)
 
-def m190_s03_wronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
-  let w0 := m190_s03_wave 0 x * m190_s03_wave 1 y - m190_s03_wave 1 x * m190_s03_wave 0 y
-  let w1 := m190_s03_wave 1 x * m190_s03_wave 2 y - m190_s03_wave 2 x * m190_s03_wave 1 y
-  let w2 := m190_s03_wave 2 x * m190_s03_wave 3 y - m190_s03_wave 3 x * m190_s03_wave 2 y
-  let w3 := m190_s03_wave 3 x * m190_s03_wave 0 y - m190_s03_wave 0 x * m190_s03_wave 3 y
+def pv_s03_wronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
+  let w0 := pv_s03_wave 0 x * pv_s03_wave 1 y - pv_s03_wave 1 x * pv_s03_wave 0 y
+  let w1 := pv_s03_wave 1 x * pv_s03_wave 2 y - pv_s03_wave 2 x * pv_s03_wave 1 y
+  let w2 := pv_s03_wave 2 x * pv_s03_wave 3 y - pv_s03_wave 3 x * pv_s03_wave 2 y
+  let w3 := pv_s03_wave 3 x * pv_s03_wave 0 y - pv_s03_wave 0 x * pv_s03_wave 3 y
   ((w0 + w1) + w2) + w3
 
-def m190_s03_kapitzaValveCond {F : Type u} [OrderedField F]
+def pv_s03_kapitzaValveCond {F : Type u} [OrderedField F]
     (G0 g_mod V0 : F) (t : Nat) (x : GF5) : F :=
-  G0 + g_mod * (V0 * m190_s03_wave t (m190_s03_gf5Double x))
+  G0 + g_mod * (V0 * pv_s03_wave t (pv_s03_gf5Double x))
 
-def m190_s03_kapitzaNodeTemp {F : Type u} [OrderedField F]
+def pv_s03_kapitzaNodeTemp {F : Type u} [OrderedField F]
     (T_cell k_ec V0 : F) (t : Nat) (x : GF5) : F :=
-  T_cell + (k_ec * V0) * (m190_s03_wave t x - m190_s03_wave (t + 1) x)
+  T_cell + (k_ec * V0) * (pv_s03_wave t x - pv_s03_wave (t + 1) x)
 
-def m190_s03_kapitzaAvgOutflow {F : Type u} [OrderedField F]
+def pv_s03_kapitzaAvgOutflow {F : Type u} [OrderedField F]
     (G0 g_mod V0 T_cell k_ec T_amb : F) (x : GF5) : F :=
-  (((m190_s03_kapitzaValveCond G0 g_mod V0 0 x * (m190_s03_kapitzaNodeTemp T_cell k_ec V0 0 x - T_amb) +
-     m190_s03_kapitzaValveCond G0 g_mod V0 1 x * (m190_s03_kapitzaNodeTemp T_cell k_ec V0 1 x - T_amb)) +
-    m190_s03_kapitzaValveCond G0 g_mod V0 2 x * (m190_s03_kapitzaNodeTemp T_cell k_ec V0 2 x - T_amb)) +
-   m190_s03_kapitzaValveCond G0 g_mod V0 3 x * (m190_s03_kapitzaNodeTemp T_cell k_ec V0 3 x - T_amb)) / (4 : F)
+  (((pv_s03_kapitzaValveCond G0 g_mod V0 0 x * (pv_s03_kapitzaNodeTemp T_cell k_ec V0 0 x - T_amb) +
+     pv_s03_kapitzaValveCond G0 g_mod V0 1 x * (pv_s03_kapitzaNodeTemp T_cell k_ec V0 1 x - T_amb)) +
+    pv_s03_kapitzaValveCond G0 g_mod V0 2 x * (pv_s03_kapitzaNodeTemp T_cell k_ec V0 2 x - T_amb)) +
+   pv_s03_kapitzaValveCond G0 g_mod V0 3 x * (pv_s03_kapitzaNodeTemp T_cell k_ec V0 3 x - T_amb)) / (4 : F)
 
-def m190_s03_kapitzaAcEsrLoss {F : Type u} [OrderedField F]
+def pv_s03_kapitzaAcEsrLoss {F : Type u} [OrderedField F]
     (R_esr I0 : F) (x : GF5) : F :=
   (R_esr * sq I0) *
-    (((sq (m190_s03_wave 0 x) + sq (m190_s03_wave 1 x)) + sq (m190_s03_wave 2 x)) +
-      sq (m190_s03_wave 3 x)) / (4 : F)
+    (((sq (pv_s03_wave 0 x) + sq (pv_s03_wave 1 x)) + sq (pv_s03_wave 2 x)) +
+      sq (pv_s03_wave 3 x)) / (4 : F)
 
 
 
@@ -3065,16 +3065,16 @@ def m190_s03_kapitzaAcEsrLoss {F : Type u} [OrderedField F]
 
 
 
-private theorem m190_s03_ten_pos {F : Type u} [OrderedField F] : (0 : F) < 10 :=
+private theorem pv_s03_ten_pos {F : Type u} [OrderedField F] : (0 : F) < 10 :=
   add_pos (add_pos (add_pos _root_.AxiomaticCircuits.two_pos _root_.AxiomaticCircuits.two_pos) (add_pos _root_.AxiomaticCircuits.two_pos _root_.AxiomaticCircuits.two_pos)) _root_.AxiomaticCircuits.two_pos
 
-private theorem m190_s03_twenty_pos {F : Type u} [OrderedField F] : (0 : F) < 20 :=
-  add_pos m190_s03_ten_pos m190_s03_ten_pos
+private theorem pv_s03_twenty_pos {F : Type u} [OrderedField F] : (0 : F) < 20 :=
+  add_pos pv_s03_ten_pos pv_s03_ten_pos
 
 
 
 
-private theorem m190_s03_neg_add_rev {F : Type u} [OrderedField F] (a b : F) :
+private theorem pv_s03_neg_add_rev {F : Type u} [OrderedField F] (a b : F) :
     -(a + b) = (-b) + (-a) := by
   have h1 : (a + b) + ((-b) + (-a)) = 0 := by
     rw [add_assoc a b ((-b) + (-a)), ← add_assoc b (-b) (-a), add_neg_cancel b,
@@ -3087,11 +3087,11 @@ private theorem m190_s03_neg_add_rev {F : Type u} [OrderedField F] (a b : F) :
 
 /-! ### 1. Live `UniversalMath` `GF5` CommRingCore Witness -/
 
-/-- **Theorem S03.0 (`m190_s03_gf5_commring_and_imaginary_root`)**:
+/-- **Theorem S03.0 (`pv_s03_gf5_commring_and_imaginary_root`)**:
     Verifies directly on the live `FieldLean.UniversalMath` ring `univGF5CommRingCore`
     that both `3` (dust/Kapitza clock generator) and `2` (Boucherot tank impedance)
     are square roots of `-1 = z4` in `GF5`. -/
-theorem m190_s03_gf5_commring_and_imaginary_root :
+theorem pv_s03_gf5_commring_and_imaginary_root :
     univGF5CommRingCore.mul GF5.z3 GF5.z3 = univGF5CommRingCore.neg GF5.z1 ∧
     univGF5CommRingCore.mul GF5.z2 GF5.z2 = univGF5CommRingCore.neg GF5.z1 ∧
     univGF5CommRingCore.add GF5.z2 GF5.z3 = univGF5CommRingCore.zero ∧
@@ -3103,9 +3103,9 @@ theorem m190_s03_gf5_commring_and_imaginary_root :
 
 /-! ### 2. Coverglass & Boucherot Theorems on Live `FieldLean.UniversalMath` -/
 
-/-- **Theorem S03.1 (`m190_s03_n2_n3_zero_dc_dust_shield_nogo`)**:
+/-- **Theorem S03.1 (`pv_s03_n2_n3_zero_dc_dust_shield_nogo`)**:
     Constructive `N = 2` and `N = 3` (`𝔽₃`) zero-DC coverglass algebraic no-go over `[OrderedField F]`. -/
-theorem m190_s03_n2_n3_zero_dc_dust_shield_nogo {F : Type u} [OrderedField F] (a b : F) :
+theorem pv_s03_n2_n3_zero_dc_dust_shield_nogo {F : Type u} [OrderedField F] (a b : F) :
     (a * (-b) - b * (-a) = 0) ∧
     (sq (b * a + (-a) * b) + sq (b * (-a) + (-a) * (-b)) = 0) ∧
     (let c : Fin 3 → F := fun i => if i.val = 0 then 0 else if i.val = 1 then a else -a
@@ -3125,35 +3125,35 @@ theorem m190_s03_n2_n3_zero_dc_dust_shield_nogo {F : Type u} [OrderedField F] (a
   intro x y
   rw [mul_neg, neg_mul, sub_self]
 
-/-- **Theorem S03.2 (`m190_s03_gf5_constant_energy_dust_shield`)**:
+/-- **Theorem S03.2 (`pv_s03_gf5_constant_energy_dust_shield`)**:
     Unified `GF(5)` constant-energy waterless ITO coverglass dust shield over `[OrderedField F]`:
     zero spatial & temporal DC (anti-PID), exact integer orthogonality, constant stored energy
     `∑ C_ito * (u C_k + w S_k)² = 10 * C_ito * V₀²`, bilateral dust-conveyor Wronskian `W = +20 > 0`,
     and ambipolar polarity invariance `(-q_dust)(-E_tang) = q_dust * E_tang`. -/
-theorem m190_s03_gf5_constant_energy_dust_shield
+theorem pv_s03_gf5_constant_energy_dust_shield
     {F : Type u} [OrderedField F] (u w V0 C_ito q_dust E_tang : F)
     (h_rot : sq u + sq w = sq V0) :
-    m190_s03_sum5 (m190_s03_modeC (F := F)) = 0 ∧
-    m190_s03_sum5 (m190_s03_modeS (F := F)) = 0 ∧
+    pv_s03_sum5 (pv_s03_modeC (F := F)) = 0 ∧
+    pv_s03_sum5 (pv_s03_modeS (F := F)) = 0 ∧
     (∀ x : GF5,
-      ((m190_s03_wave (F := F) 0 x + m190_s03_wave 1 x) + m190_s03_wave 2 x) +
-        m190_s03_wave 3 x = 0) ∧
-    m190_s03_dot5 (m190_s03_modeC (F := F)) (m190_s03_modeS (F := F)) = 0 ∧
-    m190_s03_sum5 (fun x => C_ito * sq (u * m190_s03_modeC x + w * m190_s03_modeS x)) =
+      ((pv_s03_wave (F := F) 0 x + pv_s03_wave 1 x) + pv_s03_wave 2 x) +
+        pv_s03_wave 3 x = 0) ∧
+    pv_s03_dot5 (pv_s03_modeC (F := F)) (pv_s03_modeS (F := F)) = 0 ∧
+    pv_s03_sum5 (fun x => C_ito * sq (u * pv_s03_modeC x + w * pv_s03_modeS x)) =
       (10 : F) * (C_ito * sq V0) ∧
-    m190_s03_wronskian (F := F) .z1 .z2 = 20 ∧
-    m190_s03_wronskian (F := F) .z4 .z3 = 20 ∧
-    m190_s03_wronskian (F := F) .z2 .z3 = 0 ∧
+    pv_s03_wronskian (F := F) .z1 .z2 = 20 ∧
+    pv_s03_wronskian (F := F) .z4 .z3 = 20 ∧
+    pv_s03_wronskian (F := F) .z2 .z3 = 0 ∧
     ((-q_dust) * (-E_tang) = q_dust * E_tang) := by
-  have h_sumC : m190_s03_sum5 (m190_s03_modeC (F := F)) = 0 := by
+  have h_sumC : pv_s03_sum5 (pv_s03_modeC (F := F)) = 0 := by
     show ((((0 : F) + 1) + 2) + (-(2 : F))) + (-(1 : F)) = 0
     rw [zero_add, add_assoc 1 2 (-(2 : F)), add_neg_cancel 2, add_zero, add_neg_cancel 1]
-  have h_sumS : m190_s03_sum5 (m190_s03_modeS (F := F)) = 0 := by
+  have h_sumS : pv_s03_sum5 (pv_s03_modeS (F := F)) = 0 := by
     show ((((0 : F) + (-(2 : F))) + 1) + (-(1 : F))) + 2 = 0
     rw [zero_add, add_assoc (-(2 : F)) 1 (-(1 : F)), add_neg_cancel 1, add_zero, neg_add_cancel 2]
   have h_temp_dc : ∀ x : GF5,
-      ((m190_s03_wave (F := F) 0 x + m190_s03_wave 1 x) + m190_s03_wave 2 x) +
-        m190_s03_wave 3 x = 0 := by
+      ((pv_s03_wave (F := F) 0 x + pv_s03_wave 1 x) + pv_s03_wave 2 x) +
+        pv_s03_wave 3 x = 0 := by
     intro x
     cases x with
     | z0 =>
@@ -3177,19 +3177,19 @@ theorem m190_s03_gf5_constant_energy_dust_shield
       have h := _root_.AxiomaticCircuits.shared_395_s03_four_cycle_cancel (-(1 : F)) 2
       rw [neg_neg (1 : F)] at h
       exact h
-  have h_ortho : m190_s03_dot5 (m190_s03_modeC (F := F)) (m190_s03_modeS (F := F)) = 0 := by
+  have h_ortho : pv_s03_dot5 (pv_s03_modeC (F := F)) (pv_s03_modeS (F := F)) = 0 := by
     show (((((0 : F) * 0 + 1 * (-(2 : F))) + 2 * 1) + (-(2 : F)) * (-(1 : F))) +
           (-(1 : F)) * 2) = 0
     rw [mul_zero, one_mul, mul_one, neg_mul_neg, mul_one, neg_mul, one_mul, zero_add,
         neg_add_cancel 2, zero_add, add_neg_cancel 2]
-  have h_normC : m190_s03_dot5 (m190_s03_modeC (F := F)) (m190_s03_modeC (F := F)) = 10 := by
+  have h_normC : pv_s03_dot5 (pv_s03_modeC (F := F)) (pv_s03_modeC (F := F)) = 10 := by
     show (((((0 : F) * 0 + 1 * 1) + 2 * 2) + (-(2 : F)) * (-(2 : F))) +
           (-(1 : F)) * (-(1 : F))) = 10
     rw [mul_zero, one_mul, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
     rw [zero_add]
     show ((1 + (4 : F)) + 4) + 1 = (4 + 4) + (1 + 1)
     rw [add_comm (1 : F) 4, add_assoc (4 : F) 1 4, add_comm (1 : F) 4, ← add_assoc (4 : F) 4 1, add_assoc (4 + 4 : F) 1 1]
-  have h_normS : m190_s03_dot5 (m190_s03_modeS (F := F)) (m190_s03_modeS (F := F)) = 10 := by
+  have h_normS : pv_s03_dot5 (pv_s03_modeS (F := F)) (pv_s03_modeS (F := F)) = 10 := by
     show (((((0 : F) * 0 + (-(2 : F)) * (-(2 : F))) + 1 * 1) + (-(1 : F)) * (-(1 : F))) +
           2 * 2) = 10
     rw [mul_zero, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, zero_add]
@@ -3197,14 +3197,14 @@ theorem m190_s03_gf5_constant_energy_dust_shield
     rw [add_assoc (4 : F) 1 1, add_assoc (4 : F) (1 + 1) 4,
         add_comm (1 + 1 : F) 4, ← add_assoc (4 : F) 4 (1 + 1)]
   have h_scale_sum : ∀ (k : F) (f : GF5 → F),
-      m190_s03_sum5 (fun x => k * f x) = k * m190_s03_sum5 f := by
+      pv_s03_sum5 (fun x => k * f x) = k * pv_s03_sum5 f := by
     intro k f
-    unfold m190_s03_sum5
+    unfold pv_s03_sum5
     rw [← mul_add, ← mul_add, ← mul_add, ← mul_add]
   have h_sum_add : ∀ (g1 g2 : GF5 → F),
-      m190_s03_sum5 (fun x => g1 x + g2 x) = m190_s03_sum5 g1 + m190_s03_sum5 g2 := by
+      pv_s03_sum5 (fun x => g1 x + g2 x) = pv_s03_sum5 g1 + pv_s03_sum5 g2 := by
     intro g1 g2
-    unfold m190_s03_sum5
+    unfold pv_s03_sum5
     rw [add_add_add_comm (g1 .z0) (g2 .z0) (g1 .z1) (g2 .z1),
         add_add_add_comm (g1 .z0 + g1 .z1) (g2 .z0 + g2 .z1) (g1 .z2) (g2 .z2),
         add_add_add_comm ((g1 .z0 + g1 .z1) + g1 .z2) ((g2 .z0 + g2 .z1) + g2 .z2) (g1 .z3) (g2 .z3),
@@ -3224,37 +3224,37 @@ theorem m190_s03_gf5_constant_energy_dust_shield
         add_add_add_comm ((u * u) * (c * c)) ((u * w) * (c * s))
                          ((w * w) * (s * s)) ((u * w) * (c * s))]
   have h_energy :
-      m190_s03_sum5 (fun x => C_ito * sq (u * m190_s03_modeC x + w * m190_s03_modeS x)) =
+      pv_s03_sum5 (fun x => C_ito * sq (u * pv_s03_modeC x + w * pv_s03_modeS x)) =
         (10 : F) * (C_ito * sq V0) := by
     have h_eq :
-        m190_s03_sum5 (fun x => sq (u * m190_s03_modeC x + w * m190_s03_modeS x)) =
-        m190_s03_sum5 (fun x =>
-          (sq u * (m190_s03_modeC x * m190_s03_modeC x) +
-           sq w * (m190_s03_modeS x * m190_s03_modeS x)) +
-          ((u * w) * (m190_s03_modeC x * m190_s03_modeS x) +
-           (u * w) * (m190_s03_modeC x * m190_s03_modeS x))) := by
-      unfold m190_s03_sum5
-      show ((((sq (u * m190_s03_modeC .z0 + w * m190_s03_modeS .z0) +
-               sq (u * m190_s03_modeC .z1 + w * m190_s03_modeS .z1)) +
-              sq (u * m190_s03_modeC .z2 + w * m190_s03_modeS .z2)) +
-             sq (u * m190_s03_modeC .z3 + w * m190_s03_modeS .z3)) +
-            sq (u * m190_s03_modeC .z4 + w * m190_s03_modeS .z4)) = _
-      rw [h_pt (m190_s03_modeC .z0) (m190_s03_modeS .z0),
-          h_pt (m190_s03_modeC .z1) (m190_s03_modeS .z1),
-          h_pt (m190_s03_modeC .z2) (m190_s03_modeS .z2),
-          h_pt (m190_s03_modeC .z3) (m190_s03_modeS .z3),
-          h_pt (m190_s03_modeC .z4) (m190_s03_modeS .z4)]
+        pv_s03_sum5 (fun x => sq (u * pv_s03_modeC x + w * pv_s03_modeS x)) =
+        pv_s03_sum5 (fun x =>
+          (sq u * (pv_s03_modeC x * pv_s03_modeC x) +
+           sq w * (pv_s03_modeS x * pv_s03_modeS x)) +
+          ((u * w) * (pv_s03_modeC x * pv_s03_modeS x) +
+           (u * w) * (pv_s03_modeC x * pv_s03_modeS x))) := by
+      unfold pv_s03_sum5
+      show ((((sq (u * pv_s03_modeC .z0 + w * pv_s03_modeS .z0) +
+               sq (u * pv_s03_modeC .z1 + w * pv_s03_modeS .z1)) +
+              sq (u * pv_s03_modeC .z2 + w * pv_s03_modeS .z2)) +
+             sq (u * pv_s03_modeC .z3 + w * pv_s03_modeS .z3)) +
+            sq (u * pv_s03_modeC .z4 + w * pv_s03_modeS .z4)) = _
+      rw [h_pt (pv_s03_modeC .z0) (pv_s03_modeS .z0),
+          h_pt (pv_s03_modeC .z1) (pv_s03_modeS .z1),
+          h_pt (pv_s03_modeC .z2) (pv_s03_modeS .z2),
+          h_pt (pv_s03_modeC .z3) (pv_s03_modeS .z3),
+          h_pt (pv_s03_modeC .z4) (pv_s03_modeS .z4)]
     rw [h_scale_sum C_ito, h_eq, h_sum_add, h_sum_add, h_sum_add,
         h_scale_sum (sq u), h_scale_sum (sq w), h_scale_sum (u * w)]
-    change C_ito * ((sq u * m190_s03_dot5 m190_s03_modeC m190_s03_modeC +
-                     sq w * m190_s03_dot5 m190_s03_modeS m190_s03_modeS) +
-                    ((u * w) * m190_s03_dot5 m190_s03_modeC m190_s03_modeS +
-                     (u * w) * m190_s03_dot5 m190_s03_modeC m190_s03_modeS)) =
+    change C_ito * ((sq u * pv_s03_dot5 pv_s03_modeC pv_s03_modeC +
+                     sq w * pv_s03_dot5 pv_s03_modeS pv_s03_modeS) +
+                    ((u * w) * pv_s03_dot5 pv_s03_modeC pv_s03_modeS +
+                     (u * w) * pv_s03_dot5 pv_s03_modeC pv_s03_modeS)) =
            (10 : F) * (C_ito * sq V0)
     rw [h_normC, h_normS, h_ortho, mul_zero, add_zero, add_zero,
         mul_comm (sq u) 10, mul_comm (sq w) 10, ← mul_add 10 (sq u) (sq w), h_rot,
         ← mul_assoc C_ito 10 (sq V0), mul_comm C_ito 10, mul_assoc 10 C_ito (sq V0)]
-  have h_w12 : m190_s03_wronskian (F := F) .z1 .z2 = 20 := by
+  have h_w12 : pv_s03_wronskian (F := F) .z1 .z2 = 20 := by
     show ((((1 : F) * 1 - (-(2 : F)) * 2) + ((-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1)) +
           ((-(1 : F)) * (-(1 : F)) - (2 : F) * (-(2 : F)))) +
           ((2 : F) * 2 - (1 : F) * (-(1 : F))) = 20
@@ -3266,7 +3266,7 @@ theorem m190_s03_gf5_constant_energy_dust_shield
       rfl
     have h20 : (10 : F) + 10 = 20 := rfl
     rw [add_assoc ((5 : F) + 5) 5 5, h55, h20]
-  have h_w43 : m190_s03_wronskian (F := F) .z4 .z3 = 20 := by
+  have h_w43 : pv_s03_wronskian (F := F) .z4 .z3 = 20 := by
     show ((((-(1 : F)) * (-(1 : F)) - (2 : F) * (-(2 : F))) +
            ((2 : F) * 2 - (1 : F) * (-(1 : F)))) +
           ((1 : F) * 1 - (-(2 : F)) * 2)) +
@@ -3279,7 +3279,7 @@ theorem m190_s03_gf5_constant_energy_dust_shield
       rfl
     have h20 : (10 : F) + 10 = 20 := rfl
     rw [add_assoc ((5 : F) + 5) 5 5, h55, h20]
-  have h_w23 : m190_s03_wronskian (F := F) .z2 .z3 = 0 := by
+  have h_w23 : pv_s03_wronskian (F := F) .z2 .z3 = 0 := by
     show ((((2 : F) * (-(1 : F)) - 1 * (-(2 : F))) +
            (1 * 2 - (-(2 : F)) * (-(1 : F)))) +
           ((-(2 : F)) * 1 - (-(1 : F)) * 2)) +
@@ -3289,18 +3289,18 @@ theorem m190_s03_gf5_constant_energy_dust_shield
         sub_self, sub_self, add_zero, add_zero, add_zero]
   exact ⟨h_sumC, h_sumS, h_temp_dc, h_ortho, h_energy, h_w12, h_w43, h_w23, neg_mul_neg q_dust E_tang⟩
 
-/-- **Theorem S03.3 (`m190_s03_n_pixel_boucherot_pinhole_firewall`)**:
-    Unified directly onto live `m177_nPortGyratorBank`, `m177_nPortLoadTermination`,
-    and `m177_arbitrary_n_port_boucherot_fault_firewall_synthesis` over `ComplexExt F`! -/
-theorem m190_s03_n_pixel_boucherot_pinhole_firewall
+/-- **Theorem S03.3 (`pv_s03_n_pixel_boucherot_pinhole_firewall`)**:
+    Unified directly onto live `smc_nPortGyratorBank`, `smc_nPortLoadTermination`,
+    and `smc_arbitrary_n_port_boucherot_fault_firewall_synthesis` over `ComplexExt F`! -/
+theorem pv_s03_n_pixel_boucherot_pinhole_firewall
     {F : Type u} [OrderedField F] (N : Nat)
     (X_c Z_pixel : Fin N → ComplexExt F)
     (hXc : ∀ p : Fin N, X_c p ≠ ComplexExt.zero) :
-    m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) ∧
+    smc_isLosslessOpenPort (smc_nPortGyratorBank N X_c) ∧
     (∀ (vIn iIn vTerm iTerm : Fin N → ComplexExt F),
-      ((m177_OpenPortECat (ComplexExt F)).comp
-        (m177_nPortGyratorBank N X_c)
-        (m177_nPortLoadTermination N Z_pixel)).rel vIn iIn vTerm iTerm →
+      ((smc_OpenPortECat (ComplexExt F)).comp
+        (smc_nPortGyratorBank N X_c)
+        (smc_nPortLoadTermination N Z_pixel)).rel vIn iIn vTerm iTerm →
       ∃ (_vMid iMid : Fin N → ComplexExt F),
         (∀ p : Fin N, iMid p = vIn p / X_c p) ∧
         (∀ p : Fin N, Z_pixel p = ComplexExt.zero →
@@ -3308,9 +3308,9 @@ theorem m190_s03_n_pixel_boucherot_pinhole_firewall
           (Z_pixel p * ComplexExt.ofReal (ComplexExt.normSq (iMid p))).re = (0 : F)) ∧
         (∀ q : Fin N, Z_pixel q ≠ ComplexExt.zero →
           vIn q = (NonOrderedField.sq (X_c q) / Z_pixel q) * iIn q) ∧
-        m175_nof_dot vIn iIn =
+        nofFld_nof_dot vIn iIn =
           finSum N (fun p => Z_pixel p * NonOrderedField.sq (iMid p))) := by
-  have h177 := m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
+  have h177 := smc_arbitrary_n_port_boucherot_fault_firewall_synthesis
     (K := ComplexExt F) N X_c Z_pixel hXc
   refine ⟨h177.1, ?_⟩
   intro vIn iIn vTerm iTerm hRel
@@ -3325,7 +3325,7 @@ theorem m190_s03_n_pixel_boucherot_pinhole_firewall
 
 /-! ### 3. `GF(5)` Kapitza–Berry Sub-Ambient Solar Cooling Theorems -/
 
-/-- **Theorem S03.4 (`m190_s03_static_backsheet_solar_self_heating_voc_drop_nogo`)**:
+/-- **Theorem S03.4 (`pv_s03_static_backsheet_solar_self_heating_voc_drop_nogo`)**:
     **(A) Static-Backsheet Solar Self-Heating & `V_oc` Collapse No-Go**:
     An illuminated solar cell with thermalization heat `Q_sol > 0`, static backsheet
     thermal conductance `G_th > 0`, and ANY zero-DC 4-tick AC current `[i0, i1, i2, i3]`
@@ -3333,7 +3333,7 @@ theorem m190_s03_n_pixel_boucherot_pinhole_firewall
     ambient (`T_amb < T_cell`), and under positive voltage temperature coefficient `β_T > 0`
     (`V_oc(T_cell) = V_oc_amb - β_T * (T_cell - T_amb)`), open-circuit voltage strictly drops
     below STC ambient (`V_oc_cell < V_oc_amb`). -/
-theorem m190_s03_static_backsheet_solar_self_heating_voc_drop_nogo
+theorem pv_s03_static_backsheet_solar_self_heating_voc_drop_nogo
     {F : Type u} [OrderedField F]
     (T_cell T_amb G_th Q_sol R_esr β_T V_oc_amb i0 i1 i2 i3 : F)
     (hG : (0 : F) < G_th)
@@ -3383,9 +3383,9 @@ theorem m190_s03_static_backsheet_solar_self_heating_voc_drop_nogo
     exact h0
   exact ⟨h_T_gt, h_voc_lt⟩
 
-private theorem m190_s03_kapitza_dc_zero {F : Type u} [OrderedField F] (x : GF5) :
-    ((m190_s03_wave (F := F) 0 x + m190_s03_wave 1 x) + m190_s03_wave 2 x) +
-      m190_s03_wave 3 x = 0 := by
+private theorem pv_s03_kapitza_dc_zero {F : Type u} [OrderedField F] (x : GF5) :
+    ((pv_s03_wave (F := F) 0 x + pv_s03_wave 1 x) + pv_s03_wave 2 x) +
+      pv_s03_wave 3 x = 0 := by
   cases x with
   | z0 =>
     show (((0 : F) + 0) + 0) + 0 = 0
@@ -3409,10 +3409,10 @@ private theorem m190_s03_kapitza_dc_zero {F : Type u} [OrderedField F] (x : GF5)
     rw [neg_neg (1 : F)] at h
     exact h
 
-private theorem m190_s03_kapitza_sq_ten {F : Type u} [OrderedField F]
+private theorem pv_s03_kapitza_sq_ten {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0) :
-    ((sq (m190_s03_wave (F := F) 0 x) + sq (m190_s03_wave 1 x)) + sq (m190_s03_wave 2 x)) +
-      sq (m190_s03_wave 3 x) = (2 : F) * 5 := by
+    ((sq (pv_s03_wave (F := F) 0 x) + sq (pv_s03_wave 1 x)) + sq (pv_s03_wave 2 x)) +
+      sq (pv_s03_wave 3 x) = (2 : F) * 5 := by
   have h55 : (5 : F) + 5 = 10 := by
     show (((2 + 2 : F) + 1) + ((2 + 2) + 1)) = ((2 + 2) + (2 + 2)) + 2
     rw [add_assoc (2 + 2 : F) 1 ((2 + 2) + 1), add_comm (1 : F) ((2 + 2) + 1),
@@ -3442,10 +3442,10 @@ private theorem m190_s03_kapitza_sq_ten {F : Type u} [OrderedField F]
     rw [neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, neg_mul_neg, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two,
         add_comm (1 : F) 4, add_assoc ((4 : F) + 1) 1 4, add_comm (1 : F) 4, h41]
 
-private theorem m190_s03_kapitza_corr_pos {F : Type u} [OrderedField F]
+private theorem pv_s03_kapitza_corr_pos {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0) :
-    let w := m190_s03_wave (F := F)
-    let x2 := m190_s03_gf5Double x
+    let w := pv_s03_wave (F := F)
+    let x2 := pv_s03_gf5Double x
     (((w 0 x2 * (w 0 x - w 1 x) + w 1 x2 * (w 1 x - w 2 x)) +
        w 2 x2 * (w 2 x - w 3 x)) + w 3 x2 * (w 3 x - w 0 x)) = (2 : F) * 5 := by
   intro w x2
@@ -3501,11 +3501,11 @@ private theorem m190_s03_kapitza_corr_pos {F : Type u} [OrderedField F]
           ← add_assoc (2 * (1 - (-(2 : F))) + _) _ _]
     exact h_shift.trans shared_kapitza_base_pos_ten
 
-private theorem m190_s03_kapitza_valve_pos {F : Type u} [OrderedField F]
+private theorem pv_s03_kapitza_valve_pos {F : Type u} [OrderedField F]
     (G0 g_mod V0 : F) (h_nn : (0 : F) ≤ g_mod * V0)
     (h_lt : (2 : F) * (g_mod * V0) < G0) (t : Nat) (x : GF5) :
-    (0 : F) < m190_s03_kapitzaValveCond G0 g_mod V0 t x := by
-  unfold m190_s03_kapitzaValveCond
+    (0 : F) < pv_s03_kapitzaValveCond G0 g_mod V0 t x := by
+  unfold pv_s03_kapitzaValveCond
   rw [← mul_assoc g_mod V0 _]
   let m := g_mod * V0
   have hm_neg : ∀ (k : F), k = 0 ∨ k = 1 ∨ k = 2 ∨ k = -(1 : F) ∨ k = -(2 : F) →
@@ -3548,15 +3548,15 @@ private theorem m190_s03_kapitza_valve_pos {F : Type u} [OrderedField F]
             rw [hm2, mul_neg, mul_comm m 2, ← sub_eq_add_neg]
             exact _root_.AxiomaticCircuits.sub_pos_of_lt h_lt
   apply hm_neg
-  unfold m190_s03_wave m190_s03_tap
-  cases m190_s03_gf5Mul (m190_s03_gf5Pow3 t) (m190_s03_gf5Double x) with
+  unfold pv_s03_wave pv_s03_tap
+  cases pv_s03_gf5Mul (pv_s03_gf5Pow3 t) (pv_s03_gf5Double x) with
   | z0 => exact Or.inl rfl
   | z1 => exact Or.inr (Or.inl rfl)
   | z2 => exact Or.inr (Or.inr (Or.inl rfl))
   | z4 => exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
   | z3 => exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
 
-/-- **Theorem S03.5 (`m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery`)**:
+/-- **Theorem S03.5 (`pv_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery`)**:
     **(B) `GF(5)` Zero-DC Kapitza–Berry Geometric-Phase Sub-Ambient
     Solar Junction Cooling & `V_oc` / MPP Super-Recovery**:
     1. Exact zero 4-tick temporal DC bias on both `w(t, x)` and conductance valve `w(t, 2x)`
@@ -3571,14 +3571,14 @@ private theorem m190_s03_kapitza_valve_pos {F : Type u} [OrderedField F]
        - **`V_oc` Super-Recovery**: for any `β_T > 0`, `V_oc_amb < V_oc_amb - β_T * (T_cell - T_amb)`!
        - **Dual Front+Back Solar Power Super-Recovery**: for any `0 ≤ I_soiled < I_cleaned`
          and `0 < V_mpp_amb < V_mpp_cold`, `V_mpp_amb * I_soiled < V_mpp_cold * I_cleaned`! -/
-theorem m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
+theorem pv_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
     {F : Type u} [OrderedField F]
     (T_cell T_amb G0 g_mod k_ec V0 R_esr I0 Q_sol β_T V_oc_amb : F)
     (x : GF5) (hx : x ≠ GF5.z0) :
-    let w := m190_s03_wave (F := F)
-    let x2 := m190_s03_gf5Double x
-    let q_back := m190_s03_kapitzaAvgOutflow G0 g_mod V0 T_cell k_ec T_amb x
-    let P_esr := m190_s03_kapitzaAcEsrLoss R_esr I0 x
+    let w := pv_s03_wave (F := F)
+    let x2 := pv_s03_gf5Double x
+    let q_back := pv_s03_kapitzaAvgOutflow G0 g_mod V0 T_cell k_ec T_amb x
+    let P_esr := pv_s03_kapitzaAcEsrLoss R_esr I0 x
     -- (1) Zero 4-tick temporal DC (anti-PID)
     ((((w 0 x + w 1 x) + w 2 x) + w 3 x = 0) ∧
      (((w 0 x2 + w 1 x2) + w 2 x2) + w 3 x2 = 0)) ∧
@@ -3589,7 +3589,7 @@ theorem m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
      P_esr = ((5 : F) / (2 : F)) * (R_esr * sq I0)) ∧
     -- (3) Strictly positive passive thermal-conductance valves
     ((0 : F) ≤ g_mod * V0 → (2 : F) * (g_mod * V0) < G0 →
-      ∀ t : Nat, (0 : F) < m190_s03_kapitzaValveCond G0 g_mod V0 t x) ∧
+      ∀ t : Nat, (0 : F) < pv_s03_kapitzaValveCond G0 g_mod V0 t x) ∧
     -- (4) Exact cycle-averaged backsheet heat flux
     q_back = G0 * (T_cell - T_amb) + ((5 : F) / (2 : F)) * (g_mod * k_ec * sq V0) ∧
     -- (5) Sub-ambient cooling, V_oc super-recovery, and dual dust+thermal MPP power gain
@@ -3603,10 +3603,10 @@ theorem m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
        (0 : F) ≤ I_soiled → I_soiled < I_cleaned →
        V_mpp_amb * I_soiled < V_mpp_cold * I_cleaned)) := by
   intro w x2 q_back P_esr
-  have h_dc_x := m190_s03_kapitza_dc_zero (F := F) x
-  have h_dc_x2 := m190_s03_kapitza_dc_zero (F := F) x2
-  have h_corr := m190_s03_kapitza_corr_pos (F := F) x hx
-  have h_sq10 := m190_s03_kapitza_sq_ten (F := F) x hx
+  have h_dc_x := pv_s03_kapitza_dc_zero (F := F) x
+  have h_dc_x2 := pv_s03_kapitza_dc_zero (F := F) x2
+  have h_corr := pv_s03_kapitza_corr_pos (F := F) x hx
+  have h_sq10 := pv_s03_kapitza_sq_ten (F := F) x hx
   have h2nz : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
   have h4nz : (4 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.four_pos
   have h_ten_div_four : ∀ z : F, (z * ((2 : F) * 5)) / (4 : F) = ((5 : F) / (2 : F)) * z := by
@@ -3625,14 +3625,14 @@ theorem m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
   have h_qback_eq :
       q_back = G0 * (T_cell - T_amb) + ((5 : F) / 2) * (g_mod * k_ec * sq V0) := by
     have h_tick : ∀ (t : Nat),
-        m190_s03_kapitzaValveCond G0 g_mod V0 t x *
-          (m190_s03_kapitzaNodeTemp T_cell k_ec V0 t x - T_amb) =
+        pv_s03_kapitzaValveCond G0 g_mod V0 t x *
+          (pv_s03_kapitzaNodeTemp T_cell k_ec V0 t x - T_amb) =
         (G0 * (T_cell - T_amb) +
          (G0 * (k_ec * V0)) * (w t x - w (t + 1) x)) +
         ((g_mod * (V0 * (T_cell - T_amb))) * w t x2 +
          (g_mod * k_ec * sq V0) * (w t x2 * (w t x - w (t + 1) x))) := by
       intro t
-      unfold m190_s03_kapitzaValveCond m190_s03_kapitzaNodeTemp
+      unfold pv_s03_kapitzaValveCond pv_s03_kapitzaNodeTemp
       have hd : T_cell + (k_ec * V0) * (w t x - w (t + 1) x) - T_amb =
           (T_cell - T_amb) + (k_ec * V0) * (w t x - w (t + 1) x) := by
         rw [sub_eq_add_neg (T_cell + _) T_amb, sub_eq_add_neg T_cell T_amb,
@@ -3661,7 +3661,7 @@ theorem m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
           rw [mul_assoc g_mod (k_ec * V0) V0, mul_assoc k_ec V0 V0, ← mul_assoc g_mod k_ec (V0 * V0)]
         rw [hmid]
       rw [ha1, ha2, ha3]
-    unfold q_back m190_s03_kapitzaAvgOutflow
+    unfold q_back pv_s03_kapitzaAvgOutflow
     rw [h_tick 0, h_tick 1, h_tick 2, h_tick 3]
     have h_sum_grp : ∀ (a b c d a' b' c' d' : F),
         ((a + a') + (b + b')) + ((c + c') + (d + d')) =
@@ -3724,7 +3724,7 @@ theorem m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
         mul_comm (G0 * (T_cell - T_amb)) (inv 4), ← mul_assoc (4 : F) (inv 4) _,
         mul_inv_cancel h4nz, one_mul, ← div_eq_mul_inv, h_ten_div_four]
   refine ⟨⟨h_dc_x, h_dc_x2⟩, ⟨h_corr, h_sq10, h_pesr_eq⟩,
-          (fun h1 h2 t => m190_s03_kapitza_valve_pos G0 g_mod V0 h1 h2 t x), h_qback_eq, ?_⟩
+          (fun h1 h2 t => pv_s03_kapitza_valve_pos G0 g_mod V0 h1 h2 t x), h_qback_eq, ?_⟩
   intro h_bal hG0 h_cool
   have h_dT_neg : T_cell - T_amb < (0 : F) := by
     have h_mul_neg : G0 * (T_cell - T_amb) < (0 : F) := by
@@ -3777,7 +3777,7 @@ theorem m190_s03_gf5_kapitza_berry_subambient_solar_voc_super_recovery
 
 /-! ### 4. Equilibrium Wegscheider Contact Ceiling vs Kinetic-Proofreading Geometric Suppression -/
 
-structure m190_s03_ContactRates (F : Type u) where
+structure pv_s03_ContactRates (F : Type u) where
   k1_on  : F
   k1_off : F
   k2_fwd : F
@@ -3785,48 +3785,48 @@ structure m190_s03_ContactRates (F : Type u) where
   g_off  : F
   g_on   : F
 
-def m190_s03_powF {F : Type u} [OrderedField F] (a : F) : Nat → F
+def pv_s03_powF {F : Type u} [OrderedField F] (a : F) : Nat → F
   | 0     => 1
-  | n + 1 => m190_s03_powF a n * a
+  | n + 1 => pv_s03_powF a n * a
 
-private theorem m190_s03_powF_pos {F : Type u} [OrderedField F]
-    {a : F} (ha : (0 : F) < a) : ∀ n : Nat, (0 : F) < m190_s03_powF a n
+private theorem pv_s03_powF_pos {F : Type u} [OrderedField F]
+    {a : F} (ha : (0 : F) < a) : ∀ n : Nat, (0 : F) < pv_s03_powF a n
   | 0     => OrderedField.zero_lt_one
-  | n + 1 => OrderedField.mul_pos (m190_s03_powF_pos ha n) ha
+  | n + 1 => OrderedField.mul_pos (pv_s03_powF_pos ha n) ha
 
-private theorem m190_s03_powF_succ_lt {F : Type u} [OrderedField F]
+private theorem pv_s03_powF_succ_lt {F : Type u} [OrderedField F]
     {γ : F} (h0 : (0 : F) < γ) (h1 : γ < 1) (n : Nat) :
-    m190_s03_powF γ (n + 1) < m190_s03_powF γ n := by
-  have hp : (0 : F) < m190_s03_powF γ n := m190_s03_powF_pos h0 n
+    pv_s03_powF γ (n + 1) < pv_s03_powF γ n := by
+  have hp : (0 : F) < pv_s03_powF γ n := pv_s03_powF_pos h0 n
   have hlt := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h1 hp
   rw [mul_one] at hlt
   exact hlt
 
-private theorem m190_s03_powF_le_self {F : Type u} [OrderedField F]
+private theorem pv_s03_powF_le_self {F : Type u} [OrderedField F]
     {γ : F} (h0 : (0 : F) < γ) (h1 : γ < 1) :
-    ∀ n : Nat, m190_s03_powF γ (n + 1) ≤ γ
+    ∀ n : Nat, pv_s03_powF γ (n + 1) ≤ γ
   | 0 => by
     show (1 : F) * γ ≤ γ
     rw [one_mul]
     exact (le_iff_lt_or_eq γ γ).mpr (Or.inr rfl)
   | n + 1 => by
-    have hstep := m190_s03_powF_succ_lt h0 h1 (n + 1)
-    have hprev := m190_s03_powF_le_self h0 h1 n
+    have hstep := pv_s03_powF_succ_lt h0 h1 (n + 1)
+    have hprev := pv_s03_powF_le_self h0 h1 n
     exact le_of_lt (by
       cases (le_iff_lt_or_eq _ _).mp hprev with
       | inl hl => exact OrderedField.lt_trans hstep hl
       | inr he => rw [he] at hstep; exact hstep)
 
-/-- **Theorem S03.6 (`m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo`)**:
+/-- **Theorem S03.6 (`pv_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo`)**:
     In any passive detailed-balanced multi-step carrier-selective solar contact
     satisfying Wegscheider cycle closure (`k1_on * k2_fwd * g_off = k1_off * k2_rev * g_on`)
     and zero catalytic/optical reset drain, the cycle vortex current vanishes identically,
     the steady-state contact-stage populations equal `(g_on * p0) / g_off`, and the dark
     minority-carrier recombination leakage ratio is locked exactly at the single-barrier
     thermodynamic ratio `γ = RR.g_off / RW.g_off` regardless of intermediate barrier rates. -/
-theorem m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
+theorem pv_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
     {F : Type u} [OrderedField F]
-    (RR RW : m190_s03_ContactRates F) (p0 p2_R p2_W p1_R p1_W : F)
+    (RR RW : pv_s03_ContactRates F) (p0 p2_R p2_W p1_R p1_W : F)
     (hp0 : (0 : F) < p0)
     (hg_on : (0 : F) < RR.g_on)
     (hk1_off_R : (0 : F) < RR.k1_off) (hk1_off_W : (0 : F) < RW.k1_off)
@@ -3855,7 +3855,7 @@ theorem m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
     (RR.g_off * p2_R = RR.g_on * p0 ∧ RW.g_off * p2_W = RW.g_on * p0 ∧
      J01_R + J12_R + J20_R = 0 ∧ J01_W + J12_W + J20_W = 0) := by
   intro J01_R J12_R J20_R J01_W J12_W J20_W γ
-  have hDB3_derive : ∀ (R : m190_s03_ContactRates F) (p1 p2 : F),
+  have hDB3_derive : ∀ (R : pv_s03_ContactRates F) (p1 p2 : F),
       R.k1_off ≠ 0 → R.k2_rev ≠ 0 →
       R.k1_on * p0 = R.k1_off * p1 →
       R.k2_fwd * p1 = R.k2_rev * p2 →
@@ -3940,33 +3940,33 @@ theorem m190_s03_equilibrium_wegscheider_contact_leakage_ceiling_nogo
     exact h1
   exact ⟨hγ_pos, hγ_lt1, h_ratio⟩
 
-/-- **Theorem S03.7 (`m190_s03_kinetic_proofreading_resonant_solar_contact_geometric_suppression`)**:
+/-- **Theorem S03.7 (`pv_s03_kinetic_proofreading_resonant_solar_contact_geometric_suppression`)**:
     Introducing `n` non-equilibrium photon/optical-reset proofreading intermediate quantum wells
     with per-stage barrier selectivity `0 < γ < 1` collapses dark minority-carrier back-leakage
     geometrically as `γ^(n + 1) < γ^n ≤ γ` (in particular `γ² < γ` for 2 stages and
     `γ³ < γ² < γ` for 3 stages), strictly reducing dark saturation current `J0_eq * γ^(n+1)`
     and strictly boosting selective-contact open-circuit photovoltage `V_oc`. -/
-theorem m190_s03_kinetic_proofreading_resonant_solar_contact_geometric_suppression
+theorem pv_s03_kinetic_proofreading_resonant_solar_contact_geometric_suppression
     {F : Type u} [OrderedField F]
     {γ J0_eq V_oc_eq V_th : F}
     (hγ0 : (0 : F) < γ) (hγ1 : γ < 1)
     (hJ0 : (0 : F) < J0_eq) (hVth : (0 : F) < V_th) :
     (∀ n : Nat,
-      (0 : F) < m190_s03_powF γ (n + 1) ∧
-      m190_s03_powF γ (n + 1) < m190_s03_powF γ n ∧
-      m190_s03_powF γ (n + 1) ≤ γ) ∧
+      (0 : F) < pv_s03_powF γ (n + 1) ∧
+      pv_s03_powF γ (n + 1) < pv_s03_powF γ n ∧
+      pv_s03_powF γ (n + 1) ≤ γ) ∧
     (sq γ < γ ∧ (sq γ) * γ < sq γ ∧ (sq γ) * γ < γ) ∧
     (∀ n : Nat,
-      J0_eq * m190_s03_powF γ (n + 1) < J0_eq * m190_s03_powF γ n ∧
-      J0_eq * m190_s03_powF γ (n + 2) < J0_eq * γ ∧
-      V_oc_eq < V_oc_eq + V_th * (γ - m190_s03_powF γ (n + 2))) := by
+      J0_eq * pv_s03_powF γ (n + 1) < J0_eq * pv_s03_powF γ n ∧
+      J0_eq * pv_s03_powF γ (n + 2) < J0_eq * γ ∧
+      V_oc_eq < V_oc_eq + V_th * (γ - pv_s03_powF γ (n + 2))) := by
   have h_all : ∀ n : Nat,
-      (0 : F) < m190_s03_powF γ (n + 1) ∧
-      m190_s03_powF γ (n + 1) < m190_s03_powF γ n ∧
-      m190_s03_powF γ (n + 1) ≤ γ := fun n =>
-    ⟨m190_s03_powF_pos hγ0 (n + 1),
-     m190_s03_powF_succ_lt hγ0 hγ1 n,
-     m190_s03_powF_le_self hγ0 hγ1 n⟩
+      (0 : F) < pv_s03_powF γ (n + 1) ∧
+      pv_s03_powF γ (n + 1) < pv_s03_powF γ n ∧
+      pv_s03_powF γ (n + 1) ≤ γ := fun n =>
+    ⟨pv_s03_powF_pos hγ0 (n + 1),
+     pv_s03_powF_succ_lt hγ0 hγ1 n,
+     pv_s03_powF_le_self hγ0 hγ1 n⟩
   have h_sq_lt : sq γ < γ := by
     unfold sq
     have h1 := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left hγ1 hγ0
@@ -3980,20 +3980,20 @@ theorem m190_s03_kinetic_proofreading_resonant_solar_contact_geometric_suppressi
   have h_cube_lt_g : sq γ * γ < γ := OrderedField.lt_trans h_cube_lt_sq h_sq_lt
   refine ⟨h_all, ⟨h_sq_lt, h_cube_lt_sq, h_cube_lt_g⟩, ?_⟩
   intro n
-  have h_step : m190_s03_powF γ (n + 1) < m190_s03_powF γ n :=
-    m190_s03_powF_succ_lt hγ0 hγ1 n
-  have h_gap_pos : (0 : F) < γ - m190_s03_powF γ (n + 2) := by
-    have h1 : m190_s03_powF γ (n + 2) < m190_s03_powF γ (n + 1) :=
-      m190_s03_powF_succ_lt hγ0 hγ1 (n + 1)
-    have h2 : m190_s03_powF γ (n + 1) ≤ γ := m190_s03_powF_le_self hγ0 hγ1 n
-    have h3 : m190_s03_powF γ (n + 2) < γ := by
+  have h_step : pv_s03_powF γ (n + 1) < pv_s03_powF γ n :=
+    pv_s03_powF_succ_lt hγ0 hγ1 n
+  have h_gap_pos : (0 : F) < γ - pv_s03_powF γ (n + 2) := by
+    have h1 : pv_s03_powF γ (n + 2) < pv_s03_powF γ (n + 1) :=
+      pv_s03_powF_succ_lt hγ0 hγ1 (n + 1)
+    have h2 : pv_s03_powF γ (n + 1) ≤ γ := pv_s03_powF_le_self hγ0 hγ1 n
+    have h3 : pv_s03_powF γ (n + 2) < γ := by
       cases (le_iff_lt_or_eq _ _).mp h2 with
       | inl hl => exact OrderedField.lt_trans h1 hl
       | inr he => rw [he] at h1; exact h1
     exact _root_.AxiomaticCircuits.sub_pos_of_lt h3
-  have h_lt_g_clean : m190_s03_powF γ (n + 2) < γ := _root_.AxiomaticCircuits.lt_of_sub_pos h_gap_pos
-  have h_voc_boost : V_oc_eq < V_oc_eq + V_th * (γ - m190_s03_powF γ (n + 2)) := by
-    have hprod : (0 : F) < V_th * (γ - m190_s03_powF γ (n + 2)) :=
+  have h_lt_g_clean : pv_s03_powF γ (n + 2) < γ := _root_.AxiomaticCircuits.lt_of_sub_pos h_gap_pos
+  have h_voc_boost : V_oc_eq < V_oc_eq + V_th * (γ - pv_s03_powF γ (n + 2)) := by
+    have hprod : (0 : F) < V_th * (γ - pv_s03_powF γ (n + 2)) :=
       OrderedField.mul_pos hVth h_gap_pos
     have h1 := OrderedField.add_lt_add_left hprod V_oc_eq
     rw [add_zero] at h1
@@ -4004,14 +4004,14 @@ theorem m190_s03_kinetic_proofreading_resonant_solar_contact_geometric_suppressi
 
 /-! ### 5. Unprotected Reverse-Leakage Hotspot Runaway vs Monolithic PTC Foldback SOA Ceiling -/
 
-/-- **Theorem S03.8 (`m190_s03_unprotected_reverse_leakage_hotspot_runaway_nogo`)**:
+/-- **Theorem S03.8 (`pv_s03_unprotected_reverse_leakage_hotspot_runaway_nogo`)**:
     In an unprotected shaded reverse-biased PV cell where the reverse leakage thermal
     heating slope `α_rev * V_rev²` exceeds the passive heatsink conductance `G_th`
     (`0 < G_th < α_rev * sq V_rev`), the net thermal feedback stiffness
     `G_th - α_rev * sq V_rev` is strictly negative (positive net feedback driving
     unbounded hotspot runaway), and any perturbation `ΔT > 0` amplifies net heating power
     `ΔP = (α_rev * sq V_rev - G_th) * ΔT > 0`. -/
-theorem m190_s03_unprotected_reverse_leakage_hotspot_runaway_nogo
+theorem pv_s03_unprotected_reverse_leakage_hotspot_runaway_nogo
     {F : Type u} [OrderedField F]
     {G_th α_rev V_rev ΔT : F}
     (hG : (0 : F) < G_th)
@@ -4033,7 +4033,7 @@ theorem m190_s03_unprotected_reverse_leakage_hotspot_runaway_nogo
     _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_runaway hΔT
   exact ⟨h_stiff_neg, h_gain_pos, h_amp, h_heat_gt_cool, OrderedField.lt_trans hG h_runaway⟩
 
-/-- **Theorem S03.9 (`m190_s03_monolithic_ptc_foldback_hotspot_soa_ceiling`)**:
+/-- **Theorem S03.9 (`pv_s03_monolithic_ptc_foldback_hotspot_soa_ceiling`)**:
     Inserting a monolithic positive-temperature-coefficient (`PTC`) current-foldback layer
     with normalized conductance `(T_SOA - T) / (T_SOA - T_amb)` forces the steady-state
     hotspot balance `G_th * (T_eq - T_amb) = P_max * ((T_SOA - T_eq) / (T_SOA - T_amb))`
@@ -4041,7 +4041,7 @@ theorem m190_s03_unprotected_reverse_leakage_hotspot_runaway_nogo
     `T_eq = T_amb + (P_max * (T_SOA - T_amb)) / (G_th * (T_SOA - T_amb) + P_max)`
     satisfying the unconditional hard SOA ceiling `T_amb < T_eq < T_SOA` for EVERY
     fault power `P_max > 0`, while the clamped power stays strictly below `G_th * (T_SOA - T_amb)`. -/
-theorem m190_s03_monolithic_ptc_foldback_hotspot_soa_ceiling
+theorem pv_s03_monolithic_ptc_foldback_hotspot_soa_ceiling
     {F : Type u} [OrderedField F]
     {T_amb T_SOA G_th P_max : F}
     (h_span : T_amb < T_SOA)
@@ -4072,7 +4072,7 @@ theorem m190_s03_monolithic_ptc_foldback_hotspot_soa_ceiling
       show T_SOA - T_eq = (T_SOA - T_amb) - (T_eq - T_amb)
       rw [sub_eq_add_neg (T_SOA - T_amb) (T_eq - T_amb),
           sub_eq_add_neg T_SOA T_eq, sub_eq_add_neg T_SOA T_amb, sub_eq_add_neg T_eq T_amb,
-          m190_s03_neg_add_rev T_eq (-T_amb), neg_neg T_amb,
+          pv_s03_neg_add_rev T_eq (-T_amb), neg_neg T_amb,
           add_assoc T_SOA (-T_amb) (T_amb + (-T_eq)),
           ← add_assoc (-T_amb) T_amb (-T_eq), neg_add_cancel T_amb, zero_add]
     rw [h_split, h_Teq_sub_amb, mul_sub, NonOrderedField.mul_div_cancel_left _ hD_ne]
@@ -4108,7 +4108,7 @@ theorem m190_s03_monolithic_ptc_foldback_hotspot_soa_ceiling
         show T_SOA - T = (T_SOA - T_amb) - (T - T_amb)
         rw [sub_eq_add_neg (T_SOA - T_amb) (T - T_amb),
             sub_eq_add_neg T_SOA T, sub_eq_add_neg T_SOA T_amb, sub_eq_add_neg T T_amb,
-            m190_s03_neg_add_rev T (-T_amb), neg_neg T_amb,
+            pv_s03_neg_add_rev T (-T_amb), neg_neg T_amb,
             add_assoc T_SOA (-T_amb) (T_amb + (-T)),
             ← add_assoc (-T_amb) T_amb (-T), neg_add_cancel T_amb, zero_add]
       have h1' : dT_max * (G_th * (T - T_amb)) = P_max * dT_max - P_max * (T - T_amb) := by
@@ -4159,7 +4159,7 @@ irreversible electrolysis/corrosion dissipation `G_far * sq (V_dc - V_faradaic) 
 and unrecovered capacitive brine-flush discharge loss `C_half * sq V_dc > 0`
 (where `C_half = (1/2) * C_edl`).
 -/
-theorem m190_s03_dc_faradaic_solar_desalination_overpotential_loss_nogo
+theorem pv_s03_dc_faradaic_solar_desalination_overpotential_loss_nogo
     {F : Type u} [OrderedField F]
     (V_faradaic V_dc G_far C_half : F)
     (hVf_pos : (0 : F) < V_faradaic)
@@ -4191,7 +4191,7 @@ theorem m190_s03_dc_faradaic_solar_desalination_overpotential_loss_nogo
 
 /--
 Bloch–Galois ZCS Capacitive Solar Desalination Co-Harvester Theorem:
-Over any `[OrderedField F]` and any `m177_CommRingCore R` (with `GF5` quadratic
+Over any `[OrderedField F]` and any `smc_CommRingCore R` (with `GF5` quadratic
 residue witness on `univGF5CommRingCore`), operating a porous-carbon EDL
 capacitive desalination (`CDI`) cell inside a solar `LC`-resonant
 zero-current-switched (`ZCS`) loop below the Faradaic window
@@ -4204,9 +4204,9 @@ zero-current-switched (`ZCS`) loop below the Faradaic window
    `E_rec = ((V_high + V_low) * (V_high - V_low)) * C_half = (sq V_high - sq V_low) * C_half > 0`,
 4. Removes strictly positive salt charge `Q_salt = C_edl * (V_high - V_low) > 0` per cycle.
 -/
-theorem m190_s03_bloch_galois_zcs_capacitive_solar_desalination_coharvester
+theorem pv_s03_bloch_galois_zcs_capacitive_solar_desalination_coharvester
     {F : Type u} [OrderedField F]
-    {R : Type u} (rc : m177_CommRingCore R)
+    {R : Type u} (rc : smc_CommRingCore R)
     (V_low V_high V_faradaic C_edl C_half : F)
     (V_sw I_zcs : R)
     (hV_low_pos : (0 : F) < V_low)
@@ -4256,67 +4256,67 @@ theorem m190_s03_bloch_galois_zcs_capacitive_solar_desalination_coharvester
     OrderedField.mul_pos hC_pos h_dv_pos
   exact ⟨h_margin, h_sw_zero, h_gf5_j, h_e_eq, h_e_pos, h_q_pos⟩
 
-private def m190_s03_nsmul {F : Type u} [OrderedField F] : Nat → F → F
+private def pv_s03_nsmul {F : Type u} [OrderedField F] : Nat → F → F
   | 0, _ => 0
-  | n + 1, x => m190_s03_nsmul n x + x
+  | n + 1, x => pv_s03_nsmul n x + x
 
-private def m190_s03_fpow {F : Type u} [OrderedField F] : F → Nat → F
+private def pv_s03_fpow {F : Type u} [OrderedField F] : F → Nat → F
   | _, 0 => 1
-  | x, n + 1 => m190_s03_fpow x n * x
+  | x, n + 1 => pv_s03_fpow x n * x
 
-private theorem m190_s03_nsmul_sub {F : Type u} [OrderedField F] (n : Nat) (a b : F) :
-    m190_s03_nsmul n a - m190_s03_nsmul n b = m190_s03_nsmul n (a - b) := by
+private theorem pv_s03_nsmul_sub {F : Type u} [OrderedField F] (n : Nat) (a b : F) :
+    pv_s03_nsmul n a - pv_s03_nsmul n b = pv_s03_nsmul n (a - b) := by
   induction n with
   | zero =>
-    unfold m190_s03_nsmul
+    unfold pv_s03_nsmul
     rw [sub_eq_add_neg (0 : F) 0, neg_zero, add_zero]
   | succ k ih =>
-    unfold m190_s03_nsmul
+    unfold pv_s03_nsmul
     rw [← ih]
-    rw [sub_eq_add_neg (m190_s03_nsmul k a + a) (m190_s03_nsmul k b + b)]
-    rw [m190_s03_neg_add_rev, add_comm (-b) (-(m190_s03_nsmul k b))]
-    rw [sub_eq_add_neg (m190_s03_nsmul k a) (m190_s03_nsmul k b)]
+    rw [sub_eq_add_neg (pv_s03_nsmul k a + a) (pv_s03_nsmul k b + b)]
+    rw [pv_s03_neg_add_rev, add_comm (-b) (-(pv_s03_nsmul k b))]
+    rw [sub_eq_add_neg (pv_s03_nsmul k a) (pv_s03_nsmul k b)]
     rw [sub_eq_add_neg a b]
-    rw [add_assoc (m190_s03_nsmul k a) a (-(m190_s03_nsmul k b) + -b)]
-    rw [← add_assoc a (-(m190_s03_nsmul k b)) (-b)]
-    rw [add_comm a (-(m190_s03_nsmul k b))]
-    rw [add_assoc (-(m190_s03_nsmul k b)) a (-b)]
-    rw [← add_assoc (m190_s03_nsmul k a) (-(m190_s03_nsmul k b)) (a + -b)]
+    rw [add_assoc (pv_s03_nsmul k a) a (-(pv_s03_nsmul k b) + -b)]
+    rw [← add_assoc a (-(pv_s03_nsmul k b)) (-b)]
+    rw [add_comm a (-(pv_s03_nsmul k b))]
+    rw [add_assoc (-(pv_s03_nsmul k b)) a (-b)]
+    rw [← add_assoc (pv_s03_nsmul k a) (-(pv_s03_nsmul k b)) (a + -b)]
 
-private theorem m190_s03_nsmul_neg_of_neg {F : Type u} [OrderedField F]
-    {x : F} (hx : x < 0) : ∀ n : Nat, 0 < n → m190_s03_nsmul n x < 0 := by
+private theorem pv_s03_nsmul_neg_of_neg {F : Type u} [OrderedField F]
+    {x : F} (hx : x < 0) : ∀ n : Nat, 0 < n → pv_s03_nsmul n x < 0 := by
   intro n hn
   cases n with
   | zero => exact absurd hn (Nat.lt_irrefl 0)
   | succ k =>
     induction k with
     | zero =>
-      change m190_s03_nsmul 0 x + x < 0
+      change pv_s03_nsmul 0 x + x < 0
       change (0 : F) + x < 0
       rw [zero_add]
       exact hx
     | succ m ih =>
-      unfold m190_s03_nsmul
-      have h_prev : m190_s03_nsmul (m + 1) x < 0 := ih (Nat.succ_pos m)
-      have h_step := OrderedField.add_lt_add_left hx (m190_s03_nsmul (m + 1) x)
+      unfold pv_s03_nsmul
+      have h_prev : pv_s03_nsmul (m + 1) x < 0 := ih (Nat.succ_pos m)
+      have h_step := OrderedField.add_lt_add_left hx (pv_s03_nsmul (m + 1) x)
       rw [add_zero] at h_step
       exact OrderedField.lt_trans h_step h_prev
 
 
 
-private theorem m190_s03_fpow_ge_of_ge {F : Type u} [OrderedField F]
+private theorem pv_s03_fpow_ge_of_ge {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) ≤ a) (hab : a ≤ b) :
-    ∀ n : Nat, m190_s03_fpow a n ≤ m190_s03_fpow b n
+    ∀ n : Nat, pv_s03_fpow a n ≤ pv_s03_fpow b n
   | 0 => le_refl (1 : F)
   | n + 1 => by
-    unfold m190_s03_fpow
-    have ih := m190_s03_fpow_ge_of_ge ha hab n
-    have ha_pow_nn : (0 : F) ≤ m190_s03_fpow a n := by
+    unfold pv_s03_fpow
+    have ih := pv_s03_fpow_ge_of_ge ha hab n
+    have ha_pow_nn : (0 : F) ≤ pv_s03_fpow a n := by
       clear ih
       induction n with
       | zero => exact le_of_lt OrderedField.zero_lt_one
       | succ k ihk =>
-        unfold m190_s03_fpow
+        unfold pv_s03_fpow
         rw [← zero_mul a]
         exact _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right ihk ha
     have hb_nn : (0 : F) ≤ b := by
@@ -4328,16 +4328,16 @@ private theorem m190_s03_fpow_ge_of_ge {F : Type u} [OrderedField F]
       | inr heq => rw [← heq] at hab; exact hab
     have h1 := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hab ha_pow_nn
     have h2 := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right ih hb_nn
-    cases ((le_iff_lt_or_eq (m190_s03_fpow a n * a) (m190_s03_fpow a n * b)).mp h1) with
+    cases ((le_iff_lt_or_eq (pv_s03_fpow a n * a) (pv_s03_fpow a n * b)).mp h1) with
     | inl hlt1 =>
-      cases ((le_iff_lt_or_eq (m190_s03_fpow a n * b) (m190_s03_fpow b n * b)).mp h2) with
+      cases ((le_iff_lt_or_eq (pv_s03_fpow a n * b) (pv_s03_fpow b n * b)).mp h2) with
       | inl hlt2 => exact le_of_lt (OrderedField.lt_trans hlt1 hlt2)
       | inr heq2 => rw [← heq2]; exact le_of_lt hlt1
     | inr heq1 =>
       rw [heq1]; exact h2
 
-private theorem m190_s03_two_pow_8 {F : Type u} [OrderedField F] :
-    m190_s03_fpow (2 : F) 8 =
+private theorem pv_s03_two_pow_8 {F : Type u} [OrderedField F] :
+    pv_s03_fpow (2 : F) 8 =
       ((2 : F) * 2) * ((2 : F) * 2) * (((2 : F) * 2) * ((2 : F) * 2)) := by
   change ((((((((1 : F) * 2) * 2) * 2) * 2) * 2) * 2) * 2) * 2 =
          ((2 : F) * 2) * ((2 : F) * 2) * (((2 : F) * 2) * ((2 : F) * 2))
@@ -4355,23 +4355,23 @@ Any passive diode or CMOS Dickson charge pump with per-stage threshold drop
 `V_pv_dawn - V_th < 0`, and for every stage count `N > 0`, the cumulative
 `N`-stage margin `N * V_pv_dawn - N * V_th < 0` is strictly negative.
 -/
-theorem m190_s03_diode_charge_pump_subthreshold_dawn_deadzone_nogo
+theorem pv_s03_diode_charge_pump_subthreshold_dawn_deadzone_nogo
     {F : Type u} [OrderedField F]
     (V_pv_dawn V_th : F)
     (hV_pos : (0 : F) < V_pv_dawn)
     (h_sub : V_pv_dawn < V_th)
     (N : Nat) (hN : 0 < N) :
     V_pv_dawn - V_th < 0 ∧
-    m190_s03_nsmul N V_pv_dawn - m190_s03_nsmul N V_th < 0 ∧
+    pv_s03_nsmul N V_pv_dawn - pv_s03_nsmul N V_th < 0 ∧
     (∀ Nf : F, (0 : F) < Nf → Nf * V_pv_dawn - Nf * V_th < 0) ∧
     (0 : F) < V_th := by
   have h_margin_neg : V_pv_dawn - V_th < 0 := by
     have h0 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h_sub (-V_th)
     rw [← sub_eq_add_neg V_pv_dawn V_th, add_neg_cancel] at h0
     exact h0
-  have h_nat_neg : m190_s03_nsmul N V_pv_dawn - m190_s03_nsmul N V_th < 0 := by
-    rw [m190_s03_nsmul_sub]
-    exact m190_s03_nsmul_neg_of_neg h_margin_neg N hN
+  have h_nat_neg : pv_s03_nsmul N V_pv_dawn - pv_s03_nsmul N V_th < 0 := by
+    rw [pv_s03_nsmul_sub]
+    exact pv_s03_nsmul_neg_of_neg h_margin_neg N hN
   have h_field_neg : ∀ Nf : F, (0 : F) < Nf → Nf * V_pv_dawn - Nf * V_th < 0 := by
     intro Nf hNf
     have h_lt : Nf * V_pv_dawn < Nf * V_th := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_sub hNf
@@ -4382,7 +4382,7 @@ theorem m190_s03_diode_charge_pump_subthreshold_dawn_deadzone_nogo
 
 /--
 Bennet Parametric Elastance Sub-Threshold Solar Cold-Start Theorem:
-Over `[OrderedField F]` and `m177_CommRingCore R` (with `GF5` quadratic
+Over `[OrderedField F]` and `smc_CommRingCore R` (with `GF5` quadratic
 residue witness on `univGF5CommRingCore`), a variable-elastance Bennet
 electrostatic multiplier seeded by sub-threshold dawn photovoltage
 `0 < V_seed < V_th` separating plates from `C_max` to `C_min`
@@ -4394,17 +4394,17 @@ electrostatic multiplier seeded by sub-threshold dawn photovoltage
    (`2^8 = 256`), lifting a `10 mV` dawn photovoltage past `2.56 V` in 8 cycles
    with zero startup battery and zero magnetic inductors.
 -/
-def m190_s03_rpow {R : Type u} (rc : m177_CommRingCore R) (a : R) : Nat → R
+def pv_s03_rpow {R : Type u} (rc : smc_CommRingCore R) (a : R) : Nat → R
   | 0 => rc.one
-  | n + 1 => rc.mul a (m190_s03_rpow rc a n)
+  | n + 1 => rc.mul a (pv_s03_rpow rc a n)
 
-def m190_s03_bennetPumpIter {R : Type u} (rc : m177_CommRingCore R) (r q0 : R) : Nat → R
+def pv_s03_bennetPumpIter {R : Type u} (rc : smc_CommRingCore R) (r q0 : R) : Nat → R
   | 0 => q0
-  | n + 1 => rc.mul r (m190_s03_bennetPumpIter rc r q0 n)
+  | n + 1 => rc.mul r (pv_s03_bennetPumpIter rc r q0 n)
 
-theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
+theorem pv_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
     {F : Type u} [OrderedField F]
-    {R : Type u} (rc : m177_CommRingCore R)
+    {R : Type u} (rc : smc_CommRingCore R)
     (C_min C_max V_seed V_th V_k V_next half : F)
     (hCmin_pos : (0 : F) < C_min)
     (hC_sep : C_min < C_max)
@@ -4419,10 +4419,10 @@ theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
     V_next = r * V_k ∧
     (C_min * sq V_next - C_max * sq V_k) * half = (C_max * (r - 1) * sq V_k) * half ∧
     (0 : F) < (C_max * (r - 1) * sq V_k) * half ∧
-    ((2 : F) ≤ r → c256 * V_seed ≤ m190_s03_fpow r 8 * V_seed) ∧
+    ((2 : F) ≤ r → c256 * V_seed ≤ pv_s03_fpow r 8 * V_seed) ∧
     (V_seed < r * V_seed ∧ (0 : F) < V_th - V_seed) ∧
     (∀ (r_ring q0 : R) (k : Nat),
-      m190_s03_bennetPumpIter rc r_ring q0 k = rc.mul (m190_s03_rpow rc r_ring k) q0) := by
+      pv_s03_bennetPumpIter rc r_ring q0 k = rc.mul (pv_s03_rpow rc r_ring k) q0) := by
   intro r c256
   have hCmin_ne : C_min ≠ 0 := ne_of_gt hCmin_pos
   have hCmax_pos : (0 : F) < C_max := OrderedField.lt_trans hCmin_pos hC_sep
@@ -4467,12 +4467,12 @@ theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
     OrderedField.mul_pos
       (OrderedField.mul_pos (OrderedField.mul_pos hCmax_pos h_rm1_pos) h_sq_vk_pos)
       h_half_pos
-  have h_comp : (2 : F) ≤ r → c256 * V_seed ≤ m190_s03_fpow r 8 * V_seed := by
+  have h_comp : (2 : F) ≤ r → c256 * V_seed ≤ pv_s03_fpow r 8 * V_seed := by
     intro h2r
     have h2_nn : (0 : F) ≤ (2 : F) := le_of_lt _root_.AxiomaticCircuits.two_pos
-    have h_pow_ge : m190_s03_fpow (2 : F) 8 ≤ m190_s03_fpow r 8 :=
-      m190_s03_fpow_ge_of_ge h2_nn h2r 8
-    rw [m190_s03_two_pow_8] at h_pow_ge
+    have h_pow_ge : pv_s03_fpow (2 : F) 8 ≤ pv_s03_fpow r 8 :=
+      pv_s03_fpow_ge_of_ge h2_nn h2r 8
+    rw [pv_s03_two_pow_8] at h_pow_ge
     exact _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right h_pow_ge (le_of_lt hVseed_pos)
   have h_gain_seed : V_seed < r * V_seed := by
     have h1 := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hr_gt_one hVseed_pos
@@ -4480,15 +4480,15 @@ theorem m190_s03_bennet_parametric_elastance_subthreshold_solar_coldstart
     exact h1
   have h_sub_margin : (0 : F) < V_th - V_seed := _root_.AxiomaticCircuits.sub_pos_of_lt hVseed_sub
   have h_ring_iter : ∀ (r_ring q0 : R) (k : Nat),
-      m190_s03_bennetPumpIter rc r_ring q0 k = rc.mul (m190_s03_rpow rc r_ring k) q0 := by
+      pv_s03_bennetPumpIter rc r_ring q0 k = rc.mul (pv_s03_rpow rc r_ring k) q0 := by
     intro r_ring q0 k
     induction k with
     | zero =>
       show q0 = rc.mul rc.one q0
       rw [rc.mul_comm, rc.mul_one]
     | succ n ih =>
-      show rc.mul r_ring (m190_s03_bennetPumpIter rc r_ring q0 n) =
-        rc.mul (rc.mul r_ring (m190_s03_rpow rc r_ring n)) q0
+      show rc.mul r_ring (pv_s03_bennetPumpIter rc r_ring q0 n) =
+        rc.mul (rc.mul r_ring (pv_s03_rpow rc r_ring n)) q0
       rw [ih, ← rc.mul_assoc]
   exact ⟨hr_gt_one, h_vnext, h_einj_eq, h_einj_pos, h_comp, ⟨h_gain_seed, h_sub_margin⟩, h_ring_iter⟩
 
@@ -4500,7 +4500,7 @@ resistance rises past `R_bat > V_cv_max / I_cc` forces the battery terminal
 voltage strictly above the maximum safe float-charge ceiling:
 `I_cc * R_bat > V_cv_max` (positive overvoltage excess `I_cc * R_bat - V_cv_max > 0`).
 -/
-theorem m190_s03_fixed_frequency_boucherot_full_battery_overvoltage_nogo
+theorem pv_s03_fixed_frequency_boucherot_full_battery_overvoltage_nogo
     {F : Type u} [OrderedField F]
     (V_in X_0 V_cv_max R_bat : F)
     (hV_in : (0 : F) < V_in)
@@ -4541,7 +4541,7 @@ Over any `[NonOrderedField K]`, `[OrderedField F]`, `ComplexExt F`, and `GF5`
 3. Carries live `ComplexExt.I` and `GF5` (`univGF5CommRingCore`) imaginary-root
    witnesses directly on `FieldLean.UniversalMath`.
 -/
-theorem m190_s03_dual_frequency_lcc_autonomous_cc_to_cv_solar_charger
+theorem pv_s03_dual_frequency_lcc_autonomous_cc_to_cv_solar_charger
     {K : Type u} [NonOrderedField K]
     {F : Type u} [OrderedField F]
     (j v_in v_mid i_in i_bat X_ser_cc B_p_cc : K)
@@ -4658,7 +4658,7 @@ set_option autoImplicit false
 
 /-!
 ================================================================================
-TRACK S04 (`m190_s04_*`):
+TRACK S04 (`pv_s04_*`):
 UNIFIED CPA-EP2 ULTRA-THIN SOLAR ABSORBER, SHOCKLEY-CLOAKED BIC RESERVOIR,
 PASSIVE TWO-MODE CPV THERMAL MPEMBA `V_oc` / `P_mpp` CROSSOVER, AND
 AHARONOV-BOHM `pi`-FLUX DIAMOND FLAT-BAND EXCITON CAGE
@@ -4669,16 +4669,16 @@ Compiled directly against prebuilt `FieldLean.UniversalMath` spine:
 -/
 
 -- ============================================================================
--- 1. LOCAL `Init`-ONLY ARITHMETIC HELPERS (`m190_s04_*`)
+-- 1. LOCAL `Init`-ONLY ARITHMETIC HELPERS (`pv_s04_*`)
 -- ============================================================================
 
 section Helpers
 
 variable {F : Type u} [OrderedField F]
 
-def m190_s04_powF (x : F) : Nat → F
+def pv_s04_powF (x : F) : Nat → F
   | 0 => 1
-  | k + 1 => x * m190_s04_powF x k
+  | k + 1 => x * pv_s04_powF x k
 
 
 
@@ -4687,7 +4687,7 @@ def m190_s04_powF (x : F) : Nat → F
 
 
 
-theorem m190_s04_add_lt_add_left (c : F) {a b : F} (h : a < b) : c + a < c + b :=
+theorem pv_s04_add_lt_add_left (c : F) {a b : F} (h : a < b) : c + a < c + b :=
   OrderedField.add_lt_add_left h c
 
 
@@ -4695,17 +4695,17 @@ theorem m190_s04_add_lt_add_left (c : F) {a b : F} (h : a < b) : c + a < c + b :
 
 
 
-theorem m190_s04_powF_pos {x : F} (hx : (0 : F) < x) : ∀ k : Nat, (0 : F) < m190_s04_powF x k
+theorem pv_s04_powF_pos {x : F} (hx : (0 : F) < x) : ∀ k : Nat, (0 : F) < pv_s04_powF x k
   | 0 => _root_.AxiomaticCircuits.shared_328_zero_lt_one
-  | k + 1 => OrderedField.mul_pos hx (m190_s04_powF_pos hx k)
+  | k + 1 => OrderedField.mul_pos hx (pv_s04_powF_pos hx k)
 
-theorem m190_s04_powF_mul (a b : F) : ∀ k : Nat,
-    m190_s04_powF (a * b) k = m190_s04_powF a k * m190_s04_powF b k
+theorem pv_s04_powF_mul (a b : F) : ∀ k : Nat,
+    pv_s04_powF (a * b) k = pv_s04_powF a k * pv_s04_powF b k
   | 0 => (mul_one (1 : F)).symm
   | k + 1 => by
-    show (a * b) * m190_s04_powF (a * b) k =
-         (a * m190_s04_powF a k) * (b * m190_s04_powF b k)
-    rw [m190_s04_powF_mul a b k, mul_mul_mul_comm]
+    show (a * b) * pv_s04_powF (a * b) k =
+         (a * pv_s04_powF a k) * (b * pv_s04_powF b k)
+    rw [pv_s04_powF_mul a b k, mul_mul_mul_comm]
 
 
 end Helpers
@@ -4715,94 +4715,94 @@ end Helpers
 --    OPTICAL ZENO NO-GO, CPA-EP2 100% ABSORPTION, SHOCKLEY-CLOAKED BIC
 -- ============================================================================
 
-def m190_s04_cpaReflectionFactor {R : Type u} (C : m177_CommRingCore R) (G0 Gs : R) : R :=
+def pv_s04_cpaReflectionFactor {R : Type u} (C : smc_CommRingCore R) (G0 Gs : R) : R :=
   C.sub (C.mul (C.add C.one C.one) G0) Gs
 
-def m190_s04_reflectionFactor {F : Type u} [OrderedField F] (γ_rad γ_abs : F) : F :=
+def pv_s04_reflectionFactor {F : Type u} [OrderedField F] (γ_rad γ_abs : F) : F :=
   (γ_rad - γ_abs) / (γ_rad + γ_abs)
 
-def m190_s04_reflectionPower {F : Type u} [OrderedField F] (γ_rad γ_abs : F) : F :=
-  sq (m190_s04_reflectionFactor γ_rad γ_abs)
+def pv_s04_reflectionPower {F : Type u} [OrderedField F] (γ_rad γ_abs : F) : F :=
+  sq (pv_s04_reflectionFactor γ_rad γ_abs)
 
-def m190_s04_absorptionEfficiency {F : Type u} [OrderedField F] (γ_rad γ_abs : F) : F :=
+def pv_s04_absorptionEfficiency {F : Type u} [OrderedField F] (γ_rad γ_abs : F) : F :=
   4 * γ_rad * γ_abs / sq (γ_rad + γ_abs)
 
-def m190_s04_pvLoadCurrent {F : Type u} [OrderedField F]
+def pv_s04_pvLoadCurrent {F : Type u} [OrderedField F]
     (i_D : F → F) (G_sh I_ph v : F) : F :=
   I_ph - i_D v - G_sh * v
 
-def m190_s04_bicModeEnergy {F : Type u} [OrderedField F] (L1 C1 L2 q1 i1 q2 i2 : F) : F :=
+def pv_s04_bicModeEnergy {F : Type u} [OrderedField F] (L1 C1 L2 q1 i1 q2 i2 : F) : F :=
   sq (L1 * i1 - L2 * i2) / (2 * (L1 + L2)) +
     sq (L1 * q1 - L2 * q2) / (2 * (L1 * C1) * (L1 + L2))
 
-def m190_s04_quasiBicQualityFactor {F : Type u} [OrderedField F] (ω0 Γ0 δ : F) : F :=
+def pv_s04_quasiBicQualityFactor {F : Type u} [OrderedField F] (ω0 Γ0 δ : F) : F :=
   ω0 / (Γ0 * sq δ)
 
 /-- **Thin-Film Unitarity & Optical Zeno Reflection No-Go**. -/
-theorem m190_s04_energy_conservation_and_mismatched_reflection_nogo
+theorem pv_s04_energy_conservation_and_mismatched_reflection_nogo
     {F : Type u} [OrderedField F] {γ_rad γ_abs : F}
     (h_rad : (0 : F) < γ_rad) (h_abs : (0 : F) < γ_abs) :
-    (m190_s04_reflectionPower γ_rad γ_abs + m190_s04_absorptionEfficiency γ_rad γ_abs = 1) ∧
+    (pv_s04_reflectionPower γ_rad γ_abs + pv_s04_absorptionEfficiency γ_rad γ_abs = 1) ∧
     (γ_abs ≠ γ_rad →
-      (0 : F) < m190_s04_reflectionPower γ_rad γ_abs ∧
-      m190_s04_absorptionEfficiency γ_rad γ_abs < 1) := by
+      (0 : F) < pv_s04_reflectionPower γ_rad γ_abs ∧
+      pv_s04_absorptionEfficiency γ_rad γ_abs < 1) := by
   have hsum_pos : (0 : F) < γ_rad + γ_abs := add_pos h_rad h_abs
   have hsum_ne : γ_rad + γ_abs ≠ 0 := ne_of_gt hsum_pos
   have hsq_pos : (0 : F) < sq (γ_rad + γ_abs) := sq_pos_of_ne_zero hsum_ne
   have hsq_ne : sq (γ_rad + γ_abs) ≠ 0 := ne_of_gt hsq_pos
-  have h_unit : m190_s04_reflectionPower γ_rad γ_abs +
-      m190_s04_absorptionEfficiency γ_rad γ_abs = 1 := by
-    unfold m190_s04_reflectionPower m190_s04_reflectionFactor m190_s04_absorptionEfficiency
+  have h_unit : pv_s04_reflectionPower γ_rad γ_abs +
+      pv_s04_absorptionEfficiency γ_rad γ_abs = 1 := by
+    unfold pv_s04_reflectionPower pv_s04_reflectionFactor pv_s04_absorptionEfficiency
     rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F (γ_rad - γ_abs) (γ_rad + γ_abs) hsum_ne,
         ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div, _root_.AxiomaticCircuits.shared_sq_sub_add_four_mul_assoc,
         div_eq_mul_inv, mul_inv_cancel hsq_ne]
   refine ⟨h_unit, ?_⟩
   intro hne
-  have hdiff_ne : γ_rad - γ_abs ≠ 0 := fun h0 => hne (m190_s04_sub_eq_zero_mp h0).symm
-  have hR_pos : (0 : F) < m190_s04_reflectionPower γ_rad γ_abs := by
-    unfold m190_s04_reflectionPower m190_s04_reflectionFactor
+  have hdiff_ne : γ_rad - γ_abs ≠ 0 := fun h0 => hne (pv_s04_sub_eq_zero_mp h0).symm
+  have hR_pos : (0 : F) < pv_s04_reflectionPower γ_rad γ_abs := by
+    unfold pv_s04_reflectionPower pv_s04_reflectionFactor
     rw [_root_.AxiomaticCircuits.shared_675_p04_sq_div_F _ _ hsum_ne]
     exact div_pos (sq_pos_of_ne_zero hdiff_ne) hsq_pos
-  have hA_lt_one : m190_s04_absorptionEfficiency γ_rad γ_abs < 1 := by
+  have hA_lt_one : pv_s04_absorptionEfficiency γ_rad γ_abs < 1 := by
     rw [← h_unit, add_comm]
-    have h := m190_s04_add_lt_add_left (m190_s04_absorptionEfficiency γ_rad γ_abs) hR_pos
+    have h := pv_s04_add_lt_add_left (pv_s04_absorptionEfficiency γ_rad γ_abs) hR_pos
     rw [add_zero] at h
     exact h
   exact ⟨hR_pos, hA_lt_one⟩
 
 /-- **Critical-Coupling `CPA` 100% Absorption + `GF5` Witness**. -/
-theorem m190_s04_cpa_hundred_percent_and_gf5_lift
+theorem pv_s04_cpa_hundred_percent_and_gf5_lift
     {F : Type u} [OrderedField F] {γ_rad : F} (h_rad : (0 : F) < γ_rad) :
-    (m190_s04_reflectionFactor γ_rad γ_rad = 0 ∧
-     m190_s04_reflectionPower γ_rad γ_rad = 0 ∧
-     m190_s04_absorptionEfficiency γ_rad γ_rad = 1) ∧
-    (m190_s04_cpaReflectionFactor univGF5CommRingCore GF5.z3 GF5.z1 = GF5.z0) := by
-  have h_rf : m190_s04_reflectionFactor γ_rad γ_rad = 0 := by
-    unfold m190_s04_reflectionFactor
+    (pv_s04_reflectionFactor γ_rad γ_rad = 0 ∧
+     pv_s04_reflectionPower γ_rad γ_rad = 0 ∧
+     pv_s04_absorptionEfficiency γ_rad γ_rad = 1) ∧
+    (pv_s04_cpaReflectionFactor univGF5CommRingCore GF5.z3 GF5.z1 = GF5.z0) := by
+  have h_rf : pv_s04_reflectionFactor γ_rad γ_rad = 0 := by
+    unfold pv_s04_reflectionFactor
     rw [sub_self, _root_.AxiomaticCircuits.ord_zero_div]
-  have h_rp : m190_s04_reflectionPower γ_rad γ_rad = 0 := by
-    unfold m190_s04_reflectionPower
+  have h_rp : pv_s04_reflectionPower γ_rad γ_rad = 0 := by
+    unfold pv_s04_reflectionPower
     rw [h_rf]; unfold sq; exact zero_mul 0
-  have h_eta : m190_s04_absorptionEfficiency γ_rad γ_rad = 1 := by
-    have hunit := (m190_s04_energy_conservation_and_mismatched_reflection_nogo h_rad h_rad).1
+  have h_eta : pv_s04_absorptionEfficiency γ_rad γ_rad = 1 := by
+    have hunit := (pv_s04_energy_conservation_and_mismatched_reflection_nogo h_rad h_rad).1
     rw [h_rp, zero_add] at hunit
     exact hunit
   exact ⟨⟨h_rf, h_rp, h_eta⟩, rfl⟩
 
 /-- **Shockley-Cloaked `BIC` Exact Step Invariance**. -/
-theorem m190_s04_shockley_cloaked_bic_exact_step_invariance
+theorem pv_s04_shockley_cloaked_bic_exact_step_invariance
     {F : Type u} [OrderedField F]
     {L1 C1 L2 C2 dt v_port q1_0 q1_1 i1_0 i1_1 q2_0 q2_1 i2_0 i2_1 : F}
     (i_D : F → F) (G_sh I_ph : F)
-    (h_kcl : i1_0 + i1_1 + i2_0 + i2_1 = 2 * m190_s04_pvLoadCurrent i_D G_sh I_ph v_port)
+    (h_kcl : i1_0 + i1_1 + i2_0 + i2_1 = 2 * pv_s04_pvLoadCurrent i_D G_sh I_ph v_port)
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2)
     (hq1 : q1_1 - q1_0 = dt * ((i1_1 + i1_0) / 2))
     (hq2 : q2_1 - q2_0 = dt * ((i2_1 + i2_0) / 2))
     (hi1 : L1 * (i1_1 - i1_0) + dt * (((q1_1 + q1_0) / 2) / C1) = -(dt * v_port))
     (hi2 : L2 * (i2_1 - i2_0) + dt * (((q2_1 + q2_0) / 2) / C2) = -(dt * v_port)) :
-    m190_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
-      m190_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 ∧
+    pv_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
+      pv_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 ∧
     (i1_0 + i1_1) / 2 + (i2_0 + i2_1) / 2 = I_ph - i_D v_port - G_sh * v_port ∧
     v_port * ((i1_0 + i1_1) / 2 + (i2_0 + i2_1) / 2) =
       v_port * (I_ph - i_D v_port - G_sh * v_port) := by
@@ -4885,9 +4885,9 @@ theorem m190_s04_shockley_cloaked_bic_exact_step_invariance
     dsimp at h1
     rw [add_assoc, add_neg_cancel, add_zero, zero_add] at h1
     exact h1
-  have h_dE : m190_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 -
-      m190_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 = 0 := by
-    unfold m190_s04_bicModeEnergy
+  have h_dE : pv_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 -
+      pv_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 = 0 := by
+    unfold pv_s04_bicModeEnergy
     change (sq Pi1 / (2 * (L1 + L2)) + sq Psi1 / (2 * (L1 * C1) * (L1 + L2))) -
            (sq Pi0 / (2 * (L1 + L2)) + sq Psi0 / (2 * (L1 * C1) * (L1 + L2))) = 0
     rw [_root_.AxiomaticCircuits.shared_add_sub_add_comm, ← _root_.AxiomaticCircuits.shared_565_p09_sub_div, ← _root_.AxiomaticCircuits.shared_565_p09_sub_div,
@@ -4927,9 +4927,9 @@ theorem m190_s04_shockley_cloaked_bic_exact_step_invariance
     have hneg_div : ∀ a b : F, (-a) / b = -(a / b) := fun a b => by
       rw [div_eq_mul_inv (-a) b, div_eq_mul_inv a b, neg_mul]
     rw [hneg_div, h_eq, neg_add_cancel]
-  have h_bic_eq : m190_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
-      m190_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 :=
-    m190_s04_sub_eq_zero_mp h_dE
+  have h_bic_eq : pv_s04_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
+      pv_s04_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 :=
+    pv_s04_sub_eq_zero_mp h_dE
   have h_i_load : (i1_0 + i1_1) / 2 + (i2_0 + i2_1) / 2 = I_ph - i_D v_port - G_sh * v_port := by
     apply eq_of_mul_right_cancel two_ne_zero
     rw [add_mul, div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero,
@@ -4947,39 +4947,39 @@ theorem m190_s04_shockley_cloaked_bic_exact_step_invariance
 
 /-- Linearized temperature-dependent CPV open-circuit voltage:
     `V_oc(T) = V_oc_ref - β_V * (T - T_ref)` with `β_V > 0`. -/
-def m190_s04_cpvVoc {F : Type u} [OrderedField F] (V_ref beta_V T_ref T : F) : F :=
+def pv_s04_cpvVoc {F : Type u} [OrderedField F] (V_ref beta_V T_ref T : F) : F :=
   V_ref - beta_V * (T - T_ref)
 
 /-- Temperature-dependent CPV maximum power point:
     `P_mpp(T) = P_ref - β_P * (T - T_ref)` with `β_P > 0`. -/
-def m190_s04_cpvPmpp {F : Type u} [OrderedField F] (P_ref beta_P T_ref T : F) : F :=
+def pv_s04_cpvPmpp {F : Type u} [OrderedField F] (P_ref beta_P T_ref T : F) : F :=
   P_ref - beta_P * (T - T_ref)
 
 /-- Strictly hotter CPV junction always has strictly lower `V_oc` and `P_mpp`. -/
-theorem m190_s04_cpv_voc_pmpp_strict_anti
+theorem pv_s04_cpv_voc_pmpp_strict_anti
     {F : Type u} [OrderedField F]
     {V_ref beta_V P_ref beta_P T_ref T1 T2 : F}
     (h_bV : (0 : F) < beta_V) (h_bP : (0 : F) < beta_P) (h_lt : T1 < T2) :
-    m190_s04_cpvVoc V_ref beta_V T_ref T2 < m190_s04_cpvVoc V_ref beta_V T_ref T1 ∧
-    m190_s04_cpvPmpp P_ref beta_P T_ref T2 < m190_s04_cpvPmpp P_ref beta_P T_ref T1 := by
+    pv_s04_cpvVoc V_ref beta_V T_ref T2 < pv_s04_cpvVoc V_ref beta_V T_ref T1 ∧
+    pv_s04_cpvPmpp P_ref beta_P T_ref T2 < pv_s04_cpvPmpp P_ref beta_P T_ref T1 := by
   have hd : T1 - T_ref < T2 - T_ref := _root_.AxiomaticCircuits.shared_863_sub_lt_sub_right h_lt T_ref
-  have hV : m190_s04_cpvVoc V_ref beta_V T_ref T2 < m190_s04_cpvVoc V_ref beta_V T_ref T1 := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
-    unfold m190_s04_cpvVoc
+  have hV : pv_s04_cpvVoc V_ref beta_V T_ref T2 < pv_s04_cpvVoc V_ref beta_V T_ref T1 := by
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
+    unfold pv_s04_cpvVoc
     rw [_root_.AxiomaticCircuits.shared_928_sub_sub_sub_comm, sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_sub, ← mul_sub]
-    exact OrderedField.mul_pos h_bV (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hd)
-  have hP : m190_s04_cpvPmpp P_ref beta_P T_ref T2 < m190_s04_cpvPmpp P_ref beta_P T_ref T1 := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
-    unfold m190_s04_cpvPmpp
+    exact OrderedField.mul_pos h_bV (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hd)
+  have hP : pv_s04_cpvPmpp P_ref beta_P T_ref T2 < pv_s04_cpvPmpp P_ref beta_P T_ref T1 := by
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
+    unfold pv_s04_cpvPmpp
     rw [_root_.AxiomaticCircuits.shared_928_sub_sub_sub_comm, sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, neg_sub, ← mul_sub]
-    exact OrderedField.mul_pos h_bP (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hd)
+    exact OrderedField.mul_pos h_bP (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hd)
   exact ⟨hV, hP⟩
 
-/-- **Single-Slab CPV Monotone No-Crossing No-Go (`m190_s04_single_mode_cpv_monotone_no_crossing_nogo`)**:
+/-- **Single-Slab CPV Monotone No-Crossing No-Go (`pv_s04_single_mode_cpv_monotone_no_crossing_nogo`)**:
     In a 1-mode lumped CPV Newton-cooling cell (`T(k+1) - T_amb = ρ * (T(k) - T_amb)`, `0 < ρ`),
     any hotter initial junction (`T_warm 0 < T_hot 0`) stays strictly hotter for ALL `k : Nat`,
     and suffers strictly lower `V_oc` and `P_mpp` for ALL `k : Nat`! -/
-theorem m190_s04_single_mode_cpv_monotone_no_crossing_nogo
+theorem pv_s04_single_mode_cpv_monotone_no_crossing_nogo
     {F : Type u} [OrderedField F]
     (T_hot T_warm : Nat → F)
     (T_amb rho V_ref beta_V P_ref beta_P : F)
@@ -4990,10 +4990,10 @@ theorem m190_s04_single_mode_cpv_monotone_no_crossing_nogo
     (h_init : T_warm 0 < T_hot 0) :
     ∀ k : Nat,
       T_warm k < T_hot k ∧
-      m190_s04_cpvVoc V_ref beta_V T_amb (T_hot k) <
-        m190_s04_cpvVoc V_ref beta_V T_amb (T_warm k) ∧
-      m190_s04_cpvPmpp P_ref beta_P T_amb (T_hot k) <
-        m190_s04_cpvPmpp P_ref beta_P T_amb (T_warm k) := by
+      pv_s04_cpvVoc V_ref beta_V T_amb (T_hot k) <
+        pv_s04_cpvVoc V_ref beta_V T_amb (T_warm k) ∧
+      pv_s04_cpvPmpp P_ref beta_P T_amb (T_hot k) <
+        pv_s04_cpvPmpp P_ref beta_P T_amb (T_warm k) := by
   have h_temp : ∀ k : Nat, T_warm k < T_hot k := by
     intro k
     induction k with
@@ -5002,18 +5002,18 @@ theorem m190_s04_single_mode_cpv_monotone_no_crossing_nogo
       have h_sub : T_warm k - T_amb < T_hot k - T_amb :=
         _root_.AxiomaticCircuits.shared_863_sub_lt_sub_right ih T_amb
       have h_mul : rho * (T_warm k - T_amb) < rho * (T_hot k - T_amb) :=
-        m190_s04_mul_lt_mul_of_pos_left h_rho h_sub
+        pv_s04_mul_lt_mul_of_pos_left h_rho h_sub
       rw [← h_evol_warm k, ← h_evol_hot k] at h_mul
       have h_next := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h_mul T_amb
       rw [sub_add_cancel, sub_add_cancel] at h_next
       exact h_next
   intro k
   have hk := h_temp k
-  have ⟨hV, hP⟩ := m190_s04_cpv_voc_pmpp_strict_anti
+  have ⟨hV, hP⟩ := pv_s04_cpv_voc_pmpp_strict_anti
     (V_ref := V_ref) (P_ref := P_ref) (T_ref := T_amb) h_bV h_bP hk
   exact ⟨hk, hV, hP⟩
 
-/-- **Two-Mode CPV Mpemba Faster `V_oc` Recovery (`m190_s04_two_mode_cpv_mpemba_faster_voc_recovery`)**:
+/-- **Two-Mode CPV Mpemba Faster `V_oc` Recovery (`pv_s04_two_mode_cpv_mpemba_faster_voc_recovery`)**:
     **Passive Two-Mode CPV Submount Mpemba `V_oc` & `P_mpp` Crossover Theorem**:
     Coupling the CPV junction to an asymmetric passive thermal buffer submount yields two
     eigenmodes `0 < λ_fast < λ_slow`. When a high-power `BIC` burst pre-stresses the hotter
@@ -5026,7 +5026,7 @@ theorem m190_s04_single_mode_cpv_monotone_no_crossing_nogo
        the initially hotter CPV cell **strictly overtakes** the cooler cell:
        **`T_hot(k_*) < T_warm(k_*)`**, **`V_oc(T_warm(k_*)) < V_oc(T_hot(k_*))`**, AND
        **`P_mpp(T_warm(k_*)) < P_mpp(T_hot(k_*))`** with ZERO active cooling! -/
-theorem m190_s04_two_mode_cpv_mpemba_faster_voc_recovery
+theorem pv_s04_two_mode_cpv_mpemba_faster_voc_recovery
     {F : Type u} [OrderedField F]
     (T_amb V_ref beta_V P_ref beta_P : F)
     (lam_fast lam_slow w_fast w_slow c_slow_warm c_slow_hot c_fast_hot : F)
@@ -5037,25 +5037,25 @@ theorem m190_s04_two_mode_cpv_mpemba_faster_voc_recovery
     (h_c_warm_slow : (0 : F) < c_slow_warm)
     (h_c_hot_fast : (0 : F) < c_fast_hot) :
     let T_warm : Nat → F := fun k =>
-      T_amb + c_slow_warm * w_slow * m190_s04_powF lam_slow k
+      T_amb + c_slow_warm * w_slow * pv_s04_powF lam_slow k
     let T_hot : Nat → F := fun k =>
-      T_amb + (c_slow_hot * w_slow * m190_s04_powF lam_slow k +
-               c_fast_hot * w_fast * m190_s04_powF lam_fast k)
+      T_amb + (c_slow_hot * w_slow * pv_s04_powF lam_slow k +
+               c_fast_hot * w_fast * pv_s04_powF lam_fast k)
     ((0 : F) < lam_fast / lam_slow ∧ lam_fast / lam_slow < 1) ∧
     (∀ k : Nat, T_amb < T_warm k ∧ T_amb < T_hot k) ∧
     (c_slow_warm * w_slow < c_fast_hot * w_fast →
       T_warm 0 < T_hot 0 ∧
-      m190_s04_cpvVoc V_ref beta_V T_amb (T_hot 0) <
-        m190_s04_cpvVoc V_ref beta_V T_amb (T_warm 0) ∧
-      m190_s04_cpvPmpp P_ref beta_P T_amb (T_hot 0) <
-        m190_s04_cpvPmpp P_ref beta_P T_amb (T_warm 0)) ∧
+      pv_s04_cpvVoc V_ref beta_V T_amb (T_hot 0) <
+        pv_s04_cpvVoc V_ref beta_V T_amb (T_warm 0) ∧
+      pv_s04_cpvPmpp P_ref beta_P T_amb (T_hot 0) <
+        pv_s04_cpvPmpp P_ref beta_P T_amb (T_warm 0)) ∧
     (∀ k : Nat,
-      (c_fast_hot * w_fast) * m190_s04_powF (lam_fast / lam_slow) k < c_slow_warm * w_slow →
+      (c_fast_hot * w_fast) * pv_s04_powF (lam_fast / lam_slow) k < c_slow_warm * w_slow →
       T_hot k < T_warm k ∧
-      m190_s04_cpvVoc V_ref beta_V T_amb (T_warm k) <
-        m190_s04_cpvVoc V_ref beta_V T_amb (T_hot k) ∧
-      m190_s04_cpvPmpp P_ref beta_P T_amb (T_warm k) <
-        m190_s04_cpvPmpp P_ref beta_P T_amb (T_hot k)) := by
+      pv_s04_cpvVoc V_ref beta_V T_amb (T_warm k) <
+        pv_s04_cpvVoc V_ref beta_V T_amb (T_hot k) ∧
+      pv_s04_cpvPmpp P_ref beta_P T_amb (T_warm k) <
+        pv_s04_cpvPmpp P_ref beta_P T_amb (T_hot k)) := by
   intro T_warm T_hot
   have h_ls : (0 : F) < lam_slow := OrderedField.lt_trans h_lf h_lt
   have h_ls_ne : lam_slow ≠ 0 := ne_of_gt h_ls
@@ -5066,54 +5066,54 @@ theorem m190_s04_two_mode_cpv_mpemba_faster_voc_recovery
     exact h_lt
   have h_excess_pos : ∀ k : Nat, T_amb < T_warm k ∧ T_amb < T_hot k := by
     intro k
-    have hW : (0 : F) < c_slow_warm * w_slow * m190_s04_powF lam_slow k :=
+    have hW : (0 : F) < c_slow_warm * w_slow * pv_s04_powF lam_slow k :=
       OrderedField.mul_pos (OrderedField.mul_pos h_c_warm_slow h_ws)
-        (m190_s04_powF_pos h_ls k)
-    have hH : (0 : F) < c_slow_hot * w_slow * m190_s04_powF lam_slow k +
-        c_fast_hot * w_fast * m190_s04_powF lam_fast k := by
+        (pv_s04_powF_pos h_ls k)
+    have hH : (0 : F) < c_slow_hot * w_slow * pv_s04_powF lam_slow k +
+        c_fast_hot * w_fast * pv_s04_powF lam_fast k := by
       rw [h_c_hot_slow, zero_mul, zero_mul, zero_add]
       exact OrderedField.mul_pos (OrderedField.mul_pos h_c_hot_fast h_wf)
-        (m190_s04_powF_pos h_lf k)
-    have h1 := m190_s04_add_lt_add_left T_amb hW
-    have h2 := m190_s04_add_lt_add_left T_amb hH
+        (pv_s04_powF_pos h_lf k)
+    have h1 := pv_s04_add_lt_add_left T_amb hW
+    have h2 := pv_s04_add_lt_add_left T_amb hH
     rw [add_zero] at h1 h2
     exact ⟨h1, h2⟩
   have h_init : c_slow_warm * w_slow < c_fast_hot * w_fast →
       T_warm 0 < T_hot 0 ∧
-      m190_s04_cpvVoc V_ref beta_V T_amb (T_hot 0) <
-        m190_s04_cpvVoc V_ref beta_V T_amb (T_warm 0) ∧
-      m190_s04_cpvPmpp P_ref beta_P T_amb (T_hot 0) <
-        m190_s04_cpvPmpp P_ref beta_P T_amb (T_warm 0) := by
+      pv_s04_cpvVoc V_ref beta_V T_amb (T_hot 0) <
+        pv_s04_cpvVoc V_ref beta_V T_amb (T_warm 0) ∧
+      pv_s04_cpvPmpp P_ref beta_P T_amb (T_hot 0) <
+        pv_s04_cpvPmpp P_ref beta_P T_amb (T_warm 0) := by
     intro h0
     have hT0 : T_warm 0 < T_hot 0 := by
-      dsimp only [T_warm, T_hot, m190_s04_powF]
+      dsimp only [T_warm, T_hot, pv_s04_powF]
       rw [h_c_hot_slow, zero_mul, zero_mul, zero_add, mul_one, mul_one]
-      exact m190_s04_add_lt_add_left T_amb h0
-    have ⟨hV, hP⟩ := m190_s04_cpv_voc_pmpp_strict_anti
+      exact pv_s04_add_lt_add_left T_amb h0
+    have ⟨hV, hP⟩ := pv_s04_cpv_voc_pmpp_strict_anti
       (V_ref := V_ref) (P_ref := P_ref) (T_ref := T_amb) h_bV h_bP hT0
     exact ⟨hT0, hV, hP⟩
   have h_cross : ∀ k : Nat,
-      (c_fast_hot * w_fast) * m190_s04_powF (lam_fast / lam_slow) k < c_slow_warm * w_slow →
+      (c_fast_hot * w_fast) * pv_s04_powF (lam_fast / lam_slow) k < c_slow_warm * w_slow →
       T_hot k < T_warm k ∧
-      m190_s04_cpvVoc V_ref beta_V T_amb (T_warm k) <
-        m190_s04_cpvVoc V_ref beta_V T_amb (T_hot k) ∧
-      m190_s04_cpvPmpp P_ref beta_P T_amb (T_warm k) <
-        m190_s04_cpvPmpp P_ref beta_P T_amb (T_hot k) := by
+      pv_s04_cpvVoc V_ref beta_V T_amb (T_warm k) <
+        pv_s04_cpvVoc V_ref beta_V T_amb (T_hot k) ∧
+      pv_s04_cpvPmpp P_ref beta_P T_amb (T_warm k) <
+        pv_s04_cpvPmpp P_ref beta_P T_amb (T_hot k) := by
     intro k h_small
-    have h_p_ls_pos : (0 : F) < m190_s04_powF lam_slow k := m190_s04_powF_pos h_ls k
-    have h_mul := m190_s04_mul_lt_mul_of_pos_right h_p_ls_pos h_small
+    have h_p_ls_pos : (0 : F) < pv_s04_powF lam_slow k := pv_s04_powF_pos h_ls k
+    have h_mul := pv_s04_mul_lt_mul_of_pos_right h_p_ls_pos h_small
     have h_cancel_pow : ∀ n : Nat,
-        m190_s04_powF (lam_fast / lam_slow) n * m190_s04_powF lam_slow n =
-          m190_s04_powF lam_fast n := by
+        pv_s04_powF (lam_fast / lam_slow) n * pv_s04_powF lam_slow n =
+          pv_s04_powF lam_fast n := by
       intro n
-      rw [← m190_s04_powF_mul (lam_fast / lam_slow) lam_slow n,
+      rw [← pv_s04_powF_mul (lam_fast / lam_slow) lam_slow n,
           div_mul_cancel lam_fast h_ls_ne]
     rw [mul_assoc, h_cancel_pow k] at h_mul
     have hTk : T_hot k < T_warm k := by
       dsimp only [T_warm, T_hot]
       rw [h_c_hot_slow, zero_mul, zero_mul, zero_add]
-      exact m190_s04_add_lt_add_left T_amb h_mul
-    have ⟨hV, hP⟩ := m190_s04_cpv_voc_pmpp_strict_anti
+      exact pv_s04_add_lt_add_left T_amb h_mul
+    have ⟨hV, hP⟩ := pv_s04_cpv_voc_pmpp_strict_anti
       (V_ref := V_ref) (P_ref := P_ref) (T_ref := T_amb) h_bV h_bP hTk
     exact ⟨hTk, hV, hP⟩
   exact ⟨⟨h_ratio_pos, h_ratio_lt⟩, h_excess_pos, h_init, h_cross⟩
@@ -5127,17 +5127,17 @@ theorem m190_s04_two_mode_cpv_mpemba_faster_voc_recovery
 
 
 /-- Exterior hub current from a diamond plaquette with signed couplings `(t_top, t_bot)`. -/
-def m190_s04_diamondHubSum {R : Type u} (C : m177_CommRingCore R)
+def pv_s04_diamondHubSum {R : Type u} (C : smc_CommRingCore R)
     (t_top t_bot eps_hub ψ_top ψ_bot ψ_hub : R) : R :=
   C.add (C.mul eps_hub ψ_hub) (C.add (C.mul t_top ψ_top) (C.mul t_bot ψ_bot))
 
 /-- Vertical p-n junction extraction current from top and bottom plaquette sites. -/
-def m190_s04_verticalExtractionCurrent {F : Type u} [OrderedField F]
+def pv_s04_verticalExtractionCurrent {F : Type u} [OrderedField F]
     (G_pn ψ_top ψ_bot : F) : F :=
   G_pn * ψ_top + G_pn * ψ_bot
 
-/-- `m177_CommRingCore` instance induced by any `OrderedField F`. -/
-def m190_s04_orderedFieldRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F where
+/-- `smc_CommRingCore` instance induced by any `OrderedField F`. -/
+def pv_s04_orderedFieldRingCore (F : Type u) [OrderedField F] : smc_CommRingCore F where
   zero := 0
   one := 1
   add := (· + ·)
@@ -5163,7 +5163,7 @@ def m190_s04_orderedFieldRingCore (F : Type u) [OrderedField F] : m177_CommRingC
     lateral exciton hopping feeds nonzero current `J_edge = t * ψ_boundary ≠ 0` into
     unpassivated wafer-edge saw-damage recombination traps, and equal neighbor amplitudes
     add constructively rather than cancelling. -/
-theorem m190_s04_dispersive_chain_edge_trap_diffusion_leakage_nogo
+theorem pv_s04_dispersive_chain_edge_trap_diffusion_leakage_nogo
     {F : Type u} [OrderedField F] {t ψ_boundary ψ_prev : F}
     (ht : (0 : F) < t) (h_bdy_ne : ψ_boundary ≠ 0) :
     let J_edge : F := t * ψ_boundary
@@ -5187,7 +5187,7 @@ theorem m190_s04_dispersive_chain_edge_trap_diffusion_leakage_nogo
   exact ⟨hJ_ne, hJ_pos, h_no_cancel⟩
 
 /-- **Aharonov-Bohm `pi`-Flux Diamond Flat-Band Exciton Cage**:
-    1. Over ANY `m177_CommRingCore R` with arbitrary coupling `t`, hub disorder `eps_L, eps_R`,
+    1. Over ANY `smc_CommRingCore R` with arbitrary coupling `t`, hub disorder `eps_L, eps_R`,
        and CLS amplitude `ψ0`, the `pi`-flux signed diamond plaquette `(+t, +t, +t, -t)` with
        `(ψ_top, ψ_bot, ψ_L, ψ_R) = (ψ0, ψ0, 0, 0)` achieves exact destructive interference
        `(t * ψ0) + (-t * ψ0) = 0` at every exterior connector hub (zero lateral leakage).
@@ -5197,32 +5197,32 @@ theorem m190_s04_dispersive_chain_edge_trap_diffusion_leakage_nogo
     3. Over `ComplexExt F`, both real and imaginary hub amplitudes cancel identically to `0`.
     4. Over `GF5` (`univGF5CommRingCore`), the concrete witness `(t = z2, ψ0 = z3)` cancels
        exactly to `GF5.z0`. -/
-theorem m190_s04_aharonov_bohm_pi_flux_diamond_flatband_exciton_cage
-    {R : Type u} (C : m177_CommRingCore R) (t eps_L eps_R ψ0 : R)
+theorem pv_s04_aharonov_bohm_pi_flux_diamond_flatband_exciton_cage
+    {R : Type u} (C : smc_CommRingCore R) (t eps_L eps_R ψ0 : R)
     {F : Type u} [OrderedField F] (tF G_pn ψF : F)
     (hG : (0 : F) < G_pn) (hψ : (0 : F) < ψF)
     (tC ψC : ComplexExt F) :
-    (m190_s04_diamondHubSum C t (C.neg t) eps_L ψ0 ψ0 C.zero = C.zero ∧
-     m190_s04_diamondHubSum C t (C.neg t) eps_R ψ0 ψ0 C.zero = C.zero) ∧
-    (m190_s04_diamondHubSum (m190_s04_orderedFieldRingCore F) tF (-tF) 0 ψF ψF 0 = 0 ∧
-     (0 : F) < m190_s04_verticalExtractionCurrent G_pn ψF ψF) ∧
+    (pv_s04_diamondHubSum C t (C.neg t) eps_L ψ0 ψ0 C.zero = C.zero ∧
+     pv_s04_diamondHubSum C t (C.neg t) eps_R ψ0 ψ0 C.zero = C.zero) ∧
+    (pv_s04_diamondHubSum (pv_s04_orderedFieldRingCore F) tF (-tF) 0 ψF ψF 0 = 0 ∧
+     (0 : F) < pv_s04_verticalExtractionCurrent G_pn ψF ψF) ∧
     ((tC.re * ψC.re - tC.im * ψC.im) + ((-tC.re) * ψC.re - (-tC.im) * ψC.im) = 0 ∧
      (tC.re * ψC.im + tC.im * ψC.re) + ((-tC.re) * ψC.im + (-tC.im) * ψC.re) = 0) ∧
-    (m190_s04_diamondHubSum univGF5CommRingCore GF5.z2 (univGF5CommRingCore.neg GF5.z2)
+    (pv_s04_diamondHubSum univGF5CommRingCore GF5.z2 (univGF5CommRingCore.neg GF5.z2)
       GF5.z4 GF5.z3 GF5.z3 GF5.z0 = GF5.z0) := by
   have h_ring_cancel : ∀ eps : R,
-      m190_s04_diamondHubSum C t (C.neg t) eps ψ0 ψ0 C.zero = C.zero := fun eps => by
-    unfold m190_s04_diamondHubSum
+      pv_s04_diamondHubSum C t (C.neg t) eps ψ0 ψ0 C.zero = C.zero := fun eps => by
+    unfold pv_s04_diamondHubSum
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C eps, C.zero_add,
         ← C.right_distrib t (C.neg t) ψ0, C.add_neg_cancel t,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C ψ0]
   have h_ord_hub :
-      m190_s04_diamondHubSum (m190_s04_orderedFieldRingCore F) tF (-tF) 0 ψF ψF 0 = 0 := by
-    unfold m190_s04_diamondHubSum m190_s04_orderedFieldRingCore
+      pv_s04_diamondHubSum (pv_s04_orderedFieldRingCore F) tF (-tF) 0 ψF ψF 0 = 0 := by
+    unfold pv_s04_diamondHubSum pv_s04_orderedFieldRingCore
     dsimp only
     rw [zero_mul, zero_add, ← add_mul, add_neg_cancel, zero_mul]
-  have h_vert_pos : (0 : F) < m190_s04_verticalExtractionCurrent G_pn ψF ψF := by
-    unfold m190_s04_verticalExtractionCurrent
+  have h_vert_pos : (0 : F) < pv_s04_verticalExtractionCurrent G_pn ψF ψF := by
+    unfold pv_s04_verticalExtractionCurrent
     exact add_pos (OrderedField.mul_pos hG hψ) (OrderedField.mul_pos hG hψ)
   have h_cplx_re :
       (tC.re * ψC.re - tC.im * ψC.im) + ((-tC.re) * ψC.re - (-tC.im) * ψC.im) = 0 := by
@@ -5246,26 +5246,26 @@ theorem m190_s04_aharonov_bohm_pi_flux_diamond_flatband_exciton_cage
 -- ============================================================================
 
 /-- `2 x 2` transfer matrix over any commutative ring core `R`. -/
-structure m190_s04_SL2Mat (R : Type u) where
+structure pv_s04_SL2Mat (R : Type u) where
   a : R
   b : R
   c : R
   d : R
 
-def m190_s04_sl2Id {R : Type u} (C : m177_CommRingCore R) : m190_s04_SL2Mat R :=
+def pv_s04_sl2Id {R : Type u} (C : smc_CommRingCore R) : pv_s04_SL2Mat R :=
   ⟨C.one, C.zero, C.zero, C.one⟩
 
-def m190_s04_sl2Mul {R : Type u} (C : m177_CommRingCore R)
-    (M1 M2 : m190_s04_SL2Mat R) : m190_s04_SL2Mat R :=
+def pv_s04_sl2Mul {R : Type u} (C : smc_CommRingCore R)
+    (M1 M2 : pv_s04_SL2Mat R) : pv_s04_SL2Mat R :=
   ⟨C.add (C.mul M1.a M2.a) (C.mul M1.b M2.c),
    C.add (C.mul M1.a M2.b) (C.mul M1.b M2.d),
    C.add (C.mul M1.c M2.a) (C.mul M1.d M2.c),
    C.add (C.mul M1.c M2.b) (C.mul M1.d M2.d)⟩
 
-def m190_s04_crlhMismatch {F : Type u} [OrderedField F] (L_R C_L L_L C_R : F) : F :=
+def pv_s04_crlhMismatch {F : Type u} [OrderedField F] (L_R C_L L_L C_R : F) : F :=
   L_R * C_L - L_L * C_R
 
-def m190_s04_crlhDispProd {F : Type u} [OrderedField F]
+def pv_s04_crlhDispProd {F : Type u} [OrderedField F]
     (L_R C_L L_L C_R w_sq : F) : F :=
   (w_sq * (L_R * C_L) - 1) * (w_sq * (L_L * C_R) - 1)
 
@@ -5276,7 +5276,7 @@ def m190_s04_crlhDispProd {F : Type u} [OrderedField F]
     positive, and at the arithmetic midpoint frequency `w_mid_sq = (1/(L_R*C_L) + 1/(L_L*C_R))/2`
     the dispersion product `(w_mid_sq * (L_R*C_L) - 1) * (w_mid_sq * (L_L*C_R) - 1)` is
     strictly negative (opaque evanescent stopband gap). -/
-theorem m190_s04_unbalanced_metamaterial_transition_stopband_nogo
+theorem pv_s04_unbalanced_metamaterial_transition_stopband_nogo
     {F : Type u} [OrderedField F] {L_R C_L L_L C_R : F}
     (hLR : (0 : F) < L_R) (hCL : (0 : F) < C_L)
     (hLL : (0 : F) < L_L) (hCR : (0 : F) < C_R)
@@ -5284,18 +5284,18 @@ theorem m190_s04_unbalanced_metamaterial_transition_stopband_nogo
     let x : F := L_R * C_L
     let y : F := L_L * C_R
     let w_mid_sq : F := (1 / x + 1 / y) / 2
-    m190_s04_crlhMismatch L_R C_L L_L C_R ≠ 0 ∧
-    (0 : F) < sq (m190_s04_crlhMismatch L_R C_L L_L C_R) ∧
-    m190_s04_crlhDispProd L_R C_L L_L C_R w_mid_sq < 0 := by
+    pv_s04_crlhMismatch L_R C_L L_L C_R ≠ 0 ∧
+    (0 : F) < sq (pv_s04_crlhMismatch L_R C_L L_L C_R) ∧
+    pv_s04_crlhDispProd L_R C_L L_L C_R w_mid_sq < 0 := by
   have hx : (0 : F) < L_R * C_L := OrderedField.mul_pos hLR hCL
   have hy : (0 : F) < L_L * C_R := OrderedField.mul_pos hLL hCR
   have hx_ne : L_R * C_L ≠ 0 := ne_of_gt hx
   have hy_ne : L_L * C_R ≠ 0 := ne_of_gt hy
-  have hmis_ne : m190_s04_crlhMismatch L_R C_L L_L C_R ≠ 0 := by
-    unfold m190_s04_crlhMismatch
+  have hmis_ne : pv_s04_crlhMismatch L_R C_L L_L C_R ≠ 0 := by
+    unfold pv_s04_crlhMismatch
     intro h0
-    exact h_unbal (m190_s04_sub_eq_zero_mp h0)
-  have hsq_pos : (0 : F) < sq (m190_s04_crlhMismatch L_R C_L L_L C_R) :=
+    exact h_unbal (pv_s04_sub_eq_zero_mp h0)
+  have hsq_pos : (0 : F) < sq (pv_s04_crlhMismatch L_R C_L L_L C_R) :=
     sq_pos_of_ne_zero hmis_ne
   have h_inv_mul : ∀ a b : F, a ≠ 0 → b ≠ 0 → inv a * inv b = inv (a * b) := by
     intro a b ha hb
@@ -5312,7 +5312,7 @@ theorem m190_s04_unbalanced_metamaterial_transition_stopband_nogo
     rw [← mul_assoc, inv_mul_cancel hab, one_mul, mul_one] at h2
     exact h2
   have h_mid_neg :
-      m190_s04_crlhDispProd L_R C_L L_L C_R ((1 / (L_R * C_L) + 1 / (L_L * C_R)) / 2) < 0 := by
+      pv_s04_crlhDispProd L_R C_L L_L C_R ((1 / (L_R * C_L) + 1 / (L_L * C_R)) / 2) < 0 := by
     let x : F := L_R * C_L
     let y : F := L_L * C_R
     have h_f1 : ((1 / x + 1 / y) / 2) * x - 1 = (x - y) / (2 * y) := by
@@ -5361,9 +5361,9 @@ theorem m190_s04_unbalanced_metamaterial_transition_stopband_nogo
               sub_eq_add_neg, neg_add, neg_neg, add_comm (-x) y]
         rw [hnum]
       rw [h1, h2]
-    have h_prod : m190_s04_crlhDispProd L_R C_L L_L C_R ((1 / x + 1 / y) / 2) =
+    have h_prod : pv_s04_crlhDispProd L_R C_L L_L C_R ((1 / x + 1 / y) / 2) =
         -(sq (x - y) / ((2 * y) * (2 * x))) := by
-      unfold m190_s04_crlhDispProd
+      unfold pv_s04_crlhDispProd
       rw [h_f1, h_f2, div_eq_mul_inv (x - y) (2 * y), div_eq_mul_inv (-(x - y)) (2 * x),
           mul_assoc (x - y) (inv (2 * y)) (-(x - y) * (inv (2 * x))),
           mul_comm (inv (2 * y)) (-(x - y) * (inv (2 * x))),
@@ -5382,7 +5382,7 @@ theorem m190_s04_unbalanced_metamaterial_transition_stopband_nogo
   exact ⟨hmis_ne, hsq_pos, h_mid_neg⟩
 
 /-- **Balanced CRLH Conjugate `SL(2)` Transfer-Matrix Cancellation**:
-    1. Over ANY `m177_CommRingCore R`, cascading a positive-phase right-handed slab
+    1. Over ANY `smc_CommRingCore R`, cascading a positive-phase right-handed slab
        `T_RH = [[A, B], [Cc, A]]` (`A^2 - B * Cc = 1`) with its conjugate negative-index
        `CRLH` metasurface slab `T_LH = [[A, -B], [-Cc, A]]` yields the exact identity
        transfer matrix `T_RH * T_LH = [[1, 0], [0, 1]]`.
@@ -5392,35 +5392,35 @@ theorem m190_s04_unbalanced_metamaterial_transition_stopband_nogo
        exact identity cancellation `(A * (-B) + B * A) = 0`.
     4. Over `GF5` (`univGF5CommRingCore`), `(A = z2, B = z3, Cc = z1)` satisfies
        `A^2 - B * Cc = z1` and `T_RH * T_LH = I_2`. -/
-theorem m190_s04_gapless_crlh_flat_superlens_solar_concentrator
-    {R : Type u} (C : m177_CommRingCore R) (A B Cc : R)
+theorem pv_s04_gapless_crlh_flat_superlens_solar_concentrator
+    {R : Type u} (C : smc_CommRingCore R) (A B Cc : R)
     (h_det : C.sub (C.mul A A) (C.mul B Cc) = C.one)
     {F : Type u} [OrderedField F] (L_R C_L L_L C_R AF BF CF : F)
     (h_bal : L_R * C_L = L_L * C_R)
     (h_detF : AF * AF - BF * CF = 1)
     (aC bC : ComplexExt F) :
-    let T_RH : m190_s04_SL2Mat R := ⟨A, B, Cc, A⟩
-    let T_LH : m190_s04_SL2Mat R := ⟨A, C.neg B, C.neg Cc, A⟩
-    let T_RHF : m190_s04_SL2Mat F := ⟨AF, BF, CF, AF⟩
-    let T_LHF : m190_s04_SL2Mat F := ⟨AF, -BF, -CF, AF⟩
-    let T_RHG : m190_s04_SL2Mat GF5 := ⟨GF5.z2, GF5.z3, GF5.z1, GF5.z2⟩
-    let T_LHG : m190_s04_SL2Mat GF5 :=
+    let T_RH : pv_s04_SL2Mat R := ⟨A, B, Cc, A⟩
+    let T_LH : pv_s04_SL2Mat R := ⟨A, C.neg B, C.neg Cc, A⟩
+    let T_RHF : pv_s04_SL2Mat F := ⟨AF, BF, CF, AF⟩
+    let T_LHF : pv_s04_SL2Mat F := ⟨AF, -BF, -CF, AF⟩
+    let T_RHG : pv_s04_SL2Mat GF5 := ⟨GF5.z2, GF5.z3, GF5.z1, GF5.z2⟩
+    let T_LHG : pv_s04_SL2Mat GF5 :=
       ⟨GF5.z2, univGF5CommRingCore.neg GF5.z3, univGF5CommRingCore.neg GF5.z1, GF5.z2⟩
-    (m190_s04_sl2Mul C T_RH T_LH = m190_s04_sl2Id C) ∧
-    (m190_s04_crlhMismatch L_R C_L L_L C_R = 0 ∧
-     m190_s04_sl2Mul (m190_s04_orderedFieldRingCore F) T_RHF T_LHF =
-       m190_s04_sl2Id (m190_s04_orderedFieldRingCore F)) ∧
+    (pv_s04_sl2Mul C T_RH T_LH = pv_s04_sl2Id C) ∧
+    (pv_s04_crlhMismatch L_R C_L L_L C_R = 0 ∧
+     pv_s04_sl2Mul (pv_s04_orderedFieldRingCore F) T_RHF T_LHF =
+       pv_s04_sl2Id (pv_s04_orderedFieldRingCore F)) ∧
     (((aC.re * (-bC.re) - aC.im * (-bC.im)) + (bC.re * aC.re - bC.im * aC.im) = 0) ∧
      ((aC.re * (-bC.im) + aC.im * (-bC.re)) + (bC.re * aC.im + bC.im * aC.re) = 0)) ∧
-    (m190_s04_sl2Mul univGF5CommRingCore T_RHG T_LHG =
-      m190_s04_sl2Id univGF5CommRingCore) := by
+    (pv_s04_sl2Mul univGF5CommRingCore T_RHG T_LHG =
+      pv_s04_sl2Id univGF5CommRingCore) := by
   have h_sl2_ring :
-      ∀ {S : Type u} (CR : m177_CommRingCore S) (a b c : S),
+      ∀ {S : Type u} (CR : smc_CommRingCore S) (a b c : S),
         CR.sub (CR.mul a a) (CR.mul b c) = CR.one →
-        m190_s04_sl2Mul CR ⟨a, b, c, a⟩ ⟨a, CR.neg b, CR.neg c, a⟩ =
-          m190_s04_sl2Id CR := by
+        pv_s04_sl2Mul CR ⟨a, b, c, a⟩ ⟨a, CR.neg b, CR.neg c, a⟩ =
+          pv_s04_sl2Id CR := by
     intro S CR a b c hd
-    unfold m190_s04_sl2Mul m190_s04_sl2Id
+    unfold pv_s04_sl2Mul pv_s04_sl2Id
     have h11 : CR.add (CR.mul a a) (CR.mul b (CR.neg c)) = CR.one := by
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR b c, ← CR.sub_def, hd]
     have h12 : CR.add (CR.mul a (CR.neg b)) (CR.mul b a) = CR.zero := by
@@ -5431,10 +5431,10 @@ theorem m190_s04_gapless_crlh_flat_superlens_solar_concentrator
       rw [CR.add_comm, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR c b, CR.mul_comm c b, ← CR.sub_def, hd]
     rw [h11, h12, h21, h22]
   have h_ring := h_sl2_ring C A B Cc h_det
-  have h_bal0 : m190_s04_crlhMismatch L_R C_L L_L C_R = 0 := by
-    unfold m190_s04_crlhMismatch
+  have h_bal0 : pv_s04_crlhMismatch L_R C_L L_L C_R = 0 := by
+    unfold pv_s04_crlhMismatch
     rw [h_bal, sub_self]
-  have h_field := h_sl2_ring (m190_s04_orderedFieldRingCore F) AF BF CF h_detF
+  have h_field := h_sl2_ring (pv_s04_orderedFieldRingCore F) AF BF CF h_detF
   have h_cplx_re :
       (aC.re * (-bC.re) - aC.im * (-bC.im)) + (bC.re * aC.re - bC.im * aC.im) = 0 := by
     rw [mul_neg, mul_neg, sub_eq_add_neg, sub_eq_add_neg, neg_neg,
@@ -5458,16 +5458,16 @@ theorem m190_s04_gapless_crlh_flat_superlens_solar_concentrator
 --    PREDICTOR VS. PASSIVE RC POSITIVE-GROUP-DELAY LAG
 -- ============================================================================
 
-def m190_s04_solarRamp {F : Type u} [OrderedField F] (G0 m_ramp t : F) : F :=
+def pv_s04_solarRamp {F : Type u} [OrderedField F] (G0 m_ramp t : F) : F :=
   G0 + m_ramp * t
 
-def m190_s04_rcRampOutput {F : Type u} [OrderedField F] (G0 m_ramp τ_rc t : F) : F :=
-  m190_s04_solarRamp G0 m_ramp t - m_ramp * τ_rc
+def pv_s04_rcRampOutput {F : Type u} [OrderedField F] (G0 m_ramp τ_rc t : F) : F :=
+  pv_s04_solarRamp G0 m_ramp t - m_ramp * τ_rc
 
-def m190_s04_ngdGroupDelay0 {R : Type u} (C : m177_CommRingCore R) (τ_pole τ_adv : R) : R :=
+def pv_s04_ngdGroupDelay0 {R : Type u} (C : smc_CommRingCore R) (τ_pole τ_adv : R) : R :=
   C.sub τ_pole τ_adv
 
-def m190_s04_ngdRampOutput {F : Type u} [OrderedField F]
+def pv_s04_ngdRampOutput {F : Type u} [OrderedField F]
     (G0 m_ramp τ_pole τ_adv t : F) : F :=
   G0 + m_ramp * (t + (τ_adv - τ_pole))
 
@@ -5476,21 +5476,21 @@ def m190_s04_ngdRampOutput {F : Type u} [OrderedField F]
     cloud-edge solar irradiance ramp `G(t) = G0 + m_ramp * t` (`m_ramp > 0`) produces
     steady-state output `y_rc(t) = G(t - τ_rc) < G(t)`, strictly lagging behind true
     irradiance by `m_ramp * τ_rc > 0`. -/
-theorem m190_s04_passive_rc_positive_group_delay_cloud_lag_nogo
+theorem pv_s04_passive_rc_positive_group_delay_cloud_lag_nogo
     {F : Type u} [OrderedField F] {G0 m_ramp τ_rc t : F}
     (h_tau : (0 : F) < τ_rc) (h_m : (0 : F) < m_ramp) :
-    m190_s04_rcRampOutput G0 m_ramp τ_rc t = m190_s04_solarRamp G0 m_ramp (t - τ_rc) ∧
-    m190_s04_rcRampOutput G0 m_ramp τ_rc t < m190_s04_solarRamp G0 m_ramp t := by
+    pv_s04_rcRampOutput G0 m_ramp τ_rc t = pv_s04_solarRamp G0 m_ramp (t - τ_rc) ∧
+    pv_s04_rcRampOutput G0 m_ramp τ_rc t < pv_s04_solarRamp G0 m_ramp t := by
   have h_eq :
-      m190_s04_rcRampOutput G0 m_ramp τ_rc t =
-        m190_s04_solarRamp G0 m_ramp (t - τ_rc) := by
-    unfold m190_s04_rcRampOutput m190_s04_solarRamp
+      pv_s04_rcRampOutput G0 m_ramp τ_rc t =
+        pv_s04_solarRamp G0 m_ramp (t - τ_rc) := by
+    unfold pv_s04_rcRampOutput pv_s04_solarRamp
     rw [sub_eq_add_neg t τ_rc, mul_add, mul_neg, sub_eq_add_neg, add_assoc]
   have h_lag_pos : (0 : F) < m_ramp * τ_rc := OrderedField.mul_pos h_m h_tau
   have h_lt :
-      m190_s04_rcRampOutput G0 m_ramp τ_rc t < m190_s04_solarRamp G0 m_ramp t := by
-    unfold m190_s04_rcRampOutput
-    have h1 := m190_s04_add_lt_add_left (m190_s04_solarRamp G0 m_ramp t - m_ramp * τ_rc) h_lag_pos
+      pv_s04_rcRampOutput G0 m_ramp τ_rc t < pv_s04_solarRamp G0 m_ramp t := by
+    unfold pv_s04_rcRampOutput
+    have h1 := pv_s04_add_lt_add_left (pv_s04_solarRamp G0 m_ramp t - m_ramp * τ_rc) h_lag_pos
     rw [add_zero, sub_add_cancel] at h1
     exact h1
   exact ⟨h_eq, h_lt⟩
@@ -5502,11 +5502,11 @@ theorem m190_s04_passive_rc_positive_group_delay_cloud_lag_nogo
        and time advance `Δt_adv = τ_adv - τ_pole > 0`.
     2. Steady-state output extrapolates ahead in real time:
        `y_ngd(t) = G(t + Δt_adv) > G(t)`.
-    3. Over any `m177_CommRingCore R`, `ComplexExt F`, and `GF5` (`univGF5CommRingCore`),
+    3. Over any `smc_CommRingCore R`, `ComplexExt F`, and `GF5` (`univGF5CommRingCore`),
        the negative DC group delay and positive time advance cancel identically:
        `(τ_pole - τ_adv) + (τ_adv - τ_pole) = 0`. -/
-theorem m190_s04_causal_negative_group_delay_cloud_feedforward_predictor
-    {R : Type u} (C : m177_CommRingCore R) (τpR τaR : R)
+theorem pv_s04_causal_negative_group_delay_cloud_feedforward_predictor
+    {R : Type u} (C : smc_CommRingCore R) (τpR τaR : R)
     {F : Type u} [OrderedField F] {G0 m_ramp τ_pole τ_adv t : F}
     (h_tp : (0 : F) < τ_pole) (h_lt : τ_pole < τ_adv) (h_m : (0 : F) < m_ramp)
     (τpC τaC : ComplexExt F) :
@@ -5514,40 +5514,40 @@ theorem m190_s04_causal_negative_group_delay_cloud_feedforward_predictor
     (-(1 / τ_pole) < 0 ∧
      τ_pole - τ_adv < 0 ∧
      (0 : F) < Δt_adv ∧
-     m190_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t =
-       m190_s04_solarRamp G0 m_ramp (t + Δt_adv) ∧
-     m190_s04_solarRamp G0 m_ramp t < m190_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t) ∧
-    (C.add (m190_s04_ngdGroupDelay0 C τpR τaR) (C.sub τaR τpR) = C.zero) ∧
+     pv_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t =
+       pv_s04_solarRamp G0 m_ramp (t + Δt_adv) ∧
+     pv_s04_solarRamp G0 m_ramp t < pv_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t) ∧
+    (C.add (pv_s04_ngdGroupDelay0 C τpR τaR) (C.sub τaR τpR) = C.zero) ∧
     ((τpC.re - τaC.re) + (τaC.re - τpC.re) = 0 ∧
      (τpC.im - τaC.im) + (τaC.im - τpC.im) = 0) ∧
     (univGF5CommRingCore.add
-      (m190_s04_ngdGroupDelay0 univGF5CommRingCore GF5.z1 GF5.z4)
+      (pv_s04_ngdGroupDelay0 univGF5CommRingCore GF5.z1 GF5.z4)
       (univGF5CommRingCore.sub GF5.z4 GF5.z1) = GF5.z0) := by
   have h_inv_pos : (0 : F) < 1 / τ_pole := div_pos _root_.AxiomaticCircuits.shared_328_zero_lt_one h_tp
   have h_pole_lhp : -(1 / τ_pole) < 0 := by
     have h1 := OrderedField.add_lt_add_left h_inv_pos (-(1 / τ_pole))
     rw [neg_add_cancel, add_zero] at h1
     exact h1
-  have h_adv_pos : (0 : F) < τ_adv - τ_pole := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_lt
+  have h_adv_pos : (0 : F) < τ_adv - τ_pole := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_lt
   have h_tg_neg : τ_pole - τ_adv < 0 := by
     have h1 := OrderedField.add_lt_add_left h_adv_pos (-(τ_adv - τ_pole))
     rw [neg_add_cancel, add_zero, sub_eq_add_neg, neg_add, neg_neg,
         add_comm (-τ_adv) τ_pole, ← sub_eq_add_neg] at h1
     exact h1
   have h_eq :
-      m190_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t =
-        m190_s04_solarRamp G0 m_ramp (t + (τ_adv - τ_pole)) := rfl
+      pv_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t =
+        pv_s04_solarRamp G0 m_ramp (t + (τ_adv - τ_pole)) := rfl
   have h_gt :
-      m190_s04_solarRamp G0 m_ramp t < m190_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t := by
-    unfold m190_s04_solarRamp m190_s04_ngdRampOutput
+      pv_s04_solarRamp G0 m_ramp t < pv_s04_ngdRampOutput G0 m_ramp τ_pole τ_adv t := by
+    unfold pv_s04_solarRamp pv_s04_ngdRampOutput
     rw [mul_add, ← add_assoc]
     have h_step : (0 : F) < m_ramp * (τ_adv - τ_pole) := OrderedField.mul_pos h_m h_adv_pos
-    have h1 := m190_s04_add_lt_add_left (G0 + m_ramp * t) h_step
+    have h1 := pv_s04_add_lt_add_left (G0 + m_ramp * t) h_step
     rw [add_zero] at h1
     exact h1
   have h_ring_cancel :
-      C.add (m190_s04_ngdGroupDelay0 C τpR τaR) (C.sub τaR τpR) = C.zero := by
-    unfold m190_s04_ngdGroupDelay0
+      C.add (pv_s04_ngdGroupDelay0 C τpR τaR) (C.sub τaR τpR) = C.zero := by
+    unfold pv_s04_ngdGroupDelay0
     rw [C.sub_def τpR τaR, C.sub_def τaR τpR,
         C.add_assoc τpR (C.neg τaR) (C.add τaR (C.neg τpR)),
         ← C.add_assoc (C.neg τaR) τaR (C.neg τpR),
@@ -5569,52 +5569,52 @@ theorem m190_s04_causal_negative_group_delay_cloud_feedforward_predictor
 -- 7. SWITCH-FREE TAPERED `LC` GUILLEMIN WAVE-COMPRESSION VOLTAGE MULTIPLIER
 -- ============================================================================
 
-def m190_s04_powK {K : Type u} [NonOrderedField K] (x : K) : Nat → K
+def pv_s04_powK {K : Type u} [NonOrderedField K] (x : K) : Nat → K
   | 0 => NonOrderedField.one
-  | k + 1 => x * m190_s04_powK x k
+  | k + 1 => x * pv_s04_powK x k
 
-theorem m190_s04_powK_add {K : Type u} [NonOrderedField K] (a : K) :
-    ∀ m n : Nat, m190_s04_powK a (m + n) = m190_s04_powK a m * m190_s04_powK a n
+theorem pv_s04_powK_add {K : Type u} [NonOrderedField K] (a : K) :
+    ∀ m n : Nat, pv_s04_powK a (m + n) = pv_s04_powK a m * pv_s04_powK a n
   | 0, n => by
     rw [Nat.zero_add]
-    change m190_s04_powK a n = NonOrderedField.one * m190_s04_powK a n
+    change pv_s04_powK a n = NonOrderedField.one * pv_s04_powK a n
     rw [NonOrderedField.one_mul]
   | m + 1, n => by
     rw [Nat.succ_add]
-    change a * m190_s04_powK a (m + n) = (a * m190_s04_powK a m) * m190_s04_powK a n
-    rw [m190_s04_powK_add a m n, NonOrderedField.mul_assoc]
+    change a * pv_s04_powK a (m + n) = (a * pv_s04_powK a m) * pv_s04_powK a n
+    rw [pv_s04_powK_add a m n, NonOrderedField.mul_assoc]
 
 
-theorem m190_s04_powK_ne_zero {K : Type u} [NonOrderedField K] {a : K} (ha : a ≠ 0) :
-    ∀ k : Nat, m190_s04_powK a k ≠ 0
+theorem pv_s04_powK_ne_zero {K : Type u} [NonOrderedField K] {a : K} (ha : a ≠ 0) :
+    ∀ k : Nat, pv_s04_powK a k ≠ 0
   | 0 => fun h0 => NonOrderedField.zero_ne_one h0.symm
   | k + 1 => by
-    change a * m190_s04_powK a k ≠ 0
+    change a * pv_s04_powK a k ≠ 0
     intro h0
     have h1 := congrArg (fun t => NonOrderedField.inv a * t) h0
     dsimp only at h1
     rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero, ← NonOrderedField.mul_assoc,
         NonOrderedField.mul_comm (NonOrderedField.inv a) a,
         NonOrderedField.mul_inv_cancel ha, NonOrderedField.one_mul] at h1
-    exact m190_s04_powK_ne_zero ha k h1
+    exact pv_s04_powK_ne_zero ha k h1
 
-def m190_s04_guilleminL {K : Type u} [NonOrderedField K] (L0 q : K) : Nat → K
+def pv_s04_guilleminL {K : Type u} [NonOrderedField K] (L0 q : K) : Nat → K
   | 0 => L0
-  | k + 1 => (q * q) * m190_s04_guilleminL L0 q k
+  | k + 1 => (q * q) * pv_s04_guilleminL L0 q k
 
-def m190_s04_guilleminC {K : Type u} [NonOrderedField K] (C0 q : K) : Nat → K
+def pv_s04_guilleminC {K : Type u} [NonOrderedField K] (C0 q : K) : Nat → K
   | 0 => C0
-  | k + 1 => m190_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)
+  | k + 1 => pv_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)
 
-def m190_s04_guilleminZ {K : Type u} [NonOrderedField K] (Z0 q : K) : Nat → K
+def pv_s04_guilleminZ {K : Type u} [NonOrderedField K] (Z0 q : K) : Nat → K
   | 0 => Z0
-  | k + 1 => q * m190_s04_guilleminZ Z0 q k
+  | k + 1 => q * pv_s04_guilleminZ Z0 q k
 
 /-- **Uniform `LC` Ladder Unity Pulse Voltage No-Go**:
     Along a uniform impedance-matched `LC` ladder (`Z_next = Z_k = Z0 > 0`) conserving
     forward pulse wave power `sq V_next / Z_next = sq V_k / Z_k` (`V_k > 0, V_next > 0`),
     pulse voltage cannot amplify (`sq V_next = sq V_k` and `V_next = V_k`). -/
-theorem m190_s04_uniform_lc_ladder_unity_pulse_voltage_nogo
+theorem pv_s04_uniform_lc_ladder_unity_pulse_voltage_nogo
     {F : Type u} [OrderedField F] {Z0 Z_k Z_next V_k V_next : F}
     (hZ0 : (0 : F) < Z0)
     (hZk : Z_k = Z0) (hZn : Z_next = Z0)
@@ -5648,7 +5648,7 @@ theorem m190_s04_uniform_lc_ladder_unity_pulse_voltage_nogo
     dsimp only at h1
     rw [zero_mul, mul_assoc, mul_inv_cancel hsum_ne, mul_one] at h1
     exact h1
-  exact ⟨hsq, m190_s04_sub_eq_zero_mp h_dv, h_dv⟩
+  exact ⟨hsq, pv_s04_sub_eq_zero_mp h_dv, h_dv⟩
 
 /-- **Tapered Guillemin Switch-Free `LC` Solar Pulse Multiplier**:
     1. Over ANY `[NonOrderedField K]` with `q ≠ 0, Z0 ≠ 0`, the exponentially tapered
@@ -5660,18 +5660,18 @@ theorem m190_s04_uniform_lc_ladder_unity_pulse_voltage_nogo
        strictly amplifies the low-voltage solar burst (`V0 < q^(n+1) * V0`) with zero
        switches, zero diodes, and zero gate clock.
     3. Over `GF5`, concrete stage-1 delay product satisfies `L_1 * C_1 = L_0 * C_0`. -/
-theorem m190_s04_tapered_guillemin_switch_free_lc_solar_pulse_multiplier
+theorem pv_s04_tapered_guillemin_switch_free_lc_solar_pulse_multiplier
     {K : Type u} [NonOrderedField K] {L0 C0 Z0 V0 q : K}
     (hq_ne : q ≠ 0) (hZ0_ne : Z0 ≠ 0)
     {F : Type u} [OrderedField F] {qF VF : F}
     (hqF : (1 : F) < qF) (hVF : (0 : F) < VF)
     (n : Nat) :
-    (∀ k : Nat, m190_s04_guilleminL L0 q k * m190_s04_guilleminC C0 q k = L0 * C0) ∧
-    (m190_s04_guilleminZ Z0 q (n + n) = (m190_s04_powK q n * m190_s04_powK q n) * Z0) ∧
-    (((m190_s04_powK q n * V0) * (m190_s04_powK q n * V0)) *
-       NonOrderedField.inv (m190_s04_guilleminZ Z0 q (n + n)) =
+    (∀ k : Nat, pv_s04_guilleminL L0 q k * pv_s04_guilleminC C0 q k = L0 * C0) ∧
+    (pv_s04_guilleminZ Z0 q (n + n) = (pv_s04_powK q n * pv_s04_powK q n) * Z0) ∧
+    (((pv_s04_powK q n * V0) * (pv_s04_powK q n * V0)) *
+       NonOrderedField.inv (pv_s04_guilleminZ Z0 q (n + n)) =
      (V0 * V0) * NonOrderedField.inv Z0) ∧
-    (VF < m190_s04_powF qF (n + 1) * VF) ∧
+    (VF < pv_s04_powF qF (n + 1) * VF) ∧
     ((GF5.mul (GF5.mul GF5.z2 GF5.z2) GF5.z1) *
        (GF5.mul GF5.z3 (GF5.inv (GF5.mul GF5.z2 GF5.z2))) = GF5.mul GF5.z1 GF5.z3) := by
   have hqq_ne : q * q ≠ 0 := fun h0 => by
@@ -5682,41 +5682,41 @@ theorem m190_s04_tapered_guillemin_switch_free_lc_solar_pulse_multiplier
         NonOrderedField.mul_inv_cancel hq_ne, NonOrderedField.one_mul] at h1
     exact hq_ne h1
   have h_lc_inv : ∀ k : Nat,
-      m190_s04_guilleminL L0 q k * m190_s04_guilleminC C0 q k = L0 * C0 := by
+      pv_s04_guilleminL L0 q k * pv_s04_guilleminC C0 q k = L0 * C0 := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
-      change ((q * q) * m190_s04_guilleminL L0 q k) *
-               (m190_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)) = L0 * C0
-      rw [NonOrderedField.mul_assoc (q * q) (m190_s04_guilleminL L0 q k)
-            (m190_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)),
+      change ((q * q) * pv_s04_guilleminL L0 q k) *
+               (pv_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)) = L0 * C0
+      rw [NonOrderedField.mul_assoc (q * q) (pv_s04_guilleminL L0 q k)
+            (pv_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)),
           NonOrderedField.mul_comm (q * q)
-            (m190_s04_guilleminL L0 q k * (m190_s04_guilleminC C0 q k * NonOrderedField.inv (q * q))),
-          NonOrderedField.mul_assoc (m190_s04_guilleminL L0 q k)
-            (m190_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)) (q * q),
-          NonOrderedField.mul_assoc (m190_s04_guilleminC C0 q k)
+            (pv_s04_guilleminL L0 q k * (pv_s04_guilleminC C0 q k * NonOrderedField.inv (q * q))),
+          NonOrderedField.mul_assoc (pv_s04_guilleminL L0 q k)
+            (pv_s04_guilleminC C0 q k * NonOrderedField.inv (q * q)) (q * q),
+          NonOrderedField.mul_assoc (pv_s04_guilleminC C0 q k)
             (NonOrderedField.inv (q * q)) (q * q),
           NonOrderedField.mul_comm (NonOrderedField.inv (q * q)) (q * q),
           NonOrderedField.mul_inv_cancel hqq_ne, NonOrderedField.mul_one, ih]
-  have h_z_pow : ∀ k : Nat, m190_s04_guilleminZ Z0 q k = m190_s04_powK q k * Z0 := by
+  have h_z_pow : ∀ k : Nat, pv_s04_guilleminZ Z0 q k = pv_s04_powK q k * Z0 := by
     intro k
     induction k with
     | zero =>
       change Z0 = NonOrderedField.one * Z0
       rw [NonOrderedField.one_mul]
     | succ k ih =>
-      change q * m190_s04_guilleminZ Z0 q k = (q * m190_s04_powK q k) * Z0
+      change q * pv_s04_guilleminZ Z0 q k = (q * pv_s04_powK q k) * Z0
       rw [ih, NonOrderedField.mul_assoc]
   have h_z_2n :
-      m190_s04_guilleminZ Z0 q (n + n) = (m190_s04_powK q n * m190_s04_powK q n) * Z0 := by
-    rw [h_z_pow (n + n), m190_s04_powK_add q n n]
+      pv_s04_guilleminZ Z0 q (n + n) = (pv_s04_powK q n * pv_s04_powK q n) * Z0 := by
+    rw [h_z_pow (n + n), pv_s04_powK_add q n n]
   have h_flux :
-      ((m190_s04_powK q n * V0) * (m190_s04_powK q n * V0)) *
-        NonOrderedField.inv (m190_s04_guilleminZ Z0 q (n + n)) =
+      ((pv_s04_powK q n * V0) * (pv_s04_powK q n * V0)) *
+        NonOrderedField.inv (pv_s04_guilleminZ Z0 q (n + n)) =
       (V0 * V0) * NonOrderedField.inv Z0 := by
-    let p : K := m190_s04_powK q n
-    have hp_ne : p ≠ 0 := m190_s04_powK_ne_zero hq_ne n
+    let p : K := pv_s04_powK q n
+    have hp_ne : p ≠ 0 := pv_s04_powK_ne_zero hq_ne n
     have hpp_ne : p * p ≠ 0 := fun h0 => by
       have h1 := congrArg (fun t => NonOrderedField.inv p * t) h0
       dsimp only at h1
@@ -5765,7 +5765,7 @@ theorem m190_s04_tapered_guillemin_switch_free_lc_solar_pulse_multiplier
         NonOrderedField.mul_assoc (NonOrderedField.inv Z0) (NonOrderedField.inv (p * p)) (p * p),
         NonOrderedField.mul_comm (NonOrderedField.inv (p * p)) (p * p),
         NonOrderedField.mul_inv_cancel hpp_ne, NonOrderedField.mul_one]
-  have h_pow_gt_one : ∀ k : Nat, (1 : F) < m190_s04_powF qF (k + 1) := by
+  have h_pow_gt_one : ∀ k : Nat, (1 : F) < pv_s04_powF qF (k + 1) := by
     intro k
     induction k with
     | zero =>
@@ -5774,12 +5774,12 @@ theorem m190_s04_tapered_guillemin_switch_free_lc_solar_pulse_multiplier
       exact hqF
     | succ k ih =>
       have hqF_pos : (0 : F) < qF := OrderedField.lt_trans _root_.AxiomaticCircuits.shared_328_zero_lt_one hqF
-      have h_mul : qF * 1 < qF * m190_s04_powF qF (k + 1) :=
-        m190_s04_mul_lt_mul_of_pos_left hqF_pos ih
+      have h_mul : qF * 1 < qF * pv_s04_powF qF (k + 1) :=
+        pv_s04_mul_lt_mul_of_pos_left hqF_pos ih
       rw [mul_one] at h_mul
       exact OrderedField.lt_trans hqF h_mul
-  have h_amp : VF < m190_s04_powF qF (n + 1) * VF := by
-    have h1 := m190_s04_mul_lt_mul_of_pos_right hVF (h_pow_gt_one n)
+  have h_amp : VF < pv_s04_powF qF (n + 1) * VF := by
+    have h1 := pv_s04_mul_lt_mul_of_pos_right hVF (h_pow_gt_one n)
     rw [one_mul] at h1
     exact h1
   exact ⟨h_lc_inv, h_z_2n, h_flux, h_amp, rfl⟩
@@ -5789,7 +5789,7 @@ theorem m190_s04_tapered_guillemin_switch_free_lc_solar_pulse_multiplier
 --    EXACT QUARTIC DEPLETION-VARACTOR INTEGRATOR
 -- ============================================================================
 
-def m190_s04_quarticH {R : Type u} (C : m177_CommRingCore R)
+def pv_s04_quarticH {R : Type u} (C : smc_CommRingCore R)
     (a b c_L q p : R) : R :=
   let two : R := C.add C.one C.one
   let q2 : R := C.mul q q
@@ -5797,8 +5797,8 @@ def m190_s04_quarticH {R : Type u} (C : m177_CommRingCore R)
   C.add (C.add (C.mul (C.mul two a) q2) (C.mul b (C.mul q2 q2)))
         (C.mul (C.mul two c_L) p2)
 
-/-- Ring helper `x^2 - y^2 = (x + y) * (x - y)` over any `m177_CommRingCore R`. -/
-theorem m190_s04_ring_diff_sq {R : Type u} (C : m177_CommRingCore R) (x y : R) :
+/-- Ring helper `x^2 - y^2 = (x + y) * (x - y)` over any `smc_CommRingCore R`. -/
+theorem pv_s04_ring_diff_sq {R : Type u} (C : smc_CommRingCore R) (x y : R) :
     C.sub (C.mul x x) (C.mul y y) = C.mul (C.add x y) (C.sub x y) := by
   rw [C.sub_def x y, C.left_distrib, C.right_distrib, C.right_distrib,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C x y, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C y y,
@@ -5814,7 +5814,7 @@ theorem m190_s04_ring_diff_sq {R : Type u} (C : m177_CommRingCore R) (x y : R) :
     state `(q0 ≠ 0 ∨ p0 ≠ 0)` strictly inflates stored energy:
     `(sq q1 + sq p1) - (sq q0 + sq p0) = sq h * (sq q0 + sq p0) > 0`
     and `sq q0 + sq p0 < sq q1 + sq p1`. -/
-theorem m190_s04_explicit_euler_solar_tank_artificial_energy_growth_nogo
+theorem pv_s04_explicit_euler_solar_tank_artificial_energy_growth_nogo
     {F : Type u} [OrderedField F] {q0 p0 h : F}
     (hh : h ≠ 0) (hne : q0 ≠ 0 ∨ p0 ≠ 0) :
     let q1 : F := q0 + h * p0
@@ -5885,13 +5885,13 @@ theorem m190_s04_explicit_euler_solar_tank_artificial_energy_growth_nogo
       exact add_pos_of_nonneg_of_pos (sq_nonneg q0) (sq_pos_of_ne_zero hp)
   have h_growth : (0 : F) < sq h * (sq q0 + sq p0) := OrderedField.mul_pos hsqh hE0
   have h_lt : sq q0 + sq p0 < sq (q0 + h * p0) + sq (p0 - h * q0) := by
-    have h1 := m190_s04_add_lt_add_left (sq q0 + sq p0) h_growth
+    have h1 := pv_s04_add_lt_add_left (sq q0 + sq p0) h_growth
     rw [add_zero, ← h_expand, add_comm (sq q0 + sq p0) _, sub_add_cancel] at h1
     exact h1
   exact ⟨h_expand, h_growth, h_lt⟩
 
 /-- **Itoh-Abe Discrete-Gradient Exact Solar Varactor Integrator**:
-    Over ANY commutative ring core `C : m177_CommRingCore R` (and concretely over
+    Over ANY commutative ring core `C : smc_CommRingCore R` (and concretely over
     `GF5` via `univGF5CommRingCore`), stepping the strongly nonlinear quartic solar
     p-n depletion-varactor + inductor Hamiltonian
     `H_4(q, p) = 2 * a * q^2 + b * q^4 + 2 * c_L * p^2`
@@ -5900,19 +5900,19 @@ theorem m190_s04_explicit_euler_solar_tank_artificial_energy_growth_nogo
       `2 * (p1 - p0) = -h * (2 * a * (q1 + q0) + b * (q1^2 + q0^2) * (q1 + q0))`
     conserves the quartic Hamiltonian identically (`H_4(q1, p1) - H_4(q0, p0) = 0`)
     for EVERY finite step size `h` in EVERY commutative ring `R`. -/
-theorem m190_s04_itoh_abe_discrete_gradient_exact_solar_varactor_integrator
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s04_itoh_abe_discrete_gradient_exact_solar_varactor_integrator
+    {R : Type u} (C : smc_CommRingCore R)
     {a b c_L h q0 q1 p0 p1 : R}
     (h_q : C.sub q1 q0 = C.mul h (C.mul c_L (C.add p1 p0)))
     (h_p : C.mul (C.add C.one C.one) (C.sub p1 p0) =
       C.neg (C.mul h (C.add
         (C.mul (C.mul (C.add C.one C.one) a) (C.add q1 q0))
         (C.mul b (C.mul (C.add (C.mul q1 q1) (C.mul q0 q0)) (C.add q1 q0)))))) :
-    C.sub (m190_s04_quarticH C a b c_L q1 p1) (m190_s04_quarticH C a b c_L q0 p0) = C.zero ∧
-    (m190_s04_quarticH C a b c_L q1 p1 = m190_s04_quarticH C a b c_L q0 p0) ∧
+    C.sub (pv_s04_quarticH C a b c_L q1 p1) (pv_s04_quarticH C a b c_L q0 p0) = C.zero ∧
+    (pv_s04_quarticH C a b c_L q1 p1 = pv_s04_quarticH C a b c_L q0 p0) ∧
     (univGF5CommRingCore.sub
-        (m190_s04_quarticH univGF5CommRingCore GF5.z1 GF5.z1 GF5.z1 GF5.z2 GF5.z3)
-        (m190_s04_quarticH univGF5CommRingCore GF5.z1 GF5.z1 GF5.z1 GF5.z3 GF5.z2) = GF5.z0) := by
+        (pv_s04_quarticH univGF5CommRingCore GF5.z1 GF5.z1 GF5.z1 GF5.z2 GF5.z3)
+        (pv_s04_quarticH univGF5CommRingCore GF5.z1 GF5.z1 GF5.z1 GF5.z3 GF5.z2) = GF5.z0) := by
   let two : R := C.add C.one C.one
   let sq1 : R := C.mul q1 q1
   let sq0 : R := C.mul q0 q0
@@ -5943,9 +5943,9 @@ theorem m190_s04_itoh_abe_discrete_gradient_exact_solar_varactor_integrator
             (C.sub (C.mul b (C.mul sq1 sq1)) (C.mul b (C.mul sq0 sq0))) =
         C.mul G (C.sub q1 q0) := by
     rw [h_sub_mul (C.mul two a) sq1 sq0, h_sub_mul b (C.mul sq1 sq1) (C.mul sq0 sq0),
-        m190_s04_ring_diff_sq C q1 q0,
-        m190_s04_ring_diff_sq C sq1 sq0,
-        m190_s04_ring_diff_sq C q1 q0,
+        pv_s04_ring_diff_sq C q1 q0,
+        pv_s04_ring_diff_sq C sq1 sq0,
+        pv_s04_ring_diff_sq C q1 q0,
         ← C.mul_assoc (C.mul two a) (C.add q1 q0) (C.sub q1 q0),
         ← C.mul_assoc (C.add sq1 sq0) (C.add q1 q0) (C.sub q1 q0),
         ← C.mul_assoc b (C.mul (C.add sq1 sq0) (C.add q1 q0)) (C.sub q1 q0),
@@ -5954,16 +5954,16 @@ theorem m190_s04_itoh_abe_discrete_gradient_exact_solar_varactor_integrator
       C.sub (C.mul (C.mul two c_L) (C.mul p1 p1)) (C.mul (C.mul two c_L) (C.mul p0 p0)) =
         C.mul (C.mul c_L (C.add p1 p0)) (C.mul two (C.sub p1 p0)) := by
     rw [h_sub_mul (C.mul two c_L) (C.mul p1 p1) (C.mul p0 p0),
-        m190_s04_ring_diff_sq C p1 p0,
+        pv_s04_ring_diff_sq C p1 p0,
         C.mul_assoc two c_L (C.mul (C.add p1 p0) (C.sub p1 p0)),
         C.mul_comm two (C.mul c_L (C.mul (C.add p1 p0) (C.sub p1 p0))),
         ← C.mul_assoc c_L (C.add p1 p0) (C.sub p1 p0),
         C.mul_assoc (C.mul c_L (C.add p1 p0)) (C.sub p1 p0) two,
         C.mul_comm (C.sub p1 p0) two]
   have h_dH :
-      C.sub (m190_s04_quarticH C a b c_L q1 p1) (m190_s04_quarticH C a b c_L q0 p0) =
+      C.sub (pv_s04_quarticH C a b c_L q1 p1) (pv_s04_quarticH C a b c_L q0 p0) =
         C.zero := by
-    unfold m190_s04_quarticH
+    unfold pv_s04_quarticH
     rw [h_diff_split, h_q_terms, h_p_term, h_q, h_p,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C (C.mul c_L (C.add p1 p0)) (C.mul h G),
         C.mul_comm (C.mul c_L (C.add p1 p0)) (C.mul h G),
@@ -5973,8 +5973,8 @@ theorem m190_s04_itoh_abe_discrete_gradient_exact_solar_varactor_integrator
         ← C.mul_assoc h G (C.mul c_L (C.add p1 p0)),
         C.mul_comm (C.mul h G) (C.mul c_L (C.add p1 p0)),
         C.add_neg_cancel]
-  have h_eq : m190_s04_quarticH C a b c_L q1 p1 = m190_s04_quarticH C a b c_L q0 p0 := by
-    have h1 := congrArg (fun t => C.add t (m190_s04_quarticH C a b c_L q0 p0)) h_dH
+  have h_eq : pv_s04_quarticH C a b c_L q1 p1 = pv_s04_quarticH C a b c_L q0 p0 := by
+    have h1 := congrArg (fun t => C.add t (pv_s04_quarticH C a b c_L q0 p0)) h_dH
     dsimp only at h1
     rw [C.sub_def, C.add_assoc, C.neg_add_cancel, C.add_zero, C.zero_add] at h1
     exact h1
@@ -5997,7 +5997,7 @@ set_option autoImplicit false
 
 
 /-!
-# Track S05 (`m190_s05_*`):
+# Track S05 (`pv_s05_*`):
 # Unified 24-Hour Würfel-PV / 3 K Cold-Sky Thermoradiative Janus p-n Engine,
 # Hidden Phonon–Photon Twilight Vortex, & Endothermic >100%-Enthalpy
 # Diurnal Sub-Bandgap Solar + Cold-Sky Thermogalvanic Regeneration (`W_discharge > W_charge > ΔU`)
@@ -6007,12 +6007,12 @@ set_option autoImplicit false
 # zero `simp`, zero `funext`, `-DwarningAsError=true`.
 -/
 
-/-! ## Private `m190_s05_*` NonOrderedField Helpers (for `NonOrderedField K`, `ComplexExt F`, `GF5`) -/
+/-! ## Private `pv_s05_*` NonOrderedField Helpers (for `NonOrderedField K`, `ComplexExt F`, `GF5`) -/
 
-private theorem m190_s05_nof_z {K : Type u} [NonOrderedField K] :
+private theorem pv_s05_nof_z {K : Type u} [NonOrderedField K] :
     (NonOrderedField.zero : K) = (0 : K) := rfl
 
-private theorem m190_s05_nof_o {K : Type u} [NonOrderedField K] :
+private theorem pv_s05_nof_o {K : Type u} [NonOrderedField K] :
     (NonOrderedField.one : K) = (1 : K) := rfl
 
 
@@ -6040,7 +6040,7 @@ private theorem m190_s05_nof_o {K : Type u} [NonOrderedField K] :
 
 
 
-private theorem m190_s05_nof_cross_mul_of_div_eq {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_cross_mul_of_div_eq {K : Type u} [NonOrderedField K]
     {a b c d : K} (hb : b ≠ (0 : K)) (hd : d ≠ (0 : K)) (h : a / b = c / d) :
     a * d = c * b := by
   have h1 : ((a / b) * b) * d = ((c / d) * d) * b := by
@@ -6058,33 +6058,33 @@ private theorem m190_s05_nof_cross_mul_of_div_eq {K : Type u} [NonOrderedField K
 
 /-- Bottom-up radiative Bose/Boltzmann photon generation-recombination junction current:
     `i_junc(v, N_rad, N_dark) = q * A_rad * (N_rad - N_dark * exp(v * vt_inv)) - i_nr(v)`. -/
-def m190_s05_janusJunctionCurrent {F : Type u} [OrderedField F]
+def pv_s05_janusJunctionCurrent {F : Type u} [OrderedField F]
     (q A_rad vt_inv : F) (exp i_nr : F → F) (N_rad N_dark v : F) : F :=
   q * A_rad * (N_rad - N_dark * exp (v * vt_inv)) - i_nr v
 
 /-- Net radiative short-circuit offset current `ΔI_rad = q * A_rad * (N_rad - N_dark)`. -/
-def m190_s05_janusNetRadOffset {F : Type u} [OrderedField F]
+def pv_s05_janusNetRadOffset {F : Type u} [OrderedField F]
     (q A_rad N_rad N_dark : F) : F :=
   q * A_rad * (N_rad - N_dark)
 
 /-- Effective dark opposition current using imported `shockleyCurrent`:
     `i_dark_eff(v) = shockleyCurrent (q * A_rad * N_dark) vt_inv exp v + i_nr v`. -/
-def m190_s05_janusDarkOpposition {F : Type u} [OrderedField F]
+def pv_s05_janusDarkOpposition {F : Type u} [OrderedField F]
     (q A_rad N_dark vt_inv : F) (exp i_nr : F → F) (v : F) : F :=
   shockleyCurrent (q * A_rad * N_dark) vt_inv exp v + i_nr v
 
 /-- Electrical power harvested by the external load: `P_harv(v) = v * i_load(v)`. -/
-def m190_s05_janusHarvestedPower {F : Type u} [OrderedField F]
+def pv_s05_janusHarvestedPower {F : Type u} [OrderedField F]
     (q A_rad vt_inv : F) (exp i_nr : F → F) (N_rad N_dark v : F) : F :=
-  v * m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v
+  v * pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v
 
-theorem m190_s05_janus_current_eq_pv_tr_unified {F : Type u} [OrderedField F]
+theorem pv_s05_janus_current_eq_pv_tr_unified {F : Type u} [OrderedField F]
     (q A_rad vt_inv : F) (exp i_nr : F → F) (N_rad N_dark v : F) :
-    m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v =
-      m190_s05_janusNetRadOffset q A_rad N_rad N_dark -
-      m190_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v := by
-  unfold m190_s05_janusJunctionCurrent m190_s05_janusNetRadOffset
-    m190_s05_janusDarkOpposition shockleyCurrent
+    pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v =
+      pv_s05_janusNetRadOffset q A_rad N_rad N_dark -
+      pv_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v := by
+  unfold pv_s05_janusJunctionCurrent pv_s05_janusNetRadOffset
+    pv_s05_janusDarkOpposition shockleyCurrent
   rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub (q * A_rad) N_rad (N_dark * exp (v * vt_inv))]
   rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub (q * A_rad) N_rad N_dark]
   rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub (q * A_rad * N_dark) (exp (v * vt_inv)) (1 : F)]
@@ -6112,99 +6112,99 @@ theorem m190_s05_janus_current_eq_pv_tr_unified {F : Type u} [OrderedField F]
             rw [_root_.AxiomaticCircuits.add_zero]
 
 
-theorem m190_s05_dark_opposition_is_diode {F : Type u} [OrderedField F]
+theorem pv_s05_dark_opposition_is_diode {F : Type u} [OrderedField F]
     {q A_rad N_dark vt_inv : F} {exp i_nr : F → F}
     (hq : (0 : F) < q) (hA : (0 : F) < A_rad) (hN : (0 : F) < N_dark)
     (hvt : (0 : F) < vt_inv) (hexp : BoltzmannExpLaw exp)
     (hnr : IsDriftDiffusionDiode i_nr) :
-    IsDriftDiffusionDiode (m190_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr) := by
+    IsDriftDiffusionDiode (pv_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr) := by
   have hd_rad : IsDriftDiffusionDiode (shockleyCurrent (q * A_rad * N_dark) vt_inv exp) :=
     shockley_is_drift_diffusion_diode (OrderedField.mul_pos (OrderedField.mul_pos hq hA) hN) hvt hexp
   refine ⟨?_, ?_⟩
-  · unfold m190_s05_janusDarkOpposition
+  · unfold pv_s05_janusDarkOpposition
     rw [hd_rad.zero_bias, hnr.zero_bias, _root_.AxiomaticCircuits.zero_add]
   · intro v1 v2 hv
-    unfold m190_s05_janusDarkOpposition
+    unfold pv_s05_janusDarkOpposition
     exact OrderedField.lt_trans
       (_root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right (hd_rad.strict_mono v1 v2 hv) (i_nr v1))
       (OrderedField.add_lt_add_left (hnr.strict_mono v1 v2 hv)
         (shockleyCurrent (q * A_rad * N_dark) vt_inv exp v2))
 
-theorem m190_s05_janus_current_strict_anti {F : Type u} [OrderedField F]
+theorem pv_s05_janus_current_strict_anti {F : Type u} [OrderedField F]
     {q A_rad N_dark vt_inv : F} {exp i_nr : F → F}
     (hq : (0 : F) < q) (hA : (0 : F) < A_rad) (hN : (0 : F) < N_dark)
     (hvt : (0 : F) < vt_inv) (hexp : BoltzmannExpLaw exp)
     (hnr : IsDriftDiffusionDiode i_nr) (N_rad : F) :
     ∀ v1 v2 : F, v1 < v2 →
-      m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v2 <
-      m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v1 := by
-  have hd := m190_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
+      pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v2 <
+      pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad N_dark v1 := by
+  have hd := pv_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
   intro v1 v2 hv
-  rw [m190_s05_janus_current_eq_pv_tr_unified, m190_s05_janus_current_eq_pv_tr_unified]
+  rw [pv_s05_janus_current_eq_pv_tr_unified, pv_s05_janus_current_eq_pv_tr_unified]
   have hlt := hd.strict_mono v1 v2 hv
   have hneg :
-      -(m190_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v2) <
-      -(m190_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v1) := by
+      -(pv_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v2) <
+      -(pv_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v1) := by
     apply lt_of_sub_pos
     rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_neg,
         NonOrderedField.add_comm, ← NonOrderedField.sub_def]
     exact sub_pos_of_lt hlt
   rw [NonOrderedField.sub_def, NonOrderedField.sub_def]
-  exact OrderedField.add_lt_add_left hneg (m190_s05_janusNetRadOffset q A_rad N_rad N_dark)
+  exact OrderedField.add_lt_add_left hneg (pv_s05_janusNetRadOffset q A_rad N_rad N_dark)
 
 /-- **Isothermal Equinox / Cloud-Cover Zero-Power No-Go**. -/
-theorem m190_s05_isothermal_equinox_zero_power_nogo {F : Type u} [OrderedField F]
+theorem pv_s05_isothermal_equinox_zero_power_nogo {F : Type u} [OrderedField F]
     {q A_rad N_dark vt_inv : F} {exp i_nr : F → F}
     (hq : (0 : F) < q) (hA : (0 : F) < A_rad) (hN : (0 : F) < N_dark)
     (hvt : (0 : F) < vt_inv) (hexp : BoltzmannExpLaw exp)
     (hnr : IsDriftDiffusionDiode i_nr) :
-    let i_eq := m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark
-    let P_eq := m190_s05_janusHarvestedPower q A_rad vt_inv exp i_nr N_dark N_dark
+    let i_eq := pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark
+    let P_eq := pv_s05_janusHarvestedPower q A_rad vt_inv exp i_nr N_dark N_dark
     i_eq (0 : F) = (0 : F) ∧
     P_eq (0 : F) = (0 : F) ∧
     (∀ v : F, v ≠ (0 : F) → P_eq v < (0 : F)) := by
-  have hd := m190_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
+  have hd := pv_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
   have h_eq : ∀ v : F,
-      m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark v =
-      -(m190_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v) := by
+      pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark v =
+      -(pv_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v) := by
     intro v
-    rw [m190_s05_janus_current_eq_pv_tr_unified]
-    unfold m190_s05_janusNetRadOffset
+    rw [pv_s05_janus_current_eq_pv_tr_unified]
+    unfold pv_s05_janusNetRadOffset
     rw [_root_.AxiomaticCircuits.NonOrderedField.sub_self, _root_.AxiomaticCircuits.NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
   refine ⟨?_, ?_, ?_⟩
-  · show m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark 0 = 0
+  · show pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark 0 = 0
     rw [h_eq 0, hd.zero_bias, _root_.AxiomaticCircuits.NonOrderedField.neg_zero]
-  · unfold m190_s05_janusHarvestedPower
+  · unfold pv_s05_janusHarvestedPower
     rw [_root_.AxiomaticCircuits.NonOrderedField.zero_mul]
   · intro v hv
-    show v * m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark v < 0
+    show v * pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_dark N_dark v < 0
     rw [h_eq v, _root_.AxiomaticCircuits.NonOrderedField.mul_neg]
-    have hpos_p : (0 : F) < v * m190_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v :=
+    have hpos_p : (0 : F) < v * pv_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v :=
       diode_strict_pos_power hd hv
     have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hpos_p
-      (-(v * m190_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v))
+      (-(v * pv_s05_janusDarkOpposition q A_rad N_dark vt_inv exp i_nr v))
     rw [_root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.add_neg_cancel] at h1
     exact h1
 
 /-- **Daytime Solar PV Regime (`N_rad_day > N_dark`)**. -/
-theorem m190_s05_janus_daytime_pv_regime {F : Type u} [OrderedField F]
+theorem pv_s05_janus_daytime_pv_regime {F : Type u} [OrderedField F]
     {q A_rad N_rad_day N_dark vt_inv V_oc_day : F} {exp i_nr : F → F}
     (hq : (0 : F) < q) (hA : (0 : F) < A_rad) (hN : (0 : F) < N_dark)
     (hvt : (0 : F) < vt_inv) (hexp : BoltzmannExpLaw exp)
     (hnr : IsDriftDiffusionDiode i_nr)
     (hday : N_dark < N_rad_day)
-    (hVoc : m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark V_oc_day = (0 : F)) :
-    let i_day := m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark
-    let P_day := m190_s05_janusHarvestedPower q A_rad vt_inv exp i_nr N_rad_day N_dark
+    (hVoc : pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark V_oc_day = (0 : F)) :
+    let i_day := pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark
+    let P_day := pv_s05_janusHarvestedPower q A_rad vt_inv exp i_nr N_rad_day N_dark
     (0 : F) < i_day (0 : F) ∧
     (0 : F) < V_oc_day ∧
     (∀ v' : F, i_day v' = (0 : F) → v' = V_oc_day) ∧
     (∀ v : F, (0 : F) < v → v < V_oc_day → (0 : F) < i_day v ∧ (0 : F) < P_day v) := by
-  have hd := m190_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
-  have hanti := m190_s05_janus_current_strict_anti hq hA hN hvt hexp hnr N_rad_day
-  have hi0 : (0 : F) < m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark 0 := by
-    rw [m190_s05_janus_current_eq_pv_tr_unified, hd.zero_bias, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-    unfold m190_s05_janusNetRadOffset
+  have hd := pv_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
+  have hanti := pv_s05_janus_current_strict_anti hq hA hN hvt hexp hnr N_rad_day
+  have hi0 : (0 : F) < pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark 0 := by
+    rw [pv_s05_janus_current_eq_pv_tr_unified, hd.zero_bias, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
+    unfold pv_s05_janusNetRadOffset
     exact OrderedField.mul_pos (OrderedField.mul_pos hq hA) (sub_pos_of_lt hday)
   have hVoc_pos : (0 : F) < V_oc_day := by
     cases OrderedField.lt_trichotomy (0 : F) V_oc_day with
@@ -6233,29 +6233,29 @@ theorem m190_s05_janus_daytime_pv_regime {F : Type u} [OrderedField F]
         rw [hVoc, hv'] at hlt
         exact False.elim (OrderedField.lt_irrefl (0 : F) hlt)
   · intro v hv0 hv1
-    have hi : (0 : F) < m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark v := by
+    have hi : (0 : F) < pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_day N_dark v := by
       rw [← hVoc]; exact hanti v V_oc_day hv1
     exact ⟨hi, OrderedField.mul_pos hv0 hi⟩
 
 /-- **Nighttime `8–13 μm` Cold-Sky Thermoradiative Regime (`N_rad_night < N_dark`)**. -/
-theorem m190_s05_janus_nighttime_tr_regime {F : Type u} [OrderedField F]
+theorem pv_s05_janus_nighttime_tr_regime {F : Type u} [OrderedField F]
     {q A_rad N_rad_night N_dark vt_inv V_oc_night : F} {exp i_nr : F → F}
     (hq : (0 : F) < q) (hA : (0 : F) < A_rad) (hN : (0 : F) < N_dark)
     (hvt : (0 : F) < vt_inv) (hexp : BoltzmannExpLaw exp)
     (hnr : IsDriftDiffusionDiode i_nr)
     (hnight : N_rad_night < N_dark)
-    (hVoc : m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark V_oc_night = (0 : F)) :
-    let i_night := m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark
-    let P_night := m190_s05_janusHarvestedPower q A_rad vt_inv exp i_nr N_rad_night N_dark
+    (hVoc : pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark V_oc_night = (0 : F)) :
+    let i_night := pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark
+    let P_night := pv_s05_janusHarvestedPower q A_rad vt_inv exp i_nr N_rad_night N_dark
     i_night (0 : F) < (0 : F) ∧
     V_oc_night < (0 : F) ∧
     (∀ v' : F, i_night v' = (0 : F) → v' = V_oc_night) ∧
     (∀ v : F, V_oc_night < v → v < (0 : F) → i_night v < (0 : F) ∧ (0 : F) < P_night v) := by
-  have hd := m190_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
-  have hanti := m190_s05_janus_current_strict_anti hq hA hN hvt hexp hnr N_rad_night
-  have hi0 : m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark 0 < (0 : F) := by
-    rw [m190_s05_janus_current_eq_pv_tr_unified, hd.zero_bias, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
-    unfold m190_s05_janusNetRadOffset
+  have hd := pv_s05_dark_opposition_is_diode hq hA hN hvt hexp hnr
+  have hanti := pv_s05_janus_current_strict_anti hq hA hN hvt hexp hnr N_rad_night
+  have hi0 : pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark 0 < (0 : F) := by
+    rw [pv_s05_janus_current_eq_pv_tr_unified, hd.zero_bias, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
+    unfold pv_s05_janusNetRadOffset
     have hpos : (0 : F) < q * A_rad * (N_dark - N_rad_night) :=
       OrderedField.mul_pos (OrderedField.mul_pos hq hA) (sub_pos_of_lt hnight)
     have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hpos (-(q * A_rad * (N_dark - N_rad_night)))
@@ -6289,21 +6289,21 @@ theorem m190_s05_janus_nighttime_tr_regime {F : Type u} [OrderedField F]
         rw [hVoc, hv'] at hlt
         exact False.elim (OrderedField.lt_irrefl (0 : F) hlt)
   · intro v hv1 hv0
-    have hi : m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v < (0 : F) := by
+    have hi : pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v < (0 : F) := by
       rw [← hVoc]; exact hanti V_oc_night v hv1
     have hneg_v : (0 : F) < -v := by
       have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hv0 (-v)
       rw [_root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add] at h1; exact h1
-    have hneg_i : (0 : F) < -(m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v) := by
+    have hneg_i : (0 : F) < -(pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v) := by
       have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hi
-        (-(m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v))
+        (-(pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v))
       rw [_root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add] at h1; exact h1
-    have hP : (0 : F) < v * m190_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v := by
+    have hP : (0 : F) < v * pv_s05_janusJunctionCurrent q A_rad vt_inv exp i_nr N_rad_night N_dark v := by
       rw [← _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]; exact OrderedField.mul_pos hneg_v hneg_i
     exact ⟨hi, hP⟩
 
 /-- **Twilight Zero-Current Stall Hidden Phonon–Photon Vortex (`M135` Coupling)**. -/
-theorem m190_s05_twilight_hidden_phonon_photon_vortex {F : Type u} [OrderedField F]
+theorem pv_s05_twilight_hidden_phonon_photon_vortex {F : Type u} [OrderedField F]
     {p_0 p_1 g_01 h_01 u_0 u_1 v_0 v_1 lam_star : F}
     (hp0 : (0 : F) < p_0) (hp1 : (0 : F) < p_1)
     (hg : (0 : F) < g_01) (hh : (0 : F) < h_01)
@@ -6361,7 +6361,7 @@ theorem m190_s05_twilight_hidden_phonon_photon_vortex {F : Type u} [OrderedField
           rw [_root_.AxiomaticCircuits.NonOrderedField.sub_mul, h1, _root_.AxiomaticCircuits.NonOrderedField.sub_self]
         rw [NonOrderedField.mul_comm] at hdiff
         exact _root_.AxiomaticCircuits.NonOrderedField.sub_eq_zero_iff.mp (_root_.AxiomaticCircuits.shared_462_p177g2_nof_eq_zero_of_mul_eq_zero_left hdiff hg_ne)
-      exact m190_s05_nof_cross_mul_of_div_eq hu0_ne hu1_ne hdiv
+      exact pv_s05_nof_cross_mul_of_div_eq hu0_ne hu1_ne hdiv
     have h2 : (p_0 / v_0) * (lam_star * h_01) = (p_1 / v_1) * (lam_star * h_01) := by
       have ha : p_0 * (lam_star * (h_01 / v_0)) = (p_0 / v_0) * (lam_star * h_01) := by
         rw [NonOrderedField.div_def h_01 v_0, NonOrderedField.div_def p_0 v_0]
@@ -6380,7 +6380,7 @@ theorem m190_s05_twilight_hidden_phonon_photon_vortex {F : Type u} [OrderedField
           rw [_root_.AxiomaticCircuits.NonOrderedField.sub_mul, h2, _root_.AxiomaticCircuits.NonOrderedField.sub_self]
         rw [NonOrderedField.mul_comm] at hdiff
         exact _root_.AxiomaticCircuits.NonOrderedField.sub_eq_zero_iff.mp (_root_.AxiomaticCircuits.shared_462_p177g2_nof_eq_zero_of_mul_eq_zero_left hdiff hh_ne)
-      exact m190_s05_nof_cross_mul_of_div_eq hv0_ne hv1_ne hdiv
+      exact pv_s05_nof_cross_mul_of_div_eq hv0_ne hv1_ne hdiv
     have huv : u_0 * v_1 = u_1 * v_0 := by
       have hmul : (p_0 * p_1) * (u_0 * v_1) = (p_0 * p_1) * (u_1 * v_0) := by
         calc (p_0 * p_1) * (u_0 * v_1)
@@ -6419,7 +6419,7 @@ theorem m190_s05_twilight_hidden_phonon_photon_vortex {F : Type u} [OrderedField
 
 /-- **Order-Free Radiative-Swap Antisymmetry over ANY `NonOrderedField K`**
     (holds simultaneously over `OrderedField F`, `ComplexExt F`, and `GF5`). -/
-theorem m190_s05_nof_radiative_swap_antisymmetry {K : Type u} [NonOrderedField K]
+theorem pv_s05_nof_radiative_swap_antisymmetry {K : Type u} [NonOrderedField K]
     (q A_rad N_rad N_dark : K) :
     let dI (a b : K) := q * A_rad * (a - b)
     dI N_rad N_dark = -(dI N_dark N_rad) ∧
@@ -6431,53 +6431,53 @@ theorem m190_s05_nof_radiative_swap_antisymmetry {K : Type u} [NonOrderedField K
   rw [hswap, _root_.AxiomaticCircuits.NonOrderedField.neg_mul_neg]
 
 /-- Simultaneous radiative-swap antisymmetry on `ComplexExt F` and `GF5`. -/
-theorem m190_s05_complex_and_gf5_radiative_swap {F : Type u} [OrderedField F]
+theorem pv_s05_complex_and_gf5_radiative_swap {F : Type u} [OrderedField F]
     (qc Ac Nrc Ndc : ComplexExt F) (qg Ag Nrg Ndg : GF5) :
     (qc * Ac * (Nrc - Ndc) = -(qc * Ac * (Ndc - Nrc))) ∧
     (qg * Ag * (Nrg - Ndg) = -(qg * Ag * (Ndg - Nrg))) :=
-  ⟨(m190_s05_nof_radiative_swap_antisymmetry qc Ac Nrc Ndc).1,
-   (m190_s05_nof_radiative_swap_antisymmetry qg Ag Nrg Ndg).1⟩
+  ⟨(pv_s05_nof_radiative_swap_antisymmetry qc Ac Nrc Ndc).1,
+   (pv_s05_nof_radiative_swap_antisymmetry qg Ag Nrg Ndg).1⟩
 
 /-- **`GF(5)` Fermat Boltzmann Period-4 Diurnal Cycle Character**
     (`n ↦ 2^n mod 5`, matching `FieldLean.DiscoveredTheorems.disc_gf5BoltzmannExp`). -/
-def m190_s05_gf5BoltzmannExp : Nat → GF5
+def pv_s05_gf5BoltzmannExp : Nat → GF5
   | 0 => GF5.z1
-  | n + 1 => GF5.z2 * m190_s05_gf5BoltzmannExp n
+  | n + 1 => GF5.z2 * pv_s05_gf5BoltzmannExp n
 
-theorem m190_s05_gf5_fermat_boltzmann_diurnal_period4 :
+theorem pv_s05_gf5_fermat_boltzmann_diurnal_period4 :
     (∀ m n : Nat,
-      m190_s05_gf5BoltzmannExp (m + n) =
-        m190_s05_gf5BoltzmannExp m * m190_s05_gf5BoltzmannExp n) ∧
-    m190_s05_gf5BoltzmannExp 4 = GF5.z1 ∧
+      pv_s05_gf5BoltzmannExp (m + n) =
+        pv_s05_gf5BoltzmannExp m * pv_s05_gf5BoltzmannExp n) ∧
+    pv_s05_gf5BoltzmannExp 4 = GF5.z1 ∧
     (∀ n : Nat,
-      m190_s05_gf5BoltzmannExp (n + 4) = m190_s05_gf5BoltzmannExp n ∧
-      m190_s05_gf5BoltzmannExp n ≠ GF5.z0) ∧
-    (m190_s05_gf5BoltzmannExp 0 = -(m190_s05_gf5BoltzmannExp 2)) ∧
-    (m190_s05_gf5BoltzmannExp 1 = -(m190_s05_gf5BoltzmannExp 3)) := by
+      pv_s05_gf5BoltzmannExp (n + 4) = pv_s05_gf5BoltzmannExp n ∧
+      pv_s05_gf5BoltzmannExp n ≠ GF5.z0) ∧
+    (pv_s05_gf5BoltzmannExp 0 = -(pv_s05_gf5BoltzmannExp 2)) ∧
+    (pv_s05_gf5BoltzmannExp 1 = -(pv_s05_gf5BoltzmannExp 3)) := by
   have h_hom : ∀ m n : Nat,
-      m190_s05_gf5BoltzmannExp (m + n) =
-        m190_s05_gf5BoltzmannExp m * m190_s05_gf5BoltzmannExp n := by
+      pv_s05_gf5BoltzmannExp (m + n) =
+        pv_s05_gf5BoltzmannExp m * pv_s05_gf5BoltzmannExp n := by
     intro m n
     induction n with
     | zero =>
-      show m190_s05_gf5BoltzmannExp m = m190_s05_gf5BoltzmannExp m * (1 : GF5)
-      exact (_root_.AxiomaticCircuits.mul_one (m190_s05_gf5BoltzmannExp m)).symm
+      show pv_s05_gf5BoltzmannExp m = pv_s05_gf5BoltzmannExp m * (1 : GF5)
+      exact (_root_.AxiomaticCircuits.mul_one (pv_s05_gf5BoltzmannExp m)).symm
     | succ k ih =>
-      show GF5.z2 * m190_s05_gf5BoltzmannExp (m + k) =
-           m190_s05_gf5BoltzmannExp m * (GF5.z2 * m190_s05_gf5BoltzmannExp k)
-      rw [ih, ← NonOrderedField.mul_assoc GF5.z2 (m190_s05_gf5BoltzmannExp m),
-          NonOrderedField.mul_comm GF5.z2 (m190_s05_gf5BoltzmannExp m),
+      show GF5.z2 * pv_s05_gf5BoltzmannExp (m + k) =
+           pv_s05_gf5BoltzmannExp m * (GF5.z2 * pv_s05_gf5BoltzmannExp k)
+      rw [ih, ← NonOrderedField.mul_assoc GF5.z2 (pv_s05_gf5BoltzmannExp m),
+          NonOrderedField.mul_comm GF5.z2 (pv_s05_gf5BoltzmannExp m),
           NonOrderedField.mul_assoc]
-  have h_p4 : ∀ n : Nat, m190_s05_gf5BoltzmannExp (n + 4) = m190_s05_gf5BoltzmannExp n := by
+  have h_p4 : ∀ n : Nat, pv_s05_gf5BoltzmannExp (n + 4) = pv_s05_gf5BoltzmannExp n := by
     intro n
     rw [h_hom n 4]
-    exact _root_.AxiomaticCircuits.mul_one (m190_s05_gf5BoltzmannExp n)
-  have h_nz : ∀ n : Nat, m190_s05_gf5BoltzmannExp n ≠ GF5.z0 := by
+    exact _root_.AxiomaticCircuits.mul_one (pv_s05_gf5BoltzmannExp n)
+  have h_nz : ∀ n : Nat, pv_s05_gf5BoltzmannExp n ≠ GF5.z0 := by
     intro n
     induction n with
     | zero => intro h; cases h
     | succ k ih =>
-      show (GF5.z2 : GF5) * m190_s05_gf5BoltzmannExp k ≠ (0 : GF5)
+      show (GF5.z2 : GF5) * pv_s05_gf5BoltzmannExp k ≠ (0 : GF5)
       exact _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero (fun h => by cases h) ih
   exact ⟨h_hom, rfl, fun n => ⟨h_p4 n, h_nz n⟩, rfl, rfl⟩
 
@@ -6490,7 +6490,7 @@ theorem m190_s05_gf5_fermat_boltzmann_diurnal_period4 :
     `W_discharge = ΔU + T_0 ΔS - E_esr < ΔU + T_0 ΔS + E_esr = W_charge`, so round-trip
     electrical storage efficiency is strictly `< 100%` (`W_discharge / W_charge < 1`) and
     sub-bandgap solar IR waste heat produces zero net diurnal gain. -/
-theorem m190_s05_isothermal_solar_battery_roundtrip_loss_nogo {F : Type u} [OrderedField F]
+theorem pv_s05_isothermal_solar_battery_roundtrip_loss_nogo {F : Type u} [OrderedField F]
     {dU dS T_0 E_esr : F}
     (hdU : (0 : F) < dU) (hdS : (0 : F) < dS)
     (hT0 : (0 : F) < T_0) (hESR : (0 : F) < E_esr) :
@@ -6571,7 +6571,7 @@ theorem m190_s05_isothermal_solar_battery_roundtrip_loss_nogo {F : Type u} [Orde
        `W_net_diurnal < (T_day - T_night) * ΔS`,
        `W_net_diurnal / (T_day * ΔS) < (T_day - T_night) / T_day`, and
        `0 < (E_esr + E_esr) / T_night`! -/
-theorem m190_s05_endothermic_subbandgap_solar_coldsky_over_unity_regeneration
+theorem pv_s05_endothermic_subbandgap_solar_coldsky_over_unity_regeneration
     {F : Type u} [OrderedField F]
     {dU dS T_night T_day E_esr : F}
     (hdU : (0 : F) < dU) (hdS : (0 : F) < dS)
@@ -6707,8 +6707,8 @@ theorem m190_s05_endothermic_subbandgap_solar_coldsky_over_unity_regeneration
          ⟨h_carnot_lt, h_carnot_ratio, h_dS_univ⟩⟩
 
 /-- **Multi-System Ring Lift**: Exact closed diurnal TREC enthalpy-cancellation identity
-    over ANY live `m177_CommRingCore R` (instantiated directly on `univGF5CommRingCore`). -/
-theorem m190_s05_commring_diurnal_trec_cycle_identity {R : Type u} (C : m177_CommRingCore R)
+    over ANY live `smc_CommRingCore R` (instantiated directly on `univGF5CommRingCore`). -/
+theorem pv_s05_commring_diurnal_trec_cycle_identity {R : Type u} (C : smc_CommRingCore R)
     (dU dS T_night T_day E_esr : R) :
     C.add (C.add dU (C.mul T_day dS)) (C.neg E_esr) =
       C.add (C.add (C.add dU (C.mul T_night dS)) E_esr)
@@ -6785,13 +6785,13 @@ theorem m190_s05_commring_diurnal_trec_cycle_identity {R : Type u} (C : m177_Com
               C.add_neg_cancel, C.add_zero]
 
 /-- Direct instantiation of the diurnal TREC identity on live `univGF5CommRingCore`. -/
-theorem m190_s05_gf5_diurnal_trec_cycle_witness :
+theorem pv_s05_gf5_diurnal_trec_cycle_witness :
     let C := univGF5CommRingCore
     C.add (C.add GF5.z2 (C.mul GF5.z4 GF5.z1)) (C.neg GF5.z1) =
       C.add (C.add (C.add GF5.z2 (C.mul GF5.z1 GF5.z1)) GF5.z1)
             (C.add (C.mul (C.add GF5.z4 (C.neg GF5.z1)) GF5.z1)
                    (C.neg (C.add GF5.z1 GF5.z1))) :=
-  m190_s05_commring_diurnal_trec_cycle_identity univGF5CommRingCore
+  pv_s05_commring_diurnal_trec_cycle_identity univGF5CommRingCore
     GF5.z2 GF5.z1 GF5.z1 GF5.z4 GF5.z1
 
 
@@ -6800,22 +6800,22 @@ theorem m190_s05_gf5_diurnal_trec_cycle_witness :
 
 /-- Evaporative streaming-potential current `I_stream = G_ek * dP_evap` (electrokinetic
     conductance `G_ek`, capillary/chemical-potential pressure drop `dP_evap`). -/
-def m190_s05_hydroStreamCurrent {F : Type u} [OrderedField F] (G_ek dP_evap : F) : F :=
+def pv_s05_hydroStreamCurrent {F : Type u} [OrderedField F] (G_ek dP_evap : F) : F :=
   G_ek * dP_evap
 
 /-- Pyroelectric displacement current `I_pyro = p_coeff * A_pyro * dT_dt`. -/
-def m190_s05_pyroDispCurrent {F : Type u} [OrderedField F] (p_coeff A_pyro dT_dt : F) : F :=
+def pv_s05_pyroDispCurrent {F : Type u} [OrderedField F] (p_coeff A_pyro dT_dt : F) : F :=
   (p_coeff * A_pyro) * dT_dt
 
 /-- Olsen/Ericsson ferroelectric 4-step thermal-swing work per cycle:
     `W_olsen = (P_low - P_high) * (V_high - V_low)`. -/
-def m190_s05_olsenCycleWork {F : Type u} [OrderedField F]
+def pv_s05_olsenCycleWork {F : Type u} [OrderedField F]
     (P_low P_high V_low V_high : F) : F :=
   (P_low - P_high) * (V_high - V_low)
 
 /-- Linearized photovoltaic open-circuit voltage temperature model:
     `V_oc(T) = V_oc_ref - beta_voc * (T - T_ref)` (`beta_voc > 0`). -/
-def m190_s05_pvVocTemp {F : Type u} [OrderedField F]
+def pv_s05_pvVocTemp {F : Type u} [OrderedField F]
     (V_oc_ref beta_voc T_ref T : F) : F :=
   V_oc_ref - beta_voc * (T - T_ref)
 
@@ -6823,18 +6823,18 @@ def m190_s05_pvVocTemp {F : Type u} [OrderedField F]
     With zero evaporation chemical-potential drop (`dP_evap = 0`) and zero temporal
     temperature rate (`dT_dt = 0`), both the hydrovoltaic streaming current and the
     pyroelectric displacement current vanish identically, producing zero auxiliary power. -/
-theorem m190_s05_sealed_dry_static_gradient_zero_hydro_pyro_nogo
+theorem pv_s05_sealed_dry_static_gradient_zero_hydro_pyro_nogo
     {F : Type u} [OrderedField F]
     (G_ek p_coeff A_pyro R_hydro V_pyro : F) :
-    let I_h := m190_s05_hydroStreamCurrent G_ek (0 : F)
-    let I_p := m190_s05_pyroDispCurrent p_coeff A_pyro (0 : F)
+    let I_h := pv_s05_hydroStreamCurrent G_ek (0 : F)
+    let I_p := pv_s05_pyroDispCurrent p_coeff A_pyro (0 : F)
     I_h = (0 : F) ∧
     I_p = (0 : F) ∧
     (I_h * (R_hydro * I_h) = (0 : F)) ∧
     (V_pyro * I_p = (0 : F)) ∧
-    (m190_s05_olsenCycleWork (0 : F) (0 : F) (0 : F) (0 : F) = (0 : F)) := by
+    (pv_s05_olsenCycleWork (0 : F) (0 : F) (0 : F) (0 : F) = (0 : F)) := by
   dsimp only
-  unfold m190_s05_hydroStreamCurrent m190_s05_pyroDispCurrent m190_s05_olsenCycleWork
+  unfold pv_s05_hydroStreamCurrent pv_s05_pyroDispCurrent pv_s05_olsenCycleWork
   rw [_root_.AxiomaticCircuits.NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.mul_zero,
       _root_.AxiomaticCircuits.NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_mul]
   exact ⟨rfl, rfl, rfl, rfl, rfl⟩
@@ -6851,7 +6851,7 @@ theorem m190_s05_sealed_dry_static_gradient_zero_hydro_pyro_nogo
        `T_cell_evap = T_cell_dry - Q_evap / K_th < T_cell_dry`, AND
     4. Strictly boosts primary photovoltaic open-circuit voltage:
        `V_oc(T_cell_dry) < V_oc(T_cell_evap)` with exact gain `beta_voc * (Q_evap / K_th)`. -/
-theorem m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_coharvester
+theorem pv_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_coharvester
     {F : Type u} [OrderedField F]
     {G_ek dP_evap V_stream L_vap J_mass K_th : F}
     {P_low P_high V_low V_high tau_cycle : F}
@@ -6860,9 +6860,9 @@ theorem m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_cohar
     (hL : (0 : F) < L_vap) (hJ : (0 : F) < J_mass) (hK : (0 : F) < K_th)
     (hP_lt : P_high < P_low) (hV_lt : V_low < V_high) (htau : (0 : F) < tau_cycle)
     (hbeta : (0 : F) < beta_voc) :
-    let I_stream    := m190_s05_hydroStreamCurrent G_ek dP_evap
+    let I_stream    := pv_s05_hydroStreamCurrent G_ek dP_evap
     let P_hydro     := I_stream * V_stream
-    let W_olsen     := m190_s05_olsenCycleWork P_low P_high V_low V_high
+    let W_olsen     := pv_s05_olsenCycleWork P_low P_high V_low V_high
     let P_olsen_avg := W_olsen / tau_cycle
     let Q_evap      := L_vap * J_mass
     let T_cell_evap := T_cell_dry - Q_evap / K_th
@@ -6873,23 +6873,23 @@ theorem m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_cohar
     (0 : F) < P_hydro + P_olsen_avg ∧
     (0 : F) < Q_evap ∧
     T_cell_evap < T_cell_dry ∧
-    m190_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry <
-      m190_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_evap ∧
-    (m190_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_evap -
-       m190_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry =
+    pv_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry <
+      pv_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_evap ∧
+    (pv_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_evap -
+       pv_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry =
        beta_voc * (Q_evap / K_th)) := by
   dsimp only
-  have hI : (0 : F) < m190_s05_hydroStreamCurrent G_ek dP_evap :=
+  have hI : (0 : F) < pv_s05_hydroStreamCurrent G_ek dP_evap :=
     OrderedField.mul_pos hG hdP
-  have hPh : (0 : F) < m190_s05_hydroStreamCurrent G_ek dP_evap * V_stream :=
+  have hPh : (0 : F) < pv_s05_hydroStreamCurrent G_ek dP_evap * V_stream :=
     OrderedField.mul_pos hI hVs
-  have hW : (0 : F) < m190_s05_olsenCycleWork P_low P_high V_low V_high :=
+  have hW : (0 : F) < pv_s05_olsenCycleWork P_low P_high V_low V_high :=
     OrderedField.mul_pos (sub_pos_of_lt hP_lt) (sub_pos_of_lt hV_lt)
-  have hPo : (0 : F) < m190_s05_olsenCycleWork P_low P_high V_low V_high / tau_cycle :=
+  have hPo : (0 : F) < pv_s05_olsenCycleWork P_low P_high V_low V_high / tau_cycle :=
     div_pos hW htau
   have hPtot : (0 : F) <
-      m190_s05_hydroStreamCurrent G_ek dP_evap * V_stream +
-      m190_s05_olsenCycleWork P_low P_high V_low V_high / tau_cycle :=
+      pv_s05_hydroStreamCurrent G_ek dP_evap * V_stream +
+      pv_s05_olsenCycleWork P_low P_high V_low V_high / tau_cycle :=
     add_pos hPh hPo
   have hQ : (0 : F) < L_vap * J_mass := OrderedField.mul_pos hL hJ
   have hdT_pos : (0 : F) < (L_vap * J_mass) / K_th := div_pos hQ hK
@@ -6901,10 +6901,10 @@ theorem m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_cohar
         ← NonOrderedField.add_assoc, _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
     exact hdT_pos
   have hVoc_diff :
-      m190_s05_pvVocTemp V_oc_ref beta_voc T_ref (T_cell_dry - (L_vap * J_mass) / K_th) -
-        m190_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry =
+      pv_s05_pvVocTemp V_oc_ref beta_voc T_ref (T_cell_dry - (L_vap * J_mass) / K_th) -
+        pv_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry =
       beta_voc * ((L_vap * J_mass) / K_th) := by
-    unfold m190_s05_pvVocTemp
+    unfold pv_s05_pvVocTemp
     have h_inner :
         (T_cell_dry - (L_vap * J_mass) / K_th) - T_ref =
         (T_cell_dry - T_ref) - (L_vap * J_mass) / K_th := by
@@ -6938,8 +6938,8 @@ theorem m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_cohar
       _ = beta_voc * ((L_vap * J_mass) / K_th) := by
             rw [_root_.AxiomaticCircuits.zero_add, _root_.AxiomaticCircuits.zero_add]
   have hVoc_boost :
-      m190_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry <
-      m190_s05_pvVocTemp V_oc_ref beta_voc T_ref (T_cell_dry - (L_vap * J_mass) / K_th) := by
+      pv_s05_pvVocTemp V_oc_ref beta_voc T_ref T_cell_dry <
+      pv_s05_pvVocTemp V_oc_ref beta_voc T_ref (T_cell_dry - (L_vap * J_mass) / K_th) := by
     apply lt_of_sub_pos
     rw [hVoc_diff]
     exact OrderedField.mul_pos hbeta hdT_pos
@@ -6950,7 +6950,7 @@ theorem m190_s05_hydrovoltaic_dew_evaporation_and_olsen_pyroelectric_solar_cohar
 
 /-- Effective Langevin/Nyquist noise temperature of a dual-bath junction node:
     intrinsic dark conductance `G_dark` at `T_dark` shunted by termination `G_term` at `T_term`. -/
-def m190_s05_effNoiseTemp {F : Type u} [OrderedField F]
+def pv_s05_effNoiseTemp {F : Type u} [OrderedField F]
     (G_dark T_dark G_term T_term : F) : F :=
   (G_dark * T_dark + G_term * T_term) / (G_dark + G_term)
 
@@ -6958,28 +6958,28 @@ def m190_s05_effNoiseTemp {F : Type u} [OrderedField F]
     terminating a dim-light photodiode (`G_dark > 0` at `T_amb > 0`) with any passive warm
     resistor `G_load > 0` at `T_amb` locks the effective noise temperature identically at `T_amb`,
     preventing any sub-ambient noise reduction. -/
-theorem m190_s05_warm_ohmic_termination_ambient_noise_floor_nogo
+theorem pv_s05_warm_ohmic_termination_ambient_noise_floor_nogo
     {F : Type u} [OrderedField F]
     {G_dark G_load T_amb : F}
     (hGd : (0 : F) < G_dark) (hGl : (0 : F) < G_load) :
-    let T_noise := m190_s05_effNoiseTemp G_dark T_amb G_load T_amb
+    let T_noise := pv_s05_effNoiseTemp G_dark T_amb G_load T_amb
     T_noise = T_amb ∧
     T_noise - T_amb = (0 : F) ∧
     ¬ (T_noise < T_amb) := by
   dsimp only
   have hGsum_pos : (0 : F) < G_dark + G_load := add_pos hGd hGl
   have hGsum_ne : G_dark + G_load ≠ (0 : F) := ne_of_gt hGsum_pos
-  have hEq : m190_s05_effNoiseTemp G_dark T_amb G_load T_amb = T_amb := by
-    unfold m190_s05_effNoiseTemp
+  have hEq : pv_s05_effNoiseTemp G_dark T_amb G_load T_amb = T_amb := by
+    unfold pv_s05_effNoiseTemp
     rw [← NonOrderedField.right_distrib G_dark G_load T_amb,
         NonOrderedField.mul_comm (G_dark + G_load) T_amb,
         NonOrderedField.div_def, NonOrderedField.mul_assoc,
         NonOrderedField.mul_comm (G_dark + G_load) (NonOrderedField.inv (G_dark + G_load)),
         NonOrderedField.inv_mul_cancel hGsum_ne,
-        m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
-  have hDiff : m190_s05_effNoiseTemp G_dark T_amb G_load T_amb - T_amb = (0 : F) := by
+        pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+  have hDiff : pv_s05_effNoiseTemp G_dark T_amb G_load T_amb - T_amb = (0 : F) := by
     rw [hEq, _root_.AxiomaticCircuits.NonOrderedField.sub_self]
-  have hNotLt : ¬ (m190_s05_effNoiseTemp G_dark T_amb G_load T_amb < T_amb) := by
+  have hNotLt : ¬ (pv_s05_effNoiseTemp G_dark T_amb G_load T_amb < T_amb) := by
     rw [hEq]
     exact OrderedField.lt_irrefl T_amb
   exact ⟨hEq, hDiff, hNotLt⟩
@@ -6989,12 +6989,12 @@ theorem m190_s05_warm_ohmic_termination_ambient_noise_floor_nogo
     `0 ≤ T_eff_fb < T_amb` yields effective noise temperature strictly bounded inside
     `T_eff_fb < T_noise < T_amb` while simultaneously widening node bandwidth
     `G_dark < G_dark + G_cold` on a warm workbench. -/
-theorem m190_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
+theorem pv_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
     {F : Type u} [OrderedField F]
     {G_dark G_cold T_amb T_eff_fb : F}
     (hGd : (0 : F) < G_dark) (hGc : (0 : F) < G_cold)
     (hTfb_lt : T_eff_fb < T_amb) :
-    let T_noise := m190_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb
+    let T_noise := pv_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb
     T_eff_fb < T_noise ∧
     T_noise < T_amb ∧
     T_amb - T_noise = (G_cold * (T_amb - T_eff_fb)) / (G_dark + G_cold) ∧
@@ -7005,15 +7005,15 @@ theorem m190_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
   have hGsum_ne : G_dark + G_cold ≠ (0 : F) := ne_of_gt hGsum_pos
   have hdT_pos : (0 : F) < T_amb - T_eff_fb := sub_pos_of_lt hTfb_lt
   have hsub_from_amb :
-      T_amb - m190_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb =
+      T_amb - pv_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb =
         (G_cold * (T_amb - T_eff_fb)) / (G_dark + G_cold) := by
-    unfold m190_s05_effNoiseTemp
+    unfold pv_s05_effNoiseTemp
     have hTamb_eq : T_amb = ((G_dark + G_cold) * T_amb) / (G_dark + G_cold) := by
       rw [NonOrderedField.mul_comm (G_dark + G_cold) T_amb, NonOrderedField.div_def,
           NonOrderedField.mul_assoc,
           NonOrderedField.mul_comm (G_dark + G_cold) (NonOrderedField.inv (G_dark + G_cold)),
           NonOrderedField.inv_mul_cancel hGsum_ne,
-          m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+          pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
     calc T_amb - (G_dark * T_amb + G_cold * T_eff_fb) / (G_dark + G_cold)
         = ((G_dark + G_cold) * T_amb) / (G_dark + G_cold) -
             (G_dark * T_amb + G_cold * T_eff_fb) / (G_dark + G_cold) := by
@@ -7038,15 +7038,15 @@ theorem m190_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
       _ = (G_cold * (T_amb - T_eff_fb)) / (G_dark + G_cold) := by
             rw [← NonOrderedField.div_def]
   have hsub_to_fb :
-      m190_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb - T_eff_fb =
+      pv_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb - T_eff_fb =
         (G_dark * (T_amb - T_eff_fb)) / (G_dark + G_cold) := by
-    unfold m190_s05_effNoiseTemp
+    unfold pv_s05_effNoiseTemp
     have hTfb_eq : T_eff_fb = ((G_dark + G_cold) * T_eff_fb) / (G_dark + G_cold) := by
       rw [NonOrderedField.mul_comm (G_dark + G_cold) T_eff_fb, NonOrderedField.div_def,
           NonOrderedField.mul_assoc,
           NonOrderedField.mul_comm (G_dark + G_cold) (NonOrderedField.inv (G_dark + G_cold)),
           NonOrderedField.inv_mul_cancel hGsum_ne,
-          m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+          pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
     calc (G_dark * T_amb + G_cold * T_eff_fb) / (G_dark + G_cold) - T_eff_fb
         = (G_dark * T_amb + G_cold * T_eff_fb) / (G_dark + G_cold) -
             ((G_dark + G_cold) * T_eff_fb) / (G_dark + G_cold) := by
@@ -7068,11 +7068,11 @@ theorem m190_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
                 ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub]
       _ = (G_dark * (T_amb - T_eff_fb)) / (G_dark + G_cold) := by
             rw [← NonOrderedField.div_def]
-  have hLt_amb : m190_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb < T_amb := by
+  have hLt_amb : pv_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb < T_amb := by
     apply lt_of_sub_pos
     rw [hsub_from_amb]
     exact div_pos (OrderedField.mul_pos hGc hdT_pos) hGsum_pos
-  have hGt_fb : T_eff_fb < m190_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb := by
+  have hGt_fb : T_eff_fb < pv_s05_effNoiseTemp G_dark T_amb G_cold T_eff_fb := by
     apply lt_of_sub_pos
     rw [hsub_to_fb]
     exact div_pos (OrderedField.mul_pos hGd hdT_pos) hGsum_pos
@@ -7087,28 +7087,28 @@ theorem m190_s05_capacitive_cold_damped_subambient_starlight_pv_frontend
 /-! ### Three-Terminal Lossless ZCS Resonant Adiabatic Charge Shuttle (`Module_69` Coupling) -/
 
 /-- Ring-generic square helper over any `NonOrderedField K`. -/
-def m190_s05_sq {K : Type u} [NonOrderedField K] (x : K) : K :=
+def pv_s05_sq {K : Type u} [NonOrderedField K] (x : K) : K :=
   x * x
 
-private theorem m190_s05_nof_mul_div_cancel {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_mul_div_cancel {K : Type u} [NonOrderedField K]
     (a b : K) (hb : b ≠ (0 : K)) :
     b * (a / b) = a := by
   rw [NonOrderedField.div_def, NonOrderedField.mul_comm b, NonOrderedField.mul_assoc,
-      NonOrderedField.inv_mul_cancel hb, m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+      NonOrderedField.inv_mul_cancel hb, pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
 
-private theorem m190_s05_nof_eq_div_of_mul_eq {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_eq_div_of_mul_eq {K : Type u} [NonOrderedField K]
     {a b c : K} (hc : c ≠ (0 : K)) (h : c * a = b) :
     a = b / c := by
   calc a = (c * a) / c := by
           rw [NonOrderedField.mul_comm c a, NonOrderedField.div_def, NonOrderedField.mul_assoc,
               NonOrderedField.mul_comm c (NonOrderedField.inv c),
-              NonOrderedField.inv_mul_cancel hc, m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+              NonOrderedField.inv_mul_cancel hc, pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
     _ = b / c := by rw [h]
 
-private theorem m190_s05_nof_sq_div {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_sq_div {K : Type u} [NonOrderedField K]
     (a b : K) (hb : b ≠ (0 : K)) :
-    m190_s05_sq (a / b) = m190_s05_sq a / m190_s05_sq b := by
-  unfold m190_s05_sq
+    pv_s05_sq (a / b) = pv_s05_sq a / pv_s05_sq b := by
+  unfold pv_s05_sq
   rw [NonOrderedField.div_def, NonOrderedField.div_def]
   have hbb : b * b ≠ (0 : K) := _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero hb hb
   have h1 : (b * b) * (NonOrderedField.inv b * NonOrderedField.inv b) = (1 : K) := by
@@ -7118,22 +7118,22 @@ private theorem m190_s05_nof_sq_div {K : Type u} [NonOrderedField K]
                 ← NonOrderedField.mul_assoc b (NonOrderedField.inv b)]
       _ = b * (1 : K) * NonOrderedField.inv b := by
             rw [NonOrderedField.mul_comm b (NonOrderedField.inv b),
-                NonOrderedField.inv_mul_cancel hb, m190_s05_nof_o]
+                NonOrderedField.inv_mul_cancel hb, pv_s05_nof_o]
       _ = b * NonOrderedField.inv b := by rw [_root_.AxiomaticCircuits.mul_one]
       _ = (1 : K) := by
             rw [NonOrderedField.mul_comm b (NonOrderedField.inv b),
-                NonOrderedField.inv_mul_cancel hb, m190_s05_nof_o]
+                NonOrderedField.inv_mul_cancel hb, pv_s05_nof_o]
   have h2 : (b * b) * NonOrderedField.inv (b * b) = (1 : K) := by
     rw [NonOrderedField.mul_comm (b * b) (NonOrderedField.inv (b * b)),
-        NonOrderedField.inv_mul_cancel hbb, m190_s05_nof_o]
+        NonOrderedField.inv_mul_cancel hbb, pv_s05_nof_o]
   have hinv : NonOrderedField.inv (b * b) = NonOrderedField.inv b * NonOrderedField.inv b := by
     have h3 : NonOrderedField.inv (b * b) * ((b * b) * NonOrderedField.inv (b * b)) =
               NonOrderedField.inv (b * b) * ((b * b) * (NonOrderedField.inv b * NonOrderedField.inv b)) := by
       rw [h2, h1]
     rw [← NonOrderedField.mul_assoc (NonOrderedField.inv (b * b)) (b * b),
-        NonOrderedField.inv_mul_cancel hbb, m190_s05_nof_o, _root_.AxiomaticCircuits.one_mul,
+        NonOrderedField.inv_mul_cancel hbb, pv_s05_nof_o, _root_.AxiomaticCircuits.one_mul,
         ← NonOrderedField.mul_assoc (NonOrderedField.inv (b * b)) (b * b),
-        NonOrderedField.inv_mul_cancel hbb, m190_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at h3
+        NonOrderedField.inv_mul_cancel hbb, pv_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at h3
     exact h3
   rw [hinv]
   calc (a * NonOrderedField.inv b) * (a * NonOrderedField.inv b)
@@ -7147,7 +7147,7 @@ private theorem m190_s05_nof_sq_div {K : Type u} [NonOrderedField K]
           rw [← NonOrderedField.mul_assoc a a,
               NonOrderedField.mul_assoc (a * a)]
 
-private theorem m190_s05_nof_bregman_num {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_bregman_num {K : Type u} [NonOrderedField K]
     (C1 C2 V1 V2 : K) :
     (C1 + C2) * (C1 * (V1 * V1) + C2 * (V2 * V2)) -
       (C1 * V1 + C2 * V2) * (C1 * V1 + C2 * V2) =
@@ -7243,17 +7243,17 @@ private theorem m190_s05_nof_bregman_num {K : Type u} [NonOrderedField K]
     closing a passive switch directly between `C_1 > 0` at `V_1` and `C_2 > 0` at `V_2`
     (`V_1 ≠ V_2`) dissipates strictly positive, resistance-independent Bregman heat
     `C_1 * V_1^2 + C_2 * V_2^2 - (C_1 + C_2) * V_eq^2 = ((C_1 * C_2) / (C_1 + C_2)) * (V_1 - V_2)^2 > 0`. -/
-theorem m190_s05_direct_switch_solar_battery_bregman_heat_nogo
+theorem pv_s05_direct_switch_solar_battery_bregman_heat_nogo
     {F : Type u} [OrderedField F]
     {C_1 C_2 V_1 V_2 : F}
     (hC1 : (0 : F) < C_1) (hC2 : (0 : F) < C_2) (hne : V_1 ≠ V_2) :
     let V_eq := (C_1 * V_1 + C_2 * V_2) / (C_1 + C_2)
-    let dE_loss := C_1 * m190_s05_sq V_1 + C_2 * m190_s05_sq V_2 -
-      (C_1 + C_2) * m190_s05_sq V_eq
-    dE_loss = ((C_1 * C_2) / (C_1 + C_2)) * m190_s05_sq (V_1 - V_2) ∧
+    let dE_loss := C_1 * pv_s05_sq V_1 + C_2 * pv_s05_sq V_2 -
+      (C_1 + C_2) * pv_s05_sq V_eq
+    dE_loss = ((C_1 * C_2) / (C_1 + C_2)) * pv_s05_sq (V_1 - V_2) ∧
     (0 : F) < dE_loss := by
   dsimp only
-  unfold m190_s05_sq
+  unfold pv_s05_sq
   have hCsum_pos : (0 : F) < C_1 + C_2 := add_pos hC1 hC2
   have hCsum_ne : C_1 + C_2 ≠ (0 : F) := ne_of_gt hCsum_pos
   have hId :
@@ -7264,7 +7264,7 @@ theorem m190_s05_direct_switch_solar_battery_bregman_heat_nogo
     have hsq :
         ((C_1 * V_1 + C_2 * V_2) / (C_1 + C_2)) * ((C_1 * V_1 + C_2 * V_2) / (C_1 + C_2)) =
         ((C_1 * V_1 + C_2 * V_2) * (C_1 * V_1 + C_2 * V_2)) / ((C_1 + C_2) * (C_1 + C_2)) :=
-      m190_s05_nof_sq_div (C_1 * V_1 + C_2 * V_2) (C_1 + C_2) hCsum_ne
+      pv_s05_nof_sq_div (C_1 * V_1 + C_2 * V_2) (C_1 + C_2) hCsum_ne
     rw [hsq]
     have hmul :
         (C_1 + C_2) *
@@ -7278,10 +7278,10 @@ theorem m190_s05_direct_switch_solar_battery_bregman_heat_nogo
              ((C_1 + C_2) * (C_1 + C_2)))) =
           (C_1 * V_1 + C_2 * V_2) * (C_1 * V_1 + C_2 * V_2) := by
         rw [← NonOrderedField.mul_assoc (C_1 + C_2) (C_1 + C_2)]
-        exact m190_s05_nof_mul_div_cancel _ _ (_root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero hCsum_ne hCsum_ne)
+        exact pv_s05_nof_mul_div_cancel _ _ (_root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero hCsum_ne hCsum_ne)
       rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, hterm]
-      exact m190_s05_nof_bregman_num C_1 C_2 V_1 V_2
-    have hdiv := m190_s05_nof_eq_div_of_mul_eq hCsum_ne hmul
+      exact pv_s05_nof_bregman_num C_1 C_2 V_1 V_2
+    have hdiv := pv_s05_nof_eq_div_of_mul_eq hCsum_ne hmul
     rw [hdiv, NonOrderedField.div_def, NonOrderedField.div_def,
         NonOrderedField.mul_assoc (C_1 * C_2),
         NonOrderedField.mul_comm ((V_1 - V_2) * (V_1 - V_2)) (NonOrderedField.inv (C_1 + C_2)),
@@ -7303,7 +7303,7 @@ theorem m190_s05_direct_switch_solar_battery_bregman_heat_nogo
     exact OrderedField.mul_pos hCeff hdv_sq_pos
   exact ⟨hId, by rw [hId]; exact hPos⟩
 
-private theorem m190_s05_nof_zcs_charge_num {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_zcs_charge_num {K : Type u} [NonOrderedField K]
     (C1 C2 V1 V2 : K) :
     C1 * ((C1 - C2) * V1 + ((1 : K) + 1) * C2 * V2) +
       C2 * (((1 : K) + 1) * C1 * V1 + (C2 - C1) * V2) =
@@ -7352,12 +7352,12 @@ private theorem m190_s05_nof_zcs_charge_num {K : Type u} [NonOrderedField K]
               ← NonOrderedField.mul_assoc C2, NonOrderedField.mul_comm C2 (C1 + C2),
               NonOrderedField.mul_assoc (C1 + C2) C2 V2]
 
-private theorem m190_s05_nof_zcs_energy_num {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_zcs_energy_num {K : Type u} [NonOrderedField K]
     (C1 C2 V1 V2 : K) :
-    C1 * m190_s05_sq ((C1 - C2) * V1 + ((1 : K) + 1) * C2 * V2) +
-      C2 * m190_s05_sq (((1 : K) + 1) * C1 * V1 + (C2 - C1) * V2) =
-    m190_s05_sq (C1 + C2) * (C1 * m190_s05_sq V1 + C2 * m190_s05_sq V2) := by
-  unfold m190_s05_sq
+    C1 * pv_s05_sq ((C1 - C2) * V1 + ((1 : K) + 1) * C2 * V2) +
+      C2 * pv_s05_sq (((1 : K) + 1) * C1 * V1 + (C2 - C1) * V2) =
+    pv_s05_sq (C1 + C2) * (C1 * pv_s05_sq V1 + C2 * pv_s05_sq V2) := by
+  unfold pv_s05_sq
   have hsq_add : ∀ (x y : K), (x + y) * (x + y) =
       x * x + ((1 : K) + 1) * (x * y) + y * y := by
     intro x y
@@ -7565,15 +7565,15 @@ private theorem m190_s05_nof_zcs_energy_num {K : Type u} [NonOrderedField K]
     conserves total charge identically, conserves total electrostatic energy identically
     (`0` Bregman heat loss), and swaps `(V_1', V_2') = (V_2, V_1)` when `C_1 = C_2`
     (with `(1 : K) + 1 ≠ 0`). -/
-theorem m190_s05_three_terminal_zcs_bregman_free_solar_charge_shuttle
+theorem pv_s05_three_terminal_zcs_bregman_free_solar_charge_shuttle
     {K : Type u} [NonOrderedField K]
     {C_1 C_2 V_1 V_2 : K}
     (hCsum : C_1 + C_2 ≠ (0 : K)) :
     let V_1' := ((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) / (C_1 + C_2)
     let V_2' := (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) / (C_1 + C_2)
     C_1 * V_1' + C_2 * V_2' = C_1 * V_1 + C_2 * V_2 ∧
-    C_1 * m190_s05_sq V_1' + C_2 * m190_s05_sq V_2' =
-      C_1 * m190_s05_sq V_1 + C_2 * m190_s05_sq V_2 ∧
+    C_1 * pv_s05_sq V_1' + C_2 * pv_s05_sq V_2' =
+      C_1 * pv_s05_sq V_1 + C_2 * pv_s05_sq V_2 ∧
     (C_1 = C_2 → ((1 : K) + 1) ≠ (0 : K) → V_1' = V_2 ∧ V_2' = V_1) := by
   dsimp only
   have hChg :
@@ -7592,60 +7592,60 @@ theorem m190_s05_three_terminal_zcs_bregman_free_solar_charge_shuttle
         rw [← NonOrderedField.mul_assoc (C_1 + C_2) C_1,
             NonOrderedField.mul_comm (C_1 + C_2) C_1,
             NonOrderedField.mul_assoc C_1 (C_1 + C_2),
-            m190_s05_nof_mul_div_cancel _ _ hCsum]
+            pv_s05_nof_mul_div_cancel _ _ hCsum]
       have l2 : (C_1 + C_2) *
           (C_2 * ((((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) / (C_1 + C_2))) =
           C_2 * (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) := by
         rw [← NonOrderedField.mul_assoc (C_1 + C_2) C_2,
             NonOrderedField.mul_comm (C_1 + C_2) C_2,
             NonOrderedField.mul_assoc C_2 (C_1 + C_2),
-            m190_s05_nof_mul_div_cancel _ _ hCsum]
+            pv_s05_nof_mul_div_cancel _ _ hCsum]
       rw [l1, l2]
-      exact m190_s05_nof_zcs_charge_num C_1 C_2 V_1 V_2
+      exact pv_s05_nof_zcs_charge_num C_1 C_2 V_1 V_2
     have hL := congrArg (fun x => NonOrderedField.inv (C_1 + C_2) * x) hmul
     dsimp only at hL
-    rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hCsum, m190_s05_nof_o,
+    rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hCsum, pv_s05_nof_o,
         _root_.AxiomaticCircuits.one_mul, ← NonOrderedField.mul_assoc,
-        NonOrderedField.inv_mul_cancel hCsum, m190_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at hL
+        NonOrderedField.inv_mul_cancel hCsum, pv_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at hL
     exact hL
   have hEn :
-      C_1 * m190_s05_sq (((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) / (C_1 + C_2)) +
-        C_2 * m190_s05_sq ((((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) / (C_1 + C_2)) =
-      C_1 * m190_s05_sq V_1 + C_2 * m190_s05_sq V_2 := by
-    have hD2_ne : m190_s05_sq (C_1 + C_2) ≠ (0 : K) :=
+      C_1 * pv_s05_sq (((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) / (C_1 + C_2)) +
+        C_2 * pv_s05_sq ((((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) / (C_1 + C_2)) =
+      C_1 * pv_s05_sq V_1 + C_2 * pv_s05_sq V_2 := by
+    have hD2_ne : pv_s05_sq (C_1 + C_2) ≠ (0 : K) :=
       _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero hCsum hCsum
-    rw [m190_s05_nof_sq_div _ _ hCsum, m190_s05_nof_sq_div _ _ hCsum]
+    rw [pv_s05_nof_sq_div _ _ hCsum, pv_s05_nof_sq_div _ _ hCsum]
     have hmul :
-        m190_s05_sq (C_1 + C_2) *
-          (C_1 * (m190_s05_sq ((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) /
-                  m190_s05_sq (C_1 + C_2)) +
-           C_2 * (m190_s05_sq (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) /
-                  m190_s05_sq (C_1 + C_2))) =
-        m190_s05_sq (C_1 + C_2) * (C_1 * m190_s05_sq V_1 + C_2 * m190_s05_sq V_2) := by
+        pv_s05_sq (C_1 + C_2) *
+          (C_1 * (pv_s05_sq ((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) /
+                  pv_s05_sq (C_1 + C_2)) +
+           C_2 * (pv_s05_sq (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) /
+                  pv_s05_sq (C_1 + C_2))) =
+        pv_s05_sq (C_1 + C_2) * (C_1 * pv_s05_sq V_1 + C_2 * pv_s05_sq V_2) := by
       rw [NonOrderedField.left_distrib]
-      have l1 : m190_s05_sq (C_1 + C_2) *
-          (C_1 * (m190_s05_sq ((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) /
-                  m190_s05_sq (C_1 + C_2))) =
-          C_1 * m190_s05_sq ((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) := by
+      have l1 : pv_s05_sq (C_1 + C_2) *
+          (C_1 * (pv_s05_sq ((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) /
+                  pv_s05_sq (C_1 + C_2))) =
+          C_1 * pv_s05_sq ((C_1 - C_2) * V_1 + ((1 : K) + 1) * C_2 * V_2) := by
         rw [← NonOrderedField.mul_assoc _ C_1,
-            NonOrderedField.mul_comm (m190_s05_sq (C_1 + C_2)) C_1,
+            NonOrderedField.mul_comm (pv_s05_sq (C_1 + C_2)) C_1,
             NonOrderedField.mul_assoc C_1,
-            m190_s05_nof_mul_div_cancel _ _ hD2_ne]
-      have l2 : m190_s05_sq (C_1 + C_2) *
-          (C_2 * (m190_s05_sq (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) /
-                  m190_s05_sq (C_1 + C_2))) =
-          C_2 * m190_s05_sq (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) := by
+            pv_s05_nof_mul_div_cancel _ _ hD2_ne]
+      have l2 : pv_s05_sq (C_1 + C_2) *
+          (C_2 * (pv_s05_sq (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) /
+                  pv_s05_sq (C_1 + C_2))) =
+          C_2 * pv_s05_sq (((1 : K) + 1) * C_1 * V_1 + (C_2 - C_1) * V_2) := by
         rw [← NonOrderedField.mul_assoc _ C_2,
-            NonOrderedField.mul_comm (m190_s05_sq (C_1 + C_2)) C_2,
+            NonOrderedField.mul_comm (pv_s05_sq (C_1 + C_2)) C_2,
             NonOrderedField.mul_assoc C_2,
-            m190_s05_nof_mul_div_cancel _ _ hD2_ne]
+            pv_s05_nof_mul_div_cancel _ _ hD2_ne]
       rw [l1, l2]
-      exact m190_s05_nof_zcs_energy_num C_1 C_2 V_1 V_2
-    have hL := congrArg (fun x => NonOrderedField.inv (m190_s05_sq (C_1 + C_2)) * x) hmul
+      exact pv_s05_nof_zcs_energy_num C_1 C_2 V_1 V_2
+    have hL := congrArg (fun x => NonOrderedField.inv (pv_s05_sq (C_1 + C_2)) * x) hmul
     dsimp only at hL
-    rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hD2_ne, m190_s05_nof_o,
+    rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hD2_ne, pv_s05_nof_o,
         _root_.AxiomaticCircuits.one_mul, ← NonOrderedField.mul_assoc,
-        NonOrderedField.inv_mul_cancel hD2_ne, m190_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at hL
+        NonOrderedField.inv_mul_cancel hD2_ne, pv_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at hL
     exact hL
   have hSwap :
       C_1 = C_2 → ((1 : K) + 1) ≠ (0 : K) →
@@ -7662,26 +7662,26 @@ theorem m190_s05_three_terminal_zcs_bregman_free_solar_charge_shuttle
     · rw [NonOrderedField.mul_comm (C_2 + C_2) V_2, NonOrderedField.div_def,
           NonOrderedField.mul_assoc,
           NonOrderedField.mul_comm (C_2 + C_2) (NonOrderedField.inv (C_2 + C_2)),
-          NonOrderedField.inv_mul_cancel hC2sum, m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+          NonOrderedField.inv_mul_cancel hC2sum, pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
     · rw [NonOrderedField.mul_comm (C_2 + C_2) V_1, NonOrderedField.div_def,
           NonOrderedField.mul_assoc,
           NonOrderedField.mul_comm (C_2 + C_2) (NonOrderedField.inv (C_2 + C_2)),
-          NonOrderedField.inv_mul_cancel hC2sum, m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+          NonOrderedField.inv_mul_cancel hC2sum, pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
   exact ⟨hChg, hEn, hSwap⟩
 
 /-- Explicit `GF(5)` witness for the three-terminal ZCS resonant charge shuttle:
     `C_1 = C_2 = 1`, `V_1 = 4`, `V_2 = 1` swaps exactly to `(1, 4)` with conserved charge and energy. -/
-theorem m190_s05_gf5_zcs_charge_shuttle_witness :
+theorem pv_s05_gf5_zcs_charge_shuttle_witness :
     let V_1' : GF5 := ((GF5.z1 - GF5.z1) * GF5.z4 + (GF5.z1 + GF5.z1) * GF5.z1 * GF5.z1) /
       (GF5.z1 + GF5.z1)
     let V_2' : GF5 := ((GF5.z1 + GF5.z1) * GF5.z1 * GF5.z4 + (GF5.z1 - GF5.z1) * GF5.z1) /
       (GF5.z1 + GF5.z1)
     GF5.z1 * V_1' + GF5.z1 * V_2' = GF5.z1 * GF5.z4 + GF5.z1 * GF5.z1 ∧
-    GF5.z1 * m190_s05_sq V_1' + GF5.z1 * m190_s05_sq V_2' =
-      GF5.z1 * m190_s05_sq GF5.z4 + GF5.z1 * m190_s05_sq GF5.z1 ∧
+    GF5.z1 * pv_s05_sq V_1' + GF5.z1 * pv_s05_sq V_2' =
+      GF5.z1 * pv_s05_sq GF5.z4 + GF5.z1 * pv_s05_sq GF5.z1 ∧
     V_1' = GF5.z1 ∧ V_2' = GF5.z4 := by
   have h2ne : (GF5.z1 + GF5.z1 : GF5) ≠ (0 : GF5) := by intro h; cases h
-  have h := m190_s05_three_terminal_zcs_bregman_free_solar_charge_shuttle
+  have h := pv_s05_three_terminal_zcs_bregman_free_solar_charge_shuttle
     (K := GF5) (C_1 := GF5.z1) (C_2 := GF5.z1) (V_1 := GF5.z4) (V_2 := GF5.z1) h2ne
   exact ⟨h.1, h.2.1, (h.2.2 rfl h2ne).1, (h.2.2 rfl h2ne).2⟩
 
@@ -7691,34 +7691,34 @@ theorem m190_s05_gf5_zcs_charge_shuttle_witness :
 -/
 
 /-- Four expressed strictly from field generators (`(1 + 1) * (1 + 1)`). -/
-def m190_s05_four {K : Type u} [NonOrderedField K] : K :=
+def pv_s05_four {K : Type u} [NonOrderedField K] : K :=
   ((1 : K) + 1) * ((1 : K) + 1)
 
 /-- Matched-load hybrid PV-TEG electrical output power:
     `P_hybrid(ΔT) = P_pv0 * (1 - β_pv * ΔT) + (S_teg * ΔT)^2 / (4 * R_teg)`. -/
-def m190_s05_pvTegHybridPower {K : Type u} [NonOrderedField K]
+def pv_s05_pvTegHybridPower {K : Type u} [NonOrderedField K]
     (P_pv0 beta_pv S_teg R_teg dT : K) : K :=
   P_pv0 * ((1 : K) - beta_pv * dT) +
-    m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg)
+    pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg)
 
 /-- Analytical Gouy–Stodola crossover temperature rise:
     `ΔT_crit = (4 * R_teg * P_pv0 * β_pv) / S_teg^2`. -/
-def m190_s05_pvTegDeltaTCrit {K : Type u} [NonOrderedField K]
+def pv_s05_pvTegDeltaTCrit {K : Type u} [NonOrderedField K]
     (P_pv0 beta_pv S_teg R_teg : K) : K :=
-  (m190_s05_four * R_teg * P_pv0 * beta_pv) / m190_s05_sq S_teg
+  (pv_s05_four * R_teg * P_pv0 * beta_pv) / pv_s05_sq S_teg
 
 /-- Gouy–Stodola exergy destruction rate `T_amb * (σ_opt + σ_joule + σ_fourier)`. -/
-def m190_s05_gouyStodolaExergyLoss {K : Type u} [NonOrderedField K]
+def pv_s05_gouyStodolaExergyLoss {K : Type u} [NonOrderedField K]
     (T_amb sigma_opt sigma_joule sigma_fourier : K) : K :=
   T_amb * (sigma_opt + sigma_joule + sigma_fourier)
 
-private theorem m190_s05_nof_pv_teg_diff_factor {K : Type u} [NonOrderedField K]
+private theorem pv_s05_nof_pv_teg_diff_factor {K : Type u} [NonOrderedField K]
     (P_pv0 beta_pv S_teg R_teg dT : K)
-    (h4R_ne : (m190_s05_four (K := K) * R_teg) ≠ (0 : K)) :
-    m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT - P_pv0 =
-      ((m190_s05_sq S_teg * dT - m190_s05_four * R_teg * P_pv0 * beta_pv) * dT) /
-        (m190_s05_four * R_teg) := by
-  unfold m190_s05_pvTegHybridPower
+    (h4R_ne : (pv_s05_four (K := K) * R_teg) ≠ (0 : K)) :
+    pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT - P_pv0 =
+      ((pv_s05_sq S_teg * dT - pv_s05_four * R_teg * P_pv0 * beta_pv) * dT) /
+        (pv_s05_four * R_teg) := by
+  unfold pv_s05_pvTegHybridPower
   have hPV : P_pv0 * ((1 : K) - beta_pv * dT) - P_pv0 = -(P_pv0 * (beta_pv * dT)) := by
     rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.mul_one, NonOrderedField.sub_def,
         NonOrderedField.sub_def, NonOrderedField.add_comm P_pv0 (-(P_pv0 * (beta_pv * dT))),
@@ -7726,60 +7726,60 @@ private theorem m190_s05_nof_pv_teg_diff_factor {K : Type u} [NonOrderedField K]
         _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.add_zero]
   have hre :
       (P_pv0 * ((1 : K) - beta_pv * dT) +
-          m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg)) - P_pv0 =
-        m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg) - P_pv0 * (beta_pv * dT) := by
+          pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg)) - P_pv0 =
+        pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg) - P_pv0 * (beta_pv * dT) := by
     rw [NonOrderedField.sub_def, NonOrderedField.add_comm (P_pv0 * ((1 : K) - beta_pv * dT)),
-        NonOrderedField.add_assoc (m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg)),
+        NonOrderedField.add_assoc (pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg)),
         ← NonOrderedField.sub_def (P_pv0 * ((1 : K) - beta_pv * dT)) P_pv0, hPV,
         ← NonOrderedField.sub_def]
   rw [hre]
   have hden_eq :
       P_pv0 * (beta_pv * dT) =
-        ((m190_s05_four * R_teg) * (P_pv0 * (beta_pv * dT))) / (m190_s05_four * R_teg) := by
-    rw [NonOrderedField.div_def, NonOrderedField.mul_comm (m190_s05_four * R_teg),
+        ((pv_s05_four * R_teg) * (P_pv0 * (beta_pv * dT))) / (pv_s05_four * R_teg) := by
+    rw [NonOrderedField.div_def, NonOrderedField.mul_comm (pv_s05_four * R_teg),
         NonOrderedField.mul_assoc,
-        NonOrderedField.mul_comm (m190_s05_four * R_teg) (NonOrderedField.inv _),
-        NonOrderedField.inv_mul_cancel h4R_ne, m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
-  calc m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg) - P_pv0 * (beta_pv * dT)
-      = m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg) -
-          ((m190_s05_four * R_teg) * (P_pv0 * (beta_pv * dT))) / (m190_s05_four * R_teg) := by
-          exact congrArg (fun x => m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg) - x) hden_eq
-    _ = (m190_s05_sq (S_teg * dT) - (m190_s05_four * R_teg) * (P_pv0 * (beta_pv * dT))) *
-          NonOrderedField.inv (m190_s05_four * R_teg) := by
+        NonOrderedField.mul_comm (pv_s05_four * R_teg) (NonOrderedField.inv _),
+        NonOrderedField.inv_mul_cancel h4R_ne, pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+  calc pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg) - P_pv0 * (beta_pv * dT)
+      = pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg) -
+          ((pv_s05_four * R_teg) * (P_pv0 * (beta_pv * dT))) / (pv_s05_four * R_teg) := by
+          exact congrArg (fun x => pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg) - x) hden_eq
+    _ = (pv_s05_sq (S_teg * dT) - (pv_s05_four * R_teg) * (P_pv0 * (beta_pv * dT))) *
+          NonOrderedField.inv (pv_s05_four * R_teg) := by
           rw [NonOrderedField.div_def, NonOrderedField.div_def, ← _root_.AxiomaticCircuits.NonOrderedField.sub_mul]
-    _ = ((m190_s05_sq S_teg * dT - m190_s05_four * R_teg * P_pv0 * beta_pv) * dT) *
-          NonOrderedField.inv (m190_s05_four * R_teg) := by
+    _ = ((pv_s05_sq S_teg * dT - pv_s05_four * R_teg * P_pv0 * beta_pv) * dT) *
+          NonOrderedField.inv (pv_s05_four * R_teg) := by
           congr 1
           rw [_root_.AxiomaticCircuits.NonOrderedField.sub_mul]
-          have h1 : m190_s05_sq (S_teg * dT) = (m190_s05_sq S_teg * dT) * dT := by
-            unfold m190_s05_sq
+          have h1 : pv_s05_sq (S_teg * dT) = (pv_s05_sq S_teg * dT) * dT := by
+            unfold pv_s05_sq
             rw [NonOrderedField.mul_assoc S_teg dT (S_teg * dT),
                 NonOrderedField.mul_comm dT (S_teg * dT),
                 ← NonOrderedField.mul_assoc S_teg (S_teg * dT) dT,
                 ← NonOrderedField.mul_assoc S_teg S_teg dT]
           have h2 :
-              (m190_s05_four * R_teg) * (P_pv0 * (beta_pv * dT)) =
-                (m190_s05_four * R_teg * P_pv0 * beta_pv) * dT := by
-            rw [← NonOrderedField.mul_assoc (m190_s05_four * R_teg) P_pv0 (beta_pv * dT),
-                ← NonOrderedField.mul_assoc (m190_s05_four * R_teg * P_pv0) beta_pv dT]
+              (pv_s05_four * R_teg) * (P_pv0 * (beta_pv * dT)) =
+                (pv_s05_four * R_teg * P_pv0 * beta_pv) * dT := by
+            rw [← NonOrderedField.mul_assoc (pv_s05_four * R_teg) P_pv0 (beta_pv * dT),
+                ← NonOrderedField.mul_assoc (pv_s05_four * R_teg * P_pv0) beta_pv dT]
           rw [h1, h2]
-    _ = ((m190_s05_sq S_teg * dT - m190_s05_four * R_teg * P_pv0 * beta_pv) * dT) /
-          (m190_s05_four * R_teg) := by
+    _ = ((pv_s05_sq S_teg * dT - pv_s05_four * R_teg * P_pv0 * beta_pv) * dT) /
+          (pv_s05_four * R_teg) := by
           rw [← NonOrderedField.div_def]
 
-private theorem m190_s05_ord_four_pos {F : Type u} [OrderedField F] :
-    (0 : F) < m190_s05_four (K := F) := by
-  unfold m190_s05_four
+private theorem pv_s05_ord_four_pos {F : Type u} [OrderedField F] :
+    (0 : F) < pv_s05_four (K := F) := by
+  unfold pv_s05_four
   have h1 : (0 : F) < (1 : F) := OrderedField.zero_lt_one
   have h2 : (0 : F) < (1 : F) + 1 := add_pos h1 h1
   exact OrderedField.mul_pos h2 h2
 
-private theorem m190_s05_ord_sq_pos {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) < x) :
-    (0 : F) < m190_s05_sq x := by
-  unfold m190_s05_sq
+private theorem pv_s05_ord_sq_pos {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) < x) :
+    (0 : F) < pv_s05_sq x := by
+  unfold pv_s05_sq
   exact OrderedField.mul_pos hx hx
 
-private theorem m190_s05_ord_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
+private theorem pv_s05_ord_inv_pos {F : Type u} [OrderedField F] {a : F} (ha : (0 : F) < a) :
     (0 : F) < NonOrderedField.inv a := by
   have hne : a ≠ (0 : F) := ne_of_gt ha
   cases OrderedField.lt_trichotomy (0 : F) (NonOrderedField.inv a) with
@@ -7790,7 +7790,7 @@ private theorem m190_s05_ord_inv_pos {F : Type u} [OrderedField F] {a : F} (ha :
       have hmul : a * NonOrderedField.inv a = (0 : F) := by
         rw [← hzero, _root_.AxiomaticCircuits.NonOrderedField.mul_zero]
       rw [NonOrderedField.mul_comm a (NonOrderedField.inv a),
-          NonOrderedField.inv_mul_cancel hne, m190_s05_nof_o] at hmul
+          NonOrderedField.inv_mul_cancel hne, pv_s05_nof_o] at hmul
       exact False.elim (ne_of_gt OrderedField.zero_lt_one hmul)
     | inr hneg =>
       have hpos : (0 : F) < -NonOrderedField.inv a := by
@@ -7799,23 +7799,23 @@ private theorem m190_s05_ord_inv_pos {F : Type u} [OrderedField F] {a : F} (ha :
         exact h
       have hprod_pos : (0 : F) < a * (-NonOrderedField.inv a) := OrderedField.mul_pos ha hpos
       rw [_root_.AxiomaticCircuits.NonOrderedField.mul_neg, NonOrderedField.mul_comm a (NonOrderedField.inv a),
-          NonOrderedField.inv_mul_cancel hne, m190_s05_nof_o] at hprod_pos
+          NonOrderedField.inv_mul_cancel hne, pv_s05_nof_o] at hprod_pos
       have hbad := OrderedField.add_lt_add_left hprod_pos (1 : F)
       rw [_root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_neg_cancel] at hbad
       exact False.elim (OrderedField.lt_irrefl (0 : F) (OrderedField.lt_trans OrderedField.zero_lt_one hbad))
 
 
 
-private theorem m190_s05_ord_lt_of_mul_lt_mul_pos_left {F : Type u} [OrderedField F]
+private theorem pv_s05_ord_lt_of_mul_lt_mul_pos_left {F : Type u} [OrderedField F]
     {c a b : F} (hc : (0 : F) < c) (h : c * a < c * b) : a < b := by
-  have hinv : (0 : F) < NonOrderedField.inv c := m190_s05_ord_inv_pos hc
+  have hinv : (0 : F) < NonOrderedField.inv c := pv_s05_ord_inv_pos hc
   have hne : c ≠ (0 : F) := ne_of_gt hc
   have hm := sub_pos_of_lt h
   rw [← _root_.AxiomaticCircuits.NonOrderedField.mul_sub] at hm
   have hba : (0 : F) < b - a := by
     have h1 := OrderedField.mul_pos hinv hm
     rw [← NonOrderedField.mul_assoc, NonOrderedField.inv_mul_cancel hne,
-        m190_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at h1
+        pv_s05_nof_o, _root_.AxiomaticCircuits.one_mul] at h1
     exact h1
   exact (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff).mp hba
 
@@ -7823,42 +7823,42 @@ private theorem m190_s05_ord_lt_of_mul_lt_mul_pos_left {F : Type u} [OrderedFiel
     when `0 < ΔT < ΔT_crit = (4 * R_teg * P_pv0 * β_pv) / S_teg^2`,
     the matched TEG electrical harvest is strictly smaller than the PV thermal derating loss,
     so the hybrid stack produces strictly less power than a bare heatsinked solar cell. -/
-theorem m190_s05_subcritical_pv_teg_thermal_blanket_power_penalty_nogo
+theorem pv_s05_subcritical_pv_teg_thermal_blanket_power_penalty_nogo
     {F : Type u} [OrderedField F]
     {P_pv0 beta_pv S_teg R_teg dT : F}
     (hP0 : (0 : F) < P_pv0) (hbeta : (0 : F) < beta_pv)
     (hS : (0 : F) < S_teg) (hR : (0 : F) < R_teg) (hdT : (0 : F) < dT)
-    (hsub : dT < m190_s05_pvTegDeltaTCrit P_pv0 beta_pv S_teg R_teg) :
-    let P_teg := m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg)
+    (hsub : dT < pv_s05_pvTegDeltaTCrit P_pv0 beta_pv S_teg R_teg) :
+    let P_teg := pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg)
     let P_loss := P_pv0 * beta_pv * dT
-    let P_hyb := m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT
+    let P_hyb := pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT
     P_teg < P_loss ∧
     P_hyb < P_pv0 ∧
     (0 : F) < P_pv0 * beta_pv ∧
     P_pv0 - P_hyb =
-      ((m190_s05_four * R_teg * P_pv0 * beta_pv - m190_s05_sq S_teg * dT) * dT) /
-        (m190_s05_four * R_teg) := by
+      ((pv_s05_four * R_teg * P_pv0 * beta_pv - pv_s05_sq S_teg * dT) * dT) /
+        (pv_s05_four * R_teg) := by
   dsimp only
-  have h4pos : (0 : F) < m190_s05_four (K := F) := m190_s05_ord_four_pos
-  have h4R_pos : (0 : F) < m190_s05_four * R_teg := OrderedField.mul_pos h4pos hR
-  have h4R_ne : m190_s05_four * R_teg ≠ (0 : F) := ne_of_gt h4R_pos
-  have hS2_pos : (0 : F) < m190_s05_sq S_teg := m190_s05_ord_sq_pos hS
-  have hS2_ne : m190_s05_sq S_teg ≠ (0 : F) := ne_of_gt hS2_pos
-  have hnum_lt : m190_s05_sq S_teg * dT < m190_s05_four * R_teg * P_pv0 * beta_pv := by
+  have h4pos : (0 : F) < pv_s05_four (K := F) := pv_s05_ord_four_pos
+  have h4R_pos : (0 : F) < pv_s05_four * R_teg := OrderedField.mul_pos h4pos hR
+  have h4R_ne : pv_s05_four * R_teg ≠ (0 : F) := ne_of_gt h4R_pos
+  have hS2_pos : (0 : F) < pv_s05_sq S_teg := pv_s05_ord_sq_pos hS
+  have hS2_ne : pv_s05_sq S_teg ≠ (0 : F) := ne_of_gt hS2_pos
+  have hnum_lt : pv_s05_sq S_teg * dT < pv_s05_four * R_teg * P_pv0 * beta_pv := by
     have hpos := sub_pos_of_lt hsub
     have hmul := OrderedField.mul_pos hS2_pos hpos
     rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub] at hmul
-    unfold m190_s05_pvTegDeltaTCrit at hmul
-    rw [m190_s05_nof_mul_div_cancel _ _ hS2_ne] at hmul
+    unfold pv_s05_pvTegDeltaTCrit at hmul
+    rw [pv_s05_nof_mul_div_cancel _ _ hS2_ne] at hmul
     exact (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff).mp hmul
   have hpen_eq :
-      P_pv0 - m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT =
-        ((m190_s05_four * R_teg * P_pv0 * beta_pv - m190_s05_sq S_teg * dT) * dT) /
-          (m190_s05_four * R_teg) := by
-    have hfac := m190_s05_nof_pv_teg_diff_factor P_pv0 beta_pv S_teg R_teg dT h4R_ne
+      P_pv0 - pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT =
+        ((pv_s05_four * R_teg * P_pv0 * beta_pv - pv_s05_sq S_teg * dT) * dT) /
+          (pv_s05_four * R_teg) := by
+    have hfac := pv_s05_nof_pv_teg_diff_factor P_pv0 beta_pv S_teg R_teg dT h4R_ne
     have hneg :
-        P_pv0 - m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT =
-          -(m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT - P_pv0) := by
+        P_pv0 - pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT =
+          -(pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT - P_pv0) := by
       rw [NonOrderedField.sub_def, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
           _root_.AxiomaticCircuits.NonOrderedField.neg_neg, NonOrderedField.add_comm]
     rw [hneg, hfac, NonOrderedField.div_def, NonOrderedField.div_def,
@@ -7868,17 +7868,17 @@ theorem m190_s05_subcritical_pv_teg_thermal_blanket_power_penalty_nogo
     congr 1
     rw [NonOrderedField.sub_def, NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
         _root_.AxiomaticCircuits.NonOrderedField.neg_neg, NonOrderedField.add_comm]
-  have hpen_pos : (0 : F) < P_pv0 - m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT := by
+  have hpen_pos : (0 : F) < P_pv0 - pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT := by
     rw [hpen_eq]
-    exact (_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right h4R_pos).mpr (OrderedField.mul_pos (sub_pos_of_lt hnum_lt) hdT)
-  have hhyb_lt : m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT < P_pv0 :=
+    exact (_root_.AxiomaticCircuits.shared_886_p09_nofOsc_div_pos_iff_of_pos_right h4R_pos).mpr (OrderedField.mul_pos (sub_pos_of_lt hnum_lt) hdT)
+  have hhyb_lt : pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT < P_pv0 :=
     (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff).mp hpen_pos
   have hteg_lt :
-      m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg) < P_pv0 * beta_pv * dT := by
+      pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg) < P_pv0 * beta_pv * dT := by
     have htmp :
-        P_pv0 * beta_pv * dT - m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg) =
-          P_pv0 - m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT := by
-      unfold m190_s05_pvTegHybridPower
+        P_pv0 * beta_pv * dT - pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg) =
+          P_pv0 - pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT := by
+      unfold pv_s05_pvTegHybridPower
       rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, _root_.AxiomaticCircuits.mul_one, ← NonOrderedField.mul_assoc P_pv0 beta_pv dT]
       have hgen : ∀ (a b c : F), a - ((a - b) + c) = b - c := by
         intro a b c
@@ -7888,8 +7888,8 @@ theorem m190_s05_subcritical_pv_teg_thermal_blanket_power_penalty_nogo
             ← NonOrderedField.add_assoc a (-a) b,
             _root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
       exact (hgen P_pv0 (P_pv0 * beta_pv * dT)
-        (m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg))).symm
-    have hsub_pos : (0 : F) < P_pv0 * beta_pv * dT - m190_s05_sq (S_teg * dT) / (m190_s05_four * R_teg) := by
+        (pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg))).symm
+    have hsub_pos : (0 : F) < P_pv0 * beta_pv * dT - pv_s05_sq (S_teg * dT) / (pv_s05_four * R_teg) := by
       rw [htmp]; exact hpen_pos
     exact (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff).mp hsub_pos
   exact ⟨hteg_lt, hhyb_lt, OrderedField.mul_pos hP0 hbeta, hpen_eq⟩
@@ -7899,64 +7899,64 @@ theorem m190_s05_subcritical_pv_teg_thermal_blanket_power_penalty_nogo
     (2) the sharp iff crossover `P_hybrid(ΔT) > P_pv0 ↔ ΔT > ΔT_crit`, AND
     (3) strict positivity of total Gouy–Stodola exergy destruction
         `T_amb * (σ_opt + σ_joule + σ_fourier) > 0`. -/
-theorem m190_s05_gouy_stodola_pv_teg_hybrid_exergy_crossover
+theorem pv_s05_gouy_stodola_pv_teg_hybrid_exergy_crossover
     {F : Type u} [OrderedField F]
     {P_pv0 beta_pv S_teg R_teg dT T_amb sigma_opt sigma_joule sigma_fourier : F}
     (hP0 : (0 : F) < P_pv0) (hbeta : (0 : F) < beta_pv)
     (hS : (0 : F) < S_teg) (hR : (0 : F) < R_teg) (hdT : (0 : F) < dT)
     (hTamb : (0 : F) < T_amb) (hs_opt : (0 : F) < sigma_opt)
     (hs_joule : (0 : F) < sigma_joule) (hs_fourier : (0 : F) < sigma_fourier) :
-    let P_hyb := m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT
-    let dT_crit := m190_s05_pvTegDeltaTCrit P_pv0 beta_pv S_teg R_teg
+    let P_hyb := pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT
+    let dT_crit := pv_s05_pvTegDeltaTCrit P_pv0 beta_pv S_teg R_teg
     P_hyb - P_pv0 =
-      ((m190_s05_sq S_teg * dT - m190_s05_four * R_teg * P_pv0 * beta_pv) * dT) /
-        (m190_s05_four * R_teg) ∧
+      ((pv_s05_sq S_teg * dT - pv_s05_four * R_teg * P_pv0 * beta_pv) * dT) /
+        (pv_s05_four * R_teg) ∧
     (P_pv0 < P_hyb ↔ dT_crit < dT) ∧
     (0 : F) < P_pv0 * beta_pv ∧
-    (0 : F) < m190_s05_gouyStodolaExergyLoss T_amb sigma_opt sigma_joule sigma_fourier := by
+    (0 : F) < pv_s05_gouyStodolaExergyLoss T_amb sigma_opt sigma_joule sigma_fourier := by
   dsimp only
-  have h4pos : (0 : F) < m190_s05_four (K := F) := m190_s05_ord_four_pos
-  have h4R_pos : (0 : F) < m190_s05_four * R_teg := OrderedField.mul_pos h4pos hR
-  have h4R_ne : m190_s05_four * R_teg ≠ (0 : F) := ne_of_gt h4R_pos
-  have hS2_pos : (0 : F) < m190_s05_sq S_teg := m190_s05_ord_sq_pos hS
-  have hS2_ne : m190_s05_sq S_teg ≠ (0 : F) := ne_of_gt hS2_pos
-  have hfac := m190_s05_nof_pv_teg_diff_factor P_pv0 beta_pv S_teg R_teg dT h4R_ne
+  have h4pos : (0 : F) < pv_s05_four (K := F) := pv_s05_ord_four_pos
+  have h4R_pos : (0 : F) < pv_s05_four * R_teg := OrderedField.mul_pos h4pos hR
+  have h4R_ne : pv_s05_four * R_teg ≠ (0 : F) := ne_of_gt h4R_pos
+  have hS2_pos : (0 : F) < pv_s05_sq S_teg := pv_s05_ord_sq_pos hS
+  have hS2_ne : pv_s05_sq S_teg ≠ (0 : F) := ne_of_gt hS2_pos
+  have hfac := pv_s05_nof_pv_teg_diff_factor P_pv0 beta_pv S_teg R_teg dT h4R_ne
   have hiff :
-      P_pv0 < m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT ↔
-        m190_s05_pvTegDeltaTCrit P_pv0 beta_pv S_teg R_teg < dT := by
+      P_pv0 < pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT ↔
+        pv_s05_pvTegDeltaTCrit P_pv0 beta_pv S_teg R_teg < dT := by
     constructor
     · intro h
-      have h1 : (0 : F) < m190_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT - P_pv0 :=
+      have h1 : (0 : F) < pv_s05_pvTegHybridPower P_pv0 beta_pv S_teg R_teg dT - P_pv0 :=
         sub_pos_of_lt h
       rw [hfac] at h1
-      have h2 := (_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right h4R_pos).mp h1
-      have hsub_pos : (0 : F) < m190_s05_sq S_teg * dT - m190_s05_four * R_teg * P_pv0 * beta_pv :=
-        m190_s05_ord_lt_of_mul_lt_mul_pos_left hdT (by
+      have h2 := (_root_.AxiomaticCircuits.shared_886_p09_nofOsc_div_pos_iff_of_pos_right h4R_pos).mp h1
+      have hsub_pos : (0 : F) < pv_s05_sq S_teg * dT - pv_s05_four * R_teg * P_pv0 * beta_pv :=
+        pv_s05_ord_lt_of_mul_lt_mul_pos_left hdT (by
           rw [NonOrderedField.mul_comm dT (0 : F), _root_.AxiomaticCircuits.NonOrderedField.zero_mul,
               NonOrderedField.mul_comm dT]; exact h2)
-      have hlt : m190_s05_four * R_teg * P_pv0 * beta_pv < m190_s05_sq S_teg * dT :=
+      have hlt : pv_s05_four * R_teg * P_pv0 * beta_pv < pv_s05_sq S_teg * dT :=
         (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff).mp hsub_pos
-      exact m190_s05_ord_lt_of_mul_lt_mul_pos_left hS2_pos (by
-        unfold m190_s05_pvTegDeltaTCrit
-        rw [m190_s05_nof_mul_div_cancel _ _ hS2_ne]
+      exact pv_s05_ord_lt_of_mul_lt_mul_pos_left hS2_pos (by
+        unfold pv_s05_pvTegDeltaTCrit
+        rw [pv_s05_nof_mul_div_cancel _ _ hS2_ne]
         exact hlt)
     · intro h
       have hmul := OrderedField.mul_pos hS2_pos (sub_pos_of_lt h)
       rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub] at hmul
-      unfold m190_s05_pvTegDeltaTCrit at hmul
-      rw [m190_s05_nof_mul_div_cancel _ _ hS2_ne] at hmul
-      have h2 := (_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right h4R_pos).mpr (OrderedField.mul_pos hmul hdT)
+      unfold pv_s05_pvTegDeltaTCrit at hmul
+      rw [pv_s05_nof_mul_div_cancel _ _ hS2_ne] at hmul
+      have h2 := (_root_.AxiomaticCircuits.shared_886_p09_nofOsc_div_pos_iff_of_pos_right h4R_pos).mpr (OrderedField.mul_pos hmul hdT)
       rw [← hfac] at h2
       exact (_root_.AxiomaticCircuits.shared_196_p01_sub_pos_iff).mp h2
   have hgs :
-      (0 : F) < m190_s05_gouyStodolaExergyLoss T_amb sigma_opt sigma_joule sigma_fourier := by
-    unfold m190_s05_gouyStodolaExergyLoss
+      (0 : F) < pv_s05_gouyStodolaExergyLoss T_amb sigma_opt sigma_joule sigma_fourier := by
+    unfold pv_s05_gouyStodolaExergyLoss
     exact OrderedField.mul_pos hTamb (add_pos (add_pos hs_opt hs_joule) hs_fourier)
   exact ⟨hfac, hiff, OrderedField.mul_pos hP0 hbeta, hgs⟩
 
-/-- Universal `m177_CommRingCore` numerator factorization for the PV-TEG crossover:
+/-- Universal `smc_CommRingCore` numerator factorization for the PV-TEG crossover:
     `S_teg^2 * ΔT^2 - 4 * R_teg * P_pv0 * β_pv * ΔT = (S_teg^2 * ΔT - 4 * R_teg * P_pv0 * β_pv) * ΔT`. -/
-theorem m190_s05_commring_pv_teg_crossover_num {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s05_commring_pv_teg_crossover_num {R : Type u} (C : smc_CommRingCore R)
     (P_pv0 beta_pv S_teg R_teg dT : R) :
     C.sub (C.mul (C.mul S_teg dT) (C.mul S_teg dT))
           (C.mul (C.mul (C.mul (C.mul (C.add C.one C.one) (C.add C.one C.one)) R_teg)
@@ -7998,7 +7998,7 @@ theorem m190_s05_commring_pv_teg_crossover_num {R : Type u} (C : m177_CommRingCo
 
 /-- Concrete `GF(5)` witness of the universal PV-TEG crossover numerator factorization
     via `univGF5CommRingCore`. -/
-theorem m190_s05_gf5_pv_teg_crossover_witness :
+theorem pv_s05_gf5_pv_teg_crossover_witness :
     let C := univGF5CommRingCore
     C.sub (C.mul (C.mul GF5.z2 GF5.z1) (C.mul GF5.z2 GF5.z1))
           (C.mul (C.mul (C.mul (C.mul (C.add C.one C.one) (C.add C.one C.one)) GF5.z1)
@@ -8007,7 +8007,7 @@ theorem m190_s05_gf5_pv_teg_crossover_witness :
                    (C.mul (C.mul (C.mul (C.add C.one C.one) (C.add C.one C.one)) GF5.z1)
                           (C.mul GF5.z1 GF5.z1)))
             GF5.z1 :=
-  m190_s05_commring_pv_teg_crossover_num univGF5CommRingCore
+  pv_s05_commring_pv_teg_crossover_num univGF5CommRingCore
     GF5.z1 GF5.z1 GF5.z2 GF5.z1 GF5.z1
 
 
@@ -8016,28 +8016,28 @@ theorem m190_s05_gf5_pv_teg_crossover_witness :
 -/
 
 /-- Motional Lorentz EMF across a conductive tether: `V_emf = B_geo * L_teth * v_orb`. -/
-def m190_s05_motionalEmf {K : Type u} [NonOrderedField K] (B_geo L_teth v_orb : K) : K :=
+def pv_s05_motionalEmf {K : Type u} [NonOrderedField K] (B_geo L_teth v_orb : K) : K :=
   B_geo * L_teth * v_orb
 
 /-- Net tether current driven by bus voltage `V_pv` against motional EMF `V_emf`. -/
-def m190_s05_tetherCurrent {K : Type u} [NonOrderedField K] (V_pv V_emf R_teth : K) : K :=
+def pv_s05_tetherCurrent {K : Type u} [NonOrderedField K] (V_pv V_emf R_teth : K) : K :=
   (V_pv - V_emf) / R_teth
 
 /-- Exact electro-mechanical Tellegen power balance over any `[NonOrderedField K]`:
     `V_pv * I_teth = V_emf * I_teth + R_teth * I_teth^2`. -/
-theorem m190_s05_nof_tether_tellegen_balance {K : Type u} [NonOrderedField K]
+theorem pv_s05_nof_tether_tellegen_balance {K : Type u} [NonOrderedField K]
     (V_pv V_emf R_teth : K) (hR_ne : R_teth ≠ (0 : K)) :
-    let I_teth := m190_s05_tetherCurrent V_pv V_emf R_teth
-    V_pv * I_teth = V_emf * I_teth + R_teth * m190_s05_sq I_teth := by
+    let I_teth := pv_s05_tetherCurrent V_pv V_emf R_teth
+    V_pv * I_teth = V_emf * I_teth + R_teth * pv_s05_sq I_teth := by
   dsimp only
-  have hRI : R_teth * m190_s05_tetherCurrent V_pv V_emf R_teth = V_pv - V_emf := by
-    unfold m190_s05_tetherCurrent
+  have hRI : R_teth * pv_s05_tetherCurrent V_pv V_emf R_teth = V_pv - V_emf := by
+    unfold pv_s05_tetherCurrent
     rw [NonOrderedField.div_def, NonOrderedField.mul_comm R_teth,
         NonOrderedField.mul_assoc,
-        NonOrderedField.inv_mul_cancel hR_ne, m190_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
-  have hsq : R_teth * m190_s05_sq (m190_s05_tetherCurrent V_pv V_emf R_teth) =
-      (V_pv - V_emf) * m190_s05_tetherCurrent V_pv V_emf R_teth := by
-    unfold m190_s05_sq
+        NonOrderedField.inv_mul_cancel hR_ne, pv_s05_nof_o, _root_.AxiomaticCircuits.mul_one]
+  have hsq : R_teth * pv_s05_sq (pv_s05_tetherCurrent V_pv V_emf R_teth) =
+      (V_pv - V_emf) * pv_s05_tetherCurrent V_pv V_emf R_teth := by
+    unfold pv_s05_sq
     rw [← NonOrderedField.mul_assoc R_teth, hRI]
   rw [hsq, ← NonOrderedField.right_distrib, NonOrderedField.sub_def,
       NonOrderedField.add_comm V_pv (-V_emf),
@@ -8047,51 +8047,51 @@ theorem m190_s05_nof_tether_tellegen_balance {K : Type u} [NonOrderedField K]
 /-- Unpowered conductive tether eddy/orbital-drag no-go:
     when `V_pv = 0`, the shorted tether carries `I_drag = -V_emf / R_teth < 0`
     and suffers strictly negative orbital mechanical power `P_mech = -(V_emf^2 / R_teth) < 0`. -/
-theorem m190_s05_unpowered_conductive_tether_eddy_orbital_drag_nogo
+theorem pv_s05_unpowered_conductive_tether_eddy_orbital_drag_nogo
     {F : Type u} [OrderedField F]
     {B_geo L_teth v_orb R_teth : F}
     (hB : (0 : F) < B_geo) (hL : (0 : F) < L_teth)
     (hv : (0 : F) < v_orb) (hR : (0 : F) < R_teth) :
-    let V_emf := m190_s05_motionalEmf B_geo L_teth v_orb
-    let I_drag := m190_s05_tetherCurrent (0 : F) V_emf R_teth
+    let V_emf := pv_s05_motionalEmf B_geo L_teth v_orb
+    let I_drag := pv_s05_tetherCurrent (0 : F) V_emf R_teth
     (0 : F) < V_emf ∧
     I_drag = -(V_emf / R_teth) ∧
     I_drag < (0 : F) ∧
-    V_emf * I_drag = -(m190_s05_sq V_emf / R_teth) ∧
+    V_emf * I_drag = -(pv_s05_sq V_emf / R_teth) ∧
     V_emf * I_drag < (0 : F) := by
   dsimp only
-  have hV_pos : (0 : F) < m190_s05_motionalEmf B_geo L_teth v_orb := by
-    unfold m190_s05_motionalEmf
+  have hV_pos : (0 : F) < pv_s05_motionalEmf B_geo L_teth v_orb := by
+    unfold pv_s05_motionalEmf
     exact OrderedField.mul_pos (OrderedField.mul_pos hB hL) hv
   have hI_eq :
-      m190_s05_tetherCurrent (0 : F) (m190_s05_motionalEmf B_geo L_teth v_orb) R_teth =
-        -(m190_s05_motionalEmf B_geo L_teth v_orb / R_teth) := by
-    unfold m190_s05_tetherCurrent
+      pv_s05_tetherCurrent (0 : F) (pv_s05_motionalEmf B_geo L_teth v_orb) R_teth =
+        -(pv_s05_motionalEmf B_geo L_teth v_orb / R_teth) := by
+    unfold pv_s05_tetherCurrent
     rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.zero_add,
         NonOrderedField.div_def, NonOrderedField.div_def, _root_.AxiomaticCircuits.NonOrderedField.neg_mul]
-  have hdiv_pos : (0 : F) < m190_s05_motionalEmf B_geo L_teth v_orb / R_teth :=
-    (_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right hR).mpr hV_pos
+  have hdiv_pos : (0 : F) < pv_s05_motionalEmf B_geo L_teth v_orb / R_teth :=
+    (_root_.AxiomaticCircuits.shared_886_p09_nofOsc_div_pos_iff_of_pos_right hR).mpr hV_pos
   have hneg_lt : ∀ {x : F}, (0 : F) < x → -x < (0 : F) := by
     intro x hx
     have h := OrderedField.add_lt_add_left hx (-x)
     rw [_root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.neg_add_cancel] at h
     exact h
   have hI_lt :
-      m190_s05_tetherCurrent (0 : F) (m190_s05_motionalEmf B_geo L_teth v_orb) R_teth < (0 : F) := by
+      pv_s05_tetherCurrent (0 : F) (pv_s05_motionalEmf B_geo L_teth v_orb) R_teth < (0 : F) := by
     rw [hI_eq]
     exact hneg_lt hdiv_pos
   have hP_eq :
-      m190_s05_motionalEmf B_geo L_teth v_orb *
-        m190_s05_tetherCurrent (0 : F) (m190_s05_motionalEmf B_geo L_teth v_orb) R_teth =
-        -(m190_s05_sq (m190_s05_motionalEmf B_geo L_teth v_orb) / R_teth) := by
+      pv_s05_motionalEmf B_geo L_teth v_orb *
+        pv_s05_tetherCurrent (0 : F) (pv_s05_motionalEmf B_geo L_teth v_orb) R_teth =
+        -(pv_s05_sq (pv_s05_motionalEmf B_geo L_teth v_orb) / R_teth) := by
     rw [hI_eq, _root_.AxiomaticCircuits.NonOrderedField.mul_neg, NonOrderedField.div_def, NonOrderedField.div_def,
         ← NonOrderedField.mul_assoc]
     rfl
   have hP_lt :
-      m190_s05_motionalEmf B_geo L_teth v_orb *
-        m190_s05_tetherCurrent (0 : F) (m190_s05_motionalEmf B_geo L_teth v_orb) R_teth < (0 : F) := by
+      pv_s05_motionalEmf B_geo L_teth v_orb *
+        pv_s05_tetherCurrent (0 : F) (pv_s05_motionalEmf B_geo L_teth v_orb) R_teth < (0 : F) := by
     rw [hP_eq]
-    exact hneg_lt ((_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right hR).mpr (m190_s05_ord_sq_pos hV_pos))
+    exact hneg_lt ((_root_.AxiomaticCircuits.shared_886_p09_nofOsc_div_pos_iff_of_pos_right hR).mpr (pv_s05_ord_sq_pos hV_pos))
   exact ⟨hV_pos, hI_eq, hI_lt, hP_eq, hP_lt⟩
 
 /-- Driven electrodynamic tether Lorentz power balance & eclipse motional-EMF harvest:
@@ -8101,52 +8101,52 @@ theorem m190_s05_unpowered_conductive_tether_eddy_orbital_drag_nogo
         `V_pv * I_teth = P_mech + R_teth * I_teth^2`, AND
     (3) reverses cleanly in eclipse (`0 < V_bus_eclipse < V_emf`) to harvest positive
         electrical power `P_elec_eclipse = V_bus_eclipse * ((V_emf - V_bus_eclipse) / R_teth) > 0`. -/
-theorem m190_s05_sbsp_electrodynamic_tether_propellantless_solar_reboost
+theorem pv_s05_sbsp_electrodynamic_tether_propellantless_solar_reboost
     {F : Type u} [OrderedField F]
     {B_geo L_teth v_orb R_teth V_pv V_bus_eclipse : F}
     (hB : (0 : F) < B_geo) (hL : (0 : F) < L_teth)
     (hv : (0 : F) < v_orb) (hR : (0 : F) < R_teth)
-    (hboost : m190_s05_motionalEmf B_geo L_teth v_orb < V_pv)
+    (hboost : pv_s05_motionalEmf B_geo L_teth v_orb < V_pv)
     (hecl_pos : (0 : F) < V_bus_eclipse)
-    (hecl_lt : V_bus_eclipse < m190_s05_motionalEmf B_geo L_teth v_orb) :
-    let V_emf := m190_s05_motionalEmf B_geo L_teth v_orb
-    let I_teth := m190_s05_tetherCurrent V_pv V_emf R_teth
+    (hecl_lt : V_bus_eclipse < pv_s05_motionalEmf B_geo L_teth v_orb) :
+    let V_emf := pv_s05_motionalEmf B_geo L_teth v_orb
+    let I_teth := pv_s05_tetherCurrent V_pv V_emf R_teth
     let P_mech := V_emf * I_teth
     let P_elec_eclipse := V_bus_eclipse * ((V_emf - V_bus_eclipse) / R_teth)
     P_mech = (V_emf * (V_pv - V_emf)) / R_teth ∧
     (0 : F) < P_mech ∧
-    V_pv * I_teth = P_mech + R_teth * m190_s05_sq I_teth ∧
+    V_pv * I_teth = P_mech + R_teth * pv_s05_sq I_teth ∧
     (0 : F) < P_elec_eclipse := by
   dsimp only
-  have hV_pos : (0 : F) < m190_s05_motionalEmf B_geo L_teth v_orb := by
-    unfold m190_s05_motionalEmf
+  have hV_pos : (0 : F) < pv_s05_motionalEmf B_geo L_teth v_orb := by
+    unfold pv_s05_motionalEmf
     exact OrderedField.mul_pos (OrderedField.mul_pos hB hL) hv
   have hR_ne : R_teth ≠ (0 : F) := ne_of_gt hR
   have hP_eq :
-      m190_s05_motionalEmf B_geo L_teth v_orb *
-        m190_s05_tetherCurrent V_pv (m190_s05_motionalEmf B_geo L_teth v_orb) R_teth =
-        (m190_s05_motionalEmf B_geo L_teth v_orb *
-          (V_pv - m190_s05_motionalEmf B_geo L_teth v_orb)) / R_teth := by
-    unfold m190_s05_tetherCurrent
+      pv_s05_motionalEmf B_geo L_teth v_orb *
+        pv_s05_tetherCurrent V_pv (pv_s05_motionalEmf B_geo L_teth v_orb) R_teth =
+        (pv_s05_motionalEmf B_geo L_teth v_orb *
+          (V_pv - pv_s05_motionalEmf B_geo L_teth v_orb)) / R_teth := by
+    unfold pv_s05_tetherCurrent
     rw [NonOrderedField.div_def, NonOrderedField.div_def, ← NonOrderedField.mul_assoc]
   have hP_pos :
-      (0 : F) < m190_s05_motionalEmf B_geo L_teth v_orb *
-        m190_s05_tetherCurrent V_pv (m190_s05_motionalEmf B_geo L_teth v_orb) R_teth := by
+      (0 : F) < pv_s05_motionalEmf B_geo L_teth v_orb *
+        pv_s05_tetherCurrent V_pv (pv_s05_motionalEmf B_geo L_teth v_orb) R_teth := by
     rw [hP_eq]
-    exact (_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right hR).mpr (OrderedField.mul_pos hV_pos (sub_pos_of_lt hboost))
-  have htel := m190_s05_nof_tether_tellegen_balance V_pv
-    (m190_s05_motionalEmf B_geo L_teth v_orb) R_teth hR_ne
+    exact (_root_.AxiomaticCircuits.shared_886_p09_nofOsc_div_pos_iff_of_pos_right hR).mpr (OrderedField.mul_pos hV_pos (sub_pos_of_lt hboost))
+  have htel := pv_s05_nof_tether_tellegen_balance V_pv
+    (pv_s05_motionalEmf B_geo L_teth v_orb) R_teth hR_ne
   have hecl :
-      (0 : F) < V_bus_eclipse * ((m190_s05_motionalEmf B_geo L_teth v_orb - V_bus_eclipse) / R_teth) :=
-    OrderedField.mul_pos hecl_pos ((_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right hR).mpr (sub_pos_of_lt hecl_lt))
+      (0 : F) < V_bus_eclipse * ((pv_s05_motionalEmf B_geo L_teth v_orb - V_bus_eclipse) / R_teth) :=
+    OrderedField.mul_pos hecl_pos ((_root_.AxiomaticCircuits.shared_886_p09_nofOsc_div_pos_iff_of_pos_right hR).mpr (sub_pos_of_lt hecl_lt))
   exact ⟨hP_eq, hP_pos, htel, hecl⟩
 
 /-- Concrete `GF(5)` witness of the electro-mechanical Tellegen power balance
     for the SBSP electrodynamic tether (`V_pv = 4`, `V_emf = 2`, `R_teth = 1`). -/
-theorem m190_s05_gf5_electrodynamic_tether_tellegen_witness :
-    let I_teth : GF5 := m190_s05_tetherCurrent GF5.z4 GF5.z2 GF5.z1
-    GF5.z4 * I_teth = GF5.z2 * I_teth + GF5.z1 * m190_s05_sq I_teth :=
-  m190_s05_nof_tether_tellegen_balance (K := GF5) GF5.z4 GF5.z2 GF5.z1 (by intro h; cases h)
+theorem pv_s05_gf5_electrodynamic_tether_tellegen_witness :
+    let I_teth : GF5 := pv_s05_tetherCurrent GF5.z4 GF5.z2 GF5.z1
+    GF5.z4 * I_teth = GF5.z2 * I_teth + GF5.z1 * pv_s05_sq I_teth :=
+  pv_s05_nof_tether_tellegen_balance (K := GF5) GF5.z4 GF5.z2 GF5.z1 (by intro h; cases h)
 
 
 end M190_JanusRadiativeCoHarvestersColdDampingAndOrbitalTethers
@@ -8162,7 +8162,7 @@ set_option autoImplicit false
 
 /-!
 ================================================================================
-TRACK S06 (`m190_s06_*`):
+TRACK S06 (`pv_s06_*`):
 Unified `SU(1,1)` Singlet-Fission / Quantum-Cutting Carrier Multiplication,
 Zero-Work Symplectic Ballistic Hot-Carrier Extraction, &
 Kerr-Polariton Two-Photon Parity-Protected `2T` Subharmonic Exciton Down-Converter
@@ -8178,55 +8178,55 @@ section TrackS06Helpers
 
 variable {F : Type u} [OrderedField F]
 
-private def m190_s06_sub_self_sub (a b : F) : a - (a - b) = b := by
+private def pv_s06_sub_self_sub (a b : F) : a - (a - b) = b := by
   rw [sub_eq_add_neg, sub_eq_add_neg, neg_add, neg_neg,
       ← OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.zero_add]
 
-private def m190_s06_mul_div_cancel_left (a : F) {b : F} (hb : b ≠ 0) :
+private def pv_s06_mul_div_cancel_left (a : F) {b : F} (hb : b ≠ 0) :
     b * (a / b) = a := by
   rw [div_eq_mul_inv, OrderedField.mul_comm a, ← OrderedField.mul_assoc]
   have hi : b * inv b = (1 : F) := OrderedField.mul_inv_cancel hb
   rw [hi, one_mul]
 
-private def m190_s06_eq_of_mul_left_cancel {a b c : F} (ha : a ≠ 0) (h : a * b = a * c) :
+private def pv_s06_eq_of_mul_left_cancel {a b c : F} (ha : a ≠ 0) (h : a * b = a * c) :
     b = c := by
   have h1 : inv a * (a * b) = inv a * (a * c) := congrArg (fun x => inv a * x) h
   have hi : inv a * a = (1 : F) := OrderedField.inv_mul_cancel ha
   rw [← OrderedField.mul_assoc, ← OrderedField.mul_assoc, hi, one_mul, one_mul] at h1
   exact h1
 
-private def m190_s06_ne_of_gt {a b : F} (h : b < a) : a ≠ b := by
+private def pv_s06_ne_of_gt {a b : F} (h : b < a) : a ≠ b := by
   intro heq; rw [heq] at h; exact OrderedField.lt_irrefl b h
 
-private def m190_s06_lt_add_of_pos_right {a b : F} (hb : (0 : F) < b) : a < a + b := by
+private def pv_s06_lt_add_of_pos_right {a b : F} (hb : (0 : F) < b) : a < a + b := by
   have h := OrderedField.add_lt_add_left hb a
   rw [add_zero] at h
   exact h
 
-private def m190_s06_add_pos {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a + b :=
-  OrderedField.lt_trans ha (m190_s06_lt_add_of_pos_right hb)
+private def pv_s06_add_pos {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) : (0 : F) < a + b :=
+  OrderedField.lt_trans ha (pv_s06_lt_add_of_pos_right hb)
 
-private def m190_s06_sub_pos_of_lt {a b : F} (h : a < b) : (0 : F) < b - a := by
+private def pv_s06_sub_pos_of_lt {a b : F} (h : a < b) : (0 : F) < b - a := by
   have h1 := OrderedField.add_lt_add_left h (-a)
   rw [neg_add_cancel, OrderedField.add_comm (-a) b, ← sub_eq_add_neg] at h1
   exact h1
 
-private def m190_s06_lt_of_sub_pos {a b : F} (h : (0 : F) < b - a) : a < b := by
+private def pv_s06_lt_of_sub_pos {a b : F} (h : (0 : F) < b - a) : a < b := by
   have h1 := OrderedField.add_lt_add_left h a
   rw [add_zero, sub_eq_add_neg, OrderedField.add_comm b (-a),
       ← OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.zero_add] at h1
   exact h1
 
-private def m190_s06_sub_nonneg_of_le {a b : F} (h : a ≤ b) : (0 : F) ≤ b - a := by
+private def pv_s06_sub_nonneg_of_le {a b : F} (h : a ≤ b) : (0 : F) ≤ b - a := by
   apply (OrderedField.le_def _ _).mpr
   cases (OrderedField.le_def _ _).mp h with
-  | inl hlt => exact Or.inl (m190_s06_sub_pos_of_lt hlt)
+  | inl hlt => exact Or.inl (pv_s06_sub_pos_of_lt hlt)
   | inr heq => exact Or.inr (by rw [heq, sub_self])
 
-private def m190_s06_le_of_sub_nonneg {a b : F} (h : (0 : F) ≤ b - a) : a ≤ b := by
+private def pv_s06_le_of_sub_nonneg {a b : F} (h : (0 : F) ≤ b - a) : a ≤ b := by
   apply (OrderedField.le_def _ _).mpr
   cases (OrderedField.le_def _ _).mp h with
-  | inl hlt => exact Or.inl (m190_s06_lt_of_sub_pos hlt)
+  | inl hlt => exact Or.inl (pv_s06_lt_of_sub_pos hlt)
   | inr heq =>
     right
     have h1 : a + 0 = a + (b - a) := congrArg (fun x => a + x) heq
@@ -8234,7 +8234,7 @@ private def m190_s06_le_of_sub_nonneg {a b : F} (h : (0 : F) ≤ b - a) : a ≤ 
         ← OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.zero_add] at h1
     exact h1
 
-private def m190_s06_mul_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) :
+private def pv_s06_mul_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) ≤ b) :
     (0 : F) ≤ a * b := by
   apply (OrderedField.le_def _ _).mpr
   cases (OrderedField.le_def _ _).mp ha with
@@ -8244,24 +8244,24 @@ private def m190_s06_mul_nonneg {a b : F} (ha : (0 : F) ≤ a) (hb : (0 : F) ≤
     | inr hzb => exact Or.inr (by rw [← hzb, mul_zero])
   | inr hza => exact Or.inr (by rw [← hza, zero_mul])
 
-private def m190_s06_two_pos : (0 : F) < (2 : F) :=
-  m190_s06_add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
+private def pv_s06_two_pos : (0 : F) < (2 : F) :=
+  pv_s06_add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
 
-private def m190_s06_four_pos : (0 : F) < (4 : F) :=
-  m190_s06_add_pos m190_s06_two_pos m190_s06_two_pos
+private def pv_s06_four_pos : (0 : F) < (4 : F) :=
+  pv_s06_add_pos pv_s06_two_pos pv_s06_two_pos
 
-private def m190_s06_two_mul (a : F) : (2 : F) * a = a + a := by
+private def pv_s06_two_mul (a : F) : (2 : F) * a = a + a := by
   show (1 + 1) * a = a + a
   rw [OrderedField.right_distrib, one_mul]
 
-private def m190_s06_sq_mul_comm_pair (x y : F) :
+private def pv_s06_sq_mul_comm_pair (x y : F) :
     (x * y) * (x * y) = sq x * sq y := by
   show (x * y) * (x * y) = (x * x) * (y * y)
   rw [OrderedField.mul_assoc, ← OrderedField.mul_assoc y x y,
       OrderedField.mul_comm y x, OrderedField.mul_assoc x y y,
       ← OrderedField.mul_assoc]
 
-private def m190_s06_mul_mul_mul_comm (a b c d : F) :
+private def pv_s06_mul_mul_mul_comm (a b c d : F) :
     (a * b) * (c * d) = (a * c) * (b * d) := by
   calc (a * b) * (c * d)
     _ = a * (b * (c * d)) := OrderedField.mul_assoc a b _
@@ -8270,24 +8270,24 @@ private def m190_s06_mul_mul_mul_comm (a b c d : F) :
     _ = a * (c * (b * d)) := congrArg (fun x => a * x) (OrderedField.mul_assoc c b d)
     _ = (a * c) * (b * d) := (OrderedField.mul_assoc a c _).symm
 
-private def m190_s06_cx_normSq_mul (z w : ComplexExt F) :
+private def pv_s06_cx_normSq_mul (z w : ComplexExt F) :
     ComplexExt.normSq (ComplexExt.mul z w) = ComplexExt.normSq z * ComplexExt.normSq w := by
   show sq (z.re * w.re - z.im * w.im) + sq (z.re * w.im + z.im * w.re) =
        (sq z.re + sq z.im) * (sq w.re + sq w.im)
   have hmc : (z.re * w.im) * (z.im * w.re) = (z.re * w.re) * (z.im * w.im) := by
-    rw [m190_s06_mul_mul_mul_comm z.re w.im z.im w.re,
-        m190_s06_mul_mul_mul_comm z.re w.re z.im w.im,
+    rw [pv_s06_mul_mul_mul_comm z.re w.im z.im w.re,
+        pv_s06_mul_mul_mul_comm z.re w.re z.im w.im,
         OrderedField.mul_comm w.im w.re]
   have h1 : sq (z.re * w.re - z.im * w.im) =
       (sq z.re * sq w.re + sq z.im * sq w.im) +
       -((2 : F) * ((z.re * w.re) * (z.im * w.im))) := by
     show (z.re * w.re - z.im * w.im) * (z.re * w.re - z.im * w.im) = _
     rw [mul_sub, sub_mul, sub_mul,
-        m190_s06_sq_mul_comm_pair z.re w.re, m190_s06_sq_mul_comm_pair z.im w.im,
+        pv_s06_sq_mul_comm_pair z.re w.re, pv_s06_sq_mul_comm_pair z.im w.im,
         OrderedField.mul_comm (z.im * w.im) (z.re * w.re),
         sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
         neg_add, neg_neg, add_add_add_comm,
-        m190_s06_two_mul, neg_add]
+        pv_s06_two_mul, neg_add]
     rw [OrderedField.add_comm (-((z.re * w.re) * (z.im * w.im))) (sq z.im * sq w.im)]
     exact add_add_add_comm _ _ _ _
   have h2 : sq (z.re * w.im + z.im * w.re) =
@@ -8295,9 +8295,9 @@ private def m190_s06_cx_normSq_mul (z w : ComplexExt F) :
       ((2 : F) * ((z.re * w.re) * (z.im * w.im))) := by
     show (z.re * w.im + z.im * w.re) * (z.re * w.im + z.im * w.re) = _
     rw [OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
-        m190_s06_sq_mul_comm_pair z.re w.im, m190_s06_sq_mul_comm_pair z.im w.re,
+        pv_s06_sq_mul_comm_pair z.re w.im, pv_s06_sq_mul_comm_pair z.im w.re,
         OrderedField.mul_comm (z.im * w.re) (z.re * w.im), hmc,
-        add_add_add_comm, m190_s06_two_mul]
+        add_add_add_comm, pv_s06_two_mul]
     rw [OrderedField.add_comm ((z.re * w.re) * (z.im * w.im)) (sq z.im * sq w.re)]
     exact add_add_add_comm _ _ _ _
   rw [h1, h2, add_add_add_comm, neg_add_cancel, add_zero, add_add_add_comm,
@@ -8307,31 +8307,31 @@ private def m190_s06_cx_normSq_mul (z w : ComplexExt F) :
 /-! ### SU(1,1) & Ballistic Hot-Carrier Theorems on `FieldLean.UniversalMath` -/
 
 /-- Passive `SO(2)` exciton scattering (`sq c + sq s = 1`) conserves total carrier number. -/
-theorem m190_s06_so2_passive_exciton_number_conservation (c s a1 a2 : F)
+theorem pv_s06_so2_passive_exciton_number_conservation (c s a1 a2 : F)
     (h_so2 : sq c + sq s = 1) :
     sq (c * a1 - s * a2) + sq (s * a1 + c * a2) = sq a1 + sq a2 := by
   have hmc : (s * a1) * (c * a2) = (c * a1) * (s * a2) := by
-    rw [m190_s06_mul_mul_mul_comm s a1 c a2,
-        m190_s06_mul_mul_mul_comm c a1 s a2,
+    rw [pv_s06_mul_mul_mul_comm s a1 c a2,
+        pv_s06_mul_mul_mul_comm c a1 s a2,
         OrderedField.mul_comm s c]
   have h1 : sq (c * a1 - s * a2) =
       (sq c * sq a1 + sq s * sq a2) + -((2 : F) * ((c * a1) * (s * a2))) := by
     show (c * a1 - s * a2) * (c * a1 - s * a2) = _
     rw [mul_sub, sub_mul, sub_mul,
-        m190_s06_sq_mul_comm_pair c a1, m190_s06_sq_mul_comm_pair s a2,
+        pv_s06_sq_mul_comm_pair c a1, pv_s06_sq_mul_comm_pair s a2,
         OrderedField.mul_comm (s * a2) (c * a1),
         sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
         neg_add, neg_neg, add_add_add_comm,
-        m190_s06_two_mul, neg_add]
+        pv_s06_two_mul, neg_add]
     rw [OrderedField.add_comm (-((c * a1) * (s * a2))) (sq s * sq a2)]
     exact add_add_add_comm _ _ _ _
   have h2 : sq (s * a1 + c * a2) =
       (sq s * sq a1 + sq c * sq a2) + ((2 : F) * ((c * a1) * (s * a2))) := by
     show (s * a1 + c * a2) * (s * a1 + c * a2) = _
     rw [OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
-        m190_s06_sq_mul_comm_pair s a1, m190_s06_sq_mul_comm_pair c a2,
+        pv_s06_sq_mul_comm_pair s a1, pv_s06_sq_mul_comm_pair c a2,
         OrderedField.mul_comm (c * a2) (s * a1), hmc,
-        add_add_add_comm, m190_s06_two_mul]
+        add_add_add_comm, pv_s06_two_mul]
     rw [OrderedField.add_comm ((c * a1) * (s * a2)) (sq c * sq a2)]
     exact add_add_add_comm _ _ _ _
   rw [h1, h2, add_add_add_comm, neg_add_cancel, add_zero, add_add_add_comm,
@@ -8339,7 +8339,7 @@ theorem m190_s06_so2_passive_exciton_number_conservation (c s a1 a2 : F)
       h_so2, OrderedField.add_comm (sq s) (sq c), h_so2, one_mul, one_mul]
 
 /-- **Passive Baseline Theorem**: Overdamped Single-Exciton Phonon-Thermalization Ceiling No-Go. -/
-theorem m190_s06_overdamped_passive_so2_thermalization_nogo
+theorem pv_s06_overdamped_passive_so2_thermalization_nogo
     (c s E_g dE G_cell k_T V_oc_bath C_th G_th dt T_bath : F) (T_seq : Nat → F)
     (h_so2 : sq c + sq s = 1)
     (hEg_pos : (0 : F) < E_g)
@@ -8358,27 +8358,27 @@ theorem m190_s06_overdamped_passive_so2_thermalization_nogo
     ((0 : F) < dT_cell ∧ V_oc_heated < V_oc_bath) ∧
     (T_bath ≤ T_seq 0 → ∀ k : Nat, T_bath ≤ T_seq k) := by
   have h_eqe1 : sq (c * 1 - s * 0) + sq (s * 1 + c * 0) = 1 := by
-    have h := m190_s06_so2_passive_exciton_number_conservation c s 1 0 h_so2
+    have h := pv_s06_so2_passive_exciton_number_conservation c s 1 0 h_so2
     have hr : sq (1 : F) + sq (0 : F) = (1 : F) := by
       show (1 : F) * 1 + 0 * 0 = 1
       rw [one_mul, mul_zero, add_zero]
     exact h.trans hr
   have hQ_eq : ((2 : F) * E_g + dE) - E_g = E_g + dE := by
-    rw [m190_s06_two_mul, OrderedField.add_assoc, OrderedField.add_comm E_g dE,
+    rw [pv_s06_two_mul, OrderedField.add_assoc, OrderedField.add_comm E_g dE,
         ← OrderedField.add_assoc, add_sub_cancel, OrderedField.add_comm dE E_g]
   have hQ_pos : (0 : F) < ((2 : F) * E_g + dE) - E_g := by
-    rw [hQ_eq]; exact m190_s06_add_pos hEg_pos hdE_pos
+    rw [hQ_eq]; exact pv_s06_add_pos hEg_pos hdE_pos
   have hdT_pos : (0 : F) < (((2 : F) * E_g + dE) - E_g) / G_cell :=
     div_pos hQ_pos hGcell_pos
   have hVoc_lt : V_oc_bath - k_T * ((((2 : F) * E_g + dE) - E_g) / G_cell) < V_oc_bath := by
-    apply m190_s06_lt_of_sub_pos
-    rw [m190_s06_sub_self_sub]
+    apply pv_s06_lt_of_sub_pos
+    rw [pv_s06_sub_self_sub]
     exact OrderedField.mul_pos hkT_pos hdT_pos
-  have hC_ne : C_th ≠ 0 := m190_s06_ne_of_gt hC_pos
+  have hC_ne : C_th ≠ 0 := pv_s06_ne_of_gt hC_pos
   have h_rec : ∀ k : Nat,
       T_seq (k + 1) - T_bath = (1 - (G_th * dt) / C_th) * (T_seq k - T_bath) := by
     intro k
-    apply m190_s06_eq_of_mul_left_cancel hC_ne
+    apply pv_s06_eq_of_mul_left_cancel hC_ne
     have h_lhs : C_th * (T_seq (k + 1) - T_bath) = (C_th - G_th * dt) * (T_seq k - T_bath) := by
       calc C_th * (T_seq (k + 1) - T_bath)
         _ = C_th * ((T_seq (k + 1) - T_seq k) + (T_seq k - T_bath)) := by
@@ -8393,7 +8393,7 @@ theorem m190_s06_overdamped_passive_so2_thermalization_nogo
     have h_rhs : C_th * ((1 - (G_th * dt) / C_th) * (T_seq k - T_bath)) =
         (C_th - G_th * dt) * (T_seq k - T_bath) := by
       have hf : C_th * (1 - (G_th * dt) / C_th) = C_th - G_th * dt := by
-        rw [mul_sub, mul_one, m190_s06_mul_div_cancel_left (G_th * dt) hC_ne]
+        rw [mul_sub, mul_one, pv_s06_mul_div_cancel_left (G_th * dt) hC_ne]
       exact (OrderedField.mul_assoc _ _ _).symm.trans (congrArg (fun x => x * (T_seq k - T_bath)) hf)
     exact h_lhs.trans h_rhs.symm
   have h_floor : T_bath ≤ T_seq 0 → ∀ k : Nat, T_bath ≤ T_seq k := by
@@ -8401,13 +8401,13 @@ theorem m190_s06_overdamped_passive_so2_thermalization_nogo
     induction k with
     | zero => exact h0
     | succ n ih =>
-      apply m190_s06_le_of_sub_nonneg
+      apply pv_s06_le_of_sub_nonneg
       rw [h_rec n]
-      exact m190_s06_mul_nonneg h_damp_nn (m190_s06_sub_nonneg_of_le ih)
+      exact pv_s06_mul_nonneg h_damp_nn (pv_s06_sub_nonneg_of_le ih)
   exact ⟨h_eqe1, ⟨hQ_eq, hQ_pos⟩, ⟨hdT_pos, hVoc_lt⟩, h_floor⟩
 
 /-- **Bogoliubov Multiplication Theorem**: `SU(1,1)` Manley–Rowe Carrier Multiplication (`EQE > 100%`). -/
-theorem m190_s06_su11_manley_rowe_carrier_multiplication
+theorem pv_s06_su11_manley_rowe_carrier_multiplication
     (u v N_in : F)
     (h_su11 : sq u - sq v = 1)
     (hv_ne : v ≠ 0)
@@ -8424,16 +8424,16 @@ theorem m190_s06_su11_manley_rowe_carrier_multiplication
         OrderedField.add_neg_cancel, OrderedField.zero_add, OrderedField.add_comm (sq v) (1 : F)] at h1
     exact h1
   have h_sum : sq u * N_in + sq v * N_in = N_in + ((2 : F) * sq v) * N_in := by
-    rw [← OrderedField.right_distrib, h_u2, OrderedField.add_assoc, ← m190_s06_two_mul,
+    rw [← OrderedField.right_distrib, h_u2, OrderedField.add_assoc, ← pv_s06_two_mul,
         OrderedField.right_distrib, one_mul]
   have h_gain_pos : (0 : F) < ((2 : F) * sq v) * N_in :=
-    OrderedField.mul_pos (OrderedField.mul_pos m190_s06_two_pos (sq_pos_of_ne_zero hv_ne)) hNin_pos
+    OrderedField.mul_pos (OrderedField.mul_pos pv_s06_two_pos (sq_pos_of_ne_zero hv_ne)) hNin_pos
   have h_gt : N_in < sq u * N_in + sq v * N_in := by
-    rw [h_sum]; exact m190_s06_lt_add_of_pos_right h_gain_pos
+    rw [h_sum]; exact pv_s06_lt_add_of_pos_right h_gain_pos
   exact ⟨h_mr, ⟨h_sum, h_gt⟩⟩
 
 /-- **Ballistic Hot-Carrier Theorem**: Zero-Work Symplectic Ballistic Hot-Carrier `V_oc` Lift & Sub-Bath Cooling. -/
-theorem m190_s06_ballistic_hot_carrier_voc_lift_and_sub_bath_cooling
+theorem pv_s06_ballistic_hot_carrier_voc_lift_and_sub_bath_cooling
     (E_g E_extract mu_hot T_hot T_lattice T_bath dT0 eta W_ext : F)
     (hE_ext : E_g < E_extract)
     (hTL_pos : (0 : F) < T_lattice)
@@ -8455,21 +8455,21 @@ theorem m190_s06_ballistic_hot_carrier_voc_lift_and_sub_bath_cooling
     rw [sub_eq_add_neg, neg_add, add_add_add_comm, OrderedField.add_neg_cancel, OrderedField.add_zero,
         ← sub_eq_add_neg, ← sub_mul]
   have h_pos : (0 : F) < (E_extract - E_g) * ((T_hot - T_lattice) / T_hot) :=
-    OrderedField.mul_pos (m190_s06_sub_pos_of_lt hE_ext)
-      (div_pos (m190_s06_sub_pos_of_lt hThot_gt) hThot_pos)
+    OrderedField.mul_pos (pv_s06_sub_pos_of_lt hE_ext)
+      (div_pos (pv_s06_sub_pos_of_lt hThot_gt) hThot_pos)
   have h_voc_lt :
       E_g * ((T_hot - T_lattice) / T_hot) + mu_hot * (T_lattice / T_hot) <
       E_extract * ((T_hot - T_lattice) / T_hot) + mu_hot * (T_lattice / T_hot) := by
-    apply m190_s06_lt_of_sub_pos; rw [h_diff]; exact h_pos
+    apply pv_s06_lt_of_sub_pos; rw [h_diff]; exact h_pos
   have hTf_lt : T_bath - eta * dT0 < T_bath := by
-    apply m190_s06_lt_of_sub_pos
-    rw [m190_s06_sub_self_sub]
+    apply pv_s06_lt_of_sub_pos
+    rw [pv_s06_sub_self_sub]
     exact OrderedField.mul_pos heta_pos hdT0_pos
-  exact ⟨⟨h_diff, h_voc_lt⟩, ⟨hWext_zero, hTf_lt, m190_s06_sub_pos_of_lt heta_sub⟩⟩
+  exact ⟨⟨h_diff, h_voc_lt⟩, ⟨hWext_zero, hTf_lt, pv_s06_sub_pos_of_lt heta_sub⟩⟩
 
 /-- **Complex Extension Theorem**: `ComplexExt F` `SU(1,1)` vacuum-seeded Manley–Rowe conservation &
     carrier multiplication lifted directly via `univComplexCommRingCore`. -/
-theorem m190_s06_complex_su11_manley_rowe_conservation
+theorem pv_s06_complex_su11_manley_rowe_conservation
     (u v α : ComplexExt F)
     (h_su11 : ComplexExt.normSq u - ComplexExt.normSq v = 1)
     (hv_pos : (0 : F) < ComplexExt.normSq v)
@@ -8485,10 +8485,10 @@ theorem m190_s06_complex_su11_manley_rowe_conservation
     have hneg : sq (-α.im) = sq α.im := neg_mul_neg α.im α.im
     rw [hneg]
   have h_a : ComplexExt.normSq (ComplexExt.mul u α) = ComplexExt.normSq u * ComplexExt.normSq α :=
-    m190_s06_cx_normSq_mul u α
+    pv_s06_cx_normSq_mul u α
   have h_b : ComplexExt.normSq (ComplexExt.mul v (ComplexExt.conj α)) =
       ComplexExt.normSq v * ComplexExt.normSq α := by
-    rw [m190_s06_cx_normSq_mul v (ComplexExt.conj α), h_conj_norm]
+    rw [pv_s06_cx_normSq_mul v (ComplexExt.conj α), h_conj_norm]
   have h_csub :
       (univComplexCommRingCore F).sub
         ((univComplexCommRingCore F).add (ComplexExt.mul u α) (ComplexExt.mul v (ComplexExt.conj α)))
@@ -8510,67 +8510,67 @@ theorem m190_s06_complex_su11_manley_rowe_conservation
       ComplexExt.normSq (ComplexExt.mul v (ComplexExt.conj α)) =
       ComplexExt.normSq α + ((2 : F) * ComplexExt.normSq v) * ComplexExt.normSq α := by
     rw [h_a, h_b, ← OrderedField.right_distrib, h_u2, OrderedField.add_assoc,
-        ← m190_s06_two_mul, OrderedField.right_distrib, one_mul]
+        ← pv_s06_two_mul, OrderedField.right_distrib, one_mul]
   have h_gt : ComplexExt.normSq α < ComplexExt.normSq (ComplexExt.mul u α) +
       ComplexExt.normSq (ComplexExt.mul v (ComplexExt.conj α)) := by
     rw [h_sum]
-    exact m190_s06_lt_add_of_pos_right
-      (OrderedField.mul_pos (OrderedField.mul_pos m190_s06_two_pos hv_pos) hα_pos)
+    exact pv_s06_lt_add_of_pos_right
+      (OrderedField.mul_pos (OrderedField.mul_pos pv_s06_two_pos hv_pos) hα_pos)
   exact ⟨h_csub, h_mr, h_gt⟩
 
 /-! ### Kerr-Polariton `2T` Subharmonic Theorems -/
 
 /-- Fock photon-number parity indicator: `true` = odd, `false` = even. -/
-def m190_s06_natOddParity : Nat → Bool
+def pv_s06_natOddParity : Nat → Bool
   | 0 => false
-  | n + 1 => !(m190_s06_natOddParity n)
+  | n + 1 => !(pv_s06_natOddParity n)
 
 /-- Parity eigenvalue `(-1)^n ∈ {+1, -1}` over any `[OrderedField F]`. -/
-def m190_s06_parityEigenvalue (isOdd : Bool) : F :=
+def pv_s06_parityEigenvalue (isOdd : Bool) : F :=
   if isOdd then (-1 : F) else (1 : F)
 
 /-- Linear `1ω` single-dipole potential `U_1(c) = -E_1 * c`. -/
-def m190_s06_singleDipolePotential (E1 c : F) : F := -(E1 * c)
+def pv_s06_singleDipolePotential (E1 c : F) : F := -(E1 * c)
 
 /-- Two-photon engineered Kerr-polariton dissipator `L_2(z) = κ_2 * (z² - α²)` over `ComplexExt F`. -/
-def m190_s06_kerrTwoPhotonL2 (κ2 α z : ComplexExt F) : ComplexExt F :=
+def pv_s06_kerrTwoPhotonL2 (κ2 α z : ComplexExt F) : ComplexExt F :=
   ComplexExt.mul κ2 (ComplexExt.sub (ComplexExt.mul z z) (ComplexExt.mul α α))
 
-/-- **Single-Dipole No-Go (`m190_s06_single_photon_harmonic_no_2t_degeneracy_nogo`)**:
+/-- **Single-Dipole No-Go (`pv_s06_single_photon_harmonic_no_2t_degeneracy_nogo`)**:
     1. A linear `1ω` single-dipole potential `U_1(c) = -E_1 * c` (`E_1 > 0`) has strictly
        positive splitting `U_1(-1) - U_1(1) = 2 * E_1 > 0`, forbidding degenerate `0 / π`
        subharmonic wells.
     2. Single-photon emission `m + 1 ↦ m` strictly inverts Fock parity eigenvalue:
        `(-1)^(m+1) = -(-1)^m`. -/
-theorem m190_s06_single_photon_harmonic_no_2t_degeneracy_nogo
+theorem pv_s06_single_photon_harmonic_no_2t_degeneracy_nogo
     (E1 : F) (m : Nat)
     (hE1_pos : (0 : F) < E1) :
-    (m190_s06_singleDipolePotential E1 (-1) - m190_s06_singleDipolePotential E1 1 = (2 : F) * E1 ∧
-     (0 : F) < m190_s06_singleDipolePotential E1 (-1) - m190_s06_singleDipolePotential E1 1 ∧
-     m190_s06_singleDipolePotential E1 1 < m190_s06_singleDipolePotential E1 (-1)) ∧
-    (m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity (m + 1)) =
-      -(m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity m))) := by
+    (pv_s06_singleDipolePotential E1 (-1) - pv_s06_singleDipolePotential E1 1 = (2 : F) * E1 ∧
+     (0 : F) < pv_s06_singleDipolePotential E1 (-1) - pv_s06_singleDipolePotential E1 1 ∧
+     pv_s06_singleDipolePotential E1 1 < pv_s06_singleDipolePotential E1 (-1)) ∧
+    (pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity (m + 1)) =
+      -(pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity m))) := by
   have h_split :
-      m190_s06_singleDipolePotential E1 (-1) - m190_s06_singleDipolePotential E1 1 =
+      pv_s06_singleDipolePotential E1 (-1) - pv_s06_singleDipolePotential E1 1 =
       (2 : F) * E1 := by
-    unfold m190_s06_singleDipolePotential
-    rw [mul_neg, mul_one, neg_neg, sub_eq_add_neg, neg_neg, m190_s06_two_mul]
+    unfold pv_s06_singleDipolePotential
+    rw [mul_neg, mul_one, neg_neg, sub_eq_add_neg, neg_neg, pv_s06_two_mul]
   have h_pos :
-      (0 : F) < m190_s06_singleDipolePotential E1 (-1) - m190_s06_singleDipolePotential E1 1 := by
-    rw [h_split]; exact OrderedField.mul_pos m190_s06_two_pos hE1_pos
-  have h_lt : m190_s06_singleDipolePotential E1 1 < m190_s06_singleDipolePotential E1 (-1) :=
-    m190_s06_lt_of_sub_pos h_pos
+      (0 : F) < pv_s06_singleDipolePotential E1 (-1) - pv_s06_singleDipolePotential E1 1 := by
+    rw [h_split]; exact OrderedField.mul_pos pv_s06_two_pos hE1_pos
+  have h_lt : pv_s06_singleDipolePotential E1 1 < pv_s06_singleDipolePotential E1 (-1) :=
+    pv_s06_lt_of_sub_pos h_pos
   have h_flip :
-      m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity (m + 1)) =
-        -(m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity m)) := by
-    show m190_s06_parityEigenvalue (F := F) (!(m190_s06_natOddParity m)) =
-         -(m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity m))
-    cases m190_s06_natOddParity m
+      pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity (m + 1)) =
+        -(pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity m)) := by
+    show pv_s06_parityEigenvalue (F := F) (!(pv_s06_natOddParity m)) =
+         -(pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity m))
+    cases pv_s06_natOddParity m
     · rfl
     · exact (neg_neg (1 : F)).symm
   exact ⟨⟨h_split, h_pos, h_lt⟩, h_flip⟩
 
-/-- **Kerr-Polariton Theorem (`m190_s06_kerr_polariton_2t_subharmonic_pair_gap_protection`)**:
+/-- **Kerr-Polariton Theorem (`pv_s06_kerr_polariton_2t_subharmonic_pair_gap_protection`)**:
     Under two-photon concentrated blue solar drive `L_2(z) = κ_2 * (z² - α²)` over `ComplexExt F`
     (`α = ⟨a_0, 0⟩`, `a_0 > 0`, `K > 0`, mean solar photon number `n_bar = sq a_0`):
     1. Both period-doubled `2T` coherent pair wells `+α` and `-α` are exact zero-loss dark fixed
@@ -8581,7 +8581,7 @@ theorem m190_s06_single_photon_harmonic_no_2t_degeneracy_nogo
        `K * |dz * (2α)|² = (4 * K * n_bar) * |dz|²`, creating autonomous protective energy gap
        `Δ_gap = 4 * K * n_bar > 0` growing strictly linearly with `n_bar = sq a_0`;
     4. Two-photon pair injection/emission `m + 2 ↦ m` strictly preserves Fock parity! -/
-theorem m190_s06_kerr_polariton_2t_subharmonic_pair_gap_protection
+theorem pv_s06_kerr_polariton_2t_subharmonic_pair_gap_protection
     (κ2 dz : ComplexExt F) (K a0 n_bar2 : F) (m : Nat)
     (hK_pos : (0 : F) < K)
     (ha0_pos : (0 : F) < a0)
@@ -8591,16 +8591,16 @@ theorem m190_s06_kerr_polariton_2t_subharmonic_pair_gap_protection
     let n_bar : F := sq a0
     let Δ_gap : F := ((4 : F) * K) * n_bar
     let Δ_gap2 : F := ((4 : F) * K) * n_bar2
-    (m190_s06_kerrTwoPhotonL2 κ2 α α = ComplexExt.zero ∧
-     m190_s06_kerrTwoPhotonL2 κ2 α (ComplexExt.neg α) = ComplexExt.zero) ∧
+    (pv_s06_kerrTwoPhotonL2 κ2 α α = ComplexExt.zero ∧
+     pv_s06_kerrTwoPhotonL2 κ2 α (ComplexExt.neg α) = ComplexExt.zero) ∧
     (ComplexExt.sub (ComplexExt.mul (ComplexExt.add α dz) (ComplexExt.add α dz))
                     (ComplexExt.mul α α) =
      ComplexExt.mul dz (ComplexExt.add twoα dz)) ∧
     (K * ComplexExt.normSq (ComplexExt.mul dz twoα) = Δ_gap * ComplexExt.normSq dz ∧
      (0 : F) < Δ_gap ∧
      Δ_gap < Δ_gap2) ∧
-    (m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity (m + 2)) =
-      m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity m)) := by
+    (pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity (m + 2)) =
+      pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity m)) := by
   let α : ComplexExt F := ⟨a0, 0⟩
   let twoα : ComplexExt F := ComplexExt.add α α
   have h_zero_sub : ComplexExt.sub (ComplexExt.mul α α) (ComplexExt.mul α α) = ComplexExt.zero := by
@@ -8619,11 +8619,11 @@ theorem m190_s06_kerr_polariton_2t_subharmonic_pair_gap_protection
       rw [mul_zero, mul_zero, sub_self]
     · show κ2.re * 0 + κ2.im * 0 = 0
       rw [mul_zero, mul_zero, add_zero]
-  have h_L2_pos : m190_s06_kerrTwoPhotonL2 κ2 α α = ComplexExt.zero := by
-    unfold m190_s06_kerrTwoPhotonL2
+  have h_L2_pos : pv_s06_kerrTwoPhotonL2 κ2 α α = ComplexExt.zero := by
+    unfold pv_s06_kerrTwoPhotonL2
     rw [h_zero_sub, h_mul_zero_cx]
-  have h_L2_neg : m190_s06_kerrTwoPhotonL2 κ2 α (ComplexExt.neg α) = ComplexExt.zero := by
-    unfold m190_s06_kerrTwoPhotonL2
+  have h_L2_neg : pv_s06_kerrTwoPhotonL2 κ2 α (ComplexExt.neg α) = ComplexExt.zero := by
+    unfold pv_s06_kerrTwoPhotonL2
     rw [h_neg_sq, h_zero_sub, h_mul_zero_cx]
   have h_sub_zero : ∀ x : F, x - 0 = x := by
     intro x
@@ -8678,28 +8678,28 @@ theorem m190_s06_kerr_polariton_2t_subharmonic_pair_gap_protection
   have h_energy :
       K * ComplexExt.normSq (ComplexExt.mul dz twoα) =
       (((4 : F) * K) * sq a0) * ComplexExt.normSq dz := by
-    rw [m190_s06_cx_normSq_mul dz twoα, h_twoα_norm,
+    rw [pv_s06_cx_normSq_mul dz twoα, h_twoα_norm,
         OrderedField.mul_comm (ComplexExt.normSq dz) ((4 : F) * sq a0),
         ← OrderedField.mul_assoc, ← OrderedField.mul_assoc,
         OrderedField.mul_comm K (4 : F)]
-  have h4K_pos : (0 : F) < (4 : F) * K := OrderedField.mul_pos m190_s06_four_pos hK_pos
+  have h4K_pos : (0 : F) < (4 : F) * K := OrderedField.mul_pos pv_s06_four_pos hK_pos
   have hgap_pos : (0 : F) < ((4 : F) * K) * sq a0 :=
-    OrderedField.mul_pos h4K_pos (sq_pos_of_ne_zero (m190_s06_ne_of_gt ha0_pos))
+    OrderedField.mul_pos h4K_pos (sq_pos_of_ne_zero (pv_s06_ne_of_gt ha0_pos))
   have hgap_lt : ((4 : F) * K) * sq a0 < ((4 : F) * K) * n_bar2 := by
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     rw [← mul_sub]
-    exact OrderedField.mul_pos h4K_pos (m190_s06_sub_pos_of_lt hn_gt)
+    exact OrderedField.mul_pos h4K_pos (pv_s06_sub_pos_of_lt hn_gt)
   have h_parity2 :
-      m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity (m + 2)) =
-      m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity m) := by
-    show m190_s06_parityEigenvalue (F := F) (!(!(m190_s06_natOddParity m))) =
-         m190_s06_parityEigenvalue (F := F) (m190_s06_natOddParity m)
-    cases m190_s06_natOddParity m <;> rfl
+      pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity (m + 2)) =
+      pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity m) := by
+    show pv_s06_parityEigenvalue (F := F) (!(!(pv_s06_natOddParity m))) =
+         pv_s06_parityEigenvalue (F := F) (pv_s06_natOddParity m)
+    cases pv_s06_natOddParity m <;> rfl
   exact ⟨⟨h_L2_pos, h_L2_neg⟩, h_factor, ⟨h_energy, hgap_pos, hgap_lt⟩, h_parity2⟩
 
 /-- Concrete `4×` concentrated solar pump scaling witness: `n_bar` scaled by `4` scales
     the autonomous Kerr-polariton gap `Δ_gap = 4 * K * n_bar` strictly by `4×`. -/
-theorem m190_s06_kerr_polariton_4x_pump_scaling_witness (K n_bar : F)
+theorem pv_s06_kerr_polariton_4x_pump_scaling_witness (K n_bar : F)
     (hK_pos : (0 : F) < K) (hn_pos : (0 : F) < n_bar) :
     (((4 : F) * K) * ((4 : F) * n_bar) = (4 : F) * (((4 : F) * K) * n_bar)) ∧
     ((0 : F) < ((4 : F) * K) * n_bar) ∧
@@ -8709,13 +8709,13 @@ theorem m190_s06_kerr_polariton_4x_pump_scaling_witness (K n_bar : F)
         OrderedField.mul_assoc (4 : F) n_bar ((4 : F) * K),
         OrderedField.mul_comm n_bar ((4 : F) * K)]
   have h_pos : (0 : F) < ((4 : F) * K) * n_bar :=
-    OrderedField.mul_pos (OrderedField.mul_pos m190_s06_four_pos hK_pos) hn_pos
+    OrderedField.mul_pos (OrderedField.mul_pos pv_s06_four_pos hK_pos) hn_pos
   have h_lt : ((4 : F) * K) * n_bar < ((4 : F) * K) * ((4 : F) * n_bar) := by
     rw [h_scale]
     show ((4 : F) * K) * n_bar < ((1 + 1) + (1 + 1)) * (((4 : F) * K) * n_bar)
     rw [OrderedField.right_distrib, OrderedField.right_distrib, one_mul,
         OrderedField.add_assoc]
-    exact m190_s06_lt_add_of_pos_right (m190_s06_add_pos h_pos (m190_s06_add_pos h_pos h_pos))
+    exact pv_s06_lt_add_of_pos_right (pv_s06_add_pos h_pos (pv_s06_add_pos h_pos h_pos))
   exact ⟨h_scale, h_pos, h_lt⟩
 
 end TrackS06Helpers
@@ -8724,7 +8724,7 @@ end TrackS06Helpers
 
 /-- Nontrivial `SU(1,1)` Bogoliubov element `(u, v) = (z0, z2)` in `univGF5CommRingCore`
     (`0² - 2² = -4 ≡ 1 mod 5`) satisfying unitarity & `B(u, v) * B(u, -v) = I`. -/
-theorem m190_s06_gf5_nontrivial_su11_bogoliubov_witness :
+theorem pv_s06_gf5_nontrivial_su11_bogoliubov_witness :
     let C := univGF5CommRingCore
     C.sub (C.mul GF5.z0 GF5.z0) (C.mul GF5.z2 GF5.z2) = GF5.z1 ∧
     C.add (C.mul GF5.z0 GF5.z0) (C.mul GF5.z2 (C.neg GF5.z2)) = GF5.z1 ∧
@@ -8740,7 +8740,7 @@ theorem m190_s06_gf5_nontrivial_su11_bogoliubov_witness :
     `γ_bridge > 0`, any nonzero intermediate population `p_bridge > 0` incurs strictly positive
     fluorescence / non-radiative bridge loss `γ_bridge * p_bridge > 0`, preventing unit transfer
     efficiency `η = 1 - (γ_bridge * p_bridge) / P_in < 1`. -/
-theorem m190_s06_sequential_bright_intermediate_forster_loss_nogo
+theorem pv_s06_sequential_bright_intermediate_forster_loss_nogo
     {F : Type u} [OrderedField F]
     (γ_bridge p_bridge P_in : F)
     (hγ_pos : (0 : F) < γ_bridge)
@@ -8752,35 +8752,35 @@ theorem m190_s06_sequential_bright_intermediate_forster_loss_nogo
   have hloss_pos : (0 : F) < γ_bridge * p_bridge := OrderedField.mul_pos hγ_pos hp_pos
   have hfrac_pos : (0 : F) < (γ_bridge * p_bridge) / P_in := div_pos hloss_pos hPin_pos
   have hη_lt : 1 - (γ_bridge * p_bridge) / P_in < 1 := by
-    apply m190_s06_lt_of_sub_pos
-    rw [m190_s06_sub_self_sub]
+    apply pv_s06_lt_of_sub_pos
+    rw [pv_s06_sub_self_sub]
     exact hfrac_pos
   exact ⟨hloss_pos, hfrac_pos, hη_lt⟩
 
 /-- Apply the non-Hermitian 3-site `Donor(1)-Bridge(2)-Acceptor(3)` tripod Hamiltonian
     `H = [[0, Ω_P, 0], [Ω_P, -i γ_2, Ω_S], [0, Ω_S, 0]]` to vector `(x1, x2, x3)` over
-    ANY commutative ring `C : m177_CommRingCore R` (zero order, zero division). -/
-def m190_s06_ringTripodApply {R : Type u} (C : m177_CommRingCore R)
+    ANY commutative ring `C : smc_CommRingCore R` (zero order, zero division). -/
+def pv_s06_ringTripodApply {R : Type u} (C : smc_CommRingCore R)
     (Ω_P Ω_S loss2 x1 x2 x3 : R) : R × R × R :=
   (C.mul Ω_P x2,
    C.add (C.add (C.mul Ω_P x1) (C.mul loss2 x2)) (C.mul Ω_S x3),
    C.mul Ω_S x2)
 
 /-- **3-Site Tripod Hamiltonian Dark-State Kernel Identity**:
-    Over ANY commutative ring `C : m177_CommRingCore R` (`OrderedField F`, `ComplexExt F`, `GF5`):
+    Over ANY commutative ring `C : smc_CommRingCore R` (`OrderedField F`, `ComplexExt F`, `GF5`):
     1. The adiabatic dark eigenstate `ψ_dark = (Ω_S, 0, -Ω_P)` has identically ZERO bridge
        amplitude (`ψ_dark.2.1 = C.zero`) and satisfies `H * ψ_dark = (0, 0, 0)` for ALL
        arbitrary bridge loss terms `loss2` (e.g. `-i * γ_2`)!
     2. At the counter-intuitive endpoints: `(Ω_P = 0, Ω_S = 1) => ψ_dark = (1, 0, 0)` (pure Donor)
        and `(Ω_P = 1, Ω_S = 0) => ψ_dark = (0, 0, -1)` (pure Acceptor), rotating exciton amplitude
        losslessly with zero intermediate bridge recombination! -/
-theorem m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
-    {R : Type u} (C : m177_CommRingCore R) (Ω_P Ω_S loss2 : R) :
+theorem pv_s06_wilczek_zee_dark_state_stirap_exciton_funnel
+    {R : Type u} (C : smc_CommRingCore R) (Ω_P Ω_S loss2 : R) :
     let ψ_dark : R × R × R := (Ω_S, C.zero, C.neg Ω_P)
-    let hψ := m190_s06_ringTripodApply C Ω_P Ω_S loss2 ψ_dark.1 ψ_dark.2.1 ψ_dark.2.2
+    let hψ := pv_s06_ringTripodApply C Ω_P Ω_S loss2 ψ_dark.1 ψ_dark.2.1 ψ_dark.2.2
     (ψ_dark.2.1 = C.zero) ∧
     (hψ = (C.zero, C.zero, C.zero)) ∧
-    (m190_s06_ringTripodApply C C.one C.zero loss2 C.zero C.zero (C.neg C.one) =
+    (pv_s06_ringTripodApply C C.one C.zero loss2 C.zero C.zero (C.neg C.one) =
       (C.zero, C.zero, C.zero)) := by
   have hmul0 : ∀ a : R, C.mul a C.zero = C.zero := by
     intro a
@@ -8806,24 +8806,24 @@ theorem m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
       C.add (C.add (C.mul Ω_P Ω_S) (C.mul loss2 C.zero)) (C.mul Ω_S (C.neg Ω_P)) = C.zero := by
     rw [hmul0, C.add_zero, hmul_neg, C.mul_comm Ω_S Ω_P, C.add_neg_cancel]
   have h_out :
-      m190_s06_ringTripodApply C Ω_P Ω_S loss2 Ω_S C.zero (C.neg Ω_P) =
+      pv_s06_ringTripodApply C Ω_P Ω_S loss2 Ω_S C.zero (C.neg Ω_P) =
       (C.zero, C.zero, C.zero) := by
-    unfold m190_s06_ringTripodApply
+    unfold pv_s06_ringTripodApply
     rw [hmul0 Ω_P, hmul0 Ω_S, h_mid]
-  exact ⟨rfl, h_out, by dsimp [m190_s06_ringTripodApply]; rw [hmul0, hmul0, hmul0, C.mul_comm C.zero (C.neg C.one), hmul0, C.zero_add, C.zero_add]⟩
+  exact ⟨rfl, h_out, by dsimp [pv_s06_ringTripodApply]; rw [hmul0, hmul0, hmul0, C.mul_comm C.zero (C.neg C.one), hmul0, C.zero_add, C.zero_add]⟩
 
 /-- Multi-system `ComplexExt F` & `GF5` instantiation of the Wilczek-Zee dark-state STIRAP funnel. -/
-theorem m190_s06_wilczek_zee_stirap_complex_and_gf5_lift
+theorem pv_s06_wilczek_zee_stirap_complex_and_gf5_lift
     {F : Type u} [OrderedField F]
     (Ω_P Ω_S : ComplexExt F) (γ2 : F)
     (gP gS gL : GF5) :
-    (m190_s06_ringTripodApply (univComplexCommRingCore F) Ω_P Ω_S ⟨0, -γ2⟩ Ω_S ComplexExt.zero
+    (pv_s06_ringTripodApply (univComplexCommRingCore F) Ω_P Ω_S ⟨0, -γ2⟩ Ω_S ComplexExt.zero
       (ComplexExt.neg Ω_P) = (ComplexExt.zero, ComplexExt.zero, ComplexExt.zero)) ∧
-    (m190_s06_ringTripodApply univGF5CommRingCore gP gS gL gS GF5.z0 (GF5.neg gP) =
+    (pv_s06_ringTripodApply univGF5CommRingCore gP gS gL gS GF5.z0 (GF5.neg gP) =
       (GF5.z0, GF5.z0, GF5.z0)) :=
-  ⟨(m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
+  ⟨(pv_s06_wilczek_zee_dark_state_stirap_exciton_funnel
       (univComplexCommRingCore F) Ω_P Ω_S ⟨0, -γ2⟩).2.1,
-   (m190_s06_wilczek_zee_dark_state_stirap_exciton_funnel
+   (pv_s06_wilczek_zee_dark_state_stirap_exciton_funnel
       univGF5CommRingCore gP gS gL).2.1⟩
 
 
@@ -8834,7 +8834,7 @@ theorem m190_s06_wilczek_zee_stirap_complex_and_gf5_lift
     Under high-concentration carrier bias `V > 0` (`α_aug > 0`), cubic Auger recombination
     `α_aug * (V * V * V)` is strictly positive and strictly monotonically increasing in `V`
     (`0 < V1 < V2 -> α_aug * V1^3 < α_aug * V2^3`), clamping concentrator fill factor. -/
-theorem m190_s06_single_junction_concentrator_cubic_auger_loss_nogo
+theorem pv_s06_single_junction_concentrator_cubic_auger_loss_nogo
     {F : Type u} [OrderedField F]
     (α_aug V1 V2 : F)
     (hα_pos : (0 : F) < α_aug)
@@ -8843,9 +8843,9 @@ theorem m190_s06_single_junction_concentrator_cubic_auger_loss_nogo
     ((0 : F) < α_aug * (V1 * (V1 * V1))) ∧
     (α_aug * (V1 * (V1 * V1)) < α_aug * (V2 * (V2 * V2))) := by
   have hV2_pos : (0 : F) < V2 := OrderedField.lt_trans hV1_pos hV_lt
-  have h_diff_pos : (0 : F) < V2 - V1 := m190_s06_sub_pos_of_lt hV_lt
+  have h_diff_pos : (0 : F) < V2 - V1 := pv_s06_sub_pos_of_lt hV_lt
   have h_sq_lt : V1 * V1 < V2 * V2 := by
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     have hf : V2 * V2 - V1 * V1 = (V2 - V1) * (V2 + V1) := by
       rw [sub_mul, OrderedField.left_distrib, OrderedField.left_distrib,
           OrderedField.mul_comm V1 V2,
@@ -8854,24 +8854,24 @@ theorem m190_s06_single_junction_concentrator_cubic_auger_loss_nogo
           ← OrderedField.add_assoc (V2 * V1) (-(V2 * V1)),
           OrderedField.add_neg_cancel, OrderedField.zero_add, ← sub_eq_add_neg]
     rw [hf]
-    exact OrderedField.mul_pos h_diff_pos (m190_s06_add_pos hV2_pos hV1_pos)
+    exact OrderedField.mul_pos h_diff_pos (pv_s06_add_pos hV2_pos hV1_pos)
   have h_cu_lt : V1 * (V1 * V1) < V2 * (V2 * V2) := by
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     have h1 : V1 * (V1 * V1) < V2 * (V1 * V1) := by
-      apply m190_s06_lt_of_sub_pos
+      apply pv_s06_lt_of_sub_pos
       rw [← sub_mul]
       exact OrderedField.mul_pos h_diff_pos (OrderedField.mul_pos hV1_pos hV1_pos)
     have h2 : V2 * (V1 * V1) < V2 * (V2 * V2) := by
-      apply m190_s06_lt_of_sub_pos
+      apply pv_s06_lt_of_sub_pos
       rw [← mul_sub]
-      exact OrderedField.mul_pos hV2_pos (m190_s06_sub_pos_of_lt h_sq_lt)
-    exact m190_s06_sub_pos_of_lt (OrderedField.lt_trans h1 h2)
+      exact OrderedField.mul_pos hV2_pos (pv_s06_sub_pos_of_lt h_sq_lt)
+    exact pv_s06_sub_pos_of_lt (OrderedField.lt_trans h1 h2)
   have h_p1 : (0 : F) < α_aug * (V1 * (V1 * V1)) :=
     OrderedField.mul_pos hα_pos (OrderedField.mul_pos hV1_pos (OrderedField.mul_pos hV1_pos hV1_pos))
   have h_p_lt : α_aug * (V1 * (V1 * V1)) < α_aug * (V2 * (V2 * V2)) := by
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     rw [← mul_sub]
-    exact OrderedField.mul_pos hα_pos (m190_s06_sub_pos_of_lt h_cu_lt)
+    exact OrderedField.mul_pos hα_pos (pv_s06_sub_pos_of_lt h_cu_lt)
   exact ⟨h_p1, h_p_lt⟩
 
 /-- **N-Junction Tandem Inverse-Square (`1 / N^2`) Cubic Auger Dilution**:
@@ -8879,7 +8879,7 @@ theorem m190_s06_single_junction_concentrator_cubic_auger_loss_nogo
     (`v_sub = V / N_F`) preserves terminal voltage `N_F * (V / N_F) = V` while diluting total
     cubic Auger recombination across all `N_F` sub-junctions to exact `1 / N^2`:
     `N_F * (α_aug * (V / N_F)^3) = (α_aug * V^3) / (N_F * N_F) < α_aug * V^3`. -/
-theorem m190_s06_n_junction_tandem_inverse_square_auger_dilution
+theorem pv_s06_n_junction_tandem_inverse_square_auger_dilution
     {F : Type u} [OrderedField F]
     (α_aug V N_F : F)
     (hα_pos : (0 : F) < α_aug)
@@ -8892,24 +8892,24 @@ theorem m190_s06_n_junction_tandem_inverse_square_auger_dilution
     (P_stack = P_single / (N_F * N_F)) ∧
     (P_stack < P_single) := by
   have hN_pos : (0 : F) < N_F := OrderedField.lt_trans OrderedField.zero_lt_one hN_gt1
-  have hN_ne : N_F ≠ 0 := m190_s06_ne_of_gt hN_pos
+  have hN_ne : N_F ≠ 0 := pv_s06_ne_of_gt hN_pos
   have h_N2_pos : (0 : F) < N_F * N_F := OrderedField.mul_pos hN_pos hN_pos
-  have h_N2_ne : N_F * N_F ≠ 0 := m190_s06_ne_of_gt h_N2_pos
+  have h_N2_ne : N_F * N_F ≠ 0 := pv_s06_ne_of_gt h_N2_pos
   have h_N2_gt1 : (1 : F) < N_F * N_F := by
     have h1 : (1 : F) < N_F * 1 := by rw [mul_one]; exact hN_gt1
     have h2 : N_F * 1 < N_F * N_F := by
-      apply m190_s06_lt_of_sub_pos
+      apply pv_s06_lt_of_sub_pos
       rw [← mul_sub]
-      exact OrderedField.mul_pos hN_pos (m190_s06_sub_pos_of_lt hN_gt1)
+      exact OrderedField.mul_pos hN_pos (pv_s06_sub_pos_of_lt hN_gt1)
     exact OrderedField.lt_trans h1 h2
-  have h_vsum : N_F * (V / N_F) = V := m190_s06_mul_div_cancel_left V hN_ne
+  have h_vsum : N_F * (V / N_F) = V := pv_s06_mul_div_cancel_left V hN_ne
   have h_inv_sq_eq :
       N_F * (α_aug * ((V / N_F) * ((V / N_F) * (V / N_F)))) =
       (α_aug * (V * (V * V))) / (N_F * N_F) := by
-    apply m190_s06_eq_of_mul_left_cancel h_N2_ne
+    apply pv_s06_eq_of_mul_left_cancel h_N2_ne
     have h_rhs : (N_F * N_F) * ((α_aug * (V * (V * V))) / (N_F * N_F)) =
         α_aug * (V * (V * V)) :=
-      m190_s06_mul_div_cancel_left (α_aug * (V * (V * V))) h_N2_ne
+      pv_s06_mul_div_cancel_left (α_aug * (V * (V * V))) h_N2_ne
     have h_lhs :
         (N_F * N_F) * (N_F * (α_aug * ((V / N_F) * ((V / N_F) * (V / N_F))))) =
         α_aug * (V * (V * V)) := by
@@ -8921,8 +8921,8 @@ theorem m190_s06_n_junction_tandem_inverse_square_auger_dilution
               OrderedField.mul_comm ((V / N_F) * ((V / N_F) * (V / N_F))) _]
         _ = α_aug * ((N_F * (V / N_F)) * ((N_F * (V / N_F)) * (N_F * (V / N_F)))) := by
           apply congrArg (fun x => α_aug * x)
-          rw [m190_s06_mul_mul_mul_comm N_F (N_F * N_F) (V / N_F) ((V / N_F) * (V / N_F)),
-              m190_s06_mul_mul_mul_comm N_F N_F (V / N_F) (V / N_F)]
+          rw [pv_s06_mul_mul_mul_comm N_F (N_F * N_F) (V / N_F) ((V / N_F) * (V / N_F)),
+              pv_s06_mul_mul_mul_comm N_F N_F (V / N_F) (V / N_F)]
         _ = α_aug * (V * (V * V)) := by
           rw [h_vsum]
     exact h_lhs.trans h_rhs.symm
@@ -8931,23 +8931,23 @@ theorem m190_s06_n_junction_tandem_inverse_square_auger_dilution
   have h_lt :
       N_F * (α_aug * ((V / N_F) * ((V / N_F) * (V / N_F)))) < α_aug * (V * (V * V)) := by
     rw [h_inv_sq_eq]
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     have hf :
         α_aug * (V * (V * V)) - (α_aug * (V * (V * V))) / (N_F * N_F) =
         ((α_aug * (V * (V * V))) * (N_F * N_F - 1)) / (N_F * N_F) := by
-      apply m190_s06_eq_of_mul_left_cancel h_N2_ne
-      rw [mul_sub, m190_s06_mul_div_cancel_left _ h_N2_ne,
-          m190_s06_mul_div_cancel_left _ h_N2_ne,
+      apply pv_s06_eq_of_mul_left_cancel h_N2_ne
+      rw [mul_sub, pv_s06_mul_div_cancel_left _ h_N2_ne,
+          pv_s06_mul_div_cancel_left _ h_N2_ne,
           OrderedField.mul_comm (N_F * N_F) (α_aug * (V * (V * V))),
           mul_sub, mul_one]
     rw [hf]
-    exact div_pos (OrderedField.mul_pos hP_pos (m190_s06_sub_pos_of_lt h_N2_gt1)) h_N2_pos
+    exact div_pos (OrderedField.mul_pos hP_pos (pv_s06_sub_pos_of_lt h_N2_gt1)) h_N2_pos
   exact ⟨h_vsum, h_inv_sq_eq, h_lt⟩
 
 /-- **Non-Ordered Field / `GF5` Algebraic Lift**:
     Exact `1 / N^2` cubic Auger dilution identity over ANY `[NonOrderedField K]` (`N ≠ 0`),
     plus concrete `N = 4` (`16×` dilution) witness over `[OrderedField F]`! -/
-theorem m190_s06_n_junction_tandem_auger_nonordered_and_gf5_lift
+theorem pv_s06_n_junction_tandem_auger_nonordered_and_gf5_lift
     {F : Type u} [OrderedField F]
     (α_aug V : F)
     (hα_pos : (0 : F) < α_aug) (hV_pos : (0 : F) < V) :
@@ -8959,12 +8959,12 @@ theorem m190_s06_n_junction_tandem_auger_nonordered_and_gf5_lift
   have h4_gt1 : (1 : F) < (4 : F) := by
     show (1 : F) < (1 + 1) + (1 + 1)
     have h3_pos : (0 : F) < 1 + (1 + 1) :=
-      m190_s06_add_pos OrderedField.zero_lt_one m190_s06_two_pos
+      pv_s06_add_pos OrderedField.zero_lt_one pv_s06_two_pos
     have h_eq : ((1 : F) + 1) + (1 + 1) = 1 + (1 + (1 + 1)) := by
       rw [OrderedField.add_assoc]
     rw [h_eq]
-    exact m190_s06_lt_add_of_pos_right h3_pos
-  have hd := m190_s06_n_junction_tandem_inverse_square_auger_dilution α_aug V 4 hα_pos hV_pos h4_gt1
+    exact pv_s06_lt_add_of_pos_right h3_pos
+  have hd := pv_s06_n_junction_tandem_inverse_square_auger_dilution α_aug V 4 hα_pos hV_pos h4_gt1
   exact ⟨hd.2.1, hd.2.2, rfl⟩
 
 
@@ -8975,7 +8975,7 @@ theorem m190_s06_n_junction_tandem_auger_nonordered_and_gf5_lift
     For a fixed-frequency passive inductive link (`R > 0`), transfer efficiency
     `η(x) = sq x / (sq R + sq x)` (where `x = ω * M`) is strictly bounded below `1` and
     strictly drops whenever glass/membrane thickness increases (`0 < x_far < x_near`). -/
-theorem m190_s06_passive_inductive_window_gap_coupling_drop_nogo
+theorem pv_s06_passive_inductive_window_gap_coupling_drop_nogo
     {F : Type u} [OrderedField F]
     (R x_far x_near : F)
     (hR_pos : (0 : F) < R)
@@ -8988,12 +8988,12 @@ theorem m190_s06_passive_inductive_window_gap_coupling_drop_nogo
   have hR2_pos : (0 : F) < sq R := OrderedField.mul_pos hR_pos hR_pos
   have hxf2_pos : (0 : F) < sq x_far := OrderedField.mul_pos hxf_pos hxf_pos
   have hxn2_pos : (0 : F) < sq x_near := OrderedField.mul_pos hxn_pos hxn_pos
-  have hden_f_pos : (0 : F) < sq R + sq x_far := m190_s06_add_pos hR2_pos hxf2_pos
-  have hden_n_pos : (0 : F) < sq R + sq x_near := m190_s06_add_pos hR2_pos hxn2_pos
-  have hden_f_ne : sq R + sq x_far ≠ 0 := m190_s06_ne_of_gt hden_f_pos
-  have hden_n_ne : sq R + sq x_near ≠ 0 := m190_s06_ne_of_gt hden_n_pos
+  have hden_f_pos : (0 : F) < sq R + sq x_far := pv_s06_add_pos hR2_pos hxf2_pos
+  have hden_n_pos : (0 : F) < sq R + sq x_near := pv_s06_add_pos hR2_pos hxn2_pos
+  have hden_f_ne : sq R + sq x_far ≠ 0 := pv_s06_ne_of_gt hden_f_pos
+  have hden_n_ne : sq R + sq x_near ≠ 0 := pv_s06_ne_of_gt hden_n_pos
   have h_sq_lt : sq x_far < sq x_near := by
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     have hf : sq x_near - sq x_far = (x_near - x_far) * (x_near + x_far) := by
       show x_near * x_near - x_far * x_far = (x_near - x_far) * (x_near + x_far)
       rw [sub_mul, OrderedField.left_distrib, OrderedField.left_distrib,
@@ -9003,26 +9003,26 @@ theorem m190_s06_passive_inductive_window_gap_coupling_drop_nogo
           ← OrderedField.add_assoc (x_near * x_far) (-(x_near * x_far)),
           OrderedField.add_neg_cancel, OrderedField.zero_add, ← sub_eq_add_neg]
     rw [hf]
-    exact OrderedField.mul_pos (m190_s06_sub_pos_of_lt h_lt) (m190_s06_add_pos hxn_pos hxf_pos)
+    exact OrderedField.mul_pos (pv_s06_sub_pos_of_lt h_lt) (pv_s06_add_pos hxn_pos hxf_pos)
   have h_η_lt :
       sq x_far / (sq R + sq x_far) < sq x_near / (sq R + sq x_near) := by
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     have hf :
         sq x_near / (sq R + sq x_near) - sq x_far / (sq R + sq x_far) =
         (sq R * (sq x_near - sq x_far)) / ((sq R + sq x_near) * (sq R + sq x_far)) := by
       have hprod_ne : (sq R + sq x_near) * (sq R + sq x_far) ≠ 0 :=
-        m190_s06_ne_of_gt (OrderedField.mul_pos hden_n_pos hden_f_pos)
-      apply m190_s06_eq_of_mul_left_cancel hprod_ne
-      rw [m190_s06_mul_div_cancel_left _ hprod_ne, mul_sub]
+        pv_s06_ne_of_gt (OrderedField.mul_pos hden_n_pos hden_f_pos)
+      apply pv_s06_eq_of_mul_left_cancel hprod_ne
+      rw [pv_s06_mul_div_cancel_left _ hprod_ne, mul_sub]
       have hl1 :
           ((sq R + sq x_near) * (sq R + sq x_far)) * (sq x_near / (sq R + sq x_near)) =
           (sq R + sq x_far) * sq x_near := by
         rw [OrderedField.mul_comm (sq R + sq x_near) (sq R + sq x_far),
-            OrderedField.mul_assoc, m190_s06_mul_div_cancel_left _ hden_n_ne]
+            OrderedField.mul_assoc, pv_s06_mul_div_cancel_left _ hden_n_ne]
       have hl2 :
           ((sq R + sq x_near) * (sq R + sq x_far)) * (sq x_far / (sq R + sq x_far)) =
           (sq R + sq x_near) * sq x_far := by
-        rw [OrderedField.mul_assoc, m190_s06_mul_div_cancel_left _ hden_f_ne]
+        rw [OrderedField.mul_assoc, pv_s06_mul_div_cancel_left _ hden_f_ne]
       rw [hl1, hl2, OrderedField.right_distrib, OrderedField.right_distrib,
           OrderedField.mul_comm (sq x_far) (sq x_near),
           sub_eq_add_neg (sq R * sq x_near + sq x_near * sq x_far), neg_add,
@@ -9032,14 +9032,14 @@ theorem m190_s06_passive_inductive_window_gap_coupling_drop_nogo
           OrderedField.add_neg_cancel, OrderedField.zero_add,
           ← sub_eq_add_neg, ← mul_sub]
     rw [hf]
-    exact div_pos (OrderedField.mul_pos hR2_pos (m190_s06_sub_pos_of_lt h_sq_lt))
+    exact div_pos (OrderedField.mul_pos hR2_pos (pv_s06_sub_pos_of_lt h_sq_lt))
       (OrderedField.mul_pos hden_n_pos hden_f_pos)
   have h_lt1 : sq x_near / (sq R + sq x_near) < 1 := by
-    apply m190_s06_lt_of_sub_pos
+    apply pv_s06_lt_of_sub_pos
     have hf : 1 - sq x_near / (sq R + sq x_near) = sq R / (sq R + sq x_near) := by
-      apply m190_s06_eq_of_mul_left_cancel hden_n_ne
-      rw [mul_sub, mul_one, m190_s06_mul_div_cancel_left _ hden_n_ne,
-          m190_s06_mul_div_cancel_left _ hden_n_ne, add_sub_cancel]
+      apply pv_s06_eq_of_mul_left_cancel hden_n_ne
+      rw [mul_sub, mul_one, pv_s06_mul_div_cancel_left _ hden_n_ne,
+          pv_s06_mul_div_cancel_left _ hden_n_ne, add_sub_cancel]
     rw [hf]
     exact div_pos hR2_pos hden_n_pos
   exact ⟨h_η_lt, h_lt1⟩
@@ -9051,7 +9051,7 @@ theorem m190_s06_passive_inductive_window_gap_coupling_drop_nogo
     2. Mode amplitude ratio equals `|a_2|² / |a_1|² = (sq Δω + sq γ) / sq κ = 1` **identically
        for EVERY coupling `κ` in the exact `PT` phase** (zero distance dependence across variable
        window/roof thickness)! -/
-theorem m190_s06_pt_symmetric_distance_invariant_window_solar_transfer
+theorem pv_s06_pt_symmetric_distance_invariant_window_solar_transfer
     {F : Type u} [OrderedField F]
     (κ γ Δω : F)
     (hκ_pos : (0 : F) < κ)
@@ -9059,21 +9059,21 @@ theorem m190_s06_pt_symmetric_distance_invariant_window_solar_transfer
     ((sq Δω + sq γ) - sq κ = 0) ∧
     ((sq Δω + sq γ) / sq κ = 1) := by
   have hκ2_pos : (0 : F) < sq κ := OrderedField.mul_pos hκ_pos hκ_pos
-  have hκ2_ne : sq κ ≠ 0 := m190_s06_ne_of_gt hκ2_pos
+  have hκ2_ne : sq κ ≠ 0 := pv_s06_ne_of_gt hκ2_pos
   have h_sum_eq : sq Δω + sq γ = sq κ := by
     rw [h_pt_exact, sub_eq_add_neg, OrderedField.add_assoc,
         OrderedField.neg_add_cancel, OrderedField.add_zero]
   have h_disp : (sq Δω + sq γ) - sq κ = 0 := by
     rw [h_sum_eq, sub_self]
   have h_ratio : (sq Δω + sq γ) / sq κ = 1 := by
-    apply m190_s06_eq_of_mul_left_cancel hκ2_ne
-    rw [m190_s06_mul_div_cancel_left _ hκ2_ne, mul_one, h_sum_eq]
+    apply pv_s06_eq_of_mul_left_cancel hκ2_ne
+    rw [pv_s06_mul_div_cancel_left _ hκ2_ne, mul_one, h_sum_eq]
   exact ⟨h_disp, h_ratio⟩
 
-/-- Multi-system `m177_CommRingCore R` (`ComplexExt F` & `GF5`) exact `PT` secular dispersion:
+/-- Multi-system `smc_CommRingCore R` (`ComplexExt F` & `GF5`) exact `PT` secular dispersion:
     `sq Δω = sq κ - sq γ` implies `sq Δω + sq γ = sq κ` and `(i Δω - γ)(-i Δω - γ) - κ²`
     yields exact `1:1` eigenmode norm balance over ANY commutative ring (zero order, zero division). -/
-theorem m190_s06_pt_symmetric_complex_and_gf5_lift
+theorem pv_s06_pt_symmetric_complex_and_gf5_lift
     {F : Type u} [OrderedField F]
     (κ γ Δω : F)
     (h_pt : sq Δω = sq κ - sq γ) :
@@ -9098,49 +9098,49 @@ theorem m190_s06_pt_symmetric_complex_and_gf5_lift
 /-! ### Fibonacci Quasi-Periodic `SL(2, R)` Trace Map & Kohmoto Optical Invariant -/
 
 /-- `2×2` transfer matrix over any commutative ring `R`. -/
-structure m190_s06_Mat2 (R : Type u) where
+structure pv_s06_Mat2 (R : Type u) where
   a : R
   b : R
   c : R
   d : R
 
-/-- `2×2` matrix multiplication over `C : m177_CommRingCore R`. -/
-def m190_s06_matMul {R : Type u} (C : m177_CommRingCore R)
-    (X Y : m190_s06_Mat2 R) : m190_s06_Mat2 R :=
+/-- `2×2` matrix multiplication over `C : smc_CommRingCore R`. -/
+def pv_s06_matMul {R : Type u} (C : smc_CommRingCore R)
+    (X Y : pv_s06_Mat2 R) : pv_s06_Mat2 R :=
   { a := C.add (C.mul X.a Y.a) (C.mul X.b Y.c)
     b := C.add (C.mul X.a Y.b) (C.mul X.b Y.d)
     c := C.add (C.mul X.c Y.a) (C.mul X.d Y.c)
     d := C.add (C.mul X.c Y.b) (C.mul X.d Y.d) }
 
-/-- Trace of a `2×2` matrix over `C : m177_CommRingCore R`. -/
-def m190_s06_matTr {R : Type u} (C : m177_CommRingCore R) (X : m190_s06_Mat2 R) : R :=
+/-- Trace of a `2×2` matrix over `C : smc_CommRingCore R`. -/
+def pv_s06_matTr {R : Type u} (C : smc_CommRingCore R) (X : pv_s06_Mat2 R) : R :=
   C.add X.a X.d
 
-/-- Determinant of a `2×2` matrix over `C : m177_CommRingCore R`. -/
-def m190_s06_matDet {R : Type u} (C : m177_CommRingCore R) (X : m190_s06_Mat2 R) : R :=
+/-- Determinant of a `2×2` matrix over `C : smc_CommRingCore R`. -/
+def pv_s06_matDet {R : Type u} (C : smc_CommRingCore R) (X : pv_s06_Mat2 R) : R :=
   C.add (C.mul X.a X.d) (C.neg (C.mul X.b X.c))
 
-/-- `2×2` identity matrix `I_2` over `C : m177_CommRingCore R`. -/
-def m190_s06_matI {R : Type u} (C : m177_CommRingCore R) : m190_s06_Mat2 R :=
+/-- `2×2` identity matrix `I_2` over `C : smc_CommRingCore R`. -/
+def pv_s06_matI {R : Type u} (C : smc_CommRingCore R) : pv_s06_Mat2 R :=
   ⟨C.one, C.zero, C.zero, C.one⟩
 
-/-- `2×2` negated identity matrix `-I_2` over `C : m177_CommRingCore R`. -/
-def m190_s06_matNegI {R : Type u} (C : m177_CommRingCore R) : m190_s06_Mat2 R :=
+/-- `2×2` negated identity matrix `-I_2` over `C : smc_CommRingCore R`. -/
+def pv_s06_matNegI {R : Type u} (C : smc_CommRingCore R) : pv_s06_Mat2 R :=
   ⟨C.neg C.one, C.zero, C.zero, C.neg C.one⟩
 
 /-- Kohmoto's Fibonacci renormalization-group optical invariant
     `I_K(x, y, z) = x^2 + y^2 + z^2 - x * y * z - 4` over any commutative ring `R`. -/
-def m190_s06_kohmotoInvariant {R : Type u} (C : m177_CommRingCore R) (x y z : R) : R :=
+def pv_s06_kohmotoInvariant {R : Type u} (C : smc_CommRingCore R) (x y z : R) : R :=
   let four := C.add (C.add C.one C.one) (C.add C.one C.one)
   C.add
     (C.add (C.add (C.mul x x) (C.mul y y)) (C.mul z z))
     (C.add (C.neg (C.mul (C.mul x y) z)) (C.neg four))
 
-private def m190_s06_ring_sub_cancel {R : Type u} (C : m177_CommRingCore R) (u v : R) :
+private def pv_s06_ring_sub_cancel {R : Type u} (C : smc_CommRingCore R) (u v : R) :
     C.add (C.add u v) (C.neg u) = v := by
   rw [C.add_comm u v, C.add_assoc, C.add_neg_cancel, C.add_zero]
 
-private def m190_s06_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R) :
+private def pv_s06_ring_mul_zero {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.mul a C.zero = C.zero := by
   have h1 : C.add (C.mul a C.zero) C.zero = C.add (C.mul a C.zero) (C.mul a C.zero) := by
     rw [C.add_zero, ← C.left_distrib, C.zero_add]
@@ -9151,14 +9151,14 @@ private def m190_s06_ring_mul_zero {R : Type u} (C : m177_CommRingCore R) (a : R
       ← C.add_assoc, C.neg_add_cancel, C.zero_add] at h2
   exact h2.symm
 
-private def m190_s06_ring_zero_mul {R : Type u} (C : m177_CommRingCore R) (a : R) :
+private def pv_s06_ring_zero_mul {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.mul C.zero a = C.zero := by
-  rw [C.mul_comm, m190_s06_ring_mul_zero C a]
+  rw [C.mul_comm, pv_s06_ring_mul_zero C a]
 
-private def m190_s06_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private def pv_s06_ring_mul_neg {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.mul a (C.neg b) = C.neg (C.mul a b) := by
   have h1 : C.add (C.mul a b) (C.mul a (C.neg b)) = C.add (C.mul a b) (C.neg (C.mul a b)) := by
-    rw [← C.left_distrib, C.add_neg_cancel, m190_s06_ring_mul_zero C a, C.add_neg_cancel]
+    rw [← C.left_distrib, C.add_neg_cancel, pv_s06_ring_mul_zero C a, C.add_neg_cancel]
   have h2 : C.add (C.neg (C.mul a b)) (C.add (C.mul a b) (C.mul a (C.neg b))) =
             C.add (C.neg (C.mul a b)) (C.add (C.mul a b) (C.neg (C.mul a b))) :=
     congrArg (fun x => C.add (C.neg (C.mul a b)) x) h1
@@ -9166,11 +9166,11 @@ private def m190_s06_ring_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : 
       ← C.add_assoc, C.neg_add_cancel, C.zero_add] at h2
   exact h2
 
-private def m190_s06_ring_neg_mul {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private def pv_s06_ring_neg_mul {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.mul (C.neg a) b = C.neg (C.mul a b) := by
-  rw [C.mul_comm, m190_s06_ring_mul_neg C b a, C.mul_comm]
+  rw [C.mul_comm, pv_s06_ring_mul_neg C b a, C.mul_comm]
 
-private def m190_s06_ring_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R) :
+private def pv_s06_ring_neg_neg {R : Type u} (C : smc_CommRingCore R) (a : R) :
     C.neg (C.neg a) = a := by
   have h1 : C.add (C.neg a) (C.neg (C.neg a)) = C.add (C.neg a) a := by
     rw [C.add_neg_cancel, C.neg_add_cancel]
@@ -9180,7 +9180,7 @@ private def m190_s06_ring_neg_neg {R : Type u} (C : m177_CommRingCore R) (a : R)
       ← C.add_assoc, C.add_neg_cancel, C.zero_add] at h2
   exact h2
 
-private def m190_s06_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private def pv_s06_ring_neg_add {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := by
   have h1 : C.add (C.add a b) (C.neg (C.add a b)) =
             C.add (C.add a b) (C.add (C.neg a) (C.neg b)) := by
@@ -9200,19 +9200,19 @@ private def m190_s06_ring_neg_add {R : Type u} (C : m177_CommRingCore R) (a b : 
       ← C.add_assoc, C.neg_add_cancel, C.zero_add] at h2
   exact h2
 
-private def m190_s06_ring_neg_mul_neg {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private def pv_s06_ring_neg_mul_neg {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.mul (C.neg a) (C.neg b) = C.mul a b := by
-  rw [m190_s06_ring_neg_mul C a (C.neg b), m190_s06_ring_mul_neg C a b,
-      m190_s06_ring_neg_neg C (C.mul a b)]
+  rw [pv_s06_ring_neg_mul C a (C.neg b), pv_s06_ring_mul_neg C a b,
+      pv_s06_ring_neg_neg C (C.mul a b)]
 
-private def m190_s06_ring_eq_neg_of_add_eq_zero {R : Type u} (C : m177_CommRingCore R)
+private def pv_s06_ring_eq_neg_of_add_eq_zero {R : Type u} (C : smc_CommRingCore R)
     {a b : R} (h : C.add a b = C.zero) : b = C.neg a := by
   have h2 : C.add (C.neg a) (C.add a b) = C.add (C.neg a) C.zero :=
     congrArg (fun x => C.add (C.neg a) x) h
   rw [← C.add_assoc, C.neg_add_cancel, C.zero_add, C.add_zero] at h2
   exact h2
 
-private def m190_s06_ring_right_distrib {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+private def pv_s06_ring_right_distrib {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
   rw [C.mul_comm, C.left_distrib, C.mul_comm c a, C.mul_comm c b]
 
@@ -9220,78 +9220,78 @@ private def m190_s06_ring_right_distrib {R : Type u} (C : m177_CommRingCore R) (
     Any unimodular single-period dielectric mirror `M ∈ SL(2, R)` (`det M = 1`) at an
     off-Bragg infrared wavelength where `tr(M) = 0` satisfies `M^2 = -I_2`, `tr(M^2) = -2`,
     and `M^4 = I_2`, becoming identically transparent every 2/4 periods. -/
-theorem m190_s06_periodic_quarterwave_off_bragg_transparency_nogo
-    {R : Type u} (C : m177_CommRingCore R)
-    (M : m190_s06_Mat2 R)
-    (hdet : m190_s06_matDet C M = C.one)
-    (htr : m190_s06_matTr C M = C.zero) :
-    let M2 := m190_s06_matMul C M M
-    let M4 := m190_s06_matMul C M2 M2
-    (M2 = m190_s06_matNegI C) ∧
-    (m190_s06_matTr C M2 = C.add (C.neg C.one) (C.neg C.one)) ∧
-    (M4 = m190_s06_matI C) := by
-  have hd : M.d = C.neg M.a := m190_s06_ring_eq_neg_of_add_eq_zero C htr
+theorem pv_s06_periodic_quarterwave_off_bragg_transparency_nogo
+    {R : Type u} (C : smc_CommRingCore R)
+    (M : pv_s06_Mat2 R)
+    (hdet : pv_s06_matDet C M = C.one)
+    (htr : pv_s06_matTr C M = C.zero) :
+    let M2 := pv_s06_matMul C M M
+    let M4 := pv_s06_matMul C M2 M2
+    (M2 = pv_s06_matNegI C) ∧
+    (pv_s06_matTr C M2 = C.add (C.neg C.one) (C.neg C.one)) ∧
+    (M4 = pv_s06_matI C) := by
+  have hd : M.d = C.neg M.a := pv_s06_ring_eq_neg_of_add_eq_zero C htr
   have ha2_bc : C.add (C.mul M.a M.a) (C.mul M.b M.c) = C.neg C.one := by
     have h1 : C.add (C.mul M.a (C.neg M.a)) (C.neg (C.mul M.b M.c)) = C.one := by
       rw [← hd]; exact hdet
-    rw [m190_s06_ring_mul_neg C M.a M.a, ← m190_s06_ring_neg_add C] at h1
+    rw [pv_s06_ring_mul_neg C M.a M.a, ← pv_s06_ring_neg_add C] at h1
     have h2 := congrArg C.neg h1
-    rw [m190_s06_ring_neg_neg C] at h2
+    rw [pv_s06_ring_neg_neg C] at h2
     exact h2
   have htr' : C.add M.a M.d = C.zero := htr
   have hM2_a : C.add (C.mul M.a M.a) (C.mul M.b M.c) = C.neg C.one := ha2_bc
   have hM2_b : C.add (C.mul M.a M.b) (C.mul M.b M.d) = C.zero := by
-    rw [C.mul_comm M.a M.b, ← C.left_distrib, htr', m190_s06_ring_mul_zero C M.b]
+    rw [C.mul_comm M.a M.b, ← C.left_distrib, htr', pv_s06_ring_mul_zero C M.b]
   have hM2_c : C.add (C.mul M.c M.a) (C.mul M.d M.c) = C.zero := by
-    rw [C.mul_comm M.d M.c, ← C.left_distrib, htr', m190_s06_ring_mul_zero C M.c]
+    rw [C.mul_comm M.d M.c, ← C.left_distrib, htr', pv_s06_ring_mul_zero C M.c]
   have hM2_d : C.add (C.mul M.c M.b) (C.mul M.d M.d) = C.neg C.one := by
-    rw [hd, m190_s06_ring_neg_mul_neg C M.a M.a, C.mul_comm M.c M.b,
+    rw [hd, pv_s06_ring_neg_mul_neg C M.a M.a, C.mul_comm M.c M.b,
         C.add_comm (C.mul M.b M.c) (C.mul M.a M.a)]
     exact ha2_bc
-  have hM2 : m190_s06_matMul C M M = m190_s06_matNegI C := by
-    unfold m190_s06_matMul m190_s06_matNegI
+  have hM2 : pv_s06_matMul C M M = pv_s06_matNegI C := by
+    unfold pv_s06_matMul pv_s06_matNegI
     rw [hM2_a, hM2_b, hM2_c, hM2_d]
-  have htrM2 : m190_s06_matTr C (m190_s06_matMul C M M) = C.add (C.neg C.one) (C.neg C.one) := by
+  have htrM2 : pv_s06_matTr C (pv_s06_matMul C M M) = C.add (C.neg C.one) (C.neg C.one) := by
     rw [hM2]; rfl
-  have hM4 : m190_s06_matMul C (m190_s06_matMul C M M) (m190_s06_matMul C M M) =
-             m190_s06_matI C := by
+  have hM4 : pv_s06_matMul C (pv_s06_matMul C M M) (pv_s06_matMul C M M) =
+             pv_s06_matI C := by
     rw [hM2]
-    unfold m190_s06_matMul m190_s06_matNegI m190_s06_matI
+    unfold pv_s06_matMul pv_s06_matNegI pv_s06_matI
     have hnn1 : C.mul (C.neg C.one) (C.neg C.one) = C.one := by
-      rw [m190_s06_ring_neg_mul_neg C C.one C.one, C.one_mul]
-    have h0a : C.mul (C.neg C.one) C.zero = C.zero := m190_s06_ring_mul_zero C (C.neg C.one)
-    have h0b : C.mul C.zero (C.neg C.one) = C.zero := m190_s06_ring_zero_mul C (C.neg C.one)
-    have h0c : C.mul C.zero C.zero = C.zero := m190_s06_ring_mul_zero C C.zero
+      rw [pv_s06_ring_neg_mul_neg C C.one C.one, C.one_mul]
+    have h0a : C.mul (C.neg C.one) C.zero = C.zero := pv_s06_ring_mul_zero C (C.neg C.one)
+    have h0b : C.mul C.zero (C.neg C.one) = C.zero := pv_s06_ring_zero_mul C (C.neg C.one)
+    have h0c : C.mul C.zero C.zero = C.zero := pv_s06_ring_mul_zero C C.zero
     rw [hnn1, h0a, h0b, h0c, C.add_zero, C.zero_add]
-    exact congrArg (fun d => (⟨C.one, C.zero, C.zero, d⟩ : m190_s06_Mat2 R)) (C.zero_add C.one)
+    exact congrArg (fun d => (⟨C.one, C.zero, C.zero, d⟩ : pv_s06_Mat2 R)) (C.zero_add C.one)
   exact ⟨hM2, htrM2, hM4⟩
 
 /-- **Fibonacci Quasi-Periodic `SL(2, R)` Trace Map & Exact Kohmoto Invariant**:
-    Over ANY commutative ring `C : m177_CommRingCore R` (`OrderedField F`, `ComplexExt F`, `GF5`):
+    Over ANY commutative ring `C : smc_CommRingCore R` (`OrderedField F`, `ComplexExt F`, `GF5`):
     1. For any `A, B ∈ SL(2, R)` with `det A = 1`, the exact Fricke–Cayley–Hamilton trace
        recurrence holds: `tr(A * B * A) = tr(A * B) * tr(A) - tr(B)`.
     2. Kohmoto's Fibonacci renormalization-group invariant `I_K(x, y, z) = x^2 + y^2 + z^2 - x*y*z - 4`
        is conserved identically by the trace map `(x, y, z) ↦ (y, z, y*z - x)`:
        `I_K(y, z, y*z - x) = I_K(x, y, z)`. -/
-theorem m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
-    {R : Type u} (C : m177_CommRingCore R)
-    (A B : m190_s06_Mat2 R) (x y z : R)
-    (hdetA : m190_s06_matDet C A = C.one) :
-    (m190_s06_matTr C (m190_s06_matMul C (m190_s06_matMul C A B) A) =
-      C.add (C.mul (m190_s06_matTr C (m190_s06_matMul C A B)) (m190_s06_matTr C A))
-            (C.neg (m190_s06_matTr C B))) ∧
-    (m190_s06_kohmotoInvariant C y z (C.add (C.mul y z) (C.neg x)) =
-      m190_s06_kohmotoInvariant C x y z) := by
+theorem pv_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
+    {R : Type u} (C : smc_CommRingCore R)
+    (A B : pv_s06_Mat2 R) (x y z : R)
+    (hdetA : pv_s06_matDet C A = C.one) :
+    (pv_s06_matTr C (pv_s06_matMul C (pv_s06_matMul C A B) A) =
+      C.add (C.mul (pv_s06_matTr C (pv_s06_matMul C A B)) (pv_s06_matTr C A))
+            (C.neg (pv_s06_matTr C B))) ∧
+    (pv_s06_kohmotoInvariant C y z (C.add (C.mul y z) (C.neg x)) =
+      pv_s06_kohmotoInvariant C x y z) := by
   have hsum : ∀ p q r s : R,
       C.add (C.add p q) (C.add r s) = C.add (C.add p r) (C.add q s) := by
     intro p q r s
     rw [C.add_assoc p, C.add_assoc p, ← C.add_assoc q r s,
         C.add_comm q r, C.add_assoc r]
   -- 1. Fricke–Cayley–Hamilton identity via Cayley–Hamilton on A: A^2 = tr(A)*A - I
-  have h_tr_cyc : ∀ X Y : m190_s06_Mat2 R,
-      m190_s06_matTr C (m190_s06_matMul C X Y) = m190_s06_matTr C (m190_s06_matMul C Y X) := by
+  have h_tr_cyc : ∀ X Y : pv_s06_Mat2 R,
+      pv_s06_matTr C (pv_s06_matMul C X Y) = pv_s06_matTr C (pv_s06_matMul C Y X) := by
     intro X Y
-    unfold m190_s06_matTr m190_s06_matMul
+    unfold pv_s06_matTr pv_s06_matMul
     rw [hsum, C.mul_comm X.a Y.a, C.mul_comm X.c Y.b, C.mul_comm X.b Y.c, C.mul_comm X.d Y.d]
   have h_bc : C.mul A.b A.c = C.add (C.mul A.a A.d) (C.neg C.one) := by
     have h1 : C.add (C.add (C.mul A.a A.d) (C.neg (C.mul A.b A.c))) (C.mul A.b A.c) =
@@ -9304,66 +9304,66 @@ theorem m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
     rw [C.add_comm C.one (C.mul A.b A.c), C.add_assoc, C.add_neg_cancel, C.add_zero] at h2
     exact h2.symm
   have h_A2_a : C.add (C.mul A.a A.a) (C.mul A.b A.c) =
-                C.add (C.mul (m190_s06_matTr C A) A.a) (C.neg C.one) := by
+                C.add (C.mul (pv_s06_matTr C A) A.a) (C.neg C.one) := by
     rw [h_bc, ← C.add_assoc]
-    unfold m190_s06_matTr
-    rw [m190_s06_ring_right_distrib C A.a A.d A.a, C.mul_comm A.d A.a]
-  have h_A2_b : C.add (C.mul A.a A.b) (C.mul A.b A.d) = C.mul (m190_s06_matTr C A) A.b := by
-    unfold m190_s06_matTr
-    rw [m190_s06_ring_right_distrib C A.a A.d A.b, C.mul_comm A.d A.b]
-  have h_A2_c : C.add (C.mul A.c A.a) (C.mul A.d A.c) = C.mul (m190_s06_matTr C A) A.c := by
-    unfold m190_s06_matTr
-    rw [m190_s06_ring_right_distrib C A.a A.d A.c, C.mul_comm A.a A.c]
+    unfold pv_s06_matTr
+    rw [pv_s06_ring_right_distrib C A.a A.d A.a, C.mul_comm A.d A.a]
+  have h_A2_b : C.add (C.mul A.a A.b) (C.mul A.b A.d) = C.mul (pv_s06_matTr C A) A.b := by
+    unfold pv_s06_matTr
+    rw [pv_s06_ring_right_distrib C A.a A.d A.b, C.mul_comm A.d A.b]
+  have h_A2_c : C.add (C.mul A.c A.a) (C.mul A.d A.c) = C.mul (pv_s06_matTr C A) A.c := by
+    unfold pv_s06_matTr
+    rw [pv_s06_ring_right_distrib C A.a A.d A.c, C.mul_comm A.a A.c]
   have h_A2_d : C.add (C.mul A.c A.b) (C.mul A.d A.d) =
-                C.add (C.mul (m190_s06_matTr C A) A.d) (C.neg C.one) := by
+                C.add (C.mul (pv_s06_matTr C A) A.d) (C.neg C.one) := by
     rw [C.mul_comm A.c A.b, h_bc, C.add_comm (C.mul A.a A.d) (C.neg C.one),
         C.add_assoc, C.add_comm (C.neg C.one)]
-    unfold m190_s06_matTr
-    rw [m190_s06_ring_right_distrib C A.a A.d A.d]
-  have h_mul_assoc : ∀ X Y Z : m190_s06_Mat2 R,
-      m190_s06_matMul C X (m190_s06_matMul C Y Z) =
-      m190_s06_matMul C (m190_s06_matMul C X Y) Z := by
+    unfold pv_s06_matTr
+    rw [pv_s06_ring_right_distrib C A.a A.d A.d]
+  have h_mul_assoc : ∀ X Y Z : pv_s06_Mat2 R,
+      pv_s06_matMul C X (pv_s06_matMul C Y Z) =
+      pv_s06_matMul C (pv_s06_matMul C X Y) Z := by
     intro X Y Z
-    unfold m190_s06_matMul
+    unfold pv_s06_matMul
     congr 1
     · rw [C.left_distrib, C.left_distrib,
-          m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C,
+          pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C,
           C.mul_assoc, C.mul_assoc, C.mul_assoc, C.mul_assoc, hsum]
     · rw [C.left_distrib, C.left_distrib,
-          m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C,
+          pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C,
           C.mul_assoc, C.mul_assoc, C.mul_assoc, C.mul_assoc, hsum]
     · rw [C.left_distrib, C.left_distrib,
-          m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C,
+          pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C,
           C.mul_assoc, C.mul_assoc, C.mul_assoc, C.mul_assoc, hsum]
     · rw [C.left_distrib, C.left_distrib,
-          m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C,
+          pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C,
           C.mul_assoc, C.mul_assoc, C.mul_assoc, C.mul_assoc, hsum]
   have h_fricke :
-      m190_s06_matTr C (m190_s06_matMul C (m190_s06_matMul C A B) A) =
-      C.add (C.mul (m190_s06_matTr C (m190_s06_matMul C A B)) (m190_s06_matTr C A))
-            (C.neg (m190_s06_matTr C B)) := by
-    rw [h_tr_cyc (m190_s06_matMul C A B) A, h_mul_assoc A A B]
-    have hA2_eq : m190_s06_matMul C A A =
-        ⟨C.add (C.mul (m190_s06_matTr C A) A.a) (C.neg C.one),
-         C.mul (m190_s06_matTr C A) A.b,
-         C.mul (m190_s06_matTr C A) A.c,
-         C.add (C.mul (m190_s06_matTr C A) A.d) (C.neg C.one)⟩ := by
-      unfold m190_s06_matMul
+      pv_s06_matTr C (pv_s06_matMul C (pv_s06_matMul C A B) A) =
+      C.add (C.mul (pv_s06_matTr C (pv_s06_matMul C A B)) (pv_s06_matTr C A))
+            (C.neg (pv_s06_matTr C B)) := by
+    rw [h_tr_cyc (pv_s06_matMul C A B) A, h_mul_assoc A A B]
+    have hA2_eq : pv_s06_matMul C A A =
+        ⟨C.add (C.mul (pv_s06_matTr C A) A.a) (C.neg C.one),
+         C.mul (pv_s06_matTr C A) A.b,
+         C.mul (pv_s06_matTr C A) A.c,
+         C.add (C.mul (pv_s06_matTr C A) A.d) (C.neg C.one)⟩ := by
+      unfold pv_s06_matMul
       rw [h_A2_a, h_A2_b, h_A2_c, h_A2_d]
     rw [hA2_eq]
-    unfold m190_s06_matTr m190_s06_matMul
+    unfold pv_s06_matTr pv_s06_matMul
     have h1 : C.mul (C.add (C.mul (C.add A.a A.d) A.a) (C.neg C.one)) B.a =
               C.add (C.mul (C.add A.a A.d) (C.mul A.a B.a)) (C.neg B.a) := by
-      rw [m190_s06_ring_right_distrib C, C.mul_assoc,
-          m190_s06_ring_neg_mul C C.one B.a, C.one_mul]
+      rw [pv_s06_ring_right_distrib C, C.mul_assoc,
+          pv_s06_ring_neg_mul C C.one B.a, C.one_mul]
     have h2 : C.mul (C.mul (C.add A.a A.d) A.b) B.c =
               C.mul (C.add A.a A.d) (C.mul A.b B.c) := C.mul_assoc _ _ _
     have h3 : C.mul (C.mul (C.add A.a A.d) A.c) B.b =
               C.mul (C.add A.a A.d) (C.mul A.c B.b) := C.mul_assoc _ _ _
     have h4 : C.mul (C.add (C.mul (C.add A.a A.d) A.d) (C.neg C.one)) B.d =
               C.add (C.mul (C.add A.a A.d) (C.mul A.d B.d)) (C.neg B.d) := by
-      rw [m190_s06_ring_right_distrib C, C.mul_assoc,
-          m190_s06_ring_neg_mul C C.one B.d, C.one_mul]
+      rw [pv_s06_ring_right_distrib C, C.mul_assoc,
+          pv_s06_ring_neg_mul C C.one B.d, C.one_mul]
     rw [h1, h2, h3, h4]
     have hL1 :
         C.add (C.add (C.mul (C.add A.a A.d) (C.mul A.a B.a)) (C.neg B.a))
@@ -9378,24 +9378,24 @@ theorem m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
                      (C.mul (C.add A.a A.d) (C.mul A.d B.d))) (C.neg B.d) := by
       rw [← C.add_assoc]
     rw [hL1, hL2, hsum, ← C.left_distrib, ← C.left_distrib, ← C.left_distrib,
-        C.mul_comm (C.add A.a A.d), ← m190_s06_ring_neg_add C]
+        C.mul_comm (C.add A.a A.d), ← pv_s06_ring_neg_add C]
   -- 2. Kohmoto invariant conservation: I_K(y, z, y*z - x) = I_K(x, y, z)
   have h_kohmoto :
-      m190_s06_kohmotoInvariant C y z (C.add (C.mul y z) (C.neg x)) =
-      m190_s06_kohmotoInvariant C x y z := by
-    unfold m190_s06_kohmotoInvariant
+      pv_s06_kohmotoInvariant C y z (C.add (C.mul y z) (C.neg x)) =
+      pv_s06_kohmotoInvariant C x y z := by
+    unfold pv_s06_kohmotoInvariant
     let p := C.mul y z
     let w := C.add p (C.neg x)
     have h_key : C.add (C.mul w w) (C.neg (C.mul p w)) =
                  C.add (C.mul x x) (C.neg (C.mul p x)) := by
-      rw [← m190_s06_ring_neg_mul C p w, ← m190_s06_ring_right_distrib C w (C.neg p) w]
-      have hsub : C.add w (C.neg p) = C.neg x := m190_s06_ring_sub_cancel C p (C.neg x)
-      rw [hsub, m190_s06_ring_neg_mul C x w, ← m190_s06_ring_mul_neg C x w]
+      rw [← pv_s06_ring_neg_mul C p w, ← pv_s06_ring_right_distrib C w (C.neg p) w]
+      have hsub : C.add w (C.neg p) = C.neg x := pv_s06_ring_sub_cancel C p (C.neg x)
+      rw [hsub, pv_s06_ring_neg_mul C x w, ← pv_s06_ring_mul_neg C x w]
       have hnegw : C.neg w = C.add (C.neg p) x := by
         show C.neg (C.add p (C.neg x)) = C.add (C.neg p) x
-        rw [m190_s06_ring_neg_add C p (C.neg x), m190_s06_ring_neg_neg C x]
+        rw [pv_s06_ring_neg_add C p (C.neg x), pv_s06_ring_neg_neg C x]
       rw [hnegw, C.left_distrib, C.add_comm (C.mul x (C.neg p)) (C.mul x x),
-          m190_s06_ring_mul_neg C x p, C.mul_comm x p]
+          pv_s06_ring_mul_neg C x p, C.mul_comm x p]
     have h_rearr_L :
         C.add (C.add (C.add (C.mul y y) (C.mul z z)) (C.mul w w))
               (C.add (C.neg (C.mul p w)) (C.neg (C.add (C.add C.one C.one) (C.add C.one C.one)))) =
@@ -9423,29 +9423,29 @@ theorem m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
     zero order, zero division) and `ComplexExt F` (`OrderedField F`):
     stepping `(x, y, z) = (2, 3, 2)` to `(y, z, y*z - x) = (3, 2, 4)` in `GF5` preserves
     `I_K` identically! -/
-theorem m190_s06_fibonacci_kohmoto_complex_and_gf5_lift
+theorem pv_s06_fibonacci_kohmoto_complex_and_gf5_lift
     {F : Type u} [OrderedField F] (x y z : ComplexExt F) :
-    (m190_s06_kohmotoInvariant (univComplexCommRingCore (F := F)) y z
+    (pv_s06_kohmotoInvariant (univComplexCommRingCore (F := F)) y z
       (ComplexExt.add (ComplexExt.mul y z) (ComplexExt.neg x)) =
-     m190_s06_kohmotoInvariant (univComplexCommRingCore (F := F)) x y z) ∧
-    (m190_s06_kohmotoInvariant univGF5CommRingCore GF5.z3 GF5.z2 GF5.z4 =
-     m190_s06_kohmotoInvariant univGF5CommRingCore GF5.z2 GF5.z3 GF5.z2) := by
-  have hdetI : m190_s06_matDet (univComplexCommRingCore (F := F))
-      (m190_s06_matI (univComplexCommRingCore (F := F))) =
+     pv_s06_kohmotoInvariant (univComplexCommRingCore (F := F)) x y z) ∧
+    (pv_s06_kohmotoInvariant univGF5CommRingCore GF5.z3 GF5.z2 GF5.z4 =
+     pv_s06_kohmotoInvariant univGF5CommRingCore GF5.z2 GF5.z3 GF5.z2) := by
+  have hdetI : pv_s06_matDet (univComplexCommRingCore (F := F))
+      (pv_s06_matI (univComplexCommRingCore (F := F))) =
       (univComplexCommRingCore (F := F)).one := by
     let C := univComplexCommRingCore (F := F)
-    unfold m190_s06_matDet m190_s06_matI
-    rw [C.one_mul, m190_s06_ring_mul_zero C C.zero]
+    unfold pv_s06_matDet pv_s06_matI
+    rw [C.one_mul, pv_s06_ring_mul_zero C C.zero]
     have hneg0 : C.neg C.zero = C.zero := by
       have h1 : C.add C.zero (C.neg C.zero) = C.add C.zero C.zero := by
         rw [C.add_neg_cancel, C.add_zero]
       rw [C.zero_add, C.zero_add] at h1
       exact h1
     rw [hneg0, C.add_zero]
-  have hcx := (m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
+  have hcx := (pv_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
     (univComplexCommRingCore (F := F))
-    (m190_s06_matI (univComplexCommRingCore (F := F)))
-    (m190_s06_matI (univComplexCommRingCore (F := F)))
+    (pv_s06_matI (univComplexCommRingCore (F := F)))
+    (pv_s06_matI (univComplexCommRingCore (F := F)))
     x y z hdetI).2
   exact ⟨hcx, rfl⟩
 
@@ -9454,32 +9454,32 @@ theorem m190_s06_fibonacci_kohmoto_complex_and_gf5_lift
 
 /-- Symmetric `2×2` Bézoutian matrix `B = [[b^2 - 2c, b], [b, 2]]` associated with the
     monic quadratic secular polynomial `P(λ) = λ^2 + b λ + c` and `P'(λ) = 2 λ + b`
-    over ANY commutative ring `C : m177_CommRingCore R`. -/
-def m190_s06_bezoutian2 {R : Type u} (C : m177_CommRingCore R) (b c : R) :
-    m190_s06_Mat2 R :=
+    over ANY commutative ring `C : smc_CommRingCore R`. -/
+def pv_s06_bezoutian2 {R : Type u} (C : smc_CommRingCore R) (b c : R) :
+    pv_s06_Mat2 R :=
   let two := C.add C.one C.one
   { a := C.add (C.mul b b) (C.neg (C.mul two c))
     b := b
     c := b
     d := two }
 
-private def m190_s06_bezoutian2_det {R : Type u} (C : m177_CommRingCore R) (b c : R) :
-    m190_s06_matDet C (m190_s06_bezoutian2 C b c) =
+private def pv_s06_bezoutian2_det {R : Type u} (C : smc_CommRingCore R) (b c : R) :
+    pv_s06_matDet C (pv_s06_bezoutian2 C b c) =
     C.add (C.mul b b) (C.neg (C.mul (C.add (C.add C.one C.one) (C.add C.one C.one)) c)) := by
-  unfold m190_s06_matDet m190_s06_bezoutian2
+  unfold pv_s06_matDet pv_s06_bezoutian2
   let two := C.add C.one C.one
   let four := C.add two two
   have h1 : C.mul (C.add (C.mul b b) (C.neg (C.mul two c))) two =
             C.add (C.add (C.mul b b) (C.mul b b)) (C.neg (C.mul four c)) := by
-    rw [m190_s06_ring_right_distrib C]
+    rw [pv_s06_ring_right_distrib C]
     have hbb : C.mul (C.mul b b) two = C.add (C.mul b b) (C.mul b b) := by
       rw [C.left_distrib, C.mul_comm (C.mul b b) C.one, C.one_mul]
     have h2c : C.mul (C.neg (C.mul two c)) two = C.neg (C.mul four c) := by
-      rw [m190_s06_ring_neg_mul C, C.mul_comm (C.mul two c) two,
+      rw [pv_s06_ring_neg_mul C, C.mul_comm (C.mul two c) two,
           ← C.mul_assoc two two c]
       have h22 : C.mul two two = four := by
         show C.mul (C.add C.one C.one) two = C.add two two
-        rw [m190_s06_ring_right_distrib C, C.one_mul]
+        rw [pv_s06_ring_right_distrib C, C.one_mul]
       rw [h22]
     rw [hbb, h2c]
   rw [h1]
@@ -9494,43 +9494,43 @@ private def m190_s06_bezoutian2_det {R : Type u} (C : m177_CommRingCore R) (b c 
   exact hcancel
 
 /-- **Coalescent Double-Pole Bézoutian Degeneracy No-Go**:
-    Over ANY commutative ring `C : m177_CommRingCore R`, when a quadratic solar LCL/photonic
+    Over ANY commutative ring `C : smc_CommRingCore R`, when a quadratic solar LCL/photonic
     secular polynomial `P(λ) = λ^2 + b λ + c` has a coalescent double root
     (`b = -(r + r)`, `c = r * r`), the symmetric Bézoutian determinant vanishes identically:
     `det(B) = 0_R`. -/
-theorem m190_s06_coalescent_double_pole_bezoutian_degeneracy_nogo
-    {R : Type u} (C : m177_CommRingCore R) (r : R) :
+theorem pv_s06_coalescent_double_pole_bezoutian_degeneracy_nogo
+    {R : Type u} (C : smc_CommRingCore R) (r : R) :
     let b := C.neg (C.add r r)
     let c := C.mul r r
-    let B := m190_s06_bezoutian2 C b c
-    (B.b = B.c) ∧ (m190_s06_matDet C B = C.zero) := by
+    let B := pv_s06_bezoutian2 C b c
+    (B.b = B.c) ∧ (pv_s06_matDet C B = C.zero) := by
   let b := C.neg (C.add r r)
   let c := C.mul r r
   let two := C.add C.one C.one
   let four := C.add two two
-  have hdet : m190_s06_matDet C (m190_s06_bezoutian2 C b c) =
-              C.add (C.mul b b) (C.neg (C.mul four c)) := m190_s06_bezoutian2_det C b c
+  have hdet : pv_s06_matDet C (pv_s06_bezoutian2 C b c) =
+              C.add (C.mul b b) (C.neg (C.mul four c)) := pv_s06_bezoutian2_det C b c
   have hb2 : C.mul b b = C.mul four c := by
     show C.mul (C.neg (C.add r r)) (C.neg (C.add r r)) =
          C.mul (C.add (C.add C.one C.one) (C.add C.one C.one)) (C.mul r r)
-    rw [m190_s06_ring_neg_mul_neg C, C.left_distrib,
-        m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C,
-        m190_s06_ring_right_distrib C, C.one_mul]
+    rw [pv_s06_ring_neg_mul_neg C, C.left_distrib,
+        pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C,
+        pv_s06_ring_right_distrib C, C.one_mul]
   exact ⟨rfl, by rw [hdet, hb2, C.add_neg_cancel]⟩
 
 /-- **Square-Root-Free Bézoutian Multi-Resonant Solar Pole Separation**:
-    1. Over ANY commutative ring `C : m177_CommRingCore R`, for `P(λ) = (λ - λ1)(λ - λ2)`
+    1. Over ANY commutative ring `C : smc_CommRingCore R`, for `P(λ) = (λ - λ1)(λ - λ2)`
        with `b = -(λ1 + λ2)` and `c = λ1 * λ2`, the `2×2` Bézoutian `B = [[b^2 - 2c, b], [b, 2]]`
        is symmetric (`B.b = B.c`) and has exact determinant `det(B) = (λ1 - λ2)^2`.
     2. Over `[OrderedField F]`, for any symmetric coupled 2-tank solar resonator
        `H = [[ω1, κ], [κ, ω2]]` (`b = -(ω1 + ω2)`, `c = ω1 * ω2 - sq κ`) with `κ ≠ 0`,
        `det(B) = sq (ω1 - ω2) + 4 * sq κ ≥ 4 * sq κ > 0` unconditionally for ALL `ω1, ω2`. -/
-theorem m190_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
-    {R : Type u} (C : m177_CommRingCore R) (l1 l2 : R)
+theorem pv_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
+    {R : Type u} (C : smc_CommRingCore R) (l1 l2 : R)
     {F : Type u} [OrderedField F] (w1 w2 κ : F) (hκ : κ ≠ 0) :
-    (let B_r := m190_s06_bezoutian2 C (C.neg (C.add l1 l2)) (C.mul l1 l2)
+    (let B_r := pv_s06_bezoutian2 C (C.neg (C.add l1 l2)) (C.mul l1 l2)
      B_r.b = B_r.c ∧
-     m190_s06_matDet C B_r = C.mul (C.add l1 (C.neg l2)) (C.add l1 (C.neg l2))) ∧
+     pv_s06_matDet C B_r = C.mul (C.add l1 (C.neg l2)) (C.add l1 (C.neg l2))) ∧
     (let b_f : F := -(w1 + w2)
      let c_f : F := w1 * w2 - sq κ
      let detB_f : F := sq b_f - (4 : F) * c_f
@@ -9539,9 +9539,9 @@ theorem m190_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
      (0 : F) < detB_f) := by
   -- 1. Ring identity: (-(l1+l2))^2 - 4*(l1*l2) = (l1 - l2)^2
   have hring :
-      m190_s06_matDet C (m190_s06_bezoutian2 C (C.neg (C.add l1 l2)) (C.mul l1 l2)) =
+      pv_s06_matDet C (pv_s06_bezoutian2 C (C.neg (C.add l1 l2)) (C.mul l1 l2)) =
       C.mul (C.add l1 (C.neg l2)) (C.add l1 (C.neg l2)) := by
-    rw [m190_s06_bezoutian2_det C, m190_s06_ring_neg_mul_neg C]
+    rw [pv_s06_bezoutian2_det C, pv_s06_ring_neg_mul_neg C]
     let p := C.mul l1 l2
     have hsum4 : ∀ a b c d : R,
         C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := by
@@ -9550,21 +9550,21 @@ theorem m190_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
     have h_lhs :
         C.mul (C.add l1 l2) (C.add l1 l2) =
         C.add (C.add (C.mul l1 l1) (C.mul l2 l2)) (C.add p p) := by
-      rw [C.left_distrib, m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C,
+      rw [C.left_distrib, pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C,
           C.mul_comm l2 l1, C.add_comm (C.mul l1 l2) (C.mul l2 l2), hsum4]
     have h_4p :
         C.mul (C.add (C.add C.one C.one) (C.add C.one C.one)) p =
         C.add (C.add p p) (C.add p p) := by
-      rw [m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C, C.one_mul]
+      rw [pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C, C.one_mul]
     have h_rhs :
         C.mul (C.add l1 (C.neg l2)) (C.add l1 (C.neg l2)) =
         C.add (C.add (C.mul l1 l1) (C.mul l2 l2)) (C.neg (C.add p p)) := by
-      rw [C.left_distrib, m190_s06_ring_right_distrib C, m190_s06_ring_right_distrib C,
-          m190_s06_ring_mul_neg C l1 l2, m190_s06_ring_neg_mul C l2 l1,
-          m190_s06_ring_neg_mul_neg C l2 l2, C.mul_comm l2 l1,
+      rw [C.left_distrib, pv_s06_ring_right_distrib C, pv_s06_ring_right_distrib C,
+          pv_s06_ring_mul_neg C l1 l2, pv_s06_ring_neg_mul C l2 l1,
+          pv_s06_ring_neg_mul_neg C l2 l2, C.mul_comm l2 l1,
           C.add_comm (C.neg (C.mul l1 l2)) (C.mul l2 l2), hsum4,
-          ← m190_s06_ring_neg_add C]
-    rw [h_lhs, h_4p, h_rhs, m190_s06_ring_neg_add C (C.add p p) (C.add p p),
+          ← pv_s06_ring_neg_add C]
+    rw [h_lhs, h_4p, h_rhs, pv_s06_ring_neg_add C (C.add p p) (C.add p p),
         C.add_assoc (C.add (C.mul l1 l1) (C.mul l2 l2)),
         ← C.add_assoc (C.add p p) (C.neg (C.add p p)),
         C.add_neg_cancel, C.zero_add]
@@ -9580,7 +9580,7 @@ theorem m190_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
           OrderedField.mul_comm w2 w1,
           show (4 : F) * (w1 * w2) = (w1 * w2 + w1 * w2) + (w1 * w2 + w1 * w2) by
             rw [show (4 : F) = (2 : F) + (2 : F) from rfl,
-                OrderedField.right_distrib, m190_s06_two_mul]]
+                OrderedField.right_distrib, pv_s06_two_mul]]
       have hsub_r : (w1 - w2) * (w1 - w2) = (w1 * w1 + w2 * w2) - (w1 * w2 + w1 * w2) := by
         rw [sub_eq_add_neg w1 w2,
             OrderedField.left_distrib, OrderedField.right_distrib, OrderedField.right_distrib,
@@ -9608,48 +9608,48 @@ theorem m190_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
     have hκ2_pos : (0 : F) < sq κ := by
       rcases OrderedField.lt_trichotomy κ 0 with hlt | heq | hgt
       · have hneg : (0 : F) < -κ := by
-          have := m190_s06_sub_pos_of_lt hlt
+          have := pv_s06_sub_pos_of_lt hlt
           rwa [sub_eq_add_neg, OrderedField.add_comm, add_zero] at this
         have hpos_m : (0 : F) < (-κ) * (-κ) := OrderedField.mul_pos hneg hneg
         rwa [neg_mul_neg] at hpos_m
       · exact False.elim (hκ heq)
       · exact OrderedField.mul_pos hgt hgt
-    exact OrderedField.mul_pos m190_s06_four_pos hκ2_pos
+    exact OrderedField.mul_pos pv_s06_four_pos hκ2_pos
   have hge : (4 : F) * sq κ ≤ sq (w1 - w2) + (4 : F) * sq κ := by
-    apply m190_s06_le_of_sub_nonneg
+    apply pv_s06_le_of_sub_nonneg
     rw [add_sub_cancel]
     exact hsq_nonneg
   have hpos : (0 : F) < sq (w1 - w2) + (4 : F) * sq κ := by
     rcases OrderedField.lt_trichotomy (w1 - w2) 0 with hlt_d | heq_d | hgt_d
     · have hneg : (0 : F) < -(w1 - w2) := by
-        have := m190_s06_sub_pos_of_lt hlt_d
+        have := pv_s06_sub_pos_of_lt hlt_d
         rwa [sub_eq_add_neg, OrderedField.add_comm, add_zero] at this
       have hs : (0 : F) < sq (w1 - w2) := by
         have hm : (0 : F) < (-(w1 - w2)) * (-(w1 - w2)) := OrderedField.mul_pos hneg hneg
         rwa [neg_mul_neg] at hm
-      exact m190_s06_add_pos hs h4κ_pos
+      exact pv_s06_add_pos hs h4κ_pos
     · have hzero : sq (w1 - w2) = 0 := by unfold sq; rw [heq_d, zero_mul]
       rw [hzero, OrderedField.add_comm, add_zero]; exact h4κ_pos
-    · exact m190_s06_add_pos (OrderedField.mul_pos hgt_d hgt_d) h4κ_pos
+    · exact pv_s06_add_pos (OrderedField.mul_pos hgt_d hgt_d) h4κ_pos
   exact ⟨⟨rfl, hring⟩, ⟨hdet_eq, hdet_eq ▸ hge, hdet_eq ▸ hpos⟩⟩
 
 /-- Multi-system witness for the `2×2` Bézoutian determinant identity over `ComplexExt F`
     and `GF5` (characteristic 5): at `l1 = 4, l2 = 1` in `GF5`, `det(B) = (4 - 1)^2 = 3^2 = 4`,
     whereas at the coalescent double pole `r = 3`, `det(B) = 0`. -/
-theorem m190_s06_bezoutian_complex_and_gf5_lift
+theorem pv_s06_bezoutian_complex_and_gf5_lift
     {F : Type u} [OrderedField F] (l1 l2 : ComplexExt F) :
     (let C := univComplexCommRingCore (F := F)
-     m190_s06_matDet C (m190_s06_bezoutian2 C (C.neg (C.add l1 l2)) (C.mul l1 l2)) =
+     pv_s06_matDet C (pv_s06_bezoutian2 C (C.neg (C.add l1 l2)) (C.mul l1 l2)) =
      C.mul (C.add l1 (C.neg l2)) (C.add l1 (C.neg l2))) ∧
-    (m190_s06_matDet univGF5CommRingCore
-      (m190_s06_bezoutian2 univGF5CommRingCore (GF5.neg (GF5.add GF5.z4 GF5.z1))
+    (pv_s06_matDet univGF5CommRingCore
+      (pv_s06_bezoutian2 univGF5CommRingCore (GF5.neg (GF5.add GF5.z4 GF5.z1))
         (GF5.mul GF5.z4 GF5.z1)) = GF5.z4) ∧
-    (m190_s06_matDet univGF5CommRingCore
-      (m190_s06_bezoutian2 univGF5CommRingCore (GF5.neg (GF5.add GF5.z3 GF5.z3))
+    (pv_s06_matDet univGF5CommRingCore
+      (pv_s06_bezoutian2 univGF5CommRingCore (GF5.neg (GF5.add GF5.z3 GF5.z3))
         (GF5.mul GF5.z3 GF5.z3)) = GF5.z0) := by
-  have hcx := (m190_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
+  have hcx := (pv_s06_bezoutian_sqrt_free_multi_resonant_solar_pole_separation
     (univComplexCommRingCore (F := F)) l1 l2 (0 : F) (0 : F) (1 : F)
-    (m190_s06_ne_of_gt OrderedField.zero_lt_one)).1.2
+    (pv_s06_ne_of_gt OrderedField.zero_lt_one)).1.2
   exact ⟨hcx, rfl, rfl⟩
 
 
@@ -9665,14 +9665,14 @@ set_option autoImplicit false
 
 
 /-!
-  Track S07 (`m190_s07_*`):
+  Track S07 (`pv_s07_*`):
   1. Weil 2-Jet `J²(R) = R[ε]/(ε³)` Tracker-Free Passive Solar MPPT,
      Passive Log-Diode Irradiance Self-Tracking, `84×/44×/24×` Shielding,
      `ComplexExt F` Kurokawa Power-Match, & `GF(5)` Brune–Cayley BIST onto `FieldLean.UniversalMath`.
   2. Oblique-Incidence Cosine Loss & Passive Self-Aligning Solar Micro-Heliostat Theorems:
-     - `m190_s07_fixed_panel_oblique_cosine_loss_nogo`: rational Weierstrass `cos θ = (1 - t²)/(1 + t²)`
+     - `pv_s07_fixed_panel_oblique_cosine_loss_nogo`: rational Weierstrass `cos θ = (1 - t²)/(1 + t²)`
        oblique-incidence flux loss no-go (`1 - cos θ = 2t²/(1 + t²) > 0` for `t ≠ 0`).
-     - `m190_s07_passive_weil_2jet_self_aligning_solar_heliostat`: passive differential
+     - `pv_s07_passive_weil_2jet_self_aligning_solar_heliostat`: passive differential
        photocapacitive / radiation-pressure flexure micro-heliostat (`0 W` motor power)
        with exact zero first-order torque jet (`d1 = 0`) and strictly positive irradiance-stiffening
        second-order restoring stiffness (`d2 = (2 c2_photo + k_half) δ1² > 0`).
@@ -9694,8 +9694,8 @@ set_option autoImplicit false
 
 
 
-/-- Bridge from live `NonOrderedField K` to `m177_CommRingCore K`. -/
-def m190_s07_nofRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K where
+/-- Bridge from live `NonOrderedField K` to `smc_CommRingCore K`. -/
+def pv_s07_nofRingCore (K : Type u) [NonOrderedField K] : smc_CommRingCore K where
   zero := 0
   one := 1
   add := fun a b => a + b
@@ -9719,72 +9719,72 @@ def m190_s07_nofRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K 
     rw [NonOrderedField.mul_comm (a + b) c, NonOrderedField.left_distrib,
         NonOrderedField.mul_comm c a, NonOrderedField.mul_comm c b]
 
-/-! ## Section 2: Weil 2-Jet Algebra `J²(R) = R[ε]/(ε³)` over live `m177_CommRingCore R` -/
+/-! ## Section 2: Weil 2-Jet Algebra `J²(R) = R[ε]/(ε³)` over live `smc_CommRingCore R` -/
 
-abbrev m190_s07_Jet2 (R : Type u) : Type u := FieldLean.Core.UJet2 R
+abbrev pv_s07_Jet2 (R : Type u) : Type u := FieldLean.Core.UJet2 R
 
 
-def m190_s07_jet2Zero {R : Type u} (C : m177_CommRingCore R) : m190_s07_Jet2 R :=
+def pv_s07_jet2Zero {R : Type u} (C : smc_CommRingCore R) : pv_s07_Jet2 R :=
   ⟨C.zero, C.zero, C.zero⟩
 
-def m190_s07_jet2One {R : Type u} (C : m177_CommRingCore R) : m190_s07_Jet2 R :=
+def pv_s07_jet2One {R : Type u} (C : smc_CommRingCore R) : pv_s07_Jet2 R :=
   ⟨C.one, C.zero, C.zero⟩
 
-def m190_s07_jet2Const {R : Type u} (C : m177_CommRingCore R) (c : R) : m190_s07_Jet2 R :=
+def pv_s07_jet2Const {R : Type u} (C : smc_CommRingCore R) (c : R) : pv_s07_Jet2 R :=
   ⟨c, C.zero, C.zero⟩
 
-def m190_s07_jet2Eps {R : Type u} (C : m177_CommRingCore R) : m190_s07_Jet2 R :=
+def pv_s07_jet2Eps {R : Type u} (C : smc_CommRingCore R) : pv_s07_Jet2 R :=
   ⟨C.zero, C.one, C.zero⟩
 
-def m190_s07_jet2Add {R : Type u} (C : m177_CommRingCore R)
-    (x y : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
+def pv_s07_jet2Add {R : Type u} (C : smc_CommRingCore R)
+    (x y : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
   ⟨C.add x.val y.val, C.add x.d1 y.d1, C.add x.d2 y.d2⟩
 
-def m190_s07_jet2Neg {R : Type u} (C : m177_CommRingCore R)
-    (x : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
+def pv_s07_jet2Neg {R : Type u} (C : smc_CommRingCore R)
+    (x : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
   ⟨C.neg x.val, C.neg x.d1, C.neg x.d2⟩
 
-def m190_s07_jet2Sub {R : Type u} (C : m177_CommRingCore R)
-    (x y : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
+def pv_s07_jet2Sub {R : Type u} (C : smc_CommRingCore R)
+    (x y : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
   ⟨C.sub x.val y.val, C.sub x.d1 y.d1, C.sub x.d2 y.d2⟩
 
-def m190_s07_jet2Mul {R : Type u} (C : m177_CommRingCore R)
-    (x y : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
+def pv_s07_jet2Mul {R : Type u} (C : smc_CommRingCore R)
+    (x y : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
   ⟨C.mul x.val y.val,
    C.add (C.mul x.val y.d1) (C.mul x.d1 y.val),
    C.add (C.add (C.mul x.val y.d2) (C.mul x.d1 y.d1)) (C.mul x.d2 y.val)⟩
 
-def m190_s07_jet2Sq {R : Type u} (C : m177_CommRingCore R)
-    (x : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
-  m190_s07_jet2Mul C x x
+def pv_s07_jet2Sq {R : Type u} (C : smc_CommRingCore R)
+    (x : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
+  pv_s07_jet2Mul C x x
 
-def m190_s07_jet2Inv {K : Type u} [NonOrderedField K] (x : m190_s07_Jet2 K) : m190_s07_Jet2 K :=
+def pv_s07_jet2Inv {K : Type u} [NonOrderedField K] (x : pv_s07_Jet2 K) : pv_s07_Jet2 K :=
   let a0sq := x.val * x.val
   let a0cb := x.val * a0sq
   ⟨(1 : K) / x.val,
    (-x.d1) / a0sq,
    (x.d1 * x.d1 - x.val * x.d2) / a0cb⟩
 
-def m190_s07_jet2Div {K : Type u} [NonOrderedField K]
-    (x y : m190_s07_Jet2 K) : m190_s07_Jet2 K :=
-  m190_s07_jet2Mul (m190_s07_nofRingCore K) x (m190_s07_jet2Inv y)
+def pv_s07_jet2Div {K : Type u} [NonOrderedField K]
+    (x y : pv_s07_Jet2 K) : pv_s07_Jet2 K :=
+  pv_s07_jet2Mul (pv_s07_nofRingCore K) x (pv_s07_jet2Inv y)
 
 /-- Conjugate-matched normalized power transfer 2-jet `f(u) = 4u / (1 + u)²`. -/
-def m190_s07_powerMatchJet2 {K : Type u} [NonOrderedField K]
-    (u : m190_s07_Jet2 K) : m190_s07_Jet2 K :=
-  let C := m190_s07_nofRingCore K
+def pv_s07_powerMatchJet2 {K : Type u} [NonOrderedField K]
+    (u : pv_s07_Jet2 K) : pv_s07_Jet2 K :=
+  let C := pv_s07_nofRingCore K
   let two : K := (1 : K) + (1 : K)
   let four : K := two + two
-  m190_s07_jet2Div
-    (m190_s07_jet2Mul C (m190_s07_jet2Const C four) u)
-    (m190_s07_jet2Sq C (m190_s07_jet2Add C (m190_s07_jet2One C) u))
+  pv_s07_jet2Div
+    (pv_s07_jet2Mul C (pv_s07_jet2Const C four) u)
+    (pv_s07_jet2Sq C (pv_s07_jet2Add C (pv_s07_jet2One C) u))
 
-theorem m190_s07_jet2_eps_nilpotent {R : Type u} (C : m177_CommRingCore R) :
-    m190_s07_jet2Mul C (m190_s07_jet2Eps C) (m190_s07_jet2Eps C) = ⟨C.zero, C.zero, C.one⟩ ∧
-    m190_s07_jet2Mul C
-      (m190_s07_jet2Mul C (m190_s07_jet2Eps C) (m190_s07_jet2Eps C))
-      (m190_s07_jet2Eps C) = m190_s07_jet2Zero C := by
-  have h2 : m190_s07_jet2Mul C (m190_s07_jet2Eps C) (m190_s07_jet2Eps C) =
+theorem pv_s07_jet2_eps_nilpotent {R : Type u} (C : smc_CommRingCore R) :
+    pv_s07_jet2Mul C (pv_s07_jet2Eps C) (pv_s07_jet2Eps C) = ⟨C.zero, C.zero, C.one⟩ ∧
+    pv_s07_jet2Mul C
+      (pv_s07_jet2Mul C (pv_s07_jet2Eps C) (pv_s07_jet2Eps C))
+      (pv_s07_jet2Eps C) = pv_s07_jet2Zero C := by
+  have h2 : pv_s07_jet2Mul C (pv_s07_jet2Eps C) (pv_s07_jet2Eps C) =
       ⟨C.zero, C.zero, C.one⟩ := by
     apply _root_.FieldLean.Core.UJet2.ext
     · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C C.zero
@@ -9803,35 +9803,35 @@ theorem m190_s07_jet2_eps_nilpotent {R : Type u} (C : m177_CommRingCore R) :
 
 /-! ## Section 3: PV Bregman 2-Jet MPPT Shielding & Log-Diode Tracking -/
 
-def m190_s07_pvDiodeJet2 {R : Type u} (C : m177_CommRingCore R)
-    (i_D_0 g_D_tan c2 v0 : R) (v : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
-  let dv := m190_s07_jet2Sub C v (m190_s07_jet2Const C v0)
-  m190_s07_jet2Add C
-    (m190_s07_jet2Add C (m190_s07_jet2Const C i_D_0) (m190_s07_jet2Mul C (m190_s07_jet2Const C g_D_tan) dv))
-    (m190_s07_jet2Mul C (m190_s07_jet2Const C c2) (m190_s07_jet2Sq C dv))
+def pv_s07_pvDiodeJet2 {R : Type u} (C : smc_CommRingCore R)
+    (i_D_0 g_D_tan c2 v0 : R) (v : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
+  let dv := pv_s07_jet2Sub C v (pv_s07_jet2Const C v0)
+  pv_s07_jet2Add C
+    (pv_s07_jet2Add C (pv_s07_jet2Const C i_D_0) (pv_s07_jet2Mul C (pv_s07_jet2Const C g_D_tan) dv))
+    (pv_s07_jet2Mul C (pv_s07_jet2Const C c2) (pv_s07_jet2Sq C dv))
 
-def m190_s07_pvLoadCurrentJet2 {R : Type u} (C : m177_CommRingCore R)
-    (I_ph G_sh i_D_0 g_D_tan c2 v0 : R) (v : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
-  m190_s07_jet2Sub C (m190_s07_jet2Const C I_ph)
-    (m190_s07_jet2Add C (m190_s07_pvDiodeJet2 C i_D_0 g_D_tan c2 v0 v)
-      (m190_s07_jet2Mul C (m190_s07_jet2Const C G_sh) v))
+def pv_s07_pvLoadCurrentJet2 {R : Type u} (C : smc_CommRingCore R)
+    (I_ph G_sh i_D_0 g_D_tan c2 v0 : R) (v : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
+  pv_s07_jet2Sub C (pv_s07_jet2Const C I_ph)
+    (pv_s07_jet2Add C (pv_s07_pvDiodeJet2 C i_D_0 g_D_tan c2 v0 v)
+      (pv_s07_jet2Mul C (pv_s07_jet2Const C G_sh) v))
 
-def m190_s07_pvHarvestedPowerJet2 {R : Type u} (C : m177_CommRingCore R)
-    (I_ph G_sh i_D_0 g_D_tan c2 v0 : R) (v : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
-  m190_s07_jet2Mul C v (m190_s07_pvLoadCurrentJet2 C I_ph G_sh i_D_0 g_D_tan c2 v0 v)
+def pv_s07_pvHarvestedPowerJet2 {R : Type u} (C : smc_CommRingCore R)
+    (I_ph G_sh i_D_0 g_D_tan c2 v0 : R) (v : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
+  pv_s07_jet2Mul C v (pv_s07_pvLoadCurrentJet2 C I_ph G_sh i_D_0 g_D_tan c2 v0 v)
 
-theorem m190_s07_pv_harvested_power_jet2_closed_form {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s07_pv_harvested_power_jet2_closed_form {R : Type u} (C : smc_CommRingCore R)
     (I_ph G_sh i_D_0 g_D_tan c2 v0 δ1 δ2 : R) :
     let i_load_0 := C.sub I_ph (C.add i_D_0 (C.mul G_sh v0))
     let G_tot := C.add g_D_tan G_sh
     let m := C.sub i_load_0 (C.mul v0 G_tot)
-    m190_s07_pvHarvestedPowerJet2 C I_ph G_sh i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩ =
+    pv_s07_pvHarvestedPowerJet2 C I_ph G_sh i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩ =
       ⟨C.mul v0 i_load_0,
        C.mul m δ1,
        C.sub (C.mul m δ2) (C.mul (C.add G_tot (C.mul v0 c2)) (C.mul δ1 δ1))⟩ := by
   intro i_load_0 G_tot m
   have hd_eq :
-      m190_s07_pvDiodeJet2 C i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩ =
+      pv_s07_pvDiodeJet2 C i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩ =
         ⟨i_D_0, C.mul g_D_tan δ1, C.add (C.mul g_D_tan δ2) (C.mul c2 (C.mul δ1 δ1))⟩ := by
     apply _root_.FieldLean.Core.UJet2.ext
     · show C.add (C.add i_D_0 (C.mul g_D_tan (C.sub v0 v0)))
@@ -9862,11 +9862,11 @@ theorem m190_s07_pv_harvested_power_jet2_closed_form {R : Type u} (C : m177_Comm
           _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, C.add_zero, C.add_zero, C.zero_add,
           C.zero_add, C.add_zero, C.add_zero, C.add_zero]
   have hil_eq :
-      m190_s07_pvLoadCurrentJet2 C I_ph G_sh i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩ =
+      pv_s07_pvLoadCurrentJet2 C I_ph G_sh i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩ =
         ⟨i_load_0,
          C.neg (C.mul G_tot δ1),
          C.neg (C.add (C.mul G_tot δ2) (C.mul c2 (C.mul δ1 δ1)))⟩ := by
-    unfold m190_s07_pvLoadCurrentJet2
+    unfold pv_s07_pvLoadCurrentJet2
     rw [hd_eq]
     apply _root_.FieldLean.Core.UJet2.ext
     · rfl
@@ -9880,7 +9880,7 @@ theorem m190_s07_pv_harvested_power_jet2_closed_form {R : Type u} (C : m177_Comm
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, C.add_zero, C.add_zero, C.sub_def, C.zero_add]
       rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm C (C.mul g_D_tan δ2) (C.mul c2 (C.mul δ1 δ1)) (C.mul G_sh δ2),
           ← C.right_distrib]
-  unfold m190_s07_pvHarvestedPowerJet2
+  unfold pv_s07_pvHarvestedPowerJet2
   rw [hil_eq]
   apply _root_.FieldLean.Core.UJet2.ext
   · rfl
@@ -9918,14 +9918,14 @@ theorem m190_s07_pv_harvested_power_jet2_closed_form {R : Type u} (C : m177_Comm
       _ = C.sub (C.mul m δ2) (C.mul (C.add G_tot (C.mul v0 c2)) (C.mul δ1 δ1)) := by
           rw [← _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul, ← C.right_distrib, ← C.sub_def]
 
-theorem m190_s07_off_mpp_linear_sensitivity_nogo {K : Type u} [NonOrderedField K]
+theorem pv_s07_off_mpp_linear_sensitivity_nogo {K : Type u} [NonOrderedField K]
     (I_ph G_sh i_D_0 g_D_tan c2 v0 δ1 δ2 : K)
     (h_off : I_ph - (i_D_0 + G_sh * v0) ≠ v0 * (g_D_tan + G_sh))
     (h_d1_ne : δ1 ≠ 0) :
-    (m190_s07_pvHarvestedPowerJet2 (m190_s07_nofRingCore K)
+    (pv_s07_pvHarvestedPowerJet2 (pv_s07_nofRingCore K)
       I_ph G_sh i_D_0 g_D_tan c2 v0 ⟨v0, δ1, δ2⟩).d1 ≠ 0 := by
-  let C := m190_s07_nofRingCore K
-  have hcf := m190_s07_pv_harvested_power_jet2_closed_form C I_ph G_sh i_D_0 g_D_tan c2 v0 δ1 δ2
+  let C := pv_s07_nofRingCore K
+  have hcf := pv_s07_pv_harvested_power_jet2_closed_form C I_ph G_sh i_D_0 g_D_tan c2 v0 δ1 δ2
   rw [hcf]
   intro hzero
   have hm_ne : C.sub (C.sub I_ph (C.add i_D_0 (C.mul G_sh v0))) (C.mul v0 (C.add g_D_tan G_sh)) ≠ C.zero := by
@@ -9940,18 +9940,18 @@ theorem m190_s07_off_mpp_linear_sensitivity_nogo {K : Type u} [NonOrderedField K
     exact hmul
   exact hm_ne hm_zero
 
-theorem m190_s07_weil_2jet_zero_first_order_mppt_shielding {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s07_weil_2jet_zero_first_order_mppt_shielding {R : Type u} (C : smc_CommRingCore R)
     (I_ph G_sh i_D_0 g_D_tan c2 v_mpp δ1 δ2 : R)
     (h_inc_cond : C.sub I_ph (C.add i_D_0 (C.mul G_sh v_mpp)) = C.mul v_mpp (C.add g_D_tan G_sh)) :
     let i_load_0 := C.sub I_ph (C.add i_D_0 (C.mul G_sh v_mpp))
     let G_tot := C.add g_D_tan G_sh
-    let P_jet := m190_s07_pvHarvestedPowerJet2 C I_ph G_sh i_D_0 g_D_tan c2 v_mpp ⟨v_mpp, δ1, δ2⟩
+    let P_jet := pv_s07_pvHarvestedPowerJet2 C I_ph G_sh i_D_0 g_D_tan c2 v_mpp ⟨v_mpp, δ1, δ2⟩
     P_jet = ⟨C.mul v_mpp i_load_0,
              C.zero,
              C.neg (C.mul (C.add G_tot (C.mul v_mpp c2)) (C.mul δ1 δ1))⟩ ∧
     P_jet.d1 = C.zero := by
   intro i_load_0 G_tot P_jet
-  have hcf := m190_s07_pv_harvested_power_jet2_closed_form C I_ph G_sh i_D_0 g_D_tan c2 v_mpp δ1 δ2
+  have hcf := pv_s07_pv_harvested_power_jet2_closed_form C I_ph G_sh i_D_0 g_D_tan c2 v_mpp δ1 δ2
   have hm_zero : C.sub i_load_0 (C.mul v_mpp G_tot) = C.zero := by
     show C.sub (C.sub I_ph (C.add i_D_0 (C.mul G_sh v_mpp))) (C.mul v_mpp (C.add g_D_tan G_sh)) = C.zero
     rw [h_inc_cond, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C]
@@ -9959,7 +9959,7 @@ theorem m190_s07_weil_2jet_zero_first_order_mppt_shielding {R : Type u} (C : m17
       P_jet = ⟨C.mul v_mpp i_load_0,
                C.zero,
                C.neg (C.mul (C.add G_tot (C.mul v_mpp c2)) (C.mul δ1 δ1))⟩ := by
-    show m190_s07_pvHarvestedPowerJet2 C I_ph G_sh i_D_0 g_D_tan c2 v_mpp ⟨v_mpp, δ1, δ2⟩ = _
+    show pv_s07_pvHarvestedPowerJet2 C I_ph G_sh i_D_0 g_D_tan c2 v_mpp ⟨v_mpp, δ1, δ2⟩ = _
     rw [hcf, hm_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C δ1, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C δ2]
     apply _root_.FieldLean.Core.UJet2.ext
     · rfl
@@ -9968,32 +9968,32 @@ theorem m190_s07_weil_2jet_zero_first_order_mppt_shielding {R : Type u} (C : m17
       rw [C.sub_def, C.zero_add]
   exact ⟨h_eq, by rw [h_eq]⟩
 
-theorem m190_s07_passive_diode_load_log_self_tracking {R : Type u} (C : m177_CommRingCore R)
-    (v_ref_pv v_ref_load α_pv α_load : R) (L_jet : m190_s07_Jet2 R)
+theorem pv_s07_passive_diode_load_log_self_tracking {R : Type u} (C : smc_CommRingCore R)
+    (v_ref_pv v_ref_load α_pv α_load : R) (L_jet : pv_s07_Jet2 R)
     (h_ref : v_ref_load = v_ref_pv) (h_slope : α_load = α_pv) :
-    m190_s07_jet2Sub C
-      (m190_s07_jet2Add C (m190_s07_jet2Const C v_ref_load)
-        (m190_s07_jet2Mul C (m190_s07_jet2Const C α_load) L_jet))
-      (m190_s07_jet2Add C (m190_s07_jet2Const C v_ref_pv)
-        (m190_s07_jet2Mul C (m190_s07_jet2Const C α_pv) L_jet)) =
-    m190_s07_jet2Zero C := by
+    pv_s07_jet2Sub C
+      (pv_s07_jet2Add C (pv_s07_jet2Const C v_ref_load)
+        (pv_s07_jet2Mul C (pv_s07_jet2Const C α_load) L_jet))
+      (pv_s07_jet2Add C (pv_s07_jet2Const C v_ref_pv)
+        (pv_s07_jet2Mul C (pv_s07_jet2Const C α_pv) L_jet)) =
+    pv_s07_jet2Zero C := by
   rw [h_ref, h_slope]
   apply _root_.FieldLean.Core.UJet2.ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C _
 
-def m190_s07_mpptShieldDenom (k : Nat) : Nat := (2 * k + 1) * (2 * k + 1)
-def m190_s07_mpptShieldFactor (k : Nat) : Nat := 4 * k + 4
+def pv_s07_mpptShieldDenom (k : Nat) : Nat := (2 * k + 1) * (2 * k + 1)
+def pv_s07_mpptShieldFactor (k : Nat) : Nat := 4 * k + 4
 
-theorem m190_s07_exact_84x_44x_24x_tolerance_shielding_ratios :
+theorem pv_s07_exact_84x_44x_24x_tolerance_shielding_ratios :
     (∀ i : Fin 3,
       let (k, d, f, floor) := match i.val with
         | 0 => (20, 1681, 84, 1000)
         | 1 => (10, 441, 44, 400)
         | _ => (5, 121, 24, 100)
-      m190_s07_mpptShieldDenom k = d ∧
-      m190_s07_mpptShieldFactor k = f ∧
-      m190_s07_mpptShieldDenom k > k * m190_s07_mpptShieldFactor k ∧
-      m190_s07_mpptShieldDenom k > 4 * k * k ∧
-      m190_s07_mpptShieldDenom k > floor) := by
+      pv_s07_mpptShieldDenom k = d ∧
+      pv_s07_mpptShieldFactor k = f ∧
+      pv_s07_mpptShieldDenom k > k * pv_s07_mpptShieldFactor k ∧
+      pv_s07_mpptShieldDenom k > 4 * k * k ∧
+      pv_s07_mpptShieldDenom k > floor) := by
   intro ⟨i, hi⟩
   match i, hi with
   | 0, _ => exact ⟨rfl, rfl, by decide, by decide, by decide⟩
@@ -10003,11 +10003,11 @@ theorem m190_s07_exact_84x_44x_24x_tolerance_shielding_ratios :
 
 /-! ## Section 4: `powerMatchJet2`, `ComplexExt F`, & `GF5` Brune–Cayley BIST -/
 
-private theorem m190_s07_jet2_mul_inv {K : Type u} [NonOrderedField K]
-    (x : m190_s07_Jet2 K) (hx : x.val ≠ 0) :
-    m190_s07_jet2Mul (m190_s07_nofRingCore K) x (m190_s07_jet2Inv x) =
-      m190_s07_jet2One (m190_s07_nofRingCore K) := by
-  let C := m190_s07_nofRingCore K
+private theorem pv_s07_jet2_mul_inv {K : Type u} [NonOrderedField K]
+    (x : pv_s07_Jet2 K) (hx : x.val ≠ 0) :
+    pv_s07_jet2Mul (pv_s07_nofRingCore K) x (pv_s07_jet2Inv x) =
+      pv_s07_jet2One (pv_s07_nofRingCore K) := by
+  let C := pv_s07_nofRingCore K
   have hmul_comm : ∀ a b : K, a * b = b * a := fun a b => NonOrderedField.mul_comm a b
   have hmul_assoc : ∀ a b c : K, (a * b) * c = a * (b * c) := fun a b c => NonOrderedField.mul_assoc a b c
   have hmul_one : ∀ a : K, a * 1 = a := fun a => NonOrderedField.mul_one a
@@ -10095,14 +10095,14 @@ private theorem m190_s07_jet2_mul_inv {K : Type u} [NonOrderedField K]
           rw [show C.add (x.d1 * x.d1 * NonOrderedField.inv (x.val * x.val)) (-(x.d1 * x.d1 * NonOrderedField.inv (x.val * x.val))) = C.zero from C.add_neg_cancel _, C.zero_add]
       _ = 0 := C.neg_add_cancel _
 
-private theorem m190_s07_jet2_div_eq_of_mul_eq {K : Type u} [NonOrderedField K]
-    (num den q : m190_s07_Jet2 K) (hden : den.val ≠ 0)
-    (hmul : m190_s07_jet2Mul (m190_s07_nofRingCore K) den q = num) :
-    m190_s07_jet2Div num den = q := by
-  let C := m190_s07_nofRingCore K
-  have hmul_assoc : ∀ a b c : m190_s07_Jet2 K,
-      m190_s07_jet2Mul C (m190_s07_jet2Mul C a b) c =
-      m190_s07_jet2Mul C a (m190_s07_jet2Mul C b c) := by
+private theorem pv_s07_jet2_div_eq_of_mul_eq {K : Type u} [NonOrderedField K]
+    (num den q : pv_s07_Jet2 K) (hden : den.val ≠ 0)
+    (hmul : pv_s07_jet2Mul (pv_s07_nofRingCore K) den q = num) :
+    pv_s07_jet2Div num den = q := by
+  let C := pv_s07_nofRingCore K
+  have hmul_assoc : ∀ a b c : pv_s07_Jet2 K,
+      pv_s07_jet2Mul C (pv_s07_jet2Mul C a b) c =
+      pv_s07_jet2Mul C a (pv_s07_jet2Mul C b c) := by
     intro a b c
     apply _root_.FieldLean.Core.UJet2.ext
     · exact C.mul_assoc _ _ _
@@ -10136,8 +10136,8 @@ private theorem m190_s07_jet2_div_eq_of_mul_eq {K : Type u} [NonOrderedField K]
             rw [← C.add_assoc t3 t4 t5, C.add_comm t3 t4, C.add_assoc t4 t3 t5]
         _ = C.add (C.add (C.add (C.add t1 t2) t4) (C.add t3 t5)) t6 := by
             rw [← C.add_assoc (C.add t1 t2) t4]
-  have hmul_comm : ∀ a b : m190_s07_Jet2 K,
-      m190_s07_jet2Mul C a b = m190_s07_jet2Mul C b a := by
+  have hmul_comm : ∀ a b : pv_s07_Jet2 K,
+      pv_s07_jet2Mul C a b = pv_s07_jet2Mul C b a := by
     intro a b
     apply _root_.FieldLean.Core.UJet2.ext
     · exact C.mul_comm _ _
@@ -10149,8 +10149,8 @@ private theorem m190_s07_jet2_div_eq_of_mul_eq {K : Type u} [NonOrderedField K]
           C.add_comm (C.add (C.mul b.d2 a.val) (C.mul b.d1 a.d1)) (C.mul b.val a.d2),
           ← C.add_assoc, C.add_comm (C.mul b.val a.d2) (C.mul b.d2 a.val), C.add_assoc]
       exact C.add_comm _ _
-  have hmul_one : ∀ a : m190_s07_Jet2 K,
-      m190_s07_jet2Mul C a (m190_s07_jet2One C) = a := by
+  have hmul_one : ∀ a : pv_s07_Jet2 K,
+      pv_s07_jet2Mul C a (pv_s07_jet2One C) = a := by
     intro a
     apply _root_.FieldLean.Core.UJet2.ext
     · exact C.mul_one _
@@ -10158,18 +10158,18 @@ private theorem m190_s07_jet2_div_eq_of_mul_eq {K : Type u} [NonOrderedField K]
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add]
     · show C.add (C.add (C.mul a.val C.zero) (C.mul a.d1 C.zero)) (C.mul a.d2 C.one) = a.d2
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.zero_add, C.zero_add]
-  unfold m190_s07_jet2Div
-  rw [← hmul, hmul_comm den q, hmul_assoc q den (m190_s07_jet2Inv den),
-      m190_s07_jet2_mul_inv den hden, hmul_one]
+  unfold pv_s07_jet2Div
+  rw [← hmul, hmul_comm den q, hmul_assoc q den (pv_s07_jet2Inv den),
+      pv_s07_jet2_mul_inv den hden, hmul_one]
 
-theorem m190_s07_nof_power_match_jet2_zero_d1 {K : Type u} [NonOrderedField K]
+theorem pv_s07_nof_power_match_jet2_zero_d1 {K : Type u} [NonOrderedField K]
     (h2 : (1 : K) + (1 : K) ≠ 0) (δ1 δ2 : K) :
     let two : K := (1 : K) + (1 : K)
     let four : K := two * two
-    let J := m190_s07_powerMatchJet2 (⟨(1 : K), δ1, δ2⟩ : m190_s07_Jet2 K)
+    let J := pv_s07_powerMatchJet2 (⟨(1 : K), δ1, δ2⟩ : pv_s07_Jet2 K)
     J = ⟨(1 : K), 0, -((δ1 * δ1) / four)⟩ ∧ J.d1 = 0 := by
   intro two four J
-  let C := m190_s07_nofRingCore K
+  let C := pv_s07_nofRingCore K
   have h4_add_eq : two + two = four := by
     show two + two = two * ((1 : K) + (1 : K))
     rw [NonOrderedField.left_distrib, show two * (1 : K) = two from NonOrderedField.mul_one two]
@@ -10182,8 +10182,8 @@ theorem m190_s07_nof_power_match_jet2_zero_d1 {K : Type u} [NonOrderedField K]
         show (0 : K) * NonOrderedField.inv two = 0 from _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C _] at hm
     exact h2 hm
   have h_eq : J = ⟨(1 : K), 0, -((δ1 * δ1) / four)⟩ := by
-    apply m190_s07_jet2_div_eq_of_mul_eq _ _ _ h4_ne
-    have hden : m190_s07_jet2Sq C (m190_s07_jet2Add C (m190_s07_jet2One C) ⟨(1 : K), δ1, δ2⟩) =
+    apply pv_s07_jet2_div_eq_of_mul_eq _ _ _ h4_ne
+    have hden : pv_s07_jet2Sq C (pv_s07_jet2Add C (pv_s07_jet2One C) ⟨(1 : K), δ1, δ2⟩) =
         ⟨four, four * δ1, four * δ2 + δ1 * δ1⟩ := by
       apply _root_.FieldLean.Core.UJet2.ext
       · rfl
@@ -10236,9 +10236,9 @@ theorem m190_s07_nof_power_match_jet2_zero_d1 {K : Type u} [NonOrderedField K]
   exact ⟨h_eq, by rw [h_eq]⟩
 
 /-- Live `ComplexExt F` Kurokawa PV-rectenna 2-jet sensitivity lift. -/
-theorem m190_s07_complex_kurokawa_power_match_jet2_zero_d1 {F : Type u} [OrderedField F]
+theorem pv_s07_complex_kurokawa_power_match_jet2_zero_d1 {F : Type u} [OrderedField F]
     (δ1 δ2 : ComplexExt F) :
-    let J := m190_s07_powerMatchJet2 (⟨(1 : ComplexExt F), δ1, δ2⟩ : m190_s07_Jet2 (ComplexExt F))
+    let J := pv_s07_powerMatchJet2 (⟨(1 : ComplexExt F), δ1, δ2⟩ : pv_s07_Jet2 (ComplexExt F))
     J.d1.re = (0 : F) ∧ J.d1.im = (0 : F) := by
   intro J
   have h2C : (1 : ComplexExt F) + (1 : ComplexExt F) ≠ (0 : ComplexExt F) := by
@@ -10249,33 +10249,33 @@ theorem m190_s07_complex_kurokawa_power_match_jet2_zero_d1 {F : Type u} [Ordered
     exact OrderedField.lt_irrefl (0 : F) (by
       have heq : (1 : F) + (1 : F) = (0 : F) := hre
       rw [heq] at hpos; exact hpos)
-  have hd1 := (m190_s07_nof_power_match_jet2_zero_d1 (K := ComplexExt F) h2C δ1 δ2).2
+  have hd1 := (pv_s07_nof_power_match_jet2_zero_d1 (K := ComplexExt F) h2C δ1 δ2).2
   exact ⟨congrArg ComplexExt.re hd1, congrArg ComplexExt.im hd1⟩
 
 /-- Brune–Cayley scattering transform over any live `NonOrderedField K`. -/
-def m190_s07_cayleyToScatter {K : Type u} [NonOrderedField K] (R0 Z : K) : K :=
+def pv_s07_cayleyToScatter {K : Type u} [NonOrderedField K] (R0 Z : K) : K :=
   (Z - R0) / (Z + R0)
 
 /-- Inverse Brune–Cayley impedance transform over any live `NonOrderedField K`. -/
-def m190_s07_cayleyToImpedance {K : Type u} [NonOrderedField K] (R0 S : K) : K :=
+def pv_s07_cayleyToImpedance {K : Type u} [NonOrderedField K] (R0 S : K) : K :=
   R0 * (((1 : K) + S) / ((1 : K) - S))
 
 /-- Live `GF5` Weil 2-Jet power-match & Brune–Cayley fixed-point solar BIST oracle. -/
-theorem m190_s07_gf5_weil_2jet_and_cayley_bist_oracle :
+theorem pv_s07_gf5_weil_2jet_and_cayley_bist_oracle :
     (∀ (δ1 δ2 : GF5),
-      m190_s07_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : m190_s07_Jet2 GF5) =
+      pv_s07_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : pv_s07_Jet2 GF5) =
         ⟨GF5.z1, GF5.z0, δ1 * δ1⟩) ∧
     (∀ (Z : GF5), Z + GF5.z1 ≠ GF5.z0 →
-      (m190_s07_cayleyToScatter GF5.z1 Z = Z ↔ Z * Z + GF5.z1 = GF5.z0) ∧
+      (pv_s07_cayleyToScatter GF5.z1 Z = Z ↔ Z * Z + GF5.z1 = GF5.z0) ∧
       (Z * Z + GF5.z1 = GF5.z0 ↔ (Z = GF5.z2 ∨ Z = GF5.z3)) ∧
-      m190_s07_cayleyToImpedance GF5.z1 (m190_s07_cayleyToScatter GF5.z1 Z) = Z) := by
+      pv_s07_cayleyToImpedance GF5.z1 (pv_s07_cayleyToScatter GF5.z1 Z) = Z) := by
   refine ⟨?_, ?_⟩
   · intro δ1 δ2
     have h2 : (1 : GF5) + (1 : GF5) ≠ (0 : GF5) := fun h => GF5.noConfusion h
-    have h := (m190_s07_nof_power_match_jet2_zero_d1 (K := GF5) h2 δ1 δ2).1
+    have h := (pv_s07_nof_power_match_jet2_zero_d1 (K := GF5) h2 δ1 δ2).1
     have hnq : ∀ x : GF5, -(x / (((1 : GF5) + (1 : GF5)) * ((1 : GF5) + (1 : GF5)))) = x := by
       intro x; cases x <;> rfl
-    change m190_s07_powerMatchJet2 (⟨(1 : GF5), δ1, δ2⟩ : m190_s07_Jet2 GF5) =
+    change pv_s07_powerMatchJet2 (⟨(1 : GF5), δ1, δ2⟩ : pv_s07_Jet2 GF5) =
            ⟨(1 : GF5), (0 : GF5), δ1 * δ1⟩
     rw [h, hnq (δ1 * δ1)]
   · intro Z hne
@@ -10303,7 +10303,7 @@ theorem m190_s07_gf5_weil_2jet_and_cayley_bist_oracle :
 /-! ## Section 5: Cosine Loss No-Go & Passive Weil 2-Jet Self-Aligning Solar Micro-Heliostat (`0 W` Motor Power) -/
 
 /-- Rational Weierstrass cosine `cos θ = (1 - t²) / (1 + t²)` (`t = tan(θ/2)`) over live `OrderedField F`. -/
-def m190_s07_ratCos {F : Type u} [OrderedField F] (t : F) : F :=
+def pv_s07_ratCos {F : Type u} [OrderedField F] (t : F) : F :=
   ((1 : F) - sq t) / ((1 : F) + sq t)
 
 /-- **Fixed-Tilt Oblique-Incidence Cosine Loss No-Go Theorem**:
@@ -10311,12 +10311,12 @@ def m190_s07_ratCos {F : Type u} [OrderedField F] (t : F) : F :=
     1. `0 < 1 + sq t`;
     2. Exact cosine irradiance deficit: `1 - cos θ = (2 * sq t) / (1 + sq t)`;
     3. Strictly positive loss: `0 < 1 - cos θ` and `cos θ < 1`. -/
-theorem m190_s07_fixed_panel_oblique_cosine_loss_nogo {F : Type u} [OrderedField F]
+theorem pv_s07_fixed_panel_oblique_cosine_loss_nogo {F : Type u} [OrderedField F]
     (t : F) (ht : t ≠ 0) :
     (0 : F) < (1 : F) + sq t ∧
-    (1 : F) - m190_s07_ratCos t = (((1 : F) + (1 : F)) * sq t) / ((1 : F) + sq t) ∧
-    (0 : F) < (1 : F) - m190_s07_ratCos t ∧
-    m190_s07_ratCos t < (1 : F) := by
+    (1 : F) - pv_s07_ratCos t = (((1 : F) + (1 : F)) * sq t) / ((1 : F) + sq t) ∧
+    (0 : F) < (1 : F) - pv_s07_ratCos t ∧
+    pv_s07_ratCos t < (1 : F) := by
   have hsq_pos : (0 : F) < sq t := by
     unfold sq
     cases OrderedField.lt_trichotomy t 0 with
@@ -10327,7 +10327,7 @@ theorem m190_s07_fixed_panel_oblique_cosine_loss_nogo {F : Type u} [OrderedField
         exact this
       have hp : (0 : F) < (-t) * (-t) := OrderedField.mul_pos hnt hnt
       have heq : (-t) * (-t) = t * t := by
-        let C := m190_s07_nofRingCore F
+        let C := pv_s07_nofRingCore F
         change C.mul (C.neg t) (C.neg t) = C.mul t t
         rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C]
       rw [heq] at hp; exact hp
@@ -10339,9 +10339,9 @@ theorem m190_s07_fixed_panel_oblique_cosine_loss_nogo {F : Type u} [OrderedField
     add_pos OrderedField.zero_lt_one hsq_pos
   have hden_ne : (1 : F) + sq t ≠ 0 := fun h0 => by
     rw [h0] at hden_pos; exact OrderedField.lt_irrefl 0 hden_pos
-  have hdef : (1 : F) - m190_s07_ratCos t = (((1 : F) + (1 : F)) * sq t) / ((1 : F) + sq t) := by
-    unfold m190_s07_ratCos
-    let C := m190_s07_nofRingCore F
+  have hdef : (1 : F) - pv_s07_ratCos t = (((1 : F) + (1 : F)) * sq t) / ((1 : F) + sq t) := by
+    unfold pv_s07_ratCos
+    let C := pv_s07_nofRingCore F
     have h1 : (1 : F) = ((1 : F) + sq t) / ((1 : F) + sq t) := by
       rw [NonOrderedField.div_eq_mul_inv, NonOrderedField.mul_inv_cancel hden_ne]; rfl
     calc (1 : F) - ((1 : F) - sq t) / ((1 : F) + sq t)
@@ -10374,7 +10374,7 @@ theorem m190_s07_fixed_panel_oblique_cosine_loss_nogo {F : Type u} [OrderedField
         OrderedField.mul_pos hden_pos hn
       rw [show ((1 : F) + sq t) * (-NonOrderedField.inv ((1 : F) + sq t)) =
               -(((1 : F) + sq t) * NonOrderedField.inv ((1 : F) + sq t))
-            from _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg (m190_s07_nofRingCore F) _ _,
+            from _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg (pv_s07_nofRingCore F) _ _,
           NonOrderedField.mul_inv_cancel hden_ne] at hp
       have h10 : (1 : F) < (0 : F) := by
         have := OrderedField.add_lt_add_left hp (1 : F)
@@ -10386,47 +10386,47 @@ theorem m190_s07_fixed_panel_oblique_cosine_loss_nogo {F : Type u} [OrderedField
       cases hrest with
       | inl h0 =>
         have hbad : ((1 : F) + sq t) * NonOrderedField.inv ((1 : F) + sq t) = 0 := by
-          rw [h0]; exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero (m190_s07_nofRingCore F) _
+          rw [h0]; exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero (pv_s07_nofRingCore F) _
         rw [NonOrderedField.mul_inv_cancel hden_ne] at hbad
         have h01 : (0 : F) < (1 : F) := OrderedField.zero_lt_one
         have hbad' : (1 : F) = 0 := hbad
         rw [hbad'] at h01
         exact False.elim (OrderedField.lt_irrefl 0 h01)
       | inr hgt => exact hgt
-  have hloss_pos : (0 : F) < (1 : F) - m190_s07_ratCos t := by
+  have hloss_pos : (0 : F) < (1 : F) - pv_s07_ratCos t := by
     rw [hdef, NonOrderedField.div_eq_mul_inv]
     exact OrderedField.mul_pos (OrderedField.mul_pos h2_pos hsq_pos) hinv_pos
-  have hlt1 : m190_s07_ratCos t < (1 : F) := by
-    have := OrderedField.add_lt_add_left hloss_pos (m190_s07_ratCos t)
-    rw [show m190_s07_ratCos t + (0 : F) = m190_s07_ratCos t from OrderedField.add_zero _,
-        OrderedField.add_comm (m190_s07_ratCos t) ((1 : F) - m190_s07_ratCos t),
-        show ((1 : F) - m190_s07_ratCos t) + m190_s07_ratCos t = 1 from _root_.AxiomaticCircuits.lift01_ring_sub_add_cancel (m190_s07_nofRingCore F) (1 : F) (m190_s07_ratCos t)] at this
+  have hlt1 : pv_s07_ratCos t < (1 : F) := by
+    have := OrderedField.add_lt_add_left hloss_pos (pv_s07_ratCos t)
+    rw [show pv_s07_ratCos t + (0 : F) = pv_s07_ratCos t from OrderedField.add_zero _,
+        OrderedField.add_comm (pv_s07_ratCos t) ((1 : F) - pv_s07_ratCos t),
+        show ((1 : F) - pv_s07_ratCos t) + pv_s07_ratCos t = 1 from _root_.AxiomaticCircuits.lift01_ring_sub_add_cancel (pv_s07_nofRingCore F) (1 : F) (pv_s07_ratCos t)] at this
     exact this
   exact ⟨hden_pos, hdef, hloss_pos, hlt1⟩
 
 /-- Symmetric left/right edge-shaded photovaractor / radiation-pressure flexure potential
     `U_tot(θ) = U_wing(θ0 + θ) + U_wing(θ0 - θ) + k_half * θ²` lifted into `J²(R)`. -/
-def m190_s07_heliostatWingJet2 {R : Type u} (C : m177_CommRingCore R)
-    (c0 c1 c2 θ0 : R) (u : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
-  let du := m190_s07_jet2Sub C u (m190_s07_jet2Const C θ0)
-  m190_s07_jet2Add C
-    (m190_s07_jet2Add C (m190_s07_jet2Const C c0) (m190_s07_jet2Mul C (m190_s07_jet2Const C c1) du))
-    (m190_s07_jet2Mul C (m190_s07_jet2Const C c2) (m190_s07_jet2Sq C du))
+def pv_s07_heliostatWingJet2 {R : Type u} (C : smc_CommRingCore R)
+    (c0 c1 c2 θ0 : R) (u : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
+  let du := pv_s07_jet2Sub C u (pv_s07_jet2Const C θ0)
+  pv_s07_jet2Add C
+    (pv_s07_jet2Add C (pv_s07_jet2Const C c0) (pv_s07_jet2Mul C (pv_s07_jet2Const C c1) du))
+    (pv_s07_jet2Mul C (pv_s07_jet2Const C c2) (pv_s07_jet2Sq C du))
 
-def m190_s07_heliostatPotentialJet2 {R : Type u} (C : m177_CommRingCore R)
-    (c0 c1 c2_photo k_half θ0 : R) (θ : m190_s07_Jet2 R) : m190_s07_Jet2 R :=
-  let uL := m190_s07_jet2Add C (m190_s07_jet2Const C θ0) θ
-  let uR := m190_s07_jet2Sub C (m190_s07_jet2Const C θ0) θ
-  let U_flex := m190_s07_jet2Mul C (m190_s07_jet2Const C k_half) (m190_s07_jet2Sq C θ)
-  m190_s07_jet2Add C
-    (m190_s07_jet2Add C
-      (m190_s07_heliostatWingJet2 C c0 c1 c2_photo θ0 uL)
-      (m190_s07_heliostatWingJet2 C c0 c1 c2_photo θ0 uR))
+def pv_s07_heliostatPotentialJet2 {R : Type u} (C : smc_CommRingCore R)
+    (c0 c1 c2_photo k_half θ0 : R) (θ : pv_s07_Jet2 R) : pv_s07_Jet2 R :=
+  let uL := pv_s07_jet2Add C (pv_s07_jet2Const C θ0) θ
+  let uR := pv_s07_jet2Sub C (pv_s07_jet2Const C θ0) θ
+  let U_flex := pv_s07_jet2Mul C (pv_s07_jet2Const C k_half) (pv_s07_jet2Sq C θ)
+  pv_s07_jet2Add C
+    (pv_s07_jet2Add C
+      (pv_s07_heliostatWingJet2 C c0 c1 c2_photo θ0 uL)
+      (pv_s07_heliostatWingJet2 C c0 c1 c2_photo θ0 uR))
     U_flex
 
 /-- **Passive Differential Photocapacitive / Smith-Chart Self-Aligning Solar Micro-Heliostat
     (`0 W` Actuator Power, Exact Zero Torque Jet & Irradiance-Stiffening Restoring Stiffness)**:
-    1. Across ANY `m177_CommRingCore R`, evaluating `U_tot(θ)` at sun-normal `θ = ⟨0, δ1, δ2⟩` yields:
+    1. Across ANY `smc_CommRingCore R`, evaluating `U_tot(θ)` at sun-normal `θ = ⟨0, δ1, δ2⟩` yields:
        - `U_jet.val = c0 + c0`
        - `U_jet.d1 = 0` (**exact linear torque cancellation — sun-normal equilibrium!**)
        - `U_jet.d2 = ((c2_photo + c2_photo) + k_half) * (δ1 * δ1)` (**zero `δ2` dependence!**)
@@ -10434,16 +10434,16 @@ def m190_s07_heliostatPotentialJet2 {R : Type u} (C : m177_CommRingCore R)
        flexure stiffness `0 ≤ k_half`, the effective restoring stiffness `K_eff = 2 c2_photo + k_half`
        is strictly positive (`0 < K_eff`) AND strictly stiffer than the unilluminated flexure
        (`k_half < K_eff`) with **0 W motor power**. -/
-theorem m190_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
-    (C : m177_CommRingCore R) (c0 c1 c2_photo k_half θ0 δ1 δ2 : R) :
-    let U_jet := m190_s07_heliostatPotentialJet2 C c0 c1 c2_photo k_half θ0 ⟨C.zero, δ1, δ2⟩
+theorem pv_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
+    (C : smc_CommRingCore R) (c0 c1 c2_photo k_half θ0 δ1 δ2 : R) :
+    let U_jet := pv_s07_heliostatPotentialJet2 C c0 c1 c2_photo k_half θ0 ⟨C.zero, δ1, δ2⟩
     U_jet = ⟨C.add c0 c0, C.zero,
              C.mul (C.add (C.add c2_photo c2_photo) k_half) (C.mul δ1 δ1)⟩ ∧
     U_jet.d1 = C.zero := by
   intro U_jet
-  have hduL : m190_s07_jet2Sub C
-      (m190_s07_jet2Add C (m190_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩)
-      (m190_s07_jet2Const C θ0) = ⟨C.zero, δ1, δ2⟩ := by
+  have hduL : pv_s07_jet2Sub C
+      (pv_s07_jet2Add C (pv_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩)
+      (pv_s07_jet2Const C θ0) = ⟨C.zero, δ1, δ2⟩ := by
     apply _root_.FieldLean.Core.UJet2.ext
     · show C.sub (C.add θ0 C.zero) θ0 = C.zero
       rw [C.add_zero, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C]
@@ -10451,9 +10451,9 @@ theorem m190_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
       rw [C.zero_add, _root_.AxiomaticCircuits.lift01_ring_sub_zero C]
     · show C.sub (C.add C.zero δ2) C.zero = δ2
       rw [C.zero_add, _root_.AxiomaticCircuits.lift01_ring_sub_zero C]
-  have hduR : m190_s07_jet2Sub C
-      (m190_s07_jet2Sub C (m190_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩)
-      (m190_s07_jet2Const C θ0) = ⟨C.zero, C.neg δ1, C.neg δ2⟩ := by
+  have hduR : pv_s07_jet2Sub C
+      (pv_s07_jet2Sub C (pv_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩)
+      (pv_s07_jet2Const C θ0) = ⟨C.zero, C.neg δ1, C.neg δ2⟩ := by
     apply _root_.FieldLean.Core.UJet2.ext
     · show C.sub (C.sub θ0 C.zero) θ0 = C.zero
       rw [_root_.AxiomaticCircuits.lift01_ring_sub_zero C, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C]
@@ -10462,11 +10462,11 @@ theorem m190_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
     · show C.sub (C.sub C.zero δ2) C.zero = C.neg δ2
       rw [_root_.AxiomaticCircuits.lift01_ring_sub_zero C, C.sub_def, C.zero_add]
   have hquad_eval : ∀ (a1 a2 : R),
-      m190_s07_jet2Add C
-        (m190_s07_jet2Add C (m190_s07_jet2Const C c0)
-          (m190_s07_jet2Mul C (m190_s07_jet2Const C c1) ⟨C.zero, a1, a2⟩))
-        (m190_s07_jet2Mul C (m190_s07_jet2Const C c2_photo)
-          (m190_s07_jet2Sq C ⟨C.zero, a1, a2⟩)) =
+      pv_s07_jet2Add C
+        (pv_s07_jet2Add C (pv_s07_jet2Const C c0)
+          (pv_s07_jet2Mul C (pv_s07_jet2Const C c1) ⟨C.zero, a1, a2⟩))
+        (pv_s07_jet2Mul C (pv_s07_jet2Const C c2_photo)
+          (pv_s07_jet2Sq C ⟨C.zero, a1, a2⟩)) =
       ⟨c0, C.mul c1 a1, C.add (C.mul c1 a2) (C.mul c2_photo (C.mul a1 a1))⟩ := by
     intro a1 a2
     apply _root_.FieldLean.Core.UJet2.ext
@@ -10486,15 +10486,15 @@ theorem m190_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C,
           C.add_zero, C.add_zero, C.zero_add, C.zero_add, C.add_zero, C.add_zero, C.add_zero]
-  have hL : m190_s07_heliostatWingJet2 C c0 c1 c2_photo θ0
-      (m190_s07_jet2Add C (m190_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩) =
+  have hL : pv_s07_heliostatWingJet2 C c0 c1 c2_photo θ0
+      (pv_s07_jet2Add C (pv_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩) =
       ⟨c0, C.mul c1 δ1, C.add (C.mul c1 δ2) (C.mul c2_photo (C.mul δ1 δ1))⟩ := by
-    unfold m190_s07_heliostatWingJet2
+    unfold pv_s07_heliostatWingJet2
     rw [hduL]; exact hquad_eval δ1 δ2
-  have hR : m190_s07_heliostatWingJet2 C c0 c1 c2_photo θ0
-      (m190_s07_jet2Sub C (m190_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩) =
+  have hR : pv_s07_heliostatWingJet2 C c0 c1 c2_photo θ0
+      (pv_s07_jet2Sub C (pv_s07_jet2Const C θ0) ⟨C.zero, δ1, δ2⟩) =
       ⟨c0, C.neg (C.mul c1 δ1), C.add (C.neg (C.mul c1 δ2)) (C.mul c2_photo (C.mul δ1 δ1))⟩ := by
-    unfold m190_s07_heliostatWingJet2
+    unfold pv_s07_heliostatWingJet2
     rw [hduR, hquad_eval (C.neg δ1) (C.neg δ2)]
     apply _root_.FieldLean.Core.UJet2.ext
     · rfl
@@ -10502,8 +10502,8 @@ theorem m190_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
     · show C.add (C.mul c1 (C.neg δ2)) (C.mul c2_photo (C.mul (C.neg δ1) (C.neg δ1))) =
            C.add (C.neg (C.mul c1 δ2)) (C.mul c2_photo (C.mul δ1 δ1))
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C c1 δ2, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C δ1 (C.neg δ1), _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C δ1 δ1, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C (C.mul δ1 δ1)]
-  have hFlex : m190_s07_jet2Mul C (m190_s07_jet2Const C k_half)
-      (m190_s07_jet2Sq C ⟨C.zero, δ1, δ2⟩) =
+  have hFlex : pv_s07_jet2Mul C (pv_s07_jet2Const C k_half)
+      (pv_s07_jet2Sq C ⟨C.zero, δ1, δ2⟩) =
       ⟨C.zero, C.zero, C.mul k_half (C.mul δ1 δ1)⟩ := by
     apply _root_.FieldLean.Core.UJet2.ext
     · show C.mul k_half (C.mul C.zero C.zero) = C.zero
@@ -10518,8 +10518,8 @@ theorem m190_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
           _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.zero_add, C.add_zero, C.add_zero, C.add_zero]
   have h_eq : U_jet = ⟨C.add c0 c0, C.zero,
       C.mul (C.add (C.add c2_photo c2_photo) k_half) (C.mul δ1 δ1)⟩ := by
-    show m190_s07_heliostatPotentialJet2 C c0 c1 c2_photo k_half θ0 ⟨C.zero, δ1, δ2⟩ = _
-    unfold m190_s07_heliostatPotentialJet2
+    show pv_s07_heliostatPotentialJet2 C c0 c1 c2_photo k_half θ0 ⟨C.zero, δ1, δ2⟩ = _
+    unfold pv_s07_heliostatPotentialJet2
     dsimp only
     rw [hL, hR, hFlex]
     apply _root_.FieldLean.Core.UJet2.ext
@@ -10551,7 +10551,7 @@ theorem m190_s07_passive_weil_2jet_self_aligning_solar_heliostat {R : Type u}
 /-- Ordered-field irradiance-stiffening corollary: `0 < c2_photo` and `0 ≤ k_half` imply
     strictly positive total restoring stiffness `0 < 2 c2_photo + k_half` AND strict solar
     stiffening `k_half < 2 c2_photo + k_half` with **0 W actuator power**. -/
-theorem m190_s07_heliostat_positive_irradiance_stiffening {F : Type u} [OrderedField F]
+theorem pv_s07_heliostat_positive_irradiance_stiffening {F : Type u} [OrderedField F]
     (c2_photo k_half : F) (hc : (0 : F) < c2_photo) (hk : (0 : F) ≤ k_half) :
     (0 : F) < (c2_photo + c2_photo) + k_half ∧
     k_half < (c2_photo + c2_photo) + k_half := by
@@ -10567,12 +10567,12 @@ theorem m190_s07_heliostat_positive_irradiance_stiffening {F : Type u} [OrderedF
 /-! ## Section 6: Projective Möbius Solar Sensor Divider & Four-Tap Cross-Ratio Drift Invariance -/
 
 /-- Projective Möbius transfer `M(x) = (a * x + b) / (c * x + d)` over any `NonOrderedField K`. -/
-def m190_s07_mobiusEval {K : Type u} [NonOrderedField K] (a b c d x : K) : K :=
+def pv_s07_mobiusEval {K : Type u} [NonOrderedField K] (a b c d x : K) : K :=
   (a * x + b) / (c * x + d)
 
 /-- Four-tap projective cross-ratio
     `CR(x₁, x₂, x₃, x₄) = ((x₁ - x₃) * (x₂ - x₄)) / ((x₁ - x₄) * (x₂ - x₃))`. -/
-def m190_s07_crossRatio {K : Type u} [NonOrderedField K] (x1 x2 x3 x4 : K) : K :=
+def pv_s07_crossRatio {K : Type u} [NonOrderedField K] (x1 x2 x3 x4 : K) : K :=
   ((x1 - x3) * (x2 - x4)) / ((x1 - x4) * (x2 - x3))
 
 
@@ -10583,7 +10583,7 @@ def m190_s07_crossRatio {K : Type u} [NonOrderedField K] (x1 x2 x3 x4 : K) : K :
     `V_meas = (R_sens / (R_ref + R_sens + 2 * R_lead)) * V_exc`, any nonzero
     corroded cable resistance `R_lead ≠ 0` strictly shifts the measured ratio
     away from the ideal `R_sens / (R_ref + R_sens)` (for `R_sens ≠ 0`, `V_exc ≠ 0`). -/
-theorem m190_s07_two_wire_solar_sensor_lead_drift_corruption_nogo {K : Type u} [NonOrderedField K]
+theorem pv_s07_two_wire_solar_sensor_lead_drift_corruption_nogo {K : Type u} [NonOrderedField K]
     (R_sens R_ref R_lead V_exc : K)
     (h2 : (1 : K) + (1 : K) ≠ 0)
     (hRs : R_sens ≠ 0)
@@ -10593,7 +10593,7 @@ theorem m190_s07_two_wire_solar_sensor_lead_drift_corruption_nogo {K : Type u} [
     (hDl : R_ref + R_sens + ((1 : K) + (1 : K)) * R_lead ≠ 0) :
     (R_sens / (R_ref + R_sens + ((1 : K) + (1 : K)) * R_lead)) * V_exc ≠
       (R_sens / (R_ref + R_sens)) * V_exc := by
-  let C := m190_s07_nofRingCore K
+  let C := pv_s07_nofRingCore K
   let D0 := R_ref + R_sens
   let Dl := R_ref + R_sens + ((1 : K) + (1 : K)) * R_lead
   intro heq
@@ -10642,13 +10642,13 @@ theorem m190_s07_two_wire_solar_sensor_lead_drift_corruption_nogo {K : Type u} [
     exact h2'
   exact _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero h2 hRl h2Rl
 
-private theorem m190_s07_mobius_diff_factorization {K : Type u} [NonOrderedField K]
+private theorem pv_s07_mobius_diff_factorization {K : Type u} [NonOrderedField K]
     (a b c d u w : K)
     (hu : c * u + d ≠ 0)
     (hw : c * w + d ≠ 0) :
-    m190_s07_mobiusEval a b c d u - m190_s07_mobiusEval a b c d w =
+    pv_s07_mobiusEval a b c d u - pv_s07_mobiusEval a b c d w =
       ((a * d - b * c) * (u - w)) / ((c * u + d) * (c * w + d)) := by
-  let C := m190_s07_nofRingCore K
+  let C := pv_s07_nofRingCore K
   have hnum : (a * u + b) * (c * w + d) - (a * w + b) * (c * u + d) = (a * d - b * c) * (u - w) := by
     change C.sub (C.mul (C.add (C.mul a u) b) (C.add (C.mul c w) d))
                  (C.mul (C.add (C.mul a w) b) (C.add (C.mul c u) d)) =
@@ -10716,7 +10716,7 @@ private theorem m190_s07_mobius_diff_factorization {K : Type u} [NonOrderedField
         show C.sub w u = C.neg (C.sub u w) by
           rw [C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C, C.add_comm],
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C, ← C.sub_def, ← _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_mul C]
-  unfold m190_s07_mobiusEval
+  unfold pv_s07_mobiusEval
   have hinv_prod := _root_.AxiomaticCircuits.NonOrderedField.inv_mul_distrib hu hw
   have hm : ((a * u + b) * (c * w + d) - (a * w + b) * (c * u + d)) *
             NonOrderedField.inv ((c * u + d) * (c * w + d)) =
@@ -10753,7 +10753,7 @@ private theorem m190_s07_mobius_diff_factorization {K : Type u} [NonOrderedField
     distortion `M(x) = (a * x + b) / (c * x + d)` with `a * d - b * c ≠ 0`, the 4-tap
     solar string cross-ratio is 100% invariant:
     `CR(M x₁, M x₂, M x₃, M x₄) = CR(x₁, x₂, x₃, x₄)`. -/
-theorem m190_s07_projective_mobius_cross_ratio_drift_invariant_solar_metrology
+theorem pv_s07_projective_mobius_cross_ratio_drift_invariant_solar_metrology
     {K : Type u} [NonOrderedField K]
     (a b c d x1 x2 x3 x4 : K)
     (hdet : a * d - b * c ≠ 0)
@@ -10763,13 +10763,13 @@ theorem m190_s07_projective_mobius_cross_ratio_drift_invariant_solar_metrology
     (hp4 : c * x4 + d ≠ 0)
     (h14 : x1 - x4 ≠ 0)
     (h23 : x2 - x3 ≠ 0) :
-    m190_s07_crossRatio
-      (m190_s07_mobiusEval a b c d x1)
-      (m190_s07_mobiusEval a b c d x2)
-      (m190_s07_mobiusEval a b c d x3)
-      (m190_s07_mobiusEval a b c d x4) =
-    m190_s07_crossRatio x1 x2 x3 x4 := by
-  let C := m190_s07_nofRingCore K
+    pv_s07_crossRatio
+      (pv_s07_mobiusEval a b c d x1)
+      (pv_s07_mobiusEval a b c d x2)
+      (pv_s07_mobiusEval a b c d x3)
+      (pv_s07_mobiusEval a b c d x4) =
+    pv_s07_crossRatio x1 x2 x3 x4 := by
+  let C := pv_s07_nofRingCore K
   let Δ := a * d - b * c
   let p1 := c * x1 + d
   let p2 := c * x2 + d
@@ -10796,18 +10796,18 @@ theorem m190_s07_projective_mobius_cross_ratio_drift_invariant_solar_metrology
         ← _root_.AxiomaticCircuits.NonOrderedField.inv_mul_distrib (_root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero hq1 hq3) (_root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero hq2 hq4),
         ← hmul_pair q1 q2 q3 q4, hre]
   have hnum_eq :
-      (m190_s07_mobiusEval a b c d x1 - m190_s07_mobiusEval a b c d x3) *
-      (m190_s07_mobiusEval a b c d x2 - m190_s07_mobiusEval a b c d x4) =
+      (pv_s07_mobiusEval a b c d x1 - pv_s07_mobiusEval a b c d x3) *
+      (pv_s07_mobiusEval a b c d x2 - pv_s07_mobiusEval a b c d x4) =
       ((Δ * Δ) * ((x1 - x3) * (x2 - x4))) / ((p1 * p2) * (p3 * p4)) := by
-    rw [m190_s07_mobius_diff_factorization a b c d x1 x3 hp1 hp3,
-        m190_s07_mobius_diff_factorization a b c d x2 x4 hp2 hp4]
+    rw [pv_s07_mobius_diff_factorization a b c d x1 x3 hp1 hp3,
+        pv_s07_mobius_diff_factorization a b c d x2 x4 hp2 hp4]
     exact hprod_eq (x1 - x3) (x2 - x4) p1 p2 p3 p4 hp1 hp2 hp3 hp4 rfl
   have hden_eq :
-      (m190_s07_mobiusEval a b c d x1 - m190_s07_mobiusEval a b c d x4) *
-      (m190_s07_mobiusEval a b c d x2 - m190_s07_mobiusEval a b c d x3) =
+      (pv_s07_mobiusEval a b c d x1 - pv_s07_mobiusEval a b c d x4) *
+      (pv_s07_mobiusEval a b c d x2 - pv_s07_mobiusEval a b c d x3) =
       ((Δ * Δ) * ((x1 - x4) * (x2 - x3))) / ((p1 * p2) * (p3 * p4)) := by
-    rw [m190_s07_mobius_diff_factorization a b c d x1 x4 hp1 hp4,
-        m190_s07_mobius_diff_factorization a b c d x2 x3 hp2 hp3]
+    rw [pv_s07_mobius_diff_factorization a b c d x1 x4 hp1 hp4,
+        pv_s07_mobius_diff_factorization a b c d x2 x3 hp2 hp3]
     exact hprod_eq (x1 - x4) (x2 - x3) p1 p2 p4 p3 hp1 hp2 hp4 hp3 (by
       rw [NonOrderedField.mul_comm p4 p3])
   let S := (Δ * Δ) * NonOrderedField.inv ((p1 * p2) * (p3 * p4))
@@ -10825,7 +10825,7 @@ theorem m190_s07_projective_mobius_cross_ratio_drift_invariant_solar_metrology
       exact h2)
   have hSne : S ≠ 0 := _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero (_root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero hdet hdet) hInvPne
   have hDne : (x1 - x4) * (x2 - x3) ≠ 0 := _root_.AxiomaticCircuits.NonOrderedField.mul_ne_zero h14 h23
-  unfold m190_s07_crossRatio
+  unfold pv_s07_crossRatio
   rw [hnum_eq, hden_eq,
       NonOrderedField.div_eq_mul_inv, NonOrderedField.div_eq_mul_inv,
       NonOrderedField.div_eq_mul_inv, NonOrderedField.div_eq_mul_inv]
@@ -10848,20 +10848,20 @@ theorem m190_s07_projective_mobius_cross_ratio_drift_invariant_solar_metrology
 
 /-! ## Section 7: Palindromic `[+1, -2, +1]` & Binomial `[+1, -3, +3, -1]` Chopper-CDS Solar Shunt Readout -/
 
-private def m190_s07_cTwo {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
+private def pv_s07_cTwo {R : Type u} (C : smc_CommRingCore R) (x : R) : R :=
   C.add x x
 
-private def m190_s07_cThree {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
+private def pv_s07_cThree {R : Type u} (C : smc_CommRingCore R) (x : R) : R :=
   C.add (C.add x x) x
 
-private def m190_s07_cFour {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
-  C.add (m190_s07_cTwo C x) (m190_s07_cTwo C x)
+private def pv_s07_cFour {R : Type u} (C : smc_CommRingCore R) (x : R) : R :=
+  C.add (pv_s07_cTwo C x) (pv_s07_cTwo C x)
 
-private def m190_s07_cEight {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
-  C.add (m190_s07_cFour C x) (m190_s07_cFour C x)
+private def pv_s07_cEight {R : Type u} (C : smc_CommRingCore R) (x : R) : R :=
+  C.add (pv_s07_cFour C x) (pv_s07_cFour C x)
 
 /-- Unchopped solar shunt readout `y(t) = I_pv * R_shunt + V_os + m1 * t`. -/
-def m190_s07_unchoppedShuntSample {R : Type u} (C : m177_CommRingCore R)
+def pv_s07_unchoppedShuntSample {R : Type u} (C : smc_CommRingCore R)
     (I_pv R_shunt V_os m1 t : R) : R :=
   C.add (C.mul I_pv R_shunt) (C.add V_os (C.mul m1 t))
 
@@ -10869,25 +10869,25 @@ def m190_s07_unchoppedShuntSample {R : Type u} (C : m177_CommRingCore R)
     At dark short-circuit (`I_pv = 0`), direct unchopped shunt sensing equals
     `V_os + m1 * t` and fails to vanish whenever `V_os + m1 * t ≠ 0`, corrupting
     microamp MPPT incremental-conductance sign detection. -/
-theorem m190_s07_unchopped_shunt_offset_and_thermal_ramp_corruption_nogo
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s07_unchopped_shunt_offset_and_thermal_ramp_corruption_nogo
+    {R : Type u} (C : smc_CommRingCore R)
     (R_shunt V_os m1 t : R)
     (h_drift : C.add V_os (C.mul m1 t) ≠ C.zero) :
-    m190_s07_unchoppedShuntSample C C.zero R_shunt V_os m1 t = C.add V_os (C.mul m1 t) ∧
-    m190_s07_unchoppedShuntSample C C.zero R_shunt V_os m1 t ≠ C.zero := by
-  have heq : m190_s07_unchoppedShuntSample C C.zero R_shunt V_os m1 t =
+    pv_s07_unchoppedShuntSample C C.zero R_shunt V_os m1 t = C.add V_os (C.mul m1 t) ∧
+    pv_s07_unchoppedShuntSample C C.zero R_shunt V_os m1 t ≠ C.zero := by
+  have heq : pv_s07_unchoppedShuntSample C C.zero R_shunt V_os m1 t =
       C.add V_os (C.mul m1 t) := by
-    unfold m190_s07_unchoppedShuntSample
+    unfold pv_s07_unchoppedShuntSample
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.zero_add]
   exact ⟨heq, fun hz => h_drift (by rw [← heq]; exact hz)⟩
 
 /-- Chopped solar shunt sample at slot `k`: `y_k = pol * V_sig + V_os + m1 * k + m2 * k²`. -/
-def m190_s07_choppedShuntSlot {R : Type u} (C : m177_CommRingCore R)
+def pv_s07_choppedShuntSlot {R : Type u} (C : smc_CommRingCore R)
     (pol V_sig V_os m1 m2 k : R) : R :=
   C.add (C.mul pol V_sig) (C.add V_os (C.add (C.mul m1 k) (C.mul m2 (C.mul k k))))
 
 /-- **Palindromic `[+1, -2, +1]` & Binomial `[+1, -3, +3, -1]` Chopper-CDS Solar Shunt Sensor**:
-    Over ANY `C : m177_CommRingCore R` (zero order, zero division — covering
+    Over ANY `C : smc_CommRingCore R` (zero order, zero division — covering
     `OrderedField F`, `ComplexExt F`, and `GF5`), sampling a chopped solar current shunt
     `y_k = (-1)^k * V_sig + V_os + m1 * k + m2 * k²` (`k = 0, 1, 2, 3`):
     1. Second-order palindromic stencil `y₀ - 2 y₁ + y₂` equals `4 * V_sig` whenever `m2 = 0`,
@@ -10895,37 +10895,37 @@ def m190_s07_choppedShuntSlot {R : Type u} (C : m177_CommRingCore R)
     2. Third-order binomial stencil `y₀ - 3 y₁ + 3 y₂ - y₃` equals `8 * V_sig` identically
        for ALL `(V_sig, V_os, m1, m2)`, annihilating constant offset `V_os`, linear ramp
        `m1 * k`, AND quadratic thermal curvature `m2 * k²` (`0_R` drift residual!). -/
-theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
+    {R : Type u} (C : smc_CommRingCore R)
     (V_sig V_os m1 m2 : R) :
     let k0 := C.zero
     let k1 := C.one
     let k2 := C.add C.one C.one
     let k3 := C.add k2 C.one
-    let y0 := m190_s07_choppedShuntSlot C C.one V_sig V_os m1 m2 k0
-    let y1 := m190_s07_choppedShuntSlot C (C.neg C.one) V_sig V_os m1 m2 k1
-    let y2 := m190_s07_choppedShuntSlot C C.one V_sig V_os m1 m2 k2
-    let y3 := m190_s07_choppedShuntSlot C (C.neg C.one) V_sig V_os m1 m2 k3
-    let y0_lin := m190_s07_choppedShuntSlot C C.one V_sig V_os m1 C.zero k0
-    let y1_lin := m190_s07_choppedShuntSlot C (C.neg C.one) V_sig V_os m1 C.zero k1
-    let y2_lin := m190_s07_choppedShuntSlot C C.one V_sig V_os m1 C.zero k2
-    (C.add (C.sub y0_lin (m190_s07_cTwo C y1_lin)) y2_lin = m190_s07_cFour C V_sig) ∧
-    (C.sub (C.add (C.sub y0 (m190_s07_cThree C y1)) (m190_s07_cThree C y2)) y3 =
-      m190_s07_cEight C V_sig) := by
+    let y0 := pv_s07_choppedShuntSlot C C.one V_sig V_os m1 m2 k0
+    let y1 := pv_s07_choppedShuntSlot C (C.neg C.one) V_sig V_os m1 m2 k1
+    let y2 := pv_s07_choppedShuntSlot C C.one V_sig V_os m1 m2 k2
+    let y3 := pv_s07_choppedShuntSlot C (C.neg C.one) V_sig V_os m1 m2 k3
+    let y0_lin := pv_s07_choppedShuntSlot C C.one V_sig V_os m1 C.zero k0
+    let y1_lin := pv_s07_choppedShuntSlot C (C.neg C.one) V_sig V_os m1 C.zero k1
+    let y2_lin := pv_s07_choppedShuntSlot C C.one V_sig V_os m1 C.zero k2
+    (C.add (C.sub y0_lin (pv_s07_cTwo C y1_lin)) y2_lin = pv_s07_cFour C V_sig) ∧
+    (C.sub (C.add (C.sub y0 (pv_s07_cThree C y1)) (pv_s07_cThree C y2)) y3 =
+      pv_s07_cEight C V_sig) := by
   intro k0 k1 k2 k3 y0 y1 y2 y3 y0_lin y1_lin y2_lin
   -- Small abelian-group helper: linear combination of 4 components
   have hlin_comb_pal : ∀ (s0 s1 s2 : R),
-      C.add (C.sub s0 (m190_s07_cTwo C s1)) s2 = C.add (C.sub s0 s1) (C.sub s2 s1) := by
+      C.add (C.sub s0 (pv_s07_cTwo C s1)) s2 = C.add (C.sub s0 s1) (C.sub s2 s1) := by
     intro s0 s1 s2
-    unfold m190_s07_cTwo
+    unfold pv_s07_cTwo
     rw [C.sub_def, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C,
         ← C.add_assoc s0 (C.neg s1) (C.neg s1),
         C.add_assoc (C.add s0 (C.neg s1)) (C.neg s1) s2,
         C.add_comm (C.neg s1) s2]
   have hpal_add : ∀ (a0 a1 a2 b0 b1 b2 : R),
-      C.add (C.sub (C.add a0 b0) (m190_s07_cTwo C (C.add a1 b1))) (C.add a2 b2) =
-      C.add (C.add (C.sub a0 (m190_s07_cTwo C a1)) a2)
-            (C.add (C.sub b0 (m190_s07_cTwo C b1)) b2) := by
+      C.add (C.sub (C.add a0 b0) (pv_s07_cTwo C (C.add a1 b1))) (C.add a2 b2) =
+      C.add (C.add (C.sub a0 (pv_s07_cTwo C a1)) a2)
+            (C.add (C.sub b0 (pv_s07_cTwo C b1)) b2) := by
     intro a0 a1 a2 b0 b1 b2
     have hsub_add : ∀ p q r s : R,
         C.sub (C.add p q) (C.add r s) = C.add (C.sub p r) (C.sub q s) := by
@@ -10938,15 +10938,15 @@ theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
       intro p q r s
       rw [C.add_assoc p q, ← C.add_assoc q r, C.add_comm q r, C.add_assoc r q,
           ← C.add_assoc p r]
-    have h2 : m190_s07_cTwo C (C.add a1 b1) = C.add (m190_s07_cTwo C a1) (m190_s07_cTwo C b1) :=
+    have h2 : pv_s07_cTwo C (C.add a1 b1) = C.add (pv_s07_cTwo C a1) (pv_s07_cTwo C b1) :=
       hadd_mid a1 b1 a1 b1
     rw [h2, hsub_add, hadd_mid]
   have hbin_add : ∀ (a0 a1 a2 a3 b0 b1 b2 b3 : R),
-      C.sub (C.add (C.sub (C.add a0 b0) (m190_s07_cThree C (C.add a1 b1)))
-                   (m190_s07_cThree C (C.add a2 b2)))
+      C.sub (C.add (C.sub (C.add a0 b0) (pv_s07_cThree C (C.add a1 b1)))
+                   (pv_s07_cThree C (C.add a2 b2)))
             (C.add a3 b3) =
-      C.add (C.sub (C.add (C.sub a0 (m190_s07_cThree C a1)) (m190_s07_cThree C a2)) a3)
-            (C.sub (C.add (C.sub b0 (m190_s07_cThree C b1)) (m190_s07_cThree C b2)) b3) := by
+      C.add (C.sub (C.add (C.sub a0 (pv_s07_cThree C a1)) (pv_s07_cThree C a2)) a3)
+            (C.sub (C.add (C.sub b0 (pv_s07_cThree C b1)) (pv_s07_cThree C b2)) b3) := by
     intro a0 a1 a2 a3 b0 b1 b2 b3
     have hsub_add : ∀ p q r s : R,
         C.sub (C.add p q) (C.add r s) = C.add (C.sub p r) (C.sub q s) := by
@@ -10959,21 +10959,21 @@ theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
       intro p q r s
       rw [C.add_assoc p q, ← C.add_assoc q r, C.add_comm q r, C.add_assoc r q,
           ← C.add_assoc p r]
-    have h3 : ∀ x y : R, m190_s07_cThree C (C.add x y) =
-        C.add (m190_s07_cThree C x) (m190_s07_cThree C y) := by
+    have h3 : ∀ x y : R, pv_s07_cThree C (C.add x y) =
+        C.add (pv_s07_cThree C x) (pv_s07_cThree C y) := by
       intro x y
-      unfold m190_s07_cThree
+      unfold pv_s07_cThree
       rw [hadd_mid x y x y, hadd_mid (C.add x x) (C.add y y) x y]
     rw [h3 a1 b1, h3 a2 b2, hsub_add a0 b0, hadd_mid, hsub_add]
-  have hpal_const : ∀ x : R, C.add (C.sub x (m190_s07_cTwo C x)) x = C.zero := by
+  have hpal_const : ∀ x : R, C.add (C.sub x (pv_s07_cTwo C x)) x = C.zero := by
     intro x
     rw [hlin_comb_pal, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C, C.add_zero]
-  have hpal_lin : ∀ x : R, C.add (C.sub C.zero (m190_s07_cTwo C x)) (C.add x x) = C.zero := by
+  have hpal_lin : ∀ x : R, C.add (C.sub C.zero (pv_s07_cTwo C x)) (C.add x x) = C.zero := by
     intro x
-    unfold m190_s07_cTwo
+    unfold pv_s07_cTwo
     rw [C.sub_def, C.zero_add, C.neg_add_cancel]
-  have hpal_sig : C.add (C.sub V_sig (m190_s07_cTwo C (C.neg V_sig))) V_sig = m190_s07_cFour C V_sig := by
-    unfold m190_s07_cFour m190_s07_cTwo
+  have hpal_sig : C.add (C.sub V_sig (pv_s07_cTwo C (C.neg V_sig))) V_sig = pv_s07_cFour C V_sig := by
+    unfold pv_s07_cFour pv_s07_cTwo
     rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C,
         C.add_assoc V_sig (C.add V_sig V_sig) V_sig,
         C.add_comm (C.add V_sig V_sig) V_sig,
@@ -10981,11 +10981,11 @@ theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
   -- Second-order finite difference helper for binomial stencil:
   -- bin(f) = pal(f0, f1, f2) - pal(f1, f2, f3)
   have hbin_eq_pal_diff : ∀ (f0 f1 f2 f3 : R),
-      C.sub (C.add (C.sub f0 (m190_s07_cThree C f1)) (m190_s07_cThree C f2)) f3 =
-      C.sub (C.add (C.sub f0 (m190_s07_cTwo C f1)) f2)
-            (C.add (C.sub f1 (m190_s07_cTwo C f2)) f3) := by
+      C.sub (C.add (C.sub f0 (pv_s07_cThree C f1)) (pv_s07_cThree C f2)) f3 =
+      C.sub (C.add (C.sub f0 (pv_s07_cTwo C f1)) f2)
+            (C.add (C.sub f1 (pv_s07_cTwo C f2)) f3) := by
     intro f0 f1 f2 f3
-    unfold m190_s07_cThree m190_s07_cTwo
+    unfold pv_s07_cThree pv_s07_cTwo
     rw [C.sub_def, C.sub_def, C.sub_def, C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C,
@@ -11027,7 +11027,7 @@ theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
             rw [C.add_assoc f0]
     exact hL.trans hR.symm
   -- First conjunct: palindromic cancels V_os and m1*k
-  have h1 : C.add (C.sub y0_lin (m190_s07_cTwo C y1_lin)) y2_lin = m190_s07_cFour C V_sig := by
+  have h1 : C.add (C.sub y0_lin (pv_s07_cTwo C y1_lin)) y2_lin = pv_s07_cFour C V_sig := by
     have hs0 : y0_lin = C.add V_sig (C.add V_os C.zero) := by
       show C.add (C.mul C.one V_sig) (C.add V_os (C.add (C.mul m1 C.zero) (C.mul C.zero (C.mul C.zero C.zero)))) = _
       rw [C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.add_zero]
@@ -11039,31 +11039,31 @@ theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
       rw [C.one_mul, C.left_distrib, C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, C.add_zero]
     rw [hs0, hs1, hs2, hpal_add, hpal_add, hpal_sig, hpal_const V_os, hpal_lin m1, C.add_zero, C.add_zero]
   -- Second conjunct: binomial cancels V_os, m1*k, AND m2*k^2
-  have h2 : C.sub (C.add (C.sub y0 (m190_s07_cThree C y1)) (m190_s07_cThree C y2)) y3 =
-      m190_s07_cEight C V_sig := by
+  have h2 : C.sub (C.add (C.sub y0 (pv_s07_cThree C y1)) (pv_s07_cThree C y2)) y3 =
+      pv_s07_cEight C V_sig := by
     have hs0 : y0 = C.add V_sig (C.add V_os (C.add C.zero C.zero)) := by
       show C.add (C.mul C.one V_sig) (C.add V_os (C.add (C.mul m1 C.zero) (C.mul m2 (C.mul C.zero C.zero)))) = _
       rw [C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
     have hs1 : y1 = C.add (C.neg V_sig) (C.add V_os (C.add m1 m2)) := by
       show C.add (C.mul (C.neg C.one) V_sig) (C.add V_os (C.add (C.mul m1 C.one) (C.mul m2 (C.mul C.one C.one)))) = _
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, C.one_mul, C.mul_one, C.mul_one, C.mul_one]
-    have hs2 : y2 = C.add V_sig (C.add V_os (C.add (m190_s07_cTwo C m1) (m190_s07_cFour C m2))) := by
+    have hs2 : y2 = C.add V_sig (C.add V_os (C.add (pv_s07_cTwo C m1) (pv_s07_cFour C m2))) := by
       show C.add (C.mul C.one V_sig) (C.add V_os (C.add (C.mul m1 k2) (C.mul m2 (C.mul k2 k2)))) = _
       rw [C.one_mul]
-      have hk2_m1 : C.mul m1 k2 = m190_s07_cTwo C m1 := by
+      have hk2_m1 : C.mul m1 k2 = pv_s07_cTwo C m1 := by
         show C.mul m1 (C.add C.one C.one) = C.add m1 m1
         rw [C.left_distrib, C.mul_one]
       have hk2_sq : C.mul k2 k2 = C.add (C.add C.one C.one) (C.add C.one C.one) := by
         show C.mul (C.add C.one C.one) (C.add C.one C.one) = _
         rw [C.right_distrib, C.one_mul]
-      have hk2_m2 : C.mul m2 (C.mul k2 k2) = m190_s07_cFour C m2 := by
+      have hk2_m2 : C.mul m2 (C.mul k2 k2) = pv_s07_cFour C m2 := by
         rw [hk2_sq, C.left_distrib, C.left_distrib, C.mul_one]; rfl
       rw [hk2_m1, hk2_m2]
-    have hs3 : y3 = C.add (C.neg V_sig) (C.add V_os (C.add (m190_s07_cThree C m1)
-        (C.add (m190_s07_cFour C m2) (C.add (m190_s07_cFour C m2) m2)))) := by
+    have hs3 : y3 = C.add (C.neg V_sig) (C.add V_os (C.add (pv_s07_cThree C m1)
+        (C.add (pv_s07_cFour C m2) (C.add (pv_s07_cFour C m2) m2)))) := by
       show C.add (C.mul (C.neg C.one) V_sig) (C.add V_os (C.add (C.mul m1 k3) (C.mul m2 (C.mul k3 k3)))) = _
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C, C.one_mul]
-      have hk3_m1 : C.mul m1 k3 = m190_s07_cThree C m1 := by
+      have hk3_m1 : C.mul m1 k3 = pv_s07_cThree C m1 := by
         show C.mul m1 (C.add (C.add C.one C.one) C.one) = C.add (C.add m1 m1) m1
         rw [C.left_distrib, C.left_distrib, C.mul_one]
       have hk3_sq : C.mul k3 k3 = C.add (C.add (C.add C.one C.one) (C.add C.one C.one))
@@ -11079,62 +11079,62 @@ theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
                     (C.add (C.add (C.add C.one C.one) (C.add C.one C.one)) C.one) := by
               rw [← C.add_assoc (C.add C.one C.one) (C.add C.one C.one) C.one]
       have hk3_m2 : C.mul m2 (C.mul k3 k3) =
-          C.add (m190_s07_cFour C m2) (C.add (m190_s07_cFour C m2) m2) := by
+          C.add (pv_s07_cFour C m2) (C.add (pv_s07_cFour C m2) m2) := by
         rw [hk3_sq, C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib, C.mul_one]
         rfl
       rw [hk3_m1, hk3_m2]
     rw [hs0, hs1, hs2, hs3, hbin_add, hbin_add, hbin_add]
     -- 1. Signal component = 8 * V_sig
-    have h_sig : C.sub (C.add (C.sub V_sig (m190_s07_cThree C (C.neg V_sig)))
-                               (m190_s07_cThree C V_sig)) (C.neg V_sig) = m190_s07_cEight C V_sig := by
+    have h_sig : C.sub (C.add (C.sub V_sig (pv_s07_cThree C (C.neg V_sig)))
+                               (pv_s07_cThree C V_sig)) (C.neg V_sig) = pv_s07_cEight C V_sig := by
       rw [hbin_eq_pal_diff, hpal_sig]
-      have hpal_neg : C.add (C.sub (C.neg V_sig) (m190_s07_cTwo C V_sig)) (C.neg V_sig) =
-          C.neg (m190_s07_cFour C V_sig) := by
-        unfold m190_s07_cFour m190_s07_cTwo
+      have hpal_neg : C.add (C.sub (C.neg V_sig) (pv_s07_cTwo C V_sig)) (C.neg V_sig) =
+          C.neg (pv_s07_cFour C V_sig) := by
+        unfold pv_s07_cFour pv_s07_cTwo
         rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C,
             C.add_assoc (C.neg V_sig) (C.add (C.neg V_sig) (C.neg V_sig)) (C.neg V_sig),
             C.add_comm (C.add (C.neg V_sig) (C.neg V_sig)) (C.neg V_sig),
             ← C.add_assoc (C.neg V_sig) (C.neg V_sig) (C.add (C.neg V_sig) (C.neg V_sig))]
       rw [hpal_neg, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C]; rfl
     -- 2. Constant offset component = 0
-    have h_os : C.sub (C.add (C.sub V_os (m190_s07_cThree C V_os))
-                              (m190_s07_cThree C V_os)) V_os = C.zero := by
+    have h_os : C.sub (C.add (C.sub V_os (pv_s07_cThree C V_os))
+                              (pv_s07_cThree C V_os)) V_os = C.zero := by
       rw [hbin_eq_pal_diff, hpal_const V_os, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C]
     -- 3. Linear ramp component = 0
-    have h_lin : C.sub (C.add (C.sub C.zero (m190_s07_cThree C m1))
-                               (m190_s07_cThree C (m190_s07_cTwo C m1)))
-                        (m190_s07_cThree C m1) = C.zero := by
-      rw [hbin_eq_pal_diff, show C.add (C.sub C.zero (m190_s07_cTwo C m1)) (m190_s07_cTwo C m1) = C.zero from hpal_lin m1]
-      have hpal_lin_shift : C.add (C.sub m1 (m190_s07_cTwo C (m190_s07_cTwo C m1)))
-          (m190_s07_cThree C m1) = C.zero := by
+    have h_lin : C.sub (C.add (C.sub C.zero (pv_s07_cThree C m1))
+                               (pv_s07_cThree C (pv_s07_cTwo C m1)))
+                        (pv_s07_cThree C m1) = C.zero := by
+      rw [hbin_eq_pal_diff, show C.add (C.sub C.zero (pv_s07_cTwo C m1)) (pv_s07_cTwo C m1) = C.zero from hpal_lin m1]
+      have hpal_lin_shift : C.add (C.sub m1 (pv_s07_cTwo C (pv_s07_cTwo C m1)))
+          (pv_s07_cThree C m1) = C.zero := by
         rw [hlin_comb_pal]
-        unfold m190_s07_cThree m190_s07_cTwo
+        unfold pv_s07_cThree pv_s07_cTwo
         rw [C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C,
             ← C.add_assoc m1 (C.neg m1), C.add_neg_cancel, C.zero_add,
             C.add_assoc (C.add m1 m1) m1,
             ← C.add_assoc m1 (C.neg m1), C.add_neg_cancel, C.zero_add,
             C.add_assoc m1 m1 (C.neg m1), C.add_neg_cancel, C.add_zero, C.neg_add_cancel]
-      rw [show C.add (C.sub m1 (m190_s07_cTwo C (m190_s07_cTwo C m1))) (m190_s07_cThree C m1) = C.zero
+      rw [show C.add (C.sub m1 (pv_s07_cTwo C (pv_s07_cTwo C m1))) (pv_s07_cThree C m1) = C.zero
             from hpal_lin_shift, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C]
     -- 4. Quadratic curvature component = 0 (second difference = 2*m2 - 2*m2 = 0!)
-    have h_quad : C.sub (C.add (C.sub C.zero (m190_s07_cThree C m2))
-                                (m190_s07_cThree C (m190_s07_cFour C m2)))
-                         (C.add (m190_s07_cFour C m2) (C.add (m190_s07_cFour C m2) m2)) = C.zero := by
+    have h_quad : C.sub (C.add (C.sub C.zero (pv_s07_cThree C m2))
+                                (pv_s07_cThree C (pv_s07_cFour C m2)))
+                         (C.add (pv_s07_cFour C m2) (C.add (pv_s07_cFour C m2) m2)) = C.zero := by
       rw [hbin_eq_pal_diff]
-      have hpal_q1 : C.add (C.sub C.zero (m190_s07_cTwo C m2)) (m190_s07_cFour C m2) =
-          m190_s07_cTwo C m2 := by
-        unfold m190_s07_cFour m190_s07_cTwo
+      have hpal_q1 : C.add (C.sub C.zero (pv_s07_cTwo C m2)) (pv_s07_cFour C m2) =
+          pv_s07_cTwo C m2 := by
+        unfold pv_s07_cFour pv_s07_cTwo
         rw [C.sub_def, C.zero_add, ← C.add_assoc, C.neg_add_cancel, C.zero_add]
-      have hpal_q2 : C.add (C.sub m2 (m190_s07_cTwo C (m190_s07_cFour C m2)))
-          (C.add (m190_s07_cFour C m2) (C.add (m190_s07_cFour C m2) m2)) =
-          m190_s07_cTwo C m2 := by
-        unfold m190_s07_cTwo
+      have hpal_q2 : C.add (C.sub m2 (pv_s07_cTwo C (pv_s07_cFour C m2)))
+          (C.add (pv_s07_cFour C m2) (C.add (pv_s07_cFour C m2) m2)) =
+          pv_s07_cTwo C m2 := by
+        unfold pv_s07_cTwo
         rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C,
-            C.add_assoc m2 (C.add (C.neg (m190_s07_cFour C m2)) (C.neg (m190_s07_cFour C m2))),
-            C.add_assoc (C.neg (m190_s07_cFour C m2)) (C.neg (m190_s07_cFour C m2)),
-            ← C.add_assoc (C.neg (m190_s07_cFour C m2)) (m190_s07_cFour C m2),
+            C.add_assoc m2 (C.add (C.neg (pv_s07_cFour C m2)) (C.neg (pv_s07_cFour C m2))),
+            C.add_assoc (C.neg (pv_s07_cFour C m2)) (C.neg (pv_s07_cFour C m2)),
+            ← C.add_assoc (C.neg (pv_s07_cFour C m2)) (pv_s07_cFour C m2),
             C.neg_add_cancel, C.zero_add,
-            ← C.add_assoc (C.neg (m190_s07_cFour C m2)) (m190_s07_cFour C m2),
+            ← C.add_assoc (C.neg (pv_s07_cFour C m2)) (pv_s07_cFour C m2),
             C.neg_add_cancel, C.zero_add]
       rw [hpal_q1, hpal_q2, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C]
     rw [h_sig, h_os, h_lin, h_quad, C.add_zero, C.add_zero, C.add_zero]
@@ -11145,7 +11145,7 @@ theorem m190_s07_palindromic_binomial_chopper_cds_solar_shunt_sensor
 
 /-- Net energy balance over a dark interval `T_dark` for an active optical comparator
     with standby draw `P_q` and dark ambient harvest `P_harvest_dark`. -/
-def m190_s07_darkNetEnergy {F : Type u} [OrderedField F]
+def pv_s07_darkNetEnergy {F : Type u} [OrderedField F]
     (P_harvest_dark P_q T_dark : F) : F :=
   (P_harvest_dark - P_q) * T_dark
 
@@ -11154,14 +11154,14 @@ def m190_s07_darkNetEnergy {F : Type u} [OrderedField F]
     the dark ambient harvest `P_harvest_dark` over a positive dark interval `T_dark > 0`
     incurs a strictly negative net energy balance `(P_harvest_dark - P_q) * T_dark < 0`,
     guaranteeing eventual battery depletion overnight. -/
-theorem m190_s07_always_on_active_wakeup_overnight_battery_drain_nogo
+theorem pv_s07_always_on_active_wakeup_overnight_battery_drain_nogo
     {F : Type u} [OrderedField F]
     {P_harvest_dark P_q T_dark : F}
     (h_deficit : P_harvest_dark < P_q)
     (hT : (0 : F) < T_dark) :
-    m190_s07_darkNetEnergy P_harvest_dark P_q T_dark < 0 := by
-  unfold m190_s07_darkNetEnergy
-  let C := m190_s07_nofRingCore F
+    pv_s07_darkNetEnergy P_harvest_dark P_q T_dark < 0 := by
+  unfold pv_s07_darkNetEnergy
+  let C := pv_s07_nofRingCore F
   have hpos_diff : (0 : F) < P_q - P_harvest_dark := by
     have h := OrderedField.add_lt_add_left h_deficit (-P_harvest_dark)
     rw [OrderedField.neg_add_cancel] at h
@@ -11184,18 +11184,18 @@ theorem m190_s07_always_on_active_wakeup_overnight_battery_drain_nogo
   exact hlt
 
 /-- Four-chip inner product `⟨u, v⟩ = u0 v0 + u1 v1 + u2 v2 + u3 v3` over any commutative ring. -/
-def m190_s07_dot4 {R : Type u} (C : m177_CommRingCore R)
+def pv_s07_dot4 {R : Type u} (C : smc_CommRingCore R)
     (u0 u1 u2 u3 v0 v1 v2 v3 : R) : R :=
   C.add (C.add (C.mul u0 v0) (C.mul u1 v1)) (C.add (C.mul u2 v2) (C.mul u3 v3))
 
 /-- Passive 4-chip Walsh–Hadamard correlator output for key `w3 = (+1, -1, -1, +1)`:
     `y_0 - y_1 - y_2 + y_3`. -/
-def m190_s07_w3Correlate {R : Type u} (C : m177_CommRingCore R)
+def pv_s07_w3Correlate {R : Type u} (C : smc_CommRingCore R)
     (y0 y1 y2 y3 : R) : R :=
-  m190_s07_dot4 C C.one (C.neg C.one) (C.neg C.one) C.one y0 y1 y2 y3
+  pv_s07_dot4 C C.one (C.neg C.one) (C.neg C.one) C.one y0 y1 y2 y3
 
 /-- **Passive 4-Chip Walsh–Hadamard Coded-Light Solar Wake-Up Receiver**:
-    Over ANY `C : m177_CommRingCore R` (covering `OrderedField F`, `ComplexExt F`, and `GF5`),
+    Over ANY `C : smc_CommRingCore R` (covering `OrderedField F`, `ComplexExt F`, and `GF5`),
     define the `4×4` Hadamard basis rows:
     - `w0 = (+1, +1, +1, +1)` (DC ambient sun/room light),
     - `w1 = (+1, -1, +1, -1)` (`100/120 Hz` fluorescent/LED mains flicker),
@@ -11208,12 +11208,12 @@ def m190_s07_w3Correlate {R : Type u} (C : m177_CommRingCore R)
     3. **Coherent `4×` matched gain (`16×` energy boost)**: a matched beacon `V_chip * w3`
        (even buried under arbitrary `a0 * w0 + a1 * w1 + a2 * w2` interference) correlates to
        `4 * V_chip` identically with zero standby battery draw. -/
-theorem m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s07_walsh_hadamard_passive_coded_light_solar_wakeup
+    {R : Type u} (C : smc_CommRingCore R)
     (a0 a1 a2 V_chip : R) :
     let p := C.one
     let m := C.neg C.one
-    let f4 := m190_s07_cFour C C.one
+    let f4 := pv_s07_cFour C C.one
     let z := C.zero
     -- Received chips with arbitrary DC + mains flicker + slow drift interference:
     let i0 := C.add a0 (C.add a1 a2)
@@ -11225,26 +11225,26 @@ theorem m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
     let s2 := C.add (C.neg V_chip) i2
     let s3 := C.add V_chip i3
     -- 1. Complete 4x4 Hadamard orthogonality H_4 * H_4^T = 4 * I_4
-    (m190_s07_dot4 C p p p p p p p p = f4 ∧
-     m190_s07_dot4 C p p p p p m p m = z ∧
-     m190_s07_dot4 C p p p p p p m m = z ∧
-     m190_s07_dot4 C p p p p p m m p = z ∧
-     m190_s07_dot4 C p m p m p p p p = z ∧
-     m190_s07_dot4 C p m p m p m p m = f4 ∧
-     m190_s07_dot4 C p m p m p p m m = z ∧
-     m190_s07_dot4 C p m p m p m m p = z ∧
-     m190_s07_dot4 C p p m m p p p p = z ∧
-     m190_s07_dot4 C p p m m p m p m = z ∧
-     m190_s07_dot4 C p p m m p p m m = f4 ∧
-     m190_s07_dot4 C p p m m p m m p = z ∧
-     m190_s07_dot4 C p m m p p p p p = z ∧
-     m190_s07_dot4 C p m m p p m p m = z ∧
-     m190_s07_dot4 C p m m p p p m m = z ∧
-     m190_s07_dot4 C p m m p p m m p = f4) ∧
+    (pv_s07_dot4 C p p p p p p p p = f4 ∧
+     pv_s07_dot4 C p p p p p m p m = z ∧
+     pv_s07_dot4 C p p p p p p m m = z ∧
+     pv_s07_dot4 C p p p p p m m p = z ∧
+     pv_s07_dot4 C p m p m p p p p = z ∧
+     pv_s07_dot4 C p m p m p m p m = f4 ∧
+     pv_s07_dot4 C p m p m p p m m = z ∧
+     pv_s07_dot4 C p m p m p m m p = z ∧
+     pv_s07_dot4 C p p m m p p p p = z ∧
+     pv_s07_dot4 C p p m m p m p m = z ∧
+     pv_s07_dot4 C p p m m p p m m = f4 ∧
+     pv_s07_dot4 C p p m m p m m p = z ∧
+     pv_s07_dot4 C p m m p p p p p = z ∧
+     pv_s07_dot4 C p m m p p m p m = z ∧
+     pv_s07_dot4 C p m m p p p m m = z ∧
+     pv_s07_dot4 C p m m p p m m p = f4) ∧
     -- 2. Exact rejection of arbitrary DC + mains flicker + slow shadow drift
-    m190_s07_w3Correlate C i0 i1 i2 i3 = z ∧
+    pv_s07_w3Correlate C i0 i1 i2 i3 = z ∧
     -- 3. Coherent 4x matched gain on coded beacon (even with interference present)
-    m190_s07_w3Correlate C s0 s1 s2 s3 = m190_s07_cFour C V_chip := by
+    pv_s07_w3Correlate C s0 s1 s2 s3 = pv_s07_cFour C V_chip := by
   intro p m f4 z i0 i1 i2 i3 s0 s1 s2 s3
   have hmul_neg_one_left : ∀ x : R, C.mul (C.neg C.one) x = C.neg x := by
     intro x
@@ -11258,10 +11258,10 @@ theorem m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
   have hadd_m_p : C.add m p = z := C.neg_add_cancel C.one
   have hdiag : C.add (C.add p p) (C.add p p) = f4 := rfl
   have h_w3_linear : ∀ x0 x1 x2 x3 : R,
-      m190_s07_w3Correlate C x0 x1 x2 x3 =
+      pv_s07_w3Correlate C x0 x1 x2 x3 =
       C.add (C.add x0 (C.neg x1)) (C.add (C.neg x2) x3) := by
     intro x0 x1 x2 x3
-    unfold m190_s07_w3Correlate m190_s07_dot4
+    unfold pv_s07_w3Correlate pv_s07_dot4
     rw [C.one_mul, hmul_neg_one_left, hmul_neg_one_left, C.one_mul]
   -- 1. Complete 4x4 Hadamard orthogonality
   have hp_p : C.mul p p = p := C.one_mul p
@@ -11277,41 +11277,41 @@ theorem m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
   have hz_mmpp : C.add (C.add m m) (C.add p p) = z := by
     rw [C.add_comm (C.add m m) (C.add p p), hz_ppmm]
   have h_orth :
-      m190_s07_dot4 C p p p p p p p p = f4 ∧
-      m190_s07_dot4 C p p p p p m p m = z ∧
-      m190_s07_dot4 C p p p p p p m m = z ∧
-      m190_s07_dot4 C p p p p p m m p = z ∧
-      m190_s07_dot4 C p m p m p p p p = z ∧
-      m190_s07_dot4 C p m p m p m p m = f4 ∧
-      m190_s07_dot4 C p m p m p p m m = z ∧
-      m190_s07_dot4 C p m p m p m m p = z ∧
-      m190_s07_dot4 C p p m m p p p p = z ∧
-      m190_s07_dot4 C p p m m p m p m = z ∧
-      m190_s07_dot4 C p p m m p p m m = f4 ∧
-      m190_s07_dot4 C p p m m p m m p = z ∧
-      m190_s07_dot4 C p m m p p p p p = z ∧
-      m190_s07_dot4 C p m m p p m p m = z ∧
-      m190_s07_dot4 C p m m p p p m m = z ∧
-      m190_s07_dot4 C p m m p p m m p = f4 := by
+      pv_s07_dot4 C p p p p p p p p = f4 ∧
+      pv_s07_dot4 C p p p p p m p m = z ∧
+      pv_s07_dot4 C p p p p p p m m = z ∧
+      pv_s07_dot4 C p p p p p m m p = z ∧
+      pv_s07_dot4 C p m p m p p p p = z ∧
+      pv_s07_dot4 C p m p m p m p m = f4 ∧
+      pv_s07_dot4 C p m p m p p m m = z ∧
+      pv_s07_dot4 C p m p m p m m p = z ∧
+      pv_s07_dot4 C p p m m p p p p = z ∧
+      pv_s07_dot4 C p p m m p m p m = z ∧
+      pv_s07_dot4 C p p m m p p m m = f4 ∧
+      pv_s07_dot4 C p p m m p m m p = z ∧
+      pv_s07_dot4 C p m m p p p p p = z ∧
+      pv_s07_dot4 C p m m p p m p m = z ∧
+      pv_s07_dot4 C p m m p p p m m = z ∧
+      pv_s07_dot4 C p m m p p m m p = f4 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · unfold m190_s07_dot4; rw [hp_p]; exact hdiag
-    · unfold m190_s07_dot4; rw [hp_p, hp_m]; exact hz_pmpm
-    · unfold m190_s07_dot4; rw [hp_p, hp_m]; exact hz_ppmm
-    · unfold m190_s07_dot4; rw [hp_p, hp_m]; exact hz_pmmp
-    · unfold m190_s07_dot4; rw [hp_p, hm_p]; exact hz_pmpm
-    · unfold m190_s07_dot4; rw [hp_p, hm_m]; exact hdiag
-    · unfold m190_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmmp
-    · unfold m190_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_ppmm
-    · unfold m190_s07_dot4; rw [hp_p, hm_p]; exact hz_ppmm
-    · unfold m190_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmmp
-    · unfold m190_s07_dot4; rw [hp_p, hm_m]; exact hdiag
-    · unfold m190_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmpm
-    · unfold m190_s07_dot4; rw [hp_p, hm_p]; exact hz_pmmp
-    · unfold m190_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_ppmm
-    · unfold m190_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmpm
-    · unfold m190_s07_dot4; rw [hp_p, hm_m]; exact hdiag
+    · unfold pv_s07_dot4; rw [hp_p]; exact hdiag
+    · unfold pv_s07_dot4; rw [hp_p, hp_m]; exact hz_pmpm
+    · unfold pv_s07_dot4; rw [hp_p, hp_m]; exact hz_ppmm
+    · unfold pv_s07_dot4; rw [hp_p, hp_m]; exact hz_pmmp
+    · unfold pv_s07_dot4; rw [hp_p, hm_p]; exact hz_pmpm
+    · unfold pv_s07_dot4; rw [hp_p, hm_m]; exact hdiag
+    · unfold pv_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmmp
+    · unfold pv_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_ppmm
+    · unfold pv_s07_dot4; rw [hp_p, hm_p]; exact hz_ppmm
+    · unfold pv_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmmp
+    · unfold pv_s07_dot4; rw [hp_p, hm_m]; exact hdiag
+    · unfold pv_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmpm
+    · unfold pv_s07_dot4; rw [hp_p, hm_p]; exact hz_pmmp
+    · unfold pv_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_ppmm
+    · unfold pv_s07_dot4; rw [hp_p, hp_m, hm_p, hm_m]; exact hz_pmpm
+    · unfold pv_s07_dot4; rw [hp_p, hm_m]; exact hdiag
   -- 2. Exact rejection of arbitrary DC + mains flicker + slow drift
-  have h_rej : m190_s07_w3Correlate C i0 i1 i2 i3 = z := by
+  have h_rej : pv_s07_w3Correlate C i0 i1 i2 i3 = z := by
     rw [h_w3_linear]
     -- i0 - i1 = 2*a1, -i2 + i3 = -2*a1
     have h01 : C.add i0 (C.neg i1) = C.add a1 a1 := by
@@ -11333,7 +11333,7 @@ theorem m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
           C.add_assoc (C.neg a1) a2, C.add_neg_cancel, C.add_zero]
     rw [h01, h23, ← C.add_assoc, C.add_assoc a1 a1 (C.neg a1), C.add_neg_cancel, C.add_zero, C.add_neg_cancel]
   -- 3. Coherent 4x matched gain on coded beacon (even with interference present)
-  have h_gain : m190_s07_w3Correlate C s0 s1 s2 s3 = m190_s07_cFour C V_chip := by
+  have h_gain : pv_s07_w3Correlate C s0 s1 s2 s3 = pv_s07_cFour C V_chip := by
     rw [h_w3_linear]
     have hsplit : ∀ u0 v0 u1 v1 u2 v2 u3 v3 : R,
         C.add (C.add (C.add u0 v0) (C.neg (C.add u1 v1)))
@@ -11362,12 +11362,12 @@ theorem m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
 /-! ## Section 9: Tellegen Adjoint `O(1)` Exact Solar Array Gradient -/
 
 /-- Curved single-parameter solar array power response `P(G) = a_0 + a_1 * G - a_2 * sq G`. -/
-def m190_s07_curvedArrayPower {F : Type u} [OrderedField F]
+def pv_s07_curvedArrayPower {F : Type u} [OrderedField F]
     (a0 a1 a2 G : F) : F :=
   a0 + a1 * G - a2 * sq G
 
 /-- Exact derivative of `P(G) = a_0 + a_1 * G - a_2 * sq G`: `a_1 - 2 * a_2 * G`. -/
-def m190_s07_curvedArrayPowerDeriv {F : Type u} [OrderedField F]
+def pv_s07_curvedArrayPowerDeriv {F : Type u} [OrderedField F]
     (a1 a2 G : F) : F :=
   a1 - ((1 : F) + (1 : F)) * a2 * G
 
@@ -11378,25 +11378,25 @@ def m190_s07_curvedArrayPowerDeriv {F : Type u} [OrderedField F]
     2. Is strictly biased (`≠ 0`) whenever `a_2 ≠ 0` and `δG ≠ 0`;
     3. Across `N > 1` subcells with settling window `T_settle > 0`, sequential perturbation
        takes strictly more time than a single adjoint solve (`T_settle < N * T_settle`). -/
-theorem m190_s07_finite_difference_subcell_perturbation_bias_and_cost_nogo
+theorem pv_s07_finite_difference_subcell_perturbation_bias_and_cost_nogo
     {F : Type u} [OrderedField F]
     {a0 a1 a2 G dG N T_settle : F}
     (ha2 : a2 ≠ 0) (hdG : dG ≠ 0)
     (hN : (1 : F) < N) (hT : (0 : F) < T_settle) :
-    let fd := (m190_s07_curvedArrayPower a0 a1 a2 (G + dG) -
-               m190_s07_curvedArrayPower a0 a1 a2 G) / dG
-    let bias := fd - m190_s07_curvedArrayPowerDeriv a1 a2 G
+    let fd := (pv_s07_curvedArrayPower a0 a1 a2 (G + dG) -
+               pv_s07_curvedArrayPower a0 a1 a2 G) / dG
+    let bias := fd - pv_s07_curvedArrayPowerDeriv a1 a2 G
     bias = -(a2 * dG) ∧
     bias ≠ 0 ∧
     T_settle < N * T_settle := by
   intro fd bias
-  let C := m190_s07_nofRingCore F
+  let C := pv_s07_nofRingCore F
   have h2_def : ((1 : F) + (1 : F)) = C.add C.one C.one := rfl
   have h_diff_num :
-      m190_s07_curvedArrayPower a0 a1 a2 (G + dG) -
-      m190_s07_curvedArrayPower a0 a1 a2 G =
+      pv_s07_curvedArrayPower a0 a1 a2 (G + dG) -
+      pv_s07_curvedArrayPower a0 a1 a2 G =
       (a1 - ((1 : F) + (1 : F)) * a2 * G - a2 * dG) * dG := by
-    unfold m190_s07_curvedArrayPower sq
+    unfold pv_s07_curvedArrayPower sq
     have h_right_distrib : ∀ x y z : F, C.mul (C.add x y) z = C.add (C.mul x z) (C.mul y z) := by
       intro x y z; rw [C.mul_comm, C.left_distrib, C.mul_comm z x, C.mul_comm z y]
     have h_sub_mul : ∀ x y z : F, C.mul (C.sub x y) z = C.sub (C.mul x z) (C.mul y z) := by
@@ -11438,17 +11438,17 @@ theorem m190_s07_finite_difference_subcell_perturbation_bias_and_cost_nogo
       rw [C.mul_assoc (C.add C.one C.one) a2 G, C.mul_comm (C.add C.one C.one) (C.mul a2 G),
           C.mul_assoc a2 G (C.add C.one C.one), C.left_distrib G C.one C.one, C.mul_one]
     rw [h_2a2G, C.sub_def]
-  have h_fd : fd = m190_s07_curvedArrayPowerDeriv a1 a2 G - a2 * dG := by
-    show (m190_s07_curvedArrayPower a0 a1 a2 (G + dG) -
-          m190_s07_curvedArrayPower a0 a1 a2 G) / dG = _
+  have h_fd : fd = pv_s07_curvedArrayPowerDeriv a1 a2 G - a2 * dG := by
+    show (pv_s07_curvedArrayPower a0 a1 a2 (G + dG) -
+          pv_s07_curvedArrayPower a0 a1 a2 G) / dG = _
     rw [h_diff_num, NonOrderedField.div_eq_mul_inv, NonOrderedField.mul_assoc,
         NonOrderedField.mul_inv_cancel hdG, NonOrderedField.mul_one]
     rfl
   have h_bias : bias = -(a2 * dG) := by
-    show fd - m190_s07_curvedArrayPowerDeriv a1 a2 G = -(a2 * dG)
+    show fd - pv_s07_curvedArrayPowerDeriv a1 a2 G = -(a2 * dG)
     rw [h_fd]
-    change C.sub (C.sub (m190_s07_curvedArrayPowerDeriv a1 a2 G) (C.mul a2 dG))
-                 (m190_s07_curvedArrayPowerDeriv a1 a2 G) = C.neg (C.mul a2 dG)
+    change C.sub (C.sub (pv_s07_curvedArrayPowerDeriv a1 a2 G) (C.mul a2 dG))
+                 (pv_s07_curvedArrayPowerDeriv a1 a2 G) = C.neg (C.mul a2 dG)
     rw [C.sub_def, C.sub_def, C.add_comm _ (C.neg (C.mul a2 dG)),
         C.add_assoc, C.add_neg_cancel, C.add_zero]
   have h_ne : bias ≠ 0 := by
@@ -11491,7 +11491,7 @@ theorem m190_s07_finite_difference_subcell_perturbation_bias_and_cost_nogo
   exact ⟨h_bias, h_ne, h_cost⟩
 
 /-- **Tellegen Adjoint `O(1)` Exact Solar Array Gradient**:
-    Over ANY `C : m177_CommRingCore R` (covering `OrderedField F`, `ComplexExt F`, and `GF5`),
+    Over ANY `C : smc_CommRingCore R` (covering `OrderedField F`, `ComplexExt F`, and `GF5`),
     for a 4-branch internal solar mesh (`k = 1, 2, 3, 4`) plus measurement port `0` where:
     - Primal perturbation `(dv, di)` and `1` single adjoint state `(v_hat, i_hat)` both satisfy
       Tellegen KCL–KVL orthogonality:
@@ -11502,8 +11502,8 @@ theorem m190_s07_finite_difference_subcell_perturbation_bias_and_cost_nogo
     `v_hat_0 * di_0 - dv_0 * i_hat_0 = - ∑_{k=1}^4 (v_hat_k * v'_k) * dG_k`,
     extracting ALL 4 internal subcell conductance gradients simultaneously from ONE primal
     and ONE adjoint evaluation (`O(1)` runs independent of array size) with zero truncation bias. -/
-theorem m190_s07_tellegen_adjoint_o1_exact_solar_array_gradient
-    {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s07_tellegen_adjoint_o1_exact_solar_array_gradient
+    {R : Type u} (C : smc_CommRingCore R)
     (dv0 di0 vh0 ih0 : R)
     (dv1 dv2 dv3 dv4 di1 di2 di3 di4 : R)
     (vh1 vh2 vh3 vh4 ih1 ih2 ih3 ih4 : R)
@@ -11565,28 +11565,28 @@ theorem m190_s07_tellegen_adjoint_o1_exact_solar_array_gradient
 
 /-- Recursive Thevenin resistance looking into an `n`-stage `R-2R` ladder (terminated in `2R`
     at stage `0`): `R_thev(0) = 2R`, `R_thev(n+1) = (2R ∥ R_thev(n)) + R`. -/
-def m190_s07_r2rThev {K : Type u} [NonOrderedField K] (R : K) : Nat → K
+def pv_s07_r2rThev {K : Type u} [NonOrderedField K] (R : K) : Nat → K
   | 0 => ((1 : K) + (1 : K)) * R
   | n + 1 =>
-    ((((1 : K) + (1 : K)) * R) * m190_s07_r2rThev R n) /
-      (((1 : K) + (1 : K)) * R + m190_s07_r2rThev R n) + R
+    ((((1 : K) + (1 : K)) * R) * pv_s07_r2rThev R n) /
+      (((1 : K) + (1 : K)) * R + pv_s07_r2rThev R n) + R
 
 /-- Output resistance at the MSB summing node (before adding the next series `R`):
     `R_out(n) = 2R ∥ R_thev(n)`. -/
-def m190_s07_r2rOut {K : Type u} [NonOrderedField K] (R : K) (n : Nat) : K :=
-  ((((1 : K) + (1 : K)) * R) * m190_s07_r2rThev R n) /
-    (((1 : K) + (1 : K)) * R + m190_s07_r2rThev R n)
+def pv_s07_r2rOut {K : Type u} [NonOrderedField K] (R : K) (n : Nat) : K :=
+  ((((1 : K) + (1 : K)) * R) * pv_s07_r2rThev R n) /
+    (((1 : K) + (1 : K)) * R + pv_s07_r2rThev R n)
 
 /-- Code-invariant `R-2R` Thevenin fixed point over ANY `[NonOrderedField K]` with `1 + 1 ≠ 0`
     and `R ≠ 0` (covering `[OrderedField F]`, `ComplexExt F`, and `GF5`): for every `n : Nat`,
     `R_thev(n) = 2R` and `R_out(n) = R`. -/
-theorem m190_s07_r2r_thevenin_fixed_point_nof
+theorem pv_s07_r2r_thevenin_fixed_point_nof
     {K : Type u} [NonOrderedField K]
     (R : K) (h2 : (1 : K) + (1 : K) ≠ 0) (hR : R ≠ 0) :
     ∀ n : Nat,
-      m190_s07_r2rThev R n = ((1 : K) + (1 : K)) * R ∧
-      m190_s07_r2rOut R n = R := by
-  let C := m190_s07_nofRingCore K
+      pv_s07_r2rThev R n = ((1 : K) + (1 : K)) * R ∧
+      pv_s07_r2rOut R n = R := by
+  let C := pv_s07_nofRingCore K
   have h2R_ne : ((1 : K) + (1 : K)) * R ≠ 0 := by
     intro h0
     have : (1 : K) + (1 : K) = 0 := by
@@ -11631,26 +11631,26 @@ theorem m190_s07_r2r_thevenin_fixed_point_nof
   induction n with
   | zero =>
     refine ⟨rfl, ?_⟩
-    unfold m190_s07_r2rOut m190_s07_r2rThev
+    unfold pv_s07_r2rOut pv_s07_r2rThev
     exact hpar_eq
   | succ k ih =>
-    have hthev : m190_s07_r2rThev R (k + 1) = ((1 : K) + (1 : K)) * R := by
-      unfold m190_s07_r2rThev
+    have hthev : pv_s07_r2rThev R (k + 1) = ((1 : K) + (1 : K)) * R := by
+      unfold pv_s07_r2rThev
       rw [ih.1, hpar_eq]
       change C.add R R = C.mul (C.add C.one C.one) R
       rw [C.mul_comm, C.left_distrib, C.mul_one]
     refine ⟨hthev, ?_⟩
-    unfold m190_s07_r2rOut
+    unfold pv_s07_r2rOut
     rw [hthev]
     exact hpar_eq
 
 /-- 4-bit binary-weighted DAC output voltage `(8*b3 + 4*b2 + 2*b1 + b0) * V_lsb`. -/
-def m190_s07_bin4DacV {F : Type u} [OrderedField F]
+def pv_s07_bin4DacV {F : Type u} [OrderedField F]
     (b3 b2 b1 b0 V_lsb : F) : F :=
-  let C := m190_s07_nofRingCore F
-  C.mul (C.add (C.add (C.mul (m190_s07_cEight C C.one) b3)
-                      (C.mul (m190_s07_cFour C C.one) b2))
-               (C.add (C.mul (m190_s07_cTwo C C.one) b1) b0)) V_lsb
+  let C := pv_s07_nofRingCore F
+  C.mul (C.add (C.add (C.mul (pv_s07_cEight C C.one) b3)
+                      (C.mul (pv_s07_cFour C C.one) b2))
+               (C.add (C.mul (pv_s07_cTwo C C.one) b1) b0)) V_lsb
 
 /-- **Binary-Weighted MSB Rollover MPPT Glitch No-Go**:
     At the mid-scale `0111 → 1000` (`7 * V_lsb → 8 * V_lsb`, `V_lsb > 0`) transition of a
@@ -11659,17 +11659,17 @@ def m190_s07_bin4DacV {F : Type u} [OrderedField F]
        glitch undershoot `V(0000) - V(0111) = -(7 * V_lsb) < 0`;
     2. Turn-on-before-turn-off skew visits intermediate code `1111` (`15 * V_lsb`), causing
        upward glitch overshoot `V(1111) - V(1000) = 7 * V_lsb > 0`. -/
-theorem m190_s07_binary_weighted_msb_rollover_mppt_glitch_nogo
+theorem pv_s07_binary_weighted_msb_rollover_mppt_glitch_nogo
     {F : Type u} [OrderedField F]
     {V_lsb : F} (hV : (0 : F) < V_lsb) :
-    let C := m190_s07_nofRingCore F
-    let c7 := C.add (m190_s07_cFour C C.one) (C.add (m190_s07_cTwo C C.one) C.one)
-    let c8 := m190_s07_cEight C C.one
+    let C := pv_s07_nofRingCore F
+    let c7 := C.add (pv_s07_cFour C C.one) (C.add (pv_s07_cTwo C C.one) C.one)
+    let c8 := pv_s07_cEight C C.one
     let c15 := C.add c8 c7
-    let v0000 := m190_s07_bin4DacV C.zero C.zero C.zero C.zero V_lsb
-    let v0111 := m190_s07_bin4DacV C.zero C.one C.one C.one V_lsb
-    let v1000 := m190_s07_bin4DacV C.one C.zero C.zero C.zero V_lsb
-    let v1111 := m190_s07_bin4DacV C.one C.one C.one C.one V_lsb
+    let v0000 := pv_s07_bin4DacV C.zero C.zero C.zero C.zero V_lsb
+    let v0111 := pv_s07_bin4DacV C.zero C.one C.one C.one V_lsb
+    let v1000 := pv_s07_bin4DacV C.one C.zero C.zero C.zero V_lsb
+    let v1111 := pv_s07_bin4DacV C.one C.one C.one C.one V_lsb
     v0111 = c7 * V_lsb ∧
     v1000 = c8 * V_lsb ∧
     v0000 = 0 ∧
@@ -11680,26 +11680,26 @@ theorem m190_s07_binary_weighted_msb_rollover_mppt_glitch_nogo
     (0 : F) < v1111 - v1000 := by
   intro C c7 c8 c15 v0000 v0111 v1000 v1111
   have h1_pos : (0 : F) < (1 : F) := OrderedField.zero_lt_one
-  have h2_pos : (0 : F) < m190_s07_cTwo C C.one := add_pos h1_pos h1_pos
-  have h4_pos : (0 : F) < m190_s07_cFour C C.one := add_pos h2_pos h2_pos
+  have h2_pos : (0 : F) < pv_s07_cTwo C C.one := add_pos h1_pos h1_pos
+  have h4_pos : (0 : F) < pv_s07_cFour C C.one := add_pos h2_pos h2_pos
   have h7_pos : (0 : F) < c7 := add_pos h4_pos (add_pos h2_pos h1_pos)
   have h7V_pos : (0 : F) < c7 * V_lsb := OrderedField.mul_pos h7_pos hV
   have hv0111 : v0111 = c7 * V_lsb := by
-    show C.mul (C.add (C.add (C.mul c8 C.zero) (C.mul (m190_s07_cFour C C.one) C.one))
-                      (C.add (C.mul (m190_s07_cTwo C C.one) C.one) C.one)) V_lsb = C.mul c7 V_lsb
+    show C.mul (C.add (C.add (C.mul c8 C.zero) (C.mul (pv_s07_cFour C C.one) C.one))
+                      (C.add (C.mul (pv_s07_cTwo C C.one) C.one) C.one)) V_lsb = C.mul c7 V_lsb
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.mul_one, C.mul_one, C.zero_add]
   have hv1000 : v1000 = c8 * V_lsb := by
-    show C.mul (C.add (C.add (C.mul c8 C.one) (C.mul (m190_s07_cFour C C.one) C.zero))
-                      (C.add (C.mul (m190_s07_cTwo C C.one) C.zero) C.zero)) V_lsb = C.mul c8 V_lsb
+    show C.mul (C.add (C.add (C.mul c8 C.one) (C.mul (pv_s07_cFour C C.one) C.zero))
+                      (C.add (C.mul (pv_s07_cTwo C C.one) C.zero) C.zero)) V_lsb = C.mul c8 V_lsb
     rw [C.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, C.add_zero, C.add_zero, C.add_zero]
   have hv0000 : v0000 = 0 := by
-    show C.mul (C.add (C.add (C.mul c8 C.zero) (C.mul (m190_s07_cFour C C.one) C.zero))
-                      (C.add (C.mul (m190_s07_cTwo C C.one) C.zero) C.zero)) V_lsb = C.zero
+    show C.mul (C.add (C.add (C.mul c8 C.zero) (C.mul (pv_s07_cFour C C.one) C.zero))
+                      (C.add (C.mul (pv_s07_cTwo C C.one) C.zero) C.zero)) V_lsb = C.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C,
         C.add_zero, C.add_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C]
   have hv1111 : v1111 = c15 * V_lsb := by
-    show C.mul (C.add (C.add (C.mul c8 C.one) (C.mul (m190_s07_cFour C C.one) C.one))
-                      (C.add (C.mul (m190_s07_cTwo C C.one) C.one) C.one)) V_lsb = C.mul c15 V_lsb
+    show C.mul (C.add (C.add (C.mul c8 C.one) (C.mul (pv_s07_cFour C C.one) C.one))
+                      (C.add (C.mul (pv_s07_cTwo C C.one) C.one) C.one)) V_lsb = C.mul c15 V_lsb
     rw [C.mul_one, C.mul_one, C.mul_one, C.add_assoc]
   have hunder : v0000 - v0111 = -(c7 * V_lsb) := by
     rw [hv0000, hv0111]
@@ -11728,20 +11728,20 @@ theorem m190_s07_binary_weighted_msb_rollover_mppt_glitch_nogo
     2. A unary thermometer step from `k` to `k + 1` switching a single unit element `s ∈ [0, 1]`
        (`V(s) = (k + s) * V_lsb`) satisfies `k * V_lsb ≤ V(s) ≤ (k + 1) * V_lsb` identically
        (strictly monotonic, zero mid-scale rollover glitch!). -/
-theorem m190_s07_code_invariant_r2r_and_thermometer_glitch_free_mppt_dac
+theorem pv_s07_code_invariant_r2r_and_thermometer_glitch_free_mppt_dac
     {F : Type u} [OrderedField F]
     {R V_lsb k s : F}
     (hR : (0 : F) < R) (hV : (0 : F) < V_lsb)
     (hs0 : (0 : F) ≤ s) (hs1 : s ≤ (1 : F)) :
     (∀ n : Nat,
-      m190_s07_r2rThev R n = ((1 : F) + (1 : F)) * R ∧
-      m190_s07_r2rOut R n = R) ∧
+      pv_s07_r2rThev R n = ((1 : F) + (1 : F)) * R ∧
+      pv_s07_r2rOut R n = R) ∧
     (k * V_lsb ≤ (k + s) * V_lsb ∧ (k + s) * V_lsb ≤ (k + (1 : F)) * V_lsb) := by
   have h2_pos : (0 : F) < (1 : F) + (1 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
   have h2_ne : (1 : F) + (1 : F) ≠ 0 := fun h0 => by rw [h0] at h2_pos; exact OrderedField.lt_irrefl 0 h2_pos
   have hR_ne : R ≠ 0 := fun h0 => by rw [h0] at hR; exact OrderedField.lt_irrefl 0 hR
-  have h_r2r := m190_s07_r2r_thevenin_fixed_point_nof R h2_ne hR_ne
-  let C := m190_s07_nofRingCore F
+  have h_r2r := pv_s07_r2r_thevenin_fixed_point_nof R h2_ne hR_ne
+  let C := pv_s07_nofRingCore F
   have h_rd : ∀ a b c : F, (a + b) * c = a * c + b * c := fun a b c => by
     change C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c)
     rw [C.mul_comm, C.left_distrib, C.mul_comm c a, C.mul_comm c b]
@@ -11803,7 +11803,7 @@ set_option autoImplicit false
 
 
 /-! ================================================================================
-    Track S08 (`m190_s08_*`)
+    Track S08 (`pv_s08_*`)
     1. Zero-Axiom (`0 propext`!) Stern-Brocot Unimodular Adiabatic
        Sky130A Solar Matrix + Zero-Skew Balanced H-Tree on `FieldLean.UniversalMath`
     2. Clarke-Eisenstein `Z[ω]` Zero-Homopolar Transformerless Three-Phase Solar
@@ -11819,33 +11819,33 @@ set_option autoImplicit false
 
 
 
-/-! ### Stern-Brocot Tree Walk & `SL(2, R)` Unimodularity over `m177_CommRingCore R` -/
+/-! ### Stern-Brocot Tree Walk & `SL(2, R)` Unimodularity over `smc_CommRingCore R` -/
 
-structure m190_s08_SBInterval (R : Type u) where
+structure pv_s08_SBInterval (R : Type u) where
   a : R
   b : R
   c : R
   d : R
 
-def m190_s08_sbRoot {R : Type u} (C : m177_CommRingCore R) : m190_s08_SBInterval R :=
+def pv_s08_sbRoot {R : Type u} (C : smc_CommRingCore R) : pv_s08_SBInterval R :=
   ⟨C.zero, C.one, C.one, C.zero⟩
 
-def m190_s08_sbDet {R : Type u} (C : m177_CommRingCore R) (I : m190_s08_SBInterval R) : R :=
+def pv_s08_sbDet {R : Type u} (C : smc_CommRingCore R) (I : pv_s08_SBInterval R) : R :=
   C.sub (C.mul I.b I.c) (C.mul I.a I.d)
 
-def m190_s08_sbStep {R : Type u} (C : m177_CommRingCore R)
-    (dir : Bool) (I : m190_s08_SBInterval R) : m190_s08_SBInterval R :=
+def pv_s08_sbStep {R : Type u} (C : smc_CommRingCore R)
+    (dir : Bool) (I : pv_s08_SBInterval R) : pv_s08_SBInterval R :=
   if dir then
     ⟨C.add I.a I.c, C.add I.b I.d, I.c, I.d⟩
   else
     ⟨I.a, I.b, C.add I.a I.c, C.add I.b I.d⟩
 
-def m190_s08_sbWalk {R : Type u} (C : m177_CommRingCore R) :
-    List Bool → m190_s08_SBInterval R → m190_s08_SBInterval R
+def pv_s08_sbWalk {R : Type u} (C : smc_CommRingCore R) :
+    List Bool → pv_s08_SBInterval R → pv_s08_SBInterval R
   | [], I => I
-  | dir :: rest, I => m190_s08_sbWalk C rest (m190_s08_sbStep C dir I)
+  | dir :: rest, I => pv_s08_sbWalk C rest (pv_s08_sbStep C dir I)
 
-theorem m190_s08_sb_mediant_det_left_right {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+theorem pv_s08_sb_mediant_det_left_right {R : Type u} (C : smc_CommRingCore R) (a b c d : R) :
     C.sub (C.mul b (C.add a c)) (C.mul a (C.add b d)) = C.sub (C.mul b c) (C.mul a d) ∧
     C.sub (C.mul (C.add b d) c) (C.mul (C.add a c) d) = C.sub (C.mul b c) (C.mul a d) := by
   refine ⟨?_, ?_⟩
@@ -11861,34 +11861,34 @@ theorem m190_s08_sb_mediant_det_left_right {R : Type u} (C : m177_CommRingCore R
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.mul c d) (C.mul b c) (C.neg (C.mul c d)) (C.neg (C.mul a d)),
         C.add_neg_cancel, C.zero_add, ← C.sub_def]
 
-theorem m190_s08_sb_walk_det_invariant {R : Type u} (C : m177_CommRingCore R) :
-    ∀ (path : List Bool) (I : m190_s08_SBInterval R),
-      m190_s08_sbDet C (m190_s08_sbWalk C path I) = m190_s08_sbDet C I
+theorem pv_s08_sb_walk_det_invariant {R : Type u} (C : smc_CommRingCore R) :
+    ∀ (path : List Bool) (I : pv_s08_SBInterval R),
+      pv_s08_sbDet C (pv_s08_sbWalk C path I) = pv_s08_sbDet C I
   | [], _ => rfl
   | dir :: rest, I => by
-    show m190_s08_sbDet C (m190_s08_sbWalk C rest (m190_s08_sbStep C dir I)) = m190_s08_sbDet C I
-    rw [m190_s08_sb_walk_det_invariant C rest (m190_s08_sbStep C dir I)]
+    show pv_s08_sbDet C (pv_s08_sbWalk C rest (pv_s08_sbStep C dir I)) = pv_s08_sbDet C I
+    rw [pv_s08_sb_walk_det_invariant C rest (pv_s08_sbStep C dir I)]
     cases dir with
     | false =>
-      exact (m190_s08_sb_mediant_det_left_right C I.a I.b I.c I.d).1
+      exact (pv_s08_sb_mediant_det_left_right C I.a I.b I.c I.d).1
     | true =>
-      exact (m190_s08_sb_mediant_det_left_right C I.a I.b I.c I.d).2
+      exact (pv_s08_sb_mediant_det_left_right C I.a I.b I.c I.d).2
 
-theorem m190_s08_sb_walk_unimodular {R : Type u} (C : m177_CommRingCore R) (path : List Bool) :
-    let Ip := m190_s08_sbWalk C path (m190_s08_sbRoot C)
-    m190_s08_sbDet C Ip = C.one ∧
+theorem pv_s08_sb_walk_unimodular {R : Type u} (C : smc_CommRingCore R) (path : List Bool) :
+    let Ip := pv_s08_sbWalk C path (pv_s08_sbRoot C)
+    pv_s08_sbDet C Ip = C.one ∧
     C.sub (C.mul Ip.b (C.add Ip.a Ip.c)) (C.mul Ip.a (C.add Ip.b Ip.d)) = C.one ∧
     C.sub (C.mul (C.add Ip.b Ip.d) Ip.c) (C.mul (C.add Ip.a Ip.c) Ip.d) = C.one := by
-  have hroot : m190_s08_sbDet C (m190_s08_sbRoot C) = C.one := by
+  have hroot : pv_s08_sbDet C (pv_s08_sbRoot C) = C.one := by
     show C.sub (C.mul C.one C.one) (C.mul C.zero C.zero) = C.one
     rw [C.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, C.add_zero]
-  have hd : m190_s08_sbDet C (m190_s08_sbWalk C path (m190_s08_sbRoot C)) = C.one := by
-    rw [m190_s08_sb_walk_det_invariant C path (m190_s08_sbRoot C), hroot]
-  have hlr := m190_s08_sb_mediant_det_left_right C
-    (m190_s08_sbWalk C path (m190_s08_sbRoot C)).a
-    (m190_s08_sbWalk C path (m190_s08_sbRoot C)).b
-    (m190_s08_sbWalk C path (m190_s08_sbRoot C)).c
-    (m190_s08_sbWalk C path (m190_s08_sbRoot C)).d
+  have hd : pv_s08_sbDet C (pv_s08_sbWalk C path (pv_s08_sbRoot C)) = C.one := by
+    rw [pv_s08_sb_walk_det_invariant C path (pv_s08_sbRoot C), hroot]
+  have hlr := pv_s08_sb_mediant_det_left_right C
+    (pv_s08_sbWalk C path (pv_s08_sbRoot C)).a
+    (pv_s08_sbWalk C path (pv_s08_sbRoot C)).b
+    (pv_s08_sbWalk C path (pv_s08_sbRoot C)).c
+    (pv_s08_sbWalk C path (pv_s08_sbRoot C)).d
   refine ⟨hd, ?_, ?_⟩
   · rw [hlr.1]; exact hd
   · rw [hlr.2]; exact hd
@@ -11896,7 +11896,7 @@ theorem m190_s08_sb_walk_unimodular {R : Type u} (C : m177_CommRingCore R) (path
 /-! ### Two-Capacitor Bregman Loss, Adiabatic `1/K` Reduction
     (`0 propext` over `[OrderedField F]`!), and Balanced Zero-Skew `H`-Tree -/
 
-theorem m190_s08_coarse_two_cap_bregman_identity_ring {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s08_coarse_two_cap_bregman_identity_ring {R : Type u} (C : smc_CommRingCore R)
     (C1 C2 v1 v2 : R) :
     let num1 := C.mul C1 (C.mul v1 v1)
     let num2 := C.mul C2 (C.mul v2 v2)
@@ -12016,7 +12016,7 @@ theorem m190_s08_coarse_two_cap_bregman_identity_ring {R : Type u} (C : m177_Com
     Replaces `Nat.add_lt_add` (which depended on `propext` in Lean 4.15 `Init`)
     with a pure `[OrderedField F]` proof using `OrderedField.mul_pos` and
     `OrderedField.add_lt_add_left`! **0 axioms!** -/
-theorem m190_s08_adiabatic_k_step_bregman_reduction {F : Type u} [OrderedField F]
+theorem pv_s08_adiabatic_k_step_bregman_reduction {F : Type u} [OrderedField F]
     (K_F dV : F) (hK : (1 : F) < K_F) (hdV : (0 : F) < dV) :
     K_F * (dV * dV) < (K_F * dV) * (K_F * dV) := by
   have hK_pos : (0 : F) < K_F := OrderedField.lt_trans OrderedField.zero_lt_one hK
@@ -12049,19 +12049,19 @@ theorem m190_s08_adiabatic_k_step_bregman_reduction {F : Type u} [OrderedField F
   rw [← h_rhs]
   exact h_lt
 
-theorem m190_s08_stern_brocot_quadratic_bregman_collapse {R : Type u} (C : m177_CommRingCore R)
+theorem pv_s08_stern_brocot_quadratic_bregman_collapse {R : Type u} (C : smc_CommRingCore R)
     (path : List Bool) :
-    let Ip := m190_s08_sbWalk C path (m190_s08_sbRoot C)
+    let Ip := pv_s08_sbWalk C path (pv_s08_sbRoot C)
     let gapNumL := C.sub (C.mul Ip.b (C.add Ip.a Ip.c)) (C.mul Ip.a (C.add Ip.b Ip.d))
     let gapNumR := C.sub (C.mul (C.add Ip.b Ip.d) Ip.c) (C.mul (C.add Ip.a Ip.c) Ip.d)
     gapNumL = C.one ∧ gapNumR = C.one ∧
     C.mul gapNumL gapNumL = C.one ∧ C.mul gapNumR gapNumR = C.one := by
-  have hu := m190_s08_sb_walk_unimodular C path
+  have hu := pv_s08_sb_walk_unimodular C path
   refine ⟨hu.2.1, hu.2.2, ?_, ?_⟩
   · rw [hu.2.1, C.one_mul]
   · rw [hu.2.2, C.one_mul]
 
-theorem m190_s08_no_go_bregman_and_shoot_through_pos {F : Type u} [OrderedField F]
+theorem pv_s08_no_go_bregman_and_shoot_through_pos {F : Type u} [OrderedField F]
     (C1 C2 dv G_shoot V_pv dt_skew : F)
     (hC1 : (0 : F) < C1) (hC2 : (0 : F) < C2) (hdv : (0 : F) < dv)
     (hG : (0 : F) < G_shoot) (hV : (0 : F) < V_pv) (hdt : (0 : F) < dt_skew) :
@@ -12069,89 +12069,89 @@ theorem m190_s08_no_go_bregman_and_shoot_through_pos {F : Type u} [OrderedField 
   ⟨OrderedField.mul_pos (OrderedField.mul_pos hC1 hC2) (OrderedField.mul_pos hdv hdv),
    OrderedField.mul_pos (OrderedField.mul_pos hG hV) hdt⟩
 
-/-! #### Zero-Skew Balanced `H`-Tree Delay over ANY `m177_CommRingCore R` -/
+/-! #### Zero-Skew Balanced `H`-Tree Delay over ANY `smc_CommRingCore R` -/
 
-structure m190_s08_HTreeLevelSpec (R : Type u) where
+structure pv_s08_HTreeLevelSpec (R : Type u) where
   armLen     : R
   hasBuf     : Bool
   R_buf      : R
   C_buf      : R
   t_buf_intr : R
 
-inductive m190_s08_ClockTree (R : Type u) where
-  | sink   : R → m190_s08_ClockTree R
-  | branch : R → Bool → R → R → R → m190_s08_ClockTree R → m190_s08_ClockTree R → m190_s08_ClockTree R
+inductive pv_s08_ClockTree (R : Type u) where
+  | sink   : R → pv_s08_ClockTree R
+  | branch : R → Bool → R → R → R → pv_s08_ClockTree R → pv_s08_ClockTree R → pv_s08_ClockTree R
 
-def m190_s08_castSuccFin {n : Nat} (i : Fin n) : Fin (n + 1) :=
+def pv_s08_castSuccFin {n : Nat} (i : Fin n) : Fin (n + 1) :=
   ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩
 
-def m190_s08_lastFin (n : Nat) : Fin (n + 1) :=
+def pv_s08_lastFin (n : Nat) : Fin (n + 1) :=
   ⟨n, Nat.lt_succ_self n⟩
 
-def m190_s08_ringSubtreeCap {R : Type u} (C : m177_CommRingCore R) (c : R) :
-    m190_s08_ClockTree R → R
+def pv_s08_ringSubtreeCap {R : Type u} (C : smc_CommRingCore R) (c : R) :
+    pv_s08_ClockTree R → R
   | .sink C_pin => C_pin
   | .branch len hasBuf _R_buf C_buf _t_intr left right =>
     match hasBuf with
     | true  => C_buf
-    | false => C.add (C.add (C.mul c len) (m190_s08_ringSubtreeCap C c left))
-                     (C.add (C.mul c len) (m190_s08_ringSubtreeCap C c right))
+    | false => C.add (C.add (C.mul c len) (pv_s08_ringSubtreeCap C c left))
+                     (C.add (C.mul c len) (pv_s08_ringSubtreeCap C c right))
 
-def m190_s08_ringSinkElmoreDelay2x {R : Type u} (C : m177_CommRingCore R) (r c : R) :
-    (k : Nat) → m190_s08_ClockTree R → (Fin k → Bool) → R
+def pv_s08_ringSinkElmoreDelay2x {R : Type u} (C : smc_CommRingCore R) (r c : R) :
+    (k : Nat) → pv_s08_ClockTree R → (Fin k → Bool) → R
   | 0, _tree, _path => C.zero
   | _ + 1, .sink _C_pin, _path => C.zero
   | k + 1, .branch len hasBuf R_buf _C_buf t_intr left right, path =>
-    let C_L := m190_s08_ringSubtreeCap C c left
-    let C_R := m190_s08_ringSubtreeCap C c right
+    let C_L := pv_s08_ringSubtreeCap C c left
+    let C_R := pv_s08_ringSubtreeCap C c right
     let C_split := C.add (C.add (C.mul c len) C_L) (C.add (C.mul c len) C_R)
     let two := C.add C.one C.one
     let t_stage2 :=
       match hasBuf with
       | true  => C.mul two (C.add t_intr (C.mul R_buf C_split))
       | false => C.zero
-    let subPath : Fin k → Bool := fun i => path (m190_s08_castSuccFin i)
-    match path (m190_s08_lastFin k) with
+    let subPath : Fin k → Bool := fun i => path (pv_s08_castSuccFin i)
+    match path (pv_s08_lastFin k) with
     | false =>
       C.add (C.add t_stage2 (C.mul (C.mul r len) (C.add (C.mul c len) (C.mul two C_L))))
-            (m190_s08_ringSinkElmoreDelay2x C r c k left subPath)
+            (pv_s08_ringSinkElmoreDelay2x C r c k left subPath)
     | true =>
       C.add (C.add t_stage2 (C.mul (C.mul r len) (C.add (C.mul c len) (C.mul two C_R))))
-            (m190_s08_ringSinkElmoreDelay2x C r c k right subPath)
+            (pv_s08_ringSinkElmoreDelay2x C r c k right subPath)
 
-def m190_s08_buildBalancedHTree {R : Type u}
-    (lvlSpec : Nat → m190_s08_HTreeLevelSpec R) (C_sink : R) : Nat → m190_s08_ClockTree R
+def pv_s08_buildBalancedHTree {R : Type u}
+    (lvlSpec : Nat → pv_s08_HTreeLevelSpec R) (C_sink : R) : Nat → pv_s08_ClockTree R
   | 0 => .sink C_sink
   | k + 1 =>
-    let child := m190_s08_buildBalancedHTree lvlSpec C_sink k
+    let child := pv_s08_buildBalancedHTree lvlSpec C_sink k
     let sp := lvlSpec k
     .branch sp.armLen sp.hasBuf sp.R_buf sp.C_buf sp.t_buf_intr child child
 
-theorem m190_s08_balanced_htree_exact_zero_skew_ring {R : Type u} (C : m177_CommRingCore R)
-    (r c : R) (lvlSpec : Nat → m190_s08_HTreeLevelSpec R) (C_sink : R) :
+theorem pv_s08_balanced_htree_exact_zero_skew_ring {R : Type u} (C : smc_CommRingCore R)
+    (r c : R) (lvlSpec : Nat → pv_s08_HTreeLevelSpec R) (C_sink : R) :
     ∀ (L : Nat) (s1 s2 : Fin L → Bool),
-      m190_s08_ringSinkElmoreDelay2x C r c L (m190_s08_buildBalancedHTree lvlSpec C_sink L) s1 =
-        m190_s08_ringSinkElmoreDelay2x C r c L (m190_s08_buildBalancedHTree lvlSpec C_sink L) s2 ∧
-      C.sub (m190_s08_ringSinkElmoreDelay2x C r c L (m190_s08_buildBalancedHTree lvlSpec C_sink L) s1)
-            (m190_s08_ringSinkElmoreDelay2x C r c L (m190_s08_buildBalancedHTree lvlSpec C_sink L) s2) =
+      pv_s08_ringSinkElmoreDelay2x C r c L (pv_s08_buildBalancedHTree lvlSpec C_sink L) s1 =
+        pv_s08_ringSinkElmoreDelay2x C r c L (pv_s08_buildBalancedHTree lvlSpec C_sink L) s2 ∧
+      C.sub (pv_s08_ringSinkElmoreDelay2x C r c L (pv_s08_buildBalancedHTree lvlSpec C_sink L) s1)
+            (pv_s08_ringSinkElmoreDelay2x C r c L (pv_s08_buildBalancedHTree lvlSpec C_sink L) s2) =
         C.zero
   | 0, _, _ => ⟨rfl, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self C C.zero⟩
   | k + 1, s1, s2 => by
     let sp := lvlSpec k
-    let child := m190_s08_buildBalancedHTree lvlSpec C_sink k
-    have ih := (m190_s08_balanced_htree_exact_zero_skew_ring C r c lvlSpec C_sink k
-      (fun i => s1 (m190_s08_castSuccFin i)) (fun i => s2 (m190_s08_castSuccFin i))).1
+    let child := pv_s08_buildBalancedHTree lvlSpec C_sink k
+    have ih := (pv_s08_balanced_htree_exact_zero_skew_ring C r c lvlSpec C_sink k
+      (fun i => s1 (pv_s08_castSuccFin i)) (fun i => s2 (pv_s08_castSuccFin i))).1
     have h_eq :
-        m190_s08_ringSinkElmoreDelay2x C r c (k + 1)
-          (m190_s08_buildBalancedHTree lvlSpec C_sink (k + 1)) s1 =
-        m190_s08_ringSinkElmoreDelay2x C r c (k + 1)
-          (m190_s08_buildBalancedHTree lvlSpec C_sink (k + 1)) s2 := by
-      show m190_s08_ringSinkElmoreDelay2x C r c (k + 1)
+        pv_s08_ringSinkElmoreDelay2x C r c (k + 1)
+          (pv_s08_buildBalancedHTree lvlSpec C_sink (k + 1)) s1 =
+        pv_s08_ringSinkElmoreDelay2x C r c (k + 1)
+          (pv_s08_buildBalancedHTree lvlSpec C_sink (k + 1)) s2 := by
+      show pv_s08_ringSinkElmoreDelay2x C r c (k + 1)
              (.branch sp.armLen sp.hasBuf sp.R_buf sp.C_buf sp.t_buf_intr child child) s1 =
-           m190_s08_ringSinkElmoreDelay2x C r c (k + 1)
+           pv_s08_ringSinkElmoreDelay2x C r c (k + 1)
              (.branch sp.armLen sp.hasBuf sp.R_buf sp.C_buf sp.t_buf_intr child child) s2
-      unfold m190_s08_ringSinkElmoreDelay2x
-      cases s1 (m190_s08_lastFin k) <;> cases s2 (m190_s08_lastFin k)
+      unfold pv_s08_ringSinkElmoreDelay2x
+      cases s1 (pv_s08_lastFin k) <;> cases s2 (pv_s08_lastFin k)
       · exact congrArg (C.add _) ih
       · exact congrArg (C.add _) ih
       · exact congrArg (C.add _) ih
@@ -12161,13 +12161,13 @@ theorem m190_s08_balanced_htree_exact_zero_skew_ring {R : Type u} (C : m177_Comm
 
 /-! ### Clarke–Eisenstein `Z[ω]` Zero-Homopolar Transformerless Three-Phase Solar Micro-Inverter -/
 
-def m190_s08_clarkeZeroNoF {K : Type u} [NonOrderedField K] (inv3 xa xb xc : K) : K :=
+def pv_s08_clarkeZeroNoF {K : Type u} [NonOrderedField K] (inv3 xa xb xc : K) : K :=
   ((xa + xb) + xc) * inv3
 
-def m190_s08_clarkeAlphaNoF {K : Type u} [NonOrderedField K] (inv3 xa xb xc : K) : K :=
+def pv_s08_clarkeAlphaNoF {K : Type u} [NonOrderedField K] (inv3 xa xb xc : K) : K :=
   ((((1 : K) + 1) * xa - xb) - xc) * inv3
 
-def m190_s08_clarkeBetaScaledNoF {K : Type u} [NonOrderedField K] (inv3 _xa xb xc : K) : K :=
+def pv_s08_clarkeBetaScaledNoF {K : Type u} [NonOrderedField K] (inv3 _xa xb xc : K) : K :=
   (xb - xc) * inv3
 
 /-- **(A) Unbalanced Transformerless Solar Panel Capacitive Ground-Leakage No-Go Theorem**:
@@ -12175,7 +12175,7 @@ def m190_s08_clarkeBetaScaledNoF {K : Type u} [NonOrderedField K] (inv3 _xa xb x
     step with `Δv_a + Δv_b + Δv_c ≠ 0` over switching interval `Δt > 0` drives a strictly
     nonzero common-mode ground-fault current `i_cm = C_gnd * ((Δv_a + Δv_b + Δv_c) / Δt) ≠ 0`
     (tripping `30 mA` safety RCDs and accelerating Na⁺ potential-induced degradation!). -/
-theorem m190_s08_unbalanced_pwm_solar_ground_leakage_nogo {F : Type u} [OrderedField F]
+theorem pv_s08_unbalanced_pwm_solar_ground_leakage_nogo {F : Type u} [OrderedField F]
     (C_gnd dv_a dv_b dv_c dt : F)
     (hC : (0 : F) < C_gnd) (hdt : (0 : F) < dt)
     (hunbal : (dv_a + dv_b) + dv_c ≠ (0 : F)) :
@@ -12198,24 +12198,24 @@ theorem m190_s08_unbalanced_pwm_solar_ground_leakage_nogo {F : Type u} [OrderedF
        `i_cm = C_gnd * ((v_a + v_b + v_c) / dt) = 0` (eliminating the bulky `50/60 Hz`
        isolation transformer!).
     2. Exact `√3`-free Clarke–Parseval norm identity (denominator-cleared over ANY
-       `m177_CommRingCore R`!): whenever `v_a + v_b + v_c = 0`,
+       `smc_CommRingCore R`!): whenever `v_a + v_b + v_c = 0`,
        `2 * (v_a² + v_b² + v_c²) = 3 * v_a² + (v_b - v_c)²`
        (i.e. `v_a² + v_b² + v_c² = (3/2) * (v_α² + v_β²)` with `v_α = v_a`, `v_β = (v_b - v_c)/√3`).
     3. Exact `GF(5)` Clarke phase-`a` bijection (`3⁻¹ = GF5.z2`):
        `clarkeZero(z2, xa, xb, xc) + clarkeAlpha(z2, xa, xb, xc) = xa` for all
        `(xa, xb, xc) ∈ GF5³` (supporting zero-multiplier digital gate-driver BIST!). -/
-theorem m190_s08_eisenstein_clarke_zero_homopolar_transformerless_pv_inverter :
+theorem pv_s08_eisenstein_clarke_zero_homopolar_transformerless_pv_inverter :
     (∀ {F : Type u} [OrderedField F] (C_gnd va vb vc dt : F),
       (va + vb) + vc = (0 : F) →
       C_gnd * (((va + vb) + vc) / dt) = (0 : F)) ∧
-    (∀ {R : Type u} (C : m177_CommRingCore R) (va vb vc : R),
+    (∀ {R : Type u} (C : smc_CommRingCore R) (va vb vc : R),
       C.add (C.add va vb) vc = C.zero →
       let two   := C.add C.one C.one
       let three := C.add two C.one
       C.mul two (C.add (C.add (C.mul va va) (C.mul vb vb)) (C.mul vc vc)) =
         C.add (C.mul three (C.mul va va)) (C.mul (C.sub vb vc) (C.sub vb vc))) ∧
     (∀ (xa xb xc : GF5),
-      m190_s08_clarkeZeroNoF GF5.z2 xa xb xc + m190_s08_clarkeAlphaNoF GF5.z2 xa xb xc = xa ∧
+      pv_s08_clarkeZeroNoF GF5.z2 xa xb xc + pv_s08_clarkeAlphaNoF GF5.z2 xa xb xc = xa ∧
       (((1 : GF5) + 1) + 1) * GF5.z2 = (1 : GF5)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro F _ C_gnd va vb vc dt hbal
@@ -12321,33 +12321,33 @@ theorem m190_s08_eisenstein_clarke_zero_homopolar_transformerless_pv_inverter :
 /-! ### Four-Subcell Shaded PV Balancer: Open-Chain Dipolar Residual No-Go
     vs Wrap-Around Ring Exact One-Cycle Deadbeat Charge-Sharing Collapse -/
 
-structure m190_s08_FourCell (K : Type u) where
+structure pv_s08_FourCell (K : Type u) where
   v0 : K
   v1 : K
   v2 : K
   v3 : K
 
 /-- Phase 1 equalizes pairs `(0 ↔ 1)` and `(2 ↔ 3)` under equal subcell capacitance. -/
-def m190_s08_phase1 {K : Type u} [NonOrderedField K] (s : m190_s08_FourCell K) : m190_s08_FourCell K :=
+def pv_s08_phase1 {K : Type u} [NonOrderedField K] (s : pv_s08_FourCell K) : pv_s08_FourCell K :=
   let two : K := (1 : K) + 1
   let v01 : K := (s.v0 + s.v1) / two
   let v23 : K := (s.v2 + s.v3) / two
   ⟨v01, v01, v23, v23⟩
 
 /-- Open-chain Phase 2 equalizes only `(1 ↔ 2)` with no wrap-around `3 ↔ 0`. -/
-def m190_s08_openChainPhase2 {K : Type u} [NonOrderedField K] (s : m190_s08_FourCell K) : m190_s08_FourCell K :=
+def pv_s08_openChainPhase2 {K : Type u} [NonOrderedField K] (s : pv_s08_FourCell K) : pv_s08_FourCell K :=
   let two : K := (1 : K) + 1
   let v12 : K := (s.v1 + s.v2) / two
   ⟨s.v0, v12, v12, s.v3⟩
 
 /-- Wrap-around ring Phase 2 equalizes both `(1 ↔ 2)` AND `(3 ↔ 0)`. -/
-def m190_s08_ringPhase2 {K : Type u} [NonOrderedField K] (s : m190_s08_FourCell K) : m190_s08_FourCell K :=
+def pv_s08_ringPhase2 {K : Type u} [NonOrderedField K] (s : pv_s08_FourCell K) : pv_s08_FourCell K :=
   let two : K := (1 : K) + 1
   let v12 : K := (s.v1 + s.v2) / two
   let v30 : K := (s.v3 + s.v0) / two
   ⟨v30, v12, v12, v30⟩
 
-private theorem m190_s08_nof_add_self_div_two {K : Type u} [NonOrderedField K]
+private theorem pv_s08_nof_add_self_div_two {K : Type u} [NonOrderedField K]
     (h2 : ((1 : K) + 1) ≠ 0) (x : K) : (x + x) / ((1 : K) + 1) = x := by
   let two : K := (1 : K) + 1
   rw [NonOrderedField.div_def]
@@ -12359,12 +12359,12 @@ private theorem m190_s08_nof_add_self_div_two {K : Type u} [NonOrderedField K]
             (NonOrderedField.left_distrib x NonOrderedField.one NonOrderedField.one).symm
   rw [hxx, NonOrderedField.mul_assoc, NonOrderedField.mul_inv_cancel h2, NonOrderedField.mul_one x]
 
-private theorem m190_s08_nof_add_neg_div_two {K : Type u} [NonOrderedField K]
+private theorem pv_s08_nof_add_neg_div_two {K : Type u} [NonOrderedField K]
     (x : K) : (x + (-x)) / ((1 : K) + 1) = 0 := by
   rw [NonOrderedField.add_neg_cancel, NonOrderedField.div_def, NonOrderedField.mul_comm]
   exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero (univNoFToCommRingCore K) (NonOrderedField.inv ((1 : K) + 1))
 
-private theorem m190_s08_nof_avg_of_avgs {K : Type u} [NonOrderedField K]
+private theorem pv_s08_nof_avg_of_avgs {K : Type u} [NonOrderedField K]
     (h2 : ((1 : K) + 1) ≠ 0) (a b c d : K) :
     ((a + b) / ((1 : K) + 1) + (c + d) / ((1 : K) + 1)) / ((1 : K) + 1) =
     ((a + b) + (c + d)) / (((1 : K) + 1) * ((1 : K) + 1)) := by
@@ -12400,15 +12400,15 @@ private theorem m190_s08_nof_avg_of_avgs {K : Type u} [NonOrderedField K]
     Without the wrap-around switch `3 ↔ 0`, a shaded dipolar profile `(+d, +d, -d, -d)`
     (`d ≠ 0`) retains exact residual `(d, 0, 0, -d)` after one full two-phase clock cycle
     over any `[NonOrderedField K]` with `2 ≠ 0`. -/
-theorem m190_s08_open_chain_four_subcell_dipolar_residual_nogo
+theorem pv_s08_open_chain_four_subcell_dipolar_residual_nogo
     {K : Type u} [NonOrderedField K] (h2 : ((1 : K) + 1) ≠ 0) (d : K) (hd : d ≠ 0) :
-    let s0 : m190_s08_FourCell K := ⟨d, d, -d, -d⟩
-    let s_after := m190_s08_openChainPhase2 (m190_s08_phase1 s0)
+    let s0 : pv_s08_FourCell K := ⟨d, d, -d, -d⟩
+    let s_after := pv_s08_openChainPhase2 (pv_s08_phase1 s0)
     s_after.v0 = d ∧ s_after.v1 = 0 ∧ s_after.v2 = 0 ∧ s_after.v3 = -d ∧
     s_after.v0 ≠ s_after.v3 := by
-  have hv0 : ((d + d) / ((1 : K) + 1)) = d := m190_s08_nof_add_self_div_two h2 d
-  have hv3 : (((-d) + (-d)) / ((1 : K) + 1)) = -d := m190_s08_nof_add_self_div_two h2 (-d)
-  have hmid : (d + (-d)) / ((1 : K) + 1) = 0 := m190_s08_nof_add_neg_div_two d
+  have hv0 : ((d + d) / ((1 : K) + 1)) = d := pv_s08_nof_add_self_div_two h2 d
+  have hv3 : (((-d) + (-d)) / ((1 : K) + 1)) = -d := pv_s08_nof_add_self_div_two h2 (-d)
+  have hmid : (d + (-d)) / ((1 : K) + 1) = 0 := pv_s08_nof_add_neg_div_two d
   have hne : d ≠ -d := fun heq => by
     have hsum : d + d = 0 := by
       calc d + d
@@ -12416,7 +12416,7 @@ theorem m190_s08_open_chain_four_subcell_dipolar_residual_nogo
         _ = 0 := NonOrderedField.add_neg_cancel d
     have hd_zero : d = 0 := by
       calc d
-        _ = (d + d) / ((1 : K) + 1) := (m190_s08_nof_add_self_div_two h2 d).symm
+        _ = (d + d) / ((1 : K) + 1) := (pv_s08_nof_add_self_div_two h2 d).symm
         _ = (0 : K) / ((1 : K) + 1) := by rw [hsum]
         _ = (0 : K) * NonOrderedField.inv ((1 : K) + 1) := NonOrderedField.div_def _ _
         _ = 0 := by
@@ -12437,12 +12437,12 @@ theorem m190_s08_open_chain_four_subcell_dipolar_residual_nogo
     exact uniform equilibrium `v_avg = (v0 + v1 + v2 + v3) / 4` in ONE single
     two-phase clock cycle over ANY `[NonOrderedField K]` with `2 ≠ 0`
     (covering `[OrderedField F]`, `ComplexExt F`, and `GF5`)! -/
-theorem m190_s08_wraparound_ring_one_cycle_deadbeat_solar_balancer
-    {K : Type u} [NonOrderedField K] (h2 : ((1 : K) + 1) ≠ 0) (s : m190_s08_FourCell K) :
-    let s_after := m190_s08_ringPhase2 (m190_s08_phase1 s)
+theorem pv_s08_wraparound_ring_one_cycle_deadbeat_solar_balancer
+    {K : Type u} [NonOrderedField K] (h2 : ((1 : K) + 1) ≠ 0) (s : pv_s08_FourCell K) :
+    let s_after := pv_s08_ringPhase2 (pv_s08_phase1 s)
     let v_avg : K := ((s.v0 + s.v1) + (s.v2 + s.v3)) / (((1 : K) + 1) * ((1 : K) + 1))
     s_after.v0 = v_avg ∧ s_after.v1 = v_avg ∧ s_after.v2 = v_avg ∧ s_after.v3 = v_avg := by
-  have h12 := m190_s08_nof_avg_of_avgs h2 s.v0 s.v1 s.v2 s.v3
+  have h12 := pv_s08_nof_avg_of_avgs h2 s.v0 s.v1 s.v2 s.v3
   have h30 : ((s.v2 + s.v3) / ((1 : K) + 1) + (s.v0 + s.v1) / ((1 : K) + 1)) / ((1 : K) + 1) =
       ((s.v0 + s.v1) + (s.v2 + s.v3)) / (((1 : K) + 1) * ((1 : K) + 1)) := by
     rw [NonOrderedField.add_comm ((s.v2 + s.v3) / ((1 : K) + 1)) ((s.v0 + s.v1) / ((1 : K) + 1))]
@@ -12451,41 +12451,41 @@ theorem m190_s08_wraparound_ring_one_cycle_deadbeat_solar_balancer
 
 /-! ### Multi-System Synthesis (`OrderedField`, `ComplexExt`, `GF5`) -/
 
-theorem m190_s08_stern_brocot_htree_eisenstein_clarke_synthesis {F : Type u} [OrderedField F] :
+theorem pv_s08_stern_brocot_htree_eisenstein_clarke_synthesis {F : Type u} [OrderedField F] :
     (∀ path : List Bool,
-      m190_s08_sbDet univGF5CommRingCore
-        (m190_s08_sbWalk univGF5CommRingCore path (m190_s08_sbRoot univGF5CommRingCore)) = GF5.z1) ∧
+      pv_s08_sbDet univGF5CommRingCore
+        (pv_s08_sbWalk univGF5CommRingCore path (pv_s08_sbRoot univGF5CommRingCore)) = GF5.z1) ∧
     (∀ (z_unit y_unit Z_sink : ComplexExt F)
-       (lvlSpec : Nat → m190_s08_HTreeLevelSpec (ComplexExt F))
+       (lvlSpec : Nat → pv_s08_HTreeLevelSpec (ComplexExt F))
        (L : Nat) (s1 s2 : Fin L → Bool),
       let CR := univComplexCommRingCore F
-      CR.sub (m190_s08_ringSinkElmoreDelay2x CR z_unit y_unit L
-                (m190_s08_buildBalancedHTree lvlSpec Z_sink L) s1)
-             (m190_s08_ringSinkElmoreDelay2x CR z_unit y_unit L
-                (m190_s08_buildBalancedHTree lvlSpec Z_sink L) s2) = CR.zero) ∧
+      CR.sub (pv_s08_ringSinkElmoreDelay2x CR z_unit y_unit L
+                (pv_s08_buildBalancedHTree lvlSpec Z_sink L) s1)
+             (pv_s08_ringSinkElmoreDelay2x CR z_unit y_unit L
+                (pv_s08_buildBalancedHTree lvlSpec Z_sink L) s2) = CR.zero) ∧
     (∀ (K_F dV : F), (1 : F) < K_F → (0 : F) < dV →
       K_F * (dV * dV) < (K_F * dV) * (K_F * dV)) ∧
     (∀ (xa xb xc : GF5),
-      m190_s08_clarkeZeroNoF GF5.z2 xa xb xc + m190_s08_clarkeAlphaNoF GF5.z2 xa xb xc = xa) ∧
-    (∀ (s : m190_s08_FourCell GF5),
-      let sa := m190_s08_ringPhase2 (m190_s08_phase1 s)
+      pv_s08_clarkeZeroNoF GF5.z2 xa xb xc + pv_s08_clarkeAlphaNoF GF5.z2 xa xb xc = xa) ∧
+    (∀ (s : pv_s08_FourCell GF5),
+      let sa := pv_s08_ringPhase2 (pv_s08_phase1 s)
       let v_avg := ((s.v0 + s.v1) + (s.v2 + s.v3)) / (((1 : GF5) + 1) * ((1 : GF5) + 1))
       sa.v0 = v_avg ∧ sa.v1 = v_avg ∧ sa.v2 = v_avg ∧ sa.v3 = v_avg) :=
-  ⟨fun path => (m190_s08_sb_walk_unimodular univGF5CommRingCore path).1,
+  ⟨fun path => (pv_s08_sb_walk_unimodular univGF5CommRingCore path).1,
    fun z y Z lvl L s1 s2 =>
-     (m190_s08_balanced_htree_exact_zero_skew_ring (univComplexCommRingCore F) z y lvl Z L s1 s2).2,
-   m190_s08_adiabatic_k_step_bregman_reduction,
+     (pv_s08_balanced_htree_exact_zero_skew_ring (univComplexCommRingCore F) z y lvl Z L s1 s2).2,
+   pv_s08_adiabatic_k_step_bregman_reduction,
    fun xa xb xc =>
-     (m190_s08_eisenstein_clarke_zero_homopolar_transformerless_pv_inverter.{u}.2.2 xa xb xc).1,
-   m190_s08_wraparound_ring_one_cycle_deadbeat_solar_balancer (fun h => by cases h)⟩
+     (pv_s08_eisenstein_clarke_zero_homopolar_transformerless_pv_inverter.{u}.2.2 xa xb xc).1,
+   pv_s08_wraparound_ring_one_cycle_deadbeat_solar_balancer (fun h => by cases h)⟩
 
 /-! ### Two-State Boost RHP-Zero Cloud-Edge Droop & Tri-State Freewheeling Elimination -/
 
-/-- Exact duty-partition conservation over any commutative ring `m177_CommRingCore R`:
+/-- Exact duty-partition conservation over any commutative ring `smc_CommRingCore R`:
     transferring `dD` from the freewheeling interval `D_free` into the energizing interval
     `D_charge` preserves `(D_charge + D_deliver) + D_free = 1` with zero change in `D_deliver`. -/
-theorem m190_s08_tristate_partition_conservation_ring
-    {R : Type u} (CR : m177_CommRingCore R)
+theorem pv_s08_tristate_partition_conservation_ring
+    {R : Type u} (CR : smc_CommRingCore R)
     (D_charge D_deliver D_free dD I_L0 : R)
     (hPart : CR.add (CR.add D_charge D_deliver) D_free = CR.one) :
     let D_charge1 := CR.add D_charge dD
@@ -12520,7 +12520,7 @@ theorem m190_s08_tristate_partition_conservation_ring
     `(1 - D2) * I_L0 < (1 - D1) * I_L0` with exact droop `(D2 - D1) * I_L0 > 0`.
     In the stiff-inductor limit (`C > 0`, `dt > 0`), the cycle-1 output voltage
     suffers a strictly negative RHP-zero dip `-((D2 - D1) * dt * I_L0) / C < 0`. -/
-theorem m190_s08_twostate_boost_rhp_zero_cloud_edge_droop_nogo
+theorem pv_s08_twostate_boost_rhp_zero_cloud_edge_droop_nogo
     {F : Type u} [OrderedField F]
     (D1 D2 I_L0 dt C : F)
     (hStep : D1 < D2)
@@ -12538,7 +12538,7 @@ theorem m190_s08_twostate_boost_rhp_zero_cloud_edge_droop_nogo
     (0 : F) < (D2 - D1) * I_L0 ∧
     I_del2 < I_del1 ∧
     dV_stiff < (0 : F) := by
-  let CR : m177_CommRingCore F := univNoFToCommRingCore F
+  let CR : smc_CommRingCore F := univNoFToCommRingCore F
   have hP1 : D1 + ((1 : F) - D1) = 1 := by
     rw [OrderedField.sub_def, ← OrderedField.add_assoc, OrderedField.add_comm D1 (1 : F),
         OrderedField.add_assoc, OrderedField.add_neg_cancel, OrderedField.add_zero]
@@ -12607,7 +12607,7 @@ theorem m190_s08_twostate_boost_rhp_zero_cloud_edge_droop_nogo
     2. Exact zero initial output delivery current droop: `ΔI_droop = 0`;
     3. Strictly increased cycle-average inductor current slope:
        `slope1 - slope0 = (dD * Vin) / L > 0` (`slope0 < slope1`). -/
-theorem m190_s08_tristate_freewheeling_rhp_zero_free_solar_boost
+theorem pv_s08_tristate_freewheeling_rhp_zero_free_solar_boost
     {F : Type u} [OrderedField F]
     (D_charge D_deliver D_free dD Vin Vout L I_L0 : F)
     (hPart : (D_charge + D_deliver) + D_free = (1 : F))
@@ -12630,8 +12630,8 @@ theorem m190_s08_tristate_freewheeling_rhp_zero_free_solar_boost
     (0 : F) < dD * Vin ∧
     slope1 - slope0 = (dD * Vin) / L ∧
     slope0 < slope1 := by
-  let CR : m177_CommRingCore F := univNoFToCommRingCore F
-  have hCR := m190_s08_tristate_partition_conservation_ring
+  let CR : smc_CommRingCore F := univNoFToCommRingCore F
+  have hCR := pv_s08_tristate_partition_conservation_ring
     CR D_charge D_deliver D_free dD I_L0 hPart
   have hFree_nonneg : (0 : F) ≤ D_free - dD := hyst_sub_nonneg_iff.mpr hFreeAvail
   have hv_diff :
@@ -12688,29 +12688,29 @@ theorem m190_s08_tristate_freewheeling_rhp_zero_free_solar_boost
 /-! ### Charge-Sharing Braid Non-Commutativity & Four-Sample Hankel Prony PV Extractor -/
 
 /-- Three-subcell solar capacitor voltage vector over any type `K`. -/
-structure m190_s08_ThreeCell (K : Type u) where
+structure pv_s08_ThreeCell (K : Type u) where
   v1 : K
   v2 : K
   v3 : K
 
 /-- Pairwise charge-sharing generator `σ_1` averaging subcells `(1 ↔ 2)` while leaving `3` isolated. -/
-def m190_s08_braidSigma1 {K : Type u} [NonOrderedField K] (v : m190_s08_ThreeCell K) : m190_s08_ThreeCell K :=
+def pv_s08_braidSigma1 {K : Type u} [NonOrderedField K] (v : pv_s08_ThreeCell K) : pv_s08_ThreeCell K :=
   let v12 : K := (v.v1 + v.v2) / ((1 : K) + 1)
   ⟨v12, v12, v.v3⟩
 
 /-- Pairwise charge-sharing generator `σ_2` averaging subcells `(2 ↔ 3)` while leaving `1` isolated. -/
-def m190_s08_braidSigma2 {K : Type u} [NonOrderedField K] (v : m190_s08_ThreeCell K) : m190_s08_ThreeCell K :=
+def pv_s08_braidSigma2 {K : Type u} [NonOrderedField K] (v : pv_s08_ThreeCell K) : pv_s08_ThreeCell K :=
   let v23 : K := (v.v2 + v.v3) / ((1 : K) + 1)
   ⟨v.v1, v23, v23⟩
 
 
 
-private theorem m190_s08_nof_div_two_add_div_two {K : Type u} [NonOrderedField K] (a b : K) :
+private theorem pv_s08_nof_div_two_add_div_two {K : Type u} [NonOrderedField K] (a b : K) :
     a / ((1 : K) + 1) + b / ((1 : K) + 1) = (a + b) / ((1 : K) + 1) := by
   rw [NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
       ← NonOrderedField.right_distrib]
 
-private theorem m190_s08_nof_div_four_sub {K : Type u} [NonOrderedField K]
+private theorem pv_s08_nof_div_four_sub {K : Type u} [NonOrderedField K]
     (h2 : ((1 : K) + 1) ≠ 0) (a b : K) :
     let two : K := (1 : K) + 1
     let four : K := two * two
@@ -12754,13 +12754,13 @@ private theorem m190_s08_nof_div_four_sub {K : Type u} [NonOrderedField K]
     2. Exact cyclic non-commutative commutator defect:
        `σ_1(σ_2(v)) - σ_2(σ_1(v)) = ((v_3 - v_2)/4, (v_1 - v_3)/4, (v_2 - v_1)/4)`;
     3. Zero-defect equivalence: `σ_1(σ_2(v)) = σ_2(σ_1(v))` implies `v_1 = v_2 = v_3`. -/
-theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
+theorem pv_s08_charge_sharing_braid_noncommutativity_and_defect
     {K : Type u} [NonOrderedField K] (h2 : ((1 : K) + 1) ≠ 0)
-    (v : m190_s08_ThreeCell K) :
+    (v : pv_s08_ThreeCell K) :
     let two : K := (1 : K) + 1
     let four : K := two * two
-    let ab := m190_s08_braidSigma1 (m190_s08_braidSigma2 v)
-    let ba := m190_s08_braidSigma2 (m190_s08_braidSigma1 v)
+    let ab := pv_s08_braidSigma1 (pv_s08_braidSigma2 v)
+    let ba := pv_s08_braidSigma2 (pv_s08_braidSigma1 v)
     (ab.v1 + ab.v2 + ab.v3 = v.v1 + v.v2 + v.v3) ∧
     (ba.v1 + ba.v2 + ba.v3 = v.v1 + v.v2 + v.v3) ∧
     (ab.v1 - ba.v1 = (v.v3 - v.v2) / four) ∧
@@ -12770,66 +12770,66 @@ theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
     (ab = ba → v.v1 = v.v2 ∧ v.v2 = v.v3) := by
   let two : K := (1 : K) + 1
   let four : K := two * two
-  let CR : m177_CommRingCore K := univNoFToCommRingCore K
-  have hcharge1 : ∀ w : m190_s08_ThreeCell K,
-      (m190_s08_braidSigma1 w).v1 + (m190_s08_braidSigma1 w).v2 + (m190_s08_braidSigma1 w).v3 =
+  let CR : smc_CommRingCore K := univNoFToCommRingCore K
+  have hcharge1 : ∀ w : pv_s08_ThreeCell K,
+      (pv_s08_braidSigma1 w).v1 + (pv_s08_braidSigma1 w).v2 + (pv_s08_braidSigma1 w).v3 =
       w.v1 + w.v2 + w.v3 := fun w => by
     have hsum : (w.v1 + w.v2) / two + (w.v1 + w.v2) / two = w.v1 + w.v2 := by
-      rw [m190_s08_nof_div_two_add_div_two]
-      exact m190_s08_nof_add_self_div_two h2 (w.v1 + w.v2)
+      rw [pv_s08_nof_div_two_add_div_two]
+      exact pv_s08_nof_add_self_div_two h2 (w.v1 + w.v2)
     show (w.v1 + w.v2) / two + (w.v1 + w.v2) / two + w.v3 = w.v1 + w.v2 + w.v3
     rw [hsum]
-  have hcharge2 : ∀ w : m190_s08_ThreeCell K,
-      (m190_s08_braidSigma2 w).v1 + (m190_s08_braidSigma2 w).v2 + (m190_s08_braidSigma2 w).v3 =
+  have hcharge2 : ∀ w : pv_s08_ThreeCell K,
+      (pv_s08_braidSigma2 w).v1 + (pv_s08_braidSigma2 w).v2 + (pv_s08_braidSigma2 w).v3 =
       w.v1 + w.v2 + w.v3 := fun w => by
     have hsum : (w.v2 + w.v3) / two + (w.v2 + w.v3) / two = w.v2 + w.v3 := by
-      rw [m190_s08_nof_div_two_add_div_two]
-      exact m190_s08_nof_add_self_div_two h2 (w.v2 + w.v3)
+      rw [pv_s08_nof_div_two_add_div_two]
+      exact pv_s08_nof_add_self_div_two h2 (w.v2 + w.v3)
     show w.v1 + (w.v2 + w.v3) / two + (w.v2 + w.v3) / two = w.v1 + w.v2 + w.v3
     rw [NonOrderedField.add_assoc, hsum, ← NonOrderedField.add_assoc]
   have h_ab_sum :
-      (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v1 +
-      (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v2 +
-      (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v3 = v.v1 + v.v2 + v.v3 := by
-    rw [hcharge1 (m190_s08_braidSigma2 v), hcharge2 v]
+      (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v1 +
+      (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v2 +
+      (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v3 = v.v1 + v.v2 + v.v3 := by
+    rw [hcharge1 (pv_s08_braidSigma2 v), hcharge2 v]
   have h_ba_sum :
-      (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v1 +
-      (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v2 +
-      (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v3 = v.v1 + v.v2 + v.v3 := by
-    rw [hcharge2 (m190_s08_braidSigma1 v), hcharge1 v]
-  have h_ab1 : (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v1 =
+      (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v1 +
+      (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v2 +
+      (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v3 = v.v1 + v.v2 + v.v3 := by
+    rw [hcharge2 (pv_s08_braidSigma1 v), hcharge1 v]
+  have h_ab1 : (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v1 =
       ((v.v1 + v.v1) + (v.v2 + v.v3)) / four := by
     show (v.v1 + (v.v2 + v.v3) / two) / two = ((v.v1 + v.v1) + (v.v2 + v.v3)) / four
-    have hv1 : v.v1 = (v.v1 + v.v1) / two := (m190_s08_nof_add_self_div_two h2 v.v1).symm
+    have hv1 : v.v1 = (v.v1 + v.v1) / two := (pv_s08_nof_add_self_div_two h2 v.v1).symm
     calc (v.v1 + (v.v2 + v.v3) / two) / two
       _ = ((v.v1 + v.v1) / two + (v.v2 + v.v3) / two) / two := by
             exact congrArg (fun x => (x + (v.v2 + v.v3) / two) / two) hv1
-      _ = ((v.v1 + v.v1) + (v.v2 + v.v3)) / four := m190_s08_nof_div_four_sub h2 _ _
-  have h_ab3 : (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v3 =
+      _ = ((v.v1 + v.v1) + (v.v2 + v.v3)) / four := pv_s08_nof_div_four_sub h2 _ _
+  have h_ab3 : (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v3 =
       ((v.v2 + v.v3) + (v.v2 + v.v3)) / four := by
     show (v.v2 + v.v3) / two = ((v.v2 + v.v3) + (v.v2 + v.v3)) / four
     calc (v.v2 + v.v3) / two
       _ = ((v.v2 + v.v3) / two + (v.v2 + v.v3) / two) / two :=
-            (m190_s08_nof_add_self_div_two h2 ((v.v2 + v.v3) / two)).symm
-      _ = ((v.v2 + v.v3) + (v.v2 + v.v3)) / four := m190_s08_nof_div_four_sub h2 _ _
-  have h_ba1 : (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v1 =
+            (pv_s08_nof_add_self_div_two h2 ((v.v2 + v.v3) / two)).symm
+      _ = ((v.v2 + v.v3) + (v.v2 + v.v3)) / four := pv_s08_nof_div_four_sub h2 _ _
+  have h_ba1 : (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v1 =
       ((v.v1 + v.v2) + (v.v1 + v.v2)) / four := by
     show (v.v1 + v.v2) / two = ((v.v1 + v.v2) + (v.v1 + v.v2)) / four
     calc (v.v1 + v.v2) / two
       _ = ((v.v1 + v.v2) / two + (v.v1 + v.v2) / two) / two :=
-            (m190_s08_nof_add_self_div_two h2 ((v.v1 + v.v2) / two)).symm
-      _ = ((v.v1 + v.v2) + (v.v1 + v.v2)) / four := m190_s08_nof_div_four_sub h2 _ _
-  have h_ba2 : (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v2 =
+            (pv_s08_nof_add_self_div_two h2 ((v.v1 + v.v2) / two)).symm
+      _ = ((v.v1 + v.v2) + (v.v1 + v.v2)) / four := pv_s08_nof_div_four_sub h2 _ _
+  have h_ba2 : (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v2 =
       ((v.v1 + v.v2) + (v.v3 + v.v3)) / four := by
     show ((v.v1 + v.v2) / two + v.v3) / two = ((v.v1 + v.v2) + (v.v3 + v.v3)) / four
-    have hv3 : v.v3 = (v.v3 + v.v3) / two := (m190_s08_nof_add_self_div_two h2 v.v3).symm
+    have hv3 : v.v3 = (v.v3 + v.v3) / two := (pv_s08_nof_add_self_div_two h2 v.v3).symm
     calc ((v.v1 + v.v2) / two + v.v3) / two
       _ = ((v.v1 + v.v2) / two + (v.v3 + v.v3) / two) / two := by
             exact congrArg (fun x => ((v.v1 + v.v2) / two + x) / two) hv3
-      _ = ((v.v1 + v.v2) + (v.v3 + v.v3)) / four := m190_s08_nof_div_four_sub h2 _ _
+      _ = ((v.v1 + v.v2) + (v.v3 + v.v3)) / four := pv_s08_nof_div_four_sub h2 _ _
   have h_d1 :
-      (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v1 -
-      (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v1 = (v.v3 - v.v2) / four := by
+      (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v1 -
+      (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v1 = (v.v3 - v.v2) / four := by
     rw [h_ab1, h_ba1, _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same]
     have hnum : ((v.v1 + v.v1) + (v.v2 + v.v3)) - ((v.v1 + v.v2) + (v.v1 + v.v2)) = v.v3 - v.v2 := by
       have hL : (v.v1 + v.v1) + (v.v2 + v.v3) = ((v.v1 + v.v1) + v.v2) + v.v3 := by
@@ -12843,9 +12843,9 @@ theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
       exact _root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left ((v.v1 + v.v1) + v.v2) v.v3 v.v2
     rw [hnum]
   have h_d2 :
-      (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v2 -
-      (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v2 = (v.v1 - v.v3) / four := by
-    have h_ab2 : (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v2 =
+      (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v2 -
+      (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v2 = (v.v1 - v.v3) / four := by
+    have h_ab2 : (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v2 =
         ((v.v1 + v.v1) + (v.v2 + v.v3)) / four := h_ab1
     rw [h_ab2, h_ba2, _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same]
     have hnum : ((v.v1 + v.v1) + (v.v2 + v.v3)) - ((v.v1 + v.v2) + (v.v3 + v.v3)) = v.v1 - v.v3 := by
@@ -12860,9 +12860,9 @@ theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
       exact _root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left ((v.v1 + v.v2) + v.v3) v.v1 v.v3
     rw [hnum]
   have h_d3 :
-      (m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v3 -
-      (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v3 = (v.v2 - v.v1) / four := by
-    have h_ba3 : (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v3 =
+      (pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v3 -
+      (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v3 = (v.v2 - v.v1) / four := by
+    have h_ba3 : (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v3 =
         ((v.v1 + v.v2) + (v.v3 + v.v3)) / four := h_ba2
     rw [h_ab3, h_ba3, _root_.AxiomaticCircuits.NonOrderedField.div_sub_div_same]
     have hnum : ((v.v2 + v.v3) + (v.v2 + v.v3)) - ((v.v1 + v.v2) + (v.v3 + v.v3)) = v.v2 - v.v1 := by
@@ -12880,12 +12880,12 @@ theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
       exact _root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left ((v.v2 + v.v3) + v.v3) v.v2 v.v1
     rw [hnum]
   have h_sum_zero :
-      ((m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v1 -
-       (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v1) +
-      ((m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v2 -
-       (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v2) +
-      ((m190_s08_braidSigma1 (m190_s08_braidSigma2 v)).v3 -
-       (m190_s08_braidSigma2 (m190_s08_braidSigma1 v)).v3) = 0 := by
+      ((pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v1 -
+       (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v1) +
+      ((pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v2 -
+       (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v2) +
+      ((pv_s08_braidSigma1 (pv_s08_braidSigma2 v)).v3 -
+       (pv_s08_braidSigma2 (pv_s08_braidSigma1 v)).v3) = 0 := by
     rw [h_d1, h_d2, h_d3, NonOrderedField.div_def, NonOrderedField.div_def, NonOrderedField.div_def,
         ← NonOrderedField.right_distrib, ← NonOrderedField.right_distrib]
     have hnum0 : (v.v3 - v.v2) + (v.v1 - v.v3) + (v.v2 - v.v1) = 0 := by
@@ -12912,8 +12912,8 @@ theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
     rw [hnum0, NonOrderedField.mul_comm]
     exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR _
   have h_eq_iff :
-      m190_s08_braidSigma1 (m190_s08_braidSigma2 v) =
-      m190_s08_braidSigma2 (m190_s08_braidSigma1 v) → v.v1 = v.v2 ∧ v.v2 = v.v3 := by
+      pv_s08_braidSigma1 (pv_s08_braidSigma2 v) =
+      pv_s08_braidSigma2 (pv_s08_braidSigma1 v) → v.v1 = v.v2 ∧ v.v2 = v.v3 := by
     intro heq
     have h4_ne : four ≠ 0 := fun hz => by
       have h1 : four * NonOrderedField.inv two = 0 := by
@@ -12947,7 +12947,7 @@ theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
   exact ⟨h_ab_sum, h_ba_sum, h_d1, h_d2, h_d3, h_sum_zero, h_eq_iff⟩
 
 /-- **Four-Sample Hankel Prony PV Recombination Extractor Theorem**:
-    Over ANY commutative ring `CR : m177_CommRingCore R`, four equally spaced
+    Over ANY commutative ring `CR : smc_CommRingCore R`, four equally spaced
     dark-`V_oc` / photoconductance flash-decay samples
     `y_k = A_1 * r_1^k + A_2 * r_2^k` (`k = 0, 1, 2, 3`, separating bulk SRH
     lifetime mode `r_1` from surface recombination mode `r_2`) satisfy:
@@ -12957,8 +12957,8 @@ theorem m190_s08_charge_sharing_braid_noncommutativity_and_defect
     2. Exact two-pole linear Prony recurrences
        `y_2 - (r_1 + r_2) * y_1 + (r_1 * r_2) * y_0 = 0` and
        `y_3 - (r_1 + r_2) * y_2 + (r_1 * r_2) * y_1 = 0`. -/
-theorem m190_s08_four_sample_hankel_prony_pv_recombination_extractor
-    {R : Type u} (CR : m177_CommRingCore R)
+theorem pv_s08_four_sample_hankel_prony_pv_recombination_extractor
+    {R : Type u} (CR : smc_CommRingCore R)
     (A1 A2 r1 r2 : R) :
     let y0 : R := CR.add A1 A2
     let y1 : R := CR.add (CR.mul A1 r1) (CR.mul A2 r2)
@@ -13215,15 +13215,15 @@ theorem m190_s08_four_sample_hankel_prony_pv_recombination_extractor
   exact ⟨hdet, hsingleA, hsingleR, hprony1, hprony2⟩
 
 /-- Three-wire conservative reversible Fredkin gate state. -/
-structure m190_s08_FredkinWire (R : Type u) where
+structure pv_s08_FredkinWire (R : Type u) where
   c : R
   a : R
   b : R
 
 /-- Generalized ring Fredkin gate:
     `fredkin(c, a, b) = (c, c*b + (1-c)*a, c*a + (1-c)*b)`. -/
-def m190_s08_fredkinGate {R : Type u} (CR : m177_CommRingCore R)
-    (w : m190_s08_FredkinWire R) : m190_s08_FredkinWire R :=
+def pv_s08_fredkinGate {R : Type u} (CR : smc_CommRingCore R)
+    (w : pv_s08_FredkinWire R) : pv_s08_FredkinWire R :=
   let c_bar := CR.sub CR.one w.c
   { c := w.c
     a := CR.add (CR.mul w.c w.b) (CR.mul c_bar w.a)
@@ -13232,26 +13232,26 @@ def m190_s08_fredkinGate {R : Type u} (CR : m177_CommRingCore R)
 
 
 
-private theorem m190_s08_of_mul_pos_to_div_lt {F : Type u} [OrderedField F]
+private theorem pv_s08_of_mul_pos_to_div_lt {F : Type u} [OrderedField F]
     (a b K : F) (ha : (0 : F) < a) (hK : (0 : F) < K)
     (hlt : b / a < K) :
     b / K < a := by
   have h1 : (b / a) * a < K * a := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hlt ha
   have hba : (b / a) * a = b := by
     rw [OrderedField.div_def, OrderedField.mul_assoc,
-        OrderedField.inv_mul_cancel (m190_s01_ne_of_gt ha), OrderedField.mul_one]
+        OrderedField.inv_mul_cancel (pv_s01_ne_of_gt ha), OrderedField.mul_one]
   rw [hba] at h1
   have hKinv_pos : (0 : F) < OrderedField.inv K := _root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hK
   have h2 : b * OrderedField.inv K < (K * a) * OrderedField.inv K :=
     _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h1 hKinv_pos
   have hKa : (K * a) * OrderedField.inv K = a := by
     rw [OrderedField.mul_comm K a, OrderedField.mul_assoc,
-        OrderedField.mul_inv_cancel (m190_s01_ne_of_gt hK), OrderedField.mul_one]
+        OrderedField.mul_inv_cancel (pv_s01_ne_of_gt hK), OrderedField.mul_one]
   rw [hKa, ← OrderedField.div_def] at h2
   exact h2
 
 /-- Irreversible CMOS MPPT bit-erasure deficit under dim-light solar harvesting. -/
-theorem m190_s08_irreversible_nand_bit_erasure_dim_solar_deficit_nogo
+theorem pv_s08_irreversible_nand_bit_erasure_dim_solar_deficit_nogo
     {F : Type u} [OrderedField F]
     (N_gates f_clk E_cv2 P_dim_pv : F)
     (hN_pos : (0 : F) < N_gates)
@@ -13281,22 +13281,22 @@ theorem m190_s08_irreversible_nand_bit_erasure_dim_solar_deficit_nogo
     3. Over any `[OrderedField F]`, `K`-step adiabatic charge recovery scales CMOS dissipation
        to `P_cmos / K` and achieves strictly positive net dim-light harvest `P_dim_pv - P_cmos / K > 0`
        whenever `K > P_cmos / P_dim_pv`. -/
-theorem m190_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
-    {R : Type u} (CR : m177_CommRingCore R) (w : m190_s08_FredkinWire R)
+theorem pv_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
+    {R : Type u} (CR : smc_CommRingCore R) (w : pv_s08_FredkinWire R)
     {F : Type u} [OrderedField F]
     (P_cmos P_dim_pv K : F)
     (hP_pv_pos : (0 : F) < P_dim_pv)
     (hP_cmos_pos : (0 : F) < P_cmos)
     (hK_pos : (0 : F) < K)
     (hK_gt : P_cmos / P_dim_pv < K) :
-    let w1 := m190_s08_fredkinGate CR w
+    let w1 := pv_s08_fredkinGate CR w
     CR.add (CR.add w1.c w1.a) w1.b = CR.add (CR.add w.c w.a) w.b ∧
-    (CR.mul w.c w.c = w.c → m190_s08_fredkinGate CR w1 = w) ∧
+    (CR.mul w.c w.c = w.c → pv_s08_fredkinGate CR w1 = w) ∧
     (0 : F) < P_dim_pv - P_cmos / K ∧
     (0 : F) < P_cmos / K := by
   have hcons :
-      CR.add (CR.add (m190_s08_fredkinGate CR w).c (m190_s08_fredkinGate CR w).a)
-             (m190_s08_fredkinGate CR w).b =
+      CR.add (CR.add (pv_s08_fredkinGate CR w).c (pv_s08_fredkinGate CR w).a)
+             (pv_s08_fredkinGate CR w).b =
       CR.add (CR.add w.c w.a) w.b := by
     let c_bar := CR.sub CR.one w.c
     have hsum_ab :
@@ -13330,7 +13330,7 @@ theorem m190_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
       _ = CR.add w.c (CR.add w.a w.b) := by rw [hsum_ab]
       _ = CR.add (CR.add w.c w.a) w.b := (CR.add_assoc _ _ _).symm
   have hinv : CR.mul w.c w.c = w.c →
-      m190_s08_fredkinGate CR (m190_s08_fredkinGate CR w) = w := fun hidem => by
+      pv_s08_fredkinGate CR (pv_s08_fredkinGate CR w) = w := fun hidem => by
     let c := w.c
     let c_bar := CR.sub CR.one c
     have hmul_zero_l : ∀ x : R, CR.mul CR.zero x = CR.zero := fun x => by
@@ -13389,12 +13389,12 @@ theorem m190_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
                (CR.mul c_bar (CR.add (CR.mul c w.a) (CR.mul c_bar w.b))) = w.b :=
       h_lin_swap w.b w.a
     cases w
-    dsimp [m190_s08_fredkinGate] at ha_back hb_back ⊢
-    exact congrArg (fun x => m190_s08_FredkinWire.mk c x _) ha_back |>.trans
-      (congrArg (fun y => m190_s08_FredkinWire.mk c _ y) hb_back)
+    dsimp [pv_s08_fredkinGate] at ha_back hb_back ⊢
+    exact congrArg (fun x => pv_s08_FredkinWire.mk c x _) ha_back |>.trans
+      (congrArg (fun y => pv_s08_FredkinWire.mk c _ y) hb_back)
   have hnet_pos : (0 : F) < P_dim_pv - P_cmos / K := by
     have hlt : P_cmos / K < P_dim_pv :=
-      m190_s08_of_mul_pos_to_div_lt P_dim_pv P_cmos K hP_pv_pos hK_pos hK_gt
+      pv_s08_of_mul_pos_to_div_lt P_dim_pv P_cmos K hP_pv_pos hK_pos hK_gt
     have h1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hlt (-(P_cmos / K))
     rw [OrderedField.add_neg_cancel] at h1
     rw [OrderedField.sub_def]
@@ -13408,63 +13408,63 @@ theorem m190_s08_reversible_fredkin_conservative_adiabatic_mppt_logic
 
 
 
-private theorem m190_s08_ring_mul_neg_self {R : Type u} (CR : m177_CommRingCore R)
+private theorem pv_s08_ring_mul_neg_self {R : Type u} (CR : smc_CommRingCore R)
     (a : R) : CR.mul (CR.neg a) (CR.neg a) = CR.mul a a := by
   rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul CR a (CR.neg a), _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR a a,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg CR]
 
 /-- Ring natural-number scalar via repeated addition. -/
-def m190_s08_rmul {R : Type u} (CR : m177_CommRingCore R) : Nat → R → R
+def pv_s08_rmul {R : Type u} (CR : smc_CommRingCore R) : Nat → R → R
   | 0, _ => CR.zero
-  | n + 1, x => CR.add (m190_s08_rmul CR n x) x
+  | n + 1, x => CR.add (pv_s08_rmul CR n x) x
 
-private theorem m190_s08_rmul_add {R : Type u} (CR : m177_CommRingCore R)
+private theorem pv_s08_rmul_add {R : Type u} (CR : smc_CommRingCore R)
     (m n : Nat) (x : R) :
-    CR.add (m190_s08_rmul CR m x) (m190_s08_rmul CR n x) = m190_s08_rmul CR (m + n) x := by
+    CR.add (pv_s08_rmul CR m x) (pv_s08_rmul CR n x) = pv_s08_rmul CR (m + n) x := by
   induction n with
   | zero => exact CR.add_zero _
   | succ k ih =>
-    calc CR.add (m190_s08_rmul CR m x) (CR.add (m190_s08_rmul CR k x) x)
-      _ = CR.add (CR.add (m190_s08_rmul CR m x) (m190_s08_rmul CR k x)) x :=
+    calc CR.add (pv_s08_rmul CR m x) (CR.add (pv_s08_rmul CR k x) x)
+      _ = CR.add (CR.add (pv_s08_rmul CR m x) (pv_s08_rmul CR k x)) x :=
             (CR.add_assoc _ _ _).symm
-      _ = CR.add (m190_s08_rmul CR (m + k) x) x := by rw [ih]
+      _ = CR.add (pv_s08_rmul CR (m + k) x) x := by rw [ih]
 
-private theorem m190_s08_rmul_mul_left {R : Type u} (CR : m177_CommRingCore R)
+private theorem pv_s08_rmul_mul_left {R : Type u} (CR : smc_CommRingCore R)
     (n : Nat) (g x : R) :
-    CR.mul g (m190_s08_rmul CR n x) = m190_s08_rmul CR n (CR.mul g x) := by
+    CR.mul g (pv_s08_rmul CR n x) = pv_s08_rmul CR n (CR.mul g x) := by
   induction n with
   | zero => exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR g
   | succ k ih =>
-    change CR.mul g (CR.add (m190_s08_rmul CR k x) x) =
-           CR.add (m190_s08_rmul CR k (CR.mul g x)) (CR.mul g x)
+    change CR.mul g (CR.add (pv_s08_rmul CR k x) x) =
+           CR.add (pv_s08_rmul CR k (CR.mul g x)) (CR.mul g x)
     rw [CR.left_distrib, ih]
 
-private theorem m190_s08_rmul_sq {R : Type u} (CR : m177_CommRingCore R)
+private theorem pv_s08_rmul_sq {R : Type u} (CR : smc_CommRingCore R)
     (n : Nat) (x : R) :
-    CR.mul (m190_s08_rmul CR n x) (m190_s08_rmul CR n x) =
-    m190_s08_rmul CR (n * n) (CR.mul x x) := by
+    CR.mul (pv_s08_rmul CR n x) (pv_s08_rmul CR n x) =
+    pv_s08_rmul CR (n * n) (CR.mul x x) := by
   have hmul_r : ∀ m : Nat, ∀ a b : R,
-      CR.mul (m190_s08_rmul CR m a) b = m190_s08_rmul CR m (CR.mul a b) := fun m a b => by
-    rw [CR.mul_comm, m190_s08_rmul_mul_left CR m b a, CR.mul_comm b a]
-  rw [hmul_r n x (m190_s08_rmul CR n x), m190_s08_rmul_mul_left CR n x x]
+      CR.mul (pv_s08_rmul CR m a) b = pv_s08_rmul CR m (CR.mul a b) := fun m a b => by
+    rw [CR.mul_comm, pv_s08_rmul_mul_left CR m b a, CR.mul_comm b a]
+  rw [hmul_r n x (pv_s08_rmul CR n x), pv_s08_rmul_mul_left CR n x x]
   have hnest : ∀ m k : Nat, ∀ z : R,
-      m190_s08_rmul CR m (m190_s08_rmul CR k z) = m190_s08_rmul CR (m * k) z := fun m k z => by
+      pv_s08_rmul CR m (pv_s08_rmul CR k z) = pv_s08_rmul CR (m * k) z := fun m k z => by
     induction m with
     | zero =>
       rw [Nat.zero_mul]
       rfl
     | succ j ih =>
       rw [Nat.succ_mul]
-      change CR.add (m190_s08_rmul CR j (m190_s08_rmul CR k z)) (m190_s08_rmul CR k z) =
-             m190_s08_rmul CR (j * k + k) z
-      rw [ih, m190_s08_rmul_add]
+      change CR.add (pv_s08_rmul CR j (pv_s08_rmul CR k z)) (pv_s08_rmul CR k z) =
+             pv_s08_rmul CR (j * k + k) z
+      rw [ih, pv_s08_rmul_add]
   exact hnest n n (CR.mul x x)
 
 
 /-- Side-by-side uninterdigitated 8-subcell solar strings `A` (`-7x, -5x, -3x, -x`)
     and `B` (`+x, +3x, +5x, +7x`) suffer exact linear wafer gradient mismatch
     `sum_A - sum_B = -32 * g1 * x ≠ 0` whenever `g1 ≠ 0` and `x ≠ 0`. -/
-theorem m190_s08_uninterdigitated_wafer_thermal_gradient_mismatch_nogo
+theorem pv_s08_uninterdigitated_wafer_thermal_gradient_mismatch_nogo
     {F : Type u} [OrderedField F]
     (T0 g1 x : F)
     (hg1_ne : g1 ≠ 0)
@@ -13478,7 +13478,7 @@ theorem m190_s08_uninterdigitated_wafer_thermal_gradient_mismatch_nogo
     let sumA := ((T (-(seven * x)) + T (-(five * x))) + T (-(three * x))) + T (-x)
     let sumB := ((T x + T (three * x)) + T (five * x)) + T (seven * x)
     sumA - sumB = -(thirty_two * (g1 * x)) ∧ sumA - sumB ≠ 0 := by
-  let CR : m177_CommRingCore F :=
+  let CR : smc_CommRingCore F :=
     { zero := OrderedField.zero
       one := OrderedField.one
       add := (· + ·)
@@ -13673,7 +13673,7 @@ theorem m190_s08_uninterdigitated_wafer_thermal_gradient_mismatch_nogo
     have h32_pos : (0 : F) < ((1 : F) + 1) * ((1 : F) + 1) * (((1 : F) + 1) * ((1 : F) + 1) * ((1 : F) + 1)) :=
       OrderedField.mul_pos h4_pos h8_pos
     have h32_ne : ((1 : F) + 1) * ((1 : F) + 1) * (((1 : F) + 1) * ((1 : F) + 1) * ((1 : F) + 1)) ≠ 0 :=
-      m190_s01_ne_of_gt h32_pos
+      pv_s01_ne_of_gt h32_pos
     have hgx_ne : g1 * x ≠ 0 := _root_.AxiomaticCircuits.shared_721_p177e_mul_ne_zero hg1_ne hx_ne
     have hp_ne : ((1 : F) + 1) * ((1 : F) + 1) * (((1 : F) + 1) * ((1 : F) + 1) * ((1 : F) + 1)) * (g1 * x) ≠ 0 :=
       _root_.AxiomaticCircuits.shared_721_p177e_mul_ne_zero h32_ne hgx_ne
@@ -13693,13 +13693,13 @@ theorem m190_s08_uninterdigitated_wafer_thermal_gradient_mismatch_nogo
 
 /-- Prouhet–Thue–Morse common-centroid 8-subcell array (`A-B-B-A-B-A-A-B`,
     `A` at `{-7x, -x, +3x, +5x}`, `B` at `{-5x, -3x, +x, +7x}`):
-    1. Over any `CR : m177_CommRingCore R`, annihilates constant, linear `g1`,
+    1. Over any `CR : smc_CommRingCore R`, annihilates constant, linear `g1`,
        and quadratic curvature `g2` mismatch identically (`sum_A - sum_B = 0`).
     2. Over any `[OrderedField F]`, pre-absorbing busbar trace inductance `L_trace`
        into `L_disc = L_target - L_trace` (`0 < L_trace < L_target`) yields
        `0 < L_disc` and exact resonant pole invariance `L_disc + L_trace = L_target`. -/
-theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
-    {R : Type u} (CR : m177_CommRingCore R)
+theorem pv_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
+    {R : Type u} (CR : smc_CommRingCore R)
     (T0 g1 g2 x : R)
     {F : Type u} [OrderedField F]
     (L_trace L_target : F)
@@ -13707,9 +13707,9 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
     (hL_lt : L_trace < L_target) :
     let T (u : R) : R := CR.add (CR.add T0 (CR.mul g1 u)) (CR.mul g2 (CR.mul u u))
     let p1 := x
-    let p3 := m190_s08_rmul CR 3 x
-    let p5 := m190_s08_rmul CR 5 x
-    let p7 := m190_s08_rmul CR 7 x
+    let p3 := pv_s08_rmul CR 3 x
+    let p5 := pv_s08_rmul CR 5 x
+    let p7 := pv_s08_rmul CR 7 x
     let sumA := CR.add (CR.add (T (CR.neg p7)) (T (CR.neg p1))) (CR.add (T p3) (T p5))
     let sumB := CR.add (CR.add (T (CR.neg p5)) (T (CR.neg p3))) (CR.add (T p1) (T p7))
     let L_disc := L_target - L_trace
@@ -13718,17 +13718,17 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
   have hnull :
       let T (u : R) : R := CR.add (CR.add T0 (CR.mul g1 u)) (CR.mul g2 (CR.mul u u))
       let p1 := x
-      let p3 := m190_s08_rmul CR 3 x
-      let p5 := m190_s08_rmul CR 5 x
-      let p7 := m190_s08_rmul CR 7 x
+      let p3 := pv_s08_rmul CR 3 x
+      let p5 := pv_s08_rmul CR 5 x
+      let p7 := pv_s08_rmul CR 7 x
       let sumA := CR.add (CR.add (T (CR.neg p7)) (T (CR.neg p1))) (CR.add (T p3) (T p5))
       let sumB := CR.add (CR.add (T (CR.neg p5)) (CR.neg (CR.zero))) CR.zero
       sumA = CR.add (CR.add (T (CR.neg p5)) (T (CR.neg p3))) (CR.add (T p1) (T p7)) := by
     dsimp only
     let p1 := x
-    let p3 := m190_s08_rmul CR 3 x
-    let p5 := m190_s08_rmul CR 5 x
-    let p7 := m190_s08_rmul CR 7 x
+    let p3 := pv_s08_rmul CR 3 x
+    let p5 := pv_s08_rmul CR 5 x
+    let p7 := pv_s08_rmul CR 7 x
     let c4 := CR.add (CR.add T0 T0) (CR.add T0 T0)
     have hsplit : ∀ u1 u2 u3 u4 : R,
         CR.add (CR.add (CR.add (CR.add T0 (CR.mul g1 u1)) (CR.mul g2 (CR.mul u1 u1)))
@@ -13767,34 +13767,34 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
     have hlinA :
         CR.add (CR.add (CR.mul g1 (CR.neg p7)) (CR.mul g1 (CR.neg p1)))
                (CR.add (CR.mul g1 p3) (CR.mul g1 p5)) = CR.zero := by
-      have hp1 : p1 = m190_s08_rmul CR 1 x := by
+      have hp1 : p1 = pv_s08_rmul CR 1 x := by
         show x = CR.add CR.zero x
         rw [CR.add_comm CR.zero, CR.add_zero]
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR g1 p7, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR g1 p1,
           ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add CR]
-      have h71 : CR.add (CR.mul g1 p7) (CR.mul g1 p1) = m190_s08_rmul CR 8 (CR.mul g1 x) := by
+      have h71 : CR.add (CR.mul g1 p7) (CR.mul g1 p1) = pv_s08_rmul CR 8 (CR.mul g1 x) := by
         rw [hp1,
-            m190_s08_rmul_mul_left CR 7 g1 x, m190_s08_rmul_mul_left CR 1 g1 x,
-            m190_s08_rmul_add CR 7 1]
-      have h35 : CR.add (CR.mul g1 p3) (CR.mul g1 p5) = m190_s08_rmul CR 8 (CR.mul g1 x) := by
-        rw [m190_s08_rmul_mul_left CR 3 g1 x, m190_s08_rmul_mul_left CR 5 g1 x,
-            m190_s08_rmul_add CR 3 5]
+            pv_s08_rmul_mul_left CR 7 g1 x, pv_s08_rmul_mul_left CR 1 g1 x,
+            pv_s08_rmul_add CR 7 1]
+      have h35 : CR.add (CR.mul g1 p3) (CR.mul g1 p5) = pv_s08_rmul CR 8 (CR.mul g1 x) := by
+        rw [pv_s08_rmul_mul_left CR 3 g1 x, pv_s08_rmul_mul_left CR 5 g1 x,
+            pv_s08_rmul_add CR 3 5]
       rw [h71, h35, CR.neg_add_cancel]
     have hlinB :
         CR.add (CR.add (CR.mul g1 (CR.neg p5)) (CR.mul g1 (CR.neg p3)))
                (CR.add (CR.mul g1 p1) (CR.mul g1 p7)) = CR.zero := by
-      have hp1 : p1 = m190_s08_rmul CR 1 x := by
+      have hp1 : p1 = pv_s08_rmul CR 1 x := by
         show x = CR.add CR.zero x
         rw [CR.add_comm CR.zero, CR.add_zero]
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR g1 p5, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg CR g1 p3,
           ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add CR]
-      have h53 : CR.add (CR.mul g1 p5) (CR.mul g1 p3) = m190_s08_rmul CR 8 (CR.mul g1 x) := by
-        rw [m190_s08_rmul_mul_left CR 5 g1 x, m190_s08_rmul_mul_left CR 3 g1 x,
-            m190_s08_rmul_add CR 5 3]
-      have h17 : CR.add (CR.mul g1 p1) (CR.mul g1 p7) = m190_s08_rmul CR 8 (CR.mul g1 x) := by
+      have h53 : CR.add (CR.mul g1 p5) (CR.mul g1 p3) = pv_s08_rmul CR 8 (CR.mul g1 x) := by
+        rw [pv_s08_rmul_mul_left CR 5 g1 x, pv_s08_rmul_mul_left CR 3 g1 x,
+            pv_s08_rmul_add CR 5 3]
+      have h17 : CR.add (CR.mul g1 p1) (CR.mul g1 p7) = pv_s08_rmul CR 8 (CR.mul g1 x) := by
         rw [hp1,
-            m190_s08_rmul_mul_left CR 1 g1 x, m190_s08_rmul_mul_left CR 7 g1 x,
-            m190_s08_rmul_add CR 1 7]
+            pv_s08_rmul_mul_left CR 1 g1 x, pv_s08_rmul_mul_left CR 7 g1 x,
+            pv_s08_rmul_add CR 1 7]
       rw [h53, h17, CR.neg_add_cancel]
     have hquad_eq :
         CR.add (CR.add (CR.mul g2 (CR.mul (CR.neg p7) (CR.neg p7)))
@@ -13803,8 +13803,8 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
         CR.add (CR.add (CR.mul g2 (CR.mul (CR.neg p5) (CR.neg p5)))
                        (CR.mul g2 (CR.mul (CR.neg p3) (CR.neg p3))))
                (CR.add (CR.mul g2 (CR.mul p1 p1)) (CR.mul g2 (CR.mul p7 p7))) := by
-      rw [m190_s08_ring_mul_neg_self CR p7, m190_s08_ring_mul_neg_self CR p1,
-          m190_s08_ring_mul_neg_self CR p5, m190_s08_ring_mul_neg_self CR p3]
+      rw [pv_s08_ring_mul_neg_self CR p7, pv_s08_ring_mul_neg_self CR p1,
+          pv_s08_ring_mul_neg_self CR p5, pv_s08_ring_mul_neg_self CR p3]
       rw [CR.add_comm (CR.add (CR.mul g2 (CR.mul p5 p5)) (CR.mul g2 (CR.mul p3 p3)))
                       (CR.add (CR.mul g2 (CR.mul p1 p1)) (CR.mul g2 (CR.mul p7 p7))),
           CR.add_comm (CR.mul g2 (CR.mul p1 p1)) (CR.mul g2 (CR.mul p7 p7)),
@@ -13815,9 +13815,9 @@ theorem m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
   have hsub_zero :
       let T (u : R) : R := CR.add (CR.add T0 (CR.mul g1 u)) (CR.mul g2 (CR.mul u u))
       let p1 := x
-      let p3 := m190_s08_rmul CR 3 x
-      let p5 := m190_s08_rmul CR 5 x
-      let p7 := m190_s08_rmul CR 7 x
+      let p3 := pv_s08_rmul CR 3 x
+      let p5 := pv_s08_rmul CR 5 x
+      let p7 := pv_s08_rmul CR 7 x
       let sumA := CR.add (CR.add (T (CR.neg p7)) (T (CR.neg p1))) (CR.add (T p3) (T p5))
       let sumB := CR.add (CR.add (T (CR.neg p5)) (T (CR.neg p3))) (CR.add (T p1) (T p7))
       CR.sub sumA sumB = CR.zero := by
@@ -13849,7 +13849,7 @@ set_option autoImplicit false
 
 
 /-!
-# Track S09 (`m190_s09_*`):
+# Track S09 (`pv_s09_*`):
 # Unified Purcell-Notch `V_oc` Super-Boost, `M = L_2` Zero-Ripple Solar Extraction,
 # & Heaviside–Pupin Distortionless Distributed IBC Solar Finger Waveguide
 
@@ -13858,15 +13858,15 @@ Strict purity: `0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`,
 `0 simp`, `0 funext`, `-DwarningAsError=true`.
 -/
 
-/-! ## Section 1: Minimal `NonOrderedField` & `OrderedField` Algebraic Helpers (`m190_s09_*`) -/
+/-! ## Section 1: Minimal `NonOrderedField` & `OrderedField` Algebraic Helpers (`pv_s09_*`) -/
 
-def m190_s09_nofSq {K : Type u} [NonOrderedField K] (x : K) : K := x * x
+def pv_s09_nofSq {K : Type u} [NonOrderedField K] (x : K) : K := x * x
 
-def m190_s09_pvLoadCurrent {F : Type u} [OrderedField F] (i_D : F → F) (G_sh I_ph v : F) : F :=
+def pv_s09_pvLoadCurrent {F : Type u} [OrderedField F] (i_D : F → F) (G_sh I_ph v : F) : F :=
   I_ph - (i_D v + G_sh * v)
 
-def m190_s09_pvHarvestedPower {F : Type u} [OrderedField F] (i_D : F → F) (G_sh I_ph v : F) : F :=
-  v * m190_s09_pvLoadCurrent i_D G_sh I_ph v
+def pv_s09_pvHarvestedPower {F : Type u} [OrderedField F] (i_D : F → F) (G_sh I_ph v : F) : F :=
+  v * pv_s09_pvLoadCurrent i_D G_sh I_ph v
 
 section M190S09NonOrderedHelpers
 
@@ -13886,17 +13886,17 @@ variable {K : Type u} [NonOrderedField K]
 
 
 /-- **Task 1 (C.1): Order-Free Coupled-Inductor Zero-Input-Ripple Steering over ANY `NonOrderedField K`**. -/
-theorem m190_s09_nof_coupled_inductor_zero_input_ripple
+theorem pv_s09_nof_coupled_inductor_zero_input_ripple
     {L1 L2 v_sw di1 di2 : K}
     (hL2 : L2 ≠ NonOrderedField.zero) (hdiff : L1 - L2 ≠ NonOrderedField.zero) :
-    (L1 * L2 - m190_s09_nofSq L2 = L2 * (L1 - L2)) ∧
-    (L1 * L2 - m190_s09_nofSq L2 ≠ NonOrderedField.zero) ∧
+    (L1 * L2 - pv_s09_nofSq L2 = L2 * (L1 - L2)) ∧
+    (L1 * L2 - pv_s09_nofSq L2 ≠ NonOrderedField.zero) ∧
     ((L1 * di1 + L2 * di2 = v_sw ∧ L2 * di1 + L2 * di2 = v_sw) ↔
       (di1 = NonOrderedField.zero ∧ di2 = v_sw / L2)) := by
-  have hdet_eq : L1 * L2 - m190_s09_nofSq L2 = L2 * (L1 - L2) := by
-    unfold m190_s09_nofSq
+  have hdet_eq : L1 * L2 - pv_s09_nofSq L2 = L2 * (L1 - L2) := by
+    unfold pv_s09_nofSq
     rw [NonOrderedField.mul_comm L1 L2, ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub]
-  have hdet_ne : L1 * L2 - m190_s09_nofSq L2 ≠ NonOrderedField.zero := by
+  have hdet_ne : L1 * L2 - pv_s09_nofSq L2 ≠ NonOrderedField.zero := by
     rw [hdet_eq]
     exact _root_.AxiomaticCircuits.mul_ne_zero hL2 hdiff
   refine ⟨hdet_eq, hdet_ne, ?_⟩
@@ -13948,10 +13948,10 @@ theorem m190_s09_nof_coupled_inductor_zero_input_ripple
     exact ⟨rfl, rfl⟩
 
 /-- **Task 1 (C.2): Order-Free Intrinsic Purcell-Notch Transmission Zero over ANY `NonOrderedField K`**. -/
-theorem m190_s09_nof_purcell_notch_transmission_zero
+theorem pv_s09_nof_purcell_notch_transmission_zero
     {C_f L_r C_r w_gap : K}
-    (hDg : NonOrderedField.one + m190_s09_nofSq w_gap * (L_r * C_r) ≠ NonOrderedField.zero) :
-    let D := fun w : K => NonOrderedField.one + m190_s09_nofSq w * (L_r * C_r)
+    (hDg : NonOrderedField.one + pv_s09_nofSq w_gap * (L_r * C_r) ≠ NonOrderedField.zero) :
+    let D := fun w : K => NonOrderedField.one + pv_s09_nofSq w * (L_r * C_r)
     let M_cpl := C_f * D w_gap
     let Y_esc := fun w : K => w * (C_f - M_cpl / D w)
     Y_esc w_gap = NonOrderedField.zero := by
@@ -13962,29 +13962,29 @@ theorem m190_s09_nof_purcell_notch_transmission_zero
 
 end M190S09NonOrderedHelpers
 
-/-! ## Section 2: Core Theorems on Live `OrderedField F` (`m190_s09_*`) -/
+/-! ## Section 2: Core Theorems on Live `OrderedField F` (`pv_s09_*`) -/
 
 section M190S09OrderedField
 
 variable {F : Type u} [OrderedField F]
 
 
-theorem m190_s09_of_add_lt_add_left_zero {a b : F} (ha : (0 : F) < a) : b < b + a := by
+theorem pv_s09_of_add_lt_add_left_zero {a b : F} (ha : (0 : F) < a) : b < b + a := by
   have h := OrderedField.add_lt_add_left ha b
   rw [add_zero] at h
   exact h
 
-theorem m190_s09_of_le_of_eq {a b : F} (h : a = b) : a ≤ b :=
+theorem pv_s09_of_le_of_eq {a b : F} (h : a = b) : a ≤ b :=
   (le_iff_lt_or_eq a b).mpr (Or.inr h)
 
 
 
 
 
-theorem m190_s09_of_pvLoadCurrent_diff (i_D : F → F) (G_sh I_ph v1 v2 : F) :
-    m190_s09_pvLoadCurrent i_D G_sh I_ph v1 - m190_s09_pvLoadCurrent i_D G_sh I_ph v2 =
+theorem pv_s09_of_pvLoadCurrent_diff (i_D : F → F) (G_sh I_ph v1 v2 : F) :
+    pv_s09_pvLoadCurrent i_D G_sh I_ph v1 - pv_s09_pvLoadCurrent i_D G_sh I_ph v2 =
       (i_D v2 - i_D v1) + G_sh * (v2 - v1) := by
-  unfold m190_s09_pvLoadCurrent
+  unfold pv_s09_pvLoadCurrent
   calc (I_ph - (i_D v1 + G_sh * v1)) - (I_ph - (i_D v2 + G_sh * v2))
     _ = (i_D v2 + G_sh * v2) - (i_D v1 + G_sh * v1) :=
         _root_.AxiomaticCircuits.shared_421_s09_of_sub_sub_sub_cancel_left I_ph (i_D v1 + G_sh * v1) (i_D v2 + G_sh * v2)
@@ -13993,16 +13993,16 @@ theorem m190_s09_of_pvLoadCurrent_diff (i_D : F → F) (G_sh I_ph v1 v2 : F) :
     _ = (i_D v2 - i_D v1) + G_sh * (v2 - v1) := by rw [← mul_sub]
 
 /-- **Ported `M41` Bregman Quadratic Power Deficit Identity on live `OrderedField F`**. -/
-theorem m190_s09_m41_bregman_quadratic_identity
+theorem pv_s09_pvPn_bregman_quadratic_identity
     (i_D : F → F) (G_sh I_ph v_mpp g_D_tan v : F)
-    (h_inc_cond : m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp = v_mpp * (g_D_tan + G_sh)) :
-    m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp - m190_s09_pvHarvestedPower i_D G_sh I_ph v =
+    (h_inc_cond : pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp = v_mpp * (g_D_tan + G_sh)) :
+    pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp - pv_s09_pvHarvestedPower i_D G_sh I_ph v =
       (g_D_tan + G_sh) * sq (v - v_mpp) +
       v * ((i_D v - i_D v_mpp) - (v - v_mpp) * g_D_tan) := by
   have h_diff_split :
-      m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - m190_s09_pvLoadCurrent i_D G_sh I_ph v =
+      pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - pv_s09_pvLoadCurrent i_D G_sh I_ph v =
         ((i_D v - i_D v_mpp) - (v - v_mpp) * g_D_tan) + (v - v_mpp) * (g_D_tan + G_sh) := by
-    rw [m190_s09_of_pvLoadCurrent_diff, mul_add (v - v_mpp) g_D_tan G_sh,
+    rw [pv_s09_of_pvLoadCurrent_diff, mul_add (v - v_mpp) g_D_tan G_sh,
         ← add_assoc ((i_D v - i_D v_mpp) - (v - v_mpp) * g_D_tan),
         sub_add_cancel, mul_comm (v - v_mpp) G_sh]
   have h_quad_combine : ∀ G_tot : F,
@@ -14020,13 +14020,13 @@ theorem m190_s09_m41_bregman_quadratic_identity
               mul_assoc G_tot (v - v_mpp) v_mpp]
       _ = (G_tot * (v - v_mpp)) * (v - v_mpp) := (mul_sub _ v v_mpp).symm
       _ = G_tot * ((v - v_mpp) * (v - v_mpp)) := mul_assoc G_tot _ _
-  unfold m190_s09_pvHarvestedPower
-  calc v_mpp * m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - v * m190_s09_pvLoadCurrent i_D G_sh I_ph v
-    _ = (v_mpp * m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - v * m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp) +
-          (v * m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - v * m190_s09_pvLoadCurrent i_D G_sh I_ph v) :=
+  unfold pv_s09_pvHarvestedPower
+  calc v_mpp * pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - v * pv_s09_pvLoadCurrent i_D G_sh I_ph v
+    _ = (v_mpp * pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - v * pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp) +
+          (v * pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - v * pv_s09_pvLoadCurrent i_D G_sh I_ph v) :=
         (sub_add_sub_cancel _ _ _).symm
-    _ = (v_mpp - v) * m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp +
-          v * (m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - m190_s09_pvLoadCurrent i_D G_sh I_ph v) := by
+    _ = (v_mpp - v) * pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp +
+          v * (pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp - pv_s09_pvLoadCurrent i_D G_sh I_ph v) := by
         rw [← sub_mul, ← mul_sub]
     _ = (v_mpp - v) * (v_mpp * (g_D_tan + G_sh)) +
           v * (((i_D v - i_D v_mpp) - (v - v_mpp) * g_D_tan) + (v - v_mpp) * (g_D_tan + G_sh)) := by
@@ -14044,7 +14044,7 @@ theorem m190_s09_m41_bregman_quadratic_identity
         rw [h_quad_combine (g_D_tan + G_sh)]
 
 /-- **Task 1 (A.1): Unfiltered Radiative Escape Strictly Depresses Open-Circuit Voltage `V_oc`**. -/
-theorem m190_s09_unfiltered_radiative_escape_depresses_voc
+theorem pv_s09_unfiltered_radiative_escape_depresses_voc
     {f : F → F} {I_nr I_rad_escape I_ph V_oc_bare V_oc_ideal : F}
     (hf_mono : ∀ a b : F, a < b → f a < f b)
     (hI_nr : (0 : F) < I_nr) (hI_rad : (0 : F) < I_rad_escape)
@@ -14054,7 +14054,7 @@ theorem m190_s09_unfiltered_radiative_escape_depresses_voc
     (I_nr < I_nr + I_rad_escape) ∧
     (f V_oc_bare < f V_oc_ideal) ∧
     (V_oc_bare < V_oc_ideal) := by
-  have hI_eff_gt : I_nr < I_nr + I_rad_escape := m190_s09_of_add_lt_add_left_zero hI_rad
+  have hI_eff_gt : I_nr < I_nr + I_rad_escape := pv_s09_of_add_lt_add_left_zero hI_rad
   have hI_eff_pos : (0 : F) < I_nr + I_rad_escape := OrderedField.lt_trans hI_nr hI_eff_gt
   have hf_bare_pos : (0 : F) < f V_oc_bare := by
     cases _root_.AxiomaticCircuits.OrderedField.lt_trichotomy (0 : F) (f V_oc_bare) with
@@ -14094,26 +14094,26 @@ theorem m190_s09_unfiltered_radiative_escape_depresses_voc
   exact ⟨hI_eff_gt, hf_lt, hV_lt⟩
 
 /-- **Task 1 (A.2): AC Terminal-Ripple Bregman Modulation Loss No-Go**. -/
-theorem m190_s09_ac_ripple_bregman_loss_nogo
+theorem pv_s09_ac_ripple_bregman_loss_nogo
     {i_D : F → F} {G_sh I_ph v_mpp g_D_tan dv : F}
-    (h_inc_cond : m190_s09_pvLoadCurrent i_D G_sh I_ph v_mpp = v_mpp * (g_D_tan + G_sh))
+    (h_inc_cond : pv_s09_pvLoadCurrent i_D G_sh I_ph v_mpp = v_mpp * (g_D_tan + G_sh))
     (h_tan_plus : (dv * g_D_tan) ≤ (i_D (v_mpp + dv) - i_D v_mpp))
     (h_tan_minus : ((-dv) * g_D_tan) ≤ (i_D (v_mpp - dv) - i_D v_mpp))
     (h_mid_secant : (0 : F) ≤ dv * ((i_D (v_mpp + dv) - i_D (v_mpp - dv)) - (2 : F) * (g_D_tan * dv)))
     (hG_pos : (0 : F) < g_D_tan + G_sh)
     (hv_pos : (0 : F) < v_mpp)
     (hdv_ne : dv ≠ (0 : F)) :
-    let P_mpp := m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp
-    let P_avg := (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
-                  m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)
+    let P_mpp := pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp
+    let P_avg := (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
+                  pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)
     let Breg_lb := (g_D_tan + G_sh) * sq dv +
       (dv * ((i_D (v_mpp + dv) - i_D (v_mpp - dv)) - (2 : F) * (g_D_tan * dv))) / (2 : F)
     (Breg_lb ≤ P_mpp - P_avg) ∧ ((0 : F) < Breg_lb) ∧ (P_avg < P_mpp) := by
   dsimp only
   have h2ne : (2 : F) ≠ 0 := two_ne_zero
   have h2pos : (0 : F) < (2 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
-  have hp := m190_s09_m41_bregman_quadratic_identity i_D G_sh I_ph v_mpp g_D_tan (v_mpp + dv) h_inc_cond
-  have hm := m190_s09_m41_bregman_quadratic_identity i_D G_sh I_ph v_mpp g_D_tan (v_mpp - dv) h_inc_cond
+  have hp := pv_s09_pvPn_bregman_quadratic_identity i_D G_sh I_ph v_mpp g_D_tan (v_mpp + dv) h_inc_cond
+  have hm := pv_s09_pvPn_bregman_quadratic_identity i_D G_sh I_ph v_mpp g_D_tan (v_mpp - dv) h_inc_cond
   have hd_p : (v_mpp + dv) - v_mpp = dv := by
     rw [sub_eq_add_neg, add_comm v_mpp dv, add_assoc, add_neg_cancel, add_zero]
   have hd_m : (v_mpp - dv) - v_mpp = -dv := by
@@ -14128,11 +14128,11 @@ theorem m190_s09_ac_ripple_bregman_loss_nogo
   have hd_p_nn : (0 : F) ≤ d_p := by
     cases (le_iff_lt_or_eq _ _).mp h_tan_plus with
     | inl hlt => exact le_of_lt (sub_pos_of_lt hlt)
-    | inr heq => exact m190_s09_of_le_of_eq (by change (0 : F) = (i_D (v_mpp + dv) - i_D v_mpp) - dv * g_D_tan; rw [← heq, sub_self])
+    | inr heq => exact pv_s09_of_le_of_eq (by change (0 : F) = (i_D (v_mpp + dv) - i_D v_mpp) - dv * g_D_tan; rw [← heq, sub_self])
   have hd_m_nn : (0 : F) ≤ d_m := by
     cases (le_iff_lt_or_eq _ _).mp h_tan_minus with
     | inl hlt => exact le_of_lt (sub_pos_of_lt hlt)
-    | inr heq => exact m190_s09_of_le_of_eq (by change (0 : F) = (i_D (v_mpp - dv) - i_D v_mpp) - (-dv) * g_D_tan; rw [← heq, sub_self])
+    | inr heq => exact pv_s09_of_le_of_eq (by change (0 : F) = (i_D (v_mpp - dv) - i_D v_mpp) - (-dv) * g_D_tan; rw [← heq, sub_self])
   have hdiff_dp_dm : d_p - d_m = (i_D (v_mpp + dv) - i_D (v_mpp - dv)) - (2 : F) * (g_D_tan * dv) := by
     change ((i_D (v_mpp + dv) - i_D v_mpp) - dv * g_D_tan) -
            ((i_D (v_mpp - dv) - i_D v_mpp) - (-dv) * g_D_tan) = _
@@ -14159,11 +14159,11 @@ theorem m190_s09_ac_ripple_bregman_loss_nogo
       _ = (i_D (v_mpp + dv) - i_D (v_mpp - dv)) - (2 : F) * (g_D_tan * dv) := by
           rw [← neg_add, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul, ← sub_eq_add_neg]
   have h2_gap :
-      (2 : F) * (m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
-        (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
-         m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)) =
+      (2 : F) * (pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
+        (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
+         pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)) =
       (2 : F) * ((g_D_tan + G_sh) * sq dv) + dv * (d_p - d_m) + v_mpp * (d_p + d_m) := by
-    rw [mul_sub, mul_div_cancel_left _ h2ne, _root_.AxiomaticCircuits.shared_485_p06_two_mul (m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp),
+    rw [mul_sub, mul_div_cancel_left _ h2ne, _root_.AxiomaticCircuits.shared_485_p06_two_mul (pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp),
         ← sub_add_sub_comm, hp, hm]
     calc ((g_D_tan + G_sh) * sq dv + (v_mpp + dv) * d_p) +
          ((g_D_tan + G_sh) * sq dv + (v_mpp - dv) * d_m)
@@ -14188,23 +14188,23 @@ theorem m190_s09_ac_ripple_bregman_loss_nogo
     mul_nonneg (le_of_lt hv_pos) (add_nonneg hd_p_nn hd_m_nn)
   have h_le :
       (g_D_tan + G_sh) * sq dv + (dv * (d_p - d_m)) / (2 : F) ≤
-      m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
-        (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
-         m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F) := by
+      pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
+        (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
+         pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F) := by
     cases (le_iff_lt_or_eq _ _).mp h_mid_term_nn with
     | inl hpos =>
       apply le_of_lt
       have hlt2 : (2 : F) * ((g_D_tan + G_sh) * sq dv + (dv * (d_p - d_m)) / (2 : F)) <
-          (2 : F) * (m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
-            (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
-             m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)) := by
+          (2 : F) * (pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
+            (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
+             pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)) := by
         rw [h2_lb, h2_gap]
-        exact m190_s09_of_add_lt_add_left_zero hpos
+        exact pv_s09_of_add_lt_add_left_zero hpos
       cases _root_.AxiomaticCircuits.OrderedField.lt_trichotomy
         ((g_D_tan + G_sh) * sq dv + (dv * (d_p - d_m)) / (2 : F))
-        (m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
-          (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
-           m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)) with
+        (pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
+          (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
+           pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F)) with
       | inl h => exact h
       | inr h =>
         cases h with
@@ -14213,7 +14213,7 @@ theorem m190_s09_ac_ripple_bregman_loss_nogo
           exact False.elim (OrderedField.lt_irrefl _
             (OrderedField.lt_trans hlt2 (mul_lt_mul_of_pos_left hgt h2pos)))
     | inr hzero =>
-      apply m190_s09_of_le_of_eq
+      apply pv_s09_of_le_of_eq
       apply _root_.AxiomaticCircuits.ord_mul_left_cancel h2ne
       rw [h2_lb, h2_gap, ← hzero, add_zero]
   have h_quad_pos : (0 : F) < (g_D_tan + G_sh) * sq dv :=
@@ -14224,9 +14224,9 @@ theorem m190_s09_ac_ripple_bregman_loss_nogo
   have h_lb_pos : (0 : F) < (g_D_tan + G_sh) * sq dv + (dv * (d_p - d_m)) / (2 : F) :=
     add_pos_of_pos_of_nonneg h_quad_pos h_sec_nn
   have h_gap_pos : (0 : F) <
-      m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
-        (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
-         m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F) := by
+      pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
+        (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + dv) +
+         pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - dv)) / (2 : F) := by
     cases (le_iff_lt_or_eq _ _).mp h_le with
     | inl hlt => exact OrderedField.lt_trans h_lb_pos hlt
     | inr heq => rw [← heq]; exact h_lb_pos
@@ -14234,7 +14234,7 @@ theorem m190_s09_ac_ripple_bregman_loss_nogo
   exact ⟨h_le, h_lb_pos, lt_of_sub_pos h_gap_pos⟩
 
 /-- **Task 1 (B.1): Intrinsic Purcell-Notch & `K`-Stage Bragg Photon-Recycled `V_oc` Super-Boost**. -/
-theorem m190_s09_purcell_notch_and_bragg_voc_super_boost
+theorem pv_s09_purcell_notch_and_bragg_voc_super_boost
     {f : F → F} {C_f L_r C_r w_gap w_sun I_nr I_rad rho I_ph V_oc_bare V_oc_purcell : F}
     (hf_mono : ∀ a b : F, a < b → f a < f b)
     (hCf : (0 : F) < C_f) (hLr : (0 : F) < L_r) (hCr : (0 : F) < C_r)
@@ -14242,14 +14242,14 @@ theorem m190_s09_purcell_notch_and_bragg_voc_super_boost
     (hI_nr : (0 : F) < I_nr) (hI_rad : (0 : F) < I_rad)
     (hr0 : (0 : F) < rho) (hr1 : rho < (1 : F))
     (hI_ph : (0 : F) < I_ph) (K : Nat)
-    (h_bare : (I_nr + I_rad * m190_s03_powF rho K) * f V_oc_bare = I_ph)
-    (h_purcell : (I_nr + I_rad * m190_s03_powF rho (K + 1)) * f V_oc_purcell = I_ph) :
+    (h_bare : (I_nr + I_rad * pv_s03_powF rho K) * f V_oc_bare = I_ph)
+    (h_purcell : (I_nr + I_rad * pv_s03_powF rho (K + 1)) * f V_oc_purcell = I_ph) :
     let D := fun w : F => (1 : F) + sq w * (L_r * C_r)
     let M_cpl := C_f * D w_gap
     let Y_esc := fun w : F => w * (C_f - M_cpl / D w)
     Y_esc w_gap = (0 : F) ∧
     ((0 : F) < Y_esc w_sun) ∧
-    (I_rad * m190_s03_powF rho (K + 1) < I_rad * m190_s03_powF rho K) ∧
+    (I_rad * pv_s03_powF rho (K + 1) < I_rad * pv_s03_powF rho K) ∧
     (V_oc_bare < V_oc_purcell) := by
   dsimp only
   have hLC : (0 : F) < L_r * C_r := OrderedField.mul_pos hLr hCr
@@ -14292,35 +14292,35 @@ theorem m190_s09_purcell_notch_and_bragg_voc_super_boost
     rw [h_Y_sun_eq]
     exact OrderedField.mul_pos hws
       (div_pos (OrderedField.mul_pos hCf (OrderedField.mul_pos (sub_pos_of_lt h_sq_lt) hLC)) hDs_pos)
-  have h_pow_pos : ∀ n : Nat, (0 : F) < m190_s03_powF rho n := by
+  have h_pow_pos : ∀ n : Nat, (0 : F) < pv_s03_powF rho n := by
     intro n
     induction n with
     | zero => exact OrderedField.zero_lt_one
     | succ m ih => exact OrderedField.mul_pos ih hr0
-  have h_bragg_drop : I_rad * m190_s03_powF rho (K + 1) < I_rad * m190_s03_powF rho K := by
-    show I_rad * (m190_s03_powF rho K * rho) < I_rad * m190_s03_powF rho K
+  have h_bragg_drop : I_rad * pv_s03_powF rho (K + 1) < I_rad * pv_s03_powF rho K := by
+    show I_rad * (pv_s03_powF rho K * rho) < I_rad * pv_s03_powF rho K
     apply mul_lt_mul_of_pos_left _ hI_rad
     have h := mul_lt_mul_of_pos_left hr1 (h_pow_pos K)
     rw [mul_one] at h
     exact h
-  have h_eff_nr : (0 : F) < I_nr + I_rad * m190_s03_powF rho (K + 1) :=
+  have h_eff_nr : (0 : F) < I_nr + I_rad * pv_s03_powF rho (K + 1) :=
     add_pos hI_nr (OrderedField.mul_pos hI_rad (h_pow_pos (K + 1)))
-  have h_delta_rad : (0 : F) < I_rad * m190_s03_powF rho K - I_rad * m190_s03_powF rho (K + 1) :=
+  have h_delta_rad : (0 : F) < I_rad * pv_s03_powF rho K - I_rad * pv_s03_powF rho (K + 1) :=
     sub_pos_of_lt h_bragg_drop
   have h_rewrite_bare :
-      ((I_nr + I_rad * m190_s03_powF rho (K + 1)) +
-        (I_rad * m190_s03_powF rho K - I_rad * m190_s03_powF rho (K + 1))) * f V_oc_bare = I_ph := by
-    have heq : (I_nr + I_rad * m190_s03_powF rho (K + 1)) +
-        (I_rad * m190_s03_powF rho K - I_rad * m190_s03_powF rho (K + 1)) =
-        I_nr + I_rad * m190_s03_powF rho K := by
-      rw [add_assoc, add_comm (I_rad * m190_s03_powF rho (K + 1)), sub_add_cancel]
+      ((I_nr + I_rad * pv_s03_powF rho (K + 1)) +
+        (I_rad * pv_s03_powF rho K - I_rad * pv_s03_powF rho (K + 1))) * f V_oc_bare = I_ph := by
+    have heq : (I_nr + I_rad * pv_s03_powF rho (K + 1)) +
+        (I_rad * pv_s03_powF rho K - I_rad * pv_s03_powF rho (K + 1)) =
+        I_nr + I_rad * pv_s03_powF rho K := by
+      rw [add_assoc, add_comm (I_rad * pv_s03_powF rho (K + 1)), sub_add_cancel]
     rw [heq]; exact h_bare
-  have h_voc := m190_s09_unfiltered_radiative_escape_depresses_voc
+  have h_voc := pv_s09_unfiltered_radiative_escape_depresses_voc
     hf_mono h_eff_nr h_delta_rad hI_ph h_rewrite_bare h_purcell
   exact ⟨h_zero, h_sun_pos, h_bragg_drop, h_voc.2.2⟩
 
 /-- **Task 1 (B.2): `M = L_2` Zero-Input-Ripple Solar Extraction Eliminates 100% of AC Bregman Loss**. -/
-theorem m190_s09_coupled_inductor_zero_ripple_zero_bregman_loss
+theorem pv_s09_coupled_inductor_zero_ripple_zero_bregman_loss
     {i_D : F → F} {G_sh I_ph v_mpp L1 L2 v_sw di_pv di_aux : F}
     (hL2 : (0 : F) < L2) (hL21 : L2 < L1)
     (hfar : L1 * di_pv + L2 * di_aux = v_sw ∧ L2 * di_pv + L2 * di_aux = v_sw) :
@@ -14328,29 +14328,29 @@ theorem m190_s09_coupled_inductor_zero_ripple_zero_bregman_loss
     ((0 : F) < L1 * L2 - sq L2) ∧
     (di_pv = (0 : F)) ∧
     (di_aux = v_sw / L2) ∧
-    (m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
-      (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + di_pv) +
-       m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - di_pv)) / (2 : F) = (0 : F)) := by
+    (pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
+      (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + di_pv) +
+       pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - di_pv)) / (2 : F) = (0 : F)) := by
   have hdiff_pos : (0 : F) < L1 - L2 := sub_pos_of_lt hL21
   have hdet_eq : L1 * L2 - sq L2 = L2 * (L1 - L2) := by
     unfold sq; rw [mul_comm L1 L2, ← mul_sub]
   have hdet_pos : (0 : F) < L1 * L2 - sq L2 := by
     rw [hdet_eq]; exact OrderedField.mul_pos hL2 hdiff_pos
-  have hnof := m190_s09_nof_coupled_inductor_zero_input_ripple
+  have hnof := pv_s09_nof_coupled_inductor_zero_input_ripple
     (K := F) (L1 := L1) (L2 := L2) (v_sw := v_sw) (di1 := di_pv) (di2 := di_aux)
     (ne_of_gt hL2) (ne_of_gt hdiff_pos)
   have ⟨hdi_pv0, hdi_aux⟩ := hnof.2.2.mp hfar
   have hdi_pv : di_pv = (0 : F) := hdi_pv0
   have h_zero_loss :
-      m190_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
-        (m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + di_pv) +
-         m190_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - di_pv)) / (2 : F) = (0 : F) := by
+      pv_s09_pvHarvestedPower i_D G_sh I_ph v_mpp -
+        (pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp + di_pv) +
+         pv_s09_pvHarvestedPower i_D G_sh I_ph (v_mpp - di_pv)) / (2 : F) = (0 : F) := by
     rw [hdi_pv, add_zero, sub_zero, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul, mul_comm (2 : F),
         mul_div_cancel_right _ two_ne_zero, sub_self]
   exact ⟨hdet_eq, hdet_pos, hdi_pv, hdi_aux, h_zero_loss⟩
 
 /-- **Task 1 (C.3): Complex AC Coupled-Inductor Zero-Input-Ripple Lift on live `ComplexExt F`**. -/
-theorem m190_s09_complex_coupled_inductor_zero_input_ripple
+theorem pv_s09_complex_coupled_inductor_zero_input_ripple
     (L1 L2 v_sw : ComplexExt F)
     (hL2_ne : L2 ≠ ComplexExt.zero) :
     let di1 := ComplexExt.zero (F := F)
@@ -14374,16 +14374,16 @@ theorem m190_s09_complex_coupled_inductor_zero_input_ripple
 end M190S09OrderedField
 
 /-! ## Section 3: Heaviside–Pupin Distortionless
-    Distributed IBC Solar Finger Waveguide (`m177_CommRingCore`, `OrderedField`, `ComplexExt`, `GF5`) -/
+    Distributed IBC Solar Finger Waveguide (`smc_CommRingCore`, `OrderedField`, `ComplexExt`, `GF5`) -/
 
 section M190S09HeavisideCommRing
 
-variable {R : Type u} (C : m177_CommRingCore R)
+variable {R : Type u} (C : smc_CommRingCore R)
 
-/-- **Task 2 (B.0): Universal Heaviside Balance Identity over ANY `m177_CommRingCore R`**.
+/-- **Task 2 (B.0): Universal Heaviside Balance Identity over ANY `smc_CommRingCore R`**.
     When rear-busbar Pupin meanders set `R_f = (Z_0 * Z_0) * G_pv` and `L_f = (Z_0 * Z_0) * C_pv`,
     the Heaviside distortionless balance `R_f * C_pv = L_f * G_pv` holds identically in `R`! -/
-theorem m190_s09_ring_heaviside_impedance_relation (Z0 G_pv C_pv : R) :
+theorem pv_s09_ring_heaviside_impedance_relation (Z0 G_pv C_pv : R) :
     let z0sq := C.mul Z0 Z0
     let R_f := C.mul z0sq G_pv
     let L_f := C.mul z0sq C_pv
@@ -14394,12 +14394,12 @@ theorem m190_s09_ring_heaviside_impedance_relation (Z0 G_pv C_pv : R) :
     _ = C.mul (C.mul Z0 Z0) (C.mul C_pv G_pv) := by rw [C.mul_comm G_pv C_pv]
     _ = C.mul (C.mul (C.mul Z0 Z0) C_pv) G_pv := (C.mul_assoc _ _ _).symm
 
-/-- **Task 2 (B.1): Exact Complex-Square Factorization of `Z(ω) * Y(ω)` over ANY `m177_CommRingCore R`**.
+/-- **Task 2 (B.1): Exact Complex-Square Factorization of `Z(ω) * Y(ω)` over ANY `smc_CommRingCore R`**.
     For distributed finger series impedance `(R_f, w * L_f)` and PV junction admittance `(G_pv, w * C_pv)`
     satisfying Heaviside–Pupin matching `R_f = Z_0^2 * G_pv`, `L_f = Z_0^2 * C_pv`,
     their complex product `(R_f G_pv - (w L_f)(w C_pv), R_f (w C_pv) + (w L_f) G_pv)` equals
     the EXACT complex square `γ(ω)^2` of `γ(ω) = (G_pv * Z_0, (w * C_pv) * Z_0)` at EVERY frequency `w : R`! -/
-theorem m190_s09_ring_heaviside_complex_square_factorization (Z0 G_pv C_pv w : R) :
+theorem pv_s09_ring_heaviside_complex_square_factorization (Z0 G_pv C_pv w : R) :
     let z0sq := C.mul Z0 Z0
     let R_f := C.mul z0sq G_pv
     let L_f := C.mul z0sq C_pv
@@ -14453,7 +14453,7 @@ variable {F : Type u} [OrderedField F]
     1. The cross-mismatch `(R_f * C_pv - L_f * G_pv) * w ≠ 0`, and
     2. NO constant real characteristic impedance `Z_0 : F` can satisfy `Z(w) = Z_0^2 * Y(w)`,
        forbidding reflection-free broadband matching into the `M = L_2` DC-DC bus! -/
-theorem m190_s09_unloaded_rc_solar_finger_dispersion_nogo
+theorem pv_s09_unloaded_rc_solar_finger_dispersion_nogo
     {R_f L_f G_pv C_pv w : F}
     (hmis : R_f * C_pv ≠ L_f * G_pv) (hw : w ≠ (0 : F)) :
     let Z : ComplexExt F := ⟨R_f, w * L_f⟩
@@ -14496,7 +14496,7 @@ theorem m190_s09_unloaded_rc_solar_finger_dispersion_nogo
        (frequency-independent attenuation `α_att = G_pv * Z_0` & constant phase velocity `1/(C_pv * Z_0)`),
     3. Frequency-independent purely real characteristic impedance `Z(w) = Z_0^2 * Y(w)`, AND
     4. Exact zero reflection `Γ(Z_0, Z_0) = (Z_0 - Z_0) / (Z_0 + Z_0) = 0` when matched into `M = L_2` bus! -/
-theorem m190_s09_heaviside_pupin_distortionless_solar_finger_waveguide
+theorem pv_s09_heaviside_pupin_distortionless_solar_finger_waveguide
     {Z0 G_pv C_pv w : F}
     (hZ0 : (0 : F) < Z0) (hG : (0 : F) < G_pv) (hC : (0 : F) < C_pv) :
     let R_f := sq Z0 * G_pv
@@ -14512,8 +14512,8 @@ theorem m190_s09_heaviside_pupin_distortionless_solar_finger_waveguide
     ((Z0 - Z0) / (Z0 + Z0) = (0 : F)) := by
   dsimp only
   have hbal : (sq Z0 * G_pv) * C_pv = (sq Z0 * C_pv) * G_pv :=
-    m190_s09_ring_heaviside_impedance_relation (univOrderedCommRingCore F) Z0 G_pv C_pv
-  have hsq_pair := m190_s09_ring_heaviside_complex_square_factorization
+    pv_s09_ring_heaviside_impedance_relation (univOrderedCommRingCore F) Z0 G_pv C_pv
+  have hsq_pair := pv_s09_ring_heaviside_complex_square_factorization
     (univOrderedCommRingCore F) Z0 G_pv C_pv w
   have hZY : ComplexExt.mul ⟨sq Z0 * G_pv, w * (sq Z0 * C_pv)⟩ ⟨G_pv, w * C_pv⟩ =
       ComplexExt.mul ⟨G_pv * Z0, (w * C_pv) * Z0⟩ ⟨G_pv * Z0, (w * C_pv) * Z0⟩ := by
@@ -14533,18 +14533,18 @@ theorem m190_s09_heaviside_pupin_distortionless_solar_finger_waveguide
   exact ⟨hbal, hZY, hZeq, OrderedField.mul_pos hG hZ0, OrderedField.mul_pos hC hZ0, hgamma0⟩
 
 /-- **Task 2 (C.1): Direct Instantiation on Live `univComplexCommRingCore F`**. -/
-theorem m190_s09_complex_commring_heaviside_instantiation
+theorem pv_s09_complex_commring_heaviside_instantiation
     (Z0 G_pv C_pv : ComplexExt F) :
     let CR := univComplexCommRingCore F
     let z0sq := CR.mul Z0 Z0
     CR.mul (CR.mul z0sq G_pv) C_pv = CR.mul (CR.mul z0sq C_pv) G_pv :=
-  m190_s09_ring_heaviside_impedance_relation (univComplexCommRingCore F) Z0 G_pv C_pv
+  pv_s09_ring_heaviside_impedance_relation (univComplexCommRingCore F) Z0 G_pv C_pv
 
 end M190S09HeavisideOrdered
 
-/-! ## Section 4: Concrete `GF5` Witnesses on Live `GF5` & `univGF5CommRingCore` (`m190_s09_*`) -/
+/-! ## Section 4: Concrete `GF5` Witnesses on Live `GF5` & `univGF5CommRingCore` (`pv_s09_*`) -/
 
-theorem m190_s09_gf5_coupled_inductor_zero_input_ripple (v_sw : GF5) :
+theorem pv_s09_gf5_coupled_inductor_zero_input_ripple (v_sw : GF5) :
     let L1 := GF5.z3
     let L2 := GF5.z2
     let di1 := GF5.z0
@@ -14554,7 +14554,7 @@ theorem m190_s09_gf5_coupled_inductor_zero_input_ripple (v_sw : GF5) :
     GF5.add (GF5.mul L2 di1) (GF5.mul L2 di2) = v_sw := by
   cases v_sw <;> exact ⟨rfl, rfl, rfl⟩
 
-theorem m190_s09_gf5_purcell_notch_zero :
+theorem pv_s09_gf5_purcell_notch_zero :
     let C_f := GF5.z1
     let L_r := GF5.z1
     let C_r := GF5.z1
@@ -14564,7 +14564,7 @@ theorem m190_s09_gf5_purcell_notch_zero :
     D = GF5.z2 ∧ GF5.mul w_gap (GF5.sub C_f (GF5.div M_cpl D)) = GF5.z0 :=
   ⟨rfl, rfl⟩
 
-theorem m190_s09_gf5_heaviside_pupin_witness :
+theorem pv_s09_gf5_heaviside_pupin_witness :
     let CR := univGF5CommRingCore
     let Z0 := GF5.z2
     let G_pv := GF5.z1
@@ -14583,11 +14583,11 @@ theorem m190_s09_gf5_heaviside_pupin_witness :
     CR.add (CR.mul R_f (CR.mul w C_pv)) (CR.mul (CR.mul w L_f) G_pv) =
       CR.add (CR.mul α β) (CR.mul β α) :=
   ⟨rfl, rfl,
-   m190_s09_ring_heaviside_impedance_relation univGF5CommRingCore GF5.z2 GF5.z1 GF5.z3,
-   (m190_s09_ring_heaviside_complex_square_factorization univGF5CommRingCore GF5.z2 GF5.z1 GF5.z3 GF5.z4).1,
-   (m190_s09_ring_heaviside_complex_square_factorization univGF5CommRingCore GF5.z2 GF5.z1 GF5.z3 GF5.z4).2⟩
+   pv_s09_ring_heaviside_impedance_relation univGF5CommRingCore GF5.z2 GF5.z1 GF5.z3,
+   (pv_s09_ring_heaviside_complex_square_factorization univGF5CommRingCore GF5.z2 GF5.z1 GF5.z3 GF5.z4).1,
+   (pv_s09_ring_heaviside_complex_square_factorization univGF5CommRingCore GF5.z2 GF5.z1 GF5.z3 GF5.z4).2⟩
 
-/-! ## Section 5: SSHI Inductive Polarity-Flip Harvesting for Chopped / Modulated PV (`m190_s09_*`) -/
+/-! ## Section 5: SSHI Inductive Polarity-Flip Harvesting for Chopped / Modulated PV (`pv_s09_*`) -/
 
 section M190S09SSHI
 
@@ -14602,7 +14602,7 @@ variable {F : Type u} [OrderedField F]
        where `P_std_max = f_mod * Q_half^2 / (4 * C_pv)`, AND
     3. Whenever `Q_half ≤ 2 * C_pv * V_dc`, net harvested charge `Q_net_std ≤ 0` and
        `P_std ≤ 0` (passive rectifier dead-zone cutoff). -/
-theorem m190_s09_passive_bridge_capacitive_discharge_waste_nogo
+theorem pv_s09_passive_bridge_capacitive_discharge_waste_nogo
     {f_mod C_pv Q_half V_dc : F}
     (hf : (0 : F) < f_mod) (hC : (0 : F) < C_pv) (hV : (0 : F) < V_dc) :
     let Q_slew_std := (2 : F) * C_pv * V_dc
@@ -14716,7 +14716,7 @@ theorem m190_s09_passive_bridge_capacitive_discharge_waste_nogo
           sub_add_cancel]
       exact hpos
     | inr hzero =>
-      apply m190_s09_of_le_of_eq
+      apply pv_s09_of_le_of_eq
       rw [← hzero, sub_zero]
   refine ⟨hcomp, hle_max, ?_⟩
   intro hcut
@@ -14732,14 +14732,14 @@ theorem m190_s09_passive_bridge_capacitive_discharge_waste_nogo
       rw [neg_sub] at h0
       exact h0
     | inr heq =>
-      exact m190_s09_of_le_of_eq (by rw [heq, sub_self])
+      exact pv_s09_of_le_of_eq (by rw [heq, sub_self])
   have hfac_pos : (0 : F) < (2 : F) * f_mod * V_dc :=
     OrderedField.mul_pos (OrderedField.mul_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one) hf) hV
   have hp_np : (2 : F) * f_mod * V_dc * (Q_half - (2 : F) * C_pv * V_dc) ≤ (0 : F) := by
     have hnn := mul_nonneg (le_of_lt hfac_pos) (by
       cases (le_iff_lt_or_eq _ _).mp hqnet_np with
       | inl hlt => exact le_of_lt (neg_pos_of_neg hlt)
-      | inr heq => exact m190_s09_of_le_of_eq (by rw [heq, neg_zero]))
+      | inr heq => exact pv_s09_of_le_of_eq (by rw [heq, neg_zero]))
     rw [mul_neg] at hnn
     cases (le_iff_lt_or_eq _ _).mp hnn with
     | inl hpos =>
@@ -14748,7 +14748,7 @@ theorem m190_s09_passive_bridge_capacitive_discharge_waste_nogo
       rw [add_zero, neg_add_cancel, neg_neg] at this
       exact this
     | inr heq =>
-      apply m190_s09_of_le_of_eq
+      apply pv_s09_of_le_of_eq
       have := congrArg Neg.neg heq
       rw [neg_zero, neg_neg] at this
       exact this.symm
@@ -14765,7 +14765,7 @@ theorem m190_s09_passive_bridge_capacitive_discharge_waste_nogo
     4. Peak SSHI power ceiling `P_sshi_max = f_mod * Q_half^2 / (2 * (1 - γ_inv) * C_pv)` satisfies
        `P_sshi_max = q_sshi * (f_mod * Q_half^2 / (2 * (1 + γ_inv) * C_pv))` AND
        `P_sshi_max = (2 / (1 - γ_inv)) * P_std_max` (`> 2 * P_std_max` for all `0 < γ_inv < 1`). -/
-theorem m190_s09_sshi_inductive_polarity_flip_chopped_pv_multiplier
+theorem pv_s09_sshi_inductive_polarity_flip_chopped_pv_multiplier
     {f_mod C_pv Q_half V_dc gamma_inv : F}
     (hf : (0 : F) < f_mod) (hC : (0 : F) < C_pv) (hV : (0 : F) < V_dc)
     (hg0 : (0 : F) < gamma_inv) (hg1 : gamma_inv < (1 : F))
@@ -14897,13 +14897,13 @@ variable {K : Type u} [NonOrderedField K]
     `NonOrderedField K`: shunting `Z_RC(s) = R_0 + 1 / (s * C_z)` in parallel with
     `Z_RL(s) = R_0 + s * L_z` under exact duality `L_z = R_0^2 * C_z` gives
     `Y_zobel(s) = 1 / Z_RC(s) + 1 / Z_RL(s) = 1 / R_0` identically for every non-degenerate `s`. -/
-theorem m190_s09_nof_zobel_boucherot_constant_resistance_admittance
+theorem pv_s09_nof_zobel_boucherot_constant_resistance_admittance
     {R_0 C_z s : K}
     (hR0 : R_0 ≠ NonOrderedField.zero)
     (hC : C_z ≠ NonOrderedField.zero)
     (hs : s ≠ NonOrderedField.zero)
     (hD : NonOrderedField.one + s * R_0 * C_z ≠ NonOrderedField.zero) :
-    let L_z := m190_s09_nofSq R_0 * C_z
+    let L_z := pv_s09_nofSq R_0 * C_z
     let Z_RC := R_0 + NonOrderedField.one / (s * C_z)
     let Z_RL := R_0 + s * L_z
     NonOrderedField.one / Z_RC + NonOrderedField.one / Z_RL = NonOrderedField.one / R_0 := by
@@ -14921,9 +14921,9 @@ theorem m190_s09_nof_zobel_boucherot_constant_resistance_admittance
         NonOrderedField.mul_assoc s C_z R_0, NonOrderedField.mul_comm C_z R_0,
         ← NonOrderedField.mul_assoc s R_0 C_z]
   have hZRL_eq :
-      R_0 + s * (m190_s09_nofSq R_0 * C_z) =
+      R_0 + s * (pv_s09_nofSq R_0 * C_z) =
       R_0 * (NonOrderedField.one + s * R_0 * C_z) := by
-    unfold m190_s09_nofSq
+    unfold pv_s09_nofSq
     rw [NonOrderedField.left_distrib, NonOrderedField.mul_one]
     have ht : s * (R_0 * R_0 * C_z) = R_0 * (s * R_0 * C_z) := by
       calc s * (R_0 * R_0 * C_z)
@@ -14982,7 +14982,7 @@ variable {F : Type u} [OrderedField F]
        `(v2 - v1) * (i2 - i1) = -(P_0 / (v1 * v2)) * (v2 - v1)^2`.
     3. Whenever passive source damping `G_src < P_0 / V_bus^2`, net bus conductance
        `G_src + g_cpl < 0` drives unstable DC-bus oscillation. -/
-theorem m190_s09_unbuffered_cpl_negative_conductance_instability_nogo
+theorem pv_s09_unbuffered_cpl_negative_conductance_instability_nogo
     {P_0 V_bus G_src v1 v2 i1 i2 : F}
     (hP0 : (0 : F) < P_0) (hV : (0 : F) < V_bus)
     (hG_under : G_src < P_0 / sq V_bus)
@@ -15026,7 +15026,7 @@ theorem m190_s09_unbuffered_cpl_negative_conductance_instability_nogo
     1. Exact frequency-independent input admittance `Y_zobel(s) = 1 / R_0`,
     2. Strictly positive net small-signal bus damping `(1 / R_0) - P_0 / V_bus^2 > 0`
        whenever `P_0 * R_0 < V_bus^2`. -/
-theorem m190_s09_zobel_boucherot_constant_resistance_solar_bus_stabilizer
+theorem pv_s09_zobel_boucherot_constant_resistance_solar_bus_stabilizer
     {R_0 C_z s P_0 V_bus : F}
     (hR0 : (0 : F) < R_0) (hC : (0 : F) < C_z)
     (hs : s ≠ (0 : F)) (hD : (1 : F) + s * R_0 * C_z ≠ (0 : F))
@@ -15039,7 +15039,7 @@ theorem m190_s09_zobel_boucherot_constant_resistance_solar_bus_stabilizer
   dsimp only
   have hY : (1 : F) / (R_0 + (1 : F) / (s * C_z)) + (1 : F) / (R_0 + s * (sq R_0 * C_z)) =
       (1 : F) / R_0 :=
-    m190_s09_nof_zobel_boucherot_constant_resistance_admittance
+    pv_s09_nof_zobel_boucherot_constant_resistance_admittance
       (K := F) (R_0 := R_0) (C_z := C_z) (s := s)
       (ne_of_gt hR0) (ne_of_gt hC) hs hD
   have hvsq_pos : (0 : F) < sq V_bus := sq_pos_of_ne_zero (ne_of_gt hV)
@@ -15058,7 +15058,7 @@ theorem m190_s09_zobel_boucherot_constant_resistance_solar_bus_stabilizer
 
 /-- Direct complex-frequency lift of the Zobel–Boucherot constant-resistance admittance identity
     onto live `ComplexExt F` (`s = σ + j ω`). -/
-theorem m190_s09_complex_zobel_boucherot_constant_resistance
+theorem pv_s09_complex_zobel_boucherot_constant_resistance
     {R_0 C_z s : ComplexExt F}
     (hR0 : R_0 ≠ ComplexExt.zero)
     (hC : C_z ≠ ComplexExt.zero)
@@ -15070,7 +15070,7 @@ theorem m190_s09_complex_zobel_boucherot_constant_resistance
     let Z_RL := ComplexExt.add R_0 (ComplexExt.mul s L_z)
     ComplexExt.add (ComplexExt.div ComplexExt.one Z_RC) (ComplexExt.div ComplexExt.one Z_RL) =
       ComplexExt.div ComplexExt.one R_0 :=
-  m190_s09_nof_zobel_boucherot_constant_resistance_admittance
+  pv_s09_nof_zobel_boucherot_constant_resistance_admittance
     (K := ComplexExt F) (R_0 := R_0) (C_z := C_z) (s := s) hR0 hC hs hD
 
 end M190S09ZobelOrdered
@@ -15078,7 +15078,7 @@ end M190S09ZobelOrdered
 /-- Concrete `GF5` witness for the Zobel–Boucherot constant-resistance diplexer:
     `R_0 = z2`, `C_z = z1`, `s = z3` ⟹ `L_z = z4`, `Y_RC = z4`, `Y_RL = z4`,
     `Y_RC + Y_RL = z3 = inv z2`. -/
-theorem m190_s09_gf5_zobel_boucherot_witness :
+theorem pv_s09_gf5_zobel_boucherot_witness :
     let R_0 := GF5.z2
     let C_z := GF5.z1
     let s := GF5.z3
@@ -15090,17 +15090,17 @@ theorem m190_s09_gf5_zobel_boucherot_witness :
   ⟨rfl, rfl⟩
 
 /-! ## Section 7: 2-Phase Inverse-Coupled Interleaved Solar Boost & Twisted Busbar
-    Magnetic EMI Null (`m177_CommRingCore`, `NonOrderedField`, `OrderedField`, `GF5`) -/
+    Magnetic EMI Null (`smc_CommRingCore`, `NonOrderedField`, `OrderedField`, `GF5`) -/
 
 section M190S09TwistedRing
 
-variable {R : Type u} (C : m177_CommRingCore R)
+variable {R : Type u} (C : smc_CommRingCore R)
 
 /-- Symmetric `180°` half-length twisted solar ribbon busbar magnetic EMI cancellation
-    over ANY commutative ring core `m177_CommRingCore R`:
+    over ANY commutative ring core `smc_CommRingCore R`:
     equal-area opposite-polarity half-loops (`A_loop1 = A_loop2`) null external magnetic
     flux-rate pickup identically to `0_R`. -/
-theorem m190_s09_ring_twisted_busbar_emi_null (B_dot A_loop1 A_loop2 : R)
+theorem pv_s09_ring_twisted_busbar_emi_null (B_dot A_loop1 A_loop2 : R)
     (harea : A_loop1 = A_loop2) :
     C.sub (C.mul B_dot A_loop1) (C.mul B_dot A_loop2) = C.zero := by
   rw [harea, C.sub_def, C.add_neg_cancel]
@@ -15116,18 +15116,18 @@ variable {K : Type u} [NonOrderedField K]
     with `L - M ≠ 0` and `L + M ≠ 0`, proves exact common-mode / differential decoupling:
     `di1 + di2 = (v1 + v2) / (L - M)`, `di1 - di2 = (v1 - v2) / (L + M)`, and
     under anti-phase `50%` duty (`v2 = -v1`), `di1 + di2 = 0` identically. -/
-theorem m190_s09_nof_inverse_coupled_interleaved_boost
+theorem pv_s09_nof_inverse_coupled_interleaved_boost
     {L M v1 v2 di1 di2 : K}
     (hsub : L - M ≠ NonOrderedField.zero)
     (hadd : L + M ≠ NonOrderedField.zero)
     (h1 : L * di1 - M * di2 = v1)
     (h2 : L * di2 - M * di1 = v2) :
-    (m190_s09_nofSq L - m190_s09_nofSq M = (L - M) * (L + M)) ∧
+    (pv_s09_nofSq L - pv_s09_nofSq M = (L - M) * (L + M)) ∧
     (di1 + di2 = (v1 + v2) / (L - M)) ∧
     (di1 - di2 = (v1 - v2) / (L + M)) ∧
     (v2 = -v1 → di1 + di2 = NonOrderedField.zero) := by
-  have hdet : m190_s09_nofSq L - m190_s09_nofSq M = (L - M) * (L + M) := by
-    unfold m190_s09_nofSq
+  have hdet : pv_s09_nofSq L - pv_s09_nofSq M = (L - M) * (L + M) := by
+    unfold pv_s09_nofSq
     calc L * L - M * M
       _ = (L * L + L * M) + (-(L * M) + -(M * M)) := by
           rw [NonOrderedField.add_assoc (L * L), ← NonOrderedField.add_assoc (L * M),
@@ -15222,7 +15222,7 @@ variable {F : Type u} [OrderedField F]
     at `50%` duty (`L > 0`, `V_pv > 0`, `T_half > 0`, `alpha_mpp > 0`), input current ripple
     `ΔI_pv = (V_pv * T_half) / L` is strictly positive and induces strictly positive
     quadratic MPPT ripple loss `alpha_mpp * sq ΔI_pv > 0`. -/
-theorem m190_s09_uncoupled_single_phase_solar_boost_input_ripple_nogo
+theorem pv_s09_uncoupled_single_phase_solar_boost_input_ripple_nogo
     {L V_pv T_half alpha_mpp : F}
     (hL : (0 : F) < L) (hV : (0 : F) < V_pv)
     (hT : (0 : F) < T_half) (halpha : (0 : F) < alpha_mpp) :
@@ -15240,7 +15240,7 @@ theorem m190_s09_uncoupled_single_phase_solar_boost_input_ripple_nogo
     2. Net PV input current ripple cancels identically (`di1 + di2 = 0`),
     3. Differential-to-common-mode inductance ratio satisfies `1 < (L + M) / (L - M)`,
     4. Twisted solar ribbon busbar magnetic EMI pickup nulls identically (`B_dot * A_loop1 - B_dot * A_loop2 = 0`). -/
-theorem m190_s09_inverse_coupled_interleaved_boost_and_twisted_busbar_null
+theorem pv_s09_inverse_coupled_interleaved_boost_and_twisted_busbar_null
     {L M v1 di1 di2 B_dot A_loop1 A_loop2 : F}
     (hM : (0 : F) < M) (hML : M < L)
     (h1 : L * di1 - M * di2 = v1)
@@ -15254,7 +15254,7 @@ theorem m190_s09_inverse_coupled_interleaved_boost_and_twisted_busbar_null
   have hsub_pos : (0 : F) < L - M := sub_pos_of_lt hML
   have hL_pos : (0 : F) < L := OrderedField.lt_trans hM hML
   have hadd_pos : (0 : F) < L + M := add_pos hL_pos hM
-  have hnof := m190_s09_nof_inverse_coupled_interleaved_boost
+  have hnof := pv_s09_nof_inverse_coupled_interleaved_boost
     (K := F) (L := L) (M := M) (v1 := v1) (v2 := -v1) (di1 := di1) (di2 := di2)
     (ne_of_gt hsub_pos) (ne_of_gt hadd_pos) h1 h2
   have hdet_eq : sq L - sq M = (L - M) * (L + M) := hnof.1
@@ -15274,7 +15274,7 @@ theorem m190_s09_inverse_coupled_interleaved_boost_and_twisted_busbar_null
     rw [hd]
     exact div_pos (OrderedField.mul_pos (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one) hM) hsub_pos
   have htwist : B_dot * A_loop1 - B_dot * A_loop2 = (0 : F) :=
-    m190_s09_ring_twisted_busbar_emi_null (univOrderedCommRingCore F) B_dot A_loop1 A_loop2 harea
+    pv_s09_ring_twisted_busbar_emi_null (univOrderedCommRingCore F) B_dot A_loop1 A_loop2 harea
   exact ⟨hdet_eq, hdet_pos, hzero, hratio, htwist⟩
 
 end M190S09InterleavedOrdered
@@ -15282,7 +15282,7 @@ end M190S09InterleavedOrdered
 /-- Concrete `GF5` witness for the 2-phase inverse-coupled interleaved boost at anti-phase duty:
     `L = z3, M = z1, v1 = z2, v2 = z3 (= -z2)` ⟹ `L - M = z2`, `L + M = z4`,
     `det = z3`, `di1 + di2 = z0`. -/
-theorem m190_s09_gf5_inverse_coupled_interleaved_boost_witness :
+theorem pv_s09_gf5_inverse_coupled_interleaved_boost_witness :
     let L := GF5.z3
     let M := GF5.z1
     let v1 := GF5.z2
@@ -15311,7 +15311,7 @@ variable {K : Type u} [NonOrderedField K]
     `t_dead = (two * C_oss * V_bus) / I_zvs`, the switch-node voltage hits exact zero
     `V_ds(t_dead) = V_bus - (I_zvs * t_dead) / (two * C_oss) = 0` and turn-on capacitive
     energy `C_oss * sq (V_ds(t_dead)) = 0`. -/
-theorem m190_s09_nof_exact_zvs_deadtime
+theorem pv_s09_nof_exact_zvs_deadtime
     {C_oss V_bus I_zvs t_dead : K}
     (htwo : NonOrderedField.one + NonOrderedField.one ≠ (NonOrderedField.zero : K))
     (hCoss : C_oss ≠ NonOrderedField.zero)
@@ -15320,7 +15320,7 @@ theorem m190_s09_nof_exact_zvs_deadtime
     let two : K := NonOrderedField.one + NonOrderedField.one
     let v_ds : K := V_bus - (I_zvs * t_dead) / (two * C_oss)
     v_ds = NonOrderedField.zero ∧
-    C_oss * m190_s09_nofSq v_ds = NonOrderedField.zero := by
+    C_oss * pv_s09_nofSq v_ds = NonOrderedField.zero := by
   have h2C : (NonOrderedField.one + NonOrderedField.one) * C_oss ≠ (NonOrderedField.zero : K) := by
     intro h
     have hmul : (NonOrderedField.one + NonOrderedField.one) * C_oss =
@@ -15336,11 +15336,11 @@ theorem m190_s09_nof_exact_zvs_deadtime
     rw [htd, (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_253_f_mul_div_cancel _dx0 _dx1 _dx2 _dx3 _dx4) _ hIzvs,
         hdiv_self ((NonOrderedField.one + NonOrderedField.one) * C_oss) V_bus h2C,
         NonOrderedField.sub_def, NonOrderedField.add_neg_cancel]
-  have he_zvs : C_oss * m190_s09_nofSq
+  have he_zvs : C_oss * pv_s09_nofSq
       (V_bus - (I_zvs * t_dead) / ((NonOrderedField.one + NonOrderedField.one) * C_oss)) =
       NonOrderedField.zero := by
     rw [hv_ds]
-    unfold m190_s09_nofSq
+    unfold pv_s09_nofSq
     have h00 : (NonOrderedField.zero : K) * NonOrderedField.zero = NonOrderedField.zero :=
       NonOrderedField.mul_zero NonOrderedField.zero
     rw [h00]
@@ -15357,7 +15357,7 @@ variable {F : Type u} [OrderedField F]
     a forward barrier drop `V_fwd > 0` at `I_pv > 0` burns continuous conduction power
     `V_fwd * I_pv > 0`, and hard-switching a GaN half-bridge (`C_oss > 0`, `V_bus > 0`,
     `t_dead = 0`) leaves `V_ds(0) = V_bus` and dissipates `C_oss * sq V_bus > 0` every cycle. -/
-theorem m190_s09_schottky_blocking_drop_and_zero_deadtime_hard_switch_nogo
+theorem pv_s09_schottky_blocking_drop_and_zero_deadtime_hard_switch_nogo
     {V_fwd I_pv C_oss V_bus I_zvs t_dead : F}
     (hVf : (0 : F) < V_fwd)
     (hIpv : (0 : F) < I_pv)
@@ -15390,7 +15390,7 @@ theorem m190_s09_schottky_blocking_drop_and_zero_deadtime_hard_switch_nogo
     2. Commuting the GaN half-bridge with `I_zvs ≠ 0` across exact dead-time
        `t_dead = ((1 + 1) * C_oss * V_bus) / I_zvs` swings `V_ds(t_dead)` identically to `0`,
        reducing turn-on capacitive loss `C_oss * sq (V_ds(t_dead))` to exact `0` (`ZVS`). -/
-theorem m190_s09_synchronous_gan_zero_backfeed_and_exact_zvs_deadtime
+theorem pv_s09_synchronous_gan_zero_backfeed_and_exact_zvs_deadtime
     {V_fwd I_pv R_on G_off V_pv V_bus C_oss I_zvs t_dead : F}
     (hIpv : (0 : F) < I_pv)
     (hRon_pos : (0 : F) < R_on)
@@ -15442,7 +15442,7 @@ end M190S09ZvsOrdered
 /-- Concrete `GF5` witness for exact ZVS dead-time charge equality:
     `two = z2`, `C_oss = z3`, `V_bus = z4`, `I_zvs = z2`, `t_dead = z2` ⟹
     `two * C_oss * V_bus = z4`, `I_zvs * t_dead = z4`, and `V_ds = z0` with zero turn-on loss. -/
-theorem m190_s09_gf5_exact_zvs_deadtime_witness :
+theorem pv_s09_gf5_exact_zvs_deadtime_witness :
     let two := GF5.add GF5.z1 GF5.z1
     let C_oss := GF5.z3
     let V_bus := GF5.z4
@@ -15467,19 +15467,19 @@ variable {K : Type u} [NonOrderedField K]
 
 /-- Half-cycle lossless `LC` state transition (`cos(π) = -1, sin(π) = 0`) over any
     `NonOrderedField K`: `(V_c, Z_iL) ↦ (V_drive - (V_c - V_drive), -Z_iL)`. -/
-def m190_s09_nofStepHalf (V_drive V_c Z_iL : K) : K × K :=
+def pv_s09_nofStepHalf (V_drive V_c Z_iL : K) : K × K :=
   (V_drive - (V_c - V_drive), -Z_iL)
 
 /-- Order-free O. J. M. Smith 2-step half-amplitude Posicast deadbeat transition over ANY
     `NonOrderedField K` with `two := 1 + 1 ≠ 0`:
     1. Applying `V_str / two` from `(0, 0)` reaches `(V_str, 0)` at the half-cycle mark.
     2. Switching to `V_str` leaves `(V_str, 0)` identically stationary for every subsequent half-cycle. -/
-theorem m190_s09_nof_posicast_two_step_deadbeat
+theorem pv_s09_nof_posicast_two_step_deadbeat
     {V_str : K}
     (htwo : NonOrderedField.one + NonOrderedField.one ≠ (NonOrderedField.zero : K)) :
     let two : K := NonOrderedField.one + NonOrderedField.one
-    let s1 := m190_s09_nofStepHalf (V_str / two) NonOrderedField.zero NonOrderedField.zero
-    let s2 := m190_s09_nofStepHalf V_str s1.1 s1.2
+    let s1 := pv_s09_nofStepHalf (V_str / two) NonOrderedField.zero NonOrderedField.zero
+    let s2 := pv_s09_nofStepHalf V_str s1.1 s1.2
     s1 = (V_str, NonOrderedField.zero) ∧
     s2 = (V_str, NonOrderedField.zero) := by
   have hneg_zero : -(NonOrderedField.zero : K) = NonOrderedField.zero := by
@@ -15493,20 +15493,20 @@ theorem m190_s09_nof_posicast_two_step_deadbeat
       apply _root_.AxiomaticCircuits.NonOrderedField.add_left_cancel (a := -a)
       rw [NonOrderedField.add_neg_cancel, NonOrderedField.neg_add_cancel]
     rw [hnn, NonOrderedField.right_distrib, NonOrderedField.one_mul]
-  have hs1 : m190_s09_nofStepHalf
+  have hs1 : pv_s09_nofStepHalf
       (V_str / (NonOrderedField.one + NonOrderedField.one))
       NonOrderedField.zero NonOrderedField.zero =
       (V_str, NonOrderedField.zero) := by
-    unfold m190_s09_nofStepHalf
+    unfold pv_s09_nofStepHalf
     rw [hsub_neg, (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_253_f_mul_div_cancel _dx0 _dx1 _dx2 _dx3 _dx4) _ htwo, hneg_zero]
-  have hs2 : m190_s09_nofStepHalf V_str
-      (m190_s09_nofStepHalf (V_str / (NonOrderedField.one + NonOrderedField.one))
+  have hs2 : pv_s09_nofStepHalf V_str
+      (pv_s09_nofStepHalf (V_str / (NonOrderedField.one + NonOrderedField.one))
         NonOrderedField.zero NonOrderedField.zero).1
-      (m190_s09_nofStepHalf (V_str / (NonOrderedField.one + NonOrderedField.one))
+      (pv_s09_nofStepHalf (V_str / (NonOrderedField.one + NonOrderedField.one))
         NonOrderedField.zero NonOrderedField.zero).2 =
       (V_str, NonOrderedField.zero) := by
     rw [hs1]
-    unfold m190_s09_nofStepHalf
+    unfold pv_s09_nofStepHalf
     rw [NonOrderedField.sub_def V_str V_str, NonOrderedField.add_neg_cancel,
         NonOrderedField.sub_def V_str NonOrderedField.zero, hneg_zero,
         NonOrderedField.add_zero]
@@ -15520,19 +15520,19 @@ variable {F : Type u} [OrderedField F]
 
 /-- Half-cycle lossless `LC` state transition (`cos(π) = -1, sin(π) = 0`) over any
     `OrderedField F`: `(V_c, Z_iL) ↦ (V_drive - (V_c - V_drive), -Z_iL)`. -/
-def m190_s09_ofStepHalf (V_drive V_c Z_iL : F) : F × F :=
+def pv_s09_ofStepHalf (V_drive V_c Z_iL : F) : F × F :=
   (V_drive - (V_c - V_drive), -Z_iL)
 
 /-- Direct contactor closure double-overshoot no-go: closing a `V_str > 0` (`1000 V`)
     solar string directly onto an uncharged low-loss `LC` DC-link (`V_c0 = 0, I_L0 = 0`)
     drives capacitor voltage to `2 * V_str > V_str` (`2000 V`) at the half-cycle mark,
     exceeding `V_brk = (3/2) * V_str` (`1500 V`, above `1200 V` SiC MOSFET ratings). -/
-theorem m190_s09_direct_contactor_1000v_solar_dclink_double_overshoot_nogo
+theorem pv_s09_direct_contactor_1000v_solar_dclink_double_overshoot_nogo
     {V_str V_brk : F}
     (hVstr : (0 : F) < V_str)
     (hVbrk : V_brk = (((1 : F) + (1 : F) + (1 : F)) / ((1 : F) + (1 : F))) * V_str) :
     let two : F := (1 : F) + (1 : F)
-    let s1 := m190_s09_ofStepHalf V_str (0 : F) (0 : F)
+    let s1 := pv_s09_ofStepHalf V_str (0 : F) (0 : F)
     s1 = (two * V_str, (0 : F)) ∧
     V_str < s1.1 ∧
     V_brk < s1.1 := by
@@ -15544,8 +15544,8 @@ theorem m190_s09_direct_contactor_1000v_solar_dclink_double_overshoot_nogo
   have hadd_sub_left : ∀ (a b : F), a + b - a = b := by
     intro a b
     rw [sub_eq_add_neg, add_comm a b, add_assoc, add_neg_cancel, add_zero]
-  have hs1 : m190_s09_ofStepHalf V_str (0 : F) (0 : F) = (((1 : F) + (1 : F)) * V_str, (0 : F)) := by
-    unfold m190_s09_ofStepHalf
+  have hs1 : pv_s09_ofStepHalf V_str (0 : F) (0 : F) = (((1 : F) + (1 : F)) * V_str, (0 : F)) := by
+    unfold pv_s09_ofStepHalf
     rw [hzero_sub, sub_eq_add_neg, neg_neg, neg_zero, add_mul, one_mul]
   have hgt_str : V_str < ((1 : F) + (1 : F)) * V_str := by
     apply lt_of_sub_pos
@@ -15578,14 +15578,14 @@ theorem m190_s09_direct_contactor_1000v_solar_dclink_double_overshoot_nogo
     deadbeat stationary after switching to `V_drive2 = V_str` (`1000 V`), cuts peak
     inrush current strictly in half (`V_str / (2 * Z_0) < V_str / Z_0`), and burns
     exact `0` pre-charge resistor power (`R_pre = 0`). -/
-theorem m190_s09_posicast_two_step_deadbeat_solar_dclink_precharger
+theorem pv_s09_posicast_two_step_deadbeat_solar_dclink_precharger
     {V_str V_brk Z_0 : F}
     (hVstr : (0 : F) < V_str)
     (hVbrk : V_str < V_brk)
     (hZ0 : (0 : F) < Z_0) :
     let two : F := (1 : F) + (1 : F)
-    let s1 := m190_s09_ofStepHalf (V_str / two) (0 : F) (0 : F)
-    let s2 := m190_s09_ofStepHalf V_str s1.1 s1.2
+    let s1 := pv_s09_ofStepHalf (V_str / two) (0 : F) (0 : F)
+    let s2 := pv_s09_ofStepHalf V_str s1.1 s1.2
     s1 = (V_str, (0 : F)) ∧
     s2 = (V_str, (0 : F)) ∧
     s2.2 = (0 : F) ∧
@@ -15601,17 +15601,17 @@ theorem m190_s09_posicast_two_step_deadbeat_solar_dclink_precharger
   have hadd_sub_left : ∀ (a b : F), a + b - a = b := by
     intro a b
     rw [sub_eq_add_neg, add_comm a b, add_assoc, add_neg_cancel, add_zero]
-  have hs1 : m190_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F) = (V_str, (0 : F)) := by
-    unfold m190_s09_ofStepHalf
+  have hs1 : pv_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F) = (V_str, (0 : F)) := by
+    unfold pv_s09_ofStepHalf
     rw [hzero_sub, sub_eq_add_neg, neg_neg, neg_zero, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul,
         show (2 : F) = (1 : F) + (1 : F) from rfl,
         mul_div_cancel_left _ htwo_ne]
-  have hs2 : m190_s09_ofStepHalf V_str
-      (m190_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F)).1
-      (m190_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F)).2 =
+  have hs2 : pv_s09_ofStepHalf V_str
+      (pv_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F)).1
+      (pv_s09_ofStepHalf (V_str / ((1 : F) + (1 : F))) (0 : F) (0 : F)).2 =
       (V_str, (0 : F)) := by
     rw [hs1]
-    unfold m190_s09_ofStepHalf
+    unfold pv_s09_ofStepHalf
     rw [sub_self, sub_zero, neg_zero]
   have hinrush : V_str / (((1 : F) + (1 : F)) * Z_0) < V_str / Z_0 := by
     apply lt_of_sub_pos
@@ -15631,7 +15631,7 @@ end M190S09PosicastOrdered
 /-- Concrete `GF5` witness for the 2-step Posicast half-amplitude deadbeat pre-charger:
     `two = z2`, `V_str = z4`, `V_drive1 = V_str * inv(two) = z2` ⟹
     `step_half(z2, z0, z0) = (z4, z0)` and `step_half(z4, z4, z0) = (z4, z0)`. -/
-theorem m190_s09_gf5_posicast_two_step_witness :
+theorem pv_s09_gf5_posicast_two_step_witness :
     let two := GF5.add GF5.z1 GF5.z1
     let V_str := GF5.z4
     let V_d1 := GF5.mul V_str (GF5.inv two)
@@ -15658,10 +15658,10 @@ set_option autoImplicit false
 
 
 
-/-! # Module M190 Track S10 (`m190_s10_*`)
+/-! # Module M190 Track S10 (`pv_s10_*`)
 Unification of Topological SSH Chiral-Protected Grain-Boundary Exciton Collection,
 Six-System (`Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`, `OrderedField F`)
-Unified Solar SoC `m177_EFunctor`, Projective Galois Line `P¹(𝔽₅)`
+Unified Solar SoC `smc_EFunctor`, Projective Galois Line `P¹(𝔽₅)`
 6-Band Icosahedral Lateral Spectral Router, and 2D Topological Chern Gyrator-Capacitor
 Chiral Edge Void-Bypass Solar Collector on the live `FieldLean.UniversalMath` spine.
 
@@ -15690,12 +15690,12 @@ zero `Classical.choice`, zero `sorryAx`, zero `simp`, zero `funext`. -/
 
 
 
-private theorem m190_s10_uNatAdd_succ_right : ∀ a b : Nat, uNatAdd a (b + 1) = uNatAdd (a + 1) b
+private theorem pv_s10_uNatAdd_succ_right : ∀ a b : Nat, uNatAdd a (b + 1) = uNatAdd (a + 1) b
   | 0, _ => rfl
-  | a + 1, b => congrArg Nat.succ (m190_s10_uNatAdd_succ_right a b)
+  | a + 1, b => congrArg Nat.succ (pv_s10_uNatAdd_succ_right a b)
 
 
-private theorem m190_s10_tropMul_comm (a b : TropNat) : tropMul a b = tropMul b a := by
+private theorem pv_s10_tropMul_comm (a b : TropNat) : tropMul a b = tropMul b a := by
   cases a with
   | inf =>
       cases b with
@@ -15706,46 +15706,46 @@ private theorem m190_s10_tropMul_comm (a b : TropNat) : tropMul a b = tropMul b 
       | inf => rfl
       | fin n => exact congrArg TropNat.fin (_root_.AxiomaticCircuits.shared_46_uNatAdd_comm m n)
 
-private theorem m190_s10_tropMul_one_left (t : TropNat) : tropMul (.fin 0) t = t := by
+private theorem pv_s10_tropMul_one_left (t : TropNat) : tropMul (.fin 0) t = t := by
   cases t with
   | inf => rfl
   | fin n => rfl
 
-private theorem m190_s10_tropMul_one_right (t : TropNat) : tropMul t (.fin 0) = t := by
+private theorem pv_s10_tropMul_one_right (t : TropNat) : tropMul t (.fin 0) = t := by
   cases t with
   | inf => rfl
   | fin n => exact congrArg TropNat.fin (_root_.AxiomaticCircuits.shared_980_uNatAdd_zero_right n)
 
-private theorem m190_s10_tropMul_assoc (a b c : TropNat) :
+private theorem pv_s10_tropMul_assoc (a b c : TropNat) :
     tropMul (tropMul a b) c = tropMul a (tropMul b c) :=
   univTropNatSemiring.mul_assoc a b c
 
 /-! ## Section 2: Topological SSH Chiral-Protected Grain-Boundary Exciton Collection -/
 
 /-- Bipartite SSH zero-energy (`E = 0`) step residual `t1 * psiA_curr + t2 * psiA_next`. -/
-def m190_s10_sshZeroEnergyStep {F : Type u} [OrderedField F]
+def pv_s10_sshZeroEnergyStep {F : Type u} [OrderedField F]
     (t1 t2 psiA_curr psiA_next : F) : F :=
   t1 * psiA_curr + t2 * psiA_next
 
 /-- Boundary sublattice-`A_0` KCL/tight-binding residual with onsite defect `epsA0`. -/
-def m190_s10_sshBoundaryDefectKCL_A0 {F : Type u} [OrderedField F]
+def pv_s10_sshBoundaryDefectKCL_A0 {F : Type u} [OrderedField F]
     (epsA0 t1_0 psiA0 psiB0 : F) : F :=
   epsA0 * psiA0 + t1_0 * psiB0
 
-/-- **Theorem S10.1 (`m190_s10_trivial_dimerization_nogo_and_onsite_breaking`)**:
+/-- **Theorem S10.1 (`pv_s10_trivial_dimerization_nogo_and_onsite_breaking`)**:
     (A) In a trivial dimerized superlattice (`0 < t2 < t1`), any exact `E = 0` mode satisfies
         `|psiA_{n+1}| > |psiA_n|` (amplitude grows into the bulk, no localized boundary mode).
     (B) Any nonzero non-chiral onsite defect `epsA0 ≠ 0` on boundary site `A_0` breaks exact
         zero-energy pinning (`sshBoundaryDefectKCL_A0 epsA0 t1_0 psiA0 0 ≠ 0` for `psiA0 ≠ 0`). -/
-theorem m190_s10_trivial_dimerization_nogo_and_onsite_breaking
+theorem pv_s10_trivial_dimerization_nogo_and_onsite_breaking
     {F : Type u} [OrderedField F]
     (t1 t2 psiA0 psiA1 epsA0 t1_0 : F)
     (ht2 : (0 : F) < t2) (htriv : t2 < t1)
     (hpsi0 : (0 : F) < psiA0)
-    (hzero : m190_s10_sshZeroEnergyStep t1 t2 psiA0 psiA1 = 0)
+    (hzero : pv_s10_sshZeroEnergyStep t1 t2 psiA0 psiA1 = 0)
     (heps : epsA0 ≠ 0) :
     psiA0 < -psiA1 ∧
-    m190_s10_sshBoundaryDefectKCL_A0 epsA0 t1_0 psiA0 0 ≠ 0 := by
+    pv_s10_sshBoundaryDefectKCL_A0 epsA0 t1_0 psiA0 0 ≠ 0 := by
   constructor
   · have ht2_psi1 : t2 * psiA1 = -(t1 * psiA0) := eq_neg_of_add_eq_zero hzero
     have hmul : t2 * psiA0 < t2 * (-psiA1) := by
@@ -15760,10 +15760,10 @@ theorem m190_s10_trivial_dimerization_nogo_and_onsite_breaking
       rw [add_zero, sub_eq_add_neg, add_comm (t1 * psiA0) (-(t2 * psiA0)),
           ← add_assoc, add_neg_cancel, zero_add] at h1
       exact h1
-    exact m190_s05_ord_lt_of_mul_lt_mul_pos_left ht2 hmul
+    exact pv_s05_ord_lt_of_mul_lt_mul_pos_left ht2 hmul
   · intro hdef
-    unfold m190_s10_sshBoundaryDefectKCL_A0 at hdef
-    rw [_root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, add_zero] at hdef
+    unfold pv_s10_sshBoundaryDefectKCL_A0 at hdef
+    rw [_root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, add_zero] at hdef
     have hne0 : psiA0 ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hpsi0
     have hinv : epsA0 = 0 := by
       calc epsA0
@@ -15775,27 +15775,27 @@ theorem m190_s10_trivial_dimerization_nogo_and_onsite_breaking
     exact heps hinv
 
 /-- Cumulative disordered chiral hopping ratio product `∏_{k < n} (-(t1(k) / t2(k)))`. -/
-def m190_s10_sshDisorderProd {F : Type u} [OrderedField F] (t1 t2 : Nat → F) : Nat → F
+def pv_s10_sshDisorderProd {F : Type u} [OrderedField F] (t1 t2 : Nat → F) : Nat → F
   | 0 => 1
-  | n + 1 => (-(t1 n / t2 n)) * m190_s10_sshDisorderProd t1 t2 n
+  | n + 1 => (-(t1 n / t2 n)) * pv_s10_sshDisorderProd t1 t2 n
 
 /-- Exact `E = 0` sublattice-`A` exciton wave profile under arbitrary chiral hopping disorder. -/
-def m190_s10_sshDisorderPsiA {F : Type u} [OrderedField F]
+def pv_s10_sshDisorderPsiA {F : Type u} [OrderedField F]
     (t1 t2 : Nat → F) (psi0 : F) (n : Nat) : F :=
-  m190_s10_sshDisorderProd t1 t2 n * psi0
+  pv_s10_sshDisorderProd t1 t2 n * psi0
 
 /-- Bipartite chiral difference residual on sublattice `A`. -/
-def m190_s10_sshChiralDiffA {F : Type u} [OrderedField F]
+def pv_s10_sshChiralDiffA {F : Type u} [OrderedField F]
     (t1 t2 psiB : Nat → F) : Nat → F
   | 0 => t1 0 * psiB 0
   | n + 1 => t2 n * psiB n + t1 (n + 1) * psiB (n + 1)
 
 /-- Bipartite chiral difference residual on sublattice `B`. -/
-def m190_s10_sshChiralDiffB {F : Type u} [OrderedField F]
+def pv_s10_sshChiralDiffB {F : Type u} [OrderedField F]
     (t1 t2 psiA : Nat → F) (n : Nat) : F :=
   t1 n * psiA n + t2 n * psiA (n + 1)
 
-private theorem m190_s10_neg_ratio_step {F : Type u} [OrderedField F]
+private theorem pv_s10_neg_ratio_step {F : Type u} [OrderedField F]
     (t1 t2 psi : F) (ht2 : t2 ≠ 0) :
     t1 * psi + t2 * ((-(t1 / t2)) * psi) = 0 := by
   have ht2_mul : t2 * (-(t1 / t2)) = -t1 := by
@@ -15808,38 +15808,38 @@ private theorem m190_s10_neg_ratio_step {F : Type u} [OrderedField F]
     _ = 0 * psi := by rw [add_neg_cancel]
     _ = 0 := _root_.AxiomaticCircuits.shared_714_ecg_zero_mul psi
 
-/-- **Theorem S10.2 (`m190_s10_ssh_grain_boundary_exciton_disorder_immunity`)**:
+/-- **Theorem S10.2 (`pv_s10_ssh_grain_boundary_exciton_disorder_immunity`)**:
     For ANY heterogeneous grain-boundary hopping disorder sequence `t1(n), t2(n)` preserving
     bipartite chiral sublattice structure with `0 < t1(n) < t2(n)`, the exact `E = 0`
     boundary-localized exciton collection state (`psiB(n) = 0`,
     `psiA(n+1) = -(t1(n)/t2(n)) * psiA(n)`) satisfies both chiral difference equations identically
     at every site and decays strictly monotonically in magnitude away from the selective contact. -/
-theorem m190_s10_ssh_grain_boundary_exciton_disorder_immunity
+theorem pv_s10_ssh_grain_boundary_exciton_disorder_immunity
     {F : Type u} [OrderedField F]
     (t1 t2 : Nat → F) (psi0 : F)
     (ht1_pos : ∀ n : Nat, (0 : F) < t1 n)
     (htopo : ∀ n : Nat, t1 n < t2 n) :
-    let psiA := m190_s10_sshDisorderPsiA t1 t2 psi0
+    let psiA := pv_s10_sshDisorderPsiA t1 t2 psi0
     let psiB : Nat → F := fun _ => 0
-    (∀ n : Nat, m190_s10_sshChiralDiffA t1 t2 psiB n = 0) ∧
-    (∀ n : Nat, m190_s10_sshChiralDiffB t1 t2 psiA n = 0) ∧
+    (∀ n : Nat, pv_s10_sshChiralDiffA t1 t2 psiB n = 0) ∧
+    (∀ n : Nat, pv_s10_sshChiralDiffB t1 t2 psiA n = 0) ∧
     (∀ n : Nat, (0 : F) < sq (psiA n) → sq (psiA (n + 1)) < sq (psiA n)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro n
     cases n with
     | zero =>
         change t1 0 * 0 = 0
-        exact _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero (t1 0)
+        exact _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero (t1 0)
     | succ k =>
         change t2 k * 0 + t1 (k + 1) * 0 = 0
-        rw [_root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, add_zero]
+        rw [_root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, add_zero]
   · intro n
-    change t1 n * (m190_s10_sshDisorderProd t1 t2 n * psi0) +
-           t2 n * ((-(t1 n / t2 n) * m190_s10_sshDisorderProd t1 t2 n) * psi0) = 0
+    change t1 n * (pv_s10_sshDisorderProd t1 t2 n * psi0) +
+           t2 n * ((-(t1 n / t2 n) * pv_s10_sshDisorderProd t1 t2 n) * psi0) = 0
     rw [mul_assoc (-(t1 n / t2 n))]
     have ht2_pos : (0 : F) < t2 n := OrderedField.lt_trans (ht1_pos n) (htopo n)
-    exact m190_s10_neg_ratio_step (t1 n) (t2 n)
-      (m190_s10_sshDisorderProd t1 t2 n * psi0)
+    exact pv_s10_neg_ratio_step (t1 n) (t2 n)
+      (pv_s10_sshDisorderProd t1 t2 n * psi0)
       (_root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos ht2_pos)
   · intro n hsq_pos
     have ht1n : (0 : F) < t1 n := ht1_pos n
@@ -15893,15 +15893,15 @@ theorem m190_s10_ssh_grain_boundary_exciton_disorder_immunity
           ← add_assoc, add_neg_cancel, zero_add] at h2
       exact h2
     have hsq_step :
-        sq (m190_s10_sshDisorderPsiA t1 t2 psi0 (n + 1)) =
-        sq (t1 n / t2 n) * sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) := by
+        sq (pv_s10_sshDisorderPsiA t1 t2 psi0 (n + 1)) =
+        sq (t1 n / t2 n) * sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) := by
       unfold sq
-      let p : F := m190_s10_sshDisorderProd t1 t2 n * psi0
+      let p : F := pv_s10_sshDisorderProd t1 t2 n * psi0
       let r : F := t1 n / t2 n
-      have hstep : m190_s10_sshDisorderPsiA t1 t2 psi0 (n + 1) = (-r) * p := by
-        change ((-r) * m190_s10_sshDisorderProd t1 t2 n) * psi0 = (-r) * p
-        exact mul_assoc (-r) (m190_s10_sshDisorderProd t1 t2 n) psi0
-      have hcurr : m190_s10_sshDisorderPsiA t1 t2 psi0 n = p := rfl
+      have hstep : pv_s10_sshDisorderPsiA t1 t2 psi0 (n + 1) = (-r) * p := by
+        change ((-r) * pv_s10_sshDisorderProd t1 t2 n) * psi0 = (-r) * p
+        exact mul_assoc (-r) (pv_s10_sshDisorderProd t1 t2 n) psi0
+      have hcurr : pv_s10_sshDisorderPsiA t1 t2 psi0 n = p := rfl
       rw [hstep, hcurr]
       have hneg_sq : (-r) * (-r) = r * r := by
         rw [_root_.AxiomaticCircuits.shared_828_neg_mul, _root_.AxiomaticCircuits.shared_614_mul_neg, neg_neg]
@@ -15912,62 +15912,62 @@ theorem m190_s10_ssh_grain_boundary_exciton_disorder_immunity
         _ = ((-r) * (-r)) * (p * p) := (mul_assoc _ _ _).symm
         _ = (r * r) * (p * p) := by rw [hneg_sq]
     rw [hsq_step]
-    have hdiff_sq : (0 : F) < (1 - sq (t1 n / t2 n)) * sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) :=
+    have hdiff_sq : (0 : F) < (1 - sq (t1 n / t2 n)) * sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) :=
       OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hsq_r_lt_one) hsq_pos
     have hexp_sq :
-        (1 - sq (t1 n / t2 n)) * sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) =
-        sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) -
-        sq (t1 n / t2 n) * sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) := by
+        (1 - sq (t1 n / t2 n)) * sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) =
+        sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) -
+        sq (t1 n / t2 n) * sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) := by
       rw [sub_eq_add_neg, add_mul, one_mul, _root_.AxiomaticCircuits.shared_828_neg_mul, ← sub_eq_add_neg]
     rw [hexp_sq] at hdiff_sq
     have hfin :
-        sq (t1 n / t2 n) * sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) + 0 <
-        sq (t1 n / t2 n) * sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) +
-        (sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n) -
-         sq (t1 n / t2 n) * sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n)) :=
+        sq (t1 n / t2 n) * sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) + 0 <
+        sq (t1 n / t2 n) * sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) +
+        (sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n) -
+         sq (t1 n / t2 n) * sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n)) :=
       OrderedField.add_lt_add_left hdiff_sq _
     rw [add_zero, sub_eq_add_neg,
-        add_comm (sq (m190_s10_sshDisorderPsiA t1 t2 psi0 n)) _,
+        add_comm (sq (pv_s10_sshDisorderPsiA t1 t2 psi0 n)) _,
         ← add_assoc, add_neg_cancel, zero_add] at hfin
     exact hfin
 
-/-! ## Section 3: Six-System Unified Solar SoC `m177_EFunctor` on `FieldLean.UniversalMath` -/
+/-! ## Section 3: Six-System Unified Solar SoC `smc_EFunctor` on `FieldLean.UniversalMath` -/
 
 /-- Unimodular `2 × 2` determinant representation in `ZPair`. -/
-def m190_s10_zPairDet2 (a b c d : Nat) : ZPair := ⟨a * d, b * c⟩
+def pv_s10_zPairDet2 (a b c d : Nat) : ZPair := ⟨a * d, b * c⟩
 
 /-- `[2; 2]` Cauer / Brune–Cayley null certificate over `GF5` (`2² + 1 = 0 mod 5`). -/
-def m190_s10_gf5Cauer22Null : GF5 := GF5.add (GF5.mul .z2 .z2) .z1
+def pv_s10_gf5Cauer22Null : GF5 := GF5.add (GF5.mul .z2 .z2) .z1
 
 /-- Complex reflection numerator `Z - Z₀` over real `ComplexExt F`. -/
-def m190_s10_cpaReflectNum {F : Type u} [OrderedField F] (Z Z0 : ComplexExt F) : ComplexExt F :=
+def pv_s10_cpaReflectNum {F : Type u} [OrderedField F] (Z Z0 : ComplexExt F) : ComplexExt F :=
   ComplexExt.sub Z Z0
 
 /-- Object type of the unified smart-solar SoC IR & foundry categories. -/
-structure m190_s10_SolarSoCPortObj where
+structure pv_s10_SolarSoCPortObj where
   stageId : Nat
   numBands : Nat
 
-/-- Stage-ordering and spectral-band conservation predicate on `m190_s10_SolarSoCPortObj`. -/
-def m190_s10_portCompatible (A B : m190_s10_SolarSoCPortObj) : Prop :=
+/-- Stage-ordering and spectral-band conservation predicate on `pv_s10_SolarSoCPortObj`. -/
+def pv_s10_portCompatible (A B : pv_s10_SolarSoCPortObj) : Prop :=
   A.stageId ≤ B.stageId ∧ A.numBands = B.numBands
 
-theorem m190_s10_portCompatible_refl (A : m190_s10_SolarSoCPortObj) :
-    m190_s10_portCompatible A A :=
+theorem pv_s10_portCompatible_refl (A : pv_s10_SolarSoCPortObj) :
+    pv_s10_portCompatible A A :=
   ⟨Nat.le_refl A.stageId, rfl⟩
 
-theorem m190_s10_portCompatible_trans {A B C : m190_s10_SolarSoCPortObj}
-    (hAB : m190_s10_portCompatible A B) (hBC : m190_s10_portCompatible B C) :
-    m190_s10_portCompatible A C :=
+theorem pv_s10_portCompatible_trans {A B C : pv_s10_SolarSoCPortObj}
+    (hAB : pv_s10_portCompatible A B) (hBC : pv_s10_portCompatible B C) :
+    pv_s10_portCompatible A C :=
   ⟨Nat.le_trans hAB.1 hBC.1, hAB.2.trans hBC.2⟩
 
-theorem m190_s10_portCompatible_antisymm {A B : m190_s10_SolarSoCPortObj}
-    (hAB : m190_s10_portCompatible A B) (hBA : m190_s10_portCompatible B A) :
+theorem pv_s10_portCompatible_antisymm {A B : pv_s10_SolarSoCPortObj}
+    (hAB : pv_s10_portCompatible A B) (hBA : pv_s10_portCompatible B A) :
     A.stageId = B.stageId ∧ A.numBands = B.numBands :=
   ⟨Nat.le_antisymm hAB.1 hBA.1, hAB.2⟩
 
 /-- Morphisms in the Six-System Solar SoC IR Category (using REAL `FieldLean.UniversalMath` types). -/
-structure m190_s10_SolarSoCIrHom (F : Type u) (A B : m190_s10_SolarSoCPortObj) where
+structure pv_s10_SolarSoCIrHom (F : Type u) (A B : pv_s10_SolarSoCPortObj) where
   braessBypassFree : Bool
   staDelay : TropNat
   sbDetNum : Nat
@@ -15976,8 +15976,8 @@ structure m190_s10_SolarSoCIrHom (F : Type u) (A B : m190_s10_SolarSoCPortObj) w
   cpaImpedance : ComplexExt F
   bregmanGain : F
 
-def m190_s10_solarSoCIrEq {F : Type u} {A B : m190_s10_SolarSoCPortObj}
-    (f g : m190_s10_SolarSoCIrHom F A B) : Prop :=
+def pv_s10_solarSoCIrEq {F : Type u} {A B : pv_s10_SolarSoCPortObj}
+    (f g : pv_s10_SolarSoCIrHom F A B) : Prop :=
   f.braessBypassFree = g.braessBypassFree ∧
   f.staDelay = g.staDelay ∧
   f.sbDetNum = g.sbDetNum ∧
@@ -15986,14 +15986,14 @@ def m190_s10_solarSoCIrEq {F : Type u} {A B : m190_s10_SolarSoCPortObj}
   f.cpaImpedance = g.cpaImpedance ∧
   f.bregmanGain = g.bregmanGain
 
-private theorem m190_s10_bool_and_assoc (a b c : Bool) : ((a && b) && c) = (a && (b && c)) := by
+private theorem pv_s10_bool_and_assoc (a b c : Bool) : ((a && b) && c) = (a && (b && c)) := by
   cases a <;> cases b <;> cases c <;> rfl
 
-/-- Real `m177_ECategory` for the Six-System Solar SoC IR. -/
-def m190_s10_SolarSoCIrECat (F : Type u) [OrderedField F] :
-    m177_ECategory.{0, u} m190_s10_SolarSoCPortObj where
-  Hom := m190_s10_SolarSoCIrHom F
-  equiv := m190_s10_solarSoCIrEq
+/-- Real `smc_ECategory` for the Six-System Solar SoC IR. -/
+def pv_s10_SolarSoCIrECat (F : Type u) [OrderedField F] :
+    smc_ECategory.{0, u} pv_s10_SolarSoCPortObj where
+  Hom := pv_s10_SolarSoCIrHom F
+  equiv := pv_s10_solarSoCIrEq
   id := fun _ =>
     { braessBypassFree := true
       staDelay := .fin 0
@@ -16027,7 +16027,7 @@ def m190_s10_SolarSoCIrECat (F : Type u) [OrderedField F] :
   id_comp := fun f => by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · dsimp only; cases f.braessBypassFree <;> rfl
-    · exact m190_s10_tropMul_one_left f.staDelay
+    · exact pv_s10_tropMul_one_left f.staDelay
     · exact Nat.one_mul f.sbDetNum
     · exact Nat.one_mul f.sbDetDen
     · exact GF5.one_mul f.gf5Phase
@@ -16037,7 +16037,7 @@ def m190_s10_SolarSoCIrECat (F : Type u) [OrderedField F] :
   comp_id := fun f => by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · dsimp only; cases f.braessBypassFree <;> rfl
-    · exact m190_s10_tropMul_one_right f.staDelay
+    · exact pv_s10_tropMul_one_right f.staDelay
     · exact Nat.mul_one f.sbDetNum
     · exact Nat.mul_one f.sbDetDen
     · exact GF5.mul_one f.gf5Phase
@@ -16046,8 +16046,8 @@ def m190_s10_SolarSoCIrECat (F : Type u) [OrderedField F] :
     · exact mul_one f.bregmanGain
   assoc := fun f g h => by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · exact m190_s10_bool_and_assoc f.braessBypassFree g.braessBypassFree h.braessBypassFree
-    · exact m190_s10_tropMul_assoc f.staDelay g.staDelay h.staDelay
+    · exact pv_s10_bool_and_assoc f.braessBypassFree g.braessBypassFree h.braessBypassFree
+    · exact pv_s10_tropMul_assoc f.staDelay g.staDelay h.staDelay
     · exact _root_.FieldLean.Core.uNat_mul_assoc_aux f.sbDetNum g.sbDetNum h.sbDetNum
     · exact _root_.FieldLean.Core.uNat_mul_assoc_aux f.sbDetDen g.sbDetDen h.sbDetDen
     · exact GF5.mul_assoc f.gf5Phase g.gf5Phase h.gf5Phase
@@ -16059,15 +16059,15 @@ def m190_s10_SolarSoCIrECat (F : Type u) [OrderedField F] :
     · exact mul_assoc f.bregmanGain g.bregmanGain h.bregmanGain
 
 /-- Morphisms in the Six-System Solar Foundry Artifact Category. -/
-structure m190_s10_SolarFoundryArtifact (F : Type u) (A B : m190_s10_SolarSoCPortObj) where
+structure pv_s10_SolarFoundryArtifact (F : Type u) (A B : pv_s10_SolarSoCPortObj) where
   staReach : TropNat
   zpairRatio : ZPair
   itoBistPhase : GF5
   rfReflect : ComplexExt F
   pvPowerCert : F
 
-def m190_s10_solarArtifactEq {F : Type u} {A B : m190_s10_SolarSoCPortObj}
-    (x y : m190_s10_SolarFoundryArtifact F A B) : Prop :=
+def pv_s10_solarArtifactEq {F : Type u} {A B : pv_s10_SolarSoCPortObj}
+    (x y : pv_s10_SolarFoundryArtifact F A B) : Prop :=
   x.staReach = y.staReach ∧
   x.zpairRatio.pos = y.zpairRatio.pos ∧
   x.zpairRatio.neg = y.zpairRatio.neg ∧
@@ -16075,11 +16075,11 @@ def m190_s10_solarArtifactEq {F : Type u} {A B : m190_s10_SolarSoCPortObj}
   x.rfReflect = y.rfReflect ∧
   x.pvPowerCert = y.pvPowerCert
 
-/-- Real `m177_ECategory` for compiled Sky130A Solar Foundry artifacts. -/
-def m190_s10_SolarFoundryECat (F : Type u) [OrderedField F] :
-    m177_ECategory.{0, u} m190_s10_SolarSoCPortObj where
-  Hom := m190_s10_SolarFoundryArtifact F
-  equiv := m190_s10_solarArtifactEq
+/-- Real `smc_ECategory` for compiled Sky130A Solar Foundry artifacts. -/
+def pv_s10_SolarFoundryECat (F : Type u) [OrderedField F] :
+    smc_ECategory.{0, u} pv_s10_SolarSoCPortObj where
+  Hom := pv_s10_SolarFoundryArtifact F
+  equiv := pv_s10_solarArtifactEq
   id := fun _ =>
     { staReach := .fin 0
       zpairRatio := ⟨1, 1⟩
@@ -16107,7 +16107,7 @@ def m190_s10_SolarFoundryECat (F : Type u) [OrderedField F] :
     · dsimp only; rw [h6, k6]
   id_comp := fun x => by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · exact m190_s10_tropMul_one_left x.staReach
+    · exact pv_s10_tropMul_one_left x.staReach
     · exact Nat.one_mul x.zpairRatio.pos
     · exact Nat.one_mul x.zpairRatio.neg
     · exact GF5.one_mul x.itoBistPhase
@@ -16116,7 +16116,7 @@ def m190_s10_SolarFoundryECat (F : Type u) [OrderedField F] :
     · exact one_mul x.pvPowerCert
   comp_id := fun x => by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · exact m190_s10_tropMul_one_right x.staReach
+    · exact pv_s10_tropMul_one_right x.staReach
     · exact Nat.mul_one x.zpairRatio.pos
     · exact Nat.mul_one x.zpairRatio.neg
     · exact GF5.mul_one x.itoBistPhase
@@ -16125,7 +16125,7 @@ def m190_s10_SolarFoundryECat (F : Type u) [OrderedField F] :
     · exact mul_one x.pvPowerCert
   assoc := fun x y z => by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · exact m190_s10_tropMul_assoc x.staReach y.staReach z.staReach
+    · exact pv_s10_tropMul_assoc x.staReach y.staReach z.staReach
     · exact _root_.FieldLean.Core.uNat_mul_assoc_aux x.zpairRatio.pos y.zpairRatio.pos z.zpairRatio.pos
     · exact _root_.FieldLean.Core.uNat_mul_assoc_aux x.zpairRatio.neg y.zpairRatio.neg z.zpairRatio.neg
     · exact GF5.mul_assoc x.itoBistPhase y.itoBistPhase z.itoBistPhase
@@ -16136,12 +16136,12 @@ def m190_s10_SolarFoundryECat (F : Type u) [OrderedField F] :
       rw [add_assoc, add_assoc]
     · exact mul_assoc x.pvPowerCert y.pvPowerCert z.pvPowerCert
 
-/-- **Definition S10.3 (`m190_s10_CompileEmergentSolarSoCFunctor`)**:
-    Compositional `m177_EFunctor` uniting all **6 mathematical systems** of
+/-- **Definition S10.3 (`pv_s10_CompileEmergentSolarSoCFunctor`)**:
+    Compositional `smc_EFunctor` uniting all **6 mathematical systems** of
     `FieldLean.UniversalMath` (`Bool`, `TropNat`, `ZPair`, `GF5`, `ComplexExt F`, `OrderedField F`)
     using `univBoolToTropHom` directly for the `Bool → TropNat` static timing lift. -/
-def m190_s10_CompileEmergentSolarSoCFunctor (F : Type u) [OrderedField F] :
-    m177_EFunctor (m190_s10_SolarSoCIrECat F) (m190_s10_SolarFoundryECat F) where
+def pv_s10_CompileEmergentSolarSoCFunctor (F : Type u) [OrderedField F] :
+    smc_EFunctor (pv_s10_SolarSoCIrECat F) (pv_s10_SolarFoundryECat F) where
   obj := fun A => A
   map := fun f =>
     { staReach := tropMul (univBoolToTropHom.toFun f.braessBypassFree) f.staDelay
@@ -16170,40 +16170,40 @@ def m190_s10_CompileEmergentSolarSoCFunctor (F : Type u) [OrderedField F] :
                  (tropMul f.staDelay g.staDelay)
       _ = tropMul (univBoolToTropHom.toFun f.braessBypassFree)
                   (tropMul (univBoolToTropHom.toFun g.braessBypassFree)
-                           (tropMul f.staDelay g.staDelay)) := m190_s10_tropMul_assoc _ _ _
+                           (tropMul f.staDelay g.staDelay)) := pv_s10_tropMul_assoc _ _ _
       _ = tropMul (univBoolToTropHom.toFun f.braessBypassFree)
                   (tropMul (tropMul (univBoolToTropHom.toFun g.braessBypassFree) f.staDelay)
-                           g.staDelay) := by rw [m190_s10_tropMul_assoc]
+                           g.staDelay) := by rw [pv_s10_tropMul_assoc]
       _ = tropMul (univBoolToTropHom.toFun f.braessBypassFree)
                   (tropMul (tropMul f.staDelay (univBoolToTropHom.toFun g.braessBypassFree))
                            g.staDelay) := by
-          rw [m190_s10_tropMul_comm (univBoolToTropHom.toFun g.braessBypassFree) f.staDelay]
+          rw [pv_s10_tropMul_comm (univBoolToTropHom.toFun g.braessBypassFree) f.staDelay]
       _ = tropMul (univBoolToTropHom.toFun f.braessBypassFree)
                   (tropMul f.staDelay
                            (tropMul (univBoolToTropHom.toFun g.braessBypassFree) g.staDelay)) := by
-          rw [m190_s10_tropMul_assoc]
+          rw [pv_s10_tropMul_assoc]
       _ = tropMul (tropMul (univBoolToTropHom.toFun f.braessBypassFree) f.staDelay)
                   (tropMul (univBoolToTropHom.toFun g.braessBypassFree) g.staDelay) :=
-          (m190_s10_tropMul_assoc _ _ _).symm
+          (pv_s10_tropMul_assoc _ _ _).symm
 
-/-- **Theorem S10.4 (`m190_s10_compile_emergent_solar_soc_grand_certificate`)**:
-    Grand Six-System Certificate linking `m190_s10_CompileEmergentSolarSoCFunctor` directly
+/-- **Theorem S10.4 (`pv_s10_compile_emergent_solar_soc_grand_certificate`)**:
+    Grand Six-System Certificate linking `pv_s10_CompileEmergentSolarSoCFunctor` directly
     to `FieldLean.UniversalMath`'s `univ_bool_trop_adjunction_retract`, `univZPairEval`,
     `univGF5CommRingCore`, and `univ_six_math_systems_unified_cohomology_and_functors`. -/
-theorem m190_s10_compile_emergent_solar_soc_grand_certificate
+theorem pv_s10_compile_emergent_solar_soc_grand_certificate
     {F : Type u} [OrderedField F] {V E : Nat} (G : CircuitGraph V E)
     (φ5 : Fin V → GF5) (J5 : Fin E → GF5)
     (φC : Fin V → ComplexExt F) (JC : Fin E → ComplexExt F)
     (φR : Fin V → F) (JR : Fin E → F)
-    (A : m190_s10_SolarSoCPortObj) :
+    (A : pv_s10_SolarSoCPortObj) :
     (∀ b : Bool, univTropToBoolHom.toFun (univBoolToTropHom.toFun b) = b) ∧
     (∀ b : Bool,
-      (if b then m190_s10_gf5Cauer22Null else univZPairEval univGF5CommRingCore ⟨5, 0⟩) = GF5.z0) ∧
-    (m190_s10_cpaReflectNum (ComplexExt.ofReal (1 : F)) (ComplexExt.ofReal (1 : F)) =
+      (if b then pv_s10_gf5Cauer22Null else univZPairEval univGF5CommRingCore ⟨5, 0⟩) = GF5.z0) ∧
+    (pv_s10_cpaReflectNum (ComplexExt.ofReal (1 : F)) (ComplexExt.ofReal (1 : F)) =
       ComplexExt.zero) ∧
-    (m190_s10_SolarFoundryECat F).equiv
-      ((m190_s10_CompileEmergentSolarSoCFunctor F).map ((m190_s10_SolarSoCIrECat F).id A))
-      ((m190_s10_SolarFoundryECat F).id A) ∧
+    (pv_s10_SolarFoundryECat F).equiv
+      ((pv_s10_CompileEmergentSolarSoCFunctor F).map ((pv_s10_SolarSoCIrECat F).id A))
+      ((pv_s10_SolarFoundryECat F).id A) ∧
     ((univGF5CommRingCore.add
       (univRingDot univGF5CommRingCore (univRingCoboundary univGF5CommRingCore G φ5) J5)
       (univRingDot univGF5CommRingCore φ5 (univRingDivergence univGF5CommRingCore G J5)) = GF5.z0) ∧
@@ -16217,9 +16217,9 @@ theorem m190_s10_compile_emergent_solar_soc_grand_certificate
         (0 : F))) := by
   have huniv := univ_six_math_systems_unified_cohomology_and_functors G φ5 J5 φC JC φR JR
   refine ⟨huniv.1, fun b => by cases b; exact huniv.2.1; rfl, ?_,
-          (m190_s10_CompileEmergentSolarSoCFunctor F).map_id A,
+          (pv_s10_CompileEmergentSolarSoCFunctor F).map_id A,
           huniv.2.2.2.1, huniv.2.2.2.2.1, huniv.2.2.2.2.2⟩
-  unfold m190_s10_cpaReflectNum ComplexExt.ofReal ComplexExt.zero
+  unfold pv_s10_cpaReflectNum ComplexExt.ofReal ComplexExt.zero
   change ComplexExt.mk ((1 : F) - 1) ((0 : F) - 0) = ComplexExt.mk 0 0
   rw [sub_eq_add_neg, add_neg_cancel, sub_eq_add_neg, neg_zero, add_zero]
 
@@ -16228,32 +16228,32 @@ theorem m190_s10_compile_emergent_solar_soc_grand_certificate
 
 /-- Exact 6-point Projective Galois Line `ℙ¹(𝔽₅) = 𝔽₅ ∪ {∞}` representing the 6 five-fold axes
     of an icosahedral dichroic concentrator dome. -/
-inductive m190_s10_P1GF5 : Type where
-  | fin : GF5 → m190_s10_P1GF5
-  | inf : m190_s10_P1GF5
+inductive pv_s10_P1GF5 : Type where
+  | fin : GF5 → pv_s10_P1GF5
+  | inf : pv_s10_P1GF5
 
 /-- Projective Möbius inversion/involution `S(z) = -1 / z` on `ℙ¹(𝔽₅)`:
     - Swaps poles: `∞ ↔ fin z0`
     - Swaps units: `fin z1 ↔ fin z4`
     - Fixes exact Galois-imaginary square roots of `-1 mod 5`: `fin z2 ↦ fin z2`, `fin z3 ↦ fin z3`. -/
-def m190_s10_p1MobiusS : m190_s10_P1GF5 → m190_s10_P1GF5
+def pv_s10_p1MobiusS : pv_s10_P1GF5 → pv_s10_P1GF5
   | .inf => .fin .z0
   | .fin .z0 => .inf
   | .fin x => .fin (GF5.neg (GF5.inv x))
 
 /-- Exact sum over all 6 points of `ℙ¹(𝔽₅)`. -/
-def m190_s10_p1Sum {F : Type u} [OrderedField F] (f : m190_s10_P1GF5 → F) : F :=
+def pv_s10_p1Sum {F : Type u} [OrderedField F] (f : pv_s10_P1GF5 → F) : F :=
   ((((f (.fin .z0) + f (.fin .z1)) + f (.fin .z2)) + f (.fin .z3)) + f (.fin .z4)) + f .inf
 
-private theorem m190_s10_p1Sum_mul_right {F : Type u} [OrderedField F]
-    (V : m190_s10_P1GF5 → F) (c : F) :
-    m190_s10_p1Sum V * c = m190_s10_p1Sum (fun p => V p * c) := by
-  unfold m190_s10_p1Sum
+private theorem pv_s10_p1Sum_mul_right {F : Type u} [OrderedField F]
+    (V : pv_s10_P1GF5 → F) (c : F) :
+    pv_s10_p1Sum V * c = pv_s10_p1Sum (fun p => V p * c) := by
+  unfold pv_s10_p1Sum
   rw [add_mul, add_mul, add_mul, add_mul, add_mul]
 
-private theorem m190_s10_p1Sum_sub {F : Type u} [OrderedField F]
-    (f g : m190_s10_P1GF5 → F) :
-    m190_s10_p1Sum f - m190_s10_p1Sum g = m190_s10_p1Sum (fun p => f p - g p) := by
+private theorem pv_s10_p1Sum_sub {F : Type u} [OrderedField F]
+    (f g : pv_s10_P1GF5 → F) :
+    pv_s10_p1Sum f - pv_s10_p1Sum g = pv_s10_p1Sum (fun p => f p - g p) := by
   have hsub_add : ∀ a b c d : F, (a + b) - (c + d) = (a - c) + (b - d) := by
     intro a b c d
     rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg]
@@ -16271,20 +16271,20 @@ private theorem m190_s10_p1Sum_sub {F : Type u} [OrderedField F]
       _ = a + ((-c) + (b + (-d))) := by
           rw [← add_assoc b (-c) (-d), add_comm b (-c), add_assoc (-c) b (-d)]
       _ = (a + (-c)) + (b + (-d)) := (add_assoc _ _ _).symm
-  unfold m190_s10_p1Sum
+  unfold pv_s10_p1Sum
   rw [hsub_add, hsub_add, hsub_add, hsub_add, hsub_add]
 
-private theorem m190_s10_p1_excess_pos {F : Type u} [OrderedField F]
-    (V I : m190_s10_P1GF5 → F) (Imin : F)
-    (hV : ∀ p : m190_s10_P1GF5, (0 : F) < V p)
-    (hI : ∀ p : m190_s10_P1GF5, Imin ≤ I p)
-    (p0 : m190_s10_P1GF5) (hgt : Imin < I p0) :
-    (0 : F) < m190_s10_p1Sum (fun p => V p * (I p - Imin)) := by
-  have ht_nonneg : ∀ p : m190_s10_P1GF5, (0 : F) ≤ V p * (I p - Imin) := fun p =>
-    _root_.AxiomaticCircuits.shared_408_p184b_mul_nonneg_of_pos_of_nonneg (hV p) (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le (hI p))
+private theorem pv_s10_p1_excess_pos {F : Type u} [OrderedField F]
+    (V I : pv_s10_P1GF5 → F) (Imin : F)
+    (hV : ∀ p : pv_s10_P1GF5, (0 : F) < V p)
+    (hI : ∀ p : pv_s10_P1GF5, Imin ≤ I p)
+    (p0 : pv_s10_P1GF5) (hgt : Imin < I p0) :
+    (0 : F) < pv_s10_p1Sum (fun p => V p * (I p - Imin)) := by
+  have ht_nonneg : ∀ p : pv_s10_P1GF5, (0 : F) ≤ V p * (I p - Imin) := fun p =>
+    _root_.AxiomaticCircuits.shared_408_p184b_mul_nonneg_of_pos_of_nonneg (hV p) (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le (hI p))
   have ht_pos : (0 : F) < V p0 * (I p0 - Imin) :=
     OrderedField.mul_pos (hV p0) (_root_.AxiomaticCircuits.sub_pos_of_lt hgt)
-  unfold m190_s10_p1Sum
+  unfold pv_s10_p1Sum
   cases p0 with
   | fin x =>
       cases x with
@@ -16349,44 +16349,44 @@ private theorem m190_s10_p1_excess_pos {F : Type u} [OrderedField F]
           (ht_nonneg (.fin .z4)))
         ht_pos
 
-/-- **Theorem S10.5 (`m190_s10_series_tandem_spectral_mismatch_clamping_nogo`)**:
+/-- **Theorem S10.5 (`pv_s10_series_tandem_spectral_mismatch_clamping_nogo`)**:
     In ANY 6-junction monolithic 2-terminal series-connected tandem cell with positive subcell
     voltages `V_k > 0` and series current clamped at `I_min ≤ I_k`, whenever at least one subcell
     carries excess photocurrent (`I_min < I_{p0}`), the series-clamped power `(∑ V_k) * I_min` is
     **strictly less** than the independent 6-band power `∑ (V_k * I_k)`, with exact deficit
     `∑ V_k * (I_k - I_min) > 0`. -/
-theorem m190_s10_series_tandem_spectral_mismatch_clamping_nogo
+theorem pv_s10_series_tandem_spectral_mismatch_clamping_nogo
     {F : Type u} [OrderedField F]
-    (V I : m190_s10_P1GF5 → F) (Imin : F)
-    (hV : ∀ p : m190_s10_P1GF5, (0 : F) < V p)
-    (hI : ∀ p : m190_s10_P1GF5, Imin ≤ I p)
-    (p0 : m190_s10_P1GF5) (hgt : Imin < I p0) :
-    m190_s10_p1Sum (fun p => V p * I p) - m190_s10_p1Sum V * Imin =
-      m190_s10_p1Sum (fun p => V p * (I p - Imin)) ∧
-    m190_s10_p1Sum V * Imin < m190_s10_p1Sum (fun p => V p * I p) := by
+    (V I : pv_s10_P1GF5 → F) (Imin : F)
+    (hV : ∀ p : pv_s10_P1GF5, (0 : F) < V p)
+    (hI : ∀ p : pv_s10_P1GF5, Imin ≤ I p)
+    (p0 : pv_s10_P1GF5) (hgt : Imin < I p0) :
+    pv_s10_p1Sum (fun p => V p * I p) - pv_s10_p1Sum V * Imin =
+      pv_s10_p1Sum (fun p => V p * (I p - Imin)) ∧
+    pv_s10_p1Sum V * Imin < pv_s10_p1Sum (fun p => V p * I p) := by
   have hdiff_eq :
-      m190_s10_p1Sum (fun p => V p * I p) - m190_s10_p1Sum V * Imin =
-      m190_s10_p1Sum (fun p => V p * (I p - Imin)) := by
-    rw [m190_s10_p1Sum_mul_right V Imin, m190_s10_p1Sum_sub]
-    have hterm : ∀ p : m190_s10_P1GF5, V p * I p - V p * Imin = V p * (I p - Imin) := fun p => by
+      pv_s10_p1Sum (fun p => V p * I p) - pv_s10_p1Sum V * Imin =
+      pv_s10_p1Sum (fun p => V p * (I p - Imin)) := by
+    rw [pv_s10_p1Sum_mul_right V Imin, pv_s10_p1Sum_sub]
+    have hterm : ∀ p : pv_s10_P1GF5, V p * I p - V p * Imin = V p * (I p - Imin) := fun p => by
       rw [sub_eq_add_neg, sub_eq_add_neg, mul_add, _root_.AxiomaticCircuits.shared_614_mul_neg]
-    unfold m190_s10_p1Sum
+    unfold pv_s10_p1Sum
     dsimp only
     rw [hterm (.fin .z0), hterm (.fin .z1), hterm (.fin .z2),
         hterm (.fin .z3), hterm (.fin .z4), hterm .inf]
   refine ⟨hdiff_eq, ?_⟩
-  have hpos : (0 : F) < m190_s10_p1Sum (fun p => V p * (I p - Imin)) :=
-    m190_s10_p1_excess_pos V I Imin hV hI p0 hgt
+  have hpos : (0 : F) < pv_s10_p1Sum (fun p => V p * (I p - Imin)) :=
+    pv_s10_p1_excess_pos V I Imin hV hI p0 hgt
   rw [← hdiff_eq] at hpos
-  have h1 : m190_s10_p1Sum V * Imin + 0 <
-            m190_s10_p1Sum V * Imin + (m190_s10_p1Sum (fun p => V p * I p) - m190_s10_p1Sum V * Imin) :=
-    OrderedField.add_lt_add_left hpos (m190_s10_p1Sum V * Imin)
+  have h1 : pv_s10_p1Sum V * Imin + 0 <
+            pv_s10_p1Sum V * Imin + (pv_s10_p1Sum (fun p => V p * I p) - pv_s10_p1Sum V * Imin) :=
+    OrderedField.add_lt_add_left hpos (pv_s10_p1Sum V * Imin)
   rw [add_zero, sub_eq_add_neg,
-      add_comm (m190_s10_p1Sum (fun p => V p * I p)) (-(m190_s10_p1Sum V * Imin)),
+      add_comm (pv_s10_p1Sum (fun p => V p * I p)) (-(pv_s10_p1Sum V * Imin)),
       ← add_assoc, add_neg_cancel, zero_add] at h1
   exact h1
 
-/-- **Theorem S10.6 (`m190_s10_projective_p1_gf5_six_band_mobius_spectral_router`)**:
+/-- **Theorem S10.6 (`pv_s10_projective_p1_gf5_six_band_mobius_spectral_router`)**:
     **Projective Galois Line `ℙ¹(𝔽₅)` 6-Band Icosahedral Spectral Router Theorem**:
     1. The Möbius inversion `S(z) = -1 / z` on the 6-point projective line `ℙ¹(𝔽₅)` is an exact
        involution (`S(S(p)) = p` for all `p`), hence an exact zero-dead-zone bijection across all
@@ -16396,15 +16396,15 @@ theorem m190_s10_series_tandem_spectral_mismatch_clamping_nogo
     3. Routing all 6 bands independently across `ℙ¹(𝔽₅)` strictly beats 2-terminal series-clamped
        6-junction tandem power by exactly `∑_{p ∈ ℙ¹(𝔽₅)} V_p * (I_p - I_min) > 0` under every
        blue-depleted AM4 / twilight / cloud spectrum! -/
-theorem m190_s10_projective_p1_gf5_six_band_mobius_spectral_router
+theorem pv_s10_projective_p1_gf5_six_band_mobius_spectral_router
     {F : Type u} [OrderedField F]
-    (V I : m190_s10_P1GF5 → F) (Imin : F)
-    (hV : ∀ p : m190_s10_P1GF5, (0 : F) < V p)
-    (hI : ∀ p : m190_s10_P1GF5, Imin ≤ I p)
-    (p0 : m190_s10_P1GF5) (hgt : Imin < I p0) :
-    (∀ p : m190_s10_P1GF5, m190_s10_p1MobiusS (m190_s10_p1MobiusS p) = p) ∧
-    (∀ p : m190_s10_P1GF5,
-      m190_s10_p1MobiusS p = match p with
+    (V I : pv_s10_P1GF5 → F) (Imin : F)
+    (hV : ∀ p : pv_s10_P1GF5, (0 : F) < V p)
+    (hI : ∀ p : pv_s10_P1GF5, Imin ≤ I p)
+    (p0 : pv_s10_P1GF5) (hgt : Imin < I p0) :
+    (∀ p : pv_s10_P1GF5, pv_s10_p1MobiusS (pv_s10_p1MobiusS p) = p) ∧
+    (∀ p : pv_s10_P1GF5,
+      pv_s10_p1MobiusS p = match p with
         | .inf => .fin .z0
         | .fin .z0 => .inf
         | .fin .z1 => .fin .z4
@@ -16412,11 +16412,11 @@ theorem m190_s10_projective_p1_gf5_six_band_mobius_spectral_router
         | .fin .z2 => .fin .z2
         | .fin .z3 => .fin .z3) ∧
     (∀ b : Bool, GF5.mul (if b then .z3 else .z2) (if b then .z3 else .z2) = GF5.neg .z1) ∧
-    (m190_s10_p1Sum (fun p => V p * I p) - m190_s10_p1Sum V * Imin =
-      m190_s10_p1Sum (fun p => V p * (I p - Imin)) ∧
-     m190_s10_p1Sum V * Imin < m190_s10_p1Sum (fun p => V p * I p)) := by
+    (pv_s10_p1Sum (fun p => V p * I p) - pv_s10_p1Sum V * Imin =
+      pv_s10_p1Sum (fun p => V p * (I p - Imin)) ∧
+     pv_s10_p1Sum V * Imin < pv_s10_p1Sum (fun p => V p * I p)) := by
   refine ⟨?_, ?_, fun b => by cases b <;> rfl,
-          m190_s10_series_tandem_spectral_mismatch_clamping_nogo V I Imin hV hI p0 hgt⟩
+          pv_s10_series_tandem_spectral_mismatch_clamping_nogo V I Imin hV hI p0 hgt⟩
   · intro p
     cases p with
     | inf => rfl
@@ -16430,125 +16430,125 @@ theorem m190_s10_projective_p1_gf5_six_band_mobius_spectral_router
 
 /-- Effective two-terminal conductance of a reciprocal 2D sheet splitting current between bulk
     and a sacrificial pixel lane (`G_intact = G_bulk + G_pixel`, `G_damaged = G_bulk + G_void`). -/
-def m190_s10_reciprocalSheetG {F : Type u} [OrderedField F] (G_bulk G_lane : F) : F :=
+def pv_s10_reciprocalSheetG {F : Type u} [OrderedField F] (G_bulk G_lane : F) : F :=
   G_bulk + G_lane
 
 /-- Reciprocal two-terminal mismatch back-reflection coefficient `(G_intact - G_damaged) / (G_intact + G_damaged)`. -/
-def m190_s10_reciprocalBackReflect {F : Type u} [OrderedField F] (G_intact G_damaged : F) : F :=
+def pv_s10_reciprocalBackReflect {F : Type u} [OrderedField F] (G_intact G_damaged : F) : F :=
   (G_intact - G_damaged) / (G_intact + G_damaged)
 
-/-- **Theorem S10.7 (`m190_s10_reciprocal_2d_sheet_void_backscatter_loss_nogo`)**:
+/-- **Theorem S10.7 (`pv_s10_reciprocal_2d_sheet_void_backscatter_loss_nogo`)**:
     In a reciprocal 2D solar current-collection sheet without chiral Hall/gyrator coupling,
     excising a dead micrometeoroid or laser-scribed pixel void (`G_void = 0`, `G_pixel > 0`)
     strictly reduces effective two-terminal sheet conductance (`G_damaged < G_intact`),
     strictly lowers collected current (`I_damaged < I_intact` at bias `V > 0`) and terminal
     power (`V * I_damaged < V * I_intact`), and induces strictly positive back-reflection
     (`0 < Γ_backscatter`). -/
-theorem m190_s10_reciprocal_2d_sheet_void_backscatter_loss_nogo
+theorem pv_s10_reciprocal_2d_sheet_void_backscatter_loss_nogo
     {F : Type u} [OrderedField F]
     (G_bulk G_pixel V : F)
     (hbulk : (0 : F) ≤ G_bulk) (hpix : (0 : F) < G_pixel) (hV : (0 : F) < V) :
-    let G_intact := m190_s10_reciprocalSheetG G_bulk G_pixel
-    let G_damaged := m190_s10_reciprocalSheetG G_bulk 0
+    let G_intact := pv_s10_reciprocalSheetG G_bulk G_pixel
+    let G_damaged := pv_s10_reciprocalSheetG G_bulk 0
     G_damaged < G_intact ∧
     G_damaged * V < G_intact * V ∧
     V * (G_damaged * V) < V * (G_intact * V) ∧
-    (0 : F) < m190_s10_reciprocalBackReflect G_intact G_damaged := by
-  have hG_lt : m190_s10_reciprocalSheetG G_bulk 0 < m190_s10_reciprocalSheetG G_bulk G_pixel := by
-    unfold m190_s10_reciprocalSheetG
+    (0 : F) < pv_s10_reciprocalBackReflect G_intact G_damaged := by
+  have hG_lt : pv_s10_reciprocalSheetG G_bulk 0 < pv_s10_reciprocalSheetG G_bulk G_pixel := by
+    unfold pv_s10_reciprocalSheetG
     exact OrderedField.add_lt_add_left hpix G_bulk
   have hI_lt :
-      m190_s10_reciprocalSheetG G_bulk 0 * V < m190_s10_reciprocalSheetG G_bulk G_pixel * V := by
+      pv_s10_reciprocalSheetG G_bulk 0 * V < pv_s10_reciprocalSheetG G_bulk G_pixel * V := by
     have hdiff : (0 : F) <
-        (m190_s10_reciprocalSheetG G_bulk G_pixel - m190_s10_reciprocalSheetG G_bulk 0) * V :=
+        (pv_s10_reciprocalSheetG G_bulk G_pixel - pv_s10_reciprocalSheetG G_bulk 0) * V :=
       OrderedField.mul_pos (_root_.AxiomaticCircuits.sub_pos_of_lt hG_lt) hV
     have hexp :
-        (m190_s10_reciprocalSheetG G_bulk G_pixel - m190_s10_reciprocalSheetG G_bulk 0) * V =
-        m190_s10_reciprocalSheetG G_bulk G_pixel * V -
-        m190_s10_reciprocalSheetG G_bulk 0 * V := by
+        (pv_s10_reciprocalSheetG G_bulk G_pixel - pv_s10_reciprocalSheetG G_bulk 0) * V =
+        pv_s10_reciprocalSheetG G_bulk G_pixel * V -
+        pv_s10_reciprocalSheetG G_bulk 0 * V := by
       rw [sub_eq_add_neg, add_mul, _root_.AxiomaticCircuits.shared_828_neg_mul, ← sub_eq_add_neg]
     rw [hexp] at hdiff
     have h1 :
-        m190_s10_reciprocalSheetG G_bulk 0 * V + 0 <
-        m190_s10_reciprocalSheetG G_bulk 0 * V +
-        (m190_s10_reciprocalSheetG G_bulk G_pixel * V -
-         m190_s10_reciprocalSheetG G_bulk 0 * V) :=
+        pv_s10_reciprocalSheetG G_bulk 0 * V + 0 <
+        pv_s10_reciprocalSheetG G_bulk 0 * V +
+        (pv_s10_reciprocalSheetG G_bulk G_pixel * V -
+         pv_s10_reciprocalSheetG G_bulk 0 * V) :=
       OrderedField.add_lt_add_left hdiff _
     rw [add_zero, sub_eq_add_neg,
-        add_comm (m190_s10_reciprocalSheetG G_bulk G_pixel * V) _,
+        add_comm (pv_s10_reciprocalSheetG G_bulk G_pixel * V) _,
         ← add_assoc, add_neg_cancel, zero_add] at h1
     exact h1
   have hP_lt :
-      V * (m190_s10_reciprocalSheetG G_bulk 0 * V) <
-      V * (m190_s10_reciprocalSheetG G_bulk G_pixel * V) := by
+      V * (pv_s10_reciprocalSheetG G_bulk 0 * V) <
+      V * (pv_s10_reciprocalSheetG G_bulk G_pixel * V) := by
     have hdiff : (0 : F) < V *
-        (m190_s10_reciprocalSheetG G_bulk G_pixel * V -
-         m190_s10_reciprocalSheetG G_bulk 0 * V) :=
+        (pv_s10_reciprocalSheetG G_bulk G_pixel * V -
+         pv_s10_reciprocalSheetG G_bulk 0 * V) :=
       OrderedField.mul_pos hV (_root_.AxiomaticCircuits.sub_pos_of_lt hI_lt)
     have hexp : V *
-        (m190_s10_reciprocalSheetG G_bulk G_pixel * V -
-         m190_s10_reciprocalSheetG G_bulk 0 * V) =
-        V * (m190_s10_reciprocalSheetG G_bulk G_pixel * V) -
-        V * (m190_s10_reciprocalSheetG G_bulk 0 * V) := by
+        (pv_s10_reciprocalSheetG G_bulk G_pixel * V -
+         pv_s10_reciprocalSheetG G_bulk 0 * V) =
+        V * (pv_s10_reciprocalSheetG G_bulk G_pixel * V) -
+        V * (pv_s10_reciprocalSheetG G_bulk 0 * V) := by
       rw [sub_eq_add_neg, mul_add, _root_.AxiomaticCircuits.shared_614_mul_neg, ← sub_eq_add_neg]
     rw [hexp] at hdiff
     have h1 :
-        V * (m190_s10_reciprocalSheetG G_bulk 0 * V) + 0 <
-        V * (m190_s10_reciprocalSheetG G_bulk 0 * V) +
-        (V * (m190_s10_reciprocalSheetG G_bulk G_pixel * V) -
-         V * (m190_s10_reciprocalSheetG G_bulk 0 * V)) :=
+        V * (pv_s10_reciprocalSheetG G_bulk 0 * V) + 0 <
+        V * (pv_s10_reciprocalSheetG G_bulk 0 * V) +
+        (V * (pv_s10_reciprocalSheetG G_bulk G_pixel * V) -
+         V * (pv_s10_reciprocalSheetG G_bulk 0 * V)) :=
       OrderedField.add_lt_add_left hdiff _
     rw [add_zero, sub_eq_add_neg,
-        add_comm (V * (m190_s10_reciprocalSheetG G_bulk G_pixel * V)) _,
+        add_comm (V * (pv_s10_reciprocalSheetG G_bulk G_pixel * V)) _,
         ← add_assoc, add_neg_cancel, zero_add] at h1
     exact h1
   have hR_pos : (0 : F) <
-      m190_s10_reciprocalBackReflect
-        (m190_s10_reciprocalSheetG G_bulk G_pixel)
-        (m190_s10_reciprocalSheetG G_bulk 0) := by
-    unfold m190_s10_reciprocalBackReflect
+      pv_s10_reciprocalBackReflect
+        (pv_s10_reciprocalSheetG G_bulk G_pixel)
+        (pv_s10_reciprocalSheetG G_bulk 0) := by
+    unfold pv_s10_reciprocalBackReflect
     rw [div_eq_mul_inv]
     have hnum : (0 : F) <
-        m190_s10_reciprocalSheetG G_bulk G_pixel - m190_s10_reciprocalSheetG G_bulk 0 :=
+        pv_s10_reciprocalSheetG G_bulk G_pixel - pv_s10_reciprocalSheetG G_bulk 0 :=
       _root_.AxiomaticCircuits.sub_pos_of_lt hG_lt
-    have hGi_pos : (0 : F) < m190_s10_reciprocalSheetG G_bulk G_pixel := by
-      unfold m190_s10_reciprocalSheetG
+    have hGi_pos : (0 : F) < pv_s10_reciprocalSheetG G_bulk G_pixel := by
+      unfold pv_s10_reciprocalSheetG
       exact _root_.AxiomaticCircuits.add_pos_of_nonneg_of_pos hbulk hpix
-    have hGd_nn : (0 : F) ≤ m190_s10_reciprocalSheetG G_bulk 0 := by
-      unfold m190_s10_reciprocalSheetG
+    have hGd_nn : (0 : F) ≤ pv_s10_reciprocalSheetG G_bulk 0 := by
+      unfold pv_s10_reciprocalSheetG
       rw [add_zero]
       exact hbulk
     have hden : (0 : F) <
-        m190_s10_reciprocalSheetG G_bulk G_pixel + m190_s10_reciprocalSheetG G_bulk 0 :=
+        pv_s10_reciprocalSheetG G_bulk G_pixel + pv_s10_reciprocalSheetG G_bulk 0 :=
       _root_.AxiomaticCircuits.add_pos_of_pos_of_nonneg hGi_pos hGd_nn
     exact OrderedField.mul_pos hnum (_root_.AxiomaticCircuits.inv_pos hden)
   exact ⟨hG_lt, hI_lt, hP_lt, hR_pos⟩
 
 /-- Perimeter corner/edge nodes of a 2D Chern gyrator-capacitor solar plaquette lattice deformed
     around a punched micrometeoroid/defect void. -/
-inductive m190_s10_ChernEdgeNode : Type where
-  | sw : m190_s10_ChernEdgeNode
-  | se : m190_s10_ChernEdgeNode
-  | ne : m190_s10_ChernEdgeNode
-  | nw : m190_s10_ChernEdgeNode
+inductive pv_s10_ChernEdgeNode : Type where
+  | sw : pv_s10_ChernEdgeNode
+  | se : pv_s10_ChernEdgeNode
+  | ne : pv_s10_ChernEdgeNode
+  | nw : pv_s10_ChernEdgeNode
 
 /-- Unidirectional counter-clockwise chiral edge step around the deformed void perimeter. -/
-def m190_s10_chernEdgeNext : m190_s10_ChernEdgeNode → m190_s10_ChernEdgeNode
+def pv_s10_chernEdgeNext : pv_s10_ChernEdgeNode → pv_s10_ChernEdgeNode
   | .sw => .se
   | .se => .ne
   | .ne => .nw
   | .nw => .sw
 
 /-- Opposite (backscatter) edge direction around the deformed void perimeter. -/
-def m190_s10_chernEdgeBack : m190_s10_ChernEdgeNode → m190_s10_ChernEdgeNode
+def pv_s10_chernEdgeBack : pv_s10_ChernEdgeNode → pv_s10_ChernEdgeNode
   | .sw => .nw
   | .nw => .ne
   | .ne => .se
   | .se => .sw
 
 /-- Exact chiral edge scattering matrix entry `S_{dst, src}` (`1` forward, `0` otherwise). -/
-def m190_s10_chernScat {F : Type u} [OrderedField F]
-    (dst src : m190_s10_ChernEdgeNode) : F :=
+def pv_s10_chernScat {F : Type u} [OrderedField F]
+    (dst src : pv_s10_ChernEdgeNode) : F :=
   match dst, src with
   | .se, .sw => 1
   | .ne, .se => 1
@@ -16557,34 +16557,34 @@ def m190_s10_chernScat {F : Type u} [OrderedField F]
   | _, _ => 0
 
 /-- Chiral Chern gyrator polarity token in `GF5` (distinct from time-reversed `-1 = z4`). -/
-def m190_s10_gf5ChernFluxSign : GF5 := GF5.z1
+def pv_s10_gf5ChernFluxSign : GF5 := GF5.z1
 
-/-- **Theorem S10.8 (`m190_s10_topological_chern_chiral_edge_void_bypass_collector`)**:
+/-- **Theorem S10.8 (`pv_s10_topological_chern_chiral_edge_void_bypass_collector`)**:
     In a 2D chiral Chern gyrator-coupled solar perimeter ring deformed around a punched
     micrometeoroid/defect void:
     1. Forward chiral transmission is exact unity around every corner (`S_{next(c), c} = 1`).
     2. Reverse backscatter is identically zero around every corner (`S_{back(c), c} = 0`).
     3. Complex corner reflection vanishes (`Γ_corner = Z_out - Z_in = ComplexExt.zero`).
     4. Photocarrier flux is losslessly conserved (`|a_out|² = |a_in|²` in `ComplexExt F`),
-       and generic `m177_CommRingCore R` wave transport preserves amplitude identically.
+       and generic `smc_CommRingCore R` wave transport preserves amplitude identically.
     5. `GF5` Chern flux polarity breaks time-reversal symmetry (`+1 ≠ -1 mod 5`).
     6. Four consecutive chiral steps close the deformed perimeter back to the busbar contact. -/
-theorem m190_s10_topological_chern_chiral_edge_void_bypass_collector
-    {F : Type u} [OrderedField F] {R : Type u} (CR : m177_CommRingCore R)
+theorem pv_s10_topological_chern_chiral_edge_void_bypass_collector
+    {F : Type u} [OrderedField F] {R : Type u} (CR : smc_CommRingCore R)
     (a : ComplexExt F) (r : R) :
-    (∀ c : m190_s10_ChernEdgeNode,
-      m190_s10_chernScat (F := F) (m190_s10_chernEdgeNext c) c = 1 ∧
-      m190_s10_chernScat (F := F) (m190_s10_chernEdgeBack c) c = 0 ∧
-      m190_s10_chernEdgeNext (m190_s10_chernEdgeNext
-        (m190_s10_chernEdgeNext (m190_s10_chernEdgeNext c))) = c) ∧
-    (m190_s10_cpaReflectNum (ComplexExt.ofReal (1 : F)) (ComplexExt.ofReal (1 : F)) =
+    (∀ c : pv_s10_ChernEdgeNode,
+      pv_s10_chernScat (F := F) (pv_s10_chernEdgeNext c) c = 1 ∧
+      pv_s10_chernScat (F := F) (pv_s10_chernEdgeBack c) c = 0 ∧
+      pv_s10_chernEdgeNext (pv_s10_chernEdgeNext
+        (pv_s10_chernEdgeNext (pv_s10_chernEdgeNext c))) = c) ∧
+    (pv_s10_cpaReflectNum (ComplexExt.ofReal (1 : F)) (ComplexExt.ofReal (1 : F)) =
       ComplexExt.zero) ∧
     (ComplexExt.normSq (ComplexExt.mul ComplexExt.one a) = ComplexExt.normSq a) ∧
     (CR.mul CR.one r = r) ∧
-    (m190_s10_gf5ChernFluxSign ≠ GF5.neg m190_s10_gf5ChernFluxSign) := by
+    (pv_s10_gf5ChernFluxSign ≠ GF5.neg pv_s10_gf5ChernFluxSign) := by
   refine ⟨?_, ?_, ?_, CR.one_mul r, ?_⟩
   · intro c; cases c <;> exact ⟨rfl, rfl, rfl⟩
-  · unfold m190_s10_cpaReflectNum ComplexExt.ofReal ComplexExt.zero
+  · unfold pv_s10_cpaReflectNum ComplexExt.ofReal ComplexExt.zero
     change ComplexExt.mk ((1 : F) - 1) ((0 : F) - 0) = ComplexExt.mk 0 0
     rw [sub_eq_add_neg, add_neg_cancel, sub_eq_add_neg, neg_zero, add_zero]
   · change sq (1 * a.re - 0 * a.im) + sq (1 * a.im + 0 * a.re) = sq a.re + sq a.im
@@ -16595,12 +16595,12 @@ theorem m190_s10_topological_chern_chiral_edge_void_bypass_collector
 
 /-! ## Section 6: 3D Solar Attitude Tracking — Euler Gimbal Zenith Singularity No-Go & Quaternion Spinor Algebra -/
 
-/-- **Theorem S10.9 (`m190_s10_euler_gimbal_zenith_jacobian_singularity_nogo`)**:
+/-- **Theorem S10.9 (`pv_s10_euler_gimbal_zenith_jacobian_singularity_nogo`)**:
     For a 2-axis azimuth–elevation solar gimbal whose kinematic Jacobian determinant is `cos_el`,
     at zenith sun elevation (`cos_el = 0`) the azimuth rate contribution collapses identically
     (`cos_el * ω_az = 0` for every finite azimuth rate `ω_az`), proving gimbal-lock rank deficiency
     and non-invertibility of the velocity Jacobian over any `[OrderedField F]`. -/
-theorem m190_s10_euler_gimbal_zenith_jacobian_singularity_nogo
+theorem pv_s10_euler_gimbal_zenith_jacobian_singularity_nogo
     {F : Type u} [OrderedField F]
     (cos_el : F) (hzenith : cos_el = 0) :
     (∀ ω_az : F, cos_el * ω_az = 0) ∧
@@ -16617,46 +16617,46 @@ theorem m190_s10_euler_gimbal_zenith_jacobian_singularity_nogo
 
 /-- Constructive quaternion `q = w + x·i + y·j + z·k` over any carrier `R`,
     unified onto `FieldLean.Core.UQuat R`. -/
-abbrev m190_s10_Quat (R : Type u) : Type u := FieldLean.Core.UQuat R
+abbrev pv_s10_Quat (R : Type u) : Type u := FieldLean.Core.UQuat R
 
 
-/-- Scalar quaternion `⟨s, 0, 0, 0⟩` over `m177_CommRingCore R`. -/
-def m190_s10_quatScalar {R : Type u} (C : m177_CommRingCore R) (s : R) : m190_s10_Quat R :=
+/-- Scalar quaternion `⟨s, 0, 0, 0⟩` over `smc_CommRingCore R`. -/
+def pv_s10_quatScalar {R : Type u} (C : smc_CommRingCore R) (s : R) : pv_s10_Quat R :=
   ⟨s, C.zero, C.zero, C.zero⟩
 
-/-- Quaternion basis units `i`, `j`, `k` over `m177_CommRingCore R`. -/
-def m190_s10_quatI {R : Type u} (C : m177_CommRingCore R) : m190_s10_Quat R :=
+/-- Quaternion basis units `i`, `j`, `k` over `smc_CommRingCore R`. -/
+def pv_s10_quatI {R : Type u} (C : smc_CommRingCore R) : pv_s10_Quat R :=
   ⟨C.zero, C.one, C.zero, C.zero⟩
 
-def m190_s10_quatJ {R : Type u} (C : m177_CommRingCore R) : m190_s10_Quat R :=
+def pv_s10_quatJ {R : Type u} (C : smc_CommRingCore R) : pv_s10_Quat R :=
   ⟨C.zero, C.zero, C.one, C.zero⟩
 
-def m190_s10_quatK {R : Type u} (C : m177_CommRingCore R) : m190_s10_Quat R :=
+def pv_s10_quatK {R : Type u} (C : smc_CommRingCore R) : pv_s10_Quat R :=
   ⟨C.zero, C.zero, C.zero, C.one⟩
 
-/-- Quaternion negation over `m177_CommRingCore R`. -/
-def m190_s10_quatNeg {R : Type u} (C : m177_CommRingCore R) (q : m190_s10_Quat R) :
-    m190_s10_Quat R :=
+/-- Quaternion negation over `smc_CommRingCore R`. -/
+def pv_s10_quatNeg {R : Type u} (C : smc_CommRingCore R) (q : pv_s10_Quat R) :
+    pv_s10_Quat R :=
   ⟨C.neg q.q0, C.neg q.q1, C.neg q.q2, C.neg q.q3⟩
 
-/-- Quaternion conjugate `q* = w - x·i - y·j - z·k` over `m177_CommRingCore R`. -/
-def m190_s10_quatConj {R : Type u} (C : m177_CommRingCore R) (q : m190_s10_Quat R) :
-    m190_s10_Quat R :=
+/-- Quaternion conjugate `q* = w - x·i - y·j - z·k` over `smc_CommRingCore R`. -/
+def pv_s10_quatConj {R : Type u} (C : smc_CommRingCore R) (q : pv_s10_Quat R) :
+    pv_s10_Quat R :=
   ⟨q.q0, C.neg q.q1, C.neg q.q2, C.neg q.q3⟩
 
-/-- Hamilton quaternion product over `m177_CommRingCore R`. -/
-def m190_s10_quatMul {R : Type u} (C : m177_CommRingCore R)
-    (p q : m190_s10_Quat R) : m190_s10_Quat R :=
+/-- Hamilton quaternion product over `smc_CommRingCore R`. -/
+def pv_s10_quatMul {R : Type u} (C : smc_CommRingCore R)
+    (p q : pv_s10_Quat R) : pv_s10_Quat R :=
   ⟨C.sub (C.sub (C.sub (C.mul p.q0 q.q0) (C.mul p.q1 q.q1)) (C.mul p.q2 q.q2)) (C.mul p.q3 q.q3),
    C.sub (C.add (C.add (C.mul p.q0 q.q1) (C.mul p.q1 q.q0)) (C.mul p.q2 q.q3)) (C.mul p.q3 q.q2),
    C.add (C.add (C.sub (C.mul p.q0 q.q2) (C.mul p.q1 q.q3)) (C.mul p.q2 q.q0)) (C.mul p.q3 q.q1),
    C.add (C.sub (C.add (C.mul p.q0 q.q3) (C.mul p.q1 q.q2)) (C.mul p.q2 q.q1)) (C.mul p.q3 q.q0)⟩
 
-/-- Squared quaternion norm `normSq(q) = w² + x² + y² + z²` over `m177_CommRingCore R`. -/
-def m190_s10_quatNormSq {R : Type u} (C : m177_CommRingCore R) (q : m190_s10_Quat R) : R :=
+/-- Squared quaternion norm `normSq(q) = w² + x² + y² + z²` over `smc_CommRingCore R`. -/
+def pv_s10_quatNormSq {R : Type u} (C : smc_CommRingCore R) (q : pv_s10_Quat R) : R :=
   C.add (C.add (C.add (C.mul q.q0 q.q0) (C.mul q.q1 q.q1)) (C.mul q.q2 q.q2)) (C.mul q.q3 q.q3)
 
-/-! Minimal `m177_CommRingCore` helpers (`Init`-only, zero axioms). -/
+/-! Minimal `smc_CommRingCore` helpers (`Init`-only, zero axioms). -/
 
 
 
@@ -16666,12 +16666,12 @@ def m190_s10_quatNormSq {R : Type u} (C : m177_CommRingCore R) (q : m190_s10_Qua
 
 
 
-private theorem m190_s10_cr_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+private theorem pv_s10_cr_neg_sub {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.neg (C.sub a b) = C.add (C.neg a) b := by
   rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
 
 
-private theorem m190_s10_cr_add_eq_4 {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_cr_add_eq_4 {R : Type u} (C : smc_CommRingCore R)
     (a b c d : R) :
     C.sub (C.sub (C.sub a b) c) d =
     C.add (C.add a (C.neg b)) (C.add (C.neg c) (C.neg d)) := by
@@ -16679,22 +16679,22 @@ private theorem m190_s10_cr_add_eq_4 {R : Type u} (C : m177_CommRingCore R)
 
 
 /-- Bilinear term-cancellation identity for `q * q* = ⟨normSq q, 0, 0, 0⟩`. -/
-private theorem m190_s10_quat_mul_conj {R : Type u} (C : m177_CommRingCore R)
-    (q : m190_s10_Quat R) :
-    m190_s10_quatMul C q (m190_s10_quatConj C q) = m190_s10_quatScalar C (m190_s10_quatNormSq C q) := by
+private theorem pv_s10_quat_mul_conj {R : Type u} (C : smc_CommRingCore R)
+    (q : pv_s10_Quat R) :
+    pv_s10_quatMul C q (pv_s10_quatConj C q) = pv_s10_quatScalar C (pv_s10_quatNormSq C q) := by
   apply _root_.FieldLean.Core.UQuat.ext
-  · unfold m190_s10_quatMul m190_s10_quatConj m190_s10_quatScalar m190_s10_quatNormSq
+  · unfold pv_s10_quatMul pv_s10_quatConj pv_s10_quatScalar pv_s10_quatNormSq
     dsimp only
     rw [C.sub_def, C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
-  · unfold m190_s10_quatMul m190_s10_quatConj m190_s10_quatScalar
+  · unfold pv_s10_quatMul pv_s10_quatConj pv_s10_quatScalar
     dsimp only
     rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.mul_comm q.q1 q.q0, C.mul_comm q.q3 q.q2,
         C.add_comm (C.neg (C.mul q.q0 q.q1)) (C.mul q.q0 q.q1), C.add_neg_cancel, C.zero_add,
         C.neg_add_cancel]
-  · unfold m190_s10_quatMul m190_s10_quatConj m190_s10_quatScalar
+  · unfold pv_s10_quatMul pv_s10_quatConj pv_s10_quatScalar
     dsimp only
     rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.mul_comm q.q2 q.q0, C.mul_comm q.q3 q.q1,
@@ -16702,7 +16702,7 @@ private theorem m190_s10_quat_mul_conj {R : Type u} (C : m177_CommRingCore R)
         C.add_comm (C.mul q.q1 q.q3) (C.mul q.q0 q.q2),
         ← C.add_assoc (C.neg (C.mul q.q0 q.q2)) (C.mul q.q0 q.q2) (C.mul q.q1 q.q3),
         C.neg_add_cancel, C.zero_add, C.add_neg_cancel]
-  · unfold m190_s10_quatMul m190_s10_quatConj m190_s10_quatScalar
+  · unfold pv_s10_quatMul pv_s10_quatConj pv_s10_quatScalar
     dsimp only
     rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.mul_comm q.q3 q.q0, C.mul_comm q.q2 q.q1,
@@ -16710,18 +16710,18 @@ private theorem m190_s10_quat_mul_conj {R : Type u} (C : m177_CommRingCore R)
         C.neg_add_cancel, C.add_zero, C.neg_add_cancel]
 
 /-- Scalar quaternion multiplication commutes with every quaternion. -/
-private theorem m190_s10_quat_scalar_mul_comm {R : Type u} (C : m177_CommRingCore R)
-    (s : R) (q : m190_s10_Quat R) :
-    m190_s10_quatMul C q (m190_s10_quatScalar C s) =
-    m190_s10_quatMul C (m190_s10_quatScalar C s) q := by
+private theorem pv_s10_quat_scalar_mul_comm {R : Type u} (C : smc_CommRingCore R)
+    (s : R) (q : pv_s10_Quat R) :
+    pv_s10_quatMul C q (pv_s10_quatScalar C s) =
+    pv_s10_quatMul C (pv_s10_quatScalar C s) q := by
   apply _root_.FieldLean.Core.UQuat.ext
-  · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+  · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
     rw [C.sub_def, C.sub_def, C.sub_def, C.sub_def, C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero,
         C.add_zero, C.add_zero, C.add_zero, C.add_zero, C.add_zero, C.add_zero, C.mul_comm]
-  · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+  · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
     rw [C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
@@ -16729,7 +16729,7 @@ private theorem m190_s10_quat_scalar_mul_comm {R : Type u} (C : m177_CommRingCor
     repeat rw [C.add_zero]
     repeat rw [C.zero_add]
     exact C.mul_comm _ _
-  · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+  · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
     rw [C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
@@ -16737,7 +16737,7 @@ private theorem m190_s10_quat_scalar_mul_comm {R : Type u} (C : m177_CommRingCor
     repeat rw [C.add_zero]
     repeat rw [C.zero_add]
     exact C.mul_comm _ _
-  · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+  · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
     rw [C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
@@ -16746,19 +16746,19 @@ private theorem m190_s10_quat_scalar_mul_comm {R : Type u} (C : m177_CommRingCor
     repeat rw [C.zero_add]
     exact C.mul_comm _ _
 
-/-- Anti-homomorphism `(p * q)* = q* * p*` over `m177_CommRingCore R`. -/
-private theorem m190_s10_quat_conj_mul {R : Type u} (C : m177_CommRingCore R)
-    (p q : m190_s10_Quat R) :
-    m190_s10_quatConj C (m190_s10_quatMul C p q) =
-    m190_s10_quatMul C (m190_s10_quatConj C q) (m190_s10_quatConj C p) := by
+/-- Anti-homomorphism `(p * q)* = q* * p*` over `smc_CommRingCore R`. -/
+private theorem pv_s10_quat_conj_mul {R : Type u} (C : smc_CommRingCore R)
+    (p q : pv_s10_Quat R) :
+    pv_s10_quatConj C (pv_s10_quatMul C p q) =
+    pv_s10_quatMul C (pv_s10_quatConj C q) (pv_s10_quatConj C p) := by
   apply _root_.FieldLean.Core.UQuat.ext
-  · unfold m190_s10_quatConj m190_s10_quatMul; dsimp only
+  · unfold pv_s10_quatConj pv_s10_quatMul; dsimp only
     rw [C.sub_def, C.sub_def, C.sub_def, C.sub_def, C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
         C.mul_comm q.q0 p.q0, C.mul_comm q.q1 p.q1, C.mul_comm q.q2 p.q2, C.mul_comm q.q3 p.q3]
-  · unfold m190_s10_quatConj m190_s10_quatMul; dsimp only
+  · unfold pv_s10_quatConj pv_s10_quatMul; dsimp only
     rw [C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul,
@@ -16768,7 +16768,7 @@ private theorem m190_s10_quat_conj_mul {R : Type u} (C : m177_CommRingCore R)
     repeat rw [C.add_assoc]
     rw [_root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm C (C.neg (C.mul p.q0 q.q1)) (C.neg (C.mul p.q1 q.q0))]
     rw [C.add_comm (C.neg (C.mul p.q2 q.q3)) (C.mul p.q3 q.q2)]
-  · unfold m190_s10_quatConj m190_s10_quatMul; dsimp only
+  · unfold pv_s10_quatConj pv_s10_quatMul; dsimp only
     rw [C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul,
@@ -16780,7 +16780,7 @@ private theorem m190_s10_quat_conj_mul {R : Type u} (C : m177_CommRingCore R)
     rw [_root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm C (C.neg (C.mul p.q0 q.q2)) (C.neg (C.mul p.q2 q.q0))]
     rw [C.add_comm (C.mul p.q1 q.q3) (C.neg (C.mul p.q3 q.q1))]
     rw [_root_.AxiomaticCircuits.shared_771_b10s09_add_left_comm C (C.neg (C.mul p.q0 q.q2)) (C.neg (C.mul p.q3 q.q1))]
-  · unfold m190_s10_quatConj m190_s10_quatMul; dsimp only
+  · unfold pv_s10_quatConj pv_s10_quatMul; dsimp only
     rw [C.sub_def, C.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul,
@@ -16799,7 +16799,7 @@ private theorem m190_s10_quat_conj_mul {R : Type u} (C : m177_CommRingCore R)
 
 
 
-private theorem m190_s10_cr_sum4_zip {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_cr_sum4_zip {R : Type u} (C : smc_CommRingCore R)
     (a0 a1 a2 a3 b0 b1 b2 b3 : R) :
     C.add (C.add (C.add (C.add a0 a1) a2) a3) (C.add (C.add (C.add b0 b1) b2) b3) =
     C.add (C.add (C.add (C.add a0 b0) (C.add a1 b1)) (C.add a2 b2)) (C.add a3 b3) := by
@@ -16807,7 +16807,7 @@ private theorem m190_s10_cr_sum4_zip {R : Type u} (C : m177_CommRingCore R)
   rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.add a0 a1) a2 (C.add b0 b1) b2]
   rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C a0 a1 b0 b1]
 
-private theorem m190_s10_cr_sum4_transpose {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_cr_sum4_transpose {R : Type u} (C : smc_CommRingCore R)
     (a00 a01 a02 a03 a10 a11 a12 a13 a20 a21 a22 a23 a30 a31 a32 a33 : R) :
     C.add (C.add (C.add (C.add (C.add (C.add a00 a01) a02) a03)
                         (C.add (C.add (C.add a10 a11) a12) a13))
@@ -16817,51 +16817,51 @@ private theorem m190_s10_cr_sum4_transpose {R : Type u} (C : m177_CommRingCore R
                         (C.add (C.add (C.add a01 a11) a21) a31))
                  (C.add (C.add (C.add a02 a12) a22) a32))
           (C.add (C.add (C.add a03 a13) a23) a33) := by
-  rw [m190_s10_cr_sum4_zip C a00 a01 a02 a03 a10 a11 a12 a13]
-  rw [m190_s10_cr_sum4_zip C (C.add a00 a10) (C.add a01 a11) (C.add a02 a12) (C.add a03 a13)
+  rw [pv_s10_cr_sum4_zip C a00 a01 a02 a03 a10 a11 a12 a13]
+  rw [pv_s10_cr_sum4_zip C (C.add a00 a10) (C.add a01 a11) (C.add a02 a12) (C.add a03 a13)
                              a20 a21 a22 a23]
-  rw [m190_s10_cr_sum4_zip C (C.add (C.add a00 a10) a20) (C.add (C.add a01 a11) a21)
+  rw [pv_s10_cr_sum4_zip C (C.add (C.add a00 a10) a20) (C.add (C.add a01 a11) a21)
                              (C.add (C.add a02 a12) a22) (C.add (C.add a03 a13) a23)
                              a30 a31 a32 a33]
 
-private theorem m190_s10_cr_expand_pos_r {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_cr_expand_pos_r {R : Type u} (C : smc_CommRingCore R)
     (a b c d r : R) :
     C.mul (C.add (C.add (C.add a b) c) d) r =
     C.add (C.add (C.add (C.mul a r) (C.mul b r)) (C.mul c r)) (C.mul d r) := by
   rw [C.right_distrib, C.right_distrib, C.right_distrib]
 
-private theorem m190_s10_cr_expand_neg_r {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_cr_expand_neg_r {R : Type u} (C : smc_CommRingCore R)
     (a b c d r : R) :
     C.neg (C.mul (C.add (C.add (C.add a b) c) d) r) =
     C.add (C.add (C.add (C.neg (C.mul a r)) (C.neg (C.mul b r))) (C.neg (C.mul c r)))
           (C.neg (C.mul d r)) := by
-  rw [m190_s10_cr_expand_pos_r C a b c d r,
+  rw [pv_s10_cr_expand_pos_r C a b c d r,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
-private theorem m190_s10_cr_expand_pos_l {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_cr_expand_pos_l {R : Type u} (C : smc_CommRingCore R)
     (p a b c d : R) :
     C.mul p (C.add (C.add (C.add a b) c) d) =
     C.add (C.add (C.add (C.mul p a) (C.mul p b)) (C.mul p c)) (C.mul p d) := by
   rw [C.left_distrib, C.left_distrib, C.left_distrib]
 
-private theorem m190_s10_cr_expand_neg_l {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_cr_expand_neg_l {R : Type u} (C : smc_CommRingCore R)
     (p a b c d : R) :
     C.neg (C.mul p (C.add (C.add (C.add a b) c) d)) =
     C.add (C.add (C.add (C.neg (C.mul p a)) (C.neg (C.mul p b))) (C.neg (C.mul p c)))
           (C.neg (C.mul p d)) := by
-  rw [m190_s10_cr_expand_pos_l C p a b c d,
+  rw [pv_s10_cr_expand_pos_l C p a b c d,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
-private theorem m190_s10_cr_perm_abcd_to_abcd {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+private theorem pv_s10_cr_perm_abcd_to_abcd {R : Type u} (C : smc_CommRingCore R) (a b c d : R) :
     C.add (C.add (C.add a b) c) d = C.add (C.add a c) (C.add b d) := by
   rw [C.add_assoc a b c, C.add_comm b c, ← C.add_assoc a c b, C.add_assoc (C.add a c) b d]
 
-private theorem m190_s10_cr_perm_abcd_to_badc {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+private theorem pv_s10_cr_perm_abcd_to_badc {R : Type u} (C : smc_CommRingCore R) (a b c d : R) :
     C.add (C.add (C.add a b) c) d = C.add (C.add (C.add b a) d) c := by
   rw [C.add_comm a b]
   rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm C (C.add b a) c d]
 
-private theorem m190_s10_cr_perm_abcd_to_cdab {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+private theorem pv_s10_cr_perm_abcd_to_cdab {R : Type u} (C : smc_CommRingCore R) (a b c d : R) :
     C.add (C.add (C.add a b) c) d = C.add (C.add (C.add c d) a) b := by
   rw [_root_.AxiomaticCircuits.shared_660_spec15s42_add_right_comm C a b c]
   rw [C.add_comm a c]
@@ -16870,82 +16870,82 @@ private theorem m190_s10_cr_perm_abcd_to_cdab {R : Type u} (C : m177_CommRingCor
 
 
 /-- Associativity of Hamilton quaternion multiplication over any commutative ring. -/
-private theorem m190_s10_quat_assoc {R : Type u} (C : m177_CommRingCore R)
-    (p q r : m190_s10_Quat R) :
-    m190_s10_quatMul C (m190_s10_quatMul C p q) r =
-    m190_s10_quatMul C p (m190_s10_quatMul C q r) := by
+private theorem pv_s10_quat_assoc {R : Type u} (C : smc_CommRingCore R)
+    (p q r : pv_s10_Quat R) :
+    pv_s10_quatMul C (pv_s10_quatMul C p q) r =
+    pv_s10_quatMul C p (pv_s10_quatMul C q r) := by
   have hd : ∀ a : R, C.neg (C.neg a) = a := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C
   have hnm : ∀ a b : R, C.mul (C.neg a) b = C.neg (C.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C
   have hmn : ∀ a b : R, C.mul a (C.neg b) = C.neg (C.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C
   have hma : ∀ a b c : R, C.mul (C.mul a b) c = C.mul a (C.mul b c) := C.mul_assoc
   apply _root_.FieldLean.Core.UQuat.ext
   · -- w-component
-    unfold m190_s10_quatMul; dsimp only
+    unfold pv_s10_quatMul; dsimp only
     repeat rw [C.sub_def]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q0]
-    rw [m190_s10_cr_expand_neg_r C _ _ _ _ r.q1]
-    rw [m190_s10_cr_expand_neg_r C _ _ _ _ r.q2]
-    rw [m190_s10_cr_expand_neg_r C _ _ _ _ r.q3]
-    rw [m190_s10_cr_expand_pos_l C p.q0 _ _ _ _]
-    rw [m190_s10_cr_expand_neg_l C p.q1 _ _ _ _]
-    rw [m190_s10_cr_expand_neg_l C p.q2 _ _ _ _]
-    rw [m190_s10_cr_expand_neg_l C p.q3 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q0]
+    rw [pv_s10_cr_expand_neg_r C _ _ _ _ r.q1]
+    rw [pv_s10_cr_expand_neg_r C _ _ _ _ r.q2]
+    rw [pv_s10_cr_expand_neg_r C _ _ _ _ r.q3]
+    rw [pv_s10_cr_expand_pos_l C p.q0 _ _ _ _]
+    rw [pv_s10_cr_expand_neg_l C p.q1 _ _ _ _]
+    rw [pv_s10_cr_expand_neg_l C p.q2 _ _ _ _]
+    rw [pv_s10_cr_expand_neg_l C p.q3 _ _ _ _]
     repeat (first | rw [hnm] | rw [hmn] | rw [hd] | rw [hma])
-    rw [m190_s10_cr_sum4_transpose C]
-    rw [m190_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q0))) (C.neg (C.mul p.q1 (C.mul q.q0 r.q1))) (C.mul p.q1 (C.mul q.q3 r.q2)) (C.neg (C.mul p.q1 (C.mul q.q2 r.q3)))]
-    rw [m190_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q0))) (C.neg (C.mul p.q2 (C.mul q.q3 r.q1))) (C.neg (C.mul p.q2 (C.mul q.q0 r.q2))) (C.mul p.q2 (C.mul q.q1 r.q3))]
+    rw [pv_s10_cr_sum4_transpose C]
+    rw [pv_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q0))) (C.neg (C.mul p.q1 (C.mul q.q0 r.q1))) (C.mul p.q1 (C.mul q.q3 r.q2)) (C.neg (C.mul p.q1 (C.mul q.q2 r.q3)))]
+    rw [pv_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q0))) (C.neg (C.mul p.q2 (C.mul q.q3 r.q1))) (C.neg (C.mul p.q2 (C.mul q.q0 r.q2))) (C.mul p.q2 (C.mul q.q1 r.q3))]
     rw [_root_.AxiomaticCircuits.shared_238_cr_add4_rev C (C.neg (C.mul p.q3 (C.mul q.q3 r.q0))) (C.mul p.q3 (C.mul q.q2 r.q1)) (C.neg (C.mul p.q3 (C.mul q.q1 r.q2))) (C.neg (C.mul p.q3 (C.mul q.q0 r.q3)))]
   · -- x-component
-    unfold m190_s10_quatMul; dsimp only
+    unfold pv_s10_quatMul; dsimp only
     repeat rw [C.sub_def]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q1]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q0]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q3]
-    rw [m190_s10_cr_expand_neg_r C _ _ _ _ r.q2]
-    rw [m190_s10_cr_expand_pos_l C p.q0 _ _ _ _]
-    rw [m190_s10_cr_expand_pos_l C p.q1 _ _ _ _]
-    rw [m190_s10_cr_expand_pos_l C p.q2 _ _ _ _]
-    rw [m190_s10_cr_expand_neg_l C p.q3 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q1]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q0]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q3]
+    rw [pv_s10_cr_expand_neg_r C _ _ _ _ r.q2]
+    rw [pv_s10_cr_expand_pos_l C p.q0 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_l C p.q1 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_l C p.q2 _ _ _ _]
+    rw [pv_s10_cr_expand_neg_l C p.q3 _ _ _ _]
     repeat (first | rw [hnm] | rw [hmn] | rw [hd] | rw [hma])
-    rw [m190_s10_cr_sum4_transpose C]
-    rw [m190_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q1))) (C.mul p.q1 (C.mul q.q0 r.q0)) (C.neg (C.mul p.q1 (C.mul q.q3 r.q3))) (C.neg (C.mul p.q1 (C.mul q.q2 r.q2)))]
-    rw [m190_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q1))) (C.mul p.q2 (C.mul q.q3 r.q0)) (C.mul p.q2 (C.mul q.q0 r.q3)) (C.mul p.q2 (C.mul q.q1 r.q2))]
+    rw [pv_s10_cr_sum4_transpose C]
+    rw [pv_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q1))) (C.mul p.q1 (C.mul q.q0 r.q0)) (C.neg (C.mul p.q1 (C.mul q.q3 r.q3))) (C.neg (C.mul p.q1 (C.mul q.q2 r.q2)))]
+    rw [pv_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q1))) (C.mul p.q2 (C.mul q.q3 r.q0)) (C.mul p.q2 (C.mul q.q0 r.q3)) (C.mul p.q2 (C.mul q.q1 r.q2))]
     rw [_root_.AxiomaticCircuits.shared_238_cr_add4_rev C (C.neg (C.mul p.q3 (C.mul q.q3 r.q1))) (C.neg (C.mul p.q3 (C.mul q.q2 r.q0))) (C.mul p.q3 (C.mul q.q1 r.q3)) (C.neg (C.mul p.q3 (C.mul q.q0 r.q2)))]
   · -- y-component
-    unfold m190_s10_quatMul; dsimp only
+    unfold pv_s10_quatMul; dsimp only
     repeat rw [C.sub_def]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q2]
-    rw [m190_s10_cr_expand_neg_r C _ _ _ _ r.q3]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q0]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q1]
-    rw [m190_s10_cr_expand_pos_l C p.q0 _ _ _ _]
-    rw [m190_s10_cr_expand_neg_l C p.q1 _ _ _ _]
-    rw [m190_s10_cr_expand_pos_l C p.q2 _ _ _ _]
-    rw [m190_s10_cr_expand_pos_l C p.q3 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q2]
+    rw [pv_s10_cr_expand_neg_r C _ _ _ _ r.q3]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q0]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q1]
+    rw [pv_s10_cr_expand_pos_l C p.q0 _ _ _ _]
+    rw [pv_s10_cr_expand_neg_l C p.q1 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_l C p.q2 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_l C p.q3 _ _ _ _]
     repeat (first | rw [hnm] | rw [hmn] | rw [hd] | rw [hma])
-    rw [m190_s10_cr_sum4_transpose C]
-    rw [m190_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q2))) (C.neg (C.mul p.q1 (C.mul q.q0 r.q3))) (C.neg (C.mul p.q1 (C.mul q.q3 r.q0))) (C.mul p.q1 (C.mul q.q2 r.q1))]
-    rw [m190_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q2))) (C.neg (C.mul p.q2 (C.mul q.q3 r.q3))) (C.mul p.q2 (C.mul q.q0 r.q0)) (C.neg (C.mul p.q2 (C.mul q.q1 r.q1)))]
+    rw [pv_s10_cr_sum4_transpose C]
+    rw [pv_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q2))) (C.neg (C.mul p.q1 (C.mul q.q0 r.q3))) (C.neg (C.mul p.q1 (C.mul q.q3 r.q0))) (C.mul p.q1 (C.mul q.q2 r.q1))]
+    rw [pv_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q2))) (C.neg (C.mul p.q2 (C.mul q.q3 r.q3))) (C.mul p.q2 (C.mul q.q0 r.q0)) (C.neg (C.mul p.q2 (C.mul q.q1 r.q1)))]
     rw [_root_.AxiomaticCircuits.shared_238_cr_add4_rev C (C.neg (C.mul p.q3 (C.mul q.q3 r.q2))) (C.mul p.q3 (C.mul q.q2 r.q3)) (C.mul p.q3 (C.mul q.q1 r.q0)) (C.mul p.q3 (C.mul q.q0 r.q1))]
   · -- z-component
-    unfold m190_s10_quatMul; dsimp only
+    unfold pv_s10_quatMul; dsimp only
     repeat rw [C.sub_def]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q3]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q2]
-    rw [m190_s10_cr_expand_neg_r C _ _ _ _ r.q1]
-    rw [m190_s10_cr_expand_pos_r C _ _ _ _ r.q0]
-    rw [m190_s10_cr_expand_pos_l C p.q0 _ _ _ _]
-    rw [m190_s10_cr_expand_pos_l C p.q1 _ _ _ _]
-    rw [m190_s10_cr_expand_neg_l C p.q2 _ _ _ _]
-    rw [m190_s10_cr_expand_pos_l C p.q3 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q3]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q2]
+    rw [pv_s10_cr_expand_neg_r C _ _ _ _ r.q1]
+    rw [pv_s10_cr_expand_pos_r C _ _ _ _ r.q0]
+    rw [pv_s10_cr_expand_pos_l C p.q0 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_l C p.q1 _ _ _ _]
+    rw [pv_s10_cr_expand_neg_l C p.q2 _ _ _ _]
+    rw [pv_s10_cr_expand_pos_l C p.q3 _ _ _ _]
     repeat (first | rw [hnm] | rw [hmn] | rw [hd] | rw [hma])
-    rw [m190_s10_cr_sum4_transpose C]
-    rw [m190_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q3))) (C.mul p.q1 (C.mul q.q0 r.q2)) (C.mul p.q1 (C.mul q.q3 r.q1)) (C.mul p.q1 (C.mul q.q2 r.q0))]
-    rw [m190_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q3))) (C.mul p.q2 (C.mul q.q3 r.q2)) (C.neg (C.mul p.q2 (C.mul q.q0 r.q1))) (C.neg (C.mul p.q2 (C.mul q.q1 r.q0)))]
+    rw [pv_s10_cr_sum4_transpose C]
+    rw [pv_s10_cr_perm_abcd_to_badc C (C.neg (C.mul p.q1 (C.mul q.q1 r.q3))) (C.mul p.q1 (C.mul q.q0 r.q2)) (C.mul p.q1 (C.mul q.q3 r.q1)) (C.mul p.q1 (C.mul q.q2 r.q0))]
+    rw [pv_s10_cr_perm_abcd_to_cdab C (C.neg (C.mul p.q2 (C.mul q.q2 r.q3))) (C.mul p.q2 (C.mul q.q3 r.q2)) (C.neg (C.mul p.q2 (C.mul q.q0 r.q1))) (C.neg (C.mul p.q2 (C.mul q.q1 r.q0)))]
     rw [_root_.AxiomaticCircuits.shared_238_cr_add4_rev C (C.neg (C.mul p.q3 (C.mul q.q3 r.q3))) (C.neg (C.mul p.q3 (C.mul q.q2 r.q2))) (C.neg (C.mul p.q3 (C.mul q.q1 r.q1))) (C.mul p.q3 (C.mul q.q0 r.q0))]
 
-/-- **Theorem S10.10 (`m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity`)**:
-    Over ANY commutative ring `C : m177_CommRingCore R` (including `OrderedField F`,
+/-- **Theorem S10.10 (`pv_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity`)**:
+    Over ANY commutative ring `C : smc_CommRingCore R` (including `OrderedField F`,
     `ComplexExt F`, and `GF5`):
     1. Exact Hamilton non-Abelian spinor algebra: `i * j = k` and `j * i = -k`.
     2. Explicit non-commutativity witness on `GF5`: `i * j ≠ j * i` (since `z1 ≠ z4`).
@@ -16953,48 +16953,48 @@ private theorem m190_s10_quat_assoc {R : Type u} (C : m177_CommRingCore R)
     4. Exact **Euler Four-Square Quaternion Norm Multiplicativity**:
        `normSq (q1 * q2) = normSq q1 * normSq q2`, certifying singularity-free unit-norm
        3D solar attitude and polarization tracking across every orientation including `90°` zenith. -/
-theorem m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
-    {R : Type u} (C : m177_CommRingCore R)
-    (q1 q2 q3 : m190_s10_Quat R) :
-    (m190_s10_quatMul C (m190_s10_quatI C) (m190_s10_quatJ C) = m190_s10_quatK C) ∧
-    (m190_s10_quatMul C (m190_s10_quatJ C) (m190_s10_quatI C) =
-      m190_s10_quatNeg C (m190_s10_quatK C)) ∧
-    (m190_s10_quatMul univGF5CommRingCore
-        (m190_s10_quatI univGF5CommRingCore) (m190_s10_quatJ univGF5CommRingCore) ≠
-      m190_s10_quatMul univGF5CommRingCore
-        (m190_s10_quatJ univGF5CommRingCore) (m190_s10_quatI univGF5CommRingCore)) ∧
-    (m190_s10_quatMul C (m190_s10_quatMul C q1 q2) q3 =
-      m190_s10_quatMul C q1 (m190_s10_quatMul C q2 q3)) ∧
-    (m190_s10_quatNormSq C (m190_s10_quatMul C q1 q2) =
-      C.mul (m190_s10_quatNormSq C q1) (m190_s10_quatNormSq C q2)) := by
-  refine ⟨?_, ?_, ?_, m190_s10_quat_assoc C q1 q2 q3, ?_⟩
+theorem pv_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
+    {R : Type u} (C : smc_CommRingCore R)
+    (q1 q2 q3 : pv_s10_Quat R) :
+    (pv_s10_quatMul C (pv_s10_quatI C) (pv_s10_quatJ C) = pv_s10_quatK C) ∧
+    (pv_s10_quatMul C (pv_s10_quatJ C) (pv_s10_quatI C) =
+      pv_s10_quatNeg C (pv_s10_quatK C)) ∧
+    (pv_s10_quatMul univGF5CommRingCore
+        (pv_s10_quatI univGF5CommRingCore) (pv_s10_quatJ univGF5CommRingCore) ≠
+      pv_s10_quatMul univGF5CommRingCore
+        (pv_s10_quatJ univGF5CommRingCore) (pv_s10_quatI univGF5CommRingCore)) ∧
+    (pv_s10_quatMul C (pv_s10_quatMul C q1 q2) q3 =
+      pv_s10_quatMul C q1 (pv_s10_quatMul C q2 q3)) ∧
+    (pv_s10_quatNormSq C (pv_s10_quatMul C q1 q2) =
+      C.mul (pv_s10_quatNormSq C q1) (pv_s10_quatNormSq C q2)) := by
+  refine ⟨?_, ?_, ?_, pv_s10_quat_assoc C q1 q2 q3, ?_⟩
   · apply _root_.FieldLean.Core.UQuat.ext
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatK; dsimp only
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatK; dsimp only
       rw [C.sub_def, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, C.add_zero, C.add_zero, C.add_zero]
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatK; dsimp only
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatK; dsimp only
       rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, C.add_zero, C.add_zero, C.add_zero]
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatK; dsimp only
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatK; dsimp only
       rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, C.add_zero, C.add_zero, C.add_zero]
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatK; dsimp only
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatK; dsimp only
       rw [C.sub_def]
       repeat (first | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero] | rw [C.one_mul] | rw [C.zero_add] | rw [C.add_zero])
   · apply _root_.FieldLean.Core.UQuat.ext
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatNeg m190_s10_quatK
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatNeg pv_s10_quatK
       dsimp only
       rw [C.sub_def, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, C.add_zero, C.add_zero, C.add_zero]
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatNeg m190_s10_quatK
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatNeg pv_s10_quatK
       dsimp only
       rw [C.sub_def]
       repeat (first | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero] | rw [C.zero_add] | rw [C.add_zero])
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatNeg m190_s10_quatK
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatNeg pv_s10_quatK
       dsimp only
       rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero, C.add_zero, C.add_zero, C.add_zero]
-    · unfold m190_s10_quatMul m190_s10_quatI m190_s10_quatJ m190_s10_quatNeg m190_s10_quatK
+    · unfold pv_s10_quatMul pv_s10_quatI pv_s10_quatJ pv_s10_quatNeg pv_s10_quatK
       dsimp only
       rw [C.sub_def]
       repeat (first | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero] | rw [C.one_mul] | rw [C.zero_add] | rw [C.add_zero])
@@ -17002,47 +17002,47 @@ theorem m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
     have hz := congrArg FieldLean.Core.UQuat.q3 h
     exact GF5.noConfusion hz
   · have hnorm_eq :
-        m190_s10_quatScalar C (m190_s10_quatNormSq C (m190_s10_quatMul C q1 q2)) =
-        m190_s10_quatScalar C (C.mul (m190_s10_quatNormSq C q1) (m190_s10_quatNormSq C q2)) := by
-      calc m190_s10_quatScalar C (m190_s10_quatNormSq C (m190_s10_quatMul C q1 q2))
-        _ = m190_s10_quatMul C (m190_s10_quatMul C q1 q2)
-              (m190_s10_quatConj C (m190_s10_quatMul C q1 q2)) := (m190_s10_quat_mul_conj C _).symm
-        _ = m190_s10_quatMul C (m190_s10_quatMul C q1 q2)
-              (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1)) := by
-            rw [m190_s10_quat_conj_mul C q1 q2]
-        _ = m190_s10_quatMul C q1
-              (m190_s10_quatMul C q2
-                (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1))) :=
-            m190_s10_quat_assoc C q1 q2 _
-        _ = m190_s10_quatMul C q1
-              (m190_s10_quatMul C (m190_s10_quatMul C q2 (m190_s10_quatConj C q2))
-                (m190_s10_quatConj C q1)) := by rw [← m190_s10_quat_assoc C q2]
-        _ = m190_s10_quatMul C q1
-              (m190_s10_quatMul C (m190_s10_quatScalar C (m190_s10_quatNormSq C q2))
-                (m190_s10_quatConj C q1)) := by rw [m190_s10_quat_mul_conj C q2]
-        _ = m190_s10_quatMul C
-              (m190_s10_quatMul C q1 (m190_s10_quatScalar C (m190_s10_quatNormSq C q2)))
-              (m190_s10_quatConj C q1) := (m190_s10_quat_assoc C q1 _ _).symm
-        _ = m190_s10_quatMul C
-              (m190_s10_quatMul C (m190_s10_quatScalar C (m190_s10_quatNormSq C q2)) q1)
-              (m190_s10_quatConj C q1) := by rw [m190_s10_quat_scalar_mul_comm C _ q1]
-        _ = m190_s10_quatMul C (m190_s10_quatScalar C (m190_s10_quatNormSq C q2))
-              (m190_s10_quatMul C q1 (m190_s10_quatConj C q1)) := m190_s10_quat_assoc C _ q1 _
-        _ = m190_s10_quatMul C (m190_s10_quatScalar C (m190_s10_quatNormSq C q2))
-              (m190_s10_quatScalar C (m190_s10_quatNormSq C q1)) := by
-            rw [m190_s10_quat_mul_conj C q1]
-        _ = m190_s10_quatScalar C (C.mul (m190_s10_quatNormSq C q1) (m190_s10_quatNormSq C q2)) := by
+        pv_s10_quatScalar C (pv_s10_quatNormSq C (pv_s10_quatMul C q1 q2)) =
+        pv_s10_quatScalar C (C.mul (pv_s10_quatNormSq C q1) (pv_s10_quatNormSq C q2)) := by
+      calc pv_s10_quatScalar C (pv_s10_quatNormSq C (pv_s10_quatMul C q1 q2))
+        _ = pv_s10_quatMul C (pv_s10_quatMul C q1 q2)
+              (pv_s10_quatConj C (pv_s10_quatMul C q1 q2)) := (pv_s10_quat_mul_conj C _).symm
+        _ = pv_s10_quatMul C (pv_s10_quatMul C q1 q2)
+              (pv_s10_quatMul C (pv_s10_quatConj C q2) (pv_s10_quatConj C q1)) := by
+            rw [pv_s10_quat_conj_mul C q1 q2]
+        _ = pv_s10_quatMul C q1
+              (pv_s10_quatMul C q2
+                (pv_s10_quatMul C (pv_s10_quatConj C q2) (pv_s10_quatConj C q1))) :=
+            pv_s10_quat_assoc C q1 q2 _
+        _ = pv_s10_quatMul C q1
+              (pv_s10_quatMul C (pv_s10_quatMul C q2 (pv_s10_quatConj C q2))
+                (pv_s10_quatConj C q1)) := by rw [← pv_s10_quat_assoc C q2]
+        _ = pv_s10_quatMul C q1
+              (pv_s10_quatMul C (pv_s10_quatScalar C (pv_s10_quatNormSq C q2))
+                (pv_s10_quatConj C q1)) := by rw [pv_s10_quat_mul_conj C q2]
+        _ = pv_s10_quatMul C
+              (pv_s10_quatMul C q1 (pv_s10_quatScalar C (pv_s10_quatNormSq C q2)))
+              (pv_s10_quatConj C q1) := (pv_s10_quat_assoc C q1 _ _).symm
+        _ = pv_s10_quatMul C
+              (pv_s10_quatMul C (pv_s10_quatScalar C (pv_s10_quatNormSq C q2)) q1)
+              (pv_s10_quatConj C q1) := by rw [pv_s10_quat_scalar_mul_comm C _ q1]
+        _ = pv_s10_quatMul C (pv_s10_quatScalar C (pv_s10_quatNormSq C q2))
+              (pv_s10_quatMul C q1 (pv_s10_quatConj C q1)) := pv_s10_quat_assoc C _ q1 _
+        _ = pv_s10_quatMul C (pv_s10_quatScalar C (pv_s10_quatNormSq C q2))
+              (pv_s10_quatScalar C (pv_s10_quatNormSq C q1)) := by
+            rw [pv_s10_quat_mul_conj C q1]
+        _ = pv_s10_quatScalar C (C.mul (pv_s10_quatNormSq C q1) (pv_s10_quatNormSq C q2)) := by
             apply _root_.FieldLean.Core.UQuat.ext
-            · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+            · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
               rw [C.sub_def, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero,
                   C.add_zero, C.add_zero, C.add_zero, C.mul_comm]
-            · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+            · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
               rw [C.sub_def]
               repeat (first | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero] | rw [C.zero_add] | rw [C.add_zero])
-            · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+            · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
               rw [C.sub_def]
               repeat (first | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero] | rw [C.zero_add] | rw [C.add_zero])
-            · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+            · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
               rw [C.sub_def]
               repeat (first | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero] | rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero] | rw [C.zero_add] | rw [C.add_zero])
     exact congrArg FieldLean.Core.UQuat.q0 hnorm_eq
@@ -17053,10 +17053,10 @@ theorem m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
 /-! ## Section 8: Synthetic 4D Tesseract Solar Wafer Topology & Kronecker-Sum Corner Mode -/
 
 /-- Exact vertex degree of every node in the 4D hypercube `Q_4 = {0,1}^4`. -/
-def m190_s10_q4Degree (_v : Bool × Bool × Bool × Bool) : Nat := 4
+def pv_s10_q4Degree (_v : Bool × Bool × Bool × Bool) : Nat := 4
 
 /-- Exact boolean edge adjacency on the 4D tesseract `Q_4 = {0,1}^4` (Hamming distance 1). -/
-def m190_s10_q4Adj (u v : Bool × Bool × Bool × Bool) : Bool :=
+def pv_s10_q4Adj (u v : Bool × Bool × Bool × Bool) : Bool :=
   let d0 := if u.1 == v.1 then 0 else 1
   let d1 := if u.2.1 == v.2.1 then 0 else 1
   let d2 := if u.2.2.1 == v.2.2.1 then 0 else 1
@@ -17064,75 +17064,75 @@ def m190_s10_q4Adj (u v : Bool × Bool × Bool × Bool) : Bool :=
   (d0 + d1 + d2 + d3) == 1
 
 /-- Constructive embedding of `Nat` into any `[OrderedField F]`. -/
-def m190_s10_ofNat (F : Type u) [OrderedField F] : Nat → F
+def pv_s10_ofNat (F : Type u) [OrderedField F] : Nat → F
   | 0 => 0
-  | n + 1 => m190_s10_ofNat F n + 1
+  | n + 1 => pv_s10_ofNat F n + 1
 
-/-- Constructive finite sum over `m177_CommRingCore R`. -/
-def m190_s10_crFinSum {R : Type u} (C : m177_CommRingCore R) : Nat → (Nat → R) → R
+/-- Constructive finite sum over `smc_CommRingCore R`. -/
+def pv_s10_crFinSum {R : Type u} (C : smc_CommRingCore R) : Nat → (Nat → R) → R
   | 0, _ => C.zero
-  | n + 1, f => C.add (m190_s10_crFinSum C n f) (f n)
+  | n + 1, f => C.add (pv_s10_crFinSum C n f) (f n)
 
-private theorem m190_s10_ofNat_succ_pos {F : Type u} [OrderedField F] :
-    ∀ n : Nat, (0 : F) < m190_s10_ofNat F (n + 1)
+private theorem pv_s10_ofNat_succ_pos {F : Type u} [OrderedField F] :
+    ∀ n : Nat, (0 : F) < pv_s10_ofNat F (n + 1)
   | 0 => by
     change (0 : F) < 0 + 1
     rw [zero_add]
     exact OrderedField.zero_lt_one
   | n + 1 => by
-    change (0 : F) < m190_s10_ofNat F (n + 1) + 1
-    exact _root_.AxiomaticCircuits.add_pos (m190_s10_ofNat_succ_pos n) OrderedField.zero_lt_one
+    change (0 : F) < pv_s10_ofNat F (n + 1) + 1
+    exact _root_.AxiomaticCircuits.add_pos (pv_s10_ofNat_succ_pos n) OrderedField.zero_lt_one
 
-private theorem m190_s10_ofNat_succ_ne_zero {F : Type u} [OrderedField F] (n : Nat) :
-    m190_s10_ofNat F (n + 1) ≠ 0 :=
-  _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos (m190_s10_ofNat_succ_pos n)
+private theorem pv_s10_ofNat_succ_ne_zero {F : Type u} [OrderedField F] (n : Nat) :
+    pv_s10_ofNat F (n + 1) ≠ 0 :=
+  _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos (pv_s10_ofNat_succ_pos n)
 
-private theorem m190_s10_ofNat_add {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ b : Nat, m190_s10_ofNat F (a + b) = m190_s10_ofNat F a + m190_s10_ofNat F b
+private theorem pv_s10_ofNat_add {F : Type u} [OrderedField F] (a : Nat) :
+    ∀ b : Nat, pv_s10_ofNat F (a + b) = pv_s10_ofNat F a + pv_s10_ofNat F b
   | 0 => by
-    change m190_s10_ofNat F a = m190_s10_ofNat F a + 0
+    change pv_s10_ofNat F a = pv_s10_ofNat F a + 0
     rw [add_zero]
   | b + 1 => by
-    change m190_s10_ofNat F (a + b) + 1 = m190_s10_ofNat F a + (m190_s10_ofNat F b + 1)
-    rw [m190_s10_ofNat_add a b, add_assoc]
+    change pv_s10_ofNat F (a + b) + 1 = pv_s10_ofNat F a + (pv_s10_ofNat F b + 1)
+    rw [pv_s10_ofNat_add a b, add_assoc]
 
-private theorem m190_s10_ofNat_mul {F : Type u} [OrderedField F] (a : Nat) :
-    ∀ b : Nat, m190_s10_ofNat F (a * b) = m190_s10_ofNat F a * m190_s10_ofNat F b
+private theorem pv_s10_ofNat_mul {F : Type u} [OrderedField F] (a : Nat) :
+    ∀ b : Nat, pv_s10_ofNat F (a * b) = pv_s10_ofNat F a * pv_s10_ofNat F b
   | 0 => by
-    change (0 : F) = m190_s10_ofNat F a * 0
-    exact (_root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero (m190_s10_ofNat F a)).symm
+    change (0 : F) = pv_s10_ofNat F a * 0
+    exact (_root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero (pv_s10_ofNat F a)).symm
   | b + 1 => by
-    change m190_s10_ofNat F (a * b + a) = m190_s10_ofNat F a * (m190_s10_ofNat F b + 1)
-    rw [m190_s10_ofNat_add (a * b) a, m190_s10_ofNat_mul a b,
+    change pv_s10_ofNat F (a * b + a) = pv_s10_ofNat F a * (pv_s10_ofNat F b + 1)
+    rw [pv_s10_ofNat_add (a * b) a, pv_s10_ofNat_mul a b,
         mul_add, mul_one]
 
-private theorem m190_s10_inv_mul_cancel {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
+private theorem pv_s10_inv_mul_cancel {F : Type u} [OrderedField F] {a : F} (ha : a ≠ 0) :
     inv a * a = 1 := by
   rw [mul_comm, mul_inv_cancel ha]
 
 
 
-/-- **Theorem S10.11 (`m190_s10_planar_2d_corner_subcell_two_cut_isolation_nogo`)**:
+/-- **Theorem S10.11 (`pv_s10_planar_2d_corner_subcell_two_cut_isolation_nogo`)**:
     At any corner subcell of a planar 2D rectangular `4×4` solar wafer grid (`deg_corner = 2`),
     the intact connectivity conductance is `G1 + G2 > 0`, while severing its 2 incident busbars
     (`c1 = 0, c2 = 0`) drops residual connectivity conductance to `G1 * 0 + G2 * 0 = 0`
     (total subcell disconnection under just 2 micro-cracks). -/
-theorem m190_s10_planar_2d_corner_subcell_two_cut_isolation_nogo
+theorem pv_s10_planar_2d_corner_subcell_two_cut_isolation_nogo
     {F : Type u} [OrderedField F] {G1 G2 : F}
     (hG1 : (0 : F) < G1) (hG2 : (0 : F) < G2) :
     ((0 : F) < G1 + G2) ∧
     (G1 * (0 : F) + G2 * (0 : F) = (0 : F)) ∧
     (∀ k : Nat, k = 2 → 2 - k = 0) := by
   refine ⟨_root_.AxiomaticCircuits.add_pos hG1 hG2, ?_, ?_⟩
-  · rw [_root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero G1, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero G2, add_zero]
+  · rw [_root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero G1, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero G2, add_zero]
   · intro k hk
     rw [hk]
 
-/-- **Theorem S10.12 (`m190_s10_synthetic_4d_tesseract_solar_wafer_fault_tolerance_and_corner_mode`)**:
+/-- **Theorem S10.12 (`pv_s10_synthetic_4d_tesseract_solar_wafer_fault_tolerance_and_corner_mode`)**:
     Embedding a 16-subcell 4D tesseract (`Q_4 = {0,1}^4`, `16` vertices, `32` equal-conductance
     fingers `G0 > 0`) on a 2-layer planar solar wafer over `[OrderedField F]`, any
-    `C : m177_CommRingCore R`, and `GF5`:
-    1. Every vertex of `Q_4` has uniform degree `4` (`m190_s10_q4Degree v = 4`, zero vulnerable
+    `C : smc_CommRingCore R`, and `GF5`:
+    1. Every vertex of `Q_4` has uniform degree `4` (`pv_s10_q4Degree v = 4`, zero vulnerable
        degree-2 corners).
     2. Exact edge-transitive adjacent effective resistance `R_eff_adj = (15 / 32) / G0` satisfies
        Foster's 16-node tesseract identity `32 * (G0 * R_eff_adj) = 15 = 16 - 1`.
@@ -17140,122 +17140,122 @@ theorem m190_s10_planar_2d_corner_subcell_two_cut_isolation_nogo
        `4·G0, 12·G0, 12·G0, 4·G0` equals
        `1/(4·G0) + 1/(12·G0) + 1/(12·G0) + 1/(4·G0) = 2/(3·G0)` (`= 8/(12·G0)`;
        note: `7/(12·G0)` is the Hamming-distance-2 face-diagonal resistance of `Q_4`).
-    4. Residual local conductance `m190_s10_ofNat F (4 - k_cuts) * G0 > 0` remains strictly
+    4. Residual local conductance `pv_s10_ofNat F (4 - k_cuts) * G0 > 0` remains strictly
        positive after ANY `k_cuts ∈ {1, 2, 3}` local finger breaks (unlike the 2-cut dead corner).
-    5. Over ANY commutative ring `C : m177_CommRingCore R`, the 2D×2D Kronecker-sum dimerized
+    5. Over ANY commutative ring `C : smc_CommRingCore R`, the 2D×2D Kronecker-sum dimerized
        topological corner Hamiltonian `(H_x ⊗ I + I ⊗ H_y)` annihilates the tensor-product
        corner mode `ψ_corner(i, j) = u_x(i) * u_y(j)` identically whenever `H_x u_x = 0` and
        `H_y u_y = 0`.
     6. Explicit non-zero `GF5` corner-mode witness (`z1 * z1 ≠ z0`). -/
-theorem m190_s10_synthetic_4d_tesseract_solar_wafer_fault_tolerance_and_corner_mode
+theorem pv_s10_synthetic_4d_tesseract_solar_wafer_fault_tolerance_and_corner_mode
     {F : Type u} [OrderedField F] {G0 : F} (hG0 : (0 : F) < G0)
-    {R : Type u} (C : m177_CommRingCore R)
+    {R : Type u} (C : smc_CommRingCore R)
     (Nx Ny : Nat)
     (Hx Hy : Nat → Nat → R) (ux uy : Nat → R)
-    (hux : ∀ i : Nat, m190_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (ux i')) = C.zero)
-    (huy : ∀ j : Nat, m190_s10_crFinSum C Ny (fun j' => C.mul (Hy j j') (uy j')) = C.zero) :
-    (∀ v : Bool × Bool × Bool × Bool, m190_s10_q4Degree v = 4) ∧
-    (let R_eff_adj : F := (m190_s10_ofNat F 15 / m190_s10_ofNat F 32) / G0
-     m190_s10_ofNat F 32 * (G0 * R_eff_adj) = m190_s10_ofNat F 15) ∧
-    (((1 : F) / (m190_s10_ofNat F 4 * G0)) + ((1 : F) / (m190_s10_ofNat F 12 * G0)) +
-      ((1 : F) / (m190_s10_ofNat F 12 * G0)) + ((1 : F) / (m190_s10_ofNat F 4 * G0)) =
-      m190_s10_ofNat F 2 / (m190_s10_ofNat F 3 * G0)) ∧
-    (∀ k : Nat, (k = 1 ∨ k = 2 ∨ k = 3) → (0 : F) < m190_s10_ofNat F (4 - k) * G0) ∧
+    (hux : ∀ i : Nat, pv_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (ux i')) = C.zero)
+    (huy : ∀ j : Nat, pv_s10_crFinSum C Ny (fun j' => C.mul (Hy j j') (uy j')) = C.zero) :
+    (∀ v : Bool × Bool × Bool × Bool, pv_s10_q4Degree v = 4) ∧
+    (let R_eff_adj : F := (pv_s10_ofNat F 15 / pv_s10_ofNat F 32) / G0
+     pv_s10_ofNat F 32 * (G0 * R_eff_adj) = pv_s10_ofNat F 15) ∧
+    (((1 : F) / (pv_s10_ofNat F 4 * G0)) + ((1 : F) / (pv_s10_ofNat F 12 * G0)) +
+      ((1 : F) / (pv_s10_ofNat F 12 * G0)) + ((1 : F) / (pv_s10_ofNat F 4 * G0)) =
+      pv_s10_ofNat F 2 / (pv_s10_ofNat F 3 * G0)) ∧
+    (∀ k : Nat, (k = 1 ∨ k = 2 ∨ k = 3) → (0 : F) < pv_s10_ofNat F (4 - k) * G0) ∧
     (∀ i j : Nat,
-      m190_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))) = C.zero) ∧
+      pv_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))) = C.zero) ∧
     (∀ i j : Nat,
       C.add
-        (m190_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))))
-        (m190_s10_crFinSum C Ny (fun j' => C.mul (Hy j j') (C.mul (ux i) (uy j')))) = C.zero) ∧
+        (pv_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))))
+        (pv_s10_crFinSum C Ny (fun j' => C.mul (Hy j j') (C.mul (ux i) (uy j')))) = C.zero) ∧
     (univGF5CommRingCore.mul GF5.z1 GF5.z1 ≠ univGF5CommRingCore.zero) := by
   have hG0_ne : G0 ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hG0
-  have h3_ne : m190_s10_ofNat F 3 ≠ 0 := m190_s10_ofNat_succ_ne_zero 2
-  have h4_ne : m190_s10_ofNat F 4 ≠ 0 := m190_s10_ofNat_succ_ne_zero 3
-  have h32_ne : m190_s10_ofNat F 32 ≠ 0 := m190_s10_ofNat_succ_ne_zero 31
-  have h4G_ne : m190_s10_ofNat F 4 * G0 ≠ 0 := _root_.AxiomaticCircuits.shared_721_p177e_mul_ne_zero h4_ne hG0_ne
-  have h3G_ne : m190_s10_ofNat F 3 * G0 ≠ 0 := _root_.AxiomaticCircuits.shared_721_p177e_mul_ne_zero h3_ne hG0_ne
+  have h3_ne : pv_s10_ofNat F 3 ≠ 0 := pv_s10_ofNat_succ_ne_zero 2
+  have h4_ne : pv_s10_ofNat F 4 ≠ 0 := pv_s10_ofNat_succ_ne_zero 3
+  have h32_ne : pv_s10_ofNat F 32 ≠ 0 := pv_s10_ofNat_succ_ne_zero 31
+  have h4G_ne : pv_s10_ofNat F 4 * G0 ≠ 0 := _root_.AxiomaticCircuits.shared_721_p177e_mul_ne_zero h4_ne hG0_ne
+  have h3G_ne : pv_s10_ofNat F 3 * G0 ≠ 0 := _root_.AxiomaticCircuits.shared_721_p177e_mul_ne_zero h3_ne hG0_ne
   have hX_all : ∀ i j : Nat,
-      m190_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))) = C.zero := by
+      pv_s10_crFinSum C Nx (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))) = C.zero := by
     intro i j
     have hpull : ∀ n : Nat,
-        m190_s10_crFinSum C n (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))) =
-        C.mul (m190_s10_crFinSum C n (fun i' => C.mul (Hx i i') (ux i'))) (uy j) := by
+        pv_s10_crFinSum C n (fun i' => C.mul (Hx i i') (C.mul (ux i') (uy j))) =
+        C.mul (pv_s10_crFinSum C n (fun i' => C.mul (Hx i i') (ux i'))) (uy j) := by
       intro n
       induction n with
-      | zero => unfold m190_s10_crFinSum; exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C (uy j)).symm
+      | zero => unfold pv_s10_crFinSum; exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C (uy j)).symm
       | succ k ih =>
-        unfold m190_s10_crFinSum; dsimp only
+        unfold pv_s10_crFinSum; dsimp only
         rw [ih, ← C.mul_assoc (Hx i k) (ux k) (uy j), C.right_distrib]
     rw [hpull Nx, hux i, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul]
   refine ⟨fun _ => rfl, ?_, ?_, ?_, hX_all, ?_, ?_⟩
   · -- Foster's 16-node tesseract identity: 32 * (G0 * ((15 / 32) / G0)) = 15
     dsimp only
-    rw [div_eq_mul_inv (m190_s10_ofNat F 15 / m190_s10_ofNat F 32) G0,
-        div_eq_mul_inv (m190_s10_ofNat F 15) (m190_s10_ofNat F 32)]
-    calc m190_s10_ofNat F 32 * (G0 * ((m190_s10_ofNat F 15 * inv (m190_s10_ofNat F 32)) * inv G0))
-      _ = m190_s10_ofNat F 32 * (G0 * (inv G0 * (m190_s10_ofNat F 15 * inv (m190_s10_ofNat F 32)))) := by
-          rw [mul_comm (m190_s10_ofNat F 15 * inv (m190_s10_ofNat F 32)) (inv G0)]
-      _ = m190_s10_ofNat F 32 * ((G0 * inv G0) * (m190_s10_ofNat F 15 * inv (m190_s10_ofNat F 32))) := by
-          rw [← mul_assoc G0 (inv G0) (m190_s10_ofNat F 15 * inv (m190_s10_ofNat F 32))]
-      _ = m190_s10_ofNat F 32 * (m190_s10_ofNat F 15 * inv (m190_s10_ofNat F 32)) := by
+    rw [div_eq_mul_inv (pv_s10_ofNat F 15 / pv_s10_ofNat F 32) G0,
+        div_eq_mul_inv (pv_s10_ofNat F 15) (pv_s10_ofNat F 32)]
+    calc pv_s10_ofNat F 32 * (G0 * ((pv_s10_ofNat F 15 * inv (pv_s10_ofNat F 32)) * inv G0))
+      _ = pv_s10_ofNat F 32 * (G0 * (inv G0 * (pv_s10_ofNat F 15 * inv (pv_s10_ofNat F 32)))) := by
+          rw [mul_comm (pv_s10_ofNat F 15 * inv (pv_s10_ofNat F 32)) (inv G0)]
+      _ = pv_s10_ofNat F 32 * ((G0 * inv G0) * (pv_s10_ofNat F 15 * inv (pv_s10_ofNat F 32))) := by
+          rw [← mul_assoc G0 (inv G0) (pv_s10_ofNat F 15 * inv (pv_s10_ofNat F 32))]
+      _ = pv_s10_ofNat F 32 * (pv_s10_ofNat F 15 * inv (pv_s10_ofNat F 32)) := by
           rw [mul_inv_cancel hG0_ne, one_mul]
-      _ = m190_s10_ofNat F 32 * (inv (m190_s10_ofNat F 32) * m190_s10_ofNat F 15) := by
-          rw [mul_comm (m190_s10_ofNat F 15) (inv (m190_s10_ofNat F 32))]
-      _ = (m190_s10_ofNat F 32 * inv (m190_s10_ofNat F 32)) * m190_s10_ofNat F 15 := by
-          rw [← mul_assoc (m190_s10_ofNat F 32) (inv (m190_s10_ofNat F 32)) (m190_s10_ofNat F 15)]
-      _ = m190_s10_ofNat F 15 := by
+      _ = pv_s10_ofNat F 32 * (inv (pv_s10_ofNat F 32) * pv_s10_ofNat F 15) := by
+          rw [mul_comm (pv_s10_ofNat F 15) (inv (pv_s10_ofNat F 32))]
+      _ = (pv_s10_ofNat F 32 * inv (pv_s10_ofNat F 32)) * pv_s10_ofNat F 15 := by
+          rw [← mul_assoc (pv_s10_ofNat F 32) (inv (pv_s10_ofNat F 32)) (pv_s10_ofNat F 15)]
+      _ = pv_s10_ofNat F 15 := by
           rw [mul_inv_cancel h32_ne, one_mul]
   · -- Exact Q_4 antipodal shell sum: 1/(4G0) + 1/(12G0) + 1/(12G0) + 1/(4G0) = 2/(3G0)
-    have h12_eq : m190_s10_ofNat F 12 * G0 = m190_s10_ofNat F 3 * (m190_s10_ofNat F 4 * G0) := by
-      rw [← mul_assoc, ← m190_s10_ofNat_mul (F := F) 3 4]
-    have h12_eq2 : m190_s10_ofNat F 12 * G0 = m190_s10_ofNat F 4 * (m190_s10_ofNat F 3 * G0) := by
-      rw [← mul_assoc, ← m190_s10_ofNat_mul (F := F) 4 3]
-    have h1_4 : (1 : F) / (m190_s10_ofNat F 4 * G0) =
-                m190_s10_ofNat F 3 * inv (m190_s10_ofNat F 12 * G0) := by
+    have h12_eq : pv_s10_ofNat F 12 * G0 = pv_s10_ofNat F 3 * (pv_s10_ofNat F 4 * G0) := by
+      rw [← mul_assoc, ← pv_s10_ofNat_mul (F := F) 3 4]
+    have h12_eq2 : pv_s10_ofNat F 12 * G0 = pv_s10_ofNat F 4 * (pv_s10_ofNat F 3 * G0) := by
+      rw [← mul_assoc, ← pv_s10_ofNat_mul (F := F) 4 3]
+    have h1_4 : (1 : F) / (pv_s10_ofNat F 4 * G0) =
+                pv_s10_ofNat F 3 * inv (pv_s10_ofNat F 12 * G0) := by
       rw [div_eq_mul_inv, one_mul, h12_eq,
           (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 _dx5 => @_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.of_mul_inv_rev _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) h3_ne h4G_ne,
-          ← mul_assoc (m190_s10_ofNat F 3) (inv (m190_s10_ofNat F 4 * G0)) (inv (m190_s10_ofNat F 3)),
-          mul_comm (m190_s10_ofNat F 3) (inv (m190_s10_ofNat F 4 * G0)),
-          mul_assoc (inv (m190_s10_ofNat F 4 * G0)) (m190_s10_ofNat F 3) (inv (m190_s10_ofNat F 3)),
+          ← mul_assoc (pv_s10_ofNat F 3) (inv (pv_s10_ofNat F 4 * G0)) (inv (pv_s10_ofNat F 3)),
+          mul_comm (pv_s10_ofNat F 3) (inv (pv_s10_ofNat F 4 * G0)),
+          mul_assoc (inv (pv_s10_ofNat F 4 * G0)) (pv_s10_ofNat F 3) (inv (pv_s10_ofNat F 3)),
           mul_inv_cancel h3_ne, mul_one]
-    have h1_12 : (1 : F) / (m190_s10_ofNat F 12 * G0) =
-                 m190_s10_ofNat F 1 * inv (m190_s10_ofNat F 12 * G0) := by
-      have h1eq : m190_s10_ofNat F 1 = (1 : F) := by
+    have h1_12 : (1 : F) / (pv_s10_ofNat F 12 * G0) =
+                 pv_s10_ofNat F 1 * inv (pv_s10_ofNat F 12 * G0) := by
+      have h1eq : pv_s10_ofNat F 1 = (1 : F) := by
         change (0 : F) + 1 = 1
         exact zero_add 1
       rw [div_eq_mul_inv, h1eq]
-    have h2_3 : m190_s10_ofNat F 2 / (m190_s10_ofNat F 3 * G0) =
-                m190_s10_ofNat F 8 * inv (m190_s10_ofNat F 12 * G0) := by
+    have h2_3 : pv_s10_ofNat F 2 / (pv_s10_ofNat F 3 * G0) =
+                pv_s10_ofNat F 8 * inv (pv_s10_ofNat F 12 * G0) := by
       rw [div_eq_mul_inv, h12_eq2, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 _dx5 => @_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.of_mul_inv_rev _dx0 _dx1 _dx2 _dx3 _dx4 _dx5) h4_ne h3G_ne,
-          m190_s10_ofNat_mul (F := F) 2 4,
-          mul_assoc (m190_s10_ofNat F 2) (m190_s10_ofNat F 4)
-            (inv (m190_s10_ofNat F 3 * G0) * inv (m190_s10_ofNat F 4)),
-          mul_comm (inv (m190_s10_ofNat F 3 * G0)) (inv (m190_s10_ofNat F 4)),
-          ← mul_assoc (m190_s10_ofNat F 4) (inv (m190_s10_ofNat F 4)) (inv (m190_s10_ofNat F 3 * G0)),
+          pv_s10_ofNat_mul (F := F) 2 4,
+          mul_assoc (pv_s10_ofNat F 2) (pv_s10_ofNat F 4)
+            (inv (pv_s10_ofNat F 3 * G0) * inv (pv_s10_ofNat F 4)),
+          mul_comm (inv (pv_s10_ofNat F 3 * G0)) (inv (pv_s10_ofNat F 4)),
+          ← mul_assoc (pv_s10_ofNat F 4) (inv (pv_s10_ofNat F 4)) (inv (pv_s10_ofNat F 3 * G0)),
           mul_inv_cancel h4_ne, one_mul]
     rw [h1_4, h1_12, h2_3,
         ← add_mul, ← add_mul, ← add_mul,
-        ← m190_s10_ofNat_add (F := F) 3 1,
-        ← m190_s10_ofNat_add (F := F) 4 1,
-        ← m190_s10_ofNat_add (F := F) 5 3]
+        ← pv_s10_ofNat_add (F := F) 3 1,
+        ← pv_s10_ofNat_add (F := F) 4 1,
+        ← pv_s10_ofNat_add (F := F) 5 3]
   · -- Residual conductance strictly positive for k ∈ {1, 2, 3}
     intro k hk
     rcases hk with rfl | rfl | rfl
-    · exact OrderedField.mul_pos (m190_s10_ofNat_succ_pos 2) hG0
-    · exact OrderedField.mul_pos (m190_s10_ofNat_succ_pos 1) hG0
-    · exact OrderedField.mul_pos (m190_s10_ofNat_succ_pos 0) hG0
+    · exact OrderedField.mul_pos (pv_s10_ofNat_succ_pos 2) hG0
+    · exact OrderedField.mul_pos (pv_s10_ofNat_succ_pos 1) hG0
+    · exact OrderedField.mul_pos (pv_s10_ofNat_succ_pos 0) hG0
   · -- Kronecker-sum dimerized topological corner mode annihilation
     intro i j
     have hX := hX_all i j
-    have hY : m190_s10_crFinSum C Ny (fun j' => C.mul (Hy j j') (C.mul (ux i) (uy j'))) = C.zero := by
+    have hY : pv_s10_crFinSum C Ny (fun j' => C.mul (Hy j j') (C.mul (ux i) (uy j'))) = C.zero := by
       have hpull : ∀ n : Nat,
-          m190_s10_crFinSum C n (fun j' => C.mul (Hy j j') (C.mul (ux i) (uy j'))) =
-          C.mul (ux i) (m190_s10_crFinSum C n (fun j' => C.mul (Hy j j') (uy j'))) := by
+          pv_s10_crFinSum C n (fun j' => C.mul (Hy j j') (C.mul (ux i) (uy j'))) =
+          C.mul (ux i) (pv_s10_crFinSum C n (fun j' => C.mul (Hy j j') (uy j'))) := by
         intro n
         induction n with
-        | zero => unfold m190_s10_crFinSum; exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C (ux i)).symm
+        | zero => unfold pv_s10_crFinSum; exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C (ux i)).symm
         | succ k ih =>
-          unfold m190_s10_crFinSum; dsimp only
+          unfold pv_s10_crFinSum; dsimp only
           rw [ih, ← C.mul_assoc (Hy j k) (ux i) (uy k),
               C.mul_comm (Hy j k) (ux i),
               C.mul_assoc (ux i) (Hy j k) (uy k),
@@ -17271,52 +17271,52 @@ theorem m190_s10_synthetic_4d_tesseract_solar_wafer_fault_tolerance_and_corner_m
 /-! ## Section 9: 4-Phase Passive RC Gingell Polyphase SBSP Polarization Filter -/
 
 /-- 4-phase quadrature signal vector over any carrier type `R`. -/
-structure m190_s10_QuadVec (R : Type u) where
+structure pv_s10_QuadVec (R : Type u) where
   p0 : R
   p1 : R
   p2 : R
   p3 : R
 
 /-- Exact 4-phase cyclic passive RC Gingell polyphase ring transfer:
-    `y_k = x_k + α * x_{(k+1) mod 4}` over any `C : m177_CommRingCore R`. -/
-def m190_s10_gingellRing {R : Type u} (C : m177_CommRingCore R)
-    (α : R) (x : m190_s10_QuadVec R) : m190_s10_QuadVec R :=
+    `y_k = x_k + α * x_{(k+1) mod 4}` over any `C : smc_CommRingCore R`. -/
+def pv_s10_gingellRing {R : Type u} (C : smc_CommRingCore R)
+    (α : R) (x : pv_s10_QuadVec R) : pv_s10_QuadVec R :=
   ⟨C.add x.p0 (C.mul α x.p1),
    C.add x.p1 (C.mul α x.p2),
    C.add x.p2 (C.mul α x.p3),
    C.add x.p3 (C.mul α x.p0)⟩
 
 /-- Positive-sequence quadrature SBSP phasor `(V0, -j·V0, -V0, +j·V0)`. -/
-def m190_s10_quadPosSeq {R : Type u} (C : m177_CommRingCore R)
-    (j V0 : R) : m190_s10_QuadVec R :=
+def pv_s10_quadPosSeq {R : Type u} (C : smc_CommRingCore R)
+    (j V0 : R) : pv_s10_QuadVec R :=
   ⟨V0, C.neg (C.mul j V0), C.neg V0, C.mul j V0⟩
 
 /-- Negative-sequence (cross-polarized image) quadrature phasor `(V0, +j·V0, -V0, -j·V0)`. -/
-def m190_s10_quadNegSeq {R : Type u} (C : m177_CommRingCore R)
-    (j V0 : R) : m190_s10_QuadVec R :=
+def pv_s10_quadNegSeq {R : Type u} (C : smc_CommRingCore R)
+    (j V0 : R) : pv_s10_QuadVec R :=
   ⟨V0, C.mul j V0, C.neg V0, C.neg (C.mul j V0)⟩
 
 /-- Zero 4-phase vector `(0, 0, 0, 0)`. -/
-def m190_s10_quadZero {R : Type u} (C : m177_CommRingCore R) : m190_s10_QuadVec R :=
+def pv_s10_quadZero {R : Type u} (C : smc_CommRingCore R) : pv_s10_QuadVec R :=
   ⟨C.zero, C.zero, C.zero, C.zero⟩
 
-private theorem m190_s10_quadVecExt {R : Type u} {a b : m190_s10_QuadVec R}
+private theorem pv_s10_quadVecExt {R : Type u} {a b : pv_s10_QuadVec R}
     (h0 : a.p0 = b.p0) (h1 : a.p1 = b.p1) (h2 : a.p2 = b.p2) (h3 : a.p3 = b.p3) :
     a = b := by
   cases a; cases b
   cases h0; cases h1; cases h2; cases h3
   rfl
 
-/-- **Generic Ring Lemma**: Over ANY `C : m177_CommRingCore R` with imaginary unit
+/-- **Generic Ring Lemma**: Over ANY `C : smc_CommRingCore R` with imaginary unit
     `j * j = -1`, the 4-phase Gingell ring annihilates both the negative-sequence
     image `(-ω_0, α = -j)` and mismatched handedness `(+ω_0, x_neg)` to `(0,0,0,0)`,
     while passing the positive-sequence beam `(+ω_0, x_pos)` with gain `1 + 1` on
     every single phase. -/
-private theorem m190_s10_gingell_ring_generic {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_gingell_ring_generic {R : Type u} (C : smc_CommRingCore R)
     {j : R} (hj : C.mul j j = C.neg C.one) (V0 : R) :
-    (m190_s10_gingellRing C (C.neg j) (m190_s10_quadPosSeq C j V0) = m190_s10_quadZero C) ∧
-    (m190_s10_gingellRing C j (m190_s10_quadNegSeq C j V0) = m190_s10_quadZero C) ∧
-    (m190_s10_gingellRing C j (m190_s10_quadPosSeq C j V0) =
+    (pv_s10_gingellRing C (C.neg j) (pv_s10_quadPosSeq C j V0) = pv_s10_quadZero C) ∧
+    (pv_s10_gingellRing C j (pv_s10_quadNegSeq C j V0) = pv_s10_quadZero C) ∧
+    (pv_s10_gingellRing C j (pv_s10_quadPosSeq C j V0) =
       let two := C.add C.one C.one
       ⟨C.mul two V0,
        C.neg (C.mul j (C.mul two V0)),
@@ -17335,43 +17335,43 @@ private theorem m190_s10_gingell_ring_generic {R : Type u} (C : m177_CommRingCor
     rw [htwo_j, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
   refine ⟨?_, ?_, ?_⟩
   · -- Negative-sequence image (-ω0, α = -j) with x_pos -> (0, 0, 0, 0)
-    apply m190_s10_quadVecExt
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq m190_s10_quadZero; dsimp only
+    apply pv_s10_quadVecExt
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq pv_s10_quadZero; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, hj2V, C.add_neg_cancel]
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq m190_s10_quadZero; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq pv_s10_quadZero; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.neg_add_cancel]
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq m190_s10_quadZero; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq pv_s10_quadZero; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, hj2V, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.neg_add_cancel]
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq m190_s10_quadZero; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq pv_s10_quadZero; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, C.add_neg_cancel]
   · -- Mismatched handedness (+ω0, α = +j) with x_neg -> (0, 0, 0, 0)
-    apply m190_s10_quadVecExt
-    · unfold m190_s10_gingellRing m190_s10_quadNegSeq m190_s10_quadZero; dsimp only
+    apply pv_s10_quadVecExt
+    · unfold pv_s10_gingellRing pv_s10_quadNegSeq pv_s10_quadZero; dsimp only
       rw [hj2V, C.add_neg_cancel]
-    · unfold m190_s10_gingellRing m190_s10_quadNegSeq m190_s10_quadZero; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadNegSeq pv_s10_quadZero; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, C.add_neg_cancel]
-    · unfold m190_s10_gingellRing m190_s10_quadNegSeq m190_s10_quadZero; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadNegSeq pv_s10_quadZero; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, hj2V, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.neg_add_cancel]
-    · unfold m190_s10_gingellRing m190_s10_quadNegSeq m190_s10_quadZero; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadNegSeq pv_s10_quadZero; dsimp only
       rw [C.neg_add_cancel]
   · -- Positive-sequence beam (+ω0, α = +j) with x_pos -> (1 + 1) * x_pos
-    apply m190_s10_quadVecExt
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq; dsimp only
+    apply pv_s10_quadVecExt
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, hj2V, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, htwoV]
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, htwo_nj]
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq; dsimp only
       rw [hj2V, htwo_neg]
-    · unfold m190_s10_gingellRing m190_s10_quadPosSeq; dsimp only
+    · unfold pv_s10_gingellRing pv_s10_quadPosSeq; dsimp only
       rw [htwo_j]
 
 /-- Commutative ring core for `ComplexExt F` over any `[OrderedField F]`. -/
-private theorem m190_s10_complexExt {F : Type u} [OrderedField F] {a b c d : F}
+private theorem pv_s10_complexExt {F : Type u} [OrderedField F] {a b c d : F}
     (h1 : a = c) (h2 : b = d) : ComplexExt.mk a b = ComplexExt.mk c d := by
   cases h1; cases h2; rfl
 
-def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
-    m177_CommRingCore (ComplexExt F) where
+def pv_s10_complexCommRingCore (F : Type u) [OrderedField F] :
+    smc_CommRingCore (ComplexExt F) where
   zero := ComplexExt.zero
   one := ComplexExt.one
   add := ComplexExt.add
@@ -17389,7 +17389,7 @@ def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
   add_comm a b := by
     cases a; cases b
     change ComplexExt.mk (_ + _) (_ + _) = ComplexExt.mk (_ + _) (_ + _)
-    apply m190_s10_complexExt <;> apply add_comm
+    apply pv_s10_complexExt <;> apply add_comm
   zero_add a := by
     cases a
     change ComplexExt.mk (0 + _) (0 + _) = ComplexExt.mk _ _
@@ -17421,7 +17421,7 @@ def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
             ComplexExt.mk
               (ar * (br * cr - bi * ci) - ai * (br * ci + bi * cr))
               (ar * (br * ci + bi * cr) + ai * (br * cr - bi * ci))
-          apply m190_s10_complexExt
+          apply pv_s10_complexExt
           · repeat (first
               | rw [sub_eq_add_neg]
               | rw [add_mul]
@@ -17470,14 +17470,14 @@ def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
       | mk br bi =>
         change ComplexExt.mk (ar * br - ai * bi) (ar * bi + ai * br) =
                ComplexExt.mk (br * ar - bi * ai) (br * ai + bi * ar)
-        apply m190_s10_complexExt
+        apply pv_s10_complexExt
         · rw [mul_comm ar br, mul_comm ai bi]
         · rw [mul_comm ar bi, mul_comm ai br, add_comm]
   one_mul a := by
     cases a with
     | mk ar ai =>
       change ComplexExt.mk (1 * ar - 0 * ai) (1 * ai + 0 * ar) = ComplexExt.mk ar ai
-      apply m190_s10_complexExt
+      apply pv_s10_complexExt
       · rw [sub_eq_add_neg, one_mul, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul]
         have hnz : -(0 : F) = 0 := by
           have := add_neg_cancel (0 : F)
@@ -17488,13 +17488,13 @@ def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
     cases a with
     | mk ar ai =>
       change ComplexExt.mk (ar * 1 - ai * 0) (ar * 0 + ai * 1) = ComplexExt.mk ar ai
-      apply m190_s10_complexExt
-      · rw [sub_eq_add_neg, mul_one, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero]
+      apply pv_s10_complexExt
+      · rw [sub_eq_add_neg, mul_one, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero]
         have hnz : -(0 : F) = 0 := by
           have := add_neg_cancel (0 : F)
           rwa [zero_add] at this
         rw [hnz, add_zero]
-      · rw [mul_one, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, zero_add]
+      · rw [mul_one, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, zero_add]
   left_distrib a b c := by
     cases a with
     | mk ar ai =>
@@ -17508,7 +17508,7 @@ def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
             ComplexExt.mk
               ((ar * br - ai * bi) + (ar * cr - ai * ci))
               ((ar * bi + ai * br) + (ar * ci + ai * cr))
-          apply m190_s10_complexExt
+          apply pv_s10_complexExt
           · rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, mul_add, mul_add]
             have hneg : -(ai * bi + ai * ci) = -(ai * bi) + -(ai * ci) := by
               have h1 : (ai * bi + ai * ci) + (-(ai * bi) + -(ai * ci)) = 0 := by
@@ -17546,7 +17546,7 @@ def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
             ComplexExt.mk
               ((ar * cr - ai * ci) + (br * cr - bi * ci))
               ((ar * ci + ai * cr) + (br * ci + bi * cr))
-          apply m190_s10_complexExt
+          apply pv_s10_complexExt
           · rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, add_mul, add_mul]
             have hneg : -(ai * ci + bi * ci) = -(ai * ci) + -(bi * ci) := by
               have h1 : (ai * ci + bi * ci) + (-(ai * ci) + -(bi * ci)) = 0 := by
@@ -17572,13 +17572,13 @@ def m190_s10_complexCommRingCore (F : Type u) [OrderedField F] :
                 add_comm (br * ci) (ai * cr),
                 add_assoc (ai * cr) (br * ci) (bi * cr)]
 
-/-- **Theorem S10.13 (`m190_s10_scalar_rc_hermitian_polarization_blindness_nogo`)**:
+/-- **Theorem S10.13 (`pv_s10_scalar_rc_hermitian_polarization_blindness_nogo`)**:
     Any real 2-terminal scalar `RC` filter has squared magnitude denominator
     `1 + (ω * τ) * (ω * τ)` satisfying exact even symmetry
     `1 + ((-ω) * τ) * ((-ω) * τ) = 1 + (ω * τ) * (ω * τ)` and strict positivity
     over `[OrderedField F]`, proving total blindness between `+ω` (desired circularly
     polarized SBSP beam) and `-ω` (cross-polarized image interference). -/
-theorem m190_s10_scalar_rc_hermitian_polarization_blindness_nogo
+theorem pv_s10_scalar_rc_hermitian_polarization_blindness_nogo
     {F : Type u} [OrderedField F] (ω τ : F) :
     ((1 : F) + ((-ω) * τ) * ((-ω) * τ) = (1 : F) + (ω * τ) * (ω * τ)) ∧
     ((0 : F) < (1 : F) + (ω * τ) * (ω * τ)) := by
@@ -17604,7 +17604,7 @@ theorem m190_s10_scalar_rc_hermitian_polarization_blindness_nogo
           (Or.inl (OrderedField.mul_pos hgt hgt))
     exact _root_.AxiomaticCircuits.add_pos_of_pos_of_nonneg OrderedField.zero_lt_one hsq_nn
 
-/-- **Theorem S10.14 (`m190_s10_four_phase_gingell_polyphase_sbsp_polarization_filter`)**:
+/-- **Theorem S10.14 (`pv_s10_four_phase_gingell_polyphase_sbsp_polarization_filter`)**:
     4-phase cyclic passive RC Gingell polyphase ring verified over BOTH `ComplexExt F`
     (`[OrderedField F]`, `j = ⟨0, 1⟩`) AND directly over `GF5` (`j_5 = GF5.z2`,
     `j_5 * j_5 = GF5.z4 = -GF5.z1`, exact 4th roots of unity `(z1, z2, z4, z3)`):
@@ -17612,42 +17612,42 @@ theorem m190_s10_scalar_rc_hermitian_polarization_blindness_nogo
        `(+ω_0, x_neg)`, ALL 4 outputs vanish identically to `(0, 0, 0, 0)`.
     2. At positive-sequence circularly polarized SBSP beam `(+ω_0, α = +j)`, ALL 4
        phases pass with constructive `(1 + 1) * V_0` gain (`≠ 0` whenever `V_0 ≠ 0`). -/
-theorem m190_s10_four_phase_gingell_polyphase_sbsp_polarization_filter
+theorem pv_s10_four_phase_gingell_polyphase_sbsp_polarization_filter
     {F : Type u} [OrderedField F] (V0 : ComplexExt F) (hV0 : V0 ≠ ComplexExt.zero) :
-    let CC := m190_s10_complexCommRingCore F
+    let CC := pv_s10_complexCommRingCore F
     let jC : ComplexExt F := ComplexExt.mk 0 1
     let j5 : GF5 := GF5.z2
-    (m190_s10_gingellRing CC (CC.neg jC) (m190_s10_quadPosSeq CC jC V0) =
-      m190_s10_quadZero CC) ∧
-    (m190_s10_gingellRing CC jC (m190_s10_quadNegSeq CC jC V0) =
-      m190_s10_quadZero CC) ∧
-    ((m190_s10_gingellRing CC jC (m190_s10_quadPosSeq CC jC V0)).p0 =
+    (pv_s10_gingellRing CC (CC.neg jC) (pv_s10_quadPosSeq CC jC V0) =
+      pv_s10_quadZero CC) ∧
+    (pv_s10_gingellRing CC jC (pv_s10_quadNegSeq CC jC V0) =
+      pv_s10_quadZero CC) ∧
+    ((pv_s10_gingellRing CC jC (pv_s10_quadPosSeq CC jC V0)).p0 =
       CC.mul (CC.add CC.one CC.one) V0) ∧
     (CC.mul (CC.add CC.one CC.one) V0 ≠ ComplexExt.zero) ∧
     (univGF5CommRingCore.mul j5 j5 = GF5.z4) ∧
-    (m190_s10_gingellRing univGF5CommRingCore (univGF5CommRingCore.neg j5)
-      (m190_s10_quadPosSeq univGF5CommRingCore j5 GF5.z1) =
-      m190_s10_quadZero univGF5CommRingCore) ∧
-    (m190_s10_gingellRing univGF5CommRingCore j5
-      (m190_s10_quadNegSeq univGF5CommRingCore j5 GF5.z1) =
-      m190_s10_quadZero univGF5CommRingCore) ∧
-    ((m190_s10_gingellRing univGF5CommRingCore j5
-      (m190_s10_quadPosSeq univGF5CommRingCore j5 GF5.z1)).p0 = GF5.z2) := by
+    (pv_s10_gingellRing univGF5CommRingCore (univGF5CommRingCore.neg j5)
+      (pv_s10_quadPosSeq univGF5CommRingCore j5 GF5.z1) =
+      pv_s10_quadZero univGF5CommRingCore) ∧
+    (pv_s10_gingellRing univGF5CommRingCore j5
+      (pv_s10_quadNegSeq univGF5CommRingCore j5 GF5.z1) =
+      pv_s10_quadZero univGF5CommRingCore) ∧
+    ((pv_s10_gingellRing univGF5CommRingCore j5
+      (pv_s10_quadPosSeq univGF5CommRingCore j5 GF5.z1)).p0 = GF5.z2) := by
   dsimp only
   have hneg_zero_F : -(0 : F) = 0 := by
     have := add_neg_cancel (0 : F)
     rwa [zero_add] at this
-  have hjC : (m190_s10_complexCommRingCore F).mul (ComplexExt.mk 0 1) (ComplexExt.mk 0 1) =
-             (m190_s10_complexCommRingCore F).neg (m190_s10_complexCommRingCore F).one := by
+  have hjC : (pv_s10_complexCommRingCore F).mul (ComplexExt.mk 0 1) (ComplexExt.mk 0 1) =
+             (pv_s10_complexCommRingCore F).neg (pv_s10_complexCommRingCore F).one := by
     change ComplexExt.mk ((0 : F) * 0 - 1 * 1) ((0 : F) * 1 + 1 * 0) =
            ComplexExt.mk (-(1 : F)) (-(0 : F))
-    apply m190_s10_complexExt
+    apply pv_s10_complexExt
     · rw [sub_eq_add_neg, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, one_mul, zero_add]
-    · rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, add_zero, hneg_zero_F]
-  have hC := m190_s10_gingell_ring_generic (m190_s10_complexCommRingCore F) hjC V0
-  have htwo_V0_ne : (m190_s10_complexCommRingCore F).mul
-      ((m190_s10_complexCommRingCore F).add (m190_s10_complexCommRingCore F).one
-        (m190_s10_complexCommRingCore F).one) V0 ≠ ComplexExt.zero := by
+    · rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, add_zero, hneg_zero_F]
+  have hC := pv_s10_gingell_ring_generic (pv_s10_complexCommRingCore F) hjC V0
+  have htwo_V0_ne : (pv_s10_complexCommRingCore F).mul
+      ((pv_s10_complexCommRingCore F).add (pv_s10_complexCommRingCore F).one
+        (pv_s10_complexCommRingCore F).one) V0 ≠ ComplexExt.zero := by
     intro h
     have h2pos : (0 : F) < (1 : F) + 1 := _root_.AxiomaticCircuits.add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
     have h2ne : (1 : F) + 1 ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos h2pos
@@ -17658,47 +17658,47 @@ theorem m190_s10_four_phase_gingell_polyphase_sbsp_polarization_filter
     have hre0 : V0.re = 0 := by
       have := congrArg (fun x => inv ((1 : F) + 1) * x) hre
       dsimp only at this
-      rw [← mul_assoc, m190_s10_inv_mul_cancel h2ne, one_mul, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero] at this
+      rw [← mul_assoc, pv_s10_inv_mul_cancel h2ne, one_mul, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero] at this
       exact this
     have him0 : V0.im = 0 := by
       have := congrArg (fun x => inv ((1 : F) + 1) * x) him
       dsimp only at this
-      rw [← mul_assoc, m190_s10_inv_mul_cancel h2ne, one_mul, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero] at this
+      rw [← mul_assoc, pv_s10_inv_mul_cancel h2ne, one_mul, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero] at this
       exact this
     apply hV0
     cases V0
     dsimp only at hre0 him0
     rw [hre0, him0]
     rfl
-  have h5 := m190_s10_gingell_ring_generic univGF5CommRingCore (j := GF5.z2) rfl GF5.z1
-  refine ⟨hC.1, hC.2.1, congrArg m190_s10_QuadVec.p0 hC.2.2, htwo_V0_ne, rfl, h5.1, h5.2.1, ?_⟩
-  exact congrArg m190_s10_QuadVec.p0 h5.2.2
+  have h5 := pv_s10_gingell_ring_generic univGF5CommRingCore (j := GF5.z2) rfl GF5.z1
+  refine ⟨hC.1, hC.2.1, congrArg pv_s10_QuadVec.p0 hC.2.2, htwo_V0_ne, rfl, h5.1, h5.2.1, ?_⟩
+  exact congrArg pv_s10_QuadVec.p0 h5.2.2
 
 
 
 /-! ## Section 10: Leiserson–Saxe Retimed MPPT & Six-System Cross-Algebra Certificate -/
 
-/-- Dual number `a + b·ε` (`ε² = 0`) over any commutative ring `C : m177_CommRingCore R`,
+/-- Dual number `a + b·ε` (`ε² = 0`) over any commutative ring `C : smc_CommRingCore R`,
     canonically unified onto `FieldLean.Core.UDual R`. -/
-abbrev m190_s10_Dual (R : Type u) : Type u := FieldLean.Core.UDual R
+abbrev pv_s10_Dual (R : Type u) : Type u := FieldLean.Core.UDual R
 
 /-- Dual number multiplication `(a + b·ε)(c + d·ε) = (ac) + (ad + bc)·ε`. -/
-def m190_s10_dualMul {R : Type u} (C : m177_CommRingCore R)
-    (x y : m190_s10_Dual R) : m190_s10_Dual R :=
+def pv_s10_dualMul {R : Type u} (C : smc_CommRingCore R)
+    (x y : pv_s10_Dual R) : pv_s10_Dual R :=
   ⟨C.mul x.re y.re, C.add (C.mul x.re y.eps) (C.mul x.eps y.re)⟩
 
-/-- Exact telescoping sum lemma over any `C : m177_CommRingCore R`:
+/-- Exact telescoping sum lemma over any `C : smc_CommRingCore R`:
     `∑_{i=0}^{n-1} (r(i+1) - r(i)) = r(n) - r(0)`. -/
-private theorem m190_s10_crFinSum_telescope {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_crFinSum_telescope {R : Type u} (C : smc_CommRingCore R)
     (r : Nat → R) :
     ∀ n : Nat,
-      m190_s10_crFinSum C n (fun i => C.sub (r (i + 1)) (r i)) = C.sub (r n) (r 0)
+      pv_s10_crFinSum C n (fun i => C.sub (r (i + 1)) (r i)) = C.sub (r n) (r 0)
   | 0 => by
-    unfold m190_s10_crFinSum
+    unfold pv_s10_crFinSum
     rw [C.sub_def, C.add_neg_cancel]
   | n + 1 => by
-    unfold m190_s10_crFinSum; dsimp only
-    rw [m190_s10_crFinSum_telescope C r n, C.sub_def, C.sub_def, C.sub_def]
+    unfold pv_s10_crFinSum; dsimp only
+    rw [pv_s10_crFinSum_telescope C r n, C.sub_def, C.sub_def, C.sub_def]
     calc C.add (C.add (r n) (C.neg (r 0))) (C.add (r (n + 1)) (C.neg (r n)))
       _ = C.add (r n) (C.add (C.neg (r 0)) (C.add (r (n + 1)) (C.neg (r n)))) :=
           C.add_assoc _ _ _
@@ -17713,45 +17713,45 @@ private theorem m190_s10_crFinSum_telescope {R : Type u} (C : m177_CommRingCore 
       _ = C.add (r (n + 1)) (C.neg (r 0)) := by
           rw [C.add_neg_cancel, C.zero_add]
 
-private theorem m190_s10_crFinSum_add {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_crFinSum_add {R : Type u} (C : smc_CommRingCore R)
     (f g : Nat → R) :
     ∀ n : Nat,
-      m190_s10_crFinSum C n (fun i => C.add (f i) (g i)) =
-      C.add (m190_s10_crFinSum C n f) (m190_s10_crFinSum C n g)
+      pv_s10_crFinSum C n (fun i => C.add (f i) (g i)) =
+      C.add (pv_s10_crFinSum C n f) (pv_s10_crFinSum C n g)
   | 0 => by
-    unfold m190_s10_crFinSum
+    unfold pv_s10_crFinSum
     rw [C.zero_add]
   | n + 1 => by
-    unfold m190_s10_crFinSum
-    rw [m190_s10_crFinSum_add C f g n]
+    unfold pv_s10_crFinSum
+    rw [pv_s10_crFinSum_add C f g n]
     exact _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C _ _ _ _
 
-private theorem m190_s10_crFinSum_congr {R : Type u} (C : m177_CommRingCore R)
+private theorem pv_s10_crFinSum_congr {R : Type u} (C : smc_CommRingCore R)
     {f g : Nat → R} :
     ∀ n : Nat, (∀ i : Nat, i < n → f i = g i) →
-      m190_s10_crFinSum C n f = m190_s10_crFinSum C n g
+      pv_s10_crFinSum C n f = pv_s10_crFinSum C n g
   | 0, _ => rfl
   | n + 1, h => by
-    unfold m190_s10_crFinSum
-    rw [m190_s10_crFinSum_congr C n (fun i hi => h i (Nat.lt_trans hi (Nat.lt_succ_self n))),
+    unfold pv_s10_crFinSum
+    rw [pv_s10_crFinSum_congr C n (fun i hi => h i (Nat.lt_trans hi (Nat.lt_succ_self n))),
         h n (Nat.lt_succ_self n)]
 
-private theorem m190_s10_ofNat_lt_succ {F : Type u} [OrderedField F] :
-    ∀ n : Nat, m190_s10_ofNat F 1 < m190_s10_ofNat F (n + 2)
+private theorem pv_s10_ofNat_lt_succ {F : Type u} [OrderedField F] :
+    ∀ n : Nat, pv_s10_ofNat F 1 < pv_s10_ofNat F (n + 2)
   | 0 => by
-    change m190_s10_ofNat F 1 < m190_s10_ofNat F 1 + 1
-    have h1 : m190_s10_ofNat F 1 + (0 : F) < m190_s10_ofNat F 1 + (1 : F) :=
-      OrderedField.add_lt_add_left OrderedField.zero_lt_one (m190_s10_ofNat F 1)
+    change pv_s10_ofNat F 1 < pv_s10_ofNat F 1 + 1
+    have h1 : pv_s10_ofNat F 1 + (0 : F) < pv_s10_ofNat F 1 + (1 : F) :=
+      OrderedField.add_lt_add_left OrderedField.zero_lt_one (pv_s10_ofNat F 1)
     rwa [add_zero] at h1
   | n + 1 => by
-    have ih := m190_s10_ofNat_lt_succ (F := F) n
-    have hstep : m190_s10_ofNat F (n + 2) < m190_s10_ofNat F (n + 2) + 1 := by
-      have h1 : m190_s10_ofNat F (n + 2) + (0 : F) < m190_s10_ofNat F (n + 2) + (1 : F) :=
-        OrderedField.add_lt_add_left OrderedField.zero_lt_one (m190_s10_ofNat F (n + 2))
+    have ih := pv_s10_ofNat_lt_succ (F := F) n
+    have hstep : pv_s10_ofNat F (n + 2) < pv_s10_ofNat F (n + 2) + 1 := by
+      have h1 : pv_s10_ofNat F (n + 2) + (0 : F) < pv_s10_ofNat F (n + 2) + (1 : F) :=
+        OrderedField.add_lt_add_left OrderedField.zero_lt_one (pv_s10_ofNat F (n + 2))
       rwa [add_zero] at h1
     exact OrderedField.lt_trans ih hstep
 
-private theorem m190_s10_inv_lt_inv_of_pos_lt {F : Type u} [OrderedField F]
+private theorem pv_s10_inv_lt_inv_of_pos_lt {F : Type u} [OrderedField F]
     {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) (hab : a < b) :
     inv b < inv a := by
   have ha_ne : a ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos ha
@@ -17771,7 +17771,7 @@ private theorem m190_s10_inv_lt_inv_of_pos_lt {F : Type u} [OrderedField F]
         (OrderedField.lt_trans OrderedField.zero_lt_one h10))
     · have := congrArg (fun y => x * y) heq
       dsimp only at this
-      rw [mul_inv_cancel hx_ne, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero] at this
+      rw [mul_inv_cancel hx_ne, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero] at this
       exact False.elim (_root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos OrderedField.zero_lt_one this)
     · exact hgt
   have hinv_a_pos : (0 : F) < inv a := hinv_pos ha ha_ne
@@ -17786,79 +17786,79 @@ private theorem m190_s10_inv_lt_inv_of_pos_lt {F : Type u} [OrderedField F]
     exact h2
   have hlhs : (inv a * inv b) * a = inv b := by
     rw [mul_comm (inv a) (inv b), mul_assoc (inv b) (inv a) a,
-        m190_s10_inv_mul_cancel ha_ne, mul_one]
+        pv_s10_inv_mul_cancel ha_ne, mul_one]
   have hrhs : (inv a * inv b) * b = inv a := by
-    rw [mul_assoc (inv a) (inv b) b, m190_s10_inv_mul_cancel hb_ne, mul_one]
+    rw [mul_assoc (inv a) (inv b) b, pv_s10_inv_mul_cancel hb_ne, mul_one]
   rwa [hlhs, hrhs] at h1
 
-/-- **Theorem S10.15 (`m190_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo`)**:
+/-- **Theorem S10.15 (`pv_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo`)**:
     An unpipelined `N`-stage combinational CORDIC sun-vector / digital MPPT datapath
     (`N ≥ 2`, per-stage delay `d_stage > 0` over `[OrderedField F]`) suffers total
-    critical-path delay `m190_s10_ofNat F N * d_stage > d_stage`, bounding clock
+    critical-path delay `pv_s10_ofNat F N * d_stage > d_stage`, bounding clock
     frequency strictly below `1 / d_stage`. -/
-theorem m190_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo
+theorem pv_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo
     {F : Type u} [OrderedField F] {N : Nat} (hN : 2 ≤ N)
     {d_stage : F} (hd : (0 : F) < d_stage) :
-    (d_stage < m190_s10_ofNat F N * d_stage) ∧
-    ((1 : F) / (m190_s10_ofNat F N * d_stage) < (1 : F) / d_stage) := by
-  have h1N : m190_s10_ofNat F 1 < m190_s10_ofNat F N :=
+    (d_stage < pv_s10_ofNat F N * d_stage) ∧
+    ((1 : F) / (pv_s10_ofNat F N * d_stage) < (1 : F) / d_stage) := by
+  have h1N : pv_s10_ofNat F 1 < pv_s10_ofNat F N :=
     match N, hN with
     | 0, h => nomatch h
     | 1, h => nomatch (Nat.le_of_succ_le_succ h)
-    | k + 2, _ => m190_s10_ofNat_lt_succ (F := F) k
-  have h1eq : m190_s10_ofNat F 1 = (1 : F) := by
+    | k + 2, _ => pv_s10_ofNat_lt_succ (F := F) k
+  have h1eq : pv_s10_ofNat F 1 = (1 : F) := by
     change (0 : F) + 1 = 1
     exact zero_add 1
-  have hdelay : d_stage < m190_s10_ofNat F N * d_stage := by
+  have hdelay : d_stage < pv_s10_ofNat F N * d_stage := by
     have hsub := _root_.AxiomaticCircuits.sub_pos_of_lt h1N
     have hmul := OrderedField.mul_pos hsub hd
     rw [sub_eq_add_neg, add_mul, _root_.AxiomaticCircuits.shared_828_neg_mul, h1eq, one_mul] at hmul
     have h2 := OrderedField.add_lt_add_left hmul d_stage
-    rw [OrderedField.add_zero, add_comm (m190_s10_ofNat F N * d_stage) (-d_stage),
+    rw [OrderedField.add_zero, add_comm (pv_s10_ofNat F N * d_stage) (-d_stage),
         ← add_assoc, add_neg_cancel, zero_add] at h2
     exact h2
-  have hNd_pos : (0 : F) < m190_s10_ofNat F N * d_stage := OrderedField.lt_trans hd hdelay
+  have hNd_pos : (0 : F) < pv_s10_ofNat F N * d_stage := OrderedField.lt_trans hd hdelay
   refine ⟨hdelay, ?_⟩
   rw [div_eq_mul_inv, div_eq_mul_inv, one_mul, one_mul]
-  exact m190_s10_inv_lt_inv_of_pos_lt hd hNd_pos hdelay
+  exact pv_s10_inv_lt_inv_of_pos_lt hd hNd_pos hdelay
 
-/-- **Theorem S10.16 (`m190_s10_leiserson_saxe_retimed_mppt_and_six_system_functor`)**:
+/-- **Theorem S10.16 (`pv_s10_leiserson_saxe_retimed_mppt_and_six_system_functor`)**:
     1. Exact Leiserson–Saxe feedback-loop register conservation over ANY
-       `C : m177_CommRingCore R` for an arbitrary `(n + 1)`-cycle (`w'_i = w_i + r_{(i+1) mod (n+1)} - r_i`):
+       `C : smc_CommRingCore R` for an arbitrary `(n + 1)`-cycle (`w'_i = w_i + r_{(i+1) mod (n+1)} - r_i`):
        `∑_i w'_i = ∑_i w_i` identically (telescoping invariance).
     2. Exact 4× pipelined combinational critical-path speedup:
        `(4 * d_stage) / d_stage = 4` for any `d_stage > 0` over `[OrderedField F]`.
     3. Six-system cross-algebra photovoltaic coherence witness combining:
        `[OrderedField F]`, `ComplexExt F` (`j_C² = -1`), `GF5` (`j_5² = z4`),
-       `m190_s10_Dual R` (`ε² = 0`), and `m190_s10_Quat R` (`normSq(q1*q2) = normSq(q1)*normSq(q2)`). -/
-theorem m190_s10_leiserson_saxe_retimed_mppt_and_six_system_functor
+       `pv_s10_Dual R` (`ε² = 0`), and `pv_s10_Quat R` (`normSq(q1*q2) = normSq(q1)*normSq(q2)`). -/
+theorem pv_s10_leiserson_saxe_retimed_mppt_and_six_system_functor
     {F : Type u} [OrderedField F] {d_stage : F} (hd : (0 : F) < d_stage)
-    {R : Type u} (C : m177_CommRingCore R)
+    {R : Type u} (C : smc_CommRingCore R)
     (n : Nat) (w r : Nat → R)
-    (q1 q2 : m190_s10_Quat R) :
-    (m190_s10_crFinSum C (n + 1)
+    (q1 q2 : pv_s10_Quat R) :
+    (pv_s10_crFinSum C (n + 1)
       (fun i => C.add (w i) (C.sub (r (if i < n then i + 1 else 0)) (r i))) =
-      m190_s10_crFinSum C (n + 1) w) ∧
-    ((m190_s10_ofNat F 4 * d_stage) / d_stage = m190_s10_ofNat F 4) ∧
-    (d_stage < m190_s10_ofNat F 4 * d_stage) ∧
-    ((m190_s10_complexCommRingCore F).mul (ComplexExt.mk 0 1) (ComplexExt.mk 0 1) =
-      (m190_s10_complexCommRingCore F).neg (m190_s10_complexCommRingCore F).one) ∧
+      pv_s10_crFinSum C (n + 1) w) ∧
+    ((pv_s10_ofNat F 4 * d_stage) / d_stage = pv_s10_ofNat F 4) ∧
+    (d_stage < pv_s10_ofNat F 4 * d_stage) ∧
+    ((pv_s10_complexCommRingCore F).mul (ComplexExt.mk 0 1) (ComplexExt.mk 0 1) =
+      (pv_s10_complexCommRingCore F).neg (pv_s10_complexCommRingCore F).one) ∧
     (univGF5CommRingCore.mul GF5.z2 GF5.z2 = GF5.z4) ∧
-    (m190_s10_dualMul C ⟨C.zero, C.one⟩ ⟨C.zero, C.one⟩ = ⟨C.zero, C.zero⟩) ∧
-    (m190_s10_quatNormSq C (m190_s10_quatMul C q1 q2) =
-      C.mul (m190_s10_quatNormSq C q1) (m190_s10_quatNormSq C q2)) := by
+    (pv_s10_dualMul C ⟨C.zero, C.one⟩ ⟨C.zero, C.one⟩ = ⟨C.zero, C.zero⟩) ∧
+    (pv_s10_quatNormSq C (pv_s10_quatMul C q1 q2) =
+      C.mul (pv_s10_quatNormSq C q1) (pv_s10_quatNormSq C q2)) := by
   have hd_ne : d_stage ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hd
   have hneg_zero_F : -(0 : F) = 0 := by
     have := add_neg_cancel (0 : F)
     rwa [zero_add] at this
   refine ⟨?_, ?_, ?_, ?_, rfl, ?_, ?_⟩
   · -- Arbitrary (n+1)-cycle Leiserson-Saxe register conservation (pure cyclic wrap, 0 propext)
-    rw [m190_s10_crFinSum_add C w (fun i => C.sub (r (if i < n then i + 1 else 0)) (r i)) (n + 1)]
+    rw [pv_s10_crFinSum_add C w (fun i => C.sub (r (if i < n then i + 1 else 0)) (r i)) (n + 1)]
     let rcyc : Nat → R := fun i => if i ≤ n then r i else r 0
     have hcongr :
-        m190_s10_crFinSum C (n + 1) (fun i => C.sub (r (if i < n then i + 1 else 0)) (r i)) =
-        m190_s10_crFinSum C (n + 1) (fun i => C.sub (rcyc (i + 1)) (rcyc i)) := by
-      apply m190_s10_crFinSum_congr C (n + 1)
+        pv_s10_crFinSum C (n + 1) (fun i => C.sub (r (if i < n then i + 1 else 0)) (r i)) =
+        pv_s10_crFinSum C (n + 1) (fun i => C.sub (rcyc (i + 1)) (rcyc i)) := by
+      apply pv_s10_crFinSum_congr C (n + 1)
       intro i hi
       have hile : i ≤ n := Nat.le_of_lt_succ hi
       change C.sub (r (if i < n then i + 1 else 0)) (r i) =
@@ -17871,29 +17871,29 @@ theorem m190_s10_leiserson_saxe_retimed_mppt_and_six_system_functor
         have hnotlt : ¬ (i < n) := Nat.not_lt_of_ge hge
         have hnotle : ¬ (i + 1 ≤ n) := Nat.not_le_of_gt (Nat.lt_succ_of_le hge)
         rw [if_neg hnotlt, if_neg hnotle]
-    rw [hcongr, m190_s10_crFinSum_telescope C rcyc (n + 1)]
-    change C.add (m190_s10_crFinSum C (n + 1) w)
+    rw [hcongr, pv_s10_crFinSum_telescope C rcyc (n + 1)]
+    change C.add (pv_s10_crFinSum C (n + 1) w)
                  (C.sub (if n + 1 ≤ n then r (n + 1) else r 0) (if 0 ≤ n then r 0 else r 0)) =
-           m190_s10_crFinSum C (n + 1) w
+           pv_s10_crFinSum C (n + 1) w
     rw [if_neg (Nat.not_succ_le_self n), if_pos (Nat.zero_le n),
         C.sub_def, C.add_neg_cancel, C.add_zero]
   · -- 4x clock speedup
     rw [div_eq_mul_inv, mul_assoc, mul_inv_cancel hd_ne, mul_one]
   · -- Unpipelined bottleneck d_stage < 4 * d_stage
-    exact (m190_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le 2))) hd).1
+    exact (pv_s10_unpipelined_cordic_sun_vector_clock_bottleneck_nogo (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le 2))) hd).1
   · -- ComplexExt F: j^2 = -1
     change ComplexExt.mk ((0 : F) * 0 - 1 * 1) ((0 : F) * 1 + 1 * 0) =
            ComplexExt.mk (-(1 : F)) (-(0 : F))
-    apply m190_s10_complexExt
+    apply pv_s10_complexExt
     · rw [sub_eq_add_neg, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, one_mul, zero_add]
-    · rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, add_zero, hneg_zero_F]
+    · rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, add_zero, hneg_zero_F]
   · -- DualNumber: eps^2 = 0
     apply FieldLean.Core.uDualExt
-    · unfold m190_s10_dualMul; dsimp only; exact _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C C.zero
-    · unfold m190_s10_dualMul; dsimp only
+    · unfold pv_s10_dualMul; dsimp only; exact _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul C C.zero
+    · unfold pv_s10_dualMul; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, C.add_zero]
   · -- Quat: Euler four-square norm multiplicativity
-    exact (m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity C q1 q2 q1).2.2.2.2
+    exact (pv_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity C q1 q2 q1).2.2.2.2
 
 
 end M190_TopologicalCornerPumpsQuaternionsAndRetimedFunctors
@@ -17901,7 +17901,7 @@ end M190_TopologicalCornerPumpsQuaternionsAndRetimedFunctors
 
 
 /-- **Module 190 Multi-System Photovoltaic Master Synthesis Certificate
-    (`m190_photovoltaic_multisystem_master_synthesis`)**:
+    (`pv_photovoltaic_multisystem_master_synthesis`)**:
     Unifies all ten photovoltaic formalization domains (`S01..S10`, 70 theorem suites) directly on
     `FieldLean.UniversalMath`:
     (1) Non-reciprocal Cayley chiral optical circulation (`S01`),
@@ -17916,19 +17916,19 @@ end M190_TopologicalCornerPumpsQuaternionsAndRetimedFunctors
     (9) Two-step Posicast deadbeat solar DC-link pre-charging (`S09`), and
     (10) Projective `P¹(𝔽_5)` 6-band spectral routing & Hamilton quaternion four-square norm
          multiplicativity (`S10`) — proved with **zero axioms**. -/
-theorem m190_photovoltaic_multisystem_master_synthesis
-    {R : Type u} (CR : m177_CommRingCore R)
+theorem pv_photovoltaic_multisystem_master_synthesis
+    {R : Type u} (CR : smc_CommRingCore R)
     {F : Type u} [OrderedField F]
     {γ_rad L_trace L_target : F} (h_rad : (0 : F) < γ_rad)
     (hL_pos : (0 : F) < L_trace) (hL_lt : L_trace < L_target)
     (V_str V_load : F)
-    (V_p1 I_p1 : m190_s10_P1GF5 → F) (Imin : F)
-    (hVp1 : ∀ p : m190_s10_P1GF5, (0 : F) < V_p1 p)
-    (hIp1 : ∀ p : m190_s10_P1GF5, Imin ≤ I_p1 p)
-    (p0 : m190_s10_P1GF5) (hgt : Imin < I_p1 p0) :
+    (V_p1 I_p1 : pv_s10_P1GF5 → F) (Imin : F)
+    (hVp1 : ∀ p : pv_s10_P1GF5, (0 : F) < V_p1 p)
+    (hIp1 : ∀ p : pv_s10_P1GF5, Imin ≤ I_p1 p)
+    (p0 : pv_s10_P1GF5) (hgt : Imin < I_p1 p0) :
     -- (S01) Non-reciprocal Cayley chiral circulator exact port values over CR & asymmetry over GF(5)
-    (m190_s01_chiralCirculatorS CR .p2 .p1 = CR.one ∧
-     m190_s01_chiralCirculatorS CR .p1 .p2 = CR.zero) ∧
+    (pv_s01_chiralCirculatorS CR .p2 .p1 = CR.one ∧
+     pv_s01_chiralCirculatorS CR .p1 .p2 = CR.zero) ∧
     -- (S02) Weakest-cell bottleneck, Schur DtN crack tomography & Bott-Duffin match over F
     ((∀ (I_ph loss_k : Fin 2 → F) (I_str : F),
         (∀ k, I_str = I_ph k - loss_k k) →
@@ -17948,104 +17948,104 @@ theorem m190_photovoltaic_multisystem_master_synthesis
         (1 : F) / ((1 : F) / (R_0 * (w + u)) + (1 : F) / (R_0 * ((1 : F) / w + (1 : F) / u))) =
           R_0 * ((w + u) / ((1 : F) + w * u)))) ∧
     -- (S03) GF(5) 5-phase constant-energy dust-shield zero-DC & bilateral Wronskian invariant
-    (m190_s03_sum5 (m190_s03_modeC (F := F)) = 0 ∧
-     m190_s03_sum5 (m190_s03_modeS (F := F)) = 0 ∧
-     m190_s03_dot5 (m190_s03_modeC (F := F)) (m190_s03_modeS (F := F)) = 0 ∧
+    (pv_s03_sum5 (pv_s03_modeC (F := F)) = 0 ∧
+     pv_s03_sum5 (pv_s03_modeS (F := F)) = 0 ∧
+     pv_s03_dot5 (pv_s03_modeC (F := F)) (pv_s03_modeS (F := F)) = 0 ∧
      (let ten : F := (((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one)) +
                        ((OrderedField.one + OrderedField.one) + (OrderedField.one + OrderedField.one))) +
                       (OrderedField.one + OrderedField.one)
-      m190_s03_wronskian (F := F) .z1 .z2 = ten + ten)) ∧
+      pv_s03_wronskian (F := F) .z1 .z2 = ten + ten)) ∧
     -- (S04) CPA-EP2 100% absorption over F & universal zero-reflection identity over CR
-    (m190_s04_absorptionEfficiency γ_rad γ_rad = 1 ∧
-     (∀ G0 : R, m190_s04_cpaReflectionFactor CR G0 (CR.mul (CR.add CR.one CR.one) G0) = CR.zero)) ∧
+    (pv_s04_absorptionEfficiency γ_rad γ_rad = 1 ∧
+     (∀ G0 : R, pv_s04_cpaReflectionFactor CR G0 (CR.mul (CR.add CR.one CR.one) G0) = CR.zero)) ∧
     -- (S05) Diurnal GF(5) Fermat-Boltzmann period-4 radiative orbit
-    (∀ n : Nat, m190_s05_gf5BoltzmannExp (n + 4) = m190_s05_gf5BoltzmannExp n) ∧
+    (∀ n : Nat, pv_s05_gf5BoltzmannExp (n + 4) = pv_s05_gf5BoltzmannExp n) ∧
     -- (S06) Fibonacci Kohmoto RG trace-map invariant over arbitrary commutative ring CR
     (∀ x y z : R,
-      m190_s06_kohmotoInvariant CR y z
+      pv_s06_kohmotoInvariant CR y z
         (CR.add (CR.mul y z) (CR.neg x)) =
-      m190_s06_kohmotoInvariant CR x y z) ∧
+      pv_s06_kohmotoInvariant CR x y z) ∧
     -- (S07) Weil 2-jet passive MPP vanishing slope over F & Walsh-Hadamard 4x4 orthogonality over CR
     ((∀ δ1 δ2 : F,
-        (m190_s07_powerMatchJet2 (⟨(1 : F), δ1, δ2⟩ : m190_s07_Jet2 F)).d1 = 0) ∧
-     m190_s07_dot4 CR
+        (pv_s07_powerMatchJet2 (⟨(1 : F), δ1, δ2⟩ : pv_s07_Jet2 F)).d1 = 0) ∧
+     pv_s07_dot4 CR
        CR.one (CR.neg CR.one) (CR.neg CR.one) CR.one
        CR.one CR.one CR.one CR.one = CR.zero) ∧
     -- (S08) Unimodular Stern-Brocot SL(2, R) tree over CR & quadratic Bregman adiabatic reduction over F
     ((∀ path : List Bool,
-        m190_s08_sbDet CR
-          (m190_s08_sbWalk CR path (m190_s08_sbRoot CR)) = CR.one) ∧
+        pv_s08_sbDet CR
+          (pv_s08_sbWalk CR path (pv_s08_sbRoot CR)) = CR.one) ∧
      (∀ (K_F dV : F), (1 : F) < K_F → (0 : F) < dV →
         K_F * (dV * dV) < (K_F * dV) * (K_F * dV)) ∧
      ((0 : F) < L_target - L_trace)) ∧
     -- (S09) Posicast two-step deadbeat LC transition over F
     (∀ (V_dc : F),
       let two : F := OrderedField.one + OrderedField.one
-      let s1 := m190_s09_nofStepHalf (V_dc / two) OrderedField.zero OrderedField.zero
-      let s2 := m190_s09_nofStepHalf V_dc s1.1 s1.2
+      let s1 := pv_s09_nofStepHalf (V_dc / two) OrderedField.zero OrderedField.zero
+      let s2 := pv_s09_nofStepHalf V_dc s1.1 s1.2
       s1 = (V_dc, OrderedField.zero) ∧ s2 = (V_dc, OrderedField.zero)) ∧
     -- (S10) Projective P1(GF5) 6-band spectral harvest & Quaternion 4-square norm multiplicativity over CR
-    ((∀ p : m190_s10_P1GF5, m190_s10_p1MobiusS (m190_s10_p1MobiusS p) = p) ∧
-     m190_s10_p1Sum V_p1 * Imin < m190_s10_p1Sum (fun p => V_p1 p * I_p1 p) ∧
-     (∀ q1 q2 : m190_s10_Quat R,
-        m190_s10_quatNormSq CR (m190_s10_quatMul CR q1 q2) =
+    ((∀ p : pv_s10_P1GF5, pv_s10_p1MobiusS (pv_s10_p1MobiusS p) = p) ∧
+     pv_s10_p1Sum V_p1 * Imin < pv_s10_p1Sum (fun p => V_p1 p * I_p1 p) ∧
+     (∀ q1 q2 : pv_s10_Quat R,
+        pv_s10_quatNormSq CR (pv_s10_quatMul CR q1 q2) =
           CR.mul
-            (m190_s10_quatNormSq CR q1)
-            (m190_s10_quatNormSq CR q2))) := by
+            (pv_s10_quatNormSq CR q1)
+            (pv_s10_quatNormSq CR q2))) := by
   have h2F_ne : (1 : F) + (1 : F) ≠ 0 :=
     ne_of_gt (add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have hring := m190_s01_cayley_chiral_circulator_exact_ring CR
+  · have hring := pv_s01_cayley_chiral_circulator_exact_ring CR
     exact ⟨hring.2.1, hring.2.2.1⟩
   · refine ⟨?_, ?_, ?_, ?_⟩
     · intro I_ph loss_k I_str h_kcl h_fwd h_shade h_Vstr
-      exact m190_s02_series_string_weakest_cell_bottleneck_nogo
+      exact pv_s02_series_string_weakest_cell_bottleneck_nogo
         I_ph loss_k I_str V_str ⟨0, Nat.succ_pos 1⟩ ⟨1, Nat.lt_succ_self 1⟩ h_kcl h_fwd h_shade h_Vstr
     · intro G_fuse G_bypass hbl hbyp hvs hvl
-      exact m190_s02_inline_series_fuse_blow_total_string_blackout_nogo
+      exact pv_s02_inline_series_fuse_blow_total_string_blackout_nogo
         G_fuse G_bypass V_str V_load hbl hbyp hvs hvl
     · intro q_h q_f Δg Δv E_r hd hdg hdv her
-      exact m190_s02_schur_dtn_crack_tomography q_h q_f Δg Δv E_r hd hdg hdv her
+      exact pv_s02_schur_dtn_crack_tomography q_h q_f Δg Δv E_r hd hdg hdv her
     · intro R_0 w u hR0 hw hu hwu hden
-      exact (m190_s02_bott_duffin_transformerless_positive_real_pv_match
+      exact (pv_s02_bott_duffin_transformerless_positive_real_pv_match
         R_0 w u hR0 hw hu hwu hden).1
-  · have hds := m190_s03_gf5_constant_energy_dust_shield (F := F) 1 0 1 1 1 1
+  · have hds := pv_s03_gf5_constant_energy_dust_shield (F := F) 1 0 1 1 1 1
       (by unfold sq; rw [mul_one, mul_zero, add_zero])
     exact ⟨hds.1, hds.2.1, hds.2.2.2.1, hds.2.2.2.2.2.1⟩
-  · refine ⟨(m190_s04_cpa_hundred_percent_and_gf5_lift h_rad).1.2.2, ?_⟩
+  · refine ⟨(pv_s04_cpa_hundred_percent_and_gf5_lift h_rad).1.2.2, ?_⟩
     intro G0
-    unfold m190_s04_cpaReflectionFactor
+    unfold pv_s04_cpaReflectionFactor
     exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR _
-  · exact fun n => (m190_s05_gf5_fermat_boltzmann_diurnal_period4.2.2.1 n).1
+  · exact fun n => (pv_s05_gf5_fermat_boltzmann_diurnal_period4.2.2.1 n).1
   · intro x y z
-    exact (m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
+    exact (pv_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
       CR
       ⟨CR.one, CR.zero, CR.zero, CR.one⟩
       ⟨CR.one, CR.zero, CR.zero, CR.one⟩
       x y z
       (by
-        unfold m190_s06_matDet
+        unfold pv_s06_matDet
         dsimp only
         rw [CR.mul_one, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul CR,
             _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero CR, CR.add_zero])).2
   · refine ⟨?_, ?_⟩
     · intro δ1 δ2
-      exact (m190_s07_nof_power_match_jet2_zero_d1 (K := F) h2F_ne δ1 δ2).2
-    · exact (m190_s07_walsh_hadamard_passive_coded_light_solar_wakeup
+      exact (pv_s07_nof_power_match_jet2_zero_d1 (K := F) h2F_ne δ1 δ2).2
+    · exact (pv_s07_walsh_hadamard_passive_coded_light_solar_wakeup
         CR CR.zero CR.zero CR.zero CR.one).1.2.2.2.2.2.2.2.2.2.2.2.2.1
   · refine ⟨?_, ?_, ?_⟩
     · intro path
-      exact (m190_s08_sb_walk_unimodular CR path).1
+      exact (pv_s08_sb_walk_unimodular CR path).1
     · intro K_F dV hK hdV
-      exact m190_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV
-    · exact (m190_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
+      exact pv_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV
+    · exact (pv_s08_thue_morse_abba_baab_quadratic_wafer_gradient_and_trace_null
         (univNoFToCommRingCore F) (0 : F) (0 : F) (0 : F) (1 : F) L_trace L_target hL_pos hL_lt).2.1
   · intro V_dc
-    exact m190_s09_nof_posicast_two_step_deadbeat (K := F) (V_str := V_dc) h2F_ne
-  · have hp1 := m190_s10_projective_p1_gf5_six_band_mobius_spectral_router V_p1 I_p1 Imin hVp1 hIp1 p0 hgt
+    exact pv_s09_nof_posicast_two_step_deadbeat (K := F) (V_str := V_dc) h2F_ne
+  · have hp1 := pv_s10_projective_p1_gf5_six_band_mobius_spectral_router V_p1 I_p1 Imin hVp1 hIp1 p0 hgt
     refine ⟨hp1.1, hp1.2.2.2.2, ?_⟩
     intro q1 q2
-    exact (m190_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
+    exact (pv_s10_quaternion_spinor_solar_attitude_norm_and_noncommutativity
       CR q1 q2 q1).2.2.2.2
 
 
@@ -18054,23 +18054,23 @@ theorem m190_photovoltaic_multisystem_master_synthesis
 
 /-! ### PV Single-SKU COTS-Stock Synthesis Theorems -/
 
-def m190_s06_fib : Nat → Nat
+def pv_s06_fib : Nat → Nat
   | 0 => 0
   | 1 => 1
-  | n + 2 => m190_s06_fib (n + 1) + m190_s06_fib n
+  | n + 2 => pv_s06_fib (n + 1) + pv_s06_fib n
 
-theorem m190_s06_cauer_fibonacci_single_sku_pv_reflector_ratio :
+theorem pv_s06_cauer_fibonacci_single_sku_pv_reflector_ratio :
     (∀ x y z : GF5,
-      m190_s06_kohmotoInvariant univGF5CommRingCore y z
+      pv_s06_kohmotoInvariant univGF5CommRingCore y z
         (univGF5CommRingCore.add (univGF5CommRingCore.mul y z) (univGF5CommRingCore.neg x)) =
-      m190_s06_kohmotoInvariant univGF5CommRingCore x y z) ∧
+      pv_s06_kohmotoInvariant univGF5CommRingCore x y z) ∧
     (∀ n : Nat,
-      (m190_s06_fib (n + 2) = m190_s06_fib (n + 1) + m190_s06_fib n) ∧
-      (m190_s06_fib 5 = 5 ∧ m190_s06_fib 6 = 8 ∧ m190_s06_fib 7 = 13 ∧
-       m190_s06_fib 8 = 21 ∧ m190_s06_fib 9 = 34)) := by
+      (pv_s06_fib (n + 2) = pv_s06_fib (n + 1) + pv_s06_fib n) ∧
+      (pv_s06_fib 5 = 5 ∧ pv_s06_fib 6 = 8 ∧ pv_s06_fib 7 = 13 ∧
+       pv_s06_fib 8 = 21 ∧ pv_s06_fib 9 = 34)) := by
   refine ⟨?_, ?_⟩
   · intro x y z
-    exact (m190_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
+    exact (pv_s06_fibonacci_quasiperiodic_trace_map_solar_back_reflector
       univGF5CommRingCore
       ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
       ⟨GF5.z1, GF5.z0, GF5.z0, GF5.z1⟩
@@ -18078,51 +18078,51 @@ theorem m190_s06_cauer_fibonacci_single_sku_pv_reflector_ratio :
   · intro n
     exact ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
-theorem m190_s07_weil_2jet_mppt_84x_stock_tolerance_shielding :
+theorem pv_s07_weil_2jet_mppt_84x_stock_tolerance_shielding :
     (∀ δ1 δ2 : GF5,
-      m190_s07_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : m190_s07_Jet2 GF5) =
+      pv_s07_powerMatchJet2 (⟨GF5.z1, δ1, δ2⟩ : pv_s07_Jet2 GF5) =
         ⟨GF5.z1, GF5.z0, δ1 * δ1⟩) ∧
     (∀ i : Fin 3,
       let (k, d, f, floor) := match i.val with
         | 0 => (20, 1681, 84, 1000)
         | 1 => (10, 441, 44, 400)
         | _ => (5, 121, 24, 100)
-      m190_s07_mpptShieldDenom k = d ∧
-      m190_s07_mpptShieldFactor k = f ∧
-      m190_s07_mpptShieldDenom k > k * m190_s07_mpptShieldFactor k ∧
-      m190_s07_mpptShieldDenom k > 4 * k * k ∧
-      m190_s07_mpptShieldDenom k > floor) :=
-  ⟨m190_s07_gf5_weil_2jet_and_cayley_bist_oracle.1,
-   m190_s07_exact_84x_44x_24x_tolerance_shielding_ratios⟩
+      pv_s07_mpptShieldDenom k = d ∧
+      pv_s07_mpptShieldFactor k = f ∧
+      pv_s07_mpptShieldDenom k > k * pv_s07_mpptShieldFactor k ∧
+      pv_s07_mpptShieldDenom k > 4 * k * k ∧
+      pv_s07_mpptShieldDenom k > floor) :=
+  ⟨pv_s07_gf5_weil_2jet_and_cayley_bist_oracle.1,
+   pv_s07_exact_84x_44x_24x_tolerance_shielding_ratios⟩
 
-theorem m190_s08_stern_brocot_mppt_divider_unimodular_synthesis
+theorem pv_s08_stern_brocot_mppt_divider_unimodular_synthesis
     {F : Type u} [OrderedField F] (K_F dV : F) (hK : (1 : F) < K_F) (hdV : (0 : F) < dV) :
     (∀ path : List Bool,
-      m190_s08_sbDet univGF5CommRingCore
-        (m190_s08_sbWalk univGF5CommRingCore path (m190_s08_sbRoot univGF5CommRingCore)) = GF5.z1) ∧
+      pv_s08_sbDet univGF5CommRingCore
+        (pv_s08_sbWalk univGF5CommRingCore path (pv_s08_sbRoot univGF5CommRingCore)) = GF5.z1) ∧
     (K_F * (dV * dV) < (K_F * dV) * (K_F * dV)) :=
-  ⟨fun path => (m190_s08_sb_walk_unimodular univGF5CommRingCore path).1,
-   m190_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV⟩
+  ⟨fun path => (pv_s08_sb_walk_unimodular univGF5CommRingCore path).1,
+   pv_s08_adiabatic_k_step_bregman_reduction K_F dV hK hdV⟩
 
 
 section M190W1A9FrontierFixes
 
 /-! ## Bottom-Up Exponential Carrier, Causal NGD, Nonlinear Coss & Spin(3) Derivations (`Init`-Only, Zero Axioms)
 
-1. `m190_boltzmann_exponential_carrier_auger_tandem_suppression`:
+1. `pv_boltzmann_exponential_carrier_auger_tandem_suppression`:
    True exponential Boltzmann carrier concentration `n(V) = n_i * exp(V / (2 V_T))` and
    Auger recombination `R_Auger(V) = C_A * n(V)^3 = C_A * n_i^3 * exp(3 V / (2 V_T))`.
-2. `m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff`:
+2. `pv_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff`:
    Causal rational 1st-order lead-lag filter `H(jω) = (1 + j ω τ_z) / (1 + j ω τ_p)` over
    `ComplexExt F` (`0 < τ_p < τ_z`), LHP pole, exact Wronskian group delay, finite NGD
    bandwidth `ω² < 1 / (τ_z * τ_p)`, and Bode noise amplification `1 < normSq H < (τ_z / τ_p)²`.
-3. `m190_nonlinear_coss_charge_equiv_gan_zvs_dead_time`:
+3. `pv_nonlinear_coss_charge_equiv_gan_zvs_dead_time`:
    Graded-junction nonlinear `C_oss(V) = C_0 / (1 + V / V_0)²`, exact stored charge
    `Q_oss(V) = C_0 * V / (1 + V / V_0)`, secant charge-equivalent `C_{Q,eq}(V) = C_0 / (1 + V / V_0)`,
    dead-time under-prediction, and residual hard-switching energy loss.
-4. `m190_quaternion_spin3_so3_rotation_action`:
+4. `pv_quaternion_spin3_so3_rotation_action`:
    Actual `Spin(3) → SO(3)` conjugation operator `quatRotate3D q v := Im(q * pure(v) * conj(q))`
-   over any `m177_CommRingCore R` with pure-imaginary closure, homomorphic composition,
+   over any `smc_CommRingCore R` with pure-imaginary closure, homomorphic composition,
    inner-product preservation, and norm preservation for unit quaternions (`normSq q = 1`).
 -/
 
@@ -18179,128 +18179,128 @@ private theorem w1a9_one_add_pos_of_nonneg {F : Type u} [OrderedField F]
 
 /-- Homomorphic positive exponential carrier map `Φ : (F, +) → (F, *)` with `x > 0 → Φ(x) > 1`,
     modeling the semiconductor Boltzmann factor `exp(V / (2 V_T))`. -/
-structure m190_w1a9_ExponentialCarrierMap (F : Type u) [OrderedField F] where
+structure pv_w1a9_ExponentialCarrierMap (F : Type u) [OrderedField F] where
   toFun : F → F
   map_zero : toFun 0 = 1
   map_add : ∀ x y : F, toFun (x + y) = toFun x * toFun y
   gt_one_of_pos : ∀ x : F, (0 : F) < x → (1 : F) < toFun x
 
 
-private theorem m190_w1a9_map_natMul {F : Type u} [OrderedField F]
-    (Φ : m190_w1a9_ExponentialCarrierMap F) (u : F) :
-    ∀ n : Nat, Φ.toFun (m190_s10_ofNat F n * u) = m190_s03_powF (Φ.toFun u) n
+private theorem pv_w1a9_map_natMul {F : Type u} [OrderedField F]
+    (Φ : pv_w1a9_ExponentialCarrierMap F) (u : F) :
+    ∀ n : Nat, Φ.toFun (pv_s10_ofNat F n * u) = pv_s03_powF (Φ.toFun u) n
   | 0 => by
     show Φ.toFun ((0 : F) * u) = 1
     rw [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, Φ.map_zero]
   | n + 1 => by
-    show Φ.toFun ((m190_s10_ofNat F n + 1) * u) = m190_s03_powF (Φ.toFun u) n * Φ.toFun u
+    show Φ.toFun ((pv_s10_ofNat F n + 1) * u) = pv_s03_powF (Φ.toFun u) n * Φ.toFun u
     rw [add_mul, one_mul, Φ.map_add,
-        m190_w1a9_map_natMul Φ u n]
+        pv_w1a9_map_natMul Φ u n]
 
 
-private theorem m190_w1a9_powF_cube {F : Type u} [OrderedField F] (b : F) :
+private theorem pv_w1a9_powF_cube {F : Type u} [OrderedField F] (b : F) :
     ∀ n : Nat,
-      m190_s03_powF b n * (m190_s03_powF b n * m190_s03_powF b n) =
-        m190_s03_powF (b * (b * b)) n
+      pv_s03_powF b n * (pv_s03_powF b n * pv_s03_powF b n) =
+        pv_s03_powF (b * (b * b)) n
   | 0 => by
     show (1 : F) * ((1 : F) * 1) = 1
     rw [one_mul, one_mul]
   | n + 1 => by
-    show (m190_s03_powF b n * b) *
-           ((m190_s03_powF b n * b) * (m190_s03_powF b n * b)) =
-         m190_s03_powF (b * (b * b)) n * (b * (b * b))
-    rw [_root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (m190_s03_powF b n) b (m190_s03_powF b n) b,
-        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (m190_s03_powF b n) b
-          (m190_s03_powF b n * m190_s03_powF b n) (b * b),
-        m190_w1a9_powF_cube b n]
+    show (pv_s03_powF b n * b) *
+           ((pv_s03_powF b n * b) * (pv_s03_powF b n * b)) =
+         pv_s03_powF (b * (b * b)) n * (b * (b * b))
+    rw [_root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (pv_s03_powF b n) b (pv_s03_powF b n) b,
+        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm (pv_s03_powF b n) b
+          (pv_s03_powF b n * pv_s03_powF b n) (b * b),
+        pv_w1a9_powF_cube b n]
 
 private theorem w1a9_one_le_natF_add_two {F : Type u} [OrderedField F] :
-    ∀ m : Nat, (1 : F) ≤ m190_s10_ofNat F (m + 2)
+    ∀ m : Nat, (1 : F) ≤ pv_s10_ofNat F (m + 2)
   | 0 => by
-    apply (le_iff_lt_or_eq (1 : F) (m190_s10_ofNat F 2)).mpr
+    apply (le_iff_lt_or_eq (1 : F) (pv_s10_ofNat F 2)).mpr
     left
     show (1 : F) < ((0 : F) + 1) + 1
     rw [zero_add]
     have h1 : (0 : F) + 1 < (1 : F) + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right OrderedField.zero_lt_one 1
     rwa [zero_add] at h1
   | m + 1 => by
-    have hprev : (1 : F) ≤ m190_s10_ofNat F (m + 2) := w1a9_one_le_natF_add_two m
-    have hstep : (m190_s10_ofNat F (m + 2) : F) < m190_s10_ofNat F (m + 2) + 1 := by
-      have h1 : (0 : F) + m190_s10_ofNat F (m + 2) < (1 : F) + m190_s10_ofNat F (m + 2) :=
+    have hprev : (1 : F) ≤ pv_s10_ofNat F (m + 2) := w1a9_one_le_natF_add_two m
+    have hstep : (pv_s10_ofNat F (m + 2) : F) < pv_s10_ofNat F (m + 2) + 1 := by
+      have h1 : (0 : F) + pv_s10_ofNat F (m + 2) < (1 : F) + pv_s10_ofNat F (m + 2) :=
         _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right OrderedField.zero_lt_one _
       rw [zero_add, add_comm (1 : F)] at h1
       exact h1
-    exact (le_iff_lt_or_eq (1 : F) (m190_s10_ofNat F (m + 3))).mpr
+    exact (le_iff_lt_or_eq (1 : F) (pv_s10_ofNat F (m + 3))).mpr
       (Or.inl (_root_.AxiomaticCircuits.ord_lt_of_le_of_lt hprev hstep))
 
-private theorem m190_w1a9_natF_le_pow_pred {F : Type u} [OrderedField F]
+private theorem pv_w1a9_natF_le_pow_pred {F : Type u} [OrderedField F]
     {r : F} (hr : (2 : F) ≤ r) :
-    ∀ m : Nat, m190_s10_ofNat F (m + 2) ≤ m190_s03_powF r (m + 1)
+    ∀ m : Nat, pv_s10_ofNat F (m + 2) ≤ pv_s03_powF r (m + 1)
   | 0 => by
     show ((0 : F) + 1) + 1 ≤ (1 : F) * r
     rw [zero_add, one_mul]
     exact hr
   | m + 1 => by
-    have ih : m190_s10_ofNat F (m + 2) ≤ m190_s03_powF r (m + 1) :=
-      m190_w1a9_natF_le_pow_pred hr m
-    have h1le : (1 : F) ≤ m190_s10_ofNat F (m + 2) := w1a9_one_le_natF_add_two m
+    have ih : pv_s10_ofNat F (m + 2) ≤ pv_s03_powF r (m + 1) :=
+      pv_w1a9_natF_le_pow_pred hr m
+    have h1le : (1 : F) ≤ pv_s10_ofNat F (m + 2) := w1a9_one_le_natF_add_two m
     have h2pos : (0 : F) ≤ (2 : F) :=
       le_iff_lt_or_eq (0 : F) 2 |>.2 (Or.inl (OrderedField.lt_trans OrderedField.zero_lt_one (by
         have h1 : (0 : F) + 1 < (1 : F) + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right OrderedField.zero_lt_one 1
         rwa [zero_add] at h1)))
-    have hpow_nn : (0 : F) ≤ m190_s03_powF r (m + 1) :=
-      le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl (m190_s03_powF_pos
+    have hpow_nn : (0 : F) ≤ pv_s03_powF r (m + 1) :=
+      le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl (pv_s03_powF_pos
         (_root_.AxiomaticCircuits.ord_lt_of_lt_of_le (OrderedField.lt_trans OrderedField.zero_lt_one (by
           have h1 : (0 : F) + 1 < (1 : F) + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right OrderedField.zero_lt_one 1
           rwa [zero_add] at h1)) hr) (m + 1)))
-    have hstep1 : m190_s10_ofNat F (m + 2) + 1 ≤ m190_s10_ofNat F (m + 2) * (2 : F) := by
-      have hsum : (m190_s10_ofNat F (m + 2) : F) + 1 ≤ m190_s10_ofNat F (m + 2) + m190_s10_ofNat F (m + 2) :=
-        (le_iff_lt_or_eq ((m190_s10_ofNat F (m + 2) : F) + 1) ((m190_s10_ofNat F (m + 2) : F) + m190_s10_ofNat F (m + 2))).2 (by
-          cases (le_iff_lt_or_eq (1 : F) (m190_s10_ofNat F (m + 2))).mp h1le with
+    have hstep1 : pv_s10_ofNat F (m + 2) + 1 ≤ pv_s10_ofNat F (m + 2) * (2 : F) := by
+      have hsum : (pv_s10_ofNat F (m + 2) : F) + 1 ≤ pv_s10_ofNat F (m + 2) + pv_s10_ofNat F (m + 2) :=
+        (le_iff_lt_or_eq ((pv_s10_ofNat F (m + 2) : F) + 1) ((pv_s10_ofNat F (m + 2) : F) + pv_s10_ofNat F (m + 2))).2 (by
+          cases (le_iff_lt_or_eq (1 : F) (pv_s10_ofNat F (m + 2))).mp h1le with
           | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt _)
           | inr heq => exact Or.inr (by rw [heq]))
-      have htwo : m190_s10_ofNat F (m + 2) + m190_s10_ofNat F (m + 2) = m190_s10_ofNat F (m + 2) * (2 : F) := by
-        show m190_s10_ofNat F (m + 2) + m190_s10_ofNat F (m + 2) =
-             m190_s10_ofNat F (m + 2) * ((1 : F) + 1)
+      have htwo : pv_s10_ofNat F (m + 2) + pv_s10_ofNat F (m + 2) = pv_s10_ofNat F (m + 2) * (2 : F) := by
+        show pv_s10_ofNat F (m + 2) + pv_s10_ofNat F (m + 2) =
+             pv_s10_ofNat F (m + 2) * ((1 : F) + 1)
         rw [mul_add, mul_one]
       rwa [htwo] at hsum
-    have hstep2 : m190_s10_ofNat F (m + 2) * (2 : F) ≤ m190_s03_powF r (m + 1) * (2 : F) :=
+    have hstep2 : pv_s10_ofNat F (m + 2) * (2 : F) ≤ pv_s03_powF r (m + 1) * (2 : F) :=
       _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right ih h2pos
-    have hstep3 : m190_s03_powF r (m + 1) * (2 : F) ≤ m190_s03_powF r (m + 1) * r :=
+    have hstep3 : pv_s03_powF r (m + 1) * (2 : F) ≤ pv_s03_powF r (m + 1) * r :=
       _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left hr hpow_nn
     exact _root_.AxiomaticCircuits.hyst_le_trans hstep1 (_root_.AxiomaticCircuits.hyst_le_trans hstep2 hstep3)
 
-private theorem m190_w1a9_natF_lt_pow_pred_of_two_lt {F : Type u} [OrderedField F]
+private theorem pv_w1a9_natF_lt_pow_pred_of_two_lt {F : Type u} [OrderedField F]
     {r : F} (hr : (2 : F) < r) :
-    ∀ m : Nat, m190_s10_ofNat F (m + 2) < m190_s03_powF r (m + 1)
+    ∀ m : Nat, pv_s10_ofNat F (m + 2) < pv_s03_powF r (m + 1)
   | 0 => by
     show ((0 : F) + 1) + 1 < (1 : F) * r
     rw [zero_add, one_mul]
     exact hr
   | m + 1 => by
-    have ih : m190_s10_ofNat F (m + 2) < m190_s03_powF r (m + 1) :=
-      m190_w1a9_natF_lt_pow_pred_of_two_lt hr m
-    have h1le : (1 : F) ≤ m190_s10_ofNat F (m + 2) := w1a9_one_le_natF_add_two m
+    have ih : pv_s10_ofNat F (m + 2) < pv_s03_powF r (m + 1) :=
+      pv_w1a9_natF_lt_pow_pred_of_two_lt hr m
+    have h1le : (1 : F) ≤ pv_s10_ofNat F (m + 2) := w1a9_one_le_natF_add_two m
     have h2pos : (0 : F) < (2 : F) :=
       OrderedField.lt_trans OrderedField.zero_lt_one (by
         have h1 : (0 : F) + 1 < (1 : F) + 1 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right OrderedField.zero_lt_one 1
         rwa [zero_add] at h1)
     have hrpos : (0 : F) < r := OrderedField.lt_trans h2pos hr
-    have hpow_pos : (0 : F) < m190_s03_powF r (m + 1) := m190_s03_powF_pos hrpos (m + 1)
-    have hstep1 : m190_s10_ofNat F (m + 2) + 1 ≤ m190_s10_ofNat F (m + 2) * (2 : F) := by
-      have hsum : (m190_s10_ofNat F (m + 2) : F) + 1 ≤ m190_s10_ofNat F (m + 2) + m190_s10_ofNat F (m + 2) :=
-        (le_iff_lt_or_eq ((m190_s10_ofNat F (m + 2) : F) + 1) ((m190_s10_ofNat F (m + 2) : F) + m190_s10_ofNat F (m + 2))).2 (by
-          cases (le_iff_lt_or_eq (1 : F) (m190_s10_ofNat F (m + 2))).mp h1le with
+    have hpow_pos : (0 : F) < pv_s03_powF r (m + 1) := pv_s03_powF_pos hrpos (m + 1)
+    have hstep1 : pv_s10_ofNat F (m + 2) + 1 ≤ pv_s10_ofNat F (m + 2) * (2 : F) := by
+      have hsum : (pv_s10_ofNat F (m + 2) : F) + 1 ≤ pv_s10_ofNat F (m + 2) + pv_s10_ofNat F (m + 2) :=
+        (le_iff_lt_or_eq ((pv_s10_ofNat F (m + 2) : F) + 1) ((pv_s10_ofNat F (m + 2) : F) + pv_s10_ofNat F (m + 2))).2 (by
+          cases (le_iff_lt_or_eq (1 : F) (pv_s10_ofNat F (m + 2))).mp h1le with
           | inl hlt => exact Or.inl (OrderedField.add_lt_add_left hlt _)
           | inr heq => exact Or.inr (by rw [heq]))
-      have htwo : m190_s10_ofNat F (m + 2) + m190_s10_ofNat F (m + 2) = m190_s10_ofNat F (m + 2) * (2 : F) := by
-        show m190_s10_ofNat F (m + 2) + m190_s10_ofNat F (m + 2) =
-             m190_s10_ofNat F (m + 2) * ((1 : F) + 1)
+      have htwo : pv_s10_ofNat F (m + 2) + pv_s10_ofNat F (m + 2) = pv_s10_ofNat F (m + 2) * (2 : F) := by
+        show pv_s10_ofNat F (m + 2) + pv_s10_ofNat F (m + 2) =
+             pv_s10_ofNat F (m + 2) * ((1 : F) + 1)
         rw [mul_add, mul_one]
       rwa [htwo] at hsum
-    have hstep2 : m190_s10_ofNat F (m + 2) * (2 : F) < m190_s03_powF r (m + 1) * (2 : F) :=
+    have hstep2 : pv_s10_ofNat F (m + 2) * (2 : F) < pv_s03_powF r (m + 1) * (2 : F) :=
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right ih h2pos
-    have hstep3 : m190_s03_powF r (m + 1) * (2 : F) < m190_s03_powF r (m + 1) * r :=
+    have hstep3 : pv_s03_powF r (m + 1) * (2 : F) < pv_s03_powF r (m + 1) * r :=
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left hr hpow_pos
     exact _root_.AxiomaticCircuits.ord_lt_of_le_of_lt hstep1 (OrderedField.lt_trans hstep2 hstep3)
 
@@ -18313,9 +18313,9 @@ private theorem m190_w1a9_natF_lt_pow_pred_of_two_lt {F : Type u} [OrderedField 
     - Exact suppression ratio `R_single / R_tandem = (exp_half³)^(N-1) / N` grows exponentially
       in `N`, with `R_tandem ≤ R_single` whenever `exp_half³ ≥ 2` and strict `R_tandem < R_single`
       whenever `exp_half³ > 2`. -/
-theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
+theorem pv_boltzmann_exponential_carrier_auger_tandem_suppression
     {F : Type u} [OrderedField F]
-    (Φ : m190_w1a9_ExponentialCarrierMap F)
+    (Φ : pv_w1a9_ExponentialCarrierMap F)
     (C_A n_i V_cell V_T : F) (m : Nat)
     (hCA : (0 : F) < C_A) (hni : (0 : F) < n_i)
     (hVc : (0 : F) < V_cell) (hVT : (0 : F) < V_T)
@@ -18326,14 +18326,14 @@ theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
     let u := V_cell / ((2 : F) * V_T)
     let exp_half := Φ.toFun u
     let r := exp_half * (exp_half * exp_half)
-    let V_tot := m190_s10_ofNat F N * V_cell
+    let V_tot := pv_s10_ofNat F N * V_cell
     let n_single := n_i * Φ.toFun (V_tot / ((2 : F) * V_T))
     let R_single := C_A * (n_single * (n_single * n_single))
-    let R_tandem := m190_s10_ofNat F N * (C_A * ((n_i * (n_i * n_i)) * r))
+    let R_tandem := pv_s10_ofNat F N * (C_A * ((n_i * (n_i * n_i)) * r))
     ((1 : F) < exp_half) ∧
-    (n_single = n_i * m190_s03_powF exp_half N) ∧
-    (R_single = (C_A * (n_i * (n_i * n_i))) * m190_s03_powF r N) ∧
-    (R_single / R_tandem = m190_s03_powF r (m + 1) / m190_s10_ofNat F N) ∧
+    (n_single = n_i * pv_s03_powF exp_half N) ∧
+    (R_single = (C_A * (n_i * (n_i * n_i))) * pv_s03_powF r N) ∧
+    (R_single / R_tandem = pv_s03_powF r (m + 1) / pv_s10_ofNat F N) ∧
     (R_tandem ≤ R_single) ∧
     ((2 : F) < r → R_tandem < R_single) := by
   intro N u exp_half r V_tot n_single R_single R_tandem
@@ -18345,78 +18345,78 @@ theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
   have hexp_gt_one : (1 : F) < exp_half := Φ.gt_one_of_pos u hu_pos
   have hexp_pos : (0 : F) < exp_half := OrderedField.lt_trans OrderedField.zero_lt_one hexp_gt_one
   have hr_pos : (0 : F) < r := OrderedField.mul_pos hexp_pos (OrderedField.mul_pos hexp_pos hexp_pos)
-  have hN_pos : (0 : F) < m190_s10_ofNat F N := m190_s10_ofNat_succ_pos (m + 1)
-  have hN_ne : (m190_s10_ofNat F N : F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hN_pos
+  have hN_pos : (0 : F) < pv_s10_ofNat F N := pv_s10_ofNat_succ_pos (m + 1)
+  have hN_ne : (pv_s10_ofNat F N : F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hN_pos
   have hK_pos : (0 : F) < C_A * (n_i * (n_i * n_i)) :=
     OrderedField.mul_pos hCA (OrderedField.mul_pos hni (OrderedField.mul_pos hni hni))
   have hKr_pos : (0 : F) < (C_A * (n_i * (n_i * n_i))) * r := OrderedField.mul_pos hK_pos hr_pos
   have hKr_ne : (C_A * (n_i * (n_i * n_i))) * r ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hKr_pos
-  have h_nsingle : n_single = n_i * m190_s03_powF exp_half N := by
-    show n_i * Φ.toFun ((m190_s10_ofNat F N * V_cell) / ((2 : F) * V_T)) =
-         n_i * m190_s03_powF (Φ.toFun (V_cell / ((2 : F) * V_T))) N
-    have hdiv : (m190_s10_ofNat F N * V_cell) / ((2 : F) * V_T) =
-        m190_s10_ofNat F N * (V_cell / ((2 : F) * V_T)) := by
+  have h_nsingle : n_single = n_i * pv_s03_powF exp_half N := by
+    show n_i * Φ.toFun ((pv_s10_ofNat F N * V_cell) / ((2 : F) * V_T)) =
+         n_i * pv_s03_powF (Φ.toFun (V_cell / ((2 : F) * V_T))) N
+    have hdiv : (pv_s10_ofNat F N * V_cell) / ((2 : F) * V_T) =
+        pv_s10_ofNat F N * (V_cell / ((2 : F) * V_T)) := by
       rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc]
-    rw [hdiv, m190_w1a9_map_natMul Φ (V_cell / ((2 : F) * V_T)) N]
-  have h_Rsingle : R_single = (C_A * (n_i * (n_i * n_i))) * m190_s03_powF r N := by
+    rw [hdiv, pv_w1a9_map_natMul Φ (V_cell / ((2 : F) * V_T)) N]
+  have h_Rsingle : R_single = (C_A * (n_i * (n_i * n_i))) * pv_s03_powF r N := by
     show C_A * (n_single * (n_single * n_single)) =
-         (C_A * (n_i * (n_i * n_i))) * m190_s03_powF r N
+         (C_A * (n_i * (n_i * n_i))) * pv_s03_powF r N
     rw [h_nsingle,
-        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm n_i (m190_s03_powF exp_half N) n_i (m190_s03_powF exp_half N),
-        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm n_i (m190_s03_powF exp_half N) (n_i * n_i)
-          (m190_s03_powF exp_half N * m190_s03_powF exp_half N),
-        m190_w1a9_powF_cube exp_half N, ← mul_assoc C_A (n_i * (n_i * n_i))]
-  have h_pow_split : m190_s03_powF r N = m190_s03_powF r (m + 1) * r := rfl
-  have h_Rtandem_assoc : R_tandem = (m190_s10_ofNat F N : F) * ((C_A * (n_i * (n_i * n_i))) * r) := by
-    show (m190_s10_ofNat F N : F) * (C_A * ((n_i * (n_i * n_i)) * r)) = _
+        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm n_i (pv_s03_powF exp_half N) n_i (pv_s03_powF exp_half N),
+        _root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm n_i (pv_s03_powF exp_half N) (n_i * n_i)
+          (pv_s03_powF exp_half N * pv_s03_powF exp_half N),
+        pv_w1a9_powF_cube exp_half N, ← mul_assoc C_A (n_i * (n_i * n_i))]
+  have h_pow_split : pv_s03_powF r N = pv_s03_powF r (m + 1) * r := rfl
+  have h_Rtandem_assoc : R_tandem = (pv_s10_ofNat F N : F) * ((C_A * (n_i * (n_i * n_i))) * r) := by
+    show (pv_s10_ofNat F N : F) * (C_A * ((n_i * (n_i * n_i)) * r)) = _
     rw [← mul_assoc C_A (n_i * (n_i * n_i)) r]
-  have h_ratio : R_single / R_tandem = m190_s03_powF r (m + 1) / m190_s10_ofNat F N := by
+  have h_ratio : R_single / R_tandem = pv_s03_powF r (m + 1) / pv_s10_ofNat F N := by
     rw [h_Rsingle, h_pow_split, h_Rtandem_assoc]
-    have hnum : (C_A * (n_i * (n_i * n_i))) * (m190_s03_powF r (m + 1) * r) =
-        m190_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) := by
+    have hnum : (C_A * (n_i * (n_i * n_i))) * (pv_s03_powF r (m + 1) * r) =
+        pv_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) := by
       rw [← mul_assoc,
-          mul_comm (C_A * (n_i * (n_i * n_i))) (m190_s03_powF r (m + 1)),
+          mul_comm (C_A * (n_i * (n_i * n_i))) (pv_s03_powF r (m + 1)),
           mul_assoc]
-    have hden : m190_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r) =
-        m190_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r) := rfl
+    have hden : pv_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r) =
+        pv_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r) := rfl
     rw [hnum, hden]
-    calc (m190_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r)) /
-           (m190_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r))
-      _ = ((m190_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r)) /
+    calc (pv_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r)) /
+           (pv_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r))
+      _ = ((pv_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r)) /
              ((C_A * (n_i * (n_i * n_i))) * r)) /
-            ((m190_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r)) /
+            ((pv_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r)) /
              ((C_A * (n_i * (n_i * n_i))) * r)) :=
           ((fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_4_div_div_cancel_common _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) (by
             intro h
-            have h1 : (m190_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r)) /
+            have h1 : (pv_s10_ofNat F N * ((C_A * (n_i * (n_i * n_i))) * r)) /
                 ((C_A * (n_i * (n_i * n_i))) * r) = (0 : F) / ((C_A * (n_i * (n_i * n_i))) * r) := by
               rw [h]
             rw [(fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hKr_ne, div_eq_mul_inv, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul] at h1
             exact hN_ne h1) hKr_ne).symm
-      _ = m190_s03_powF r (m + 1) / m190_s10_ofNat F N := by
+      _ = pv_s03_powF r (m + 1) / pv_s10_ofNat F N := by
           rw [(fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hKr_ne, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hKr_ne]
   have h_le : R_tandem ≤ R_single := by
     rw [h_Rsingle, h_pow_split, h_Rtandem_assoc]
-    have hcore : m190_s10_ofNat F N ≤ m190_s03_powF r (m + 1) :=
-      m190_w1a9_natF_le_pow_pred hbias m
+    have hcore : pv_s10_ofNat F N ≤ pv_s03_powF r (m + 1) :=
+      pv_w1a9_natF_le_pow_pred hbias m
     have hscaled := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hcore
       (le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl hKr_pos))
-    have hrhs : m190_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) =
-        (C_A * (n_i * (n_i * n_i))) * (m190_s03_powF r (m + 1) * r) := by
+    have hrhs : pv_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) =
+        (C_A * (n_i * (n_i * n_i))) * (pv_s03_powF r (m + 1) * r) := by
       rw [← mul_assoc,
-          mul_comm (m190_s03_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
+          mul_comm (pv_s03_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
           mul_assoc]
     rwa [hrhs] at hscaled
   have h_lt : (2 : F) < r → R_tandem < R_single := by
     intro hr2
     rw [h_Rsingle, h_pow_split, h_Rtandem_assoc]
-    have hcore : m190_s10_ofNat F N < m190_s03_powF r (m + 1) :=
-      m190_w1a9_natF_lt_pow_pred_of_two_lt hr2 m
+    have hcore : pv_s10_ofNat F N < pv_s03_powF r (m + 1) :=
+      pv_w1a9_natF_lt_pow_pred_of_two_lt hr2 m
     have hscaled := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right hcore hKr_pos
-    have hrhs : m190_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) =
-        (C_A * (n_i * (n_i * n_i))) * (m190_s03_powF r (m + 1) * r) := by
+    have hrhs : pv_s03_powF r (m + 1) * ((C_A * (n_i * (n_i * n_i))) * r) =
+        (C_A * (n_i * (n_i * n_i))) * (pv_s03_powF r (m + 1) * r) := by
       rw [← mul_assoc,
-          mul_comm (m190_s03_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
+          mul_comm (pv_s03_powF r (m + 1)) (C_A * (n_i * (n_i * n_i))),
           mul_assoc]
     rwa [hrhs] at hscaled
   exact ⟨hexp_gt_one, h_nsingle, h_Rsingle, h_ratio, h_le, h_lt⟩
@@ -18424,19 +18424,19 @@ theorem m190_boltzmann_exponential_carrier_auger_tandem_suppression
 /-! ### Fix 2: Causal Complex Lead-Lag Transfer Function, NGD Bandwidth & Bode Noise Penalty -/
 
 /-- Numerator `1 + j ω τ_z` of the causal 1st-order lead-lag filter. -/
-def m190_w1a9_leadLagNum {F : Type u} [OrderedField F] (ω τ_z : F) : ComplexExt F :=
+def pv_w1a9_leadLagNum {F : Type u} [OrderedField F] (ω τ_z : F) : ComplexExt F :=
   ⟨1, ω * τ_z⟩
 
 /-- Denominator `1 + j ω τ_p` of the causal 1st-order lead-lag filter. -/
-def m190_w1a9_leadLagDen {F : Type u} [OrderedField F] (ω τ_p : F) : ComplexExt F :=
+def pv_w1a9_leadLagDen {F : Type u} [OrderedField F] (ω τ_p : F) : ComplexExt F :=
   ⟨1, ω * τ_p⟩
 
 /-- Causal rational 1st-order lead-lag transfer function `H(jω) = (1 + j ω τ_z) / (1 + j ω τ_p)`. -/
-def m190_w1a9_leadLagH {F : Type u} [OrderedField F] (ω τ_z τ_p : F) : ComplexExt F :=
-  ComplexExt.div (m190_w1a9_leadLagNum ω τ_z) (m190_w1a9_leadLagDen ω τ_p)
+def pv_w1a9_leadLagH {F : Type u} [OrderedField F] (ω τ_z τ_p : F) : ComplexExt F :=
+  ComplexExt.div (pv_w1a9_leadLagNum ω τ_z) (pv_w1a9_leadLagDen ω τ_p)
 
 /-- Exact closed-form group delay `τ_g(ω) = τ_p / (1 + ω² τ_p²) - τ_z / (1 + ω² τ_z²)`. -/
-def m190_w1a9_leadLagGroupDelay {F : Type u} [OrderedField F] (ω τ_z τ_p : F) : F :=
+def pv_w1a9_leadLagGroupDelay {F : Type u} [OrderedField F] (ω τ_z τ_p : F) : F :=
   τ_p / (1 + sq ω * sq τ_p) - τ_z / (1 + sq ω * sq τ_z)
 
 
@@ -18451,11 +18451,11 @@ def m190_w1a9_leadLagGroupDelay {F : Type u} [OrderedField F] (ω τ_z τ_p : F)
     5. Exact finite NGD bandwidth: `τ_g(ω) < 0 ↔ sq ω < 1 / (τ_z * τ_p)`.
     6. Mandatory high-frequency noise amplification for every `ω ≠ 0`:
        `1 < normSq (H(jω)) < sq (τ_z / τ_p)`. -/
-theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
+theorem pv_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     {F : Type u} [OrderedField F]
     (ω τ_z τ_p : F) (hτp : (0 : F) < τ_p) (hτpz : τ_p < τ_z) :
     let Dp := (1 : F) + sq ω * sq τ_p
-    let H := m190_w1a9_leadLagH ω τ_z τ_p
+    let H := pv_w1a9_leadLagH ω τ_z τ_p
     let reN := (1 : F) + sq ω * (τ_z * τ_p)
     let imN := ω * (τ_z - τ_p)
     let dReN := ((2 : F) * ω) * (τ_z * τ_p)
@@ -18463,9 +18463,9 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     let W := reN * dImN - imN * dReN
     (-(inv τ_p) < (0 : F)) ∧
     (H = ⟨reN / Dp, imN / Dp⟩) ∧
-    (-(W / (sq reN + sq imN)) = m190_w1a9_leadLagGroupDelay ω τ_z τ_p) ∧
-    (m190_w1a9_leadLagGroupDelay (0 : F) τ_z τ_p = τ_p - τ_z ∧ τ_p - τ_z < (0 : F)) ∧
-    (m190_w1a9_leadLagGroupDelay ω τ_z τ_p < (0 : F) ↔ sq ω < (1 : F) / (τ_z * τ_p)) ∧
+    (-(W / (sq reN + sq imN)) = pv_w1a9_leadLagGroupDelay ω τ_z τ_p) ∧
+    (pv_w1a9_leadLagGroupDelay (0 : F) τ_z τ_p = τ_p - τ_z ∧ τ_p - τ_z < (0 : F)) ∧
+    (pv_w1a9_leadLagGroupDelay ω τ_z τ_p < (0 : F) ↔ sq ω < (1 : F) / (τ_z * τ_p)) ∧
     (ω ≠ 0 → (1 : F) < ComplexExt.normSq H ∧ ComplexExt.normSq H < sq (τ_z / τ_p)) := by
   intro Dp H reN imN dReN dImN W
   let Dz : F := (1 : F) + sq ω * sq τ_z
@@ -18496,13 +18496,13 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
       _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hinv (-(inv τ_p))
     rwa [zero_add, add_neg_cancel] at h1
   -- (2) Exact complex division
-  have hden_ns : ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p) = Dp := by
-    unfold ComplexExt.normSq m190_w1a9_leadLagDen
+  have hden_ns : ComplexExt.normSq (pv_w1a9_leadLagDen ω τ_p) = Dp := by
+    unfold ComplexExt.normSq pv_w1a9_leadLagDen
     rw [show sq (1 : F) = (1 : F) by unfold sq; exact mul_one 1, _root_.AxiomaticCircuits.shared_119_p01_sq_mul]
   have h_H : H = ⟨reN / Dp, imN / Dp⟩ := by
     apply ComplexExt.ext
-    · show (1 : F) * ((1 : F) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) -
-           (ω * τ_z) * ((-(ω * τ_p)) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) =
+    · show (1 : F) * ((1 : F) / ComplexExt.normSq (pv_w1a9_leadLagDen ω τ_p)) -
+           (ω * τ_z) * ((-(ω * τ_p)) / ComplexExt.normSq (pv_w1a9_leadLagDen ω τ_p)) =
            reN / Dp
       rw [hden_ns, one_mul, sub_eq_add_neg,
           div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv,
@@ -18512,8 +18512,8 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
       show (1 : F) + (ω * τ_z) * (ω * τ_p) = (1 : F) + sq ω * (τ_z * τ_p)
       rw [_root_.AxiomaticCircuits.shared_301_p182_mul_mul_mul_comm ω τ_z ω τ_p]
       rfl
-    · show (1 : F) * ((-(ω * τ_p)) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) +
-           (ω * τ_z) * ((1 : F) / ComplexExt.normSq (m190_w1a9_leadLagDen ω τ_p)) =
+    · show (1 : F) * ((-(ω * τ_p)) / ComplexExt.normSq (pv_w1a9_leadLagDen ω τ_p)) +
+           (ω * τ_z) * ((1 : F) / ComplexExt.normSq (pv_w1a9_leadLagDen ω τ_p)) =
            imN / Dp
       rw [hden_ns, one_mul, div_eq_mul_inv, div_eq_mul_inv,
           div_eq_mul_inv, ← mul_assoc, mul_one,
@@ -18643,15 +18643,15 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     rw [h1, h2, h_W_eq, ← hnum, sub_eq_add_neg, sub_eq_add_neg,
         div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv,
         ← _root_.AxiomaticCircuits.shared_828_neg_mul, ← add_mul]
-  have h_gd : -(W / (sq reN + sq imN)) = m190_w1a9_leadLagGroupDelay ω τ_z τ_p := by
+  have h_gd : -(W / (sq reN + sq imN)) = pv_w1a9_leadLagGroupDelay ω τ_z τ_p := by
     rw [h_ns_eq, ← h_tau_diff]
-    unfold m190_w1a9_leadLagGroupDelay
+    unfold pv_w1a9_leadLagGroupDelay
     rw [sub_eq_add_neg, sub_eq_add_neg, _root_.AxiomaticCircuits.shared_631_foc_neg_add, _root_.AxiomaticCircuits.shared_164_spec15s49_neg_neg,
         add_comm]
   -- (4) DC negative group delay
-  have h_dc : m190_w1a9_leadLagGroupDelay (0 : F) τ_z τ_p = τ_p - τ_z ∧ τ_p - τ_z < (0 : F) := by
+  have h_dc : pv_w1a9_leadLagGroupDelay (0 : F) τ_z τ_p = τ_p - τ_z ∧ τ_p - τ_z < (0 : F) := by
     refine ⟨?_, ?_⟩
-    · unfold m190_w1a9_leadLagGroupDelay
+    · unfold pv_w1a9_leadLagGroupDelay
       have hsq0 : sq (0 : F) = 0 := _root_.AxiomaticCircuits.shared_714_ecg_zero_mul 0
       rw [hsq0, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, _root_.AxiomaticCircuits.shared_714_ecg_zero_mul, add_zero,
           div_eq_mul_inv, div_eq_mul_inv]
@@ -18663,7 +18663,7 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
     · have h1 : τ_p + (-τ_z) < τ_z + (-τ_z) := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hτpz (-τ_z)
       rwa [← sub_eq_add_neg, add_neg_cancel] at h1
   -- (5) Exact finite NGD bandwidth: τ_g(ω) < 0 ↔ ω² < 1 / (τ_z * τ_p)
-  have h_band : m190_w1a9_leadLagGroupDelay ω τ_z τ_p < (0 : F) ↔
+  have h_band : pv_w1a9_leadLagGroupDelay ω τ_z τ_p < (0 : F) ↔
       sq ω < (1 : F) / (τ_z * τ_p) := by
     rw [← h_gd]
     constructor
@@ -18680,7 +18680,7 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
         rwa [_root_.AxiomaticCircuits.shared_714_ecg_zero_mul, (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel _dx0 _dx1 _dx2 _dx3 _dx4) hDpDz_ne] at h1
       have hfac : (0 : F) < (1 : F) - sq ω * (τ_z * τ_p) := by
         have h1 := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left hmul (_root_.AxiomaticCircuits.inv_pos hsub_pos)
-        rwa [_root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero, ← mul_assoc,
+        rwa [_root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero, ← mul_assoc,
              inv_mul_cancel (_root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hsub_pos),
              one_mul] at h1
       have hlt : sq ω * (τ_z * τ_p) < (1 : F) := _root_.AxiomaticCircuits.lt_of_sub_pos hfac
@@ -18759,15 +18759,15 @@ theorem m190_causal_lead_lag_complex_transfer_ngd_and_bode_noise_tradeoff
 /-! ### Fix 3: Nonlinear `C_oss(V)` Charge-Equivalent GaN ZVS Dead-Time -/
 
 /-- Graded-junction nonlinear output capacitance `C_oss(V) = C_0 / (1 + V / V_0)²`. -/
-def m190_w1a9_cossNL {F : Type u} [OrderedField F] (C0 V0 V : F) : F :=
+def pv_w1a9_cossNL {F : Type u} [OrderedField F] (C0 V0 V : F) : F :=
   C0 / ((1 + V / V0) * (1 + V / V0))
 
 /-- Exact stored capacitive charge `Q_oss(V) = C_0 * V / (1 + V / V_0) = ∫₀^V C_oss(v) dv`. -/
-def m190_w1a9_qossNL {F : Type u} [OrderedField F] (C0 V0 V : F) : F :=
+def pv_w1a9_qossNL {F : Type u} [OrderedField F] (C0 V0 V : F) : F :=
   (C0 * V) / (1 + V / V0)
 
 /-- Secant charge-equivalent capacitance `C_{Q,eq}(V) = C_0 / (1 + V / V_0)`. -/
-def m190_w1a9_cQeq {F : Type u} [OrderedField F] (C0 V0 V : F) : F :=
+def pv_w1a9_cQeq {F : Type u} [OrderedField F] (C0 V0 V : F) : F :=
   C0 / (1 + V / V0)
 
 /-- **Nonlinear `C_oss(V)` Charge-Equivalent GaN ZVS Dead-Time Theorem**:
@@ -18778,14 +18778,14 @@ def m190_w1a9_cQeq {F : Type u} [OrderedField F] (C0 V0 V : F) : F :=
     3. Strict ZVS dead-time under-prediction: `Q_lin < Q_exact` and `t_dead_lin < t_dead_exact`.
     4. Strictly positive uncommutated charge deficit `ΔQ > 0`, residual voltage `V_res > 0`,
        and hard-switching energy loss `E_loss = (C_{Q,eq} * V_res²) / 2 > 0`. -/
-theorem m190_nonlinear_coss_charge_equiv_gan_zvs_dead_time
+theorem pv_nonlinear_coss_charge_equiv_gan_zvs_dead_time
     {F : Type u} [OrderedField F]
     (C0 V0 V_bus I_L : F)
     (hC0 : (0 : F) < C0) (hV0 : (0 : F) < V0)
     (hVb : (0 : F) < V_bus) (hIL : (0 : F) < I_L) :
-    let C_hv := m190_w1a9_cossNL C0 V0 V_bus
-    let Q_exact := m190_w1a9_qossNL C0 V0 V_bus
-    let C_qeq := m190_w1a9_cQeq C0 V0 V_bus
+    let C_hv := pv_w1a9_cossNL C0 V0 V_bus
+    let Q_exact := pv_w1a9_qossNL C0 V0 V_bus
+    let C_qeq := pv_w1a9_cQeq C0 V0 V_bus
     let Q_lin := C_hv * V_bus
     let t_dead_exact := Q_exact / I_L
     let t_dead_lin := Q_lin / I_L
@@ -18854,51 +18854,51 @@ theorem m190_nonlinear_coss_charge_equiv_gan_zvs_dead_time
 /-! ### Fix 4: Quaternion `Spin(3) → SO(3)` 3D Spatial Rotation Action -/
 
 /-- 3D vector over any commutative ring carrier `R`. -/
-structure m190_w1a9_Vec3 (R : Type u) where
+structure pv_w1a9_Vec3 (R : Type u) where
   x : R
   y : R
   z : R
 
-/-- 3D Euclidean inner product `u · v` over `m177_CommRingCore R`. -/
-def m190_w1a9_vec3Dot {R : Type u} (C : m177_CommRingCore R)
-    (u v : m190_w1a9_Vec3 R) : R :=
+/-- 3D Euclidean inner product `u · v` over `smc_CommRingCore R`. -/
+def pv_w1a9_vec3Dot {R : Type u} (C : smc_CommRingCore R)
+    (u v : pv_w1a9_Vec3 R) : R :=
   C.add (C.add (C.mul u.x v.x) (C.mul u.y v.y)) (C.mul u.z v.z)
 
-/-- 3D Euclidean squared norm `‖v‖² = v · v` over `m177_CommRingCore R`. -/
-def m190_w1a9_vec3NormSq {R : Type u} (C : m177_CommRingCore R)
-    (v : m190_w1a9_Vec3 R) : R :=
-  m190_w1a9_vec3Dot C v v
+/-- 3D Euclidean squared norm `‖v‖² = v · v` over `smc_CommRingCore R`. -/
+def pv_w1a9_vec3NormSq {R : Type u} (C : smc_CommRingCore R)
+    (v : pv_w1a9_Vec3 R) : R :=
+  pv_w1a9_vec3Dot C v v
 
 /-- Pure imaginary quaternion embedding `v ↦ ⟨0, v.x, v.y, v.z⟩`. -/
-def m190_w1a9_pureQuat {R : Type u} (C : m177_CommRingCore R)
-    (v : m190_w1a9_Vec3 R) : m190_s10_Quat R :=
+def pv_w1a9_pureQuat {R : Type u} (C : smc_CommRingCore R)
+    (v : pv_w1a9_Vec3 R) : pv_s10_Quat R :=
   ⟨C.zero, v.x, v.y, v.z⟩
 
 /-- Projection to the 3D vector (imaginary) part `q ↦ ⟨q.q1, q.q2, q.q3⟩`. -/
-def m190_w1a9_imagPart {R : Type u} (q : m190_s10_Quat R) : m190_w1a9_Vec3 R :=
+def pv_w1a9_imagPart {R : Type u} (q : pv_s10_Quat R) : pv_w1a9_Vec3 R :=
   ⟨q.q1, q.q2, q.q3⟩
 
 /-- Quaternion spatial conjugation rotation `quatRotate3D q v := Im(q * pure(v) * conj(q))`. -/
-def m190_w1a9_quatRotate3D {R : Type u} (C : m177_CommRingCore R)
-    (q : m190_s10_Quat R) (v : m190_w1a9_Vec3 R) : m190_w1a9_Vec3 R :=
-  m190_w1a9_imagPart
-    (m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
-      (m190_s10_quatConj C q))
+def pv_w1a9_quatRotate3D {R : Type u} (C : smc_CommRingCore R)
+    (q : pv_s10_Quat R) (v : pv_w1a9_Vec3 R) : pv_w1a9_Vec3 R :=
+  pv_w1a9_imagPart
+    (pv_s10_quatMul C (pv_s10_quatMul C q (pv_w1a9_pureQuat C v))
+      (pv_s10_quatConj C q))
 
-private theorem w1a9_quat_conj_conj {R : Type u} (C : m177_CommRingCore R)
-    (q : m190_s10_Quat R) :
-    m190_s10_quatConj C (m190_s10_quatConj C q) = q := by
+private theorem w1a9_quat_conj_conj {R : Type u} (C : smc_CommRingCore R)
+    (q : pv_s10_Quat R) :
+    pv_s10_quatConj C (pv_s10_quatConj C q) = q := by
   apply _root_.FieldLean.Core.UQuat.ext
   · rfl
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C q.q1
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C q.q2
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C q.q3
 
-private theorem w1a9_quat_one_mul {R : Type u} (C : m177_CommRingCore R)
-    (q : m190_s10_Quat R) :
-    m190_s10_quatMul C (m190_s10_quatScalar C C.one) q = q := by
+private theorem w1a9_quat_one_mul {R : Type u} (C : smc_CommRingCore R)
+    (q : pv_s10_Quat R) :
+    pv_s10_quatMul C (pv_s10_quatScalar C C.one) q = q := by
   apply _root_.FieldLean.Core.UQuat.ext <;>
-  · unfold m190_s10_quatMul m190_s10_quatScalar; dsimp only
+  · unfold pv_s10_quatMul pv_s10_quatScalar; dsimp only
     repeat rw [C.sub_def]
     repeat rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul]
     repeat rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_zero]
@@ -18906,30 +18906,30 @@ private theorem w1a9_quat_one_mul {R : Type u} (C : m177_CommRingCore R)
     repeat rw [C.add_zero]
     repeat rw [C.zero_add]
 
-private theorem w1a9_quat_mul_one {R : Type u} (C : m177_CommRingCore R)
-    (q : m190_s10_Quat R) :
-    m190_s10_quatMul C q (m190_s10_quatScalar C C.one) = q := by
-  rw [m190_s10_quat_scalar_mul_comm C C.one q, w1a9_quat_one_mul C q]
+private theorem w1a9_quat_mul_one {R : Type u} (C : smc_CommRingCore R)
+    (q : pv_s10_Quat R) :
+    pv_s10_quatMul C q (pv_s10_quatScalar C C.one) = q := by
+  rw [pv_s10_quat_scalar_mul_comm C C.one q, w1a9_quat_one_mul C q]
 
-private theorem w1a9_quat_pure_mul_pure_w {R : Type u} (C : m177_CommRingCore R)
-    (u v : m190_w1a9_Vec3 R) :
-    (m190_s10_quatMul C (m190_w1a9_pureQuat C u) (m190_w1a9_pureQuat C v)).q0 =
-      C.neg (m190_w1a9_vec3Dot C u v) := by
-  unfold m190_s10_quatMul m190_w1a9_pureQuat m190_w1a9_vec3Dot; dsimp only
+private theorem w1a9_quat_pure_mul_pure_w {R : Type u} (C : smc_CommRingCore R)
+    (u v : pv_w1a9_Vec3 R) :
+    (pv_s10_quatMul C (pv_w1a9_pureQuat C u) (pv_w1a9_pureQuat C v)).q0 =
+      C.neg (pv_w1a9_vec3Dot C u v) := by
+  unfold pv_s10_quatMul pv_w1a9_pureQuat pv_w1a9_vec3Dot; dsimp only
   rw [C.sub_def, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, C.zero_add,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
-private theorem w1a9_quat_conj_pure_scalar_zero {R : Type u} (C : m177_CommRingCore R)
-    (q : m190_s10_Quat R) (v : m190_w1a9_Vec3 R) :
-    (m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
-      (m190_s10_quatConj C q)).q0 = C.zero := by
+private theorem w1a9_quat_conj_pure_scalar_zero {R : Type u} (C : smc_CommRingCore R)
+    (q : pv_s10_Quat R) (v : pv_w1a9_Vec3 R) :
+    (pv_s10_quatMul C (pv_s10_quatMul C q (pv_w1a9_pureQuat C v))
+      (pv_s10_quatConj C q)).q0 = C.zero := by
   have hnm : ∀ a b : R, C.mul (C.neg a) b = C.neg (C.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul C
   have hmn : ∀ a b : R, C.mul a (C.neg b) = C.neg (C.mul a b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg C
   have hnn : ∀ a : R, C.neg (C.neg a) = a := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg C
   have hna : ∀ a b : R, C.neg (C.add a b) = C.add (C.neg a) (C.neg b) := _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add C
   have hswap : ∀ a b c d : R,
       C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d) := _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C
-  unfold m190_s10_quatMul m190_w1a9_pureQuat m190_s10_quatConj; dsimp only
+  unfold pv_s10_quatMul pv_w1a9_pureQuat pv_s10_quatConj; dsimp only
   repeat rw [C.sub_def]
   repeat rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero]
   repeat rw [C.zero_add]
@@ -18990,31 +18990,31 @@ private theorem w1a9_quat_conj_pure_scalar_zero {R : Type u} (C : m177_CommRingC
         C.neg_add_cancel, C.neg_add_cancel, C.add_neg_cancel, C.zero_add, C.add_zero]
   exact h12 t1 t2 t3 t4 t5 t6
 
-private theorem w1a9_quat_pure_rotate_eq {R : Type u} (C : m177_CommRingCore R)
-    (q : m190_s10_Quat R) (v : m190_w1a9_Vec3 R) :
-    m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q v) =
-      m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
-        (m190_s10_quatConj C q) := by
+private theorem w1a9_quat_pure_rotate_eq {R : Type u} (C : smc_CommRingCore R)
+    (q : pv_s10_Quat R) (v : pv_w1a9_Vec3 R) :
+    pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q v) =
+      pv_s10_quatMul C (pv_s10_quatMul C q (pv_w1a9_pureQuat C v))
+        (pv_s10_quatConj C q) := by
   have hw := w1a9_quat_conj_pure_scalar_zero C q v
-  unfold m190_w1a9_quatRotate3D m190_w1a9_imagPart
-  cases h : m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
-      (m190_s10_quatConj C q) with
+  unfold pv_w1a9_quatRotate3D pv_w1a9_imagPart
+  cases h : pv_s10_quatMul C (pv_s10_quatMul C q (pv_w1a9_pureQuat C v))
+      (pv_s10_quatConj C q) with
   | mk rw_ rx ry rz =>
     rw [h] at hw
     dsimp only at hw ⊢
-    unfold m190_w1a9_pureQuat
+    unfold pv_w1a9_pureQuat
     rw [hw]
 
-private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : m177_CommRingCore R)
-    (q r : m190_s10_Quat R) (hq : m190_s10_quatNormSq C q = C.one) :
-    (m190_s10_quatMul C (m190_s10_quatMul C q r) (m190_s10_quatConj C q)).q0 = r.q0 := by
+private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : smc_CommRingCore R)
+    (q r : pv_s10_Quat R) (hq : pv_s10_quatNormSq C q = C.one) :
+    (pv_s10_quatMul C (pv_s10_quatMul C q r) (pv_s10_quatConj C q)).q0 = r.q0 := by
   let w0 := r.q0
-  let v0 : m190_w1a9_Vec3 R := ⟨r.q1, r.q2, r.q3⟩
-  have hsc_eq : m190_s10_quatMul C (m190_s10_quatMul C q (m190_s10_quatScalar C w0))
-      (m190_s10_quatConj C q) = m190_s10_quatScalar C w0 := by
-    rw [m190_s10_quat_scalar_mul_comm C w0 q,
-        m190_s10_quat_assoc C (m190_s10_quatScalar C w0) q (m190_s10_quatConj C q),
-        m190_s10_quat_mul_conj C q, hq, w1a9_quat_mul_one C]
+  let v0 : pv_w1a9_Vec3 R := ⟨r.q1, r.q2, r.q3⟩
+  have hsc_eq : pv_s10_quatMul C (pv_s10_quatMul C q (pv_s10_quatScalar C w0))
+      (pv_s10_quatConj C q) = pv_s10_quatScalar C w0 := by
+    rw [pv_s10_quat_scalar_mul_comm C w0 q,
+        pv_s10_quat_assoc C (pv_s10_quatScalar C w0) q (pv_s10_quatConj C q),
+        pv_s10_quat_mul_conj C q, hq, w1a9_quat_mul_one C]
   have hadd2 : ∀ u1 u2 v1 v2 : R,
       C.add (C.add u1 u2) (C.add v1 v2) = C.add (C.add u1 v1) (C.add u2 v2) :=
     _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C
@@ -19022,72 +19022,72 @@ private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : m177_CommRingCore R)
       C.sub (C.add u1 u2) (C.add v1 v2) = C.add (C.sub u1 v1) (C.sub u2 v2) := by
     intro u1 u2 v1 v2
     rw [C.sub_def, C.sub_def, C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, hadd2]
-  have hlin : (m190_s10_quatMul C (m190_s10_quatMul C q r) (m190_s10_quatConj C q)).q0 =
-      C.add (m190_s10_quatMul C (m190_s10_quatMul C q (m190_s10_quatScalar C w0))
-              (m190_s10_quatConj C q)).q0
-            (m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0))
-              (m190_s10_quatConj C q)).q0 := by
-    have hq_add : ∀ (a1 a2 : m190_s10_Quat R),
-        m190_s10_quatMul C q ⟨C.add a1.q0 a2.q0, C.add a1.q1 a2.q1, C.add a1.q2 a2.q2, C.add a1.q3 a2.q3⟩ =
-          ⟨C.add (m190_s10_quatMul C q a1).q0 (m190_s10_quatMul C q a2).q0,
-           C.add (m190_s10_quatMul C q a1).q1 (m190_s10_quatMul C q a2).q1,
-           C.add (m190_s10_quatMul C q a1).q2 (m190_s10_quatMul C q a2).q2,
-           C.add (m190_s10_quatMul C q a1).q3 (m190_s10_quatMul C q a2).q3⟩ := by
+  have hlin : (pv_s10_quatMul C (pv_s10_quatMul C q r) (pv_s10_quatConj C q)).q0 =
+      C.add (pv_s10_quatMul C (pv_s10_quatMul C q (pv_s10_quatScalar C w0))
+              (pv_s10_quatConj C q)).q0
+            (pv_s10_quatMul C (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0))
+              (pv_s10_quatConj C q)).q0 := by
+    have hq_add : ∀ (a1 a2 : pv_s10_Quat R),
+        pv_s10_quatMul C q ⟨C.add a1.q0 a2.q0, C.add a1.q1 a2.q1, C.add a1.q2 a2.q2, C.add a1.q3 a2.q3⟩ =
+          ⟨C.add (pv_s10_quatMul C q a1).q0 (pv_s10_quatMul C q a2).q0,
+           C.add (pv_s10_quatMul C q a1).q1 (pv_s10_quatMul C q a2).q1,
+           C.add (pv_s10_quatMul C q a1).q2 (pv_s10_quatMul C q a2).q2,
+           C.add (pv_s10_quatMul C q a1).q3 (pv_s10_quatMul C q a2).q3⟩ := by
       intro a1 a2
       apply _root_.FieldLean.Core.UQuat.ext
-      · unfold m190_s10_quatMul; dsimp only
+      · unfold pv_s10_quatMul; dsimp only
         rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
             hsub2 (C.mul q.q0 a1.q0) (C.mul q.q0 a2.q0),
             hsub2 (C.sub (C.mul q.q0 a1.q0) (C.mul q.q1 a1.q1)),
             hsub2]
-      · unfold m190_s10_quatMul; dsimp only
+      · unfold pv_s10_quatMul; dsimp only
         rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
             hadd2 (C.mul q.q0 a1.q1) (C.mul q.q0 a2.q1),
             hadd2 (C.add (C.mul q.q0 a1.q1) (C.mul q.q1 a1.q0)),
             hsub2]
-      · unfold m190_s10_quatMul; dsimp only
+      · unfold pv_s10_quatMul; dsimp only
         rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
             hsub2 (C.mul q.q0 a1.q2) (C.mul q.q0 a2.q2),
             hadd2 (C.sub (C.mul q.q0 a1.q2) (C.mul q.q1 a1.q3)),
             hadd2]
-      · unfold m190_s10_quatMul; dsimp only
+      · unfold pv_s10_quatMul; dsimp only
         rw [C.left_distrib, C.left_distrib, C.left_distrib, C.left_distrib,
             hadd2 (C.mul q.q0 a1.q3) (C.mul q.q0 a2.q3),
             hsub2 (C.add (C.mul q.q0 a1.q3) (C.mul q.q1 a1.q2)),
             hadd2]
-    have hr_split : r = ⟨C.add (m190_s10_quatScalar C w0).q0 (m190_w1a9_pureQuat C v0).q0,
-                         C.add (m190_s10_quatScalar C w0).q1 (m190_w1a9_pureQuat C v0).q1,
-                         C.add (m190_s10_quatScalar C w0).q2 (m190_w1a9_pureQuat C v0).q2,
-                         C.add (m190_s10_quatScalar C w0).q3 (m190_w1a9_pureQuat C v0).q3⟩ := by
+    have hr_split : r = ⟨C.add (pv_s10_quatScalar C w0).q0 (pv_w1a9_pureQuat C v0).q0,
+                         C.add (pv_s10_quatScalar C w0).q1 (pv_w1a9_pureQuat C v0).q1,
+                         C.add (pv_s10_quatScalar C w0).q2 (pv_w1a9_pureQuat C v0).q2,
+                         C.add (pv_s10_quatScalar C w0).q3 (pv_w1a9_pureQuat C v0).q3⟩ := by
       cases r with
       | mk rw_ rx ry rz =>
-        show (⟨rw_, rx, ry, rz⟩ : m190_s10_Quat R) =
+        show (⟨rw_, rx, ry, rz⟩ : pv_s10_Quat R) =
              ⟨C.add rw_ C.zero, C.add C.zero rx, C.add C.zero ry, C.add C.zero rz⟩
         rw [C.add_zero, C.zero_add, C.zero_add, C.zero_add]
-    have hmul_r : m190_s10_quatMul C q r =
-        ⟨C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q0 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q0,
-         C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q1 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q1,
-         C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q2 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q2,
-         C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q3 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q3⟩ := by
+    have hmul_r : pv_s10_quatMul C q r =
+        ⟨C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q0 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q0,
+         C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q1 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q1,
+         C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q2 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q2,
+         C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q3 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q3⟩ := by
       conv => lhs; rw [hr_split]
-      exact hq_add (m190_s10_quatScalar C w0) (m190_w1a9_pureQuat C v0)
+      exact hq_add (pv_s10_quatScalar C w0) (pv_w1a9_pureQuat C v0)
     rw [hmul_r]
     change C.sub (C.sub (C.sub
-        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q0 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q0) (m190_s10_quatConj C q).q0)
-        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q1 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q1) (m190_s10_quatConj C q).q1))
-        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q2 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q2) (m190_s10_quatConj C q).q2))
-        (C.mul (C.add (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q3 (m190_s10_quatMul C q (m190_w1a9_pureQuat C v0)).q3) (m190_s10_quatConj C q).q3) = _
+        (C.mul (C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q0 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q0) (pv_s10_quatConj C q).q0)
+        (C.mul (C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q1 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q1) (pv_s10_quatConj C q).q1))
+        (C.mul (C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q2 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q2) (pv_s10_quatConj C q).q2))
+        (C.mul (C.add (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q3 (pv_s10_quatMul C q (pv_w1a9_pureQuat C v0)).q3) (pv_s10_quatConj C q).q3) = _
     rw [C.right_distrib, C.right_distrib, C.right_distrib, C.right_distrib,
-        hsub2 (C.mul (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q0 (m190_s10_quatConj C q).q0),
-        hsub2 (C.sub (C.mul (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q0 (m190_s10_quatConj C q).q0)
-                     (C.mul (m190_s10_quatMul C q (m190_s10_quatScalar C w0)).q1 (m190_s10_quatConj C q).q1)),
+        hsub2 (C.mul (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q0 (pv_s10_quatConj C q).q0),
+        hsub2 (C.sub (C.mul (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q0 (pv_s10_quatConj C q).q0)
+                     (C.mul (pv_s10_quatMul C q (pv_s10_quatScalar C w0)).q1 (pv_s10_quatConj C q).q1)),
         hsub2]
     rfl
   rw [hlin, hsc_eq, w1a9_quat_conj_pure_scalar_zero C q v0]
   exact C.add_zero r.q0
 
 /-- **Quaternion `Spin(3) → SO(3)` 3D Spatial Rotation Action**:
-    For unit quaternions (`normSq q = 1`) over any `m177_CommRingCore R` (instantiating over
+    For unit quaternions (`normSq q = 1`) over any `smc_CommRingCore R` (instantiating over
     `OrderedField F`, `ComplexExt F`, and `GF5`), the spatial conjugation operator
     `quatRotate3D q v := Im(q * pure(v) * conj(q))` satisfies:
     1. **Exact Pure-Imaginary Closure**: `pureQuat (quatRotate3D q v) = q * pureQuat(v) * conj(q)`.
@@ -19097,96 +19097,96 @@ private theorem w1a9_quat_conj_scalar_w {R : Type u} (C : m177_CommRingCore R)
        `(quatRotate3D q u) · (quatRotate3D q v) = u · v`.
     4. **Exact 3D Euclidean Norm Preservation**:
        `‖quatRotate3D q v‖² = ‖v‖²`. -/
-theorem m190_quaternion_spin3_so3_rotation_action
-    {R : Type u} (C : m177_CommRingCore R)
-    (q q1 q2 : m190_s10_Quat R) (u v : m190_w1a9_Vec3 R)
-    (hq : m190_s10_quatNormSq C q = C.one) :
-    (m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q v) =
-      m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
-        (m190_s10_quatConj C q)) ∧
-    (m190_w1a9_quatRotate3D C (m190_s10_quatMul C q1 q2) v =
-      m190_w1a9_quatRotate3D C q1 (m190_w1a9_quatRotate3D C q2 v)) ∧
-    (m190_w1a9_vec3Dot C (m190_w1a9_quatRotate3D C q u) (m190_w1a9_quatRotate3D C q v) =
-      m190_w1a9_vec3Dot C u v) ∧
-    (m190_w1a9_vec3NormSq C (m190_w1a9_quatRotate3D C q v) =
-      m190_w1a9_vec3NormSq C v) := by
+theorem pv_quaternion_spin3_so3_rotation_action
+    {R : Type u} (C : smc_CommRingCore R)
+    (q q1 q2 : pv_s10_Quat R) (u v : pv_w1a9_Vec3 R)
+    (hq : pv_s10_quatNormSq C q = C.one) :
+    (pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q v) =
+      pv_s10_quatMul C (pv_s10_quatMul C q (pv_w1a9_pureQuat C v))
+        (pv_s10_quatConj C q)) ∧
+    (pv_w1a9_quatRotate3D C (pv_s10_quatMul C q1 q2) v =
+      pv_w1a9_quatRotate3D C q1 (pv_w1a9_quatRotate3D C q2 v)) ∧
+    (pv_w1a9_vec3Dot C (pv_w1a9_quatRotate3D C q u) (pv_w1a9_quatRotate3D C q v) =
+      pv_w1a9_vec3Dot C u v) ∧
+    (pv_w1a9_vec3NormSq C (pv_w1a9_quatRotate3D C q v) =
+      pv_w1a9_vec3NormSq C v) := by
   -- (1) Pure-imaginary closure
-  have h_pure : m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q v) =
-      m190_s10_quatMul C (m190_s10_quatMul C q (m190_w1a9_pureQuat C v))
-        (m190_s10_quatConj C q) :=
+  have h_pure : pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q v) =
+      pv_s10_quatMul C (pv_s10_quatMul C q (pv_w1a9_pureQuat C v))
+        (pv_s10_quatConj C q) :=
     w1a9_quat_pure_rotate_eq C q v
   -- (2) Homomorphic composition
-  have h_comp : m190_w1a9_quatRotate3D C (m190_s10_quatMul C q1 q2) v =
-      m190_w1a9_quatRotate3D C q1 (m190_w1a9_quatRotate3D C q2 v) := by
-    change m190_w1a9_imagPart
-        (m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1 q2) (m190_w1a9_pureQuat C v))
-          (m190_s10_quatConj C (m190_s10_quatMul C q1 q2))) =
-      m190_w1a9_imagPart
-        (m190_s10_quatMul C (m190_s10_quatMul C q1 (m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q2 v)))
-          (m190_s10_quatConj C q1))
-    apply congrArg m190_w1a9_imagPart
-    rw [w1a9_quat_pure_rotate_eq C q2 v, m190_s10_quat_conj_mul C q1 q2]
-    calc m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1 q2) (m190_w1a9_pureQuat C v))
-            (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1))
-      _ = m190_s10_quatMul C (m190_s10_quatMul C q1 (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v)))
-            (m190_s10_quatMul C (m190_s10_quatConj C q2) (m190_s10_quatConj C q1)) := by
-          rw [m190_s10_quat_assoc C q1 q2 (m190_w1a9_pureQuat C v)]
-      _ = m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatMul C q1
-            (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))) (m190_s10_quatConj C q2))
-            (m190_s10_quatConj C q1) := by
-          rw [← m190_s10_quat_assoc C _ (m190_s10_quatConj C q2) (m190_s10_quatConj C q1)]
-      _ = m190_s10_quatMul C (m190_s10_quatMul C q1
-            (m190_s10_quatMul C (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))
-              (m190_s10_quatConj C q2)))
-            (m190_s10_quatConj C q1) := by
-          rw [m190_s10_quat_assoc C q1 (m190_s10_quatMul C q2 (m190_w1a9_pureQuat C v))
-                (m190_s10_quatConj C q2)]
+  have h_comp : pv_w1a9_quatRotate3D C (pv_s10_quatMul C q1 q2) v =
+      pv_w1a9_quatRotate3D C q1 (pv_w1a9_quatRotate3D C q2 v) := by
+    change pv_w1a9_imagPart
+        (pv_s10_quatMul C (pv_s10_quatMul C (pv_s10_quatMul C q1 q2) (pv_w1a9_pureQuat C v))
+          (pv_s10_quatConj C (pv_s10_quatMul C q1 q2))) =
+      pv_w1a9_imagPart
+        (pv_s10_quatMul C (pv_s10_quatMul C q1 (pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q2 v)))
+          (pv_s10_quatConj C q1))
+    apply congrArg pv_w1a9_imagPart
+    rw [w1a9_quat_pure_rotate_eq C q2 v, pv_s10_quat_conj_mul C q1 q2]
+    calc pv_s10_quatMul C (pv_s10_quatMul C (pv_s10_quatMul C q1 q2) (pv_w1a9_pureQuat C v))
+            (pv_s10_quatMul C (pv_s10_quatConj C q2) (pv_s10_quatConj C q1))
+      _ = pv_s10_quatMul C (pv_s10_quatMul C q1 (pv_s10_quatMul C q2 (pv_w1a9_pureQuat C v)))
+            (pv_s10_quatMul C (pv_s10_quatConj C q2) (pv_s10_quatConj C q1)) := by
+          rw [pv_s10_quat_assoc C q1 q2 (pv_w1a9_pureQuat C v)]
+      _ = pv_s10_quatMul C (pv_s10_quatMul C (pv_s10_quatMul C q1
+            (pv_s10_quatMul C q2 (pv_w1a9_pureQuat C v))) (pv_s10_quatConj C q2))
+            (pv_s10_quatConj C q1) := by
+          rw [← pv_s10_quat_assoc C _ (pv_s10_quatConj C q2) (pv_s10_quatConj C q1)]
+      _ = pv_s10_quatMul C (pv_s10_quatMul C q1
+            (pv_s10_quatMul C (pv_s10_quatMul C q2 (pv_w1a9_pureQuat C v))
+              (pv_s10_quatConj C q2)))
+            (pv_s10_quatConj C q1) := by
+          rw [pv_s10_quat_assoc C q1 (pv_s10_quatMul C q2 (pv_w1a9_pureQuat C v))
+                (pv_s10_quatConj C q2)]
   -- (3) Inner-product preservation via `pure(R u) * pure(R v) = q * (pure u * pure v) * conj q`
-  have h_conj_q_mul_q : m190_s10_quatMul C (m190_s10_quatConj C q) q =
-      m190_s10_quatScalar C C.one := by
-    have h_mc := m190_s10_quat_mul_conj C (m190_s10_quatConj C q)
+  have h_conj_q_mul_q : pv_s10_quatMul C (pv_s10_quatConj C q) q =
+      pv_s10_quatScalar C C.one := by
+    have h_mc := pv_s10_quat_mul_conj C (pv_s10_quatConj C q)
     rw [w1a9_quat_conj_conj C q] at h_mc
-    have hns : m190_s10_quatNormSq C (m190_s10_quatConj C q) = m190_s10_quatNormSq C q := by
-      unfold m190_s10_quatNormSq m190_s10_quatConj; dsimp only
+    have hns : pv_s10_quatNormSq C (pv_s10_quatConj C q) = pv_s10_quatNormSq C q := by
+      unfold pv_s10_quatNormSq pv_s10_quatConj; dsimp only
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg,
           _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg]
     rw [h_mc, hns, hq]
-  have h_dot : m190_w1a9_vec3Dot C (m190_w1a9_quatRotate3D C q u) (m190_w1a9_quatRotate3D C q v) =
-      m190_w1a9_vec3Dot C u v := by
-    have h_prod : m190_s10_quatMul C
-        (m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q u))
-        (m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q v)) =
-      m190_s10_quatMul C (m190_s10_quatMul C q
-          (m190_s10_quatMul C (m190_w1a9_pureQuat C u) (m190_w1a9_pureQuat C v)))
-        (m190_s10_quatConj C q) := by
+  have h_dot : pv_w1a9_vec3Dot C (pv_w1a9_quatRotate3D C q u) (pv_w1a9_quatRotate3D C q v) =
+      pv_w1a9_vec3Dot C u v := by
+    have h_prod : pv_s10_quatMul C
+        (pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q u))
+        (pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q v)) =
+      pv_s10_quatMul C (pv_s10_quatMul C q
+          (pv_s10_quatMul C (pv_w1a9_pureQuat C u) (pv_w1a9_pureQuat C v)))
+        (pv_s10_quatConj C q) := by
       rw [w1a9_quat_pure_rotate_eq C q u, w1a9_quat_pure_rotate_eq C q v]
-      let qu := m190_s10_quatMul C q (m190_w1a9_pureQuat C u)
-      let qv := m190_s10_quatMul C q (m190_w1a9_pureQuat C v)
-      calc m190_s10_quatMul C (m190_s10_quatMul C qu (m190_s10_quatConj C q))
-                              (m190_s10_quatMul C qv (m190_s10_quatConj C q))
-        _ = m190_s10_quatMul C qu
-              (m190_s10_quatMul C (m190_s10_quatConj C q)
-                (m190_s10_quatMul C qv (m190_s10_quatConj C q))) := m190_s10_quat_assoc C _ _ _
-        _ = m190_s10_quatMul C qu
-              (m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatConj C q) qv)
-                (m190_s10_quatConj C q)) := by
-            rw [← m190_s10_quat_assoc C (m190_s10_quatConj C q) qv (m190_s10_quatConj C q)]
-        _ = m190_s10_quatMul C qu
-              (m190_s10_quatMul C
-                (m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatConj C q) q)
-                  (m190_w1a9_pureQuat C v))
-                (m190_s10_quatConj C q)) := by
-            rw [← m190_s10_quat_assoc C (m190_s10_quatConj C q) q (m190_w1a9_pureQuat C v)]
-        _ = m190_s10_quatMul C qu
-              (m190_s10_quatMul C (m190_w1a9_pureQuat C v) (m190_s10_quatConj C q)) := by
+      let qu := pv_s10_quatMul C q (pv_w1a9_pureQuat C u)
+      let qv := pv_s10_quatMul C q (pv_w1a9_pureQuat C v)
+      calc pv_s10_quatMul C (pv_s10_quatMul C qu (pv_s10_quatConj C q))
+                              (pv_s10_quatMul C qv (pv_s10_quatConj C q))
+        _ = pv_s10_quatMul C qu
+              (pv_s10_quatMul C (pv_s10_quatConj C q)
+                (pv_s10_quatMul C qv (pv_s10_quatConj C q))) := pv_s10_quat_assoc C _ _ _
+        _ = pv_s10_quatMul C qu
+              (pv_s10_quatMul C (pv_s10_quatMul C (pv_s10_quatConj C q) qv)
+                (pv_s10_quatConj C q)) := by
+            rw [← pv_s10_quat_assoc C (pv_s10_quatConj C q) qv (pv_s10_quatConj C q)]
+        _ = pv_s10_quatMul C qu
+              (pv_s10_quatMul C
+                (pv_s10_quatMul C (pv_s10_quatMul C (pv_s10_quatConj C q) q)
+                  (pv_w1a9_pureQuat C v))
+                (pv_s10_quatConj C q)) := by
+            rw [← pv_s10_quat_assoc C (pv_s10_quatConj C q) q (pv_w1a9_pureQuat C v)]
+        _ = pv_s10_quatMul C qu
+              (pv_s10_quatMul C (pv_w1a9_pureQuat C v) (pv_s10_quatConj C q)) := by
             rw [h_conj_q_mul_q, w1a9_quat_one_mul C]
-        _ = m190_s10_quatMul C (m190_s10_quatMul C qu (m190_w1a9_pureQuat C v))
-              (m190_s10_quatConj C q) := (m190_s10_quat_assoc C qu _ _).symm
-        _ = m190_s10_quatMul C (m190_s10_quatMul C q
-              (m190_s10_quatMul C (m190_w1a9_pureQuat C u) (m190_w1a9_pureQuat C v)))
-              (m190_s10_quatConj C q) := by
-            rw [m190_s10_quat_assoc C q (m190_w1a9_pureQuat C u) (m190_w1a9_pureQuat C v)]
+        _ = pv_s10_quatMul C (pv_s10_quatMul C qu (pv_w1a9_pureQuat C v))
+              (pv_s10_quatConj C q) := (pv_s10_quat_assoc C qu _ _).symm
+        _ = pv_s10_quatMul C (pv_s10_quatMul C q
+              (pv_s10_quatMul C (pv_w1a9_pureQuat C u) (pv_w1a9_pureQuat C v)))
+              (pv_s10_quatConj C q) := by
+            rw [pv_s10_quat_assoc C q (pv_w1a9_pureQuat C u) (pv_w1a9_pureQuat C v)]
     have hw_eq := congrArg FieldLean.Core.UQuat.q0 h_prod
     rw [w1a9_quat_pure_mul_pure_w C,
         w1a9_quat_conj_scalar_w C q _ hq,
@@ -19194,40 +19194,40 @@ theorem m190_quaternion_spin3_so3_rotation_action
     have hneg := congrArg C.neg hw_eq
     rwa [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg] at hneg
   -- (4) Norm preservation (special case `u = v`)
-  have h_norm : m190_w1a9_vec3NormSq C (m190_w1a9_quatRotate3D C q v) =
-      m190_w1a9_vec3NormSq C v := by
-    have h_prod : m190_s10_quatMul C
-        (m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q v))
-        (m190_w1a9_pureQuat C (m190_w1a9_quatRotate3D C q v)) =
-      m190_s10_quatMul C (m190_s10_quatMul C q
-          (m190_s10_quatMul C (m190_w1a9_pureQuat C v) (m190_w1a9_pureQuat C v)))
-        (m190_s10_quatConj C q) := by
+  have h_norm : pv_w1a9_vec3NormSq C (pv_w1a9_quatRotate3D C q v) =
+      pv_w1a9_vec3NormSq C v := by
+    have h_prod : pv_s10_quatMul C
+        (pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q v))
+        (pv_w1a9_pureQuat C (pv_w1a9_quatRotate3D C q v)) =
+      pv_s10_quatMul C (pv_s10_quatMul C q
+          (pv_s10_quatMul C (pv_w1a9_pureQuat C v) (pv_w1a9_pureQuat C v)))
+        (pv_s10_quatConj C q) := by
       rw [w1a9_quat_pure_rotate_eq C q v]
-      let qv := m190_s10_quatMul C q (m190_w1a9_pureQuat C v)
-      calc m190_s10_quatMul C (m190_s10_quatMul C qv (m190_s10_quatConj C q))
-                              (m190_s10_quatMul C qv (m190_s10_quatConj C q))
-        _ = m190_s10_quatMul C qv
-              (m190_s10_quatMul C (m190_s10_quatConj C q)
-                (m190_s10_quatMul C qv (m190_s10_quatConj C q))) := m190_s10_quat_assoc C _ _ _
-        _ = m190_s10_quatMul C qv
-              (m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatConj C q) qv)
-                (m190_s10_quatConj C q)) := by
-            rw [← m190_s10_quat_assoc C (m190_s10_quatConj C q) qv (m190_s10_quatConj C q)]
-        _ = m190_s10_quatMul C qv
-              (m190_s10_quatMul C
-                (m190_s10_quatMul C (m190_s10_quatMul C (m190_s10_quatConj C q) q)
-                  (m190_w1a9_pureQuat C v))
-                (m190_s10_quatConj C q)) := by
-            rw [← m190_s10_quat_assoc C (m190_s10_quatConj C q) q (m190_w1a9_pureQuat C v)]
-        _ = m190_s10_quatMul C qv
-              (m190_s10_quatMul C (m190_w1a9_pureQuat C v) (m190_s10_quatConj C q)) := by
+      let qv := pv_s10_quatMul C q (pv_w1a9_pureQuat C v)
+      calc pv_s10_quatMul C (pv_s10_quatMul C qv (pv_s10_quatConj C q))
+                              (pv_s10_quatMul C qv (pv_s10_quatConj C q))
+        _ = pv_s10_quatMul C qv
+              (pv_s10_quatMul C (pv_s10_quatConj C q)
+                (pv_s10_quatMul C qv (pv_s10_quatConj C q))) := pv_s10_quat_assoc C _ _ _
+        _ = pv_s10_quatMul C qv
+              (pv_s10_quatMul C (pv_s10_quatMul C (pv_s10_quatConj C q) qv)
+                (pv_s10_quatConj C q)) := by
+            rw [← pv_s10_quat_assoc C (pv_s10_quatConj C q) qv (pv_s10_quatConj C q)]
+        _ = pv_s10_quatMul C qv
+              (pv_s10_quatMul C
+                (pv_s10_quatMul C (pv_s10_quatMul C (pv_s10_quatConj C q) q)
+                  (pv_w1a9_pureQuat C v))
+                (pv_s10_quatConj C q)) := by
+            rw [← pv_s10_quat_assoc C (pv_s10_quatConj C q) q (pv_w1a9_pureQuat C v)]
+        _ = pv_s10_quatMul C qv
+              (pv_s10_quatMul C (pv_w1a9_pureQuat C v) (pv_s10_quatConj C q)) := by
             rw [h_conj_q_mul_q, w1a9_quat_one_mul C]
-        _ = m190_s10_quatMul C (m190_s10_quatMul C qv (m190_w1a9_pureQuat C v))
-              (m190_s10_quatConj C q) := (m190_s10_quat_assoc C qv _ _).symm
-        _ = m190_s10_quatMul C (m190_s10_quatMul C q
-              (m190_s10_quatMul C (m190_w1a9_pureQuat C v) (m190_w1a9_pureQuat C v)))
-              (m190_s10_quatConj C q) := by
-            rw [m190_s10_quat_assoc C q (m190_w1a9_pureQuat C v) (m190_w1a9_pureQuat C v)]
+        _ = pv_s10_quatMul C (pv_s10_quatMul C qv (pv_w1a9_pureQuat C v))
+              (pv_s10_quatConj C q) := (pv_s10_quat_assoc C qv _ _).symm
+        _ = pv_s10_quatMul C (pv_s10_quatMul C q
+              (pv_s10_quatMul C (pv_w1a9_pureQuat C v) (pv_w1a9_pureQuat C v)))
+              (pv_s10_quatConj C q) := by
+            rw [pv_s10_quat_assoc C q (pv_w1a9_pureQuat C v) (pv_w1a9_pureQuat C v)]
     have hw_eq := congrArg FieldLean.Core.UQuat.q0 h_prod
     rw [w1a9_quat_pure_mul_pure_w C,
         w1a9_quat_conj_scalar_w C q _ hq,

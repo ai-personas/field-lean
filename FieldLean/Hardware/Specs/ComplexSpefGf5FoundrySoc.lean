@@ -34,8 +34,8 @@ Unlike standalone `Nat`-only AST specs, `spec_multisystem_complex_spef_gf5_found
      mod-5 quadratic norm checksum (`2^8 ≡ 1 mod 5` across all `256` Boolean sign schedules);
 3. **Dual-Carrier (`ComplexExt F` × `GF5`) Foundry `EFunctor` Pipeline Compilation**:
    - Functorial composition `Compile(Stage1 ≫ Stage2) ≈ Compile(Stage1) ≫ Compile(Stage2)` through
-     `disc_m189_CompileSyncSoCFunctor` (`Verilog-2005 == FIRRTL`, `0` clock skew, `0` LVS residual)
-     and `disc_m188_UniversalCompile` (`PcbGerberECat × CmosGdsiiECat`) simultaneously over
+     `disc_sync_CompileSyncSoCFunctor` (`Verilog-2005 == FIRRTL`, `0` clock skew, `0` LVS residual)
+     and `disc_rtl_UniversalCompile` (`PcbGerberECat × CmosGdsiiECat`) simultaneously over
      `ComplexExt F` and `GF5`.
 -/
 
@@ -385,7 +385,7 @@ theorem spec13_soc_graph_ir_port_comb_loop_and_partition_certificate :
     with complex driver output impedance `Z_buf` and complex input/intrinsic phase parameters. -/
 def spec13ComplexHTreeLevelSpec {F : Type u} [OrderedField F]
     (armBase : ComplexExt F) (Z_buf Y_buf t_intr : ComplexExt F) (lvl : Nat) :
-    m189d_HTreeLevelSpec (ComplexExt F) :=
+    syncCts_HTreeLevelSpec (ComplexExt F) :=
   if Nat.beq (lvl % 2) 0 then
     { armLen := armBase + armBase
       hasBuf := true
@@ -402,11 +402,11 @@ def spec13ComplexHTreeLevelSpec {F : Type u} [OrderedField F]
 /-- Concrete `4`-level (`16`-leaf) `ComplexExt F` balanced clock-tree topology for `Spec 13`. -/
 def spec13Complex16SinkHTree {F : Type u} [OrderedField F]
     (armBase Z_buf Y_buf t_intr Z_sink : ComplexExt F) :
-    m189d_ClockTree (ComplexExt F) :=
-  m189d_buildBalancedHTree (spec13ComplexHTreeLevelSpec armBase Z_buf Y_buf t_intr) Z_sink 4
+    syncCts_ClockTree (ComplexExt F) :=
+  syncCts_buildBalancedHTree (spec13ComplexHTreeLevelSpec armBase Z_buf Y_buf t_intr) Z_sink 4
 
 /-- **Certificate 2 (`spec13_complex_16sink_htree_and_dme_phasor_zero_skew_certificate`)**:
-    Instantiates `disc_complex_m186_m189_ac_phasor_kron_htree_dme_and_spef` on `Spec 13`'s concrete
+    Instantiates `disc_complex_cots_sync_ac_phasor_kron_htree_dme_and_spef` on `Spec 13`'s concrete
     `4`-level (`16`-sink) buffered `ComplexExt F` `H`-tree with arbitrary lossy reactive wire impedance
     `z_unit = ⟨r_wire, ωL_wire⟩` and shunt admittance `y_unit = ⟨g_leak, ωC_wire⟩`:
     1. Across all `16 × 16 = 256` sink address pairs `(s1, s2 : Fin 4 → Bool)`, the complex phasor delay
@@ -430,7 +430,7 @@ theorem spec13_complex_16sink_htree_and_dme_phasor_zero_skew_certificate
       let xStar := disc_nofDmeTap z_unit y_unit L Z1 Z2 t1 t2
       t1 + disc_nofWireBranchElmore z_unit y_unit (xStar * L) Z1 =
         t2 + disc_nofWireBranchElmore z_unit y_unit (((1 : ComplexExt F) - xStar) * L) Z2) := by
-  have hc := disc_complex_m186_m189_ac_phasor_kron_htree_dme_and_spef (F := F)
+  have hc := disc_complex_cots_sync_ac_phasor_kron_htree_dme_and_spef (F := F)
   have hskew :
       disc_nofSinkElmoreDelay (⟨r_wire, ωL_wire⟩ : ComplexExt F) ⟨g_leak, ωC_wire⟩ 4
         (spec13Complex16SinkHTree armBase Z_buf Y_buf t_intr Z_sink) s1 -
@@ -483,13 +483,13 @@ theorem spec13_complex_laplace_spef_llc_and_ac_kron_signoff_certificate
     (∀ (N : Nat) (g v : Fin N → ComplexExt F),
       disc_nofStarSumG N g ≠ ComplexExt.zero →
       ∀ a : Fin N, disc_nofStarCurrent N g v a = disc_nofCliqueCurrent N g v a) := by
-  have hc := disc_complex_m186_m189_ac_phasor_kron_htree_dme_and_spef (F := F)
+  have hc := disc_complex_cots_sync_ac_phasor_kron_htree_dme_and_spef (F := F)
   have hpi_inv :=
-    (disc_nof_m189_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := ComplexExt F)).2.2.2
+    (disc_nof_sync_balanced_htree_zero_skew_dme_and_spef_obrien_savarino (K := ComplexExt F)).2.2.2
   refine ⟨hpi_inv,
           fun y1 y2 y3 hy2 hy3 hden => hc.2.2.2 y1 y2 y3 ⟨σ, ω⟩ hy2 hy3 hden,
           fun Z_ser Z_m Z_ac v_in v_out i_s i_m i_ac hkcl hm hac hkvl =>
-            disc_complex_m187_generalized_llc_phasor_tank_unity_and_divider
+            disc_complex_pcb_generalized_llc_phasor_tank_unity_and_divider
               Z_ser Z_m Z_ac v_in v_out i_s i_m i_ac hkcl hm hac hkvl,
           fun N g v hG => (hc.1 N g v hG).1⟩
 
@@ -519,12 +519,12 @@ def spec13Gf5Cordic8Stages (b0 b1 b2 b3 b4 b5 b6 b7 : Bool) : List (GF5 × GF5) 
     True lumped parameters `(C_0 = 1, R_w = 2, C_w = 3) ∈ GF(5)³` produce `GF(5)` moments
     `(y_1, y_2, y_3) = (1 + 3, -(2 · 3²), 2² · 3³) ≡ (4, 2, 3) (mod 5)`, from which
     `disc_nofObrienSavarinoPi GF5.z4 GF5.z2 GF5.z3` recovers `⟨GF5.z1, GF5.z2, GF5.z3⟩` with zero roundoff! -/
-def spec13Gf5GoldenSpefPi : m189g_SpefPiModel GF5 :=
+def spec13Gf5GoldenSpefPi : syncSpef_SpefPiModel GF5 :=
   disc_nofObrienSavarinoPi GF5.z4 GF5.z2 GF5.z3
 
 /-- Concrete one-shot `M186` Bridged-T Zobel network synthesized over `GF5` (`R_0 = GF5.z2`, `gain = GF5.z4`). -/
-def spec13Gf5GoldenBridgedT : disc_m186_StockNetHom GF5 :=
-  disc_m186_compileStockMap GF5.z2 ⟨GF5.z4, GF5.z1⟩
+def spec13Gf5GoldenBridgedT : disc_cots_StockNetHom GF5 :=
+  disc_cots_compileStockMap GF5.z2 ⟨GF5.z4, GF5.z1⟩
 
 private theorem pspec13_gf5_sign_valid (b : Bool) :
     spec13Gf5CordicSign b = univGF5CommRingCore.one ∨
@@ -569,14 +569,14 @@ theorem spec13_gf5_boucherot_bridged_t_svpwm_cordic_and_spef_bist_oracle_certifi
       disc_nofClarkeAlpha (va + v_cm) (vb + v_cm) (vc + v_cm) =
         disc_nofClarkeAlpha va vb vc) ∧
     (∀ (C0 Rw Cw r c C_sink : GF5)
-       (lvlSpec : Nat → m189d_HTreeLevelSpec GF5) (s1 s2 : Fin 4 → Bool)
+       (lvlSpec : Nat → syncCts_HTreeLevelSpec GF5) (s1 s2 : Fin 4 → Bool)
        (c0 m : GF5) (k : Nat),
       spec13Gf5GoldenSpefPi = ⟨GF5.z1, GF5.z2, GF5.z3⟩ ∧
       (Rw ≠ GF5.z0 → Cw ≠ GF5.z0 →
         disc_nofObrienSavarinoPi (C0 + Cw) (-(Rw * (Cw * Cw))) ((Rw * Rw) * (Cw * (Cw * Cw))) =
           ⟨C0, Rw, Cw⟩) ∧
-      (disc_nofSinkElmoreDelay r c 4 (m189d_buildBalancedHTree lvlSpec C_sink 4) s1 -
-         disc_nofSinkElmoreDelay r c 4 (m189d_buildBalancedHTree lvlSpec C_sink 4) s2 = GF5.z0) ∧
+      (disc_nofSinkElmoreDelay r c 4 (syncCts_buildBalancedHTree lvlSpec C_sink 4) s1 -
+         disc_nofSinkElmoreDelay r c 4 (syncCts_buildBalancedHTree lvlSpec C_sink 4) s2 = GF5.z0) ∧
       (disc_ringSecondOrderNoiseDiff univGF5CommRingCore
          (fun j => univGF5CommRingCore.add c0 (univGF5CommRingCore.mul m (univNatCast univGF5CommRingCore j))) k =
        GF5.z0)) ∧
@@ -585,10 +585,10 @@ theorem spec13_gf5_boucherot_bridged_t_svpwm_cordic_and_spef_bist_oracle_certifi
         (disc_ringCordicPipeline univGF5CommRingCore
           (spec13Gf5Cordic8Stages b0 b1 b2 b3 b4 b5 b6 b7) xy0) =
       disc_ringCordicNormSq univGF5CommRingCore xy0) := by
-  have h34 := disc_gf5_m186_resonant_boucherot_tank_and_oneshot_bridged_t
-  have h35 := disc_gf5_m188_m189_svpwm_clarke_htree_dme_and_spef_oracle
-  have hds := (disc_ring_m188_vorperian_pwm_tellegen_and_delta_sigma_shaping univGF5CommRingCore).2.2
-  have hcord := (disc_ring_m189_leiserson_saxe_retiming_and_cordic_norm univGF5CommRingCore).2.2.2
+  have h34 := disc_gf5_cots_resonant_boucherot_tank_and_oneshot_bridged_t
+  have h35 := disc_gf5_rtl_sync_svpwm_clarke_htree_dme_and_spef_oracle
+  have hds := (disc_ring_rtl_vorperian_pwm_tellegen_and_delta_sigma_shaping univGF5CommRingCore).2.2
+  have hcord := (disc_ring_sync_leiserson_saxe_retiming_and_cordic_norm univGF5CommRingCore).2.2.2
   refine ⟨fun V_in V_mid Z_load I_load => ⟨h34.1, h34.2.1 V_in V_mid Z_load I_load⟩,
           fun ⟨i, hi⟩ => ?_,
           h35.1,
@@ -659,9 +659,9 @@ private def pspec13NatCastAux {K : Type u} [NonOrderedField K] : Nat → Nat →
 def spec13NatCast {K : Type u} [NonOrderedField K] (n : Nat) : K :=
   pspec13NatCastAux 32 n
 
-/-- Synchronous `d`-cycle register pipeline shift operator on Boolean streams (hoisted in `spec_m189_ir_base`). -/
+/-- Synchronous `d`-cycle register pipeline shift operator on Boolean streams (hoisted in `spec_sync_ir_base`). -/
 abbrev spec13RegDelay : Nat → (Nat → Bool) → Nat → Bool :=
-  M189SyncMixedSocSpecs.m189SharedRegDelay
+  SyncMixedSocSpecs.m189SharedRegDelay
 
 /-- Primitive register-stage count extracted from `Spec13PrimIr`. -/
 def spec13PrimRegStages : Spec13PrimIr → Nat
@@ -833,7 +833,7 @@ def spec13AnaGain : Spec13GraphIr → Nat
 
 /-- Polymorphic `[NonOrderedField K]` `SoCPortObj` interface for `Spec 13` (`4` digital buses, `4` analog/HV ports). -/
 def spec13SoCPortObj (K : Type u) [NonOrderedField K] (tClk vDD dMinGds dMinPcb : K) :
-    m189j_SoCPortObj K where
+    syncSoc_SoCPortObj K where
   digWidth := 4
   anaPorts := 4
   tClk := tClk
@@ -859,16 +859,16 @@ theorem spec13_full_soc_graph_decomp :
         (Spec13GraphIr.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist) := by
   rfl
 
-/-- Genuine recursive structural lowering from `Spec13GraphIr` to `(disc_m189_SyncIrECat K).Hom A A`.
+/-- Genuine recursive structural lowering from `Spec13GraphIr` to `(disc_sync_SyncIrECat K).Hom A A`.
     Folds over every constructor (`prim`, `seq`, `par` as a parallel monoidal tensor product with
     critical-path `Nat.max` delay and summed parallel analog gain, `braid`, `feedback_comb` with an
     explicit trace/feedback node accounting for the `k` feedback wires, and `feedback_reg`). -/
 def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
-    {A : m189j_SoCPortObj K} :
-    Spec13GraphIr → (disc_m189_SyncIrECat K).Hom A A
+    {A : syncSoc_SoCPortObj K} :
+    Spec13GraphIr → (disc_sync_SyncIrECat K).Hom A A
   | .prim _ op =>
     { rtlEval := spec13RegDelay (spec13PrimRegStages op)
-      rtl_ext := M189SyncMixedSocSpecs.m189SharedRegDelay_ext (spec13PrimRegStages op)
+      rtl_ext := SyncMixedSocSpecs.m189SharedRegDelay_ext (spec13PrimRegStages op)
       combDelay := spec13NatCast (spec13PrimCombDelayPs op)
       hTreeArmDelay := spec13NatCast (spec13PrimHTreeArmDelayPs op)
       anaTransfer := spec13NatCast (spec13PrimAnaGain op)
@@ -877,7 +877,7 @@ def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
       pcbAreaMm2 := spec13NatCast (spec13PrimPcbAreaMm2 op)
       bomCostUsd := spec13NatCast (spec13PrimBomCostUsd op) }
   | .seq g1 g2 =>
-    (disc_m189_SyncIrECat K).comp (spec13LowerGraphToSyncIr g1) (spec13LowerGraphToSyncIr g2)
+    (disc_sync_SyncIrECat K).comp (spec13LowerGraphToSyncIr g1) (spec13LowerGraphToSyncIr g2)
   | .par g1 g2 =>
     let m1 := spec13LowerGraphToSyncIr (K := K) (A := A) g1
     let m2 := spec13LowerGraphToSyncIr (K := K) (A := A) g2
@@ -896,10 +896,10 @@ def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
       pcbAreaMm2 := m1.pcbAreaMm2 + m2.pcbAreaMm2
       bomCostUsd := m1.bomCostUsd + m2.bomCostUsd }
   | .braid _ _ =>
-    (disc_m189_SyncIrECat K).id A
+    (disc_sync_SyncIrECat K).id A
   | .feedback_comb k _ _ g =>
     let m := spec13LowerGraphToSyncIr (K := K) (A := A) g
-    let traceNode : (disc_m189_SyncIrECat K).Hom A A :=
+    let traceNode : (disc_sync_SyncIrECat K).Hom A A :=
       { rtlEval := fun s => s
         rtl_ext := fun _ _ h n => h n
         combDelay := 0
@@ -909,11 +909,11 @@ def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
         dieAreaUm2 := spec13NatCast (k * 4)
         pcbAreaMm2 := 0
         bomCostUsd := 0 }
-    (disc_m189_SyncIrECat K).comp traceNode m
+    (disc_sync_SyncIrECat K).comp traceNode m
   | .feedback_reg _ w _ g =>
-    let reg : (disc_m189_SyncIrECat K).Hom A A :=
+    let reg : (disc_sync_SyncIrECat K).Hom A A :=
       { rtlEval := spec13RegDelay 1
-        rtl_ext := M189SyncMixedSocSpecs.m189SharedRegDelay_ext 1
+        rtl_ext := SyncMixedSocSpecs.m189SharedRegDelay_ext 1
         combDelay := spec13NatCast 120
         hTreeArmDelay := spec13NatCast 15
         anaTransfer := 1
@@ -921,13 +921,13 @@ def spec13LowerGraphToSyncIr {K : Type u} [NonOrderedField K]
         dieAreaUm2 := spec13NatCast (w * 18)
         pcbAreaMm2 := 0
         bomCostUsd := 0 }
-    (disc_m189_SyncIrECat K).comp reg (spec13LowerGraphToSyncIr g)
+    (disc_sync_SyncIrECat K).comp reg (spec13LowerGraphToSyncIr g)
 
-/-- Genuine structural lowering from `Spec13GraphIr` to `(disc_m188_HwSpecECat K).Hom` for dual
-    `PCB Gerber × CMOS GDSII` compilation via `disc_m188_UniversalCompile`. -/
+/-- Genuine structural lowering from `Spec13GraphIr` to `(disc_rtl_HwSpecECat K).Hom` for dual
+    `PCB Gerber × CMOS GDSII` compilation via `disc_rtl_UniversalCompile`. -/
 def spec13LowerGraphToDualIr {K : Type u} [NonOrderedField K]
-    {D1 D2 : m188j_DualPortObj K} (g : Spec13GraphIr) :
-    (disc_m188_HwSpecECat K).Hom D1 D2 where
+    {D1 D2 : rtlDual_DualPortObj K} (g : Spec13GraphIr) :
+    (disc_rtl_HwSpecECat K).Hom D1 D2 where
   gain := spec13NatCast (spec13AnaGain g)
   cellCount := spec13GateCount g
   pcbWidthMm := spec13NatCast (spec13PcbAreaMm2 g)
@@ -936,16 +936,16 @@ def spec13LowerGraphToDualIr {K : Type u} [NonOrderedField K]
 /-- Structural sequential composition law: `spec13LowerGraphToSyncIr (.seq g1 g2)` equals the
     categorical composition of its lowered subgraphs definitionally. -/
 theorem spec13LowerGraphToSyncIr_seq {K : Type u} [NonOrderedField K]
-    {A : m189j_SoCPortObj K} (g1 g2 : Spec13GraphIr) :
+    {A : syncSoc_SoCPortObj K} (g1 g2 : Spec13GraphIr) :
     spec13LowerGraphToSyncIr (K := K) (A := A) (.seq g1 g2) =
-      (disc_m189_SyncIrECat K).comp
+      (disc_sync_SyncIrECat K).comp
         (spec13LowerGraphToSyncIr (K := K) (A := A) g1)
         (spec13LowerGraphToSyncIr (K := K) (A := A) g2) :=
   rfl
 
 /-- **Certificate 5 (`spec13_dual_carrier_foundry_efunctor_pipeline_compilation_certificate`)**:
     Compiles `Spec 13`'s **graph-lowered** `stageA ≫ stageB` mixed-signal pipeline simultaneously
-    through `disc_m189_CompileSyncSoCFunctor` and `disc_m188_UniversalCompile` over **both**
+    through `disc_sync_CompileSyncSoCFunctor` and `disc_rtl_UniversalCompile` over **both**
     `ComplexExt F` (AC/Laplace signoff field) and `GF5` (exact finite-field BIST oracle field), proving:
     1. Exact `Verilog-2005 == FIRRTL` cycle-accurate stream equivalence on the composed pipeline;
     2. Exact `0` clock skew (`ComplexExt.zero` and `GF5.z0`) and exact `0` LVS residual;
@@ -955,106 +955,106 @@ theorem spec13LowerGraphToSyncIr_seq {K : Type u} [NonOrderedField K]
        matching `spec13GateCount spec13_full_soc_graph`. -/
 theorem spec13_dual_carrier_foundry_efunctor_pipeline_compilation_certificate
     {F : Type u} [OrderedField F]
-    {AC BC CC : m189j_SoCPortObj (ComplexExt F)}
-    (fC : (disc_m189_SyncIrECat (ComplexExt F)).Hom AC BC)
-    (gC : (disc_m189_SyncIrECat (ComplexExt F)).Hom BC CC)
-    {A5 B5 C5 : m189j_SoCPortObj GF5}
-    (f5 : (disc_m189_SyncIrECat GF5).Hom A5 B5)
-    (g5 : (disc_m189_SyncIrECat GF5).Hom B5 C5)
-    {DC1 DC2 : m188j_DualPortObj (ComplexExt F)}
-    (hSpecC : (disc_m188_HwSpecECat (ComplexExt F)).Hom DC1 DC2)
-    {D51 D52 : m188j_DualPortObj GF5}
-    (hSpec5 : (disc_m188_HwSpecECat GF5).Hom D51 D52) :
-    (let compC := (disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map
-                    ((disc_m189_SyncIrECat (ComplexExt F)).comp fC gC)
+    {AC BC CC : syncSoc_SoCPortObj (ComplexExt F)}
+    (fC : (disc_sync_SyncIrECat (ComplexExt F)).Hom AC BC)
+    (gC : (disc_sync_SyncIrECat (ComplexExt F)).Hom BC CC)
+    {A5 B5 C5 : syncSoc_SoCPortObj GF5}
+    (f5 : (disc_sync_SyncIrECat GF5).Hom A5 B5)
+    (g5 : (disc_sync_SyncIrECat GF5).Hom B5 C5)
+    {DC1 DC2 : rtlDual_DualPortObj (ComplexExt F)}
+    (hSpecC : (disc_rtl_HwSpecECat (ComplexExt F)).Hom DC1 DC2)
+    {D51 D52 : rtlDual_DualPortObj GF5}
+    (hSpec5 : (disc_rtl_HwSpecECat GF5).Hom D51 D52) :
+    (let compC := (disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map
+                    ((disc_sync_SyncIrECat (ComplexExt F)).comp fC gC)
      (∀ (s : Nat → Bool) (n : Nat), compC.rtl.verilogEval s n = compC.rtl.firrtlEval s n) ∧
      compC.sta.clockSkew = (0 : ComplexExt F) ∧
      compC.gdsii.lvsResidual = (0 : ComplexExt F) ∧
      compC.gdsii.anaGainPex = gC.anaTransfer * fC.anaTransfer ∧
-     (disc_m189_SyncFoundryECat (ComplexExt F)).equiv
+     (disc_sync_SyncFoundryECat (ComplexExt F)).equiv
        compC
-       ((disc_m189_SyncFoundryECat (ComplexExt F)).comp
-         ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map fC)
-         ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map gC))) ∧
-    (let comp5 := (disc_m189_CompileSyncSoCFunctor GF5).map
-                    ((disc_m189_SyncIrECat GF5).comp f5 g5)
+       ((disc_sync_SyncFoundryECat (ComplexExt F)).comp
+         ((disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map fC)
+         ((disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map gC))) ∧
+    (let comp5 := (disc_sync_CompileSyncSoCFunctor GF5).map
+                    ((disc_sync_SyncIrECat GF5).comp f5 g5)
      (∀ (s : Nat → Bool) (n : Nat), comp5.rtl.verilogEval s n = comp5.rtl.firrtlEval s n) ∧
      comp5.sta.clockSkew = GF5.z0 ∧
      comp5.gdsii.lvsResidual = GF5.z0 ∧
      comp5.gdsii.anaGainPex = g5.anaTransfer * f5.anaTransfer ∧
-     (disc_m189_SyncFoundryECat GF5).equiv
+     (disc_sync_SyncFoundryECat GF5).equiv
        comp5
-       ((disc_m189_SyncFoundryECat GF5).comp
-         ((disc_m189_CompileSyncSoCFunctor GF5).map f5)
-         ((disc_m189_CompileSyncSoCFunctor GF5).map g5))) ∧
-    (((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).1.sMat.s11 = (0 : ComplexExt F) ∧
-     ((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).2.sMat.s22 = (0 : ComplexExt F) ∧
-     ((disc_m188_UniversalCompile GF5).map hSpec5).1.sMat.s11 = GF5.z0 ∧
-     ((disc_m188_UniversalCompile GF5).map hSpec5).2.sMat.s22 = GF5.z0) ∧
+       ((disc_sync_SyncFoundryECat GF5).comp
+         ((disc_sync_CompileSyncSoCFunctor GF5).map f5)
+         ((disc_sync_CompileSyncSoCFunctor GF5).map g5))) ∧
+    (((disc_rtl_UniversalCompile (ComplexExt F)).map hSpecC).1.sMat.s11 = (0 : ComplexExt F) ∧
+     ((disc_rtl_UniversalCompile (ComplexExt F)).map hSpecC).2.sMat.s22 = (0 : ComplexExt F) ∧
+     ((disc_rtl_UniversalCompile GF5).map hSpec5).1.sMat.s11 = GF5.z0 ∧
+     ((disc_rtl_UniversalCompile GF5).map hSpec5).2.sMat.s22 = GF5.z0) ∧
     (spec13IsCombLoopFree spec13_full_soc_graph = true) := by
-  have h189C := disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)
-  have h189G := disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := GF5)
-  have hfgC := h189C.1 ((disc_m189_SyncIrECat (ComplexExt F)).comp fC gC)
-  have hfgG := h189G.1 ((disc_m189_SyncIrECat GF5).comp f5 g5)
+  have h189C := disc_nof_sync_sync_mixed_signal_foundry_efunctor (K := ComplexExt F)
+  have h189G := disc_nof_sync_sync_mixed_signal_foundry_efunctor (K := GF5)
+  have hfgC := h189C.1 ((disc_sync_SyncIrECat (ComplexExt F)).comp fC gC)
+  have hfgG := h189G.1 ((disc_sync_SyncIrECat GF5).comp f5 g5)
   exact ⟨⟨hfgC.1, hfgC.2.1, hfgC.2.2, rfl, h189C.2.2 fC gC⟩,
          ⟨hfgG.1, hfgG.2.1, hfgG.2.2, rfl, h189G.2.2 f5 g5⟩,
-         ⟨((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).1.hs11,
-          ((disc_m188_UniversalCompile (ComplexExt F)).map hSpecC).2.hs22,
-          ((disc_m188_UniversalCompile GF5).map hSpec5).1.hs11,
-          ((disc_m188_UniversalCompile GF5).map hSpec5).2.hs22⟩,
+         ⟨((disc_rtl_UniversalCompile (ComplexExt F)).map hSpecC).1.hs11,
+          ((disc_rtl_UniversalCompile (ComplexExt F)).map hSpecC).2.hs22,
+          ((disc_rtl_UniversalCompile GF5).map hSpec5).1.hs11,
+          ((disc_rtl_UniversalCompile GF5).map hSpec5).2.hs22⟩,
          by decide⟩
 
 /-- **Certificate 5b (`spec13_graph_lowered_foundry_compilation_certificate`)**:
-    Instantiates `disc_m189_CompileSyncSoCFunctor` and `disc_m188_UniversalCompile` directly on the
+    Instantiates `disc_sync_CompileSyncSoCFunctor` and `disc_rtl_UniversalCompile` directly on the
     **AST-lowered** morphisms of `spec13_full_soc_graph` (decomposed into `stageA` and `stageB`) over
     both `ComplexExt F` and `GF5`, proving functorial composition, `Verilog == FIRRTL`, `0` clock skew,
     `0` LVS residual, and exact cell-count / register-stage correspondence with `spec13_full_soc_graph`. -/
 theorem spec13_graph_lowered_foundry_compilation_certificate
     {F : Type u} [OrderedField F]
-    (portC : m189j_SoCPortObj (ComplexExt F))
-    (port5 : m189j_SoCPortObj GF5)
-    (dualC : m188j_DualPortObj (ComplexExt F))
-    (dual5 : m188j_DualPortObj GF5) :
-    let mAC : (disc_m189_SyncIrECat (ComplexExt F)).Hom portC portC :=
+    (portC : syncSoc_SoCPortObj (ComplexExt F))
+    (port5 : syncSoc_SoCPortObj GF5)
+    (dualC : rtlDual_DualPortObj (ComplexExt F))
+    (dual5 : rtlDual_DualPortObj GF5) :
+    let mAC : (disc_sync_SyncIrECat (ComplexExt F)).Hom portC portC :=
       spec13LowerGraphToSyncIr spec13_stageA_ingress_and_core
-    let mBC : (disc_m189_SyncIrECat (ComplexExt F)).Hom portC portC :=
+    let mBC : (disc_sync_SyncIrECat (ComplexExt F)).Hom portC portC :=
       spec13LowerGraphToSyncIr spec13_stageB_egress_bist
-    let mA5 : (disc_m189_SyncIrECat GF5).Hom port5 port5 :=
+    let mA5 : (disc_sync_SyncIrECat GF5).Hom port5 port5 :=
       spec13LowerGraphToSyncIr spec13_stageA_ingress_and_core
-    let mB5 : (disc_m189_SyncIrECat GF5).Hom port5 port5 :=
+    let mB5 : (disc_sync_SyncIrECat GF5).Hom port5 port5 :=
       spec13LowerGraphToSyncIr spec13_stageB_egress_bist
-    let dC : (disc_m188_HwSpecECat (ComplexExt F)).Hom dualC dualC :=
+    let dC : (disc_rtl_HwSpecECat (ComplexExt F)).Hom dualC dualC :=
       spec13LowerGraphToDualIr spec13_full_soc_graph
-    let d5 : (disc_m188_HwSpecECat GF5).Hom dual5 dual5 :=
+    let d5 : (disc_rtl_HwSpecECat GF5).Hom dual5 dual5 :=
       spec13LowerGraphToDualIr spec13_full_soc_graph
-    let compFullC := (disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map
+    let compFullC := (disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map
                        (spec13LowerGraphToSyncIr (A := portC)
                          (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist))
-    let compFull5 := (disc_m189_CompileSyncSoCFunctor GF5).map
+    let compFull5 := (disc_sync_CompileSyncSoCFunctor GF5).map
                        (spec13LowerGraphToSyncIr (A := port5)
                          (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist))
     (compFullC.sta.clockSkew = (0 : ComplexExt F) ∧
      compFullC.gdsii.lvsResidual = (0 : ComplexExt F) ∧
      compFullC.gdsii.anaGainPex = mBC.anaTransfer * mAC.anaTransfer ∧
-     (disc_m189_SyncFoundryECat (ComplexExt F)).equiv
+     (disc_sync_SyncFoundryECat (ComplexExt F)).equiv
        compFullC
-       ((disc_m189_SyncFoundryECat (ComplexExt F)).comp
-         ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map mAC)
-         ((disc_m189_CompileSyncSoCFunctor (ComplexExt F)).map mBC))) ∧
+       ((disc_sync_SyncFoundryECat (ComplexExt F)).comp
+         ((disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map mAC)
+         ((disc_sync_CompileSyncSoCFunctor (ComplexExt F)).map mBC))) ∧
     (compFull5.sta.clockSkew = GF5.z0 ∧
      compFull5.gdsii.lvsResidual = GF5.z0 ∧
      compFull5.gdsii.anaGainPex = mB5.anaTransfer * mA5.anaTransfer ∧
-     (disc_m189_SyncFoundryECat GF5).equiv
+     (disc_sync_SyncFoundryECat GF5).equiv
        compFull5
-       ((disc_m189_SyncFoundryECat GF5).comp
-         ((disc_m189_CompileSyncSoCFunctor GF5).map mA5)
-         ((disc_m189_CompileSyncSoCFunctor GF5).map mB5))) ∧
-    (((disc_m188_UniversalCompile (ComplexExt F)).map dC).1.bomCount =
+       ((disc_sync_SyncFoundryECat GF5).comp
+         ((disc_sync_CompileSyncSoCFunctor GF5).map mA5)
+         ((disc_sync_CompileSyncSoCFunctor GF5).map mB5))) ∧
+    (((disc_rtl_UniversalCompile (ComplexExt F)).map dC).1.bomCount =
        spec13GateCount spec13_full_soc_graph ∧
-     ((disc_m188_UniversalCompile (ComplexExt F)).map dC).2.pcellCount =
+     ((disc_rtl_UniversalCompile (ComplexExt F)).map dC).2.pcellCount =
        spec13GateCount spec13_full_soc_graph ∧
-     ((disc_m188_UniversalCompile GF5).map d5).1.sMat.s11 = GF5.z0 ∧
-     ((disc_m188_UniversalCompile GF5).map d5).2.sMat.s22 = GF5.z0 ∧
+     ((disc_rtl_UniversalCompile GF5).map d5).1.sMat.s11 = GF5.z0 ∧
+     ((disc_rtl_UniversalCompile GF5).map d5).2.sMat.s22 = GF5.z0 ∧
      spec13RegStageCount spec13_full_soc_graph = 27) := by
   have h189 := spec13_dual_carrier_foundry_efunctor_pipeline_compilation_certificate
     (spec13LowerGraphToSyncIr (A := portC) spec13_stageA_ingress_and_core)
@@ -1090,7 +1090,7 @@ theorem spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
                    (spec13NatCast s.pdk_target.vdd_mv)
                    (spec13NatCast s.pdk_target.grid_nm)
                    (spec13NatCast s.pcb_stackup.min_clearance_um)
-    let compiled5 := (disc_m189_CompileSyncSoCFunctor GF5).map
+    let compiled5 := (disc_sync_CompileSyncSoCFunctor GF5).map
                        (spec13LowerGraphToSyncIr (A := port5)
                          (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist))
     (spec13InferPorts s.graph = some (4, 4) ∧
@@ -1132,7 +1132,7 @@ theorem spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
       r_wire ωL_wire g_leak ωC_wire armBase Z_buf Y_buf t_intr Z_sink s1 s2).1
   have h3 := (spec13_complex_laplace_spef_llc_and_ac_kron_signoff_certificate σ ω).2.1
   have h4 := spec13_gf5_boucherot_bridged_t_svpwm_cordic_and_spef_bist_oracle_certificate
-  have h189 := disc_nof_m189_sync_mixed_signal_foundry_efunctor (K := GF5)
+  have h189 := disc_nof_sync_sync_mixed_signal_foundry_efunctor (K := GF5)
   let s := spec_multisystem_complex_spef_gf5_foundry_soc
   let port5 := spec13SoCPortObj GF5 (spec13NatCast s.clock_cts.period_ps)
                  (spec13NatCast s.pdk_target.vdd_mv)
@@ -1162,33 +1162,33 @@ end MultiSystemComplexSpefGf5FoundrySocSpec
 /-! ## Concrete `FieldLeanRat` `IEEE 1481 SPEF` `Π`-Model Moments & `125 MHz` STA Closure -/
 
 /-- Concrete `IEEE 1481 SPEF` O'Brien–Savarino `Π`-model (`C_near = 1/5`, `R_pi = 1/2`, `C_far = 3/10`). -/
-def spec13_concrete_spef_pi : m189g_SpefPiModel FieldLeanRat where
-  C_near := M189SyncMixedSocSpecs.qMk 1 5 (Nat.zero_lt_succ 4)
-  R_pi := M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
-  C_far := M189SyncMixedSocSpecs.qMk 3 10 (Nat.zero_lt_succ 9)
+def spec13_concrete_spef_pi : syncSpef_SpefPiModel FieldLeanRat where
+  C_near := SyncMixedSocSpecs.qMk 1 5 (Nat.zero_lt_succ 4)
+  R_pi := SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+  C_far := SyncMixedSocSpecs.qMk 3 10 (Nat.zero_lt_succ 9)
 
 /-- Stage-wise maximum combinational delays (ps) for `Spec 13` (`125 MHz`, `8000 ps` period):
     `1500 + 1400 + 1300 + 1000 = 5200 ps`. -/
 def spec13_stage_dmax : Nat → FieldLeanRat
-  | 0 => M189SyncMixedSocSpecs.qNat 1500
-  | 1 => M189SyncMixedSocSpecs.qNat 1400
-  | 2 => M189SyncMixedSocSpecs.qNat 1300
-  | _ => M189SyncMixedSocSpecs.qNat 1000
+  | 0 => SyncMixedSocSpecs.qNat 1500
+  | 1 => SyncMixedSocSpecs.qNat 1400
+  | 2 => SyncMixedSocSpecs.qNat 1300
+  | _ => SyncMixedSocSpecs.qNat 1000
 
 /-- Stage-wise minimum combinational delays (ps) for `Spec 13`: `160 + 150 + 140 + 130 = 580 ps`. -/
 def spec13_stage_dmin : Nat → FieldLeanRat
-  | 0 => M189SyncMixedSocSpecs.qNat 160
-  | 1 => M189SyncMixedSocSpecs.qNat 150
-  | 2 => M189SyncMixedSocSpecs.qNat 140
-  | _ => M189SyncMixedSocSpecs.qNat 130
+  | 0 => SyncMixedSocSpecs.qNat 160
+  | 1 => SyncMixedSocSpecs.qNat 150
+  | 2 => SyncMixedSocSpecs.qNat 140
+  | _ => SyncMixedSocSpecs.qNat 130
 
 /-- Concrete `4`-stage `125 MHz` `FieldLeanRat` STA timing DAG for `Spec 13`. -/
-def spec13_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
-  M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
-    (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-    (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
-    (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
-    (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80)
+def spec13_concrete_sta_dag : syncSta_StaTimingDag FieldLeanRat 4 :=
+  SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
+    (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 180)
+    (SyncMixedSocSpecs.qNat 50) (SyncMixedSocSpecs.qNat 8000)
+    (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 120)
+    (SyncMixedSocSpecs.qNat 120) (SyncMixedSocSpecs.qNat 80)
 
 /-- Concrete `Spec 13` SPEF 3-moment & `125 MHz` STA signoff certificate:
     - `m1 = C_near + C_far = 1/2`,
@@ -1198,73 +1198,73 @@ def spec13_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
     - Hold slack = `(50 + 580) - (120 + 80) = 430 ps > 0`. -/
 theorem spec13_concrete_spef_moments_and_sta_closure :
     let G := spec13_concrete_sta_dag
-    let p := M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
-               (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-               (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
-               (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
-               (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)
-    let combMax := m189c_pathCombDelayMax G p
-    let combMin := m189c_pathCombDelayMin G p
+    let p := SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
+               (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 180)
+               (SyncMixedSocSpecs.qNat 50) (SyncMixedSocSpecs.qNat 8000)
+               (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 120)
+               (SyncMixedSocSpecs.qNat 120) (SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)
+    let combMax := syncSta_pathCombDelayMax G p
+    let combMin := syncSta_pathCombDelayMin G p
     (∀ i : Fin 3,
       match i.val with
-      | 0 => m189g_piMoment1 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
-      | 1 => m189g_piMoment2 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk (-9) 200 (Nat.zero_lt_succ 199)
-      | _ => m189g_piMoment3 spec13_concrete_spef_pi = M189SyncMixedSocSpecs.qMk 27 4000 (Nat.zero_lt_succ 3999)) ∧
-    combMax = M189SyncMixedSocSpecs.qNat 5200 ∧
-    combMin = M189SyncMixedSocSpecs.qNat 580 ∧
-    (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) = M189SyncMixedSocSpecs.qNat 2420 ∧
-    M189SyncMixedSocSpecs.qNat 0 < (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) ∧
-    (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) = M189SyncMixedSocSpecs.qNat 430 ∧
-    M189SyncMixedSocSpecs.qNat 0 < (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) := by
+      | 0 => syncSpef_piMoment1 spec13_concrete_spef_pi = SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+      | 1 => syncSpef_piMoment2 spec13_concrete_spef_pi = SyncMixedSocSpecs.qMk (-9) 200 (Nat.zero_lt_succ 199)
+      | _ => syncSpef_piMoment3 spec13_concrete_spef_pi = SyncMixedSocSpecs.qMk 27 4000 (Nat.zero_lt_succ 3999)) ∧
+    combMax = SyncMixedSocSpecs.qNat 5200 ∧
+    combMin = SyncMixedSocSpecs.qNat 580 ∧
+    (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) = SyncMixedSocSpecs.qNat 2420 ∧
+    SyncMixedSocSpecs.qNat 0 < (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) ∧
+    (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) = SyncMixedSocSpecs.qNat 430 ∧
+    SyncMixedSocSpecs.qNat 0 < (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) := by
   dsimp only [spec13_concrete_sta_dag]
-  have hmax : m189c_pathCombDelayMax
-      (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
-        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80))
-      (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
-        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)) =
-      M189SyncMixedSocSpecs.qNat 5200 := by
-    rw [M189SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMax]
+  have hmax : syncSta_pathCombDelayMax
+      (SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 180)
+        (SyncMixedSocSpecs.qNat 50) (SyncMixedSocSpecs.qNat 8000)
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 120)
+        (SyncMixedSocSpecs.qNat 120) (SyncMixedSocSpecs.qNat 80))
+      (SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 180)
+        (SyncMixedSocSpecs.qNat 50) (SyncMixedSocSpecs.qNat 8000)
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 120)
+        (SyncMixedSocSpecs.qNat 120) (SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)) =
+      SyncMixedSocSpecs.qNat 5200 := by
+    rw [SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMax]
     rfl
-  have hmin : m189c_pathCombDelayMin
-      (M189SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
-        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80))
-      (M189SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 180)
-        (M189SyncMixedSocSpecs.qNat 50) (M189SyncMixedSocSpecs.qNat 8000)
-        (M189SyncMixedSocSpecs.qNat 0) (M189SyncMixedSocSpecs.qNat 120)
-        (M189SyncMixedSocSpecs.qNat 120) (M189SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)) =
-      M189SyncMixedSocSpecs.qNat 580 := by
-    rw [M189SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMin]
+  have hmin : syncSta_pathCombDelayMin
+      (SyncMixedSocSpecs.mkConcreteStaChain 4 spec13_stage_dmax spec13_stage_dmin
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 180)
+        (SyncMixedSocSpecs.qNat 50) (SyncMixedSocSpecs.qNat 8000)
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 120)
+        (SyncMixedSocSpecs.qNat 120) (SyncMixedSocSpecs.qNat 80))
+      (SyncMixedSocSpecs.mkConcreteStaPath 4 spec13_stage_dmax spec13_stage_dmin
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 180)
+        (SyncMixedSocSpecs.qNat 50) (SyncMixedSocSpecs.qNat 8000)
+        (SyncMixedSocSpecs.qNat 0) (SyncMixedSocSpecs.qNat 120)
+        (SyncMixedSocSpecs.qNat 120) (SyncMixedSocSpecs.qNat 80) 4 (Nat.le_refl 4)) =
+      SyncMixedSocSpecs.qNat 580 := by
+    rw [SyncMixedSocSpecs.mkConcreteStaChain_pathCombDelayMin]
     rfl
   have hsetup :
-      ((M189SyncMixedSocSpecs.qNat 8000 - M189SyncMixedSocSpecs.qNat 80 -
-          M189SyncMixedSocSpecs.qNat 120) -
-        (M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 5200)) =
-      M189SyncMixedSocSpecs.qNat 2420 := by
-    have h1 : M189SyncMixedSocSpecs.qNat 8000 - M189SyncMixedSocSpecs.qNat 80 =
-        M189SyncMixedSocSpecs.qNat 7920 := rfl
-    have h2 : M189SyncMixedSocSpecs.qNat 7920 - M189SyncMixedSocSpecs.qNat 120 =
-        M189SyncMixedSocSpecs.qNat 7800 := rfl
-    have h3 : M189SyncMixedSocSpecs.qNat 180 + M189SyncMixedSocSpecs.qNat 5200 =
-        M189SyncMixedSocSpecs.qNat 5380 := rfl
+      ((SyncMixedSocSpecs.qNat 8000 - SyncMixedSocSpecs.qNat 80 -
+          SyncMixedSocSpecs.qNat 120) -
+        (SyncMixedSocSpecs.qNat 180 + SyncMixedSocSpecs.qNat 5200)) =
+      SyncMixedSocSpecs.qNat 2420 := by
+    have h1 : SyncMixedSocSpecs.qNat 8000 - SyncMixedSocSpecs.qNat 80 =
+        SyncMixedSocSpecs.qNat 7920 := rfl
+    have h2 : SyncMixedSocSpecs.qNat 7920 - SyncMixedSocSpecs.qNat 120 =
+        SyncMixedSocSpecs.qNat 7800 := rfl
+    have h3 : SyncMixedSocSpecs.qNat 180 + SyncMixedSocSpecs.qNat 5200 =
+        SyncMixedSocSpecs.qNat 5380 := rfl
     rw [h1, h2, h3]; rfl
   have hhold :
-      ((M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 580) -
-        (M189SyncMixedSocSpecs.qNat 120 + M189SyncMixedSocSpecs.qNat 80)) =
-      M189SyncMixedSocSpecs.qNat 430 := by
-    have h1 : M189SyncMixedSocSpecs.qNat 50 + M189SyncMixedSocSpecs.qNat 580 =
-        M189SyncMixedSocSpecs.qNat 630 := rfl
-    have h2 : M189SyncMixedSocSpecs.qNat 120 + M189SyncMixedSocSpecs.qNat 80 =
-        M189SyncMixedSocSpecs.qNat 200 := rfl
+      ((SyncMixedSocSpecs.qNat 50 + SyncMixedSocSpecs.qNat 580) -
+        (SyncMixedSocSpecs.qNat 120 + SyncMixedSocSpecs.qNat 80)) =
+      SyncMixedSocSpecs.qNat 430 := by
+    have h1 : SyncMixedSocSpecs.qNat 50 + SyncMixedSocSpecs.qNat 580 =
+        SyncMixedSocSpecs.qNat 630 := rfl
+    have h2 : SyncMixedSocSpecs.qNat 120 + SyncMixedSocSpecs.qNat 80 =
+        SyncMixedSocSpecs.qNat 200 := rfl
     rw [h1, h2]; rfl
   refine ⟨fun ⟨i, hi⟩ => ?_, hmax, hmin, ?_, ?_, ?_, ?_⟩
   · match i with
@@ -1272,27 +1272,27 @@ theorem spec13_concrete_spef_moments_and_sta_closure :
     | 1 => rfl
     | 2 => rfl
     | n + 3 => exact False.elim (Nat.not_lt_zero n (Nat.lt_of_add_lt_add_right hi))
-  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hsetup
-  · rw [hmax]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 2419
-  · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
-  · rw [hmin]; dsimp only [M189SyncMixedSocSpecs.mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 429
+  · rw [hmax]; dsimp only [SyncMixedSocSpecs.mkConcreteStaChain]; exact hsetup
+  · rw [hmax]; dsimp only [SyncMixedSocSpecs.mkConcreteStaChain]; rw [hsetup]; exact Int.NonNeg.mk 2419
+  · rw [hmin]; dsimp only [SyncMixedSocSpecs.mkConcreteStaChain]; exact hhold
+  · rw [hmin]; dsimp only [SyncMixedSocSpecs.mkConcreteStaChain]; rw [hhold]; exact Int.NonNeg.mk 429
 
 /-- Non-zero physical operating-point certificate instantiating
     `spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate` with realistic non-zero
     `FieldLeanRat` parameters (`1, 2, 1/2`), non-zero `ComplexExt` phasors (`⟨1, 1⟩`), non-trivial
     `Bool` sink-address vectors, and non-zero `GF5` state `(GF5.z2, GF5.z3)`. -/
 theorem spec13_nonzero_physical_operating_certificate :
-    let r_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 1
-    let ωL_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 2
-    let g_leak : FieldLeanRat := M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
-    let ωC_wire : FieldLeanRat := M189SyncMixedSocSpecs.qNat 1
-    let σ : FieldLeanRat := M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
-    let ω : FieldLeanRat := M189SyncMixedSocSpecs.qNat 2
-    let armBase : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
-    let Z_buf : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
-    let Y_buf : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
-    let t_intr : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
-    let Z_sink : ComplexExt FieldLeanRat := ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 2⟩
+    let r_wire : FieldLeanRat := SyncMixedSocSpecs.qNat 1
+    let ωL_wire : FieldLeanRat := SyncMixedSocSpecs.qNat 2
+    let g_leak : FieldLeanRat := SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+    let ωC_wire : FieldLeanRat := SyncMixedSocSpecs.qNat 1
+    let σ : FieldLeanRat := SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)
+    let ω : FieldLeanRat := SyncMixedSocSpecs.qNat 2
+    let armBase : ComplexExt FieldLeanRat := ⟨SyncMixedSocSpecs.qNat 1, SyncMixedSocSpecs.qNat 1⟩
+    let Z_buf : ComplexExt FieldLeanRat := ⟨SyncMixedSocSpecs.qNat 2, SyncMixedSocSpecs.qNat 1⟩
+    let Y_buf : ComplexExt FieldLeanRat := ⟨SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), SyncMixedSocSpecs.qNat 1⟩
+    let t_intr : ComplexExt FieldLeanRat := ⟨SyncMixedSocSpecs.qNat 1, SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    let Z_sink : ComplexExt FieldLeanRat := ⟨SyncMixedSocSpecs.qNat 1, SyncMixedSocSpecs.qNat 2⟩
     let s1 : Fin 4 → Bool := fun i => Nat.beq i.val 0
     let s2 : Fin 4 → Bool := fun i => Nat.beq i.val 1
     let b0 := true; let b1 := false; let b2 := true; let b3 := false
@@ -1306,7 +1306,7 @@ theorem spec13_nonzero_physical_operating_certificate :
                    (spec13NatCast s.pdk_target.vdd_mv)
                    (spec13NatCast s.pdk_target.grid_nm)
                    (spec13NatCast s.pcb_stackup.min_clearance_um)
-    let compiled5 := (disc_m189_CompileSyncSoCFunctor GF5).map
+    let compiled5 := (disc_sync_CompileSyncSoCFunctor GF5).map
                        (spec13LowerGraphToSyncIr (A := port5)
                          (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist))
     (spec13InferPorts s.graph = some (4, 4) ∧
@@ -1344,17 +1344,17 @@ theorem spec13_nonzero_physical_operating_certificate :
          (.seq spec13_stageA_ingress_and_core spec13_stageB_egress_bist)).dieAreaUm2) :=
   spec_multisystem_complex_spef_gf5_foundry_soc_grand_certificate
     (F := FieldLeanRat)
-    (M189SyncMixedSocSpecs.qNat 1)
-    (M189SyncMixedSocSpecs.qNat 2)
-    (M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1))
-    (M189SyncMixedSocSpecs.qNat 1)
-    (M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1))
-    (M189SyncMixedSocSpecs.qNat 2)
-    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 1⟩
-    ⟨M189SyncMixedSocSpecs.qNat 2, M189SyncMixedSocSpecs.qNat 1⟩
-    ⟨M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), M189SyncMixedSocSpecs.qNat 1⟩
-    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
-    ⟨M189SyncMixedSocSpecs.qNat 1, M189SyncMixedSocSpecs.qNat 2⟩
+    (SyncMixedSocSpecs.qNat 1)
+    (SyncMixedSocSpecs.qNat 2)
+    (SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1))
+    (SyncMixedSocSpecs.qNat 1)
+    (SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1))
+    (SyncMixedSocSpecs.qNat 2)
+    ⟨SyncMixedSocSpecs.qNat 1, SyncMixedSocSpecs.qNat 1⟩
+    ⟨SyncMixedSocSpecs.qNat 2, SyncMixedSocSpecs.qNat 1⟩
+    ⟨SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1), SyncMixedSocSpecs.qNat 1⟩
+    ⟨SyncMixedSocSpecs.qNat 1, SyncMixedSocSpecs.qMk 1 2 (Nat.zero_lt_succ 1)⟩
+    ⟨SyncMixedSocSpecs.qNat 1, SyncMixedSocSpecs.qNat 2⟩
     (fun i : Fin 4 => Nat.beq i.val 0)
     (fun i : Fin 4 => Nat.beq i.val 1)
     true false true false true false true false

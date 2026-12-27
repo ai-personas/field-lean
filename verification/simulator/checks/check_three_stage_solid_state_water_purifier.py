@@ -757,7 +757,7 @@ def test_01_multivalent_z_squared_selectivity_and_colloid_shield_rational() -> N
 def test_02_axial_gf5_solid_state_check_valve_both_clocked_and_2core_continuous() -> None:
     """
     Audits Theorem 180.2 in exact `Fraction` arithmetic:
-      1. 5-step clocked axial wave `m180_axialFwd`: uniform `[+15, +15, +15, +15, +15]` adjacent-ring
+      1. 5-step clocked axial wave `ssp_axialFwd`: uniform `[+15, +15, +15, +15, +15]` adjacent-ring
          Wronskians, `[-15, -15, -15, -15, -15]` under phase reversal, and constant energy `10` at every step.
       2. 2-core continuous integer-tap realization `C_ax = [0, 1, 2, -2, -1]`, `S_ax = [-1, 0, 1, 2, -2]`:
          exact orthogonality `<C_ax, S_ax> = 0`, iso-energy norms `||C_ax||^2 = ||S_ax||^2 = 10`,

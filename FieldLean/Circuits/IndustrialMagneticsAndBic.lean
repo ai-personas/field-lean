@@ -11,120 +11,120 @@ universe u
 section InverseCoupledMultiPhaseVrmInductorRippleSlewBreakthroughModule
 
 /-- Constructive natural-number scalar embedding `Nat → F` over any `OrderedField F`. -/
-def m123_natCast {F : Type u} [OrderedField F] : Nat → F
+def invCpl_natCast {F : Type u} [OrderedField F] : Nat → F
   | 0 => 0
-  | n + 1 => m123_natCast n + 1
+  | n + 1 => invCpl_natCast n + 1
 
 /-- Uncoupled steady-state peak-to-peak switching current ripple `ΔI_rip = Λ_on / L`. -/
-def m123_uncoupled_ripple {F : Type u} [OrderedField F] (Lam_on L : F) : F :=
+def invCpl_uncoupled_ripple {F : Type u} [OrderedField F] (Lam_on L : F) : F :=
   Lam_on / L
 
 /-- Uncoupled load-step transient current slew rate `S_tr = V_tr / L`. -/
-def m123_uncoupled_slew {F : Type u} [OrderedField F] (V_tr L : F) : F :=
+def invCpl_uncoupled_slew {F : Type u} [OrderedField F] (V_tr L : F) : F :=
   V_tr / L
 
 /-- Two-phase symmetric coupled-inductor determinant `det([[L, ∓m], [∓m, L]]) = L² - m²`. -/
-def m123_ind_det {F : Type u} [OrderedField F] (L m : F) : F :=
+def invCpl_ind_det {F : Type u} [OrderedField F] (L m : F) : F :=
   sq L - sq m
 
 /-- Two-phase inverse-coupled quadratic form `iᵀ [[L, -m], [-m, L]] i = L i₁² - 2 m i₁ i₂ + L i₂²`. -/
-def m123_two_phase_quadratic_form {F : Type u} [OrderedField F] (L m i1 i2 : F) : F :=
+def invCpl_two_phase_quadratic_form {F : Type u} [OrderedField F] (L m i1 i2 : F) : F :=
   L * sq i1 - 2 * m * i1 * i2 + L * sq i2
 
 /-- Stored magnetic co-energy `W_mag = (1/2) (L i₁² - 2 m i₁ i₂ + L i₂²)` of an inverse-coupled pair. -/
-def m123_two_phase_magnetic_energy {F : Type u} [OrderedField F] (L m i1 i2 : F) : F :=
+def invCpl_two_phase_magnetic_energy {F : Type u} [OrderedField F] (L m i1 i2 : F) : F :=
   (L * sq i1) / 2 - m * (i1 * i2) + (L * sq i2) / 2
 
 /-- Magnetic coupling coefficient magnitude `k = m / L` (`M = -m = -k L` for inverse coupling). -/
-def m123_coupling_coeff {F : Type u} [OrderedField F] (L m : F) : F :=
+def invCpl_coupling_coeff {F : Type u} [OrderedField F] (L m : F) : F :=
   m / L
 
 /-- Two-phase inverse-coupled common-mode per-phase transient inductance `L_trans = L - m`. -/
-def m123_L_trans {F : Type u} [OrderedField F] (L m : F) : F :=
+def invCpl_L_trans {F : Type u} [OrderedField F] (L m : F) : F :=
   L - m
 
 /-- Two-phase direct positive-coupled common-mode per-phase transient inductance `L_trans_pos = L + m`. -/
-def m123_L_trans_pos {F : Type u} [OrderedField F] (L m : F) : F :=
+def invCpl_L_trans_pos {F : Type u} [OrderedField F] (L m : F) : F :=
   L + m
 
 /-- Equivalent steady-state per-phase ripple inductance of a two-phase interleaved inverse-coupled VRM:
     `L_ss(L, m, D) = (L² - m²) / (L - (D / (1 - D)) m)`. -/
-def m123_L_ss {F : Type u} [OrderedField F] (L m D : F) : F :=
+def invCpl_L_ss {F : Type u} [OrderedField F] (L m D : F) : F :=
   (sq L - sq m) / (L - (D / (1 - D)) * m)
 
 /-- Ripple-to-Transient Inductance Figure of Merit `FOM = L_ss / L_trans`. -/
-def m123_fom {F : Type u} [OrderedField F] (L_ss L_trans : F) : F :=
+def invCpl_fom {F : Type u} [OrderedField F] (L_ss L_trans : F) : F :=
   L_ss / L_trans
 
 /-- Net per-leg DC magnetic flux linkage `(L - m) I_dc` under balanced inverse-coupled DC bias. -/
-def m123_coupled_dc_flux {F : Type u} [OrderedField F] (L m I_dc : F) : F :=
+def invCpl_coupled_dc_flux {F : Type u} [OrderedField F] (L m I_dc : F) : F :=
   (L - m) * I_dc
 
 /-- Uncoupled per-leg DC magnetic flux linkage `L I_dc`. -/
-def m123_uncoupled_dc_flux {F : Type u} [OrderedField F] (L I_dc : F) : F :=
+def invCpl_uncoupled_dc_flux {F : Type u} [OrderedField F] (L I_dc : F) : F :=
   L * I_dc
 
 /-- Direct positive-coupled per-leg DC magnetic flux linkage `(L + m) I_dc`. -/
-def m123_pos_coupled_dc_flux {F : Type u} [OrderedField F] (L m I_dc : F) : F :=
+def invCpl_pos_coupled_dc_flux {F : Type u} [OrderedField F] (L m I_dc : F) : F :=
   (L + m) * I_dc
 
 /-- Per-phase DC saturation current limit `I_sat = B_sat_flux / (L - m)` with inverse coupling. -/
-def m123_I_sat_coupled {F : Type u} [OrderedField F] (B_sat_flux L m : F) : F :=
+def invCpl_I_sat_coupled {F : Type u} [OrderedField F] (B_sat_flux L m : F) : F :=
   B_sat_flux / (L - m)
 
 /-- Per-phase DC saturation current limit `I_sat = B_sat_flux / L` for an uncoupled inductor. -/
-def m123_I_sat_uncoupled {F : Type u} [OrderedField F] (B_sat_flux L : F) : F :=
+def invCpl_I_sat_uncoupled {F : Type u} [OrderedField F] (B_sat_flux L : F) : F :=
   B_sat_flux / L
 
 /-- Per-phase DC saturation current limit `I_sat = B_sat_flux / (L + m)` with direct positive coupling. -/
-def m123_I_sat_pos_coupled {F : Type u} [OrderedField F] (B_sat_flux L m : F) : F :=
+def invCpl_I_sat_pos_coupled {F : Type u} [OrderedField F] (B_sat_flux L m : F) : F :=
   B_sat_flux / (L + m)
 
 /-- `N`-phase symmetric all-to-all inverse-coupled inductance matrix entry (`L` on diagonal, `-m` off-diagonal). -/
-def m123_nphase_ind_entry {F : Type u} [OrderedField F] {N : Nat} (L m : F) (i j : Fin N) : F :=
+def invCpl_nphase_ind_entry {F : Type u} [OrderedField F] {N : Nat} (L m : F) (i j : Fin N) : F :=
   if i = j then L else -m
 
 /-- `N`-phase terminal voltage vector action `v_i = ∑_j L_{ij} di_j`. -/
-def m123_nphase_voltage {F : Type u} [OrderedField F] (N : Nat) (L m : F)
+def invCpl_nphase_voltage {F : Type u} [OrderedField F] (N : Nat) (L m : F)
     (di : Fin N → F) (i : Fin N) : F :=
-  finSum N (fun j => m123_nphase_ind_entry L m i j * di j)
+  finSum N (fun j => invCpl_nphase_ind_entry L m i j * di j)
 
 /-- `N`-phase common-mode transient inductance eigenvalue `L_trans_N = L - (N - 1) m`. -/
-def m123_nphase_L_trans {F : Type u} [OrderedField F] (N : Nat) (L m : F) : F :=
-  L - (m123_natCast N - 1) * m
+def invCpl_nphase_L_trans {F : Type u} [OrderedField F] (N : Nat) (L m : F) : F :=
+  L - (invCpl_natCast N - 1) * m
 
 /-- `N`-phase zero-sum differential ripple inductance eigenvalue `L_diff_N = L + m`. -/
-def m123_nphase_L_diff {F : Type u} [OrderedField F] (L m : F) : F :=
+def invCpl_nphase_L_diff {F : Type u} [OrderedField F] (L m : F) : F :=
   L + m
 
 /-- Self-inductance `L` of a symmetric 2-phase magnetic ladder core with outer-leg reluctance `R_leg`
     and differential shunt-rung reluctance `R_rung` (`N_t` turns per phase). -/
-def m123_ladder_L {F : Type u} [OrderedField F] (N_t R_leg R_rung : F) : F :=
+def invCpl_ladder_L {F : Type u} [OrderedField F] (N_t R_leg R_rung : F) : F :=
   (sq N_t * (R_leg + 2 * R_rung)) / (2 * (R_leg * R_rung))
 
 /-- Mutual inductance magnitude `m` of a symmetric 2-phase magnetic ladder core. -/
-def m123_ladder_m {F : Type u} [OrderedField F] (N_t R_leg R_rung : F) : F :=
+def invCpl_ladder_m {F : Type u} [OrderedField F] (N_t R_leg R_rung : F) : F :=
   (sq N_t * R_leg) / (2 * (R_leg * R_rung))
 
 /-- Peak VRM load-step / unloading voltage excursion `ΔV_peak = (ΔI_step² · L_eff) / (2 C_out)`. -/
-def m123_peak_voltage_excursion {F : Type u} [OrderedField F] (dI_step L_eff C_out : F) : F :=
+def invCpl_peak_voltage_excursion {F : Type u} [OrderedField F] (dI_step L_eff C_out : F) : F :=
   (sq dI_step * L_eff) / (2 * C_out)
 
 /-- Minimum required VRM output filter capacitance `C_out = (ΔI_step² · L_eff) / (2 ΔV_max)`. -/
-def m123_required_C_out {F : Type u} [OrderedField F] (dI_step L_eff dV_max : F) : F :=
+def invCpl_required_C_out {F : Type u} [OrderedField F] (dI_step L_eff dV_max : F) : F :=
   (sq dI_step * L_eff) / (2 * dV_max)
 
 /-- Exact field constant `5 = 4 + 1`. -/
-def m123_five {F : Type u} [OrderedField F] : F := (4 : F) + 1
+def invCpl_five {F : Type u} [OrderedField F] : F := (4 : F) + 1
 
 /-- Exact field constant `9 = 5 + 4`. -/
-def m123_nine {F : Type u} [OrderedField F] : F := m123_five + 4
+def invCpl_nine {F : Type u} [OrderedField F] : F := invCpl_five + 4
 
 /-- Exact field constant `11 = 9 + 2`. -/
-def m123_eleven {F : Type u} [OrderedField F] : F := m123_nine + 2
+def invCpl_eleven {F : Type u} [OrderedField F] : F := invCpl_nine + 2
 
 /-- Exact field constant `27 = 9 * 3`. -/
-def m123_twenty_seven {F : Type u} [OrderedField F] : F := m123_nine * 3
+def invCpl_twenty_seven {F : Type u} [OrderedField F] : F := invCpl_nine * 3
 
 /-! ### Part 1: Algebraic, Order, Modal, & Magnetic Reluctance Structural Lemmas -/
 
@@ -138,14 +138,14 @@ def m123_twenty_seven {F : Type u} [OrderedField F] : F := m123_nine * 3
 
 
 
-/-- **Lemma 123.10 (`m123_two_phase_quadratic_sum_of_squares`)**:
+/-- **Lemma 123.10 (`invCpl_two_phase_quadratic_sum_of_squares`)**:
     Exact sum-of-squares completion of the inverse-coupled quadratic form:
     `L i₁² - 2 m i₁ i₂ + L i₂² = (L - m)(i₁² + i₂²) + m (i₁ - i₂)²`. -/
-theorem m123_two_phase_quadratic_sum_of_squares {F : Type u} [OrderedField F]
+theorem invCpl_two_phase_quadratic_sum_of_squares {F : Type u} [OrderedField F]
     (L m i1 i2 : F) :
-    m123_two_phase_quadratic_form L m i1 i2 =
+    invCpl_two_phase_quadratic_form L m i1 i2 =
       (L - m) * (sq i1 + sq i2) + m * sq (i1 - i2) := by
-  unfold m123_two_phase_quadratic_form
+  unfold invCpl_two_phase_quadratic_form
   have h2 : ∀ x : F, (2 : F) * x = x + x := by
     intro x
     show (1 + 1) * x = x + x
@@ -203,10 +203,10 @@ theorem m123_two_phase_quadratic_sum_of_squares {F : Type u} [OrderedField F]
       _ = L * (sq i1 + sq i2) := by rw [sub_add_cancel]
   exact h_lhs.trans h_rhs.symm
 
-/-- **Lemma 123.11 (`m123_two_phase_cramer_solution`)**:
+/-- **Lemma 123.11 (`invCpl_two_phase_cramer_solution`)**:
     Exact Cramer-rule matrix inversion of the two-phase inverse-coupled terminal equations
     `L di₁ - m di₂ = v₁` and `-m di₁ + L di₂ = v₂` whenever `L² - m² ≠ 0`. -/
-theorem m123_two_phase_cramer_solution {F : Type u} [OrderedField F]
+theorem invCpl_two_phase_cramer_solution {F : Type u} [OrderedField F]
     {L m di1 di2 v1 v2 : F}
     (hdet : sq L - sq m ≠ 0)
     (hv1 : L * di1 - m * di2 = v1)
@@ -250,10 +250,10 @@ theorem m123_two_phase_cramer_solution {F : Type u} [OrderedField F]
       _ = inv (sq L - sq m) * ((sq L - sq m) * di2) := mul_assoc _ _ di2
       _ = inv (sq L - sq m) * (m * v1 + L * v2) := by rw [h_lin2]
 
-/-- **Lemma 123.12 (`m123_two_phase_sum_diff_modal_decoupling`)**:
+/-- **Lemma 123.12 (`invCpl_two_phase_sum_diff_modal_decoupling`)**:
     Exact common-mode / differential-mode diagonalization of two-phase inverse-coupled magnetics:
     `(L - m)(di₁ + di₂) = v₁ + v₂` and `(L + m)(di₁ - di₂) = v₁ - v₂`. -/
-theorem m123_two_phase_sum_diff_modal_decoupling {F : Type u} [OrderedField F]
+theorem invCpl_two_phase_sum_diff_modal_decoupling {F : Type u} [OrderedField F]
     {L m di1 di2 v1 v2 : F}
     (hv1 : L * di1 - m * di2 = v1)
     (hv2 : -m * di1 + L * di2 = v2) :
@@ -279,18 +279,18 @@ theorem m123_two_phase_sum_diff_modal_decoupling {F : Type u} [OrderedField F]
           rw [sub_add_sub_cancel (L * di1) (L * di2) (m * di1)]
       _ = L * di1 - m * di2 := sub_add_sub_cancel (L * di1) (m * di1) (m * di2)
 
-/-- **Lemma 123.13 (`m123_coupling_coeff_bounds_and_complement`)**:
+/-- **Lemma 123.13 (`invCpl_coupling_coeff_bounds_and_complement`)**:
     For `0 < m < L`, the coupling coefficient `k = m / L` satisfies `0 < k < 1`,
     `(1 - k) L = L - m`, and `(1 + k) L = L + m`. -/
-theorem m123_coupling_coeff_bounds_and_complement {F : Type u} [OrderedField F]
+theorem invCpl_coupling_coeff_bounds_and_complement {F : Type u} [OrderedField F]
     {L m : F} (hm : (0 : F) < m) (hmL : m < L) :
-    (0 : F) < m123_coupling_coeff L m ∧
-      m123_coupling_coeff L m < 1 ∧
-      (1 - m123_coupling_coeff L m) * L = L - m ∧
-      (1 + m123_coupling_coeff L m) * L = L + m := by
+    (0 : F) < invCpl_coupling_coeff L m ∧
+      invCpl_coupling_coeff L m < 1 ∧
+      (1 - invCpl_coupling_coeff L m) * L = L - m ∧
+      (1 + invCpl_coupling_coeff L m) * L = L + m := by
   have hL : (0 : F) < L := OrderedField.lt_trans hm hmL
   have hL_ne : L ≠ 0 := ne_of_gt hL
-  unfold m123_coupling_coeff
+  unfold invCpl_coupling_coeff
   refine ⟨div_pos hm hL, ?_, ?_, ?_⟩
   · apply (_root_.AxiomaticCircuits.shared_857_div_lt_iff_lt_mul hL).mpr
     rw [one_mul]
@@ -298,9 +298,9 @@ theorem m123_coupling_coeff_bounds_and_complement {F : Type u} [OrderedField F]
   · rw [sub_mul, one_mul, div_mul_cancel m hL_ne]
   · rw [add_mul, one_mul, div_mul_cancel m hL_ne]
 
-/-- **Lemma 123.14 (`m123_half_duty_ratio_eq_one`)**:
+/-- **Lemma 123.14 (`invCpl_half_duty_ratio_eq_one`)**:
     At symmetric `50%` duty cycle `D = 1 / 2`, `1 - D = 1 / 2`, `D / (1 - D) = 1`, and `1 - 2 D = 0`. -/
-theorem m123_half_duty_ratio_eq_one {F : Type u} [OrderedField F] :
+theorem invCpl_half_duty_ratio_eq_one {F : Type u} [OrderedField F] :
     (1 : F) - ((1 : F) / 2) = (1 : F) / 2 ∧
       ((1 : F) / 2) / ((1 : F) - ((1 : F) / 2)) = 1 ∧
       (1 : F) - (2 : F) * ((1 : F) / 2) = 0 := by
@@ -320,10 +320,10 @@ theorem m123_half_duty_ratio_eq_one {F : Type u} [OrderedField F] :
     exact _root_.AxiomaticCircuits.ord_div_self (ne_of_gt h_half_pos)
   · rw [h_two_half, sub_self]
 
-/-- **Lemma 123.15 (`m123_sub_half_duty_denom_pos`)**:
+/-- **Lemma 123.15 (`invCpl_sub_half_duty_denom_pos`)**:
     Across the entire non-overlapping interleaved regime `0 < D ≤ 1 / 2` with `0 < m < L`,
     `0 < 1 - D`, `0 < D / (1 - D) ≤ 1`, and `0 < L - (D / (1 - D)) m` hold unconditionally. -/
-theorem m123_sub_half_duty_denom_pos {F : Type u} [OrderedField F]
+theorem invCpl_sub_half_duty_denom_pos {F : Type u} [OrderedField F]
     {L m D : F} (hm : (0 : F) < m) (hmL : m < L)
     (hD_pos : (0 : F) < D) (hD_half : D ≤ (1 : F) / 2) :
     (0 : F) < 1 - D ∧
@@ -378,16 +378,16 @@ theorem m123_sub_half_duty_denom_pos {F : Type u} [OrderedField F]
       exact hmL
   exact ⟨h1D_pos, div_pos hD_pos h1D_pos, h_ratio_le, sub_pos_of_lt h_prod_lt_L⟩
 
-/-- **Lemma 123.16 (`m123_L_ss_at_half_duty`)**:
+/-- **Lemma 123.16 (`invCpl_L_ss_at_half_duty`)**:
     At `D = 1 / 2`, equivalent steady-state ripple inductance collapses to `L_ss(L, m, 1/2) = L + m > L`. -/
-theorem m123_L_ss_at_half_duty {F : Type u} [OrderedField F]
+theorem invCpl_L_ss_at_half_duty {F : Type u} [OrderedField F]
     {L m : F} (hm : (0 : F) < m) (hmL : m < L) :
-    m123_L_ss L m ((1 : F) / 2) = L + m ∧
-      L < m123_L_ss L m ((1 : F) / 2) := by
+    invCpl_L_ss L m ((1 : F) / 2) = L + m ∧
+      L < invCpl_L_ss L m ((1 : F) / 2) := by
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
-  have h_eval : m123_L_ss L m ((1 : F) / 2) = L + m := by
-    unfold m123_L_ss
-    rw [m123_half_duty_ratio_eq_one.2.1, one_mul, _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq,
+  have h_eval : invCpl_L_ss L m ((1 : F) / 2) = L + m := by
+    unfold invCpl_L_ss
+    rw [invCpl_half_duty_ratio_eq_one.2.1, one_mul, _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq,
         mul_comm (L - m) (L + m), mul_div_cancel_right (L + m) (ne_of_gt hLm_pos)]
   refine ⟨h_eval, ?_⟩
   rw [h_eval]
@@ -395,17 +395,17 @@ theorem m123_L_ss_at_half_duty {F : Type u} [OrderedField F]
   rw [add_zero] at h
   exact h
 
-/-- **Lemma 123.17 (`m123_two_phase_discrete_magnetic_energy_balance`)**:
+/-- **Lemma 123.17 (`invCpl_two_phase_discrete_magnetic_energy_balance`)**:
     Exact midpoint discrete-gradient energy conservation for a two-phase inverse-coupled inductor
     over any time step `(i₁₀, i₂₀) → (i₁₁, i₂₁)` (zero numerical energy drift, zero calculus postulated). -/
-theorem m123_two_phase_discrete_magnetic_energy_balance {F : Type u} [OrderedField F]
+theorem invCpl_two_phase_discrete_magnetic_energy_balance {F : Type u} [OrderedField F]
     {L m i1_0 i1_1 i2_0 i2_1 v1 v2 : F}
     (hv1 : v1 = L * (i1_1 - i1_0) - m * (i2_1 - i2_0))
     (hv2 : v2 = -m * (i1_1 - i1_0) + L * (i2_1 - i2_0)) :
-    m123_two_phase_magnetic_energy L m i1_1 i2_1 -
-      m123_two_phase_magnetic_energy L m i1_0 i2_0 =
+    invCpl_two_phase_magnetic_energy L m i1_1 i2_1 -
+      invCpl_two_phase_magnetic_energy L m i1_0 i2_0 =
       v1 * ((i1_1 + i1_0) / 2) + v2 * ((i2_1 + i2_0) / 2) := by
-  unfold m123_two_phase_magnetic_energy
+  unfold invCpl_two_phase_magnetic_energy
   let m1 : F := (i1_1 + i1_0) / 2
   let m2 : F := (i2_1 + i2_0) / 2
   let d1 : F := i1_1 - i1_0
@@ -447,22 +447,22 @@ theorem m123_two_phase_discrete_magnetic_energy_balance {F : Type u} [OrderedFie
             ← add_mul (-m * d1) (L * d2) m2]
     _ = v1 * m1 + v2 * m2 := by rw [← hv1, ← hv2]
 
-/-- **Lemma 123.18 (`m123_finSum_const`)**:
-    Summing a constant `c` over `Fin N` evaluates to `m123_natCast N * c`. -/
-theorem m123_finSum_const {F : Type u} [OrderedField F] :
-    ∀ (N : Nat) (c : F), finSum N (fun _ => c) = m123_natCast N * c
+/-- **Lemma 123.18 (`invCpl_finSum_const`)**:
+    Summing a constant `c` over `Fin N` evaluates to `invCpl_natCast N * c`. -/
+theorem invCpl_finSum_const {F : Type u} [OrderedField F] :
+    ∀ (N : Nat) (c : F), finSum N (fun _ => c) = invCpl_natCast N * c
   | 0, c => (zero_mul c).symm
   | n + 1, c => by
-    show finSum n (fun _ => c) + c = (m123_natCast n + 1) * c
-    rw [m123_finSum_const n c, add_mul, one_mul]
+    show finSum n (fun _ => c) + c = (invCpl_natCast n + 1) * c
+    rw [invCpl_finSum_const n c, add_mul, one_mul]
 
-/-- **Lemma 123.19 (`m123_nphase_voltage_closed_form`)**:
+/-- **Lemma 123.19 (`invCpl_nphase_voltage_closed_form`)**:
     Closed-form action of the `N`-phase symmetric all-to-all inverse-coupled inductance matrix:
     `v_i = (L + m) di_i - m (∑_j di_j)` for every phase `i : Fin N` and arbitrary current slew vector `di`. -/
-theorem m123_nphase_voltage_closed_form {F : Type u} [OrderedField F]
+theorem invCpl_nphase_voltage_closed_form {F : Type u} [OrderedField F]
     (N : Nat) (L m : F) (di : Fin N → F) (i : Fin N) :
-    m123_nphase_voltage N L m di i = (L + m) * di i - m * finSum N di := by
-  unfold m123_nphase_voltage m123_nphase_ind_entry
+    invCpl_nphase_voltage N L m di i = (L + m) * di i - m * finSum N di := by
+  unfold invCpl_nphase_voltage invCpl_nphase_ind_entry
   have h_pt : ∀ j : Fin N,
       (if i = j then L else -m) * di j =
         (if i = j then (L + m) * di j else 0) - m * di j := by
@@ -480,11 +480,11 @@ theorem m123_nphase_voltage_closed_form {F : Type u} [OrderedField F]
     _ = (L + m) * di i - m * finSum N di := by
         rw [finSum_ite_eq N i (fun j => (L + m) * di j), ← mul_finSum N m di]
 
-/-- **Lemma 123.20 (`m123_ladder_core_passive_rung_synthesis`)**:
+/-- **Lemma 123.20 (`invCpl_ladder_core_passive_rung_synthesis`)**:
     Exact passive synthesis of any target coupling coefficient `0 < k_target < 1` on a ladder magnetic core
     with outer-leg reluctance `R_leg > 0` by gapping the center leakage rung to
     `R_rung = (R_leg (1 - k_target)) / (2 k_target) > 0`. -/
-theorem m123_ladder_core_passive_rung_synthesis {F : Type u} [OrderedField F]
+theorem invCpl_ladder_core_passive_rung_synthesis {F : Type u} [OrderedField F]
     {R_leg k_target : F} (hR_leg : (0 : F) < R_leg)
     (hk_pos : (0 : F) < k_target) (hk_lt1 : k_target < 1) :
     let R_rung := (R_leg * (1 - k_target)) / (2 * k_target)
@@ -510,29 +510,29 @@ theorem m123_ladder_core_passive_rung_synthesis {F : Type u} [OrderedField F]
         mul_sub R_leg 1 k_target, mul_one, add_comm (R_leg * k_target), sub_add_cancel]
   rw [h_two_rung, h_denom]
   have hRk_ne : R_leg / k_target ≠ 0 := ne_of_gt (div_pos hR_leg hk_pos)
-  apply m123_div_eq_of_mul_eq hRk_ne
+  apply invCpl_div_eq_of_mul_eq hRk_ne
   rw [mul_comm (R_leg / k_target) k_target]
   exact mul_div_cancel_left R_leg hk_ne
 
-/-- **Lemma 123.21 (`m123_rational_witness_arithmetic`)**:
+/-- **Lemma 123.21 (`invCpl_rational_witness_arithmetic`)**:
     Exact rational-field identities for the `(L = 5, m = 4, D = 1/2, D = 1/4)` AI GPU VRM witness
     over any `OrderedField F`. -/
-theorem m123_rational_witness_arithmetic (F : Type u) [OrderedField F] :
-    (0 : F) < m123_five ∧
-      (4 : F) < m123_five ∧
-      m123_five - (4 : F) = 1 ∧
+theorem invCpl_rational_witness_arithmetic (F : Type u) [OrderedField F] :
+    (0 : F) < invCpl_five ∧
+      (4 : F) < invCpl_five ∧
+      invCpl_five - (4 : F) = 1 ∧
       ((1 : F) / 4) / ((1 : F) - ((1 : F) / 4)) = (1 : F) / 3 ∧
-      (m123_five - ((1 : F) / 3) * (4 : F)) * 3 = m123_eleven ∧
-      (m123_eleven : F) < m123_twenty_seven := by
+      (invCpl_five - ((1 : F) / 3) * (4 : F)) * 3 = invCpl_eleven ∧
+      (invCpl_eleven : F) < invCpl_twenty_seven := by
   have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-  have h5_pos : (0 : F) < m123_five := add_pos four_pos h01
-  have h4_lt_5 : (4 : F) < m123_five := by
-    unfold m123_five
+  have h5_pos : (0 : F) < invCpl_five := add_pos four_pos h01
+  have h4_lt_5 : (4 : F) < invCpl_five := by
+    unfold invCpl_five
     have h := OrderedField.add_lt_add_left h01 (4 : F)
     rw [add_zero] at h
     exact h
-  have h5_sub_4 : m123_five - (4 : F) = 1 := by
-    unfold m123_five
+  have h5_sub_4 : invCpl_five - (4 : F) = 1 := by
+    unfold invCpl_five
     rw [add_comm (4 : F) 1, add_sub_cancel]
   have h3_add_1 : (3 : F) + 1 = 4 := by
     show ((OrderedField.one + OrderedField.one) + OrderedField.one) + OrderedField.one =
@@ -546,9 +546,9 @@ theorem m123_rational_witness_arithmetic (F : Type u) [OrderedField F] :
   have h_quarter_ratio : ((1 : F) / 4) / ((1 : F) - ((1 : F) / 4)) = (1 : F) / 3 := by
     rw [h1_sub_q]
     exact _root_.AxiomaticCircuits.shared_4_div_div_cancel_common 1 h3_ne four_ne_zero
-  have h_five_mul_3 : (m123_five - ((1 : F) / 3) * (4 : F)) * 3 = m123_eleven := by
-    rw [sub_mul, m123_div_mul_eq_mul_div 1 4 3, one_mul, div_mul_cancel 4 h3_ne]
-    let five : F := m123_five
+  have h_five_mul_3 : (invCpl_five - ((1 : F) / 3) * (4 : F)) * 3 = invCpl_eleven := by
+    rw [sub_mul, invCpl_div_mul_eq_mul_div 1 4 3, one_mul, div_mul_cancel 4 h3_ne]
+    let five : F := invCpl_five
     have h3_eq : (3 : F) = (1 + 1) + 1 := rfl
     calc five * (3 : F) - (4 : F)
       _ = ((five + five) + five) - (4 : F) := by
@@ -560,55 +560,55 @@ theorem m123_rational_witness_arithmetic (F : Type u) [OrderedField F] :
       _ = (five + ((4 : F) + 1)) + (1 : F) := rfl
       _ = (five + (4 : F)) + ((1 : F) + 1) := by
           rw [← add_assoc five (4 : F) 1, add_assoc (five + (4 : F)) (1 : F) 1]
-      _ = (m123_eleven : F) := rfl
-  have h9_pos : (0 : F) < m123_nine := add_pos h5_pos four_pos
-  have h11_lt_27 : (m123_eleven : F) < m123_twenty_seven := by
+      _ = (invCpl_eleven : F) := rfl
+  have h9_pos : (0 : F) < invCpl_nine := add_pos h5_pos four_pos
+  have h11_lt_27 : (invCpl_eleven : F) < invCpl_twenty_seven := by
     have h2_pos : (0 : F) < 2 := two_pos
-    have h2_lt_9 : (2 : F) < m123_nine := by
+    have h2_lt_9 : (2 : F) < invCpl_nine := by
       have h2_lt_4 : (2 : F) < 4 := by
         show (2 : F) < 2 + 2
         have h := OrderedField.add_lt_add_left h2_pos (2 : F)
         rw [add_zero] at h
         exact h
-      have h4_lt_9 : (4 : F) < m123_nine := by
-        unfold m123_nine
-        rw [add_comm m123_five 4]
+      have h4_lt_9 : (4 : F) < invCpl_nine := by
+        unfold invCpl_nine
+        rw [add_comm invCpl_five 4]
         have h := OrderedField.add_lt_add_left h5_pos (4 : F)
         rw [add_zero] at h
         exact h
       exact OrderedField.lt_trans h2_lt_4 h4_lt_9
-    have h11_lt_18 : (m123_eleven : F) < m123_nine + m123_nine :=
-      OrderedField.add_lt_add_left h2_lt_9 m123_nine
-    have h18_lt_27 : (m123_nine : F) + m123_nine < m123_twenty_seven := by
-      unfold m123_twenty_seven
+    have h11_lt_18 : (invCpl_eleven : F) < invCpl_nine + invCpl_nine :=
+      OrderedField.add_lt_add_left h2_lt_9 invCpl_nine
+    have h18_lt_27 : (invCpl_nine : F) + invCpl_nine < invCpl_twenty_seven := by
+      unfold invCpl_twenty_seven
       have h3_eq : (3 : F) = (1 + 1) + 1 := rfl
-      rw [h3_eq, mul_add m123_nine (1 + 1) 1, mul_add m123_nine 1 1, mul_one]
-      have h := OrderedField.add_lt_add_left h9_pos (m123_nine + m123_nine)
+      rw [h3_eq, mul_add invCpl_nine (1 + 1) 1, mul_add invCpl_nine 1 1, mul_one]
+      have h := OrderedField.add_lt_add_left h9_pos (invCpl_nine + invCpl_nine)
       rw [add_zero] at h
       exact h
     exact OrderedField.lt_trans h11_lt_18 h18_lt_27
   exact ⟨h5_pos, h4_lt_5, h5_sub_4, h_quarter_ratio, h_five_mul_3, h11_lt_27⟩
 
-/-! ### Part 2: Twelve Flagship `invented_m123_*` Breakthrough Theorems -/
+/-! ### Part 2: Twelve Flagship `invented_invCpl_*` Breakthrough Theorems -/
 
-/-- **Flagship Theorem 123.1 (`invented_m123_uncoupled_inductor_ripple_vs_transient_slew_product_invariance_nogo`)**:
+/-- **Flagship Theorem 123.1 (`invented_invCpl_uncoupled_inductor_ripple_vs_transient_slew_product_invariance_nogo`)**:
     **Uncoupled Ripple-vs-Transient-Slew Lock-In No-Go Theorem**:
     For any uncoupled power inductor `L > 0` under fixed switching volt-seconds `Λ_on > 0` and
     load-step transient voltage `V_tr > 0`, steady-state ripple `ΔI_rip = Λ_on / L` and transient
     slew rate `S_tr = V_tr / L` are trapped in the `L`-invariant constant ratio `S_tr / ΔI_rip = V_tr / Λ_on`;
     reducing steady-state ripple via any `L₂ > L₁` inevitably slows transient slew by the exact same factor. -/
-theorem invented_m123_uncoupled_inductor_ripple_vs_transient_slew_product_invariance_nogo
+theorem invented_invCpl_uncoupled_inductor_ripple_vs_transient_slew_product_invariance_nogo
     {F : Type u} [OrderedField F]
     {L L1 L2 Lam_on V_tr : F}
     (hL : (0 : F) < L) (hL1 : (0 : F) < L1) (hL12 : L1 < L2)
     (hLam : (0 : F) < Lam_on) (hVtr : (0 : F) < V_tr) :
-    (m123_uncoupled_slew V_tr L) / (m123_uncoupled_ripple Lam_on L) = V_tr / Lam_on ∧
-      (m123_uncoupled_slew V_tr L1) / (m123_uncoupled_ripple Lam_on L1) =
-        (m123_uncoupled_slew V_tr L2) / (m123_uncoupled_ripple Lam_on L2) ∧
-      m123_uncoupled_ripple Lam_on L2 < m123_uncoupled_ripple Lam_on L1 ∧
-      m123_uncoupled_slew V_tr L2 < m123_uncoupled_slew V_tr L1 := by
+    (invCpl_uncoupled_slew V_tr L) / (invCpl_uncoupled_ripple Lam_on L) = V_tr / Lam_on ∧
+      (invCpl_uncoupled_slew V_tr L1) / (invCpl_uncoupled_ripple Lam_on L1) =
+        (invCpl_uncoupled_slew V_tr L2) / (invCpl_uncoupled_ripple Lam_on L2) ∧
+      invCpl_uncoupled_ripple Lam_on L2 < invCpl_uncoupled_ripple Lam_on L1 ∧
+      invCpl_uncoupled_slew V_tr L2 < invCpl_uncoupled_slew V_tr L1 := by
   have hL2 : (0 : F) < L2 := OrderedField.lt_trans hL1 hL12
-  unfold m123_uncoupled_slew m123_uncoupled_ripple
+  unfold invCpl_uncoupled_slew invCpl_uncoupled_ripple
   have h_ratio_L : (V_tr / L) / (Lam_on / L) = V_tr / Lam_on :=
     _root_.AxiomaticCircuits.shared_4_div_div_cancel_common V_tr (ne_of_gt hLam) (ne_of_gt hL)
   have h_ratio_L1 : (V_tr / L1) / (Lam_on / L1) = V_tr / Lam_on :=
@@ -619,24 +619,24 @@ theorem invented_m123_uncoupled_inductor_ripple_vs_transient_slew_product_invari
     _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left hLam hL1 hL12,
     _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left hVtr hL1 hL12⟩
 
-/-- **Flagship Theorem 123.2 (`invented_m123_inverse_coupled_two_phase_inductance_matrix_strict_positive_definiteness`)**:
+/-- **Flagship Theorem 123.2 (`invented_invCpl_inverse_coupled_two_phase_inductance_matrix_strict_positive_definiteness`)**:
     **Strict Positive-Definiteness & Passive Magnetic Core Realizability**:
     For a symmetric two-phase inverse-coupled inductor `[[L, -m], [-m, L]]` with `0 < m < L`,
     `det = L² - m² = (L - m)(L + m) > 0` and `0 < L i₁² - 2 m i₁ i₂ + L i₂²` strictly for every
     non-zero current state `(i₁, i₂) ≠ (0, 0)`. -/
-theorem invented_m123_inverse_coupled_two_phase_inductance_matrix_strict_positive_definiteness
+theorem invented_invCpl_inverse_coupled_two_phase_inductance_matrix_strict_positive_definiteness
     {F : Type u} [OrderedField F]
     {L m i1 i2 : F}
     (hm : (0 : F) < m) (hmL : m < L)
     (h_nz : (i1, i2) ≠ ((0 : F), (0 : F))) :
-    m123_ind_det L m = (L - m) * (L + m) ∧
-      (0 : F) < m123_ind_det L m ∧
+    invCpl_ind_det L m = (L - m) * (L + m) ∧
+      (0 : F) < invCpl_ind_det L m ∧
       (0 : F) < L * sq i1 - 2 * m * i1 * i2 + L * sq i2 := by
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
   have hL_pos : (0 : F) < L := OrderedField.lt_trans hm hmL
   have hLpM_pos : (0 : F) < L + m := add_pos hL_pos hm
-  have h_det_fac : m123_ind_det L m = (L - m) * (L + m) := _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq L m
-  have h_det_pos : (0 : F) < m123_ind_det L m := by
+  have h_det_fac : invCpl_ind_det L m = (L - m) * (L + m) := _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq L m
+  have h_det_pos : (0 : F) < invCpl_ind_det L m := by
     rw [h_det_fac]
     exact OrderedField.mul_pos hLm_pos hLpM_pos
   have h_sum_sq_pos : (0 : F) < sq i1 + sq i2 := by
@@ -661,34 +661,34 @@ theorem invented_m123_inverse_coupled_two_phase_inductance_matrix_strict_positiv
             exfalso
             apply h_nz
             rw [hi1_eq, hi2_eq]
-  have h_q_pos : (0 : F) < m123_two_phase_quadratic_form L m i1 i2 := by
-    rw [m123_two_phase_quadratic_sum_of_squares L m i1 i2]
+  have h_q_pos : (0 : F) < invCpl_two_phase_quadratic_form L m i1 i2 := by
+    rw [invCpl_two_phase_quadratic_sum_of_squares L m i1 i2]
     exact add_pos_of_pos_of_nonneg
       (OrderedField.mul_pos hLm_pos h_sum_sq_pos)
       (mul_nonneg (le_of_lt hm) (sq_nonneg (i1 - i2)))
   exact ⟨h_det_fac, h_det_pos, h_q_pos⟩
 
-/-- **Flagship Theorem 123.3 (`invented_m123_common_mode_load_step_transient_inductance_reduction`)**:
+/-- **Flagship Theorem 123.3 (`invented_invCpl_common_mode_load_step_transient_inductance_reduction`)**:
     **Common-Mode Load-Step Transient Inductance Reduction & Slew Acceleration**:
     Under a simultaneous load-step transient (`di₁ = di₂ = di_cm`, `v₁ = v₂ = V_tr > 0`) with `0 < m < L`,
     both phases exhibit effective transient inductance `L_trans = L - m < L`, accelerating transient
     slew rate `di_cm = V_tr / (L - m) > V_tr / L` by exact factor `L / (L - m) = 1 / (1 - k)`. -/
-theorem invented_m123_common_mode_load_step_transient_inductance_reduction
+theorem invented_invCpl_common_mode_load_step_transient_inductance_reduction
     {F : Type u} [OrderedField F]
     {L m di_cm V_tr : F}
     (hm : (0 : F) < m) (hmL : m < L) (hVtr : (0 : F) < V_tr)
     (hv1 : L * di_cm - m * di_cm = V_tr) :
-    m123_L_trans L m * di_cm = V_tr ∧
-      (0 : F) < m123_L_trans L m ∧
-      m123_L_trans L m < L ∧
-      di_cm = V_tr / m123_L_trans L m ∧
+    invCpl_L_trans L m * di_cm = V_tr ∧
+      (0 : F) < invCpl_L_trans L m ∧
+      invCpl_L_trans L m < L ∧
+      di_cm = V_tr / invCpl_L_trans L m ∧
       V_tr / L < di_cm ∧
       di_cm / (V_tr / L) = L / (L - m) ∧
-      L / (L - m) = (1 : F) / (1 - m123_coupling_coeff L m) := by
-  unfold m123_L_trans
+      L / (L - m) = (1 : F) / (1 - invCpl_coupling_coeff L m) := by
+  unfold invCpl_L_trans
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
   have hL_pos : (0 : F) < L := OrderedField.lt_trans hm hmL
-  have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
+  have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
   have h_cm_eq : (L - m) * di_cm = V_tr := by
     rw [sub_mul]
     exact hv1
@@ -700,23 +700,23 @@ theorem invented_m123_common_mode_load_step_transient_inductance_reduction
   have h_ratio : di_cm / (V_tr / L) = L / (L - m) := by
     rw [h_dicm]
     have hVL_ne : V_tr / L ≠ 0 := ne_of_gt (div_pos hVtr hL_pos)
-    apply m123_div_eq_of_mul_eq hVL_ne
+    apply invCpl_div_eq_of_mul_eq hVL_ne
     calc (V_tr / L) * (L / (L - m))
       _ = ((V_tr / L) * L) / (L - m) := by
           rw [div_eq_mul_inv L (L - m), ← mul_assoc, ← div_eq_mul_inv]
       _ = V_tr / (L - m) := by rw [div_mul_cancel V_tr (ne_of_gt hL_pos)]
-  have h_k_form : L / (L - m) = (1 : F) / (1 - m123_coupling_coeff L m) := by
-    have hk := m123_coupling_coeff_bounds_and_complement hm hmL
-    have h1k_pos : (0 : F) < 1 - m123_coupling_coeff L m := sub_pos_of_lt hk.2.1
-    apply m123_div_eq_of_mul_eq (ne_of_gt hLm_pos)
+  have h_k_form : L / (L - m) = (1 : F) / (1 - invCpl_coupling_coeff L m) := by
+    have hk := invCpl_coupling_coeff_bounds_and_complement hm hmL
+    have h1k_pos : (0 : F) < 1 - invCpl_coupling_coeff L m := sub_pos_of_lt hk.2.1
+    apply invCpl_div_eq_of_mul_eq (ne_of_gt hLm_pos)
     rw [← hk.2.2.1]
-    calc ((1 - m123_coupling_coeff L m) * L) * ((1 : F) / (1 - m123_coupling_coeff L m))
-      _ = L * ((1 - m123_coupling_coeff L m) * ((1 : F) / (1 - m123_coupling_coeff L m))) := by
-          rw [mul_comm (1 - m123_coupling_coeff L m) L, mul_assoc]
+    calc ((1 - invCpl_coupling_coeff L m) * L) * ((1 : F) / (1 - invCpl_coupling_coeff L m))
+      _ = L * ((1 - invCpl_coupling_coeff L m) * ((1 : F) / (1 - invCpl_coupling_coeff L m))) := by
+          rw [mul_comm (1 - invCpl_coupling_coeff L m) L, mul_assoc]
       _ = L := by rw [mul_div_cancel_left 1 (ne_of_gt h1k_pos), mul_one]
   exact ⟨h_cm_eq, hLm_pos, hLm_lt_L, h_dicm, h_slew_gt, h_ratio, h_k_form⟩
 
-/-- **Flagship Theorem 123.4 (`invented_m123_steady_state_interleaved_equivalent_ripple_inductance_formula`)**:
+/-- **Flagship Theorem 123.4 (`invented_invCpl_steady_state_interleaved_equivalent_ripple_inductance_formula`)**:
     **Steady-State Interleaved Equivalent Ripple Inductance Formula**:
     From `L di₁ - m di₂ = v₁` and `-m di₁ + L di₂ = v₂` during Phase-1 ON
     (`v₁ = (1 - D) V_in`, `v₂ = -D V_in`, `0 < D < 1`, `0 < m < L`, `0 < V_in`),
@@ -725,7 +725,7 @@ theorem invented_m123_common_mode_load_step_transient_inductance_reduction
     across `0 < D ≤ 1 / 2`, `L - (D / (1 - D)) m > 0` and `L_trans < L_ss` hold unconditionally,
     and `L < L_ss` holds strictly iff `m < (D / (1 - D)) L` (including unconditionally at `D = 1 / 2`
     and for all `1 / 2 ≤ D < 1` with positive denominator). -/
-theorem invented_m123_steady_state_interleaved_equivalent_ripple_inductance_formula
+theorem invented_invCpl_steady_state_interleaved_equivalent_ripple_inductance_formula
     {F : Type u} [OrderedField F]
     {L m D V_in di1 di2 v1 v2 : F}
     (hm : (0 : F) < m) (hmL : m < L)
@@ -734,11 +734,11 @@ theorem invented_m123_steady_state_interleaved_equivalent_ripple_inductance_form
     (hv1_eq : L * di1 - m * di2 = v1) (hv2_eq : -m * di1 + L * di2 = v2) :
     di1 = inv (sq L - sq m) * (L * v1 + m * v2) ∧
       ((0 : F) < v1) ∧
-      ((0 : F) < L - (D / (1 - D)) * m → di1 = v1 / m123_L_ss L m D) ∧
+      ((0 : F) < L - (D / (1 - D)) * m → di1 = v1 / invCpl_L_ss L m D) ∧
       (D ≤ (1 : F) / 2 →
-        (0 : F) < L - (D / (1 - D)) * m ∧ m123_L_trans L m < m123_L_ss L m D) ∧
+        (0 : F) < L - (D / (1 - D)) * m ∧ invCpl_L_trans L m < invCpl_L_ss L m D) ∧
       ((0 : F) < L - (D / (1 - D)) * m →
-        (L < m123_L_ss L m D ↔ m < (D / (1 - D)) * L)) := by
+        (L < invCpl_L_ss L m D ↔ m < (D / (1 - D)) * L)) := by
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
   have hL_pos : (0 : F) < L := OrderedField.lt_trans hm hmL
   have hLpM_pos : (0 : F) < L + m := add_pos hL_pos hm
@@ -746,7 +746,7 @@ theorem invented_m123_steady_state_interleaved_equivalent_ripple_inductance_form
     rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq]
     exact OrderedField.mul_pos hLm_pos hLpM_pos
   have hdet_ne : sq L - sq m ≠ 0 := ne_of_gt hdet_pos
-  have hcramer := (m123_two_phase_cramer_solution hdet_ne hv1_eq hv2_eq).1
+  have hcramer := (invCpl_two_phase_cramer_solution hdet_ne hv1_eq hv2_eq).1
   have h1D_pos : (0 : F) < 1 - D := sub_pos_of_lt hD1
   have h1D_ne : 1 - D ≠ 0 := ne_of_gt h1D_pos
   have hv1_pos : (0 : F) < v1 := by
@@ -760,10 +760,10 @@ theorem invented_m123_steady_state_interleaved_equivalent_ripple_inductance_form
   refine ⟨hcramer, hv1_pos, ?_, ?_, ?_⟩
   · intro h_denom
     have h_denom_ne : L - (D / (1 - D)) * m ≠ 0 := ne_of_gt h_denom
-    have hLss_pos : (0 : F) < m123_L_ss L m D := div_pos hdet_pos h_denom
+    have hLss_pos : (0 : F) < invCpl_L_ss L m D := div_pos hdet_pos h_denom
     apply (eq_div_iff_mul_eq (ne_of_gt hLss_pos)).mpr
     rw [hcramer, h_num]
-    unfold m123_L_ss
+    unfold invCpl_L_ss
     calc ((sq L - sq m) / (L - (D / (1 - D)) * m)) *
            (inv (sq L - sq m) * ((L - (D / (1 - D)) * m) * v1))
       _ = (((sq L - sq m) * inv (L - (D / (1 - D)) * m)) * inv (sq L - sq m)) *
@@ -779,22 +779,22 @@ theorem invented_m123_steady_state_interleaved_equivalent_ripple_inductance_form
               ← mul_assoc (inv (L - (D / (1 - D)) * m)) _ v1]
       _ = v1 := by rw [inv_mul_cancel h_denom_ne, one_mul]
   · intro hD_half
-    have h_sub := m123_sub_half_duty_denom_pos hm hmL hD0 hD_half
+    have h_sub := invCpl_sub_half_duty_denom_pos hm hmL hD0 hD_half
     refine ⟨h_sub.2.2.2, ?_⟩
-    unfold m123_L_trans m123_L_ss
+    unfold invCpl_L_trans invCpl_L_ss
     apply (_root_.AxiomaticCircuits.shared_319_lt_div_iff_of_pos h_sub.2.2.2).mpr
     rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq]
     apply mul_lt_mul_of_pos_left _ hLm_pos
     have h_dm_pos : (0 : F) < (D / (1 - D)) * m :=
       OrderedField.mul_pos (div_pos hD0 h1D_pos) hm
-    have h_lt_L : L - (D / (1 - D)) * m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L h_dm_pos
+    have h_lt_L : L - (D / (1 - D)) * m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L h_dm_pos
     have h_L_lt_LpM : L < L + m := by
       have h := OrderedField.add_lt_add_left hm L
       rw [add_zero] at h
       exact h
     exact OrderedField.lt_trans h_lt_L h_L_lt_LpM
   · intro h_denom
-    unfold m123_L_ss
+    unfold invCpl_L_ss
     have h_step1 : L < (sq L - sq m) / (L - (D / (1 - D)) * m) ↔
         L * (L - (D / (1 - D)) * m) < sq L - sq m :=
       _root_.AxiomaticCircuits.shared_319_lt_div_iff_of_pos h_denom
@@ -830,37 +830,37 @@ theorem invented_m123_steady_state_interleaved_equivalent_ripple_inductance_form
       rw [hsimp]
       exact OrderedField.mul_pos (sub_pos_of_lt hm_lt) hm
 
-/-- **Flagship Theorem 123.5 (`invented_m123_inverse_coupling_figure_of_merit_breaks_uncoupled_unity_ceiling`)**:
+/-- **Flagship Theorem 123.5 (`invented_invCpl_inverse_coupling_figure_of_merit_breaks_uncoupled_unity_ceiling`)**:
     **Ripple-to-Transient Figure of Merit (`FOM = L_ss / L_trans`) Breaks the Uncoupled Unity Ceiling**:
     Every uncoupled inductor `L_u > 0` is locked at `FOM = 1`, whereas inverse coupling (`0 < m < L`,
     `0 < D < 1`, `L - (D / (1 - D)) m > 0`) achieves
     `FOM = (L + m) / (L - (D / (1 - D)) m) > (L + m) / L > 1`, reaching
     `FOM = (L + m) / (L - m) = (1 + k) / (1 - k) > 1` at `D = 1 / 2`. -/
-theorem invented_m123_inverse_coupling_figure_of_merit_breaks_uncoupled_unity_ceiling
+theorem invented_invCpl_inverse_coupling_figure_of_merit_breaks_uncoupled_unity_ceiling
     {F : Type u} [OrderedField F]
     {L_u L m D : F}
     (hLu : (0 : F) < L_u) (hm : (0 : F) < m) (hmL : m < L)
     (hD0 : (0 : F) < D) (hD1 : D < 1)
     (h_denom : (0 : F) < L - (D / (1 - D)) * m) :
-    m123_fom L_u L_u = 1 ∧
-      m123_fom (m123_L_ss L m D) (m123_L_trans L m) =
+    invCpl_fom L_u L_u = 1 ∧
+      invCpl_fom (invCpl_L_ss L m D) (invCpl_L_trans L m) =
         (L + m) / (L - (D / (1 - D)) * m) ∧
       (1 : F) < (L + m) / L ∧
-      (L + m) / L < m123_fom (m123_L_ss L m D) (m123_L_trans L m) ∧
-      m123_fom (m123_L_ss L m ((1 : F) / 2)) (m123_L_trans L m) = (L + m) / (L - m) ∧
+      (L + m) / L < invCpl_fom (invCpl_L_ss L m D) (invCpl_L_trans L m) ∧
+      invCpl_fom (invCpl_L_ss L m ((1 : F) / 2)) (invCpl_L_trans L m) = (L + m) / (L - m) ∧
       (L + m) / (L - m) =
-        (1 + m123_coupling_coeff L m) / (1 - m123_coupling_coeff L m) ∧
+        (1 + invCpl_coupling_coeff L m) / (1 - invCpl_coupling_coeff L m) ∧
       (1 : F) < (L + m) / (L - m) := by
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
   have hL_pos : (0 : F) < L := OrderedField.lt_trans hm hmL
   have hLpM_pos : (0 : F) < L + m := add_pos hL_pos hm
-  have h_uncoupled : m123_fom L_u L_u = 1 := _root_.AxiomaticCircuits.ord_div_self (ne_of_gt hLu)
-  have h_fom_closed : m123_fom (m123_L_ss L m D) (m123_L_trans L m) =
+  have h_uncoupled : invCpl_fom L_u L_u = 1 := _root_.AxiomaticCircuits.ord_div_self (ne_of_gt hLu)
+  have h_fom_closed : invCpl_fom (invCpl_L_ss L m D) (invCpl_L_trans L m) =
       (L + m) / (L - (D / (1 - D)) * m) := by
-    unfold m123_fom m123_L_ss m123_L_trans
-    apply m123_div_eq_of_mul_eq (ne_of_gt hLm_pos)
+    unfold invCpl_fom invCpl_L_ss invCpl_L_trans
+    apply invCpl_div_eq_of_mul_eq (ne_of_gt hLm_pos)
     rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq, mul_comm (L - m) ((L + m) / _),
-        m123_div_mul_eq_mul_div, mul_comm (L + m) (L - m)]
+        invCpl_div_mul_eq_mul_div, mul_comm (L + m) (L - m)]
   have h_one_lt_LpM_L : (1 : F) < (L + m) / L := by
     apply (_root_.AxiomaticCircuits.shared_319_lt_div_iff_of_pos hL_pos).mpr
     rw [one_mul]
@@ -868,32 +868,32 @@ theorem invented_m123_inverse_coupling_figure_of_merit_breaks_uncoupled_unity_ce
     rw [add_zero] at h
     exact h
   have h_denom_lt_L : L - (D / (1 - D)) * m < L :=
-    (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L (OrderedField.mul_pos (div_pos hD0 (sub_pos_of_lt hD1)) hm)
-  have h_gt_LpM_L : (L + m) / L < m123_fom (m123_L_ss L m D) (m123_L_trans L m) := by
+    (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L (OrderedField.mul_pos (div_pos hD0 (sub_pos_of_lt hD1)) hm)
+  have h_gt_LpM_L : (L + m) / L < invCpl_fom (invCpl_L_ss L m D) (invCpl_L_trans L m) := by
     rw [h_fom_closed]
     exact _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left hLpM_pos h_denom h_denom_lt_L
-  have h_half_fom : m123_fom (m123_L_ss L m ((1 : F) / 2)) (m123_L_trans L m) =
+  have h_half_fom : invCpl_fom (invCpl_L_ss L m ((1 : F) / 2)) (invCpl_L_trans L m) =
       (L + m) / (L - m) := by
-    unfold m123_fom m123_L_trans
-    rw [(m123_L_ss_at_half_duty hm hmL).1]
+    unfold invCpl_fom invCpl_L_trans
+    rw [(invCpl_L_ss_at_half_duty hm hmL).1]
   have h_k_ratio : (L + m) / (L - m) =
-      (1 + m123_coupling_coeff L m) / (1 - m123_coupling_coeff L m) := by
-    have hk := m123_coupling_coeff_bounds_and_complement hm hmL
-    have h1k_ne : 1 - m123_coupling_coeff L m ≠ 0 := ne_of_gt (sub_pos_of_lt hk.2.1)
-    apply m123_div_eq_of_mul_eq (ne_of_gt hLm_pos)
+      (1 + invCpl_coupling_coeff L m) / (1 - invCpl_coupling_coeff L m) := by
+    have hk := invCpl_coupling_coeff_bounds_and_complement hm hmL
+    have h1k_ne : 1 - invCpl_coupling_coeff L m ≠ 0 := ne_of_gt (sub_pos_of_lt hk.2.1)
+    apply invCpl_div_eq_of_mul_eq (ne_of_gt hLm_pos)
     rw [← hk.2.2.1, ← hk.2.2.2]
-    calc ((1 - m123_coupling_coeff L m) * L) *
-           ((1 + m123_coupling_coeff L m) / (1 - m123_coupling_coeff L m))
-      _ = L * ((1 - m123_coupling_coeff L m) *
-            ((1 + m123_coupling_coeff L m) / (1 - m123_coupling_coeff L m))) := by
-          rw [mul_comm (1 - m123_coupling_coeff L m) L, mul_assoc]
-      _ = L * (1 + m123_coupling_coeff L m) := by
+    calc ((1 - invCpl_coupling_coeff L m) * L) *
+           ((1 + invCpl_coupling_coeff L m) / (1 - invCpl_coupling_coeff L m))
+      _ = L * ((1 - invCpl_coupling_coeff L m) *
+            ((1 + invCpl_coupling_coeff L m) / (1 - invCpl_coupling_coeff L m))) := by
+          rw [mul_comm (1 - invCpl_coupling_coeff L m) L, mul_assoc]
+      _ = L * (1 + invCpl_coupling_coeff L m) := by
           rw [mul_div_cancel_left _ h1k_ne]
-      _ = (1 + m123_coupling_coeff L m) * L := mul_comm L _
+      _ = (1 + invCpl_coupling_coeff L m) * L := mul_comm L _
   have h_one_lt_half : (1 : F) < (L + m) / (L - m) := by
     apply (_root_.AxiomaticCircuits.shared_319_lt_div_iff_of_pos hLm_pos).mpr
     rw [one_mul]
-    have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
+    have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
     have hL_lt_LpM : L < L + m := by
       have h := OrderedField.add_lt_add_left hm L
       rw [add_zero] at h
@@ -902,11 +902,11 @@ theorem invented_m123_inverse_coupling_figure_of_merit_breaks_uncoupled_unity_ce
   exact ⟨h_uncoupled, h_fom_closed, h_one_lt_LpM_L, h_gt_LpM_L,
     h_half_fom, h_k_ratio, h_one_lt_half⟩
 
-/-- **Flagship Theorem 123.6 (`invented_m123_total_output_current_ripple_cancellation_at_half_duty`)**:
+/-- **Flagship Theorem 123.6 (`invented_invCpl_total_output_current_ripple_cancellation_at_half_duty`)**:
     **Exact Total Output Current Ripple Cancellation at `D = 1 / 2`**:
     Summed two-phase output current slew satisfies `di₁ + di₂ = (v₁ + v₂) / (L - m) = ((1 - 2 D) V_in) / (L - m)`,
     vanishing identically (`di₁ + di₂ = 0`) at `D = 1 / 2` regardless of how small `L_trans = L - m` is made! -/
-theorem invented_m123_total_output_current_ripple_cancellation_at_half_duty
+theorem invented_invCpl_total_output_current_ripple_cancellation_at_half_duty
     {F : Type u} [OrderedField F]
     {L m D V_in di1 di2 v1 v2 : F}
     (hmL : m < L)
@@ -916,7 +916,7 @@ theorem invented_m123_total_output_current_ripple_cancellation_at_half_duty
       v1 + v2 = (1 - 2 * D) * V_in ∧
       (D = (1 : F) / 2 → v1 + v2 = 0 ∧ di1 + di2 = 0) := by
   have hLm_ne : L - m ≠ 0 := ne_of_gt (sub_pos_of_lt hmL)
-  have h_sum_mode := (m123_two_phase_sum_diff_modal_decoupling hv1_eq hv2_eq).1
+  have h_sum_mode := (invCpl_two_phase_sum_diff_modal_decoupling hv1_eq hv2_eq).1
   have h_sum_slew : di1 + di2 = (v1 + v2) / (L - m) :=
     (eq_div_iff_mul_eq hLm_ne).mpr h_sum_mode
   have h_vsum : v1 + v2 = (1 - 2 * D) * V_in := by
@@ -929,63 +929,63 @@ theorem invented_m123_total_output_current_ripple_cancellation_at_half_duty
   refine ⟨h_sum_slew, h_vsum, ?_⟩
   intro hD_half
   have hv0 : v1 + v2 = 0 := by
-    rw [h_vsum, hD_half, m123_half_duty_ratio_eq_one.2.2, zero_mul]
+    rw [h_vsum, hD_half, invCpl_half_duty_ratio_eq_one.2.2, zero_mul]
   have hdi0 : di1 + di2 = 0 := by
     rw [h_sum_slew, hv0, div_eq_mul_inv, zero_mul]
   exact ⟨hv0, hdi0⟩
 
-/-- **Flagship Theorem 123.7 (`invented_m123_dc_bias_core_flux_cancellation_saturation_headroom_gain`)**:
+/-- **Flagship Theorem 123.7 (`invented_invCpl_dc_bias_core_flux_cancellation_saturation_headroom_gain`)**:
     **DC Bias Core Flux Cancellation & Saturation Current Headroom Gain**:
     Under balanced DC phase currents `I₁ = I₂ = I_dc > 0` and core saturation flux limit `B_sat_flux > 0`,
     inverse coupling cancels mutual DC flux (`Φ_core = (L - m) I_dc < L I_dc`), strictly increasing
     per-phase DC saturation current capability `I_sat_coupled = B_sat_flux / (L - m) > B_sat_flux / L`
     by exact factor `L / (L - m) = 1 / (1 - k)`. -/
-theorem invented_m123_dc_bias_core_flux_cancellation_saturation_headroom_gain
+theorem invented_invCpl_dc_bias_core_flux_cancellation_saturation_headroom_gain
     {F : Type u} [OrderedField F]
     {L m I_dc B_sat_flux : F}
     (hm : (0 : F) < m) (hmL : m < L)
     (hIdc : (0 : F) < I_dc) (hBsat : (0 : F) < B_sat_flux) :
-    L * I_dc - m * I_dc = m123_coupled_dc_flux L m I_dc ∧
-      m123_coupled_dc_flux L m I_dc < m123_uncoupled_dc_flux L I_dc ∧
-      m123_I_sat_uncoupled B_sat_flux L < m123_I_sat_coupled B_sat_flux L m ∧
-      (m123_I_sat_coupled B_sat_flux L m) / (m123_I_sat_uncoupled B_sat_flux L) = L / (L - m) ∧
-      L / (L - m) = (1 : F) / (1 - m123_coupling_coeff L m) := by
-  unfold m123_coupled_dc_flux m123_uncoupled_dc_flux m123_I_sat_coupled m123_I_sat_uncoupled
+    L * I_dc - m * I_dc = invCpl_coupled_dc_flux L m I_dc ∧
+      invCpl_coupled_dc_flux L m I_dc < invCpl_uncoupled_dc_flux L I_dc ∧
+      invCpl_I_sat_uncoupled B_sat_flux L < invCpl_I_sat_coupled B_sat_flux L m ∧
+      (invCpl_I_sat_coupled B_sat_flux L m) / (invCpl_I_sat_uncoupled B_sat_flux L) = L / (L - m) ∧
+      L / (L - m) = (1 : F) / (1 - invCpl_coupling_coeff L m) := by
+  unfold invCpl_coupled_dc_flux invCpl_uncoupled_dc_flux invCpl_I_sat_coupled invCpl_I_sat_uncoupled
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
-  have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
+  have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
   have h_flux_lt : (L - m) * I_dc < L * I_dc :=
     mul_lt_mul_of_pos_right hLm_lt_L hIdc
   have h_isat_gt : B_sat_flux / L < B_sat_flux / (L - m) :=
     _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left hBsat hLm_pos hLm_lt_L
-  have h_tr := invented_m123_common_mode_load_step_transient_inductance_reduction
+  have h_tr := invented_invCpl_common_mode_load_step_transient_inductance_reduction
     (di_cm := B_sat_flux / (L - m)) hm hmL hBsat
     (by rw [← sub_mul, mul_div_cancel_left B_sat_flux (ne_of_gt hLm_pos)])
   exact ⟨(sub_mul L m I_dc).symm, h_flux_lt, h_isat_gt, h_tr.2.2.2.2.2.1, h_tr.2.2.2.2.2.2⟩
 
-/-- **Flagship Theorem 123.8 (`invented_m123_direct_positive_coupling_degrades_transient_or_saturates_core_contrast`)**:
+/-- **Flagship Theorem 123.8 (`invented_invCpl_direct_positive_coupling_degrades_transient_or_saturates_core_contrast`)**:
     **Polarity Contrast Theorem — Why Direct Positive Coupling (`+m > 0`) Fails**:
     Direct positive coupling (`M = +m > 0`) inflates common-mode transient inductance
     `L_trans_pos = L + m > L > L - m` (slowing load-step transient slew `V_tr / (L + m) < V_tr / L < V_tr / (L - m)`)
     AND adds DC core flux `(L + m) I_dc > L I_dc > (L - m) I_dc` (degrading DC saturation current
     `B_sat_flux / (L + m) < B_sat_flux / L < B_sat_flux / (L - m)`), establishing inverse coupling (`-m`)
     as the uniquely optimal industrial magnetic polarity. -/
-theorem invented_m123_direct_positive_coupling_degrades_transient_or_saturates_core_contrast
+theorem invented_invCpl_direct_positive_coupling_degrades_transient_or_saturates_core_contrast
     {F : Type u} [OrderedField F]
     {L m V_tr I_dc B_sat_flux : F}
     (hm : (0 : F) < m) (hmL : m < L)
     (hVtr : (0 : F) < V_tr) (hIdc : (0 : F) < I_dc) (hBsat : (0 : F) < B_sat_flux) :
-    m123_L_trans L m < L ∧
-      L < m123_L_trans_pos L m ∧
-      V_tr / m123_L_trans_pos L m < V_tr / L ∧
-      V_tr / L < V_tr / m123_L_trans L m ∧
-      m123_uncoupled_dc_flux L I_dc < m123_pos_coupled_dc_flux L m I_dc ∧
-      m123_I_sat_pos_coupled B_sat_flux L m < m123_I_sat_uncoupled B_sat_flux L ∧
-      m123_I_sat_uncoupled B_sat_flux L < m123_I_sat_coupled B_sat_flux L m := by
-  unfold m123_L_trans m123_L_trans_pos m123_uncoupled_dc_flux m123_pos_coupled_dc_flux
-    m123_I_sat_pos_coupled m123_I_sat_uncoupled m123_I_sat_coupled
+    invCpl_L_trans L m < L ∧
+      L < invCpl_L_trans_pos L m ∧
+      V_tr / invCpl_L_trans_pos L m < V_tr / L ∧
+      V_tr / L < V_tr / invCpl_L_trans L m ∧
+      invCpl_uncoupled_dc_flux L I_dc < invCpl_pos_coupled_dc_flux L m I_dc ∧
+      invCpl_I_sat_pos_coupled B_sat_flux L m < invCpl_I_sat_uncoupled B_sat_flux L ∧
+      invCpl_I_sat_uncoupled B_sat_flux L < invCpl_I_sat_coupled B_sat_flux L m := by
+  unfold invCpl_L_trans invCpl_L_trans_pos invCpl_uncoupled_dc_flux invCpl_pos_coupled_dc_flux
+    invCpl_I_sat_pos_coupled invCpl_I_sat_uncoupled invCpl_I_sat_coupled
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
   have hL_pos : (0 : F) < L := OrderedField.lt_trans hm hmL
-  have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
+  have hLm_lt_L : L - m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hm
   have hL_lt_LpM : L < L + m := by
     have h := OrderedField.add_lt_add_left hm L
     rw [add_zero] at h
@@ -997,7 +997,7 @@ theorem invented_m123_direct_positive_coupling_degrades_transient_or_saturates_c
     _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left hBsat hL_pos hL_lt_LpM,
     _root_.AxiomaticCircuits.shared_116_div_lt_div_of_pos_left hBsat hLm_pos hLm_lt_L⟩
 
-/-- **Flagship Theorem 123.9 (`invented_m123_general_n_phase_cyclic_inverse_coupled_inductor_decoupling`)**:
+/-- **Flagship Theorem 123.9 (`invented_invCpl_general_n_phase_cyclic_inverse_coupled_inductor_decoupling`)**:
     **General `N`-Phase All-to-All Inverse-Coupled Modal Eigenvalue Theorem**:
     For an `N`-phase (`N ≥ 2`) symmetric all-to-all inverse-coupled array (`L_{ii} = L`, `L_{ij} = -m`
     for `i ≠ j`) with `0 < m` and `(N - 1) m < L`:
@@ -1005,78 +1005,78 @@ theorem invented_m123_direct_positive_coupling_degrades_transient_or_saturates_c
     2. Every zero-sum differential ripple mode (`∑_j di_j = 0`) sees exact ripple eigenvalue `L_diff_N = L + m > L`;
     3. The `N`-phase differential-to-transient inductance ratio satisfies
        `L_diff_N / L_trans_N = (L + m) / (L - (N - 1) m) > 1`. -/
-theorem invented_m123_general_n_phase_cyclic_inverse_coupled_inductor_decoupling
+theorem invented_invCpl_general_n_phase_cyclic_inverse_coupled_inductor_decoupling
     {F : Type u} [OrderedField F]
     (N : Nat) {L m di_cm : F} {di_diff : Fin N → F}
-    (hN_gt1 : (1 : F) < m123_natCast N)
+    (hN_gt1 : (1 : F) < invCpl_natCast N)
     (hm : (0 : F) < m)
-    (h_stab : (m123_natCast N - 1) * m < L)
+    (h_stab : (invCpl_natCast N - 1) * m < L)
     (h_zero_sum : finSum N di_diff = 0) :
     (∀ i : Fin N,
-      m123_nphase_voltage N L m (fun _ => di_cm) i = m123_nphase_L_trans N L m * di_cm) ∧
+      invCpl_nphase_voltage N L m (fun _ => di_cm) i = invCpl_nphase_L_trans N L m * di_cm) ∧
     (∀ i : Fin N,
-      m123_nphase_voltage N L m di_diff i = m123_nphase_L_diff L m * di_diff i) ∧
-    (0 : F) < m123_nphase_L_trans N L m ∧
-    m123_nphase_L_trans N L m < L ∧
-    L < m123_nphase_L_diff L m ∧
-    (1 : F) < m123_nphase_L_diff L m / m123_nphase_L_trans N L m := by
-  unfold m123_nphase_L_trans m123_nphase_L_diff
-  have hN1_pos : (0 : F) < m123_natCast N - 1 := sub_pos_of_lt hN_gt1
-  have hN1m_pos : (0 : F) < (m123_natCast N - 1) * m := OrderedField.mul_pos hN1_pos hm
-  have hLtr_pos : (0 : F) < L - (m123_natCast N - 1) * m := sub_pos_of_lt h_stab
-  have hLtr_lt_L : L - (m123_natCast N - 1) * m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hN1m_pos
+      invCpl_nphase_voltage N L m di_diff i = invCpl_nphase_L_diff L m * di_diff i) ∧
+    (0 : F) < invCpl_nphase_L_trans N L m ∧
+    invCpl_nphase_L_trans N L m < L ∧
+    L < invCpl_nphase_L_diff L m ∧
+    (1 : F) < invCpl_nphase_L_diff L m / invCpl_nphase_L_trans N L m := by
+  unfold invCpl_nphase_L_trans invCpl_nphase_L_diff
+  have hN1_pos : (0 : F) < invCpl_natCast N - 1 := sub_pos_of_lt hN_gt1
+  have hN1m_pos : (0 : F) < (invCpl_natCast N - 1) * m := OrderedField.mul_pos hN1_pos hm
+  have hLtr_pos : (0 : F) < L - (invCpl_natCast N - 1) * m := sub_pos_of_lt h_stab
+  have hLtr_lt_L : L - (invCpl_natCast N - 1) * m < L := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) L hN1m_pos
   have hL_lt_Ldiff : L < L + m := by
     have h := OrderedField.add_lt_add_left hm L
     rw [add_zero] at h
     exact h
   have h_cm : ∀ i : Fin N,
-      m123_nphase_voltage N L m (fun _ => di_cm) i =
-        (L - (m123_natCast N - 1) * m) * di_cm := by
+      invCpl_nphase_voltage N L m (fun _ => di_cm) i =
+        (L - (invCpl_natCast N - 1) * m) * di_cm := by
     intro i
-    rw [m123_nphase_voltage_closed_form, m123_finSum_const,
-        ← mul_assoc m (m123_natCast N) di_cm, mul_comm m (m123_natCast N),
-        ← sub_mul (L + m) (m123_natCast N * m) di_cm]
-    have h_coeff : (L + m) - m123_natCast N * m = L - (m123_natCast N - 1) * m := by
-      apply add_right_cancel (c := m123_natCast N * m)
+    rw [invCpl_nphase_voltage_closed_form, invCpl_finSum_const,
+        ← mul_assoc m (invCpl_natCast N) di_cm, mul_comm m (invCpl_natCast N),
+        ← sub_mul (L + m) (invCpl_natCast N * m) di_cm]
+    have h_coeff : (L + m) - invCpl_natCast N * m = L - (invCpl_natCast N - 1) * m := by
+      apply add_right_cancel (c := invCpl_natCast N * m)
       rw [sub_add_cancel]
-      have hNm : m123_natCast N * m = (m123_natCast N - 1) * m + m := by
-        calc m123_natCast N * m
-          _ = ((m123_natCast N - 1) + 1) * m := by rw [sub_add_cancel]
-          _ = (m123_natCast N - 1) * m + m := by rw [add_mul, one_mul]
+      have hNm : invCpl_natCast N * m = (invCpl_natCast N - 1) * m + m := by
+        calc invCpl_natCast N * m
+          _ = ((invCpl_natCast N - 1) + 1) * m := by rw [sub_add_cancel]
+          _ = (invCpl_natCast N - 1) * m + m := by rw [add_mul, one_mul]
       rw [hNm, ← add_assoc, sub_add_cancel]
     rw [h_coeff]
   have h_diff : ∀ i : Fin N,
-      m123_nphase_voltage N L m di_diff i = (L + m) * di_diff i := by
+      invCpl_nphase_voltage N L m di_diff i = (L + m) * di_diff i := by
     intro i
-    rw [m123_nphase_voltage_closed_form, h_zero_sum, mul_zero, sub_zero]
-  have h_ratio_gt1 : (1 : F) < (L + m) / (L - (m123_natCast N - 1) * m) := by
+    rw [invCpl_nphase_voltage_closed_form, h_zero_sum, mul_zero, sub_zero]
+  have h_ratio_gt1 : (1 : F) < (L + m) / (L - (invCpl_natCast N - 1) * m) := by
     apply (_root_.AxiomaticCircuits.shared_319_lt_div_iff_of_pos hLtr_pos).mpr
     rw [one_mul]
     exact OrderedField.lt_trans hLtr_lt_L hL_lt_Ldiff
   exact ⟨h_cm, h_diff, hLtr_pos, hLtr_lt_L, hL_lt_Ldiff, h_ratio_gt1⟩
 
-/-- **Flagship Theorem 123.10 (`invented_m123_ladder_magnetic_core_leakage_rung_reluctance_tuning`)**:
+/-- **Flagship Theorem 123.10 (`invented_invCpl_ladder_magnetic_core_leakage_rung_reluctance_tuning`)**:
     **Ladder Magnetic Core Reluctance Realization & Center-Rung Air-Gap Tuning**:
     Expressing `(L, m)` from physical outer-leg reluctance `R_leg > 0` and leakage-rung reluctance
     `R_rung > 0` (`N_t ≠ 0` turns) yields modal inductances `L - m = N_t² / R_leg` and
     `L + m = (N_t² (R_leg + R_rung)) / (R_leg R_rung)`, coupling coefficient
     `0 < k = m / L = R_leg / (R_leg + 2 R_rung) < 1`, and passive realizability of every target
     `0 < k_target < 1` via center-rung gap tuning! -/
-theorem invented_m123_ladder_magnetic_core_leakage_rung_reluctance_tuning
+theorem invented_invCpl_ladder_magnetic_core_leakage_rung_reluctance_tuning
     {F : Type u} [OrderedField F]
     {N_t R_leg R_rung k_target : F}
     (hNt : N_t ≠ 0) (hR_leg : (0 : F) < R_leg) (hR_rung : (0 : F) < R_rung)
     (hk_pos : (0 : F) < k_target) (hk_lt1 : k_target < 1) :
-    m123_ladder_L N_t R_leg R_rung - m123_ladder_m N_t R_leg R_rung = sq N_t / R_leg ∧
-      m123_ladder_L N_t R_leg R_rung + m123_ladder_m N_t R_leg R_rung =
+    invCpl_ladder_L N_t R_leg R_rung - invCpl_ladder_m N_t R_leg R_rung = sq N_t / R_leg ∧
+      invCpl_ladder_L N_t R_leg R_rung + invCpl_ladder_m N_t R_leg R_rung =
         (sq N_t * (R_leg + R_rung)) / (R_leg * R_rung) ∧
-      m123_coupling_coeff (m123_ladder_L N_t R_leg R_rung) (m123_ladder_m N_t R_leg R_rung) =
+      invCpl_coupling_coeff (invCpl_ladder_L N_t R_leg R_rung) (invCpl_ladder_m N_t R_leg R_rung) =
         R_leg / (R_leg + 2 * R_rung) ∧
       (0 : F) < R_leg / (R_leg + 2 * R_rung) ∧
       R_leg / (R_leg + 2 * R_rung) < 1 ∧
       (0 : F) < (R_leg * (1 - k_target)) / (2 * k_target) ∧
       R_leg / (R_leg + 2 * ((R_leg * (1 - k_target)) / (2 * k_target))) = k_target := by
-  unfold m123_ladder_L m123_ladder_m m123_coupling_coeff
+  unfold invCpl_ladder_L invCpl_ladder_m invCpl_coupling_coeff
   have hNt2_pos : (0 : F) < sq N_t := sq_pos_of_ne_zero hNt
   have hRR_pos : (0 : F) < R_leg * R_rung := OrderedField.mul_pos hR_leg hR_rung
   have h2RR_pos : (0 : F) < 2 * (R_leg * R_rung) := OrderedField.mul_pos two_pos hRR_pos
@@ -1114,7 +1114,7 @@ theorem invented_m123_ladder_magnetic_core_leakage_rung_reluctance_tuning
     have hnum_ne : sq N_t * (R_leg + 2 * R_rung) ≠ 0 :=
       ne_of_gt (OrderedField.mul_pos hNt2_pos hsum_pos)
     rw [_root_.AxiomaticCircuits.shared_4_div_div_cancel_common _ hnum_ne h2RR_ne]
-    apply m123_div_eq_of_mul_eq hnum_ne
+    apply invCpl_div_eq_of_mul_eq hnum_ne
     calc (sq N_t * (R_leg + 2 * R_rung)) * (R_leg / (R_leg + 2 * R_rung))
       _ = sq N_t * ((R_leg + 2 * R_rung) * (R_leg / (R_leg + 2 * R_rung))) := mul_assoc _ _ _
       _ = sq N_t * R_leg := by rw [mul_div_cancel_left R_leg (ne_of_gt hsum_pos)]
@@ -1125,37 +1125,37 @@ theorem invented_m123_ladder_magnetic_core_leakage_rung_reluctance_tuning
     have h := OrderedField.add_lt_add_left h2Rr_pos R_leg
     rw [add_zero] at h
     exact h
-  have h_synth := m123_ladder_core_passive_rung_synthesis hR_leg hk_pos hk_lt1
+  have h_synth := invCpl_ladder_core_passive_rung_synthesis hR_leg hk_pos hk_lt1
   exact ⟨h_diff, h_sum, h_k, hk_gt0, hk_lt_one, h_synth.1, h_synth.2⟩
 
-/-- **Flagship Theorem 123.11 (`invented_m123_output_filter_capacitance_reduction_under_load_step_overshoot_spec`)**:
+/-- **Flagship Theorem 123.11 (`invented_invCpl_output_filter_capacitance_reduction_under_load_step_overshoot_spec`)**:
     **Proportional VRM Output Filter Capacitance Reduction under Load-Step Droop/Overshoot Spec**:
     Under peak voltage excursion spec `ΔV_max = (ΔI_step² · L_eff) / (2 C_out)` (`ΔI_step ≠ 0`,
     `ΔV_max > 0`, `0 < m < L`), shrinking transient inductance from `L` to `L_trans = L - m = (1 - k) L`
     scales minimum required VRM output filter capacitance proportionally by `1 - k < 1`:
     `C_out_coupled = (1 - k) C_out_uncoupled < C_out_uncoupled`! -/
-theorem invented_m123_output_filter_capacitance_reduction_under_load_step_overshoot_spec
+theorem invented_invCpl_output_filter_capacitance_reduction_under_load_step_overshoot_spec
     {F : Type u} [OrderedField F]
     {L m dI_step dV_max : F}
     (hm : (0 : F) < m) (hmL : m < L)
     (hdI : dI_step ≠ 0) (hdV : (0 : F) < dV_max) :
-    m123_peak_voltage_excursion dI_step (m123_L_trans L m)
-        (m123_required_C_out dI_step (m123_L_trans L m) dV_max) = dV_max ∧
-      m123_required_C_out dI_step (m123_L_trans L m) dV_max =
-        (1 - m123_coupling_coeff L m) * m123_required_C_out dI_step L dV_max ∧
-      m123_required_C_out dI_step (m123_L_trans L m) dV_max <
-        m123_required_C_out dI_step L dV_max ∧
-      (m123_required_C_out dI_step L dV_max) /
-          (m123_required_C_out dI_step (m123_L_trans L m) dV_max) =
-        (1 : F) / (1 - m123_coupling_coeff L m) := by
-  unfold m123_peak_voltage_excursion m123_required_C_out m123_L_trans
+    invCpl_peak_voltage_excursion dI_step (invCpl_L_trans L m)
+        (invCpl_required_C_out dI_step (invCpl_L_trans L m) dV_max) = dV_max ∧
+      invCpl_required_C_out dI_step (invCpl_L_trans L m) dV_max =
+        (1 - invCpl_coupling_coeff L m) * invCpl_required_C_out dI_step L dV_max ∧
+      invCpl_required_C_out dI_step (invCpl_L_trans L m) dV_max <
+        invCpl_required_C_out dI_step L dV_max ∧
+      (invCpl_required_C_out dI_step L dV_max) /
+          (invCpl_required_C_out dI_step (invCpl_L_trans L m) dV_max) =
+        (1 : F) / (1 - invCpl_coupling_coeff L m) := by
+  unfold invCpl_peak_voltage_excursion invCpl_required_C_out invCpl_L_trans
   have hLm_pos : (0 : F) < L - m := sub_pos_of_lt hmL
   have hL_pos : (0 : F) < L := OrderedField.lt_trans hm hmL
   have hdI2_pos : (0 : F) < sq dI_step := sq_pos_of_ne_zero hdI
   have h2dV_pos : (0 : F) < 2 * dV_max := OrderedField.mul_pos two_pos hdV
   have h2dV_ne : 2 * dV_max ≠ 0 := ne_of_gt h2dV_pos
-  have hk := m123_coupling_coeff_bounds_and_complement hm hmL
-  have h1k_pos : (0 : F) < 1 - m123_coupling_coeff L m := sub_pos_of_lt hk.2.1
+  have hk := invCpl_coupling_coeff_bounds_and_complement hm hmL
+  have h1k_pos : (0 : F) < 1 - invCpl_coupling_coeff L m := sub_pos_of_lt hk.2.1
   have hC_coupled_pos : (0 : F) < (sq dI_step * (L - m)) / (2 * dV_max) :=
     div_pos (OrderedField.mul_pos hdI2_pos hLm_pos) h2dV_pos
   have hC_uncoupled_pos : (0 : F) < (sq dI_step * L) / (2 * dV_max) :=
@@ -1163,126 +1163,126 @@ theorem invented_m123_output_filter_capacitance_reduction_under_load_step_oversh
   have h_spec : (sq dI_step * (L - m)) / (2 * ((sq dI_step * (L - m)) / (2 * dV_max))) = dV_max := by
     have h2C_ne : 2 * ((sq dI_step * (L - m)) / (2 * dV_max)) ≠ 0 :=
       ne_of_gt (OrderedField.mul_pos two_pos hC_coupled_pos)
-    apply m123_div_eq_of_mul_eq h2C_ne
+    apply invCpl_div_eq_of_mul_eq h2C_ne
     calc (2 * ((sq dI_step * (L - m)) / (2 * dV_max))) * dV_max
       _ = ((sq dI_step * (L - m)) / (2 * dV_max)) * (2 * dV_max) := by
           rw [mul_comm 2 _, mul_assoc]
       _ = sq dI_step * (L - m) := div_mul_cancel _ h2dV_ne
   have h_scale : (sq dI_step * (L - m)) / (2 * dV_max) =
-      (1 - m123_coupling_coeff L m) * ((sq dI_step * L) / (2 * dV_max)) := by
+      (1 - invCpl_coupling_coeff L m) * ((sq dI_step * L) / (2 * dV_max)) := by
     apply eq_of_mul_right_cancel h2dV_ne
     rw [div_mul_cancel _ h2dV_ne, mul_assoc, div_mul_cancel _ h2dV_ne,
         ← hk.2.2.1, ← mul_assoc (sq dI_step), mul_comm (sq dI_step) _,
-        mul_assoc (1 - m123_coupling_coeff L m) (sq dI_step) L]
+        mul_assoc (1 - invCpl_coupling_coeff L m) (sq dI_step) L]
   have h_lt : (sq dI_step * (L - m)) / (2 * dV_max) < (sq dI_step * L) / (2 * dV_max) := by
     rw [h_scale]
-    have h1k_lt1 : 1 - m123_coupling_coeff L m < 1 := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) 1 hk.1
+    have h1k_lt1 : 1 - invCpl_coupling_coeff L m < 1 := (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) 1 hk.1
     have h := mul_lt_mul_of_pos_right h1k_lt1 hC_uncoupled_pos
     rw [one_mul] at h
     exact h
   have h_ratio : ((sq dI_step * L) / (2 * dV_max)) /
       ((sq dI_step * (L - m)) / (2 * dV_max)) =
-      (1 : F) / (1 - m123_coupling_coeff L m) := by
-    apply m123_div_eq_of_mul_eq (ne_of_gt hC_coupled_pos)
+      (1 : F) / (1 - invCpl_coupling_coeff L m) := by
+    apply invCpl_div_eq_of_mul_eq (ne_of_gt hC_coupled_pos)
     rw [h_scale]
-    calc ((1 - m123_coupling_coeff L m) * ((sq dI_step * L) / (2 * dV_max))) *
-           ((1 : F) / (1 - m123_coupling_coeff L m))
+    calc ((1 - invCpl_coupling_coeff L m) * ((sq dI_step * L) / (2 * dV_max))) *
+           ((1 : F) / (1 - invCpl_coupling_coeff L m))
       _ = ((sq dI_step * L) / (2 * dV_max)) *
-            ((1 - m123_coupling_coeff L m) * ((1 : F) / (1 - m123_coupling_coeff L m))) := by
-          rw [mul_comm (1 - m123_coupling_coeff L m) _, mul_assoc]
+            ((1 - invCpl_coupling_coeff L m) * ((1 : F) / (1 - invCpl_coupling_coeff L m))) := by
+          rw [mul_comm (1 - invCpl_coupling_coeff L m) _, mul_assoc]
       _ = (sq dI_step * L) / (2 * dV_max) := by
           rw [mul_div_cancel_left 1 (ne_of_gt h1k_pos), mul_one]
   exact ⟨h_spec, h_scale, h_lt, h_ratio⟩
 
-/-- **Flagship Theorem 123.12 (`invented_m123_concrete_inverse_coupled_gpu_vrm_ninefold_fom_rational_witness`)**:
+/-- **Flagship Theorem 123.12 (`invented_invCpl_concrete_inverse_coupled_gpu_vrm_ninefold_fom_rational_witness`)**:
     **Concrete AI GPU VRM Rational Witness (`L = 5, m = 4, k = 4/5`) over ANY `OrderedField F`**:
     Verifies strict positive-definiteness `det = 9 > 0`, `L_trans = 1`, `L_ss(D = 1/2) = 9` (`9×` FOM!),
     `L_ss(D = 1/4) = 27 / 11 > 1 = L_trans`, `5×` DC saturation current gain, and `5×` output filter
     capacitance reduction! -/
-theorem invented_m123_concrete_inverse_coupled_gpu_vrm_ninefold_fom_rational_witness
+theorem invented_invCpl_concrete_inverse_coupled_gpu_vrm_ninefold_fom_rational_witness
     {F : Type u} [OrderedField F]
     {B_sat_flux dI_step dV_max : F}
     (hBsat : (0 : F) < B_sat_flux) (hdI : dI_step ≠ 0) (hdV : (0 : F) < dV_max) :
-    m123_coupling_coeff (m123_five (F := F)) 4 = (4 : F) / m123_five ∧
-      m123_ind_det (m123_five (F := F)) 4 = m123_nine ∧
-      (0 : F) < m123_ind_det (m123_five (F := F)) 4 ∧
-      m123_L_trans (m123_five (F := F)) 4 = 1 ∧
-      m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 2) = m123_nine ∧
-      m123_fom (m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 2))
-        (m123_L_trans (m123_five (F := F)) 4) = m123_nine ∧
-      m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 4) = m123_twenty_seven / m123_eleven ∧
-      m123_L_trans (m123_five (F := F)) 4 < m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 4) ∧
-      (m123_I_sat_coupled B_sat_flux m123_five 4) /
-        (m123_I_sat_uncoupled B_sat_flux m123_five) = m123_five ∧
-      (m123_required_C_out dI_step m123_five dV_max) /
-        (m123_required_C_out dI_step (m123_L_trans m123_five 4) dV_max) = m123_five := by
+    invCpl_coupling_coeff (invCpl_five (F := F)) 4 = (4 : F) / invCpl_five ∧
+      invCpl_ind_det (invCpl_five (F := F)) 4 = invCpl_nine ∧
+      (0 : F) < invCpl_ind_det (invCpl_five (F := F)) 4 ∧
+      invCpl_L_trans (invCpl_five (F := F)) 4 = 1 ∧
+      invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 2) = invCpl_nine ∧
+      invCpl_fom (invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 2))
+        (invCpl_L_trans (invCpl_five (F := F)) 4) = invCpl_nine ∧
+      invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 4) = invCpl_twenty_seven / invCpl_eleven ∧
+      invCpl_L_trans (invCpl_five (F := F)) 4 < invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 4) ∧
+      (invCpl_I_sat_coupled B_sat_flux invCpl_five 4) /
+        (invCpl_I_sat_uncoupled B_sat_flux invCpl_five) = invCpl_five ∧
+      (invCpl_required_C_out dI_step invCpl_five dV_max) /
+        (invCpl_required_C_out dI_step (invCpl_L_trans invCpl_five 4) dV_max) = invCpl_five := by
   have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-  have hw := m123_rational_witness_arithmetic F
+  have hw := invCpl_rational_witness_arithmetic F
   have h5_pos := hw.1
   have h4_lt_5 := hw.2.1
   have h5_sub_4 := hw.2.2.1
   have h_q_ratio := hw.2.2.2.1
   have h_denom_mul3 := hw.2.2.2.2.1
   have h11_lt_27 := hw.2.2.2.2.2
-  have h9_pos : (0 : F) < m123_nine := add_pos h5_pos four_pos
-  have h11_pos : (0 : F) < m123_eleven := add_pos h9_pos two_pos
+  have h9_pos : (0 : F) < invCpl_nine := add_pos h5_pos four_pos
+  have h11_pos : (0 : F) < invCpl_eleven := add_pos h9_pos two_pos
   have h1_inv : inv (1 : F) = 1 := by
     rw [← one_mul (inv (1 : F)), mul_inv_cancel (ne_of_gt h01)]
   have h_div_one : ∀ x : F, x / 1 = x := by
     intro x
     rw [div_eq_mul_inv, h1_inv, mul_one]
-  have h_det : m123_ind_det (m123_five (F := F)) 4 = m123_nine := by
-    unfold m123_ind_det
+  have h_det : invCpl_ind_det (invCpl_five (F := F)) 4 = invCpl_nine := by
+    unfold invCpl_ind_det
     rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq, h5_sub_4, one_mul]
     rfl
-  have h_det_pos : (0 : F) < m123_ind_det (m123_five (F := F)) 4 := by
+  have h_det_pos : (0 : F) < invCpl_ind_det (invCpl_five (F := F)) 4 := by
     rw [h_det]
     exact h9_pos
-  have h_Ltr : m123_L_trans (m123_five (F := F)) 4 = 1 := h5_sub_4
-  have h_Lss_half : m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 2) = m123_nine :=
-    (m123_L_ss_at_half_duty four_pos h4_lt_5).1
-  have h_fom_half : m123_fom (m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 2))
-      (m123_L_trans (m123_five (F := F)) 4) = m123_nine := by
-    unfold m123_fom
+  have h_Ltr : invCpl_L_trans (invCpl_five (F := F)) 4 = 1 := h5_sub_4
+  have h_Lss_half : invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 2) = invCpl_nine :=
+    (invCpl_L_ss_at_half_duty four_pos h4_lt_5).1
+  have h_fom_half : invCpl_fom (invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 2))
+      (invCpl_L_trans (invCpl_five (F := F)) 4) = invCpl_nine := by
+    unfold invCpl_fom
     rw [h_Lss_half, h_Ltr, h_div_one]
-  have h_Lss_quarter : m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 4) =
-      m123_twenty_seven / m123_eleven := by
-    unfold m123_L_ss
-    have hdet_eq : sq (m123_five (F := F)) - sq (4 : F) = m123_nine := h_det
+  have h_Lss_quarter : invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 4) =
+      invCpl_twenty_seven / invCpl_eleven := by
+    unfold invCpl_L_ss
+    have hdet_eq : sq (invCpl_five (F := F)) - sq (4 : F) = invCpl_nine := h_det
     rw [hdet_eq, h_q_ratio]
     have h3_ne : (3 : F) ≠ 0 := ne_of_gt three_pos
-    have h_denom_pos : (0 : F) < m123_five - ((1 : F) / 3) * 4 := by
-      have hp : (0 : F) < ((m123_five - ((1 : F) / 3) * 4) * 3) * inv 3 := by
+    have h_denom_pos : (0 : F) < invCpl_five - ((1 : F) / 3) * 4 := by
+      have hp : (0 : F) < ((invCpl_five - ((1 : F) / 3) * 4) * 3) * inv 3 := by
         rw [h_denom_mul3]
         exact OrderedField.mul_pos h11_pos (inv_pos three_pos)
       rw [mul_assoc, mul_inv_cancel h3_ne, mul_one] at hp
       exact hp
-    apply m123_div_eq_of_mul_eq (ne_of_gt h_denom_pos)
+    apply invCpl_div_eq_of_mul_eq (ne_of_gt h_denom_pos)
     apply eq_of_mul_right_cancel h3_ne
-    calc ((m123_five - ((1 : F) / 3) * 4) * (m123_twenty_seven / m123_eleven)) * 3
-      _ = (m123_twenty_seven / m123_eleven) * ((m123_five - ((1 : F) / 3) * 4) * 3) := by
-          rw [mul_comm (m123_five - ((1 : F) / 3) * 4) _, mul_assoc]
-      _ = (m123_twenty_seven / m123_eleven) * m123_eleven := by rw [h_denom_mul3]
-      _ = m123_nine * 3 := div_mul_cancel m123_twenty_seven (ne_of_gt h11_pos)
+    calc ((invCpl_five - ((1 : F) / 3) * 4) * (invCpl_twenty_seven / invCpl_eleven)) * 3
+      _ = (invCpl_twenty_seven / invCpl_eleven) * ((invCpl_five - ((1 : F) / 3) * 4) * 3) := by
+          rw [mul_comm (invCpl_five - ((1 : F) / 3) * 4) _, mul_assoc]
+      _ = (invCpl_twenty_seven / invCpl_eleven) * invCpl_eleven := by rw [h_denom_mul3]
+      _ = invCpl_nine * 3 := div_mul_cancel invCpl_twenty_seven (ne_of_gt h11_pos)
   have h_Ltr_lt_quarter :
-      m123_L_trans (m123_five (F := F)) 4 <
-        m123_L_ss (m123_five (F := F)) 4 ((1 : F) / 4) := by
+      invCpl_L_trans (invCpl_five (F := F)) 4 <
+        invCpl_L_ss (invCpl_five (F := F)) 4 ((1 : F) / 4) := by
     rw [h_Ltr, h_Lss_quarter]
     apply (_root_.AxiomaticCircuits.shared_319_lt_div_iff_of_pos h11_pos).mpr
     rw [one_mul]
     exact h11_lt_27
   have h_isat_gain :
-      (m123_I_sat_coupled B_sat_flux m123_five 4) /
-        (m123_I_sat_uncoupled B_sat_flux m123_five) = m123_five := by
-    have h7 := invented_m123_dc_bias_core_flux_cancellation_saturation_headroom_gain
+      (invCpl_I_sat_coupled B_sat_flux invCpl_five 4) /
+        (invCpl_I_sat_uncoupled B_sat_flux invCpl_five) = invCpl_five := by
+    have h7 := invented_invCpl_dc_bias_core_flux_cancellation_saturation_headroom_gain
       four_pos h4_lt_5 h01 hBsat
     rw [h7.2.2.2.1, h5_sub_4, h_div_one]
   have h_cap_gain :
-      (m123_required_C_out dI_step m123_five dV_max) /
-        (m123_required_C_out dI_step (m123_L_trans m123_five 4) dV_max) = m123_five := by
-    have h11 := invented_m123_output_filter_capacitance_reduction_under_load_step_overshoot_spec
+      (invCpl_required_C_out dI_step invCpl_five dV_max) /
+        (invCpl_required_C_out dI_step (invCpl_L_trans invCpl_five 4) dV_max) = invCpl_five := by
+    have h11 := invented_invCpl_output_filter_capacitance_reduction_under_load_step_overshoot_spec
       four_pos h4_lt_5 hdI hdV
-    have h7 := invented_m123_dc_bias_core_flux_cancellation_saturation_headroom_gain
+    have h7 := invented_invCpl_dc_bias_core_flux_cancellation_saturation_headroom_gain
       four_pos h4_lt_5 h01 hBsat
     rw [h11.2.2.2, ← h7.2.2.2.2, h5_sub_4, h_div_one]
   exact ⟨rfl, h_det, h_det_pos, h_Ltr, h_Lss_half, h_fom_half,
@@ -1304,7 +1304,7 @@ variable {F : Type u} [OrderedField F]
 
 
 /-- Proper positive fraction bound: `0 < a` and `a < b` imply `a / b < 1`. -/
-theorem m124_div_lt_one_of_pos_of_lt {a b : F} (ha : (0 : F) < a) (hab : a < b) :
+theorem cukZrp_div_lt_one_of_pos_of_lt {a b : F} (ha : (0 : F) < a) (hab : a < b) :
     a / b < 1 := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have hinv : (0 : F) < inv b := inv_pos hb
@@ -1315,23 +1315,23 @@ theorem m124_div_lt_one_of_pos_of_lt {a b : F} (ha : (0 : F) < a) (hab : a < b) 
 
 /-- Peak-to-peak current ripple increment `Δi = (v_sw * dt) / L` across an uncoupled inductor `L`
     subjected to constant PWM switching voltage `v_sw` over sub-interval `dt`. -/
-def m124_uncoupledInductorRipple (L v_sw dt : F) : F :=
+def cukZrp_uncoupledInductorRipple (L v_sw dt : F) : F :=
   (v_sw * dt) / L
 
-/-- **Flagship Theorem 124.1 (`invented_m124_uncoupled_finite_inductor_nonzero_pwm_ripple_impossibility_nogo`)**:
+/-- **Flagship Theorem 124.1 (`invented_cukZrp_uncoupled_finite_inductor_nonzero_pwm_ripple_impossibility_nogo`)**:
     Any finite uncoupled inductor `0 < L` subjected to non-zero PWM switching voltage `v_sw ≠ 0`
     over a positive switching sub-interval `0 < dt` MUST exhibit strictly non-zero current ripple
     `Δi = (v_sw * dt) / L ≠ 0` (`Δi = 0 → False`), and Faraday's flux-linkage increment law
     `L * di = v_sw * dt` admits no zero-ripple solution `di = 0`. -/
-theorem invented_m124_uncoupled_finite_inductor_nonzero_pwm_ripple_impossibility_nogo
+theorem invented_cukZrp_uncoupled_finite_inductor_nonzero_pwm_ripple_impossibility_nogo
     {L v_sw dt : F} (hL : (0 : F) < L) (hv : v_sw ≠ 0) (hdt : (0 : F) < dt) :
-    m124_uncoupledInductorRipple L v_sw dt ≠ 0 ∧
-    (m124_uncoupledInductorRipple L v_sw dt = 0 → False) ∧
+    cukZrp_uncoupledInductorRipple L v_sw dt ≠ 0 ∧
+    (cukZrp_uncoupledInductorRipple L v_sw dt = 0 → False) ∧
     (∀ di : F, L * di = v_sw * dt → di = 0 → False) := by
   have hvolt_sec_ne : v_sw * dt ≠ 0 := mul_ne_zero hv (ne_of_gt hdt)
   have hinvL_ne : inv L ≠ 0 := ne_of_gt (inv_pos hL)
-  have hrip_ne : m124_uncoupledInductorRipple L v_sw dt ≠ 0 := by
-    unfold m124_uncoupledInductorRipple
+  have hrip_ne : cukZrp_uncoupledInductorRipple L v_sw dt ≠ 0 := by
+    unfold cukZrp_uncoupledInductorRipple
     rw [div_eq_mul_inv]
     exact mul_ne_zero hvolt_sec_ne hinvL_ne
   refine ⟨hrip_ne, fun h0 => hrip_ne h0, ?_⟩
@@ -1340,33 +1340,33 @@ theorem invented_m124_uncoupled_finite_inductor_nonzero_pwm_ripple_impossibility
   exact hvolt_sec_ne hfar.symm
 
 /-- Two-winding reciprocal coupled-inductor parameter record `(L_1, L_2, M)`. -/
-structure M124CoupledInductor2W (F : Type u) where
+structure CukCoupledInductor2W (F : Type u) where
   L1 : F
   L2 : F
   M  : F
 
 /-- Inductance matrix determinant `det(L) = L_1 * L_2 - M^2`. -/
-def m124_det2W (P : M124CoupledInductor2W F) : F :=
+def cukZrp_det2W (P : CukCoupledInductor2W F) : F :=
   P.L1 * P.L2 - sq P.M
 
 /-- Squared magnetic coupling coefficient `k^2 = M^2 / (L_1 * L_2)`. -/
-def m124_couplingSq2W (P : M124CoupledInductor2W F) : F :=
+def cukZrp_couplingSq2W (P : CukCoupledInductor2W F) : F :=
   sq P.M / (P.L1 * P.L2)
 
 /-- Twice the stored magnetic energy quadratic form `i^T L i = L_1 i_1^2 + 2 M i_1 i_2 + L_2 i_2^2`. -/
-def m124_quadForm2W (P : M124CoupledInductor2W F) (i1 i2 : F) : F :=
+def cukZrp_quadForm2W (P : CukCoupledInductor2W F) (i1 i2 : F) : F :=
   (P.L1 * sq i1 + 2 * (P.M * (i1 * i2))) + P.L2 * sq i2
 
 /-- Coupled two-winding Faraday constitutive equations:
     `L_1 * di_1 + M * di_2 = v_1` and `M * di_1 + L_2 * di_2 = v_2`. -/
-def m124_satisfiesFaraday2W (P : M124CoupledInductor2W F) (v1 v2 di1 di2 : F) : Prop :=
+def cukZrp_satisfiesFaraday2W (P : CukCoupledInductor2W F) (v1 v2 di1 di2 : F) : Prop :=
   P.L1 * di1 + P.M * di2 = v1 ∧ P.M * di1 + P.L2 * di2 = v2
 
 /-- Primary short-circuit leakage inductance `L_sc1 = L_1 - M^2 / L_2 = det(L) / L_2`. -/
-def m124_shortCircuitInductance1 (P : M124CoupledInductor2W F) : F :=
+def cukZrp_shortCircuitInductance1 (P : CukCoupledInductor2W F) : F :=
   P.L1 - sq P.M / P.L2
 
-/-- **Flagship Theorem 124.2 (`invented_m124_tight_unit_coupling_equal_turns_short_circuit_degeneracy_nogo`)**:
+/-- **Flagship Theorem 124.2 (`invented_cukZrp_tight_unit_coupling_equal_turns_short_circuit_degeneracy_nogo`)**:
     If two coupled windings have tight unit coupling and equal turns `L_1 = L_2 = M > 0`
     (`det = 0`, `k^2 = 1`, `n = 1`), the inductance matrix is singular:
     (1) `det(L) = 0`, `k^2 = 1`, and the differential-mode current `(1, -1)` has zero magnetic energy,
@@ -1375,29 +1375,29 @@ def m124_shortCircuitInductance1 (P : M124CoupledInductor2W F) : F :=
         same Faraday equations with `di_1 + δ ≠ di_1` and `di_2 - δ ≠ di_2`, and
     (3) Any slightest voltage mismatch `v_1 ≠ v_2` causes outright inconsistency (`False`),
     proving why controlled physical leakage (`0 < k^2 < 1`, `det > 0`) is essential! -/
-theorem invented_m124_tight_unit_coupling_equal_turns_short_circuit_degeneracy_nogo
-    (P : M124CoupledInductor2W F) (hL1 : (0 : F) < P.L1)
+theorem invented_cukZrp_tight_unit_coupling_equal_turns_short_circuit_degeneracy_nogo
+    (P : CukCoupledInductor2W F) (hL1 : (0 : F) < P.L1)
     (hL2_eq : P.L2 = P.L1) (hM_eq : P.M = P.L1) :
-    m124_det2W P = 0 ∧
-    m124_couplingSq2W P = 1 ∧
-    m124_quadForm2W P 1 (-(1 : F)) = 0 ∧
+    cukZrp_det2W P = 0 ∧
+    cukZrp_couplingSq2W P = 1 ∧
+    cukZrp_quadForm2W P 1 (-(1 : F)) = 0 ∧
     (∀ v_sw di1 di2 δ : F, δ ≠ 0 →
-      m124_satisfiesFaraday2W P v_sw v_sw di1 di2 →
-      m124_satisfiesFaraday2W P v_sw v_sw (di1 + δ) (di2 - δ) ∧
+      cukZrp_satisfiesFaraday2W P v_sw v_sw di1 di2 →
+      cukZrp_satisfiesFaraday2W P v_sw v_sw (di1 + δ) (di2 - δ) ∧
       di1 + δ ≠ di1 ∧ di2 - δ ≠ di2) ∧
-    (∀ v1 v2 di1 di2 : F, v1 ≠ v2 → m124_satisfiesFaraday2W P v1 v2 di1 di2 → False) := by
+    (∀ v1 v2 di1 di2 : F, v1 ≠ v2 → cukZrp_satisfiesFaraday2W P v1 v2 di1 di2 → False) := by
   have hL1_ne : P.L1 ≠ 0 := ne_of_gt hL1
   have hsq_ne : sq P.L1 ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hL1_ne)
-  have hdet : m124_det2W P = 0 := by
-    unfold m124_det2W sq
+  have hdet : cukZrp_det2W P = 0 := by
+    unfold cukZrp_det2W sq
     rw [hL2_eq, hM_eq, sub_self]
-  have hk : m124_couplingSq2W P = 1 := by
-    unfold m124_couplingSq2W
+  have hk : cukZrp_couplingSq2W P = 1 := by
+    unfold cukZrp_couplingSq2W
     rw [hL2_eq, hM_eq]
     show sq P.L1 / sq P.L1 = 1
     rw [div_eq_mul_inv, mul_inv_cancel hsq_ne]
-  have hquad : m124_quadForm2W P 1 (-(1 : F)) = 0 := by
-    unfold m124_quadForm2W sq
+  have hquad : cukZrp_quadForm2W P 1 (-(1 : F)) = 0 := by
+    unfold cukZrp_quadForm2W sq
     rw [hL2_eq, hM_eq, one_mul, mul_one, neg_mul_neg, one_mul, mul_one,
         mul_neg, mul_one, _root_.AxiomaticCircuits.shared_485_p06_two_mul (-P.L1),
         ← add_assoc P.L1 (-P.L1) (-P.L1), add_neg_cancel, zero_add, neg_add_cancel]
@@ -1439,10 +1439,10 @@ theorem invented_m124_tight_unit_coupling_equal_turns_short_circuit_degeneracy_n
 
 /-- Exact completing-the-square identity for a 2-winding inductance quadratic form:
     `L_1 * (L_1 i_1^2 + 2 M i_1 i_2 + L_2 i_2^2) = (L_1 i_1 + M i_2)^2 + (L_1 L_2 - M^2) i_2^2`. -/
-theorem m124_quadForm2W_completing_square (P : M124CoupledInductor2W F) (i1 i2 : F) :
-    P.L1 * m124_quadForm2W P i1 i2 =
-      sq (P.L1 * i1 + P.M * i2) + m124_det2W P * sq i2 := by
-  unfold m124_quadForm2W m124_det2W
+theorem cukZrp_quadForm2W_completing_square (P : CukCoupledInductor2W F) (i1 i2 : F) :
+    P.L1 * cukZrp_quadForm2W P i1 i2 =
+      sq (P.L1 * i1 + P.M * i2) + cukZrp_det2W P * sq i2 := by
+  unfold cukZrp_quadForm2W cukZrp_det2W
   have ht1 : P.L1 * (P.L1 * sq i1) = sq (P.L1 * i1) := by
     unfold sq
     rw [← mul_assoc P.L1 P.L1 (i1 * i1)]
@@ -1476,12 +1476,12 @@ theorem m124_quadForm2W_completing_square (P : M124CoupledInductor2W F) (i1 i2 :
 
 /-- Sylvester strict positive-definiteness of a 2-winding coupled inductor:
     `0 < L_1` and `0 < L_1 * L_2 - M^2` guarantee `0 < i^T L i` for every nonzero `(i_1, i_2)`. -/
-theorem m124_quadForm2W_pos_of_det_pos (P : M124CoupledInductor2W F)
-    (hL1 : (0 : F) < P.L1) (hdet : (0 : F) < m124_det2W P)
+theorem cukZrp_quadForm2W_pos_of_det_pos (P : CukCoupledInductor2W F)
+    (hL1 : (0 : F) < P.L1) (hdet : (0 : F) < cukZrp_det2W P)
     {i1 i2 : F} (hne : i1 ≠ 0 ∨ i2 ≠ 0) :
-    (0 : F) < m124_quadForm2W P i1 i2 := by
-  have h_scaled : (0 : F) < P.L1 * m124_quadForm2W P i1 i2 := by
-    rw [m124_quadForm2W_completing_square]
+    (0 : F) < cukZrp_quadForm2W P i1 i2 := by
+  have h_scaled : (0 : F) < P.L1 * cukZrp_quadForm2W P i1 i2 := by
+    rw [cukZrp_quadForm2W_completing_square]
     cases OrderedField.lt_trichotomy i2 0 with
     | inl hi2_lt =>
       have hi2_ne : i2 ≠ 0 := fun h0 => OrderedField.lt_irrefl 0 (h0 ▸ hi2_lt)
@@ -1509,10 +1509,10 @@ theorem m124_quadForm2W_pos_of_det_pos (P : M124CoupledInductor2W F)
 
 /-- Sub-unity magnetic coupling bound `k^2 = M^2 / (L_1 * L_2) < 1` for every strictly
     positive-definite passive 2-winding coupled inductor (`0 < L_1`, `0 < L_2`, `0 < det(L)`). -/
-theorem m124_couplingSq2W_lt_one_of_det_pos (P : M124CoupledInductor2W F)
-    (hL1 : (0 : F) < P.L1) (hL2 : (0 : F) < P.L2) (hdet : (0 : F) < m124_det2W P) :
-    m124_couplingSq2W P < 1 := by
-  unfold m124_couplingSq2W
+theorem cukZrp_couplingSq2W_lt_one_of_det_pos (P : CukCoupledInductor2W F)
+    (hL1 : (0 : F) < P.L1) (hL2 : (0 : F) < P.L2) (hdet : (0 : F) < cukZrp_det2W P) :
+    cukZrp_couplingSq2W P < 1 := by
+  unfold cukZrp_couplingSq2W
   have hM_lt : sq P.M < P.L1 * P.L2 := lt_of_sub_pos hdet
   have hprod_pos : (0 : F) < P.L1 * P.L2 := OrderedField.mul_pos hL1 hL2
   have hinv_pos : (0 : F) < inv (P.L1 * P.L2) := inv_pos hprod_pos
@@ -1525,11 +1525,11 @@ theorem m124_couplingSq2W_lt_one_of_det_pos (P : M124CoupledInductor2W F)
     (`det(L) = L_1 * L_2 - M^2 ≠ 0`):
     `L_1 di_1 + M di_2 = v_1 ∧ M di_1 + L_2 di_2 = v_2` holds if and only if
     `di_1 = (L_2 * v_1 - M * v_2) / det(L)` and `di_2 = (L_1 * v_2 - M * v_1) / det(L)`. -/
-theorem m124_cramer2W_unique_solution (P : M124CoupledInductor2W F)
-    (hdet : m124_det2W P ≠ 0) (v1 v2 di1 di2 : F) :
-    m124_satisfiesFaraday2W P v1 v2 di1 di2 ↔
-      (di1 = (P.L2 * v1 - P.M * v2) / m124_det2W P ∧
-       di2 = (P.L1 * v2 - P.M * v1) / m124_det2W P) := by
+theorem cukZrp_cramer2W_unique_solution (P : CukCoupledInductor2W F)
+    (hdet : cukZrp_det2W P ≠ 0) (v1 v2 di1 di2 : F) :
+    cukZrp_satisfiesFaraday2W P v1 v2 di1 di2 ↔
+      (di1 = (P.L2 * v1 - P.M * v2) / cukZrp_det2W P ∧
+       di2 = (P.L1 * v2 - P.M * v1) / cukZrp_det2W P) := by
   have h_cancel_add : ∀ a b c : F, (a + c) - (b + c) = a - b := fun a b c => by
     calc (a + c) - (b + c)
       _ = (a - b) + (c - c) := (sub_add_sub_comm a b c c).symm
@@ -1537,8 +1537,8 @@ theorem m124_cramer2W_unique_solution (P : M124CoupledInductor2W F)
   constructor
   · intro hfar
     rcases hfar with ⟨h1, h2⟩
-    have h_di1 : m124_det2W P * di1 = P.L2 * v1 - P.M * v2 := by
-      unfold m124_det2W
+    have h_di1 : cukZrp_det2W P * di1 = P.L2 * v1 - P.M * v2 := by
+      unfold cukZrp_det2W
       calc (P.L1 * P.L2 - sq P.M) * di1
         _ = (P.L1 * P.L2) * di1 - sq P.M * di1 := sub_mul _ _ di1
         _ = ((P.L1 * P.L2) * di1 + (P.M * P.L2) * di2) -
@@ -1553,8 +1553,8 @@ theorem m124_cramer2W_unique_solution (P : M124CoupledInductor2W F)
         _ = P.L2 * (P.L1 * di1 + P.M * di2) - P.M * (P.M * di1 + P.L2 * di2) := by
             rw [← mul_add, ← mul_add]
         _ = P.L2 * v1 - P.M * v2 := by rw [h1, h2]
-    have h_di2 : m124_det2W P * di2 = P.L1 * v2 - P.M * v1 := by
-      unfold m124_det2W
+    have h_di2 : cukZrp_det2W P * di2 = P.L1 * v2 - P.M * v1 := by
+      unfold cukZrp_det2W
       calc (P.L1 * P.L2 - sq P.M) * di2
         _ = (P.L1 * P.L2) * di2 - sq P.M * di2 := sub_mul _ _ di2
         _ = ((P.L1 * P.L2) * di2 + (P.L1 * P.M) * di1) -
@@ -1574,10 +1574,10 @@ theorem m124_cramer2W_unique_solution (P : M124CoupledInductor2W F)
     have hv1 : P.L1 * di1 + P.M * di2 = v1 := by
       apply eq_of_mul_right_cancel hdet
       rw [hdi1, hdi2]
-      calc (P.L1 * ((P.L2 * v1 - P.M * v2) / m124_det2W P) +
-              P.M * ((P.L1 * v2 - P.M * v1) / m124_det2W P)) * m124_det2W P
-        _ = P.L1 * (((P.L2 * v1 - P.M * v2) / m124_det2W P) * m124_det2W P) +
-              P.M * (((P.L1 * v2 - P.M * v1) / m124_det2W P) * m124_det2W P) := by
+      calc (P.L1 * ((P.L2 * v1 - P.M * v2) / cukZrp_det2W P) +
+              P.M * ((P.L1 * v2 - P.M * v1) / cukZrp_det2W P)) * cukZrp_det2W P
+        _ = P.L1 * (((P.L2 * v1 - P.M * v2) / cukZrp_det2W P) * cukZrp_det2W P) +
+              P.M * (((P.L1 * v2 - P.M * v1) / cukZrp_det2W P) * cukZrp_det2W P) := by
             rw [add_mul, mul_assoc, mul_assoc]
         _ = P.L1 * (P.L2 * v1 - P.M * v2) + P.M * (P.L1 * v2 - P.M * v1) := by
             rw [div_mul_cancel _ hdet, div_mul_cancel _ hdet]
@@ -1588,16 +1588,16 @@ theorem m124_cramer2W_unique_solution (P : M124CoupledInductor2W F)
                 mul_comm P.M P.L1, ← mul_assoc]
         _ = (P.L1 * P.L2) * v1 - sq P.M * v1 :=
             sub_add_sub_cancel ((P.L1 * P.L2) * v1) ((P.L1 * P.M) * v2) (sq P.M * v1)
-        _ = v1 * m124_det2W P := by
-            unfold m124_det2W
+        _ = v1 * cukZrp_det2W P := by
+            unfold cukZrp_det2W
             rw [← sub_mul, mul_comm _ v1]
     have hv2 : P.M * di1 + P.L2 * di2 = v2 := by
       apply eq_of_mul_right_cancel hdet
       rw [hdi1, hdi2]
-      calc (P.M * ((P.L2 * v1 - P.M * v2) / m124_det2W P) +
-              P.L2 * ((P.L1 * v2 - P.M * v1) / m124_det2W P)) * m124_det2W P
-        _ = P.M * (((P.L2 * v1 - P.M * v2) / m124_det2W P) * m124_det2W P) +
-              P.L2 * (((P.L1 * v2 - P.M * v1) / m124_det2W P) * m124_det2W P) := by
+      calc (P.M * ((P.L2 * v1 - P.M * v2) / cukZrp_det2W P) +
+              P.L2 * ((P.L1 * v2 - P.M * v1) / cukZrp_det2W P)) * cukZrp_det2W P
+        _ = P.M * (((P.L2 * v1 - P.M * v2) / cukZrp_det2W P) * cukZrp_det2W P) +
+              P.L2 * (((P.L1 * v2 - P.M * v1) / cukZrp_det2W P) * cukZrp_det2W P) := by
             rw [add_mul, mul_assoc, mul_assoc]
         _ = P.L2 * (P.L1 * v2 - P.M * v1) + P.M * (P.L2 * v1 - P.M * v2) := by
             rw [div_mul_cancel _ hdet, div_mul_cancel _ hdet, add_comm]
@@ -1609,23 +1609,23 @@ theorem m124_cramer2W_unique_solution (P : M124CoupledInductor2W F)
                 ← mul_assoc P.M P.L2 v1, ← mul_assoc P.M P.M v2]
         _ = (P.L1 * P.L2) * v2 - sq P.M * v2 :=
             sub_add_sub_cancel ((P.L1 * P.L2) * v2) ((P.M * P.L2) * v1) (sq P.M * v2)
-        _ = v2 * m124_det2W P := by
-            unfold m124_det2W
+        _ = v2 * cukZrp_det2W P := by
+            unfold cukZrp_det2W
             rw [← sub_mul, mul_comm _ v2]
     exact ⟨hv1, hv2⟩
 
 /-- Equal-switching-voltage (`v_1 = v_2 = v_sw`, as in Ćuk, SEPIC, and Zeta PWM converters)
     closed-form ripple slew formulas:
     `di_1 = ((L_2 - M) * v_sw) / det(L)` and `di_2 = ((L_1 - M) * v_sw) / det(L)`. -/
-theorem m124_equal_voltage_slew_formulas (P : M124CoupledInductor2W F)
-    (hdet : m124_det2W P ≠ 0) (v_sw di1 di2 : F) :
-    m124_satisfiesFaraday2W P v_sw v_sw di1 di2 ↔
-      (di1 = ((P.L2 - P.M) * v_sw) / m124_det2W P ∧
-       di2 = ((P.L1 - P.M) * v_sw) / m124_det2W P) := by
-  refine Iff.trans (m124_cramer2W_unique_solution P hdet v_sw v_sw di1 di2) ?_
+theorem cukZrp_equal_voltage_slew_formulas (P : CukCoupledInductor2W F)
+    (hdet : cukZrp_det2W P ≠ 0) (v_sw di1 di2 : F) :
+    cukZrp_satisfiesFaraday2W P v_sw v_sw di1 di2 ↔
+      (di1 = ((P.L2 - P.M) * v_sw) / cukZrp_det2W P ∧
+       di2 = ((P.L1 - P.M) * v_sw) / cukZrp_det2W P) := by
+  refine Iff.trans (cukZrp_cramer2W_unique_solution P hdet v_sw v_sw di1 di2) ?_
   rw [← sub_mul P.L2 P.M v_sw, ← sub_mul P.L1 P.M v_sw]
 
-/-- **Flagship Theorem 124.3 (`invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem`)**:
+/-- **Flagship Theorem 124.3 (`invented_cukZrp_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem`)**:
     **Slobodan Ćuk's Exact `0.0 A` Zero-Output-Ripple Steering Theorem**:
     For ANY passive coupled inductor `(L_1, L_2, M)` with `0 < L_1 < L_2` and `M = L_1`:
     (1) `det(L) = L_1 * (L_2 - L_1) > 0` and coupling `k^2 = L_1 / L_2 ∈ (0, 1)` is strictly sub-unity,
@@ -1636,33 +1636,33 @@ theorem m124_equal_voltage_slew_formulas (P : M124CoupledInductor2W F)
         output winding `2` into primary winding `1`!) with `di_1 = v_sw / L_1`, and
     (4) Necessity: for any non-degenerate coupled inductor (`det(L) ≠ 0`) under nonzero switching
         excitation `v_sw ≠ 0`, `di_2 = 0` holds if and only if `M = L_1`. -/
-theorem invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem
-    (P : M124CoupledInductor2W F) (hL1 : (0 : F) < P.L1) (hL12 : P.L1 < P.L2)
+theorem invented_cukZrp_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem
+    (P : CukCoupledInductor2W F) (hL1 : (0 : F) < P.L1) (hL12 : P.L1 < P.L2)
     (hM : P.M = P.L1) :
-    m124_det2W P = P.L1 * (P.L2 - P.L1) ∧
-    (0 : F) < m124_det2W P ∧
-    m124_couplingSq2W P = P.L1 / P.L2 ∧
-    (0 : F) < m124_couplingSq2W P ∧
-    m124_couplingSq2W P < 1 ∧
-    (∀ i1 i2 : F, (i1 ≠ 0 ∨ i2 ≠ 0) → (0 : F) < m124_quadForm2W P i1 i2) ∧
+    cukZrp_det2W P = P.L1 * (P.L2 - P.L1) ∧
+    (0 : F) < cukZrp_det2W P ∧
+    cukZrp_couplingSq2W P = P.L1 / P.L2 ∧
+    (0 : F) < cukZrp_couplingSq2W P ∧
+    cukZrp_couplingSq2W P < 1 ∧
+    (∀ i1 i2 : F, (i1 ≠ 0 ∨ i2 ≠ 0) → (0 : F) < cukZrp_quadForm2W P i1 i2) ∧
     (∀ v_sw di1 di2 : F,
-      m124_satisfiesFaraday2W P v_sw v_sw di1 di2 ↔ (di1 = v_sw / P.L1 ∧ di2 = 0)) ∧
-    (∀ (Q : M124CoupledInductor2W F) (v_sw di1 : F),
-      m124_det2W Q ≠ 0 → v_sw ≠ 0 →
-      (m124_satisfiesFaraday2W Q v_sw v_sw di1 0 ↔ (Q.M = Q.L1 ∧ di1 = v_sw / Q.L1))) := by
+      cukZrp_satisfiesFaraday2W P v_sw v_sw di1 di2 ↔ (di1 = v_sw / P.L1 ∧ di2 = 0)) ∧
+    (∀ (Q : CukCoupledInductor2W F) (v_sw di1 : F),
+      cukZrp_det2W Q ≠ 0 → v_sw ≠ 0 →
+      (cukZrp_satisfiesFaraday2W Q v_sw v_sw di1 0 ↔ (Q.M = Q.L1 ∧ di1 = v_sw / Q.L1))) := by
   have hL2_pos : (0 : F) < P.L2 := OrderedField.lt_trans hL1 hL12
   have hdiff_pos : (0 : F) < P.L2 - P.L1 := sub_pos_of_lt hL12
   have hL1_ne : P.L1 ≠ 0 := ne_of_gt hL1
   have hdiff_ne : P.L2 - P.L1 ≠ 0 := ne_of_gt hdiff_pos
-  have hdet_eq : m124_det2W P = P.L1 * (P.L2 - P.L1) := by
-    unfold m124_det2W sq
+  have hdet_eq : cukZrp_det2W P = P.L1 * (P.L2 - P.L1) := by
+    unfold cukZrp_det2W sq
     rw [hM, ← mul_sub]
-  have hdet_pos : (0 : F) < m124_det2W P := by
+  have hdet_pos : (0 : F) < cukZrp_det2W P := by
     rw [hdet_eq]
     exact OrderedField.mul_pos hL1 hdiff_pos
-  have hdet_ne : m124_det2W P ≠ 0 := ne_of_gt hdet_pos
-  have hk_eq : m124_couplingSq2W P = P.L1 / P.L2 := by
-    unfold m124_couplingSq2W sq
+  have hdet_ne : cukZrp_det2W P ≠ 0 := ne_of_gt hdet_pos
+  have hk_eq : cukZrp_couplingSq2W P = P.L1 / P.L2 := by
+    unfold cukZrp_couplingSq2W sq
     rw [hM]
     apply eq_of_mul_right_cancel (mul_ne_zero hL1_ne (ne_of_gt hL2_pos))
     rw [div_mul_cancel _ (mul_ne_zero hL1_ne (ne_of_gt hL2_pos))]
@@ -1670,16 +1670,16 @@ theorem invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_the
       _ = P.L1 * ((P.L1 / P.L2) * P.L2) := by rw [div_mul_cancel P.L1 (ne_of_gt hL2_pos)]
       _ = (P.L1 / P.L2) * (P.L1 * P.L2) := by
           rw [← mul_assoc P.L1 (P.L1 / P.L2) P.L2, mul_comm P.L1 (P.L1 / P.L2), mul_assoc]
-  have hk_pos : (0 : F) < m124_couplingSq2W P := by
+  have hk_pos : (0 : F) < cukZrp_couplingSq2W P := by
     rw [hk_eq]
     exact div_pos hL1 hL2_pos
   refine ⟨hdet_eq, hdet_pos, hk_eq, hk_pos,
-          m124_couplingSq2W_lt_one_of_det_pos P hL1 hL2_pos hdet_pos,
-          fun i1 i2 hne => m124_quadForm2W_pos_of_det_pos P hL1 hdet_pos hne, ?_, ?_⟩
+          cukZrp_couplingSq2W_lt_one_of_det_pos P hL1 hL2_pos hdet_pos,
+          fun i1 i2 hne => cukZrp_quadForm2W_pos_of_det_pos P hL1 hdet_pos hne, ?_, ?_⟩
   · intro v_sw di1 di2
-    have h_di2_zero : ((P.L1 - P.M) * v_sw) / m124_det2W P = 0 := by
+    have h_di2_zero : ((P.L1 - P.M) * v_sw) / cukZrp_det2W P = 0 := by
       rw [hM, sub_self, zero_mul, _root_.AxiomaticCircuits.ord_zero_div]
-    have h_di1_simp : ((P.L2 - P.M) * v_sw) / m124_det2W P = v_sw / P.L1 := by
+    have h_di1_simp : ((P.L2 - P.M) * v_sw) / cukZrp_det2W P = v_sw / P.L1 := by
       rw [hM, hdet_eq]
       apply Eq.symm
       apply (eq_div_iff_mul_eq (mul_ne_zero hL1_ne hdiff_ne)).mpr
@@ -1687,7 +1687,7 @@ theorem invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_the
         _ = (P.L2 - P.L1) * (P.L1 * (v_sw / P.L1)) := by
             rw [mul_comm P.L1 (P.L2 - P.L1), mul_assoc]
         _ = (P.L2 - P.L1) * v_sw := by rw [mul_div_cancel_left v_sw hL1_ne]
-    refine Iff.trans (m124_equal_voltage_slew_formulas P hdet_ne v_sw di1 di2) ?_
+    refine Iff.trans (cukZrp_equal_voltage_slew_formulas P hdet_ne v_sw di1 di2) ?_
     rw [h_di1_simp, h_di2_zero]
   · intro Q v_sw di1 hdetQ hv_ne
     constructor
@@ -1707,15 +1707,15 @@ theorem invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_the
     · rintro ⟨hMQ, hdi1_eq⟩
       have hQL1_ne : Q.L1 ≠ 0 := by
         intro h0
-        unfold m124_det2W sq at hdetQ
+        unfold cukZrp_det2W sq at hdetQ
         rw [hMQ, h0, zero_mul, zero_mul, sub_self] at hdetQ
         exact hdetQ rfl
-      unfold m124_satisfiesFaraday2W
+      unfold cukZrp_satisfiesFaraday2W
       rw [mul_zero, mul_zero, add_zero, add_zero, hMQ, hdi1_eq,
           mul_div_cancel_left v_sw hQL1_ne]
       exact ⟨rfl, rfl⟩
 
-/-- **Flagship Theorem 124.4 (`invented_m124_symmetric_dual_zero_input_ripple_steering_condition`)**:
+/-- **Flagship Theorem 124.4 (`invented_cukZrp_symmetric_dual_zero_input_ripple_steering_condition`)**:
     **Symmetric Dual Zero-Input-Ripple Steering Theorem (`0 < L_2 < L_1`, `M = L_2`)**:
     Conversely, choosing `0 < L_2 < L_1` and `M = L_2`:
     (1) `det(L) = L_2 * (L_1 - L_2) > 0`, `k^2 = L_2 / L_1 ∈ (0, 1)`, and primary short-circuit
@@ -1723,35 +1723,35 @@ theorem invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_the
     (2) Steers `100%` of the AC switching ripple out of the **input** winding:
         `di_1 = 0` IDENTICALLY for EVERY `v_sw ∈ F` and `di_2 = v_sw / L_2`, eliminating conducted
         switching EMI on EV battery and solar PV input buses without bulky external EMI filters! -/
-theorem invented_m124_symmetric_dual_zero_input_ripple_steering_condition
-    (P : M124CoupledInductor2W F) (hL2 : (0 : F) < P.L2) (hL21 : P.L2 < P.L1)
+theorem invented_cukZrp_symmetric_dual_zero_input_ripple_steering_condition
+    (P : CukCoupledInductor2W F) (hL2 : (0 : F) < P.L2) (hL21 : P.L2 < P.L1)
     (hM : P.M = P.L2) :
-    m124_det2W P = P.L2 * (P.L1 - P.L2) ∧
-    (0 : F) < m124_det2W P ∧
-    m124_shortCircuitInductance1 P = P.L1 - P.L2 ∧
-    (0 : F) < m124_shortCircuitInductance1 P ∧
-    m124_couplingSq2W P = P.L2 / P.L1 ∧
-    m124_couplingSq2W P < 1 ∧
-    (∀ i1 i2 : F, (i1 ≠ 0 ∨ i2 ≠ 0) → (0 : F) < m124_quadForm2W P i1 i2) ∧
+    cukZrp_det2W P = P.L2 * (P.L1 - P.L2) ∧
+    (0 : F) < cukZrp_det2W P ∧
+    cukZrp_shortCircuitInductance1 P = P.L1 - P.L2 ∧
+    (0 : F) < cukZrp_shortCircuitInductance1 P ∧
+    cukZrp_couplingSq2W P = P.L2 / P.L1 ∧
+    cukZrp_couplingSq2W P < 1 ∧
+    (∀ i1 i2 : F, (i1 ≠ 0 ∨ i2 ≠ 0) → (0 : F) < cukZrp_quadForm2W P i1 i2) ∧
     (∀ v_sw di1 di2 : F,
-      m124_satisfiesFaraday2W P v_sw v_sw di1 di2 ↔ (di1 = 0 ∧ di2 = v_sw / P.L2)) := by
+      cukZrp_satisfiesFaraday2W P v_sw v_sw di1 di2 ↔ (di1 = 0 ∧ di2 = v_sw / P.L2)) := by
   have hL1_pos : (0 : F) < P.L1 := OrderedField.lt_trans hL2 hL21
   have hdiff_pos : (0 : F) < P.L1 - P.L2 := sub_pos_of_lt hL21
   have hdiff_ne : P.L1 - P.L2 ≠ 0 := ne_of_gt hdiff_pos
   have hL2_ne : P.L2 ≠ 0 := ne_of_gt hL2
   have hL1_ne : P.L1 ≠ 0 := ne_of_gt hL1_pos
-  have hdet_eq : m124_det2W P = P.L2 * (P.L1 - P.L2) := by
-    unfold m124_det2W sq
+  have hdet_eq : cukZrp_det2W P = P.L2 * (P.L1 - P.L2) := by
+    unfold cukZrp_det2W sq
     rw [hM, mul_comm P.L1 P.L2, ← mul_sub]
-  have hdet_pos : (0 : F) < m124_det2W P := by
+  have hdet_pos : (0 : F) < cukZrp_det2W P := by
     rw [hdet_eq]
     exact OrderedField.mul_pos hL2 hdiff_pos
-  have hdet_ne : m124_det2W P ≠ 0 := ne_of_gt hdet_pos
-  have hsc_eq : m124_shortCircuitInductance1 P = P.L1 - P.L2 := by
-    unfold m124_shortCircuitInductance1 sq
+  have hdet_ne : cukZrp_det2W P ≠ 0 := ne_of_gt hdet_pos
+  have hsc_eq : cukZrp_shortCircuitInductance1 P = P.L1 - P.L2 := by
+    unfold cukZrp_shortCircuitInductance1 sq
     rw [hM, mul_div_cancel_right P.L2 hL2_ne]
-  have hk_eq : m124_couplingSq2W P = P.L2 / P.L1 := by
-    unfold m124_couplingSq2W sq
+  have hk_eq : cukZrp_couplingSq2W P = P.L2 / P.L1 := by
+    unfold cukZrp_couplingSq2W sq
     rw [hM]
     apply eq_of_mul_right_cancel (mul_ne_zero hL1_ne hL2_ne)
     rw [div_mul_cancel _ (mul_ne_zero hL1_ne hL2_ne)]
@@ -1759,14 +1759,14 @@ theorem invented_m124_symmetric_dual_zero_input_ripple_steering_condition
       _ = ((P.L2 / P.L1) * P.L1) * P.L2 := by rw [div_mul_cancel P.L2 hL1_ne]
       _ = (P.L2 / P.L1) * (P.L1 * P.L2) := mul_assoc _ _ _
   refine ⟨hdet_eq, hdet_pos, hsc_eq, ?_, hk_eq,
-          m124_couplingSq2W_lt_one_of_det_pos P hL1_pos hL2 hdet_pos,
-          fun i1 i2 hne => m124_quadForm2W_pos_of_det_pos P hL1_pos hdet_pos hne, ?_⟩
+          cukZrp_couplingSq2W_lt_one_of_det_pos P hL1_pos hL2 hdet_pos,
+          fun i1 i2 hne => cukZrp_quadForm2W_pos_of_det_pos P hL1_pos hdet_pos hne, ?_⟩
   · rw [hsc_eq]
     exact hdiff_pos
   · intro v_sw di1 di2
-    have h_di1_zero : ((P.L2 - P.M) * v_sw) / m124_det2W P = 0 := by
+    have h_di1_zero : ((P.L2 - P.M) * v_sw) / cukZrp_det2W P = 0 := by
       rw [hM, sub_self, zero_mul, _root_.AxiomaticCircuits.ord_zero_div]
-    have h_di2_simp : ((P.L1 - P.M) * v_sw) / m124_det2W P = v_sw / P.L2 := by
+    have h_di2_simp : ((P.L1 - P.M) * v_sw) / cukZrp_det2W P = v_sw / P.L2 := by
       rw [hM, hdet_eq]
       apply Eq.symm
       apply (eq_div_iff_mul_eq (mul_ne_zero hL2_ne hdiff_ne)).mpr
@@ -1774,18 +1774,18 @@ theorem invented_m124_symmetric_dual_zero_input_ripple_steering_condition
         _ = (P.L1 - P.L2) * (P.L2 * (v_sw / P.L2)) := by
             rw [mul_comm P.L2 (P.L1 - P.L2), mul_assoc]
         _ = (P.L1 - P.L2) * v_sw := by rw [mul_div_cancel_left v_sw hL2_ne]
-    refine Iff.trans (m124_equal_voltage_slew_formulas P hdet_ne v_sw di1 di2) ?_
+    refine Iff.trans (cukZrp_equal_voltage_slew_formulas P hdet_ne v_sw di1 di2) ?_
     rw [h_di1_zero, h_di2_simp]
 
-/-- **Flagship Theorem 124.5 (`invented_m124_two_winding_simultaneous_both_zero_ripple_impossibility_nogo`)**:
+/-- **Flagship Theorem 124.5 (`invented_cukZrp_two_winding_simultaneous_both_zero_ripple_impossibility_nogo`)**:
     **Two-Winding Simultaneous Dual-Zero-Ripple Impossibility No-Go Theorem**:
     In ANY 2-winding coupled inductor `(L_1, L_2, M)` driven by non-zero PWM switching voltage
     `v_1 = v_2 = v_sw ≠ 0`, `di_1 = 0` and `di_2 = 0` CANNOT hold simultaneously
     (`L_1 * 0 + M * 0 = v_sw → v_sw = 0 → False`), proving that at least a 3rd internal magnetic
     branch/winding is topologically required to zero BOTH input and output terminal ripples! -/
-theorem invented_m124_two_winding_simultaneous_both_zero_ripple_impossibility_nogo
-    (P : M124CoupledInductor2W F) {v_sw di1 di2 : F} (hv : v_sw ≠ 0)
-    (hfar : m124_satisfiesFaraday2W P v_sw v_sw di1 di2)
+theorem invented_cukZrp_two_winding_simultaneous_both_zero_ripple_impossibility_nogo
+    (P : CukCoupledInductor2W F) {v_sw di1 di2 : F} (hv : v_sw ≠ 0)
+    (hfar : cukZrp_satisfiesFaraday2W P v_sw v_sw di1 di2)
     (hdi1 : di1 = 0) (hdi2 : di2 = 0) :
     False := by
   have h1 := hfar.1
@@ -1797,7 +1797,7 @@ theorem invented_m124_two_winding_simultaneous_both_zero_ripple_impossibility_no
 /-- Three-winding integrated magnetic core inductance matrix parameters:
     `[[L_1, M_12, M_3], [M_12, L_2, M_3], [M_3, M_3, L_3]]`
     representing input winding `1`, output winding `2`, and internal AC ripple-sink loop `3`. -/
-structure M124IntegratedCore3W (F : Type u) where
+structure CukIntegratedCore3W (F : Type u) where
   L1  : F
   L2  : F
   L3  : F
@@ -1806,26 +1806,26 @@ structure M124IntegratedCore3W (F : Type u) where
 
 /-- Residual `2 × 2` Schur-complement inductance block on `(i_1, i_2)` after factoring out `L_3`:
     `[[L_1 - L_3, M_12 - L_3], [M_12 - L_3, L_2 - L_3]]`. -/
-def m124_residualCore2W (C : M124IntegratedCore3W F) : M124CoupledInductor2W F :=
+def cukZrp_residualCore2W (C : CukIntegratedCore3W F) : CukCoupledInductor2W F :=
   ⟨C.L1 - C.L3, C.L2 - C.L3, C.M12 - C.L3⟩
 
 /-- Twice the stored magnetic energy `3 × 3` quadratic form `i^T L i` of a 3-winding integrated core. -/
-def m124_quadForm3W (C : M124IntegratedCore3W F) (i1 i2 i3 : F) : F :=
+def cukZrp_quadForm3W (C : CukIntegratedCore3W F) (i1 i2 i3 : F) : F :=
   ((C.L1 * sq i1 + C.L2 * sq i2) + C.L3 * sq i3) +
   ((2 * (C.M12 * (i1 * i2)) + 2 * (C.M3 * (i1 * i3))) + 2 * (C.M3 * (i2 * i3)))
 
 /-- Three-winding coupled Faraday constitutive system `L * di = v`. -/
-def m124_satisfiesFaraday3W (C : M124IntegratedCore3W F) (v1 v2 v3 di1 di2 di3 : F) : Prop :=
+def cukZrp_satisfiesFaraday3W (C : CukIntegratedCore3W F) (v1 v2 v3 di1 di2 di3 : F) : Prop :=
   (C.L1 * di1 + C.M12 * di2) + C.M3 * di3 = v1 ∧
   (C.M12 * di1 + C.L2 * di2) + C.M3 * di3 = v2 ∧
   (C.M3 * di1 + C.M3 * di2) + C.L3 * di3 = v3
 
 /-- Exact Schur-complement quadratic-form decomposition of the `3 × 3` inductance matrix when `M_3 = L_3`:
     `i^T L i = L_3 * (i_1 + i_2 + i_3)^2 + (i_1, i_2)^T L_res (i_1, i_2)`. -/
-theorem m124_quadForm3W_schur_decomposition (C : M124IntegratedCore3W F)
+theorem cukZrp_quadForm3W_schur_decomposition (C : CukIntegratedCore3W F)
     (hM3 : C.M3 = C.L3) (i1 i2 i3 : F) :
-    m124_quadForm3W C i1 i2 i3 =
-      C.L3 * sq ((i1 + i2) + i3) + m124_quadForm2W (m124_residualCore2W C) i1 i2 := by
+    cukZrp_quadForm3W C i1 i2 i3 =
+      C.L3 * sq ((i1 + i2) + i3) + cukZrp_quadForm2W (cukZrp_residualCore2W C) i1 i2 := by
   have hcombine : ∀ A X : F, C.L3 * X + (A - C.L3) * X = A * X := fun A X => by
     rw [← add_mul, add_comm C.L3 (A - C.L3), sub_add_cancel]
   have hcombine2 :
@@ -1864,9 +1864,9 @@ theorem m124_quadForm3W_schur_decomposition (C : M124IntegratedCore3W F)
                 (C.L3 * sq i3),
               ← add_assoc (C.L3 * sq i1 + C.L3 * sq i2) (C.L3 * sq i3) _]
   have hres_reord :
-      m124_quadForm2W (m124_residualCore2W C) i1 i2 =
+      cukZrp_quadForm2W (cukZrp_residualCore2W C) i1 i2 =
         ((C.L1 - C.L3) * sq i1 + (C.L2 - C.L3) * sq i2) + 2 * ((C.M12 - C.L3) * (i1 * i2)) := by
-    unfold m124_quadForm2W m124_residualCore2W
+    unfold cukZrp_quadForm2W cukZrp_residualCore2W
     dsimp
     rw [add_assoc ((C.L1 - C.L3) * sq i1) _ ((C.L2 - C.L3) * sq i2),
         add_comm (2 * ((C.M12 - C.L3) * (i1 * i2))) ((C.L2 - C.L3) * sq i2),
@@ -1904,7 +1904,7 @@ theorem m124_quadForm3W_schur_decomposition (C : M124IntegratedCore3W F)
       _ = (2 * (C.M12 * (i1 * i2)) + 2 * (C.L3 * (i1 * i3))) + 2 * (C.L3 * (i2 * i3)) := by
           rw [hcombine2]
   apply Eq.symm
-  calc C.L3 * sq ((i1 + i2) + i3) + m124_quadForm2W (m124_residualCore2W C) i1 i2
+  calc C.L3 * sq ((i1 + i2) + i3) + cukZrp_quadForm2W (cukZrp_residualCore2W C) i1 i2
     _ = (((C.L3 * sq i1 + C.L3 * sq i2) + C.L3 * sq i3) +
           ((2 * (C.L3 * (i1 * i2)) + 2 * (C.L3 * (i1 * i3))) + 2 * (C.L3 * (i2 * i3)))) +
         (((C.L1 - C.L3) * sq i1 + (C.L2 - C.L3) * sq i2) + 2 * ((C.M12 - C.L3) * (i1 * i2))) := by
@@ -1916,43 +1916,43 @@ theorem m124_quadForm3W_schur_decomposition (C : M124IntegratedCore3W F)
     _ = ((C.L1 * sq i1 + C.L2 * sq i2) + C.L3 * sq i3) +
         ((2 * (C.M12 * (i1 * i2)) + 2 * (C.L3 * (i1 * i3))) + 2 * (C.L3 * (i2 * i3))) := by
         rw [h_diag, h_cross]
-    _ = m124_quadForm3W C i1 i2 i3 := by
-        unfold m124_quadForm3W
+    _ = cukZrp_quadForm3W C i1 i2 i3 := by
+        unfold cukZrp_quadForm3W
         rw [hM3]
 
 /-- Explicit `3 × 3` strict positive-definiteness (`0 < i^T L i` for every `(i_1, i_2, i_3) ≠ (0, 0, 0)`)
     of the 3-winding integrated magnetic core whenever `M_3 = L_3 > 0`, `L_3 < L_1`, and
     `(L_1 - L_3) * (L_2 - L_3) - (M_12 - L_3)^2 > 0`. -/
-theorem m124_quadForm3W_pos_definite (C : M124IntegratedCore3W F)
+theorem cukZrp_quadForm3W_pos_definite (C : CukIntegratedCore3W F)
     (hM3 : C.M3 = C.L3) (hL3 : (0 : F) < C.L3) (hL1 : C.L3 < C.L1)
-    (hdet_res : (0 : F) < m124_det2W (m124_residualCore2W C))
+    (hdet_res : (0 : F) < cukZrp_det2W (cukZrp_residualCore2W C))
     {i1 i2 i3 : F} (hne : i1 ≠ 0 ∨ i2 ≠ 0 ∨ i3 ≠ 0) :
-    (0 : F) < m124_quadForm3W C i1 i2 i3 := by
-  rw [m124_quadForm3W_schur_decomposition C hM3 i1 i2 i3]
-  have hL1_res : (0 : F) < (m124_residualCore2W C).L1 := sub_pos_of_lt hL1
+    (0 : F) < cukZrp_quadForm3W C i1 i2 i3 := by
+  rw [cukZrp_quadForm3W_schur_decomposition C hM3 i1 i2 i3]
+  have hL1_res : (0 : F) < (cukZrp_residualCore2W C).L1 := sub_pos_of_lt hL1
   have h_first_nn : (0 : F) ≤ C.L3 * sq ((i1 + i2) + i3) :=
     mul_nonneg (le_of_lt hL3) (sq_nonneg _)
   cases OrderedField.lt_trichotomy i1 0 with
   | inl hi1_lt =>
     have hi1_ne : i1 ≠ 0 := fun h0 => OrderedField.lt_irrefl 0 (h0 ▸ hi1_lt)
     exact add_pos_of_nonneg_of_pos h_first_nn
-      (m124_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inl hi1_ne))
+      (cukZrp_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inl hi1_ne))
   | inr hrest1 =>
     cases hrest1 with
     | inr hi1_gt =>
       exact add_pos_of_nonneg_of_pos h_first_nn
-        (m124_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inl (ne_of_gt hi1_gt)))
+        (cukZrp_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inl (ne_of_gt hi1_gt)))
     | inl hi1_eq =>
       cases OrderedField.lt_trichotomy i2 0 with
       | inl hi2_lt =>
         have hi2_ne : i2 ≠ 0 := fun h0 => OrderedField.lt_irrefl 0 (h0 ▸ hi2_lt)
         exact add_pos_of_nonneg_of_pos h_first_nn
-          (m124_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inr hi2_ne))
+          (cukZrp_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inr hi2_ne))
       | inr hrest2 =>
         cases hrest2 with
         | inr hi2_gt =>
           exact add_pos_of_nonneg_of_pos h_first_nn
-            (m124_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inr (ne_of_gt hi2_gt)))
+            (cukZrp_quadForm2W_pos_of_det_pos _ hL1_res hdet_res (Or.inr (ne_of_gt hi2_gt)))
         | inl hi2_eq =>
           have hi3_ne : i3 ≠ 0 := by
             cases hne with
@@ -1961,14 +1961,14 @@ theorem m124_quadForm3W_pos_definite (C : M124IntegratedCore3W F)
               cases h23 with
               | inl h2 => exact False.elim (h2 hi2_eq)
               | inr h3 => exact h3
-          have h_res_zero : m124_quadForm2W (m124_residualCore2W C) i1 i2 = 0 := by
-            unfold m124_quadForm2W sq
+          have h_res_zero : cukZrp_quadForm2W (cukZrp_residualCore2W C) i1 i2 = 0 := by
+            unfold cukZrp_quadForm2W sq
             rw [hi1_eq, hi2_eq, mul_zero, mul_zero, mul_zero, mul_zero, mul_zero,
                 add_zero, add_zero]
           rw [h_res_zero, add_zero, hi1_eq, hi2_eq, add_zero, zero_add]
           exact OrderedField.mul_pos hL3 (sq_pos_of_ne_zero hi3_ne)
 
-/-- **Flagship Theorem 124.6 (`invented_m124_three_winding_integrated_cuk_simultaneous_zero_input_and_zero_output_ripple`)**:
+/-- **Flagship Theorem 124.6 (`invented_cukZrp_three_winding_integrated_cuk_simultaneous_zero_input_and_zero_output_ripple`)**:
     **Breakthrough 3-Winding Integrated-Magnetics Dual-Zero-Ripple Theorem**:
     On a 3-branch integrated magnetic core with `3 × 3` inductance matrix
     `[[L_1, M_12, M_3], [M_12, L_2, M_3], [M_3, M_3, L_3]]` satisfying `M_3 = L_3`,
@@ -1980,22 +1980,22 @@ theorem m124_quadForm3W_pos_definite (C : M124IntegratedCore3W F)
         **BOTH external input ripple `di_1 = 0` AND external output ripple `di_2 = 0` vanish
         identically at every instant**, steering `100%` of the switching ripple into internal
         auxiliary winding `3`! -/
-theorem invented_m124_three_winding_integrated_cuk_simultaneous_zero_input_and_zero_output_ripple
-    (C : M124IntegratedCore3W F) (hM3 : C.M3 = C.L3)
+theorem invented_cukZrp_three_winding_integrated_cuk_simultaneous_zero_input_and_zero_output_ripple
+    (C : CukIntegratedCore3W F) (hM3 : C.M3 = C.L3)
     (hL3 : (0 : F) < C.L3) (hL1 : C.L3 < C.L1) (hL2 : C.L3 < C.L2)
     (hblock : sq (C.M12 - C.L3) < (C.L1 - C.L3) * (C.L2 - C.L3)) :
     (0 : F) < C.L2 - C.L3 ∧
-    (0 : F) < m124_det2W (m124_residualCore2W C) ∧
-    (∀ i1 i2 i3 : F, (i1 ≠ 0 ∨ i2 ≠ 0 ∨ i3 ≠ 0) → (0 : F) < m124_quadForm3W C i1 i2 i3) ∧
+    (0 : F) < cukZrp_det2W (cukZrp_residualCore2W C) ∧
+    (∀ i1 i2 i3 : F, (i1 ≠ 0 ∨ i2 ≠ 0 ∨ i3 ≠ 0) → (0 : F) < cukZrp_quadForm3W C i1 i2 i3) ∧
     (∀ v_sw di1 di2 di3 : F,
-      m124_satisfiesFaraday3W C v_sw v_sw v_sw di1 di2 di3 ↔
+      cukZrp_satisfiesFaraday3W C v_sw v_sw v_sw di1 di2 di3 ↔
         (di1 = 0 ∧ di2 = 0 ∧ di3 = v_sw / C.L3)) := by
   have hL2_sub : (0 : F) < C.L2 - C.L3 := sub_pos_of_lt hL2
-  have hdet_res : (0 : F) < m124_det2W (m124_residualCore2W C) := sub_pos_of_lt hblock
-  have hdet_res_ne : m124_det2W (m124_residualCore2W C) ≠ 0 := ne_of_gt hdet_res
+  have hdet_res : (0 : F) < cukZrp_det2W (cukZrp_residualCore2W C) := sub_pos_of_lt hblock
+  have hdet_res_ne : cukZrp_det2W (cukZrp_residualCore2W C) ≠ 0 := ne_of_gt hdet_res
   have hL3_ne : C.L3 ≠ 0 := ne_of_gt hL3
   refine ⟨hL2_sub, hdet_res,
-          fun i1 i2 i3 hne => m124_quadForm3W_pos_definite C hM3 hL3 hL1 hdet_res hne, ?_⟩
+          fun i1 i2 i3 hne => cukZrp_quadForm3W_pos_definite C hM3 hL3 hL1 hdet_res hne, ?_⟩
   intro v_sw di1 di2 di3
   constructor
   · intro hfar
@@ -2017,14 +2017,14 @@ theorem invented_m124_three_winding_integrated_cuk_simultaneous_zero_input_and_z
         rw [hf2, hf3]
       rw [h_cancel_tail, sub_self, ← sub_add_sub_comm, ← sub_mul, ← sub_mul] at hdiff
       exact hdiff
-    have hres_far : m124_satisfiesFaraday2W (m124_residualCore2W C) 0 0 di1 di2 := ⟨hr1, hr2⟩
-    have hcramer := (m124_equal_voltage_slew_formulas (m124_residualCore2W C) hdet_res_ne 0 di1 di2).mp hres_far
+    have hres_far : cukZrp_satisfiesFaraday2W (cukZrp_residualCore2W C) 0 0 di1 di2 := ⟨hr1, hr2⟩
+    have hcramer := (cukZrp_equal_voltage_slew_formulas (cukZrp_residualCore2W C) hdet_res_ne 0 di1 di2).mp hres_far
     rcases hcramer with ⟨hdi1, hdi2⟩
     rw [mul_zero, _root_.AxiomaticCircuits.ord_zero_div] at hdi1 hdi2
     rw [hdi1, hdi2, mul_zero, add_zero, zero_add] at hf3
     exact ⟨hdi1, hdi2, (eq_div_iff_mul_eq hL3_ne).mpr hf3⟩
   · rintro ⟨hdi1, hdi2, hdi3⟩
-    unfold m124_satisfiesFaraday3W
+    unfold cukZrp_satisfiesFaraday3W
     refine ⟨?_, ?_, ?_⟩
     · rw [hM3, hdi1, hdi2, hdi3, mul_zero, mul_zero, add_zero, zero_add,
           mul_div_cancel_left v_sw hL3_ne]
@@ -2037,20 +2037,20 @@ theorem invented_m124_three_winding_integrated_cuk_simultaneous_zero_input_and_z
 
 /-- Cantilever coupled-inductor physical design parameters: base winding inductance `L_base > 0`,
     effective turns ratio `n > 1`, and physical magnetic coupling factor `k_cpl`. -/
-structure M124CantileverParams (F : Type u) where
+structure CukCantileverParams (F : Type u) where
   L_base : F
   n      : F
   k_cpl  : F
 
 /-- Input-ripple-null cantilever model (`L_1 = n^2 * L_2`, `L_2 = L_base`, `M = (k_cpl * n) * L_2`). -/
-def m124_cantileverTo2WInputNull (K : M124CantileverParams F) : M124CoupledInductor2W F :=
+def cukZrp_cantileverTo2WInputNull (K : CukCantileverParams F) : CukCoupledInductor2W F :=
   ⟨sq K.n * K.L_base, K.L_base, (K.k_cpl * K.n) * K.L_base⟩
 
 /-- Output-ripple-null cantilever model (`L_1 = L_base`, `L_2 = n^2 * L_1`, `M = (k_cpl * n) * L_1`). -/
-def m124_cantileverTo2WOutputNull (K : M124CantileverParams F) : M124CoupledInductor2W F :=
+def cukZrp_cantileverTo2WOutputNull (K : CukCantileverParams F) : CukCoupledInductor2W F :=
   ⟨K.L_base, sq K.n * K.L_base, (K.k_cpl * K.n) * K.L_base⟩
 
-/-- **Flagship Theorem 124.7 (`invented_m124_cantilever_transformer_leakage_turns_ratio_exact_matching_law`)**:
+/-- **Flagship Theorem 124.7 (`invented_cukZrp_cantilever_transformer_leakage_turns_ratio_exact_matching_law`)**:
     **Cantilever Transformer Leakage & Turns-Ratio Exact Matching Law (`k_cpl * n = 1`)**:
     For `0 < L_base` and turns ratio `1 < n`:
     (1) Under `L_1 = sq n * L_2` and `M = (k_cpl * n) * L_2` (`L_2 = L_base`), the exact Ćuk
@@ -2060,15 +2060,15 @@ def m124_cantileverTo2WOutputNull (K : M124CantileverParams F) : M124CoupledIndu
     (2) At `k_cpl = 1 / n` with `1 < n`, `0 < k_cpl` and `k_cpl < 1` strictly (achieved industrially
         by setting the core air-gap reluctance ratio without external trimmers!), and
     (3) The squared coupling coefficient equals `sq k_cpl` identically. -/
-theorem invented_m124_cantilever_transformer_leakage_turns_ratio_exact_matching_law
-    (K : M124CantileverParams F) (hL : (0 : F) < K.L_base) (hn : (1 : F) < K.n) :
-    let P_in := m124_cantileverTo2WInputNull K
-    let P_out := m124_cantileverTo2WOutputNull K
+theorem invented_cukZrp_cantilever_transformer_leakage_turns_ratio_exact_matching_law
+    (K : CukCantileverParams F) (hL : (0 : F) < K.L_base) (hn : (1 : F) < K.n) :
+    let P_in := cukZrp_cantileverTo2WInputNull K
+    let P_out := cukZrp_cantileverTo2WOutputNull K
     (P_in.M = P_in.L2 ↔ K.k_cpl * K.n = 1) ∧
     (P_out.M = P_out.L1 ↔ K.k_cpl * K.n = 1) ∧
     (K.k_cpl * K.n = 1 ↔ K.k_cpl = (1 : F) / K.n) ∧
     ((0 : F) < (1 : F) / K.n ∧ (1 : F) / K.n < 1) ∧
-    m124_couplingSq2W P_in = sq K.k_cpl := by
+    cukZrp_couplingSq2W P_in = sq K.k_cpl := by
   have hL_ne : K.L_base ≠ 0 := ne_of_gt hL
   have hn_pos : (0 : F) < K.n := OrderedField.lt_trans OrderedField.zero_lt_one hn
   have hn_ne : K.n ≠ 0 := ne_of_gt hn_pos
@@ -2086,8 +2086,8 @@ theorem invented_m124_cantilever_transformer_leakage_turns_ratio_exact_matching_
       rw [mul_comm, h]
     · intro h
       rw [h, div_mul_cancel 1 hn_ne]
-  have h_cpl_sq : m124_couplingSq2W (m124_cantileverTo2WInputNull K) = sq K.k_cpl := by
-    unfold m124_couplingSq2W m124_cantileverTo2WInputNull
+  have h_cpl_sq : cukZrp_couplingSq2W (cukZrp_cantileverTo2WInputNull K) = sq K.k_cpl := by
+    unfold cukZrp_couplingSq2W cukZrp_cantileverTo2WInputNull
     dsimp
     have hsqn_ne : sq K.n ≠ 0 := ne_of_gt (sq_pos_of_ne_zero hn_ne)
     have hdenom_ne : (sq K.n * K.L_base) * K.L_base ≠ 0 :=
@@ -2105,12 +2105,12 @@ theorem invented_m124_cantilever_transformer_leakage_turns_ratio_exact_matching_
           mul_mul_mul_comm (K.k_cpl * K.n) (K.k_cpl * K.n) K.L_base K.L_base
   exact ⟨h_match, h_match, h_inv_iff,
          ⟨div_pos OrderedField.zero_lt_one hn_pos,
-          m124_div_lt_one_of_pos_of_lt OrderedField.zero_lt_one hn⟩,
+          cukZrp_div_lt_one_of_pos_of_lt OrderedField.zero_lt_one hn⟩,
          h_cpl_sq⟩
 
 
 
-/-- **Flagship Theorem 124.8 (`invented_m124_zero_ripple_mismatch_sensitivity_linear_residual_bound`)**:
+/-- **Flagship Theorem 124.8 (`invented_cukZrp_zero_ripple_mismatch_sensitivity_linear_residual_bound`)**:
     **Manufacturing Mismatch Linear Residual Sensitivity & Phase-Inversion Law**:
     When air-gap / manufacturing tolerance perturbs mutual inductance around the zero-ripple null
     (`M = L_1 + δM` for output ripple `di_2`, or `M = L_2 + δM` for input ripple `di_1`) with
@@ -2121,30 +2121,30 @@ theorem invented_m124_cantilever_transformer_leakage_turns_ratio_exact_matching_
     (3) Waveform phase reversal across `δM = 0` under `0 < v_sw`:
         under-coupled (`δM < 0`) gives in-phase positive ripple `0 < di_2`, exact matching
         (`δM = 0`) gives `di_2 = 0`, and over-coupled (`0 < δM`) inverts ripple phase (`di_2 < 0`)! -/
-theorem invented_m124_zero_ripple_mismatch_sensitivity_linear_residual_bound
+theorem invented_cukZrp_zero_ripple_mismatch_sensitivity_linear_residual_bound
     [DecidableRel (fun a b : F => a < b)]
-    (P : M124CoupledInductor2W F) (hdet_pos : (0 : F) < m124_det2W P)
+    (P : CukCoupledInductor2W F) (hdet_pos : (0 : F) < cukZrp_det2W P)
     (δM v_sw di1 di2 : F) (hpert : P.M = P.L1 + δM)
-    (hfar : m124_satisfiesFaraday2W P v_sw v_sw di1 di2) :
-    di2 = -((δM / m124_det2W P) * v_sw) ∧
-    absF di2 = (absF δM / m124_det2W P) * absF v_sw ∧
+    (hfar : cukZrp_satisfiesFaraday2W P v_sw v_sw di1 di2) :
+    di2 = -((δM / cukZrp_det2W P) * v_sw) ∧
+    absF di2 = (absF δM / cukZrp_det2W P) * absF v_sw ∧
     ((0 : F) < v_sw →
       ((δM < 0 → (0 : F) < di2) ∧
        (δM = 0 → di2 = 0) ∧
        ((0 : F) < δM → di2 < 0))) := by
-  have hdet_ne : m124_det2W P ≠ 0 := ne_of_gt hdet_pos
-  have hsol := (m124_equal_voltage_slew_formulas P hdet_ne v_sw di1 di2).mp hfar
+  have hdet_ne : cukZrp_det2W P ≠ 0 := ne_of_gt hdet_pos
+  have hsol := (cukZrp_equal_voltage_slew_formulas P hdet_ne v_sw di1 di2).mp hfar
   have h_sub_pert : P.L1 - (P.L1 + δM) = -δM := by
     rw [sub_eq_add_neg, neg_add, ← add_assoc, add_neg_cancel, zero_add]
-  have hdi2_eq : di2 = -((δM / m124_det2W P) * v_sw) := by
+  have hdi2_eq : di2 = -((δM / cukZrp_det2W P) * v_sw) := by
     rw [hsol.2, hpert, h_sub_pert]
-    calc ((-δM) * v_sw) / m124_det2W P
-      _ = (-(δM * v_sw)) / m124_det2W P := by rw [neg_mul]
-      _ = -((δM * v_sw) / m124_det2W P) := _root_.AxiomaticCircuits.ord_neg_div (δM * v_sw) (m124_det2W P)
-      _ = -((δM / m124_det2W P) * v_sw) := by
-          rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc δM (inv (m124_det2W P)) v_sw,
-              mul_comm (inv (m124_det2W P)) v_sw, ← mul_assoc]
-  have habs_eq : absF di2 = (absF δM / m124_det2W P) * absF v_sw := by
+    calc ((-δM) * v_sw) / cukZrp_det2W P
+      _ = (-(δM * v_sw)) / cukZrp_det2W P := by rw [neg_mul]
+      _ = -((δM * v_sw) / cukZrp_det2W P) := _root_.AxiomaticCircuits.ord_neg_div (δM * v_sw) (cukZrp_det2W P)
+      _ = -((δM / cukZrp_det2W P) * v_sw) := by
+          rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc δM (inv (cukZrp_det2W P)) v_sw,
+              mul_comm (inv (cukZrp_det2W P)) v_sw, ← mul_assoc]
+  have habs_eq : absF di2 = (absF δM / cukZrp_det2W P) * absF v_sw := by
     rw [hdi2_eq, _root_.AxiomaticCircuits.absF_neg, _root_.AxiomaticCircuits.absF_mul, div_eq_mul_inv, _root_.AxiomaticCircuits.absF_mul,
         absF_of_nonneg (le_of_lt (inv_pos hdet_pos)), ← div_eq_mul_inv]
   refine ⟨hdi2_eq, habs_eq, ?_⟩
@@ -2153,7 +2153,7 @@ theorem invented_m124_zero_ripple_mismatch_sensitivity_linear_residual_bound
   · intro hδ_lt
     rw [hdi2_eq]
     have hpos_negδ : (0 : F) < -δM := neg_pos_of_neg hδ_lt
-    have hpos_prod : (0 : F) < ((-δM) / m124_det2W P) * v_sw :=
+    have hpos_prod : (0 : F) < ((-δM) / cukZrp_det2W P) * v_sw :=
       OrderedField.mul_pos (div_pos hpos_negδ hdet_pos) hv_pos
     rw [_root_.AxiomaticCircuits.ord_neg_div, neg_mul] at hpos_prod
     exact hpos_prod
@@ -2161,49 +2161,49 @@ theorem invented_m124_zero_ripple_mismatch_sensitivity_linear_residual_bound
     rw [hdi2_eq, hδ0, _root_.AxiomaticCircuits.ord_zero_div, zero_mul, neg_zero]
   · intro hδ_gt
     rw [hdi2_eq]
-    have hpos : (0 : F) < (δM / m124_det2W P) * v_sw :=
+    have hpos : (0 : F) < (δM / cukZrp_det2W P) * v_sw :=
       OrderedField.mul_pos (div_pos hδ_gt hdet_pos) hv_pos
-    have hlt := OrderedField.add_lt_add_left hpos (-((δM / m124_det2W P) * v_sw))
+    have hlt := OrderedField.add_lt_add_left hpos (-((δM / cukZrp_det2W P) * v_sw))
     rw [add_zero, neg_add_cancel] at hlt
     exact hlt
 
 /-- Instantaneous capacitor Equivalent Series Resistance (ESR) Joule dissipation `p_esr = R_esr * i_C^2`. -/
-def m124_esrJoulePower (R_esr i_C : F) : F :=
+def cukZrp_esrJoulePower (R_esr i_C : F) : F :=
   R_esr * sq i_C
 
-/-- **Flagship Theorem 124.9 (`invented_m124_zero_ripple_eliminates_capacitor_esr_joule_heating`)**:
+/-- **Flagship Theorem 124.9 (`invented_cukZrp_zero_ripple_eliminates_capacitor_esr_joule_heating`)**:
     **Zero-Ripple Elimination of Output-Capacitor ESR Joule Heating & Thermal Rise**:
     In a continuous-conduction Ćuk output stage where KCL at the output node gives
     `i_2 = I_load + i_C` (so output capacitor current equals AC winding ripple `i_C = i_2 - I_load`):
     (1) Under any non-zero AC winding ripple `i_L2_ac ≠ 0` and `0 < R_esr`, capacitor ESR dissipates
-        strictly positive Joule power `0 < m124_esrJoulePower R_esr i_L2_ac`,
+        strictly positive Joule power `0 < cukZrp_esrJoulePower R_esr i_L2_ac`,
     (2) Under Ćuk zero-output-ripple steering (`0 < L_1 < L_2`, `M = L_1`), `di_2 = 0` keeps
         `i_2_next = I_load` (`i_C = 0`), reducing capacitor ESR Joule loss `R_esr * sq i_C` to
         **identically `0`** (zero adiabatic calorimetric heating `T_1 = T_0` for `0 < C_th`), while
         delivering full DC load power `V_out * I_load` to the load! -/
-theorem invented_m124_zero_ripple_eliminates_capacitor_esr_joule_heating
-    (P : M124CoupledInductor2W F) (hL1 : (0 : F) < P.L1) (hL12 : P.L1 < P.L2) (hM : P.M = P.L1)
+theorem invented_cukZrp_zero_ripple_eliminates_capacitor_esr_joule_heating
+    (P : CukCoupledInductor2W F) (hL1 : (0 : F) < P.L1) (hL12 : P.L1 < P.L2) (hM : P.M = P.L1)
     {R_esr C_th : F} (hR : (0 : F) < R_esr) (hCth : (0 : F) < C_th) :
-    (∀ i_L2_ac : F, i_L2_ac ≠ 0 → (0 : F) < m124_esrJoulePower R_esr i_L2_ac) ∧
+    (∀ i_L2_ac : F, i_L2_ac ≠ 0 → (0 : F) < cukZrp_esrJoulePower R_esr i_L2_ac) ∧
     (∀ (v_sw di1 di2 I_load V_out dt T0 T1 : F),
-      m124_satisfiesFaraday2W P v_sw v_sw di1 di2 →
-      C_th * (T1 - T0) = dt * m124_esrJoulePower R_esr ((I_load + di2) - I_load) →
+      cukZrp_satisfiesFaraday2W P v_sw v_sw di1 di2 →
+      C_th * (T1 - T0) = dt * cukZrp_esrJoulePower R_esr ((I_load + di2) - I_load) →
       (I_load + di2) - I_load = 0 ∧
-      m124_esrJoulePower R_esr ((I_load + di2) - I_load) = 0 ∧
+      cukZrp_esrJoulePower R_esr ((I_load + di2) - I_load) = 0 ∧
       T1 = T0 ∧
       V_out * (I_load + di2) = V_out * I_load) := by
-  have hcuk := invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem
+  have hcuk := invented_cukZrp_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem
     P hL1 hL12 hM
   refine ⟨?_, ?_⟩
   · intro i_ac hne
-    unfold m124_esrJoulePower
+    unfold cukZrp_esrJoulePower
     exact OrderedField.mul_pos hR (sq_pos_of_ne_zero hne)
   · intro v_sw di1 di2 I_load V_out dt T0 T1 hfar htherm
     have hdi2 : di2 = 0 := ((hcuk.2.2.2.2.2.2.1 v_sw di1 di2).mp hfar).2
     have hiC : (I_load + di2) - I_load = 0 := by
       rw [hdi2, add_zero, sub_self]
-    have hesr : m124_esrJoulePower R_esr ((I_load + di2) - I_load) = 0 := by
-      unfold m124_esrJoulePower sq
+    have hesr : cukZrp_esrJoulePower R_esr ((I_load + di2) - I_load) = 0 := by
+      unfold cukZrp_esrJoulePower sq
       rw [hiC, mul_zero, mul_zero]
     have hT : T1 = T0 := by
       rw [hesr, mul_zero] at htherm
@@ -2219,19 +2219,19 @@ theorem invented_m124_zero_ripple_eliminates_capacitor_esr_joule_heating
 
 /-- Stored magnetic energy of a 2-winding coupled inductor:
     `U_mag(i_1, i_2) = (L_1 i_1^2) / 2 + M i_1 i_2 + (L_2 i_2^2) / 2`. -/
-def m124_magEnergy2W (P : M124CoupledInductor2W F) (i1 i2 : F) : F :=
+def cukZrp_magEnergy2W (P : CukCoupledInductor2W F) (i1 i2 : F) : F :=
   ((P.L1 * sq i1) / 2 + P.M * (i1 * i2)) + (P.L2 * sq i2) / 2
 
-/-- Equivalence between `m124_magEnergy2W` and `(1/2) * (i^T L i)`. -/
-theorem m124_magEnergy2W_eq_half_quadForm2W (P : M124CoupledInductor2W F) (i1 i2 : F) :
-    m124_magEnergy2W P i1 i2 = m124_quadForm2W P i1 i2 / 2 := by
-  unfold m124_magEnergy2W m124_quadForm2W
+/-- Equivalence between `cukZrp_magEnergy2W` and `(1/2) * (i^T L i)`. -/
+theorem cukZrp_magEnergy2W_eq_half_quadForm2W (P : CukCoupledInductor2W F) (i1 i2 : F) :
+    cukZrp_magEnergy2W P i1 i2 = cukZrp_quadForm2W P i1 i2 / 2 := by
+  unfold cukZrp_magEnergy2W cukZrp_quadForm2W
   apply eq_of_mul_right_cancel two_ne_zero
   rw [div_mul_cancel _ two_ne_zero, add_mul, add_mul,
       div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero,
       mul_comm (P.M * (i1 * i2)) 2]
 
-/-- **Flagship Theorem 124.10 (`invented_m124_coupled_inductor_stored_energy_exact_poynting_power_balance`)**:
+/-- **Flagship Theorem 124.10 (`invented_cukZrp_coupled_inductor_stored_energy_exact_poynting_power_balance`)**:
     **Discrete-Midpoint Coupled-Inductor Magnetic Energy Conservation & Transformer-Action Paradox Resolution**:
     (1) Over ANY state transition `(i_{1,0}, i_{2,0}) → (i_{1,1}, i_{2,1})` governed by discrete
         Faraday flux increments `v1_dt = L_1 * (i_{1,1} - i_{1,0}) + M * (i_{2,1} - i_{2,0})` and
@@ -2243,12 +2243,12 @@ theorem m124_magEnergy2W_eq_half_quadForm2W (P : M124CoupledInductor2W F) (i1 i2
         stationary (`ΔU_{L2} = 0`), yet port `2` exchanges exact non-zero electrical work
         `v2_dt * i_{2,mid} = v_sw_dt * I_load` purely through mutual-inductance transformer action
         `M * di_1 = L_1 * di_1 = v_sw_dt`! -/
-theorem invented_m124_coupled_inductor_stored_energy_exact_poynting_power_balance
-    (P : M124CoupledInductor2W F) (i1_0 i1_1 i2_0 i2_1 v1_dt v2_dt : F)
-    (hfar : m124_satisfiesFaraday2W P v1_dt v2_dt (i1_1 - i1_0) (i2_1 - i2_0)) :
+theorem invented_cukZrp_coupled_inductor_stored_energy_exact_poynting_power_balance
+    (P : CukCoupledInductor2W F) (i1_0 i1_1 i2_0 i2_1 v1_dt v2_dt : F)
+    (hfar : cukZrp_satisfiesFaraday2W P v1_dt v2_dt (i1_1 - i1_0) (i2_1 - i2_0)) :
     let i1_mid := (i1_1 + i1_0) / 2
     let i2_mid := (i2_1 + i2_0) / 2
-    m124_magEnergy2W P i1_1 i2_1 - m124_magEnergy2W P i1_0 i2_0 =
+    cukZrp_magEnergy2W P i1_1 i2_1 - cukZrp_magEnergy2W P i1_0 i2_0 =
       v1_dt * i1_mid + v2_dt * i2_mid ∧
     (∀ I_load v_sw_dt : F,
       P.M = P.L1 → v1_dt = v_sw_dt → v2_dt = v_sw_dt →
@@ -2258,9 +2258,9 @@ theorem invented_m124_coupled_inductor_stored_energy_exact_poynting_power_balanc
       v2_dt * ((i2_1 + i2_0) / 2) = v_sw_dt * I_load) := by
   rcases hfar with ⟨hf1, hf2⟩
   have h_energy :
-      m124_magEnergy2W P i1_1 i2_1 - m124_magEnergy2W P i1_0 i2_0 =
+      cukZrp_magEnergy2W P i1_1 i2_1 - cukZrp_magEnergy2W P i1_0 i2_0 =
         v1_dt * ((i1_1 + i1_0) / 2) + v2_dt * ((i2_1 + i2_0) / 2) := by
-    unfold m124_magEnergy2W
+    unfold cukZrp_magEnergy2W
     have h_split :
         (((P.L1 * sq i1_1) / 2 + P.M * (i1_1 * i2_1)) + (P.L2 * sq i2_1) / 2) -
           (((P.L1 * sq i1_0) / 2 + P.M * (i1_0 * i2_0)) + (P.L2 * sq i2_0) / 2) =
@@ -2305,11 +2305,11 @@ theorem invented_m124_coupled_inductor_stored_energy_exact_poynting_power_balanc
 
 /-- Closed-form summed output-node current slew `di_out = di_1 + di_2` for a two-branch coupled
     inductor / tapped-autotransformer ripple-cancellation cell feeding a common output node. -/
-theorem m124_summed_branch_ripple_formula (P : M124CoupledInductor2W F)
-    (hdet : m124_det2W P ≠ 0) (v1 v2 di1 di2 : F)
-    (hfar : m124_satisfiesFaraday2W P v1 v2 di1 di2) :
-    di1 + di2 = ((P.L2 - P.M) * v1 + (P.L1 - P.M) * v2) / m124_det2W P := by
-  have hc := (m124_cramer2W_unique_solution P hdet v1 v2 di1 di2).mp hfar
+theorem cukZrp_summed_branch_ripple_formula (P : CukCoupledInductor2W F)
+    (hdet : cukZrp_det2W P ≠ 0) (v1 v2 di1 di2 : F)
+    (hfar : cukZrp_satisfiesFaraday2W P v1 v2 di1 di2) :
+    di1 + di2 = ((P.L2 - P.M) * v1 + (P.L1 - P.M) * v2) / cukZrp_det2W P := by
+  have hc := (cukZrp_cramer2W_unique_solution P hdet v1 v2 di1 di2).mp hfar
   rw [hc.1, hc.2, div_eq_mul_inv, div_eq_mul_inv, ← add_mul, ← div_eq_mul_inv]
   have hnum : (P.L2 * v1 - P.M * v2) + (P.L1 * v2 - P.M * v1) =
                 (P.L2 - P.M) * v1 + (P.L1 - P.M) * v2 := by
@@ -2325,32 +2325,32 @@ theorem m124_summed_branch_ripple_formula (P : M124CoupledInductor2W F)
 
 /-- Target output-ripple-null duty ratio `D_null = (L_2 - M) / ((L_1 - M) + (L_2 - M))` of a
     tapped-autotransformer / auxiliary-capacitor buck ripple-cancellation cell. -/
-def m124_tappedBuckNullDuty (P : M124CoupledInductor2W F) : F :=
+def cukZrp_tappedBuckNullDuty (P : CukCoupledInductor2W F) : F :=
   (P.L2 - P.M) / ((P.L1 - P.M) + (P.L2 - P.M))
 
-/-- **Flagship Theorem 124.11 (`invented_m124_tapped_autotransformer_buck_ripple_null_duty_condition`)**:
+/-- **Flagship Theorem 124.11 (`invented_cukZrp_tapped_autotransformer_buck_ripple_null_duty_condition`)**:
     **Tapped-Autotransformer / Auxiliary-Capacitor Buck Exact Ripple-Null Duty-Cycle Theorem**:
     In a coupled/tapped-inductor buck ripple-cancellation cell (`0 < det(L)`, `M < L_1`, `M < L_2`)
     with input rail `V_in ≠ 0` and steady-state step-down voltage `V_out = D * V_in` where main
     branch `1` sees ON-state voltage `v_1 = V_in - V_out` and auxiliary DC-blocking capacitor
     coupled branch `2` sees `v_2 = -V_out`, both feeding the output node (`di_out = di_1 + di_2`):
-    (1) Strict interior duty bound: `0 < m124_tappedBuckNullDuty P` and `m124_tappedBuckNullDuty P < 1`,
+    (1) Strict interior duty bound: `0 < cukZrp_tappedBuckNullDuty P` and `cukZrp_tappedBuckNullDuty P < 1`,
     (2) Exact ripple-null characterization: total output terminal ripple `di_1 + di_2 = 0` vanishes
-        IF AND ONLY IF conversion duty ratio `D = m124_tappedBuckNullDuty P` (reducing to `D = 1 / 2`
+        IF AND ONLY IF conversion duty ratio `D = cukZrp_tappedBuckNullDuty P` (reducing to `D = 1 / 2`
         for symmetric windings `L_1 = L_2`), and
     (3) Synthesis for ANY target conversion ratio `0 < D_target < 1` and leakage budget `0 < L_lk`:
         setting `L_1 = M + (1 - D_target) * L_lk` and `L_2 = M + D_target * L_lk` places the exact
         `0.0 A` output terminal ripple null directly at `D_null = D_target`! -/
-theorem invented_m124_tapped_autotransformer_buck_ripple_null_duty_condition
-    (P : M124CoupledInductor2W F) (hdet : m124_det2W P ≠ 0)
+theorem invented_cukZrp_tapped_autotransformer_buck_ripple_null_duty_condition
+    (P : CukCoupledInductor2W F) (hdet : cukZrp_det2W P ≠ 0)
     (hML1 : P.M < P.L1) (hML2 : P.M < P.L2) :
-    (0 : F) < m124_tappedBuckNullDuty P ∧
-    m124_tappedBuckNullDuty P < 1 ∧
+    (0 : F) < cukZrp_tappedBuckNullDuty P ∧
+    cukZrp_tappedBuckNullDuty P < 1 ∧
     (∀ (V_in D di1 di2 : F), V_in ≠ 0 →
-      m124_satisfiesFaraday2W P (V_in - D * V_in) (-(D * V_in)) di1 di2 →
-      (di1 + di2 = 0 ↔ D = m124_tappedBuckNullDuty P)) ∧
+      cukZrp_satisfiesFaraday2W P (V_in - D * V_in) (-(D * V_in)) di1 di2 →
+      (di1 + di2 = 0 ↔ D = cukZrp_tappedBuckNullDuty P)) ∧
     (∀ (M_core D_target L_lk : F), (0 : F) < L_lk →
-      m124_tappedBuckNullDuty ⟨M_core + ((1 : F) - D_target) * L_lk,
+      cukZrp_tappedBuckNullDuty ⟨M_core + ((1 : F) - D_target) * L_lk,
                                M_core + D_target * L_lk, M_core⟩ = D_target) := by
   have hd1 : (0 : F) < P.L1 - P.M := sub_pos_of_lt hML1
   have hd2 : (0 : F) < P.L2 - P.M := sub_pos_of_lt hML2
@@ -2360,9 +2360,9 @@ theorem invented_m124_tapped_autotransformer_buck_ripple_null_duty_condition
     have h1 := OrderedField.add_lt_add_left hd1 (P.L2 - P.M)
     rw [add_zero, add_comm (P.L2 - P.M) (P.L1 - P.M)] at h1
     exact h1
-  refine ⟨div_pos hd2 hsum_pos, m124_div_lt_one_of_pos_of_lt hd2 hlt_sum, ?_, ?_⟩
+  refine ⟨div_pos hd2 hsum_pos, cukZrp_div_lt_one_of_pos_of_lt hd2 hlt_sum, ?_, ?_⟩
   · intro V_in D di1 di2 hVin hfar
-    have hsum_rip := m124_summed_branch_ripple_formula P hdet
+    have hsum_rip := cukZrp_summed_branch_ripple_formula P hdet
       (V_in - D * V_in) (-(D * V_in)) di1 di2 hfar
     have hnum_factor :
         (P.L2 - P.M) * (V_in - D * V_in) + (P.L1 - P.M) * (-(D * V_in)) =
@@ -2382,13 +2382,13 @@ theorem invented_m124_tapped_autotransformer_buck_ripple_null_duty_condition
         _ = ((P.L2 - P.M) - ((P.L1 - P.M) + (P.L2 - P.M)) * D) * V_in :=
             (sub_mul _ _ V_in).symm
     rw [hsum_rip, hnum_factor]
-    unfold m124_tappedBuckNullDuty
+    unfold cukZrp_tappedBuckNullDuty
     constructor
     · intro hzero
       have hprod0 : ((P.L2 - P.M) - ((P.L1 - P.M) + (P.L2 - P.M)) * D) * V_in = 0 := by
         calc ((P.L2 - P.M) - ((P.L1 - P.M) + (P.L2 - P.M)) * D) * V_in
-          _ = ((((P.L2 - P.M) - ((P.L1 - P.M) + (P.L2 - P.M)) * D) * V_in) / m124_det2W P) *
-                m124_det2W P := (div_mul_cancel _ hdet).symm
+          _ = ((((P.L2 - P.M) - ((P.L1 - P.M) + (P.L2 - P.M)) * D) * V_in) / cukZrp_det2W P) *
+                cukZrp_det2W P := (div_mul_cancel _ hdet).symm
           _ = 0 := by rw [hzero, zero_mul]
       have hlin0 : (P.L2 - P.M) - ((P.L1 - P.M) + (P.L2 - P.M)) * D = 0 := by
         apply eq_of_mul_right_cancel hVin
@@ -2399,7 +2399,7 @@ theorem invented_m124_tapped_autotransformer_buck_ripple_null_duty_condition
     · intro hD
       rw [hD, mul_div_cancel_left _ hsum_ne, sub_self, zero_mul, _root_.AxiomaticCircuits.ord_zero_div]
   · intro M_core D_target L_lk hLlk
-    unfold m124_tappedBuckNullDuty
+    unfold cukZrp_tappedBuckNullDuty
     dsimp
     have h_add_sub : ∀ a b : F, (a + b) - a = b := fun a b => by
       rw [add_comm a b, add_sub_cancel]
@@ -2411,7 +2411,7 @@ theorem invented_m124_tapped_autotransformer_buck_ripple_null_duty_condition
 
 /-! ### Section 124.6: Concrete Rational 2-Winding & 3-Winding Zero-Ripple Witnesses -/
 
-/-- **Flagship Theorem 124.12 (`invented_m124_concrete_two_and_three_winding_zero_ripple_rational_witness`)**:
+/-- **Flagship Theorem 124.12 (`invented_cukZrp_concrete_two_and_three_winding_zero_ripple_rational_witness`)**:
     **Concrete Rational 2-Winding & 3-Winding Zero-Ripple Witnesses over ANY `OrderedField F`**:
     (1) **2-winding zero-output-ripple witness** `P_out = (L_1 = 1, L_2 = 4, M = 1)`:
         `det = 3 > 0`, `k^2 = sq (1 / 2) = 1 / 4 < 1` (`k = 1 / 2 < 1`), strictly positive-definite,
@@ -2424,23 +2424,23 @@ theorem invented_m124_tapped_autotransformer_buck_ripple_null_duty_condition
         residual Schur determinant `(3 - 1)(3 - 1) - (1 - 1)^2 = 4 > 0`, strictly positive-definite
         `3 × 3` matrix, giving unique solution **`(di_1, di_2, di_3) = (0, 0, v_sw)`** for every
         `v_sw ∈ F` (simultaneous `0.0 A` input ripple AND `0.0 A` output ripple)! -/
-theorem invented_m124_concrete_two_and_three_winding_zero_ripple_rational_witness :
-    let P_out : M124CoupledInductor2W F := ⟨1, 4, 1⟩
-    let P_in  : M124CoupledInductor2W F := ⟨4, 1, 1⟩
-    let C_dual : M124IntegratedCore3W F := ⟨3, 3, 1, 1, 1⟩
-    m124_det2W P_out = 3 ∧
-    m124_couplingSq2W P_out = sq ((1 : F) / 2) ∧
+theorem invented_cukZrp_concrete_two_and_three_winding_zero_ripple_rational_witness :
+    let P_out : CukCoupledInductor2W F := ⟨1, 4, 1⟩
+    let P_in  : CukCoupledInductor2W F := ⟨4, 1, 1⟩
+    let C_dual : CukIntegratedCore3W F := ⟨3, 3, 1, 1, 1⟩
+    cukZrp_det2W P_out = 3 ∧
+    cukZrp_couplingSq2W P_out = sq ((1 : F) / 2) ∧
     (∀ v_sw di1 di2 : F,
-      m124_satisfiesFaraday2W P_out v_sw v_sw di1 di2 ↔ (di1 = v_sw ∧ di2 = 0)) ∧
-    m124_det2W P_in = 3 ∧
-    m124_shortCircuitInductance1 P_in = 3 ∧
-    m124_couplingSq2W P_in = sq ((1 : F) / 2) ∧
+      cukZrp_satisfiesFaraday2W P_out v_sw v_sw di1 di2 ↔ (di1 = v_sw ∧ di2 = 0)) ∧
+    cukZrp_det2W P_in = 3 ∧
+    cukZrp_shortCircuitInductance1 P_in = 3 ∧
+    cukZrp_couplingSq2W P_in = sq ((1 : F) / 2) ∧
     (∀ v_sw di1 di2 : F,
-      m124_satisfiesFaraday2W P_in v_sw v_sw di1 di2 ↔ (di1 = 0 ∧ di2 = v_sw)) ∧
-    m124_det2W (m124_residualCore2W C_dual) = 4 ∧
-    (∀ i1 i2 i3 : F, (i1 ≠ 0 ∨ i2 ≠ 0 ∨ i3 ≠ 0) → (0 : F) < m124_quadForm3W C_dual i1 i2 i3) ∧
+      cukZrp_satisfiesFaraday2W P_in v_sw v_sw di1 di2 ↔ (di1 = 0 ∧ di2 = v_sw)) ∧
+    cukZrp_det2W (cukZrp_residualCore2W C_dual) = 4 ∧
+    (∀ i1 i2 i3 : F, (i1 ≠ 0 ∨ i2 ≠ 0 ∨ i3 ≠ 0) → (0 : F) < cukZrp_quadForm3W C_dual i1 i2 i3) ∧
     (∀ v_sw di1 di2 di3 : F,
-      m124_satisfiesFaraday3W C_dual v_sw v_sw v_sw di1 di2 di3 ↔
+      cukZrp_satisfiesFaraday3W C_dual v_sw v_sw v_sw di1 di2 di3 ↔
         (di1 = 0 ∧ di2 = 0 ∧ di3 = v_sw)) := by
   have h4_sub_1 : (4 : F) - 1 = 3 := by
     show ((2 : F) + (1 + 1)) - 1 = (2 : F) + 1
@@ -2473,40 +2473,40 @@ theorem invented_m124_concrete_two_and_three_winding_zero_ripple_rational_witnes
       _ = ((2 : F) * ((1 : F) / 2)) * ((2 : F) * ((1 : F) / 2)) :=
           mul_mul_mul_comm 2 2 ((1 : F) / 2) ((1 : F) / 2)
       _ = 1 := by rw [mul_div_cancel_left 1 two_ne_zero, one_mul]
-  have hdet_out : m124_det2W (⟨1, 4, 1⟩ : M124CoupledInductor2W F) = 3 := by
-    unfold m124_det2W
+  have hdet_out : cukZrp_det2W (⟨1, 4, 1⟩ : CukCoupledInductor2W F) = 3 := by
+    unfold cukZrp_det2W
     dsimp
     rw [one_mul, hsq1, h4_sub_1]
-  have hk_out : m124_couplingSq2W (⟨1, 4, 1⟩ : M124CoupledInductor2W F) = sq ((1 : F) / 2) := by
-    unfold m124_couplingSq2W
+  have hk_out : cukZrp_couplingSq2W (⟨1, 4, 1⟩ : CukCoupledInductor2W F) = sq ((1 : F) / 2) := by
+    unfold cukZrp_couplingSq2W
     dsimp
     rw [hsq1, one_mul, h_quarter]
-  have hdet_in : m124_det2W (⟨4, 1, 1⟩ : M124CoupledInductor2W F) = 3 := by
-    unfold m124_det2W
+  have hdet_in : cukZrp_det2W (⟨4, 1, 1⟩ : CukCoupledInductor2W F) = 3 := by
+    unfold cukZrp_det2W
     dsimp
     rw [mul_one, hsq1, h4_sub_1]
-  have hsc_in : m124_shortCircuitInductance1 (⟨4, 1, 1⟩ : M124CoupledInductor2W F) = 3 := by
-    unfold m124_shortCircuitInductance1
+  have hsc_in : cukZrp_shortCircuitInductance1 (⟨4, 1, 1⟩ : CukCoupledInductor2W F) = 3 := by
+    unfold cukZrp_shortCircuitInductance1
     dsimp
     rw [hsq1, h_div_one, h4_sub_1]
-  have hk_in : m124_couplingSq2W (⟨4, 1, 1⟩ : M124CoupledInductor2W F) = sq ((1 : F) / 2) := by
-    unfold m124_couplingSq2W
+  have hk_in : cukZrp_couplingSq2W (⟨4, 1, 1⟩ : CukCoupledInductor2W F) = sq ((1 : F) / 2) := by
+    unfold cukZrp_couplingSq2W
     dsimp
     rw [hsq1, mul_one, h_quarter]
-  have hcuk_out := invented_m124_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem
-    (⟨1, 4, 1⟩ : M124CoupledInductor2W F) OrderedField.zero_lt_one h1_lt_4 rfl
-  have hcuk_in := invented_m124_symmetric_dual_zero_input_ripple_steering_condition
-    (⟨4, 1, 1⟩ : M124CoupledInductor2W F) OrderedField.zero_lt_one h1_lt_4 rfl
-  have hdet_res3 : m124_det2W (m124_residualCore2W (⟨3, 3, 1, 1, 1⟩ : M124IntegratedCore3W F)) = 4 := by
-    unfold m124_det2W m124_residualCore2W sq
+  have hcuk_out := invented_cukZrp_cuk_coupled_inductor_exact_zero_output_ripple_steering_theorem
+    (⟨1, 4, 1⟩ : CukCoupledInductor2W F) OrderedField.zero_lt_one h1_lt_4 rfl
+  have hcuk_in := invented_cukZrp_symmetric_dual_zero_input_ripple_steering_condition
+    (⟨4, 1, 1⟩ : CukCoupledInductor2W F) OrderedField.zero_lt_one h1_lt_4 rfl
+  have hdet_res3 : cukZrp_det2W (cukZrp_residualCore2W (⟨3, 3, 1, 1, 1⟩ : CukIntegratedCore3W F)) = 4 := by
+    unfold cukZrp_det2W cukZrp_residualCore2W sq
     dsimp
     rw [h3_sub_1, sub_self, mul_zero, sub_zero, h2_mul_2]
   have hblock3 : sq ((1 : F) - 1) < ((3 : F) - 1) * ((3 : F) - 1) := by
     unfold sq
     rw [sub_self, mul_zero, h3_sub_1, h2_mul_2]
     exact four_pos
-  have hcuk3 := invented_m124_three_winding_integrated_cuk_simultaneous_zero_input_and_zero_output_ripple
-    (⟨3, 3, 1, 1, 1⟩ : M124IntegratedCore3W F) rfl OrderedField.zero_lt_one h1_lt_3 h1_lt_3 hblock3
+  have hcuk3 := invented_cukZrp_three_winding_integrated_cuk_simultaneous_zero_input_and_zero_output_ripple
+    (⟨3, 3, 1, 1, 1⟩ : CukIntegratedCore3W F) rfl OrderedField.zero_lt_one h1_lt_3 h1_lt_3 hblock3
   refine ⟨hdet_out, hk_out, ?_, hdet_in, hsc_in, hk_in, ?_, hdet_res3, hcuk3.2.2.1, ?_⟩
   · intro v_sw di1 di2
     refine Iff.trans (hcuk_out.2.2.2.2.2.2.1 v_sw di1 di2) ?_
@@ -2532,39 +2532,39 @@ variable {F : Type u} [OrderedField F]
 /-! ### 125.0 Foundational Natural-Embedding, Square, & Constant-Sum Helpers -/
 
 /-- Canonical embedding of `Nat` into any `OrderedField F` (`0 ↦ 0`, `n + 1 ↦ n_F + 1`). -/
-abbrev m125_nat_to_f : Nat → F := m123_natCast
+abbrev hfProx_nat_to_f : Nat → F := invCpl_natCast
 
 
-/-- **Theorem 125.2 (`m125_nat_to_f_add`)**: Additive and multiplicative semiring homomorphism of `m125_nat_to_f`. -/
-theorem m125_nat_to_f_add (a b : Nat) :
-    ((m123_natCast (a + b) : F) = m123_natCast a + m123_natCast b) ∧
-    ((m123_natCast (a * b) : F) = m123_natCast a * m123_natCast b) := by
-  have h_add : ∀ (x y : Nat), (m123_natCast (x + y) : F) = m123_natCast x + m123_natCast y := by
+/-- **Theorem 125.2 (`hfProx_nat_to_f_add`)**: Additive and multiplicative semiring homomorphism of `hfProx_nat_to_f`. -/
+theorem hfProx_nat_to_f_add (a b : Nat) :
+    ((invCpl_natCast (a + b) : F) = invCpl_natCast a + invCpl_natCast b) ∧
+    ((invCpl_natCast (a * b) : F) = invCpl_natCast a * invCpl_natCast b) := by
+  have h_add : ∀ (x y : Nat), (invCpl_natCast (x + y) : F) = invCpl_natCast x + invCpl_natCast y := by
     intro x y
     induction y with
-    | zero => exact (add_zero (m123_natCast x)).symm
+    | zero => exact (add_zero (invCpl_natCast x)).symm
     | succ k ih =>
-      show (m123_natCast (x + k) : F) + 1 = m123_natCast x + (m123_natCast k + 1)
+      show (invCpl_natCast (x + k) : F) + 1 = invCpl_natCast x + (invCpl_natCast k + 1)
       rw [ih, add_assoc]
-  have h_mul : ∀ (y : Nat), (m123_natCast (a * y) : F) = m123_natCast a * m123_natCast y := by
+  have h_mul : ∀ (y : Nat), (invCpl_natCast (a * y) : F) = invCpl_natCast a * invCpl_natCast y := by
     intro y
     induction y with
     | zero =>
-      show (0 : F) = m123_natCast a * 0
+      show (0 : F) = invCpl_natCast a * 0
       exact (mul_zero _).symm
     | succ k ih =>
-      show (m123_natCast (a * k + a) : F) = m123_natCast a * (m123_natCast k + 1)
+      show (invCpl_natCast (a * k + a) : F) = invCpl_natCast a * (invCpl_natCast k + 1)
       rw [h_add (a * k) a, ih, mul_add, mul_one]
   exact ⟨h_add a b, h_mul b⟩
 
-/-- **Theorem 125.3 (`m125_nat_to_f_pos_of_succ`)**: Every positive natural embeds as strictly positive in `F`. -/
-theorem m125_nat_to_f_pos_of_succ : ∀ (n : Nat), (0 : F) < m123_natCast (n + 1)
+/-- **Theorem 125.3 (`hfProx_nat_to_f_pos_of_succ`)**: Every positive natural embeds as strictly positive in `F`. -/
+theorem hfProx_nat_to_f_pos_of_succ : ∀ (n : Nat), (0 : F) < invCpl_natCast (n + 1)
   | 0 => by
     show (0 : F) < 0 + 1
     rw [zero_add]
     exact OrderedField.zero_lt_one
   | n + 1 =>
-    add_pos (m125_nat_to_f_pos_of_succ n) OrderedField.zero_lt_one
+    add_pos (hfProx_nat_to_f_pos_of_succ n) OrderedField.zero_lt_one
 
 
 
@@ -2573,25 +2573,25 @@ theorem m125_nat_to_f_pos_of_succ : ∀ (n : Nat), (0 : F) < m123_natCast (n + 1
 
 /-- Normalized Dowell high-frequency proximity-loss factor `4 k² - 4 k + 1` for `1`-indexed layer `k`
     where boundary MMF builds from `(k - 1) I` to `k I`. -/
-def m125_dowell_layer_factor (k : F) : F :=
+def hfProx_dowell_layer_factor (k : F) : F :=
   (4 * sq k - 4 * k) + 1
 
 /-- Total normalized proximity-loss factor summed across `M_layers` non-interleaved layers (`k = 1, ..., M_layers`). -/
-def m125_multilayer_proximity_sum (M_layers : Nat) : F :=
-  finSum M_layers (fun i => m125_dowell_layer_factor (m123_natCast (i.val + 1)))
+def hfProx_multilayer_proximity_sum (M_layers : Nat) : F :=
+  finSum M_layers (fun i => hfProx_dowell_layer_factor (invCpl_natCast (i.val + 1)))
 
-/-- **Theorem 125.7 (`m125_dowell_layer_factor_eq_odd_sq`)**:
+/-- **Theorem 125.7 (`hfProx_dowell_layer_factor_eq_odd_sq`)**:
     Across layer `k` where MMF rises from `(k - 1) I` to `k I`, `(4 k² - 4 k + 1) = sq (2 k - 1)`,
-    and the squared boundary-MMF sum `sq ((k - 1) I + k I)` equals `sq I * m125_dowell_layer_factor k`. -/
-theorem m125_dowell_layer_factor_eq_odd_sq (k I : F) :
-    (m125_dowell_layer_factor k = sq (2 * k - 1)) ∧
-    (sq ((k - 1) * I + k * I) = sq I * m125_dowell_layer_factor k) := by
+    and the squared boundary-MMF sum `sq ((k - 1) I + k I)` equals `sq I * hfProx_dowell_layer_factor k`. -/
+theorem hfProx_dowell_layer_factor_eq_odd_sq (k I : F) :
+    (hfProx_dowell_layer_factor k = sq (2 * k - 1)) ∧
+    (sq ((k - 1) * I + k * I) = sq I * hfProx_dowell_layer_factor k) := by
   have h22 : (2 : F) * 2 = 4 := by
     show ((1 : F) + 1) * 2 = 4
     rw [add_mul, one_mul]
     rfl
-  have h_fac : m125_dowell_layer_factor k = sq (2 * k - 1) := by
-    unfold m125_dowell_layer_factor sq
+  have h_fac : hfProx_dowell_layer_factor k = sq (2 * k - 1) := by
+    unfold hfProx_dowell_layer_factor sq
     calc (4 * (k * k) - 4 * k) + 1
       _ = ((2 * k) * (2 * k) - (2 * k + 2 * k)) + 1 := by
           have hk4 : 4 * (k * k) = (2 * k) * (2 * k) := by
@@ -2626,20 +2626,20 @@ theorem m125_dowell_layer_factor_eq_odd_sq (k I : F) :
   refine ⟨h_fac, ?_⟩
   rw [h_mmf, _root_.AxiomaticCircuits.shared_119_p01_sq_mul, ← h_fac]
 
-/-- **Theorem 125.8 (`invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo`)**:
+/-- **Theorem 125.8 (`invented_hfProx_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo`)**:
     In an `M_layers`-layer non-interleaved transformer winding where MMF builds from `(k - 1) I` to `k I`
     across layer `k`, layer-`k` proximity eddy loss scales with `4 k² - 4 k + 1 = sq (2 k - 1)`, and
     by induction on `M_layers` the total proximity-loss factor across `M_layers` layers equals
-    **`M * (4 * sq M - 1) / 3`** (`M = m123_natCast M_layers`), growing cubically `∝ M_layers³` with
+    **`M * (4 * sq M - 1) / 3`** (`M = invCpl_natCast M_layers`), growing cubically `∝ M_layers³` with
     per-layer average `(4 * sq M - 1) / 3` (`21×` per layer at `M_layers = 4`)! -/
-theorem invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo
+theorem invented_hfProx_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo
     (M_layers : Nat) :
-    let M := (m123_natCast M_layers : F)
-    (∀ k : F, m125_dowell_layer_factor k = sq (2 * k - 1)) ∧
-    (m125_multilayer_proximity_sum M_layers = (M * (4 * sq M - 1)) / 3) ∧
+    let M := (invCpl_natCast M_layers : F)
+    (∀ k : F, hfProx_dowell_layer_factor k = sq (2 * k - 1)) ∧
+    (hfProx_multilayer_proximity_sum M_layers = (M * (4 * sq M - 1)) / 3) ∧
     (∀ n : Nat,
-      let Mn := (m123_natCast (n + 1) : F)
-      m125_multilayer_proximity_sum (n + 1) / Mn = (4 * sq Mn - 1) / 3) := by
+      let Mn := (invCpl_natCast (n + 1) : F)
+      hfProx_multilayer_proximity_sum (n + 1) / Mn = (4 * sq Mn - 1) / 3) := by
   dsimp only
   have h22 : (2 : F) * 2 = 4 := by
     show ((1 : F) + 1) * 2 = 4
@@ -2656,22 +2656,22 @@ theorem invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nog
           rw [sub_mul (2 * x) 1 (2 * x), one_mul, mul_one]
       _ = (2 * x - 1) * (2 * x + 1) := (mul_add (2 * x - 1) (2 * x) 1).symm
   have h_ind : ∀ m : Nat,
-      m125_multilayer_proximity_sum m =
-      ((m123_natCast m : F) * (4 * sq (m123_natCast m) - 1)) / 3 := by
+      hfProx_multilayer_proximity_sum m =
+      ((invCpl_natCast m : F) * (4 * sq (invCpl_natCast m) - 1)) / 3 := by
     intro m
     induction m with
     | zero =>
       show (0 : F) = ((0 : F) * (4 * sq (0 : F) - 1)) / 3
       rw [zero_mul, div_eq_mul_inv, zero_mul]
     | succ n ih =>
-      let M : F := m123_natCast n
+      let M : F := invCpl_natCast n
       have h_step_sum :
-          m125_multilayer_proximity_sum (n + 1) =
-          m125_multilayer_proximity_sum n + m125_dowell_layer_factor (M + 1) := rfl
+          hfProx_multilayer_proximity_sum (n + 1) =
+          hfProx_multilayer_proximity_sum n + hfProx_dowell_layer_factor (M + 1) := rfl
       rw [h_step_sum, ih]
-      show ((M * (4 * sq M - 1)) / 3) + m125_dowell_layer_factor (M + 1) =
+      show ((M * (4 * sq M - 1)) / 3) + hfProx_dowell_layer_factor (M + 1) =
            (((M + 1) * (4 * sq (M + 1) - 1)) / 3)
-      rw [(m125_dowell_layer_factor_eq_odd_sq (M + 1) 1).1]
+      rw [(hfProx_dowell_layer_factor_eq_odd_sq (M + 1) 1).1]
       have h_odd : 2 * (M + 1) - 1 = 2 * M + 1 := by
         have h2_11 : 2 * M + 2 = (2 * M + 1) + 1 := by
           show 2 * M + ((1 : F) + 1) = (2 * M + 1) + 1
@@ -2724,10 +2724,10 @@ theorem invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nog
             rw [← mul_assoc (2 * M + 1) (M + 1) (2 * M + 3),
                 mul_comm (2 * M + 1) (M + 1),
                 mul_assoc (M + 1) (2 * M + 1) (2 * M + 3)]
-  refine ⟨fun k => (m125_dowell_layer_factor_eq_odd_sq k 1).1, h_ind M_layers, ?_⟩
+  refine ⟨fun k => (hfProx_dowell_layer_factor_eq_odd_sq k 1).1, h_ind M_layers, ?_⟩
   intro n
-  let Mn : F := m123_natCast (n + 1)
-  have hMn_ne : Mn ≠ 0 := ne_of_gt (m125_nat_to_f_pos_of_succ n)
+  let Mn : F := invCpl_natCast (n + 1)
+  have hMn_ne : Mn ≠ 0 := ne_of_gt (hfProx_nat_to_f_pos_of_succ n)
   rw [h_ind (n + 1)]
   apply eq_of_mul_right_cancel hMn_ne
   rw [div_mul_cancel _ hMn_ne]
@@ -2741,16 +2741,16 @@ theorem invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nog
 
 /-- High-frequency planar foil AC resistance model `R_ac(h) = R_0 / h + K_eddy * h³`,
     superposing `1/h` DC resistance and `h³` proximity eddy-current resistance. -/
-def m125_foil_ac_resistance (R_0 K_eddy h : F) : F :=
+def hfProx_foil_ac_resistance (R_0 K_eddy h : F) : F :=
   R_0 / h + K_eddy * (h * sq h)
 
-/-- **Theorem 125.9 (`m125_foil_ac_resistance_doubling_diff`)**:
+/-- **Theorem 125.9 (`hfProx_foil_ac_resistance_doubling_diff`)**:
     Doubling copper foil thickness from `h` to `2 h` (`h ≠ 0`) shifts total AC resistance by the exact identity
     `R_ac(2 h) - R_ac(h) = ((7 * K_eddy * sq (sq h)) - (R_0 / 2)) / h` (`7 = 4 + 3`). -/
-theorem m125_foil_ac_resistance_doubling_diff (R_0 K_eddy : F) {h : F} (hh : h ≠ 0) :
-    m125_foil_ac_resistance R_0 K_eddy (2 * h) - m125_foil_ac_resistance R_0 K_eddy h =
+theorem hfProx_foil_ac_resistance_doubling_diff (R_0 K_eddy : F) {h : F} (hh : h ≠ 0) :
+    hfProx_foil_ac_resistance R_0 K_eddy (2 * h) - hfProx_foil_ac_resistance R_0 K_eddy h =
     (((4 + 3 : F) * K_eddy * sq (sq h)) - (R_0 / 2)) / h := by
-  unfold m125_foil_ac_resistance
+  unfold hfProx_foil_ac_resistance
   apply eq_of_mul_right_cancel hh
   rw [div_mul_cancel _ hh, sub_mul, add_mul, add_mul, div_mul_cancel R_0 hh]
   have h2h_ne : 2 * h ≠ 0 := mul_ne_zero two_ne_zero hh
@@ -2802,21 +2802,21 @@ theorem m125_foil_ac_resistance_doubling_diff (R_0 K_eddy : F) {h : F} (hh : h �
       add_assoc A B (-B), add_neg_cancel, add_zero,
       add_comm (-C) A, ← sub_eq_add_neg]
 
-/-- **Theorem 125.10 (`m125_foil_optimal_thickness_exact_quartic_sos_global_minimum`)**:
+/-- **Theorem 125.10 (`hfProx_foil_optimal_thickness_exact_quartic_sos_global_minimum`)**:
     Calculus-Free Sum-of-Squares Optimal Foil Thickness Theorem: whenever `h_opt > 0` satisfies
     `sq (sq h_opt) = R_0 / (3 * K_eddy)` (`K_eddy > 0`), for EVERY foil thickness `h > 0`:
     `R_ac(h) - R_ac(h_opt) = (K_eddy * sq (h - h_opt) * (sq (h + h_opt) + 2 * sq h_opt)) / h ≥ 0`,
     with strict minimum `R_ac(h_opt) < R_ac(h)` whenever `h ≠ h_opt`! -/
-theorem m125_foil_optimal_thickness_exact_quartic_sos_global_minimum
+theorem hfProx_foil_optimal_thickness_exact_quartic_sos_global_minimum
     {R_0 K_eddy h_opt h : F}
     (hK : (0 : F) < K_eddy) (hhopt : (0 : F) < h_opt) (hh : (0 : F) < h)
     (h_opt_eq : sq (sq h_opt) = R_0 / (3 * K_eddy)) :
     let sos_num := K_eddy * (sq (h - h_opt) * (sq (h + h_opt) + 2 * sq h_opt))
-    (m125_foil_ac_resistance R_0 K_eddy h - m125_foil_ac_resistance R_0 K_eddy h_opt =
+    (hfProx_foil_ac_resistance R_0 K_eddy h - hfProx_foil_ac_resistance R_0 K_eddy h_opt =
       sos_num / h) ∧
-    (m125_foil_ac_resistance R_0 K_eddy h_opt ≤ m125_foil_ac_resistance R_0 K_eddy h) ∧
+    (hfProx_foil_ac_resistance R_0 K_eddy h_opt ≤ hfProx_foil_ac_resistance R_0 K_eddy h) ∧
     (h ≠ h_opt →
-      m125_foil_ac_resistance R_0 K_eddy h_opt < m125_foil_ac_resistance R_0 K_eddy h) := by
+      hfProx_foil_ac_resistance R_0 K_eddy h_opt < hfProx_foil_ac_resistance R_0 K_eddy h) := by
   dsimp only
   have h3K_ne : 3 * K_eddy ≠ 0 := mul_ne_zero _root_.AxiomaticCircuits.shared_703_three_ne_zero (ne_of_gt hK)
   have hR0_val : R_0 = (3 * K_eddy) * sq (sq h_opt) := by
@@ -2826,8 +2826,8 @@ theorem m125_foil_optimal_thickness_exact_quartic_sos_global_minimum
       _ = (3 * K_eddy) * sq (sq h_opt) := mul_comm _ _
   have hh_ne : h ≠ 0 := ne_of_gt hh
   have hhopt_ne : h_opt ≠ 0 := ne_of_gt hhopt
-  have h_opt_rac : m125_foil_ac_resistance R_0 K_eddy h_opt = 4 * (K_eddy * (h_opt * sq h_opt)) := by
-    unfold m125_foil_ac_resistance
+  have h_opt_rac : hfProx_foil_ac_resistance R_0 K_eddy h_opt = 4 * (K_eddy * (h_opt * sq h_opt)) := by
+    unfold hfProx_foil_ac_resistance
     rw [hR0_val]
     have h_q : sq (sq h_opt) = (h_opt * sq h_opt) * h_opt := by
       unfold sq
@@ -2919,10 +2919,10 @@ theorem m125_foil_optimal_thickness_exact_quartic_sos_global_minimum
         add_assoc A B (2 * B), h123, add_comm A (3 * B),
         ← sub_eq_add_neg]
   have h_id :
-      m125_foil_ac_resistance R_0 K_eddy h - m125_foil_ac_resistance R_0 K_eddy h_opt =
+      hfProx_foil_ac_resistance R_0 K_eddy h - hfProx_foil_ac_resistance R_0 K_eddy h_opt =
       (K_eddy * (sq (h - h_opt) * (sq (h + h_opt) + 2 * sq h_opt))) / h := by
     rw [h_opt_rac]
-    unfold m125_foil_ac_resistance
+    unfold hfProx_foil_ac_resistance
     apply eq_of_mul_right_cancel hh_ne
     rw [div_mul_cancel _ hh_ne, sub_mul, add_mul, div_mul_cancel R_0 hh_ne, hR0_val, h_quartic]
     have h_h4 : (h * sq h) * h = sq (sq h) := by
@@ -2940,7 +2940,7 @@ theorem m125_foil_optimal_thickness_exact_quartic_sos_global_minimum
     have h2sq : (0 : F) < 2 * sq h_opt :=
       OrderedField.mul_pos two_pos (sq_pos_of_ne_zero hhopt_ne)
     exact add_pos_of_nonneg_of_pos (sq_nonneg (h + h_opt)) h2sq
-  have h_le : m125_foil_ac_resistance R_0 K_eddy h_opt ≤ m125_foil_ac_resistance R_0 K_eddy h := by
+  have h_le : hfProx_foil_ac_resistance R_0 K_eddy h_opt ≤ hfProx_foil_ac_resistance R_0 K_eddy h := by
     apply hyst_sub_nonneg_iff.mp
     rw [h_id, div_eq_mul_inv]
     exact mul_nonneg
@@ -2956,24 +2956,24 @@ theorem m125_foil_optimal_thickness_exact_quartic_sos_global_minimum
     (OrderedField.mul_pos hK (OrderedField.mul_pos (sq_pos_of_ne_zero h_sub_ne) h_inner_pos))
     hh
 
-/-- **Theorem 125.11 (`invented_m125_more_copper_runs_hotter_thick_foil_high_frequency_paradox`)**:
+/-- **Theorem 125.11 (`invented_hfProx_more_copper_runs_hotter_thick_foil_high_frequency_paradox`)**:
     For total AC foil resistance `R_ac(h) = R_0 / h + K_eddy * (h * sq h)` (`h > 0, R_0 > 0, K_eddy > 0`),
     doubling copper thickness (`h < 2 * h`) **strictly increases total AC resistance and Joule heat**
     (`R_ac(h) < R_ac(2 * h)` and `sq I * R_ac(h) < sq I * R_ac(2 * h)` for `I ≠ 0`) if and only if
     `R_0 / 2 < 7 * K_eddy * sq (sq h)` — and this condition holds automatically at and above the optimal
     foil thickness `R_0 / (3 * K_eddy) ≤ sq (sq h)`! -/
-theorem invented_m125_more_copper_runs_hotter_thick_foil_high_frequency_paradox
+theorem invented_hfProx_more_copper_runs_hotter_thick_foil_high_frequency_paradox
     {R_0 K_eddy h : F}
     (hR0 : (0 : F) < R_0) (hK : (0 : F) < K_eddy) (hh : (0 : F) < h) :
     let seven : F := 4 + 3
     (h < 2 * h) ∧
     ((R_0 / 2 < seven * K_eddy * sq (sq h)) ↔
-      (m125_foil_ac_resistance R_0 K_eddy h < m125_foil_ac_resistance R_0 K_eddy (2 * h))) ∧
+      (hfProx_foil_ac_resistance R_0 K_eddy h < hfProx_foil_ac_resistance R_0 K_eddy (2 * h))) ∧
     (∀ I : F, I ≠ 0 → R_0 / 2 < seven * K_eddy * sq (sq h) →
-      sq I * m125_foil_ac_resistance R_0 K_eddy h <
-        sq I * m125_foil_ac_resistance R_0 K_eddy (2 * h)) ∧
+      sq I * hfProx_foil_ac_resistance R_0 K_eddy h <
+        sq I * hfProx_foil_ac_resistance R_0 K_eddy (2 * h)) ∧
     (R_0 / (3 * K_eddy) ≤ sq (sq h) →
-      m125_foil_ac_resistance R_0 K_eddy h < m125_foil_ac_resistance R_0 K_eddy (2 * h)) := by
+      hfProx_foil_ac_resistance R_0 K_eddy h < hfProx_foil_ac_resistance R_0 K_eddy (2 * h)) := by
   dsimp only
   have hh_ne : h ≠ 0 := ne_of_gt hh
   have h_dbl_gt : h < 2 * h := by
@@ -2985,18 +2985,18 @@ theorem invented_m125_more_copper_runs_hotter_thick_foil_high_frequency_paradox
       rw [h2h, add_sub_cancel]
     rw [hd]
     exact hh
-  have h_diff := m125_foil_ac_resistance_doubling_diff R_0 K_eddy hh_ne
+  have h_diff := hfProx_foil_ac_resistance_doubling_diff R_0 K_eddy hh_ne
   have h_iff :
       (R_0 / 2 < (4 + 3 : F) * K_eddy * sq (sq h)) ↔
-      (m125_foil_ac_resistance R_0 K_eddy h < m125_foil_ac_resistance R_0 K_eddy (2 * h)) := by
+      (hfProx_foil_ac_resistance R_0 K_eddy h < hfProx_foil_ac_resistance R_0 K_eddy (2 * h)) := by
     constructor
     · intro hcond
       apply lt_of_sub_pos
       rw [h_diff]
       exact div_pos (sub_pos_of_lt hcond) hh
     · intro hrac
-      have hsub : (0 : F) < m125_foil_ac_resistance R_0 K_eddy (2 * h) -
-                            m125_foil_ac_resistance R_0 K_eddy h := sub_pos_of_lt hrac
+      have hsub : (0 : F) < hfProx_foil_ac_resistance R_0 K_eddy (2 * h) -
+                            hfProx_foil_ac_resistance R_0 K_eddy h := sub_pos_of_lt hrac
       rw [h_diff] at hsub
       have hnum : (0 : F) < (((4 + 3 : F) * K_eddy * sq (sq h)) - (R_0 / 2)) := by
         have hm := OrderedField.mul_pos hsub hh
@@ -3061,93 +3061,93 @@ theorem invented_m125_more_copper_runs_hotter_thick_foil_high_frequency_paradox
 
 /-- Total normalized proximity-loss factor across `M_layers` interleaved `P-S-P-S` layers
     where MMF resets to `1 * I` across every active layer (`k_eff = 1`). -/
-def m125_interleaved_proximity_sum (M_layers : Nat) : F :=
-  finSum M_layers (fun _ => m125_dowell_layer_factor (1 : F))
+def hfProx_interleaved_proximity_sum (M_layers : Nat) : F :=
+  finSum M_layers (fun _ => hfProx_dowell_layer_factor (1 : F))
 
-/-- **Theorem 125.12 (`m125_interleaved_proximity_sum_eq`)**:
-    In an interleaved `P-S-P-S` stack, each layer has unit Dowell proximity factor `m125_dowell_layer_factor 1 = 1`,
-    collapsing total proximity loss across `M_layers` layers to `m123_natCast M_layers`. -/
-theorem m125_interleaved_proximity_sum_eq (M_layers : Nat) :
-    (m125_dowell_layer_factor (1 : F) = 1) ∧
-    (m125_interleaved_proximity_sum M_layers = (m123_natCast M_layers : F)) := by
-  have hd1 : m125_dowell_layer_factor (1 : F) = 1 := by
-    unfold m125_dowell_layer_factor sq
+/-- **Theorem 125.12 (`hfProx_interleaved_proximity_sum_eq`)**:
+    In an interleaved `P-S-P-S` stack, each layer has unit Dowell proximity factor `hfProx_dowell_layer_factor 1 = 1`,
+    collapsing total proximity loss across `M_layers` layers to `invCpl_natCast M_layers`. -/
+theorem hfProx_interleaved_proximity_sum_eq (M_layers : Nat) :
+    (hfProx_dowell_layer_factor (1 : F) = 1) ∧
+    (hfProx_interleaved_proximity_sum M_layers = (invCpl_natCast M_layers : F)) := by
+  have hd1 : hfProx_dowell_layer_factor (1 : F) = 1 := by
+    unfold hfProx_dowell_layer_factor sq
     rw [mul_one, sub_self, zero_add]
   refine ⟨hd1, ?_⟩
-  unfold m125_interleaved_proximity_sum
-  rw [finSum_congr (fun _ => hd1), _root_.AxiomaticCircuits.m123_finSum_const M_layers 1, mul_one]
+  unfold hfProx_interleaved_proximity_sum
+  rw [finSum_congr (fun _ => hd1), _root_.AxiomaticCircuits.invCpl_finSum_const M_layers 1, mul_one]
 
-/-- **Theorem 125.13 (`invented_m125_interleaved_primary_secondary_mmf_reset_eliminates_cubic_blowup`)**:
+/-- **Theorem 125.13 (`invented_hfProx_interleaved_primary_secondary_mmf_reset_eliminates_cubic_blowup`)**:
     Alternating `P-S-P-S` interleaving resets net MMF after every `(P, S)` pair (`(0 + I) + (-I) = 0`),
     collapsing `M_layers`-layer proximity loss from `M * (4 * sq M - 1) / 3` down to **`M * 1 = M`** —
     an exact **`(4 * sq M - 1) / 3` loss reduction factor** (`21×` lower at `M_layers = 4`, `85×` lower at `M_layers = 8`)! -/
-theorem invented_m125_interleaved_primary_secondary_mmf_reset_eliminates_cubic_blowup
+theorem invented_hfProx_interleaved_primary_secondary_mmf_reset_eliminates_cubic_blowup
     (I : F) (n : Nat) :
     let M_layers := n + 1
-    let M := (m123_natCast M_layers : F)
-    (((0 + I) + (-I) = 0) ∧ (m125_interleaved_proximity_sum M_layers = M)) ∧
-    (m125_multilayer_proximity_sum M_layers / m125_interleaved_proximity_sum M_layers =
+    let M := (invCpl_natCast M_layers : F)
+    (((0 + I) + (-I) = 0) ∧ (hfProx_interleaved_proximity_sum M_layers = M)) ∧
+    (hfProx_multilayer_proximity_sum M_layers / hfProx_interleaved_proximity_sum M_layers =
       (4 * sq M - 1) / 3) ∧
-    ((m125_multilayer_proximity_sum 4 : F) / m125_interleaved_proximity_sum 4 =
-      m123_natCast 21) ∧
-    ((m125_multilayer_proximity_sum 8 : F) / m125_interleaved_proximity_sum 8 =
-      m123_natCast 85) := by
+    ((hfProx_multilayer_proximity_sum 4 : F) / hfProx_interleaved_proximity_sum 4 =
+      invCpl_natCast 21) ∧
+    ((hfProx_multilayer_proximity_sum 8 : F) / hfProx_interleaved_proximity_sum 8 =
+      invCpl_natCast 85) := by
   dsimp only
   have h_reset : (0 + I) + (-I) = 0 := by
     rw [zero_add, add_neg_cancel]
-  have h_int := (m125_interleaved_proximity_sum_eq (F := F) (n + 1)).2
+  have h_int := (hfProx_interleaved_proximity_sum_eq (F := F) (n + 1)).2
   have h_rat :
-      (m125_multilayer_proximity_sum (n + 1) : F) / m125_interleaved_proximity_sum (n + 1) =
-      (4 * sq (m123_natCast (n + 1) : F) - 1) / 3 := by
+      (hfProx_multilayer_proximity_sum (n + 1) : F) / hfProx_interleaved_proximity_sum (n + 1) =
+      (4 * sq (invCpl_natCast (n + 1) : F) - 1) / 3 := by
     rw [h_int]
-    exact (invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo (F := F) (n + 1)).2.2 n
-  have h_n1 : (m123_natCast 1 : F) = 1 := zero_add 1
-  have h_n3 : (m123_natCast 3 : F) = 3 := by
+    exact (invented_hfProx_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo (F := F) (n + 1)).2.2 n
+  have h_n1 : (invCpl_natCast 1 : F) = 1 := zero_add 1
+  have h_n3 : (invCpl_natCast 3 : F) = 3 := by
     show (((0 : F) + 1) + 1) + 1 = (1 + 1) + 1
     rw [zero_add]
-  have h_n4 : (m123_natCast 4 : F) = 4 := by
+  have h_n4 : (invCpl_natCast 4 : F) = 4 := by
     show ((((0 : F) + 1) + 1) + 1) + 1 = (1 + 1) + (1 + 1)
     rw [zero_add, add_assoc (1 + 1) 1 1]
-  have h_21 : ((4 : F) * sq (m123_natCast 4 : F) - 1) / 3 = m123_natCast 21 := by
+  have h_21 : ((4 : F) * sq (invCpl_natCast 4 : F) - 1) / 3 = invCpl_natCast 21 := by
     apply eq_of_mul_right_cancel _root_.AxiomaticCircuits.shared_703_three_ne_zero
     rw [div_mul_cancel _ _root_.AxiomaticCircuits.shared_703_three_ne_zero]
     apply add_right_cancel (c := (1 : F))
     rw [sub_add_cancel]
     unfold sq
     rw [← h_n4, ← h_n3, ← h_n1,
-        ← (m125_nat_to_f_add (F := F) 4 4).2,
-        ← (m125_nat_to_f_add (F := F) 4 (4 * 4)).2,
-        ← (m125_nat_to_f_add (F := F) 21 3).2,
-        ← (m125_nat_to_f_add (F := F) (21 * 3) 1).1]
-  have h_85 : ((4 : F) * sq (m123_natCast 8 : F) - 1) / 3 = m123_natCast 85 := by
+        ← (hfProx_nat_to_f_add (F := F) 4 4).2,
+        ← (hfProx_nat_to_f_add (F := F) 4 (4 * 4)).2,
+        ← (hfProx_nat_to_f_add (F := F) 21 3).2,
+        ← (hfProx_nat_to_f_add (F := F) (21 * 3) 1).1]
+  have h_85 : ((4 : F) * sq (invCpl_natCast 8 : F) - 1) / 3 = invCpl_natCast 85 := by
     apply eq_of_mul_right_cancel _root_.AxiomaticCircuits.shared_703_three_ne_zero
     rw [div_mul_cancel _ _root_.AxiomaticCircuits.shared_703_three_ne_zero]
     apply add_right_cancel (c := (1 : F))
     rw [sub_add_cancel]
     unfold sq
     rw [← h_n4, ← h_n3, ← h_n1,
-        ← (m125_nat_to_f_add (F := F) 8 8).2,
-        ← (m125_nat_to_f_add (F := F) 4 (8 * 8)).2,
-        ← (m125_nat_to_f_add (F := F) 85 3).2,
-        ← (m125_nat_to_f_add (F := F) (85 * 3) 1).1]
-  have h_r4 : (m125_multilayer_proximity_sum 4 : F) / m125_interleaved_proximity_sum 4 =
-      m123_natCast 21 := by
-    rw [(m125_interleaved_proximity_sum_eq (F := F) 4).2,
-        (invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo (F := F) 4).2.2 3,
+        ← (hfProx_nat_to_f_add (F := F) 8 8).2,
+        ← (hfProx_nat_to_f_add (F := F) 4 (8 * 8)).2,
+        ← (hfProx_nat_to_f_add (F := F) 85 3).2,
+        ← (hfProx_nat_to_f_add (F := F) (85 * 3) 1).1]
+  have h_r4 : (hfProx_multilayer_proximity_sum 4 : F) / hfProx_interleaved_proximity_sum 4 =
+      invCpl_natCast 21 := by
+    rw [(hfProx_interleaved_proximity_sum_eq (F := F) 4).2,
+        (invented_hfProx_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo (F := F) 4).2.2 3,
         h_21]
-  have h_r8 : (m125_multilayer_proximity_sum 8 : F) / m125_interleaved_proximity_sum 8 =
-      m123_natCast 85 := by
-    rw [(m125_interleaved_proximity_sum_eq (F := F) 8).2,
-        (invented_m125_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo (F := F) 8).2.2 7,
+  have h_r8 : (hfProx_multilayer_proximity_sum 8 : F) / hfProx_interleaved_proximity_sum 8 =
+      invCpl_natCast 85 := by
+    rw [(hfProx_interleaved_proximity_sum_eq (F := F) 8).2,
+        (invented_hfProx_dowell_multilayer_proximity_factor_cubic_sum_explosion_nogo (F := F) 8).2.2 7,
         h_85]
   exact ⟨⟨h_reset, h_int⟩, h_rat, h_r4, h_r8⟩
 
 /-! ### 125.4 Split-Primary Sandwich (`P/2 - S - P/2`) Quarter-MMF Proximity Field Collapse -/
 
-/-- **Theorem 125.14 (`m125_split_primary_interface_mmf_profile`)**:
+/-- **Theorem 125.14 (`hfProx_split_primary_interface_mmf_profile`)**:
     Across a `P/2 - S - P/2` split-primary sandwich (`+I/2`, `-I`, `+I/2`), the three cumulative interface MMFs
     are `F_1 = I / 2`, `F_2 = -(I / 2)`, and `F_3 = 0` identically. -/
-theorem m125_split_primary_interface_mmf_profile (I : F) :
+theorem hfProx_split_primary_interface_mmf_profile (I : F) :
     let F_1 := (0 : F) + I / 2
     let F_2 := F_1 + (-I)
     let F_3 := F_2 + I / 2
@@ -3170,11 +3170,11 @@ theorem m125_split_primary_interface_mmf_profile (I : F) :
     rw [h2, neg_add_cancel]
   exact ⟨h1, h2, h3⟩
 
-/-- **Theorem 125.15 (`invented_m125_half_turn_split_primary_sandwich_quarter_mmf_reduction`)**:
+/-- **Theorem 125.15 (`invented_hfProx_half_turn_split_primary_sandwich_quarter_mmf_reduction`)**:
     Splitting a primary winding `I` into two `I / 2` outer halves sandwiching `-I` secondary (`P/2 - S - P/2`)
     halves peak inter-winding magnetic field from `H_orig = I / w_win` to `H_split = (I / 2) / w_win = H_orig / 2`,
     reducing peak proximity field energy `sq H` at both interfaces by an exact **factor of `4`**! -/
-theorem invented_m125_half_turn_split_primary_sandwich_quarter_mmf_reduction
+theorem invented_hfProx_half_turn_split_primary_sandwich_quarter_mmf_reduction
     (I : F) {w_win : F} (hw : w_win ≠ 0) :
     let H_orig  := I / w_win
     let H_if1   := ((0 : F) + I / 2) / w_win
@@ -3183,7 +3183,7 @@ theorem invented_m125_half_turn_split_primary_sandwich_quarter_mmf_reduction
     (sq H_if1 = sq H_orig / 4 ∧ sq H_if2 = sq H_orig / 4) ∧
     (I ≠ 0 → sq H_orig / sq H_if1 = 4) := by
   dsimp only
-  have h_prof := m125_split_primary_interface_mmf_profile I
+  have h_prof := hfProx_split_primary_interface_mmf_profile I
   have h_p1 : (0 : F) + I / 2 = I / 2 := h_prof.1
   have h_p2 : ((0 : F) + I / 2) + (-I) = -(I / 2) := h_prof.2.1
   rw [h_p2, h_p1]
@@ -3232,36 +3232,36 @@ theorem invented_m125_half_turn_split_primary_sandwich_quarter_mmf_reduction
 /-! ### 125.5 Distributed `G`-Micro-Gap Inductance Preservation & `1/G` Fringing-Loss Collapse -/
 
 /-- Core magnetizing inductance `L_mag = (μ_0 * N² * A_c) / ℓ_g` controlled by total series air-gap length `ℓ_g`. -/
-def m125_gap_magnetizing_inductance (mu_0 N_turns A_c l_g : F) : F :=
+def hfProx_gap_magnetizing_inductance (mu_0 N_turns A_c l_g : F) : F :=
   (mu_0 * sq N_turns * A_c) / l_g
 
 /-- Per-gap fringing-field copper eddy loss `P_fr = K_fr * sq F_gap` driven by individual gap MMF drop `F_gap`. -/
-def m125_single_gap_fringing_loss (K_fr F_gap : F) : F :=
+def hfProx_single_gap_fringing_loss (K_fr F_gap : F) : F :=
   K_fr * sq F_gap
 
-/-- **Theorem 125.16 (`m125_distributed_micro_gaps_finsum_reluctance_and_fringing_accounting`)**:
-    Discrete `finSum` verification across `n + 1` equal series micro-gaps (`G = m123_natCast (n + 1)`):
+/-- **Theorem 125.16 (`hfProx_distributed_micro_gaps_finsum_reluctance_and_fringing_accounting`)**:
+    Discrete `finSum` verification across `n + 1` equal series micro-gaps (`G = invCpl_natCast (n + 1)`):
     summing micro-gap lengths yields `ℓ_g`, while summing per-gap fringing eddy losses `K_fr * sq (F_mmf / G)`
     across all `n + 1` micro-gaps yields `(K_fr * sq F_mmf) / G`. -/
-theorem m125_distributed_micro_gaps_finsum_reluctance_and_fringing_accounting
+theorem hfProx_distributed_micro_gaps_finsum_reluctance_and_fringing_accounting
     (n : Nat) (l_g K_fr F_mmf : F) :
     let G_nat := n + 1
-    let G := (m123_natCast G_nat : F)
+    let G := (invCpl_natCast G_nat : F)
     (finSum G_nat (fun _ => l_g / G) = l_g) ∧
-    (finSum G_nat (fun _ => m125_single_gap_fringing_loss K_fr (F_mmf / G)) =
-      m125_single_gap_fringing_loss K_fr F_mmf / G) := by
+    (finSum G_nat (fun _ => hfProx_single_gap_fringing_loss K_fr (F_mmf / G)) =
+      hfProx_single_gap_fringing_loss K_fr F_mmf / G) := by
   dsimp only
-  let G : F := m123_natCast (n + 1)
-  have hG_ne : G ≠ 0 := ne_of_gt (m125_nat_to_f_pos_of_succ n)
+  let G : F := invCpl_natCast (n + 1)
+  have hG_ne : G ≠ 0 := ne_of_gt (hfProx_nat_to_f_pos_of_succ n)
   have hGsq_ne : sq G ≠ 0 := mul_ne_zero hG_ne hG_ne
   have h_len : finSum (n + 1) (fun _ => l_g / G) = l_g := by
-    rw [_root_.AxiomaticCircuits.m123_finSum_const (n + 1) (l_g / G)]
+    rw [_root_.AxiomaticCircuits.invCpl_finSum_const (n + 1) (l_g / G)]
     exact mul_div_cancel_left l_g hG_ne
   have h_fr :
-      finSum (n + 1) (fun _ => m125_single_gap_fringing_loss K_fr (F_mmf / G)) =
-      m125_single_gap_fringing_loss K_fr F_mmf / G := by
-    rw [_root_.AxiomaticCircuits.m123_finSum_const (n + 1)]
-    unfold m125_single_gap_fringing_loss
+      finSum (n + 1) (fun _ => hfProx_single_gap_fringing_loss K_fr (F_mmf / G)) =
+      hfProx_single_gap_fringing_loss K_fr F_mmf / G := by
+    rw [_root_.AxiomaticCircuits.invCpl_finSum_const (n + 1)]
+    unfold hfProx_single_gap_fringing_loss
     rw [(fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_675_p04_sq_div_F _dx0 _dx1 _dx2 _dx3 _dx4) F_mmf hG_ne]
     apply eq_of_mul_right_cancel hGsq_ne
     have h_lhs : (G * (K_fr * (sq F_mmf / sq G))) * sq G = G * (K_fr * sq F_mmf) := by
@@ -3275,57 +3275,57 @@ theorem m125_distributed_micro_gaps_finsum_reluctance_and_fringing_accounting
     exact h_lhs.trans h_rhs.symm
   exact ⟨h_len, h_fr⟩
 
-/-- **Theorem 125.17 (`invented_m125_distributed_micro_gaps_preserve_inductance_collapse_fringing_loss_by_one_over_g`)**:
+/-- **Theorem 125.17 (`invented_hfProx_distributed_micro_gaps_preserve_inductance_collapse_fringing_loss_by_one_over_g`)**:
     Splitting one discrete core air gap of length `ℓ_g` into `G > 0` series micro-gaps each of length `ℓ_g / G`:
     1. Preserves total gap length `G * (ℓ_g / G) = ℓ_g` and **leaves magnetizing inductance `L_mag` `100%` unchanged**,
     2. Cuts per-gap fringing loss `K_fr * sq (F_mmf / G)` by `1 / sq G`, AND
     3. Collapses **total fringing loss summed across all `G` gaps `G * (K_fr * sq (F_mmf / G)) = (K_fr * sq F_mmf) / G`**
        by exact factor `1 / G` (`10` micro-gaps ⟹ `10×` lower fringing copper loss)! -/
-theorem invented_m125_distributed_micro_gaps_preserve_inductance_collapse_fringing_loss_by_one_over_g
+theorem invented_hfProx_distributed_micro_gaps_preserve_inductance_collapse_fringing_loss_by_one_over_g
     (mu_0 N_turns A_c l_g K_fr F_mmf : F) {G : F} (hG : (0 : F) < G) :
-    let P_fr_single := m125_single_gap_fringing_loss K_fr F_mmf
-    let P_fr_each   := m125_single_gap_fringing_loss K_fr (F_mmf / G)
+    let P_fr_single := hfProx_single_gap_fringing_loss K_fr F_mmf
+    let P_fr_each   := hfProx_single_gap_fringing_loss K_fr (F_mmf / G)
     let P_fr_total  := G * P_fr_each
     (G * (l_g / G) = l_g) ∧
-    (m125_gap_magnetizing_inductance mu_0 N_turns A_c (G * (l_g / G)) =
-      m125_gap_magnetizing_inductance mu_0 N_turns A_c l_g) ∧
+    (hfProx_gap_magnetizing_inductance mu_0 N_turns A_c (G * (l_g / G)) =
+      hfProx_gap_magnetizing_inductance mu_0 N_turns A_c l_g) ∧
     (P_fr_each = P_fr_single / sq G ∧ P_fr_total = P_fr_single / G) ∧
     ((1 : F) < G → (0 : F) < K_fr → F_mmf ≠ 0 → P_fr_total < P_fr_single) := by
   dsimp only
   have hG_ne : G ≠ 0 := ne_of_gt hG
   have hGsq_ne : sq G ≠ 0 := mul_ne_zero hG_ne hG_ne
   have h_len : G * (l_g / G) = l_g := mul_div_cancel_left l_g hG_ne
-  have h_L : m125_gap_magnetizing_inductance mu_0 N_turns A_c (G * (l_g / G)) =
-             m125_gap_magnetizing_inductance mu_0 N_turns A_c l_g := by
+  have h_L : hfProx_gap_magnetizing_inductance mu_0 N_turns A_c (G * (l_g / G)) =
+             hfProx_gap_magnetizing_inductance mu_0 N_turns A_c l_g := by
     rw [h_len]
-  have h_each : m125_single_gap_fringing_loss K_fr (F_mmf / G) =
-                m125_single_gap_fringing_loss K_fr F_mmf / sq G := by
-    unfold m125_single_gap_fringing_loss
+  have h_each : hfProx_single_gap_fringing_loss K_fr (F_mmf / G) =
+                hfProx_single_gap_fringing_loss K_fr F_mmf / sq G := by
+    unfold hfProx_single_gap_fringing_loss
     rw [(fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_675_p04_sq_div_F _dx0 _dx1 _dx2 _dx3 _dx4) F_mmf hG_ne]
     apply eq_of_mul_right_cancel hGsq_ne
     rw [mul_assoc K_fr (sq F_mmf / sq G) (sq G), div_mul_cancel _ hGsq_ne,
         div_mul_cancel _ hGsq_ne]
-  have h_tot : G * m125_single_gap_fringing_loss K_fr (F_mmf / G) =
-               m125_single_gap_fringing_loss K_fr F_mmf / G := by
+  have h_tot : G * hfProx_single_gap_fringing_loss K_fr (F_mmf / G) =
+               hfProx_single_gap_fringing_loss K_fr F_mmf / G := by
     rw [h_each]
     apply eq_of_mul_right_cancel hGsq_ne
-    have h_l : (G * (m125_single_gap_fringing_loss K_fr F_mmf / sq G)) * sq G =
-               G * m125_single_gap_fringing_loss K_fr F_mmf := by
+    have h_l : (G * (hfProx_single_gap_fringing_loss K_fr F_mmf / sq G)) * sq G =
+               G * hfProx_single_gap_fringing_loss K_fr F_mmf := by
       rw [mul_assoc, div_mul_cancel _ hGsq_ne]
-    have h_r : (m125_single_gap_fringing_loss K_fr F_mmf / G) * sq G =
-               G * m125_single_gap_fringing_loss K_fr F_mmf := by
+    have h_r : (hfProx_single_gap_fringing_loss K_fr F_mmf / G) * sq G =
+               G * hfProx_single_gap_fringing_loss K_fr F_mmf := by
       unfold sq
       rw [← mul_assoc _ G G, div_mul_cancel _ hG_ne, mul_comm _ G]
     exact h_l.trans h_r.symm
   refine ⟨h_len, h_L, ⟨h_each, h_tot⟩, ?_⟩
   intro hG1 hK hF
   rw [h_tot]
-  have hP_pos : (0 : F) < m125_single_gap_fringing_loss K_fr F_mmf :=
+  have hP_pos : (0 : F) < hfProx_single_gap_fringing_loss K_fr F_mmf :=
     OrderedField.mul_pos hK (sq_pos_of_ne_zero hF)
   apply lt_of_sub_pos
-  have h_diff : m125_single_gap_fringing_loss K_fr F_mmf -
-                m125_single_gap_fringing_loss K_fr F_mmf / G =
-                (m125_single_gap_fringing_loss K_fr F_mmf * (G - 1)) / G := by
+  have h_diff : hfProx_single_gap_fringing_loss K_fr F_mmf -
+                hfProx_single_gap_fringing_loss K_fr F_mmf / G =
+                (hfProx_single_gap_fringing_loss K_fr F_mmf * (G - 1)) / G := by
     apply eq_of_mul_right_cancel hG_ne
     rw [div_mul_cancel _ hG_ne, sub_mul, div_mul_cancel _ hG_ne,
         mul_sub _ G 1, mul_one]
@@ -3336,19 +3336,19 @@ theorem invented_m125_distributed_micro_gaps_preserve_inductance_collapse_fringi
 
 /-- Single-gap axial-offset radial fringing kernel `H_single(u) = -(F_g * u) / (sq r + sq u)`:
     outward (`> 0`) for `u < 0` exiting lower pole face, inward (`< 0`) for `u > 0` re-entering upper pole face. -/
-def m125_single_gap_radial_kernel (F_g r u : F) : F :=
+def hfProx_single_gap_radial_kernel (F_g r u : F) : F :=
   (-(F_g * u)) / (sq r + sq u)
 
-/-- **Theorem 125.18 (`m125_dual_gap_odd_single_gap_kernel_mirror_antisymmetry`)**:
+/-- **Theorem 125.18 (`hfProx_dual_gap_odd_single_gap_kernel_mirror_antisymmetry`)**:
     Placing two identical axial air gaps at `z = +d` (`H_r_top z = H_single (z - d)`) and `z = -d`
     (`H_r_bot z = H_single (z + d)`) automatically induces exact mirror anti-symmetry `H_r_bot z = -H_r_top (-z)`. -/
-theorem m125_dual_gap_odd_single_gap_kernel_mirror_antisymmetry
+theorem hfProx_dual_gap_odd_single_gap_kernel_mirror_antisymmetry
     (F_g r d z : F) :
-    let H_r_top := fun w : F => m125_single_gap_radial_kernel F_g r (w - d)
-    let H_r_bot := fun w : F => m125_single_gap_radial_kernel F_g r (w + d)
+    let H_r_top := fun w : F => hfProx_single_gap_radial_kernel F_g r (w - d)
+    let H_r_bot := fun w : F => hfProx_single_gap_radial_kernel F_g r (w + d)
     H_r_bot z = -(H_r_top (-z)) := by
   dsimp only
-  unfold m125_single_gap_radial_kernel
+  unfold hfProx_single_gap_radial_kernel
   have h_u : -z - d = -(z + d) := by
     rw [sub_eq_add_neg (-z) d, ← neg_add z d]
   have h_sq_neg : sq (-(z + d)) = sq (z + d) := by
@@ -3359,12 +3359,12 @@ theorem m125_dual_gap_odd_single_gap_kernel_mirror_antisymmetry
       div_eq_mul_inv (F_g * (z + d)) (sq r + sq (z + d)),
       neg_mul (F_g * (z + d)) (inv (sq r + sq (z + d)))]
 
-/-- **Theorem 125.19 (`invented_m125_symmetric_dual_gap_midpoint_saddle_exact_transverse_fringing_cancellation`)**:
+/-- **Theorem 125.19 (`invented_hfProx_symmetric_dual_gap_midpoint_saddle_exact_transverse_fringing_cancellation`)**:
     Between two symmetric air gaps at `z = +d` and `z = -d` whose radial fringing components satisfy
     mirror anti-symmetry `∀ z, H_r_bot z = -H_r_top (-z)`, the net radial fringing field
     `H_r_net z = H_r_top z + H_r_bot z` is strictly odd (`H_r_net (-z) = -H_r_net z`), vanishes identically
     at the mid-plane **`H_r_net 0 = 0`**, and produces **zero transverse fringing eddy loss `K_eddy_r * sq (H_r_net 0) = 0`**! -/
-theorem invented_m125_symmetric_dual_gap_midpoint_saddle_exact_transverse_fringing_cancellation
+theorem invented_hfProx_symmetric_dual_gap_midpoint_saddle_exact_transverse_fringing_cancellation
     (H_r_top H_r_bot : F → F)
     (h_symm : ∀ z : F, H_r_bot z = -(H_r_top (-z)))
     (K_eddy_r : F) :
@@ -3386,10 +3386,10 @@ theorem invented_m125_symmetric_dual_gap_midpoint_saddle_exact_transverse_fringi
 
 /-! ### 125.7 Untransposed Parallel Foil Circulating Eddy-Current Loss Penalty -/
 
-/-- **Theorem 125.20 (`m125_parallel_pair_quadratic_decomposition`)**:
+/-- **Theorem 125.20 (`hfProx_parallel_pair_quadratic_decomposition`)**:
     Parallelogram quadratic identity `sq (a + b) + sq (a - b) = 2 * sq a + 2 * sq b` and exact KCL + Faraday
     two-strand current decomposition (`i_1 + i_2 = I_tot`, `R_s * (i_1 - i_2) = dv_emf`). -/
-theorem m125_parallel_pair_quadratic_decomposition
+theorem hfProx_parallel_pair_quadratic_decomposition
     (a b : F) {R_s : F} (hRs : R_s ≠ 0) (I_tot dv_emf : F) :
     let i_circ := dv_emf / (2 * R_s)
     let i_1 := I_tot / 2 + i_circ
@@ -3447,13 +3447,13 @@ theorem m125_parallel_pair_quadratic_decomposition
     exact mul_div_cancel_left dv_emf h2Rs_ne
   exact ⟨h_para, ⟨h_kcl, h_far⟩⟩
 
-/-- **Theorem 125.21 (`invented_m125_untransposed_parallel_foil_circulating_eddy_current_loss_penalty`)**:
+/-- **Theorem 125.21 (`invented_hfProx_untransposed_parallel_foil_circulating_eddy_current_loss_penalty`)**:
     Two parallel untransposed strands (`R_s > 0`) sharing total current `I_tot` under unequal external flux
     linkage (`Δv_emf ≠ 0`) carry non-zero circulating current `i_circ = Δv_emf / (2 * R_s) ≠ 0`, making total
     copper loss `R_s * (sq (I_tot / 2 + i_circ) + sq (I_tot / 2 - i_circ)) = (R_s * sq I_tot) / 2 + (2 * R_s) * sq i_circ`
     **strictly greater than minimum DC loss `(R_s * sq I_tot) / 2`** — and strictly positive (`sq Δv_emf / (2 * R_s) > 0`)
     even at **zero net terminal current `I_tot = 0`**! -/
-theorem invented_m125_untransposed_parallel_foil_circulating_eddy_current_loss_penalty
+theorem invented_hfProx_untransposed_parallel_foil_circulating_eddy_current_loss_penalty
     {R_s : F} (hRs : (0 : F) < R_s) (I_tot : F) {dv_emf : F} (hdv : dv_emf ≠ 0) :
     let i_circ := dv_emf / (2 * R_s)
     let P_tot  := R_s * (sq (I_tot / 2 + i_circ) + sq (I_tot / 2 - i_circ))
@@ -3478,7 +3478,7 @@ theorem invented_m125_untransposed_parallel_foil_circulating_eddy_current_loss_p
       R_s * (sq (I / 2 + i_circ) + sq (I / 2 - i_circ)) =
       (R_s * sq I) / 2 + (2 * R_s) * sq i_circ := by
     intro I
-    rw [(m125_parallel_pair_quadratic_decomposition (I / 2) i_circ hRs_ne I dv_emf).1,
+    rw [(hfProx_parallel_pair_quadratic_decomposition (I / 2) i_circ hRs_ne I dv_emf).1,
         mul_add R_s (2 * sq (I / 2)) (2 * sq i_circ),
         ← mul_assoc R_s 2 (sq i_circ), mul_comm R_s 2]
     apply congrArg (fun z => z + (2 * R_s) * sq i_circ)
@@ -3508,73 +3508,73 @@ theorem invented_m125_untransposed_parallel_foil_circulating_eddy_current_loss_p
 /-! ### 125.8 Cyclic `N`-Section Litz Transposition Exact Flux Equalization & Cauchy–Schwarz Minimum -/
 
 /-- Constructive proof term for `0 < n + 1` (`Nat.le 1 (n + 1)`). -/
-def m125_zero_lt_succ_proof : (n : Nat) → Nat.le 1 (n + 1)
+def hfProx_zero_lt_succ_proof : (n : Nat) → Nat.le 1 (n + 1)
   | 0 => Nat.le.refl
-  | n + 1 => Nat.le.step (m125_zero_lt_succ_proof n)
+  | n + 1 => Nat.le.step (hfProx_zero_lt_succ_proof n)
 
 /-- Index `0 : Fin (n + 1)` with `.val` definitionally `0`. -/
-def m125_zero_fin (n : Nat) : Fin (n + 1) :=
-  ⟨0, m125_zero_lt_succ_proof n⟩
+def hfProx_zero_fin (n : Nat) : Fin (n + 1) :=
+  ⟨0, hfProx_zero_lt_succ_proof n⟩
 
 
 /-- Shifted index `i + 1 : Fin (n + 1)` for `i : Fin n`. -/
-def m125_succ_fin {n : Nat} (i : Fin n) : Fin (n + 1) :=
-  ⟨i.val + 1, m125_succ_le_succ_proof i.isLt⟩
+def hfProx_succ_fin {n : Nat} (i : Fin n) : Fin (n + 1) :=
+  ⟨i.val + 1, hfProx_succ_le_succ_proof i.isLt⟩
 
 /-- Purely structural `1`-step cyclic rotation on `{0, ..., n}` (`0 ↦ 1, ..., n - 1 ↦ n, n ↦ 0`, zero `dite`). -/
-def m125_rot1_aux : (n : Nat) → Nat → Fin (n + 1)
-  | 0 => fun _ => m125_zero_fin 0
+def hfProx_rot1_aux : (n : Nat) → Nat → Fin (n + 1)
+  | 0 => fun _ => hfProx_zero_fin 0
   | m + 1 => fun k =>
     match k with
-    | 0 => m125_succ_fin (m125_zero_fin m)
+    | 0 => hfProx_succ_fin (hfProx_zero_fin m)
     | j + 1 =>
-      match (m125_rot1_aux m j).val with
-      | 0 => m125_zero_fin (m + 1)
-      | _ + 1 => m125_succ_fin (m125_rot1_aux m j)
+      match (hfProx_rot1_aux m j).val with
+      | 0 => hfProx_zero_fin (m + 1)
+      | _ + 1 => hfProx_succ_fin (hfProx_rot1_aux m j)
 
 /-- Single-step cyclic slot rotation `(k + 1) mod N` on `Fin N`. -/
-def m125_rot1 : {N : Nat} → Fin N → Fin N
+def hfProx_rot1 : {N : Nat} → Fin N → Fin N
   | 0, i => i
-  | n + 1, k => m125_rot1_aux n k.val
+  | n + 1, k => hfProx_rot1_aux n k.val
 
 /-- `r`-fold iterated cyclic slot rotation `(k + r) mod N` on `Fin N`. -/
-def m125_rot_pow {N : Nat} : Nat → Fin N → Fin N
+def hfProx_rot_pow {N : Nat} : Nat → Fin N → Fin N
   | 0, k => k
-  | r + 1, k => m125_rot1 (m125_rot_pow r k)
+  | r + 1, k => hfProx_rot1 (hfProx_rot_pow r k)
 
 /-- Radial slot occupied by Litz strand `s : Fin N` in axial transposition section `k : Fin N`. -/
-def m125_litz_cyclic_slot {N : Nat} (s k : Fin N) : Fin N :=
-  m125_rot_pow s.val k
+def hfProx_litz_cyclic_slot {N : Nat} (s k : Fin N) : Fin N :=
+  hfProx_rot_pow s.val k
 
-/-- **Theorem 125.22 (`m125_finSum_head_tail`)**:
+/-- **Theorem 125.22 (`hfProx_finSum_head_tail`)**:
     Head-plus-tail decomposition `finSum (n + 1) f = f 0 + ∑_{i < n} f (i + 1)`. -/
-theorem m125_finSum_head_tail : ∀ (n : Nat) (f : Fin (n + 1) → F),
-    finSum (n + 1) f = f (m125_zero_fin n) + finSum n (fun i => f (m125_succ_fin i))
+theorem hfProx_finSum_head_tail : ∀ (n : Nat) (f : Fin (n + 1) → F),
+    finSum (n + 1) f = f (hfProx_zero_fin n) + finSum n (fun i => f (hfProx_succ_fin i))
   | 0, f => by
-    show (0 : F) + f (lastFin 0) = f (m125_zero_fin 0) + 0
-    have hz : lastFin 0 = m125_zero_fin 0 := fin_eq_of_val_eq rfl
+    show (0 : F) + f (lastFin 0) = f (hfProx_zero_fin 0) + 0
+    have hz : lastFin 0 = hfProx_zero_fin 0 := fin_eq_of_val_eq rfl
     rw [zero_add, add_zero, hz]
   | m + 1, f => by
     show finSum (m + 1) (fun j => f (castSuccFin j)) + f (lastFin (m + 1)) =
-         f (m125_zero_fin (m + 1)) +
-           (finSum m (fun i => f (m125_succ_fin (castSuccFin i))) + f (m125_succ_fin (lastFin m)))
-    rw [m125_finSum_head_tail m (fun j => f (castSuccFin j))]
-    have h0 : castSuccFin (m125_zero_fin m) = m125_zero_fin (m + 1) := fin_eq_of_val_eq rfl
-    have hs : ∀ i : Fin m, castSuccFin (m125_succ_fin i) = m125_succ_fin (castSuccFin i) :=
+         f (hfProx_zero_fin (m + 1)) +
+           (finSum m (fun i => f (hfProx_succ_fin (castSuccFin i))) + f (hfProx_succ_fin (lastFin m)))
+    rw [hfProx_finSum_head_tail m (fun j => f (castSuccFin j))]
+    have h0 : castSuccFin (hfProx_zero_fin m) = hfProx_zero_fin (m + 1) := fin_eq_of_val_eq rfl
+    have hs : ∀ i : Fin m, castSuccFin (hfProx_succ_fin i) = hfProx_succ_fin (castSuccFin i) :=
       fun _ => fin_eq_of_val_eq rfl
-    have hl : lastFin (m + 1) = m125_succ_fin (lastFin m) := fin_eq_of_val_eq rfl
+    have hl : lastFin (m + 1) = hfProx_succ_fin (lastFin m) := fin_eq_of_val_eq rfl
     rw [h0, finSum_congr (fun i => congrArg f (hs i)), hl, add_assoc]
 
-/-- **Theorem 125.23 (`m125_finSum_rot1`)**:
-    Invariance of `finSum N` under `1`-step cyclic permutation `m125_rot1` (zero axioms). -/
-theorem m125_finSum_rot1 : ∀ (N : Nat) (f : Fin N → F),
-    finSum N (fun k => f (m125_rot1 k)) = finSum N f
+/-- **Theorem 125.23 (`hfProx_finSum_rot1`)**:
+    Invariance of `finSum N` under `1`-step cyclic permutation `hfProx_rot1` (zero axioms). -/
+theorem hfProx_finSum_rot1 : ∀ (N : Nat) (f : Fin N → F),
+    finSum N (fun k => f (hfProx_rot1 k)) = finSum N f
   | 0, _ => rfl
   | n + 1, f => by
-    show finSum n (fun i => f (m125_rot1_aux n i.val)) +
-           f (m125_rot1_aux n n) =
+    show finSum n (fun i => f (hfProx_rot1_aux n i.val)) +
+           f (hfProx_rot1_aux n n) =
          finSum (n + 1) f
-    have h_head : ∀ (m : Nat) (i : Fin m), m125_rot1_aux m i.val = m125_succ_fin i := by
+    have h_head : ∀ (m : Nat) (i : Fin m), hfProx_rot1_aux m i.val = hfProx_succ_fin i := by
       intro m
       induction m with
       | zero =>
@@ -3588,69 +3588,69 @@ theorem m125_finSum_rot1 : ∀ (N : Nat) (f : Fin N → F),
           | zero => exact fin_eq_of_val_eq rfl
           | succ j =>
             let i' : Fin p := ⟨j, pred_le_pred isLt⟩
-            have hrec : m125_rot1_aux p j = m125_succ_fin i' := ih i'
+            have hrec : hfProx_rot1_aux p j = hfProx_succ_fin i' := ih i'
             have hstep :
-                ∀ (x : Fin (p + 1)), x = m125_succ_fin i' →
+                ∀ (x : Fin (p + 1)), x = hfProx_succ_fin i' →
                   (match x.val with
-                   | 0 => m125_zero_fin (p + 1)
-                   | _ + 1 => m125_succ_fin x) = m125_succ_fin ⟨j + 1, isLt⟩ := by
+                   | 0 => hfProx_zero_fin (p + 1)
+                   | _ + 1 => hfProx_succ_fin x) = hfProx_succ_fin ⟨j + 1, isLt⟩ := by
               intro x hx
               rw [hx]
               exact fin_eq_of_val_eq rfl
-            exact hstep (m125_rot1_aux p j) hrec
-    have h_last : ∀ (m : Nat), m125_rot1_aux m m = m125_zero_fin m := by
+            exact hstep (hfProx_rot1_aux p j) hrec
+    have h_last : ∀ (m : Nat), hfProx_rot1_aux m m = hfProx_zero_fin m := by
       intro m
       induction m with
       | zero => rfl
       | succ p ih =>
         have hstep :
-            ∀ (x : Fin (p + 1)), x = m125_zero_fin p →
+            ∀ (x : Fin (p + 1)), x = hfProx_zero_fin p →
               (match x.val with
-               | 0 => m125_zero_fin (p + 1)
-               | _ + 1 => m125_succ_fin x) = m125_zero_fin (p + 1) := by
+               | 0 => hfProx_zero_fin (p + 1)
+               | _ + 1 => hfProx_succ_fin x) = hfProx_zero_fin (p + 1) := by
           intro x hx
           rw [hx]
           rfl
-        exact hstep (m125_rot1_aux p p) ih
+        exact hstep (hfProx_rot1_aux p p) ih
     rw [finSum_congr (fun i => congrArg f (h_head n i)), h_last n, add_comm]
-    exact (m125_finSum_head_tail n f).symm
+    exact (hfProx_finSum_head_tail n f).symm
 
-/-- **Theorem 125.24 (`m125_finSum_rot_pow`)**:
-    Invariance of `finSum N` under arbitrary `r`-step cyclic shift `m125_rot_pow r`. -/
-theorem m125_finSum_rot_pow {N : Nat} : ∀ (r : Nat) (f : Fin N → F),
-    finSum N (fun k => f (m125_rot_pow r k)) = finSum N f
+/-- **Theorem 125.24 (`hfProx_finSum_rot_pow`)**:
+    Invariance of `finSum N` under arbitrary `r`-step cyclic shift `hfProx_rot_pow r`. -/
+theorem hfProx_finSum_rot_pow {N : Nat} : ∀ (r : Nat) (f : Fin N → F),
+    finSum N (fun k => f (hfProx_rot_pow r k)) = finSum N f
   | 0, _ => rfl
   | r + 1, f => by
-    show finSum N (fun k => f (m125_rot1 (m125_rot_pow r k))) = finSum N f
-    rw [m125_finSum_rot_pow r (fun x => f (m125_rot1 x)), m125_finSum_rot1 N f]
+    show finSum N (fun k => f (hfProx_rot1 (hfProx_rot_pow r k))) = finSum N f
+    rw [hfProx_finSum_rot_pow r (fun x => f (hfProx_rot1 x)), hfProx_finSum_rot1 N f]
 
-/-- **Theorem 125.25 (`m125_litz_strand_uniform_slot_occupancy`)**:
+/-- **Theorem 125.25 (`hfProx_litz_strand_uniform_slot_occupancy`)**:
     In an `N`-section cyclic Litz transposition, every strand `s : Fin N` occupies every radial slot
     `p : Fin N` in **exactly `1` of the `N` axial sections** (`1/N` fractional length in every slot). -/
-theorem m125_litz_strand_uniform_slot_occupancy {N : Nat} (s p : Fin N) :
-    finSum N (fun k => if p = m125_litz_cyclic_slot s k then (1 : F) else 0) = 1 := by
-  unfold m125_litz_cyclic_slot
-  rw [m125_finSum_rot_pow s.val (fun x => if p = x then (1 : F) else 0)]
+theorem hfProx_litz_strand_uniform_slot_occupancy {N : Nat} (s p : Fin N) :
+    finSum N (fun k => if p = hfProx_litz_cyclic_slot s k then (1 : F) else 0) = 1 := by
+  unfold hfProx_litz_cyclic_slot
+  rw [hfProx_finSum_rot_pow s.val (fun x => if p = x then (1 : F) else 0)]
   exact finSum_ite_eq N p (fun _ => (1 : F))
 
-/-- **Theorem 125.26 (`m125_n_strand_copper_loss_variance_decomposition`)**:
+/-- **Theorem 125.26 (`hfProx_n_strand_copper_loss_variance_decomposition`)**:
     Exact `N`-Strand Cauchy–Schwarz Copper-Loss Variance Identity: for ANY strand current vector
-    `i : Fin (n + 1) → F` summing to `finSum (n + 1) i = I_tot` (`N_F = m123_natCast (n + 1)`),
+    `i : Fin (n + 1) → F` summing to `finSum (n + 1) i = I_tot` (`N_F = invCpl_natCast (n + 1)`),
     `∑_s R_s * sq (i s) = (R_s / N_F) * sq I_tot + R_s * ∑_s sq (i s - I_tot / N_F)`. -/
-theorem m125_n_strand_copper_loss_variance_decomposition
+theorem hfProx_n_strand_copper_loss_variance_decomposition
     (n : Nat) (R_s I_tot : F) (i : Fin (n + 1) → F)
     (h_sum : finSum (n + 1) i = I_tot) :
     let N_nat := n + 1
-    let N_F   := (m123_natCast N_nat : F)
+    let N_F   := (invCpl_natCast N_nat : F)
     finSum N_nat (fun s => R_s * sq (i s)) =
       (R_s / N_F) * sq I_tot + R_s * finSum N_nat (fun s => sq (i s - I_tot / N_F)) := by
   dsimp only
   let N_nat := n + 1
-  let N_F : F := m123_natCast N_nat
-  have hN_ne : N_F ≠ 0 := ne_of_gt (m125_nat_to_f_pos_of_succ n)
+  let N_F : F := invCpl_natCast N_nat
+  have hN_ne : N_F ≠ 0 := ne_of_gt (hfProx_nat_to_f_pos_of_succ n)
   let mu := I_tot / N_F
   have h_dev_sum : finSum N_nat (fun s => i s - mu) = 0 := by
-    rw [finSum_sub, h_sum, _root_.AxiomaticCircuits.m123_finSum_const N_nat mu,
+    rw [finSum_sub, h_sum, _root_.AxiomaticCircuits.invCpl_finSum_const N_nat mu,
         mul_div_cancel_left I_tot hN_ne, sub_self]
   have h_sq_split :
       ∀ s : Fin N_nat, sq (i s) = (sq mu + (2 * mu) * (i s - mu)) + sq (i s - mu) := by
@@ -3674,7 +3674,7 @@ theorem m125_n_strand_copper_loss_variance_decomposition
       finSum N_nat (fun s => sq (i s)) =
       sq I_tot / N_F + finSum N_nat (fun s => sq (i s - mu)) := by
     rw [finSum_congr h_sq_split, finSum_add, finSum_add,
-        _root_.AxiomaticCircuits.m123_finSum_const N_nat (sq mu),
+        _root_.AxiomaticCircuits.invCpl_finSum_const N_nat (sq mu),
         ← mul_finSum N_nat (2 * mu) (fun s => i s - mu),
         h_dev_sum, mul_zero, add_zero]
     apply congrArg (fun z => z + finSum N_nat (fun s => sq (i s - mu)))
@@ -3692,18 +3692,18 @@ theorem m125_n_strand_copper_loss_variance_decomposition
       mul_comm (R_s / N_F) (sq I_tot),
       mul_assoc (sq I_tot) (R_s / N_F) N_F, div_mul_cancel _ hN_ne, mul_comm]
 
-/-- **Theorem 125.27 (`invented_m125_cyclic_n_section_litz_transposition_exact_flux_equalization_zero_circulation`)**:
-    Cycling `N = n + 1` Litz strands across all `N` radial slots (`1/N` length in each slot via `m125_litz_cyclic_slot`)
+/-- **Theorem 125.27 (`invented_hfProx_cyclic_n_section_litz_transposition_exact_flux_equalization_zero_circulation`)**:
+    Cycling `N = n + 1` Litz strands across all `N` radial slots (`1/N` length in each slot via `hfProx_litz_cyclic_slot`)
     makes every strand's total linked flux equal `(1 / N_F) * finSum N Φ_slot` independent of strand index `s`,
     forcing **`ΔΦ_{s1, s2} = 0`** and **`i_circ = 0`**, and achieving the exact Cauchy–Schwarz global minimum
     copper loss **`(R_s / N_F) * sq I_tot ≤ ∑_s R_s * sq (j s)`** across all admissible current distributions! -/
-theorem invented_m125_cyclic_n_section_litz_transposition_exact_flux_equalization_zero_circulation
+theorem invented_hfProx_cyclic_n_section_litz_transposition_exact_flux_equalization_zero_circulation
     (n : Nat) {R_s : F} (hRs : (0 : F) < R_s) (I_tot : F)
     (Phi_slot : Fin (n + 1) → F) :
     let N_nat := n + 1
-    let N_F   := (m123_natCast N_nat : F)
+    let N_F   := (invCpl_natCast N_nat : F)
     let Phi_strand : Fin N_nat → F :=
-      fun s => finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (m125_litz_cyclic_slot s k))
+      fun s => finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (hfProx_litz_cyclic_slot s k))
     let i_eq : Fin N_nat → F := fun _ => I_tot / N_F
     (∀ s : Fin N_nat, Phi_strand s = ((1 : F) / N_F) * finSum N_nat Phi_slot) ∧
     (∀ s1 s2 : Fin N_nat,
@@ -3715,32 +3715,32 @@ theorem invented_m125_cyclic_n_section_litz_transposition_exact_flux_equalizatio
       (R_s / N_F) * sq I_tot ≤ finSum N_nat (fun s => R_s * sq (j s))) := by
   dsimp only
   let N_nat := n + 1
-  let N_F : F := m123_natCast N_nat
-  have hN_ne : N_F ≠ 0 := ne_of_gt (m125_nat_to_f_pos_of_succ n)
+  let N_F : F := invCpl_natCast N_nat
+  have hN_ne : N_F ≠ 0 := ne_of_gt (hfProx_nat_to_f_pos_of_succ n)
   have h_flux :
       ∀ s : Fin N_nat,
-      finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (m125_litz_cyclic_slot s k)) =
+      finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (hfProx_litz_cyclic_slot s k)) =
       ((1 : F) / N_F) * finSum N_nat Phi_slot := by
     intro s
-    rw [← mul_finSum N_nat ((1 : F) / N_F) (fun k => Phi_slot (m125_litz_cyclic_slot s k))]
-    unfold m125_litz_cyclic_slot
-    rw [m125_finSum_rot_pow s.val Phi_slot]
+    rw [← mul_finSum N_nat ((1 : F) / N_F) (fun k => Phi_slot (hfProx_litz_cyclic_slot s k))]
+    unfold hfProx_litz_cyclic_slot
+    rw [hfProx_finSum_rot_pow s.val Phi_slot]
   have h_pair :
       ∀ s1 s2 : Fin N_nat,
-      (finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (m125_litz_cyclic_slot s1 k)) -
-       finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (m125_litz_cyclic_slot s2 k)) = 0) ∧
-      ((finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (m125_litz_cyclic_slot s1 k)) -
-        finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (m125_litz_cyclic_slot s2 k))) /
+      (finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (hfProx_litz_cyclic_slot s1 k)) -
+       finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (hfProx_litz_cyclic_slot s2 k)) = 0) ∧
+      ((finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (hfProx_litz_cyclic_slot s1 k)) -
+        finSum N_nat (fun k => ((1 : F) / N_F) * Phi_slot (hfProx_litz_cyclic_slot s2 k))) /
         (2 * R_s) = 0) := by
     intro s1 s2
     rw [h_flux s1, h_flux s2, sub_self, div_eq_mul_inv 0 (2 * R_s), zero_mul]
     exact ⟨rfl, rfl⟩
   have h_ieq_sum : finSum N_nat (fun _ => I_tot / N_F) = I_tot := by
-    rw [_root_.AxiomaticCircuits.m123_finSum_const N_nat (I_tot / N_F)]
+    rw [_root_.AxiomaticCircuits.invCpl_finSum_const N_nat (I_tot / N_F)]
     exact mul_div_cancel_left I_tot hN_ne
   have h_ieq_loss :
       finSum N_nat (fun _ => R_s * sq (I_tot / N_F)) = (R_s / N_F) * sq I_tot := by
-    rw [m125_n_strand_copper_loss_variance_decomposition n R_s I_tot
+    rw [hfProx_n_strand_copper_loss_variance_decomposition n R_s I_tot
           (fun _ => I_tot / N_F) h_ieq_sum]
     have h_zero_var : finSum N_nat (fun _ : Fin N_nat => sq (I_tot / N_F - I_tot / N_F)) = 0 := by
       have hz : ∀ _ : Fin N_nat, sq (I_tot / N_F - I_tot / N_F) = 0 := by
@@ -3752,16 +3752,16 @@ theorem invented_m125_cyclic_n_section_litz_transposition_exact_flux_equalizatio
     rw [h_zero_var, mul_zero, add_zero]
   refine ⟨h_flux, h_pair, ⟨h_ieq_sum, h_ieq_loss⟩, ?_⟩
   intro j hj
-  rw [m125_n_strand_copper_loss_variance_decomposition n R_s I_tot j hj]
+  rw [hfProx_n_strand_copper_loss_variance_decomposition n R_s I_tot j hj]
   apply hyst_sub_nonneg_iff.mp
   rw [add_comm ((R_s / N_F) * sq I_tot) _, add_sub_cancel]
   exact mul_nonneg (le_of_lt hRs) (finSum_nonneg N_nat _ (fun s => sq_nonneg (j s - I_tot / N_F)))
 
 /-! ### 125.9 Core-Loss vs. Copper-Loss Optimal Flux-Density Balance -/
 
-/-- **Theorem 125.28 (`m125_pos_sq_eq_iff_eq`)**:
+/-- **Theorem 125.28 (`hfProx_pos_sq_eq_iff_eq`)**:
     For strictly positive `0 < a` and `0 < b`, `sq a = sq b ↔ a = b`. -/
-theorem m125_pos_sq_eq_iff_eq {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) :
+theorem hfProx_pos_sq_eq_iff_eq {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) :
     sq a = sq b ↔ a = b := by
   constructor
   · intro hsq
@@ -3780,12 +3780,12 @@ theorem m125_pos_sq_eq_iff_eq {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b) :
   · intro heq
     rw [heq]
 
-/-- **Theorem 125.29 (`invented_m125_core_loss_vs_copper_loss_equal_exponent_optimal_flux_density_balance`)**:
+/-- **Theorem 125.29 (`invented_hfProx_core_loss_vs_copper_loss_equal_exponent_optimal_flux_density_balance`)**:
     When total high-frequency transformer loss is `P_tot(B) = K_cu / sq B + K_fe * sq B` (`K_cu > 0, K_fe > 0`),
     at the equal-loss balance point `sq B_opt * K_fe = K_cu / sq B_opt` (`B_opt > 0`), completing the square
     square-root-free gives **`P_tot(B) - P_tot(B_opt) = (K_fe * sq (sq B - sq B_opt)) / sq B`**, proving
     **`P_tot(B_opt) ≤ P_tot(B)` for ALL `B > 0` with strict inequality whenever `sq B ≠ sq B_opt` (`B ≠ B_opt`)**! -/
-theorem invented_m125_core_loss_vs_copper_loss_equal_exponent_optimal_flux_density_balance
+theorem invented_hfProx_core_loss_vs_copper_loss_equal_exponent_optimal_flux_density_balance
     {K_cu K_fe B_opt B : F}
     (hKcu : (0 : F) < K_cu) (hKfe : (0 : F) < K_fe)
     (hBopt : (0 : F) < B_opt) (hB : (0 : F) < B)
@@ -3860,13 +3860,13 @@ theorem invented_m125_core_loss_vs_copper_loss_equal_exponent_optimal_flux_densi
 
 /-! ### 125.10 Shorted Faraday Flux-Shielding Ring Outside Main Core Flux Path -/
 
-/-- **Theorem 125.30 (`m125_faraday_shield_ring_phasor_flux_solution`)**:
+/-- **Theorem 125.30 (`hfProx_faraday_shield_ring_phasor_flux_solution`)**:
     First-Principles Phasor Faraday-Lenz Balance for a Shorted Copper Shielding Ring (`R_ring, L_ring`)
     at frequency `ω`: the net stray flux phasor `(Phi_re, Phi_im)` satisfies
     `R_ring * Phi_re - (ω * L_ring) * Phi_im = R_ring * Phi_ext` and
     `(ω * L_ring) * Phi_re + R_ring * Phi_im = 0`, with squared residual flux magnitude
     `sq Phi_re + sq Phi_im = (sq R_ring / (sq R_ring + sq (ω * L_ring))) * sq Phi_ext`! -/
-theorem m125_faraday_shield_ring_phasor_flux_solution
+theorem hfProx_faraday_shield_ring_phasor_flux_solution
     (R_ring omega L_ring Phi_ext : F)
     (hD_pos : (0 : F) < sq R_ring + sq (omega * L_ring)) :
     let X_ring := omega * L_ring
@@ -3943,13 +3943,13 @@ theorem m125_faraday_shield_ring_phasor_flux_solution
               mul_assoc ((sq R_ring / D) * sq Phi_ext) D D]
   exact ⟨h_re_eq, h_im_eq, h_mag⟩
 
-/-- **Theorem 125.31 (`invented_m125_active_flux_shielding_shorted_faraday_ring_outside_main_flux_path`)**:
+/-- **Theorem 125.31 (`invented_hfProx_active_flux_shielding_shorted_faraday_ring_outside_main_flux_path`)**:
     Placing a shorted copper Faraday ring (`R_ring`, `L_ring > 0`, `ω > 0`) in the stray leakage path outside
     the main core window (`M_main = 0`) leaves main core flux `Phi_main + 0 * I_ring = Phi_main` completely
     unattenuated while rejecting stray AC flux energy by exact factor
     **`sq R_ring / (sq R_ring + sq (ω * L_ring)) < 1`** (collapsing to `0` as `R_ring → 0`, and strictly below
     `1 / (1 + sq K_ratio)` whenever `K_ratio * R_ring < ω * L_ring` for `R_ring > 0, K_ratio > 0`)! -/
-theorem invented_m125_active_flux_shielding_shorted_faraday_ring_outside_main_flux_path
+theorem invented_hfProx_active_flux_shielding_shorted_faraday_ring_outside_main_flux_path
     (R_ring Phi_main I_ring : F) {omega L_ring : F}
     (hw : (0 : F) < omega) (hL : (0 : F) < L_ring) :
     let X_ring := omega * L_ring
@@ -4022,11 +4022,11 @@ theorem invented_m125_active_flux_shielding_shorted_faraday_ring_outside_main_fl
 
 /-! ### 125.11 Planar Rogowski / Symmetric Return-Conductor Exterior Magnetic Field Null -/
 
-/-- **Theorem 125.32 (`m125_planar_sandwich_return_internal_confinement_and_exterior_null`)**:
+/-- **Theorem 125.32 (`hfProx_planar_sandwich_return_internal_confinement_and_exterior_null`)**:
     In a 3-layer planar return sandwich (`-I_fwd / 2` bottom shield, `+I_fwd` center busbar, `-I_fwd / 2` top shield),
     internal gap MMFs are confined to `±(I_fwd / 2)` (`1/4` internal magnetic energy density) while exterior
     enclosed Ampère current above the top shield vanishes identically! -/
-theorem m125_planar_sandwich_return_internal_confinement_and_exterior_null (I_fwd : F) :
+theorem hfProx_planar_sandwich_return_internal_confinement_and_exterior_null (I_fwd : F) :
     let F_gap_bot := -(I_fwd / 2)
     let F_gap_top := F_gap_bot + I_fwd
     let F_ext_top := F_gap_top + (-(I_fwd / 2))
@@ -4062,12 +4062,12 @@ theorem m125_planar_sandwich_return_internal_confinement_and_exterior_null (I_fw
     rw [h_top, add_neg_cancel]
   exact ⟨h_top, ⟨h_sq_b, h_sq_top_expr⟩, h_ext⟩
 
-/-- **Theorem 125.33 (`invented_m125_planar_rogowski_return_conductor_exterior_magnetic_field_null`)**:
+/-- **Theorem 125.33 (`invented_hfProx_planar_rogowski_return_conductor_exterior_magnetic_field_null`)**:
     Returning current symmetrically around an inner busbar (`I_fwd + (-I_fwd) = 0`, or via a `K`-filament
     Rogowski/coaxial return cage satisfying `finSum K i_ret = -I_fwd`) encloses zero net Ampère current,
     forcing exterior magnetic field `H_ext = I_enc / l_loop = 0` and exterior proximity eddy loss
     `K_prox_ext * sq H_ext = 0` identically on all neighboring PCB components! -/
-theorem invented_m125_planar_rogowski_return_conductor_exterior_magnetic_field_null
+theorem invented_hfProx_planar_rogowski_return_conductor_exterior_magnetic_field_null
     {K : Nat} (I_fwd l_loop K_prox_ext : F) (i_ret : Fin K → F)
     (h_ret : finSum K i_ret = -I_fwd) :
     let I_enc_pair := I_fwd + (-I_fwd)
@@ -4091,106 +4091,106 @@ theorem invented_m125_planar_rogowski_return_conductor_exterior_magnetic_field_n
 
 /-! ### 125.12 Electro-Thermal MHz Winding Temperature Reversal & Concrete Rational Witness -/
 
-/-- **Theorem 125.34 (`m125_electrothermal_mhz_proximity_steady_state_temperature_reversal`)**:
+/-- **Theorem 125.34 (`hfProx_electrothermal_mhz_proximity_steady_state_temperature_reversal`)**:
     Coupling high-frequency foil AC resistance `R_ac(h)` to steady-state Fourier ambient heat transfer
     (`G_th > 0`, `T_ss(h) = T_amb + (sq I * R_ac(h)) / G_th`): whenever `R_0 / 2 < 7 * K_eddy * sq (sq h)`
     and `I ≠ 0`, **doubling copper foil thickness strictly raises steady-state winding temperature**
     (`T_ss(h) < T_ss(2 * h)`)! -/
-theorem m125_electrothermal_mhz_proximity_steady_state_temperature_reversal
+theorem hfProx_electrothermal_mhz_proximity_steady_state_temperature_reversal
     {R_0 K_eddy h G_th : F} (T_amb : F) {I : F}
     (hR0 : (0 : F) < R_0) (hK : (0 : F) < K_eddy) (hh : (0 : F) < h)
     (hGth : (0 : F) < G_th) (hI : I ≠ 0)
     (h_thick : R_0 / 2 < (4 + 3 : F) * K_eddy * sq (sq h)) :
-    let T_ss := fun x : F => T_amb + (sq I * m125_foil_ac_resistance R_0 K_eddy x) / G_th
+    let T_ss := fun x : F => T_amb + (sq I * hfProx_foil_ac_resistance R_0 K_eddy x) / G_th
     T_ss h < T_ss (2 * h) := by
   dsimp only
   have h_joule :=
-    (invented_m125_more_copper_runs_hotter_thick_foil_high_frequency_paradox hR0 hK hh).2.2.1
+    (invented_hfProx_more_copper_runs_hotter_thick_foil_high_frequency_paradox hR0 hK hh).2.2.1
       I hI h_thick
   have h_div :
-      (sq I * m125_foil_ac_resistance R_0 K_eddy h) / G_th <
-      (sq I * m125_foil_ac_resistance R_0 K_eddy (2 * h)) / G_th := by
+      (sq I * hfProx_foil_ac_resistance R_0 K_eddy h) / G_th <
+      (sq I * hfProx_foil_ac_resistance R_0 K_eddy (2 * h)) / G_th := by
     rw [div_eq_mul_inv, div_eq_mul_inv]
     exact mul_lt_mul_of_pos_right h_joule (inv_pos hGth)
   exact OrderedField.add_lt_add_left h_div T_amb
 
-/-- **Theorem 125.35 (`invented_m125_concrete_mhz_interleaving_microgap_and_more_copper_hotter_witness`)**:
+/-- **Theorem 125.35 (`invented_hfProx_concrete_mhz_interleaving_microgap_and_more_copper_hotter_witness`)**:
     Concrete rational witness over ANY `OrderedField F` simultaneously verifying:
     1. `4`-layer non-interleaved proximity loss `= 84` vs. interleaved `P-S-P-S` `= 4` (`21×` reduction!),
     2. `R_ac(2) = 17 / 2 > 2 = R_ac(1)` at `R_0 = 1, K_eddy = 1` (doubling copper thickness makes AC loss
        `17 / 4 = 4.25×` WORSE!), AND
     3. `8` distributed micro-gaps cut total fringing copper loss to `1 / 8` while preserving `100%` identical
        magnetizing inductance! -/
-theorem invented_m125_concrete_mhz_interleaving_microgap_and_more_copper_hotter_witness :
-    let eight     := (m123_natCast 8 : F)
-    let seventeen := (m123_natCast 17 : F)
-    (((m125_multilayer_proximity_sum 4 : F) = m123_natCast 84) ∧
-     ((m125_interleaved_proximity_sum 4 : F) = 4) ∧
-     ((m125_multilayer_proximity_sum 4 : F) / m125_interleaved_proximity_sum 4 = m123_natCast 21)) ∧
-    ((m125_foil_ac_resistance (1 : F) 1 1 = 2) ∧
-     (m125_foil_ac_resistance (1 : F) 1 2 = seventeen / 2) ∧
-     (m125_foil_ac_resistance (1 : F) 1 1 < m125_foil_ac_resistance (1 : F) 1 2) ∧
-     (m125_foil_ac_resistance (1 : F) 1 2 / m125_foil_ac_resistance (1 : F) 1 1 = seventeen / 4)) ∧
-    ((m125_gap_magnetizing_inductance (1 : F) 1 1 (eight * ((1 : F) / eight)) =
-        m125_gap_magnetizing_inductance (1 : F) 1 1 1) ∧
-     (eight * m125_single_gap_fringing_loss (1 : F) ((1 : F) / eight) = (1 : F) / eight) ∧
-     (eight * m125_single_gap_fringing_loss (1 : F) ((1 : F) / eight) <
-        m125_single_gap_fringing_loss (1 : F) 1)) := by
+theorem invented_hfProx_concrete_mhz_interleaving_microgap_and_more_copper_hotter_witness :
+    let eight     := (invCpl_natCast 8 : F)
+    let seventeen := (invCpl_natCast 17 : F)
+    (((hfProx_multilayer_proximity_sum 4 : F) = invCpl_natCast 84) ∧
+     ((hfProx_interleaved_proximity_sum 4 : F) = 4) ∧
+     ((hfProx_multilayer_proximity_sum 4 : F) / hfProx_interleaved_proximity_sum 4 = invCpl_natCast 21)) ∧
+    ((hfProx_foil_ac_resistance (1 : F) 1 1 = 2) ∧
+     (hfProx_foil_ac_resistance (1 : F) 1 2 = seventeen / 2) ∧
+     (hfProx_foil_ac_resistance (1 : F) 1 1 < hfProx_foil_ac_resistance (1 : F) 1 2) ∧
+     (hfProx_foil_ac_resistance (1 : F) 1 2 / hfProx_foil_ac_resistance (1 : F) 1 1 = seventeen / 4)) ∧
+    ((hfProx_gap_magnetizing_inductance (1 : F) 1 1 (eight * ((1 : F) / eight)) =
+        hfProx_gap_magnetizing_inductance (1 : F) 1 1 1) ∧
+     (eight * hfProx_single_gap_fringing_loss (1 : F) ((1 : F) / eight) = (1 : F) / eight) ∧
+     (eight * hfProx_single_gap_fringing_loss (1 : F) ((1 : F) / eight) <
+        hfProx_single_gap_fringing_loss (1 : F) 1)) := by
   dsimp only
   have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-  have h_n1 : (m123_natCast 1 : F) = 1 := zero_add 1
-  have h_n2 : (m123_natCast 2 : F) = 2 := by
+  have h_n1 : (invCpl_natCast 1 : F) = 1 := zero_add 1
+  have h_n2 : (invCpl_natCast 2 : F) = 2 := by
     show ((0 : F) + 1) + 1 = 1 + 1
     rw [zero_add]
-  have h_n4 : (m123_natCast 4 : F) = 4 := by
+  have h_n4 : (invCpl_natCast 4 : F) = 4 := by
     show ((((0 : F) + 1) + 1) + 1) + 1 = (1 + 1) + (1 + 1)
     rw [zero_add, add_assoc (1 + 1) 1 1]
-  have h_int4 : (m125_interleaved_proximity_sum 4 : F) = 4 := by
-    rw [(m125_interleaved_proximity_sum_eq (F := F) 4).2, h_n4]
+  have h_int4 : (hfProx_interleaved_proximity_sum 4 : F) = 4 := by
+    rw [(hfProx_interleaved_proximity_sum_eq (F := F) 4).2, h_n4]
   have h_rat4 :=
-    (invented_m125_interleaved_primary_secondary_mmf_reset_eliminates_cubic_blowup (1 : F) 3).2.2.1
-  have h_sum84 : (m125_multilayer_proximity_sum 4 : F) = m123_natCast 84 := by
-    calc (m125_multilayer_proximity_sum 4 : F)
-      _ = ((m125_multilayer_proximity_sum 4 : F) / m125_interleaved_proximity_sum 4) *
-            m125_interleaved_proximity_sum 4 := by
+    (invented_hfProx_interleaved_primary_secondary_mmf_reset_eliminates_cubic_blowup (1 : F) 3).2.2.1
+  have h_sum84 : (hfProx_multilayer_proximity_sum 4 : F) = invCpl_natCast 84 := by
+    calc (hfProx_multilayer_proximity_sum 4 : F)
+      _ = ((hfProx_multilayer_proximity_sum 4 : F) / hfProx_interleaved_proximity_sum 4) *
+            hfProx_interleaved_proximity_sum 4 := by
           rw [h_int4]
           exact (div_mul_cancel _ four_ne_zero).symm
-      _ = (m123_natCast 21 : F) * m123_natCast 4 := by rw [h_rat4, h_int4, ← h_n4]
-      _ = m123_natCast 84 := ((m125_nat_to_f_add (F := F) 21 4).2).symm
-  have h_rac1 : m125_foil_ac_resistance (1 : F) 1 1 = 2 := by
-    unfold m125_foil_ac_resistance sq
+      _ = (invCpl_natCast 21 : F) * invCpl_natCast 4 := by rw [h_rat4, h_int4, ← h_n4]
+      _ = invCpl_natCast 84 := ((hfProx_nat_to_f_add (F := F) 21 4).2).symm
+  have h_rac1 : hfProx_foil_ac_resistance (1 : F) 1 1 = 2 := by
+    unfold hfProx_foil_ac_resistance sq
     have h1_ne : (1 : F) ≠ 0 := ne_of_gt h01
     have h11 : (1 : F) / 1 = 1 := by
       apply eq_of_mul_right_cancel h1_ne
       rw [div_mul_cancel _ h1_ne, one_mul]
     rw [h11, mul_one, mul_one, mul_one]
     rfl
-  have h_rac2 : m125_foil_ac_resistance (1 : F) 1 2 = (m123_natCast 17 : F) / 2 := by
-    unfold m125_foil_ac_resistance sq
+  have h_rac2 : hfProx_foil_ac_resistance (1 : F) 1 2 = (invCpl_natCast 17 : F) / 2 := by
+    unfold hfProx_foil_ac_resistance sq
     rw [one_mul]
     apply eq_of_mul_right_cancel two_ne_zero
     rw [add_mul, div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero,
         ← h_n1, ← h_n2,
-        ← (m125_nat_to_f_add (F := F) 2 2).2,
-        ← (m125_nat_to_f_add (F := F) 2 (2 * 2)).2,
-        ← (m125_nat_to_f_add (F := F) (2 * (2 * 2)) 2).2,
-        ← (m125_nat_to_f_add (F := F) 1 (2 * (2 * 2) * 2)).1]
-  have h_rac_lt : m125_foil_ac_resistance (1 : F) 1 1 < m125_foil_ac_resistance (1 : F) 1 2 := by
+        ← (hfProx_nat_to_f_add (F := F) 2 2).2,
+        ← (hfProx_nat_to_f_add (F := F) 2 (2 * 2)).2,
+        ← (hfProx_nat_to_f_add (F := F) (2 * (2 * 2)) 2).2,
+        ← (hfProx_nat_to_f_add (F := F) 1 (2 * (2 * 2) * 2)).1]
+  have h_rac_lt : hfProx_foil_ac_resistance (1 : F) 1 1 < hfProx_foil_ac_resistance (1 : F) 1 2 := by
     rw [h_rac1, h_rac2]
     apply lt_of_sub_pos
-    have h_diff13 : ((m123_natCast 17 : F) / 2) - 2 = (m123_natCast 13 : F) / 2 := by
+    have h_diff13 : ((invCpl_natCast 17 : F) / 2) - 2 = (invCpl_natCast 13 : F) / 2 := by
       apply eq_of_mul_right_cancel two_ne_zero
       rw [sub_mul, div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero]
-      have h22 : (2 : F) * 2 = m123_natCast 4 := by
-        rw [← h_n2, ← (m125_nat_to_f_add (F := F) 2 2).2]
-      have h17_split : (m123_natCast 17 : F) = m123_natCast 13 + m123_natCast 4 :=
-        (m125_nat_to_f_add (F := F) 13 4).1
+      have h22 : (2 : F) * 2 = invCpl_natCast 4 := by
+        rw [← h_n2, ← (hfProx_nat_to_f_add (F := F) 2 2).2]
+      have h17_split : (invCpl_natCast 17 : F) = invCpl_natCast 13 + invCpl_natCast 4 :=
+        (hfProx_nat_to_f_add (F := F) 13 4).1
       rw [h22, h17_split, add_sub_cancel]
     rw [h_diff13]
-    exact div_pos (m125_nat_to_f_pos_of_succ 12) two_pos
+    exact div_pos (hfProx_nat_to_f_pos_of_succ 12) two_pos
   have h_rac_ratio :
-      m125_foil_ac_resistance (1 : F) 1 2 / m125_foil_ac_resistance (1 : F) 1 1 =
-      (m123_natCast 17 : F) / 4 := by
+      hfProx_foil_ac_resistance (1 : F) 1 2 / hfProx_foil_ac_resistance (1 : F) 1 1 =
+      (invCpl_natCast 17 : F) / 4 := by
     rw [h_rac2, h_rac1]
     apply eq_of_mul_right_cancel four_ne_zero
     rw [div_mul_cancel _ four_ne_zero]
@@ -4198,27 +4198,27 @@ theorem invented_m125_concrete_mhz_interleaving_microgap_and_more_copper_hotter_
       show (4 : F) = ((1 : F) + 1) * 2
       rw [add_mul, one_mul]
       rfl
-    rw [h4_22, ← mul_assoc (((m123_natCast 17 : F) / 2) / 2) 2 2,
+    rw [h4_22, ← mul_assoc (((invCpl_natCast 17 : F) / 2) / 2) 2 2,
         div_mul_cancel _ two_ne_zero, div_mul_cancel _ two_ne_zero]
-  let eight : F := m123_natCast 8
-  have h8_pos : (0 : F) < eight := m125_nat_to_f_pos_of_succ 7
+  let eight : F := invCpl_natCast 8
+  have h8_pos : (0 : F) < eight := hfProx_nat_to_f_pos_of_succ 7
   have h8_gt1 : (1 : F) < eight := by
-    show (1 : F) < (m123_natCast 7 : F) + 1
-    have h7_pos : (0 : F) < m123_natCast 7 := m125_nat_to_f_pos_of_succ 6
+    show (1 : F) < (invCpl_natCast 7 : F) + 1
+    have h7_pos : (0 : F) < invCpl_natCast 7 := hfProx_nat_to_f_pos_of_succ 6
     have ha := OrderedField.add_lt_add_left h7_pos (1 : F)
     rw [add_zero, add_comm (1 : F) _] at ha
     exact ha
   have h_mg :=
-    invented_m125_distributed_micro_gaps_preserve_inductance_collapse_fringing_loss_by_one_over_g
+    invented_hfProx_distributed_micro_gaps_preserve_inductance_collapse_fringing_loss_by_one_over_g
       (1 : F) 1 1 1 1 1 h8_pos
-  have h_fr1 : m125_single_gap_fringing_loss (1 : F) 1 = 1 := by
-    unfold m125_single_gap_fringing_loss sq
+  have h_fr1 : hfProx_single_gap_fringing_loss (1 : F) 1 = 1 := by
+    unfold hfProx_single_gap_fringing_loss sq
     rw [mul_one, mul_one]
-  have h_mg_tot : eight * m125_single_gap_fringing_loss (1 : F) ((1 : F) / eight) = (1 : F) / eight := by
+  have h_mg_tot : eight * hfProx_single_gap_fringing_loss (1 : F) ((1 : F) / eight) = (1 : F) / eight := by
     rw [h_mg.2.2.1.2, h_fr1]
   have h_mg_lt :
-      eight * m125_single_gap_fringing_loss (1 : F) ((1 : F) / eight) <
-      m125_single_gap_fringing_loss (1 : F) 1 :=
+      eight * hfProx_single_gap_fringing_loss (1 : F) ((1 : F) / eight) <
+      hfProx_single_gap_fringing_loss (1 : F) 1 :=
     h_mg.2.2.2 h8_gt1 h01 (ne_of_gt h01)
   exact ⟨⟨h_sum84, h_int4, h_rat4⟩,
          ⟨h_rac1, h_rac2, h_rac_lt, h_rac_ratio⟩,
@@ -4236,29 +4236,29 @@ variable {F : Type u} [OrderedField F]
 
 /-- Discrete air-gap mutual co-energy between two coaxial rotor harmonic MMF profiles `h_1, h_2`
     of amplitudes `F_1, F_2` across a uniform (unmodulated) air-gap permeance `P_0`. -/
-def m126_unmodulatedCouplingEnergy {n : Nat} (P_0 F_1 F_2 : F) (h_1 h_2 : Fin n → F) : F :=
+def magGr_unmodulatedCouplingEnergy {n : Nat} (P_0 F_1 F_2 : F) (h_1 h_2 : Fin n → F) : F :=
   finSum n (fun k => P_0 * (F_1 * h_1 k) * (F_2 * h_2 k))
 
 /-- 4-quadrant discrete in-phase dipole (`p = 1`) rotor MMF sample `(1, 0, -1, 0)`. -/
-def m126_dipoleBasis4 (k : Fin 4) : F :=
+def magGr_dipoleBasis4 (k : Fin 4) : F :=
   if k.val = 0 then 1 else if k.val = 2 then -1 else 0
 
 /-- 4-quadrant discrete quadrature dipole (`p = 1`) rotor MMF sample `(0, 1, 0, -1)`. -/
-def m126_quadratureDipoleBasis4 (k : Fin 4) : F :=
+def magGr_quadratureDipoleBasis4 (k : Fin 4) : F :=
   if k.val = 1 then 1 else if k.val = 3 then -1 else 0
 
 /-- 4-quadrant discrete quadrupole (`p = 2`) rotor MMF sample `(1, -1, 1, -1)`. -/
-def m126_quadrupoleBasis4 (k : Fin 4) : F :=
+def magGr_quadrupoleBasis4 (k : Fin 4) : F :=
   if k.val = 0 then 1 else if k.val = 1 then -1 else if k.val = 2 then 1 else -1
 
-/-- **Helper 126.1 (`m126_unmodulated_energy_factorization`)**:
+/-- **Helper 126.1 (`magGr_unmodulated_energy_factorization`)**:
     Across a uniform unmodulated air-gap permeance `P_0`, mutual magnetic coupling co-energy
     factors into `(P_0 * (F_1 * F_2)) * dot h_1 h_2`. -/
-theorem m126_unmodulated_energy_factorization {n : Nat}
+theorem magGr_unmodulated_energy_factorization {n : Nat}
     (P_0 F_1 F_2 : F) (h_1 h_2 : Fin n → F) :
-    m126_unmodulatedCouplingEnergy P_0 F_1 F_2 h_1 h_2 =
+    magGr_unmodulatedCouplingEnergy P_0 F_1 F_2 h_1 h_2 =
       (P_0 * (F_1 * F_2)) * dot h_1 h_2 := by
-  unfold m126_unmodulatedCouplingEnergy dot
+  unfold magGr_unmodulatedCouplingEnergy dot
   rw [mul_finSum]
   apply finSum_congr
   intro k
@@ -4267,41 +4267,41 @@ theorem m126_unmodulated_energy_factorization {n : Nat}
     _ = P_0 * ((F_1 * F_2) * (h_1 k * h_2 k)) := by rw [mul_mul_mul_comm F_1 (h_1 k) F_2 (h_2 k)]
     _ = (P_0 * (F_1 * F_2)) * (h_1 k * h_2 k) := (mul_assoc P_0 (F_1 * F_2) (h_1 k * h_2 k)).symm
 
-/-- **Helper 126.2 (`m126_discrete_dipole_quadrupole_orthogonality`)**:
+/-- **Helper 126.2 (`magGr_discrete_dipole_quadrupole_orthogonality`)**:
     Both in-phase (`(1, 0, -1, 0)`) and quadrature (`(0, 1, 0, -1)`) 4-quadrant dipole rotor MMFs
     are strictly orthogonal (`dot = 0`) to a quadrupole (`(1, -1, 1, -1)`) rotor MMF. -/
-theorem m126_discrete_dipole_quadrupole_orthogonality :
-    dot (m126_dipoleBasis4 (F := F)) m126_quadrupoleBasis4 = 0 ∧
-    dot (m126_quadratureDipoleBasis4 (F := F)) m126_quadrupoleBasis4 = 0 := by
+theorem magGr_discrete_dipole_quadrupole_orthogonality :
+    dot (magGr_dipoleBasis4 (F := F)) magGr_quadrupoleBasis4 = 0 ∧
+    dot (magGr_quadratureDipoleBasis4 (F := F)) magGr_quadrupoleBasis4 = 0 := by
   constructor
   · show (((0 + (1 : F) * 1) + (0 : F) * (-1)) + (-1 : F) * 1) + (0 : F) * (-1) = 0
     rw [zero_mul, add_zero, add_zero, zero_add, one_mul, neg_mul, one_mul, add_neg_cancel]
   · show (((0 + (0 : F) * 1) + (1 : F) * (-1)) + (0 : F) * 1) + (-1 : F) * (-1) = 0
     rw [zero_mul, add_zero, add_zero, zero_add, one_mul, neg_mul_neg, one_mul, neg_add_cancel]
 
-/-- **Theorem 126.1 (`invented_m126_unmodulated_unequal_pole_pair_rotors_zero_average_torque_nogo`)**:
+/-- **Theorem 126.1 (`invented_magGr_unmodulated_unequal_pole_pair_rotors_zero_average_torque_nogo`)**:
     Without a ferromagnetic modulator ring (uniform air-gap permeance `P_0`), two coaxial rotors
     with unequal pole-pair numbers represented by orthogonal harmonic bases (`dot h_1 h_2 = 0` and,
     across arbitrary angular phase `(c_rot, s_rot)`, `dot h_1c h_2 = 0`, `dot h_1s h_2 = 0`) have
     identically zero mutual coupling energy `P_0 * dot h_1 h_2 = 0`, zero phase-rotated co-energy
     at every rotor angle, and zero virtual-work synchronous torque `(W_1 - W_0) / dtheta = 0`. -/
-theorem invented_m126_unmodulated_unequal_pole_pair_rotors_zero_average_torque_nogo
+theorem invented_magGr_unmodulated_unequal_pole_pair_rotors_zero_average_torque_nogo
     {n : Nat} (P_0 F_1 F_2 c_0 s_0 c_1 s_1 dtheta : F)
     (h_1 h_1c h_1s h_2 : Fin n → F)
     (h_orth : dot h_1 h_2 = 0)
     (h_orth_c : dot h_1c h_2 = 0)
     (h_orth_s : dot h_1s h_2 = 0) :
     P_0 * dot h_1 h_2 = 0 ∧
-    m126_unmodulatedCouplingEnergy P_0 F_1 F_2 h_1 h_2 = 0 ∧
-    m126_unmodulatedCouplingEnergy P_0 F_1 F_2
+    magGr_unmodulatedCouplingEnergy P_0 F_1 F_2 h_1 h_2 = 0 ∧
+    magGr_unmodulatedCouplingEnergy P_0 F_1 F_2
       (fun k => c_0 * h_1c k + s_0 * h_1s k) h_2 = 0 ∧
-    (m126_unmodulatedCouplingEnergy P_0 F_1 F_2
+    (magGr_unmodulatedCouplingEnergy P_0 F_1 F_2
         (fun k => c_1 * h_1c k + s_1 * h_1s k) h_2 -
-      m126_unmodulatedCouplingEnergy P_0 F_1 F_2
+      magGr_unmodulatedCouplingEnergy P_0 F_1 F_2
         (fun k => c_0 * h_1c k + s_0 * h_1s k) h_2) / dtheta = 0 := by
   have h_p0 : P_0 * dot h_1 h_2 = 0 := by rw [h_orth, mul_zero]
-  have h_e0 : m126_unmodulatedCouplingEnergy P_0 F_1 F_2 h_1 h_2 = 0 := by
-    rw [m126_unmodulated_energy_factorization, h_orth, mul_zero]
+  have h_e0 : magGr_unmodulatedCouplingEnergy P_0 F_1 F_2 h_1 h_2 = 0 := by
+    rw [magGr_unmodulated_energy_factorization, h_orth, mul_zero]
   have h_rot_dot : ∀ c s : F, dot (fun k => c * h_1c k + s * h_1s k) h_2 = 0 := by
     intro c s
     unfold dot
@@ -4317,44 +4317,44 @@ theorem invented_m126_unmodulated_unequal_pole_pair_rotors_zero_average_torque_n
           rw [← mul_finSum n c, ← mul_finSum n s]
       _ = 0 := by rw [h_orth_c, h_orth_s, mul_zero, mul_zero, add_zero]
   have h_rot0 :
-      m126_unmodulatedCouplingEnergy P_0 F_1 F_2
+      magGr_unmodulatedCouplingEnergy P_0 F_1 F_2
         (fun k => c_0 * h_1c k + s_0 * h_1s k) h_2 = 0 := by
-    rw [m126_unmodulated_energy_factorization, h_rot_dot c_0 s_0, mul_zero]
+    rw [magGr_unmodulated_energy_factorization, h_rot_dot c_0 s_0, mul_zero]
   have h_rot1 :
-      m126_unmodulatedCouplingEnergy P_0 F_1 F_2
+      magGr_unmodulatedCouplingEnergy P_0 F_1 F_2
         (fun k => c_1 * h_1c k + s_1 * h_1s k) h_2 = 0 := by
-    rw [m126_unmodulated_energy_factorization, h_rot_dot c_1 s_1, mul_zero]
+    rw [magGr_unmodulated_energy_factorization, h_rot_dot c_1 s_1, mul_zero]
   refine ⟨h_p0, h_e0, h_rot0, ?_⟩
   rw [h_rot1, h_rot0, sub_self, div_eq_mul_inv, zero_mul]
 
 /-! ### 2. Atallah–Howe Ferromagnetic Pole-Piece Spatial Heterodyne Law -/
 
 /-- Algebraic difference-angle cosine `cos(A - B) = cos A cos B + sin A sin B`. -/
-def m126_cosDiff (cA sA cB sB : F) : F := cA * cB + sA * sB
+def magGr_cosDiff (cA sA cB sB : F) : F := cA * cB + sA * sB
 
 /-- Algebraic difference-angle sine `sin(A - B) = sin A cos B - cos A sin B`. -/
-def m126_sinDiff (cA sA cB sB : F) : F := sA * cB - cA * sB
+def magGr_sinDiff (cA sA cB sB : F) : F := sA * cB - cA * sB
 
 /-- Algebraic sum-angle cosine `cos(A + B) = cos A cos B - sin A sin B`. -/
-def m126_cosSum (cA sA cB sB : F) : F := cA * cB - sA * sB
+def magGr_cosSum (cA sA cB sB : F) : F := cA * cB - sA * sB
 
 /-- Air-gap radial flux wave produced by multiplying an `N_in`-pole rotor MMF `F_in * c_in`
     by an `N_mod`-pole-piece ferromagnetic modulator permeance `P_0 + P_1 * c_mod`. -/
-def m126_modulatedAirGapFlux (F_in c_in P_0 P_1 c_mod : F) : F :=
+def magGr_modulatedAirGapFlux (F_in c_in P_0 P_1 c_mod : F) : F :=
   (F_in * c_in) * (P_0 + P_1 * c_mod)
 
 /-- Atallah–Howe difference-harmonic synchronous coupling amplitude `(P_1 / 2) * F_in * F_out`. -/
-def m126_heterodyneCouplingAmplitude (P_1 F_in F_out : F) : F :=
+def magGr_heterodyneCouplingAmplitude (P_1 F_in F_out : F) : F :=
   (P_1 / 2) * F_in * F_out
 
-/-- **Helper 126.3 (`m126_product_to_sum_cosine_identity`)**:
+/-- **Helper 126.3 (`magGr_product_to_sum_cosine_identity`)**:
     Exact product-to-sum trigonometric heterodyne splitting:
     `c_in * c_mod = (cos(A - B) + cos(A + B)) / 2` and
     `(2 * (c_in * c_mod + s_in * s_mod)) / 2 = cos(A - B)`. -/
-theorem m126_product_to_sum_cosine_identity (c_in s_in c_mod s_mod : F) :
+theorem magGr_product_to_sum_cosine_identity (c_in s_in c_mod s_mod : F) :
     c_in * c_mod =
-      (m126_cosDiff c_mod s_mod c_in s_in + m126_cosSum c_mod s_mod c_in s_in) / 2 ∧
-    (2 * (c_in * c_mod + s_in * s_mod)) / 2 = m126_cosDiff c_mod s_mod c_in s_in := by
+      (magGr_cosDiff c_mod s_mod c_in s_in + magGr_cosSum c_mod s_mod c_in s_in) / 2 ∧
+    (2 * (c_in * c_mod + s_in * s_mod)) / 2 = magGr_cosDiff c_mod s_mod c_in s_in := by
   have h_cancel_mid : ∀ a b : F, (a + b) + (a - b) = a * 2 := by
     intro a b
     calc (a + b) + (a - b)
@@ -4363,23 +4363,23 @@ theorem m126_product_to_sum_cosine_identity (c_in s_in c_mod s_mod : F) :
       _ = a + a := by rw [add_neg_cancel, add_zero]
       _ = a * (1 + 1) := by rw [mul_add, mul_one]
   constructor
-  · unfold m126_cosDiff m126_cosSum
+  · unfold magGr_cosDiff magGr_cosSum
     rw [h_cancel_mid (c_mod * c_in) (s_mod * s_in), mul_div_cancel_right _ two_ne_zero,
         mul_comm c_in c_mod]
-  · unfold m126_cosDiff
+  · unfold magGr_cosDiff
     rw [mul_comm 2 (c_in * c_mod + s_in * s_mod), mul_div_cancel_right _ two_ne_zero,
         mul_comm c_in c_mod, mul_comm s_in s_mod]
 
-/-- **Helper 126.4 (`m126_difference_harmonic_unit_circle_norm`)**:
+/-- **Helper 126.4 (`magGr_difference_harmonic_unit_circle_norm`)**:
     Unit-circle preservation of the heterodyned difference wave (`N_out = N_mod - N_in`):
     if `(c_in, s_in)` and `(c_mod, s_mod)` have unit amplitude, then the modulated difference
     harmonic `(cos(A - B), sin(A - B))` also has exact unit amplitude `1`. -/
-theorem m126_difference_harmonic_unit_circle_norm
+theorem magGr_difference_harmonic_unit_circle_norm
     {c_in s_in c_mod s_mod : F}
     (h_in : sq c_in + sq s_in = 1) (h_mod : sq c_mod + sq s_mod = 1) :
-    sq (m126_cosDiff c_mod s_mod c_in s_in) +
-      sq (m126_sinDiff c_mod s_mod c_in s_in) = 1 := by
-  unfold m126_cosDiff m126_sinDiff sq
+    sq (magGr_cosDiff c_mod s_mod c_in s_in) +
+      sq (magGr_sinDiff c_mod s_mod c_in s_in) = 1 := by
+  unfold magGr_cosDiff magGr_sinDiff sq
   let p := c_mod * c_in
   let q := s_mod * s_in
   let r := s_mod * c_in
@@ -4427,31 +4427,31 @@ theorem m126_difference_harmonic_unit_circle_norm
         rw [h_pr, h_qt, ← mul_add]
     _ = 1 := by rw [h_mod, h_in, one_mul]
 
-/-- **Theorem 126.2 (`invented_m126_atallah_howe_ferromagnetic_pole_piece_spatial_heterodyne_identity`)**:
+/-- **Theorem 126.2 (`invented_magGr_atallah_howe_ferromagnetic_pole_piece_spatial_heterodyne_identity`)**:
     Multiplying an `N_in`-pole rotor MMF `(c_in, s_in)` of amplitude `F_in > 0` by an `N_mod`-segment
     ferromagnetic modulator permeance `P_0 + P_1 * c_mod` (`P_1 > 0`) decomposes into the fundamental
     wave plus the heterodyned difference wave `N_out = N_mod - N_in` via
     `(2 * (c_in * c_mod + s_in * s_mod)) / 2 = cos(A - B)` and sum wave `N_mod + N_in`, generating
     strictly positive contactless synchronous coupling amplitude `(P_1 / 2) * F_in * F_out > 0`. -/
-theorem invented_m126_atallah_howe_ferromagnetic_pole_piece_spatial_heterodyne_identity
+theorem invented_magGr_atallah_howe_ferromagnetic_pole_piece_spatial_heterodyne_identity
     (N_in N_out P_0 P_1 F_in F_out c_in s_in c_mod s_mod : F)
     (hP1 : (0 : F) < P_1) (hFin : (0 : F) < F_in) (hFout : (0 : F) < F_out) :
     (N_in + N_out) - N_in = N_out ∧
-    (2 * (c_in * c_mod + s_in * s_mod)) / 2 = m126_cosDiff c_mod s_mod c_in s_in ∧
-    m126_modulatedAirGapFlux F_in c_in P_0 P_1 c_mod =
+    (2 * (c_in * c_mod + s_in * s_mod)) / 2 = magGr_cosDiff c_mod s_mod c_in s_in ∧
+    magGr_modulatedAirGapFlux F_in c_in P_0 P_1 c_mod =
       (P_0 * F_in) * c_in +
-        (((P_1 / 2) * F_in) * m126_cosDiff c_mod s_mod c_in s_in +
-         ((P_1 / 2) * F_in) * m126_cosSum c_mod s_mod c_in s_in) ∧
-    (0 : F) < m126_heterodyneCouplingAmplitude P_1 F_in F_out := by
+        (((P_1 / 2) * F_in) * magGr_cosDiff c_mod s_mod c_in s_in +
+         ((P_1 / 2) * F_in) * magGr_cosSum c_mod s_mod c_in s_in) ∧
+    (0 : F) < magGr_heterodyneCouplingAmplitude P_1 F_in F_out := by
   have h_poles : (N_in + N_out) - N_in = N_out := by
     rw [add_comm N_in N_out, add_sub_cancel]
-  have h_pts := m126_product_to_sum_cosine_identity c_in s_in c_mod s_mod
+  have h_pts := magGr_product_to_sum_cosine_identity c_in s_in c_mod s_mod
   have h_flux :
-      m126_modulatedAirGapFlux F_in c_in P_0 P_1 c_mod =
+      magGr_modulatedAirGapFlux F_in c_in P_0 P_1 c_mod =
         (P_0 * F_in) * c_in +
-          (((P_1 / 2) * F_in) * m126_cosDiff c_mod s_mod c_in s_in +
-           ((P_1 / 2) * F_in) * m126_cosSum c_mod s_mod c_in s_in) := by
-    unfold m126_modulatedAirGapFlux
+          (((P_1 / 2) * F_in) * magGr_cosDiff c_mod s_mod c_in s_in +
+           ((P_1 / 2) * F_in) * magGr_cosSum c_mod s_mod c_in s_in) := by
+    unfold magGr_modulatedAirGapFlux
     rw [mul_add (F_in * c_in) P_0 (P_1 * c_mod),
         mul_comm (F_in * c_in) P_0, ← mul_assoc P_0 F_in c_in,
         mul_mul_mul_comm F_in c_in P_1 c_mod, mul_comm F_in P_1,
@@ -4466,8 +4466,8 @@ theorem invented_m126_atallah_howe_ferromagnetic_pole_piece_spatial_heterodyne_i
             rw [mul_assoc P_1 F_in (inv 2), mul_comm F_in (inv 2), ← mul_assoc P_1 (inv 2) F_in]
         _ = ((P_1 / 2) * F_in) * X := by rw [← div_eq_mul_inv P_1 2]
     rw [h_scale, mul_add ((P_1 / 2) * F_in)]
-  have h_pos : (0 : F) < m126_heterodyneCouplingAmplitude P_1 F_in F_out := by
-    unfold m126_heterodyneCouplingAmplitude
+  have h_pos : (0 : F) < magGr_heterodyneCouplingAmplitude P_1 F_in F_out := by
+    unfold magGr_heterodyneCouplingAmplitude
     exact OrderedField.mul_pos (OrderedField.mul_pos (div_pos hP1 two_pos) hFin) hFout
   exact ⟨h_poles, h_pts.2, h_flux, h_pos⟩
 
@@ -4476,7 +4476,7 @@ theorem invented_m126_atallah_howe_ferromagnetic_pole_piece_spatial_heterodyne_i
 /-- Structural specification of an Atallah–Howe coaxial flux-modulated magnetic gear:
     inner high-speed rotor pole pairs `N_in > 0`, outer low-speed rotor pole pairs `N_out > 0`,
     and ferromagnetic pole-piece count `N_mod = N_in + N_out`. -/
-structure M126CoaxialMagneticGearSpec (F : Type u) [OrderedField F] where
+structure MagGrCoaxialGearSpec (F : Type u) [OrderedField F] where
   N_in      : F
   N_out     : F
   N_mod     : F
@@ -4485,43 +4485,43 @@ structure M126CoaxialMagneticGearSpec (F : Type u) [OrderedField F] where
   h_mod_sum : N_mod = N_in + N_out
 
 /-- Magnitude of the stationary-modulator counter-rotating gear ratio `G_std = N_out / N_in`. -/
-def m126_stationaryModGearRatio (g : M126CoaxialMagneticGearSpec F) : F :=
+def magGr_stationaryModGearRatio (g : MagGrCoaxialGearSpec F) : F :=
   g.N_out / g.N_in
 
 /-- Co-rotating planetary-carrier gear ratio `G_carrier = N_mod / N_in` (outer ring stationary). -/
-def m126_planetaryCarrierGearRatio (g : M126CoaxialMagneticGearSpec F) : F :=
+def magGr_planetaryCarrierGearRatio (g : MagGrCoaxialGearSpec F) : F :=
   g.N_mod / g.N_in
 
 /-- 3-port coaxial phase-locking kinematic residual `N_in ω_in + N_out ω_out - N_mod ω_mod`. -/
-def m126_threePortPhaseLockResidual
+def magGr_threePortPhaseLockResidual
     (N_in N_out N_mod omega_in omega_out omega_mod : F) : F :=
   N_in * omega_in + N_out * omega_out - N_mod * omega_mod
 
 /-- Total 3-port mechanical shaft power `τ_in ω_in + τ_out ω_out + τ_mod ω_mod`. -/
-def m126_threePortMechPower
+def magGr_threePortMechPower
     (tau_in tau_out tau_mod omega_in omega_out omega_mod : F) : F :=
   tau_in * omega_in + tau_out * omega_out + tau_mod * omega_mod
 
-/-- **Helper 126.5 (`m126_coaxial_spec_mod_pos`)**:
+/-- **Helper 126.5 (`magGr_coaxial_spec_mod_pos`)**:
     In any valid coaxial magnetic gear specification, `N_mod > 0` and all three pole numbers
     `N_in, N_out, N_mod` are non-zero. -/
-theorem m126_coaxial_spec_mod_pos (g : M126CoaxialMagneticGearSpec F) :
+theorem magGr_coaxial_spec_mod_pos (g : MagGrCoaxialGearSpec F) :
     (0 : F) < g.N_mod ∧ g.N_in ≠ 0 ∧ g.N_out ≠ 0 ∧ g.N_mod ≠ 0 := by
   have hmod : (0 : F) < g.N_mod := by
     rw [g.h_mod_sum]
     exact add_pos g.h_in_pos g.h_out_pos
   exact ⟨hmod, ne_of_gt g.h_in_pos, ne_of_gt g.h_out_pos, ne_of_gt hmod⟩
 
-/-- **Helper 126.6 (`m126_div_neg_and_add_split`)**:
+/-- **Helper 126.6 (`magGr_div_neg_and_add_split`)**:
     Field division sign pullout `(-a) / b = -(a / b)` and additive numerator split
     `(a + b) / a = 1 + (b / a)` for `a ≠ 0`. -/
-theorem m126_div_neg_and_add_split {a : F} (b : F) (ha : a ≠ 0) :
+theorem magGr_div_neg_and_add_split {a : F} (b : F) (ha : a ≠ 0) :
     (-b) / a = -(b / a) ∧ (a + b) / a = 1 + (b / a) := by
   constructor
   · rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
   · rw [div_eq_mul_inv (a + b) a, add_mul, mul_inv_cancel ha, ← div_eq_mul_inv b a]
 
-/-- **Theorem 126.3 (`invented_m126_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amplification_law`)**:
+/-- **Theorem 126.3 (`invented_magGr_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amplification_law`)**:
     Holding the `N_mod` ferromagnetic pole-piece ring stationary (`theta_mod = 0`, `omega_mod = 0`)
     under synchronous phase locking `N_in θ_in + N_out θ_out = N_mod θ_mod` and
     `N_in ω_in + N_out ω_out = N_mod ω_mod` (`ω_out ≠ 0`) with lossless virtual-work power balance
@@ -4530,8 +4530,8 @@ theorem m126_div_neg_and_add_split {a : F} (b : F) (ha : a ≠ 0) :
     2. Counter-rotating speed step-down ratio `ω_in / ω_out = -(N_out / N_in)`,
     3. Exact contactless torque multiplication `τ_out = (N_out / N_in) * τ_in`, and
     4. Strict torque amplification `τ_in < τ_out` whenever `N_in < N_out` and `0 < τ_in`. -/
-theorem invented_m126_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amplification_law
-    (g : M126CoaxialMagneticGearSpec F)
+theorem invented_magGr_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amplification_law
+    (g : MagGrCoaxialGearSpec F)
     (theta_in theta_out theta_mod omega_in omega_out omega_mod tau_in tau_out : F)
     (h_theta_mod : theta_mod = 0)
     (h_omega_mod : omega_mod = 0)
@@ -4543,7 +4543,7 @@ theorem invented_m126_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amp
     omega_in / omega_out = -(g.N_out / g.N_in) ∧
     tau_out = (g.N_out / g.N_in) * tau_in ∧
     (g.N_in < g.N_out → (0 : F) < tau_in → tau_in < tau_out) := by
-  have h_pos_ne := m126_coaxial_spec_mod_pos g
+  have h_pos_ne := magGr_coaxial_spec_mod_pos g
   have h_in_ne : g.N_in ≠ 0 := h_pos_ne.2.1
   have h_theta0 : g.N_in * theta_in + g.N_out * theta_out = 0 := by
     rw [h_phase_theta, h_theta_mod, mul_zero]
@@ -4596,30 +4596,30 @@ theorem invented_m126_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amp
     exact h_mul
   exact ⟨h_theta0, h_speed_ratio, h_torque, h_amp⟩
 
-/-- **Theorem 126.4 (`invented_m126_planetary_stationary_outer_ring_higher_gear_ratio_mode`)**:
+/-- **Theorem 126.4 (`invented_magGr_planetary_stationary_outer_ring_higher_gear_ratio_mode`)**:
     Holding the outer `N_out`-pole ring stationary (`omega_out = 0`) and extracting shaft output
     from the `N_mod = N_in + N_out` modulator carrier yields co-rotating gear ratio
     `G_carrier = N_mod / N_in = 1 + (N_out / N_in) > N_out / N_in`, gaining an extra `+1` ratio
     from the exact same magnet hardware with reaction/output torque `τ_mod = -(N_mod / N_in) * τ_in`. -/
-theorem invented_m126_planetary_stationary_outer_ring_higher_gear_ratio_mode
-    (g : M126CoaxialMagneticGearSpec F)
+theorem invented_magGr_planetary_stationary_outer_ring_higher_gear_ratio_mode
+    (g : MagGrCoaxialGearSpec F)
     (omega_in omega_out omega_mod tau_in tau_mod : F)
     (h_omega_out : omega_out = 0)
     (h_phase_omega : g.N_in * omega_in + g.N_out * omega_out = g.N_mod * omega_mod)
     (h_omega_mod : omega_mod ≠ 0)
     (h_virtual_work : tau_in * omega_in + tau_mod * omega_mod = 0) :
-    omega_in / omega_mod = m126_planetaryCarrierGearRatio g ∧
-    m126_planetaryCarrierGearRatio g = 1 + m126_stationaryModGearRatio g ∧
-    m126_stationaryModGearRatio g < m126_planetaryCarrierGearRatio g ∧
-    tau_mod = -(m126_planetaryCarrierGearRatio g * tau_in) := by
-  have h_pos_ne := m126_coaxial_spec_mod_pos g
+    omega_in / omega_mod = magGr_planetaryCarrierGearRatio g ∧
+    magGr_planetaryCarrierGearRatio g = 1 + magGr_stationaryModGearRatio g ∧
+    magGr_stationaryModGearRatio g < magGr_planetaryCarrierGearRatio g ∧
+    tau_mod = -(magGr_planetaryCarrierGearRatio g * tau_in) := by
+  have h_pos_ne := magGr_coaxial_spec_mod_pos g
   have h_in_ne : g.N_in ≠ 0 := h_pos_ne.2.1
   have h_kin : g.N_in * omega_in = g.N_mod * omega_mod := by
     have h1 := h_phase_omega
     rw [h_omega_out, mul_zero, add_zero] at h1
     exact h1
-  have h_speed : omega_in / omega_mod = m126_planetaryCarrierGearRatio g := by
-    unfold m126_planetaryCarrierGearRatio
+  have h_speed : omega_in / omega_mod = magGr_planetaryCarrierGearRatio g := by
+    unfold magGr_planetaryCarrierGearRatio
     apply eq_of_mul_right_cancel h_omega_mod
     rw [div_mul_cancel omega_in h_omega_mod]
     apply eq_of_mul_right_cancel h_in_ne
@@ -4629,18 +4629,18 @@ theorem invented_m126_planetary_stationary_outer_ring_higher_gear_ratio_mode
           rw [mul_assoc, mul_comm omega_mod g.N_in, ← mul_assoc]
       _ = g.N_mod * omega_mod := by rw [div_mul_cancel g.N_mod h_in_ne]
       _ = omega_in * g.N_in := by rw [← h_kin, mul_comm g.N_in omega_in]
-  have h_plus_one : m126_planetaryCarrierGearRatio g = 1 + m126_stationaryModGearRatio g := by
-    unfold m126_planetaryCarrierGearRatio m126_stationaryModGearRatio
+  have h_plus_one : magGr_planetaryCarrierGearRatio g = 1 + magGr_stationaryModGearRatio g := by
+    unfold magGr_planetaryCarrierGearRatio magGr_stationaryModGearRatio
     rw [g.h_mod_sum]
-    exact (m126_div_neg_and_add_split g.N_out h_in_ne).2
-  have h_strict_boost : m126_stationaryModGearRatio g < m126_planetaryCarrierGearRatio g := by
+    exact (magGr_div_neg_and_add_split g.N_out h_in_ne).2
+  have h_strict_boost : magGr_stationaryModGearRatio g < magGr_planetaryCarrierGearRatio g := by
     rw [h_plus_one]
     have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-    have h_add := OrderedField.add_lt_add_left h01 (m126_stationaryModGearRatio g)
-    rw [add_zero, add_comm (m126_stationaryModGearRatio g) 1] at h_add
+    have h_add := OrderedField.add_lt_add_left h01 (magGr_stationaryModGearRatio g)
+    rw [add_zero, add_comm (magGr_stationaryModGearRatio g) 1] at h_add
     exact h_add
-  have h_torque : tau_mod = -(m126_planetaryCarrierGearRatio g * tau_in) := by
-    unfold m126_planetaryCarrierGearRatio
+  have h_torque : tau_mod = -(magGr_planetaryCarrierGearRatio g * tau_in) := by
+    unfold magGr_planetaryCarrierGearRatio
     have h_vw_neg : tau_mod * omega_mod = -(tau_in * omega_in) :=
       eq_neg_of_add_eq_zero h_virtual_work
     have h_scaled : (tau_mod * g.N_in) * omega_mod = (-(g.N_mod * tau_in)) * omega_mod := by
@@ -4662,11 +4662,11 @@ theorem invented_m126_planetary_stationary_outer_ring_higher_gear_ratio_mode
               ← mul_assoc, neg_mul]
   exact ⟨h_speed, h_plus_one, h_strict_boost, h_torque⟩
 
-/-- **Helper 126.7 (`m126_three_port_torque_sum_zero`)**:
+/-- **Helper 126.7 (`magGr_three_port_torque_sum_zero`)**:
     Under pole-normalized Maxwell electromagnetic stress equilibrium
     `τ_in / N_in = τ_out / N_out = -(τ_mod / N_mod)` and `N_mod = N_in + N_out`,
     total coaxial angular-momentum reaction vanishes identically: `τ_in + τ_out + τ_mod = 0`. -/
-theorem m126_three_port_torque_sum_zero
+theorem magGr_three_port_torque_sum_zero
     {N_in N_out N_mod tau_in tau_out tau_mod : F}
     (h_in : N_in ≠ 0) (h_out : N_out ≠ 0) (h_mod : N_mod ≠ 0)
     (h_sum : N_mod = N_in + N_out)
@@ -4689,19 +4689,19 @@ theorem m126_three_port_torque_sum_zero
       _ = -(k * N_mod) := by rw [hk_neg, neg_mul]
   rw [h_tin, h_tout, h_tmod, ← mul_add k N_in N_out, ← h_sum, add_neg_cancel]
 
-/-- **Theorem 126.5 (`invented_m126_three_port_magnetic_differential_cvt_power_split_conservation`)**:
+/-- **Theorem 126.5 (`invented_magGr_three_port_magnetic_differential_cvt_power_split_conservation`)**:
     When all three coaxial magnetic gear ports rotate synchronously
     (`N_in ω_in + N_out ω_out - N_mod ω_mod = 0`) with pole-normalized torques
     `τ_in / N_in = τ_out / N_out = -(τ_mod / N_mod)`, 3-port contactless mechanical power is
     identically conserved (`τ_in ω_in + τ_out ω_out + τ_mod ω_mod = 0`), enabling friction-free
     electronic-CVT power-split transmissions without planetary tooth wear. -/
-theorem invented_m126_three_port_magnetic_differential_cvt_power_split_conservation
+theorem invented_magGr_three_port_magnetic_differential_cvt_power_split_conservation
     {N_in N_out N_mod omega_in omega_out omega_mod tau_in tau_out tau_mod : F}
     (h_in : N_in ≠ 0) (h_out : N_out ≠ 0) (h_mod : N_mod ≠ 0)
-    (h_kin : m126_threePortPhaseLockResidual N_in N_out N_mod omega_in omega_out omega_mod = 0)
+    (h_kin : magGr_threePortPhaseLockResidual N_in N_out N_mod omega_in omega_out omega_mod = 0)
     (h_t12 : tau_in / N_in = tau_out / N_out)
     (h_t23 : tau_out / N_out = -(tau_mod / N_mod)) :
-    m126_threePortMechPower tau_in tau_out tau_mod omega_in omega_out omega_mod = 0 ∧
+    magGr_threePortMechPower tau_in tau_out tau_mod omega_in omega_out omega_mod = 0 ∧
     tau_mod * omega_mod = -(tau_in * omega_in + tau_out * omega_out) := by
   let k := tau_out / N_out
   have h_tin : tau_in = k * N_in := by
@@ -4718,16 +4718,16 @@ theorem invented_m126_three_port_magnetic_differential_cvt_power_split_conservat
       _ = (tau_mod / N_mod) * N_mod := (div_mul_cancel tau_mod h_mod).symm
       _ = -(k * N_mod) := by rw [hk_neg, neg_mul]
   have h_pwr :
-      m126_threePortMechPower tau_in tau_out tau_mod omega_in omega_out omega_mod = 0 := by
-    unfold m126_threePortMechPower
+      magGr_threePortMechPower tau_in tau_out tau_mod omega_in omega_out omega_mod = 0 := by
+    unfold magGr_threePortMechPower
     calc tau_in * omega_in + tau_out * omega_out + tau_mod * omega_mod
       _ = (k * N_in) * omega_in + (k * N_out) * omega_out + (-(k * N_mod)) * omega_mod := by
           rw [h_tin, h_tout, h_tmod]
       _ = (k * (N_in * omega_in) + k * (N_out * omega_out)) - k * (N_mod * omega_mod) := by
           rw [mul_assoc k N_in omega_in, mul_assoc k N_out omega_out,
               neg_mul, mul_assoc k N_mod omega_mod, ← sub_eq_add_neg]
-      _ = k * m126_threePortPhaseLockResidual N_in N_out N_mod omega_in omega_out omega_mod := by
-          unfold m126_threePortPhaseLockResidual
+      _ = k * magGr_threePortPhaseLockResidual N_in N_out N_mod omega_in omega_out omega_mod := by
+          unfold magGr_threePortPhaseLockResidual
           rw [← mul_add, ← mul_sub]
       _ = 0 := by rw [h_kin, mul_zero]
   exact ⟨h_pwr, eq_neg_of_add_eq_zero h_pwr⟩
@@ -4735,26 +4735,26 @@ theorem invented_m126_three_port_magnetic_differential_cvt_power_split_conservat
 /-! ### 4. Intrinsic Nondestructive Overload Slip Clutch, Hermetic Barrier, & LCM Cogging -/
 
 /-- Magnetic coupling synchronous torque law `τ(δ) = τ_max * sin δ`. -/
-def m126_synchronousTorque (tau_max sin_load : F) : F :=
+def magGr_synchronousTorque (tau_max sin_load : F) : F :=
   tau_max * sin_load
 
 /-- Magnetic flux-tube reluctance `R = length / (μ * area)`. -/
-def m126_gapReluctance (length mu area : F) : F :=
+def magGr_gapReluctance (length mu area : F) : F :=
   length / (mu * area)
 
 /-- Motional DC/synchronous eddy-current loss in a containment wall moving at speed `v_wall`. -/
-def m126_wallEddyLoss (sigma_wall vol_wall v_wall B_dc : F) : F :=
+def magGr_wallEddyLoss (sigma_wall vol_wall v_wall B_dc : F) : F :=
   sigma_wall * vol_wall * sq (v_wall * B_dc)
 
 /-- Discrete integer power `q ^ n` over `OrderedField F` for Laplace air-gap harmonic decay. -/
-def m126_pow (q : F) : Nat → F
+def magGr_pow (q : F) : Nat → F
   | 0 => 1
-  | k + 1 => m126_pow q k * q
+  | k + 1 => magGr_pow q k * q
 
-/-- **Helper 126.8 (`m126_sq_le_sq_bounds`)**:
+/-- **Helper 126.8 (`magGr_sq_le_sq_bounds`)**:
     Over any `OrderedField F`, `0 ≤ M` and `sq x ≤ sq M` constructively force `-M ≤ x ∧ x ≤ M`
     (zero `DecidableRel` and zero `Classical.choice`). -/
-theorem m126_sq_le_sq_bounds {x M : F} (hM : (0 : F) ≤ M) (hsq : sq x ≤ sq M) :
+theorem magGr_sq_le_sq_bounds {x M : F} (hM : (0 : F) ≤ M) (hsq : sq x ≤ sq M) :
     -M ≤ x ∧ x ≤ M := by
   have h_diff_sq : ∀ a b : F, (a - b) * (a + b) = sq a - sq b := by
     intro a b
@@ -4804,10 +4804,10 @@ theorem m126_sq_le_sq_bounds {x M : F} (hM : (0 : F) ≤ M) (hsq : sq x ≤ sq M
     rw [h_diff_sq x M] at h_prod_pos
     exact (hyst_not_lt_iff_le.mpr hsq) (lt_of_sub_pos h_prod_pos)
 
-/-- **Helper 126.9 (`m126_unit_circle_sin_bounds`)**:
+/-- **Helper 126.9 (`magGr_unit_circle_sin_bounds`)**:
     For any load-angle state `(cos_load, sin_load)` satisfying `sq cos_load + sq sin_load = 1`,
     `sq sin_load ≤ 1` and `-1 ≤ sin_load ∧ sin_load ≤ 1`. -/
-theorem m126_unit_circle_sin_bounds {cos_load sin_load : F}
+theorem magGr_unit_circle_sin_bounds {cos_load sin_load : F}
     (h_unit : sq cos_load + sq sin_load = 1) :
     sq sin_load ≤ 1 ∧ (-1 : F) ≤ sin_load ∧ sin_load ≤ 1 := by
   have h_diff : 1 - sq sin_load = sq cos_load := by
@@ -4820,19 +4820,19 @@ theorem m126_unit_circle_sin_bounds {cos_load sin_load : F}
   have h_sq_le_sq1 : sq sin_load ≤ sq (1 : F) := by
     rw [h_sq1]
     exact h_sq_le1
-  have h_bds := m126_sq_le_sq_bounds (le_of_lt OrderedField.zero_lt_one) h_sq_le_sq1
+  have h_bds := magGr_sq_le_sq_bounds (le_of_lt OrderedField.zero_lt_one) h_sq_le_sq1
   exact ⟨h_sq_le1, h_bds.1, h_bds.2⟩
 
 /-- Constructive Weierstrass stereographic cosine `(1 - t²) / (1 + t²)`. -/
-def m126_wCos (t : F) : F := (1 - sq t) / (1 + sq t)
+def magGr_wCos (t : F) : F := (1 - sq t) / (1 + sq t)
 
 /-- Constructive Weierstrass stereographic sine `2 t / (1 + t²)`. -/
-def m126_wSin (t : F) : F := (2 * t) / (1 + sq t)
+def magGr_wSin (t : F) : F := (2 * t) / (1 + sq t)
 
-/-- **Bottom-Up Weierstrass Unit-Circle Identity**: `sq (m126_wCos t) + sq (m126_wSin t) = 1` for ALL `t : F`. -/
-theorem m126_weierstrass_unit_circle (t : F) :
-    sq (m126_wCos t) + sq (m126_wSin t) = 1 := by
-  unfold m126_wCos m126_wSin
+/-- **Bottom-Up Weierstrass Unit-Circle Identity**: `sq (magGr_wCos t) + sq (magGr_wSin t) = 1` for ALL `t : F`. -/
+theorem magGr_weierstrass_unit_circle (t : F) :
+    sq (magGr_wCos t) + sq (magGr_wSin t) = 1 := by
+  unfold magGr_wCos magGr_wSin
   have hden_pos : (0 : F) < 1 + sq t := add_pos_of_pos_of_nonneg OrderedField.zero_lt_one (sq_nonneg t)
   have hden_ne : 1 + sq t ≠ 0 := ne_of_gt hden_pos
   have hden2_ne : sq (1 + sq t) ≠ 0 := mul_ne_zero hden_ne hden_ne
@@ -4867,7 +4867,7 @@ theorem m126_weierstrass_unit_circle (t : F) :
       add_assoc (1 + u * u) (-(2 * u)) (2 * u + 2 * u),
       ← add_assoc (-(2 * u)) (2 * u) (2 * u), neg_add_cancel, zero_add]
 
-/-- **Theorem 126.6 (`invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound`)**:
+/-- **Theorem 126.6 (`invented_magGr_intrinsic_nondestructive_overload_slip_clutch_safety_bound`)**:
     Parameterizing both load and re-lock angles constructively via Weierstrass stereographic
     coordinates `t_load, t_relock : F` (`cos = (1 - t²)/(1 + t²)`, `sin = 2t/(1 + t²)`,
     with `sq cos + sq sin = 1` **proved bottom-up** for ALL `t : F`), magnetic coupling torque
@@ -4876,35 +4876,35 @@ theorem m126_weierstrass_unit_circle (t : F) :
     2. Any overload shock `τ_shock > τ_max` cannot be statically locked (`0 < τ_shock - τ`), and
     3. At any re-lock angle `t_relock`, `tau_load := τ_max * sin_relock` satisfies
        `-τ_max ≤ tau_load ≤ τ_max` and re-locks synchronous equilibrium cleanly. -/
-theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
+theorem invented_magGr_intrinsic_nondestructive_overload_slip_clutch_safety_bound
     {tau_max t_load tau_shock t_relock : F}
     (h_tmax : (0 : F) < tau_max) :
-    let cos_load := m126_wCos t_load
-    let sin_load := m126_wSin t_load
-    let cos_relock := m126_wCos t_relock
-    let sin_relock := m126_wSin t_relock
-    let tau_load := m126_synchronousTorque tau_max sin_relock
+    let cos_load := magGr_wCos t_load
+    let sin_load := magGr_wSin t_load
+    let cos_relock := magGr_wCos t_relock
+    let sin_relock := magGr_wSin t_relock
+    let tau_load := magGr_synchronousTorque tau_max sin_relock
     (sq cos_load + sq sin_load = 1) ∧
     (sq cos_relock + sq sin_relock = 1) ∧
-    sq (m126_synchronousTorque tau_max sin_load) ≤ sq tau_max ∧
-    -tau_max ≤ m126_synchronousTorque tau_max sin_load ∧
-    m126_synchronousTorque tau_max sin_load ≤ tau_max ∧
-    (tau_max < tau_shock → (0 : F) < tau_shock - m126_synchronousTorque tau_max sin_load) ∧
+    sq (magGr_synchronousTorque tau_max sin_load) ≤ sq tau_max ∧
+    -tau_max ≤ magGr_synchronousTorque tau_max sin_load ∧
+    magGr_synchronousTorque tau_max sin_load ≤ tau_max ∧
+    (tau_max < tau_shock → (0 : F) < tau_shock - magGr_synchronousTorque tau_max sin_load) ∧
     (sin_relock = tau_load / tau_max ∧ -tau_max ≤ tau_load ∧ tau_load ≤ tau_max) := by
   dsimp only
-  let cos_load := m126_wCos t_load
-  let sin_load := m126_wSin t_load
-  let cos_relock := m126_wCos t_relock
-  let sin_relock := m126_wSin t_relock
-  let tau_load := m126_synchronousTorque tau_max sin_relock
-  have h_unit : sq cos_load + sq sin_load = 1 := m126_weierstrass_unit_circle t_load
-  have h_relock_unit : sq cos_relock + sq sin_relock = 1 := m126_weierstrass_unit_circle t_relock
-  have h_sq_tau : sq (m126_synchronousTorque tau_max sin_load) ≤ sq tau_max := by
+  let cos_load := magGr_wCos t_load
+  let sin_load := magGr_wSin t_load
+  let cos_relock := magGr_wCos t_relock
+  let sin_relock := magGr_wSin t_relock
+  let tau_load := magGr_synchronousTorque tau_max sin_relock
+  have h_unit : sq cos_load + sq sin_load = 1 := magGr_weierstrass_unit_circle t_load
+  have h_relock_unit : sq cos_relock + sq sin_relock = 1 := magGr_weierstrass_unit_circle t_relock
+  have h_sq_tau : sq (magGr_synchronousTorque tau_max sin_load) ≤ sq tau_max := by
     apply hyst_sub_nonneg_iff.mp
     have h_fact :
-        sq tau_max - sq (m126_synchronousTorque tau_max sin_load) =
+        sq tau_max - sq (magGr_synchronousTorque tau_max sin_load) =
           sq tau_max * sq cos_load := by
-      unfold m126_synchronousTorque sq
+      unfold magGr_synchronousTorque sq
       calc tau_max * tau_max - (tau_max * sin_load) * (tau_max * sin_load)
         _ = (tau_max * tau_max) * 1 - (tau_max * tau_max) * (sin_load * sin_load) := by
             rw [mul_one (tau_max * tau_max), mul_mul_mul_comm tau_max sin_load tau_max sin_load]
@@ -4914,11 +4914,11 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
             rw [← h_unit, add_sub_cancel]
     rw [h_fact]
     exact mul_nonneg (sq_nonneg tau_max) (sq_nonneg cos_load)
-  have h_bds := m126_sq_le_sq_bounds (le_of_lt h_tmax) h_sq_tau
+  have h_bds := magGr_sq_le_sq_bounds (le_of_lt h_tmax) h_sq_tau
   have h_slip :
-      tau_max < tau_shock → (0 : F) < tau_shock - m126_synchronousTorque tau_max sin_load := by
+      tau_max < tau_shock → (0 : F) < tau_shock - magGr_synchronousTorque tau_max sin_load := by
     intro h_shock
-    have h_lt : m126_synchronousTorque tau_max sin_load < tau_shock := by
+    have h_lt : magGr_synchronousTorque tau_max sin_load < tau_shock := by
       cases (le_iff_lt_or_eq _ tau_max).mp h_bds.2 with
       | inl h1 => exact OrderedField.lt_trans h1 h_shock
       | inr h2 =>
@@ -4926,7 +4926,7 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
         exact h_shock
     exact sub_pos_of_lt h_lt
   have h_relock_sin : sin_relock = tau_load / tau_max := by
-    dsimp only [tau_load, m126_synchronousTorque]
+    dsimp only [tau_load, magGr_synchronousTorque]
     rw [mul_comm tau_max sin_relock]
     exact (mul_div_cancel_right sin_relock (ne_of_gt h_tmax)).symm
   have h_relock_sq : sq tau_load ≤ sq tau_max := by
@@ -4934,7 +4934,7 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
     have h_fact2 :
         sq tau_max - sq tau_load = sq tau_max * sq cos_relock := by
       dsimp only [tau_load]
-      unfold m126_synchronousTorque sq
+      unfold magGr_synchronousTorque sq
       calc tau_max * tau_max - (tau_max * sin_relock) * (tau_max * sin_relock)
         _ = (tau_max * tau_max) * 1 - (tau_max * tau_max) * (sin_relock * sin_relock) := by
             rw [mul_one (tau_max * tau_max),
@@ -4945,25 +4945,25 @@ theorem invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
             rw [← h_relock_unit, add_sub_cancel]
     rw [h_fact2]
     exact mul_nonneg (sq_nonneg tau_max) (sq_nonneg cos_relock)
-  have h_relock_bds := m126_sq_le_sq_bounds (le_of_lt h_tmax) h_relock_sq
+  have h_relock_bds := magGr_sq_le_sq_bounds (le_of_lt h_tmax) h_relock_sq
   exact ⟨h_unit, h_relock_unit, h_sq_tau, h_bds.1, h_bds.2, h_slip,
          ⟨h_relock_sin, h_relock_bds.1, h_relock_bds.2⟩⟩
 
-/-- **Helper 126.10 (`m126_overload_slip_absF_bound`)**:
+/-- **Helper 126.10 (`magGr_overload_slip_absF_bound`)**:
     Absolute-value form of the nondestructive magnetic slip-clutch bound:
     `absF τ ≤ τ_max`, so any shock satisfying `τ_max < absF τ_shock` forces `τ ≠ τ_shock`. -/
-theorem m126_overload_slip_absF_bound [DecidableRel (fun a b : F => a < b)]
+theorem magGr_overload_slip_absF_bound [DecidableRel (fun a b : F => a < b)]
     {tau_max cos_load sin_load : F} (tau_shock : F)
     (h_tmax : (0 : F) < tau_max)
     (h_unit : sq cos_load + sq sin_load = 1) :
-    absF (m126_synchronousTorque tau_max sin_load) ≤ tau_max ∧
-    (tau_max < absF tau_shock → m126_synchronousTorque tau_max sin_load ≠ tau_shock) := by
-  have h_sq_tau : sq (m126_synchronousTorque tau_max sin_load) ≤ sq tau_max := by
+    absF (magGr_synchronousTorque tau_max sin_load) ≤ tau_max ∧
+    (tau_max < absF tau_shock → magGr_synchronousTorque tau_max sin_load ≠ tau_shock) := by
+  have h_sq_tau : sq (magGr_synchronousTorque tau_max sin_load) ≤ sq tau_max := by
     apply hyst_sub_nonneg_iff.mp
     have h_fact :
-        sq tau_max - sq (m126_synchronousTorque tau_max sin_load) =
+        sq tau_max - sq (magGr_synchronousTorque tau_max sin_load) =
           sq tau_max * sq cos_load := by
-      unfold m126_synchronousTorque sq
+      unfold magGr_synchronousTorque sq
       calc tau_max * tau_max - (tau_max * sin_load) * (tau_max * sin_load)
         _ = (tau_max * tau_max) * 1 - (tau_max * tau_max) * (sin_load * sin_load) := by
             rw [mul_one (tau_max * tau_max), mul_mul_mul_comm tau_max sin_load tau_max sin_load]
@@ -4973,35 +4973,35 @@ theorem m126_overload_slip_absF_bound [DecidableRel (fun a b : F => a < b)]
             rw [← h_unit, add_sub_cancel]
     rw [h_fact]
     exact mul_nonneg (sq_nonneg tau_max) (sq_nonneg cos_load)
-  have h_bds := m126_sq_le_sq_bounds (le_of_lt h_tmax) h_sq_tau
-  have h_abs : absF (m126_synchronousTorque tau_max sin_load) ≤ tau_max :=
+  have h_bds := magGr_sq_le_sq_bounds (le_of_lt h_tmax) h_sq_tau
+  have h_abs : absF (magGr_synchronousTorque tau_max sin_load) ≤ tau_max :=
     (absF_le_iff _ _).mpr ⟨h_bds.1, h_bds.2⟩
   refine ⟨h_abs, ?_⟩
   intro h_shock_gt h_eq
   rw [← h_eq] at h_shock_gt
   exact (hyst_not_lt_iff_le.mpr h_abs) h_shock_gt
 
-/-- **Helper 126.11 (`m126_series_gap_reluctance_additivity`)**:
+/-- **Helper 126.11 (`magGr_series_gap_reluctance_additivity`)**:
     Three series magnetic gap regions `(g_inner, t_wall, g_outer)` sharing magnetic permeability
     `μ_0` and cross-section `A_gap` sum to the single equivalent air-gap reluctance
     `(g_inner + t_wall + g_outer) / (μ_0 * A_gap)`. -/
-theorem m126_series_gap_reluctance_additivity (g_inner t_wall g_outer mu_0 A_gap : F) :
-    m126_gapReluctance g_inner mu_0 A_gap +
-      m126_gapReluctance t_wall mu_0 A_gap +
-      m126_gapReluctance g_outer mu_0 A_gap =
-        m126_gapReluctance (g_inner + t_wall + g_outer) mu_0 A_gap := by
-  unfold m126_gapReluctance
+theorem magGr_series_gap_reluctance_additivity (g_inner t_wall g_outer mu_0 A_gap : F) :
+    magGr_gapReluctance g_inner mu_0 A_gap +
+      magGr_gapReluctance t_wall mu_0 A_gap +
+      magGr_gapReluctance g_outer mu_0 A_gap =
+        magGr_gapReluctance (g_inner + t_wall + g_outer) mu_0 A_gap := by
+  unfold magGr_gapReluctance
   rw [div_eq_mul_inv g_inner, div_eq_mul_inv t_wall, div_eq_mul_inv g_outer,
       div_eq_mul_inv (g_inner + t_wall + g_outer), ← add_mul, ← add_mul]
 
-/-- **Theorem 126.7 (`invented_m126_nonmagnetic_hermetic_containment_wall_zero_dc_flux_attenuation`)**:
+/-- **Theorem 126.7 (`invented_magGr_nonmagnetic_hermetic_containment_wall_zero_dc_flux_attenuation`)**:
     Placing a stationary (`v_wall = 0`) non-magnetic (`μ_wall = μ_0`) hermetic containment wall
     of thickness `t_wall` in the air gap (`g_total = g_inner + t_wall + g_outer`) introduces zero
     permeability distortion relative to pure air/vacuum of span `g_total`, zero motional wall
     eddy-current drag on DC/synchronous flux, and transmits `100%` of synchronous torque
     `τ_out = (N_out / N_in) * τ_in` across a completely sealed vessel (`Q_leakage = 0`). -/
-theorem invented_m126_nonmagnetic_hermetic_containment_wall_zero_dc_flux_attenuation
-    (g : M126CoaxialMagneticGearSpec F)
+theorem invented_magGr_nonmagnetic_hermetic_containment_wall_zero_dc_flux_attenuation
+    (g : MagGrCoaxialGearSpec F)
     (g_inner t_wall g_outer g_total mu_0 mu_wall A_gap : F)
     (sigma_wall vol_wall v_wall B_dc : F)
     (omega_in omega_out tau_in tau_out : F)
@@ -5012,48 +5012,48 @@ theorem invented_m126_nonmagnetic_hermetic_containment_wall_zero_dc_flux_attenua
     (h_omega_out : omega_out ≠ 0)
     (h_through_wall_power :
       tau_in * omega_in + tau_out * omega_out +
-        m126_wallEddyLoss sigma_wall vol_wall v_wall B_dc = 0) :
-    m126_gapReluctance g_inner mu_0 A_gap +
-      m126_gapReluctance t_wall mu_wall A_gap +
-      m126_gapReluctance g_outer mu_0 A_gap =
-        m126_gapReluctance g_total mu_0 A_gap ∧
-    m126_wallEddyLoss sigma_wall vol_wall v_wall B_dc = 0 ∧
+        magGr_wallEddyLoss sigma_wall vol_wall v_wall B_dc = 0) :
+    magGr_gapReluctance g_inner mu_0 A_gap +
+      magGr_gapReluctance t_wall mu_wall A_gap +
+      magGr_gapReluctance g_outer mu_0 A_gap =
+        magGr_gapReluctance g_total mu_0 A_gap ∧
+    magGr_wallEddyLoss sigma_wall vol_wall v_wall B_dc = 0 ∧
     tau_out = (g.N_out / g.N_in) * tau_in := by
   have h_rel :
-      m126_gapReluctance g_inner mu_0 A_gap +
-        m126_gapReluctance t_wall mu_wall A_gap +
-        m126_gapReluctance g_outer mu_0 A_gap =
-          m126_gapReluctance g_total mu_0 A_gap := by
+      magGr_gapReluctance g_inner mu_0 A_gap +
+        magGr_gapReluctance t_wall mu_wall A_gap +
+        magGr_gapReluctance g_outer mu_0 A_gap =
+          magGr_gapReluctance g_total mu_0 A_gap := by
     rw [h_nonmag, h_gtotal]
-    exact m126_series_gap_reluctance_additivity g_inner t_wall g_outer mu_0 A_gap
-  have h_eddy : m126_wallEddyLoss sigma_wall vol_wall v_wall B_dc = 0 := by
-    unfold m126_wallEddyLoss sq
+    exact magGr_series_gap_reluctance_additivity g_inner t_wall g_outer mu_0 A_gap
+  have h_eddy : magGr_wallEddyLoss sigma_wall vol_wall v_wall B_dc = 0 := by
+    unfold magGr_wallEddyLoss sq
     rw [h_stationary_wall, zero_mul, zero_mul, mul_zero]
   have h_vw : tau_in * omega_in + tau_out * omega_out = 0 := by
     rw [h_eddy, add_zero] at h_through_wall_power
     exact h_through_wall_power
   have h_gear :=
-    invented_m126_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amplification_law
+    invented_magGr_coaxial_magnetic_gear_exact_kinematic_speed_and_torque_amplification_law
       g 0 0 0 omega_in omega_out 0 tau_in tau_out rfl rfl
       (by rw [mul_zero, mul_zero, add_zero, mul_zero])
       (by rw [mul_zero]; exact h_phase_omega)
       h_omega_out h_vw
   exact ⟨h_rel, h_eddy, h_gear.2.2.1⟩
 
-/-- **Helper 126.12 (`m126_pow_pos_and_strict_anti`)**:
+/-- **Helper 126.12 (`magGr_pow_pos_and_strict_anti`)**:
     For any radial air-gap harmonic decay base `0 < q` with `q < 1`, `0 < q^n` for all `n : Nat`
     and higher spatial harmonic order strictly attenuates field amplitude (`n_low < n_high → q^n_high < q^n_low`). -/
-theorem m126_pow_pos_and_strict_anti {q : F} (hq_pos : (0 : F) < q) (hq_lt1 : q < 1) :
-    (∀ n : Nat, (0 : F) < m126_pow q n) ∧
-    (∀ {n_low n_high : Nat}, n_low < n_high → m126_pow q n_high < m126_pow q n_low) := by
-  have h_pos : ∀ n : Nat, (0 : F) < m126_pow q n := by
+theorem magGr_pow_pos_and_strict_anti {q : F} (hq_pos : (0 : F) < q) (hq_lt1 : q < 1) :
+    (∀ n : Nat, (0 : F) < magGr_pow q n) ∧
+    (∀ {n_low n_high : Nat}, n_low < n_high → magGr_pow q n_high < magGr_pow q n_low) := by
+  have h_pos : ∀ n : Nat, (0 : F) < magGr_pow q n := by
     intro n
     induction n with
     | zero => exact OrderedField.zero_lt_one
     | succ k ih => exact OrderedField.mul_pos ih hq_pos
-  have h_step : ∀ n : Nat, m126_pow q (n + 1) < m126_pow q n := by
+  have h_step : ∀ n : Nat, magGr_pow q (n + 1) < magGr_pow q n := by
     intro n
-    show m126_pow q n * q < m126_pow q n
+    show magGr_pow q n * q < magGr_pow q n
     have hm := mul_lt_mul_of_pos_left hq_lt1 (h_pos n)
     rw [mul_one] at hm
     exact hm
@@ -5063,17 +5063,17 @@ theorem m126_pow_pos_and_strict_anti {q : F} (hq_pos : (0 : F) < q) (hq_lt1 : q 
   | refl => exact h_step n_low
   | @step m _ ih => exact OrderedField.lt_trans (h_step m) ih
 
-/-- **Theorem 126.8 (`invented_m126_cogging_torque_lcm_harmonic_order_suppression_criterion`)**:
+/-- **Theorem 126.8 (`invented_magGr_cogging_torque_lcm_harmonic_order_suppression_criterion`)**:
     Choosing `2 * N_in` and `N_mod` coprime maximizes fundamental cogging order
     `LCM(2 N_in, N_mod) = 2 N_in * N_mod` strictly above any common-divisor configuration
     `(2 N_in * N_mod) / d` (`1 < d`), while higher harmonic order `n_div < n_coprime` strictly
     suppresses radial air-gap cogging amplitude (`q ^ n_coprime < q ^ n_div` for `0 < q < 1`). -/
-theorem invented_m126_cogging_torque_lcm_harmonic_order_suppression_criterion
+theorem invented_magGr_cogging_torque_lcm_harmonic_order_suppression_criterion
     {N_in N_mod d q : F} {n_div n_coprime : Nat}
     (h_in : (0 : F) < N_in) (h_mod : (0 : F) < N_mod) (hd : (1 : F) < d)
     (hq_pos : (0 : F) < q) (hq_lt1 : q < 1) (h_order : n_div < n_coprime) :
     (2 * N_in * N_mod) / d < 2 * N_in * N_mod ∧
-    m126_pow q n_coprime < m126_pow q n_div := by
+    magGr_pow q n_coprime < magGr_pow q n_div := by
   have hd_pos : (0 : F) < d := OrderedField.lt_trans OrderedField.zero_lt_one hd
   have h_inv_lt1 : inv d < 1 := by
     have hm := mul_lt_mul_of_pos_right hd (inv_pos hd_pos)
@@ -5086,82 +5086,82 @@ theorem invented_m126_cogging_torque_lcm_harmonic_order_suppression_criterion
     have hm := mul_lt_mul_of_pos_left h_inv_lt1 h_prod_pos
     rw [mul_one] at hm
     exact hm
-  exact ⟨h_div_lt, (m126_pow_pos_and_strict_anti hq_pos hq_lt1).2 h_order⟩
+  exact ⟨h_div_lt, (magGr_pow_pos_and_strict_anti hq_pos hq_lt1).2 h_order⟩
 
 /-! ### 5. Magnetic Vernier Motors, Pseudo-Direct-Drive (PDD) Volume Advantage, & Multi-Stage Cascades -/
 
 /-- Modulated rotor pole-pair count `p_rotor = N_slots - p_stator` of a magnetic Vernier motor. -/
-def m126_vernierRotorPoles (N_slots p_stator : F) : F :=
+def magGr_vernierRotorPoles (N_slots p_stator : F) : F :=
   N_slots - p_stator
 
 /-- Magnetic Vernier gear factor `G_v = (N_slots - p_stator) / p_stator`. -/
-def m126_vernierGearFactor (N_slots p_stator : F) : F :=
+def magGr_vernierGearFactor (N_slots p_stator : F) : F :=
   (N_slots - p_stator) / p_stator
 
 /-- Stator winding ohmic copper loss `P_cu = m_phases * R_s * I_q^2`. -/
-def m126_copperLoss (m_phases R_s I_q : F) : F :=
+def magGr_copperLoss (m_phases R_s I_q : F) : F :=
   m_phases * R_s * sq I_q
 
 /-- Multi-stage cascaded gear-ratio product `∏_{k < K} G_k`. -/
-def m126_stageProd (G : Nat → F) : Nat → F
+def magGr_stageProd (G : Nat → F) : Nat → F
   | 0 => 1
-  | k + 1 => m126_stageProd G k * G k
+  | k + 1 => magGr_stageProd G k * G k
 
-/-- **Helper 126.13 (`m126_vernier_gear_factor_gt_one`)**:
+/-- **Helper 126.13 (`magGr_vernier_gear_factor_gt_one`)**:
     Whenever stator slot count satisfies `2 * p_stator < N_slots` (`0 < p_stator`), the modulated
     rotor pole-pair count exceeds `p_stator` and the Vernier gear factor satisfies `1 < G_v`. -/
-theorem m126_vernier_gear_factor_gt_one {N_slots p_stator : F}
+theorem magGr_vernier_gear_factor_gt_one {N_slots p_stator : F}
     (hp : (0 : F) < p_stator) (h_slots : 2 * p_stator < N_slots) :
-    p_stator < m126_vernierRotorPoles N_slots p_stator ∧
-    (1 : F) < m126_vernierGearFactor N_slots p_stator := by
+    p_stator < magGr_vernierRotorPoles N_slots p_stator ∧
+    (1 : F) < magGr_vernierGearFactor N_slots p_stator := by
   have h2p : 2 * p_stator = p_stator + p_stator := by
     show (1 + 1) * p_stator = p_stator + p_stator
     rw [add_mul, one_mul]
-  have h_p_lt : p_stator < m126_vernierRotorPoles N_slots p_stator := by
-    unfold m126_vernierRotorPoles
+  have h_p_lt : p_stator < magGr_vernierRotorPoles N_slots p_stator := by
+    unfold magGr_vernierRotorPoles
     rw [h2p] at h_slots
     have h1 := OrderedField.add_lt_add_left h_slots (-p_stator)
     rw [← add_assoc (-p_stator) p_stator p_stator, neg_add_cancel, zero_add,
         add_comm (-p_stator) N_slots, ← sub_eq_add_neg] at h1
     exact h1
-  have h_gv_gt1 : (1 : F) < m126_vernierGearFactor N_slots p_stator := by
-    unfold m126_vernierGearFactor
+  have h_gv_gt1 : (1 : F) < magGr_vernierGearFactor N_slots p_stator := by
+    unfold magGr_vernierGearFactor
     have hm := mul_lt_mul_of_pos_right h_p_lt (inv_pos hp)
     rw [mul_inv_cancel (ne_of_gt hp), ← div_eq_mul_inv] at hm
     exact hm
   exact ⟨h_p_lt, h_gv_gt1⟩
 
-/-- **Theorem 126.9 (`invented_m126_vernier_flux_modulated_direct_drive_motor_torque_magnification`)**:
+/-- **Theorem 126.9 (`invented_magGr_vernier_flux_modulated_direct_drive_motor_torque_magnification`)**:
     In a magnetic Vernier direct-drive machine (`N_slots` stator teeth modulating `p_stator`-pole
     armature MMF into `p_rotor = N_slots - p_stator` rotor pole pairs with `2 * p_stator < N_slots`),
     electrical frequency `ω_e = p_rotor * ω_mech` magnifies back-EMF and shaft torque by the
     Vernier gear factor `G_v = p_rotor / p_stator > 1` (`τ_vernier = G_v * τ_conv > τ_conv`)
     at identical stator current `I_q` and identical slot copper loss `P_cu`. -/
-theorem invented_m126_vernier_flux_modulated_direct_drive_motor_torque_magnification
+theorem invented_magGr_vernier_flux_modulated_direct_drive_motor_torque_magnification
     {N_slots p_stator omega_mech m_phases Phi_m I_q R_s : F}
     (hp : (0 : F) < p_stator) (h_slots : 2 * p_stator < N_slots)
     (hm : (0 : F) < m_phases) (hPhi : (0 : F) < Phi_m)
     (hIq : (0 : F) < I_q) (hRs : (0 : F) < R_s) :
-    let p_rotor := m126_vernierRotorPoles N_slots p_stator
-    let G_v := m126_vernierGearFactor N_slots p_stator
+    let p_rotor := magGr_vernierRotorPoles N_slots p_stator
+    let G_v := magGr_vernierGearFactor N_slots p_stator
     let tau_conv := m_phases * p_stator * Phi_m * I_q
     let tau_vernier := m_phases * p_rotor * Phi_m * I_q
-    let P_cu := m126_copperLoss m_phases R_s I_q
+    let P_cu := magGr_copperLoss m_phases R_s I_q
     p_rotor * omega_mech = G_v * (p_stator * omega_mech) ∧
     tau_vernier = G_v * tau_conv ∧
     ((1 : F) < G_v ∧ tau_conv < tau_vernier) ∧
     tau_conv / P_cu < tau_vernier / P_cu := by
   have hp_ne : p_stator ≠ 0 := ne_of_gt hp
-  have h_gv := m126_vernier_gear_factor_gt_one hp h_slots
+  have h_gv := magGr_vernier_gear_factor_gt_one hp h_slots
   have h_freq :
-      m126_vernierRotorPoles N_slots p_stator * omega_mech =
-        m126_vernierGearFactor N_slots p_stator * (p_stator * omega_mech) := by
-    unfold m126_vernierGearFactor m126_vernierRotorPoles
+      magGr_vernierRotorPoles N_slots p_stator * omega_mech =
+        magGr_vernierGearFactor N_slots p_stator * (p_stator * omega_mech) := by
+    unfold magGr_vernierGearFactor magGr_vernierRotorPoles
     rw [← mul_assoc, div_mul_cancel _ hp_ne]
   have h_torque_scale :
-      m_phases * m126_vernierRotorPoles N_slots p_stator * Phi_m * I_q =
-        m126_vernierGearFactor N_slots p_stator * (m_phases * p_stator * Phi_m * I_q) := by
-    unfold m126_vernierGearFactor m126_vernierRotorPoles
+      m_phases * magGr_vernierRotorPoles N_slots p_stator * Phi_m * I_q =
+        magGr_vernierGearFactor N_slots p_stator * (m_phases * p_stator * Phi_m * I_q) := by
+    unfold magGr_vernierGearFactor magGr_vernierRotorPoles
     calc m_phases * (N_slots - p_stator) * Phi_m * I_q
       _ = m_phases * (((N_slots - p_stator) / p_stator) * p_stator) * Phi_m * I_q := by
           rw [div_mul_cancel _ hp_ne]
@@ -5175,27 +5175,27 @@ theorem invented_m126_vernier_flux_modulated_direct_drive_motor_torque_magnifica
     OrderedField.mul_pos (OrderedField.mul_pos (OrderedField.mul_pos hm hp) hPhi) hIq
   have h_tau_lt :
       m_phases * p_stator * Phi_m * I_q <
-        m_phases * m126_vernierRotorPoles N_slots p_stator * Phi_m * I_q := by
+        m_phases * magGr_vernierRotorPoles N_slots p_stator * Phi_m * I_q := by
     rw [h_torque_scale]
     have hm_gt := mul_lt_mul_of_pos_right h_gv.2 h_tconv_pos
     rw [one_mul] at hm_gt
     exact hm_gt
-  have h_pcu_pos : (0 : F) < m126_copperLoss m_phases R_s I_q := by
-    unfold m126_copperLoss
+  have h_pcu_pos : (0 : F) < magGr_copperLoss m_phases R_s I_q := by
+    unfold magGr_copperLoss
     exact OrderedField.mul_pos (OrderedField.mul_pos hm hRs) (sq_pos_of_ne_zero (ne_of_gt hIq))
   have h_eff_lt :
-      (m_phases * p_stator * Phi_m * I_q) / m126_copperLoss m_phases R_s I_q <
-        (m_phases * m126_vernierRotorPoles N_slots p_stator * Phi_m * I_q) /
-          m126_copperLoss m_phases R_s I_q := by
+      (m_phases * p_stator * Phi_m * I_q) / magGr_copperLoss m_phases R_s I_q <
+        (m_phases * magGr_vernierRotorPoles N_slots p_stator * Phi_m * I_q) /
+          magGr_copperLoss m_phases R_s I_q := by
     rw [div_eq_mul_inv, div_eq_mul_inv]
     exact mul_lt_mul_of_pos_right h_tau_lt (inv_pos h_pcu_pos)
   exact ⟨h_freq, h_torque_scale, ⟨h_gv.2, h_tau_lt⟩, h_eff_lt⟩
 
-/-- **Helper 126.14 (`m126_pdd_required_motor_volume_reduction`)**:
+/-- **Helper 126.14 (`magGr_pdd_required_motor_volume_reduction`)**:
     To produce target shaft torque `τ_target > 0` at maximum air-gap shear stress capacity `k_shear > 0`,
     integrating a `G_r : 1` coaxial magnetic gear (`1 < G_r`) strictly shrinks required active PM
     motor volume from `τ_target / k_shear` down to `τ_target / (G_r * k_shear)`. -/
-theorem m126_pdd_required_motor_volume_reduction
+theorem magGr_pdd_required_motor_volume_reduction
     {tau_target k_shear G_r : F}
     (htau : (0 : F) < tau_target) (hk : (0 : F) < k_shear) (hGr : (1 : F) < G_r) :
     tau_target / (G_r * k_shear) < tau_target / k_shear := by
@@ -5221,12 +5221,12 @@ theorem m126_pdd_required_motor_volume_reduction
   rw [mul_one] at hm
   exact hm
 
-/-- **Theorem 126.10 (`invented_m126_pseudo_direct_drive_pdd_integrated_stator_gear_volume_advantage`)**:
+/-- **Theorem 126.10 (`invented_magGr_pseudo_direct_drive_pdd_integrated_stator_gear_volume_advantage`)**:
     Combining a high-speed PM motor inside the bore of a `G_r : 1` coaxial magnetic gear (`1 < G_r`)
     multiplies active-motor torque density by `G_r ×` beyond the un-geared air-gap shear-stress limit
     `k_geom * σ_max`, and exceeds direct-drive total envelope torque density whenever bore motor
     volume fraction `α` satisfies `1 < α * G_r`. -/
-theorem invented_m126_pseudo_direct_drive_pdd_integrated_stator_gear_volume_advantage
+theorem invented_magGr_pseudo_direct_drive_pdd_integrated_stator_gear_volume_advantage
     {k_geom sigma_max V_total G_r alpha : F}
     (hk : (0 : F) < k_geom) (hsigma : (0 : F) < sigma_max)
     (hV : (0 : F) < V_total) (hGr : (1 : F) < G_r) (h_alpha_Gr : (1 : F) < alpha * G_r) :
@@ -5275,68 +5275,68 @@ theorem invented_m126_pseudo_direct_drive_pdd_integrated_stator_gear_volume_adva
     exact hm
   exact ⟨h_pdd_dens, h_active_lt, h_env_lt⟩
 
-/-- **Helper 126.15 (`m126_stageProd_pos`)**:
+/-- **Helper 126.15 (`magGr_stageProd_pos`)**:
     If every cascaded magnetic gear stage has positive ratio `0 < G_k`, the `K`-stage compound
     gear ratio `∏_{k < K} G_k` is strictly positive. -/
-theorem m126_stageProd_pos {G : Nat → F} (hG : ∀ k : Nat, (0 : F) < G k) :
-    ∀ K : Nat, (0 : F) < m126_stageProd G K
+theorem magGr_stageProd_pos {G : Nat → F} (hG : ∀ k : Nat, (0 : F) < G k) :
+    ∀ K : Nat, (0 : F) < magGr_stageProd G K
   | 0 => OrderedField.zero_lt_one
-  | k + 1 => OrderedField.mul_pos (m126_stageProd_pos hG k) (hG k)
+  | k + 1 => OrderedField.mul_pos (magGr_stageProd_pos hG k) (hG k)
 
-/-- **Helper 126.16 (`m126_stageProd_gt_one`)**:
+/-- **Helper 126.16 (`magGr_stageProd_gt_one`)**:
     If every cascaded magnetic gear stage amplifies torque (`1 < G_k`), then `k + 1` stages
     strictly amplify compound torque (`1 < ∏_{j < k + 1} G_j`). -/
-theorem m126_stageProd_gt_one {G : Nat → F} (hG : ∀ k : Nat, (1 : F) < G k) :
-    ∀ k : Nat, (1 : F) < m126_stageProd G (k + 1)
+theorem magGr_stageProd_gt_one {G : Nat → F} (hG : ∀ k : Nat, (1 : F) < G k) :
+    ∀ k : Nat, (1 : F) < magGr_stageProd G (k + 1)
   | 0 => by
     show (1 : F) < 1 * G 0
     rw [one_mul]
     exact hG 0
   | k + 1 => by
-    show (1 : F) < m126_stageProd G (k + 1) * G (k + 1)
-    have ih := m126_stageProd_gt_one hG k
+    show (1 : F) < magGr_stageProd G (k + 1) * G (k + 1)
+    have ih := magGr_stageProd_gt_one hG k
     have hGk_pos : (0 : F) < G (k + 1) :=
       OrderedField.lt_trans OrderedField.zero_lt_one (hG (k + 1))
     have hm := mul_lt_mul_of_pos_right ih hGk_pos
     rw [one_mul] at hm
     exact OrderedField.lt_trans (hG (k + 1)) hm
 
-/-- **Theorem 126.11 (`invented_m126_multistage_cascaded_magnetic_gear_multiplicative_ratio`)**:
+/-- **Theorem 126.11 (`invented_magGr_multistage_cascaded_magnetic_gear_multiplicative_ratio`)**:
     Cascading `K` coaxial magnetic gear stages (`τ_{k+1} = G_k * τ_k`, `G_k * ω_{k+1} = ω_k`)
     multiplies total torque ratio `τ_K = (∏_{k < K} G_k) * τ_0`, steps down output speed by the
     same compound product, preserves `100%` ideal mechanical power `τ_K * ω_K = τ_0 * ω_0`, and
     accumulates zero mechanical tooth backlash (`0`). -/
-theorem invented_m126_multistage_cascaded_magnetic_gear_multiplicative_ratio
+theorem invented_magGr_multistage_cascaded_magnetic_gear_multiplicative_ratio
     (K : Nat) (G tau omega : Nat → F)
     (h_tau : ∀ k : Nat, tau (k + 1) = G k * tau k)
     (h_omega : ∀ k : Nat, G k * omega (k + 1) = omega k) :
-    tau K = m126_stageProd G K * tau 0 ∧
-    m126_stageProd G K * omega K = omega 0 ∧
+    tau K = magGr_stageProd G K * tau 0 ∧
+    magGr_stageProd G K * omega K = omega 0 ∧
     tau K * omega K = tau 0 * omega 0 ∧
     cumTrajectorySum (fun _ => (0 : F)) K = 0 := by
-  have h_t_ind : ∀ m : Nat, tau m = m126_stageProd G m * tau 0 := by
+  have h_t_ind : ∀ m : Nat, tau m = magGr_stageProd G m * tau 0 := by
     intro m
     induction m with
     | zero =>
       show tau 0 = 1 * tau 0
       exact (one_mul (tau 0)).symm
     | succ k ih =>
-      show tau (k + 1) = (m126_stageProd G k * G k) * tau 0
-      rw [h_tau k, ih, ← mul_assoc, mul_comm (G k) (m126_stageProd G k)]
-  have h_w_ind : ∀ m : Nat, m126_stageProd G m * omega m = omega 0 := by
+      show tau (k + 1) = (magGr_stageProd G k * G k) * tau 0
+      rw [h_tau k, ih, ← mul_assoc, mul_comm (G k) (magGr_stageProd G k)]
+  have h_w_ind : ∀ m : Nat, magGr_stageProd G m * omega m = omega 0 := by
     intro m
     induction m with
     | zero =>
       show 1 * omega 0 = omega 0
       exact one_mul (omega 0)
     | succ k ih =>
-      show (m126_stageProd G k * G k) * omega (k + 1) = omega 0
+      show (magGr_stageProd G k * G k) * omega (k + 1) = omega 0
       rw [mul_assoc, h_omega k, ih]
   have h_pwr : tau K * omega K = tau 0 * omega 0 := by
     calc tau K * omega K
-      _ = (m126_stageProd G K * tau 0) * omega K := by rw [h_t_ind K]
-      _ = tau 0 * (m126_stageProd G K * omega K) := by
-          rw [mul_comm (m126_stageProd G K) (tau 0), mul_assoc]
+      _ = (magGr_stageProd G K * tau 0) * omega K := by rw [h_t_ind K]
+      _ = tau 0 * (magGr_stageProd G K * omega K) := by
+          rw [mul_comm (magGr_stageProd G K) (tau 0), mul_assoc]
       _ = tau 0 * omega 0 := by rw [h_w_ind K]
   have h_backlash : ∀ m : Nat, cumTrajectorySum (fun _ => (0 : F)) m = 0 := by
     intro m
@@ -5350,34 +5350,34 @@ theorem invented_m126_multistage_cascaded_magnetic_gear_multiplicative_ratio
 /-! ### 6. Concrete `N_in = 4, N_out = 44, N_mod = 48` (`11:1` & `12:1`) Rational Witness -/
 
 /-- Canonical scalar `5 = 4 + 1` over `OrderedField F`. -/
-def m126_five (F : Type u) [OrderedField F] : F := (4 : F) + 1
+def magGr_five (F : Type u) [OrderedField F] : F := (4 : F) + 1
 
 /-- Inner high-speed rotor pole-pair count `N_in = 4`. -/
-def m126_nIn4 (F : Type u) [OrderedField F] : F := 4
+def magGr_nIn4 (F : Type u) [OrderedField F] : F := 4
 
 /-- Stationary-modulator counter-rotating gear ratio `11 = 4 + 4 + 3`. -/
-def m126_n11 (F : Type u) [OrderedField F] : F := (4 : F) + 4 + 3
+def magGr_n11 (F : Type u) [OrderedField F] : F := (4 : F) + 4 + 3
 
 /-- Planetary stationary-outer-ring co-rotating carrier gear ratio `12 = 4 + 4 + 4`. -/
-def m126_n12 (F : Type u) [OrderedField F] : F := (4 : F) + 4 + 4
+def magGr_n12 (F : Type u) [OrderedField F] : F := (4 : F) + 4 + 4
 
 /-- 3-port CVT witness input rotor speed `13 = 12 + 1`. -/
-def m126_n13 (F : Type u) [OrderedField F] : F := m126_n12 F + 1
+def magGr_n13 (F : Type u) [OrderedField F] : F := magGr_n12 F + 1
 
 /-- Outer low-speed rotor pole-pair count `N_out = 44 = 11 * 4`. -/
-def m126_nOut44 (F : Type u) [OrderedField F] : F := m126_n11 F * 4
+def magGr_nOut44 (F : Type u) [OrderedField F] : F := magGr_n11 F * 4
 
 /-- Stationary/carrier ferromagnetic pole-piece count `N_mod = 48 = 12 * 4`. -/
-def m126_nMod48 (F : Type u) [OrderedField F] : F := m126_n12 F * 4
+def magGr_nMod48 (F : Type u) [OrderedField F] : F := magGr_n12 F * 4
 
-/-- **Helper 126.17 (`m126_pythagorean_3_4_5_unit_circle`)**:
+/-- **Helper 126.17 (`magGr_pythagorean_3_4_5_unit_circle`)**:
     Over any `OrderedField F`, `5 > 0` (`5 ≠ 0`) and `(3/5, 4/5)` lies exactly on the unit circle
     `sq (3 / 5) + sq (4 / 5) = 1`. -/
-theorem m126_pythagorean_3_4_5_unit_circle :
-    (0 : F) < m126_five F ∧ m126_five F ≠ 0 ∧
-    sq ((3 : F) / m126_five F) + sq ((4 : F) / m126_five F) = 1 := by
-  have h5_pos : (0 : F) < m126_five F := add_pos four_pos OrderedField.zero_lt_one
-  have h5_ne : m126_five F ≠ 0 := ne_of_gt h5_pos
+theorem magGr_pythagorean_3_4_5_unit_circle :
+    (0 : F) < magGr_five F ∧ magGr_five F ≠ 0 ∧
+    sq ((3 : F) / magGr_five F) + sq ((4 : F) / magGr_five F) = 1 := by
+  have h5_pos : (0 : F) < magGr_five F := add_pos four_pos OrderedField.zero_lt_one
+  have h5_ne : magGr_five F ≠ 0 := ne_of_gt h5_pos
   have h_2_mul_2 : (2 : F) * 2 = 4 := by
     show (2 : F) * (1 + 1) = 4
     rw [mul_add, mul_one]
@@ -5388,57 +5388,57 @@ theorem m126_pythagorean_3_4_5_unit_circle :
     show ((2 : F) + 1) * (2 + 1) = (4 + 4) + 1
     rw [mul_add ((2 : F) + 1) 2 1, add_mul (2 : F) 1 2, mul_one ((2 : F) + 1), one_mul,
         h_2_mul_2, ← add_assoc ((4 : F) + 2) 2 1, add_assoc (4 : F) 2 2, h_2_add_2]
-  have h_sq5 : sq (m126_five F) = ((4 + 4) + 1) + sq (4 : F) := by
-    unfold m126_five sq
+  have h_sq5 : sq (magGr_five F) = ((4 + 4) + 1) + sq (4 : F) := by
+    unfold magGr_five sq
     rw [mul_add ((4 : F) + 1) 4 1, add_mul (4 : F) 1 4, mul_one ((4 : F) + 1), one_mul,
         add_assoc ((4 : F) * 4) 4 (4 + 1), ← add_assoc (4 : F) 4 1,
         add_comm ((4 : F) * 4) ((4 + 4) + 1)]
-  have h_sq5_ne : sq (m126_five F) ≠ 0 := mul_ne_zero h5_ne h5_ne
-  have h_unit : sq ((3 : F) / m126_five F) + sq ((4 : F) / m126_five F) = 1 := by
+  have h_sq5_ne : sq (magGr_five F) ≠ 0 := mul_ne_zero h5_ne h5_ne
+  have h_unit : sq ((3 : F) / magGr_five F) + sq ((4 : F) / magGr_five F) = 1 := by
     apply eq_of_mul_right_cancel h_sq5_ne
-    have h_term : ∀ a : F, sq (a / m126_five F) * sq (m126_five F) = sq a := by
+    have h_term : ∀ a : F, sq (a / magGr_five F) * sq (magGr_five F) = sq a := by
       intro a
       unfold sq
-      calc ((a / m126_five F) * (a / m126_five F)) * (m126_five F * m126_five F)
-        _ = ((a / m126_five F) * m126_five F) * ((a / m126_five F) * m126_five F) :=
+      calc ((a / magGr_five F) * (a / magGr_five F)) * (magGr_five F * magGr_five F)
+        _ = ((a / magGr_five F) * magGr_five F) * ((a / magGr_five F) * magGr_five F) :=
             mul_mul_mul_comm _ _ _ _
         _ = a * a := by rw [div_mul_cancel a h5_ne]
     rw [add_mul, h_term 3, h_term 4, one_mul, h_sq3, h_sq5]
   exact ⟨h5_pos, h5_ne, h_unit⟩
 
-/-- **Helper 126.18 (`m126_concrete_4_44_48_spec_valid`)**:
+/-- **Helper 126.18 (`magGr_concrete_4_44_48_spec_valid`)**:
     Validates `N_in = 4, N_out = 44, N_mod = 48` (`4 + 44 = 48`, `11 + 1 = 12`) over any
     `OrderedField F`. -/
-theorem m126_concrete_4_44_48_spec_valid :
-    m126_n11 F + 1 = m126_n12 F ∧
-    (0 : F) < m126_nIn4 F ∧
-    (0 : F) < m126_nOut44 F ∧
-    m126_nMod48 F = m126_nIn4 F + m126_nOut44 F := by
+theorem magGr_concrete_4_44_48_spec_valid :
+    magGr_n11 F + 1 = magGr_n12 F ∧
+    (0 : F) < magGr_nIn4 F ∧
+    (0 : F) < magGr_nOut44 F ∧
+    magGr_nMod48 F = magGr_nIn4 F + magGr_nOut44 F := by
   have h_3_1 : (3 : F) + 1 = 4 := by
     show ((1 + 1) + 1 : F) + 1 = (1 + 1) + (1 + 1)
     exact add_assoc (1 + 1) 1 1
-  have h_11_1 : m126_n11 F + 1 = m126_n12 F := by
-    unfold m126_n11 m126_n12
+  have h_11_1 : magGr_n11 F + 1 = magGr_n12 F := by
+    unfold magGr_n11 magGr_n12
     rw [add_assoc ((4 : F) + 4) 3 1, h_3_1]
-  have h_11_pos : (0 : F) < m126_n11 F :=
+  have h_11_pos : (0 : F) < magGr_n11 F :=
     add_pos (add_pos four_pos four_pos) three_pos
-  have h_44_pos : (0 : F) < m126_nOut44 F :=
+  have h_44_pos : (0 : F) < magGr_nOut44 F :=
     OrderedField.mul_pos h_11_pos four_pos
-  have h_mod_eq : m126_nMod48 F = m126_nIn4 F + m126_nOut44 F := by
-    unfold m126_nMod48 m126_nIn4 m126_nOut44
+  have h_mod_eq : magGr_nMod48 F = magGr_nIn4 F + magGr_nOut44 F := by
+    unfold magGr_nMod48 magGr_nIn4 magGr_nOut44
     rw [← h_11_1, add_mul, one_mul, add_comm]
   exact ⟨h_11_1, four_pos, h_44_pos, h_mod_eq⟩
 
 /-- Concrete `N_in = 4, N_out = 44, N_mod = 48` Atallah–Howe magnetic gear benchmark specification. -/
-def m126_benchmarkGearSpec (F : Type u) [OrderedField F] : M126CoaxialMagneticGearSpec F :=
-  { N_in      := m126_nIn4 F
-    N_out     := m126_nOut44 F
-    N_mod     := m126_nMod48 F
+def magGr_benchmarkGearSpec (F : Type u) [OrderedField F] : MagGrCoaxialGearSpec F :=
+  { N_in      := magGr_nIn4 F
+    N_out     := magGr_nOut44 F
+    N_mod     := magGr_nMod48 F
     h_in_pos  := four_pos
-    h_out_pos := (m126_concrete_4_44_48_spec_valid (F := F)).2.2.1
-    h_mod_sum := (m126_concrete_4_44_48_spec_valid (F := F)).2.2.2 }
+    h_out_pos := (magGr_concrete_4_44_48_spec_valid (F := F)).2.2.1
+    h_mod_sum := (magGr_concrete_4_44_48_spec_valid (F := F)).2.2.2 }
 
-/-- **Theorem 126.12 (`invented_m126_concrete_magnetic_gear_11_to_1_and_12_to_1_rational_witness`)**:
+/-- **Theorem 126.12 (`invented_magGr_concrete_magnetic_gear_11_to_1_and_12_to_1_rational_witness`)**:
     Concrete rational witness over ANY `OrderedField F` (`N_in = 4, N_out = 44, N_mod = 48`)
     simultaneously verifying:
     1. `11:1` counter-rotating stationary-modulator gear & torque ratio (`44 / 4 = 11`),
@@ -5446,75 +5446,75 @@ def m126_benchmarkGearSpec (F : Type u) [OrderedField F] : M126CoaxialMagneticGe
     3. Exact 3-port CVT differential kinematic & mechanical power balance `0` at `(13, 1, 2)`, and
     4. Nondestructive `|τ| ≤ τ_max` (`sq τ ≤ sq τ_max`, `-τ_max ≤ τ ≤ τ_max`) overload slip
        protection at the `(3/5, 4/5)` load angle for every `0 < τ_max`. -/
-theorem invented_m126_concrete_magnetic_gear_11_to_1_and_12_to_1_rational_witness
+theorem invented_magGr_concrete_magnetic_gear_11_to_1_and_12_to_1_rational_witness
     (k_tau tau_max : F) (h_tmax : (0 : F) < tau_max) :
-    let g := m126_benchmarkGearSpec F
-    m126_stationaryModGearRatio g = m126_n11 F ∧
-    (m126_planetaryCarrierGearRatio g = m126_n12 F ∧ m126_n11 F < m126_n12 F) ∧
-    (m126_threePortPhaseLockResidual
-       (m126_nIn4 F) (m126_nOut44 F) (m126_nMod48 F) (m126_n13 F) 1 2 = 0 ∧
-     m126_threePortMechPower
-       (k_tau * m126_nIn4 F) (k_tau * m126_nOut44 F) (-(k_tau * m126_nMod48 F))
-       (m126_n13 F) 1 2 = 0) ∧
-    (sq (m126_synchronousTorque tau_max ((4 : F) / m126_five F)) ≤ sq tau_max ∧
-     -tau_max ≤ m126_synchronousTorque tau_max ((4 : F) / m126_five F) ∧
-     m126_synchronousTorque tau_max ((4 : F) / m126_five F) ≤ tau_max) := by
-  have h_valid := m126_concrete_4_44_48_spec_valid (F := F)
-  have h_std : m126_stationaryModGearRatio (m126_benchmarkGearSpec F) = m126_n11 F := by
-    unfold m126_stationaryModGearRatio m126_benchmarkGearSpec m126_nOut44 m126_nIn4
-    exact mul_div_cancel_right (m126_n11 F) four_ne_zero
-  have h_plan : m126_planetaryCarrierGearRatio (m126_benchmarkGearSpec F) = m126_n12 F := by
-    unfold m126_planetaryCarrierGearRatio m126_benchmarkGearSpec m126_nMod48 m126_nIn4
-    exact mul_div_cancel_right (m126_n12 F) four_ne_zero
-  have h_11_lt_12 : m126_n11 F < m126_n12 F := by
+    let g := magGr_benchmarkGearSpec F
+    magGr_stationaryModGearRatio g = magGr_n11 F ∧
+    (magGr_planetaryCarrierGearRatio g = magGr_n12 F ∧ magGr_n11 F < magGr_n12 F) ∧
+    (magGr_threePortPhaseLockResidual
+       (magGr_nIn4 F) (magGr_nOut44 F) (magGr_nMod48 F) (magGr_n13 F) 1 2 = 0 ∧
+     magGr_threePortMechPower
+       (k_tau * magGr_nIn4 F) (k_tau * magGr_nOut44 F) (-(k_tau * magGr_nMod48 F))
+       (magGr_n13 F) 1 2 = 0) ∧
+    (sq (magGr_synchronousTorque tau_max ((4 : F) / magGr_five F)) ≤ sq tau_max ∧
+     -tau_max ≤ magGr_synchronousTorque tau_max ((4 : F) / magGr_five F) ∧
+     magGr_synchronousTorque tau_max ((4 : F) / magGr_five F) ≤ tau_max) := by
+  have h_valid := magGr_concrete_4_44_48_spec_valid (F := F)
+  have h_std : magGr_stationaryModGearRatio (magGr_benchmarkGearSpec F) = magGr_n11 F := by
+    unfold magGr_stationaryModGearRatio magGr_benchmarkGearSpec magGr_nOut44 magGr_nIn4
+    exact mul_div_cancel_right (magGr_n11 F) four_ne_zero
+  have h_plan : magGr_planetaryCarrierGearRatio (magGr_benchmarkGearSpec F) = magGr_n12 F := by
+    unfold magGr_planetaryCarrierGearRatio magGr_benchmarkGearSpec magGr_nMod48 magGr_nIn4
+    exact mul_div_cancel_right (magGr_n12 F) four_ne_zero
+  have h_11_lt_12 : magGr_n11 F < magGr_n12 F := by
     rw [← h_valid.1]
     have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
-    have h1 := OrderedField.add_lt_add_left h01 (m126_n11 F)
+    have h1 := OrderedField.add_lt_add_left h01 (magGr_n11 F)
     rw [add_zero] at h1
     exact h1
   have h_cvt_kin :
-      m126_threePortPhaseLockResidual
-        (m126_nIn4 F) (m126_nOut44 F) (m126_nMod48 F) (m126_n13 F) 1 2 = 0 := by
-    unfold m126_threePortPhaseLockResidual m126_n13
+      magGr_threePortPhaseLockResidual
+        (magGr_nIn4 F) (magGr_nOut44 F) (magGr_nMod48 F) (magGr_n13 F) 1 2 = 0 := by
+    unfold magGr_threePortPhaseLockResidual magGr_n13
     have h_sum_speeds :
-        m126_nIn4 F * (m126_n12 F + 1) + m126_nOut44 F * 1 = m126_nMod48 F * 2 := by
-      calc m126_nIn4 F * (m126_n12 F + 1) + m126_nOut44 F * 1
-        _ = m126_nIn4 F * m126_n12 F + (m126_nIn4 F + m126_nOut44 F) := by
+        magGr_nIn4 F * (magGr_n12 F + 1) + magGr_nOut44 F * 1 = magGr_nMod48 F * 2 := by
+      calc magGr_nIn4 F * (magGr_n12 F + 1) + magGr_nOut44 F * 1
+        _ = magGr_nIn4 F * magGr_n12 F + (magGr_nIn4 F + magGr_nOut44 F) := by
             rw [mul_add, mul_one, mul_one, add_assoc]
-        _ = m126_nMod48 F + m126_nMod48 F := by
+        _ = magGr_nMod48 F + magGr_nMod48 F := by
             rw [← h_valid.2.2.2]
-            unfold m126_nMod48 m126_nIn4
-            rw [mul_comm (4 : F) (m126_n12 F)]
-        _ = m126_nMod48 F * (1 + 1) := by rw [mul_add, mul_one]
+            unfold magGr_nMod48 magGr_nIn4
+            rw [mul_comm (4 : F) (magGr_n12 F)]
+        _ = magGr_nMod48 F * (1 + 1) := by rw [mul_add, mul_one]
     rw [h_sum_speeds, sub_self]
-  have h_4_ne : m126_nIn4 F ≠ 0 := four_ne_zero
-  have h_44_ne : m126_nOut44 F ≠ 0 := ne_of_gt h_valid.2.2.1
-  have h_48_ne : m126_nMod48 F ≠ 0 := by
+  have h_4_ne : magGr_nIn4 F ≠ 0 := four_ne_zero
+  have h_44_ne : magGr_nOut44 F ≠ 0 := ne_of_gt h_valid.2.2.1
+  have h_48_ne : magGr_nMod48 F ≠ 0 := by
     rw [h_valid.2.2.2]
     exact ne_of_gt (add_pos four_pos h_valid.2.2.1)
   have h_cvt_pwr :=
-    invented_m126_three_port_magnetic_differential_cvt_power_split_conservation
-      (tau_in := k_tau * m126_nIn4 F)
-      (tau_out := k_tau * m126_nOut44 F)
-      (tau_mod := -(k_tau * m126_nMod48 F))
+    invented_magGr_three_port_magnetic_differential_cvt_power_split_conservation
+      (tau_in := k_tau * magGr_nIn4 F)
+      (tau_out := k_tau * magGr_nOut44 F)
+      (tau_mod := -(k_tau * magGr_nMod48 F))
       h_4_ne h_44_ne h_48_ne h_cvt_kin
       (by rw [mul_div_cancel_right k_tau h_4_ne, mul_div_cancel_right k_tau h_44_ne])
       (by
         rw [mul_div_cancel_right k_tau h_44_ne,
-            (m126_div_neg_and_add_split (k_tau * m126_nMod48 F) h_48_ne).1,
+            (magGr_div_neg_and_add_split (k_tau * magGr_nMod48 F) h_48_ne).1,
             mul_div_cancel_right k_tau h_48_ne, neg_neg])
   have h_clutch :=
-    invented_m126_intrinsic_nondestructive_overload_slip_clutch_safety_bound
+    invented_magGr_intrinsic_nondestructive_overload_slip_clutch_safety_bound
       (tau_max := tau_max) (t_load := (1 : F) / 2) (tau_shock := tau_max) (t_relock := (0 : F))
       h_tmax
   have h2_ne : (2 : F) ≠ 0 := ne_of_gt two_pos
   have h4_ne : (4 : F) ≠ 0 := ne_of_gt four_pos
-  have h5_ne : m126_five F ≠ 0 := by
-    have h5_pos : (0 : F) < m126_five F := by
-      unfold m126_five; exact add_pos four_pos OrderedField.zero_lt_one
+  have h5_ne : magGr_five F ≠ 0 := by
+    have h5_pos : (0 : F) < magGr_five F := by
+      unfold magGr_five; exact add_pos four_pos OrderedField.zero_lt_one
     exact ne_of_gt h5_pos
-  have h_sin_45 : m126_wSin ((1 : F) / 2) = (4 : F) / m126_five F := by
-    unfold m126_wSin sq
+  have h_sin_45 : magGr_wSin ((1 : F) / 2) = (4 : F) / magGr_five F := by
+    unfold magGr_wSin sq
     have h_half_sq : ((1 : F) / 2) * ((1 : F) / 2) = (1 : F) / 4 := by
       rw [div_eq_mul_inv, div_eq_mul_inv, mul_mul_mul_comm, one_mul]
       have h22 : (2 : F) * 2 = 4 := by show ((1 : F) + 1) * ((1 : F) + 1) = (1 + 1) + (1 + 1); rw [add_mul, one_mul]
@@ -5524,24 +5524,24 @@ theorem invented_m126_concrete_magnetic_gear_11_to_1_and_12_to_1_rational_witnes
             ← mul_assoc (inv 2) 2 2, inv_mul_cancel h2_ne, one_mul, inv_mul_cancel h2_ne]
       rw [hinv]
     have h_num : (2 : F) * ((1 : F) / 2) = 1 := mul_div_cancel_left 1 h2_ne
-    have h_den : (1 : F) + (1 : F) / 4 = m126_five F / 4 := by
+    have h_den : (1 : F) + (1 : F) / 4 = magGr_five F / 4 := by
       apply eq_of_mul_right_cancel h4_ne
-      rw [add_mul, one_mul, div_mul_cancel 1 h4_ne, div_mul_cancel (m126_five F) h4_ne]
+      rw [add_mul, one_mul, div_mul_cancel 1 h4_ne, div_mul_cancel (magGr_five F) h4_ne]
       rfl
     rw [h_half_sq, h_num, h_den]
-    have h54_ne : m126_five F / 4 ≠ 0 := fun h => h5_ne (by
+    have h54_ne : magGr_five F / 4 ≠ 0 := fun h => h5_ne (by
       have hm := congrArg (· * 4) h
       dsimp only at hm
-      rw [div_mul_cancel (m126_five F) h4_ne, zero_mul] at hm
+      rw [div_mul_cancel (magGr_five F) h4_ne, zero_mul] at hm
       exact hm)
     apply eq_of_mul_right_cancel h5_ne
-    calc (1 : F) / (m126_five F / 4) * m126_five F
-      _ = (1 : F) / (m126_five F / 4) * ((m126_five F / 4) * 4) := by
-          rw [div_mul_cancel (m126_five F) h4_ne]
-      _ = ((1 : F) / (m126_five F / 4) * (m126_five F / 4)) * 4 := by
+    calc (1 : F) / (magGr_five F / 4) * magGr_five F
+      _ = (1 : F) / (magGr_five F / 4) * ((magGr_five F / 4) * 4) := by
+          rw [div_mul_cancel (magGr_five F) h4_ne]
+      _ = ((1 : F) / (magGr_five F / 4) * (magGr_five F / 4)) * 4 := by
           rw [← mul_assoc]
       _ = 4 := by rw [div_mul_cancel 1 h54_ne, one_mul]
-      _ = (4 / m126_five F) * m126_five F := (div_mul_cancel 4 h5_ne).symm
+      _ = (4 / magGr_five F) * magGr_five F := (div_mul_cancel 4 h5_ne).symm
   exact ⟨h_std, ⟨h_plan, h_11_lt_12⟩, ⟨h_cvt_kin, h_cvt_pwr.1⟩,
          ⟨by rw [← h_sin_45]; exact h_clutch.2.2.1,
           by rw [← h_sin_45]; exact h_clutch.2.2.2.1,
@@ -5569,7 +5569,7 @@ def m127InductorEnergy (L I : F) : F := ((1 : F) / 2) * (L * sq I)
 /-- **Theorem 127.1 (Isotropic Round-Rotor Zero Reluctance Torque — Rare-Earth-Free Baseline No-Go)**:
     A smooth isotropic iron rotor (`L_d = L_q`) produces identically zero reluctance torque (`0`)
     for every pole-pair count `p` and all stator currents `(i_d, i_q)`. -/
-theorem invented_m127_isotropic_round_rotor_zero_reluctance_torque_nogo
+theorem invented_synRm_isotropic_round_rotor_zero_reluctance_torque_nogo
     (p L_0 i_d i_q : F) :
     m127ReluctanceTorque p L_0 L_0 i_d i_q = 0 := by
   unfold m127ReluctanceTorque
@@ -5578,7 +5578,7 @@ theorem invented_m127_isotropic_round_rotor_zero_reluctance_torque_nogo
 /-- **Theorem 127.2 (Multi-Barrier Anisotropic `SynRM` Strictly Positive Rare-Earth-Free Torque)**:
     Carving air/flux barriers in a pure laminated steel rotor so `L_q < L_d` produces strictly positive
     electromagnetic torque (`0 < τ_rel`) for all `0 < p, 0 < i_d, 0 < i_q` without a single gram of rare-earth magnets! -/
-theorem invented_m127_multi_barrier_anisotropic_synrm_strict_positive_reluctance_torque
+theorem invented_synRm_multi_barrier_anisotropic_synrm_strict_positive_reluctance_torque
     {p L_d L_q i_d i_q : F}
     (hp : (0 : F) < p) (h_sal : L_q < L_d)
     (hid : (0 : F) < i_d) (hiq : (0 : F) < i_q) :
@@ -5592,7 +5592,7 @@ theorem invented_m127_multi_barrier_anisotropic_synrm_strict_positive_reluctance
     Under fixed stator copper-loss budget `sq i_d + sq i_q = sq I_s` (`L_q < L_d`, `0 < p`),
     `m127ReluctanceTorque p L_d L_q i_d i_q ≤ ((3 / 4) * p) * ((L_d - L_q) * sq I_s)`, with
     equality achieved when `i_d = i_q` (`sq i_d = sq I_s / 2`)! -/
-theorem invented_m127_synrm_maximum_torque_per_ampere_45_degree_current_split
+theorem invented_synRm_synrm_maximum_torque_per_ampere_45_degree_current_split
     {p L_d L_q i_d i_q I_s : F}
     (hp : (0 : F) < p) (h_sal : L_q < L_d)
     (h_curr : sq i_d + sq i_q = sq I_s) :
@@ -5634,7 +5634,7 @@ theorem invented_m127_synrm_maximum_torque_per_ampere_45_degree_current_split
 /-- **Theorem 127.4 (`SynRM` Intrinsic Power-Factor Saliency Monotonicity `(ξ - 1)/(ξ + 1)`)**:
     For saliency ratios `1 < ξ_1 < ξ_2`, the maximum intrinsic power-factor metric `f(ξ) = (ξ - 1) / (ξ + 1)`
     satisfies `0 < f(ξ_1) < f(ξ_2) < 1`! -/
-theorem invented_m127_synrm_intrinsic_power_factor_saliency_ratio_ceiling
+theorem invented_synRm_synrm_intrinsic_power_factor_saliency_ratio_ceiling
     {xi_1 xi_2 : F}
     (h1 : (1 : F) < xi_1) (h12 : xi_1 < xi_2) :
     let pf := fun x : F => (x - 1) / (x + 1)
@@ -5699,7 +5699,7 @@ theorem invented_m127_synrm_intrinsic_power_factor_saliency_ratio_ceiling
     Placing inexpensive abundant ferrite magnets (`ψ_f = L_q * i_q > 0`) opposing `q`-axis armature reaction
     cancels reactive `q`-axis flux `ψ_q = L_q * i_q - ψ_f = 0` identically while strictly increasing shaft
     torque over pure `SynRM` (`τ_SynRM < τ_PMaSynRM`) with zero rare-earth elements! -/
-theorem invented_m127_ferrite_assisted_pma_synrm_q_axis_flux_cancellation_unity_pf
+theorem invented_synRm_ferrite_assisted_pma_synrm_q_axis_flux_cancellation_unity_pf
     {p L_d L_q i_d i_q : F}
     (hp : (0 : F) < p) (hLq : (0 : F) < L_q)
     (hid : (0 : F) < i_d) (hiq : (0 : F) < i_q) :
@@ -5720,7 +5720,7 @@ theorem invented_m127_ferrite_assisted_pma_synrm_q_axis_flux_cancellation_unity_
     In an unbiased core (`B(I) = k_B * I` with `k_B > 0`), restricting unipolar DC-DC current `0 ≤ I` to
     `|B(I)| ≤ B_sat` caps peak current at `I_sat0 = B_sat / k_B`, leaving the entire negative B-H half-span
     `[-B_sat, 0)` unused (`0 ≤ B(I)` for all `0 ≤ I`)! -/
-theorem invented_m127_unbiased_core_unipolar_inductor_half_bh_quadrant_bottleneck_nogo
+theorem invented_synRm_unbiased_core_unipolar_inductor_half_bh_quadrant_bottleneck_nogo
     {k_B B_sat I : F}
     (hk : (0 : F) < k_B) (hI_nonneg : (0 : F) ≤ I) (hB_cap : k_B * I ≤ B_sat) :
     (0 : F) ≤ k_B * I ∧ I ≤ B_sat / k_B := by
@@ -5746,7 +5746,7 @@ theorem invented_m127_unbiased_core_unipolar_inductor_half_bh_quadrant_bottlenec
     across the full unipolar window `0 ≤ I ≤ 2 * I_sat0` (`I_sat0 = B_sat / k_B`), **doubling peak current
     and quadrupling peak stored inductive energy `m127InductorEnergy L (2 * I_sat0) = 4 * m127InductorEnergy L I_sat0`**
     in the exact same physical core volume! -/
-theorem invented_m127_reverse_pm_prebiased_core_doubles_current_quadruples_stored_energy
+theorem invented_synRm_reverse_pm_prebiased_core_doubles_current_quadruples_stored_energy
     {L k_B B_sat : F}
     (hL : (0 : F) < L) (hk : (0 : F) < k_B) (hB : (0 : F) < B_sat) :
     let I_sat0 := B_sat / k_B
@@ -5791,7 +5791,7 @@ theorem invented_m127_reverse_pm_prebiased_core_doubles_current_quadruples_store
     Choosing reverse bias `B_0 = k_B * ((I_max + I_min) / 2)` centers `B(I) = k_B * I - B_0` symmetrically
     between `-k_B * (I_max - I_min) / 2` and `+k_B * (I_max - I_min) / 2`, cutting peak `B` below the
     unbiased peak `k_B * I_max` whenever `0 < I_min < I_max`! -/
-theorem invented_m127_optimal_partial_prebias_for_dc_offset_plus_ac_ripple
+theorem invented_synRm_optimal_partial_prebias_for_dc_offset_plus_ac_ripple
     {k_B I_min I_max : F}
     (hk : (0 : F) < k_B) (hmin : (0 : F) < I_min) (hlt : I_min < I_max) :
     let B_0 := k_B * ((I_max + I_min) / 2)
@@ -5837,7 +5837,7 @@ theorem invented_m127_optimal_partial_prebias_for_dc_offset_plus_ac_ripple
     Since saturation ampere-turn limit satisfies `N_t * I_pk = ΔB_max * A_core * (1 / (μ_0 ...))` (i.e.
     `A_core = (L * I_pk) / (N_t * ΔB_max)`), doubling usable flux swing from `B_sat` to `2 * B_sat` cuts
     required magnetic core cross-sectional area `A_core` in **half** (`A_biased = A_unbiased / 2`)! -/
-theorem invented_m127_reverse_pm_bias_core_volume_halving_at_fixed_current_spec
+theorem invented_synRm_reverse_pm_bias_core_volume_halving_at_fixed_current_spec
     {Phi_pk B_sat : F}
     (hPhi : (0 : F) < Phi_pk) (hB : (0 : F) < B_sat) :
     let A_unbiased := Phi_pk / B_sat
@@ -5873,7 +5873,7 @@ theorem invented_m127_reverse_pm_bias_core_volume_halving_at_fixed_current_spec
     Keeping all permanent magnets stationary on the liquid-cooled stator while a passive salient iron rotor
     alternates permeance paths toggles stator-coil linked flux from `+Φ_m` to `-Φ_m`, delivering **`2×` the
     flux swing (`ΔΦ_fspm = 2 * Φ_m > Φ_m = ΔΦ_homopolar`)** of a unipolar homopolar machine! -/
-theorem invented_m127_stator_mounted_flux_switching_bipolar_flux_reversal_doubling
+theorem invented_synRm_stator_mounted_flux_switching_bipolar_flux_reversal_doubling
     {Phi_m : F} (hPhi : (0 : F) < Phi_m) :
     let dPhi_fspm := Phi_m - (-Phi_m)
     let dPhi_unipolar := Phi_m - 0
@@ -5890,7 +5890,7 @@ theorem invented_m127_stator_mounted_flux_switching_bipolar_flux_reversal_doubli
     Replacing a carbon-fiber/titanium-sleeved high-speed SPM rotor (`P_total_spm = P_stator + P_sleeve_eddy`,
     `0 < P_sleeve_eddy`) with a solid/laminated magnet-free salient rotor (`P_sleeve = 0`) strictly reduces
     high-speed electromagnetic loss at identical stator loss `P_stator`! -/
-theorem invented_m127_passive_iron_rotor_zero_magnet_centrifugal_sleeve_loss
+theorem invented_synRm_passive_iron_rotor_zero_magnet_centrifugal_sleeve_loss
     {P_stator P_sleeve : F} (hs : (0 : F) < P_sleeve) :
     P_stator + 0 < P_stator + P_sleeve := by
   rw [add_zero]
@@ -5903,7 +5903,7 @@ theorem invented_m127_passive_iron_rotor_zero_magnet_centrifugal_sleeve_loss
     yields parallel `d`-axis permeability `μ_d = (μ_fe + μ_0) / 2` and series `q`-axis harmonic permeability
     `μ_q = (2 * μ_fe * μ_0) / (μ_fe + μ_0)`, guaranteeing **`μ_q < μ_d`** with exact difference
     `μ_d - μ_q = sq (μ_fe - μ_0) / (2 * (μ_fe + μ_0)) > 0`! -/
-theorem invented_m127_axially_laminated_anisotropic_rotor_saliency_bound
+theorem invented_synRm_axially_laminated_anisotropic_rotor_saliency_bound
     {mu_fe mu_0 : F}
     (hfe : (0 : F) < mu_fe) (h0 : (0 : F) < mu_0) (hne : mu_fe ≠ mu_0) :
     let mu_d := (mu_fe + mu_0) / 2
@@ -5961,7 +5961,7 @@ theorem invented_m127_axially_laminated_anisotropic_rotor_saliency_bound
     Pulsing low-coercivity `AlNiCo` magnetization down to `ψ_cruise` at highway speed sets steady-state
     flux-weakening current `i_d_fw = 0` (`P_cu_memory = R_s * sq i_q`), strictly beating fixed-flux `NdFeB`
     flux-weakening loss `R_s * (sq i_d_fw + sq i_q)` for any `R_s > 0` and `i_d_fw ≠ 0`! -/
-theorem invented_m127_alnico_variable_flux_memory_motor_eliminates_cruise_flux_weakening_loss
+theorem invented_synRm_alnico_variable_flux_memory_motor_eliminates_cruise_flux_weakening_loss
     {R_s i_d_fw i_q : F}
     (hR : (0 : F) < R_s) (hid : i_d_fw ≠ 0) :
     R_s * sq i_q < R_s * (sq i_d_fw + sq i_q) := by
@@ -5972,7 +5972,7 @@ theorem invented_m127_alnico_variable_flux_memory_motor_eliminates_cruise_flux_w
 /-- **Theorem 127.14 (Wound-Field / Brushless-Excited Synchronous Motor Zero Coasting Spin Loss)**:
     Turning rotor field current `i_f = 0` (`ψ_rotor = L_m * 0 = 0`) during EV highway coasting zeroes both
     open-circuit back-EMF `ω * ψ_rotor = 0` and open-circuit stator iron eddy loss `G_fe * sq (ω * ψ_rotor) = 0`! -/
-theorem invented_m127_wound_field_zero_excitation_eliminates_coasting_iron_drag
+theorem invented_synRm_wound_field_zero_excitation_eliminates_coasting_iron_drag
     (G_fe omega L_m : F) :
     let psi_rotor := L_m * (0 : F)
     (omega * psi_rotor = 0) ∧ (G_fe * sq (omega * psi_rotor) = 0) := by
@@ -5984,7 +5984,7 @@ theorem invented_m127_wound_field_zero_excitation_eliminates_coasting_iron_drag
 /-- **Theorem 127.15 (`SynRM` Quadratic Peak-Overload Torque Scaling Beats Linear PM Scaling `k < k^2`)**:
     Under short-duration inverter burst current `k_ov * I_rated` (`1 < k_ov`), unsaturated reluctance torque
     scales by `sq k_ov`, strictly exceeding the linear `k_ov` scaling of pure permanent-magnet torque! -/
-theorem invented_m127_reluctance_torque_quadratic_overload_burst_advantage
+theorem invented_synRm_reluctance_torque_quadratic_overload_burst_advantage
     {tau_0 k_ov : F}
     (ht : (0 : F) < tau_0) (hk1 : (1 : F) < k_ov) :
     k_ov * tau_0 < sq k_ov * tau_0 := by
@@ -6001,13 +6001,13 @@ theorem invented_m127_reluctance_torque_quadratic_overload_burst_advantage
     2. `50/50` steel-air laminated rotor (`μ_fe = 3, μ_0 = 1`) achieves `μ_q = 3/2 < 2 = μ_d`,
     3. `FSPM` stator-cooled bipolar switching doubles flux swing from `1` to `2`, and
     4. `PMa-SynRM` ferrite boost zeroes reactive `q`-axis flux! -/
-theorem invented_m127_concrete_rare_earth_free_synrm_and_fourfold_prebiased_inductor_witness :
+theorem invented_synRm_concrete_rare_earth_free_synrm_and_fourfold_prebiased_inductor_witness :
     (m127InductorEnergy (2 : F) (2 * ((1 : F) / 1)) = 4 * m127InductorEnergy 2 ((1 : F) / 1)) ∧
     (((2 : F) * ((3 : F) * 1)) / ((3 : F) + 1) < ((3 : F) + 1) / 2) ∧
     (((1 : F) - (-(1 : F))) = 2 * ((1 : F) - 0)) ∧
     (((1 : F) * 1) - ((1 : F) * 1) = 0) := by
   have h01 : (0 : F) < (1 : F) := OrderedField.zero_lt_one
-  have h1 := (invented_m127_reverse_pm_prebiased_core_doubles_current_quadruples_stored_energy two_pos h01 h01).2.2.1
+  have h1 := (invented_synRm_reverse_pm_prebiased_core_doubles_current_quadruples_stored_energy two_pos h01 h01).2.2.1
   have h3_ne1 : (3 : F) ≠ 1 := by
     have h13 : (1 : F) < 3 := by
       show (1 : F) < (1 + 1) + 1
@@ -6015,8 +6015,8 @@ theorem invented_m127_concrete_rare_earth_free_synrm_and_fourfold_prebiased_indu
       have hb := OrderedField.add_lt_add_left ha 1
       rw [add_zero, add_comm 1 (1 + 1)] at hb; exact hb
     exact (ne_of_gt h13)
-  have h2 := (invented_m127_axially_laminated_anisotropic_rotor_saliency_bound three_pos h01 h3_ne1).2
-  have h3 := (invented_m127_stator_mounted_flux_switching_bipolar_flux_reversal_doubling h01).1
+  have h2 := (invented_synRm_axially_laminated_anisotropic_rotor_saliency_bound three_pos h01 h3_ne1).2
+  have h3 := (invented_synRm_stator_mounted_flux_switching_bipolar_flux_reversal_doubling h01).1
   exact ⟨h1, h2, h3, sub_self _⟩
 
 end RareEarthFreeReluctanceAndPreBiasedFourfoldEnergyMagneticsModule
@@ -6041,7 +6041,7 @@ def m128SphDipoleNum (mu_0 mu_1 mu_2 V_1 V_2 : F) : F :=
     When core and shell share one homogeneous permeability `μ_1 = μ_2 = μ`, the 2D exterior dipole
     numerator reduces to `(2 * μ) * (μ - μ_0) * R2_sq`, which vanishes (`0 < μ`, `0 < R2_sq`) **if and only if
     `μ = μ_0`** (empty air, providing zero interior magnetic shielding)! -/
-theorem invented_m128_homogeneous_shell_external_dipole_distortion_impossibility_nogo
+theorem invented_magClk_homogeneous_shell_external_dipole_distortion_impossibility_nogo
     {mu_0 mu R1_sq R2_sq : F}
     (hmu : (0 : F) < mu) (hR2 : (0 : F) < R2_sq) :
     (m128CylDipoleNum mu_0 mu mu R1_sq R2_sq = ((2 * mu) * (mu - mu_0)) * R2_sq) ∧
@@ -6073,7 +6073,7 @@ theorem invented_m128_homogeneous_shell_external_dipole_distortion_impossibility
     **strictly positive** exterior dipole distortion `(μ_fe - μ_0) / (μ_fe + μ_0) > 0`, whereas a solid
     diamagnetic/Meissner cylinder (`μ_sc = 0`) produces a **strictly negative** exterior dipole distortion
     `(0 - μ_0) / (0 + μ_0) = -1 < 0`! -/
-theorem invented_m128_mu_metal_vs_superconductor_opposite_sign_dipole_scattering_duality
+theorem invented_magClk_mu_metal_vs_superconductor_opposite_sign_dipole_scattering_duality
     {mu_0 mu_fe : F}
     (h0 : (0 : F) < mu_0) (hfe : mu_0 < mu_fe) :
     ((0 : F) < (mu_fe - mu_0) / (mu_fe + mu_0)) ∧
@@ -6100,7 +6100,7 @@ theorem invented_m128_mu_metal_vs_superconductor_opposite_sign_dipole_scattering
     1. Requires strictly paramagnetic/ferromagnetic positive permeability `μ_0 < μ_2` (no negative-index material!), AND
     2. Makes the exterior scattered dipole numerator **`m128CylDipoleNum mu_0 0 mu_2 R1_sq R2_sq = 0` IDENTICALLY**
        (zero magnetic field distortion anywhere outside `r > R_2`)! -/
-theorem invented_m128_gomory_cylindrical_bilayer_antimagnet_exact_dc_cloak_theorem
+theorem invented_magClk_gomory_cylindrical_bilayer_antimagnet_exact_dc_cloak_theorem
     {mu_0 R1_sq R2_sq : F}
     (h0 : (0 : F) < mu_0) (hR1 : (0 : F) < R1_sq) (hlt : R1_sq < R2_sq) :
     let mu_2 := (mu_0 * (R2_sq + R1_sq)) / (R2_sq - R1_sq)
@@ -6155,7 +6155,7 @@ theorem invented_m128_gomory_cylindrical_bilayer_antimagnet_exact_dc_cloak_theor
     shell (`V_1 < V_2 = R_2³`), setting **`μ_2 = (μ_0 * (2 * V_2 + V_1)) / (2 * (V_2 - V_1))`**
     satisfies `μ_0 < μ_2` and makes the 3D exterior scattered dipole moment **`m128SphDipoleNum mu_0 0 mu_2 V_1 V_2 = 0`
     IDENTICALLY**! -/
-theorem invented_m128_spherical_3d_bilayer_antimagnet_exact_dc_cloak_theorem
+theorem invented_magClk_spherical_3d_bilayer_antimagnet_exact_dc_cloak_theorem
     {mu_0 V_1 V_2 : F}
     (h0 : (0 : F) < mu_0) (hV1 : (0 : F) < V_1) (hlt : V_1 < V_2) :
     let mu_2 := (mu_0 * (2 * V_2 + V_1)) / (2 * (V_2 - V_1))
@@ -6222,7 +6222,7 @@ theorem invented_m128_spherical_3d_bilayer_antimagnet_exact_dc_cloak_theorem
     Because Kelvin magnetostatic pull force in an inhomogeneous external field gradient `(g_x, g_y, g_z)`
     equals `(m_dipole * g_x, m_dipole * g_y, m_dipole * g_z)`, canceling `m_dipole = 0` zeroes all three
     force components `(0, 0, 0)` simultaneously! -/
-theorem invented_m128_cloak_zero_net_magnetic_force_in_external_field_gradient
+theorem invented_magClk_cloak_zero_net_magnetic_force_in_external_field_gradient
     (g_x g_y g_z : F) :
     let m_dip : F := 0
     (m_dip * g_x = 0) ∧ (m_dip * g_y = 0) ∧ (m_dip * g_z = 0) := by
@@ -6234,7 +6234,7 @@ theorem invented_m128_cloak_zero_net_magnetic_force_in_external_field_gradient
     As the outer ferromagnetic shell becomes thinner (`R_1 < R_2a < R_2b`), required cloak permeability
     `μ_2(R_2) = μ_0 * (sq R_2 + sq R_1) / (sq R_2 - sq R_1)` strictly increases (`μ_2(R_2b) < μ_2(R_2a)`),
     quantifying the exact thickness-vs-permeability trade-off! -/
-theorem invented_m128_thin_shell_cloak_permeability_thickness_tradeoff
+theorem invented_magClk_thin_shell_cloak_permeability_thickness_tradeoff
     {mu_0 R1_sq R2a_sq R2b_sq : F}
     (h0 : (0 : F) < mu_0) (hR1 : (0 : F) < R1_sq)
     (ha : R1_sq < R2a_sq) (hab : R2a_sq < R2b_sq) :
@@ -6299,7 +6299,7 @@ theorem invented_m128_thin_shell_cloak_permeability_thickness_tradeoff
     For an uncooled conductive copper screen with `R_cu > 0, L_cu > 0` at AC frequency `ω > 0`, effective
     interior flux penetration factor `sq R_cu / (sq R_cu + sq (ω * L_cu))` satisfies `0 < factor < 1` and
     monotonically approaches the ideal `μ_1 = 0` Meissner limit as `ω` increases! -/
-theorem invented_m128_eddy_current_copper_ferrite_ac_antimagnet_without_cryogenics
+theorem invented_magClk_eddy_current_copper_ferrite_ac_antimagnet_without_cryogenics
     {R_cu L_cu w_1 w_2 : F}
     (hR : (0 : F) < R_cu) (hL : (0 : F) < L_cu)
     (hw1 : (0 : F) < w_1) (hw12 : w_1 < w_2) :
@@ -6351,7 +6351,7 @@ theorem invented_m128_eddy_current_copper_ferrite_ac_antimagnet_without_cryogeni
     Pairing azimuthal high-permeability laminations `μ_θ = α * μ_0` (`1 < α`) with radial diamagnetic fins
     `μ_r = μ_0 / α` preserves exact vacuum geometric-mean product `μ_r * μ_θ = sq μ_0` while focusing
     interior core flux by factor `α > 1`! -/
-theorem invented_m128_transformation_magnetics_anisotropic_concentrator_product_invariance
+theorem invented_magClk_transformation_magnetics_anisotropic_concentrator_product_invariance
     {mu_0 alpha B_0 : F}
     (h0 : (0 : F) < mu_0) (ha1 : (1 : F) < alpha) (hB : (0 : F) < B_0) :
     let mu_r := mu_0 / alpha
@@ -6370,7 +6370,7 @@ theorem invented_m128_transformation_magnetics_anisotropic_concentrator_product_
 /-- **Theorem 128.9 (Active Helmholtz Feedback Cancellation Room-Scale DC Shielding)**:
     Closed-loop magnetic feedback `B_in = B_ext - G_loop * B_in` (`0 < G_loop`) solves uniquely to
     `B_in = B_ext / (1 + G_loop)` with `|B_in|² < |B_ext|²` for every `B_ext ≠ 0`, working down to `0 Hz` DC! -/
-theorem invented_m128_active_helmholtz_feedback_cancellation_dc_shielding
+theorem invented_magClk_active_helmholtz_feedback_cancellation_dc_shielding
     {B_ext G_loop : F}
     (hG : (0 : F) < G_loop) (hB : B_ext ≠ 0) :
     let B_in := B_ext / ((1 : F) + G_loop)
@@ -6416,7 +6416,7 @@ theorem invented_m128_active_helmholtz_feedback_cancellation_dc_shielding
 /-- **Theorem 128.10 (Multi-Zone Active Degaussing Exterior Dipole Signature Nullification)**:
     Energizing `K` hull degaussing coils with `m_coil k = -(m_hull k)` cancels the total exterior
     magnetic dipole signature `finSum K (fun k => m_hull k + m_coil k) = 0` identically! -/
-theorem invented_m128_multi_zone_active_degaussing_exterior_dipole_nullification
+theorem invented_magClk_multi_zone_active_degaussing_exterior_dipole_nullification
     {K : Nat} (m_hull : Fin K → F) :
     finSum K (fun k => m_hull k + (-(m_hull k))) = 0 := by
   have hz : ∀ k : Fin K, m_hull k + (-(m_hull k)) = 0 := fun k => add_neg_cancel (m_hull k)
@@ -6427,7 +6427,7 @@ theorem invented_m128_multi_zone_active_degaussing_exterior_dipole_nullification
     Splitting shielding material into two air-gapped concentric shells with individual attenuation factors
     `2 < S_1` and `2 < S_2` yields multiplicative attenuation `S_1 * S_2` strictly exceeding additive
     single-shell attenuation `S_1 + S_2` (`S_1 + S_2 < S_1 * S_2`)! -/
-theorem invented_m128_double_layer_nested_mu_metal_multiplicative_shielding_gain
+theorem invented_magClk_double_layer_nested_mu_metal_multiplicative_shielding_gain
     {S_1 S_2 : F}
     (h1 : (2 : F) < S_1) (h2 : (2 : F) < S_2) :
     S_1 + S_2 < S_1 * S_2 := by
@@ -6462,7 +6462,7 @@ theorem invented_m128_double_layer_nested_mu_metal_multiplicative_shielding_gain
 /-- **Theorem 128.12 (Cloak Permeability Manufacturing Tolerance Quadratic Scattered Energy Bound)**:
     Perturbing ideal cylindrical cloak permeability `μ_2_opt` by small `δμ` perturbs the dipole factor
     proportionally to `δμ`, so scattered exterior magnetic energy scales quadratically with `sq δμ`! -/
-theorem invented_m128_cloak_permeability_mismatch_linear_dipole_residual
+theorem invented_magClk_cloak_permeability_mismatch_linear_dipole_residual
     {mu_0 R1_sq R2_sq d_mu : F}
     (hlt : R1_sq < R2_sq) :
     let mu_opt := (mu_0 * (R2_sq + R1_sq)) / (R2_sq - R1_sq)
@@ -6500,7 +6500,7 @@ theorem invented_m128_cloak_permeability_mismatch_linear_dipole_residual
     Across a normal-flux-blocking `μ_1 = 0` screen (`B_normal(R_1) = 0`), any internal magnet flux loop
     closes strictly inside `r < R_1` (`Φ_escaped = 0`), simultaneously shielding internal sensors from
     ambient fields AND hiding internal permanent magnets from outside magnetometers! -/
-theorem invented_m128_bidirectional_cloak_contains_internal_magnetic_sources
+theorem invented_magClk_bidirectional_cloak_contains_internal_magnetic_sources
     (Phi_internal : F) :
     let t_screen : F := 0
     t_screen * Phi_internal = 0 :=
@@ -6511,7 +6511,7 @@ theorem invented_m128_bidirectional_cloak_contains_internal_magnetic_sources
     counter-wound shield coil of equal and opposite dipole moment `m_2 = -m_1` at larger radius³ `V_2 > V_1`:
     1. Cancels the far-field exterior `1/r³` magnetic dipole moment **`m_1 + m_2 = 0` identically**, YET
     2. Retains **strictly positive central bore magnetic field `B_bore = k_0 * (m_1 / V_1 + m_2 / V_2) > 0`**! -/
-theorem invented_m128_actively_shielded_mri_dual_coil_zero_far_dipole_positive_bore_field
+theorem invented_magClk_actively_shielded_mri_dual_coil_zero_far_dipole_positive_bore_field
     {k_0 m_1 V_1 V_2 : F}
     (hk : (0 : F) < k_0) (hm : (0 : F) < m_1)
     (hV1 : (0 : F) < V_1) (hlt : V_1 < V_2) :
@@ -6544,7 +6544,7 @@ theorem invented_m128_actively_shielded_mri_dual_coil_zero_far_dipole_positive_b
 /-- **Theorem 128.15 (Split-Ring Resonator (`SRR`) Metamaterial Negative Effective Permeability Band `μ_eff < 0`)**:
     For filling fraction `0 < F_fill < 1` in the resonant frequency band `sq w_0 < sq w < sq w_0 / (1 - F_fill)`,
     effective magnetic permeability `μ_eff = 1 - (F_fill * sq w) / (sq w - sq w_0)` is **strictly negative (`μ_eff < 0`)**! -/
-theorem invented_m128_metamaterial_negative_effective_permeability_split_ring_resonance
+theorem invented_magClk_metamaterial_negative_effective_permeability_split_ring_resonance
     {F_fill w_0_sq w_sq : F}
     (hw_lo : w_0_sq < w_sq)
     (hw_hi : (1 - F_fill) * w_sq < w_0_sq) :
@@ -6574,7 +6574,7 @@ theorem invented_m128_metamaterial_negative_effective_permeability_split_ring_re
     1. 2D Cylindrical cloak at `μ_2 = 5 / 3 > 1` yields **`m128CylDipoleNum 1 0 (5/3) 1 4 = 0`**,
     2. 3D Spherical cloak at `μ_2 = 17 / 14 > 1` yields **`m128SphDipoleNum 1 0 (17/14) 1 8 = 0`**, AND
     3. Actively shielded MRI (`V_1 = 1, V_2 = 8`) zeroes far-field dipole while retaining `7/8 > 0` bore field! -/
-theorem invented_m128_concrete_cylindrical_5_over_3_and_spherical_17_over_14_cloak_witness :
+theorem invented_magClk_concrete_cylindrical_5_over_3_and_spherical_17_over_14_cloak_witness :
     let five : F := 4 + 1
     let eight : F := 4 + 4
     let fourteen : F := (4 + 4) + (4 + 2)
@@ -6590,7 +6590,7 @@ theorem invented_m128_concrete_cylindrical_5_over_3_and_spherical_17_over_14_clo
       show (((1 : F) + 1) + (1 + 1)) - 1 = (1 + 1) + 1
       rw [← add_assoc ((1 : F) + 1) 1 1, add_sub_cancel]
     rw [h4m1]; exact three_pos
-  have hc := invented_m128_gomory_cylindrical_bilayer_antimagnet_exact_dc_cloak_theorem h01 h01 h14
+  have hc := invented_magClk_gomory_cylindrical_bilayer_antimagnet_exact_dc_cloak_theorem h01 h01 h14
   have h4m1 : (4 : F) - 1 = 3 := by
     show (((1 : F) + 1) + (1 + 1)) - 1 = (1 + 1) + 1
     rw [← add_assoc ((1 : F) + 1) 1 1, add_sub_cancel]
@@ -6599,7 +6599,7 @@ theorem invented_m128_concrete_cylindrical_5_over_3_and_spherical_17_over_14_clo
   rw [h1m, h4m1] at hc2
   have h18 : (1 : F) < 4 + 4 := OrderedField.lt_trans h14 (by
     apply lt_of_sub_pos; rw [add_sub_cancel]; exact four_pos)
-  have hs := invented_m128_spherical_3d_bilayer_antimagnet_exact_dc_cloak_theorem h01 h01 h18
+  have hs := invented_magClk_spherical_3d_bilayer_antimagnet_exact_dc_cloak_theorem h01 h01 h18
   have hs2 := hs.2
   have h_num17 : (1 : F) * (2 * (4 + 4) + 1) = ((4 + 4) + (4 + 4)) + 1 := by
     rw [one_mul]
@@ -6623,7 +6623,7 @@ theorem invented_m128_concrete_cylindrical_5_over_3_and_spherical_17_over_14_clo
           rw [add_comm (4 + 2 : F) 1, ← add_assoc (4 + 3 : F) 1 (4 + 2)]
       _ = (4 + 4) + (4 + 2) := by rw [add_assoc (4 : F) 3 1, h3p1]
   rw [h_num17, h_den14] at hs2
-  have hmri := invented_m128_actively_shielded_mri_dual_coil_zero_far_dipole_positive_bore_field h01 h01 h01 h18
+  have hmri := invented_magClk_actively_shielded_mri_dual_coil_zero_far_dipole_positive_bore_field h01 h01 h01 h18
   have hmri_pos := hmri.2.2
   rw [one_mul] at hmri_pos
   exact ⟨hc2, hs2, hmri.1, hmri_pos⟩
@@ -6642,7 +6642,7 @@ def m129StaticMutual (N_a N_b P_ab : F) : F := (N_a * N_b) * P_ab
 /-- **Theorem 129.1 (Static Linear Magnetic Core Lorentz Reciprocity — Ferrite-Free Static Gyrator No-Go)**:
     For any static linear magnetic core with symmetric permeance `P_12 = P_21`, mutual inductances
     satisfy `M_12 = M_21` identically, forbidding nonreciprocal antisymmetry `M_12 = -M_21 ≠ 0`! -/
-theorem invented_m129_static_symmetric_reluctance_transformer_reciprocity_nogo
+theorem invented_tmIsol_static_symmetric_reluctance_transformer_reciprocity_nogo
     (N_1 N_2 P_12 : F) :
     m129StaticMutual N_1 N_2 P_12 = m129StaticMutual N_2 N_1 P_12 := by
   unfold m129StaticMutual
@@ -6652,7 +6652,7 @@ theorem invented_m129_static_symmetric_reluctance_transformer_reciprocity_nogo
     Modulating two parallel magnetic reluctance bridges in spatial and temporal quadrature (`90°` pump shift
     `sin_90 = 1, cos_90 = 0`) generates antisymmetric sideband transimpedance `Z_12 = +g_m`, `Z_21 = -g_m`
     (`Z_12 + Z_21 = 0`, `Z_12 ≠ Z_21` for `g_m ≠ 0`) with **zero permanent magnets and zero microwave ferrites**! -/
-theorem invented_m129_time_modulated_quadrature_inductance_bridge_exact_skew_gyrator
+theorem invented_tmIsol_time_modulated_quadrature_inductance_bridge_exact_skew_gyrator
     {w_0 dM : F} (hw : w_0 ≠ 0) (hdM : dM ≠ 0) :
     let g_m := w_0 * dM
     let Z_12 := g_m
@@ -6681,7 +6681,7 @@ theorem invented_m129_time_modulated_quadrature_inductance_bridge_exact_skew_gyr
     2. Produces **unilateral total transfer matrix `Z_tot = [[R_0, 0], [2 g_0, R_0]]`** (`Z_12_tot = 0` exact
        zero reverse backaction with `Z_21_tot = 2 g_0 > 0` doubled forward magnetic coupling — operating
        unharmed inside multi-Tesla ambient fields that saturate every ferrite isolator)! -/
-theorem invented_m129_ferrite_free_magnetic_gyrator_transformer_unilateral_isolator
+theorem invented_tmIsol_ferrite_free_magnetic_gyrator_transformer_unilateral_isolator
     {g_0 : F} (hg : (0 : F) < g_0) (i_1 i_2 : F) :
     let Z12_tot := g_0 + (-g_0)
     let Z21_tot := g_0 + g_0
@@ -6699,7 +6699,7 @@ theorem invented_m129_ferrite_free_magnetic_gyrator_transformer_unilateral_isola
 /-- **Theorem 129.4 (Traveling-Wave Permeability Modulation Nonreciprocal Doppler Wavenumber Split)**:
     In a transmission line whose magnetic inductance is modulated by traveling wave `cos(q x - Ω t)`
     (`q ≠ 0, v_m ≠ 0`), forward-propagating and backward-propagating phase shifts split by `2 * (q * v_m) ≠ 0`! -/
-theorem invented_m129_traveling_wave_permeability_doppler_nonreciprocal_phase_split
+theorem invented_tmIsol_traveling_wave_permeability_doppler_nonreciprocal_phase_split
     {k_0 q v_m : F} (hq : q ≠ 0) (hv : v_m ≠ 0) :
     let k_fwd := k_0 + q * v_m
     let k_bwd := k_0 - q * v_m
@@ -6726,7 +6726,7 @@ theorem invented_m129_traveling_wave_permeability_doppler_nonreciprocal_phase_sp
     mechanical Newton acceleration `F_mag = M_mass * du_dt` induces electrical current
     `i_elec = (M_mass / sq K_bl) * dv_elec_dt`, synthesizing an **exact passive electrical capacitor
     `C_motional = M_mass / sq K_bl > 0`** from pure mechanical inertia! -/
-theorem invented_m129_lorentz_motional_emf_voice_coil_synthesizes_electrical_capacitance
+theorem invented_tmIsol_lorentz_motional_emf_voice_coil_synthesizes_electrical_capacitance
     {K_bl M_mass du_dt : F}
     (hK : (0 : F) < K_bl) (hM : (0 : F) < M_mass) :
     let dv_elec_dt := K_bl * du_dt
@@ -6754,7 +6754,7 @@ theorem invented_m129_lorentz_motional_emf_voice_coil_synthesizes_electrical_cap
 /-- **Theorem 129.6 (Piezomagnetic + Hall-Gyrator Hybrid Passive Magnet-Bias-Matched Directional Coupler)**:
     Matching reciprocal coupling `g_T` and gyrator coupling `g_G` (`g_T = g_G`) zeroes reverse coupling
     iff `g_T = g_G` (`g_T - g_G = 0 ↔ g_T = g_G`). -/
-theorem invented_m129_hybrid_transformer_gyrator_reverse_isolation_matching_iff
+theorem invented_tmIsol_hybrid_transformer_gyrator_reverse_isolation_matching_iff
     (g_T g_G : F) :
     (g_T - g_G = 0) ↔ (g_T = g_G) :=
   sub_eq_zero_iff
@@ -6763,7 +6763,7 @@ theorem invented_m129_hybrid_transformer_gyrator_reverse_isolation_matching_iff
     Conventional permanent-magnet back-EMF `e_alpha = -ω_r * ψ_m * sin_th`, `e_beta = ω_r * ψ_m * cos_th`
     collapses identically to `(0, 0)` at standstill `ω_r = 0` for EVERY rotor angle `(cos_th, sin_th)`,
     rendering `0-RPM` shaft angle completely unobservable from back-EMF! -/
-theorem invented_m129_back_emf_zero_speed_observability_collapse_nogo
+theorem invented_tmIsol_back_emf_zero_speed_observability_collapse_nogo
     (psi_m cos_th sin_th : F) :
     let omega_r : F := 0
     (-(omega_r * psi_m * sin_th) = 0) ∧ (omega_r * psi_m * cos_th = 0) := by
@@ -6776,7 +6776,7 @@ theorem invented_m129_back_emf_zero_speed_observability_collapse_nogo
     unit carrier flux step `(1, 0)` at `0 RPM` yields stator current response
     `i_alpha = L_avg_inv + ΔL_inv * cos_2th`, `i_beta = ΔL_inv * sin_2th` (`ΔL_inv > 0`), from which
     `((i_alpha - L_avg_inv) / ΔL_inv, i_beta / ΔL_inv) = (cos_2th, sin_2th)` is recovered **100% exactly at `0 RPM`**! -/
-theorem invented_m129_high_frequency_saliency_injection_zero_rpm_angle_observability
+theorem invented_tmIsol_high_frequency_saliency_injection_zero_rpm_angle_observability
     {L_avg_inv dL_inv : F} (hdL : (0 : F) < dL_inv) (cos_2th sin_2th : F) :
     let i_alpha := L_avg_inv + dL_inv * cos_2th
     let i_beta  := dL_inv * sin_2th
@@ -6793,7 +6793,7 @@ theorem invented_m129_high_frequency_saliency_injection_zero_rpm_angle_observabi
     Sending equal positive `+I_pulse` vs. negative `-I_pulse` (`0 < I_pulse`) along the detected `d`-axis
     adds (`ψ_0 + Δψ`) vs. opposes (`ψ_0 - Δψ`) residual/bias saturation (`0 < β_sat`), making incremental
     inductances strictly unequal `L_inc(+I_pulse) < L_inc(-I_pulse)` (`L_0 - β_sat I_pulse < L_0 + β_sat I_pulse`)! -/
-theorem invented_m129_magnetic_saturation_polarity_pulse_resolves_180_degree_ambiguity
+theorem invented_tmIsol_magnetic_saturation_polarity_pulse_resolves_180_degree_ambiguity
     {L_0 beta_sat I_pulse : F}
     (hb : (0 : F) < beta_sat) (hI : (0 : F) < I_pulse) :
     let L_pos := L_0 - beta_sat * I_pulse
@@ -6818,7 +6818,7 @@ theorem invented_m129_magnetic_saturation_polarity_pulse_resolves_180_degree_amb
     For a solenoid with inductance `L(x) = K_mag / (x_0 + x)` (`K_mag > 0, x_0 + x > 0`) driven by supply
     `V_dc > 0`, PWM current slew rate `S(x) = V_dc / L(x) = (V_dc / K_mag) * (x_0 + x)` recovers mechanical
     plunger displacement **`x = (K_mag / V_dc) * S(x) - x_0` with `100%` algebraic exactness and zero extra sensor wires**! -/
-theorem invented_m129_solenoid_plunger_air_gap_exact_recovery_from_pwm_ripple_slope
+theorem invented_tmIsol_solenoid_plunger_air_gap_exact_recovery_from_pwm_ripple_slope
     {K_mag V_dc x_0 x : F}
     (hK : (0 : F) < K_mag) (hV : (0 : F) < V_dc) (hx : (0 : F) < x_0 + x) :
     let L_x := K_mag / (x_0 + x)
@@ -6849,7 +6849,7 @@ theorem invented_m129_solenoid_plunger_air_gap_exact_recovery_from_pwm_ripple_sl
     When probe lift-off `h_lift` and subsurface crack depth `d_crack` map to `(ΔR, ΔX) = (a_11 h + a_12 d, a_21 h + a_22 d)`
     with non-zero phase determinant `det = a_11 * a_22 - a_12 * a_21 ≠ 0`, Cramer projection
     `(a_11 * ΔX - a_21 * ΔR) / det = d_crack` extracts exact crack depth **100% invariant to probe lift-off `h_lift`**! -/
-theorem invented_m129_eddy_current_nde_liftoff_immune_subsurface_crack_extraction
+theorem invented_tmIsol_eddy_current_nde_liftoff_immune_subsurface_crack_extraction
     {a_11 a_12 a_21 a_22 : F}
     (h_det : a_11 * a_22 - a_12 * a_21 ≠ 0)
     (h_lift d_crack : F) :
@@ -6876,7 +6876,7 @@ theorem invented_m129_eddy_current_nde_liftoff_immune_subsurface_crack_extractio
 /-- **Theorem 129.12 (Villari Magnetoelastic Stress-Permeability Contactless Bolt-Tension Sensing)**:
     Under Villari magnetoelastic coupling `L_bolt(σ) = L_0 + γ_v * σ` (`γ_v ≠ 0`), measuring inductance shift
     `ΔL = L_bolt(σ) - L_0` recovers internal mechanical tensile stress `σ = ΔL / γ_v` contactlessly! -/
-theorem invented_m129_villari_magnetoelastic_contactless_stress_recovery
+theorem invented_tmIsol_villari_magnetoelastic_contactless_stress_recovery
     {gamma_v : F} (hg : gamma_v ≠ 0) (L_0 sigma_stress : F) :
     ((L_0 + gamma_v * sigma_stress) - L_0) / gamma_v = sigma_stress := by
   rw [add_comm L_0 (gamma_v * sigma_stress), add_sub_cancel,
@@ -6886,7 +6886,7 @@ theorem invented_m129_villari_magnetoelastic_contactless_stress_recovery
     Driving two antiparallel cubic-saturating cores `Φ(H) = μ_1 H - β H³` (`Φ(-H) = -Φ(H)`) with `+H_exc`
     and `-H_exc` in ambient DC field `H_ext` cancels `100%` of the large drive waveform when `H_ext = 0` and
     yields differential sum `Φ(H_ext + H_exc) + Φ(H_ext - H_exc) = 2 * H_ext * (μ_1 - β (sq H_ext + 3 * sq H_exc))`! -/
-theorem invented_m129_differential_fluxgate_drive_cancellation_and_ambient_extraction
+theorem invented_tmIsol_differential_fluxgate_drive_cancellation_and_ambient_extraction
     (mu_1 beta H_exc : F) :
     let Phi := fun H : F => mu_1 * H - beta * (H * sq H)
     Phi (0 + H_exc) + Phi (0 - H_exc) = 0 := by
@@ -6904,7 +6904,7 @@ theorem invented_m129_differential_fluxgate_drive_cancellation_and_ambient_extra
     Controlling saturable reactor impedance from `X_unsat` down to `X_sat < X_unsat` (`0 ≤ X_sat < X_unsat`,
     load `R_L > 0`) boosts load power fraction `R_L² / (R_L² + X²)` strictly monotonically without a single
     semiconductor switch (impervious to EMP and `500 °C` furnace/nuclear environments)! -/
-theorem invented_m129_saturable_reactor_mag_amp_semiconductor_free_power_modulation
+theorem invented_tmIsol_saturable_reactor_mag_amp_semiconductor_free_power_modulation
     {R_L X_sat X_unsat : F}
     (hR : (0 : F) < R_L) (hX0 : (0 : F) ≤ X_sat) (hlt : X_sat < X_unsat) :
     sq R_L / (sq R_L + sq X_unsat) < sq R_L / (sq R_L + sq X_sat) := by
@@ -6946,7 +6946,7 @@ theorem invented_m129_saturable_reactor_mag_amp_semiconductor_free_power_modulat
     Averaging 4 orthogonal contact-permutation phases `(V_H + V_off1, V_H - V_off1, V_H + V_off2, V_H - V_off2)`
     cancels arbitrary Wheatstone bridge geometric/piezoresistive offsets `(V_off1, V_off2)` to **`0`**,
     recovering `V_H` cleanly down to micro-Tesla DC fields! -/
-theorem invented_m129_spinning_current_hall_four_phase_exact_offset_cancellation
+theorem invented_tmIsol_spinning_current_hall_four_phase_exact_offset_cancellation
     (V_H V_off1 V_off2 : F) :
     (((V_H + V_off1) + (V_H - V_off1)) + ((V_H + V_off2) + (V_H - V_off2))) / 4 = V_H := by
   have hc : ∀ a b : F, (a + b) + (a - b) = 2 * a := by
@@ -6965,7 +6965,7 @@ theorem invented_m129_spinning_current_hall_four_phase_exact_offset_cancellation
     2. `0-RPM` saliency `(3/5, 4/5)` exact angle extraction + saturation polarity disambiguation,
     3. 2-wire solenoid plunger position recovery (`x = 3`), and
     4. 4-phase spinning-current Hall offset elimination! -/
-theorem invented_m129_concrete_ferrite_free_isolator_and_zero_rpm_self_sensing_witness :
+theorem invented_tmIsol_concrete_ferrite_free_isolator_and_zero_rpm_self_sensing_witness :
     let five : F := 4 + 1
     (((1 : F) + (-(1 : F)) = 0) ∧ ((0 : F) < (1 : F) + 1)) ∧
     ((((1 : F) + 2 * ((3 : F) / five)) - 1) / 2 = (3 : F) / five) ∧
@@ -6973,12 +6973,12 @@ theorem invented_m129_concrete_ferrite_free_isolator_and_zero_rpm_self_sensing_w
     (((((2 : F) + 3) + (2 - 3)) + ((2 + 4) + (2 - 4))) / 4 = 2) := by
   dsimp only
   have h01 : (0 : F) < (1 : F) := OrderedField.zero_lt_one
-  have h_iso := invented_m129_ferrite_free_magnetic_gyrator_transformer_unilateral_isolator h01 1 1
-  have h_sal := (invented_m129_high_frequency_saliency_injection_zero_rpm_angle_observability
+  have h_iso := invented_tmIsol_ferrite_free_magnetic_gyrator_transformer_unilateral_isolator h01 1 1
+  have h_sal := (invented_tmIsol_high_frequency_saliency_injection_zero_rpm_angle_observability
     (L_avg_inv := 1) two_pos ((3 : F) / (4 + 1)) ((4 : F) / (4 + 1))).1
-  have h_sol := (invented_m129_solenoid_plunger_air_gap_exact_recovery_from_pwm_ripple_slope
+  have h_sol := (invented_tmIsol_solenoid_plunger_air_gap_exact_recovery_from_pwm_ripple_slope
     two_pos h01 (add_pos h01 three_pos)).2
-  have h_hall := invented_m129_spinning_current_hall_four_phase_exact_offset_cancellation (2 : F) 3 4
+  have h_hall := invented_tmIsol_spinning_current_hall_four_phase_exact_offset_cancellation (2 : F) 3 4
   exact ⟨⟨h_iso.2.1, h_iso.2.2⟩, h_sal, h_sol, h_hall⟩
 
 end FerriteFreeNonreciprocalMagneticsAndZeroRpmSelfSensingModule
@@ -7000,7 +7000,7 @@ def m130ThieleVy (alpha_d G F_x : F) : F := -((G * F_x) / (sq alpha_d + sq G))
     and an adjacent down-to-up wall (`q = -1`, `v_2 = -μ_w H_ext`) satisfy `v_1 + v_2 = 0` and `v_1 ≠ v_2`,
     changing inter-wall spacing `(x_2 + v_2 Δt) - (x_1 + v_1 Δt) ≠ x_2 - x_1` for every `Δt > 0` until
     neighboring magnetic bits collide and annihilate! -/
-theorem invented_m130_external_field_drive_opposite_domain_wall_velocity_annihilation_nogo
+theorem invented_dmiSot_external_field_drive_opposite_domain_wall_velocity_annihilation_nogo
     {mu_w H_ext dt : F}
     (hmu : (0 : F) < mu_w) (hH : H_ext ≠ 0) (hdt : (0 : F) < dt) (x_1 x_2 : F) :
     let v_1 := mu_w * H_ext
@@ -7054,7 +7054,7 @@ theorem invented_m130_external_field_drive_opposite_domain_wall_velocity_annihil
     Interfacial `DMI` locks internal Néel chirality `m_x = q_w * χ_dmi` (`q_w = +1` for `↑↓`, `q_w = -1` for `↓↑`),
     so `SOT` drive `v_w = γ_sot * (q_w * m_x) * J_c` gives **IDENTICAL velocity `v_ud = v_du = γ_sot * χ_dmi * J_c`
     and `100%` constant bit-to-bit spacing `(x_2 + v_du Δt) - (x_1 + v_ud Δt) = x_2 - x_1`** for ALL currents `J_c`! -/
-theorem invented_m130_chiral_dmi_spin_orbit_torque_unidirectional_domain_wall_racetrack
+theorem invented_dmiSot_chiral_dmi_spin_orbit_torque_unidirectional_domain_wall_racetrack
     (gamma_sot chi_dmi J_c dt x_1 x_2 : F) :
     let v_ud := gamma_sot * ((1 : F) * ((1 : F) * chi_dmi)) * J_c
     let v_du := gamma_sot * ((-(1 : F)) * ((-(1 : F)) * chi_dmi)) * J_c
@@ -7077,7 +7077,7 @@ theorem invented_m130_chiral_dmi_spin_orbit_torque_unidirectional_domain_wall_ra
     `α_d > 0`, and longitudinal drive `F_x ≠ 0`, `(v_x, v_y) = (m130ThieleVx, m130ThieleVy)` solves Thiele's
     vector balance `-G * v_y + α_d * v_x = F_x`, `G * v_x + α_d * v_y = 0`, AND forces **strictly non-zero
     transverse wall-crash velocity `v_y ≠ 0`**! -/
-theorem invented_m130_ferromagnetic_skyrmion_thiele_magnus_hall_deflection_nogo
+theorem invented_dmiSot_ferromagnetic_skyrmion_thiele_magnus_hall_deflection_nogo
     {alpha_d G F_x : F}
     (ha : (0 : F) < alpha_d) (hG : G ≠ 0) (hF : F_x ≠ 0) :
     let vx := m130ThieleVx alpha_d G F_x
@@ -7123,7 +7123,7 @@ theorem invented_m130_ferromagnetic_skyrmion_thiele_magnus_hall_deflection_nogo
     per-layer damping `α_d > 0` and per-layer longitudinal drive `F_x > 0` (`α_tot = 2 α_d`, `F_tot = 2 F_x`):
     1. Eliminates sideways deflection completely (**`v_y_SAF = 0` IDENTICALLY**), AND
     2. Moves **strictly FASTER forward (`v_x_FM < v_x_SAF = F_x / α_d`)** than an uncoupled ferromagnetic skyrmion! -/
-theorem invented_m130_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmion_hall_angle
+theorem invented_dmiSot_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmion_hall_angle
     {alpha_d G F_x : F}
     (ha : (0 : F) < alpha_d) (hG : G ≠ 0) (hF : (0 : F) < F_x) :
     let G_net := G + (-G)
@@ -7184,7 +7184,7 @@ theorem invented_m130_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmio
 /-- **Theorem 130.5 (Topological Skyrmion Winding Number Conservation Across Racetrack Cell Hopping)**:
     Hopping `Δq` topological skyrmions from segment `0` to segment `1` conserves total topological
     charge `(q_0 - Δq) + (q_1 + Δq) = q_0 + q_1` identically! -/
-theorem invented_m130_topological_skyrmion_charge_hop_conservation
+theorem invented_dmiSot_topological_skyrmion_charge_hop_conservation
     (q_0 q_1 dq_1 dq_2 : F) :
     ((q_0 - dq_1) + (q_1 + dq_1) = q_0 + q_1) ∧
     (((q_0 - dq_1) + dq_2) + ((q_1 + dq_1) - dq_2) = q_0 + q_1) := by
@@ -7197,7 +7197,7 @@ theorem invented_m130_topological_skyrmion_charge_hop_conservation
 /-- **Theorem 130.6 (Volatile Electronic Multi-Turn Encoder Blackout State Loss No-Go)**:
     A volatile CMOS turn counter that resets to `0` on power loss (`0 ≠ N_turns`) introduces a permanent
     multi-turn position error `|0 - N_turns| > 0` whenever `N_turns ≠ 0`! -/
-theorem invented_m130_volatile_electronic_encoder_blackout_multiturn_loss_nogo
+theorem invented_dmiSot_volatile_electronic_encoder_blackout_multiturn_loss_nogo
     {N_turns : F} (hN : N_turns ≠ 0) :
     (0 : F) ≠ N_turns ∧ (0 : F) < sq ((0 : F) - N_turns) :=
   ⟨fun h => hN h.symm, sq_pos_of_ne_zero (fun h => hN (by
@@ -7209,7 +7209,7 @@ theorem invented_m130_volatile_electronic_encoder_blackout_multiturn_loss_nogo
     during arbitrarily long facility blackouts!) sets differential GMR half-bridge resistances
     `R_plus = R_0 + k * dR`, `R_minus = R_0 - k * dR` (`R_0 > 0, dR ≠ 0`), uniquely recovering exact
     multi-turn count **`k = ((R_plus - R_minus) / (2 * dR))`** the instant readout power returns! -/
-theorem invented_m130_zero_power_gmr_spiral_domain_wall_multiturn_revolution_counter
+theorem invented_dmiSot_zero_power_gmr_spiral_domain_wall_multiturn_revolution_counter
     {dR : F} (hdR : dR ≠ 0) (R_0 k_turns : F) :
     let P_standby : F := (0 : F) * R_0
     let R_plus  := R_0 + k_turns * dR
@@ -7234,7 +7234,7 @@ theorem invented_m130_zero_power_gmr_spiral_domain_wall_multiturn_revolution_cou
     For any conventional velocity-proportional inductive sensor `V_ind(ω) = ω * Φ_pk` (`Φ_pk > 0`) feeding
     a comparator threshold `V_th > 0`, every slow creep speed `0 ≤ ω < V_th / Φ_pk` produces `V_ind(ω) < V_th`
     (missing revolutions completely during slow robot/valve creeping)! -/
-theorem invented_m130_conventional_inductive_pickup_creep_speed_dropout_nogo
+theorem invented_dmiSot_conventional_inductive_pickup_creep_speed_dropout_nogo
     {omega Phi_pk V_th : F}
     (hPhi : (0 : F) < Phi_pk) (h_slow : omega < V_th / Phi_pk) :
     omega * Phi_pk < V_th := by
@@ -7247,7 +7247,7 @@ theorem invented_m130_conventional_inductive_pickup_creep_speed_dropout_nogo
     avalanche time `τ_snap > 0` independent of external shaft angular velocity `ω_shaft` (`0 ≤ ω_shaft`),
     induced voltage `V_w = ΔΦ_w / τ_snap > 0` and delivered load energy `E_w = sq ΔΦ_w / (R_load * τ_snap) > 0`
     (`R_load > 0`) remain **strictly positive and constant even at `ω_shaft = 0` quasi-static creep**! -/
-theorem invented_m130_wiegand_wire_barkhausen_snap_speed_independent_pulse_energy
+theorem invented_dmiSot_wiegand_wire_barkhausen_snap_speed_independent_pulse_energy
     {dPhi_w tau_snap R_load : F}
     (hPhi : (0 : F) < dPhi_w) (htau : (0 : F) < tau_snap) (hR : (0 : F) < R_load)
     (omega_1 omega_2 : F) :
@@ -7266,7 +7266,7 @@ theorem invented_m130_wiegand_wire_barkhausen_snap_speed_independent_pulse_energ
     With asymmetric notch depinning thresholds `0 < H_fwd < H_bwd`, an AC magnetic clock of amplitude
     `H_fwd < H_clk < H_bwd` satisfies `0 < H_clk - H_fwd` (forward propagation unlocked) AND
     `H_clk - H_bwd < 0` (backward propagation strictly pinned)! -/
-theorem invented_m130_magnetic_ratchet_asymmetric_notch_unidirectional_shift
+theorem invented_dmiSot_magnetic_ratchet_asymmetric_notch_unidirectional_shift
     {H_fwd H_clk H_bwd : F}
     (hf : H_fwd < H_clk) (hb : H_clk < H_bwd) :
     (0 : F) < H_clk - H_fwd ∧ (H_clk - H_bwd < 0) := by
@@ -7279,7 +7279,7 @@ theorem invented_m130_magnetic_ratchet_asymmetric_notch_unidirectional_shift
     When all four `TMR` bridge arms drift by arbitrary positive thermal factor `0 < κ_T` (`R_p = κ_T R_0 (1 + δ)`,
     `R_ap = κ_T R_0 (1 - δ)` with `R_0 > 0`), differential bridge ratio
     `(R_p - R_ap) / (R_p + R_ap)` equals **`δ` identically, `100%` independent of `κ_T` and `R_0`**! -/
-theorem invented_m130_tmr_wheatstone_bridge_exact_temperature_drift_rejection
+theorem invented_dmiSot_tmr_wheatstone_bridge_exact_temperature_drift_rejection
     {kappa_T R_0 : F} (hk : (0 : F) < kappa_T) (hR : (0 : F) < R_0) (delta : F) :
     let R_p  := (kappa_T * R_0) * ((1 : F) + delta)
     let R_ap := (kappa_T * R_0) * ((1 : F) - delta)
@@ -7304,7 +7304,7 @@ theorem invented_m130_tmr_wheatstone_bridge_exact_temperature_drift_rejection
 /-- **Theorem 130.12 (Passive 3-Input All-Magnetic Majority Gate Exact Boolean Evaluation)**:
     Summing three unit spin-wave / domain-flux inputs `s_1, s_2, s_3 ∈ {-1, +1}` outputs strictly positive
     flux (`> 0`) for `2`-of-`3` or `3`-of-`3` `+1` inputs and strictly negative flux (`< 0`) for `2`-of-`3` `-1` inputs! -/
-theorem invented_m130_all_magnetic_three_input_majority_logic_gate :
+theorem invented_dmiSot_all_magnetic_three_input_majority_logic_gate :
     ((0 : F) < ((1 : F) + 1) + (-(1 : F))) ∧
     ((((-(1 : F)) + (-(1 : F))) + 1) < 0) := by
   have h01 : (0 : F) < (1 : F) := OrderedField.zero_lt_one
@@ -7319,7 +7319,7 @@ theorem invented_m130_all_magnetic_three_input_majority_logic_gate :
 /-- **Theorem 130.13 (Low-Damping Ferrimagnet Domain-Wall Mobility Scaling `α_1 < α_2 ⟹ v_2 < v_1`)**:
     Below Walker breakdown (`v = (γ Δ_w H) / α_G`), lowering Gilbert damping from `α_2` to `α_1` (`0 < α_1 < α_2`)
     strictly increases domain-wall velocity at fixed drive `γ Δ_w H > 0`! -/
-theorem invented_m130_low_gilbert_damping_domain_wall_velocity_enhancement
+theorem invented_dmiSot_low_gilbert_damping_domain_wall_velocity_enhancement
     {num a_1 a_2 : F}
     (hnum : (0 : F) < num) (ha1 : (0 : F) < a_1) (h12 : a_1 < a_2) :
     let v_dw1 := num / a_1
@@ -7343,31 +7343,31 @@ theorem invented_m130_low_gilbert_damping_domain_wall_velocity_enhancement
 
 /-- Two-sublattice RKKY antiferromagnetic exchange plus uniaxial anisotropy energy:
     `E_RKKY(m₁, m₂) = J_AF · m₁ m₂ + (K / 2) · (m₁² + m₂²)`. -/
-def m130_rkky_energy (J_AF K m_1 m_2 : F) : F :=
+def dmiSot_rkky_energy (J_AF K m_1 m_2 : F) : F :=
   J_AF * (m_1 * m_2) + (K / 2) * (sq m_1 + sq m_2)
 
 /-- On-axis 1D/3D point-dipole stray field amplitude `B_dip(m, r) = m / r³` (up to `μ₀/(2π)`). -/
-def m130_dipole_field (m r : F) : F :=
+def dmiSot_dipole_field (m r : F) : F :=
   m / (r * r * r)
 
 /-- **Theorem 130.14 (Synthetic-Antiferromagnet Zero Stray Dipole Crosstalk Between Dense Nanobits)**:
     Antiparallel coupled sublayers (`+m_0` and `-m_0`) cancel net external on-axis dipole stray field
     `B_dip(m_0, r) + B_dip(-m_0, r) = 0` at every radius `r > 0` while strictly lowering two-sublattice
     RKKY exchange energy relative to parallel alignment whenever `J_AF > 0` and `m_0 > 0`. -/
-theorem invented_m130_saf_bit_zero_stray_dipole_crosstalk
+theorem invented_dmiSot_saf_bit_zero_stray_dipole_crosstalk
     {J_AF K m_0 r : F}
     (hJ : (0 : F) < J_AF) (hm0 : (0 : F) < m_0) (hr : (0 : F) < r) :
-    m130_dipole_field m_0 r + m130_dipole_field (-m_0) r = 0 ∧
-    m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0 := by
+    dmiSot_dipole_field m_0 r + dmiSot_dipole_field (-m_0) r = 0 ∧
+    dmiSot_rkky_energy J_AF K m_0 (-m_0) < dmiSot_rkky_energy J_AF K m_0 m_0 := by
   have hr3_ne : r * r * r ≠ 0 :=
     ne_of_gt (OrderedField.mul_pos (OrderedField.mul_pos hr hr) hr)
-  have hdip : m130_dipole_field m_0 r + m130_dipole_field (-m_0) r = 0 := by
-    unfold m130_dipole_field
+  have hdip : dmiSot_dipole_field m_0 r + dmiSot_dipole_field (-m_0) r = 0 := by
+    unfold dmiSot_dipole_field
     apply eq_of_mul_right_cancel hr3_ne
     rw [add_mul, div_mul_cancel _ hr3_ne, div_mul_cancel _ hr3_ne,
         add_neg_cancel, zero_mul]
-  have hrkky : m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0 := by
-    unfold m130_rkky_energy
+  have hrkky : dmiSot_rkky_energy J_AF K m_0 (-m_0) < dmiSot_rkky_energy J_AF K m_0 m_0 := by
+    unfold dmiSot_rkky_energy
     apply lt_of_sub_pos
     have hdiff :
         (J_AF * (m_0 * m_0) + (K / 2) * (sq m_0 + sq m_0)) -
@@ -7390,7 +7390,7 @@ theorem invented_m130_saf_bit_zero_stray_dipole_crosstalk
 /-- **Theorem 130.15 (Self-Powered Wiegand Autonomous Non-Volatile FRAM/MRAM Write Energy Sufficiency)**:
     Whenever Wiegand snap flux `sq dPhi_w > E_nvm_write * (R_load * tau_snap)` (`R_load > 0, tau_snap > 0`),
     net surplus energy after writing non-volatile turn memory is strictly positive (`E_wiegand - E_nvm_write > 0`)! -/
-theorem invented_m130_wiegand_self_powered_nvm_write_energy_surplus
+theorem invented_dmiSot_wiegand_self_powered_nvm_write_energy_surplus
     {dPhi_w R_load tau_snap E_nvm : F}
     (hR : (0 : F) < R_load) (htau : (0 : F) < tau_snap)
     (h_suff : E_nvm * (R_load * tau_snap) < sq dPhi_w) :
@@ -7405,30 +7405,30 @@ theorem invented_m130_wiegand_self_powered_nvm_write_energy_surplus
   rw [hd]
   exact div_pos (sub_pos_of_lt h_suff) hden_pos
 
-/-- **Theorem 130.14b (`m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound`)**:
+/-- **Theorem 130.14b (`dmiSot_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound`)**:
     Genuine two-sublattice Synthetic Antiferromagnet (`SAF`) stability & far-field cancellation. -/
-theorem m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
+theorem dmiSot_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
     {J_AF K m_0 m_1 m_2 r delta : F}
     (hK : (0 : F) < K) (hKJ : K < J_AF) (hm0 : (0 : F) < m_0)
     (h_norm : sq m_1 + sq m_2 = 2 * sq m_0)
     (hr : (0 : F) < r) (hdelta : (0 : F) < delta) (hdr : delta ≤ r)
     (hm1_nn : (0 : F) ≤ m_1) :
-    (m130_rkky_energy J_AF K m_0 (-m_0) ≤ m130_rkky_energy J_AF K m_1 m_2) ∧
-    (m_1 + m_2 ≠ 0 → m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_1 m_2) ∧
-    (m130_rkky_energy J_AF K m_0 (-m_0) < 0 ∧
-     m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0) ∧
-    (m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) =
+    (dmiSot_rkky_energy J_AF K m_0 (-m_0) ≤ dmiSot_rkky_energy J_AF K m_1 m_2) ∧
+    (m_1 + m_2 ≠ 0 → dmiSot_rkky_energy J_AF K m_0 (-m_0) < dmiSot_rkky_energy J_AF K m_1 m_2) ∧
+    (dmiSot_rkky_energy J_AF K m_0 (-m_0) < 0 ∧
+     dmiSot_rkky_energy J_AF K m_0 (-m_0) < dmiSot_rkky_energy J_AF K m_0 m_0) ∧
+    (dmiSot_dipole_field m_1 r + dmiSot_dipole_field (-m_1) (r + delta) =
       (m_1 * delta * (3 * sq r + 3 * (r * delta) + sq delta)) /
       ((r * r * r) * ((r + delta) * (r + delta) * (r + delta)))) ∧
-    (m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) ≤
+    (dmiSot_dipole_field m_1 r + dmiSot_dipole_field (-m_1) (r + delta) ≤
       ((4 + 3 : F) * m_1 * delta) / ((r * r) * (r * r))) := by
   have hJ_pos : (0 : F) < J_AF := OrderedField.lt_trans hK hKJ
   have h2_pos : (0 : F) < (2 : F) := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
   have h2_ne : (2 : F) ≠ 0 := ne_of_gt h2_pos
   have h_e_diff :
-      m130_rkky_energy J_AF K m_1 m_2 - m130_rkky_energy J_AF K m_0 (-m_0) =
+      dmiSot_rkky_energy J_AF K m_1 m_2 - dmiSot_rkky_energy J_AF K m_0 (-m_0) =
       (J_AF / 2) * sq (m_1 + m_2) := by
-    unfold m130_rkky_energy
+    unfold dmiSot_rkky_energy
     have h_ap_norm : sq m_0 + sq (-m_0) = 2 * sq m_0 := by
       unfold sq; rw [neg_mul_neg, show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
     have h_ap_mul : m_0 * (-m_0) = -sq m_0 := by unfold sq; exact mul_neg m_0 m_0
@@ -7454,7 +7454,7 @@ theorem m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
         h_sq_sum, h_norm, mul_comm (J_AF * (m_1 * m_2 + sq m_0)) 2,
         ← mul_assoc 2 J_AF _, mul_comm 2 J_AF, mul_assoc J_AF 2 _,
         mul_add 2 (m_1 * m_2) (sq m_0), add_comm (2 * (m_1 * m_2)) (2 * sq m_0)]
-  have h_e_min_le : m130_rkky_energy J_AF K m_0 (-m_0) ≤ m130_rkky_energy J_AF K m_1 m_2 := by
+  have h_e_min_le : dmiSot_rkky_energy J_AF K m_0 (-m_0) ≤ dmiSot_rkky_energy J_AF K m_1 m_2 := by
     have hnn : (0 : F) ≤ (J_AF / 2) * sq (m_1 + m_2) :=
       mul_nonneg (le_of_lt (div_pos hJ_pos h2_pos)) (sq_nonneg (m_1 + m_2))
     rw [← h_e_diff] at hnn
@@ -7462,27 +7462,27 @@ theorem m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
     | inl hpos => exact le_of_lt (lt_of_sub_pos hpos)
     | inr heq => exact (le_iff_lt_or_eq _ _).mpr (Or.inr (sub_eq_zero_iff.mp heq.symm).symm)
   have h_e_min_lt : m_1 + m_2 ≠ 0 →
-      m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_1 m_2 := by
+      dmiSot_rkky_energy J_AF K m_0 (-m_0) < dmiSot_rkky_energy J_AF K m_1 m_2 := by
     intro hne
     apply lt_of_sub_pos
     rw [h_e_diff]
     exact OrderedField.mul_pos (div_pos hJ_pos h2_pos) (sq_pos_of_ne_zero hne)
-  have h_ap_eq : m130_rkky_energy J_AF K m_0 (-m_0) = (K - J_AF) * sq m_0 := by
-    unfold m130_rkky_energy
+  have h_ap_eq : dmiSot_rkky_energy J_AF K m_0 (-m_0) = (K - J_AF) * sq m_0 := by
+    unfold dmiSot_rkky_energy
     have h_ap_norm : sq m_0 + sq (-m_0) = 2 * sq m_0 := by
       unfold sq; rw [neg_mul_neg, show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
     rw [h_ap_norm, mul_neg, show m_0 * m_0 = sq m_0 from rfl,
         ← mul_assoc (K / 2) 2 (sq m_0), div_mul_cancel _ h2_ne,
         mul_neg J_AF (sq m_0), add_comm, ← sub_eq_add_neg, ← sub_mul]
-  have h_e_lt0 : m130_rkky_energy J_AF K m_0 (-m_0) < 0 := by
+  have h_e_lt0 : dmiSot_rkky_energy J_AF K m_0 (-m_0) < 0 := by
     rw [h_ap_eq, ← neg_sub J_AF K, neg_mul]
     have hpos : (0 : F) < (J_AF - K) * sq m_0 :=
       OrderedField.mul_pos (sub_pos_of_lt hKJ) (sq_pos_of_ne_zero (ne_of_gt hm0))
     have h := OrderedField.add_lt_add_left hpos (-((J_AF - K) * sq m_0))
     rw [neg_add_cancel, add_zero] at h; exact h
-  have h_e_lt_fm : m130_rkky_energy J_AF K m_0 (-m_0) < m130_rkky_energy J_AF K m_0 m_0 := by
-    have h_fm_eq : m130_rkky_energy J_AF K m_0 m_0 = (K + J_AF) * sq m_0 := by
-      unfold m130_rkky_energy
+  have h_e_lt_fm : dmiSot_rkky_energy J_AF K m_0 (-m_0) < dmiSot_rkky_energy J_AF K m_0 m_0 := by
+    have h_fm_eq : dmiSot_rkky_energy J_AF K m_0 m_0 = (K + J_AF) * sq m_0 := by
+      unfold dmiSot_rkky_energy
       have h_norm2 : sq m_0 + sq m_0 = 2 * sq m_0 := by
         rw [show (2 : F) = 1 + 1 from rfl, add_mul, one_mul]
       rw [h_norm2, ← mul_assoc (K / 2) 2 (sq m_0), div_mul_cancel _ h2_ne,
@@ -7548,10 +7548,10 @@ theorem m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
       show delta * (delta * delta) = delta * delta * delta; rw [mul_comm delta (delta * delta)]
     rw [ha, hb, hc]
   have h_dip_eq :
-      m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) =
+      dmiSot_dipole_field m_1 r + dmiSot_dipole_field (-m_1) (r + delta) =
       (m_1 * delta * (3 * sq r + 3 * (r * delta) + sq delta)) /
       ((r * r * r) * ((r + delta) * (r + delta) * (r + delta))) := by
-    unfold m130_dipole_field
+    unfold dmiSot_dipole_field
     have hden_ne : (r * r * r) * ((r + delta) * (r + delta) * (r + delta)) ≠ 0 :=
       mul_ne_zero hr3_ne hrd3_ne
     apply eq_of_mul_right_cancel hden_ne
@@ -7561,7 +7561,7 @@ theorem m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
         ← mul_assoc ((-m_1) / _) _ (r * r * r), div_mul_cancel _ hrd3_ne,
         neg_mul, ← sub_eq_add_neg, ← mul_sub, h_cube_diff, mul_assoc]
   have h_dip_bound :
-      m130_dipole_field m_1 r + m130_dipole_field (-m_1) (r + delta) ≤
+      dmiSot_dipole_field m_1 r + dmiSot_dipole_field (-m_1) (r + delta) ≤
       ((4 + 3 : F) * m_1 * delta) / ((r * r) * (r * r)) := by
     rw [h_dip_eq]
     have hr4_pos : (0 : F) < (r * r) * (r * r) :=
@@ -7711,10 +7711,10 @@ theorem m130_saf_antiparallel_rkky_minimum_and_farfield_quadrupole_bound
     | inr heq1 => rw [heq1]; exact h_step2
   exact ⟨h_e_min_le, h_e_min_lt, ⟨h_e_lt0, h_e_lt_fm⟩, h_dip_eq, h_dip_bound⟩
 
-/-- **Theorem 130.15b (`m130_wiegand_pulse_energy_from_faraday`)**:
+/-- **Theorem 130.15b (`dmiSot_wiegand_pulse_energy_from_faraday`)**:
     Derives Wiegand autonomous pulse energy directly from Faraday's law and the coil/load
     voltage divider over snap duration `τ > 0`. -/
-theorem m130_wiegand_pulse_energy_from_faraday
+theorem dmiSot_wiegand_pulse_energy_from_faraday
     {dPhi_w R_coil R_load tau : F}
     (hR_coil : (0 : F) ≤ R_coil) (hR_load : (0 : F) < R_load) (htau : (0 : F) < tau) :
     let R_total := R_coil + R_load
@@ -7774,7 +7774,7 @@ theorem m130_wiegand_pulse_energy_from_faraday
     2. `DMI + SOT` preserves inter-wall bit spacing identically,
     3. Zero-power GMR spiral recovers exact turn count `4`, and
     4. `TMR` bridge rejects `3×` thermal resistance drift completely! -/
-theorem invented_m130_concrete_saf_skyrmion_zero_hall_and_wiegand_battery_free_witness :
+theorem invented_dmiSot_concrete_saf_skyrmion_zero_hall_and_wiegand_battery_free_witness :
     (m130ThieleVy (2 * (1 : F)) ((1 : F) + (-(1 : F))) (2 * 1) = 0 ∧
      m130ThieleVx (1 : F) 1 1 < m130ThieleVx (2 * (1 : F)) ((1 : F) + (-(1 : F))) (2 * 1)) ∧
     ((((4 : F) + (1 : F) * 1) - (1 + 1 * 1)) = 4 - 1) ∧
@@ -7782,19 +7782,19 @@ theorem invented_m130_concrete_saf_skyrmion_zero_hall_and_wiegand_battery_free_w
     ((((3 : F) * 2) * (1 + ((1 : F) / 2)) - (3 * 2) * (1 - ((1 : F) / 2))) /
      (((3 : F) * 2) * (1 + ((1 : F) / 2)) + (3 * 2) * (1 - ((1 : F) / 2))) = (1 : F) / 2) := by
   have h01 : (0 : F) < (1 : F) := OrderedField.zero_lt_one
-  have hsaf := invented_m130_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmion_hall_angle
+  have hsaf := invented_dmiSot_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmion_hall_angle
     h01 (ne_of_gt h01) h01
   have h_sp : ((4 : F) + (1 : F) * 1) - (1 + 1 * 1) = 4 - 1 := by
-    have h := (invented_m130_chiral_dmi_spin_orbit_torque_unidirectional_domain_wall_racetrack
+    have h := (invented_dmiSot_chiral_dmi_spin_orbit_torque_unidirectional_domain_wall_racetrack
       (1 : F) 1 1 1 1 4).2
     have h1 : (1 : F) * ((-(1 : F)) * ((-(1 : F)) * 1)) * 1 = 1 := by
       rw [neg_mul (1 : F) 1, mul_one, neg_mul_neg, one_mul, one_mul, mul_one]
     have h2 : (1 : F) * ((1 : F) * ((1 : F) * 1)) * 1 = 1 := by
       rw [one_mul, one_mul, one_mul, mul_one]
     rw [h1, h2] at h; exact h
-  have hgmr := (invented_m130_zero_power_gmr_spiral_domain_wall_multiturn_revolution_counter
+  have hgmr := (invented_dmiSot_zero_power_gmr_spiral_domain_wall_multiturn_revolution_counter
     (ne_of_gt h01) 4 4).2
-  have htmr := invented_m130_tmr_wheatstone_bridge_exact_temperature_drift_rejection
+  have htmr := invented_dmiSot_tmr_wheatstone_bridge_exact_temperature_drift_rejection
     three_pos two_pos ((1 : F) / 2)
   exact ⟨⟨hsaf.2.1, hsaf.2.2.2⟩, h_sp, hgmr, htmr⟩
 
@@ -7815,7 +7815,7 @@ def m131MaxwellClampForce (Phi_gap mu_0 A_gap : F) : F :=
     conventional resistive coil (`R_coil > 0, I_hold ≠ 0`) burns strictly growing cumulative electrical
     energy `E_dc(T) = (R_coil * sq I_hold) * T` that exceeds ANY finite battery budget `E_budget` for
     all `T > E_budget / (R_coil * sq I_hold)`! -/
-theorem invented_m131_continuous_dc_electromagnet_static_holding_unbounded_joule_waste_nogo
+theorem invented_epmAmr_continuous_dc_electromagnet_static_holding_unbounded_joule_waste_nogo
     {R_coil I_hold E_budget T : F}
     (hR : (0 : F) < R_coil) (hI : I_hold ≠ 0)
     (hT : E_budget / (R_coil * sq I_hold) < T)
@@ -7836,7 +7836,7 @@ theorem invented_m131_continuous_dc_electromagnet_static_holding_unbounded_joule
     2. Delivers **strictly positive heavy clamping force `F_ON = m131MaxwellClampForce (2 * Φ_r) μ_0 A_gap > 0`**
        when `s_alnico = +1`, AND
     3. Releases completely to **`F_OFF = m131MaxwellClampForce 0 μ_0 A_gap = 0` IDENTICALLY** when `s_alnico = -1`! -/
-theorem invented_m131_dual_coercivity_electro_permanent_magnet_epm_zero_power_on_off_switching
+theorem invented_epmAmr_dual_coercivity_electro_permanent_magnet_epm_zero_power_on_off_switching
     {Phi_r mu_0 A_gap : F}
     (hPhi : (0 : F) < Phi_r) (hmu : (0 : F) < mu_0) (hA : (0 : F) < A_gap)
     (R_coil : F) :
@@ -7867,7 +7867,7 @@ theorem invented_m131_dual_coercivity_electro_permanent_magnet_epm_zero_power_on
     Whenever `0 < H_c_soft < H_pulse < H_c_hard`, the pulse exceeds soft coercivity (`H_pulse - H_c_soft > 0`)
     while maintaining strictly positive hard-magnet safety margin (`H_c_hard - H_pulse > 0`), with non-empty
     midpoint witness `H_pulse = (H_c_soft + H_c_hard) / 2`! -/
-theorem invented_m131_epm_selective_coercivity_midpoint_pulse_window
+theorem invented_epmAmr_epm_selective_coercivity_midpoint_pulse_window
     {H_c_soft H_c_hard : F} (hlt : H_c_soft < H_c_hard) :
     let H_pulse := (H_c_soft + H_c_hard) / 2
     H_c_soft < H_pulse ∧ H_pulse < H_c_hard := by
@@ -7901,7 +7901,7 @@ theorem invented_m131_epm_selective_coercivity_midpoint_pulse_window
     If clamping + unclamping an EPM requires fixed two-pulse energy `E_2pulse > 0` whereas a conventional
     electromagnet dissipates `P_dc > 0` continuously, then for EVERY holding time `T_hold > E_2pulse / P_dc`,
     EPM energy `E_2pulse + 0 * T_hold` is strictly smaller than `P_dc * T_hold`! -/
-theorem invented_m131_epm_crossover_time_beats_dc_electromagnet_for_all_longer_holds
+theorem invented_epmAmr_epm_crossover_time_beats_dc_electromagnet_for_all_longer_holds
     {E_2pulse P_dc T_hold : F}
     (hP : (0 : F) < P_dc) (hT : E_2pulse / P_dc < T_hold) :
     E_2pulse + (0 : F) * T_hold < P_dc * T_hold := by
@@ -7913,7 +7913,7 @@ theorem invented_m131_epm_crossover_time_beats_dc_electromagnet_for_all_longer_h
 /-- **Theorem 131.5 (EPM Power-Blackout Fail-Safe Crane & Fixture Workholding Invariance)**:
     Dropping coil current from `I = 0` to `I = 0` during a facility power blackout leaves EPM clamping
     force `100%` unchanged (`F_ON(blackout) = F_ON(powered)`), preventing catastrophic dropped industrial loads! -/
-theorem invented_m131_epm_power_blackout_fail_safe_workholding_retention
+theorem invented_epmAmr_epm_power_blackout_fail_safe_workholding_retention
     (Phi_r mu_0 A_gap k_coil : F) :
     m131MaxwellClampForce ((2 * Phi_r) + k_coil * 0) mu_0 A_gap =
     m131MaxwellClampForce (2 * Phi_r) mu_0 A_gap := by
@@ -7922,7 +7922,7 @@ theorem invented_m131_epm_power_blackout_fail_safe_workholding_retention
 /-- **Theorem 131.6 (Flux-Programmable Multi-Level EPM Continuous Zero-Power Grip Force Control)**:
     Programming partial `AlNiCo` remanence `α * Φ_r` (`-1 < α_1 < α_2`) yields strictly monotonic zero-power
     clamping forces `0 < F(α_1) < F(α_2)` for compliant delicate-to-heavy robotic gripping! -/
-theorem invented_m131_flux_programmable_multilevel_epm_monotonic_grip_force
+theorem invented_epmAmr_flux_programmable_multilevel_epm_monotonic_grip_force
     {Phi_r mu_0 A_gap a_1 a_2 : F}
     (hPhi : (0 : F) < Phi_r) (hmu : (0 : F) < mu_0) (hA : (0 : F) < A_gap)
     (ha1 : -(1 : F) < a_1) (h12 : a_1 < a_2) :
@@ -7950,7 +7950,7 @@ theorem invented_m131_flux_programmable_multilevel_epm_monotonic_grip_force
     near-Curie spins (`dS_mag = -S_drop < 0` with `S_drop > 0`) produces strictly positive temperature lift
     `dT_ad = S_drop / C_lat > 0`, while adiabatic demagnetization (`+S_drop`) produces refrigeration `-dT_ad < 0`
     with zero HFC/CFC refrigerant gas! -/
-theorem invented_m131_magnetocaloric_adiabatic_entropy_transfer_temperature_lift
+theorem invented_epmAmr_magnetocaloric_adiabatic_entropy_transfer_temperature_lift
     {C_lat S_drop : F}
     (hC : (0 : F) < C_lat) (hS : (0 : F) < S_drop) :
     let dT_mag   := S_drop / C_lat
@@ -7973,7 +7973,7 @@ theorem invented_m131_magnetocaloric_adiabatic_entropy_transfer_temperature_lift
     Whenever cold sink `0 < T_C` and hot reject `T_C < T_H` satisfy `T_H < 2 * T_C` (e.g. `T_C = 270 K`, `T_H = 310 K`),
     reversible magnetocaloric cooling Coefficient of Performance **`COP = T_C / (T_H - T_C) > 1`** pumps
     strictly more cooling heat `Q_C` than magnetic work input `W_mag`! -/
-theorem invented_m131_magnetocaloric_carnot_cop_exceeds_unity_in_industrial_hvac_span
+theorem invented_epmAmr_magnetocaloric_carnot_cop_exceeds_unity_in_industrial_hvac_span
     {T_C T_H : F}
     (hlo : T_C < T_H) (hhi : T_H < 2 * T_C) :
     (1 : F) < T_C / (T_H - T_C) := by
@@ -7993,7 +7993,7 @@ theorem invented_m131_magnetocaloric_carnot_cop_exceeds_unity_in_industrial_hvac
 /-- **Theorem 131.9 (Active Magnetic Regenerator (`AMR`) Graded-Curie Cascade Multiplies Cooling Span)**:
     Cascading `N_beds` graded-Curie magnetocaloric regenerator stages (`dT_stage > 0` per stage) yields
     total temperature span `finSum N_beds (fun _ => dT_stage)` that strictly increases with every added bed! -/
-theorem invented_m131_active_magnetic_regenerator_cascaded_span_growth
+theorem invented_epmAmr_active_magnetic_regenerator_cascaded_span_growth
     {dT_stage : F} (hdT : (0 : F) < dT_stage) (N_beds : Nat) :
     finSum N_beds (fun _ => dT_stage) < finSum (N_beds + 1) (fun _ => dT_stage) := by
   show finSum N_beds (fun _ => dT_stage) < finSum N_beds (fun _ => dT_stage) + dT_stage
@@ -8004,7 +8004,7 @@ theorem invented_m131_active_magnetic_regenerator_cascaded_span_growth
 /-- **Theorem 131.10 (Balanced Twin-Bed Rotary Halbach Magnetocaloric Conservative Pull-Force Cancellation)**:
     Placing two identical magnetocaloric beds `180°` apart on a rotor entering (`+F_pull`) and exiting (`-F_pull`)
     symmetric Halbach gaps cancels conservative magnetic reluctance torque `F_pull + (-F_pull) = 0` at every angle! -/
-theorem invented_m131_balanced_twin_bed_rotary_magnetocaloric_torque_cancellation
+theorem invented_epmAmr_balanced_twin_bed_rotary_magnetocaloric_torque_cancellation
     (F_pull Q_cycle : F) :
     F_pull + (-F_pull) = 0 ∧ Q_cycle + Q_cycle = (1 + 1) * Q_cycle :=
   ⟨add_neg_cancel F_pull, by rw [add_mul, one_mul]⟩
@@ -8012,7 +8012,7 @@ theorem invented_m131_balanced_twin_bed_rotary_magnetocaloric_torque_cancellatio
 /-- **Theorem 131.11 (Metallic Charge-Current Interconnect Mandatory Ohmic Heating No-Go)**:
     Every resistive metallic wire (`R_wire > 0`) carrying non-zero charge signal current `I_sig ≠ 0`
     dissipates strictly positive Joule heat `0 < R_wire * sq I_sig`! -/
-theorem invented_m131_metallic_charge_interconnect_mandatory_joule_heating_nogo
+theorem invented_epmAmr_metallic_charge_interconnect_mandatory_joule_heating_nogo
     {R_wire I_sig : F} (hR : (0 : F) < R_wire) (hI : I_sig ≠ 0) :
     (0 : F) < R_wire * sq I_sig :=
   OrderedField.mul_pos hR (sq_pos_of_ne_zero hI)
@@ -8021,7 +8021,7 @@ theorem invented_m131_metallic_charge_interconnect_mandatory_joule_heating_nogo
     In an electrical insulator (`I_charge = 0`), a spin-wave magnon packet of amplitude `A_sw ≠ 0` (`k_sw > 0`)
     delivers strictly positive spin-wave signal energy `0 < k_sw * sq A_sw` while **conduction-electron Ohmic
     heating `R_bulk * sq I_charge = 0` vanishes identically**! -/
-theorem invented_m131_insulating_yig_magnon_spin_wave_zero_charge_joule_transport
+theorem invented_epmAmr_insulating_yig_magnon_spin_wave_zero_charge_joule_transport
     {k_sw A_sw : F} (hk : (0 : F) < k_sw) (hA : A_sw ≠ 0) (R_bulk : F) :
     let I_charge : F := 0
     (R_bulk * sq I_charge = 0) ∧ ((0 : F) < k_sw * sq A_sw) := by
@@ -8032,7 +8032,7 @@ theorem invented_m131_insulating_yig_magnon_spin_wave_zero_charge_joule_transpor
 /-- **Theorem 131.13 (Magnonic Spin-Wave Mach–Zehnder Interferometer `4×` Constructive vs. `0` Destructive Logic)**:
     Interfering two equal-amplitude insulating spin waves `A_0 ≠ 0` in phase (`+A_0`) vs. `π`-shifted (`-A_0`)
     gives `(A_0 + A_0)² = 4 * sq A_0 > 0` (`LOGIC 1`) vs. `(A_0 + (-A_0))² = 0` (`LOGIC 0`, infinite ON/OFF contrast)! -/
-theorem invented_m131_magnonic_mach_zehnder_interferometer_boolean_contrast
+theorem invented_epmAmr_magnonic_mach_zehnder_interferometer_boolean_contrast
     {A_0 : F} (hA : A_0 ≠ 0) :
     (sq (A_0 + A_0) = 4 * sq A_0) ∧
     ((0 : F) < sq (A_0 + A_0)) ∧
@@ -8050,7 +8050,7 @@ theorem invented_m131_magnonic_mach_zehnder_interferometer_boolean_contrast
     Quadratic magnetostrictive strain `ε_ms(B) = λ_s * sq B` (`λ_s > 0`) rectifies both positive and negative
     half-cycles identically (`ε_ms(-B) = ε_ms(B) > 0` for `B ≠ 0`), harvesting `60 Hz` stray transformer fields
     into `120 Hz` mechanical actuator/piezo power! -/
-theorem invented_m131_magnetostrictive_even_symmetry_full_wave_field_rectification
+theorem invented_epmAmr_magnetostrictive_even_symmetry_full_wave_field_rectification
     {lambda_s B : F} (hl : (0 : F) < lambda_s) (hB : B ≠ 0) :
     (lambda_s * sq (-B) = lambda_s * sq B) ∧ ((0 : F) < lambda_s * sq B) := by
   have hn : sq (-B) = sq B := by unfold sq; rw [neg_mul_neg]
@@ -8061,7 +8061,7 @@ theorem invented_m131_magnetostrictive_even_symmetry_full_wave_field_rectificati
     When a ferromagnetic induction-brazing susceptor (`μ_ferro > 1`) crosses its Curie temperature into the
     paramagnetic state (`μ_para = 1`), absorbed eddy-heating power `K_ind * μ` drops automatically from
     `K_ind * μ_ferro` down to `K_ind` (`K_ind < K_ind * μ_ferro` for `K_ind > 0`) with zero electronics! -/
-theorem invented_m131_curie_temperature_self_regulating_induction_susceptor_throttling
+theorem invented_epmAmr_curie_temperature_self_regulating_induction_susceptor_throttling
     {K_ind mu_ferro : F}
     (hK : (0 : F) < K_ind) (hmu : (1 : F) < mu_ferro) :
     K_ind * 1 < K_ind * mu_ferro :=
@@ -8073,7 +8073,7 @@ theorem invented_m131_curie_temperature_self_regulating_induction_susceptor_thro
     2. EPM pulse energy `E_2pulse = 2` beats `P_dc = 1` for holding time `T = 4` (`2 < 4`),
     3. Magnetocaloric chiller (`T_C = 4 + 1, T_H = 4 + 2`) achieves Carnot `COP = 5 > 1`, and
     4. Magnonic interferometer achieves `4` (`ON`) vs. `0` (`OFF`) with `0` conduction Joule heat! -/
-theorem invented_m131_concrete_epm_zero_power_clamp_amr_cop_and_magnon_logic_witness :
+theorem invented_epmAmr_concrete_epm_zero_power_clamp_amr_cop_and_magnon_logic_witness :
     let five : F := 4 + 1
     let six  : F := 4 + 2
     ((0 : F) < m131MaxwellClampForce ((1 : F) + 1 * 1) 1 1 ∧
@@ -8083,7 +8083,7 @@ theorem invented_m131_concrete_epm_zero_power_clamp_amr_cop_and_magnon_logic_wit
     (sq ((1 : F) + 1) = 4 * sq 1 ∧ sq ((1 : F) + (-(1 : F))) = 0) := by
   dsimp only
   have h01 : (0 : F) < (1 : F) := OrderedField.zero_lt_one
-  have hepm := invented_m131_dual_coercivity_electro_permanent_magnet_epm_zero_power_on_off_switching
+  have hepm := invented_epmAmr_dual_coercivity_electro_permanent_magnet_epm_zero_power_on_off_switching
     h01 h01 h01 1
   have h2_lt_4 : (2 : F) / 1 < 4 := by
     apply lt_of_sub_pos
@@ -8093,7 +8093,7 @@ theorem invented_m131_concrete_epm_zero_power_clamp_amr_cop_and_magnon_logic_wit
       show (((1 : F) + 1) + (1 + 1)) - (1 + 1) = 1 + 1
       rw [add_sub_cancel]
     rw [hd]; exact two_pos
-  have hcross := invented_m131_epm_crossover_time_beats_dc_electromagnet_for_all_longer_holds h01 h2_lt_4
+  have hcross := invented_epmAmr_epm_crossover_time_beats_dc_electromagnet_for_all_longer_holds h01 h2_lt_4
   have h5_lt_6 : (4 + 1 : F) < 4 + 2 := by
     apply lt_of_sub_pos
     have hd : ((4 : F) + 2) - (4 + 1) = 1 := by
@@ -8112,8 +8112,8 @@ theorem invented_m131_concrete_epm_zero_power_clamp_amr_cop_and_magnon_logic_wit
           ← add_assoc (1 + 1 : F) 4 4, add_comm (1 + 1 : F) 4,
           add_comm ((4 : F) + (1 + 1)) 4, add_sub_cancel]
     rw [hd]; exact four_pos
-  have hcop := invented_m131_magnetocaloric_carnot_cop_exceeds_unity_in_industrial_hvac_span h5_lt_6 h6_lt_10
-  have hmag := invented_m131_magnonic_mach_zehnder_interferometer_boolean_contrast (ne_of_gt h01)
+  have hcop := invented_epmAmr_magnetocaloric_carnot_cop_exceeds_unity_in_industrial_hvac_span h5_lt_6 h6_lt_10
+  have hmag := invented_epmAmr_magnonic_mach_zehnder_interferometer_boolean_contrast (ne_of_gt h01)
   exact ⟨⟨hepm.2.1, hepm.2.2⟩, hcross, hcop, ⟨hmag.1, hmag.2.2⟩⟩
 
 end ElectroPermanentMagnetMagnetocaloricAndMagnonicIndustrialModule
@@ -8126,7 +8126,7 @@ variable {F : Type u} [OrderedField F]
 
 /-- Discrete 4-phase Halbach magnetization unit vector `M(p)` at spatial phase `p * π/2`:
     `[(1, 0), (0, 1), (-1, 0), (0, -1)]`. -/
-def m132_halbachMag (p : Fin 4) : F × F :=
+def mag12_halbachMag (p : Fin 4) : F × F :=
   match p.val with
   | 0 => (1, 0)
   | 1 => (0, 1)
@@ -8135,7 +8135,7 @@ def m132_halbachMag (p : Fin 4) : F × F :=
 
 /-- Discrete wavenumber-`k` spatial mode vector `K(p) = (cos(pπ/2), sin(pπ/2))` at `p * π/2`:
     `[(1, 0), (0, 1), (-1, 0), (0, -1)]`. -/
-def m132_halbachMode (p : Fin 4) : F × F :=
+def mag12_halbachMode (p : Fin 4) : F × F :=
   match p.val with
   | 0 => (1, 0)
   | 1 => (0, 1)
@@ -8144,11 +8144,11 @@ def m132_halbachMode (p : Fin 4) : F × F :=
 
 /-- 4-magnet discrete Fourier quadrature flux sum on the front face (`sgn = +1`) or back face (`sgn = -1`)
     with per-quadrature scaling `b_0 / 2`. -/
-def m132_halbachFluxPair (sgn b_0 : F) : F × F :=
+def mag12_halbachFluxPair (sgn b_0 : F) : F × F :=
   let s := b_0 / 2
   let term (p : Fin 4) : F × F :=
-    let m := m132_halbachMag p
-    let k := m132_halbachMode p
+    let m := mag12_halbachMag p
+    let k := mag12_halbachMode p
     (s * (m.1 * k.1 + sgn * (m.2 * k.2)),
      s * (m.2 * k.1 - sgn * (m.1 * k.2)))
   let t0 := term ⟨0, by decide⟩
@@ -8162,9 +8162,9 @@ def m132_halbachFluxPair (sgn b_0 : F) : F × F :=
     wavenumber-`k` modes `[(1,0), (0,1), (-1,0), (0,-1)]` yields exact front-face reinforcement
     `(B_x_front, B_y_front) = (b_0 + b_0, 0)` and exact back-face cancellation
     `(B_x_back, B_y_back) = (0, 0)`. -/
-theorem m132_halbach_four_phase_quadrature_superposition (b_0 : F) :
-    m132_halbachFluxPair 1 b_0 = (b_0 + b_0, 0) ∧
-    m132_halbachFluxPair (-1) b_0 = (0, 0) := by
+theorem mag12_halbach_four_phase_quadrature_superposition (b_0 : F) :
+    mag12_halbachFluxPair 1 b_0 = (b_0 + b_0, 0) ∧
+    mag12_halbachFluxPair (-1) b_0 = (0, 0) := by
   have h_half : ∀ x : F, x / 2 + x / 2 = x := by
     intro x
     apply eq_of_mul_right_cancel two_ne_zero
@@ -8172,10 +8172,10 @@ theorem m132_halbach_four_phase_quadrature_superposition (b_0 : F) :
     show x + x = ((1 : F) + 1) * x
     rw [add_mul, one_mul]
   have h_term_sum : ∀ sgn : F,
-      m132_halbachFluxPair sgn b_0 =
+      mag12_halbachFluxPair sgn b_0 =
         ((((b_0 / 2) + (b_0 / 2) * sgn) + (b_0 / 2)) + (b_0 / 2) * sgn, (0 : F)) := by
     intro sgn
-    unfold m132_halbachFluxPair m132_halbachMag m132_halbachMode
+    unfold mag12_halbachFluxPair mag12_halbachMag mag12_halbachMode
     dsimp only
     apply Prod.ext
     · dsimp only
@@ -8196,9 +8196,9 @@ theorem m132_halbach_four_phase_quadrature_superposition (b_0 : F) :
     Combines:
     1. Passive Inductrack high-speed lift-to-drag dominance (`F_drag < F_lift` whenever `0 < R < ωL`
        and `0 < F_0`, where `F_lift = F_0 (ωL)² / (R² + (ωL)²)` and `F_drag = F_0 R(ωL) / (R² + (ωL)²)`), and
-    2. Discrete 4-phase Halbach quadrature superposition (`m132_halbach_four_phase_quadrature_superposition`)
+    2. Discrete 4-phase Halbach quadrature superposition (`mag12_halbach_four_phase_quadrature_superposition`)
        giving front-face `B_x_front² = (b_0 + b_0)² = 4 b_0² > 0` and zero back-face `B_x_back² = 0`. -/
-theorem invented_m132_passive_inductrack_levitation_and_halbach_fourfold_force_unification
+theorem invented_mag12_passive_inductrack_levitation_and_halbach_fourfold_force_unification
     {F_0 R wL b_0 : F}
     (hF : (0 : F) < F_0) (hR : (0 : F) < R) (h_fast : R < wL) (hb : (0 : F) < b_0) :
     let D := sq R + sq wL
@@ -8216,12 +8216,12 @@ theorem invented_m132_passive_inductrack_levitation_and_halbach_fourfold_force_u
   have h_lift_gt : (F_0 * (R * wL)) / (sq R + sq wL) < (F_0 * sq wL) / (sq R + sq wL) := by
     rw [div_eq_mul_inv, div_eq_mul_inv]
     exact mul_lt_mul_of_pos_right h_num_lt (inv_pos hD_pos)
-  have h_quad := m132_halbach_four_phase_quadrature_superposition b_0
-  have h_front_x : (m132_halbachFluxPair 1 b_0).1 = b_0 + b_0 := congrArg Prod.fst h_quad.1
-  have h_back_x : (m132_halbachFluxPair (-1) b_0).1 = 0 := congrArg Prod.fst h_quad.2
+  have h_quad := mag12_halbach_four_phase_quadrature_superposition b_0
+  have h_front_x : (mag12_halbachFluxPair 1 b_0).1 = b_0 + b_0 := congrArg Prod.fst h_quad.1
+  have h_back_x : (mag12_halbachFluxPair (-1) b_0).1 = 0 := congrArg Prod.fst h_quad.2
   have h_4x : sq (b_0 + b_0) = 4 * sq b_0 := by
     rw [← h_front_x, h_front_x]
-    exact (invented_m131_magnonic_mach_zehnder_interferometer_boolean_contrast (ne_of_gt hb)).1
+    exact (invented_epmAmr_magnonic_mach_zehnder_interferometer_boolean_contrast (ne_of_gt hb)).1
   have h_pos : (0 : F) < sq (b_0 + b_0) := by
     rw [h_4x]
     exact OrderedField.mul_pos four_pos (sq_pos_of_ne_zero (ne_of_gt hb))
@@ -8235,7 +8235,7 @@ theorem invented_m132_passive_inductrack_levitation_and_halbach_fourfold_force_u
     1. Inverse-coupled two-phase VRM (`0 < m < L` at `D = 1/2`) Figure-of-Merit `(L + m) / (L - m) > 1` (`L_trans = L - m < L < L + m = L_ss`),
     2. Ćuk coupled-inductor exact zero output ripple (`M = L_2 < L_1 ⟹ M * (v_sw / (L_1 - L_2)) + L_2 * 0 = ...`, i.e., `(di_1, di_2) = (v_sw / (L_1 - L_2), 0)` satisfies both coupled branch laws for all `v_sw`), AND
     3. Reverse-PM-biased unipolar core `4×` inductive energy density (`M127.7`)! -/
-theorem invented_m132_inverse_vrm_cuk_zero_ripple_and_prebiased_fourfold_energy_synthesis
+theorem invented_mag12_inverse_vrm_cuk_zero_ripple_and_prebiased_fourfold_energy_synthesis
     {L m L_1 L_2 k_B B_sat : F}
     (hm_pos : (0 : F) < m) (hm_lt : m < L)
     (hL2_pos : (0 : F) < L_2) (hL2_lt : L_2 < L_1)
@@ -8272,7 +8272,7 @@ theorem invented_m132_inverse_vrm_cuk_zero_ripple_and_prebiased_fourfold_energy_
     rw [← sub_mul L_1 L_2 (v_sw / (L_1 - L_2)),
         mul_comm (L_1 - L_2) (v_sw / (L_1 - L_2)),
         div_mul_cancel _ hL12_ne]
-  have h_pre := (invented_m127_reverse_pm_prebiased_core_doubles_current_quadruples_stored_energy
+  have h_pre := (invented_synRm_reverse_pm_prebiased_core_doubles_current_quadruples_stored_energy
     hL2_pos hk hB).2.2.1
   exact ⟨⟨h_lt1, h_lt2, h_fom⟩, ⟨h_cuk, rfl⟩, h_pre⟩
 
@@ -8280,7 +8280,7 @@ theorem invented_m132_inverse_vrm_cuk_zero_ripple_and_prebiased_fourfold_energy_
     Splitting air gap `ℓ_g` into `G > 1` micro-gaps (`1 < g_count`) preserves total gap `g_count * (ℓ_g / g_count) = ℓ_g`
     while strictly collapsing total fringing copper loss `K_fr * sq F_mmf / g_count < K_fr * sq F_mmf`, paired
     with ferrite-free time-modulated unilateral magnetic isolation (`Z_12 = 0, Z_21 = 2 g_0 > 0`)! -/
-theorem invented_m132_microgap_fringing_collapse_and_ferrite_free_isolation_bridge
+theorem invented_mag12_microgap_fringing_collapse_and_ferrite_free_isolation_bridge
     {l_g g_count E_fr0 g_0 : F}
     (hg1 : (1 : F) < g_count) (hE : (0 : F) < E_fr0) (hg0 : (0 : F) < g_0) :
     let gap_each := l_g / g_count
@@ -8299,14 +8299,14 @@ theorem invented_m132_microgap_fringing_collapse_and_ferrite_free_isolation_brid
       rw [sub_mul, div_mul_cancel _ hg_ne, div_mul_cancel _ hg_ne,
           mul_sub E_fr0 g_count 1, mul_one]
     rw [hd]; exact div_pos (OrderedField.mul_pos hE (sub_pos_of_lt hg1)) hg_pos
-  have h_iso := invented_m129_ferrite_free_magnetic_gyrator_transformer_unilateral_isolator hg0 1 1
+  have h_iso := invented_tmIsol_ferrite_free_magnetic_gyrator_transformer_unilateral_isolator hg0 1 1
   exact ⟨h_gap, h_fr_lt, h_iso.2.1, h_iso.2.2⟩
 
 /-- **Theorem 132.4 (Rare-Earth-Free `PMa-SynRM` + Contactless Coaxial Magnetic Gear Powertrain Synthesis, Realms `M126 + M127`)**:
     Pairing a rare-earth-free `PMa-SynRM` motor (`ψ_q = 0`, `τ_motor > 0`) with a contactless coaxial
     flux-modulated magnetic gear (`G_r = N_out / N_in > 1`) multiplies output shaft torque to `G_r * τ_motor > τ_motor`
     across a sealed hermetic wall while conserving contactless mechanical power `τ_in ω_in + τ_out ω_out = 0`! -/
-theorem invented_m132_rare_earth_free_synrm_contactless_magnetic_gear_powertrain
+theorem invented_mag12_rare_earth_free_synrm_contactless_magnetic_gear_powertrain
     {p L_d L_q i_d i_q N_in N_out w_out : F}
     (hp : (0 : F) < p) (h_sal : L_q < L_d) (hLq : (0 : F) < L_q)
     (hid : (0 : F) < i_d) (hiq : (0 : F) < i_q)
@@ -8327,9 +8327,9 @@ theorem invented_m132_rare_earth_free_synrm_contactless_magnetic_gear_powertrain
       apply eq_of_mul_right_cancel hNin_ne
       rw [sub_mul, div_mul_cancel _ hNin_ne, one_mul, div_mul_cancel _ hNin_ne]
     rw [hd]; exact div_pos (sub_pos_of_lt h_gear) hNin
-  have h_rel_pos := invented_m127_multi_barrier_anisotropic_synrm_strict_positive_reluctance_torque
+  have h_rel_pos := invented_synRm_multi_barrier_anisotropic_synrm_strict_positive_reluctance_torque
     hp h_sal hid hiq
-  have h_pma := invented_m127_ferrite_assisted_pma_synrm_q_axis_flux_cancellation_unity_pf
+  have h_pma := invented_synRm_ferrite_assisted_pma_synrm_q_axis_flux_cancellation_unity_pf
     (L_d := L_d) hp hLq hid hiq
   have h_tin_pos : (0 : F) < m127PmaSynrmTorque p L_d L_q (L_q * i_q) i_d i_q :=
     OrderedField.lt_trans h_rel_pos h_pma.2
@@ -8348,7 +8348,7 @@ theorem invented_m132_rare_earth_free_synrm_contactless_magnetic_gear_powertrain
     both the 2D cylindrical (`μ_2 = μ_0 (R_2² + R_1²)/(R_2² - R_1²)`) and 3D spherical
     (`μ_2 = μ_0 (2 V_2 + V_1)/(2 (V_2 - V_1))`) superconductor–ferromagnet bilayers achieve **`B_in = 0` AND
     `100%` zero exterior dipole distortion (`N_2D = 0`, `N_3D = 0`)**! -/
-theorem invented_m132_bilayer_antimagnet_2d_and_3d_exact_dc_cloak_unification
+theorem invented_mag12_bilayer_antimagnet_2d_and_3d_exact_dc_cloak_unification
     {mu_0 R1_sq R2_sq V_1 V_2 : F}
     (h0 : (0 : F) < mu_0)
     (hR1 : (0 : F) < R1_sq) (hR : R1_sq < R2_sq)
@@ -8357,15 +8357,15 @@ theorem invented_m132_bilayer_antimagnet_2d_and_3d_exact_dc_cloak_unification
     let mu2_sph := (mu_0 * (2 * V_2 + V_1)) / (2 * (V_2 - V_1))
     (mu_0 < mu2_cyl ∧ m128CylDipoleNum mu_0 0 mu2_cyl R1_sq R2_sq = 0) ∧
     (mu_0 < mu2_sph ∧ m128SphDipoleNum mu_0 0 mu2_sph V_1 V_2 = 0) :=
-  ⟨invented_m128_gomory_cylindrical_bilayer_antimagnet_exact_dc_cloak_theorem h0 hR1 hR,
-   invented_m128_spherical_3d_bilayer_antimagnet_exact_dc_cloak_theorem h0 hV1 hV⟩
+  ⟨invented_magClk_gomory_cylindrical_bilayer_antimagnet_exact_dc_cloak_theorem h0 hR1 hR,
+   invented_magClk_spherical_3d_bilayer_antimagnet_exact_dc_cloak_theorem h0 hV1 hV⟩
 
 /-- **Theorem 132.6 (`0-RPM` Sensorless Saliency Self-Sensing + Battery-Free Multi-Turn Domain-Wall/Wiegand Memory, Realms `M129 + M130`)**:
     Combines `0-RPM` carrier-injection exact rotor angle extraction (`M129.8`) with zero-standby-power
     GMR domain-wall multi-turn shaft counting (`M130.7`) and speed-independent Wiegand pulse harvesting (`M130.9`) —
     creating an industrial servo drive that knows both sub-degree angle at `0 RPM` AND multi-turn shaft count
     across total power blackouts without optical encoders or backup batteries! -/
-theorem invented_m132_encoderless_battery_free_blackout_proof_industrial_servo_sensing
+theorem invented_mag12_encoderless_battery_free_blackout_proof_industrial_servo_sensing
     {dL_inv dR dPhi_w tau_snap R_load : F}
     (hdL : (0 : F) < dL_inv) (hdR : dR ≠ 0)
     (hPhi : (0 : F) < dPhi_w) (htau : (0 : F) < tau_snap) (hR : (0 : F) < R_load)
@@ -8374,16 +8374,16 @@ theorem invented_m132_encoderless_battery_free_blackout_proof_industrial_servo_s
      ((dL_inv * sin_2th) / dL_inv = sin_2th)) ∧
     (((R_0 + k_turns * dR) - (R_0 - k_turns * dR)) / (2 * dR) = k_turns) ∧
     ((0 : F) < sq dPhi_w / (R_load * tau_snap)) := by
-  have hs := invented_m129_high_frequency_saliency_injection_zero_rpm_angle_observability hdL cos_2th sin_2th (L_avg_inv := L_avg_inv)
-  have hg := (invented_m130_zero_power_gmr_spiral_domain_wall_multiturn_revolution_counter hdR R_0 k_turns).2
-  have hw := (invented_m130_wiegand_wire_barkhausen_snap_speed_independent_pulse_energy hPhi htau hR 0 1).2.2.2
+  have hs := invented_tmIsol_high_frequency_saliency_injection_zero_rpm_angle_observability hdL cos_2th sin_2th (L_avg_inv := L_avg_inv)
+  have hg := (invented_dmiSot_zero_power_gmr_spiral_domain_wall_multiturn_revolution_counter hdR R_0 k_turns).2
+  have hw := (invented_dmiSot_wiegand_wire_barkhausen_snap_speed_independent_pulse_energy hPhi htau hR 0 1).2.2.2
   exact ⟨hs, hg, hw⟩
 
 /-- **Theorem 132.7 (Zero-Joule-Heat Spintronic & Actuation Triad — `SAF` Skyrmion + `YIG` Magnon + Dual-Coercivity `EPM`, Realms `M130 + M131`)**:
     Unites `0°`-Hall-angle `SAF` skyrmion straight-line acceleration (`M130.4`), zero-conduction-current
     `YIG` magnon spin-wave transport (`M131.12`), and zero-standby-power Electro-Permanent Magnet heavy
     workholding (`M131.2`)! -/
-theorem invented_m132_zero_joule_heat_saf_skyrmion_magnon_and_epm_actuation_triad
+theorem invented_mag12_zero_joule_heat_saf_skyrmion_magnon_and_epm_actuation_triad
     {alpha_d G F_x k_sw A_sw Phi_r mu_0 A_gap : F}
     (ha : (0 : F) < alpha_d) (hG : G ≠ 0) (hF : (0 : F) < F_x)
     (hksw : (0 : F) < k_sw) (hAsw : A_sw ≠ 0)
@@ -8394,9 +8394,9 @@ theorem invented_m132_zero_joule_heat_saf_skyrmion_magnon_and_epm_actuation_tria
     (R_wire * sq (0 : F) = 0 ∧ (0 : F) < k_sw * sq A_sw) ∧
     ((0 : F) < m131MaxwellClampForce (Phi_r + (1 : F) * Phi_r) mu_0 A_gap ∧
      m131MaxwellClampForce (Phi_r + (-(1 : F)) * Phi_r) mu_0 A_gap = 0) := by
-  have hsaf := invented_m130_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmion_hall_angle ha hG hF
-  have hmag := invented_m131_insulating_yig_magnon_spin_wave_zero_charge_joule_transport hksw hAsw R_wire
-  have hepm := invented_m131_dual_coercivity_electro_permanent_magnet_epm_zero_power_on_off_switching hPhi hmu hAg R_wire
+  have hsaf := invented_dmiSot_synthetic_antiferromagnetic_saf_bilayer_exact_zero_skyrmion_hall_angle ha hG hF
+  have hmag := invented_epmAmr_insulating_yig_magnon_spin_wave_zero_charge_joule_transport hksw hAsw R_wire
+  have hepm := invented_epmAmr_dual_coercivity_electro_permanent_magnet_epm_zero_power_on_off_switching hPhi hmu hAg R_wire
   exact ⟨⟨hsaf.2.1, hsaf.2.2.2⟩, hmag, ⟨hepm.2.1, hepm.2.2⟩⟩
 
 /-- **Theorem 132.8 (Quadrature `4×` Energy-Density Universal Law Across Halbach Arrays, Pre-Biased Inductors & Magnon Logic)**:
@@ -8404,7 +8404,7 @@ theorem invented_m132_zero_joule_heat_saf_skyrmion_magnon_and_epm_actuation_tria
     1. Mallinson–Halbach one-sided magnetic traction (`(2 B_0)² / (2 μ_0) = 4 ×` single-component traction, `M122`),
     2. Reverse-PM-biased unipolar power inductor energy (`(1/2) L (2 I_sat0)² = 4 ×` unbiased stored energy, `M127`), AND
     3. Dual-coercivity `EPM` parallel clamping force (`(2 Φ_r)² / (2 μ_0 A_g) = 4 ×` single-magnet force, `M131`)! -/
-theorem invented_m132_universal_fourfold_magnetic_energy_and_force_density_law
+theorem invented_mag12_universal_fourfold_magnetic_energy_and_force_density_law
     {L I_0 Phi_r mu_0 A_g : F}
     (hmu : (0 : F) < mu_0) (hA : (0 : F) < A_g) :
     (m127InductorEnergy L (2 * I_0) = 4 * m127InductorEnergy L I_0) ∧
@@ -8432,7 +8432,7 @@ theorem invented_m132_universal_fourfold_magnetic_energy_and_force_density_law
     4. Twin-core fluxgate `0` excitation feedthrough (`M129.13`),
     5. `SAF` bilayer skyrmion `0` Magnus Hall deflection (`M130.4`), AND
     6. Dual-coercivity `EPM` `0` `OFF`-state release force (`M131.2`)! -/
-theorem invented_m132_sixfold_antiparallel_magnetic_cancellation_unification
+theorem invented_mag12_sixfold_antiparallel_magnetic_cancellation_unification
     {k_0 m_1 V_1 V_2 : F}
     (hk : (0 : F) < k_0) (hm : (0 : F) < m_1)
     (hV1 : (0 : F) < V_1) (hlt : V_1 < V_2)
@@ -8441,7 +8441,7 @@ theorem invented_m132_sixfold_antiparallel_magnetic_cancellation_unification
     ((0 : F) < k_0 * ((m_1 / V_1) + ((-m_1) / V_2))) ∧
     (m130ThieleVy 2 (m_1 + (-m_1)) 2 = 0) ∧
     (m131MaxwellClampForce (m_1 + (-m_1)) mu_0 A_gap = 0) := by
-  have hmri := invented_m128_actively_shielded_mri_dual_coil_zero_far_dipole_positive_bore_field hk hm hV1 hlt
+  have hmri := invented_magClk_actively_shielded_mri_dual_coil_zero_far_dipole_positive_bore_field hk hm hV1 hlt
   have hvy : m130ThieleVy 2 (m_1 + (-m_1)) 2 = 0 := by
     unfold m130ThieleVy; rw [add_neg_cancel, zero_mul, div_eq_mul_inv, zero_mul, neg_zero]
   have hf0 : m131MaxwellClampForce (m_1 + (-m_1)) mu_0 A_gap = 0 := by
@@ -8452,7 +8452,7 @@ theorem invented_m132_sixfold_antiparallel_magnetic_cancellation_unification
     Demonstrates that passive 3D quadrupole diamagnetic traps (`c_dia * (g_x² x² + g_y² y² + g_z² z²) > 0`),
     copper + ferrite AC antimagnet cloaks (`0 < pen < 1`), solid-state `AMR` magnetocaloric chillers (`COP > 1`),
     and ferrite-free modulated isolators ALL operate at room temperature with zero liquid helium! -/
-theorem invented_m132_room_temperature_cryogen_free_magnetics_feasibility_certificate
+theorem invented_mag12_room_temperature_cryogen_free_magnetics_feasibility_certificate
     {c_dia g_x x R_cu L_cu w T_C T_H : F}
     (hc : (0 : F) < c_dia) (hgx : g_x ≠ 0) (hx : x ≠ 0)
     (hR : (0 : F) < R_cu) (hL : (0 : F) < L_cu) (hw : (0 : F) < w)
@@ -8464,15 +8464,15 @@ theorem invented_m132_room_temperature_cryogen_free_magnetics_feasibility_certif
     OrderedField.mul_pos hc (sq_pos_of_ne_zero (mul_ne_zero hgx hx))
   have hw2 : w < w + 1 := by
     apply lt_of_sub_pos; rw [add_comm w 1, add_sub_cancel]; exact OrderedField.zero_lt_one
-  have h_pen := (invented_m128_eddy_current_copper_ferrite_ac_antimagnet_without_cryogenics hR hL hw hw2).2.2
-  have h_cop := invented_m131_magnetocaloric_carnot_cop_exceeds_unity_in_industrial_hvac_span hT_lo hT_hi
+  have h_pen := (invented_magClk_eddy_current_copper_ferrite_ac_antimagnet_without_cryogenics hR hL hw hw2).2.2
+  have h_cop := invented_epmAmr_magnetocaloric_carnot_cop_exceeds_unity_in_industrial_hvac_span hT_lo hT_hi
   exact ⟨h_dia, h_pen, h_cop⟩
 
 /-- **Theorem 132.11 (High-Temperature & Radiation-Hard Semiconductor-Free Magnetic Control Suite)**:
     Combines saturable-reactor magnetic amplifier power modulation (`M129.14`), asymmetric magnetic-ratchet
     shift registers (`M130.10`), all-magnetic 3-input majority gates (`M130.12`), and Curie-point self-throttling
     induction heating (`M131.15`) into a `100%` transistor-free harsh-environment control architecture! -/
-theorem invented_m132_semiconductor_free_harsh_environment_magnetic_control_suite
+theorem invented_mag12_semiconductor_free_harsh_environment_magnetic_control_suite
     {R_L X_sat X_unsat H_fwd H_clk H_bwd K_ind mu_ferro : F}
     (hR : (0 : F) < R_L) (hX0 : (0 : F) ≤ X_sat) (hX : X_sat < X_unsat)
     (hf : H_fwd < H_clk) (hb : H_clk < H_bwd)
@@ -8481,15 +8481,15 @@ theorem invented_m132_semiconductor_free_harsh_environment_magnetic_control_suit
     ((0 : F) < H_clk - H_fwd ∧ H_clk - H_bwd < 0) ∧
     ((0 : F) < ((1 : F) + 1) + (-(1 : F))) ∧
     (K_ind * 1 < K_ind * mu_ferro) :=
-  ⟨invented_m129_saturable_reactor_mag_amp_semiconductor_free_power_modulation hR hX0 hX,
-   invented_m130_magnetic_ratchet_asymmetric_notch_unidirectional_shift hf hb,
-   (invented_m130_all_magnetic_three_input_majority_logic_gate (F := F)).1,
-   invented_m131_curie_temperature_self_regulating_induction_susceptor_throttling hK hmu⟩
+  ⟨invented_tmIsol_saturable_reactor_mag_amp_semiconductor_free_power_modulation hR hX0 hX,
+   invented_dmiSot_magnetic_ratchet_asymmetric_notch_unidirectional_shift hf hb,
+   (invented_dmiSot_all_magnetic_three_input_majority_logic_gate (F := F)).1,
+   invented_epmAmr_curie_temperature_self_regulating_induction_susceptor_throttling hK hmu⟩
 
 /-- **Theorem 132.12 (Drift-Immune Differential Magnetic Metrology Triad — Eddy-Current NDE + `TMR` Bridge + Spinning Hall)**:
     Simultaneously eliminates probe lift-off `h_lift` (`M129.11`), multiplicative temperature drift `κ_T`
     (`M130.11`), and 4-contact piezoresistive Hall offset `(V_off1, V_off2)` (`M129.15`)! -/
-theorem invented_m132_drift_immune_industrial_magnetic_metrology_triad
+theorem invented_mag12_drift_immune_industrial_magnetic_metrology_triad
     {a_11 a_12 a_21 a_22 kappa_T R_0 : F}
     (h_det : a_11 * a_22 - a_12 * a_21 ≠ 0)
     (hk : (0 : F) < kappa_T) (hR : (0 : F) < R_0)
@@ -8499,9 +8499,9 @@ theorem invented_m132_drift_immune_industrial_magnetic_metrology_triad
     ((((kappa_T * R_0) * (1 + delta) - (kappa_T * R_0) * (1 - delta)) /
       ((kappa_T * R_0) * (1 + delta) + (kappa_T * R_0) * (1 - delta))) = delta) ∧
     (((((V_H + V_off1) + (V_H - V_off1)) + ((V_H + V_off2) + (V_H - V_off2))) / 4) = V_H) :=
-  ⟨invented_m129_eddy_current_nde_liftoff_immune_subsurface_crack_extraction h_det h_lift d_crack,
-   invented_m130_tmr_wheatstone_bridge_exact_temperature_drift_rejection hk hR delta,
-   invented_m129_spinning_current_hall_four_phase_exact_offset_cancellation V_H V_off1 V_off2⟩
+  ⟨invented_tmIsol_eddy_current_nde_liftoff_immune_subsurface_crack_extraction h_det h_lift d_crack,
+   invented_dmiSot_tmr_wheatstone_bridge_exact_temperature_drift_rejection hk hR delta,
+   invented_tmIsol_spinning_current_hall_four_phase_exact_offset_cancellation V_H V_off1 V_off2⟩
 
 /-- **Theorem 132.13 (3-Winding Simultaneous Zero-Input AND Zero-Output Ripple Integrated Magnetic Core Certificate)**:
     Verifies explicitly over `OrderedField F` that driving the positive-definite `3 × 3` coupled core
@@ -8511,7 +8511,7 @@ theorem invented_m132_drift_immune_industrial_magnetic_metrology_triad
     AND solving `L di = (v_sw, v_sw, v_sw)` gives **`(di_1, di_2, di_3) = (0, 0, v_sw)`** (`3*0 + 1*0 + 1*v_sw = v_sw`,
     `1*0 + 3*0 + 1*v_sw = v_sw`, `1*0 + 1*0 + 1*v_sw = v_sw`) — **simultaneously zeroing BOTH external input
     ripple AND external output ripple in a strictly positive-definite 3-winding passive magnetic core**! -/
-theorem invented_m132_three_winding_simultaneous_zero_input_and_zero_output_ripple_certificate
+theorem invented_mag12_three_winding_simultaneous_zero_input_and_zero_output_ripple_certificate
     (x y z v_sw : F) :
     let Q := ((3 * sq x + 3 * sq y) + sq z) + ((2 * (x * y) + 2 * (x * z)) + 2 * (y * z))
     let di_1 : F := 0
@@ -8568,7 +8568,7 @@ theorem invented_m132_three_winding_simultaneous_zero_input_and_zero_output_ripp
     - Contactless magnetic gears satisfy `τ_in ω_in + τ_out ω_out = 0`,
     - EPM clamps do `F_ON * 0 = 0` static mechanical work at `0 W` standby power, AND
     - Magnetocaloric heat pumps obey `Q_H = Q_C + W_mag` (`COP = Q_C / W_mag`)! -/
-theorem invented_m132_first_law_thermodynamic_integrity_across_all_twelve_realms
+theorem invented_mag12_first_law_thermodynamic_integrity_across_all_twelve_realms
     (I_rms R_track tau_in G_r w_out F_on Q_C W_mag : F) :
     ((sq I_rms * R_track) - (sq I_rms * R_track) = 0) ∧
     (tau_in * (-(G_r * w_out)) + (G_r * tau_in) * w_out = 0) ∧
@@ -8586,7 +8586,7 @@ theorem invented_m132_first_law_thermodynamic_integrity_across_all_twelve_realms
     - `21×` (`4`-layer) interleaved vs. non-interleaved MHz proximity reduction,
     - `11×` (`44/4`) contactless magnetic gear torque multiplication, AND
     - `4×` reverse-PM-biased unipolar inductor stored energy! -/
-theorem invented_m132_ten_domain_industrial_gain_multipliers_certificate :
+theorem invented_mag12_ten_domain_industrial_gain_multipliers_certificate :
     let five : F := 4 + 1
     let nine : F := (4 + 4) + 1
     ((1 : F) < 4) ∧
@@ -8627,7 +8627,7 @@ theorem invented_m132_ten_domain_industrial_gain_multipliers_certificate :
     4. `4×` reverse-PM-biased inductor energy (`M127`) & `5/3` 2D + `17/14` 3D exact DC magnetic cloaks (`M128`),
     5. Ferrite-free unilateral isolator + `0-RPM` self-sensing (`M129`) & `SAF` `0°`-Hall skyrmion + Wiegand (`M130`),
     6. Zero-standby-power `EPM` heavy clamping + `COP = 5` solid-state magnetocaloric + `YIG` magnon logic (`M131`)! -/
-theorem invented_m132_twelve_realm_industrial_magnetics_grand_unified_master_certificate :
+theorem invented_mag12_twelve_realm_industrial_magnetics_grand_unified_master_certificate :
     let five      : F := 4 + 1
     let eight     : F := 4 + 4
     let nine      : F := (4 + 4) + 1
@@ -8659,10 +8659,10 @@ theorem invented_m132_twelve_realm_industrial_magnetics_grand_unified_master_cer
     apply lt_of_sub_pos
     show ((1 : F) + 1) - 1 > 0
     rw [add_sub_cancel]; exact h01
-  have h_p1 := invented_m132_passive_inductrack_levitation_and_halbach_fourfold_force_unification
+  have h_p1 := invented_mag12_passive_inductrack_levitation_and_halbach_fourfold_force_unification
     h01 h01 h12 h01
-  have h_g10 := invented_m132_ten_domain_industrial_gain_multipliers_certificate (F := F)
-  have h_3w := (invented_m132_three_winding_simultaneous_zero_input_and_zero_output_ripple_certificate
+  have h_g10 := invented_mag12_ten_domain_industrial_gain_multipliers_certificate (F := F)
+  have h_3w := (invented_mag12_three_winding_simultaneous_zero_input_and_zero_output_ripple_certificate
     (1 : F) 1 1 1).2.2
   have h18 : (1 : F) < 4 + 4 := by
     apply lt_of_sub_pos
@@ -8672,15 +8672,15 @@ theorem invented_m132_twelve_realm_industrial_magnetics_grand_unified_master_cer
     have hd : ((4 : F) + 4) - 1 = 4 + 3 := by
       rw [← h4m1, sub_eq_add_neg (4 + 4 : F) 1, add_assoc (4 : F) 4 (-1), ← sub_eq_add_neg 4 1]
     rw [hd]; exact add_pos four_pos three_pos
-  have h_mg := (invented_m132_microgap_fringing_collapse_and_ferrite_free_isolation_bridge
+  have h_mg := (invented_mag12_microgap_fringing_collapse_and_ferrite_free_isolation_bridge
     (l_g := 1) h18 h01 h01).2.1
-  have h_gear := (invented_m132_first_law_thermodynamic_integrity_across_all_twelve_realms
+  have h_gear := (invented_mag12_first_law_thermodynamic_integrity_across_all_twelve_realms
     (1 : F) 1 1 (4 + 4 + 3) 1 1 1 1).2.1
-  have h_w127 := invented_m127_concrete_rare_earth_free_synrm_and_fourfold_prebiased_inductor_witness (F := F)
-  have h_w128 := invented_m128_concrete_cylindrical_5_over_3_and_spherical_17_over_14_cloak_witness (F := F)
-  have h_w129 := invented_m129_concrete_ferrite_free_isolator_and_zero_rpm_self_sensing_witness (F := F)
-  have h_w130 := invented_m130_concrete_saf_skyrmion_zero_hall_and_wiegand_battery_free_witness (F := F)
-  have h_w131 := invented_m131_concrete_epm_zero_power_clamp_amr_cop_and_magnon_logic_witness (F := F)
+  have h_w127 := invented_synRm_concrete_rare_earth_free_synrm_and_fourfold_prebiased_inductor_witness (F := F)
+  have h_w128 := invented_magClk_concrete_cylindrical_5_over_3_and_spherical_17_over_14_cloak_witness (F := F)
+  have h_w129 := invented_tmIsol_concrete_ferrite_free_isolator_and_zero_rpm_self_sensing_witness (F := F)
+  have h_w130 := invented_dmiSot_concrete_saf_skyrmion_zero_hall_and_wiegand_battery_free_witness (F := F)
+  have h_w131 := invented_epmAmr_concrete_epm_zero_power_clamp_amr_cop_and_magnon_logic_witness (F := F)
   exact ⟨⟨h_p1.1, ⟨h_p1.2.1, h_p1.2.2.2⟩⟩,
          ⟨h_g10.2.1.1, ⟨h_3w.1, h_3w.2.1⟩⟩,
          ⟨h_mg, h_gear⟩,
@@ -8706,18 +8706,18 @@ variable {F : Type u} [OrderedField F]
 
 /-- Product monotonicity for strictly positive operands:
     `0 < a → a < b → 0 < c → c < d → a * c < b * d`. -/
-theorem m133_mul_lt_mul_of_pos {a b c d : F}
+theorem bicZen_mul_lt_mul_of_pos {a b c d : F}
     (ha : (0 : F) < a) (hab : a < b) (hc : (0 : F) < c) (hcd : c < d) :
     a * c < b * d := by
   have hb : (0 : F) < b := OrderedField.lt_trans ha hab
   have h1 : (0 : F) < (b - a) * c :=
-    OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hab) hc
+    OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hab) hc
   rw [sub_mul] at h1
-  have h_ac_bc : a * c < b * c := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp h1
+  have h_ac_bc : a * c < b * c := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp h1
   have h2 : (0 : F) < b * (d - c) :=
-    OrderedField.mul_pos hb (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hcd)
+    OrderedField.mul_pos hb (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hcd)
   rw [mul_sub] at h2
-  have h_bc_bd : b * c < b * d := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp h2
+  have h_bc_bd : b * c < b * d := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp h2
   exact OrderedField.lt_trans h_ac_bc h_bc_bd
 
 
@@ -8726,43 +8726,43 @@ theorem m133_mul_lt_mul_of_pos {a b c d : F}
 
 /-- Stored electromagnetic energy of a single passive `LC` branch `(L, C)`:
     `E_LC(q, i) = (L * i^2) / 2 + q^2 / (2 * C)`. -/
-def m133_branchEnergy (L C q i : F) : F :=
+def bicZen_branchEnergy (L C q i : F) : F :=
   (L * sq i) / 2 + sq q / (2 * C)
 
 /-- Total stored electromagnetic energy of a 2-branch `LC` network `(L1, C1)` and `(L2, C2)`. -/
-def m133_twoBranchTotalEnergy (L1 C1 L2 C2 q1 i1 q2 i2 : F) : F :=
-  m133_branchEnergy L1 C1 q1 i1 + m133_branchEnergy L2 C2 q2 i2
+def bicZen_twoBranchTotalEnergy (L1 C1 L2 C2 q1 i1 q2 i2 : F) : F :=
+  bicZen_branchEnergy L1 C1 q1 i1 + bicZen_branchEnergy L2 C2 q2 i2
 
 /-- Radiative / dissipative **Bright-Mode Energy** coupled to the shared port sum variables
     `(q1 + q2, i1 + i2)`:
     `E_bright = (L1 * L2 * (i1 + i2)^2) / (2 * (L1 + L2)) + (q1 + q2)^2 / (2 * (C1 + C2))`. -/
-def m133_brightModeEnergy (L1 C1 L2 C2 q1 i1 q2 i2 : F) : F :=
+def bicZen_brightModeEnergy (L1 C1 L2 C2 q1 i1 q2 i2 : F) : F :=
   ((L1 * L2) * sq (i1 + i2)) / (2 * (L1 + L2)) + sq (q1 + q2) / (2 * (C1 + C2))
 
 /-- Radiationless **Friedrich–Wintgen Bound-State-in-the-Continuum (`BIC`) Energy** stored in the
     flux-weighted antisymmetric cohomology coordinates `(L1 q1 - L2 q2, L1 i1 - L2 i2)`:
     `E_BIC = (L1 i1 - L2 i2)^2 / (2 * (L1 + L2)) + (L1 q1 - L2 q2)^2 / (2 * L1 * C1 * (L1 + L2))`. -/
-def m133_bicModeEnergy (L1 C1 L2 q1 i1 q2 i2 : F) : F :=
+def bicZen_bicModeEnergy (L1 C1 L2 q1 i1 q2 i2 : F) : F :=
   sq (L1 * i1 - L2 * i2) / (2 * (L1 + L2)) +
     sq (L1 * q1 - L2 * q2) / (2 * (L1 * C1) * (L1 + L2))
 
-/-- **Theorem 133.1 (`invented_m133_single_resonator_open_port_mandatory_dissipation_nogo`)**:
+/-- **Theorem 133.1 (`invented_bicZen_single_resonator_open_port_mandatory_dissipation_nogo`)**:
     **Single-Resonator Open-Port Mandatory Dissipation No-Go Theorem**:
     For any single passive `LC` resonator (`L > 0, C > 0`) terminated directly across an open
     resistive port `R_c > 0`, every implicit-midpoint discrete-gradient step (`dt > 0`) forces
     `E_1 - E_0 = -dt * R_c * i_mid^2 ≤ 0`, and strictly `E_1 < E_0` whenever current flows
     (`i_mid ≠ 0`). -/
-theorem invented_m133_single_resonator_open_port_mandatory_dissipation_nogo
+theorem invented_bicZen_single_resonator_open_port_mandatory_dissipation_nogo
     {L C R_c dt q0 q1 i0 i1 : F}
     (hC : (0 : F) < C) (hRc : (0 : F) < R_c) (hdt : (0 : F) < dt)
     (hq_step : q1 - q0 = dt * ((i1 + i0) / 2))
     (hi_step : L * (i1 - i0) + dt * (((q1 + q0) / 2) / C) = -(dt * (R_c * ((i1 + i0) / 2)))) :
-    m133_branchEnergy L C q1 i1 - m133_branchEnergy L C q0 i0 =
+    bicZen_branchEnergy L C q1 i1 - bicZen_branchEnergy L C q0 i0 =
       -(dt * (R_c * sq ((i1 + i0) / 2))) ∧
-    (((i1 + i0) / 2 ≠ 0) → m133_branchEnergy L C q1 i1 < m133_branchEnergy L C q0 i0) := by
+    (((i1 + i0) / 2 ≠ 0) → bicZen_branchEnergy L C q1 i1 < bicZen_branchEnergy L C q0 i0) := by
   have hC_ne : C ≠ 0 := ne_of_gt hC
   have h2C_ne : (2 : F) * C ≠ 0 := mul_ne_zero two_ne_zero hC_ne
-  unfold m133_branchEnergy
+  unfold bicZen_branchEnergy
   have hL_diff :
       (L * sq i1) / 2 - (L * sq i0) / 2 = (L * (i1 - i0)) * ((i1 + i0) / 2) :=
     midpoint_quadratic_diff L i1 i0
@@ -8799,7 +8799,7 @@ theorem invented_m133_single_resonator_open_port_mandatory_dissipation_nogo
         mul_assoc R_c ((i1 + i0) / 2) ((i1 + i0) / 2)]
   refine ⟨h_bal, ?_⟩
   intro hi_ne
-  apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+  apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
   have h_flip :
       ((L * sq i0) / 2 + sq q0 / (2 * C)) - ((L * sq i1) / 2 + sq q1 / (2 * C)) =
         dt * (R_c * sq ((i1 + i0) / 2)) := by
@@ -8807,19 +8807,19 @@ theorem invented_m133_single_resonator_open_port_mandatory_dissipation_nogo
   rw [h_flip]
   exact OrderedField.mul_pos hdt (OrderedField.mul_pos hRc (sq_pos_of_ne_zero hi_ne))
 
-/-- **Theorem 133.2 (`invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition`)**:
+/-- **Theorem 133.2 (`invented_bicZen_friedrich_wintgen_pythagorean_bic_energy_decomposition`)**:
     **Exact Pythagorean Bright / BIC Orthogonal Energy Splitting Theorem**:
     For ANY two asymmetric passive `LC` branches `(L1, C1)` and `(L2, C2)` (`L1, C1, L2, C2 > 0`)
     satisfying the **Friedrich–Wintgen Resonance Coalescence Law** `L1 * C1 = L2 * C2`, total
     electromagnetic energy decomposes identically into non-negative Bright and BIC mode energies:
     `E_tot(q1, i1, q2, i2) = E_bright(q1, i1, q2, i2) + E_BIC(q1, i1, q2, i2)`. -/
-theorem invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
+theorem invented_bicZen_friedrich_wintgen_pythagorean_bic_energy_decomposition
     {L1 C1 L2 C2 : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2) (q1 i1 q2 i2 : F) :
-    m133_twoBranchTotalEnergy L1 C1 L2 C2 q1 i1 q2 i2 =
-      m133_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 +
-      m133_bicModeEnergy L1 C1 L2 q1 i1 q2 i2 := by
+    bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1 i1 q2 i2 =
+      bicZen_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 +
+      bicZen_bicModeEnergy L1 C1 L2 q1 i1 q2 i2 := by
   have hL1_ne : L1 ≠ 0 := ne_of_gt hL1
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hL2_ne : L2 ≠ 0 := ne_of_gt hL2
@@ -8827,7 +8827,7 @@ theorem invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
   have hL12_ne : L1 + L2 ≠ 0 := ne_of_gt (add_pos hL1 hL2)
   have hC12_ne : C1 + C2 ≠ 0 := ne_of_gt (add_pos hC1 hC2)
   have h2L12_ne : (2 : F) * (L1 + L2) ≠ 0 := mul_ne_zero two_ne_zero hL12_ne
-  unfold m133_twoBranchTotalEnergy m133_branchEnergy m133_brightModeEnergy m133_bicModeEnergy
+  unfold bicZen_twoBranchTotalEnergy bicZen_branchEnergy bicZen_brightModeEnergy bicZen_bicModeEnergy
   have h_mag :
       (L1 * sq i1) / 2 + (L2 * sq i2) / 2 =
         ((L1 * L2) * sq (i1 + i2)) / (2 * (L1 + L2)) +
@@ -8842,7 +8842,7 @@ theorem invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
     have t2 : ((L2 * sq i2) / 2) * (2 * (L1 + L2)) = (L2 * sq i2) * (L1 + L2) := by
       rw [← mul_assoc, div_mul_cancel _ two_ne_zero]
     rw [t1, t2, ← add_mul, mul_comm _ (L1 + L2)]
-    exact shared_m133_weighted_lagrange_two_branch_identity L1 L2 i1 i2
+    exact shared_bicZen_weighted_lagrange_two_branch_identity L1 L2 i1 i2
   have h_cap :
       sq q1 / (2 * C1) + sq q2 / (2 * C2) =
         sq (q1 + q2) / (2 * (C1 + C2)) +
@@ -8927,41 +8927,41 @@ theorem invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
         add_mul (sq (q1 + q2) / (2 * (C1 + C2)))
                 (sq (L1 * q1 - L2 * q2) / (2 * (L1 * C1) * (L1 + L2))),
         lhs1, lhs2, rhs1, rhs2, ← mul_add (C1 + C2)]
-    have h_direct := shared_m133_weighted_lagrange_two_branch_identity C2 C1 q1 q2
+    have h_direct := shared_bicZen_weighted_lagrange_two_branch_identity C2 C1 q1 q2
     rw [add_comm C2 C1, mul_comm C2 C1] at h_direct
     exact h_direct
   rw [add_add_add_comm ((L1 * sq i1) / 2) (sq q1 / (2 * C1)) ((L2 * sq i2) / 2) (sq q2 / (2 * C2)),
       h_mag, h_cap, add_add_add_comm]
 
-/-- **Theorem 133.3 (`invented_m133_antisymmetric_bic_subspace_zero_port_current_and_voltage`)**:
+/-- **Theorem 133.3 (`invented_bicZen_antisymmetric_bic_subspace_zero_port_current_and_voltage`)**:
     On the antisymmetric Friedrich–Wintgen BIC manifold (`q1 + q2 = 0` and `i1 + i2 = 0`),
     shared port current `i1 + i2`, Ohmic port voltage `R_c * (i1 + i2)`, and bright-mode energy
     `E_bright` all vanish identically (`= 0`), so `100%` of circuit energy resides in `E_BIC`! -/
-theorem invented_m133_antisymmetric_bic_subspace_zero_port_current_and_voltage
+theorem invented_bicZen_antisymmetric_bic_subspace_zero_port_current_and_voltage
     {L1 C1 L2 C2 R_c q1 i1 q2 i2 : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2) (hq_anti : q1 + q2 = 0) (hi_anti : i1 + i2 = 0) :
     R_c * (i1 + i2) = 0 ∧
-    m133_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 = 0 ∧
-    m133_twoBranchTotalEnergy L1 C1 L2 C2 q1 i1 q2 i2 =
-      m133_bicModeEnergy L1 C1 L2 q1 i1 q2 i2 := by
+    bicZen_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 = 0 ∧
+    bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1 i1 q2 i2 =
+      bicZen_bicModeEnergy L1 C1 L2 q1 i1 q2 i2 := by
   have hv0 : R_c * (i1 + i2) = 0 := by rw [hi_anti, mul_zero]
-  have hbr0 : m133_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 = 0 := by
-    unfold m133_brightModeEnergy sq
+  have hbr0 : bicZen_brightModeEnergy L1 C1 L2 C2 q1 i1 q2 i2 = 0 := by
+    unfold bicZen_brightModeEnergy sq
     rw [hi_anti, hq_anti, mul_zero, mul_zero, div_eq_mul_inv 0, zero_mul,
         div_eq_mul_inv 0, zero_mul, add_zero]
   have h_split :=
-    invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
+    invented_bicZen_friedrich_wintgen_pythagorean_bic_energy_decomposition
       hL1 hC1 hL2 hC2 h_res q1 i1 q2 i2
   rw [hbr0, zero_add] at h_split
   exact ⟨hv0, hbr0, h_split⟩
 
-/-- **Theorem 133.4 (`invented_m133_asymmetric_bic_capacitor_voltage_magnification_law`)**:
+/-- **Theorem 133.4 (`invented_bicZen_asymmetric_bic_capacitor_voltage_magnification_law`)**:
     On the BIC manifold (`q2 = -q1`) of an asymmetric resonator pair (`L1 * C1 = L2 * C2`),
     the branch capacitor voltages `v_C1 = q1 / C1` and `v_C2 = q2 / C2` oscillate strictly
     out-of-phase with exact impedance-asymmetry magnification `L2 * v_C1 + L1 * v_C2 = 0`
     (`v_C1 = -(L1 / L2) * v_C2`). -/
-theorem invented_m133_asymmetric_bic_capacitor_voltage_magnification_law
+theorem invented_bicZen_asymmetric_bic_capacitor_voltage_magnification_law
     {L1 C1 L2 C2 q1 q2 : F}
     (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2) (hq_bic : q2 = -q1) :
@@ -8993,14 +8993,14 @@ theorem invented_m133_asymmetric_bic_capacitor_voltage_magnification_law
     exact eq_neg_of_add_eq_zero (by rw [add_comm]; exact h_sum)
   exact ⟨h_sum, h_rat⟩
 
-/-- **Theorem 133.5 (`invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance`)**:
+/-- **Theorem 133.5 (`invented_bicZen_nonlinear_load_cloaked_bic_exact_step_invariance`)**:
     **THE NONLINEAR LOAD-CLOAKED BIC IMMORTAL CONSERVATION THEOREM**:
     Let two parallel passive `LC` arms `(L1, C1)` and `(L2, C2)` (`L1, C1, L2, C2 > 0`) satisfy
     `L1 * C1 = L2 * C2`, and share **ANY** port voltage `v_port : F` whatsoever across a common
     nonlinear, resistive, Shockley-diode-clipping, memristive, or time-varying 1-port load.
     Then implicit-midpoint discrete-gradient evolution conserves `E_BIC` with ZERO DRIFT:
     `E_BIC(q1_1, i1_1, q2_1, i2_1) = E_BIC(q1_0, i1_0, q2_0, i2_0)`. -/
-theorem invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance
+theorem invented_bicZen_nonlinear_load_cloaked_bic_exact_step_invariance
     {L1 C1 L2 C2 dt v_port q1_0 q1_1 i1_0 i1_1 q2_0 q2_1 i2_0 i2_1 : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2)
@@ -9008,8 +9008,8 @@ theorem invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance
     (hq2 : q2_1 - q2_0 = dt * ((i2_1 + i2_0) / 2))
     (hi1 : L1 * (i1_1 - i1_0) + dt * (((q1_1 + q1_0) / 2) / C1) = -(dt * v_port))
     (hi2 : L2 * (i2_1 - i2_0) + dt * (((q2_1 + q2_0) / 2) / C2) = -(dt * v_port)) :
-    m133_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
-      m133_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 := by
+    bicZen_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
+      bicZen_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 := by
   have hL1_ne : L1 ≠ 0 := ne_of_gt hL1
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hC2_ne : C2 ≠ 0 := ne_of_gt hC2
@@ -9079,7 +9079,7 @@ theorem invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance
     rw [← sub_add_sub_comm, h_pi_diff, ← mul_sub dt, h_cap_match] at h_sub_vport
     exact h_sub_vport
   apply sub_eq_zero_iff.mp
-  unfold m133_bicModeEnergy
+  unfold bicZen_bicModeEnergy
   show (sq Pi1 / (2 * (L1 + L2)) + sq Psi1 / (2 * (L1 * C1) * (L1 + L2))) -
        (sq Pi0 / (2 * (L1 + L2)) + sq Psi0 / (2 * (L1 * C1) * (L1 + L2))) = 0
   rw [← sub_add_sub_comm]
@@ -9139,12 +9139,12 @@ theorem invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance
     rw [← mul_assoc, mul_comm (((Psi1 + Psi0) / 2) / (L1 * C1)) dt]
   rw [h_re, ← add_mul, hPi_step, zero_mul, mul_zero]
 
-/-- **Theorem 133.6 (`invented_m133_nonlinear_load_multistep_bic_immortality`)**:
+/-- **Theorem 133.6 (`invented_bicZen_nonlinear_load_multistep_bic_immortality`)**:
     Across ANY `N`-step discrete-gradient trajectory (`N : Nat`) connected to an arbitrary
     time-varying nonlinear dissipative load sequence `v_port : Nat → F`, `E_BIC` remains
     `100%` invariant (`E_BIC(N) = E_BIC(0)`) and total circuit energy never drops below the
     immortal BIC floor `E_BIC(0) ≤ E_tot(N)`! -/
-theorem invented_m133_nonlinear_load_multistep_bic_immortality
+theorem invented_bicZen_nonlinear_load_multistep_bic_immortality
     {L1 C1 L2 C2 dt : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2)
@@ -9154,29 +9154,29 @@ theorem invented_m133_nonlinear_load_multistep_bic_immortality
     (hi1 : ∀ k, L1 * (i1 (k + 1) - i1 k) + dt * (((q1 (k + 1) + q1 k) / 2) / C1) = -(dt * v_port k))
     (hi2 : ∀ k, L2 * (i2 (k + 1) - i2 k) + dt * (((q2 (k + 1) + q2 k) / 2) / C2) = -(dt * v_port k)) :
     ∀ N : Nat,
-      m133_bicModeEnergy L1 C1 L2 (q1 N) (i1 N) (q2 N) (i2 N) =
-        m133_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0) ∧
-      m133_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0) ≤
-        m133_twoBranchTotalEnergy L1 C1 L2 C2 (q1 N) (i1 N) (q2 N) (i2 N) := by
+      bicZen_bicModeEnergy L1 C1 L2 (q1 N) (i1 N) (q2 N) (i2 N) =
+        bicZen_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0) ∧
+      bicZen_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0) ≤
+        bicZen_twoBranchTotalEnergy L1 C1 L2 C2 (q1 N) (i1 N) (q2 N) (i2 N) := by
   have h_inv : ∀ N : Nat,
-      m133_bicModeEnergy L1 C1 L2 (q1 N) (i1 N) (q2 N) (i2 N) =
-        m133_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0) := by
+      bicZen_bicModeEnergy L1 C1 L2 (q1 N) (i1 N) (q2 N) (i2 N) =
+        bicZen_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0) := by
     intro N
     induction N with
     | zero => rfl
     | succ k ih =>
         have hstep :=
-          invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance
+          invented_bicZen_nonlinear_load_cloaked_bic_exact_step_invariance
             hL1 hC1 hL2 hC2 h_res (hq1 k) (hq2 k) (hi1 k) (hi2 k)
         exact hstep.trans ih
   intro N
   have hN := h_inv N
   refine ⟨hN, ?_⟩
   have h_split :=
-    invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
+    invented_bicZen_friedrich_wintgen_pythagorean_bic_energy_decomposition
       hL1 hC1 hL2 hC2 h_res (q1 N) (i1 N) (q2 N) (i2 N)
-  have h_br_nonneg : (0 : F) ≤ m133_brightModeEnergy L1 C1 L2 C2 (q1 N) (i1 N) (q2 N) (i2 N) := by
-    unfold m133_brightModeEnergy
+  have h_br_nonneg : (0 : F) ≤ bicZen_brightModeEnergy L1 C1 L2 C2 (q1 N) (i1 N) (q2 N) (i2 N) := by
+    unfold bicZen_brightModeEnergy
     have h1_nonneg : (0 : F) ≤ ((L1 * L2) * sq (i1 N + i2 N)) / (2 * (L1 + L2)) := by
       rw [div_eq_mul_inv]
       exact mul_nonneg
@@ -9188,29 +9188,29 @@ theorem invented_m133_nonlinear_load_multistep_bic_immortality
         (le_of_lt (inv_pos (OrderedField.mul_pos two_pos (add_pos hC1 hC2))))
     exact add_nonneg h1_nonneg h2_nonneg
   rw [h_split, hN]
-  rcases (le_iff_lt_or_eq (0 : F) (m133_brightModeEnergy L1 C1 L2 C2 (q1 N) (i1 N) (q2 N) (i2 N))).mp h_br_nonneg with hlt | heq
+  rcases (le_iff_lt_or_eq (0 : F) (bicZen_brightModeEnergy L1 C1 L2 C2 (q1 N) (i1 N) (q2 N) (i2 N))).mp h_br_nonneg with hlt | heq
   · apply le_of_lt
-    have h_pos := OrderedField.add_lt_add_left hlt (m133_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0))
-    rw [add_zero, add_comm (m133_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0))] at h_pos
+    have h_pos := OrderedField.add_lt_add_left hlt (bicZen_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0))
+    rw [add_zero, add_comm (bicZen_bicModeEnergy L1 C1 L2 (q1 0) (i1 0) (q2 0) (i2 0))] at h_pos
     exact h_pos
   · rw [← heq, zero_add]
     exact le_refl _
 
-/-- **Theorem 133.7 (`invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling`)**:
+/-- **Theorem 133.7 (`invented_bicZen_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling`)**:
     **Single-Arm Excitation Immortal Trapped-Energy Fraction Law**:
     Charging Capacitor 1 to `V0` (`q1(0) = C1 * V0`, initial energy `E0 = C1 * V0^2 / 2`) while
     Arm 2 starts uncharged (`q2(0) = 0, i1(0) = 0, i2(0) = 0`) permanently locks the exact fraction
       `E_BIC(0) = (L1 / (L1 + L2)) * E0 = (C2 / (C1 + C2)) * E0`
     into the immortal BIC oscillation, while restricting bright-mode dissipatable energy to
       `E_bright(0) = (L2 / (L1 + L2)) * E0`. -/
-theorem invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
+theorem invented_bicZen_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
     {L1 C1 L2 C2 V0 : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2) :
     let E0 := (C1 * sq V0) / 2
-    m133_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (L1 / (L1 + L2)) * E0 ∧
-    m133_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (C2 / (C1 + C2)) * E0 ∧
-    m133_brightModeEnergy L1 C1 L2 C2 (C1 * V0) 0 0 0 = (L2 / (L1 + L2)) * E0 := by
+    bicZen_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (L1 / (L1 + L2)) * E0 ∧
+    bicZen_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (C2 / (C1 + C2)) * E0 ∧
+    bicZen_brightModeEnergy L1 C1 L2 C2 (C1 * V0) 0 0 0 = (L2 / (L1 + L2)) * E0 := by
   have hL1_ne : L1 ≠ 0 := ne_of_gt hL1
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hL12_ne : L1 + L2 ≠ 0 := ne_of_gt (add_pos hL1 hL2)
@@ -9221,8 +9221,8 @@ theorem invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_hea
     rw [add_mul, add_mul, mul_comm C1 L1, h_res, mul_comm C2 L1, mul_comm L2 C2,
         add_comm (C2 * L2) (L1 * C2)]
   have h_bic_L :
-      m133_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (L1 / (L1 + L2)) * ((C1 * sq V0) / 2) := by
-    unfold m133_bicModeEnergy
+      bicZen_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (L1 / (L1 + L2)) * ((C1 * sq V0) / 2) := by
+    unfold bicZen_bicModeEnergy
     have h_i0 : sq (L1 * 0 - L2 * 0) / (2 * (L1 + L2)) = 0 := by
       unfold sq
       rw [mul_zero, mul_zero, sub_self, mul_zero, div_eq_mul_inv, zero_mul]
@@ -9257,12 +9257,12 @@ theorem invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_hea
       rw [mul_comm (L1 + L2) (C1 + C2), ← mul_assoc, div_mul_cancel _ hC12_ne, mul_comm]
     rw [p1, p2, h_CL]
   have h_bic_C :
-      m133_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (C2 / (C1 + C2)) * ((C1 * sq V0) / 2) := by
+      bicZen_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (C2 / (C1 + C2)) * ((C1 * sq V0) / 2) := by
     rw [h_bic_L, h_ratio_eq]
   have h_br :
-      m133_brightModeEnergy L1 C1 L2 C2 (C1 * V0) 0 0 0 = (L2 / (L1 + L2)) * ((C1 * sq V0) / 2) := by
-    have h_tot : m133_twoBranchTotalEnergy L1 C1 L2 C2 (C1 * V0) 0 0 0 = (C1 * sq V0) / 2 := by
-      unfold m133_twoBranchTotalEnergy m133_branchEnergy
+      bicZen_brightModeEnergy L1 C1 L2 C2 (C1 * V0) 0 0 0 = (L2 / (L1 + L2)) * ((C1 * sq V0) / 2) := by
+    have h_tot : bicZen_twoBranchTotalEnergy L1 C1 L2 C2 (C1 * V0) 0 0 0 = (C1 * sq V0) / 2 := by
+      unfold bicZen_twoBranchTotalEnergy bicZen_branchEnergy
       have z1 : (L1 * sq 0) / 2 = 0 := by unfold sq; rw [mul_zero, mul_zero, div_eq_mul_inv, zero_mul]
       have z2 : (L2 * sq 0) / 2 = 0 := by unfold sq; rw [mul_zero, mul_zero, div_eq_mul_inv, zero_mul]
       have z3 : sq 0 / (2 * C2) = 0 := by unfold sq; rw [mul_zero, div_eq_mul_inv, zero_mul]
@@ -9278,7 +9278,7 @@ theorem invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_hea
         _ = (((C1 * (V0 * V0)) / 2) * 2) * C1 := by rw [div_mul_cancel _ two_ne_zero]
         _ = ((C1 * (V0 * V0)) / 2) * (2 * C1) := mul_assoc _ 2 C1
     have h_split :=
-      invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
+      invented_bicZen_friedrich_wintgen_pythagorean_bic_energy_decomposition
         hL1 hC1 hL2 hC2 h_res (C1 * V0) 0 0 0
     rw [h_tot, h_bic_L] at h_split
     have h_unit : (L2 / (L1 + L2)) * ((C1 * sq V0) / 2) + (L1 / (L1 + L2)) * ((C1 * sq V0) / 2) =
@@ -9292,11 +9292,11 @@ theorem invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_hea
     exact h_split.symm.trans h_unit.symm
   exact ⟨h_bic_L, h_bic_C, h_br⟩
 
-/-- **Theorem 133.8 (`invented_m133_two_branch_total_step_energy_dissipation_identity`)**:
+/-- **Theorem 133.8 (`invented_bicZen_two_branch_total_step_energy_dissipation_identity`)**:
     Full First-Law Discrete-Gradient Step Balance: across any shared port voltage `v_port`,
     total 2-branch energy step equals bright-mode energy step and equals `-dt * v_port * (i1_mid + i2_mid)`
     identically (`100%` of port work drains exclusively from `E_bright`, `0%` from `E_BIC`). -/
-theorem invented_m133_two_branch_total_step_energy_dissipation_identity
+theorem invented_bicZen_two_branch_total_step_energy_dissipation_identity
     {L1 C1 L2 C2 dt v_port q1_0 q1_1 i1_0 i1_1 q2_0 q2_1 i2_0 i2_1 : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_res : L1 * C1 = L2 * C2)
@@ -9304,36 +9304,36 @@ theorem invented_m133_two_branch_total_step_energy_dissipation_identity
     (hq2 : q2_1 - q2_0 = dt * ((i2_1 + i2_0) / 2))
     (hi1 : L1 * (i1_1 - i1_0) + dt * (((q1_1 + q1_0) / 2) / C1) = -(dt * v_port))
     (hi2 : L2 * (i2_1 - i2_0) + dt * (((q2_1 + q2_0) / 2) / C2) = -(dt * v_port)) :
-    m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
-      m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
-    m133_brightModeEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
-      m133_brightModeEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 ∧
-    m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
-      m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
+    bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
+      bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
+    bicZen_brightModeEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
+      bicZen_brightModeEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 ∧
+    bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
+      bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
       -(dt * v_port * (((i1_1 + i1_0) / 2) + ((i2_1 + i2_0) / 2))) := by
   have h_sp1 :=
-    invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
+    invented_bicZen_friedrich_wintgen_pythagorean_bic_energy_decomposition
       hL1 hC1 hL2 hC2 h_res q1_1 i1_1 q2_1 i2_1
   have h_sp0 :=
-    invented_m133_friedrich_wintgen_pythagorean_bic_energy_decomposition
+    invented_bicZen_friedrich_wintgen_pythagorean_bic_energy_decomposition
       hL1 hC1 hL2 hC2 h_res q1_0 i1_0 q2_0 i2_0
   have h_bic_eq :=
-    invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance
+    invented_bicZen_nonlinear_load_cloaked_bic_exact_step_invariance
       hL1 hC1 hL2 hC2 h_res hq1 hq2 hi1 hi2
   have h_eq_br :
-      m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
-        m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
-      m133_brightModeEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
-        m133_brightModeEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 := by
+      bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
+        bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
+      bicZen_brightModeEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
+        bicZen_brightModeEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 := by
     rw [h_sp1, h_sp0, ← sub_add_sub_comm, h_bic_eq, sub_self, add_zero]
   have hC1_ne : C1 ≠ 0 := ne_of_gt hC1
   have hC2_ne : C2 ≠ 0 := ne_of_gt hC2
   have h2C1_ne : (2 : F) * C1 ≠ 0 := mul_ne_zero two_ne_zero hC1_ne
   have h2C2_ne : (2 : F) * C2 ≠ 0 := mul_ne_zero two_ne_zero hC2_ne
   have b1 :
-      m133_branchEnergy L1 C1 q1_1 i1_1 - m133_branchEnergy L1 C1 q1_0 i1_0 =
+      bicZen_branchEnergy L1 C1 q1_1 i1_1 - bicZen_branchEnergy L1 C1 q1_0 i1_0 =
         -(dt * v_port) * ((i1_1 + i1_0) / 2) := by
-    unfold m133_branchEnergy
+    unfold bicZen_branchEnergy
     rw [← sub_add_sub_comm, midpoint_quadratic_diff L1 i1_1 i1_0]
     have hc1 : sq q1_1 / (2 * C1) - sq q1_0 / (2 * C1) =
         (dt * (((q1_1 + q1_0) / 2) / C1)) * ((i1_1 + i1_0) / 2) := by
@@ -9360,9 +9360,9 @@ theorem invented_m133_two_branch_total_step_energy_dissipation_identity
                 mul_assoc _ C1 2, mul_comm C1 2]
     rw [hc1, ← add_mul, hi1]
   have b2 :
-      m133_branchEnergy L2 C2 q2_1 i2_1 - m133_branchEnergy L2 C2 q2_0 i2_0 =
+      bicZen_branchEnergy L2 C2 q2_1 i2_1 - bicZen_branchEnergy L2 C2 q2_0 i2_0 =
         -(dt * v_port) * ((i2_1 + i2_0) / 2) := by
-    unfold m133_branchEnergy
+    unfold bicZen_branchEnergy
     rw [← sub_add_sub_comm, midpoint_quadratic_diff L2 i2_1 i2_0]
     have hc2 : sq q2_1 / (2 * C2) - sq q2_0 / (2 * C2) =
         (dt * (((q2_1 + q2_0) / 2) / C2)) * ((i2_1 + i2_0) / 2) := by
@@ -9389,85 +9389,85 @@ theorem invented_m133_two_branch_total_step_energy_dissipation_identity
                 mul_assoc _ C2 2, mul_comm C2 2]
     rw [hc2, ← add_mul, hi2]
   have h_tot_diss :
-      m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
-        m133_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
+      bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_1 i1_1 q2_1 i2_1 -
+        bicZen_twoBranchTotalEnergy L1 C1 L2 C2 q1_0 i1_0 q2_0 i2_0 =
         -(dt * v_port * (((i1_1 + i1_0) / 2) + ((i2_1 + i2_0) / 2))) := by
-    unfold m133_twoBranchTotalEnergy
+    unfold bicZen_twoBranchTotalEnergy
     rw [← sub_add_sub_comm, b1, b2, ← mul_add, neg_mul]
   exact ⟨h_eq_br, h_tot_diss⟩
 
 /-! ### Section 133.3: Pillar II — The Ohmic Zeno Effect, Anti-`PT` Exceptional Point & Inverse-Dissipation Resurrection Paradox -/
 
 /-- Anti-`PT` / Ohmic Zeno secular discriminant `D(R_c) = R_c^2 - R_EP^2`. -/
-def m133_zenoSecularDiscriminant (R_c R_EP : F) : F :=
+def bicZen_zenoSecularDiscriminant (R_c R_EP : F) : F :=
   sq R_c - sq R_EP
 
 /-- Underdamped broken-Zeno uniform eigenmode damping rate `Γ_under(R_c) = R_c / (2 * L)`. -/
-def m133_underdampedDecayRate (L R_c : F) : F :=
+def bicZen_underdampedDecayRate (L R_c : F) : F :=
   R_c / (2 * L)
 
 /-- Overdamped Ohmic Zeno dark-eigenmode rationalized decay rate:
     `Γ_dark(L, R_EP, R_c, s) = R_EP^2 / (2 * L * (R_c + s))` where `s^2 = R_c^2 - R_EP^2`. -/
-def m133_zenoDarkDecayRate (L R_EP R_c s : F) : F :=
+def bicZen_zenoDarkDecayRate (L R_EP R_c s : F) : F :=
   sq R_EP / (2 * L * (R_c + s))
 
 /-- Overdamped Ohmic Zeno dark-eigenmode quality factor `Q_dark = ω0 / (2 * Γ_dark)`. -/
-def m133_zenoDarkQualityFactor (ω0 L R_EP R_c s : F) : F :=
+def bicZen_zenoDarkQualityFactor (ω0 L R_EP R_c s : F) : F :=
   (ω0 * L * (R_c + s)) / sq R_EP
 
-/-- **Theorem 133.9 (`invented_m133_anti_pt_exceptional_point_discriminant_trichotomy`)**:
+/-- **Theorem 133.9 (`invented_bicZen_anti_pt_exceptional_point_discriminant_trichotomy`)**:
     **Anti-`PT` Exceptional-Point Bifurcation Trichotomy**:
     For threshold resistance `R_EP > 0` and coupling resistance `R_c > 0`:
     1. Below `R_EP` (`R_c < R_EP`), `D(R_c) < 0` (frequency-split underdamped phase);
     2. At `R_c = R_EP`, `D(R_EP) = 0` (exact Anti-`PT` Exceptional Point frequency coalescence);
     3. Above `R_EP` (`R_EP < R_c`), `D(R_c) > 0` (frequency-locked Ohmic Zeno phase). -/
-theorem invented_m133_anti_pt_exceptional_point_discriminant_trichotomy
+theorem invented_bicZen_anti_pt_exceptional_point_discriminant_trichotomy
     {R_EP : F} (hEP : (0 : F) < R_EP) :
-    (∀ R_c : F, (0 : F) < R_c → R_c < R_EP → m133_zenoSecularDiscriminant R_c R_EP < 0) ∧
-    m133_zenoSecularDiscriminant R_EP R_EP = 0 ∧
-    (∀ R_c : F, R_EP < R_c → (0 : F) < m133_zenoSecularDiscriminant R_c R_EP) := by
+    (∀ R_c : F, (0 : F) < R_c → R_c < R_EP → bicZen_zenoSecularDiscriminant R_c R_EP < 0) ∧
+    bicZen_zenoSecularDiscriminant R_EP R_EP = 0 ∧
+    (∀ R_c : F, R_EP < R_c → (0 : F) < bicZen_zenoSecularDiscriminant R_c R_EP) := by
   refine ⟨?_, ?_, ?_⟩
   · intro R_c hRc hlt
-    unfold m133_zenoSecularDiscriminant
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    unfold bicZen_zenoSecularDiscriminant
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have h0 : (0 : F) - (sq R_c - sq R_EP) = sq R_EP - sq R_c := by
       rw [sub_eq_add_neg 0, zero_add, neg_sub]
     rw [h0, _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq R_EP R_c]
-    exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hlt) (add_pos hEP hRc)
-  · unfold m133_zenoSecularDiscriminant
+    exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hlt) (add_pos hEP hRc)
+  · unfold bicZen_zenoSecularDiscriminant
     exact sub_self (sq R_EP)
   · intro R_c hgt
-    unfold m133_zenoSecularDiscriminant
+    unfold bicZen_zenoSecularDiscriminant
     rw [_root_.AxiomaticCircuits.shared_528_p09_diff_of_sq R_c R_EP]
-    exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hgt)
+    exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hgt)
       (add_pos (OrderedField.lt_trans hEP hgt) hEP)
 
-/-- **Theorem 133.10 (`invented_m133_underdamped_regime_damping_increases_with_resistance`)**:
+/-- **Theorem 133.10 (`invented_bicZen_underdamped_regime_damping_increases_with_resistance`)**:
     In the conventional underdamped regime (`R_c1 < R_c2`), increasing shared resistance strictly
     INCREASES mode damping `Γ_under(R_c1) < Γ_under(R_c2)`. -/
-theorem invented_m133_underdamped_regime_damping_increases_with_resistance
+theorem invented_bicZen_underdamped_regime_damping_increases_with_resistance
     {L R_c1 R_c2 : F} (hL : (0 : F) < L) (h12 : R_c1 < R_c2) :
-    m133_underdampedDecayRate L R_c1 < m133_underdampedDecayRate L R_c2 := by
-  unfold m133_underdampedDecayRate
-  apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    bicZen_underdampedDecayRate L R_c1 < bicZen_underdampedDecayRate L R_c2 := by
+  unfold bicZen_underdampedDecayRate
+  apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
   have h2L : (0 : F) < 2 * L := OrderedField.mul_pos two_pos hL
   have h2L_ne : (2 : F) * L ≠ 0 := ne_of_gt h2L
   have h_diff : R_c2 / (2 * L) - R_c1 / (2 * L) = (R_c2 - R_c1) / (2 * L) := by
     apply eq_of_mul_right_cancel h2L_ne
     rw [sub_mul, div_mul_cancel _ h2L_ne, div_mul_cancel _ h2L_ne, div_mul_cancel _ h2L_ne]
   rw [h_diff]
-  exact div_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h12) h2L
+  exact div_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h12) h2L
 
-/-- **Theorem 133.11 (`invented_m133_ohmic_zeno_rationalized_dark_decay_rate_identity`)**:
+/-- **Theorem 133.11 (`invented_bicZen_ohmic_zeno_rationalized_dark_decay_rate_identity`)**:
     Above the Exceptional Point (`s^2 = R_c^2 - R_EP^2`), the Anti-`PT` dark-mode decay rate
     `(R_c - s) / (2 * L)` equals the strictly positive rationalized expression
     `R_EP^2 / (2 * L * (R_c + s))`, while bright + dark decay rates sum to `R_c / L`. -/
-theorem invented_m133_ohmic_zeno_rationalized_dark_decay_rate_identity
+theorem invented_bicZen_ohmic_zeno_rationalized_dark_decay_rate_identity
     {L R_EP R_c s : F}
     (hL : (0 : F) < L) (hEP : (0 : F) < R_EP) (hRc : (0 : F) < R_c) (hs : (0 : F) < s)
     (h_rad : sq s = sq R_c - sq R_EP) :
-    (R_c - s) / (2 * L) = m133_zenoDarkDecayRate L R_EP R_c s ∧
-    (0 : F) < m133_zenoDarkDecayRate L R_EP R_c s ∧
+    (R_c - s) / (2 * L) = bicZen_zenoDarkDecayRate L R_EP R_c s ∧
+    (0 : F) < bicZen_zenoDarkDecayRate L R_EP R_c s ∧
     ((R_c + s) / (2 * L)) + ((R_c - s) / (2 * L)) = R_c / L := by
   have hL_ne : L ≠ 0 := ne_of_gt hL
   have h2L : (0 : F) < 2 * L := OrderedField.mul_pos two_pos hL
@@ -9475,16 +9475,16 @@ theorem invented_m133_ohmic_zeno_rationalized_dark_decay_rate_identity
   have hRcs : (0 : F) < R_c + s := add_pos hRc hs
   have hRcs_ne : R_c + s ≠ 0 := ne_of_gt hRcs
   have h_denom_ne : (2 : F) * L * (R_c + s) ≠ 0 := mul_ne_zero h2L_ne hRcs_ne
-  have h_eq : (R_c - s) / (2 * L) = m133_zenoDarkDecayRate L R_EP R_c s := by
-    unfold m133_zenoDarkDecayRate
+  have h_eq : (R_c - s) / (2 * L) = bicZen_zenoDarkDecayRate L R_EP R_c s := by
+    unfold bicZen_zenoDarkDecayRate
     apply eq_of_mul_right_cancel h_denom_ne
     rw [div_mul_cancel _ h_denom_ne,
         ← mul_assoc ((R_c - s) / (2 * L)) (2 * L) (R_c + s),
         div_mul_cancel _ h2L_ne,
         ← _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq R_c s, h_rad, sub_eq_add_neg (sq R_c), neg_sub,
         add_comm (sq R_c) (sq R_EP - sq R_c), sub_add_cancel]
-  have h_pos : (0 : F) < m133_zenoDarkDecayRate L R_EP R_c s := by
-    unfold m133_zenoDarkDecayRate
+  have h_pos : (0 : F) < bicZen_zenoDarkDecayRate L R_EP R_c s := by
+    unfold bicZen_zenoDarkDecayRate
     exact div_pos (sq_pos_of_ne_zero (ne_of_gt hEP)) (OrderedField.mul_pos h2L hRcs)
   have h_trace : ((R_c + s) / (2 * L)) + ((R_c - s) / (2 * L)) = R_c / L := by
     apply eq_of_mul_right_cancel h2L_ne
@@ -9495,31 +9495,31 @@ theorem invented_m133_ohmic_zeno_rationalized_dark_decay_rate_identity
         div_mul_cancel _ hL_ne, mul_comm R_c 2]
   exact ⟨h_eq, h_pos, h_trace⟩
 
-/-- **Theorem 133.12 (`invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity`)**:
+/-- **Theorem 133.12 (`invented_bicZen_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity`)**:
     **THE OHMIC ZENO INVERSE-DISSIPATION PARADOX THEOREM**:
     For ANY two shared coupling resistances `R_EP < R_c1 < R_c2` above the Anti-`PT` Exceptional
     Point (`s1^2 = R_c1^2 - R_EP^2`, `s2^2 = R_c2^2 - R_EP^2`, `s1, s2 > 0`),
     **INCREASING the Ohmic resistance from `R_c1` to `R_c2` STRICTLY DECREASES the dark-mode
     decay rate (`Γ_dark(R_c2) < Γ_dark(R_c1)`) AND STRICTLY INCREASES `Q_dark`!** -/
-theorem invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
+theorem invented_bicZen_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
     {ω0 L R_EP R_c1 R_c2 s1 s2 : F}
     (hω0 : (0 : F) < ω0) (hL : (0 : F) < L) (hEP : (0 : F) < R_EP)
     (hEP1 : R_EP < R_c1) (h12 : R_c1 < R_c2)
     (hs1 : (0 : F) < s1) (hs2 : (0 : F) < s2)
     (hrad1 : sq s1 = sq R_c1 - sq R_EP) (hrad2 : sq s2 = sq R_c2 - sq R_EP) :
-    m133_zenoDarkDecayRate L R_EP R_c2 s2 < m133_zenoDarkDecayRate L R_EP R_c1 s1 ∧
-    m133_zenoDarkQualityFactor ω0 L R_EP R_c1 s1 < m133_zenoDarkQualityFactor ω0 L R_EP R_c2 s2 := by
+    bicZen_zenoDarkDecayRate L R_EP R_c2 s2 < bicZen_zenoDarkDecayRate L R_EP R_c1 s1 ∧
+    bicZen_zenoDarkQualityFactor ω0 L R_EP R_c1 s1 < bicZen_zenoDarkQualityFactor ω0 L R_EP R_c2 s2 := by
   have hRc1 : (0 : F) < R_c1 := OrderedField.lt_trans hEP hEP1
   have hRc2 : (0 : F) < R_c2 := OrderedField.lt_trans hRc1 h12
   have hs12 : s1 < s2 := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have h_sq_diff : (s2 - s1) * (s2 + s1) = (R_c2 - R_c1) * (R_c2 + R_c1) := by
       rw [← _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq s2 s1, ← _root_.AxiomaticCircuits.shared_528_p09_diff_of_sq R_c2 R_c1, hrad2, hrad1]
       exact sub_add_sub_cancel (sq R_c2) (sq R_EP) (sq R_c1) |> fun h => by
         rw [sub_eq_add_neg (sq R_c2 - sq R_EP), neg_sub, h]
     have h_prod_pos : (0 : F) < (s2 - s1) * (s2 + s1) := by
       rw [h_sq_diff]
-      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h12) (add_pos hRc2 hRc1)
+      exact OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h12) (add_pos hRc2 hRc1)
     have h_sum_s_pos : (0 : F) < s2 + s1 := add_pos hs2 hs1
     have h_sum_ne : s2 + s1 ≠ 0 := ne_of_gt h_sum_s_pos
     have h_quot : s2 - s1 = ((s2 - s1) * (s2 + s1)) / (s2 + s1) :=
@@ -9531,17 +9531,17 @@ theorem invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
   have hd1_pos : (0 : F) < 2 * L * (R_c1 + s1) :=
     OrderedField.mul_pos h2L (add_pos hRc1 hs1)
   have hd_lt : 2 * L * (R_c1 + s1) < 2 * L * (R_c2 + s2) := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [← mul_sub]
-    exact OrderedField.mul_pos h2L (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_sum_lt)
+    exact OrderedField.mul_pos h2L (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_sum_lt)
   have h_decay_lt :
-      m133_zenoDarkDecayRate L R_EP R_c2 s2 < m133_zenoDarkDecayRate L R_EP R_c1 s1 := by
-    unfold m133_zenoDarkDecayRate
+      bicZen_zenoDarkDecayRate L R_EP R_c2 s2 < bicZen_zenoDarkDecayRate L R_EP R_c1 s1 := by
+    unfold bicZen_zenoDarkDecayRate
     exact _root_.AxiomaticCircuits.shared_376_div_lt_div_of_pos_denom hd1_pos hd_lt (sq_pos_of_ne_zero (ne_of_gt hEP))
   have h_q_lt :
-      m133_zenoDarkQualityFactor ω0 L R_EP R_c1 s1 < m133_zenoDarkQualityFactor ω0 L R_EP R_c2 s2 := by
-    unfold m133_zenoDarkQualityFactor
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+      bicZen_zenoDarkQualityFactor ω0 L R_EP R_c1 s1 < bicZen_zenoDarkQualityFactor ω0 L R_EP R_c2 s2 := by
+    unfold bicZen_zenoDarkQualityFactor
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have hEP_sq : (0 : F) < sq R_EP := sq_pos_of_ne_zero (ne_of_gt hEP)
     have hEP_sq_ne : sq R_EP ≠ 0 := ne_of_gt hEP_sq
     have h_qdiff :
@@ -9552,15 +9552,15 @@ theorem invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
           div_mul_cancel _ hEP_sq_ne, mul_sub]
     rw [h_qdiff]
     exact div_pos (OrderedField.mul_pos (OrderedField.mul_pos hω0 hL)
-      (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_sum_lt)) hEP_sq
+      (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_sum_lt)) hEP_sq
   exact ⟨h_decay_lt, h_q_lt⟩
 
-/-- **Theorem 133.13 (`invented_m133_ohmic_zeno_asymptotic_series_loop_frequency_locking`)**:
+/-- **Theorem 133.13 (`invented_bicZen_ohmic_zeno_asymptotic_series_loop_frequency_locking`)**:
     In the strong Ohmic Zeno limit (`i1 + i2 = 0`), two detuned tanks with distinct bare squared
     frequencies `ω1^2 = 1/(L1 * C1) < ω2^2 = 1/(L2 * C2)` synchronize to a single merged
     series-loop squared eigenfrequency `ω_Zeno^2 = (C1 + C2) / ((L1 + L2) * (C1 * C2))` lying
     strictly between `ω1^2` and `ω2^2`! -/
-theorem invented_m133_ohmic_zeno_asymptotic_series_loop_frequency_locking
+theorem invented_bicZen_ohmic_zeno_asymptotic_series_loop_frequency_locking
     {L1 C1 L2 C2 : F}
     (hL1 : (0 : F) < L1) (hC1 : (0 : F) < C1) (hL2 : (0 : F) < L2) (hC2 : (0 : F) < C2)
     (h_detuned : 1 / (L1 * C1) < 1 / (L2 * C2)) :
@@ -9575,7 +9575,7 @@ theorem invented_m133_ohmic_zeno_asymptotic_series_loop_frequency_locking
   have hD : (0 : F) < (L1 + L2) * (C1 * C2) := OrderedField.mul_pos hL12 hC12
   have hD_ne : (L1 + L2) * (C1 * C2) ≠ 0 := ne_of_gt hD
   have h_LC_diff : (0 : F) < L1 * C1 - L2 * C2 := by
-    have h_pos := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_detuned
+    have h_pos := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_detuned
     have h_id : 1 / (L2 * C2) - 1 / (L1 * C1) = (L1 * C1 - L2 * C2) / ((L2 * C2) * (L1 * C1)) := by
       have hp_ne : (L2 * C2) * (L1 * C1) ≠ 0 := mul_ne_zero hLC2_ne hLC1_ne
       apply eq_of_mul_right_cancel hp_ne
@@ -9588,7 +9588,7 @@ theorem invented_m133_ohmic_zeno_asymptotic_series_loop_frequency_locking
     rw [div_mul_cancel _ (mul_ne_zero hLC2_ne hLC1_ne)] at h_mul
     exact h_mul
   refine ⟨?_, ?_⟩
-  · apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+  · apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have h_diff1 :
         (C1 + C2) / ((L1 + L2) * (C1 * C2)) - 1 / (L1 * C1) =
           (C1 * (L1 * C1 - L2 * C2)) / ((L1 * C1) * ((L1 + L2) * (C1 * C2))) := by
@@ -9613,7 +9613,7 @@ theorem invented_m133_ohmic_zeno_asymptotic_series_loop_frequency_locking
         _ = C1 * (L1 * C1) - C1 * (L2 * C2) := by rw [add_sub_cancel]
     rw [h_diff1]
     exact div_pos (OrderedField.mul_pos hC1 h_LC_diff) (OrderedField.mul_pos hLC1 hD)
-  · apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+  · apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have h_diff2 :
         1 / (L2 * C2) - (C1 + C2) / ((L1 + L2) * (C1 * C2)) =
           (C2 * (L1 * C1 - L2 * C2)) / ((L2 * C2) * ((L1 + L2) * (C1 * C2))) := by
@@ -9642,10 +9642,10 @@ theorem invented_m133_ohmic_zeno_asymptotic_series_loop_frequency_locking
     rw [h_diff2]
     exact div_pos (OrderedField.mul_pos hC2 h_LC_diff) (OrderedField.mul_pos hLC2 hD)
 
-/-- **Theorem 133.14 (`invented_m133_ohmic_zeno_clamped_port_power_one_over_rc_suppression`)**:
+/-- **Theorem 133.14 (`invented_bicZen_ohmic_zeno_clamped_port_power_one_over_rc_suppression`)**:
     For any non-zero clamped Zeno port voltage `v_port ≠ 0`, Ohmic power loss
     `P_diss(R_c) = v_port^2 / R_c` strictly decreases as `R_c` increases (`0 < R_c1 < R_c2`). -/
-theorem invented_m133_ohmic_zeno_clamped_port_power_one_over_rc_suppression
+theorem invented_bicZen_ohmic_zeno_clamped_port_power_one_over_rc_suppression
     {v_port R_c1 R_c2 : F}
     (hv : v_port ≠ 0) (hRc1 : (0 : F) < R_c1) (h12 : R_c1 < R_c2) :
     sq v_port / R_c2 < sq v_port / R_c1 :=
@@ -9655,25 +9655,25 @@ theorem invented_m133_ohmic_zeno_clamped_port_power_one_over_rc_suppression
 
 /-- Power reflection coefficient `|S_11|^2` of a lossless shunt susceptance `B_sh` across a
     matched `2`-port transmission bus of port conductance `G0 > 0`. -/
-def m133_shuntReflectionPower (G0 B_sh : F) : F :=
+def bicZen_shuntReflectionPower (G0 B_sh : F) : F :=
   sq B_sh / (4 * sq G0 + sq B_sh)
 
 /-- Power transmission coefficient `|S_21|^2` of a lossless shunt susceptance `B_sh` across a
     matched `2`-port transmission bus of port conductance `G0 > 0`. -/
-def m133_shuntTransmissionPower (G0 B_sh : F) : F :=
+def bicZen_shuntTransmissionPower (G0 B_sh : F) : F :=
   (4 * sq G0) / (4 * sq G0 + sq B_sh)
 
 /-- Quasi-BIC Fano-EIT quality factor `Q_Fano(ω0, Γ0, δ) = ω0 / (Γ0 * δ^2)`. -/
-def m133_quasiBicQualityFactor (ω0 Γ0 δ : F) : F :=
+def bicZen_quasiBicQualityFactor (ω0 Γ0 δ : F) : F :=
   ω0 / (Γ0 * sq δ)
 
-/-- **Theorem 133.15 (`invented_m133_two_port_shunt_admittance_unitary_power_conservation`)**:
+/-- **Theorem 133.15 (`invented_bicZen_two_port_shunt_admittance_unitary_power_conservation`)**:
     For any matched `2`-port bus (`G0 > 0`) loaded by arbitrary lossless shunt susceptance `B_sh`,
     scattering power unitarity `|S_11|^2 + |S_21|^2 = 1` holds identically! -/
-theorem invented_m133_two_port_shunt_admittance_unitary_power_conservation
+theorem invented_bicZen_two_port_shunt_admittance_unitary_power_conservation
     {G0 : F} (hG0 : (0 : F) < G0) (B_sh : F) :
-    m133_shuntReflectionPower G0 B_sh + m133_shuntTransmissionPower G0 B_sh = 1 := by
-  unfold m133_shuntReflectionPower m133_shuntTransmissionPower
+    bicZen_shuntReflectionPower G0 B_sh + bicZen_shuntTransmissionPower G0 B_sh = 1 := by
+  unfold bicZen_shuntReflectionPower bicZen_shuntTransmissionPower
   have hD_pos : (0 : F) < 4 * sq G0 + sq B_sh :=
     add_pos_of_pos_of_nonneg
       (OrderedField.mul_pos four_pos (sq_pos_of_ne_zero (ne_of_gt hG0)))
@@ -9682,12 +9682,12 @@ theorem invented_m133_two_port_shunt_admittance_unitary_power_conservation
   apply eq_of_mul_right_cancel hD_ne
   rw [add_mul, div_mul_cancel _ hD_ne, div_mul_cancel _ hD_ne, one_mul, add_comm]
 
-/-- **Theorem 133.16 (`invented_m133_exact_bic_two_port_scattering_invisibility_reduction`)**:
+/-- **Theorem 133.16 (`invented_bicZen_exact_bic_two_port_scattering_invisibility_reduction`)**:
     At exact resonance coalescence (`X2 = (L2 / L1) * X1`, `δ = 0`), two parallel shunt reactances
     collapse identically to a single effective bright susceptance
     `-1/X1 + (-1/X2) = -((L1 + L2) / L2) / X1`, rendering the antisymmetric BIC eigenmode `100%`
     invisible to `2`-port NanoVNA `S_11` and `S_21` measurements! -/
-theorem invented_m133_exact_bic_two_port_scattering_invisibility_reduction
+theorem invented_bicZen_exact_bic_two_port_scattering_invisibility_reduction
     {L1 L2 X1 : F}
     (hL1 : (0 : F) < L1) (hL2 : (0 : F) < L2) (hX1 : X1 ≠ 0) :
     let X2 := (L2 / L1) * X1
@@ -9721,19 +9721,19 @@ theorem invented_m133_exact_bic_two_port_scattering_invisibility_reduction
     rw [t1, t2, t3, add_comm L2 L1]
   rw [h_pos_eq]
 
-/-- **Theorem 133.17 (`invented_m133_quasi_bic_fano_eit_zero_to_unity_transmission_swing`)**:
+/-- **Theorem 133.17 (`invented_bicZen_quasi_bic_fano_eit_zero_to_unity_transmission_swing`)**:
     **Fano-EIT `0 → 1` Full-Contrast Transparency Theorem**:
     Between two detuned series-LC shunt traps (`X1(ω), X2(ω)`), at the Fano-EIT antisymmetric
     reactance cancellation frequency `X1 + X2 = 0` (`X1 ≠ 0`), total shunt susceptance
     `B_sh = -1/X1 - 1/X2` vanishes identically (`B_sh = 0`), yielding **exact `100%` unity
     transmission (`|S_21|^2 = 1`) and zero reflection (`|S_11|^2 = 0`)**! -/
-theorem invented_m133_quasi_bic_fano_eit_zero_to_unity_transmission_swing
+theorem invented_bicZen_quasi_bic_fano_eit_zero_to_unity_transmission_swing
     {G0 X1 X2 : F}
     (hG0 : (0 : F) < G0) (hX1 : X1 ≠ 0) (h_cancel : X1 + X2 = 0) :
     let B_sh := (-(1 / X1)) + (-(1 / X2))
     B_sh = 0 ∧
-    m133_shuntTransmissionPower G0 B_sh = 1 ∧
-    m133_shuntReflectionPower G0 B_sh = 0 := by
+    bicZen_shuntTransmissionPower G0 B_sh = 1 ∧
+    bicZen_shuntReflectionPower G0 B_sh = 0 := by
   have hX2_eq : X2 = -X1 := eq_neg_of_add_eq_zero h_cancel
   have hB0 : (-(1 / X1)) + (-(1 / X2)) = 0 := by
     rw [hX2_eq]
@@ -9746,38 +9746,38 @@ theorem invented_m133_quasi_bic_fano_eit_zero_to_unity_transmission_swing
     rw [h_inv_neg, neg_neg, neg_add_cancel]
   have h4G_ne : (4 : F) * sq G0 ≠ 0 :=
     ne_of_gt (OrderedField.mul_pos four_pos (sq_pos_of_ne_zero (ne_of_gt hG0)))
-  have hS21 : m133_shuntTransmissionPower G0 ((-(1 / X1)) + (-(1 / X2))) = 1 := by
+  have hS21 : bicZen_shuntTransmissionPower G0 ((-(1 / X1)) + (-(1 / X2))) = 1 := by
     rw [hB0]
-    unfold m133_shuntTransmissionPower sq
+    unfold bicZen_shuntTransmissionPower sq
     rw [mul_zero, add_zero]
     unfold sq at h4G_ne
     apply eq_of_mul_right_cancel h4G_ne
     rw [div_mul_cancel _ h4G_ne, one_mul]
-  have hS11 : m133_shuntReflectionPower G0 ((-(1 / X1)) + (-(1 / X2))) = 0 := by
+  have hS11 : bicZen_shuntReflectionPower G0 ((-(1 / X1)) + (-(1 / X2))) = 0 := by
     rw [hB0]
-    unfold m133_shuntReflectionPower sq
+    unfold bicZen_shuntReflectionPower sq
     rw [mul_zero, div_eq_mul_inv, zero_mul]
   exact ⟨hB0, hS21, hS11⟩
 
-/-- **Theorem 133.18 (`invented_m133_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law`)**:
+/-- **Theorem 133.18 (`invented_bicZen_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law`)**:
     **Quasi-BIC Inverse-Square `Q ∝ δ⁻²` Divergence & Exact `4×` Halving Theorem**:
     For symmetry-breaking parameters `0 < δ1 < δ2` (`ω0, Γ0 > 0`), `Q_Fano(δ2) < Q_Fano(δ1)`,
     and halving asymmetry `δ ↦ δ / 2` (`δ ≠ 0`) multiplies the quality factor by **exactly `4`**:
     `Q_Fano(ω0, Γ0, δ / 2) = 4 * Q_Fano(ω0, Γ0, δ)`! -/
-theorem invented_m133_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law
+theorem invented_bicZen_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law
     {ω0 Γ0 δ1 δ2 δ : F}
     (hω0 : (0 : F) < ω0) (hΓ0 : (0 : F) < Γ0)
     (hδ1 : (0 : F) < δ1) (h12 : δ1 < δ2) (hδ_ne : δ ≠ 0) :
-    m133_quasiBicQualityFactor ω0 Γ0 δ2 < m133_quasiBicQualityFactor ω0 Γ0 δ1 ∧
-    m133_quasiBicQualityFactor ω0 Γ0 (δ / 2) = 4 * m133_quasiBicQualityFactor ω0 Γ0 δ := by
-  unfold m133_quasiBicQualityFactor
-  have h_sq_lt : sq δ1 < sq δ2 := m133_mul_lt_mul_of_pos hδ1 h12 hδ1 h12
+    bicZen_quasiBicQualityFactor ω0 Γ0 δ2 < bicZen_quasiBicQualityFactor ω0 Γ0 δ1 ∧
+    bicZen_quasiBicQualityFactor ω0 Γ0 (δ / 2) = 4 * bicZen_quasiBicQualityFactor ω0 Γ0 δ := by
+  unfold bicZen_quasiBicQualityFactor
+  have h_sq_lt : sq δ1 < sq δ2 := bicZen_mul_lt_mul_of_pos hδ1 h12 hδ1 h12
   have hd1_pos : (0 : F) < Γ0 * sq δ1 :=
     OrderedField.mul_pos hΓ0 (sq_pos_of_ne_zero (ne_of_gt hδ1))
   have hd_lt : Γ0 * sq δ1 < Γ0 * sq δ2 := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [← mul_sub]
-    exact OrderedField.mul_pos hΓ0 (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h_sq_lt)
+    exact OrderedField.mul_pos hΓ0 (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h_sq_lt)
   have h_mono := _root_.AxiomaticCircuits.shared_376_div_lt_div_of_pos_denom hd1_pos hd_lt hω0
   have hΓδ_ne : Γ0 * sq δ ≠ 0 :=
     mul_ne_zero (ne_of_gt hΓ0) (ne_of_gt (sq_pos_of_ne_zero hδ_ne))
@@ -9809,26 +9809,26 @@ theorem invented_m133_quasi_bic_inverse_square_q_divergence_and_quadruple_halvin
 /-! ### Section 133.5: Pillar IV — Causal Negative-Group-Delay (`τ_g < 0`) Pulse-Peak Advancement, Step-Front Causality, Passive Gain-Advance No-Go & Active Op-Amp Restoration -/
 
 /-- Recursive causal discrete-time MNA filter state `x_{k+1} = α x_k + β u_k` starting from rest `x_0 = 0`. -/
-def m133_causalState (α β : F) (u : Nat → F) : Nat → F
+def bicZen_causalState (α β : F) (u : Nat → F) : Nat → F
   | 0 => 0
-  | k + 1 => α * m133_causalState α β u k + β * u k
+  | k + 1 => α * bicZen_causalState α β u k + β * u k
 
 /-- Causal discrete-time filter output `y_k = γ x_k + η u_k` (including negative-group-delay lead filters!). -/
-def m133_causalOutput (α β γ η : F) (u : Nat → F) (k : Nat) : F :=
-  γ * m133_causalState α β u k + η * u k
+def bicZen_causalOutput (α β γ η : F) (u : Nat → F) (k : Nat) : F :=
+  γ * bicZen_causalState α β u k + η * u k
 
-/-- **Theorem 133.19 (`invented_m133_discrete_causal_step_front_zero_precursor_theorem`)**:
+/-- **Theorem 133.19 (`invented_bicZen_discrete_causal_step_front_zero_precursor_theorem`)**:
     **Strict Step-Front / Einstein Zero-Precursor Causality Theorem**:
     For ANY discrete causal MNA filter (even one exhibiting arbitrarily large negative group delay
     `τ_g < 0` on smooth envelopes!), if the input signal front has not yet arrived (`u k = 0` for
     all `k < K0`), then both internal state and output voltage vanish identically (`x k = 0` and
     `y k = 0`) for all `k < K0`! -/
-theorem invented_m133_discrete_causal_step_front_zero_precursor_theorem
+theorem invented_bicZen_discrete_causal_step_front_zero_precursor_theorem
     (α β γ η : F) (u : Nat → F) (K0 : Nat)
     (h_silent : ∀ k : Nat, k < K0 → u k = 0) :
     ∀ k : Nat, k < K0 →
-      m133_causalState α β u k = 0 ∧ m133_causalOutput α β γ η u k = 0 := by
-  have h_state : ∀ k : Nat, k ≤ K0 → m133_causalState α β u k = 0 := by
+      bicZen_causalState α β u k = 0 ∧ bicZen_causalOutput α β γ η u k = 0 := by
+  have h_state : ∀ k : Nat, k ≤ K0 → bicZen_causalState α β u k = 0 := by
     intro k
     induction k with
     | zero => intro _; rfl
@@ -9836,37 +9836,37 @@ theorem invented_m133_discrete_causal_step_front_zero_precursor_theorem
         intro hm
         have hm_lt : m < K0 := hm
         have hm_le : m ≤ K0 := le_of_succ_le hm
-        unfold m133_causalState
+        unfold bicZen_causalState
         rw [ih hm_le, h_silent m hm_lt, mul_zero, mul_zero, add_zero]
   intro k hk_lt
   have hk_le : k ≤ K0 := le_of_succ_le hk_lt
   have hx0 := h_state k hk_le
   refine ⟨hx0, ?_⟩
-  unfold m133_causalOutput
+  unfold bicZen_causalOutput
   rw [hx0, h_silent k hk_lt, mul_zero, mul_zero, add_zero]
 
 /-- Low-frequency DC gain `H_pas(0) = R2 / (R1 + R2)` of a passive RC lead-lag network
     (series `R1 || C1`, shunt `R2`). -/
-def m133_passiveLeadDcGain (R1 R2 : F) : F :=
+def bicZen_passiveLeadDcGain (R1 R2 : F) : F :=
   R2 / (R1 + R2)
 
 /-- Low-frequency group delay `τ_g,pas(0) = τ_p - τ_z` of the passive RC lead-lag network, where
     `τ_z = R1 * C1` and `τ_p = (R1 * R2 / (R1 + R2)) * C1`. -/
-def m133_passiveLeadGroupDelay (R1 R2 C1 : F) : F :=
+def bicZen_passiveLeadGroupDelay (R1 R2 C1 : F) : F :=
   ((R1 * R2) / (R1 + R2)) * C1 - R1 * C1
 
-/-- **Theorem 133.20 (`invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo`)**:
+/-- **Theorem 133.20 (`invented_bicZen_passive_lead_lag_negative_group_delay_attenuation_nogo`)**:
     **THE PASSIVE NEGATIVE-GROUP-DELAY GAIN-ADVANCE NO-GO THEOREM**:
     In any passive RC lead-lag divider (`R1, R2, C1 > 0`, `τ_p = (R1 * R2 / (R1 + R2)) * C1`):
     1. Low-frequency group delay is **strictly negative**: `τ_g,pas(0) = -(R1^2 * C1) / (R1 + R2) < 0`;
     2. Passband DC gain is **strictly attenuated**: `0 < H_0 < 1` (unity gain is impossible!);
     3. They satisfy the exact **Universal Passive Gain-Advance Product Identity**:
        `H_0 * (-τ_g,pas(0)) = τ_p * (1 - H_0)`. -/
-theorem invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo
+theorem invented_bicZen_passive_lead_lag_negative_group_delay_attenuation_nogo
     {R1 R2 C1 : F}
     (hR1 : (0 : F) < R1) (hR2 : (0 : F) < R2) (hC1 : (0 : F) < C1) :
-    let H0 := m133_passiveLeadDcGain R1 R2
-    let τg := m133_passiveLeadGroupDelay R1 R2 C1
+    let H0 := bicZen_passiveLeadDcGain R1 R2
+    let τg := bicZen_passiveLeadGroupDelay R1 R2 C1
     let τp := ((R1 * R2) / (R1 + R2)) * C1
     τg = -((sq R1 * C1) / (R1 + R2)) ∧
     τg < 0 ∧
@@ -9875,8 +9875,8 @@ theorem invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo
   have hR12 : (0 : F) < R1 + R2 := add_pos hR1 hR2
   have hR12_ne : R1 + R2 ≠ 0 := ne_of_gt hR12
   have h_tg_eq :
-      m133_passiveLeadGroupDelay R1 R2 C1 = -((sq R1 * C1) / (R1 + R2)) := by
-    unfold m133_passiveLeadGroupDelay
+      bicZen_passiveLeadGroupDelay R1 R2 C1 = -((sq R1 * C1) / (R1 + R2)) := by
+    unfold bicZen_passiveLeadGroupDelay
     apply eq_of_mul_right_cancel hR12_ne
     rw [sub_mul, neg_mul, div_mul_cancel _ hR12_ne]
     have t1 : (((R1 * R2) / (R1 + R2)) * C1) * (R1 + R2) = (R1 * R2) * C1 := by
@@ -9893,26 +9893,26 @@ theorem invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo
         add_comm (-(sq R1 * C1)) (-((R1 * R2) * C1)),
         ← add_assoc ((R1 * R2) * C1) (-((R1 * R2) * C1)),
         add_neg_cancel, zero_add]
-  have h_tg_neg : m133_passiveLeadGroupDelay R1 R2 C1 < 0 := by
+  have h_tg_neg : bicZen_passiveLeadGroupDelay R1 R2 C1 < 0 := by
     rw [h_tg_eq]
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [sub_eq_add_neg 0, zero_add, neg_neg]
     exact div_pos (OrderedField.mul_pos (sq_pos_of_ne_zero (ne_of_gt hR1)) hC1) hR12
-  have h_H0_pos : (0 : F) < m133_passiveLeadDcGain R1 R2 :=
+  have h_H0_pos : (0 : F) < bicZen_passiveLeadDcGain R1 R2 :=
     div_pos hR2 hR12
-  have h_H0_lt1 : m133_passiveLeadDcGain R1 R2 < 1 := by
-    unfold m133_passiveLeadDcGain
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+  have h_H0_lt1 : bicZen_passiveLeadDcGain R1 R2 < 1 := by
+    unfold bicZen_passiveLeadDcGain
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have h1_sub : 1 - R2 / (R1 + R2) = R1 / (R1 + R2) := by
       apply eq_of_mul_right_cancel hR12_ne
       rw [sub_mul, one_mul, div_mul_cancel _ hR12_ne, div_mul_cancel _ hR12_ne, add_sub_cancel]
     rw [h1_sub]
     exact div_pos hR1 hR12
   have h_tradeoff :
-      m133_passiveLeadDcGain R1 R2 * (-m133_passiveLeadGroupDelay R1 R2 C1) =
-        (((R1 * R2) / (R1 + R2)) * C1) * (1 - m133_passiveLeadDcGain R1 R2) := by
+      bicZen_passiveLeadDcGain R1 R2 * (-bicZen_passiveLeadGroupDelay R1 R2 C1) =
+        (((R1 * R2) / (R1 + R2)) * C1) * (1 - bicZen_passiveLeadDcGain R1 R2) := by
     rw [h_tg_eq, neg_neg]
-    unfold m133_passiveLeadDcGain
+    unfold bicZen_passiveLeadDcGain
     have h1_sub : 1 - R2 / (R1 + R2) = R1 / (R1 + R2) := by
       apply eq_of_mul_right_cancel hR12_ne
       rw [sub_mul, one_mul, div_mul_cancel _ hR12_ne, div_mul_cancel _ hR12_ne, add_sub_cancel]
@@ -9940,100 +9940,100 @@ theorem invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo
   exact ⟨h_tg_eq, h_tg_neg, ⟨h_H0_pos, h_H0_lt1⟩, h_tradeoff⟩
 
 /-- DC passband gain of the active non-inverting op-amp NGD stage `H(s) = (1 + s*(Rf+Rg)*Cg)/(1 + s*Rg*Cg)`. -/
-def m133_activeOpAmpNgdDcGain : F := 1
+def bicZen_activeOpAmpNgdDcGain : F := 1
 
 /-- Low-frequency group delay `τ_g,act(0) = τ_p - τ_z = Rg*Cg - (Rf + Rg)*Cg` of a single active
     non-inverting op-amp NGD stage (`TL072` hardware topology). -/
-def m133_activeOpAmpNgdStageGroupDelay (Rf Rg Cg : F) : F :=
+def bicZen_activeOpAmpNgdStageGroupDelay (Rf Rg Cg : F) : F :=
   Rg * Cg - (Rf + Rg) * Cg
 
 /-- `N`-stage cascaded active op-amp DC gain (`1^N = 1`) and total group delay (`∑ τ_g`). -/
-def m133_activeCascadedGain : Nat → F
+def bicZen_activeCascadedGain : Nat → F
   | 0 => 1
-  | k + 1 => m133_activeCascadedGain k * m133_activeOpAmpNgdDcGain
+  | k + 1 => bicZen_activeCascadedGain k * bicZen_activeOpAmpNgdDcGain
 
-def m133_activeCascadedGroupDelay (Rf Rg Cg : F) (N : Nat) : F :=
-  finSum N (fun _ => m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg)
+def bicZen_activeCascadedGroupDelay (Rf Rg Cg : F) (N : Nat) : F :=
+  finSum N (fun _ => bicZen_activeOpAmpNgdStageGroupDelay Rf Rg Cg)
 
-/-- **Theorem 133.21 (`invented_m133_active_opamp_unity_gain_negative_group_delay_theorem`)**:
+/-- **Theorem 133.21 (`invented_bicZen_active_opamp_unity_gain_negative_group_delay_theorem`)**:
     **Breaking the Passive Gain-Advance Barrier via Active Nullor/Op-Amp Feedback**:
     In a non-inverting op-amp impedance-ratio stage (`Rf, Rg, Cg > 0`):
     1. Single-stage group delay equals `-Rf * Cg < 0` independently of `Rg`, at exact unity DC gain `1`;
     2. Cascading `N + 1` buffered stages preserves **exact unity passband gain `H_{N+1}(0) = 1`**
        while achieving strictly negative additive group delay `τ_{g,N+1}(0) < 0`! -/
-theorem invented_m133_active_opamp_unity_gain_negative_group_delay_theorem
+theorem invented_bicZen_active_opamp_unity_gain_negative_group_delay_theorem
     {Rf Rg Cg : F}
     (hRf : (0 : F) < Rf) (hCg : (0 : F) < Cg) (N : Nat) :
-    m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg = -(Rf * Cg) ∧
-    m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0 ∧
-    m133_activeCascadedGain (F := F) (N + 1) = 1 ∧
-    m133_activeCascadedGroupDelay Rf Rg Cg (N + 1) < 0 := by
-  have h_stage : m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg = -(Rf * Cg) := by
-    unfold m133_activeOpAmpNgdStageGroupDelay
+    bicZen_activeOpAmpNgdStageGroupDelay Rf Rg Cg = -(Rf * Cg) ∧
+    bicZen_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0 ∧
+    bicZen_activeCascadedGain (F := F) (N + 1) = 1 ∧
+    bicZen_activeCascadedGroupDelay Rf Rg Cg (N + 1) < 0 := by
+  have h_stage : bicZen_activeOpAmpNgdStageGroupDelay Rf Rg Cg = -(Rf * Cg) := by
+    unfold bicZen_activeOpAmpNgdStageGroupDelay
     rw [add_mul, sub_eq_add_neg (Rg * Cg), neg_add,
         add_comm (-(Rf * Cg)) (-(Rg * Cg)),
         ← add_assoc (Rg * Cg) (-(Rg * Cg)), add_neg_cancel, zero_add]
-  have h_neg : m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0 := by
+  have h_neg : bicZen_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0 := by
     rw [h_stage]
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [sub_eq_add_neg 0, zero_add, neg_neg]
     exact OrderedField.mul_pos hRf hCg
-  have h_gain : ∀ m : Nat, m133_activeCascadedGain (F := F) m = 1 := by
+  have h_gain : ∀ m : Nat, bicZen_activeCascadedGain (F := F) m = 1 := by
     intro m
     induction m with
     | zero => rfl
     | succ k ih =>
-        unfold m133_activeCascadedGain m133_activeOpAmpNgdDcGain
+        unfold bicZen_activeCascadedGain bicZen_activeOpAmpNgdDcGain
         rw [ih, mul_one]
-  have h_casc_neg : ∀ m : Nat, m133_activeCascadedGroupDelay Rf Rg Cg (m + 1) < 0 := by
+  have h_casc_neg : ∀ m : Nat, bicZen_activeCascadedGroupDelay Rf Rg Cg (m + 1) < 0 := by
     intro m
     induction m with
     | zero =>
-        show (0 : F) + m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0
+        show (0 : F) + bicZen_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0
         rw [zero_add]
         exact h_neg
     | succ k ih =>
-        show m133_activeCascadedGroupDelay Rf Rg Cg (k + 1) +
-             m133_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0
-        apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+        show bicZen_activeCascadedGroupDelay Rf Rg Cg (k + 1) +
+             bicZen_activeOpAmpNgdStageGroupDelay Rf Rg Cg < 0
+        apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
         rw [sub_eq_add_neg 0, zero_add, neg_add]
         exact add_pos (neg_pos_of_neg ih) (neg_pos_of_neg h_neg)
   exact ⟨h_stage, h_neg, h_gain (N + 1), h_casc_neg N⟩
 
 /-- Smooth quadratic/Gaussian-crest input pulse `v_in(t) = V_pk - κ * (t - t_pk)^2` (`κ > 0`)
     and its exact causal predictor output `v_out(t) = v_in(t) + τ_a * v_in'(t)`. -/
-def m133_parabolicPulseIn (V_pk κ t_pk t : F) : F :=
+def bicZen_parabolicPulseIn (V_pk κ t_pk t : F) : F :=
   V_pk - κ * sq (t - t_pk)
 
-def m133_parabolicPulseOut (V_pk κ t_pk τ_a t : F) : F :=
-  m133_parabolicPulseIn V_pk κ t_pk t + τ_a * (-(2 * κ * (t - t_pk)))
+def bicZen_parabolicPulseOut (V_pk κ t_pk τ_a t : F) : F :=
+  bicZen_parabolicPulseIn V_pk κ t_pk t + τ_a * (-(2 * κ * (t - t_pk)))
 
-/-- **Theorem 133.22 (`invented_m133_smooth_parabolic_pulse_peak_time_advancement_identity`)**:
+/-- **Theorem 133.22 (`invented_bicZen_smooth_parabolic_pulse_peak_time_advancement_identity`)**:
     **Exact Time-Domain Pulse-Peak Advancement Theorem**:
     Passing the smooth pulse crest `v_in(t) = V_pk - κ (t - t_pk)^2` (`κ > 0`) through a
     unity-gain negative-group-delay stage (`τ_a > 0`) yields the exact shifted parabola
       `v_out(t) = (V_pk + κ * τ_a^2) - κ * (t - (t_pk - τ_a))^2`,
     which attains its **unique global maximum strictly EARLIER in time** at
     `t_out_pk = t_pk - τ_a < t_pk`! -/
-theorem invented_m133_smooth_parabolic_pulse_peak_time_advancement_identity
+theorem invented_bicZen_smooth_parabolic_pulse_peak_time_advancement_identity
     {V_pk κ t_pk τ_a : F}
     (hκ : (0 : F) < κ) (hτ : (0 : F) < τ_a) :
     let t_adv := t_pk - τ_a
     t_adv < t_pk ∧
-    (∀ t : F, m133_parabolicPulseOut V_pk κ t_pk τ_a t =
+    (∀ t : F, bicZen_parabolicPulseOut V_pk κ t_pk τ_a t =
       (V_pk + κ * sq τ_a) - κ * sq (t - t_adv)) ∧
     (∀ t : F, t ≠ t_adv →
-      m133_parabolicPulseOut V_pk κ t_pk τ_a t <
-        m133_parabolicPulseOut V_pk κ t_pk τ_a t_adv) := by
+      bicZen_parabolicPulseOut V_pk κ t_pk τ_a t <
+        bicZen_parabolicPulseOut V_pk κ t_pk τ_a t_adv) := by
   have h_earlier : t_pk - τ_a < t_pk := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     rw [sub_eq_add_neg t_pk (t_pk - τ_a), neg_sub, add_comm t_pk (τ_a - t_pk), sub_add_cancel]
     exact hτ
   have h_form : ∀ t : F,
-      m133_parabolicPulseOut V_pk κ t_pk τ_a t =
+      bicZen_parabolicPulseOut V_pk κ t_pk τ_a t =
         (V_pk + κ * sq τ_a) - κ * sq (t - (t_pk - τ_a)) := by
     intro t
-    unfold m133_parabolicPulseOut m133_parabolicPulseIn
+    unfold bicZen_parabolicPulseOut bicZen_parabolicPulseIn
     let d := t - t_pk
     have h_shift : t - (t_pk - τ_a) = d + τ_a := by
       show t - (t_pk - τ_a) = (t - t_pk) + τ_a
@@ -10066,16 +10066,16 @@ theorem invented_m133_smooth_parabolic_pulse_peak_time_advancement_identity
   rw [h_form t, h_form (t_pk - τ_a), sub_self]
   have h_z : κ * sq 0 = 0 := by unfold sq; rw [mul_zero, mul_zero]
   rw [h_z, sub_zero]
-  apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+  apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
   rw [sub_eq_add_neg (V_pk + κ * sq τ_a) ((V_pk + κ * sq τ_a) - κ * sq (t - (t_pk - τ_a))),
       neg_sub, add_comm (V_pk + κ * sq τ_a), sub_add_cancel]
   exact OrderedField.mul_pos hκ (sq_pos_of_ne_zero (fun h0 => ht_ne (sub_eq_zero_iff.mp h0)))
 
-/-- **Theorem 133.23 (`invented_m133_active_ngd_opamp_power_rail_first_law_conservation`)**:
+/-- **Theorem 133.23 (`invented_bicZen_active_ngd_opamp_power_rail_first_law_conservation`)**:
     **Active Op-Amp Negative-Group-Delay Power-Rail First-Law Conservation**:
     Total DC power-supply rail input equals load delivery plus feedback Ohmic heat
     `(Rf + Rg) * i_f^2` plus capacitor charging power `v_Cg * i_f` plus internal quiescent heat! -/
-theorem invented_m133_active_ngd_opamp_power_rail_first_law_conservation
+theorem invented_bicZen_active_ngd_opamp_power_rail_first_law_conservation
     {V_CC I_CC V_EE I_EE v_out i_op_out i_load i_f Rf Rg v_Cg P_int : F}
     (h_kcl : i_op_out = i_load + i_f)
     (h_kvl : v_out = (Rf + Rg) * i_f + v_Cg)
@@ -10093,16 +10093,16 @@ theorem invented_m133_active_ngd_opamp_power_rail_first_law_conservation
 
 /-! ### Section 133.6: Symmetry Corollaries, Grand Unified Synthesis & Constructive Workbench Master Witness -/
 
-/-- **Theorem 133.24 (`invented_m133_equal_arm_symmetric_bic_fifty_fifty_trapping_corollary`)**:
+/-- **Theorem 133.24 (`invented_bicZen_equal_arm_symmetric_bic_fifty_fifty_trapping_corollary`)**:
     Symmetric `1:1` limit (`L1 = L, L2 = L, C1 = C, C2 = C`) of Theorem 133.7: discharging one
     arm of an identical `LC` pair across ANY resistive or nonlinear diode load traps **exactly
     `1/2` (`50%`)** of initial energy in an immortal AC BIC oscillation. -/
-theorem invented_m133_equal_arm_symmetric_bic_fifty_fifty_trapping_corollary
+theorem invented_bicZen_equal_arm_symmetric_bic_fifty_fifty_trapping_corollary
     {L C V0 : F} (hL : (0 : F) < L) (hC : (0 : F) < C) :
-    m133_bicModeEnergy L C L (C * V0) 0 0 0 = ((1 : F) / 2) * ((C * sq V0) / 2) ∧
-    m133_brightModeEnergy L C L C (C * V0) 0 0 0 = ((1 : F) / 2) * ((C * sq V0) / 2) := by
+    bicZen_bicModeEnergy L C L (C * V0) 0 0 0 = ((1 : F) / 2) * ((C * sq V0) / 2) ∧
+    bicZen_brightModeEnergy L C L C (C * V0) 0 0 0 = ((1 : F) / 2) * ((C * sq V0) / 2) := by
   have h_gen :=
-    invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
+    invented_bicZen_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
       hL hC hL hC (rfl : L * C = L * C) (V0 := V0)
   have h2L_ne : L + L ≠ 0 := ne_of_gt (add_pos hL hL)
   have h_half : L / (L + L) = (1 : F) / 2 := by
@@ -10116,11 +10116,11 @@ theorem invented_m133_equal_arm_symmetric_bic_fifty_fifty_trapping_corollary
   rw [h_half] at h1 h3
   exact ⟨h1, h3⟩
 
-/-- **Theorem 133.25 (`invented_m133_arbitrary_asymmetry_bic_trapping_approaches_hundred_percent`)**:
+/-- **Theorem 133.25 (`invented_bicZen_arbitrary_asymmetry_bic_trapping_approaches_hundred_percent`)**:
     For impedance-asymmetry ratio `L1 = K * L2` (`K > 0, L2 > 0`), the trapped immortal BIC
     energy fraction equals `K / (K + 1)`, which strictly increases with `K` (`0 < K1 < K2 →
     K1 / (K1 + 1) < K2 / (K2 + 1)`), approaching `100%` lossless protection across open loads! -/
-theorem invented_m133_arbitrary_asymmetry_bic_trapping_approaches_hundred_percent
+theorem invented_bicZen_arbitrary_asymmetry_bic_trapping_approaches_hundred_percent
     {L2 K1 K2 : F}
     (hL2 : (0 : F) < L2) (hK1 : (0 : F) < K1) (h12 : K1 < K2) :
     ((K1 * L2) / (K1 * L2 + L2) = K1 / (K1 + 1)) ∧
@@ -10139,7 +10139,7 @@ theorem invented_m133_arbitrary_asymmetry_bic_trapping_approaches_hundred_percen
     rw [div_mul_cancel _ hd_ne, ← mul_assoc (K1 / (K1 + 1)) (K1 + 1) L2,
         div_mul_cancel _ hK1_1_ne]
   have h_mono : K1 / (K1 + 1) < K2 / (K2 + 1) := by
-    apply _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp
+    apply _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp
     have h_diff : K2 / (K2 + 1) - K1 / (K1 + 1) = (K2 - K1) / ((K2 + 1) * (K1 + 1)) := by
       have hp_ne : (K2 + 1) * (K1 + 1) ≠ 0 := mul_ne_zero hK2_1_ne hK1_1_ne
       apply eq_of_mul_right_cancel hp_ne
@@ -10151,12 +10151,12 @@ theorem invented_m133_arbitrary_asymmetry_bic_trapping_approaches_hundred_percen
           sub_eq_add_neg (K2 * K1 + K2), neg_add,
           add_add_add_comm, add_neg_cancel, zero_add, ← sub_eq_add_neg]
     rw [h_diff]
-    exact div_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr h12) (OrderedField.mul_pos hK2_1 hK1_1)
+    exact div_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr h12) (OrderedField.mul_pos hK2_1 hK1_1)
   exact ⟨h_scale, h_mono⟩
 
-/-- **Theorem 133.26 (`invented_m133_dissipative_continuum_zeno_bic_fano_time_advance_grand_unification`)**:
+/-- **Theorem 133.26 (`invented_bicZen_dissipative_continuum_zeno_bic_fano_time_advance_grand_unification`)**:
     **THE MODULE 133 GRAND UNIFIED DISSIPATIVE-CONTINUUM, OHMIC ZENO, FANO-EIT, & CAUSAL TIME-ADVANCE MASTER THEOREM**! -/
-theorem invented_m133_dissipative_continuum_zeno_bic_fano_time_advance_grand_unification
+theorem invented_bicZen_dissipative_continuum_zeno_bic_fano_time_advance_grand_unification
     {L1 C1 L2 C2 dt v_port q1_0 q1_1 i1_0 i1_1 q2_0 q2_1 i2_0 i2_1 V0 : F}
     {ω0 L R_EP R_c1 R_c2 s1 s2 : F}
     {G0 X1 X2 Γ0 δ1 δ2 δ : F}
@@ -10176,43 +10176,43 @@ theorem invented_m133_dissipative_continuum_zeno_bic_fano_time_advance_grand_uni
     (hR1 : (0 : F) < R1) (hR2 : (0 : F) < R2) (hCpas : (0 : F) < C_pas)
     (hRf : (0 : F) < Rf) (hCg : (0 : F) < Cg)
     (hκ : (0 : F) < κ) (hτa : (0 : F) < τ_a) :
-    (m133_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
-       m133_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 ∧
-     m133_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (L1 / (L1 + L2)) * ((C1 * sq V0) / 2)) ∧
-    (m133_zenoDarkDecayRate L R_EP R_c2 s2 < m133_zenoDarkDecayRate L R_EP R_c1 s1 ∧
-     m133_zenoDarkQualityFactor ω0 L R_EP R_c1 s1 < m133_zenoDarkQualityFactor ω0 L R_EP R_c2 s2) ∧
-    (m133_shuntTransmissionPower G0 ((-(1 / X1)) + (-(1 / X2))) = 1 ∧
-     m133_quasiBicQualityFactor ω0 Γ0 (δ / 2) = 4 * m133_quasiBicQualityFactor ω0 Γ0 δ) ∧
-    (m133_passiveLeadGroupDelay R1 R2 C_pas < 0 ∧
-     m133_passiveLeadDcGain R1 R2 < 1 ∧
-     m133_activeCascadedGain (F := F) 2 = 1 ∧
-     m133_activeCascadedGroupDelay Rf Rg Cg 2 < 0 ∧
+    (bicZen_bicModeEnergy L1 C1 L2 q1_1 i1_1 q2_1 i2_1 =
+       bicZen_bicModeEnergy L1 C1 L2 q1_0 i1_0 q2_0 i2_0 ∧
+     bicZen_bicModeEnergy L1 C1 L2 (C1 * V0) 0 0 0 = (L1 / (L1 + L2)) * ((C1 * sq V0) / 2)) ∧
+    (bicZen_zenoDarkDecayRate L R_EP R_c2 s2 < bicZen_zenoDarkDecayRate L R_EP R_c1 s1 ∧
+     bicZen_zenoDarkQualityFactor ω0 L R_EP R_c1 s1 < bicZen_zenoDarkQualityFactor ω0 L R_EP R_c2 s2) ∧
+    (bicZen_shuntTransmissionPower G0 ((-(1 / X1)) + (-(1 / X2))) = 1 ∧
+     bicZen_quasiBicQualityFactor ω0 Γ0 (δ / 2) = 4 * bicZen_quasiBicQualityFactor ω0 Γ0 δ) ∧
+    (bicZen_passiveLeadGroupDelay R1 R2 C_pas < 0 ∧
+     bicZen_passiveLeadDcGain R1 R2 < 1 ∧
+     bicZen_activeCascadedGain (F := F) 2 = 1 ∧
+     bicZen_activeCascadedGroupDelay Rf Rg Cg 2 < 0 ∧
      t_pk - τ_a < t_pk) := by
   have p1_inv :=
-    invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance
+    invented_bicZen_nonlinear_load_cloaked_bic_exact_step_invariance
       hL1 hC1 hL2 hC2 h_res hq1 hq2 hi1 hi2
   have p1_trap :=
-    (invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
+    (invented_bicZen_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
       hL1 hC1 hL2 hC2 h_res (V0 := V0)).1
   have p2_zeno :=
-    invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
+    invented_bicZen_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
       hω0 hL hEP hEP1 hRc12 hs1 hs2 hrad1 hrad2
   have p3_eit :=
-    (invented_m133_quasi_bic_fano_eit_zero_to_unity_transmission_swing hG0 hX1 hX_cancel).2.1
+    (invented_bicZen_quasi_bic_fano_eit_zero_to_unity_transmission_swing hG0 hX1 hX_cancel).2.1
   have p3_q :=
-    (invented_m133_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law
+    (invented_bicZen_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law
       hω0 hΓ0 hδ1 hδ12 hδ_ne).2
   have p4_pas :=
-    invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo hR1 hR2 hCpas
+    invented_bicZen_passive_lead_lag_negative_group_delay_attenuation_nogo hR1 hR2 hCpas
   have p4_act :=
-    invented_m133_active_opamp_unity_gain_negative_group_delay_theorem (Rg := Rg) hRf hCg 1
+    invented_bicZen_active_opamp_unity_gain_negative_group_delay_theorem (Rg := Rg) hRf hCg 1
   have p4_peak :=
-    (invented_m133_smooth_parabolic_pulse_peak_time_advancement_identity
+    (invented_bicZen_smooth_parabolic_pulse_peak_time_advancement_identity
       (V_pk := V_pk) (t_pk := t_pk) hκ hτa).1
   exact ⟨⟨p1_inv, p1_trap⟩, p2_zeno, ⟨p3_eit, p3_q⟩,
          ⟨p4_pas.2.1, p4_pas.2.2.1.2, p4_act.2.2.1, p4_act.2.2.2, p4_peak⟩⟩
 
-/-- **Theorem 133.27 (`invented_m133_constructive_workbench_9to1_bic_zeno_fano_and_ngd_rational_witness`)**:
+/-- **Theorem 133.27 (`invented_bicZen_constructive_workbench_9to1_bic_zeno_fano_and_ngd_rational_witness`)**:
     **Constructive Zero-Hypothesis Hardware Workbench Witness over Arbitrary `OrderedField F`**:
     1. **9:1 Asymmetric BIC Workbench (`L1 = 9, C1 = 1, L2 = 1, C2 = 9, V0 = 10`)**: traps exact
        `9/10` (`90%`) in `E_BIC` while limiting nonlinear diode/resistor heat to `1/10` (`10%`);
@@ -10221,21 +10221,21 @@ theorem invented_m133_dissipative_continuum_zeno_bic_fano_time_advance_grand_uni
     3. **Fano-EIT Quadruple-`Q` Halving (`δ = 1/10 → 1/20`)**: multiplies `Q_Fano` by `4`;
     4. **Passive `1/6` Gain vs. Active `2`-Stage Unity-Gain Negative Group Delay**: passive DC gain `< 1`
        while active `2`-stage DC gain `= 1` with group delay `< 0`! -/
-theorem invented_m133_constructive_workbench_9to1_bic_zeno_fano_and_ngd_rational_witness :
+theorem invented_bicZen_constructive_workbench_9to1_bic_zeno_fano_and_ngd_rational_witness :
     let n9 : F := 4 + 4 + 1
     let n10 : F := 4 + 4 + 2
     let n12 : F := 4 + 4 + 4
     let n13 : F := (4 + 4 + 4) + 1
     let n15 : F := (4 + 4 + 4) + 3
     let n5 : F := 4 + 1
-    (m133_bicModeEnergy n9 1 1 (1 * n10) 0 0 0 = (n9 / (n9 + 1)) * ((1 * sq n10) / 2) ∧
-     m133_brightModeEnergy n9 1 1 n9 (1 * n10) 0 0 0 = (1 / (n9 + 1)) * ((1 * sq n10) / 2)) ∧
-    (m133_zenoDarkDecayRate 1 n12 n15 n9 < m133_zenoDarkDecayRate 1 n12 n13 n5) ∧
-    (m133_quasiBicQualityFactor 1 1 ((1 / n10) / 2) = 4 * m133_quasiBicQualityFactor 1 1 (1 / n10)) ∧
-    (m133_passiveLeadGroupDelay n10 2 1 < 0 ∧
-     m133_passiveLeadDcGain n10 2 < 1 ∧
-     m133_activeCascadedGain (F := F) 2 = 1 ∧
-     m133_activeCascadedGroupDelay n10 2 1 2 < 0) := by
+    (bicZen_bicModeEnergy n9 1 1 (1 * n10) 0 0 0 = (n9 / (n9 + 1)) * ((1 * sq n10) / 2) ∧
+     bicZen_brightModeEnergy n9 1 1 n9 (1 * n10) 0 0 0 = (1 / (n9 + 1)) * ((1 * sq n10) / 2)) ∧
+    (bicZen_zenoDarkDecayRate 1 n12 n15 n9 < bicZen_zenoDarkDecayRate 1 n12 n13 n5) ∧
+    (bicZen_quasiBicQualityFactor 1 1 ((1 / n10) / 2) = 4 * bicZen_quasiBicQualityFactor 1 1 (1 / n10)) ∧
+    (bicZen_passiveLeadGroupDelay n10 2 1 < 0 ∧
+     bicZen_passiveLeadDcGain n10 2 < 1 ∧
+     bicZen_activeCascadedGain (F := F) 2 = 1 ∧
+     bicZen_activeCascadedGroupDelay n10 2 1 2 < 0) := by
   have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h5 : (0 : F) < 4 + 1 := add_pos four_pos h01
   have h8 : (0 : F) < 4 + 4 := add_pos four_pos four_pos
@@ -10244,7 +10244,7 @@ theorem invented_m133_constructive_workbench_9to1_bic_zeno_fano_and_ngd_rational
   have h12 : (0 : F) < 4 + 4 + 4 := add_pos h8 four_pos
   have h_res9 : ((4 : F) + 4 + 1) * 1 = 1 * (4 + 4 + 1) := by rw [mul_one, one_mul]
   have h_bic :=
-    invented_m133_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
+    invented_bicZen_single_arm_discharge_exact_trapped_energy_fraction_and_heat_ceiling
       h9 h01 h01 h9 h_res9 (V0 := (4 : F) + 4 + 2)
   have h12_lt_13 : ((4 : F) + 4 + 4) < ((4 + 4 + 4) + 1) := by
     have p := OrderedField.add_lt_add_left h01 ((4 : F) + 4 + 4)
@@ -10310,7 +10310,7 @@ theorem invented_m133_constructive_workbench_9to1_bic_zeno_fano_and_ngd_rational
     unfold sq
     rw [← h3_9, ← mul_assoc (3 : F) 3 (4 + 4 + 1), h33]
   have h_zeno :=
-    (invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
+    (invented_bicZen_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity
       h01 h01 h12 h12_lt_13 h13_lt_15 h5 h9 h_pyth1 h_pyth2).1
   have h_d10_pos : (0 : F) < 1 / (4 + 4 + 2) := div_pos h01 h10
   have h_d10_lt : (1 : F) / (4 + 4 + 2) < 1 := by
@@ -10327,12 +10327,12 @@ theorem invented_m133_constructive_workbench_9to1_bic_zeno_fano_and_ngd_rational
       rw [div_mul_cancel _ (ne_of_gt h01), one_mul]
     rw [h11] at p; exact p
   have h_fano :=
-    (invented_m133_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law
+    (invented_bicZen_quasi_bic_inverse_square_q_divergence_and_quadruple_halving_law
       h01 h01 h_d10_pos h_d10_lt (ne_of_gt h_d10_pos)).2
   have h_pas :=
-    invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo h10 two_pos h01
+    invented_bicZen_passive_lead_lag_negative_group_delay_attenuation_nogo h10 two_pos h01
   have h_act :=
-    invented_m133_active_opamp_unity_gain_negative_group_delay_theorem (Rg := (2 : F)) h10 h01 1
+    invented_bicZen_active_opamp_unity_gain_negative_group_delay_theorem (Rg := (2 : F)) h10 h01 1
   exact ⟨⟨h_bic.1, h_bic.2.2⟩, h_zeno, h_fano,
          ⟨h_pas.2.1, h_pas.2.2.1.2, h_act.2.2.1, h_act.2.2.2⟩⟩
 
@@ -10797,7 +10797,7 @@ theorem invented_ee_flyback_pulse_power_amplification_and_reactive_va_meter_illu
   exact ⟨⟨h_p_gt, h_joules⟩, h_va⟩
 
 /-- Zero-axiom constructive `Nat` cast into any `OrderedField F`. -/
-abbrev ee_natCast {F : Type u} [OrderedField F] : Nat → F := m123_natCast
+abbrev ee_natCast {F : Type u} [OrderedField F] : Nat → F := invCpl_natCast
 
 
 theorem shared_59_ee_nat_le_or_gt (a b : Nat) : a ≤ b ∨ b < a :=
@@ -11007,32 +11007,32 @@ theorem _root_.AxiomaticCircuits.two_pow_lt_of_lt {a b : Nat} (h : a < b) : 2 ^ 
       | inl heq => rw [heq]; exact h_double
       | inr hgt => exact False.elim (Nat.not_lt_of_ge ha_le hgt)
 
-private theorem ee_natCast_pos_of_pos : ∀ {n : Nat}, 0 < n → (0 : F) < m123_natCast n
+private theorem ee_natCast_pos_of_pos : ∀ {n : Nat}, 0 < n → (0 : F) < invCpl_natCast n
   | 0, h => nomatch h
   | 1, _ => by show (0 : F) < 0 + 1; rw [zero_add]; exact OrderedField.zero_lt_one
   | n + 2, _ =>
     add_pos (ee_natCast_pos_of_pos (Nat.zero_lt_succ n)) OrderedField.zero_lt_one
 
-private theorem ee_natCast_le_of_le : ∀ {a b : Nat}, a ≤ b → (m123_natCast a : F) ≤ m123_natCast b
+private theorem ee_natCast_le_of_le : ∀ {a b : Nat}, a ≤ b → (invCpl_natCast a : F) ≤ invCpl_natCast b
   | 0, 0, _ => le_refl _
   | 0, b + 1, _ => by
-    have h_step : (m123_natCast b : F) < m123_natCast b + 1 := by
-      have h1 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one : (0 : F) < 1) (m123_natCast b)
-      change m123_natCast b + (0 : F) < m123_natCast b + 1 at h1
+    have h_step : (invCpl_natCast b : F) < invCpl_natCast b + 1 := by
+      have h1 := OrderedField.add_lt_add_left (OrderedField.zero_lt_one : (0 : F) < 1) (invCpl_natCast b)
+      change invCpl_natCast b + (0 : F) < invCpl_natCast b + 1 at h1
       rw [add_zero] at h1; exact h1
-    cases (le_iff_lt_or_eq (m123_natCast 0 : F) (m123_natCast b)).mp (ee_natCast_le_of_le (Nat.zero_le b)) with
+    cases (le_iff_lt_or_eq (invCpl_natCast 0 : F) (invCpl_natCast b)).mp (ee_natCast_le_of_le (Nat.zero_le b)) with
     | inl hlt => exact le_of_lt (OrderedField.lt_trans hlt h_step)
     | inr heq => rw [heq]; exact le_of_lt h_step
   | a + 1, 0, h => False.elim (Nat.not_lt_zero a h)
   | a + 1, b + 1, h => by
-    have ih : (m123_natCast a : F) ≤ m123_natCast b := ee_natCast_le_of_le (Nat.le_of_succ_le_succ h)
-    cases (le_iff_lt_or_eq (m123_natCast a : F) (m123_natCast b)).mp ih with
+    have ih : (invCpl_natCast a : F) ≤ invCpl_natCast b := ee_natCast_le_of_le (Nat.le_of_succ_le_succ h)
+    cases (le_iff_lt_or_eq (invCpl_natCast a : F) (invCpl_natCast b)).mp ih with
     | inl hlt =>
       have h1 := OrderedField.add_lt_add_left hlt (1 : F)
-      rw [add_comm 1 (m123_natCast a), add_comm 1 (m123_natCast b)] at h1
+      rw [add_comm 1 (invCpl_natCast a), add_comm 1 (invCpl_natCast b)] at h1
       exact le_of_lt h1
     | inr heq =>
-      show (m123_natCast a : F) + 1 ≤ m123_natCast b + 1
+      show (invCpl_natCast a : F) + 1 ≤ invCpl_natCast b + 1
       rw [heq]; exact le_refl _
 
 /-- **Theorem E.11 (Landauer–Szilard Information-Fuel Engine — Emergent Single-Bath Work From Pre-Cleared Memory Bits)**:
@@ -11047,8 +11047,8 @@ theorem invented_ee_szilard_landauer_information_fuel_work_and_erasure_ledger
     (h_inj : ∀ s1 s2, step s1 = step s2 → s1 = s2)
     (h_reset : ∀ x ω, (step (x, ω)).1 = ⟨0, ee_two_pow_pos n⟩)
     (h_bath_cap : M_out ≤ 2 ^ d_bath * M) :
-    let N_bits : F := m123_natCast n
-    let W_erase : F := m123_natCast d_bath * E_bit
+    let N_bits : F := invCpl_natCast n
+    let W_erase : F := invCpl_natCast d_bath * E_bit
     let W_extracted : F := N_bits * E_bit
     (2 ^ n * M ≤ M_out) ∧
     (n ≤ d_bath) ∧
@@ -11081,14 +11081,14 @@ theorem invented_ee_szilard_landauer_information_fuel_work_and_erasure_ledger
     | Or.inl hle => hle
     | Or.inr hgt =>
       False.elim (Nat.not_lt_of_ge h_pow_le (Nat.mul_lt_mul_of_pos_right (_root_.AxiomaticCircuits.two_pow_lt_of_lt hgt) hM))
-  have h_cast_le : (m123_natCast n : F) ≤ m123_natCast d_bath := ee_natCast_le_of_le h_nd
-  have h_landauer : (m123_natCast n : F) * E_bit ≤ m123_natCast d_bath * E_bit := by
-    cases (le_iff_lt_or_eq (m123_natCast n : F) (m123_natCast d_bath)).mp h_cast_le with
+  have h_cast_le : (invCpl_natCast n : F) ≤ invCpl_natCast d_bath := ee_natCast_le_of_le h_nd
+  have h_landauer : (invCpl_natCast n : F) * E_bit ≤ invCpl_natCast d_bath * E_bit := by
+    cases (le_iff_lt_or_eq (invCpl_natCast n : F) (invCpl_natCast d_bath)).mp h_cast_le with
     | inl hlt => exact le_of_lt (mul_lt_mul_of_pos_right hlt hE)
     | inr heq => rw [heq]; exact le_refl _
-  have hN_pos : (0 : F) < m123_natCast n := ee_natCast_pos_of_pos hn
-  have h_net : (m123_natCast n : F) * E_bit - m123_natCast d_bath * E_bit ≤ 0 := by
-    have h_nn : (0 : F) ≤ m123_natCast d_bath * E_bit - m123_natCast n * E_bit :=
+  have hN_pos : (0 : F) < invCpl_natCast n := ee_natCast_pos_of_pos hn
+  have h_net : (invCpl_natCast n : F) * E_bit - invCpl_natCast d_bath * E_bit ≤ 0 := by
+    have h_nn : (0 : F) ≤ invCpl_natCast d_bath * E_bit - invCpl_natCast n * E_bit :=
       hyst_sub_nonneg_iff.mpr h_landauer
     apply hyst_sub_nonneg_iff.mp
     rw [sub_eq_add_neg 0 _, zero_add, neg_sub]
@@ -12675,36 +12675,36 @@ def w05_enclosed_mmf (I_turn : F) : Nat → F
   | k + 1 => w05_enclosed_mmf I_turn k + I_turn
 
 /-- **Cumulative `M`-Layer Winding MMF & Dowell Proximity Loss Closed Form**:
-    1. By induction on `k`, Ampère's enclosed MMF recurrence yields `mmf(k) = m123_natCast k * I_turn`.
+    1. By induction on `k`, Ampère's enclosed MMF recurrence yields `mmf(k) = invCpl_natCast k * I_turn`.
     2. By induction on total winding layers `M : Nat`, the cumulative multi-layer proximity factor
        satisfies the exact cubic scaling closed form:
-       `3 * m125_multilayer_proximity_sum M = m123_natCast M * (4 * sq (m123_natCast M) - 1)`. -/
+       `3 * hfProx_multilayer_proximity_sum M = invCpl_natCast M * (4 * sq (invCpl_natCast M) - 1)`. -/
 theorem w05_dowell_m_layer_cumulative_proximity_loss_closed_form
     (I_turn : F) (M : Nat) :
-    w05_enclosed_mmf I_turn M = m123_natCast M * I_turn ∧
-    (3 : F) * m125_multilayer_proximity_sum M =
-      m123_natCast M * ((4 : F) * sq (m123_natCast M) - 1) := by
-  have h_mmf : ∀ k : Nat, w05_enclosed_mmf I_turn k = m123_natCast k * I_turn := by
+    w05_enclosed_mmf I_turn M = invCpl_natCast M * I_turn ∧
+    (3 : F) * hfProx_multilayer_proximity_sum M =
+      invCpl_natCast M * ((4 : F) * sq (invCpl_natCast M) - 1) := by
+  have h_mmf : ∀ k : Nat, w05_enclosed_mmf I_turn k = invCpl_natCast k * I_turn := by
     intro k
     induction k with
     | zero =>
       show (0 : F) = (0 : F) * I_turn
       exact (zero_mul I_turn).symm
     | succ k ih =>
-      show w05_enclosed_mmf I_turn k + I_turn = (m123_natCast k + 1) * I_turn
+      show w05_enclosed_mmf I_turn k + I_turn = (invCpl_natCast k + 1) * I_turn
       rw [ih, add_mul, one_mul]
   have h_sum : ∀ m : Nat,
-      (3 : F) * m125_multilayer_proximity_sum m =
-        m123_natCast m * ((4 : F) * sq (m123_natCast m) - 1) := by
+      (3 : F) * hfProx_multilayer_proximity_sum m =
+        invCpl_natCast m * ((4 : F) * sq (invCpl_natCast m) - 1) := by
     intro m
     induction m with
     | zero =>
       show (3 : F) * (0 : F) = (0 : F) * ((4 : F) * sq (0 : F) - 1)
       rw [mul_zero, zero_mul]
     | succ m ih =>
-      let n : F := m123_natCast m
-      have h_step : m125_multilayer_proximity_sum (m + 1) =
-          m125_multilayer_proximity_sum m + m125_dowell_layer_factor (n + 1) := rfl
+      let n : F := invCpl_natCast m
+      have h_step : hfProx_multilayer_proximity_sum (m + 1) =
+          hfProx_multilayer_proximity_sum m + hfProx_dowell_layer_factor (n + 1) := rfl
       rw [h_step, mul_add, ih]
       have h2_def : (2 : F) = 1 + 1 := rfl
       have h3_def : (3 : F) = 2 + 1 := rfl
@@ -12718,8 +12718,8 @@ theorem w05_dowell_m_layer_cumulative_proximity_loss_closed_form
           _ = sq n + (2 : F) * n + 1 := by
                 have h2n : (2 : F) * n = n + n := by rw [h2_def, add_mul, one_mul]
                 rw [h2n]
-      have h_dow : m125_dowell_layer_factor (n + 1) = (4 : F) * sq n + (4 : F) * n + 1 := by
-        unfold m125_dowell_layer_factor
+      have h_dow : hfProx_dowell_layer_factor (n + 1) = (4 : F) * sq n + (4 : F) * n + 1 := by
+        unfold hfProx_dowell_layer_factor
         rw [h_sq_n1, mul_add, mul_add, mul_one, mul_add, mul_one]
         have h42 : (4 : F) * (2 * n) = 4 * n + 4 * n := by
           rw [← mul_assoc (4 : F) 2 n, h2_def, mul_add, mul_one, add_mul]
@@ -12731,7 +12731,7 @@ theorem w05_dowell_m_layer_cumulative_proximity_loss_closed_form
             add_assoc (-(4 * n)) (4 : F) (-4), add_neg_cancel, add_zero,
             add_assoc (4 * sq n) (4 * n + 4 * n) (-(4 * n)),
             add_assoc (4 * n) (4 * n) (-(4 * n)), add_neg_cancel, add_zero]
-      show n * (4 * sq n - 1) + 3 * m125_dowell_layer_factor (n + 1) =
+      show n * (4 * sq n - 1) + 3 * hfProx_dowell_layer_factor (n + 1) =
            (n + 1) * (4 * sq (n + 1) - 1)
       rw [h_dow, h_sq_n1]
       let f8 : F := (4 : F) + 4

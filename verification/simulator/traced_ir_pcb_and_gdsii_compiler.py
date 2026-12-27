@@ -3457,8 +3457,8 @@ def spec_adhoc_open_graph : UniversalHardwareSpec where
 theorem adhoc_open_graph_cert :
     inferGraphPorts spec_adhoc_open_graph.graph = some (2, 2) := rfl
 
-#print axioms M188UniversalIrSpecs.adhoc_open_graph_cert
-end M188UniversalIrSpecs
+#print axioms TracedRtlIrSpecs.adhoc_open_graph_cert
+end TracedRtlIrSpecs
 """
         )
         adhoc_path = tmp_p / "adhoc_ultrasound.lean"

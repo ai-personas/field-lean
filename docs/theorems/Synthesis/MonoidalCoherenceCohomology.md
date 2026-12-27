@@ -13,7 +13,7 @@ BRIDGE B08 (`FieldLean.Bridges.B08_FrontierCohomology`): FRONTIER GRAND UNIFICAT
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L33`](../../../FieldLean/Synthesis/MonoidalCoherenceCohomology.lean#L33) | `b08_frontier_m178_to_m185_and_wave_unified_synthesis` | **Theorem B08.1 (`b08_frontier_m178_to_m185_and_wave_unified_synthesis`)**: Connects all Frontier domains (`M178–M185`), Wave-7 topological Braess (`M97`)… |
+| [`L33`](../../../FieldLean/Synthesis/MonoidalCoherenceCohomology.lean#L33) | `b08_frontier_cdi_to_cas_and_wave_unified_synthesis` | **Theorem B08.1 (`b08_frontier_cdi_to_cas_and_wave_unified_synthesis`)**: Connects all Frontier domains (`M178–M185`), Wave-7 topological Braess (`M97`), and… |
 | [`L71`](../../../FieldLean/Synthesis/MonoidalCoherenceCohomology.lean#L71) | `b08_coupled_mayer_vietoris_water_cooling_flux_conservation` | **Theorem B08.2 (`b08_coupled_mayer_vietoris_water_cooling_flux_conservation`)**: Shared-variable cross-domain coupling uniting `M185` Mayer-Vietoris Betti… |
 | [`L267`](../../../FieldLean/Synthesis/MonoidalCoherenceCohomology.lean#L267) | `mac_lane_monoidal_expr_norm_iso` | **Theorem B08.3 (`mac_lane_monoidal_expr_norm_iso`)**: In ANY `CoherentSymMonoidalECat C`, every formal monoidal object expression `E` admits a canonical… |
 | [`L305`](../../../FieldLean/Synthesis/MonoidalCoherenceCohomology.lean#L305) | `mac_lane_canonical_coherence_bridge` | **Theorem B08.4 (`mac_lane_canonical_coherence_bridge`)**: Whenever two monoidal expressions `E₁, E₂` share the same flattened atom list… |

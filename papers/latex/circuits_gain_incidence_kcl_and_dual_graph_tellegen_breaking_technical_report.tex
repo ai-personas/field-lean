@@ -103,7 +103,7 @@ Two pervasive classes of real electronic hardware violate those hidden hypothese
   \item \textbf{Multi-Phase Switched Topologies ($G_V \neq G_I$):} In switched-capacitor DC--DC charge pumps and H-bridge commutators~\cite{seeman2008}, Tellegen's theorem is frequently invoked across different clock phases $\Phi_1$ and $\Phi_2$. However, the switches physically alter the edge-to-vertex incidence map from $G_V$ in Phase~1 to $G_I \neq G_V$ in Phase~2!
 \end{enumerate}
 
-Module~\texttt{M153} formalizes both phenomena strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, zero axioms), deriving all 16 public theorems (Table~\ref{tab:m153_theorems}) from finite Fubini double sums (\texttt{finSum\_\allowbreak{}comm}) and Kronecker indicator identities without matrices, real limits, or classical logic.
+Module~\texttt{M153} formalizes both phenomena strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, zero axioms), deriving all 16 public theorems (Table~\ref{tab:gainKcl_theorems}) from finite Fubini double sums (\texttt{finSum\_\allowbreak{}comm}) and Kronecker indicator identities without matrices, real limits, or classical logic.
 
 \section{Gain-Weighted Divergence and the Unit-Gain KCL Dichotomy}
 \label{sec:kcl}
@@ -176,12 +176,12 @@ Let Phase-1 voltages on graph $G_V$ obey Faraday's law $v_e = (d^0_{G_V}\phi)(e)
 \end{equation}
 Specializing to unit gain ($\alpha_I \equiv 1$) and electrostatic KVL ($\dot{\Phi} \equiv 0$):
 \begin{enumerate}
-  \item \textbf{3-Node Switched-Capacitor Charge Pump (Fig.~\ref{fig:m153_schem}a):} Phase~1 charges $e_0=(0\to 2), e_1=(1\to 2)$ in parallel to ground ($\phi_2=0$), giving $v^{(1)} = (\phi_0-\phi_2, \phi_1-\phi_2)$. Phase~2 disconnects node~2 and closes series loop $e_0=(0\to 1), e_1=(1\to 0)$ with current $i^{(2)} = (I_0, I_0)$. Every node in Phase~2 satisfies exact KCL ($\partial_{G_I} i^{(2)} \equiv 0$), yet
+  \item \textbf{3-Node Switched-Capacitor Charge Pump (Fig.~\ref{fig:gainKcl_schem}a):} Phase~1 charges $e_0=(0\to 2), e_1=(1\to 2)$ in parallel to ground ($\phi_2=0$), giving $v^{(1)} = (\phi_0-\phi_2, \phi_1-\phi_2)$. Phase~2 disconnects node~2 and closes series loop $e_0=(0\to 1), e_1=(1\to 0)$ with current $i^{(2)} = (I_0, I_0)$. Every node in Phase~2 satisfies exact KCL ($\partial_{G_I} i^{(2)} \equiv 0$), yet
   \begin{equation}
     \langle v^{(1)}, i^{(2)}\rangle = \bigl[(\phi_0 - \phi_2) + (\phi_1 - \phi_2)\bigr] I_0 > 0
   \end{equation}
   whenever $\phi_0 + \phi_1 > 2\phi_2$ and $I_0 > 0$.
-  \item \textbf{2-Node H-Bridge Polarity Commutator (Fig.~\ref{fig:m153_schem}b):} Phase~1 connects $e_0=(0\to 1)$ and $e_1=(0\to 1)$ in parallel ($v^{(1)} = (\phi_0-\phi_1, \phi_0-\phi_1)$); Phase~2 flips $e_1$ to $(1\to 0)$ so $i^{(2)}=(I_0,I_0)$ circulates with $\partial_{G_I} i^{(2)} \equiv 0$, yielding $\langle v^{(1)}, i^{(2)}\rangle = 2(\phi_0 - \phi_1)I_0 \neq 0$.
+  \item \textbf{2-Node H-Bridge Polarity Commutator (Fig.~\ref{fig:gainKcl_schem}b):} Phase~1 connects $e_0=(0\to 1)$ and $e_1=(0\to 1)$ in parallel ($v^{(1)} = (\phi_0-\phi_1, \phi_0-\phi_1)$); Phase~2 flips $e_1$ to $(1\to 0)$ so $i^{(2)}=(I_0,I_0)$ circulates with $\partial_{G_I} i^{(2)} \equiv 0$, yielding $\langle v^{(1)}, i^{(2)}\rangle = 2(\phi_0 - \phi_1)I_0 \neq 0$.
 \end{enumerate}
 \end{theorem}
 
@@ -248,7 +248,7 @@ Specializing to unit gain ($\alpha_I \equiv 1$) and electrostatic KVL ($\dot{\Ph
 \end{tikzpicture}
 \vspace{-4pt}
 \caption{Module~\texttt{M153} physical circuit realizations: (a) 3-node switched-capacitor charge pump breaking cross-phase Tellegen by $+16\,\mathrm{W}$; (b) 2-node H-bridge commutator breaking cross-phase Tellegen by $+20\,\mathrm{W}$; (c) cascaded dynode avalanche multiplication vs.\ common-base BJT attenuation.}
-\label{fig:m153_schem}
+\label{fig:gainKcl_schem}
 \end{figure*}
 
 \section{Cascaded Dynode/BJT Chains and Rational Master Witness}
@@ -259,12 +259,12 @@ For a $K$-stage cascade \code{m153\ub cascadeStageCurrent K} with stage currents
   \item \textbf{APD / PMT Dynode Chain (\code{m153\ub cascaded\ub avalanche\ub dynode\ub chain\ub multiplication}):} For $M > 1$ and $I_{\mathrm{in}} > 0$, $I_K = M^K I_{\mathrm{in}} > I_{\mathrm{in}}$ with net carrier creation $(M^K - 1)I_{\mathrm{in}} > 0$ (for $K=3, M=3, I_{\mathrm{in}}=2\,\mathrm{mA}$: $I_3 = 54\,\mathrm{mA}$, creation $+52\,\mathrm{mA}$).
   \item \textbf{Cascaded Common-Base BJT Chain (\code{m153\ub cascaded\ub bjt\ub common\ub base\ub attenuation}):} For $0 < \alpha_F < 1$ and $I_{\mathrm{in}} > 0$, $0 < \alpha_F^K I_{\mathrm{in}} < I_{\mathrm{in}}$ with cumulative base-recombination KCL deficit $(1 - \alpha_F^K)I_{\mathrm{in}} > 0$.
 \end{itemize}
-All four regimes are certified constructively over any \texttt{OrderedField F} in \code{m153\ub apd\ub switched\ub cap\ub conservation\ub breaking\ub master\ub witness} (Table~\ref{tab:m153_theorems}).
+All four regimes are certified constructively over any \texttt{OrderedField F} in \code{m153\ub apd\ub switched\ub cap\ub conservation\ub breaking\ub master\ub witness} (Table~\ref{tab:gainKcl_theorems}).
 
 \begin{table}[!t]
 \centering
 \caption{Complete Roster of All 16 Public Zero-Axiom Theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}.}
-\label{tab:m153_theorems}
+\label{tab:gainKcl_theorems}
 \scriptsize
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.10}

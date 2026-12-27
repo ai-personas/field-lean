@@ -94,19 +94,19 @@ Module~\texttt{M170} adheres to two strict engineering and foundational invarian
 \label{sec:math}
 
 \subsection{Cyclic Telescoping and the 7-Vertex Reachability Heptagon}
-Across any finite parallel word $w \in \texttt{List m170\_\allowbreak{}ParOp}$ that restores the catalyst $V_{\mathrm{cat}}(L) = v_0$, cumulative Joule dissipation telescopes identically to $E_{\mathrm{prim}}(s_0) - E_{\mathrm{prim}}(s_L)$ (\lid{m170\ub{}cyclic\ub{}catalyst\ub{}path\ub{}independent\ub{}dissipation\ub{}telescoping}). The 3-phase word \texttt{[.ac, .ab, .bc]} at $v_0^* = \frac{1+2\gamma}{2+3\gamma}$ inverts voltage order:
+Across any finite parallel word $w \in \texttt{List elCat\_\allowbreak{}ParOp}$ that restores the catalyst $V_{\mathrm{cat}}(L) = v_0$, cumulative Joule dissipation telescopes identically to $E_{\mathrm{prim}}(s_0) - E_{\mathrm{prim}}(s_L)$ (\lid{elCat\ub{}cyclic\ub{}catalyst\ub{}path\ub{}independent\ub{}dissipation\ub{}telescoping}). The 3-phase word \texttt{[.ac, .ab, .bc]} at $v_0^* = \frac{1+2\gamma}{2+3\gamma}$ inverts voltage order:
 \begin{equation}
   \begin{aligned}
     (1, 0, v_0^*) &\longmapsto \Big(\frac{1+\gamma}{2+3\gamma},\, \frac{1+2\gamma}{2+3\gamma},\, v_0^*\Big), \\
     E_{\mathrm{diss}} &= \frac{1}{4} - \frac{1}{4(2+3\gamma)^2} < \frac{1}{4}
   \end{aligned}
 \end{equation}
-(\lid{m170\ub{}three\ub{}phase\ub{}catalytic\ub{}rc\ub{}order\ub{}inversion}).
+(\lid{elCat\ub{}three\ub{}phase\ub{}catalytic\ub{}rc\ub{}order\ub{}inversion}).
 
 \begin{theorem}[28-Chord Heptagon Ceiling vs.\ Cold- \& Zero-Volt Vacuum-Catalyst Pumps]\leavevmode
 \begin{enumerate}\setlength{\itemsep}{1pt}
-  \item Explicit 28-chord barycentric closure of a 7-vertex convex heptagon $\mathcal{H}(\gamma,v_0)$ proves $V_B(L) \le \frac{1+2\gamma}{2+3\gamma} < \frac{2}{3}$ across \emph{all} finite common-ground parallel words and all $v_0 \in F$ (\lid{m170\ub{}universal\ub{}one\ub{}catalyst\ub{}parallel\ub{}ceiling}).
-  \item Arbitrary signed-parallel H-bridges remain trapped in $[-M,M]^N$ (\lid{m170\ub{}signed\ub{}parallel\ub{}hbridge\ub{}linf\ub{}no\ub{}magnification}), yet 3-branch series KVL loops unlock both the 2-phase Cold-Catalyst Pump $(1,1,\tfrac{3\gamma}{4\gamma+1}) \mapsto (\tfrac{2\gamma+1}{4\gamma+1}, \tfrac{5\gamma+1}{4\gamma+1}, \tfrac{3\gamma}{4\gamma+1})$ (\lid{m170\ub{}two\ub{}phase\ub{}subunity\ub{}cold\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump}) and the 4-phase Zero-Volt Vacuum-Catalyst Pump $(1,1,0,0) \mapsto (\tfrac{13}{20}, \tfrac{11}{10}, 0, 0)$ at $\gamma=\tfrac{1}{3}$ (\lid{m170\ub{}four\ub{}phase\ub{}zerovolt\ub{}vacuum\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump}).
+  \item Explicit 28-chord barycentric closure of a 7-vertex convex heptagon $\mathcal{H}(\gamma,v_0)$ proves $V_B(L) \le \frac{1+2\gamma}{2+3\gamma} < \frac{2}{3}$ across \emph{all} finite common-ground parallel words and all $v_0 \in F$ (\lid{elCat\ub{}universal\ub{}one\ub{}catalyst\ub{}parallel\ub{}ceiling}).
+  \item Arbitrary signed-parallel H-bridges remain trapped in $[-M,M]^N$ (\lid{elCat\ub{}signed\ub{}parallel\ub{}hbridge\ub{}linf\ub{}no\ub{}magnification}), yet 3-branch series KVL loops unlock both the 2-phase Cold-Catalyst Pump $(1,1,\tfrac{3\gamma}{4\gamma+1}) \mapsto (\tfrac{2\gamma+1}{4\gamma+1}, \tfrac{5\gamma+1}{4\gamma+1}, \tfrac{3\gamma}{4\gamma+1})$ (\lid{elCat\ub{}two\ub{}phase\ub{}subunity\ub{}cold\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump}) and the 4-phase Zero-Volt Vacuum-Catalyst Pump $(1,1,0,0) \mapsto (\tfrac{13}{20}, \tfrac{11}{10}, 0, 0)$ at $\gamma=\tfrac{1}{3}$ (\lid{elCat\ub{}four\ub{}phase\ub{}zerovolt\ub{}vacuum\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump}).
 \end{enumerate}
 \end{theorem}
 
@@ -126,7 +126,7 @@ Across any finite parallel word $w \in \texttt{List m170\_\allowbreak{}ParOp}$ t
   \fill[primary] (0.50, 0.50) circle (0.02) node[below left, font=\tiny] {$(\tfrac{1}{2},\tfrac{1}{2})$};
 \end{tikzpicture}
 \caption{Projection onto $(V_A,V_B)$ of the 28-chord invariant 7-vertex catalytic reachability heptagon $\mathcal{H}(\gamma{=}1, v_0^*{=}3/5)$ (\texttt{M170}, \texttt{B170\_\allowbreak{}01--02}), confining all common-ground parallel words below $2/3$.}
-\label{fig:m170_main}
+\label{fig:elCat_main}
 \end{figure}
 
 
@@ -144,29 +144,29 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m170\ub{}step\ub{}charge\ub{}conservation\ub{}and\ub{}joule\ub{}sos} & Derived strictly from the operational KCL charge-redistribution map m170\_\allowbreak\{\}stepPar (with zero assumed energy or thermodynamic laws), every single passive common-ground parallel merge op with... & \texttt{0 ax.} \\
+1 & \lid{elCat\ub{}step\ub{}charge\ub{}conservation\ub{}and\ub{}joule\ub{}sos} & Derived strictly from the operational KCL charge-redistribution map elCat\_\allowbreak\{\}stepPar (with zero assumed energy or thermodynamic laws), every single passive common-ground parallel merge op with... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m170\ub{}cyclic\ub{}catalyst\ub{}path\ub{}independent\ub{}dissipation\ub{}telescoping} & Across ANY finite parallel switching schedule ops : List m170\_\allowbreak\{\}ParOp (g \textgreater{} 0): 1. Cumulative resistive Joule dissipation is non-negative (0 \textless{}= wordDissPar g ops s0), 2. Total 3-capacitor... & \texttt{0 ax.} \\
+2 & \lid{elCat\ub{}cyclic\ub{}catalyst\ub{}path\ub{}independent\ub{}dissipation\ub{}telescoping} & Across ANY finite parallel switching schedule ops : List elCat\_\allowbreak\{\}ParOp (g \textgreater{} 0): 1. Cumulative resistive Joule dissipation is non-negative (0 \textless{}= wordDissPar g ops s0), 2. Total 3-capacitor... & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m170\ub{}uncharged\ub{}parallel\ub{}catalyst\ub{}strict\ub{}inertness} & Under unsigned common-ground parallel switches (List m170\_\allowbreak\{\}ParOp), an uncharged cyclic catalyst (V\_\allowbreak\{\}cat(0) = 0 -\textgreater{} V\_\allowbreak\{\}cat(L) = 0) is completely inert on (1, 0, 0): for EVERY ops : List... & \texttt{0 ax.} \\
+3 & \lid{elCat\ub{}uncharged\ub{}parallel\ub{}catalyst\ub{}strict\ub{}inertness} & Under unsigned common-ground parallel switches (List elCat\_\allowbreak\{\}ParOp), an uncharged cyclic catalyst (V\_\allowbreak\{\}cat(0) = 0 -\textgreater{} V\_\allowbreak\{\}cat(L) = 0) is completely inert on (1, 0, 0): for EVERY ops : List... & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m170\ub{}three\ub{}phase\ub{}catalytic\ub{}rc\ub{}order\ub{}inversion} & For EVERY catalyst capacitance ratio g \textgreater{} 0 (even g = 10 ), initializing a single common-ground catalyst capacitor at v0(g) = (1 + 2g) / (2 + 3*g) and running the 3-phase passive... & \texttt{0 ax.} \\
+4 & \lid{elCat\ub{}three\ub{}phase\ub{}catalytic\ub{}rc\ub{}order\ub{}inversion} & For EVERY catalyst capacitance ratio g \textgreater{} 0 (even g = 10 ), initializing a single common-ground catalyst capacitor at v0(g) = (1 + 2g) / (2 + 3*g) and running the 3-phase passive... & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m170\ub{}heptagon\ub{}28\ub{}chord\ub{}barycentric\ub{}invariance} & For every g \textgreater{} 0 and every initial catalyst voltage v0 in [0, 1], the 7-vertex convex polytope (g, v0) = conv\_\allowbreak\{\}F(p0, p1, p2, p3, p4, p5, p6): 1. Contains the initial state p0 = (1, 0, v0),... & \texttt{0 ax.} \\
+5 & \lid{elCat\ub{}heptagon\ub{}28\ub{}chord\ub{}barycentric\ub{}invariance} & For every g \textgreater{} 0 and every initial catalyst voltage v0 in [0, 1], the 7-vertex convex polytope (g, v0) = conv\_\allowbreak\{\}F(p0, p1, p2, p3, p4, p5, p6): 1. Contains the initial state p0 = (1, 0, v0),... & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m170\ub{}universal\ub{}one\ub{}catalyst\ub{}parallel\ub{}ceiling} & Across ALL finite common-ground parallel switching schedules ops : List m170\_\allowbreak\{\}ParOp of ANY length and ALL initial catalyst voltages v0 : F (unrestricted over F), whenever the... & \texttt{0 ax.} \\
+6 & \lid{elCat\ub{}universal\ub{}one\ub{}catalyst\ub{}parallel\ub{}ceiling} & Across ALL finite common-ground parallel switching schedules ops : List elCat\_\allowbreak\{\}ParOp of ANY length and ALL initial catalyst voltages v0 : F (unrestricted over F), whenever the... & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m170\ub{}signed\ub{}parallel\ub{}hbridge\ub{}linf\ub{}no\ub{}magnification} & Without a 3-branch series KVL loop, passive parallel merges + lossless 4-MOSFET H-bridge polarity inversions can never achieve over-unity voltage magnification: 1. **Arbitrary n-Capacitor... & \texttt{0 ax.} \\
+7 & \lid{elCat\ub{}signed\ub{}parallel\ub{}hbridge\ub{}linf\ub{}no\ub{}magnification} & Without a 3-branch series KVL loop, passive parallel merges + lossless 4-MOSFET H-bridge polarity inversions can never achieve over-unity voltage magnification: 1. **Arbitrary n-Capacitor... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m170\ub{}two\ub{}cap\ub{}all\ub{}passive\ub{}graphs\ub{}no\ub{}magnification} & On two primary capacitors (C\_\allowbreak\{\}A, C\_\allowbreak\{\}B \textgreater{} 0) alone (without a third catalyst capacitor), every finite sequence of passive 2-capacitor resistive-switch and H-bridge topologies (open,... & \texttt{0 ax.} \\
+8 & \lid{elCat\ub{}two\ub{}cap\ub{}all\ub{}passive\ub{}graphs\ub{}no\ub{}magnification} & On two primary capacitors (C\_\allowbreak\{\}A, C\_\allowbreak\{\}B \textgreater{} 0) alone (without a third catalyst capacitor), every finite sequence of passive 2-capacitor resistive-switch and H-bridge topologies (open,... & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m170\ub{}three\ub{}branch\ub{}series\ub{}loop\ub{}kcl\ub{}kvl\ub{}and\ub{}joule\ub{}sos} & For any three positive capacitors CA, CB, CC \textgreater{} 0 connected in a single closed passive series loop m170\_\allowbreak\{\}stepLoop3 CA CB CC sA sB sC s with unit branch signs (sq sA = 1, sq sB = 1, sq sC... & \texttt{0 ax.} \\
+9 & \lid{elCat\ub{}three\ub{}branch\ub{}series\ub{}loop\ub{}kcl\ub{}kvl\ub{}and\ub{}joule\ub{}sos} & For any three positive capacitors CA, CB, CC \textgreater{} 0 connected in a single closed passive series loop elCat\_\allowbreak\{\}stepLoop3 CA CB CC sA sB sC s with unit branch signs (sq sA = 1, sq sB = 1, sq sC... & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m170\ub{}two\ub{}phase\ub{}subunity\ub{}cold\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump} & On two identical primary capacitors C\_\allowbreak\{\}A = 1, C\_\allowbreak\{\}B = 1 initialized at (1, 1) (which by Theorem 8 can NEVER exceed 1 on their own in any passive 2-capacitor graph), adding one catalyst... & \texttt{0 ax.} \\
+10 & \lid{elCat\ub{}two\ub{}phase\ub{}subunity\ub{}cold\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump} & On two identical primary capacitors C\_\allowbreak\{\}A = 1, C\_\allowbreak\{\}B = 1 initialized at (1, 1) (which by Theorem 8 can NEVER exceed 1 on their own in any passive 2-capacitor graph), adding one catalyst... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m170\ub{}four\ub{}phase\ub{}zerovolt\ub{}vacuum\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump} & On primary capacitors C\_\allowbreak\{\}A = 1, C\_\allowbreak\{\}B = 1 initialized at (1, 1) together with two completely uncharged (0 V) vacuum catalyst capacitors C\_\allowbreak\{\}cat1 = g, C\_\allowbreak\{\}cat2 = g (0 \textless{} g \textless{} 1) initialized... & \texttt{0 ax.} \\
+11 & \lid{elCat\ub{}four\ub{}phase\ub{}zerovolt\ub{}vacuum\ub{}catalyst\ub{}overrail\ub{}voltage\ub{}pump} & On primary capacitors C\_\allowbreak\{\}A = 1, C\_\allowbreak\{\}B = 1 initialized at (1, 1) together with two completely uncharged (0 V) vacuum catalyst capacitors C\_\allowbreak\{\}cat1 = g, C\_\allowbreak\{\}cat2 = g (0 \textless{} g \textless{} 1) initialized... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m170\ub{}electrostatic\ub{}catalysis\ub{}cots\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F, simultaneously certifies all three COTS hardware benchmarks verified in ngspice-39 SPICE Pack 52: 1. **3-Phase Parallel RC Order Inversion \& Heptagon Optimality... & \texttt{0 ax.} \\
+12 & \lid{elCat\ub{}electrostatic\ub{}catalysis\ub{}cots\ub{}rational\ub{}master\ub{}witness} & Over ANY OrderedField F, simultaneously certifies all three COTS hardware benchmarks verified in ngspice-39 SPICE Pack 52: 1. **3-Phase Parallel RC Order Inversion \& Heptagon Optimality... & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

@@ -13,13 +13,13 @@ Factors out the 13 shared IR types and constructive evaluators previously duplic
 `spec_universal_biomedical_ecg_ai_soc.lean`, `spec_universal_foc_motor_drive_bms.lean`,
 `spec_universal_sdr_rf_transceiver.lean`, and `spec_universal_solar_mppt_dab_microgrid.lean`,
 and provides a zero-axiom compiler-bridge lowering layer directly into `Module_188`
-(`m188j_DualPortObj`, `m188j_HwGraphSpecHom`, `m188j_UniversalCompile`, `m188g_gdsBox5Vertices`,
-and `m188e_hTrunkBox`) and `VerifiedFoundry` (`gdsii_bytes_roundtrip` and
+(`rtlDual_DualPortObj`, `rtlDual_HwGraphSpecHom`, `rtlDual_UniversalCompile`, `rtlGds_gdsBox5Vertices`,
+and `rtlBox_hTrunkBox`) and `VerifiedFoundry` (`gdsii_bytes_roundtrip` and
 `lvsMultiLayerClean_implies_no_shorts_and_via_connected`).
 -/
 
 namespace AxiomaticCircuits
-namespace M188UniversalIrSpecs
+namespace TracedRtlIrSpecs
 
 universe u
 
@@ -415,45 +415,45 @@ theorem compileHwGraphToNetlistIr_intervals_wf (g : HwGraphIr) :
     and certify pairwise track disjointness, net count completeness, and interval well-formedness. -/
 theorem compileHwGraphToNetlistIr_left_edge_routed (g : HwGraphIr) (dMin : Nat) :
     let ivs := (compileHwGraphToNetlistIr g).wireIntervals
-    let tracks := m188_assignLeftEdgeTracks dMin ivs
-    (∀ tr, tr ∈ tracks → m188_trackPairwiseDisjoint dMin tr) ∧
-    (m188_totalAssignedIntervals tracks = ivs.length) ∧
+    let tracks := rtl_assignLeftEdgeTracks dMin ivs
+    (∀ tr, tr ∈ tracks → rtl_trackPairwiseDisjoint dMin tr) ∧
+    (rtl_totalAssignedIntervals tracks = ivs.length) ∧
     (∀ tr ∈ tracks, ∀ iv ∈ tr, iv.1 ≤ iv.2) :=
-  ⟨fun tr htr => m188_assignLeftEdgeTracks_pairwise_disjoint dMin (compileHwGraphToNetlistIr g).wireIntervals tr htr,
-   m188_assignLeftEdgeTracks_total_count_complete dMin (compileHwGraphToNetlistIr g).wireIntervals,
-   m188_assignLeftEdgeTracks_well_formed dMin (compileHwGraphToNetlistIr g).wireIntervals
+  ⟨fun tr htr => rtl_assignLeftEdgeTracks_pairwise_disjoint dMin (compileHwGraphToNetlistIr g).wireIntervals tr htr,
+   rtl_assignLeftEdgeTracks_total_count_complete dMin (compileHwGraphToNetlistIr g).wireIntervals,
+   rtl_assignLeftEdgeTracks_well_formed dMin (compileHwGraphToNetlistIr g).wireIntervals
      (compileHwGraphToNetlistIr_intervals_wf g)⟩
 
 
 /-! ### Compiler-Bridge Lowering into `Module_188` Dual PCB + CMOS GDSII Compiler IR -/
 
-/-- Lower a `UniversalHardwareSpec`'s port interface into `Module_188`'s `m188j_DualPortObj`. -/
+/-- Lower a `UniversalHardwareSpec`'s port interface into `Module_188`'s `rtlDual_DualPortObj`. -/
 def lowerSpecToDualPortObj {F : Type u} [OrderedField F]
-    (s : UniversalHardwareSpec) (r0Pcb r0Asic : F) : m188j_DualPortObj F where
+    (s : UniversalHardwareSpec) (r0Pcb r0Asic : F) : rtlDual_DualPortObj F where
   arity := s.expected_in_ports
   r0Pcb := r0Pcb
   r0Asic := r0Asic
-  dMinPcbMm := m188d_natScalar s.pcb_stackup.min_clearance_um
-  dMinGdsNm := m188d_natScalar s.pdk_target.grid_nm
+  dMinPcbMm := rtlSar_natScalar s.pcb_stackup.min_clearance_um
+  dMinGdsNm := rtlSar_natScalar s.pdk_target.grid_nm
 
-/-- Lower a `UniversalHardwareSpec` AST into a morphism `m188j_HwGraphSpecHom F` for
-    `m188j_UniversalCompile F`, deriving `extraPcbGuardMm` and `extraGdsGuardNm` from
+/-- Lower a `UniversalHardwareSpec` AST into a morphism `rtlDual_HwGraphSpecHom F` for
+    `rtlDual_UniversalCompile F`, deriving `extraPcbGuardMm` and `extraGdsGuardNm` from
     the AST's `graphDepth` and `graphMaxFanout` (rather than dropping `s.graph`). -/
 def lowerSpecToGraphHom {F : Type u} [OrderedField F]
-    (s : UniversalHardwareSpec) (gain : F) : m188j_HwGraphSpecHom F where
+    (s : UniversalHardwareSpec) (gain : F) : rtlDual_HwGraphSpecHom F where
   gain := gain
   cellCount := countPrimCells s.graph
-  pcbWidthMm := m188d_natScalar s.pcb_stackup.board_w_mm
-  gdsWidthNm := m188d_natScalar (s.pdk_target.max_die_w_um * 1000)
-  extraPcbGuardMm := m188d_natScalar (graphDepth s.graph + graphMaxFanout s.graph)
-  extraGdsGuardNm := m188d_natScalar (graphDepth s.graph * s.pdk_target.grid_nm)
+  pcbWidthMm := rtlSar_natScalar s.pcb_stackup.board_w_mm
+  gdsWidthNm := rtlSar_natScalar (s.pdk_target.max_die_w_um * 1000)
+  extraPcbGuardMm := rtlSar_natScalar (graphDepth s.graph + graphMaxFanout s.graph)
+  extraGdsGuardNm := rtlSar_natScalar (graphDepth s.graph * s.pdk_target.grid_nm)
   hPcbGuard := _root_.AxiomaticCircuits.shared_197_p188i_natCast_nonneg (graphDepth s.graph + graphMaxFanout s.graph)
   hGdsGuard := _root_.AxiomaticCircuits.shared_197_p188i_natCast_nonneg (graphDepth s.graph * s.pdk_target.grid_nm)
 
 /-- Shared zero-axiom compiler-backed signoff helper connecting any `UniversalHardwareSpec`
     to `Module_188`'s product E-functor compiler (`T188.46`), binary GDSII closed 5-point box
     invariance (`T188.32`), and two-layer Manhattan dogleg-free channel routing (`T188.21`). -/
-theorem m188_ir_base_universal_compiler_signoff
+theorem rtl_ir_base_universal_compiler_signoff
     {F : Type u} [OrderedField F]
     (s : UniversalHardwareSpec)
     (r0Pcb r0Asic gain : F)
@@ -463,31 +463,31 @@ theorem m188_ir_base_universal_compiler_signoff
     (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
     (h_sched : ∀ a b : Fin N, a ≠ b →
-      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin)) :
+      t a ≠ t b ∨ (t a = t b ∧ rtlBox_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin)) :
     let A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic
     let hom := lowerSpecToGraphHom (F := F) s gain
-    let v := m188g_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
-    (((m188j_UniversalCompile F).map (A := A) (B := A) hom).1 =
-        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
-     ((m188j_UniversalCompile F).map (A := A) (B := A) hom).2 =
-        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
-    ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+    let v := rtlGds_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
+    (((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).1 =
+        (rtlDual_PcbEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
+     ((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).2 =
+        (rtlDual_GdsiiEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
+    ((rtlGds_gdsXyHeader 5).byte_len = 44 ∧
      v ⟨4, Nat.le.refl⟩ = v ⟨0, Nat.le.step (Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl)))⟩ ∧
-     m188g_gdsPoly5NetDx v = 0 ∧
-     m188g_gdsPoly5NetDy v = 0 ∧
-     m188g_gdsPoly5ShoelaceArea v = dieW * dieH ∧
-     (0 : F) < m188g_gdsPoly5ShoelaceArea v) ∧
+     rtlGds_gdsPoly5NetDx v = 0 ∧
+     rtlGds_gdsPoly5NetDy v = 0 ∧
+     rtlGds_gdsPoly5ShoelaceArea v = dieW * dieH ∧
+     (0 : F) < rtlGds_gdsPoly5ShoelaceArea v) ∧
     (∀ a b : Fin N, a ≠ b →
-      m188e_sameLayerSep2D
-        (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
-        (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+      rtlBox_sameLayerSep2D
+        (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+        (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
       (∀ px py : F,
-        ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
-           m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b))))) := by
-  have hComp := m188_universal_compositional_hardware_compiler_product_efunctor (F := F)
-  have hGds := m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)
+        ¬ (rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+           rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b))))) := by
+  have hComp := rtl_universal_compositional_hardware_compiler_product_efunctor (F := F)
+  have hGds := rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)
   have hBox := hGds.2.1 (0 : F) (0 : F) dieW dieH hDieW hDieH
-  have hRoute := (m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem
+  have hRoute := (rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem
     yBase pitchX pitchY wTrace wStub dPad dMin xLo xHi t
     hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched).1
   refine ⟨hComp.1 (A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
@@ -502,9 +502,9 @@ theorem m188_ir_base_universal_compiler_signoff
     1. `VerifiedFoundry.gdsii_bytes_roundtrip` (whole-stream GDSII v6.0 binary byte round-trip),
     2. `VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected` (zero same-layer
        shorts, zero via-induced cross-net shorts, and full inter-layer same-net via connectivity),
-    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (pairwise
+    3. `rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (pairwise
        disjoint left-edge horizontal trunk channel routing). -/
-theorem m188_ir_base_sky130_gdsii_lvs_via_connected_bridge
+theorem rtl_ir_base_sky130_gdsii_lvs_via_connected_bridge
     {F : Type u} [OrderedField F]
     (lib : VerifiedFoundry.GdsLibrarySpec)
     (rects : List VerifiedFoundry.PlacedRect)
@@ -515,7 +515,7 @@ theorem m188_ir_base_sky130_gdsii_lvs_via_connected_bridge
     (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
     (h_sched : ∀ a b : Fin N, a ≠ b →
-      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin)) :
+      t a ≠ t b ∨ (t a = t b ∧ rtlBox_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin)) :
     (VerifiedFoundry.parseGdsiiBytes (VerifiedFoundry.compileLayoutToGdsiiBytes lib) = some lib) ∧
     (VerifiedFoundry.extractAllShortEdges rects = [] ∧
      VerifiedFoundry.extractViaShortEdges vias rects = [] ∧
@@ -523,15 +523,15 @@ theorem m188_ir_base_sky130_gdsii_lvs_via_connected_bridge
        a ∈ rects → b ∈ rects → a.netId = b.netId →
          VerifiedFoundry.netViaReachable rects vias a b = true) ∧
     (∀ a b : Fin N, a ≠ b →
-      m188e_sameLayerSep2D
-        (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
-        (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+      rtlBox_sameLayerSep2D
+        (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+        (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
       (∀ px py : F,
-        ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
-           m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b))))) := by
+        ¬ (rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+           rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b))))) := by
   exact ⟨VerifiedFoundry.gdsii_bytes_roundtrip lib,
          VerifiedFoundry.lvsMultiLayerClean_implies_no_shorts_and_via_connected rects vias hclean,
-         (m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem
+         (rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem
            yBase pitchX pitchY wTrace wStub dPad dMin xLo xHi t
            hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched).1⟩
 
@@ -550,29 +550,29 @@ theorem m188IrStockSignoff
     (hp : (0 : F) < pF)
     (hq : (0 : F) < qF)
     (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
-    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
-    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
-    let out := (m188j_UniversalCompile F).map
+    let Z1 : F := cotsComp_compileBridgeZ pF qF R_stock
+    let Z2 : F := cotsComp_compileShuntZ pF qF R0 R_stock
+    let out := (rtlDual_UniversalCompile F).map
       (A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
       (B := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
       (lowerSpecToGraphHom (F := F) s gain)
     (out.1.sMat.s11 = 0 ∧ out.2.sMat.s22 = 0) ∧
     Z1 * Z2 = sq R0 ∧
-    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    cotsComp_nofBridgedTZin R0 Z1 Z2 = R0 ∧
     R0 / (R0 + Z1) = g_spec ∧
-    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
-  have h186 := m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
+    cotsQuad_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
+  have h186 := cots_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
     (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
-  have hq186 := m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
+  have hq186 := cots_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
     (F := F) R_stock hR_stock
-  let out := (m188j_UniversalCompile F).map
+  let out := (rtlDual_UniversalCompile F).map
     (A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
     (B := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic)
     (lowerSpecToGraphHom (F := F) s gain)
   exact ⟨⟨out.1.hs11, out.2.hs22⟩, h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1⟩
 
 /-- Concrete unconditional 2-track non-overlapping channel & 5-point GDS bounding box signoff over `FieldLeanRat`. -/
-theorem m188_ir_base_concrete_rat_signoff :
+theorem rtl_ir_base_concrete_rat_signoff :
     let y1 : FieldLeanRat := 0
     let w1 : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
     let dMin : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
@@ -774,9 +774,9 @@ theorem compileHwGraphToGdsiiStream_end_to_end_verified
     let out := compileHwGraphToGds libName cellName grid g
     ivs.length = (compileHwGraphToNetlistIr g).wireIntervals.length ∧
     (∀ tr ∈ out.tracks,
-      m188_trackPairwiseDisjoint grid.dMinCols (tr.map VerifiedFoundry.TaggedInterval.toPair)) ∧
-    (∀ x : Nat, m188_columnDensityAt grid.dMinCols x pairs ≤ out.tracks.length) ∧
-    (∃ xStar : Nat, out.tracks.length = m188_columnDensityAt grid.dMinCols xStar pairs) ∧
+      rtl_trackPairwiseDisjoint grid.dMinCols (tr.map VerifiedFoundry.TaggedInterval.toPair)) ∧
+    (∀ x : Nat, rtl_columnDensityAt grid.dMinCols x pairs ≤ out.tracks.length) ∧
+    (∃ xStar : Nat, out.tracks.length = rtl_columnDensityAt grid.dMinCols xStar pairs) ∧
     VerifiedFoundry.lvsMultiLayerClean out.rects out.vias = true ∧
     VerifiedFoundry.extractAllShortEdges out.rects = [] ∧
     VerifiedFoundry.extractViaShortEdges out.vias out.rects = [] ∧
@@ -1573,5 +1573,5 @@ theorem tracedRtlIr_universal_core_gdsii_even_bytes_and_gf5_mat2_det
   ⟨VerifiedFoundry.compileStrictGdsiiBytes_even_length lib,
    (FieldLean.Core.uMat2_det_mul_and_cramer (FieldLean.Core.UZModCommRing 5) A B).1⟩
 
-end M188UniversalIrSpecs
+end TracedRtlIrSpecs
 end AxiomaticCircuits

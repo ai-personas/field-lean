@@ -294,14 +294,14 @@ def test_m182_01_lean_zero_axiom_audit():
             assert banned not in clean_code, f"Banned token '{banned}' found in {src.name}"
 
     expected_theorems = [
-        "m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation",
-        "m182_shallow_slit_lubrication_ohmic_suppression_law",
-        "m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall",
-        "m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance",
-        "m182_high_kappa_hzo_divalent_seawater_preshield_ratio",
-        "m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery",
-        "m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence",
-        "m182_complete_zero_litho_seawater_purifier_master_synthesis",
+        "sdi_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation",
+        "sdi_shallow_slit_lubrication_ohmic_suppression_law",
+        "sdi_bikerman_steric_crowding_open_bore_seawater_quadratic_wall",
+        "sdi_sub_debye_crystal_cage_steric_coion_exclusion_invariance",
+        "sdi_high_kappa_hzo_divalent_seawater_preshield_ratio",
+        "sdi_four_bed_nernst_intercalation_zcs_carousel_work_recovery",
+        "sdi_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence",
+        "sdi_complete_zero_litho_seawater_purifier_master_synthesis",
     ]
     mod_txt = mod.read_text()
     audit_txt = audit.read_text()
@@ -322,14 +322,14 @@ def test_m182_01_lean_zero_axiom_audit():
     )
     out = proc.stdout + "\n" + proc.stderr
     expected_theorems = [
-        "m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation",
-        "m182_shallow_slit_lubrication_ohmic_suppression_law",
-        "m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall",
-        "m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance",
-        "m182_high_kappa_hzo_divalent_seawater_preshield_ratio",
-        "m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery",
-        "m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence",
-        "m182_complete_zero_litho_seawater_purifier_master_synthesis",
+        "sdi_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation",
+        "sdi_shallow_slit_lubrication_ohmic_suppression_law",
+        "sdi_bikerman_steric_crowding_open_bore_seawater_quadratic_wall",
+        "sdi_sub_debye_crystal_cage_steric_coion_exclusion_invariance",
+        "sdi_high_kappa_hzo_divalent_seawater_preshield_ratio",
+        "sdi_four_bed_nernst_intercalation_zcs_carousel_work_recovery",
+        "sdi_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence",
+        "sdi_complete_zero_litho_seawater_purifier_master_synthesis",
     ]
     for thm in expected_theorems:
         assert f"{thm}' does not depend on any axioms" in out, f"Missing zero-axiom audit for {thm}"

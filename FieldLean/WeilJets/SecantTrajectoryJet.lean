@@ -15,13 +15,13 @@ universe u
     Trajectory Conservation & Categorical Graph Roundtrip
 
     Covers all 20 assigned `order_free_theorems` across arbitrary commutative rings
-    `m177_CommRingCore R` (with `half : R` witnessing `half + half = 1`),
-    `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
+    `smc_CommRingCore R` (with `half : R` witnessing `half + half = 1`),
+    `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`.
 -/
 
-/-! ## Section 1: Elementary `m177_CommRingCore` Algebraic & `FinSum` Helpers -/
+/-! ## Section 1: Elementary `smc_CommRingCore` Algebraic & `FinSum` Helpers -/
 
-private def lift05_sq {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
+private def lift05_sq {R : Type u} (C : smc_CommRingCore R) (x : R) : R :=
   C.mul x x
 
 
@@ -30,7 +30,7 @@ private def lift05_sq {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
 
 
 
-private theorem lift05_midpoint_quadratic_diff {R : Type u} (C : m177_CommRingCore R)
+private theorem lift05_midpoint_quadratic_diff {R : Type u} (C : smc_CommRingCore R)
     (half : R) (c x1 x0 : R) :
     C.sub (C.mul half (C.mul c (lift05_sq C x1))) (C.mul half (C.mul c (lift05_sq C x0))) =
       C.mul (C.mul c (C.sub x1 x0)) (C.mul half (C.add x1 x0)) := by
@@ -67,10 +67,10 @@ private theorem lift05_midpoint_quadratic_diff {R : Type u} (C : m177_CommRingCo
 
 /-! ## Section 2: Lifted `MidpointSimulatorStep` (9 assigned items) -/
 
-/-- Order-free & division-free lift of `MidpointSimulatorStep` over ANY `m177_CommRingCore R`
+/-- Order-free & division-free lift of `MidpointSimulatorStep` over ANY `smc_CommRingCore R`
     with an explicit `half : R` satisfying `half + half = 1`. Covers `[NonOrderedField K]` (`2 ≠ 0`),
-    `GF5` (`half = .z3`), `m186d_Jet2 K`, and `m186d_Jet2 GF5`. -/
-structure lift05_MidpointSimulatorStep {R : Type u} (CR : m177_CommRingCore R)
+    `GF5` (`half = .z3`), `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`. -/
+structure lift05_MidpointSimulatorStep {R : Type u} (CR : smc_CommRingCore R)
     (half : R) {V E : Nat} (G : CircuitGraph V E) where
   h_half        : CR.add half half = CR.one
   dt            : R
@@ -103,25 +103,25 @@ structure lift05_MidpointSimulatorStep {R : Type u} (CR : m177_CommRingCore R)
   h_ohm_mid     : ∀ e : Fin E, iR_mid e =
                     CR.mul (G_cond e) (univRingCoboundary CR G phi_mid e)
 
-def lift05_storedQuadratic {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_storedQuadratic {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {E : Nat} (C L vC iL : Fin E → R) : R :=
   CR.add
     (univRingFinSum CR E (fun e => CR.mul half (CR.mul (C e) (lift05_sq CR (vC e)))))
     (univRingFinSum CR E (fun e => CR.mul half (CR.mul (L e) (lift05_sq CR (iL e)))))
 
-def lift05_stepJoule {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_stepJoule {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {V E : Nat} {G : CircuitGraph V E} (S : lift05_MidpointSimulatorStep CR half G) : R :=
   CR.mul S.dt (univRingFinSum CR E (fun e =>
     CR.mul (S.G_cond e) (lift05_sq CR (univRingCoboundary CR G S.phi_mid e))))
 
-def lift05_stepSourceWork {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_stepSourceWork {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {V E : Nat} {G : CircuitGraph V E} (S : lift05_MidpointSimulatorStep CR half G) : R :=
   CR.mul S.dt (univRingFinSum CR E (fun e =>
     CR.mul (univRingCoboundary CR G S.phi_mid e) (S.iS_mid e)))
 
-/-- Exact single-step midpoint energy conservation over ANY `m177_CommRingCore R`
+/-- Exact single-step midpoint energy conservation over ANY `smc_CommRingCore R`
     (zero ordering, zero division). -/
-theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_CommRingCore R)
+theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : smc_CommRingCore R)
     (half : R) {V E : Nat} {G : CircuitGraph V E}
     (S : lift05_MidpointSimulatorStep CR half G) :
     CR.add
@@ -212,15 +212,15 @@ theorem lift05_midpoint_emergent_discrete_conservation {R : Type u} (CR : m177_C
         rw [CR.add_assoc IC IL PJ, CR.add_comm IL PJ, ← CR.add_assoc IC PJ IL]
     _ = lift05_stepSourceWork CR half S := h_eq
 
-def lift05_cumTrajectorySum {R : Type u} (CR : m177_CommRingCore R)
+def lift05_cumTrajectorySum {R : Type u} (CR : smc_CommRingCore R)
     (d : Nat → R) : Nat → R
   | 0 => CR.zero
   | k + 1 => CR.add (lift05_cumTrajectorySum CR d k) (d k)
 
 /-- **Lifted `simulator_trajectory_conservation`**:
-    Telescoping multi-step induction over `N : Nat` steps across ANY `m177_CommRingCore R`
+    Telescoping multi-step induction over `N : Nat` steps across ANY `smc_CommRingCore R`
     (zero ordering, zero division). -/
-theorem lift05_simulator_trajectory_conservation {R : Type u} (CR : m177_CommRingCore R)
+theorem lift05_simulator_trajectory_conservation {R : Type u} (CR : smc_CommRingCore R)
     (N : Nat) (U dJ dW : Nat → R)
     (h_step : ∀ k : Nat, CR.add (CR.sub (U (k + 1)) (U k)) (dJ k) = dW k) :
     CR.add (CR.sub (U N) (U 0)) (lift05_cumTrajectorySum CR dJ N) =
@@ -246,7 +246,7 @@ theorem lift05_simulator_trajectory_conservation {R : Type u} (CR : m177_CommRin
 
 /-- Accessor bundle exporting all 8 lifted `MidpointSimulatorStep` equations plus
     single-step and multi-step `simulator_trajectory_conservation`. -/
-theorem lift05_midpoint_laws_and_conservation {R : Type u} (CR : m177_CommRingCore R)
+theorem lift05_midpoint_laws_and_conservation {R : Type u} (CR : smc_CommRingCore R)
     (half : R) {V E : Nat} {G : CircuitGraph V E}
     (S : lift05_MidpointSimulatorStep CR half G) :
     (∀ e, S.iL_mid e = CR.mul half (CR.add (S.iL_1 e) (S.iL_0 e))) ∧
@@ -266,17 +266,17 @@ theorem lift05_midpoint_laws_and_conservation {R : Type u} (CR : m177_CommRingCo
 
 /-! ## Section 3: Lifted `NonlinearSimulatorStep` (10 assigned items) -/
 
-/-- Order-free & division-free lift of `NonlinearCapLaw` over ANY `m177_CommRingCore R`. -/
-structure lift05_NonlinearCapLaw {R : Type u} (CR : m177_CommRingCore R)
+/-- Order-free & division-free lift of `NonlinearCapLaw` over ANY `smc_CommRingCore R`. -/
+structure lift05_NonlinearCapLaw {R : Type u} (CR : smc_CommRingCore R)
     (q_C U_C : R → R) (v_bar : R → R → R) : Prop where
   diag_eq   : ∀ v : R, v_bar v v = v
   secant_eq : ∀ v0 v1 : R,
                 CR.mul (v_bar v0 v1) (CR.sub (q_C v1) (q_C v0)) =
                   CR.sub (U_C v1) (U_C v0)
 
-/-- Order-free & division-free lift of `NonlinearSimulatorStep` over ANY `m177_CommRingCore R`
+/-- Order-free & division-free lift of `NonlinearSimulatorStep` over ANY `smc_CommRingCore R`
     with an explicit `half : R` satisfying `half + half = 1`. -/
-structure lift05_NonlinearSimulatorStep {R : Type u} (CR : m177_CommRingCore R)
+structure lift05_NonlinearSimulatorStep {R : Type u} (CR : smc_CommRingCore R)
     (half : R) {V E : Nat} (G : CircuitGraph V E) where
   h_half        : CR.add half half = CR.one
   dt            : R
@@ -317,30 +317,30 @@ structure lift05_NonlinearSimulatorStep {R : Type u} (CR : m177_CommRingCore R)
   h_diode_bar   : ∀ e : Fin E, iD_bar e =
                     i_D e (univRingCoboundary CR G phi_bar e)
 
-def lift05_nonlinearStored {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_nonlinearStored {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {E : Nat} (U_C : Fin E → (R → R)) (L vC iL : Fin E → R) : R :=
   CR.add
     (univRingFinSum CR E (fun e => U_C e (vC e)))
     (univRingFinSum CR E (fun e => CR.mul half (CR.mul (L e) (lift05_sq CR (iL e)))))
 
-def lift05_nonlinearStepJoule {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_nonlinearStepJoule {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {V E : Nat} {G : CircuitGraph V E} (S : lift05_NonlinearSimulatorStep CR half G) : R :=
   CR.mul S.dt (univRingFinSum CR E (fun e =>
     CR.mul (S.G_cond e) (lift05_sq CR (univRingCoboundary CR G S.phi_bar e))))
 
-def lift05_nonlinearStepDiodeDiss {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_nonlinearStepDiodeDiss {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {V E : Nat} {G : CircuitGraph V E} (S : lift05_NonlinearSimulatorStep CR half G) : R :=
   CR.mul S.dt (univRingFinSum CR E (fun e =>
     CR.mul (univRingCoboundary CR G S.phi_bar e)
            (S.i_D e (univRingCoboundary CR G S.phi_bar e))))
 
-def lift05_nonlinearStepSourceWork {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_nonlinearStepSourceWork {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {V E : Nat} {G : CircuitGraph V E} (S : lift05_NonlinearSimulatorStep CR half G) : R :=
   CR.mul S.dt (univRingFinSum CR E (fun e =>
     CR.mul (univRingCoboundary CR G S.phi_bar e) (S.iS_bar e)))
 
-/-- Exact single-step nonlinear secant energy-dissipation balance over ANY `m177_CommRingCore R`. -/
-theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingCore R)
+/-- Exact single-step nonlinear secant energy-dissipation balance over ANY `smc_CommRingCore R`. -/
+theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : smc_CommRingCore R)
     (half : R) {V E : Nat} {G : CircuitGraph V E}
     (S : lift05_NonlinearSimulatorStep CR half G) :
     CR.add
@@ -447,8 +447,8 @@ theorem lift05_nonlinear_emergent_conservation {R : Type u} (CR : m177_CommRingC
             ← CR.add_assoc (CR.add IC PJ) PD IL]
     _ = lift05_nonlinearStepSourceWork CR half S := h_eq
 
-/-- Multi-step `N`-trajectory nonlinear secant energy-dissipation balance over ANY `m177_CommRingCore R`. -/
-theorem lift05_nonlinear_trajectory_conservation {R : Type u} (CR : m177_CommRingCore R)
+/-- Multi-step `N`-trajectory nonlinear secant energy-dissipation balance over ANY `smc_CommRingCore R`. -/
+theorem lift05_nonlinear_trajectory_conservation {R : Type u} (CR : smc_CommRingCore R)
     (N : Nat) (U dJ dD dW : Nat → R)
     (h_step : ∀ k : Nat, CR.add (CR.add (CR.sub (U (k + 1)) (U k)) (dJ k)) (dD k) = dW k) :
     CR.add (CR.sub (U N) (U 0))
@@ -458,10 +458,10 @@ theorem lift05_nonlinear_trajectory_conservation {R : Type u} (CR : m177_CommRin
     (fun k => by rw [← CR.add_assoc]; exact h_step k)
 
 /-- **Exact 3-Component `(val, d1, d2)` Forward-Mode Sensitivity & Curvature Conservation**
-    along any `N`-step nonlinear secant circuit trajectory in `m186d_Jet2 R`! -/
+    along any `N`-step nonlinear secant circuit trajectory in `cotsJet_Jet2 R`! -/
 theorem lift05_nonlinear_jet2_trajectory_sensitivity_curvature
-    {R : Type u} (CR : m177_CommRingCore R)
-    (N : Nat) (U dJ dD dW : Nat → m186d_Jet2 R)
+    {R : Type u} (CR : smc_CommRingCore R)
+    (N : Nat) (U dJ dD dW : Nat → cotsJet_Jet2 R)
     (h_step : ∀ k : Nat,
       (disc_ringJet2CommRingCore CR).add
         ((disc_ringJet2CommRingCore CR).add
@@ -477,7 +477,7 @@ theorem lift05_nonlinear_jet2_trajectory_sensitivity_curvature
 
 /-- Accessor bundle exporting all 10 lifted `NonlinearSimulatorStep` laws plus
     single-step nonlinear secant conservation. -/
-theorem lift05_nonlinear_laws_and_conservation {R : Type u} (CR : m177_CommRingCore R)
+theorem lift05_nonlinear_laws_and_conservation {R : Type u} (CR : smc_CommRingCore R)
     (half : R) {V E : Nat} {G : CircuitGraph V E}
     (S : lift05_NonlinearSimulatorStep CR half G) :
     (∀ e, lift05_NonlinearCapLaw CR (S.q_C e) (S.U_C e) (S.v_bar e)) ∧
@@ -501,39 +501,39 @@ theorem lift05_nonlinear_laws_and_conservation {R : Type u} (CR : m177_CommRingC
 
 /-! ## Section 4: Lifted Categorical Graph Wrapper Roundtrip & Cochain Functoriality (1 item) -/
 
-def lift05_toCircuitGraphObj {V E : Nat} (G : CircuitGraph V E) : m177_CircuitGraphObj :=
+def lift05_toCircuitGraphObj {V E : Nat} (G : CircuitGraph V E) : smc_CircuitGraphObj :=
   ⟨V, E, G⟩
 
-def lift05_midpointStep_to_GraphObj {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_midpointStep_to_GraphObj {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {V E : Nat} {G : CircuitGraph V E} (_s : lift05_MidpointSimulatorStep CR half G) :
-    m177_CircuitGraphObj :=
+    smc_CircuitGraphObj :=
   lift05_toCircuitGraphObj G
 
-def lift05_nonlinearStep_to_GraphObj {R : Type u} (CR : m177_CommRingCore R) (half : R)
+def lift05_nonlinearStep_to_GraphObj {R : Type u} (CR : smc_CommRingCore R) (half : R)
     {V E : Nat} {G : CircuitGraph V E} (_s : lift05_NonlinearSimulatorStep CR half G) :
-    m177_CircuitGraphObj :=
+    smc_CircuitGraphObj :=
   lift05_toCircuitGraphObj G
 
-def lift05_ringPushforwardCurrent {R : Type u} (CR : m177_CommRingCore R)
-    {G1 G2 : m177_CircuitGraphObj} (f : m177_CircuitGraphHom G1 G2)
+def lift05_ringPushforwardCurrent {R : Type u} (CR : smc_CommRingCore R)
+    {G1 G2 : smc_CircuitGraphObj} (f : smc_CircuitGraphHom G1 G2)
     (i1 : Fin G1.E → R) : Fin G2.E → R :=
   fun e2 => univRingFinSum CR G1.E (fun e1 => if f.mapE e1 = e2 then i1 e1 else CR.zero)
 
 /-- **Lifted `b01_circuitGraph_wrapper_roundtrip` + Functorial Cochain Compatibility**
-    over ANY `m177_CommRingCore R` and graph morphism `f : m177_CircuitGraphHom G1 G2`. -/
-theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCore R)
+    over ANY `smc_CommRingCore R` and graph morphism `f : smc_CircuitGraphHom G1 G2`. -/
+theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : smc_CommRingCore R)
     (half : R) {V E : Nat} {G : CircuitGraph V E}
     (s_mid : lift05_MidpointSimulatorStep CR half G)
     (s_nl  : lift05_NonlinearSimulatorStep CR half G)
-    {G2 : m177_CircuitGraphObj}
-    (f : m177_CircuitGraphHom (lift05_toCircuitGraphObj G) G2) :
+    {G2 : smc_CircuitGraphObj}
+    (f : smc_CircuitGraphHom (lift05_toCircuitGraphObj G) G2) :
     lift05_midpointStep_to_GraphObj CR half s_mid = lift05_toCircuitGraphObj G ∧
     lift05_nonlinearStep_to_GraphObj CR half s_nl = lift05_toCircuitGraphObj G ∧
     (∀ (phi2 : Fin G2.V → R) (e1 : Fin E),
-      univRingCoboundary CR G (m177_pullbackPot f phi2) e1 =
-        m177_pullbackEdge f (univRingCoboundary CR G2.graph phi2) e1) ∧
+      univRingCoboundary CR G (smc_pullbackPot f phi2) e1 =
+        smc_pullbackEdge f (univRingCoboundary CR G2.graph phi2) e1) ∧
     (∀ (v2 : Fin G2.E → R) (i1 : Fin E → R),
-      univRingDot CR (m177_pullbackEdge f v2) i1 =
+      univRingDot CR (smc_pullbackEdge f v2) i1 =
         univRingDot CR v2 (lift05_ringPushforwardCurrent CR f i1)) ∧
     (∀ (phi2 : Fin G2.V → R),
       univRingDot CR (univRingCoboundary CR G2.graph phi2)
@@ -542,8 +542,8 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
       univRingDot CR (univRingCoboundary CR G2.graph phi2)
                      (lift05_ringPushforwardCurrent CR f s_nl.i_bar) = CR.zero) := by
   have h_nat : ∀ (phi2 : Fin G2.V → R) (e1 : Fin E),
-      univRingCoboundary CR G (m177_pullbackPot f phi2) e1 =
-        m177_pullbackEdge f (univRingCoboundary CR G2.graph phi2) e1 := by
+      univRingCoboundary CR G (smc_pullbackPot f phi2) e1 =
+        smc_pullbackEdge f (univRingCoboundary CR G2.graph phi2) e1 := by
     intro phi2 e1
     show CR.sub (phi2 (f.mapV (G.src e1))) (phi2 (f.mapV (G.dst e1))) =
          CR.sub (phi2 (G2.graph.src (f.mapE e1))) (phi2 (G2.graph.dst (f.mapE e1)))
@@ -596,7 +596,7 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
         rw [h_congr]
         exact ih ⟨target.val, h_lt⟩
   have h_adj : ∀ (v2 : Fin G2.E → R) (i1 : Fin E → R),
-      univRingDot CR (m177_pullbackEdge f v2) i1 =
+      univRingDot CR (smc_pullbackEdge f v2) i1 =
         univRingDot CR v2 (lift05_ringPushforwardCurrent CR f i1) := by
     intro v2 i1
     apply Eq.symm
@@ -617,7 +617,7 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
             univRingFinSum CR G2.E (fun e2 =>
               if f.mapE e1 = e2 then CR.mul (v2 e2) (i1 e1) else CR.zero)) :=
           _root_.AxiomaticCircuits.lift03_finSum_comm CR G2.E E _
-      _ = univRingDot CR (m177_pullbackEdge f v2) i1 := by
+      _ = univRingDot CR (smc_pullbackEdge f v2) i1 := by
           apply _root_.AxiomaticCircuits.lift_finSum_congr
           intro e1
           calc univRingFinSum CR G2.E (fun e2 =>
@@ -636,32 +636,32 @@ theorem lift05_circuitGraph_wrapper_roundtrip {R : Type u} (CR : m177_CommRingCo
     intro phi2
     calc univRingDot CR (univRingCoboundary CR G2.graph phi2)
                       (lift05_ringPushforwardCurrent CR f s_mid.i_mid)
-      _ = univRingDot CR (m177_pullbackEdge f (univRingCoboundary CR G2.graph phi2)) s_mid.i_mid :=
+      _ = univRingDot CR (smc_pullbackEdge f (univRingCoboundary CR G2.graph phi2)) s_mid.i_mid :=
           (h_adj _ _).symm
-      _ = univRingDot CR (univRingCoboundary CR G (m177_pullbackPot f phi2)) s_mid.i_mid :=
+      _ = univRingDot CR (univRingCoboundary CR G (smc_pullbackPot f phi2)) s_mid.i_mid :=
           _root_.AxiomaticCircuits.lift_finSum_congr CR E (fun e1 => by rw [← h_nat phi2 e1])
       _ = CR.zero :=
-          _root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G (m177_pullbackPot f phi2) s_mid.i_mid s_mid.h_continuity
+          _root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G (smc_pullbackPot f phi2) s_mid.i_mid s_mid.h_continuity
   have h_kcl_nl : ∀ phi2 : Fin G2.V → R,
       univRingDot CR (univRingCoboundary CR G2.graph phi2)
                      (lift05_ringPushforwardCurrent CR f s_nl.i_bar) = CR.zero := by
     intro phi2
     calc univRingDot CR (univRingCoboundary CR G2.graph phi2)
                       (lift05_ringPushforwardCurrent CR f s_nl.i_bar)
-      _ = univRingDot CR (m177_pullbackEdge f (univRingCoboundary CR G2.graph phi2)) s_nl.i_bar :=
+      _ = univRingDot CR (smc_pullbackEdge f (univRingCoboundary CR G2.graph phi2)) s_nl.i_bar :=
           (h_adj _ _).symm
-      _ = univRingDot CR (univRingCoboundary CR G (m177_pullbackPot f phi2)) s_nl.i_bar :=
+      _ = univRingDot CR (univRingCoboundary CR G (smc_pullbackPot f phi2)) s_nl.i_bar :=
           _root_.AxiomaticCircuits.lift_finSum_congr CR E (fun e1 => by rw [← h_nat phi2 e1])
       _ = CR.zero :=
-          _root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G (m177_pullbackPot f phi2) s_nl.i_bar s_nl.h_continuity
+          _root_.AxiomaticCircuits.shared_86_lift05_ring_green_gauss_orth CR G (smc_pullbackPot f phi2) s_nl.i_bar s_nl.h_continuity
   exact ⟨rfl, rfl, h_nat, h_adj, h_kcl_mid, h_kcl_nl⟩
 
-/-! ## Section 5: Multi-Carrier Slice Synthesis (`NonOrderedField K`, `GF5`, `m186d_Jet2 K`, `m186d_Jet2 GF5`) -/
+/-! ## Section 5: Multi-Carrier Slice Synthesis (`NonOrderedField K`, `GF5`, `cotsJet_Jet2 K`, `cotsJet_Jet2 GF5`) -/
 
 /-- Explicit half witness in `GF5`: `z3 + z3 = z1`. -/
 theorem lift05_gf5_half : univGF5CommRingCore.add GF5.z3 GF5.z3 = univGF5CommRingCore.one := rfl
 
-/-- Explicit half witness in `m186d_Jet2 GF5`: `⟨z3, z0, z0⟩ + ⟨z3, z0, z0⟩ = ⟨z1, z0, z0⟩`. -/
+/-- Explicit half witness in `cotsJet_Jet2 GF5`: `⟨z3, z0, z0⟩ + ⟨z3, z0, z0⟩ = ⟨z1, z0, z0⟩`. -/
 theorem lift05_jet2_gf5_half :
     (disc_ringJet2CommRingCore univGF5CommRingCore).add
       ⟨GF5.z3, GF5.z0, GF5.z0⟩ ⟨GF5.z3, GF5.z0, GF5.z0⟩ =
@@ -674,18 +674,18 @@ theorem lift05_jet2_gf5_half :
     ALL FOUR carriers:
       1. Arbitrary `[NonOrderedField K]` with `(1 : K) + 1 ≠ 0`,
       2. Finite Galois field `GF5` (`half = .z3`),
-      3. Weil 2-jet ring `m186d_Jet2 K` (`half = m186d_invJet2 ⟨1 + 1, 0, 0⟩`),
-      4. Finite Galois Weil 2-jet ring `m186d_Jet2 GF5` (125 elements, `half = ⟨.z3, .z0, .z0⟩`). -/
+      3. Weil 2-jet ring `cotsJet_Jet2 K` (`half = cotsJet_invJet2 ⟨1 + 1, 0, 0⟩`),
+      4. Finite Galois Weil 2-jet ring `cotsJet_Jet2 GF5` (125 elements, `half = ⟨.z3, .z0, .z0⟩`). -/
 theorem lift05_multi_carrier_simulator_synthesis
     (K : Type u) [NonOrderedField K] (h2 : (1 : K) + 1 ≠ 0)
     (N : Nat)
     (U_GF5 dJ_GF5 dD_GF5 dW_GF5 : Nat → GF5)
     (h_GF5 : ∀ k, univGF5CommRingCore.add (univGF5CommRingCore.add (univGF5CommRingCore.sub (U_GF5 (k + 1)) (U_GF5 k)) (dJ_GF5 k)) (dD_GF5 k) = dW_GF5 k)
-    (U_J2K dJ_J2K dD_J2K dW_J2K : Nat → m186d_Jet2 K)
+    (U_J2K dJ_J2K dD_J2K dW_J2K : Nat → cotsJet_Jet2 K)
     (h_J2K : ∀ k,
       let JR := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
       JR.add (JR.add (JR.sub (U_J2K (k + 1)) (U_J2K k)) (dJ_J2K k)) (dD_J2K k) = dW_J2K k)
-    (U_J2G dJ_J2G dD_J2G dW_J2G : Nat → m186d_Jet2 GF5)
+    (U_J2G dJ_J2G dD_J2G dW_J2G : Nat → cotsJet_Jet2 GF5)
     (h_J2G : ∀ k,
       let JG := disc_ringJet2CommRingCore univGF5CommRingCore
       JG.add (JG.add (JG.sub (U_J2G (k + 1)) (U_J2G k)) (dJ_J2G k)) (dD_J2G k) = dW_J2G k) :
@@ -727,7 +727,7 @@ theorem lift05_multi_carrier_simulator_synthesis
 
 
 /-- **Lift05 `[OrderedField F]` Specialization & Duality-Transfer Bridge**:
-    Instantiates the order-free `m177_CommRingCore` multi-step telescoping energy
+    Instantiates the order-free `smc_CommRingCore` multi-step telescoping energy
     conservation law (`(U N - U 0) + Σ dJ = Σ dW`) simultaneously on `[OrderedField F]`
     via `lift_orderedFieldToCommRingCore F`, `GF5`, and `ComplexExt F`. -/
 theorem lift05_orderedField_bridge_and_duality_transfer

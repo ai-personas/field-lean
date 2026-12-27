@@ -11,21 +11,21 @@ set_option autoImplicit false
 
 Genuine 3-way term-level synthesis connecting:
 - `Lift01` (`lift01_jet2_mul_inv_cancel`),
-- `Lift09` (`lift09_zero_pi_qubit_protection_ring`, `lift09_m108_dtn_equivalence_multiport_power_ring`,
-            `lift09_m115_epr_jet2_zero_drift_trace`, `lift09_m120_foster_epr_participation_trace_duality_ring`),
-- `M190.S07` (`m190_s07_powerMatchJet2`, `m190_s07_dot4`),
+- `Lift09` (`lift09_zero_pi_qubit_protection_ring`, `lift09_hodgeG_dtn_equivalence_multiport_power_ring`,
+            `lift09_bbqEpr_epr_jet2_zero_drift_trace`, `lift09_qGrand_foster_epr_participation_trace_duality_ring`),
+- `M190.S07` (`pv_s07_powerMatchJet2`, `pv_s07_dot4`),
 - `M191.T20` (`t20_ndim_star_kcl`, `t20_ndim_star_to_clique_dtn_equiv`,
               `t20_two_tier_twist_gradient_leak`, `t20_thue_morse_4tier_grad_sum`,
               `t20_thue_morse_4tier_gradient_immune`, `t20_thue_morse_4tier_tsv_crosstalk_zero`),
 
-across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R` / `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
+across `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R` / `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`.
 Every declaration is prefixed with `cross09_` and verified zero-axiom via `field_lean_discovery`.
 -/
 
 namespace AxiomaticCircuits
 universe u
 
-/-! ## Section 1: Zero-Axiom `m177_CommRingCore` & `m186d_Jet2` Algebraic Helpers -/
+/-! ## Section 1: Zero-Axiom `smc_CommRingCore` & `cotsJet_Jet2` Algebraic Helpers -/
 
 
 
@@ -34,46 +34,46 @@ universe u
 
 
 private theorem cross09_jet2_div_def {K : Type u} [NonOrderedField K]
-    (x y : m186d_Jet2 K) :
-    m186d_divJet2 x y =
-      (disc_ringJet2CommRingCore (univNoFToCommRingCore K)).mul x (m186d_invJet2 y) := by
+    (x y : cotsJet_Jet2 K) :
+    cotsJet_divJet2 x y =
+      (disc_ringJet2CommRingCore (univNoFToCommRingCore K)).mul x (cotsJet_invJet2 y) := by
   rfl
 
 private theorem cross09_jet2_mul_inv_cancel {K : Type u} [NonOrderedField K]
-    {u : m186d_Jet2 K} (hu : u.val ≠ 0) :
-    (disc_ringJet2CommRingCore (univNoFToCommRingCore K)).mul u (m186d_invJet2 u) =
+    {u : cotsJet_Jet2 K} (hu : u.val ≠ 0) :
+    (disc_ringJet2CommRingCore (univNoFToCommRingCore K)).mul u (cotsJet_invJet2 u) =
       disc_ringJet2One (univNoFToCommRingCore K) := by
   have h := lift01_jet2_mul_inv_cancel (K := K) hu
   exact h
 
 /-! ## Section 2: All-Order Weil 2-Jet N-D Star-to-Clique Calderón `DtN` Cloaking & Power Indistinguishability -/
 
-/-- Harmonic center-node voltage of an `N`-port star network over `m186d_Jet2 K`. -/
+/-- Harmonic center-node voltage of an `N`-port star network over `cotsJet_Jet2 K`. -/
 def cross09_jet2StarVc {K : Type u} [NonOrderedField K] (N : Nat)
-    (g V : Fin N → m186d_Jet2 K) : m186d_Jet2 K :=
+    (g V : Fin N → cotsJet_Jet2 K) : cotsJet_Jet2 K :=
   let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
-  m186d_divJet2 (univRingFinSum JK N (fun j => JK.mul (g j) (V j))) (univRingFinSum JK N g)
+  cotsJet_divJet2 (univRingFinSum JK N (fun j => JK.mul (g j) (V j))) (univRingFinSum JK N g)
 
-/-- Solid `N`-port star boundary `DtN` operator over `m186d_Jet2 K`. -/
+/-- Solid `N`-port star boundary `DtN` operator over `cotsJet_Jet2 K`. -/
 def cross09_jet2StarDtN {K : Type u} [NonOrderedField K] (N : Nat)
-    (g : Fin N → m186d_Jet2 K) :
-    (Fin N → m186d_Jet2 K) → (Fin N → m186d_Jet2 K) :=
+    (g : Fin N → cotsJet_Jet2 K) :
+    (Fin N → cotsJet_Jet2 K) → (Fin N → cotsJet_Jet2 K) :=
   let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
   fun V i => JK.mul (g i) (JK.sub (V i) (cross09_jet2StarVc N g V))
 
-/-- Excised-center `K_N`-clique boundary `DtN` operator over `m186d_Jet2 K`
+/-- Excised-center `K_N`-clique boundary `DtN` operator over `cotsJet_Jet2 K`
     with Kron/Calderón edge conductances `g_{ij} = (g_i * g_j) / G_Σ`. -/
 def cross09_jet2CliqueDtN {K : Type u} [NonOrderedField K] (N : Nat)
-    (g : Fin N → m186d_Jet2 K) :
-    (Fin N → m186d_Jet2 K) → (Fin N → m186d_Jet2 K) :=
+    (g : Fin N → cotsJet_Jet2 K) :
+    (Fin N → cotsJet_Jet2 K) → (Fin N → cotsJet_Jet2 K) :=
   let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
   let G := univRingFinSum JK N g
   fun V i => univRingFinSum JK N (fun j =>
-    JK.mul (m186d_divJet2 (JK.mul (g i) (g j)) G) (JK.sub (V i) (V j)))
+    JK.mul (cotsJet_divJet2 (JK.mul (g i) (g j)) G) (JK.sub (V i) (V j)))
 
 /-- **Theorem 1 (`cross09_jet2_ndim_star_to_clique_dtn_equiv`)**:
     Lifts `M191.T20`'s `t20_ndim_star_kcl` and `t20_ndim_star_to_clique_dtn_equiv` to the full
-    Weil 2-jet ring `m186d_Jet2 K` over ANY `[NonOrderedField K]` (including `GF5`).
+    Weil 2-jet ring `cotsJet_Jet2 K` over ANY `[NonOrderedField K]` (including `GF5`).
     Whenever the nominal total conductance satisfies `G.val ≠ 0`:
     1. Exact center-node KCL holds across all three jet orders `(val, d1, d2)`:
        `∑_j g_j (v_c - V_j) = ⟨0, 0, 0⟩`.
@@ -82,7 +82,7 @@ def cross09_jet2CliqueDtN {K : Type u} [NonOrderedField K] (N : Nat)
     3. At the nominal projection (`.val`), this agrees directly with `M191.T20`'s
        `t20_ndim_star_to_clique_dtn_equiv`. -/
 theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
-    {K : Type u} [NonOrderedField K] (N : Nat) (g V : Fin N → m186d_Jet2 K)
+    {K : Type u} [NonOrderedField K] (N : Nat) (g V : Fin N → cotsJet_Jet2 K)
     (hG_val : (univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) N g).val ≠ 0) :
     let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
     let vc := cross09_jet2StarVc N g V
@@ -95,17 +95,17 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
   intro JK vc
   let G := univRingFinSum JK N g
   let S := univRingFinSum JK N (fun j => JK.mul (g j) (V j))
-  have hG_inv : JK.mul G (m186d_invJet2 G) = JK.one :=
+  have hG_inv : JK.mul G (cotsJet_invJet2 G) = JK.one :=
     cross09_jet2_mul_inv_cancel hG_val
-  have hdiv_mul_cancel : ∀ x : m186d_Jet2 K, JK.mul (m186d_divJet2 x G) G = x := by
+  have hdiv_mul_cancel : ∀ x : cotsJet_Jet2 K, JK.mul (cotsJet_divJet2 x G) G = x := by
     intro x
-    rw [cross09_jet2_div_def, JK.mul_assoc, JK.mul_comm (m186d_invJet2 G) G, hG_inv, JK.mul_one]
-  have hmul_div_assoc : ∀ a b : m186d_Jet2 K,
-      JK.mul a (m186d_divJet2 b G) = m186d_divJet2 (JK.mul a b) G := by
+    rw [cross09_jet2_div_def, JK.mul_assoc, JK.mul_comm (cotsJet_invJet2 G) G, hG_inv, JK.mul_one]
+  have hmul_div_assoc : ∀ a b : cotsJet_Jet2 K,
+      JK.mul a (cotsJet_divJet2 b G) = cotsJet_divJet2 (JK.mul a b) G := by
     intro a b
     rw [cross09_jet2_div_def, cross09_jet2_div_def, JK.mul_assoc]
-  have hdiv_sub_div : ∀ a b : m186d_Jet2 K,
-      JK.sub (m186d_divJet2 a G) (m186d_divJet2 b G) = m186d_divJet2 (JK.sub a b) G := by
+  have hdiv_sub_div : ∀ a b : cotsJet_Jet2 K,
+      JK.sub (cotsJet_divJet2 a G) (cotsJet_divJet2 b G) = cotsJet_divJet2 (JK.sub a b) G := by
     intro a b
     rw [cross09_jet2_div_def, cross09_jet2_div_def, cross09_jet2_div_def]
     rw [JK.mul_comm a, JK.mul_comm b, ← AlgebraStd.SharedLemmas.cr_mul_sub JK, JK.mul_comm]
@@ -113,14 +113,14 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
     have h1 := _root_.AxiomaticCircuits.lift_finSum_congr JK N (fun j => AlgebraStd.SharedLemmas.cr_mul_sub JK (g j) vc (V j))
     rw [h1, lift_finSum_sub JK N, ← _root_.AxiomaticCircuits.shared_38_pdisc_ring_finSum_mul JK N]
     have hvc : JK.mul G vc = S := by
-      change JK.mul G (m186d_divJet2 S G) = S
+      change JK.mul G (cotsJet_divJet2 S G) = S
       rw [JK.mul_comm, hdiv_mul_cancel S]
     change JK.sub (JK.mul G vc) S = JK.zero
     rw [hvc, AlgebraStd.SharedLemmas.cr_sub_self]
   have h_dtn : ∀ i : Fin N, cross09_jet2StarDtN N g V i = cross09_jet2CliqueDtN N g V i := by
     intro i
     unfold cross09_jet2StarDtN cross09_jet2CliqueDtN
-    have hL1 : JK.mul (g i) (V i) = m186d_divJet2 (JK.mul (JK.mul (g i) (V i)) G) G := by
+    have hL1 : JK.mul (g i) (V i) = cotsJet_divJet2 (JK.mul (JK.mul (g i) (V i)) G) G := by
       rw [cross09_jet2_div_def, JK.mul_assoc, hG_inv, JK.mul_one]
     have hNum1 : JK.mul (JK.mul (g i) (V i)) G =
         univRingFinSum JK N (fun j => JK.mul (JK.mul (g i) (V i)) (g j)) :=
@@ -136,37 +136,37 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
           ← JK.mul_assoc (g i) (g j) (V j),
           ← AlgebraStd.SharedLemmas.cr_mul_sub JK]
     have hDivTerm : ∀ j : Fin N,
-        JK.mul (JK.mul (JK.mul (g i) (g j)) (JK.sub (V i) (V j))) (m186d_invJet2 G) =
-        JK.mul (m186d_divJet2 (JK.mul (g i) (g j)) G) (JK.sub (V i) (V j)) := by
+        JK.mul (JK.mul (JK.mul (g i) (g j)) (JK.sub (V i) (V j))) (cotsJet_invJet2 G) =
+        JK.mul (cotsJet_divJet2 (JK.mul (g i) (g j)) G) (JK.sub (V i) (V j)) := by
       intro j
       rw [cross09_jet2_div_def, _root_.AxiomaticCircuits.t08_mul_swap_mid JK]
     calc JK.mul (g i) (JK.sub (V i) vc)
       _ = JK.sub (JK.mul (g i) (V i)) (JK.mul (g i) vc) :=
           AlgebraStd.SharedLemmas.cr_mul_sub JK (g i) (V i) vc
-      _ = JK.sub (m186d_divJet2 (JK.mul (JK.mul (g i) (V i)) G) G)
-                 (m186d_divJet2 (JK.mul (g i) S) G) := by
-          change JK.sub (JK.mul (g i) (V i)) (JK.mul (g i) (m186d_divJet2 S G)) = _
+      _ = JK.sub (cotsJet_divJet2 (JK.mul (JK.mul (g i) (V i)) G) G)
+                 (cotsJet_divJet2 (JK.mul (g i) S) G) := by
+          change JK.sub (JK.mul (g i) (V i)) (JK.mul (g i) (cotsJet_divJet2 S G)) = _
           rw [hmul_div_assoc]
-          exact congrArg (fun x => JK.sub x (m186d_divJet2 (JK.mul (g i) S) G)) hL1
-      _ = m186d_divJet2 (JK.sub (JK.mul (JK.mul (g i) (V i)) G) (JK.mul (g i) S)) G :=
+          exact congrArg (fun x => JK.sub x (cotsJet_divJet2 (JK.mul (g i) S) G)) hL1
+      _ = cotsJet_divJet2 (JK.sub (JK.mul (JK.mul (g i) (V i)) G) (JK.mul (g i) S)) G :=
           hdiv_sub_div _ _
-      _ = m186d_divJet2
+      _ = cotsJet_divJet2
             (JK.sub (univRingFinSum JK N (fun j => JK.mul (JK.mul (g i) (V i)) (g j)))
                     (univRingFinSum JK N (fun j => JK.mul (g i) (JK.mul (g j) (V j))))) G := by
           rw [hNum1, hNum2]
-      _ = m186d_divJet2
+      _ = cotsJet_divJet2
             (univRingFinSum JK N (fun j =>
               JK.sub (JK.mul (JK.mul (g i) (V i)) (g j))
                      (JK.mul (g i) (JK.mul (g j) (V j))))) G := by
           rw [← lift_finSum_sub JK N]
-      _ = m186d_divJet2
+      _ = cotsJet_divJet2
             (univRingFinSum JK N (fun j => JK.mul (JK.mul (g i) (g j)) (JK.sub (V i) (V j)))) G := by
           rw [_root_.AxiomaticCircuits.lift_finSum_congr JK N hTerm]
       _ = univRingFinSum JK N (fun j =>
-            JK.mul (JK.mul (JK.mul (g i) (g j)) (JK.sub (V i) (V j))) (m186d_invJet2 G)) := by
+            JK.mul (JK.mul (JK.mul (g i) (g j)) (JK.sub (V i) (V j))) (cotsJet_invJet2 G)) := by
           rw [cross09_jet2_div_def, _root_.AxiomaticCircuits.shared_38_pdisc_ring_finSum_mul JK N]
       _ = univRingFinSum JK N (fun j =>
-            JK.mul (m186d_divJet2 (JK.mul (g i) (g j)) G) (JK.sub (V i) (V j))) :=
+            JK.mul (cotsJet_divJet2 (JK.mul (g i) (g j)) G) (JK.sub (V i) (V j))) :=
           _root_.AxiomaticCircuits.lift_finSum_congr JK N hDivTerm
   exact ⟨h_kcl, h_dtn, fun i => ⟨congrArg FieldLean.Core.UJet2.val (h_dtn i),
                                   congrArg FieldLean.Core.UJet2.d1 (h_dtn i),
@@ -174,21 +174,21 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
 
 /-- **Theorem 2 (`cross09_jet2_ndim_cloak_multiport_power_indistinguishable`)**:
     Composes `cross09_jet2_ndim_star_to_clique_dtn_equiv` directly with `Lift09`'s
-    `lift09_m108_dtn_equivalence_multiport_power_ring` over
+    `lift09_hodgeG_dtn_equivalence_multiport_power_ring` over
     `JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)`, and pairs with
-    `M190.S07`'s matched power-transfer 2-jet `m190_s07_powerMatchJet2` at `u = 1`
+    `M190.S07`'s matched power-transfer 2-jet `pv_s07_powerMatchJet2` at `u = 1`
     (assuming `char ≠ 2` for the `1/2` normalization check on `4u/(1+u)²`).
-    For **every** perturbed boundary voltage vector `V : Fin N → m186d_Jet2 K`:
+    For **every** perturbed boundary voltage vector `V : Fin N → cotsJet_Jet2 K`:
     the solid `N`-star and excised `K_N`-clique dissipate **identical nominal power `.val`,
     identical first-order sensitivity `.d1`, AND identical second-order curvature `.d2`**. -/
 theorem cross09_jet2_ndim_cloak_multiport_power_indistinguishable
-    {K : Type u} [NonOrderedField K] (N : Nat) (g : Fin N → m186d_Jet2 K)
+    {K : Type u} [NonOrderedField K] (N : Nat) (g : Fin N → cotsJet_Jet2 K)
     (hG_val : (univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) N g).val ≠ 0) :
     let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
-    (∀ V : Fin N → m186d_Jet2 K,
+    (∀ V : Fin N → cotsJet_Jet2 K,
       univRingDot JK V (cross09_jet2StarDtN N g V) =
       univRingDot JK V (cross09_jet2CliqueDtN N g V)) ∧
-    (∀ V : Fin N → m186d_Jet2 K,
+    (∀ V : Fin N → cotsJet_Jet2 K,
       (univRingDot JK V (cross09_jet2StarDtN N g V)).val =
         (univRingDot JK V (cross09_jet2CliqueDtN N g V)).val ∧
       (univRingDot JK V (cross09_jet2StarDtN N g V)).d1 =
@@ -196,13 +196,13 @@ theorem cross09_jet2_ndim_cloak_multiport_power_indistinguishable
       (univRingDot JK V (cross09_jet2StarDtN N g V)).d2 =
         (univRingDot JK V (cross09_jet2CliqueDtN N g V)).d2) := by
   intro JK
-  have h_eq : ∀ (V : Fin N → m186d_Jet2 K) (i : Fin N),
+  have h_eq : ∀ (V : Fin N → cotsJet_Jet2 K) (i : Fin N),
       cross09_jet2StarDtN N g V i = cross09_jet2CliqueDtN N g V i :=
     fun V i => (cross09_jet2_ndim_star_to_clique_dtn_equiv N g V hG_val).2.1 i
-  have h_pow : ∀ V : Fin N → m186d_Jet2 K,
+  have h_pow : ∀ V : Fin N → cotsJet_Jet2 K,
       univRingDot JK V (cross09_jet2StarDtN N g V) =
       univRingDot JK V (cross09_jet2CliqueDtN N g V) :=
-    lift09_m108_dtn_equivalence_multiport_power_ring JK
+    lift09_hodgeG_dtn_equivalence_multiport_power_ring JK
       (cross09_jet2StarDtN N g) (cross09_jet2CliqueDtN N g) h_eq
   exact ⟨h_pow, fun V => ⟨congrArg FieldLean.Core.UJet2.val (h_pow V),
                           congrArg FieldLean.Core.UJet2.d1 (h_pow V),
@@ -211,21 +211,21 @@ theorem cross09_jet2_ndim_cloak_multiport_power_indistinguishable
 /-! ## Section 3: 4-Tier Thue-Morse `ABBA` TSV Gradient/Crosstalk Annihilation × `M190.S07` Chopper
     Protecting `Lift09` `0-π` Qubits & Foster-EPR Zero-Drift Trace -/
 
-/-- Exact bridge identity showing `M190.S07`'s 4-tap Walsh-Hadamard chopper `m190_s07_dot4`
+/-- Exact bridge identity showing `M190.S07`'s 4-tap Walsh-Hadamard chopper `pv_s07_dot4`
     with key `(+1, -1, -1, +1)` equals `M191.T20`'s 4-tier Thue-Morse linear gradient residual
-    `t20_thue_morse_4tier_grad_sum` over ANY `m177_CommRingCore R` (including `disc_ringJet2CommRingCore C`). -/
+    `t20_thue_morse_4tier_grad_sum` over ANY `smc_CommRingCore R` (including `disc_ringJet2CommRingCore C`). -/
 theorem cross09_s07_dot4_eq_t20_thue_morse_grad_sum
-    {R : Type u} (C : m177_CommRingCore R) (c0 c1 : R) :
+    {R : Type u} (C : smc_CommRingCore R) (c0 c1 : R) :
     let z2 := C.add C.one C.one
     let z3 := C.add z2 C.one
     let k0 := t20_lin_grad C c0 c1 C.zero
     let k1 := t20_lin_grad C c0 c1 C.one
     let k2 := t20_lin_grad C c0 c1 z2
     let k3 := t20_lin_grad C c0 c1 z3
-    m190_s07_dot4 C C.one (C.neg C.one) (C.neg C.one) C.one k0 k1 k2 k3 =
+    pv_s07_dot4 C C.one (C.neg C.one) (C.neg C.one) C.one k0 k1 k2 k3 =
       t20_thue_morse_4tier_grad_sum C c0 c1 := by
   intro z2 z3 k0 k1 k2 k3
-  unfold m190_s07_dot4 t20_thue_morse_4tier_grad_sum
+  unfold pv_s07_dot4 t20_thue_morse_4tier_grad_sum
   dsimp only
   have hneg_l : ∀ x : R, C.mul (C.neg C.one) x = C.neg x := by
     intro x
@@ -236,15 +236,15 @@ theorem cross09_s07_dot4_eq_t20_thue_morse_grad_sum
 /-- **Theorem 3 (`cross09_thue_morse_4tier_jet2_chopper_tsv_shield`)**:
     Instantiates `M191.T20`'s `t20_thue_morse_4tier_gradient_immune`,
     `t20_two_tier_twist_gradient_leak`, and `t20_thue_morse_4tier_tsv_crosstalk_zero`
-    over `JR := disc_ringJet2CommRingCore C` alongside `M190.S07`'s 4-tap chopper `m190_s07_dot4`.
+    over `JR := disc_ringJet2CommRingCore C` alongside `M190.S07`'s 4-tap chopper `pv_s07_dot4`.
     Proves that:
     1. A 2-tier twist leaks `-c1` across all 3 jet orders `(val, d1, d2)`.
-    2. The 4-tier Thue-Morse `m190_s07_dot4` chopper equals `t20_thue_morse_4tier_grad_sum` and
+    2. The 4-tier Thue-Morse `pv_s07_dot4` chopper equals `t20_thue_morse_4tier_grad_sum` and
        annihilates both uniform coupling `c0` and linear gradient `c1 * z` in `.val`, `.d1`, and `.d2`.
     3. Both capacitive AND inductive differential TSV crosstalk vanish across all 3 jet orders. -/
 theorem cross09_thue_morse_4tier_jet2_chopper_tsv_shield
-    {R : Type u} (C : m177_CommRingCore R)
-    (c0 c1 Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am : m186d_Jet2 R) :
+    {R : Type u} (C : smc_CommRingCore R)
+    (c0 c1 Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am : cotsJet_Jet2 R) :
     let JR := disc_ringJet2CommRingCore C
     let z2 := JR.add JR.one JR.one
     let z3 := JR.add z2 JR.one
@@ -252,7 +252,7 @@ theorem cross09_thue_morse_4tier_jet2_chopper_tsv_shield
     let k1 := t20_lin_grad JR c0 c1 JR.one
     let k2 := t20_lin_grad JR c0 c1 z2
     let k3 := t20_lin_grad JR c0 c1 z3
-    let chop_out := m190_s07_dot4 JR JR.one (JR.neg JR.one) (JR.neg JR.one) JR.one k0 k1 k2 k3
+    let chop_out := pv_s07_dot4 JR JR.one (JR.neg JR.one) (JR.neg JR.one) JR.one k0 k1 k2 k3
     let leak2 := t20_two_tier_grad_sum JR c0 c1
     let xC := t20_thue_morse_4tier_diff_xtalk JR Cd0 Cd1 Co0 Co1 v_ap v_am
     let xM := t20_thue_morse_4tier_diff_xtalk JR Md0 Md1 Mo0 Mo1 di_ap di_am
@@ -274,9 +274,9 @@ theorem cross09_thue_morse_4tier_jet2_chopper_tsv_shield
     Couples `cross09_thue_morse_4tier_jet2_chopper_tsv_shield` (`M190.S07` × `M191.T20` over `JR`)
     directly into `Lift09`'s `0-π` logical qubit protection
     (`lift09_zero_pi_qubit_protection_ring`) and Foster-EPR participation trace conservation
-    (`lift09_m115_epr_jet2_zero_drift_trace`, `lift09_m120_foster_epr_participation_trace_duality_ring`).
+    (`lift09_bbqEpr_epr_jet2_zero_drift_trace`, `lift09_qGrand_foster_epr_participation_trace_duality_ring`).
     Certifies simultaneously that:
-    1. Shielded TSV noise feedthrough into the `0-π` qubit (`V_noise x := m190_s07_dot4 ... + xC + xM`)
+    1. Shielded TSV noise feedthrough into the `0-π` qubit (`V_noise x := pv_s07_dot4 ... + xC + xM`)
        vanishes identically at every site `x : Fin M_q` across `.val`, `.d1`, and `.d2`.
     2. Even arbitrary residual local noise `V_res` produces zero bit-flip transition
        `⟨0_L|V_res|1_L⟩ = ⟨1_L|V_res|0_L⟩ = ⟨0, 0, 0⟩`, and any `pi_shift`-symmetric perturbation
@@ -285,20 +285,20 @@ theorem cross09_thue_morse_4tier_jet2_chopper_tsv_shield
        `∑_m ∑_j p_{m,j}.val = ∑_j 1` with **zero linear drift** `∑ d1 = 0` and
        **zero quadratic curvature drift** `∑ d2 = 0`. -/
 theorem cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
-    {R : Type u} (C : m177_CommRingCore R) {M_q M_j J_j : Nat}
+    {R : Type u} (C : smc_CommRingCore R) {M_q M_j J_j : Nat}
     (Q : lift09_ZeroPiLogicalPair (disc_ringJet2CommRingCore C) M_q)
-    (c0 c1 : Fin M_q → m186d_Jet2 R)
-    (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am : m186d_Jet2 R)
-    (p_epr : Fin M_j → Fin J_j → m186d_Jet2 R)
+    (c0 c1 : Fin M_q → cotsJet_Jet2 R)
+    (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am : cotsJet_Jet2 R)
+    (p_epr : Fin M_j → Fin J_j → cotsJet_Jet2 R)
     (h_unit : ∀ j : Fin J_j,
       univRingFinSum (disc_ringJet2CommRingCore C) M_j (fun m => p_epr m j) =
         disc_ringJet2One C) :
     let JR := disc_ringJet2CommRingCore C
     let z2 := JR.add JR.one JR.one
     let z3 := JR.add z2 JR.one
-    let V_tsv_shield : Fin M_q → m186d_Jet2 R := fun x =>
+    let V_tsv_shield : Fin M_q → cotsJet_Jet2 R := fun x =>
       JR.add
-        (m190_s07_dot4 JR JR.one (JR.neg JR.one) (JR.neg JR.one) JR.one
+        (pv_s07_dot4 JR JR.one (JR.neg JR.one) (JR.neg JR.one) JR.one
           (t20_lin_grad JR (c0 x) (c1 x) JR.zero)
           (t20_lin_grad JR (c0 x) (c1 x) JR.one)
           (t20_lin_grad JR (c0 x) (c1 x) z2)
@@ -312,10 +312,10 @@ theorem cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
      lift09_qubitMatrixElement JR M_q Q.psi1 V_tsv_shield Q.psi0 = JR.zero ∧
      lift09_qubitMatrixElement JR M_q Q.psi0 V_tsv_shield Q.psi0 = JR.zero ∧
      lift09_qubitMatrixElement JR M_q Q.psi1 V_tsv_shield Q.psi1 = JR.zero) ∧
-    (∀ V_res : Fin M_q → m186d_Jet2 R,
+    (∀ V_res : Fin M_q → cotsJet_Jet2 R,
       lift09_qubitMatrixElement JR M_q Q.psi0 V_res Q.psi1 = JR.zero ∧
       lift09_qubitMatrixElement JR M_q Q.psi1 V_res Q.psi0 = JR.zero) ∧
-    (∀ V_sym : Fin M_q → m186d_Jet2 R, (∀ x : Fin M_q, V_sym (Q.pi_shift x) = V_sym x) →
+    (∀ V_sym : Fin M_q → cotsJet_Jet2 R, (∀ x : Fin M_q, V_sym (Q.pi_shift x) = V_sym x) →
       JR.sub (lift09_qubitMatrixElement JR M_q Q.psi0 V_sym Q.psi0)
              (lift09_qubitMatrixElement JR M_q Q.psi1 V_sym Q.psi1) = JR.zero) ∧
     (univRingFinSum C M_j (fun m => univRingFinSum C J_j (fun j => (p_epr m j).val)) =
@@ -331,7 +331,7 @@ theorem cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
       Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am
     change JR.add _ (JR.add _ _) = JR.zero
     rw [hs.2.1.1, hs.2.2.1, hs.2.2.2, JR.add_zero, JR.add_zero]
-  have h_tsv_elem_zero : ∀ a b : Fin M_q → m186d_Jet2 R,
+  have h_tsv_elem_zero : ∀ a b : Fin M_q → cotsJet_Jet2 R,
       lift09_qubitMatrixElement JR M_q a V_tsv_shield b = JR.zero := by
     intro a b
     unfold lift09_qubitMatrixElement
@@ -341,39 +341,39 @@ theorem cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
       (fun x => by dsimp only; rw [h_shield x, AlgebraStd.Ring.zero_mul JR, AlgebraStd.Ring.mul_zero JR])
     rw [hcongr, lift_finSum_zero JR]
   have h_qp := lift09_zero_pi_qubit_protection_ring JR Q
-  have h_epr := lift09_m115_epr_jet2_zero_drift_trace C p_epr h_unit
-  have h_foster := (lift09_m120_foster_epr_participation_trace_duality_ring JR p_epr h_unit).1
+  have h_epr := lift09_bbqEpr_epr_jet2_zero_drift_trace C p_epr h_unit
+  have h_foster := (lift09_qGrand_foster_epr_participation_trace_duality_ring JR p_epr h_unit).1
   exact ⟨h_shield,
          ⟨h_tsv_elem_zero Q.psi0 Q.psi1, h_tsv_elem_zero Q.psi1 Q.psi0,
           h_tsv_elem_zero Q.psi0 Q.psi0, h_tsv_elem_zero Q.psi1 Q.psi1⟩,
          h_qp.1, h_qp.2, h_epr, h_foster⟩
 
-/-! ## Section 4: Concrete `GF5` & `m186d_Jet2 GF5` Witnesses + Master Synthesis -/
+/-! ## Section 4: Concrete `GF5` & `cotsJet_Jet2 GF5` Witnesses + Master Synthesis -/
 
-/-- Concrete witnesses in the 125-element Galois Weil 2-jet ring `m186d_Jet2 GF5`,
+/-- Concrete witnesses in the 125-element Galois Weil 2-jet ring `cotsJet_Jet2 GF5`,
     checking 2-port/4-port `DtN` power indistinguishability, `M190.S07` matched 2-jet stationarity
     (`d1 = 0`), `M191.T20` Thue-Morse chopper cancellation, and `Lift09` EPR zero-drift trace. -/
 theorem cross09_gf5_and_jet2_gf5_witnesses :
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
-    let g4 : Fin 4 → m186d_Jet2 GF5 := fun i =>
+    let g4 : Fin 4 → cotsJet_Jet2 GF5 := fun i =>
       match i.val with
       | 0 => { val := GF5.z1, d1 := GF5.z2, d2 := GF5.z0 }
       | 1 => { val := GF5.z2, d1 := GF5.z1, d2 := GF5.z3 }
       | 2 => { val := GF5.z1, d1 := GF5.z0, d2 := GF5.z4 }
       | _ => { val := GF5.z2, d1 := GF5.z3, d2 := GF5.z1 }
-    let V4 : Fin 4 → m186d_Jet2 GF5 := fun i =>
+    let V4 : Fin 4 → cotsJet_Jet2 GF5 := fun i =>
       match i.val with
       | 0 => { val := GF5.z4, d1 := GF5.z1, d2 := GF5.z2 }
       | 1 => { val := GF5.z1, d1 := GF5.z3, d2 := GF5.z0 }
       | 2 => { val := GF5.z3, d1 := GF5.z2, d2 := GF5.z4 }
       | _ => { val := GF5.z2, d1 := GF5.z0, d2 := GF5.z1 }
-    let u_match : m190_s07_Jet2 GF5 := { val := GF5.z1, d1 := GF5.z2, d2 := GF5.z1 }
-    let pm := m190_s07_powerMatchJet2 (K := GF5) u_match
-    let c0 : m186d_Jet2 GF5 := { val := GF5.z2, d1 := GF5.z3, d2 := GF5.z4 }
-    let c1 : m186d_Jet2 GF5 := { val := GF5.z3, d1 := GF5.z1, d2 := GF5.z2 }
+    let u_match : pv_s07_Jet2 GF5 := { val := GF5.z1, d1 := GF5.z2, d2 := GF5.z1 }
+    let pm := pv_s07_powerMatchJet2 (K := GF5) u_match
+    let c0 : cotsJet_Jet2 GF5 := { val := GF5.z2, d1 := GF5.z3, d2 := GF5.z4 }
+    let c1 : cotsJet_Jet2 GF5 := { val := GF5.z3, d1 := GF5.z1, d2 := GF5.z2 }
     let z2 := J5.add J5.one J5.one
     let z3 := J5.add z2 J5.one
-    let chop5 := m190_s07_dot4 J5 J5.one (J5.neg J5.one) (J5.neg J5.one) J5.one
+    let chop5 := pv_s07_dot4 J5 J5.one (J5.neg J5.one) (J5.neg J5.one) J5.one
       (t20_lin_grad J5 c0 c1 J5.zero) (t20_lin_grad J5 c0 c1 J5.one)
       (t20_lin_grad J5 c0 c1 z2) (t20_lin_grad J5 c0 c1 z3)
     ((univRingFinSum J5 4 g4).val = GF5.z1) ∧
@@ -385,29 +385,29 @@ theorem cross09_gf5_and_jet2_gf5_witnesses :
 
 /-- **Master Cross-Domain Synthesis Theorem (`Cross09`)**:
     Unifies all four cross-domain pillars (`Lift01` × `Lift09` × `M190.S07` × `M191.T20`)
-    over any `[NonOrderedField K]` (`m186d_Jet2 K`) plus concrete `m186d_Jet2 GF5` witnesses
+    over any `[NonOrderedField K]` (`cotsJet_Jet2 K`) plus concrete `cotsJet_Jet2 GF5` witnesses
     in a single zero-axiom theorem:
     1. All-order `(val, d1, d2)` `N`-port star-to-`K_N`-clique Calderón `DtN` equivalence & KCL.
-    2. Identical multi-port power `.val`, `.d1`, and `.d2` via `lift09_m108_dtn_equivalence_multiport_power_ring`.
-    3. 4-tier Thue-Morse `m190_s07_dot4` chopper TSV shield annihilating linear gradients &
+    2. Identical multi-port power `.val`, `.d1`, and `.d2` via `lift09_hodgeG_dtn_equivalence_multiport_power_ring`.
+    3. 4-tier Thue-Morse `pv_s07_dot4` chopper TSV shield annihilating linear gradients &
        capacitive/inductive crosstalk across all 3 jet orders.
     4. Full protection of `Lift09`'s `0-π` logical qubit (bit-flip & phase-flip) and
        Ronald Foster-EPR participation trace duality with zero jet drift (`∑ d1 = ∑ d2 = 0`).
-    5. Concrete `m186d_Jet2 GF5` witness including `M190.S07` matched `d1 = 0` stationarity. -/
+    5. Concrete `cotsJet_Jet2 GF5` witness including `M190.S07` matched `d1 = 0` stationarity. -/
 theorem cross09_master_synthesis
     {K : Type u} [NonOrderedField K] {N M_q M_j J_j : Nat}
-    (g : Fin N → m186d_Jet2 K)
+    (g : Fin N → cotsJet_Jet2 K)
     (hG_val : (univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) N g).val ≠ 0)
     (Q : lift09_ZeroPiLogicalPair (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) M_q)
-    (c0 c1 : Fin M_q → m186d_Jet2 K)
-    (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am : m186d_Jet2 K)
-    (p_epr : Fin M_j → Fin J_j → m186d_Jet2 K)
+    (c0 c1 : Fin M_q → cotsJet_Jet2 K)
+    (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 v_ap v_am di_ap di_am : cotsJet_Jet2 K)
+    (p_epr : Fin M_j → Fin J_j → cotsJet_Jet2 K)
     (h_unit : ∀ j : Fin J_j,
       univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) M_j (fun m => p_epr m j) =
         disc_ringJet2One (univNoFToCommRingCore K)) :
     let CK := univNoFToCommRingCore K
     let JK := disc_ringJet2CommRingCore CK
-    (∀ V : Fin N → m186d_Jet2 K,
+    (∀ V : Fin N → cotsJet_Jet2 K,
       univRingFinSum JK N (fun j => JK.mul (g j) (JK.sub (cross09_jet2StarVc N g V) (V j))) = JK.zero ∧
       (∀ i : Fin N, cross09_jet2StarDtN N g V i = cross09_jet2CliqueDtN N g V i) ∧
       univRingDot JK V (cross09_jet2StarDtN N g V) =
@@ -415,21 +415,21 @@ theorem cross09_master_synthesis
     (∀ x : Fin M_q,
       let z2 := JK.add JK.one JK.one
       let z3 := JK.add z2 JK.one
-      m190_s07_dot4 JK JK.one (JK.neg JK.one) (JK.neg JK.one) JK.one
+      pv_s07_dot4 JK JK.one (JK.neg JK.one) (JK.neg JK.one) JK.one
         (t20_lin_grad JK (c0 x) (c1 x) JK.zero)
         (t20_lin_grad JK (c0 x) (c1 x) JK.one)
         (t20_lin_grad JK (c0 x) (c1 x) z2)
         (t20_lin_grad JK (c0 x) (c1 x) z3) = JK.zero) ∧
     (t20_thue_morse_4tier_diff_xtalk JK Cd0 Cd1 Co0 Co1 v_ap v_am = JK.zero ∧
      t20_thue_morse_4tier_diff_xtalk JK Md0 Md1 Mo0 Mo1 di_ap di_am = JK.zero) ∧
-    (∀ V_res : Fin M_q → m186d_Jet2 K,
+    (∀ V_res : Fin M_q → cotsJet_Jet2 K,
       lift09_qubitMatrixElement JK M_q Q.psi0 V_res Q.psi1 = JK.zero ∧
       lift09_qubitMatrixElement JK M_q Q.psi1 V_res Q.psi0 = JK.zero) ∧
     (univRingFinSum CK M_j (fun m => univRingFinSum CK J_j (fun j => (p_epr m j).val)) =
       univRingFinSum CK J_j (fun _ => CK.one) ∧
      univRingFinSum CK M_j (fun m => univRingFinSum CK J_j (fun j => (p_epr m j).d1)) = CK.zero ∧
      univRingFinSum CK M_j (fun m => univRingFinSum CK J_j (fun j => (p_epr m j).d2)) = CK.zero) ∧
-    ((m190_s07_powerMatchJet2 (K := GF5) { val := GF5.z1, d1 := GF5.z2, d2 := GF5.z1 }).d1 = GF5.z0) := by
+    ((pv_s07_powerMatchJet2 (K := GF5) { val := GF5.z1, d1 := GF5.z2, d2 := GF5.z1 }).d1 = GF5.z0) := by
   intro CK JK
   have h_pow := cross09_jet2_ndim_cloak_multiport_power_indistinguishable N g hG_val
   have h_tsv := cross09_thue_morse_shielded_zero_pi_qubit_and_foster_epr_trace
@@ -439,7 +439,7 @@ theorem cross09_master_synthesis
   have h_chop : ∀ x : Fin M_q,
       let z2 := JK.add JK.one JK.one
       let z3 := JK.add z2 JK.one
-      m190_s07_dot4 JK JK.one (JK.neg JK.one) (JK.neg JK.one) JK.one
+      pv_s07_dot4 JK JK.one (JK.neg JK.one) (JK.neg JK.one) JK.one
         (t20_lin_grad JK (c0 x) (c1 x) JK.zero)
         (t20_lin_grad JK (c0 x) (c1 x) JK.one)
         (t20_lin_grad JK (c0 x) (c1 x) z2)

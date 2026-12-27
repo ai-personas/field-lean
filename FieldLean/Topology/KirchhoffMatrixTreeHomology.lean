@@ -10,12 +10,12 @@ set_option autoImplicit false
 
 Zero-axiom (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 funext`, `0 sorryAx`, `0 simp`)
 unification of general cellular algebraic topology and arbitrary-size finite network theory over
-any `[OrderedField F]` and any commutative ring `m177_CommRingCore R`:
+any `[OrderedField F]` and any commutative ring `smc_CommRingCore R`:
 
 1. **All-Degree Cellular CW Chain Complexes, Chain-Homotopy Equivalence & Subdivision Towers**:
    - `ChainComplex F`, `ChainMap C D`, `ChainHomotopy f g`, `ChainHomotopyEquiv C D`, and
      `ChainEquivTower C D` (arbitrary finite towers of elementary cellular subdivisions).
-   - Ring-polymorphic generalization `RingChainComplex CR` (`m177_CommRingCore R`) with
+   - Ring-polymorphic generalization `RingChainComplex CR` (`smc_CommRingCore R`) with
      `IsRLinearVecOp` (including `map_smul`) and `ringChainEquivTower_induces_full_homology_bijection`.
    - Quotient-free Setoid homology relations `Homologous0` and `HomologousSucc` (`0 Quot.sound`)
      in degree `0` and all positive degrees `k + 1`.
@@ -876,7 +876,7 @@ private theorem isSymPosDef_pivot_pos {F : Type u} [OrderedField F] {n : Nat}
               by_cases hj : j = p
               · rw [if_pos hj, if_pos hj, mul_one]
               · rw [if_neg hj, if_neg hj, mul_zero])
-      _ = A i p := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) p (fun j => A i j)
+      _ = A i p := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) p (fun j => A i j)
   have hQuadEq : quadFormMat (n + 1) A ep = A p p := by
     unfold quadFormMat
     calc finSum (n + 1) (fun i => ep i * matVecOp A ep i)
@@ -887,7 +887,7 @@ private theorem isSymPosDef_pivot_pos {F : Type u} [OrderedField F] {n : Nat}
               by_cases hi : i = p
               · rw [if_pos hi, if_pos hi, one_mul]
               · rw [if_neg hi, if_neg hi, zero_mul])
-      _ = A p p := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) p (fun i => A i p)
+      _ = A p p := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) p (fun i => A i p)
   rw [hQuadEq] at hq
   exact hq
 
@@ -1198,7 +1198,7 @@ private theorem extendVec_zero_eq_linComb_basis {F : Type u} [OrderedField F] {n
               · rw [if_pos hik, if_pos hik.symm, mul_one]
               · have hne : i ≠ k := fun h => hik h.symm
                 rw [if_neg hik, if_neg hne, mul_zero])
-      _ = y k := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n k y
+      _ = y k := (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n k y
   · have hv : v = lastFin n := fin_eq_of_val_eq heq
     rw [hv, extendVec_last]
     symm
@@ -1270,7 +1270,7 @@ private theorem matVecOp_groundedLaplacian_eq_divergence {F : Type u} [OrderedFi
                     · rw [if_pos hk, if_pos hk, one_mul]
                     · rw [if_neg hk, if_neg hk, zero_mul])
             _ = divergence G (fun e => g e * coboundary G (extendVec y 0) e) (castSuccFin i) :=
-                  (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n i _
+                  (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n i _
 
 private theorem quadForm_groundedLaplacian_eq_energy {F : Type u} [OrderedField F] {n E : Nat}
     (G : CircuitGraph (n + 1) E) (g : Fin E → F) (y : Fin n → F) :
@@ -1632,7 +1632,7 @@ private theorem effectiveResistance_kcl_and_thomson
     change finSum n (fun i => divergence G iStar (castSuccFin i)) +
              divergence G iStar (lastFin n) = 0 at hTot
     have hSum1 : finSum n (fun i => divergence G iStar (castSuccFin i)) = 1 :=
-      (finSum_congr hDivInt).trans ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun _ => (1 : F)))
+      (finSum_congr hDivInt).trans ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun _ => (1 : F)))
     rw [hSum1] at hTot
     exact eq_neg_of_add_eq_zero hTot
   have hDotDiv : ∀ η : Fin (n + 1) → F,
@@ -1649,7 +1649,7 @@ private theorem effectiveResistance_kcl_and_thomson
         by_cases hi : i = s
         · rw [if_pos hi, if_pos hi, mul_one]
         · rw [if_neg hi, if_neg hi, mul_zero])).trans
-          ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun i => η (castSuccFin i)))
+          ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun i => η (castSuccFin i)))
     rw [h1, hDivGround, mul_neg, mul_one, ← sub_eq_add_neg]
   have hEnergyEqReff : weightedEdgeEnergy g (coboundary G phiStar) = R_eff := by
     calc weightedEdgeEnergy g (coboundary G phiStar)
@@ -1867,7 +1867,7 @@ theorem kirchhoff_universal_effective_resistance_and_thomson_rayleigh
           by_cases hi : i = s
           · rw [if_pos hi, if_pos hi, mul_one]
           · rw [if_neg hi, if_neg hi, mul_zero])).trans
-            ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun i => η (castSuccFin i)))
+            ((fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) n s (fun i => η (castSuccFin i)))
       rw [h1, hDivGround, mul_neg, mul_one, ← sub_eq_add_neg]
       dsimp only [η, phiHat]
       have hLast0 : phiStar (lastFin n) = 0 :=
@@ -1948,7 +1948,7 @@ theorem kirchhoff_universal_effective_resistance_and_thomson_rayleigh
     have hFlowMono : resistanceFlowEnergy g' iStar ≤ resistanceFlowEnergy g iStar :=
       _root_.AxiomaticCircuits.shared_816_finSum_le E _ _ (fun e => by
         rw [mul_comm (inv (g' e)) (sq (iStar e)), mul_comm (inv (g e)) (sq (iStar e))]
-        exact _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left (sq_nonneg (iStar e))
+        exact _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left (sq_nonneg (iStar e))
           (_root_.AxiomaticCircuits.shared_138_inv_le_inv_of_pos (hg e) (hgLe e)))
     rw [hResEnergyStar] at hFlowMono
     exact hyst_le_trans hThomsonG'.2.1 hFlowMono
@@ -2166,29 +2166,29 @@ theorem chainEquivTower_induces_full_homology_bijection
          fun k _ _ h => chainMap_respects_homologousSucc T.backwardMap k h,
          hb.2.2.1, hb.2.2.2.1, hb.2.2.2.2.1, hb.2.2.2.2.2⟩
 
-/-! ### Ring-Polymorphic CW Chain Complexes over `m177_CommRingCore R` (`H4`, `H6`) -/
+/-! ### Ring-Polymorphic CW Chain Complexes over `smc_CommRingCore R` (`H4`, `H6`) -/
 
-def ringVecZero {R : Type u} (CR : m177_CommRingCore R) {n : Nat} : Fin n → R :=
+def ringVecZero {R : Type u} (CR : smc_CommRingCore R) {n : Nat} : Fin n → R :=
   fun _ => CR.zero
 
-def ringVecAdd {R : Type u} (CR : m177_CommRingCore R) {n : Nat}
+def ringVecAdd {R : Type u} (CR : smc_CommRingCore R) {n : Nat}
     (x y : Fin n → R) : Fin n → R :=
   fun i => CR.add (x i) (y i)
 
-def ringVecNeg {R : Type u} (CR : m177_CommRingCore R) {n : Nat}
+def ringVecNeg {R : Type u} (CR : smc_CommRingCore R) {n : Nat}
     (x : Fin n → R) : Fin n → R :=
   fun i => CR.neg (x i)
 
-def ringVecSub {R : Type u} (CR : m177_CommRingCore R) {n : Nat}
+def ringVecSub {R : Type u} (CR : smc_CommRingCore R) {n : Nat}
     (x y : Fin n → R) : Fin n → R :=
   fun i => CR.sub (x i) (y i)
 
-def ringVecSmul {R : Type u} (CR : m177_CommRingCore R) {n : Nat}
+def ringVecSmul {R : Type u} (CR : smc_CommRingCore R) {n : Nat}
     (c : R) (x : Fin n → R) : Fin n → R :=
   fun i => CR.mul c (x i)
 
-/-- Full `R`-linear operator law over any commutative ring `CR : m177_CommRingCore R` (`0 funext`). -/
-structure IsRLinearVecOp {R : Type u} (CR : m177_CommRingCore R) {m n : Nat}
+/-- Full `R`-linear operator law over any commutative ring `CR : smc_CommRingCore R` (`0 funext`). -/
+structure IsRLinearVecOp {R : Type u} (CR : smc_CommRingCore R) {m n : Nat}
     (T : (Fin m → R) → (Fin n → R)) : Prop where
   congr    : ∀ {x y : Fin m → R}, VecEq x y → VecEq (T x) (T y)
   map_zero : VecEq (T (ringVecZero CR)) (ringVecZero CR)
@@ -2196,7 +2196,7 @@ structure IsRLinearVecOp {R : Type u} (CR : m177_CommRingCore R) {m n : Nat}
   map_neg  : ∀ x : Fin m → R, VecEq (T (ringVecNeg CR x)) (ringVecNeg CR (T x))
   map_smul : ∀ (c : R) (x : Fin m → R), VecEq (T (ringVecSmul CR c x)) (ringVecSmul CR c (T x))
 
-theorem IsRLinearVecOp.map_sub {R : Type u} {CR : m177_CommRingCore R} {m n : Nat}
+theorem IsRLinearVecOp.map_sub {R : Type u} {CR : smc_CommRingCore R} {m n : Nat}
     {T : (Fin m → R) → (Fin n → R)} (hT : IsRLinearVecOp CR T)
     (x y : Fin m → R) : VecEq (T (ringVecSub CR x y)) (ringVecSub CR (T x) (T y)) := by
   intro i
@@ -2208,22 +2208,22 @@ theorem IsRLinearVecOp.map_sub {R : Type u} {CR : m177_CommRingCore R} {m n : Na
     _ = CR.add (T x i) (CR.neg (T y i)) := by rw [hT.map_neg y i]; rfl
     _ = CR.sub (T x i) (T y i) := (CR.sub_def (T x i) (T y i)).symm
 
-/-- All-degree $\mathbb{N}$-graded CW chain complex over ANY commutative ring `CR : m177_CommRingCore R`. -/
-structure RingChainComplex {R : Type u} (CR : m177_CommRingCore R) where
+/-- All-degree $\mathbb{N}$-graded CW chain complex over ANY commutative ring `CR : smc_CommRingCore R`. -/
+structure RingChainComplex {R : Type u} (CR : smc_CommRingCore R) where
   dim       : Nat → Nat
   d         : (k : Nat) → (Fin (dim (k + 1)) → R) → (Fin (dim k) → R)
   d_linear  : ∀ k : Nat, IsRLinearVecOp CR (d k)
   d_sq_zero : ∀ (k : Nat) (x : Fin (dim (k + 2)) → R) (i : Fin (dim k)),
                 d k (d (k + 1) x) i = CR.zero
 
-structure RingChainMap {R : Type u} (CR : m177_CommRingCore R)
+structure RingChainMap {R : Type u} (CR : smc_CommRingCore R)
     (C D : RingChainComplex CR) where
   f        : (k : Nat) → (Fin (C.dim k) → R) → (Fin (D.dim k) → R)
   f_linear : ∀ k : Nat, IsRLinearVecOp CR (f k)
   comm     : ∀ (k : Nat) (x : Fin (C.dim (k + 1)) → R),
                VecEq (f k (C.d k x)) (D.d k (f (k + 1) x))
 
-def RingChainMap.id {R : Type u} (CR : m177_CommRingCore R)
+def RingChainMap.id {R : Type u} (CR : smc_CommRingCore R)
     (C : RingChainComplex CR) : RingChainMap CR C C where
   f := fun _ x => x
   f_linear := fun _ =>
@@ -2234,7 +2234,7 @@ def RingChainMap.id {R : Type u} (CR : m177_CommRingCore R)
       map_smul := fun _ _ _ => rfl }
   comm := fun _ _ _ => rfl
 
-def RingChainMap.comp {R : Type u} (CR : m177_CommRingCore R)
+def RingChainMap.comp {R : Type u} (CR : smc_CommRingCore R)
     {A B E : RingChainComplex CR}
     (g : RingChainMap CR B E) (f : RingChainMap CR A B) : RingChainMap CR A E where
   f := fun k x => g.f k (f.f k x)
@@ -2253,7 +2253,7 @@ def RingChainMap.comp {R : Type u} (CR : m177_CommRingCore R)
   comm := fun k x =>
     ((g.f_linear k).congr (f.comm k x)).trans (g.comm k (f.f (k + 1) x))
 
-structure RingChainHomotopy {R : Type u} (CR : m177_CommRingCore R)
+structure RingChainHomotopy {R : Type u} (CR : smc_CommRingCore R)
     {C D : RingChainComplex CR} (f g : RingChainMap CR C D) where
   s         : (k : Nat) → (Fin (C.dim k) → R) → (Fin (D.dim (k + 1)) → R)
   s_congr   : ∀ (k : Nat) {x y : Fin (C.dim k) → R}, VecEq x y → VecEq (s k x) (s k y)
@@ -2264,14 +2264,14 @@ structure RingChainHomotopy {R : Type u} (CR : m177_CommRingCore R)
                 VecEq (ringVecSub CR (f.f (k + 1) x) (g.f (k + 1) x))
                   (ringVecAdd CR (D.d (k + 1) (s (k + 1) x)) (s k (C.d k x)))
 
-structure RingChainHomotopyEquiv {R : Type u} (CR : m177_CommRingCore R)
+structure RingChainHomotopyEquiv {R : Type u} (CR : smc_CommRingCore R)
     (C D : RingChainComplex CR) where
   toMap      : RingChainMap CR C D
   invMap     : RingChainMap CR D C
   left_htpy  : RingChainHomotopy CR (RingChainMap.comp CR invMap toMap) (RingChainMap.id CR C)
   right_htpy : RingChainHomotopy CR (RingChainMap.comp CR toMap invMap) (RingChainMap.id CR D)
 
-def RingChainHomotopyEquiv.symm {R : Type u} {CR : m177_CommRingCore R}
+def RingChainHomotopyEquiv.symm {R : Type u} {CR : smc_CommRingCore R}
     {C D : RingChainComplex CR} (e : RingChainHomotopyEquiv CR C D) :
     RingChainHomotopyEquiv CR D C where
   toMap      := e.invMap
@@ -2279,36 +2279,36 @@ def RingChainHomotopyEquiv.symm {R : Type u} {CR : m177_CommRingCore R}
   left_htpy  := e.right_htpy
   right_htpy := e.left_htpy
 
-inductive RingChainEquivTower {R : Type u} (CR : m177_CommRingCore R) :
+inductive RingChainEquivTower {R : Type u} (CR : smc_CommRingCore R) :
     RingChainComplex CR → RingChainComplex CR → Type u where
   | refl (C : RingChainComplex CR) : RingChainEquivTower CR C C
   | step {A B E : RingChainComplex CR} (e : RingChainHomotopyEquiv CR A B)
       (rest : RingChainEquivTower CR B E) : RingChainEquivTower CR A E
 
-def RingChainEquivTower.forwardMap {R : Type u} {CR : m177_CommRingCore R}
+def RingChainEquivTower.forwardMap {R : Type u} {CR : smc_CommRingCore R}
     {C D : RingChainComplex CR} : RingChainEquivTower CR C D → RingChainMap CR C D
   | .refl C => RingChainMap.id CR C
   | .step e rest => RingChainMap.comp CR rest.forwardMap e.toMap
 
-def RingChainEquivTower.backwardMap {R : Type u} {CR : m177_CommRingCore R}
+def RingChainEquivTower.backwardMap {R : Type u} {CR : smc_CommRingCore R}
     {C D : RingChainComplex CR} : RingChainEquivTower CR C D → RingChainMap CR D C
   | .refl C => RingChainMap.id CR C
   | .step e rest => RingChainMap.comp CR e.invMap rest.backwardMap
 
-def RingHomologous0 {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
+def RingHomologous0 {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR)
     (z1 z2 : Fin (C.dim 0) → R) : Prop :=
   ∃ b : Fin (C.dim 1) → R, VecEq (ringVecSub CR z1 z2) (C.d 0 b)
 
-def RingIsCycleSucc {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR) (k : Nat)
+def RingIsCycleSucc {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR) (k : Nat)
     (z : Fin (C.dim (k + 1)) → R) : Prop :=
   VecEq (C.d k z) (ringVecZero CR)
 
-def RingHomologousSucc {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR) (k : Nat)
+def RingHomologousSucc {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR) (k : Nat)
     (z1 z2 : Fin (C.dim (k + 1)) → R) : Prop :=
   ∃ b : Fin (C.dim (k + 2)) → R, VecEq (ringVecSub CR z1 z2) (C.d (k + 1) b)
 
 
-private theorem ckh_cr_neg_sub {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
+private theorem ckh_cr_neg_sub {R : Type u} (CR : smc_CommRingCore R) (a b : R) :
     CR.sub b a = CR.neg (CR.sub a b) := by
   have hZero : CR.add (CR.sub b a) (CR.sub a b) = CR.zero := by
     calc CR.add (CR.sub b a) (CR.sub a b)
@@ -2329,11 +2329,11 @@ private theorem ckh_cr_neg_sub {R : Type u} (CR : m177_CommRingCore R) (a b : R)
     _ = CR.neg (CR.sub a b) := CR.zero_add _
 
 
-theorem ringHomologous0_refl {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
+theorem ringHomologous0_refl {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR)
     (z : Fin (C.dim 0) → R) : RingHomologous0 CR C z z :=
   ⟨ringVecZero CR, fun i => (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR (z i)).trans ((C.d_linear 0).map_zero i).symm⟩
 
-theorem ringHomologous0_symm {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
+theorem ringHomologous0_symm {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR)
     {z1 z2 : Fin (C.dim 0) → R} (h : RingHomologous0 CR C z1 z2) : RingHomologous0 CR C z2 z1 := by
   obtain ⟨b, hb⟩ := h
   refine ⟨ringVecNeg CR b, fun i => ?_⟩
@@ -2342,7 +2342,7 @@ theorem ringHomologous0_symm {R : Type u} (CR : m177_CommRingCore R) (C : RingCh
     _ = CR.neg (C.d 0 b i) := congrArg CR.neg (hb i)
     _ = C.d 0 (ringVecNeg CR b) i := ((C.d_linear 0).map_neg b i).symm
 
-theorem ringHomologous0_trans {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
+theorem ringHomologous0_trans {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR)
     {z1 z2 z3 : Fin (C.dim 0) → R}
     (h12 : RingHomologous0 CR C z1 z2) (h23 : RingHomologous0 CR C z2 z3) :
     RingHomologous0 CR C z1 z3 := by
@@ -2358,11 +2358,11 @@ theorem ringHomologous0_trans {R : Type u} (CR : m177_CommRingCore R) (C : RingC
           rw [e1, e2]
     _ = C.d 0 (ringVecAdd CR b1 b2) i := ((C.d_linear 0).map_add b1 b2 i).symm
 
-theorem ringHomologousSucc_refl {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
+theorem ringHomologousSucc_refl {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR)
     (k : Nat) (z : Fin (C.dim (k + 1)) → R) : RingHomologousSucc CR C k z z :=
   ⟨ringVecZero CR, fun i => (_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self CR (z i)).trans ((C.d_linear (k + 1)).map_zero i).symm⟩
 
-theorem ringHomologousSucc_symm {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
+theorem ringHomologousSucc_symm {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR)
     (k : Nat) {z1 z2 : Fin (C.dim (k + 1)) → R} (h : RingHomologousSucc CR C k z1 z2) :
     RingHomologousSucc CR C k z2 z1 := by
   obtain ⟨b, hb⟩ := h
@@ -2372,7 +2372,7 @@ theorem ringHomologousSucc_symm {R : Type u} (CR : m177_CommRingCore R) (C : Rin
     _ = CR.neg (C.d (k + 1) b i) := congrArg CR.neg (hb i)
     _ = C.d (k + 1) (ringVecNeg CR b) i := ((C.d_linear (k + 1)).map_neg b i).symm
 
-theorem ringHomologousSucc_trans {R : Type u} (CR : m177_CommRingCore R) (C : RingChainComplex CR)
+theorem ringHomologousSucc_trans {R : Type u} (CR : smc_CommRingCore R) (C : RingChainComplex CR)
     (k : Nat) {z1 z2 z3 : Fin (C.dim (k + 1)) → R}
     (h12 : RingHomologousSucc CR C k z1 z2) (h23 : RingHomologousSucc CR C k z2 z3) :
     RingHomologousSucc CR C k z1 z3 := by
@@ -2388,7 +2388,7 @@ theorem ringHomologousSucc_trans {R : Type u} (CR : m177_CommRingCore R) (C : Ri
           rw [e1, e2]
     _ = C.d (k + 1) (ringVecAdd CR b1 b2) i := ((C.d_linear (k + 1)).map_add b1 b2 i).symm
 
-theorem ringChainMap_preserves_cycleSucc {R : Type u} {CR : m177_CommRingCore R}
+theorem ringChainMap_preserves_cycleSucc {R : Type u} {CR : smc_CommRingCore R}
     {C D : RingChainComplex CR} (phi : RingChainMap CR C D) (k : Nat)
     {z : Fin (C.dim (k + 1)) → R} (hz : RingIsCycleSucc CR C k z) :
     RingIsCycleSucc CR D k (phi.f (k + 1) z) := by
@@ -2398,7 +2398,7 @@ theorem ringChainMap_preserves_cycleSucc {R : Type u} {CR : m177_CommRingCore R}
     _ = phi.f k (ringVecZero CR) i := (phi.f_linear k).congr hz i
     _ = CR.zero := (phi.f_linear k).map_zero i
 
-theorem ringChainMap_respects_homologous0 {R : Type u} {CR : m177_CommRingCore R}
+theorem ringChainMap_respects_homologous0 {R : Type u} {CR : smc_CommRingCore R}
     {C D : RingChainComplex CR} (phi : RingChainMap CR C D)
     {z1 z2 : Fin (C.dim 0) → R} (h : RingHomologous0 CR C z1 z2) :
     RingHomologous0 CR D (phi.f 0 z1) (phi.f 0 z2) := by
@@ -2409,7 +2409,7 @@ theorem ringChainMap_respects_homologous0 {R : Type u} {CR : m177_CommRingCore R
     _ = phi.f 0 (C.d 0 b) i := (phi.f_linear 0).congr hb i
     _ = D.d 0 (phi.f 1 b) i := phi.comm 0 b i
 
-theorem ringChainMap_respects_homologousSucc {R : Type u} {CR : m177_CommRingCore R}
+theorem ringChainMap_respects_homologousSucc {R : Type u} {CR : smc_CommRingCore R}
     {C D : RingChainComplex CR} (phi : RingChainMap CR C D) (k : Nat)
     {z1 z2 : Fin (C.dim (k + 1)) → R} (h : RingHomologousSucc CR C k z1 z2) :
     RingHomologousSucc CR D k (phi.f (k + 1) z1) (phi.f (k + 1) z2) := by
@@ -2420,9 +2420,9 @@ theorem ringChainMap_respects_homologousSucc {R : Type u} {CR : m177_CommRingCor
     _ = phi.f (k + 1) (C.d (k + 1) b) i := (phi.f_linear (k + 1)).congr hb i
     _ = D.d (k + 1) (phi.f (k + 2) b) i := phi.comm (k + 1) b i
 
-/-- **Ring-Polymorphic Theorem 4A (All-Degree CW Chain-Homotopy Full Homology Bijection over `m177_CommRingCore R`)**. -/
+/-- **Ring-Polymorphic Theorem 4A (All-Degree CW Chain-Homotopy Full Homology Bijection over `smc_CommRingCore R`)**. -/
 theorem ringChainHomotopyEquiv_induces_full_homology_bijection
-    {R : Type u} {CR : m177_CommRingCore R} {C D : RingChainComplex CR}
+    {R : Type u} {CR : smc_CommRingCore R} {C D : RingChainComplex CR}
     (e : RingChainHomotopyEquiv CR C D) :
     (∀ (k : Nat) (z : Fin (C.dim (k + 1)) → R),
       RingIsCycleSucc CR C k z → RingIsCycleSucc CR D k (e.toMap.f (k + 1) z)) ∧
@@ -2474,9 +2474,9 @@ theorem ringChainHomotopyEquiv_induces_full_homology_bijection
     rw [hsZero, CR.add_zero] at hht
     exact hht
 
-/-- **Ring-Polymorphic Theorem 4B (Tower-of-Subdivisions Full Homology Bijection over `m177_CommRingCore R`)**. -/
+/-- **Ring-Polymorphic Theorem 4B (Tower-of-Subdivisions Full Homology Bijection over `smc_CommRingCore R`)**. -/
 theorem ringChainEquivTower_induces_full_homology_bijection
-    {R : Type u} {CR : m177_CommRingCore R} {C D : RingChainComplex CR}
+    {R : Type u} {CR : smc_CommRingCore R} {C D : RingChainComplex CR}
     (T : RingChainEquivTower CR C D) :
     (∀ (k : Nat) (z : Fin (C.dim (k + 1)) → R),
       RingIsCycleSucc CR C k z → RingIsCycleSucc CR D k (T.forwardMap.f (k + 1) z)) ∧
@@ -2629,7 +2629,7 @@ private theorem cwInt_negSucc_add_sub (m a b : Nat) :
 
 
 
-def cwIntCommRingCore : m177_CommRingCore Int where
+def cwIntCommRingCore : smc_CommRingCore Int where
   zero           := 0
   one            := 1
   add            := Int.add
@@ -2662,7 +2662,7 @@ def cwIntCommRingCore : m177_CommRingCore Int where
 
 
 
-def rp2RingCwChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChainComplex CR where
+def rp2RingCwChainComplex {R : Type u} (CR : smc_CommRingCore R) : RingChainComplex CR where
   dim := rp2Dim
   d := fun k =>
     match k with
@@ -2697,7 +2697,7 @@ def rp2RingCwChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChainCom
     | 1 => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR _
     | _ + 2 => rfl
 
-def rp2RingSubdivChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChainComplex CR where
+def rp2RingSubdivChainComplex {R : Type u} (CR : smc_CommRingCore R) : RingChainComplex CR where
   dim := rp2SubdivDim
   d := fun k =>
     match k with
@@ -2751,7 +2751,7 @@ def rp2RingSubdivChainComplex {R : Type u} (CR : m177_CommRingCore R) : RingChai
     | 1 => _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero CR _
     | _ + 2 => rfl
 
-def rp2RingSubdivMap {R : Type u} (CR : m177_CommRingCore R) :
+def rp2RingSubdivMap {R : Type u} (CR : smc_CommRingCore R) :
     RingChainMap CR (rp2RingCwChainComplex CR) (rp2RingSubdivChainComplex CR) where
   f := fun k =>
     match k with
@@ -2806,7 +2806,7 @@ def rp2RingSubdivMap {R : Type u} (CR : m177_CommRingCore R) :
     | 2 => rfl
     | _ + 3 => nomatch i
 
-def rp2RingCollapseMap {R : Type u} (CR : m177_CommRingCore R) :
+def rp2RingCollapseMap {R : Type u} (CR : smc_CommRingCore R) :
     RingChainMap CR (rp2RingSubdivChainComplex CR) (rp2RingCwChainComplex CR) where
   f := fun k =>
     match k with
@@ -2853,7 +2853,7 @@ def rp2RingCollapseMap {R : Type u} (CR : m177_CommRingCore R) :
     | 2 => rfl
     | _ + 3 => nomatch i
 
-def rp2RingLeftHomotopy {R : Type u} (CR : m177_CommRingCore R) :
+def rp2RingLeftHomotopy {R : Type u} (CR : smc_CommRingCore R) :
     RingChainHomotopy CR (RingChainMap.comp CR (rp2RingCollapseMap CR) (rp2RingSubdivMap CR))
       (RingChainMap.id CR (rp2RingCwChainComplex CR)) where
   s := fun _ _ _ => CR.zero
@@ -2888,7 +2888,7 @@ def rp2RingLeftHomotopy {R : Type u} (CR : m177_CommRingCore R) :
       rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, CR.add_zero]
     | _ + 2 => nomatch i
 
-def rp2RingRightHomotopy {R : Type u} (CR : m177_CommRingCore R) :
+def rp2RingRightHomotopy {R : Type u} (CR : smc_CommRingCore R) :
     RingChainHomotopy CR (RingChainMap.comp CR (rp2RingSubdivMap CR) (rp2RingCollapseMap CR))
       (RingChainMap.id CR (rp2RingSubdivChainComplex CR)) where
   s := fun k =>
@@ -2944,7 +2944,7 @@ def rp2RingRightHomotopy {R : Type u} (CR : m177_CommRingCore R) :
       rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self, CR.add_zero]
     | _ + 2 => fun i => nomatch i
 
-def rp2RingSubdivHomotopyEquiv {R : Type u} (CR : m177_CommRingCore R) :
+def rp2RingSubdivHomotopyEquiv {R : Type u} (CR : smc_CommRingCore R) :
     RingChainHomotopyEquiv CR (rp2RingCwChainComplex CR) (rp2RingSubdivChainComplex CR) where
   toMap      := rp2RingSubdivMap CR
   invMap     := rp2RingCollapseMap CR
@@ -6204,7 +6204,7 @@ private theorem finSum_moveFrontFin {F : Type u} [OrderedField F] {n : Nat}
       by_cases hk : k = s
       · rw [if_pos hk, if_pos hk, add_zero]
       · rw [if_neg hk, if_neg hk, zero_add]
-    rw [h1, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_m53_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) s f]
+    rw [h1, (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 => @_root_.AxiomaticCircuits.shared_faultT_finSum_ite_eq_right _dx0 _dx1 _dx2 _dx3 _dx4) (n + 1) s f]
     exact congrArg (f s + ·) (finSum_skipFin s f).symm
   exact hSplit.symm
 

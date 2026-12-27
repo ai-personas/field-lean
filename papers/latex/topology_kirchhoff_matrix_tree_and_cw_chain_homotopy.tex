@@ -1,5 +1,5 @@
 \documentclass[10pt,twocolumn]{article}
-\usepackage[margin=0.72in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage[margin=0.68in,top=0.75in,bottom=0.75in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
@@ -90,9 +90,11 @@
 \newcommand{\lid}[1]{\texttt{\footnotesize #1}}
 \newcommand{\RPtwo}{\mathbb{RP}^2}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\setlist[itemize]{leftmargin=1.25em,itemsep=2pt,topsep=3pt}
-\setlist[enumerate]{leftmargin=1.35em,itemsep=2pt,topsep=3pt}
-\setlength{\columnsep}{0.24in}
+\setlist[itemize]{leftmargin=1.20em,itemsep=1pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.30em,itemsep=1pt,topsep=2pt}
+\setlength{\columnsep}{0.23in}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
 \emergencystretch=1.6em
 
 \title{\vspace{-1.1em}\textbf{\Large Zero-Axiom Kirchhoff Matrix-Tree Theorem, Setoid CW Chain Homotopy Towers, and Arbitrary-Torus Haah Fracton Codes in Stock Lean 4.15.0}\\[0.25em]
@@ -100,8 +102,8 @@
 
 \author{\textbf{Ramesh Ganesan}\\
 \footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
-\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
-\date{\footnotesize December 26, 2026}
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{Lean.Environment.replay}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\footnotesize December 27, 2026}
 
 \begin{document}
 \maketitle
@@ -110,7 +112,7 @@
 \begin{abstract}
 Formalizing algebraic topology and spectral graph theory inside interactive theorem provers traditionally depends on classical foundational axioms: quotient soundness (\texttt{Quot.sound}) to form homology groups $H_k = \ker \partial_k / \operatorname{im} \partial_{k+1}$, propositional extensionality (\texttt{propext}) and choice (\texttt{Classical.choice}) for permutation-sign determinants over finite sets, and non-computational linear algebra for Laplacian solvers and quantum stabilizer codes. Eliminating these axioms while proving general theorems---not merely fixed finite instances---requires rethinking determinants, chain-homotopy equivalence, and multi-dimensional lattice algebra from first principles.
 
-We present \lid{FieldLean/Topology/} (\texttt{v2.0.1}), a self-contained, Mathlib-free algebraic topology, spectral graph, and topological-lattice stack built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across $3$ canonical modules ($42{,}064$ lines, $996$ public and $578$ private deduplicated theorems, $1{,}267$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). First, we develop a permutation-free recursive Laplace minor determinant \lid{detMat}, prove row/column operations, Cramer's rule, and Schur-complement positive-definiteness, construct an inductive SPD Kron/Schur solver \lid{kronSolve}, establish unique weighted orthogonal cut/cycle Hodge decomposition on arbitrary connected multigraphs, and prove the general-$(n,E)$ Kirchhoff Matrix-Tree Theorem ($\det L_{\mathrm{gnd}} = \mathcal{T}_G(g)$), Two-Tree effective-resistance ratio, Thomson--Rayleigh monotonicity, and an exact $8$-tree Wheatstone witness. Second, we formalize quotient-free Setoid CW chain-homotopy towers over any commutative ring \lid{m177\ub{}CommRingCore}, certifying integer order-$2$ torsion $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ across both a $2$-step cellular tower and a $15$-edge simplicial triangulation. Third, we verify $14$-vertex $3$-regular $\{7,3\}$ hyperbolic Cheeger expansion versus Euclidean $\{4,4\}$ vanishing, Borromean/Brunnian higher-order unlink invariants, regular $4$-polytopes and the unimodular $E_8$ Cartan lattice over $\mathbb{Q}/\mathbb{C}/\mathbb{F}_5$, finite projective geometries $\mathrm{PG}(2,2)$ and $\mathrm{PG}(2,3)$, and Prouhet--Thue--Morse multipole cancellation. Fourth, we prove arbitrary-torus $(L_x,L_y,L_z)$ symplectic commutativity, translation equivariance, universal single-site weight-$4$ syndromes, weight-$1$/adjacent weight-$2$ error exclusion ($L \ge 3$), an explicit $L=2$ logical qubit pair, and Type-II fracton/lineon immobility for Haah's 3D cubic stabilizer code. Every constant is verified at \texttt{trustLevel := 0} by a $15$-gate Pass-5 kernel audit and a $12$-gate static/semantic verifier.
+We present \lid{FieldLean/Topology/} (\texttt{v2.0.1}), a self-contained, Mathlib-free algebraic topology, spectral graph, and topological-lattice stack built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across $3$ canonical modules ($42{,}064$ lines, $996$ public and $578$ private deduplicated theorems, $1{,}267$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). First, we develop a permutation-free recursive Laplace minor determinant \lid{detMat}, prove row/column operations, Cramer's rule, and Schur-complement positive-definiteness, construct an inductive SPD Kron/Schur solver \lid{kronSolve}, establish unique weighted orthogonal cut/cycle Hodge decomposition on arbitrary connected multigraphs, and prove the general-$(n,E)$ Kirchhoff Matrix-Tree Theorem ($\det L_{\mathrm{gnd}} = \mathcal{T}_G(g)$), Two-Tree effective-resistance ratio, Thomson--Rayleigh monotonicity, and an exact $8$-tree Wheatstone witness. Second, we formalize quotient-free Setoid CW chain-homotopy towers over any commutative ring \lid{smc\ub{}CommRingCore}, certifying integer order-$2$ torsion $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ across both a $2$-step cellular tower and a $15$-edge simplicial triangulation. Third, we verify $14$-vertex $3$-regular $\{7,3\}$ hyperbolic Cheeger expansion versus Euclidean $\{4,4\}$ vanishing, Borromean/Brunnian higher-order unlink invariants, regular $4$-polytopes and the unimodular $E_8$ Cartan lattice over $\mathbb{Q}/\mathbb{C}/\mathbb{F}_5$, finite projective geometries $\mathrm{PG}(2,2)$ and $\mathrm{PG}(2,3)$, and Prouhet--Thue--Morse multipole cancellation. Fourth, we prove arbitrary-torus $(L_x,L_y,L_z)$ symplectic commutativity, translation equivariance, universal single-site weight-$4$ syndromes, weight-$1$/adjacent weight-$2$ error exclusion ($L \ge 3$), an explicit $L=2$ logical qubit pair, and Type-II fracton/lineon immobility for Haah's 3D cubic stabilizer code. Every constant is independently replayed from scratch via Pass~0 \texttt{Lean.Environment.replay} ($28{,}086$ raw transitive constants in $81.5\,\mathrm{s}$; $97{,}591$ across \lid{FieldLean.All} in $148.5\,\mathrm{s}$, $0$ errors) and audited at \texttt{trustLevel := 0} by a $15$-gate Pass-5 kernel auditor and a $12$-gate static/semantic verifier.
 
 \vspace{4pt}\noindent\textbf{Keywords:} Kirchhoff matrix-tree theorem, discrete Hodge decomposition, CW chain homotopy, integral torsion, Haah cubic code, Lean~4, zero-axiom formalization.
 \end{abstract}
@@ -151,10 +153,10 @@ In established interactive theorem provers, formalizations across these domains 
 We report on the \lid{FieldLean/Topology/} stack inside \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, built from scratch strictly inside stock Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} under \texttt{-DwarningAsError=true} with \textbf{zero kernel axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), zero \texttt{simp}, and zero \texttt{funext}. Table~\ref{tab:topo_modules} summarizes the $3$ modules ($42{,}064$ lines, $1{,}574$ theorems, $1{,}267$ definitions/structures). Our main contributions are:
 \begin{enumerate}
   \item \textbf{Permutation-Free Determinant Algebra, General-$(n,E)$ Matrix-Tree Theorem \& Hodge Decomposition (\S\ref{sec:kirchhoff}):} A recursive Laplace minor determinant \lid{detMat} with full row/column algebra, Cramer's rule, Schur-complement SPD positivity, inductive \lid{kronSolve}, unique weighted cut/cycle Hodge splitting on any connected multigraph, oracle-free spanning-tree deletion--contraction, the general-$(n,E)$ Kirchhoff Matrix-Tree and Two-Tree effective-resistance theorems, gauge-invariant two-terminal resistance, Thomson--Rayleigh monotonicity, and an exact $8$-tree Wheatstone witness.
-  \item \textbf{Quotient-Free Ring-Polymorphic Setoid CW Homotopy Towers \& Integral $\RPtwo$ Torsion (\S\ref{sec:cw}):} All-degree homology bijectivity across arbitrary finite subdivision/collapse towers over any commutative ring \lid{m177\ub{}CommRingCore}, instantiated on a $2$-step \texttt{Int} $\RPtwo$ tower preserving order-$2$ torsion ($H_0 \cong \mathbb{Z}$, $H_1 \cong \mathbb{Z}/2\mathbb{Z}$, $H_2 = 0$), alongside a $15$-edge simplicial $\RPtwo$ Setoid isomorphism and general edge-subdivision $H_1$ invariance.
+  \item \textbf{Quotient-Free Ring-Polymorphic Setoid CW Homotopy Towers \& Integral $\RPtwo$ Torsion (\S\ref{sec:cw}):} All-degree homology bijectivity across arbitrary finite subdivision/collapse towers over any commutative ring \lid{smc\ub{}CommRingCore}, instantiated on a $2$-step \texttt{Int} $\RPtwo$ tower preserving order-$2$ torsion ($H_0 \cong \mathbb{Z}$, $H_1 \cong \mathbb{Z}/2\mathbb{Z}$, $H_2 = 0$), alongside a $15$-edge simplicial $\RPtwo$ Setoid isomorphism and general edge-subdivision $H_1$ invariance.
   \item \textbf{Hyperbolic Expansion, Higher-Order Links, Polytopes \& Projective Geometries (\S\ref{sec:lattices}):} A $14$-vertex $3$-regular $\{7,3\}$ hyperbolic Cheeger certificate contrasting with Euclidean $\{4,4\}$ vanishing; Borromean Magnus holonomy and $N$-loop Brunnian quorum laws; regular $4$-polytopes, $W(F_4)$ 24-cell symmetry, unimodular $E_8$ Cartan inversion and $8$-square SOS positivity over $\mathbb{Q}/\mathbb{C}/\mathbb{F}_5$, Cayley--Dickson octonions, $\mathrm{PG}(2,K)$ duality, Fano uniform effective resistance, $\mathrm{PG}(2,3)$ incidence, and $8$-tier Prouhet--Thue--Morse cancellation.
   \item \textbf{Arbitrary-$L$ Periodic-Torus Haah Cubic Code \& Fracton Immobility (\S\ref{sec:haah}):} Sparse Laurent-polynomial convolution over $\mathbb{F}_2[x^{\pm 1},y^{\pm 1},z^{\pm 1}]$ yielding all-$(L_x,L_y,L_z)$ torus commutativity, shift equivariance, universal weight-$4$ single-site syndromes ($d \ge 2$), weight-$1$ and adjacent/diagonal weight-$2$ error exclusion for all $L \ge 3$, an explicit $L=2$ logical qubit pair, and ring-polymorphic fracton/lineon immobility.
-  \item \textbf{Automated Kernel Audit, External Cross-Checks \& Candid Scope Analysis (\S\ref{sec:eval}--\S\ref{sec:limits}):} Full \texttt{trustLevel := 0} reflection across $15$ Pass-5 gates, $12$-gate static/semantic auditing, external Python/\texttt{ngspice} cross-checks, comparison against six formal libraries, and explicit scope boundaries.
+  \item \textbf{Pass-0 Kernel Replay, Automated Audit, External Cross-Checks \& Candid Scope Analysis (\S\ref{sec:eval}--\S\ref{sec:limits}):} Live Pass-0 \texttt{Lean.Environment.replay} benchmarks ($28{,}086$ transitive topology constants in $81.5\,\mathrm{s}$; $97{,}591$ across \lid{FieldLean.All} in $148.5\,\mathrm{s}$), \texttt{trustLevel := 0} reflection across $15$ Pass-5 gates, $12$-gate static/semantic auditing, external Python/\texttt{ngspice} cross-checks, comparison against six formal libraries, and explicit scope boundaries.
 \end{enumerate}
 
 % =============================================================================
@@ -183,6 +185,10 @@ For any connected multigraph $G : \lid{CircuitGraph (n + 1) E}$, positive conduc
   \item Any grounded $(\phi', c')$ satisfying (1)--(2) satisfies \lid{VecEq }$\phi'\,\phi$ and \lid{VecEq }$c'\,c$.
 \end{enumerate}
 \end{theorem}
+
+\begin{proof}[Proof sketch]
+Let $r_i := \partial_1(g \odot \omega)(\lid{castSuccFin}\,i)$ for $i : \texttt{Fin n}$. Since $G$ is connected to ground and $g > 0$, \lid{groundedLaplacian\ub{}isSymPosDef} certifies \lid{IsSymPosDef n (groundedLaplacian G g)}, so \lid{kronSolve\ub{}spec\ub{}and\ub{}unique} returns the unique solution $y$ to $L_{\mathrm{gnd}} y = r$. Extending $y$ with $0$ at ground yields $\phi = \lid{extendVec}\,y\,0$ with $\phi(\lid{lastFin n}) = 0$ and $\omega_e = (d^0\phi)_e + c_e$ directly. For every interior vertex $i$, linearity of $\partial_1$ and $(L_{\mathrm{gnd}} y)_i = \partial_1(g \odot d^0\phi)_i$ give $\partial_1(g \odot c)_i = r_i - (L_{\mathrm{gnd}} y)_i = 0$; global edge-sum cancellation (\lid{divergence\ub{}zero\ub{}at\ub{}ground\ub{}of\ub{}interior\ub{}zero}) then forces $\partial_1(g \odot c)(\lid{lastFin n}) = 0$ as well. Adjointness $\langle d^0\phi, c\rangle_g = \langle \phi, \partial_1(g \odot c)\rangle = 0$ (\lid{hodge\ub{}cut\ub{}cycle\ub{}weighted\ub{}orthog}) yields both orthogonality and the Pythagorean identity $\|\omega\|_g^2 = \|d^0\phi\|_g^2 + \|c\|_g^2$. Finally, any grounded $(\phi', c')$ satisfying (1)--(2) has interior restriction $y'$ solving $L_{\mathrm{gnd}} y' = r$, so uniqueness of \lid{kronSolve} implies \lid{VecEq }$\phi'\,\phi$ and hence \lid{VecEq }$c'\,c$.
+\end{proof}
 
 \subsection{Permutation-Free Laplace Determinant Algebra}
 
@@ -347,18 +353,18 @@ We induct simultaneously on $(E,n)$ without Cauchy--Binet or permutations. Base 
 Generalizing beyond ground-referenced terminals, \lid{twoTerminalEffectiveResistance G g u v} (\lid{L4207}) solves $L_{\mathrm{gnd}} x = e_u - e_v$ and proves $R_{\mathrm{eff}}(u,u)=0$ (\lid{twoTerminalEffectiveResistance\ub{}self}, \lid{L4215}), symmetry $R_{\mathrm{eff}}(u,v) = R_{\mathrm{eff}}(v,u)$ (\lid{twoTerminalEffectiveResistance\ub{}symm}, \lid{L4222}), and agreement with grounded $R_{\mathrm{eff}}$ (\lid{twoTerminalEffectiveResistance\ub{}ground\ub{}eq}, \lid{L4257}). On arbitrary connected multigraphs, \lid{effectiveResistance\ub{}kcl\ub{}and\ub{}thomson} (\lid{L1600}) and \lid{kirchhoff\ub{}universal\ub{}effective\ub{}resistance\ub{}and\ub{}thomson\ub{}rayleigh} (\lid{L1804}) establish KCL unit-flow optimality, the Dirichlet dual potential variational principle ($1/R_{\mathrm{eff}} \le \|d^0\psi\|_g^2$), Thomson's minimum-energy law ($R_{\mathrm{eff}} \le \sum_e g_e^{-1} j_e^2$ with equality iff $j = i^\star$), and Rayleigh monotonicity ($g \le g' \implies R_{\mathrm{eff}}(G,g',s) \le R_{\mathrm{eff}}(G,g,s)$)~\cite{Rayleigh1870,DoyleSnell1984}. Finally, on the $4$-node, $5$-edge Wheatstone bridge \lid{wheatstoneGraph} (\lid{L1961}, Fig.~\ref{fig:kirchhoff_hodge}), \lid{wheatstoneGraph\ub{}isGraphSpanningTree\ub{}eq} (\lid{L3972}) and \lid{wheatstone\ub{}matrix\ub{}tree\ub{}exact\ub{}reff\ub{}and\ub{}rayleigh} (\lid{L4368}) certify inside Lean's kernel over \lid{FieldLeanRat} that $\det L = \mathcal{T}_G(\mathbf{1}) = 8$, $R_{\mathrm{eff}} = 1$, and doubling $g(e_0)$ from $1$ to $2$ monotonically lowers $R_{\mathrm{eff}}$.
 
 % =============================================================================
-\section{Quotient-Free Ring-Polymorphic Setoid CW Homotopy Towers \& \texorpdfstring{$\RPtwo$}{RP2} Torsion}
+\section{Quotient-Free Ring-\allowbreak{}Polymorphic Setoid CW Homotopy Towers \& \texorpdfstring{$\RPtwo$}{RP2} Torsion}
 \label{sec:cw}
 
 Classical algebraic topology~\cite{Hatcher2002} defines homology groups via quotients $H_k(C) = Z_k(C) / B_k(C)$, which in Lean 4 introduces \texttt{Quot.sound}. Moreover, working only over fields annihilates torsion (e.g., $2^{-1} \in \mathbb{Q}$ forces $H_1(\RPtwo;\mathbb{Q}) = 0$). We overcome both limitations simultaneously across \lid{KirchhoffMatrixTreeHomology.lean} and \lid{HigherDimLinksSheavesFractons.lean}.
 
 \subsection{Ring-Polymorphic Setoid Chain Complexes and Finite Subdivision Towers}
 
-Parameterizing over any commutative ring \lid{CR : m177\ub{}CommRingCore R} (\lid{SymmetricMonoidalCategory.lean:315}), we define $\mathbb{N}$-graded finite-rank chain complexes \lid{RingChainComplex CR} (\lid{KirchhoffMatrixTreeHomology.lean:2212}), $R$-linear chain maps \lid{RingChainMap} (\lid{L2219}) obeying \lid{IsRLinearVecOp} (\lid{L2191}), explicit chain homotopies \lid{RingChainHomotopy} (\lid{L2256}) with $f - g = d \circ s + s \circ d$, homotopy equivalences \lid{RingChainHomotopyEquiv} (\lid{L2267}), and arbitrary finite chains of cellular subdivisions/collapses \lid{RingChainEquivTower} (\lid{L2282}). Instead of quotienting, homology is formulated directly as Setoid equivalence relations \lid{RingHomologous0} (\lid{L2298}) and \lid{RingHomologousSucc} (\lid{L2306}) on cycles \lid{RingIsCycleSucc} (\lid{L2302}), as shown in Listing~\ref{lst:cw}.
+Parameterizing over any commutative ring \lid{CR : smc\ub{}CommRingCore R} (\lid{SymmetricMonoidalCategory.lean:315}), we define $\mathbb{N}$-graded finite-rank chain complexes \lid{RingChainComplex CR} (\lid{KirchhoffMatrixTreeHomology.lean:2212}), $R$-linear chain maps \lid{RingChainMap} (\lid{L2219}) obeying \lid{IsRLinearVecOp} (\lid{L2191}), explicit chain homotopies \lid{RingChainHomotopy} (\lid{L2256}) with $f - g = d \circ s + s \circ d$, homotopy equivalences \lid{RingChainHomotopyEquiv} (\lid{L2267}), and arbitrary finite chains of cellular subdivisions/collapses \lid{RingChainEquivTower} (\lid{L2282}). Instead of quotienting, homology is formulated directly as Setoid equivalence relations \lid{RingHomologous0} (\lid{L2298}) and \lid{RingHomologousSucc} (\lid{L2306}) on cycles \lid{RingIsCycleSucc} (\lid{L2302}), as shown in Listing~\ref{lst:cw}.
 
 \begin{lstlisting}[float=t,caption={Verbatim quotient-free ring-polymorphic CW chain complexes, subdivision towers, and Setoid homology relations (\lid{KirchhoffMatrixTreeHomology.lean:2212,2282,2298,2306}).},label={lst:cw}]
 structure RingChainComplex {R : Type u}
-    (CR : m177_CommRingCore R) where
+    (CR : smc_CommRingCore R) where
   dim       : Nat → Nat
   d         : (k : Nat) → (Fin (dim (k + 1)) → R) →
                 (Fin (dim k) → R)
@@ -367,7 +373,7 @@ structure RingChainComplex {R : Type u}
                 (i : Fin (dim k)), d k (d (k + 1) x) i = CR.zero
 
 inductive RingChainEquivTower {R : Type u}
-    (CR : m177_CommRingCore R) :
+    (CR : smc_CommRingCore R) :
     RingChainComplex CR → RingChainComplex CR → Type u where
   | refl (C : RingChainComplex CR) :
       RingChainEquivTower CR C C
@@ -376,11 +382,11 @@ inductive RingChainEquivTower {R : Type u}
       (rest : RingChainEquivTower CR B E) :
       RingChainEquivTower CR A E
 
-def RingHomologous0 {R : Type u} (CR : m177_CommRingCore R)
+def RingHomologous0 {R : Type u} (CR : smc_CommRingCore R)
     (C : RingChainComplex CR) (z1 z2 : Fin (C.dim 0) → R) : Prop :=
   ∃ b : Fin (C.dim 1) → R, VecEq (ringVecSub CR z1 z2) (C.d 0 b)
 
-def RingHomologousSucc {R : Type u} (CR : m177_CommRingCore R)
+def RingHomologousSucc {R : Type u} (CR : smc_CommRingCore R)
     (C : RingChainComplex CR) (k : Nat)
     (z1 z2 : Fin (C.dim (k + 1)) → R) : Prop :=
   ∃ b : Fin (C.dim (k + 2)) → R,
@@ -389,7 +395,7 @@ def RingHomologousSucc {R : Type u} (CR : m177_CommRingCore R)
 
 \begin{theorem}[All-Degree Ring-Polymorphic Homology Bijectivity; \lid{L2424, L2478}]
 \label{thm:cw_tower}
-For every commutative ring \lid{CR : m177\ub{}CommRingCore R} and every single equivalence \lid{e : RingChainHomotopyEquiv CR C D} (\lid{ringChainHomotopyEquiv\ub{}induces\ub{}full\ub{}homology\ub{}bijection}, \lid{L2424}) or arbitrary finite subdivision/collapse tower \lid{T : RingChainEquivTower CR C D} (\lid{ringChainEquivTower\ub{}induces\ub{}full\ub{}homology\ub{}bijection}, \lid{L2478}):
+For every commutative ring \lid{CR : smc\ub{}CommRingCore R} and every single equivalence \lid{e : RingChainHomotopyEquiv CR C D} (\lid{ringChainHomotopyEquiv\ub{}induces\ub{}full\ub{}homology\ub{}bijection}, \lid{L2424}) or arbitrary finite subdivision/collapse tower \lid{T : RingChainEquivTower CR C D} (\lid{ringChainEquivTower\ub{}induces\ub{}full\ub{}homology\ub{}bijection}, \lid{L2478}):
 \begin{enumerate}
   \item \lid{T.forwardMap} and \lid{T.backwardMap} preserve cycles \lid{RingIsCycleSucc} in every positive degree $k+1$;
   \item Both maps respect Setoid homology equivalence in degree $0$ (\lid{RingHomologous0}) and all positive degrees $k+1$ (\lid{RingHomologousSucc});
@@ -428,7 +434,7 @@ Over \lid{cwIntCommRingCore}, let $C = \lid{rp2RingCwChainComplex}$, $D = \lid{r
 In $D = C(\widetilde{\RPtwo};\mathbb{Z})$, $\partial_1(b_0,b_1) = (b_1-b_0, b_0-b_1)$, so summing coordinates cancels $b$ and yields $z_1 \sim_0 z_2 \iff \sum z_1 = \sum z_2$ (with witness $(0, z_1(0)-z_2(0))$), ruling out $(1,0) \sim_0 0$. In $C$, $\partial_2(f_0) = 2e_0$ witnesses $2\gamma \sim_1 0$ via $b = 1$, whereas $\gamma \sim_1 0$ would force $1 = 2b_0$ in \texttt{Int} (contradicting \lid{int\ub{}ne\ub{}two\ub{}mul}); pushing $\iota\gamma$ along the collapse map $\pi$ preserves \lid{RingHomologousSucc} and rules out $\iota\gamma \sim_1 0$. Finally, $\partial_2(z) = 0$ forces $2z_0 = 0$ hence $z = 0$ in \texttt{Int}, while Theorem~\ref{thm:cw_tower} yields all-degree preservation for \lid{rp2IntRoundTripTower}.
 \end{proof}
 
-Complementing the cellular $2$-cell model, \lid{HigherDimLinksSheavesFractons.lean} mechanizes the explicit minimal $6$-vertex, $15$-edge, $10$-triangle simplicial triangulation of $\RPtwo$ (antipodal quotient of the icosahedron). Using a mod-$2$ intersection cocycle \lid{rp2H1Mod2Class} and constructive spanning-tree face reduction \lid{rp2ReduceTo3Cycle}, we prove \lid{rp2\ub{}equatorial\ub{}not\ub{}boundary} (\lid{L14874}) and construct a zero-axiom Setoid group isomorphism \lid{rp2SimplicialH1\ub{}iso\ub{}ZMod2} (\lid{L15107}) on \lid{rp2SimplicialH1Setoid} (\lid{L15071}) certifying $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ with explicit forward/backward maps to \texttt{Bool}/\texttt{xor}. Furthermore, \lid{m191\ub{}edge\ub{}subdivision\ub{}H1\ub{}iso} (\lid{L15629}) proves general $H_1$ Setoid bijection invariance under subdividing any edge $e_0=(u,w)$ into $(u,v_{\mathrm{new}}),(v_{\mathrm{new}},w)$ over an arbitrary additive group structure \lid{m191\ub{}EdgeSubdivData} (\lid{L15459}) with \lid{m191\ub{}H1Setoid0} (\lid{L15567}) and \lid{m191\ub{}H1Setoid1} (\lid{L15588}).
+Complementing the cellular $2$-cell model, \lid{HigherDimLinksSheavesFractons.lean} mechanizes the explicit minimal $6$-vertex, $15$-edge, $10$-triangle simplicial triangulation of $\RPtwo$ (antipodal quotient of the icosahedron). Using a mod-$2$ intersection cocycle \lid{rp2H1Mod2Class} and constructive spanning-tree face reduction \lid{rp2ReduceTo3Cycle}, we prove \lid{rp2\ub{}equatorial\ub{}not\ub{}boundary} (\lid{L14874}) and construct a zero-axiom Setoid group isomorphism \lid{rp2SimplicialH1\ub{}iso\ub{}ZMod2} (\lid{L15107}) on \lid{rp2SimplicialH1Setoid} (\lid{L15071}) certifying $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ with explicit forward/backward maps to \texttt{Bool}/\texttt{xor}. Furthermore, \lid{hdl\ub{}edge\ub{}subdivision\ub{}H1\ub{}iso} (\lid{L15629}) proves general $H_1$ Setoid bijection invariance under subdividing any edge $e_0=(u,w)$ into $(u,v_{\mathrm{new}}),(v_{\mathrm{new}},w)$ over an arbitrary additive group structure \lid{hdl\ub{}EdgeSubdivData} (\lid{L15459}) with \lid{hdl\ub{}H1Setoid0} (\lid{L15567}) and \lid{hdl\ub{}H1Setoid1} (\lid{L15588}).
 
 % =============================================================================
 \section{Hyperbolic Expansion, Higher-Order Links, Polytopes \& Projective Geometries}
@@ -444,18 +450,18 @@ To move beyond 1D shell recurrences to an actual finite trivalent graph, \lid{t0
 
 \subsection{Borromean Holonomy and \texorpdfstring{$N$}{N}-Loop Brunnian Quorum Invariants}
 
-A Brunnian link is non-trivially entangled as a whole yet unlinks completely whenever any single component is cut~\cite{Milnor1954}. In \lid{HigherDimLinksSheavesFractons.lean}, we lift Borromean loop generators $g_1(I_1), g_2(I_2)$ into the $3 \times 3$ unipotent Heisenberg group over any commutative ring \lid{m177\ub{}CommRingCore R} and form the Magnus group commutator \lid{t05\ub{}borrHolonomy}\ $C\ I_1\ I_2$ (\lid{L4028}). Theorem \lid{t05\ub{}borrHolonomy\ub{}eq} (\lid{L4035}) proves $[g_1(I_1), g_2(I_2)] = \langle 0, 0, I_1 I_2\rangle$: both abelian pairwise linking slots vanish identically (\lid{t05\ub{}borrHolonomy\ub{}pairwise\ub{}zero}, \lid{L4057}), the $(1,3)$ slot extracts the exact Milnor triple-linking invariant $I_1 I_2$ (\lid{t05\ub{}borrHolonomy\ub{}milnor\ub{}e13}, \lid{L4063}), and setting either $I_1 = 0$ or $I_2 = 0$ collapses the matrix to the identity (\lid{t05\ub{}borrHolonomy\ub{}brunnian\ub{}unlink}, \lid{L4069}).
+A Brunnian link is non-trivially entangled as a whole yet unlinks completely whenever any single component is cut~\cite{Milnor1954}. In \lid{HigherDimLinksSheavesFractons.lean}, we lift Borromean loop generators $g_1(I_1), g_2(I_2)$ into the $3 \times 3$ unipotent Heisenberg group over any commutative ring \lid{smc\ub{}CommRingCore R} and form the Magnus group commutator \lid{t05\ub{}borrHolonomy}\ $C\ I_1\ I_2$ (\lid{L4028}). Theorem \lid{t05\ub{}borrHolonomy\ub{}eq} (\lid{L4035}) proves $[g_1(I_1), g_2(I_2)] = \langle 0, 0, I_1 I_2\rangle$: both abelian pairwise linking slots vanish identically (\lid{t05\ub{}borrHolonomy\ub{}pairwise\ub{}zero}, \lid{L4057}), the $(1,3)$ slot extracts the exact Milnor triple-linking invariant $I_1 I_2$ (\lid{t05\ub{}borrHolonomy\ub{}milnor\ub{}e13}, \lid{L4063}), and setting either $I_1 = 0$ or $I_2 = 0$ collapses the matrix to the identity (\lid{t05\ub{}borrHolonomy\ub{}brunnian\ub{}unlink}, \lid{L4069}).
 
-Generalizing to arbitrary $N$-component lists over any \lid{OrderedField F}, \lid{PolytopesOctonionsHaahCode.lean} defines the homogeneous degree-$2N$ Brunnian quorum energy $W_{2N}(\kappa, I) = \kappa \prod_{m=1}^N I_m^2$ and proves four universal laws: non-negativity for $\kappa \ge 0$ (\lid{m192s25\ub{}even\ub{}brunnian\ub{}nonneg}, \lid{L10383}), strict positivity iff every loop is active (\lid{m192s25\ub{}even\ub{}brunnian\ub{}pos\ub{}iff\ub{}all\ub{}nonzero}, \lid{L10395}), invariance under arbitrary subset polarity flips (\lid{m192s25\ub{}even\ub{}brunnian\ub{}sign\ub{}flip\ub{}invariant}, \lid{L10449}), and Euler homogeneous power balance $\sum_{m=1}^N V_m I_m = 2N\,W_{2N}$ (\lid{m192s25\ub{}even\ub{}brunnian\ub{}euler\ub{}2N}, \lid{L10476}).
+Generalizing to arbitrary $N$-component lists over any \lid{OrderedField F}, \lid{PolytopesOctonionsHaahCode.lean} defines the homogeneous degree-$2N$ Brunnian quorum energy $W_{2N}(\kappa, I) = \kappa \prod_{m=1}^N I_m^2$ and proves four universal laws: non-negativity for $\kappa \ge 0$ (\lid{pohS25\ub{}even\ub{}brunnian\ub{}nonneg}, \lid{L10383}), strict positivity iff every loop is active (\lid{pohS25\ub{}even\ub{}brunnian\ub{}pos\ub{}iff\ub{}all\ub{}nonzero}, \lid{L10395}), invariance under arbitrary subset polarity flips (\lid{pohS25\ub{}even\ub{}brunnian\ub{}sign\ub{}flip\ub{}invariant}, \lid{L10449}), and Euler homogeneous power balance $\sum_{m=1}^N V_m I_m = 2N\,W_{2N}$ (\lid{pohS25\ub{}even\ub{}brunnian\ub{}euler\ub{}2N}, \lid{L10476}).
 
 \subsection{4-Polytopes, \texorpdfstring{$E_8$}{E8} Cartan Lattice, Octonions, Projective Planes \& Prouhet--Thue--Morse}
 
 \lid{PolytopesOctonionsHaahCode.lean} further unifies five classical algebraic-geometric structures without axioms:
 \begin{itemize}
-  \item \textbf{Regular $4$-Polytopes \& $24$-Cell:} Over any commutative ring, \lid{m192s11\ub{}self\ub{}dual\ub{}euler\ub{}zero} (\lid{L493}) proves that every self-dual $4$-polytope ($f_0=f_3, f_1=f_2$) satisfies $\chi(S^3) = f_0 - f_1 + f_2 - f_3 = 0$; \lid{m192s11\ub{}regular\ub{}4polytope\ub{}invariants} (\lid{L510}) classifies all $6$ convex regular $4$-polytopes~\cite{Coxeter1973} (pentachoron, $24$-cell self-dualities; tesseract/16-cell and 600-cell/120-cell dual pairs; $\chi=0$ for all $6$), and \lid{cell24\ub{}WF4\ub{}invariance} (\lid{L18036}) verifies closure of the $24$-cell root vertices under all $W(F_4)$ Weyl generators.
-  \item \textbf{Unimodular $E_8$ Cartan Lattice \& Octonions:} Because $\det(G_{E_8}) = 1$~\cite{ConwaySloane1999}, we certify exact division-free two-sided inversion $G_{E_8} G_{E_8}^{-1} = G_{E_8}^{-1} G_{E_8} = I_8$ over \emph{every} commutative ring (\lid{m192s12\ub{}e8\ub{}mul\ub{}inv\ub{}eq\ub{}id} \lid{L1784}, \lid{m192s12\ub{}e8\ub{}inv\ub{}mul\ub{}eq\ub{}id} \lid{L1803}), evenness $v^\top G_{E_8} v = 2 Q_{E_8}(v)$ (\lid{m192s12\ub{}e8\ub{}quad\ub{}even}, \lid{L1860}), complex AC lifting over \lid{ComplexExt F} (\lid{m192s22\ub{}e8\ub{}complex\ub{}mul\ub{}inv\ub{}eq\ub{}id}, \lid{L8019}), and modular lifting over \lid{GF5} (\lid{m192s22\ub{}gf5\ub{}e8\ub{}mul\ub{}inv\ub{}eq\ub{}id}, \lid{L8412}). Over any \lid{OrderedField F}, \lid{m192s22\ub{}e8\ub{}sos\ub{}60} (\lid{L8052}) decomposes $60\,v^\top G_{E_8} v$ into an explicit $8$-square Cholesky sum, proving non-negativity (\lid{m192s22\ub{}e8\ub{}sos\ub{}60\ub{}nonneg} \lid{L8066}, \lid{m192s22\ub{}e8\ub{}power\ub{}nonneg} \lid{L8082}). Alongside $E_8$, Cayley--Dickson octonions~\cite{Baez2002} satisfy the Degen--Graves $8$-square norm identity (\lid{m192s12\ub{}degen\ub{}graves\ub{}eight\ub{}square}, \lid{L1296}), strict non-associativity in $\operatorname{char} \ne 2$ (\lid{m192s12\ub{}oct\ub{}non\ub{}assoc}, \lid{L1401}), and an explicit isotropic zero-divisor $(1,2,0,\dots,0)$ in \lid{GF5} with $1^2 + 2^2 = 0$ (\lid{m192s22\ub{}gf5\ub{}isotropic\ub{}octonion}, \lid{L8404}).
-  \item \textbf{Projective Planes $\mathrm{PG}(2,K)$, Fano $\mathrm{PG}(2,2)$ \& $\mathrm{PG}(2,3)$:} Over any \lid{NonOrderedField K}, cross-product incidence proves both projective plane uniqueness axioms (\lid{pg2\ub{}unique\ub{}line\ub{}through\ub{}distinct\ub{}points} \lid{L18871}, \lid{pg2\ub{}unique\ub{}point\ub{}of\ub{}distinct\ub{}lines} \lid{L18912}). For the $7$-point Fano plane $\mathrm{PG}(2,2)$, \lid{m192s17\ub{}fano\ub{}unique\ub{}shared\ub{}line} (\lid{L5197}) certifies Steiner triple uniqueness, and \lid{m192s17\ub{}fano\ub{}uniform\ub{}effective\ub{}resistance} (\lid{L5359}) solves the collinearity Laplacian \lid{m192s17\ub{}fanoLaplacian} (\lid{L5215}) in closed form to yield uniform all-pairs resistance $R_{\mathrm{eff}}(a,b) = 2 / (7 G_0)$ whenever $7 \ne 0$ and $G_0 \ne 0$. For the $13$-point Singer-set projective plane $\mathrm{PG}(2,3)$, \lid{pg23\ub{}every\ub{}line\ub{}has\ub{}4\ub{}points} (\lid{L18947}) and \lid{pg23\ub{}unique\ub{}line\ub{}through\ub{}pair} (\lid{L18953}) verify the $(13,4,1)$ Steiner incidence axioms by kernel evaluation.
-  \item \textbf{Prouhet--Thue--Morse Multipole Cancellation:} For any commutative ring \lid{CR}, \lid{m192s40\ub{}ptm8\ub{}quadratic\ub{}zero} (\lid{L17073}) proves that the $8$-tier Prouhet--Thue--Morse sign sequence~\cite{AlloucheShallit1999} $[+1,-1,-1,+1,-1,+1,+1,-1]$ identically annihilates every quadratic profile $c_0 + c_1 z + c_2 z^2$ ($\sum_{z=0}^7 s_z (c_0 + c_1 z + c_2 z^2) = 0$).
+  \item \textbf{Regular $4$-Polytopes \& $24$-Cell:} Over any commutative ring, \lid{pohS11\ub{}self\ub{}dual\ub{}euler\ub{}zero} (\lid{L493}) proves that every self-dual $4$-polytope ($f_0=f_3, f_1=f_2$) satisfies $\chi(S^3) = f_0 - f_1 + f_2 - f_3 = 0$; \lid{pohS11\ub{}regular\ub{}4polytope\ub{}invariants} (\lid{L510}) classifies all $6$ convex regular $4$-polytopes~\cite{Coxeter1973} (pentachoron, $24$-cell self-dualities; tesseract/16-cell and 600-cell/120-cell dual pairs; $\chi=0$ for all $6$), and \lid{cell24\ub{}WF4\ub{}invariance} (\lid{L18036}) verifies closure of the $24$-cell root vertices under all $W(F_4)$ Weyl generators.
+  \item \textbf{Unimodular $E_8$ Cartan Lattice \& Octonions:} Because $\det(G_{E_8}) = 1$~\cite{ConwaySloane1999}, we certify exact division-free two-sided inversion $G_{E_8} G_{E_8}^{-1} = G_{E_8}^{-1} G_{E_8} = I_8$ over \emph{every} commutative ring (\lid{pohS12\ub{}e8\ub{}mul\ub{}inv\ub{}eq\ub{}id} \lid{L1784}, \lid{pohS12\ub{}e8\ub{}inv\ub{}mul\ub{}eq\ub{}id} \lid{L1803}), evenness $v^\top G_{E_8} v = 2 Q_{E_8}(v)$ (\lid{pohS12\ub{}e8\ub{}quad\ub{}even}, \lid{L1860}), complex AC lifting over \lid{ComplexExt F} (\lid{pohS22\ub{}e8\ub{}complex\ub{}mul\ub{}inv\ub{}eq\ub{}id}, \lid{L8019}), and modular lifting over \lid{GF5} (\lid{pohS22\ub{}gf5\ub{}e8\ub{}mul\ub{}inv\ub{}eq\ub{}id}, \lid{L8412}). Over any \lid{OrderedField F}, \lid{pohS22\ub{}e8\ub{}sos\ub{}60} (\lid{L8052}) decomposes $60\,v^\top G_{E_8} v$ into an explicit $8$-square Cholesky sum, proving non-negativity (\lid{pohS22\ub{}e8\ub{}sos\ub{}60\ub{}nonneg} \lid{L8066}, \lid{pohS22\ub{}e8\ub{}power\ub{}nonneg} \lid{L8082}). Alongside $E_8$, Cayley--Dickson octonions~\cite{Baez2002} satisfy the Degen--Graves $8$-square norm identity (\lid{pohS12\ub{}degen\ub{}graves\ub{}eight\ub{}square}, \lid{L1296}), strict non-associativity in $\operatorname{char} \ne 2$ (\lid{pohS12\ub{}oct\ub{}non\ub{}assoc}, \lid{L1401}), and an explicit isotropic zero-divisor $(1,2,0,\dots,0)$ in \lid{GF5} with $1^2 + 2^2 = 0$ (\lid{pohS22\ub{}gf5\ub{}isotropic\ub{}octonion}, \lid{L8404}).
+  \item \textbf{Projective Planes $\mathrm{PG}(2,K)$, Fano $\mathrm{PG}(2,2)$ \& $\mathrm{PG}(2,3)$:} Over any \lid{NonOrderedField K}, cross-product incidence proves both projective plane uniqueness axioms (\lid{pg2\ub{}unique\ub{}line\ub{}through\ub{}distinct\ub{}points} \lid{L18871}, \lid{pg2\ub{}unique\ub{}point\ub{}of\ub{}distinct\ub{}lines} \lid{L18912}). For the $7$-point Fano plane $\mathrm{PG}(2,2)$, \lid{pohS17\ub{}fano\ub{}unique\ub{}shared\ub{}line} (\lid{L5197}) certifies Steiner triple uniqueness, and \lid{pohS17\ub{}fano\ub{}uniform\ub{}effective\ub{}resistance} (\lid{L5359}) solves the collinearity Laplacian \lid{pohS17\ub{}fanoLaplacian} (\lid{L5215}) in closed form to yield uniform all-pairs resistance $R_{\mathrm{eff}}(a,b) = 2 / (7 G_0)$ whenever $7 \ne 0$ and $G_0 \ne 0$. For the $13$-point Singer-set projective plane $\mathrm{PG}(2,3)$, \lid{pg23\ub{}every\ub{}line\ub{}has\ub{}4\ub{}points} (\lid{L18947}) and \lid{pg23\ub{}unique\ub{}line\ub{}through\ub{}pair} (\lid{L18953}) verify the $(13,4,1)$ Steiner incidence axioms by kernel evaluation.
+  \item \textbf{Prouhet--Thue--Morse Multipole Cancellation:} For any commutative ring \lid{CR}, \lid{pohS40\ub{}ptm8\ub{}quadratic\ub{}zero} (\lid{L17073}) proves that the $8$-tier Prouhet--Thue--Morse sign sequence~\cite{AlloucheShallit1999} $[+1,-1,-1,+1,-1,+1,+1,-1]$ identically annihilates every quadratic profile $c_0 + c_1 z + c_2 z^2$ ($\sum_{z=0}^7 s_z (c_0 + c_1 z + c_2 z^2) = 0$).
 \end{itemize}
 
 % =============================================================================
@@ -548,7 +554,7 @@ Haah's $3$D cubic code~\cite{Haah2011,BravyiHaah2011,VijayHaahFu2016,Nandkishore
 
 First, in \lid{HigherDimLinksSheavesFractons.lean}, \lid{t04\ub{}single\ub{}fracton\ub{}immobility} (\lid{L3248}) proves over any \lid{NonOrderedField K} that dipole conservation $q(x_1 - x_0) = q(y_1 - y_0) = q(z_1 - z_0) = 0$ with $q \ne 0$ forces $x_1 = x_0 \land y_1 = y_0 \land z_1 = z_0$, strictly forbidding single-charge hopping (\lid{t04\ub{}no\ub{}single\ub{}charge\ub{}hop}, \lid{L3261}) while \lid{t04\ub{}planon\ub{}2d\ub{}mobility} (\lid{L3288}) constructs explicit $2$D planon dipole transport preserving monopole and all three dipole moments.
 
-Second, in \lid{PolytopesOctonionsHaahCode.lean}, we lift the dual-stalk ($2$ degrees of freedom per cube vertex) Haah generators \lid{m192s14\ub{}haah\ub{}GA} (\lid{L3592}) and \lid{m192s14\ub{}haah\ub{}GB} (\lid{L3604}) to any commutative ring \lid{m177\ub{}CommRingCore R} (not restricted to characteristic $2$), prove exact symplectic orthogonality $\langle G_A, \Omega G_B \rangle = 0$ (\lid{m192s14\ub{}haah\ub{}symplectic\ub{}orthogonality\ub{}ring}, \lid{L3616}; and \lid{m192s14\ub{}haah\ub{}symplectic\ub{}orthogonality\ub{}f2}, \lid{L3673}), and establish the Type-II No-Axis-Lineon theorem \lid{m192s14\ub{}haah\ub{}no\ub{}axis\ub{}lineon\ub{}dipoles} (\lid{L3829}): any rigid $1$D axis-hop dipole $(d_a,d_b)$ at $(0,0,0)$ paired with $(-d_a,-d_b)$ at $(1,0,0)$, $(0,1,0)$, or $(0,0,1)$ that commutes with both $G_A$ and $G_B$ must vanish identically ($d_a = d_b = 0$).
+Second, in \lid{PolytopesOctonionsHaahCode.lean}, we lift the dual-stalk ($2$ degrees of freedom per cube vertex) Haah generators \lid{pohS14\ub{}haah\ub{}GA} (\lid{L3592}) and \lid{pohS14\ub{}haah\ub{}GB} (\lid{L3604}) to any commutative ring \lid{smc\ub{}CommRingCore R} (not restricted to characteristic $2$), prove exact symplectic orthogonality $\langle G_A, \Omega G_B \rangle = 0$ (\lid{pohS14\ub{}haah\ub{}symplectic\ub{}orthogonality\ub{}ring}, \lid{L3616}; and \lid{pohS14\ub{}haah\ub{}symplectic\ub{}orthogonality\ub{}f2}, \lid{L3673}), and establish the Type-II No-Axis-Lineon theorem \lid{pohS14\ub{}haah\ub{}no\ub{}axis\ub{}lineon\ub{}dipoles} (\lid{L3829}): any rigid $1$D axis-hop dipole $(d_a,d_b)$ at $(0,0,0)$ paired with $(-d_a,-d_b)$ at $(1,0,0)$, $(0,1,0)$, or $(0,0,1)$ that commutes with both $G_A$ and $G_B$ must vanish identically ($d_a = d_b = 0$).
 
 \subsection{Sparse Laurent Convolution and Arbitrary-Torus \texorpdfstring{$(L_x,L_y,L_z)$}{(Lx,Ly,Lz)} Stabilizer Theory}
 
@@ -588,17 +594,17 @@ theorem haah_torus_commutativity_all_L (Lx Ly Lz : Nat)
 theorem haah_torus_no_weight1_or_adjacent_weight2_undetectable_error
     (L : Nat) (hL : 3 ≤ L) :
     let hLpos : 0 < L := Nat.lt_of_lt_of_le (Nat.zero_lt_succ 2) hL
-    (∀ (q : m192_LatticeSite L) (e : m192_Pauli),
+    (∀ (q : poh_LatticeSite L) (e : poh_Pauli),
       (e.a = true ∨ e.b = true) →
-      ∃ p : m192_LatticeSite L,
-        m192_haahSynA L hLpos q p e = true ∨
-        m192_haahSynB L hLpos q p e = true) ∧
-    (∀ (q1 q2 : m192_LatticeSite L) (e1 e2 : m192_Pauli), ... →
-      ∃ p : m192_LatticeSite L,
-        xor (m192_haahSynA L hLpos q1 p e1)
-            (m192_haahSynA L hLpos q2 p e2) = true ∨
-        xor (m192_haahSynB L hLpos q1 p e1)
-            (m192_haahSynB L hLpos q2 p e2) = true)
+      ∃ p : poh_LatticeSite L,
+        poh_haahSynA L hLpos q p e = true ∨
+        poh_haahSynB L hLpos q p e = true) ∧
+    (∀ (q1 q2 : poh_LatticeSite L) (e1 e2 : poh_Pauli), ... →
+      ∃ p : poh_LatticeSite L,
+        xor (poh_haahSynA L hLpos q1 p e1)
+            (poh_haahSynA L hLpos q2 p e2) = true ∨
+        xor (poh_haahSynB L hLpos q1 p e1)
+            (poh_haahSynB L hLpos q2 p e2) = true)
 \end{lstlisting}
 
 \begin{theorem}[Arbitrary-$L$ Torus Haah Stabilizer, Distance, Equivariance \& Logical Qubit Laws; \lid{PolytopesOctonionsHaahCode.lean}]
@@ -607,7 +613,7 @@ For Haah's cubic code on periodic $3$-tori:
 \begin{enumerate}
   \item \textbf{All-$(L_x,L_y,L_z)$ Symplectic Commutativity} (\lid{haah\ub{}torus\ub{}commutativity\ub{}all\ub{}L} \lid{L18260}, \lid{haah\ub{}syndromeZ\ub{}of\ub{}SX\ub{}zero} \lid{L18275}): Both $S_X \circ S_Z^\dagger = 0$ and $S_Z \circ S_X^\dagger = 0$ preserve arbitrary $(L_x,L_y,L_z)$-periodicity and vanish identically.
   \item \textbf{Universal Weight-$4$ Single-Site Syndrome ($d \ge 2$ for all $L \ge 2$)} (\lid{haah\ub{}single\ub{}site\ub{}error\ub{}nonzero\ub{}syndrome\ub{}weight}, \lid{L18362}): On finite modular tori $(\mathbb{Z}/L\mathbb{Z})^3$ ($L \ge 2$), every non-identity single-site Pauli $(e_{X1}, e_{X2}, e_{Z1}, e_{Z2})$ excites at least $4$ pairwise-distinct stabilizer checks in \lid{finSyndromeZ} or \lid{finSyndromeX} (matching box check \lid{haah\ub{}1local\ub{}Z1\ub{}weight\ub{}4}, \lid{L18302}).
-  \item \textbf{Translation Equivariance for All $L > 0$} (\lid{m192\ub{}haah\ub{}syndrome\ub{}translation\ub{}equivariant}, \lid{L19217}): Shifting both error site $q$ and anchor $p$ by any $t \in (\mathbb{Z}/L\mathbb{Z})^3$ leaves \lid{m192\ub{}haahSynA} (\lid{L18990}) and \lid{m192\ub{}haahSynB} (\lid{L19008}) invariant.
+  \item \textbf{Translation Equivariance for All $L > 0$} (\lid{poh\ub{}haah\ub{}syndrome\ub{}translation\ub{}equivariant}, \lid{L19217}): Shifting both error site $q$ and anchor $p$ by any $t \in (\mathbb{Z}/L\mathbb{Z})^3$ leaves \lid{poh\ub{}haahSynA} (\lid{L18990}) and \lid{poh\ub{}haahSynB} (\lid{L19008}) invariant.
   \item \textbf{No Weight-$1$ or Adjacent/Diagonal Weight-$2$ Undetectable Errors for All $L \ge 3$} (\lid{haah\ub{}torus\ub{}no\ub{}weight1\ub{}or\ub{}adjacent\ub{}weight2\ub{}undetectable\ub{}error}, \lid{L19245}): For every $L \ge 3$, every nonzero single-site error $e$ at $q$ triggers anchor $p = q$, and every pair of nonzero errors $(e_1,e_2)$ at sites $q_1,q_2$ separated by $(1,0,0)$, $(0,1,0)$, $(0,0,1)$, or $(1,1,1)$ triggers anchor $p = q_2$.
   \item \textbf{Concrete $L=2$ Non-Trivial Logical Qubit Pair} (\lid{haah\ub{}L2\ub{}nontrivial\ub{}logical\ub{}qubit\ub{}pair}, \lid{L18667}): On the $16$-qubit $(\mathbb{Z}/2\mathbb{Z})^3$ torus, $X_L = 1 + yz$ and $Z_L = 1 + x + y + z$ on qubit $1$ commute with every stabilizer yet anti-commute with each other (\lid{finSymplecticInner haahL2\ub{}XL haahL2\ub{}ZL = true}), certifying $k(2) \ge 1$ inside the kernel.
 \end{enumerate}
@@ -626,17 +632,20 @@ For~(1), sparse XOR-shift convolution commutes on arbitrary fields (\lid{actPoly
 Scaling zero-axiom algebraic topology and spectral graph theory to $42{,}064$ lines in stock \texttt{Init}-only Lean 4.15.0 reveals three recurring design idioms:
 \begin{itemize}
   \item \textbf{Structural Recursion over Finite Quotients:} Defining \lid{detMat} via Laplace minors and \lid{sumSubsets} via binary mask splitting avoids \texttt{Finset} quotients and symmetric-group sign proofs completely, allowing direct inductive proofs of Cramer's rule and deletion--contraction without \texttt{Quot.sound}.
-  \item \textbf{Pointwise} \lid{VecEq} \textbf{and Explicit Setoids:} Replacing function equality with \lid{VecEq} and quotient groups with explicit Setoid relations (\lid{RingHomologous0}, \lid{RingHomologousSucc}, \lid{rp2SimplicialH1Setoid}, \lid{m191\ub{}H1Setoid0}) eliminates both \texttt{funext} and \texttt{Quot.sound} while preserving constructive witnesses.
-  \item \textbf{Ring-Polymorphic Abstraction} (\lid{m177\ub{}CommRingCore}): Expressing CW chain homotopy, $E_8$ inversion, Borromean Magnus holonomy, Haah single-cell orthogonality, and Prouhet--Thue--Morse cancellation over a single record of ring operations allows immediate specialization to \texttt{Int}, \lid{FieldLeanRat}, \lid{ComplexExt}, and \lid{GF5} with zero proof duplication.
+  \item \textbf{Pointwise} \lid{VecEq} \textbf{and Explicit Setoids:} Replacing function equality with \lid{VecEq} and quotient groups with explicit Setoid relations (\lid{RingHomologous0}, \lid{RingHomologousSucc}, \lid{rp2SimplicialH1Setoid}, \lid{hdl\ub{}H1Setoid0}) eliminates both \texttt{funext} and \texttt{Quot.sound} while preserving constructive witnesses.
+  \item \textbf{Ring-Polymorphic Abstraction} (\lid{smc\ub{}CommRingCore}): Expressing CW chain homotopy, $E_8$ inversion, Borromean Magnus holonomy, Haah single-cell orthogonality, and Prouhet--Thue--Morse cancellation over a single record of ring operations allows immediate specialization to \texttt{Int}, \lid{FieldLeanRat}, \lid{ComplexExt}, and \lid{GF5} with zero proof duplication.
 \end{itemize}
 
-\subsection{Two-Tier Automated Kernel Audit and Companion Empirical Cross-Checks}
+\subsection{Pass-0 Kernel Replay, Two-Tier Audit \& Empirical Benchmarks}
 
-Repository-wide soundness is verified automatically in CI across two independent kernel and static-analysis tiers:
+Repository-wide soundness is verified automatically across two independent kernel and static-analysis tiers anchored by our compiled metaprogram \lid{FieldLean/Audit/DiscoveryCli.lean} ($1{,}800$ lines):
 \begin{enumerate}
-  \item \textbf{Tier 1 ---} \texttt{trustLevel := 0} \textbf{Kernel Reflection ($15$ Pass-5 Gates):} \lid{FieldLean/Audit/DiscoveryCli.lean} loads the compiled environment of \lid{FieldLean.All} ($113$ canonical \texttt{.lean} files, $31{,}422$ deduplicated library constants, $273{,}891$ dependency edges) at \texttt{trustLevel := 0}, runs \texttt{CollectAxioms.collect} over \emph{every} declaration, and enforces all $15$ Pass-5 hygiene gates: $0$ axioms (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), $0$ \texttt{native\_decide}/\texttt{unsafe}/\texttt{implemented\_by}, $0$ unused or echoed \texttt{Prop} binders, $0$ syntactic tautology conjuncts, $0$ closed arithmetic stub declarations, $0$ global or private duplicate theorem types under \lid{canonDefEqType} (\lid{DiscoveryCli.lean:651}), and $0$ dead imports.
-  \item \textbf{Tier 2 --- $12$-Gate Structural/Semantic Verifier:} \lid{verification/scripts/verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py} audits $260/260$ law structures with $0$ findings, complemented by $391$ \texttt{\#print axioms} checks in \lid{FieldLean/Audit/AxiomAudit.lean}.
+  \item \textbf{Tier 1 --- Pass-0 Independent Kernel Replay (\texttt{--replay-kernel}) \& 15-Gate Reflection:} Because \texttt{importModules} trusts precompiled \texttt{.olean} payloads unless terms are re-typechecked~\cite{lean4checker}, Pass~0 (\lid{DiscoveryCli.lean:1126}) initializes a fresh stock \texttt{Init}/\texttt{Std}/\texttt{Lean} environment and replays every project \texttt{ConstantInfo} via \texttt{Lean.Environment.replay}. Loaded at \texttt{trustLevel := 0}, Pass~4 runs \texttt{CollectAxioms.collect} on $100\%$ of constants (public and private), and Pass~5 enforces all $15$ hygiene gates: $0$ axioms (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), $0$ \texttt{native\_decide}/\texttt{unsafe}/\texttt{implemented\_by}, $0$ unused or echoed \texttt{Prop} binders, $0$ syntactic tautology conjuncts, $0$ closed arithmetic stub declarations, $0$ global or private duplicate theorem types under \lid{canonDefEqType} (\lid{DiscoveryCli.lean:655}), $0$ \texttt{OfNat} coercion violations, and $0$ dead imports.
+  \item \textbf{Tier 2 --- $12$-Gate Structural/Semantic Verifier:} \lid{verification/scripts/verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py} ($1{,}722$ lines) audits $260/260$ law structures across all $113$ canonical files ($585{,}216$ lines, $10$ Lake libraries, $8{,}446$ public theorems) with $0$ findings, complemented by $399$ explicit \texttt{\#print axioms} checks in \lid{FieldLean/Audit/AxiomAudit.lean}.
 \end{enumerate}
+
+\paragraph{Live Empirical Replay and Audit Measurements.}
+On stock Lean 4.15.0 (\texttt{-DwarningAsError=true --tstack=131072}), Pass-0 \texttt{Lean.Environment.replay} independently re-typechecks all $28{,}086$ raw transitive constants of the $3$-file \lid{FieldLean/Topology/} cluster in $81.5\,\mathrm{s}$ ($96.2\,\mathrm{s}$ total including Passes~1--5 across $9{,}824$ audited constants and $63{,}394$ internal edges, $0$ replay errors, $0$ axioms, $0$ hygiene findings). At full repository scale (\lid{FieldLean.All}), Pass~0 replays all $97{,}591$ raw constants in $148.5\,\mathrm{s}$ with $0$ errors across $31{,}499$ unified audited constants ($26{,}077$ public + $5{,}422$ private), $18{,}205$ \texttt{HardwareSpecs} constants, and $274{,}700$ internal edges (Table~\ref{tab:topo_audit}).
 
 \paragraph{External Empirical Cross-Checks (Non-TCB).}
 Outside the Lean proof kernel, two companion Python test suites independently cross-check concrete numerical instances and circuit analogues of the topology theorems: \lid{verification/simulator/checks/check\ub{}higher\ub{}dim\ub{}topology\ub{}links\ub{}sheaves\ub{}fractons.py} (covering $20$ tracks plus \texttt{Pack 84}, $10/10$ \texttt{ngspice-39} netlists) and \lid{verification/simulator/checks/check\ub{}polytopes\ub{}octonions\ub{}haah\ub{}3dic\ub{}foundry.py} (covering $50$ suites plus \texttt{Pack 85}, $20/20$ \texttt{ngspice-39} netlists)---a combined $30/30$ passing \texttt{ngspice} topology decks within the broader $533/533$ \texttt{pytest} suite. We explicitly classify these Python and \texttt{ngspice} runs as external empirical cross-checks rather than kernel-verified executables.
@@ -667,24 +676,28 @@ Lean-QEC~\cite{Ehatamm2026} & Lean 4 & Mathlib4 axioms & No & No & No & CSS / BB
 \begin{table}[t]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{1.14}
+\renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\columnwidth}{@{}Y r@{}}
 \toprule
-\textbf{Audit / Verification Metric (FieldLean} \texttt{v2.0.1}\textbf{)} & \textbf{Verified Result} \\
+\textbf{Kernel Replay \& Audit Metric (FieldLean} \texttt{v2.0.1}\textbf{)} & \textbf{Measured Result} \\
 \midrule
-Toolchain & Lean 4.15.0 (\texttt{Init}-only) \\
-Compiler flags & \texttt{-DwarningAsError=true --tstack=131072} \\
-Topology modules / lines & 3 modules / 42{,}064 lines \\
+Toolchain \& flags & Lean 4.15.0 (\texttt{-DwarningAsError=true}) \\
+Topology cluster (modules / lines) & 3 files / 42{,}064 lines \\
 Topology theorems (pub / priv) & 996 / 578 (1{,}574 total) \\
 Topology definitions / structures & 1{,}267 \\
-Full \lid{FieldLean.All} constants / edges & 31{,}422 / 273{,}891 \\
-Kernel axioms (\texttt{trustLevel := 0}) & \textbf{0} (\texttt{propext}=\texttt{Quot}=\texttt{choice}=0) \\
-15-gate Pass-5 kernel hygiene findings & \textbf{0} \\
-12-gate zero-postulation audit & 260 / 260 structures PASS \\
-Companion empirical \texttt{ngspice} (Packs 84--85) & 30 / 30 decks PASS (non-TCB) \\
+Topology Pass-0 replay & \textbf{28{,}086} raw consts in \textbf{81.5\,s} (0 err) \\
+Topology Pass~0 + Passes~1--5 & \textbf{96.2\,s} (9{,}824 consts / 63{,}394 edges) \\
+\midrule
+Repo totals (files / lines / libs) & 113 files / 585{,}216 lines / 10 libs \\
+\lid{FieldLean.All} consts / edges & 31{,}499 (26{,}077p + 5{,}422r) / 274{,}700 \\
+\texttt{HardwareSpecs} / pub thms & 18{,}205 consts / 8{,}446 pub thms \\
+\lid{FieldLean.All} Pass-0 replay & \textbf{97{,}591} raw consts in \textbf{148.5\,s} (0 err) \\
+Kernel axioms / Pass-5 findings & \textbf{0} axioms / \textbf{0} findings \\
+12-gate static / \lid{AxiomAudit} & 260/260 PASS / 399 \texttt{\#print axioms} \\
+Companion \texttt{ngspice} (Packs 84--85) & 30/30 decks PASS (non-TCB) \\
 \bottomrule
 \end{tabularx}
-\caption{Verified kernel, audit, and empirical cross-check metrics for the \lid{FieldLean/Topology/} suite in \textsc{FieldLean} (\texttt{v2.0.1}).}
+\caption{Live Pass-0 independent kernel replay (\texttt{--replay-kernel}), \lid{DiscoveryCli.lean} ($1{,}800$ lines) audit, and empirical cross-check metrics for \lid{FieldLean/Topology/} and \lid{FieldLean.All} (\textsc{FieldLean} \texttt{v2.0.1}).}
 \label{tab:topo_audit}
 \end{table}
 
@@ -700,6 +713,7 @@ A transparent delineation of boundaries clarifies what is---and is not---proved 
   \item \textbf{Haah Code Distance Bounds vs.\ Full Fractal Scaling:} Theorem~\ref{thm:haah_torus} proves arbitrary-$(L_x,L_y,L_z)$ commutativity, shift equivariance, universal $d \ge 2$ ($L \ge 2$), exclusion of weight-$1$ and adjacent/body-diagonal weight-$2$ undetectable errors ($L \ge 3$), and $k(2) \ge 1$. Proving the full asymptotic fractal code-distance lower bound $d(L) = \Omega(L^\alpha)$~\cite{BravyiHaah2011} or closed-form $k(L)$ for arbitrary $L$ remains open future work.
   \item \textbf{Asymptotic Complexity of Specification Definitions:} While \lid{kronSolve} executes in $O(n^3)$ field operations, \lid{detMat} ($O(n!)$ Laplace recursion) and \lid{kirchhoffTreePoly} ($2^E$ boolean mask enumeration) are designed for certified mathematical equivalence and exact small-witness kernel evaluation (e.g., Wheatstone $n=3, E=5$), not large-scale numerical determinant computation.
   \item \textbf{Setoid Rewriting Ergonomics:} Eliminating \texttt{Quot.sound} and \texttt{funext} requires explicit congruence arguments (\lid{VecEq}, \lid{detMat\ub{}congr}, \lid{RingHomologousSucc}) rather than definitional substitution, trading proof brevity for a minimal TCB.
+  \item \textbf{Kernel Trust Boundary \& Bounded Pass-5 Heuristics:} Pass-0 \texttt{Lean.Environment.replay}~\cite{lean4checker} eliminates \texttt{.olean} tampering inside stock Lean 4.15.0's C++ kernel, while independent external-kernel replay (e.g., \texttt{Lean4Lean}~\cite{Carneiro2026} or \texttt{lean4export}+\texttt{nanoda\_lib}~\cite{lean4exportNanoda}) remains orthogonal and complementary. Likewise, whereas Pass~0 and Pass~4 (\texttt{CollectAxioms}) are exact, Pass-5 canonicalization and symbolic \texttt{OfNat} auditing operate with bounded fuel ($14$ and $140$, respectively).
 \end{enumerate}
 
 Future work includes formalizing Mayer--Vietoris exact sequences via Setoid connecting homomorphisms, extending \lid{detMat} to certified Bareiss fraction-free $O(n^3)$ elimination, and mechanizing polynomial-ideal Gr\"obner/fractal energy-barrier bounds for Type-II fracton codes.
@@ -716,22 +730,23 @@ On the higher-dimensional geometry and quantum-code side, classical foundations 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have presented \lid{FieldLean/Topology/} (\texttt{v2.0.1}), a $42{,}064$-line, $1{,}574$-theorem zero-axiom formalization in stock \texttt{Init}-only Lean 4.15.0 unifying spectral graph theory, cellular algebraic topology, higher-dimensional geometric lattices, and $3$D fracton quantum stabilizer codes. By replacing permutation-sum determinants with recursive Laplace minors, quotient homology with ring-polymorphic Setoid CW homotopy towers, and fixed-size stabilizer checks with sparse Laurent convolution over $\mathbb{F}_2[x^{\pm 1},y^{\pm 1},z^{\pm 1}]$, we establish general-$(n,E)$ Kirchhoff Matrix-Tree and Two-Tree effective-resistance laws, integral $\RPtwo$ order-$2$ torsion invariance, $3$-regular hyperbolic expansion, unimodular $E_8$ and projective-plane invariants, and arbitrary-$L$ Haah cubic-code theorems under a \texttt{trustLevel := 0} zero-axiom audit.
+We have presented \lid{FieldLean/Topology/} (\texttt{v2.0.1}), a $42{,}064$-line, $1{,}574$-theorem zero-axiom formalization in stock \texttt{Init}-only Lean 4.15.0 unifying spectral graph theory, cellular algebraic topology, higher-dimensional geometric lattices, and $3$D fracton quantum stabilizer codes. By replacing permutation-sum determinants with recursive Laplace minors, quotient homology with ring-polymorphic Setoid CW homotopy towers, and fixed-size stabilizer checks with sparse Laurent convolution over $\mathbb{F}_2[x^{\pm 1},y^{\pm 1},z^{\pm 1}]$, we establish general-$(n,E)$ Kirchhoff Matrix-Tree and Two-Tree effective-resistance laws, integral $\RPtwo$ order-$2$ torsion invariance, $3$-regular hyperbolic expansion, unimodular $E_8$ and projective-plane invariants, and arbitrary-$L$ Haah cubic-code theorems under Pass-0 \texttt{Lean.Environment.replay} ($28{,}086$ transitive constants replayed in $81.5\,\mathrm{s}$, $0$ errors) and a \texttt{trustLevel := 0} zero-axiom audit.
 
 % =============================================================================
 \section*{Statements and Declarations}
 
 \paragraph{Data and Artifact Availability.}
-All Lean 4.15.0 sources ($113$ files, Apache-2.0 license), kernel audit tools, and verification suites are publicly archived at GitHub (\url{https://github.com/ai-personas/field-lean}), Zenodo (Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage (\texttt{\footnotesize swh:1:snp:\allowbreak{}947491c85374440b\allowbreak{}d9f76d3946fb6290\allowbreak{}e1b499f9}), reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit}.
+All Lean 4.15.0 sources ($113$ files, Apache-2.0 license), kernel audit tools, and verification suites are publicly archived at GitHub (\url{https://github.com/ai-personas/field-lean}), Zenodo (Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage (\texttt{\footnotesize swh:1:snp:\allowbreak{}947491c85374440b\allowbreak{}d9f76d3946fb6290\allowbreak{}e1b499f9}), reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel}.
 
 \paragraph{Funding and Competing Interests.}
 This research received no external funding. The author declares no competing financial or non-financial interests.
 
 \paragraph{Acknowledgments and AI Assistance Disclosure.}
-Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean 4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility for the manuscript.
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently replayed and checked from first principles by stock Lean 4.15.0 (\texttt{Lean.Environment.replay}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility for the manuscript.
 
 % =============================================================================
-\begin{thebibliography}{28}\footnotesize\setlength{\itemsep}{0.9pt}
+{\emergencystretch=2.0em
+\begin{thebibliography}{31}\fontsize{7.8}{8.9}\selectfont\setlength{\itemsep}{0.2pt}\setlength{\parskip}{0pt}
 \bibitem{AlloucheShallit1999}
 J.-P.~Allouche and J.~Shallit, ``The ubiquitous Prouhet--Thue--Morse sequence,'' in \emph{Sequences and Their Applications (SETA '98)}, Springer, London, 1999, pp.~1--16.
 
@@ -740,6 +755,9 @@ J.~C.~Baez, ``The octonions,'' \emph{Bull.\ Amer.\ Math.\ Soc.}, vol.~39, no.~2,
 
 \bibitem{BravyiHaah2011}
 S.~Bravyi and J.~Haah, ``Energy landscape of 3D spin Hamiltonians with topological order,'' \emph{Phys.\ Rev.\ Lett.}, vol.~107, no.~15, p.~150504, 2011.
+
+\bibitem{Carneiro2026}
+M.~Carneiro, ``Lean4Lean: Verifying a typechecker for Lean, in Lean,'' in \emph{Proc.\ TYPES 2025}, LIPIcs, vol.~384, pp.~2:1--2:23, Schloss Dagstuhl, 2026 (doi: 10.4230/LIPIcs.TYPES.2025.2).
 
 \bibitem{ChaikenKleitman1978}
 S.~Chaiken and D.~J.~Kleitman, ``Matrix tree theorems,'' \emph{J.\ Combin.\ Theory Ser.\ A}, vol.~24, no.~3, pp.~377--381, 1978.
@@ -789,6 +807,12 @@ K.~Hietala, R.~Rand, S.-H.~Hung, X.~Wu, and M.~Hicks, ``A verified optimizer for
 \bibitem{Kirchhoff1847}
 G.~Kirchhoff, ``Ueber die Aufl\"osung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Str\"ome gef\"uhrt wird,'' \emph{Annalen der Physik und Chemie}, vol.~72, no.~12, pp.~497--508, 1847.
 
+\bibitem{lean4checker}
+K.~Morrison and Lean FRO, ``\texttt{lean4checker}: Replay \texttt{.olean} files through the Lean 4 kernel,'' \url{https://github.com/leanprover/lean4checker}, 2024.
+
+\bibitem{lean4exportNanoda}
+Lean FRO and A.~Karan, ``\texttt{lean4export} and \texttt{nanoda\_lib}: Kernel declaration exporter and external Rust typechecker for Lean 4,'' \url{https://github.com/leanprover/lean4export} and \url{https://github.com/ammkrn/nanoda_lib}, 2024--2025.
+
 \bibitem{Lim2020}
 L.-H.~Lim, ``Hodge Laplacians on graphs,'' \emph{SIAM Rev.}, vol.~62, no.~3, pp.~685--715, 2020.
 
@@ -816,4 +840,5 @@ W.~T.~Tutte, ``A contribution to the theory of chromatic polynomials,'' \emph{Ca
 \bibitem{VijayHaahFu2016}
 S.~Vijay, J.~Haah, and L.~Fu, ``Fracton topological order, generalized lattice gauge theory, and duality,'' \emph{Phys.\ Rev.\ B}, vol.~94, no.~23, p.~235157, 2016.
 \end{thebibliography}
+}
 \end{document}

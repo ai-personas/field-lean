@@ -14,13 +14,13 @@ universe u
 # FieldLean.Emergent.Lift04
 
 Slice 4 of 10: Discrete Maxwell-Poynting Complex, Open Torsion, Faraday Two-Capacitor
-Loop, and Raw Network Dynamics lifted to universal commutative rings (`m177_CommRingCore R`),
+Loop, and Raw Network Dynamics lifted to universal commutative rings (`smc_CommRingCore R`),
 unordered fields (`NonOrderedField K`), finite Galois field `GF5`, and Weil 2-jets
-(`m186d_Jet2 R`, `m186d_Jet2 K`, `m186d_Jet2 GF5`).
+(`cotsJet_Jet2 R`, `cotsJet_Jet2 K`, `cotsJet_Jet2 GF5`).
 
 Covers all 31 assigned order-free theorems/projections across four families:
 1. `ExperimentalFieldComplex` & root Maxwell theorems (9)
-2. `m154_OpenTorsionFieldComplex` (4)
+2. `cochTr_OpenTorsionFieldComplex` (4)
 3. `RawWireExperiment`, `RawTwoCapLaws` & Faraday loop theorems (11)
 4. `RawNetworkDynamics` (7)
 -/
@@ -31,16 +31,16 @@ Covers all 31 assigned order-free theorems/projections across four families:
 
 
 
-private def lift04_ringSq {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
+private def lift04_ringSq {R : Type u} (C : smc_CommRingCore R) (x : R) : R :=
   C.mul x x
 
 /-! ## Section 2: Lifted Discrete Maxwell-Poynting Complex & Open Torsion (Groups 1 & 2, 13 items) -/
 
 /-- Ring-generic discrete De Rham field complex lifting `ExperimentalFieldComplex`
-    to any commutative ring core `C : m177_CommRingCore R`. Preserves all 6 core
+    to any commutative ring core `C : smc_CommRingCore R`. Preserves all 6 core
     fields/laws: `div_congr`, `curlStar_congr`, `div_add`, `curlStar_zero`,
     `nilpotent_div_curlStar`, and `curl_adjoint`. -/
-structure lift04_RingFieldComplex {R : Type u} (C : m177_CommRingCore R) (N0 N1 N2 : Nat) where
+structure lift04_RingFieldComplex {R : Type u} (C : smc_CommRingCore R) (N0 N1 N2 : Nat) where
   divOp    : (Fin N1 → R) → (Fin N0 → R)
   curlOp   : (Fin N1 → R) → (Fin N2 → R)
   curlStar : (Fin N2 → R) → (Fin N1 → R)
@@ -55,10 +55,10 @@ structure lift04_RingFieldComplex {R : Type u} (C : m177_CommRingCore R) (N0 N1 
   curl_adjoint           : ∀ (H : Fin N2 → R) (E : Fin N1 → R),
                              univRingDot C H (curlOp E) = univRingDot C (curlStar H) E
 
-/-- Ring-generic open-torsion field complex lifting `m154_OpenTorsionFieldComplex`
-    to any commutative ring core `C : m177_CommRingCore R`. Preserves `div_congr`,
+/-- Ring-generic open-torsion field complex lifting `cochTr_OpenTorsionFieldComplex`
+    to any commutative ring core `C : smc_CommRingCore R`. Preserves `div_congr`,
     `curlStar_congr`, `curlStar_zero`, `div_curlStar_torsion`, and `open_curl_adjoint`. -/
-structure lift04_RingOpenTorsionComplex {R : Type u} (C : m177_CommRingCore R) (N0 N1 N2 : Nat) where
+structure lift04_RingOpenTorsionComplex {R : Type u} (C : smc_CommRingCore R) (N0 N1 N2 : Nat) where
   divOp        : (Fin N1 → R) → (Fin N0 → R)
   curlOp       : (Fin N1 → R) → (Fin N2 → R)
   curlStar     : (Fin N2 → R) → (Fin N1 → R)
@@ -78,7 +78,7 @@ structure lift04_RingOpenTorsionComplex {R : Type u} (C : m177_CommRingCore R) (
                              C.sub (univRingDot C (curlStar H) E) (boundaryFlux H E)
 
 /-- Canonical embedding of a closed `lift04_RingFieldComplex` into an open-torsion complex. -/
-def lift04_fromRingFieldComplex {R : Type u} {C : m177_CommRingCore R} {N0 N1 N2 : Nat}
+def lift04_fromRingFieldComplex {R : Type u} {C : smc_CommRingCore R} {N0 N1 N2 : Nat}
     (X : lift04_RingFieldComplex C N0 N1 N2) : lift04_RingOpenTorsionComplex C N0 N1 N2 where
   divOp := X.divOp
   curlOp := X.curlOp
@@ -95,7 +95,7 @@ def lift04_fromRingFieldComplex {R : Type u} {C : m177_CommRingCore R} {N0 N1 N2
     exact X.curl_adjoint H E
 
 /-- Canonical projection recovering a closed `lift04_RingFieldComplex` when torsion and boundary flux vanish. -/
-def lift04_toRingFieldComplex {R : Type u} {C : m177_CommRingCore R} {N0 N1 N2 : Nat}
+def lift04_toRingFieldComplex {R : Type u} {C : smc_CommRingCore R} {N0 N1 N2 : Nat}
     (Y : lift04_RingOpenTorsionComplex C N0 N1 N2)
     (h_tor : ∀ (H : Fin N2 → R) (v : Fin N0), Y.torsionOp H v = C.zero)
     (h_bnd : ∀ (H : Fin N2 → R) (E : Fin N1 → R), Y.boundaryFlux H E = C.zero) :
@@ -111,8 +111,8 @@ def lift04_toRingFieldComplex {R : Type u} {C : m177_CommRingCore R} {N0 N1 N2 :
   curl_adjoint := fun H E => by
     rw [Y.open_curl_adjoint H E, h_bnd H E, lift01_ring_sub_zero C]
 
-/-- Lifted `root_continuity_from_ampere_gauss` over any `m177_CommRingCore R`. -/
-theorem lift04_ring_continuity_from_ampere_gauss {R : Type u} (C : m177_CommRingCore R)
+/-- Lifted `root_continuity_from_ampere_gauss` over any `smc_CommRingCore R`. -/
+theorem lift04_ring_continuity_from_ampere_gauss {R : Type u} (C : smc_CommRingCore R)
     {N0 N1 N2 : Nat} (X : lift04_RingFieldComplex C N0 N1 N2)
     (H : Fin N2 → R) (J dD : Fin N1 → R) (drho : Fin N0 → R)
     (h_ampere_maxwell : ∀ e : Fin N1, X.curlStar H e = C.add (J e) (dD e))
@@ -125,9 +125,9 @@ theorem lift04_ring_continuity_from_ampere_gauss {R : Type u} (C : m177_CommRing
   rw [X.div_add J dD v, h_gauss_rate v, C.add_comm] at h0
   exact h0
 
-/-- Lifted `m154` open-torsion continuity anomaly over any `m177_CommRingCore R`:
+/-- Lifted `m154` open-torsion continuity anomaly over any `smc_CommRingCore R`:
     `drho v + divOp J v = torsionOp H v`. -/
-theorem lift04_open_torsion_continuity_anomaly {R : Type u} (C : m177_CommRingCore R)
+theorem lift04_open_torsion_continuity_anomaly {R : Type u} (C : smc_CommRingCore R)
     {N0 N1 N2 : Nat} (Y : lift04_RingOpenTorsionComplex C N0 N1 N2)
     (H : Fin N2 → R) (J dD : Fin N1 → R) (drho : Fin N0 → R)
     (h_ampere_maxwell : ∀ e : Fin N1, Y.curlStar H e = C.add (J e) (dD e))
@@ -140,8 +140,8 @@ theorem lift04_open_torsion_continuity_anomaly {R : Type u} (C : m177_CommRingCo
   rw [Y.div_add J dD v, h_gauss_rate v, C.add_comm] at h0
   exact h0
 
-/-- Lifted `root_poynting_identity` over any `m177_CommRingCore R`. -/
-theorem lift04_ring_poynting_identity {R : Type u} (C : m177_CommRingCore R)
+/-- Lifted `root_poynting_identity` over any `smc_CommRingCore R`. -/
+theorem lift04_ring_poynting_identity {R : Type u} (C : smc_CommRingCore R)
     {N0 N1 N2 : Nat} (X : lift04_RingFieldComplex C N0 N1 N2)
     (E J dD dJ eta Lambda : Fin N1 → R) (H dB : Fin N2 → R)
     (h_faraday : ∀ f : Fin N2, X.curlOp E f = C.neg (dB f))
@@ -219,9 +219,9 @@ theorem lift04_ring_poynting_identity {R : Type u} (C : m177_CommRingCore R)
     _ = C.add (C.add (C.add D K) A) B := (C.add_assoc (C.add D K) A B).symm
     _ = C.zero := h_zero
 
-/-- Lifted `m154` open-torsion Poynting energy-flux balance over any `m177_CommRingCore R`:
+/-- Lifted `m154` open-torsion Poynting energy-flux balance over any `smc_CommRingCore R`:
     internal storage + kinetic + ohmic dissipation equals inward aperture `boundaryFlux H E`. -/
-theorem lift04_open_torsion_poynting_anomaly {R : Type u} (C : m177_CommRingCore R)
+theorem lift04_open_torsion_poynting_anomaly {R : Type u} (C : smc_CommRingCore R)
     {N0 N1 N2 : Nat} (Y : lift04_RingOpenTorsionComplex C N0 N1 N2)
     (E J dD dJ eta Lambda : Fin N1 → R) (H dB : Fin N2 → R)
     (h_faraday : ∀ f : Fin N2, Y.curlOp E f = C.neg (dB f))
@@ -300,8 +300,8 @@ theorem lift04_open_torsion_poynting_anomaly {R : Type u} (C : m177_CommRingCore
     _ = C.add (C.add (C.add D K) A) B := (C.add_assoc (C.add D K) A B).symm
     _ = F := h_sum
 
-/-- Lifted `root_ampere_nonzero_B` over any `m177_CommRingCore R` (using `invMu0` in place of `1/mu0`). -/
-theorem lift04_ring_ampere_nonzero_B {R : Type u} (C : m177_CommRingCore R)
+/-- Lifted `root_ampere_nonzero_B` over any `smc_CommRingCore R` (using `invMu0` in place of `1/mu0`). -/
+theorem lift04_ring_ampere_nonzero_B {R : Type u} (C : smc_CommRingCore R)
     {N0 N1 N2 : Nat} (X : lift04_RingFieldComplex C N0 N1 N2)
     (invMu0 : R) (B_u : Fin N2 → R) (u : Fin N1 → R) (e0 : Fin N1)
     (h_u_nz : u e0 ≠ C.zero)
@@ -319,10 +319,10 @@ theorem lift04_ring_ampere_nonzero_B {R : Type u} (C : m177_CommRingCore R)
 
 /-- Weil 2-Jet Ørsted-Ampère non-zero magnetic field theorem: even a pure first-order (`ε`)
     or second-order (`ε²`) current perturbation forces a non-zero 2-jet magnetic field `B_u`. -/
-theorem lift04_jet2_ampere_nonzero_B_perturb {R : Type u} (C : m177_CommRingCore R)
+theorem lift04_jet2_ampere_nonzero_B_perturb {R : Type u} (C : smc_CommRingCore R)
     {N0 N1 N2 : Nat} (X : lift04_RingFieldComplex (disc_ringJet2CommRingCore C) N0 N1 N2)
-    (invMu0 : m186d_Jet2 R) (B_u : Fin N2 → m186d_Jet2 R)
-    (u : Fin N1 → m186d_Jet2 R) (e0 : Fin N1)
+    (invMu0 : cotsJet_Jet2 R) (B_u : Fin N2 → cotsJet_Jet2 R)
+    (u : Fin N1 → cotsJet_Jet2 R) (e0 : Fin N1)
     (h_ampere_unit : ∀ e : Fin N1,
       X.curlStar (fun f => disc_ringJet2Mul C (B_u f) invMu0) e = u e)
     (h_perturb_nz : (u e0).d1 ≠ C.zero ∨ (u e0).d2 ≠ C.zero)
@@ -341,7 +341,7 @@ theorem lift04_jet2_ampere_nonzero_B_perturb {R : Type u} (C : m177_CommRingCore
 /-! ## Section 3: Lifted Wire Experiment, Two-Capacitor Faraday Loop & RawNetworkDynamics (Groups 3 & 4, 18 items) -/
 
 /-- Ring-generic `RawWireExperiment` preserving `h_Bf0` and `h_echg` (zero ordering required). -/
-structure lift04_RingWireExperiment {R : Type u} (C : m177_CommRingCore R) (N2 : Nat) where
+structure lift04_RingWireExperiment {R : Type u} (C : smc_CommRingCore R) (N2 : Nat) where
   mu0    : R
   dV     : Fin N2 → R
   B_u    : Fin N2 → R
@@ -375,8 +375,8 @@ structure lift04_RingLoopState (R : Type u) where
 
 /-- Ring-generic `RawTwoCapLaws` preserving all 6 fields: `dq1_eq`, `dq2_eq`, `v1_eq`,
     `v2_eq`, `faraday`, and `biot`. Uses inverse capacitances `invC1, invC2` to stay
-    division-free over arbitrary `m177_CommRingCore R`. -/
-structure lift04_RingTwoCapLaws {R : Type u} (C : m177_CommRingCore R)
+    division-free over arbitrary `smc_CommRingCore R`. -/
+structure lift04_RingTwoCapLaws {R : Type u} (C : smc_CommRingCore R)
     (invC1 invC2 L R_wire : R) (s : lift04_RingLoopState R) : Prop where
   dq1_eq  : s.dq1 = C.neg s.i
   dq2_eq  : s.dq2 = s.i
@@ -385,9 +385,9 @@ structure lift04_RingTwoCapLaws {R : Type u} (C : m177_CommRingCore R)
   faraday : C.sub (C.sub s.v1 s.v2) (C.mul R_wire s.i) = s.dPhi
   biot    : s.dPhi = C.mul L s.di
 
-/-- Lifted `naive_kvl_contradiction` over any `m177_CommRingCore R`:
+/-- Lifted `naive_kvl_contradiction` over any `smc_CommRingCore R`:
     `L = 0, R = 0` contradicts unequal initial capacitor voltages `q1 * invC1 ≠ q2 * invC2`. -/
-theorem lift04_naive_kvl_contradiction {R : Type u} (C : m177_CommRingCore R)
+theorem lift04_naive_kvl_contradiction {R : Type u} (C : smc_CommRingCore R)
     {invC1 invC2 : R} {s : lift04_RingLoopState R}
     (hc_twoCap : lift04_RingTwoCapLaws C invC1 invC2 C.zero C.zero s)
     (h_unequal : C.mul s.q1 invC1 ≠ C.mul s.q2 invC2) :
@@ -406,8 +406,8 @@ theorem lift04_naive_kvl_contradiction {R : Type u} (C : m177_CommRingCore R)
 /-- Weil 2-Jet pure first-order flux-drift KVL contradiction: even when nominal
     flux change vanishes (`s.dPhi.val = 0`), a pure first-order drift `s.dPhi.d1 ≠ 0`
     is impossible under `L = 0, R = 0`. -/
-theorem lift04_jet2_naive_kvl_pure_d1_contradiction {R : Type u} (C : m177_CommRingCore R)
-    {invC1 invC2 : m186d_Jet2 R} {s : lift04_RingLoopState (m186d_Jet2 R)}
+theorem lift04_jet2_naive_kvl_pure_d1_contradiction {R : Type u} (C : smc_CommRingCore R)
+    {invC1 invC2 : cotsJet_Jet2 R} {s : lift04_RingLoopState (cotsJet_Jet2 R)}
     (hc_twoCap : lift04_RingTwoCapLaws (disc_ringJet2CommRingCore C)
       invC1 invC2 (disc_ringJet2Zero C) (disc_ringJet2Zero C) s)
     (h_d1_nz : s.dPhi.d1 ≠ C.zero) :
@@ -418,16 +418,16 @@ theorem lift04_jet2_naive_kvl_pure_d1_contradiction {R : Type u} (C : m177_CommR
       _ = disc_ringJet2Zero C := AlgebraStd.Ring.zero_mul (disc_ringJet2CommRingCore C) s.di
   exact h_d1_nz (congrArg FieldLean.Core.UJet2.d1 h_dphi0)
 
-/-- Lifted `emergent_two_cap_charge_conservation`: `dq1 + dq2 = 0` over any `m177_CommRingCore R`. -/
-theorem lift04_two_cap_charge_conservation {R : Type u} (C : m177_CommRingCore R)
+/-- Lifted `emergent_two_cap_charge_conservation`: `dq1 + dq2 = 0` over any `smc_CommRingCore R`. -/
+theorem lift04_two_cap_charge_conservation {R : Type u} (C : smc_CommRingCore R)
     {invC1 invC2 L R_wire : R} {s : lift04_RingLoopState R}
     (h : lift04_RingTwoCapLaws C invC1 invC2 L R_wire s) :
     C.add s.dq1 s.dq2 = C.zero := by
   rw [h.dq1_eq, h.dq2_eq, C.neg_add_cancel]
 
-/-- Lifted `emergent_two_cap_power_identity` over any `m177_CommRingCore R`:
+/-- Lifted `emergent_two_cap_power_identity` over any `smc_CommRingCore R`:
     `(q1 * invC1) * dq1 + (q2 * invC2) * dq2 + L * i * di + R * i^2 = 0`. -/
-theorem lift04_two_cap_power_identity {R : Type u} (C : m177_CommRingCore R)
+theorem lift04_two_cap_power_identity {R : Type u} (C : smc_CommRingCore R)
     {invC1 invC2 L R_wire : R} {s : lift04_RingLoopState R}
     (h : lift04_RingTwoCapLaws C invC1 invC2 L R_wire s) :
     C.add
@@ -462,9 +462,9 @@ theorem lift04_two_cap_power_identity {R : Type u} (C : m177_CommRingCore R)
   rw [h_sub_mul]
   exact h_cancel (C.mul s.v1 s.i) (C.mul s.v2 s.i) (C.mul R_wire (lift04_ringSq C s.i))
 
-/-- Exact `val`, `d1`, `d2` Poynting-Faraday energy balance components over `m186d_Jet2 R`. -/
-theorem lift04_two_cap_power_identity_jet2_components {R : Type u} (C : m177_CommRingCore R)
-    {invC1 invC2 L R_wire : m186d_Jet2 R} {s : lift04_RingLoopState (m186d_Jet2 R)}
+/-- Exact `val`, `d1`, `d2` Poynting-Faraday energy balance components over `cotsJet_Jet2 R`. -/
+theorem lift04_two_cap_power_identity_jet2_components {R : Type u} (C : smc_CommRingCore R)
+    {invC1 invC2 L R_wire : cotsJet_Jet2 R} {s : lift04_RingLoopState (cotsJet_Jet2 R)}
     (h : lift04_RingTwoCapLaws (disc_ringJet2CommRingCore C) invC1 invC2 L R_wire s) :
     let CJ := disc_ringJet2CommRingCore C
     let P := CJ.add
@@ -478,7 +478,7 @@ theorem lift04_two_cap_power_identity_jet2_components {R : Type u} (C : m177_Com
 
 /-- Ring-generic `RawNetworkDynamics` preserving all 7 laws: `h_channel_sum`,
     `h_continuity`, `h_potential_C`, `h_coulomb`, `h_ohm`, `h_faraday_ind`, `h_biot_savart`. -/
-structure lift04_RingNetworkDynamics {R : Type u} (C : m177_CommRingCore R)
+structure lift04_RingNetworkDynamics {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) where
   Cap    : Fin E → R
   L      : Fin E → R
@@ -501,23 +501,23 @@ structure lift04_RingNetworkDynamics {R : Type u} (C : m177_CommRingCore R)
   h_faraday_ind : ∀ e : Fin E, univRingCoboundary C G phi e = dPhi_L e ∨ i_L e = C.zero
   h_biot_savart : ∀ e : Fin E, dPhi_L e = C.mul (L e) (di_L e)
 
-def lift04_dQ_stored {R : Type u} {C : m177_CommRingCore R} {V E : Nat} {G : CircuitGraph V E}
+def lift04_dQ_stored {R : Type u} {C : smc_CommRingCore R} {V E : Nat} {G : CircuitGraph V E}
     (N : lift04_RingNetworkDynamics C G) : R :=
   C.add
     (univRingFinSum C E (fun e => C.mul (C.mul (N.Cap e) (N.v_C e)) (N.dv_C e)))
     (univRingFinSum C E (fun e => C.mul (C.mul (N.L e) (N.i_L e)) (N.di_L e)))
 
-def lift04_P_joule {R : Type u} {C : m177_CommRingCore R} {V E : Nat} {G : CircuitGraph V E}
+def lift04_P_joule {R : Type u} {C : smc_CommRingCore R} {V E : Nat} {G : CircuitGraph V E}
     (N : lift04_RingNetworkDynamics C G) : R :=
   univRingFinSum C E (fun e => C.mul (N.G_cond e) (lift04_ringSq C (N.v_C e)))
 
-def lift04_P_source {R : Type u} {C : m177_CommRingCore R} {V E : Nat} {G : CircuitGraph V E}
+def lift04_P_source {R : Type u} {C : smc_CommRingCore R} {V E : Nat} {G : CircuitGraph V E}
     (N : lift04_RingNetworkDynamics C G) : R :=
   univRingFinSum C E (fun e => C.mul (N.v_C e) (N.i_src e))
 
-/-- Lifted `emergent_network_power_balance` over any `m177_CommRingCore R`:
+/-- Lifted `emergent_network_power_balance` over any `smc_CommRingCore R`:
     `lift04_dQ_stored N + lift04_P_joule N = lift04_P_source N`. -/
-theorem lift04_network_power_balance {R : Type u} (C : m177_CommRingCore R)
+theorem lift04_network_power_balance {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} {G : CircuitGraph V E} (N : lift04_RingNetworkDynamics C G) :
     C.add (lift04_dQ_stored N) (lift04_P_joule N) = lift04_P_source N := by
   have h_orth : univRingDot C (univRingCoboundary C G N.phi) N.i_tot = C.zero := by
@@ -604,7 +604,7 @@ theorem lift04_network_power_balance {R : Type u} (C : m177_CommRingCore R)
     _ = C.add (C.add S_C (lift04_P_joule N)) S_L := (C.add_assoc S_C _ S_L).symm
     _ = lift04_P_source N := h_eq
 
-/-! ## Section 4: Specializations to `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5` -/
+/-! ## Section 4: Specializations to `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5` -/
 
 /-- Exact `NonOrderedField K` specialization of `lift04_naive_kvl_contradiction`. -/
 theorem lift04_nof_naive_kvl_contradiction {K : Type u} [NonOrderedField K]
@@ -638,11 +638,11 @@ theorem lift04_nof_poynting_identity {K : Type u} [NonOrderedField K] {N0 N1 N2 
   lift04_ring_poynting_identity (univNoFToCommRingCore K) X E J dD dJ eta Lambda H dB
     h_faraday h_ampere h_drude
 
-/-! ## Section 5: Concrete `m186d_Jet2 GF5` Witnesses -/
+/-! ## Section 5: Concrete `cotsJet_Jet2 GF5` Witnesses -/
 
-/-- Minimal 1-node, 1-edge, 1-face identity field complex over any `m177_CommRingCore R`
+/-- Minimal 1-node, 1-edge, 1-face identity field complex over any `smc_CommRingCore R`
     with `divOp = 0`, `curlOp = id`, `curlStar = id`. Satisfies nilpotency and adjointness identically. -/
-def lift04_idFieldComplex {R : Type u} (C : m177_CommRingCore R) :
+def lift04_idFieldComplex {R : Type u} (C : smc_CommRingCore R) :
     lift04_RingFieldComplex C 1 1 1 where
   divOp := fun _ _ => C.zero
   curlOp := fun E => E
@@ -654,9 +654,9 @@ def lift04_idFieldComplex {R : Type u} (C : m177_CommRingCore R) :
   nilpotent_div_curlStar := fun _ _ => rfl
   curl_adjoint := fun _ _ => rfl
 
-/-- Minimal 1-node, 1-edge, 1-face open-torsion complex over any `m177_CommRingCore R`
+/-- Minimal 1-node, 1-edge, 1-face open-torsion complex over any `smc_CommRingCore R`
     with non-trivial torsion (`torsionOp H v = H v`) and boundary flux (`boundaryFlux H E = H 0 * E 0`). -/
-def lift04_openTorsionWitnessComplex {R : Type u} (C : m177_CommRingCore R) :
+def lift04_openTorsionWitnessComplex {R : Type u} (C : smc_CommRingCore R) :
     lift04_RingOpenTorsionComplex C 1 1 1 where
   divOp := fun J => J
   curlOp := fun _ _ => C.zero
@@ -674,11 +674,11 @@ def lift04_openTorsionWitnessComplex {R : Type u} (C : m177_CommRingCore R) :
                  (C.mul (H ⟨0, by decide⟩) (E ⟨0, by decide⟩))
     rw [AlgebraStd.Ring.mul_zero C, C.zero_add, C.zero_add, C.sub_def, C.add_neg_cancel]
 
-/-- Concrete `m186d_Jet2 GF5` witness: a pure `ε` current perturbation (`u = ε · 1`)
+/-- Concrete `cotsJet_Jet2 GF5` witness: a pure `ε` current perturbation (`u = ε · 1`)
     forces a non-zero magnetic field `B_u`. -/
 theorem lift04_gf5_jet2_ampere_pure_eps_witness :
-    let u : Fin 1 → m186d_Jet2 GF5 := fun _ => disc_ringJet2Eps univGF5CommRingCore
-    let B_u : Fin 1 → m186d_Jet2 GF5 := u
+    let u : Fin 1 → cotsJet_Jet2 GF5 := fun _ => disc_ringJet2Eps univGF5CommRingCore
+    let B_u : Fin 1 → cotsJet_Jet2 GF5 := u
     (∀ f : Fin 1, B_u f = disc_ringJet2Zero univGF5CommRingCore) → False := by
   intro u B_u hB0
   let CJ := disc_ringJet2CommRingCore univGF5CommRingCore
@@ -690,11 +690,11 @@ theorem lift04_gf5_jet2_ampere_pure_eps_witness :
     (Or.inl (by intro h; cases h))
     hB0
 
-/-- Concrete `m186d_Jet2 GF5` witness: a pure `ε²` current perturbation (`u = ε² · 1`)
+/-- Concrete `cotsJet_Jet2 GF5` witness: a pure `ε²` current perturbation (`u = ε² · 1`)
     forces a non-zero magnetic field `B_u`. -/
 theorem lift04_gf5_jet2_ampere_pure_eps2_witness :
-    let u : Fin 1 → m186d_Jet2 GF5 := fun _ => ⟨.z0, .z0, .z1⟩
-    let B_u : Fin 1 → m186d_Jet2 GF5 := u
+    let u : Fin 1 → cotsJet_Jet2 GF5 := fun _ => ⟨.z0, .z0, .z1⟩
+    let B_u : Fin 1 → cotsJet_Jet2 GF5 := u
     (∀ f : Fin 1, B_u f = disc_ringJet2Zero univGF5CommRingCore) → False := by
   intro u B_u hB0
   let CJ := disc_ringJet2CommRingCore univGF5CommRingCore
@@ -706,12 +706,12 @@ theorem lift04_gf5_jet2_ampere_pure_eps2_witness :
     (Or.inr (by intro h; cases h))
     hB0
 
-/-- Concrete `m186d_Jet2 GF5` witness for the `m154` open-torsion continuity & Poynting anomaly. -/
+/-- Concrete `cotsJet_Jet2 GF5` witness for the `m154` open-torsion continuity & Poynting anomaly. -/
 theorem lift04_gf5_jet2_open_torsion_witness :
     let CJ := disc_ringJet2CommRingCore univGF5CommRingCore
     let Y := lift04_openTorsionWitnessComplex CJ
-    let H : Fin 1 → m186d_Jet2 GF5 := fun _ => ⟨.z1, .z2, .z3⟩
-    let E : Fin 1 → m186d_Jet2 GF5 := fun _ => ⟨.z1, .z0, .z0⟩
+    let H : Fin 1 → cotsJet_Jet2 GF5 := fun _ => ⟨.z1, .z2, .z3⟩
+    let E : Fin 1 → cotsJet_Jet2 GF5 := fun _ => ⟨.z1, .z0, .z0⟩
     Y.torsionOp H ⟨0, by decide⟩ ≠ CJ.zero ∧ Y.boundaryFlux H E ≠ CJ.zero := by
   constructor
   · intro h; cases h
@@ -719,15 +719,15 @@ theorem lift04_gf5_jet2_open_torsion_witness :
     have hv := congrArg FieldLean.Core.UJet2.val h
     cases hv
 
-/-- Concrete `m186d_Jet2 GF5` witness for `lift04_two_cap_power_identity_jet2_components`
+/-- Concrete `cotsJet_Jet2 GF5` witness for `lift04_two_cap_power_identity_jet2_components`
     with non-trivial `val`, `d1`, and `d2` components. -/
 theorem lift04_gf5_jet2_two_cap_power_witness :
     let CJ := disc_ringJet2CommRingCore univGF5CommRingCore
-    let invC1 : m186d_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
-    let invC2 : m186d_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
-    let L : m186d_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
-    let Rw : m186d_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
-    let s : lift04_RingLoopState (m186d_Jet2 GF5) :=
+    let invC1 : cotsJet_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
+    let invC2 : cotsJet_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
+    let L : cotsJet_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
+    let Rw : cotsJet_Jet2 GF5 := ⟨.z1, .z0, .z0⟩
+    let s : lift04_RingLoopState (cotsJet_Jet2 GF5) :=
       { q1   := ⟨.z3, .z1, .z2⟩
         q2   := ⟨.z1, .z0, .z1⟩
         v1   := ⟨.z3, .z1, .z2⟩
@@ -764,7 +764,7 @@ private def lift04_selfLoopGraph : CircuitGraph 1 1 where
   src := fun _ => ⟨0, by decide⟩
   dst := fun _ => ⟨0, by decide⟩
 
-/-- Concrete `m186d_Jet2 GF5` witness for `lift04_network_power_balance`. -/
+/-- Concrete `cotsJet_Jet2 GF5` witness for `lift04_network_power_balance`. -/
 theorem lift04_gf5_jet2_network_balance_witness :
     let CJ := disc_ringJet2CommRingCore univGF5CommRingCore
     let N : lift04_RingNetworkDynamics CJ lift04_selfLoopGraph :=
@@ -799,8 +799,8 @@ theorem lift04_gf5_jet2_network_balance_witness :
 
 /-! ## Section 6: Unified Slice 4 Synthesis Theorem -/
 
-/-- Unified Slice 4 synthesis theorem uniting `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`,
-    and `m186d_Jet2 GF5` across the Maxwell-Poynting complex, `m154` open torsion,
+/-- Unified Slice 4 synthesis theorem uniting `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`,
+    and `cotsJet_Jet2 GF5` across the Maxwell-Poynting complex, `m154` open torsion,
     two-capacitor Faraday loop, and `RawNetworkDynamics` energy balance. -/
 theorem lift04_slice_synthesis {K : Type u} [NonOrderedField K]
     {N0 N1 N2 : Nat}
@@ -808,8 +808,8 @@ theorem lift04_slice_synthesis {K : Type u} [NonOrderedField K]
     (HK : Fin N2 → K) (JK dDK : Fin N1 → K) (drhoK : Fin N0 → K)
     (h_ampK : ∀ e : Fin N1, XK.curlStar HK e = (univNoFToCommRingCore K).add (JK e) (dDK e))
     (h_gauK : ∀ v : Fin N0, XK.divOp dDK v = drhoK v)
-    {invC1K invC2K LK RwK : m186d_Jet2 K}
-    {sK : lift04_RingLoopState (m186d_Jet2 K)}
+    {invC1K invC2K LK RwK : cotsJet_Jet2 K}
+    {sK : lift04_RingLoopState (cotsJet_Jet2 K)}
     (h_twoK : lift04_RingTwoCapLaws (disc_ringJet2CommRingCore (univNoFToCommRingCore K))
       invC1K invC2K LK RwK sK)
     {V E : Nat} {G : CircuitGraph V E}

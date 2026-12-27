@@ -382,20 +382,20 @@ theorem b10s01_bartlett_cascade_equiv_arm {K : Type u} [KF : NonOrderedField K]
 
 -- ----------------------------------------------------------------------------
 -- Section 2: Differential Microstrip Odd/Even-Mode Common-Mode Flux Cancellation
--- (M187) over m177_CommRingCore R and [OrderedField F]
+-- (M187) over smc_CommRingCore R and [OrderedField F]
 -- ----------------------------------------------------------------------------
 
 -- Victim loop flux across segment 1 (normal polarity) and segment 2 (antipodal RP² cross-strap)
-def b10s01_victimFluxSeg1 {R : Type u} (C : m177_CommRingCore R)
+def b10s01_victimFluxSeg1 {R : Type u} (C : smc_CommRingCore R)
     (k1 k2 I_diff I_cm : R) : R :=
   C.add (C.mul k1 (C.add I_diff I_cm)) (C.mul k2 (C.add (C.neg I_diff) I_cm))
 
-def b10s01_victimFluxSeg2 {R : Type u} (C : m177_CommRingCore R)
+def b10s01_victimFluxSeg2 {R : Type u} (C : smc_CommRingCore R)
     (k1 k2 I_diff I_cm : R) : R :=
   C.add (C.mul k1 (C.add (C.neg I_diff) I_cm)) (C.mul k2 (C.add I_diff I_cm))
 
 -- THEOREM 5: Differential victim flux difference cancels common-mode current I_cm identically
-theorem b10s01_microstrip_diff_cancels_cm {R : Type u} (C : m177_CommRingCore R)
+theorem b10s01_microstrip_diff_cancels_cm {R : Type u} (C : smc_CommRingCore R)
     (k1 k2 I_diff I_cm : R) :
     C.sub (b10s01_victimFluxSeg1 C k1 k2 I_diff I_cm)
           (b10s01_victimFluxSeg2 C k1 k2 I_diff I_cm) =
@@ -427,7 +427,7 @@ theorem b10s01_microstrip_diff_cancels_cm {R : Type u} (C : m177_CommRingCore R)
 
 -- THEOREM 6: Equidistant antipodal transposition (k1 = k_v, k2 = -k_v) gives exact zero
 -- total common-mode flux Phi_seg1 + Phi_seg2 = 0 for ANY common-mode current I_cm!
-theorem b10s01_microstrip_cm_flux_cancel {R : Type u} (C : m177_CommRingCore R)
+theorem b10s01_microstrip_cm_flux_cancel {R : Type u} (C : smc_CommRingCore R)
     (k_v I_diff I_cm : R) :
     C.add (b10s01_victimFluxSeg1 C k_v (C.neg k_v) I_diff I_cm)
           (b10s01_victimFluxSeg2 C k_v (C.neg k_v) I_diff I_cm) = C.zero := by
@@ -682,7 +682,7 @@ section Suite_B10_S02
 
 
 
-theorem b10s02_add6_swap {R : Type u} (cr : m177_CommRingCore R) (a1 b1 a2 b2 a3 b3 : R) :
+theorem b10s02_add6_swap {R : Type u} (cr : smc_CommRingCore R) (a1 b1 a2 b2 a3 b3 : R) :
     cr.add (cr.add (cr.add a1 b1) (cr.add a2 b2)) (cr.add a3 b3)
     = cr.add (cr.add (cr.add a1 a2) a3) (cr.add (cr.add b1 b2) b3) := by
   rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a1 b1 a2 b2,
@@ -693,10 +693,10 @@ theorem b10s02_add6_swap {R : Type u} (cr : m177_CommRingCore R) (a1 b1 a2 b2 a3
 
 abbrev b10s02_Jet2 (R : Type u) : Type u := FieldLean.Core.UJet2 R
 
-/-- **Theorem 1:** `b10s02_Jet2 R` forms a full commutative ring `m177_CommRingCore`
-    over ANY commutative ring `cr : m177_CommRingCore R`. -/
-def b10s02_jet2CommRing {R : Type u} (cr : m177_CommRingCore R) :
-    m177_CommRingCore (b10s02_Jet2 R) where
+/-- **Theorem 1:** `b10s02_Jet2 R` forms a full commutative ring `smc_CommRingCore`
+    over ANY commutative ring `cr : smc_CommRingCore R`. -/
+def b10s02_jet2CommRing {R : Type u} (cr : smc_CommRingCore R) :
+    smc_CommRingCore (b10s02_Jet2 R) where
   zero := disc_ringJet2Zero cr
   one := disc_ringJet2One cr
   add := disc_ringJet2Add cr
@@ -841,90 +841,90 @@ theorem b10s02_Vec8_ext {R : Type u} {u v : b10s02_Vec8 R}
   cases h100; cases h101; cases h110; cases h111
   rfl
 
-def b10s02_v8_zero {R : Type u} (cr : m177_CommRingCore R) : b10s02_Vec8 R :=
+def b10s02_v8_zero {R : Type u} (cr : smc_CommRingCore R) : b10s02_Vec8 R :=
   ⟨cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero, cr.zero⟩
 
-def b10s02_v8_neg {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
+def b10s02_v8_neg {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
   ⟨cr.neg v.v000, cr.neg v.v001, cr.neg v.v010, cr.neg v.v011,
    cr.neg v.v100, cr.neg v.v101, cr.neg v.v110, cr.neg v.v111⟩
 
-def b10s02_v8_add {R : Type u} (cr : m177_CommRingCore R) (u v : b10s02_Vec8 R) : b10s02_Vec8 R :=
+def b10s02_v8_add {R : Type u} (cr : smc_CommRingCore R) (u v : b10s02_Vec8 R) : b10s02_Vec8 R :=
   ⟨cr.add u.v000 v.v000, cr.add u.v001 v.v001, cr.add u.v010 v.v010, cr.add u.v011 v.v011,
    cr.add u.v100 v.v100, cr.add u.v101 v.v101, cr.add u.v110 v.v110, cr.add u.v111 v.v111⟩
 
-def b10s02_v8_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
+def b10s02_v8_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
   ⟨cr.mul s v.v000, cr.mul s v.v001, cr.mul s v.v010, cr.mul s v.v011,
    cr.mul s v.v100, cr.mul s v.v101, cr.mul s v.v110, cr.mul s v.v111⟩
 
 def b10s02_Gx {R : Type u} (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
   ⟨v.v100, v.v101, v.v110, v.v111, v.v000, v.v001, v.v010, v.v011⟩
 
-def b10s02_Gy {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
+def b10s02_Gy {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
   ⟨v.v010, v.v011, v.v000, v.v001, cr.neg v.v110, cr.neg v.v111, cr.neg v.v100, cr.neg v.v101⟩
 
-def b10s02_Gz {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
+def b10s02_Gz {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
   ⟨v.v001, v.v000, cr.neg v.v011, cr.neg v.v010, cr.neg v.v101, cr.neg v.v100, v.v111, v.v110⟩
 
-def b10s02_H3D {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
+def b10s02_H3D {R : Type u} (cr : smc_CommRingCore R) (tx ty tz : R) (v : b10s02_Vec8 R) : b10s02_Vec8 R :=
   b10s02_v8_add cr
     (b10s02_v8_add cr (b10s02_v8_smul cr tx (b10s02_Gx v)) (b10s02_v8_smul cr ty (b10s02_Gy cr v)))
     (b10s02_v8_smul cr tz (b10s02_Gz cr v))
 
-theorem b10s02_v8_add_assoc {R : Type u} (cr : m177_CommRingCore R) (a b c : b10s02_Vec8 R) :
+theorem b10s02_v8_add_assoc {R : Type u} (cr : smc_CommRingCore R) (a b c : b10s02_Vec8 R) :
     b10s02_v8_add cr (b10s02_v8_add cr a b) c = b10s02_v8_add cr a (b10s02_v8_add cr b c) := by
   apply b10s02_Vec8_ext <;> exact cr.add_assoc _ _ _
 
-theorem b10s02_v8_add_comm {R : Type u} (cr : m177_CommRingCore R) (a b : b10s02_Vec8 R) :
+theorem b10s02_v8_add_comm {R : Type u} (cr : smc_CommRingCore R) (a b : b10s02_Vec8 R) :
     b10s02_v8_add cr a b = b10s02_v8_add cr b a := by
   apply b10s02_Vec8_ext <;> exact cr.add_comm _ _
 
-theorem b10s02_v8_zero_add {R : Type u} (cr : m177_CommRingCore R) (a : b10s02_Vec8 R) :
+theorem b10s02_v8_zero_add {R : Type u} (cr : smc_CommRingCore R) (a : b10s02_Vec8 R) :
     b10s02_v8_add cr (b10s02_v8_zero cr) a = a := by
   apply b10s02_Vec8_ext <;> exact cr.zero_add _
 
-theorem b10s02_v8_neg_neg {R : Type u} (cr : m177_CommRingCore R) (a : b10s02_Vec8 R) :
+theorem b10s02_v8_neg_neg {R : Type u} (cr : smc_CommRingCore R) (a : b10s02_Vec8 R) :
     b10s02_v8_neg cr (b10s02_v8_neg cr a) = a := by
   apply b10s02_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr _
 
-theorem b10s02_v8_neg_add {R : Type u} (cr : m177_CommRingCore R) (a b : b10s02_Vec8 R) :
+theorem b10s02_v8_neg_add {R : Type u} (cr : smc_CommRingCore R) (a b : b10s02_Vec8 R) :
     b10s02_v8_neg cr (b10s02_v8_add cr a b)
     = b10s02_v8_add cr (b10s02_v8_neg cr a) (b10s02_v8_neg cr b) := by
   apply b10s02_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
-theorem b10s02_v8_neg_add_cancel {R : Type u} (cr : m177_CommRingCore R) (a : b10s02_Vec8 R) :
+theorem b10s02_v8_neg_add_cancel {R : Type u} (cr : smc_CommRingCore R) (a : b10s02_Vec8 R) :
     b10s02_v8_add cr (b10s02_v8_neg cr a) a = b10s02_v8_zero cr := by
   apply b10s02_Vec8_ext <;> exact cr.neg_add_cancel _
 
-theorem b10s02_v8_add_neg_cancel {R : Type u} (cr : m177_CommRingCore R) (a : b10s02_Vec8 R) :
+theorem b10s02_v8_add_neg_cancel {R : Type u} (cr : smc_CommRingCore R) (a : b10s02_Vec8 R) :
     b10s02_v8_add cr a (b10s02_v8_neg cr a) = b10s02_v8_zero cr := by
   apply b10s02_Vec8_ext <;> exact cr.add_neg_cancel _
 
-theorem b10s02_v8_smul_zero {R : Type u} (cr : m177_CommRingCore R) (s : R) :
+theorem b10s02_v8_smul_zero {R : Type u} (cr : smc_CommRingCore R) (s : R) :
     b10s02_v8_smul cr s (b10s02_v8_zero cr) = b10s02_v8_zero cr := by
   apply b10s02_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero cr s
 
-theorem b10s02_v8_smul_neg {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
+theorem b10s02_v8_smul_neg {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
     b10s02_v8_smul cr s (b10s02_v8_neg cr a) = b10s02_v8_neg cr (b10s02_v8_smul cr s a) := by
   apply b10s02_Vec8_ext <;> exact _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s _
 
-theorem b10s02_v8_smul_add {R : Type u} (cr : m177_CommRingCore R) (s : R) (a b : b10s02_Vec8 R) :
+theorem b10s02_v8_smul_add {R : Type u} (cr : smc_CommRingCore R) (s : R) (a b : b10s02_Vec8 R) :
     b10s02_v8_smul cr s (b10s02_v8_add cr a b)
     = b10s02_v8_add cr (b10s02_v8_smul cr s a) (b10s02_v8_smul cr s b) := by
   apply b10s02_Vec8_ext <;> exact cr.left_distrib _ _ _
 
-theorem b10s02_v8_add_smul {R : Type u} (cr : m177_CommRingCore R) (s t : R) (a : b10s02_Vec8 R) :
+theorem b10s02_v8_add_smul {R : Type u} (cr : smc_CommRingCore R) (s t : R) (a : b10s02_Vec8 R) :
     b10s02_v8_smul cr (cr.add s t) a
     = b10s02_v8_add cr (b10s02_v8_smul cr s a) (b10s02_v8_smul cr t a) := by
   apply b10s02_Vec8_ext <;> exact cr.right_distrib _ _ _
 
-theorem b10s02_v8_smul_smul {R : Type u} (cr : m177_CommRingCore R) (s t : R) (a : b10s02_Vec8 R) :
+theorem b10s02_v8_smul_smul {R : Type u} (cr : smc_CommRingCore R) (s t : R) (a : b10s02_Vec8 R) :
     b10s02_v8_smul cr s (b10s02_v8_smul cr t a) = b10s02_v8_smul cr (cr.mul s t) a := by
   apply b10s02_Vec8_ext <;> exact (cr.mul_assoc _ _ _).symm
 
 theorem b10s02_Gx_sq {R : Type u} (v : b10s02_Vec8 R) : b10s02_Gx (b10s02_Gx v) = v := by
   cases v; rfl
 
-theorem b10s02_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) :
+theorem b10s02_Gy_sq {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) :
     b10s02_Gy cr (b10s02_Gy cr v) = v := by
   apply b10s02_Vec8_ext
   · rfl
@@ -936,7 +936,7 @@ theorem b10s02_Gy_sq {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R)
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v110
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v111
 
-theorem b10s02_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) :
+theorem b10s02_Gz_sq {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) :
     b10s02_Gz cr (b10s02_Gz cr v) = v := by
   apply b10s02_Vec8_ext
   · rfl
@@ -948,7 +948,7 @@ theorem b10s02_Gz_sq {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R)
   · rfl
   · rfl
 
-theorem b10s02_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) :
+theorem b10s02_anticomm_xy {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) :
     b10s02_v8_add cr (b10s02_Gx (b10s02_Gy cr v)) (b10s02_Gy cr (b10s02_Gx v))
     = b10s02_v8_zero cr := by
   apply b10s02_Vec8_ext
@@ -961,7 +961,7 @@ theorem b10s02_anticomm_xy {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_V
   · exact cr.add_neg_cancel v.v000
   · exact cr.add_neg_cancel v.v001
 
-theorem b10s02_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) :
+theorem b10s02_anticomm_yz {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) :
     b10s02_v8_add cr (b10s02_Gy cr (b10s02_Gz cr v)) (b10s02_Gz cr (b10s02_Gy cr v))
     = b10s02_v8_zero cr := by
   apply b10s02_Vec8_ext
@@ -978,7 +978,7 @@ theorem b10s02_anticomm_yz {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_V
   · change cr.add (cr.neg (cr.neg v.v100)) (cr.neg v.v100) = cr.zero
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr v.v100]; exact cr.add_neg_cancel v.v100
 
-theorem b10s02_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_Vec8 R) :
+theorem b10s02_anticomm_zx {R : Type u} (cr : smc_CommRingCore R) (v : b10s02_Vec8 R) :
     b10s02_v8_add cr (b10s02_Gz cr (b10s02_Gx v)) (b10s02_Gx (b10s02_Gz cr v))
     = b10s02_v8_zero cr := by
   apply b10s02_Vec8_ext
@@ -991,15 +991,15 @@ theorem b10s02_anticomm_zx {R : Type u} (cr : m177_CommRingCore R) (v : b10s02_V
   · exact cr.add_neg_cancel v.v011
   · exact cr.add_neg_cancel v.v010
 
-theorem b10s02_Gx_add {R : Type u} (cr : m177_CommRingCore R) (a b : b10s02_Vec8 R) :
+theorem b10s02_Gx_add {R : Type u} (cr : smc_CommRingCore R) (a b : b10s02_Vec8 R) :
     b10s02_Gx (b10s02_v8_add cr a b) = b10s02_v8_add cr (b10s02_Gx a) (b10s02_Gx b) := by
   cases a; cases b; rfl
 
-theorem b10s02_Gx_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
+theorem b10s02_Gx_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
     b10s02_Gx (b10s02_v8_smul cr s a) = b10s02_v8_smul cr s (b10s02_Gx a) := by
   cases a; rfl
 
-theorem b10s02_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : b10s02_Vec8 R) :
+theorem b10s02_Gy_add {R : Type u} (cr : smc_CommRingCore R) (a b : b10s02_Vec8 R) :
     b10s02_Gy cr (b10s02_v8_add cr a b) = b10s02_v8_add cr (b10s02_Gy cr a) (b10s02_Gy cr b) := by
   apply b10s02_Vec8_ext
   · rfl
@@ -1011,7 +1011,7 @@ theorem b10s02_Gy_add {R : Type u} (cr : m177_CommRingCore R) (a b : b10s02_Vec8
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
   · exact _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr _ _
 
-theorem b10s02_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
+theorem b10s02_Gy_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
     b10s02_Gy cr (b10s02_v8_smul cr s a) = b10s02_v8_smul cr s (b10s02_Gy cr a) := by
   apply b10s02_Vec8_ext
   · rfl
@@ -1023,7 +1023,7 @@ theorem b10s02_Gy_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : b10s
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v100).symm
   · exact (_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg cr s a.v101).symm
 
-theorem b10s02_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : b10s02_Vec8 R) :
+theorem b10s02_Gz_add {R : Type u} (cr : smc_CommRingCore R) (a b : b10s02_Vec8 R) :
     b10s02_Gz cr (b10s02_v8_add cr a b) = b10s02_v8_add cr (b10s02_Gz cr a) (b10s02_Gz cr b) := by
   apply b10s02_Vec8_ext
   · rfl
@@ -1035,7 +1035,7 @@ theorem b10s02_Gz_add {R : Type u} (cr : m177_CommRingCore R) (a b : b10s02_Vec8
   · rfl
   · rfl
 
-theorem b10s02_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
+theorem b10s02_Gz_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (a : b10s02_Vec8 R) :
     b10s02_Gz cr (b10s02_v8_smul cr s a) = b10s02_v8_smul cr s (b10s02_Gz cr a) := by
   apply b10s02_Vec8_ext
   · rfl
@@ -1047,7 +1047,7 @@ theorem b10s02_Gz_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (a : b10s
   · rfl
   · rfl
 
-theorem b10s02_H3D_neg {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v : b10s02_Vec8 R) :
+theorem b10s02_H3D_neg {R : Type u} (cr : smc_CommRingCore R) (tx ty tz : R) (v : b10s02_Vec8 R) :
     b10s02_H3D cr tx ty tz (b10s02_v8_neg cr v) = b10s02_v8_neg cr (b10s02_H3D cr tx ty tz v) := by
   unfold b10s02_H3D
   have hxn : b10s02_Gx (b10s02_v8_neg cr v) = b10s02_v8_neg cr (b10s02_Gx v) := by cases v; rfl
@@ -1057,7 +1057,7 @@ theorem b10s02_H3D_neg {R : Type u} (cr : m177_CommRingCore R) (tx ty tz : R) (v
       b10s02_v8_smul_neg cr, b10s02_v8_smul_neg cr, b10s02_v8_smul_neg cr,
       b10s02_v8_neg_add cr, b10s02_v8_neg_add cr]
 
-theorem b10s02_oct_clifford_sq_any {R : Type u} (cr : m177_CommRingCore R)
+theorem b10s02_oct_clifford_sq_any {R : Type u} (cr : smc_CommRingCore R)
     (tx ty tz : R) (v : b10s02_Vec8 R) :
     b10s02_H3D cr tx ty tz (b10s02_H3D cr tx ty tz v)
     = b10s02_v8_smul cr (cr.add (cr.add (cr.mul tx tx) (cr.mul ty ty)) (cr.mul tz tz)) v := by
@@ -1158,7 +1158,7 @@ theorem b10s02_oct_clifford_sq_any {R : Type u} (cr : m177_CommRingCore R)
 /-- **Theorem 2:** 3D Octupole BBH Clifford Square lifted over Weil 2-Jets `b10s02_Jet2 R`.
     Under arbitrary 1st- and 2nd-order capacitor tolerances, `H3D²` stays strictly diagonal
     with zero off-diagonal mode mixing in `d1` or `d2`. -/
-theorem b10s02_jet2_oct_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
+theorem b10s02_jet2_oct_clifford_sq {R : Type u} (cr : smc_CommRingCore R)
     (tx ty tz : b10s02_Jet2 R) (v : b10s02_Vec8 (b10s02_Jet2 R)) :
     let jcr := b10s02_jet2CommRing cr
     b10s02_H3D jcr tx ty tz (b10s02_H3D jcr tx ty tz v)
@@ -1175,16 +1175,16 @@ theorem b10s02_Vec16_ext {R : Type u} {u v : b10s02_Vec16 R}
     (h0 : u.w0 = v.w0) (h1 : u.w1 = v.w1) : u = v := by
   cases u; cases v; cases h0; cases h1; rfl
 
-def b10s02_v16_smul {R : Type u} (cr : m177_CommRingCore R) (s : R) (v : b10s02_Vec16 R) :
+def b10s02_v16_smul {R : Type u} (cr : smc_CommRingCore R) (s : R) (v : b10s02_Vec16 R) :
     b10s02_Vec16 R :=
   ⟨b10s02_v8_smul cr s v.w0, b10s02_v8_smul cr s v.w1⟩
 
-def b10s02_H4D {R : Type u} (cr : m177_CommRingCore R) (tw tx ty tz : R) (v : b10s02_Vec16 R) :
+def b10s02_H4D {R : Type u} (cr : smc_CommRingCore R) (tw tx ty tz : R) (v : b10s02_Vec16 R) :
     b10s02_Vec16 R :=
   ⟨b10s02_v8_add cr (b10s02_v8_smul cr tw v.w1) (b10s02_H3D cr tx ty tz v.w0),
    b10s02_v8_add cr (b10s02_v8_smul cr tw v.w0) (b10s02_v8_neg cr (b10s02_H3D cr tx ty tz v.w1))⟩
 
-theorem b10s02_tesseract_clifford_sq_any {R : Type u} (cr : m177_CommRingCore R)
+theorem b10s02_tesseract_clifford_sq_any {R : Type u} (cr : smc_CommRingCore R)
     (tw tx ty tz : R) (v : b10s02_Vec16 R) :
     b10s02_H4D cr tw tx ty tz (b10s02_H4D cr tw tx ty tz v)
     = b10s02_v16_smul cr
@@ -1267,7 +1267,7 @@ theorem b10s02_tesseract_clifford_sq_any {R : Type u} (cr : m177_CommRingCore R)
       _ = b10s02_v8_smul cr (cr.add (cr.mul tw tw) s3) v.w1 := (b10s02_v8_add_smul cr _ _ _).symm
 
 /-- **Theorem 3:** 4D Tesseract BBH Clifford Square lifted over Weil 2-Jets `b10s02_Jet2 R`. -/
-theorem b10s02_jet2_tesseract_clifford_sq {R : Type u} (cr : m177_CommRingCore R)
+theorem b10s02_jet2_tesseract_clifford_sq {R : Type u} (cr : smc_CommRingCore R)
     (tw tx ty tz : b10s02_Jet2 R) (v : b10s02_Vec16 (b10s02_Jet2 R)) :
     let jcr := b10s02_jet2CommRing cr
     b10s02_H4D jcr tw tx ty tz (b10s02_H4D jcr tw tx ty tz v)
@@ -1278,7 +1278,7 @@ theorem b10s02_jet2_tesseract_clifford_sq {R : Type u} (cr : m177_CommRingCore R
 
 /-- **Theorem 4 (Stationary-Point First-Order Shielding):**
     When a tuning trimmer sits at an extremum (`t.d1 = 0`), `(t²).d1 = 0`. -/
-theorem b10s02_jet2_sq_stationary_d1_zero {R : Type u} (cr : m177_CommRingCore R)
+theorem b10s02_jet2_sq_stationary_d1_zero {R : Type u} (cr : smc_CommRingCore R)
     (t : b10s02_Jet2 R) (hd : t.d1 = cr.zero) :
     (disc_ringJet2Mul cr t t).d1 = cr.zero := by
   change cr.add (cr.mul t.val t.d1) (cr.mul t.d1 t.val) = cr.zero
@@ -1287,7 +1287,7 @@ theorem b10s02_jet2_sq_stationary_d1_zero {R : Type u} (cr : m177_CommRingCore R
 /-- **Theorem 5 (Topological Phase-Transition Quadratic Shielding):**
     When `t.val = 0`, both `(t²).val = 0` and `(t²).d1 = 0`, leaving purely quadratic
     curvature `(t²).d2 = t.d1 * t.d1`. -/
-theorem b10s02_jet2_sq_transition_quadratic {R : Type u} (cr : m177_CommRingCore R)
+theorem b10s02_jet2_sq_transition_quadratic {R : Type u} (cr : smc_CommRingCore R)
     (t : b10s02_Jet2 R) (hv : t.val = cr.zero) :
     (disc_ringJet2Mul cr t t).val = cr.zero ∧
     (disc_ringJet2Mul cr t t).d1 = cr.zero ∧
@@ -1304,7 +1304,7 @@ theorem b10s02_jet2_sq_transition_quadratic {R : Type u} (cr : m177_CommRingCore
 /-- **Theorem 6 (3D Bulk Gap Stationary Shielding):**
     If all three trimmers sit at stationary points (`d1 = 0`), the entire bulk gap squared
     has identically zero first-order sensitivity (`(tx² + ty² + tz²).d1 = 0`). -/
-theorem b10s02_jet2_oct_gap_stationary_d1_zero {R : Type u} (cr : m177_CommRingCore R)
+theorem b10s02_jet2_oct_gap_stationary_d1_zero {R : Type u} (cr : smc_CommRingCore R)
     (tx ty tz : b10s02_Jet2 R)
     (hx : tx.d1 = cr.zero) (hy : ty.d1 = cr.zero) (hz : tz.d1 = cr.zero) :
     let jcr := b10s02_jet2CommRing cr
@@ -1318,7 +1318,7 @@ theorem b10s02_jet2_oct_gap_stationary_d1_zero {R : Type u} (cr : m177_CommRingC
 
 /-! ### Section 4: Chiral-Protected 0D Corner Zero-Mode Exactness Under 2-Jet Bond Disorder -/
 
-def b10s02_field_to_commRing {K : Type u} [NonOrderedField K] : m177_CommRingCore K where
+def b10s02_field_to_commRing {K : Type u} [NonOrderedField K] : smc_CommRingCore K where
   zero := NonOrderedField.zero
   one := NonOrderedField.one
   add := (· + ·)
@@ -1350,7 +1350,7 @@ theorem b10s02_jet2_mul_inv_cancel {K : Type u} [NonOrderedField K] (a : b10s02_
     (ha : a.val ≠ NonOrderedField.zero) :
     disc_ringJet2Mul b10s02_field_to_commRing a (b10s02_jet2Inv a)
     = disc_ringJet2One b10s02_field_to_commRing := by
-  let cr : m177_CommRingCore K := b10s02_field_to_commRing
+  let cr : smc_CommRingCore K := b10s02_field_to_commRing
   let u := NonOrderedField.inv a.val
   let i1 := -(u * (a.d1 * u))
   let i2 := -(u * (a.d1 * i1 + a.d2 * u))
@@ -1379,7 +1379,7 @@ theorem b10s02_jet2_corner_bond_zero {K : Type u} [NonOrderedField K]
     let jcr := b10s02_jet2CommRing (b10s02_field_to_commRing (K := K))
     let ψ1  := jcr.mul (jcr.mul (jcr.neg g) (b10s02_jet2Inv l)) ψ0
     jcr.add (jcr.mul g ψ0) (jcr.mul l ψ1) = jcr.zero := by
-  let cr : m177_CommRingCore K := b10s02_field_to_commRing
+  let cr : smc_CommRingCore K := b10s02_field_to_commRing
   let jcr := b10s02_jet2CommRing cr
   have hlinv : jcr.mul l (b10s02_jet2Inv l) = jcr.one :=
     b10s02_jet2_mul_inv_cancel l hl
@@ -1407,7 +1407,7 @@ theorem b10s02_mim_cap_ratio_invariant {K : Type u} [NonOrderedField K]
     (hnl : n_lambda ≠ NonOrderedField.zero)
     (hcu : c_unit ≠ NonOrderedField.zero) :
     (-(n_gamma * c_unit)) / (n_lambda * c_unit) = (-n_gamma) / n_lambda := by
-  let cr : m177_CommRingCore K := b10s02_field_to_commRing
+  let cr : smc_CommRingCore K := b10s02_field_to_commRing
   have hprod_ne : n_lambda * c_unit ≠ NonOrderedField.zero := by
     intro hp
     have hcu0 : c_unit = NonOrderedField.zero := by
@@ -1995,7 +1995,7 @@ section SuiteS04
 
 variable {R : Type u} {K : Type u}
 
--- Private helpers over `m177_CommRingCore`
+-- Private helpers over `smc_CommRingCore`
 
 
 
@@ -2005,7 +2005,7 @@ variable {R : Type u} {K : Type u}
 
 
 
-private theorem b10s04_sub_sub_sub (cr : m177_CommRingCore R) (a b c d : R) :
+private theorem b10s04_sub_sub_sub (cr : smc_CommRingCore R) (a b c d : R) :
     cr.sub (cr.sub a b) (cr.sub c d) = cr.sub (cr.add a d) (cr.add b c) := by
   rw [cr.sub_def, cr.sub_def, cr.sub_def, cr.sub_def,
       _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add cr c (cr.neg d), _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr d,
@@ -2015,26 +2015,26 @@ private theorem b10s04_sub_sub_sub (cr : m177_CommRingCore R) (a b c d : R) :
       _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a (cr.neg c) d (cr.neg b),
       cr.add_comm (cr.neg c) (cr.neg b)]
 
--- Integer multiplier helpers over `m177_CommRingCore`
-def b10s04_mul2 (cr : m177_CommRingCore R) (a : R) : R := cr.add a a
-def b10s04_mul3 (cr : m177_CommRingCore R) (a : R) : R := cr.add a (b10s04_mul2 cr a)
-def b10s04_mul4 (cr : m177_CommRingCore R) (a : R) : R := cr.add (b10s04_mul2 cr a) (b10s04_mul2 cr a)
-def b10s04_mul6 (cr : m177_CommRingCore R) (a : R) : R := cr.add (b10s04_mul3 cr a) (b10s04_mul3 cr a)
-def b10s04_mul9 (cr : m177_CommRingCore R) (a : R) : R := cr.add (b10s04_mul3 cr a) (b10s04_mul6 cr a)
+-- Integer multiplier helpers over `smc_CommRingCore`
+def b10s04_mul2 (cr : smc_CommRingCore R) (a : R) : R := cr.add a a
+def b10s04_mul3 (cr : smc_CommRingCore R) (a : R) : R := cr.add a (b10s04_mul2 cr a)
+def b10s04_mul4 (cr : smc_CommRingCore R) (a : R) : R := cr.add (b10s04_mul2 cr a) (b10s04_mul2 cr a)
+def b10s04_mul6 (cr : smc_CommRingCore R) (a : R) : R := cr.add (b10s04_mul3 cr a) (b10s04_mul3 cr a)
+def b10s04_mul9 (cr : smc_CommRingCore R) (a : R) : R := cr.add (b10s04_mul3 cr a) (b10s04_mul6 cr a)
 
-private theorem b10s04_mul_mul2_r (cr : m177_CommRingCore R) (a b : R) :
+private theorem b10s04_mul_mul2_r (cr : smc_CommRingCore R) (a b : R) :
     cr.mul a (b10s04_mul2 cr b) = b10s04_mul2 cr (cr.mul a b) :=
   cr.left_distrib a b b
 
-private theorem b10s04_mul_mul3_r (cr : m177_CommRingCore R) (a b : R) :
+private theorem b10s04_mul_mul3_r (cr : smc_CommRingCore R) (a b : R) :
     cr.mul a (b10s04_mul3 cr b) = b10s04_mul3 cr (cr.mul a b) := by
   rw [b10s04_mul3, cr.left_distrib, b10s04_mul_mul2_r]; rfl
 
-private theorem b10s04_mul2_sq (cr : m177_CommRingCore R) (d : R) :
+private theorem b10s04_mul2_sq (cr : smc_CommRingCore R) (d : R) :
     cr.mul (b10s04_mul2 cr d) (b10s04_mul2 cr d) = b10s04_mul4 cr (cr.mul d d) := by
   rw [b10s04_mul2, cr.right_distrib, cr.left_distrib]; rfl
 
-private theorem b10s04_mul3_sq (cr : m177_CommRingCore R) (d : R) :
+private theorem b10s04_mul3_sq (cr : smc_CommRingCore R) (d : R) :
     cr.mul (b10s04_mul3 cr d) (b10s04_mul3 cr d) = b10s04_mul9 cr (cr.mul d d) := by
   calc
     cr.mul (b10s04_mul3 cr d) (b10s04_mul3 cr d)
@@ -2043,11 +2043,11 @@ private theorem b10s04_mul3_sq (cr : m177_CommRingCore R) (d : R) :
     _ = b10s04_mul3 cr (b10s04_mul3 cr (cr.mul d d)) := by rw [b10s04_mul_mul3_r cr d d]
     _ = b10s04_mul9 cr (cr.mul d d) := rfl
 
-private theorem b10s04_mul2_add (cr : m177_CommRingCore R) (a b : R) :
+private theorem b10s04_mul2_add (cr : smc_CommRingCore R) (a b : R) :
     b10s04_mul2 cr (cr.add a b) = cr.add (b10s04_mul2 cr a) (b10s04_mul2 cr b) :=
   _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr a b a b
 
-private theorem b10s04_mul3_add (cr : m177_CommRingCore R) (a b : R) :
+private theorem b10s04_mul3_add (cr : smc_CommRingCore R) (a b : R) :
     b10s04_mul3 cr (cr.add a b) = cr.add (b10s04_mul3 cr a) (b10s04_mul3 cr b) := by
   rw [b10s04_mul3, b10s04_mul2_add, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]; rfl
 
@@ -2055,20 +2055,20 @@ private theorem b10s04_mul3_add (cr : m177_CommRingCore R) (a b : R) :
 
 /-- 2D `A-B-B-A` common-centroid differential readout:
     `A` at `(x0, y0)` and `(x0+dx, y0+dy)`, `B` at `(x0+dx, y0)` and `(x0, y0+dy)`. -/
-def b10s04_abba2D (cr : m177_CommRingCore R) (P : R → R → R) (x0 y0 dx dy : R) : R :=
+def b10s04_abba2D (cr : smc_CommRingCore R) (P : R → R → R) (x0 y0 dx dy : R) : R :=
   cr.sub
     (cr.add (P x0 y0) (P (cr.add x0 dx) (cr.add y0 dy)))
     (cr.add (P (cr.add x0 dx) y0) (P x0 (cr.add y0 dy)))
 
 /-- Rank-2 fracton plaquette coboundary `Δ_x Δ_y P`. -/
-def b10s04_plaquetteXY (cr : m177_CommRingCore R) (P : R → R → R) (x0 y0 dx dy : R) : R :=
+def b10s04_plaquetteXY (cr : smc_CommRingCore R) (P : R → R → R) (x0 y0 dx dy : R) : R :=
   cr.sub
     (cr.sub (P x0 y0) (P (cr.add x0 dx) y0))
     (cr.sub (P x0 (cr.add y0 dy)) (P (cr.add x0 dx) (cr.add y0 dy)))
 
 /-- Theorem 1.1: Exact isomorphism between `M187`/`M188` `A-B-B-A` common-centroid
     differential matching and the rank-2 fracton plaquette coboundary `Δ_x Δ_y P`. -/
-theorem b10s04_abba2d_eq_plaquette_fracton (cr : m177_CommRingCore R)
+theorem b10s04_abba2d_eq_plaquette_fracton (cr : smc_CommRingCore R)
     (P : R → R → R) (x0 y0 dx dy : R) :
     b10s04_abba2D cr P x0 y0 dx dy = b10s04_plaquetteXY cr P x0 y0 dx dy := by
   unfold b10s04_abba2D b10s04_plaquetteXY
@@ -2076,7 +2076,7 @@ theorem b10s04_abba2d_eq_plaquette_fracton (cr : m177_CommRingCore R)
     (P x0 y0) (P (cr.add x0 dx) y0)
     (P x0 (cr.add y0 dy)) (P (cr.add x0 dx) (cr.add y0 dy))).symm
 
-private theorem b10s04_abba2D_add (cr : m177_CommRingCore R)
+private theorem b10s04_abba2D_add (cr : smc_CommRingCore R)
     (P Q : R → R → R) (x0 y0 dx dy : R) :
     b10s04_abba2D cr (fun x y => cr.add (P x y) (Q x y)) x0 y0 dx dy =
       cr.add (b10s04_abba2D cr P x0 y0 dx dy) (b10s04_abba2D cr Q x0 y0 dx dy) := by
@@ -2085,23 +2085,23 @@ private theorem b10s04_abba2D_add (cr : m177_CommRingCore R)
       _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (P (cr.add x0 dx) y0) (Q (cr.add x0 dx) y0) (P x0 (cr.add y0 dy)) (Q x0 (cr.add y0 dy)),
       _root_.AxiomaticCircuits.shared_53_sub_add_sub]
 
-private theorem b10s04_abba2D_const (cr : m177_CommRingCore R) (c x0 y0 dx dy : R) :
+private theorem b10s04_abba2D_const (cr : smc_CommRingCore R) (c x0 y0 dx dy : R) :
     b10s04_abba2D cr (fun _ _ => c) x0 y0 dx dy = cr.zero :=
   _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.add c c)
 
-private theorem b10s04_abba2D_x (cr : m177_CommRingCore R) (cx x0 y0 dx dy : R) :
+private theorem b10s04_abba2D_x (cr : smc_CommRingCore R) (cx x0 y0 dx dy : R) :
     b10s04_abba2D cr (fun x _ => cr.mul cx x) x0 y0 dx dy = cr.zero := by
   unfold b10s04_abba2D
   rw [cr.add_comm (cr.mul cx (cr.add x0 dx)) (cr.mul cx x0)]
   exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.add (cr.mul cx x0) (cr.mul cx (cr.add x0 dx)))
 
-private theorem b10s04_abba2D_y (cr : m177_CommRingCore R) (cy x0 y0 dx dy : R) :
+private theorem b10s04_abba2D_y (cr : smc_CommRingCore R) (cy x0 y0 dx dy : R) :
     b10s04_abba2D cr (fun _ y => cr.mul cy y) x0 y0 dx dy = cr.zero :=
   _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self cr (cr.add (cr.mul cy y0) (cr.mul cy (cr.add y0 dy)))
 
 /-- Theorem 1.2: 2D `A-B-B-A` annihilates every 2D affine process/thermal field
-    `P(x, y) = c0 + cx*x + cy*y` over any `m177_CommRingCore R`. -/
-theorem b10s04_abba2d_annihilates_affine (cr : m177_CommRingCore R)
+    `P(x, y) = c0 + cx*x + cy*y` over any `smc_CommRingCore R`. -/
+theorem b10s04_abba2d_annihilates_affine (cr : smc_CommRingCore R)
     (c0 cx cy x0 y0 dx dy : R) :
     b10s04_abba2D cr (fun x y => cr.add (cr.add c0 (cr.mul cx x)) (cr.mul cy y)) x0 y0 dx dy =
       cr.zero := by
@@ -2110,7 +2110,7 @@ theorem b10s04_abba2d_annihilates_affine (cr : m177_CommRingCore R)
       b10s04_abba2D_const, b10s04_abba2D_x, b10s04_abba2D_y,
       cr.add_zero, cr.add_zero]
 
-private theorem b10s04_abba2D_xy_unit (cr : m177_CommRingCore R) (x0 y0 dx dy : R) :
+private theorem b10s04_abba2D_xy_unit (cr : smc_CommRingCore R) (x0 y0 dx dy : R) :
     b10s04_abba2D cr (fun x y => cr.mul x y) x0 y0 dx dy = cr.mul dx dy := by
   change cr.sub
     (cr.add (cr.mul x0 y0) (cr.mul (cr.add x0 dx) (cr.add y0 dy)))
@@ -2137,7 +2137,7 @@ private theorem b10s04_abba2D_xy_unit (cr : m177_CommRingCore R) (x0 y0 dx dy : 
       cr.add_assoc,
       cr.add_neg_cancel, cr.add_zero]
 
-private theorem b10s04_abba2D_scale (cr : m177_CommRingCore R) (c : R)
+private theorem b10s04_abba2D_scale (cr : smc_CommRingCore R) (c : R)
     (P : R → R → R) (x0 y0 dx dy : R) :
     b10s04_abba2D cr (fun x y => cr.mul c (P x y)) x0 y0 dx dy =
       cr.mul c (b10s04_abba2D cr P x0 y0 dx dy) := by
@@ -2148,7 +2148,7 @@ private theorem b10s04_abba2D_scale (cr : m177_CommRingCore R) (c : R)
 /-- Theorem 1.3: For any 2D bilinear process/thermal field
     `P(x, y) = c0 + cx*x + cy*y + cxy*x*y`, `A-B-B-A` exposes the exact
     bilinear cross-gradient residual `cxy * (dx * dy)`. -/
-theorem b10s04_abba2d_bilinear_residual (cr : m177_CommRingCore R)
+theorem b10s04_abba2d_bilinear_residual (cr : smc_CommRingCore R)
     (c0 cx cy cxy x0 y0 dx dy : R) :
     b10s04_abba2D cr
       (fun x y => cr.add (cr.add (cr.add c0 (cr.mul cx x)) (cr.mul cy y)) (cr.mul cxy (cr.mul x y)))
@@ -2162,8 +2162,8 @@ theorem b10s04_abba2d_bilinear_residual (cr : m177_CommRingCore R)
       b10s04_abba2D_xy_unit,
       cr.zero_add]
 
-/-- Helper: `m177_CommRingCore` induced by any `NonOrderedField K`. -/
-def b10s04_crOfField (K : Type u) [f : NonOrderedField K] : m177_CommRingCore K where
+/-- Helper: `smc_CommRingCore` induced by any `NonOrderedField K`. -/
+def b10s04_crOfField (K : Type u) [f : NonOrderedField K] : smc_CommRingCore K where
   zero := NonOrderedField.zero
   one := NonOrderedField.one
   add := (· + ·)
@@ -2206,14 +2206,14 @@ theorem b10s04_abba2d_bilinear_residual_nonzero [NonOrderedField K]
 
 /-- 3D `2×2×2` rank-3 octupole differential match across 2 stacked dies:
     die-to-die difference of two 2D `A-B-B-A` plaquettes. -/
-def b10s04_octupole3D (cr : m177_CommRingCore R)
+def b10s04_octupole3D (cr : smc_CommRingCore R)
     (P : R → R → R → R) (x0 y0 z0 dx dy dz : R) : R :=
   cr.sub
     (b10s04_abba2D cr (fun x y => P x y (cr.add z0 dz)) x0 y0 dx dy)
     (b10s04_abba2D cr (fun x y => P x y z0) x0 y0 dx dy)
 
 /-- Explicit 8-cell parity sum `(−1)^(ix+iy+iz)` on the `2×2×2` 3D-IC cube. -/
-def b10s04_octupole3D_8cell (cr : m177_CommRingCore R)
+def b10s04_octupole3D_8cell (cr : smc_CommRingCore R)
     (P : R → R → R → R) (x0 y0 z0 dx dy dz : R) : R :=
   let x1 := cr.add x0 dx
   let y1 := cr.add y0 dy
@@ -2224,7 +2224,7 @@ def b10s04_octupole3D_8cell (cr : m177_CommRingCore R)
 
 /-- Theorem 2.1: Exact factorization of the 8-cell 3D-IC octupole parity sum into
     the die-to-die difference of two planar 2D `A-B-B-A` plaquettes. -/
-theorem b10s04_octupole3d_eq_delta_z_abba2d (cr : m177_CommRingCore R)
+theorem b10s04_octupole3d_eq_delta_z_abba2d (cr : smc_CommRingCore R)
     (P : R → R → R → R) (x0 y0 z0 dx dy dz : R) :
     b10s04_octupole3D_8cell cr P x0 y0 z0 dx dy dz =
       b10s04_octupole3D cr P x0 y0 z0 dx dy dz := by
@@ -2235,7 +2235,7 @@ theorem b10s04_octupole3d_eq_delta_z_abba2d (cr : m177_CommRingCore R)
     (cr.add (P x0 y0 z0) (P (cr.add x0 dx) (cr.add y0 dy) z0))
     (cr.add (P (cr.add x0 dx) y0 z0) (P x0 (cr.add y0 dy) z0))).symm
 
-private theorem b10s04_abba2D_trilinear7D_slice (cr : m177_CommRingCore R)
+private theorem b10s04_abba2D_trilinear7D_slice (cr : smc_CommRingCore R)
     (c0 cx cy cz cxy cyz czx x0 y0 z dx dy : R) :
     b10s04_abba2D cr
       (fun x y =>
@@ -2289,7 +2289,7 @@ private theorem b10s04_abba2D_trilinear7D_slice (cr : m177_CommRingCore R)
     ENTIRE 7-parameter trilinear process/thermal drift space
     `P(x,y,z) = c0 + cx*x + cy*y + cz*z + cxy*x*y + cyz*y*z + czx*z*x`,
     cancelling all linear gradients AND all three 2D bilinear wafer twists. -/
-theorem b10s04_octupole3d_annihilates_trilinear_7d (cr : m177_CommRingCore R)
+theorem b10s04_octupole3d_annihilates_trilinear_7d (cr : smc_CommRingCore R)
     (c0 cx cy cz cxy cyz czx x0 y0 z0 dx dy dz : R) :
     b10s04_octupole3D cr
       (fun x y z =>
@@ -2303,7 +2303,7 @@ theorem b10s04_octupole3d_annihilates_trilinear_7d (cr : m177_CommRingCore R)
 
 /-- Theorem 2.3: With an added rank-3 trilinear drift term `cxyz * (x * y * z)`,
     the 3D octupole cube exposes the exact residual `cxyz * (dx * dy * dz)`. -/
-theorem b10s04_octupole3d_trilinear_residual (cr : m177_CommRingCore R)
+theorem b10s04_octupole3d_trilinear_residual (cr : smc_CommRingCore R)
     (c0 cx cy cz cxy cyz czx cxyz x0 y0 z0 dx dy dz : R) :
     b10s04_octupole3D cr
       (fun x y z =>
@@ -2367,24 +2367,24 @@ theorem b10s04_octupole3d_trilinear_residual (cr : m177_CommRingCore R)
     & 3D Radial Parabolic Wafer-Bow Annihilation + `GF5` BIST Witness -/
 
 /-- Order-3 quadrupole fracton stencil `[+1, -3, +3, -1]`. -/
-def b10s04_d3_stencil (cr : m177_CommRingCore R) (f0 f1 f2 f3 : R) : R :=
+def b10s04_d3_stencil (cr : smc_CommRingCore R) (f0 f1 f2 f3 : R) : R :=
   cr.add
     (cr.add f0 (cr.neg (b10s04_mul3 cr f1)))
     (cr.add (b10s04_mul3 cr f2) (cr.neg f3))
 
 /-- `1:3:3:1` differential interdigitation readout (`A` at sites `0,2` with weights `1,3`;
     `B` at sites `1,3` with weights `3,1`). -/
-def b10s04_interdigitation_1331 (cr : m177_CommRingCore R) (f0 f1 f2 f3 : R) : R :=
+def b10s04_interdigitation_1331 (cr : smc_CommRingCore R) (f0 f1 f2 f3 : R) : R :=
   cr.sub (cr.add f0 (b10s04_mul3 cr f2)) (cr.add (b10s04_mul3 cr f1) f3)
 
 /-- Theorem 3.1: Exact equivalence between `1:3:3:1` differential interdigitation
     and the Order-3 quadrupole fracton stencil `[+1, -3, +3, -1]`. -/
-theorem b10s04_interdigitation_1331_eq_d3 (cr : m177_CommRingCore R) (f0 f1 f2 f3 : R) :
+theorem b10s04_interdigitation_1331_eq_d3 (cr : smc_CommRingCore R) (f0 f1 f2 f3 : R) :
     b10s04_interdigitation_1331 cr f0 f1 f2 f3 = b10s04_d3_stencil cr f0 f1 f2 f3 := by
   unfold b10s04_interdigitation_1331 b10s04_d3_stencil
   rw [cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem b10s04_d3_add (cr : m177_CommRingCore R)
+private theorem b10s04_d3_add (cr : smc_CommRingCore R)
     (a0 a1 a2 a3 b0 b1 b2 b3 : R) :
     b10s04_d3_stencil cr (cr.add a0 b0) (cr.add a1 b1) (cr.add a2 b2) (cr.add a3 b3) =
       cr.add (b10s04_d3_stencil cr a0 a1 a2 a3) (b10s04_d3_stencil cr b0 b1 b2 b3) := by
@@ -2394,7 +2394,7 @@ private theorem b10s04_d3_add (cr : m177_CommRingCore R)
       _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.add a0 (cr.neg (b10s04_mul3 cr a1)))
         (cr.add b0 (cr.neg (b10s04_mul3 cr b1)))]
 
-private theorem b10s04_d3_const (cr : m177_CommRingCore R) (c : R) :
+private theorem b10s04_d3_const (cr : smc_CommRingCore R) (c : R) :
     b10s04_d3_stencil cr c c c c = cr.zero := by
   unfold b10s04_d3_stencil
   rw [_root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr c (cr.neg (b10s04_mul3 cr c)) (b10s04_mul3 cr c) (cr.neg c),
@@ -2403,7 +2403,7 @@ private theorem b10s04_d3_const (cr : m177_CommRingCore R) (c : R) :
       _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm cr (cr.neg c) (cr.neg (b10s04_mul3 cr c)) c (b10s04_mul3 cr c),
       cr.neg_add_cancel, cr.neg_add_cancel, cr.add_zero]
 
-private theorem b10s04_d3_linear_step (cr : m177_CommRingCore R) (d : R) :
+private theorem b10s04_d3_linear_step (cr : smc_CommRingCore R) (d : R) :
     b10s04_d3_stencil cr cr.zero d (b10s04_mul2 cr d) (b10s04_mul3 cr d) = cr.zero := by
   unfold b10s04_d3_stencil
   rw [cr.zero_add]
@@ -2412,7 +2412,7 @@ private theorem b10s04_d3_linear_step (cr : m177_CommRingCore R) (d : R) :
   rw [h6, cr.add_assoc (b10s04_mul3 cr d) (b10s04_mul3 cr d) (cr.neg (b10s04_mul3 cr d)),
       cr.add_neg_cancel, cr.add_zero, cr.neg_add_cancel]
 
-private theorem b10s04_d3_quad_step (cr : m177_CommRingCore R) (d : R) :
+private theorem b10s04_d3_quad_step (cr : smc_CommRingCore R) (d : R) :
     b10s04_d3_stencil cr cr.zero (cr.mul d d)
       (b10s04_mul4 cr (cr.mul d d)) (b10s04_mul9 cr (cr.mul d d)) = cr.zero := by
   unfold b10s04_d3_stencil
@@ -2426,7 +2426,7 @@ private theorem b10s04_d3_quad_step (cr : m177_CommRingCore R) (d : R) :
   rw [h12, cr.add_assoc (b10s04_mul3 cr (cr.mul d d)) (b10s04_mul9 cr (cr.mul d d)) (cr.neg (b10s04_mul9 cr (cr.mul d d))),
       cr.add_neg_cancel, cr.add_zero, cr.neg_add_cancel]
 
-private theorem b10s04_d3_scale (cr : m177_CommRingCore R) (c f0 f1 f2 f3 : R) :
+private theorem b10s04_d3_scale (cr : smc_CommRingCore R) (c f0 f1 f2 f3 : R) :
     b10s04_d3_stencil cr (cr.mul c f0) (cr.mul c f1) (cr.mul c f2) (cr.mul c f3) =
       cr.mul c (b10s04_d3_stencil cr f0 f1 f2 f3) := by
   unfold b10s04_d3_stencil
@@ -2436,7 +2436,7 @@ private theorem b10s04_d3_scale (cr : m177_CommRingCore R) (c f0 f1 f2 f3 : R) :
 /-- Theorem 3.2: Order-3 `[+1, -3, +3, -1]` quadrupole fracton interdigitation
     annihilates arbitrary 1D quadratic parabolic die-bow / Joule thermal domes
     `P(x) = c0 + c1*x + c2*x²` sampled at `x0, x0+dx, x0+2*dx, x0+3*dx`. -/
-theorem b10s04_d3_annihilates_quadratic_bow (cr : m177_CommRingCore R)
+theorem b10s04_d3_annihilates_quadratic_bow (cr : smc_CommRingCore R)
     (c0 c1 c2 x0 dx : R) :
     let P := fun x : R => cr.add (cr.add c0 (cr.mul c1 x)) (cr.mul c2 (cr.mul x x))
     b10s04_d3_stencil cr
@@ -2496,7 +2496,7 @@ theorem b10s04_d3_annihilates_quadratic_bow (cr : m177_CommRingCore R)
       cr.add_zero, cr.add_zero]
 
 /-- 3D separable Order-3 quadrupole stencil sum along the three orthogonal axes. -/
-def b10s04_separable3D_d3 (cr : m177_CommRingCore R)
+def b10s04_separable3D_d3 (cr : smc_CommRingCore R)
     (P : R → R → R → R) (x0 y0 z0 dx dy dz : R) : R :=
   let sx := b10s04_d3_stencil cr
     (P x0 y0 z0)
@@ -2518,7 +2518,7 @@ def b10s04_separable3D_d3 (cr : m177_CommRingCore R)
 /-- Theorem 3.3: The 3D separable Order-3 quadrupole stencil annihilates ALL 3D
     quadratic radial parabolic domes `P(x,y,z) = c0 + cx*x + cy*y + cz*z + qx*x² + qy*y² + qz*z²`
     (including isotropic radial wafer-bow / Joule heating `c2 * (x² + y² + z²)`). -/
-theorem b10s04_separable3d_annihilates_radial_dome (cr : m177_CommRingCore R)
+theorem b10s04_separable3d_annihilates_radial_dome (cr : smc_CommRingCore R)
     (c0 cx cy cz qx qy qz x0 y0 z0 dx dy dz : R) :
     b10s04_separable3D_d3 cr
       (fun x y z =>
@@ -2650,49 +2650,49 @@ def b10s05_allTrue : List Bool → Bool
   | [] => true
   | b :: bs => b && b10s05_allTrue bs
 
-def b10s05_natCast {R : Type u} (C : m177_CommRingCore R) : Nat → R
+def b10s05_natCast {R : Type u} (C : smc_CommRingCore R) : Nat → R
   | 0 => C.zero
   | n + 1 => C.add (b10s05_natCast C n) C.one
 
-def b10s05_listProd {R : Type u} (C : m177_CommRingCore R) : List R → R
+def b10s05_listProd {R : Type u} (C : smc_CommRingCore R) : List R → R
   | [] => C.one
   | x :: xs => C.mul x (b10s05_listProd C xs)
 
-def b10s05_listSum {R : Type u} (C : m177_CommRingCore R) : List R → R
+def b10s05_listSum {R : Type u} (C : smc_CommRingCore R) : List R → R
   | [] => C.zero
   | x :: xs => C.add x (b10s05_listSum C xs)
 
-def b10s05_brunnianEnergy {R : Type u} (C : m177_CommRingCore R) (κ : R) (Is : List R) : R :=
+def b10s05_brunnianEnergy {R : Type u} (C : smc_CommRingCore R) (κ : R) (Is : List R) : R :=
   C.mul κ (b10s05_listProd C Is)
 
-def b10s05_emfAux {R : Type u} (C : m177_CommRingCore R) (pref : R) : List R → List R
+def b10s05_emfAux {R : Type u} (C : smc_CommRingCore R) (pref : R) : List R → List R
   | [] => []
   | x :: xs => C.mul pref (b10s05_listProd C xs) :: b10s05_emfAux C (C.mul pref x) xs
 
-def b10s05_brunnianEmfList {R : Type u} (C : m177_CommRingCore R) (κ : R) (Is : List R) : List R :=
+def b10s05_brunnianEmfList {R : Type u} (C : smc_CommRingCore R) (κ : R) (Is : List R) : List R :=
   b10s05_emfAux C κ Is
 
-def b10s05_powerZip {R : Type u} (C : m177_CommRingCore R) : List R → List R → List R
+def b10s05_powerZip {R : Type u} (C : smc_CommRingCore R) : List R → List R → List R
   | [], _ => []
   | _, [] => []
   | v :: vs, i :: is => C.mul v i :: b10s05_powerZip C vs is
 
-def b10s05_negList {R : Type u} (C : m177_CommRingCore R) : List R → List R
+def b10s05_negList {R : Type u} (C : smc_CommRingCore R) : List R → List R
   | [] => []
   | x :: xs => C.neg x :: b10s05_negList C xs
 
-def b10s05_allZero {R : Type u} (C : m177_CommRingCore R) : List R → Prop
+def b10s05_allZero {R : Type u} (C : smc_CommRingCore R) : List R → Prop
   | [] => True
   | x :: xs => x = C.zero ∧ b10s05_allZero C xs
 
-def b10s05_allZeroBeforeCut {R : Type u} (C : m177_CommRingCore R)
+def b10s05_allZeroBeforeCut {R : Type u} (C : smc_CommRingCore R)
     (pref : R) : List R → List R → Prop
   | [], _ => True
   | x :: xs, ys =>
       C.mul pref (b10s05_listProd C (xs ++ C.zero :: ys)) = C.zero ∧
       b10s05_allZeroBeforeCut C (C.mul pref x) xs ys
 
-theorem b10s05_listProd_append {R : Type u} (C : m177_CommRingCore R) (xs ys : List R) :
+theorem b10s05_listProd_append {R : Type u} (C : smc_CommRingCore R) (xs ys : List R) :
     b10s05_listProd C (xs ++ ys) = C.mul (b10s05_listProd C xs) (b10s05_listProd C ys) := by
   induction xs with
   | nil => exact (C.one_mul (b10s05_listProd C ys)).symm
@@ -2791,7 +2791,7 @@ theorem b10s05_brunnian_quorum_bool_hom {K : Type u} [F : NonOrderedField K]
       rw [hl] at ht
       cases ht
 
-private theorem b10s05_emfAux_allZero_of_pref_zero {R : Type u} (C : m177_CommRingCore R)
+private theorem b10s05_emfAux_allZero_of_pref_zero {R : Type u} (C : smc_CommRingCore R)
     (xs : List R) :
     b10s05_allZero C (b10s05_emfAux C C.zero xs) := by
   induction xs with
@@ -2805,7 +2805,7 @@ private theorem b10s05_emfAux_allZero_of_pref_zero {R : Type u} (C : m177_CommRi
     opening any single safety-key loop `C.zero` in `xs ++ C.zero :: ys` collapses total
     co-energy `W_N = 0` AND zeroes the induced back-EMF on every other loop (before and
     after the opened loop), eliminating parasitic standby cross-coupling across `M187` trenches. -/
-theorem b10s05_brunnian_open_fault_zero_backaction {R : Type u} (C : m177_CommRingCore R)
+theorem b10s05_brunnian_open_fault_zero_backaction {R : Type u} (C : smc_CommRingCore R)
     (κ : R) (xs ys : List R) :
     b10s05_brunnianEnergy C κ (xs ++ C.zero :: ys) = C.zero ∧
     b10s05_allZeroBeforeCut C κ xs ys ∧
@@ -2829,7 +2829,7 @@ theorem b10s05_brunnian_open_fault_zero_backaction {R : Type u} (C : m177_CommRi
   · rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero C]
     exact b10s05_emfAux_allZero_of_pref_zero C ys
 
-private theorem b10s05_emfAux_euler_sum {R : Type u} (C : m177_CommRingCore R)
+private theorem b10s05_emfAux_euler_sum {R : Type u} (C : smc_CommRingCore R)
     (pref : R) (Is : List R) :
     b10s05_listSum C (b10s05_powerZip C (b10s05_emfAux C pref Is) Is) =
     C.mul (b10s05_natCast C Is.length) (C.mul pref (b10s05_listProd C Is)) := by
@@ -2850,7 +2850,7 @@ private theorem b10s05_emfAux_euler_sum {R : Type u} (C : m177_CommRingCore R)
       C.mul_assoc pref x (b10s05_listProd C xs)
     rw [hhead, htail, C.right_distrib, C.one_mul, C.add_comm]
 
-private theorem b10s05_listSum_neg_cancel {R : Type u} (C : m177_CommRingCore R)
+private theorem b10s05_listSum_neg_cancel {R : Type u} (C : smc_CommRingCore R)
     (vs is : List R) :
     C.add (b10s05_listSum C (b10s05_powerZip C (b10s05_negList C vs) is))
           (b10s05_listSum C (b10s05_powerZip C vs is)) = C.zero := by
@@ -2885,7 +2885,7 @@ private theorem b10s05_listSum_neg_cancel {R : Type u} (C : m177_CommRingCore R)
               rw [C.neg_add_cancel (C.mul v i), ih is, C.zero_add]
 
 /-- **Theorem 4 (Universal N-Port Euler-Tellegen Quorum Power Balance)**. -/
-theorem b10s05_brunnian_tellegen_quorum_balance {R : Type u} (C : m177_CommRingCore R)
+theorem b10s05_brunnian_tellegen_quorum_balance {R : Type u} (C : smc_CommRingCore R)
     (κ : R) (Is : List R) :
     let Vs := b10s05_brunnianEmfList C κ Is
     b10s05_listSum C (b10s05_powerZip C Vs Is) =
@@ -2949,7 +2949,7 @@ theorem b10s05_trench_cascade_linear_scaling {F : Type u} [OF : OrderedField F]
 /-- **Theorem 7 (Counter-Wound Matched Coupler Zero Linear Differential Voltage)**:
     across an `M187` galvanic isolation trench, matched counter-wound coil pairs `(L_a, L_a)`
     yield `M_eff = L_a - L_a = 0`, injecting zero linear fundamental differential voltage. -/
-theorem b10s05_counterwound_linear_decoupling {R : Type u} (C : m177_CommRingCore R)
+theorem b10s05_counterwound_linear_decoupling {R : Type u} (C : smc_CommRingCore R)
     (ω L_a I_fault : R) :
     C.sub L_a L_a = C.zero ∧
     C.mul ω (C.mul (C.sub L_a L_a) I_fault) = C.zero := by
@@ -3057,7 +3057,7 @@ section Suite_B10_S06
     <-> KUROKAWA POWER PHASORS & WIREBOND DECAP CRITICAL ESR DAMPING
     ============================================================================ -/
 
-/-! ## Ring Helper Lemmas (`m177_CommRingCore`) -/
+/-! ## Ring Helper Lemmas (`smc_CommRingCore`) -/
 
 
 
@@ -3275,26 +3275,26 @@ structure b10s06_Vec3 (R : Type u) where
   y : R
   z : R
 
-def b10s06_dot3 {R : Type u} (r : m177_CommRingCore R) (u v : b10s06_Vec3 R) : R :=
+def b10s06_dot3 {R : Type u} (r : smc_CommRingCore R) (u v : b10s06_Vec3 R) : R :=
   r.add (r.add (r.mul u.x v.x) (r.mul u.y v.y)) (r.mul u.z v.z)
 
-def b10s06_smul3 {R : Type u} (r : m177_CommRingCore R) (s : R) (v : b10s06_Vec3 R) :
+def b10s06_smul3 {R : Type u} (r : smc_CommRingCore R) (s : R) (v : b10s06_Vec3 R) :
     b10s06_Vec3 R :=
   ⟨r.mul s v.x, r.mul s v.y, r.mul s v.z⟩
 
-def b10s06_vsub3 {R : Type u} (r : m177_CommRingCore R) (u v : b10s06_Vec3 R) :
+def b10s06_vsub3 {R : Type u} (r : smc_CommRingCore R) (u v : b10s06_Vec3 R) :
     b10s06_Vec3 R :=
   ⟨r.sub u.x v.x, r.sub u.y v.y, r.sub u.z v.z⟩
 
 /-- 3D Spin-1 Maxwell-curl operator `M(d) v = d × v`. -/
-def b10s06_maxwell_curl {R : Type u} (r : m177_CommRingCore R)
+def b10s06_maxwell_curl {R : Type u} (r : smc_CommRingCore R)
     (d v : b10s06_Vec3 R) : b10s06_Vec3 R :=
   ⟨r.sub (r.mul d.y v.z) (r.mul d.z v.y),
    r.sub (r.mul d.z v.x) (r.mul d.x v.z),
    r.sub (r.mul d.x v.y) (r.mul d.y v.x)⟩
 
 /-- **Theorem 5 (Longitudinal Flat-Band Zero Mode)**: `M(d) d = 0` for all `d`. -/
-theorem b10s06_spin1_longitudinal_flat_band {R : Type u} (r : m177_CommRingCore R)
+theorem b10s06_spin1_longitudinal_flat_band {R : Type u} (r : smc_CommRingCore R)
     (d : b10s06_Vec3 R) :
     b10s06_maxwell_curl r d d = ⟨r.zero, r.zero, r.zero⟩ := by
   unfold b10s06_maxwell_curl
@@ -3303,8 +3303,8 @@ theorem b10s06_spin1_longitudinal_flat_band {R : Type u} (r : m177_CommRingCore 
       r.mul_comm d.x d.y, r.sub_def, r.add_neg_cancel]
 
 /-- **Theorem 6 (Strict Skew-Symmetry / Zero Instantaneous Magnetic Work)**:
-    `⟨v, M(d) v⟩ = 0` for EVERY pair of vectors `d, v` over ANY `m177_CommRingCore R`. -/
-theorem b10s06_spin1_skew_zero_magnetic_work {R : Type u} (r : m177_CommRingCore R)
+    `⟨v, M(d) v⟩ = 0` for EVERY pair of vectors `d, v` over ANY `smc_CommRingCore R`. -/
+theorem b10s06_spin1_skew_zero_magnetic_work {R : Type u} (r : smc_CommRingCore R)
     (d v : b10s06_Vec3 R) :
     b10s06_dot3 r v (b10s06_maxwell_curl r d v) = r.zero := by
   unfold b10s06_dot3 b10s06_maxwell_curl
@@ -3340,8 +3340,8 @@ theorem b10s06_spin1_skew_zero_magnetic_work {R : Type u} (r : m177_CommRingCore
       r.neg_add_cancel, r.zero_add, r.add_neg_cancel]
 
 /-- **Theorem 7 (Exact Calculus-Free Vector Helmholtz Curl-of-Curl Identity)**:
-    `(M(d))² v = ⟨d, v⟩ • d - ‖d‖² • v` identically over ANY `m177_CommRingCore R`. -/
-theorem b10s06_spin1_curl_of_curl_identity {R : Type u} (r : m177_CommRingCore R)
+    `(M(d))² v = ⟨d, v⟩ • d - ‖d‖² • v` identically over ANY `smc_CommRingCore R`. -/
+theorem b10s06_spin1_curl_of_curl_identity {R : Type u} (r : smc_CommRingCore R)
     (d v : b10s06_Vec3 R) :
     b10s06_maxwell_curl r d (b10s06_maxwell_curl r d v) =
     b10s06_vsub3 r (b10s06_smul3 r (b10s06_dot3 r d v) d)
@@ -3450,21 +3450,21 @@ structure b10s06_Mat3 (R : Type u) where
   a32 : R
   a33 : R
 
-def b10s06_det3 {R : Type u} (r : m177_CommRingCore R) (M : b10s06_Mat3 R) : R :=
+def b10s06_det3 {R : Type u} (r : smc_CommRingCore R) (M : b10s06_Mat3 R) : R :=
   let c1 := r.mul M.a11 (r.sub (r.mul M.a22 M.a33) (r.mul M.a23 M.a32))
   let c2 := r.mul M.a12 (r.sub (r.mul M.a21 M.a33) (r.mul M.a23 M.a31))
   let c3 := r.mul M.a13 (r.sub (r.mul M.a21 M.a32) (r.mul M.a22 M.a31))
   r.add (r.sub c1 c2) c3
 
-def b10s06_det4_skew_F {R : Type u} (r : m177_CommRingCore R) (ex ey ez bx by_ bz : R) : R :=
+def b10s06_det4_skew_F {R : Type u} (r : smc_CommRingCore R) (ex ey ez bx by_ bz : R) : R :=
   let m01 := b10s06_det3 r ⟨r.neg ex, bz, r.neg by_, r.neg ey, r.zero, bx, r.neg ez, r.neg bx, r.zero⟩
   let m02 := b10s06_det3 r ⟨r.neg ex, r.zero, r.neg by_, r.neg ey, r.neg bz, bx, r.neg ez, by_, r.zero⟩
   let m03 := b10s06_det3 r ⟨r.neg ex, r.zero, bz, r.neg ey, r.neg bz, r.zero, r.neg ez, by_, r.neg bx⟩
   r.add (r.sub (r.mul (r.neg ex) m01) (r.mul (r.neg ey) m02)) (r.mul (r.neg ez) m03)
 
 /-- **Theorem 8 (4D Electromagnetic Pfaffian `(E · B)²` Determinant Theorem)**:
-    `det(F_4x4) = (ex*bx + ey*by + ez*bz)²` over ANY `m177_CommRingCore R`. -/
-theorem b10s06_pfaffian_4d_eq_eb_sq {R : Type u} (r : m177_CommRingCore R)
+    `det(F_4x4) = (ex*bx + ey*by + ez*bz)²` over ANY `smc_CommRingCore R`. -/
+theorem b10s06_pfaffian_4d_eq_eb_sq {R : Type u} (r : smc_CommRingCore R)
     (ex ey ez bx by_ bz : R) :
     let eb := r.add (r.add (r.mul ex bx) (r.mul ey by_)) (r.mul ez bz)
     b10s06_det4_skew_F r ex ey ez bx by_ bz = r.mul eb eb := by
@@ -3539,8 +3539,8 @@ theorem b10s06_pfaffian_4d_eq_eb_sq {R : Type u} (r : m177_CommRingCore R)
       ← r.mul_assoc ex bx, ← r.mul_assoc ey by_, ← r.mul_assoc ez bz,
       ← r.right_distrib, ← r.right_distrib]
 
-/-- Canonical `m177_CommRingCore` projection of a `NonOrderedField`. -/
-def b10s06_field_to_ring {K : Type u} [NonOrderedField K] : m177_CommRingCore K where
+/-- Canonical `smc_CommRingCore` projection of a `NonOrderedField`. -/
+def b10s06_field_to_ring {K : Type u} [NonOrderedField K] : smc_CommRingCore K where
   zero := NonOrderedField.zero
   one := NonOrderedField.one
   add := (· + ·)
@@ -4515,7 +4515,7 @@ section Suite_B10_S09
 /-! ### Section 0: Canonical FieldLean Core Structures -/
 /-! ### Section 1: CommRingCore & 2×2 Matrix Stalk Algebra -/
 
-def b10s09_fieldToRing (K : Type u) [F : NonOrderedField K] : m177_CommRingCore K where
+def b10s09_fieldToRing (K : Type u) [F : NonOrderedField K] : smc_CommRingCore K where
   zero := F.zero
   one := F.one
   add := F.add
@@ -4563,47 +4563,47 @@ structure b10s09_Mat2 (R : Type u) where
   a10 : R
   a11 : R
 
-def b10s09_Vec2.zero {R : Type u} (c : m177_CommRingCore R) : b10s09_Vec2 R :=
+def b10s09_Vec2.zero {R : Type u} (c : smc_CommRingCore R) : b10s09_Vec2 R :=
   ⟨c.zero, c.zero⟩
 
-def b10s09_Vec2.add {R : Type u} (c : m177_CommRingCore R) (u v : b10s09_Vec2 R) : b10s09_Vec2 R :=
+def b10s09_Vec2.add {R : Type u} (c : smc_CommRingCore R) (u v : b10s09_Vec2 R) : b10s09_Vec2 R :=
   ⟨c.add u.x0 v.x0, c.add u.x1 v.x1⟩
 
-def b10s09_Vec2.sub {R : Type u} (c : m177_CommRingCore R) (u v : b10s09_Vec2 R) : b10s09_Vec2 R :=
+def b10s09_Vec2.sub {R : Type u} (c : smc_CommRingCore R) (u v : b10s09_Vec2 R) : b10s09_Vec2 R :=
   ⟨c.sub u.x0 v.x0, c.sub u.x1 v.x1⟩
 
-def b10s09_Vec2.dot {R : Type u} (c : m177_CommRingCore R) (u v : b10s09_Vec2 R) : R :=
+def b10s09_Vec2.dot {R : Type u} (c : smc_CommRingCore R) (u v : b10s09_Vec2 R) : R :=
   c.add (c.mul u.x0 v.x0) (c.mul u.x1 v.x1)
 
-def b10s09_Mat2.id {R : Type u} (c : m177_CommRingCore R) : b10s09_Mat2 R :=
+def b10s09_Mat2.id {R : Type u} (c : smc_CommRingCore R) : b10s09_Mat2 R :=
   ⟨c.one, c.zero, c.zero, c.one⟩
 
-def b10s09_Mat2.add {R : Type u} (c : m177_CommRingCore R) (A B : b10s09_Mat2 R) : b10s09_Mat2 R :=
+def b10s09_Mat2.add {R : Type u} (c : smc_CommRingCore R) (A B : b10s09_Mat2 R) : b10s09_Mat2 R :=
   ⟨c.add A.a00 B.a00, c.add A.a01 B.a01, c.add A.a10 B.a10, c.add A.a11 B.a11⟩
 
-def b10s09_Mat2.sub {R : Type u} (c : m177_CommRingCore R) (A B : b10s09_Mat2 R) : b10s09_Mat2 R :=
+def b10s09_Mat2.sub {R : Type u} (c : smc_CommRingCore R) (A B : b10s09_Mat2 R) : b10s09_Mat2 R :=
   ⟨c.sub A.a00 B.a00, c.sub A.a01 B.a01, c.sub A.a10 B.a10, c.sub A.a11 B.a11⟩
 
-def b10s09_Mat2.scale {R : Type u} (c : m177_CommRingCore R) (s : R) (A : b10s09_Mat2 R) : b10s09_Mat2 R :=
+def b10s09_Mat2.scale {R : Type u} (c : smc_CommRingCore R) (s : R) (A : b10s09_Mat2 R) : b10s09_Mat2 R :=
   ⟨c.mul s A.a00, c.mul s A.a01, c.mul s A.a10, c.mul s A.a11⟩
 
 def b10s09_Mat2.transpose {R : Type u} (A : b10s09_Mat2 R) : b10s09_Mat2 R :=
   ⟨A.a00, A.a10, A.a01, A.a11⟩
 
-def b10s09_Mat2.mul {R : Type u} (c : m177_CommRingCore R) (A B : b10s09_Mat2 R) : b10s09_Mat2 R :=
+def b10s09_Mat2.mul {R : Type u} (c : smc_CommRingCore R) (A B : b10s09_Mat2 R) : b10s09_Mat2 R :=
   ⟨c.add (c.mul A.a00 B.a00) (c.mul A.a01 B.a10),
    c.add (c.mul A.a00 B.a01) (c.mul A.a01 B.a11),
    c.add (c.mul A.a10 B.a00) (c.mul A.a11 B.a10),
    c.add (c.mul A.a10 B.a01) (c.mul A.a11 B.a11)⟩
 
-def b10s09_Mat2.apply {R : Type u} (c : m177_CommRingCore R) (A : b10s09_Mat2 R) (v : b10s09_Vec2 R) : b10s09_Vec2 R :=
+def b10s09_Mat2.apply {R : Type u} (c : smc_CommRingCore R) (A : b10s09_Mat2 R) (v : b10s09_Vec2 R) : b10s09_Vec2 R :=
   ⟨c.add (c.mul A.a00 v.x0) (c.mul A.a01 v.x1),
    c.add (c.mul A.a10 v.x0) (c.mul A.a11 v.x1)⟩
 
-def b10s09_Mat2.det {R : Type u} (c : m177_CommRingCore R) (A : b10s09_Mat2 R) : R :=
+def b10s09_Mat2.det {R : Type u} (c : smc_CommRingCore R) (A : b10s09_Mat2 R) : R :=
   c.sub (c.mul A.a00 A.a11) (c.mul A.a01 A.a10)
 
-def b10s09_Mat2.adj {R : Type u} (c : m177_CommRingCore R) (A : b10s09_Mat2 R) : b10s09_Mat2 R :=
+def b10s09_Mat2.adj {R : Type u} (c : smc_CommRingCore R) (A : b10s09_Mat2 R) : b10s09_Mat2 R :=
   ⟨A.a11, c.neg A.a01, c.neg A.a10, A.a00⟩
 
 /-- Closed-form `2×2` Cramer/adjugate inverse over any `NonOrderedField K`. -/
@@ -4620,7 +4620,7 @@ private theorem b10s09_mat_ext {R : Type u} {A B : b10s09_Mat2 R}
     (h10 : A.a10 = B.a10) (h11 : A.a11 = B.a11) : A = B := by
   cases A; cases B; cases h00; cases h01; cases h10; cases h11; rfl
 
-private theorem b10s09_mat_id_mul {R : Type u} (c : m177_CommRingCore R) (A : b10s09_Mat2 R) :
+private theorem b10s09_mat_id_mul {R : Type u} (c : smc_CommRingCore R) (A : b10s09_Mat2 R) :
     b10s09_Mat2.mul c (b10s09_Mat2.id c) A = A := by
   apply b10s09_mat_ext
   · change c.add (c.mul c.one A.a00) (c.mul c.zero A.a10) = A.a00
@@ -4632,7 +4632,7 @@ private theorem b10s09_mat_id_mul {R : Type u} (c : m177_CommRingCore R) (A : b1
   · change c.add (c.mul c.zero A.a01) (c.mul c.one A.a11) = A.a11
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.one_mul, c.zero_add]
 
-private theorem b10s09_mat_mul_id {R : Type u} (c : m177_CommRingCore R) (A : b10s09_Mat2 R) :
+private theorem b10s09_mat_mul_id {R : Type u} (c : smc_CommRingCore R) (A : b10s09_Mat2 R) :
     b10s09_Mat2.mul c A (b10s09_Mat2.id c) = A := by
   apply b10s09_mat_ext
   · change c.add (c.mul A.a00 c.one) (c.mul A.a01 c.zero) = A.a00
@@ -4644,7 +4644,7 @@ private theorem b10s09_mat_mul_id {R : Type u} (c : m177_CommRingCore R) (A : b1
   · change c.add (c.mul A.a10 c.zero) (c.mul A.a11 c.one) = A.a11
     rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.mul_zero, c.mul_one, c.zero_add]
 
-private theorem b10s09_mat_mul_assoc {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_mul_assoc {R : Type u} (c : smc_CommRingCore R)
     (A B D : b10s09_Mat2 R) :
     b10s09_Mat2.mul c (b10s09_Mat2.mul c A B) D =
     b10s09_Mat2.mul c A (b10s09_Mat2.mul c B D) := by
@@ -4678,7 +4678,7 @@ private theorem b10s09_mat_mul_assoc {R : Type u} (c : m177_CommRingCore R)
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem b10s09_mat_left_distrib {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_left_distrib {R : Type u} (c : smc_CommRingCore R)
     (A B D : b10s09_Mat2 R) :
     b10s09_Mat2.mul c A (b10s09_Mat2.add c B D) =
     b10s09_Mat2.add c (b10s09_Mat2.mul c A B) (b10s09_Mat2.mul c A D) := by
@@ -4687,7 +4687,7 @@ private theorem b10s09_mat_left_distrib {R : Type u} (c : m177_CommRingCore R)
            c.add (c.add (c.mul _ _) (c.mul _ _)) (c.add (c.mul _ _) (c.mul _ _))
     rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem b10s09_mat_right_distrib {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_right_distrib {R : Type u} (c : smc_CommRingCore R)
     (A B D : b10s09_Mat2 R) :
     b10s09_Mat2.mul c (b10s09_Mat2.add c A B) D =
     b10s09_Mat2.add c (b10s09_Mat2.mul c A D) (b10s09_Mat2.mul c B D) := by
@@ -4696,14 +4696,14 @@ private theorem b10s09_mat_right_distrib {R : Type u} (c : m177_CommRingCore R)
            c.add (c.add (c.mul _ _) (c.mul _ _)) (c.add (c.mul _ _) (c.mul _ _))
     rw [c.right_distrib, c.right_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem b10s09_mat_sub_add_cancel {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_sub_add_cancel {R : Type u} (c : smc_CommRingCore R)
     (A B : b10s09_Mat2 R) :
     b10s09_Mat2.add c (b10s09_Mat2.sub c A B) B = A := by
   apply b10s09_mat_ext <;>
   · change c.add (c.sub _ _) _ = _
     rw [c.sub_def, c.add_assoc, c.neg_add_cancel, c.add_zero]
 
-private theorem b10s09_mat_mul_scale {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_mul_scale {R : Type u} (c : smc_CommRingCore R)
     (s : R) (A B : b10s09_Mat2 R) :
     b10s09_Mat2.mul c A (b10s09_Mat2.scale c s B) =
     b10s09_Mat2.scale c s (b10s09_Mat2.mul c A B) := by
@@ -4714,7 +4714,7 @@ private theorem b10s09_mat_mul_scale {R : Type u} (c : m177_CommRingCore R)
       rw [← c.mul_assoc, c.mul_comm x s, c.mul_assoc]
     rw [c.left_distrib, hswap, hswap]
 
-private theorem b10s09_mat_scale_mul {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_scale_mul {R : Type u} (c : smc_CommRingCore R)
     (s : R) (A B : b10s09_Mat2 R) :
     b10s09_Mat2.mul c (b10s09_Mat2.scale c s A) B =
     b10s09_Mat2.scale c s (b10s09_Mat2.mul c A B) := by
@@ -4723,7 +4723,7 @@ private theorem b10s09_mat_scale_mul {R : Type u} (c : m177_CommRingCore R)
            c.mul s (c.add (c.mul _ _) (c.mul _ _))
     rw [c.left_distrib, c.mul_assoc, c.mul_assoc]
 
-private theorem b10s09_mat_mul_adj {R : Type u} (c : m177_CommRingCore R) (A : b10s09_Mat2 R) :
+private theorem b10s09_mat_mul_adj {R : Type u} (c : smc_CommRingCore R) (A : b10s09_Mat2 R) :
     b10s09_Mat2.mul c A (b10s09_Mat2.adj c A) =
     b10s09_Mat2.scale c (b10s09_Mat2.det c A) (b10s09_Mat2.id c) := by
   apply b10s09_mat_ext
@@ -4741,7 +4741,7 @@ private theorem b10s09_mat_mul_adj {R : Type u} (c : m177_CommRingCore R) (A : b
     rw [c.mul_one, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.mul_neg, c.mul_comm A.a10 A.a01,
         c.mul_comm A.a11 A.a00, c.add_comm]
 
-private theorem b10s09_mat_adj_mul {R : Type u} (c : m177_CommRingCore R) (A : b10s09_Mat2 R) :
+private theorem b10s09_mat_adj_mul {R : Type u} (c : smc_CommRingCore R) (A : b10s09_Mat2 R) :
     b10s09_Mat2.mul c (b10s09_Mat2.adj c A) A =
     b10s09_Mat2.scale c (b10s09_Mat2.det c A) (b10s09_Mat2.id c) := by
   apply b10s09_mat_ext
@@ -4758,7 +4758,7 @@ private theorem b10s09_mat_adj_mul {R : Type u} (c : m177_CommRingCore R) (A : b
            c.mul (c.sub (c.mul A.a00 A.a11) (c.mul A.a01 A.a10)) c.one
     rw [c.mul_one, c.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul, c.mul_comm A.a10 A.a01, c.add_comm]
 
-private theorem b10s09_mat_scale_scale {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_scale_scale {R : Type u} (c : smc_CommRingCore R)
     (s t : R) (A : b10s09_Mat2 R) :
     b10s09_Mat2.scale c s (b10s09_Mat2.scale c t A) =
     b10s09_Mat2.scale c (c.mul s t) A := by
@@ -4766,11 +4766,11 @@ private theorem b10s09_mat_scale_scale {R : Type u} (c : m177_CommRingCore R)
   · change c.mul s (c.mul t _) = c.mul (c.mul s t) _
     rw [c.mul_assoc]
 
-private theorem b10s09_mat_scale_one {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_scale_one {R : Type u} (c : smc_CommRingCore R)
     (A : b10s09_Mat2 R) : b10s09_Mat2.scale c c.one A = A := by
   apply b10s09_mat_ext <;> exact c.one_mul _
 
-private theorem b10s09_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_apply_add {R : Type u} (c : smc_CommRingCore R)
     (A : b10s09_Mat2 R) (u v : b10s09_Vec2 R) :
     b10s09_Mat2.apply c A (b10s09_Vec2.add c u v) =
     b10s09_Vec2.add c (b10s09_Mat2.apply c A u) (b10s09_Mat2.apply c A v) := by
@@ -4780,7 +4780,7 @@ private theorem b10s09_mat_apply_add {R : Type u} (c : m177_CommRingCore R)
                  (c.add (c.mul _ v.x0) (c.mul _ v.x1))
     rw [c.left_distrib, c.left_distrib, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem b10s09_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_apply_sub {R : Type u} (c : smc_CommRingCore R)
     (A : b10s09_Mat2 R) (u v : b10s09_Vec2 R) :
     b10s09_Mat2.apply c A (b10s09_Vec2.sub c u v) =
     b10s09_Vec2.sub c (b10s09_Mat2.apply c A u) (b10s09_Mat2.apply c A v) := by
@@ -4791,7 +4791,7 @@ private theorem b10s09_mat_apply_sub {R : Type u} (c : m177_CommRingCore R)
     rw [_root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_mul_sub, c.sub_def, c.sub_def, c.sub_def,
         _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem b10s09_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_mat_apply_mul {R : Type u} (c : smc_CommRingCore R)
     (A B : b10s09_Mat2 R) (v : b10s09_Vec2 R) :
     b10s09_Mat2.apply c A (b10s09_Mat2.apply c B v) =
     b10s09_Mat2.apply c (b10s09_Mat2.mul c A B) v := by
@@ -4804,7 +4804,7 @@ private theorem b10s09_mat_apply_mul {R : Type u} (c : m177_CommRingCore R)
         c.mul_assoc, c.mul_assoc, c.mul_assoc, c.mul_assoc,
         _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 
-private theorem b10s09_vec_dot_adjoint {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_vec_dot_adjoint {R : Type u} (c : smc_CommRingCore R)
     (M : b10s09_Mat2 R) (u v : b10s09_Vec2 R) :
     b10s09_Vec2.dot c (b10s09_Mat2.apply c M u) v =
     b10s09_Vec2.dot c u (b10s09_Mat2.apply c (b10s09_Mat2.transpose M) v) := by
@@ -4824,7 +4824,7 @@ private theorem b10s09_vec_dot_adjoint {R : Type u} (c : m177_CommRingCore R)
     rw [c.mul_comm M.a11 u.x1, c.mul_assoc]
   rw [h1, h2, h3, h4]
 
-private theorem b10s09_vec_dot_orth_invariant {R : Type u} (c : m177_CommRingCore R)
+private theorem b10s09_vec_dot_orth_invariant {R : Type u} (c : smc_CommRingCore R)
     (U : b10s09_Mat2 R) (hU : b10s09_Mat2.mul c (b10s09_Mat2.transpose U) U = b10s09_Mat2.id c)
     (u v : b10s09_Vec2 R) :
     b10s09_Vec2.dot c (b10s09_Mat2.apply c U u) (b10s09_Mat2.apply c U v) =
@@ -4967,13 +4967,13 @@ def b10s09_sym_diff_stalk {R : Type u} (g_p g_m : R) : b10s09_Mat2 R :=
   ⟨g_p, g_m, g_m, g_p⟩
 
 /-- Differential readout projection `[1, -1] · y = y.x0 - y.x1`. -/
-def b10s09_diff_readout {R : Type u} (c : m177_CommRingCore R) (y : b10s09_Vec2 R) : R :=
+def b10s09_diff_readout {R : Type u} (c : smc_CommRingCore R) (y : b10s09_Vec2 R) : R :=
   c.sub y.x0 y.x1
 
-/-- THEOREM 6: Differential Common-Mode Extinction over ANY `m177_CommRingCore R`.
+/-- THEOREM 6: Differential Common-Mode Extinction over ANY `smc_CommRingCore R`.
     For any symmetric differential stalk `[[g_p, g_m], [g_m, g_p]]` and any common-mode
     input `⟨v_cm, v_cm⟩`, the differential readout vanishes identically. -/
-theorem b10s09_diff_common_mode_extinction {R : Type u} (c : m177_CommRingCore R)
+theorem b10s09_diff_common_mode_extinction {R : Type u} (c : smc_CommRingCore R)
     (g_p g_m v_cm : R) :
     b10s09_diff_readout c (b10s09_Mat2.apply c (b10s09_sym_diff_stalk g_p g_m) ⟨v_cm, v_cm⟩) =
       c.zero := by
@@ -4982,9 +4982,9 @@ theorem b10s09_diff_common_mode_extinction {R : Type u} (c : m177_CommRingCore R
   rw [c.add_comm (c.mul g_m v_cm) (c.mul g_p v_cm)]
   exact _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.cr_sub_self c _
 
-/-- THEOREM 7: Exact Differential-Mode Gain over ANY `m177_CommRingCore R`.
+/-- THEOREM 7: Exact Differential-Mode Gain over ANY `smc_CommRingCore R`.
     For input `⟨v_d, -v_d⟩`, the differential readout yields `2 * (g_p - g_m) * v_d`. -/
-theorem b10s09_diff_mode_gain_exact {R : Type u} (c : m177_CommRingCore R)
+theorem b10s09_diff_mode_gain_exact {R : Type u} (c : smc_CommRingCore R)
     (g_p g_m v_d : R) :
     b10s09_diff_readout c (b10s09_Mat2.apply c (b10s09_sym_diff_stalk g_p g_m) ⟨v_d, c.neg v_d⟩) =
       c.mul (c.add c.one c.one) (c.mul (c.sub g_p g_m) v_d) := by
@@ -5002,16 +5002,16 @@ theorem b10s09_diff_mode_gain_exact {R : Type u} (c : m177_CommRingCore R)
 /-! ### Section 3: Sheaf Gauge Transformation = M188 LVS Net-Swapping Isomorphism -/
 
 /-- Orthogonal wire-swap LVS pin-permutation matrix `σ_x = [[0, 1], [1, 0]]`. -/
-def b10s09_sigma_x {R : Type u} (c : m177_CommRingCore R) : b10s09_Mat2 R :=
+def b10s09_sigma_x {R : Type u} (c : smc_CommRingCore R) : b10s09_Mat2 R :=
   ⟨c.zero, c.one, c.one, c.zero⟩
 
 /-- Orthogonal `90°` `SO(2)` rotation matrix `J_rot = [[0, -1], [1, 0]]`. -/
-def b10s09_J_rot {R : Type u} (c : m177_CommRingCore R) : b10s09_Mat2 R :=
+def b10s09_J_rot {R : Type u} (c : smc_CommRingCore R) : b10s09_Mat2 R :=
   ⟨c.zero, c.neg c.one, c.one, c.zero⟩
 
 /-- THEOREM 8: Both LVS wire-swap `σ_x` and `SO(2)` rotation `J_rot` are orthogonal (`Uᵀ U = I_2`)
-    over ANY `m177_CommRingCore R`. -/
-theorem b10s09_lvs_sigma_x_and_J_rot_orthogonal {R : Type u} (c : m177_CommRingCore R) :
+    over ANY `smc_CommRingCore R`. -/
+theorem b10s09_lvs_sigma_x_and_J_rot_orthogonal {R : Type u} (c : smc_CommRingCore R) :
     b10s09_Mat2.mul c (b10s09_Mat2.transpose (b10s09_sigma_x c)) (b10s09_sigma_x c) =
       b10s09_Mat2.id c ∧
     b10s09_Mat2.mul c (b10s09_Mat2.transpose (b10s09_J_rot c)) (b10s09_J_rot c) =
@@ -5037,14 +5037,14 @@ theorem b10s09_lvs_sigma_x_and_J_rot_orthogonal {R : Type u} (c : m177_CommRingC
       rw [_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_mul_neg, c.one_mul, _root_.AxiomaticCircuits.AlgebraStd.Ring.zero_mul, c.add_zero]
 
 /-- Single sheaf edge Dirichlet energy `⟨F_u x_u - F_v x_v, F_u x_u - F_v x_v⟩`. -/
-def b10s09_edge_energy {R : Type u} (c : m177_CommRingCore R)
+def b10s09_edge_energy {R : Type u} (c : smc_CommRingCore R)
     (F_u F_v : b10s09_Mat2 R) (x_u x_v : b10s09_Vec2 R) : R :=
   let d := b10s09_Vec2.sub c (b10s09_Mat2.apply c F_u x_u) (b10s09_Mat2.apply c F_v x_v)
   b10s09_Vec2.dot c d d
 
 /-- THEOREM 9: Sheaf edge Dirichlet energy is strictly invariant under local orthogonal
     gauge transformations `F'_u = F_u U_uᵀ`, `F'_v = F_v U_vᵀ`, `x'_u = U_u x_u`, `x'_v = U_v x_v`. -/
-theorem b10s09_sheaf_edge_energy_gauge_invariant {R : Type u} (c : m177_CommRingCore R)
+theorem b10s09_sheaf_edge_energy_gauge_invariant {R : Type u} (c : smc_CommRingCore R)
     (F_u F_v U_u U_v : b10s09_Mat2 R) (x_u x_v : b10s09_Vec2 R)
     (hUu : b10s09_Mat2.mul c (b10s09_Mat2.transpose U_u) U_u = b10s09_Mat2.id c)
     (hUv : b10s09_Mat2.mul c (b10s09_Mat2.transpose U_v) U_v = b10s09_Mat2.id c) :
@@ -5064,7 +5064,7 @@ theorem b10s09_sheaf_edge_energy_gauge_invariant {R : Type u} (c : m177_CommRing
   rw [h1, h2]
 
 /-- Full 4-node square plaquette sheaf Laplacian quadratic form `⟨x, Δ_F x⟩_0 = ⟨δ⁰ x, δ⁰ x⟩_1`. -/
-def b10s09_sq_laplacian_quad {R : Type u} (c : m177_CommRingCore R)
+def b10s09_sq_laplacian_quad {R : Type u} (c : smc_CommRingCore R)
     (F_B0 F_B1 F_R0 F_R1 F_L0 F_L1 F_T0 F_T1 : b10s09_Mat2 R)
     (x00 x10 x01 x11 : b10s09_Vec2 R) : R :=
   c.add
@@ -5075,7 +5075,7 @@ def b10s09_sq_laplacian_quad {R : Type u} (c : m177_CommRingCore R)
 
 /-- THEOREM 10: Square Plaquette Sheaf Laplacian Quadratic Form Gauge Invariance
     (`M191.T09` <-> `M188` Bipartite LVS Net-Swapping / Orthogonal Pin-Relabeling). -/
-theorem b10s09_sheaf_laplacian_quad_gauge_invariant {R : Type u} (c : m177_CommRingCore R)
+theorem b10s09_sheaf_laplacian_quad_gauge_invariant {R : Type u} (c : smc_CommRingCore R)
     (F_B0 F_B1 F_R0 F_R1 F_L0 F_L1 F_T0 F_T1 : b10s09_Mat2 R)
     (U00 U10 U01 U11 : b10s09_Mat2 R)
     (x00 x10 x01 x11 : b10s09_Vec2 R)
@@ -5159,7 +5159,7 @@ structure b10s09_CubeSheaf (R : Type u) where
   W_fx0 : b10s09_Mat2 R
   W_fx1 : b10s09_Mat2 R
 
-def b10s09_cube_delta1 {R : Type u} (c : m177_CommRingCore R)
+def b10s09_cube_delta1 {R : Type u} (c : smc_CommRingCore R)
     (S : b10s09_CubeSheaf R) (ω : b10s09_CubeC1 R) : b10s09_CubeC2 R :=
   ⟨b10s09_Vec2.add c
      (b10s09_Vec2.sub c (b10s09_Mat2.apply c S.R_fz0_ex00 ω.ex00) (b10s09_Mat2.apply c S.R_fz0_ex10 ω.ex10))
@@ -5180,7 +5180,7 @@ def b10s09_cube_delta1 {R : Type u} (c : m177_CommRingCore R)
      (b10s09_Vec2.sub c (b10s09_Mat2.apply c S.R_fx1_ey10 ω.ey10) (b10s09_Mat2.apply c S.R_fx1_ey11 ω.ey11))
      (b10s09_Vec2.sub c (b10s09_Mat2.apply c S.R_fx1_ez11 ω.ez11) (b10s09_Mat2.apply c S.R_fx1_ez10 ω.ez10))⟩
 
-def b10s09_cube_delta2 {R : Type u} (c : m177_CommRingCore R)
+def b10s09_cube_delta2 {R : Type u} (c : smc_CommRingCore R)
     (S : b10s09_CubeSheaf R) (Φ : b10s09_CubeC2 R) : b10s09_Vec2 R :=
   b10s09_Vec2.add c
     (b10s09_Vec2.add c
@@ -5191,7 +5191,7 @@ def b10s09_cube_delta2 {R : Type u} (c : m177_CommRingCore R)
 
 /-- THEOREM 11: 3D Volumetric Cube Bianchi Curvature Conservation Under Arbitrary Local
     Vertex-Stalk LVS Gauge Transforms (`δ²(δ¹(δ⁰ x')) = 0`). -/
-theorem b10s09_3d_cube_bianchi_gauge_invariant {R : Type u} (c : m177_CommRingCore R)
+theorem b10s09_3d_cube_bianchi_gauge_invariant {R : Type u} (c : smc_CommRingCore R)
     (S : b10s09_CubeSheaf R) (ω' : b10s09_CubeC1 R)
     (h_ex00 : b10s09_Mat2.mul c S.W_fy0 S.R_fy0_ex00 = b10s09_Mat2.mul c S.W_fz0 S.R_fz0_ex00)
     (h_ex10 : b10s09_Mat2.mul c S.W_fz0 S.R_fz0_ex10 = b10s09_Mat2.mul c S.W_fy1 S.R_fy1_ex10)
@@ -5233,7 +5233,7 @@ section Suite_B10_S10
 -- ============================================================================
 
 section B10S10RingHelpers
-variable {R : Type u} (CR : m177_CommRingCore R)
+variable {R : Type u} (CR : smc_CommRingCore R)
 
 
 
@@ -5260,11 +5260,11 @@ private theorem b10s10_cr_sub_neg_swap (a b : R) :
 
 
 
-def b10s10_cr_nat_two {R : Type u} (CR : m177_CommRingCore R) : R := CR.add CR.one CR.one
-def b10s10_cr_nat_three {R : Type u} (CR : m177_CommRingCore R) : R := CR.add (CR.add CR.one CR.one) CR.one
-def b10s10_cr_nat_four {R : Type u} (CR : m177_CommRingCore R) : R :=
+def b10s10_cr_nat_two {R : Type u} (CR : smc_CommRingCore R) : R := CR.add CR.one CR.one
+def b10s10_cr_nat_three {R : Type u} (CR : smc_CommRingCore R) : R := CR.add (CR.add CR.one CR.one) CR.one
+def b10s10_cr_nat_four {R : Type u} (CR : smc_CommRingCore R) : R :=
   CR.add (b10s10_cr_nat_two CR) (b10s10_cr_nat_two CR)
-def b10s10_cr_nat_six {R : Type u} (CR : m177_CommRingCore R) : R :=
+def b10s10_cr_nat_six {R : Type u} (CR : smc_CommRingCore R) : R :=
   CR.add (b10s10_cr_nat_three CR) (b10s10_cr_nat_three CR)
 
 end B10S10RingHelpers
@@ -5348,17 +5348,17 @@ def b10s10_encode_koz_gdsii {R : Type u} (b : b10s10_KozBox R) : b10s10_GdsiiBou
 structure b10s10_KozStack4 (R : Type u) where
   tier : Fin 4 → b10s10_KozBox R
 
-/-- Bounding-box area `(xHi - xLo) * (yHi - yLo)` over any `m177_CommRingCore R`. -/
-def b10s10_koz_area {R : Type u} (CR : m177_CommRingCore R) (b : b10s10_KozBox R) : R :=
+/-- Bounding-box area `(xHi - xLo) * (yHi - yLo)` over any `smc_CommRingCore R`. -/
+def b10s10_koz_area {R : Type u} (CR : smc_CommRingCore R) (b : b10s10_KozBox R) : R :=
   CR.mul (CR.sub b.xHi b.xLo) (CR.sub b.yHi b.yLo)
 
 /-- `M187` die translation `(x, y) ↦ (x + dx, y + dy)` applied to a `KOZ` box. -/
-def b10s10_koz_translate {R : Type u} (CR : m177_CommRingCore R)
+def b10s10_koz_translate {R : Type u} (CR : smc_CommRingCore R)
     (dx dy : R) (b : b10s10_KozBox R) : b10s10_KozBox R :=
   ⟨CR.add b.xLo dx, CR.add b.xHi dx, CR.add b.yLo dy, CR.add b.yHi dy⟩
 
 /-- `M187` 90-degree counterclockwise rotation `(x, y) ↦ (-y, x)` applied to a `KOZ` box. -/
-def b10s10_koz_rot90 {R : Type u} (CR : m177_CommRingCore R)
+def b10s10_koz_rot90 {R : Type u} (CR : smc_CommRingCore R)
     (b : b10s10_KozBox R) : b10s10_KozBox R :=
   ⟨CR.neg b.yHi, CR.neg b.yLo, b.xLo, b.xHi⟩
 
@@ -5374,8 +5374,8 @@ theorem b10s10_gdsii_koz_record_closed_and_44bytes {R : Type u}
 
 /-- **Theorem 2 (`b10s10_gdsii_koz_area_translation_invariant`)**:
 `M187` die translation `(dx, dy)` preserves `KOZ` area identically over any
-`m177_CommRingCore R`. -/
-theorem b10s10_gdsii_koz_area_translation_invariant {R : Type u} (CR : m177_CommRingCore R)
+`smc_CommRingCore R`. -/
+theorem b10s10_gdsii_koz_area_translation_invariant {R : Type u} (CR : smc_CommRingCore R)
     (dx dy : R) (b : b10s10_KozBox R) :
     b10s10_koz_area CR (b10s10_koz_translate CR dx dy b) = b10s10_koz_area CR b := by
   unfold b10s10_koz_area b10s10_koz_translate
@@ -5384,17 +5384,17 @@ theorem b10s10_gdsii_koz_area_translation_invariant {R : Type u} (CR : m177_Comm
 
 /-- **Theorem 3 (`b10s10_gdsii_koz_area_rot90_invariant`)**:
 `M187` 90-degree rotation `(x, y) ↦ (-y, x)` preserves `KOZ` area identically over any
-`m177_CommRingCore R`. -/
-theorem b10s10_gdsii_koz_area_rot90_invariant {R : Type u} (CR : m177_CommRingCore R)
+`smc_CommRingCore R`. -/
+theorem b10s10_gdsii_koz_area_rot90_invariant {R : Type u} (CR : smc_CommRingCore R)
     (b : b10s10_KozBox R) :
     b10s10_koz_area CR (b10s10_koz_rot90 CR b) = b10s10_koz_area CR b := by
   unfold b10s10_koz_area b10s10_koz_rot90
   rw [b10s10_cr_sub_neg_swap CR b.yHi b.yLo, CR.mul_comm]
 
-/-- **Theorem 4 (`b10s10_m187_drc_guard_band_sep`)**:
+/-- **Theorem 4 (`b10s10_pcb_drc_guard_band_sep`)**:
 `M187` monoidal DRC guard-band separation over any `[OrderedField F]`:
 if `xHi_A + g ≤ xLo_B - g`, then `xHi_A + (g + g) ≤ xLo_B`. -/
-theorem b10s10_m187_drc_guard_band_sep {F : Type u} [OrderedField F]
+theorem b10s10_pcb_drc_guard_band_sep {F : Type u} [OrderedField F]
     (xHi_A xLo_B g : F) (hsep : xHi_A + g ≤ xLo_B - g) :
     xHi_A + (g + g) ≤ xLo_B := by
   have hle : xHi_A + g < xLo_B - g ∨ xHi_A + g = xLo_B - g :=
@@ -5702,7 +5702,7 @@ theorem b10s10_bridge_koz_drc_and_ac_cloak (stk : b10s10_KozStack4 F) (z : Fin 4
     (dx dy xHi_A xLo_B g : F) (hsep : xHi_A + g ≤ xLo_B - g)
     (Y₀ : ComplexExt F) (V : Fin 6 → ComplexExt F) :
     let rec5 := b10s10_encode_koz_gdsii (stk.tier z)
-    let CR : m177_CommRingCore F :=
+    let CR : smc_CommRingCore F :=
       { zero := OrderedField.zero
         one := OrderedField.one
         add := Add.add
@@ -5731,7 +5731,7 @@ theorem b10s10_bridge_koz_drc_and_ac_cloak (stk : b10s10_KozStack4 F) (z : Fin 4
   exact ⟨b10s10_gdsii_koz_record_closed_and_44bytes stk z,
          b10s10_gdsii_koz_area_translation_invariant CR dx dy (stk.tier z),
          b10s10_gdsii_koz_area_rot90_invariant CR (stk.tier z),
-         b10s10_m187_drc_guard_band_sep xHi_A xLo_B g hsep,
+         b10s10_pcb_drc_guard_band_sep xHi_A xLo_B g hsep,
          fun i => b10s10_k6_complex_ac_dtn_equiv Y₀ V i⟩
 
 end B10S10ComplexCloak
@@ -5741,7 +5741,7 @@ end B10S10ComplexCloak
 -- ============================================================================
 
 section B10S10SpefThueMorse
-variable {R : Type u} (CR : m177_CommRingCore R)
+variable {R : Type u} (CR : smc_CommRingCore R)
 
 /-- Linear vertical coupling-capacitance gradient `C_c(z) = c0 + c1 * z`. -/
 def b10s10_cc_grad (c0 c1 z : R) : R :=
@@ -5762,7 +5762,7 @@ def b10s10_spef_skew4 (R_drv c0 c1 dV s0 s1 s2 s3 : R) : R :=
 
 /-- **Theorem 7 (`b10s10_spef_untwisted_skew`)**:
 Untwisted 4-tier TSV (`[+1, +1, +1, +1]`): differential `SPEF` delay skew leaks
-`R_drv * (4*c0 + 6*c1) * ΔV_agg` over any `m177_CommRingCore R`. -/
+`R_drv * (4*c0 + 6*c1) * ΔV_agg` over any `smc_CommRingCore R`. -/
 theorem b10s10_spef_untwisted_skew (R_drv c0 c1 dV : R) :
     b10s10_spef_skew4 CR R_drv c0 c1 dV CR.one CR.one CR.one CR.one =
     CR.mul (CR.mul R_drv (CR.add (CR.mul (b10s10_cr_nat_four CR) c0)
@@ -5862,7 +5862,7 @@ theorem b10s10_spef_two_tier_twist_skew (R_drv c0 c1 dV : R) :
 
 /-- **Theorem 9 (`b10s10_spef_thue_morse_skew_zero`)**:
 4-tier Thue-Morse TSV (`[+1, -1, -1, +1]`): differential `SPEF` coupling-induced timing skew
-equals `CR.zero` identically over ANY `m177_CommRingCore R` for ALL `c0, c1, R_drv, ΔV_agg`! -/
+equals `CR.zero` identically over ANY `smc_CommRingCore R` for ALL `c0, c1, R_drv, ΔV_agg`! -/
 theorem b10s10_spef_thue_morse_skew_zero (R_drv c0 c1 dV : R) :
     b10s10_spef_skew4 CR R_drv c0 c1 dV CR.one (CR.neg CR.one) (CR.neg CR.one) CR.one =
     CR.zero := by
@@ -5928,7 +5928,7 @@ end Suite_B10_S10
 
 /-- `B10` bridge directly invoking `M191` `t01_*` (`RP²` 6V/15E/10F CW complex Euler characteristic,
     cochain nilpotency `d₁(d₀ φ) = 0`, and equatorial torsion law). -/
-theorem b10_m191_rp2_cw_torsion_bridge {R : Type u} (CR : m177_CommRingCore R) :
+theorem b10_hdl_rp2_cw_torsion_bridge {R : Type u} (CR : smc_CommRingCore R) :
     ((t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
     (∀ (phi : t01_RP2Vert → R) (f : t01_RP2Face),
       t01_rp2D1 CR (t01_rp2D0 CR phi) f = CR.zero) ∧
@@ -5940,7 +5940,7 @@ theorem b10_m191_rp2_cw_torsion_bridge {R : Type u} (CR : m177_CommRingCore R) :
    fun A => t01_rp2_total_curl_torsion CR A⟩
 
 /-- `B10` bridge directly invoking `M191` `t02_*` (8-node `π`-flux octupole anticommutation laws). -/
-theorem b10_m191_octupole_anticomm_bridge {R : Type u} (CR : m177_CommRingCore R)
+theorem b10_hdl_octupole_anticomm_bridge {R : Type u} (CR : smc_CommRingCore R)
     (v : t02_Vec8 R) :
     t02_v8_add CR (t02_oct_Gx (t02_oct_Gy CR v)) (t02_oct_Gy CR (t02_oct_Gx v)) = t02_v8_zero CR ∧
     t02_v8_add CR (t02_oct_Gy CR (t02_oct_Gz CR v)) (t02_oct_Gz CR (t02_oct_Gy CR v)) = t02_v8_zero CR ∧
@@ -5949,43 +5949,43 @@ theorem b10_m191_octupole_anticomm_bridge {R : Type u} (CR : m177_CommRingCore R
 
 
 
-/-- `B10` bridge directly invoking `M192` `m192s14_*` (`2×2×2` Haah cubic fracton code stabilizer commutation). -/
-theorem b10_m192_haah_cubic_commutation_bridge {R : Type u} (CR : m177_CommRingCore R) :
-    m192s14_symp_cube CR (m192s14_haah_GA CR) (m192s14_haah_GB CR) = CR.zero ∧
-    m192s14_symp_cube_f2 m192s14_haah_GA_f2 m192s14_haah_GB_f2 = false ∧
-    m192s14_symp_cube_gf5 m192s14_haah_GA_gf5 m192s14_haah_GB_gf5 = GF5.z0 :=
-  ⟨m192s14_haah_symplectic_orthogonality_ring CR,
-   m192s14_haah_symplectic_orthogonality_f2,
-   m192s14_haah_symplectic_orthogonality_gf5⟩
+/-- `B10` bridge directly invoking `M192` `pohS14_*` (`2×2×2` Haah cubic fracton code stabilizer commutation). -/
+theorem b10_poh_haah_cubic_commutation_bridge {R : Type u} (CR : smc_CommRingCore R) :
+    pohS14_symp_cube CR (pohS14_haah_GA CR) (pohS14_haah_GB CR) = CR.zero ∧
+    pohS14_symp_cube_f2 pohS14_haah_GA_f2 pohS14_haah_GB_f2 = false ∧
+    pohS14_symp_cube_gf5 pohS14_haah_GA_gf5 pohS14_haah_GB_gf5 = GF5.z0 :=
+  ⟨pohS14_haah_symplectic_orthogonality_ring CR,
+   pohS14_haah_symplectic_orthogonality_f2,
+   pohS14_haah_symplectic_orthogonality_gf5⟩
 
 /-- `B10` bridge directly invoking the `M187`, `M188`, and `M189` compositional compiler E-functors:
-    `m187j_CompileToFab`, `m188j_UniversalCompile`, and `m189j_CompileSyncMixedSignalSoC`. -/
-theorem b10_m187_m188_m189_compiler_tower_bridge {F : Type u} [OrderedField F] [DecidableEq F] :
-    (∀ A : m187j_FabPortObj F,
-      (m187j_FabBundleECat F).equiv
-        ((m187j_CompileToFab F).map ((m187j_LeanSpecECat F).id A))
-        ((m187j_FabBundleECat F).id ((m187j_CompileToFab F).obj A))) ∧
-    (∀ {A B : m188j_DualPortObj F} (s : (m188j_HwGraphSpecECat F).Hom A B),
-      ((m188j_UniversalCompile F).map s).1 =
-        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map s) ∧
-      ((m188j_UniversalCompile F).map s).2 =
-        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map s)) ∧
-    (∀ {A B : m189j_SoCPortObj F} (f : (m189j_SyncMixedSignalIrECat F).Hom A B),
+    `pcbFab_CompileToFab`, `rtlDual_UniversalCompile`, and `syncSoc_CompileSyncMixedSignalSoC`. -/
+theorem b10_pcb_rtl_sync_compiler_tower_bridge {F : Type u} [OrderedField F] [DecidableEq F] :
+    (∀ A : pcbFab_FabPortObj F,
+      (pcbFab_FabBundleECat F).equiv
+        ((pcbFab_CompileToFab F).map ((pcbFab_LeanSpecECat F).id A))
+        ((pcbFab_FabBundleECat F).id ((pcbFab_CompileToFab F).obj A))) ∧
+    (∀ {A B : rtlDual_DualPortObj F} (s : (rtlDual_HwGraphSpecECat F).Hom A B),
+      ((rtlDual_UniversalCompile F).map s).1 =
+        (rtlDual_PcbEmitF F).map ((rtlDual_LowerGraphToIR F).map s) ∧
+      ((rtlDual_UniversalCompile F).map s).2 =
+        (rtlDual_GdsiiEmitF F).map ((rtlDual_LowerGraphToIR F).map s)) ∧
+    (∀ {A B : syncSoc_SoCPortObj F} (f : (syncSoc_SyncMixedSignalIrECat F).Hom A B),
       (∀ (s : Nat → Bool) (n : Nat),
-        ((m189j_CompileSyncMixedSignalSoC F).map f).rtlDenot.verilogEval s n =
-        ((m189j_CompileSyncMixedSignalSoC F).map f).rtlDenot.firrtlEval s n) ∧
-      ((m189j_CompileSyncMixedSignalSoC F).map f).staCts.clockSkew = 0 ∧
-      ((m189j_CompileSyncMixedSignalSoC F).map f).asicGdsii.lvsResidual = 0) :=
-  ⟨fun A => (m187j_CompileToFab F).map_id A,
+        ((syncSoc_CompileSyncMixedSignalSoC F).map f).rtlDenot.verilogEval s n =
+        ((syncSoc_CompileSyncMixedSignalSoC F).map f).rtlDenot.firrtlEval s n) ∧
+      ((syncSoc_CompileSyncMixedSignalSoC F).map f).staCts.clockSkew = 0 ∧
+      ((syncSoc_CompileSyncMixedSignalSoC F).map f).asicGdsii.lvsResidual = 0) :=
+  ⟨fun A => (pcbFab_CompileToFab F).map_id A,
    fun _ => ⟨rfl, rfl⟩,
-   (m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1⟩
+   (sync_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1⟩
 
 
 
 /-- Coupled `B10` ↔ `M191` projective `RP^N` CW chain nilpotency (`t11_rpBoundary_sq_zero`) and
     non-abelian `Heis_3` Borromean flux holonomy (`t05_borrHolonomy_eq`) bridge over any commutative ring `CR`. -/
-theorem b10_m191_rpn_cw_and_heis3_borromean_holonomy_bridge
-    {R : Type u} (CR : m177_CommRingCore R)
+theorem b10_hdl_rpn_cw_and_heis3_borromean_holonomy_bridge
+    {R : Type u} (CR : smc_CommRingCore R)
     (N : Nat) (c : t11_RPnChain R N) (idx : Fin (N + 1)) (I₁ I₂ : R) :
     t11_rpBoundary CR N (t11_rpBoundary CR N c) idx = CR.zero ∧
     t05_borrHolonomy CR I₁ I₂ = ⟨CR.zero, CR.zero, CR.mul I₁ I₂⟩ :=
@@ -5994,26 +5994,26 @@ theorem b10_m191_rpn_cw_and_heis3_borromean_holonomy_bridge
 /-! ### Cross-Module Bridge Certificate (`M191` + `M192` ↔ `M186`–`M189` Foundry Tower) -/
 
 theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
-    {R : Type u} (CR : m177_CommRingCore R)
+    {R : Type u} (CR : smc_CommRingCore R)
     {F : Type u} [OrderedField F]
-    (spec : m188d_StaCornerSpec F)
+    (spec : rtlSar_StaCornerSpec F)
     (r c C_sink T_clk t_cq t_comb : F)
-    (lvlSpec : Nat → m189d_HTreeLevelSpec F)
+    (lvlSpec : Nat → syncCts_HTreeLevelSpec F)
     (L : Nat) (s_launch s_capture : Fin L → Bool)
     (h_zero_skew_spec : spec.t_skew = 0)
     (h_cq_lo : spec.t_cq_min ≤ t_cq) (h_cq_hi : t_cq ≤ spec.t_cq_max)
     (h_cb_lo : spec.t_comb_min ≤ t_comb) (h_cb_hi : t_comb ≤ spec.t_comb_max)
     (h_period : (spec.t_cq_max + spec.t_comb_max) + spec.t_setup ≤ T_clk) :
-    let tree := m189d_buildBalancedHTree lvlSpec C_sink L
-    let t_launch := m189d_sinkElmoreDelay r c L tree s_launch
-    let t_capture := m189d_sinkElmoreDelay r c L tree s_capture
+    let tree := syncCts_buildBalancedHTree lvlSpec C_sink L
+    let t_launch := syncCts_sinkElmoreDelay r c L tree s_launch
+    let t_capture := syncCts_sinkElmoreDelay r c L tree s_capture
     (t_capture - t_launch = 0 ∧
      (t_launch + t_cq) + t_comb ≤ (t_capture + T_clk) - spec.t_setup) ∧
-    (((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) = (1 : F) / m186d_c1681 ∧
-      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600) ∧
+    (((1 : F) - cotsJet_normPowerTransfer ((1 : F) / (cotsJet_twenty (F := F))) = (1 : F) / cotsJet_c1681 ∧
+      (1 : F) / (cotsJet_c1681 (F := F)) < (1 : F) / cotsJet_c1600) ∧
      (∀ b : Bool,
-       if b then (m188g_gdsXyHeader 5).byte_len = 44
-       else (m188g_gdsXyHeader 5).rec_type = 16)) ∧
+       if b then (rtlGds_gdsXyHeader 5).byte_len = 44
+       else (rtlGds_gdsXyHeader 5).rec_type = 16)) ∧
     (∀ (R_esr x R0 : F),
       R_esr * R_esr + x * x ≠ OrderedField.zero →
       b10s01_cxMul ⟨R_esr, x⟩ (b10s01_esrPreabsorbedZb R_esr x R0) = ⟨R0 * R0, OrderedField.zero⟩) ∧
@@ -6036,20 +6036,20 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
      (∀ (R_drv c0 c1 dV : R),
       b10s10_spef_skew4 CR R_drv c0 c1 dV CR.one (CR.neg CR.one) (CR.neg CR.one) CR.one = CR.zero)) ∧
     (((t01_rp2V : Int) - t01_rp2E + t01_rp2F = 1) ∧
-     (∀ (x y : m192s12_Oct R),
-       m192s12_octNormSq CR (m192s12_octMul CR x y) =
-         CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y)) ∧
-     (m192s14_symp_cube CR (m192s14_haah_GA CR) (m192s14_haah_GB CR) = CR.zero) ∧
-     (∀ {A B : m189j_SoCPortObj F} (f : (m189j_SyncMixedSignalIrECat F).Hom A B),
-       ((m189j_CompileSyncMixedSignalSoC F).map f).staCts.clockSkew = 0 ∧
-       ((m189j_CompileSyncMixedSignalSoC F).map f).asicGdsii.lvsResidual = 0)) := by
-  have h_dag := m189_cross_module_m186_to_m189_unified_import_dag_coherence
+     (∀ (x y : pohS12_Oct R),
+       pohS12_octNormSq CR (pohS12_octMul CR x y) =
+         CR.mul (pohS12_octNormSq CR x) (pohS12_octNormSq CR y)) ∧
+     (pohS14_symp_cube CR (pohS14_haah_GA CR) (pohS14_haah_GB CR) = CR.zero) ∧
+     (∀ {A B : syncSoc_SoCPortObj F} (f : (syncSoc_SyncMixedSignalIrECat F).Hom A B),
+       ((syncSoc_CompileSyncMixedSignalSoC F).map f).staCts.clockSkew = 0 ∧
+       ((syncSoc_CompileSyncMixedSignalSoC F).map f).asicGdsii.lvsResidual = 0)) := by
+  have h_dag := sync_cross_module_cots_to_sync_unified_import_dag_coherence
     spec r c C_sink T_clk t_cq t_comb lvlSpec L s_launch s_capture
     h_zero_skew_spec h_cq_lo h_cq_hi h_cb_lo h_cb_hi h_period
-  have h_186 := (m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
-  have h_188 := (m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
-  have h_m191 := b10_m191_rp2_cw_torsion_bridge CR
-  have h_m192_haah := b10_m192_haah_cubic_commutation_bridge CR
+  have h_186 := (cots_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem (F := F)).2
+  have h_188 := (rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance (F := F)).1
+  have h_hdl := b10_hdl_rp2_cw_torsion_bridge CR
+  have h_poh_haah := b10_poh_haah_cubic_commutation_bridge CR
 
   exact ⟨h_dag,
          ⟨⟨h_186.1.1, h_186.1.2.1⟩, fun b => by cases b; exact h_188.2.1; exact h_188.1⟩,
@@ -6057,11 +6057,11 @@ theorem b10_ten_suite_topology_3dic_foundry_grand_bridge
          b10s04_separable3d_annihilates_radial_dome CR,
          ⟨fun omega L_pkg C_d R_d h => b10s06_zobel_decap_all_freq_constant_real omega L_pkg C_d R_d h,
           b10s10_spef_thue_morse_skew_zero CR⟩,
-         ⟨h_m191.1,
-          fun x y => m192s12_degen_graves_eight_square CR x y,
-          h_m192_haah.1,
-          fun f => ⟨((m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.1,
-                    ((m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.2⟩⟩⟩
+         ⟨h_hdl.1,
+          fun x y => pohS12_degen_graves_eight_square CR x y,
+          h_poh_haah.1,
+          fun f => ⟨((sync_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.1,
+                    ((sync_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor (F := F)).1 f).2.2⟩⟩⟩
 
 
 /-! ### 100% Public Theorem Axiom Audit (Track 8) -/
@@ -6120,7 +6120,7 @@ theorem b10_w3_gdsii_tsv_koz_witness_closed :
 
 end Wave3_Topology_GDSII_Bridges
 
-theorem b10_w3_rp2_torsion_mobius_bridge {R : Type u} (CR : m177_CommRingCore R) :
+theorem b10_w3_rp2_torsion_mobius_bridge {R : Type u} (CR : smc_CommRingCore R) :
     (W1A7.HomologyRel W1A7.rp2ChainComplex 0
        (W1A7.homologyAdd W1A7.rp2ChainComplex 0 W1A7.rp2GammaCycle W1A7.rp2GammaCycle)
        (W1A7.homologyZero W1A7.rp2ChainComplex 0) ∧
@@ -6162,7 +6162,7 @@ theorem b10_w3_pg23_tsv_incidence_bridge
     (hp : W1A7.pgNonZero p) (hq : W1A7.pgNonZero q) (hl : W1A7.pgNonZero l)
     (hindep : ¬ W1A7.pgEquiv p q)
     (hpl : W1A7.pgIncident p l) (hql : W1A7.pgIncident q l)
-    {R : Type u} (CR : m177_CommRingCore R)
+    {R : Type u} (CR : smc_CommRingCore R)
     (Cd Co Md Mo vap vam diap diam : R) :
     (∀ i : Fin 4,
       match i.val with
@@ -6217,23 +6217,23 @@ theorem b10_w3_haah_torus_tsv_syndrome_bridge :
     and `M192` octonion cascade norm conservation (zero `And.intro (@...)`, zero unused/echoed
     hypotheses, zero axioms). -/
 theorem b10_full_20track_3dic_topological_foundry_bridge
-    {R : Type u} (CR : m177_CommRingCore R)
+    {R : Type u} (CR : smc_CommRingCore R)
     {F : Type u} [OrderedField F]
     {K : Type u} [NonOrderedField K]
     (G1 G2 : F) (hG1 : (0 : F) ≤ G1) (hG2 : (0 : F) ≤ G2) (v1 v2 : F)
     (k τ_stage L : Nat)
-    (x y z : m192s12_Oct R)
+    (x y z : pohS12_Oct R)
     (J : t03_CubeC1 F)
     (c0 cx cy cz cxy cyz czx : R)
     (Cd Co Md Mo vap vam diap diam : R)
     (Cd0 Cd1 Co0 Co1 Md0 Md1 Mo0 Mo1 : R)
     (ex ey ez bx by_ bz : R)
     (rz inv_rz : R) (h_inv : CR.mul rz inv_rz = CR.one) :
-    (0 : F) ≤ m176_p01_ohmicPower2 G1 G2 v1 v2 ∧
+    (0 : F) ≤ nofOsc_p01_ohmicPower2 G1 G2 v1 v2 ∧
     (2 * (k + 6) < (k + 6) * (k + 5)) ∧
-    m192s12_octNormSq CR (m192s12_octMul CR (m192s12_octMul CR x y) z) =
-      CR.mul (CR.mul (m192s12_octNormSq CR x) (m192s12_octNormSq CR y))
-             (m192s12_octNormSq CR z) ∧
+    pohS12_octNormSq CR (pohS12_octMul CR (pohS12_octMul CR x y) z) =
+      CR.mul (CR.mul (pohS12_octNormSq CR x) (pohS12_octNormSq CR y))
+             (pohS12_octNormSq CR z) ∧
     OrderedField.zero ≤ t03_Cube_inner1 (t03_FieldRing F) J J ∧
     (t04_D_fracton CR (t04_bilinear_potential CR c0 cx cy cz cxy cyz czx)).pxyz = CR.zero ∧
     (∀ i : Fin 5,
@@ -6260,9 +6260,9 @@ theorem b10_full_20track_3dic_topological_foundry_bridge
      ∀ n : Nat, CR.mul (t08_pow CR rz n) (t08_pow CR inv_rz n) = CR.one) ∧
     (t20_thue_morse_4tier_diff_xtalk CR Cd0 Cd1 Co0 Co1 vap vam = CR.zero ∧
      t20_thue_morse_4tier_diff_xtalk CR Md0 Md1 Mo0 Mo1 diap diam = CR.zero) := by
-  refine ⟨m176_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
-          (m191_m186_kron_star_clique_bom_saving k).2.2,
-          m192_oct_cascade3_norm_invariant CR x y z,
+  refine ⟨nofOsc_p01_ohmicPower2_nonneg hG1 hG2 v1 v2,
+          (hdl_cots_kron_star_clique_bom_saving k).2.2,
+          poh_oct_cascade3_norm_invariant CR x y z,
           t03_Cube_inner1_self_nonneg F J,
           t04_octupole_7d_gauge_kernel CR c0 cx cy cz cxy cyz czx,
           fun ⟨i, hi⟩ => ?_,

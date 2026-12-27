@@ -20,7 +20,7 @@ FIELDLEAN.ALGEBRASTD: Shared Zero-Axiom Algebraic Standard Library & Certified M
 | [`L604`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L604) | `weinstein_aronszajn_2x3` | — |
 | [`L656`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L656) | `q4Norm_mul` | — |
 | [`L700`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L700) | `q4_mul_assoc` | — |
-| [`L780`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L780) | `degen_eight_square` | Degen 8-square octonion norm multiplicativity via Cayley–Dickson doubling over ANY `m177_CommRingCore R` (fast, zero-axiom, uses `euler_four_square` +… |
+| [`L780`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L780) | `degen_eight_square` | Degen 8-square octonion norm multiplicativity via Cayley–Dickson doubling over ANY `smc_CommRingCore R` (fast, zero-axiom, uses `euler_four_square` +… |
 | [`L844`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L844) | `nof_sq_mul` | — |
 | [`L851`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L851) | `nof_sq_div` | — |
 | [`L885`](../../../FieldLean/Algebra/MultivariatePolynomial.lean#L885) | `nof_natCast_add` | — |

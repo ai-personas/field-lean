@@ -772,7 +772,7 @@ private theorem ratNatCast_eq_direct (n : Nat) : ratNatCast n = ratOfNatDirect n
       ((ratOfNatDirect n).num * Int.ofNat FieldLeanRat.one.den +
        FieldLeanRat.one.num * Int.ofNat (ratOfNatDirect n).den)
       ((ratOfNatDirect n).den * FieldLeanRat.one.den)
-      (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (ratOfNatDirect n).den_pos FieldLeanRat.one.den_pos)
+      (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (ratOfNatDirect n).den_pos FieldLeanRat.one.den_pos)
     change (FieldLeanRat.add (ratOfNatDirect n) FieldLeanRat.one).num * Int.ofNat 1 =
            Int.ofNat (n + 1) * Int.ofNat (FieldLeanRat.add (ratOfNatDirect n) FieldLeanRat.one).den
     change (FieldLeanRat.add (ratOfNatDirect n) FieldLeanRat.one).num * Int.ofNat (1 * 1) =
@@ -858,7 +858,7 @@ theorem invSucc_le_invSucc {n m : Nat} (h : n ≤ m) : invSucc m ≤ invSucc n :
 theorem invSucc_mul_eq {m k : Nat} :
     ratNatCast (m + 1) * invSucc ((m + 1) * (k + 1) - 1) = invSucc k := by
   have hidx : (m + 1) * (k + 1) - 1 + 1 = (m + 1) * (k + 1) :=
-    _root_.AxiomaticCircuits.nat_sub_add_cancel (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos m) (Nat.succ_pos k))
+    _root_.AxiomaticCircuits.nat_sub_add_cancel (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos m) (Nat.succ_pos k))
   rw [invSucc_eq_inv, invSucc_eq_inv, hidx, ratNatCast_mul,
       cr_inv_mul_inv (ratNatCast_ne_zero m) (ratNatCast_ne_zero k),
       ← mul_assoc, mul_inv_cancel (ratNatCast_ne_zero m), one_mul]
@@ -894,7 +894,7 @@ theorem invSucc_add4_eq (k : Nat) :
 theorem invSucc_mul_invSucc (a b : Nat) :
     invSucc a * invSucc b = invSucc ((a + 1) * (b + 1) - 1) := by
   have hidx : (a + 1) * (b + 1) - 1 + 1 = (a + 1) * (b + 1) :=
-    _root_.AxiomaticCircuits.nat_sub_add_cancel (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos a) (Nat.succ_pos b))
+    _root_.AxiomaticCircuits.nat_sub_add_cancel (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos a) (Nat.succ_pos b))
   rw [invSucc_eq_inv, invSucc_eq_inv, invSucc_eq_inv, hidx, ratNatCast_mul,
       cr_inv_mul_inv (ratNatCast_ne_zero a) (ratNatCast_ne_zero b)]
 
@@ -1474,7 +1474,7 @@ def realInvPos (x : CauchyReal) (hx : RealPos x) : CauchyReal where
       rw [invSucc_eq_inv, cr_inv_inv (ratNatCast_ne_zero hx.idx)] at h1
       exact h1
     let M := (hx.idx + 1) * (hx.idx + 1)
-    have hM_pos : 0 < M := _root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
+    have hM_pos : 0 < M := _root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
     have hM_pred : (M - 1) + 1 = M := _root_.AxiomaticCircuits.nat_sub_add_cancel hM_pos
     rw [hdiff, ratAbs_mul, ratAbs_mul,
         ratAbs_of_nonneg (le_of_lt (inv_pos hxm_pos)),
@@ -1878,14 +1878,14 @@ private theorem bisect_sq_error (t B : FieldLeanRat) (Bn : Nat)
   have hinv_le2 : invSucc m ≤ inv (ratNatCast (2 * Bn * Bn * (n + 1))) := by
     rw [invSucc_eq_inv]
     have hpos : 0 < 2 * Bn * Bn * (n + 1) :=
-      _root_.AxiomaticCircuits.m192s17_nat_mul_pos (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos 1) hBn_pos) hBn_pos) (Nat.succ_pos n)
+      _root_.AxiomaticCircuits.pohS17_nat_mul_pos (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos 1) hBn_pos) hBn_pos) (Nat.succ_pos n)
     have hp : 2 * Bn * Bn * (n + 1) = (2 * Bn * Bn * (n + 1) - 1) + 1 :=
       (_root_.AxiomaticCircuits.nat_sub_add_cancel hpos).symm
     rw [hp]
     exact cr_inv_le_inv (ratNatCast_pos _) (ratNatCast_le_mono (hp ▸ hm_ge))
   have h2BB_ne : ratNatCast (2 * Bn * Bn) ≠ 0 := by
     have hpos : 0 < 2 * Bn * Bn :=
-      _root_.AxiomaticCircuits.m192s17_nat_mul_pos (_root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos 1) hBn_pos) hBn_pos
+      _root_.AxiomaticCircuits.pohS17_nat_mul_pos (_root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos 1) hBn_pos) hBn_pos
     have : 2 * Bn * Bn = (2 * Bn * Bn - 1) + 1 := (_root_.AxiomaticCircuits.nat_sub_add_cancel hpos).symm
     rw [this]; exact ratNatCast_ne_zero _
   calc t - (bisect t 0 B m).1 * (bisect t 0 B m).1
@@ -1999,7 +1999,7 @@ def realSqrt (x : CauchyReal) (_hx : realZero ≤ᵣ x) : CauchyReal where
           invSucc ((k + 1) * (k + 1) - 1) := by
         have h3 := invSucc_add3_eq ((k + 1) * (k + 1) - 1)
         have hidx : 3 * ((k + 1) * (k + 1) - 1) + 2 = j := by
-          have hkpos : 0 < (k + 1) * (k + 1) := _root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos k) (Nat.succ_pos k)
+          have hkpos : 0 < (k + 1) * (k + 1) := _root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos k) (Nat.succ_pos k)
           have hsub : (k + 1) * (k + 1) - 1 + 1 = (k + 1) * (k + 1) := _root_.AxiomaticCircuits.nat_sub_add_cancel hkpos
           have hma : ∀ a b c : Nat, a * b * c = a * (b * c) := fun a b c => by
             induction c with
@@ -2301,7 +2301,7 @@ def realSqrtFast (x : CauchyReal) (_hx : realZero ≤ᵣ x) : CauchyReal where
           invSucc ((k + 1) * (k + 1) - 1) := by
         have h3 := invSucc_add3_eq ((k + 1) * (k + 1) - 1)
         have hidx : 3 * ((k + 1) * (k + 1) - 1) + 2 = j := by
-          have hkpos : 0 < (k + 1) * (k + 1) := _root_.AxiomaticCircuits.m192s17_nat_mul_pos (Nat.succ_pos k) (Nat.succ_pos k)
+          have hkpos : 0 < (k + 1) * (k + 1) := _root_.AxiomaticCircuits.pohS17_nat_mul_pos (Nat.succ_pos k) (Nat.succ_pos k)
           have hsub : (k + 1) * (k + 1) - 1 + 1 = (k + 1) * (k + 1) := _root_.AxiomaticCircuits.nat_sub_add_cancel hkpos
           have hma : ∀ a b c : Nat, a * b * c = a * (b * c) := fun a b c => by
             induction c with
@@ -2722,7 +2722,7 @@ theorem shared_966_ct_neg_add_rev (a b : FieldLeanRat) : -(a + b) = -a + -b := b
 theorem z_nat_succ_ne_zero (n : Nat) : Nat.succ n ≠ 0 := by
   intro h; cases h
 
-theorem m178_rat_inv_one : inv (1 : FieldLeanRat) = 1 := by
+theorem cdi_rat_inv_one : inv (1 : FieldLeanRat) = 1 := by
   have h : (1 : FieldLeanRat) * inv 1 = 1 :=
     mul_inv_cancel (ne_of_gt (OrderedField.zero_lt_one (F := FieldLeanRat)))
   rwa [one_mul] at h

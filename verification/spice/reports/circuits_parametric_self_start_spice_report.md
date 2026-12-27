@@ -46,7 +46,7 @@ At $m = 0.15$, the tank self-starts from `1.00 mV` ($\gamma = +275\text{ s}^{-1}
 - **Closure error:** `0.0152%` (`1.517e-4`) against analytic $P_{\text{mech}}$ and `5.98e-6` (`6 ppm`) against electrical port work.
 
 ### `B174_03` — Sharp Mathieu Threshold Boundary Sweep ($m = 0.03$ vs. $m = 0.08$)
-A dual-channel simultaneous `ngspice-39` sweep across $2/Q_{\text{eff}} = 0.04$ verifies the sharp bifurcation predicted by Lean's `m174_parametric_self_start_threshold_iff`:
+A dual-channel simultaneous `ngspice-39` sweep across $2/Q_{\text{eff}} = 0.04$ verifies the sharp bifurcation predicted by Lean's `parPmp_parametric_self_start_threshold_iff`:
 - **Channel A ($m = 0.03 < 0.04$):** decays from `1.00 mV` to `4.028 µV`, with $V_{\text{load}} = 5.4\times 10^{-5}\text{ nV}$.
 - **Channel B ($m = 0.08 > 0.04$):** self-starts to $V_{C0,\text{pk}} = 1.4757\text{ V}$ and delivers continuous $V_{\text{load}} = 0.3317\text{ V}$ ($P_{\text{load}} = 0.0500\text{ mW}$), an amplitude separation ratio of **`3.66 × 10⁵×`**.
 
@@ -60,7 +60,7 @@ Replacing the external pump with an internal $2\omega_0$ mechanical resonator in
 
 | Lean 4 Theorem ([`FieldLean/Circuits/ChiralFluctuationAndParametric.lean`](../../../FieldLean/Circuits/ChiralFluctuationAndParametric.lean)) | SPICE / DOP853 Witness | Parity |
 | :--- | :--- | :--- |
-| `m174_parametric_self_start_threshold_iff` ($m > 2/Q$ iff self-start) | `B174_01` ($m=0.02$ decay), `B174_03` ($m=0.03$ vs $0.08$: $3.66\times 10^5\times$ jump) | Exact |
+| `parPmp_parametric_self_start_threshold_iff` ($m > 2/Q$ iff self-start) | `B174_01` ($m=0.02$ decay), `B174_03` ($m=0.03$ vs $0.08$: $3.66\times 10^5\times$ jump) | Exact |
 | Open-system mechanical-to-electrical power identity ($P_{\text{mech}} = \sum P_{\text{diss}}$) | `B174_02` ($4.1206\text{ mW}$ vs $4.1200\text{ mW}$, `0.015%` closure) | Exact |
 | Closed-box Hamiltonian monotonicity ($\frac{d}{dt}(H_{\text{elec}} + H_{\text{mod}}) \le 0$) | `B174_04` (`99.996%` drained, $\max\Delta H/H_0 = 1.69\times 10^{-16}$ in `DOP853`) | Exact |
 

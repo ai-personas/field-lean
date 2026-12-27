@@ -1455,10 +1455,10 @@ theorem active_guard_solder_mask_dam_width_bounds
     (x_pad1_right d_cu e_mask : F)
     (he_pos : 0 < e_mask)
     (h_dam_room : (2 : F) * e_mask < d_cu) :
-    0 < m187i_solderMaskDamWidth x_pad1_right d_cu e_mask ∧
-    m187i_solderMaskDamWidth x_pad1_right d_cu e_mask < d_cu := by
-  have h_eq : m187i_solderMaskDamWidth x_pad1_right d_cu e_mask = d_cu - (2 : F) * e_mask := by
-    unfold m187i_solderMaskDamWidth m187i_solderMaskOpening2Left m187i_solderMaskOpening1Right
+    0 < pcbMask_solderMaskDamWidth x_pad1_right d_cu e_mask ∧
+    pcbMask_solderMaskDamWidth x_pad1_right d_cu e_mask < d_cu := by
+  have h_eq : pcbMask_solderMaskDamWidth x_pad1_right d_cu e_mask = d_cu - (2 : F) * e_mask := by
+    unfold pcbMask_solderMaskDamWidth pcbMask_solderMaskOpening2Left pcbMask_solderMaskOpening1Right
     rw [sub_eq_add_neg, sub_eq_add_neg, neg_add, sub_eq_add_neg]
     rw [add_assoc (x_pad1_right + d_cu) (-e_mask) (-x_pad1_right + -e_mask)]
     rw [add_comm (-x_pad1_right) (-e_mask), ← add_assoc (-e_mask) (-e_mask) (-x_pad1_right)]
@@ -3613,7 +3613,7 @@ private theorem pack_lt (a b pa pb : Nat) (ha : a < pa) (hb : b < pb) :
 
 private theorem ediv_ediv_rv (a b c : Nat) (hb : 0 < b) (hc : 0 < c) :
     ediv (ediv a b) c = ediv a (b * c) := by
-  have hbc : 0 < b * c := _root_.AxiomaticCircuits.m192s17_nat_mul_pos hb hc
+  have hbc : 0 < b * c := _root_.AxiomaticCircuits.pohS17_nat_mul_pos hb hc
   have ha := ediv_mod_spec a b hb
   have hq := ediv_mod_spec (ediv a b) c hc
   have hrew : a = (b * c) * ediv (ediv a b) c + (b * emod (ediv a b) c + emod a b) := by
@@ -3631,7 +3631,7 @@ private theorem ediv_ediv_rv (a b c : Nat) (hb : 0 < b) (hc : 0 < c) :
 
 private theorem emod_concat (y p q : Nat) (hp : 0 < p) (hq : 0 < q) :
     emod y p + emod (ediv y p) q * p = emod y (p * q) := by
-  have hpq : 0 < p * q := _root_.AxiomaticCircuits.m192s17_nat_mul_pos hp hq
+  have hpq : 0 < p * q := _root_.AxiomaticCircuits.pohS17_nat_mul_pos hp hq
   have hy := ediv_mod_spec y p hp
   have hq_spec := ediv_mod_spec (ediv y p) q hq
   have hrew : y = (p * q) * ediv (ediv y p) q + (emod y p + emod (ediv y p) q * p) := by

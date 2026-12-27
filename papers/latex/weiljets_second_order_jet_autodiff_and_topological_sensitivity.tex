@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\DeclareFontSeriesDefault[tt]{bf}{b}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,tabularx,array,multirow}
 \usepackage{xcolor}
@@ -136,8 +137,8 @@
 
 \author{\textbf{Ramesh Ganesan}\\
 \footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
-\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
-\date{\vspace{-0.8em}\footnotesize December 26, 2026}
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{Lean.Environment.replay}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\vspace{-0.8em}\footnotesize December 27, 2026}
 
 \begin{document}
 \maketitle
@@ -146,7 +147,7 @@
 \begin{abstract}
 Mechanized calculus and verified automatic differentiation (AD) in proof assistants traditionally rely on analytic limits over $\mathbb{R}$, importing classical choice, quotient axioms, and metric topologies while excluding discrete rings ($\mathbb{Z}$), non-ordered complex fields ($F[i]$), and positive-characteristic Galois fields ($\mathbb{F}_5$, characteristic $2$) where limits do not exist or $2! = 0$ obstructs Taylor division.
 
-We present the zero-axiom Weil jet prolongation and topological sensitivity suite of \textsc{FieldLean} (\texttt{v2.0.1}): $24$ canonical \texttt{Init}-only Lean~4.15.0 modules (\lid{Core/Functors/CayleyDicksonAndJets.lean} plus all $23$ \lid{FieldLean/WeilJets/*.lean} modules, totaling $23{,}980$ lines, $335$ public + $91$ private $= 426$ theorems, and $494$ definitions/structures) audited at \texttt{trustLevel := 0} with $0$ axioms, $0$ \texttt{simp}, and $0$ \texttt{funext}. Grounded in Weil's local algebras and Kock--Lawvere synthetic differential geometry, we construct order-$k$ Setoid Weil jet local rings $J^k(R) = R[\varepsilon]/(\varepsilon^{k+1})$ (\lid{UWeilJetLocalRing}), finite-tuple Rule-5 bridges (\lid{UDual}, \lid{UJet2}, \lid{UJet3}), closed-form nilpotent unit inversion $(a + b\varepsilon + c\varepsilon^2)^{-1} = a^{-1} - a^{-2}b\varepsilon + (a^{-3}b^2 - a^{-2}c)\varepsilon^2$, the exact $125 = 25 \sqcup 100$ nilpotent/unit partition of $J^2(\mathbb{F}_5)$, and division-free Hasse divided second-derivative polynomial AD $\langle P(x), P'(x), P^{[2]}(x)\rangle$ valid in arbitrary characteristic. Coupled with our kernel-reflection Pass-1 \texttt{OrderFreeLifter} (\lid{MultiSystemBaseChange.lean}, $8{,}336$ lines), a $10$-slice multiphysics prolongation (\lid{JetProlongationsAll.lean}) lifts KCL/Tellegen duality, 3D Maxwell open torsion, cubic varactor curvature, discrete-gradient trajectories, and stationary-point first-order vanishing ($f.\mathrm{d1}=0 \implies (f^2).\mathrm{d1}=0$, powering an $84.05\times$ cheap-stock quadratic power shield) across \lid{m177\ub{}CommRingCore}, \lid{OrderedField}, \lid{NonOrderedField}, \lid{ComplexExt}, \lid{GF5}, and $J^2(R)$. Finally, a $10$-track topological synthesis (\lid{TopologicalJetCrossingsAll.lean}) classifies 2-jet disorder response across Benalcazar--Bernevig--Hughes (BBH) 3D/4D Clifford corner zero-modes, $\mathbb{R}P^2$ torsion, fracton multipoles, $\varepsilon^3=0$ Brunnian link filtrations, 4D Maxwell Pfaffians ($25 \leftrightarrow 25$ $\mathbb{F}_5^3$ Weyl null-cone bijection), elliptic sheaves, $N$-D Calder\'on cloaks, and 4-tier Thue--Morse TSV shields, cross-checked against multi-carrier \texttt{pytest} suites and $57/57$ \texttt{ngspice} benchmarks.
+We present the zero-axiom Weil jet prolongation and topological sensitivity suite of \textsc{FieldLean} (\texttt{v2.0.1}): $24$ canonical \texttt{Init}-only Lean~4.15.0 modules (\lid{Core/Functors/CayleyDicksonAndJets.lean} plus all $23$ \lid{FieldLean/WeilJets/*.lean} modules, totaling $23{,}980$ lines, $335$ public + $91$ private $= 426$ theorems, and $494$ definitions/structures) audited via Pass-0 \texttt{Lean.Environment.replay} ($60{,}346$ raw transitive constants in $81.7\,\mathrm{s}$; $97{,}591$ across \lid{FieldLean.All} in $148.5\,\mathrm{s}$, $0$ errors) and \texttt{trustLevel := 0} reflection with $0$ axioms, $0$ \texttt{simp}, and $0$ \texttt{funext}. Grounded in Weil's local algebras and Kock--Lawvere synthetic differential geometry, we construct order-$k$ Setoid Weil jet local rings $J^k(R) = R[\varepsilon]/(\varepsilon^{k+1})$ (\lid{UWeilJetLocalRing}), finite-tuple Rule-5 bridges (\lid{UDual}, \lid{UJet2}, \lid{UJet3}), closed-form nilpotent unit inversion $(a + b\varepsilon + c\varepsilon^2)^{-1} = a^{-1} - a^{-2}b\varepsilon + (a^{-3}b^2 - a^{-2}c)\varepsilon^2$, the exact $125 = 25 \sqcup 100$ nilpotent/unit partition of $J^2(\mathbb{F}_5)$, and division-free Hasse divided second-derivative polynomial AD $\langle P(x), P'(x), P^{[2]}(x)\rangle$ valid in arbitrary characteristic. Coupled with our kernel-reflection Pass-1 \texttt{OrderFreeLifter} (\lid{MultiSystemBaseChange.lean}, $8{,}336$ lines), a $10$-slice multiphysics prolongation (\lid{JetProlongationsAll.lean}) lifts KCL/Tellegen duality, 3D Maxwell open torsion, cubic varactor curvature, discrete-gradient trajectories, and stationary-point first-order vanishing ($f.\mathrm{d1}=0 \implies (f^2).\mathrm{d1}=0$, powering an $84.05\times$ cheap-stock quadratic power shield) across \lid{smc\ub{}CommRingCore}, \lid{OrderedField}, \lid{NonOrderedField}, \lid{ComplexExt}, \lid{GF5}, and $J^2(R)$. Finally, a $10$-track topological synthesis (\lid{TopologicalJetCrossingsAll.lean}) classifies 2-jet disorder response across Benalcazar--Bernevig--Hughes (BBH) 3D/4D Clifford corner zero-modes, $\mathbb{R}P^2$ torsion, fracton multipoles, $\varepsilon^3=0$ Brunnian link filtrations, 4D Maxwell Pfaffians ($25 \leftrightarrow 25$ $\mathbb{F}_5^3$ Weyl null-cone bijection), elliptic sheaves, $N$-D Calder\'on cloaks, and 4-tier Thue--Morse TSV shields, cross-checked against multi-carrier \texttt{pytest} suites and $57/57$ \texttt{ngspice} benchmarks.
 \end{abstract}
 
 \vspace{4pt}\noindent\textbf{Keywords:} Weil algebras, synthetic differential geometry, automatic differentiation, Hasse derivatives, local rings, topological circuits, Lean~4.
@@ -210,36 +211,36 @@ André Weil's theory of \emph{points proches} (Weil algebras)~\cite{Weil1953} an
 We present the $24$-module Weil Jet Prolongation and Topological Sensitivity architecture of \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026} ($23{,}980$ lines, $426$ theorems, Table~\ref{tab:jet_inventory}, Figure~\ref{fig:jet_arch}), built strictly over stock \texttt{Init}-only Lean~4.15.0~\cite{deMoura2021} with zero axioms:
 \begin{enumerate}
   \item \textbf{Arbitrary-Order Setoid Weil Local Rings and Hasse Polynomial AD (\S\ref{sec:weil_rings}):} Order-$k$ local rings \lid{UWeilJetLocalRing} $k\, K$, Rule-5 \lid{SetoidIso} bridges to \lid{UDual}/\lid{UJet2}/\lid{UJet3}, closed-form 2-jet reciprocals, the $125 = 25 \sqcup 100$ structure of $J^2(\mathbb{F}_5)$, and division-free Hasse second-derivative AD $\langle P(x), P'(x), P^{[2]}(x)\rangle$ valid in every characteristic~\cite{Hasse1936}.
-  \item \textbf{Kernel-Guided Multi-System Base Change (\S\ref{sec:base_change}):} Pass-1 \texttt{OrderFreeLifter} discovery and diamond-free adapters lifting $80$ public theorems in \lid{MultiSystemBaseChange.lean} across \lid{m177\ub{}CommRingCore}, \lid{OrderedField}, \lid{NonOrderedField}, \lid{ComplexExt}, \lid{GF5}, and $J^2(R)$.
+  \item \textbf{Kernel-Guided Multi-System Base Change (\S\ref{sec:base_change}):} Pass-1 \texttt{OrderFreeLifter} discovery and diamond-free adapters lifting $80$ public theorems in \lid{MultiSystemBaseChange.lean} across \lid{smc\ub{}CommRingCore}, \lid{OrderedField}, \lid{NonOrderedField}, \lid{ComplexExt}, \lid{GF5}, and $J^2(R)$.
   \item \textbf{10-Slice Multiphysics 2-Jet Prolongation and $84\times$ Quadratic Power Shielding (\S\ref{sec:lift10}):} 3-slot propagation of KCL/Tellegen orthogonality, 3D Maxwell open torsion, cubic varactor curvature, $\mathtt{half}$-witnessed symplectic/secant trajectories, ensemble/EPR zero-drift traces, and stationary-point shielding ($f.\mathrm{d1}=0 \implies (f^2).\mathrm{d1}=0$) yielding $1/1681$ ($84.05\times$) power error suppression on $\pm 5\%$ cheap COTS stock.
-  \item \textbf{10-Track Topological Phase Crossings (\S\ref{sec:cross10}--\S\ref{sec:related}):} Three-regime classification of 2-jet disorder across BBH 3D/4D Clifford corner zero-modes, $N$-D Calder\'on DtN cloaks, 4-tier Thue--Morse TSV shields, transverse 4D Maxwell Pfaffians, the $25 = 25$ $\mathbb{F}_5^3$ Weyl null-cone bijection, and $\varepsilon^3=0$ Brunnian link filtrations, backed by \texttt{pytest}/\texttt{ngspice} verification and ecosystem comparison.
+  \item \textbf{10-Track Topological Phase Crossings \& Pass-0 Replay Benchmarks (\S\ref{sec:cross10}--\S\ref{sec:related}):} Three-regime classification of 2-jet disorder across BBH 3D/4D Clifford corner zero-modes, $N$-D Calder\'on DtN cloaks, 4-tier Thue--Morse TSV shields, transverse 4D Maxwell Pfaffians, the $25 = 25$ $\mathbb{F}_5^3$ Weyl null-cone bijection, and $\varepsilon^3=0$ Brunnian link filtrations, verified by live Pass-0 \texttt{Lean.Environment.replay} ($60{,}346$ transitive constants in $81.7\,\mathrm{s}$), 15-gate Pass-5 kernel reflection, external \texttt{pytest}/\texttt{ngspice} cross-checks, and ecosystem comparison.
 \end{enumerate}
 
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  core/.style={draw=accent!90,fill=blue!6,rounded corners=2.5pt,minimum height=0.80cm,font=\scriptsize,align=center,inner sep=2.5pt},
-  disc/.style={draw=accent!80!subaccent,fill=teal!6,rounded corners=2.5pt,minimum height=0.80cm,font=\scriptsize,align=center,inner sep=2.5pt},
-  lift/.style={draw=subaccent!90,fill=green!6,rounded corners=2.5pt,minimum height=0.84cm,font=\scriptsize,align=center,inner sep=2.5pt},
-  cros/.style={draw=warnaccent!90,fill=orange!7,rounded corners=2.5pt,minimum height=0.84cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  core/.style={draw=accent!90,fill=blue!6,rounded corners=2.5pt,minimum height=0.88cm,font=\scriptsize,align=center,inner sep=3pt},
+  disc/.style={draw=accent!80!subaccent,fill=teal!6,rounded corners=2.5pt,minimum height=0.88cm,font=\scriptsize,align=center,inner sep=3pt},
+  lift/.style={draw=subaccent!90,fill=green!6,rounded corners=2.5pt,minimum height=0.96cm,font=\scriptsize,align=center,inner sep=3pt},
+  cros/.style={draw=warnaccent!90,fill=orange!7,rounded corners=2.5pt,minimum height=0.96cm,font=\scriptsize,align=center,inner sep=3pt},
   arr/.style={-{Stealth[length=1.9mm]},thick,accent!80}
 ]
-  % Layer 1: Universal Core Jets & Local Ring Units
-  \node[core,text width=8.25cm] (c1) at (4.20, 3.45) {\textbf{Universal Order-$k$ Weil Jet Core} (\lid{CayleyDicksonAndJets.lean})\\$R[[\varepsilon]]$, \lid{UWeilJetCommRing} $k\, R$, \lid{UWeilJetLocalRing} $k\, K$, \lid{UDual}/\lid{UJet2}/\lid{UJet3} \lid{SetoidIso}};
-  \node[core,text width=8.25cm] (c2) at (12.85, 3.45) {\textbf{2-Jet Local-Ring Units \& Nilpotents} (\lid{LocalRingUnits.lean})\\$(a+b\varepsilon+c\varepsilon^2)^{-1}$, unit $\leftrightarrow a\neq 0$, $|J^2(\mathbb{F}_5)|=125$ ($25$ nilp.\ $\sqcup$ $100$ units)};
+  % Layer 1: Universal Core Jets & Local Ring Units (y = 4.55)
+  \node[core,text width=8.20cm] (c1) at (4.20, 4.55) {\textbf{Universal Order-$k$ Weil Jet Core} (\lid{CayleyDicksonAndJets.lean})\\$R[[\varepsilon]]$, \lid{UWeilJetCommRing} $k\, R$, \lid{UWeilJetLocalRing} $k\, K$, \lid{UDual}/\lid{UJet2}/\lid{UJet3} \lid{SetoidIso}};
+  \node[core,text width=8.20cm] (c2) at (12.85, 4.55) {\textbf{2-Jet Local-Ring Units \& Nilpotents} (\lid{LocalRingUnits.lean})\\$(a+b\varepsilon+c\varepsilon^2)^{-1}$, unit $\leftrightarrow a\neq 0$, $|J^2(\mathbb{F}_5)|=125$ ($25$ nilp.\ $\sqcup$ $100$ units)};
 
-  % Layer 2: Kernel Order-Free Discovery & Multi-System Base Change
-  \node[disc,text width=16.90cm] (d1) at (8.52, 2.30) {\textbf{Pass-1 Kernel Order-Free Discovery \& Multi-System Base Change} (\lid{DiscoveryCli.lean} $\to$ \lid{MultiSystemBaseChange.lean}, $8{,}336$L)\\Endofunctor \lid{disc\ub{}ringJet2CommRingCore} $C$, \lid{disc\ub{}ringJet2MapHom}, Hasse AD $\langle P(x),P'(x),P^{[2]}(x)\rangle$ across \lid{CommRing}, $F$, $K$, $F[i]$, \lid{GF5}, $J^2(R)$};
+  % Layer 2: Kernel Order-Free Discovery & Multi-System Base Change (y = 3.05)
+  \node[disc,text width=16.85cm] (d1) at (8.52, 3.05) {\textbf{Pass-1 Kernel Order-Free Discovery \& Multi-System Base Change} (\lid{DiscoveryCli.lean} $\to$ \lid{MultiSystemBaseChange.lean}, $8{,}336$L)\\Endofunctor \lid{disc\ub{}ringJet2CommRingCore} $C$, \lid{disc\ub{}ringJet2MapHom}, Hasse AD $\langle P(x),P'(x),P^{[2]}(x)\rangle$ across \lid{CommRing}, $F$, $K$, $F[i]$, \lid{GF5}, $J^2(R)$};
 
-  % Layer 3: 10-Slice Prolongation
-  \node[lift,text width=5.40cm] (l1) at (2.78, 1.12) {\textbf{Slices 1--4 (\texttt{Lift01}--\texttt{Lift04})}\\Units, nilpotent square dichotomy, varactor $\Delta q$, 3-slot KCL/Tellegen, Maxwell torsion};
-  \node[lift,text width=5.45cm] (l2) at (8.52, 1.12) {\textbf{Slices 5--8 (\texttt{Lift05}--\texttt{Lift08})}\\Division-free \texttt{half} midpoint/secant ODEs, transformer/Boltzmann, ZCS shuttle, QETM};
-  \node[lift,text width=5.40cm] (l3) at (14.27, 1.12) {\textbf{Slices 9--10 \& \texttt{LiftAll}}\\Ensemble/EPR $\sum\mathrm{d1}=\sum\mathrm{d2}=0$, divider $\mathrm{d1}=\mathrm{d2}=0$, \textbf{$84.05\times$} cheap-stock shield};
+  % Layer 3: 10-Slice Prolongation (y = 1.48)
+  \node[lift,text width=5.38cm] (l1) at (2.78, 1.48) {\textbf{Slices 1--4 (\texttt{Lift01}--\texttt{Lift04})}\\Units, nilpotent square dichotomy, varactor $\Delta q$, 3-slot KCL/Tellegen, Maxwell torsion};
+  \node[lift,text width=5.42cm] (l2) at (8.52, 1.48) {\textbf{Slices 5--8 (\texttt{Lift05}--\texttt{Lift08})}\\Division-free \texttt{half} midpoint/secant ODEs, transformer/Boltzmann, ZCS shuttle, QETM};
+  \node[lift,text width=5.38cm] (l3) at (14.27, 1.48) {\textbf{Slices 9--10 \& \texttt{LiftAll}}\\Ensemble/EPR $\sum\mathrm{d1}=\sum\mathrm{d2}=0$, divider $\mathrm{d1}=\mathrm{d2}=0$, \textbf{$84.05\times$} cheap-stock shield};
 
-  % Layer 4: 10-Track Topological Crossings
-  \node[cros,text width=5.40cm] (x1) at (2.78, -0.08) {\textbf{Tracks 1--4 (\texttt{Cross01}--\texttt{Cross04} + BBH)}\\NHSE oblique $\mathrm{d1}=0$, $\mathbb{R}P^2$ 5-phase shield, fracton multipoles, 3D/4D Clifford corners};
-  \node[cros,text width=5.45cm] (x2) at (8.52, -0.08) {\textbf{Tracks 5--7 (\texttt{Cross05}--\texttt{Cross07})}\\$\varepsilon^3=0$ Hopf vs.\ Borromean/Brunnian links, 4D Pfaffian \& $25=25$ Weyl, Stern--Brocot};
-  \node[cros,text width=5.40cm] (x3) at (14.27, -0.08) {\textbf{Tracks 8--10 \& \texttt{CrossAll}}\\Elliptic sheaf $H^0=\{0\}$, $N$-D Calder\'on DtN cloak, 4-tier Thue--Morse TSV, $Q_3$ \lid{TropNat}};
+  % Layer 4: 10-Track Topological Crossings (y = -0.18)
+  \node[cros,text width=5.38cm] (x1) at (2.78, -0.18) {\textbf{Tracks 1--4 (\texttt{Cross01}--\texttt{Cross04} + BBH)}\\NHSE oblique $\mathrm{d1}=0$, $\mathbb{R}P^2$ 5-phase shield, fracton multipoles, 3D/4D Clifford corners};
+  \node[cros,text width=5.42cm] (x2) at (8.52, -0.18) {\textbf{Tracks 5--7 (\texttt{Cross05}--\texttt{Cross07})}\\$\varepsilon^3=0$ Hopf vs.\ Borromean/Brunnian links, 4D Pfaffian \& $25=25$ Weyl, Stern--Brocot};
+  \node[cros,text width=5.38cm] (x3) at (14.27, -0.18) {\textbf{Tracks 8--10 \& \texttt{CrossAll}}\\Elliptic sheaf $H^0=\{0\}$, $N$-D Calder\'on DtN cloak, 4-tier Thue--Morse TSV, $Q_3$ \lid{TropNat}};
 
   \draw[arr] (c1) -- (c2);
   \draw[arr] (c1.south) -- (c1.south |- d1.north);
@@ -247,9 +248,9 @@ We present the $24$-module Weil Jet Prolongation and Topological Sensitivity arc
   \draw[arr] (l1.north |- d1.south) -- (l1.north);
   \draw[arr] (l2.north |- d1.south) -- (l2.north);
   \draw[arr] (l3.north |- d1.south) -- (l3.north);
-  \draw[arr] (l1) -- (x1);
-  \draw[arr] (l2) -- (x2);
-  \draw[arr] (l3) -- (x3);
+  \draw[arr] (l1.south) -- (x1.north);
+  \draw[arr] (l2.south) -- (x2.north);
+  \draw[arr] (l3.south) -- (x3.north);
 \end{tikzpicture}
 \caption{Four-tier architecture of \textsc{FieldLean}'s zero-axiom Weil jet prolongation and topological sensitivity engine ($24$ files, $23{,}980$ lines, $426$ theorems).}
 \label{fig:jet_arch}
@@ -261,25 +262,30 @@ We present the $24$-module Weil Jet Prolongation and Topological Sensitivity arc
 
 \subsection{Order-\texorpdfstring{$k$}{k} Setoid Weil Jet Local Rings (\texorpdfstring{\lid{CayleyDicksonAndJets.lean}}{CayleyDicksonAndJets.lean})}
 
-To formalize arbitrary-order jet rings $J^k(R) = R[\varepsilon]/(\varepsilon^{k+1})$ without \texttt{Quot.sound} or \texttt{WellFounded.fix}, \lid{CayleyDicksonAndJets.lean} ($1{,}498$ lines) represents formal power series $R[[\varepsilon]]$ as streams $\mathbb{N} \to S.\mathrm{Carrier}$ multiplied by structural Cauchy convolution \lid{uSeriesMul} ($a * b$ at degree $m+1$ equals $a_0 b_{m+1} + (\mathrm{shift}\, a * b)_m$, line~745). Truncating stream equivalence to indices $n \le k$ defines \lid{UWeilJetSetoid} $k\, S$ (line~909) and \lid{UWeilJetCommRing} $k\, R$ (line~919) for every $k \in \mathbb{N}$ and \lid{USetoidCommRing} $R$, equipped with functorial base-change \lid{uWeilJetMapHom} (line~958) and jet-tower projections \lid{uWeilJetTruncHom} $: J^{k_2}(R) \to J^{k_1}(R)$ for $k_1 \le k_2$ (line~970).
+To formalize arbitrary-order jet rings $J^k(R) = R[\varepsilon]/(\varepsilon^{k+1})$ without \texttt{Quot.sound} or \texttt{WellFounded.fix}, \lid{CayleyDicksonAndJets.lean} ($1{,}498$ lines) represents formal power series $R[[\varepsilon]]$ as streams $\mathbb{N} \to S.\mathrm{Carrier}$ multiplied by structural Cauchy convolution \lid{uSeriesMul} ($a * b$ at degree $m+1$ equals $a_0 b_{m+1} + (\mathrm{shift}\, a * b)_m$, line~745). Truncating stream equivalence to indices $n \le k$ defines \lid{UWeilJetSetoid} $k\, S$ (line~906) and \lid{UWeilJetCommRing} $k\, R$ (line~916) for every $k \in \mathbb{N}$ and \lid{USetoidCommRing} $R$, equipped with functorial base-change \lid{uWeilJetMapHom} (line~958) and jet-tower projections \lid{uWeilJetTruncHom} $: J^{k_2}(R) \to J^{k_1}(R)$ for $k_1 \le k_2$ (line~970).
 
-When the base is a constructive \lid{UHeytingField} $K$ (equipped with \texttt{Type}-valued apartness \texttt{apartZero}), a jet $a = \sum_{n=0}^k a_n \varepsilon^n$ is invertible if and only if its primal component $a_0$ is apart from zero. A structural prefix recursion \lid{uSeriesInvPrefix} (line~989, avoiding mutual recursion) computes $g_0 = a_0^{-1}$ and $g_{m+1} = -a_0^{-1}((\mathrm{shift}\, a) * g)_m$, proving $a * g \approx 1$ at every degree (\lid{uSeries\ub{}mul\ub{}inv\ub{}cancel}, line~1029) and instantiating \lid{UWeilJetLocalRing} $k\, K$ (line~1093, Listing~\ref{lst:core_jets}) as a verified \lid{USetoidLocalRing} (constructive locality: $x_0 + y_0 \# 0 \to (x_0 \# 0) \oplus (y_0 \# 0)$). Rule-5 \lid{SetoidIso}s \lid{uDualIsoWeilJet1}, \lid{uJet2IsoWeilJet}, and \lid{uJet3IsoWeilJet} (lines~1138--1257) connect \lid{UWeilJetSetoid} for $k=1,2,3$ directly to canonical finite-tuple carriers \lid{UDual} ($\mathrm{val} + \mathrm{eps}\,\varepsilon$), \lid{UJet2} ($\mathrm{val} + \mathrm{d1}\,\varepsilon + \mathrm{d2}\,\varepsilon^2$), and \lid{UJet3} ($c_0 + c_1\varepsilon + c_2\varepsilon^2 + c_3\varepsilon^3$).
+When the base is a constructive \lid{UHeytingField} $K$ (equipped with \texttt{Type}-valued apartness \texttt{apartZero}), a jet $a = \sum_{n=0}^k a_n \varepsilon^n$ is invertible if and only if its primal component $a_0$ is apart from zero. A structural prefix recursion \lid{uSeriesInvPrefix} (line~989, avoiding mutual recursion) computes $g_0 = a_0^{-1}$ and $g_{m+1} = -a_0^{-1}((\mathrm{shift}\, a) * g)_m$, proving $a * g \approx 1$ at every degree (\lid{uSeries\ub{}mul\ub{}inv\ub{}cancel}, line~1029) and instantiating \lid{UWeilJetLocalRing} $k\, K$ (line~1093, Listing~\ref{lst:core_jets}) as a verified \lid{USetoidLocalRing} (constructive locality: $x_0 + y_0 \# 0 \to (x_0 \# 0) \oplus (y_0 \# 0)$). Rule-5 \lid{SetoidIso}s \lid{uJet2IsoWeilJet} (line~1140), \lid{uJet3IsoWeilJet} (line~1191), and \lid{uDualIsoWeilJet1} (line~1245) connect \lid{UWeilJetSetoid} for $k=2,3,1$ directly to canonical finite-tuple carriers \lid{UJet2} ($\mathrm{val} + \mathrm{d1}\,\varepsilon + \mathrm{d2}\,\varepsilon^2$, line~1110), \lid{UJet3} ($c_0 + c_1\varepsilon + c_2\varepsilon^2 + c_3\varepsilon^3$, line~1165), and \lid{UDual} ($\mathrm{val} + \mathrm{eps}\,\varepsilon$, line~1219).
 
-\begin{lstlisting}[float=t,caption={Universal order-$k$ Weil jet local ring and Rule-5 \lid{UJet2} isomorphism in \lid{CayleyDicksonAndJets.lean:909,1093,1110,1138}.},label={lst:core_jets}]
-def UWeilJetSetoid (k : Nat) (S : SetoidCarrier.{u}) : SetoidCarrier.{u} where
+\begin{lstlisting}[float=t,caption={Universal order-$k$ Weil jet local ring and Rule-5 \lid{UJet2} isomorphism in \lid{CayleyDicksonAndJets.lean:906,1093,1110,1140}.},label={lst:core_jets}]
+def UWeilJetSetoid (k : Nat) (S : SetoidCarrier.{u}) :
+    SetoidCarrier.{u} where
   Carrier := Nat → S.Carrier
-  equiv   := fun j1 j2 => ∀ n : Nat, n ≤ k → S.equiv (j1 n) (j2 n)
+  equiv   := fun j1 j2 => ∀ n : Nat, n ≤ k →
+               S.equiv (j1 n) (j2 n)
   refl    := fun j n _ => S.refl (j n)
   symm    := fun h n hnk => S.symm (h n hnk)
   trans   := fun h1 h2 n hnk => S.trans (h1 n hnk) (h2 n hnk)
 
 def UWeilJetLocalRing (k : Nat) {S : SetoidCarrier.{u}}
-    (K : UHeytingField.{u, v} S) : USetoidLocalRing.{u, v} (UWeilJetSetoid k S) where
+    (K : UHeytingField.{u, v} S) :
+    USetoidLocalRing.{u, v} (UWeilJetSetoid k S) where
   toUSetoidCommRing  := UWeilJetCommRing k K.toUSetoidCommRing
   IsUnitW            := fun j => K.apartZero (j 0)
   invUnit            := fun j hj => uSeriesInv K j hj
-  mul_invUnit        := fun j hj n _ => uSeries_mul_inv_cancel K j hj n
-  local_sum          := fun x y hxy => K.apart_sum (x 0) (y 0) hxy
+  mul_invUnit        := fun j hj n _ =>
+                          uSeries_mul_inv_cancel K j hj n
+  local_sum          := fun x y hxy =>
+                          K.apart_sum (x 0) (y 0) hxy
   ...
 
 structure UJet2 (α : Type u) : Type u where
@@ -293,7 +299,7 @@ def uJet2IsoWeilJet {S : SetoidCarrier.{u}} (z : S.Carrier) :
 
 \subsection{Closed-Form 2-Jet Units, Nilpotent Dichotomy, and \texorpdfstring{$J^2(\mathbb{F}_5)$}{J\^2(GF5)}}
 
-On the canonical 3-slot carrier \lid{UJet2} (aliased across hardware and physics modules as \lid{m186d\ub{}Jet2}), truncated Cauchy multiplication modulo $\varepsilon^3 = 0$ and closed-form unit inversion for $a_0 \neq 0$ (\lid{CotsCatalogMonoidal.lean:4496,4504}) take the explicit form:
+On the canonical 3-slot carrier \lid{UJet2} (aliased across hardware and physics modules as \lid{cotsJet\ub{}Jet2}, \lid{CotsCatalogMonoidal.lean:4460}), truncated Cauchy multiplication modulo $\varepsilon^3 = 0$ (\lid{cotsJet\ub{}mulJet2}, line~4494) and closed-form unit inversion for $a_0 \neq 0$ (\lid{cotsJet\ub{}invJet2}, line~4504) take the explicit form:
 \begin{align}
   \langle a_0, a_1, a_2\rangle \cdot \langle b_0, b_1, b_2\rangle
     &= \langle a_0 b_0,\; a_0 b_1 + a_1 b_0, \nonumber\\[-0.2em]
@@ -304,17 +310,17 @@ On the canonical 3-slot carrier \lid{UJet2} (aliased across hardware and physics
 \end{align}
 Note how Eq.~\eqref{eq:jet2_inv} propagates the exact quotient-rule curvature $(1/f)'' / 2 = (f')^2/f^3 - (f''/2)/f^2$ using only powers of $a_0^{-1}$---requiring zero division by $2$! Across \lid{LocalRingUnits.lean} (\texttt{Lift01}) and \lid{NilpotentVaractorCurvature.lean} (\texttt{Lift02}), four foundational theorems classify the algebraic geometry of $J^2(K)$ over any \lid{NonOrderedField} $K$:
 \begin{enumerate}
-  \item \textbf{Two-Sided Unit Criterion (\lid{lift01\ub{}jet2\ub{}isUnit\ub{}iff\ub{}val\ub{}ne\ub{}zero}, line~192):} $\exists v,\, u \cdot v = 1 \land v \cdot u = 1 \leftrightarrow u.\mathrm{val} \neq 0$; when $u.\mathrm{val} = 0$, $u$ lies in the unique maximal ideal $\mathfrak{m} = (\varepsilon)$ and satisfies $u^3 = \langle 0,0,0\rangle$ (\lid{lift01\ub{}gf5\ub{}jet2\ub{}nilpotent\ub{}cube}, line~231).
-  \item \textbf{Integral-Domain vs.\ Nilpotent Square Dichotomy (\lid{lift02\ub{}integral\ub{}domain\ub{}vs\ub{}jet2\ub{}nilpotent\ub{}dichotomy}, line~373):} Whereas $K$ is reduced ($a^2 = 0 \leftrightarrow a = 0$), in $J^2(K)$ units cancel ($k.\mathrm{val} \neq 0 \to a k = b k \to a = b$) while square-zero elements satisfy $x^2 = \langle 0,0,0\rangle \leftrightarrow x.\mathrm{val} = 0 \land x.\mathrm{d1} = 0$ (Listing~\ref{lst:units_nilp}). Every pure curvature jet $\langle 0, 0, c\rangle$ ($c \neq 0$) is a non-zero square-zero nilpotent.
-  \item \textbf{Exact $125 = 25 \sqcup 100$ Partition of $J^2(\mathbb{F}_5)$ (\lid{lift01\ub{}gf5\ub{}jet2\ub{}counts}, line~292):} Enumerating all $5^3 = 125$ elements of $J^2(\mathbb{F}_5)$ certifies $|\mathfrak{m}| = 25$ nilpotents ($\mathrm{val} = \mathtt{.z0}$) and $|J^2(\mathbb{F}_5)^\times| = 100$ invertible units, with explicit two-sided witness $\langle 2,1,3\rangle \cdot \langle 2,1,3\rangle^{-1} = \langle 1,0,0\rangle$ (\lid{lift01\ub{}gf5\ub{}jet2\ub{}unit\ub{}witness}, line~319).
+  \item \textbf{Two-Sided Unit Criterion (\lid{lift01\ub{}jet2\ub{}isUnit\ub{}iff\ub{}val\ub{}ne\ub{}zero}, \lid{LocalRingUnits.lean:198}):} $\exists v,\, u \cdot v = 1 \land v \cdot u = 1 \leftrightarrow u.\mathrm{val} \neq 0$; when $u.\mathrm{val} = 0$, $u$ lies in the unique maximal ideal $\mathfrak{m} = (\varepsilon)$ and satisfies $u^3 = \langle 0,0,0\rangle$ (\lid{lift01\ub{}gf5\ub{}jet2\ub{}nilpotent\ub{}cube}, line~240).
+  \item \textbf{Integral-Domain vs.\ Nilpotent Square Dichotomy (\lid{lift02\ub{}integral\ub{}domain\ub{}vs\ub{}jet2\ub{}nilpotent\ub{}dichotomy}, \lid{NilpotentVaractorCurvature.lean:374}):} Whereas $K$ is reduced ($a^2 = 0 \leftrightarrow a = 0$), in $J^2(K)$ units cancel ($k.\mathrm{val} \neq 0 \to a k = b k \to a = b$) while square-zero elements satisfy $x^2 = \langle 0,0,0\rangle \leftrightarrow x.\mathrm{val} = 0 \land x.\mathrm{d1} = 0$ (Listing~\ref{lst:units_nilp}). Every pure curvature jet $\langle 0, 0, c\rangle$ ($c \neq 0$) is a non-zero square-zero nilpotent.
+  \item \textbf{Exact $125 = 25 \sqcup 100$ Partition of $J^2(\mathbb{F}_5)$ (\lid{lift01\ub{}gf5\ub{}jet2\ub{}counts}, \lid{LocalRingUnits.lean:293}):} Enumerating all $5^3 = 125$ elements of $J^2(\mathbb{F}_5)$ certifies $|\mathfrak{m}| = 25$ nilpotents ($\mathrm{val} = \mathtt{.z0}$) and $|J^2(\mathbb{F}_5)^\times| = 100$ invertible units, with explicit two-sided witness $\langle 2,1,3\rangle \cdot \langle 2,1,3\rangle^{-1} = \langle 1,0,0\rangle$ (\lid{lift01\ub{}gf5\ub{}jet2\ub{}unit\ub{}witness}, line~318).
 \end{enumerate}
 
-\begin{lstlisting}[float=t,caption={Local-ring unit classification, $J^2(\mathbb{F}_5)$ $125 = 25 \sqcup 100$ partition (\lid{LocalRingUnits.lean:192,292}), and nilpotent square dichotomy (\lid{NilpotentVaractorCurvature.lean:373}).},label={lst:units_nilp}]
+\begin{lstlisting}[float=t,caption={Local-ring unit classification, $J^2(\mathbb{F}_5)$ $125 = 25 \sqcup 100$ partition (\lid{LocalRingUnits.lean:198,293}), and nilpotent square dichotomy (\lid{NilpotentVaractorCurvature.lean:374}).},label={lst:units_nilp}]
 theorem lift01_jet2_isUnit_iff_val_ne_zero {K : Type u} [NonOrderedField K]
-    (u : m186d_Jet2 K) :
-    (∃ v : m186d_Jet2 K,
-      m186d_mulJet2 u v = m186d_oneJet2 ∧
-      m186d_mulJet2 v u = m186d_oneJet2) ↔ u.val ≠ 0
+    (u : cotsJet_Jet2 K) :
+    (∃ v : cotsJet_Jet2 K,
+      cotsJet_mulJet2 u v = cotsJet_oneJet2 ∧
+      cotsJet_mulJet2 v u = cotsJet_oneJet2) ↔ u.val ≠ 0
 
 theorem lift01_gf5_jet2_counts :
     lift01_gf5Jet2All.length = 125 ∧
@@ -326,36 +332,36 @@ theorem lift02_integral_domain_vs_jet2_nilpotent_dichotomy
     (∀ a b : K, a ≠ 0 → b ≠ 0 → a * b ≠ 0) ∧
     (∀ a : K, NonOrderedField.sq a = 0 ↔ a = 0) ∧
     (∀ a : GF5, NonOrderedField.sq a = GF5.z0 ↔ a = GF5.z0) ∧
-    (∀ (a b k : m186d_Jet2 K),
-      k.val ≠ 0 → m186d_mulJet2 a k = m186d_mulJet2 b k → a = b) ∧
-    (∀ x : m186d_Jet2 K,
-      m186d_sqJet2 x = m186d_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
+    (∀ (a b k : cotsJet_Jet2 K),
+      k.val ≠ 0 → cotsJet_mulJet2 a k = cotsJet_mulJet2 b k → a = b) ∧
+    (∀ x : cotsJet_Jet2 K,
+      cotsJet_sqJet2 x = cotsJet_zeroJet2 ↔ x.val = 0 ∧ x.d1 = 0) ∧
     (∀ c : K, c ≠ 0 →
-      (⟨0, 0, c⟩ : m186d_Jet2 K) ≠ m186d_zeroJet2 ∧
-      m186d_sqJet2 (⟨0, 0, c⟩ : m186d_Jet2 K) = m186d_zeroJet2) ∧ ...
+      (⟨0, 0, c⟩ : cotsJet_Jet2 K) ≠ cotsJet_zeroJet2 ∧
+      cotsJet_sqJet2 (⟨0, 0, c⟩ : cotsJet_Jet2 K) = cotsJet_zeroJet2) ∧ ...
 \end{lstlisting}
 
 \subsection{Division-Free Hasse Second-Derivative Polynomial AD}
 
-Why does second-order Weil jet AD succeed over arbitrary commutative rings $R$---even of characteristic~$2$---where Taylor's formula $f(x+\varepsilon) = f(x) + f'(x)\varepsilon + \frac{1}{2}f''(x)\varepsilon^2$ cannot divide by $2$? In \lid{MultiSystemBaseChange.lean:5296}, \lid{disc\ub{}ringJet2CommRingCore} $C$ equips $\lid{m186d\ub{}Jet2}\, R$ with a verified \lid{m177\ub{}CommRingCore} structure for \emph{every} commutative ring $C$ (enabling $J^2(\mathbb{Z})$, $J^2(\mathbb{F}_5)$, and iterated Hessian rings $J^2(J^2(R))$). Representing univariate polynomials $p \in R[X]$ as Horner lists $a_0 + X p_1$ (\lid{disc\ub{}evalPoly}), formal first derivative $(a_0 + X p_1)' = p_1 + X p_1'$ (\lid{disc\ub{}deriv1Poly}), and Hasse's divided second derivative~\cite{Hasse1936} $(a_0 + X p_1)^{[2]} = p_1' + X p_1^{[2]}$ (\lid{disc\ub{}hasse2Poly}, mapping $X^n \mapsto \binom{n}{2} X^{n-2}$ with integer binomial coefficients), we prove by structural induction (Listing~\ref{lst:hasse}):
-\begin{theorem}[Arbitrary-Characteristic Hasse 2-Jet Polynomial AD, \lid{MultiSystemBaseChange.lean:8280,8313}]
-For every commutative ring $C : \lid{m177\ub{}CommRingCore}\, R$, polynomial $p : \mathrm{List}\, R$, and $x : R$, evaluating $p$ in $J^2(R)$ at seed $\langle x, 1_R, 0_R\rangle$ yields $\langle P(x),\, P'(x),\, P^{[2]}(x)\rangle$, and $P^{[2]}(x) + P^{[2]}(x) = P''(x)$ holds identically without division.
+Why does second-order Weil jet AD succeed over arbitrary commutative rings $R$---even of characteristic~$2$---where Taylor's formula $f(x+\varepsilon) = f(x) + f'(x)\varepsilon + \frac{1}{2}f''(x)\varepsilon^2$ cannot divide by $2$? In \lid{MultiSystemBaseChange.lean:5296}, \lid{disc\ub{}ringJet2CommRingCore} $C$ equips $\lid{cotsJet\ub{}Jet2}\, R$ with a verified \lid{smc\ub{}CommRingCore} structure for \emph{every} commutative ring $C$ (enabling $J^2(\mathbb{Z})$, $J^2(\mathbb{F}_5)$, and iterated Hessian rings $J^2(J^2(R))$). Representing univariate polynomials $p \in R[X]$ as Horner lists $a_0 + X p_1$ (\lid{disc\ub{}evalPoly}, line~8211), formal first derivative $(a_0 + X p_1)' = p_1 + X p_1'$ (\lid{disc\ub{}deriv1Poly}, line~8226), and Hasse's divided second derivative~\cite{Hasse1936} $(a_0 + X p_1)^{[2]} = p_1' + X p_1^{[2]}$ (\lid{disc\ub{}hasse2Poly}, line~8232, mapping $X^n \mapsto \binom{n}{2} X^{n-2}$ with integer binomial coefficients), we prove by structural induction (Listing~\ref{lst:hasse}):
+\begin{theorem}[Arbitrary-Characteristic Hasse 2-Jet Polynomial AD, \lid{MultiSystemBaseChange.lean:8281,8314}]
+For every commutative ring $C : \lid{smc\ub{}CommRingCore}\, R$, polynomial $p : \mathrm{List}\, R$, and $x : R$, evaluating $p$ in $J^2(R)$ at seed $\langle x, 1_R, 0_R\rangle$ yields $\langle P(x),\, P'(x),\, P^{[2]}(x)\rangle$, and $P^{[2]}(x) + P^{[2]}(x) = P''(x)$ holds identically without division.
 \end{theorem}
 
 \begin{proof}[Proof sketch]
 We induct structurally on the Horner coefficient list $p$. For $p = []$, all three slots evaluate to $0_R$. For $p = a_0 :: p_1$, the inductive hypothesis gives $\mathrm{eval}_{J^2(R)}(p_1, \langle x, 1_R, 0_R\rangle) = \langle P_1(x), P_1'(x), P_1^{[2]}(x)\rangle$; multiplying by $\langle x, 1_R, 0_R\rangle$ modulo $\varepsilon^3 = 0$ and adding $\langle a_0, 0_R, 0_R\rangle$ produces $\langle a_0 + x P_1(x),\, P_1(x) + x P_1'(x),\, P_1'(x) + x P_1^{[2]}(x)\rangle$, matching \lid{disc\ub{}evalPoly}, \lid{disc\ub{}deriv1Poly}, and \lid{disc\ub{}hasse2Poly} identically without division. Doubling the inductive step gives $2(P_1'(x) + x P_1^{[2]}(x)) = (P_1'(x) + P_1'(x)) + x P_1''(x) = (P_1 + X P_1')'(x) = P''(x)$ in arbitrary characteristic.
 \end{proof}
 
-\begin{lstlisting}[float=t,caption={Endofunctor $J^2(R)$ and arbitrary-characteristic Hasse 2nd-derivative AD in \lid{MultiSystemBaseChange.lean:5431,8280,8313}.},label={lst:hasse}]
+\begin{lstlisting}[float=t,caption={Endofunctor $J^2(R)$ and arbitrary-characteristic Hasse 2nd-derivative AD in \lid{MultiSystemBaseChange.lean:5428,8281,8314}.},label={lst:hasse}]
 def disc_ringJet2MapHom {R1 R2 : Type u}
-    (C1 : m177_CommRingCore R1) (C2 : m177_CommRingCore R2)
-    (f : m177_RingHom C1 C2) :
-    m177_RingHom (disc_ringJet2CommRingCore C1) (disc_ringJet2CommRingCore C2) where
+    (C1 : smc_CommRingCore R1) (C2 : smc_CommRingCore R2)
+    (f : smc_RingHom C1 C2) :
+    smc_RingHom (disc_ringJet2CommRingCore C1) (disc_ringJet2CommRingCore C2) where
   toFun := fun x => ⟨f.toFun x.val, f.toFun x.d1, f.toFun x.d2⟩
   ...
 
 theorem disc_weil_2jet_polynomial_first_and_hasse_second_deriv_exact
-    {R : Type u} (C : m177_CommRingCore R) :
+    {R : Type u} (C : smc_CommRingCore R) :
     ∀ (p : List R) (x : R),
       disc_evalPoly (disc_ringJet2CommRingCore C)
         (p.map (disc_ringJet2Const C)) ⟨x, C.one, C.zero⟩ =
@@ -364,7 +370,7 @@ theorem disc_weil_2jet_polynomial_first_and_hasse_second_deriv_exact
        disc_evalPoly C (disc_hasse2Poly C p) x⟩
 
 theorem disc_two_mul_hasse2_eq_second_deriv
-    {R : Type u} (C : m177_CommRingCore R) :
+    {R : Type u} (C : smc_CommRingCore R) :
     ∀ (p : List R) (x : R),
       C.add (disc_evalPoly C (disc_hasse2Poly C p) x)
             (disc_evalPoly C (disc_hasse2Poly C p) x) =
@@ -377,44 +383,44 @@ theorem disc_two_mul_hasse2_eq_second_deriv
 
 Across large physics and hardware libraries, hundreds of algebraic conservation laws are initially stated over \texttt{[OrderedField F]} even though their proofs never touch order primitives ($<$, $\le$). Pass~1 (\texttt{OrderFreeLifter}) of our \texttt{trustLevel := 0} kernel reflection tool \lid{DiscoveryCli.lean} traverses compiled \texttt{Expr} DAGs transitively (\lid{checkOrderFreeTransitive}) to flag every order-free \lid{OrderedField} theorem automatically.
 
-Feeding directly off this kernel pass, \lid{MultiSystemBaseChange.lean} ($8{,}336$ lines, $80$ public + $36$ private theorems) and the 10-slice lifter root \lid{LocalRingUnits.lean} generalize discovered theorems to their minimal algebraic carrier---\lid{m177\ub{}CommRingCore} $R$ (zero order, zero division) or \lid{NonOrderedField} $K$ (zero order)---and instantiate them simultaneously across six mathematical systems:
+Feeding directly off this kernel pass, \lid{MultiSystemBaseChange.lean} ($8{,}336$ lines, $80$ public + $36$ private theorems) and the 10-slice lifter root \lid{LocalRingUnits.lean} generalize discovered theorems to their minimal algebraic carrier---\lid{smc\ub{}CommRingCore} $R$ (zero order, zero division) or \lid{NonOrderedField} $K$ (zero order)---and instantiate them simultaneously across six mathematical systems:
 \begin{equation*}
 \begin{aligned}
-  &\lid{m177\ub{}CommRingCore}\, R,\quad \lid{OrderedField}\, F,\quad \lid{NonOrderedField}\, K,\\
+  &\lid{smc\ub{}CommRingCore}\, R,\quad \lid{OrderedField}\, F,\quad \lid{NonOrderedField}\, K,\\
   &\lid{ComplexExt}\, F,\quad \lid{GF5},\quad \text{and}\quad J^2(R) \,/\, J^2(\mathbb{F}_5).
 \end{aligned}
 \end{equation*}
-Crucially, to prevent typeclass coherence diamonds~\cite{Baanen2022} when specializing back to ordered fields, \lid{lift\ub{}orderedFieldToCommRingCore} and \lid{lift\ub{}orderedFieldToNonOrderedField} (\lid{LocalRingUnits.lean:370,395}) are defined as explicit named adapter \texttt{def}s rather than global orphan instances, certified by duality-transfer bridges (\lid{lift\ub{}all\ub{}orderedField\ub{}bridge\ub{}and\ub{}duality\ub{}transfer}, \lid{JetProlongationsAll.lean:166}).
+Crucially, to prevent typeclass coherence diamonds~\cite{Baanen2022} when specializing back to ordered fields, \lid{lift\ub{}orderedFieldToCommRingCore} and \lid{lift\ub{}orderedFieldToNonOrderedField} (\lid{LocalRingUnits.lean:380,404}) are defined as explicit named adapter \texttt{def}s rather than global orphan instances, certified by duality-transfer bridges (\lid{lift\ub{}all\ub{}orderedField\ub{}bridge\ub{}and\ub{}duality\ub{}transfer}, \lid{JetProlongationsAll.lean:163}).
 
 Representative multi-system discoveries in \lid{MultiSystemBaseChange.lean} span four batches:
 \begin{itemize}
-  \item \textbf{Batch 1 (Algebraic \& Graph Spine):} commutative-ring ideal transformer reciprocity (\lid{disc\ub{}commRing\ub{}transformer\ub{}reciprocity}, line~156), cubic sum/difference factorizations (\lid{disc\ub{}nof\ub{}qCubic\ub{}diff\ub{}factor}, line~138), and composed circuit-graph cochain pullback naturality (\lid{disc\ub{}cat\ub{}circuit\ub{}graph\ub{}cochain\ub{}pullback\ub{}comp}, line~188).
+  \item \textbf{Batch 1 (Algebraic \& Graph Spine):} commutative-ring ideal transformer reciprocity (\lid{disc\ub{}commRing\ub{}transformer\ub{}reciprocity}, line~163), cubic sum/difference factorizations (\lid{disc\ub{}nof\ub{}qCubic\ub{}diff\ub{}factor}, line~144), and composed circuit-graph cochain pullback naturality (\lid{disc\ub{}cat\ub{}circuit\ub{}graph\ub{}cochain\ub{}pullback\ub{}comp}, line~193).
   \item \textbf{Batch 2 (Foundry, RTL, STA/CTS \& GDSII):} 4-wire Kelvin lead-resistance annihilation, Leiserson--Saxe retiming~\cite{LeisersonSaxe1991} walk/cycle/IO latency invariance, balanced $2^L$-sink H-tree zero-skew Elmore CTS, and IEEE~1481 SPEF O'Brien--Savarino 3-moment $\Pi$-model reduction across $F$, $\mathrm{ComplexExt}\, F$, and $\mathbb{F}_5$.
-  \item \textbf{Batches 3 \& 4 (Cauer Continuants, Onsager--Casimir \& Fa\`a di Bruno Jets):} $\mathrm{SL}(2,R)$ Cauer continued-fraction ladders, partitioned Schur-complement DtN Onsager reciprocity, $\mathrm{SU}(1,1)$ Manley--Rowe conservation, and the ring-level Fa\`a di Bruno 2-jet chain rule (\lid{disc\ub{}ring\ub{}weil\ub{}2jet\ub{}comm\ub{}ring\ub{}functor\ub{}and\ub{}chain\ub{}rule}, line~5459): evaluating $P(u) = c_0 + c_1(u - u_0) + c_2(u - u_0)^2$ at $u = \langle u_0, \delta_1, \delta_2\rangle \in J^2(R)$ produces $\langle c_0,\; c_1 \delta_1,\; c_1 \delta_2 + c_2 \delta_1^2\rangle$.
+  \item \textbf{Batches 3 \& 4 (Cauer Continuants, Onsager--Casimir \& Fa\`a di Bruno Jets):} $\mathrm{SL}(2,R)$ Cauer continued-fraction ladders, partitioned Schur-complement DtN Onsager reciprocity, $\mathrm{SU}(1,1)$ Manley--Rowe conservation, and the ring-level Fa\`a di Bruno 2-jet chain rule (\lid{disc\ub{}ring\ub{}weil\ub{}2jet\ub{}comm\ub{}ring\ub{}functor\ub{}and\ub{}chain\ub{}rule}, line~5468): evaluating $P(u) = c_0 + c_1(u - u_0) + c_2(u - u_0)^2$ at $u = \langle u_0, \delta_1, \delta_2\rangle \in J^2(R)$ produces $\langle c_0,\; c_1 \delta_1,\; c_1 \delta_2 + c_2 \delta_1^2\rangle$.
 \end{itemize}
 
 % =============================================================================
 \section{Ten-Slice Multiphysics 2-Jet Prolongation and Stationary Quadratic Shielding}
 \label{sec:lift10}
 
-Because $J^2(R)$ is itself a commutative ring (\lid{disc\ub{}ringJet2CommRingCore} $C$), \emph{every} multiphysics conservation law lifted to \lid{m177\ub{}CommRingCore} automatically prolongs to second-order sensitivities by substituting $C \mapsto \lid{disc\ub{}ringJet2CommRingCore}\, C$! Unified in \lid{lift\ub{}all\ub{}273\ub{}order\ub{}free\ub{}nof\ub{}gf5\ub{}weil2jet\ub{}master\ub{}capstone} (\lid{JetProlongationsAll.lean:64}), ten parallel slices (\texttt{Lift01}--\texttt{Lift10}) propagate nominal balance (\texttt{.val}), first-order gradient balance (\texttt{.d1}), and second-order curvature balance (\texttt{.d2}) simultaneously (Listing~\ref{lst:prolong}):
+Because $J^2(R)$ is itself a commutative ring (\lid{disc\ub{}ringJet2CommRingCore} $C$), \emph{every} multiphysics conservation law lifted to \lid{smc\ub{}CommRingCore} automatically prolongs to second-order sensitivities by substituting $C \mapsto \lid{disc\ub{}ringJet2CommRingCore}\, C$! Unified in \lid{lift\ub{}all\ub{}273\ub{}order\ub{}free\ub{}nof\ub{}gf5\ub{}weil2jet\ub{}master\ub{}capstone} (\lid{JetProlongationsAll.lean:59}), ten parallel slices (\texttt{Lift01}--\texttt{Lift10}) propagate nominal balance (\texttt{.val}), first-order gradient balance (\texttt{.d1}), and second-order curvature balance (\texttt{.d2}) simultaneously (Listing~\ref{lst:prolong}):
 
 \paragraph{1. Cubic Varactor Secant Curvature and Taylor AD (\texttt{Lift02}, \texttt{LiftAll}).}
-For nonlinear varactor charge $q(v) = C_0 v + \alpha v^3$, \lid{lift02\ub{}ring\ub{}qCubic\ub{}diff\ub{}factor} (\lid{NilpotentVaractorCurvature.lean:127}) proves the exact secant factorization $q(v_1) - q(v_0) = (v_1 - v_0)(C_0 + \alpha(v_1^2 + v_1 v_0 + v_0^2))$ over any ring, and \lid{lift02\ub{}jet2\ub{}qCubic\ub{}diff\ub{}sensitivity\ub{}curvature} (line~456) evaluates $v_0 = \langle u_0,0,0\rangle$, $v_1 = \langle u_1, 1, 0\rangle$ in $J^2(K)$ to extract exact differential capacitance $\Delta q.\mathrm{d1} = C_0 + 3\alpha u_1^2$ and second-order varactor curvature $\Delta q.\mathrm{d2} = 3\alpha u_1$. In \lid{JetProlongationsAll.lean:306,390}, \lid{lift\ub{}all\ub{}weil2jet\ub{}cubic\ub{}conductance\ub{}ad\ub{}taylor} and \lid{lift\ub{}all\ub{}weil2jet\ub{}nonlinear\ub{}power\ub{}ad\ub{}taylor} certify general cubic and quartic Taylor prolongations $\langle g(x),\, g'(x)v_1,\, g'(x)v_2 + \frac{1}{2}g''(x)v_1^2\rangle$.
+For nonlinear varactor charge $q(v) = C_0 v + \alpha v^3$, \lid{lift02\ub{}ring\ub{}qCubic\ub{}diff\ub{}factor} (\lid{NilpotentVaractorCurvature.lean:110}) proves the exact secant factorization $q(v_1) - q(v_0) = (v_1 - v_0)(C_0 + \alpha(v_1^2 + v_1 v_0 + v_0^2))$ over any ring, and \lid{lift02\ub{}jet2\ub{}qCubic\ub{}diff\ub{}sensitivity\ub{}curvature} (line~454) evaluates $v_0 = \langle u_0,0,0\rangle$, $v_1 = \langle u_1, 1, 0\rangle$ in $J^2(K)$ to extract exact differential capacitance $\Delta q.\mathrm{d1} = C_0 + 3\alpha u_1^2$ and second-order varactor curvature $\Delta q.\mathrm{d2} = 3\alpha u_1$. In \lid{JetProlongationsAll.lean:290,367}, \lid{lift\ub{}all\ub{}weil2jet\ub{}cubic\ub{}conductance\ub{}ad\ub{}taylor} and \lid{lift\ub{}all\ub{}weil2jet\ub{}nonlinear\ub{}power\ub{}ad\ub{}taylor} certify general cubic and quartic Taylor prolongations $\langle g(x),\, g'(x)v_1,\, g'(x)v_2 + \frac{1}{2}g''(x)v_1^2\rangle$.
 
 \paragraph{2. 3-Slot KCL/Tellegen and 3D Maxwell Open Torsion (\texttt{Lift03}, \texttt{Lift04}).}
-Via componentwise sum projection \lid{lift09\ub{}jet2\ub{}finSum\ub{}components} (\lid{LocalRingUnits.lean:699}), \lid{lift03\ub{}emergent\ub{}kcl\ub{}and\ub{}tellegen\ub{}orthogonality} (\lid{JetKclTellegen.lean:283}) proves over $J^2(R)$ (including $J^2(\mathbb{F}_5)$) that Tellegen virtual work~\cite{Tellegen1952} $\langle \delta\varphi, i\rangle_E = \langle 0,0,0\rangle$ for all 2-jet potentials $\varphi$ if and only if nodal KCL $\partial i = \langle 0,0,0\rangle$ holds across nominal, gradient, and curvature slots. Extending discrete De~Rham complexes to open boundaries (\lid{lift04\ub{}RingOpenTorsionComplex}, \lid{JetMaxwellTorsion.lean:63}), \lid{lift04\ub{}open\ub{}torsion\ub{}continuity\ub{}anomaly} (line~138) and \lid{lift04\ub{}open\ub{}torsion\ub{}poynting\ub{}anomaly} (line~230) prove $\dot{\rho} + \mathrm{div}\, J = \mathcal{T}(H)$ and $\langle E, \dot{D}\rangle + \langle H, \dot{B}\rangle + \sum J \Lambda \dot{J} + \sum \eta J^2 = \mathcal{F}_{\partial}(H, E)$ identically across all three jet slots.
+Via componentwise sum projection \lid{lift09\ub{}jet2\ub{}finSum\ub{}components} (\lid{LocalRingUnits.lean:704}), \lid{lift03\ub{}emergent\ub{}kcl\ub{}and\ub{}tellegen\ub{}orthogonality} (\lid{JetKclTellegen.lean:273}) proves over $J^2(R)$ (including $J^2(\mathbb{F}_5)$) that Tellegen virtual work~\cite{Tellegen1952} $\langle \delta\varphi, i\rangle_E = \langle 0,0,0\rangle$ for all 2-jet potentials $\varphi$ if and only if nodal KCL $\partial i = \langle 0,0,0\rangle$ holds across nominal, gradient, and curvature slots. Extending discrete De~Rham complexes to open boundaries (\lid{lift04\ub{}RingOpenTorsionComplex}, \lid{JetMaxwellTorsion.lean:61}), \lid{lift04\ub{}open\ub{}torsion\ub{}continuity\ub{}anomaly} (line~130) and \lid{lift04\ub{}open\ub{}torsion\ub{}poynting\ub{}anomaly} (line~224) prove $\dot{\rho} + \mathrm{div}\, J = \mathcal{T}(H)$ and $\langle E, \dot{D}\rangle + \langle H, \dot{B}\rangle + \sum J \Lambda \dot{J} + \sum \eta J^2 = \mathcal{F}_{\partial}(H, E)$ identically across all three jet slots.
 
 \paragraph{3. Division-Free \texttt{half}-Witnessed Trajectories and Multiphysics Steps (\texttt{Lift05}--\texttt{Lift08}).}
-Symplectic midpoint and Itoh--Abe discrete-gradient integrators~\cite{ItohAbe1988} normally divide by $2$ in stored energies $\frac{1}{2} C v^2 + \frac{1}{2} L i^2$ and midpoints $\frac{1}{2}(x_1 + x_0)$. Instead of requiring a field, \lid{lift05\ub{}MidpointSimulatorStep} (\lid{SecantTrajectoryJet.lean:69}) parameterizes over an explicit ring element $\mathtt{half} \in R$ witnessing $\mathtt{half} + \mathtt{half} = 1_R$---instantiated on $\mathbb{F}_5$ by $\mathtt{half} = \mathtt{.z3}$ ($3 + 3 = 6 \equiv 1 \pmod 5$) and on $J^2(\mathbb{F}_5)$ by $\langle \mathtt{.z3}, \mathtt{.z0}, \mathtt{.z0}\rangle$ (\lid{lift05\ub{}jet2\ub{}gf5\ub{}half})! Theorems \lid{lift05\ub{}midpoint\ub{}emergent\ub{}discrete\ub{}conservation} (line~113) and \lid{lift05\ub{}simulator\ub{}trajectory\ub{}conservation} (line~220) certify exact $N$-step telescoping conservation in $(\mathrm{val}, \mathrm{d1}, \mathrm{d2})$, extended in \texttt{Lift06}--\texttt{Lift08} to transformer leakage determinants and nilpotent Boltzmann/Josephson exponentials (\lid{TransformerReciprocityJet.lean:164,455,1041}), zero-current-switching (ZCS) inductive loss annihilation $E_{\mathrm{loss}} = \langle 0,0,0\rangle$ (\lid{ElectrodynamicShuttleJet.lean:1169}), and coupled MOSFET/Quantum-Electro-Thermo-Magnetic steps (\lid{MosfetQuantumThermalJet.lean:821}).
+Symplectic midpoint and Itoh--Abe discrete-gradient integrators~\cite{ItohAbe1988} normally divide by $2$ in stored energies $\frac{1}{2} C v^2 + \frac{1}{2} L i^2$ and midpoints $\frac{1}{2}(x_1 + x_0)$. Instead of requiring a field, \lid{lift05\ub{}MidpointSimulatorStep} (\lid{SecantTrajectoryJet.lean:73}) parameterizes over an explicit ring element $\mathtt{half} \in R$ witnessing $\mathtt{half} + \mathtt{half} = 1_R$---instantiated on $\mathbb{F}_5$ by $\mathtt{half} = \mathtt{.z3}$ ($3 + 3 = 6 \equiv 1 \pmod 5$) and on $J^2(\mathbb{F}_5)$ by $\langle \mathtt{.z3}, \mathtt{.z0}, \mathtt{.z0}\rangle$ (\lid{lift05\ub{}jet2\ub{}gf5\ub{}half}, line~665)! Theorems \lid{lift05\ub{}midpoint\ub{}emergent\ub{}discrete\ub{}conservation} (line~124) and \lid{lift05\ub{}simulator\ub{}trajectory\ub{}conservation} (line~223) certify exact $N$-step telescoping conservation in $(\mathrm{val}, \mathrm{d1}, \mathrm{d2})$, extended in \texttt{Lift06}--\texttt{Lift08} to transformer leakage determinants and nilpotent Boltzmann/Josephson exponentials (\lid{TransformerReciprocityJet.lean:164,455,1041}), zero-current-switching (ZCS) inductive loss annihilation $E_{\mathrm{loss}} = \langle 0,0,0\rangle$ (\lid{ElectrodynamicShuttleJet.lean:1169}), and coupled MOSFET/Quantum-Electro-Thermo-Magnetic steps (\lid{MosfetQuantumThermalJet.lean:821}).
 
 \paragraph{4. Ensemble Zero-Drift, Ratio-Divider Annihilation, and $84\times$ Cheap-Stock Power Shielding (\texttt{Lift09}, \texttt{Lift10}, \lid{CotsCatalogMonoidal.lean}).}
-Whenever a family of 2-jet weights sums to a constant ($\sum_{i=1}^\Omega p_i = \langle 1, 0, 0\rangle$, as in thermodynamic ensembles or multi-junction Foster energy-participation-ratio [EPR] matrices), \lid{lift09\ub{}ensemble\ub{}jet2\ub{}zero\ub{}sum\ub{}sensitivities} and \lid{lift09\ub{}m115\ub{}epr\ub{}jet2\ub{}zero\ub{}drift\ub{}trace} (\lid{EnsembleZeroDriftJet.lean:127,675}) prove exact global sensitivity conservation $\sum_i p_i.\mathrm{d1} = 0$ and $\sum_i p_i.\mathrm{d2} = 0$. Similarly, when matched monolithic resistor dividers track homogeneously ($R_k(\varepsilon) = R_{k,0}(1 + \alpha_1 \varepsilon + \alpha_2 \varepsilon^2)$), \lid{lift10\ub{}divider\ub{}jet2\ub{}ratio\ub{}tracking\ub{}cancellation} (\lid{DividerFoundryRetimingJet.lean:112}) proves that $(R_2/(R_1+R_2))$ has $\mathrm{d1} = 0 \land \mathrm{d2} = 0$.
+Whenever a family of 2-jet weights sums to a constant ($\sum_{i=1}^\Omega p_i = \langle 1, 0, 0\rangle$, as in thermodynamic ensembles or multi-junction Foster energy-participation-ratio [EPR] matrices), \lid{lift09\ub{}ensemble\ub{}jet2\ub{}zero\ub{}sum\ub{}sensitivities} and \lid{lift09\ub{}bbqEpr\ub{}epr\ub{}jet2\ub{}zero\ub{}drift\ub{}trace} (\lid{EnsembleZeroDriftJet.lean:127,675}) prove exact global sensitivity conservation $\sum_i p_i.\mathrm{d1} = 0$ and $\sum_i p_i.\mathrm{d2} = 0$. Similarly, when matched monolithic resistor dividers track proportionally ($R_k(\varepsilon) = r_k(1 + \alpha\varepsilon) = \langle r_k, \alpha r_k, 0\rangle$), the factor $1 + \alpha\varepsilon$ cancels its nonlinear reciprocal $(1+\alpha\varepsilon)^{-1} = 1 - \alpha\varepsilon + \alpha^2\varepsilon^2$ inside \lid{cotsJet\ub{}divJet2}: \lid{lift10\ub{}divider\ub{}jet2\ub{}ratio\ub{}tracking\ub{}cancellation} (\lid{DividerFoundryRetimingJet.lean:112}) proves that $R_2/(R_1+R_2) = \langle r_2/(r_1+r_2), 0, 0\rangle$ with both $\mathrm{d1} = 0$ and $\mathrm{d2} = 0$.
 
-Most strikingly, at any stationary operating point ($t.\mathrm{d1} = 0$, or $c_1 = 0$ in the Fa\`a di Bruno expansion), first-order output drift vanishes \emph{independently} of second-order input drift $\delta_2$ (\lid{b10s02\ub{}jet2\ub{}sq\ub{}stationary\ub{}d1\ub{}zero}, Listing~\ref{lst:shield}), powering an exact non-asymptotic power shield on conjugate-matched loads (\lid{CotsCatalogMonoidal.lean:5089}, bridged with photovoltaic MPPT 2-jet stationarity in \lid{b11\ub{}m190\ub{}m186\ub{}s07\ub{}tolerance\ub{}shielding\ub{}84x\ub{}44x\ub{}exact}, \lid{CategoricalStockSynthesis.lean:94}):
+Most strikingly, at any stationary operating point ($t.\mathrm{d1} = 0$, or $c_1 = 0$ in the Fa\`a di Bruno expansion), first-order output drift vanishes \emph{independently} of second-order input drift $\delta_2$ (\lid{b10s02\ub{}jet2\ub{}sq\ub{}stationary\ub{}d1\ub{}zero}, Listing~\ref{lst:shield}), powering an exact non-asymptotic power shield on conjugate-matched loads (\lid{CotsCatalogMonoidal.lean:5089}, bridged with photovoltaic MPPT 2-jet stationarity in \lid{b11\ub{}pv\ub{}cots\ub{}s07\ub{}tolerance\ub{}shielding\ub{}84x\ub{}44x\ub{}exact}, \lid{CategoricalStockSynthesis.lean:94}):
 \begin{theorem}[Stationary 2-Jet and $84\times$ Finite-Tolerance Power Shielding]
 \label{thm:shield84}
-Over any \lid{m177\ub{}CommRingCore} $R$, $t.\mathrm{d1} = 0_R \implies (t^2).\mathrm{d1} = 0_R$. Over any \lid{OrderedField} $F$ with $R_s > 0$ and load $R_L = R_s(1+\delta)$ ($1+\delta > 0$), normalized conjugate-matched power transfer satisfies
+Over any \lid{smc\ub{}CommRingCore} $R$, $t.\mathrm{d1} = 0_R \implies (t^2).\mathrm{d1} = 0_R$. Over any \lid{OrderedField} $F$ with $R_s > 0$ and load $R_L = R_s(1+\delta)$ ($1+\delta > 0$), normalized conjugate-matched power transfer satisfies
 \begin{equation}
   \eta_{\mathrm{norm}}(\delta) \;=\; \frac{4(1+\delta)}{(2+\delta)^2} \;=\; 1 - \frac{\delta^2}{(2+\delta)^2} \;\le\; 1,
 \end{equation}
@@ -425,65 +431,72 @@ so cheap $\pm 5\%$ COTS resistors ($\delta = 1/20$) suffer only $1 - \eta_{\math
 In $J^2(R)$, squaring $t = \langle t_0, t_1, t_2\rangle$ yields $(t^2).\mathrm{d1} = t_0 t_1 + t_1 t_0$, which vanishes identically whenever $t_1 = 0$ regardless of $t_2$. For delivered power $P = V_s^2 R_s(1+\delta)/(R_s(2+\delta))^2$ normalized by matched maximum $V_s^2/(4R_s)$, canceling $R_s > 0$ leaves $\eta_{\mathrm{norm}}(\delta) = 4(1+\delta)/(2+\delta)^2$. Expanding $(2+\delta)^2 - 4(1+\delta) = \delta^2 \ge 0$ gives $1 - \delta^2/(2+\delta)^2 \le 1$ in any \lid{OrderedField} $F$. Evaluating at $\delta = 1/20$ yields $\delta^2/(2+\delta)^2 = (1/400)/(1681/400) = 1/1681$, with tolerance suppression $(1/20)/(1/1681) = 1681/20 = 84.05 > 84$.
 \end{proof}
 
-\begin{lstlisting}[float=t,caption={Cubic conductance 2-jet Taylor prolongation (\lid{JetProlongationsAll.lean:306}), open-torsion Maxwell--Poynting balance (\lid{JetMaxwellTorsion.lean:230}), and ratio-tracking divider cancellation (\lid{DividerFoundryRetimingJet.lean:112}).},label={lst:prolong}]
+\begin{lstlisting}[float=t,caption={Cubic conductance 2-jet Taylor prolongation (\lid{JetProlongationsAll.lean:290}), open-torsion Maxwell--Poynting balance (\lid{JetMaxwellTorsion.lean:224}), and ratio-tracking divider cancellation (\lid{DividerFoundryRetimingJet.lean:112}).},label={lst:prolong}]
 theorem lift_all_weil2jet_cubic_conductance_ad_taylor
-    {K : Type u} [NonOrderedField K] (c0 c1 c2 c3 x v1 v2 : K) :
-    let j : m186d_Jet2 K := ⟨x, v1, v2⟩
-    let j2 := m186d_mulJet2 j j; let j3 := m186d_mulJet2 j2 j
-    let g_j := m186d_addJet2 (m186d_addJet2
-      (m186d_addJet2 (m186d_mulJet2 ⟨c3, 0, 0⟩ j3)
-                     (m186d_mulJet2 ⟨c2, 0, 0⟩ j2))
-      (m186d_mulJet2 ⟨c1, 0, 0⟩ j)) ⟨c0, 0, 0⟩
+    {K : Type u} [NonOrderedField K]
+    (c0 c1 c2 c3 : K) (x v1 v2 : K) :
+    let j : cotsJet_Jet2 K := ⟨x, v1, v2⟩
+    let j2 := cotsJet_mulJet2 j j; let j3 := cotsJet_mulJet2 j2 j
+    let g_j := cotsJet_addJet2 (cotsJet_addJet2
+      (cotsJet_addJet2 (cotsJet_mulJet2 ⟨c3, 0, 0⟩ j3)
+                     (cotsJet_mulJet2 ⟨c2, 0, 0⟩ j2))
+      (cotsJet_mulJet2 ⟨c1, 0, 0⟩ j)) ⟨c0, 0, 0⟩
     let gx := ((c3 * (x * x * x) + c2 * (x * x)) + c1 * x) + c0
-    let gpx := ((c3*(x*x) + c3*(x*x) + c3*(x*x)) + (c2*x + c2*x)) + c1
+    let gpx := ((c3*(x*x) + c3*(x*x) + c3*(x*x)) +
+                (c2*x + c2*x)) + c1
     let half_gppx := (c3 * x + c3 * x + c3 * x) + c2
     g_j.val = gx ∧ g_j.d1 = gpx * v1 ∧
     g_j.d2 = gpx * v2 + half_gppx * (v1 * v1)
 
 theorem lift04_open_torsion_poynting_anomaly {R : Type u}
-    (C : m177_CommRingCore R) {N0 N1 N2 : Nat}
+    (C : smc_CommRingCore R) {N0 N1 N2 : Nat}
     (Y : lift04_RingOpenTorsionComplex C N0 N1 N2)
     (E J dD dJ eta Lambda : Fin N1 → R) (H dB : Fin N2 → R)
-    (h_faraday : ∀ f, Y.curlOp E f = C.neg (dB f))
-    (h_ampere  : ∀ e, Y.curlStar H e = C.add (J e) (dD e))
-    (h_drude   : ∀ e, E e = C.add (C.mul (eta e) (J e))
-                                  (C.mul (Lambda e) (dJ e))) :
+    (h_faraday : ∀ f : Fin N2, Y.curlOp E f = C.neg (dB f))
+    (h_ampere  : ∀ e : Fin N1, Y.curlStar H e = C.add (J e) (dD e))
+    (h_drude   : ∀ e : Fin N1,
+      E e = C.add (C.mul (eta e) (J e)) (C.mul (Lambda e) (dJ e))) :
     C.add (C.add (C.add (univRingDot C E dD) (univRingDot C H dB))
-      (univRingFinSum C N1 (fun e => C.mul (J e) (C.mul (Lambda e) (dJ e)))))
-      (univRingFinSum C N1 (fun e => C.mul (eta e) (lift04_ringSq C (J e)))) =
+      (univRingFinSum C N1
+        (fun e => C.mul (J e) (C.mul (Lambda e) (dJ e)))))
+      (univRingFinSum C N1
+        (fun e => C.mul (eta e) (lift04_ringSq C (J e)))) =
     Y.boundaryFlux H E
 
 theorem lift10_divider_jet2_ratio_tracking_cancellation
     {K : Type u} [NonOrderedField K] (r1 r2 α : K)
     (hsum : r1 + r2 ≠ NonOrderedField.zero) :
-    let R1j : m186d_Jet2 K := ⟨r1, α * r1, NonOrderedField.zero⟩
-    let R2j : m186d_Jet2 K := ⟨r2, α * r2, NonOrderedField.zero⟩
-    let ratio := m186d_divJet2 R2j (m186d_addJet2 R1j R2j)
-    ... ∧ ratio.d1 = NonOrderedField.zero ∧ ratio.d2 = NonOrderedField.zero
+    let R1j : cotsJet_Jet2 K := ⟨r1, α * r1, NonOrderedField.zero⟩
+    let R2j : cotsJet_Jet2 K := ⟨r2, α * r2, NonOrderedField.zero⟩
+    let S : cotsJet_Jet2 K := cotsJet_addJet2 R1j R2j
+    let ratio : cotsJet_Jet2 K := cotsJet_divJet2 R2j S
+    ... ∧ ratio.d1 = NonOrderedField.zero ∧
+    ratio.d2 = NonOrderedField.zero
 \end{lstlisting}
 
 \begin{lstlisting}[float=t,basicstyle=\ttfamily\fontsize{5.8}{7.2}\selectfont,caption={Stationary/phase-crossing 2-jet shielding (\lid{ThreeDicFoundryTopology.lean:1281,1290}) and $84\times$ cheap-stock power theorem (\lid{CotsCatalogMonoidal.lean:5089}).},label={lst:shield}]
 theorem b10s02_jet2_sq_stationary_d1_zero {R : Type u}
-    (cr : m177_CommRingCore R) (t : b10s02_Jet2 R) (hd : t.d1 = cr.zero) :
+    (cr : smc_CommRingCore R) (t : b10s02_Jet2 R) (hd : t.d1 = cr.zero) :
     (disc_ringJet2Mul cr t t).d1 = cr.zero
 
 theorem b10s02_jet2_sq_transition_quadratic {R : Type u}
-    (cr : m177_CommRingCore R) (t : b10s02_Jet2 R) (hv : t.val = cr.zero) :
+    (cr : smc_CommRingCore R) (t : b10s02_Jet2 R) (hv : t.val = cr.zero) :
     (disc_ringJet2Mul cr t t).val = cr.zero ∧
     (disc_ringJet2Mul cr t t).d1 = cr.zero ∧
     (disc_ringJet2Mul cr t t).d2 = cr.mul t.d1 t.d1
 
-theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
+theorem cots_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
     {F : Type u} [OrderedField F] :
     (∀ (Vs Rs δ : F), (0 : F) < Rs → (0 : F) < (1 : F) + δ →
       (0 : F) < (2 : F) + δ ∧
-      m186d_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) =
-        m186d_matchedMaxPower Vs Rs * m186d_normPowerTransfer δ ∧
-      m186d_normPowerTransfer δ = (1 : F) - sq δ / sq ((2 : F) + δ) ∧
-      m186d_normPowerTransfer δ ≤ 1 ∧ ...) ∧
-    ((1 : F) - m186d_normPowerTransfer ((1 : F) / m186d_twenty) =
-        (1 : F) / m186d_c1681 ∧
-      ((1 : F) / m186d_twenty) / ((1 : F) / m186d_c1681) > m186d_eightyFour) ∧ ...
+      cotsJet_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) =
+        cotsJet_matchedMaxPower Vs Rs * cotsJet_normPowerTransfer δ ∧
+      cotsJet_normPowerTransfer δ = (1 : F) - sq δ / sq ((2 : F) + δ) ∧
+      cotsJet_normPowerTransfer δ ≤ 1 ∧ ...) ∧
+    ((1 : F) - cotsJet_normPowerTransfer ((1 : F) / (cotsJet_twenty (F := F))) =
+        (1 : F) / cotsJet_c1681 ∧
+      ((1 : F) / (cotsJet_twenty (F := F))) / ((1 : F) / cotsJet_c1681) >
+        cotsJet_eightyFour ∧ ...) ∧ ...
 \end{lstlisting}
 
 % =============================================================================
@@ -527,13 +540,13 @@ theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
 \label{fig:topo_regimes}
 \end{figure*}
 
-Do topological circuit invariants---corner zero-modes, projective torsion, fracton multipoles, Brunnian interlocks, Weyl cones, cellular sheaf firewalls, and Calder\'on cloaks---survive arbitrary first- and second-order parametric disorder? Composing \texttt{LiftAll} with $2\mathrm{D}/3\mathrm{D}/4\mathrm{D}/N\text{-}\mathrm{D}$ circuit topology in \lid{cross\ub{}all\ub{}lift\ub{}solar\ub{}topology\ub{}ten\ub{}track\ub{}master\ub{}capstone} (\lid{TopologicalJetCrossingsAll.lean:60}) and \lid{ThreeDicFoundryTopology.lean:1161--1475} uncovers a sharp three-regime taxonomy (Figure~\ref{fig:topo_regimes}, Listing~\ref{lst:topo}):
+Do topological circuit invariants---corner zero-modes, projective torsion, fracton multipoles, Brunnian interlocks, Weyl cones, cellular sheaf firewalls, and Calder\'on cloaks---survive arbitrary first- and second-order parametric disorder? Composing \texttt{LiftAll} with $2\mathrm{D}/3\mathrm{D}/4\mathrm{D}/N\text{-}\mathrm{D}$ circuit topology in \lid{cross\ub{}all\ub{}lift\ub{}solar\ub{}topology\ub{}ten\ub{}track\ub{}master\ub{}capstone} (\lid{TopologicalJetCrossingsAll.lean:54}) and \lid{ThreeDicFoundryTopology.lean:1161--1473} uncovers a sharp three-regime taxonomy (Figure~\ref{fig:topo_regimes}, Listing~\ref{lst:topo}):
 
 \subsection{Regime I: All-Order Exact Topological Invariance (\texorpdfstring{$\mathrm{d1} = \mathrm{d2} = 0$}{d1 = d2 = 0})}
 \begin{enumerate}
-  \item \textbf{3D/4D BBH Clifford Squares and Chiral 0D Corner Zero-Modes (\texttt{Cross04}, \lid{ThreeDicFoundryTopology.lean}):} Lifting Benalcazar--Bernevig--Hughes (BBH)~\cite{BenalcazarBernevigHughes2017} octupole ($8\times 8$) and tesseract ($16\times 16$) Bloch--Clifford operators to $J^2(R)$ proves $H_{3\mathrm{D}}(t_x,t_y,t_z)^2 = (t_x^2+t_y^2+t_z^2)I_8$ (\lid{b10s02\ub{}jet2\ub{}oct\ub{}clifford\ub{}sq}, line~1161) and $H_{4\mathrm{D}}^2 = (t_w^2+t_x^2+t_y^2+t_z^2)I_{16}$ (\lid{b10s02\ub{}jet2\ub{}tesseract\ub{}clifford\ub{}sq}, line~1270; \lid{cross04\ub{}jet2\ub{}quat\ub{}to\ub{}4d\ub{}clifford\ub{}and\ub{}chiral\ub{}protection}, \lid{CliffordSshMosfetJet.lean:81}) with zero off-diagonal mode mixing in \texttt{.d1} or \texttt{.d2}. For \emph{arbitrary} 2-jet bond disorder $g, l \in J^2(K)$ ($l.\mathrm{val} \neq 0$), \lid{b10s02\ub{}jet2\ub{}corner\ub{}bond\ub{}zero} (line~1377) constructs the exact zero-energy corner amplitude $\psi_1 = (-g \cdot l^{-1})\psi_0$ satisfying $g\psi_0 + l\psi_1 = \langle 0,0,0\rangle$ (witnessed on Sky130 unit-MIM capacitor arrays in $J^2(\mathbb{F}_5)$ by \lid{b10s02\ub{}gf5\ub{}mim\ub{}bist\ub{}jet2\ub{}corner\ub{}bond}, line~1465), while \lid{b10s02\ub{}mim\ub{}cap\ub{}ratio\ub{}invariant} (line~1405) proves $(-N_\gamma C_{\mathrm{unit}})/(N_\lambda C_{\mathrm{unit}}) = -N_\gamma / N_\lambda$ immune to sheet-capacitance process drift.
-  \item \textbf{All-Order $N$-D Calder\'on DtN Cloaking and 4-Tier Thue--Morse TSV Shielding (\texttt{Cross09}):} Over $J^2(K)$ with nominal total conductance $G_\Sigma.\mathrm{val} \neq 0$, \lid{cross09\ub{}jet2\ub{}ndim\ub{}star\ub{}to\ub{}clique\ub{}dtn\ub{}equiv} (\lid{CalderonThueMorseJet.lean:88}) and \lid{cross09\ub{}jet2\ub{}ndim\ub{}cloak\ub{}multiport\ub{}power\ub{}indistinguishable} (line~194) prove via \lid{m186d\ub{}invJet2} that an excised-center $K_N$-clique with 2-jet Kron~\cite{Kron1939} conductances $g_{ij} = (g_i g_j)/G_\Sigma$ reproduces the solid $N$-star boundary currents and multi-port dissipated power identically across \texttt{.val}, \texttt{.d1}, and \texttt{.d2}. In 3D-IC vertical interconnects, \lid{cross09\ub{}thue\ub{}morse\ub{}4tier\ub{}jet2\ub{}chopper\ub{}tsv\ub{}shield} (line~258) proves that while a 2-tier twist leaks $-c_1$, the 4-tier Prouhet--Thue--Morse~\cite{ProuhetThueMorse1999} \texttt{ABBA} ($+1,-1,-1,+1$) Through-Silicon Via (TSV) pattern annihilates both uniform ($c_0$) and linear-gradient ($c_1 z$) capacitive and inductive crosstalk across all three jet slots, shielding $0$--$\pi$ qubits (\lid{cross09\ub{}thue\ub{}morse\ub{}shielded\ub{}zero\ub{}pi\ub{}qubit\ub{}and\ub{}foster\ub{}epr\ub{}trace}, line~302).
-  \item \textbf{Elliptic Cellular Sheaf Firewalls, Unimodular Trees, Fractons, and Euler Invariants (\texttt{Cross02}, \texttt{03}, \texttt{07}, \texttt{08}, \texttt{10}):} Chebyshev--Cassini and Stern--Brocot impedance-tree determinants remain $\langle 1,0,0\rangle$ under arbitrary 2-jet parameter walks (\lid{SternBrocotHyperbolicJet.lean:36}); 5-phase $J^2(\mathbb{F}_5)$ sums cancel $\mathbb{R}P^2$ open-torsion leakage (\lid{ProjectiveDustTorsionJet.lean:295}); rank-2/3 fracton multipoles conserve across $J^2(R)$ (\lid{JanusFractonMultipoleJet.lean}); and 2-jet Euler characteristics separate hypercubes from tori ($\chi(Q_d) = \langle 1,0,0\rangle \neq \langle 0,0,0\rangle = \chi(T^{d+1})$) alongside $Q_3$ \lid{TropNat} diameter-3 stabilization $R^4 = R^3$ (\lid{TropicalHypercubeEulerJet.lean:37,86}). Most notably, \lid{SheafPinholePolarizationJet.lean:131} (\texttt{Cross08}) proves all-order disorder immunity of cellular sheaf cohomology via a triangular nilpotent bootstrap:
+  \item \textbf{3D/4D BBH Clifford Squares and Chiral 0D Corner Zero-Modes (\texttt{Cross04}, \lid{ThreeDicFoundryTopology.lean}):} Lifting Benalcazar--Bernevig--Hughes (BBH)~\cite{BenalcazarBernevigHughes2017} octupole ($8\times 8$) and tesseract ($16\times 16$) Bloch--Clifford operators to $J^2(R)$ proves $H_{3\mathrm{D}}(t_x,t_y,t_z)^2 = (t_x^2+t_y^2+t_z^2)I_8$ (\lid{b10s02\ub{}jet2\ub{}oct\ub{}clifford\ub{}sq}, \lid{ThreeDicFoundryTopology.lean:1161}) and $H_{4\mathrm{D}}^2 = (t_w^2+t_x^2+t_y^2+t_z^2)I_{16}$ (\lid{b10s02\ub{}jet2\ub{}tesseract\ub{}clifford\ub{}sq}, line~1270; \lid{cross04\ub{}jet2\ub{}quat\ub{}to\ub{}4d\ub{}clifford\ub{}and\ub{}chiral\ub{}protection}, \lid{CliffordSshMosfetJet.lean:81}) with zero off-diagonal mode mixing in \texttt{.d1} or \texttt{.d2}. For \emph{arbitrary} 2-jet bond disorder $g, l \in J^2(K)$ ($l.\mathrm{val} \neq 0$), \lid{b10s02\ub{}jet2\ub{}corner\ub{}bond\ub{}zero} (\lid{ThreeDicFoundryTopology.lean:1377}) constructs the exact zero-energy corner amplitude $\psi_1 = (-g \cdot l^{-1})\psi_0$ satisfying $g\psi_0 + l\psi_1 = \langle 0,0,0\rangle$ (witnessed on Sky130 unit-MIM capacitor arrays in $J^2(\mathbb{F}_5)$ by \lid{b10s02\ub{}gf5\ub{}mim\ub{}bist\ub{}jet2\ub{}corner\ub{}bond}, line~1465), while \lid{b10s02\ub{}mim\ub{}cap\ub{}ratio\ub{}invariant} (line~1405) proves $(-N_\gamma C_{\mathrm{unit}})/(N_\lambda C_{\mathrm{unit}}) = -N_\gamma / N_\lambda$ immune to sheet-capacitance process drift.
+  \item \textbf{All-Order $N$-D Calder\'on DtN Cloaking and 4-Tier Thue--Morse TSV Shielding (\texttt{Cross09}):} Over $J^2(K)$ with nominal total conductance $G_\Sigma.\mathrm{val} \neq 0$, \lid{cross09\ub{}jet2\ub{}ndim\ub{}star\ub{}to\ub{}clique\ub{}dtn\ub{}equiv} (\lid{CalderonThueMorseJet.lean:84}) and \lid{cross09\ub{}jet2\ub{}ndim\ub{}cloak\ub{}multiport\ub{}power\ub{}indistinguishable} (line~184) prove via \lid{cotsJet\ub{}invJet2} that an excised-center $K_N$-clique with 2-jet Kron~\cite{Kron1939} conductances $g_{ij} = (g_i g_j)/G_\Sigma$ reproduces the solid $N$-star boundary currents and multi-port dissipated power identically across \texttt{.val}, \texttt{.d1}, and \texttt{.d2}. In 3D-IC vertical interconnects, \lid{cross09\ub{}thue\ub{}morse\ub{}4tier\ub{}jet2\ub{}chopper\ub{}tsv\ub{}shield} (line~245) proves that while a 2-tier twist leaks $-c_1$, the 4-tier Prouhet--Thue--Morse~\cite{ProuhetThueMorse1999} \texttt{ABBA} ($+1,-1,-1,+1$) Through-Silicon Via (TSV) pattern annihilates both uniform ($c_0$) and linear-gradient ($c_1 z$) capacitive and inductive crosstalk across all three jet slots, shielding $0$--$\pi$ qubits (\lid{cross09\ub{}thue\ub{}morse\ub{}shielded\ub{}zero\ub{}pi\ub{}qubit\ub{}and\ub{}foster\ub{}epr\ub{}trace}, line~287).
+  \item \textbf{Elliptic Cellular Sheaf Firewalls, Unimodular Trees, Fractons, and Euler Invariants (\texttt{Cross02}, \texttt{03}, \texttt{07}, \texttt{08}, \texttt{10}):} Chebyshev--Cassini and Stern--Brocot impedance-tree determinants remain $\langle 1,0,0\rangle$ under arbitrary 2-jet parameter walks (\lid{SternBrocotHyperbolicJet.lean:36}); 5-phase $J^2(\mathbb{F}_5)$ sums cancel $\mathbb{R}P^2$ open-torsion leakage (\lid{ProjectiveDustTorsionJet.lean:295}); rank-2/3 fracton multipoles conserve across $J^2(R)$ (\lid{cross03\ub{}cube\ub{}hodge\ub{}fracton\ub{}rank2\ub{}rank3\ub{}jet2\ub{}conservation}, \lid{JanusFractonMultipoleJet.lean:320}); and 2-jet Euler characteristics separate hypercubes from tori ($\chi(Q_d) = \langle 1,0,0\rangle \neq \langle 0,0,0\rangle = \chi(T^{d+1})$) alongside $Q_3$ \lid{TropNat} diameter-3 stabilization $R^4 = R^3$ (\lid{TropicalHypercubeEulerJet.lean:37,86}). Most notably, \lid{SheafPinholePolarizationJet.lean:131} (\texttt{Cross08}) proves all-order disorder immunity of cellular sheaf cohomology via a triangular nilpotent bootstrap:
 \end{enumerate}
 
 \begin{theorem}[All-Order Cellular Sheaf Pinhole Firewall, \lid{SheafPinholePolarizationJet.lean:131}]
@@ -546,17 +559,17 @@ Over $\mathbb{F}_5$, $J_{\mathrm{rot}} - I_2 = \bigl[\begin{smallmatrix}4 & 4\\ 
 
 \subsection{Regime II: Critical Phase-Crossing Quadratic Shielding (\texorpdfstring{$\mathrm{d1} = 0, \mathrm{d2} = \delta_1^2$}{d1 = 0, d2 = delta1\^2})}
 
-At a topological phase boundary ($t.\mathrm{val} = 0$, \lid{b10s02\ub{}jet2\ub{}sq\ub{}transition\ub{}quadratic}) or under transverse nominal electromagnetic fields ($(E \cdot B).\mathrm{val} = 0$), quadratic invariants exhibit automatic first-order disorder immunity. In \lid{PfaffianWeylNullConeJet.lean:36} (\texttt{Cross06}), \lid{cross06\ub{}jet2\ub{}pfaffian\ub{}and\ub{}spin1\ub{}dark\ub{}mode} lifts the $4\times 4$ skew-symmetric Maxwell determinant $\det_4(F) = (E \cdot B)^2$ to $J^2(R)$: when $(E \cdot B).\mathrm{val} = 0$, both $\det_4(F).\mathrm{val} = 0$ and $\det_4(F).\mathrm{d1} = 0$, leaving pure second-order chiral anomaly curvature $((E \cdot B).\mathrm{d1})^2$, while the 3-component Spin-1 flat-band dark mode vanishes across all $9$ jet slots. Furthermore, because $-1 \equiv 4 = 2^2 \pmod 5$ is a quadratic residue in $\mathbb{F}_5$, the isotropic 3D Weyl null cone $\mathcal{N}_5 = \{(d_x,d_y,d_z) \in \mathbb{F}_5^3 \mid d_x^2 + d_y^2 + d_z^2 = 0\}$ has cardinality $1 + (5^2 - 1) = 25$, matching $|\mathfrak{m}(J^2(\mathbb{F}_5))| = 5^2 = 25$; \texttt{Cross06} constructs an explicit verified bijection (\lid{cross06\ub{}gf5NullToNilp} / \lid{cross06\ub{}gf5NilpToNull}, lines~239--295) between $\mathcal{N}_5$ and the $25$ nilpotent 2-jets of $J^2(\mathbb{F}_5)$! Likewise, \lid{ChiralSolarSkinJet.lean:195} (\texttt{Cross01}) proves that along the $(1,1,1)$ diagonal of a 3D Non-Hermitian Skin Effect (NHSE) lattice, opposing directional gauge drifts cancel in \texttt{.d1}.
+At a topological phase boundary ($t.\mathrm{val} = 0$, \lid{b10s02\ub{}jet2\ub{}sq\ub{}transition\ub{}quadratic}) or under transverse nominal electromagnetic fields ($(E \cdot B).\mathrm{val} = 0$), quadratic invariants exhibit automatic first-order disorder immunity. In \lid{PfaffianWeylNullConeJet.lean:34} (\texttt{Cross06}), \lid{cross06\ub{}jet2\ub{}pfaffian\ub{}and\ub{}spin1\ub{}dark\ub{}mode} lifts the $4\times 4$ skew-symmetric Maxwell determinant $\det_4(F) = (E \cdot B)^2$ to $J^2(R)$: when $(E \cdot B).\mathrm{val} = 0$, both $\det_4(F).\mathrm{val} = 0$ and $\det_4(F).\mathrm{d1} = 0$, leaving pure second-order chiral anomaly curvature $((E \cdot B).\mathrm{d1})^2$, while the 3-component Spin-1 flat-band dark mode vanishes across all $9$ jet slots. Furthermore, because $-1 \equiv 4 = 2^2 \pmod 5$ is a quadratic residue in $\mathbb{F}_5$, the isotropic 3D Weyl null cone $\mathcal{N}_5 = \{(d_x,d_y,d_z) \in \mathbb{F}_5^3 \mid d_x^2 + d_y^2 + d_z^2 = 0\}$ has cardinality $1 + (5^2 - 1) = 25$, matching $|\mathfrak{m}(J^2(\mathbb{F}_5))| = 5^2 = 25$; \texttt{Cross06} constructs an explicit two-sided bijection (\lid{cross06\ub{}gf5NullToNilp}, line~243; \lid{cross06\ub{}gf5NilpToNull}, line~273; verified in \lid{cross06\ub{}gf5\ub{}null\ub{}cone\ub{}explicit\ub{}bijection}, line~317) between $\mathcal{N}_5$ and the $25$ nilpotent 2-jets of $J^2(\mathbb{F}_5)$! Likewise, \lid{ChiralSolarSkinJet.lean:195} (\texttt{Cross01}) proves that along the $(1,1,1)$ diagonal of a 3D Non-Hermitian Skin Effect (NHSE) lattice under balanced directional gauge drift ($\alpha_x + \alpha_y + \alpha_z = 0$), first-order skin drifts cancel identically in \texttt{.d1}.
 
 \subsection{Regime III: \texorpdfstring{$\varepsilon^3 = 0$}{eps\^3 = 0} Infinitesimal Link-Order Filtration (\texttt{Cross05})}
 
-In \lid{LinkFiltrationCpaJet.lean:105}, \lid{cross05\ub{}whitehead\ub{}vs\ub{}borromean\ub{}vs\ub{}brunnian\ub{}jet2\ub{}filtration} reveals that nilpotency $\varepsilon^3 = 0$ acts as a topological link-order filter on inductive multi-loop microgrids under pure first-order mutual coupling tolerances $M_k = \langle 0, \delta_k, 0\rangle \in J^2(R)$:
+In \lid{LinkFiltrationCpaJet.lean:101}, \lid{cross05\ub{}whitehead\ub{}vs\ub{}borromean\ub{}vs\ub{}brunnian\ub{}jet2\ub{}filtration} reveals that nilpotency $\varepsilon^3 = 0$ acts as a topological link-order filter on inductive multi-loop microgrids under pure first-order mutual coupling tolerances $M_k = \langle 0, \delta_k, 0\rangle \in J^2(R)$:
 \begin{itemize}
   \item \textbf{2-Loop Hopf Survival:} $W_{\mathrm{Hopf}} = M_1 \cdot M_2 = \langle 0, 0, \delta_1 \delta_2\rangle$ survives strictly in the \texttt{.d2} curvature slot;
-  \item \textbf{3-Loop Borromean \& $N$-Loop Brunnian Annihilation ($N \ge 3$):} Because pairwise Gauss linking numbers vanish in Borromean/Brunnian links and multi-body co-energy scales as $\kappa \prod_{k=1}^N M_k$, $\varepsilon^3 = 0$ annihilates $W_{\mathrm{Borr}}$ and $W_{\mathrm{Brun}}$ identically to $\langle 0, 0, 0\rangle$ across all three jet slots! Cutting any single loop releases the interlock to \texttt{Lift07}'s ZCS zero-switching-loss state (\lid{cross05\ub{}brunnian\ub{}cut\ub{}releases\ub{}to\ub{}lift07\ub{}zcs\ub{}shuttle}, line~168), while at the $\mathbb{F}_5$ Coherent Perfect Absorption (CPA) point $G_0 = 4, G_s = 3 + \delta_1 \varepsilon + \delta_2 \varepsilon^2$, reflection prolongs to $\langle 0, -\delta_1, -\delta_2\rangle$ (\lid{cross05\ub{}m190\ub{}s04\ub{}cpa\ub{}jet2\ub{}gf5\ub{}detuning\ub{}and\ub{}whitehead\ub{}rectification}, line~200).
+  \item \textbf{3-Loop Borromean \& $N$-Loop Brunnian Annihilation ($N \ge 3$):} Because pairwise Gauss linking numbers vanish in Borromean/Brunnian links and multi-body co-energy scales as $\kappa \prod_{k=1}^N M_k$, $\varepsilon^3 = 0$ annihilates $W_{\mathrm{Borr}}$ and $W_{\mathrm{Brun}}$ identically to $\langle 0, 0, 0\rangle$ across all three jet slots! Cutting any single loop releases the interlock to \texttt{Lift07}'s ZCS zero-switching-loss state (\lid{cross05\ub{}brunnian\ub{}cut\ub{}releases\ub{}to\ub{}lift07\ub{}zcs\ub{}shuttle}, line~155), while at the $\mathbb{F}_5$ Coherent Perfect Absorption (CPA) point $G_0 = 4, G_s = 3 + \delta_1 \varepsilon + \delta_2 \varepsilon^2$, reflection prolongs to $\langle 0, -\delta_1, -\delta_2\rangle$ (\lid{cross05\ub{}pv\ub{}s04\ub{}cpa\ub{}jet2\ub{}gf5\ub{}detuning\ub{}and\ub{}whitehead\ub{}rectification}, line~193).
 \end{itemize}
 
-\begin{lstlisting}[float=t,caption={Verbatim 0D corner zero-mode disorder immunity (\lid{ThreeDicFoundryTopology.lean:1377}), $N$-D Calder\'on DtN 2-jet cloak (\lid{CalderonThueMorseJet.lean:88}), and $\varepsilon^3=0$ Brunnian link filtration (\lid{LinkFiltrationCpaJet.lean:105}).},label={lst:topo}]
+\begin{lstlisting}[float=t,caption={Verbatim 0D corner zero-mode disorder immunity (\lid{ThreeDicFoundryTopology.lean:1377}), $N$-D Calder\'on DtN 2-jet cloak (\lid{CalderonThueMorseJet.lean:84}), and $\varepsilon^3=0$ Brunnian link filtration (\lid{LinkFiltrationCpaJet.lean:101}).},label={lst:topo}]
 theorem b10s02_jet2_corner_bond_zero {K : Type u} [NonOrderedField K]
     (g l ψ0 : b10s02_Jet2 K) (hl : l.val ≠ NonOrderedField.zero) :
     let jcr := b10s02_jet2CommRing (b10s02_field_to_commRing (K := K))
@@ -564,7 +577,7 @@ theorem b10s02_jet2_corner_bond_zero {K : Type u} [NonOrderedField K]
     jcr.add (jcr.mul g ψ0) (jcr.mul l ψ1) = jcr.zero
 
 theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
-    {K : Type u} [NonOrderedField K] (N : Nat) (g V : Fin N → m186d_Jet2 K)
+    {K : Type u} [NonOrderedField K] (N : Nat) (g V : Fin N → cotsJet_Jet2 K)
     (hG_val : (univRingFinSum
       (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) N g).val ≠ 0) :
     let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
@@ -573,12 +586,12 @@ theorem cross09_jet2_ndim_star_to_clique_dtn_equiv
     (∀ i : Fin N, cross09_jet2StarDtN N g V i = cross09_jet2CliqueDtN N g V i) ∧ ...
 
 theorem cross05_whitehead_vs_borromean_vs_brunnian_jet2_filtration
-    {R : Type u} (C : m177_CommRingCore R)
-    (κ μ0 : m186d_Jet2 R) (δ₁ δ₂ δ₃ : R) (rest : List (m186d_Jet2 R)) :
+    {R : Type u} (C : smc_CommRingCore R)
+    (κ μ0 : cotsJet_Jet2 R) (δ₁ δ₂ δ₃ : R) (rest : List (cotsJet_Jet2 R)) :
     let JR := disc_ringJet2CommRingCore C
-    let m1 : m186d_Jet2 R := ⟨C.zero, δ₁, C.zero⟩
-    let m2 : m186d_Jet2 R := ⟨C.zero, δ₂, C.zero⟩
-    let m3 : m186d_Jet2 R := ⟨C.zero, δ₃, C.zero⟩
+    let m1 : cotsJet_Jet2 R := ⟨C.zero, δ₁, C.zero⟩
+    let m2 : cotsJet_Jet2 R := ⟨C.zero, δ₂, C.zero⟩
+    let m3 : cotsJet_Jet2 R := ⟨C.zero, δ₃, C.zero⟩
     let W_hopf2 := JR.mul m1 m2
     let W_borr3 := t05_borrCoenergy JR κ JR.one m1 m2 m3
     let W_brunN := t15_brunnianEnergy JR κ (m1 :: m2 :: m3 :: rest)
@@ -588,7 +601,7 @@ theorem cross05_whitehead_vs_borromean_vs_brunnian_jet2_filtration
 \end{lstlisting}
 
 % =============================================================================
-\section{Companion Multi-Engine \texorpdfstring{\texttt{pytest}}{pytest} and Physical-COTS \texorpdfstring{\texttt{ngspice}}{ngspice} Verification}
+\section{Pass-0 Kernel Replay, Audit Benchmarks, and Empirical Cross-Checks}
 \label{sec:verif}
 
 \begin{table*}[t]
@@ -598,23 +611,27 @@ theorem cross05_whitehead_vs_borromean_vs_brunnian_jet2_filtration
 \renewcommand{\arraystretch}{1.04}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.95cm} Y r@{}}
 \toprule
-\textbf{Artifact / Oracle Suite} & \textbf{Verified Weil Jet \& Topological Scope} & \textbf{Status (\texttt{pytest} + \texttt{ngspice})} \\
+\textbf{Kernel Replay / External Cross-Check Suite} & \textbf{Verified Weil Jet, Topological \& Repository Scope (FieldLean \texttt{v2.0.1})} & \textbf{Measured Result} \\
 \midrule
-\texttt{trustLevel := 0} kernel audit & \lid{DiscoveryCli.lean} \texttt{CollectAxioms} + 15 Pass-5 gates across all 24 files ($426$ thms) & \textbf{0} axioms (PASS) \\
-\texttt{\scriptsize check\_\allowbreak cots\_\allowbreak catalog\_\allowbreak oneshot\_\allowbreak synthesis.py} & Python + SPICE Pack 79 oracle: 2-jet units, $84.05\times$ cheap-stock power shield, Kron DtN & \textbf{50/50 py + 10/10 SPICE} \\
-\texttt{\scriptsize check\_\allowbreak photovoltaic\_\allowbreak multisystem\_\allowbreak theorems.py} & Python + SPICE Pack 83 oracle: MPPT 2-jet $\mathrm{d1}=0$, Janus PV-TR, CPA, Stern--Brocot & \textbf{72/72 py + 17/17 SPICE} \\
-\texttt{\scriptsize check\_\allowbreak higher\_\allowbreak dim\_\allowbreak topology\_\allowbreak links\_\allowbreak sheaves\_\allowbreak fractons.py} & 20-track \texttt{M191} oracle ($\mathbb{Q}, \mathbb{Q}(i), \mathbb{F}_2, \mathbb{F}_5, \lid{TropNat}$) + Pack 84 (\lid{p84\ub{}01}--\lid{p84\ub{}10}) & \textbf{1/1 py (20 tracks) + 10/10 SPICE} \\
-\texttt{\scriptsize check\_\allowbreak polytopes\_\allowbreak octonions\_\allowbreak haah\_\allowbreak 3dic\_\allowbreak foundry.py} & 50-suite \texttt{B10}/\texttt{M192} 3D-IC oracle + Pack 85 (\lid{p85\ub{}01}--\lid{p85\ub{}20}: MIM BBH, PTM TSV, $\mathbb{O}$/2-jet) & \textbf{1/1 py (502 checks) + 20/20 SPICE} \\
+Pass-0 replay (WeilJets cluster) & \lid{DiscoveryCli.lean} ($1{,}800$\,L) \texttt{--replay-kernel} + Passes~1--5 ($20{,}516$ consts, $174{,}232$ edges) & \textbf{60{,}346 raw in 81.7\,s} (129.8\,s tot, 0 err) \\
+Pass-0 replay (\lid{FieldLean.All}) & Full 113-file DAG ($585{,}216$\,L, 10 libs, $31{,}499$ consts, $18{,}205$ specs, $274{,}700$ edges, $8{,}446$ pub thms) & \textbf{97{,}591 raw in 148.5\,s} (0 axioms, 0 err) \\
+15-gate Pass-5 + 12-gate static audit & \texttt{CollectAxioms}, \lid{canonDefEqType}, symbolic \texttt{OfNat}, $260/260$ laws, $399$ \texttt{\#print axioms} & \textbf{0} axioms / \textbf{0} findings \\
+\midrule
+\texttt{\scriptsize check\_\allowbreak cots\_\allowbreak catalog\_\allowbreak oneshot\_\allowbreak synthesis.py} & Non-TCB Python + SPICE Pack 79 oracle: 2-jet units, $84.05\times$ cheap-stock power shield, Kron DtN & \textbf{50/50 py + 10/10 SPICE} \\
+\texttt{\scriptsize check\_\allowbreak photovoltaic\_\allowbreak multisystem\_\allowbreak theorems.py} & Non-TCB Python + SPICE Pack 83 oracle: MPPT 2-jet $\mathrm{d1}=0$, Janus PV-TR, CPA, Stern--Brocot & \textbf{72/72 py + 17/17 SPICE} \\
+\texttt{\scriptsize check\_\allowbreak higher\_\allowbreak dim\_\allowbreak topology\_\allowbreak links\_\allowbreak sheaves\_\allowbreak fractons.py} & Non-TCB 20-track \lid{HigherDimLinksSheavesFractons.lean} oracle + Pack 84 (\lid{p84\ub{}01}--\lid{p84\ub{}10}) & \textbf{1/1 py (20 tracks) + 10/10 SPICE} \\
+\texttt{\scriptsize check\_\allowbreak polytopes\_\allowbreak octonions\_\allowbreak haah\_\allowbreak 3dic\_\allowbreak foundry.py} & Non-TCB 50-suite \lid{PolytopesOctonionsHaahCode.lean} / \lid{ThreeDicFoundryTopology.lean} + Pack 85 & \textbf{1/1 py (502 checks) + 20/20 SPICE} \\
 \bottomrule
 \end{tabularx}
-\caption{Companion kernel-reflection, multi-carrier \texttt{pytest}, and standalone \texttt{ngspice} benchmarks ($57/57$ netlists across Packs~79, 83, 84, and 85) validating the $24$-file Weil jet suite.}
+\caption{Live Pass-0 independent kernel replay (\texttt{Lean.Environment.replay}), 15-gate Pass-5 + 12-gate static audits, and external (non-TCB) multi-carrier \texttt{pytest} + \texttt{ngspice} benchmarks ($57/57$ netlists across Packs~79, 83, 84, and 85) validating the $24$-file Weil jet suite.}
 \label{tab:jet_verif}
 \end{table*}
 
-Table~\ref{tab:jet_verif} summarizes empirical validation across Python and \texttt{ngspice}:
+Table~\ref{tab:jet_verif} reports both live kernel-verification measurements and external empirical cross-checks:
 \begin{itemize}
-  \item \textbf{Multi-Carrier \texttt{pytest} Oracles:} Independent Python suites cross-check 2-jet reciprocals, Hasse polynomial derivatives, 125-element $J^2(\mathbb{F}_5)$ nilpotent/unit tables, $25 = 25$ $\mathbb{F}_5^3$ Weyl null-cone bijections, and 3-slot KCL/Poynting/sheaf balances across exact \texttt{Fraction}, $\mathbb{Q}(i)$, $\mathbb{F}_2$, $\mathbb{F}_5$, octonions, and \lid{TropNat}.
-  \item \textbf{Standalone \texttt{ngspice} Hardware Decks ($57/57$ PASS across Packs~79, 83, 84, 85):} Deck \lid{p79\ub{}04\ub{}weil\ub{}2jet\ub{}84x\ub{}cheap\ub{}5pct\ub{}stock\ub{}tolerance\ub{}shield\ub{}cots.cir} drives a $10\,\mathrm{V}$/$1\,\mathrm{k}\Omega$ source into nominal ($1000\,\Omega$), $+5\%$ ($1050\,\Omega$), and $+10\%$ ($1100\,\Omega$) passive COTS loads, confirming $P_{\max} = 25.000000\,\mathrm{mW}$, $P_{5\%} = 24.985128\,\mathrm{mW}$ ($1/1681 = 0.059488\%$ relative loss, $84.05\times$ below $5\%$), and $P_{10\%} = 24.943311\,\mathrm{mW}$ ($1/441 = 0.226757\%$, $44.10\times$ below $10\%$) versus $4.76\%$ linear current error on unshielded resistors. Pack~84 (\lid{p84\ub{}01}--\lid{p84\ub{}10}) and Pack~85 (\lid{p85\ub{}01}--\lid{p85\ub{}20}, notably \lid{p85\ub{}02} Sky130 unit-MIM BBH corner-mode $+10\%$ sheet-capacitance drift invariance and \lid{p85\ub{}12} 8-channel octonion equalizer + $50\,\Omega$ Weil 2-jet $-0.00258\,\mathrm{dB}$ power shield) confirm physical COTS agreement.
+  \item \textbf{Pass-0 Independent Kernel Replay \& 15-Gate Reflection (\lid{DiscoveryCli.lean}, $1{,}800$ lines):} Because loading \texttt{.olean} binaries via \texttt{importModules} trusts precompiled payloads unless terms are re-typechecked~\cite{lean4checker}, Pass~0 (\texttt{--replay-kernel}, \lid{DiscoveryCli.lean:1126}) initializes a fresh stock \texttt{Init}/\texttt{Std}/\texttt{Lean} environment and replays every declaration via \texttt{Lean.Environment.replay}. On stock Lean~4.15.0 (\texttt{-DwarningAsError=true}), Pass~0 replays all $60{,}346$ raw transitive constants of the $24$-file WeilJets cluster in $81.7\,\mathrm{s}$ ($129.8\,\mathrm{s}$ total with Passes~1--5 over $20{,}516$ audited constants and $174{,}232$ internal edges, $0$ errors), and replays all $97{,}591$ raw constants of \lid{FieldLean.All} ($113$ files, $585{,}216$ lines, $10$ Lake libraries, $8{,}446$ public theorems, $31{,}499$ unified constants [$26{,}077$ public + $5{,}422$ private], $18{,}205$ \texttt{HardwareSpecs} constants, $274{,}700$ internal edges) in $148.5\,\mathrm{s}$ with $0$ axioms, $0$ replay errors, $0$ findings across all $15$ Pass-5 kernel gates and $12$ static gates, and $399$ clean \texttt{\#print axioms} checks in \lid{AxiomAudit.lean}.
+  \item \textbf{External Multi-Carrier \texttt{pytest} Oracles (Non-TCB):} Outside Lean's kernel, independent Python suites cross-check 2-jet reciprocals, Hasse polynomial derivatives, 125-element $J^2(\mathbb{F}_5)$ nilpotent/unit tables, $25 = 25$ $\mathbb{F}_5^3$ Weyl null-cone bijections, and 3-slot KCL/Poynting/sheaf balances across exact \texttt{Fraction}, $\mathbb{Q}(i)$, $\mathbb{F}_2$, $\mathbb{F}_5$, octonions, and \lid{TropNat}.
+  \item \textbf{External Standalone \texttt{ngspice} Hardware Decks ($57/57$ PASS, Non-TCB):} Deck \lid{p79\ub{}04\ub{}weil\ub{}2jet\ub{}84x\ub{}cheap\ub{}5pct\ub{}stock\ub{}tolerance\ub{}shield\ub{}cots.cir} drives a $10\,\mathrm{V}$/$1\,\mathrm{k}\Omega$ source into nominal ($1000\,\Omega$), $+5\%$ ($1050\,\Omega$), and $+10\%$ ($1100\,\Omega$) passive COTS loads, confirming $P_{\max} = 25.000000\,\mathrm{mW}$, $P_{5\%} = 24.985128\,\mathrm{mW}$ ($1/1681 = 0.059488\%$ relative loss, $84.05\times$ below $5\%$), and $P_{10\%} = 24.943311\,\mathrm{mW}$ ($1/441 = 0.226757\%$, $44.10\times$ below $10\%$) versus $4.76\%$ linear current error on unshielded resistors. Pack~84 (\lid{p84\ub{}01}--\lid{p84\ub{}10}) and Pack~85 (\lid{p85\ub{}01}--\lid{p85\ub{}20}, notably \lid{p85\ub{}02} Sky130 unit-MIM BBH corner-mode $+10\%$ sheet-capacitance drift invariance and \lid{p85\ub{}12} 8-channel octonion equalizer + $50\,\Omega$ Weil 2-jet $-0.00258\,\mathrm{dB}$ power shield) confirm physical COTS agreement.
 \end{itemize}
 
 % =============================================================================
@@ -637,7 +654,7 @@ Certigrad~\cite{SelsamLiangDill2017} & Lean 3 & Reverse-mode stochastic computat
 Categorical AD (Elliott)~\cite{Elliott2018} & Haskell & Functorial linear-map categories (typechecked, unproved laws) & Compositional higher-order via nested functors & Numeric \texttt{Num}/\texttt{Floating} typeclasses & Functional array/graphics programming \\
 Verified Higher-Order Functional AD~\cite{Krawiec2022,HuotStatonVakar2022} & Paper / Agda / Coq & Denotational diffeological spaces \& dual-number $\lambda$-calculi & Reverse/forward higher-order $\lambda$-AD correctness & Real vector spaces / commutative semirings for 1st-order duals & Programming-language semantics (no local-ring physics/topology) \\
 \midrule
-\textbf{FieldLean (\texttt{v2.0.1}) Weil Jets} & \textbf{Lean 4} & \textbf{Algebraic Weil local rings $R[\varepsilon]/(\varepsilon^{k+1})$ (\texttt{Init}-only, \texttt{0} axioms)} & \textbf{Arbitrary $k$ \texttt{\scriptsize UWeilJet\allowbreak LocalRing}, closed-form 2-jet units, Hasse $P^{[2]}$} & \textbf{Any \texttt{\scriptsize CommRing} ($\mathbb{Z}$, $J^2(R)$), \texttt{GF5}, $F[i]$, $F$, \texttt{CauchyReal}} & \textbf{10-slice multiphysics ($84\times$ COTS shield) + 10-track topology + 57 SPICE decks} \\
+\textbf{FieldLean (\texttt{v2.0.1}) Weil Jets} & \textbf{Lean 4} & \textbf{Algebraic Weil local rings $R[\varepsilon]/(\varepsilon^{k+1})$ (\texttt{Init}-only, \texttt{0} axioms)} & \textbf{Arbitrary $k$ \texttt{\scriptsize UWeilJet\allowbreak LocalRing}, closed-form 2-jet units, Hasse $P^{[2]}$} & \textbf{Any \texttt{\scriptsize CommRing} ($\mathbb{Z}$, $J^2(R)$), \texttt{GF5}, $F[i]$, $F$, \texttt{CauchyReal}} & \textbf{10-slice multiphysics ($84\times$ COTS shield) + 10-track topology + 57 SPICE decks (non-TCB)} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s zero-axiom Weil jet prolongation suite against major proof-assistant calculus libraries and verified automatic-differentiation frameworks.}
@@ -656,30 +673,30 @@ Table~\ref{tab:jet_compare} contrasts our approach with established formal calcu
 
 We highlight five explicit boundaries and engineering trade-offs:
 \begin{enumerate}
-  \item \textbf{Forward-Mode Univariate/Iterated Jets vs.\ Reverse-Mode Gradient Scaling:} Propagating a univariate 2-jet $R[\varepsilon]/(\varepsilon^3)$ computes exact directional value, gradient $\nabla_v f$, and curvature $\frac{1}{2} v^\top (\nabla^2 f) v$ in $O(1)$ ring overhead (and iterating $J^2(J^2(R))$ extracts mixed partial Hessians). However, extracting a dense gradient with respect to $n \gg 1$ independent parameters via forward jets requires $O(n)$ evaluations ($O(n^2)$ for full Hessians), whereas reverse-mode adjoint taping~\cite{GriewankWalther2008,Krawiec2022} computes full gradients in $O(1)$ sweeps. Formalizing zero-axiom reverse-mode Wengert tapes over \lid{m177\ub{}CommRingCore} is natural future work.
+  \item \textbf{Forward-Mode Univariate/Iterated Jets vs.\ Reverse-Mode Gradient Scaling:} Propagating a univariate 2-jet $R[\varepsilon]/(\varepsilon^3)$ computes exact directional value, gradient $\nabla_v f$, and curvature $\frac{1}{2} v^\top (\nabla^2 f) v$ in $O(1)$ ring overhead (and iterating $J^2(J^2(R))$ extracts mixed partial Hessians). However, extracting a dense gradient with respect to $n \gg 1$ independent parameters via forward jets requires $O(n)$ evaluations ($O(n^2)$ for full Hessians), whereas reverse-mode adjoint taping~\cite{GriewankWalther2008,Krawiec2022} computes full gradients in $O(1)$ sweeps. Formalizing zero-axiom reverse-mode Wengert tapes over \lid{smc\ub{}CommRingCore} is natural future work.
   \item \textbf{Truncated Algebraic Prolongation vs.\ Analytic Remainder Enclosures:} Nilpotent truncation ($\varepsilon^3 = 0$) yields exact Taylor coefficients without remainder error terms. Non-asymptotic finite-perturbation bounds (such as our exact rational identity $1 - \eta_{\mathrm{norm}}(\delta) = \delta^2/(2+\delta)^2$ for finite $\delta = 1/20$, or continuum Taylor--Lagrange enclosures over \lid{CauchyReal} in \lid{FieldLean/Analysis/}) require separate algebraic or interval inequalities beyond $\varepsilon^3 = 0$ alone.
-  \item \textbf{Transcendental Constitutive Lifts:} Polynomials and rational functions ($a_0 \neq 0$) evaluate natively in $J^2(K)$ via ring ops and \lid{m186d\ub{}invJet2}. Transcendental device laws (Boltzmann diodes, Josephson $\sin\phi$, Brillouin $\tanh$) are prolonged in \texttt{Lift06} (\lid{TransformerReciprocityJet.lean:164,1041,1095}) either on nilpotent increments $c_1\varepsilon + c_2\varepsilon^2$ via truncated power series $1 + u + \frac{1}{2}u^2$ or by lifting base-ring homomorphic witnesses (\lid{lift06\ub{}HomomorphicBoltzmannExpLaw}).
+  \item \textbf{Transcendental Constitutive Lifts:} Polynomials and rational functions ($a_0 \neq 0$) evaluate natively in $J^2(K)$ via ring ops and \lid{cotsJet\ub{}invJet2}. Transcendental device laws (Boltzmann diodes, Josephson $\sin\phi$, Brillouin $\tanh$) are prolonged in \texttt{Lift06} (\lid{TransformerReciprocityJet.lean:164,1041,1095}) either on nilpotent increments $c_1\varepsilon + c_2\varepsilon^2$ via truncated power series $1 + u + \frac{1}{2}u^2$ or by lifting base-ring homomorphic witnesses (\lid{lift06\ub{}HomomorphicBoltzmannExpLaw}).
   \item \textbf{Characteristic-$2$ Division-by-$2$ Boundary:} While \lid{disc\ub{}ringJet2CommRingCore} and Hasse's $P^{[2]}$ work in every characteristic (including $\mathrm{char} = 2$), midpoint integrators (\texttt{Lift05}) and $\frac{1}{2} u^2$ nilpotent exponentials (\texttt{Lift06}) require an explicit witness $\mathtt{half} + \mathtt{half} = 1_R$---available in $\mathbb{Q}, \mathbb{R}, \mathbb{C}$, and $\mathbb{F}_5$ ($\mathtt{half} = 3$), but algebraically impossible in $\mathbb{F}_2$.
-  \item \textbf{Explicit Ring-Record Plumbing and Kernel Trust:} Passing explicit \lid{(C : m177\ub{}CommRingCore R)} records avoids global typeclass diamonds at the cost of explicit argument plumbing, and zero-axiom verification at \texttt{trustLevel := 0} relies on Lean~4.15.0's C++ kernel.
+  \item \textbf{Setoid/Ring-Record Verbosity, Kernel Trust Boundary, and Bounded Pass-5 Fuel:} Passing explicit \lid{smc\ub{}CommRingCore R} records and avoiding \texttt{Quot.sound}/\texttt{funext} eliminates global typeclass diamonds at the cost of explicit Setoid congruence chaining and argument plumbing. Pass-0 \texttt{Lean.Environment.replay}~\cite{lean4checker} eliminates \texttt{.olean} tampering inside Lean~4.15.0's C++ kernel, while independent external-kernel checking (\texttt{Lean4Lean}~\cite{Carneiro2026} or \texttt{lean4export}+\texttt{nanoda\_lib}~\cite{lean4exportNanoda}) remains orthogonal and complementary; similarly, Pass~0 and Pass~4 (\texttt{CollectAxioms}) are exact, whereas Pass-5 canonicalization and symbolic \texttt{OfNat} evaluation operate with bounded fuel ($14$ and $140$, respectively).
 \end{enumerate}
 
 % =============================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-Algebraic Weil jet prolongations liberate mechanized sensitivity analysis from analytic limits, classical axioms, and single-field restrictions. Across $24$ canonical modules ($23{,}980$ lines, $426$ theorems) in stock \texttt{Init}-only Lean~4.15.0, \textsc{FieldLean} (\texttt{v2.0.1}) unifies order-$k$ Setoid Weil jet local rings, closed-form 2-jet reciprocals, arbitrary-characteristic Hasse polynomial AD, kernel-discovered multi-system base change, 10-slice multiphysics prolongation ($84.05\times$ cheap-stock power shielding), and a three-regime classification of 10-track topological phase crossings---providing a zero-axiom bridge from synthetic differential algebra to SPICE-verified physical hardware.
+Algebraic Weil jet prolongations liberate mechanized sensitivity analysis from analytic limits, classical axioms, and single-field restrictions. Across $24$ canonical modules ($23{,}980$ lines, $426$ theorems) in stock \texttt{Init}-only Lean~4.15.0---independently replayed via Pass-0 \texttt{Lean.Environment.replay} ($60{,}346$ transitive constants in $81.7\,\mathrm{s}$, $0$ errors)---\textsc{FieldLean} (\texttt{v2.0.1}) unifies order-$k$ Setoid Weil jet local rings, closed-form 2-jet reciprocals, arbitrary-characteristic Hasse polynomial AD, kernel-discovered multi-system base change, 10-slice multiphysics prolongation ($84.05\times$ cheap-stock power shielding), and a three-regime classification of 10-track topological phase crossings, providing a zero-axiom bridge from synthetic differential algebra to SPICE-verified physical hardware.
 
 \section*{Statements and Declarations}
 \paragraph{Data and Artifact Availability.}
-All Lean~4.15.0 source modules, kernel-audit drivers, \texttt{pytest} suites, and \texttt{ngspice} netlists for \textsc{FieldLean} (\texttt{v2.0.1}) are archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{swh:1:snp:\allowbreak 947491c85374\allowbreak 440bd9f76d39\allowbreak 46fb6290e1b4\allowbreak 99f9}. All formal claims are reproducible via \texttt{lake build \&\& bash verification/\allowbreak scripts/\allowbreak verify\_\allowbreak zero\_\allowbreak axioms.sh -{}-unified -{}-strict-audit}.
+All Lean~4.15.0 source modules, kernel-audit drivers, \texttt{pytest} suites, and \texttt{ngspice} netlists for \textsc{FieldLean} (\texttt{v2.0.1}) are archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{swh:1:snp:\allowbreak 947491c85374\allowbreak 440bd9f76d39\allowbreak 46fb6290e1b4\allowbreak 99f9}. All formal claims are reproducible via \texttt{lake build \&\& bash verification/\allowbreak scripts/\allowbreak verify\_\allowbreak zero\_\allowbreak axioms.sh -{}-unified -{}-strict-audit -{}-replay-kernel}.
 \paragraph{Funding and Competing Interests.}
 No external funding was received for this work. The author declares no competing financial or non-financial interests.
 \paragraph{Acknowledgments and AI Assistance Disclosure.}
-Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean~4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently replayed and checked from first principles by stock Lean~4.15.0 (\texttt{Lean.Environment.replay}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
 
 % =============================================================================
 {\emergencystretch=2.2em
-\begin{thebibliography}{24}\fontsize{7.8}{8.9}\selectfont\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\begin{thebibliography}{27}\fontsize{7.8}{8.9}\selectfont\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{ProuhetThueMorse1999}
 J.-P.~Allouche and J.~Shallit, ``The ubiquitous Prouhet--Thue--Morse sequence,'' in \emph{Sequences and Their Applications (SETA)}, Berlin: Springer, pp.~1--16, 1999.
 
@@ -698,6 +715,9 @@ E.~Bishop and D.~Bridges, \emph{Constructive Analysis}. Berlin: Springer, 1985.
 \bibitem{BoldoLelayMelquiond2015}
 S.~Boldo, C.~Lelay, and G.~Melquiond, ``Coquelicot: A user-friendly library of real analysis for Coq,'' \emph{Math.\ Comput.\ Sci.}, vol.~9, no.~1, pp.~41--62, 2015.
 
+\bibitem{Carneiro2026}
+M.~Carneiro, ``Lean4Lean: Verifying a typechecker for Lean, in Lean,'' in \emph{Proc.\ TYPES 2025}, LIPIcs, vol.~384, pp.~2:1--2:23, Schloss Dagstuhl, 2026 (doi: 10.4230/LIPIcs.TYPES.2025.2).
+
 \bibitem{CruzFilipe2004}
 L.~Cruz-Filipe, H.~Geuvers, and F.~Wiedijk, ``C-CoRN, the Constructive Coq Repository at Nijmegen,'' in \emph{Proc.\ MKM 2004}, LNCS, vol.~3119, Springer, pp.~88--103, 2004.
 
@@ -714,7 +734,7 @@ R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multip
 A.~Griewank and A.~Walther, \emph{Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation}, 2nd~ed. Philadelphia, PA: SIAM, 2008.
 
 \bibitem{Hasse1936}
-H.~Hasse, ``Theorie der h\"oheren Differentiale in einem algebraischen Funktionenk\"orper mit vollkommenem Konstantenk\"orper bei beliebiger Charakteristik,'' \emph{J.\ Reine Angew.\ Math.}, vol.~175, pp.~50--54, 1936.
+H.~Hasse, ``Theorie der h\"oheren Differentiale in einem alge\-brai\-schen Funk\-tio\-nen\-k\"or\-per mit voll\-kom\-me\-nem Kon\-stan\-ten\-k\"or\-per bei beliebiger Charakteristik,'' \emph{J.\ Reine Angew.\ Math.}, vol.~175, pp.~50--54, 1936.
 
 \bibitem{HolzlImmlerHuffman2013}
 J.~H\"olzl, F.~Immler, and B.~Huffman, ``Type classes and filters for mathematical analysis in Isabelle/HOL,'' in \emph{Proc.\ ITP 2013}, LNCS, vol.~7998, Springer, pp.~279--294, 2013.
@@ -736,6 +756,12 @@ G.~Kron, \emph{Tensor Analysis of Networks}. New York, NY: John Wiley \& Sons, 1
 
 \bibitem{Lavendhomme1996}
 R.~Lavendhomme, \emph{Basic Concepts of Synthetic Differential Geometry}, Kluwer Texts in the Mathematical Sciences, vol.~13. Dordrecht: Kluwer, 1996.
+
+\bibitem{lean4checker}
+K.~Morrison and Lean FRO, ``\texttt{lean4checker}: Replay \texttt{.olean} files through the Lean 4 kernel,'' \url{https://github.com/leanprover/lean4checker}, 2024.
+
+\bibitem{lean4exportNanoda}
+Lean FRO and A.~Karan, ``\texttt{lean4export} and \texttt{nanoda\_lib}: Kernel declaration exporter and external Rust typechecker for Lean 4,'' \url{https://github.com/leanprover/lean4export} and \url{https://github.com/ammkrn/nanoda_lib}, 2024--2025.
 
 \bibitem{LeisersonSaxe1991}
 C.~E.~Leiserson and J.~B.~Saxe, ``Retiming synchronous circuitry,'' \emph{Algorithmica}, vol.~6, no.~1--6, pp.~5--35, 1991.

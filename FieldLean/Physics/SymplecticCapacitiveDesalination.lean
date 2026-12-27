@@ -42,10 +42,10 @@ section M178SelfPoweredScaleInvariantWaterFilterModule
 
 /-! ### Part 2: Donnan Schur-Complement Polynomial Identity & Voltage-Window Inequality -/
 
-/-- **Theorem 178.1 (`m178_donnan_schur_polynomial_and_micro_dissipation`)**:
+/-- **Theorem 178.1 (`cdi_donnan_schur_polynomial_and_micro_dissipation`)**:
     Bottom-up Donnan interfacial Schur-complement polynomial identity and strictly
     constructed non-negativity of microscopic pore + ambipolar back-diffusion dissipation. -/
-theorem m178_donnan_schur_polynomial_and_micro_dissipation
+theorem cdi_donnan_schur_polynomial_and_micro_dissipation
     {F : Type u} [OrderedField F] (gp gm A B R_pore G_backdiff i_cell dmu : F)
     (hR : (0 : F) < R_pore) (hG : (0 : F) < G_backdiff) :
     (gp + gm) * (gp * sq (A - B) + gm * sq (A + B)) =
@@ -61,7 +61,7 @@ theorem m178_donnan_schur_polynomial_and_micro_dissipation
   have h_inner : gp * sq (A - B) + gm * sq (A + B) = (gp + gm) * S - (gp - gm) * P := by
     calc gp * sq (A - B) + gm * sq (A + B)
       _ = gp * (S - P) + gm * (S + P) := by
-        rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F A B, (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F A B]
+        rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_nofOsc_sq_sub _dx0 _dx1 _dx2 _dx3) F A B, (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_nofOsc_sq_add _dx0 _dx1 _dx2 _dx3) F A B]
       _ = (gp * S + (-(gp * P))) + (gm * S + gm * P) := by
         rw [mul_sub gp S P, mul_add gm S P, sub_eq_add_neg]
       _ = (gp * S + gm * S) + ((-(gp * P)) + gm * P) :=
@@ -105,7 +105,7 @@ theorem m178_donnan_schur_polynomial_and_micro_dissipation
       _ = ((sq ((gp + gm) * A) + sq ((gp - gm) * B)) -
             2 * (((gp + gm) * A) * ((gp - gm) * B))) +
           (4 * (gp * gm)) * sq B := by
-        rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F ((gp + gm) * A) ((gp - gm) * B),
+        rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_nofOsc_sq_sub _dx0 _dx1 _dx2 _dx3) F ((gp + gm) * A) ((gp - gm) * B),
             ← mul_assoc 4 (gp * gm) (sq B)]
       _ = ((sq (gp + gm) * sq A + sq (gp - gm) * sq B) + (4 * (gp * gm)) * sq B) -
           2 * ((sq gp - sq gm) * (A * B)) := by
@@ -119,64 +119,64 @@ theorem m178_donnan_schur_polynomial_and_micro_dissipation
         rw [h_four_ident, ← mul_add (sq (gp + gm)) (sq A) (sq B)]
   exact h_lhs.trans h_rhs.symm
 
-def m178_nat6 (F : Type u) [OrderedField F] : F := 5 + 1
-def m178_nat20 (F : Type u) [OrderedField F] : F := 5 * 4
-def m178_nat100 (F : Type u) [OrderedField F] : F := 5 * m178_nat20 F
-def m178_nat123 (F : Type u) [OrderedField F] : F := m178_nat6 F * m178_nat20 F + 3
+def cdi_nat6 (F : Type u) [OrderedField F] : F := 5 + 1
+def cdi_nat20 (F : Type u) [OrderedField F] : F := 5 * 4
+def cdi_nat100 (F : Type u) [OrderedField F] : F := 5 * cdi_nat20 F
+def cdi_nat123 (F : Type u) [OrderedField F] : F := cdi_nat6 F * cdi_nat20 F + 3
 
-def m178_V_safe (F : Type u) [OrderedField F] : F := m178_nat6 F / 5
-def m178_V_split (F : Type u) [OrderedField F] : F := m178_nat123 F / m178_nat100 F
+def cdi_V_safe (F : Type u) [OrderedField F] : F := cdi_nat6 F / 5
+def cdi_V_split (F : Type u) [OrderedField F] : F := cdi_nat123 F / cdi_nat100 F
 
-/-- **Theorem 178.2 (`m178_faradaic_non_electrolysis_gyrator_clamp`)**:
+/-- **Theorem 178.2 (`cdi_faradaic_non_electrolysis_gyrator_clamp`)**:
     Proves exact rational margin `V_safe = 6/5 < 123/100 = V_split` (`3/100` margin) and proves
     that clamping upstream gyrator current `-I_max ≤ i_in ≤ I_max` (`X * I_max = V_safe`, `0 < X`)
     strictly locks `-V_safe ≤ v_cell ≤ V_safe` for EVERY cell impedance (fouling or open air-lock). -/
-theorem m178_faradaic_non_electrolysis_gyrator_clamp
+theorem cdi_faradaic_non_electrolysis_gyrator_clamp
     {F : Type u} [OrderedField F] (X i_in v_cell I_max : F)
     (hX : (0 : F) < X) (hv : v_cell = X * i_in)
-    (hI : X * I_max = m178_V_safe F)
+    (hI : X * I_max = cdi_V_safe F)
     (h_lo : -I_max ≤ i_in) (h_hi : i_in ≤ I_max) :
-    m178_V_safe F < m178_V_split F ∧
-    -(m178_V_safe F) ≤ v_cell ∧
-    v_cell ≤ m178_V_safe F := by
+    cdi_V_safe F < cdi_V_split F ∧
+    -(cdi_V_safe F) ≤ v_cell ∧
+    v_cell ≤ cdi_V_safe F := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
   have h3 : (0 : F) < 3 := add_pos h2 h1
   have h4 : (0 : F) < 4 := add_pos h2 h2
   have h5 : (0 : F) < 5 := add_pos h4 h1
-  have h20 : (0 : F) < m178_nat20 F := OrderedField.mul_pos h5 h4
-  have h100 : (0 : F) < m178_nat100 F := OrderedField.mul_pos h5 h20
+  have h20 : (0 : F) < cdi_nat20 F := OrderedField.mul_pos h5 h4
+  have h100 : (0 : F) < cdi_nat100 F := OrderedField.mul_pos h5 h20
   have h5_ne : (5 : F) ≠ 0 := ne_of_gt h5
-  have h100_ne : m178_nat100 F ≠ 0 := ne_of_gt h100
-  have h_margin : m178_V_split F - m178_V_safe F = 3 / m178_nat100 F := by
+  have h100_ne : cdi_nat100 F ≠ 0 := ne_of_gt h100
+  have h_margin : cdi_V_split F - cdi_V_safe F = 3 / cdi_nat100 F := by
     apply NonOrderedField.eq_of_mul_left_cancel (K := F) h100_ne
-    have h_split_mul : m178_nat100 F * m178_V_split F = m178_nat123 F :=
-      NonOrderedField.mul_div_cancel_left (K := F) (m178_nat123 F) h100_ne
-    have h_safe_mul : m178_nat100 F * m178_V_safe F = m178_nat6 F * m178_nat20 F := by
-      unfold m178_nat100 m178_V_safe
-      calc (5 * m178_nat20 F) * (m178_nat6 F / 5)
-        _ = (m178_nat20 F * 5) * (m178_nat6 F / 5) := by rw [mul_comm 5 (m178_nat20 F)]
-        _ = m178_nat20 F * (5 * (m178_nat6 F / 5)) := mul_assoc _ _ _
-        _ = m178_nat20 F * m178_nat6 F := by
-          rw [NonOrderedField.mul_div_cancel_left (K := F) (m178_nat6 F) h5_ne]
-        _ = m178_nat6 F * m178_nat20 F := mul_comm _ _
-    have h3_mul : m178_nat100 F * (3 / m178_nat100 F) = 3 :=
+    have h_split_mul : cdi_nat100 F * cdi_V_split F = cdi_nat123 F :=
+      NonOrderedField.mul_div_cancel_left (K := F) (cdi_nat123 F) h100_ne
+    have h_safe_mul : cdi_nat100 F * cdi_V_safe F = cdi_nat6 F * cdi_nat20 F := by
+      unfold cdi_nat100 cdi_V_safe
+      calc (5 * cdi_nat20 F) * (cdi_nat6 F / 5)
+        _ = (cdi_nat20 F * 5) * (cdi_nat6 F / 5) := by rw [mul_comm 5 (cdi_nat20 F)]
+        _ = cdi_nat20 F * (5 * (cdi_nat6 F / 5)) := mul_assoc _ _ _
+        _ = cdi_nat20 F * cdi_nat6 F := by
+          rw [NonOrderedField.mul_div_cancel_left (K := F) (cdi_nat6 F) h5_ne]
+        _ = cdi_nat6 F * cdi_nat20 F := mul_comm _ _
+    have h3_mul : cdi_nat100 F * (3 / cdi_nat100 F) = 3 :=
       NonOrderedField.mul_div_cancel_left (K := F) 3 h100_ne
     rw [mul_sub, h_split_mul, h_safe_mul, h3_mul]
-    unfold m178_nat123
-    rw [add_comm (m178_nat6 F * m178_nat20 F) 3, add_sub_cancel]
-  have h_diff_pos : (0 : F) < m178_V_split F - m178_V_safe F := by
+    unfold cdi_nat123
+    rw [add_comm (cdi_nat6 F * cdi_nat20 F) 3, add_sub_cancel]
+  have h_diff_pos : (0 : F) < cdi_V_split F - cdi_V_safe F := by
     rw [h_margin, div_eq_mul_inv]
     exact OrderedField.mul_pos h3 (_root_.AxiomaticCircuits.inv_pos h100)
-  have h_safe_lt_split : m178_V_safe F < m178_V_split F := by
-    have h_add := OrderedField.add_lt_add_left h_diff_pos (m178_V_safe F)
-    rw [add_zero, add_comm (m178_V_safe F), sub_add_cancel] at h_add
+  have h_safe_lt_split : cdi_V_safe F < cdi_V_split F := by
+    have h_add := OrderedField.add_lt_add_left h_diff_pos (cdi_V_safe F)
+    rw [add_zero, add_comm (cdi_V_safe F), sub_add_cancel] at h_add
     exact h_add
   have hX_nn : (0 : F) ≤ X := le_of_lt hX
-  have h_upper : v_cell ≤ m178_V_safe F := by
+  have h_upper : v_cell ≤ cdi_V_safe F := by
     rw [hv, ← hI]
     exact _root_.AxiomaticCircuits.shared_62_ar_mul_le_mul_of_nonneg_left hX_nn h_hi
-  have h_lower : -(m178_V_safe F) ≤ v_cell := by
+  have h_lower : -(cdi_V_safe F) ≤ v_cell := by
     have hm : X * (-I_max) ≤ X * i_in := _root_.AxiomaticCircuits.shared_62_ar_mul_le_mul_of_nonneg_left hX_nn h_lo
     rw [mul_neg, hI, ← hv] at hm
     exact hm
@@ -185,10 +185,10 @@ theorem m178_faradaic_non_electrolysis_gyrator_clamp
 
 /-! ### Part 3: Zero-Grid-Power (`P_ext = 0`) Onsager Hydro-Donnan Harvester & Topology Crossover -/
 
-/-- **Theorem 178.3 (`m178_onsager_hydro_harvester_dissipation_and_matched_power`)**:
+/-- **Theorem 178.3 (`cdi_onsager_hydro_harvester_dissipation_and_matched_power`)**:
     Bottom-up Onsager electrokinetic / micro-hydro harvester dissipation sum-of-squares
     and matched-load maximum harvested electrical power `4 G_elec P_harv = (g_ek dP)² - (g_ek dP - 2 G_elec V)²`. -/
-theorem m178_onsager_hydro_harvester_dissipation_and_matched_power
+theorem cdi_onsager_hydro_harvester_dissipation_and_matched_power
     {F : Type u} [OrderedField F] (K_visc G_elec g_ek dP V_harv : F)
     (hK : (0 : F) ≤ K_visc) (hG : (0 : F) < G_elec) :
     let Q_flow := (K_visc + sq g_ek * inv G_elec) * dP - g_ek * V_harv
@@ -268,7 +268,7 @@ theorem m178_onsager_hydro_harvester_dissipation_and_matched_power
   apply Eq.symm
   calc sq A - sq (A - 2 * B)
     _ = (sq A + 0) - ((sq A + 4 * sq B) - 4 * (B * A)) := by
-      rw [add_zero (sq A), (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F A (2 * B), h_2B_sq, h_2_A_2B]
+      rw [add_zero (sq A), (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_nofOsc_sq_sub _dx0 _dx1 _dx2 _dx3) F A (2 * B), h_2B_sq, h_2_A_2B]
     _ = 0 - (4 * sq B - 4 * (B * A)) := by
       rw [← add_sub_assoc (sq A) (4 * sq B) (4 * (B * A))]
       exact _root_.AxiomaticCircuits.shared_390_add_sub_add_left (sq A) 0 (4 * sq B - 4 * (B * A))
@@ -277,10 +277,10 @@ theorem m178_onsager_hydro_harvester_dissipation_and_matched_power
       unfold sq
       rw [← mul_sub 4 (B * A) (B * B), ← mul_sub B A B]
 
-/-- **Theorem 178.4 (`m178_self_powered_zero_external_grid_equilibrium`)**:
+/-- **Theorem 178.4 (`cdi_self_powered_zero_external_grid_equilibrium`)**:
     Zero external grid power (`P_ext = 0`) equilibrium delivering strictly positive continuous
     water deionization current `0 < i_deion` purely from gravity/pipe head + recycled Donnan EMF. -/
-theorem m178_self_powered_zero_external_grid_equilibrium
+theorem cdi_self_powered_zero_external_grid_equilibrium
     {F : Type u} [OrderedField F]
     {G_elec g_ek dP E_donnan R_donnan R_deion v_bus i_ext P_ext : F}
     (hG : (0 : F) < G_elec) (hRd : (0 : F) ≤ R_donnan) (hRload : (0 : F) < R_deion)
@@ -303,11 +303,11 @@ theorem m178_self_powered_zero_external_grid_equilibrium
         mul_inv_cancel hR_tot_ne, one_mul]
   exact ⟨hP0, hi_pos, h_loop⟩
 
-/-- **Theorem 178.5 (`m178_harvester_series_vs_parallel_crossover_law`)**:
+/-- **Theorem 178.5 (`cdi_harvester_series_vs_parallel_crossover_law`)**:
     Exact polynomial form of `(G_elec + G_don) * (P_ser_max - P_par_max) = (G_don - G_elec) * (P_harv_max - P_don_max)`
     (scaled by `4 * G_elec`): proves Parallel coupling wins at 1 m gravity camp head while
     Series coupling wins at 250 kPa pipe-pressure head! -/
-theorem m178_harvester_series_vs_parallel_crossover_law
+theorem cdi_harvester_series_vs_parallel_crossover_law
     {F : Type u} [OrderedField F] (G_elec G_don I_sc_h E_don : F) :
     G_don * sq (I_sc_h + G_elec * E_don) - G_elec * sq (I_sc_h + G_don * E_don) =
     (G_don - G_elec) * (sq I_sc_h - G_elec * (G_don * sq E_don)) := by
@@ -319,7 +319,7 @@ theorem m178_harvester_series_vs_parallel_crossover_law
       G_don * sq (I_sc_h + G_elec * E_don) =
       (G_don * sq I_sc_h + G_don * (sq G_elec * sq E_don)) +
         G_don * (2 * (I_sc_h * (G_elec * E_don))) := by
-    rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F I_sc_h (G_elec * E_don), h_sq_ge, mul_add, mul_add]
+    rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_nofOsc_sq_add _dx0 _dx1 _dx2 _dx3) F I_sc_h (G_elec * E_don), h_sq_ge, mul_add, mul_add]
   have h_cross :
       G_elec * (2 * (I_sc_h * (G_don * E_don))) =
       G_don * (2 * (I_sc_h * (G_elec * E_don))) := by
@@ -340,7 +340,7 @@ theorem m178_harvester_series_vs_parallel_crossover_law
       G_elec * sq (I_sc_h + G_don * E_don) =
       (G_elec * sq I_sc_h + G_elec * (sq G_don * sq E_don)) +
         G_don * (2 * (I_sc_h * (G_elec * E_don))) := by
-    rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F I_sc_h (G_don * E_don), h_sq_gd, mul_add, mul_add, h_cross]
+    rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_nofOsc_sq_add _dx0 _dx1 _dx2 _dx3) F I_sc_h (G_don * E_don), h_sq_gd, mul_add, mul_add, h_cross]
   rw [h1, h2, _root_.AxiomaticCircuits.shared_411_p09_add_sub_add_right, ← sub_add_sub_comm]
   have h_first : G_don * sq I_sc_h - G_elec * sq I_sc_h = (G_don - G_elec) * sq I_sc_h :=
     (sub_mul G_don G_elec (sq I_sc_h)).symm
@@ -366,10 +366,10 @@ theorem m178_harvester_series_vs_parallel_crossover_law
     rw [ht1, ht2, ← sub_mul G_elec G_don, ← neg_sub G_don G_elec, neg_mul]
   rw [h_first, h_second, ← sub_eq_add_neg, ← mul_sub]
 
-/-- **Theorem 178.6 (`m178_self_powered_desalination_ignition_threshold`)**:
+/-- **Theorem 178.6 (`cdi_self_powered_desalination_ignition_threshold`)**:
     Square-root-free polynomial vertex completion `4 A (-A g_B² + B g_B - C) = (B² - 4 A C) - (2 A g_B - B)²`,
     witnessing constructive rational gyration ratio `g_B* = B / (2 A)` for self-powered ignition. -/
-theorem m178_self_powered_desalination_ignition_threshold
+theorem cdi_self_powered_desalination_ignition_threshold
     {F : Type u} [OrderedField F] (A B C g_B : F) :
     4 * (A * (B * g_B - (A * sq g_B + C))) =
     (sq B - 4 * (A * C)) - sq (2 * (A * g_B) - B) := by
@@ -389,7 +389,7 @@ theorem m178_self_powered_desalination_ignition_threshold
   apply Eq.symm
   calc (sq B - 4 * (A * C)) - sq (U - B)
     _ = (sq B + (-(4 * (A * C)))) - ((sq B + sq U) - 2 * (U * B)) := by
-      rw [sub_eq_add_neg (sq B), (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_m176_sq_sub _dx0 _dx1 _dx2 _dx3) F U B, add_comm (sq U) (sq B)]
+      rw [sub_eq_add_neg (sq B), (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_698_p06_nofOsc_sq_sub _dx0 _dx1 _dx2 _dx3) F U B, add_comm (sq U) (sq B)]
     _ = (-(4 * (A * C))) - (sq U - 2 * (U * B)) := by
       rw [← add_sub_assoc (sq B) (sq U) (2 * (U * B))]
       exact _root_.AxiomaticCircuits.shared_390_add_sub_add_left (sq B) _ _
@@ -406,19 +406,19 @@ theorem m178_self_powered_desalination_ignition_threshold
 /-! ### Part 4: Symplectic `ComplexExt F` Cayley Shuttle, Möbius Swap & `(M+1)`-Bed Carousel -/
 
 /-- Microscopic discrete-midpoint dual-chamber CDI gyrator-shuttle relation over `[OrderedField F]`. -/
-def m178_cdiDualBedShuttleRel {F : Type u} [OrderedField F] (α γ : F)
+def cdi_cdiDualBedShuttleRel {F : Type u} [OrderedField F] (α γ : F)
     (vA_prev vB_prev vA_next vB_next : F) : Prop :=
   (1 + γ) * vA_next - α * vB_next = (1 - γ) * vA_prev + α * vB_prev ∧
   α * vA_next + (1 + γ) * vB_next = -(α * vA_prev) + (1 - γ) * vB_prev
 
 
-/-- **Theorem 178.7 (`m178_complex_cayley_shuttle_norm_and_first_law_balance`)**:
+/-- **Theorem 178.7 (`cdi_complex_cayley_shuttle_norm_and_first_law_balance`)**:
     Proves exact equivalence to `ComplexExt F` product `⟨1+γ, α⟩ * ⟨vA⁺, vB⁺⟩ = ⟨1-γ, -α⟩ * ⟨vA⁻, vB⁻⟩`,
     Brahmagupta–Cayley energy-recovery identity `((1+γ)² + α²)(vA⁺² + vB⁺²) = ((1-γ)² + α²)(vA⁻² + vB⁻²)`,
     and exact First-Law step dissipation `4 γ (vA⁻² + vB⁻²)`. -/
-theorem m178_complex_cayley_shuttle_norm_and_first_law_balance
+theorem cdi_complex_cayley_shuttle_norm_and_first_law_balance
     {F : Type u} [OrderedField F] (α γ vA_prev vB_prev vA_next vB_next : F)
-    (h : m178_cdiDualBedShuttleRel α γ vA_prev vB_prev vA_next vB_next) :
+    (h : cdi_cdiDualBedShuttleRel α γ vA_prev vB_prev vA_next vB_next) :
     (⟨1 + γ, α⟩ : ComplexExt F) * ⟨vA_next, vB_next⟩ =
       (⟨1 - γ, -α⟩ : ComplexExt F) * ⟨vA_prev, vB_prev⟩ ∧
     (sq (1 + γ) + sq α) * (sq vA_next + sq vB_next) =
@@ -452,12 +452,12 @@ theorem m178_complex_cayley_shuttle_norm_and_first_law_balance
         (fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_645_p01_add_sq_sub_sub_sq _dx0 _dx1 _dx2 _dx3) F 1 γ, one_mul]
   rw [h_diff]
 
-/-- **Theorem 178.8 (`m178_quarter_turn_quadratic_gamma_brine_flush`)**:
+/-- **Theorem 178.8 (`cdi_quarter_turn_quadratic_gamma_brine_flush`)**:
     At `α = 1` starting from `(0, V0)`, proves `0 < (1 + γ)² + 1`, `((1 + γ)² + 1) vA⁺ = 2 V0`,
     and `((1 + γ)² + 1) vB⁺ = -γ² V0` — quadratic `O(γ²)` residual flush voltage without shorting! -/
-theorem m178_quarter_turn_quadratic_gamma_brine_flush
+theorem cdi_quarter_turn_quadratic_gamma_brine_flush
     {F : Type u} [OrderedField F] (γ V0 vA_next vB_next : F)
-    (h : m178_cdiDualBedShuttleRel 1 γ 0 V0 vA_next vB_next) :
+    (h : cdi_cdiDualBedShuttleRel 1 γ 0 V0 vA_next vB_next) :
     (0 : F) < sq (1 + γ) + 1 ∧
     (sq (1 + γ) + 1) * vA_next = 2 * V0 ∧
     (sq (1 + γ) + 1) * vB_next = -(sq γ) * V0 := by
@@ -520,10 +520,10 @@ theorem m178_quarter_turn_quadratic_gamma_brine_flush
     exact h_diff
   exact ⟨h_pos, h_vA, h_vB⟩
 
-/-- **Theorem 178.9 (`m178_universal_two_step_mobius_gaussian_swap`)**:
+/-- **Theorem 178.9 (`cdi_universal_two_step_mobius_gaussian_swap`)**:
     Universal 2-Step Gaussian-Rational Factorization of `90°` Charge Swap (`Π₊.re = Π₊.im`)
     plus Euler `(α₁ = 1/2, α₂ = 1/3)` witness `⟨2, -1⟩ * ⟨3, -1⟩ = ⟨5, -5⟩`. -/
-theorem m178_universal_two_step_mobius_gaussian_swap
+theorem cdi_universal_two_step_mobius_gaussian_swap
     {F : Type u} [OrderedField F] (p1 q1 : F) :
     (⟨p1, q1⟩ : ComplexExt F) * ⟨p1 + q1, p1 - q1⟩ =
       ⟨sq p1 + sq q1, sq p1 + sq q1⟩ ∧
@@ -566,12 +566,12 @@ theorem m178_universal_two_step_mobius_gaussian_swap
   · show (2 : F) * (-(1 : F)) + (-(1 : F)) * 3 = -(5 : F)
     rw [mul_neg, neg_mul, ← neg_add, him]
 
-/-- **Theorem 178.10 (`m178_staggered_voltage_ladder_carousel_fixed_point`)**:
+/-- **Theorem 178.10 (`cdi_staggered_voltage_ladder_carousel_fixed_point`)**:
     `(M + 1)`-Bed Staggered Voltage-Ladder Gyrator Carousel Theorem:
     1. Differential swap invariance `(2 + γ) v₀' = (2 u_k + γ) V₀` & `(2 + γ) x_k' = (2 (u_k + 1)) V₀`,
     2. Exact closed-form system energy-recovery polynomial `(2M + γ)² - 4 M γ = 4 M² + γ²`
        (`97.56%` for 3-Bed, `98.36%` for 4-Bed, and `98.77%` for 5-Bed at `γ = 1/20`). -/
-theorem m178_staggered_voltage_ladder_carousel_fixed_point
+theorem cdi_staggered_voltage_ladder_carousel_fixed_point
     {F : Type u} [OrderedField F] (M_f γ u_k : F) :
     (γ * (2 * (u_k + 1) + γ) + 2 * (2 * u_k)) = (2 + γ) * (2 * u_k + γ) ∧
     (2 * (2 * (u_k + 1) + γ) + γ * (2 * u_k)) = (2 + γ) * (2 * (u_k + 1)) ∧
@@ -603,27 +603,27 @@ theorem m178_staggered_voltage_ladder_carousel_fixed_point
     calc 2 * ((2 * M_f) * γ)
       _ = ((2 * 2) * M_f) * γ := by rw [← mul_assoc 2 (2 * M_f) γ, ← mul_assoc 2 2 M_f]
       _ = 4 * (M_f * γ) := by rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, mul_assoc 4 M_f γ]
-  rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_m176_sq_add _dx0 _dx1 _dx2 _dx3) F (2 * M_f) γ, h_2M_sq, h_cross, add_sub_cancel]
+  rw [(fun _dx0 [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_601_p06_nofOsc_sq_add _dx0 _dx1 _dx2 _dx3) F (2 * M_f) γ, h_2M_sq, h_cross, add_sub_cancel]
 
 
 /-! ### Part 5: Quadrature Self-Cleaning Anti-Fouling & Sensorless Two-Frequency Tomography -/
 
-def m178_cayleyOrbit {F : Type u} [OrderedField F] : Nat → ComplexExt F → ComplexExt F
+def cdi_cayleyOrbit {F : Type u} [OrderedField F] : Nat → ComplexExt F → ComplexExt F
   | 0, z => z
-  | s + 1, z => ComplexExt.I * m178_cayleyOrbit s z
+  | s + 1, z => ComplexExt.I * cdi_cayleyOrbit s z
 
-/-- **Theorem 178.11 (`m178_quadrature_polarity_reversal_antifouling_rectification`)**:
+/-- **Theorem 178.11 (`cdi_quadrature_polarity_reversal_antifouling_rectification`)**:
     4-Step Cayley Quadrature Polarity-Reversal Self-Cleaning Theorem:
     1. 4-step mineral-scale nucleation sum `(z₀ + z₁ + z₂ + z₃).re = 0` (zero net `CaCO₃/CaSO₄` scaling!),
     2. Synchronized 4-way rotary valve `(+1, -1, -1, +1)` rectifies Faradaic desalination flux into
        strictly positive unidirectional salt removal `2 * α_salt * (iI + iQ) > 0`! -/
-theorem m178_quadrature_polarity_reversal_antifouling_rectification
+theorem cdi_quadrature_polarity_reversal_antifouling_rectification
     {F : Type u} [OrderedField F] (iI iQ α_salt : F)
     (hα : (0 : F) < α_salt) (h_sum_pos : (0 : F) < iI + iQ) :
     let z0 : ComplexExt F := ⟨iI, iQ⟩
-    let z1 := m178_cayleyOrbit 1 z0
-    let z2 := m178_cayleyOrbit 2 z0
-    let z3 := m178_cayleyOrbit 3 z0
+    let z1 := cdi_cayleyOrbit 1 z0
+    let z2 := cdi_cayleyOrbit 2 z0
+    let z3 := cdi_cayleyOrbit 3 z0
     ((z0.re + z1.re) + (z2.re + z3.re) = 0) ∧
     (0 : F) < α_salt * ((1 * z0.re + (-(1 : F)) * z1.re) +
                         ((-(1 : F)) * z2.re + 1 * z3.re)) := by
@@ -658,12 +658,12 @@ theorem m178_quadrature_polarity_reversal_antifouling_rectification
   have h2_pos : (0 : F) < 2 := add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
   exact OrderedField.mul_pos hα (OrderedField.mul_pos h2_pos h_sum_pos)
 
-/-- **Theorem 178.12 (`m178_sensorless_purity_inversion_and_two_freq_cramer_hardness`)**:
+/-- **Theorem 178.12 (`cdi_sensorless_purity_inversion_and_two_freq_cramer_hardness`)**:
     1. Upstream gyrator current `(Zcell * ofReal V0) / sq (ofReal rg)` decouples orthogonally into
        `re = (R_water * V0) / rg²` (linear in water purity!) and `im = (X_edl * V0) / rg²` (EDL saturation!),
     2. Distinct positive rational test frequencies `ω₁ ≠ ω₂` (`0 < ω₁, ω₂`) constructively guarantee
        non-vanishing 2-frequency Debye–Randles Cramer determinant `ω₂² - ω₁² ≠ 0` for hardness tomography! -/
-theorem m178_sensorless_purity_inversion_and_two_freq_cramer_hardness
+theorem cdi_sensorless_purity_inversion_and_two_freq_cramer_hardness
     {F : Type u} [OrderedField F] (rg V0 R_water X_edl ω1 ω2 : F)
     (hrg : rg ≠ 0) (hω1 : (0 : F) < ω1) (hω2 : (0 : F) < ω2) (h_neq : ω1 ≠ ω2) :
     let X : ComplexExt F := ComplexExt.ofReal rg
@@ -725,119 +725,119 @@ theorem m178_sensorless_purity_inversion_and_two_freq_cramer_hardness
 
 /-! ### Part 6: Traced Monoidal Port Feedback & `(k + 1)`-Unit Homogeneous Ratio Scaling -/
 
-/-- Categorical Traced Monoidal Feedback Operator (`m178_traceOpenPort`) closing `k` cyclic ports
+/-- Categorical Traced Monoidal Feedback Operator (`cdi_traceOpenPort`) closing `k` cyclic ports
     with ZERO matrix inversion `(I - S₂₂)⁻¹`. -/
-def m178_traceOpenPort {K : Type u} {m n : Nat} (k : Nat)
-    (R : m177_OpenPortRel K (m + k) (n + k)) : m177_OpenPortRel K m n where
+def cdi_traceOpenPort {K : Type u} {m n : Nat} (k : Nat)
+    (R : smc_OpenPortRel K (m + k) (n + k)) : smc_OpenPortRel K m n where
   rel := fun vIn iIn vOut iOut =>
     ∃ (vLoop iLoop : Fin k → K),
-      R.rel (m177_appendVec vIn vLoop) (m177_appendVec iIn iLoop)
-            (m177_appendVec vOut vLoop) (m177_appendVec iOut iLoop)
+      R.rel (smc_appendVec vIn vLoop) (smc_appendVec iIn iLoop)
+            (smc_appendVec vOut vLoop) (smc_appendVec iOut iLoop)
 
-/-- **Theorem 178.13 (`m178_traceOpenPort_preserves_lossless_and_passive`)**:
+/-- **Theorem 178.13 (`cdi_traceOpenPort_preserves_lossless_and_passive`)**:
     Universal closure of lossless (`NonOrderedField K`) and passive (`OrderedField F`)
     open-port network relations under cyclic traced feedback. -/
-theorem m178_traceOpenPort_preserves_lossless_and_passive :
+theorem cdi_traceOpenPort_preserves_lossless_and_passive :
     (∀ {K : Type u} [NonOrderedField K] {m n : Nat} (k : Nat)
-       {R : m177_OpenPortRel K (m + k) (n + k)},
-      m177_isLosslessOpenPort R → m177_isLosslessOpenPort (m178_traceOpenPort k R)) ∧
+       {R : smc_OpenPortRel K (m + k) (n + k)},
+      smc_isLosslessOpenPort R → smc_isLosslessOpenPort (cdi_traceOpenPort k R)) ∧
     (∀ {F : Type u} [OrderedField F] {m n : Nat} (k : Nat)
-       {R : m177_OpenPortRel F (m + k) (n + k)},
-      m177_isPassiveOpenPort R → m177_isPassiveOpenPort (m178_traceOpenPort k R)) := by
+       {R : smc_OpenPortRel F (m + k) (n + k)},
+      smc_isPassiveOpenPort R → smc_isPassiveOpenPort (cdi_traceOpenPort k R)) := by
   refine ⟨?_, ?_⟩
   · intro K _ m n k R hR vIn iIn vOut iOut ⟨vLoop, iLoop, hrel⟩
     have hf := hR _ _ _ _ hrel
-    rw [(m177_nof_finSum_append_and_dot_append (K := K)).2 m k vIn iIn vLoop iLoop,
-        (m177_nof_finSum_append_and_dot_append (K := K)).2 n k vOut iOut vLoop iLoop] at hf
+    rw [(smc_nof_finSum_append_and_dot_append (K := K)).2 m k vIn iIn vLoop iLoop,
+        (smc_nof_finSum_append_and_dot_append (K := K)).2 n k vOut iOut vLoop iLoop] at hf
     exact NonOrderedField.add_right_cancel hf
   · intro F _ m n k R hR vIn iIn vOut iOut ⟨vLoop, iLoop, hrel⟩
     have hp := hR _ _ _ _ hrel
     have h_in :
-        dot (m177_appendVec vIn vLoop) (m177_appendVec iIn iLoop) =
+        dot (smc_appendVec vIn vLoop) (smc_appendVec iIn iLoop) =
         dot vIn iIn + dot vLoop iLoop := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot]
-      exact (m177_nof_finSum_append_and_dot_append (K := F)).2 m k vIn iIn vLoop iLoop
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot]
+      exact (smc_nof_finSum_append_and_dot_append (K := F)).2 m k vIn iIn vLoop iLoop
     have h_out :
-        dot (m177_appendVec vOut vLoop) (m177_appendVec iOut iLoop) =
+        dot (smc_appendVec vOut vLoop) (smc_appendVec iOut iLoop) =
         dot vOut iOut + dot vLoop iLoop := by
-      rw [← m175_nof_dot_eq_ordered_dot, ← m175_nof_dot_eq_ordered_dot,
-          ← m175_nof_dot_eq_ordered_dot]
-      exact (m177_nof_finSum_append_and_dot_append (K := F)).2 n k vOut iOut vLoop iLoop
+      rw [← nofFld_nof_dot_eq_ordered_dot, ← nofFld_nof_dot_eq_ordered_dot,
+          ← nofFld_nof_dot_eq_ordered_dot]
+      exact (smc_nof_finSum_append_and_dot_append (K := F)).2 n k vOut iOut vLoop iLoop
     rw [h_in, h_out, _root_.AxiomaticCircuits.shared_411_p09_add_sub_add_right] at hp
     exact hp
 
 /-- Iterated parallel tensor power `U^{⊗ k} : k → k` and cascade power `T^{∘ s} : n → n`. -/
-def m178_tensorPower {K : Type u} (k : Nat) (U : m177_OpenPortRel K 1 1) :
-    m177_OpenPortRel K k k :=
+def cdi_tensorPower {K : Type u} (k : Nat) (U : smc_OpenPortRel K 1 1) :
+    smc_OpenPortRel K k k :=
   match k with
-  | 0 => (m177_OpenPortECat K).id 0
-  | k + 1 => m177_tensorOpenPort (m178_tensorPower k U) U
+  | 0 => (smc_OpenPortECat K).id 0
+  | k + 1 => smc_tensorOpenPort (cdi_tensorPower k U) U
 
-def m178_cascadePower {K : Type u} {n : Nat} (s : Nat) (T : m177_OpenPortRel K n n) :
-    m177_OpenPortRel K n n :=
+def cdi_cascadePower {K : Type u} {n : Nat} (s : Nat) (T : smc_OpenPortRel K n n) :
+    smc_OpenPortRel K n n :=
   match s with
-  | 0 => (m177_OpenPortECat K).id n
-  | s + 1 => (m177_OpenPortECat K).comp (m178_cascadePower s T) T
+  | 0 => (smc_OpenPortECat K).id n
+  | s + 1 => (smc_OpenPortECat K).comp (cdi_cascadePower s T) T
 
-/-- **Theorem 178.14 (`m178_tensorPower_and_cascadePower_preserves_lossless_and_passive`)**:
+/-- **Theorem 178.14 (`cdi_tensorPower_and_cascadePower_preserves_lossless_and_passive`)**:
     Arbitrary `k`-parallel throughput scaling and `s`-stage purity-depth cascading preserve
     universal losslessness and thermodynamic passivity across all scales `(k, s) ∈ ℕ²`. -/
-theorem m178_tensorPower_and_cascadePower_preserves_lossless_and_passive :
-    (∀ {K : Type u} [NonOrderedField K] (k s : Nat) (U : m177_OpenPortRel K 1 1),
-      m177_isLosslessOpenPort U →
-      m177_isLosslessOpenPort (m178_cascadePower s (m178_tensorPower k U))) ∧
-    (∀ {F : Type u} [OrderedField F] (k s : Nat) (U : m177_OpenPortRel F 1 1),
-      m177_isPassiveOpenPort U →
-      m177_isPassiveOpenPort (m178_cascadePower s (m178_tensorPower k U))) := by
+theorem cdi_tensorPower_and_cascadePower_preserves_lossless_and_passive :
+    (∀ {K : Type u} [NonOrderedField K] (k s : Nat) (U : smc_OpenPortRel K 1 1),
+      smc_isLosslessOpenPort U →
+      smc_isLosslessOpenPort (cdi_cascadePower s (cdi_tensorPower k U))) ∧
+    (∀ {F : Type u} [OrderedField F] (k s : Nat) (U : smc_OpenPortRel F 1 1),
+      smc_isPassiveOpenPort U →
+      smc_isPassiveOpenPort (cdi_cascadePower s (cdi_tensorPower k U))) := by
   refine ⟨?_, ?_⟩
   · intro K _ k s U hU
-    have hk : m177_isLosslessOpenPort (m178_tensorPower k U) := by
+    have hk : smc_isLosslessOpenPort (cdi_tensorPower k U) := by
       induction k with
-      | zero => exact (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).1 0
+      | zero => exact (smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).1 0
       | succ m ih =>
-        exact (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.2 ih hU
+        exact (smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.2 ih hU
     induction s with
-    | zero => exact (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).1 k
+    | zero => exact (smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).1 k
     | succ r ih =>
-      exact (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1 ih hk
+      exact (smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1 ih hk
   · intro F _ k s U hU
-    have hk : m177_isPassiveOpenPort (m178_tensorPower k U) := by
+    have hk : smc_isPassiveOpenPort (cdi_tensorPower k U) := by
       induction k with
-      | zero => exact (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).1 0
+      | zero => exact (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).1 0
       | succ m ih =>
-        exact (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.2 ih hU
+        exact (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.2 ih hU
     induction s with
-    | zero => exact (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).1 k
+    | zero => exact (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).1 k
     | succ r ih =>
-      exact (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 ih hk
+      exact (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 ih hk
 
-def m178_pow {K : Type u} [NonOrderedField K] (x : K) : Nat → K
+def cdi_pow {K : Type u} [NonOrderedField K] (x : K) : Nat → K
   | 0 => 1
-  | s + 1 => m178_pow x s * x
+  | s + 1 => cdi_pow x s * x
 
-/-- **Theorem 178.15 (`m178_exponential_cascade_attenuation_and_isovoltage_taper`)**:
+/-- **Theorem 178.15 (`cdi_exponential_cascade_attenuation_and_isovoltage_taper`)**:
     Grading stage `r`'s Boucherot gyration impedance as `X_r = X₀ / α^r` against exponentially
     increasing clean-water polishing resistance `Z_r = R₀ / α^r` (`α = 1 - η ≠ 0`) keeps EVERY
     polishing stage at identical safe operating voltage `v_mid(r) = (R₀ / X₀) * v_bus`! -/
-theorem m178_exponential_cascade_attenuation_and_isovoltage_taper
+theorem cdi_exponential_cascade_attenuation_and_isovoltage_taper
     {K : Type u} [NonOrderedField K] (X0 R0 v_bus α : K)
     (hX0 : X0 ≠ 0) (hα : α ≠ 0) :
     ∀ r : Nat,
-      m178_pow α r ≠ 0 ∧
-      let X_r := X0 / m178_pow α r
-      let Z_r := R0 / m178_pow α r
+      cdi_pow α r ≠ 0 ∧
+      let X_r := X0 / cdi_pow α r
+      let Z_r := R0 / cdi_pow α r
       let i_mid := v_bus / X_r
       Z_r * i_mid = (R0 * v_bus) / X0 := by
   intro r
-  have hr : m178_pow α r ≠ 0 := by
+  have hr : cdi_pow α r ≠ 0 := by
     induction r with
     | zero => exact fun h10 => NonOrderedField.zero_ne_one h10.symm
     | succ n ih => exact NonOrderedField.mul_ne_zero ih hα
   refine ⟨hr, ?_⟩
-  have hXr_ne : X0 / m178_pow α r ≠ 0 := by
+  have hXr_ne : X0 / cdi_pow α r ≠ 0 := by
     intro h0
-    have hmul : (X0 / m178_pow α r) * m178_pow α r = X0 := by
+    have hmul : (X0 / cdi_pow α r) * cdi_pow α r = X0 := by
       rw [NonOrderedField.mul_comm, NonOrderedField.mul_div_cancel_left X0 hr]
     rw [h0, NonOrderedField.zero_mul] at hmul
     exact hX0 hmul.symm
@@ -845,14 +845,14 @@ theorem m178_exponential_cascade_attenuation_and_isovoltage_taper
   have h_rhs : X0 * ((R0 * v_bus) / X0) = R0 * v_bus :=
     NonOrderedField.mul_div_cancel_left (R0 * v_bus) hX0
   rw [h_rhs]
-  have h_xr : X0 = m178_pow α r * (X0 / m178_pow α r) :=
+  have h_xr : X0 = cdi_pow α r * (X0 / cdi_pow α r) :=
     (NonOrderedField.mul_div_cancel_left X0 hr).symm
-  calc X0 * ((R0 / m178_pow α r) * (v_bus / (X0 / m178_pow α r)))
-    _ = (m178_pow α r * (X0 / m178_pow α r)) *
-        ((R0 / m178_pow α r) * (v_bus / (X0 / m178_pow α r))) := by
+  calc X0 * ((R0 / cdi_pow α r) * (v_bus / (X0 / cdi_pow α r)))
+    _ = (cdi_pow α r * (X0 / cdi_pow α r)) *
+        ((R0 / cdi_pow α r) * (v_bus / (X0 / cdi_pow α r))) := by
       conv => lhs; arg 1; rw [h_xr]
-    _ = (m178_pow α r * (R0 / m178_pow α r)) *
-        ((X0 / m178_pow α r) * (v_bus / (X0 / m178_pow α r))) := by
+    _ = (cdi_pow α r * (R0 / cdi_pow α r)) *
+        ((X0 / cdi_pow α r) * (v_bus / (X0 / cdi_pow α r))) := by
       have h_4 : ∀ a b c d : K, (a * b) * (c * d) = (a * c) * (b * d) := by
         intro a b c d
         calc (a * b) * (c * d)
@@ -866,30 +866,30 @@ theorem m178_exponential_cascade_attenuation_and_isovoltage_taper
       rw [NonOrderedField.mul_div_cancel_left R0 hr,
           NonOrderedField.mul_div_cancel_left v_bus hXr_ne]
 
-def m178_natCast {K : Type u} [NonOrderedField K] : Nat → K
+def cdi_natCast {K : Type u} [NonOrderedField K] : Nat → K
   | 0 => 0
-  | n + 1 => m178_natCast n + 1
+  | n + 1 => cdi_natCast n + 1
 
-/-- **Theorem 178.16 (`m178_scale_invariant_sbcg_cdi_master_synthesis`)**:
+/-- **Theorem 178.16 (`cdi_scale_invariant_sbcg_cdi_master_synthesis`)**:
     Homogeneous `(k + 1)`-Unit Parallel Port Scaling & Gyrator Short-Circuit Isolation:
     1. Homogeneous specific-energy ratio `((k + 1) · P₁) / ((k + 1) · q₁) = P₁ / q₁`,
     2. Uniform power summation `∑_{p < k + 1} P₁ = (k + 1) · P₁`,
     3. Arbitrary-`N` `ComplexExt F` gyrator-bank short-circuit isolation (`Zcell p = 0 → iIn p = 0`). -/
-theorem m178_scale_invariant_sbcg_cdi_master_synthesis
+theorem cdi_scale_invariant_sbcg_cdi_master_synthesis
     {F : Type u} [OrderedField F] (k : Nat) (P_unit q_unit : F)
     (hq : (0 : F) < q_unit)
     (X Zcell : Fin (k + 1) → ComplexExt F) (hX : ∀ p : Fin (k + 1), X p ≠ 0) :
-    let N_f : F := m178_natCast (k + 1)
+    let N_f : F := cdi_natCast (k + 1)
     (0 : F) < N_f ∧
     finSum (k + 1) (fun _ => P_unit) = N_f * P_unit ∧
     (N_f * P_unit) / (N_f * q_unit) = P_unit / q_unit ∧
     (∀ (vIn iIn vTerm iTerm : Fin (k + 1) → ComplexExt F),
-      ((m177_OpenPortECat (ComplexExt F)).comp
-        (m177_nPortGyratorBank (k + 1) X)
-        (m177_nPortLoadTermination (k + 1) Zcell)).rel vIn iIn vTerm iTerm →
+      ((smc_OpenPortECat (ComplexExt F)).comp
+        (smc_nPortGyratorBank (k + 1) X)
+        (smc_nPortLoadTermination (k + 1) Zcell)).rel vIn iIn vTerm iTerm →
       (∀ p : Fin (k + 1), Zcell p = 0 → iIn p = 0)) := by
   intro N_f
-  have h_nat_all : ∀ n : Nat, (0 : F) < m178_natCast (n + 1) := by
+  have h_nat_all : ∀ n : Nat, (0 : F) < cdi_natCast (n + 1) := by
     intro n
     induction n with
     | zero =>
@@ -900,12 +900,12 @@ theorem m178_scale_invariant_sbcg_cdi_master_synthesis
   have hN_pos : (0 : F) < N_f := h_nat_all k
   have hN_ne : N_f ≠ 0 := ne_of_gt hN_pos
   have hq_ne : q_unit ≠ 0 := ne_of_gt hq
-  have h_sum_const : ∀ n : Nat, finSum n (fun _ => P_unit) = m178_natCast n * P_unit := by
+  have h_sum_const : ∀ n : Nat, finSum n (fun _ => P_unit) = cdi_natCast n * P_unit := by
     intro n
     induction n with
     | zero => exact (zero_mul P_unit).symm
     | succ m ih =>
-      show finSum m (fun _ => P_unit) + P_unit = (m178_natCast m + 1) * P_unit
+      show finSum m (fun _ => P_unit) + P_unit = (cdi_natCast m + 1) * P_unit
       rw [ih, add_mul, one_mul]
   have h_sec : (N_f * P_unit) / (N_f * q_unit) = P_unit / q_unit := by
     have hNq : N_f * q_unit ≠ 0 := NonOrderedField.mul_ne_zero (K := F) hN_ne hq_ne
@@ -916,7 +916,7 @@ theorem m178_scale_invariant_sbcg_cdi_master_synthesis
       _ = N_f * P_unit := NonOrderedField.mul_div_cancel_left (K := F) (N_f * P_unit) hNq
   refine ⟨hN_pos, h_sum_const (k + 1), h_sec, ?_⟩
   intro vIn iIn vTerm iTerm hrel p hZ0
-  have h_fw := (m177_arbitrary_n_port_boucherot_fault_firewall_synthesis (k + 1) X Zcell hX).2
+  have h_fw := (smc_arbitrary_n_port_boucherot_fault_firewall_synthesis (k + 1) X Zcell hX).2
                  vIn iIn vTerm iTerm hrel
   cases h_fw with
   | intro vMid hrest =>
@@ -961,7 +961,7 @@ theorem desalination_mass_conservation
 
 /-- Second-order quadratic Taylor surrogate `RT * (y_p * (c_p - c_0)² + (1 - y_p) * (c_b - c_0)²)`
     for Gibbs minimum separation work over an arbitrary algebraic `[OrderedField F]` (which lacks
-    transcendental `ln`); see `continuumGibbsKlUnit` and `m178_continuum_logarithmic_gibbs_mixing_pos`
+    transcendental `ln`); see `continuumGibbsKlUnit` and `cdi_continuum_logarithmic_gibbs_mixing_pos`
     below for the exact continuum `CauchyReal` logarithmic Gibbs/KL divergence `u ln u - u + 1`. -/
 def gibbsMinWork {F : Type u} [OrderedField F] (RT y_p c_p c_b c_0 : F) : F :=
   RT * (y_p * sq (c_p - c_0) + (1 - y_p) * sq (c_b - c_0))
@@ -1047,7 +1047,7 @@ private def p178_realPos_two : RealPos (realOfRat (ratNatCast 2)) where
     2. **Equilibrium Vanishing**: `continuumGibbsKlUnit 1 ≈ᵣ 0` at unseparated feed `u = 1`,
     3. **Strict Logarithmic Positivity at `2×` Concentration**: `0 <ᵣ continuumGibbsKlUnit 2`
        (`2 * ln(2) - 1 > 0` certified via `realLn_two_gt_half`). -/
-theorem m178_continuum_logarithmic_gibbs_mixing_pos :
+theorem cdi_continuum_logarithmic_gibbs_mixing_pos :
     (∀ (u : CauchyReal) (hu : RealPos u), realZero ≤ᵣ continuumGibbsKlUnit u hu) ∧
     (continuumGibbsKlUnit realOne p178_realPos_one ≈ᵣ realZero) ∧
     Nonempty (realZero <ᵣ continuumGibbsKlUnit (realOfRat (ratNatCast 2)) p178_realPos_two) := by
@@ -1238,7 +1238,7 @@ theorem donnan_product_equilibrium
     1. **Strict co-ion exclusion**: `c_minus < c_bath`,
     2. **Strict counter-ion enrichment**: `c_bath < c_plus`,
     3. **Strict asymmetry**: `c_minus < c_plus`. -/
-theorem m178_donnan_strict_coion_exclusion_and_counterion_enrichment
+theorem cdi_donnan_strict_coion_exclusion_and_counterion_enrichment
     {F : Type u} [OrderedField F] (c_plus c_minus c_bath X_fixed : F)
     (hX : (0 : F) < X_fixed) (hcb : (0 : F) < c_bath)
     (hcm_nn : (0 : F) ≤ c_minus)
@@ -1325,9 +1325,9 @@ section M178ContinuumShockleyAndDonnan
 
 
 
-theorem m178_rat_le_of_add_le_add_right {a b c : FieldLeanRat} (h : a + c ≤ b + c) :
+theorem cdi_rat_le_of_add_le_add_right {a b c : FieldLeanRat} (h : a + c ≤ b + c) :
     a ≤ b := by
-  have h1 := m178_rat_add_le_add_left h (-c)
+  have h1 := cdi_rat_add_le_add_left h (-c)
   rw [add_comm (-c) (a + c), add_assoc, add_neg_cancel, add_zero,
       add_comm (-c) (b + c), add_assoc, add_neg_cancel, add_zero] at h1
   exact h1
@@ -1338,19 +1338,19 @@ theorem m178_rat_le_of_add_le_add_right {a b c : FieldLeanRat} (h : a + c ≤ b 
 
 
 
-theorem m178_rat_not_lt_of_le {a b : FieldLeanRat} (hab : a ≤ b) (hba : b < a) : False :=
-  OrderedField.lt_irrefl b (m178_rat_lt_of_lt_of_le hba hab)
+theorem cdi_rat_not_lt_of_le {a b : FieldLeanRat} (hab : a ≤ b) (hba : b < a) : False :=
+  OrderedField.lt_irrefl b (cdi_rat_lt_of_lt_of_le hba hab)
 
-def m178_realTwo : CauchyReal := realOfRat (ratNatCast 2)
-def m178_realHalf : CauchyReal := realOfRat (inv (ratNatCast 2))
+def cdi_realTwo : CauchyReal := realOfRat (ratNatCast 2)
+def cdi_realHalf : CauchyReal := realOfRat (inv (ratNatCast 2))
 
-def m178_realTwo_pos : RealPos m178_realTwo :=
+def cdi_realTwo_pos : RealPos cdi_realTwo :=
   realPos_of_rat_pos (ratNatCast_pos 1)
 
-def m178_realHalf_pos : RealPos m178_realHalf :=
+def cdi_realHalf_pos : RealPos cdi_realHalf :=
   realPos_of_rat_pos (inv_pos (ratNatCast_pos 1))
 
-def m178_realInvPos_pos (z : CauchyReal) (hz : RealPos z) :
+def cdi_realInvPos_pos (z : CauchyReal) (hz : RealPos z) :
     RealPos (realInvPos z hz) :=
   let B := realBound z
   ⟨B, natMax hz.start (z.mod 0), fun n hn => by
@@ -1360,38 +1360,38 @@ def m178_realInvPos_pos (z : CauchyReal) (hz : RealPos z) :
     have hm0 : z.mod 0 ≤ m :=
       Nat.le_trans (Nat.le_trans (le_natMax_right _ _) hn) (le_natMax_right _ _)
     have hz_pos : (0 : FieldLeanRat) < z.seq m :=
-      m178_rat_lt_of_lt_of_le (invSucc_pos hz.idx) (hz.bound m hsm)
+      cdi_rat_lt_of_lt_of_le (invSucc_pos hz.idx) (hz.bound m hsm)
     have hz_ub : z.seq m ≤ ratNatCast (B + 1) := by
       have hb : z.seq m ≤ ratNatCast B :=
-        m178_rat_le_trans (le_ratAbs_self _) (realBound_spec z m hm0)
-      exact m178_rat_le_trans hb (ratNatCast_le_mono (Nat.le_succ B))
+        cdi_rat_le_trans (le_ratAbs_self _) (realBound_spec z m hm0)
+      exact cdi_rat_le_trans hb (ratNatCast_le_mono (Nat.le_succ B))
     rw [invSucc_eq_inv]
-    exact m178_rat_inv_le_inv hz_pos hz_ub⟩
+    exact cdi_rat_inv_le_inv hz_pos hz_ub⟩
 
-def m178_realAdd_pos {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y) :
+def cdi_realAdd_pos {x y : CauchyReal} (hx : RealPos x) (hy : RealPos y) :
     RealPos (realAdd x y) :=
   ⟨hx.idx, natMax hx.start hy.start, fun n hn => by
     show invSucc hx.idx ≤ x.seq n + y.seq n
     have h1 := hx.bound n (Nat.le_trans (le_natMax_left _ _) hn)
-    have h2 := m178_rat_le_trans (invSucc_nonneg hy.idx) (hy.bound n (Nat.le_trans (le_natMax_right _ _) hn))
-    have ht := m178_rat_add_le_add h1 h2
+    have h2 := cdi_rat_le_trans (invSucc_nonneg hy.idx) (hy.bound n (Nat.le_trans (le_natMax_right _ _) hn))
+    have ht := cdi_rat_add_le_add h1 h2
     rwa [add_zero] at ht⟩
 
-theorem m178_realNeg_mul_neg (x y : CauchyReal) :
+theorem cdi_realNeg_mul_neg (x y : CauchyReal) :
     realMul (realNeg x) (realNeg y) ≈ᵣ realMul x y :=
   fun k => ⟨0, fun n _ => by
     show ratAbs (-(x.seq n) * -(y.seq n) - x.seq n * y.seq n) ≤ invSucc k
     rw [neg_mul_neg, sub_self, ratAbs_zero]
     exact invSucc_nonneg k⟩
 
-theorem m178_realOne_sub_neg_one :
-    realSub realOne (realNeg realOne) ≈ᵣ m178_realTwo :=
+theorem cdi_realOne_sub_neg_one :
+    realSub realOne (realNeg realOne) ≈ᵣ cdi_realTwo :=
   fun k => ⟨0, fun _ _ => by
     show ratAbs ((1 + -(-1)) - ratNatCast 2) ≤ invSucc k
     rw [neg_neg, ratNatCast_succ, ratNatCast_one, sub_self, ratAbs_zero]
     exact invSucc_nonneg k⟩
 
-theorem m178_realSub_eq_neg_sub (x y : CauchyReal) :
+theorem cdi_realSub_eq_neg_sub (x y : CauchyReal) :
     realSub x y ≈ᵣ realNeg (realSub y x) :=
   fun k => ⟨0, fun n _ => by
     show ratAbs ((x.seq n + -(y.seq n)) - -(y.seq n + -(x.seq n))) ≤ invSucc k
@@ -1399,23 +1399,23 @@ theorem m178_realSub_eq_neg_sub (x y : CauchyReal) :
     exact invSucc_nonneg k⟩
 
 
-theorem m178_realTwo_mul_half :
-    realMul m178_realTwo m178_realHalf ≈ᵣ realOne := by
+theorem cdi_realTwo_mul_half :
+    realMul cdi_realTwo cdi_realHalf ≈ᵣ realOne := by
   intro k
   refine ⟨0, fun _ _ => ?_⟩
   show ratAbs (ratNatCast 2 * inv (ratNatCast 2) - 1) ≤ invSucc k
   rw [mul_inv_cancel (ratNatCast_ne_zero 1), sub_self, ratAbs_zero]
   exact invSucc_nonneg k
 
-theorem m178_realAdd_self_eq_two_mul (x : CauchyReal) :
-    realAdd x x ≈ᵣ realMul m178_realTwo x :=
+theorem cdi_realAdd_self_eq_two_mul (x : CauchyReal) :
+    realAdd x x ≈ᵣ realMul cdi_realTwo x :=
   fun k => ⟨0, fun n _ => by
     show ratAbs ((x.seq n + x.seq n) - ratNatCast 2 * x.seq n) ≤ invSucc k
     rw [ratNatCast_succ, ratNatCast_one, add_mul, one_mul, sub_self, ratAbs_zero]
     exact invSucc_nonneg k⟩
 
-theorem m178_realSq_sub_eq (a b : CauchyReal) :
-    realSub (realAdd (realMul a a) (realMul b b)) (realMul m178_realTwo (realMul a b)) ≈ᵣ
+theorem cdi_realSq_sub_eq (a b : CauchyReal) :
+    realSub (realAdd (realMul a a) (realMul b b)) (realMul cdi_realTwo (realMul a b)) ≈ᵣ
       realMul (realSub a b) (realSub a b) :=
   fun k => ⟨0, fun n _ => by
     let u := a.seq n
@@ -1432,12 +1432,12 @@ theorem m178_realSq_sub_eq (a b : CauchyReal) :
     rw [hr, sub_self, ratAbs_zero]
     exact invSucc_nonneg k⟩
 
-theorem m178_realInvPos_congr {x y : CauchyReal} (hxy : x ≈ᵣ y)
+theorem cdi_realInvPos_congr {x y : CauchyReal} (hxy : x ≈ᵣ y)
     (hx : RealPos x) (hy : RealPos y) :
     realInvPos x hx ≈ᵣ realInvPos y hy := fun k => by
   let M := (hx.idx + 1) * (hy.idx + 1)
   have hM_pos : 0 < M := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
-  have hM_pred : (M - 1) + 1 = M := m178_nat_sub_add_cancel hM_pos
+  have hM_pred : (M - 1) + 1 = M := cdi_nat_sub_add_cancel hM_pos
   let sc := M * (k + 1) - 1
   obtain ⟨N, hN⟩ := hxy sc
   let N0 := natMax (natMax hx.start hy.start) (natMax (natMax (x.mod sc) (y.mod sc)) N)
@@ -1460,14 +1460,14 @@ theorem m178_realInvPos_congr {x y : CauchyReal} (hxy : x ≈ᵣ y)
     | isFalse hnot => exact False.elim (hnot hsn)
   have hxn : invSucc hx.idx ≤ x.seq n := hx.bound n (Nat.le_trans (le_natMax_left _ _) hn_s)
   have hyn : invSucc hy.idx ≤ y.seq n := hy.bound n (Nat.le_trans (le_natMax_right _ _) hn_s)
-  have hxp : 0 < x.seq n := m178_rat_lt_of_lt_of_le (invSucc_pos hx.idx) hxn
-  have hyp : 0 < y.seq n := m178_rat_lt_of_lt_of_le (invSucc_pos hy.idx) hyn
+  have hxp : 0 < x.seq n := cdi_rat_lt_of_lt_of_le (invSucc_pos hx.idx) hxn
+  have hyp : 0 < y.seq n := cdi_rat_lt_of_lt_of_le (invSucc_pos hy.idx) hyn
   have hix : inv (x.seq n) ≤ ratNatCast (hx.idx + 1) := by
-    have h := m178_rat_inv_le_inv (invSucc_pos hx.idx) hxn
-    rwa [invSucc_eq_inv, m178_rat_inv_inv (ratNatCast_ne_zero hx.idx)] at h
+    have h := cdi_rat_inv_le_inv (invSucc_pos hx.idx) hxn
+    rwa [invSucc_eq_inv, cdi_rat_inv_inv (ratNatCast_ne_zero hx.idx)] at h
   have hiy : inv (y.seq n) ≤ ratNatCast (hy.idx + 1) := by
-    have h := m178_rat_inv_le_inv (invSucc_pos hy.idx) hyn
-    rwa [invSucc_eq_inv, m178_rat_inv_inv (ratNatCast_ne_zero hy.idx)] at h
+    have h := cdi_rat_inv_le_inv (invSucc_pos hy.idx) hyn
+    rwa [invSucc_eq_inv, cdi_rat_inv_inv (ratNatCast_ne_zero hy.idx)] at h
   have hdiff_xy : ratAbs (y.seq n - x.seq n) ≤ invSucc sc := by
     rw [ratAbs_sub_comm]
     exact hN n (Nat.le_trans (le_natMax_right _ _) hn_r)
@@ -1485,17 +1485,17 @@ theorem m178_realInvPos_congr {x y : CauchyReal} (hxy : x ≈ᵣ y)
       ratAbs_of_nonneg (le_of_lt (inv_pos hyp))]
   have hinv_prod : inv (x.seq n) * inv (y.seq n) ≤ ratNatCast M := by
     rw [ratNatCast_mul]
-    have h1 := m178_rat_mul_le_mul_of_nonneg_right hix (le_of_lt (inv_pos hyp))
-    have h2 := m178_rat_mul_le_mul_of_nonneg_left hiy (ratNatCast_nonneg (hx.idx + 1))
-    exact m178_rat_le_trans h1 h2
-  have h1 := m178_rat_mul_le_mul_of_nonneg_right hdiff_xy
-    (m178_rat_mul_nonneg (le_of_lt (inv_pos hxp)) (le_of_lt (inv_pos hyp)))
-  have h2 := m178_rat_mul_le_mul_of_nonneg_left hinv_prod (invSucc_nonneg sc)
+    have h1 := cdi_rat_mul_le_mul_of_nonneg_right hix (le_of_lt (inv_pos hyp))
+    have h2 := cdi_rat_mul_le_mul_of_nonneg_left hiy (ratNatCast_nonneg (hx.idx + 1))
+    exact cdi_rat_le_trans h1 h2
+  have h1 := cdi_rat_mul_le_mul_of_nonneg_right hdiff_xy
+    (cdi_rat_mul_nonneg (le_of_lt (inv_pos hxp)) (le_of_lt (inv_pos hyp)))
+  have h2 := cdi_rat_mul_le_mul_of_nonneg_left hinv_prod (invSucc_nonneg sc)
   have hcancel : invSucc sc * ratNatCast M = invSucc k := by
     rw [mul_comm]
     have := invSucc_mul_eq (m := M - 1) (k := k)
     rwa [hM_pred] at this
-  exact m178_rat_le_trans (m178_rat_le_trans h1 h2) (Or.inr hcancel)
+  exact cdi_rat_le_trans (cdi_rat_le_trans h1 h2) (Or.inr hcancel)
 
 /-! ### Theorem 1: Continuum Shockley Diode Strict Passivity & Zero-Bias Equilibrium -/
 
@@ -1505,7 +1505,7 @@ For `Is > 0` and `Vt > 0`, with `I(V) = Is * (exp(V / Vt) - 1)`:
 2. Strict forward-bias dissipation `V > 0 → V * I(V) > 0`;
 3. Strict reverse-bias dissipation `-V > 0 → V * I(V) > 0`;
 all derived directly from `realExp_zero` and `realExp_lt_of_lt` without assuming the sign of `I(V)`. -/
-theorem m178_continuum_shockley_passivity_and_equilibrium
+theorem cdi_continuum_shockley_passivity_and_equilibrium
     (Is Vt : CauchyReal) (hIs : RealPos Is) (hVt : RealPos Vt) :
     let vt_inv := realInvPos Vt hVt
     (realShockleyCurrent Is vt_inv realZero ≈ᵣ realZero) ∧
@@ -1514,7 +1514,7 @@ theorem m178_continuum_shockley_passivity_and_equilibrium
     (∀ V : CauchyReal, RealPos (realNeg V) →
       Nonempty (RealPos (realMul V (realShockleyCurrent Is vt_inv V)))) := by
   let vt_inv := realInvPos Vt hVt
-  have hvt_inv : RealPos vt_inv := m178_realInvPos_pos Vt hVt
+  have hvt_inv : RealPos vt_inv := cdi_realInvPos_pos Vt hVt
   refine ⟨realShockleyCurrent_zero Is vt_inv, ?_, ?_⟩
   · intro V hV
     have harg_pos : RealPos (realMul V vt_inv) := realMul_pos hV hvt_inv
@@ -1570,23 +1570,23 @@ For `Is > 0`, `Vt > 0`, and any non-zero AC voltage amplitude `V > 0`:
 1. `I(V) + I(-V) ≈ᵣ Is * (exp(V / Vt) + exp(-V / Vt) - 2)`;
 2. `I(V) + I(-V) > 0` strictly, because
    `exp(u) + exp(-u) - 2 ≈ᵣ (exp(u/2) - exp(-u/2))^2 > 0` for `u = V / Vt > 0`. -/
-theorem m178_continuum_shockley_rectification_asymmetry
+theorem cdi_continuum_shockley_rectification_asymmetry
     (Is Vt V : CauchyReal) (hIs : RealPos Is) (hVt : RealPos Vt) (hV : RealPos V) :
     let vt_inv := realInvPos Vt hVt
     let u := realMul V vt_inv
     let sumI := realAdd (realShockleyCurrent Is vt_inv V)
                         (realShockleyCurrent Is vt_inv (realNeg V))
-    (sumI ≈ᵣ realMul Is (realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo)) ∧
+    (sumI ≈ᵣ realMul Is (realSub (realAdd (realExp u) (realExp (realNeg u))) cdi_realTwo)) ∧
     Nonempty (RealPos sumI) := by
   let vt_inv := realInvPos Vt hVt
   let u := realMul V vt_inv
   let sumI := realAdd (realShockleyCurrent Is vt_inv V)
                       (realShockleyCurrent Is vt_inv (realNeg V))
-  let target := realMul Is (realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo)
+  let target := realMul Is (realSub (realAdd (realExp u) (realExp (realNeg u))) cdi_realTwo)
   have heq : sumI ≈ᵣ target := by
     have hneg_u : realMul (realNeg V) vt_inv ≈ᵣ realNeg u := realMul_neg_left V vt_inv
     have h2 : realAdd (realSub (realExp u) realOne) (realSub (realExp (realNeg u)) realOne) ≈ᵣ
-        realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo := by
+        realSub (realAdd (realExp u) (realExp (realNeg u))) cdi_realTwo := by
       intro k
       refine ⟨0, fun n _ => ?_⟩
       let a := (realExp u).seq n
@@ -1606,14 +1606,14 @@ theorem m178_continuum_shockley_rectification_asymmetry
         (realEquiv_symm (realLeft_distrib Is _ _))
     exact realEquiv_trans hdist (realMul_congr (realEquiv_refl Is) h2)
   refine ⟨heq, ?_⟩
-  let hvt_inv : RealPos vt_inv := m178_realInvPos_pos Vt hVt
+  let hvt_inv : RealPos vt_inv := cdi_realInvPos_pos Vt hVt
   let hu : RealPos u := realMul_pos hV hvt_inv
-  let h := realMul m178_realHalf u
-  have hh_pos : RealPos h := realMul_pos m178_realHalf_pos hu
+  let h := realMul cdi_realHalf u
+  have hh_pos : RealPos h := realMul_pos cdi_realHalf_pos hu
   have h2h : realAdd h h ≈ᵣ u := by
-    refine realEquiv_trans (m178_realAdd_self_eq_two_mul h) ?_
-    refine realEquiv_trans (realEquiv_symm (realMul_assoc m178_realTwo m178_realHalf u)) ?_
-    exact realEquiv_trans (realMul_congr m178_realTwo_mul_half (realEquiv_refl u)) (realOne_mul u)
+    refine realEquiv_trans (cdi_realAdd_self_eq_two_mul h) ?_
+    refine realEquiv_trans (realEquiv_symm (realMul_assoc cdi_realTwo cdi_realHalf u)) ?_
+    exact realEquiv_trans (realMul_congr cdi_realTwo_mul_half (realEquiv_refl u)) (realOne_mul u)
   have hneg2h : realAdd (realNeg h) (realNeg h) ≈ᵣ realNeg u := by
     have hneg_eq : realAdd (realNeg h) (realNeg h) ≈ᵣ realNeg (realAdd h h) :=
       fun k => ⟨0, fun n _ => by
@@ -1627,15 +1627,15 @@ theorem m178_continuum_shockley_rectification_asymmetry
     realEquiv_trans (realEquiv_symm (realExp_add h h)) (realExp_congr h2h)
   have hem_sq : realMul em em ≈ᵣ realExp (realNeg u) :=
     realEquiv_trans (realEquiv_symm (realExp_add (realNeg h) (realNeg h))) (realExp_congr hneg2h)
-  have hcross : realMul m178_realTwo (realMul ep em) ≈ᵣ m178_realTwo :=
-    realEquiv_trans (realMul_congr (realEquiv_refl m178_realTwo) (realExp_mul_neg h))
-      (realMul_one m178_realTwo)
+  have hcross : realMul cdi_realTwo (realMul ep em) ≈ᵣ cdi_realTwo :=
+    realEquiv_trans (realMul_congr (realEquiv_refl cdi_realTwo) (realExp_mul_neg h))
+      (realMul_one cdi_realTwo)
   have hsq_eq : realMul (realSub ep em) (realSub ep em) ≈ᵣ
-      realSub (realAdd (realExp u) (realExp (realNeg u))) m178_realTwo :=
-    realEquiv_trans (realEquiv_symm (m178_realSq_sub_eq ep em))
+      realSub (realAdd (realExp u) (realExp (realNeg u))) cdi_realTwo :=
+    realEquiv_trans (realEquiv_symm (cdi_realSq_sub_eq ep em))
       (realSub_congr (realAdd_congr hep_sq hem_sq) hcross)
   have hdiff_pos : RealPos (realSub ep em) := by
-    let hp := m178_realAdd_pos hh_pos hh_pos
+    let hp := cdi_realAdd_pos hh_pos hh_pos
     have hpos_d : RealPos (realSub h (realNeg h)) :=
       ⟨hp.idx, hp.start, fun n hn => by
         show invSucc hp.idx ≤ h.seq n + -(-(h.seq n))
@@ -1656,13 +1656,13 @@ For `c_bulk > 0` and Donnan potential `phi_D > 0`, with
 1. Exact Donnan product invariant `c_in_plus * c_in_minus ≈ᵣ c_bulk * c_bulk`;
 2. Exact excess formula `c_in_plus - c_in_minus ≈ᵣ 2 * c_bulk * realSinh phi_D`;
 3. Strict charge-separation excess `c_in_plus - c_in_minus > 0`. -/
-theorem m178_continuum_boltzmann_donnan_exclusion
+theorem cdi_continuum_boltzmann_donnan_exclusion
     (c_bulk phi_D : CauchyReal) (hc : RealPos c_bulk) (hphi : RealPos phi_D) :
     let c_in_plus := realMul c_bulk (realExp phi_D)
     let c_in_minus := realMul c_bulk (realExp (realNeg phi_D))
     (realMul c_in_plus c_in_minus ≈ᵣ realMul c_bulk c_bulk) ∧
     (realSub c_in_plus c_in_minus ≈ᵣ
-      realMul (realMul m178_realTwo c_bulk) (realSinh phi_D)) ∧
+      realMul (realMul cdi_realTwo c_bulk) (realSinh phi_D)) ∧
     Nonempty (RealPos (realSub c_in_plus c_in_minus)) := by
   let c_in_plus := realMul c_bulk (realExp phi_D)
   let c_in_minus := realMul c_bulk (realExp (realNeg phi_D))
@@ -1685,24 +1685,24 @@ theorem m178_continuum_boltzmann_donnan_exclusion
         (realMul_one (realMul c_bulk c_bulk)))
   · have hdiff : realSub c_in_plus c_in_minus ≈ᵣ
         realMul c_bulk (realSub (realExp phi_D) (realExp (realNeg phi_D))) :=
-      realEquiv_symm (m178_realLeft_distrib_sub c_bulk (realExp phi_D) (realExp (realNeg phi_D)))
-    have hsinh2 : realMul m178_realTwo (realSinh phi_D) ≈ᵣ
+      realEquiv_symm (cdi_realLeft_distrib_sub c_bulk (realExp phi_D) (realExp (realNeg phi_D)))
+    have hsinh2 : realMul cdi_realTwo (realSinh phi_D) ≈ᵣ
         realSub (realExp phi_D) (realExp (realNeg phi_D)) := by
       unfold realSinh
       exact realEquiv_trans
-        (realEquiv_symm (realMul_assoc m178_realTwo m178_realHalf _))
-        (realEquiv_trans (realMul_congr m178_realTwo_mul_half (realEquiv_refl _))
+        (realEquiv_symm (realMul_assoc cdi_realTwo cdi_realHalf _))
+        (realEquiv_trans (realMul_congr cdi_realTwo_mul_half (realEquiv_refl _))
           (realOne_mul _))
-    have hcomm : realMul (realMul m178_realTwo c_bulk) (realSinh phi_D) ≈ᵣ
-        realMul c_bulk (realMul m178_realTwo (realSinh phi_D)) :=
+    have hcomm : realMul (realMul cdi_realTwo c_bulk) (realSinh phi_D) ≈ᵣ
+        realMul c_bulk (realMul cdi_realTwo (realSinh phi_D)) :=
       realEquiv_trans
-        (realMul_congr (realMul_comm m178_realTwo c_bulk) (realEquiv_refl _))
-        (realMul_assoc c_bulk m178_realTwo (realSinh phi_D))
+        (realMul_congr (realMul_comm cdi_realTwo c_bulk) (realEquiv_refl _))
+        (realMul_assoc c_bulk cdi_realTwo (realSinh phi_D))
     exact realEquiv_trans hdiff
       (realEquiv_trans (realMul_congr (realEquiv_refl c_bulk) (realEquiv_symm hsinh2))
         (realEquiv_symm hcomm))
   · have hneg_lt : realNeg phi_D <ᵣ phi_D :=
-      let hp := m178_realAdd_pos hphi hphi
+      let hp := cdi_realAdd_pos hphi hphi
       ⟨hp.idx, hp.start, fun n hn => by
         show invSucc hp.idx ≤ phi_D.seq n + -(-(phi_D.seq n))
         rw [neg_neg]
@@ -1712,7 +1712,7 @@ theorem m178_continuum_boltzmann_donnan_exclusion
     have hprod_pos : RealPos (realMul c_bulk (realSub (realExp phi_D) (realExp (realNeg phi_D)))) :=
       realMul_pos hc hexp_diff
     exact realPos_congr
-      (m178_realLeft_distrib_sub c_bulk (realExp phi_D) (realExp (realNeg phi_D)))
+      (cdi_realLeft_distrib_sub c_bulk (realExp phi_D) (realExp (realNeg phi_D)))
       hprod_pos
 
 /-! ### Theorem 4: Continuum Two-Stream Desalination Logarithmic Gibbs Separation Work -/
@@ -1720,14 +1720,14 @@ theorem m178_continuum_boltzmann_donnan_exclusion
 /-- Exact continuum two-stream desalination ideal-solution separation work:
 `W_sep = RT * (y_p * c_p * ln(c_p / c_0) + (1 - y_p) * c_b * ln(c_b / c_0))`
 over constructive `CauchyReal` using `realLnPos` directly (no quadratic Taylor approximation). -/
-def m178_continuumDesalSeparationWork
+def cdi_continuumDesalSeparationWork
     (RT y_p c_p c_b c_0 : CauchyReal)
     (hc0 : RealPos c_0) (hcp : RealPos c_p) (hcb : RealPos c_b) : CauchyReal :=
   let ic0 := realInvPos c_0 hc0
   let up := realMul c_p ic0
   let ub := realMul c_b ic0
-  let hup : RealPos up := realMul_pos hcp (m178_realInvPos_pos c_0 hc0)
-  let hub : RealPos ub := realMul_pos hcb (m178_realInvPos_pos c_0 hc0)
+  let hup : RealPos up := realMul_pos hcp (cdi_realInvPos_pos c_0 hc0)
+  let hub : RealPos ub := realMul_pos hcb (cdi_realInvPos_pos c_0 hc0)
   let stream_p := realMul y_p (realMul c_p (realLnPos up hup))
   let stream_b := realMul (realSub realOne y_p) (realMul c_b (realLnPos ub hub))
   realMul RT (realAdd stream_p stream_b)
@@ -1736,19 +1736,19 @@ def m178_continuumDesalSeparationWork
 For any thermal energy scale `0 ≤ᵣ RT`, permeate recovery `0 ≤ᵣ y_p ≤ᵣ 1`, and strictly positive
 stream concentrations `c_0, c_p, c_b > 0` satisfying exact mass conservation
 `y_p * c_p + (1 - y_p) * c_b ≈ᵣ c_0`:
-`0 ≤ᵣ m178_continuumDesalSeparationWork RT y_p c_p c_b c_0 hc0 hcp hcb`.
+`0 ≤ᵣ cdi_continuumDesalSeparationWork RT y_p c_p c_b c_0 hc0 hcp hcb`.
 Proved directly from exact `realLnPos` KL convexity (`realLnPos_ge_one_sub_inv`:
 `ln(u) ≥ 1 - 1/u`, hence `c * ln(c / c_0) ≥ c - c_0`) with **zero** quadratic Taylor approximation. -/
-theorem m178_continuum_desal_separation_work_nonneg
+theorem cdi_continuum_desal_separation_work_nonneg
     (RT y_p c_p c_b c_0 : CauchyReal)
     (hc0 : RealPos c_0) (hcp : RealPos c_p) (hcb : RealPos c_b)
     (hRT : realZero ≤ᵣ RT)
     (hyp0 : realZero ≤ᵣ y_p)
     (hyp1 : y_p ≤ᵣ realOne)
     (hmass : realAdd (realMul y_p c_p) (realMul (realSub realOne y_p) c_b) ≈ᵣ c_0) :
-    realZero ≤ᵣ m178_continuumDesalSeparationWork RT y_p c_p c_b c_0 hc0 hcp hcb := by
+    realZero ≤ᵣ cdi_continuumDesalSeparationWork RT y_p c_p c_b c_0 hc0 hcp hcb := by
   let ic0 := realInvPos c_0 hc0
-  let hic0_pos : RealPos ic0 := m178_realInvPos_pos c_0 hc0
+  let hic0_pos : RealPos ic0 := cdi_realInvPos_pos c_0 hc0
   have stream_ge : ∀ (c : CauchyReal) (hc : RealPos c),
       let u := realMul c ic0
       let hu := realMul_pos hc hic0_pos
@@ -1757,9 +1757,9 @@ theorem m178_continuum_desal_separation_work_nonneg
     have hln : realSub realOne (realInvPos u hu) ≤ᵣ realLnPos u hu :=
       realLnPos_ge_one_sub_inv u hu
     have hc_nn : realZero ≤ᵣ c := fun k => ⟨hc.start, fun n hn => by
-      have h1 := m178_rat_le_trans (invSucc_nonneg hc.idx) (hc.bound n hn)
-      have h2 := m178_rat_add_le_add_left (invSucc_nonneg k) (c.seq n)
-      rw [add_zero] at h2; exact m178_rat_le_trans h1 h2⟩
+      have h1 := cdi_rat_le_trans (invSucc_nonneg hc.idx) (hc.bound n hn)
+      have h2 := cdi_rat_add_le_add_left (invSucc_nonneg k) (c.seq n)
+      rw [add_zero] at h2; exact cdi_rat_le_trans h1 h2⟩
     have hmul : realMul c (realSub realOne (realInvPos u hu)) ≤ᵣ
         realMul c (realLnPos u hu) :=
       realMul_le_mul_of_nonneg_left hc_nn hln
@@ -1777,7 +1777,7 @@ theorem m178_continuum_desal_separation_work_nonneg
               (realEquiv_trans (realMul_congr (realMul_invPos_cancel u hu) (realEquiv_refl c_0))
                 (realOne_mul c_0)))))
     have hL : realMul c (realSub realOne (realInvPos u hu)) ≈ᵣ realSub c c_0 :=
-      realEquiv_trans (m178_realLeft_distrib_sub c realOne (realInvPos u hu))
+      realEquiv_trans (cdi_realLeft_distrib_sub c realOne (realInvPos u hu))
         (realSub_congr (realMul_one c) hcancel_c)
     exact realLe_congr hL (realEquiv_refl _) hmul
   have hp_ge := stream_ge c_p hcp
@@ -1793,8 +1793,8 @@ theorem m178_continuum_desal_separation_work_nonneg
   have hsum_lhs_eq :
       realAdd (realMul y_p (realSub c_p c_0)) (realMul (realSub realOne y_p) (realSub c_b c_0)) ≈ᵣ
         realZero := by
-    have hd1 := m178_realLeft_distrib_sub y_p c_p c_0
-    have hd2 := m178_realLeft_distrib_sub (realSub realOne y_p) c_b c_0
+    have hd1 := cdi_realLeft_distrib_sub y_p c_p c_0
+    have hd2 := cdi_realLeft_distrib_sub (realSub realOne y_p) c_b c_0
     have hrearr :
         realAdd (realSub (realMul y_p c_p) (realMul y_p c_0))
                 (realSub (realMul (realSub realOne y_p) c_b) (realMul (realSub realOne y_p) c_0)) ≈ᵣ
@@ -1828,7 +1828,7 @@ theorem m178_continuum_desal_separation_work_nonneg
         (realMul y_p (realMul c_p (realLnPos (realMul c_p ic0) (realMul_pos hcp hic0_pos))))
         (realMul (realSub realOne y_p) (realMul c_b (realLnPos (realMul c_b ic0) (realMul_pos hcb hic0_pos)))) :=
     realLe_congr hsum_lhs_eq (realEquiv_refl _) hsum_ge
-  unfold m178_continuumDesalSeparationWork
+  unfold cdi_continuumDesalSeparationWork
   dsimp only
   exact realMul_nonneg hRT hinner_nn
 

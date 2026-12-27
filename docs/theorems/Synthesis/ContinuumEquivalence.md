@@ -34,16 +34,16 @@ CANONICAL CARRIER EQUIVALENCE & TYPECLASS COHERENCE (`FieldLean.CanonicalEquival
 | [`L301`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L301) | `orderedFieldHom_map_coboundary` | Every `OrderedFieldHom` commutes with the graph `coboundary` operator on any `CircuitGraph V E`. |
 | [`L317`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L317) | `orderedFieldHom_map_divergence` | Every `OrderedFieldHom` commutes with the graph `divergence` operator on any `CircuitGraph V E`. |
 | [`L329`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L329) | `orderedFieldHom_preserves_tellegen_inner` | Every `OrderedFieldHom` preserves the Tellegen adjoint inner product `⟨δφ, i⟩ = ⟨φ, ∂i⟩` across independent `OrderedField` carriers on any `CircuitGraph V E`. |
-| [`L358`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L358) | `orderedFieldHom_trop_coherence` | Naturality of `b09_tropNatToM186` under any `OrderedFieldHom F₁ F₂`. |
-| [`L413`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L413) | `b09_tropNatToM186_semiring_coherence` | Full tropical semiring homomorphism coherence between `UniversalMath.TropNat` and `Module_186`'s `m186e_Tropical F`: preserves both tropical addition… |
-| [`L432`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L432) | `b09_tropNatToM186_injective` | `b09_tropNatToM186` is globally injective across all finite and infinite elements of `TropNat` via characteristic-zero strict monotonicity of `univNatCast`. |
-| [`L449`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L449) | `orderedFieldHom_preserves_m186e_tropAdd` | `orderedFieldHom_tropMap` preserves `m186e_tropAdd` (tropical multiplication / sequential cost). |
-| [`L461`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L461) | `orderedFieldHom_preserves_m186e_tropMin` | `orderedFieldHom_tropMap` preserves `m186e_tropMin` (tropical addition / minimum-cost selection). |
-| [`L502`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L502) | `fieldLeanRat_m186_compileStockFunctor_ground` | Concrete `FieldLeanRat` ground-model witness of `disc_m186_compileStockFunctor FieldLeanRat` at `R0 = 3`, `gain = 1/2`, `bomBudget = 1`: verifies… |
-| [`L543`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L543) | `fieldLeanRat_cauer_three_halves_synthesis` | Concrete `FieldLeanRat` witness of `m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis` for `[1, 2]` (`3/2`) and `[2, 1, 2]` (`8/3`)… |
-| [`L569`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L569) | `fieldLeanRat_stern_brocot_mediant_witness` | Concrete `FieldLeanRat` witness of `m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity` for `1/2` and `2/3` yielding mediant `3/5` strictly… |
-| [`L598`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L598) | `orderedFieldHom_sternBrocotMediant_eq` | Every `OrderedFieldHom F₁ F₂` strictly preserves `m186b_sternBrocotMediant` whenever `b + d ≠ 0`. |
-| [`L608`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L608) | `orderedFieldHom_m186_compileStockMap_eq` | Every `OrderedFieldHom F₁ F₂` commutes with `disc_m186_compileStockMap` for any non-degenerate specification (`R0 ≠ 0`, `s.gain ≠ 0`, `s.gain ≠ 1`). |
+| [`L358`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L358) | `orderedFieldHom_trop_coherence` | Naturality of `b09_tropNatToCots` under any `OrderedFieldHom F₁ F₂`. |
+| [`L413`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L413) | `b09_tropNatToCots_semiring_coherence` | Full tropical semiring homomorphism coherence between `UniversalMath.TropNat` and `Module_186`'s `cotsCost_Tropical F`: preserves both tropical addition… |
+| [`L432`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L432) | `b09_tropNatToCots_injective` | `b09_tropNatToCots` is globally injective across all finite and infinite elements of `TropNat` via characteristic-zero strict monotonicity of `univNatCast`. |
+| [`L449`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L449) | `orderedFieldHom_preserves_cotsCost_tropAdd` | `orderedFieldHom_tropMap` preserves `cotsCost_tropAdd` (tropical multiplication / sequential cost). |
+| [`L461`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L461) | `orderedFieldHom_preserves_cotsCost_tropMin` | `orderedFieldHom_tropMap` preserves `cotsCost_tropMin` (tropical addition / minimum-cost selection). |
+| [`L502`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L502) | `fieldLeanRat_cots_compileStockFunctor_ground` | Concrete `FieldLeanRat` ground-model witness of `disc_cots_compileStockFunctor FieldLeanRat` at `R0 = 3`, `gain = 1/2`, `bomBudget = 1`: verifies… |
+| [`L543`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L543) | `fieldLeanRat_cauer_three_halves_synthesis` | Concrete `FieldLeanRat` witness of `cots_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis` for `[1, 2]` (`3/2`) and `[2, 1, 2]` (`8/3`)… |
+| [`L569`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L569) | `fieldLeanRat_stern_brocot_mediant_witness` | Concrete `FieldLeanRat` witness of `cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity` for `1/2` and `2/3` yielding mediant `3/5` strictly… |
+| [`L598`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L598) | `orderedFieldHom_sternBrocotMediant_eq` | Every `OrderedFieldHom F₁ F₂` strictly preserves `cotsCauer_sternBrocotMediant` whenever `b + d ≠ 0`. |
+| [`L608`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L608) | `orderedFieldHom_cots_compileStockMap_eq` | Every `OrderedFieldHom F₁ F₂` commutes with `disc_cots_compileStockMap` for any non-degenerate specification (`R0 ≠ 0`, `s.gain ≠ 0`, `s.gain ≠ 1`). |
 | [`L645`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L645) | `ratToRealSetoidHom_zero` | — |
 | [`L648`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L648) | `ratToRealSetoidHom_one` | — |
 | [`L651`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L651) | `ratToRealSetoidHom_add` | — |
@@ -64,10 +64,10 @@ CANONICAL CARRIER EQUIVALENCE & TYPECLASS COHERENCE (`FieldLean.CanonicalEquival
 | [`L1462`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1462) | `quadExtRatToReal_le` | — |
 | [`L1486`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1486) | `quadExtSqrt2ToReal_mul` | `quadExtSqrt2ToReal` preserves multiplication in `ℚ(√2)` up to `CauchyReal` setoid equivalence `≈ᵣ`. |
 | [`L1491`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1491) | `quadExtSqrt2ToReal_hom` | `quadExtSqrt2ToReal` preserves `0`, `1`, addition, and multiplication up to `≈ᵣ`. |
-| [`L1627`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1627) | `ofM177OrdFieldHom_toM177OrdFieldHom` | — |
-| [`L1632`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1632) | `toM177OrdFieldHom_ofM177OrdFieldHom` | — |
-| [`L1657`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1657) | `ofM177FieldHom_toM177FieldHom` | — |
-| [`L1662`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1662) | `toM177FieldHom_ofM177FieldHom` | — |
+| [`L1627`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1627) | `ofSmcOrdFieldHom_toSmcOrdFieldHom` | — |
+| [`L1632`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1632) | `toSmcOrdFieldHom_ofSmcOrdFieldHom` | — |
+| [`L1657`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1657) | `ofSmcFieldHom_toSmcFieldHom` | — |
+| [`L1662`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1662) | `toSmcFieldHom_ofSmcFieldHom` | — |
 | [`L1701`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1701) | `realCos_sub` | — |
 | [`L1715`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1715) | `realSin_sub` | — |
 | [`L1729`](../../../FieldLean/Synthesis/ContinuumEquivalence.lean#L1729) | `realCos_halfPi_sub` | — |

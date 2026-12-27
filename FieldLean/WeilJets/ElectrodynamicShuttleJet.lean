@@ -17,34 +17,34 @@ universe u
 ================================================================================
 LIFT 07 (SLICE 7 OF 10):
 Order-free lifting of `UnifiedElectromagneticStep` (7 projections),
-`GrandUnifiedElectrodynamicStep` (10 projections), and `m50_ZCSShuttleStep`
-(2 projections) to arbitrary commutative rings `(C : m177_CommRingCore R)`,
-`[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`.
+`GrandUnifiedElectrodynamicStep` (10 projections), and `zcsBat_ZCSShuttleStep`
+(2 projections) to arbitrary commutative rings `(C : smc_CommRingCore R)`,
+`[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`, and `cotsJet_Jet2 GF5`.
 ================================================================================
 -/
 
 /-! ### Section 1: Order-Free Commutative-Ring Finite-Sum & Incidence Helpers -/
 
-private def lift07_sq {R : Type u} (C : m177_CommRingCore R) (x : R) : R :=
+private def lift07_sq {R : Type u} (C : smc_CommRingCore R) (x : R) : R :=
   C.mul x x
 
-private def lift07_two {R : Type u} (C : m177_CommRingCore R) : R :=
+private def lift07_two {R : Type u} (C : smc_CommRingCore R) : R :=
   C.add C.one C.one
 
 
 
-private theorem lift07_mul_rotate {R : Type u} (C : m177_CommRingCore R) (a b c : R) :
+private theorem lift07_mul_rotate {R : Type u} (C : smc_CommRingCore R) (a b c : R) :
     C.mul a (C.mul b c) = C.mul b (C.mul c a) := by
   rw [← C.mul_assoc, C.mul_comm a b, C.mul_assoc, C.mul_comm a c]
 
 
 
-private theorem lift07_fin_sum_delta {R : Type u} (C : m177_CommRingCore R)
+private theorem lift07_fin_sum_delta {R : Type u} (C : smc_CommRingCore R)
     (n : Nat) (k : Fin n) (a : R) :
     univRingFinSum C n (fun i => if i.val = k.val then a else C.zero) = a :=
   univ_semiring_fin_sum_delta (univCommRingToSemiring C) n k a
 
-private theorem lift07_ite_mul_left {R : Type u} (C : m177_CommRingCore R)
+private theorem lift07_ite_mul_left {R : Type u} (C : smc_CommRingCore R)
     (cond : Prop) [Decidable cond] (a b : R) :
     C.mul a (if cond then b else C.zero) = if cond then C.mul a b else C.zero := by
   cases ‹Decidable cond› with
@@ -53,7 +53,7 @@ private theorem lift07_ite_mul_left {R : Type u} (C : m177_CommRingCore R)
 
 
 /-- Universal commutative-ring transformer edge-to-port power reciprocity identity. -/
-theorem lift07_tx_edge_to_port_power {R : Type u} (C : m177_CommRingCore R)
+theorem lift07_tx_edge_to_port_power {R : Type u} (C : smc_CommRingCore R)
     {V E T : Nat} (G : CircuitGraph V E)
     (phi_bar : Fin V → R)
     (priEdge secEdge : Fin T → Fin E)
@@ -124,7 +124,7 @@ theorem lift07_tx_edge_to_port_power {R : Type u} (C : m177_CommRingCore R)
               h_vTx1_pot t, h_vTx2_pot t]
 
 /-- Universal commutative-ring MOSFET edge-to-channel power reciprocity identity. -/
-theorem lift07_mosfet_edge_to_channel_power {R : Type u} (C : m177_CommRingCore R)
+theorem lift07_mosfet_edge_to_channel_power {R : Type u} (C : smc_CommRingCore R)
     {V E K_mos : Nat} (G : CircuitGraph V E)
     (phi_bar : Fin V → R)
     (dsEdge : Fin K_mos → Fin E)
@@ -171,8 +171,8 @@ theorem lift07_mosfet_edge_to_channel_power {R : Type u} (C : m177_CommRingCore 
 
 /-! ### Section 2: Lifted `UnifiedElectromagneticStep` (7 assigned projections) -/
 
-/-- Order-free secant-energy nonlinear capacitor law over any `m177_CommRingCore R`. -/
-structure lift07_RingNonlinearCapLaw {R : Type u} (C : m177_CommRingCore R)
+/-- Order-free secant-energy nonlinear capacitor law over any `smc_CommRingCore R`. -/
+structure lift07_RingNonlinearCapLaw {R : Type u} (C : smc_CommRingCore R)
     (q_C U_C : R → R) (v_bar : R → R → R) where
   secant_eq : ∀ v0 v1 : R,
     C.mul (v_bar v0 v1) (C.sub (q_C v1) (q_C v0)) = C.sub (U_C v1) (U_C v0)
@@ -180,7 +180,7 @@ structure lift07_RingNonlinearCapLaw {R : Type u} (C : m177_CommRingCore R)
 /-- Universal commutative-ring lift of `UnifiedElectromagneticStep`, covering all 7 assigned
     projections (`h_cap_law`, `h_continuity`, `h_diode_bar`, `h_ind_pot`, `h_vTx1_pot`,
     `h_vTx2_pot`, `h_vbar_pot`) plus local Faraday/constitutive/incidence equations. -/
-structure lift07_UnifiedEMStep {R : Type u} (C : m177_CommRingCore R)
+structure lift07_UnifiedEMStep {R : Type u} (C : smc_CommRingCore R)
     {V E T : Nat} (G : CircuitGraph V E) where
   dt          : R
   q_C         : Fin E → (R → R)
@@ -251,7 +251,7 @@ structure lift07_UnifiedEMStep {R : Type u} (C : m177_CommRingCore R)
       (iS_bar e)
   h_continuity  : ∀ w : Fin V, univRingDivergence C G i_bar w = C.zero
 
-def lift07_unifiedStored {R : Type u} (C : m177_CommRingCore R) {E T : Nat}
+def lift07_unifiedStored {R : Type u} (C : smc_CommRingCore R) {E T : Nat}
     (U_C : Fin E → (R → R))
     (U_L_hyst : Fin E → (R → R → R))
     (U_tx : Fin T → (R → R → R))
@@ -262,28 +262,28 @@ def lift07_unifiedStored {R : Type u} (C : m177_CommRingCore R) {E T : Nat}
            (univRingFinSum C E (fun e => U_L_hyst e (iL e) (z e))))
     (univRingFinSum C T (fun t => U_tx t (iTx1 t) (iTx2 t)))
 
-def lift07_unifiedJoule {R : Type u} (C : m177_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
+def lift07_unifiedJoule {R : Type u} (C : smc_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
     (S : lift07_UnifiedEMStep C (T := T) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.mul (S.G_cond e) (lift07_sq C (univRingCoboundary C G S.phi_bar e))))
 
-def lift07_unifiedDiodeDiss {R : Type u} (C : m177_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
+def lift07_unifiedDiodeDiss {R : Type u} (C : smc_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
     (S : lift07_UnifiedEMStep C (T := T) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.mul (univRingCoboundary C G S.phi_bar e) (S.i_D e (univRingCoboundary C G S.phi_bar e))))
 
-def lift07_unifiedBarkhausen {R : Type u} (C : m177_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
+def lift07_unifiedBarkhausen {R : Type u} (C : smc_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
     (S : lift07_UnifiedEMStep C (T := T) G) : R :=
   univRingFinSum C E (fun e => S.q_hyst_step e)
 
-def lift07_unifiedSourceWork {R : Type u} (C : m177_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
+def lift07_unifiedSourceWork {R : Type u} (C : smc_CommRingCore R) {V E T : Nat} {G : CircuitGraph V E}
     (S : lift07_UnifiedEMStep C (T := T) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.mul (univRingCoboundary C G S.phi_bar e) (S.iS_bar e)))
 
 /-- Exact discrete electromagnetic energy conservation lifted to ANY commutative ring
-    `(C : m177_CommRingCore R)` using only `univ_ring_green_gauss_tellegen` and local laws. -/
-theorem lift07_unified_em_ring_conservation {R : Type u} (C : m177_CommRingCore R)
+    `(C : smc_CommRingCore R)` using only `univ_ring_green_gauss_tellegen` and local laws. -/
+theorem lift07_unified_em_ring_conservation {R : Type u} (C : smc_CommRingCore R)
     {V E T : Nat} {G : CircuitGraph V E}
     (S : lift07_UnifiedEMStep C (T := T) G) :
     C.add
@@ -508,10 +508,10 @@ theorem lift07_unified_em_gf5_conservation
       (lift07_unifiedBarkhausen C S) = lift07_unifiedSourceWork C S :=
   lift07_unified_em_ring_conservation univGF5CommRingCore S
 
-/-- Weil 2-jet (`m186d_Jet2 R`) conservation theorem for `UnifiedElectromagneticStep`:
+/-- Weil 2-jet (`cotsJet_Jet2 R`) conservation theorem for `UnifiedElectromagneticStep`:
     simultaneously proves nominal (`.val`), first-order sensitivity (`.d1`), and second-order
     curvature (`.d2`) conservation! -/
-theorem lift07_unified_em_jet2_conservation {R : Type u} (C : m177_CommRingCore R)
+theorem lift07_unified_em_jet2_conservation {R : Type u} (C : smc_CommRingCore R)
     {V E T : Nat} {G : CircuitGraph V E}
     (S : lift07_UnifiedEMStep (disc_ringJet2CommRingCore C) (T := T) G) :
     let CJ := disc_ringJet2CommRingCore C
@@ -534,7 +534,7 @@ theorem lift07_unified_em_jet2_conservation {R : Type u} (C : m177_CommRingCore 
 /-- Universal commutative-ring lift of `GrandUnifiedElectrodynamicStep`, covering all 10 assigned
     projections (`h_cap_law`, `h_continuity`, `h_diode_bar`, `h_exc_bar`, `h_iMos_edge`,
     `h_ind_pot`, `h_mem_pot`, `h_vTx1_pot`, `h_vTx2_pot`, `h_vbar_pot`) plus all local device laws. -/
-structure lift07_GrandUnifiedEDStep {R : Type u} (C : m177_CommRingCore R)
+structure lift07_GrandUnifiedEDStep {R : Type u} (C : smc_CommRingCore R)
     {V E T K_mos : Nat} (G : CircuitGraph V E) where
   dt          : R
   q_C         : Fin E → (R → R)
@@ -648,45 +648,45 @@ structure lift07_GrandUnifiedEDStep {R : Type u} (C : m177_CommRingCore R)
       (iS_bar e)
   h_continuity  : ∀ w : Fin V, univRingDivergence C G i_bar w = C.zero
 
-def lift07_grandJoule {R : Type u} (C : m177_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
+def lift07_grandJoule {R : Type u} (C : smc_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.mul (S.G_cond e) (lift07_sq C (univRingCoboundary C G S.phi_bar e))))
 
-def lift07_grandDiodeDiss {R : Type u} (C : m177_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
+def lift07_grandDiodeDiss {R : Type u} (C : smc_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.mul (univRingCoboundary C G S.phi_bar e) (S.i_D e (univRingCoboundary C G S.phi_bar e))))
 
-def lift07_grandBarkhausen {R : Type u} (C : m177_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
+def lift07_grandBarkhausen {R : Type u} (C : smc_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) : R :=
   univRingFinSum C E (fun e => S.q_hyst_step e)
 
-def lift07_grandBertottiEddy {R : Type u} (C : m177_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
+def lift07_grandBertottiEddy {R : Type u} (C : smc_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.add (C.mul (S.G_eddy e) (lift07_sq C (S.vL_bar e)))
           (C.mul (S.vL_bar e) (S.i_exc e (S.vL_bar e)))))
 
-def lift07_grandMosfetDiss {R : Type u} (C : m177_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
+def lift07_grandMosfetDiss {R : Type u} (C : smc_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) : R :=
   C.mul S.dt (univRingFinSum C K_mos (fun m => C.mul (S.vDS_bar m) (S.iDS_bar m)))
 
-def lift07_grandMemristorDiss {R : Type u} (C : m177_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
+def lift07_grandMemristorDiss {R : Type u} (C : smc_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.mul (S.R_mem_bar e (S.qM_0 e) (S.qM_1 e)) (lift07_sq C (S.iM_bar e))))
 
-def lift07_grandSourceWork {R : Type u} (C : m177_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
+def lift07_grandSourceWork {R : Type u} (C : smc_CommRingCore R) {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) : R :=
   C.mul S.dt (univRingFinSum C E (fun e =>
     C.mul (univRingCoboundary C G S.phi_bar e) (S.iS_bar e)))
 
 /-- Exact grand unified electrodynamic energy conservation lifted to ANY commutative ring
-    `(C : m177_CommRingCore R)` spanning nonlinear capacitors, hysteretic inductors, Bertotti
+    `(C : smc_CommRingCore R)` spanning nonlinear capacitors, hysteretic inductors, Bertotti
     eddy/excess losses, coupled transformers, MOSFET channels, Chua-Strukov memristors, diodes,
     and Ohmic branches. -/
-theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : m177_CommRingCore R)
+theorem lift07_grand_unified_ed_ring_conservation {R : Type u} (C : smc_CommRingCore R)
     {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep C (T := T) (K_mos := K_mos) G) :
     C.add
@@ -978,10 +978,10 @@ theorem lift07_grand_unified_ed_gf5_conservation
       (lift07_grandMemristorDiss C S) = lift07_grandSourceWork C S :=
   lift07_grand_unified_ed_ring_conservation univGF5CommRingCore S
 
-/-- Weil 2-jet (`m186d_Jet2 R`) conservation theorem for `GrandUnifiedElectrodynamicStep`:
+/-- Weil 2-jet (`cotsJet_Jet2 R`) conservation theorem for `GrandUnifiedElectrodynamicStep`:
     simultaneously proves conservation of nominal power `.val`, first-order parameter sensitivity
     `.d1`, and second-order curvature `.d2`! -/
-theorem lift07_grand_unified_ed_jet2_conservation {R : Type u} (C : m177_CommRingCore R)
+theorem lift07_grand_unified_ed_jet2_conservation {R : Type u} (C : smc_CommRingCore R)
     {V E T K_mos : Nat} {G : CircuitGraph V E}
     (S : lift07_GrandUnifiedEDStep (disc_ringJet2CommRingCore C) (T := T) (K_mos := K_mos) G) :
     let CJ := disc_ringJet2CommRingCore C
@@ -1005,12 +1005,12 @@ theorem lift07_grand_unified_ed_jet2_conservation {R : Type u} (C : m177_CommRin
   have h := lift07_grand_unified_ed_ring_conservation (disc_ringJet2CommRingCore C) S
   exact ⟨congrArg FieldLean.Core.UJet2.val h, congrArg FieldLean.Core.UJet2.d1 h, congrArg FieldLean.Core.UJet2.d2 h⟩
 
-/-! ### Section 4: Lifted `m50_ZCSShuttleStep` (`h_commutate`, `h_zcs`) -/
+/-! ### Section 4: Lifted `zcsBat_ZCSShuttleStep` (`h_commutate`, `h_zcs`) -/
 
 /-- Order-free Phase 1 of the Zero-Current-Switched Dual-Cell Shuttle Equalizer over ANY
-    commutative ring `(C : m177_CommRingCore R)` (cleared of `/ 2` denominators so it holds
-    universally including characteristic `2`, `GF5`, and `m186d_Jet2 R`). -/
-structure lift07_ZCSPhase1 {R : Type u} (C : m177_CommRingCore R) (C1 L_sh R_sw : R) where
+    commutative ring `(C : smc_CommRingCore R)` (cleared of `/ 2` denominators so it holds
+    universally including characteristic `2`, `GF5`, and `cotsJet_Jet2 R`). -/
+structure lift07_ZCSPhase1 {R : Type u} (C : smc_CommRingCore R) (C1 L_sh R_sw : R) where
   dt1  : R
   v1_0 : R
   v1_1 : R
@@ -1020,8 +1020,8 @@ structure lift07_ZCSPhase1 {R : Type u} (C : m177_CommRingCore R) (C1 L_sh R_sw 
            C.mul dt1 (C.sub (C.add v1_1 v1_0) (C.mul R_sw i_pk))
 
 /-- Order-free Phase 2 of the Zero-Current-Switched Dual-Cell Shuttle Equalizer over ANY
-    commutative ring `(C : m177_CommRingCore R)`. -/
-structure lift07_ZCSPhase2 {R : Type u} (C : m177_CommRingCore R) (C2 L_sh R_sw : R) where
+    commutative ring `(C : smc_CommRingCore R)`. -/
+structure lift07_ZCSPhase2 {R : Type u} (C : smc_CommRingCore R) (C2 L_sh R_sw : R) where
   dt2   : R
   v2_0  : R
   v2_2  : R
@@ -1031,19 +1031,19 @@ structure lift07_ZCSPhase2 {R : Type u} (C : m177_CommRingCore R) (C2 L_sh R_sw 
   h_l2  : C.mul (lift07_two C) (C.mul L_sh (C.sub i_end i_pk)) =
             C.neg (C.mul dt2 (C.add (C.add v2_2 v2_0) (C.mul R_sw (C.add i_end i_pk))))
 
-/-- Universal commutative-ring lift of `m50_ZCSShuttleStep` with both assigned projections
+/-- Universal commutative-ring lift of `zcsBat_ZCSShuttleStep` with both assigned projections
     (`h_commutate` and `h_zcs`). -/
-structure lift07_ZCSShuttleStep {R : Type u} (C : m177_CommRingCore R) (C1 C2 L_sh R_sw : R) where
+structure lift07_ZCSShuttleStep {R : Type u} (C : smc_CommRingCore R) (C1 C2 L_sh R_sw : R) where
   phase1      : lift07_ZCSPhase1 C C1 L_sh R_sw
   phase2      : lift07_ZCSPhase2 C C2 L_sh R_sw
   h_commutate : phase2.i_pk = phase1.i_pk
   h_zcs       : phase2.i_end = C.zero
 
-/-- Doubled quadratic energy `2E = 2 * (1/2 * K * x^2) = K * x^2` over any `m177_CommRingCore R`. -/
-def lift07_scaledEnergy {R : Type u} (C : m177_CommRingCore R) (K x : R) : R :=
+/-- Doubled quadratic energy `2E = 2 * (1/2 * K * x^2) = K * x^2` over any `smc_CommRingCore R`. -/
+def lift07_scaledEnergy {R : Type u} (C : smc_CommRingCore R) (K x : R) : R :=
   C.mul K (lift07_sq C x)
 
-private theorem lift07_scaled_diff {R : Type u} (C : m177_CommRingCore R) (K a b : R) :
+private theorem lift07_scaled_diff {R : Type u} (C : smc_CommRingCore R) (K a b : R) :
     C.mul (lift07_two C) (C.sub (lift07_scaledEnergy C K a) (lift07_scaledEnergy C K b)) =
       C.mul (C.mul (lift07_two C) (C.mul K (C.sub a b))) (C.add a b) := by
   unfold lift07_scaledEnergy lift07_sq
@@ -1062,8 +1062,8 @@ private theorem lift07_scaled_diff {R : Type u} (C : m177_CommRingCore R) (K a b
       ← C.mul_assoc (lift07_two C) (C.mul K (C.sub a b)) (C.add a b)]
 
 /-- Order-free energy balance and zero inductive switching loss for `lift07_ZCSShuttleStep`
-    over ANY commutative ring `(C : m177_CommRingCore R)`. -/
-theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : m177_CommRingCore R)
+    over ANY commutative ring `(C : smc_CommRingCore R)`. -/
+theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : smc_CommRingCore R)
     {C1 C2 L_sh R_sw : R} (S : lift07_ZCSShuttleStep C C1 C2 L_sh R_sw) :
     -- (1) Exact scaled Phase-1 energy balance
     C.add
@@ -1143,7 +1143,7 @@ theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : m177_Comm
     rw [h_s4, C.left_distrib, lift07_scaled_diff, lift07_scaled_diff,
         S.phase2.h_c2, S.phase2.h_l2, S.h_zcs, C.zero_add,
         AlgebraStd.Ring.neg_mul, C.left_distrib S.phase2.dt2,
-        _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib C]
+        _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib C]
     unfold lift07_sq
     let x := C.mul S.phase2.dt2 (C.mul (C.add S.phase2.v2_2 S.phase2.v2_0) S.phase2.i_pk)
     let y := C.mul S.phase2.dt2 (C.mul R_sw (C.mul S.phase2.i_pk S.phase2.i_pk))
@@ -1163,25 +1163,25 @@ theorem lift07_zcs_shuttle_ring_energy_and_zero_loss {R : Type u} (C : m177_Comm
     rw [S.h_zcs, AlgebraStd.Ring.mul_zero, AlgebraStd.Ring.mul_zero]
   exact ⟨h1, h2, h3⟩
 
-/-- Weil 2-jet (`m186d_Jet2 R`) zero-current-switching loss elimination theorem:
+/-- Weil 2-jet (`cotsJet_Jet2 R`) zero-current-switching loss elimination theorem:
     when commutation tracks the zero-current crossing (`h_zcs`), inductive switching loss
     vanishes identically across all 3 jet orders (`.val`, `.d1`, `.d2`). -/
-theorem lift07_zcs_shuttle_jet2_zero_switching_loss {R : Type u} (C : m177_CommRingCore R)
-    {C1 C2 L_sh R_sw : m186d_Jet2 R}
+theorem lift07_zcs_shuttle_jet2_zero_switching_loss {R : Type u} (C : smc_CommRingCore R)
+    {C1 C2 L_sh R_sw : cotsJet_Jet2 R}
     (S : lift07_ZCSShuttleStep (disc_ringJet2CommRingCore C) C1 C2 L_sh R_sw) :
     let E_loss := lift07_scaledEnergy (disc_ringJet2CommRingCore C) L_sh S.phase2.i_end
     E_loss.val = C.zero ∧ E_loss.d1 = C.zero ∧ E_loss.d2 = C.zero := by
   have h := (lift07_zcs_shuttle_ring_energy_and_zero_loss (disc_ringJet2CommRingCore C) S).2.2
   exact ⟨congrArg FieldLean.Core.UJet2.val h, congrArg FieldLean.Core.UJet2.d1 h, congrArg FieldLean.Core.UJet2.d2 h⟩
 
-/-! ### Section 5: Concrete `GF5` and `m186d_Jet2 GF5` Witnesses + Slice Synthesis -/
+/-! ### Section 5: Concrete `GF5` and `cotsJet_Jet2 GF5` Witnesses + Slice Synthesis -/
 
-/-- Trivial 1-node, 0-edge graph for concrete zero-axiom witnesses over `GF5` and `m186d_Jet2 GF5`. -/
+/-- Trivial 1-node, 0-edge graph for concrete zero-axiom witnesses over `GF5` and `cotsJet_Jet2 GF5`. -/
 def lift07_unitGraph : CircuitGraph 1 0 where
   src := fun e => Fin.elim0 e
   dst := fun e => Fin.elim0 e
 
-/-- Concrete `m186d_Jet2 GF5` witness for `lift07_UnifiedEMStep` with nonzero `dt = 1 + ε`. -/
+/-- Concrete `cotsJet_Jet2 GF5` witness for `lift07_UnifiedEMStep` with nonzero `dt = 1 + ε`. -/
 def lift07_gf5Jet2UnifiedWitness :
     lift07_UnifiedEMStep (disc_ringJet2CommRingCore univGF5CommRingCore) (T := 0) lift07_unitGraph where
   dt          := ⟨GF5.z1, GF5.z1, GF5.z0⟩
@@ -1238,7 +1238,7 @@ def lift07_gf5Jet2UnifiedWitness :
   h_channel_sum := fun e => Fin.elim0 e
   h_continuity  := fun _ => rfl
 
-/-- Concrete `m186d_Jet2 GF5` witness for `lift07_GrandUnifiedEDStep` with nonzero `dt = 1 + ε`. -/
+/-- Concrete `cotsJet_Jet2 GF5` witness for `lift07_GrandUnifiedEDStep` with nonzero `dt = 1 + ε`. -/
 def lift07_gf5Jet2GrandWitness :
     lift07_GrandUnifiedEDStep (disc_ringJet2CommRingCore univGF5CommRingCore)
       (T := 0) (K_mos := 0) lift07_unitGraph where
@@ -1344,7 +1344,7 @@ def lift07_gf5ZCSWitness :
   h_commutate := rfl
   h_zcs       := rfl
 
-/-- Concrete lossless `m186d_Jet2 GF5` witness for `lift07_ZCSShuttleStep` (constant-embedding of
+/-- Concrete lossless `cotsJet_Jet2 GF5` witness for `lift07_ZCSShuttleStep` (constant-embedding of
     the nonzero `GF5` shuttle cycle with zero switching loss across all 3 jet orders). -/
 def lift07_gf5Jet2ZCSWitness :
     lift07_ZCSShuttleStep (disc_ringJet2CommRingCore univGF5CommRingCore)
@@ -1372,12 +1372,12 @@ def lift07_gf5Jet2ZCSWitness :
 
 /-- **Slice 7 Synthesis Theorem (`lift07_slice_synthesis`)**:
     Unites `UnifiedElectromagneticStep` (7 projections), `GrandUnifiedElectrodynamicStep`
-    (10 projections), and `m50_ZCSShuttleStep` (2 projections) across `[NonOrderedField K]`,
-    `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`. -/
+    (10 projections), and `zcsBat_ZCSShuttleStep` (2 projections) across `[NonOrderedField K]`,
+    `GF5`, `cotsJet_Jet2 R`, and `cotsJet_Jet2 GF5`. -/
 theorem lift07_slice_synthesis {K : Type u} [NonOrderedField K]
     {C1 C2 L_sh R_sw : K}
     (S_zcs : lift07_ZCSShuttleStep (univNoFToCommRingCore K) C1 C2 L_sh R_sw) :
-    -- (1) Concrete m186d_Jet2 GF5 Unified EM conservation across (val, d1, d2)
+    -- (1) Concrete cotsJet_Jet2 GF5 Unified EM conservation across (val, d1, d2)
     (let CJ := disc_ringJet2CommRingCore univGF5CommRingCore
      let S := lift07_gf5Jet2UnifiedWitness
      let lhs := CJ.add
@@ -1391,7 +1391,7 @@ theorem lift07_slice_synthesis {K : Type u} [NonOrderedField K]
        (lift07_unifiedBarkhausen CJ S)
      let rhs := lift07_unifiedSourceWork CJ S
      lhs.val = rhs.val ∧ lhs.d1 = rhs.d1 ∧ lhs.d2 = rhs.d2) ∧
-    -- (2) Concrete m186d_Jet2 GF5 Grand Unified ED conservation across (val, d1, d2)
+    -- (2) Concrete cotsJet_Jet2 GF5 Grand Unified ED conservation across (val, d1, d2)
     (let CJ := disc_ringJet2CommRingCore univGF5CommRingCore
      let S := lift07_gf5Jet2GrandWitness
      let lhs := CJ.add
@@ -1411,7 +1411,7 @@ theorem lift07_slice_synthesis {K : Type u} [NonOrderedField K]
        (lift07_grandMemristorDiss CJ S)
      let rhs := lift07_grandSourceWork CJ S
      lhs.val = rhs.val ∧ lhs.d1 = rhs.d1 ∧ lhs.d2 = rhs.d2) ∧
-    -- (3) Zero inductive switching loss over NonOrderedField K, GF5, and m186d_Jet2 GF5
+    -- (3) Zero inductive switching loss over NonOrderedField K, GF5, and cotsJet_Jet2 GF5
     (lift07_scaledEnergy (univNoFToCommRingCore K) L_sh S_zcs.phase2.i_end = (univNoFToCommRingCore K).zero ∧
      lift07_scaledEnergy univGF5CommRingCore GF5.z1 lift07_gf5ZCSWitness.phase2.i_end = GF5.z0 ∧
      let E_jet := lift07_scaledEnergy (disc_ringJet2CommRingCore univGF5CommRingCore)
@@ -1425,20 +1425,20 @@ theorem lift07_slice_synthesis {K : Type u} [NonOrderedField K]
 
 
 
-/-- `Lift07`-local `2×2` ABCD transmission-matrix representation over `m177_CommRingCore R`
+/-- `Lift07`-local `2×2` ABCD transmission-matrix representation over `smc_CommRingCore R`
     (distinct domain structure from `Lift01` tuple form). -/
-structure lift07_TwoPortABCD {R : Type u} (_C : m177_CommRingCore R) where
+structure lift07_TwoPortABCD {R : Type u} (_C : smc_CommRingCore R) where
   A : R
   B : R
   C_entry : R
   D : R
 
 /-- Determinant `AD - BC` of a `lift07_TwoPortABCD` network. -/
-def lift07_abcdDet {R : Type u} (C : m177_CommRingCore R) (M : lift07_TwoPortABCD C) : R :=
+def lift07_abcdDet {R : Type u} (C : smc_CommRingCore R) (M : lift07_TwoPortABCD C) : R :=
   C.sub (C.mul M.A M.D) (C.mul M.B M.C_entry)
 
 /-- Cascade matrix product `M1 · M2` of two `lift07_TwoPortABCD` networks. -/
-def lift07_abcdMul {R : Type u} (C : m177_CommRingCore R)
+def lift07_abcdMul {R : Type u} (C : smc_CommRingCore R)
     (M1 M2 : lift07_TwoPortABCD C) : lift07_TwoPortABCD C where
   A := C.add (C.mul M1.A M2.A) (C.mul M1.B M2.C_entry)
   B := C.add (C.mul M1.A M2.B) (C.mul M1.B M2.D)
@@ -1446,8 +1446,8 @@ def lift07_abcdMul {R : Type u} (C : m177_CommRingCore R)
   D := C.add (C.mul M1.C_entry M2.B) (C.mul M1.D M2.D)
 
 /-- Multiplicativity of the `lift07_TwoPortABCD` determinant under cascade composition
-    over any commutative ring `m177_CommRingCore R`. -/
-theorem lift07_abcd_det_mul {R : Type u} (C : m177_CommRingCore R)
+    over any commutative ring `smc_CommRingCore R`. -/
+theorem lift07_abcd_det_mul {R : Type u} (C : smc_CommRingCore R)
     (M1 M2 : lift07_TwoPortABCD C) :
     lift07_abcdDet C (lift07_abcdMul C M1 M2) =
       C.mul (lift07_abcdDet C M1) (lift07_abcdDet C M2) :=

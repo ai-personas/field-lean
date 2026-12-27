@@ -6,17 +6,20 @@ set_option autoImplicit false
 /-!
 # FieldLean.Core.Normalizers — Rule-1 Universal `CommSemiring` & `CommRing` Polynomial Normalizers
 
-Zero-axiom, 100% structural-recursion, linear-merge implementation of **Rule 1 (Initial / Free
-Algebra Evaluation)** from the 5-Rule Theorem Transfer Calculus (`0` axioms, `0` `simp`,
+Zero-axiom, 100% structural-recursion, graded-lex carry-tree implementation of **Rule 1 (Initial /
+Free Algebra Evaluation)** from the 5-Rule Theorem Transfer Calculus (`0` axioms, `0` `simp`,
 `0` `funext`, `0` `WellFounded.fix`):
 
-1. **Universal `UCommSemiring` Multivariate Normalizer (`uCommSemiringFreeAlgebra`)**:
-   Canonical sorted sparse polynomials in $\mathbb{N}[X_0, X_1, \dots]$ with $O(|p|+|q|)$ curried
-   structural merge, instantiated as a `FreeTheoryAlgebra Nat UFreeCommSemiringSetoid UCommSemiring`.
-2. **Universal `USetoidCommRing` Multivariate Normalizer (`uCommRingFreeAlgebra`)**:
-   Canonical sorted nonzero-signed sparse polynomials in $\mathbb{Z}[X_0, X_1, \dots]$ with
-   $O(|p|+|q|)$ curried structural merge, instantiated as a
-   `FreeTheoryAlgebra Nat UFreeCommRingSetoid USetoidCommRing`.
+1. **Graded-Lex Monomial Ordering (`uMonomCmp`) & Multiplication Compatibility**:
+   Compares total degree (`List.length`) first and breaks ties lexicographically, with a machine-checked
+   proof (`uMonomMul_preserves_gradedLex_lt`) that `uMonomMul m` strictly preserves `uMonomCmp` for
+   every sorted monomial `m`. Consequently, monomial-by-polynomial scaling (`uPosPolyScale`,
+   `uSignedPolyScale`) runs in $O(|q|)$ monomial merges with zero comparisons!
+2. **Universal `UCommSemiring` & `USetoidCommRing` Sparse Normalizers**:
+   - Addition (`uPosPolyAdd`, `uSignedPolyAdd`): $O(|p| + |q|)$ monomial comparisons (each $O(d_{\max})$).
+   - Monomial scaling (`uPosPolyScale`, `uSignedPolyScale`): $O(|q|)$ direct structural map.
+   - Multiplication (`uPosPolyMul`, `uSignedPolyMul`): $O(|p| \cdot |q| \log |p|)$ monomial comparisons
+     via structurally recursive binary carry-tree accumulation (`uMergeCarry` / `uFlushCarry`).
 -/
 
 namespace FieldLean.Core
@@ -99,7 +102,7 @@ def uMonomMul : List Nat → List Nat → List Nat
   | v :: vs, m2 => uMergeMonomStep v vs (uMonomMul vs) m2
 
 /-- Single-pass lexicographic comparison on sorted monomials `List Nat`. -/
-def uMonomCmp : List Nat → List Nat → Ordering
+def uMonomLexCmp : List Nat → List Nat → Ordering
   | [], []           => .eq
   | [], _ :: _       => .lt
   | _ :: _, []       => .gt
@@ -107,20 +110,243 @@ def uMonomCmp : List Nat → List Nat → Ordering
     match uNatCmp v w with
     | .lt => .lt
     | .gt => .gt
-    | .eq => uMonomCmp vs ws
+    | .eq => uMonomLexCmp vs ws
 
-theorem uMonomCmp_eq : ∀ {m1 m2 : List Nat}, uMonomCmp m1 m2 = .eq → m1 = m2
+theorem uMonomLexCmp_eq : ∀ {m1 m2 : List Nat}, uMonomLexCmp m1 m2 = .eq → m1 = m2
   | [], [], _           => rfl
   | [], _ :: _, h       => nomatch h
   | _ :: _, [], h       => nomatch h
   | v :: vs, w :: ws, h => by
-    unfold uMonomCmp at h
+    unfold uMonomLexCmp at h
     cases hvw : uNatCmp v w with
     | lt => rw [hvw] at h; exact nomatch h
     | gt => rw [hvw] at h; exact nomatch h
     | eq =>
       rw [hvw] at h
-      rw [uNatCmp_eq hvw, uMonomCmp_eq h]
+      rw [uNatCmp_eq hvw, uMonomLexCmp_eq h]
+
+/-- Graded-lexicographic monomial comparison: total degree (`length`) first, then lex. -/
+def uMonomCmp (m1 m2 : List Nat) : Ordering :=
+  match uNatCmp m1.length m2.length with
+  | .lt => .lt
+  | .gt => .gt
+  | .eq => uMonomLexCmp m1 m2
+
+theorem uMonomCmp_eq {m1 m2 : List Nat} (h : uMonomCmp m1 m2 = .eq) : m1 = m2 := by
+  unfold uMonomCmp at h
+  cases hlen : uNatCmp m1.length m2.length with
+  | lt => rw [hlen] at h; exact nomatch h
+  | gt => rw [hlen] at h; exact nomatch h
+  | eq => rw [hlen] at h; exact uMonomLexCmp_eq h
+
+/-- Single-variable sorted insertion into a monomial `List Nat`. -/
+def uMonomInsert (v : Nat) : List Nat → List Nat
+  | []      => [v]
+  | w :: ws =>
+    match uNatCmp v w with
+    | .gt => w :: uMonomInsert v ws
+    | _   => v :: w :: ws
+
+theorem uNatCmp_lt_iff : ∀ {a b : Nat}, uNatCmp a b = .lt ↔ a < b
+  | 0, 0         => ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+  | 0, b + 1     => ⟨(fun _ => Nat.zero_lt_succ b), (fun _ => rfl)⟩
+  | _ + 1, 0     => ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+  | a + 1, b + 1 =>
+    ⟨fun h => Nat.succ_lt_succ ((uNatCmp_lt_iff (a := a) (b := b)).mp h),
+     fun h => (uNatCmp_lt_iff (a := a) (b := b)).mpr (Nat.lt_of_succ_lt_succ h)⟩
+
+theorem uNatCmp_gt_iff : ∀ {a b : Nat}, uNatCmp a b = .gt ↔ b < a
+  | 0, 0         => ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+  | 0, _ + 1     => ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+  | a + 1, 0     => ⟨(fun _ => Nat.zero_lt_succ a), (fun _ => rfl)⟩
+  | a + 1, b + 1 =>
+    ⟨fun h => Nat.succ_lt_succ ((uNatCmp_gt_iff (a := a) (b := b)).mp h),
+     fun h => (uNatCmp_gt_iff (a := a) (b := b)).mpr (Nat.lt_of_succ_lt_succ h)⟩
+
+theorem uNatCmp_refl : ∀ a : Nat, uNatCmp a a = .eq
+  | 0     => rfl
+  | a + 1 => uNatCmp_refl a
+
+theorem uMonomInsert_length (v : Nat) : ∀ m : List Nat, (uMonomInsert v m).length = m.length + 1
+  | []      => rfl
+  | w :: ws => by
+    unfold uMonomInsert
+    cases uNatCmp v w with
+    | lt => rfl
+    | eq => rfl
+    | gt => exact congrArg Nat.succ (uMonomInsert_length v ws)
+
+theorem uMonomInsert_preserves_lex_lt (v : Nat) :
+    ∀ {m1 m2 : List Nat},
+      m1.length = m2.length →
+      uMonomLexCmp m1 m2 = .lt →
+      uMonomLexCmp (uMonomInsert v m1) (uMonomInsert v m2) = .lt
+  | [], [], _, h => nomatch h
+  | [], _ :: _, hlen, _ => nomatch hlen
+  | _ :: _, [], hlen, _ => nomatch hlen
+  | a :: as, b :: bs, hlen, hlt => by
+    have hlen' : as.length = bs.length := Nat.succ.inj hlen
+    unfold uMonomLexCmp at hlt
+    unfold uMonomInsert
+    cases hab : uNatCmp a b with
+    | gt => rw [hab] at hlt; exact nomatch hlt
+    | eq =>
+      rw [hab] at hlt
+      have heq : a = b := uNatCmp_eq hab
+      rw [heq]
+      cases hvb : uNatCmp v b with
+      | lt =>
+        unfold uMonomLexCmp; rw [uNatCmp_refl v]; unfold uMonomLexCmp; rw [uNatCmp_refl b]; exact hlt
+      | eq =>
+        unfold uMonomLexCmp; rw [uNatCmp_refl v]; unfold uMonomLexCmp; rw [uNatCmp_refl b]; exact hlt
+      | gt =>
+        unfold uMonomLexCmp; rw [uNatCmp_refl b]; exact uMonomInsert_preserves_lex_lt v hlen' hlt
+    | lt =>
+      have hab_lt : a < b := uNatCmp_lt_iff.mp hab
+      cases hva : uNatCmp v a with
+      | lt =>
+        have hvb : uNatCmp v b = .lt := uNatCmp_lt_iff.mpr (Nat.lt_trans (uNatCmp_lt_iff.mp hva) hab_lt)
+        rw [hvb]; unfold uMonomLexCmp; rw [uNatCmp_refl v]; unfold uMonomLexCmp; rw [hab]
+      | eq =>
+        have hveq : v = a := uNatCmp_eq hva
+        have hvb : uNatCmp v b = .lt := uNatCmp_lt_iff.mpr (hveq ▸ hab_lt)
+        rw [hvb]; unfold uMonomLexCmp; rw [uNatCmp_refl v]; unfold uMonomLexCmp; rw [hab]
+      | gt =>
+        have hav_lt : a < v := uNatCmp_gt_iff.mp hva
+        cases hvb : uNatCmp v b with
+        | lt => unfold uMonomLexCmp; rw [uNatCmp_lt_iff.mpr hav_lt]
+        | eq => unfold uMonomLexCmp; rw [uNatCmp_lt_iff.mpr hav_lt]
+        | gt => unfold uMonomLexCmp; rw [hab]
+
+theorem uMonomInsert_preserves_gradedLex_lt (v : Nat) {m1 m2 : List Nat}
+    (h : uMonomCmp m1 m2 = .lt) :
+    uMonomCmp (uMonomInsert v m1) (uMonomInsert v m2) = .lt := by
+  unfold uMonomCmp at h ⊢
+  rw [uMonomInsert_length v m1, uMonomInsert_length v m2]
+  cases hlen : uNatCmp m1.length m2.length with
+  | gt => rw [hlen] at h; exact nomatch h
+  | lt =>
+    have hlt' : uNatCmp (m1.length + 1) (m2.length + 1) = .lt := hlen
+    rw [hlt']
+  | eq =>
+    rw [hlen] at h
+    have hlen_eq : m1.length = m2.length := uNatCmp_eq hlen
+    have heq' : uNatCmp (m1.length + 1) (m2.length + 1) = .eq := hlen
+    rw [heq']
+    exact uMonomInsert_preserves_lex_lt v hlen_eq h
+
+def UAllGe (v : Nat) : List Nat → Prop
+  | []      => True
+  | w :: ws => v ≤ w ∧ UAllGe v ws
+
+def UHeadGe (v : Nat) : List Nat → Prop
+  | []     => True
+  | w :: _ => v ≤ w
+
+private theorem uMonomInsert_of_headGe {v : Nat} :
+    ∀ {m : List Nat}, UHeadGe v m → uMonomInsert v m = v :: m
+  | [], _ => rfl
+  | w :: _, hvw => by
+    unfold uMonomInsert
+    cases h : uNatCmp v w with
+    | lt => rfl
+    | eq => rfl
+    | gt => exact False.elim (Nat.not_lt_of_ge hvw (uNatCmp_gt_iff.mp h))
+
+private theorem uMonomMul_allGe_cons {v w : Nat} {vs ws : List Nat}
+    (hvs : UAllGe v vs) (hw : w < v) :
+    uMonomMul vs (w :: ws) = w :: uMonomMul vs ws := by
+  cases vs with
+  | nil => rfl
+  | cons u us =>
+    have hwu : w < u := Nat.lt_of_lt_of_le hw hvs.1
+    change (match uNatCmp u w with | .gt => w :: uMergeMonomStep u us (uMonomMul us) ws | _ => u :: uMonomMul us (w :: ws)) =
+           w :: uMergeMonomStep u us (uMonomMul us) ws
+    rw [uNatCmp_gt_iff.mpr hwu]
+
+private theorem uMonomMul_headGe {v : Nat} :
+    ∀ {m1 m2 : List Nat}, UHeadGe v m1 → UHeadGe v m2 → UHeadGe v (uMonomMul m1 m2)
+  | [], _, _, hm2 => hm2
+  | _ :: _, [], hvu, _ => hvu
+  | u :: _, w :: _, hvu, hvw => by
+    unfold uMonomMul uMergeMonomStep
+    cases uNatCmp u w with
+    | lt => exact hvu
+    | eq => exact hvu
+    | gt => exact hvw
+
+private theorem uMonomMul_step_eq_insert {v : Nat} {vs : List Nat} (hvs : UAllGe v vs) :
+    ∀ m2 : List Nat, uMonomMul (v :: vs) m2 = uMonomInsert v (uMonomMul vs m2)
+  | [] => by
+    have hmul_nil : ∀ l : List Nat, uMonomMul l [] = l
+      | [] => rfl
+      | _ :: _ => rfl
+    rw [hmul_nil (v :: vs), hmul_nil vs]
+    have hhd : UHeadGe v vs := match vs, hvs with | [], _ => trivial | _ :: _, ⟨h, _⟩ => h
+    exact (uMonomInsert_of_headGe hhd).symm
+  | w :: ws => by
+    have hhd_vs : UHeadGe v vs := match vs, hvs with | [], _ => trivial | _ :: _, ⟨h, _⟩ => h
+    change (match uNatCmp v w with | .gt => w :: uMergeMonomStep v vs (uMonomMul vs) ws | _ => v :: uMonomMul vs (w :: ws)) =
+           uMonomInsert v (uMonomMul vs (w :: ws))
+    cases hvw : uNatCmp v w with
+    | lt =>
+      have hvw_le : UHeadGe v (w :: ws) := Nat.le_of_lt (uNatCmp_lt_iff.mp hvw)
+      exact (uMonomInsert_of_headGe (uMonomMul_headGe hhd_vs hvw_le)).symm
+    | eq =>
+      have hvw_le : UHeadGe v (w :: ws) := by change v ≤ w; rw [uNatCmp_eq hvw]; exact Nat.le_refl w
+      exact (uMonomInsert_of_headGe (uMonomMul_headGe hhd_vs hvw_le)).symm
+    | gt =>
+      have hwv : w < v := uNatCmp_gt_iff.mp hvw
+      rw [uMonomMul_allGe_cons hvs hwv]
+      change w :: uMonomMul (v :: vs) ws =
+             match uNatCmp v w with | .gt => w :: uMonomInsert v (uMonomMul vs ws) | _ => v :: w :: uMonomMul vs ws
+      rw [hvw]
+      exact congrArg (w :: ·) (uMonomMul_step_eq_insert hvs ws)
+
+/-- Structural predicate certifying a monomial `List Nat` is sorted non-decreasingly. -/
+def UIsSortedMonom : List Nat → Prop
+  | []      => True
+  | v :: vs => UAllGe v vs ∧ UIsSortedMonom vs
+
+/-- **Graded-Lex Multiplication Compatibility (`uMonomMul_preserves_gradedLex_lt`)**:
+    For every sorted monomial `m`, multiplication `uMonomMul m` strictly preserves `uMonomCmp`,
+    certifying that `O(|q|)` direct-map scaling preserves strictly-sorted canonical normal forms! -/
+theorem uMonomMul_preserves_gradedLex_lt :
+    ∀ {m m1 m2 : List Nat},
+      UIsSortedMonom m →
+      uMonomCmp m1 m2 = .lt →
+      uMonomCmp (uMonomMul m m1) (uMonomMul m m2) = .lt
+  | [], _, _, _, h => h
+  | v :: vs, m1, m2, ⟨hvs, hsort⟩, h => by
+    rw [uMonomMul_step_eq_insert hvs m1, uMonomMul_step_eq_insert hvs m2]
+    exact uMonomInsert_preserves_gradedLex_lt v (uMonomMul_preserves_gradedLex_lt hsort h)
+
+/-- Structurally recursive binary carry-tree accumulator for $O(|p| \cdot |q| \log |p|)$ merge! -/
+def uMergeCarry {α : Type} (add : α → α → α) : α → List (Option α) → List (Option α)
+  | acc, []             => [some acc]
+  | acc, none :: rest   => some acc :: rest
+  | acc, some x :: rest => none :: uMergeCarry add (add x acc) rest
+
+def uFlushCarry {α : Type} (zero : α) (add : α → α → α) : List (Option α) → α
+  | []             => zero
+  | none :: rest   => uFlushCarry zero add rest
+  | some x :: rest => add x (uFlushCarry zero add rest)
+
+theorem eval_uMergeCarry {α : Type} {S : SetoidCarrier.{u}} (M : USetoidCommMonoid S)
+    (zero : α) (add : α → α → α) (eval : α → S.Carrier)
+    (heval_add : ∀ x y, S.equiv (eval (add x y)) (M.add (eval x) (eval y))) :
+    ∀ (a : α) (stk : List (Option α)),
+      S.equiv (eval (uFlushCarry zero add (uMergeCarry add a stk)))
+              (M.add (eval a) (eval (uFlushCarry zero add stk)))
+  | a, [] => heval_add a zero
+  | a, none :: rest => heval_add a (uFlushCarry zero add rest)
+  | a, some x :: rest =>
+    have ih := eval_uMergeCarry M zero add eval heval_add (add x a) rest
+    let ex := eval x; let ea := eval a; let er := eval (uFlushCarry zero add rest)
+    S.trans ih
+      (S.trans (M.add_congr (S.trans (heval_add x a) (M.add_comm ex ea)) (S.refl er))
+        (S.trans (M.add_assoc ea ex er)
+          (M.add_congr (S.refl ea) (S.symm (heval_add x (uFlushCarry zero add rest))))))
 
 /-- Evaluate a monomial `List Nat` in any `USetoidSemiring R`. -/
 def evalUMonom {S : SetoidCarrier.{u}} (R : USetoidSemiring S) (ρ : Nat → S.Carrier) :
@@ -218,15 +444,21 @@ def uPosPolyAdd : List (Nat × List Nat) → List (Nat × List Nat) → List (Na
   | [], q            => q
   | (k1, m1) :: ps, q => uMergePosStep k1 m1 ps (uPosPolyAdd ps) q
 
+/-- $O(|q|)$ direct structural monomial scaling (zero comparisons via graded-lex compatibility!). -/
 def uPosPolyScale (k : Nat) (m : List Nat) :
     List (Nat × List Nat) → List (Nat × List Nat)
   | []               => []
-  | (k', m') :: rest =>
-    uPosPolyAdd [(k * k' + k + k', uMonomMul m m')] (uPosPolyScale k m rest)
+  | (k', m') :: rest => (k * k' + k + k', uMonomMul m m') :: uPosPolyScale k m rest
 
-def uPosPolyMul : List (Nat × List Nat) → List (Nat × List Nat) → List (Nat × List Nat)
-  | [], _           => []
-  | (k, m) :: ps, q => uPosPolyAdd (uPosPolyScale k m q) (uPosPolyMul ps q)
+def uPosPolyMulAcc :
+    List (Nat × List Nat) → List (Nat × List Nat) → List (Option (List (Nat × List Nat))) →
+    List (Nat × List Nat)
+  | [], _, stk           => uFlushCarry [] uPosPolyAdd stk
+  | (k, m) :: ps, q, stk => uPosPolyMulAcc ps q (uMergeCarry uPosPolyAdd (uPosPolyScale k m q) stk)
+
+/-- $O(|p| \cdot |q| \log |p|)$ carry-tree polynomial multiplication (100% structural recursion). -/
+def uPosPolyMul (p q : List (Nat × List Nat)) : List (Nat × List Nat) :=
+  uPosPolyMulAcc p q []
 
 def evalUPosTerm {S : SetoidCarrier.{u}} (R : USetoidSemiring S) (ρ : Nat → S.Carrier)
     (k : Nat) (m : List Nat) : S.Carrier :=
@@ -287,26 +519,46 @@ theorem evalUPosPoly_scale {S : SetoidCarrier.{u}} (R : UCommSemiring S)
   | [] => S.symm (R.mul_zero _)
   | (k', m') :: qs =>
     let RS := R.toUSetoidSemiring
-    have hhead : S.equiv (evalUPosPoly RS ρ [(k * k' + k + k', uMonomMul m m')])
+    have hhead : S.equiv (evalUPosTerm RS ρ (k * k' + k + k') (uMonomMul m m'))
                          (R.mul (evalUPosTerm RS ρ k m) (evalUPosTerm RS ρ k' m')) :=
-      S.trans (R.add_zero _)
-        (S.trans (R.mul_congr (unatCastPos_mul RS k k') (evalUMonom_mul R ρ m m'))
-                 (uCommSemiring_mul4_swap R (unatCastPos RS k) (unatCastPos RS k')
-                                            (evalUMonom RS ρ m) (evalUMonom RS ρ m')))
-    S.trans (evalUPosPoly_add R ρ [(k * k' + k + k', uMonomMul m m')] (uPosPolyScale k m qs))
-      (S.trans (R.add_congr hhead (evalUPosPoly_scale R ρ k m qs))
-               (S.symm (R.left_distrib _ _ _)))
+      S.trans (R.mul_congr (unatCastPos_mul RS k k') (evalUMonom_mul R ρ m m'))
+              (uCommSemiring_mul4_swap R (unatCastPos RS k) (unatCastPos RS k')
+                                         (evalUMonom RS ρ m) (evalUMonom RS ρ m'))
+    S.trans (R.add_congr hhead (evalUPosPoly_scale R ρ k m qs))
+            (S.symm (R.left_distrib _ _ _))
+
+theorem evalUPosPoly_mulAcc {S : SetoidCarrier.{u}} (R : UCommSemiring S)
+    (ρ : Nat → S.Carrier) :
+    ∀ (p q : List (Nat × List Nat)) (stk : List (Option (List (Nat × List Nat)))),
+      S.equiv (evalUPosPoly R.toUSetoidSemiring ρ (uPosPolyMulAcc p q stk))
+              (R.add (R.mul (evalUPosPoly R.toUSetoidSemiring ρ p) (evalUPosPoly R.toUSetoidSemiring ρ q))
+                     (evalUPosPoly R.toUSetoidSemiring ρ (uFlushCarry [] uPosPolyAdd stk)))
+  | [], q, _ =>
+    S.symm (S.trans (R.add_congr (R.zero_mul (evalUPosPoly R.toUSetoidSemiring ρ q)) (S.refl _))
+                    (R.zero_add _))
+  | (k, m) :: ps, q, stk =>
+    let RS := R.toUSetoidSemiring
+    let sc := uPosPolyScale k m q
+    let eq := evalUPosPoly RS ρ q
+    let eps := evalUPosPoly RS ρ ps
+    let et := evalUPosTerm RS ρ k m
+    let ef := evalUPosPoly RS ρ (uFlushCarry [] uPosPolyAdd stk)
+    have ih := evalUPosPoly_mulAcc R ρ ps q (uMergeCarry uPosPolyAdd sc stk)
+    have hcarry := eval_uMergeCarry R.toUSetoidCommMonoid [] uPosPolyAdd (evalUPosPoly RS ρ)
+      (evalUPosPoly_add R ρ) sc stk
+    S.trans ih
+      (S.trans (R.add_congr (S.refl (R.mul eps eq))
+                 (S.trans hcarry (R.add_congr (evalUPosPoly_scale R ρ k m q) (S.refl ef))))
+        (S.trans (S.symm (R.add_assoc (R.mul eps eq) (R.mul et eq) ef))
+          (R.add_congr
+            (S.trans (R.add_comm (R.mul eps eq) (R.mul et eq)) (S.symm (R.right_distrib et eps eq)))
+            (S.refl ef))))
 
 theorem evalUPosPoly_mul {S : SetoidCarrier.{u}} (R : UCommSemiring S)
-    (ρ : Nat → S.Carrier) :
-    ∀ (p q : List (Nat × List Nat)),
-      S.equiv (evalUPosPoly R.toUSetoidSemiring ρ (uPosPolyMul p q))
-              (R.mul (evalUPosPoly R.toUSetoidSemiring ρ p) (evalUPosPoly R.toUSetoidSemiring ρ q))
-  | [], q => S.symm (R.zero_mul (evalUPosPoly R.toUSetoidSemiring ρ q))
-  | (k, m) :: ps, q =>
-    S.trans (evalUPosPoly_add R ρ (uPosPolyScale k m q) (uPosPolyMul ps q))
-      (S.trans (R.add_congr (evalUPosPoly_scale R ρ k m q) (evalUPosPoly_mul R ρ ps q))
-               (S.symm (R.right_distrib _ _ _)))
+    (ρ : Nat → S.Carrier) (p q : List (Nat × List Nat)) :
+    S.equiv (evalUPosPoly R.toUSetoidSemiring ρ (uPosPolyMul p q))
+            (R.mul (evalUPosPoly R.toUSetoidSemiring ρ p) (evalUPosPoly R.toUSetoidSemiring ρ q)) :=
+  S.trans (evalUPosPoly_mulAcc R ρ p q []) (R.add_zero _)
 
 /-- Open syntactic polynomial AST over `UCommSemiring`. -/
 inductive USemiringExpr : Type
@@ -487,17 +739,23 @@ def uSignedPolyNeg : List (Bool × Nat × List Nat) → List (Bool × Nat × Lis
   | []                  => []
   | (neg, k, m) :: rest => (!neg, k, m) :: uSignedPolyNeg rest
 
+/-- $O(|q|)$ direct structural signed monomial scaling (zero comparisons via graded-lex!). -/
 def uSignedPolyScale (neg : Bool) (k : Nat) (m : List Nat) :
     List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat)
   | [] => []
   | (neg', k', m') :: rest =>
-    uSignedPolyAdd [(xor neg neg', k * k' + k + k', uMonomMul m m')]
-      (uSignedPolyScale neg k m rest)
+    (xor neg neg', k * k' + k + k', uMonomMul m m') :: uSignedPolyScale neg k m rest
 
-def uSignedPolyMul :
-    List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat)
-  | [], _                => []
-  | (neg, k, m) :: ps, q => uSignedPolyAdd (uSignedPolyScale neg k m q) (uSignedPolyMul ps q)
+def uSignedPolyMulAcc :
+    List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat) →
+    List (Option (List (Bool × Nat × List Nat))) → List (Bool × Nat × List Nat)
+  | [], _, stk                => uFlushCarry [] uSignedPolyAdd stk
+  | (neg, k, m) :: ps, q, stk =>
+    uSignedPolyMulAcc ps q (uMergeCarry uSignedPolyAdd (uSignedPolyScale neg k m q) stk)
+
+/-- $O(|p| \cdot |q| \log |p|)$ carry-tree signed polynomial multiplication (100% structural). -/
+def uSignedPolyMul (p q : List (Bool × Nat × List Nat)) : List (Bool × Nat × List Nat) :=
+  uSignedPolyMulAcc p q []
 
 def evalUSignedTerm {S : SetoidCarrier.{u}} (R : USetoidCommRing S) (ρ : Nat → S.Carrier)
     (neg : Bool) (k : Nat) (m : List Nat) : S.Carrier :=
@@ -596,30 +854,47 @@ theorem evalUSignedPoly_scale {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
   | (neg', k', m') :: qs =>
     let CS := R.toUCommSemiring
     have hhead : S.equiv
-        (evalUSignedPoly R ρ [(xor neg neg', k * k' + k + k', uMonomMul m m')])
+        (evalUSignedTerm R ρ (xor neg neg') (k * k' + k + k') (uMonomMul m m'))
         (R.mul (evalUSignedTerm R ρ neg k m) (evalUSignedTerm R ρ neg' k' m')) :=
-      S.trans (R.add_zero _)
-        (S.trans
-          (R.mul_congr (evalUSignedCoeff_mul R neg k neg' k') (evalUMonom_mul CS ρ m m'))
-          (uCommSemiring_mul4_swap CS (evalUSignedCoeff R neg k) (evalUSignedCoeff R neg' k')
-                                      (evalUMonom R.toUSetoidSemiring ρ m)
-                                      (evalUMonom R.toUSetoidSemiring ρ m')))
-    S.trans
-      (evalUSignedPoly_add R ρ [(xor neg neg', k * k' + k + k', uMonomMul m m')]
-        (uSignedPolyScale neg k m qs))
-      (S.trans (R.add_congr hhead (evalUSignedPoly_scale R ρ neg k m qs))
-               (S.symm (R.left_distrib _ _ _)))
+      S.trans
+        (R.mul_congr (evalUSignedCoeff_mul R neg k neg' k') (evalUMonom_mul CS ρ m m'))
+        (uCommSemiring_mul4_swap CS (evalUSignedCoeff R neg k) (evalUSignedCoeff R neg' k')
+                                    (evalUMonom R.toUSetoidSemiring ρ m)
+                                    (evalUMonom R.toUSetoidSemiring ρ m'))
+    S.trans (R.add_congr hhead (evalUSignedPoly_scale R ρ neg k m qs))
+            (S.symm (R.left_distrib _ _ _))
+
+theorem evalUSignedPoly_mulAcc {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
+    (ρ : Nat → S.Carrier) :
+    ∀ (p q : List (Bool × Nat × List Nat)) (stk : List (Option (List (Bool × Nat × List Nat)))),
+      S.equiv (evalUSignedPoly R ρ (uSignedPolyMulAcc p q stk))
+              (R.add (R.mul (evalUSignedPoly R ρ p) (evalUSignedPoly R ρ q))
+                     (evalUSignedPoly R ρ (uFlushCarry [] uSignedPolyAdd stk)))
+  | [], q, _ =>
+    S.symm (S.trans (R.add_congr (R.zero_mul (evalUSignedPoly R ρ q)) (S.refl _))
+                    (R.zero_add _))
+  | (neg, k, m) :: ps, q, stk =>
+    let sc := uSignedPolyScale neg k m q
+    let eq := evalUSignedPoly R ρ q
+    let eps := evalUSignedPoly R ρ ps
+    let et := evalUSignedTerm R ρ neg k m
+    let ef := evalUSignedPoly R ρ (uFlushCarry [] uSignedPolyAdd stk)
+    have ih := evalUSignedPoly_mulAcc R ρ ps q (uMergeCarry uSignedPolyAdd sc stk)
+    have hcarry := eval_uMergeCarry R.toUSetoidCommMonoid [] uSignedPolyAdd (evalUSignedPoly R ρ)
+      (evalUSignedPoly_add R ρ) sc stk
+    S.trans ih
+      (S.trans (R.add_congr (S.refl (R.mul eps eq))
+                 (S.trans hcarry (R.add_congr (evalUSignedPoly_scale R ρ neg k m q) (S.refl ef))))
+        (S.trans (S.symm (R.add_assoc (R.mul eps eq) (R.mul et eq) ef))
+          (R.add_congr
+            (S.trans (R.add_comm (R.mul eps eq) (R.mul et eq)) (S.symm (R.right_distrib et eps eq)))
+            (S.refl ef))))
 
 theorem evalUSignedPoly_mul {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
-    (ρ : Nat → S.Carrier) :
-    ∀ (p q : List (Bool × Nat × List Nat)),
-      S.equiv (evalUSignedPoly R ρ (uSignedPolyMul p q))
-              (R.mul (evalUSignedPoly R ρ p) (evalUSignedPoly R ρ q))
-  | [], q => S.symm (R.zero_mul (evalUSignedPoly R ρ q))
-  | (neg, k, m) :: ps, q =>
-    S.trans (evalUSignedPoly_add R ρ (uSignedPolyScale neg k m q) (uSignedPolyMul ps q))
-      (S.trans (R.add_congr (evalUSignedPoly_scale R ρ neg k m q) (evalUSignedPoly_mul R ρ ps q))
-               (S.symm (R.right_distrib _ _ _)))
+    (ρ : Nat → S.Carrier) (p q : List (Bool × Nat × List Nat)) :
+    S.equiv (evalUSignedPoly R ρ (uSignedPolyMul p q))
+            (R.mul (evalUSignedPoly R ρ p) (evalUSignedPoly R ρ q)) :=
+  S.trans (evalUSignedPoly_mulAcc R ρ p q []) (R.add_zero _)
 
 /-- Open syntactic polynomial AST over `USetoidCommRing`. -/
 inductive URingExpr : Type

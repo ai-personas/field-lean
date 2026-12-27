@@ -153,7 +153,7 @@ abstract: >-
   implicit midpoint solver, charge-controlled nonlinear-capacitance Itoh-Abe discrete-
   gradient energy balance, zero-leakage g_min=0 T^2-horizon & graph-Poincare linear-T
   C^3 -> O(h^2) Taylor convergence), ring-polymorphic
-  Setoid CW chain homotopy equivalence towers over m177_CommRingCore R (Int subdivided
+  Setoid CW chain homotopy equivalence towers over smc_CommRingCore R (Int subdivided
   RP^2 torsion) & general-(n, E) Kirchhoff Matrix-Tree / two-tree effective-resistance
   ratio theory (KirchhoffMatrixTreeHomology), end-to-end HwGraphIr-to-UInt8 SKY130 positive-spacing
   DRC, centered via-cut enclosure, tag-blind geometric LVS & PROPATTR/PROPVALUE + SREF

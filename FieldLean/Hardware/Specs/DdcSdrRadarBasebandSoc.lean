@@ -10,7 +10,7 @@ Gray `CDC` `SPI` FIFO) + `50 Ohm` Zobel/Antoniou RF Front-End + Dual `12-Bit` `S
 -/
 
 namespace AxiomaticCircuits
-namespace M189SyncMixedSocSpecs
+namespace SyncMixedSocSpecs
 
 def ddc_clock_target : ClockTimingTargetSpec where
   f_clk_mhz := 125
@@ -142,19 +142,19 @@ theorem spec_sync_ddc_sdr_radar_baseband_soc_certificate :
 /-- `Module_189` STA setup closure duality + Balanced `H`-tree (`L = 4`, `16` leaves) zero nominal skew signoff. -/
 theorem spec_sync_ddc_sdr_radar_baseband_soc_sta_cts_signoff.{u}
     {F : Type u} [OrderedField F] [DecidableRel ((· ≤ ·) : F → F → Prop)]
-    {N : Nat} (G : m189c_StaTimingDag F N)
-    (r c : F) (lvlSpec : Nat → m189d_HTreeLevelSpec F) (C_sink : F)
+    {N : Nat} (G : syncSta_StaTimingDag F N)
+    (r c : F) (lvlSpec : Nat → syncCts_HTreeLevelSpec F) (C_sink : F)
     (s1 s2 : Fin spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels → Bool) :
-    (((0 : F) ≤ m189c_staSetupSlack G N) ↔
-      (∀ p : m189c_DagPath G 0 N,
-        G.tClkToQMax + m189c_pathCombDelayMax G p + G.tSetup + G.tUncert ≤
+    (((0 : F) ≤ syncSta_staSetupSlack G N) ↔
+      (∀ p : syncSta_DagPath G 0 N,
+        G.tClkToQMax + syncSta_pathCombDelayMax G p + G.tSetup + G.tUncert ≤
           G.tClk + (G.tCap - G.tLaunch))) ∧
-    (m189d_sinkElmoreDelay r c spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels
-        (m189d_buildBalancedHTree lvlSpec C_sink spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels) s1 -
-      m189d_sinkElmoreDelay r c spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels
-        (m189d_buildBalancedHTree lvlSpec C_sink spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels) s2 = 0) :=
-  ⟨(m189_dag_static_timing_analysis_arrival_required_slack_duality_theorem G).2.2.2,
-   ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
+    (syncCts_sinkElmoreDelay r c spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels
+        (syncCts_buildBalancedHTree lvlSpec C_sink spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels) s1 -
+      syncCts_sinkElmoreDelay r c spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels
+        (syncCts_buildBalancedHTree lvlSpec C_sink spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels) s2 = 0) :=
+  ⟨(sync_dag_static_timing_analysis_arrival_required_slack_duality_theorem G).2.2.2,
+   ((sync_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := F)).2.1
       r c lvlSpec C_sink spec_sync_ddc_sdr_radar_baseband_soc.clock_timing.htree_levels s1 s2).2⟩
 
 
@@ -177,7 +177,7 @@ def ddc_stage_dmin : Nat → FieldLeanRat
   | _ => qNat 130
 
 /-- Concrete `4`-stage `125 MHz` (`8000 ps` period) `FieldLeanRat` STA timing DAG for DDC SoC. -/
-def ddc_concrete_sta_dag : m189c_StaTimingDag FieldLeanRat 4 :=
+def ddc_concrete_sta_dag : syncSta_StaTimingDag FieldLeanRat 4 :=
   mkConcreteStaChain 4 ddc_stage_dmax ddc_stage_dmin
     (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80)
 
@@ -191,19 +191,19 @@ theorem ddc_concrete_sta_cts_closure
     let G := ddc_concrete_sta_dag
     let p := mkConcreteStaPath 4 ddc_stage_dmax ddc_stage_dmin
                (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80) 4 (Nat.le_refl 4)
-    let combMax := m189c_pathCombDelayMax G p
-    let combMin := m189c_pathCombDelayMin G p
+    let combMax := syncSta_pathCombDelayMax G p
+    let combMin := syncSta_pathCombDelayMin G p
     let lvlSpec := mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr
-    let tree := m189d_buildBalancedHTree lvlSpec C_sink 4
+    let tree := syncCts_buildBalancedHTree lvlSpec C_sink 4
     combMax = qNat 5350 ∧
     combMin = qNat 580 ∧
     (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) = qNat 2250 ∧
     qNat 0 < (G.tClk - G.tUncert - G.tSetup) - (G.tClkToQMax + combMax) ∧
     (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) = qNat 440 ∧
     qNat 0 < (G.tClkToQMin + combMin) - (G.tHold + G.tUncert) ∧
-    m189d_sinkElmoreDelay r c 4 tree s1 - m189d_sinkElmoreDelay r c 4 tree s2 = 0 := by
+    syncCts_sinkElmoreDelay r c 4 tree s1 - syncCts_sinkElmoreDelay r c 4 tree s2 = 0 := by
   dsimp only [ddc_concrete_sta_dag]
-  have hmax : m189c_pathCombDelayMax
+  have hmax : syncSta_pathCombDelayMax
       (mkConcreteStaChain 4 ddc_stage_dmax ddc_stage_dmin
         (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80))
       (mkConcreteStaPath 4 ddc_stage_dmax ddc_stage_dmin
@@ -211,7 +211,7 @@ theorem ddc_concrete_sta_cts_closure
       qNat 5350 := by
     rw [mkConcreteStaChain_pathCombDelayMax]
     rfl
-  have hmin : m189c_pathCombDelayMin
+  have hmin : syncSta_pathCombDelayMin
       (mkConcreteStaChain 4 ddc_stage_dmax ddc_stage_dmin
         (qNat 0) (qNat 200) (qNat 60) (qNat 8000) (qNat 0) (qNat 120) (qNat 120) (qNat 80))
       (mkConcreteStaPath 4 ddc_stage_dmax ddc_stage_dmin
@@ -231,7 +231,7 @@ theorem ddc_concrete_sta_cts_closure
     have h2 : qNat 120 + qNat 80 = qNat 200 := rfl
     rw [h1, h2]; rfl
   have hskew :=
-    ((m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := FieldLeanRat)).2.1
+    ((sync_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew (F := FieldLeanRat)).2.1
       r c (mkConcreteHTreeLevelSpec armLen true R_buf C_buf t_intr) C_sink 4 s1 s2).2
   refine ⟨hmax, hmin, ?_, ?_, ?_, ?_, hskew⟩
   · rw [hmax]; dsimp only [mkConcreteStaChain]; exact hsetup
@@ -310,5 +310,5 @@ theorem ddc_symmetric_fir_mpair_quadrature_cancellation {F : Type} [OrderedField
   exact ⟨hmain, congrArg ComplexExt.im hmain⟩
 
 
-end M189SyncMixedSocSpecs
+end SyncMixedSocSpecs
 end AxiomaticCircuits

@@ -1410,7 +1410,7 @@ theorem shared_567_p185e_nat_lt_trans {a b c : Nat} (hab : a < b) (hbc : b < c) 
     (fun {_} _ ih => Nat.le.step ih)
     c hbc
 
-theorem _root_.AxiomaticCircuits.m192s17_nat_mul_pos {a b : Nat} (ha : 0 < a) (hb : 0 < b) : 0 < a * b := by
+theorem _root_.AxiomaticCircuits.pohS17_nat_mul_pos {a b : Nat} (ha : 0 < a) (hb : 0 < b) : 0 < a * b := by
   cases a with
   | zero => exact nomatch ha
   | succ a =>

@@ -13,9 +13,9 @@ MODULE 179: `GF5` (`𝔽₅`) 5-PHASE POLYPHASE QUADRATURE COMMUTATION & DISCRET
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L80`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L80) | `m179_f3_no_galois_chiral_pumping_nogo` | **Theorem 179.1 (`m179_f3_no_galois_chiral_pumping_nogo`)**: **Constructive `N = 3` (`𝔽₃`) Algebraic No-Go Theorem**: Because `-1` is NOT a square in `𝔽₃`… |
-| [`L108`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L108) | `m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy` | **Theorem 179.2 (`m179_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy`)**… |
-| [`L205`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L205) | `m179_gf5_bilateral_vortex_sump_and_clean_core` | **Theorem 179.3 (`m179_gf5_bilateral_vortex_sump_and_clean_core`)**: **Spontaneous Bilateral Brine-Sump Vortex & Zero-Field Clean-Water Core**: Under the… |
-| [`L314`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L314) | `m179_ambipolar_cation_anion_unidirectional_lorentz_ratchet` | **Theorem 179.4 (`m179_ambipolar_cation_anion_unidirectional_lorentz_ratchet`)**: **Microscopic Cation + Anion Co-Directional Sweep Theorem**: Why BOTH… |
+| [`L80`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L80) | `gv_f3_no_galois_chiral_pumping_nogo` | **Theorem 179.1 (`gv_f3_no_galois_chiral_pumping_nogo`)**: **Constructive `N = 3` (`𝔽₃`) Algebraic No-Go Theorem**: Because `-1` is NOT a square in `𝔽₃`… |
+| [`L108`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L108) | `gv_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy` | **Theorem 179.2 (`gv_gf5_galois_quadrature_orthogonality_and_zero_dump_isoenergy`)**… |
+| [`L205`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L205) | `gv_gf5_bilateral_vortex_sump_and_clean_core` | **Theorem 179.3 (`gv_gf5_bilateral_vortex_sump_and_clean_core`)**: **Spontaneous Bilateral Brine-Sump Vortex & Zero-Field Clean-Water Core**: Under the 4-step… |
+| [`L314`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L314) | `gv_ambipolar_cation_anion_unidirectional_lorentz_ratchet` | **Theorem 179.4 (`gv_ambipolar_cation_anion_unidirectional_lorentz_ratchet`)**: **Microscopic Cation + Anion Co-Directional Sweep Theorem**: Why BOTH positive… |
 | [`L340`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L340) | `polyphase5_zero_dc_mean` | Zero net DC mean for any balanced 5-phase symmetric AC sequence `v : Fin 5 → F` summing to `0`. |
 | [`L348`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean#L348) | `quad5_constant_power_envelope` | Constant 2-phase quadrature power envelope: if `sq c + sq s = 1` and `sq u + sq w = sq V0`, then the rotated quadrature pair `(c*u - s*w, s*u + c*w)`… |

@@ -21,8 +21,8 @@ UNIFIED 10-TRACK CROSS-DOMAIN SYNTHESIS ROOT (`FieldLean.Emergent.CrossAll`)
 ================================================================================
 Unifies all 10 cross-domain synthesis modules (`Cross01` through `Cross10`),
 composing `FieldLean.Emergent.LiftAll` (ring-polymorphic base-change and Hasse
-2-jet sensitivity lifting over `m177_CommRingCore R`, `[NonOrderedField K]`,
-`GF5`, and `m186d_Jet2`) with `M190` photovoltaic suites (`S01–S10`) and
+2-jet sensitivity lifting over `smc_CommRingCore R`, `[NonOrderedField K]`,
+`GF5`, and `cotsJet_Jet2`) with `M190` photovoltaic suites (`S01–S10`) and
 `M191` 2D/3D/4D/N-D circuit topology (`T01–T20`).
 ================================================================================
 -/
@@ -30,13 +30,13 @@ composing `FieldLean.Emergent.LiftAll` (ring-polymorphic base-change and Hasse
 /-- **10-Track Universal `LiftAll × M190 Solar × M191 Topology` Master Capstone**:
     Composes verified multi-carrier results across all 10 cross-domain synthesis
     tracks (`Cross01` through `Cross10`) simultaneously over `[NonOrderedField K]`,
-    `GF5`, `TropNat`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`:
+    `GF5`, `TropNat`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`:
     1. `Cross01`: Weil 2-jet chiral Cayley solar circulator cold-sky mismatch leakage
        and 3D non-Bloch NHSE `(1,1,1)` oblique first-order skin-drift cancellation;
     2. `Cross02`: `RP²` Weil 2-jet open-torsion complex (`Lift04`) with 5-phase
-       `m186d_Jet2 GF5` electrodynamic dust-shield homopolar torsion annihilation;
+       `cotsJet_Jet2 GF5` electrodynamic dust-shield homopolar torsion annihilation;
     3. `Cross03`: Diurnal Janus PV-TR `Lift05` 2-jet trajectory conservation with
-       rank-2/3 fracton monopole, dipole, and quadrupole conservation in `m186d_Jet2 GF5`;
+       rank-2/3 fracton monopole, dipole, and quadrupole conservation in `cotsJet_Jet2 GF5`;
     4. `Cross04`: Quaternion-to-4D-Clifford `t12_H4D` 2-jet isomorphism, chiral
        anticommutation, and SSH grain-boundary zero-mode coupled to `Lift08` MOSFET-UQETM;
     5. `Cross05`: `ε³ = 0` infinitesimal inductive link filtration (degree-2 Hopf `.d2`
@@ -45,7 +45,7 @@ composing `FieldLean.Emergent.LiftAll` (ring-polymorphic base-change and Hasse
        bijection between `GF5³` 3D Weyl null-cone modes and `Lift01` `Jet2 GF5` nilpotents;
     7. `Cross07`: Exact `⟨1, 0, 0⟩` Weil 2-jet unimodularity of Chebyshev-Cassini and
        Stern-Brocot MPPT trees + `{7,3}` / `{4,3,5}` hyperbolic boundary dominance;
-    8. `Cross08`: All-order `m186d_Jet2 GF5` elliptic `J_rot` cellular sheaf `H⁰ = {0}`
+    8. `Cross08`: All-order `cotsJet_Jet2 GF5` elliptic `J_rot` cellular sheaf `H⁰ = {0}`
        DC pinhole firewall + 4-phase Gingell quadrature SBSP polarization filter;
     9. `Cross09`: All-order `(val, d1, d2)` Weil 2-jet `N`-D star-to-clique Calderón `DtN`
        multi-port power indistinguishability + 4-tier Thue-Morse `M190.S07` chopper equivalence;
@@ -53,26 +53,26 @@ composing `FieldLean.Emergent.LiftAll` (ring-polymorphic base-change and Hasse
         characteristic invariance (`χ(Q_d) = ⟨1,0,0⟩ ≠ ⟨0,0,0⟩ = χ(T^{d+1})`). -/
 theorem cross_all_lift_solar_topology_ten_track_master_capstone
     (K : Type u) [NonOrderedField K]
-    (τ5 : m186d_Jet2 GF5)
-    (p_q q_q : m190_s10_Quat (m186d_Jet2 K))
-    (v16 : t12_Vec16 (m186d_Jet2 K))
-    (v8 : t02_Vec8 (m186d_Jet2 K))
-    (κ_br : m186d_Jet2 K) (δ1_br δ2_br δ3_br : K) (rest_br : List (m186d_Jet2 K))
-    (κ_hyp : m186d_Jet2 K) (n_hyp : Nat) (sb_path : List Bool)
-    (Δ1_sh Δ2_sh : t19_Mat2 GF5) (x_sh : t19_SqC0 (m186d_Jet2 GF5))
-    (N_dtn : Nat) (g_dtn : Fin N_dtn → m186d_Jet2 K)
+    (τ5 : cotsJet_Jet2 GF5)
+    (p_q q_q : pv_s10_Quat (cotsJet_Jet2 K))
+    (v16 : t12_Vec16 (cotsJet_Jet2 K))
+    (v8 : t02_Vec8 (cotsJet_Jet2 K))
+    (κ_br : cotsJet_Jet2 K) (δ1_br δ2_br δ3_br : K) (rest_br : List (cotsJet_Jet2 K))
+    (κ_hyp : cotsJet_Jet2 K) (n_hyp : Nat) (sb_path : List Bool)
+    (Δ1_sh Δ2_sh : t19_Mat2 GF5) (x_sh : t19_SqC0 (cotsJet_Jet2 GF5))
+    (N_dtn : Nat) (g_dtn : Fin N_dtn → cotsJet_Jet2 K)
     (hG_dtn : (univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) N_dtn g_dtn).val ≠ 0)
     (d_dim : Nat) :
     let CK := univNoFToCommRingCore K
     let JK := disc_ringJet2CommRingCore CK
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
     -- (1) Cross01: Chiral Cayley solar circulator non-reciprocity & 3D NHSE oblique skin witness
-    (let S5 := m190_s01_chiralCirculatorS J5
-     S5 m190_s01_Port3.p2 m190_s01_Port3.p1 ≠ S5 m190_s01_Port3.p1 m190_s01_Port3.p2 ∧
+    (let S5 := pv_s01_chiralCirculatorS J5
+     S5 pv_s01_Port3.p2 pv_s01_Port3.p1 ≠ S5 pv_s01_Port3.p1 pv_s01_Port3.p2 ∧
      (∀ m : Nat,
        (t08_gauge3D J5 ⟨GF5.z1, GF5.z1, GF5.z0⟩ ⟨GF5.z1, GF5.z2, GF5.z0⟩
          ⟨GF5.z1, GF5.z2, GF5.z0⟩ m m m).d1 = GF5.z0)) ∧
-    -- (2) Cross02: 5-phase m186d_Jet2 GF5 dust-shield cancellation of RP^2 open-torsion leakage
+    -- (2) Cross02: 5-phase cotsJet_Jet2 GF5 dust-shield cancellation of RP^2 open-torsion leakage
     (cross02_sum5 J5
       (fun _ => (cross02_rp2TorsionComplex J5).torsionOp (fun _ => τ5) ⟨0, Nat.zero_lt_one⟩) =
       J5.zero ∧
@@ -80,21 +80,21 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
     -- (3) Cross03: Fracton monopole/dipole/quadrupole + Fermat-Boltzmann diurnal closure in Jet2 GF5
     (cross03_cumFractonMonopole J5 (fun _ => cross03_gf5Jet2Flux) 4 = J5.zero ∧
      cross03_gf5Jet2BoltzmannExp 4 = J5.one) ∧
-    -- (4) Cross04: Quaternion-to-4D-Clifford square, p_q*q_q norm scaling, chiral anticommutation & 3D octupole reduction on v8 over m186d_Jet2 K
+    -- (4) Cross04: Quaternion-to-4D-Clifford square, p_q*q_q norm scaling, chiral anticommutation & 3D octupole reduction on v8 over cotsJet_Jet2 K
     (t12_H4D JK q_q.w q_q.x q_q.y q_q.z (t12_H4D JK q_q.w q_q.x q_q.y q_q.z v16) =
-      t12_v16_smul JK (m190_s10_quatNormSq JK q_q) v16 ∧
-     (let pq := m190_s10_quatMul JK p_q q_q
+      t12_v16_smul JK (pv_s10_quatNormSq JK q_q) v16 ∧
+     (let pq := pv_s10_quatMul JK p_q q_q
       t12_H4D JK pq.w pq.x pq.y pq.z (t12_H4D JK pq.w pq.x pq.y pq.z v16) =
-        t12_v16_smul JK (JK.mul (m190_s10_quatNormSq JK p_q) (m190_s10_quatNormSq JK q_q)) v16) ∧
+        t12_v16_smul JK (JK.mul (pv_s10_quatNormSq JK p_q) (pv_s10_quatNormSq JK q_q)) v16) ∧
      t12_v16_add JK (t12_Gch4 JK (t12_H4D JK q_q.w q_q.x q_q.y q_q.z v16))
                     (t12_H4D JK q_q.w q_q.x q_q.y q_q.z (t12_Gch4 JK v16)) =
       t12_v16_zero JK ∧
      t02_oct_H JK q_q.x q_q.y q_q.z (t02_oct_H JK q_q.x q_q.y q_q.z v8) =
-      t02_v8_smul JK (m190_s10_quatNormSq JK ⟨JK.zero, q_q.x, q_q.y, q_q.z⟩) v8) ∧
+      t02_v8_smul JK (pv_s10_quatNormSq JK ⟨JK.zero, q_q.x, q_q.y, q_q.z⟩) v8) ∧
     -- (5) Cross05: eps^3 = 0 infinitesimal link filtration (Hopf .d2 vs Borromean/Brunnian zero)
-    (let m1 : m186d_Jet2 K := ⟨CK.zero, δ1_br, CK.zero⟩
-     let m2 : m186d_Jet2 K := ⟨CK.zero, δ2_br, CK.zero⟩
-     let m3 : m186d_Jet2 K := ⟨CK.zero, δ3_br, CK.zero⟩
+    (let m1 : cotsJet_Jet2 K := ⟨CK.zero, δ1_br, CK.zero⟩
+     let m2 : cotsJet_Jet2 K := ⟨CK.zero, δ2_br, CK.zero⟩
+     let m3 : cotsJet_Jet2 K := ⟨CK.zero, δ3_br, CK.zero⟩
      (JK.mul m1 m2).d2 = CK.mul δ1_br δ2_br ∧
      (t05_borrCoenergy JK κ_br JK.one m1 m2 m3).d2 = CK.zero ∧
      (t15_brunnianEnergy JK κ_br (m1 :: m2 :: m3 :: rest_br)).d2 = CK.zero) ∧
@@ -108,18 +108,18 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
     (JK.sub (JK.mul (t07_chebU JK κ_hyp (n_hyp + 1)) (t07_chebU JK κ_hyp (n_hyp + 1)))
             (JK.mul (t07_chebU JK κ_hyp (n_hyp + 2)) (t07_chebU JK κ_hyp n_hyp)) =
        ⟨CK.one, CK.zero, CK.zero⟩ ∧
-     m190_s08_sbDet JK (m190_s08_sbWalk JK sb_path (m190_s08_sbRoot JK)) =
+     pv_s08_sbDet JK (pv_s08_sbWalk JK sb_path (pv_s08_sbRoot JK)) =
        ⟨CK.one, CK.zero, CK.zero⟩) ∧
-    -- (8) Cross08: All-order m186d_Jet2 GF5 elliptic J_rot cellular sheaf pinhole firewall
+    -- (8) Cross08: All-order cotsJet_Jet2 GF5 elliptic J_rot cellular sheaf pinhole firewall
     (t19_is_H0_sq J5 (cross08_jet2Mat2Perturb t19_J_rot_GF5 Δ1_sh Δ2_sh) x_sh ↔
       (x_sh.v00 = t19_Vec2.zero J5 ∧ x_sh.v10 = t19_Vec2.zero J5 ∧
        x_sh.v01 = t19_Vec2.zero J5 ∧ x_sh.v11 = t19_Vec2.zero J5)) ∧
     -- (9) Cross09: All-order (val, d1, d2) Weil 2-jet N-D star-to-clique DtN power cloaking & chopper
-    ((∀ V : Fin N_dtn → m186d_Jet2 K,
+    ((∀ V : Fin N_dtn → cotsJet_Jet2 K,
         univRingDot JK V (cross09_jet2StarDtN N_dtn g_dtn V) =
         univRingDot JK V (cross09_jet2CliqueDtN N_dtn g_dtn V)) ∧
      (∀ c0 c1 : K,
-        m190_s07_dot4 CK CK.one (CK.neg CK.one) (CK.neg CK.one) CK.one
+        pv_s07_dot4 CK CK.one (CK.neg CK.one) (CK.neg CK.one) CK.one
           (t20_lin_grad CK c0 c1 CK.zero)
           (t20_lin_grad CK c0 c1 CK.one)
           (t20_lin_grad CK c0 c1 (CK.add CK.one CK.one))
@@ -158,9 +158,9 @@ theorem cross_all_lift_solar_topology_ten_track_master_capstone
 
 
 /-- **Non-vacuous constructive witness for `lift04_RingTwoCapLaws`** over any
-    `m177_CommRingCore R` with arbitrary `invC1, invC2, L, R_wire, i, q1, q2`. -/
+    `smc_CommRingCore R` with arbitrary `invC1, invC2, L, R_wire, i, q1, q2`. -/
 theorem disc_lift04_ringTwoCapLaws_nonvacuous_witness
-    {R : Type u} (C : m177_CommRingCore R)
+    {R : Type u} (C : smc_CommRingCore R)
     (invC1 invC2 L R_wire q1 q2 i di : R)
     (h_kvl : C.sub (C.sub (C.mul q1 invC1) (C.mul q2 invC2)) (C.mul R_wire i) = C.mul L di) :
     lift04_RingTwoCapLaws C invC1 invC2 L R_wire

@@ -21,12 +21,12 @@ ONE zero-axiom proof graph:
   2. Type-Indexed Relational Port/State Category `UnivOpenRel S A B` over ANY
      carrier type `S : Type u` with `Sum`-monoidal tensor, involutive braiding,
      dagger reversal, Conway/Joyal-Street-Verity feedback trace (including yanking
-     `Tr(σ_{A,A}) ≈ id_A` and sliding), Bridge E-Functor to `m177_ExtOpenPortRel`,
+     `Tr(σ_{A,A}) ≈ id_A` and sliding), Bridge E-Functor to `smc_ExtOpenPortRel`,
      and Universal Base-Change Pushforward/Pullback across mathematical systems.
   3. Minimal System-Agnostic Semiring (`UnivSemiringCore S`) & Commutative Ring
-     (`m177_CommRingCore R`) Graph Cochain & Adjoint-Defect Calculus:
+     (`smc_CommRingCore R`) Graph Cochain & Adjoint-Defect Calculus:
      Discrete Green-Gauss / Tellegen Cohomology (`⟨δφ, J⟩ + ⟨φ, ∂J⟩ = 0`),
-     Functorial Cochain Pullback Naturality along `m177_CircuitGraphHom`, and
+     Functorial Cochain Pullback Naturality along `smc_CircuitGraphHom`, and
      Universal Adjoint-Defect Conservation Dichotomy.
   4. Six Connected Mathematical Systems in One Zero-Axiom Proof System:
      - System 1: Boolean Logic/Reachability Semiring (`Bool`, `or`/`and`)
@@ -47,7 +47,7 @@ Axioms: ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`).
 /-- Braided Monoidal Setoid E-Category WITHOUT `braid_involutive`, accommodating
     both non-Abelian topological anyon Artin braids (`M117–M119`, `σ² ≠ id`) and
     dissipative charge/flux braids (`M136–M138`) alongside symmetric wire swaps. -/
-structure UnivBraidedMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj) where
+structure UnivBraidedMonoidalECat {Obj : Type u} (C : smc_ECategory.{u, v} Obj) where
   tensorObj : Obj → Obj → Obj
   unitObj : Obj
   tensorHom : {A1 B1 A2 B2 : Obj} → C.Hom A1 B1 → C.Hom A2 B2 →
@@ -67,9 +67,9 @@ structure UnivBraidedMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
       C.equiv (C.comp (tensorHom f g) (braid B1 B2))
               (C.comp (braid A1 A2) (tensorHom g f))
 
-/-- Forgetful projection: every `m177_SymMonoidalECat` is a `UnivBraidedMonoidalECat`. -/
-def univSymToBraided {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_SymMonoidalECat C) : UnivBraidedMonoidalECat C where
+/-- Forgetful projection: every `smc_SymMonoidalECat` is a `UnivBraidedMonoidalECat`. -/
+def univSymToBraided {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_SymMonoidalECat C) : UnivBraidedMonoidalECat C where
   tensorObj := M.tensorObj
   unitObj := M.unitObj
   tensorHom := M.tensorHom
@@ -81,7 +81,7 @@ def univSymToBraided {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
 
 /-- Double-braid monodromy operator `μ_{A,B} = σ_{A,B} ≫ σ_{B,A}` measuring topological
     departure from symmetric monoidal involution (`μ_{A,B} ≈ id` iff symmetric). -/
-def univDoubleBraid {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+def univDoubleBraid {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (B : UnivBraidedMonoidalECat C) (A D : Obj) :
     C.Hom (B.tensorObj A D) (B.tensorObj A D) :=
   C.comp (B.braid A D) (B.braid D A)
@@ -89,7 +89,7 @@ def univDoubleBraid {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
 /-- **Theorem UM.1 (`univ_braid_double_natural`)**:
     Double-braid monodromy `σ_{A,B} ≫ σ_{B,A}` is natural in both tensor arguments
     in ANY `UnivBraidedMonoidalECat` (even when `σ² ≠ id`). -/
-theorem univ_braid_double_natural {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+theorem univ_braid_double_natural {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (B : UnivBraidedMonoidalECat C) {A1 B1 A2 B2 : Obj}
     (f : C.Hom A1 B1) (g : C.Hom A2 B2) :
     C.equiv
@@ -104,16 +104,16 @@ theorem univ_braid_double_natural {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
   exact C.equiv_trans h1 (C.equiv_trans h2 (C.equiv_trans h3 (C.equiv_trans h4 h5)))
 
 /-- **Theorem UM.2 (`univ_sym_double_braid_trivial`)**:
-    In any symmetric monoidal E-category `m177_SymMonoidalECat`, the double-braid
+    In any symmetric monoidal E-category `smc_SymMonoidalECat`, the double-braid
     monodromy collapses to the identity (`μ_{A,B} ≈ id`). -/
-theorem univ_sym_double_braid_trivial {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (M : m177_SymMonoidalECat C) (A D : Obj) :
+theorem univ_sym_double_braid_trivial {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (M : smc_SymMonoidalECat C) (A D : Obj) :
     C.equiv (univDoubleBraid (univSymToBraided M) A D) (C.id (M.tensorObj A D)) :=
   M.braid_involutive A D
 
 /-- Contravariant involutive Dagger (`†`) Setoid E-Category for port reversal,
     adjoint operators, and time-reversal reciprocity. -/
-structure UnivDaggerECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj) where
+structure UnivDaggerECat {Obj : Type u} (C : smc_ECategory.{u, v} Obj) where
   dagger : {A B : Obj} → C.Hom A B → C.Hom B A
   dagger_congr : {A B : Obj} → ∀ {f g : C.Hom A B},
     C.equiv f g → C.equiv (dagger f) (dagger g)
@@ -125,8 +125,8 @@ structure UnivDaggerECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj) where
 
 /-- **Theorem UM.3 (`univ_dagger_preserves_eiso`)**:
     In any `UnivDaggerECat`, the dagger functor preserves constructive isomorphisms. -/
-theorem univ_dagger_preserves_eiso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    (D : UnivDaggerECat C) {A B : Obj} (iso : m177_EIso C A B) :
+theorem univ_dagger_preserves_eiso {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    (D : UnivDaggerECat C) {A B : Obj} (iso : smc_EIso C A B) :
     C.equiv (C.comp (D.dagger iso.inv) (D.dagger iso.hom)) (C.id A) ∧
     C.equiv (C.comp (D.dagger iso.hom) (D.dagger iso.inv)) (C.id B) := by
   refine ⟨?_, ?_⟩
@@ -140,7 +140,7 @@ theorem univ_dagger_preserves_eiso {Obj : Type u} {C : m177_ECategory.{u, v} Obj
 /-- **Theorem UM.4 (`univ_dagger_self_adjoint_sandwich`)**:
     If `h : B → B` is self-adjoint (`h† ≈ h`), then for every `f : A → B`, the
     congruence sandwich `f ≫ h ≫ f†` is self-adjoint (`(f ≫ h ≫ f†)† ≈ f ≫ h ≫ f†`). -/
-theorem univ_dagger_self_adjoint_sandwich {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+theorem univ_dagger_self_adjoint_sandwich {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
     (D : UnivDaggerECat C) {A B : Obj} (f : C.Hom A B) (h : C.Hom B B)
     (h_sa : C.equiv (D.dagger h) h) :
     C.equiv (D.dagger (C.comp f (C.comp h (D.dagger f))))
@@ -153,8 +153,8 @@ theorem univ_dagger_self_adjoint_sandwich {Obj : Type u} {C : m177_ECategory.{u,
 
 /-- Traced Symmetric Monoidal Setoid E-Category (Joyal-Street-Verity feedback trace
     `trace : Hom (A ⊗ U) (B ⊗ U) → Hom A B`) capturing closed feedback loops. -/
-structure UnivTracedMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
-    (M : m177_SymMonoidalECat C) where
+structure UnivTracedMonoidalECat {Obj : Type u} (C : smc_ECategory.{u, v} Obj)
+    (M : smc_SymMonoidalECat C) where
   trace : {A B U : Obj} →
     C.Hom (M.tensorObj A U) (M.tensorObj B U) → C.Hom A B
   trace_congr : {A B U : Obj} →
@@ -176,10 +176,10 @@ structure UnivTracedMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
 /-- **Theorem UM.5 (`univ_trace_conjugation_invariance`)**:
     In any `UnivTracedMonoidalECat`, feedback trace is invariant under arbitrary
     isomorphism `iso : V ≅ U` on the hidden internal state wire! -/
-theorem univ_trace_conjugation_invariance {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
-    {M : m177_SymMonoidalECat C} (T : UnivTracedMonoidalECat C M)
+theorem univ_trace_conjugation_invariance {Obj : Type u} {C : smc_ECategory.{u, v} Obj}
+    {M : smc_SymMonoidalECat C} (T : UnivTracedMonoidalECat C M)
     {A B U V : Obj} (f : C.Hom (M.tensorObj A U) (M.tensorObj B U))
-    (iso : m177_EIso C V U) :
+    (iso : smc_EIso C V U) :
     C.equiv
       (T.trace (C.comp (M.tensorHom (C.id A) iso.hom)
                        (C.comp f (M.tensorHom (C.id B) iso.inv))))
@@ -240,7 +240,7 @@ structure UnivOpenRel (S : Type u) (A B : Type) : Type (u + 1) where
     univFnEq x1 x2 → univFnEq y1 y2 → rel x1 y1 → rel x2 y2
 
 /-- Setoid-enriched E-Category of open relations over ANY type `S : Type u`. -/
-def UnivOpenRelECat (S : Type u) : m177_ECategory.{1, u + 1} Type where
+def UnivOpenRelECat (S : Type u) : smc_ECategory.{1, u + 1} Type where
   Hom := UnivOpenRel S
   equiv := fun {_ _} R Q => ∀ x y, R.rel x y ↔ Q.rel x y
   id := fun _ =>
@@ -269,7 +269,7 @@ def UnivOpenRelECat (S : Type u) : m177_ECategory.{1, u + 1} Type where
      fun ⟨x, hw, ⟨y, hx, hy⟩⟩ => ⟨y, ⟨x, hw, hx⟩, hy⟩⟩
 
 /-- Symmetric Monoidal E-Category structure on `UnivOpenRelECat S` via `Sum` disjoint union. -/
-def UnivOpenRelSymMonoidal (S : Type u) : m177_SymMonoidalECat (UnivOpenRelECat S) where
+def UnivOpenRelSymMonoidal (S : Type u) : smc_SymMonoidalECat (UnivOpenRelECat S) where
   tensorObj := Sum
   unitObj := Empty
   tensorHom := fun R1 R2 =>
@@ -445,10 +445,10 @@ theorem univ_pushforward_open_rel_dagger_and_trace {S1 : Type u1} {S2 : Type u2}
         (fun p => match p with | .inl _ => rfl | .inr c => (hu_eq c).symm)
         hR
 
-/-- Canonical Embedding from `m177_ExtOpenPortRel K` (voltage-current `N`-ports)
+/-- Canonical Embedding from `smc_ExtOpenPortRel K` (voltage-current `N`-ports)
     into `UnivOpenRel (K × K) (Fin m) (Fin n)`. -/
 def univEmbedExtOpenPort {K : Type u} {m n : Nat}
-    (R : m177_ExtOpenPortRel K m n) : UnivOpenRel (K × K) (Fin m) (Fin n) where
+    (R : smc_ExtOpenPortRel K m n) : UnivOpenRel (K × K) (Fin m) (Fin n) where
   rel := fun pIn pOut =>
     R.toRel.rel (fun i => (pIn i).1) (fun i => (pIn i).2)
                 (fun j => (pOut j).1) (fun j => (pOut j).2)
@@ -460,12 +460,12 @@ def univEmbedExtOpenPort {K : Type u} {m n : Nat}
       (fun j => congrArg Prod.snd (hOut j)) h
 
 /-- **Theorem UM.9 (`univ_embed_ext_open_port_comp`)**:
-    `univEmbedExtOpenPort` preserves composition of extensional `m177_ExtOpenPortRel` networks,
+    `univEmbedExtOpenPort` preserves composition of extensional `smc_ExtOpenPortRel` networks,
     uniting voltage-current multi-ports with logic, tropical, integer, Galois, and complex systems! -/
 theorem univ_embed_ext_open_port_comp {K : Type u} {m n k : Nat}
-    (R : m177_ExtOpenPortRel K m n) (Q : m177_ExtOpenPortRel K n k) :
+    (R : smc_ExtOpenPortRel K m n) (Q : smc_ExtOpenPortRel K n k) :
     (UnivOpenRelECat (K × K)).equiv
-      (univEmbedExtOpenPort ⟨(m177_OpenPortECat K).comp R.toRel Q.toRel,
+      (univEmbedExtOpenPort ⟨(smc_OpenPortECat K).comp R.toRel Q.toRel,
         fun hv1 hi1 hv2 hi2 ⟨vB, iB, hR, hQ⟩ =>
           ⟨vB, iB, R.ext_congr hv1 hi1 (fun _ => rfl) (fun _ => rfl) hR,
                    Q.ext_congr (fun _ => rfl) (fun _ => rfl) hv2 hi2 hQ⟩⟩)
@@ -640,8 +640,8 @@ theorem univ_semiring_fin_sum_delta {S : Type u} (C : UnivSemiringCore S) :
         Nat.lt_of_le_of_ne (Nat.le_of_lt_succ target.isLt) (fun h => hNe h.symm)
       exact univ_semiring_fin_sum_delta C V ⟨target.val, hLt⟩ x
 
-/-- Every `m177_CommRingCore R` induces a `UnivSemiringCore R`. -/
-def univCommRingToSemiring {R : Type u} (C : m177_CommRingCore R) : UnivSemiringCore R where
+/-- Every `smc_CommRingCore R` induces a `UnivSemiringCore R`. -/
+def univCommRingToSemiring {R : Type u} (C : smc_CommRingCore R) : UnivSemiringCore R where
   zero := C.zero
   one := C.one
   add := C.add
@@ -670,8 +670,8 @@ def univCommRingToSemiring {R : Type u} (C : m177_CommRingCore R) : UnivSemiring
   left_distrib := C.left_distrib
   right_distrib := C.right_distrib
 
-/-- Every `[NonOrderedField K]` induces an `m177_CommRingCore K`. -/
-def univNoFToCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K where
+/-- Every `[NonOrderedField K]` induces an `smc_CommRingCore K`. -/
+def univNoFToCommRingCore (K : Type u) [NonOrderedField K] : smc_CommRingCore K where
   zero := 0
   one := 1
   add := (· + ·)
@@ -692,40 +692,40 @@ def univNoFToCommRingCore (K : Type u) [NonOrderedField K] : m177_CommRingCore K
   left_distrib := NonOrderedField.left_distrib
   right_distrib := NonOrderedField.right_distrib
 
-/-! #### Universal Commutative-Ring Graph Cochain & Adjoint-Defect Calculus (`m177_CommRingCore R`) -/
+/-! #### Universal Commutative-Ring Graph Cochain & Adjoint-Defect Calculus (`smc_CommRingCore R`) -/
 
-def univRingFinSum {R : Type u} (C : m177_CommRingCore R) (n : Nat) (f : Fin n → R) : R :=
+def univRingFinSum {R : Type u} (C : smc_CommRingCore R) (n : Nat) (f : Fin n → R) : R :=
   univSemiringFinSum (univCommRingToSemiring C) n f
 
-def univRingDot {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+def univRingDot {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (x y : Fin n → R) : R :=
   univRingFinSum C n (fun i => C.mul (x i) (y i))
 
-/-- Universal graph coboundary `(δφ)_e = φ(src e) - φ(dst e)` over ANY `m177_CommRingCore R`. -/
-def univRingCoboundary {R : Type u} (C : m177_CommRingCore R)
+/-- Universal graph coboundary `(δφ)_e = φ(src e) - φ(dst e)` over ANY `smc_CommRingCore R`. -/
+def univRingCoboundary {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) (φ : Fin V → R) : Fin E → R :=
   fun e => C.sub (φ (G.src e)) (φ (G.dst e))
 
-/-- Universal graph divergence `(∂J)_v = ∑_{dst e = v} J_e - ∑_{src e = v} J_e` over `m177_CommRingCore R`. -/
-def univRingDivergence {R : Type u} (C : m177_CommRingCore R)
+/-- Universal graph divergence `(∂J)_v = ∑_{dst e = v} J_e - ∑_{src e = v} J_e` over `smc_CommRingCore R`. -/
+def univRingDivergence {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) (J : Fin E → R) : Fin V → R :=
   fun v =>
     C.sub
       (univRingFinSum C E (fun e => if (G.dst e).val = v.val then J e else C.zero))
       (univRingFinSum C E (fun e => if (G.src e).val = v.val then J e else C.zero))
 
-theorem _root_.AxiomaticCircuits.lift_finSum_congr {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift_finSum_congr {R : Type u} (C : smc_CommRingCore R)
     (n : Nat) {f g : Fin n → R} (h : ∀ i : Fin n, f i = g i) :
     univRingFinSum C n f = univRingFinSum C n g :=
   univ_semiring_fin_sum_congr (univCommRingToSemiring C) n h
 
-theorem _root_.AxiomaticCircuits.lift_finSum_add {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift_finSum_add {R : Type u} (C : smc_CommRingCore R)
     (n : Nat) (f g : Fin n → R) :
     univRingFinSum C n (fun i => C.add (f i) (g i)) =
       C.add (univRingFinSum C n f) (univRingFinSum C n g) :=
   univ_semiring_fin_sum_add (univCommRingToSemiring C) n f g
 
-theorem _root_.AxiomaticCircuits.lift03_mul_finSum {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift03_mul_finSum {R : Type u} (C : smc_CommRingCore R)
     (a : R) (n : Nat) (f : Fin n → R) :
     C.mul a (univRingFinSum C n f) =
       univRingFinSum C n (fun i => C.mul a (f i)) :=
@@ -733,7 +733,7 @@ theorem _root_.AxiomaticCircuits.lift03_mul_finSum {R : Type u} (C : m177_CommRi
 
 
 
-theorem _root_.AxiomaticCircuits.lift_finSum_neg {R : Type u} (C : m177_CommRingCore R)
+theorem _root_.AxiomaticCircuits.lift_finSum_neg {R : Type u} (C : smc_CommRingCore R)
     (n : Nat) (f : Fin n → R) :
     univRingFinSum C n (fun i => C.neg (f i)) = C.neg (univRingFinSum C n f) := by
   induction n with
@@ -752,11 +752,11 @@ theorem _root_.AxiomaticCircuits.lift_finSum_neg {R : Type u} (C : m177_CommRing
     rw [ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩), ← _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add]
 
 /-- **Theorem UM.14 (`univ_ring_green_gauss_tellegen`)**:
-    **Universal Discrete Green-Gauss / Tellegen Duality over ANY `m177_CommRingCore R`**
+    **Universal Discrete Green-Gauss / Tellegen Duality over ANY `smc_CommRingCore R`**
     (requires zero division and zero ordering: holds identically over commutative rings,
     `GF5`, `ComplexExt F`, and `OrderedField F`!):
       `⟨δφ, J⟩_E + ⟨φ, ∂J⟩_V = 0`. -/
-theorem univ_ring_green_gauss_tellegen {R : Type u} (C : m177_CommRingCore R)
+theorem univ_ring_green_gauss_tellegen {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) (φ : Fin V → R) (J : Fin E → R) :
     C.add (univRingDot C (univRingCoboundary C G φ) J)
           (univRingDot C φ (univRingDivergence C G J)) = C.zero := by
@@ -828,10 +828,10 @@ theorem univ_ring_green_gauss_tellegen {R : Type u} (C : m177_CommRingCore R)
     _ = C.zero := C.add_neg_cancel A
 
 /-- **Theorem UM.15 (`univ_ring_coboundary_pullback_natural`)**:
-    Functorial naturality of `univRingCoboundary` along ANY `m177_CircuitGraphHom` over
-    ANY `m177_CommRingCore R`: `(f^* (δ_{G2} φ))_e = (δ_{G1} (f^* φ))_e`. -/
-theorem univ_ring_coboundary_pullback_natural {R : Type u} (C : m177_CommRingCore R)
-    {G1 G2 : m177_CircuitGraphObj} (f : m177_CircuitGraphHom G1 G2)
+    Functorial naturality of `univRingCoboundary` along ANY `smc_CircuitGraphHom` over
+    ANY `smc_CommRingCore R`: `(f^* (δ_{G2} φ))_e = (δ_{G1} (f^* φ))_e`. -/
+theorem univ_ring_coboundary_pullback_natural {R : Type u} (C : smc_CommRingCore R)
+    {G1 G2 : smc_CircuitGraphObj} (f : smc_CircuitGraphHom G1 G2)
     (φ : Fin G2.V → R) (e : Fin G1.E) :
     univRingCoboundary C G2.graph φ (f.mapE e) =
       univRingCoboundary C G1.graph (fun v => φ (f.mapV v)) e := by
@@ -839,8 +839,8 @@ theorem univ_ring_coboundary_pullback_natural {R : Type u} (C : m177_CommRingCor
   rw [f.comm_src e, f.comm_dst e]
 
 /-- **Theorem UM.16 (`univ_ring_adjoint_defect_dichotomy`)**:
-    Universal Adjoint-Defect Conservation Dichotomy over ANY `m177_CommRingCore R`. -/
-theorem univ_ring_adjoint_defect_dichotomy {R : Type u} (C : m177_CommRingCore R)
+    Universal Adjoint-Defect Conservation Dichotomy over ANY `smc_CommRingCore R`. -/
+theorem univ_ring_adjoint_defect_dichotomy {R : Type u} (C : smc_CommRingCore R)
     {m n : Nat} (L : (Fin m → R) → (Fin n → R))
     (L_adj : (Fin n → R) → (Fin m → R))
     (x : Fin m → R) (y : Fin n → R) :
@@ -1052,22 +1052,22 @@ theorem univ_zpair_setoid_group_laws :
     rw [_root_.AxiomaticCircuits.shared_980_uNatAdd_zero_right]
     exact _root_.AxiomaticCircuits.shared_46_uNatAdd_comm a.pos a.neg
 
-/-- Canonical `ℕ → R` cast into ANY `m177_CommRingCore R`. -/
-def univNatCast {R : Type u} (C : m177_CommRingCore R) : Nat → R
+/-- Canonical `ℕ → R` cast into ANY `smc_CommRingCore R`. -/
+def univNatCast {R : Type u} (C : smc_CommRingCore R) : Nat → R
   | 0 => C.zero
   | n + 1 => C.add (univNatCast C n) C.one
 
-private theorem univNatCast_zero {R : Type u} (C : m177_CommRingCore R) :
+private theorem univNatCast_zero {R : Type u} (C : smc_CommRingCore R) :
     univNatCast C 0 = C.zero := rfl
 
-private theorem univNatCast_succ {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
+private theorem univNatCast_succ {R : Type u} (C : smc_CommRingCore R) (n : Nat) :
     univNatCast C (n + 1) = C.add (univNatCast C n) C.one := rfl
 
-/-- Canonical initial integer evaluation `ZPair → R` into ANY `m177_CommRingCore R`. -/
-def univZPairEval {R : Type u} (C : m177_CommRingCore R) (z : ZPair) : R :=
+/-- Canonical initial integer evaluation `ZPair → R` into ANY `smc_CommRingCore R`. -/
+def univZPairEval {R : Type u} (C : smc_CommRingCore R) (z : ZPair) : R :=
   C.sub (univNatCast C z.pos) (univNatCast C z.neg)
 
-private theorem univ_nat_cast_add {R : Type u} (C : m177_CommRingCore R) :
+private theorem univ_nat_cast_add {R : Type u} (C : smc_CommRingCore R) :
     ∀ a b : Nat, univNatCast C (uNatAdd a b) = C.add (univNatCast C a) (univNatCast C b)
   | 0, b => by
     change univNatCast C b = C.add C.zero (univNatCast C b)
@@ -1081,10 +1081,10 @@ private theorem univ_nat_cast_add {R : Type u} (C : m177_CommRingCore R) :
       _ = C.add (C.add (univNatCast C a) C.one) (univNatCast C b) := (C.add_assoc _ _ _).symm
 
 /-- **Theorem UM.19 (`univ_zpair_initial_ring_eval_well_defined_and_additive`)**:
-    For ANY `m177_CommRingCore R`, `univZPairEval C : ZPair → R` respects `zPairEquiv`
+    For ANY `smc_CommRingCore R`, `univZPairEval C : ZPair → R` respects `zPairEquiv`
     (`z1 ≈ z2 → eval(z1) = eval(z2)`) and preserves `0`, `1`, and `+`! -/
 theorem univ_zpair_initial_ring_eval_well_defined_and_additive {R : Type u}
-    (C : m177_CommRingCore R) :
+    (C : smc_CommRingCore R) :
     (univZPairEval C zPairZero = C.zero) ∧
     (univZPairEval C zPairOne = C.one) ∧
     (∀ {z1 z2 : ZPair}, zPairEquiv z1 z2 → univZPairEval C z1 = univZPairEval C z2) ∧
@@ -1135,19 +1135,19 @@ theorem univ_zpair_initial_ring_eval_well_defined_and_additive {R : Type u}
 
 /-! #### Systems 4, 5 & 6: `GF5` (`𝔽₅`), `ComplexExt F` (`F[i]`), & `OrderedField F` -/
 
-def univGF5CommRingCore : m177_CommRingCore GF5 :=
+def univGF5CommRingCore : smc_CommRingCore GF5 :=
   univNoFToCommRingCore GF5
 
 def univGF5Semiring : UnivSemiringCore GF5 :=
   univCommRingToSemiring univGF5CommRingCore
 
-def univComplexCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCore (ComplexExt F) :=
+def univComplexCommRingCore (F : Type u) [OrderedField F] : smc_CommRingCore (ComplexExt F) :=
   univNoFToCommRingCore (ComplexExt F)
 
 def univComplexSemiring (F : Type u) [OrderedField F] : UnivSemiringCore (ComplexExt F) :=
   univCommRingToSemiring (univComplexCommRingCore F)
 
-def univOrderedCommRingCore (F : Type u) [OrderedField F] : m177_CommRingCore F :=
+def univOrderedCommRingCore (F : Type u) [OrderedField F] : smc_CommRingCore F :=
   univNoFToCommRingCore F
 
 def univOrderedSemiring (F : Type u) [OrderedField F] : UnivSemiringCore F :=
@@ -1197,12 +1197,12 @@ theorem univ_six_math_systems_unified_cohomology_and_functors
 
 
 
-/-! ### Part 7: Wave 2 Canonical `m177_CommRingCore` & Open-Relation Stock Coherence API -/
+/-! ### Part 7: Wave 2 Canonical `smc_CommRingCore` & Open-Relation Stock Coherence API -/
 
 
 /-- Canonical `mul_zero` / `zero_mul` / `neg_zero` / `neg_neg` / `neg_add` / `neg_mul`
-    bundle over ANY `m177_CommRingCore R`. -/
-theorem univ_cr_ring_core_bundle {R : Type u} (C : m177_CommRingCore R) :
+    bundle over ANY `smc_CommRingCore R`. -/
+theorem univ_cr_ring_core_bundle {R : Type u} (C : smc_CommRingCore R) :
     (∀ a : R, C.mul a C.zero = C.zero) ∧
     (∀ a : R, C.mul C.zero a = C.zero) ∧
     (C.neg C.zero = C.zero) ∧
@@ -1237,7 +1237,7 @@ theorem univ_cr_ring_core_bundle {R : Type u} (C : m177_CommRingCore R) :
 
 
 
-theorem _root_.AxiomaticCircuits.t08_mul_interchange {R : Type u} (C : m177_CommRingCore R) (a b c d : R) :
+theorem _root_.AxiomaticCircuits.t08_mul_interchange {R : Type u} (C : smc_CommRingCore R) (a b c d : R) :
     C.mul (C.mul a b) (C.mul c d) = C.mul (C.mul a c) (C.mul b d) := by
   rw [C.mul_assoc a b (C.mul c d), ← C.mul_assoc b c d, C.mul_comm b c,
       C.mul_assoc c b d, ← C.mul_assoc a c (C.mul b d)]
@@ -1245,8 +1245,8 @@ theorem _root_.AxiomaticCircuits.t08_mul_interchange {R : Type u} (C : m177_Comm
 
 /-- Traced-monoidal-to-open-port categorical stock coherence under `UnivOpenRelDagger`. -/
 theorem univ_traced_open_port_stock_coherence {K : Type u} {m n k U : Nat}
-    (R : m177_ExtOpenPortRel K (m + U) (n + U))
-    (S : m177_ExtOpenPortRel K (n + U) (k + U)) :
+    (R : smc_ExtOpenPortRel K (m + U) (n + U))
+    (S : smc_ExtOpenPortRel K (n + U) (k + U)) :
     (UnivOpenRelECat (K × K)).equiv
       ((UnivOpenRelDagger (K × K)).dagger
         ((UnivOpenRelECat (K × K)).comp
@@ -1471,7 +1471,7 @@ def UnivOpenRelCoherentSymMonoidal (S : Type u) :
 /-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
 section SharedKernelDedup
 
-theorem lift01_ring_sub_eq_zero_iff {R : Type u} (CR : m177_CommRingCore R) (a b : R) :
+theorem lift01_ring_sub_eq_zero_iff {R : Type u} (CR : smc_CommRingCore R) (a b : R) :
     CR.sub a b = CR.zero ↔ a = b := by
   constructor
   · intro h
@@ -1490,7 +1490,7 @@ theorem shared_31_ib_subNatNat_self (n : Nat) : Int.subNatNat n n = 0 := by
 
 section
 variable {R : Type u} {F : Type u}
-theorem shared_53_sub_add_sub (cr : m177_CommRingCore R) (a b c d : R) :
+theorem shared_53_sub_add_sub (cr : smc_CommRingCore R) (a b c d : R) :
     cr.sub (cr.add a b) (cr.add c d) = cr.add (cr.sub a c) (cr.sub b d) := by
   rw [cr.sub_def, cr.sub_def, cr.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm]
 end
@@ -1503,7 +1503,7 @@ theorem shared_81_ct_int_mul_one : ∀ x : Int, x * (1 : Int) = x
 
 section
 variable {R : Type u}
-theorem lift01_ring_add_right_cancel (cr : m177_CommRingCore R) {a b c : R}
+theorem lift01_ring_add_right_cancel (cr : smc_CommRingCore R) {a b c : R}
     (h : cr.add a c = cr.add b c) : a = b :=
   have h1 := congrArg (fun x => cr.add x (cr.neg c)) h
   have hl : cr.add (cr.add a c) (cr.neg c) = a :=
@@ -1570,7 +1570,7 @@ theorem shared_235_ib_add_comm (a b : Int) : a + b = b + a := by
 
 section
 variable {R : Type u}
-theorem shared_238_cr_add4_rev (cr : m177_CommRingCore R) (a b c d : R) :
+theorem shared_238_cr_add4_rev (cr : smc_CommRingCore R) (a b c d : R) :
     cr.add (cr.add (cr.add a b) c) d = cr.add (cr.add (cr.add d c) b) a := by
   rw [cr.add_comm (cr.add (cr.add a b) c) d,
       cr.add_comm (cr.add a b) c,
@@ -1626,7 +1626,7 @@ theorem shared_353_cwInt_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := 
       _root_.FieldLean.Core.uInt_subNatNat_add, Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_add]
   exact congr (congrArg Int.subNatNat (_root_.AxiomaticCircuits.shared_248_n_swap_inner_b _ _ _ _)) (_root_.AxiomaticCircuits.shared_248_n_swap_inner_b _ _ _ _)
 
-theorem lift01_ring_sub_add_cancel {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+theorem lift01_ring_sub_add_cancel {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.add (C.sub a b) b = a := by
   rw [C.sub_def, C.add_assoc, C.neg_add_cancel, C.add_zero]
 
@@ -1659,7 +1659,7 @@ theorem shared_512_w1a5_zn_le_sub_of_add_le {a b c : Nat} (h : a + b ≤ c) : a 
         exact ih x m (Nat.le_of_succ_le_succ hz)
   exact this a b c h
 
-theorem lift_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
+theorem lift_finSum_zero {R : Type u} (C : smc_CommRingCore R) (n : Nat) :
     univRingFinSum C n (fun _ => C.zero) = C.zero := by
   induction n with
   | zero => rfl
@@ -1669,7 +1669,7 @@ theorem lift_finSum_zero {R : Type u} (C : m177_CommRingCore R) (n : Nat) :
 
 section
 variable {R : Type u} {K : Type u}
-theorem lift01_ring_eq_zero_of_neg_eq_zero (cr : m177_CommRingCore R) {a : R}
+theorem lift01_ring_eq_zero_of_neg_eq_zero (cr : smc_CommRingCore R) {a : R}
     (h : cr.neg a = cr.zero) : a = cr.zero := by
   calc
     a = cr.neg (cr.neg a) := (_root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg cr a).symm
@@ -1751,7 +1751,7 @@ theorem shared_631_foc_neg_add {F : Type u} [OrderedField F] (a b : F) : -(a + b
     _ = (-a) + (-b) := zero_add _
 
 section
-variable {R : Type u} (cr : m177_CommRingCore R)
+variable {R : Type u} (cr : smc_CommRingCore R)
 theorem shared_660_spec15s42_add_right_comm (a b c : R) :
     cr.add (cr.add a b) c = cr.add (cr.add a c) b := by
   rw [cr.add_assoc, cr.add_comm b c, ← cr.add_assoc]
@@ -1764,7 +1764,7 @@ theorem shared_663_i_one_mul (a : Int) : (1 : Int) * a = a := by
 
 section
 variable {F : Type u} [OrderedField F]
-theorem m190_s04_sub_eq_zero_mp {a b : F} (h : a - b = 0) : a = b := by
+theorem pv_s04_sub_eq_zero_mp {a b : F} (h : a - b = 0) : a = b := by
   have h1 := congrArg (fun t => t + b) h
   dsimp at h1
   rw [sub_add_cancel, zero_add] at h1
@@ -1892,7 +1892,7 @@ abbrev OrderedField.mul_nonneg {F : Type u} [self : OrderedField F] {a b : F}
     OrderedField.zero ≤ a * b :=
   _root_.AxiomaticCircuits.mul_nonneg ha hb
 
-theorem lift01_ring_neg_sub {R : Type u} (C : m177_CommRingCore R) (a b : R) :
+theorem lift01_ring_neg_sub {R : Type u} (C : smc_CommRingCore R) (a b : R) :
     C.neg (C.sub a b) = C.sub b a := by
   rw [C.sub_def, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_add, _root_.AxiomaticCircuits.AlgebraStd.Ring.neg_neg, C.add_comm, ← C.sub_def]
 

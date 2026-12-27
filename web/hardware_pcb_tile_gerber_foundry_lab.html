@@ -879,7 +879,7 @@
           <div class="glass-card panel-pad">
             <div class="chart-head">
               <div>
-                <h3 class="chart-title">Editable Formal Lean 4 Hardware Specification (<code>m187a_HardwareSpec F</code>)</h3>
+                <h3 class="chart-title">Editable Formal Lean 4 Hardware Specification (<code>pcbTile_HardwareSpec F</code>)</h3>
                 <div class="c-muted" style="font-size:11.5px;margin-top:2px">Edit numerical parameters (<code>pout_w</code>, <code>vout_dc_v</code>, <code>total_params</code>, <code>r0_ohm</code>, <code>copper_oz</code>, <code>layers</code>, <code>board_w_mm</code>, <code>board_h_mm</code>, <code>creepage_mm</code>) to recompile Gerbers, BOM, CPL &amp; SPICE live in &lt; 5 ms.</div>
               </div>
               <span id="editorFileTag" class="pill pill-emerald mono">spec_1kw_smps_400v_to_48v.lean</span>
@@ -1143,7 +1143,7 @@
 -- Preset 1: 1,000 W 2-Phase Interleaved PFC + 100 kHz ZVS LLC Planar SMPS
 namespace AxiomaticCircuits.M187FoundrySpec
 
-def board_spec : m187a_HardwareSpec Rat 2 2 := {
+def board_spec : pcbTile_HardwareSpec Rat 2 2 := {
   domain_kind   := .SMPS_Isolated_Power,
   vin_v         := 230.0,      -- Universal AC RMS input -> 400.0 V DC link
   vbus_dc_v     := 400.0,      -- 2-Phase Totem-Pole Boost PFC bus (T187.16)
@@ -1170,7 +1170,7 @@ end AxiomaticCircuits.M187FoundrySpec`
 -- Preset 2: 1,048,576-Parameter Block-Tiled Analog AI Crossbar & MDAC-TIA Card
 namespace AxiomaticCircuits.M187FoundrySpec
 
-def board_spec : m187a_HardwareSpec Rat 16 16 := {
+def board_spec : pcbTile_HardwareSpec Rat 16 16 := {
   domain_kind   := .Analog_AI_Crossbar_MVM,
   total_params  := 1048576,    -- 16 tiles x (256 x 256) signed differential pairs (T187.29)
   vin_v         := 12.0,       -- Low-noise analog + digital card input rail
@@ -1197,7 +1197,7 @@ end AxiomaticCircuits.M187FoundrySpec`
 -- Preset 3: 100 Ohm Matched Zero-Drift Sensor & RF Transceiver AFE Board
 namespace AxiomaticCircuits.M187FoundrySpec
 
-def board_spec : m187a_HardwareSpec Rat 2 2 := {
+def board_spec : pcbTile_HardwareSpec Rat 2 2 := {
   domain_kind   := .Precision_Zobel_RF_AFE,
   vin_v         := 12.0,       -- Pre-regulated laboratory / transceiver supply
   vout_dc_v     := 5.0,        -- Clean 5.0 V AFE instrumentation rail
@@ -1224,7 +1224,7 @@ end AxiomaticCircuits.M187FoundrySpec`
           title: '1. Lean 4 Spec \u2192 Turnkey Fab Compiler',
           badge: '0-RESPIN EXACT',
           dogma: 'Conventional hardware teams translate informal specs by hand into schematics, run manual PCB placement, discover DRC clearances, trace IR drops, and loop inductance only after prototype spin 1\u20133 fails on the bench.',
-          emergent: 'The Setoid-enriched symmetric monoidal functor F_Lean2Fab (T187.1, T187.46\u201350) compiles m187a_HardwareSpec directly into DRC-clean monoidal PCB tiles, pre-absorbing copper R_cu, L_loop & C_pad into COTS values and emitting watertight RS-274X Gerbers, Excellon drill, BOM, CPL, and SPICE in one shot.'
+          emergent: 'The Setoid-enriched symmetric monoidal functor F_Lean2Fab (T187.1, T187.46\u201350) compiles pcbTile_HardwareSpec directly into DRC-clean monoidal PCB tiles, pre-absorbing copper R_cu, L_loop & C_pad into COTS values and emitting watertight RS-274X Gerbers, Excellon drill, BOM, CPL, and SPICE in one shot.'
         },
         gerber: {
           title: '2. Multi-Layer Gerber Viewer & Zero-DRC',
@@ -1256,56 +1256,56 @@ end AxiomaticCircuits.M187FoundrySpec`
       // 3. ALL 50 EXACT ZERO-AXIOM THEOREMS FROM MODULE_187.LEAN (18,095 LINES)
       // =========================================================================
       const THEOREMS_50 = [
-        ['T187.1', 'A', 981, 'm187_formal_lean_hardware_spec_dsl_and_spec_ecategory', 'Setoid-enriched symmetric monoidal category of typed hardware specs (gainTarget, epsBudget, areaBudget, dTEnv, vIsoEnv) over OrderedField F.'],
-        ['T187.2', 'A', 1479, 'm187_monoidal_pcb_tile_ecategory_and_abutment_gluing_laws', '2D affine coordinate translation functoriality and horizontal/vertical PCB tile abutment gluing laws.'],
-        ['T187.3', 'A', 1639, 'm187_drc_clean_by_construction_monoidal_guard_band_theorem', 'Per-tile d_min/2 boundary inset guarantees cross-seam copper spacing >= d_min across arbitrary monoidal compositions (0 DRC errors).'],
-        ['T187.4', 'A', 2016, 'm187_ipc7351b_land_pattern_courtyard_and_centroid_invariance', 'IPC-7351B land-pattern courtyard disjointness and Pick-and-Place (CPL) centroid invariance under 90/180/270 deg orthogonal rotations.'],
-        ['T187.5', 'A', 2194, 'm187_excellon_drill_annular_ring_and_aspect_ratio_manufacturability', 'Excellon plated-through-hole annular ring (D_pad - D_drill)/2 >= AR_min and board thickness-to-drill aspect ratio compliance.'],
-        ['T187.6', 'B', 2660, 'm187_copper_sheet_resistance_trace_drop_and_pad_preabsorption', 'Exact trace resistance R_cu = rho_cu * L / (W * t_cu) pre-absorption R_cots = R_target - R_cu restoring post-layout terminal impedance identically.'],
-        ['T187.7', 'B', 2824, 'm187_microstrip_return_plane_loop_inductance_flux_cancellation', 'Adjacent solid ground-plane return current confinement slashes loop inductance L_loop = mu_eff * h_diel * l / W and bounds L * di/dt overshoot.'],
-        ['T187.8', 'B', 2986, 'm187_parasitic_pad_capacitance_prewarping_for_reactive_cells', 'SMD pad + via parasitic capacitance pre-warping C_cots = C_target - C_pad restores exact post-layout LC and RC pole frequencies.'],
-        ['T187.9', 'B', 3162, 'm187_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem', 'Primary-to-secondary galvanic isolation keepout zone + milled slot routing enforces >= 6.4 mm reinforced creepage and clearance.'],
-        ['T187.10', 'B', 3318, 'm187_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation', '2D [[A,B],[B,A]] common-centroid quad placement annihilates arbitrary linear board thermal gradients (gx * dx + gy * dy -> 0).'],
-        ['T187.11', 'C', 4089, 'm187_ipc_joule_ampacity_minimum_copper_width_for_temperature_ceiling', 'Constructive Joule-heating minimum copper busbar width W_min for 20.83 A continuous current under prescribed dT_max and V_drop_max.'],
-        ['T187.12', 'C', 4262, 'm187_parallel_layer_polygon_pour_and_via_stitch_current_sharing', 'Multi-layer parallel copper polygon current sharing and Thomson minimum Joule dissipation with finite via-stitch array conductance.'],
-        ['T187.13', 'C', 4529, 'm187_thermal_via_array_and_heatsink_junction_to_ambient_budget', 'Closed-form minimum plated thermal via count N_via keeping power semiconductor junction temperature T_J <= T_J_max.'],
-        ['T187.14', 'C', 4713, 'm187_kelvin_source_gate_drive_loop_decoupling_eliminates_common_source_inductance', '4-pin Kelvin-source gate return routing eliminates power-loop L_cs * di_D/dt negative feedback from V_GS drive.'],
-        ['T187.15', 'C', 4880, 'm187_dc_link_capacitor_bank_rms_ripple_and_esr_heating_allocation', 'Parallel COTS DC-link capacitor bank 1/N ESR scaling, balanced RMS ripple sharing, and per-can thermal survival.'],
-        ['T187.16', 'D', 5396, 'm187_interleaved_boost_pfc_duty_law_and_two_phase_input_ripple_cancellation', 'Totem-pole Boost PFC volt-second duty law V_bus = V_in/(1-D) and 180-deg two-phase input ripple cancellation (exact zero at D = 1/2).'],
-        ['T187.17', 'D', 5863, 'm187_llc_resonant_tank_unity_gain_load_independent_operating_point', 'LLC series-parallel tank (L_r, C_r, L_m) nodal KCL proof of load-independent unity voltage gain |M(f_r, Q)| = 1 across all loads R_ac.'],
-        ['T187.18', 'D', 6106, 'm187_half_bridge_zvs_magnetizing_charge_exact_deadtime_inequality', 'Exact magnetizing peak current and dead-time window I_mag_pk * t_dead >= 2 * C_oss * V_bus guaranteeing lossless zero-voltage switching.'],
-        ['T187.19', 'D', 6215, 'm187_planar_transformer_turns_ratio_flux_saturation_avoidance_and_core_window', 'Planar PCB transformer turns ratio (25:6 for 400V->48V), Faraday B_pk < B_sat margin, and core window copper fill feasibility.'],
-        ['T187.20', 'D', 6413, 'm187_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate', 'Stage-by-stage 1,000 W SMPS loss accounting (PFC + ZVS + Planar + Sync SR) certifying eta = P_out/(P_out + P_loss) >= 96.5% on Pass 1.'],
-        ['T187.21', 'E', 7584, 'm187_type_ii_iii_compensator_pole_zero_plant_cancellation_phase_margin', 'One-shot COTS R-C Type-II/III feedback compensator pole-zero placement cancelling output LC/ESR dynamics with positive phase margin.'],
-        ['T187.22', 'E', 8133, 'm187_common_mode_and_differential_mode_emi_pi_filter_damped_attenuation', 'Damped input EMI Pi-filter LISN attenuation and Middlebrook |Z_out| << |Z_in| stability margin preventing negative-resistance oscillation.'],
-        ['T187.23', 'E', 8691, 'm187_synchronous_rectifier_conduction_savings_over_schottky_diode', 'Parallel low-R_DS(on) MOSFET synchronous rectification slashes 20.83 A secondary conduction loss by > 85% vs Schottky barrier diodes.'],
-        ['T187.24', 'E', 8810, 'm187_cycle_by_cycle_current_sense_shunt_kelvin_overcurrent_trip_accuracy', 'ESL-matched RC filter across 4-wire Kelvin current-sense shunt yields frequency-flat resistive gain R_shunt for cycle-by-cycle OCP.'],
-        ['T187.25', 'E', 9074, 'm187_holdup_capacitor_energy_sizing_and_ntc_relay_inrush_ceiling', 'Bulk holdup energy sizing 0.5*C*(V_nom^2 - V_min^2) >= P_in * t_hold and NTC + bypass relay precharge peak inrush current ceiling.'],
-        ['T187.26', 'F', 9446, 'm187_analog_crossbar_kirchhoff_ohm_exact_matrix_vector_multiply', 'Kirchhoff-Ohm virtual-ground conductance crossbar realizes exact O(1)-time matrix-vector product v_out = -R_f * (G * v_in).'],
-        ['T187.27', 'F', 9610, 'm187_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion', 'Exact interconnect IR-drop pre-warping G_phys = G_target * (I - Z_wire * G_target)^(-1) restores i_col = G_target * v_in with 0 error.'],
-        ['T187.28', 'F', 9887, 'm187_differential_conductance_pair_signed_weights_and_common_mode_drift_extinction', 'Four-quadrant signed synaptic weights W = R_f*(G^+ - G^-) with strictly positive passive stock conductances and common-mode drift cancellation.'],
-        ['T187.29', 'F', 10161, 'm187_hierarchical_block_tiled_million_parameter_mvm_partition_identity', 'Monoidal 16 x (256 x 256) = 1,048,576-parameter block-tiled MVM partition identity bounding per-tile wire drop and bus capacitance.'],
-        ['T187.30', 'F', 10666, 'm187_time_and_walsh_hadamard_multiplexed_cots_mdac_crossbar_exact_orthogonality', 'Walsh-Hadamard & GF(5)-NTT orthogonal multiplexed COTS MDAC crossbar synthesis achieving 1M-parameter MVM with zero inter-channel crosstalk.'],
-        ['T187.31', 'G', 11231, 'm187_tia_summing_bus_capacitance_feedback_lead_compensation_zero_ringing', 'Closed-form TIA lead capacitor C_f zeroing discriminant Delta(C_f) = 0 into a repeated negative-real pole with <= R_f^2 all-frequency gain (0 ringing).'],
-        ['T187.32', 'G', 11738, 'm187_finite_opamp_open_loop_gain_virtual_ground_gain_precompensation', 'One-shot feedback pre-scaling R_f_pre = R_f*(A_OL + 1)/(A_OL - R_f*G_tot) eliminates finite op-amp open-loop gain droop identically.'],
-        ['T187.33', 'G', 12089, 'm187_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quantization', 'Certified post-layout Analog MAC Effective Number of Bits (ENOB) bound combining N-synapse stock tolerance, offset, and SAR ADC quantization.'],
-        ['T187.34', 'G', 12346, 'm187_guard_ring_driven_shield_leakage_current_annihilation', 'Driven PCB copper guard trace surrounding virtual-ground summing nodes annihilates FR-4 surface leakage current (i_leak -> 0).'],
-        ['T187.35', 'G', 12531, 'm187_split_analog_digital_ground_plane_return_current_isolation_bridge', 'Split AGND/DGND plane with single star-tie point prevents high-di/dt digital return currents from polluting microvolt analog nodes.'],
-        ['T187.36', 'H', 13111, 'm187_lossless_and_heaviside_balanced_transmission_line_matched_termination', '2x2 ABCD microstrip/stripline and n-stage lumped T-ladder matched termination Z_L = Z0 gives Z_in = Z0 and reflection Gamma = 0 for all lengths.'],
-        ['T187.37', 'H', 13343, 'm187_differential_microstrip_odd_even_mode_impedance_and_crosstalk_rejection', 'Coupled microstrip Z_diff = 2*Z_odd, Z_cm = Z_even/2, exact Pi & Split-Tee dual-mode COTS termination, and equidistant crosstalk extinction.'],
-        ['T187.38', 'H', 13587, 'm187_pdn_multi_decade_mlcc_esr_antiresonance_damping_target_impedance', 'Controlled-ESR multi-decade MLCC decoupling damps parallel anti-resonance peaks and locks |Z_pdn(jw)| < dV_rail_max / dI_step_max.'],
-        ['T187.39', 'H', 13733, 'm187_serpentine_length_matching_skew_elimination_for_parallel_buses', 'Closed-form serpentine meander amplitude a_k = (l_max - l_base_k)/(2*m_k) equalizes N-lane flight times (0 skew) with >= 3w self-spacing.'],
-        ['T187.40', 'H', 13823, 'm187_esd_tvs_and_series_current_limit_port_protection_clamp_survival', 'Connector TVS clamp + pre-absorbed series R_prot bounds IC surge current <= I_latchup_max while preserving R_prot + R_term = Z0 (Gamma = 0).'],
-        ['T187.41', 'I', 14500, 'm187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding', 'Quantized integer-lattice RS-274X telescoping contour closure (sum Delta_p = 0 <-> p_N = p_0) and positive solder-mask dam width d_cu - 2*e_mask.'],
-        ['T187.42', 'I', 14668, 'm187_solder_mask_expansion_and_stencil_paste_volume_tombstoning_prevention', 'Symmetric thermal-relief spoke necks on 2 oz planes + equal stencil aperture paste volumes balance reflow wetting torque (0 tombstoning).'],
-        ['T187.43', 'I', 14853, 'm187_panelization_vscore_mousebite_array_yield_and_area_utilization', 'Exact R x C V-score panel origin map, active copper utilization U in (0,1], waste conservation, and 1/(R*C) fixed panel overhead scaling.'],
-        ['T187.44', 'I', 15085, 'm187_turnkey_pcba_total_cost_objective_pcb_layers_bom_feeders_and_placements', 'Exact Single-SKU feeder consolidation savings criterion (M rare SKUs -> 1 bulk reel) and 2-Layer vs 4-Layer board density cost crossover.'],
-        ['T187.45', 'I', 15443, 'm187_design_for_test_ict_flying_probe_observability_full_rank_theorem', 'O(N) monoidal tile boundary ICT / flying-probe testpads yield full-rank stage observability and unique fault-tile localization.'],
-        ['T187.46', 'J', 16495, 'm187_master_lean_spec_to_fab_bundle_compiler_efunctor', 'Master Setoid-enriched symmetric monoidal functor F_Lean2Fab : LeanSpecECat -> FabBundleECat preserving serial & parallel hardware gluing.'],
-        ['T187.47', 'J', 16838, 'm187_post_layout_copper_extracted_mna_equivalence_and_zero_respin_soundness', 'Post-layout copper-extracted MNA equations of pre-absorbed Gerbers equal the target schematic transfer function identically on Pass 1.'],
-        ['T187.48', 'J', 17445, 'm187_multi_domain_scale_unification_1kw_smps_and_1m_param_analog_ai_realizability', 'Unified multi-domain realizability witness certifying both the 1,000 W 400V->48V ZVS SMPS and 1,048,576-parameter Analog AI card.'],
-        ['T187.49', 'J', 17625, 'm187_universal_base_change_fab_verification_across_ordered_complex_and_gf5_fields', 'Algebraic base-change covariance of compiled fab bundles across OrderedField F, ComplexExt F, and exact modular arithmetic over GF(5).'],
-        ['T187.50', 'J', 17852, 'm187_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone', 'Grand 10-clause zero-axiom Lean-to-Gerber Foundry Capstone certifying end-to-end spec -> DRC-clean Gerbers + BOM + CPL + post-layout MNA.']
+        ['T187.1', 'A', 981, 'pcb_formal_lean_hardware_spec_dsl_and_spec_ecategory', 'Setoid-enriched symmetric monoidal category of typed hardware specs (gainTarget, epsBudget, areaBudget, dTEnv, vIsoEnv) over OrderedField F.'],
+        ['T187.2', 'A', 1479, 'pcb_monoidal_pcb_tile_ecategory_and_abutment_gluing_laws', '2D affine coordinate translation functoriality and horizontal/vertical PCB tile abutment gluing laws.'],
+        ['T187.3', 'A', 1639, 'pcb_drc_clean_by_construction_monoidal_guard_band_theorem', 'Per-tile d_min/2 boundary inset guarantees cross-seam copper spacing >= d_min across arbitrary monoidal compositions (0 DRC errors).'],
+        ['T187.4', 'A', 2016, 'pcb_ipc7351b_land_pattern_courtyard_and_centroid_invariance', 'IPC-7351B land-pattern courtyard disjointness and Pick-and-Place (CPL) centroid invariance under 90/180/270 deg orthogonal rotations.'],
+        ['T187.5', 'A', 2194, 'pcb_excellon_drill_annular_ring_and_aspect_ratio_manufacturability', 'Excellon plated-through-hole annular ring (D_pad - D_drill)/2 >= AR_min and board thickness-to-drill aspect ratio compliance.'],
+        ['T187.6', 'B', 2660, 'pcb_copper_sheet_resistance_trace_drop_and_pad_preabsorption', 'Exact trace resistance R_cu = rho_cu * L / (W * t_cu) pre-absorption R_cots = R_target - R_cu restoring post-layout terminal impedance identically.'],
+        ['T187.7', 'B', 2824, 'pcb_microstrip_return_plane_loop_inductance_flux_cancellation', 'Adjacent solid ground-plane return current confinement slashes loop inductance L_loop = mu_eff * h_diel * l / W and bounds L * di/dt overshoot.'],
+        ['T187.8', 'B', 2986, 'pcb_parasitic_pad_capacitance_prewarping_for_reactive_cells', 'SMD pad + via parasitic capacitance pre-warping C_cots = C_target - C_pad restores exact post-layout LC and RC pole frequencies.'],
+        ['T187.9', 'B', 3162, 'pcb_high_voltage_galvanic_isolation_trench_creepage_clearance_theorem', 'Primary-to-secondary galvanic isolation keepout zone + milled slot routing enforces >= 6.4 mm reinforced creepage and clearance.'],
+        ['T187.10', 'B', 3318, 'pcb_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation', '2D [[A,B],[B,A]] common-centroid quad placement annihilates arbitrary linear board thermal gradients (gx * dx + gy * dy -> 0).'],
+        ['T187.11', 'C', 4089, 'pcb_ipc_joule_ampacity_minimum_copper_width_for_temperature_ceiling', 'Constructive Joule-heating minimum copper busbar width W_min for 20.83 A continuous current under prescribed dT_max and V_drop_max.'],
+        ['T187.12', 'C', 4262, 'pcb_parallel_layer_polygon_pour_and_via_stitch_current_sharing', 'Multi-layer parallel copper polygon current sharing and Thomson minimum Joule dissipation with finite via-stitch array conductance.'],
+        ['T187.13', 'C', 4529, 'pcb_thermal_via_array_and_heatsink_junction_to_ambient_budget', 'Closed-form minimum plated thermal via count N_via keeping power semiconductor junction temperature T_J <= T_J_max.'],
+        ['T187.14', 'C', 4713, 'pcb_kelvin_source_gate_drive_loop_decoupling_eliminates_common_source_inductance', '4-pin Kelvin-source gate return routing eliminates power-loop L_cs * di_D/dt negative feedback from V_GS drive.'],
+        ['T187.15', 'C', 4880, 'pcb_dc_link_capacitor_bank_rms_ripple_and_esr_heating_allocation', 'Parallel COTS DC-link capacitor bank 1/N ESR scaling, balanced RMS ripple sharing, and per-can thermal survival.'],
+        ['T187.16', 'D', 5396, 'pcb_interleaved_boost_pfc_duty_law_and_two_phase_input_ripple_cancellation', 'Totem-pole Boost PFC volt-second duty law V_bus = V_in/(1-D) and 180-deg two-phase input ripple cancellation (exact zero at D = 1/2).'],
+        ['T187.17', 'D', 5863, 'pcb_llc_resonant_tank_unity_gain_load_independent_operating_point', 'LLC series-parallel tank (L_r, C_r, L_m) nodal KCL proof of load-independent unity voltage gain |M(f_r, Q)| = 1 across all loads R_ac.'],
+        ['T187.18', 'D', 6106, 'pcb_half_bridge_zvs_magnetizing_charge_exact_deadtime_inequality', 'Exact magnetizing peak current and dead-time window I_mag_pk * t_dead >= 2 * C_oss * V_bus guaranteeing lossless zero-voltage switching.'],
+        ['T187.19', 'D', 6215, 'pcb_planar_transformer_turns_ratio_flux_saturation_avoidance_and_core_window', 'Planar PCB transformer turns ratio (25:6 for 400V->48V), Faraday B_pk < B_sat margin, and core window copper fill feasibility.'],
+        ['T187.20', 'D', 6413, 'pcb_one_kilowatt_smps_efficiency_loss_budget_and_pass1_compliance_certificate', 'Stage-by-stage 1,000 W SMPS loss accounting (PFC + ZVS + Planar + Sync SR) certifying eta = P_out/(P_out + P_loss) >= 96.5% on Pass 1.'],
+        ['T187.21', 'E', 7584, 'pcb_type_ii_iii_compensator_pole_zero_plant_cancellation_phase_margin', 'One-shot COTS R-C Type-II/III feedback compensator pole-zero placement cancelling output LC/ESR dynamics with positive phase margin.'],
+        ['T187.22', 'E', 8133, 'pcb_common_mode_and_differential_mode_emi_pi_filter_damped_attenuation', 'Damped input EMI Pi-filter LISN attenuation and Middlebrook |Z_out| << |Z_in| stability margin preventing negative-resistance oscillation.'],
+        ['T187.23', 'E', 8691, 'pcb_synchronous_rectifier_conduction_savings_over_schottky_diode', 'Parallel low-R_DS(on) MOSFET synchronous rectification slashes 20.83 A secondary conduction loss by > 85% vs Schottky barrier diodes.'],
+        ['T187.24', 'E', 8810, 'pcb_cycle_by_cycle_current_sense_shunt_kelvin_overcurrent_trip_accuracy', 'ESL-matched RC filter across 4-wire Kelvin current-sense shunt yields frequency-flat resistive gain R_shunt for cycle-by-cycle OCP.'],
+        ['T187.25', 'E', 9074, 'pcb_holdup_capacitor_energy_sizing_and_ntc_relay_inrush_ceiling', 'Bulk holdup energy sizing 0.5*C*(V_nom^2 - V_min^2) >= P_in * t_hold and NTC + bypass relay precharge peak inrush current ceiling.'],
+        ['T187.26', 'F', 9446, 'pcb_analog_crossbar_kirchhoff_ohm_exact_matrix_vector_multiply', 'Kirchhoff-Ohm virtual-ground conductance crossbar realizes exact O(1)-time matrix-vector product v_out = -R_f * (G * v_in).'],
+        ['T187.27', 'F', 9610, 'pcb_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion', 'Exact interconnect IR-drop pre-warping G_phys = G_target * (I - Z_wire * G_target)^(-1) restores i_col = G_target * v_in with 0 error.'],
+        ['T187.28', 'F', 9887, 'pcb_differential_conductance_pair_signed_weights_and_common_mode_drift_extinction', 'Four-quadrant signed synaptic weights W = R_f*(G^+ - G^-) with strictly positive passive stock conductances and common-mode drift cancellation.'],
+        ['T187.29', 'F', 10161, 'pcb_hierarchical_block_tiled_million_parameter_mvm_partition_identity', 'Monoidal 16 x (256 x 256) = 1,048,576-parameter block-tiled MVM partition identity bounding per-tile wire drop and bus capacitance.'],
+        ['T187.30', 'F', 10666, 'pcb_time_and_walsh_hadamard_multiplexed_cots_mdac_crossbar_exact_orthogonality', 'Walsh-Hadamard & GF(5)-NTT orthogonal multiplexed COTS MDAC crossbar synthesis achieving 1M-parameter MVM with zero inter-channel crosstalk.'],
+        ['T187.31', 'G', 11231, 'pcb_tia_summing_bus_capacitance_feedback_lead_compensation_zero_ringing', 'Closed-form TIA lead capacitor C_f zeroing discriminant Delta(C_f) = 0 into a repeated negative-real pole with <= R_f^2 all-frequency gain (0 ringing).'],
+        ['T187.32', 'G', 11738, 'pcb_finite_opamp_open_loop_gain_virtual_ground_gain_precompensation', 'One-shot feedback pre-scaling R_f_pre = R_f*(A_OL + 1)/(A_OL - R_f*G_tot) eliminates finite op-amp open-loop gain droop identically.'],
+        ['T187.33', 'G', 12089, 'pcb_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quantization', 'Certified post-layout Analog MAC Effective Number of Bits (ENOB) bound combining N-synapse stock tolerance, offset, and SAR ADC quantization.'],
+        ['T187.34', 'G', 12346, 'pcb_guard_ring_driven_shield_leakage_current_annihilation', 'Driven PCB copper guard trace surrounding virtual-ground summing nodes annihilates FR-4 surface leakage current (i_leak -> 0).'],
+        ['T187.35', 'G', 12531, 'pcb_split_analog_digital_ground_plane_return_current_isolation_bridge', 'Split AGND/DGND plane with single star-tie point prevents high-di/dt digital return currents from polluting microvolt analog nodes.'],
+        ['T187.36', 'H', 13111, 'pcb_lossless_and_heaviside_balanced_transmission_line_matched_termination', '2x2 ABCD microstrip/stripline and n-stage lumped T-ladder matched termination Z_L = Z0 gives Z_in = Z0 and reflection Gamma = 0 for all lengths.'],
+        ['T187.37', 'H', 13343, 'pcb_differential_microstrip_odd_even_mode_impedance_and_crosstalk_rejection', 'Coupled microstrip Z_diff = 2*Z_odd, Z_cm = Z_even/2, exact Pi & Split-Tee dual-mode COTS termination, and equidistant crosstalk extinction.'],
+        ['T187.38', 'H', 13587, 'pcb_pdn_multi_decade_mlcc_esr_antiresonance_damping_target_impedance', 'Controlled-ESR multi-decade MLCC decoupling damps parallel anti-resonance peaks and locks |Z_pdn(jw)| < dV_rail_max / dI_step_max.'],
+        ['T187.39', 'H', 13733, 'pcb_serpentine_length_matching_skew_elimination_for_parallel_buses', 'Closed-form serpentine meander amplitude a_k = (l_max - l_base_k)/(2*m_k) equalizes N-lane flight times (0 skew) with >= 3w self-spacing.'],
+        ['T187.40', 'H', 13823, 'pcb_esd_tvs_and_series_current_limit_port_protection_clamp_survival', 'Connector TVS clamp + pre-absorbed series R_prot bounds IC surge current <= I_latchup_max while preserving R_prot + R_term = Z0 (Gamma = 0).'],
+        ['T187.41', 'I', 14500, 'pcb_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding', 'Quantized integer-lattice RS-274X telescoping contour closure (sum Delta_p = 0 <-> p_N = p_0) and positive solder-mask dam width d_cu - 2*e_mask.'],
+        ['T187.42', 'I', 14668, 'pcb_solder_mask_expansion_and_stencil_paste_volume_tombstoning_prevention', 'Symmetric thermal-relief spoke necks on 2 oz planes + equal stencil aperture paste volumes balance reflow wetting torque (0 tombstoning).'],
+        ['T187.43', 'I', 14853, 'pcb_panelization_vscore_mousebite_array_yield_and_area_utilization', 'Exact R x C V-score panel origin map, active copper utilization U in (0,1], waste conservation, and 1/(R*C) fixed panel overhead scaling.'],
+        ['T187.44', 'I', 15085, 'pcb_turnkey_pcba_total_cost_objective_pcb_layers_bom_feeders_and_placements', 'Exact Single-SKU feeder consolidation savings criterion (M rare SKUs -> 1 bulk reel) and 2-Layer vs 4-Layer board density cost crossover.'],
+        ['T187.45', 'I', 15443, 'pcb_design_for_test_ict_flying_probe_observability_full_rank_theorem', 'O(N) monoidal tile boundary ICT / flying-probe testpads yield full-rank stage observability and unique fault-tile localization.'],
+        ['T187.46', 'J', 16495, 'pcb_master_lean_spec_to_fab_bundle_compiler_efunctor', 'Master Setoid-enriched symmetric monoidal functor F_Lean2Fab : LeanSpecECat -> FabBundleECat preserving serial & parallel hardware gluing.'],
+        ['T187.47', 'J', 16838, 'pcb_post_layout_copper_extracted_mna_equivalence_and_zero_respin_soundness', 'Post-layout copper-extracted MNA equations of pre-absorbed Gerbers equal the target schematic transfer function identically on Pass 1.'],
+        ['T187.48', 'J', 17445, 'pcb_multi_domain_scale_unification_1kw_smps_and_1m_param_analog_ai_realizability', 'Unified multi-domain realizability witness certifying both the 1,000 W 400V->48V ZVS SMPS and 1,048,576-parameter Analog AI card.'],
+        ['T187.49', 'J', 17625, 'pcb_universal_base_change_fab_verification_across_ordered_complex_and_gf5_fields', 'Algebraic base-change covariance of compiled fab bundles across OrderedField F, ComplexExt F, and exact modular arithmetic over GF(5).'],
+        ['T187.50', 'J', 17852, 'pcb_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone', 'Grand 10-clause zero-axiom Lean-to-Gerber Foundry Capstone certifying end-to-end spec -> DRC-clean Gerbers + BOM + CPL + post-layout MNA.']
       ];
 
       // =========================================================================
@@ -1740,11 +1740,11 @@ end AxiomaticCircuits.M187FoundrySpec`
           files: {
             gerber_fcu: { name: 'F_Cu.gbr', mime: 'application/x-gerber', text: gerberFcu },
             gerber_edge: { name: 'Edge_Cuts.gbr', mime: 'application/x-gerber', text: gerberEdge },
-            gerber_bundle: { name: 'm187_' + sp.domain.toLowerCase() + '_rs274x_bundle.gbr', mime: 'application/x-gerber', text: gerberBundle },
+            gerber_bundle: { name: 'pcb_' + sp.domain.toLowerCase() + '_rs274x_bundle.gbr', mime: 'application/x-gerber', text: gerberBundle },
             drill: { name: 'drill.drl', mime: 'text/plain', text: drillTxt },
             bom: { name: 'BOM.csv', mime: 'text/csv', text: bomCsv },
             cpl: { name: 'CPL.csv', mime: 'text/csv', text: cplCsv },
-            spice: { name: 'm187_' + sp.domain.toLowerCase() + '_postlayout.cir', mime: 'text/plain', text: spiceCir }
+            spice: { name: 'pcb_' + sp.domain.toLowerCase() + '_postlayout.cir', mime: 'text/plain', text: spiceCir }
           }
         };
       }

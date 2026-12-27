@@ -11,9 +11,9 @@ namespace AxiomaticCircuits
 
 universe u v
 
-/-! ## Helpers for `m177_CommRingCore` and `NonOrderedField` -/
+/-! ## Helpers for `smc_CommRingCore` and `NonOrderedField` -/
 
-private theorem lift10_cr_telescope_step {R : Type u} (C : m177_CommRingCore R)
+private theorem lift10_cr_telescope_step {R : Type u} (C : smc_CommRingCore R)
     (w s r_src r_mid r_dst : R) :
     C.add (C.add w (C.sub r_mid r_src)) (C.add s (C.sub r_dst r_mid)) =
     C.add (C.add w s) (C.sub r_dst r_src) := by
@@ -48,11 +48,11 @@ private theorem lift10_cr_telescope_step {R : Type u} (C : m177_CommRingCore R)
 
 
 
-/-! ## Section 1: Lifted `m186a_DividerUnloadedState` (`kcl_mid`) & Weil 2-Jet Ratio Tracking -/
+/-! ## Section 1: Lifted `cotsCat_DividerUnloadedState` (`kcl_mid`) & Weil 2-Jet Ratio Tracking -/
 
-/-- Ring-generic unloaded voltage divider state (lifted `m186a_DividerUnloadedState`,
+/-- Ring-generic unloaded voltage divider state (lifted `cotsCat_DividerUnloadedState`,
     carrying `kcl_mid : i1 = i2`). -/
-structure lift10_DividerUnloadedState {R : Type u} (C : m177_CommRingCore R)
+structure lift10_DividerUnloadedState {R : Type u} (C : smc_CommRingCore R)
     (R1 R2 : R) where
   vIn : R
   vOut : R
@@ -63,7 +63,7 @@ structure lift10_DividerUnloadedState {R : Type u} (C : m177_CommRingCore R)
   kcl_mid : i1 = i2
 
 /-- Exact ring-generic series-divider identity `(R1 + R2) * i2 = vIn` and `R2 * vIn = (R1 + R2) * vOut`. -/
-theorem lift10_divider_ring_balance {R : Type u} (C : m177_CommRingCore R)
+theorem lift10_divider_ring_balance {R : Type u} (C : smc_CommRingCore R)
     {R1 R2 : R} (st : lift10_DividerUnloadedState C R1 R2) :
     C.mul (C.add R1 R2) st.i2 = st.vIn ∧
     C.mul (C.add R1 R2) st.vOut = C.mul R2 st.vIn := by
@@ -106,15 +106,15 @@ theorem lift10_divider_nof_transfer {K : Type u} [NonOrderedField K]
 
 /-- **Weil 2-Jet Ratio-Tracking Sensitivity Cancellation Theorem**:
     When both divider resistors track proportionally (`R1 = ⟨r1, α * r1, 0⟩`,
-    `R2 = ⟨r2, α * r2, 0⟩`), the factor `(1 + α ε)` cancels identically in `m186d_divJet2`,
+    `R2 = ⟨r2, α * r2, 0⟩`), the factor `(1 + α ε)` cancels identically in `cotsJet_divJet2`,
     driving BOTH first- and second-order voltage-divider drift sensitivities to zero:
     `ratio.d1 = 0 ∧ ratio.d2 = 0`! -/
 theorem lift10_divider_jet2_ratio_tracking_cancellation {K : Type u} [NonOrderedField K]
     (r1 r2 α : K) (hsum : r1 + r2 ≠ NonOrderedField.zero) :
-    let R1j : m186d_Jet2 K := ⟨r1, α * r1, NonOrderedField.zero⟩
-    let R2j : m186d_Jet2 K := ⟨r2, α * r2, NonOrderedField.zero⟩
-    let S : m186d_Jet2 K := m186d_addJet2 R1j R2j
-    let ratio : m186d_Jet2 K := m186d_divJet2 R2j S
+    let R1j : cotsJet_Jet2 K := ⟨r1, α * r1, NonOrderedField.zero⟩
+    let R2j : cotsJet_Jet2 K := ⟨r2, α * r2, NonOrderedField.zero⟩
+    let S : cotsJet_Jet2 K := cotsJet_addJet2 R1j R2j
+    let ratio : cotsJet_Jet2 K := cotsJet_divJet2 R2j S
     S.val = r1 + r2 ∧
     S.d1 = α * (r1 + r2) ∧
     S.d2 = NonOrderedField.zero ∧
@@ -122,18 +122,18 @@ theorem lift10_divider_jet2_ratio_tracking_cancellation {K : Type u} [NonOrdered
     ratio.d1 = NonOrderedField.zero ∧
     ratio.d2 = NonOrderedField.zero := by
   dsimp only
-  have hS_val : (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+  have hS_val : (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                                ⟨r2, α * r2, NonOrderedField.zero⟩).val = r1 + r2 := rfl
-  have hS_d1 : (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+  have hS_d1 : (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                               ⟨r2, α * r2, NonOrderedField.zero⟩).d1 = α * (r1 + r2) := by
     show α * r1 + α * r2 = α * (r1 + r2)
     exact (NonOrderedField.left_distrib α r1 r2).symm
-  have hS_d2 : (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+  have hS_d2 : (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                               ⟨r2, α * r2, NonOrderedField.zero⟩).d2 = NonOrderedField.zero := by
     show NonOrderedField.zero + NonOrderedField.zero = NonOrderedField.zero
     exact NonOrderedField.zero_add _
-  have hscale : m186d_mulJet2 (m186d_constJet2 (r2 / (r1 + r2)))
-                              (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+  have hscale : cotsJet_mulJet2 (cotsJet_constJet2 (r2 / (r1 + r2)))
+                              (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                                              ⟨r2, α * r2, NonOrderedField.zero⟩) =
                 ⟨r2, α * r2, NonOrderedField.zero⟩ := by
     have hmz : ∀ x : K, x * NonOrderedField.zero = NonOrderedField.zero := NonOrderedField.mul_zero
@@ -144,49 +144,49 @@ theorem lift10_divider_jet2_ratio_tracking_cancellation {K : Type u} [NonOrdered
       rw [hzm, _root_.AxiomaticCircuits.NonOrderedField.add_zero, ← NonOrderedField.left_distrib,
           ← NonOrderedField.mul_assoc, NonOrderedField.mul_comm (r2 / (r1 + r2)) α,
           NonOrderedField.mul_assoc, hv]
-    change m186d_Jet2.mk ((r2 / (r1 + r2)) * (r1 + r2))
+    change cotsJet_Jet2.mk ((r2 / (r1 + r2)) * (r1 + r2))
            ((r2 / (r1 + r2)) * (α * r1 + α * r2) + NonOrderedField.zero * (r1 + r2))
            (((r2 / (r1 + r2)) * (NonOrderedField.zero + NonOrderedField.zero) +
              NonOrderedField.zero * (α * r1 + α * r2)) +
             NonOrderedField.zero * (r1 + r2)) =
-         m186d_Jet2.mk r2 (α * r2) NonOrderedField.zero
+         cotsJet_Jet2.mk r2 (α * r2) NonOrderedField.zero
     have hd2' : ((r2 / (r1 + r2)) * (NonOrderedField.zero + NonOrderedField.zero) +
                  NonOrderedField.zero * (α * r1 + α * r2)) +
                 NonOrderedField.zero * (r1 + r2) = NonOrderedField.zero := by
       rw [NonOrderedField.zero_add, hmz, hzm, hzm,
           NonOrderedField.zero_add, NonOrderedField.zero_add]
     rw [hv, hd1, hd2']
-  have hinv_cancel : ∀ (u : m186d_Jet2 K), u.val ≠ NonOrderedField.zero →
-      m186d_mulJet2 u (m186d_invJet2 u) = m186d_oneJet2 :=
+  have hinv_cancel : ∀ (u : cotsJet_Jet2 K), u.val ≠ NonOrderedField.zero →
+      cotsJet_mulJet2 u (cotsJet_invJet2 u) = cotsJet_oneJet2 :=
     fun u hu =>
-      (m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity (K := K)).2.2.2.1 u hu |>.1
-  have hratio : m186d_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
-                              (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+      (cots_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity (K := K)).2.2.2.1 u hu |>.1
+  have hratio : cotsJet_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
+                              (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                                              ⟨r2, α * r2, NonOrderedField.zero⟩) =
                 ⟨r2 / (r1 + r2), NonOrderedField.zero, NonOrderedField.zero⟩ := by
-    let S := m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+    let S := cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                            ⟨r2, α * r2, NonOrderedField.zero⟩
-    let c := m186d_constJet2 (r2 / (r1 + r2))
-    let Cj := m186d_jet2CommRingCore K
-    change m186d_mulJet2 ⟨r2, α * r2, NonOrderedField.zero⟩ (m186d_invJet2 S) = c
-    have h1 : m186d_mulJet2 (m186d_mulJet2 c S) (m186d_invJet2 S) =
-              m186d_mulJet2 ⟨r2, α * r2, NonOrderedField.zero⟩ (m186d_invJet2 S) :=
-      congrArg (fun x => m186d_mulJet2 x (m186d_invJet2 S)) hscale
-    have h2 : m186d_mulJet2 (m186d_mulJet2 c S) (m186d_invJet2 S) = c := by
-      calc m186d_mulJet2 (m186d_mulJet2 c S) (m186d_invJet2 S)
-        _ = m186d_mulJet2 c (m186d_mulJet2 S (m186d_invJet2 S)) := Cj.mul_assoc c S (m186d_invJet2 S)
-        _ = m186d_mulJet2 c m186d_oneJet2 := by rw [hinv_cancel S hsum]
-        _ = m186d_mulJet2 m186d_oneJet2 c := Cj.mul_comm c m186d_oneJet2
+    let c := cotsJet_constJet2 (r2 / (r1 + r2))
+    let Cj := cotsJet_jet2CommRingCore K
+    change cotsJet_mulJet2 ⟨r2, α * r2, NonOrderedField.zero⟩ (cotsJet_invJet2 S) = c
+    have h1 : cotsJet_mulJet2 (cotsJet_mulJet2 c S) (cotsJet_invJet2 S) =
+              cotsJet_mulJet2 ⟨r2, α * r2, NonOrderedField.zero⟩ (cotsJet_invJet2 S) :=
+      congrArg (fun x => cotsJet_mulJet2 x (cotsJet_invJet2 S)) hscale
+    have h2 : cotsJet_mulJet2 (cotsJet_mulJet2 c S) (cotsJet_invJet2 S) = c := by
+      calc cotsJet_mulJet2 (cotsJet_mulJet2 c S) (cotsJet_invJet2 S)
+        _ = cotsJet_mulJet2 c (cotsJet_mulJet2 S (cotsJet_invJet2 S)) := Cj.mul_assoc c S (cotsJet_invJet2 S)
+        _ = cotsJet_mulJet2 c cotsJet_oneJet2 := by rw [hinv_cancel S hsum]
+        _ = cotsJet_mulJet2 cotsJet_oneJet2 c := Cj.mul_comm c cotsJet_oneJet2
         _ = c := Cj.one_mul c
     exact h1.symm.trans h2
   exact ⟨hS_val, hS_d1, hS_d2, hratio, congrArg FieldLean.Core.UJet2.d1 hratio, congrArg FieldLean.Core.UJet2.d2 hratio⟩
 
-/-- Concrete `GF5` and `m186d_Jet2 GF5` witness of proportional divider ratio-tracking cancellation:
+/-- Concrete `GF5` and `cotsJet_Jet2 GF5` witness of proportional divider ratio-tracking cancellation:
     `r1 = z1`, `r2 = z2`, `α = z4` (so `R1 = ⟨z1, z4, z0⟩`, `R2 = ⟨z2, z3, z0⟩`, `ratio = ⟨z4, z0, z0⟩`). -/
 theorem lift10_divider_gf5_and_jet2_witness :
-    let R1j : m186d_Jet2 GF5 := ⟨.z1, GF5.mul .z4 .z1, .z0⟩
-    let R2j : m186d_Jet2 GF5 := ⟨.z2, GF5.mul .z4 .z2, .z0⟩
-    let ratio : m186d_Jet2 GF5 := m186d_divJet2 R2j (m186d_addJet2 R1j R2j)
+    let R1j : cotsJet_Jet2 GF5 := ⟨.z1, GF5.mul .z4 .z1, .z0⟩
+    let R2j : cotsJet_Jet2 GF5 := ⟨.z2, GF5.mul .z4 .z2, .z0⟩
+    let ratio : cotsJet_Jet2 GF5 := cotsJet_divJet2 R2j (cotsJet_addJet2 R1j R2j)
     ratio.val = GF5.div .z2 (GF5.add .z1 .z2) ∧
     ratio.d1 = .z0 ∧
     ratio.d2 = .z0 := by
@@ -194,11 +194,11 @@ theorem lift10_divider_gf5_and_jet2_witness :
     (by intro hc; cases hc)
   exact ⟨congrArg FieldLean.Core.UJet2.val h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩
 
-/-! ## Section 2: Lifted `m187a_HardwareSpec.ioRel_ext` & `m187g_LinearExpectation` + Weil 2-Jet Commutation -/
+/-! ## Section 2: Lifted `pcbTile_HardwareSpec.ioRel_ext` & `pcbTia_LinearExpectation` + Weil 2-Jet Commutation -/
 
 /-- Ring-generic hardware specification carrying pointwise `ioRel_ext`
     (zero `propext`/`funext`). -/
-structure lift10_HardwareSpec {R : Type u} (_C : m177_CommRingCore R)
+structure lift10_HardwareSpec {R : Type u} (_C : smc_CommRingCore R)
     (m n : Nat) : Type (u + 1) where
   r0 : R
   gainTarget : R
@@ -211,8 +211,8 @@ structure lift10_HardwareSpec {R : Type u} (_C : m177_CommRingCore R)
       (∀ q : Fin n, i2 q = i2' q) →
       ioRel v1 i1 v2 i2 → ioRel v1' i1' v2' i2'
 
-/-- Ring-generic `m187g_LinearExpectation` carrying `congr`, `map_zero`, and `map_add`. -/
-structure lift10_LinearExpectation (Ω : Type v) {R : Type u} (C : m177_CommRingCore R) where
+/-- Ring-generic `pcbTia_LinearExpectation` carrying `congr`, `map_zero`, and `map_add`. -/
+structure lift10_LinearExpectation (Ω : Type v) {R : Type u} (C : smc_CommRingCore R) where
   expect : (Ω → R) → R
   congr : ∀ {X Y : Ω → R}, (∀ ω, X ω = Y ω) → expect X = expect Y
   map_zero : expect (fun _ => C.zero) = C.zero
@@ -220,7 +220,7 @@ structure lift10_LinearExpectation (Ω : Type v) {R : Type u} (C : m177_CommRing
 
 /-- Lift any `lift10_LinearExpectation Ω C` componentwise to a linear expectation on
     the Weil 2-Jet ring `disc_ringJet2CommRingCore C`. -/
-def lift10_jet2LinearExpectation {Ω : Type v} {R : Type u} (C : m177_CommRingCore R)
+def lift10_jet2LinearExpectation {Ω : Type v} {R : Type u} (C : smc_CommRingCore R)
     (E : lift10_LinearExpectation Ω C) :
     lift10_LinearExpectation Ω (disc_ringJet2CommRingCore C) where
   expect := fun X =>
@@ -235,13 +235,13 @@ def lift10_jet2LinearExpectation {Ω : Type v} {R : Type u} (C : m177_CommRingCo
       E.congr (fun ω => congrArg FieldLean.Core.UJet2.d1 (hXY ω))
     have h2 : E.expect (fun ω => (X ω).d2) = E.expect (fun ω => (Y ω).d2) :=
       E.congr (fun ω => congrArg FieldLean.Core.UJet2.d2 (hXY ω))
-    change m186d_Jet2.mk _ _ _ = m186d_Jet2.mk _ _ _
+    change cotsJet_Jet2.mk _ _ _ = cotsJet_Jet2.mk _ _ _
     rw [hv, h1, h2]
   map_zero := by
-    change m186d_Jet2.mk (E.expect (fun _ => C.zero))
+    change cotsJet_Jet2.mk (E.expect (fun _ => C.zero))
                          (E.expect (fun _ => C.zero))
                          (E.expect (fun _ => C.zero)) =
-           m186d_Jet2.mk C.zero C.zero C.zero
+           cotsJet_Jet2.mk C.zero C.zero C.zero
     rw [E.map_zero]
   map_add := by
     intro X Y
@@ -254,23 +254,23 @@ def lift10_jet2LinearExpectation {Ω : Type v} {R : Type u} (C : m177_CommRingCo
     have h2 : E.expect (fun ω => C.add (X ω).d2 (Y ω).d2) =
               C.add (E.expect (fun ω => (X ω).d2)) (E.expect (fun ω => (Y ω).d2)) :=
       E.map_add _ _
-    change m186d_Jet2.mk (E.expect (fun ω => C.add (X ω).val (Y ω).val))
+    change cotsJet_Jet2.mk (E.expect (fun ω => C.add (X ω).val (Y ω).val))
                          (E.expect (fun ω => C.add (X ω).d1 (Y ω).d1))
                          (E.expect (fun ω => C.add (X ω).d2 (Y ω).d2)) =
-           m186d_Jet2.mk _ _ _
+           cotsJet_Jet2.mk _ _ _
     rw [hv, h1, h2]
 
 /-- **Weil 2-Jet Random-Process Expectation Commutation & `ioRel_ext` Invariance Theorem**
-    over arbitrary commutative ring `(C : m177_CommRingCore R)`, including `GF5` and `m186d_Jet2 GF5`. -/
+    over arbitrary commutative ring `(C : smc_CommRingCore R)`, including `GF5` and `cotsJet_Jet2 GF5`. -/
 theorem lift10_spec_ioRel_and_jet2_expectation_commutation
-    {Ω : Type v} {R : Type u} (C : m177_CommRingCore R)
+    {Ω : Type v} {R : Type u} (C : smc_CommRingCore R)
     {m n : Nat} (sp : lift10_HardwareSpec C m n)
     {v1 v1' i1 i1' : Fin m → R} {v2 v2' i2 i2' : Fin n → R}
     (hv1 : ∀ p, v1 p = v1' p) (hi1 : ∀ p, i1 p = i1' p)
     (hv2 : ∀ q, v2 q = v2' q) (hi2 : ∀ q, i2 q = i2' q)
     (hrel : sp.ioRel v1 i1 v2 i2)
     (E : lift10_LinearExpectation Ω C)
-    (X Y : Ω → m186d_Jet2 R) (hXY : ∀ ω, X ω = Y ω) :
+    (X Y : Ω → cotsJet_Jet2 R) (hXY : ∀ ω, X ω = Y ω) :
     let EJ := lift10_jet2LinearExpectation C E
     sp.ioRel v1' i1' v2' i2' ∧
     EJ.expect X = ⟨E.expect (fun ω => (X ω).val),
@@ -286,30 +286,30 @@ theorem lift10_spec_ioRel_and_jet2_expectation_commutation
    (lift10_jet2LinearExpectation C E).map_zero,
    (lift10_jet2LinearExpectation C E).map_add X Y⟩
 
-/-! ## Section 3: All 7 Foundry Morphism Classes Lifted to `(C : m177_CommRingCore R)` + Weil 2-Jet `EFunctor` Pipeline -/
+/-! ## Section 3: All 7 Foundry Morphism Classes Lifted to `(C : smc_CommRingCore R)` + Weil 2-Jet `EFunctor` Pipeline -/
 
-/-- Ring-generic 2-port scattering matrix over `(C : m177_CommRingCore R)`, canonically unified
+/-- Ring-generic 2-port scattering matrix over `(C : smc_CommRingCore R)`, canonically unified
     onto `FieldLean.Core.UScatter2Port R`. -/
-abbrev lift10_Scatter2Port {R : Type u} (_C : m177_CommRingCore R) : Type u :=
+abbrev lift10_Scatter2Port {R : Type u} (_C : smc_CommRingCore R) : Type u :=
   FieldLean.Core.UScatter2Port R
 
 /-- Identity 2-port scattering matrix (`s11 = s22 = 0`, `s12 = s21 = 1`). -/
-def lift10_scatterId {R : Type u} (C : m177_CommRingCore R) : lift10_Scatter2Port C where
+def lift10_scatterId {R : Type u} (C : smc_CommRingCore R) : lift10_Scatter2Port C where
   s11 := C.zero
   s12 := C.one
   s21 := C.one
   s22 := C.zero
 
 /-- Unilateral matched cascade (`s11 = s22 = 0`, `s12' = s12_1 * s12_2`, `s21' = s21_1 * s21_2`). -/
-def lift10_scatterComp {R : Type u} (C : m177_CommRingCore R)
+def lift10_scatterComp {R : Type u} (C : smc_CommRingCore R)
     (a b : lift10_Scatter2Port C) : lift10_Scatter2Port C where
   s11 := C.zero
   s12 := C.mul a.s12 b.s12
   s21 := C.mul a.s21 b.s21
   s22 := C.zero
 
-/-- 1. Lifted `m186j_StockNetHom` (`hs11`, `hs22`). -/
-structure lift10_StockNetHom {R : Type u} (C : m177_CommRingCore R) where
+/-- 1. Lifted `cotsComp_StockNetHom` (`hs11`, `hs22`). -/
+structure lift10_StockNetHom {R : Type u} (C : smc_CommRingCore R) where
   sMat : lift10_Scatter2Port C
   zBridge : R
   zShunt : R
@@ -317,8 +317,8 @@ structure lift10_StockNetHom {R : Type u} (C : m177_CommRingCore R) where
   hs11 : sMat.s11 = C.zero
   hs22 : sMat.s22 = C.zero
 
-/-- 2. Lifted `m187j_CotsNetHom` (`hs11`, `hs22`). -/
-structure lift10_CotsNetHom {R : Type u} (C : m177_CommRingCore R) where
+/-- 2. Lifted `pcbFab_CotsNetHom` (`hs11`, `hs22`). -/
+structure lift10_CotsNetHom {R : Type u} (C : smc_CommRingCore R) where
   sMat : lift10_Scatter2Port C
   z1Spec : R
   z1Padded : R
@@ -329,8 +329,8 @@ structure lift10_CotsNetHom {R : Type u} (C : m177_CommRingCore R) where
   hs11 : sMat.s11 = C.zero
   hs22 : sMat.s22 = C.zero
 
-/-- 3. Lifted `m187j_FabBundleHom` (`hs11`, `hs22`). -/
-structure lift10_FabBundleHom {R : Type u} (C : m177_CommRingCore R) where
+/-- 3. Lifted `pcbFab_FabBundleHom` (`hs11`, `hs22`). -/
+structure lift10_FabBundleHom {R : Type u} (C : smc_CommRingCore R) where
   sMat : lift10_Scatter2Port C
   boxWidth : R
   cuPreabsorbed : R
@@ -338,8 +338,8 @@ structure lift10_FabBundleHom {R : Type u} (C : m177_CommRingCore R) where
   hs11 : sMat.s11 = C.zero
   hs22 : sMat.s22 = C.zero
 
-/-- 4. Lifted `m188j_MonoidalCellIRHom` (`hs11`, `hs22`). -/
-structure lift10_MonoidalCellIRHom {R : Type u} (C : m177_CommRingCore R) where
+/-- 4. Lifted `rtlDual_MonoidalCellIRHom` (`hs11`, `hs22`). -/
+structure lift10_MonoidalCellIRHom {R : Type u} (C : smc_CommRingCore R) where
   sMat : lift10_Scatter2Port C
   cellCount : Nat
   pcbWidthMm : R
@@ -347,24 +347,24 @@ structure lift10_MonoidalCellIRHom {R : Type u} (C : m177_CommRingCore R) where
   hs11 : sMat.s11 = C.zero
   hs22 : sMat.s22 = C.zero
 
-/-- 5. Lifted `m188j_PcbGerberHom` (`hs11`, `hs22`). -/
-structure lift10_PcbGerberHom {R : Type u} (C : m177_CommRingCore R) where
+/-- 5. Lifted `rtlDual_PcbGerberHom` (`hs11`, `hs22`). -/
+structure lift10_PcbGerberHom {R : Type u} (C : smc_CommRingCore R) where
   sMat : lift10_Scatter2Port C
   bomCount : Nat
   tileWidthMm : R
   hs11 : sMat.s11 = C.zero
   hs22 : sMat.s22 = C.zero
 
-/-- 6. Lifted `m188j_CmosGdsiiHom` (`hs11`, `hs22`). -/
-structure lift10_CmosGdsiiHom {R : Type u} (C : m177_CommRingCore R) where
+/-- 6. Lifted `rtlDual_CmosGdsiiHom` (`hs11`, `hs22`). -/
+structure lift10_CmosGdsiiHom {R : Type u} (C : smc_CommRingCore R) where
   sMat : lift10_Scatter2Port C
   pcellCount : Nat
   cellWidthNm : R
   hs11 : sMat.s11 = C.zero
   hs22 : sMat.s22 = C.zero
 
-/-- 7. Lifted `m189j_SyncMixedSignalIrHom` (`rtl_ext` pointwise invariance). -/
-structure lift10_SyncMixedSignalIrHom {R : Type u} (_C : m177_CommRingCore R) where
+/-- 7. Lifted `syncSoc_SyncMixedSignalIrHom` (`rtl_ext` pointwise invariance). -/
+structure lift10_SyncMixedSignalIrHom {R : Type u} (_C : smc_CommRingCore R) where
   rtlOp : (Nat → Bool) → (Nat → Bool)
   rtl_ext : ∀ {s1 s2 : Nat → Bool}, (∀ n, s1 n = s2 n) → ∀ n, rtlOp s1 n = rtlOp s2 n
   anaGain : R
@@ -373,7 +373,7 @@ structure lift10_SyncMixedSignalIrHom {R : Type u} (_C : m177_CommRingCore R) wh
   pcbAreaMm2 : R
   bomCostUsd : R
 
-private theorem lift10_scatter_id_comp {R : Type u} (C : m177_CommRingCore R)
+private theorem lift10_scatter_id_comp {R : Type u} (C : smc_CommRingCore R)
     (s : lift10_Scatter2Port C) (hs11 : s.s11 = C.zero) (hs22 : s.s22 = C.zero) :
     lift10_scatterComp C (lift10_scatterId C) s = s := by
   cases s with
@@ -384,7 +384,7 @@ private theorem lift10_scatter_id_comp {R : Type u} (C : m177_CommRingCore R)
          FieldLean.Core.UScatter2Port.mk C.zero s12 s21 C.zero
     rw [C.one_mul, C.one_mul]
 
-private theorem lift10_scatter_comp_id {R : Type u} (C : m177_CommRingCore R)
+private theorem lift10_scatter_comp_id {R : Type u} (C : smc_CommRingCore R)
     (s : lift10_Scatter2Port C) (hs11 : s.s11 = C.zero) (hs22 : s.s22 = C.zero) :
     lift10_scatterComp C s (lift10_scatterId C) = s := by
   cases s with
@@ -395,8 +395,8 @@ private theorem lift10_scatter_comp_id {R : Type u} (C : m177_CommRingCore R)
          FieldLean.Core.UScatter2Port.mk C.zero s12 s21 C.zero
     rw [C.mul_comm s12 C.one, C.one_mul, C.mul_comm s21 C.one, C.one_mul]
 
-/-- `m177_ECategory` for `lift10_StockNetHom C` over any commutative ring `C`. -/
-def lift10_StockNetECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory Unit where
+/-- `smc_ECategory` for `lift10_StockNetHom C` over any commutative ring `C`. -/
+def lift10_StockNetECat {R : Type u} (C : smc_CommRingCore R) : smc_ECategory Unit where
   Hom := fun _ _ => lift10_StockNetHom C
   equiv := fun f g => f.sMat = g.sMat ∧ f.bomCost = g.bomCost
   id := fun _ => ⟨lift10_scatterId C, C.zero, C.zero, C.zero, rfl, rfl⟩
@@ -418,8 +418,8 @@ def lift10_StockNetECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory 
            (C.mul f.sMat.s21 (C.mul g.sMat.s21 h.sMat.s21)) C.zero
     rw [C.mul_assoc, C.mul_assoc]
 
-/-- `m177_ECategory` for `lift10_CotsNetHom C` over any commutative ring `C`. -/
-def lift10_CotsNetECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory Unit where
+/-- `smc_ECategory` for `lift10_CotsNetHom C` over any commutative ring `C`. -/
+def lift10_CotsNetECat {R : Type u} (C : smc_CommRingCore R) : smc_ECategory Unit where
   Hom := fun _ _ => lift10_CotsNetHom C
   equiv := fun f g => f.sMat = g.sMat ∧ f.cuPreabsorbed = g.cuPreabsorbed ∧
                       f.layoutWidth = g.layoutWidth ∧ f.bomCost = g.bomCost
@@ -446,8 +446,8 @@ def lift10_CotsNetECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory U
            (C.mul f.sMat.s21 (C.mul g.sMat.s21 h.sMat.s21)) C.zero
     rw [C.mul_assoc, C.mul_assoc]
 
-/-- `m177_ECategory` for `lift10_FabBundleHom C` over any commutative ring `C`. -/
-def lift10_FabBundleECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory Unit where
+/-- `smc_ECategory` for `lift10_FabBundleHom C` over any commutative ring `C`. -/
+def lift10_FabBundleECat {R : Type u} (C : smc_CommRingCore R) : smc_ECategory Unit where
   Hom := fun _ _ => lift10_FabBundleHom C
   equiv := fun f g => f.sMat = g.sMat ∧ f.boxWidth = g.boxWidth ∧
                       f.cuPreabsorbed = g.cuPreabsorbed ∧ f.turnkeyCost = g.turnkeyCost
@@ -473,8 +473,8 @@ def lift10_FabBundleECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory
            (C.mul f.sMat.s21 (C.mul g.sMat.s21 h.sMat.s21)) C.zero
     rw [C.mul_assoc, C.mul_assoc]
 
-/-- `m177_ECategory` for `lift10_MonoidalCellIRHom C` over any commutative ring `C`. -/
-def lift10_MonoidalCellIRECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory Unit where
+/-- `smc_ECategory` for `lift10_MonoidalCellIRHom C` over any commutative ring `C`. -/
+def lift10_MonoidalCellIRECat {R : Type u} (C : smc_CommRingCore R) : smc_ECategory Unit where
   Hom := fun _ _ => lift10_MonoidalCellIRHom C
   equiv := fun f g => f.sMat = g.sMat ∧ f.cellCount = g.cellCount ∧
                       f.pcbWidthMm = g.pcbWidthMm ∧ f.gdsWidthNm = g.gdsWidthNm
@@ -500,8 +500,8 @@ def lift10_MonoidalCellIRECat {R : Type u} (C : m177_CommRingCore R) : m177_ECat
            (C.mul f.sMat.s21 (C.mul g.sMat.s21 h.sMat.s21)) C.zero
     rw [C.mul_assoc, C.mul_assoc]
 
-/-- `m177_ECategory` for `lift10_PcbGerberHom C` over any commutative ring `C`. -/
-def lift10_PcbGerberECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory Unit where
+/-- `smc_ECategory` for `lift10_PcbGerberHom C` over any commutative ring `C`. -/
+def lift10_PcbGerberECat {R : Type u} (C : smc_CommRingCore R) : smc_ECategory Unit where
   Hom := fun _ _ => lift10_PcbGerberHom C
   equiv := fun f g => f.sMat = g.sMat ∧ f.bomCount = g.bomCount ∧ f.tileWidthMm = g.tileWidthMm
   id := fun _ => ⟨lift10_scatterId C, 0, C.zero, rfl, rfl⟩
@@ -523,8 +523,8 @@ def lift10_PcbGerberECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory
            (C.mul f.sMat.s21 (C.mul g.sMat.s21 h.sMat.s21)) C.zero
     rw [C.mul_assoc, C.mul_assoc]
 
-/-- `m177_ECategory` for `lift10_CmosGdsiiHom C` over any commutative ring `C`. -/
-def lift10_CmosGdsiiECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory Unit where
+/-- `smc_ECategory` for `lift10_CmosGdsiiHom C` over any commutative ring `C`. -/
+def lift10_CmosGdsiiECat {R : Type u} (C : smc_CommRingCore R) : smc_ECategory Unit where
   Hom := fun _ _ => lift10_CmosGdsiiHom C
   equiv := fun f g => f.sMat = g.sMat ∧ f.pcellCount = g.pcellCount ∧ f.cellWidthNm = g.cellWidthNm
   id := fun _ => ⟨lift10_scatterId C, 0, C.zero, rfl, rfl⟩
@@ -546,8 +546,8 @@ def lift10_CmosGdsiiECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory
            (C.mul f.sMat.s21 (C.mul g.sMat.s21 h.sMat.s21)) C.zero
     rw [C.mul_assoc, C.mul_assoc]
 
-/-- `m177_ECategory` for `lift10_SyncMixedSignalIrHom C` over any commutative ring `C`. -/
-def lift10_SyncMixedSignalIrECat {R : Type u} (C : m177_CommRingCore R) : m177_ECategory Unit where
+/-- `smc_ECategory` for `lift10_SyncMixedSignalIrHom C` over any commutative ring `C`. -/
+def lift10_SyncMixedSignalIrECat {R : Type u} (C : smc_CommRingCore R) : smc_ECategory Unit where
   Hom := fun _ _ => lift10_SyncMixedSignalIrHom C
   equiv := fun f g =>
     (∀ s n, f.rtlOp s n = g.rtlOp s n) ∧
@@ -583,8 +583,8 @@ def lift10_SyncMixedSignalIrECat {R : Type u} (C : m177_CommRingCore R) : m177_E
 
 /-- Algebraic `EFunctor`: `StockNet → CotsNet` over any commutative ring `C`
     (preserves matched `s12`/`s21` scattering entries and additive BOM/cost tags). -/
-def lift10_stockToCotsF {R : Type u} (C : m177_CommRingCore R) :
-    m177_EFunctor (lift10_StockNetECat C) (lift10_CotsNetECat C) where
+def lift10_stockToCotsF {R : Type u} (C : smc_CommRingCore R) :
+    smc_EFunctor (lift10_StockNetECat C) (lift10_CotsNetECat C) where
   obj := fun x => x
   map := fun f => ⟨f.sMat, f.zBridge, f.zBridge, f.zShunt, C.zero, C.zero, f.bomCost, f.hs11, f.hs22⟩
   map_congr := fun h => ⟨h.1, rfl, rfl, h.2⟩
@@ -593,8 +593,8 @@ def lift10_stockToCotsF {R : Type u} (C : m177_CommRingCore R) :
 
 /-- Algebraic `EFunctor`: `CotsNet → FabBundle` over any commutative ring `C`
     (forwards `sMat`, `layoutWidth`, `cuPreabsorbed`, and `bomCost`). -/
-def lift10_cotsToFabF {R : Type u} (C : m177_CommRingCore R) :
-    m177_EFunctor (lift10_CotsNetECat C) (lift10_FabBundleECat C) where
+def lift10_cotsToFabF {R : Type u} (C : smc_CommRingCore R) :
+    smc_EFunctor (lift10_CotsNetECat C) (lift10_FabBundleECat C) where
   obj := fun x => x
   map := fun f => ⟨f.sMat, f.layoutWidth, f.cuPreabsorbed, f.bomCost, f.hs11, f.hs22⟩
   map_congr := fun h => ⟨h.1, h.2.2.1, h.2.1, h.2.2.2⟩
@@ -603,8 +603,8 @@ def lift10_cotsToFabF {R : Type u} (C : m177_CommRingCore R) :
 
 /-- Algebraic `EFunctor`: `FabBundle → MonoidalCellIR` over any commutative ring `C`
     (maps abstract `boxWidth` into `pcbWidthMm`/`gdsWidthNm` metadata fields; not physical DRC). -/
-def lift10_fabToCellIRF {R : Type u} (C : m177_CommRingCore R) :
-    m177_EFunctor (lift10_FabBundleECat C) (lift10_MonoidalCellIRECat C) where
+def lift10_fabToCellIRF {R : Type u} (C : smc_CommRingCore R) :
+    smc_EFunctor (lift10_FabBundleECat C) (lift10_MonoidalCellIRECat C) where
   obj := fun x => x
   map := fun f => ⟨f.sMat, 0, f.boxWidth, f.boxWidth, f.hs11, f.hs22⟩
   map_congr := fun h => ⟨h.1, rfl, h.2.1, h.2.1⟩
@@ -613,8 +613,8 @@ def lift10_fabToCellIRF {R : Type u} (C : m177_CommRingCore R) :
 
 /-- Algebraic `EFunctor`: `MonoidalCellIR → PcbGerber` over any commutative ring `C`
     (abstract scattering/metadata projection; does not emit Gerber RS-274X geometry). -/
-def lift10_cellIRToPcbF {R : Type u} (C : m177_CommRingCore R) :
-    m177_EFunctor (lift10_MonoidalCellIRECat C) (lift10_PcbGerberECat C) where
+def lift10_cellIRToPcbF {R : Type u} (C : smc_CommRingCore R) :
+    smc_EFunctor (lift10_MonoidalCellIRECat C) (lift10_PcbGerberECat C) where
   obj := fun x => x
   map := fun f => ⟨f.sMat, f.cellCount, f.pcbWidthMm, f.hs11, f.hs22⟩
   map_congr := fun h => ⟨h.1, h.2.1, h.2.2.1⟩
@@ -623,8 +623,8 @@ def lift10_cellIRToPcbF {R : Type u} (C : m177_CommRingCore R) :
 
 /-- Algebraic `EFunctor`: `MonoidalCellIR → CmosGdsii` over any commutative ring `C`
     (abstract scattering/metadata projection; does not perform physical GDSII DRC/LVS signoff). -/
-def lift10_cellIRToGdsF {R : Type u} (C : m177_CommRingCore R) :
-    m177_EFunctor (lift10_MonoidalCellIRECat C) (lift10_CmosGdsiiECat C) where
+def lift10_cellIRToGdsF {R : Type u} (C : smc_CommRingCore R) :
+    smc_EFunctor (lift10_MonoidalCellIRECat C) (lift10_CmosGdsiiECat C) where
   obj := fun x => x
   map := fun f => ⟨f.sMat, f.cellCount, f.gdsWidthNm, f.hs11, f.hs22⟩
   map_congr := fun h => ⟨h.1, h.2.1, h.2.2.2⟩
@@ -633,8 +633,8 @@ def lift10_cellIRToGdsF {R : Type u} (C : m177_CommRingCore R) :
 
 /-- Algebraic `EFunctor`: `MonoidalCellIR → SyncMixedSignalIr` over any commutative ring `C`
     (carries identity RTL map and `s21` gain/width metadata). -/
-def lift10_cellIRToSyncIrF {R : Type u} (C : m177_CommRingCore R) :
-    m177_EFunctor (lift10_MonoidalCellIRECat C) (lift10_SyncMixedSignalIrECat C) where
+def lift10_cellIRToSyncIrF {R : Type u} (C : smc_CommRingCore R) :
+    smc_EFunctor (lift10_MonoidalCellIRECat C) (lift10_SyncMixedSignalIrECat C) where
   obj := fun x => x
   map := fun f => ⟨fun s => s, fun h n => h n, f.sMat.s21, C.zero, f.gdsWidthNm, f.pcbWidthMm, C.zero⟩
   map_congr := fun h => ⟨fun _ _ => rfl, congrArg FieldLean.Core.UScatter2Port.s21 h.1, rfl, h.2.2.2, h.2.2.1, rfl⟩
@@ -646,7 +646,7 @@ def lift10_cellIRToSyncIrF {R : Type u} (C : m177_CommRingCore R) :
     metadata/scattering pipeline at `C := disc_ringJet2CommRingCore C_base` preserves
     2-jet `R[ε]/(ε³)` composition up to `ECat` equivalence (this is an algebraic functor
     law, not physical GDSII DRC/LVS signoff). -/
-theorem lift10_jet2_foundry_pipeline_functor_law {R : Type u} (C_base : m177_CommRingCore R)
+theorem lift10_jet2_foundry_pipeline_functor_law {R : Type u} (C_base : smc_CommRingCore R)
     (f g : lift10_StockNetHom (disc_ringJet2CommRingCore C_base)) :
     let CJ := disc_ringJet2CommRingCore C_base
     let F_cots := lift10_stockToCotsF CJ
@@ -675,31 +675,31 @@ theorem lift10_jet2_foundry_pipeline_functor_law {R : Type u} (C_base : m177_Com
 where
   CJ_add_zero := (disc_ringJet2CommRingCore C_base).add_zero (disc_ringJet2CommRingCore C_base).zero
 
-/-! ## Section 4: Lifted `m189a_ValidRetiming` (`zero_src_lag`, `zero_sink_lag`) & Telescoping Invariance -/
+/-! ## Section 4: Lifted `syncDag_ValidRetiming` (`zero_src_lag`, `zero_sink_lag`) & Telescoping Invariance -/
 
 /-- Ring-generic retimed edge weight `w'(e) = w(e) + (r(dst e) - r(src e))`. -/
-def lift10_retimedEdgeWeight {R : Type u} (C : m177_CommRingCore R) {V E : Nat}
-    (G : m189a_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R) (e : Fin E) : R :=
+def lift10_retimedEdgeWeight {R : Type u} (C : smc_CommRingCore R) {V E : Nat}
+    (G : syncDag_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R) (e : Fin E) : R :=
   C.add (w e) (C.sub (r (G.dst e)) (r (G.src e)))
 
 /-- Ring-generic cumulative register weight along any directed walk. -/
-def lift10_walkRegWeight {R : Type u} (C : m177_CommRingCore R) {V E : Nat}
-    {G : m189a_CombNetGraph V E} (w : Fin E → R) :
-    {u v : Fin V} → m189a_CombWalk G u v → R
+def lift10_walkRegWeight {R : Type u} (C : smc_CommRingCore R) {V E : Nat}
+    {G : syncDag_CombNetGraph V E} (w : Fin E → R) :
+    {u v : Fin V} → syncDag_CombWalk G u v → R
   | _, _, .single e => w e
   | _, _, .step e rest => C.add (w e) (lift10_walkRegWeight C w rest)
 
-/-- Ring-generic lifted `m189a_ValidRetiming` (`zero_src_lag`, `zero_sink_lag`). -/
-structure lift10_ValidRetiming {R : Type u} (C : m177_CommRingCore R) {V E : Nat}
-    (G : m189a_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R)
+/-- Ring-generic lifted `syncDag_ValidRetiming` (`zero_src_lag`, `zero_sink_lag`). -/
+structure lift10_ValidRetiming {R : Type u} (C : smc_CommRingCore R) {V E : Nat}
+    (G : syncDag_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R)
     (srcIo sinkIo : Fin V) : Prop where
   zero_src_lag : r srcIo = C.zero
   zero_sink_lag : r sinkIo = C.zero
 
-/-- Path-weight telescoping over any commutative ring `(C : m177_CommRingCore R)`. -/
-theorem lift10_walkRegWeight_retimed_telescope {R : Type u} (C : m177_CommRingCore R)
-    {V E : Nat} (G : m189a_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R) :
-    ∀ {u v : Fin V} (p : m189a_CombWalk G u v),
+/-- Path-weight telescoping over any commutative ring `(C : smc_CommRingCore R)`. -/
+theorem lift10_walkRegWeight_retimed_telescope {R : Type u} (C : smc_CommRingCore R)
+    {V E : Nat} (G : syncDag_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R) :
+    ∀ {u v : Fin V} (p : syncDag_CombWalk G u v),
       lift10_walkRegWeight C (lift10_retimedEdgeWeight C G w r) p =
       C.add (lift10_walkRegWeight C w p) (C.sub (r v) (r u))
   | _, _, .single _ => rfl
@@ -713,11 +713,11 @@ theorem lift10_walkRegWeight_retimed_telescope {R : Type u} (C : m177_CommRingCo
       (r (G.src e)) (r (G.dst e)) (r _)
 
 /-- **Zero-Lag I/O Path-Weight Invariance Theorem** across `[NonOrderedField K]`, `GF5`,
-    `m186d_Jet2 R`, and `m186d_Jet2 GF5`. -/
-theorem lift10_valid_retiming_io_latency_invariant {R : Type u} (C : m177_CommRingCore R)
-    {V E : Nat} (G : m189a_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R)
+    `cotsJet_Jet2 R`, and `cotsJet_Jet2 GF5`. -/
+theorem lift10_valid_retiming_io_latency_invariant {R : Type u} (C : smc_CommRingCore R)
+    {V E : Nat} (G : syncDag_CombNetGraph V E) (w : Fin E → R) (r : Fin V → R)
     {srcIo sinkIo : Fin V} (hret : lift10_ValidRetiming C G w r srcIo sinkIo)
-    (p : m189a_CombWalk G srcIo sinkIo) :
+    (p : syncDag_CombWalk G srcIo sinkIo) :
     r srcIo = C.zero ∧
     r sinkIo = C.zero ∧
     lift10_walkRegWeight C (lift10_retimedEdgeWeight C G w r) p =
@@ -730,7 +730,7 @@ theorem lift10_valid_retiming_io_latency_invariant {R : Type u} (C : m177_CommRi
 
 /-- **Slice 10 Master Synthesis (`lift10_foundry_expectation_retiming_master_synthesis`)**:
     Unites all 19 assigned `M186–M189` items across `[NonOrderedField K]`, `GF5`,
-    `m186d_Jet2 K`, and `m186d_Jet2 GF5` with zero axioms. -/
+    `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5` with zero axioms. -/
 theorem lift10_foundry_expectation_retiming_master_synthesis
     {Ω : Type v} {K : Type u} [NonOrderedField K]
     -- Divider & Jet2 ratio tracking
@@ -743,28 +743,28 @@ theorem lift10_foundry_expectation_retiming_master_synthesis
     (hv2 : ∀ q, v2 q = v2' q) (hi2 : ∀ q, i2 q = i2' q)
     (hrel : sp.ioRel v1 i1 v2 i2)
     (E : lift10_LinearExpectation Ω (univNoFToCommRingCore K))
-    (X Y : Ω → m186d_Jet2 K) (hXY : ∀ ω, X ω = Y ω)
-    -- Foundry pipeline over m186d_Jet2 K and m186d_Jet2 GF5
+    (X Y : Ω → cotsJet_Jet2 K) (hXY : ∀ ω, X ω = Y ω)
+    -- Foundry pipeline over cotsJet_Jet2 K and cotsJet_Jet2 GF5
     (f g : lift10_StockNetHom (disc_ringJet2CommRingCore (univNoFToCommRingCore K)))
     (f5 g5 : lift10_StockNetHom (disc_ringJet2CommRingCore univGF5CommRingCore))
-    -- Retiming over m186d_Jet2 GF5
-    {V E_g : Nat} (G_r : m189a_CombNetGraph V E_g)
-    (w_r : Fin E_g → m186d_Jet2 GF5) (rn : Fin V → m186d_Jet2 GF5)
+    -- Retiming over cotsJet_Jet2 GF5
+    {V E_g : Nat} (G_r : syncDag_CombNetGraph V E_g)
+    (w_r : Fin E_g → cotsJet_Jet2 GF5) (rn : Fin V → cotsJet_Jet2 GF5)
     {srcIo sinkIo : Fin V}
     (hret : lift10_ValidRetiming (disc_ringJet2CommRingCore univGF5CommRingCore)
               G_r w_r rn srcIo sinkIo)
-    (p : m189a_CombWalk G_r srcIo sinkIo) :
+    (p : syncDag_CombWalk G_r srcIo sinkIo) :
     let CK := univNoFToCommRingCore K
     let CJK := disc_ringJet2CommRingCore CK
     let CJ5 := disc_ringJet2CommRingCore univGF5CommRingCore
     -- (1) M186: Divider transfer + Jet2 ratio-tracking cancellation + GF5 witness
     (st.vOut = (r2 / (r1 + r2)) * st.vIn ∧
-     (m186d_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
-                    (m186d_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
+     (cotsJet_divJet2 ⟨r2, α * r2, NonOrderedField.zero⟩
+                    (cotsJet_addJet2 ⟨r1, α * r1, NonOrderedField.zero⟩
                                    ⟨r2, α * r2, NonOrderedField.zero⟩)).d1 =
        NonOrderedField.zero ∧
-     (m186d_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
-                    (m186d_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
+     (cotsJet_divJet2 ⟨.z2, GF5.mul .z4 .z2, .z0⟩
+                    (cotsJet_addJet2 ⟨.z1, GF5.mul .z4 .z1, .z0⟩
                                    ⟨.z2, GF5.mul .z4 .z2, .z0⟩)).d2 = .z0) ∧
     -- (2) M187: ioRel_ext invariance + Weil 2-Jet LinearExpectation commutation
     (sp.ioRel v1' i1' v2' i2' ∧
@@ -824,15 +824,15 @@ theorem lift10_orderedField_bridge_and_duality_transfer
 
 
 -- ============================================================================
--- Order-Free COTS-Stock Synthesis Lifts (M186 × Lift01 × m186d_Jet2)
+-- Order-Free COTS-Stock Synthesis Lifts (M186 × Lift01 × cotsJet_Jet2)
 -- ============================================================================
 
-/-- Order-free ratio-matched COTS-stock divider sensitivity annihilation over `m186d_Jet2 R`. -/
-theorem lift10_cots_ratio_stock_jet2_invariant {R : Type u} (C : m177_CommRingCore R)
+/-- Order-free ratio-matched COTS-stock divider sensitivity annihilation over `cotsJet_Jet2 R`. -/
+theorem lift10_cots_ratio_stock_jet2_invariant {R : Type u} (C : smc_CommRingCore R)
     (q r1 r2 α : R) (hq : C.mul q (C.add r1 r2) = r2) :
     let JR := disc_ringJet2CommRingCore C
-    let s1 : m186d_Jet2 R := ⟨r1, C.mul r1 α, C.zero⟩
-    let s2 : m186d_Jet2 R := ⟨r2, C.mul r2 α, C.zero⟩
+    let s1 : cotsJet_Jet2 R := ⟨r1, C.mul r1 α, C.zero⟩
+    let s2 : cotsJet_Jet2 R := ⟨r2, C.mul r2 α, C.zero⟩
     JR.mul ⟨q, C.zero, C.zero⟩ (JR.add s1 s2) = s2 := by
   apply _root_.FieldLean.Core.UJet2.ext
   · exact hq
@@ -846,7 +846,7 @@ theorem lift10_cots_ratio_stock_jet2_invariant {R : Type u} (C : m177_CommRingCo
         C.add_zero, C.add_zero]
 
 /-- Order-free Stern-Brocot unimodular `2×2` stock-matrix determinant conservation. -/
-theorem lift10_stern_brocot_unimodular_stock_det_lift {R : Type u} (C : m177_CommRingCore R)
+theorem lift10_stern_brocot_unimodular_stock_det_lift {R : Type u} (C : smc_CommRingCore R)
     (a1 b1 c1 d1 a2 b2 c2 d2 : R)
     (h1 : C.sub (C.mul a1 d1) (C.mul b1 c1) = C.one)
     (h2 : C.sub (C.mul a2 d2) (C.mul b2 c2) = C.one) :
@@ -859,9 +859,9 @@ theorem lift10_stern_brocot_unimodular_stock_det_lift {R : Type u} (C : m177_Com
   rw [lift01_abcd_cascade_det_conservation C a1 b1 c1 d1 a2 b2 c2 d2, h1, h2, C.one_mul]
 
 /-- Order-free 4-wire Kelvin sense lead-resistance annihilation in the ideal `iSense = 0`
-    limit over `m177_CommRingCore R` (finite-impedance error is modeled by
+    limit over `smc_CommRingCore R` (finite-impedance error is modeled by
     `lift10_kelvin_4wire_finite_isense_error_ring`). -/
-theorem lift10_kelvin_4wire_zero_lead_error_ring {R : Type u} (C : m177_CommRingCore R)
+theorem lift10_kelvin_4wire_zero_lead_error_ring {R : Type u} (C : smc_CommRingCore R)
     (vDut iSense rL1 rL2 : R) (hi : iSense = C.zero) :
     C.add vDut (C.mul iSense (C.add rL1 rL2)) = vDut := by
   rw [hi, AlgebraStd.Ring.zero_mul, C.add_zero]
@@ -869,7 +869,7 @@ theorem lift10_kelvin_4wire_zero_lead_error_ring {R : Type u} (C : m177_CommRing
 /-- Order-free 4-wire Kelvin finite input-impedance sense-current error law:
     with `vMeas = vDut + iSense * (rL1 + rL2)`, the measurement offset equals
     `iSense * (rL1 + rL2)`, reducing to `0` at the ideal `iSense = 0` limit. -/
-theorem lift10_kelvin_4wire_finite_isense_error_ring {R : Type u} (C : m177_CommRingCore R)
+theorem lift10_kelvin_4wire_finite_isense_error_ring {R : Type u} (C : smc_CommRingCore R)
     (vDut iSense rL1 rL2 : R) :
     let vMeas := C.add vDut (C.mul iSense (C.add rL1 rL2))
     C.sub vMeas vDut = C.mul iSense (C.add rL1 rL2) ∧

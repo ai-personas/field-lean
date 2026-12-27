@@ -148,11 +148,11 @@ def test_gate5_catches_math_eda_topology_and_thermo_theorem_deletions() -> None:
     cases = [
         ("FieldLean/Algebra/SymmetricMonoidalCategory.lean", "RLinearHochschildH2Setoid", "RemovedSetoid"),
         ("FieldLean/Synthesis/CategoricalStockSynthesis.lean", "b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid", "removed_b11"),
-        ("FieldLean/Hardware/TracedMonoidalRtlRouter.lean", "m188_assignLeftEdgeTracks_achieves_clique_density", "removed_left_edge"),
+        ("FieldLean/Hardware/TracedMonoidalRtlRouter.lean", "rtl_assignLeftEdgeTracks_achieves_clique_density", "removed_left_edge"),
         ("FieldLean/Hardware/UnifiedHardwareCompiler.lean", "retiming_bellman_ford_arrival_certifies_clock_period_feasible", "removed_retiming"),
         ("FieldLean/Topology/HigherDimLinksSheavesFractons.lean", "t07_hyp73Degree3PatchGraph", "removed_patch"),
-        ("FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean", "m184_kapitza_berry_second_law_carnot_work_bound", "removed_carnot"),
-        ("FieldLean/Physics/SymplecticCapacitiveDesalination.lean", "m178_continuum_logarithmic_gibbs_mixing_pos", "removed_gibbs"),
+        ("FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean", "mre_kapitza_berry_second_law_carnot_work_bound", "removed_carnot"),
+        ("FieldLean/Physics/SymplecticCapacitiveDesalination.lean", "cdi_continuum_logarithmic_gibbs_mixing_pos", "removed_gibbs"),
     ]
     for rel, target, replacement in cases:
         mut = dict(stripped_by_rel)
@@ -262,13 +262,13 @@ def test_gate12_catches_duplicate_carrier_clones_and_missing_core_wiring() -> No
     assert eight_gate.check_universal_core_carrier_unification(base_stripped, []) == []
 
     bad_records = [
-        ("FieldLean/Physics/PhotovoltaicMultisystem.lean", "structure", "m190_s07_Jet2", 10, "structure m190_s07_Jet2", "", ""),
-        ("FieldLean/Physics/MultiSystemBaseChange.lean", "structure", "m187j_Scatter2Port", 20, "structure m187j_Scatter2Port", "", ""),
+        ("FieldLean/Physics/PhotovoltaicMultisystem.lean", "structure", "pv_s07_Jet2", 10, "structure pv_s07_Jet2", "", ""),
+        ("FieldLean/Physics/MultiSystemBaseChange.lean", "structure", "pcbFab_Scatter2Port", 20, "structure pcbFab_Scatter2Port", "", ""),
         ("FieldLean/Algebra/RingPolynomials.lean", "structure", "DualNum", 30, "structure DualNum", "", ""),
     ]
     f_dup = eight_gate.check_universal_core_carrier_unification(base_stripped, bad_records)
-    assert any("m190_s07_Jet2" in x for x in f_dup), f"Expected duplicate Jet2 failure, got: {f_dup}"
-    assert any("m187j_Scatter2Port" in x for x in f_dup), f"Expected duplicate Scatter2Port failure, got: {f_dup}"
+    assert any("pv_s07_Jet2" in x for x in f_dup), f"Expected duplicate Jet2 failure, got: {f_dup}"
+    assert any("pcbFab_Scatter2Port" in x for x in f_dup), f"Expected duplicate Scatter2Port failure, got: {f_dup}"
     assert any("DualNum" in x for x in f_dup), f"Expected duplicate DualNum failure, got: {f_dup}"
 
     mut_trig = dict(base_stripped)
@@ -296,12 +296,12 @@ def test_gate6_and_gate12_catch_gf5_shadowing_unbridged_trig_lookup_ext_and_orph
     # 1. Gate 6: Suite/module-local GF5 op & NonOrderedField GF5 shadowing in ANY non-canonical file
     bad_gf5_map = {
         "FieldLean/Topology/PolytopesOctonionsHaahCode.lean": (
-            "def m192s99_gf5_add (a b : GF5) : GF5 := a\n"
-            "local instance (priority := 10000) m192s99_inst : NonOrderedField GF5 where\n"
+            "def pohS99_gf5_add (a b : GF5) : GF5 := a\n"
+            "local instance (priority := 10000) pohS99_inst : NonOrderedField GF5 where\n"
         )
     }
     f_gf5 = eight_gate.check_clone_suites(bad_gf5_map)
-    assert any("m192s99_gf5_add" in x for x in f_gf5), f"Expected GF5 op rejection, got: {f_gf5}"
+    assert any("pohS99_gf5_add" in x for x in f_gf5), f"Expected GF5 op rejection, got: {f_gf5}"
     assert any("NonOrderedField GF5" in x for x in f_gf5), f"Expected NonOrderedField GF5 shadowing rejection, got: {f_gf5}"
 
     # 2. Gate 12: Unbridged 0-ary special-angle constant, 6-branch numeric lookup table, duplicate .ext, orphaned /-- ... -/

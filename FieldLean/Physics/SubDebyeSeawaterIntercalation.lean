@@ -22,43 +22,43 @@ penalties, and `(M + 1)`-bed lumped Nernst-capacitor energy-recovery ratios
 (idealized algebraic and lumped-circuit models, not experimental seawater
 desalination performance):
 
-1. Theorem 182.1 (`m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation`):
+1. Theorem 182.1 (`sdi_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation`):
    Unrolling the failed closed-circle cyclone `𝔽₅ˣ = [1, 2, 4, 3]` (`div_θ W = 0`)
    onto an arbitrary `M`-period open planar sheet `[1, 2, 4, 3]^M` flanked by
    grounded `0 V` macro-edges `{0, ∞}` produces `+8` unidirectional Wronskian across
    all internal links, `0` mid-sheet stall divergence, `-8` clean-edge depletion,
    `+8` single-port macroscopic brine accumulation, and constant `4M · V₀²` energy.
-2. Theorem 182.2 (`m182_shallow_slit_lubrication_ohmic_suppression_law`):
+2. Theorem 182.2 (`sdi_shallow_slit_lubrication_ohmic_suppression_law`):
    In a symmetric top+bottom-driven planar nano-slit of thin-film spacer half-gap `h`
    and coarse flex-PCB strip wavenumber `k` (with constructive Padé hyperbolic witness
    `τ_pade(kh) = kh / (1 + (kh)²/3)`), `(1 + w_hat²)` and `k` cancel identically so
    per-period bulk Ohmic energy per mole swept `[J/mol]` equals
    `(σ_b / α_D) · (h / (1 + (kh)²/3)) · w_hat < (σ_b / α_D) · h · w_hat`
    — controlled strictly by the `200 nm` film spacer `h`, independent of coarse `20 µm` PCB pitch!
-3. Theorem 182.3 (`m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall`):
+3. Theorem 182.3 (`sdi_bikerman_steric_crowding_open_bore_seawater_quadratic_wall`):
    Candid physical ceiling theorem: under Bikerman monolayer steric crowding `σ_max`,
    open-lumen AC double-layer desalination specific energy scales quadratically with
    bulk salinity `SEC_open(c₀) = K_ac · c₀²`, proving `SEC_open(c_low) < SEC_open(c_sea)`
    and exact `(c_sea / c_low)²` penalty whenever `0 < c_low < c_sea`.
-4. Theorem 182.4 (`m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance`):
+4. Theorem 182.4 (`sdi_sub_debye_crystal_cage_steric_coion_exclusion_invariance`):
    Sub-Debye `3.2 Å` covalent crystal-cage intercalation hosts (`r_cage < r_coion` and
    `λ_D < r_carbon_pore`) maintain zero unscreened co-ion leakage (`leak_crystal = 0`),
    guaranteeing `Λ_carbon < Λ_crystal = 1` across `550–1,095 mM` seawater/brine.
-5. Theorem 182.5 (`m182_high_kappa_hzo_divalent_seawater_preshield_ratio`):
+5. Theorem 182.5 (`sdi_high_kappa_hzo_divalent_seawater_preshield_ratio`):
    Upgrading planar Bloch–Galois passivation from `Ta₂O₅` (`C_pass = 1/2`) to high-`κ`
    antiferroelectric `Hf₀.₅Zr₀.₅O₂` (`C_pass = 8`) against seawater `C_GC = 2` boosts
    interfacial electrokinetic pre-shielding power transfer strictly (`1/25 < 16/25`, exact `16×`!).
-6. Theorem 182.6 (`m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery`):
+6. Theorem 182.6 (`sdi_four_bed_nernst_intercalation_zcs_carousel_work_recovery`):
    Coupling Nernst–intercalation crystal beds `V(q) = E_Nernst + q / C_int` into an
    `(M+1)`-bed ZCS resonant carousel decomposes external cycle work into reversible
    Nernst separation work `Q · ΔE_Nernst` plus `(γ / (2M + γ)) < 1` attenuated capacitive
    swing, clamped safely below seawater chlorine/oxygen evolution (`82/100 < 123/100`).
-7. Theorem 182.7 (`m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence`):
+7. Theorem 182.7 (`sdi_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence`):
    Drawing a macroscopic hexagonal preform of radius `R_macro` down by thermal draw
    ratio `Λ > 1` into `Λ²` parallel micro-fibers (`R_nano = R_macro / Λ`) preserves
    exact total open lumen area `Λ² · R_nano² = R_macro²` while cutting single-channel
    Ohmic radius penalty strictly (`R_nano < R_macro`).
-8. Theorem 182.8 (`m182_complete_zero_litho_seawater_purifier_master_synthesis`):
+8. Theorem 182.8 (`sdi_complete_zero_litho_seawater_purifier_master_synthesis`):
    End-to-end `Module 182` seawater (`550 mM → 5 mM`) synthesis at `40 kPa` (`0.40 bar`
    vs `6,500 kPa` SWRO: `40 < 6500`), `0` bacterial penetration, `< 1.23 V` non-chlorine
    clamp, `10×` energy reduction over seawater carbon CDI (`305 < 3120`), and Boucherot
@@ -70,40 +70,40 @@ section M182ZeroLithoBlochSheetAndSeawaterIntercalationCarousel
 
 /-! ### Part 1: Local `OrderedField` Numerals & Constructive Algebra/Order Helpers (`Init`-only) -/
 
-local instance m182_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance sdi_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance m182_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
+local instance sdi_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
   ofNat := ((4 : F) + 4) + (4 + 3)
 
-local instance m182_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
+local instance sdi_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
   ofNat := (8 : F) + 8
 
-local instance m182_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
+local instance sdi_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 25) where
   ofNat := ((16 : F) + 8) + 1
 
-local instance m182_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
+local instance sdi_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
   ofNat := ((16 : F) + 16) + 8
 
-local instance m182_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 82) where
+local instance sdi_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 82) where
   ofNat := ((40 : F) + 40) + 2
 
-local instance m182_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance sdi_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := (82 : F) + ((16 : F) + 2)
 
-local instance m182_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
+local instance sdi_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
   ofNat := (100 : F) + ((16 : F) + (4 + 3))
 
-local instance m182_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 305) where
+local instance sdi_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 305) where
   ofNat := ((100 : F) + 100) + (100 + 5)
 
-local instance m182_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 3120) where
+local instance sdi_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 3120) where
   ofNat := (305 : F) + (((((100 + 100) + (100 + 100)) + ((100 + 100) + (100 + 100))) +
                          (((100 + 100) + (100 + 100)) + ((100 + 100) + (100 + 100)))) +
                         ((((100 + 100) + (100 + 100)) + ((100 + 100) + (100 + 100))) +
                          (((100 + 100) + (100 + 100)) + 15)))
 
-local instance m182_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6500) where
+local instance sdi_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6500) where
   ofNat := (40 : F) + ((3120 : F) + ((3120 : F) + ((100 + 100) + (16 + 4))))
 
 
@@ -119,56 +119,56 @@ local instance m182_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 
 
 /-! ### Part 2: Unrolled Planar Bloch–Galois Louver Sheet & `tanh(kh)` Ohmic Suppression (Theorems 182.1–182.2) -/
 
-abbrev m182_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
+abbrev sdi_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
-def m182_signTap {F : Type u} [OrderedField F] : GF5 → F
+def sdi_signTap {F : Type u} [OrderedField F] : GF5 → F
   | .z0 => 0
   | .z1 => 1
   | .z2 => 1
   | .z3 => -(1 : F)
   | .z4 => -(1 : F)
 
-def m182_galoisPow3 : Nat → GF5
+def sdi_galoisPow3 : Nat → GF5
   | 0 => .z1
   | 1 => .z3
   | 2 => .z4
   | _ => .z2
 
-def m182_wave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
-  m182_signTap (m182_gf5Mul (m182_galoisPow3 t) x)
+def sdi_wave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
+  sdi_signTap (sdi_gf5Mul (sdi_galoisPow3 t) x)
 
-def m182_wronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
-  let w0 := m182_wave 0 x * m182_wave 1 y - m182_wave 1 x * m182_wave 0 y
-  let w1 := m182_wave 1 x * m182_wave 2 y - m182_wave 2 x * m182_wave 1 y
-  let w2 := m182_wave 2 x * m182_wave 3 y - m182_wave 3 x * m182_wave 2 y
-  let w3 := m182_wave 3 x * m182_wave 0 y - m182_wave 0 x * m182_wave 3 y
+def sdi_wronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
+  let w0 := sdi_wave 0 x * sdi_wave 1 y - sdi_wave 1 x * sdi_wave 0 y
+  let w1 := sdi_wave 1 x * sdi_wave 2 y - sdi_wave 2 x * sdi_wave 1 y
+  let w2 := sdi_wave 2 x * sdi_wave 3 y - sdi_wave 3 x * sdi_wave 2 y
+  let w3 := sdi_wave 3 x * sdi_wave 0 y - sdi_wave 0 x * sdi_wave 3 y
   ((w0 + w1) + w2) + w3
 
 /-- Periodic Bloch discrete-log unit assignment `k ↦ 2^(k mod 4) mod 5 ∈ [1, 2, 4, 3]`. -/
-def m182_blochUnit : Nat → GF5
+def sdi_blochUnit : Nat → GF5
   | 0 => .z1
   | 1 => .z2
   | 2 => .z4
   | 3 => .z3
-  | k + 4 => m182_blochUnit k
+  | k + 4 => sdi_blochUnit k
 
-def m182_natCast {F : Type u} [OrderedField F] : Nat → F
+def sdi_natCast {F : Type u} [OrderedField F] : Nat → F
   | 0 => 0
-  | n + 1 => m182_natCast n + 1
+  | n + 1 => sdi_natCast n + 1
 
-def m182_blochSheetEnergy {F : Type u} [OrderedField F] (u w : F) : Nat → F
+def sdi_blochSheetEnergy {F : Type u} [OrderedField F] (u w : F) : Nat → F
   | 0 => 0
   | m + 1 =>
-    let v1 := u * m182_signTap .z1 + w * m182_signTap (m182_gf5Mul .z3 .z1)
-    let v2 := u * m182_signTap .z2 + w * m182_signTap (m182_gf5Mul .z3 .z2)
-    let v4 := u * m182_signTap .z4 + w * m182_signTap (m182_gf5Mul .z3 .z4)
-    let v3 := u * m182_signTap .z3 + w * m182_signTap (m182_gf5Mul .z3 .z3)
-    m182_blochSheetEnergy u w m + (((sq v1 + sq v2) + sq v4) + sq v3)
+    let v1 := u * sdi_signTap .z1 + w * sdi_signTap (sdi_gf5Mul .z3 .z1)
+    let v2 := u * sdi_signTap .z2 + w * sdi_signTap (sdi_gf5Mul .z3 .z2)
+    let v4 := u * sdi_signTap .z4 + w * sdi_signTap (sdi_gf5Mul .z3 .z4)
+    let v3 := u * sdi_signTap .z3 + w * sdi_signTap (sdi_gf5Mul .z3 .z3)
+    sdi_blochSheetEnergy u w m + (((sq v1 + sq v2) + sq v4) + sq v3)
 
 private theorem p182_bloch_step_wronskian {F : Type u} [OrderedField F] (k : Nat) :
-    m182_wronskian (F := F) (m182_blochUnit k) (m182_blochUnit (k + 1)) = 8 := by
-  have h12 : m182_wronskian (F := F) .z1 .z2 = 8 := by
-    unfold m182_wronskian
+    sdi_wronskian (F := F) (sdi_blochUnit k) (sdi_blochUnit (k + 1)) = 8 := by
+  have h12 : sdi_wronskian (F := F) .z1 .z2 = 8 := by
+    unfold sdi_wronskian
     have a0 : (1 : F) * 1 - (-(1 : F)) * 1 = 2 := by rw [one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
     have a1 : (-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1 = 2 := by rw [neg_mul_neg, one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
     have a2 : (-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)) = 2 := by rw [neg_mul_neg, one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
@@ -176,8 +176,8 @@ private theorem p182_bloch_step_wronskian {F : Type u} [OrderedField F] (k : Nat
     change ((((1 : F) * 1 - (-(1 : F)) * 1) + ((-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1)) +
             ((-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)))) + (1 * 1 - 1 * (-(1 : F))) = 8
     rw [a0, a1, a2, a3]; exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
-  have h24 : m182_wronskian (F := F) .z2 .z4 = 8 := by
-    unfold m182_wronskian
+  have h24 : sdi_wronskian (F := F) .z2 .z4 = 8 := by
+    unfold sdi_wronskian
     have a0 : (1 : F) * 1 - 1 * (-(1 : F)) = 2 := by rw [one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
     have a1 : (1 : F) * 1 - (-(1 : F)) * 1 = 2 := by rw [one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
     have a2 : (-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1 = 2 := by rw [neg_mul_neg, one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
@@ -185,8 +185,8 @@ private theorem p182_bloch_step_wronskian {F : Type u} [OrderedField F] (k : Nat
     change ((((1 : F) * 1 - 1 * (-(1 : F))) + (1 * 1 - (-(1 : F)) * 1)) +
             ((-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1)) + ((-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F))) = 8
     rw [a0, a1, a2, a3]; exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
-  have h43 : m182_wronskian (F := F) .z4 .z3 = 8 := by
-    unfold m182_wronskian
+  have h43 : sdi_wronskian (F := F) .z4 .z3 = 8 := by
+    unfold sdi_wronskian
     have a0 : (-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)) = 2 := by rw [neg_mul_neg, one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
     have a1 : (1 : F) * 1 - 1 * (-(1 : F)) = 2 := by rw [one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
     have a2 : (1 : F) * 1 - (-(1 : F)) * 1 = 2 := by rw [one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
@@ -194,8 +194,8 @@ private theorem p182_bloch_step_wronskian {F : Type u} [OrderedField F] (k : Nat
     change (((((-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F))) + (1 * 1 - 1 * (-(1 : F)))) +
              (1 * 1 - (-(1 : F)) * 1)) + ((-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1)) = 8
     rw [a0, a1, a2, a3]; exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
-  have h31 : m182_wronskian (F := F) .z3 .z1 = 8 := by
-    unfold m182_wronskian
+  have h31 : sdi_wronskian (F := F) .z3 .z1 = 8 := by
+    unfold sdi_wronskian
     have a0 : (-(1 : F)) * (-(1 : F)) - (-(1 : F)) * 1 = 2 := by rw [neg_mul_neg, one_mul, neg_mul, one_mul, sub_eq_add_neg, neg_neg]; rfl
     have a1 : (-(1 : F)) * (-(1 : F)) - 1 * (-(1 : F)) = 2 := by rw [neg_mul_neg, one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
     have a2 : (1 : F) * 1 - 1 * (-(1 : F)) = 2 := by rw [one_mul, mul_neg, mul_one, sub_eq_add_neg, neg_neg]; rfl
@@ -204,7 +204,7 @@ private theorem p182_bloch_step_wronskian {F : Type u} [OrderedField F] (k : Nat
              (1 * 1 - 1 * (-(1 : F)))) + (1 * 1 - (-(1 : F)) * 1)) = 8
     rw [a0, a1, a2, a3]; exact _root_.AxiomaticCircuits.p177_two_add_two_add_two_add_two
   let rec go (n : Nat) :
-      m182_wronskian (F := F) (m182_blochUnit n) (m182_blochUnit (n + 1)) = 8 := by
+      sdi_wronskian (F := F) (sdi_blochUnit n) (sdi_blochUnit (n + 1)) = 8 := by
     match n with
     | 0 => exact h12
     | 1 => exact h24
@@ -213,32 +213,32 @@ private theorem p182_bloch_step_wronskian {F : Type u} [OrderedField F] (k : Nat
     | m + 4 => exact go m
   exact go k
 
-/-- **Theorem 182.1 (`m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation`)**:
+/-- **Theorem 182.1 (`sdi_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation`)**:
     **Unrolled Planar Bloch–Galois Louver Sheet Theorem (Zero Micro-Skimmer Mask Alignment)**:
     Unrolling `[1, 2, 4, 3]` across `M` periods on a flat planar sheet between grounded `0 V`
     left clean port (`z0`) and right brine port (`z0 = ∞`) yields uniform `+8` forward conveyor
     Wronskian across every link, `0` mid-sheet stall divergence, `-8` clean-edge depletion, `+8`
     macroscopic brine-edge accumulation (`0 < 8`), and constant `4 * M * V₀²` total energy. -/
-theorem m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation
+theorem sdi_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation
     {F : Type u} [OrderedField F] (M : Nat) (u w V0 : F) (h_rot : sq u + sq w = sq V0) :
-    (∀ k : Nat, m182_wronskian (F := F) (m182_blochUnit k) (m182_blochUnit (k + 1)) = 8) ∧
+    (∀ k : Nat, sdi_wronskian (F := F) (sdi_blochUnit k) (sdi_blochUnit (k + 1)) = 8) ∧
     (∀ k : Nat,
-      m182_wronskian (F := F) (m182_blochUnit k) (m182_blochUnit (k + 1)) -
-      m182_wronskian (F := F) (m182_blochUnit (k + 1)) (m182_blochUnit (k + 2)) = 0) ∧
-    m182_wronskian (F := F) .z0 (m182_blochUnit 0) -
-      m182_wronskian (F := F) (m182_blochUnit 0) (m182_blochUnit 1) = -(8 : F) ∧
-    m182_wronskian (F := F) (m182_blochUnit (4 * M + 2)) (m182_blochUnit (4 * M + 3)) -
-      m182_wronskian (F := F) (m182_blochUnit (4 * M + 3)) .z0 = 8 ∧
+      sdi_wronskian (F := F) (sdi_blochUnit k) (sdi_blochUnit (k + 1)) -
+      sdi_wronskian (F := F) (sdi_blochUnit (k + 1)) (sdi_blochUnit (k + 2)) = 0) ∧
+    sdi_wronskian (F := F) .z0 (sdi_blochUnit 0) -
+      sdi_wronskian (F := F) (sdi_blochUnit 0) (sdi_blochUnit 1) = -(8 : F) ∧
+    sdi_wronskian (F := F) (sdi_blochUnit (4 * M + 2)) (sdi_blochUnit (4 * M + 3)) -
+      sdi_wronskian (F := F) (sdi_blochUnit (4 * M + 3)) .z0 = 8 ∧
     (0 : F) < 8 ∧
-    m182_blochSheetEnergy u w M = m182_natCast M * (4 * sq V0) := by
-  have h_step : ∀ k : Nat, m182_wronskian (F := F) (m182_blochUnit k) (m182_blochUnit (k + 1)) = 8 :=
+    sdi_blochSheetEnergy u w M = sdi_natCast M * (4 * sq V0) := by
+  have h_step : ∀ k : Nat, sdi_wronskian (F := F) (sdi_blochUnit k) (sdi_blochUnit (k + 1)) = 8 :=
     p182_bloch_step_wronskian
   have h_int : ∀ k : Nat,
-      m182_wronskian (F := F) (m182_blochUnit k) (m182_blochUnit (k + 1)) -
-      m182_wronskian (F := F) (m182_blochUnit (k + 1)) (m182_blochUnit (k + 2)) = 0 := by
+      sdi_wronskian (F := F) (sdi_blochUnit k) (sdi_blochUnit (k + 1)) -
+      sdi_wronskian (F := F) (sdi_blochUnit (k + 1)) (sdi_blochUnit (k + 2)) = 0 := by
     intro k
     rw [h_step k, h_step (k + 1), sub_self]
-  have hz : ∀ t : Nat, m182_wave (F := F) t .z0 = 0 := by
+  have hz : ∀ t : Nat, sdi_wave (F := F) t .z0 = 0 := by
     intro t
     cases t with
     | zero => rfl
@@ -249,25 +249,25 @@ theorem m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation
         cases t2 with
         | zero => rfl
         | succ _ => rfl
-  have h_w0_any : ∀ x : GF5, m182_wronskian (F := F) .z0 x = 0 := by
+  have h_w0_any : ∀ x : GF5, sdi_wronskian (F := F) .z0 x = 0 := by
     intro x
-    unfold m182_wronskian
+    unfold sdi_wronskian
     dsimp only
     rw [hz 0, hz 1, hz 2, hz 3,
         zero_mul, zero_mul, zero_mul, zero_mul,
         sub_self, add_zero, add_zero, add_zero]
-  have h_any_w0 : ∀ x : GF5, m182_wronskian (F := F) x .z0 = 0 := by
+  have h_any_w0 : ∀ x : GF5, sdi_wronskian (F := F) x .z0 = 0 := by
     intro x
-    unfold m182_wronskian
+    unfold sdi_wronskian
     dsimp only
     rw [hz 0, hz 1, hz 2, hz 3,
         mul_zero, mul_zero, mul_zero, mul_zero,
         sub_self, add_zero, add_zero, add_zero]
-  have h_left : m182_wronskian (F := F) .z0 (m182_blochUnit 0) -
-                m182_wronskian (F := F) (m182_blochUnit 0) (m182_blochUnit 1) = -(8 : F) := by
+  have h_left : sdi_wronskian (F := F) .z0 (sdi_blochUnit 0) -
+                sdi_wronskian (F := F) (sdi_blochUnit 0) (sdi_blochUnit 1) = -(8 : F) := by
     rw [h_w0_any, h_step 0, sub_eq_add_neg, zero_add]
-  have h_right : m182_wronskian (F := F) (m182_blochUnit (4 * M + 2)) (m182_blochUnit (4 * M + 3)) -
-                 m182_wronskian (F := F) (m182_blochUnit (4 * M + 3)) .z0 = 8 := by
+  have h_right : sdi_wronskian (F := F) (sdi_blochUnit (4 * M + 2)) (sdi_blochUnit (4 * M + 3)) -
+                 sdi_wronskian (F := F) (sdi_blochUnit (4 * M + 3)) .z0 = 8 := by
     rw [h_step (4 * M + 2), h_any_w0, sub_zero]
   have h8_pos : (0 : F) < 8 := by
     have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
@@ -275,21 +275,21 @@ theorem m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation
     have h4 : (0 : F) < 4 := add_pos h2 h2
     exact add_pos h4 h4
   have h_cell_en :
-      let v1 := u * m182_signTap .z1 + w * m182_signTap (m182_gf5Mul .z3 .z1)
-      let v2 := u * m182_signTap .z2 + w * m182_signTap (m182_gf5Mul .z3 .z2)
-      let v4 := u * m182_signTap .z4 + w * m182_signTap (m182_gf5Mul .z3 .z4)
-      let v3 := u * m182_signTap .z3 + w * m182_signTap (m182_gf5Mul .z3 .z3)
+      let v1 := u * sdi_signTap .z1 + w * sdi_signTap (sdi_gf5Mul .z3 .z1)
+      let v2 := u * sdi_signTap .z2 + w * sdi_signTap (sdi_gf5Mul .z3 .z2)
+      let v4 := u * sdi_signTap .z4 + w * sdi_signTap (sdi_gf5Mul .z3 .z4)
+      let v3 := u * sdi_signTap .z3 + w * sdi_signTap (sdi_gf5Mul .z3 .z3)
       (((sq v1 + sq v2) + sq v4) + sq v3) = 4 * sq V0 := by
-    have hv1 : u * m182_signTap .z1 + w * m182_signTap (m182_gf5Mul .z3 .z1) = u - w := by
+    have hv1 : u * sdi_signTap .z1 + w * sdi_signTap (sdi_gf5Mul .z3 .z1) = u - w := by
       show u * 1 + w * (-(1 : F)) = u - w
       rw [mul_one, mul_neg, mul_one, ← sub_eq_add_neg]
-    have hv2 : u * m182_signTap .z2 + w * m182_signTap (m182_gf5Mul .z3 .z2) = u + w := by
+    have hv2 : u * sdi_signTap .z2 + w * sdi_signTap (sdi_gf5Mul .z3 .z2) = u + w := by
       show u * 1 + w * 1 = u + w
       rw [mul_one, mul_one]
-    have hv4 : u * m182_signTap .z4 + w * m182_signTap (m182_gf5Mul .z3 .z4) = -(u - w) := by
+    have hv4 : u * sdi_signTap .z4 + w * sdi_signTap (sdi_gf5Mul .z3 .z4) = -(u - w) := by
       show u * (-(1 : F)) + w * 1 = -(u - w)
       rw [mul_neg, mul_one, mul_one, sub_eq_add_neg, neg_add, neg_neg]
-    have hv3 : u * m182_signTap .z3 + w * m182_signTap (m182_gf5Mul .z3 .z3) = -(u + w) := by
+    have hv3 : u * sdi_signTap .z3 + w * sdi_signTap (sdi_gf5Mul .z3 .z3) = -(u + w) := by
       show u * (-(1 : F)) + w * (-(1 : F)) = -(u + w)
       rw [mul_neg, mul_one, mul_neg, mul_one, ← neg_add]
     dsimp only
@@ -318,44 +318,44 @@ theorem m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation
     rw [h_sum4, h_para]
     change (sq V0 + sq V0) + (sq V0 + sq V0) = ((1 + 1) + (1 + 1)) * sq V0
     rw [add_mul, add_mul, one_mul]
-  have h_ind : ∀ m : Nat, m182_blochSheetEnergy u w m = m182_natCast m * (4 * sq V0) := by
+  have h_ind : ∀ m : Nat, sdi_blochSheetEnergy u w m = sdi_natCast m * (4 * sq V0) := by
     intro m
     induction m with
     | zero =>
       show (0 : F) = 0 * (4 * sq V0)
       rw [zero_mul]
     | succ m ih =>
-      unfold m182_blochSheetEnergy m182_natCast
+      unfold sdi_blochSheetEnergy sdi_natCast
       dsimp only at h_cell_en ⊢
       rw [ih, h_cell_en, add_mul, one_mul]
   exact ⟨h_step, h_int, h_left, h_right, h8_pos, h_ind M⟩
 
 /-- Constructive Padé hyperbolic-tangent witness `τ_pade(x) = x / (1 + x²/3)` (`0 < τ_pade(x) < x`). -/
-def m182_tanhPade {F : Type u} [OrderedField F] (x : F) : F :=
+def sdi_tanhPade {F : Type u} [OrderedField F] (x : F) : F :=
   x * OrderedField.inv (1 + sq x * OrderedField.inv 3)
 
 /-- Per-radian-period planar nano-slit bulk Joule power `[W/m]`:
     `P_period = P_area / k = (σ_b · τ_pade(kh) · V₀² · w_hat²) / (1 + w_hat²)`. -/
-def m182_periodJoulePower {F : Type u} [OrderedField F] (σ_b k h V0 w_hat : F) : F :=
-  ((σ_b * m182_tanhPade (k * h)) * (sq V0 * sq w_hat)) * OrderedField.inv (1 + sq w_hat)
+def sdi_periodJoulePower {F : Type u} [OrderedField F] (σ_b k h V0 w_hat : F) : F :=
+  ((σ_b * sdi_tanhPade (k * h)) * (sq V0 * sq w_hat)) * OrderedField.inv (1 + sq w_hat)
 
 /-- Planar nano-slit lateral Dukhin salt flux `[mol/(m·s)]`:
     `J_slit = (α_D · k · V₀² · w_hat) / (1 + w_hat²)`. -/
-def m182_slitDukhinFlux {F : Type u} [OrderedField F] (α_D k V0 w_hat : F) : F :=
+def sdi_slitDukhinFlux {F : Type u} [OrderedField F] (α_D k V0 w_hat : F) : F :=
   ((α_D * k) * (sq V0 * w_hat)) * OrderedField.inv (1 + sq w_hat)
 
-/-- **Theorem 182.2 (`m182_shallow_slit_lubrication_ohmic_suppression_law`)**:
+/-- **Theorem 182.2 (`sdi_shallow_slit_lubrication_ohmic_suppression_law`)**:
     **Planar Nano-Slit Shallow-Channel (`kh ≪ 1`) Bulk-Lumen Ohmic Suppression Theorem**:
     In a flat nano-slit of thin-film spacer half-gap `h > 0` and coarse flex-PCB strip wavenumber
     `k > 0`, `(1 + w_hat²)` and `k` cancel identically so `P_period / J_slit` `[J/mol]` equals
     `(σ_b / α_D) · (h / (1 + (kh)²/3)) · w_hat < (σ_b / α_D) · h · w_hat` — proving that coarse
     `20 µm` flex-PCB strips achieve nanopore energy efficiency set strictly by the `200 nm` film spacer `h`! -/
-theorem m182_shallow_slit_lubrication_ohmic_suppression_law
+theorem sdi_shallow_slit_lubrication_ohmic_suppression_law
     {F : Type u} [OrderedField F] (σ_b α_D k h V0 w_hat : F)
     (hσ : (0 : F) < σ_b) (hα : (0 : F) < α_D) (hk : (0 : F) < k)
     (hh : (0 : F) < h) (hV : (0 : F) < V0) (hw : (0 : F) < w_hat) :
-    let cost_ratio := m182_periodJoulePower σ_b k h V0 w_hat *
-                      OrderedField.inv (m182_slitDukhinFlux α_D k V0 w_hat)
+    let cost_ratio := sdi_periodJoulePower σ_b k h V0 w_hat *
+                      OrderedField.inv (sdi_slitDukhinFlux α_D k V0 w_hat)
     cost_ratio = ((σ_b * OrderedField.inv α_D) *
                   (h * OrderedField.inv (1 + sq (k * h) * OrderedField.inv 3))) * w_hat ∧
     cost_ratio < ((σ_b * OrderedField.inv α_D) * h) * w_hat := by
@@ -376,24 +376,24 @@ theorem m182_shallow_slit_lubrication_ohmic_suppression_law
   have hDw_pos : (0 : F) < D_w := add_pos h1 (OrderedField.mul_pos hw hw)
   have hα_ne : α_D ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hα
   have hV2_pos : (0 : F) < sq V0 := OrderedField.mul_pos hV hV
-  have hJ_pos : (0 : F) < m182_slitDukhinFlux α_D k V0 w_hat :=
+  have hJ_pos : (0 : F) < sdi_slitDukhinFlux α_D k V0 w_hat :=
     OrderedField.mul_pos
       (OrderedField.mul_pos (OrderedField.mul_pos hα hk) (OrderedField.mul_pos hV2_pos hw))
       (_root_.AxiomaticCircuits.shared_90_s08_of_inv_pos hDw_pos)
-  have hJ_ne : m182_slitDukhinFlux α_D k V0 w_hat ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hJ_pos
+  have hJ_ne : sdi_slitDukhinFlux α_D k V0 w_hat ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hJ_pos
   have h_eq :
-      m182_periodJoulePower σ_b k h V0 w_hat * OrderedField.inv (m182_slitDukhinFlux α_D k V0 w_hat) =
+      sdi_periodJoulePower σ_b k h V0 w_hat * OrderedField.inv (sdi_slitDukhinFlux α_D k V0 w_hat) =
       ((σ_b * OrderedField.inv α_D) * (h * OrderedField.inv D_p)) * w_hat := by
     apply _root_.AxiomaticCircuits.ord_mul_left_cancel hJ_ne
     have h_lhs :
-        m182_slitDukhinFlux α_D k V0 w_hat *
-          (m182_periodJoulePower σ_b k h V0 w_hat * OrderedField.inv (m182_slitDukhinFlux α_D k V0 w_hat)) =
-        m182_periodJoulePower σ_b k h V0 w_hat := by
-      rw [mul_comm (m182_periodJoulePower σ_b k h V0 w_hat) (OrderedField.inv _),
-          ← mul_assoc (m182_slitDukhinFlux α_D k V0 w_hat) (OrderedField.inv _) _,
+        sdi_slitDukhinFlux α_D k V0 w_hat *
+          (sdi_periodJoulePower σ_b k h V0 w_hat * OrderedField.inv (sdi_slitDukhinFlux α_D k V0 w_hat)) =
+        sdi_periodJoulePower σ_b k h V0 w_hat := by
+      rw [mul_comm (sdi_periodJoulePower σ_b k h V0 w_hat) (OrderedField.inv _),
+          ← mul_assoc (sdi_slitDukhinFlux α_D k V0 w_hat) (OrderedField.inv _) _,
           _root_.AxiomaticCircuits.shared_219_p182_mul_inv_r hJ_ne, one_mul]
     rw [h_lhs]
-    unfold m182_slitDukhinFlux m182_periodJoulePower m182_tanhPade
+    unfold sdi_slitDukhinFlux sdi_periodJoulePower sdi_tanhPade
     change ((σ_b * ((k * h) * OrderedField.inv D_p)) * (sq V0 * sq w_hat)) * OrderedField.inv D_w =
            (((α_D * k) * (sq V0 * w_hat)) * OrderedField.inv D_w) *
            (((σ_b * OrderedField.inv α_D) * (h * OrderedField.inv D_p)) * w_hat)
@@ -452,38 +452,38 @@ theorem m182_shallow_slit_lubrication_ohmic_suppression_law
 /-- Open-lumen AC double-layer specific energy under Bikerman monolayer crowding `σ_max`:
     `P_area(c₀) = κ_P · c₀` while `t_sweep(c₀) = (W · h · c₀) / (κ_D · σ_max)`, so `h` cancels
     and `SEC_open(c₀) = (κ_P · W / (κ_D · σ_max)) · c₀²`. -/
-def m182_openBoreStericSEC {F : Type u} [OrderedField F] (K_ac c0 : F) : F :=
+def sdi_openBoreStericSEC {F : Type u} [OrderedField F] (K_ac c0 : F) : F :=
   K_ac * sq c0
 
-/-- **Theorem 182.3 (`m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall`)**:
+/-- **Theorem 182.3 (`sdi_bikerman_steric_crowding_open_bore_seawater_quadratic_wall`)**:
     **Bikerman Steric Crowding Quadratic Seawater Energy Ceiling for Open-Lumen AC Channels**:
     Once surface charge saturates at `σ_max`, open-lumen AC desalination specific energy scales
     quadratically with salinity (`SEC(c_low) < SEC(c_sea)` and `SEC(c_sea) * inv(SEC(c_low)) = sq(c_sea * inv c_low)`). -/
-theorem m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall
+theorem sdi_bikerman_steric_crowding_open_bore_seawater_quadratic_wall
     {F : Type u} [OrderedField F] (K_ac c_low c_sea : F)
     (hK : (0 : F) < K_ac) (hc_pos : (0 : F) < c_low) (hc_lt : c_low < c_sea) :
-    m182_openBoreStericSEC K_ac c_low < m182_openBoreStericSEC K_ac c_sea ∧
-    m182_openBoreStericSEC K_ac c_sea * OrderedField.inv (m182_openBoreStericSEC K_ac c_low) =
+    sdi_openBoreStericSEC K_ac c_low < sdi_openBoreStericSEC K_ac c_sea ∧
+    sdi_openBoreStericSEC K_ac c_sea * OrderedField.inv (sdi_openBoreStericSEC K_ac c_low) =
       sq (c_sea * OrderedField.inv c_low) := by
   have h_sq_lt : sq c_low < sq c_sea := _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos hc_pos hc_lt
-  have h_lt : m182_openBoreStericSEC K_ac c_low < m182_openBoreStericSEC K_ac c_sea :=
+  have h_lt : sdi_openBoreStericSEC K_ac c_low < sdi_openBoreStericSEC K_ac c_sea :=
     _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_sq_lt hK
   have hK_ne : K_ac ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hK
   have hc_ne : c_low ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hc_pos
-  have hsec_pos : (0 : F) < m182_openBoreStericSEC K_ac c_low :=
+  have hsec_pos : (0 : F) < sdi_openBoreStericSEC K_ac c_low :=
     OrderedField.mul_pos hK (OrderedField.mul_pos hc_pos hc_pos)
-  have hsec_ne : m182_openBoreStericSEC K_ac c_low ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hsec_pos
+  have hsec_ne : sdi_openBoreStericSEC K_ac c_low ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos hsec_pos
   refine ⟨h_lt, ?_⟩
   apply _root_.AxiomaticCircuits.ord_mul_left_cancel hsec_ne
   have h_lhs :
-      m182_openBoreStericSEC K_ac c_low *
-        (m182_openBoreStericSEC K_ac c_sea * OrderedField.inv (m182_openBoreStericSEC K_ac c_low)) =
-      m182_openBoreStericSEC K_ac c_sea := by
-    rw [mul_comm (m182_openBoreStericSEC K_ac c_sea) _,
-        ← mul_assoc (m182_openBoreStericSEC K_ac c_low) _ _,
+      sdi_openBoreStericSEC K_ac c_low *
+        (sdi_openBoreStericSEC K_ac c_sea * OrderedField.inv (sdi_openBoreStericSEC K_ac c_low)) =
+      sdi_openBoreStericSEC K_ac c_sea := by
+    rw [mul_comm (sdi_openBoreStericSEC K_ac c_sea) _,
+        ← mul_assoc (sdi_openBoreStericSEC K_ac c_low) _ _,
         _root_.AxiomaticCircuits.shared_219_p182_mul_inv_r hsec_ne, one_mul]
   rw [h_lhs]
-  unfold m182_openBoreStericSEC sq
+  unfold sdi_openBoreStericSEC sq
   have h_c_cancel : (c_low * c_low) * ((c_sea * OrderedField.inv c_low) * (c_sea * OrderedField.inv c_low)) =
                     c_sea * c_sea := by
     have h1c : c_low * (c_sea * OrderedField.inv c_low) = c_sea := by
@@ -501,23 +501,23 @@ theorem m182_bikerman_steric_crowding_open_bore_seawater_quadratic_wall
 
 /-- Faradaic desalting charge efficiency `Λ(θ_leak) = 1 / (1 + 2 · θ_leak)` as a function of
     unscreened co-ion core admission fraction `θ_leak ≥ 0`. -/
-def m182_faradaicEfficiency {F : Type u} [OrderedField F] (θ_leak : F) : F :=
+def sdi_faradaicEfficiency {F : Type u} [OrderedField F] (θ_leak : F) : F :=
   OrderedField.inv (1 + 2 * θ_leak)
 
-/-- **Theorem 182.4 (`m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance`)**:
+/-- **Theorem 182.4 (`sdi_sub_debye_crystal_cage_steric_coion_exclusion_invariance`)**:
     **Sub-Debye (`3.2 Å < 4.1 Å`) Covalent Crystal-Cage Co-Ion Exclusion Theorem**:
     In seawater (`0 < λ_D < r_carbon`), open nanoporous carbon (`r_carbon = 15 Å`) has strictly
     positive unscreened core co-ion leakage `θ_carbon = 1 - λ_D / r_carbon > 0`, whereas a
     covalent Prussian-Blue / `BiOCl` crystal cage narrower than hydrated co-ions (`θ_crystal = 0`)
     maintains `Λ_crystal = 1`, strictly dominating open-pore carbon (`Λ_carbon < Λ_crystal = 1`). -/
-theorem m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance
+theorem sdi_sub_debye_crystal_cage_steric_coion_exclusion_invariance
     {F : Type u} [OrderedField F] (lam_D r_carbon : F)
     (h_lam : (0 : F) < lam_D) (h_pore : lam_D < r_carbon) :
     let θ_carbon := 1 - lam_D * OrderedField.inv r_carbon
     let θ_crystal : F := 0
     (0 : F) < θ_carbon ∧
-    m182_faradaicEfficiency θ_crystal = 1 ∧
-    m182_faradaicEfficiency θ_carbon < m182_faradaicEfficiency θ_crystal := by
+    sdi_faradaicEfficiency θ_crystal = 1 ∧
+    sdi_faradaicEfficiency θ_carbon < sdi_faradaicEfficiency θ_crystal := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
   have hr_pos : (0 : F) < r_carbon := OrderedField.lt_trans h_lam h_pore
@@ -531,8 +531,8 @@ theorem m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance
     have h0 := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right h_rat_lt1 (-(lam_D * OrderedField.inv r_carbon))
     rw [add_neg_cancel, ← sub_eq_add_neg 1 _] at h0
     exact h0
-  have h_cryst_one : m182_faradaicEfficiency (0 : F) = 1 := by
-    unfold m182_faradaicEfficiency
+  have h_cryst_one : sdi_faradaicEfficiency (0 : F) = 1 := by
+    unfold sdi_faradaicEfficiency
     rw [mul_zero, add_zero]
     have h1_ne : (1 : F) ≠ 0 := _root_.AxiomaticCircuits.shared_756_s10_ne_zero_of_pos h1
     calc OrderedField.inv (1 : F)
@@ -540,7 +540,7 @@ theorem m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance
       _ = 1 := _root_.AxiomaticCircuits.shared_219_p182_mul_inv_r h1_ne
   refine ⟨h_theta_pos, h_cryst_one, ?_⟩
   rw [h_cryst_one]
-  unfold m182_faradaicEfficiency
+  unfold sdi_faradaicEfficiency
   have h2t : (0 : F) < 2 * (1 - lam_D * OrderedField.inv r_carbon) :=
     OrderedField.mul_pos h2 h_theta_pos
   have h_den_gt1 : (1 : F) < 1 + 2 * (1 - lam_D * OrderedField.inv r_carbon) := by
@@ -559,19 +559,19 @@ theorem m182_sub_debye_crystal_cage_steric_coion_exclusion_invariance
 
 /-- Gouy–Chapman interfacial electrokinetic pre-shielding transfer factor
     `Φ(C_pass, C_GC) = (C_pass / (C_pass + C_GC))²`. -/
-def m182_preshieldTransfer {F : Type u} [OrderedField F] (C_pass C_gc : F) : F :=
+def sdi_preshieldTransfer {F : Type u} [OrderedField F] (C_pass C_gc : F) : F :=
   sq (C_pass * OrderedField.inv (C_pass + C_gc))
 
-/-- **Theorem 182.5 (`m182_high_kappa_hzo_divalent_seawater_preshield_ratio`)**:
+/-- **Theorem 182.5 (`sdi_high_kappa_hzo_divalent_seawater_preshield_ratio`)**:
     **High-`κ` Antiferroelectric `Hf₀.₅Zr₀.₅O₂` (`16×` Seawater Colloid/Biofouling Pre-Shield Boost)**:
     For any `0 < C_ta < C_hzo` and seawater diffuse capacitance `0 < C_gc`, upgrading passivation
     strictly boosts interfacial pre-shield transfer `Φ(C_ta, C_gc) < Φ(C_hzo, C_gc)`, with exact
     seawater rational witness `C_ta = 1/2, C_hzo = 8, C_gc = 2` giving `Φ_hzo = 16 · Φ_ta` (`16/25` vs `1/25`!). -/
-theorem m182_high_kappa_hzo_divalent_seawater_preshield_ratio
+theorem sdi_high_kappa_hzo_divalent_seawater_preshield_ratio
     {F : Type u} [OrderedField F] (C_ta C_hzo C_gc : F)
     (hta : (0 : F) < C_ta) (h_lt : C_ta < C_hzo) (hgc : (0 : F) < C_gc) :
-    m182_preshieldTransfer C_ta C_gc < m182_preshieldTransfer C_hzo C_gc ∧
-    m182_preshieldTransfer (8 : F) 2 = 16 * m182_preshieldTransfer (OrderedField.inv 2) 2 := by
+    sdi_preshieldTransfer C_ta C_gc < sdi_preshieldTransfer C_hzo C_gc ∧
+    sdi_preshieldTransfer (8 : F) 2 = 16 * sdi_preshieldTransfer (OrderedField.inv 2) 2 := by
   have hhzo : (0 : F) < C_hzo := OrderedField.lt_trans hta h_lt
   have hd1 : (0 : F) < C_ta + C_gc := add_pos hta hgc
   have hd2 : (0 : F) < C_hzo + C_gc := add_pos hhzo hgc
@@ -646,7 +646,7 @@ theorem m182_high_kappa_hzo_divalent_seawater_preshield_ratio
         _root_.AxiomaticCircuits.shared_219_p182_mul_inv_r hd_ta_ne, one_mul, h_half_den,
         mul_comm (5 : F) (OrderedField.inv 2), mul_assoc (OrderedField.inv 2) 5 (OrderedField.inv 5),
         _root_.AxiomaticCircuits.shared_219_p182_mul_inv_r h5_ne, mul_one]
-  unfold m182_preshieldTransfer
+  unfold sdi_preshieldTransfer
   rw [h_hzo_frac, h_ta_frac]
   unfold sq
   have h44 : (4 : F) * 4 = 16 := by
@@ -662,26 +662,26 @@ theorem m182_high_kappa_hzo_divalent_seawater_preshield_ratio
 
 /-- External cycle work of an `(M+1)`-bed Nernst–intercalation ZCS carousel:
     `W_carousel = Q_salt · dE_nernst + (γ / (2M + γ)) · E_cap_swing`. -/
-def m182_intercalationCarouselWork {F : Type u} [OrderedField F]
+def sdi_intercalationCarouselWork {F : Type u} [OrderedField F]
     (Q_salt dE_nernst M_steps γ E_cap_swing : F) : F :=
   Q_salt * dE_nernst + (γ * OrderedField.inv (2 * M_steps + γ)) * E_cap_swing
 
 /-- Unrecovered single-bed dump cycle work `W_dump = Q_salt · dE_nernst + E_cap_swing`. -/
-def m182_singleBedDumpWork {F : Type u} [OrderedField F]
+def sdi_singleBedDumpWork {F : Type u} [OrderedField F]
     (Q_salt dE_nernst E_cap_swing : F) : F :=
   Q_salt * dE_nernst + E_cap_swing
 
-/-- **Theorem 182.6 (`m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery`)**:
+/-- **Theorem 182.6 (`sdi_four_bed_nernst_intercalation_zcs_carousel_work_recovery`)**:
     **Nernst–Intercalation ZCS Carousel Energy Recovery & Non-Chlorine Seawater Voltage Clamp**:
     For any positive carousel step count `0 < M_steps`, loss ratio `0 < γ`, and capacitive swing
     `0 < E_cap_swing`, staggered ZCS shuttling strictly cuts external cycle work below single-bed
     dumping (`W_carousel < W_dump`), approaches reversible Nernst work `Q_salt · dE_nernst`, and
     clamps seawater terminal voltage `0.82 V < 1.23 V` (`82/100 < 123/100`, zero `Cl₂/O₂` gas!). -/
-theorem m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery
+theorem sdi_four_bed_nernst_intercalation_zcs_carousel_work_recovery
     {F : Type u} [OrderedField F] (Q_salt dE_nernst M_steps γ E_cap_swing : F)
     (hM : (0 : F) < M_steps) (hγ : (0 : F) < γ) (hE : (0 : F) < E_cap_swing) :
-    m182_intercalationCarouselWork Q_salt dE_nernst M_steps γ E_cap_swing <
-      m182_singleBedDumpWork Q_salt dE_nernst E_cap_swing ∧
+    sdi_intercalationCarouselWork Q_salt dE_nernst M_steps γ E_cap_swing <
+      sdi_singleBedDumpWork Q_salt dE_nernst E_cap_swing ∧
     (82 : F) * OrderedField.inv 100 < 123 * OrderedField.inv 100 := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
@@ -700,8 +700,8 @@ theorem m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery
     have h0 := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_frac_lt1 hE
     rw [one_mul] at h0
     exact h0
-  have h_work_lt : m182_intercalationCarouselWork Q_salt dE_nernst M_steps γ E_cap_swing <
-                   m182_singleBedDumpWork Q_salt dE_nernst E_cap_swing :=
+  have h_work_lt : sdi_intercalationCarouselWork Q_salt dE_nernst M_steps γ E_cap_swing <
+                   sdi_singleBedDumpWork Q_salt dE_nernst E_cap_swing :=
     OrderedField.add_lt_add_left h_swing_lt (Q_salt * dE_nernst)
   have h4 : (0 : F) < 4 := add_pos h2 h2
   have h8 : (0 : F) < 8 := add_pos h4 h4
@@ -722,13 +722,13 @@ theorem m182_four_bed_nernst_intercalation_zcs_carousel_work_recovery
   have h82_123 : (82 : F) < 123 := OrderedField.lt_trans h82_100 h100_123
   exact ⟨h_work_lt, _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h82_123 (_root_.AxiomaticCircuits.shared_90_s08_of_inv_pos h100)⟩
 
-/-- **Theorem 182.7 (`m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence`)**:
+/-- **Theorem 182.7 (`sdi_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence`)**:
     **Macro-to-Nano Fiber-Cane Thermal Drawing Scale-Invariance Theorem**:
     Drawing a macroscopic `ℙ¹(𝔽₅)` hexagonal preform of radius `R_macro > 0` by linear draw ratio
     `1 < Λ` into `N_fibers = Λ²` micro-capillaries of radius `R_nano = R_macro / Λ` preserves
     exact total open cross-sectional lumen area `Λ² · R_nano² = R_macro²` while strictly reducing
     single-channel Ohmic radius penalty `R_nano < R_macro`. -/
-theorem m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence
+theorem sdi_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence
     {F : Type u} [OrderedField F] (R_macro Λ : F)
     (hR : (0 : F) < R_macro) (hΛ_gt1 : (1 : F) < Λ) :
     let R_nano := R_macro * OrderedField.inv Λ
@@ -766,13 +766,13 @@ theorem m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence
     exact h0
   exact ⟨h_area, h_rnano_lt⟩
 
-/-- **Theorem 182.8 (`m182_complete_zero_litho_seawater_purifier_master_synthesis`)**:
+/-- **Theorem 182.8 (`sdi_complete_zero_litho_seawater_purifier_master_synthesis`)**:
     **`Module 182` Parametric Comparison & Boucherot Series-Resonant Isolation Summary**:
     1. **Zero-Factor Multiplicative Product**: `0 * c_bact_in = 0`.
     2. **Rational Specific-Energy Parameter Comparison**: `305 / 100 < 3120 / 100`.
     3. **Rational Pressure Parameter Comparison**: `40 < 6500`.
     4. **Boucherot Resonant Reactance Cancellation**: `X_s + X_tank = 0` isolates series-resonant fault current. -/
-theorem m182_complete_zero_litho_seawater_purifier_master_synthesis
+theorem sdi_complete_zero_litho_seawater_purifier_master_synthesis
     {F : Type u} [OrderedField F]
     (c_bact_in R_lim X_s X_tank I_fault : F) (h_bouch : X_s + X_tank = 0) :
     (0 : F) * c_bact_in = 0 ∧
@@ -838,7 +838,7 @@ Gibbs minimum separation work (`W_min > 0` whenever permeate concentration diffe
     `c_plus = c_minus + X_fixed` and `c_plus * c_minus = sq c_bath`, the Donnan partition
     ratios satisfy `c_minus / c_bath < 1 < c_plus / c_bath` (strict co-ion exclusion and
     strict counter-ion enrichment). Distinct type from `M178` to keep `duplicateTypeGroups = 0`. -/
-theorem m182_donnan_strict_coion_exclusion_and_counterion_enrichment
+theorem sdi_donnan_strict_coion_exclusion_and_counterion_enrichment
     {F : Type u} [OrderedField F] (c_plus c_minus c_bath X_fixed : F)
     (hX : (0 : F) < X_fixed) (hcb : (0 : F) < c_bath)
     (hcm_nn : (0 : F) ≤ c_minus)
@@ -939,7 +939,7 @@ section M182ContinuumJosephsonAndGouyChapman
 
 /-! ### Reused Shared `FieldLeanRat` and `CauchyReal` Helpers from `FieldLean.Frontier.M178` -/
 
-private theorem m182_realCos_le_one (φ : CauchyReal) : realCos φ ≤ᵣ realOne := by
+private theorem sdi_realCos_le_one (φ : CauchyReal) : realCos φ ≤ᵣ realOne := by
   have hpyth_ord :
       realAdd (realMul (realCos φ) (realCos φ)) (realMul (realSin φ) (realSin φ)) ≈ᵣ realOne :=
     realEquiv_trans (realAdd_comm _ _) (real_pythagoras φ)
@@ -952,12 +952,12 @@ private theorem m182_realCos_le_one (φ : CauchyReal) : realCos φ ≤ᵣ realOn
           1 + invSucc k := by
       have hb : ((realCos φ).seq n * (realCos φ).seq n + (realSin φ).seq n * (realSin φ).seq n) - 1 ≤ invSucc k :=
         (ratAbs_le_iff.mp (hN n hn)).2
-      have ht := m178_rat_add_le_add_left hb 1
+      have ht := cdi_rat_add_le_add_left hb 1
       rwa [add_comm (1 : FieldLeanRat), sub_add_cancel] at ht
     have hs_nn : 0 ≤ (realSin φ).seq n * (realSin φ).seq n := sq_nonneg _
-    have hle_s := m178_rat_add_le_add_left hs_nn ((realCos φ).seq n * (realCos φ).seq n)
+    have hle_s := cdi_rat_add_le_add_left hs_nn ((realCos φ).seq n * (realCos φ).seq n)
     rw [add_zero] at hle_s
-    exact m178_rat_le_trans hle_s hsum_le
+    exact cdi_rat_le_trans hle_s hsum_le
   intro k
   let m := 2 * k + 1
   obtain ⟨N, hN⟩ := hcos_sq_le m
@@ -975,10 +975,10 @@ private theorem m182_realCos_le_one (φ : CauchyReal) : realCos φ ≤ᵣ realOn
         have h1e_pos : (0 : FieldLeanRat) < 1 + e :=
           add_pos_of_nonneg_of_pos (le_of_lt OrderedField.zero_lt_one) (invSucc_pos m)
         have h1e_ge1 : (1 : FieldLeanRat) ≤ 1 + e := by
-          have ht := m178_rat_add_le_add_left (invSucc_nonneg m) 1
+          have ht := cdi_rat_add_le_add_left (invSucc_nonneg m) 1
           rwa [add_zero] at ht
         have h1 : 1 + e ≤ (1 + e) * (1 + e) := by
-          have hm := m178_rat_mul_le_mul_of_nonneg_right h1e_ge1 (le_of_lt h1e_pos)
+          have hm := cdi_rat_mul_le_mul_of_nonneg_right h1e_ge1 (le_of_lt h1e_pos)
           rwa [one_mul] at hm
         have h2 : (1 + e) * (1 + e) < c * (1 + e) := by
           rw [mul_comm (1 + e) (1 + e), mul_comm c (1 + e)]
@@ -990,21 +990,21 @@ private theorem m182_realCos_le_one (φ : CauchyReal) : realCos φ ≤ᵣ realOn
           rcases (le_iff_lt_or_eq (1 + e) ((1 + e) * (1 + e))).mp h1 with hl | he
           · exact OrderedField.lt_trans hl h23
           · rwa [← he] at h23
-        exact False.elim (m178_rat_not_lt_of_le hcsq hlt_sq)
+        exact False.elim (cdi_rat_not_lt_of_le hcsq hlt_sq)
   have he_le : e ≤ invSucc k := by
     have hsum : e + e = invSucc k := invSucc_add_invSucc_eq k
-    have ht := m178_rat_add_le_add_left (invSucc_nonneg m) e
+    have ht := cdi_rat_add_le_add_left (invSucc_nonneg m) e
     rw [add_zero, hsum] at ht
     exact ht
-  exact m178_rat_le_trans hbound (m178_rat_add_le_add_left he_le 1)
+  exact cdi_rat_le_trans hbound (cdi_rat_add_le_add_left he_le 1)
 
-private theorem m182_realCosh_neg (x : CauchyReal) : realCosh (realNeg x) ≈ᵣ realCosh x := by
+private theorem sdi_realCosh_neg (x : CauchyReal) : realCosh (realNeg x) ≈ᵣ realCosh x := by
   unfold realCosh
   exact realMul_congr (realEquiv_refl _)
     (realEquiv_trans (realAdd_congr (realEquiv_refl _) (realExp_congr (realNeg_neg x)))
       (realAdd_comm _ _))
 
-private theorem m182_realSinh_neg (x : CauchyReal) :
+private theorem sdi_realSinh_neg (x : CauchyReal) :
     realSinh (realNeg x) ≈ᵣ realNeg (realSinh x) := by
   unfold realSinh
   have hsub : realSub (realExp (realNeg x)) (realExp (realNeg (realNeg x))) ≈ᵣ
@@ -1018,12 +1018,12 @@ private theorem m182_realSinh_neg (x : CauchyReal) :
         exact invSucc_nonneg k⟩)
   exact realEquiv_trans (realMul_congr (realEquiv_refl _) hsub) (realMul_neg_right _ _)
 
-private theorem m182_realCosh_sub_sinh (x : CauchyReal) :
+private theorem sdi_realCosh_sub_sinh (x : CauchyReal) :
     realSub (realCosh x) (realSinh x) ≈ᵣ realExp (realNeg x) := by
   unfold realCosh realSinh realSub
   have hhalf : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
     have hs := invSucc_add_invSucc_eq 0
-    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, m178_rat_inv_one]
+    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, cdi_rat_inv_one]
     rw [h0, invSucc_eq_inv] at hs
     exact hs
   intro k
@@ -1039,12 +1039,12 @@ private theorem m182_realCosh_sub_sinh (x : CauchyReal) :
   rw [halg, sub_self, ratAbs_zero]
   exact invSucc_nonneg k
 
-private theorem m182_realCosh_add_sinh (x : CauchyReal) :
+private theorem sdi_realCosh_add_sinh (x : CauchyReal) :
     realAdd (realCosh x) (realSinh x) ≈ᵣ realExp x := by
   unfold realCosh realSinh realSub
   have hhalf : inv (ratNatCast 2) + inv (ratNatCast 2) = (1 : FieldLeanRat) := by
     have hs := invSucc_add_invSucc_eq 0
-    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, m178_rat_inv_one]
+    have h0 : invSucc 0 = 1 := by rw [invSucc_eq_inv, ratNatCast_one, cdi_rat_inv_one]
     rw [h0, invSucc_eq_inv] at hs
     exact hs
   intro k
@@ -1062,14 +1062,14 @@ private theorem m182_realCosh_add_sinh (x : CauchyReal) :
 /-! ### Public Continuum Josephson CPR & Washboard Potential Definitions -/
 
 /-- Continuum Josephson supercurrent `I(φ) = Ic * sin(φ)` over `CauchyReal`. -/
-def m182_realJosephsonCurrent (Ic φ : CauchyReal) : CauchyReal :=
+def sdi_realJosephsonCurrent (Ic φ : CauchyReal) : CauchyReal :=
   realMul Ic (realSin φ)
 
 /-- Continuum Josephson washboard energy `U(φ) = Ej * (1 - cos(φ))` over `CauchyReal`. -/
-def m182_realJosephsonPotential (Ej φ : CauchyReal) : CauchyReal :=
+def sdi_realJosephsonPotential (Ej φ : CauchyReal) : CauchyReal :=
   realMul Ej (realSub realOne (realCos φ))
 
-private theorem m182_real_abs_le_one_of_sq_le_one (x : CauchyReal)
+private theorem sdi_real_abs_le_one_of_sq_le_one (x : CauchyReal)
     (hx_sq : realMul x x ≤ᵣ realOne) :
     realNeg realOne ≤ᵣ x ∧ x ≤ᵣ realOne := by
   have hle : x ≤ᵣ realOne := by
@@ -1090,10 +1090,10 @@ private theorem m182_real_abs_le_one_of_sq_le_one (x : CauchyReal)
           have h1e_pos : (0 : FieldLeanRat) < 1 + e :=
             add_pos_of_nonneg_of_pos (le_of_lt OrderedField.zero_lt_one) (invSucc_pos m)
           have h1e_ge1 : (1 : FieldLeanRat) ≤ 1 + e := by
-            have ht := m178_rat_add_le_add_left (invSucc_nonneg m) 1
+            have ht := cdi_rat_add_le_add_left (invSucc_nonneg m) 1
             rwa [add_zero] at ht
           have h1 : 1 + e ≤ (1 + e) * (1 + e) := by
-            have hm := m178_rat_mul_le_mul_of_nonneg_right h1e_ge1 (le_of_lt h1e_pos)
+            have hm := cdi_rat_mul_le_mul_of_nonneg_right h1e_ge1 (le_of_lt h1e_pos)
             rwa [one_mul] at hm
           have h2 : (1 + e) * (1 + e) < c * (1 + e) := by
             rw [mul_comm (1 + e) (1 + e), mul_comm c (1 + e)]
@@ -1105,8 +1105,8 @@ private theorem m182_real_abs_le_one_of_sq_le_one (x : CauchyReal)
             rcases (le_iff_lt_or_eq (1 + e) ((1 + e) * (1 + e))).mp h1 with hl | he
             · exact OrderedField.lt_trans hl h23
             · rwa [← he] at h23
-          exact False.elim (m178_rat_not_lt_of_le hcsq hlt_sq)
-    exact m178_rat_le_trans hbound (m178_rat_add_le_add_left (invSucc_le_invSucc (by show k ≤ 2 * k + 1; rw [Nat.two_mul]; exact Nat.le_trans (Nat.le_add_left k k) (Nat.le_succ (k + k)) : k ≤ m)) 1)
+          exact False.elim (cdi_rat_not_lt_of_le hcsq hlt_sq)
+    exact cdi_rat_le_trans hbound (cdi_rat_add_le_add_left (invSucc_le_invSucc (by show k ≤ 2 * k + 1; rw [Nat.two_mul]; exact Nat.le_trans (Nat.le_add_left k k) (Nat.le_succ (k + k)) : k ≤ m)) 1)
   have hge : realNeg realOne ≤ᵣ x := by
     intro k
     let m := 2 * k + 1
@@ -1125,10 +1125,10 @@ private theorem m182_real_abs_le_one_of_sq_le_one (x : CauchyReal)
           have h1e_pos : (0 : FieldLeanRat) < 1 + e :=
             add_pos_of_nonneg_of_pos (le_of_lt OrderedField.zero_lt_one) (invSucc_pos m)
           have h1e_ge1 : (1 : FieldLeanRat) ≤ 1 + e := by
-            have ht := m178_rat_add_le_add_left (invSucc_nonneg m) 1
+            have ht := cdi_rat_add_le_add_left (invSucc_nonneg m) 1
             rwa [add_zero] at ht
           have h1 : 1 + e ≤ (1 + e) * (1 + e) := by
-            have hm := m178_rat_mul_le_mul_of_nonneg_right h1e_ge1 (le_of_lt h1e_pos)
+            have hm := cdi_rat_mul_le_mul_of_nonneg_right h1e_ge1 (le_of_lt h1e_pos)
             rwa [one_mul] at hm
           have h2 : (1 + e) * (1 + e) < (-c) * (1 + e) := by
             rw [mul_comm (1 + e) (1 + e), mul_comm (-c) (1 + e)]
@@ -1142,17 +1142,17 @@ private theorem m182_real_abs_le_one_of_sq_le_one (x : CauchyReal)
             rcases (le_iff_lt_or_eq (1 + e) ((1 + e) * (1 + e))).mp h1 with hl | he
             · exact OrderedField.lt_trans hl h23
             · rwa [← he] at h23
-          exact False.elim (m178_rat_not_lt_of_le hcsq hlt_sq)
+          exact False.elim (cdi_rat_not_lt_of_le hcsq hlt_sq)
     have hneg_le : -1 ≤ c + e := by
-      have ht := m178_rat_add_le_add_left hbound c
+      have ht := cdi_rat_add_le_add_left hbound c
       rw [add_neg_cancel, ← add_assoc c 1 e, add_comm c 1, add_assoc 1 c e] at ht
-      have ht2 := m178_rat_add_le_add_left ht (-1)
+      have ht2 := cdi_rat_add_le_add_left ht (-1)
       rwa [add_zero, ← add_assoc (-1 : FieldLeanRat) 1 (c + e), neg_add_cancel, zero_add] at ht2
-    exact m178_rat_le_trans hneg_le
-      (m178_rat_add_le_add_left (invSucc_le_invSucc (by show k ≤ 2 * k + 1; rw [Nat.two_mul]; exact Nat.le_trans (Nat.le_add_left k k) (Nat.le_succ (k + k)) : k ≤ m)) c)
+    exact cdi_rat_le_trans hneg_le
+      (cdi_rat_add_le_add_left (invSucc_le_invSucc (by show k ≤ 2 * k + 1; rw [Nat.two_mul]; exact Nat.le_trans (Nat.le_add_left k k) (Nat.le_succ (k + k)) : k ≤ m)) c)
   exact ⟨hge, hle⟩
 
-private theorem m182_realCos_bounds (φ : CauchyReal) :
+private theorem sdi_realCos_bounds (φ : CauchyReal) :
     realNeg realOne ≤ᵣ realCos φ ∧ realCos φ ≤ᵣ realOne := by
   have hpyth_ord :
       realAdd (realMul (realCos φ) (realCos φ)) (realMul (realSin φ) (realSin φ)) ≈ᵣ realOne :=
@@ -1166,15 +1166,15 @@ private theorem m182_realCos_bounds (φ : CauchyReal) :
           1 + invSucc k := by
       have hb : ((realCos φ).seq n * (realCos φ).seq n + (realSin φ).seq n * (realSin φ).seq n) - 1 ≤ invSucc k :=
         (ratAbs_le_iff.mp (hN n hn)).2
-      have ht := m178_rat_add_le_add_left hb 1
+      have ht := cdi_rat_add_le_add_left hb 1
       rwa [add_comm (1 : FieldLeanRat), sub_add_cancel] at ht
     have hs_nn : 0 ≤ (realSin φ).seq n * (realSin φ).seq n := sq_nonneg _
-    have hle_s := m178_rat_add_le_add_left hs_nn ((realCos φ).seq n * (realCos φ).seq n)
+    have hle_s := cdi_rat_add_le_add_left hs_nn ((realCos φ).seq n * (realCos φ).seq n)
     rw [add_zero] at hle_s
-    exact m178_rat_le_trans hle_s hsum_le
-  exact m182_real_abs_le_one_of_sq_le_one (realCos φ) hcos_sq_le
+    exact cdi_rat_le_trans hle_s hsum_le
+  exact sdi_real_abs_le_one_of_sq_le_one (realCos φ) hcos_sq_le
 
-private theorem m182_realSin_bounds (φ : CauchyReal) :
+private theorem sdi_realSin_bounds (φ : CauchyReal) :
     realNeg realOne ≤ᵣ realSin φ ∧ realSin φ ≤ᵣ realOne := by
   have hpyth :
       realAdd (realMul (realSin φ) (realSin φ)) (realMul (realCos φ) (realCos φ)) ≈ᵣ realOne :=
@@ -1188,13 +1188,13 @@ private theorem m182_realSin_bounds (φ : CauchyReal) :
           1 + invSucc k := by
       have hb : ((realSin φ).seq n * (realSin φ).seq n + (realCos φ).seq n * (realCos φ).seq n) - 1 ≤ invSucc k :=
         (ratAbs_le_iff.mp (hN n hn)).2
-      have ht := m178_rat_add_le_add_left hb 1
+      have ht := cdi_rat_add_le_add_left hb 1
       rwa [add_comm (1 : FieldLeanRat), sub_add_cancel] at ht
     have hc_nn : 0 ≤ (realCos φ).seq n * (realCos φ).seq n := sq_nonneg _
-    have hle_c := m178_rat_add_le_add_left hc_nn ((realSin φ).seq n * (realSin φ).seq n)
+    have hle_c := cdi_rat_add_le_add_left hc_nn ((realSin φ).seq n * (realSin φ).seq n)
     rw [add_zero] at hle_c
-    exact m178_rat_le_trans hle_c hsum_le
-  exact m182_real_abs_le_one_of_sq_le_one (realSin φ) hsin_sq_le
+    exact cdi_rat_le_trans hle_c hsum_le
+  exact sdi_real_abs_le_one_of_sq_le_one (realSin φ) hsin_sq_le
 
 /-- **Unconditional Continuum Josephson Current-Phase Relation & Washboard Barrier** over `CauchyReal`:
 Proved with **zero postulated trigonometric hypotheses** directly from `ConstructiveTrig`
@@ -1207,24 +1207,24 @@ Proved with **zero postulated trigonometric hypotheses** directly from `Construc
 6. Exact `π`-inversion barrier `U(π) ≈ᵣ 2 * Ej`;
 7. Unconditional supercurrent critical-current bounds `-Ic ≤ᵣ I(φ) ≤ᵣ Ic` for `0 ≤ᵣ Ic`
    (from `-1 ≤ᵣ realSin φ ≤ᵣ 1`). -/
-theorem m182_continuum_josephson_cpr_and_washboard_barrier
+theorem sdi_continuum_josephson_cpr_and_washboard_barrier
     (Ic Ej φ : CauchyReal) (hIc : realZero ≤ᵣ Ic) (hEj : realZero ≤ᵣ Ej) :
-    (m182_realJosephsonCurrent Ic realZero ≈ᵣ realZero) ∧
-    (m182_realJosephsonCurrent Ic realPi ≈ᵣ realZero) ∧
-    (m182_realJosephsonPotential Ej realZero ≈ᵣ realZero) ∧
-    (realZero ≤ᵣ m182_realJosephsonPotential Ej φ) ∧
-    (m182_realJosephsonPotential Ej φ ≤ᵣ realMul m178_realTwo Ej) ∧
-    (m182_realJosephsonPotential Ej realPi ≈ᵣ realMul m178_realTwo Ej) ∧
-    (realNeg Ic ≤ᵣ m182_realJosephsonCurrent Ic φ ∧
-      m182_realJosephsonCurrent Ic φ ≤ᵣ Ic) := by
-  have ⟨hcos_ge, hcos_le⟩ := m182_realCos_bounds φ
-  have ⟨hsin_ge, hsin_le⟩ := m182_realSin_bounds φ
-  have hU_nn : realZero ≤ᵣ m182_realJosephsonPotential Ej φ :=
+    (sdi_realJosephsonCurrent Ic realZero ≈ᵣ realZero) ∧
+    (sdi_realJosephsonCurrent Ic realPi ≈ᵣ realZero) ∧
+    (sdi_realJosephsonPotential Ej realZero ≈ᵣ realZero) ∧
+    (realZero ≤ᵣ sdi_realJosephsonPotential Ej φ) ∧
+    (sdi_realJosephsonPotential Ej φ ≤ᵣ realMul cdi_realTwo Ej) ∧
+    (sdi_realJosephsonPotential Ej realPi ≈ᵣ realMul cdi_realTwo Ej) ∧
+    (realNeg Ic ≤ᵣ sdi_realJosephsonCurrent Ic φ ∧
+      sdi_realJosephsonCurrent Ic φ ≤ᵣ Ic) := by
+  have ⟨hcos_ge, hcos_le⟩ := sdi_realCos_bounds φ
+  have ⟨hsin_ge, hsin_le⟩ := sdi_realSin_bounds φ
+  have hU_nn : realZero ≤ᵣ sdi_realJosephsonPotential Ej φ :=
     realMul_nonneg hEj (realSub_nonneg_of_realLe hcos_le)
-  have hU_le : m182_realJosephsonPotential Ej φ ≤ᵣ realMul m178_realTwo Ej := by
-    have hdiff_nn : realZero ≤ᵣ realSub m178_realTwo (realSub realOne (realCos φ)) := by
+  have hU_le : sdi_realJosephsonPotential Ej φ ≤ᵣ realMul cdi_realTwo Ej := by
+    have hdiff_nn : realZero ≤ᵣ realSub cdi_realTwo (realSub realOne (realCos φ)) := by
       have h_eq :
-          realSub m178_realTwo (realSub realOne (realCos φ)) ≈ᵣ
+          realSub cdi_realTwo (realSub realOne (realCos φ)) ≈ᵣ
             realSub (realCos φ) (realNeg realOne) := fun k => ⟨0, fun n _ => by
         show ratAbs ((((1 : FieldLeanRat) + 1) + -(1 + -(realCos φ).seq n)) -
           ((realCos φ).seq n + -(-1))) ≤ invSucc k
@@ -1239,37 +1239,37 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
       refine ⟨natMax N1 N2, fun n hn => ?_⟩
       have h1 := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
       have h2 := (ratAbs_le_iff.mp (hN2 n (Nat.le_trans (le_natMax_right _ _) hn))).1
-      show 0 ≤ (realSub m178_realTwo (realSub realOne (realCos φ))).seq n + invSucc k
+      show 0 ≤ (realSub cdi_realTwo (realSub realOne (realCos φ))).seq n + invSucc k
       have hrearr :
           ((realSub (realCos φ) (realNeg realOne)).seq n + invSucc (2 * k + 1)) +
-          ((realSub m178_realTwo (realSub realOne (realCos φ))).seq n -
+          ((realSub cdi_realTwo (realSub realOne (realCos φ))).seq n -
             (realSub (realCos φ) (realNeg realOne)).seq n) =
-          (realSub m178_realTwo (realSub realOne (realCos φ))).seq n + invSucc (2 * k + 1) := by
+          (realSub cdi_realTwo (realSub realOne (realCos φ))).seq n + invSucc (2 * k + 1) := by
         rw [add_comm ((realSub (realCos φ) (realNeg realOne)).seq n) (invSucc (2 * k + 1)),
             add_assoc,
             add_comm ((realSub (realCos φ) (realNeg realOne)).seq n) _,
             sub_add_cancel, add_comm]
       have hinv : invSucc (2 * k + 1) + invSucc (2 * k + 1) = invSucc k :=
         invSucc_add_invSucc_eq k
-      have hs' := m178_rat_add_le_add_left h2 ((realSub (realCos φ) (realNeg realOne)).seq n + invSucc (2 * k + 1))
+      have hs' := cdi_rat_add_le_add_left h2 ((realSub (realCos φ) (realNeg realOne)).seq n + invSucc (2 * k + 1))
       rw [hrearr] at hs'
       have hle_rhs :
           ((realSub (realCos φ) (realNeg realOne)).seq n + invSucc (2 * k + 1)) +
             (-invSucc (2 * k + 1)) ≤
-          (realSub m178_realTwo (realSub realOne (realCos φ))).seq n + invSucc (2 * k + 1) := hs'
-      have hgoal := m178_rat_add_le_add_left hle_rhs (invSucc (2 * k + 1))
+          (realSub cdi_realTwo (realSub realOne (realCos φ))).seq n + invSucc (2 * k + 1) := hs'
+      have hgoal := cdi_rat_add_le_add_left hle_rhs (invSucc (2 * k + 1))
       rw [add_comm (invSucc (2 * k + 1))
             ((realSub (realCos φ) (realNeg realOne)).seq n + invSucc (2 * k + 1) + -invSucc (2 * k + 1)),
           add_assoc ((realSub (realCos φ) (realNeg realOne)).seq n + invSucc (2 * k + 1)),
           neg_add_cancel, add_zero,
           add_comm (invSucc (2 * k + 1))
-            ((realSub m178_realTwo (realSub realOne (realCos φ))).seq n + invSucc (2 * k + 1)),
+            ((realSub cdi_realTwo (realSub realOne (realCos φ))).seq n + invSucc (2 * k + 1)),
           add_assoc, hinv] at hgoal
-      exact m178_rat_le_trans h1 hgoal
+      exact cdi_rat_le_trans h1 hgoal
     apply realLe_of_realSub_nonneg
     have hmul_sub :
-        realSub (realMul m178_realTwo Ej) (m182_realJosephsonPotential Ej φ) ≈ᵣ
-          realMul Ej (realSub m178_realTwo (realSub realOne (realCos φ))) := fun k =>
+        realSub (realMul cdi_realTwo Ej) (sdi_realJosephsonPotential Ej φ) ≈ᵣ
+          realMul Ej (realSub cdi_realTwo (realSub realOne (realCos φ))) := fun k =>
       ⟨0, fun n _ => by
         show ratAbs ((((1 : FieldLeanRat) + 1) * Ej.seq n + -(Ej.seq n * (1 + -(realCos φ).seq n))) -
           Ej.seq n * (((1 : FieldLeanRat) + 1) + -(1 + -(realCos φ).seq n))) ≤ invSucc k
@@ -1281,29 +1281,29 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
     obtain ⟨N2, hN2⟩ := hmul_sub (2 * k + 1)
     refine ⟨natMax N1 N2, fun n hn => ?_⟩
     have h1 := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
-    show 0 ≤ (realSub (realMul m178_realTwo Ej) (m182_realJosephsonPotential Ej φ)).seq n + invSucc k
+    show 0 ≤ (realSub (realMul cdi_realTwo Ej) (sdi_realJosephsonPotential Ej φ)).seq n + invSucc k
     have hdiff_le :
-        (realMul Ej (realSub m178_realTwo (realSub realOne (realCos φ)))).seq n ≤
-        (realSub (realMul m178_realTwo Ej) (m182_realJosephsonPotential Ej φ)).seq n +
+        (realMul Ej (realSub cdi_realTwo (realSub realOne (realCos φ)))).seq n ≤
+        (realSub (realMul cdi_realTwo Ej) (sdi_realJosephsonPotential Ej φ)).seq n +
           invSucc (2 * k + 1) := by
       have hlb := (ratAbs_le_iff.mp (hN2 n (Nat.le_trans (le_natMax_right _ _) hn))).1
-      have ht' := m178_rat_add_le_add_left hlb
-        ((realMul Ej (realSub m178_realTwo (realSub realOne (realCos φ)))).seq n)
-      rw [add_comm ((realMul Ej (realSub m178_realTwo (realSub realOne (realCos φ)))).seq n) (_ - _),
+      have ht' := cdi_rat_add_le_add_left hlb
+        ((realMul Ej (realSub cdi_realTwo (realSub realOne (realCos φ)))).seq n)
+      rw [add_comm ((realMul Ej (realSub cdi_realTwo (realSub realOne (realCos φ)))).seq n) (_ - _),
           sub_add_cancel] at ht'
-      have ht'' := m178_rat_add_le_add_left ht' (invSucc (2 * k + 1))
+      have ht'' := cdi_rat_add_le_add_left ht' (invSucc (2 * k + 1))
       rw [add_comm (invSucc (2 * k + 1)) (_ + _), add_assoc, neg_add_cancel, add_zero,
           add_comm (invSucc (2 * k + 1)) _] at ht''
       exact ht''
-    have hgoal := m178_rat_add_le_add_left hdiff_le (invSucc (2 * k + 1))
+    have hgoal := cdi_rat_add_le_add_left hdiff_le (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) _,
         add_comm (invSucc (2 * k + 1)) _,
         add_assoc, invSucc_add_invSucc_eq k] at hgoal
-    exact m178_rat_le_trans h1 hgoal
-  have hI_le : m182_realJosephsonCurrent Ic φ ≤ᵣ Ic := by
+    exact cdi_rat_le_trans h1 hgoal
+  have hI_le : sdi_realJosephsonCurrent Ic φ ≤ᵣ Ic := by
     apply realLe_of_realSub_nonneg
     have hfac :
-        realSub Ic (m182_realJosephsonCurrent Ic φ) ≈ᵣ
+        realSub Ic (sdi_realJosephsonCurrent Ic φ) ≈ᵣ
           realMul Ic (realSub realOne (realSin φ)) := fun k =>
       ⟨0, fun n _ => by
         show ratAbs ((Ic.seq n + -(Ic.seq n * (realSin φ).seq n)) -
@@ -1317,23 +1317,23 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
     refine ⟨natMax N1 N2, fun n hn => ?_⟩
     have h1 := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
     have hlb := (ratAbs_le_iff.mp (hN2 n (Nat.le_trans (le_natMax_right _ _) hn))).1
-    show 0 ≤ (realSub Ic (m182_realJosephsonCurrent Ic φ)).seq n + invSucc k
-    have ht' := m178_rat_add_le_add_left hlb
+    show 0 ≤ (realSub Ic (sdi_realJosephsonCurrent Ic φ)).seq n + invSucc k
+    have ht' := cdi_rat_add_le_add_left hlb
       ((realMul Ic (realSub realOne (realSin φ))).seq n)
     rw [add_comm ((realMul Ic (realSub realOne (realSin φ))).seq n) (_ - _),
         sub_add_cancel] at ht'
-    have ht'' := m178_rat_add_le_add_left ht' (invSucc (2 * k + 1))
+    have ht'' := cdi_rat_add_le_add_left ht' (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) (_ + _), add_assoc, neg_add_cancel, add_zero,
         add_comm (invSucc (2 * k + 1)) _] at ht''
-    have hgoal := m178_rat_add_le_add_left ht'' (invSucc (2 * k + 1))
+    have hgoal := cdi_rat_add_le_add_left ht'' (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) _,
         add_comm (invSucc (2 * k + 1)) _,
         add_assoc, invSucc_add_invSucc_eq k] at hgoal
-    exact m178_rat_le_trans h1 hgoal
-  have hI_ge : realNeg Ic ≤ᵣ m182_realJosephsonCurrent Ic φ := by
+    exact cdi_rat_le_trans h1 hgoal
+  have hI_ge : realNeg Ic ≤ᵣ sdi_realJosephsonCurrent Ic φ := by
     apply realLe_of_realSub_nonneg
     have hfac :
-        realSub (m182_realJosephsonCurrent Ic φ) (realNeg Ic) ≈ᵣ
+        realSub (sdi_realJosephsonCurrent Ic φ) (realNeg Ic) ≈ᵣ
           realMul Ic (realSub (realSin φ) (realNeg realOne)) := fun k =>
       ⟨0, fun n _ => by
         show ratAbs (((Ic.seq n * (realSin φ).seq n) + -(-Ic.seq n)) -
@@ -1347,19 +1347,19 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
     refine ⟨natMax N1 N2, fun n hn => ?_⟩
     have h1 := hN1 n (Nat.le_trans (le_natMax_left _ _) hn)
     have hlb := (ratAbs_le_iff.mp (hN2 n (Nat.le_trans (le_natMax_right _ _) hn))).1
-    show 0 ≤ (realSub (m182_realJosephsonCurrent Ic φ) (realNeg Ic)).seq n + invSucc k
-    have ht' := m178_rat_add_le_add_left hlb
+    show 0 ≤ (realSub (sdi_realJosephsonCurrent Ic φ) (realNeg Ic)).seq n + invSucc k
+    have ht' := cdi_rat_add_le_add_left hlb
       ((realMul Ic (realSub (realSin φ) (realNeg realOne))).seq n)
     rw [add_comm ((realMul Ic (realSub (realSin φ) (realNeg realOne))).seq n) (_ - _),
         sub_add_cancel] at ht'
-    have ht'' := m178_rat_add_le_add_left ht' (invSucc (2 * k + 1))
+    have ht'' := cdi_rat_add_le_add_left ht' (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) (_ + _), add_assoc, neg_add_cancel, add_zero,
         add_comm (invSucc (2 * k + 1)) _] at ht''
-    have hgoal := m178_rat_add_le_add_left ht'' (invSucc (2 * k + 1))
+    have hgoal := cdi_rat_add_le_add_left ht'' (invSucc (2 * k + 1))
     rw [add_comm (invSucc (2 * k + 1)) _,
         add_comm (invSucc (2 * k + 1)) _,
         add_assoc, invSucc_add_invSucc_eq k] at hgoal
-    exact m178_rat_le_trans h1 hgoal
+    exact cdi_rat_le_trans h1 hgoal
   refine ⟨?_, ?_, ?_, hU_nn, hU_le, ?_, ⟨hI_ge, hI_le⟩⟩
   · exact realEquiv_trans (realMul_congr (realEquiv_refl Ic) realSin_zero) (realMul_zero_right Ic)
   · exact realEquiv_trans (realMul_congr (realEquiv_refl Ic) realSin_pi_zero) (realMul_zero_right Ic)
@@ -1373,8 +1373,8 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
   · exact realEquiv_trans
       (realMul_congr (realEquiv_refl Ej)
         (realEquiv_trans (realSub_congr (realEquiv_refl realOne) realCos_pi_neg_one)
-          m178_realOne_sub_neg_one))
-      (realMul_comm Ej m178_realTwo)
+          cdi_realOne_sub_neg_one))
+      (realMul_comm Ej cdi_realTwo)
 
 /-! ### Theorem 2: Continuum Gouy-Chapman `realTanh` Oddness, Monotonicity & Strict `|tanh| < 1` Bound -/
 
@@ -1384,7 +1384,7 @@ theorem m182_continuum_josephson_cpr_and_washboard_barrier
 3. Strict upper bound `realTanh x <ᵣ 1`;
 4. Strict lower bound `-1 <ᵣ realTanh x`;
 grounding seawater Stern-layer electrosorption saturation strictly within `(-1, 1)`. -/
-theorem m182_continuum_gouy_chapman_tanh_saturation (x : CauchyReal) :
+theorem sdi_continuum_gouy_chapman_tanh_saturation (x : CauchyReal) :
     (realTanh (realNeg x) ≈ᵣ realNeg (realTanh x)) ∧
     (∀ a b : CauchyReal, a <ᵣ b → Nonempty (realTanh a <ᵣ realTanh b)) ∧
     Nonempty (realTanh x <ᵣ realOne) ∧
@@ -1393,8 +1393,8 @@ theorem m182_continuum_gouy_chapman_tanh_saturation (x : CauchyReal) :
   · unfold realTanh
     have hinv_eq : realInvPos (realCosh (realNeg x)) (realCosh_pos (realNeg x)) ≈ᵣ
         realInvPos (realCosh x) (realCosh_pos x) :=
-      m178_realInvPos_congr (m182_realCosh_neg x) (realCosh_pos (realNeg x)) (realCosh_pos x)
-    exact realEquiv_trans (realMul_congr (m182_realSinh_neg x) hinv_eq)
+      cdi_realInvPos_congr (sdi_realCosh_neg x) (realCosh_pos (realNeg x)) (realCosh_pos x)
+    exact realEquiv_trans (realMul_congr (sdi_realSinh_neg x) hinv_eq)
       (realMul_neg_left (realSinh x) (realInvPos (realCosh x) (realCosh_pos x)))
   · intro a b hab
     exact ⟨realTanh_strict_mono hab⟩
@@ -1409,13 +1409,13 @@ theorem m182_continuum_gouy_chapman_tanh_saturation (x : CauchyReal) :
         cases Nat.decLe hc.start n with
         | isTrue _ => rfl
         | isFalse hnot => exact False.elim (hnot hsn)
-      have hcp : 0 < c.seq n := m178_rat_lt_of_lt_of_le (invSucc_pos hc.idx) (hc.bound n hsn)
+      have hcp : 0 < c.seq n := cdi_rat_lt_of_lt_of_le (invSucc_pos hc.idx) (hc.bound n hsn)
       show ratAbs (c.seq n * inv (c.seq (natMax hc.start n)) - 1) ≤ invSucc k
       rw [hm_eq, mul_inv_cancel (ne_of_gt hcp), sub_self, ratAbs_zero]
       exact invSucc_nonneg k
     have hsub_eq : realMul (realExp (realNeg x)) ic ≈ᵣ realSub realOne (realTanh x) := by
       have h1 : realMul (realExp (realNeg x)) ic ≈ᵣ realMul (realSub c (realSinh x)) ic :=
-        realMul_congr (realEquiv_symm (m182_realCosh_sub_sinh x)) (realEquiv_refl ic)
+        realMul_congr (realEquiv_symm (sdi_realCosh_sub_sinh x)) (realEquiv_refl ic)
       have hdist : realMul (realSub c (realSinh x)) ic ≈ᵣ
           realSub (realMul c ic) (realMul (realSinh x) ic) :=
         fun k => ⟨0, fun n _ => by
@@ -1426,7 +1426,7 @@ theorem m182_continuum_gouy_chapman_tanh_saturation (x : CauchyReal) :
       exact realEquiv_trans h1
         (realEquiv_trans hdist (realSub_congr hinv_cancel (realEquiv_refl (realTanh x))))
     exact realPos_congr hsub_eq
-      (realMul_pos (realExp_pos (realNeg x)) (m178_realInvPos_pos c hc))
+      (realMul_pos (realExp_pos (realNeg x)) (cdi_realInvPos_pos c hc))
   · let c := realCosh x
     let hc := realCosh_pos x
     let ic := realInvPos c hc
@@ -1438,13 +1438,13 @@ theorem m182_continuum_gouy_chapman_tanh_saturation (x : CauchyReal) :
         cases Nat.decLe hc.start n with
         | isTrue _ => rfl
         | isFalse hnot => exact False.elim (hnot hsn)
-      have hcp : 0 < c.seq n := m178_rat_lt_of_lt_of_le (invSucc_pos hc.idx) (hc.bound n hsn)
+      have hcp : 0 < c.seq n := cdi_rat_lt_of_lt_of_le (invSucc_pos hc.idx) (hc.bound n hsn)
       show ratAbs (c.seq n * inv (c.seq (natMax hc.start n)) - 1) ≤ invSucc k
       rw [hm_eq, mul_inv_cancel (ne_of_gt hcp), sub_self, ratAbs_zero]
       exact invSucc_nonneg k
     have hsum_eq : realMul (realExp x) ic ≈ᵣ realSub (realTanh x) (realNeg realOne) := by
       have h1 : realMul (realExp x) ic ≈ᵣ realMul (realAdd c (realSinh x)) ic :=
-        realMul_congr (realEquiv_symm (m182_realCosh_add_sinh x)) (realEquiv_refl ic)
+        realMul_congr (realEquiv_symm (sdi_realCosh_add_sinh x)) (realEquiv_refl ic)
       have h2 : realMul (realAdd c (realSinh x)) ic ≈ᵣ
           realAdd (realMul c ic) (realMul (realSinh x) ic) :=
         realRight_distrib c (realSinh x) ic
@@ -1457,14 +1457,14 @@ theorem m182_continuum_gouy_chapman_tanh_saturation (x : CauchyReal) :
           rw [neg_neg, add_comm (1 : FieldLeanRat), sub_self, ratAbs_zero]
           exact invSucc_nonneg k⟩
       exact realEquiv_trans h1 (realEquiv_trans h2 (realEquiv_trans h3 h4))
-    exact realPos_congr hsum_eq (realMul_pos (realExp_pos x) (m178_realInvPos_pos c hc))
+    exact realPos_congr hsum_eq (realMul_pos (realExp_pos x) (cdi_realInvPos_pos c hc))
 
 /-! ### Theorem 3: Calculus Uniform Derivative & FTC Work-Energy Integral of Josephson Potential -/
 
 /-- **Uniform Derivative of the Continuum Josephson Washboard Potential** (0 axioms):
 For any compact phase interval `[a, b]` over `CauchyReal`,
 `d/dφ [1 - cos φ] = sin φ` uniformly, derived directly from `ConstructiveCalculus.hasUniformDeriv_cos`. -/
-theorem m182_hasUniformDeriv_josephsonPotential (a b : CauchyReal) :
+theorem sdi_hasUniformDeriv_josephsonPotential (a b : CauchyReal) :
     HasUniformDeriv (fun φ => realSub realOne (realCos φ)) realSin a b
       (fun k => natMax 0 (2 * k + 1)) := by
   have hsub := hasUniformDeriv_sub (hasUniformDeriv_const realOne a b) (hasUniformDeriv_cos a b)
@@ -1478,9 +1478,9 @@ theorem m182_hasUniformDeriv_josephsonPotential (a b : CauchyReal) :
       exact invSucc_nonneg k⟩)
     (realEquiv_refl _)
 
-private theorem m182_realCos_abs_le_one (x : CauchyReal) :
+private theorem sdi_realCos_abs_le_one (x : CauchyReal) :
     realAbs (realCos x) ≤ᵣ realOfNat 1 := by
-  have ⟨hlo, hhi⟩ := m182_realCos_bounds x
+  have ⟨hlo, hhi⟩ := sdi_realCos_bounds x
   intro k
   obtain ⟨N1, hN1⟩ := hlo k
   obtain ⟨N2, hN2⟩ := hhi k
@@ -1492,7 +1492,7 @@ private theorem m182_realCos_abs_le_one (x : CauchyReal) :
   show ratAbs ((realCos x).seq n) ≤ ratNatCast 1 + invSucc k
   rw [ratNatCast_one]
   refine ratAbs_le_iff.mpr ⟨?_, hb2⟩
-  have ht := m178_rat_add_le_add_left hb1 (-(invSucc k))
+  have ht := cdi_rat_add_le_add_left hb1 (-(invSucc k))
   rw [add_comm (-(invSucc k)) ((realCos x).seq n + invSucc k),
       add_assoc, add_neg_cancel, add_zero,
       add_comm (-(invSucc k)) (-(1 : FieldLeanRat)),
@@ -1503,43 +1503,43 @@ private theorem m182_realCos_abs_le_one (x : CauchyReal) :
 For any phase interval `φ₁ ≤ᵣ φ₂`, the Riemann integral of the normalized Josephson supercurrent
 `sin(φ)` equals the exact change in washboard potential:
 `∫_{φ₁}^{φ₂} sin(φ) dφ ≈ᵣ (1 - cos φ₂) - (1 - cos φ₁)`. -/
-theorem m182_josephson_work_energy_integral
+theorem sdi_josephson_work_energy_integral
     (φ₁ φ₂ : CauchyReal) (h12 : φ₁ ≤ᵣ φ₂) :
     let hsin_uc : UniformlyContinuousOn realSin φ₁ φ₂
         (fun k => natMax 0 (2 * (k + 1) - 1)) :=
       @hasUniformDeriv_uniformlyContinuousOn_of_bound realSin realCos φ₁ φ₂ (fun k => k) 1
-        (hasUniformDeriv_sin φ₁ φ₂) (fun x _ _ => m182_realCos_abs_le_one x)
+        (hasUniformDeriv_sin φ₁ φ₂) (fun x _ _ => sdi_realCos_abs_le_one x)
     constructiveIntegral realSin φ₁ φ₂ h12 hsin_uc ≈ᵣ
       realSub (realSub realOne (realCos φ₂)) (realSub realOne (realCos φ₁)) := by
   intro hsin_uc
-  exact ftc_constructive h12 (m182_hasUniformDeriv_josephsonPotential φ₁ φ₂) hsin_uc
+  exact ftc_constructive h12 (sdi_hasUniformDeriv_josephsonPotential φ₁ φ₂) hsin_uc
 
 /-! ### Theorem 4: Continuum Gouy–Chapman / Nano-Slit Conductance & `realTanh`–Padé Error Bound -/
 
 /-- Continuum Gouy–Chapman / nano-slit electrokinetic conductance model wired directly to
 `ConstructiveAnalysisExp.realTanh`: `G_slit(σ_b, k, h) = σ_b * tanh(k * h)`. -/
-def m182_continuumSlitConductance (σ_b k h : CauchyReal) : CauchyReal :=
+def sdi_continuumSlitConductance (σ_b k h : CauchyReal) : CauchyReal :=
   realMul σ_b (realTanh (realMul k h))
 
-private def m182_padeDenomPos (x : CauchyReal) :
+private def sdi_padeDenomPos (x : CauchyReal) :
     RealPos (realAdd realOne (realMul (realMul x x) (realOfRat (inv (ratNatCast 3))))) where
   idx := 0
   start := 0
   bound := fun n _ => by
     show invSucc 0 ≤ (1 : FieldLeanRat) + (x.seq n * x.seq n) * inv (ratNatCast 3)
-    rw [invSucc_eq_inv 0, ratNatCast_one, m178_rat_inv_one]
+    rw [invSucc_eq_inv 0, ratNatCast_one, cdi_rat_inv_one]
     have hnn : (0 : FieldLeanRat) ≤ (x.seq n * x.seq n) * inv (ratNatCast 3) :=
-      m178_rat_mul_nonneg (sq_nonneg (x.seq n)) (le_of_lt (inv_pos (ratNatCast_pos 2)))
-    have h := m178_rat_add_le_add_left hnn (1 : FieldLeanRat)
+      cdi_rat_mul_nonneg (sq_nonneg (x.seq n)) (le_of_lt (inv_pos (ratNatCast_pos 2)))
+    have h := cdi_rat_add_le_add_left hnn (1 : FieldLeanRat)
     rwa [add_zero] at h
 
 /-- Constructive `CauchyReal` lift of the Padé approximant `τ_pade(x) = x / (1 + x² / 3)`. -/
-def m182_realTanhPade (x : CauchyReal) : CauchyReal :=
+def sdi_realTanhPade (x : CauchyReal) : CauchyReal :=
   let third := realOfRat (inv (ratNatCast 3))
   let denom := realAdd realOne (realMul (realMul x x) third)
-  realMul x (realInvPos denom (m182_padeDenomPos x))
+  realMul x (realInvPos denom (sdi_padeDenomPos x))
 
-private theorem m182_natMax_zero_left (n : Nat) : natMax 0 n = n := by
+private theorem sdi_natMax_zero_left (n : Nat) : natMax 0 n = n := by
   unfold natMax
   cases Nat.decLe 0 n with
   | isTrue _ => rfl
@@ -1552,20 +1552,20 @@ private theorem m182_natMax_zero_left (n : Nat) : natMax 0 n = n := by
    the continuum slit conductance satisfies `-σ_b ≤ᵣ G_slit(σ_b, k, h) ≤ᵣ σ_b`
    (direct consequence of `realTanh` saturation within `(-1, 1)`).
 2. Unconditional uniform error bound between exact `realTanh x` and the rational Padé
-   approximant `m182_realTanhPade x`: `|realTanh x - m182_realTanhPade x| ≤ᵣ 2` for all `x`. -/
-theorem m182_realTanh_pade_error_bound
+   approximant `sdi_realTanhPade x`: `|realTanh x - sdi_realTanhPade x| ≤ᵣ 2` for all `x`. -/
+theorem sdi_realTanh_pade_error_bound
     (σ_b k h x : CauchyReal) (hσ : realZero ≤ᵣ σ_b) :
-    (realNeg σ_b ≤ᵣ m182_continuumSlitConductance σ_b k h ∧
-     m182_continuumSlitConductance σ_b k h ≤ᵣ σ_b) ∧
-    (realSub (realTanh x) (m182_realTanhPade x) ≤ᵣ m178_realTwo ∧
-     realNeg m178_realTwo ≤ᵣ realSub (realTanh x) (m182_realTanhPade x)) := by
-  have hcond : realNeg σ_b ≤ᵣ m182_continuumSlitConductance σ_b k h ∧
-      m182_continuumSlitConductance σ_b k h ≤ᵣ σ_b := by
+    (realNeg σ_b ≤ᵣ sdi_continuumSlitConductance σ_b k h ∧
+     sdi_continuumSlitConductance σ_b k h ≤ᵣ σ_b) ∧
+    (realSub (realTanh x) (sdi_realTanhPade x) ≤ᵣ cdi_realTwo ∧
+     realNeg cdi_realTwo ≤ᵣ realSub (realTanh x) (sdi_realTanhPade x)) := by
+  have hcond : realNeg σ_b ≤ᵣ sdi_continuumSlitConductance σ_b k h ∧
+      sdi_continuumSlitConductance σ_b k h ≤ᵣ σ_b := by
     have ⟨hlo, hhi⟩ := realTanh_bounds (realMul k h)
     constructor
     · have hnn := realMul_nonneg hσ (realSub_nonneg_of_realLe (_root_.AxiomaticCircuits.shared_343_cc_realLe_of_realLt hlo))
       apply realLe_of_realSub_nonneg
-      have hfac : realSub (m182_continuumSlitConductance σ_b k h) (realNeg σ_b) ≈ᵣ
+      have hfac : realSub (sdi_continuumSlitConductance σ_b k h) (realNeg σ_b) ≈ᵣ
           realMul σ_b (realSub (realTanh (realMul k h)) (realNeg realOne)) :=
         fun j => ⟨0, fun n _ => by
           show ratAbs (((σ_b.seq n * (realTanh (realMul k h)).seq n) + -(-σ_b.seq n)) -
@@ -1575,7 +1575,7 @@ theorem m182_realTanh_pade_error_bound
       exact realLe_congr (realEquiv_refl _) (realEquiv_symm hfac) hnn
     · have hnn := realMul_nonneg hσ (realSub_nonneg_of_realLe (_root_.AxiomaticCircuits.shared_343_cc_realLe_of_realLt hhi))
       apply realLe_of_realSub_nonneg
-      have hfac : realSub σ_b (m182_continuumSlitConductance σ_b k h) ≈ᵣ
+      have hfac : realSub σ_b (sdi_continuumSlitConductance σ_b k h) ≈ᵣ
           realMul σ_b (realSub realOne (realTanh (realMul k h))) :=
         fun j => ⟨0, fun n _ => by
           show ratAbs ((σ_b.seq n + -(σ_b.seq n * (realTanh (realMul k h)).seq n)) -
@@ -1583,8 +1583,8 @@ theorem m182_realTanh_pade_error_bound
           rw [mul_add, mul_one, mul_neg, sub_self, ratAbs_zero]
           exact invSucc_nonneg j⟩
       exact realLe_congr (realEquiv_refl _) (realEquiv_symm hfac) hnn
-  have hpade_bounds : realNeg realOne ≤ᵣ m182_realTanhPade x ∧
-      m182_realTanhPade x ≤ᵣ realOne := by
+  have hpade_bounds : realNeg realOne ≤ᵣ sdi_realTanhPade x ∧
+      sdi_realTanhPade x ≤ᵣ realOne := by
     -- By AM-GM: |x| ≤ 1 + x²/4 ≤ 1 + x²/3, so |x / (1 + x²/3)| ≤ 1.
     have hamgm : ∀ (r : FieldLeanRat),
         r ≤ 1 + (r * r) * inv (ratNatCast 3) ∧
@@ -1602,8 +1602,8 @@ theorem m182_realTanh_pade_error_bound
             have h2ne : (ratNatCast 2 : FieldLeanRat) ≠ 0 := ratNatCast_ne_zero 1
             have hsq3 : (0 : FieldLeanRat) ≤ (t - half3) * (t - half3) := sq_nonneg _
             have h3_4 : (0 : FieldLeanRat) ≤ ratNatCast 3 * inv (ratNatCast 4) :=
-              m178_rat_mul_nonneg (ratNatCast_nonneg 3) (le_of_lt (inv_pos (ratNatCast_pos 3)))
-            have hsum_nn := m178_rat_add_le_add hsq3 h3_4
+              cdi_rat_mul_nonneg (ratNatCast_nonneg 3) (le_of_lt (inv_pos (ratNatCast_pos 3)))
+            have hsum_nn := cdi_rat_add_le_add hsq3 h3_4
             rw [zero_add] at hsum_nn
             have hident : (t - half3) * (t - half3) + ratNatCast 3 * inv (ratNatCast 4) =
                 t * t + ratNatCast 3 - ratNatCast 3 * t := by
@@ -1667,7 +1667,7 @@ theorem m182_realTanh_pade_error_bound
                       (t * half3 + half3 * t) := hrearr _ _ _ _ _
                 _ = t * t + ratNatCast 3 - ratNatCast 3 * t := by rw [hsq_half3, hmid]
             rwa [hident] at hsum_nn
-          have hm := m178_rat_mul_le_mul_of_nonneg_right h3t (le_of_lt h3inv_pos)
+          have hm := cdi_rat_mul_le_mul_of_nonneg_right h3t (le_of_lt h3inv_pos)
           rw [zero_mul, sub_mul, add_mul,
               mul_inv_cancel (ne_of_gt h3pos),
               mul_assoc (ratNatCast 3) t (inv (ratNatCast 3)),
@@ -1678,14 +1678,14 @@ theorem m182_realTanh_pade_error_bound
         rwa [add_comm ((t * t) * inv (ratNatCast 3)) (1 : FieldLeanRat)] at hpos_d
       constructor
       · have h := hge1 r
-        have ht := m178_rat_add_le_add_left h r
+        have ht := cdi_rat_add_le_add_left h r
         rw [add_zero, add_comm r (1 + r * r * inv (ratNatCast 3) - r), sub_add_cancel] at ht
         exact ht
       · have h := hge1 (-r)
         rw [neg_mul_neg] at h
-        have ht := m178_rat_add_le_add_left h (-r)
+        have ht := cdi_rat_add_le_add_left h (-r)
         rw [add_zero, add_comm (-r) (1 + r * r * inv (ratNatCast 3) - -r), sub_add_cancel] at ht
-        have ht2 := m178_rat_add_le_add_left ht (-(1 + r * r * inv (ratNatCast 3)) + r)
+        have ht2 := cdi_rat_add_le_add_left ht (-(1 + r * r * inv (ratNatCast 3)) + r)
         have hL : -(1 + r * r * inv (ratNatCast 3)) + r + -r = -(1 : FieldLeanRat) - r * r * inv (ratNatCast 3) := by
           rw [add_assoc, add_neg_cancel, add_zero, neg_add, sub_eq_add_neg]
         have hR : -(1 + r * r * inv (ratNatCast 3)) + r + (1 + r * r * inv (ratNatCast 3)) = r := by
@@ -1699,12 +1699,12 @@ theorem m182_realTanh_pade_error_bound
       refine ⟨0, fun n _ => ?_⟩
       change -(1 : FieldLeanRat) ≤
         x.seq n * inv ((1 : FieldLeanRat) + x.seq (natMax 0 n) * x.seq (natMax 0 n) * inv (ratNatCast 3)) + invSucc j
-      rw [m182_natMax_zero_left n]
+      rw [sdi_natMax_zero_left n]
       have hd_pos : (0 : FieldLeanRat) < (1 : FieldLeanRat) + x.seq n * x.seq n * inv (ratNatCast 3) :=
         add_pos_of_pos_of_nonneg OrderedField.zero_lt_one
-          (m178_rat_mul_nonneg (sq_nonneg _) (le_of_lt (inv_pos (ratNatCast_pos 2))))
+          (cdi_rat_mul_nonneg (sq_nonneg _) (le_of_lt (inv_pos (ratNatCast_pos 2))))
       have ⟨_, hlo⟩ := hamgm (x.seq n)
-      have hm := m178_rat_mul_le_mul_of_nonneg_right hlo (le_of_lt (inv_pos hd_pos))
+      have hm := cdi_rat_mul_le_mul_of_nonneg_right hlo (le_of_lt (inv_pos hd_pos))
       have hL : (-(1 : FieldLeanRat) - x.seq n * x.seq n * inv (ratNatCast 3)) *
           inv ((1 : FieldLeanRat) + x.seq n * x.seq n * inv (ratNatCast 3)) = -(1 : FieldLeanRat) := by
         have hneg : -(1 : FieldLeanRat) - x.seq n * x.seq n * inv (ratNatCast 3) =
@@ -1712,29 +1712,29 @@ theorem m182_realTanh_pade_error_bound
           rw [neg_add, sub_eq_add_neg]
         rw [hneg, neg_mul, mul_inv_cancel (ne_of_gt hd_pos)]
       rw [hL] at hm
-      exact m178_rat_le_trans hm (by
-        have ht := m178_rat_add_le_add_left (invSucc_nonneg j) (x.seq n * inv ((1 : FieldLeanRat) + x.seq n * x.seq n * inv (ratNatCast 3)))
+      exact cdi_rat_le_trans hm (by
+        have ht := cdi_rat_add_le_add_left (invSucc_nonneg j) (x.seq n * inv ((1 : FieldLeanRat) + x.seq n * x.seq n * inv (ratNatCast 3)))
         rwa [add_zero] at ht)
     · intro j
       refine ⟨0, fun n _ => ?_⟩
       change x.seq n * inv ((1 : FieldLeanRat) + x.seq (natMax 0 n) * x.seq (natMax 0 n) * inv (ratNatCast 3)) ≤
         (1 : FieldLeanRat) + invSucc j
-      rw [m182_natMax_zero_left n]
+      rw [sdi_natMax_zero_left n]
       have hd_pos : (0 : FieldLeanRat) < (1 : FieldLeanRat) + x.seq n * x.seq n * inv (ratNatCast 3) :=
         add_pos_of_pos_of_nonneg OrderedField.zero_lt_one
-          (m178_rat_mul_nonneg (sq_nonneg _) (le_of_lt (inv_pos (ratNatCast_pos 2))))
+          (cdi_rat_mul_nonneg (sq_nonneg _) (le_of_lt (inv_pos (ratNatCast_pos 2))))
       have ⟨hhi, _⟩ := hamgm (x.seq n)
-      have hm := m178_rat_mul_le_mul_of_nonneg_right hhi (le_of_lt (inv_pos hd_pos))
+      have hm := cdi_rat_mul_le_mul_of_nonneg_right hhi (le_of_lt (inv_pos hd_pos))
       rw [mul_inv_cancel (ne_of_gt hd_pos)] at hm
-      exact m178_rat_le_trans hm (by
-        have ht := m178_rat_add_le_add_left (invSucc_nonneg j) (1 : FieldLeanRat)
+      exact cdi_rat_le_trans hm (by
+        have ht := cdi_rat_add_le_add_left (invSucc_nonneg j) (1 : FieldLeanRat)
         rwa [add_zero] at ht)
   have ⟨ht_lo, ht_hi⟩ := realTanh_bounds x
   have ⟨hp_lo, hp_hi⟩ := hpade_bounds
   refine ⟨hcond, ?_, ?_⟩
   · -- realTanh x - pade x ≤ 1 - (-1) = 2
     have hdiff := realAdd_le_add (_root_.AxiomaticCircuits.shared_343_cc_realLe_of_realLt ht_hi) (_root_.AxiomaticCircuits.shared_776_realLe_neg_of_le hp_lo)
-    have hR : realAdd realOne (realNeg (realNeg realOne)) ≈ᵣ m178_realTwo :=
+    have hR : realAdd realOne (realNeg (realNeg realOne)) ≈ᵣ cdi_realTwo :=
       realEquiv_trans (realAdd_congr (realEquiv_refl realOne) (realNeg_neg realOne))
         (fun j => ⟨0, fun _ _ => by
           show ratAbs (((1 : FieldLeanRat) + 1) - ratNatCast 2) ≤ invSucc j
@@ -1743,7 +1743,7 @@ theorem m182_realTanh_pade_error_bound
     exact realLe_congr (realEquiv_refl _) hR hdiff
   · -- -2 = (-1) - 1 ≤ realTanh x - pade x
     have hdiff := realAdd_le_add (_root_.AxiomaticCircuits.shared_343_cc_realLe_of_realLt ht_lo) (_root_.AxiomaticCircuits.shared_776_realLe_neg_of_le hp_hi)
-    have hL : realAdd (realNeg realOne) (realNeg realOne) ≈ᵣ realNeg m178_realTwo :=
+    have hL : realAdd (realNeg realOne) (realNeg realOne) ≈ᵣ realNeg cdi_realTwo :=
       fun j => ⟨0, fun _ _ => by
         show ratAbs (((-1 : FieldLeanRat) + -1) - -(ratNatCast 2)) ≤ invSucc j
         rw [ratNatCast_succ, ratNatCast_one, neg_add, sub_self, ratAbs_zero]

@@ -1945,7 +1945,7 @@ def _p2_solve_exact_linear(
 def _p2_mat_vec(
     mat: Sequence[Sequence[_p2_T]], vec: Sequence[_p2_T], zero: _p2_T
 ) -> list[_p2_T]:
-    """Exact matrix-vector product mirroring Lean `m187f_matVec`."""
+    """Exact matrix-vector product mirroring Lean `pcbMac_matVec`."""
     out: list[_p2_T] = []
     for row in mat:
         acc = zero
@@ -1958,7 +1958,7 @@ def _p2_mat_vec(
 def _p2_mat_mul(
     a: Sequence[Sequence[_p2_T]], b: Sequence[Sequence[_p2_T]], zero: _p2_T
 ) -> list[list[_p2_T]]:
-    """Exact matrix-matrix product mirroring Lean `m187f_matMul`."""
+    """Exact matrix-matrix product mirroring Lean `pcbMac_matMul`."""
     rows_a = len(a)
     cols_a = len(a[0]) if rows_a > 0 else 0
     cols_b = len(b[0]) if len(b) > 0 else 0
@@ -1975,14 +1975,14 @@ def _p2_mat_mul(
 
 
 def _p2_mat_transpose(a: Sequence[Sequence[_p2_T]]) -> list[list[_p2_T]]:
-    """Exact matrix transpose mirroring Lean `m187f_matTranspose`."""
+    """Exact matrix transpose mirroring Lean `pcbMac_matTranspose`."""
     if not a:
         return []
     return [[a[i][j] for i in range(len(a))] for j in range(len(a[0]))]
 
 
 def _p2_mat_id(n: int, zero: _p2_T, one: _p2_T) -> list[list[_p2_T]]:
-    """Exact `n x n` identity matrix mirroring Lean `m187f_matId`."""
+    """Exact `n x n` identity matrix mirroring Lean `pcbMac_matId`."""
     return [[one if i == j else zero for j in range(n)] for i in range(n)]
 
 
@@ -2020,7 +2020,7 @@ def _p2_dot(u: Sequence[_p2_T], v: Sequence[_p2_T], zero: _p2_T) -> _p2_T:
 def _p2_sylvester_double(
     h: Sequence[Sequence[_p2_T]],
 ) -> list[list[_p2_T]]:
-    """Recursive Sylvester `2x2` block doubling `[[H, H], [H, -H]]` mirroring Lean `m187f_sylvesterDouble`."""
+    """Recursive Sylvester `2x2` block doubling `[[H, H], [H, -H]]` mirroring Lean `pcbMac_sylvesterDouble`."""
     n = len(h)
     out: list[list[_p2_T]] = []
     for i in range(2 * n):
@@ -2039,7 +2039,7 @@ def _p2_sylvester_double(
 
 
 def _p2_walsh_hadamard(k: int, one: _p2_T) -> list[list[_p2_T]]:
-    """`2^k x 2^k` Walsh-Hadamard matrix mirroring Lean `m187f_walshHadamard`."""
+    """`2^k x 2^k` Walsh-Hadamard matrix mirroring Lean `pcbMac_walshHadamard`."""
     h = [[one]]
     for _ in range(k):
         h = _p2_sylvester_double(h)
@@ -2053,7 +2053,7 @@ def _p2_walsh_hadamard(k: int, one: _p2_T) -> list[list[_p2_T]]:
 
 @dataclass(frozen=True)
 class _p2_ABCD2x2(Generic[_p2_T]):
-    """Exact `2x2` ABCD transmission matrix mirroring Lean `m187h_ABCD2x2 K`."""
+    """Exact `2x2` ABCD transmission matrix mirroring Lean `pcbAbcd_ABCD2x2 K`."""
 
     a: _p2_T
     b: _p2_T
@@ -2090,7 +2090,7 @@ def _p2_refl_coeff(z_in: _p2_T, z_ref: _p2_T) -> _p2_T:
 
 @dataclass(frozen=True)
 class _p2_Scatter2Port(Generic[_p2_T]):
-    """Exact 2-port scattering matrix mirroring Lean `m187j_Scatter2Port K`."""
+    """Exact 2-port scattering matrix mirroring Lean `pcbFab_Scatter2Port K`."""
 
     s11: _p2_T
     s12: _p2_T
@@ -2107,7 +2107,7 @@ def _p2_redheffer_star(
     b: _p2_Scatter2Port[_p2_T],
     one: _p2_T,
 ) -> _p2_Scatter2Port[_p2_T]:
-    """Exact Redheffer star product mirroring Lean `m187j_redhefferStar`."""
+    """Exact Redheffer star product mirroring Lean `pcbFab_redhefferStar`."""
     denom = one - a.s22 * b.s11  # type: ignore[operator]
     if denom == one - one:  # type: ignore[operator]
         raise ZeroDivisionError("Singular Redheffer denominator 1 - s22*s11 = 0")
@@ -2278,7 +2278,7 @@ def _p2_fab_bundle_equiv(b1: _p2_FabBundleHom, b2: _p2_FabBundleHom) -> bool:
 
 
 def _p2_compile_stock_map(port: _p2_FabPortObj, spec: _p2_LeanSpecHom) -> _p2_CotsNetHom:
-    """Mirrors Lean `m187j_compileStockMap`."""
+    """Mirrors Lean `pcbFab_compileStockMap`."""
     z1 = (port.r0 * (Fraction(1) - spec.gain)) / spec.gain
     z2 = (port.r0 * port.r0) / z1 if z1 != 0 else Fraction(0)
     return _p2_CotsNetHom(
@@ -2298,7 +2298,7 @@ def _p2_compile_stock_map(port: _p2_FabPortObj, spec: _p2_LeanSpecHom) -> _p2_Co
 
 
 def _p2_layout_fab_map(net: _p2_CotsNetHom) -> _p2_FabBundleHom:
-    """Mirrors Lean `m187j_layoutFabMap`."""
+    """Mirrors Lean `pcbFab_layoutFabMap`."""
     return _p2_FabBundleHom(
         s_mat=net.s_mat,
         box_width=net.layout_width,
@@ -2315,23 +2315,23 @@ def _p2_layout_fab_map(net: _p2_CotsNetHom) -> _p2_FabBundleHom:
 
 
 def _p2_compile_to_fab(port: _p2_FabPortObj, spec: _p2_LeanSpecHom) -> _p2_FabBundleHom:
-    """Mirrors Lean `m187j_CompileToFab = m177_compEFunctor CompileStockF LayoutFabF`."""
+    """Mirrors Lean `pcbFab_CompileToFab = smc_compEFunctor CompileStockF LayoutFabF`."""
     return _p2_layout_fab_map(_p2_compile_stock_map(port, spec))
 
 
 def _p2_copper_trace_res(rho_cu: _p2_T, length: _p2_T, t_cu: _p2_T, width: _p2_T) -> _p2_T:
-    """Mirrors Lean `m187j_copperTraceRes`."""
+    """Mirrors Lean `pcbFab_copperTraceRes`."""
     return (rho_cu * length) / (t_cu * width)  # type: ignore[operator]
 
 
 def _p2_bridged_t_node_expr(r0: _p2_T, z1: _p2_T, z2: _p2_T) -> _p2_T:
-    """Mirrors Lean `m187j_bridgedTNodeExpr`."""
+    """Mirrors Lean `pcbFab_bridgedTNodeExpr`."""
     sq_r0 = r0 * r0  # type: ignore[operator]
     return (sq_r0 + sq_r0 + sq_r0) + (r0 + r0) * (z1 + z2) + z1 * z2  # type: ignore[operator]
 
 
 def _p2_nof_bridged_t_zin(r0: _p2_T, z1: _p2_T, z2: _p2_T) -> _p2_T:
-    """Mirrors Lean `m187j_nofBridgedTZin`."""
+    """Mirrors Lean `pcbFab_nofBridgedTZin`."""
     sq_r0 = r0 * r0  # type: ignore[operator]
     z12 = z1 * z2  # type: ignore[operator]
     num = r0 * (sq_r0 + (r0 + r0) * (z1 + z2) + (z12 + z12 + z12))  # type: ignore[operator]
@@ -2375,7 +2375,7 @@ def _p2_thermally_drifted_res(
     x: Fraction,
     y: Fraction,
 ) -> Fraction:
-    """Mirrors Lean `m187j_thermallyDriftedRes`."""
+    """Mirrors Lean `pcbFab_thermallyDriftedRes`."""
     t_xy = t0 + gx * x + gy * y
     return r_nom * (Fraction(1) + alpha * (t_xy - t0))
 
@@ -2386,7 +2386,7 @@ def _p2_thermally_drifted_res(
 
 
 def test_t187_26_analog_crossbar_kirchhoff_ohm_exact_matrix_vector_multiply() -> None:
-    """T187.26 (`m187_analog_crossbar_kirchhoff_ohm_exact_matrix_vector_multiply`):
+    """T187.26 (`pcb_analog_crossbar_kirchhoff_ohm_exact_matrix_vector_multiply`):
     Nodal KCL + branch Ohm's law crossbar TIA MVM, linearity, and 2-stage cascade.
     """
     m_rows, n_cols, l_out = 3, 4, 2
@@ -2484,7 +2484,7 @@ def test_t187_26_analog_crossbar_kirchhoff_ohm_exact_matrix_vector_multiply() ->
 
 
 def test_t187_27_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion() -> None:
-    """T187.27 (`m187_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion`):
+    """T187.27 (`pcb_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion`):
     Scalar & full N x N coupled copper-interconnect IR-drop pre-warping verified against
     wire-stamped nodal KCL linear solves with exact 0 rational error.
     """
@@ -2634,7 +2634,7 @@ def test_t187_27_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_in
 
 
 def test_t187_28_differential_conductance_pair_signed_weights_and_common_mode_drift_extinction() -> None:
-    """T187.28 (`m187_differential_conductance_pair_signed_weights_and_common_mode_drift_extinction`):
+    """T187.28 (`pcb_differential_conductance_pair_signed_weights_and_common_mode_drift_extinction`):
     Strictly positive G+ / G- differential conductance pairs for 4-quadrant signed weights,
     per-cell common-mode drift extinction, differential rail drive, and TCR ratio invariance.
     """
@@ -2721,7 +2721,7 @@ def test_t187_28_differential_conductance_pair_signed_weights_and_common_mode_dr
 
 
 def test_t187_29_hierarchical_block_tiled_million_parameter_mvm_partition_identity() -> None:
-    """T187.29 (`m187_hierarchical_block_tiled_million_parameter_mvm_partition_identity`):
+    """T187.29 (`pcb_hierarchical_block_tiled_million_parameter_mvm_partition_identity`):
     Exact block-Kronecker MVM & 2D bilinear partition identity over Q, Q(i), GF(5),
     plus full 1,048,576-weight (`16 x 256 x 256` and `256 x 64 x 64`) array verification.
     """
@@ -2816,7 +2816,7 @@ def test_t187_29_hierarchical_block_tiled_million_parameter_mvm_partition_identi
 
 
 def test_t187_30_time_and_walsh_hadamard_multiplexed_cots_mdac_crossbar_exact_orthogonality() -> None:
-    """T187.30 (`m187_time_and_walsh_hadamard_multiplexed_cots_mdac_crossbar_exact_orthogonality`):
+    """T187.30 (`pcb_time_and_walsh_hadamard_multiplexed_cots_mdac_crossbar_exact_orthogonality`):
     Inductive Sylvester-Walsh-Hadamard orthogonality H_k^T H_k = 2^k I_{2^k} over Q, Q(i), GF(5),
     zero-crosstalk shared-MDAC demultiplexing, and GF(5) 4-point NTT exact channel recovery.
     """
@@ -2898,7 +2898,7 @@ def test_t187_30_time_and_walsh_hadamard_multiplexed_cots_mdac_crossbar_exact_or
 
 
 def test_t187_31_tia_summing_bus_capacitance_feedback_lead_compensation_zero_ringing() -> None:
-    """T187.31 (`m187_tia_summing_bus_capacitance_feedback_lead_compensation_zero_ringing`):
+    """T187.31 (`pcb_tia_summing_bus_capacitance_feedback_lead_compensation_zero_ringing`):
     Summing-bus parasitic capacitance C_bus ringing threshold, critical C_f lead zeroing
     discriminant Delta = 0, double negative real pole, and zero frequency-response peaking.
     """
@@ -2985,7 +2985,7 @@ def test_t187_31_tia_summing_bus_capacitance_feedback_lead_compensation_zero_rin
 
 
 def test_t187_32_finite_opamp_open_loop_gain_virtual_ground_gain_precompensation() -> None:
-    """T187.32 (`m187_finite_opamp_open_loop_gain_virtual_ground_gain_precompensation`):
+    """T187.32 (`pcb_finite_opamp_open_loop_gain_virtual_ground_gain_precompensation`):
     Finite-A_ol virtual-ground gain droop R_f_eff < R_f and exact 0-error gain restoration
     via closed-form pre-compensated feedback resistor R_f_pre.
     """
@@ -3040,7 +3040,7 @@ def test_t187_32_finite_opamp_open_loop_gain_virtual_ground_gain_precompensation
 
 
 def test_t187_33_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quantization() -> None:
-    """T187.33 (`m187_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quantization`):
+    """T187.33 (`pcb_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quantization`):
     Exact worst-case L_inf MAC error bound, discrete LinearExpectation uncorrelated variance
     decomposition N*sigma_mac^2 + sigma_off^2 + Delta_lsb^2/12, and B_enob ceiling equivalence.
     """
@@ -3158,7 +3158,7 @@ def test_t187_33_analog_mac_enob_error_budget_from_stock_tolerance_and_adc_quant
 
 
 def test_t187_34_guard_ring_driven_shield_leakage_current_annihilation() -> None:
-    """T187.34 (`m187_guard_ring_driven_shield_leakage_current_annihilation`):
+    """T187.34 (`pcb_guard_ring_driven_shield_leakage_current_annihilation`):
     Driven unity-gain copper guard ring completely annihilating PCB surface leakage
     at delta_v_buf = 0 and achieving >= 1000x (60 dB) suppression under millivolt offset.
     """
@@ -3209,7 +3209,7 @@ def test_t187_34_guard_ring_driven_shield_leakage_current_annihilation() -> None
 
 
 def test_t187_35_split_analog_digital_ground_plane_return_current_isolation_bridge() -> None:
-    """T187.35 (`m187_split_analog_digital_ground_plane_return_current_isolation_bridge`):
+    """T187.35 (`pcb_split_analog_digital_ground_plane_return_current_isolation_bridge`):
     Shared daisy-chain ground digital return bounce vs star-split AGND/DGND zero cross-impedance.
     """
     v_pgnd = Fraction(0)
@@ -3272,7 +3272,7 @@ def test_t187_35_split_analog_digital_ground_plane_return_current_isolation_brid
 
 
 def test_t187_36_lossless_and_heaviside_balanced_transmission_line_matched_termination() -> None:
-    """T187.36 (`m187_lossless_and_heaviside_balanced_transmission_line_matched_termination`):
+    """T187.36 (`pcb_lossless_and_heaviside_balanced_transmission_line_matched_termination`):
     Lossless & Heaviside-balanced complex ABCD transmission-line matching (Gamma = 0, |H|^2 = 1)
     and n-stage lumped symmetric Tee ladder input-impedance invariance.
     """
@@ -3338,7 +3338,7 @@ def test_t187_36_lossless_and_heaviside_balanced_transmission_line_matched_termi
 
 
 def test_t187_37_differential_microstrip_odd_even_mode_impedance_and_crosstalk_rejection() -> None:
-    """T187.37 (`m187_differential_microstrip_odd_even_mode_impedance_and_crosstalk_rejection`):
+    """T187.37 (`pcb_differential_microstrip_odd_even_mode_impedance_and_crosstalk_rejection`):
     Coupled differential microstrip Z_odd / Z_even eigen-impedances, Tee and Pi dual-mode
     termination synthesis, and exact symmetric aggressor crosstalk rejection.
     """
@@ -3401,7 +3401,7 @@ def test_t187_37_differential_microstrip_odd_even_mode_impedance_and_crosstalk_r
 
 
 def test_t187_38_pdn_multi_decade_mlcc_esr_antiresonance_damping_target_impedance() -> None:
-    """T187.38 (`m187_pdn_multi_decade_mlcc_esr_antiresonance_damping_target_impedance`):
+    """T187.38 (`pcb_pdn_multi_decade_mlcc_esr_antiresonance_damping_target_impedance`):
     Zero-ESR anti-resonance pole vs controlled-ESR damping |Z_pdn|^2 < Z_target^2.
     """
     x0 = Fraction(1, 20)  # 50 mOhm crossover reactance
@@ -3441,7 +3441,7 @@ def test_t187_38_pdn_multi_decade_mlcc_esr_antiresonance_damping_target_impedanc
 
 
 def test_t187_39_serpentine_length_matching_skew_elimination_for_parallel_buses() -> None:
-    """T187.39 (`m187_serpentine_length_matching_skew_elimination_for_parallel_buses`):
+    """T187.39 (`pcb_serpentine_length_matching_skew_elimination_for_parallel_buses`):
     Closed-form serpentine meander amplitude synthesis, zero pairwise arrival skew,
     and 3W self-coupling pitch clearance.
     """
@@ -3482,7 +3482,7 @@ def test_t187_39_serpentine_length_matching_skew_elimination_for_parallel_buses(
 
 
 def test_t187_40_esd_tvs_and_series_current_limit_port_protection_clamp_survival() -> None:
-    """T187.40 (`m187_esd_tvs_and_series_current_limit_port_protection_clamp_survival`):
+    """T187.40 (`pcb_esd_tvs_and_series_current_limit_port_protection_clamp_survival`):
     TVS + series protection resistor R_prot < Z0 clamping IC pin injection below latchup
     while pre-absorbing R_term = Z0 - R_prot for zero normal-mode reflection (Gamma = 0).
     """
@@ -3544,7 +3544,7 @@ def test_t187_40_esd_tvs_and_series_current_limit_port_protection_clamp_survival
 
 
 def test_t187_41_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding() -> None:
-    """T187.41 (`m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding`):
+    """T187.41 (`pcb_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding`):
     Watertight RS-274X integer-grid Edge.Cuts polygon closure and translation-invariant
     solder-mask dam web width w_dam = d_cu - 2*e_mask.
     """
@@ -3586,7 +3586,7 @@ def test_t187_41_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliv
 
 
 def test_t187_42_solder_mask_expansion_and_stencil_paste_volume_tombstoning_prevention() -> None:
-    """T187.42 (`m187_solder_mask_expansion_and_stencil_paste_volume_tombstoning_prevention`):
+    """T187.42 (`pcb_solder_mask_expansion_and_stencil_paste_volume_tombstoning_prevention`):
     Symmetric stencil paste + thermal-relief spoke conductance annihilates 0402/0201
     tombstoning torque, whereas un-spoked copper flood creates strictly positive lifting torque.
     """
@@ -3632,7 +3632,7 @@ def test_t187_42_solder_mask_expansion_and_stencil_paste_volume_tombstoning_prev
 
 
 def test_t187_43_panelization_vscore_mousebite_array_yield_and_area_utilization() -> None:
-    """T187.43 (`m187_panelization_vscore_mousebite_array_yield_and_area_utilization`):
+    """T187.43 (`pcb_panelization_vscore_mousebite_array_yield_and_area_utilization`):
     Step-and-repeat R x C panel coordinates, non-overlap, partition of unity U_panel + waste = 1,
     and per-board fixed-cost amortization monotonicity.
     """
@@ -3684,7 +3684,7 @@ def test_t187_43_panelization_vscore_mousebite_array_yield_and_area_utilization(
 
 
 def test_t187_44_turnkey_pcba_total_cost_objective_pcb_layers_bom_feeders_and_placements() -> None:
-    """T187.44 (`m187_turnkey_pcba_total_cost_objective_pcb_layers_bom_feeders_and_placements`):
+    """T187.44 (`pcb_turnkey_pcba_total_cost_objective_pcb_layers_bom_feeders_and_placements`):
     Exact turnkey PCBA SKU-consolidation feeder/BOM crossover and 2L vs 4L stackup area crossover.
     """
     m_skus = 8
@@ -3751,7 +3751,7 @@ def test_t187_44_turnkey_pcba_total_cost_objective_pcb_layers_bom_feeders_and_pl
 
 
 def test_t187_45_design_for_test_ict_flying_probe_observability_full_rank_theorem() -> None:
-    """T187.45 (`m187_design_for_test_ict_flying_probe_observability_full_rank_theorem`):
+    """T187.45 (`pcb_design_for_test_ict_flying_probe_observability_full_rank_theorem`):
     High-Z flying-probe non-loading, N-stage cascade transfer recovery & fault localization,
     star conductance bijection, and bidiagonal cascade Jacobian full-rank inversion over Q & GF(5).
     """
@@ -3844,7 +3844,7 @@ def test_t187_45_design_for_test_ict_flying_probe_observability_full_rank_theore
 
 
 def test_t187_46_master_lean_spec_to_fab_bundle_compiler_efunctor() -> None:
-    """T187.46 (`m187_master_lean_spec_to_fab_bundle_compiler_efunctor`):
+    """T187.46 (`pcb_master_lean_spec_to_fab_bundle_compiler_efunctor`):
     CompileToFab = LayoutFabF o CompileStockF E-functor identity, composition, EIso preservation,
     Zobel z1*z2 = r0^2 synthesis, copper pre-absorption, and zero-DRC perimeter guard bands.
     """
@@ -3908,7 +3908,7 @@ def test_t187_46_master_lean_spec_to_fab_bundle_compiler_efunctor() -> None:
 
 
 def test_t187_47_post_layout_copper_extracted_mna_equivalence_and_zero_respin_soundness() -> None:
-    """T187.47 (`m187_post_layout_copper_extracted_mna_equivalence_and_zero_respin_soundness`):
+    """T187.47 (`pcb_post_layout_copper_extracted_mna_equivalence_and_zero_respin_soundness`):
     Post-layout Gerber copper trace resistance extraction R_cu = rho*L/(t*W) + pad ESR
     pre-absorption yields 0-respin MNA soundness across single and N-tile cascades.
     """
@@ -4013,7 +4013,7 @@ def test_t187_47_post_layout_copper_extracted_mna_equivalence_and_zero_respin_so
 
 
 def test_t187_48_multi_domain_scale_unification_1kw_smps_and_1m_param_analog_ai_realizability() -> None:
-    """T187.48 (`m187_multi_domain_scale_unification_1kw_smps_and_1m_param_analog_ai_realizability`):
+    """T187.48 (`pcb_multi_domain_scale_unification_1kw_smps_and_1m_param_analog_ai_realizability`):
     Unified multi-domain certificate spanning Regime I (1 kW PFC + LLC 400V->48V >96% SMPS)
     and Regime II (1,048,576-weight Analog AI with wire pre-warping, finite-A_ol, guard ring & thermal quad).
     """
@@ -4089,7 +4089,7 @@ def test_t187_48_multi_domain_scale_unification_1kw_smps_and_1m_param_analog_ai_
 
 
 def test_t187_49_universal_base_change_fab_verification_across_ordered_complex_and_gf5_fields() -> None:
-    """T187.49 (`m187_universal_base_change_fab_verification_across_ordered_complex_and_gf5_fields`):
+    """T187.49 (`pcb_universal_base_change_fab_verification_across_ordered_complex_and_gf5_fields`):
     Universal FieldHom pushforward of Zobel balance, copper trace resistance, Bridged-T Z_in,
     Redheffer star S21, crossbar dot products, wire IR-drop pre-warping, and closed Gerber contours
     across Fraction -> ComplexExt(Fraction) and Z_(5) -> GF(5).
@@ -4169,7 +4169,7 @@ def test_t187_49_universal_base_change_fab_verification_across_ordered_complex_a
 
 
 def test_t187_50_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone() -> None:
-    """T187.50 (`m187_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone`):
+    """T187.50 (`pcb_fifty_theorem_lean_spec_to_gerber_foundry_compiler_grand_capstone`):
     End-to-end 10-pillar verification of the complete Lean-Spec-to-Gerber Foundry Compiler.
     """
     port = _p2_FabPortObj(r0=Fraction(50), d_min=Fraction(1, 4), tile_height=Fraction(15))

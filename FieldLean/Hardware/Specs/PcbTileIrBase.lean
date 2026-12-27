@@ -5,23 +5,23 @@ import FieldLean.Core.DiracSheafTheory
 set_option autoImplicit false
 
 /-!
-# Shared Formal Hardware Specification IR Base for Module 187 (`spec_m187_ir_base.lean`)
+# Shared Formal Hardware Specification IR Base for Module 187 (`spec_pcb_ir_base.lean`)
 
 Provides the single authoritative, zero-axiom IR type definitions (`RationalVal`, `PortSpec`,
 `FabRuleSpec`, `PowerTarget`, `AnalogAiTarget`, `AfeTarget`, `DomainTarget`,
 `FormalHardwareSpec`) shared across all M187 hardware specification files, together with
 constructive lowering helpers that connect `FormalHardwareSpec` / `FabRuleSpec` directly to
-`Module_187` geometry (`m187a_Rect2D`, `m187a_ExcellonViaSpec`) and compiler signoff theorems
-(`m187_drc_clean_by_construction_monoidal_guard_band_theorem`,
- `m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding`,
- `m187_excellon_drill_annular_ring_and_aspect_ratio_manufacturability`),
+`Module_187` geometry (`pcbTile_Rect2D`, `pcbTile_ExcellonViaSpec`) and compiler signoff theorems
+(`pcb_drc_clean_by_construction_monoidal_guard_band_theorem`,
+ `pcb_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding`,
+ `pcb_excellon_drill_annular_ring_and_aspect_ratio_manufacturability`),
 as well as the reusable all-frequency complex Zobel constant-resistance diplexer invariance
 theorem over any `[OrderedField F]`.
 -/
 
 namespace AxiomaticCircuits
 
-namespace M187FormalSpecs
+namespace PcbTileFormalSpecs
 
 universe u
 
@@ -120,53 +120,53 @@ structure FormalHardwareSpec where
   domain : DomainTarget
   bom_budget_cents : Nat
 
-/-- Lower PCB board outline from `FabRuleSpec` (`mm`) to `Module_187`'s `m187a_Rect2D F` (`um`). -/
-def fabBoardOutlineRect {F : Type u} [OrderedField F] (f : FabRuleSpec) : m187a_Rect2D F where
+/-- Lower PCB board outline from `FabRuleSpec` (`mm`) to `Module_187`'s `pcbTile_Rect2D F` (`um`). -/
+def fabBoardOutlineRect {F : Type u} [OrderedField F] (f : FabRuleSpec) : pcbTile_Rect2D F where
   xLo := 0
-  xHi := m187e_natCast (f.board_w_mm * 1000)
+  xHi := pcbZvs_natCast (f.board_w_mm * 1000)
   yLo := 0
-  yHi := m187e_natCast (f.board_h_mm * 1000)
+  yHi := pcbZvs_natCast (f.board_h_mm * 1000)
 
-/-- Lower Excellon via rule parameters from `FabRuleSpec` (`um`) to `m187a_ExcellonViaSpec F`. -/
-def fabExcellonViaSpec {F : Type u} [OrderedField F] (f : FabRuleSpec) : m187a_ExcellonViaSpec F where
-  dPad := m187e_natCast f.min_via_pad_um
-  dDrill := m187e_natCast f.min_via_drill_um
-  tPcb := m187e_natCast f.pcb_thickness_um
+/-- Lower Excellon via rule parameters from `FabRuleSpec` (`um`) to `pcbTile_ExcellonViaSpec F`. -/
+def fabExcellonViaSpec {F : Type u} [OrderedField F] (f : FabRuleSpec) : pcbTile_ExcellonViaSpec F where
+  dPad := pcbZvs_natCast f.min_via_pad_um
+  dDrill := pcbZvs_natCast f.min_via_drill_um
+  tPcb := pcbZvs_natCast f.pcb_thickness_um
 
 /-- Minimum copper-to-copper DRC clearance (`um`) lifted into any `OrderedField F`. -/
 def fabMinClearance {F : Type u} [OrderedField F] (f : FabRuleSpec) : F :=
-  m187e_natCast f.min_clearance_um
+  pcbZvs_natCast f.min_clearance_um
 
 /-- Minimum annular ring (`um`) lifted into any `OrderedField F`. -/
 def fabMinAnnularRing {F : Type u} [OrderedField F] (f : FabRuleSpec) : F :=
-  m187e_natCast f.min_annular_ring_um
+  pcbZvs_natCast f.min_annular_ring_um
 
 /-- Minimum HV creepage (`um`) lifted into any `OrderedField F`. -/
 def fabMinHvCreepage {F : Type u} [OrderedField F] (f : FabRuleSpec) : F :=
-  m187e_natCast f.hv_creepage_min_um
+  pcbZvs_natCast f.hv_creepage_min_um
 
-/-- Lower a top-level `FormalHardwareSpec` board outline directly to `m187a_Rect2D F`. -/
-def specBoardOutlineRect {F : Type u} [OrderedField F] (s : FormalHardwareSpec) : m187a_Rect2D F :=
+/-- Lower a top-level `FormalHardwareSpec` board outline directly to `pcbTile_Rect2D F`. -/
+def specBoardOutlineRect {F : Type u} [OrderedField F] (s : FormalHardwareSpec) : pcbTile_Rect2D F :=
   fabBoardOutlineRect s.fab_rules
 
-/-- Lower a top-level `FormalHardwareSpec` via spec directly to `m187a_ExcellonViaSpec F`. -/
-def specExcellonViaSpec {F : Type u} [OrderedField F] (s : FormalHardwareSpec) : m187a_ExcellonViaSpec F :=
+/-- Lower a top-level `FormalHardwareSpec` via spec directly to `pcbTile_ExcellonViaSpec F`. -/
+def specExcellonViaSpec {F : Type u} [OrderedField F] (s : FormalHardwareSpec) : pcbTile_ExcellonViaSpec F :=
   fabExcellonViaSpec s.fab_rules
 
 /-- Shared compiler-backed DRC guard-band, RS-274X Gerber grid closure, solder-mask dam, and
     Excellon annular-ring/aspect-ratio signoff theorem for any `FormalHardwareSpec`. -/
-theorem m187_spec_ir_drc_gerber_and_via_signoff
+theorem pcb_spec_ir_drc_gerber_and_via_signoff
     {F : Type u} [OrderedField F]
     (s : FormalHardwareSpec)
     {a b c : Nat}
-    (T1 : m187a_PcbTile F a b)
-    (T2 : m187a_PcbTile F b c)
+    (T1 : pcbTile_PcbTile F a b)
+    (T2 : pcbTile_PcbTile F b c)
     (hH : T1.height = T2.height)
     (hL : T1.layerCount = T2.layerCount)
-    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance s.fab_rules))
-    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance s.fab_rules))
-    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance s.fab_rules))
-    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance s.fab_rules))
+    (hClean1 : pcbTile_tileInternalDrcClean T1 (fabMinClearance s.fab_rules))
+    (hClean2 : pcbTile_tileInternalDrcClean T2 (fabMinClearance s.fab_rules))
+    (hRight1 : pcbTile_hasRightGuardBand T1 (fabMinClearance s.fab_rules))
+    (hLeft2 : pcbTile_hasLeftGuardBand T2 (fabMinClearance s.fab_rules))
     (N : Nat) (q : F) (hq : (0 : F) < q)
     (p : Fin (N + 1) → F)
     (ix iy : Fin (N + 1) → Int)
@@ -174,27 +174,27 @@ theorem m187_spec_ir_drc_gerber_and_via_signoff
     (he_mask : (0 : F) ≤ e_mask)
     (hd_drill_pos : (0 : F) < (specExcellonViaSpec s).dDrill) :
     let dMin : F := fabMinClearance s.fab_rules
-    let v : m187a_ExcellonViaSpec F := specExcellonViaSpec s
+    let v : pcbTile_ExcellonViaSpec F := specExcellonViaSpec s
     let aMin : F := fabMinAnnularRing s.fab_rules
-    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
-    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
-    (m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin) ∧
-    ((finSum N (m187i_gerberContourStep px) = 0 ∧
-      finSum N (m187i_gerberContourStep py) = 0) ↔
-     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
-      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
-    (m187i_solderMaskDamWidth x_pad1_right d_cu e_mask = d_cu - 2 * e_mask) ∧
+    let px : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (iy k)
+    (pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dMin) ∧
+    ((finSum N (pcbMask_gerberContourStep px) = 0 ∧
+      finSum N (pcbMask_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (pcbMask_zeroFin N) ∧
+      iy (lastFin N) = iy (pcbMask_zeroFin N))) ∧
+    (pcbMask_solderMaskDamWidth x_pad1_right d_cu e_mask = d_cu - 2 * e_mask) ∧
     ((0 : F) < w_web_min → w_web_min + 2 * e_mask ≤ d_cu →
-      m187i_solderMaskOpening1Right x_pad1_right e_mask <
-      m187i_solderMaskOpening2Left x_pad1_right d_cu e_mask) ∧
+      pcbMask_solderMaskOpening1Right x_pad1_right e_mask <
+      pcbMask_solderMaskOpening2Left x_pad1_right d_cu e_mask) ∧
     (aMin ≤ (v.dPad - v.dDrill) / 2 ↔ v.dDrill + 2 * aMin ≤ v.dPad) ∧
     (∀ alphaMax : F, v.tPcb / v.dDrill ≤ alphaMax ↔ v.tPcb ≤ alphaMax * v.dDrill) := by
   intro dMin v aMin px py
-  have hDrc := (m187_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1
+  have hDrc := (pcb_drc_clean_by_construction_monoidal_guard_band_theorem (F := F)).1
     T1 T2 hH hL dMin hClean1 hClean2 hRight1 hLeft2
-  have hGerb := m187_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding
+  have hGerb := pcb_gerber_rs274x_integer_coordinate_grid_exact_closure_and_no_sliver_rounding
     (F := F) N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask
-  have hVia := m187_excellon_drill_annular_ring_and_aspect_ratio_manufacturability (F := F)
+  have hVia := pcb_excellon_drill_annular_ring_and_aspect_ratio_manufacturability (F := F)
   exact ⟨hDrc.2.1,
          hGerb.2.2.1,
          hGerb.2.2.2.1,
@@ -218,20 +218,20 @@ theorem m187IrStockSignoff
     (hp : (0 : F) < pF)
     (hq : (0 : F) < qF)
     (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
-    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
-    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    let Z1 : F := cotsComp_compileBridgeZ pF qF R_stock
+    let Z2 : F := cotsComp_compileShuntZ pF qF R0 R_stock
     Z1 * Z2 = sq R0 ∧
-    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    cotsComp_nofBridgedTZin R0 Z1 Z2 = R0 ∧
     R0 / (R0 + Z1) = g_spec ∧
-    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
-  have h186 := m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
+    cotsQuad_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
+  have h186 := cots_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
     (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
-  have hq186 := m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
+  have hq186 := cots_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
     (F := F) R_stock hR_stock
   exact ⟨h186.1, h186.2.1, h186.2.2.1, hq186.1.2.1⟩
 
 /-- Concrete unconditional `FieldLeanRat` DRC & Excellon via signoff witness (zero smuggled hypotheses). -/
-theorem m187_ir_base_concrete_rat_signoff :
+theorem pcb_ir_base_concrete_rat_signoff :
     let vPad : FieldLeanRat := FieldLeanRat.mkRat 600 1 (Nat.succ_pos 0)
     let vDrill : FieldLeanRat := FieldLeanRat.mkRat 300 1 (Nat.succ_pos 0)
     let aMin : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
@@ -251,20 +251,20 @@ theorem m187_ir_base_concrete_rat_signoff :
 /-! ### Reusable All-Frequency Zobel Constant-Resistance Diplexer Algebra (`[OrderedField F]`) -/
 
 /-- Complex addition over `F × F`. -/
-def m187_cAdd {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
+def pcb_cAdd {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
   (z.1 + w.1, z.2 + w.2)
 
 /-- Complex multiplication over `F × F`. -/
-def m187_cMul {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
+def pcb_cMul {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
   (z.1 * w.1 - z.2 * w.2, z.1 * w.2 + z.2 * w.1)
 
 /-- Squared modulus `re^2 + im^2` over `F × F`. -/
-def m187_cNormSq {F : Type u} [OrderedField F] (z : F × F) : F :=
+def pcb_cNormSq {F : Type u} [OrderedField F] (z : F × F) : F :=
   sq z.1 + sq z.2
 
-/-- Exact complex division over `F × F` (well-defined whenever `m187_cNormSq w > 0`). -/
-def m187_cDiv {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
-  let d := m187_cNormSq w
+/-- Exact complex division over `F × F` (well-defined whenever `pcb_cNormSq w > 0`). -/
+def pcb_cDiv {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
+  let d := pcb_cNormSq w
   ((z.1 * w.1 + z.2 * w.2) / d, (z.2 * w.1 - z.1 * w.2) / d)
 
 
@@ -275,20 +275,20 @@ def m187_cDiv {F : Type u} [OrderedField F] (z w : F × F) : F × F :=
     `(R0 + Z_L)` and `(R0 + Z_C)` satisfies both the exact polynomial identity
     `Z1 * Z2 = R0 * (Z1 + Z2)` and the exact divided impedance identity
     `(Z1 * Z2) / (Z1 + Z2) = (R0, 0)` with strictly positive denominator norm `|Z1 + Z2|^2 > 0`. -/
-theorem m187_zobel_diplexer_constant_resistance_all_freq
+theorem pcb_zobel_diplexer_constant_resistance_all_freq
     {F : Type u} [OrderedField F]
     (R0 x : F)
     (hR0 : (0 : F) < R0)
     (hx : x ≠ 0) :
     let zL : F × F := (0, R0 * x)
     let zC : F × F := (0, -(R0 / x))
-    let z1 : F × F := m187_cAdd (R0, 0) zL
-    let z2 : F × F := m187_cAdd (R0, 0) zC
-    let zSum : F × F := m187_cAdd z1 z2
-    let zProd : F × F := m187_cMul z1 z2
-    zProd = m187_cMul (R0, 0) zSum ∧
-    (0 : F) < m187_cNormSq zSum ∧
-    m187_cDiv zProd zSum = (R0, 0) := by
+    let z1 : F × F := pcb_cAdd (R0, 0) zL
+    let z2 : F × F := pcb_cAdd (R0, 0) zC
+    let zSum : F × F := pcb_cAdd z1 z2
+    let zProd : F × F := pcb_cMul z1 z2
+    zProd = pcb_cMul (R0, 0) zSum ∧
+    (0 : F) < pcb_cNormSq zSum ∧
+    pcb_cDiv zProd zSum = (R0, 0) := by
   intro zL zC z1 z2 zSum zProd
   have hz1 : z1 = (R0, R0 * x) := by
     change (R0 + 0, 0 + R0 * x) = (R0, R0 * x)
@@ -312,43 +312,43 @@ theorem m187_zobel_diplexer_constant_resistance_all_freq
       _ = R0 * (-(R0 / x)) + R0 * (R0 * x) := by rw [mul_comm (R0 * x) R0]
       _ = R0 * (R0 * x) + R0 * (-(R0 / x)) := add_comm _ _
       _ = R0 * (R0 * x + -(R0 / x)) := (mul_add R0 (R0 * x) (-(R0 / x))).symm
-  have hPoly : zProd = m187_cMul (R0, 0) zSum := by
+  have hPoly : zProd = pcb_cMul (R0, 0) zSum := by
     change (z1.1 * z2.1 - z1.2 * z2.2, z1.1 * z2.2 + z1.2 * z2.1) =
       (R0 * zSum.1 - 0 * zSum.2, R0 * zSum.2 + 0 * zSum.1)
     rw [hz1, hz2, hSum, zero_mul, zero_mul, sub_zero, add_zero]
     exact Prod.ext hProdRe hProdIm
-  have hNormPos : (0 : F) < m187_cNormSq zSum := by
+  have hNormPos : (0 : F) < pcb_cNormSq zSum := by
     change (0 : F) < sq zSum.1 + sq zSum.2
     rw [hSum]
     have h2R0 : (0 : F) < R0 + R0 := add_pos hR0 hR0
     exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (ne_of_gt h2R0))
       (_root_.AxiomaticCircuits.sq_nonneg (R0 * x + -(R0 / x)))
-  have hNormNe : m187_cNormSq zSum ≠ 0 := ne_of_gt hNormPos
-  have hDiv : m187_cDiv zProd zSum = (R0, 0) := by
+  have hNormNe : pcb_cNormSq zSum ≠ 0 := ne_of_gt hNormPos
+  have hDiv : pcb_cDiv zProd zSum = (R0, 0) := by
     rw [hPoly]
-    change (((R0 * zSum.1 - 0 * zSum.2) * zSum.1 + (R0 * zSum.2 + 0 * zSum.1) * zSum.2) / m187_cNormSq zSum,
-            ((R0 * zSum.2 + 0 * zSum.1) * zSum.1 - (R0 * zSum.1 - 0 * zSum.2) * zSum.2) / m187_cNormSq zSum) =
+    change (((R0 * zSum.1 - 0 * zSum.2) * zSum.1 + (R0 * zSum.2 + 0 * zSum.1) * zSum.2) / pcb_cNormSq zSum,
+            ((R0 * zSum.2 + 0 * zSum.1) * zSum.1 - (R0 * zSum.1 - 0 * zSum.2) * zSum.2) / pcb_cNormSq zSum) =
       (R0, 0)
     rw [zero_mul, zero_mul, sub_zero, add_zero]
-    have hRe : ((R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2) / m187_cNormSq zSum = R0 := by
-      have hnum : (R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2 = R0 * m187_cNormSq zSum := by
+    have hRe : ((R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2) / pcb_cNormSq zSum = R0 := by
+      have hnum : (R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2 = R0 * pcb_cNormSq zSum := by
         change (R0 * zSum.1) * zSum.1 + (R0 * zSum.2) * zSum.2 = R0 * (sq zSum.1 + sq zSum.2)
         unfold sq
         rw [mul_assoc R0 zSum.1 zSum.1, mul_assoc R0 zSum.2 zSum.2, ← mul_add]
       rw [hnum]
       exact (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_148_p177e_mul_div_cancel_right _dx0 _dx1 _dx2 _dx3 _dx4) hNormNe
-    have hIm : ((R0 * zSum.2) * zSum.1 - (R0 * zSum.1) * zSum.2) / m187_cNormSq zSum = 0 := by
+    have hIm : ((R0 * zSum.2) * zSum.1 - (R0 * zSum.1) * zSum.2) / pcb_cNormSq zSum = 0 := by
       have hnum : (R0 * zSum.2) * zSum.1 - (R0 * zSum.1) * zSum.2 = 0 := by
         rw [mul_assoc R0 zSum.2 zSum.1, mul_assoc R0 zSum.1 zSum.2, mul_comm zSum.2 zSum.1, sub_self]
       rw [hnum, div_eq_mul_inv, zero_mul]
     exact Prod.ext hRe hIm
   exact ⟨hPoly, hNormPos, hDiv⟩
 
-/-- Universal Core `UScatter2Port` & `uMat2_det_mul_and_cramer` bridge for `M187FormalSpecs` PCB tile IR. -/
+/-- Universal Core `UScatter2Port` & `uMat2_det_mul_and_cramer` bridge for `PcbTileFormalSpecs` PCB tile IR. -/
 theorem pcbTileIr_universal_core_scatter_and_cramer
     (r : RationalVal) (A B : FieldLean.Core.UMat2 (FieldLean.Core.UGrothPair Nat)) :
     r.den ≠ 0 ∧
-    (m187j_scatterId (K := FieldLeanRat)).s12 * (m187j_scatterId (K := FieldLeanRat)).s21 = (1 : FieldLeanRat) ∧
+    (pcbFab_scatterId (K := FieldLeanRat)).s12 * (pcbFab_scatterId (K := FieldLeanRat)).s21 = (1 : FieldLeanRat) ∧
     FieldLean.Core.UGrothIntSetoid.equiv
       (FieldLean.Core.uMat2Det FieldLean.Core.UGrothIntRing
         (FieldLean.Core.uMat2Mul FieldLean.Core.UGrothIntRing A B))
@@ -359,7 +359,7 @@ theorem pcbTileIr_universal_core_scatter_and_cramer
    one_mul (1 : FieldLeanRat),
    (FieldLean.Core.uMat2_det_mul_and_cramer FieldLean.Core.UGrothIntRing A B).1⟩
 
-end M187FormalSpecs
+end PcbTileFormalSpecs
 
 end AxiomaticCircuits
 

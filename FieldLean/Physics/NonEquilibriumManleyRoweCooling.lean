@@ -27,20 +27,20 @@ three-reservoir absorption heat-pump balances over `OrderedField F`.
 
 Constructively proves 14 zero-axiom public theorems (`Theorems 184.1–184.14`)
 grounded on `Module 177`:
-  - `T184.1`  `m184_overdamped_fourier_bath_floor_nogo`
-  - `T184.2`  `m184_zero_work_symplectic_ballistic_sub_bath_cooling`
-  - `T184.3`  `m184_single_mode_fourier_monotone_no_crossing_nogo`
-  - `T184.4`  `m184_passive_two_mode_mpemba_preheating_crossover`
-  - `T184.5`  `m184_overdamped_thermal_zeno_sink_conductance_paradox`
-  - `T184.6`  `m184_nonhermitian_exceptional_point_ep2_coalescence_maximum`
-  - `T184.7`  `m184_parallel_fourier_conductance_monotonicity_nogo`
-  - `T184.8`  `m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost`
-  - `T184.9`  `m184_static_conductance_ac_joule_interior_heating_nogo`
-  - `T184.10` `m184_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling`
-  - `T184.11` `m184_two_reservoir_zero_work_sealed_room_cooling_nogo`
-  - `T184.12` `m184_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler`
-  - `T184.13` `m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall`
-  - `T184.14` `m184_emergent_impossible_cooling_six_paradox_master_synthesis`
+  - `T184.1`  `mre_overdamped_fourier_bath_floor_nogo`
+  - `T184.2`  `mre_zero_work_symplectic_ballistic_sub_bath_cooling`
+  - `T184.3`  `mre_single_mode_fourier_monotone_no_crossing_nogo`
+  - `T184.4`  `mre_passive_two_mode_mpemba_preheating_crossover`
+  - `T184.5`  `mre_overdamped_thermal_zeno_sink_conductance_paradox`
+  - `T184.6`  `mre_nonhermitian_exceptional_point_ep2_coalescence_maximum`
+  - `T184.7`  `mre_parallel_fourier_conductance_monotonicity_nogo`
+  - `T184.8`  `mre_cochain_pullback_thermal_braess_paradox_link_cutting_boost`
+  - `T184.9`  `mre_static_conductance_ac_joule_interior_heating_nogo`
+  - `T184.10` `mre_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling`
+  - `T184.11` `mre_two_reservoir_zero_work_sealed_room_cooling_nogo`
+  - `T184.12` `mre_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler`
+  - `T184.13` `mre_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall`
+  - `T184.14` `mre_emergent_impossible_cooling_six_paradox_master_synthesis`
 -/
 
 section M184EmergentImpossibleCoolingTheoremsModule
@@ -48,28 +48,28 @@ section M184EmergentImpossibleCoolingTheoremsModule
 
 section M184PartABallisticSubBathCooling
 
-local instance m184_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance mre_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance m184_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance mre_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-local instance m184_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
+local instance mre_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
   ofNat := (20 : F) + 20
 
-local instance m184_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
+local instance mre_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 110) where
   ofNat := ((40 : F) + 40) + (20 + 10)
 
-local instance m184_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 150) where
+local instance mre_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 150) where
   ofNat := (40 : F) + 110
 
-local instance m184_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
+local instance mre_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
   ofNat := ((110 : F) + 150) + 20
 
-local instance m184_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
+local instance mre_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
   ofNat := (280 : F) + 20
 
-local instance m184_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 340) where
+local instance mre_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 340) where
   ofNat := (300 : F) + 40
 
 
@@ -104,9 +104,9 @@ private theorem p184a_damping_unit_interval {F : Type u} [OrderedField F]
           _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel (G_th * dt) hC_ne,
           _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel (C_th - G_th * dt) hC_ne]
     rw [h_rewrite]
-    exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le h_subcr) hC_pos
+    exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le h_subcr) hC_pos
   have h_high : 1 - (G_th * dt) / C_th ≤ 1 := by
-    apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+    apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
     have h_diff : 1 - (1 - (G_th * dt) / C_th) = (G_th * dt) / C_th := by
       rw [sub_eq_add_neg 1 (1 - (G_th * dt) / C_th),
           neg_sub 1 ((G_th * dt) / C_th),
@@ -116,14 +116,14 @@ private theorem p184a_damping_unit_interval {F : Type u} [OrderedField F]
     exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (_root_.AxiomaticCircuits.mul_nonneg hG_nn hdt_nn) hC_pos
   exact ⟨h_low, h_high⟩
 
-/-- **Theorem 184.1 (`m184_overdamped_fourier_bath_floor_nogo`)**:
+/-- **Theorem 184.1 (`mre_overdamped_fourier_bath_floor_nogo`)**:
     For a 1st-order passive Fourier thermal body with heat capacity `0 < C_th`, thermal
     conductance `0 ≤ G_th`, and sub-critical discrete step `0 ≤ dt` (`G_th * dt ≤ C_th`)
     obeying `C_th * (T_seq (k + 1) - T_seq k) = -(G_th * dt) * (T_seq k - T_bath)`:
     1. Every step contracts temperature excess multiplicatively by `(1 - (G_th * dt) / C_th)`, and
     2. Starting at or above `T_bath` (`T_bath ≤ T_seq 0`), `T_bath ≤ T_seq k` for all `k : Nat`
        (overdamped passive Fourier cooling can NEVER cross below the bath floor `T_bath`). -/
-theorem m184_overdamped_fourier_bath_floor_nogo
+theorem mre_overdamped_fourier_bath_floor_nogo
     {F : Type u} [OrderedField F]
     (C_th G_th dt T_bath : F) (T_seq : Nat → F)
     (hC_pos  : (0 : F) < C_th)
@@ -167,12 +167,12 @@ theorem m184_overdamped_fourier_bath_floor_nogo
     induction k with
     | zero => exact h0
     | succ n ih =>
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [h_rec n]
-      exact _root_.AxiomaticCircuits.mul_nonneg h_damp_nn (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le ih)
+      exact _root_.AxiomaticCircuits.mul_nonneg h_damp_nn (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le ih)
   exact ⟨h_rec, h_floor⟩
 
-/-- **Theorem 184.2 (`m184_zero_work_symplectic_ballistic_sub_bath_cooling`)**:
+/-- **Theorem 184.2 (`mre_zero_work_symplectic_ballistic_sub_bath_cooling`)**:
     Coupling a hot thermal body `T_i = T_bath + dT0` (`0 < T_bath`, `0 < dT0`, `0 < C_th`)
     with `j_i = 0` and ZERO external work (`W_ext = 0`) to a solid-state electro-thermal
     gyrator + inductor `0 < L_ind` + zero-current diode latch:
@@ -182,7 +182,7 @@ theorem m184_overdamped_fourier_bath_floor_nogo
       `eta * dT0 < T_bath`, latched at `j_f = 0` with `W_ext = 0`) ballistically cools the body
       strictly below `T_bath` while satisfying exact First-Law heat rejection and positive
       Hermite–Hadamard trapezoidal Clausius Second-Law entropy production! -/
-theorem m184_zero_work_symplectic_ballistic_sub_bath_cooling
+theorem mre_zero_work_symplectic_ballistic_sub_bath_cooling
     {F : Type u} [OrderedField F]
     (C_th L_ind T_bath dT0 eta T_i T_mid T_f j_i j_peak j_f Q_loss1 Q_to_bath W_ext : F)
     (h_Tbath_pos : (0 : F) < T_bath)
@@ -449,67 +449,67 @@ CONSTRUCTIVE PASSIVE MPEMBA EIGENMODE-ANNIHILATION SUPER-COOLING CROSSOVER
 
 section M184PartBPassiveMpembaCrossover
 
-local instance m184_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
+local instance mre_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := (4 : F) + 2
 
-local instance m184_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
+local instance mre_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 7) where
   ofNat := (4 : F) + 3
 
-local instance m184_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance mre_locInst_12 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := (4 : F) + 4
 
-local instance m184_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 12) where
+local instance mre_locInst_13 {F : Type u} [OrderedField F] : OfNat F (nat_lit 12) where
   ofNat := (8 : F) + 4
 
-local instance m184_locInst_14 {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
+local instance mre_locInst_14 {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
   ofNat := (8 : F) + 5
 
-local instance m184_locInst_15 {F : Type u} [OrderedField F] : OfNat F (nat_lit 14) where
+local instance mre_locInst_15 {F : Type u} [OrderedField F] : OfNat F (nat_lit 14) where
   ofNat := (8 : F) + 6
 
-local instance m184_locInst_16 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
+local instance mre_locInst_16 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
   ofNat := (8 : F) + 8
 
-local instance m184_locInst_17 {F : Type u} [OrderedField F] : OfNat F (nat_lit 32) where
+local instance mre_locInst_17 {F : Type u} [OrderedField F] : OfNat F (nat_lit 32) where
   ofNat := (16 : F) + 16
 
-local instance m184_locInst_18 {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
+local instance mre_locInst_18 {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
   ofNat := (32 : F) + 32
 
-local instance m184_locInst_19 {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
+local instance mre_locInst_19 {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
   ofNat := (64 : F) + (8 + 1)
 
-local instance m184_locInst_20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
+local instance mre_locInst_20 {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
   ofNat := (64 : F) + (16 + 4)
 
-local instance m184_locInst_21 {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
+local instance mre_locInst_21 {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
   ofNat := ((64 : F) + 64) + ((32 + 16) + (8 + 3))
 
-local instance m184_locInst_22 {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
+local instance mre_locInst_22 {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
   ofNat := ((64 : F) + 64) + (64 + 4)
 
-local instance m184_locInst_23 {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
+local instance mre_locInst_23 {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
   ofNat := (((64 : F) + 64) + (64 + 64)) + (16 + 2)
 
-local instance m184_locInst_24 {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
+local instance mre_locInst_24 {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
   ofNat := (((64 : F) + 64) + (64 + 64)) + ((64 + 64) + 8)
 
 /-- Natural exponentiation `x^k` over an `OrderedField F`. -/
-def m184_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
+def mre_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
   | 0 => 1
-  | k + 1 => x * m184_powF x k
+  | k + 1 => x * mre_powF x k
 
 /-- Shell node (`x1 = T1 - T_bath`) passive discrete Fourier update (`C1 = 1`). -/
-def m184_mpembaStep1 {F : Type u} [OrderedField F] (G1 G12 dt x1 x2 : F) : F :=
+def mre_mpembaStep1 {F : Type u} [OrderedField F] (G1 G12 dt x1 x2 : F) : F :=
   x1 - dt * (G1 * x1 + G12 * (x1 - x2))
 
 /-- Core node (`x2 = T2 - T_bath`) passive discrete Fourier update (`C2 = 1`). -/
-def m184_mpembaStep2 {F : Type u} [OrderedField F] (G12 dt x1 x2 : F) : F :=
+def mre_mpembaStep2 {F : Type u} [OrderedField F] (G12 dt x1 x2 : F) : F :=
   x2 - dt * (G12 * (x2 - x1))
 
 /-- Joint 2-node passive Fourier state map `(x1, x2) ↦ (x1', x2')`. -/
-def m184_mpembaStep {F : Type u} [OrderedField F] (G1 G12 dt : F) (s : F × F) : F × F :=
-  (m184_mpembaStep1 G1 G12 dt s.1 s.2, m184_mpembaStep2 G12 dt s.1 s.2)
+def mre_mpembaStep {F : Type u} [OrderedField F] (G1 G12 dt : F) (s : F × F) : F × F :=
+  (mre_mpembaStep1 G1 G12 dt s.1 s.2, mre_mpembaStep2 G12 dt s.1 s.2)
 
 
 
@@ -518,25 +518,25 @@ def m184_mpembaStep {F : Type u} [OrderedField F] (G1 G12 dt : F) (s : F × F) :
 
 
 private theorem p184b_pow_pos {F : Type u} [OrderedField F]
-    {x : F} (hx : (0 : F) < x) : ∀ k : Nat, (0 : F) < m184_powF x k
+    {x : F} (hx : (0 : F) < x) : ∀ k : Nat, (0 : F) < mre_powF x k
   | 0 => OrderedField.zero_lt_one
   | k + 1 => OrderedField.mul_pos hx (p184b_pow_pos hx k)
 
 private theorem p184b_pow_div_mul {F : Type u} [OrderedField F]
     (a : F) {b : F} (hb : (0 : F) < b) :
-    ∀ k : Nat, m184_powF (a / b) k * m184_powF b k = m184_powF a k
+    ∀ k : Nat, mre_powF (a / b) k * mre_powF b k = mre_powF a k
   | 0 => mul_one 1
   | k + 1 => by
     have hb_ne : b ≠ 0 := ne_of_gt hb
-    unfold m184_powF
-    calc ((a / b) * m184_powF (a / b) k) * (b * m184_powF b k)
-      _ = ((a / b) * b) * (m184_powF (a / b) k * m184_powF b k) :=
-        _root_.AxiomaticCircuits.mul_mul_mul_comm (a / b) (m184_powF (a / b) k) b (m184_powF b k)
-      _ = ((a * inv b) * b) * m184_powF a k := by
+    unfold mre_powF
+    calc ((a / b) * mre_powF (a / b) k) * (b * mre_powF b k)
+      _ = ((a / b) * b) * (mre_powF (a / b) k * mre_powF b k) :=
+        _root_.AxiomaticCircuits.mul_mul_mul_comm (a / b) (mre_powF (a / b) k) b (mre_powF b k)
+      _ = ((a * inv b) * b) * mre_powF a k := by
         rw [p184b_pow_div_mul a hb k, div_eq_mul_inv]
-      _ = (a * (inv b * b)) * m184_powF a k := by rw [mul_assoc a (inv b) b]
-      _ = (a * 1) * m184_powF a k := by rw [inv_mul_cancel hb_ne]
-      _ = a * m184_powF a k := by rw [mul_one a]
+      _ = (a * (inv b * b)) * mre_powF a k := by rw [mul_assoc a (inv b) b]
+      _ = (a * 1) * mre_powF a k := by rw [inv_mul_cancel hb_ne]
+      _ = a * mre_powF a k := by rw [mul_one a]
 
 private def p184b_nat {F : Type u} [OrderedField F] : Nat → F
   | 0 => 0
@@ -684,7 +684,7 @@ private theorem p184b_mul_one_eighth_eight {F : Type u} [OrderedField F]
     _ = y := mul_one y
 
 private theorem p184b_step1_witness_eq {F : Type u} [OrderedField F] (x1 x2 : F) :
-    m184_mpembaStep1 3 2 ((1 : F) / 8) x1 x2 = (3 * x1 + 2 * x2) / 8 := by
+    mre_mpembaStep1 3 2 ((1 : F) / 8) x1 x2 = (3 * x1 + 2 * x2) / 8 := by
   have h8_pos : (0 : F) < 8 := by
     rw [p184b_n8]
     exact p184b_nat_pos 7
@@ -692,7 +692,7 @@ private theorem p184b_step1_witness_eq {F : Type u} [OrderedField F] (x1 x2 : F)
   have h_eight_split : (8 : F) = (3 + 2) + 3 := by
     rw [p184b_n8, p184b_n3, p184b_n2, ← p184b_nat_add 3 2, ← p184b_nat_add 5 3]
   apply p184b_eq_div_of_mul_eq h8_ne
-  unfold m184_mpembaStep1
+  unfold mre_mpembaStep1
   calc (x1 - ((1 : F) / 8) * (3 * x1 + 2 * (x1 - x2))) * 8
     _ = x1 * 8 - (((1 : F) / 8) * (3 * x1 + 2 * (x1 - x2))) * 8 := sub_mul _ _ 8
     _ = 8 * x1 - (3 * x1 + 2 * (x1 - x2)) := by
@@ -703,7 +703,7 @@ private theorem p184b_step1_witness_eq {F : Type u} [OrderedField F] (x1 x2 : F)
     _ = 3 * x1 + 2 * x2 := p184b_add_sub_sub_cancel ((3 + 2) * x1) (3 * x1) (2 * x2)
 
 private theorem p184b_step2_witness_eq {F : Type u} [OrderedField F] (x1 x2 : F) :
-    m184_mpembaStep2 2 ((1 : F) / 8) x1 x2 = (2 * x1 + 6 * x2) / 8 := by
+    mre_mpembaStep2 2 ((1 : F) / 8) x1 x2 = (2 * x1 + 6 * x2) / 8 := by
   have h8_pos : (0 : F) < 8 := by
     rw [p184b_n8]
     exact p184b_nat_pos 7
@@ -711,7 +711,7 @@ private theorem p184b_step2_witness_eq {F : Type u} [OrderedField F] (x1 x2 : F)
   have h_eight_split : (8 : F) = 2 + 6 := by
     rw [p184b_n8, p184b_n2, p184b_n6, ← p184b_nat_add 2 6]
   apply p184b_eq_div_of_mul_eq h8_ne
-  unfold m184_mpembaStep2
+  unfold mre_mpembaStep2
   calc (x2 - ((1 : F) / 8) * (2 * (x2 - x1))) * 8
     _ = x2 * 8 - (((1 : F) / 8) * (2 * (x2 - x1))) * 8 := sub_mul _ _ 8
     _ = 8 * x2 - 2 * (x2 - x1) := by
@@ -744,13 +744,13 @@ private theorem p184b_div_eight_div_eight {F : Type u} [OrderedField F] (a : F) 
     _ = a * (inv 8 * 8) := mul_assoc a (inv 8) 8
     _ = a := by rw [inv_mul_cancel h8_ne, mul_one]
 
-/-- **Theorem 184.3 (`m184_single_mode_fourier_monotone_no_crossing_nogo`)**:
+/-- **Theorem 184.3 (`mre_single_mode_fourier_monotone_no_crossing_nogo`)**:
     **Single-Mode Scalar Fourier Monotone No-Crossing No-Go Theorem**:
     For any 1-node passive thermal body evolving via `TA(k+1) - T_bath = lam * (TA(k) - T_bath)`
     and `TB(k+1) - T_bath = lam * (TB(k) - T_bath)` with contraction factor `0 < lam`,
     if `TB(0) < TA(0)` then `∀ k : Nat, TB(k) < TA(k)` — a strictly hotter single-mode scalar
     state can NEVER overtake or cross below a cooler state. -/
-theorem m184_single_mode_fourier_monotone_no_crossing_nogo
+theorem mre_single_mode_fourier_monotone_no_crossing_nogo
     {F : Type u} [OrderedField F]
     (TA TB : Nat → F) (T_bath lam : F)
     (h_lam : (0 : F) < lam)
@@ -761,7 +761,7 @@ theorem m184_single_mode_fourier_monotone_no_crossing_nogo
   | 0 => h_init
   | k + 1 => by
     have ih : TB k < TA k :=
-      m184_single_mode_fourier_monotone_no_crossing_nogo TA TB T_bath lam
+      mre_single_mode_fourier_monotone_no_crossing_nogo TA TB T_bath lam
         h_lam h_evolA h_evolB h_init k
     have h_sub : TB k - T_bath < TA k - T_bath := by
       have h0 : TB k + (-T_bath) < TA k + (-T_bath) :=
@@ -776,7 +776,7 @@ theorem m184_single_mode_fourier_monotone_no_crossing_nogo
     rw [sub_add_cancel (TB (k + 1)) T_bath, sub_add_cancel (TA (k + 1)) T_bath] at h_next
     exact h_next
 
-/-- **Theorem 184.4 (`m184_passive_two_mode_mpemba_preheating_crossover`)**:
+/-- **Theorem 184.4 (`mre_passive_two_mode_mpemba_preheating_crossover`)**:
     **Constructive Passive 2-Mode Mpemba Eigenmode-Annihilation Super-Cooling Crossover**:
     In a 100% passive 2-node coupled Fourier body (`G1 > 0`, `G12 > 0`, zero active work):
     (a) **Strict Passive Dirichlet Dissipation**: `0 < G1 * sq x1 + G12 * sq (x1 - x2)` at every
@@ -793,29 +793,29 @@ theorem m184_single_mode_fourier_monotone_no_crossing_nogo
         (`4 + 8 < 13 + 1`) and mean excess temperature (`(4 + 8) / 2 < (13 + 1) / 2`), crosses
         in total enthalpy in 1 passive step (`73 / 8 < 84 / 8`), and overtakes `B` at EVERY
         SINGLE NODE in 2 passive steps (`187 / 64 < 196 / 64` and `274 / 64 < 392 / 64`). -/
-theorem m184_passive_two_mode_mpemba_preheating_crossover
+theorem mre_passive_two_mode_mpemba_preheating_crossover
     {F : Type u} [OrderedField F]
     (G1 G12 : F) (hG1 : (0 : F) < G1) (hG12 : (0 : F) < G12)
     (lam_fast lam_slow w_fast w_slow cB_slow cA_slow cA_fast : F)
     (h_lam_fast : (0 : F) < lam_fast) (h_lam_lt : lam_fast < lam_slow)
     (hw_fast : (0 : F) < w_fast) (hw_slow : (0 : F) < w_slow)
     (hcA_slow : cA_slow = 0) (hcB_slow : (0 : F) < cB_slow) (hcA_fast : (0 : F) < cA_fast) :
-    let HB : Nat → F := fun k => cB_slow * w_slow * m184_powF lam_slow k
+    let HB : Nat → F := fun k => cB_slow * w_slow * mre_powF lam_slow k
     let HA : Nat → F := fun k =>
-      cA_slow * w_slow * m184_powF lam_slow k + cA_fast * w_fast * m184_powF lam_fast k
+      cA_slow * w_slow * mre_powF lam_slow k + cA_fast * w_fast * mre_powF lam_fast k
     let A0 : F × F := (13, 1)
     let B0 : F × F := (4, 8)
-    let A1 : F × F := m184_mpembaStep 3 2 ((1 : F) / 8) A0
-    let B1 : F × F := m184_mpembaStep 3 2 ((1 : F) / 8) B0
-    let A2 : F × F := m184_mpembaStep 3 2 ((1 : F) / 8) A1
-    let B2 : F × F := m184_mpembaStep 3 2 ((1 : F) / 8) B1
+    let A1 : F × F := mre_mpembaStep 3 2 ((1 : F) / 8) A0
+    let B1 : F × F := mre_mpembaStep 3 2 ((1 : F) / 8) B0
+    let A2 : F × F := mre_mpembaStep 3 2 ((1 : F) / 8) A1
+    let B2 : F × F := mre_mpembaStep 3 2 ((1 : F) / 8) B1
     ((∀ x1 x2 : F, (x1 ≠ 0 ∨ x1 ≠ x2) → (0 : F) < G1 * sq x1 + G12 * sq (x1 - x2)) ∧
      (∀ x1 x2 : F, x1 ≠ 0 → (0 : F) < G1 * sq x1 + G12 * sq (x1 - x2))) ∧
     (((0 : F) < lam_fast / lam_slow ∧ lam_fast / lam_slow < 1) ∧
      (∀ k : Nat, (0 : F) < HB k ∧ (0 : F) < HA k) ∧
      (cB_slow * w_slow < cA_fast * w_fast → HB 0 < HA 0) ∧
      (∀ k : Nat,
-        (cA_fast * w_fast) * m184_powF (lam_fast / lam_slow) k < cB_slow * w_slow →
+        (cA_fast * w_fast) * mre_powF (lam_fast / lam_slow) k < cB_slow * w_slow →
         HA k < HB k)) ∧
     (((0 : F) < 13 ∧ (0 : F) < 1 ∧ (0 : F) < 4 ∧ (0 : F) < 8) ∧
      ((4 : F) + 8 < 13 + 1 ∧ ((4 : F) + 8) / 2 < (13 + 1) / 2) ∧
@@ -849,11 +849,11 @@ theorem m184_passive_two_mode_mpemba_preheating_crossover
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_lam_lt (_root_.AxiomaticCircuits.inv_pos h_lam_slow)
     rw [← div_eq_mul_inv lam_fast lam_slow, mul_inv_cancel (ne_of_gt h_lam_slow)] at h_m
     exact h_m
-  have h_HA_simp : ∀ k : Nat, HA k = (cA_fast * w_fast) * m184_powF lam_fast k := by
+  have h_HA_simp : ∀ k : Nat, HA k = (cA_fast * w_fast) * mre_powF lam_fast k := by
     intro k
-    show cA_slow * w_slow * m184_powF lam_slow k +
-      cA_fast * w_fast * m184_powF lam_fast k =
-      (cA_fast * w_fast) * m184_powF lam_fast k
+    show cA_slow * w_slow * mre_powF lam_slow k +
+      cA_fast * w_fast * mre_powF lam_fast k =
+      (cA_fast * w_fast) * mre_powF lam_fast k
     rw [hcA_slow, zero_mul, zero_mul, zero_add]
   have h_pos_k : ∀ k : Nat, (0 : F) < HB k ∧ (0 : F) < HA k := by
     intro k
@@ -869,14 +869,14 @@ theorem m184_passive_two_mode_mpemba_preheating_crossover
     rw [mul_one, mul_one]
     exact h_lt
   have h_cross_k : ∀ k : Nat,
-      (cA_fast * w_fast) * m184_powF (lam_fast / lam_slow) k < cB_slow * w_slow →
+      (cA_fast * w_fast) * mre_powF (lam_fast / lam_slow) k < cB_slow * w_slow →
       HA k < HB k := by
     intro k h_cond
-    have h_pow_pos : (0 : F) < m184_powF lam_slow k := p184b_pow_pos h_lam_slow k
-    have h_mul : ((cA_fast * w_fast) * m184_powF (lam_fast / lam_slow) k) *
-        m184_powF lam_slow k < (cB_slow * w_slow) * m184_powF lam_slow k :=
+    have h_pow_pos : (0 : F) < mre_powF lam_slow k := p184b_pow_pos h_lam_slow k
+    have h_mul : ((cA_fast * w_fast) * mre_powF (lam_fast / lam_slow) k) *
+        mre_powF lam_slow k < (cB_slow * w_slow) * mre_powF lam_slow k :=
       _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_cond h_pow_pos
-    rw [mul_assoc (cA_fast * w_fast) (m184_powF (lam_fast / lam_slow) k) (m184_powF lam_slow k),
+    rw [mul_assoc (cA_fast * w_fast) (mre_powF (lam_fast / lam_slow) k) (mre_powF lam_slow k),
         p184b_pow_div_mul lam_fast h_lam_slow k, ← h_HA_simp k] at h_mul
     exact h_mul
   have h13_pos : (0 : F) < 13 := by rw [p184b_n13]; exact p184b_nat_pos 12
@@ -891,19 +891,19 @@ theorem m184_passive_two_mode_mpemba_preheating_crossover
   have h_init_mean : ((4 : F) + 8) / 2 < (13 + 1) / 2 :=
     _root_.AxiomaticCircuits.ord_div_lt_div_right h_init_sum h2_pos
   have hA1_1 : A1.1 = p184b_nat 41 / 8 := by
-    show m184_mpembaStep1 3 2 ((1 : F) / 8) 13 1 = p184b_nat 41 / 8
+    show mre_mpembaStep1 3 2 ((1 : F) / 8) 13 1 = p184b_nat 41 / 8
     rw [p184b_step1_witness_eq 13 1, p184b_n3, p184b_n13, p184b_n2, p184b_n1,
         ← p184b_nat_mul 3 13, ← p184b_nat_mul 2 1, ← p184b_nat_add 39 2]
   have hA1_2 : A1.2 = p184b_nat 32 / 8 := by
-    show m184_mpembaStep2 2 ((1 : F) / 8) 13 1 = p184b_nat 32 / 8
+    show mre_mpembaStep2 2 ((1 : F) / 8) 13 1 = p184b_nat 32 / 8
     rw [p184b_step2_witness_eq 13 1, p184b_n2, p184b_n13, p184b_n6, p184b_n1,
         ← p184b_nat_mul 2 13, ← p184b_nat_mul 6 1, ← p184b_nat_add 26 6]
   have hB1_1 : B1.1 = p184b_nat 28 / 8 := by
-    show m184_mpembaStep1 3 2 ((1 : F) / 8) 4 8 = p184b_nat 28 / 8
+    show mre_mpembaStep1 3 2 ((1 : F) / 8) 4 8 = p184b_nat 28 / 8
     rw [p184b_step1_witness_eq 4 8, p184b_n3, p184b_n4, p184b_n2, p184b_n8,
         ← p184b_nat_mul 3 4, ← p184b_nat_mul 2 8, ← p184b_nat_add 12 16]
   have hB1_2 : B1.2 = p184b_nat 56 / 8 := by
-    show m184_mpembaStep2 2 ((1 : F) / 8) 4 8 = p184b_nat 56 / 8
+    show mre_mpembaStep2 2 ((1 : F) / 8) 4 8 = p184b_nat 56 / 8
     rw [p184b_step2_witness_eq 4 8, p184b_n2, p184b_n4, p184b_n6, p184b_n8,
         ← p184b_nat_mul 2 4, ← p184b_nat_mul 6 8, ← p184b_nat_add 8 48]
   have hA1_sum : A1.1 + A1.2 = (73 : F) / 8 := by
@@ -916,7 +916,7 @@ theorem m184_passive_two_mode_mpemba_preheating_crossover
     rw [p184b_n73, p184b_n84]
     exact p184b_nat_lt_add 73 10
   have hA2_1 : A2.1 = (187 : F) / 64 := by
-    show m184_mpembaStep1 3 2 ((1 : F) / 8) A1.1 A1.2 = (187 : F) / 64
+    show mre_mpembaStep1 3 2 ((1 : F) / 8) A1.1 A1.2 = (187 : F) / 64
     rw [p184b_step1_witness_eq, hA1_1, hA1_2,
         div_eq_mul_inv (p184b_nat 41) 8, div_eq_mul_inv (p184b_nat 32) 8,
         ← mul_assoc 3 (p184b_nat 41) (inv 8), ← mul_assoc 2 (p184b_nat 32) (inv 8),
@@ -925,7 +925,7 @@ theorem m184_passive_two_mode_mpemba_preheating_crossover
         p184b_n3, p184b_n2, ← p184b_nat_mul 3 41, ← p184b_nat_mul 2 32,
         ← p184b_nat_add 123 64, ← p184b_n187]
   have hA2_2 : A2.2 = (274 : F) / 64 := by
-    show m184_mpembaStep2 2 ((1 : F) / 8) A1.1 A1.2 = (274 : F) / 64
+    show mre_mpembaStep2 2 ((1 : F) / 8) A1.1 A1.2 = (274 : F) / 64
     rw [p184b_step2_witness_eq, hA1_1, hA1_2,
         div_eq_mul_inv (p184b_nat 41) 8, div_eq_mul_inv (p184b_nat 32) 8,
         ← mul_assoc 2 (p184b_nat 41) (inv 8), ← mul_assoc 6 (p184b_nat 32) (inv 8),
@@ -934,7 +934,7 @@ theorem m184_passive_two_mode_mpemba_preheating_crossover
         p184b_n2, p184b_n6, ← p184b_nat_mul 2 41, ← p184b_nat_mul 6 32,
         ← p184b_nat_add 82 192, ← p184b_n274]
   have hB2_1 : B2.1 = (196 : F) / 64 := by
-    show m184_mpembaStep1 3 2 ((1 : F) / 8) B1.1 B1.2 = (196 : F) / 64
+    show mre_mpembaStep1 3 2 ((1 : F) / 8) B1.1 B1.2 = (196 : F) / 64
     rw [p184b_step1_witness_eq, hB1_1, hB1_2,
         div_eq_mul_inv (p184b_nat 28) 8, div_eq_mul_inv (p184b_nat 56) 8,
         ← mul_assoc 3 (p184b_nat 28) (inv 8), ← mul_assoc 2 (p184b_nat 56) (inv 8),
@@ -943,7 +943,7 @@ theorem m184_passive_two_mode_mpemba_preheating_crossover
         p184b_n3, p184b_n2, ← p184b_nat_mul 3 28, ← p184b_nat_mul 2 56,
         ← p184b_nat_add 84 112, ← p184b_n196]
   have hB2_2 : B2.2 = (392 : F) / 64 := by
-    show m184_mpembaStep2 2 ((1 : F) / 8) B1.1 B1.2 = (392 : F) / 64
+    show mre_mpembaStep2 2 ((1 : F) / 8) B1.1 B1.2 = (392 : F) / 64
     rw [p184b_step2_witness_eq, hB1_1, hB1_2,
         div_eq_mul_inv (p184b_nat 28) 8, div_eq_mul_inv (p184b_nat 56) 8,
         ← mul_assoc 2 (p184b_nat 28) (inv 8), ← mul_assoc 6 (p184b_nat 56) (inv 8),
@@ -1008,28 +1008,28 @@ private theorem p184c_inv_lt_one_of_one_lt {F : Type u} [OrderedField F]
 
 /-- Core-shell 2-mode non-Hermitian characteristic polynomial
     `P(s) = s^2 + gamma * s + g^2` over `ComplexExt F`. -/
-def m184_epCharPoly {F : Type u} [OrderedField F]
+def mre_epCharPoly {F : Type u} [OrderedField F]
     (g gamma : F) (s : ComplexExt F) : ComplexExt F :=
   NonOrderedField.sq s + ComplexExt.ofReal gamma * s + ComplexExt.ofReal (sq g)
 
 /-- Square-root-free overdamped sink-damping parametrization `gamma(r) = g * (r + 1 / r)`. -/
-def m184_zenoGamma {F : Type u} [OrderedField F] (g r : F) : F :=
+def mre_zenoGamma {F : Type u} [OrderedField F] (g r : F) : F :=
   g * (r + 1 / r)
 
 /-- Exact slow bottleneck core-cooling decay rate `lambda_slow(r) = g / r`. -/
-def m184_slowRate {F : Type u} [OrderedField F] (g r : F) : F :=
+def mre_slowRate {F : Type u} [OrderedField F] (g r : F) : F :=
   g / r
 
 /-- Shifted `2 × 2` Exceptional-Point operator `M_EP + g * I` acting on `ComplexExt F × ComplexExt F`:
     `(u, w) ↦ (g * u + g * w, -g * u - g * w)`. -/
-def m184_epShiftedOp {F : Type u} [OrderedField F]
+def mre_epShiftedOp {F : Type u} [OrderedField F]
     (g : F) (uw : ComplexExt F × ComplexExt F) : ComplexExt F × ComplexExt F :=
   (ComplexExt.ofReal g * uw.1 + ComplexExt.ofReal g * uw.2,
    -ComplexExt.ofReal g * uw.1 - ComplexExt.ofReal g * uw.2)
 
 private theorem p184c_zeno_factorization {F : Type u} [OrderedField F]
     (g r s : F) (hr : (1 : F) < r) :
-    sq s + m184_zenoGamma g r * s + sq g = (s + g * r) * (s + g / r) := by
+    sq s + mre_zenoGamma g r * s + sq g = (s + g * r) * (s + g / r) := by
   have hr_ne : r ≠ 0 := ne_of_gt (p184c_pos_of_one_lt hr)
   have hg_div : g * (1 / r) = g / r := by
     rw [div_eq_mul_inv 1 r, one_mul, ← div_eq_mul_inv g r]
@@ -1042,9 +1042,9 @@ private theorem p184c_zeno_factorization {F : Type u} [OrderedField F]
         unfold sq
         rw [mul_inv_cancel hr_ne]
       _ = sq g := mul_one (sq g)
-  calc sq s + m184_zenoGamma g r * s + sq g
+  calc sq s + mre_zenoGamma g r * s + sq g
     _ = (s * s + (g * r + g / r) * s) + (g * r) * (g / r) := by
-      unfold m184_zenoGamma
+      unfold mre_zenoGamma
       rw [mul_add g r (1 / r), hg_div, ← h_prod]
       unfold sq
       rfl
@@ -1084,7 +1084,7 @@ private theorem p184c_two_lt_r_add_inv {F : Type u} [OrderedField F]
 
 private theorem p184c_zeno_gamma_strict_mono {F : Type u} [OrderedField F]
     {g r1 r2 : F} (hg : (0 : F) < g) (hr1 : (1 : F) < r1) (h12 : r1 < r2) :
-    m184_zenoGamma g r1 < m184_zenoGamma g r2 := by
+    mre_zenoGamma g r1 < mre_zenoGamma g r2 := by
   have hr1_pos : (0 : F) < r1 := p184c_pos_of_one_lt hr1
   have hr2 : (1 : F) < r2 := OrderedField.lt_trans hr1 h12
   have hr2_pos : (0 : F) < r2 := p184c_pos_of_one_lt hr2
@@ -1149,73 +1149,73 @@ private theorem p184c_zeno_gamma_strict_mono {F : Type u} [OrderedField F]
     apply _root_.AxiomaticCircuits.lt_of_sub_pos
     rw [h_step_diff]
     exact OrderedField.mul_pos h_pos_num h_pos_den
-  unfold m184_zenoGamma
+  unfold mre_zenoGamma
   exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_sum_lt hg
 
-/-- **Theorem 184.5 (`m184_overdamped_thermal_zeno_sink_conductance_paradox`)**:
+/-- **Theorem 184.5 (`mre_overdamped_thermal_zeno_sink_conductance_paradox`)**:
     Constructive zero-axiom proof of the Overdamped Thermal Zeno Sink-Conductance Paradox:
     1. Exact square-root-free polynomial factorization
-       `s^2 + m184_zenoGamma g r * s + g^2 = (s + g * r) * (s + g / r)` for all `1 < r` and `s : F`,
-       certifying `-(m184_slowRate g r) = -(g / r)` as the exact slow bottleneck decay root
-       (`m184_slowRate g r < g * r`);
-    2. Strict overdamped threshold `2 * g < m184_zenoGamma g r` for all `1 < r`;
+       `s^2 + mre_zenoGamma g r * s + g^2 = (s + g * r) * (s + g / r)` for all `1 < r` and `s : F`,
+       certifying `-(mre_slowRate g r) = -(g / r)` as the exact slow bottleneck decay root
+       (`mre_slowRate g r < g * r`);
+    2. Strict overdamped threshold `2 * g < mre_zenoGamma g r` for all `1 < r`;
     3. **Anti-Monotone Thermal Zeno Paradox**: For `1 < r1 < r2`, shell sink damping strictly
-       increases (`m184_zenoGamma g r1 < m184_zenoGamma g r2`), yet core hotspot cooling rate
-       strictly decreases (`m184_slowRate g r2 < m184_slowRate g r1`);
+       increases (`mre_zenoGamma g r1 < mre_zenoGamma g r2`), yet core hotspot cooling rate
+       strictly decreases (`mre_slowRate g r2 < mre_slowRate g r1`);
     4. **Arbitrary Zeno Freezing**: For every `0 < eps`, whenever `1 < r` and `g / eps < r`,
-       the hotspot cooling rate freezes strictly below `eps` (`m184_slowRate g r < eps`). -/
-theorem m184_overdamped_thermal_zeno_sink_conductance_paradox
+       the hotspot cooling rate freezes strictly below `eps` (`mre_slowRate g r < eps`). -/
+theorem mre_overdamped_thermal_zeno_sink_conductance_paradox
     {F : Type u} [OrderedField F] (g : F) (hg : (0 : F) < g) :
     (∀ r s : F, (1 : F) < r →
-      sq s + m184_zenoGamma g r * s + sq g = (s + g * r) * (s + g / r)) ∧
+      sq s + mre_zenoGamma g r * s + sq g = (s + g * r) * (s + g / r)) ∧
     (∀ r : F, (1 : F) < r →
-      sq (-(m184_slowRate g r)) + m184_zenoGamma g r * (-(m184_slowRate g r)) + sq g = 0 ∧
-      m184_slowRate g r < g * r) ∧
-    (∀ r : F, (1 : F) < r → 2 * g < m184_zenoGamma g r) ∧
+      sq (-(mre_slowRate g r)) + mre_zenoGamma g r * (-(mre_slowRate g r)) + sq g = 0 ∧
+      mre_slowRate g r < g * r) ∧
+    (∀ r : F, (1 : F) < r → 2 * g < mre_zenoGamma g r) ∧
     (∀ r1 r2 : F, (1 : F) < r1 → r1 < r2 →
-      m184_zenoGamma g r1 < m184_zenoGamma g r2 ∧
-      m184_slowRate g r2 < m184_slowRate g r1) ∧
+      mre_zenoGamma g r1 < mre_zenoGamma g r2 ∧
+      mre_slowRate g r2 < mre_slowRate g r1) ∧
     (∀ eps r : F, (0 : F) < eps → (1 : F) < r → g / eps < r →
-      m184_slowRate g r < eps) := by
+      mre_slowRate g r < eps) := by
   have h1 : ∀ r s : F, (1 : F) < r →
-      sq s + m184_zenoGamma g r * s + sq g = (s + g * r) * (s + g / r) :=
+      sq s + mre_zenoGamma g r * s + sq g = (s + g * r) * (s + g / r) :=
     fun r s hr => p184c_zeno_factorization g r s hr
   have h2 : ∀ r : F, (1 : F) < r →
-      sq (-(m184_slowRate g r)) + m184_zenoGamma g r * (-(m184_slowRate g r)) + sq g = 0 ∧
-      m184_slowRate g r < g * r := by
+      sq (-(mre_slowRate g r)) + mre_zenoGamma g r * (-(mre_slowRate g r)) + sq g = 0 ∧
+      mre_slowRate g r < g * r := by
     intro r hr
     have h_root :
-        sq (-(m184_slowRate g r)) + m184_zenoGamma g r * (-(m184_slowRate g r)) + sq g = 0 := by
-      rw [p184c_zeno_factorization g r (-(m184_slowRate g r)) hr]
-      unfold m184_slowRate
+        sq (-(mre_slowRate g r)) + mre_zenoGamma g r * (-(mre_slowRate g r)) + sq g = 0 := by
+      rw [p184c_zeno_factorization g r (-(mre_slowRate g r)) hr]
+      unfold mre_slowRate
       rw [neg_add_cancel (g / r), mul_zero]
     have h_inv_lt_r : inv r < r :=
       OrderedField.lt_trans (p184c_inv_lt_one_of_one_lt hr) hr
-    have h_slow_lt_fast : m184_slowRate g r < g * r := by
-      unfold m184_slowRate
+    have h_slow_lt_fast : mre_slowRate g r < g * r := by
+      unfold mre_slowRate
       rw [div_eq_mul_inv]
       exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_inv_lt_r hg
     exact ⟨h_root, h_slow_lt_fast⟩
-  have h3 : ∀ r : F, (1 : F) < r → 2 * g < m184_zenoGamma g r := by
+  have h3 : ∀ r : F, (1 : F) < r → 2 * g < mre_zenoGamma g r := by
     intro r hr
-    unfold m184_zenoGamma
+    unfold mre_zenoGamma
     rw [mul_comm 2 g]
     exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left (p184c_two_lt_r_add_inv hr) hg
   have h4 : ∀ r1 r2 : F, (1 : F) < r1 → r1 < r2 →
-      m184_zenoGamma g r1 < m184_zenoGamma g r2 ∧
-      m184_slowRate g r2 < m184_slowRate g r1 := by
+      mre_zenoGamma g r1 < mre_zenoGamma g r2 ∧
+      mre_slowRate g r2 < mre_slowRate g r1 := by
     intro r1 r2 hr1 h12
-    have h_gamma : m184_zenoGamma g r1 < m184_zenoGamma g r2 :=
+    have h_gamma : mre_zenoGamma g r1 < mre_zenoGamma g r2 :=
       p184c_zeno_gamma_strict_mono hg hr1 h12
     have h_inv : inv r2 < inv r1 :=
       _root_.AxiomaticCircuits.ord_inv_lt_inv_of_pos (p184c_pos_of_one_lt hr1) h12
-    have h_rate : m184_slowRate g r2 < m184_slowRate g r1 := by
-      unfold m184_slowRate
+    have h_rate : mre_slowRate g r2 < mre_slowRate g r1 := by
+      unfold mre_slowRate
       rw [div_eq_mul_inv g r2, div_eq_mul_inv g r1]
       exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_inv hg
     exact ⟨h_gamma, h_rate⟩
   have h5 : ∀ eps r : F, (0 : F) < eps → (1 : F) < r → g / eps < r →
-      m184_slowRate g r < eps := by
+      mre_slowRate g r < eps := by
     intro eps r heps hr h_geps
     have heps_ne : eps ≠ 0 := ne_of_gt heps
     have hr_pos : (0 : F) < r := p184c_pos_of_one_lt hr
@@ -1259,41 +1259,41 @@ private theorem p184c_nof_jordan_nilpotent {K : Type u} [NonOrderedField K] (c u
       _ = 0 := by rw [h_sum, NonOrderedField.mul_zero]
   exact ⟨h_first, h_second⟩
 
-/-- **Theorem 184.6 (`m184_nonhermitian_exceptional_point_ep2_coalescence_maximum`)**:
+/-- **Theorem 184.6 (`mre_nonhermitian_exceptional_point_ep2_coalescence_maximum`)**:
     Constructive zero-axiom proof of Non-Hermitian Exceptional Point (`EP2`, `gamma_EP = 2 * g`)
     Jordan Block Coalescence & Unique Global Minimax Cooling-Rate Optimality:
     1. **Exact Double-Root Factorization over `ComplexExt F`**:
-       `m184_epCharPoly g (2 * g) s = NonOrderedField.sq (s + ComplexExt.ofReal g)` for all `s`;
+       `mre_epCharPoly g (2 * g) s = NonOrderedField.sq (s + ComplexExt.ofReal g)` for all `s`;
     2. **Defective `2 × 2` Jordan Coalescence**:
-       For `M_EP + g * I` (`m184_epShiftedOp g`), the first application to `(1, 0)` is strictly
+       For `M_EP + g * I` (`mre_epShiftedOp g`), the first application to `(1, 0)` is strictly
        non-zero (`g * 1 + g * 0 ≠ 0`), while the second application `(M_EP + g * I)^2 (u, w)`
        vanishes identically `(0, 0)` for every `(u, w) : ComplexExt F × ComplexExt F`;
     3. **Unique Global Minimax Cooling-Rate Optimum**:
-       - Overdamped high-conductance regime (`1 < r`, `2 * g < m184_zenoGamma g r`):
-         `m184_slowRate g r < g`;
+       - Overdamped high-conductance regime (`1 < r`, `2 * g < mre_zenoGamma g r`):
+         `mre_slowRate g r < g`;
        - Underdamped low-conductance regime (`0 < gamma < 2 * g`, complex conjugate roots
          `⟨-(gamma / 2), omega⟩` with `omega^2 = g^2 - (gamma / 2)^2`):
-         `m184_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero` and `0 < gamma / 2 < g`. -/
-theorem m184_nonhermitian_exceptional_point_ep2_coalescence_maximum
+         `mre_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero` and `0 < gamma / 2 < g`. -/
+theorem mre_nonhermitian_exceptional_point_ep2_coalescence_maximum
     {F : Type u} [OrderedField F] (g : F) (hg : (0 : F) < g) :
     (∀ s : ComplexExt F,
-      m184_epCharPoly g (2 * g) s = NonOrderedField.sq (s + ComplexExt.ofReal g)) ∧
+      mre_epCharPoly g (2 * g) s = NonOrderedField.sq (s + ComplexExt.ofReal g)) ∧
     (ComplexExt.ofReal g * ComplexExt.one + ComplexExt.ofReal g * ComplexExt.zero ≠
        ComplexExt.zero ∧
-     m184_epShiftedOp g (ComplexExt.one, ComplexExt.zero) ≠
+     mre_epShiftedOp g (ComplexExt.one, ComplexExt.zero) ≠
        (ComplexExt.zero, ComplexExt.zero) ∧
      ∀ uw : ComplexExt F × ComplexExt F,
-       m184_epShiftedOp g (m184_epShiftedOp g uw) = (ComplexExt.zero, ComplexExt.zero)) ∧
+       mre_epShiftedOp g (mre_epShiftedOp g uw) = (ComplexExt.zero, ComplexExt.zero)) ∧
     (∀ r : F, (1 : F) < r →
-      2 * g < m184_zenoGamma g r ∧ m184_slowRate g r < g) ∧
+      2 * g < mre_zenoGamma g r ∧ mre_slowRate g r < g) ∧
     (∀ gamma omega : F,
       (0 : F) < gamma → gamma < 2 * g →
       sq omega = sq g - sq (gamma / 2) →
-      m184_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero ∧
+      mre_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero ∧
       (0 : F) < gamma / 2 ∧
       gamma / 2 < g) := by
   have h_double : ∀ s : ComplexExt F,
-      m184_epCharPoly g (2 * g) s = NonOrderedField.sq (s + ComplexExt.ofReal g) := by
+      mre_epCharPoly g (2 * g) s = NonOrderedField.sq (s + ComplexExt.ofReal g) := by
     intro s
     have h_two_cg : ComplexExt.ofReal (2 * g) =
         ComplexExt.ofReal g + ComplexExt.ofReal g := by
@@ -1310,7 +1310,7 @@ theorem m184_nonhermitian_exceptional_point_ep2_coalescence_maximum
         rw [mul_zero, sub_zero]
       · show (0 : F) = g * 0 + (0 : F) * g
         rw [mul_zero, zero_mul, add_zero]
-    unfold m184_epCharPoly NonOrderedField.sq
+    unfold mre_epCharPoly NonOrderedField.sq
     rw [h_two_cg, h_sq_cg,
         NonOrderedField.right_distrib (ComplexExt.ofReal g) (ComplexExt.ofReal g) s,
         NonOrderedField.right_distrib s (ComplexExt.ofReal g) (s + ComplexExt.ofReal g),
@@ -1332,14 +1332,14 @@ theorem m184_nonhermitian_exceptional_point_ep2_coalescence_maximum
     rw [mul_one, mul_zero (0 : F), mul_zero g, sub_zero, sub_zero, add_zero] at h_re
     exact ne_of_gt hg h_re
   have h_pair_ne :
-      m184_epShiftedOp g (ComplexExt.one, ComplexExt.zero) ≠
+      mre_epShiftedOp g (ComplexExt.one, ComplexExt.zero) ≠
         (ComplexExt.zero, ComplexExt.zero) := by
     intro h_peq
     exact h_first_ne (congrArg Prod.fst h_peq)
   have h_jordan_sq : ∀ uw : ComplexExt F × ComplexExt F,
-      m184_epShiftedOp g (m184_epShiftedOp g uw) = (ComplexExt.zero, ComplexExt.zero) := by
+      mre_epShiftedOp g (mre_epShiftedOp g uw) = (ComplexExt.zero, ComplexExt.zero) := by
     intro uw
-    unfold m184_epShiftedOp
+    unfold mre_epShiftedOp
     have h_nil := p184c_nof_jordan_nilpotent (ComplexExt.ofReal g) uw.1 uw.2
     have h_fst :
         ComplexExt.ofReal g * (ComplexExt.ofReal g * uw.1 + ComplexExt.ofReal g * uw.2) +
@@ -1351,14 +1351,14 @@ theorem m184_nonhermitian_exceptional_point_ep2_coalescence_maximum
           ComplexExt.zero := h_nil.2
     rw [h_fst, h_snd]
   have h_over : ∀ r : F, (1 : F) < r →
-      2 * g < m184_zenoGamma g r ∧ m184_slowRate g r < g := by
+      2 * g < mre_zenoGamma g r ∧ mre_slowRate g r < g := by
     intro r hr
-    have h_gt2g : 2 * g < m184_zenoGamma g r := by
-      unfold m184_zenoGamma
+    have h_gt2g : 2 * g < mre_zenoGamma g r := by
+      unfold mre_zenoGamma
       rw [mul_comm 2 g]
       exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left (p184c_two_lt_r_add_inv hr) hg
-    have h_lt_g : m184_slowRate g r < g := by
-      unfold m184_slowRate
+    have h_lt_g : mre_slowRate g r < g := by
+      unfold mre_slowRate
       rw [div_eq_mul_inv]
       have hm : g * inv r < g * 1 :=
         _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left (p184c_inv_lt_one_of_one_lt hr) hg
@@ -1368,14 +1368,14 @@ theorem m184_nonhermitian_exceptional_point_ep2_coalescence_maximum
   have h_under : ∀ gamma omega : F,
       (0 : F) < gamma → gamma < 2 * g →
       sq omega = sq g - sq (gamma / 2) →
-      m184_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero ∧
+      mre_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero ∧
       (0 : F) < gamma / 2 ∧
       gamma / 2 < g := by
     intro gamma omega hgamma_pos hgamma_lt homega
     have h_half_sum : (gamma / 2) + (gamma / 2) = gamma := by
       rw [← _root_.AxiomaticCircuits.shared_485_p06_two_mul (gamma / 2), mul_comm 2 (gamma / 2)]
       exact _root_.AxiomaticCircuits.shared_948_p177e_div_mul_cancel gamma _root_.AxiomaticCircuits.two_ne_zero
-    have h_root : m184_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero := by
+    have h_root : mre_epCharPoly g gamma ⟨-(gamma / 2), omega⟩ = ComplexExt.zero := by
       apply ComplexExt.ext
       · show (((-(gamma / 2)) * (-(gamma / 2)) - omega * omega) +
               (gamma * (-(gamma / 2)) - (0 : F) * omega)) + sq g = 0
@@ -1467,10 +1467,10 @@ local instance p184d_ofNat140 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1
 
 
 /-- Series equivalent Fourier thermal conductance `1 / (1 / G1 + 1 / G2)`. -/
-def m184_seriesConductance {F : Type u} [OrderedField F] (G1 G2 : F) : F :=
+def mre_seriesConductance {F : Type u} [OrderedField F] (G1 G2 : F) : F :=
   (1 : F) / ((1 : F) / G1 + (1 : F) / G2)
 
-/-- **Theorem 184.7 (`m184_parallel_fourier_conductance_monotonicity_nogo`)**:
+/-- **Theorem 184.7 (`mre_parallel_fourier_conductance_monotonicity_nogo`)**:
     **Classical 2-Terminal Parallel & Series Fourier Conductance Monotonicity No-Go**:
     In any direct 2-node passive Fourier cooling network (`T_sink < T_target`):
     1. Adding strictly positive parallel conductance `0 < G_extra` to `0 < G_base` strictly
@@ -1479,7 +1479,7 @@ def m184_seriesConductance {F : Type u} [OrderedField F] (G1 G2 : F) : F :=
     2. Increasing series leg conductance `0 < G2_lo < G2_hi` in series with `0 < G1` strictly
        INCREASES equivalent conductance `1 / (1/G1 + 1/G2_lo) < 1 / (1/G1 + 1/G2_hi)` and
        series cooling flux. -/
-theorem m184_parallel_fourier_conductance_monotonicity_nogo
+theorem mre_parallel_fourier_conductance_monotonicity_nogo
     {F : Type u} [OrderedField F]
     (T_sink T_target G_base G_extra G1 G2_lo G2_hi : F)
     (h_dT : T_sink < T_target)
@@ -1489,9 +1489,9 @@ theorem m184_parallel_fourier_conductance_monotonicity_nogo
     (hG2_pos : (0 : F) < G2_lo)
     (hG2_lt : G2_lo < G2_hi) :
     G_base * (T_target - T_sink) < (G_base + G_extra) * (T_target - T_sink) ∧
-    m184_seriesConductance G1 G2_lo < m184_seriesConductance G1 G2_hi ∧
-    m184_seriesConductance G1 G2_lo * (T_target - T_sink) <
-      m184_seriesConductance G1 G2_hi * (T_target - T_sink) := by
+    mre_seriesConductance G1 G2_lo < mre_seriesConductance G1 G2_hi ∧
+    mre_seriesConductance G1 G2_lo * (T_target - T_sink) <
+      mre_seriesConductance G1 G2_hi * (T_target - T_sink) := by
   have _ : (0 : F) < G_base := h_base
   have h_drop_pos : (0 : F) < T_target - T_sink := _root_.AxiomaticCircuits.sub_pos_of_lt h_dT
   have h_g_lt : G_base < G_base + G_extra := by
@@ -1504,67 +1504,67 @@ theorem m184_parallel_fourier_conductance_monotonicity_nogo
   have h_r1_pos : (0 : F) < (1 : F) / G1 := _root_.AxiomaticCircuits.div_pos OrderedField.zero_lt_one hG1
   have h_r2_hi_pos : (0 : F) < (1 : F) / G2_hi := _root_.AxiomaticCircuits.div_pos OrderedField.zero_lt_one hG2_hi_pos
   have h_r2_lt : (1 : F) / G2_hi < (1 : F) / G2_lo :=
-    _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos hG2_pos hG2_lt
+    _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos hG2_pos hG2_lt
   have h_rsum_pos : (0 : F) < (1 : F) / G1 + (1 : F) / G2_hi := add_pos h_r1_pos h_r2_hi_pos
   have h_rsum_lt : (1 : F) / G1 + (1 : F) / G2_hi < (1 : F) / G1 + (1 : F) / G2_lo :=
     OrderedField.add_lt_add_left h_r2_lt ((1 : F) / G1)
-  have h_ser : m184_seriesConductance G1 G2_lo < m184_seriesConductance G1 G2_hi :=
-    _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos h_rsum_pos h_rsum_lt
+  have h_ser : mre_seriesConductance G1 G2_lo < mre_seriesConductance G1 G2_hi :=
+    _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos h_rsum_pos h_rsum_lt
   exact ⟨h_par, h_ser, _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_ser h_drop_pos⟩
 
 /-- Vertex `0 = C` (cold target plate) in the 4-node Wheatstone cooling bridge. -/
-def m184_vC : Fin 4 := castSuccFin (castSuccFin (castSuccFin (lastFin 0)))
+def mre_vC : Fin 4 := castSuccFin (castSuccFin (castSuccFin (lastFin 0)))
 /-- Vertex `1 = A` (upper intermediate node) in the 4-node Wheatstone cooling bridge. -/
-def m184_vA : Fin 4 := castSuccFin (castSuccFin (lastFin 1))
+def mre_vA : Fin 4 := castSuccFin (castSuccFin (lastFin 1))
 /-- Vertex `2 = B` (lower intermediate node) in the 4-node Wheatstone cooling bridge. -/
-def m184_vB : Fin 4 := castSuccFin (lastFin 2)
+def mre_vB : Fin 4 := castSuccFin (lastFin 2)
 /-- Vertex `3 = H` (hot rejection sink) in the 4-node Wheatstone cooling bridge. -/
-def m184_vH : Fin 4 := lastFin 3
+def mre_vH : Fin 4 := lastFin 3
 
 /-- Edge `0 : C → A` (active Peltier/caloric pump `Pi_p` + low back-leak `G_lo`). -/
-def m184_eCA : Fin 5 := castSuccFin m184_vC
+def mre_eCA : Fin 5 := castSuccFin mre_vC
 /-- Edge `1 : A → H` (high-conductance passive spreader `G_hi`). -/
-def m184_eAH : Fin 5 := castSuccFin m184_vA
+def mre_eAH : Fin 5 := castSuccFin mre_vA
 /-- Edge `2 : C → B` (high-conductance passive spreader `G_hi`). -/
-def m184_eCB : Fin 5 := castSuccFin m184_vB
+def mre_eCB : Fin 5 := castSuccFin mre_vB
 /-- Edge `3 : B → H` (active Peltier/caloric pump `Pi_p` + low back-leak `G_lo`). -/
-def m184_eBH : Fin 5 := castSuccFin m184_vH
+def mre_eBH : Fin 5 := castSuccFin mre_vH
 /-- Edge `4 : A → B` (passive Fourier thermal bridge strap `G_bridge ≥ 0`). -/
-def m184_eAB : Fin 5 := lastFin 4
+def mre_eAB : Fin 5 := lastFin 4
 
 /-- 4-vertex, 5-edge linked Wheatstone Cooling Bridge `CircuitGraph 4 5`
     (`0=C, 1=A, 2=B, 3=H`; edges `0:C→A, 1:A→H, 2:C→B, 3:B→H, 4:A→B`). -/
-def m184_braessLinkedGraph : CircuitGraph 4 5 where
+def mre_braessLinkedGraph : CircuitGraph 4 5 where
   src
-    | ⟨0, _⟩ => m184_vC
-    | ⟨1, _⟩ => m184_vA
-    | ⟨2, _⟩ => m184_vC
-    | ⟨3, _⟩ => m184_vB
-    | ⟨_ + 4, _⟩ => m184_vA
+    | ⟨0, _⟩ => mre_vC
+    | ⟨1, _⟩ => mre_vA
+    | ⟨2, _⟩ => mre_vC
+    | ⟨3, _⟩ => mre_vB
+    | ⟨_ + 4, _⟩ => mre_vA
   dst
-    | ⟨0, _⟩ => m184_vA
-    | ⟨1, _⟩ => m184_vH
-    | ⟨2, _⟩ => m184_vB
-    | ⟨3, _⟩ => m184_vH
-    | ⟨_ + 4, _⟩ => m184_vB
+    | ⟨0, _⟩ => mre_vA
+    | ⟨1, _⟩ => mre_vH
+    | ⟨2, _⟩ => mre_vB
+    | ⟨3, _⟩ => mre_vH
+    | ⟨_ + 4, _⟩ => mre_vB
 
 /-- 4-vertex, 4-edge cut Wheatstone Cooling Graph `CircuitGraph 4 4` obtained by severing
     the passive thermal bridge edge `4 : A → B`. -/
-def m184_braessCutGraph : CircuitGraph 4 4 where
+def mre_braessCutGraph : CircuitGraph 4 4 where
   src
-    | ⟨0, _⟩ => m184_vC
-    | ⟨1, _⟩ => m184_vA
-    | ⟨2, _⟩ => m184_vC
-    | ⟨_ + 3, _⟩ => m184_vB
+    | ⟨0, _⟩ => mre_vC
+    | ⟨1, _⟩ => mre_vA
+    | ⟨2, _⟩ => mre_vC
+    | ⟨_ + 3, _⟩ => mre_vB
   dst
-    | ⟨0, _⟩ => m184_vA
-    | ⟨1, _⟩ => m184_vH
-    | ⟨2, _⟩ => m184_vB
-    | ⟨_ + 3, _⟩ => m184_vH
+    | ⟨0, _⟩ => mre_vA
+    | ⟨1, _⟩ => mre_vH
+    | ⟨2, _⟩ => mre_vB
+    | ⟨_ + 3, _⟩ => mre_vH
 
-/-- `M177` graph morphism `m184_braessCutGraph ↪ m184_braessLinkedGraph` embedding the
+/-- `M177` graph morphism `mre_braessCutGraph ↪ mre_braessLinkedGraph` embedding the
     4-edge cut cooling topology into the 5-edge bridged topology. -/
-def m184_braessCutInclusion : m177_CircuitGraphHom_unbundled m184_braessCutGraph m184_braessLinkedGraph where
+def mre_braessCutInclusion : smc_CircuitGraphHom_unbundled mre_braessCutGraph mre_braessLinkedGraph where
   mapV := fun v => v
   mapE := castSuccFin
   comm_src := fun e => by
@@ -1584,52 +1584,52 @@ def m184_braessCutInclusion : m177_CircuitGraphHom_unbundled m184_braessCutGraph
     | ⟨_ + 4, h⟩ =>
       exact False.elim (not_lt_zero (pred_le_pred (pred_le_pred (pred_le_pred (pred_le_pred h)))))
 
-/-- Branch heat-flux 1-cochain on `m184_braessLinkedGraph` driven by coboundary temperature
-    drops `m175_nof_coboundary m184_braessLinkedGraph phi`. -/
-def m184_braessBranchFlux {F : Type u} [OrderedField F]
+/-- Branch heat-flux 1-cochain on `mre_braessLinkedGraph` driven by coboundary temperature
+    drops `nofFld_nof_coboundary mre_braessLinkedGraph phi`. -/
+def mre_braessBranchFlux {F : Type u} [OrderedField F]
     (Pi_p G_lo G_hi G_bridge : F) (phi : Fin 4 → F) : Fin 5 → F
-  | ⟨0, _⟩ => Pi_p + G_lo * m175_nof_coboundary m184_braessLinkedGraph phi m184_eCA
-  | ⟨1, _⟩ => G_hi * m175_nof_coboundary m184_braessLinkedGraph phi m184_eAH
-  | ⟨2, _⟩ => G_hi * m175_nof_coboundary m184_braessLinkedGraph phi m184_eCB
-  | ⟨3, _⟩ => Pi_p + G_lo * m175_nof_coboundary m184_braessLinkedGraph phi m184_eBH
-  | ⟨_ + 4, _⟩ => G_bridge * m175_nof_coboundary m184_braessLinkedGraph phi m184_eAB
+  | ⟨0, _⟩ => Pi_p + G_lo * nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eCA
+  | ⟨1, _⟩ => G_hi * nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eAH
+  | ⟨2, _⟩ => G_hi * nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eCB
+  | ⟨3, _⟩ => Pi_p + G_lo * nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eBH
+  | ⟨_ + 4, _⟩ => G_bridge * nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eAB
 
-/-- Branch heat-flux 1-cochain on the 4-edge cut graph `m184_braessCutGraph`. -/
-def m184_braessCutBranchFlux {F : Type u} [OrderedField F]
+/-- Branch heat-flux 1-cochain on the 4-edge cut graph `mre_braessCutGraph`. -/
+def mre_braessCutBranchFlux {F : Type u} [OrderedField F]
     (Pi_p G_lo G_hi : F) (phi : Fin 4 → F) : Fin 4 → F
-  | ⟨0, _⟩ => Pi_p + G_lo * m175_nof_coboundary m184_braessCutGraph phi m184_vC
-  | ⟨1, _⟩ => G_hi * m175_nof_coboundary m184_braessCutGraph phi m184_vA
-  | ⟨2, _⟩ => G_hi * m175_nof_coboundary m184_braessCutGraph phi m184_vB
-  | ⟨_ + 3, _⟩ => Pi_p + G_lo * m175_nof_coboundary m184_braessCutGraph phi m184_vH
+  | ⟨0, _⟩ => Pi_p + G_lo * nofFld_nof_coboundary mre_braessCutGraph phi mre_vC
+  | ⟨1, _⟩ => G_hi * nofFld_nof_coboundary mre_braessCutGraph phi mre_vA
+  | ⟨2, _⟩ => G_hi * nofFld_nof_coboundary mre_braessCutGraph phi mre_vB
+  | ⟨_ + 3, _⟩ => Pi_p + G_lo * nofFld_nof_coboundary mre_braessCutGraph phi mre_vH
 
 /-- Antisymmetric half-bridge temperature offset
     `delta = (Pi_p + (G_hi - G_lo) * (dT / 2)) / ((G_hi + G_lo) + 2 * G_bridge)`. -/
-def m184_braessDelta {F : Type u} [OrderedField F]
+def mre_braessDelta {F : Type u} [OrderedField F]
     (Pi_p G_lo G_hi dT G_bridge : F) : F :=
   (Pi_p + (G_hi - G_lo) * (dT / 2)) / ((G_hi + G_lo) + 2 * G_bridge)
 
-/-- Unique KCL-equilibrium 0-cochain node temperature potential on `m184_braessLinkedGraph`:
+/-- Unique KCL-equilibrium 0-cochain node temperature potential on `mre_braessLinkedGraph`:
     `phi C = T_C`, `phi A = (T_C + T_H)/2 + delta`, `phi B = (T_C + T_H)/2 - delta`, `phi H = T_H`. -/
-def m184_braessEquilPot {F : Type u} [OrderedField F]
+def mre_braessEquilPot {F : Type u} [OrderedField F]
     (T_C T_H Pi_p G_lo G_hi G_bridge : F) : Fin 4 → F
   | ⟨0, _⟩ => T_C
-  | ⟨1, _⟩ => (T_C + T_H) / 2 + m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
-  | ⟨2, _⟩ => (T_C + T_H) / 2 - m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
+  | ⟨1, _⟩ => (T_C + T_H) / 2 + mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
+  | ⟨2, _⟩ => (T_C + T_H) / 2 - mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
   | ⟨_ + 3, _⟩ => T_H
 
 /-- Closed-form net cold-plate heat extraction `J_cool(G_bridge) = J0 + J2`:
     `Pi_p + (G_hi - G_lo) * delta(G_bridge) - (G_hi + G_lo) * (dT / 2)`. -/
-def m184_braessCoolingFlux {F : Type u} [OrderedField F]
+def mre_braessCoolingFlux {F : Type u} [OrderedField F]
     (Pi_p G_lo G_hi dT G_bridge : F) : F :=
-  Pi_p + (G_hi - G_lo) * m184_braessDelta Pi_p G_lo G_hi dT G_bridge -
+  Pi_p + (G_hi - G_lo) * mre_braessDelta Pi_p G_lo G_hi dT G_bridge -
     (G_hi + G_lo) * (dT / 2)
 
 private theorem p184d_pullback_flux_agreement {F : Type u} [OrderedField F]
     (Pi_p G_lo G_hi G_bridge : F) (phi : Fin 4 → F) (e : Fin 4) :
-    m184_braessCutBranchFlux Pi_p G_lo G_hi
-        (m177_pullback0Cochain_b m184_braessCutInclusion phi) e =
-      m177_pullback1Cochain_b m184_braessCutInclusion
-        (m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi) e := by
+    mre_braessCutBranchFlux Pi_p G_lo G_hi
+        (smc_pullback0Cochain_b mre_braessCutInclusion phi) e =
+      smc_pullback1Cochain_b mre_braessCutInclusion
+        (mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi) e := by
   match e with
   | ⟨0, _⟩ => rfl
   | ⟨1, _⟩ => rfl
@@ -1642,18 +1642,18 @@ private theorem p184d_pullback_flux_agreement {F : Type u} [OrderedField F]
 
 private theorem p184d_equil_coboundaries {F : Type u} [OrderedField F]
     (T_C T_H Pi_p G_lo G_hi G_bridge : F) :
-    let phi := m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
+    let phi := mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
     let h := (T_H - T_C) / 2
-    let d := m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
-    m175_nof_coboundary m184_braessLinkedGraph phi m184_eCA = (-h) - d ∧
-    m175_nof_coboundary m184_braessLinkedGraph phi m184_eAH = d - h ∧
-    m175_nof_coboundary m184_braessLinkedGraph phi m184_eCB = d - h ∧
-    m175_nof_coboundary m184_braessLinkedGraph phi m184_eBH = (-h) - d ∧
-    m175_nof_coboundary m184_braessLinkedGraph phi m184_eAB = 2 * d := by
+    let d := mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
+    nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eCA = (-h) - d ∧
+    nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eAH = d - h ∧
+    nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eCB = d - h ∧
+    nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eBH = (-h) - d ∧
+    nofFld_nof_coboundary mre_braessLinkedGraph phi mre_eAB = 2 * d := by
   dsimp only
   let m := (T_C + T_H) / 2
   let h := (T_H - T_C) / 2
-  let d := m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
+  let d := mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
   have h_tc : T_C - m = -h := _root_.AxiomaticCircuits.shared_83_p183d1_tc_minus_mean T_C T_H
   have h_th : m - T_H = -h := _root_.AxiomaticCircuits.shared_887_p183d1_mean_minus_th T_C T_H
   have h0 : T_C - (m + d) = (-h) - d := by
@@ -1693,41 +1693,41 @@ private theorem p184d_equil_coboundaries {F : Type u} [OrderedField F]
 private theorem p184d_equil_kcl_and_cool {F : Type u} [OrderedField F]
     (T_C T_H Pi_p G_lo G_hi G_bridge : F)
     (h_denom_ne : (G_hi + G_lo) + 2 * G_bridge ≠ 0) :
-    let phi := m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
-    let J := m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi
-    J m184_eCA = J m184_eAH + J m184_eAB ∧
-    J m184_eCB + J m184_eAB = J m184_eBH ∧
-    J m184_eCA + J m184_eCB = m184_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) G_bridge := by
+    let phi := mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
+    let J := mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi
+    J mre_eCA = J mre_eAH + J mre_eAB ∧
+    J mre_eCB + J mre_eAB = J mre_eBH ∧
+    J mre_eCA + J mre_eCB = mre_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) G_bridge := by
   dsimp only
   let h := (T_H - T_C) / 2
-  let d := m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
+  let d := mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge
   have hcob := p184d_equil_coboundaries T_C T_H Pi_p G_lo G_hi G_bridge
   have hd_mul : ((G_hi + G_lo) + 2 * G_bridge) * d = Pi_p + (G_hi - G_lo) * h :=
     NonOrderedField.mul_div_cancel_left (Pi_p + (G_hi - G_lo) * h) h_denom_ne
-  have hJ0 : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge
-      (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) m184_eCA =
+  have hJ0 : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge
+      (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) mre_eCA =
       Pi_p + G_lo * ((-h) - d) := by
-    show Pi_p + G_lo * m175_nof_coboundary m184_braessLinkedGraph _ m184_eCA = _
+    show Pi_p + G_lo * nofFld_nof_coboundary mre_braessLinkedGraph _ mre_eCA = _
     rw [hcob.1]
-  have hJ1 : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge
-      (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) m184_eAH =
+  have hJ1 : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge
+      (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) mre_eAH =
       G_hi * (d - h) := by
-    show G_hi * m175_nof_coboundary m184_braessLinkedGraph _ m184_eAH = _
+    show G_hi * nofFld_nof_coboundary mre_braessLinkedGraph _ mre_eAH = _
     rw [hcob.2.1]
-  have hJ2 : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge
-      (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) m184_eCB =
+  have hJ2 : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge
+      (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) mre_eCB =
       G_hi * (d - h) := by
-    show G_hi * m175_nof_coboundary m184_braessLinkedGraph _ m184_eCB = _
+    show G_hi * nofFld_nof_coboundary mre_braessLinkedGraph _ mre_eCB = _
     rw [hcob.2.2.1]
-  have hJ3 : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge
-      (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) m184_eBH =
+  have hJ3 : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge
+      (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) mre_eBH =
       Pi_p + G_lo * ((-h) - d) := by
-    show Pi_p + G_lo * m175_nof_coboundary m184_braessLinkedGraph _ m184_eBH = _
+    show Pi_p + G_lo * nofFld_nof_coboundary mre_braessLinkedGraph _ mre_eBH = _
     rw [hcob.2.2.2.1]
-  have hJ4 : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge
-      (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) m184_eAB =
+  have hJ4 : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge
+      (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) mre_eAB =
       G_bridge * (2 * d) := by
-    show G_bridge * m175_nof_coboundary m184_braessLinkedGraph _ m184_eAB = _
+    show G_bridge * nofFld_nof_coboundary mre_braessLinkedGraph _ mre_eAB = _
     rw [hcob.2.2.2.2]
   have h_kcl_core : Pi_p + G_lo * ((-h) - d) = G_hi * (d - h) + G_bridge * (2 * d) := by
     apply add_right_cancel (c := G_lo * d + G_hi * h)
@@ -1757,8 +1757,8 @@ private theorem p184d_equil_kcl_and_cool {F : Type u} [OrderedField F]
         _ = ((G_hi + G_lo) + 2 * G_bridge) * d := (add_mul (G_hi + G_lo) (2 * G_bridge) d).symm
     rw [hlhs, hrhs, hd_mul]
   have h_cool : (Pi_p + G_lo * ((-h) - d)) + G_hi * (d - h) =
-                m184_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) G_bridge := by
-    unfold m184_braessCoolingFlux
+                mre_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) G_bridge := by
+    unfold mre_braessCoolingFlux
     change (Pi_p + G_lo * ((-h) - d)) + G_hi * (d - h) =
            (Pi_p + (G_hi - G_lo) * d) - (G_hi + G_lo) * h
     calc (Pi_p + G_lo * ((-h) - d)) + G_hi * (d - h)
@@ -1783,30 +1783,30 @@ private theorem p184d_equil_kcl_unique {F : Type u} [OrderedField F]
     (h_gsum_ne : G_hi + G_lo ≠ 0)
     (h_denom_ne : (G_hi + G_lo) + 2 * G_bridge ≠ 0)
     (phi : Fin 4 → F)
-    (hC : phi m184_vC = T_C)
-    (hH : phi m184_vH = T_H)
-    (hA : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eCA =
-          m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eAH +
-          m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eAB)
-    (hB : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eCB +
-          m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eAB =
-          m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eBH) :
-    phi m184_vA = (T_C + T_H) / 2 + m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge ∧
-    phi m184_vB = (T_C + T_H) / 2 - m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge := by
-  let phi_eq := m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
+    (hC : phi mre_vC = T_C)
+    (hH : phi mre_vH = T_H)
+    (hA : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eCA =
+          mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eAH +
+          mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eAB)
+    (hB : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eCB +
+          mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eAB =
+          mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eBH) :
+    phi mre_vA = (T_C + T_H) / 2 + mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge ∧
+    phi mre_vB = (T_C + T_H) / 2 - mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge := by
+  let phi_eq := mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
   have heq := p184d_equil_kcl_and_cool T_C T_H Pi_p G_lo G_hi G_bridge h_denom_ne
-  let A1 := phi m184_vA
-  let B1 := phi m184_vB
-  let A0 := phi_eq m184_vA
-  let B0 := phi_eq m184_vB
+  let A1 := phi mre_vA
+  let B1 := phi mre_vB
+  let A0 := phi_eq mre_vA
+  let B0 := phi_eq mre_vB
   let u := A1 - A0
   let v := B1 - B0
   have hA1_raw : Pi_p + G_lo * (T_C - A1) = G_hi * (A1 - T_H) + G_bridge * (A1 - B1) := by
-    have h0 : Pi_p + G_lo * (phi m184_vC - A1) = G_hi * (A1 - phi m184_vH) + G_bridge * (A1 - B1) := hA
+    have h0 : Pi_p + G_lo * (phi mre_vC - A1) = G_hi * (A1 - phi mre_vH) + G_bridge * (A1 - B1) := hA
     rw [hC, hH] at h0
     exact h0
   have hB1_raw : G_hi * (T_C - B1) + G_bridge * (A1 - B1) = Pi_p + G_lo * (B1 - T_H) := by
-    have h0 : G_hi * (phi m184_vC - B1) + G_bridge * (A1 - B1) = Pi_p + G_lo * (B1 - phi m184_vH) := hB
+    have h0 : G_hi * (phi mre_vC - B1) + G_bridge * (A1 - B1) = Pi_p + G_lo * (B1 - phi mre_vH) := hB
     rw [hC, hH] at h0
     exact h0
   have hA0_raw : Pi_p + G_lo * (T_C - A0) = G_hi * (A0 - T_H) + G_bridge * (A0 - B0) := heq.1
@@ -1920,10 +1920,10 @@ private theorem p184d_equil_kcl_unique {F : Type u} [OrderedField F]
   exact ⟨sub_eq_zero_iff.mp hu0, sub_eq_zero_iff.mp hv0⟩
 
 private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
-    m184_braessCoolingFlux (11 : F) 1 10 4 11 = -(34 : F) / 11 ∧
-    m184_braessCoolingFlux (11 : F) 1 10 4 11 < 0 ∧
-    m184_braessCoolingFlux (11 : F) 1 10 4 0 = (140 : F) / 11 ∧
-    (0 : F) < m184_braessCoolingFlux (11 : F) 1 10 4 0 := by
+    mre_braessCoolingFlux (11 : F) 1 10 4 11 = -(34 : F) / 11 ∧
+    mre_braessCoolingFlux (11 : F) 1 10 4 11 < 0 ∧
+    mre_braessCoolingFlux (11 : F) 1 10 4 0 = (140 : F) / 11 ∧
+    (0 : F) < mre_braessCoolingFlux (11 : F) 1 10 4 0 := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := _root_.AxiomaticCircuits.two_pos
   have h3 : (0 : F) < 3 := add_pos h2 h1
@@ -2117,9 +2117,9 @@ private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
   have h_den11 : ((10 : F) + 1) + 2 * 11 = (3 : F) * 11 := by
     change (11 : F) + 2 * 11 = 3 * 11
     rw [_root_.AxiomaticCircuits.shared_485_p06_two_mul 11, h_3_mul 11, add_assoc (11 : F) 11 11]
-  have h_9_delta11 : ((10 : F) - 1) * m184_braessDelta (11 : F) 1 10 4 11 =
+  have h_9_delta11 : ((10 : F) - 1) * mre_braessDelta (11 : F) 1 10 4 11 =
                      ((3 : F) * ((34 : F) - 5)) / 11 := by
-    unfold m184_braessDelta
+    unfold mre_braessDelta
     rw [h_4_div_2, h_num, h_10_sub_1, h_den11]
     apply (NonOrderedField.eq_div_iff_mul_eq h11_ne).mpr
     apply NonOrderedField.eq_of_mul_left_cancel h3_ne
@@ -2131,8 +2131,8 @@ private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
       _ = ((3 : F) * 3) * ((34 : F) - 5) := by
         rw [NonOrderedField.mul_div_cancel_left _ h33_ne]
       _ = (3 : F) * ((3 : F) * ((34 : F) - 5)) := mul_assoc 3 3 _
-  have h_conn_eq : m184_braessCoolingFlux (11 : F) 1 10 4 11 = -(34 : F) / 11 := by
-    unfold m184_braessCoolingFlux
+  have h_conn_eq : mre_braessCoolingFlux (11 : F) 1 10 4 11 = -(34 : F) / 11 := by
+    unfold mre_braessCoolingFlux
     rw [h_9_delta11, h_4_div_2]
     change ((11 : F) + ((3 : F) * ((34 : F) - 5)) / 11) - (11 : F) * 2 = (-(34 : F)) / 11
     apply (NonOrderedField.eq_div_iff_mul_eq h11_ne).mpr
@@ -2152,7 +2152,7 @@ private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
             ← add_assoc ((11 : F) * 11) (-((11 : F) * 11)) (-((11 : F) * 11)),
             add_neg_cancel, zero_add, ← sub_eq_add_neg]
       _ = -(34 : F) := h_core_conn
-  have h_conn_neg : m184_braessCoolingFlux (11 : F) 1 10 4 11 < 0 := by
+  have h_conn_neg : mre_braessCoolingFlux (11 : F) 1 10 4 11 < 0 := by
     rw [h_conn_eq]
     change (-(34 : F)) / 11 < 0
     rw [_root_.AxiomaticCircuits.ord_neg_div]
@@ -2161,8 +2161,8 @@ private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
   have h_den0 : ((10 : F) + 1) + 2 * 0 = 11 := by
     rw [mul_zero, add_zero]
     rfl
-  have h_cut_eq : m184_braessCoolingFlux (11 : F) 1 10 4 0 = (140 : F) / 11 := by
-    unfold m184_braessCoolingFlux m184_braessDelta
+  have h_cut_eq : mre_braessCoolingFlux (11 : F) 1 10 4 0 = (140 : F) / 11 := by
+    unfold mre_braessCoolingFlux mre_braessDelta
     rw [h_4_div_2, h_num, h_den0, h_10_sub_1]
     change ((11 : F) + ((3 : F) * 3) * (((34 : F) - 5) / 11)) - (11 : F) * 2 = (140 : F) / 11
     apply (NonOrderedField.eq_div_iff_mul_eq h11_ne).mpr
@@ -2189,17 +2189,17 @@ private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
             ← add_assoc ((11 : F) * 11) (-((11 : F) * 11)) (-((11 : F) * 11)),
             add_neg_cancel, zero_add, ← sub_eq_add_neg]
       _ = 140 := h_core_cut
-  have h_cut_pos : (0 : F) < m184_braessCoolingFlux (11 : F) 1 10 4 0 := by
+  have h_cut_pos : (0 : F) < mre_braessCoolingFlux (11 : F) 1 10 4 0 := by
     rw [h_cut_eq]
     exact _root_.AxiomaticCircuits.div_pos h140 h11
   exact ⟨h_conn_eq, h_conn_neg, h_cut_eq, h_cut_pos⟩
 
-/-- **Theorem 184.8 (`m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost`)**:
+/-- **Theorem 184.8 (`mre_cochain_pullback_thermal_braess_paradox_link_cutting_boost`)**:
     **`M177` Cochain-Pullback Emergent Thermal Braess Paradox — Severing a Strictly Passive
     Positive-Conductance Bridge Flips Active Heating (`-34/11 W`) Into Sub-Ambient Cooling (`+140/11 W`)**:
-    On the 4-vertex, 5-edge Wheatstone Cooling Bridge `m184_braessLinkedGraph` and 4-edge cut
-    graph `m184_braessCutGraph` connected by `m184_braessCutInclusion`:
-    (a) `m177_cochain_pullback_naturality_b` holds identically across all 4 cut edges;
+    On the 4-vertex, 5-edge Wheatstone Cooling Bridge `mre_braessLinkedGraph` and 4-edge cut
+    graph `mre_braessCutGraph` connected by `mre_braessCutInclusion`:
+    (a) `smc_cochain_pullback_naturality_b` holds identically across all 4 cut edges;
     (b) Interior KCL at `A` (`J0 = J1 + J4`) and `B` (`J2 + J4 = J3`) with `phi C = T_C`,
         `phi H = T_H` (`0 ≤ T_H - T_C`, `0 < Pi_p`, `0 < G_lo < G_hi`, `0 ≤ G_bridge`) admits
         the unique constructive solution `phi A = (T_C + T_H)/2 + delta`,
@@ -2210,7 +2210,7 @@ private theorem p184d_witness_sign_reversal {F : Type u} [OrderedField F] :
     (d) **Sign-Reversal Witness (`G_hi = 10, G_lo = 1, Pi_p = 11, dT = 4`)**:
         `J_cool 11 = -(34 : F) / 11 < 0` (heating failure) vs `J_cool 0 = (140 : F) / 11 > 0`
         (net sub-ambient cooling restored solely by cutting a passive Fourier conductor!). -/
-theorem m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost
+theorem mre_cochain_pullback_thermal_braess_paradox_link_cutting_boost
     {F : Type u} [OrderedField F]
     (T_C T_H Pi_p G_lo G_hi G_bridge : F)
     (h_glo : (0 : F) < G_lo)
@@ -2219,40 +2219,40 @@ theorem m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost
     (h_dT : (0 : F) ≤ T_H - T_C)
     (h_gbr_nn : (0 : F) ≤ G_bridge) :
     let dT := T_H - T_C
-    let phi_eq := m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
-    let J_eq := m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi_eq
-    -- (a) M177 cochain pullback naturality & 4-edge cut flux pullback across m184_braessCutInclusion
+    let phi_eq := mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge
+    let J_eq := mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi_eq
+    -- (a) M177 cochain pullback naturality & 4-edge cut flux pullback across mre_braessCutInclusion
     (∀ (phi : Fin 4 → F) (e : Fin 4),
-      m175_nof_coboundary m184_braessCutGraph (m177_pullback0Cochain_b m184_braessCutInclusion phi) e =
-        m177_pullback1Cochain_b m184_braessCutInclusion (m175_nof_coboundary m184_braessLinkedGraph phi) e) ∧
+      nofFld_nof_coboundary mre_braessCutGraph (smc_pullback0Cochain_b mre_braessCutInclusion phi) e =
+        smc_pullback1Cochain_b mre_braessCutInclusion (nofFld_nof_coboundary mre_braessLinkedGraph phi) e) ∧
     (∀ (phi : Fin 4 → F) (e : Fin 4),
-      m184_braessCutBranchFlux Pi_p G_lo G_hi (m177_pullback0Cochain_b m184_braessCutInclusion phi) e =
-        m177_pullback1Cochain_b m184_braessCutInclusion (m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi) e) ∧
+      mre_braessCutBranchFlux Pi_p G_lo G_hi (smc_pullback0Cochain_b mre_braessCutInclusion phi) e =
+        smc_pullback1Cochain_b mre_braessCutInclusion (mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi) e) ∧
     -- (b) Positive delta, interior KCL existence & uniqueness at A and B, and Second-Law bridge passivity
-    (0 : F) < m184_braessDelta Pi_p G_lo G_hi dT G_bridge ∧
-    J_eq m184_eCA = J_eq m184_eAH + J_eq m184_eAB ∧
-    J_eq m184_eCB + J_eq m184_eAB = J_eq m184_eBH ∧
+    (0 : F) < mre_braessDelta Pi_p G_lo G_hi dT G_bridge ∧
+    J_eq mre_eCA = J_eq mre_eAH + J_eq mre_eAB ∧
+    J_eq mre_eCB + J_eq mre_eAB = J_eq mre_eBH ∧
     (∀ (phi : Fin 4 → F),
-      phi m184_vC = T_C →
-      phi m184_vH = T_H →
-      m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eCA =
-        m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eAH +
-        m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eAB →
-      m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eCB +
-        m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eAB =
-        m184_braessBranchFlux Pi_p G_lo G_hi G_bridge phi m184_eBH →
-      phi m184_vA = (T_C + T_H) / 2 + m184_braessDelta Pi_p G_lo G_hi dT G_bridge ∧
-      phi m184_vB = (T_C + T_H) / 2 - m184_braessDelta Pi_p G_lo G_hi dT G_bridge) ∧
-    ((0 : F) < G_bridge → (0 : F) < J_eq m184_eAB * (phi_eq m184_vA - phi_eq m184_vB)) ∧
+      phi mre_vC = T_C →
+      phi mre_vH = T_H →
+      mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eCA =
+        mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eAH +
+        mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eAB →
+      mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eCB +
+        mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eAB =
+        mre_braessBranchFlux Pi_p G_lo G_hi G_bridge phi mre_eBH →
+      phi mre_vA = (T_C + T_H) / 2 + mre_braessDelta Pi_p G_lo G_hi dT G_bridge ∧
+      phi mre_vB = (T_C + T_H) / 2 - mre_braessDelta Pi_p G_lo G_hi dT G_bridge) ∧
+    ((0 : F) < G_bridge → (0 : F) < J_eq mre_eAB * (phi_eq mre_vA - phi_eq mre_vB)) ∧
     -- (c) Emergent Thermal Braess Paradox: cutting any G_bridge > 0 -> 0 strictly increases cooling flux
-    J_eq m184_eCA + J_eq m184_eCB = m184_braessCoolingFlux Pi_p G_lo G_hi dT G_bridge ∧
+    J_eq mre_eCA + J_eq mre_eCB = mre_braessCoolingFlux Pi_p G_lo G_hi dT G_bridge ∧
     ((0 : F) < G_bridge →
-      m184_braessCoolingFlux Pi_p G_lo G_hi dT G_bridge < m184_braessCoolingFlux Pi_p G_lo G_hi dT 0) ∧
+      mre_braessCoolingFlux Pi_p G_lo G_hi dT G_bridge < mre_braessCoolingFlux Pi_p G_lo G_hi dT 0) ∧
     -- (d) Sign-reversal heating-to-cooling rational witness (G_hi = 10, G_lo = 1, Pi_p = 11, dT = 4)
-    m184_braessCoolingFlux (11 : F) 1 10 4 11 = -(34 : F) / 11 ∧
-    m184_braessCoolingFlux (11 : F) 1 10 4 11 < 0 ∧
-    m184_braessCoolingFlux (11 : F) 1 10 4 0 = (140 : F) / 11 ∧
-    (0 : F) < m184_braessCoolingFlux (11 : F) 1 10 4 0 := by
+    mre_braessCoolingFlux (11 : F) 1 10 4 11 = -(34 : F) / 11 ∧
+    mre_braessCoolingFlux (11 : F) 1 10 4 11 < 0 ∧
+    mre_braessCoolingFlux (11 : F) 1 10 4 0 = (140 : F) / 11 ∧
+    (0 : F) < mre_braessCoolingFlux (11 : F) 1 10 4 0 := by
   dsimp only
   have h2 : (0 : F) < 2 := _root_.AxiomaticCircuits.two_pos
   have h_ghi_pos : (0 : F) < G_hi := OrderedField.lt_trans h_glo h_ghi_gt
@@ -2266,35 +2266,35 @@ theorem m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost
   have h_half_dT_nn : (0 : F) ≤ (T_H - T_C) / 2 := _root_.AxiomaticCircuits.shared_715_p05_div_nonneg h_dT h2
   have h_num_pos : (0 : F) < Pi_p + (G_hi - G_lo) * ((T_H - T_C) / 2) :=
     add_pos_of_pos_of_nonneg h_pi (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt h_gdiff_pos) h_half_dT_nn)
-  have h_delta_pos : (0 : F) < m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge :=
+  have h_delta_pos : (0 : F) < mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge :=
     _root_.AxiomaticCircuits.div_pos h_num_pos h_denom_pos
   have h_kcl := p184d_equil_kcl_and_cool T_C T_H Pi_p G_lo G_hi G_bridge h_denom_ne
   have h_cob := p184d_equil_coboundaries T_C T_H Pi_p G_lo G_hi G_bridge
   have h_passive_bridge :
       (0 : F) < G_bridge →
-      (0 : F) < m184_braessBranchFlux Pi_p G_lo G_hi G_bridge
-          (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) m184_eAB *
-        (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge m184_vA -
-         m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge m184_vB) := by
+      (0 : F) < mre_braessBranchFlux Pi_p G_lo G_hi G_bridge
+          (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) mre_eAB *
+        (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge mre_vA -
+         mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge mre_vB) := by
     intro hgbr_pos
-    have h_ab : m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge m184_vA -
-                m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge m184_vB =
-                2 * m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge := h_cob.2.2.2.2
-    have h_j4 : m184_braessBranchFlux Pi_p G_lo G_hi G_bridge
-                (m184_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) m184_eAB =
-                G_bridge * (2 * m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge) := by
-      show G_bridge * m175_nof_coboundary m184_braessLinkedGraph _ m184_eAB = _
+    have h_ab : mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge mre_vA -
+                mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge mre_vB =
+                2 * mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge := h_cob.2.2.2.2
+    have h_j4 : mre_braessBranchFlux Pi_p G_lo G_hi G_bridge
+                (mre_braessEquilPot T_C T_H Pi_p G_lo G_hi G_bridge) mre_eAB =
+                G_bridge * (2 * mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge) := by
+      show G_bridge * nofFld_nof_coboundary mre_braessLinkedGraph _ mre_eAB = _
       rw [h_cob.2.2.2.2]
     rw [h_j4, h_ab]
-    have h_2d_pos : (0 : F) < 2 * m184_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge :=
+    have h_2d_pos : (0 : F) < 2 * mre_braessDelta Pi_p G_lo G_hi (T_H - T_C) G_bridge :=
       OrderedField.mul_pos h2 h_delta_pos
     exact OrderedField.mul_pos (OrderedField.mul_pos hgbr_pos h_2d_pos) h_2d_pos
   have h_braess_boost :
       (0 : F) < G_bridge →
-      m184_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) G_bridge <
-        m184_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) 0 := by
+      mre_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) G_bridge <
+        mre_braessCoolingFlux Pi_p G_lo G_hi (T_H - T_C) 0 := by
     intro hgbr_pos
-    unfold m184_braessCoolingFlux m184_braessDelta
+    unfold mre_braessCoolingFlux mre_braessDelta
     have h_den0_eq : (G_hi + G_lo) + 2 * (0 : F) = G_hi + G_lo := by
       rw [mul_zero, add_zero]
     rw [h_den0_eq]
@@ -2314,7 +2314,7 @@ theorem m184_cochain_pullback_thermal_braess_paradox_link_cutting_boost
     rw [← sub_eq_add_neg, ← sub_eq_add_neg] at h_sub1
     exact h_sub1
   have h_wit := p184d_witness_sign_reversal (F := F)
-  exact ⟨fun phi e => m177_cochain_pullback_naturality_b m184_braessCutInclusion phi e,
+  exact ⟨fun phi e => smc_cochain_pullback_naturality_b mre_braessCutInclusion phi e,
          p184d_pullback_flux_agreement Pi_p G_lo G_hi G_bridge,
          h_delta_pos,
          h_kcl.1,
@@ -2346,14 +2346,14 @@ section M184PartEKapitzaZeroDCInteriorCooling
 
 
 
-/-- **Theorem 184.9 (`m184_static_conductance_ac_joule_interior_heating_nogo`)**:
+/-- **Theorem 184.9 (`mre_static_conductance_ac_joule_interior_heating_nogo`)**:
     **Static-Conductance Zero-DC AC Joule Interior Heating No-Go**:
     An interior node at `T_mid` coupled between two equal-temperature ambient walls
     (`T_L = T_amb`, `T_R = T_amb`) across static positive thermal conductances `0 < G_L`, `0 < G_R`
     and driven by any 4-tick AC current `[i0, i1, i2, i3]` across `0 < R_esr`—even under exact
     zero DC current `((i0 + i1) + i2) + i3 = 0`—satisfies `T_amb ≤ T_mid`, and strictly
     `T_amb < T_mid` whenever `i0 ≠ 0` (static conductances can ONLY heat the interior, NEVER cool it). -/
-theorem m184_static_conductance_ac_joule_interior_heating_nogo
+theorem mre_static_conductance_ac_joule_interior_heating_nogo
     {F : Type u} [OrderedField F]
     (T_mid T_amb G_L G_R R_esr i0 i1 i2 i3 : F)
     (hGL : (0 : F) < G_L)
@@ -2393,7 +2393,7 @@ theorem m184_static_conductance_ac_joule_interior_heating_nogo
       _ = inv (G_L + G_R) * ((R_esr / (4 : F)) * (sq i0 + ((sq i1 + sq i2) + sq ((i0 + i1) + i2)))) := by
         rw [h_bal_fact, h_sum_reassoc]
   refine ⟨?_, ?_⟩
-  · apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+  · apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
     rw [h_diff_eq]
     exact _root_.AxiomaticCircuits.mul_nonneg (le_of_lt hG_inv_pos)
       (_root_.AxiomaticCircuits.mul_nonneg (le_of_lt hR4_pos) (add_nonneg (sq_nonneg i0) h_rest_nn))
@@ -2405,7 +2405,7 @@ theorem m184_static_conductance_ac_joule_interior_heating_nogo
 
 /-- Symmetric zero-DC centered `GF5` Galois tap map:
     `0 ↦ 0, 1 ↦ +1, 2 ↦ +2, 3 ↦ -2, 4 ↦ -1`. -/
-def m184_kapitzaTap {F : Type u} [OrderedField F] : GF5 → F
+def mre_kapitzaTap {F : Type u} [OrderedField F] : GF5 → F
   | .z0 => 0
   | .z1 => 1
   | .z2 => 2
@@ -2413,7 +2413,7 @@ def m184_kapitzaTap {F : Type u} [OrderedField F] : GF5 → F
   | .z4 => -(1 : F)
 
 /-- Exact multiplication in `GF5` (`𝔽₅`). -/
-def m184_kapitzaMul : GF5 → GF5 → GF5
+def mre_kapitzaMul : GF5 → GF5 → GF5
   | .z0, _ => .z0
   | _, .z0 => .z0
   | .z1, y => y
@@ -2429,48 +2429,48 @@ def m184_kapitzaMul : GF5 → GF5 → GF5
   | .z4, .z4 => .z1
 
 /-- Period-4 Galois generator orbit `3^(t mod 4) mod 5 ∈ [1, 3, 4, 2]`. -/
-def m184_kapitzaPow3 : Nat → GF5
+def mre_kapitzaPow3 : Nat → GF5
   | 0 => .z1
   | 1 => .z3
   | 2 => .z4
   | 3 => .z2
-  | t + 4 => m184_kapitzaPow3 t
+  | t + 4 => mre_kapitzaPow3 t
 
 /-- Quadrature-shifted phase multiplier `2 * x mod 5` in `GF5`. -/
-def m184_kapitzaDouble (x : GF5) : GF5 :=
-  m184_kapitzaMul .z2 x
+def mre_kapitzaDouble (x : GF5) : GF5 :=
+  mre_kapitzaMul .z2 x
 
 /-- `GF5` 4-tick Galois traveling wave `w(t, x) = tap(3^t * x mod 5)`. -/
-def m184_kapitzaWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
-  m184_kapitzaTap (m184_kapitzaMul (m184_kapitzaPow3 t) x)
+def mre_kapitzaWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
+  mre_kapitzaTap (mre_kapitzaMul (mre_kapitzaPow3 t) x)
 
 /-- Modulated thermal conductance to each symmetric ambient wall at tick `t`:
     `G_wall(t, x) = G0 + g_mod * (V0 * w(t, 2x))`. -/
-def m184_kapitzaWallCond {F : Type u} [OrderedField F]
+def mre_kapitzaWallCond {F : Type u} [OrderedField F]
     (G0 g_mod V0 : F) (t : Nat) (x : GF5) : F :=
-  G0 + g_mod * (V0 * m184_kapitzaWave t (m184_kapitzaDouble x))
+  G0 + g_mod * (V0 * mre_kapitzaWave t (mre_kapitzaDouble x))
 
 /-- Interior electrocaloric node temperature at tick `t` (phased on depolarization difference
     `w(t, x) - w(t + 1, x)` so positive `g_mod * k_ec` pumps heat outward into both walls):
     `T_node(t, x) = T_mid + (k_ec * V0) * (w(t, x) - w(t + 1, x))`. -/
-def m184_kapitzaNodeTemp {F : Type u} [OrderedField F]
+def mre_kapitzaNodeTemp {F : Type u} [OrderedField F]
     (T_mid k_ec V0 : F) (t : Nat) (x : GF5) : F :=
-  T_mid + (k_ec * V0) * (m184_kapitzaWave t x - m184_kapitzaWave (t + 1) x)
+  T_mid + (k_ec * V0) * (mre_kapitzaWave t x - mre_kapitzaWave (t + 1) x)
 
 /-- Microscopic 4-tick cycle-averaged Fourier heat flux pumped OUT of the interior node into ONE
     ambient wall (`T_amb`): `q_wall = (1/4) * ∑_{t=0}^3 G_wall(t, x) * (T_node(t, x) - T_amb)`. -/
-def m184_kapitzaSingleWallAvgOutflow {F : Type u} [OrderedField F]
+def mre_kapitzaSingleWallAvgOutflow {F : Type u} [OrderedField F]
     (G0 g_mod V0 T_mid k_ec T_amb : F) (x : GF5) : F :=
-  (((m184_kapitzaWallCond G0 g_mod V0 0 x * (m184_kapitzaNodeTemp T_mid k_ec V0 0 x - T_amb) +
-     m184_kapitzaWallCond G0 g_mod V0 1 x * (m184_kapitzaNodeTemp T_mid k_ec V0 1 x - T_amb)) +
-    m184_kapitzaWallCond G0 g_mod V0 2 x * (m184_kapitzaNodeTemp T_mid k_ec V0 2 x - T_amb)) +
-   m184_kapitzaWallCond G0 g_mod V0 3 x * (m184_kapitzaNodeTemp T_mid k_ec V0 3 x - T_amb)) / (4 : F)
+  (((mre_kapitzaWallCond G0 g_mod V0 0 x * (mre_kapitzaNodeTemp T_mid k_ec V0 0 x - T_amb) +
+     mre_kapitzaWallCond G0 g_mod V0 1 x * (mre_kapitzaNodeTemp T_mid k_ec V0 1 x - T_amb)) +
+    mre_kapitzaWallCond G0 g_mod V0 2 x * (mre_kapitzaNodeTemp T_mid k_ec V0 2 x - T_amb)) +
+   mre_kapitzaWallCond G0 g_mod V0 3 x * (mre_kapitzaNodeTemp T_mid k_ec V0 3 x - T_amb)) / (4 : F)
 
 /-- 4-tick cycle-averaged AC Joule ESR dissipation:
     `P_esr = R_esr * I0² * (w(0,x)² + w(1,x)² + w(2,x)² + w(3,x)²) / 4`. -/
-def m184_kapitzaAcEsrLoss {F : Type u} [OrderedField F]
+def mre_kapitzaAcEsrLoss {F : Type u} [OrderedField F]
     (R_esr I0 : F) (x : GF5) : F :=
-  let w := m184_kapitzaWave (F := F)
+  let w := mre_kapitzaWave (F := F)
   R_esr * sq I0 * (((sq (w 0 x) + sq (w 1 x)) + sq (w 2 x)) + sq (w 3 x)) / (4 : F)
 
 private theorem p184e_cyclic4_rot1 {F : Type u} [OrderedField F] (a b c d : F) :
@@ -2516,13 +2516,13 @@ private theorem p184e_base_sq_ten {F : Type u} [OrderedField F] :
   have hsm2 : sq (-(2 : F)) = (4 : F) := by
     unfold sq
     rw [neg_mul_neg]
-    exact _root_.AxiomaticCircuits.m64_sq_two
-  rw [hs1, hsm2, hsm1, _root_.AxiomaticCircuits.m64_sq_two, p184e_one_add_four_eq_five,
+    exact _root_.AxiomaticCircuits.tEff_sq_two
+  rw [hs1, hsm2, hsm1, _root_.AxiomaticCircuits.tEff_sq_two, p184e_one_add_four_eq_five,
       add_assoc (5 : F) (1 : F) (4 : F), p184e_one_add_four_eq_five, p184e_two_mul_five_eq]
 
 private theorem p184e_gf5_dc_zero {F : Type u} [OrderedField F]
     (y : GF5) :
-    let w := m184_kapitzaWave (F := F)
+    let w := mre_kapitzaWave (F := F)
     ((w 0 y + w 1 y) + w 2 y) + w 3 y = 0 := by
   cases y with
   | z0 =>
@@ -2544,7 +2544,7 @@ private theorem p184e_gf5_dc_zero {F : Type u} [OrderedField F]
 
 private theorem p184e_gf5_sq_ten {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0) :
-    let w := m184_kapitzaWave (F := F)
+    let w := mre_kapitzaWave (F := F)
     ((sq (w 0 x) + sq (w 1 x)) + sq (w 2 x)) + sq (w 3 x) = (2 : F) * (5 : F) := by
   cases x with
   | z0 => exact False.elim (hx rfl)
@@ -2564,8 +2564,8 @@ private theorem p184e_gf5_sq_ten {F : Type u} [OrderedField F]
 
 private theorem p184e_gf5_kapitza_corr_pos {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0) :
-    let w := m184_kapitzaWave (F := F)
-    let x2 := m184_kapitzaDouble x
+    let w := mre_kapitzaWave (F := F)
+    let x2 := mre_kapitzaDouble x
     ((w 0 x2 * (w 0 x - w 1 x) + w 1 x2 * (w 1 x - w 2 x)) +
       w 2 x2 * (w 2 x - w 3 x)) + w 3 x2 * (w 3 x - w 0 x) = (2 : F) * (5 : F) := by
   cases x with
@@ -2609,23 +2609,23 @@ private theorem p184e_neg_sub {F : Type u} [OrderedField F] (a b : F) :
 
 private theorem p184e_gf5_kapitza_corr_fwd_neg {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0) :
-    let w := m184_kapitzaWave (F := F)
-    let x2 := m184_kapitzaDouble x
+    let w := mre_kapitzaWave (F := F)
+    let x2 := mre_kapitzaDouble x
     ((w 0 x2 * (w 1 x - w 0 x) + w 1 x2 * (w 2 x - w 1 x)) +
       w 2 x2 * (w 3 x - w 2 x)) + w 3 x2 * (w 0 x - w 3 x) = -((2 : F) * (5 : F)) := by
   dsimp only
-  rw [p184e_neg_sub (m184_kapitzaWave 0 x) (m184_kapitzaWave 1 x),
-      p184e_neg_sub (m184_kapitzaWave 1 x) (m184_kapitzaWave 2 x),
-      p184e_neg_sub (m184_kapitzaWave 2 x) (m184_kapitzaWave 3 x),
-      p184e_neg_sub (m184_kapitzaWave 3 x) (m184_kapitzaWave 0 x),
+  rw [p184e_neg_sub (mre_kapitzaWave 0 x) (mre_kapitzaWave 1 x),
+      p184e_neg_sub (mre_kapitzaWave 1 x) (mre_kapitzaWave 2 x),
+      p184e_neg_sub (mre_kapitzaWave 2 x) (mre_kapitzaWave 3 x),
+      p184e_neg_sub (mre_kapitzaWave 3 x) (mre_kapitzaWave 0 x),
       mul_neg, mul_neg, mul_neg, mul_neg,
       ← neg_add, ← neg_add, ← neg_add,
       p184e_gf5_kapitza_corr_pos x hx]
 
 private theorem p184e_wronskian_five_all_ticks {F : Type u} [OrderedField F]
     (x : GF5) (hx : x ≠ GF5.z0) (t : Nat) :
-    let w := m184_kapitzaWave (F := F)
-    let x2 := m184_kapitzaDouble x
+    let w := mre_kapitzaWave (F := F)
+    let x2 := mre_kapitzaDouble x
     w t x * w (t + 1) x2 - w (t + 1) x * w t x2 = (5 : F) := by
   have hw_a : (1 : F) * (1 : F) - (-(2 : F)) * (2 : F) = (5 : F) := by
     rw [one_mul, neg_mul, sub_eq_add_neg, neg_neg, ← _root_.AxiomaticCircuits.shared_252_p06_four_eq_two_mul_two]
@@ -2640,8 +2640,8 @@ private theorem p184e_wronskian_five_all_ticks {F : Type u} [OrderedField F]
     rw [mul_neg, mul_one, sub_eq_add_neg, neg_neg, ← _root_.AxiomaticCircuits.shared_252_p06_four_eq_two_mul_two]
     rfl
   let rec go (n : Nat) :
-      m184_kapitzaWave (F := F) n x * m184_kapitzaWave (n + 1) (m184_kapitzaDouble x) -
-      m184_kapitzaWave (n + 1) x * m184_kapitzaWave n (m184_kapitzaDouble x) = (5 : F) := by
+      mre_kapitzaWave (F := F) n x * mre_kapitzaWave (n + 1) (mre_kapitzaDouble x) -
+      mre_kapitzaWave (n + 1) x * mre_kapitzaWave n (mre_kapitzaDouble x) = (5 : F) := by
     match n with
     | 0 =>
       cases x with
@@ -2667,7 +2667,7 @@ private theorem p184e_wall_cond_pos {F : Type u} [OrderedField F]
     (h_amp_nn : (0 : F) ≤ g_mod * V0)
     (h_headroom : (2 : F) * (g_mod * V0) < G0)
     (t : Nat) :
-    (0 : F) < m184_kapitzaWallCond G0 g_mod V0 t x := by
+    (0 : F) < mre_kapitzaWallCond G0 g_mod V0 t x := by
   have h_2a_nn : (0 : F) ≤ (2 : F) * (g_mod * V0) :=
     _root_.AxiomaticCircuits.mul_nonneg (le_of_lt _root_.AxiomaticCircuits.two_pos) h_amp_nn
   have h_sub2_pos : (0 : F) < G0 - (2 : F) * (g_mod * V0) :=
@@ -2688,9 +2688,9 @@ private theorem p184e_wall_cond_pos {F : Type u} [OrderedField F]
       exact add_pos_of_pos_of_nonneg h_sub2_pos h_rhs_nn
     rw [sub_add_sub_cancel] at h0
     exact h0
-  unfold m184_kapitzaWallCond m184_kapitzaWave
+  unfold mre_kapitzaWallCond mre_kapitzaWave
   rw [← mul_assoc g_mod V0]
-  cases m184_kapitzaMul (m184_kapitzaPow3 t) (m184_kapitzaDouble x) with
+  cases mre_kapitzaMul (mre_kapitzaPow3 t) (mre_kapitzaDouble x) with
   | z0 =>
     show (0 : F) < G0 + (g_mod * V0) * 0
     rw [mul_zero, add_zero]
@@ -2762,7 +2762,7 @@ private theorem p184e_four_tick_bilinear_sum {F : Type u} [OrderedField F]
     rw [add_mul, add_mul, one_mul, add_assoc (G0 * dT + G0 * dT) (G0 * dT) (G0 * dT)]
   rw [h4_mul]
 
-/-- **Theorem 184.10 (`m184_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling`)**:
+/-- **Theorem 184.10 (`mre_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling`)**:
     **`GF5` Zero-DC Wronskian Kapitza Geometric-Phase Interior Refrigeration Between Equal-Temperature Ambient Walls**:
     For every active `GF5` Galois traveling-wave phase `x ≠ GF5.z0`:
     - **(a) Zero-DC Wave & Conductance Sums**: Both the 4-tick voltage wave `w(t, x)` and the
@@ -2781,14 +2781,14 @@ private theorem p184e_four_tick_bilinear_sum {F : Type u} [OrderedField F]
       `P_esr < 5 * (g_mod * k_ec * V0²)`, the interior node stabilizes STRICTLY SUB-AMBIENT (`T_mid < T_amb`)
       while pumping strictly positive net cycle-averaged heat (`0 < q_wall` and `0 < 2 * q_wall` for
       `0 < R_esr`, `I0 ≠ 0`) OUT of the cold center into BOTH hotter `T_amb` walls simultaneously. -/
-theorem m184_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling
+theorem mre_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling
     {F : Type u} [OrderedField F]
     (T_mid T_amb G0 g_mod k_ec V0 R_esr I0 : F)
     (x : GF5) (hx : x ≠ GF5.z0) :
-    let w := m184_kapitzaWave (F := F)
-    let x2 := m184_kapitzaDouble x
-    let q_wall := m184_kapitzaSingleWallAvgOutflow G0 g_mod V0 T_mid k_ec T_amb x
-    let P_esr := m184_kapitzaAcEsrLoss R_esr I0 x
+    let w := mre_kapitzaWave (F := F)
+    let x2 := mre_kapitzaDouble x
+    let q_wall := mre_kapitzaSingleWallAvgOutflow G0 g_mod V0 T_mid k_ec T_amb x
+    let P_esr := mre_kapitzaAcEsrLoss R_esr I0 x
     -- (a) Exact zero 4-tick DC voltage sum and zero 4-tick DC conductance-modulation sum
     (((w 0 x + w 1 x) + w 2 x) + w 3 x = 0 ∧
      ((w 0 x2 + w 1 x2) + w 2 x2) + w 3 x2 = 0) ∧
@@ -2802,7 +2802,7 @@ theorem m184_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling
      P_esr = ((5 : F) / (2 : F)) * (R_esr * sq I0)) ∧
     -- (c) Passive positive wall conductances, cycle-averaged steady-state balance & sub-ambient cooling
     (((0 : F) ≤ g_mod * V0 → (2 : F) * (g_mod * V0) < G0 →
-        ∀ t : Nat, (0 : F) < m184_kapitzaWallCond G0 g_mod V0 t x) ∧
+        ∀ t : Nat, (0 : F) < mre_kapitzaWallCond G0 g_mod V0 t x) ∧
      q_wall = G0 * (T_mid - T_amb) + ((5 : F) / (2 : F)) * (g_mod * k_ec * sq V0) ∧
      (2 : F) * q_wall = ((2 : F) * G0) * (T_mid - T_amb) + ((5 : F) * (g_mod * k_ec * sq V0)) ∧
      (((2 : F) * G0) * (T_mid - T_amb) + ((5 : F) * (g_mod * k_ec * sq V0)) = P_esr →
@@ -2840,17 +2840,17 @@ theorem m184_gf5_zero_dc_kapitza_berry_phase_interior_subambient_cooling
   have h_w4_eq_w0 : w 4 x = w 0 x := rfl
   have h_qwall_eq :
       q_wall = G0 * (T_mid - T_amb) + ((5 : F) / (2 : F)) * (g_mod * k_ec * sq V0) := by
-    unfold q_wall m184_kapitzaSingleWallAvgOutflow
+    unfold q_wall mre_kapitzaSingleWallAvgOutflow
     have hg_rw : ∀ t : Nat,
-        m184_kapitzaWallCond G0 g_mod V0 t x = G0 + (g_mod * V0) * w t x2 := by
+        mre_kapitzaWallCond G0 g_mod V0 t x = G0 + (g_mod * V0) * w t x2 := by
       intro t
-      unfold m184_kapitzaWallCond
+      unfold mre_kapitzaWallCond
       rw [mul_assoc g_mod V0]
     have ht_rw : ∀ t : Nat,
-        m184_kapitzaNodeTemp T_mid k_ec V0 t x - T_amb =
+        mre_kapitzaNodeTemp T_mid k_ec V0 t x - T_amb =
         (T_mid - T_amb) + (k_ec * V0) * (w t x - w (t + 1) x) := by
       intro t
-      unfold m184_kapitzaNodeTemp
+      unfold mre_kapitzaNodeTemp
       rw [sub_eq_add_neg (T_mid + _) T_amb, add_assoc T_mid _ (-T_amb),
           add_comm ((k_ec * V0) * _) (-T_amb), ← add_assoc T_mid (-T_amb),
           ← sub_eq_add_neg T_mid T_amb]
@@ -3243,7 +3243,7 @@ private theorem p184f_witness_270_300_450 {F : Type u} [OrderedField F] :
   have h_half_lt_3 : (1 : F) / 2 < 3 := OrderedField.lt_trans h_half_lt_1 h1_lt_3
   exact ⟨h270, h270_lt_300, h300_lt_450, h_carnot_eq3, h_half_lt_3⟩
 
-/-- **Theorem 184.10b (`m184_kapitza_berry_second_law_carnot_work_bound`)**:
+/-- **Theorem 184.10b (`mre_kapitza_berry_second_law_carnot_work_bound`)**:
     **Second-Law Clausius–Carnot Minimum Drive-Work & COP Bound for Kapitza–Berry Sub-Ambient Refrigeration**:
     Couples the steady-state sub-ambient Kapitza–Berry electrocaloric cooling cycle (`0 < T_mid < T_amb`)
     directly to the Second Law of Thermodynamics:
@@ -3257,7 +3257,7 @@ private theorem p184f_witness_270_300_450 {F : Type u} [OrderedField F] :
        `Q_cool * ((T_amb - T_mid) / T_mid) ≤ W_drive`,
     3. **No Zero-Work Steady-State Sub-Ambient Cooling**: whenever `0 < Q_cool` and `T_mid < T_amb`,
        strictly positive external modulation work `0 < W_drive` is required! -/
-theorem m184_kapitza_berry_second_law_carnot_work_bound
+theorem mre_kapitza_berry_second_law_carnot_work_bound
     {F : Type u} [OrderedField F]
     (T_mid T_amb Q_cool W_drive : F)
     (hT_mid : (0 : F) < T_mid)
@@ -3341,16 +3341,16 @@ theorem m184_kapitza_berry_second_law_carnot_work_bound
     | inr heq => rw [← heq]; exact hlb_pos
   exact ⟨h_id, h_work_bound, h_pos_work⟩
 
-/-- **Theorem 184.10c (`m184_kapitza_berry_joule_derived_carnot_work_bound`)**:
+/-- **Theorem 184.10c (`mre_kapitza_berry_joule_derived_carnot_work_bound`)**:
     **Joule-Dissipation-Derived Second-Law Carnot Work Bound for Kapitza–Berry Sub-Ambient Refrigeration**:
-    Eliminates the raw `h_sgen_nn` hypothesis of `m184_kapitza_berry_second_law_carnot_work_bound`
+    Eliminates the raw `h_sgen_nn` hypothesis of `mre_kapitza_berry_second_law_carnot_work_bound`
     by deriving total cycle entropy production directly from non-negative Joule dissipation
     `σ_joule = (I * I * R) / T_diss + σ_other ≥ 0` (`0 ≤ R`, `0 < T_diss`, `0 ≤ σ_other`):
     1. `0 ≤ σ_joule`,
     2. Exact Clausius identity `(T_amb * T_mid) * σ_joule = T_mid * W_drive - Q_cool * (T_amb - T_mid)`,
     3. Carnot minimum external drive-work lower bound `Q_cool * ((T_amb - T_mid) / T_mid) ≤ W_drive`,
     4. Strict drive-work positivity `0 < Q_cool → 0 < W_drive`. -/
-theorem m184_kapitza_berry_joule_derived_carnot_work_bound
+theorem mre_kapitza_berry_joule_derived_carnot_work_bound
     {F : Type u} [OrderedField F]
     (T_mid T_amb T_diss Q_cool W_drive I_rms R_esr sigma_other : F)
     (hT_mid : (0 : F) < T_mid)
@@ -3378,11 +3378,11 @@ theorem m184_kapitza_berry_joule_derived_carnot_work_bound
     rw [h_ent_bal]
     exact h_sigma_tot_nn
   have hbase :=
-    m184_kapitza_berry_second_law_carnot_work_bound
+    mre_kapitza_berry_second_law_carnot_work_bound
       T_mid T_amb Q_cool W_drive hT_mid hsub h_sgen_nn
   exact ⟨h_sigma_tot_nn, hbase.1, hbase.2.1, hbase.2.2⟩
 
-/-- **Theorem 184.11a (`m184_general_two_reservoir_zero_work_clausius_nogo`)**:
+/-- **Theorem 184.11a (`mre_general_two_reservoir_zero_work_clausius_nogo`)**:
     **General Two-Reservoir Zero-Work Clausius No-Go Theorem (Arbitrary `Q_cool`)**:
     For ANY sealed sub-ambient target `0 < T_c < T_amb` interacting ONLY with the ambient room
     `T_amb` at zero external work (`W_ext = 0`), and ANY **arbitrary unassumed** heat transfer
@@ -3390,7 +3390,7 @@ theorem m184_kapitza_berry_joule_derived_carnot_work_bound
     `dS_2 := Q_cool / T_amb - Q_cool / T_c`:
     1. `(0 ≤ dS_2 → Q_cool ≤ 0)`: Second-Law non-negativity forbids cooling (`Q_cool > 0`),
     2. `(0 < Q_cool → dS_2 < 0)`: any purported positive cooling strictly violates the Second Law. -/
-theorem m184_general_two_reservoir_zero_work_clausius_nogo
+theorem mre_general_two_reservoir_zero_work_clausius_nogo
     {F : Type u} [OrderedField F]
     (T_c T_amb Q_cool : F)
     (hTc_pos : (0 : F) < T_c)
@@ -3435,15 +3435,15 @@ theorem m184_general_two_reservoir_zero_work_clausius_nogo
     | inl heq => rw [← heq]; exact (OrderedField.le_def _ _).mpr (Or.inr rfl)
     | inr hneg => exact (OrderedField.le_def _ _).mpr (Or.inl hneg)
 
-/-- **Theorem 184.11 (`m184_two_reservoir_zero_work_sealed_room_cooling_nogo`)**:
+/-- **Theorem 184.11 (`mre_two_reservoir_zero_work_sealed_room_cooling_nogo`)**:
     **Two-Reservoir Zero-Work Sealed-Room Conductive Witness (Backward-Compatible Special Case)**:
     For passive Fourier conduction `Q_cool := -(G_cond * (T_amb - T_c))` with `0 ≤ G_cond`
     between `0 < T_c < T_amb` and `Q_to_amb = Q_cool`, proves `Q_cool ≤ 0`, `0 ≤ dS_2`, and
     strict positivity of `dS_2` (and strict negativity of `Q_cool`) when `0 < G_cond`.
     For the general Second-Law contrapositive `(0 ≤ dS_2 → Q_cool ≤ 0) ∧ (0 < Q_cool → dS_2 < 0)`
     holding for **arbitrary unassumed** `Q_cool : F`, see
-    `m184_general_two_reservoir_zero_work_clausius_nogo`. -/
-theorem m184_two_reservoir_zero_work_sealed_room_cooling_nogo
+    `mre_general_two_reservoir_zero_work_clausius_nogo`. -/
+theorem mre_two_reservoir_zero_work_sealed_room_cooling_nogo
     {F : Type u} [OrderedField F]
     (T_c T_amb G_cond : F)
     (hTc_pos : (0 : F) < T_c)
@@ -3491,7 +3491,7 @@ theorem m184_two_reservoir_zero_work_sealed_room_cooling_nogo
   rw [hdS_eq]
   exact OrderedField.mul_pos hprod_pos hK_pos
 
-/-- **Theorem 184.12 (`m184_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler`)**:
+/-- **Theorem 184.12 (`mre_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler`)**:
     **Zero-Electricity Manley–Rowe Three-Wave Sealed-Room Sub-Ambient Refrigeration Theorem**:
     Coupling a passive lossless three-wave parametric sum-frequency upconverter
     (`omega_a = omega_h + omega_c`, `0 < omega_h`, `0 < omega_c`) between a hot emitter `T_h`,
@@ -3509,7 +3509,7 @@ theorem m184_two_reservoir_zero_work_sealed_room_cooling_nogo
         `omega_h = 2`, `omega_a = 3`): Carnot limit `(270 * (450 - 300)) / (450 * (300 - 270)) = 3`,
         `1 / 2 < 3`, zero electrical work, `0 < Q_c` at `270 K` (`-3 °C` freezing inside a sealed
         `300 K` room), and strictly positive universe entropy production. -/
-theorem m184_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler
+theorem mre_zero_electricity_manley_rowe_three_wave_sealed_subambient_cooler
     {F : Type u} [OrderedField F]
     (T_c T_amb T_h omega_c omega_h omega_a J_mix : F)
     (hTc_pos : (0 : F) < T_c)
@@ -3565,64 +3565,64 @@ section M184PartGBoucherotFirewallAndMasterSynthesis
 private def p184g_b0 {F : Type u} [OrderedField F] (x : F) : F := x + x
 private def p184g_b1 {F : Type u} [OrderedField F] (x : F) : F := (x + x) + 1
 
-local instance m184_locInst_25 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
+local instance mre_locInst_25 {F : Type u} [OrderedField F] : OfNat F (nat_lit 8) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 ((1 : F))))
 
-local instance m184_locInst_26 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance mre_locInst_26 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 ((1 : F))))
 
-local instance m184_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 11) where
+local instance mre_locInst_27 {F : Type u} [OrderedField F] : OfNat F (nat_lit 11) where
   ofNat := p184g_b1 (p184g_b1 (p184g_b0 ((1 : F))))
 
-local instance m184_locInst_28 {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
+local instance mre_locInst_28 {F : Type u} [OrderedField F] : OfNat F (nat_lit 13) where
   ofNat := p184g_b1 (p184g_b0 (p184g_b1 ((1 : F))))
 
-local instance m184_locInst_29 {F : Type u} [OrderedField F] : OfNat F (nat_lit 34) where
+local instance mre_locInst_29 {F : Type u} [OrderedField F] : OfNat F (nat_lit 34) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F))))))
 
-local instance m184_locInst_30 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
+local instance mre_locInst_30 {F : Type u} [OrderedField F] : OfNat F (nat_lit 40) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 ((1 : F))))))
 
-local instance m184_locInst_31 {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
+local instance mre_locInst_31 {F : Type u} [OrderedField F] : OfNat F (nat_lit 64) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))
 
-local instance m184_locInst_32 {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
+local instance mre_locInst_32 {F : Type u} [OrderedField F] : OfNat F (nat_lit 73) where
   ofNat := p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 ((1 : F)))))))
 
-local instance m184_locInst_33 {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
+local instance mre_locInst_33 {F : Type u} [OrderedField F] : OfNat F (nat_lit 84) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b0 ((1 : F)))))))
 
-local instance m184_locInst_34 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance mre_locInst_34 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 ((1 : F)))))))
 
-local instance m184_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 140) where
+local instance mre_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 140) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F))))))))
 
-local instance m184_locInst_36 {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
+local instance mre_locInst_36 {F : Type u} [OrderedField F] : OfNat F (nat_lit 187) where
   ofNat := p184g_b1 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b1 (p184g_b0 ((1 : F))))))))
 
-local instance m184_locInst_37 {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
+local instance mre_locInst_37 {F : Type u} [OrderedField F] : OfNat F (nat_lit 196) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 ((1 : F))))))))
 
-local instance m184_locInst_38 {F : Type u} [OrderedField F] : OfNat F (nat_lit 270) where
+local instance mre_locInst_38 {F : Type u} [OrderedField F] : OfNat F (nat_lit 270) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance m184_locInst_39 {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
+local instance mre_locInst_39 {F : Type u} [OrderedField F] : OfNat F (nat_lit 274) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance m184_locInst_40 {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
+local instance mre_locInst_40 {F : Type u} [OrderedField F] : OfNat F (nat_lit 280) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance m184_locInst_41 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
+local instance mre_locInst_41 {F : Type u} [OrderedField F] : OfNat F (nat_lit 300) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 ((1 : F)))))))))
 
-local instance m184_locInst_42 {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
+local instance mre_locInst_42 {F : Type u} [OrderedField F] : OfNat F (nat_lit 392) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 ((1 : F)))))))))
 
-local instance m184_locInst_43 {F : Type u} [OrderedField F] : OfNat F (nat_lit 450) where
+local instance mre_locInst_43 {F : Type u} [OrderedField F] : OfNat F (nat_lit 450) where
   ofNat := p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 ((1 : F)))))))))
 
-local instance m184_locInst_44 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
+local instance mre_locInst_44 {F : Type u} [OrderedField F] : OfNat F (nat_lit 1000000) where
   ofNat := p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b1 ((1 : F))))))))))))))))))))
 
 private theorem p184g_b0_pos {F : Type u} [OrderedField F] {x : F} (hx : (0 : F) < x) :
@@ -3741,10 +3741,10 @@ private theorem p184g_boucherot_million_witness {F : Type u} [OrderedField F] :
     | rw [p184g_b0_add_one] | rw [p184g_one_add_b0] | rw [p184g_b1_add_one] | rw [p184g_one_add_b1]
     | rw [p184g_one_add_one]
 
-/-- **Theorem 184.13 (`m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall`)**:
+/-- **Theorem 184.13 (`mre_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall`)**:
     Arbitrary-`N`-Port Boucherot Gyrator Short-Circuit Isolation over `ComplexExt F` &
-    `OrderedField F` (invoking `m177_arbitrary_n_port_boucherot_fault_firewall_synthesis`):
-    1. Strictly lossless `N`-port gyrator bank `m177_nPortGyratorBank N X_c`, clamping every cell
+    `OrderedField F` (invoking `smc_arbitrary_n_port_boucherot_fault_firewall_synthesis`):
+    1. Strictly lossless `N`-port gyrator bank `smc_nPortGyratorBank N X_c`, clamping every cell
        current to `iMid p = vIn p / X_c p`;
     2. Exact bus quarantine `iIn p = ComplexExt.zero` and zero active hotspot power
        `(Z_cell p * ComplexExt.ofReal (ComplexExt.normSq (iMid p))).re = 0` on every dead-shorted
@@ -3756,17 +3756,17 @@ private theorem p184g_boucherot_million_witness {F : Type u} [OrderedField F] :
     4. Finite-pinhole quadratic hotspot suppression
        `(sq V_bus / R_short) / (R_short * sq (V_bus / X)) = sq (X / R_short)` and exact `10^6×`
        witness `sq ((10 : F) / ((1 : F) / 100)) = 1000000` (`X = 10 Ω`, `R_short = 10 mΩ`). -/
-theorem m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
+theorem mre_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
     {F : Type u} [OrderedField F] (N : Nat)
     (X_c Z_cell : Fin N → ComplexExt F)
     (hXc : ∀ p : Fin N, X_c p ≠ ComplexExt.zero)
     (V_bus X R_short : F)
     (hV : V_bus ≠ 0) (hX : (0 : F) < X) (hR : (0 : F) < R_short) :
-    (m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) ∧
+    (smc_isLosslessOpenPort (smc_nPortGyratorBank N X_c) ∧
      ∀ (vIn iIn vTerm iTerm : Fin N → ComplexExt F),
-       ((m177_OpenPortECat (ComplexExt F)).comp
-         (m177_nPortGyratorBank N X_c)
-         (m177_nPortLoadTermination N Z_cell)).rel vIn iIn vTerm iTerm →
+       ((smc_OpenPortECat (ComplexExt F)).comp
+         (smc_nPortGyratorBank N X_c)
+         (smc_nPortLoadTermination N Z_cell)).rel vIn iIn vTerm iTerm →
        ∃ (vMid iMid : Fin N → ComplexExt F),
          (∀ p : Fin N, vMid p = Z_cell p * iMid p) ∧
          (∀ p : Fin N, iMid p = vIn p / X_c p) ∧
@@ -3778,12 +3778,12 @@ theorem m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
            vIn q = (NonOrderedField.sq (X_c q) / Z_cell q) * iIn q ∧
            (Z_cell q * ComplexExt.ofReal (ComplexExt.normSq (iMid q))).re =
              (Z_cell q).re * ComplexExt.normSq (iMid q)) ∧
-         m175_nof_dot vIn iIn =
+         nofFld_nof_dot vIn iIn =
            finSum N (fun p => Z_cell p * NonOrderedField.sq (iMid p))) ∧
     ((sq V_bus / R_short) / (R_short * sq (V_bus / X)) = sq (X / R_short)) ∧
     (sq ((10 : F) / ((1 : F) / 100)) = 1000000) := by
   have h177 :=
-    m177_arbitrary_n_port_boucherot_fault_firewall_synthesis
+    smc_arbitrary_n_port_boucherot_fault_firewall_synthesis
       (K := ComplexExt F) N X_c Z_cell hXc
   have h_re_law : ∀ (Z iM : ComplexExt F),
       (Z * ComplexExt.ofReal (ComplexExt.normSq iM)).re = Z.re * ComplexExt.normSq iM := by
@@ -3791,11 +3791,11 @@ theorem m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
     show Z.re * ComplexExt.normSq iM - Z.im * (0 : F) = Z.re * ComplexExt.normSq iM
     rw [mul_zero, sub_zero]
   have h_part1 :
-      m177_isLosslessOpenPort (m177_nPortGyratorBank N X_c) ∧
+      smc_isLosslessOpenPort (smc_nPortGyratorBank N X_c) ∧
       ∀ (vIn iIn vTerm iTerm : Fin N → ComplexExt F),
-        ((m177_OpenPortECat (ComplexExt F)).comp
-          (m177_nPortGyratorBank N X_c)
-          (m177_nPortLoadTermination N Z_cell)).rel vIn iIn vTerm iTerm →
+        ((smc_OpenPortECat (ComplexExt F)).comp
+          (smc_nPortGyratorBank N X_c)
+          (smc_nPortLoadTermination N Z_cell)).rel vIn iIn vTerm iTerm →
         ∃ (vMid iMid : Fin N → ComplexExt F),
           (∀ p : Fin N, vMid p = Z_cell p * iMid p) ∧
           (∀ p : Fin N, iMid p = vIn p / X_c p) ∧
@@ -3807,7 +3807,7 @@ theorem m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
             vIn q = (NonOrderedField.sq (X_c q) / Z_cell q) * iIn q ∧
             (Z_cell q * ComplexExt.ofReal (ComplexExt.normSq (iMid q))).re =
               (Z_cell q).re * ComplexExt.normSq (iMid q)) ∧
-          m175_nof_dot vIn iIn =
+          nofFld_nof_dot vIn iIn =
             finSum N (fun p => Z_cell p * NonOrderedField.sq (iMid p)) := by
     refine ⟨h177.1, ?_⟩
     intro vIn iIn vTerm iTerm hRel
@@ -3849,7 +3849,7 @@ theorem m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
     rfl
   exact ⟨h_part1, h_power_ratio, p184g_boucherot_million_witness⟩
 
-/-- **Theorem 184.14 (`m184_emergent_impossible_cooling_six_paradox_master_synthesis`)**:
+/-- **Theorem 184.14 (`mre_emergent_impossible_cooling_six_paradox_master_synthesis`)**:
     Unified zero-axiom rational synthesis over `[OrderedField F]` proving all six emergent
     sub-ambient cooling paradoxes simultaneously:
     1. Zero-Battery Sub-Bath Bounce (`340 K -> 280 K < 300 K` at `W_ext = 0`);
@@ -3858,7 +3858,7 @@ theorem m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall
     4. Thermal Braess Link-Cutting Sign Flip (`-34/11 < 0` Heating -> `+140/11 > 0` Cooling);
     5. Zero-DC `GF5` Kapitza Interior Sub-Ambient Cooling Between Equal `300 K` Walls;
     6. Zero-Electricity Sealed-Room Manley-Rowe `270 K` Sub-Ambient Cooling & `10^6×` Quarantine. -/
-theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
+theorem mre_emergent_impossible_cooling_six_paradox_master_synthesis
     {F : Type u} [OrderedField F] :
     ((300 : F) - ((1 : F) / 2) * 40 = 280 ∧
      (280 : F) < 300 ∧
@@ -3906,7 +3906,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
     rw [h_half_40]
     exact p184g_sub_eq_of_add_eq h_280_20
   have h_p1_lt : (280 : F) < 300 :=
-    _root_.AxiomaticCircuits.m80_lt_of_add_pos hn20_pos h_280_20
+    _root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn20_pos h_280_20
   have h_two_half : (2 : F) * ((1 : F) / 2) = 1 := by
     rw [div_eq_mul_inv, one_mul]
     exact mul_inv_cancel (ne_of_gt h2_pos)
@@ -3933,7 +3933,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
       | rw [p184g_one_add_one]
   have h_p1_ent : (0 : F) < (1 - (1 : F) / 2) * 300 - (2 * ((1 : F) / 2)) * 40 := by
     rw [h_one_sub_half, h_half_300, h_two_half, one_mul]
-    exact _root_.AxiomaticCircuits.sub_pos_of_lt (_root_.AxiomaticCircuits.m80_lt_of_add_pos hn110_pos h_40_110)
+    exact _root_.AxiomaticCircuits.sub_pos_of_lt (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn110_pos h_40_110)
   -- (2) Passive Mpemba Pre-Heating Crossover
   have h_12_2_14 : ((4 : F) + 8) + 2 = 13 + 1 := by
     change (p184g_b0 (p184g_b0 ((1 : F))) + p184g_b0 (p184g_b0 (p184g_b0 ((1 : F))))) +
@@ -3944,7 +3944,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
       | rw [p184g_b0_add_one] | rw [p184g_one_add_b0] | rw [p184g_b1_add_one] | rw [p184g_one_add_b1]
       | rw [p184g_one_add_one]
   have h_p2_h0 : (4 : F) + 8 < 13 + 1 :=
-    _root_.AxiomaticCircuits.m80_lt_of_add_pos h2_pos h_12_2_14
+    _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h2_pos h_12_2_14
   have h_73_11 : (73 : F) + 11 = 84 := by
     change p184g_b1 (p184g_b0 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 ((1 : F))))))) +
            p184g_b1 (p184g_b1 (p184g_b0 ((1 : F)))) =
@@ -3954,7 +3954,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
       | rw [p184g_b0_add_one] | rw [p184g_one_add_b0] | rw [p184g_b1_add_one] | rw [p184g_one_add_b1]
       | rw [p184g_one_add_one]
   have h_p2_h1 : ((73 : F) / 8) < (84 : F) / 8 :=
-    _root_.AxiomaticCircuits.shared_716_div_lt_div_of_pos h8_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos h11_pos h_73_11)
+    _root_.AxiomaticCircuits.shared_716_div_lt_div_of_pos h8_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos h11_pos h_73_11)
   let n9 : F := p184g_b1 (p184g_b0 (p184g_b0 ((1 : F))))
   have hn9_pos : (0 : F) < n9 := p184g_b1_pos (p184g_b0_pos (p184g_b0_pos h1_pos))
   have h_187_9 : (187 : F) + n9 = 196 := by
@@ -3966,7 +3966,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
       | rw [p184g_b0_add_one] | rw [p184g_one_add_b0] | rw [p184g_b1_add_one] | rw [p184g_one_add_b1]
       | rw [p184g_one_add_one]
   have h_p2_n1 : ((187 : F) / 64) < (196 : F) / 64 :=
-    _root_.AxiomaticCircuits.shared_716_div_lt_div_of_pos h64_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos hn9_pos h_187_9)
+    _root_.AxiomaticCircuits.shared_716_div_lt_div_of_pos h64_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn9_pos h_187_9)
   let n118 : F := p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b1 ((1 : F)))))))
   have hn118_pos : (0 : F) < n118 :=
     p184g_b0_pos (p184g_b1_pos (p184g_b1_pos (p184g_b0_pos (p184g_b1_pos (p184g_b1_pos h1_pos)))))
@@ -3979,19 +3979,19 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
       | rw [p184g_b0_add_one] | rw [p184g_one_add_b0] | rw [p184g_b1_add_one] | rw [p184g_one_add_b1]
       | rw [p184g_one_add_one]
   have h_p2_n2 : ((274 : F) / 64) < (392 : F) / 64 :=
-    _root_.AxiomaticCircuits.shared_716_div_lt_div_of_pos h64_pos (_root_.AxiomaticCircuits.m80_lt_of_add_pos hn118_pos h_274_118)
+    _root_.AxiomaticCircuits.shared_716_div_lt_div_of_pos h64_pos (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn118_pos h_274_118)
   -- (3) Thermal Zeno Unfreezing at Non-Hermitian EP2
   have h_2_lt_4 : (2 : F) < 4 :=
-    _root_.AxiomaticCircuits.m80_lt_of_add_pos h2_pos rfl
+    _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h2_pos rfl
   have h_4_lt_4q : (4 : F) < 4 + (1 : F) / 4 :=
-    _root_.AxiomaticCircuits.m80_lt_of_add_pos (_root_.AxiomaticCircuits.div_pos h1_pos h4_pos) rfl
+    _root_.AxiomaticCircuits.kramWf_lt_of_add_pos (_root_.AxiomaticCircuits.div_pos h1_pos h4_pos) rfl
   have h_p3_a : (2 : F) < 4 + (1 : F) / 4 :=
     OrderedField.lt_trans h_2_lt_4 h_4_lt_4q
   have h_p3_b : ((1 : F) / 4) < (1 : F) / 2 := by
     rw [div_eq_mul_inv (1 : F) 4, one_mul, div_eq_mul_inv (1 : F) 2, one_mul]
     exact _root_.AxiomaticCircuits.ord_inv_lt_inv_of_pos h2_pos h_2_lt_4
   have h_1_lt_2 : (1 : F) < 2 :=
-    _root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos rfl
+    _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos rfl
   have h_p3_c : ((1 : F) / 2) < 1 := by
     have h_div : ((1 : F) / 2) < (2 : F) / 2 :=
       _root_.AxiomaticCircuits.shared_716_div_lt_div_of_pos h2_pos h_1_lt_2
@@ -4017,9 +4017,9 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
       | rw [p184g_b0_add_one] | rw [p184g_one_add_b0] | rw [p184g_b1_add_one] | rw [p184g_one_add_b1]
       | rw [p184g_one_add_one]
   have h_p5_a : (0 : F) < (5 : F) * 2 - 1 :=
-    _root_.AxiomaticCircuits.sub_pos_of_lt (_root_.AxiomaticCircuits.m80_lt_of_add_pos hn9_pos h_1_add_9)
+    _root_.AxiomaticCircuits.sub_pos_of_lt (_root_.AxiomaticCircuits.kramWf_lt_of_add_pos hn9_pos h_1_add_9)
   have h_p5_b : (300 : F) - ((5 : F) * 2 - 1) / 2 < 300 :=
-    (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_m176_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) 300 (_root_.AxiomaticCircuits.div_pos h_p5_a h2_pos)
+    (fun {_dx0} [_dx1 : _] _dx2 {_dx3} _dx4 => @_root_.AxiomaticCircuits.shared_830_p08_nofOsc_sub_lt_self _dx0 _dx1 _dx2 _dx3 _dx4) 300 (_root_.AxiomaticCircuits.div_pos h_p5_a h2_pos)
   -- (6) Zero-Electricity Sealed-Room Manley-Rowe 270 K Sub-Ambient Cooling & 10^6x Quarantine
   have h_300_150 : (300 : F) + n150 = 450 := by
     change p184g_b0 (p184g_b0 (p184g_b1 (p184g_b1 (p184g_b0 (p184g_b1 (p184g_b0 (p184g_b0 ((1 : F))))))))) +
@@ -4058,7 +4058,7 @@ theorem m184_emergent_impossible_cooling_six_paradox_master_synthesis
     rw [h_450_sub, h_300_sub]
     exact _root_.AxiomaticCircuits.shared_833_p184g_div_eq_of_eq_mul (ne_of_gt (OrderedField.mul_pos h450_pos hn30_pos)) h_mr_mul
   have h_1_lt_3 : (1 : F) < 3 := by
-    have h_2_lt_3 : (2 : F) < 3 := _root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos rfl
+    have h_2_lt_3 : (2 : F) < 3 := _root_.AxiomaticCircuits.kramWf_lt_of_add_pos h1_pos rfl
     exact OrderedField.lt_trans h_1_lt_2 h_2_lt_3
   have h_p6_a : ((1 : F) / 2) < ((270 : F) * (450 - 300)) / (450 * (300 - 270)) := by
     rw [h_mr_eq3]
@@ -4197,7 +4197,7 @@ theorem midpointStep_satisfies_ode_and_energy_balance
     1. `T_bath < T0 ∧ T2 < T_bath ∧ j2 = 0`;
     2. Exact two-step discrete energy dissipation `E2 - E0 = -(dt * R_th * (j1/2)^2) - (dt * R_th * (j1/2)^2)`;
     3. Strict discrete Lyapunov decrease `sq (T2 - T_bath) + sq j2 < sq (T0 - T_bath) + sq j0`. -/
-theorem m184_lossy_two_step_derived_sub_bath_cooling
+theorem mre_lossy_two_step_derived_sub_bath_cooling
     {F : Type u} [OrderedField F]
     (T_bath dT0 r : F) (hdT : (0 : F) < dT0) (hr0 : (0 : F) < r) (hr1 : r < 1) :
     let C_th : F := 1
@@ -4459,7 +4459,7 @@ end M184Wave2Symplectic
 section M184Wave1BottomUpDynamicsAndMpemba
 
 /-- Stored electrothermal energy `E(dT, i_L) = (C_th * dT^2 + L_e * i_L^2) / 2`. -/
-def m184_etEnergy {F : Type u} [OrderedField F] (C_th L_e dT i_L : F) : F :=
+def mre_etEnergy {F : Type u} [OrderedField F] (C_th L_e dT i_L : F) : F :=
   (C_th * sq dT + L_e * sq i_L) / 2
 
 
@@ -4497,7 +4497,7 @@ private theorem w1a4_energy_diff_midpoint {F : Type u} [OrderedField F]
     3. Sub-bath cooling (`dT1 < 0`) whenever `dT0 > 0`, `i0 = 0`, and `b * (C_th - h * G_leak) < h^2`.
     4. Exact parasitic degradation monotonicity: for any `R_p1 < R_p2`,
        `dT1(R_p1) < dT1(R_p2)` (series resistance strictly raises the final temperature). -/
-theorem m184_damped_electrothermal_cayley_step_lyapunov_and_overshoot
+theorem mre_damped_electrothermal_cayley_step_lyapunov_and_overshoot
     {F : Type u} [OrderedField F]
     (C_th L_e G_leak R_p dt dT0 i0 dT1 i1 : F)
     (hC : (0 : F) < C_th)
@@ -4514,9 +4514,9 @@ theorem m184_damped_electrothermal_cayley_step_lyapunov_and_overshoot
     let b := L_e + h * R_p
     let D := a * b + sq h
     -- (1) Exact discrete Lyapunov energy dissipation
-    (m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0 =
+    (mre_etEnergy C_th L_e dT1 i1 - mre_etEnergy C_th L_e dT0 i0 =
       -(dt * (G_leak * sq dT_mid + R_p * sq i_mid)) ∧
-     m184_etEnergy C_th L_e dT1 i1 ≤ m184_etEnergy C_th L_e dT0 i0) ∧
+     mre_etEnergy C_th L_e dT1 i1 ≤ mre_etEnergy C_th L_e dT0 i0) ∧
     -- (2) Closed-form Cayley temperature & current update from i0 = 0
     (i0 = 0 →
       D * dT1 = (b * (C_th - h * G_leak) - sq h) * dT0 ∧
@@ -4537,13 +4537,13 @@ theorem m184_damped_electrothermal_cayley_step_lyapunov_and_overshoot
   let D := a * b + sq h
   -- (1) Exact discrete Lyapunov energy dissipation identity
   have h_E_diff :
-      m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0 =
+      mre_etEnergy C_th L_e dT1 i1 - mre_etEnergy C_th L_e dT0 i0 =
         -(dt * (G_leak * sq dT_mid + R_p * sq i_mid)) := by
     have h_split :
-        m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0 =
+        mre_etEnergy C_th L_e dT1 i1 - mre_etEnergy C_th L_e dT0 i0 =
           ((C_th * sq dT1) / 2 - (C_th * sq dT0) / 2) +
           ((L_e * sq i1) / 2 - (L_e * sq i0) / 2) := by
-      unfold m184_etEnergy
+      unfold mre_etEnergy
       rw [div_eq_mul_inv (C_th * sq dT1 + L_e * sq i1) 2,
           div_eq_mul_inv (C_th * sq dT0 + L_e * sq i0) 2,
           add_mul, add_mul,
@@ -4582,13 +4582,13 @@ theorem m184_damped_electrothermal_cayley_step_lyapunov_and_overshoot
         rw [neg_add_cancel, _root_.AxiomaticCircuits.NonOrderedField.zero_sub]
       _ = -(dt * (G_leak * sq dT_mid + R_p * sq i_mid)) := by
         rw [← neg_add, ← mul_add]
-  have h_E_le : m184_etEnergy C_th L_e dT1 i1 ≤ m184_etEnergy C_th L_e dT0 i0 := by
-    apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+  have h_E_le : mre_etEnergy C_th L_e dT1 i1 ≤ mre_etEnergy C_th L_e dT0 i0 := by
+    apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
     have h_flip :
-        m184_etEnergy C_th L_e dT0 i0 - m184_etEnergy C_th L_e dT1 i1 =
+        mre_etEnergy C_th L_e dT0 i0 - mre_etEnergy C_th L_e dT1 i1 =
           dt * (G_leak * sq dT_mid + R_p * sq i_mid) := by
       have hn :
-          -(m184_etEnergy C_th L_e dT1 i1 - m184_etEnergy C_th L_e dT0 i0) =
+          -(mre_etEnergy C_th L_e dT1 i1 - mre_etEnergy C_th L_e dT0 i0) =
             dt * (G_leak * sq dT_mid + R_p * sq i_mid) := by
         rw [h_E_diff, neg_neg]
       rw [neg_sub] at hn
@@ -4892,7 +4892,7 @@ theorem m184_damped_electrothermal_cayley_step_lyapunov_and_overshoot
        satisfies `⟨x_hot(0), v_slow⟩ = 0` and starts strictly hotter in total quadratic thermal energy
        (`E_warm(0) < E_hot(0)`), yet evolves purely by the discrete Laplacian step so that for every
        `k ≥ k_cross` (once `r_fast^k_cross * h_amp < r_slow^k_cross * w`), `E_hot(k) < E_warm(k)`! -/
-theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
+theorem mre_physical_conductance_laplacian_mpemba_preheat_derivation
     {F : Type u} [OrderedField F]
     (C_th g_b g_c dt w h_amp : F) (k_cross : Nat)
     (hC : (0 : F) < C_th)
@@ -4903,8 +4903,8 @@ theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
     (hw : (0 : F) < w)
     (hhw : w < h_amp)
     (h_cross :
-      m184_powF (1 - dt * ((g_b + 2 * g_c) / C_th)) k_cross * h_amp <
-      m184_powF (1 - dt * (g_b / C_th)) k_cross * w) :
+      mre_powF (1 - dt * ((g_b + 2 * g_c) / C_th)) k_cross * h_amp <
+      mre_powF (1 - dt * (g_b / C_th)) k_cross * w) :
     let L_th : F × F → F × F := fun s =>
       ((g_b + g_c) * s.1 - g_c * s.2, -g_c * s.1 + (g_b + g_c) * s.2)
     let lam_slow := g_b / C_th
@@ -4926,8 +4926,8 @@ theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
     (x_hot0.1 * 1 + x_hot0.2 * 1 = 0 ∧ E_th x_warm0 < E_th x_hot0) ∧
     -- (3) Exact closed-form discrete Laplacian trajectories & persistent Mpemba crossover
     (∀ k : Nat,
-      iter k x_warm0 = (m184_powF r_slow k * w, m184_powF r_slow k * w) ∧
-      iter k x_hot0 = (m184_powF r_fast k * h_amp, -(m184_powF r_fast k * h_amp))) ∧
+      iter k x_warm0 = (mre_powF r_slow k * w, mre_powF r_slow k * w) ∧
+      iter k x_hot0 = (mre_powF r_fast k * h_amp, -(mre_powF r_fast k * h_amp))) ∧
     (∀ k : Nat, k_cross ≤ k → E_th (iter k x_hot0) < E_th (iter k x_warm0)) := by
   let L_th : F × F → F × F := fun s =>
     ((g_b + g_c) * s.1 - g_c * s.2, -g_c * s.1 + (g_b + g_c) * s.2)
@@ -5033,33 +5033,33 @@ theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
     exact Prod.ext
       (by show u - (dt / C_th) * ((g_b + g_c) * u - g_c * (-u)) = r_fast * u; rw [h_l1, h_c1])
       (by show -u - (dt / C_th) * (-g_c * u + (g_b + g_c) * (-u)) = -(r_fast * u); rw [h_l2, h_c2])
-  have h_traj_warm : ∀ k : Nat, ∀ u : F, iter k (u, u) = (m184_powF r_slow k * u, m184_powF r_slow k * u) := by
+  have h_traj_warm : ∀ k : Nat, ∀ u : F, iter k (u, u) = (mre_powF r_slow k * u, mre_powF r_slow k * u) := by
     intro k
     induction k with
     | zero => intro u; show (u, u) = (1 * u, 1 * u); rw [one_mul]
     | succ n ih =>
       intro u
-      show iter n (step (u, u)) = (r_slow * m184_powF r_slow n * u, r_slow * m184_powF r_slow n * u)
+      show iter n (step (u, u)) = (r_slow * mre_powF r_slow n * u, r_slow * mre_powF r_slow n * u)
       rw [h_step_warm u, ih (r_slow * u)]
-      have h_comm : ∀ x : F, m184_powF r_slow n * (r_slow * x) = r_slow * m184_powF r_slow n * x := by
+      have h_comm : ∀ x : F, mre_powF r_slow n * (r_slow * x) = r_slow * mre_powF r_slow n * x := by
         intro x
-        rw [← mul_assoc, mul_comm (m184_powF r_slow n) r_slow]
+        rw [← mul_assoc, mul_comm (mre_powF r_slow n) r_slow]
       exact Prod.ext (h_comm u) (h_comm u)
-  have h_traj_hot : ∀ k : Nat, ∀ u : F, iter k (u, -u) = (m184_powF r_fast k * u, -(m184_powF r_fast k * u)) := by
+  have h_traj_hot : ∀ k : Nat, ∀ u : F, iter k (u, -u) = (mre_powF r_fast k * u, -(mre_powF r_fast k * u)) := by
     intro k
     induction k with
     | zero => intro u; show (u, -u) = (1 * u, -(1 * u)); rw [one_mul]
     | succ n ih =>
       intro u
-      show iter n (step (u, -u)) = (r_fast * m184_powF r_fast n * u, -(r_fast * m184_powF r_fast n * u))
+      show iter n (step (u, -u)) = (r_fast * mre_powF r_fast n * u, -(r_fast * mre_powF r_fast n * u))
       rw [h_step_hot u, ih (r_fast * u)]
-      have h_comm : ∀ x : F, m184_powF r_fast n * (r_fast * x) = r_fast * m184_powF r_fast n * x := by
+      have h_comm : ∀ x : F, mre_powF r_fast n * (r_fast * x) = r_fast * mre_powF r_fast n * x := by
         intro x
-        rw [← mul_assoc, mul_comm (m184_powF r_fast n) r_fast]
+        rw [← mul_assoc, mul_comm (mre_powF r_fast n) r_fast]
       exact Prod.ext (h_comm u) (by rw [h_comm u])
   have h_traj : ∀ k : Nat,
-      iter k x_warm0 = (m184_powF r_slow k * w, m184_powF r_slow k * w) ∧
-      iter k x_hot0 = (m184_powF r_fast k * h_amp, -(m184_powF r_fast k * h_amp)) :=
+      iter k x_warm0 = (mre_powF r_slow k * w, mre_powF r_slow k * w) ∧
+      iter k x_hot0 = (mre_powF r_fast k * h_amp, -(mre_powF r_fast k * h_amp)) :=
     fun k => ⟨h_traj_warm k w, h_traj_hot k h_amp⟩
   -- Decay rate bounds 0 < r_fast < r_slow
   have h_rf_pos : (0 : F) < r_fast := _root_.AxiomaticCircuits.sub_pos_of_lt h_cfl
@@ -5084,33 +5084,33 @@ theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
   have h_energy_cross :
       ∀ k : Nat, k_cross ≤ k → E_th (iter k x_hot0) < E_th (iter k x_warm0) := by
     intro k hk
-    have h_amp_lt : m184_powF r_fast k * h_amp < m184_powF r_slow k * w := by
+    have h_amp_lt : mre_powF r_fast k * h_amp < mre_powF r_slow k * w := by
       induction hk with
       | refl => exact h_cross
       | @step m _ ihm =>
-        show (r_fast * m184_powF r_fast m) * h_amp <
-             (r_slow * m184_powF r_slow m) * w
+        show (r_fast * mre_powF r_fast m) * h_amp <
+             (r_slow * mre_powF r_slow m) * w
         rw [mul_assoc r_fast, mul_assoc r_slow]
         have h1 :
-            r_fast * (m184_powF r_fast m * h_amp) <
-            r_fast * (m184_powF r_slow m * w) :=
+            r_fast * (mre_powF r_fast m * h_amp) <
+            r_fast * (mre_powF r_slow m * w) :=
           _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left ihm h_rf_pos
         have h2 :
-            r_fast * (m184_powF r_slow m * w) <
-            r_slow * (m184_powF r_slow m * w) :=
+            r_fast * (mre_powF r_slow m * w) <
+            r_slow * (mre_powF r_slow m * w) :=
           _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h_rf_lt_rs
             (OrderedField.mul_pos (p184b_pow_pos h_rs_pos m) hw)
         exact OrderedField.lt_trans h1 h2
-    have h_hot_pos : (0 : F) < m184_powF r_fast k * h_amp :=
+    have h_hot_pos : (0 : F) < mre_powF r_fast k * h_amp :=
       OrderedField.mul_pos (p184b_pow_pos h_rf_pos k) (OrderedField.lt_trans hw hhw)
     rw [(h_traj k).1, (h_traj k).2]
-    show (C_th * (sq (m184_powF r_fast k * h_amp) + sq (-(m184_powF r_fast k * h_amp)))) / 2 <
-         (C_th * (sq (m184_powF r_slow k * w) + sq (m184_powF r_slow k * w))) / 2
+    show (C_th * (sq (mre_powF r_fast k * h_amp) + sq (-(mre_powF r_fast k * h_amp)))) / 2 <
+         (C_th * (sq (mre_powF r_slow k * w) + sq (mre_powF r_slow k * w))) / 2
     rw [h_sq_neg]
     have hs := h_sq_lt _ _ h_hot_pos h_amp_lt
     have h2s :
-        sq (m184_powF r_fast k * h_amp) + sq (m184_powF r_fast k * h_amp) <
-        sq (m184_powF r_slow k * w) + sq (m184_powF r_slow k * w) :=
+        sq (mre_powF r_fast k * h_amp) + sq (mre_powF r_fast k * h_amp) <
+        sq (mre_powF r_slow k * w) + sq (mre_powF r_slow k * w) :=
       OrderedField.lt_trans
         (OrderedField.add_lt_add_left hs _)
         (_root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hs _)

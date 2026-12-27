@@ -1,4 +1,5 @@
 import Lean
+import Lean.Replay
 
 open Lean
 
@@ -12,6 +13,7 @@ structure Config where
   strictPrivateDups : Bool := false
   strictSemanticWalls : Bool := false
   strictGlobalArith : Bool := false
+  replayKernel : Bool := false
   deriving Repr
 
 partial def parseArgs (args : List String) (cfg : Config := {}) : Except String Config :=
@@ -37,10 +39,12 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
     parseArgs rest { cfg with strictSemanticWalls := true }
   | "--strict-global-arith" :: rest =>
     parseArgs rest { cfg with strictGlobalArith := true }
+  | "--replay-kernel" :: rest =>
+    parseArgs rest { cfg with replayKernel := true }
   | "--help" :: _ =>
-    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith]"
+    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
   | flag :: _ =>
-    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith]"
+    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
 
 private def isCoreStdModule (modName : Name) : Bool :=
   let root := modName.getRoot
@@ -150,27 +154,27 @@ private def checkOrderFreeTransitive (env : Environment) (root : Name) : Bool ×
   return (hits.isEmpty, hits.toArray)
 
 private def categoricalInterfaces : List (String × Name) :=
-  [ ("m177_ECategory",      `AxiomaticCircuits.m177_ECategory)
-  , ("m177_EFunctor",       `AxiomaticCircuits.m177_EFunctor)
-  , ("m177_EAdjunction",    `AxiomaticCircuits.m177_EAdjunction)
-  , ("m177_SymMonoidalECat",`AxiomaticCircuits.m177_SymMonoidalECat)
-  , ("m177_CircuitGraphObj",`AxiomaticCircuits.m177_CircuitGraphObj)
-  , ("m177_CircuitGraphHom",`AxiomaticCircuits.m177_CircuitGraphHom)
-  , ("m177_OpenPortRel",    `AxiomaticCircuits.m177_OpenPortRel)
-  , ("m177_ExtOpenPortRel", `AxiomaticCircuits.m177_ExtOpenPortRel)
-  , ("m177_ABCDMatrix",     `AxiomaticCircuits.m177_ABCDMatrix)
+  [ ("smc_ECategory",      `AxiomaticCircuits.smc_ECategory)
+  , ("smc_EFunctor",       `AxiomaticCircuits.smc_EFunctor)
+  , ("smc_EAdjunction",    `AxiomaticCircuits.smc_EAdjunction)
+  , ("smc_SymMonoidalECat",`AxiomaticCircuits.smc_SymMonoidalECat)
+  , ("smc_CircuitGraphObj",`AxiomaticCircuits.smc_CircuitGraphObj)
+  , ("smc_CircuitGraphHom",`AxiomaticCircuits.smc_CircuitGraphHom)
+  , ("smc_OpenPortRel",    `AxiomaticCircuits.smc_OpenPortRel)
+  , ("smc_ExtOpenPortRel", `AxiomaticCircuits.smc_ExtOpenPortRel)
+  , ("smc_ABCDMatrix",     `AxiomaticCircuits.smc_ABCDMatrix)
   , ("UnivOpenRel",         `AxiomaticCircuits.UnivOpenRel)
   ]
 
 private def stockCategoricalInterfaces : List (String × Name) :=
-  [ ("m186a_StockCatalog",            `AxiomaticCircuits.m186a_StockCatalog)
-  , ("m186j_SpecECat",                `AxiomaticCircuits.m186j_SpecECat)
-  , ("m186j_StockNetECat",            `AxiomaticCircuits.m186j_StockNetECat)
-  , ("m186j_compileStockFunctor",     `AxiomaticCircuits.m186j_compileStockFunctor)
-  , ("m186a_stockRealizationFunctor", `AxiomaticCircuits.m186a_stockRealizationFunctor)
-  , ("disc_m186_SpecECat",            `AxiomaticCircuits.disc_m186_SpecECat)
-  , ("disc_m186_StockNetECat",        `AxiomaticCircuits.disc_m186_StockNetECat)
-  , ("disc_m186_compileStockFunctor", `AxiomaticCircuits.disc_m186_compileStockFunctor)
+  [ ("cotsCat_StockCatalog",            `AxiomaticCircuits.cotsCat_StockCatalog)
+  , ("cotsComp_SpecECat",                `AxiomaticCircuits.cotsComp_SpecECat)
+  , ("cotsComp_StockNetECat",            `AxiomaticCircuits.cotsComp_StockNetECat)
+  , ("cotsComp_compileStockFunctor",     `AxiomaticCircuits.cotsComp_compileStockFunctor)
+  , ("cotsCat_stockRealizationFunctor", `AxiomaticCircuits.cotsCat_stockRealizationFunctor)
+  , ("disc_cots_SpecECat",            `AxiomaticCircuits.disc_cots_SpecECat)
+  , ("disc_cots_StockNetECat",        `AxiomaticCircuits.disc_cots_StockNetECat)
+  , ("disc_cots_compileStockFunctor", `AxiomaticCircuits.disc_cots_compileStockFunctor)
   ]
 
 private def collectConclusionHeads (e : Expr) : Array Name :=
@@ -201,11 +205,11 @@ private def carrierSpecs : List (String × List Name) :=
   , ("NonOrderedField",   [`AxiomaticCircuits.NonOrderedField])
   , ("ComplexExt",        [`AxiomaticCircuits.ComplexExt])
   , ("GF5",               [`AxiomaticCircuits.GF5])
-  , ("m177_CommRingCore", [`AxiomaticCircuits.m177_CommRingCore])
+  , ("smc_CommRingCore", [`AxiomaticCircuits.smc_CommRingCore])
   , ("UnivSemiringCore",  [`AxiomaticCircuits.UnivSemiringCore])
   , ("Bool",              [`Bool])
   , ("TropNat",           [`AxiomaticCircuits.TropNat])
-  , ("m177_ECategory",    [`AxiomaticCircuits.m177_ECategory])
+  , ("smc_ECategory",    [`AxiomaticCircuits.smc_ECategory])
   ]
 
 private def collectAxiomsFor (env : Environment) (name : Name) : Array Name :=
@@ -308,7 +312,7 @@ private def extractTrackPrefix (n : Name) : Option String :=
   let parts := s.splitOn "_"
   match parts with
   | p :: _ :: _ =>
-    if (p.startsWith "m" || p.startsWith "t") && p.length >= 2 then
+    if p.startsWith "t" && p.length >= 2 then
       let digits := p.drop 1
       if !digits.isEmpty && digits.all Char.isDigit then
         some s!"{p}_"
@@ -819,12 +823,9 @@ private def evalFieldInt (env : Environment) (fuel : Nat) (e : Expr) : Option In
 
 private def stripOptionalSuitePrefix (s : String) : String :=
   match s.splitOn "_" with
-  | p :: rest =>
-    if !rest.isEmpty && (p.startsWith "m" || p.startsWith "p" || p.startsWith "b" ||
-        p.startsWith "s" || p.startsWith "t" || p.startsWith "spec" ||
-        p.startsWith "lift" || p.startsWith "cross" || p == "ct") &&
-       p.toList.any Char.isDigit then
-      String.intercalate "_" rest
+  | _ :: rest =>
+    if !rest.isEmpty then
+      rest.getLastD s
     else s
   | _ => s
 
@@ -1106,6 +1107,41 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"=== FieldLean Kernel Theorem-Discovery Metaprogram (Hardened v2) ==="
   IO.println s!"Modules loaded: {String.intercalate ", " (cfg.modules.toList.map toString)} ({loadMs - startMs} ms)"
 
+  -- OPTIONAL PASS 0: Independent Kernel Proof-Term Replay (`Lean.Environment.replay`)
+  let mut replayCount : Nat := 0
+  let mut replayElapsedMs : Nat := 0
+  let mut replayError : Option String := none
+  if cfg.replayKernel then
+    let rStart ← IO.monoMsNow
+    let mut stdImports : Array Import := #[]
+    for mn in env.header.moduleNames do
+      if isCoreStdModule mn then
+        stdImports := stdImports.push { module := mn }
+    let replayRes : Except IO.Error Nat ← (try
+      let baseEnv ← importModules stdImports {} (trustLevel := 0)
+      let mut projectMap : Std.HashMap Name ConstantInfo := {}
+      for (n, ci) in env.constants.map₁.toList do
+        if !baseEnv.contains n then
+          projectMap := projectMap.insert n ci
+      let _ ← baseEnv.replay projectMap
+      pure (.ok projectMap.size)
+    catch e =>
+      pure (.error e))
+    let rEnd ← IO.monoMsNow
+    replayElapsedMs := rEnd - rStart
+    match replayRes with
+    | .ok cnt =>
+      replayCount := cnt
+      IO.println ""
+      IO.println s!"[Pass 0: KernelReplay (Lean.Environment.replay)]"
+      IO.println s!"  Replayed project constants into fresh kernel : {replayCount} ({replayElapsedMs} ms)"
+      IO.println s!"  Status                                       : PASS (0 kernel replay errors)"
+    | .error e =>
+      replayError := some e.toString
+      IO.println ""
+      IO.println s!"[Pass 0: KernelReplay (Lean.Environment.replay)]"
+      IO.println s!"  FAIL (--replay-kernel): {e.toString} ({replayElapsedMs} ms)"
+
   let mut projectAllConstants : Array (Name × ConstantInfo) := #[]
   let mut publicTheorems : Array (Name × ConstantInfo) := #[]
   let mut publicDefs : Array (Name × ConstantInfo) := #[]
@@ -1231,7 +1267,7 @@ def main (args : List String) : IO UInt32 := do
   let nofCnt := carrierCounts.getD "NonOrderedField" 0
   let cextCnt := carrierCounts.getD "ComplexExt" 0
   let gf5Cnt := carrierCounts.getD "GF5" 0
-  let crCnt := carrierCounts.getD "m177_CommRingCore" 0
+  let crCnt := carrierCounts.getD "smc_CommRingCore" 0
   let dualityGapLiftable := orderFreeThms.size
 
   IO.println ""
@@ -1301,9 +1337,21 @@ def main (args : List String) : IO UInt32 := do
   let mut disjointConjWalls : Array String := #[]
   let mut byType : Std.HashMap Expr (Array Name) := {}
   let mut byTypeWithPriv : Std.HashMap Expr (Array Name) := {}
+  let targetModNames : Std.HashSet String :=
+    cfg.modules.foldl (fun s m => s.insert m.toString) {}
   let mut prefixCrossIn : Std.HashMap String Nat := {}
   let mut prefixSeen : Std.HashSet String := {}
+  let mut modCrossIn : Std.HashMap String Nat := {}
+  let mut modSeen : Std.HashSet String := {}
   let mut pointerLedgerDecls : Array String := #[]
+
+  for (n, _) in publicAll do
+    let ms := getDeclModName env n
+    if isProjectModStr ms && ms != "FieldLean.All" && !ms.startsWith "FieldLean.Audit." &&
+        !targetModNames.contains ms then
+      modSeen := modSeen.insert ms
+      if !(modCrossIn.contains ms) then
+        modCrossIn := modCrossIn.insert ms 0
 
   let modIdxOf : Name → Option Nat := fun n =>
     (env.getModuleIdxFor? n).map (·.toNat)
@@ -1376,24 +1424,28 @@ def main (args : List String) : IO UInt32 := do
       let cKey := canonDefEqType env ci.type
       byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
 
-  for (n, ci) in publicAll do
+  for (n, ci) in projectAllConstants do
     let srcMod := modIdxOf n
-    let mut seenDeps : Std.HashSet Name := {}
-    for d in collectDirectDeps ci do
-      if d != n && publicSet.contains d && !seenDeps.contains d then
-        seenDeps := seenDeps.insert d
-        let dstMod := modIdxOf d
-        if srcMod != dstMod then
-          if let some pfx := extractTrackPrefix d then
-            prefixCrossIn := prefixCrossIn.insert pfx (prefixCrossIn.getD pfx 0 + 1)
+    let srcModName := getDeclModName env n
+    if !srcModName.startsWith "FieldLean.Audit." && !isExtraCompilerAux n then
+      let mut seenDeps : Std.HashSet Name := {}
+      for d in collectDirectDeps ci do
+        if d != n && publicSet.contains d && !seenDeps.contains d then
+          seenDeps := seenDeps.insert d
+          let dstMod := modIdxOf d
+          if srcMod != dstMod then
+            let dstModName := getDeclModName env d
+            if modSeen.contains dstModName then
+              modCrossIn := modCrossIn.insert dstModName (modCrossIn.getD dstModName 0 + 1)
+            if publicSet.contains n then
+              if let some pfx := extractTrackPrefix d then
+                prefixCrossIn := prefixCrossIn.insert pfx (prefixCrossIn.getD pfx 0 + 1)
 
   let mut duplicateTypeGroups : Array (Array String) := #[]
   for (_, group) in byType.toList do
     if group.size >= 2 && !isCoreFieldProjDupGroup env group then
       duplicateTypeGroups := duplicateTypeGroups.push (sortStrings (group.map shortName))
 
-  let targetModNames : Std.HashSet String :=
-    cfg.modules.foldl (fun s m => s.insert m.toString) {}
   let mut privateDuplicateTypeGroups : Array (Array String) := #[]
   let mut targetPrivateDuplicateTypeGroups : Array (Array String) := #[]
   for (_, group) in byTypeWithPriv.toList do
@@ -1407,6 +1459,9 @@ def main (args : List String) : IO UInt32 := do
   for pfx in prefixSeen.toList do
     if prefixCrossIn.getD pfx 0 == 0 then
       zeroCrossEdgePrefixes := zeroCrossEdgePrefixes.push pfx
+  for ms in modSeen.toList do
+    if modCrossIn.getD ms 0 == 0 then
+      zeroCrossEdgePrefixes := zeroCrossEdgePrefixes.push s!"mod:{ms}"
   zeroCrossEdgePrefixes := sortStrings zeroCrossEdgePrefixes
 
   -- Hardened Gate 5b: Non-Prop carrier/recursive/GF5 def body deduplication, OfNat symbolic honesty,
@@ -1469,7 +1524,7 @@ def main (args : List String) : IO UInt32 := do
             if c == `AxiomaticCircuits.NonOrderedField && concl.getAppArgs.size == 1 &&
                concl.getAppArgs[0]!.consumeMData == .const `AxiomaticCircuits.GF5 [] then
               gf5NofInstances := gf5NofInstances.push tagName
-            if c == `AxiomaticCircuits.m177_CommRingCore && concl.getAppArgs.size == 1 &&
+            if c == `AxiomaticCircuits.smc_CommRingCore && concl.getAppArgs.size == 1 &&
                concl.getAppArgs[0]!.consumeMData == .const `AxiomaticCircuits.GF5 [] then
               gf5RingCoreDefs := gf5RingCoreDefs.push tagName
         -- (3) Non-Prop carrier / recursive / discrete / GF5 def body deduplication
@@ -1487,18 +1542,25 @@ def main (args : List String) : IO UInt32 := do
             crossGf5DefMap := crossGf5DefMap.insert (tk, vk) ((crossGf5DefMap.getD (tk, vk) #[]).push n)
 
   let mut duplicateCarrierOrLocalDefs : Array (Array String) := #[]
+  let mut seenDefDupKeys : Std.HashSet String := {}
   for (_, grp) in sameModDefMap.toList do
     if grp.size >= 2 then
       let fmt := sortStrings (grp.map fun nm =>
         let p := if isPrivateName nm then "[priv]" else ""
         s!"{getDeclModName env nm}:{p}{shortName nm}")
-      duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.push fmt
+      let key := String.intercalate "," fmt.toList
+      if !seenDefDupKeys.contains key then
+        seenDefDupKeys := seenDefDupKeys.insert key
+        duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.push fmt
   for (_, grp) in crossGf5DefMap.toList do
     if grp.size >= 2 then
       let fmt := sortStrings (grp.map fun nm =>
         let p := if isPrivateName nm then "[priv]" else ""
         s!"{getDeclModName env nm}:{p}{shortName nm}")
-      duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.push fmt
+      let key := String.intercalate "," fmt.toList
+      if !seenDefDupKeys.contains key then
+        seenDefDupKeys := seenDefDupKeys.insert key
+        duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.push fmt
   duplicateCarrierOrLocalDefs := duplicateCarrierOrLocalDefs.qsort (fun a b => a[0]! < b[0]!)
   ofNatViolations := sortStrings ofNatViolations
 
@@ -1508,7 +1570,7 @@ def main (args : List String) : IO UInt32 := do
       shadowedConcreteFields := shadowedConcreteFields.push s!"NonOrderedField GF5: {x}"
   if gf5RingCoreDefs.size > 1 then
     for x in sortStrings gf5RingCoreDefs do
-      shadowedConcreteFields := shadowedConcreteFields.push s!"m177_CommRingCore GF5: {x}"
+      shadowedConcreteFields := shadowedConcreteFields.push s!"smc_CommRingCore GF5: {x}"
 
   let mut semanticBridgeViolations : Array String := #[]
   if targetModNames.contains "FieldLean.All" then
@@ -1634,7 +1696,13 @@ def main (args : List String) : IO UInt32 := do
       s!"  \"project_total_constants\": {projectAllConstants.size},\n" ++
       s!"  \"project_private_constants\": {privateCount},\n" ++
       s!"  \"public_theorems\": {publicTheorems.size},\n" ++
-      s!"  \"public_definitions\": {publicDefs.size},\n"
+      s!"  \"public_definitions\": {publicDefs.size},\n" ++
+      "  \"pass0_kernel_replay\": {\n" ++
+      s!"    \"enabled\": {if cfg.replayKernel then "true" else "false"},\n" ++
+      s!"    \"replayed_constants\": {replayCount},\n" ++
+      s!"    \"elapsed_ms\": {replayElapsedMs},\n" ++
+      s!"    \"passed\": {if replayError.isNone then "true" else "false"}\n" ++
+      "  },\n"
     let jsonP1 :=
       "  \"pass1_order_free_lifter\": {\n" ++
       s!"    \"ordered_field_theorems\": {orderedFieldThms},\n" ++
@@ -1714,6 +1782,9 @@ def main (args : List String) : IO UInt32 := do
 
   let endMs ← IO.monoMsNow
   IO.println s!"Total elapsed: {endMs - startMs} ms"
+  if let some err := replayError then
+    IO.println s!"FAIL (--replay-kernel): Independent kernel replay rejected environment: {err}"
+    return 1
   if !axiomViolations.isEmpty then
     return 1
   let privDupFail := cfg.strictPrivateDups && !privateDuplicateTypeGroups.isEmpty

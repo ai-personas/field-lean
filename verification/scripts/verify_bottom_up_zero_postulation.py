@@ -35,7 +35,7 @@ TARGET_LAW_STRUCTURES = [
     "HomomorphicBoltzmannExpLaw",
     "BrillouinTanhLaw",
     "JosephsonTrigLaw",
-    "m110_CosSinAdditionLaw",
+    "zeroPi_CosSinAdditionLaw",
     "IsDriftDiffusionDiode",
     "ExperimentalFieldComplex",
 ]
@@ -100,14 +100,14 @@ DEAD_IMPORT_MOD_RE = re.compile(
 
 SUITE_BLOCK_RE = re.compile(r"section\s+(Suite_[A-Za-z0-9_]+)\b([\s\S]*?)end\s+\1\b")
 SUITE_PREFIX_NORM_RE = re.compile(
-    r"\b(?:m\d+[a-z0-9_]*?|p\d+[a-z0-9_]*?|b\d+[a-z0-9_]*?|s\d+|t\d+|spec\d+[a-z0-9_]*?|lift\d+|cross\d+)_"
+    r"\b(?:m\d+[a-z0-9_]*?|pohS\d+|pv_s\d+|p\d+[a-z0-9_]*?|b\d+[a-z0-9_]*?|s\d+|t\d+|spec\d+[a-z0-9_]*?|lift\d+|cross\d+)_"
 )
 REDUNDANT_GF5_OP_DEF_RE = re.compile(
     r"^[ \t]*(?:private\s+|protected\s+)?def\s+([A-Za-z_][A-Za-z0-9_']*gf5_?(?:add|sub|mul|neg|inv|Add|Sub|Mul|Neg|Inv|ring|Ring|field|Field)\b)",
     re.MULTILINE,
 )
 SHADOWED_GF5_INSTANCE_RE = re.compile(
-    r"^[ \t]*(?:local\s+)?(?:private\s+)?(?:def|instance)\b[\s\S]{0,240}?:\s*(NonOrderedField\s+GF5|m177_CommRingCore\s+GF5)\s*(?::=|where\b)",
+    r"^[ \t]*(?:local\s+)?(?:private\s+)?(?:def|instance)\b[\s\S]{0,240}?:\s*(NonOrderedField\s+GF5|smc_CommRingCore\s+GF5)\s*(?::=|where\b)",
     re.MULTILINE,
 )
 
@@ -572,23 +572,23 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
     # Part B Check 5.22: M188 forward Left-Edge sweep, membership iff & VCG acyclicity
     sm188 = stripped_by_rel.get("FieldLean/Hardware/TracedMonoidalRtlRouter.lean", "")
     if sm188:
-        m = re.search(r"def\s+m188_assignLeftEdgeTracks([\s\S]{0,400}?)(?:theorem|def|private)", sm188)
+        m = re.search(r"def\s+rtl_assignLeftEdgeTracks([\s\S]{0,400}?)(?:theorem|def|private)", sm188)
         if m and "sort" not in m.group(1).lower():
-            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: `m188_assignLeftEdgeTracks` omits left-edge coordinate sorting")
-        if re.search(r"def\s+m188_assignSortedTracks\b[\s\S]{0,250}?\|\s*iv\s*::\s*rest\s*=>\s*m188_insertIntoTracks\b[^\n]*\(m188_assignSortedTracks\b", sm188):
-            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: `m188_assignSortedTracks` packs right-to-left (`foldr`) instead of forward left-to-right")
-        if "def m188_assignSortedTracksAcc" not in sm188 or "theorem m188_assignLeftEdgeTracks_mem_iff" not in sm188:
-            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: missing forward `m188_assignSortedTracksAcc` or `m188_assignLeftEdgeTracks_mem_iff`")
-        if "def m188_vcgOrderValid" not in sm188 or "theorem m188_vcg_topological_track_order_no_vertical_overlap" not in sm188:
-            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: missing VCG vertical constraint soundness `m188_vcgOrderValid` / `m188_vcg_topological_track_order_no_vertical_overlap`")
+            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: `rtl_assignLeftEdgeTracks` omits left-edge coordinate sorting")
+        if re.search(r"def\s+rtl_assignSortedTracks\b[\s\S]{0,250}?\|\s*iv\s*::\s*rest\s*=>\s*rtl_insertIntoTracks\b[^\n]*\(rtl_assignSortedTracks\b", sm188):
+            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: `rtl_assignSortedTracks` packs right-to-left (`foldr`) instead of forward left-to-right")
+        if "def rtl_assignSortedTracksAcc" not in sm188 or "theorem rtl_assignLeftEdgeTracks_mem_iff" not in sm188:
+            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: missing forward `rtl_assignSortedTracksAcc` or `rtl_assignLeftEdgeTracks_mem_iff`")
+        if "def rtl_vcgOrderValid" not in sm188 or "theorem rtl_vcg_topological_track_order_no_vertical_overlap" not in sm188:
+            findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: missing VCG vertical constraint soundness `rtl_vcgOrderValid` / `rtl_vcg_topological_track_order_no_vertical_overlap`")
 
     # Part B Check 5.23: M189 cSeg inclusion + per-sink path Elmore delay
     sm189 = stripped_by_rel.get("FieldLean/Hardware/SynchronousStreamCoalgebra.lean", "")
     if sm189:
-        if re.search(r"def\s+m189g_rcTreeElmoreDelay\b[\s\S]{0,220}?\|\s*\.branch\s+rSeg\s+_\s+children\b", sm189):
-            findings.append("FieldLean/Hardware/SynchronousStreamCoalgebra.lean: `m189g_rcTreeElmoreDelay` discards segment capacitance `cSeg` (`.branch rSeg _ children`)")
-        if "def m189g_rcTreeSinkPathDelay" not in sm189 or "theorem m189g_rcTreeSinkPathDelay_le_treeElmoreDelay" not in sm189:
-            findings.append("FieldLean/Hardware/SynchronousStreamCoalgebra.lean: missing per-sink path-addressed Elmore delay `m189g_rcTreeSinkPathDelay`")
+        if re.search(r"def\s+syncSpef_rcTreeElmoreDelay\b[\s\S]{0,220}?\|\s*\.branch\s+rSeg\s+_\s+children\b", sm189):
+            findings.append("FieldLean/Hardware/SynchronousStreamCoalgebra.lean: `syncSpef_rcTreeElmoreDelay` discards segment capacitance `cSeg` (`.branch rSeg _ children`)")
+        if "def syncSpef_rcTreeSinkPathDelay" not in sm189 or "theorem syncSpef_rcTreeSinkPathDelay_le_treeElmoreDelay" not in sm189:
+            findings.append("FieldLean/Hardware/SynchronousStreamCoalgebra.lean: missing per-sink path-addressed Elmore delay `syncSpef_rcTreeSinkPathDelay`")
 
     sdag = stripped_by_rel.get("FieldLean/Hardware/UnifiedHardwareCompiler.lean", "")
     if sdag:
@@ -599,9 +599,9 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
 
     scat = stripped_by_rel.get("FieldLean/Algebra/SymmetricMonoidalCategory.lean", "")
     if scat:
-        m = re.search(r"structure\s+AssocAlgOver\s+\{R\s*:\s*Type\s+u\}\s*\(C\s*:\s*m177_CommRingCore\s+R\)([\s\S]{0,600}?)structure\s+AlgBimodule", scat)
+        m = re.search(r"structure\s+AssocAlgOver\s+\{R\s*:\s*Type\s+u\}\s*\(C\s*:\s*smc_CommRingCore\s+R\)([\s\S]{0,600}?)structure\s+AlgBimodule", scat)
         if m and "smul" not in m.group(1):
-            findings.append("FieldLean/Algebra/SymmetricMonoidalCategory.lean: `AssocAlgOver` takes phantom `{R} (C : m177_CommRingCore R)` without `smul` scalar action")
+            findings.append("FieldLean/Algebra/SymmetricMonoidalCategory.lean: `AssocAlgOver` takes phantom `{R} (C : smc_CommRingCore R)` without `smul` scalar action")
 
     sb08_raw = raw_by_rel.get("FieldLean/Synthesis/MonoidalCoherenceCohomology.lean", "")
     sb08 = stripped_by_rel.get("FieldLean/Synthesis/MonoidalCoherenceCohomology.lean", "")
@@ -638,10 +638,10 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
         findings.append("FieldLean/Topology/HigherDimLinksSheavesFractons.lean: missing degree-3 trivalent `{7,3}` patch graph `t07_hyp73Degree3PatchGraph` / `t07_hyp73_degree3_patch_trivalent_and_cheeger`")
 
     if sm188 and (
-        "def m188_columnDensityAt" not in sm188
-        or "theorem m188_assignLeftEdgeTracks_achieves_clique_density" not in sm188
+        "def rtl_columnDensityAt" not in sm188
+        or "theorem rtl_assignLeftEdgeTracks_achieves_clique_density" not in sm188
     ):
-        findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: missing constructive Left-Edge clique-density attainment `m188_columnDensityAt` / `m188_assignLeftEdgeTracks_achieves_clique_density`")
+        findings.append("FieldLean/Hardware/TracedMonoidalRtlRouter.lean: missing constructive Left-Edge clique-density attainment `rtl_columnDensityAt` / `rtl_assignLeftEdgeTracks_achieves_clique_density`")
 
     if sdag and (
         "theorem retiming_zero_reg_path_arrival_telescope" not in sdag
@@ -660,12 +660,12 @@ def check_hardware_and_math_fidelity(root: Path, raw_by_rel: Dict[str, str], str
         findings.append("FieldLean/Synthesis/CategoricalStockSynthesis.lean: missing `b11_truncCubic_nontrivial_in_rlinear_hochschildH2Setoid`")
 
     sm184 = stripped_by_rel.get("FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean", "")
-    if sm184 and "theorem m184_kapitza_berry_second_law_carnot_work_bound" not in sm184:
-        findings.append("FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean: missing Second-Law Clausius-Carnot work bound `m184_kapitza_berry_second_law_carnot_work_bound`")
+    if sm184 and "theorem mre_kapitza_berry_second_law_carnot_work_bound" not in sm184:
+        findings.append("FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean: missing Second-Law Clausius-Carnot work bound `mre_kapitza_berry_second_law_carnot_work_bound`")
 
     sm178 = stripped_by_rel.get("FieldLean/Physics/SymplecticCapacitiveDesalination.lean", "")
-    if sm178 and "theorem m178_continuum_logarithmic_gibbs_mixing_pos" not in sm178:
-        findings.append("FieldLean/Physics/SymplecticCapacitiveDesalination.lean: missing continuum `CauchyReal` logarithmic Gibbs theorem `m178_continuum_logarithmic_gibbs_mixing_pos`")
+    if sm178 and "theorem cdi_continuum_logarithmic_gibbs_mixing_pos" not in sm178:
+        findings.append("FieldLean/Physics/SymplecticCapacitiveDesalination.lean: missing continuum `CauchyReal` logarithmic Gibbs theorem `cdi_continuum_logarithmic_gibbs_mixing_pos`")
 
     return findings
 
@@ -674,8 +674,8 @@ def check_clone_suites(stripped_by_rel: Dict[str, str]) -> List[str]:
     findings: List[str] = []
     sm192 = stripped_by_rel.get("FieldLean/Topology/PolytopesOctonionsHaahCode.lean", "")
     if "Suite_M192_S12" in sm192 and "Suite_M192_S22" in sm192:
-        if re.search(r"def\s+m192s12_octMul\b", sm192) and re.search(r"def\s+m192s22_octMul\b", sm192):
-            findings.append("FieldLean/Topology/PolytopesOctonionsHaahCode.lean: `Suite_M192_S22` is a 95% renamed clone of `Suite_M192_S12` (`m192s12_*` -> `m192s22_*`)")
+        if re.search(r"def\s+pohS12_octMul\b", sm192) and re.search(r"def\s+pohS22_octMul\b", sm192):
+            findings.append("FieldLean/Topology/PolytopesOctonionsHaahCode.lean: `Suite_M192_S22` is a 95% renamed clone of `Suite_M192_S12` (`pohS12_*` -> `pohS22_*`)")
 
     # General pairwise prefix-normalized Suite_* clone detector across all .lean files
     suites: List[Tuple[str, str, int, Set[str]]] = []
@@ -722,9 +722,9 @@ def check_clone_suites(stripped_by_rel: Dict[str, str]) -> List[str]:
             if cls == "NonOrderedField GF5" and rel != "FieldLean/Algebra/OrderedAndFiniteFields.lean":
                 ln = s.count("\n", 0, m.start()) + 1
                 findings.append(f"{rel}:{ln}: forbidden shadowing `NonOrderedField GF5` instance/def outside OrderedAndFiniteFields.lean")
-            elif cls == "m177_CommRingCore GF5" and rel != "FieldLean/Algebra/HochschildAndMultiSystem.lean":
+            elif cls == "smc_CommRingCore GF5" and rel != "FieldLean/Algebra/HochschildAndMultiSystem.lean":
                 ln = s.count("\n", 0, m.start()) + 1
-                findings.append(f"{rel}:{ln}: forbidden duplicate `m177_CommRingCore GF5` def outside HochschildAndMultiSystem.lean (use `univGF5CommRingCore`)")
+                findings.append(f"{rel}:{ln}: forbidden duplicate `smc_CommRingCore GF5` def outside HochschildAndMultiSystem.lean (use `univGF5CommRingCore`)")
     return findings
 
 
@@ -955,10 +955,10 @@ def check_dimensional_homogeneity_and_carriers(
 
 
 LEGACY_SMUGGLE_PAIRED_DERIVED: Dict[str, str] = {
-    "m183_second_law_active_radiative_heat_pump_minimum_work": "m183_derived_fourier_entropy_production_and_active_carnot_work",
-    "m184_kapitza_berry_second_law_carnot_work_bound": "m184_kapitza_berry_joule_derived_carnot_work_bound",
+    "rsw_second_law_active_radiative_heat_pump_minimum_work": "rsw_derived_fourier_entropy_production_and_active_carnot_work",
+    "mre_kapitza_berry_second_law_carnot_work_bound": "mre_kapitza_berry_joule_derived_carnot_work_bound",
     "spec_3kw2_llc_nonlinear_qoss_zvs_deadtime_sufficient": "spec_3kw2_llc_derived_imag_zvs_and_thermal_budget",
-    "invented_m108_grand_hodge_simplicial_three_subspace_pythagorean_master": "m108_derived_simplicial_hodge_helmholtz_pythagorean",
+    "invented_hodgeG_grand_hodge_simplicial_three_subspace_pythagorean_master": "hodgeG_derived_simplicial_hodge_helmholtz_pythagorean",
 }
 
 B10_REL_PATH = "FieldLean/Synthesis/ThreeDicFoundryTopology.lean"
@@ -1190,13 +1190,13 @@ UNIVERSAL_CORE_REQUIRED_FILES: Tuple[str, ...] = (
 )
 
 FORBIDDEN_DUPLICATE_CARRIER_STRUCT_RE = re.compile(
-    r"(?:^|_)(?:Jet2|Jet3|Quat|Quat8|Oct|ComplexPhasor|DualNum|s10_Dual|Scatter2Port|RgScatter2Port|Scattering2Port|ZPair|m168_SInt)$"
+    r"(?:^|_)(?:Jet2|Jet3|Quat|Quat8|Oct|ComplexPhasor|DualNum|s10_Dual|Scatter2Port|RgScatter2Port|Scattering2Port|ZPair|galGap_SInt)$"
 )
 FORBIDDEN_CARRIER_EXT_THM_RE = re.compile(
     r"(?:^|_|\.)(?:jet2|Jet2|TrigJet2|quat|Quat|oct|Oct|scatter2Port|Scatter2Port|rgScatter|RgScatter)_?[eE]xt$"
 )
 SPECIAL_ANGLE_OR_PHI_CONST_RE = re.compile(
-    r"^(?:(?:m|p|b|s|t|spec|lift|cross|ct)\d*[a-z0-9_]*?_)?((?:cos|sin|tan)\d+|goldenPhi)$"
+    r"^(?:[A-Za-z][A-Za-z0-9_]*?_)?((?:cos|sin|tan)\d+|goldenPhi)$"
 )
 NUMERIC_LOOKUP_BRANCH_RE = re.compile(
     r"\|\s*\d+\s*=>\s*(?:\(\s*)?-?\d+(?:\s*/\s*\d+)?\b"

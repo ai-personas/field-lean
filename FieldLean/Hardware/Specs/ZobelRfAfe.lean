@@ -12,7 +12,7 @@ Termination Load + Low-Capacitance ESD TVS Clamp on `2`-Layer `1 oz` (`35 um`) F
 
 namespace AxiomaticCircuits
 
-open M187FormalSpecs
+open PcbTileFormalSpecs
 
 universe u
 
@@ -104,23 +104,23 @@ theorem spec_precision_zobel_rf_afe_consistency_certificate :
    Nat.le_of_ble_eq_true rfl⟩
 
 /-- `Module_187` compiler-backed foundry signoff theorem for `spec_precision_zobel_rf_afe`:
-    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    Applies `pcb_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
     closure, solder-mask web no-sliver, Excellon via DFM),
-    `m187_copper_sheet_resistance_trace_drop_and_pad_preabsorption` (`100 Ohm` Zobel copper/ESR
+    `pcb_copper_sheet_resistance_trace_drop_and_pad_preabsorption` (`100 Ohm` Zobel copper/ESR
     pad pre-absorption), and
-    `m187_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation`
+    `pcb_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation`
     (`[[A,B],[B,A]]` matched bridge thermal-gradient cancellation). -/
-theorem spec_precision_zobel_rf_afe_m187_foundry_signoff
+theorem spec_precision_zobel_rf_afe_pcb_foundry_signoff
     {F : Type u} [OrderedField F]
     {a b c : Nat}
-    (T1 : m187a_PcbTile F a b)
-    (T2 : m187a_PcbTile F b c)
+    (T1 : pcbTile_PcbTile F a b)
+    (T2 : pcbTile_PcbTile F b c)
     (hH : T1.height = T2.height)
     (hL : T1.layerCount = T2.layerCount)
-    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance precision_afe_fab_rules))
-    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance precision_afe_fab_rules))
-    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance precision_afe_fab_rules))
-    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance precision_afe_fab_rules))
+    (hClean1 : pcbTile_tileInternalDrcClean T1 (fabMinClearance precision_afe_fab_rules))
+    (hClean2 : pcbTile_tileInternalDrcClean T2 (fabMinClearance precision_afe_fab_rules))
+    (hRight1 : pcbTile_hasRightGuardBand T1 (fabMinClearance precision_afe_fab_rules))
+    (hLeft2 : pcbTile_hasLeftGuardBand T2 (fabMinClearance precision_afe_fab_rules))
     (N : Nat) (q : F) (hq : (0 : F) < q)
     (p : Fin (N + 1) → F)
     (ix iy : Fin (N + 1) → Int)
@@ -129,38 +129,38 @@ theorem spec_precision_zobel_rf_afe_m187_foundry_signoff
     (hd_drill_pos : (0 : F) < (specExcellonViaSpec spec_precision_zobel_rf_afe).dDrill)
     (ρ_cu t_cu ℓ w r_esr R_cu_in R_cu_out I_branch : F)
     (hρ : (0 : F) < ρ_cu) (ht : (0 : F) < t_cu) (hℓ : (0 : F) ≤ ℓ) (hw : (0 : F) < w)
-    (h_budget : r_esr + (R_cu_in + R_cu_out) < m187e_natCast precision_afe_target.r0_ohm)
+    (h_budget : r_esr + (R_cu_in + R_cu_out) < pcbZvs_natCast precision_afe_target.r0_ohm)
     (T0 gx gy x0 y0 dx dy α_tcr T_ref : F)
     (h2 : (2 : F) ≠ 0)
-    (hR_ne : (m187e_natCast precision_afe_target.r0_ohm : F) ≠ 0)
-    (h_tcr_ne : (1 : F) + α_tcr * (m187b_affineTemp2D T0 gx gy x0 y0 - T_ref) ≠ 0) :
+    (hR_ne : (pcbZvs_natCast precision_afe_target.r0_ohm : F) ≠ 0)
+    (h_tcr_ne : (1 : F) + α_tcr * (pcbCu_affineTemp2D T0 gx gy x0 y0 - T_ref) ≠ 0) :
     let dMin : F := fabMinClearance precision_afe_fab_rules
-    let r0 : F := m187e_natCast precision_afe_target.r0_ohm
-    let R_pad : F := m187b_cuPreabsorbedPad r0 r_esr R_cu_in R_cu_out
-    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
-    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
-    let TA1 := m187b_affineTemp2D T0 gx gy (x0 - dx) (y0 - dy)
-    let TA2 := m187b_affineTemp2D T0 gx gy (x0 + dx) (y0 + dy)
-    let TB1 := m187b_affineTemp2D T0 gx gy (x0 - dx) (y0 + dy)
-    let TB2 := m187b_affineTemp2D T0 gx gy (x0 + dx) (y0 - dy)
-    let RA_tot := m187b_linearTcrResistance r0 α_tcr T_ref TA1 +
-                  m187b_linearTcrResistance r0 α_tcr T_ref TA2
-    let RB_tot := m187b_linearTcrResistance r0 α_tcr T_ref TB1 +
-                  m187b_linearTcrResistance r0 α_tcr T_ref TB2
-    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
-    ((finSum N (m187i_gerberContourStep px) = 0 ∧
-      finSum N (m187i_gerberContourStep py) = 0) ↔
-     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
-      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
+    let r0 : F := pcbZvs_natCast precision_afe_target.r0_ohm
+    let R_pad : F := pcbCu_cuPreabsorbedPad r0 r_esr R_cu_in R_cu_out
+    let px : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (iy k)
+    let TA1 := pcbCu_affineTemp2D T0 gx gy (x0 - dx) (y0 - dy)
+    let TA2 := pcbCu_affineTemp2D T0 gx gy (x0 + dx) (y0 + dy)
+    let TB1 := pcbCu_affineTemp2D T0 gx gy (x0 - dx) (y0 + dy)
+    let TB2 := pcbCu_affineTemp2D T0 gx gy (x0 + dx) (y0 - dy)
+    let RA_tot := pcbCu_linearTcrResistance r0 α_tcr T_ref TA1 +
+                  pcbCu_linearTcrResistance r0 α_tcr T_ref TA2
+    let RB_tot := pcbCu_linearTcrResistance r0 α_tcr T_ref TB1 +
+                  pcbCu_linearTcrResistance r0 α_tcr T_ref TB2
+    pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (pcbMask_gerberContourStep px) = 0 ∧
+      finSum N (pcbMask_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (pcbMask_zeroFin N) ∧
+      iy (lastFin N) = iy (pcbMask_zeroFin N))) ∧
     ((0 : F) < R_pad ∧ R_cu_in + r_esr + R_pad + R_cu_out = r0) ∧
     (RA_tot = RB_tot ∧ RA_tot / (RA_tot + RB_tot) = (1 : F) / 2) := by
   intro dMin r0 R_pad px py TA1 TA2 TB1 TB2 RA_tot RB_tot
-  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+  have hBase := pcb_spec_ir_drc_gerber_and_via_signoff (F := F)
     spec_precision_zobel_rf_afe T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
     N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
-  have hCu := m187_copper_sheet_resistance_trace_drop_and_pad_preabsorption (F := F)
+  have hCu := pcb_copper_sheet_resistance_trace_drop_and_pad_preabsorption (F := F)
     ρ_cu t_cu ℓ w r0 r_esr R_cu_in R_cu_out I_branch hρ ht hℓ hw h_budget
-  have hCc := m187_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation
+  have hCc := pcb_common_centroid_ab_ba_quad_layout_linear_thermal_gradient_annihilation
     T0 gx gy x0 y0 dx dy r0 α_tcr T_ref h2 hR_ne h_tcr_ne
   exact ⟨hBase.1, hBase.2.1, ⟨hCu.2.1.1, hCu.2.1.2.1⟩, ⟨hCc.2.1.1, hCc.2.1.2.1⟩⟩
 
@@ -168,7 +168,7 @@ theorem spec_precision_zobel_rf_afe_m187_foundry_signoff
 /-- **Spec 04 Zobel RF AFE — M186 COTS-Stock Realization Signoff**:
     Couples `spec_precision_zobel_rf_afe` directly to `M186`'s one-shot bridged-T compiler and
     Moore–Shannon quad-stock reliability synthesis (zero-cost catalog identity + exact resistance). -/
-theorem spec_precision_zobel_rf_afe_m186_stock_realization
+theorem spec_precision_zobel_rf_afe_cots_stock_realization
     {F : Type u} [OrderedField F]
     (R0 g_spec R_stock pF qF : F)
     (hR0 : (0 : F) < R0)
@@ -178,14 +178,14 @@ theorem spec_precision_zobel_rf_afe_m186_stock_realization
     (hp : (0 : F) < pF)
     (hq : (0 : F) < qF)
     (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
-    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
-    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    let Z1 : F := cotsComp_compileBridgeZ pF qF R_stock
+    let Z2 : F := cotsComp_compileShuntZ pF qF R0 R_stock
     (spec_precision_zobel_rf_afe.input_port.num_terminals = 2) ∧
     Z1 * Z2 = sq R0 ∧
-    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    cotsComp_nofBridgedTZin R0 Z1 Z2 = R0 ∧
     R0 / (R0 + Z1) = g_spec ∧
-    m186h_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
-  have hs := M187FormalSpecs.m187IrStockSignoff (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
+    cotsQuad_quadSeriesParRes R_stock R_stock R_stock R_stock = R_stock := by
+  have hs := PcbTileFormalSpecs.m187IrStockSignoff (F := F) R0 g_spec R_stock pF qF hR0 hg_pos hg_lt1 hR_stock hp hq hrat
   exact ⟨rfl, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2⟩
 
 /-- **Spec 04 Parametric All-Frequency Zobel Constant-Resistance Diplexer Invariance**:
@@ -199,19 +199,19 @@ theorem spec_precision_zobel_diplexer_all_freq_invariance
     (hx : x ≠ 0) :
     let zL : F × F := (0, R0 * x)
     let zC : F × F := (0, -(R0 / x))
-    let z1 : F × F := m187_cAdd (R0, 0) zL
-    let z2 : F × F := m187_cAdd (R0, 0) zC
-    let zSum : F × F := m187_cAdd z1 z2
-    let zProd : F × F := m187_cMul z1 z2
-    zProd = m187_cMul (R0, 0) zSum ∧
-    (0 : F) < m187_cNormSq zSum ∧
-    m187_cDiv zProd zSum = (R0, 0) ∧
-    m187_cNormSq (m187_cDiv zProd zSum) = sq R0 := by
+    let z1 : F × F := pcb_cAdd (R0, 0) zL
+    let z2 : F × F := pcb_cAdd (R0, 0) zC
+    let zSum : F × F := pcb_cAdd z1 z2
+    let zProd : F × F := pcb_cMul z1 z2
+    zProd = pcb_cMul (R0, 0) zSum ∧
+    (0 : F) < pcb_cNormSq zSum ∧
+    pcb_cDiv zProd zSum = (R0, 0) ∧
+    pcb_cNormSq (pcb_cDiv zProd zSum) = sq R0 := by
   intro zL zC z1 z2 zSum zProd
-  have h := m187_zobel_diplexer_constant_resistance_all_freq R0 x hR0 hx
+  have h := pcb_zobel_diplexer_constant_resistance_all_freq R0 x hR0 hx
   refine ⟨h.1, h.2.1, h.2.2, ?_⟩
   rw [h.2.2]
-  unfold m187_cNormSq sq
+  unfold pcb_cNormSq sq
   dsimp only
   have hz0 : (0 : F) * 0 = 0 := by
     have hd : ((0 : F) + 0) * 0 = (0 : F) * 0 + (0 : F) * 0 := add_mul 0 0 0
@@ -234,7 +234,7 @@ theorem spec_precision_zobel_rf_afe_concrete_rat_signoff :
     let z2 : FieldLeanRat := FieldLeanRat.mkRat 100 1 (Nat.succ_pos 0)
     z1 * z2 = r0 * r0 ∧
     z1 * z2 = FieldLeanRat.mkRat 10000 1 (Nat.succ_pos 0) ∧
-    m186j_nofBridgedTZin r0 z1 z2 = r0 ∧
+    cotsComp_nofBridgedTZin r0 z1 z2 = r0 ∧
     r0 / (r0 + z1) = FieldLeanRat.mkRat 1 2 (Nat.succ_pos 1) := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 

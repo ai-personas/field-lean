@@ -549,7 +549,7 @@ def mna_ref_b186_03() -> dict[str, float]:
     r_sense_hi = 0.50
     r_sense_lo = 0.50
     r_in_dvm = 10.0e6
-    # Pre-compensated Kelvin stock formula from T186.14 (`m186c_kelvinPrecompStock`)
+    # Pre-compensated Kelvin stock formula from T186.14 (`cotsZob_kelvinPrecompStock`)
     r_stock_comp = (r_ref * (r_in_dvm + r_sense_hi + r_sense_lo)) / (r_in_dvm - r_ref)
 
     ckt_kelvin = ComplexMNACircuit()

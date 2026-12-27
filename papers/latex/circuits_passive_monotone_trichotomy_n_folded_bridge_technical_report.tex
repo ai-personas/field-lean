@@ -75,7 +75,7 @@
 \maketitle
 
 \begin{abstract}\noindent
-When a passive network of strictly monotone two-terminal branches is driven by a rising single-rail voltage $V_{\mathrm{src}}$, which internal electrical observables can walk backwards or reverse polarity? Module~\texttt{M164} of \emph{FieldLean} (\texttt{v2.0.1}, 2{{,}}649 lines, 34 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 22 private lemmas over constructive \texttt{OrderedField F}) proves the complete \textbf{Passive Monotone Transfer Trichotomy}: (i) every grounded node potential rises monotonically ($0 \le \Delta V_k \le \Delta V_{\mathrm{src}}$) on arbitrary finite meshes via a zero-calculus secant harmonic maximum principle; (ii) every internal branch voltage and current in any $K_4$-minor-free Series-Parallel network rises strictly by structural induction on \lid{m164\ub{}SPNet}; yet (iii) embedding a $K_4$ Wheatstone bridge unlocks both minimal 5-part single polarity reversal and an 8-part passive \texttt{1N4148} N-shaped double polarity reversal ($+\to 0\to -\to 0\to +$) with zero negative-resistance devices. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 54}) pass (max error $1.31\times 10^{-4}$), demonstrating passive $3\times$ triangle-wave zero-crossing multiplication.
+When a passive network of strictly monotone two-terminal branches is driven by a rising single-rail voltage $V_{\mathrm{src}}$, which internal electrical observables can walk backwards or reverse polarity? Module~\texttt{M164} of \emph{FieldLean} (\texttt{v2.0.1}, 2{{,}}649 lines, 34 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 22 private lemmas over constructive \texttt{OrderedField F}) proves the complete \textbf{Passive Monotone Transfer Trichotomy}: (i) every grounded node potential rises monotonically ($0 \le \Delta V_k \le \Delta V_{\mathrm{src}}$) on arbitrary finite meshes via a zero-calculus secant harmonic maximum principle; (ii) every internal branch voltage and current in any $K_4$-minor-free Series-Parallel network rises strictly by structural induction on \lid{monTr\ub{}SPNet}; yet (iii) embedding a $K_4$ Wheatstone bridge unlocks both minimal 5-part single polarity reversal and an 8-part passive \texttt{1N4148} N-shaped double polarity reversal ($+\to 0\to -\to 0\to +$) with zero negative-resistance devices. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 54}) pass (max error $1.31\times 10^{-4}$), demonstrating passive $3\times$ triangle-wave zero-crossing multiplication.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
@@ -98,14 +98,14 @@ Given two operating points $V_{\mathrm{src}}^{(1)} < V_{\mathrm{src}}^{(2)}$ on 
 \begin{equation}
   0 \le V_k(V_{\mathrm{src}}^{(2)}) - V_k(V_{\mathrm{src}}^{(1)}) \le V_{\mathrm{src}}^{(2)} - V_{\mathrm{src}}^{(1)}
 \end{equation}
-(\lid{m164\ub{}general\ub{}mesh\ub{}secant\ub{}harmonic\ub{}maximum\ub{}principle}).
+(\lid{monTr\ub{}general\ub{}mesh\ub{}secant\ub{}harmonic\ub{}maximum\ub{}principle}).
 
 \begin{theorem}[Passive Monotone Transfer Trichotomy]
 For any network of strictly passive, strictly increasing two-terminal branches driven by $V_{\mathrm{src}} > 0$:
 \begin{enumerate}\setlength{\itemsep}{1pt}
-  \item \textbf{Grounded Nodes (All Graphs):} $\Delta V_k \in [0, \Delta V_{\mathrm{src}}]$ universally (\lid{m164\ub{}k4\ub{}nonlinear\ub{}bridge\ub{}universal\ub{}grounded\ub{}node\ub{}monotonicity}).
-  \item \textbf{Internal Branches ($K_4$-Minor-Free SP):} Structural induction on \lid{m164\ub{}SPNet} proves $\Delta v_e > 0$ and $\Delta i_e > 0$ for every internal branch, forbidding backwards walks and polarity reversals (\lid{m164\ub{}sp\ub{}universal\ub{}internal\ub{}branch\ub{}monotonicity}, \lid{m164\ub{}sp\ub{}forbids\ub{}backwards\ub{}walk\ub{}and\ub{}polarity\ub{}reversal}).
-  \item \textbf{$K_4$ Differential Bridge:} Embedding $K_4$ enables both 5-part single polarity reversal and an 8-part passive N-shaped double polarity reversal ($+\to 0\to -\to 0\to +$) (\lid{m164\ub{}k4\ub{}diode\ub{}resistor\ub{}n\ub{}shaped\ub{}double\ub{}polarity\ub{}reversal}).
+  \item \textbf{Grounded Nodes (All Graphs):} $\Delta V_k \in [0, \Delta V_{\mathrm{src}}]$ universally (\lid{monTr\ub{}k4\ub{}nonlinear\ub{}bridge\ub{}universal\ub{}grounded\ub{}node\ub{}monotonicity}).
+  \item \textbf{Internal Branches ($K_4$-Minor-Free SP):} Structural induction on \lid{monTr\ub{}SPNet} proves $\Delta v_e > 0$ and $\Delta i_e > 0$ for every internal branch, forbidding backwards walks and polarity reversals (\lid{monTr\ub{}sp\ub{}universal\ub{}internal\ub{}branch\ub{}monotonicity}, \lid{monTr\ub{}sp\ub{}forbids\ub{}backwards\ub{}walk\ub{}and\ub{}polarity\ub{}reversal}).
+  \item \textbf{$K_4$ Differential Bridge:} Embedding $K_4$ enables both 5-part single polarity reversal and an 8-part passive N-shaped double polarity reversal ($+\to 0\to -\to 0\to +$) (\lid{monTr\ub{}k4\ub{}diode\ub{}resistor\ub{}n\ub{}shaped\ub{}double\ub{}polarity\ub{}reversal}).
 \end{enumerate}
 \end{theorem}
 
@@ -134,7 +134,7 @@ For any network of strictly passive, strictly increasing two-terminal branches d
 \end{axis}
 \end{tikzpicture}
 \caption{Passive N-shaped double polarity reversal ($0 \to +37.49\,\mu\text{A} \to 0 \to -20.34\,\mu\text{A} \to 0 \to +302.55\,\mu\text{A}$) measured in \texttt{ngspice-39} (\texttt{B164\_\allowbreak{}03}) on an 8-part passive $K_4$ bridge with zero negative-resistance components.}
-\label{fig:m164_main}
+\label{fig:monTr_main}
 \end{figure}
 
 
@@ -152,29 +152,29 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m164\ub{}passive\ub{}monotone\ub{}branch\ub{}strict\ub{}dissipation\ub{}and\ub{}secant\ub{}chord} & Every strictly passive, strictly increasing 2-terminal branch (i\_\allowbreak\{\}e 0 = 0, v1 \textless{} v2 -\textgreater{} i\_\allowbreak\{\}e v1 \textless{} i\_\allowbreak\{\}e v2) satisfies: 1. Universal non-negative Ohmic/diode power dissipation 0 \textless{}= v * i\_\allowbreak\{\}e v... & \texttt{0 ax.} \\
+1 & \lid{monTr\ub{}passive\ub{}monotone\ub{}branch\ub{}strict\ub{}dissipation\ub{}and\ub{}secant\ub{}chord} & Every strictly passive, strictly increasing 2-terminal branch (i\_\allowbreak\{\}e 0 = 0, v1 \textless{} v2 -\textgreater{} i\_\allowbreak\{\}e v1 \textless{} i\_\allowbreak\{\}e v2) satisfies: 1. Universal non-negative Ohmic/diode power dissipation 0 \textless{}= v * i\_\allowbreak\{\}e v... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m164\ub{}single\ub{}node\ub{}nonlinear\ub{}divider\ub{}grounded\ub{}monotonicity} & In a 2-branch nonlinear voltage divider (i\_\allowbreak\{\}SA from Vsrc -\textgreater{} VA, i\_\allowbreak\{\}A0 from VA -\textgreater{} 0) where both branches are strictly passive and strictly increasing, raw nodal KCL i\_\allowbreak\{\}A0 VA - i\_\allowbreak\{\}SA (Vsrc -... & \texttt{0 ax.} \\
+2 & \lid{monTr\ub{}single\ub{}node\ub{}nonlinear\ub{}divider\ub{}grounded\ub{}monotonicity} & In a 2-branch nonlinear voltage divider (i\_\allowbreak\{\}SA from Vsrc -\textgreater{} VA, i\_\allowbreak\{\}A0 from VA -\textgreater{} 0) where both branches are strictly passive and strictly increasing, raw nodal KCL i\_\allowbreak\{\}A0 VA - i\_\allowbreak\{\}SA (Vsrc -... & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m164\ub{}k4\ub{}nonlinear\ub{}bridge\ub{}universal\ub{}grounded\ub{}node\ub{}monotonicity} & On any 5-branch passive strictly increasing K4 Wheatstone bridge (i\_\allowbreak\{\}SA, i\_\allowbreak\{\}A0, i\_\allowbreak\{\}SB, i\_\allowbreak\{\}B0, i\_\allowbreak\{\}AB) satisfying raw nodal KCL at internal nodes A and B for two supply rails Vsrc and... & \texttt{0 ax.} \\
+3 & \lid{monTr\ub{}k4\ub{}nonlinear\ub{}bridge\ub{}universal\ub{}grounded\ub{}node\ub{}monotonicity} & On any 5-branch passive strictly increasing K4 Wheatstone bridge (i\_\allowbreak\{\}SA, i\_\allowbreak\{\}A0, i\_\allowbreak\{\}SB, i\_\allowbreak\{\}B0, i\_\allowbreak\{\}AB) satisfying raw nodal KCL at internal nodes A and B for two supply rails Vsrc and... & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m164\ub{}general\ub{}mesh\ub{}secant\ub{}harmonic\ub{}maximum\ub{}principle} & General (N + 1)-internal-node Zero-Calculus Secant Harmonic Maximum Principle over OrderedField F (zero Classical.choice, zero DecidableRel). & \texttt{0 ax.} \\
+4 & \lid{monTr\ub{}general\ub{}mesh\ub{}secant\ub{}harmonic\ub{}maximum\ub{}principle} & General (N + 1)-internal-node Zero-Calculus Secant Harmonic Maximum Principle over OrderedField F (zero Classical.choice, zero DecidableRel). & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m164\ub{}sp\ub{}eff\ub{}secant\ub{}conductance\ub{}pos\ub{}and\ub{}port\ub{}laws} & Every Series-Parallel network N : m164\_\allowbreak\{\}SPNet F with positive leaf secant conductances (m164\_\allowbreak\{\}spAllPos N) has strictly positive effective port secant conductance 0 \textless{} m164\_\allowbreak\{\}spEffG N, and its... & \texttt{0 ax.} \\
+5 & \lid{monTr\ub{}sp\ub{}eff\ub{}secant\ub{}conductance\ub{}pos\ub{}and\ub{}port\ub{}laws} & Every Series-Parallel network N : monTr\_\allowbreak\{\}SPNet F with positive leaf secant conductances (monTr\_\allowbreak\{\}spAllPos N) has strictly positive effective port secant conductance 0 \textless{} monTr\_\allowbreak\{\}spEffG N, and its... & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m164\ub{}sp\ub{}universal\ub{}internal\ub{}branch\ub{}monotonicity} & In every K4-minor-free Series-Parallel network N : m164\_\allowbreak\{\}SPNet F with positive leaf secant conductances (m164\_\allowbreak\{\}spAllPos N), increasing the terminal drive (0 \textless{} dV) forces **every internal... & \texttt{0 ax.} \\
+6 & \lid{monTr\ub{}sp\ub{}universal\ub{}internal\ub{}branch\ub{}monotonicity} & In every K4-minor-free Series-Parallel network N : monTr\_\allowbreak\{\}SPNet F with positive leaf secant conductances (monTr\_\allowbreak\{\}spAllPos N), increasing the terminal drive (0 \textless{} dV) forces **every internal... & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m164\ub{}sp\ub{}forbids\ub{}backwards\ub{}walk\ub{}and\ub{}polarity\ub{}reversal} & K4-Minor-Free Impossibility Theorem: across every Series-Parallel network built from strictly passive monotone branches (m164\_\allowbreak\{\}spAllPos N), whenever supply drive increases (Vsrc1 \textless{}... & \texttt{0 ax.} \\
+7 & \lid{monTr\ub{}sp\ub{}forbids\ub{}backwards\ub{}walk\ub{}and\ub{}polarity\ub{}reversal} & K4-Minor-Free Impossibility Theorem: across every Series-Parallel network built from strictly passive monotone branches (monTr\_\allowbreak\{\}spAllPos N), whenever supply drive increases (Vsrc1 \textless{}... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m164\ub{}k4\ub{}secant\ub{}bridge\ub{}differential\ub{}backwards\ub{}walk\ub{}iff} & Exact Secant Bridge Differential Formula \& Necessary-and-Sufficient Backwards-Walk Criterion: dVA - dVB = ((gSA gB0 - gSB gA0) dVs) / D and dVA - dVB \textless{} 0 \textless{}-\textgreater{} gSA gB0 \textless{} gSB * gA0. & \texttt{0 ax.} \\
+8 & \lid{monTr\ub{}k4\ub{}secant\ub{}bridge\ub{}differential\ub{}backwards\ub{}walk\ub{}iff} & Exact Secant Bridge Differential Formula \& Necessary-and-Sufficient Backwards-Walk Criterion: dVA - dVB = ((gSA gB0 - gSB gA0) dVs) / D and dVA - dVB \textless{} 0 \textless{}-\textgreater{} gSA gB0 \textless{} gSB * gA0. & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m164\ub{}cubic\ub{}and\ub{}quintic\ub{}polynomial\ub{}passive\ub{}monotone\ub{}branches} & Constructive Sum-of-Squares verification over OrderedField F that every cubic-quintic polynomial branch i(v) = (c1 v + c3 v\textasciicircum{}3) + c5 * v\textasciicircum{}5 (c1 \textgreater{} 0, c3 \textgreater{}= 0, c5 \textgreater{}= 0) satisfies... & \texttt{0 ax.} \\
+9 & \lid{monTr\ub{}cubic\ub{}and\ub{}quintic\ub{}polynomial\ub{}passive\ub{}monotone\ub{}branches} & Constructive Sum-of-Squares verification over OrderedField F that every cubic-quintic polynomial branch i(v) = (c1 v + c3 v\textasciicircum{}3) + c5 * v\textasciicircum{}5 (c1 \textgreater{} 0, c3 \textgreater{}= 0, c5 \textgreater{}= 0) satisfies... & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m164\ub{}k4\ub{}five\ub{}edge\ub{}cubic\ub{}backwards\ub{}walk\ub{}and\ub{}polarity\ub{}reversal} & Minimal 5-Edge K4 Wheatstone Breakout (4 unit linear conductances g = 1 + 1 strictly monotone passive cubic branch i\_\allowbreak\{\}A0(v) = (1/4)*v + v\textasciicircum{}3): - m164\_\allowbreak\{\}k4CubicBranchA0 satisfies... & \texttt{0 ax.} \\
+10 & \lid{monTr\ub{}k4\ub{}five\ub{}edge\ub{}cubic\ub{}backwards\ub{}walk\ub{}and\ub{}polarity\ub{}reversal} & Minimal 5-Edge K4 Wheatstone Breakout (4 unit linear conductances g = 1 + 1 strictly monotone passive cubic branch i\_\allowbreak\{\}A0(v) = (1/4)*v + v\textasciicircum{}3): - monTr\_\allowbreak\{\}k4CubicBranchA0 satisfies... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m164\ub{}k4\ub{}diode\ub{}resistor\ub{}n\ub{}shaped\ub{}double\ub{}polarity\ub{}reversal} & Pure-Integer 6-Point Passive 1N4148 Diode-Resistor K4 N-Shaped Double Polarity Reversal: Across 6 strictly increasing integer supply rails 0 \textless{} 7 \textless{} 24 \textless{} 46 \textless{} 96 \textless{} 121, exact raw KCL holds... & \texttt{0 ax.} \\
+11 & \lid{monTr\ub{}k4\ub{}diode\ub{}resistor\ub{}n\ub{}shaped\ub{}double\ub{}polarity\ub{}reversal} & Pure-Integer 6-Point Passive 1N4148 Diode-Resistor K4 N-Shaped Double Polarity Reversal: Across 6 strictly increasing integer supply rails 0 \textless{} 7 \textless{} 24 \textless{} 46 \textless{} 96 \textless{} 121, exact raw KCL holds... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m164\ub{}passive\ub{}monotone\ub{}trichotomy\ub{}master\ub{}synthesis} & Grand Passive Monotone Transfer Trichotomy \& Smooth Polynomial Double-Polarity-Reversal Master Synthesis over pure OrderedField F (zero DecidableRel, zero Classical.choice). & \texttt{0 ax.} \\
+12 & \lid{monTr\ub{}passive\ub{}monotone\ub{}trichotomy\ub{}master\ub{}synthesis} & Grand Passive Monotone Transfer Trichotomy \& Smooth Polynomial Double-Polarity-Reversal Master Synthesis over pure OrderedField F (zero DecidableRel, zero Classical.choice). & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

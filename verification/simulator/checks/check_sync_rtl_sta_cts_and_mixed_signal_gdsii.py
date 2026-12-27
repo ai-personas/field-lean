@@ -204,7 +204,7 @@ class GF5:
 
 @dataclass(frozen=True)
 class _p1_SyncIrNode:
-    """Synchronous Traced Symmetric Monoidal Hardware IR matching `m189a_SyncHwIr`."""
+    """Synchronous Traced Symmetric Monoidal Hardware IR matching `syncDag_SyncHwIr`."""
 
     kind: str
     in_w: int
@@ -252,7 +252,7 @@ class _p1_SyncIrNode:
 def _p1_eval_sync_ir(
     ir: _p1_SyncIrNode, ins: Callable[[int], tuple[Any, ...]], horizon: int
 ) -> tuple[list[tuple[Any, ...]], list[tuple[Any, ...]]]:
-    """Causal stream evaluator matching `m189a_evalStream` and `m189a_fbFixed`."""
+    """Causal stream evaluator matching `syncDag_evalStream` and `syncDag_fbFixed`."""
     knd = ir.kind
     if knd == "prim":
         return ([tuple(ir.fn(ins(t))) for t in range(horizon)], [])
@@ -276,7 +276,7 @@ def _p1_eval_sync_ir(
     if knd == "traceReg":
         k = ir.fb_w
         n = ir.out_w
-        # Constructive Banachewski/Contractive guarded feedback fixed point `m189a_fbFixed`:
+        # Constructive Banachewski/Contractive guarded feedback fixed point `syncDag_fbFixed`:
         # fb(0) = init, and at tick t, B.run(ins ++ fb)(t) depends only on prefix [0..t] of fb!
         fb_hist: list[tuple[Any, ...]] = [ir.init_vec]
         out_hist: list[tuple[Any, ...]] = []
@@ -296,7 +296,7 @@ def _p1_eval_sync_ir(
 
 @dataclass(frozen=True)
 class _p1_Mealy:
-    """Typed Mealy coalgebra `(init, step : S -> In -> (S, Out))` matching `m189a_Mealy`."""
+    """Typed Mealy coalgebra `(init, step : S -> In -> (S, Out))` matching `syncDag_Mealy`."""
 
     init: Any
     step: Callable[[Any, Any], tuple[Any, Any]]
@@ -304,7 +304,7 @@ class _p1_Mealy:
 
 @dataclass(frozen=True)
 class _p1_Moore:
-    """Typed Moore coalgebra `(init, out_fn : S -> Out, next_fn : S -> In -> S)` matching `m189a_Moore`."""
+    """Typed Moore coalgebra `(init, out_fn : S -> Out, next_fn : S -> In -> S)` matching `syncDag_Moore`."""
 
     init: Any
     out_fn: Callable[[Any], Any]
@@ -359,7 +359,7 @@ def _p1_mealy_trace_reg(init_fb: tuple[Any, ...], body_m: _p1_Mealy, out_w: int)
 
 
 def _p1_lower_ir_to_mealy(ir: _p1_SyncIrNode) -> _p1_Mealy:
-    """Exact coalgebra lowering `m189a_lowerToMealy`."""
+    """Exact coalgebra lowering `syncDag_lowerToMealy`."""
     if ir.kind == "prim":
         return _p1_Mealy(None, lambda _, x: (None, tuple(ir.fn(x))))
     if ir.kind == "id":
@@ -907,7 +907,7 @@ def test_t189_03_typed_firrtl_and_synthesizable_verilog_ast_cycle_bijection() ->
 def _p1_verify_comb_dag(
     num_v: int, edges: Sequence[tuple[int, int]], rank: Sequence[Any]
 ) -> tuple[bool, Any]:
-    """Constructive DAG topological certificate / bad-edge violation dichotomy matching `m189a_verifyCombDagNat`."""
+    """Constructive DAG topological certificate / bad-edge violation dichotomy matching `syncDag_verifyCombDagNat`."""
     assert len(rank) == num_v
     for e_idx, (u, v) in enumerate(edges):
         if not (rank[u] < rank[v]):
@@ -1090,8 +1090,8 @@ def _p1_bit_gp(a: bool, b: bool) -> tuple[bool, bool]:
 
 
 def _p1_ripple_prefix_gp(gps_lsb_first: Sequence[tuple[bool, bool]]) -> tuple[bool, bool]:
-    # Matches Lean `m189b_ripplePrefixGP`: Notice Lean's `extractGPs` puts bit 0 first (`[gp0, gp1, ...]`),
-    # wait: in Lean `m189b_ripplePrefixGP`:
+    # Matches Lean `syncBit_ripplePrefixGP`: Notice Lean's `extractGPs` puts bit 0 first (`[gp0, gp1, ...]`),
+    # wait: in Lean `syncBit_ripplePrefixGP`:
     # | [] => gpId
     # | gp :: rest => gpOp (ripplePrefixGP rest) gp
     # So `[gp0, gp1, gp2, gp3]` evaluates `gpOp (gpOp (gpOp (gpOp gpId gp3) gp2) gp1) gp0` = `gp3 o gp2 o gp1 o gp0`!
@@ -1351,7 +1351,7 @@ def _p1_direct_form_fir(h: Sequence[Any], x: Callable[[int], Any], t: int, zero:
 
 
 def _p1_transposed_fir_trace(h: Sequence[Any], x: Callable[[int], Any], horizon: int, zero: Any) -> list[Any]:
-    """Cycle-by-cycle systolic state evolution matching `m189b_transposedFirState` & `m189b_transposedFirOut`."""
+    """Cycle-by-cycle systolic state evolution matching `syncBit_transposedFirState` & `syncBit_transposedFirOut`."""
     n_taps = len(h)
     state = [zero] * (n_taps + 1)
     outs: list[Any] = []
@@ -1485,7 +1485,7 @@ def test_t189_09_unrolled_pipelined_cordic_rotation_gain_and_angle_convergence()
     alphas = [Fraction(round(math.atan(2.0 ** (-i)) * scale_q), scale_q) for i in range(n_stg)]
     alpha_last = alphas[-1]
 
-    # Verify Lean `m189b_validCordicAngles` invariant: 0 <= alpha_i <= alpha_last + sum_{j > i} alpha_j
+    # Verify Lean `syncBit_validCordicAngles` invariant: 0 <= alpha_i <= alpha_last + sum_{j > i} alpha_j
     assert alpha_last >= 0
     for i in range(n_stg):
         rem_sum = sum(alphas[i + 1 :], Fraction(0))
@@ -1584,7 +1584,7 @@ def _p1_rv32i_exec_isa(dmem: dict[int, int], rf0: dict[int, int], prog: Sequence
 def _p1_rv32i_run_forwarding_pipeline(
     dmem: dict[int, int], rf0: dict[int, int], prog: Sequence[tuple[Any, ...]]
 ) -> tuple[dict[int, int], int]:
-    """Exact 5-stage RV32I forwarding + 1-cycle load-use bubble interlock matching `m189b_runForwardingPipeline`."""
+    """Exact 5-stage RV32I forwarding + 1-cycle load-use bubble interlock matching `syncBit_runForwardingPipeline`."""
     rf = dict(rf0)
     ex_mem = {"we": False, "is_load": False, "rd": 0, "val_addr": 0}
     mem_wb = {"we": False, "rd": 0, "wb_val": 0}
@@ -1859,7 +1859,7 @@ def _p1_run_dag_sta(
     t_hold: Fraction,
     t_uncert: Fraction,
 ) -> dict[str, Any]:
-    """Forward AT / Backward RT / Slack DP matching `m189c_staATMax`, `m189c_staRTMax`, `m189c_staSetupSlack`."""
+    """Forward AT / Backward RT / Slack DP matching `syncSta_staATMax`, `syncSta_staRTMax`, `syncSta_staSetupSlack`."""
     at_max = {0: t_launch + t_clk2q_max}
     at_min = {0: t_launch + t_clk2q_min}
     for v in range(1, n_sink + 1):
@@ -2612,7 +2612,7 @@ _p1_SKY130_HD_CATALOG: dict[str, int] = {
 
 
 def _p1_accum_finger_active_width(p_contact: Fraction, delta_break: Fraction, breaks: Sequence[bool]) -> Fraction:
-    # Matches `m189e_accumFingerActiveWidth`
+    # Matches `syncStd_accumFingerActiveWidth`
     if not breaks:
         return p_contact + p_contact
     head, rest = breaks[0], breaks[1:]
@@ -2622,7 +2622,7 @@ def _p1_accum_finger_active_width(p_contact: Fraction, delta_break: Fraction, br
 
 def test_t189_21_sky130_hd_standard_cell_euler_trail_diffusion_sharing_site_grid() -> None:
     """T189.21: `sky130_fd_sc_hd` `unithd` (`460 x 2720` DBU) site grid & Euler-trail CMOS diffusion sharing."""
-    # 1. Exact `unithd` (`460 x 2720` DBU) snapping across all 17 `m189e_Sky130HdCell` catalog entries
+    # 1. Exact `unithd` (`460 x 2720` DBU) snapping across all 17 `syncStd_Sky130HdCell` catalog entries
     assert len(_p1_SKY130_HD_CATALOG) == 17
     for cell_name, sites in _p1_SKY130_HD_CATALOG.items():
         assert sites >= 1, cell_name
@@ -2676,7 +2676,7 @@ def test_t189_21_sky130_hd_standard_cell_euler_trail_diffusion_sharing_site_grid
 
 
 def _p1_abacus_legalize(x: Sequence[int], w: Sequence[int]) -> list[int]:
-    """Constructive 1D `Abacus` site legalizer matching `m189e_abacusLegalize`."""
+    """Constructive 1D `Abacus` site legalizer matching `syncStd_abacusLegalize`."""
     if not x:
         return []
     out = [x[0]]
@@ -2757,7 +2757,7 @@ def test_t189_22_multi_row_flipped_power_rail_abutment_and_abacus_legalization()
 
 
 def _p1_nearest_tap_site(p0: int, w0: int, s: int) -> int:
-    """Matches `m189e_nearestTapSite`."""
+    """Matches `syncStd_nearestTapSite`."""
     period = p0 + 1
     q, _rem = divmod(s, period)
     t_left = q * period
@@ -2766,7 +2766,7 @@ def _p1_nearest_tap_site(p0: int, w0: int, s: int) -> int:
 
 
 def _p1_greedy_decap_fill(gap_sites: int) -> tuple[int, int, int, int]:
-    """Binary ripple-carry greedy `(decap_8, decap_4, fill_2, fill_1)` solver matching `m189e_greedyDecapFill`."""
+    """Binary ripple-carry greedy `(decap_8, decap_4, fill_2, fill_1)` solver matching `syncStd_greedyDecapFill`."""
     n8, n4, n2, n1 = 0, 0, 0, 0
     for _ in range(gap_sites):
         if n1 == 0:
@@ -3016,7 +3016,7 @@ def test_t189_25_multi_layer_detailed_pin_track_routing_3d_drc_completeness() ->
 
     for r, (jx, jy) in enumerate(joints):
         s_cur, s_nxt = route_segs[r], route_segs[r + 1]
-        assert abs(layer_idx[s_cur.layer] - layer_idx[s_nxt.layer]) <= 1  # m189e_validLayerStep
+        assert abs(layer_idx[s_cur.layer] - layer_idx[s_nxt.layer]) <= 1  # syncStd_validLayerStep
         assert _p1_in_bbox_2d(jx, jy, s_cur) and _p1_in_bbox_2d(jx, jy, s_nxt)
 
     # Transitive 3D connectivity graph check (BFS from source pin reaches destination pin)
@@ -3203,7 +3203,7 @@ def _p2_dot(u: Sequence[_p2_T], v: Sequence[_p2_T], zero: _p2_T) -> _p2_T:
 
 @dataclass(frozen=True)
 class _p2_Box2D:
-    """Axis-aligned 2D silicon bounding box `[x0, x1] x [y0, y1]` (`m189f_Box2D`)."""
+    """Axis-aligned 2D silicon bounding box `[x0, x1] x [y0, y1]` (`syncFix_Box2D`)."""
 
     x0: Fraction
     y0: Fraction
@@ -3757,65 +3757,65 @@ def _p2_foundry_equiv(
 
 _p2_M189_ALL_50_THEOREMS: tuple[str, ...] = (
     # Part A (T189.1–T189.5)
-    "m189_synchronous_stream_monoidal_ir_and_guarded_delay_trace_ecategory",
-    "m189_mealy_moore_state_transition_coalgebra_and_cycle_accurate_bisimulation",
-    "m189_typed_firrtl_and_synthesizable_verilog_ast_lowering_bijection",
-    "m189_combinational_loop_freedom_topological_rank_certificate_dichotomy",
-    "m189_leiserson_saxe_register_retiming_stream_invariance_and_period_reduction",
+    "sync_synchronous_stream_monoidal_ir_and_guarded_delay_trace_ecategory",
+    "sync_mealy_moore_state_transition_coalgebra_and_cycle_accurate_bisimulation",
+    "sync_typed_firrtl_and_synthesizable_verilog_ast_lowering_bijection",
+    "sync_combinational_loop_freedom_topological_rank_certificate_dichotomy",
+    "sync_leiserson_saxe_register_retiming_stream_invariance_and_period_reduction",
     # Part B (T189.6–T189.10)
-    "m189_kogge_stone_and_brent_kung_parallel_prefix_carry_associativity_and_log_depth",
-    "m189_twos_complement_fixed_point_q_format_saturation_and_booth_wallace_mac",
-    "m189_transposed_direct_form_pipelined_fir_and_hogenauer_cic_decimator_equivalence",
-    "m189_unrolled_pipelined_cordic_rotation_gain_and_angle_convergence",
-    "m189_pipelined_riscv_rv32i_alu_and_forwarding_hazard_interlock_correctness",
+    "sync_kogge_stone_and_brent_kung_parallel_prefix_carry_associativity_and_log_depth",
+    "sync_twos_complement_fixed_point_q_format_saturation_and_booth_wallace_mac",
+    "sync_transposed_direct_form_pipelined_fir_and_hogenauer_cic_decimator_equivalence",
+    "sync_unrolled_pipelined_cordic_rotation_gain_and_angle_convergence",
+    "sync_pipelined_riscv_rv32i_alu_and_forwarding_hazard_interlock_correctness",
     # Part C (T189.11–T189.15)
-    "m189_non_linear_delay_model_slew_load_bilinear_interpolation_and_monotonicity",
-    "m189_sutherland_sproull_logical_effort_equal_stage_fanout_delay_minimization",
-    "m189_dag_static_timing_analysis_arrival_required_slack_duality_theorem",
-    "m189_multi_corner_pvt_ocv_derating_setup_and_hold_signoff_envelope",
-    "m189_surgical_short_path_hold_buffer_insertion_fixes_hold_preserving_setup",
+    "sync_non_linear_delay_model_slew_load_bilinear_interpolation_and_monotonicity",
+    "sync_sutherland_sproull_logical_effort_equal_stage_fanout_delay_minimization",
+    "sync_dag_static_timing_analysis_arrival_required_slack_duality_theorem",
+    "sync_multi_corner_pvt_ocv_derating_setup_and_hold_signoff_envelope",
+    "sync_surgical_short_path_hold_buffer_insertion_fixes_hold_preserving_setup",
     # Part D (T189.16–T189.20)
-    "m189_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew",
-    "m189_deferred_merge_embedding_dme_asymmetric_load_wire_snaking_zero_skew_balance",
-    "m189_clock_tree_repeater_insertion_slew_cap_and_quadratic_to_linear_delay_scaling",
-    "m189_integrated_clock_gating_icg_negative_latch_and_gate_zero_glitch_theorem",
-    "m189_useful_clock_skew_cycle_borrowing_and_two_flop_gray_cdc_fifo_safety",
+    "sync_symmetric_balanced_h_tree_elmore_delay_exact_zero_nominal_clock_skew",
+    "sync_deferred_merge_embedding_dme_asymmetric_load_wire_snaking_zero_skew_balance",
+    "sync_clock_tree_repeater_insertion_slew_cap_and_quadratic_to_linear_delay_scaling",
+    "sync_integrated_clock_gating_icg_negative_latch_and_gate_zero_glitch_theorem",
+    "sync_useful_clock_skew_cycle_borrowing_and_two_flop_gray_cdc_fifo_safety",
     # Part E (T189.21–T189.25)
-    "m189_sky130_hd_standard_cell_library_euler_trail_diffusion_sharing_and_site_grid",
-    "m189_multi_row_flipped_power_rail_abutment_and_abacus_quadratic_legalization",
-    "m189_periodic_well_tap_column_and_filler_decap_gapless_row_closure",
-    "m189_half_perimeter_wirelength_hpwl_lower_bound_and_steiner_tree_optimality",
-    "m189_multi_layer_lee_maze_and_channel_detailed_routing_drc_completeness",
+    "sync_sky130_hd_standard_cell_library_euler_trail_diffusion_sharing_and_site_grid",
+    "sync_multi_row_flipped_power_rail_abutment_and_abacus_quadratic_legalization",
+    "sync_periodic_well_tap_column_and_filler_decap_gapless_row_closure",
+    "sync_half_perimeter_wirelength_hpwl_lower_bound_and_steiner_tree_optimality",
+    "sync_multi_layer_lee_maze_and_channel_detailed_routing_drc_completeness",
     # Part F (T189.26–T189.30)
-    "m189_mixed_signal_b_star_and_slicing_macro_plus_stdcell_block_nonoverlap",
-    "m189_analog_macro_lef_obs_routing_blockage_and_deep_guard_ring_substrate_isolation",
-    "m189_mixed_signal_dac_adc_control_bus_bit_order_and_synchronization_alignment",
-    "m189_split_avdd_dvdd_padring_kelvin_star_ground_and_esd_back_to_back_diode_isolation",
-    "m189_mesh_power_distribution_stripe_ir_drop_and_decap_charge_budget_closure",
+    "sync_mixed_signal_b_star_and_slicing_macro_plus_stdcell_block_nonoverlap",
+    "sync_analog_macro_lef_obs_routing_blockage_and_deep_guard_ring_substrate_isolation",
+    "sync_mixed_signal_dac_adc_control_bus_bit_order_and_synchronization_alignment",
+    "sync_split_avdd_dvdd_padring_kelvin_star_ground_and_esd_back_to_back_diode_isolation",
+    "sync_mesh_power_distribution_stripe_ir_drop_and_decap_charge_budget_closure",
     # Part G (T189.31–T189.35)
-    "m189_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction",
-    "m189_sdf_back_annotated_post_pex_sta_and_automatic_gate_upsizing_timing_closure",
-    "m189_aggressor_victim_capacitive_crosstalk_glitch_peak_and_shield_wire_bound",
-    "m189_hierarchical_stdcell_h_tree_and_analog_macro_gdsii_stream_merge_invariance",
-    "m189_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_safety",
+    "sync_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction",
+    "sync_sdf_back_annotated_post_pex_sta_and_automatic_gate_upsizing_timing_closure",
+    "sync_aggressor_victim_capacitive_crosstalk_glitch_peak_and_shield_wire_bound",
+    "sync_hierarchical_stdcell_h_tree_and_analog_macro_gdsii_stream_merge_invariance",
+    "sync_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_safety",
     # Part H (T189.36–T189.40)
-    "m189_mux_dff_full_scan_chain_stitching_controllability_and_observability_bijection",
-    "m189_single_stuck_at_fault_boolean_difference_atpg_detection_completeness",
-    "m189_mixed_signal_event_driven_rtl_and_continuous_time_mna_sampling_co_simulation",
-    "m189_pcb_crystal_oscillator_pierce_barkhausen_startup_and_board_to_die_pll_jitter",
-    "m189_spi_qspi_and_jtag_board_to_asic_source_synchronous_io_timing_budget",
+    "sync_mux_dff_full_scan_chain_stitching_controllability_and_observability_bijection",
+    "sync_single_stuck_at_fault_boolean_difference_atpg_detection_completeness",
+    "sync_mixed_signal_event_driven_rtl_and_continuous_time_mna_sampling_co_simulation",
+    "sync_pcb_crystal_oscillator_pierce_barkhausen_startup_and_board_to_die_pll_jitter",
+    "sync_spi_qspi_and_jtag_board_to_asic_source_synchronous_io_timing_budget",
     # Part I (T189.41–T189.45)
-    "m189_cmos_total_power_decomposition_switching_short_circuit_and_subthreshold_leakage",
-    "m189_dual_vt_hvt_lvt_slack_driven_cell_swapping_leakage_minimization_theorem",
-    "m189_header_footer_sleep_transistor_power_gating_retention_flop_and_wakeup_rush_bound",
-    "m189_coupled_die_package_pcb_thermal_resistance_matrix_junction_temperature_bound",
-    "m189_electromigration_and_self_heating_coupled_clock_and_power_wire_reliability",
+    "sync_cmos_total_power_decomposition_switching_short_circuit_and_subthreshold_leakage",
+    "sync_dual_vt_hvt_lvt_slack_driven_cell_swapping_leakage_minimization_theorem",
+    "sync_header_footer_sleep_transistor_power_gating_retention_flop_and_wakeup_rush_bound",
+    "sync_coupled_die_package_pcb_thermal_resistance_matrix_junction_temperature_bound",
+    "sync_electromigration_and_self_heating_coupled_clock_and_power_wire_reliability",
     # Part J (T189.46–T189.50)
-    "m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor",
-    "m189_cycle_accurate_rtl_vs_post_cts_pex_transistor_spice_bit_exact_equivalence",
-    "m189_complete_mixed_signal_risc_dsp_afe_power_soc_and_pcb_system_certificate",
-    "m189_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts",
-    "m189_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone",
+    "sync_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor",
+    "sync_cycle_accurate_rtl_vs_post_cts_pex_transistor_spice_bit_exact_equivalence",
+    "sync_complete_mixed_signal_risc_dsp_afe_power_soc_and_pcb_system_certificate",
+    "sync_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts",
+    "sync_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone",
 )
 
 
@@ -3825,7 +3825,7 @@ _p2_M189_ALL_50_THEOREMS: tuple[str, ...] = (
 
 
 def test_t189_26_mixed_signal_b_star_slicing_macro_plus_stdcell_nonoverlap() -> None:
-    """T189.26 (`m189_mixed_signal_b_star_and_slicing_macro_plus_stdcell_block_nonoverlap`):
+    """T189.26 (`sync_mixed_signal_b_star_and_slicing_macro_plus_stdcell_block_nonoverlap`):
     6-macro recursive slicing tree + B*-tree packing non-overlap, `2 * h_halo` separation,
     exact `sum A_halo + sum A_channel == A_core` partition, and `DBU` grid area covariance.
     """
@@ -3917,7 +3917,7 @@ def test_t189_26_mixed_signal_b_star_slicing_macro_plus_stdcell_nonoverlap() -> 
 
 
 def test_t189_27_analog_macro_lef_obs_blockage_and_double_guard_ring_isolation() -> None:
-    """T189.27 (`m189_analog_macro_lef_obs_routing_blockage_and_deep_guard_ring_substrate_isolation`):
+    """T189.27 (`sync_analog_macro_lef_obs_routing_blockage_and_deep_guard_ring_substrate_isolation`):
     `LEF OBS` (`met1..met4`) zero-overlap & `0` crossover coupling capacitance + 2-node
     concentric double substrate guard-ring KCL derivation across `Q`, `Q(i)`, `GF(5)` & `scipy`.
     """
@@ -4006,7 +4006,7 @@ def test_t189_27_analog_macro_lef_obs_blockage_and_double_guard_ring_isolation()
 
 
 def test_t189_28_mixed_signal_dac_adc_bus_bit_order_and_pwm_deadtime_alignment() -> None:
-    """T189.28 (`m189_mixed_signal_dac_adc_control_bus_bit_order_and_synchronization_alignment`):
+    """T189.28 (`sync_mixed_signal_dac_adc_control_bus_bit_order_and_synchronization_alignment`):
     `reverseBitFin` involution, bijective `DEF`/CDAC harness endianness preservation, LSB-reversal
     error witness `2^(B-1) - 1 > 0`, SAR aperture timing `iff`, and PWM deadtime `0`-crowbar.
     """
@@ -4079,7 +4079,7 @@ def test_t189_28_mixed_signal_dac_adc_bus_bit_order_and_pwm_deadtime_alignment()
 
 
 def test_t189_29_split_avdd_dvdd_kelvin_star_ground_and_esd_back_to_back_diodes() -> None:
-    """T189.29 (`m189_split_avdd_dvdd_padring_kelvin_star_ground_and_esd_back_to_back_diode_isolation`):
+    """T189.29 (`sync_split_avdd_dvdd_padring_kelvin_star_ground_and_esd_back_to_back_diode_isolation`):
     Split `AVDD`/`DVDD` Kelvin star ground + anti-parallel back-to-back ESD diode 2-node KCL,
     `0` bounce at `g_esd_off = 0`, sub-threshold non-turn-on, and HBM ESD surge clamping.
     """
@@ -4137,7 +4137,7 @@ def test_t189_29_split_avdd_dvdd_kelvin_star_ground_and_esd_back_to_back_diodes(
 
 
 def test_t189_30_mesh_power_distribution_stripe_pitch_quadratic_ir_drop_and_decap() -> None:
-    """T189.30 (`m189_mesh_power_distribution_stripe_ir_drop_and_decap_charge_budget_closure`):
+    """T189.30 (`sync_mesh_power_distribution_stripe_ir_drop_and_decap_charge_budget_closure`):
     Full `N = 2*M` standard-cell tridiagonal MNA rail solve, `N(N+2)/8 * i_cell * r_seg` midpoint
     drop, `4x` quadratic stripe-pitch halving compression, and dynamic decap charge closure.
     """
@@ -4224,7 +4224,7 @@ def test_t189_30_mesh_power_distribution_stripe_pitch_quadratic_ir_drop_and_deca
 
 
 def test_t189_31_ieee_spef_distributed_rc_tree_and_obrien_savarino_pi_moments() -> None:
-    """T189.31 (`m189_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction`):
+    """T189.31 (`sync_ieee_spef_distributed_rc_tree_extraction_and_pi_model_reduction`):
     O'Brien-Savarino 3-moment Pi reduction `(C_near, R_pi, C_far)`, exact moment reproduction,
     3rd-order Taylor remainder, 1-section identity recovery, and resistive `C_eff` shielding.
     """
@@ -4294,7 +4294,7 @@ def test_t189_31_ieee_spef_distributed_rc_tree_and_obrien_savarino_pi_moments() 
 
 
 def test_t189_32_sdf_back_annotated_post_pex_sta_and_gate_upsizing_closure() -> None:
-    """T189.32 (`m189_sdf_back_annotated_post_pex_sta_and_automatic_gate_upsizing_timing_closure`):
+    """T189.32 (`sync_sdf_back_annotated_post_pex_sta_and_automatic_gate_upsizing_timing_closure`):
     Intrinsic self-loading invariance, single-stage delay reduction, 2-stage upstream-loading
     trade-off `iff`, and one-shot `m_min` setup timing closure.
     """
@@ -4344,7 +4344,7 @@ def test_t189_32_sdf_back_annotated_post_pex_sta_and_gate_upsizing_closure() -> 
 
 
 def test_t189_33_aggressor_victim_capacitive_crosstalk_glitch_and_vss_shield() -> None:
-    """T189.33 (`m189_aggressor_victim_capacitive_crosstalk_glitch_peak_and_shield_wire_bound`):
+    """T189.33 (`sync_aggressor_victim_capacitive_crosstalk_glitch_peak_and_shield_wire_bound`):
     1st-order ODE ramp crosstalk envelope, resistive-bleed vs. charge-sharing hierarchy,
     static CMOS noise-margin `iff`, and coplanar `VSS`-shielded `H`-tree `0`-glitch annihilation.
     """
@@ -4390,7 +4390,7 @@ def test_t189_33_aggressor_victim_capacitive_crosstalk_glitch_and_vss_shield() -
 
 
 def test_t189_34_hierarchical_stdcell_htree_and_analog_macro_gdsii_stream_merge() -> None:
-    """T189.34 (`m189_hierarchical_stdcell_h_tree_and_analog_macro_gdsii_stream_merge_invariance`):
+    """T189.34 (`sync_hierarchical_stdcell_h_tree_and_analog_macro_gdsii_stream_merge_invariance`):
     Encode & decode a real big-endian Calma `GDSII` v6.0 binary stream merging
     `sky130_fd_sc_hd__*`, `CTS_HTREE_*`, and `ANALOG_PCELL_*` into `chip_top` on a `5 nm` grid,
     verifying `STRNAME` disjointness, `REAL8` `UNITS`, 5-point `BOUNDARY` closure, courtyard
@@ -4559,7 +4559,7 @@ def test_t189_34_hierarchical_stdcell_htree_and_analog_macro_gdsii_stream_merge(
 
 
 def test_t189_35_foundry_metal_density_cmp_floating_dummy_fill_halo_safety() -> None:
-    """T189.35 (`m189_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_safety`):
+    """T189.35 (`sync_foundry_metal_density_chemical_mechanical_planarization_dummy_fill_safety`):
     Foundry CMP density window `[rho_min, rho_max]` `iff`, integer ceiling dummy-tile count
     closure, DRC keepout halo spacing, and `Option` active-net LVS invariance.
     """
@@ -4619,7 +4619,7 @@ def test_t189_35_foundry_metal_density_cmp_floating_dummy_fill_halo_safety() -> 
 
 
 def test_t189_36_mux_dff_full_scan_chain_stitching_controllability_observability() -> None:
-    """T189.36 (`m189_mux_dff_full_scan_chain_stitching_controllability_and_observability_bijection`):
+    """T189.36 (`sync_mux_dff_full_scan_chain_stitching_controllability_and_observability_bijection`):
     `sky130_fd_sc_hd__sdfxtp` Mux-DFF full-scan chain: `100%` `SE=0` functional transparency,
     `N`-clock `SE=1` state load/unload bijection, and `LOAD -> CAPTURE -> UNLOAD` ATPG cycle.
     """
@@ -4674,7 +4674,7 @@ def test_t189_36_mux_dff_full_scan_chain_stitching_controllability_observability
 
 
 def test_t189_37_single_stuck_at_fault_boolean_difference_atpg_completeness() -> None:
-    """T189.37 (`m189_single_stuck_at_fault_boolean_difference_atpg_detection_completeness`):
+    """T189.37 (`sync_single_stuck_at_fault_boolean_difference_atpg_detection_completeness`):
     Shannon Boolean Difference `sa0`/`sa1` detection `iff`, sensitization chain rules
     (`NOT`, `XOR2`, `NAND2`, `MUX2`), minimal 3-vector `NAND2`/`NOR2` & 4-vector `XOR2` test sets,
     and exhaustive proof that NO 2-vector set covers all 6 `NAND2` pin faults.
@@ -4747,7 +4747,7 @@ def test_t189_37_single_stuck_at_fault_boolean_difference_atpg_completeness() ->
 
 
 def test_t189_38_mixed_signal_event_driven_rtl_and_continuous_mna_zoh_cosim() -> None:
-    """T189.38 (`m189_mixed_signal_event_driven_rtl_and_continuous_time_mna_sampling_co_simulation`):
+    """T189.38 (`sync_mixed_signal_event_driven_rtl_and_continuous_time_mna_sampling_co_simulation`):
     Hybrid synchronous RTL + ZOH continuous MNA plant + 12-bit SAR ADC co-simulation:
     uniform sample epochs, deterministic trajectory uniqueness, and `|x_k - x*_k|` tube bound.
     """
@@ -4791,7 +4791,7 @@ def test_t189_38_mixed_signal_event_driven_rtl_and_continuous_mna_zoh_cosim() ->
 
 
 def test_t189_39_pcb_pierce_crystal_oscillator_barkhausen_startup_and_pulling() -> None:
-    """T189.39 (`m189_pcb_crystal_oscillator_pierce_barkhausen_startup_and_board_to_die_pll_jitter`):
+    """T189.39 (`sync_pcb_crystal_oscillator_pierce_barkhausen_startup_and_board_to_die_pll_jitter`):
     2-node Pierce crystal oscillator AC KCL in `ComplexExt`, negative-resistance startup
     `R_m < |-R_neg| <-> g_m_crit < g_m`, load-pulling quadratic identity, source match, and PLL jitter.
     """
@@ -4851,7 +4851,7 @@ def test_t189_39_pcb_pierce_crystal_oscillator_barkhausen_startup_and_pulling() 
 
 
 def test_t189_40_spi_qspi_and_jtag_board_to_asic_source_synchronous_io_timing() -> None:
-    """T189.40 (`m189_spi_qspi_and_jtag_board_to_asic_source_synchronous_io_timing_budget`):
+    """T189.40 (`sync_spi_qspi_and_jtag_board_to_asic_source_synchronous_io_timing_budget`):
     `SPI`/`JTAG` full-cycle vs. half-cycle `f_max` timing budget, source-synchronous `QSPI`
     common PCB trace-delay cancellation, and `N`-clock full-duplex master-slave packet exchange.
     """
@@ -4906,7 +4906,7 @@ def test_t189_40_spi_qspi_and_jtag_board_to_asic_source_synchronous_io_timing() 
 
 
 def test_t189_41_cmos_total_power_dvfs_cubic_scaling_and_activity_propagation() -> None:
-    """T189.41 (`m189_cmos_total_power_decomposition_switching_short_circuit_and_subthreshold_leakage`):
+    """T189.41 (`sync_cmos_total_power_decomposition_switching_short_circuit_and_subthreshold_leakage`):
     CMOS total power decomposition, monoidal graph additivity, cubic DVFS `eta^3` scaling,
     and zero-delay Bernoulli switching-activity & gate probability propagation.
     """
@@ -4974,7 +4974,7 @@ def test_t189_41_cmos_total_power_dvfs_cubic_scaling_and_activity_propagation() 
 
 
 def test_t189_42_dual_vt_hvt_lvt_slack_driven_cell_swapping_zero_fmax_loss() -> None:
-    """T189.42 (`m189_dual_vt_hvt_lvt_slack_driven_cell_swapping_leakage_minimization_theorem`):
+    """T189.42 (`sync_dual_vt_hvt_lvt_slack_driven_cell_swapping_leakage_minimization_theorem`):
     Dual-`Vt` (`HVT` vs. `LVT`) slack-driven swapping: exact `K * (I_LVT - I_HVT)` leakage
     savings, per-path slack `iff`, and critical-path zero-`f_max`-loss invariance.
     """
@@ -5018,7 +5018,7 @@ def test_t189_42_dual_vt_hvt_lvt_slack_driven_cell_swapping_zero_fmax_loss() -> 
 
 
 def test_t189_43_mtcmos_sleep_header_retention_flop_isolation_and_staggered_rush() -> None:
-    """T189.43 (`m189_header_footer_sleep_transistor_power_gating_retention_flop_and_wakeup_rush_bound`):
+    """T189.43 (`sync_header_footer_sleep_transistor_power_gating_retention_flop_and_wakeup_rush_bound`):
     `UPF`/`MTCMOS` awake/sleep `VVDD` KCL, `ISO_AND` `0`-crowbar clamping on `.xFloat`,
     32-bit Balloon `SRFF` state retention, and `1/M` daisy-chained staggered wakeup rush.
     """
@@ -5075,7 +5075,7 @@ def test_t189_43_mtcmos_sleep_header_retention_flop_isolation_and_staggered_rush
 
 
 def test_t189_44_coupled_die_package_pcb_thermal_via_junction_temperature_bound() -> None:
-    """T189.44 (`m189_coupled_die_package_pcb_thermal_resistance_matrix_junction_temperature_bound`):
+    """T189.44 (`sync_coupled_die_package_pcb_thermal_resistance_matrix_junction_temperature_bound`):
     3-node (`Die`, `PCB Top`, `PCB Bot`) thermal KCL solve, symmetric `2x2` positive-determinant
     impedance matrix, strict monotonic cooling with `N` vias, and exact `N_min` `iff` bound.
     """
@@ -5133,7 +5133,7 @@ def test_t189_44_coupled_die_package_pcb_thermal_via_junction_temperature_bound(
 
 
 def test_t189_45_ac_clock_trunk_and_dc_power_strap_electromigration_self_heating() -> None:
-    """T189.45 (`m189_electromigration_and_self_heating_coupled_clock_and_power_wire_reliability`):
+    """T189.45 (`sync_electromigration_and_self_heating_coupled_clock_and_power_wire_reliability`):
     Bidirectional AC `H`-tree clock trunk (`I_dc = 0` DC EM immunity + `W_clk_min` `iff`) and
     unidirectional DC `VPWR` strap + multi-cut via array 5-constraint `iff` signoff.
     """
@@ -5206,7 +5206,7 @@ def test_t189_45_ac_clock_trunk_and_dc_power_strap_electromigration_self_heating
 
 
 def test_t189_46_universal_sync_rtl_sta_cts_mixed_signal_compiler_functor() -> None:
-    """T189.46 (`m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor`):
+    """T189.46 (`sync_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor`):
     Master `CompileSyncMixedSignalSoC` functoriality (`id`, `comp`, `tensor`, middle-four
     interchange, `EIso` preservation, `Verilog == FIRRTL`, `0`-skew `H`-tree, `0`-LVS, and
     exact additive die-area / gate-count / PCB-area / BOM-cost / DRC guard-band laws).
@@ -5324,7 +5324,7 @@ def test_t189_46_universal_sync_rtl_sta_cts_mixed_signal_compiler_functor() -> N
 
 
 def test_t189_47_cycle_accurate_rtl_vs_post_cts_pex_transistor_bit_exactness() -> None:
-    """T189.47 (`m189_cycle_accurate_rtl_vs_post_cts_pex_transistor_spice_bit_exact_equivalence`):
+    """T189.47 (`sync_cycle_accurate_rtl_vs_post_cts_pex_transistor_spice_bit_exact_equivalence`):
     Inductive cycle-by-cycle (`k = 0..32`) bit-exactness between post-CTS/PEX physical CMOS
     transistor rail voltages + adversarial crosstalk/IR-drop glitches and golden RTL FSM.
     """
@@ -5404,7 +5404,7 @@ def test_t189_47_cycle_accurate_rtl_vs_post_cts_pex_transistor_bit_exactness() -
 
 
 def test_t189_48_complete_mixed_signal_rv32i_dsp_afe_power_soc_and_pcb_system() -> None:
-    """T189.48 (`m189_complete_mixed_signal_risc_dsp_afe_power_soc_and_pcb_system_certificate`):
+    """T189.48 (`sync_complete_mixed_signal_risc_dsp_afe_power_soc_and_pcb_system_certificate`):
     Complete 6-subsystem mixed-signal SoC & companion `2 oz` COTS PCB end-to-end certificate.
     """
     # (1) RV32I RAW forwarding + Kogge-Stone GP associativity + Abacus + ICG + HVT/LVT + scan mux
@@ -5504,7 +5504,7 @@ def test_t189_48_complete_mixed_signal_rv32i_dsp_afe_power_soc_and_pcb_system() 
 
 
 def test_t189_49_universal_base_change_across_ordered_complex_and_gf5() -> None:
-    """T189.49 (`m189_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts`):
+    """T189.49 (`sync_universal_base_change_across_ordered_complex_and_gf5_for_sync_rtl_sta_cts`):
     `FieldHom` commutativity across `Q`, `Q(i)`, and `GF(5)` for NLDM, STA slack duality,
     DME tap, SPEF, and DVFS; `ComplexExt` Pierce loop startup; and `GF5` Fermat + MISR BIST.
     """
@@ -5588,7 +5588,7 @@ def test_t189_49_universal_base_change_across_ordered_complex_and_gf5() -> None:
 
 
 def test_t189_50_fifty_theorem_sync_rtl_sta_cts_mixed_signal_gdsii_capstone() -> None:
-    """T189.50 (`m189_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone`):
+    """T189.50 (`sync_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone`):
     10-pillar end-to-end Grand Capstone certificate AND repository `lean/FieldLean/Frontier/M189.lean`
     50-theorem declaration audit when run inside the FieldLean repository.
     """

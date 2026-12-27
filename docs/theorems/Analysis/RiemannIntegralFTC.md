@@ -13,12 +13,12 @@ FieldLean.ConstructiveCalculus — Bottom-Up Constructive Differential & Integra
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L32`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L32) | `_root_.AxiomaticCircuits.m178_rat_le_trans` | — |
-| [`L40`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L40) | `_root_.AxiomaticCircuits.m178_rat_add_le_add_left` | — |
-| [`L49`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L49) | `_root_.AxiomaticCircuits.m178_rat_add_le_add` | — |
-| [`L52`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L52) | `_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_left` | — |
-| [`L56`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L56) | `_root_.AxiomaticCircuits.m178_rat_mul_le_mul_of_nonneg_right` | — |
-| [`L60`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L60) | `_root_.AxiomaticCircuits.m178_rat_mul_nonneg` | — |
+| [`L32`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L32) | `_root_.AxiomaticCircuits.cdi_rat_le_trans` | — |
+| [`L40`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L40) | `_root_.AxiomaticCircuits.cdi_rat_add_le_add_left` | — |
+| [`L49`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L49) | `_root_.AxiomaticCircuits.cdi_rat_add_le_add` | — |
+| [`L52`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L52) | `_root_.AxiomaticCircuits.cdi_rat_mul_le_mul_of_nonneg_left` | — |
+| [`L56`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L56) | `_root_.AxiomaticCircuits.cdi_rat_mul_le_mul_of_nonneg_right` | — |
+| [`L60`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L60) | `_root_.AxiomaticCircuits.cdi_rat_mul_nonneg` | — |
 | [`L101`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L101) | `realOfRat_invSucc_nonneg` | — |
 | [`L109`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L109) | `realSub_zero` | — |
 | [`L114`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L114) | `realZero_sub` | — |
@@ -92,7 +92,7 @@ FieldLean.ConstructiveCalculus — Bottom-Up Constructive Differential & Integra
 | [`L1480`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1480) | `constructiveIntegral_mono` | — |
 | [`L1540`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1540) | `constructiveIntegral_scale` | — |
 | [`L1571`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1571) | `ftc_constructive` | **Constructive Fundamental Theorem of Calculus (FTC)**: If `f` has uniform derivative `f'` on `[a, b]` with modulus `ωd`, and `f'` is uniformly continuous on… |
-| [`L1681`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1681) | `_root_.AxiomaticCircuits.m178_rat_lt_of_lt_of_le` | — |
+| [`L1681`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1681) | `_root_.AxiomaticCircuits.cdi_rat_lt_of_lt_of_le` | — |
 | [`L1736`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1736) | `cc_le_realMax_left` | — |
 | [`L1742`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1742) | `shared_799_cc_realMax_eq_right` | — |
 | [`L1846`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L1846) | `realInvFrom_congr` | — |
@@ -109,7 +109,7 @@ FieldLean.ConstructiveCalculus — Bottom-Up Constructive Differential & Integra
 | [`L2488`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2488) | `shared_343_cc_realLe_of_realLt` | — |
 | [`L2502`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2502) | `boltzmann_entropy_doubling_ge_half_kB` | — |
 | [`L2530`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2530) | `clausius_integral_scale` | **Constructive Clausius Entropy Scaling**: `∫_{T_i}^{T_i · r} (C_th / T) dT ≈ᵣ C_th · ln(r)` for `C_th`, `T_i ≥ᵣ 1`, `r ≥ᵣ 1`. |
-| [`L2566`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2566) | `_root_.AxiomaticCircuits.m178_rat_inv_inv` | — |
+| [`L2566`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2566) | `_root_.AxiomaticCircuits.cdi_rat_inv_inv` | — |
 | [`L2701`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2701) | `realLn_congr` | Setoid congruence for `realLn`: `x ≈ᵣ y → realLn x hx ≈ᵣ realLn y hy`. |
 | [`L2732`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2732) | `realLnPos_one` | **`realLnPos 1 ≈ᵣ 0`**. |
 | [`L2744`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L2744) | `realLnPos_eq_realLn_of_ge_one` | Agreement on `[1, ∞)`: `realLnPos x hx ≈ᵣ realLn x hx1` for `realOne ≤ᵣ x`. |
@@ -192,6 +192,6 @@ FieldLean.ConstructiveCalculus — Bottom-Up Constructive Differential & Integra
 | [`L8073`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8073) | `hasUniformDeriv_sq_auto` | **Bound-Free Square Derivative Rule (`hasUniformDeriv_sq_auto`)**: `(f(x)²)' = 2 f(x) f'(x)` on non-degenerate `[a, b]` with zero manual `Nat` bounds. |
 | [`L8106`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8106) | `hasUniformDeriv_lnPos_on_compact` | **Unclamped Compact-Interval Logarithm Derivative (`hasUniformDeriv_lnPos_on_compact`)**: Any `≈ᵣ`-extensional representation `(lnFn, invFn)` of… |
 | [`L8139`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8139) | `hasUniformDeriv_lnPos_comp_auto` | **Unclamped Positive-Trajectory Logarithm Chain Rule (`hasUniformDeriv_lnPos_comp_auto`)**: For any `HasUniformDeriv f f' a b ωf` on non-degenerate `[a, b]`… |
-| [`L8200`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8200) | `m178_rat_sub_nonneg_of_le` | — |
-| [`L8204`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8204) | `m178_realLeft_distrib_sub` | — |
+| [`L8200`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8200) | `cdi_rat_sub_nonneg_of_le` | — |
+| [`L8204`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8204) | `cdi_realLeft_distrib_sub` | — |
 | [`L8210`](../../../FieldLean/Analysis/RiemannIntegralFTC.lean#L8210) | `shared_909_bud_realRight_distrib_sub` | — |

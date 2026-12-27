@@ -114,4 +114,4 @@ Wave 2 — Slice 02: Bottom-Up Bishop–Bridges Constructive Real Numbers (`Init
 | [`L2710`](../../../FieldLean/Analysis/CauchyReal.lean#L2710) | `shared_868_cae_add_sub_cancel_left` | — |
 | [`L2713`](../../../FieldLean/Analysis/CauchyReal.lean#L2713) | `shared_966_ct_neg_add_rev` | — |
 | [`L2722`](../../../FieldLean/Analysis/CauchyReal.lean#L2722) | `z_nat_succ_ne_zero` | — |
-| [`L2725`](../../../FieldLean/Analysis/CauchyReal.lean#L2725) | `m178_rat_inv_one` | — |
+| [`L2725`](../../../FieldLean/Analysis/CauchyReal.lean#L2725) | `cdi_rat_inv_one` | — |

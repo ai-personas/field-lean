@@ -150,7 +150,7 @@ quit
     pass01 = (rc == 0) and (Ea[-1] / Ea[0] < 1e-8) and (err01 < 1e-4)
     results.append({
         "id": "B133_01",
-        "theorem": "invented_m133_single_resonator_open_port_mandatory_dissipation_nogo & equal_arm_50_50_bic",
+        "theorem": "invented_bicZen_single_resonator_open_port_mandatory_dissipation_nogo & equal_arm_50_50_bic",
         "bench_tier": "Tier 1 ($4.50 COTS Breadboard: 2x 100uH inductors, 2x 100nF film caps, 50-Ohm resistor)",
         "theoretical": "Single LC E(500us) = 0.000 nJ (0%); Dual 1:1 BIC E(500us) = 2500.000 nJ (50.0000%), V_port -> 0 V",
         "measured_ngspice": f"Single E_end = {Ea[-1]*1e9:.6f} nJ ({100*Ea[-1]/Ea[0]:.6f}%); Dual BIC E_end = {Eb[-1]*1e9:.4f} nJ ({100*Eb[-1]/Eb[0]:.4f}%), max|V_port_end| = {np.max(np.abs(d01[-500:,5])):.3e} V",
@@ -205,7 +205,7 @@ quit
     pass02 = (rc02 == 0) and (err02 < 1e-4) and (vnp_end < 1e-9) and (dg_res["max_abs_dE_BIC_J"] < 1e-16)
     results.append({
         "id": "B133_02",
-        "theorem": "invented_m133_nonlinear_load_cloaked_bic_exact_step_invariance & single_arm_trapped_fraction",
+        "theorem": "invented_bicZen_nonlinear_load_cloaked_bic_exact_step_invariance & single_arm_trapped_fraction",
         "bench_tier": "Tier 1 ($5.80 COTS Breadboard: 900uH & 100uH coils, 10nF & 90nF C0G/film caps, 1N4148 diode, 50/200-Ohm resistors)",
         "theoretical": "E_BIC = 450.0000 nJ (90.0000% trapped), Q_diss = 50.0000 nJ (10.0000%), |V_C1|/|V_C2| = 9.0000 (9V vs 1V), V_port_ss = 0 V, DG-MNA |dE_BIC| = 0 J",
         "measured_ngspice": f"Trap E_end = {Et02[-1]*1e9:.4f} nJ (90.0000%), |V_C1|={v1_pk_end:.4f} V, |V_C2|={v2_pk_end:.4f} V, |V_port|={vnp_end:.3e} V; Gear artificial loss = {100*(450e-9-Eb02_gear[-1])/450e-9:.2f}%; DG-MNA max|dE_BIC| = {dg_res['max_abs_dE_BIC_J']:.3e} J",
@@ -263,7 +263,7 @@ quit
     pass03 = (rc03 == 0) and (survival_pct[3] < 0.01) and (survival_pct[-1] > 97.0) and zeno_mono and (err03 < 2e-3)
     results.append({
         "id": "B133_03",
-        "theorem": "invented_m133_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity & series_loop_frequency_locking",
+        "theorem": "invented_bicZen_ohmic_zeno_inverse_dissipation_decay_rate_monotonicity & series_loop_frequency_locking",
         "bench_tier": "Tier 1 ($5.50 COTS Breadboard: 2x 100uH coils, 81nF & 121nF film caps, 10k-Ohm rotary potentiometer)",
         "theoretical": f"Death Valley at Rc~5 Ohm (~0% survival); strict inverse-dissipation growth for Rc > R_EP up to >97% at 10 kOhm; Zeno frequency lock f_Zeno = {f_zeno_th/1e3:.3f} kHz (between 45.755 & 55.915 kHz)",
         "measured_ngspice": f"Survival E(500us)/E0: Rc=5 Ohm -> {survival_pct[3]:.4f}%, 45 Ohm -> {survival_pct[5]:.2f}%, 200 Ohm -> {survival_pct[6]:.2f}%, 1k -> {survival_pct[7]:.2f}%, 5k -> {survival_pct[8]:.2f}%, 10k -> {survival_pct[9]:.2f}%; locked f_Zeno = {f_zeno_meas/1e3:.3f} kHz",
@@ -327,7 +327,7 @@ quit
     pass04 = (rc04 == 0) and (abs(q_meas[2][2] - 1.0) < 1e-4) and (err04 < 5e-3) and (s21_bic_center < 1e-4)
     results.append({
         "id": "B133_04",
-        "theorem": "invented_m133_quasi_bic_fano_eit_zero_to_unity_transmission_swing & inverse_square_q_divergence",
+        "theorem": "invented_bicZen_quasi_bic_fano_eit_zero_to_unity_transmission_swing & inverse_square_q_divergence",
         "bench_tier": "Tier 1 ($6.50 COTS Breadboard + $55 NanoVNA: 2x 100uH coils, matched C0G capacitor bank on 50-Ohm SMA through-line)",
         "theoretical": "|S21(f_EIT)| = 1.000000 between dual |S21|=0 zeros; Q(delta/2)/Q(delta) = 4.0000; exact BIC (delta=0) EIT peak vanishes (100% VNA invisibility)",
         "measured_ngspice": f"delta=0.10: Q={q_meas[0][1]:.2f}; delta=0.05: Q={q_meas[1][1]:.2f}; delta=0.025: Q={q_meas[2][1]:.2f} (|S21_EIT|={q_meas[2][2]:.6f}, ratio={q_ratio_2:.4f}x); delta=0 BIC |S21(f0)|={s21_bic_center:.3e} (EIT peak vanished!)",
@@ -381,7 +381,7 @@ quit
     pass05 = (rc05 == 0) and (err05 < 1e-4) and (tau_g0_pas < -99e-6) and (adv_pas_us > 85.0)
     results.append({
         "id": "B133_05",
-        "theorem": "invented_m133_passive_lead_lag_negative_group_delay_attenuation_nogo",
+        "theorem": "invented_bicZen_passive_lead_lag_negative_group_delay_attenuation_nogo",
         "bench_tier": "Tier 1 ($0.80 COTS Breadboard: 100k & 20k 1% metal-film resistors, 1.2nF C0G capacitor)",
         "theoretical": "H0 = 1/6 = 0.166667 (< 1 mandatory attenuation), tau_g(0) = -100.00 us, H0*(-tau_g) = tau_p*(1-H0) = 16.6667 us",
         "measured_ngspice": f"H0 = {h0_pas:.6f}, tau_g(1Hz) = {tau_g0_pas*1e6:.3f} us, H0*(-tau_g) = {lhs_prod*1e6:.4f} us vs {rhs_prod*1e6:.4f} us, Gaussian peak advance = +{adv_pas_us:.2f} us (V_pk = {np.max(d05_tr[:,2]):.4f} V)",
@@ -455,7 +455,7 @@ quit
     pass06 = (rc06 == 0) and (abs(h0_act - 1.0) < 1e-5) and (err06 < 1e-3) and (adv_2_us > 180.0) and (v_out_t0 < 1e-12)
     results.append({
         "id": "B133_06",
-        "theorem": "invented_m133_active_opamp_unity_gain_negative_group_delay_theorem & step_front_zero_precursor",
+        "theorem": "invented_bicZen_active_opamp_unity_gain_negative_group_delay_theorem & step_front_zero_precursor",
         "bench_tier": "Tier 1 ($1.65 COTS Breadboard: 1x TL072 8-pin DIP op-amp, 2x 100k & 2x 20k resistors, 2x 1.0nF C0G caps, +/-12V supply)",
         "theoretical": "H_2(0) = 1.000000 (0.00 dB unity gain!), tau_g(0) = -200.00 us, output pulse peak arrives ~186.5 us BEFORE input peak, |v_out(0)| = 0 V (strict step-front causality)",
         "measured_ngspice": f"H_2(1Hz) = {h0_act:.6f}, tau_g(1Hz) = {tau_g0_act*1e6:.2f} us; Pulse peaks: t_in = {t_pk_in*1e3:.4f} ms (1.000 V) -> Stage1 = {t_pk_o1*1e3:.4f} ms (+{adv_1_us:.1f} us) -> Stage2 = {t_pk_o2*1e3:.4f} ms (+{adv_2_us:.1f} us ADVANCE, V_pk={np.max(vo2_6):.4f} V); |v_out(0)|={v_out_t0:.3e} V; DC rails={p_rails_mean_mW:.2f} mW",

@@ -14,8 +14,8 @@ universe u
 # FieldLean.Emergent.Lift06
 Order-free lifting of Dual Nonlinear & Forced RLC-Diode Simulators,
 Ideal/Leakage Transformers, and Zero-Anchored Nonlinear Constitutive Laws
-across `m177_CommRingCore R`, `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`,
-and `m186d_Jet2 GF5`.
+across `smc_CommRingCore R`, `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`,
+and `cotsJet_Jet2 GF5`.
 -/
 
 /-! ## Section 1: Ring-Level Helper Identities -/
@@ -27,11 +27,11 @@ and `m186d_Jet2 GF5`.
 
 
 
-private theorem lift06_ring_diff_of_sq {R : Type u} (C : m177_CommRingCore R)
+private theorem lift06_ring_diff_of_sq {R : Type u} (C : smc_CommRingCore R)
     (a b : R) :
     C.mul (C.add a b) (C.sub b a) = C.sub (C.mul b b) (C.mul a a) := by
   calc C.mul (C.add a b) (C.sub b a)
-      = C.add (C.mul a (C.sub b a)) (C.mul b (C.sub b a)) := _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib C a b _
+      = C.add (C.mul a (C.sub b a)) (C.mul b (C.sub b a)) := _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib C a b _
     _ = C.add (C.sub (C.mul a b) (C.mul a a)) (C.sub (C.mul b b) (C.mul b a)) := by
           rw [AlgebraStd.SharedLemmas.cr_mul_sub, AlgebraStd.SharedLemmas.cr_mul_sub]
     _ = C.add (C.add (C.mul a b) (C.neg (C.mul a a)))
@@ -49,35 +49,35 @@ private theorem lift06_ring_diff_of_sq {R : Type u} (C : m177_CommRingCore R)
 
 /-! ## Section 2: All 12 Order-Free Nonlinear Constitutive Law Structures -/
 
-structure lift06_NonlinearCapLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_NonlinearCapLaw {R : Type u} (C : smc_CommRingCore R)
     (q_C U_C : R → R) (v_bar : R → R → R) : Prop where
   diag_eq : ∀ v, v_bar v v = v
   secant_eq : ∀ v0 v1, C.mul (v_bar v0 v1) (C.sub (q_C v1) (q_C v0)) = C.sub (U_C v1) (U_C v0)
 
-structure lift06_NonlinearIndLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_NonlinearIndLaw {R : Type u} (C : smc_CommRingCore R)
     (Phi_L U_L : R → R) (i_bar : R → R → R) : Prop where
   diag_eq : ∀ i, i_bar i i = i
   secant_eq : ∀ i0 i1, C.mul (i_bar i0 i1) (C.sub (Phi_L i1) (Phi_L i0)) = C.sub (U_L i1) (U_L i0)
 
-structure lift06_BoltzmannExpLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_BoltzmannExpLaw {R : Type u} (C : smc_CommRingCore R)
     (exp : R → R) : Prop where
   exp_zero : exp C.zero = C.one
 
-structure lift06_HomomorphicBoltzmannExpLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_HomomorphicBoltzmannExpLaw {R : Type u} (C : smc_CommRingCore R)
     (exp : R → R) extends lift06_BoltzmannExpLaw C exp : Prop where
   exp_add : ∀ x y, exp (C.add x y) = C.mul (exp x) (exp y)
 
-structure lift06_AlgebraicConvexBoltzmannExpLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_AlgebraicConvexBoltzmannExpLaw {R : Type u} (C : smc_CommRingCore R)
     (exp : R → R) where
   toHom : lift06_HomomorphicBoltzmannExpLaw C exp
   bregman_root : R → R
   bregman_sq : ∀ x, exp x = C.add (C.add C.one x) (C.mul (bregman_root x) (bregman_root x))
 
-structure lift06_BrillouinTanhLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_BrillouinTanhLaw {R : Type u} (C : smc_CommRingCore R)
     (tanh : R → R) : Prop where
   tanh_zero : tanh C.zero = C.zero
 
-structure lift06_JosephsonTrigLaw {R : Type u} (C : m177_CommRingCore R) where
+structure lift06_JosephsonTrigLaw {R : Type u} (C : smc_CommRingCore R) where
   sinJ : R → R
   cosJ : R → R
   sincHalfDiff : R → R → R
@@ -92,30 +92,30 @@ structure lift06_JosephsonTrigLaw {R : Type u} (C : m177_CommRingCore R) where
       C.mul (C.mul (sinJ (C.mul half (C.add phi0 phi1))) (sincHalfDiff phi0 phi1))
             (C.sub phi1 phi0)
 
-structure lift06_IntercalationGibbsLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_IntercalationGibbsLaw {R : Type u} (C : smc_CommRingCore R)
     (mu_ocv G_chem : R → R) (mu_sec : R → R → R) : Prop where
   diag_eq : ∀ q, mu_sec q q = mu_ocv q
   secant_eq : ∀ q0 q1, C.mul (C.sub q1 q0) (mu_sec q0 q1) = C.sub (G_chem q1) (G_chem q0)
 
-structure lift06_IsBertottiExcessLaw {R : Type u} (C : m177_CommRingCore R)
+structure lift06_IsBertottiExcessLaw {R : Type u} (C : smc_CommRingCore R)
     (i_exc : R → R) : Prop where
   zero_at_zero : i_exc C.zero = C.zero
 
-structure lift06_IsButlerVolmerOverpotential {R : Type u} (C : m177_CommRingCore R)
+structure lift06_IsButlerVolmerOverpotential {R : Type u} (C : smc_CommRingCore R)
     (eta_BV : R → R) : Prop where
   zero_current : eta_BV C.zero = C.zero
 
-structure lift06_IsDriftDiffusionDiode {R : Type u} (C : m177_CommRingCore R)
+structure lift06_IsDriftDiffusionDiode {R : Type u} (C : smc_CommRingCore R)
     (i_D : R → R) : Prop where
   zero_bias : i_D C.zero = C.zero
 
-structure lift06_m164_IsPassiveMonotoneBranch {R : Type u} (C : m177_CommRingCore R)
+structure lift06_monTr_IsPassiveMonotoneBranch {R : Type u} (C : smc_CommRingCore R)
     (i_e : R → R) : Prop where
   zero_at_zero : i_e C.zero = C.zero
 
 /-- Order-free bundle covering all 16 structural projection/identity theorems
-    across the 12 constitutive law structures over any `m177_CommRingCore R`. -/
-theorem lift06_constitutive_laws_order_free_bundle {R : Type u} (C : m177_CommRingCore R)
+    across the 12 constitutive law structures over any `smc_CommRingCore R`. -/
+theorem lift06_constitutive_laws_order_free_bundle {R : Type u} (C : smc_CommRingCore R)
     {q_C U_C Phi_L U_L exp tanh mu_ocv G_chem i_exc eta_BV i_D i_e : R → R}
     {v_bar i_bar mu_sec : R → R → R}
     (hCap : lift06_NonlinearCapLaw C q_C U_C v_bar)
@@ -127,7 +127,7 @@ theorem lift06_constitutive_laws_order_free_bundle {R : Type u} (C : m177_CommRi
     (hBert : lift06_IsBertottiExcessLaw C i_exc)
     (hBV : lift06_IsButlerVolmerOverpotential C eta_BV)
     (hDD : lift06_IsDriftDiffusionDiode C i_D)
-    (hPass : lift06_m164_IsPassiveMonotoneBranch C i_e) :
+    (hPass : lift06_monTr_IsPassiveMonotoneBranch C i_e) :
     (∀ v, v_bar v v = v) ∧
     (∀ v0 v1, C.mul (v_bar v0 v1) (C.sub (q_C v1) (q_C v0)) = C.sub (U_C v1) (U_C v0)) ∧
     (∀ i, i_bar i i = i) ∧
@@ -148,21 +148,21 @@ theorem lift06_constitutive_laws_order_free_bundle {R : Type u} (C : m177_CommRi
 
 /-- Universal Weil 2-jet Taylor prolongation functor:
     `F_jet(x₀ + x₁ε + x₂ε²) = ⟨f(x₀), f'(x₀)x₁, f'(x₀)x₂ + half · f''(x₀) · x₁²⟩`. -/
-def lift06_jet2TaylorProlong {R : Type u} (C : m177_CommRingCore R)
-    (half : R) (f f' f'' : R → R) (x : m186d_Jet2 R) : m186d_Jet2 R :=
+def lift06_jet2TaylorProlong {R : Type u} (C : smc_CommRingCore R)
+    (half : R) (f f' f'' : R → R) (x : cotsJet_Jet2 R) : cotsJet_Jet2 R :=
   ⟨f x.val,
    C.mul (f' x.val) x.d1,
    C.add (C.mul (f' x.val) x.d2) (C.mul half (C.mul (f'' x.val) (C.mul x.d1 x.d1)))⟩
 
-/-- Exponential prolongation on `m186d_Jet2 R` with `exp' = exp'' = exp`:
+/-- Exponential prolongation on `cotsJet_Jet2 R` with `exp' = exp'' = exp`:
     `exp_jet(a₀ + a₁ε + a₂ε²) = ⟨exp a₀, exp a₀ · a₁, exp a₀ · (a₂ + half · a₁²)⟩`. -/
-def lift06_jet2Exp {R : Type u} (C : m177_CommRingCore R)
-    (half : R) (exp : R → R) : m186d_Jet2 R → m186d_Jet2 R :=
+def lift06_jet2Exp {R : Type u} (C : smc_CommRingCore R)
+    (half : R) (exp : R → R) : cotsJet_Jet2 R → cotsJet_Jet2 R :=
   lift06_jet2TaylorProlong C half exp exp exp
 
-/-- Zero-anchoring preservation and exponential homomorphism lifting on `m186d_Jet2 R`. -/
+/-- Zero-anchoring preservation and exponential homomorphism lifting on `cotsJet_Jet2 R`. -/
 theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
-    (C : m177_CommRingCore R) (half : R) (hTwo : C.add half half = C.one)
+    (C : smc_CommRingCore R) (half : R) (hTwo : C.add half half = C.one)
     {f f' f'' exp : R → R}
     (hf0 : f C.zero = C.zero)
     (hExp : lift06_HomomorphicBoltzmannExpLaw C exp) :
@@ -174,7 +174,7 @@ theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
       (lift06_jet2TaylorProlong C half f f' f'') ∧
     lift06_IsDriftDiffusionDiode (disc_ringJet2CommRingCore C)
       (lift06_jet2TaylorProlong C half f f' f'') ∧
-    lift06_m164_IsPassiveMonotoneBranch (disc_ringJet2CommRingCore C)
+    lift06_monTr_IsPassiveMonotoneBranch (disc_ringJet2CommRingCore C)
       (lift06_jet2TaylorProlong C half f f' f'') ∧
     lift06_HomomorphicBoltzmannExpLaw (disc_ringJet2CommRingCore C)
       (lift06_jet2Exp C half exp) := by
@@ -183,7 +183,7 @@ theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
     change (⟨f C.zero,
              C.mul (f' C.zero) C.zero,
              C.add (C.mul (f' C.zero) C.zero)
-                   (C.mul half (C.mul (f'' C.zero) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
+                   (C.mul half (C.mul (f'' C.zero) (C.mul C.zero C.zero)))⟩ : cotsJet_Jet2 R) =
            ⟨C.zero, C.zero, C.zero⟩
     rw [hf0, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
         AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
@@ -191,11 +191,11 @@ theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
     change (⟨exp C.zero,
              C.mul (exp C.zero) C.zero,
              C.add (C.mul (exp C.zero) C.zero)
-                   (C.mul half (C.mul (exp C.zero) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
+                   (C.mul half (C.mul (exp C.zero) (C.mul C.zero C.zero)))⟩ : cotsJet_Jet2 R) =
            ⟨C.one, C.zero, C.zero⟩
     rw [hExp.exp_zero, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
         AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
-  have hExpAdd : ∀ u v : m186d_Jet2 R,
+  have hExpAdd : ∀ u v : cotsJet_Jet2 R,
       lift06_jet2Exp C half exp (disc_ringJet2Add C u v) =
         disc_ringJet2Mul C (lift06_jet2Exp C half exp u) (lift06_jet2Exp C half exp v) := by
     intro ⟨u0, u1, u2⟩ ⟨v0, v1, v2⟩
@@ -218,12 +218,12 @@ theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
       have hSq : C.mul (C.add u1 v1) (C.add u1 v1) =
           C.add (C.add (C.mul u1 u1) (C.mul v1 v1))
                 (C.add (C.mul u1 v1) (C.mul u1 v1)) := by
-        rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib, C.left_distrib, C.left_distrib, C.mul_comm v1 u1,
+        rw [_root_.AxiomaticCircuits.smc_CommRingCore.right_distrib, C.left_distrib, C.left_distrib, C.mul_comm v1 u1,
             C.add_comm (C.mul u1 v1) (C.mul v1 v1),
             _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.mul u1 u1) (C.mul u1 v1) (C.mul v1 v1) (C.mul u1 v1)]
       have hHalfTwo : ∀ a : R, C.mul half (C.add a a) = a := by
         intro a
-        rw [C.left_distrib, ← _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib, hTwo, C.one_mul]
+        rw [C.left_distrib, ← _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib, hTwo, C.one_mul]
       have hLHS_mid :
           C.mul half (C.mul (C.mul (exp u0) (exp v0)) (C.mul (C.add u1 v1) (C.add u1 v1))) =
           C.add (C.add (C.mul half (C.mul (C.mul (exp u0) (exp v0)) (C.mul u1 u1)))
@@ -251,7 +251,7 @@ theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
       have r3 : C.mul (C.add (C.mul (exp u0) u2) (C.mul half (C.mul (exp u0) (C.mul u1 u1)))) (exp v0) =
           C.add (C.mul (C.mul (exp u0) (exp v0)) u2)
                 (C.mul half (C.mul (C.mul (exp u0) (exp v0)) (C.mul u1 u1))) := by
-        rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib]
+        rw [_root_.AxiomaticCircuits.smc_CommRingCore.right_distrib]
         congr 1
         · rw [C.mul_assoc, C.mul_comm u2 (exp v0), ← C.mul_assoc]
         · rw [C.mul_assoc half, C.mul_assoc (exp u0),
@@ -277,26 +277,26 @@ theorem lift06_jet2_taylor_zero_anchored_and_exp_hom {R : Type u}
              C.mul (exp (C.add u0 v0)) (C.add u1 v1),
              C.add (C.mul (exp (C.add u0 v0)) (C.add u2 v2))
                    (C.mul half (C.mul (exp (C.add u0 v0)) (C.mul (C.add u1 v1) (C.add u1 v1))))⟩ :
-             m186d_Jet2 R) = _
+             cotsJet_Jet2 R) = _
     rw [hEa, hD1, hD2]
     rfl
   exact ⟨⟨hZero⟩, ⟨hZero⟩, ⟨hZero⟩, ⟨hZero⟩, ⟨hZero⟩, ⟨⟨hExp0⟩, hExpAdd⟩⟩
 
 /-- Lifting Josephson `sin²+cos²=1` & `sinc_diag`, plus exact quadratic
     `NonlinearCapLaw`, `NonlinearIndLaw`, and `IntercalationGibbsLaw` secant laws
-    to `m186d_Jet2 R`. -/
+    to `cotsJet_Jet2 R`. -/
 theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
-    (C : m177_CommRingCore R) (half : R) (hTwo : C.add half half = C.one)
+    (C : smc_CommRingCore R) (half : R) (hTwo : C.add half half = C.one)
     (J : lift06_JosephsonTrigLaw C) :
     let Jc := disc_ringJet2CommRingCore C
     let sinJet := lift06_jet2TaylorProlong C half J.sinJ J.cosJ (fun x => C.neg (J.sinJ x))
     let cosJet := lift06_jet2TaylorProlong C half J.cosJ (fun x => C.neg (J.sinJ x))
                     (fun x => C.neg (J.cosJ x))
-    let Uquad := fun x : m186d_Jet2 R =>
+    let Uquad := fun x : cotsJet_Jet2 R =>
       disc_ringJet2Mul C (disc_ringJet2Const C half) (disc_ringJet2Mul C x x)
-    let mid := fun x0 x1 : m186d_Jet2 R =>
+    let mid := fun x0 x1 : cotsJet_Jet2 R =>
       disc_ringJet2Mul C (disc_ringJet2Const C half) (disc_ringJet2Add C x0 x1)
-    (∀ u : m186d_Jet2 R,
+    (∀ u : cotsJet_Jet2 R,
       Jc.add (Jc.mul (sinJet u) (sinJet u)) (Jc.mul (cosJet u) (cosJet u)) = Jc.one) ∧
     (sinJet Jc.zero = Jc.zero ∧ cosJet Jc.zero = Jc.one) ∧
     lift06_NonlinearCapLaw Jc id Uquad mid ∧
@@ -306,7 +306,7 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
   let sinJet := lift06_jet2TaylorProlong C half J.sinJ J.cosJ (fun x => C.neg (J.sinJ x))
   let cosJet := lift06_jet2TaylorProlong C half J.cosJ (fun x => C.neg (J.sinJ x))
                   (fun x => C.neg (J.cosJ x))
-  have hPyth : ∀ u : m186d_Jet2 R,
+  have hPyth : ∀ u : cotsJet_Jet2 R,
       Jc.add (Jc.mul (sinJet u) (sinJet u)) (Jc.mul (cosJet u) (cosJet u)) = Jc.one := by
     intro ⟨u0, u1, u2⟩
     let s := J.sinJ u0
@@ -339,7 +339,7 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
       let s2q := C.mul (C.mul s s) q
       let c2q := C.mul (C.mul c c) q
       have hHalfSum : ∀ a : R, C.add (C.mul half a) (C.mul half a) = a := by
-        intro a; rw [← _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib, hTwo, C.one_mul]
+        intro a; rw [← _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib, hTwo, C.one_mul]
       have hS1 : C.mul s (C.add (C.mul c u2) (C.mul half (C.mul (C.neg s) q))) =
           C.add sc (C.neg (C.mul half s2q)) := by
         rw [C.left_distrib, ← C.mul_assoc s c u2]
@@ -405,54 +405,54 @@ theorem lift06_jet2_josephson_and_poly_secant_laws {R : Type u}
                (C.add (C.add (C.mul c (C.add (C.mul (C.neg s) u2) (C.mul half (C.mul (C.neg c) (C.mul u1 u1)))))
                              (C.mul (C.mul (C.neg s) u1) (C.mul (C.neg s) u1)))
                       (C.mul (C.add (C.mul (C.neg s) u2) (C.mul half (C.mul (C.neg c) (C.mul u1 u1)))) c))⟩ :
-             m186d_Jet2 R) = ⟨C.one, C.zero, C.zero⟩
+             cotsJet_Jet2 R) = ⟨C.one, C.zero, C.zero⟩
     rw [hVal, hD1, hD2]
   have hSin0 : sinJet Jc.zero = Jc.zero := by
     change (⟨J.sinJ C.zero, C.mul (J.cosJ C.zero) C.zero,
              C.add (C.mul (J.cosJ C.zero) C.zero)
-                   (C.mul half (C.mul (C.neg (J.sinJ C.zero)) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
+                   (C.mul half (C.mul (C.neg (J.sinJ C.zero)) (C.mul C.zero C.zero)))⟩ : cotsJet_Jet2 R) =
            ⟨C.zero, C.zero, C.zero⟩
     rw [J.sin_zero, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
         AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
   have hCos0 : cosJet Jc.zero = Jc.one := by
     change (⟨J.cosJ C.zero, C.mul (C.neg (J.sinJ C.zero)) C.zero,
              C.add (C.mul (C.neg (J.sinJ C.zero)) C.zero)
-                   (C.mul half (C.mul (C.neg (J.cosJ C.zero)) (C.mul C.zero C.zero)))⟩ : m186d_Jet2 R) =
+                   (C.mul half (C.mul (C.neg (J.cosJ C.zero)) (C.mul C.zero C.zero)))⟩ : cotsJet_Jet2 R) =
            ⟨C.one, C.zero, C.zero⟩
     rw [J.cos_zero, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C,
         AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, C.add_zero]
-  let Uquad : m186d_Jet2 R → m186d_Jet2 R :=
+  let Uquad : cotsJet_Jet2 R → cotsJet_Jet2 R :=
     fun x => Jc.mul (disc_ringJet2Const C half) (Jc.mul x x)
-  let mid : m186d_Jet2 R → m186d_Jet2 R → m186d_Jet2 R :=
+  let mid : cotsJet_Jet2 R → cotsJet_Jet2 R → cotsJet_Jet2 R :=
     fun x0 x1 => Jc.mul (disc_ringJet2Const C half) (Jc.add x0 x1)
   have hTwoJet : Jc.add (disc_ringJet2Const C half) (disc_ringJet2Const C half) = Jc.one := by
-    change (⟨C.add half half, C.add C.zero C.zero, C.add C.zero C.zero⟩ : m186d_Jet2 R) =
+    change (⟨C.add half half, C.add C.zero C.zero, C.add C.zero C.zero⟩ : cotsJet_Jet2 R) =
            ⟨C.one, C.zero, C.zero⟩
     rw [hTwo, C.add_zero]
-  have hDiag : ∀ x : m186d_Jet2 R, mid x x = x := by
+  have hDiag : ∀ x : cotsJet_Jet2 R, mid x x = x := by
     intro x
     change Jc.mul (disc_ringJet2Const C half) (Jc.add x x) = x
-    rw [Jc.left_distrib, ← _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib Jc, hTwoJet, Jc.one_mul]
-  have hSecant : ∀ x0 x1 : m186d_Jet2 R,
+    rw [Jc.left_distrib, ← _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib Jc, hTwoJet, Jc.one_mul]
+  have hSecant : ∀ x0 x1 : cotsJet_Jet2 R,
       Jc.mul (mid x0 x1) (Jc.sub x1 x0) = Jc.sub (Uquad x1) (Uquad x0) := by
     intro x0 x1
     change Jc.mul (Jc.mul (disc_ringJet2Const C half) (Jc.add x0 x1)) (Jc.sub x1 x0) =
            Jc.sub (Jc.mul (disc_ringJet2Const C half) (Jc.mul x1 x1))
                   (Jc.mul (disc_ringJet2Const C half) (Jc.mul x0 x0))
     rw [Jc.mul_assoc, lift06_ring_diff_of_sq Jc x0 x1, AlgebraStd.SharedLemmas.cr_mul_sub Jc]
-  have hGibbsSecant : ∀ q0 q1 : m186d_Jet2 R,
+  have hGibbsSecant : ∀ q0 q1 : cotsJet_Jet2 R,
       Jc.mul (Jc.sub q1 q0) (mid q0 q1) = Jc.sub (Uquad q1) (Uquad q0) := by
     intro q0 q1; rw [Jc.mul_comm]; exact hSecant q0 q1
   exact ⟨hPyth, ⟨hSin0, hCos0⟩, ⟨hDiag, hSecant⟩, ⟨hDiag, hSecant⟩, ⟨hDiag, hGibbsSecant⟩⟩
 
 /-! ## Section 4: Lifted Transformer Laws (Reciprocity, Determinant, MMF Midpoint) -/
 
-def lift06_txMMF {R : Type u} (C : m177_CommRingCore R)
+def lift06_txMMF {R : Type u} (C : smc_CommRingCore R)
     (N1 N2 i1 i2 : R) : R :=
   C.add (C.mul N1 i1) (C.mul N2 i2)
 
 
-theorem lift06_transformer_det_expand {R : Type u} (C : m177_CommRingCore R)
+theorem lift06_transformer_det_expand {R : Type u} (C : smc_CommRingCore R)
     (Ll1 Ll2 N1 N2 dphi_c : R) :
     C.sub (C.mul (C.add Ll1 (C.mul (C.mul N1 N1) dphi_c))
                  (C.add Ll2 (C.mul (C.mul N2 N2) dphi_c)))
@@ -479,8 +479,8 @@ theorem lift06_transformer_det_expand {R : Type u} (C : m177_CommRingCore R)
             rw [h4 n1sq n2sq dphi_c dphi_c, C.mul_comm n2sq dphi_c]
   have hMid : C.add (C.mul Ll1 (C.mul n2sq dphi_c)) (C.mul Ll2 (C.mul n1sq dphi_c)) =
       C.mul (C.add (C.mul Ll1 n2sq) (C.mul Ll2 n1sq)) dphi_c := by
-    rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib, C.mul_assoc Ll1 n2sq dphi_c, C.mul_assoc Ll2 n1sq dphi_c]
-  rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib, C.left_distrib, C.left_distrib, hMsq,
+    rw [_root_.AxiomaticCircuits.smc_CommRingCore.right_distrib, C.mul_assoc Ll1 n2sq dphi_c, C.mul_assoc Ll2 n1sq dphi_c]
+  rw [_root_.AxiomaticCircuits.smc_CommRingCore.right_distrib, C.left_distrib, C.left_distrib, hMsq,
       C.mul_comm (C.mul n1sq dphi_c) Ll2]
   change C.sub (C.add (C.add (C.mul Ll1 Ll2) (C.mul Ll1 (C.mul n2sq dphi_c)))
                       (C.add (C.mul Ll2 (C.mul n1sq dphi_c))
@@ -492,7 +492,7 @@ theorem lift06_transformer_det_expand {R : Type u} (C : m177_CommRingCore R)
       AlgebraStd.SharedLemmas.cr_add_sub_cancel C,
       C.add_assoc, hMid]
 
-theorem lift06_txIBar_eq_midpoint_of_mmf_eq {R : Type u} (C : m177_CommRingCore R)
+theorem lift06_txIBar_eq_midpoint_of_mmf_eq {R : Type u} (C : smc_CommRingCore R)
     [DecidableEq R] (half : R)
     (N1 N2 i1_0 i1_1 i2_0 i2_1 : R)
     (hEq : lift06_txMMF C N1 N2 i1_1 i2_1 = lift06_txMMF C N1 N2 i1_0 i2_0) :
@@ -503,7 +503,7 @@ theorem lift06_txIBar_eq_midpoint_of_mmf_eq {R : Type u} (C : m177_CommRingCore 
 
 /-! ## Section 5: Lifted `DualNonlinearSimulatorStep` & `ForcedNonlinearRLCDiodeStep` -/
 
-structure lift06_DualNonlinearSimulatorStep {R : Type u} (C : m177_CommRingCore R)
+structure lift06_DualNonlinearSimulatorStep {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) where
   dt : R
   q_C : Fin V → R → R
@@ -539,10 +539,10 @@ structure lift06_DualNonlinearSimulatorStep {R : Type u} (C : m177_CommRingCore 
   h_diode_bar : ∀ e, iD_bar e = i_D e (univRingCoboundary C G phi_bar e)
 
 /-- Exact discrete energy conservation for `lift06_DualNonlinearSimulatorStep`
-    over ANY commutative ring `C : m177_CommRingCore R` (and hence over
-    `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`). -/
+    over ANY commutative ring `C : smc_CommRingCore R` (and hence over
+    `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`). -/
 theorem lift06_dual_nonlinear_simulator_energy_conservation {R : Type u}
-    (C : m177_CommRingCore R) {V E : Nat} {G : CircuitGraph V E}
+    (C : smc_CommRingCore R) {V E : Nat} {G : CircuitGraph V E}
     (step : lift06_DualNonlinearSimulatorStep C G) :
     C.add
       (C.add
@@ -670,7 +670,7 @@ theorem lift06_dual_nonlinear_simulator_energy_conservation {R : Type u}
     _ = C.mul step.dt (univRingDot C step.phi_bar step.iS_bar) := by
           rw [hTellegen, C.add_zero]
 
-structure lift06_ForcedNonlinearRLCDiodeStep {R : Type u} (C : m177_CommRingCore R)
+structure lift06_ForcedNonlinearRLCDiodeStep {R : Type u} (C : smc_CommRingCore R)
     {V E : Nat} (G : CircuitGraph V E) where
   half : R
   two_half : C.add half half = C.one
@@ -702,11 +702,11 @@ structure lift06_ForcedNonlinearRLCDiodeStep {R : Type u} (C : m177_CommRingCore
   h_diode_mid : ∀ e, iD_mid e = i_D e (univRingCoboundary C G phi_mid e)
 
 /-- Exact discrete source-work / energy-dissipation balance for
-    `lift06_ForcedNonlinearRLCDiodeStep` over ANY `C : m177_CommRingCore R`
+    `lift06_ForcedNonlinearRLCDiodeStep` over ANY `C : smc_CommRingCore R`
     (with `half + half = 1`), specializing directly to `[NonOrderedField K]`,
-    `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`. -/
+    `GF5`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`. -/
 theorem lift06_forced_nonlinear_rlc_diode_work_balance {R : Type u}
-    (C : m177_CommRingCore R) {V E : Nat} {G : CircuitGraph V E}
+    (C : smc_CommRingCore R) {V E : Nat} {G : CircuitGraph V E}
     (step : lift06_ForcedNonlinearRLCDiodeStep C G) :
     C.add
       (C.add
@@ -914,13 +914,13 @@ theorem lift06_slice06_grand_synthesis {K : Type u} [NonOrderedField K] [Decidab
       then CK.mul halfK (CK.add i1_0 i1_1)
       else i1_0) = CK.mul halfK (CK.add i1_0 i1_1)) ∧
     lift06_HomomorphicBoltzmannExpLaw JcK (lift06_jet2Exp CK halfK expK) ∧
-    (∀ u : m186d_Jet2 K,
+    (∀ u : cotsJet_Jet2 K,
       let sinJet := lift06_jet2TaylorProlong CK halfK JK.sinJ JK.cosJ (fun x => CK.neg (JK.sinJ x))
       let cosJet := lift06_jet2TaylorProlong CK halfK JK.cosJ (fun x => CK.neg (JK.sinJ x))
                       (fun x => CK.neg (JK.cosJ x))
       JcK.add (JcK.mul (sinJet u) (sinJet u)) (JcK.mul (cosJet u) (cosJet u)) = JcK.one) ∧
     (C5.add GF5.z3 GF5.z3 = C5.one) ∧
-    (∀ u : m186d_Jet2 GF5,
+    (∀ u : cotsJet_Jet2 GF5,
       Jc5.add (Jc5.mul (disc_ringJet2Const C5 GF5.z3) u)
               (Jc5.mul (disc_ringJet2Const C5 GF5.z3) u) = u) ∧
     (JcK.add
@@ -974,13 +974,13 @@ theorem lift06_slice06_grand_synthesis {K : Type u} [NonOrderedField K] [Decidab
   have hTwoHalfK : CK.add halfK halfK = CK.one := by
     calc CK.add halfK halfK
         = CK.mul (CK.add CK.one CK.one) halfK := by
-            rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib CK, CK.one_mul]
+            rw [_root_.AxiomaticCircuits.smc_CommRingCore.right_distrib CK, CK.one_mul]
       _ = CK.one := NonOrderedField.mul_inv_cancel hTwoK
   have hJetExp := (lift06_jet2_taylor_zero_anchored_and_exp_hom CK halfK hTwoHalfK
     (f := fun x => x) (f' := fun _ => CK.one) (f'' := fun _ => CK.zero) rfl hExpK).2.2.2.2.2
   have hJetJos := (lift06_jet2_josephson_and_poly_secant_laws CK halfK hTwoHalfK JK).1
   have hHalf5 : univGF5CommRingCore.add GF5.z3 GF5.z3 = univGF5CommRingCore.one := rfl
-  have hHalf5Jet : ∀ u : m186d_Jet2 GF5,
+  have hHalf5Jet : ∀ u : cotsJet_Jet2 GF5,
       (disc_ringJet2CommRingCore univGF5CommRingCore).add
         ((disc_ringJet2CommRingCore univGF5CommRingCore).mul
           (disc_ringJet2Const univGF5CommRingCore GF5.z3) u)
@@ -988,13 +988,13 @@ theorem lift06_slice06_grand_synthesis {K : Type u} [NonOrderedField K] [Decidab
           (disc_ringJet2Const univGF5CommRingCore GF5.z3) u) = u := by
     intro u
     let Jc5 := disc_ringJet2CommRingCore univGF5CommRingCore
-    rw [← _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib Jc5]
+    rw [← _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib Jc5]
     have hc : Jc5.add (disc_ringJet2Const univGF5CommRingCore GF5.z3)
                       (disc_ringJet2Const univGF5CommRingCore GF5.z3) = Jc5.one := by
       change (⟨univGF5CommRingCore.add GF5.z3 GF5.z3,
                univGF5CommRingCore.add univGF5CommRingCore.zero univGF5CommRingCore.zero,
                univGF5CommRingCore.add univGF5CommRingCore.zero univGF5CommRingCore.zero⟩ :
-               m186d_Jet2 GF5) =
+               cotsJet_Jet2 GF5) =
              ⟨univGF5CommRingCore.one, univGF5CommRingCore.zero, univGF5CommRingCore.zero⟩
       rw [hHalf5, univGF5CommRingCore.add_zero]
     rw [hc, Jc5.one_mul]
@@ -1030,15 +1030,15 @@ theorem lift06_orderedField_bridge_and_duality_transfer
 
 /-! ## Section 7: Concrete Unconditional Nilpotent `Jet2` Instantiations (Wave 2 Slice 09) -/
 
-/-- Nilpotent Boltzmann exponential on `m186d_Jet2 R`:
+/-- Nilpotent Boltzmann exponential on `cotsJet_Jet2 R`:
     `exp_nil(a + bε + cε²) := 1 + bε + (half · b²)ε²`. -/
-def lift06_jet2NilExp {R : Type u} (C : m177_CommRingCore R) (half : R)
-    (x : m186d_Jet2 R) : m186d_Jet2 R :=
+def lift06_jet2NilExp {R : Type u} (C : smc_CommRingCore R) (half : R)
+    (x : cotsJet_Jet2 R) : cotsJet_Jet2 R :=
   ⟨C.one, x.d1, C.mul half (C.mul x.d1 x.d1)⟩
 
 /-- Unconditional concrete habitation of `lift06_HomomorphicBoltzmannExpLaw`
     on `disc_ringJet2CommRingCore C` (`C.add half half = C.one`). -/
-theorem lift06_jet2_nil_exp_hom {R : Type u} (C : m177_CommRingCore R)
+theorem lift06_jet2_nil_exp_hom {R : Type u} (C : smc_CommRingCore R)
     (half : R) (hTwo : C.add half half = C.one) :
     lift06_HomomorphicBoltzmannExpLaw (disc_ringJet2CommRingCore C) (lift06_jet2NilExp C half) := by
   have hZero : lift06_jet2NilExp C half (disc_ringJet2Zero C) = disc_ringJet2One C := by
@@ -1047,13 +1047,13 @@ theorem lift06_jet2_nil_exp_hom {R : Type u} (C : m177_CommRingCore R)
     · rfl
     · change C.mul half (C.mul C.zero C.zero) = C.zero
       rw [AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C]
-  have hAdd : ∀ x y : m186d_Jet2 R,
+  have hAdd : ∀ x y : cotsJet_Jet2 R,
       lift06_jet2NilExp C half (disc_ringJet2Add C x y) =
         disc_ringJet2Mul C (lift06_jet2NilExp C half x) (lift06_jet2NilExp C half y) := by
     intro ⟨x0, x1, x2⟩ ⟨y0, y1, y2⟩
     have hHalfTwo : ∀ a : R, C.mul half (C.add a a) = a := by
       intro a
-      rw [C.left_distrib, ← _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib C, hTwo, C.one_mul]
+      rw [C.left_distrib, ← _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib C, hTwo, C.one_mul]
     apply _root_.FieldLean.Core.UJet2.ext
     · change C.one = C.mul C.one C.one
       exact (C.one_mul C.one).symm
@@ -1066,7 +1066,7 @@ theorem lift06_jet2_nil_exp_hom {R : Type u} (C : m177_CommRingCore R)
       have hSq : C.mul (C.add x1 y1) (C.add x1 y1) =
           C.add (C.add (C.mul x1 x1) (C.mul y1 y1))
                 (C.add (C.mul x1 y1) (C.mul x1 y1)) := by
-        rw [_root_.AxiomaticCircuits.m177_CommRingCore.right_distrib C, C.left_distrib, C.left_distrib, C.mul_comm y1 x1,
+        rw [_root_.AxiomaticCircuits.smc_CommRingCore.right_distrib C, C.left_distrib, C.left_distrib, C.mul_comm y1 x1,
             C.add_comm (C.mul x1 y1) (C.mul y1 y1),
             _root_.AxiomaticCircuits.lift01_ring_add_add_add_comm C (C.mul x1 x1) (C.mul x1 y1) (C.mul y1 y1) (C.mul x1 y1)]
       rw [hSq, C.left_distrib, C.left_distrib, hHalfTwo]
@@ -1077,22 +1077,22 @@ theorem lift06_jet2_nil_exp_hom {R : Type u} (C : m177_CommRingCore R)
       rw [C.add_assoc, C.add_comm pX (C.add pY pXY)]
   exact { exp_zero := hZero, exp_add := hAdd }
 
-/-- Nilpotent trigonometric sine on `m186d_Jet2 R`: `sin_nil(a + bε + cε²) := bε`. -/
-def lift06_jet2NilSin {R : Type u} (C : m177_CommRingCore R) (x : m186d_Jet2 R) : m186d_Jet2 R :=
+/-- Nilpotent trigonometric sine on `cotsJet_Jet2 R`: `sin_nil(a + bε + cε²) := bε`. -/
+def lift06_jet2NilSin {R : Type u} (C : smc_CommRingCore R) (x : cotsJet_Jet2 R) : cotsJet_Jet2 R :=
   ⟨C.zero, x.d1, C.zero⟩
 
-/-- Nilpotent trigonometric cosine on `m186d_Jet2 R`:
+/-- Nilpotent trigonometric cosine on `cotsJet_Jet2 R`:
     `cos_nil(a + bε + cε²) := 1 - (half · b²)ε²`. -/
-def lift06_jet2NilCos {R : Type u} (C : m177_CommRingCore R) (half : R)
-    (x : m186d_Jet2 R) : m186d_Jet2 R :=
+def lift06_jet2NilCos {R : Type u} (C : smc_CommRingCore R) (half : R)
+    (x : cotsJet_Jet2 R) : cotsJet_Jet2 R :=
   ⟨C.one, C.zero, C.neg (C.mul half (C.mul x.d1 x.d1))⟩
 
-/-- Nilpotent hyperbolic tangent on `m186d_Jet2 R`: `tanh_nil(a + bε + cε²) := bε`. -/
-abbrev lift06_jet2NilTanh {R : Type u} (C : m177_CommRingCore R) (x : m186d_Jet2 R) : m186d_Jet2 R :=
+/-- Nilpotent hyperbolic tangent on `cotsJet_Jet2 R`: `tanh_nil(a + bε + cε²) := bε`. -/
+abbrev lift06_jet2NilTanh {R : Type u} (C : smc_CommRingCore R) (x : cotsJet_Jet2 R) : cotsJet_Jet2 R :=
   lift06_jet2NilSin C x
 
-/-- Concrete nilpotent Josephson trigonometric & Brillouin tanh laws on `m186d_Jet2 R`. -/
-theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R)
+/-- Concrete nilpotent Josephson trigonometric & Brillouin tanh laws on `cotsJet_Jet2 R`. -/
+theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : smc_CommRingCore R)
     (half : R) (hTwo : C.add half half = C.one) :
     let J := disc_ringJet2CommRingCore C
     let sinJ := lift06_jet2NilSin C
@@ -1100,8 +1100,8 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
     let tanhJ := lift06_jet2NilTanh C
     lift06_BrillouinTanhLaw J tanhJ ∧
     (sinJ J.zero = J.zero ∧ cosJ J.zero = J.one) ∧
-    (∀ φ : m186d_Jet2 R, J.add (J.mul (sinJ φ) (sinJ φ)) (J.mul (cosJ φ) (cosJ φ)) = J.one) ∧
-    (∀ φ0 φ1 : m186d_Jet2 R, φ0.val = φ1.val →
+    (∀ φ : cotsJet_Jet2 R, J.add (J.mul (sinJ φ) (sinJ φ)) (J.mul (cosJ φ) (cosJ φ)) = J.one) ∧
+    (∀ φ0 φ1 : cotsJet_Jet2 R, φ0.val = φ1.val →
       J.sub (J.sub J.one (cosJ φ1)) (J.sub J.one (cosJ φ0)) =
         J.mul (J.mul (sinJ (J.mul (disc_ringJet2Const C half) (J.add φ0 φ1))) J.one)
               (J.sub φ1 φ0)) := by
@@ -1114,7 +1114,7 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
     · rfl
     · change C.neg (C.mul half (C.mul C.zero C.zero)) = C.zero
       rw [AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.mul_zero C, AlgebraStd.Ring.neg_zero C]
-  have hPyth : ∀ φ : m186d_Jet2 R,
+  have hPyth : ∀ φ : cotsJet_Jet2 R,
       disc_ringJet2Add C
         (disc_ringJet2Mul C (lift06_jet2NilSin C φ) (lift06_jet2NilSin C φ))
         (disc_ringJet2Mul C (lift06_jet2NilCos C half φ) (lift06_jet2NilCos C half φ)) =
@@ -1132,8 +1132,8 @@ theorem lift06_jet2_nil_trig_and_tanh_laws {R : Type u} (C : m177_CommRingCore R
                                  (C.mul C.zero C.zero))
                           (C.mul (C.neg (C.mul half (C.mul b b))) C.one)) = C.zero
       rw [AlgebraStd.Ring.zero_mul C, C.zero_add, C.add_zero, C.one_mul, C.add_zero, C.mul_one]
-      rw [← AlgebraStd.Ring.neg_add C, ← _root_.AxiomaticCircuits.m177_CommRingCore.right_distrib C, hTwo, C.one_mul, C.add_neg_cancel]
-  have hSecant : ∀ φ0 φ1 : m186d_Jet2 R, φ0.val = φ1.val →
+      rw [← AlgebraStd.Ring.neg_add C, ← _root_.AxiomaticCircuits.smc_CommRingCore.right_distrib C, hTwo, C.one_mul, C.add_neg_cancel]
+  have hSecant : ∀ φ0 φ1 : cotsJet_Jet2 R, φ0.val = φ1.val →
       disc_ringJet2Sub C (disc_ringJet2Sub C (disc_ringJet2One C) (lift06_jet2NilCos C half φ1))
                          (disc_ringJet2Sub C (disc_ringJet2One C) (lift06_jet2NilCos C half φ0)) =
         disc_ringJet2Mul C

@@ -23,47 +23,47 @@ section M180TotalSolidStateWaterPurificationSystem
 
 /-! ### Part 1: Extended `OrderedField` Numerals & Constructive Algebra/Order Helpers (`Init`-only) -/
 
-local instance m180_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
+local instance ssp_locInst_2 {F : Type u} [OrderedField F] : OfNat F (nat_lit 6) where
   ofNat := (5 : F) + 1
 
-local instance m180_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 9) where
+local instance ssp_locInst_3 {F : Type u} [OrderedField F] : OfNat F (nat_lit 9) where
   ofNat := (5 : F) + 4
 
-local instance m180_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
+local instance ssp_locInst_4 {F : Type u} [OrderedField F] : OfNat F (nat_lit 10) where
   ofNat := (5 : F) + 5
 
-local instance m180_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
+local instance ssp_locInst_5 {F : Type u} [OrderedField F] : OfNat F (nat_lit 15) where
   ofNat := (10 : F) + 5
 
-local instance m180_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
+local instance ssp_locInst_6 {F : Type u} [OrderedField F] : OfNat F (nat_lit 16) where
   ofNat := (15 : F) + 1
 
-local instance m180_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
+local instance ssp_locInst_7 {F : Type u} [OrderedField F] : OfNat F (nat_lit 20) where
   ofNat := (10 : F) + 10
 
-local instance m180_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
+local instance ssp_locInst_8 {F : Type u} [OrderedField F] : OfNat F (nat_lit 100) where
   ofNat := (((20 : F) + 20) + (20 + 20)) + 20
 
-local instance m180_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
+local instance ssp_locInst_9 {F : Type u} [OrderedField F] : OfNat F (nat_lit 123) where
   ofNat := ((100 : F) + 20) + 3
 
-local instance m180_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 125) where
+local instance ssp_locInst_10 {F : Type u} [OrderedField F] : OfNat F (nat_lit 125) where
   ofNat := ((100 : F) + 20) + 5
 
-local instance m180_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 200) where
+local instance ssp_locInst_11 {F : Type u} [OrderedField F] : OfNat F (nat_lit 200) where
   ofNat := (100 : F) + 100
 
 
 
 
-private theorem p01_m180_five_mul {F : Type u} [OrderedField F] (x : F) :
+private theorem p01_ssp_five_mul {F : Type u} [OrderedField F] (x : F) :
     (5 : F) * x = ((x + x) + (x + x)) + x := by
   change (4 + 1) * x = ((x + x) + (x + x)) + x
-  rw [add_mul, _root_.AxiomaticCircuits.m66_four_mul, one_mul]
+  rw [add_mul, _root_.AxiomaticCircuits.ptSym_four_mul, one_mul]
 
-private theorem p01_m180_four_mul_four {F : Type u} [OrderedField F] :
+private theorem p01_ssp_four_mul_four {F : Type u} [OrderedField F] :
     (4 : F) * 4 = 16 := by
-  rw [_root_.AxiomaticCircuits.m66_four_mul]
+  rw [_root_.AxiomaticCircuits.ptSym_four_mul]
   have h44 : (4 : F) + 4 = 5 + 3 :=
     calc (4 : F) + 4
       _ = 4 + (2 + (1 + 1)) := rfl
@@ -85,7 +85,7 @@ private theorem p01_m180_four_mul_four {F : Type u} [OrderedField F] :
     _ = 16 := rfl
 
 
-private theorem p01_m180_div_lt_self {F : Type u} [OrderedField F]
+private theorem p01_ssp_div_lt_self {F : Type u} [OrderedField F]
     {x b : F} (hx : (0 : F) < x) (hb1 : (1 : F) < b) : x / b < x := by
   have hb_pos : (0 : F) < b := OrderedField.lt_trans OrderedField.zero_lt_one hb1
   have hq_pos : (0 : F) < x / b := _root_.AxiomaticCircuits.div_pos hx hb_pos
@@ -100,40 +100,40 @@ private theorem p01_m180_div_lt_self {F : Type u} [OrderedField F]
 /-! ### Part 2: Stage-1 Multivalent `z²` Selectivity & High-Zeta Colloid/Bacteria Shield -/
 
 /-- Microscopic species induced Debye double-layer screening charge density `ρ_i = z · (κ_dl · c · ψ)`. -/
-def m180_speciesCharge {F : Type u} [OrderedField F] (z κ_dl c ψ : F) : F :=
+def ssp_speciesCharge {F : Type u} [OrderedField F] (z κ_dl c ψ : F) : F :=
   z * ((κ_dl * c) * ψ)
 
 /-- Microscopic species tangential electromigration velocity `v_i = z · (m₀ · E_θ)`. -/
-def m180_speciesVel {F : Type u} [OrderedField F] (z m0 E_θ : F) : F :=
+def ssp_speciesVel {F : Type u} [OrderedField F] (z m0 E_θ : F) : F :=
   z * (m0 * E_θ)
 
 /-- Rectified time-averaged tangential sweeping flux `J_i = ρ_i · v_i`. -/
-def m180_speciesFlux {F : Type u} [OrderedField F] (z κ_dl c ψ m0 E_θ : F) : F :=
-  m180_speciesCharge z κ_dl c ψ * m180_speciesVel z m0 E_θ
+def ssp_speciesFlux {F : Type u} [OrderedField F] (z κ_dl c ψ m0 E_θ : F) : F :=
+  ssp_speciesCharge z κ_dl c ψ * ssp_speciesVel z m0 E_θ
 
-/-- **Theorem 180.1 (`m180_multivalent_z_squared_selectivity_and_colloid_shield`)**:
+/-- **Theorem 180.1 (`ssp_multivalent_z_squared_selectivity_and_colloid_shield`)**:
     Constructive `z²` valence-rectified sweeping law for membraneless `GF5` pre-treatment:
     1. Exact `z²` factorization `J(z) = z² · ((κ_dl · c · ψ) · (m₀ · E_θ))`,
     2. Ambipolar cation/anion sign symmetry `J(-z) = J(z)`,
     3. `4×` divalent hardness selectivity (`z = ±2`: `Ca²⁺, Mg²⁺, SO₄²⁻`) over monovalent (`z = 1`),
     4. High-zeta colloid/bacteria shield (`2 < z_abs` implies strictly stronger wall deflection than divalents). -/
-theorem m180_multivalent_z_squared_selectivity_and_colloid_shield
+theorem ssp_multivalent_z_squared_selectivity_and_colloid_shield
     {F : Type u} [OrderedField F] (z z_abs κ_dl c ψ m0 E_θ : F) :
-    m180_speciesFlux z κ_dl c ψ m0 E_θ = sq z * (((κ_dl * c) * ψ) * (m0 * E_θ)) ∧
-    m180_speciesFlux (-z) κ_dl c ψ m0 E_θ = m180_speciesFlux z κ_dl c ψ m0 E_θ ∧
-    m180_speciesFlux 2 κ_dl c ψ m0 E_θ = 4 * m180_speciesFlux 1 κ_dl c ψ m0 E_θ ∧
+    ssp_speciesFlux z κ_dl c ψ m0 E_θ = sq z * (((κ_dl * c) * ψ) * (m0 * E_θ)) ∧
+    ssp_speciesFlux (-z) κ_dl c ψ m0 E_θ = ssp_speciesFlux z κ_dl c ψ m0 E_θ ∧
+    ssp_speciesFlux 2 κ_dl c ψ m0 E_θ = 4 * ssp_speciesFlux 1 κ_dl c ψ m0 E_θ ∧
     ((2 : F) < z_abs → (0 : F) < ((κ_dl * c) * ψ) * (m0 * E_θ) →
-      m180_speciesFlux 2 κ_dl c ψ m0 E_θ < m180_speciesFlux z_abs κ_dl c ψ m0 E_θ) := by
+      ssp_speciesFlux 2 κ_dl c ψ m0 E_θ < ssp_speciesFlux z_abs κ_dl c ψ m0 E_θ) := by
   have h_fac : ∀ w : F,
-      m180_speciesFlux w κ_dl c ψ m0 E_θ = sq w * (((κ_dl * c) * ψ) * (m0 * E_θ)) := by
+      ssp_speciesFlux w κ_dl c ψ m0 E_θ = sq w * (((κ_dl * c) * ψ) * (m0 * E_θ)) := by
     intro w
-    unfold m180_speciesFlux m180_speciesCharge m180_speciesVel sq
+    unfold ssp_speciesFlux ssp_speciesCharge ssp_speciesVel sq
     exact _root_.AxiomaticCircuits.mul_mul_mul_comm w ((κ_dl * c) * ψ) w (m0 * E_θ)
-  have h_sym : m180_speciesFlux (-z) κ_dl c ψ m0 E_θ = m180_speciesFlux z κ_dl c ψ m0 E_θ := by
+  have h_sym : ssp_speciesFlux (-z) κ_dl c ψ m0 E_θ = ssp_speciesFlux z κ_dl c ψ m0 E_θ := by
     rw [h_fac (-z), h_fac z]
     unfold sq
     rw [neg_mul_neg]
-  have h_div : m180_speciesFlux 2 κ_dl c ψ m0 E_θ = 4 * m180_speciesFlux 1 κ_dl c ψ m0 E_θ := by
+  have h_div : ssp_speciesFlux 2 κ_dl c ψ m0 E_θ = 4 * ssp_speciesFlux 1 κ_dl c ψ m0 E_θ := by
     rw [h_fac 2, h_fac 1]
     unfold sq
     rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two, one_mul, one_mul]
@@ -150,13 +150,13 @@ theorem m180_multivalent_z_squared_selectivity_and_colloid_shield
 
 -- Uses `GF5` (`z0..z4`) from Module 176 / Module 177
 
-abbrev m180_gf5Add : GF5 → GF5 → GF5 := GF5.add
-abbrev m180_gf5Neg : GF5 → GF5 := GF5.neg
-abbrev m180_gf5Sub : GF5 → GF5 → GF5 := GF5.sub
-abbrev m180_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
+abbrev ssp_gf5Add : GF5 → GF5 → GF5 := GF5.add
+abbrev ssp_gf5Neg : GF5 → GF5 := GF5.neg
+abbrev ssp_gf5Sub : GF5 → GF5 → GF5 := GF5.sub
+abbrev ssp_gf5Mul : GF5 → GF5 → GF5 := GF5.mul
 
 /-- Balanced signed integer transformer-tap profile `τ : GF5 → F` (`{0, +1, +2, -2, -1}`). -/
-def m180_gf5Tap {F : Type u} [OrderedField F] : GF5 → F
+def ssp_gf5Tap {F : Type u} [OrderedField F] : GF5 → F
   | .z0 => 0
   | .z1 => 1
   | .z2 => 2
@@ -164,27 +164,27 @@ def m180_gf5Tap {F : Type u} [OrderedField F] : GF5 → F
   | .z4 => -(1 : F)
 
 /-- 5-element spatial monopole sum over `GF5`. -/
-def m180_gf5Sum {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
+def ssp_gf5Sum {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
   (((f .z0 + f .z1) + f .z2) + f .z3) + f .z4
 
 /-- 5-element inner product over `GF5`. -/
-def m180_gf5Dot {F : Type u} [OrderedField F] (f g : GF5 → F) : F :=
+def ssp_gf5Dot {F : Type u} [OrderedField F] (f g : GF5 → F) : F :=
   (((f .z0 * g .z0 + f .z1 * g .z1) + f .z2 * g .z2) + f .z3 * g .z3) + f .z4 * g .z4
 
 /-- 5-element instantaneous electrostatic stored energy `∑_{k ∈ GF5} (f k)²`. -/
-def m180_gf5Energy {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
+def ssp_gf5Energy {F : Type u} [OrderedField F] (f : GF5 → F) : F :=
   (((sq (f .z0) + sq (f .z1)) + sq (f .z2)) + sq (f .z3)) + sq (f .z4)
 
 /-- 5-step forward axial travelling wave `V_fwd(s, k) = τ(k - s mod 5)`. -/
-def m180_axialFwd {F : Type u} [OrderedField F] (s k : GF5) : F :=
-  m180_gf5Tap (m180_gf5Sub k s)
+def ssp_axialFwd {F : Type u} [OrderedField F] (s k : GF5) : F :=
+  ssp_gf5Tap (ssp_gf5Sub k s)
 
 /-- 5-step reverse axial travelling wave `V_rev(s, k) = τ(k + s mod 5)`. -/
-def m180_axialRev {F : Type u} [OrderedField F] (s k : GF5) : F :=
-  m180_gf5Tap (m180_gf5Add k s)
+def ssp_axialRev {F : Type u} [OrderedField F] (s k : GF5) : F :=
+  ssp_gf5Tap (ssp_gf5Add k s)
 
 /-- 5-step axial pumping Wronskian `W(x → y) = ∑_{s ∈ GF5} (V_s(x) V_{s+1}(y) - V_{s+1}(x) V_s(y))`. -/
-def m180_axialWronskian {F : Type u} [OrderedField F] (V : GF5 → GF5 → F) (x y : GF5) : F :=
+def ssp_axialWronskian {F : Type u} [OrderedField F] (V : GF5 → GF5 → F) (x y : GF5) : F :=
   let w0 := V .z0 x * V .z1 y - V .z1 x * V .z0 y
   let w1 := V .z1 x * V .z2 y - V .z2 x * V .z1 y
   let w2 := V .z2 x * V .z3 y - V .z3 x * V .z2 y
@@ -192,7 +192,7 @@ def m180_axialWronskian {F : Type u} [OrderedField F] (V : GF5 → GF5 → F) (x
   let w4 := V .z4 x * V .z0 y - V .z0 x * V .z4 y
   (((w0 + w1) + w2) + w3) + w4
 
-private theorem p03_m180_cyc5 {F : Type u} [OrderedField F] (a b c d e : F) :
+private theorem p03_ssp_cyc5 {F : Type u} [OrderedField F] (a b c d e : F) :
     ((((e + a) + b) + c) + d) = ((((a + b) + c) + d) + e) :=
   calc ((((e + a) + b) + c) + d)
     _ = (((e + (a + b)) + c) + d) := by rw [add_assoc e a b]
@@ -200,7 +200,7 @@ private theorem p03_m180_cyc5 {F : Type u} [OrderedField F] (a b c d e : F) :
     _ = (e + (((a + b) + c) + d)) := add_assoc e ((a + b) + c) d
     _ = ((((a + b) + c) + d) + e) := add_comm e (((a + b) + c) + d)
 
-private theorem p03_m180_perm_ten {F : Type u} [OrderedField F] :
+private theorem p03_ssp_perm_ten {F : Type u} [OrderedField F] :
     ((((0 : F) + 1) + 4) + 4) + 1 = 10 ∧
     ((((1 : F) + 0) + 1) + 4) + 4 = 10 ∧
     ((((4 : F) + 1) + 0) + 1) + 4 = 10 ∧
@@ -213,32 +213,32 @@ private theorem p03_m180_perm_ten {F : Type u} [OrderedField F] :
     rw [zero_add, h5_a, add_assoc (5 : F) 4 1]
     rfl
   have h1 : ((((1 : F) + 0) + 1) + 4) + 4 = 10 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h0
   have h2 : ((((4 : F) + 1) + 0) + 1) + 4 = 10 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h1
   have h3 : ((((4 : F) + 4) + 1) + 0) + 1 = 10 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h2
   have h4 : ((((1 : F) + 4) + 4) + 1) + 0 = 10 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h3
   exact ⟨h0, h1, h2, h3, h4⟩
 
-/-- **Theorem 180.2 (`m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian`)**:
+/-- **Theorem 180.2 (`ssp_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian`)**:
     Valveless Solid-State `GF5` Axial Travelling-Wave Ionic Check-Valve (`0` moving parts):
     1. Constant 5-ring stored energy `10` at EVERY clock step `s ∈ GF5`,
     2. Zero spatial monopole `∑_k V_fwd(s, k) = 0` at EVERY clock step `s ∈ GF5`,
     3. Uniform `+15 > 0` forward axial Wronskian on ALL 5 adjacent ring pairs `k → k + 1`,
-    4. Exact `-15` electronic check-valve reversal on ALL 5 adjacent ring pairs under `m180_axialRev`. -/
-theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
+    4. Exact `-15` electronic check-valve reversal on ALL 5 adjacent ring pairs under `ssp_axialRev`. -/
+theorem ssp_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
     {F : Type u} [OrderedField F] :
-    (∀ s : GF5, m180_gf5Energy (m180_axialFwd (F := F) s) = 10) ∧
-    (∀ s : GF5, m180_gf5Sum (m180_axialFwd (F := F) s) = 0) ∧
-    (∀ k : GF5, m180_axialWronskian (m180_axialFwd (F := F)) k (m180_gf5Add k .z1) = 15) ∧
+    (∀ s : GF5, ssp_gf5Energy (ssp_axialFwd (F := F) s) = 10) ∧
+    (∀ s : GF5, ssp_gf5Sum (ssp_axialFwd (F := F) s) = 0) ∧
+    (∀ k : GF5, ssp_axialWronskian (ssp_axialFwd (F := F)) k (ssp_gf5Add k .z1) = 15) ∧
     (0 : F) < 15 ∧
-    (∀ k : GF5, m180_axialWronskian (m180_axialRev (F := F)) k (m180_gf5Add k .z1) = -(15 : F)) := by
+    (∀ k : GF5, ssp_axialWronskian (ssp_axialRev (F := F)) k (ssp_gf5Add k .z1) = -(15 : F)) := by
   have h_sq0 : sq (0 : F) = 0 := mul_zero 0
   have h_sq1 : sq (1 : F) = 1 := one_mul 1
   have h_sq2 : sq (2 : F) = 4 := _root_.AxiomaticCircuits.shared_625_p09_two_mul_two
@@ -248,30 +248,30 @@ theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
   have h_sqn1 : sq (-(1 : F)) = 1 := by
     unfold sq
     rw [neg_mul_neg, one_mul]
-  have h_en : ∀ s : GF5, m180_gf5Energy (m180_axialFwd (F := F) s) = 10 := by
+  have h_en : ∀ s : GF5, ssp_gf5Energy (ssp_axialFwd (F := F) s) = 10 := by
     intro s
     cases s with
     | z0 =>
       show ((((sq (0 : F) + sq 1) + sq 2) + sq (-(2 : F))) + sq (-(1 : F))) = 10
       rw [h_sq0, h_sq1, h_sq2, h_sqn2, h_sqn1]
-      exact (p03_m180_perm_ten (F := F)).1
+      exact (p03_ssp_perm_ten (F := F)).1
     | z1 =>
       show ((((sq (-(1 : F)) + sq 0) + sq 1) + sq 2) + sq (-(2 : F))) = 10
       rw [h_sqn1, h_sq0, h_sq1, h_sq2, h_sqn2]
-      exact (p03_m180_perm_ten (F := F)).2.1
+      exact (p03_ssp_perm_ten (F := F)).2.1
     | z2 =>
       show ((((sq (-(2 : F)) + sq (-(1 : F))) + sq 0) + sq 1) + sq 2) = 10
       rw [h_sqn2, h_sqn1, h_sq0, h_sq1, h_sq2]
-      exact (p03_m180_perm_ten (F := F)).2.2.1
+      exact (p03_ssp_perm_ten (F := F)).2.2.1
     | z3 =>
       show ((((sq (2 : F) + sq (-(2 : F))) + sq (-(1 : F))) + sq 0) + sq 1) = 10
       rw [h_sq2, h_sqn2, h_sqn1, h_sq0, h_sq1]
-      exact (p03_m180_perm_ten (F := F)).2.2.2.1
+      exact (p03_ssp_perm_ten (F := F)).2.2.2.1
     | z4 =>
       show ((((sq (1 : F) + sq 2) + sq (-(2 : F))) + sq (-(1 : F))) + sq 0) = 10
       rw [h_sq1, h_sq2, h_sqn2, h_sqn1, h_sq0]
-      exact (p03_m180_perm_ten (F := F)).2.2.2.2
-  have h_sum : ∀ s : GF5, m180_gf5Sum (m180_axialFwd (F := F) s) = 0 := by
+      exact (p03_ssp_perm_ten (F := F)).2.2.2.2
+  have h_sum : ∀ s : GF5, ssp_gf5Sum (ssp_axialFwd (F := F) s) = 0 := by
     intro s
     cases s with
     | z0 =>
@@ -311,36 +311,36 @@ theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
     show ((2 : F) + ((10 : F) + 2)) + 1 = 10 + ((2 + 2) + 1)
     rw [add_comm (2 : F) (10 + 2), add_assoc (10 : F) 2 2, add_assoc (10 : F) (2 + 2) 1]
   have h15_1 : ((((1 : F) + 1) + 1) + 6) + 6 = 15 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h15_0
   have h15_2 : ((((6 : F) + 1) + 1) + 1) + 6 = 15 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h15_1
   have h15_3 : ((((6 : F) + 6) + 1) + 1) + 1 = 15 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h15_2
   have h15_4 : ((((1 : F) + 6) + 6) + 1) + 1 = 15 := by
-    rw [p03_m180_cyc5]
+    rw [p03_ssp_cyc5]
     exact h15_3
-  have h_fwd : ∀ k : GF5, m180_axialWronskian (m180_axialFwd (F := F)) k (m180_gf5Add k .z1) = 15 := by
+  have h_fwd : ∀ k : GF5, ssp_axialWronskian (ssp_axialFwd (F := F)) k (ssp_gf5Add k .z1) = 15 := by
     intro k
     cases k with
     | z0 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((0 : F) * 0 - (-(1 : F)) * 1) + ((-(1 : F)) * (-(1 : F)) - (-(2 : F)) * 0)) +
                ((-(2 : F)) * (-(2 : F)) - 2 * (-(1 : F)))) +
               (2 * 2 - 1 * (-(2 : F)))) + (1 * 1 - 0 * 2) = 15
       rw [hf_a, hf_b, hf_c, hf_d, hf_e]
       exact h15_0
     | z1 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((1 : F) * 1 - 0 * 2) + (0 * 0 - (-(1 : F)) * 1)) +
                ((-(1 : F)) * (-(1 : F)) - (-(2 : F)) * 0)) +
               ((-(2 : F)) * (-(2 : F)) - 2 * (-(1 : F)))) + (2 * 2 - 1 * (-(2 : F))) = 15
       rw [hf_e, hf_a, hf_b, hf_c, hf_d]
       exact h15_1
     | z2 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((2 : F) * 2 - 1 * (-(2 : F))) + (1 * 1 - 0 * 2)) +
                (0 * 0 - (-(1 : F)) * 1)) +
               ((-(1 : F)) * (-(1 : F)) - (-(2 : F)) * 0)) +
@@ -348,14 +348,14 @@ theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
       rw [hf_d, hf_e, hf_a, hf_b, hf_c]
       exact h15_2
     | z3 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((-(2 : F)) * (-(2 : F)) - 2 * (-(1 : F))) + (2 * 2 - 1 * (-(2 : F)))) +
                (1 * 1 - 0 * 2)) + (0 * 0 - (-(1 : F)) * 1)) +
              ((-(1 : F)) * (-(1 : F)) - (-(2 : F)) * 0) = 15
       rw [hf_c, hf_d, hf_e, hf_a, hf_b]
       exact h15_3
     | z4 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((-(1 : F)) * (-(1 : F)) - (-(2 : F)) * 0) +
                ((-(2 : F)) * (-(2 : F)) - 2 * (-(1 : F)))) +
                (2 * 2 - 1 * (-(2 : F)))) + (1 * 1 - 0 * 2)) +
@@ -378,37 +378,37 @@ theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
     rw [← neg_add x1 x2, ← neg_add (x1 + x2) x3, ← neg_add ((x1 + x2) + x3) x4,
         ← neg_add (((x1 + x2) + x3) + x4) x5]
   have h_rev : ∀ k : GF5,
-      m180_axialWronskian (m180_axialRev (F := F)) k (m180_gf5Add k .z1) = -(15 : F) := by
+      ssp_axialWronskian (ssp_axialRev (F := F)) k (ssp_gf5Add k .z1) = -(15 : F) := by
     intro k
     cases k with
     | z0 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((0 : F) * 2 - 1 * 1) + (1 * (-(2 : F)) - 2 * 2)) +
                (2 * (-(1 : F)) - (-(2 : F)) * (-(2 : F)))) +
               ((-(2 : F)) * 0 - (-(1 : F)) * (-(1 : F)))) +
              ((-(1 : F)) * 1 - 0 * 0) = -(15 : F)
       rw [hr_e, hr_d, hr_c, hr_b, hr_a, h_neg5, h15_4]
     | z1 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((1 : F) * (-(2 : F)) - 2 * 2) + (2 * (-(1 : F)) - (-(2 : F)) * (-(2 : F)))) +
                ((-(2 : F)) * 0 - (-(1 : F)) * (-(1 : F)))) +
               ((-(1 : F)) * 1 - 0 * 0)) + (0 * 2 - 1 * 1) = -(15 : F)
       rw [hr_d, hr_c, hr_b, hr_a, hr_e, h_neg5, h15_3]
     | z2 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((2 : F) * (-(1 : F)) - (-(2 : F)) * (-(2 : F))) +
                ((-(2 : F)) * 0 - (-(1 : F)) * (-(1 : F)))) +
                ((-(1 : F)) * 1 - 0 * 0)) + (0 * 2 - 1 * 1)) +
              (1 * (-(2 : F)) - 2 * 2) = -(15 : F)
       rw [hr_c, hr_b, hr_a, hr_e, hr_d, h_neg5, h15_2]
     | z3 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((-(2 : F)) * 0 - (-(1 : F)) * (-(1 : F))) + ((-(1 : F)) * 1 - 0 * 0)) +
                (0 * 2 - 1 * 1)) + (1 * (-(2 : F)) - 2 * 2)) +
              (2 * (-(1 : F)) - (-(2 : F)) * (-(2 : F))) = -(15 : F)
       rw [hr_b, hr_a, hr_e, hr_d, hr_c, h_neg5, h15_1]
     | z4 =>
-      unfold m180_axialWronskian
+      unfold ssp_axialWronskian
       change (((((-(1 : F)) * 1 - 0 * 0) + (0 * 2 - 1 * 1)) +
                (1 * (-(2 : F)) - 2 * 2)) +
               (2 * (-(1 : F)) - (-(2 : F)) * (-(2 : F)))) +
@@ -427,30 +427,30 @@ theorem m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian
 /-! ### Part 4: Open-Lumen Ohmic Penalty & Sub-Micron Nanopore Dukhin Scaling -/
 
 /-- Bulk lumen AC Joule dissipation `P_joule = (σ_b · V₀² · w_hat²) / (1 + w_hat²)`. -/
-def m180_lumenJoulePower {F : Type u} [OrderedField F] (σ_b V0 w_hat : F) : F :=
+def ssp_lumenJoulePower {F : Type u} [OrderedField F] (σ_b V0 w_hat : F) : F :=
   ((σ_b * sq V0) * sq w_hat) / (1 + sq w_hat)
 
 /-- Tangential Dukhin surface salt flux `J_surf = (α_dukhin · V₀² · w_hat) / (R₀ · (1 + w_hat²))`
     where `α_dukhin = D_m · C_dl / (R · T)`. -/
-def m180_dukhinSurfFlux {F : Type u} [OrderedField F] (α_dukhin V0 R0 w_hat : F) : F :=
+def ssp_dukhinSurfFlux {F : Type u} [OrderedField F] (α_dukhin V0 R0 w_hat : F) : F :=
   ((α_dukhin * sq V0) * w_hat) / (R0 * (1 + sq w_hat))
 
-/-- **Theorem 180.3 (`m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling`)**:
+/-- **Theorem 180.3 (`ssp_open_lumen_ohmic_penalty_and_nanopore_radius_scaling`)**:
     Constructive resolution of the open-lumen AC electrokinetic Ohmic penalty:
     1. Exact cancellation of `V₀²` and `1 + w_hat²` yielding specific energy `((σ_b / α_dukhin) · R₀) · w_hat`,
     2. Shrinking micro-pipe radius `R_micro` to nanopore `R_nano = R_micro / κ` (`1 < κ`) scales specific
        energy per mole by `1 / κ` and strictly lowers energy cost! -/
-theorem m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
+theorem ssp_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
     {F : Type u} [OrderedField F] (σ_b α_dukhin V0 R_micro w_hat κ : F)
     (hσ : (0 : F) < σ_b) (hα : (0 : F) < α_dukhin) (hV : (0 : F) < V0)
     (hR : (0 : F) < R_micro) (hw : (0 : F) < w_hat) (hκ : (1 : F) < κ) :
-    m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 R_micro w_hat =
+    ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 R_micro w_hat =
       ((σ_b / α_dukhin) * R_micro) * w_hat ∧
-    m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat =
+    ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat =
       (1 / κ) *
-        (m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 R_micro w_hat) ∧
-    m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat <
-      m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 R_micro w_hat := by
+        (ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 R_micro w_hat) ∧
+    ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat <
+      ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 R_micro w_hat := by
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have hD_pos : (0 : F) < 1 + sq w_hat :=
     add_pos h1 (sq_pos_of_ne_zero (ne_of_gt hw))
@@ -458,20 +458,20 @@ theorem m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
   have hS_pos : (0 : F) < sq V0 := sq_pos_of_ne_zero (ne_of_gt hV)
   have hα_ne : α_dukhin ≠ 0 := ne_of_gt hα
   have h_ratio : ∀ R0 : F, (0 : F) < R0 →
-      m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 R0 w_hat =
+      ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 R0 w_hat =
         ((σ_b / α_dukhin) * R0) * w_hat := by
     intro R0 hR0
     have hRD_pos : (0 : F) < R0 * (1 + sq w_hat) := OrderedField.mul_pos hR0 hD_pos
     have hRD_ne : R0 * (1 + sq w_hat) ≠ 0 := ne_of_gt hRD_pos
     have hnum_pos : (0 : F) < (α_dukhin * sq V0) * w_hat :=
       OrderedField.mul_pos (OrderedField.mul_pos hα hS_pos) hw
-    have hJ_pos : (0 : F) < m180_dukhinSurfFlux α_dukhin V0 R0 w_hat :=
+    have hJ_pos : (0 : F) < ssp_dukhinSurfFlux α_dukhin V0 R0 w_hat :=
       _root_.AxiomaticCircuits.div_pos hnum_pos hRD_pos
-    have hJ_ne : m180_dukhinSurfFlux α_dukhin V0 R0 w_hat ≠ 0 := ne_of_gt hJ_pos
+    have hJ_ne : ssp_dukhinSurfFlux α_dukhin V0 R0 w_hat ≠ 0 := ne_of_gt hJ_pos
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) hJ_ne).mpr
     apply NonOrderedField.eq_of_mul_left_cancel (K := F) hRD_ne
-    unfold m180_dukhinSurfFlux m180_lumenJoulePower
+    unfold ssp_dukhinSurfFlux ssp_lumenJoulePower
     have h_lhs :
         (R0 * (1 + sq w_hat)) *
           ((((α_dukhin * sq V0) * w_hat) / (R0 * (1 + sq w_hat))) *
@@ -511,65 +511,65 @@ theorem m180_open_lumen_ohmic_penalty_and_nanopore_radius_scaling
         mul_assoc (1 / κ) (σ_b / α_dukhin) R_micro,
         mul_assoc (1 / κ) ((σ_b / α_dukhin) * R_micro) w_hat]
   have h_scale_eq :
-      m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat =
+      ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat =
       (1 / κ) *
-        (m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 R_micro w_hat) := by
+        (ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 R_micro w_hat) := by
     rw [h_nano, h_micro]
     exact h_scale
   have hE_pos : (0 : F) < ((σ_b / α_dukhin) * R_micro) * w_hat :=
     OrderedField.mul_pos (OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos hσ hα) hR) hw
   have h_lt :
-      m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat <
-      m180_lumenJoulePower σ_b V0 w_hat / m180_dukhinSurfFlux α_dukhin V0 R_micro w_hat := by
+      ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 (R_micro / κ) w_hat <
+      ssp_lumenJoulePower σ_b V0 w_hat / ssp_dukhinSurfFlux α_dukhin V0 R_micro w_hat := by
     rw [h_nano, h_micro, h_scale]
     have h_div_eq :
         (1 / κ) * (((σ_b / α_dukhin) * R_micro) * w_hat) =
         (((σ_b / α_dukhin) * R_micro) * w_hat) / κ := by
       rw [div_eq_mul_inv 1 κ, one_mul, mul_comm (inv κ), ← div_eq_mul_inv]
     rw [h_div_eq]
-    exact p01_m180_div_lt_self hE_pos hκ
+    exact p01_ssp_div_lt_self hE_pos hκ
   exact ⟨h_micro, h_scale_eq, h_lt⟩
 
 
 /-! ### Part 5: Stage-2 Ultrathin `Si₃N₄` Wafer Hagen-Poiseuille Quadratic Pressure Law -/
 
 /-- Residence-time-matched single-bore volumetric flow `Q₁ = (A_lumen · L_w) / t_res`. -/
-def m180_lumenFlow {F : Type u} [OrderedField F] (A_lumen L_w t_res : F) : F :=
+def ssp_lumenFlow {F : Type u} [OrderedField F] (A_lumen L_w t_res : F) : F :=
   (A_lumen * L_w) / t_res
 
 /-- Single-bore linear electrical power `P₁ = p_lin · L_w`. -/
-def m180_lumenElecPower {F : Type u} [OrderedField F] (p_lin L_w : F) : F :=
+def ssp_lumenElecPower {F : Type u} [OrderedField F] (p_lin L_w : F) : F :=
   p_lin * L_w
 
 /-- Residence-matched Hagen-Poiseuille hydraulic pressure drop `ΔP = (c_visc · L_w²) / (R₀² · t_res)`. -/
-def m180_poiseuilleDrop {F : Type u} [OrderedField F] (c_visc L_w R0_sq t_res : F) : F :=
+def ssp_poiseuilleDrop {F : Type u} [OrderedField F] (c_visc L_w R0_sq t_res : F) : F :=
   (c_visc * sq L_w) / (R0_sq * t_res)
 
-/-- **Theorem 180.4 (`m180_poiseuille_wafer_thickness_quadratic_pressure_law`)**:
+/-- **Theorem 180.4 (`ssp_poiseuille_wafer_thickness_quadratic_pressure_law`)**:
     Ultrathin Track-Etched / `Si₃N₄` Nanopore Wafer Quadratic Hydraulic Law:
     1. Electrical `Wh/L` (`P₁ / Q₁ = (p_lin · t_res) / A_lumen`) is strictly independent of wafer thickness `L_w`,
     2. Thinning `L_w → L_w / lam` (`1 < lam`) slashes hydraulic pressure drop quadratically by `1 / lam²`! -/
-theorem m180_poiseuille_wafer_thickness_quadratic_pressure_law
+theorem ssp_poiseuille_wafer_thickness_quadratic_pressure_law
     {F : Type u} [OrderedField F] (A_lumen L_w t_res p_lin c_visc R0_sq lam : F)
     (hA : (0 : F) < A_lumen) (hL : (0 : F) < L_w) (ht : (0 : F) < t_res)
     (hR : (0 : F) < R0_sq) (hc : (0 : F) < c_visc) (hlam : (1 : F) < lam) :
-    m180_lumenElecPower p_lin L_w / m180_lumenFlow A_lumen L_w t_res =
+    ssp_lumenElecPower p_lin L_w / ssp_lumenFlow A_lumen L_w t_res =
       (p_lin * t_res) / A_lumen ∧
-    m180_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res =
-      m180_poiseuilleDrop c_visc L_w R0_sq t_res / sq lam ∧
-    m180_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res <
-      m180_poiseuilleDrop c_visc L_w R0_sq t_res := by
+    ssp_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res =
+      ssp_poiseuilleDrop c_visc L_w R0_sq t_res / sq lam ∧
+    ssp_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res <
+      ssp_poiseuilleDrop c_visc L_w R0_sq t_res := by
   have hA_ne : A_lumen ≠ 0 := ne_of_gt hA
   have ht_ne : t_res ≠ 0 := ne_of_gt ht
-  have hQ_pos : (0 : F) < m180_lumenFlow A_lumen L_w t_res :=
+  have hQ_pos : (0 : F) < ssp_lumenFlow A_lumen L_w t_res :=
     _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hA hL) ht
-  have hQ_ne : m180_lumenFlow A_lumen L_w t_res ≠ 0 := ne_of_gt hQ_pos
+  have hQ_ne : ssp_lumenFlow A_lumen L_w t_res ≠ 0 := ne_of_gt hQ_pos
   have h_sec :
-      m180_lumenElecPower p_lin L_w / m180_lumenFlow A_lumen L_w t_res =
+      ssp_lumenElecPower p_lin L_w / ssp_lumenFlow A_lumen L_w t_res =
       (p_lin * t_res) / A_lumen := by
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) hQ_ne).mpr
-    unfold m180_lumenFlow m180_lumenElecPower
+    unfold ssp_lumenFlow ssp_lumenElecPower
     rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div (A_lumen * L_w) t_res (p_lin * t_res) A_lumen ht_ne hA_ne]
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F)
@@ -595,11 +595,11 @@ theorem m180_poiseuille_wafer_thickness_quadratic_pressure_law
     unfold sq
     exact _root_.AxiomaticCircuits.ord_div_eq_div_mul_div L_w lam L_w lam hlam_ne hlam_ne
   have h_dp_eq :
-      m180_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res =
-      m180_poiseuilleDrop c_visc L_w R0_sq t_res / sq lam := by
+      ssp_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res =
+      ssp_poiseuilleDrop c_visc L_w R0_sq t_res / sq lam := by
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) hsqlam_ne).mpr
     apply NonOrderedField.eq_of_mul_left_cancel (K := F) hRt_ne
-    unfold m180_poiseuilleDrop
+    unfold ssp_poiseuilleDrop
     rw [← mul_assoc (R0_sq * t_res) (sq lam),
         mul_comm (R0_sq * t_res) (sq lam),
         mul_assoc (sq lam) (R0_sq * t_res),
@@ -610,13 +610,13 @@ theorem m180_poiseuille_wafer_thickness_quadratic_pressure_law
         mul_comm (sq lam) c_visc,
         mul_assoc c_visc (sq lam),
         NonOrderedField.mul_div_cancel_left (K := F) (sq L_w) hsqlam_ne]
-  have hdP_pos : (0 : F) < m180_poiseuilleDrop c_visc L_w R0_sq t_res :=
+  have hdP_pos : (0 : F) < ssp_poiseuilleDrop c_visc L_w R0_sq t_res :=
     _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hc (sq_pos_of_ne_zero (ne_of_gt hL))) hRt_pos
   have h_dp_lt :
-      m180_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res <
-      m180_poiseuilleDrop c_visc L_w R0_sq t_res := by
+      ssp_poiseuilleDrop c_visc (L_w / lam) R0_sq t_res <
+      ssp_poiseuilleDrop c_visc L_w R0_sq t_res := by
     rw [h_dp_eq]
-    exact p01_m180_div_lt_self hdP_pos hsqlam_gt1
+    exact p01_ssp_div_lt_self hdP_pos hsqlam_gt1
   exact ⟨h_sec, h_dp_eq, h_dp_lt⟩
 
 
@@ -624,21 +624,21 @@ theorem m180_poiseuille_wafer_thickness_quadratic_pressure_law
 
 /-- Cross-sectional steady salt separation `Δc = J_surf / (D_amb + κ_stir · Λ_slip²)` accounting for
     travelling-wave electro-osmotic (TWEO) convective eddy back-mixing `κ_stir · Λ_slip²`. -/
-def m180_pecletSeparation {F : Type u} [OrderedField F] (J_surf D_amb κ_stir Λ_slip : F) : F :=
+def ssp_pecletSeparation {F : Type u} [OrderedField F] (J_surf D_amb κ_stir Λ_slip : F) : F :=
   J_surf / (D_amb + κ_stir * sq Λ_slip)
 
-/-- **Theorem 180.5 (`m180_tweo_stokes_washout_vs_noslip_brush_peclet_suppression`)**:
+/-- **Theorem 180.5 (`ssp_tweo_stokes_washout_vs_noslip_brush_peclet_suppression`)**:
     Suppressing TWEO slip velocity (`Λ_brush < Λ_bare`) with a no-slip zwitterionic brush strictly
     amplifies cross-sectional radial salt separation `Δc`, achieving full `J_surf / D_amb` at `Λ_slip = 0`. -/
-theorem m180_tweo_stokes_washout_vs_noslip_brush_peclet_suppression
+theorem ssp_tweo_stokes_washout_vs_noslip_brush_peclet_suppression
     {F : Type u} [OrderedField F] (J_surf D_amb κ_stir Λ_brush Λ_bare : F)
     (hJ : (0 : F) < J_surf) (hD : (0 : F) < D_amb) (hκ : (0 : F) < κ_stir)
     (h_nn : (0 : F) ≤ Λ_brush) (h_lt : Λ_brush < Λ_bare) :
-    m180_pecletSeparation J_surf D_amb κ_stir Λ_bare <
-      m180_pecletSeparation J_surf D_amb κ_stir Λ_brush ∧
-    m180_pecletSeparation J_surf D_amb κ_stir 0 = J_surf / D_amb := by
-  have h_zero : m180_pecletSeparation J_surf D_amb κ_stir 0 = J_surf / D_amb := by
-    unfold m180_pecletSeparation sq
+    ssp_pecletSeparation J_surf D_amb κ_stir Λ_bare <
+      ssp_pecletSeparation J_surf D_amb κ_stir Λ_brush ∧
+    ssp_pecletSeparation J_surf D_amb κ_stir 0 = J_surf / D_amb := by
+  have h_zero : ssp_pecletSeparation J_surf D_amb κ_stir 0 = J_surf / D_amb := by
+    unfold ssp_pecletSeparation sq
     rw [mul_zero, mul_zero, add_zero]
   have h_sq_lt : sq Λ_brush < sq Λ_bare := _root_.AxiomaticCircuits.shared_401_sq_strict_mono_pos h_nn h_lt
   have h_stir_lt : κ_stir * sq Λ_brush < κ_stir * sq Λ_bare :=
@@ -656,22 +656,22 @@ theorem m180_tweo_stokes_washout_vs_noslip_brush_peclet_suppression
   have h_d2_pos : (0 : F) < D_amb + κ_stir * sq Λ_bare :=
     OrderedField.lt_trans h_d1_pos h_den_lt
   have h_sep_lt :
-      m180_pecletSeparation J_surf D_amb κ_stir Λ_bare <
-      m180_pecletSeparation J_surf D_amb κ_stir Λ_brush := by
-    unfold m180_pecletSeparation
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h_d2_pos h_d1_pos
+      ssp_pecletSeparation J_surf D_amb κ_stir Λ_bare <
+      ssp_pecletSeparation J_surf D_amb κ_stir Λ_brush := by
+    unfold ssp_pecletSeparation
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h_d2_pos h_d1_pos
     exact _root_.AxiomaticCircuits.shared_2_p177h2_mul_lt_mul_left hJ h_den_lt
   exact ⟨h_sep_lt, h_zero⟩
 
 
 /-! ### Part 7: 3-Stage Multiplicative Contaminant Rejection, Gypsum Pre-Shield & Brine Recovery -/
 
-/-- **Theorem 180.6 (`m180_three_stage_multiplicative_contaminant_transmission_bound`)**:
+/-- **Theorem 180.6 (`ssp_three_stage_multiplicative_contaminant_transmission_bound`)**:
     3-Stage Series Purification Cascade Law (`Stage 1` GF5 Shield → `Stage 2` Nanopore Sieve → `Stage 3` CDI):
     1. Exact telescopic total rejection `1 - α₁ α₂ α₃ = (1 - α₁) + α₁(1 - α₂) + α₁ α₂(1 - α₃)`,
     2. Strict monotonic salinity descent `(α₁ α₂) α₃ < α₁ α₂ < α₁ < 1` for `0 < α_i < 1`,
     3. `100%` steric bacterial/cyst elimination when Stage-2 pore size blocks pathogens (`α₂_bact = 0`). -/
-theorem m180_three_stage_multiplicative_contaminant_transmission_bound
+theorem ssp_three_stage_multiplicative_contaminant_transmission_bound
     {F : Type u} [OrderedField F] (α1 α2 α3 α1_bact α3_bact : F)
     (h1_lo : (0 : F) < α1) (h1_hi : α1 < 1)
     (h2_lo : (0 : F) < α2) (h2_hi : α2 < 1)
@@ -705,23 +705,23 @@ theorem m180_three_stage_multiplicative_contaminant_transmission_bound
   exact ⟨h_tele, ⟨h_lt3, h_lt2, h_lt1⟩, ⟨h_bact0, h_bact1⟩⟩
 
 /-- Bimolecular gypsum/calcite crystallization nucleation rate `R_scale = κ_sp · c_Ca²` in Stage-3 CDI pores. -/
-def m180_gypsumScaleRate {F : Type u} [OrderedField F] (κ_sp c_Ca : F) : F :=
+def ssp_gypsumScaleRate {F : Type u} [OrderedField F] (κ_sp c_Ca : F) : F :=
   κ_sp * sq c_Ca
 
-/-- **Theorem 180.7 (`m180_divalent_pre_shield_extends_nanoporous_cdi_lifetime`)**:
+/-- **Theorem 180.7 (`ssp_divalent_pre_shield_extends_nanoporous_cdi_lifetime`)**:
     Pre-shielding Stage-3 nanoporous carbon CDI with Stage-1 & Stage-2 divalent rejection (`α₁_div, α₂_div`)
     attenuates gypsum/calcite mineral scaling quartically as `(α₁_div · α₂_div)²`, delivering an exact
     `16×` precipitation rate reduction even at modest `50%` (`1/2`) per-stage divalent pre-removal! -/
-theorem m180_divalent_pre_shield_extends_nanoporous_cdi_lifetime
+theorem ssp_divalent_pre_shield_extends_nanoporous_cdi_lifetime
     {F : Type u} [OrderedField F] (κ_sp α1_div α2_div c_Ca0 : F) :
-    m180_gypsumScaleRate κ_sp ((α1_div * α2_div) * c_Ca0) =
-      sq (α1_div * α2_div) * m180_gypsumScaleRate κ_sp c_Ca0 ∧
-    (16 : F) * m180_gypsumScaleRate κ_sp ((((1 : F) / 2) * ((1 : F) / 2)) * c_Ca0) =
-      m180_gypsumScaleRate κ_sp c_Ca0 := by
+    ssp_gypsumScaleRate κ_sp ((α1_div * α2_div) * c_Ca0) =
+      sq (α1_div * α2_div) * ssp_gypsumScaleRate κ_sp c_Ca0 ∧
+    (16 : F) * ssp_gypsumScaleRate κ_sp ((((1 : F) / 2) * ((1 : F) / 2)) * c_Ca0) =
+      ssp_gypsumScaleRate κ_sp c_Ca0 := by
   have h_gen : ∀ α : F,
-      m180_gypsumScaleRate κ_sp (α * c_Ca0) = sq α * m180_gypsumScaleRate κ_sp c_Ca0 := by
+      ssp_gypsumScaleRate κ_sp (α * c_Ca0) = sq α * ssp_gypsumScaleRate κ_sp c_Ca0 := by
     intro α
-    unfold m180_gypsumScaleRate sq
+    unfold ssp_gypsumScaleRate sq
     calc κ_sp * ((α * c_Ca0) * (α * c_Ca0))
       _ = κ_sp * ((α * α) * (c_Ca0 * c_Ca0)) := by
         rw [_root_.AxiomaticCircuits.mul_mul_mul_comm α c_Ca0 α c_Ca0]
@@ -742,7 +742,7 @@ theorem m180_divalent_pre_shield_extends_nanoporous_cdi_lifetime
         h_two_half, one_mul]
   have h_16_cancel : (16 : F) * sq (((1 : F) / 2) * ((1 : F) / 2)) = 1 := by
     unfold sq
-    rw [← p01_m180_four_mul_four,
+    rw [← p01_ssp_four_mul_four,
         _root_.AxiomaticCircuits.mul_mul_mul_comm (4 : F) 4 (((1 : F) / 2) * ((1 : F) / 2))
                              (((1 : F) / 2) * ((1 : F) / 2)),
         h_four_quarter, one_mul]
@@ -750,23 +750,23 @@ theorem m180_divalent_pre_shield_extends_nanoporous_cdi_lifetime
 
 /-- Two-tier hybrid water recovery `Y_tot = Y₁ + (1 - Y₁) · Y₂` (primary clean stream `Y₁` plus
     secondary brine-scavenger clean recovery `Y₂` on the `(1 - Y₁)` brine slipstream). -/
-def m180_twoTierRecovery {F : Type u} [OrderedField F] (Y1 Y2 : F) : F :=
+def ssp_twoTierRecovery {F : Type u} [OrderedField F] (Y1 Y2 : F) : F :=
   Y1 + (1 - Y1) * Y2
 
-/-- **Theorem 180.8 (`m180_hybrid_brine_concentrator_water_recovery_enhancement`)**:
+/-- **Theorem 180.8 (`ssp_hybrid_brine_concentrator_water_recovery_enhancement`)**:
     Two-tier brine-scavenger water-recovery law:
     1. Multiplicative waste-brine shrinkage `1 - Y_tot(Y₁, Y₂) = (1 - Y₁)(1 - Y₂)`,
     2. Exact volumetric mass conservation `Y_tot(Y₁, Y₂) + (1 - Y₁)(1 - Y₂) = 1`,
     3. Exact `93.75%` (`15 / 16`) clean-water recovery from two `75%` (`3 / 4`) solid-state tiers! -/
-theorem m180_hybrid_brine_concentrator_water_recovery_enhancement
+theorem ssp_hybrid_brine_concentrator_water_recovery_enhancement
     {F : Type u} [OrderedField F] (Y1 Y2 : F) :
-    (1 : F) - m180_twoTierRecovery Y1 Y2 = ((1 : F) - Y1) * ((1 : F) - Y2) ∧
-    m180_twoTierRecovery Y1 Y2 + ((1 : F) - Y1) * ((1 : F) - Y2) = 1 ∧
-    m180_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4) = (15 : F) / 16 := by
+    (1 : F) - ssp_twoTierRecovery Y1 Y2 = ((1 : F) - Y1) * ((1 : F) - Y2) ∧
+    ssp_twoTierRecovery Y1 Y2 + ((1 : F) - Y1) * ((1 : F) - Y2) = 1 ∧
+    ssp_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4) = (15 : F) / 16 := by
   have h_rem : ∀ a b : F,
-      (1 : F) - m180_twoTierRecovery a b = ((1 : F) - a) * ((1 : F) - b) := by
+      (1 : F) - ssp_twoTierRecovery a b = ((1 : F) - a) * ((1 : F) - b) := by
     intro a b
-    unfold m180_twoTierRecovery
+    unfold ssp_twoTierRecovery
     calc (1 : F) - (a + (1 - a) * b)
       _ = ((1 : F) - a) - (1 - a) * b := by
         rw [sub_eq_add_neg 1 (a + (1 - a) * b),
@@ -776,14 +776,14 @@ theorem m180_hybrid_brine_concentrator_water_recovery_enhancement
             ← sub_eq_add_neg (1 - a) ((1 - a) * b)]
       _ = ((1 : F) - a) * ((1 : F) - b) := by
         rw [mul_sub (1 - a) 1 b, mul_one]
-  have h_mass : m180_twoTierRecovery Y1 Y2 + ((1 : F) - Y1) * ((1 : F) - Y2) = 1 := by
+  have h_mass : ssp_twoTierRecovery Y1 Y2 + ((1 : F) - Y1) * ((1 : F) - Y2) = 1 := by
     rw [← h_rem Y1 Y2, add_comm, sub_add_cancel]
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
   have h4 : (0 : F) < 4 := add_pos h2 h2
   have h4_ne : (4 : F) ≠ 0 := ne_of_gt h4
   have h16_ne : (16 : F) ≠ 0 := by
-    rw [← p01_m180_four_mul_four]
+    rw [← p01_ssp_four_mul_four]
     exact NonOrderedField.mul_ne_zero (K := F) h4_ne h4_ne
   have h_1_sub_34 : (1 : F) - (3 : F) / 4 = (1 : F) / 4 := by
     apply NonOrderedField.eq_of_mul_left_cancel (K := F) h4_ne
@@ -792,17 +792,17 @@ theorem m180_hybrid_brine_concentrator_water_recovery_enhancement
         NonOrderedField.mul_div_cancel_left (K := F) 1 h4_ne]
     show ((2 : F) + (1 + 1)) - (2 + 1) = 1
     rw [← add_assoc (2 : F) 1 1, add_comm (2 + 1 : F) 1, add_sub_cancel]
-  have h_wit : m180_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4) = (15 : F) / 16 := by
+  have h_wit : ssp_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4) = (15 : F) / 16 := by
     apply (NonOrderedField.eq_div_iff_mul_eq (K := F) h16_ne).mpr
     have h_diff := h_rem ((3 : F) / 4) ((3 : F) / 4)
     rw [h_1_sub_34] at h_diff
-    have h16_rem : (16 : F) * ((1 : F) - m180_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4)) = 1 := by
-      rw [h_diff, ← p01_m180_four_mul_four,
+    have h16_rem : (16 : F) * ((1 : F) - ssp_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4)) = 1 := by
+      rw [h_diff, ← p01_ssp_four_mul_four,
           _root_.AxiomaticCircuits.mul_mul_mul_comm (4 : F) 4 ((1 : F) / 4) ((1 : F) / 4),
           NonOrderedField.mul_div_cancel_left (K := F) 1 h4_ne,
           one_mul]
     rw [mul_sub, mul_one] at h16_rem
-    have h_add : (16 : F) = 1 + (16 : F) * m180_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4) := by
+    have h_add : (16 : F) = 1 + (16 : F) * ssp_twoTierRecovery ((3 : F) / 4) ((3 : F) / 4) := by
       rw [← h16_rem, sub_add_cancel]
     apply add_left_cancel (a := (1 : F))
     rw [← h_add]
@@ -812,45 +812,45 @@ theorem m180_hybrid_brine_concentrator_water_recovery_enhancement
 
 /-! ### Part 8: Categorical Open-Port 3-Stage Hybrid Cascade Passivity & Fault Quarantine -/
 
-/-- 3-stage open-port series composition `(S₁ ∘ S₂) ∘ S₃` in `m177_OpenPortECat`. -/
-def m180_threeStageCascade {K : Type u} (n : Nat)
-    (S1 S2 S3 : m177_OpenPortRel K n n) : m177_OpenPortRel K n n :=
-  (m177_OpenPortECat K).comp ((m177_OpenPortECat K).comp S1 S2) S3
+/-- 3-stage open-port series composition `(S₁ ∘ S₂) ∘ S₃` in `smc_OpenPortECat`. -/
+def ssp_threeStageCascade {K : Type u} (n : Nat)
+    (S1 S2 S3 : smc_OpenPortRel K n n) : smc_OpenPortRel K n n :=
+  (smc_OpenPortECat K).comp ((smc_OpenPortECat K).comp S1 S2) S3
 
-/-- **Theorem 180.9 (`m180_categorical_hybrid_cascade_passivity_and_fault_quarantine`)**:
+/-- **Theorem 180.9 (`ssp_categorical_hybrid_cascade_passivity_and_fault_quarantine`)**:
     Categorical Open-Port 3-Stage Hybrid Cascade Synthesis:
-    1. Composing `S₁ ∘ S₂ ∘ S₃` preserves `m177_isLosslessOpenPort` over ANY `[NonOrderedField K]`,
-    2. Composing `S₁ ∘ S₂ ∘ S₃` preserves `m177_isPassiveOpenPort` over ANY `[OrderedField F]`,
-    3. Feeding all `n` stages through `m177_nPortGyratorBank n r` (`∀ p, r p ≠ 0`) quarantines any
+    1. Composing `S₁ ∘ S₂ ∘ S₃` preserves `smc_isLosslessOpenPort` over ANY `[NonOrderedField K]`,
+    2. Composing `S₁ ∘ S₂ ∘ S₃` preserves `smc_isPassiveOpenPort` over ANY `[OrderedField F]`,
+    3. Feeding all `n` stages through `smc_nPortGyratorBank n r` (`∀ p, r p ≠ 0`) quarantines any
        dead-shorted pinhole fault (`vMid p0 = 0 → iIn p0 = 0`) without disturbing any healthy port `p ≠ p0`! -/
-theorem m180_categorical_hybrid_cascade_passivity_and_fault_quarantine :
+theorem ssp_categorical_hybrid_cascade_passivity_and_fault_quarantine :
     (∀ {K : Type u} [NonOrderedField K] (n : Nat)
-       {S1 S2 S3 : m177_OpenPortRel K n n},
-      m177_isLosslessOpenPort S1 →
-      m177_isLosslessOpenPort S2 →
-      m177_isLosslessOpenPort S3 →
-      m177_isLosslessOpenPort (m180_threeStageCascade n S1 S2 S3)) ∧
+       {S1 S2 S3 : smc_OpenPortRel K n n},
+      smc_isLosslessOpenPort S1 →
+      smc_isLosslessOpenPort S2 →
+      smc_isLosslessOpenPort S3 →
+      smc_isLosslessOpenPort (ssp_threeStageCascade n S1 S2 S3)) ∧
     (∀ {F : Type u} [OrderedField F] (n : Nat)
-       {S1 S2 S3 : m177_OpenPortRel F n n},
-      m177_isPassiveOpenPort S1 →
-      m177_isPassiveOpenPort S2 →
-      m177_isPassiveOpenPort S3 →
-      m177_isPassiveOpenPort (m180_threeStageCascade n S1 S2 S3)) ∧
+       {S1 S2 S3 : smc_OpenPortRel F n n},
+      smc_isPassiveOpenPort S1 →
+      smc_isPassiveOpenPort S2 →
+      smc_isPassiveOpenPort S3 →
+      smc_isPassiveOpenPort (ssp_threeStageCascade n S1 S2 S3)) ∧
     (∀ {K : Type u} [NonOrderedField K] (n : Nat) (r : Fin n → K),
       (∀ p : Fin n, r p ≠ 0) →
       ∀ (vIn iIn vMid iMid : Fin n → K) (p0 : Fin n),
-        (m177_nPortGyratorBank n r).rel vIn iIn vMid iMid →
+        (smc_nPortGyratorBank n r).rel vIn iIn vMid iMid →
         (vMid p0 = 0 → iIn p0 = 0) ∧
         (∀ p : Fin n, p ≠ p0 → iMid p = vIn p / r p ∧ iIn p = vMid p / r p)) := by
   refine ⟨?_, ?_, ?_⟩
   · intro K _ n S1 S2 S3 h1 h2 h3
-    unfold m180_threeStageCascade
-    have h12 := (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1 h1 h2
-    exact (m177_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1 h12 h3
+    unfold ssp_threeStageCascade
+    have h12 := (smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1 h1 h2
+    exact (smc_lossless_open_port_closed_under_id_comp_and_tensor (K := K)).2.1 h12 h3
   · intro F _ n S1 S2 S3 h1 h2 h3
-    unfold m180_threeStageCascade
-    have h12 := (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 h1 h2
-    exact (m177_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 h12 h3
+    unfold ssp_threeStageCascade
+    have h12 := (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 h1 h2
+    exact (smc_passive_open_port_closed_under_id_comp_and_tensor (F := F)).2.1 h12 h3
   · intro K _ n r hr vIn iIn vMid iMid p0 ⟨h_gyr1, h_gyr2⟩
     refine ⟨?_, ?_⟩
     · intro hv0
@@ -864,41 +864,41 @@ theorem m180_categorical_hybrid_cascade_passivity_and_fault_quarantine :
 /-! ### Part 9: Three-Stage Algebraic Cascade Synthesis -/
 
 /-- Primary circumferential tap mode `C(x) = τ(x)`. -/
-def m180_modeC {F : Type u} [OrderedField F] (x : GF5) : F :=
-  m180_gf5Tap x
+def ssp_modeC {F : Type u} [OrderedField F] (x : GF5) : F :=
+  ssp_gf5Tap x
 
 /-- Galois-imaginary quadrature tap mode `S(x) = τ(3 · x mod 5)` (`3² = 4 ≡ -1 mod 5`). -/
-def m180_modeS {F : Type u} [OrderedField F] (x : GF5) : F :=
-  m180_gf5Tap (m180_gf5Mul .z3 x)
+def ssp_modeS {F : Type u} [OrderedField F] (x : GF5) : F :=
+  ssp_gf5Tap (ssp_gf5Mul .z3 x)
 
 /-- 4-step Galois imaginary clock `3^t mod 5` (`t ∈ {0, 1, 2, 3}`). -/
-def m180_galoisPow3 : Nat → GF5
+def ssp_galoisPow3 : Nat → GF5
   | 0 => .z1
   | 1 => .z3
   | 2 => .z4
   | _ => .z2
 
 /-- 4-step bilateral vortex pipe wave `V_t(x) = τ(3^t · x mod 5)`. -/
-def m180_pipeWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
-  m180_gf5Tap (m180_gf5Mul (m180_galoisPow3 t) x)
+def ssp_pipeWave {F : Type u} [OrderedField F] (t : Nat) (x : GF5) : F :=
+  ssp_gf5Tap (ssp_gf5Mul (ssp_galoisPow3 t) x)
 
 /-- 4-step circumferential chiral pumping Wronskian `W_θ(x → y)`. -/
-def m180_chiralWronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
-  let w0 := m180_pipeWave 0 x * m180_pipeWave 1 y - m180_pipeWave 1 x * m180_pipeWave 0 y
-  let w1 := m180_pipeWave 1 x * m180_pipeWave 2 y - m180_pipeWave 2 x * m180_pipeWave 1 y
-  let w2 := m180_pipeWave 2 x * m180_pipeWave 3 y - m180_pipeWave 3 x * m180_pipeWave 2 y
-  let w3 := m180_pipeWave 3 x * m180_pipeWave 0 y - m180_pipeWave 0 x * m180_pipeWave 3 y
+def ssp_chiralWronskian {F : Type u} [OrderedField F] (x y : GF5) : F :=
+  let w0 := ssp_pipeWave 0 x * ssp_pipeWave 1 y - ssp_pipeWave 1 x * ssp_pipeWave 0 y
+  let w1 := ssp_pipeWave 1 x * ssp_pipeWave 2 y - ssp_pipeWave 2 x * ssp_pipeWave 1 y
+  let w2 := ssp_pipeWave 2 x * ssp_pipeWave 3 y - ssp_pipeWave 3 x * ssp_pipeWave 2 y
+  let w3 := ssp_pipeWave 3 x * ssp_pipeWave 0 y - ssp_pipeWave 0 x * ssp_pipeWave 3 y
   ((w0 + w1) + w2) + w3
 
 /-- Constructive `Nat → F` embedding for arbitrary `(k + 1)`-channel parallel wafer scaling. -/
-def m180_natCast {F : Type u} [OrderedField F] : Nat → F
+def ssp_natCast {F : Type u} [OrderedField F] : Nat → F
   | 0 => 0
-  | n + 1 => m180_natCast n + 1
+  | n + 1 => ssp_natCast n + 1
 
-/-- **Theorem 180.10 (`m180_hundred_percent_solid_state_water_purifier_master_theorem`)**:
+/-- **Theorem 180.10 (`ssp_hundred_percent_solid_state_water_purifier_master_theorem`)**:
     Three-Stage Algebraic Separation Cascade & `GF5` Tap Synthesis over `OrderedField F`:
     1. **Constant Quadrature Tap Energy & Bilateral `+20` Discrete Wronskians**:
-       For `u² + w² = V₀²`, `m180_gf5Energy (u C + w S) = 10 · V₀²` AND `W_θ(z1 → z2) = 20`, `W_θ(z4 → z3) = 20`,
+       For `u² + w² = V₀²`, `ssp_gf5Energy (u C + w S) = 10 · V₀²` AND `W_θ(z1 → z2) = 20`, `W_θ(z4 → z3) = 20`,
     2. **Directional Axial `GF5` Discrete Wronskian Sign Reversal**:
        Axial `GF5` Wronskian equals `+15` forward and `-15` reverse on all 5 adjacent ring pairs,
     3. **Multiplicative 3-Stage Factor Annihilation & Rational Attenuation Bound**:
@@ -907,32 +907,32 @@ def m180_natCast {F : Type u} [OrderedField F] : Nat → F
        `6 / 5 < 123 / 100` (`1.20 < 1.23`),
     5. **Homogeneous `(k + 1)`-Unit Ratio Invariance**:
        `((k + 1) · P_u) / ((k + 1) · Q_u) = P_u / Q_u` for all `k ∈ ℕ` and `0 < Q_u`. -/
-theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
+theorem ssp_hundred_percent_solid_state_water_purifier_master_theorem
     {F : Type u} [OrderedField F] (u w V0 α1_bact α3_bact P_u Q_u : F) (k : Nat)
     (h_rot : sq u + sq w = sq V0) (hQ : (0 : F) < Q_u) :
-    let N_f : F := m180_natCast (k + 1)
-    (m180_gf5Energy (fun x => u * m180_modeC x + w * m180_modeS x) = 10 * sq V0 ∧
-      m180_chiralWronskian (F := F) .z1 .z2 = 20 ∧
-      m180_chiralWronskian (F := F) .z4 .z3 = 20) ∧
+    let N_f : F := ssp_natCast (k + 1)
+    (ssp_gf5Energy (fun x => u * ssp_modeC x + w * ssp_modeS x) = 10 * sq V0 ∧
+      ssp_chiralWronskian (F := F) .z1 .z2 = 20 ∧
+      ssp_chiralWronskian (F := F) .z4 .z3 = 20) ∧
     (∀ r : GF5,
-      m180_axialWronskian (m180_axialFwd (F := F)) r (m180_gf5Add r .z1) = 15 ∧
-      m180_axialWronskian (m180_axialRev (F := F)) r (m180_gf5Add r .z1) = -(15 : F)) ∧
+      ssp_axialWronskian (ssp_axialFwd (F := F)) r (ssp_gf5Add r .z1) = 15 ∧
+      ssp_axialWronskian (ssp_axialRev (F := F)) r (ssp_gf5Add r .z1) = -(15 : F)) ∧
     ((α1_bact * (0 : F)) * α3_bact = 0 ∧
       ((((9 : F) / 10) * ((3 : F) / 5)) * ((1 : F) / 125)) < (1 : F) / 200) ∧
     ((6 : F) / 5 < (123 : F) / 100) ∧
     ((N_f * P_u) / (N_f * Q_u) = P_u / Q_u) := by
   intro N_f
-  have h_ortho : m180_gf5Dot (m180_modeC (F := F)) (m180_modeS (F := F)) = 0 := by
+  have h_ortho : ssp_gf5Dot (ssp_modeC (F := F)) (ssp_modeS (F := F)) = 0 := by
     show (((((0 : F) * 0 + 1 * (-(2 : F))) + 2 * 1) + (-(2 : F)) * (-(1 : F))) +
           (-(1 : F)) * 2) = 0
     rw [mul_zero, one_mul, mul_one, neg_mul_neg, mul_one, neg_mul, one_mul, zero_add,
         neg_add_cancel 2, zero_add, add_neg_cancel 2]
-  have h_normC : m180_gf5Dot (m180_modeC (F := F)) (m180_modeC (F := F)) = 10 := by
+  have h_normC : ssp_gf5Dot (ssp_modeC (F := F)) (ssp_modeC (F := F)) = 10 := by
     show (((((0 : F) * 0 + 1 * 1) + 2 * 2) + (-(2 : F)) * (-(2 : F))) +
           (-(1 : F)) * (-(1 : F))) = 10
     rw [mul_zero, one_mul, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
-    exact (p03_m180_perm_ten (F := F)).1
-  have h_normS : m180_gf5Dot (m180_modeS (F := F)) (m180_modeS (F := F)) = 10 := by
+    exact (p03_ssp_perm_ten (F := F)).1
+  have h_normS : ssp_gf5Dot (ssp_modeS (F := F)) (ssp_modeS (F := F)) = 10 := by
     show (((((0 : F) * 0 + (-(2 : F)) * (-(2 : F))) + 1 * 1) + (-(1 : F)) * (-(1 : F))) +
           2 * 2) = 10
     rw [mul_zero, neg_mul_neg, neg_mul_neg, one_mul, _root_.AxiomaticCircuits.shared_625_p09_two_mul_two, zero_add]
@@ -959,9 +959,9 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
             add_add_add_comm ((u * u) * (c * c)) ((u * w) * (c * s))
                              ((w * w) * (s * s)) ((u * w) * (c * s))]
   have h_sum_add : ∀ g1 g2 : GF5 → F,
-      m180_gf5Sum (fun x => g1 x + g2 x) = m180_gf5Sum g1 + m180_gf5Sum g2 := by
+      ssp_gf5Sum (fun x => g1 x + g2 x) = ssp_gf5Sum g1 + ssp_gf5Sum g2 := by
     intro g1 g2
-    unfold m180_gf5Sum
+    unfold ssp_gf5Sum
     rw [add_add_add_comm (g1 .z0) (g2 .z0) (g1 .z1) (g2 .z1),
         add_add_add_comm (g1 .z0 + g1 .z1) (g2 .z0 + g2 .z1) (g1 .z2) (g2 .z2),
         add_add_add_comm ((g1 .z0 + g1 .z1) + g1 .z2) ((g2 .z0 + g2 .z1) + g2 .z2)
@@ -969,27 +969,27 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
         add_add_add_comm (((g1 .z0 + g1 .z1) + g1 .z2) + g1 .z3)
                          (((g2 .z0 + g2 .z1) + g2 .z2) + g2 .z3) (g1 .z4) (g2 .z4)]
   have h_scale_dot : ∀ (c : F) (a b : GF5 → F),
-      m180_gf5Sum (fun x => c * (a x * b x)) = c * m180_gf5Dot a b := by
+      ssp_gf5Sum (fun x => c * (a x * b x)) = c * ssp_gf5Dot a b := by
     intro c a b
-    unfold m180_gf5Sum m180_gf5Dot
+    unfold ssp_gf5Sum ssp_gf5Dot
     rw [← mul_add, ← mul_add, ← mul_add, ← mul_add]
   have h_iso_en :
-      m180_gf5Energy (fun x => u * m180_modeC x + w * m180_modeS x) = 10 * sq V0 := by
-    unfold m180_gf5Energy
-    rw [h_pt (m180_modeC .z0) (m180_modeS .z0),
-        h_pt (m180_modeC .z1) (m180_modeS .z1),
-        h_pt (m180_modeC .z2) (m180_modeS .z2),
-        h_pt (m180_modeC .z3) (m180_modeS .z3),
-        h_pt (m180_modeC .z4) (m180_modeS .z4)]
-    change m180_gf5Sum
+      ssp_gf5Energy (fun x => u * ssp_modeC x + w * ssp_modeS x) = 10 * sq V0 := by
+    unfold ssp_gf5Energy
+    rw [h_pt (ssp_modeC .z0) (ssp_modeS .z0),
+        h_pt (ssp_modeC .z1) (ssp_modeS .z1),
+        h_pt (ssp_modeC .z2) (ssp_modeS .z2),
+        h_pt (ssp_modeC .z3) (ssp_modeS .z3),
+        h_pt (ssp_modeC .z4) (ssp_modeS .z4)]
+    change ssp_gf5Sum
         (fun x =>
-          (sq u * (m180_modeC x * m180_modeC x) + sq w * (m180_modeS x * m180_modeS x)) +
-          ((u * w) * (m180_modeC x * m180_modeS x) + (u * w) * (m180_modeC x * m180_modeS x))) =
+          (sq u * (ssp_modeC x * ssp_modeC x) + sq w * (ssp_modeS x * ssp_modeS x)) +
+          ((u * w) * (ssp_modeC x * ssp_modeS x) + (u * w) * (ssp_modeC x * ssp_modeS x))) =
       10 * sq V0
     rw [h_sum_add, h_sum_add, h_sum_add,
-        h_scale_dot (sq u) m180_modeC m180_modeC,
-        h_scale_dot (sq w) m180_modeS m180_modeS,
-        h_scale_dot (u * w) m180_modeC m180_modeS,
+        h_scale_dot (sq u) ssp_modeC ssp_modeC,
+        h_scale_dot (sq w) ssp_modeS ssp_modeS,
+        h_scale_dot (u * w) ssp_modeC ssp_modeS,
         h_normC, h_normS, h_ortho, mul_zero, add_zero, add_zero,
         mul_comm (sq u) 10, mul_comm (sq w) 10, ← mul_add 10 (sq u) (sq w), h_rot]
   have h_t1 : (1 : F) * 1 - (-(2 : F)) * 2 = 5 := by
@@ -1008,24 +1008,24 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
   have h_20 : ((((5 : F) + 5) + 5) + 5) = 20 := by
     rw [add_assoc (5 + 5 : F) 5 5]
     rfl
-  have h_w12 : m180_chiralWronskian (F := F) .z1 .z2 = 20 := by
-    unfold m180_chiralWronskian
+  have h_w12 : ssp_chiralWronskian (F := F) .z1 .z2 = 20 := by
+    unfold ssp_chiralWronskian
     change ((((1 : F) * 1 - (-(2 : F)) * 2) + ((-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1)) +
             ((-(1 : F)) * (-(1 : F)) - 2 * (-(2 : F)))) +
            (2 * 2 - 1 * (-(1 : F))) = 20
     rw [h_t1, h_t2, h_t3, h_t4]
     exact h_20
-  have h_w43 : m180_chiralWronskian (F := F) .z4 .z3 = 20 := by
-    unfold m180_chiralWronskian
+  have h_w43 : ssp_chiralWronskian (F := F) .z4 .z3 = 20 := by
+    unfold ssp_chiralWronskian
     change (((((-(1 : F)) * (-(1 : F)) - 2 * (-(2 : F))) + (2 * 2 - 1 * (-(1 : F)))) +
             (1 * 1 - (-(2 : F)) * 2)) +
            ((-(2 : F)) * (-(2 : F)) - (-(1 : F)) * 1)) = 20
     rw [h_t3, h_t4, h_t1, h_t2]
     exact h_20
-  have h_ax := m180_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian (F := F)
+  have h_ax := ssp_axial_gf5_solid_state_ionic_check_valve_uniform_wronskian (F := F)
   have h_check : ∀ r : GF5,
-      m180_axialWronskian (m180_axialFwd (F := F)) r (m180_gf5Add r .z1) = 15 ∧
-      m180_axialWronskian (m180_axialRev (F := F)) r (m180_gf5Add r .z1) = -(15 : F) :=
+      ssp_axialWronskian (ssp_axialFwd (F := F)) r (ssp_gf5Add r .z1) = 15 ∧
+      ssp_axialWronskian (ssp_axialRev (F := F)) r (ssp_gf5Add r .z1) = -(15 : F) :=
     fun r => ⟨h_ax.2.2.1 r, h_ax.2.2.2.2 r⟩
   have h1 : (0 : F) < 1 := OrderedField.zero_lt_one
   have h2 : (0 : F) < 2 := add_pos h1 h1
@@ -1048,12 +1048,12 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
     rw [_root_.AxiomaticCircuits.ord_div_eq_div_mul_div 9 10 3 5 h10_ne h5_ne,
         _root_.AxiomaticCircuits.ord_div_eq_div_mul_div (9 * 3) (10 * 5) 1 125 h50_ne h125_ne,
         mul_one]
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div (OrderedField.mul_pos h50_pos h125) h200
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div (OrderedField.mul_pos h50_pos h125) h200
     rw [one_mul]
     have h_200_eq : (200 : F) = 4 * ((10 : F) * 5) := by
       have h2_10 : (2 : F) * 10 = 20 := _root_.AxiomaticCircuits.shared_485_p06_two_mul 10
       have h5_20 : (5 : F) * 20 = 100 := by
-        rw [p01_m180_five_mul 20]
+        rw [p01_ssp_five_mul 20]
         rfl
       have h2_100 : (2 : F) * 100 = 200 := _root_.AxiomaticCircuits.shared_485_p06_two_mul 100
       calc (200 : F)
@@ -1078,7 +1078,7 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
       _root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right h4 (_root_.AxiomaticCircuits.shared_1_p177g4_mul_lt_mul_right h3 h9_lt_10)
     have h_1034_eq : ((10 : F) * 3) * 4 = (100 : F) + 20 := by
       have h4_10 : (4 : F) * 10 = 20 + 20 := by
-        rw [_root_.AxiomaticCircuits.m66_four_mul 10]
+        rw [_root_.AxiomaticCircuits.ptSym_four_mul 10]
         rfl
       calc ((10 : F) * 3) * 4
         _ = 3 * (4 * 10) := by
@@ -1096,9 +1096,9 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
     rw [h_1034_eq] at h_934_lt
     exact OrderedField.lt_trans h_934_lt h_120_lt_125
   have h_safe : (6 : F) / 5 < (123 : F) / 100 := by
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h5 h100
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h5 h100
     have h5_20 : (5 : F) * 20 = 100 := by
-      rw [p01_m180_five_mul 20]
+      rw [p01_ssp_five_mul 20]
       rfl
     have h6_20 : (6 : F) * 20 = (100 : F) + 20 := by
       change ((5 : F) + 1) * 20 = 100 + 20
@@ -1117,7 +1117,7 @@ theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
     rw [add_zero] at hm
     exact hm
   have hN_pos : (0 : F) < N_f := by
-    show (0 : F) < m180_natCast (k + 1)
+    show (0 : F) < ssp_natCast (k + 1)
     induction k with
     | zero =>
       show (0 : F) < (0 : F) + 1

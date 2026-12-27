@@ -12,16 +12,16 @@ Module 44: Emergent `√3`-Free Clarke-Park Three-Phase Power Invariance, Ferrar
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L23`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L23) | `m44_mul_three` | — |
-| [`L28`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L28) | `m44_three_halves_mul_three` | — |
-| [`L56`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L56) | `m44_three_diff_decomp` | — |
-| [`L63`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L63) | `m44_bilinear_symm_pair` | — |
-| [`L68`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L68) | `m44_clarke_zero_alpha_bilinear` | — |
-| [`L116`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L116) | `m44_eisenstein_park_bilinear` | **Universal Eisenstein-Park $\mathbb{Q}(\sqrt{-3})$ Bilinear Composition Identity**: Without requiring `√3 ∈ F`, the `(1, 3)`-weighted bilinear form… |
-| [`L197`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L197) | `m44_eisenstein_park_skew` | Companion skew-bilinear Eisenstein-Park identity for quadrature reactive cross-power… |
-| [`L293`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L293) | `m44_weighted_ind_axis_step` | Universal weighted discrete inductor / shaft energy-work step lemma (`i_bar = (i1 + i0) / 2`)… |
-| [`L372`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L372) | `m44_clarke_mid_sum_bc` | — |
-| [`L396`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L396) | `m44_clarke_diff_bc` | — |
+| [`L23`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L23) | `clarke_mul_three` | — |
+| [`L28`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L28) | `clarke_three_halves_mul_three` | — |
+| [`L56`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L56) | `clarke_three_diff_decomp` | — |
+| [`L63`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L63) | `clarke_bilinear_symm_pair` | — |
+| [`L68`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L68) | `clarke_clarke_zero_alpha_bilinear` | — |
+| [`L116`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L116) | `clarke_eisenstein_park_bilinear` | **Universal Eisenstein-Park $\mathbb{Q}(\sqrt{-3})$ Bilinear Composition Identity**: Without requiring `√3 ∈ F`, the `(1, 3)`-weighted bilinear form… |
+| [`L197`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L197) | `clarke_eisenstein_park_skew` | Companion skew-bilinear Eisenstein-Park identity for quadrature reactive cross-power… |
+| [`L293`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L293) | `clarke_weighted_ind_axis_step` | Universal weighted discrete inductor / shaft energy-work step lemma (`i_bar = (i1 + i0) / 2`)… |
+| [`L372`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L372) | `clarke_clarke_mid_sum_bc` | — |
+| [`L396`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L396) | `clarke_clarke_diff_bc` | — |
 | [`L413`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L413) | `emergent_rational_clarke_reconstruction` | **Theorem 44.1 (`emergent_rational_clarke_reconstruction`)**: **Exact `√3`-Free Rational Clarke (`αβ0`) Inverse Reconstruction**: Over ANY `OrderedField F`… |
 | [`L445`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L445) | `emergent_rational_clarke_inverse_bijection` | **Theorem 44.2 (`emergent_rational_clarke_inverse_bijection`)**: **Exact Two-Sided Rational Clarke Isomorphism (`F³ ≃ F³`)**: Synthesizing… |
 | [`L500`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L500) | `emergent_rational_clarke_power_invariance` | **Theorem 44.3 (`emergent_rational_clarke_power_invariance`)**: **Membraneless GF5 Vortex `√3`-Free Bilinear Instantaneous Three-Phase Power Invariance**: For… |
@@ -34,40 +34,40 @@ Module 44: Emergent `√3`-Free Clarke-Park Three-Phase Power Invariance, Ferrar
 | [`L1101`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1101) | `emergent_park_dq_power_invariance` | **Theorem 44.10 (`emergent_park_dq_power_invariance`)**… |
 | [`L1187`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1187) | `emergent_full_clarke_park_abc_to_dq0_power_invariance` | **Theorem 44.11 (`emergent_full_clarke_park_abc_to_dq0_power_invariance`)**… |
 | [`L1220`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1220) | `emergent_park_120deg_rational_cyclic_phase_shift` | **Theorem 44.12 (`emergent_park_120deg_rational_cyclic_phase_shift`)**… |
-| [`L1404`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1404) | `m44_sync_motional_back_emf_balance` | — |
+| [`L1404`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1404) | `clarke_sync_motional_back_emf_balance` | — |
 | [`L1461`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1461) | `emergent_three_phase_synchronous_machine_conservation` | **Theorem 44.13 (`emergent_three_phase_synchronous_machine_conservation`)**… |
 | [`L1618`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1618) | `emergent_synchronous_machine_passive_decay` | **Theorem 44.14 (`emergent_synchronous_machine_passive_decay`)**: **Unforced Shorted-Stator / Free-Shaft Lyapunov Coast-Down Energy Decay**: When all three… |
 | [`L1687`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1687) | `emergent_pure_reluctance_motor_torque` | **Theorem 44.15 (`emergent_pure_reluctance_motor_torque`)**: **Magnet-Free Synchronous Reluctance Motor (`SynRM`) Anisotropy Torque Law**: With zero permanent… |
 | [`L1718`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1718) | `emergent_synchronous_machine_trajectory_conservation` | **Theorem 44.16 (`emergent_synchronous_machine_trajectory_conservation`)**: **`K`-Step Variable-`dt` Synchronous Rotating-Field Trajectory Conservation**… |
-| [`L1781`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1781) | `m45_natToField_nonneg` | Helper (`m45_natToField_nonneg`): `0 ≤ m45_natToField n` for every `n : Nat`. |
-| [`L1787`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1787) | `m45_natToField_succ_pos` | Helper (`m45_natToField_succ_pos`): `0 < m45_natToField (n + 1)` for every `n : Nat`, proved directly by induction over `OrderedField F`. |
-| [`L1797`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1797) | `m45_natToField_succ_ne_zero` | Helper (`m45_natToField_succ_ne_zero`): `m45_natToField (n + 1) ≠ 0`. |
-| [`L1801`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1801) | `m45_one_lt_natToField_succ_of_one_le` | Helper (`m45_one_lt_natToField_succ_of_one_le`): `1 < m45_natToField (N + 1)` whenever `1 ≤ N`. |
-| [`L1825`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1825) | `m45_finSum_const` | Helper (`m45_finSum_const`): Summing constant `c` over `Fin n` yields `m45_natToField n * c`. |
-| [`L1839`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1839) | `m45_rail_minus_midpoint` | Helper (`m45_rail_minus_midpoint`): `V_rail - (V_rail + v_prev) / 2 = (V_rail - v_prev) / 2`. |
-| [`L1873`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1873) | `m45_rlc_rail_transient_conservation` | Helper (`m45_rlc_rail_transient_conservation`): Across ANY `M`-substep R-L-C midpoint transient driven by constant rail `V_rail`… |
+| [`L1781`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1781) | `adiab_natToField_nonneg` | Helper (`adiab_natToField_nonneg`): `0 ≤ adiab_natToField n` for every `n : Nat`. |
+| [`L1787`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1787) | `adiab_natToField_succ_pos` | Helper (`adiab_natToField_succ_pos`): `0 < adiab_natToField (n + 1)` for every `n : Nat`, proved directly by induction over `OrderedField F`. |
+| [`L1797`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1797) | `adiab_natToField_succ_ne_zero` | Helper (`adiab_natToField_succ_ne_zero`): `adiab_natToField (n + 1) ≠ 0`. |
+| [`L1801`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1801) | `adiab_one_lt_natToField_succ_of_one_le` | Helper (`adiab_one_lt_natToField_succ_of_one_le`): `1 < adiab_natToField (N + 1)` whenever `1 ≤ N`. |
+| [`L1825`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1825) | `adiab_finSum_const` | Helper (`adiab_finSum_const`): Summing constant `c` over `Fin n` yields `adiab_natToField n * c`. |
+| [`L1839`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1839) | `adiab_rail_minus_midpoint` | Helper (`adiab_rail_minus_midpoint`): `V_rail - (V_rail + v_prev) / 2 = (V_rail - v_prev) / 2`. |
+| [`L1873`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1873) | `adiab_rlc_rail_transient_conservation` | Helper (`adiab_rlc_rail_transient_conservation`): Across ANY `M`-substep R-L-C midpoint transient driven by constant rail `V_rail`… |
 | [`L1945`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L1945) | `emergent_single_rail_step_charging_dissipation` | **Theorem 45.1 (`emergent_single_rail_step_charging_dissipation`)**: **Exact Single-Rail-Step Charging Dissipation & R-L-C Independence Law**: Across ANY… |
-| [`L2009`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2009) | `m45_uniformStaircase_props` | Helper (`m45_uniformStaircase_props`): `m45_uniformStaircase N V` starts at `0`, ends at `V` at step `N + 1`, and has uniform increment… |
-| [`L2028`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2028) | `m45_uniform_loss_collapse` | Helper (`m45_uniform_loss_collapse`): `K_F * ((C * sq (V / K_F)) / 2) = ((C * sq V) / 2) / K_F` for any `K_F ≠ 0`. |
+| [`L2009`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2009) | `adiab_uniformStaircase_props` | Helper (`adiab_uniformStaircase_props`): `adiab_uniformStaircase N V` starts at `0`, ends at `V` at step `N + 1`, and has uniform increment… |
+| [`L2028`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2028) | `adiab_uniform_loss_collapse` | Helper (`adiab_uniform_loss_collapse`): `K_F * ((C * sq (V / K_F)) / 2) = ((C * sq V) / 2) / K_F` for any `K_F ≠ 0`. |
 | [`L2064`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2064) | `emergent_adiabatic_uniform_staircase_one_over_N_loss` | **Theorem 45.2 (`emergent_adiabatic_uniform_staircase_one_over_N_loss`)**… |
-| [`L2153`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2153) | `m45_pointwise_variance_decomp` | Helper (`m45_pointwise_variance_decomp`): Exact pointwise quadratic completion around mean step increment `mu`… |
-| [`L2182`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2182) | `m45_sub_double_add` | Helper (`m45_sub_double_add`): `(A - (B + B)) + B = A - B`. |
+| [`L2153`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2153) | `adiab_pointwise_variance_decomp` | Helper (`adiab_pointwise_variance_decomp`): Exact pointwise quadratic completion around mean step increment `mu`… |
+| [`L2182`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2182) | `adiab_sub_double_add` | Helper (`adiab_sub_double_add`): `(A - (B + B)) + B = A - B`. |
 | [`L2200`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2200) | `emergent_optimal_adiabatic_staircase_unique_minimum` | **Theorem 45.3 (`emergent_optimal_adiabatic_staircase_unique_minimum`)**… |
 | [`L2301`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2301) | `emergent_optimal_adiabatic_staircase_node_voltages_unique` | **Corollary 45.3b (`emergent_optimal_adiabatic_staircase_node_voltages_unique`)**: Any `(N + 1)`-step charging schedule `v_sched` (`v_sched 0 = 0`… |
-| [`L2334`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2334) | `m45_boosted_plate_thevenin_energy_identity` | Helper (`m45_boosted_plate_thevenin_energy_identity`): **Boosted-Bottom-Plate Virtual-2Vdd Energy Equivalence**: When `C_fly` (charged to `V_dd`) has its… |
-| [`L2365`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2365) | `m45_two_cap_voltage_form_gap` | Helper (`m45_two_cap_voltage_form_gap`): Voltage-form parallel capacitor quadratic gap identity (`0 < C1`, `0 < C2`): if… |
+| [`L2334`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2334) | `adiab_boosted_plate_thevenin_energy_identity` | Helper (`adiab_boosted_plate_thevenin_energy_identity`): **Boosted-Bottom-Plate Virtual-2Vdd Energy Equivalence**: When `C_fly` (charged to `V_dd`) has its… |
+| [`L2365`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2365) | `adiab_two_cap_voltage_form_gap` | Helper (`adiab_two_cap_voltage_form_gap`): Voltage-form parallel capacitor quadratic gap identity (`0 < C1`, `0 < C2`): if… |
 | [`L2479`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2479) | `emergent_flying_capacitor_voltage_doubler_accounting` | **Theorem 45.4 (`emergent_flying_capacitor_voltage_doubler_accounting`)**… |
 | [`L2640`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2640) | `emergent_flying_capacitor_multi_cycle_convergence` | **Corollary 45.4b (`emergent_flying_capacitor_multi_cycle_convergence`)**: Across `K` consecutive switched-capacitor voltage-doubler clock cycles obeying… |
-| [`L2686`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2686) | `m45_uniformDischargeStaircase_props` | Helper (`m45_uniformDischargeStaircase_props`): `m45_uniformDischargeStaircase N V_dd` starts at `V_dd`, ends at `0` at step `N + 1`, and steps downward by… |
+| [`L2686`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2686) | `adiab_uniformDischargeStaircase_props` | Helper (`adiab_uniformDischargeStaircase_props`): `adiab_uniformDischargeStaircase N V_dd` starts at `V_dd`, ends at `0` at step `N + 1`, and steps downward… |
 | [`L2730`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2730) | `emergent_cmos_irreversible_vs_adiabatic_erasure_entropy` | **Theorem 45.5 (`emergent_cmos_irreversible_vs_adiabatic_erasure_entropy`)**… |
 | [`L2850`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2850) | `emergent_adiabatic_cmos_full_charge_discharge_cycle` | **Corollary 45.6 (`emergent_adiabatic_cmos_full_charge_discharge_cycle`)**: **Complete `0 → V_dd → 0` Logic-Bit Charge-Reset Cycle Entropy Comparison**… |
-| [`L2900`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2900) | `m46_neg_one_ne_zero` | — |
-| [`L2922`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2922) | `m46_four_div_two` | — |
-| [`L2925`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2925) | `m46_one_sub_two` | — |
-| [`L2931`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2931) | `m46_two_sub_four` | — |
-| [`L2943`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2943) | `m46_two_sub_sq_sub_four` | — |
-| [`L2961`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2961) | `m46_one_sub_half_discriminant` | — |
-| [`L2991`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2991) | `m46_abcd_ext` | — |
+| [`L2900`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2900) | `symp2_neg_one_ne_zero` | — |
+| [`L2922`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2922) | `symp2_four_div_two` | — |
+| [`L2925`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2925) | `symp2_one_sub_two` | — |
+| [`L2931`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2931) | `symp2_two_sub_four` | — |
+| [`L2943`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2943) | `symp2_two_sub_sq_sub_four` | — |
+| [`L2961`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2961) | `symp2_one_sub_half_discriminant` | — |
+| [`L2991`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L2991) | `symp2_abcd_ext` | — |
 | [`L3049`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L3049) | `emergent_abcd_monoid_and_chain_action` | **Theorem 46.1 (`emergent_abcd_monoid_and_chain_action`)**: ABCD 2-port transfer matrices form a non-commutative associative monoid whose matrix product… |
 | [`L3127`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L3127) | `abcdDet_mul` | **Theorem 46.2 (`abcdDet_mul`)**: Multiplicative 2x2 Determinant Homomorphism `det(T1 · T2) = det(T1) · det(T2)` over `OrderedField F`. |
 | [`L3168`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L3168) | `emergent_abcd_sl2_group_structure` | **Theorem 46.3 (`emergent_abcd_sl2_group_structure`)**: **`SL(2, F)` Lie-Group Structure of Reciprocal 2-Ports**: 1. `abcdDet abcdId = 1`, 2.… |
@@ -91,9 +91,9 @@ Module 44: Emergent `√3`-Free Clarke-Park Three-Phase Power Invariance, Ferrar
 | [`L4376`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4376) | `emergent_london_meissner_thin_film_symmetric_expulsion` | **Theorem 47.2b (`emergent_london_meissner_thin_film_symmetric_expulsion`)**: For a symmetric superconducting slab exposed on both outer faces (`k = 0` and… |
 | [`L4428`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4428) | `emergent_london_meissner_halfspace_clamped_screening` | **Theorem 47.2c (`emergent_london_meissner_halfspace_clamped_screening`)**: In a semi-infinite / deep-clamped superconducting boundary layer… |
 | [`L4497`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4497) | `emergent_relativistic_plasma_waveguide_dispersion_laws` | **Theorem 47.3 (`emergent_relativistic_plasma_waveguide_dispersion_laws`)**: For any electromagnetic wave mode in a collisionless Drude plasma or hollow… |
-| [`L4585`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4585) | `m48_add_div` | — |
-| [`L4591`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4591) | `m48_sub_div` | — |
-| [`L4597`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4597) | `m48_inv_diff_coboundary` | — |
+| [`L4585`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4585) | `omni16_add_div` | — |
+| [`L4591`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4591) | `omni16_sub_div` | — |
+| [`L4597`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4597) | `omni16_inv_diff_coboundary` | — |
 | [`L4629`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4629) | `omni_thermal_graph_clausius_identity` | **Lemma 48.1 (`omni_thermal_graph_clausius_identity`)**: On any inter-component thermal conduction graph `G_th : CircuitGraph E E_th` with edge Fourier heat… |
 | [`L4685`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4685) | `omni_kelvin_peltier_entropy_cancellation` | **Lemma 48.2 (`omni_kelvin_peltier_entropy_cancellation`)**: Under Lord Kelvin's Second Thermoelectric Relation `Π(T) = α_S · T`, reversible Peltier entropy… |
 | [`L4702`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L4702) | `omni_node_ambient_fourier_clausius_split` | **Lemma 48.3 (`omni_node_ambient_fourier_clausius_split`)**: For any ambient Fourier link `q_amb = dt * (G_amb * (T_ln - T_amb))` (`T_ln ≠ 0`, `T_amb ≠ 0`)… |
@@ -104,15 +104,15 @@ Module 44: Emergent `√3`-Free Clarke-Park Three-Phase Power Invariance, Ferrar
 | [`L5265`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5265) | `omniphysical_master_forced_gouy_stodola_exergy_and_harvester_bound` | **Theorem 48.4 (`omniphysical_master_forced_gouy_stodola_exergy_and_harvester_bound`)**: Unifying Theorems 48.1 and 48.3 across ALL 16 domains proves: 1.… |
 | [`L5319`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5319) | `omniphysical_master_n_step_trajectory_laws` | **Theorem 48.5 (`omniphysical_master_n_step_trajectory_laws`)**: Over ANY finite `N : Nat`-step horizon of chained 16-domain `OmniPhysicalMasterStep`… |
 | [`L5511`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5511) | `omni_coupled_w01_unified_em_conservation` | **Cross-Module Coupling Lemma (`omni_coupled_w01_unified_em_conservation`)**: Combines the `W01` nonlinear electromagnetic network step… |
-| [`L5632`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5632) | `m49_stepDenom_pos` | Positivity of `m49_stepDenom R L C dt = 4·L·C + 2·R·C·dt + dt²` for `R ≥ 0, L > 0, C > 0, dt > 0`. |
-| [`L5644`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5644) | `m49_rlc_step_energy_identity` | Exact single-step discrete First-Law / Poynting power balance for any implicit-midpoint `R-L-C` step. |
-| [`L5690`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5690) | `m49_rlc_step_scaled_equations` | Linear system elimination lemma: every solution `(v₁, i₁)` of `m49_IsRLCMidpointStep` satisfies the exact denominator-scaled update equations without division. |
-| [`L5928`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5928) | `m49_rlc_step_unique` | Uniqueness: when `m49_stepDenom R L C dt ≠ 0`, any implicit-midpoint solution equals `(m49_nextV ..., m49_nextI ...)`. |
-| [`L5939`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5939) | `m49_rlc_step_exists` | Existence: when `m49_stepDenom R L C dt ≠ 0`, `(m49_nextV ..., m49_nextI ...)` satisfies both implicit-midpoint `R-L-C` branch equations identically. |
-| [`L6226`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6226) | `m49_rlc_step_iff` | Exact equivalence between the implicit-midpoint `R-L-C` branch equations and the closed-form rational transition map `(m49_nextV, m49_nextI)`. |
-| [`L6242`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6242) | `m49_two_steps_const_drive_from_zero` | Closed-form two-step trajectory from rest `(v₀ = 0, i₀ = 0)` under constant drive `V_drv` for arbitrary `(R, L, C, dt)` with `D = m49_stepDenom R L C dt ≠ 0`… |
-| [`L6383`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6383) | `m49_resonant_two_steps_const_drive` | Specialization of `m49_two_steps_const_drive_from_zero` at resonant self-timing `dt² = 4·L·C`: since `D = 8·L·C + 2·R·C·dt = 2·dt·(dt + R·C)`, ANY constant… |
-| [`L6482`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6482) | `m49_two_step_cauchy_variance` | 2-point Cauchy-Schwarz / variance identity over any `OrderedField F`: `a² + b² = ((a + b)² + (a - b)²) / 2`, written division-by-2 cleanly as… |
+| [`L5632`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5632) | `deadbt_stepDenom_pos` | Positivity of `deadbt_stepDenom R L C dt = 4·L·C + 2·R·C·dt + dt²` for `R ≥ 0, L > 0, C > 0, dt > 0`. |
+| [`L5644`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5644) | `deadbt_rlc_step_energy_identity` | Exact single-step discrete First-Law / Poynting power balance for any implicit-midpoint `R-L-C` step. |
+| [`L5690`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5690) | `deadbt_rlc_step_scaled_equations` | Linear system elimination lemma: every solution `(v₁, i₁)` of `deadbt_IsRLCMidpointStep` satisfies the exact denominator-scaled update equations without… |
+| [`L5928`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5928) | `deadbt_rlc_step_unique` | Uniqueness: when `deadbt_stepDenom R L C dt ≠ 0`, any implicit-midpoint solution equals `(deadbt_nextV ..., deadbt_nextI ...)`. |
+| [`L5939`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L5939) | `deadbt_rlc_step_exists` | Existence: when `deadbt_stepDenom R L C dt ≠ 0`, `(deadbt_nextV ..., deadbt_nextI ...)` satisfies both implicit-midpoint `R-L-C` branch equations identically. |
+| [`L6226`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6226) | `deadbt_rlc_step_iff` | Exact equivalence between the implicit-midpoint `R-L-C` branch equations and the closed-form rational transition map `(deadbt_nextV, deadbt_nextI)`. |
+| [`L6242`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6242) | `deadbt_two_steps_const_drive_from_zero` | Closed-form two-step trajectory from rest `(v₀ = 0, i₀ = 0)` under constant drive `V_drv` for arbitrary `(R, L, C, dt)` with… |
+| [`L6383`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6383) | `deadbt_resonant_two_steps_const_drive` | Specialization of `deadbt_two_steps_const_drive_from_zero` at resonant self-timing `dt² = 4·L·C`: since `D = 8·L·C + 2·R·C·dt = 2·dt·(dt + R·C)`, ANY constant… |
+| [`L6482`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6482) | `deadbt_two_step_cauchy_variance` | 2-point Cauchy-Schwarz / variance identity over any `OrderedField F`: `a² + b² = ((a + b)² + (a - b)²) / 2`, written division-by-2 cleanly as… |
 | [`L6506`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6506) | `invented_deadbeat_rlc_midpoint_well_posed_and_energy_conserving` | **Theorem 49.1 (`invented_deadbeat_rlc_midpoint_well_posed_and_energy_conserving`)**: For every series `R-L-C` power rail with `0 ≤ R`, `0 < L`, `0 < C`… |
 | [`L6530`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6530) | `invented_deadbeat_hotplug_single_step_overshoot_and_residual_current` | **Theorem 49.2 (`invented_deadbeat_hotplug_single_step_overshoot_and_residual_current`)**: **The Direct Hot-Plug Overshoot & Trapped-Current Catastrophe**… |
 | [`L6605`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L6605) | `invented_deadbeat_naive_half_bus_resistive_shortfall` | **Theorem 49.3 (`invented_deadbeat_naive_half_bus_resistive_shortfall`)**… |
@@ -125,100 +125,100 @@ Module 44: Emergent `√3`-Free Clarke-Park Three-Phase Power Invariance, Ferrar
 | [`L7285`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7285) | `invented_deadbeat_precharge_universal_no_overshoot_under_lc_mismatch` | **Theorem 49.10 (`invented_deadbeat_precharge_universal_no_overshoot_under_lc_mismatch`)**… |
 | [`L7408`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7408) | `invented_deadbeat_precharge_tolerance_residual_energy_bound` | **Theorem 49.11 (`invented_deadbeat_precharge_tolerance_residual_energy_bound`)**… |
 | [`L7621`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7621) | `invented_deadbeat_precharge_resistance_mismatch_quadratic_energy` | **Theorem 49.12 (`invented_deadbeat_precharge_resistance_mismatch_quadratic_energy`)**: **Parasitic-ESR & Contact-Resistance Mismatch Theorem**: At resonant… |
-| [`L7718`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7718) | `m50_lt_of_sq_lt_sq` | — |
-| [`L7731`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7731) | `m50_cumTrajectorySum_nonneg` | — |
-| [`L7738`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7738) | `m50_lagrange_bregman_poly` | **Core Lagrange-Bregman Polynomial Identity**: `(C1 * v1² + C2 * v2²) * (C1 + C2) - (C1 * v1 + C2 * v2)² = (C1 * C2) * (v1 - v2)²`. |
-| [`L7858`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7858) | `m50_packEnergy_equal_voltage` | — |
-| [`L7863`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7863) | `m50_packCharge_equal_voltage` | — |
-| [`L7868`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7868) | `m50_bregman_loss_pos` | — |
-| [`L7878`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7878) | `m50_pack_energy_minus_eq_energy` | — |
-| [`L7927`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7927) | `m50_resistive_step_charge_and_first_law` | — |
+| [`L7718`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7718) | `zcsBat_lt_of_sq_lt_sq` | — |
+| [`L7731`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7731) | `zcsBat_cumTrajectorySum_nonneg` | — |
+| [`L7738`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7738) | `zcsBat_lagrange_bregman_poly` | **Core Lagrange-Bregman Polynomial Identity**: `(C1 * v1² + C2 * v2²) * (C1 + C2) - (C1 * v1 + C2 * v2)² = (C1 * C2) * (v1 - v2)²`. |
+| [`L7858`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7858) | `zcsBat_packEnergy_equal_voltage` | — |
+| [`L7863`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7863) | `zcsBat_packCharge_equal_voltage` | — |
+| [`L7868`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7868) | `zcsBat_bregman_loss_pos` | — |
+| [`L7878`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7878) | `zcsBat_pack_energy_minus_eq_energy` | — |
+| [`L7927`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7927) | `zcsBat_resistive_step_charge_and_first_law` | — |
 | [`L7980`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L7980) | `invented_resistive_battery_balancer_unavoidable_bregman_loss` | **Flagship Theorem 1 (`invented_resistive_battery_balancer_unavoidable_bregman_loss`)**: Fundamental Irreversible Bregman Loss of Any Passive /… |
 | [`L8056`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8056) | `invented_general_convex_nernst_gibbs_bregman_balancing_loss` | **Flagship Theorem 2 (`invented_general_convex_nernst_gibbs_bregman_balancing_loss`)**: Nonlinear Convex Nernst-Gibbs Bregman Mixing Theorem (Zero… |
 | [`L8094`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8094) | `invented_series_charge_conserving_equalizer_impossibility` | **Flagship Theorem 3 (`invented_series_charge_conserving_equalizer_impossibility`)**: Topological No-Go Theorem (**Theorem A**): NO 2-terminal… |
 | [`L8174`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8174) | `invented_zcs_inductive_shuttle_bregman_kinetic_capture` | **Flagship Theorem 4 (`invented_zcs_inductive_shuttle_bregman_kinetic_capture`)**: Exact Differential Kinetic Capture & Pack-Bus ZCS Recovery: 1. Any… |
-| [`L8359`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8359) | `m50_zero_mul_factor` | — |
-| [`L8366`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8366) | `m50_cramer_skew` | Universal 2x2 skew-symmetric Cramer elimination lemma (`Init`-only, zero division): From `a * x + b * y = r1` and `c * y = b * x + r2`, eliminates to… |
-| [`L8455`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8455) | `m50_phaseDenom_pos` | — |
-| [`L8466`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8466) | `m50_phase1_first_law` | — |
-| [`L8497`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8497) | `m50_phase2_first_law` | — |
-| [`L8524`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8524) | `m50_zcs_cycle_first_law` | Full-cycle energy conservation of any ZCS buck-boost shuttle cycle (`p2.i_pk = p1.i_pk`, `p2.i_end = 0`) for general `R_sw`… |
-| [`L8570`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8570) | `m50_zcsShuttleStep_first_law` | — |
+| [`L8359`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8359) | `zcsBat_zero_mul_factor` | — |
+| [`L8366`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8366) | `zcsBat_cramer_skew` | Universal 2x2 skew-symmetric Cramer elimination lemma (`Init`-only, zero division): From `a * x + b * y = r1` and `c * y = b * x + r2`, eliminates to… |
+| [`L8455`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8455) | `zcsBat_phaseDenom_pos` | — |
+| [`L8466`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8466) | `zcsBat_phase1_first_law` | — |
+| [`L8497`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8497) | `zcsBat_phase2_first_law` | — |
+| [`L8524`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8524) | `zcsBat_zcs_cycle_first_law` | Full-cycle energy conservation of any ZCS buck-boost shuttle cycle (`p2.i_pk = p1.i_pk`, `p2.i_end = 0`) for general `R_sw`… |
+| [`L8570`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8570) | `zcsBat_zcsShuttleStep_first_law` | — |
 | [`L8589`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8589) | `invented_buck_boost_zcs_shuttle_exact_mna_and_conservation` | **Flagship Theorem 5 (`invented_buck_boost_zcs_shuttle_exact_mna_and_conservation`)**: Unique MNA Solvability, Closed-Form Rational Evolution, & Exact Cycle… |
 | [`L8806`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8806) | `invented_buck_boost_zcs_shuttle_rational_commutation` | **Flagship Theorem 6 (`invented_buck_boost_zcs_shuttle_rational_commutation`)**: Exact Closed-Form Rational ZCS Commutation & Lossless Equalization Law: For… |
 | [`L8940`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L8940) | `invented_buck_boost_zcs_shuttle_exceeds_resistive_equilibrium_voltage` | **Flagship Theorem 7 (`invented_buck_boost_zcs_shuttle_exceeds_resistive_equilibrium_voltage`)**: Super-Equilibrium Voltage & DC-Transformer… |
-| [`L9045`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9045) | `m50_zcs_cell_energy_drops` | — |
+| [`L9045`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9045) | `zcsBat_zcs_cell_energy_drops` | — |
 | [`L9131`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9131) | `invented_buck_boost_zcs_esr_closed_form_efficiency` | **Flagship Theorem 8 (`invented_buck_boost_zcs_esr_closed_form_efficiency`)**: Closed-Form Parasitic-ESR Energy Recovery & Efficiency Theorem: For any… |
 | [`L9238`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9238) | `invented_buck_boost_zcs_esr_efficiency_and_resistive_dominance` | **Flagship Theorem 9 (`invented_buck_boost_zcs_esr_efficiency_and_resistive_dominance`)**: Exact Parasitic-ESR Design Thresholds for Dominating ANY Resistive… |
 | [`L9397`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9397) | `invented_zcs_multipulse_micro_packet_trajectory_and_clausius_entropy` | **Flagship Theorem 10 (`invented_zcs_multipulse_micro_packet_trajectory_and_clausius_entropy`)**: High-Frequency `K`-Pulse SMD-Inductor ZCS Micro-Packet… |
-| [`L9644`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9644) | `m51_ite_true` | — |
-| [`L9646`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9646) | `m51_ite_false` | — |
-| [`L9669`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9669) | `m51_half_pos` | — |
-| [`L9672`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9672) | `m51_half_lt_self` | — |
-| [`L9681`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9681) | `m51_sq_half` | — |
-| [`L9691`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9691) | `m51_complete_square_num` | Exact calculus-free completion-of-the-square numerator identity: `V_out * (V_ac - V_out) = sq (V_ac / 2) - sq (V_out - V_ac / 2)`. |
-| [`L9706`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9706) | `m51_div_lt_div_of_lt_of_le` | Strict quotient dominance: `0 ≤ A`, `A < B`, `0 < D1`, and `D1 ≤ D2` imply `A / D2 < B / D1`. |
-| [`L9742`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9742) | `m51_exists_polarityLatch` | Every AC instantaneous voltage constructively admits a physical polarity latch state (via `OrderedField.lt_trichotomy`, zero `Classical.choice`, zero… |
-| [`L9755`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9755) | `m51_rectMag_nonneg` | — |
-| [`L9766`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9766) | `m51_rectMag_of_nonneg` | — |
-| [`L9776`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9776) | `m51_rectMag_of_nonpos` | — |
-| [`L9786`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9786) | `m51_rectMag_neg_flip` | — |
-| [`L9792`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9792) | `m51_polarityLatch_neg_flip` | — |
-| [`L9807`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9807) | `m51_signed_mul_eq_rectMag_mul` | — |
-| [`L9815`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9815) | `m51_signed_sq_eq_sq` | — |
-| [`L9825`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9825) | `m51_exists_thresholdLatch` | — |
-| [`L9838`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9838) | `m51_thresholdLatch_true_of_lt` | — |
-| [`L9846`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9846) | `m51_thresholdLatch_false_of_le` | — |
-| [`L9854`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9854) | `m51_thresholdLatch_unique` | — |
+| [`L9644`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9644) | `harvRc_ite_true` | — |
+| [`L9646`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9646) | `harvRc_ite_false` | — |
+| [`L9669`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9669) | `harvRc_half_pos` | — |
+| [`L9672`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9672) | `harvRc_half_lt_self` | — |
+| [`L9681`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9681) | `harvRc_sq_half` | — |
+| [`L9691`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9691) | `harvRc_complete_square_num` | Exact calculus-free completion-of-the-square numerator identity: `V_out * (V_ac - V_out) = sq (V_ac / 2) - sq (V_out - V_ac / 2)`. |
+| [`L9706`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9706) | `harvRc_div_lt_div_of_lt_of_le` | Strict quotient dominance: `0 ≤ A`, `A < B`, `0 < D1`, and `D1 ≤ D2` imply `A / D2 < B / D1`. |
+| [`L9742`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9742) | `harvRc_exists_polarityLatch` | Every AC instantaneous voltage constructively admits a physical polarity latch state (via `OrderedField.lt_trichotomy`, zero `Classical.choice`, zero… |
+| [`L9755`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9755) | `harvRc_rectMag_nonneg` | — |
+| [`L9766`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9766) | `harvRc_rectMag_of_nonneg` | — |
+| [`L9776`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9776) | `harvRc_rectMag_of_nonpos` | — |
+| [`L9786`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9786) | `harvRc_rectMag_neg_flip` | — |
+| [`L9792`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9792) | `harvRc_polarityLatch_neg_flip` | — |
+| [`L9807`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9807) | `harvRc_signed_mul_eq_rectMag_mul` | — |
+| [`L9815`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9815) | `harvRc_signed_sq_eq_sq` | — |
+| [`L9825`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9825) | `harvRc_exists_thresholdLatch` | — |
+| [`L9838`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9838) | `harvRc_thresholdLatch_true_of_lt` | — |
+| [`L9846`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9846) | `harvRc_thresholdLatch_false_of_le` | — |
+| [`L9854`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9854) | `harvRc_thresholdLatch_unique` | — |
 | [`L9902`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9902) | `invented_passive_graetz_bridge_subthreshold_deadzone_loss` | **Flagship Theorem 1 (`invented_passive_graetz_bridge_subthreshold_deadzone_loss`)**: In a classic 4-diode full-wave Graetz bridge (`V_th > 0`… |
-| [`L9987`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9987) | `m51_naiveSeriesR_pos` | — |
+| [`L9987`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L9987) | `harvRc_naiveSeriesR_pos` | — |
 | [`L10012`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10012) | `invented_naive_crosscoupled_bridge_reverse_backfeed_leakage` | **Flagship Theorem 2 (`invented_naive_crosscoupled_bridge_reverse_backfeed_leakage`)**: Whenever an AC harvester wave shoulder/trough satisfies… |
-| [`L10068`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10068) | `m51_activeSeriesR_pos` | — |
-| [`L10168`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10168) | `m51_finSum6_expand` | — |
-| [`L10175`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10175) | `m51_bridge_divergence_zero` | — |
+| [`L10068`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10068) | `harvRc_activeSeriesR_pos` | — |
+| [`L10168`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10168) | `harvRc_finSum6_expand` | — |
+| [`L10175`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10175) | `harvRc_bridge_divergence_zero` | — |
 | [`L10240`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10240) | `invented_active_sync_bridge_four_switch_kcl_tellegen_synthesis` | **Flagship Theorem 3 (`invented_active_sync_bridge_four_switch_kcl_tellegen_synthesis`)**: On the 4-node, 6-branch full-bridge circuit graph… |
 | [`L10285`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10285) | `invented_active_sync_bridge_full_wave_polarity_rectification` | **Flagship Theorem 4 (`invented_active_sync_bridge_full_wave_polarity_rectification`)**: Full-wave bidirectional rectification and parity invariance of… |
-| [`L10361`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10361) | `invented_active_sync_bridge_unconditional_zero_backfeed` | **Flagship Theorem 5 (`invented_active_sync_bridge_unconditional_zero_backfeed`)**: Unconditional zero reverse backfeed of `m51_ActiveSyncBridge`: Across ANY… |
-| [`L10412`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10412) | `m51_monotone_nat_le` | — |
+| [`L10361`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10361) | `invented_active_sync_bridge_unconditional_zero_backfeed` | **Flagship Theorem 5 (`invented_active_sync_bridge_unconditional_zero_backfeed`)**: Unconditional zero reverse backfeed of `harvRc_ActiveSyncBridge`: Across… |
+| [`L10412`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10412) | `harvRc_monotone_nat_le` | — |
 | [`L10426`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10426) | `invented_active_sync_bridge_monotone_storage_accumulation` | **Flagship Theorem 6 (`invented_active_sync_bridge_monotone_storage_accumulation`)**: Unconditional Monotone Storage Charge Accumulation across ANY arbitrary… |
-| [`L10487`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10487) | `m51_activeSync_instantaneous_power_identity` | Instantaneous AC source power identity for `m51_ActiveSyncBridge`: `v_ac * i_ac = V_out * i_dc + (R_src + 2 * R_on) * sq i_dc`. |
-| [`L10527`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10527) | `m51_activeSync_bridge_port_power_identity` | Bridge AC terminal port power identity (zero external auxiliary bias supply!): `v_bridge_in * i_ac = V_out * i_dc + 2 * R_on * sq i_dc`. |
+| [`L10487`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10487) | `harvRc_activeSync_instantaneous_power_identity` | Instantaneous AC source power identity for `harvRc_ActiveSyncBridge`: `v_ac * i_ac = V_out * i_dc + (R_src + 2 * R_on) * sq i_dc`. |
+| [`L10527`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10527) | `harvRc_activeSync_bridge_port_power_identity` | Bridge AC terminal port power identity (zero external auxiliary bias supply!): `v_bridge_in * i_ac = V_out * i_dc + 2 * R_on * sq i_dc`. |
 | [`L10564`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10564) | `invented_active_sync_bridge_first_law_power_balance` | **Flagship Theorem 7 (`invented_active_sync_bridge_first_law_power_balance`)**: Exact Midpoint Discrete-Time First-Law Energy Balance & Strict Passivity (zero… |
 | [`L10636`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10636) | `invented_active_sync_bridge_multistep_energy_conservation` | **Flagship Theorem 8 (`invented_active_sync_bridge_multistep_energy_conservation`)**: Global `K`-Step Harvesting Trajectory Energy Conservation across… |
 | [`L10690`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10690) | `invented_active_sync_bridge_subthreshold_coldstart_dominance` | **Flagship Theorem 9 (`invented_active_sync_bridge_subthreshold_coldstart_dominance`)**: Sub-Threshold Cold-Start Dominance Theorem for low-voltage… |
-| [`L10729`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10729) | `m51_passive_graetz_power_upper_bound` | Helper: Exact global MPPT upper bound of the passive 4-diode Graetz bridge when `2 * V_th ≤ V_ac`. |
+| [`L10729`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10729) | `harvRc_passive_graetz_power_upper_bound` | Helper: Exact global MPPT upper bound of the passive 4-diode Graetz bridge when `2 * V_th ≤ V_ac`. |
 | [`L10780`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10780) | `invented_active_sync_bridge_optimal_dc_bus_voltage` | **Flagship Theorem 10 (`invented_active_sync_bridge_optimal_dc_bus_voltage`)**: Exact Calculus-Free Optimal DC Bus Impedance-Matching (MPPT) Theorem: For AC… |
 | [`L10884`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10884) | `invented_active_sync_bridge_voltage_conversion_efficiency_dominance` | **Flagship Theorem 11 (`invented_active_sync_bridge_voltage_conversion_efficiency_dominance`)**: Arbitrarily-Near-Unity Voltage Conversion Efficiency vs.… |
-| [`L10947`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10947) | `m52_le_of_mul_le_mul_left` | — |
-| [`L10976`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10976) | `m52_poly_conductance_diff` | Pure polynomial cross-difference identity for rational foldback conductance monotonicity. |
-| [`L11007`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11007) | `m52_poly_sq_current_diff` | Pure polynomial cross-difference identity for negative-differential fault current foldback. |
-| [`L11059`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11059) | `m52_lt_sq_add_one` | Universal constructive domination `x < sq x + 1` over any `OrderedField F` (proved via `4 * ((sq x + 1) - x) = sq (2 * x - 1) + 3 > 0`, zero `sqrt` or… |
+| [`L10947`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10947) | `efuse_le_of_mul_le_mul_left` | — |
+| [`L10976`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L10976) | `efuse_poly_conductance_diff` | Pure polynomial cross-difference identity for rational foldback conductance monotonicity. |
+| [`L11007`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11007) | `efuse_poly_sq_current_diff` | Pure polynomial cross-difference identity for negative-differential fault current foldback. |
+| [`L11059`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11059) | `efuse_lt_sq_add_one` | Universal constructive domination `x < sq x + 1` over any `OrderedField F` (proved via `4 * ((sq x + 1) - x) = sq (2 * x - 1) + 3 > 0`, zero `sqrt` or… |
 | [`L11122`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11122) | `invented_fixed_resistor_short_circuit_unbounded_temperature` | **Flagship Theorem 52.1 (`invented_fixed_resistor_short_circuit_unbounded_temperature`)**: Any fixed series ballast or current-sense conductance `G_fixed > 0`… |
-| [`L11225`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11225) | `m52_deltaTMax_pos` | — |
-| [`L11250`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11250) | `m52_efuseDenom_pos_of_ge_amb` | — |
-| [`L11257`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11257) | `m52_efuseDenom_ge_deltaTMax` | — |
-| [`L11265`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11265) | `m52_efuseConductance_nonneg` | — |
-| [`L11273`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11273) | `m52_efuseConductance_pos` | — |
-| [`L11281`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11281) | `m52_efuseConductance_at_amb` | — |
-| [`L11287`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11287) | `m52_efuseConductance_at_cutoff` | — |
-| [`L11292`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11292) | `m52_clampedConductance_satisfies_pinchoff` | — |
-| [`L11311`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11311) | `m52_efuseConductance_diff_identity` | Exact difference identity between `G_efuse(T1)` and `G_efuse(T2)`… |
+| [`L11225`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11225) | `efuse_deltaTMax_pos` | — |
+| [`L11250`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11250) | `efuse_efuseDenom_pos_of_ge_amb` | — |
+| [`L11257`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11257) | `efuse_efuseDenom_ge_deltaTMax` | — |
+| [`L11265`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11265) | `efuse_efuseConductance_nonneg` | — |
+| [`L11273`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11273) | `efuse_efuseConductance_pos` | — |
+| [`L11281`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11281) | `efuse_efuseConductance_at_amb` | — |
+| [`L11287`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11287) | `efuse_efuseConductance_at_cutoff` | — |
+| [`L11292`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11292) | `efuse_clampedConductance_satisfies_pinchoff` | — |
+| [`L11311`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11311) | `efuse_efuseConductance_diff_identity` | Exact difference identity between `G_efuse(T1)` and `G_efuse(T2)`… |
 | [`L11362`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11362) | `invented_monolithic_ptc_ntc_gate_divider_synthesis` | **Flagship Theorem 52.2 (`invented_monolithic_ptc_ntc_gate_divider_synthesis`)**: First-Principles Monolithic PTC/NTC Gate-Divider Synthesis of the Foldback… |
 | [`L11459`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11459) | `invented_efuse_arbitrary_fault_branch_power_bound` | **Flagship Theorem 52.3 (`invented_efuse_arbitrary_fault_branch_power_bound`)**: First-Principles Series Fault Envelope Theorem: When an `eFuse` of… |
-| [`L11557`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11557) | `m52_backward_euler_ambient_identity` | Exact backward-Euler ambient-floor identity: `C_th * (T1 - T0) = dt * (P_diss - K_th * (T1 - T_amb))` implies… |
-| [`L11584`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11584) | `m52_backward_euler_cutoff_margin_identity` | Exact backward-Euler SOA cutoff-margin identity: `C_th * (T1 - T0) = dt * (P_diss - K_th * (T1 - T_amb))` implies… |
-| [`L11630`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11630) | `m52_efuseConductance_le_linear_envelope` | Upper affine slope envelope on `[T_amb, T_cutoff]`: `m52_efuseConductance p T ≤ (p.G_nom * (p.T_cutoff - T)) / (p.T_cutoff - p.T_amb)`. |
+| [`L11557`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11557) | `efuse_backward_euler_ambient_identity` | Exact backward-Euler ambient-floor identity: `C_th * (T1 - T0) = dt * (P_diss - K_th * (T1 - T_amb))` implies… |
+| [`L11584`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11584) | `efuse_backward_euler_cutoff_margin_identity` | Exact backward-Euler SOA cutoff-margin identity: `C_th * (T1 - T0) = dt * (P_diss - K_th * (T1 - T_amb))` implies… |
+| [`L11630`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11630) | `efuse_efuseConductance_le_linear_envelope` | Upper affine slope envelope on `[T_amb, T_cutoff]`: `efuse_efuseConductance p T ≤ (p.G_nom * (p.T_cutoff - T)) / (p.T_cutoff - p.T_amb)`. |
 | [`L11662`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11662) | `invented_efuse_dead_short_strict_temperature_ceiling` | **Flagship Theorem 52.4 (`invented_efuse_dead_short_strict_temperature_ceiling`)**… |
-| [`L11768`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11768) | `m52_midpoint_cutoff_margin_identity` | Exact Implicit-Midpoint SOA cutoff-margin identity at `T_mid = (T0 + T1) / 2`: `C_th * (T1 - T0) = dt * (P_mid - K_th * (T_mid - T_amb))` implies… |
+| [`L11768`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11768) | `efuse_midpoint_cutoff_margin_identity` | Exact Implicit-Midpoint SOA cutoff-margin identity at `T_mid = (T0 + T1) / 2`: `C_th * (T1 - T0) = dt * (P_mid - K_th * (T_mid - T_amb))` implies… |
 | [`L11807`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11807) | `invented_efuse_midpoint_soa_ceiling_and_multi_step_invariance` | **Flagship Theorem 52.5 (`invented_efuse_midpoint_soa_ceiling_and_multi_step_invariance`)**: Implicit-Midpoint SOA Ceiling & Arbitrary `N`-Step Multi-Surge… |
-| [`L11895`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11895) | `m52_equilibrium_quadratic_form` | Cleared-denominator quadratic form of dead-short equilibrium in `x = T_eq - T_amb`… |
+| [`L11895`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11895) | `efuse_equilibrium_quadratic_form` | Cleared-denominator quadratic form of dead-short equilibrium in `x = T_eq - T_amb`… |
 | [`L11957`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L11957) | `invented_efuse_linear_foldback_closed_form_equilibrium` | **Flagship Theorem 52.6 (`invented_efuse_linear_foldback_closed_form_equilibrium`)**: Exact Closed-Form Rational Dead-Short Equilibrium for Linear Affine… |
 | [`L12060`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L12060) | `invented_efuse_dead_short_equilibrium_and_power_clamp` | **Flagship Theorem 52.7 (`invented_efuse_dead_short_equilibrium_and_power_clamp`)**… |
 | [`L12286`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L12286) | `invented_efuse_nominal_insertion_loss_vs_fault_blocking_ratio` | **Flagship Theorem 52.8 (`invented_efuse_nominal_insertion_loss_vs_fault_blocking_ratio`)**… |
 | [`L12530`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L12530) | `invented_efuse_negative_differential_fault_current_foldback` | **Flagship Theorem 52.9 (`invented_efuse_negative_differential_fault_current_foldback`)**: True Negative-Differential Short-Circuit Current Foldback for ALL… |
 | [`L12777`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L12777) | `invented_efuse_first_second_law_and_autonomous_recovery` | **Flagship Theorem 52.10 (`invented_efuse_first_second_law_and_autonomous_recovery`)**… |
-| [`L13009`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13009) | `m53_fault_current_diff_decomp` | — |
-| [`L13033`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13033) | `m53_edgeDipole_pairing` | — |
+| [`L13009`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13009) | `faultT_fault_current_diff_decomp` | — |
+| [`L13033`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13033) | `faultT_edgeDipole_pairing` | — |
 | [`L13069`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13069) | `invented_boundary_fault_exact_cross_tellegen_identity` | **Theorem 53.1 (`invented_boundary_fault_exact_cross_tellegen_identity`)**: **Exact Large-Signal Cross-Tellegen Single-Branch Fault Bilinear Identity**. For… |
 | [`L13158`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13158) | `invented_boundary_pad_only_zero_internal_probe_observability` | **Theorem 53.2 (`invented_boundary_pad_only_zero_internal_probe_observability`)**: **Zero-Internal-Probe Boundary-Pad Reduction Theorem**. When reference… |
 | [`L13197`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13197) | `invented_boundary_self_screening_cancellation_cross_ratio` | **Theorem 53.3 (`invented_boundary_self_screening_cancellation_cross_ratio`)**: **Exact Nonlinear Self-Screening & Fault-Magnitude Cancellation Identity**.… |
@@ -230,75 +230,75 @@ Module 44: Emergent `√3`-Free Clarke-Park Three-Phase Power Invariance, Ferrar
 | [`L13712`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13712) | `invented_boundary_cross_port_woodbury_conductance_recovery` | **Theorem 53.9 (`invented_boundary_cross_port_woodbury_conductance_recovery`)**… |
 | [`L13770`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13770) | `invented_woodbury_vs_naive_taylor_linearization_exact_error` | **Theorem 53.10 (`invented_woodbury_vs_naive_taylor_linearization_exact_error`)**… |
 | [`L13841`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L13841) | `invented_boundary_exact_large_signal_resistance_drift_recovery` | **Theorem 53.11 (`invented_boundary_exact_large_signal_resistance_drift_recovery`)**… |
-| [`L14076`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14076) | `m53_fin4_cases` | — |
-| [`L14102`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14102) | `m53_kelvin_div_node0` | — |
-| [`L14112`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14112) | `m53_kelvin_div_node1` | — |
-| [`L14122`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14122) | `m53_kelvin_div_node2` | — |
-| [`L14132`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14132) | `m53_kelvin_div_node3` | — |
-| [`L14144`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14144) | `m53_half_sub_quarter` | — |
-| [`L14148`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14148) | `m53_kelvin_healthy_B_state` | — |
-| [`L14177`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14177) | `m53_kelvin_healthy_C_state` | — |
-| [`L14207`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14207) | `m53_kelvin_dipole_th0_state` | — |
-| [`L14235`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14235) | `m53_kelvin_fault_open_state` | — |
+| [`L14076`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14076) | `faultT_fin4_cases` | — |
+| [`L14102`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14102) | `faultT_kelvin_div_node0` | — |
+| [`L14112`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14112) | `faultT_kelvin_div_node1` | — |
+| [`L14122`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14122) | `faultT_kelvin_div_node2` | — |
+| [`L14132`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14132) | `faultT_kelvin_div_node3` | — |
+| [`L14144`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14144) | `faultT_half_sub_quarter` | — |
+| [`L14148`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14148) | `faultT_kelvin_healthy_B_state` | — |
+| [`L14177`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14177) | `faultT_kelvin_healthy_C_state` | — |
+| [`L14207`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14207) | `faultT_kelvin_dipole_th0_state` | — |
+| [`L14235`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14235) | `faultT_kelvin_fault_open_state` | — |
 | [`L14300`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14300) | `invented_four_port_kelvin_mesh_tomography_witness` | **Theorem 53.12 (`invented_four_port_kelvin_mesh_tomography_witness`)**… |
-| [`L14539`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14539) | `m54_nonneg_add_eq_zero_left` | — |
-| [`L14548`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14548) | `m54_nonneg_add_eq_zero_right` | — |
-| [`L14554`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14554) | `m54_div_pos_eq_zero` | — |
-| [`L14569`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14569) | `m54_two_mul_half` | — |
-| [`L14613`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14613) | `m54_det2_reluctance_identity` | — |
-| [`L14658`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14658) | `m54_coupledEnergy2_mmf_decomposition` | — |
+| [`L14539`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14539) | `cplInd_nonneg_add_eq_zero_left` | — |
+| [`L14548`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14548) | `cplInd_nonneg_add_eq_zero_right` | — |
+| [`L14554`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14554) | `cplInd_div_pos_eq_zero` | — |
+| [`L14569`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14569) | `cplInd_two_mul_half` | — |
+| [`L14613`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14613) | `cplInd_det2_reluctance_identity` | — |
+| [`L14658`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14658) | `cplInd_coupledEnergy2_mmf_decomposition` | — |
 | [`L14696`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14696) | `invented_coupled_core_positive_definite_from_reluctance` | **Flagship Theorem 1 (`invented_coupled_core_positive_definite_from_reluctance`)**: From physical core reluctance `R_mag > 0`, winding turns `(N₁, N₂)`… |
 | [`L14791`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14791) | `invented_coupled_converter_unique_ripple_solution` | **Flagship Theorem 2 (`invented_coupled_converter_unique_ripple_solution`)**: For any non-singular coupled inductor (`det_L = L₁ L₂ - M² ≠ 0`), a ripple pair… |
 | [`L14912`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14912) | `invented_duty_invariant_zero_output_ripple_iff` | **Flagship Theorem 3 (`invented_duty_invariant_zero_output_ripple_iff`)**… |
 | [`L14971`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L14971) | `invented_reluctance_trim_zero_output_ripple_synthesis` | **Flagship Theorem 4 (`invented_reluctance_trim_zero_output_ripple_synthesis`)**: **Closed-Form Physical Turns & External Trim-Inductor Synthesis Theorem**… |
 | [`L15033`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15033) | `invented_dual_zero_input_emi_ripple_synthesis` | **Flagship Theorem 5 (`invented_dual_zero_input_emi_ripple_synthesis`)**: **Port-Dual Zero-Input-EMI Ripple Synthesis (`Δi₁ = 0 ↔ L₂ = M`)**: When… |
 | [`L15114`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15114) | `invented_two_winding_dual_zero_ripple_impossibility` | **Flagship Theorem 6 (`invented_two_winding_dual_zero_ripple_impossibility`)**: 1. **Faraday Impossibility**: For ANY two-winding parameters `(L₁, L₂, M)`… |
-| [`L15198`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15198) | `m54_threeWindingFluxEqs_at_zero_ports` | — |
-| [`L15210`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15210) | `m54_sq_add3` | — |
-| [`L15225`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15225) | `m54_coupledEnergy3_mmf_decomposition` | — |
-| [`L15291`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15291) | `m54_energy3_quadratic_form` | — |
-| [`L15354`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15354) | `m54_det3_reluctance_identity` | — |
+| [`L15198`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15198) | `cplInd_threeWindingFluxEqs_at_zero_ports` | — |
+| [`L15210`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15210) | `cplInd_sq_add3` | — |
+| [`L15225`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15225) | `cplInd_coupledEnergy3_mmf_decomposition` | — |
+| [`L15291`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15291) | `cplInd_energy3_quadratic_form` | — |
+| [`L15354`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15354) | `cplInd_det3_reluctance_identity` | — |
 | [`L15461`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15461) | `invented_three_winding_tank_core_positive_definite` | **Flagship Theorem 7 (`invented_three_winding_tank_core_positive_definite`)**: For ANY 3-winding shared reluctance core with `R_mag > 0` and positive separate… |
 | [`L15587`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15587) | `invented_three_winding_simultaneous_dual_port_zero_ripple` | **Flagship Theorem 8 (`invented_three_winding_simultaneous_dual_port_zero_ripple`)**… |
 | [`L15714`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15714) | `invented_isolated_arbitrary_ratio_three_winding_zero_ripple` | **Flagship Theorem 9 (`invented_isolated_arbitrary_ratio_three_winding_zero_ripple`)**… |
 | [`L15792`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15792) | `invented_pwm_on_off_arbitrary_duty_zero_port_ripple_trajectory` | **Flagship Theorem 10 (`invented_pwm_on_off_arbitrary_duty_zero_port_ripple_trajectory`)**… |
-| [`L15852`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15852) | `m54_energy3_midpoint_diff` | Exact general symmetric 3-winding implicit-midpoint magnetic energy increment identity (derived purely from `midpoint_quadratic_diff` and… |
+| [`L15852`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15852) | `cplInd_energy3_midpoint_diff` | Exact general symmetric 3-winding implicit-midpoint magnetic energy increment identity (derived purely from `midpoint_quadratic_diff` and… |
 | [`L15968`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L15968) | `invented_three_winding_zero_ripple_energy_conservation_and_zero_esr_loss` | **Flagship Theorem 11 (`invented_three_winding_zero_ripple_energy_conservation_and_zero_esr_loss`)**… |
 | [`L16030`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16030) | `invented_three_winding_multi_step_trajectory_conservation` | **Flagship Theorem 12 (`invented_three_winding_multi_step_trajectory_conservation`)**… |
-| [`L16076`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16076) | `m55_add_sub_add_cancel` | — |
-| [`L16084`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16084) | `m55_add_sub_sub_cancel` | — |
-| [`L16097`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16097) | `m55_eq_zero_or_ne_zero` | Constructive zero/nonzero decidability from `[DecidableRel (<)]` (zero `Classical.choice`). |
-| [`L16112`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16112) | `m55_polarization_sum` | Exact bilinear polarization identity over any `OrderedField F`: `(a + b)(c + d) + (a - b)(c - d) = 2(ac + bd)`. |
-| [`L16132`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16132) | `m55_polarization_diff` | Cross-sign bilinear polarization identity: `(a + b)(c - d) + (a - b)(c + d) = 2(ac - bd)`. |
-| [`L16142`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16142) | `m55_parallelogram_sq` | Quadratic parallelogram identity: `(a + b)^2 + (a - b)^2 = 2(a^2 + b^2)`. |
-| [`L16173`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16173) | `m55_vp_reconstruct` | — |
-| [`L16180`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16180) | `m55_vn_reconstruct` | — |
-| [`L16187`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16187) | `m55_ip_reconstruct` | — |
-| [`L16192`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16192) | `m55_in_reconstruct` | — |
-| [`L16197`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16197) | `m55_v_cm_roundtrip` | — |
-| [`L16202`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16202) | `m55_v_dm_roundtrip` | — |
-| [`L16207`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16207) | `m55_i_cm_roundtrip` | — |
-| [`L16212`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16212) | `m55_i_dm_roundtrip` | — |
-| [`L16217`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16217) | `m55_cmdm_power_orthogonality` | — |
+| [`L16076`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16076) | `cmdm_add_sub_add_cancel` | — |
+| [`L16084`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16084) | `cmdm_add_sub_sub_cancel` | — |
+| [`L16097`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16097) | `cmdm_eq_zero_or_ne_zero` | Constructive zero/nonzero decidability from `[DecidableRel (<)]` (zero `Classical.choice`). |
+| [`L16112`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16112) | `cmdm_polarization_sum` | Exact bilinear polarization identity over any `OrderedField F`: `(a + b)(c + d) + (a - b)(c - d) = 2(ac + bd)`. |
+| [`L16132`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16132) | `cmdm_polarization_diff` | Cross-sign bilinear polarization identity: `(a + b)(c - d) + (a - b)(c + d) = 2(ac - bd)`. |
+| [`L16142`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16142) | `cmdm_parallelogram_sq` | Quadratic parallelogram identity: `(a + b)^2 + (a - b)^2 = 2(a^2 + b^2)`. |
+| [`L16173`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16173) | `cmdm_vp_reconstruct` | — |
+| [`L16180`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16180) | `cmdm_vn_reconstruct` | — |
+| [`L16187`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16187) | `cmdm_ip_reconstruct` | — |
+| [`L16192`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16192) | `cmdm_in_reconstruct` | — |
+| [`L16197`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16197) | `cmdm_v_cm_roundtrip` | — |
+| [`L16202`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16202) | `cmdm_v_dm_roundtrip` | — |
+| [`L16207`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16207) | `cmdm_i_cm_roundtrip` | — |
+| [`L16212`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16212) | `cmdm_i_dm_roundtrip` | — |
+| [`L16217`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16217) | `cmdm_cmdm_power_orthogonality` | — |
 | [`L16237`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16237) | `invented_cmdm_bijection_and_power_orthogonality` | **Flagship Theorem 1 (`invented_cmdm_bijection_and_power_orthogonality`)**: Over any `OrderedField F` (zero `sqrt 2`, zero transcendental constants), the… |
-| [`L16259`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16259) | `invented_m55_cmdm_discrete_step_work_orthogonality` | **Flagship Theorem 2 (`invented_m55_cmdm_discrete_step_work_orthogonality`)**: Across any discrete implicit-midpoint time step `dt` from `(v_p0, v_n0)` to… |
-| [`L16332`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16332) | `m55_modal_asymmetry_diff_decomp` | Exact bilinear identity decomposing `(A_p * x_p - A_n * x_n) / 2` into `(CM, DM)` coordinates… |
-| [`L16355`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16355) | `m55_pair_shunt_i_dm_modal_law` | Exact modal formula for Differential-Mode shunt current on an asymmetric pair under arbitrary mixed `(CM, DM)` voltage transition `(v_p0, v_n0) → (v_p1, v_n1)`. |
-| [`L16396`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16396) | `m55_pure_cm_shunt_i_dm` | Pure Common-Mode surge (`v_p0 = v_n0 = v_cm0`, `v_p1 = v_n1 = v_cm1`, so `v_dm0 = 0, v_dm1 = 0`) specialized Differential-Mode crosstalk current formula. |
+| [`L16259`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16259) | `invented_cmdm_cmdm_discrete_step_work_orthogonality` | **Flagship Theorem 2 (`invented_cmdm_cmdm_discrete_step_work_orthogonality`)**: Across any discrete implicit-midpoint time step `dt` from `(v_p0, v_n0)` to… |
+| [`L16332`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16332) | `cmdm_modal_asymmetry_diff_decomp` | Exact bilinear identity decomposing `(A_p * x_p - A_n * x_n) / 2` into `(CM, DM)` coordinates… |
+| [`L16355`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16355) | `cmdm_pair_shunt_i_dm_modal_law` | Exact modal formula for Differential-Mode shunt current on an asymmetric pair under arbitrary mixed `(CM, DM)` voltage transition `(v_p0, v_n0) → (v_p1, v_n1)`. |
+| [`L16396`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16396) | `cmdm_pure_cm_shunt_i_dm` | Pure Common-Mode surge (`v_p0 = v_n0 = v_cm0`, `v_p1 = v_n1 = v_cm1`, so `v_dm0 = 0, v_dm1 = 0`) specialized Differential-Mode crosstalk current formula. |
 | [`L16421`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16421) | `invented_trace_asymmetry_cm_to_dm_crosstalk_iff` | **Flagship Theorem 3 (`invented_trace_asymmetry_cm_to_dm_crosstalk_iff`)**: **Parasitic Shunt Asymmetry `CM → DM` Crosstalk Law**: On a realistic PCB/cable… |
-| [`L16478`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16478) | `invented_m55_series_asymmetry_cm_to_dm_voltage_crosstalk_iff` | **Flagship Theorem 4 (`invented_m55_series_asymmetry_cm_to_dm_voltage_crosstalk_iff`)**: **Dual Series Impedance Asymmetry `CM → DM` Voltage Crosstalk Law**… |
-| [`L16603`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16603) | `m55_balun_kcl_mmf_and_tellegen` | Verification that `(i_1 = i_p_bal, i_2 = -i_n_bal, i_3 = -i_x)` satisfies exact lossless 3-winding core zero-MMF Ampere-turns, center-tap KCL, and exact… |
-| [`L16692`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16692) | `m55_signed_tap_cancel` | Exact signed cancellation key lemma: `(A_p - A_n) + k_sel * (\|A_p - A_n\| / k_tap) = 0` for all `A_p, A_n` and `k_tap > 0`! |
+| [`L16478`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16478) | `invented_cmdm_series_asymmetry_cm_to_dm_voltage_crosstalk_iff` | **Flagship Theorem 4 (`invented_cmdm_series_asymmetry_cm_to_dm_voltage_crosstalk_iff`)**: **Dual Series Impedance Asymmetry `CM → DM` Voltage Crosstalk Law**… |
+| [`L16603`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16603) | `cmdm_balun_kcl_mmf_and_tellegen` | Verification that `(i_1 = i_p_bal, i_2 = -i_n_bal, i_3 = -i_x)` satisfies exact lossless 3-winding core zero-MMF Ampere-turns, center-tap KCL, and exact… |
+| [`L16692`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16692) | `cmdm_signed_tap_cancel` | Exact signed cancellation key lemma: `(A_p - A_n) + k_sel * (\|A_p - A_n\| / k_tap) = 0` for all `A_p, A_n` and `k_tap > 0`! |
 | [`L16721`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16721) | `invented_passive_lattice_neutralizer_exact_zero_mode_conversion` | **Flagship Theorem 5 (`invented_passive_lattice_neutralizer_exact_zero_mode_conversion`)**… |
-| [`L16910`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16910) | `invented_m55_minimum_shunt_trim_capacitance_optimality` | **Flagship Theorem 6 (`invented_m55_minimum_shunt_trim_capacitance_optimality`)**: **Exact Minimum Added Direct-Shunt Trim Capacitance Theorem**: 1. The… |
-| [`L16986`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16986) | `invented_m55_balun_tap_sub_shunt_dm_loading_and_rank1_passivity` | **Flagship Theorem 7 (`invented_m55_balun_tap_sub_shunt_dm_loading_and_rank1_passivity`)**… |
+| [`L16910`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16910) | `invented_cmdm_minimum_shunt_trim_capacitance_optimality` | **Flagship Theorem 6 (`invented_cmdm_minimum_shunt_trim_capacitance_optimality`)**: **Exact Minimum Added Direct-Shunt Trim Capacitance Theorem**: 1. The… |
+| [`L16986`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L16986) | `invented_cmdm_balun_tap_sub_shunt_dm_loading_and_rank1_passivity` | **Flagship Theorem 7 (`invented_cmdm_balun_tap_sub_shunt_dm_loading_and_rank1_passivity`)**… |
 | [`L17129`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17129) | `invented_hybrid_active_cm_choke_inductance_multiplication_and_zero_dm_loading` | **Flagship Theorem 8 (`invented_hybrid_active_cm_choke_inductance_multiplication_and_zero_dm_loading`)**… |
-| [`L17231`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17231) | `invented_m55_hybrid_active_cm_choke_core_reduction_and_passivity_iff` | **Flagship Theorem 9 (`invented_m55_hybrid_active_cm_choke_core_reduction_and_passivity_iff`)**… |
-| [`L17377`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17377) | `invented_m55_complete_emc_front_end_zero_dm_corruption_and_trajectory_conservation` | **Flagship Theorem 10 (`invented_m55_complete_emc_front_end_zero_dm_corruption_and_trajectory_conservation`)**… |
-| [`L17516`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17516) | `m55_nof_abcd_series_shunt_sl2_det` | 1. **Series/Shunt `SL(2, K)` ABCD 2-Port Cascade Determinant Law (`NonOrderedField K`)**. |
-| [`L17590`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17590) | `m55_nof_zobel_gamma_section_unit_det` | 2. **Zobel Gamma-Section Unit Determinant & Reflection Zero (`NonOrderedField K`)**. |
-| [`L17628`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17628) | `m55_nof_clarke_common_mode_drift_invariance` | 3. **Clarke Common-Mode Stock-Ratio Drift Invariance (`NonOrderedField K`)**. |
-| [`L17695`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17695) | `m55_gf5_zobel_gamma_cascade_witness` | 4. **Concrete `GF5` Witness for Zobel Gamma-Section Unit Determinant & Cascade**. |
-| [`L17710`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17710) | `m55_complex_zobel_gamma_sl2_and_clarke_drift` | 5. **`ComplexExt F` Zobel Gamma `SL(2)` & Clarke Drift-Invariance Carrier Lifting**. |
+| [`L17231`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17231) | `invented_cmdm_hybrid_active_cm_choke_core_reduction_and_passivity_iff` | **Flagship Theorem 9 (`invented_cmdm_hybrid_active_cm_choke_core_reduction_and_passivity_iff`)**… |
+| [`L17377`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17377) | `invented_cmdm_complete_emc_front_end_zero_dm_corruption_and_trajectory_conservation` | **Flagship Theorem 10 (`invented_cmdm_complete_emc_front_end_zero_dm_corruption_and_trajectory_conservation`)**… |
+| [`L17516`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17516) | `cmdm_nof_abcd_series_shunt_sl2_det` | 1. **Series/Shunt `SL(2, K)` ABCD 2-Port Cascade Determinant Law (`NonOrderedField K`)**. |
+| [`L17590`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17590) | `cmdm_nof_zobel_gamma_section_unit_det` | 2. **Zobel Gamma-Section Unit Determinant & Reflection Zero (`NonOrderedField K`)**. |
+| [`L17628`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17628) | `cmdm_nof_clarke_common_mode_drift_invariance` | 3. **Clarke Common-Mode Stock-Ratio Drift Invariance (`NonOrderedField K`)**. |
+| [`L17695`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17695) | `cmdm_gf5_zobel_gamma_cascade_witness` | 4. **Concrete `GF5` Witness for Zobel Gamma-Section Unit Determinant & Cascade**. |
+| [`L17710`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17710) | `cmdm_complex_zobel_gamma_sl2_and_clarke_drift` | 5. **`ComplexExt F` Zobel Gamma `SL(2)` & Clarke Drift-Invariance Carrier Lifting**. |
 | [`L17781`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17781) | `w02_subluminal_group_velocity_from_cutoff_dispersion` | **Genuine Subluminal Group Velocity from Plasma/Waveguide Cutoff Dispersion**: From `h_disp : sq w = sq wp + c0_sq * sq k` with `0 < wp`, `0 < c0_sq`, and… |
 | [`L17878`](../../../FieldLean/Circuits/ThreePhaseAndPowerStages.lean#L17878) | `w02_minkowski_lorentz_boost_dispersion_invariance` | **Genuine `(1+1)D` Minkowski Lorentz Boost Invariance of the Wave-4-Vector**: For any subluminal boost parameter `beta` (`sq beta < 1`), wave speed `c0 ≠ 0`… |

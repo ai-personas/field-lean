@@ -4893,18 +4893,18 @@ theorem jjWeierstrass_stereographic_unit_circle_and_poles [DecidableEq F] :
 
 /-- Projective line `ℙ¹(F)` for the `c₄ = 4` Weierstrass half-angle tangent parameterization
     `t = 2 tan(φ / 2)`, with `infinity` representing the exact `φ = π` pole (`sin = 0, cos = -1`). -/
-inductive M24ProjLine (F : Type u)
+inductive JosProjLine (F : Type u)
   | finite (t : F)
   | infinity
 
 /-- Projective sine map extending `sinJ(t) = 4t / (4 + t²)` to `∞ ↦ 0` (`sin π = 0`). -/
-def m24ProjSin (p : M24ProjLine F) : F :=
+def m24ProjSin (p : JosProjLine F) : F :=
   match p with
   | .finite t => (((1 + 1) + (1 + 1)) * t) / (((1 + 1) + (1 + 1)) + sq t)
   | .infinity => 0
 
 /-- Projective cosine map extending `cosJ(t) = (4 - t²) / (4 + t²)` to `∞ ↦ -1` (`cos π = -1`). -/
-def m24ProjCos (p : M24ProjLine F) : F :=
+def m24ProjCos (p : JosProjLine F) : F :=
   match p with
   | .finite t => (((1 + 1) + (1 + 1)) - sq t) / (((1 + 1) + (1 + 1)) + sq t)
   | .infinity => -1
@@ -4912,7 +4912,7 @@ def m24ProjCos (p : M24ProjLine F) : F :=
 /-- Exact projective half-angle tangent group addition `t₁ ⊕ t₂ = 4(t₁ + t₂) / (4 - t₁ t₂)`
     (equivalent to `tan((φ₁+φ₂)/2) = (u₁+u₂)/(1-u₁u₂)` under `t = 2u`), sending the pole
     `4 - t₁ t₂ = 0` to `infinity` (`φ₁ + φ₂ = π`). -/
-def m24ProjAdd [DecidableEq F] (p₁ p₂ : M24ProjLine F) : M24ProjLine F :=
+def m24ProjAdd [DecidableEq F] (p₁ p₂ : JosProjLine F) : JosProjLine F :=
   let c4 : F := (1 + 1) + (1 + 1)
   match p₁, p₂ with
   | .finite t₁, .finite t₂ =>
@@ -4924,7 +4924,7 @@ def m24ProjAdd [DecidableEq F] (p₁ p₂ : M24ProjLine F) : M24ProjLine F :=
     if t₂ = 0 then .infinity else .finite ((-c4) / t₂)
   | .infinity, .infinity => .finite 0
 
-private theorem m24_proj_pyth (t : F) :
+private theorem jos_proj_pyth (t : F) :
     sq (m24ProjSin (.finite t)) + sq (m24ProjCos (.finite t)) = 1 := by
   dsimp only [m24ProjSin, m24ProjCos]
   let c4 : F := (1 + 1) + (1 + 1)
@@ -4975,7 +4975,7 @@ private theorem m24_proj_pyth (t : F) :
               add_comm C (-B), ← add_assoc B (-B) C, add_neg_cancel, zero_add]
         rw [h1, h2]
 
-private theorem m24_proj_add_finite_aux
+private theorem jos_proj_add_finite_aux
     (t₁ t₂ : F) (h_den : (((1 : F) + 1) + (1 + 1)) - t₁ * t₂ ≠ 0) :
     let c4 : F := (1 + 1) + (1 + 1)
     let t₁₂ : F := (c4 * (t₁ + t₂)) / (c4 - t₁ * t₂)
@@ -5183,8 +5183,8 @@ private theorem m24_proj_add_finite_aux
 
 /-- **Exact Projective Half-Angle Group Addition Law (`M24`)**:
     For ALL points `p₁, p₂ ∈ ℙ¹(F)` (including the `φ = π` pole at `infinity`). -/
-theorem m24_weierstrass_projective_group_addition_law [DecidableEq F]
-    (p₁ p₂ : M24ProjLine F) :
+theorem jos_weierstrass_projective_group_addition_law [DecidableEq F]
+    (p₁ p₂ : JosProjLine F) :
     m24ProjSin (m24ProjAdd p₁ p₂) =
       m24ProjSin p₁ * m24ProjCos p₂ + m24ProjCos p₁ * m24ProjSin p₂ ∧
     m24ProjCos (m24ProjAdd p₁ p₂) =
@@ -5328,7 +5328,7 @@ theorem m24_weierstrass_projective_group_addition_law [DecidableEq F]
           rw [hsqd]
           unfold sq
           rw [neg_sub, mul_comm (t₁ * t₁ - c4) c4, mul_sub]
-        have h_pyth := m24_proj_pyth t₁
+        have h_pyth := jos_proj_pyth t₁
         dsimp only [m24ProjSin, m24ProjCos] at h_pyth
         constructor
         · rw [h_sin_t2, h_cos_t2, mul_neg, mul_comm ((c4 - sq t₁) / (c4 + sq t₁)), neg_add_cancel]
@@ -5336,7 +5336,7 @@ theorem m24_weierstrass_projective_group_addition_law [DecidableEq F]
           change -1 = -(sq ((c4 - sq t₁) / (c4 + sq t₁)) + sq ((c4 * t₁) / (c4 + sq t₁)))
           rw [add_comm, h_pyth]
       · rw [if_neg hpole]
-        exact m24_proj_add_finite_aux t₁ t₂ hpole
+        exact jos_proj_add_finite_aux t₁ t₂ hpole
 
 /-- Emergent Josephson Cooper-pair tunneling barrier energy `U_J(φ) = E_J · (1 - cosJ φ)`
     with Josephson coupling energy `E_J = φ₀_scale · I_c` (`φ₀_scale = ℏ / (2e) = Φ₀ / (2π)`). -/
@@ -5721,7 +5721,7 @@ theorem weierstrass_antipodal_destructive_interference (I_c t : F) :
   have h_cos_even : cosW (-t) = cosW t := by unfold cosW; rw [hsq_neg]
   have h_cancel : I_c * sinW (-t) + I_c * sinW t = 0 := by
     rw [h_sin_odd, mul_neg, neg_add_cancel]
-  have hD_pos : (0 : F) < 1 + sq t := _root_.AxiomaticCircuits.m176_p04_euclid_denom_pos t
+  have hD_pos : (0 : F) < 1 + sq t := _root_.AxiomaticCircuits.nofOsc_p04_euclid_denom_pos t
   have hD_ne : 1 + sq t ≠ 0 := ne_of_gt hD_pos
   have h_lim_eq : cosW t + 1 = (1 + 1) / (1 + sq t) := by
     unfold cosW
@@ -5751,7 +5751,7 @@ theorem jj_sq_div_mul_sq (a : F) {d : F} (hd : d ≠ 0) :
     `(sinW t, cosW t)` satisfies `sq (sinW t) + sq (cosW t) = 1` identically for all `t : F`! -/
 theorem weierstrass_pythagoras (t : F) : sq (sinW t) + sq (cosW t) = 1 := by
   let D := 1 + sq t
-  have hD : D ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos t)
+  have hD : D ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.nofOsc_p04_euclid_denom_pos t)
   have hDD : D * D ≠ 0 := mul_ne_zero hD hD
   apply eq_of_mul_right_cancel hDD
   unfold sinW cosW
@@ -5791,7 +5791,7 @@ theorem weierstrass_pythagoras (t : F) : sq (sinW t) + sq (cosW t) = 1 := by
 /-- Rational barrier identity `1 - cosW t = ((1 + 1) * sq t) / (1 + sq t)`. -/
 theorem jj_one_sub_cosW (t : F) :
     1 - cosW t = ((1 + 1) * sq t) / (1 + sq t) := by
-  have hD : 1 + sq t ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos t)
+  have hD : 1 + sq t ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.nofOsc_p04_euclid_denom_pos t)
   apply eq_of_mul_right_cancel hD
   unfold cosW
   rw [sub_mul, one_mul, div_mul_cancel (1 - sq t) hD, div_mul_cancel ((1 + 1) * sq t) hD]
@@ -5805,8 +5805,8 @@ theorem jj_weierstrass_secant_factorization (t0 t1 : F) :
     (1 - cosW t1) - (1 - cosW t0) = jjWeierstrassSecant t0 t1 * (t1 - t0) := by
   let D0 := 1 + sq t0
   let D1 := 1 + sq t1
-  have hD0 : D0 ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos t0)
-  have hD1 : D1 ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos t1)
+  have hD0 : D0 ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.nofOsc_p04_euclid_denom_pos t0)
+  have hD1 : D1 ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.nofOsc_p04_euclid_denom_pos t1)
   have hD01 : D0 * D1 ≠ 0 := mul_ne_zero hD0 hD1
   rw [jj_one_sub_cosW t1, jj_one_sub_cosW t0]
   unfold jjWeierstrassSecant
@@ -5885,7 +5885,7 @@ theorem weierstrass_rational_josephson_witness :
   have h_cos1 : cosW (1 : F) = 0 := by
     unfold cosW
     rw [h_sq1, sub_self, div_eq_mul_inv, zero_mul]
-  refine ⟨_root_.AxiomaticCircuits.m176_p04_euclid_denom_pos, ⟨h_sin0, h_cos0, h_sin1, h_cos1⟩,
+  refine ⟨_root_.AxiomaticCircuits.nofOsc_p04_euclid_denom_pos, ⟨h_sin0, h_cos0, h_sin1, h_cos1⟩,
           weierstrass_pythagoras, jj_weierstrass_secant_factorization, ?_⟩
   intro phi0_scale I_c dt t0 t1 v_bar h_ac
   unfold uJosephson
@@ -8321,7 +8321,7 @@ theorem shared_260_dot_sub_right {n : Nat} (x y z : Fin n → F) :
     _ = finSum n (fun k => x k * y k) - finSum n (fun k => x k * z k) := finSum_sub n _ _
 
 omit [OrderedField F] in
-theorem m24_dot_zero_left [NonOrderedField F] {n : Nat} (x y : Fin n → F) (hx : ∀ k, x k = 0) :
+theorem jos_dot_zero_left [NonOrderedField F] {n : Nat} (x y : Fin n → F) (hx : ∀ k, x k = 0) :
     dot x y = 0 := by
   unfold dot
   calc finSum n (fun k => x k * y k)
@@ -8504,7 +8504,7 @@ theorem shared_686_weighted_sq_diff (w a b : F) :
         rw [← mul_assoc w a (b - a)]
 
 /-- Sign-free Pythagorean dissipation identity underlying Thomson's principle (valid for any `R : Fin E → F`). -/
-theorem m24_thomson_pythagorean_identity {V E : Nat}
+theorem jos_thomson_pythagorean_identity {V E : Nat}
     (G : CircuitGraph V E) (R i_true i_trial : Fin E → F) (phi : Fin V → F)
     (h_ohm : ∀ e : Fin E, R e * i_true e = coboundary G phi e)
     (h_div_eq : ∀ w : Fin V, divergence G i_trial w = divergence G i_true w) :
@@ -8550,7 +8550,7 @@ theorem emergent_thomson_minimum_joule_dissipation {V E : Nat}
     (finSum E (fun e => R e * sq (i_true e)) ≤ finSum E (fun e => R e * sq (i_trial e))) ∧
     (∀ e0 : Fin E, (0 : F) < R e0 → i_trial e0 ≠ i_true e0 →
        finSum E (fun e => R e * sq (i_true e)) < finSum E (fun e => R e * sq (i_trial e))) := by
-  have h_pyth := m24_thomson_pythagorean_identity G R i_true i_trial phi h_ohm h_div_eq
+  have h_pyth := jos_thomson_pythagorean_identity G R i_true i_trial phi h_ohm h_div_eq
   have h_term_nn : ∀ e : Fin E, (0 : F) ≤ R e * sq (i_trial e - i_true e) :=
     fun e => mul_nonneg (hR_nonneg e) (sq_nonneg (i_trial e - i_true e))
   have h_le :
@@ -8611,7 +8611,7 @@ theorem emergent_rayleigh_monotonicity_exact_gap {V E : Nat}
     finSum E (fun e => R_B e * sq (i_B e)) - finSum E (fun e => R_A e * sq (i_A e)) =
       finSum E (fun e => (R_B e - R_A e) * sq (i_B e)) +
       finSum E (fun e => R_A e * sq (i_B e - i_A e)) := by
-  have h_pyth := m24_thomson_pythagorean_identity G R_A i_A i_B phi_A h_ohm_A h_div_eq
+  have h_pyth := jos_thomson_pythagorean_identity G R_A i_A i_B phi_A h_ohm_A h_div_eq
   have h_direct :
       finSum E (fun e => R_B e * sq (i_B e)) - finSum E (fun e => R_A e * sq (i_B e)) =
         finSum E (fun e => (R_B e - R_A e) * sq (i_B e)) := by
@@ -8763,7 +8763,7 @@ theorem emergent_dirichlet_conductance_monotonicity {V E : Nat}
 
 
 
-theorem m24_hypercircle_pointwise {r g : F} (hrg : r * g = 1) (di dv : F) :
+theorem jos_hypercircle_pointwise {r g : F} (hrg : r * g = 1) (di dv : F) :
     r * sq (di - g * dv) = (r * sq di + g * sq dv) - (dv * di + dv * di) := by
   have h_g_sq : r * sq (g * dv) = g * sq dv := by
     unfold sq
@@ -8840,7 +8840,7 @@ theorem emergent_prager_synge_hypercircle {V E : Nat}
         apply finSum_congr
         intro e
         rw [h_res e]
-        exact m24_hypercircle_pointwise (h_inv e)
+        exact jos_hypercircle_pointwise (h_inv e)
           (i_trial e - i_true e) (coboundary G phi_trial e - coboundary G phi_true e)
     _ = (finSum E (fun e => R e * sq (i_trial e - i_true e)) +
          finSum E (fun e => G_e e * sq (coboundary G phi_trial e - coboundary G phi_true e))) -
@@ -8856,7 +8856,7 @@ theorem emergent_prager_synge_hypercircle {V E : Nat}
 
 /-! ### 27.6 Emergent Jacobi Maximum Power Transfer & 50% Matched-Efficiency Trade-Off -/
 
-theorem m24_four_mul_mul (a b : F) :
+theorem jos_four_mul_mul (a b : F) :
     (4 * a) * b = (a * b + a * b) + (a * b + a * b) := by
   show (((1 + 1) + (1 + 1)) * a) * b = (a * b + a * b) + (a * b + a * b)
   rw [add_mul (1 + 1) (1 + 1) a, add_mul 1 1 a, one_mul,
@@ -8867,7 +8867,7 @@ theorem shared_773_four_ab_identity (a b : F) :
   have h_sum : sq (b - a) + (4 * a) * b = sq (a + b) := by
     calc sq (b - a) + (4 * a) * b
       _ = ((sq b + sq a) - (b * a + b * a)) + ((a * b + a * b) + (a * b + a * b)) := by
-          rw [_root_.AxiomaticCircuits.shared_599_sq_sub_expand b a, m24_four_mul_mul a b]
+          rw [_root_.AxiomaticCircuits.shared_599_sq_sub_expand b a, jos_four_mul_mul a b]
       _ = ((sq a + sq b) - (a * b + a * b)) + ((a * b + a * b) + (a * b + a * b)) := by
           rw [add_comm (sq b) (sq a), mul_comm b a]
       _ = (((sq a + sq b) - (a * b + a * b)) + (a * b + a * b)) + (a * b + a * b) :=
@@ -9045,7 +9045,7 @@ section ThirdLawAndGraphClausiusModule
 
 variable {F : Type u} [OrderedField F]
 
-/-! ### Local Algebraic & Order Helpers (`m25_*`, `Init`-Only, Zero `Classical.choice`) -/
+/-! ### Local Algebraic & Order Helpers (`lorGyr_*`, `Init`-Only, Zero `Classical.choice`) -/
 
 
 
@@ -9068,7 +9068,7 @@ theorem shared_73_lt_of_mul_pos_left {a b c : F} (h : c * a < c * b) (hc : (0 : 
 
 
 
-theorem m25_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
+theorem lorGyr_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
     b / c < a ↔ b < a * c := by
   constructor
   · intro h
@@ -9084,16 +9084,16 @@ theorem m25_div_lt_iff_of_pos {a b c : F} (hc : (0 : F) < c) :
 
 
 
-theorem m25_neg_div_neg {a b : F} (hb : b ≠ 0) : (-a) / (-b) = a / b := by
+theorem lorGyr_neg_div_neg {a b : F} (hb : b ≠ 0) : (-a) / (-b) = a / b := by
   apply Eq.symm
-  apply (eq_div_iff_mul_eq (_root_.AxiomaticCircuits.shared_71_p07_m176_neg_ne_zero hb)).mpr
+  apply (eq_div_iff_mul_eq (_root_.AxiomaticCircuits.shared_71_p07_nofOsc_neg_ne_zero hb)).mpr
   rw [neg_mul, mul_div_cancel_left a hb]
 
-theorem m25_sub_div_sub_swap {a b c d : F} (hcd : c ≠ d) :
+theorem lorGyr_sub_div_sub_swap {a b c d : F} (hcd : c ≠ d) :
     (a - b) / (c - d) = (b - a) / (d - c) := by
-  have hdc : d - c ≠ 0 := shared_m25_sub_ne_zero_of_ne (fun h => hcd h.symm)
+  have hdc : d - c ≠ 0 := shared_lorGyr_sub_ne_zero_of_ne (fun h => hcd h.symm)
   rw [← neg_sub b a, ← neg_sub d c]
-  exact m25_neg_div_neg hdc
+  exact lorGyr_neg_div_neg hdc
 
 
 /-! ### Part 1: Constructive Refutation of Naive Arithmetic-Midpoint Fourier Cooling -/
@@ -9173,7 +9173,7 @@ theorem arithmetic_midpoint_fourier_closed_form
     (eq_div_iff_mul_eq h_denom_ne).mpr h_lin
   have h_lt_iff : T1 < 0 ↔ 2 * C_th * T0 < dt * G_th * (T0 - 2 * T_amb) := by
     rw [h_T1]
-    refine Iff.trans (shared_m25_div_lt_zero_iff_of_pos h_denom_pos) ?_
+    refine Iff.trans (shared_lorGyr_div_lt_zero_iff_of_pos h_denom_pos) ?_
     constructor
     · intro hneg
       have hpos : (0 : F) < dt * G_th * (T0 - 2 * T_amb) - 2 * C_th * T0 := by
@@ -9403,13 +9403,13 @@ def logMeanBoltzmann [DecidableEq F] (T_ref : F) (exp : F → F) (u0 u1 : F) : F
   if u1 = u0 then tempBoltzmann T_ref exp u0
   else (tempBoltzmann T_ref exp u1 - tempBoltzmann T_ref exp u0) / (u1 - u0)
 
-theorem m25_tempBoltzmann_strict_mono {T_ref : F} {exp : F → F}
+theorem lorGyr_tempBoltzmann_strict_mono {T_ref : F} {exp : F → F}
     (hexp : BoltzmannExpLaw exp) (hTref : (0 : F) < T_ref) {u0 u1 : F} (h : u0 < u1) :
     tempBoltzmann T_ref exp u0 < tempBoltzmann T_ref exp u1 := by
   unfold tempBoltzmann
   exact mul_lt_mul_of_pos_left (hexp.strict_mono u0 u1 h) hTref
 
-theorem m25_tempBoltzmann_geom_sq {T_ref : F} {exp : F → F}
+theorem lorGyr_tempBoltzmann_geom_sq {T_ref : F} {exp : F → F}
     (hexp : HomomorphicBoltzmannExpLaw exp) (u0 u1 : F) :
     tempBoltzmann T_ref exp u0 * tempBoltzmann T_ref exp u1 =
       sq (tempBoltzmann T_ref exp ((u0 + u1) / 2)) := by
@@ -9424,7 +9424,7 @@ theorem m25_tempBoltzmann_geom_sq {T_ref : F} {exp : F → F}
     _ = (T_ref * exp ((u0 + u1) / 2)) * (T_ref * exp ((u0 + u1) / 2)) :=
         mul_mul_mul_comm T_ref T_ref _ _
 
-theorem m25_am_sq_sub_gm_sq (T0 T1 : F) :
+theorem lorGyr_am_sq_sub_gm_sq (T0 T1 : F) :
     sq ((T0 + T1) / 2) - T0 * T1 = sq ((T1 - T0) / 2) := by
   apply eq_of_mul_right_cancel four_ne_zero
   have h_sq_div2_4 : ∀ x : F, sq (x / 2) * 4 = sq x := by
@@ -9508,7 +9508,7 @@ theorem emergent_boltzmann_third_law_positivity [DecidableEq F]
     | isFalse hne =>
       have hne' : u0 ≠ u1 := fun h => hne h.symm
       rw [if_neg hne, if_neg hne']
-      exact m25_sub_div_sub_swap hne
+      exact lorGyr_sub_div_sub_swap hne
   have hL_pos : (0 : F) < logMeanBoltzmann T_ref exp u0 u1 := by
     unfold logMeanBoltzmann
     cases (inferInstance : Decidable (u1 = u0)) with
@@ -9519,16 +9519,16 @@ theorem emergent_boltzmann_third_law_positivity [DecidableEq F]
       rw [if_neg hne]
       cases OrderedField.lt_trichotomy u0 u1 with
       | inl hlt =>
-        have hT_lt := m25_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hlt
+        have hT_lt := lorGyr_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hlt
         exact div_pos (sub_pos_of_lt hT_lt) (sub_pos_of_lt hlt)
       | inr hrest =>
         cases hrest with
         | inl heq => exact False.elim (hne heq.symm)
         | inr hgt =>
-          rw [m25_sub_div_sub_swap hne]
-          have hT_gt := m25_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hgt
+          rw [lorGyr_sub_div_sub_swap hne]
+          have hT_gt := lorGyr_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hgt
           exact div_pos (sub_pos_of_lt hT_gt) (sub_pos_of_lt hgt)
-  have h_geom := m25_tempBoltzmann_geom_sq (T_ref := T_ref) hexp u0 u1
+  have h_geom := lorGyr_tempBoltzmann_geom_sq (T_ref := T_ref) hexp u0 u1
   have h_am_gm :
       tempBoltzmann T_ref exp ((u0 + u1) / 2) ≤
         (tempBoltzmann T_ref exp u0 + tempBoltzmann T_ref exp u1) / 2 := by
@@ -9547,7 +9547,7 @@ theorem emergent_boltzmann_third_law_positivity [DecidableEq F]
           _ = (A * A - A * G) + (A * G - G * G) := by rw [mul_comm G A]
           _ = A * A - G * G := sub_add_sub_cancel (A * A) (A * G) (G * G)
       rw [h1, ← h_geom]
-      exact m25_am_sq_sub_gm_sq _ _
+      exact lorGyr_am_sq_sub_gm_sq _ _
     have h_prod_nn : (0 : F) ≤ (A - G) * (A + G) := by
       rw [h_diff_sq]
       exact sq_nonneg _
@@ -9598,10 +9598,10 @@ theorem emergent_logMean_strict_sandwich [DecidableEq F]
     exact h1
   have h_high : logMeanBoltzmann T_ref exp u0 u1 < tempBoltzmann T_ref exp u1 := by
     rw [h_unfold]
-    apply (m25_div_lt_iff_of_pos hdu_pos).mpr
+    apply (lorGyr_div_lt_iff_of_pos hdu_pos).mpr
     have hndu_ne : u0 - u1 ≠ 0 := by
       rw [← neg_sub u1 u0]
-      exact _root_.AxiomaticCircuits.shared_71_p07_m176_neg_ne_zero hdu_ne
+      exact _root_.AxiomaticCircuits.shared_71_p07_nofOsc_neg_ne_zero hdu_ne
     have h_tan_neg : 1 + (u0 - u1) < exp (u0 - u1) := hexp.tangent_ineq (u0 - u1) hndu_ne
     have hm := mul_lt_mul_of_pos_left h_tan_neg hT1_pos
     have h_prod : tempBoltzmann T_ref exp u1 * exp (u0 - u1) = tempBoltzmann T_ref exp u0 := by
@@ -9627,7 +9627,7 @@ theorem emergent_logMean_strict_sandwich [DecidableEq F]
       (emergent_boltzmann_third_law_positivity hexp.toHomomorphicBoltzmannExpLaw hTref ((u0 + u1) / 2) u0 u1).1
     have hA_pos : (0 : F) < A := div_pos (add_pos hT0_pos hT1_pos) two_pos
     have hsum_pos : (0 : F) < A + G := add_pos hA_pos hG_pos
-    have hT_lt := m25_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref h_lt
+    have hT_lt := lorGyr_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref h_lt
     have hhalf_pos : (0 : F) < (tempBoltzmann T_ref exp u1 - tempBoltzmann T_ref exp u0) / 2 :=
       div_pos (sub_pos_of_lt hT_lt) two_pos
     have h_diff_sq :
@@ -9639,8 +9639,8 @@ theorem emergent_logMean_strict_sandwich [DecidableEq F]
           _ = (A * A - G * A) + (A * G - G * G) := by rw [sub_mul, sub_mul]
           _ = (A * A - A * G) + (A * G - G * G) := by rw [mul_comm G A]
           _ = A * A - G * G := sub_add_sub_cancel (A * A) (A * G) (G * G)
-      rw [h1, ← m25_tempBoltzmann_geom_sq hexp.toHomomorphicBoltzmannExpLaw u0 u1]
-      exact m25_am_sq_sub_gm_sq _ _
+      rw [h1, ← lorGyr_tempBoltzmann_geom_sq hexp.toHomomorphicBoltzmannExpLaw u0 u1]
+      exact lorGyr_am_sq_sub_gm_sq _ _
     have h_prod_pos : (0 : F) < (A - G) * (A + G) := by
       rw [h_diff_sq]
       exact sq_pos_of_ne_zero (ne_of_gt hhalf_pos)
@@ -9665,7 +9665,7 @@ theorem emergent_logMean_minF_maxF_sandwich [DecidableEq F]
   cases OrderedField.lt_trichotomy u0 u1 with
   | inl hlt =>
     have hs := emergent_logMean_strict_sandwich hexp hTref hlt
-    have hT_lt := m25_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hlt
+    have hT_lt := lorGyr_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hlt
     have hmin :
         minF (tempBoltzmann T_ref exp u0) (tempBoltzmann T_ref exp u1) =
           tempBoltzmann T_ref exp u0 := by
@@ -9687,7 +9687,7 @@ theorem emergent_logMean_minF_maxF_sandwich [DecidableEq F]
       have hs := emergent_logMean_strict_sandwich hexp hTref hgt
       have hsymm :=
         (emergent_boltzmann_third_law_positivity hexp.toHomomorphicBoltzmannExpLaw hTref u0 u1 u0).2.2.1
-      have hT_gt := m25_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hgt
+      have hT_gt := lorGyr_tempBoltzmann_strict_mono hexp.toBoltzmannExpLaw hTref hgt
       have hmin :
           minF (tempBoltzmann T_ref exp u0) (tempBoltzmann T_ref exp u1) =
             tempBoltzmann T_ref exp u1 := by
@@ -9907,7 +9907,7 @@ theorem emergent_geometric_logarithmic_mean_inequality [DecidableEq F]
   have h_sq_lt :
       tempBoltzmann T_ref exp u0 * tempBoltzmann T_ref exp u1 <
         sq (logMeanBoltzmann T_ref exp u0 u1) := by
-    rw [m25_tempBoltzmann_geom_sq hexp u0 u1]
+    rw [lorGyr_tempBoltzmann_geom_sq hexp u0 u1]
     unfold sq
     have hG_pos :=
       (emergent_boltzmann_third_law_positivity hexp hTref ((u0 + u1) / 2) u0 u1).1
@@ -9990,7 +9990,7 @@ theorem emergent_full_geom_log_arith_mean_hierarchy [DecidableEq F]
           add_comm (-1) (exp (2 * d)), ← sub_eq_add_neg] at h2
       exact h2
     rw [hL_eq, hA_eq]
-    apply (m25_div_lt_iff_of_pos h2d_pos).mpr
+    apply (lorGyr_div_lt_iff_of_pos h2d_pos).mpr
     have h_rhs_cancel :
         ((Ta * (1 + exp (2 * d))) / 2) * (2 * d) = Ta * ((1 + exp (2 * d)) * d) := by
       rw [← mul_assoc ((Ta * (1 + exp (2 * d))) / 2) 2 d,
@@ -10037,7 +10037,7 @@ theorem boltzmann_dSDeviceStep_exact_state_diff [DecidableEq F]
       unfold logMeanBoltzmann at hp
       rw [if_neg hne] at hp
       exact hp
-    have hdu_ne : u1 - u0 ≠ 0 := shared_m25_sub_ne_zero_of_ne hne
+    have hdu_ne : u1 - u0 ≠ 0 := shared_lorGyr_sub_ne_zero_of_ne hne
     apply Eq.symm
     apply (eq_div_iff_mul_eq (ne_of_gt hL_pos)).mpr
     calc ((tempBoltzmann T_ref exp u1 - tempBoltzmann T_ref exp u0) / (u1 - u0)) *
@@ -10074,7 +10074,7 @@ theorem boltzmann_trajectory_entropy_state_function [DecidableEq F]
     _ = C_th * finSum N (fun k => u (k.val + 1) - u k.val) := (mul_finSum N C_th _).symm
     _ = C_th * (u N - u 0) := by rw [_root_.AxiomaticCircuits.shared_364_finSum_telescope_sub N u]
 
-theorem m25_step_clausius_decomp
+theorem lorGyr_step_clausius_decomp
     {C_th T0 T1 T_ln T_amb dt G_th Q_diss : F}
     (h_evol : C_th * (T1 - T0) = Q_diss - qSinkStep dt G_th T_ln T_amb)
     (hTln : (0 : F) < T_ln) (hTamb : (0 : F) < T_amb) :
@@ -10179,7 +10179,7 @@ theorem emergent_clausius_1854_multi_reservoir_cycle [DecidableEq F]
         (T_ln k) - (Q_in_from_amb k / T_amb k) = sigma_gen k := by
     intro k
     rw [hQ_in k, _root_.AxiomaticCircuits.ord_neg_div, sub_eq_add_neg, neg_neg]
-    exact m25_step_clausius_decomp (h_evol k) (hTln_pos k) (hTamb k)
+    exact lorGyr_step_clausius_decomp (h_evol k) (hTln_pos k) (hTamb k)
   have h_sum_id : finSum N (fun k => Q_in_from_amb k / T_amb k) = -(finSum N sigma_gen) := by
     have h1 :
         finSum N sigma_gen =
@@ -10231,7 +10231,7 @@ theorem emergent_clausius_1854_multi_reservoir_cycle [DecidableEq F]
       | inr hFp =>
         have h_num : (0 : F) < dt k0 * G_th k0 * sq (T_ln k0 - T_amb k0) :=
           OrderedField.mul_pos (OrderedField.mul_pos hFp.1 hFp.2.1)
-            (sq_pos_of_ne_zero (shared_m25_sub_ne_zero_of_ne hFp.2.2))
+            (sq_pos_of_ne_zero (shared_lorGyr_sub_ne_zero_of_ne hFp.2.2))
         exact add_pos_of_nonneg_of_pos h1
           (div_pos h_num (OrderedField.mul_pos (hTln_pos k0) (hTamb k0)))
     have h_sum_pos : (0 : F) < finSum N sigma_gen :=
@@ -10290,7 +10290,7 @@ theorem emergent_clausius_1854_cyclic_state_function_theorem [DecidableEq F]
 
 /-! ### Part 4: Arbitrary-Graph Inter-Node Fourier Clausius Second Law via Discrete Green-Gauss -/
 
-theorem m25_inv_potential_edge_entropy {Ts Td dt Ge : F}
+theorem lorGyr_inv_potential_edge_entropy {Ts Td dt Ge : F}
     (hTs : Ts ≠ 0) (hTd : Td ≠ 0) :
     ((-(1 / Ts)) - (-(1 / Td))) * (dt * (Ge * (Ts - Td))) =
       (dt * Ge * sq (Ts - Td)) / (Ts * Td) := by
@@ -10383,7 +10383,7 @@ theorem emergent_thermal_graph_fourier_clausius_second_law
             apply finSum_congr
             intro e
             rw [hq e]
-            exact m25_inv_potential_edge_entropy
+            exact lorGyr_inv_potential_edge_entropy
               (ne_of_gt (hT (G_th.src e))) (ne_of_gt (hT (G_th.dst e)))
           rw [h_edge_eq]
   have h_edge_nn : ∀ e : Fin E_th, (0 : F) ≤ edge_entropy e := by
@@ -10421,7 +10421,7 @@ theorem emergent_thermal_graph_fourier_clausius_second_law
       unfold edge_entropy coboundary
       have h_num : (0 : F) < dt * G_edge e0 * sq (T_ln (G_th.src e0) - T_ln (G_th.dst e0)) :=
         OrderedField.mul_pos (OrderedField.mul_pos hdt_pos hGe0)
-          (sq_pos_of_ne_zero (shared_m25_sub_ne_zero_of_ne hT_ne))
+          (sq_pos_of_ne_zero (shared_lorGyr_sub_ne_zero_of_ne hT_ne))
       exact div_pos h_num (OrderedField.mul_pos (hT (G_th.src e0)) (hT (G_th.dst e0)))
     have h_sum_pos : (0 : F) < finSum E_th edge_entropy :=
       finSum_pos_of_pos_at E_th edge_entropy h_edge_nn e0 h_e0_pos
@@ -10624,7 +10624,7 @@ def teHeatColdAbsorbed (dt Pi_C G_th R T_H T_C i : F) : F :=
   -(teHeatCold dt Pi_C G_th R T_H T_C i)
 
 
-theorem m26_eq_neg_iff_add_eq_zero {a b : F} : a = -b ↔ a + b = 0 := by
+theorem qetm_eq_neg_iff_add_eq_zero {a b : F} : a = -b ↔ a + b = 0 := by
   constructor
   · intro h
     rw [h]
@@ -10640,7 +10640,7 @@ theorem m26_eq_neg_iff_add_eq_zero {a b : F} : a = -b ↔ a + b = 0 := by
 
 
 
-theorem m26_sub_sub_cancel_mid (a b c d : F) :
+theorem qetm_sub_sub_cancel_mid (a b c d : F) :
     ((a + b) - c) - ((d + b) + c) = (a - d) - (c + c) := by
   have h1 : (a + b) - (d + b) = a - d := by
     calc (a + b) - (d + b)
@@ -10658,11 +10658,11 @@ theorem m26_sub_sub_cancel_mid (a b c d : F) :
         rw [← sub_eq_add_neg (a + b) (d + b), ← neg_add c c, ← sub_eq_add_neg]
     _ = (a - d) - (c + c) := by rw [h1]
 
-theorem m26_te_heat_diff (dt Pi_H Pi_C G_th R T_H T_C i : F) :
+theorem qetm_te_heat_diff (dt Pi_H Pi_C G_th R T_H T_C i : F) :
     teHeatHot dt Pi_H G_th R T_H T_C i - teHeatCold dt Pi_C G_th R T_H T_C i =
       dt * ((Pi_H - Pi_C) * i - R * sq i) := by
   unfold teHeatHot teHeatCold
-  rw [← mul_sub, m26_sub_sub_cancel_mid, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half, ← sub_mul]
+  rw [← mul_sub, qetm_sub_sub_cancel_mid, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half, ← sub_mul]
 
 /-- **Theorem 29.1 (`emergent_kelvin_first_relation_iff`)**:
     Emergent Lord Kelvin First Thermoelectric Relation from First-Law Energy Conservation:
@@ -10689,7 +10689,7 @@ theorem emergent_kelvin_first_relation_iff
       (teHeatHot dt Pi_H G_th R T_H T_C i - teHeatCold dt Pi_C G_th R T_H T_C i) +
         dt * (teVoltage R alpha_S T_H T_C i * i) =
         dt * ((Pi_H - Pi_C - alpha_S * (T_H - T_C)) * i) := by
-    rw [m26_te_heat_diff, h_vi, ← mul_add,
+    rw [qetm_te_heat_diff, h_vi, ← mul_add,
         sub_add_sub_cancel ((Pi_H - Pi_C) * i) (R * sq i) ((alpha_S * (T_H - T_C)) * i),
         ← sub_mul]
   refine ⟨h_res, ?_⟩
@@ -10699,7 +10699,7 @@ theorem emergent_kelvin_first_relation_iff
     have h_sum0 :
         (teHeatHot dt Pi_H G_th R T_H T_C i - teHeatCold dt Pi_C G_th R T_H T_C i) +
           dt * (teVoltage R alpha_S T_H T_C i * i) = 0 :=
-      m26_eq_neg_iff_add_eq_zero.mp h_bal
+      qetm_eq_neg_iff_add_eq_zero.mp h_bal
     rw [h_res] at h_sum0
     have h_prod0 : (Pi_H - Pi_C - alpha_S * (T_H - T_C)) * i = 0 := by
       apply _root_.AxiomaticCircuits.shared_737_eq_of_mul_left_cancel hdt
@@ -10709,21 +10709,21 @@ theorem emergent_kelvin_first_relation_iff
       rw [h_prod0, zero_mul]
     exact sub_eq_zero_iff.mp h_diff0
   · intro h_kelvin1
-    apply m26_eq_neg_iff_add_eq_zero.mpr
+    apply qetm_eq_neg_iff_add_eq_zero.mpr
     rw [h_res, sub_eq_zero_iff.mpr h_kelvin1, zero_mul, mul_zero]
 
 /-- Unconditional First-Law thermoelectric energy balance (`Q_H - Q_C = W_gen`) for ALL `dt` and `i`
     whenever Lord Kelvin's First Relation `Pi_H - Pi_C = alpha_S * (T_H - T_C)` holds. -/
-theorem m26_first_law_of_kelvin_first
+theorem qetm_first_law_of_kelvin_first
     {Pi_H Pi_C alpha_S T_H T_C : F} (dt G_th R i : F)
     (h_k1 : Pi_H - Pi_C = alpha_S * (T_H - T_C)) :
     teHeatHot dt Pi_H G_th R T_H T_C i - teHeatCold dt Pi_C G_th R T_H T_C i =
       -(dt * (teVoltage R alpha_S T_H T_C i * i)) := by
-  apply m26_eq_neg_iff_add_eq_zero.mpr
+  apply qetm_eq_neg_iff_add_eq_zero.mpr
   have h_res := (emergent_kelvin_first_relation_iff dt Pi_H Pi_C G_th R alpha_S T_H T_C i).1
   rw [h_res, sub_eq_zero_iff.mpr h_k1, zero_mul, mul_zero]
 
-theorem m26_div_left_mul_two_prod {T_C T_H : F} (X : F) (hTC : T_C ≠ 0) :
+theorem qetm_div_left_mul_two_prod {T_C T_H : F} (X : F) (hTC : T_C ≠ 0) :
     (X / T_C) * (2 * (T_C * T_H)) = (X * 2) * T_H := by
   calc (X / T_C) * (2 * (T_C * T_H))
     _ = (X / T_C) * (T_C * (2 * T_H)) := by
@@ -10732,7 +10732,7 @@ theorem m26_div_left_mul_two_prod {T_C T_H : F} (X : F) (hTC : T_C ≠ 0) :
     _ = X * (2 * T_H) := by rw [div_mul_cancel X hTC]
     _ = (X * 2) * T_H := (mul_assoc X 2 T_H).symm
 
-theorem m26_div_right_mul_two_prod {T_C T_H : F} (Y : F) (hTH : T_H ≠ 0) :
+theorem qetm_div_right_mul_two_prod {T_C T_H : F} (Y : F) (hTH : T_H ≠ 0) :
     (Y / T_H) * (2 * (T_C * T_H)) = (Y * 2) * T_C := by
   calc (Y / T_H) * (2 * (T_C * T_H))
     _ = (Y / T_H) * (T_H * (2 * T_C)) := by
@@ -10741,7 +10741,7 @@ theorem m26_div_right_mul_two_prod {T_C T_H : F} (Y : F) (hTH : T_H ≠ 0) :
     _ = Y * (2 * T_C) := by rw [div_mul_cancel Y hTH]
     _ = (Y * 2) * T_C := (mul_assoc Y 2 T_C).symm
 
-theorem m26_add_sub_sub_rearrange (p q r s : F) :
+theorem qetm_add_sub_sub_rearrange (p q r s : F) :
     (p + q) - (r - s) = (p - r) + (q + s) := by
   calc (p + q) - (r - s)
     _ = (p + q) + ((-r) + s) := by
@@ -10751,7 +10751,7 @@ theorem m26_add_sub_sub_rearrange (p q r s : F) :
 
 /-- Master denominator-cleared thermoelectric entropy polynomial identity for arbitrary `Pi_H, Pi_C`:
     `teEntropyUniv * (2 * (T_C * T_H)) = dt * ((2 * ((Pi_C * T_H - Pi_H * T_C) * i) + 2 * (G_th * sq (T_H - T_C))) + (R * sq i) * (T_H + T_C))`. -/
-theorem m26_te_entropy_mul_two_prod
+theorem qetm_te_entropy_mul_two_prod
     (dt Pi_H Pi_C G_th R T_H T_C i : F)
     (hTC : T_C ≠ 0) (hTH : T_H ≠ 0) :
     teEntropyUniv dt Pi_H Pi_C G_th R T_H T_C i * (2 * (T_C * T_H)) =
@@ -10808,7 +10808,7 @@ theorem m26_te_entropy_mul_two_prod
         (teHeatHot dt Pi_H G_th R T_H T_C i / T_H) * (2 * (T_C * T_H)) := sub_mul _ _ _
     _ = (teHeatCold dt Pi_C G_th R T_H T_C i * 2) * T_H -
         (teHeatHot dt Pi_H G_th R T_H T_C i * 2) * T_C := by
-        rw [m26_div_left_mul_two_prod _ hTC, m26_div_right_mul_two_prod _ hTH]
+        rw [qetm_div_left_mul_two_prod _ hTC, qetm_div_right_mul_two_prod _ hTH]
     _ = (dt * ((a + g) * 2 + j)) * T_H - (dt * ((b + g) * 2 - j)) * T_C := by
         rw [hQC2, hQH2]
     _ = dt * (((a + g) * 2 + j) * T_H - ((b + g) * 2 - j) * T_C) := by
@@ -10816,7 +10816,7 @@ theorem m26_te_entropy_mul_two_prod
     _ = dt * ((((a + g) * 2) * T_H + j * T_H) - (((b + g) * 2) * T_C - j * T_C)) := by
         rw [add_mul ((a + g) * 2) j T_H, sub_mul ((b + g) * 2) j T_C]
     _ = dt * ((((a + g) * 2) * T_H - ((b + g) * 2) * T_C) + (j * T_H + j * T_C)) := by
-        rw [m26_add_sub_sub_rearrange]
+        rw [qetm_add_sub_sub_rearrange]
     _ = dt * ((2 * ((Pi_C * T_H - Pi_H * T_C) * i) + 2 * (G_th * sq (T_H - T_C))) +
               j * (T_H + T_C)) := by
         rw [h_pelt_four, ← mul_add j T_H T_C]
@@ -10854,7 +10854,7 @@ theorem emergent_kelvin_second_relation_clausius_sufficiency
   have h_lhs_mul :
       teEntropyUniv dt Pi_H Pi_C G_th R T_H T_C i * (2 * (T_C * T_H)) =
         (dt * R * sq i) * (T_H + T_C) + 2 * (dt * G_th * sq (T_H - T_C)) := by
-    rw [m26_te_entropy_mul_two_prod dt Pi_H Pi_C G_th R T_H T_C i hTC_ne hTH_ne,
+    rw [qetm_te_entropy_mul_two_prod dt Pi_H Pi_C G_th R T_H T_C i hTC_ne hTH_ne,
         h_onsager_cancel, zero_mul, mul_zero, zero_add]
     calc dt * (2 * (G_th * sq (T_H - T_C)) + (R * sq i) * (T_H + T_C))
       _ = dt * ((R * sq i) * (T_H + T_C) + 2 * (G_th * sq (T_H - T_C))) := by
@@ -10917,7 +10917,7 @@ theorem emergent_kelvin_second_relation_clausius_sufficiency
 /-- Strict positivity of thermoelectric universe entropy production (`0 < teEntropyUniv`) under
     Lord Kelvin's Second Relation whenever `0 < dt` and either Ohmic dissipation (`0 < R ∧ i ≠ 0`)
     or Fourier thermal-shunt conduction (`0 < G_th ∧ T_H ≠ T_C`) is active. -/
-theorem m26_te_entropy_strict_pos
+theorem qetm_te_entropy_strict_pos
     {Pi_H Pi_C alpha_S T_H T_C dt G_th R i : F}
     (hPiH : Pi_H = alpha_S * T_H) (hPiC : Pi_C = alpha_S * T_C)
     (hTH : (0 : F) < T_H) (hTC : (0 : F) < T_C)
@@ -11030,7 +11030,7 @@ theorem emergent_kelvin_second_relation_clausius_demon_necessity
   have h_ent_mul :
       teEntropyUniv dt Pi_H Pi_C 0 R T_H T_C i_demon * (2 * (T_C * T_H)) =
         -((dt * sq M) / D) := by
-    rw [m26_te_entropy_mul_two_prod dt Pi_H Pi_C 0 R T_H T_C i_demon hTC_ne hTH_ne,
+    rw [qetm_te_entropy_mul_two_prod dt Pi_H Pi_C 0 R T_H T_C i_demon hTC_ne hTH_ne,
         h_anomaly, zero_mul, mul_zero, add_zero, h_quad_collapse,
         mul_neg, div_eq_mul_inv (sq M) D, ← mul_assoc dt (sq M) (inv D),
         ← div_eq_mul_inv (dt * sq M) D]
@@ -11150,7 +11150,7 @@ theorem emergent_thermoelectric_carnot_efficiency_bound
   let Q_C := teHeatCold dt Pi_C G_th R T_H T_C i
   let dS  := teEntropyUniv dt Pi_H Pi_C G_th R T_H T_C i
   have h_wgen_eq : W_gen = Q_H - Q_C :=
-    (m26_first_law_of_kelvin_first dt G_th R i h_k1).symm
+    (qetm_first_law_of_kelvin_first dt G_th R i h_k1).symm
   have h_win_eq : W_in = Q_C - Q_H := by
     calc W_in
       _ = -W_gen := (neg_neg W_in).symm
@@ -11191,7 +11191,7 @@ theorem emergent_thermoelectric_carnot_efficiency_bound
         W_gen < ((T_H - T_C) / T_H) * Q_H := by
     intro hdt_pos h_act
     have h_dS_pos : (0 : F) < dS :=
-      m26_te_entropy_strict_pos hPiH hPiC hTH hTC hdt_pos hR hG h_act
+      qetm_te_entropy_strict_pos hPiH hPiC hTH hTC hdt_pos hR hG h_act
     apply lt_of_sub_pos
     rw [h_gap]
     exact OrderedField.mul_pos hTC h_dS_pos
@@ -11291,7 +11291,7 @@ theorem emergent_peltier_carnot_cop_bound
       | Or.inl hJ => Or.inl hJ
       | Or.inr hG_pos => Or.inr ⟨hG_pos, hT_ne⟩
     have h_dS_pos : (0 : F) < dS :=
-      m26_te_entropy_strict_pos hPiH hPiC hTH hTC hdt_pos hR hG h_act_full
+      qetm_te_entropy_strict_pos hPiH hPiC hTH hTC hdt_pos hR hG h_act_full
     apply lt_of_sub_pos
     rw [h_gap]
     exact OrderedField.mul_pos h_coeff_pos h_dS_pos
@@ -11588,7 +11588,7 @@ variable {F : Type u} [OrderedField F]
 
 
 /-- Local helper: exact 3-term cyclic difference cancellation `((A - B) + (C - A)) + (B - C) = 0`. -/
-theorem m27_cyclic_three_sub_zero (A B C : F) :
+theorem lortel_cyclic_three_sub_zero (A B C : F) :
     ((A - B) + (C - A)) + (B - C) = 0 := by
   rw [add_comm (A - B) (C - A), sub_add_sub_cancel C A B, sub_add_sub_cancel C B C, sub_self]
 
@@ -11597,13 +11597,13 @@ theorem shared_20_neg_sub_neg (a b : F) : (-a) - (-b) = -(a - b) := by
   rw [sub_eq_add_neg (-a) (-b), neg_neg b, add_comm (-a) b, ← sub_eq_add_neg b a, neg_sub a b]
 
 /-- Local helper: 3-component vector difference `((a1 + b1) + c1) - ((a0 + b0) + c0)`. -/
-theorem m27_three_sub_decomp (a1 b1 c1 a0 b0 c0 : F) :
+theorem lortel_three_sub_decomp (a1 b1 c1 a0 b0 c0 : F) :
     ((a1 + b1) + c1) - ((a0 + b0) + c0) = ((a1 - a0) + (b1 - b0)) + (c1 - c0) := by
   rw [← sub_add_sub_comm (a1 + b1) (a0 + b0) c1 c0,
       ← sub_add_sub_comm a1 a0 b1 b0]
 
 /-- Local helper: 3-component pairwise sum zip `((d1 + d2) + d3) + ((q1 + q2) + q3)`. -/
-theorem m27_three_add_pair (d1 d2 d3 q1 q2 q3 : F) :
+theorem lortel_three_add_pair (d1 d2 d3 q1 q2 q3 : F) :
     ((d1 + d2) + d3) + ((q1 + q2) + q3) = ((d1 + q1) + (d2 + q2)) + (d3 + q3) := by
   rw [add_add_add_comm (d1 + d2) d3 (q1 + q2) q3,
       add_add_add_comm d1 d2 q1 q2]
@@ -11668,10 +11668,10 @@ theorem emergent_yee3d_div_curl_zero
         _root_.AxiomaticCircuits.shared_928_sub_sub_sub_comm
           (Ex x (y + 1) (z + 1)) (Ex x y (z + 1)) (Ex x (y + 1) z) (Ex x y z)]
   rw [h_bx, h_by, h_bz]
-  exact m27_cyclic_three_sub_zero dxyEz dxzEy dyzEx
+  exact lortel_cyclic_three_sub_zero dxyEz dxzEy dyzEx
 
 /-- Local helper: linearity of `yee3dDiv` over vector field subtraction. -/
-theorem m27_yee3dDiv_sub
+theorem lortel_yee3dDiv_sub
     (Ax1 Ay1 Az1 Ax0 Ay0 Az0 : Nat → Nat → Nat → F) (x y z : Nat) :
     yee3dDiv Ax1 Ay1 Az1 x y z - yee3dDiv Ax0 Ay0 Az0 x y z =
       yee3dDiv
@@ -11679,7 +11679,7 @@ theorem m27_yee3dDiv_sub
         (fun i j k => Ay1 i j k - Ay0 i j k)
         (fun i j k => Az1 i j k - Az0 i j k) x y z := by
   unfold yee3dDiv
-  rw [m27_three_sub_decomp,
+  rw [lortel_three_sub_decomp,
       _root_.AxiomaticCircuits.shared_928_sub_sub_sub_comm (Ax1 (x + 1) y z) (Ax1 x y z) (Ax0 (x + 1) y z) (Ax0 x y z),
       _root_.AxiomaticCircuits.shared_928_sub_sub_sub_comm (Ay1 x (y + 1) z) (Ay1 x y z) (Ay0 x (y + 1) z) (Ay0 x y z),
       _root_.AxiomaticCircuits.shared_928_sub_sub_sub_comm (Az1 x y (z + 1)) (Az1 x y z) (Az0 x y (z + 1)) (Az0 x y z)]
@@ -11703,7 +11703,7 @@ theorem emergent_yee3d_magnetic_monopole_invariance
     yee3dDiv Bx1 By1 Bz1 x y z = yee3dDiv Bx0 By0 Bz0 x y z ∧
     (yee3dDiv Bx0 By0 Bz0 x y z = 0 → yee3dDiv Bx1 By1 Bz1 x y z = 0) := by
   have h_diff_zero : yee3dDiv Bx1 By1 Bz1 x y z - yee3dDiv Bx0 By0 Bz0 x y z = 0 := by
-    rw [m27_yee3dDiv_sub Bx1 By1 Bz1 Bx0 By0 Bz0 x y z]
+    rw [lortel_yee3dDiv_sub Bx1 By1 Bz1 Bx0 By0 Bz0 x y z]
     unfold yee3dDiv
     dsimp only
     rw [h_faraday_x (x + 1) y z, h_faraday_x x y z,
@@ -11857,7 +11857,7 @@ theorem emergent_yee3d_dual_div_curl_zero
           (Hx (x + 1) (y + 1) (z + 1)) (Hx (x + 1) y (z + 1))
           (Hx (x + 1) (y + 1) z) (Hx (x + 1) y z)]
   rw [h1, h2, h3]
-  exact m27_cyclic_three_sub_zero dxyHz dxzHy dyzHx
+  exact lortel_cyclic_three_sub_zero dxyHz dxzHy dyzHx
 
 /-- **Theorem 30.2d (`emergent_yee3d_charge_continuity`)**:
     From 3D discrete Ampère-Maxwell (`dD + dt * J = dt * dualCurl3D H`) and 3D discrete Coulomb-Gauss
@@ -11888,7 +11888,7 @@ theorem emergent_yee3d_charge_continuity
              (Jz (x + 1) (y + 1) (z + 1) - Jz (x + 1) (y + 1) z)) = 0
   rw [mul_add dt, mul_add dt,
       mul_sub dt, mul_sub dt, mul_sub dt,
-      m27_three_add_pair,
+      lortel_three_add_pair,
       sub_add_sub_comm (dDx (x + 1) (y + 1) (z + 1)) (dDx x (y + 1) (z + 1))
         (dt * Jx (x + 1) (y + 1) (z + 1)) (dt * Jx x (y + 1) (z + 1)),
       sub_add_sub_comm (dDy (x + 1) (y + 1) (z + 1)) (dDy (x + 1) y (z + 1))
@@ -11916,7 +11916,7 @@ theorem emergent_yee3d_charge_continuity
 /-! ### 30.3 3D Yee Cell Weber-Kohlrausch Transverse-Aspect Cancellation -/
 
 /-- Local helper: transverse geometric aspect cancellation `((a * c) / b) * ((c * b) / a) = sq c`. -/
-theorem m27_aspect_cancel {a b : F} (c : F) (ha : a ≠ 0) (hb : b ≠ 0) :
+theorem lortel_aspect_cancel {a b : F} (c : F) (ha : a ≠ 0) (hb : b ≠ 0) :
     ((a * c) / b) * ((c * b) / a) = sq c := by
   have h1 : (a * c) / b = (a * inv b) * c := by
     rw [div_eq_mul_inv, mul_assoc a c (inv b), mul_comm c (inv b), ← mul_assoc]
@@ -11960,7 +11960,7 @@ theorem yee3d_cubic_cell_weber_kohlrausch_scaling
     show (eps * ((dy * dz) / dx)) * (mu0 * ((dz * dx) / dy)) = (mu0 * eps) * sq dz
     rw [mul_mul_mul_comm eps ((dy * dz) / dx) mu0 ((dz * dx) / dy),
         mul_comm eps mu0,
-        m27_aspect_cancel dz hdy_ne hdx_ne]
+        lortel_aspect_cancel dz hdy_ne hdx_ne]
   have h_prod_pos : (0 : F) < (mu0 * eps) * sq dz :=
     OrderedField.mul_pos (OrderedField.mul_pos h_mu0 h_eps) (sq_pos_of_ne_zero hdz_ne)
   have h_z_pos : (0 : F) < Ly / Cx := div_pos hLy hCx
@@ -11999,7 +11999,7 @@ def yee3dVoxelEnergy (Cx Cy Cz Lx Ly Lz Ex Ey Ez Hx Hy Hz : F) : F :=
   (((Lx * sq Hx) / 2 + (Ly * sq Hy) / 2) + (Lz * sq Hz) / 2)
 
 /-- Local helper: single magnetic-axis Implicit-Midpoint Faraday work decomposition. -/
-theorem m27_faraday_axis_step
+theorem lortel_faraday_axis_step
     (L dt H0 H1 H_bar Ea Ea_up Eb Eb_up : F)
     (h_mid : H_bar = (H0 + H1) / (1 + 1))
     (h_faraday : L * (H1 - H0) = -(dt * ((Ea_up - Ea) - (Eb_up - Eb)))) :
@@ -12025,7 +12025,7 @@ theorem m27_faraday_axis_step
         rw [add_mul, sub_mul, sub_mul]
 
 /-- Local helper: single electric-axis Implicit-Midpoint Ampère-Maxwell + Ohm + port work decomposition. -/
-theorem m27_ampere_axis_step
+theorem lortel_ampere_axis_step
     (C G dt E0 E1 E_bar Ha Ha_dn Hb Hb_dn J_port : F)
     (h_mid : E_bar = (E0 + E1) / (1 + 1))
     (h_ampere : C * (E1 - E0) = dt * (((Ha - Ha_dn) - (Hb - Hb_dn)) + J_port - G * E_bar)) :
@@ -12065,7 +12065,7 @@ theorem m27_ampere_axis_step
   rw [h_diff, sub_add_cancel]
 
 /-- Local helper: interior voxel `E × H` cross-term cancellation into opposite face Poynting fluxes. -/
-theorem m27_face_poynting_pair (a m b c n d : F) :
+theorem lortel_face_poynting_pair (a m b c n d : F) :
     ((a - m) + (m - b)) + ((n - c) + (d - n)) = (a - c) - (b - d) := by
   rw [sub_add_sub_cancel a m b,
       add_comm (n - c) (d - n),
@@ -12076,7 +12076,7 @@ theorem m27_face_poynting_pair (a m b c n d : F) :
 
 /-- Local helper: 12-term Fubini grouping of the 6 Ampère and 6 Faraday curl-product terms
     into the 3 spatial face-normal axes ($x$, $y$, $z$). -/
-theorem m27_rearrange_twelve (a1 a2 a3 a4 a5 a6 f1 f2 f3 f4 f5 f6 : F) :
+theorem lortel_rearrange_twelve (a1 a2 a3 a4 a5 a6 f1 f2 f3 f4 f5 f6 : F) :
     (((a1 + a2) + (a3 + a4)) + (a5 + a6)) + (((f1 + f2) + (f3 + f4)) + (f5 + f6)) =
       (((a4 + f5) + (a5 + f4)) + ((a6 + f1) + (a1 + f6))) + ((a2 + f3) + (a3 + f2)) := by
   repeat rw [add_assoc]
@@ -12183,17 +12183,17 @@ theorem emergent_yee3d_voxel_poynting_step
   let f5 := Ey_bar * Hz_bar - Ey_E * Hz_bar
   let f6 := Ex_N * Hz_bar - Ex_bar * Hz_bar
   have hFx : dLx = dt * (f1 + f2) :=
-    m27_faraday_axis_step Lx dt Hx0 Hx1 Hx_bar Ez_bar Ez_N Ey_bar Ey_T h_Hx_bar h_faraday_x
+    lortel_faraday_axis_step Lx dt Hx0 Hx1 Hx_bar Ez_bar Ez_N Ey_bar Ey_T h_Hx_bar h_faraday_x
   have hFy : dLy = dt * (f3 + f4) :=
-    m27_faraday_axis_step Ly dt Hy0 Hy1 Hy_bar Ex_bar Ex_T Ez_bar Ez_E h_Hy_bar h_faraday_y
+    lortel_faraday_axis_step Ly dt Hy0 Hy1 Hy_bar Ex_bar Ex_T Ez_bar Ez_E h_Hy_bar h_faraday_y
   have hFz : dLz = dt * (f5 + f6) :=
-    m27_faraday_axis_step Lz dt Hz0 Hz1 Hz_bar Ey_bar Ey_E Ex_bar Ex_N h_Hz_bar h_faraday_z
+    lortel_faraday_axis_step Lz dt Hz0 Hz1 Hz_bar Ey_bar Ey_E Ex_bar Ex_N h_Hz_bar h_faraday_z
   have hAx : dCx + dt * qx = dt * (a1 + a2) + dt * (Ex_bar * Jx_port) :=
-    m27_ampere_axis_step Cx Gx dt Ex0 Ex1 Ex_bar Hz_bar Hz_S Hy_bar Hy_B Jx_port h_Ex_bar h_ampere_x
+    lortel_ampere_axis_step Cx Gx dt Ex0 Ex1 Ex_bar Hz_bar Hz_S Hy_bar Hy_B Jx_port h_Ex_bar h_ampere_x
   have hAy : dCy + dt * qy = dt * (a3 + a4) + dt * (Ey_bar * Jy_port) :=
-    m27_ampere_axis_step Cy Gy dt Ey0 Ey1 Ey_bar Hx_bar Hx_B Hz_bar Hz_W Jy_port h_Ey_bar h_ampere_y
+    lortel_ampere_axis_step Cy Gy dt Ey0 Ey1 Ey_bar Hx_bar Hx_B Hz_bar Hz_W Jy_port h_Ey_bar h_ampere_y
   have hAz : dCz + dt * qz = dt * (a5 + a6) + dt * (Ez_bar * Jz_port) :=
-    m27_ampere_axis_step Cz Gz dt Ez0 Ez1 Ez_bar Hy_bar Hy_W Hx_bar Hx_S Jz_port h_Ez_bar h_ampere_z
+    lortel_ampere_axis_step Cz Gz dt Ez0 Ez1 Ez_bar Hy_bar Hy_W Hx_bar Hx_S Jz_port h_Ez_bar h_ampere_z
   have h_ediff : E_vox_1 - E_vox_0 = ((dCx + dCy) + dCz) + ((dLx + dLy) + dLz) := by
     unfold E_vox_1 E_vox_0 yee3dVoxelEnergy
     rw [← sub_add_sub_comm
@@ -12201,7 +12201,7 @@ theorem emergent_yee3d_voxel_poynting_step
           (((Cx * sq Ex0) / 2 + (Cy * sq Ey0) / 2) + (Cz * sq Ez0) / 2)
           (((Lx * sq Hx1) / 2 + (Ly * sq Hy1) / 2) + (Lz * sq Hz1) / 2)
           (((Lx * sq Hx0) / 2 + (Ly * sq Hy0) / 2) + (Lz * sq Hz0) / 2),
-        m27_three_sub_decomp, m27_three_sub_decomp]
+        lortel_three_sub_decomp, lortel_three_sub_decomp]
   have h_qsplit : Q_vox_joule = (dt * qx + dt * qy) + dt * qz := by
     unfold Q_vox_joule
     rw [mul_add, mul_add]
@@ -12213,17 +12213,17 @@ theorem emergent_yee3d_voxel_poynting_step
   have h_curl_cancel :
       (((a1 + a2) + (a3 + a4)) + (a5 + a6)) + (((f1 + f2) + (f3 + f4)) + (f5 + f6)) =
         ((Sx_W - Sx_E) + (Sy_S - Sy_N)) + (Sz_B - Sz_T) := by
-    rw [m27_rearrange_twelve a1 a2 a3 a4 a5 a6 f1 f2 f3 f4 f5 f6]
+    rw [lortel_rearrange_twelve a1 a2 a3 a4 a5 a6 f1 f2 f3 f4 f5 f6]
     have hx : (a4 + f5) + (a5 + f4) = Sx_W - Sx_E :=
-      m27_face_poynting_pair
+      lortel_face_poynting_pair
         (Ey_bar * Hz_W) (Ey_bar * Hz_bar) (Ey_E * Hz_bar)
         (Ez_bar * Hy_W) (Ez_bar * Hy_bar) (Ez_E * Hy_bar)
     have hy : (a6 + f1) + (a1 + f6) = Sy_S - Sy_N :=
-      m27_face_poynting_pair
+      lortel_face_poynting_pair
         (Ez_bar * Hx_S) (Ez_bar * Hx_bar) (Ez_N * Hx_bar)
         (Ex_bar * Hz_S) (Ex_bar * Hz_bar) (Ex_N * Hz_bar)
     have hz : (a2 + f3) + (a3 + f2) = Sz_B - Sz_T :=
-      m27_face_poynting_pair
+      lortel_face_poynting_pair
         (Ex_bar * Hy_B) (Ex_bar * Hy_bar) (Ex_T * Hy_bar)
         (Ey_bar * Hx_B) (Ey_bar * Hx_bar) (Ey_T * Hx_bar)
     rw [hx, hy, hz]
@@ -12233,7 +12233,7 @@ theorem emergent_yee3d_voxel_poynting_step
     _ = (((dCx + dCy) + dCz) + ((dt * qx + dt * qy) + dt * qz)) + ((dLx + dLy) + dLz) :=
         _root_.AxiomaticCircuits.shared_40_p187a_add_right_comm _ _ _
     _ = (((dCx + dt * qx) + (dCy + dt * qy)) + (dCz + dt * qz)) + ((dLx + dLy) + dLz) := by
-        rw [m27_three_add_pair dCx dCy dCz (dt * qx) (dt * qy) (dt * qz)]
+        rw [lortel_three_add_pair dCx dCy dCz (dt * qx) (dt * qy) (dt * qz)]
     _ = (((dt * (a1 + a2) + dt * (Ex_bar * Jx_port)) +
           (dt * (a3 + a4) + dt * (Ey_bar * Jy_port))) +
          (dt * (a5 + a6) + dt * (Ez_bar * Jz_port))) +
@@ -12242,7 +12242,7 @@ theorem emergent_yee3d_voxel_poynting_step
     _ = (((dt * (a1 + a2) + dt * (a3 + a4)) + dt * (a5 + a6)) +
          ((dt * (Ex_bar * Jx_port) + dt * (Ey_bar * Jy_port)) + dt * (Ez_bar * Jz_port))) +
         ((dt * (f1 + f2) + dt * (f3 + f4)) + dt * (f5 + f6)) := by
-        rw [← m27_three_add_pair
+        rw [← lortel_three_add_pair
               (dt * (a1 + a2)) (dt * (a3 + a4)) (dt * (a5 + a6))
               (dt * (Ex_bar * Jx_port)) (dt * (Ey_bar * Jy_port)) (dt * (Ez_bar * Jz_port))]
     _ = (((dt * (a1 + a2) + dt * (a3 + a4)) + dt * (a5 + a6)) +
@@ -12262,7 +12262,7 @@ theorem emergent_yee3d_voxel_poynting_step
 
 omit [OrderedField F] in
 /-- Local helper: triple `finSum` congruence over `Fin Nx × Fin Ny × Fin Nz`. -/
-theorem m27_finSum3_congr [NonOrderedField F] {Nx Ny Nz : Nat}
+theorem lortel_finSum3_congr [NonOrderedField F] {Nx Ny Nz : Nat}
     {f g : Fin Nx → Fin Ny → Fin Nz → F}
     (h : ∀ ix iy iz, f ix iy iz = g ix iy iz) :
     finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f ix iy iz))) =
@@ -12271,7 +12271,7 @@ theorem m27_finSum3_congr [NonOrderedField F] {Nx Ny Nz : Nat}
 
 omit [OrderedField F] in
 /-- Local helper: triple `finSum` of zero is zero. -/
-theorem m27_finSum3_zero [NonOrderedField F] (Nx Ny Nz : Nat) :
+theorem lortel_finSum3_zero [NonOrderedField F] (Nx Ny Nz : Nat) :
     finSum Nx (fun (_ : Fin Nx) => finSum Ny (fun (_ : Fin Ny) => finSum Nz (fun (_ : Fin Nz) => (0 : F)))) = 0 := by
   calc finSum Nx (fun (_ : Fin Nx) => finSum Ny (fun (_ : Fin Ny) => finSum Nz (fun (_ : Fin Nz) => (0 : F))))
     _ = finSum Nx (fun (_ : Fin Nx) => finSum Ny (fun (_ : Fin Ny) => (0 : F))) :=
@@ -12281,7 +12281,7 @@ theorem m27_finSum3_zero [NonOrderedField F] (Nx Ny Nz : Nat) :
     _ = 0 := finSum_zero Nx
 
 /-- Local helper: triple `finSum` distributes over addition. -/
-theorem m27_finSum3_add (Nx Ny Nz : Nat) (f g : Fin Nx → Fin Ny → Fin Nz → F) :
+theorem lortel_finSum3_add (Nx Ny Nz : Nat) (f g : Fin Nx → Fin Ny → Fin Nz → F) :
     finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f ix iy iz + g ix iy iz))) =
       finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f ix iy iz))) +
       finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => g ix iy iz))) := by
@@ -12298,7 +12298,7 @@ theorem m27_finSum3_add (Nx Ny Nz : Nat) (f g : Fin Nx → Fin Ny → Fin Nz →
         finSum_add Nx _ _
 
 /-- Local helper: triple `finSum` distributes over subtraction. -/
-theorem m27_finSum3_sub (Nx Ny Nz : Nat) (f g : Fin Nx → Fin Ny → Fin Nz → F) :
+theorem lortel_finSum3_sub (Nx Ny Nz : Nat) (f g : Fin Nx → Fin Ny → Fin Nz → F) :
     finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f ix iy iz - g ix iy iz))) =
       finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f ix iy iz))) -
       finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => g ix iy iz))) := by
@@ -12315,7 +12315,7 @@ theorem m27_finSum3_sub (Nx Ny Nz : Nat) (f g : Fin Nx → Fin Ny → Fin Nz →
         finSum_sub Nx _ _
 
 /-- Local helper: triple `finSum` non-negativity. -/
-theorem m27_finSum3_nonneg (Nx Ny Nz : Nat) (f : Fin Nx → Fin Ny → Fin Nz → F)
+theorem lortel_finSum3_nonneg (Nx Ny Nz : Nat) (f : Fin Nx → Fin Ny → Fin Nz → F)
     (hf : ∀ ix iy iz, (0 : F) ≤ f ix iy iz) :
     (0 : F) ≤ finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f ix iy iz))) :=
   finSum_nonneg Nx _ (fun ix =>
@@ -12323,7 +12323,7 @@ theorem m27_finSum3_nonneg (Nx Ny Nz : Nat) (f : Fin Nx → Fin Ny → Fin Nz �
       finSum_nonneg Nz _ (fun iz => hf ix iy iz)))
 
 /-- Local helper: 3D Fubini + 1D telescoping along $z$ (`0` Bottom wall minus `Nz` Top wall). -/
-theorem m27_finSum3_telescope_z (Nx Ny Nz : Nat) (dt : F) (Sz : Nat → Nat → Nat → F) :
+theorem lortel_finSum3_telescope_z (Nx Ny Nz : Nat) (dt : F) (Sz : Nat → Nat → Nat → F) :
     finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
       dt * (Sz ix.val iy.val iz.val - Sz ix.val iy.val (iz.val + 1))))) =
     finSum Nx (fun ix => finSum Ny (fun iy =>
@@ -12339,7 +12339,7 @@ theorem m27_finSum3_telescope_z (Nx Ny Nz : Nat) (dt : F) (Sz : Nat → Nat → 
         rw [yee2d_finSum_telescope Nz (fun z => Sz ix.val iy.val z)]
 
 /-- Local helper: 3D Fubini + 1D telescoping along $y$ (`0` South wall minus `Ny` North wall). -/
-theorem m27_finSum3_telescope_y (Nx Ny Nz : Nat) (dt : F) (Sy : Nat → Nat → Nat → F) :
+theorem lortel_finSum3_telescope_y (Nx Ny Nz : Nat) (dt : F) (Sy : Nat → Nat → Nat → F) :
     finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
       dt * (Sy ix.val iy.val iz.val - Sy ix.val (iy.val + 1) iz.val)))) =
     finSum Nx (fun ix => finSum Nz (fun iz =>
@@ -12356,7 +12356,7 @@ theorem m27_finSum3_telescope_y (Nx Ny Nz : Nat) (dt : F) (Sy : Nat → Nat → 
         rw [yee2d_finSum_telescope Ny (fun y => Sy ix.val y iz.val)]
 
 /-- Local helper: 3D Fubini + 1D telescoping along $x$ (`0` West wall minus `Nx` East wall). -/
-theorem m27_finSum3_telescope_x (Nx Ny Nz : Nat) (dt : F) (Sx : Nat → Nat → Nat → F) :
+theorem lortel_finSum3_telescope_x (Nx Ny Nz : Nat) (dt : F) (Sx : Nat → Nat → Nat → F) :
     finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
       dt * (Sx ix.val iy.val iz.val - Sx (ix.val + 1) iy.val iz.val)))) =
     finSum Ny (fun iy => finSum Nz (fun iz =>
@@ -12598,26 +12598,26 @@ theorem emergent_yee3d_volume_poynting_balance
       finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
         (e1 ix iy iz - e0 ix iy iz) + qj ix iy iz))) =
         (E_vol_1 - E_vol_0) + Q_joule3D := by
-    rw [m27_finSum3_add Nx Ny Nz (fun ix iy iz => e1 ix iy iz - e0 ix iy iz) qj,
-        m27_finSum3_sub Nx Ny Nz e1 e0]
+    rw [lortel_finSum3_add Nx Ny Nz (fun ix iy iz => e1 ix iy iz - e0 ix iy iz) qj,
+        lortel_finSum3_sub Nx Ny Nz e1 e0]
     rfl
   have h_rhs :
       finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
         ((fx ix iy iz + fy ix iy iz) + fz ix iy iz) + wp ix iy iz))) =
         Phi_6walls + W_port3D := by
-    rw [m27_finSum3_add Nx Ny Nz (fun ix iy iz => (fx ix iy iz + fy ix iy iz) + fz ix iy iz) wp,
-        m27_finSum3_add Nx Ny Nz (fun ix iy iz => fx ix iy iz + fy ix iy iz) fz,
-        m27_finSum3_add Nx Ny Nz fx fy,
-        m27_finSum3_telescope_x Nx Ny Nz dt Sx,
-        m27_finSum3_telescope_y Nx Ny Nz dt Sy,
-        m27_finSum3_telescope_z Nx Ny Nz dt Sz]
+    rw [lortel_finSum3_add Nx Ny Nz (fun ix iy iz => (fx ix iy iz + fy ix iy iz) + fz ix iy iz) wp,
+        lortel_finSum3_add Nx Ny Nz (fun ix iy iz => fx ix iy iz + fy ix iy iz) fz,
+        lortel_finSum3_add Nx Ny Nz fx fy,
+        lortel_finSum3_telescope_x Nx Ny Nz dt Sx,
+        lortel_finSum3_telescope_y Nx Ny Nz dt Sy,
+        lortel_finSum3_telescope_z Nx Ny Nz dt Sz]
     rfl
   calc (E_vol_1 - E_vol_0) + Q_joule3D
     _ = finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
           (e1 ix iy iz - e0 ix iy iz) + qj ix iy iz))) := h_lhs.symm
     _ = finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
           ((fx ix iy iz + fy ix iy iz) + fz ix iy iz) + wp ix iy iz))) :=
-        m27_finSum3_congr h_vox_all
+        lortel_finSum3_congr h_vox_all
     _ = Phi_6walls + W_port3D := h_rhs
 
 /-! ### 30.6 Passive 6-Wall Silver-Müller Radiation Damping & Full-Wave Corollaries -/
@@ -12625,7 +12625,7 @@ theorem emergent_yee3d_volume_poynting_balance
 /-- Local helper: Silver-Müller opposite-wall pair flux identity
     `dt * ((e1 * (-(yW * e1)) - e2 * (yW * e2)) - ((zE * h1) * h1 - (-(zE * h2)) * h2))`
     `= -(dt * (yW * (sq e1 + sq e2) + zE * (sq h1 + sq h2)))`. -/
-theorem m27_silver_muller_wall_pair (dt yW zE e1 e2 h1 h2 : F) :
+theorem lortel_silver_muller_wall_pair (dt yW zE e1 e2 h1 h2 : F) :
     dt * ((e1 * (-(yW * e1)) - e2 * (yW * e2)) -
           ((zE * h1) * h1 - (-(zE * h2)) * h2)) =
       -(dt * (yW * (sq e1 + sq e2) + zE * (sq h1 + sq h2))) := by
@@ -12763,7 +12763,7 @@ theorem emergent_yee3d_radiation_damped_volume_balance
                      (Ey_bar Nx iy.val iz.val * yee3dShiftX Hz_W0 Hz_bar Nx iy.val iz.val -
                       Ez_bar Nx iy.val iz.val * yee3dShiftX Hy_W0 Hy_bar Nx iy.val iz.val)) = _
           rw [hw.1, hw.2, he.1, he.2]
-          exact m27_silver_muller_wall_pair dt _ _ _ _ _ _
+          exact lortel_silver_muller_wall_pair dt _ _ _ _ _ _
       _ = -(finSum Ny (fun iy => finSum Nz (fun iz =>
             dt * (Y_rad_W iy.val iz.val *
                     (sq (Ey_bar 0 iy.val iz.val) + sq (Ez_bar 0 iy.val iz.val)) +
@@ -12802,7 +12802,7 @@ theorem emergent_yee3d_radiation_damped_volume_balance
                      (Ez_bar ix.val Ny iz.val * yee3dShiftY Hx_S0 Hx_bar ix.val Ny iz.val -
                       Ex_bar ix.val Ny iz.val * yee3dShiftY Hz_S0 Hz_bar ix.val Ny iz.val)) = _
           rw [hs.1, hs.2, hn.1, hn.2]
-          exact m27_silver_muller_wall_pair dt _ _ _ _ _ _
+          exact lortel_silver_muller_wall_pair dt _ _ _ _ _ _
       _ = -(finSum Nx (fun ix => finSum Nz (fun iz =>
             dt * (Y_rad_S ix.val iz.val *
                     (sq (Ez_bar ix.val 0 iz.val) + sq (Ex_bar ix.val 0 iz.val)) +
@@ -12841,7 +12841,7 @@ theorem emergent_yee3d_radiation_damped_volume_balance
                      (Ex_bar ix.val iy.val Nz * yee3dShiftZ Hy_B0 Hy_bar ix.val iy.val Nz -
                       Ey_bar ix.val iy.val Nz * yee3dShiftZ Hx_B0 Hx_bar ix.val iy.val Nz)) = _
           rw [hb.1, hb.2, ht.1, ht.2]
-          exact m27_silver_muller_wall_pair dt _ _ _ _ _ _
+          exact lortel_silver_muller_wall_pair dt _ _ _ _ _ _
       _ = -(finSum Nx (fun ix => finSum Ny (fun iy =>
             dt * (Y_rad_B ix.val iy.val *
                     (sq (Ex_bar ix.val iy.val 0) + sq (Ey_bar ix.val iy.val 0)) +
@@ -12919,7 +12919,7 @@ theorem emergent_yee3d_volume_energy_and_joule_nonneg
     exact mul_nonneg (mul_nonneg hm (sq_nonneg u)) h_inv2
   constructor
   · unfold yee3dVolumeEnergy yee3dVoxelEnergy
-    apply m27_finSum3_nonneg Nx Ny Nz
+    apply lortel_finSum3_nonneg Nx Ny Nz
     intro ix iy iz
     have hlc := h_lc_nn ix.val iy.val iz.val ix.isLt iy.isLt iz.isLt
     exact add_nonneg
@@ -12930,7 +12930,7 @@ theorem emergent_yee3d_volume_energy_and_joule_nonneg
         (add_nonneg (h_half_nn hlc.2.2.2.1) (h_half_nn hlc.2.2.2.2.1))
         (h_half_nn hlc.2.2.2.2.2))
   · unfold yee3dVolumeJouleHeat
-    apply m27_finSum3_nonneg Nx Ny Nz
+    apply lortel_finSum3_nonneg Nx Ny Nz
     intro ix iy iz
     have hg := h_g_nn ix.val iy.val iz.val ix.isLt iy.isLt iz.isLt
     exact mul_nonneg h_dt
@@ -13175,10 +13175,10 @@ theorem emergent_yee3d_two_port_work_collapse
                 Ey_bar ix.val iy.val iz.val * Jy_port ix.val iy.val iz.val) +
                Ez_bar ix.val iy.val iz.val * Jz_port ix.val iy.val iz.val))))
     _ = finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz =>
-          f1 ix iy iz + f2 ix iy iz))) := m27_finSum3_congr h_vox
+          f1 ix iy iz + f2 ix iy iz))) := lortel_finSum3_congr h_vox
     _ = finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f1 ix iy iz))) +
         finSum Nx (fun ix => finSum Ny (fun iy => finSum Nz (fun iz => f2 ix iy iz))) :=
-        m27_finSum3_add Nx Ny Nz f1 f2
+        lortel_finSum3_add Nx Ny Nz f1 f2
     _ = dt * (Ez_bar x1.val y1.val z1.val * i_C1) + dt * (Ez_bar x2.val y2.val z2.val * i_C2) := by
         rw [emergent_yee3d_finSum3_ite_eq Nx Ny Nz x1 y1 z1
               (fun ix iy iz => dt * (Ez_bar ix.val iy.val iz.val * i_C1)),
@@ -13304,11 +13304,11 @@ theorem emergent_yee3d_radiation_damped_two_cap_accounting
                   Gy ix.val iy.val iz.val * sq (Ey_bar ix.val iy.val iz.val)) +
                  Gz ix.val iy.val iz.val * sq (Ez_bar ix.val iy.val iz.val)))))
       _ = finSum Nx (fun _ => finSum Ny (fun _ => finSum Nz (fun _ => (0 : F)))) := by
-          apply m27_finSum3_congr
+          apply lortel_finSum3_congr
           intro ix iy iz
           have hl := h_lossless ix.val iy.val iz.val
           rw [hl.1, hl.2.1, hl.2.2, zero_mul, zero_mul, zero_mul, add_zero, add_zero, mul_zero]
-      _ = 0 := m27_finSum3_zero Nx Ny Nz
+      _ = 0 := lortel_finSum3_zero Nx Ny Nz
   have h_wport :
       yee3dVolumePortWork Nx Ny Nz dt Ex_bar Ey_bar Ez_bar Jx_port Jy_port Jz_port =
         dt * (vC1_bar * i_C1) + dt * (vC2_bar * i_C2) := by
@@ -13343,7 +13343,7 @@ theorem emergent_yee3d_radiation_damped_two_cap_accounting
   let P := dt * (vC1_bar * i_C1) + dt * (vC2_bar * i_C2)
   have h_tot_bal :
       ((E_C1_1 + E_C2_1 + E_vol_1) - (E_C1_0 + E_C2_0 + E_vol_0)) + 0 + Q_rad3D = 0 := by
-    rw [add_zero, m27_three_sub_decomp E_C1_1 E_C2_1 E_vol_1 E_C1_0 E_C2_0 E_vol_0,
+    rw [add_zero, lortel_three_sub_decomp E_C1_1 E_C2_1 E_vol_1 E_C1_0 E_C2_0 E_vol_0,
         h_c1_diff, h_c2_diff, ← neg_add, add_assoc (-P) (E_vol_1 - E_vol_0) Q_rad3D,
         h_vol_step, neg_add_cancel P]
   have h_decay :=
@@ -13374,14 +13374,14 @@ section SharedKernelDedup
 
 section
 variable {F : Type u} [OrderedField F]
-/-- Helper (`m38_eq_zero_of_mul_right`): `a * k = 0` with `k ≠ 0` forces `a = 0` constructively. -/
-theorem m38_eq_zero_of_mul_right {a k : F} (hk : k ≠ 0) (h : a * k = 0) : a = 0 :=
+/-- Helper (`manRow_eq_zero_of_mul_right`): `a * k = 0` with `k ≠ 0` forces `a = 0` constructively. -/
+theorem manRow_eq_zero_of_mul_right {a k : F} (hk : k ≠ 0) (h : a * k = 0) : a = 0 :=
   eq_of_mul_right_cancel hk (h.trans (zero_mul k).symm)
 end
 
 section
 variable {F : Type u} [OrderedField F]
-theorem m40_ite_add (p : Prop) [inst : Decidable p] (a b : F) :
+theorem kronYd_ite_add (p : Prop) [inst : Decidable p] (a b : F) :
     (if p then a + b else (0 : F)) = (if p then a else 0) + (if p then b else 0) := by
   cases inst with
   | isFalse _ => exact (add_zero (0 : F)).symm
@@ -13392,7 +13392,7 @@ section
 variable {F : Type u} [OrderedField F]
 /-- Exact vanishing `(v_1 - v_2) + (v_2 - v_3) + (v_3 - v_1) = 0` of any closed 3-node
     potential-difference coboundary around a static-flux capacitive triangle. -/
-theorem m113_triangle_node_coboundary_kvl_zero (v1 v2 v3 : F) :
+theorem spanQ_triangle_node_coboundary_kvl_zero (v1 v2 v3 : F) :
     (v1 - v2) + (v2 - v3) + (v3 - v1) = 0 := by
   calc ((v1 - v2) + (v2 - v3)) + (v3 - v1)
     _ = (v1 - v3) + (v3 - v1) := by rw [sub_add_sub_cancel v1 v2 v3]
@@ -13402,7 +13402,7 @@ end
 
 section
 variable {F : Type u} [OrderedField F]
-/-- Helper (`m67_eq_zero_of_mul_pos_left`): `0 < a` and `a * x = 0` imply `x = 0`. -/
+/-- Helper (`negFst_eq_zero_of_mul_pos_left`): `0 < a` and `a * x = 0` imply `x = 0`. -/
 theorem shared_283_eq_zero_of_mul_pos_left {a x : F} (ha : (0 : F) < a) (h : a * x = 0) :
     x = 0 := by
   apply eq_of_mul_right_cancel (ne_of_gt ha)
@@ -13466,7 +13466,7 @@ end
 
 section
 variable {F : Type u} [OrderedField F]
-/-- Helper (`m37_absF_lt_iff`): `absF x < c ↔ (-c < x ∧ x < c)` constructively via `[DecidableRel]`. -/
+/-- Helper (`foster_absF_lt_iff`): `absF x < c ↔ (-c < x ∧ x < c)` constructively via `[DecidableRel]`. -/
 theorem shared_632_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (x c : F) :
     absF x < c ↔ (-c < x ∧ x < c) := by
   constructor
@@ -13516,11 +13516,11 @@ theorem shared_632_absF_lt_iff [DecidableRel (fun a b : F => a < b)] (x c : F) :
       exact h.2
 end
 
-theorem m90_cross_mul_le_div {F : Type u} [OrderedField F]
+theorem olsen_cross_mul_le_div {F : Type u} [OrderedField F]
     {a b c d : F} (hb : (0 : F) < b) (hd : (0 : F) < d) (h : a * d ≤ c * b) :
     a / b ≤ c / d := by
   cases (le_iff_lt_or_eq (a * d) (c * b)).mp h with
-  | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m90_cross_mul_lt_div hb hd hlt)
+  | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.olsen_cross_mul_lt_div hb hd hlt)
   | inr heq =>
       have h_eq : a / b = c / d := by
         apply Eq.symm
@@ -13586,7 +13586,7 @@ end
 
 section
 variable {F : Type u} [OrderedField F]
-/-- **Theorem 98.15 (`m98_divergence_add`)**: Additivity of discrete divergence `∂₁(i + j) = ∂₁ i + ∂₁ j`. -/
+/-- **Theorem 98.15 (`gHodge_divergence_add`)**: Additivity of discrete divergence `∂₁(i + j) = ∂₁ i + ∂₁ j`. -/
 theorem shared_903_divergence_add {V E : Nat} (G : CircuitGraph V E)
     (i j : Fin E → F) (w : Fin V) :
     divergence G (fun e => i e + j e) w = divergence G i w + divergence G j w := by
@@ -13607,7 +13607,7 @@ end
 section
 variable {F : Type u} [OrderedField F]
 /-- Anticommutation phase non-degeneracy: `-1 ≠ +1` in every `OrderedField F` (characteristic zero). -/
-theorem m112_neg_one_ne_one : -(1 : F) ≠ (1 : F) := by
+theorem gkpGyr_neg_one_ne_one : -(1 : F) ≠ (1 : F) := by
   intro h
   have h2 : (0 : F) = 2 := by
     calc (0 : F)

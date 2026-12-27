@@ -91,7 +91,7 @@ theorem b02_gf5_clarke_exact_bijection (xa xb xc : GF5) :
   cases xa <;> cases xb <;> cases xc <;> exact ⟨rfl, rfl⟩
 
 def b02_movingCapPortRel {F : Type u} [OrderedField F] (C0 C1 : F) :
-    m177_ExtOpenPortRel F 1 1 where
+    smc_ExtOpenPortRel F 1 1 where
   toRel :=
     { rel := fun vIn iIn vOut iOut =>
         let idx : Fin 1 := ⟨0, Nat.lt_succ_self 0⟩
@@ -165,22 +165,22 @@ theorem b02_coupled_clarke_open_port_composition
 
 /-! ### 5. Ring `2×2` ABCD Cascade Determinant Multiplicativity & Full `3`-Phase Clarke Bijection -/
 
-/-- Universal `2×2` matrix over any commutative ring core `m177_CommRingCore R`. -/
+/-- Universal `2×2` matrix over any commutative ring core `smc_CommRingCore R`. -/
 structure B02_Mat2 (R : Type u) where
   a : R
   b : R
   c : R
   d : R
 
-/-- Universal `2×2` matrix multiplication over `m177_CommRingCore R`. -/
-def b02_matMul {R : Type u} (C : m177_CommRingCore R) (M1 M2 : B02_Mat2 R) : B02_Mat2 R where
+/-- Universal `2×2` matrix multiplication over `smc_CommRingCore R`. -/
+def b02_matMul {R : Type u} (C : smc_CommRingCore R) (M1 M2 : B02_Mat2 R) : B02_Mat2 R where
   a := C.add (C.mul M1.a M2.a) (C.mul M1.b M2.c)
   b := C.add (C.mul M1.a M2.b) (C.mul M1.b M2.d)
   c := C.add (C.mul M1.c M2.a) (C.mul M1.d M2.c)
   d := C.add (C.mul M1.c M2.b) (C.mul M1.d M2.d)
 
-/-- Universal `2×2` determinant `ad - bc` over `m177_CommRingCore R`. -/
-def b02_matDet {R : Type u} (C : m177_CommRingCore R) (M : B02_Mat2 R) : R :=
+/-- Universal `2×2` determinant `ad - bc` over `smc_CommRingCore R`. -/
+def b02_matDet {R : Type u} (C : smc_CommRingCore R) (M : B02_Mat2 R) : R :=
   C.sub (C.mul M.a M.d) (C.mul M.b M.c)
 
 
@@ -188,9 +188,9 @@ def b02_matDet {R : Type u} (C : m177_CommRingCore R) (M : B02_Mat2 R) : R :=
 
 
 /-- **Theorem B02.5 (`b02_ring_abcd_det_mul`)**:
-    Over ANY commutative ring core `m177_CommRingCore R`, the `2×2` ABCD transmission
+    Over ANY commutative ring core `smc_CommRingCore R`, the `2×2` ABCD transmission
     matrix determinant is strictly multiplicative: `det(M₁ M₂) = det(M₁) · det(M₂)`. -/
-theorem b02_ring_abcd_det_mul {R : Type u} (C : m177_CommRingCore R)
+theorem b02_ring_abcd_det_mul {R : Type u} (C : smc_CommRingCore R)
     (M1 M2 : B02_Mat2 R) :
     b02_matDet C (b02_matMul C M1 M2) = C.mul (b02_matDet C M1) (b02_matDet C M2) := by
   unfold b02_matDet b02_matMul

@@ -98,14 +98,14 @@ Consider the rational 6-element (\texttt{1L, 1C, 4R}) passive bridge impedance
 \begin{equation}
   Z_6(s) = \frac{11s^2 + 12s + 9}{6s^2 + 9s + 9},
 \end{equation}
-which exhibits strict dual interior non-regularity dips $\operatorname{Re}Z_6(\tfrac{j}{2}) = \frac{197}{204} < 1 = Z_6(0)$ and $\operatorname{Re}Y_6(2j) = \frac{957}{1801} < \frac{6}{11} = Y_6(\infty)$ (\lid{m168\ub{}dual\ub{}interior\ub{}nonregularity\ub{}certificate}).
+which exhibits strict dual interior non-regularity dips $\operatorname{Re}Z_6(\tfrac{j}{2}) = \frac{197}{204} < 1 = Z_6(0)$ and $\operatorname{Re}Y_6(2j) = \frac{957}{1801} < \frac{6}{11} = Y_6(\infty)$ (\lid{galGap\ub{}dual\ub{}interior\ub{}nonregularity\ub{}certificate}).
 
 \begin{theorem}[Galois Refutation of Reichert over $\mathbb{Q}$ \& Rational Richards Synthesis]
 Exhaustive topology elimination proves:
 \begin{enumerate}\setlength{\itemsep}{1pt}
-  \item Every regular biquadratic violates dual interior dip monotonicity (\lid{m168\ub{}regular\ub{}biquadratic\ub{}endpoint\ub{}obstruction}); diagonal-$L$ $K_4$ bridges force $Z(\infty) < Z(0)$ (\lid{m168\ub{}diagonal\ub{}inductor\ub{}bridge\ub{}endpoint\ub{}sign\ub{}obstruction}).
-  \item Diagonal-$C$ $K_4$ bridges force $(5g_3 + 24)^2 = 36\cdot 21$ or $(361 g_3 - 120)^2 = 126^2 \cdot 5$ (\lid{m168\ub{}diagonal\ub{}capacitor\ub{}bridge\ub{}quartic\ub{}galois\ub{}obstruction}), which have zero rational solutions by constructive prime descent $p^2 \neq 5q^2$ and $p^2 \neq 21q^2$ (\lid{m168\ub{}rational\ub{}no\ub{}sqrt5\ub{}no\ub{}sqrt21\ub{}reichert\ub{}refutation}), while admitting exact 5-element realizations in $\mathbb{Q}(\sqrt{21})$ and $\mathbb{Q}(\sqrt{5})$.
-  \item For $Z_*(s) = \frac{4s^2+s+3}{s^2+2s+2}$, skew-symmetric Richards crossover regularization ($\mathcal{R}_Z \mathcal{R}_Y < 0$) yields an exact 12-element purely rational network at $\mu=3$ with McMillan degree $6\to 2$ cancellation (\lid{m168\ub{}zstar\ub{}twelve\ub{}element\ub{}rational\ub{}richards\ub{}kcl\ub{}witness}).
+  \item Every regular biquadratic violates dual interior dip monotonicity (\lid{galGap\ub{}regular\ub{}biquadratic\ub{}endpoint\ub{}obstruction}); diagonal-$L$ $K_4$ bridges force $Z(\infty) < Z(0)$ (\lid{galGap\ub{}diagonal\ub{}inductor\ub{}bridge\ub{}endpoint\ub{}sign\ub{}obstruction}).
+  \item Diagonal-$C$ $K_4$ bridges force $(5g_3 + 24)^2 = 36\cdot 21$ or $(361 g_3 - 120)^2 = 126^2 \cdot 5$ (\lid{galGap\ub{}diagonal\ub{}capacitor\ub{}bridge\ub{}quartic\ub{}galois\ub{}obstruction}), which have zero rational solutions by constructive prime descent $p^2 \neq 5q^2$ and $p^2 \neq 21q^2$ (\lid{galGap\ub{}rational\ub{}no\ub{}sqrt5\ub{}no\ub{}sqrt21\ub{}reichert\ub{}refutation}), while admitting exact 5-element realizations in $\mathbb{Q}(\sqrt{21})$ and $\mathbb{Q}(\sqrt{5})$.
+  \item For $Z_*(s) = \frac{4s^2+s+3}{s^2+2s+2}$, skew-symmetric Richards crossover regularization ($\mathcal{R}_Z \mathcal{R}_Y < 0$) yields an exact 12-element purely rational network at $\mu=3$ with McMillan degree $6\to 2$ cancellation (\lid{galGap\ub{}zstar\ub{}twelve\ub{}element\ub{}rational\ub{}richards\ub{}kcl\ub{}witness}).
 \end{enumerate}
 \end{theorem}
 
@@ -132,7 +132,7 @@ Exhaustive topology elimination proves:
 \end{axis}
 \end{tikzpicture}
 \caption{Interior non-regularity dip of the 6-element rational bridge $Z_6(s)$ (\texttt{B168\_\allowbreak{}01}): $\operatorname{Re}Z_6(j/2) = 579.41\,\Omega < 600\,\Omega = Z_6(0)$, forcing a Galois obstruction over $\mathbb{Q}$ against all 5-element realizations.}
-\label{fig:m168_main}
+\label{fig:galGap_main}
 \end{figure}
 
 
@@ -150,29 +150,29 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m168\ub{}six\ub{}element\ub{}rational\ub{}bridge\ub{}laplace\ub{}kcl} & From raw 5-node branch Ohm/reactance equations (R4 = 1/3 on (1,2), R1 = 1 on (2,3), L = 1 on (3,0), R2 = 1 on (2,4), R3 = 1 on (4,0), diagonal capacitor C = 1 on (3,4))... & \texttt{0 ax.} \\
+1 & \lid{galGap\ub{}six\ub{}element\ub{}rational\ub{}bridge\ub{}laplace\ub{}kcl} & From raw 5-node branch Ohm/reactance equations (R4 = 1/3 on (1,2), R1 = 1 on (2,3), L = 1 on (3,0), R2 = 1 on (2,4), R3 = 1 on (4,0), diagonal capacitor C = 1 on (3,4))... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m168\ub{}six\ub{}element\ub{}rational\ub{}bridge\ub{}sinusoidal\ub{}phasor\ub{}kcl} & Over OrderedField F (using 2-tuple real phasors (re, im) in F x F, zero complex numbers), for ANY angular frequency w in F (including w = 0), raw sinusoidal branch equations and internal... & \texttt{0 ax.} \\
+2 & \lid{galGap\ub{}six\ub{}element\ub{}rational\ub{}bridge\ub{}sinusoidal\ub{}phasor\ub{}kcl} & Over OrderedField F (using 2-tuple real phasors (re, im) in F x F, zero complex numbers), for ANY angular frequency w in F (including w = 0), raw sinusoidal branch equations and internal... & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m168\ub{}dual\ub{}interior\ub{}nonregularity\ub{}certificate} & Derivative-free rational interior dip certificate over OrderedField F: - Z6(0) = 1 \textless{} 11/6 = Z6(inf) and at u1 = 1/4 (w1 = 1/2), Re\_\allowbreak\{\}Z6(1/4) = 197/204 \textless{} 1; - Y6(inf) = 6/11 \textless{} 1 = Y6(0) and... & \texttt{0 ax.} \\
+3 & \lid{galGap\ub{}dual\ub{}interior\ub{}nonregularity\ub{}certificate} & Derivative-free rational interior dip certificate over OrderedField F: - Z6(0) = 1 \textless{} 11/6 = Z6(inf) and at u1 = 1/4 (w1 = 1/2), Re\_\allowbreak\{\}Z6(1/4) = 197/204 \textless{} 1; - Y6(inf) = 6/11 \textless{} 1 = Y6(0) and... & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m168\ub{}regular\ub{}biquadratic\ub{}endpoint\ub{}obstruction} & 1. Every m168\_\allowbreak\{\}IsRegularBiquad biquadratic with positive coefficients satisfies at least one global endpoint lower bound across all u \textgreater{}= 0 (Z(0) \textless{}= Re\_\allowbreak\{\}Z(u), Z(inf) \textless{}= Re\_\allowbreak\{\}Z(u), Y(0) \textless{}= ... & \texttt{0 ax.} \\
+4 & \lid{galGap\ub{}regular\ub{}biquadratic\ub{}endpoint\ub{}obstruction} & 1. Every galGap\_\allowbreak\{\}IsRegularBiquad biquadratic with positive coefficients satisfies at least one global endpoint lower bound across all u \textgreater{}= 0 (Z(0) \textless{}= Re\_\allowbreak\{\}Z(u), Z(inf) \textless{}= Re\_\allowbreak\{\}Z(u), Y(0) \textless{}= ... & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m168\ub{}diagonal\ub{}inductor\ub{}bridge\ub{}endpoint\ub{}sign\ub{}obstruction} & For ANY positive element values g1, g2, g3, lv, cv \textgreater{} 0 in OrderedField F: 1. Raw node KCL of the 5-element diagonal-inductor K4 Wheatstone bridge (g1 on (1,3), C = cv on (3,0),... & \texttt{0 ax.} \\
+5 & \lid{galGap\ub{}diagonal\ub{}inductor\ub{}bridge\ub{}endpoint\ub{}sign\ub{}obstruction} & For ANY positive element values g1, g2, g3, lv, cv \textgreater{} 0 in OrderedField F: 1. Raw node KCL of the 5-element diagonal-inductor K4 Wheatstone bridge (g1 on (1,3), C = cv on (3,0),... & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m168\ub{}diagonal\ub{}capacitor\ub{}bridge\ub{}quartic\ub{}galois\ub{}obstruction} & 1. Raw nodal KCL of the 5-element diagonal-capacitor K4 Wheatstone bridge (g1 on (1,3), L = 1/lv on (3,0), g2 on (1,4), g3 on (4,0), C = cv on diagonal (3,4)) yields... & \texttt{0 ax.} \\
+6 & \lid{galGap\ub{}diagonal\ub{}capacitor\ub{}bridge\ub{}quartic\ub{}galois\ub{}obstruction} & 1. Raw nodal KCL of the 5-element diagonal-capacitor K4 Wheatstone bridge (g1 on (1,3), L = 1/lv on (3,0), g2 on (1,4), g3 on (4,0), C = cv on diagonal (3,4)) yields... & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m168\ub{}rational\ub{}no\ub{}sqrt5\ub{}no\ub{}sqrt21\ub{}reichert\ub{}refutation} & 1. Constructive zero-axiom integer-pair non-square proofs: for all p, q : Nat with q != 0, p p != 5 (q q) and p p != 21 (q q); 2. For all signed integer pairs num : m168\_\allowbreak\{\}SInt... & \texttt{0 ax.} \\
+7 & \lid{galGap\ub{}rational\ub{}no\ub{}sqrt5\ub{}no\ub{}sqrt21\ub{}reichert\ub{}refutation} & 1. Constructive zero-axiom integer-pair non-square proofs: for all p, q : Nat with q != 0, p p != 5 (q q) and p p != 21 (q q); 2. For all signed integer pairs num : galGap\_\allowbreak\{\}SInt... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m168\ub{}bezoutian\ub{}sylvester\ub{}minimization\ub{}discriminant\ub{}identity} & For ANY biquadratic Z : m168\_\allowbreak\{\}Biquad F over OrderedField F: 1. reNum(Z, u) - R reDenZ(Z, u) = c2(R)u\textasciicircum{}2 + c1(R)u + c0(R) with c2(R) = b2(a2 - Rb2), c1(R) = (a1b1 - (a2b0 + a0b2))... & \texttt{0 ax.} \\
+8 & \lid{galGap\ub{}bezoutian\ub{}sylvester\ub{}minimization\ub{}discriminant\ub{}identity} & For ANY biquadratic Z : galGap\_\allowbreak\{\}Biquad F over OrderedField F: 1. reNum(Z, u) - R reDenZ(Z, u) = c2(R)u\textasciicircum{}2 + c1(R)u + c0(R) with c2(R) = b2(a2 - Rb2), c1(R) = (a1b1 - (a2b0 + a0b2))... & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m168\ub{}zstar\ub{}minimization\ub{}and\ub{}real\ub{}two\ub{}reactive\ub{}obstruction} & For Z(s) = (4s\textasciicircum{}2 + s + 3)/(s\textasciicircum{}2 + 2s + 2): 1. Strict positive-realness (16 reNum(Z, u) = (8u - 9)\textasciicircum{}2 + 15 \textgreater{} 0) with dual interior dips reZ(Z, 1) = 1/5 \textless{} 3/2 = Z(0) \textless{} 4 = Z*(inf) and... & \texttt{0 ax.} \\
+9 & \lid{galGap\ub{}zstar\ub{}minimization\ub{}and\ub{}real\ub{}two\ub{}reactive\ub{}obstruction} & For Z(s) = (4s\textasciicircum{}2 + s + 3)/(s\textasciicircum{}2 + 2s + 2): 1. Strict positive-realness (16 reNum(Z, u) = (8u - 9)\textasciicircum{}2 + 15 \textgreater{} 0) with dual interior dips reZ(Z, 1) = 1/5 \textless{} 3/2 = Z(0) \textless{} 4 = Z*(inf) and... & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m168\ub{}minimum\ub{}function\ub{}irrational\ub{}null\ub{}rational\ub{}synthesis} & For Z\_\allowbreak\{\}min(s) = (s\textasciicircum{}2 + s + 1)/(s\textasciicircum{}2 + s + 4): 1. Z\_\allowbreak\{\}min is strictly non-regular (not m168\_\allowbreak\{\}IsRegularBiquad m168\_\allowbreak\{\}Zmin) and its real-part numerator satisfies m168\_\allowbreak\{\}reNum m168\_\allowbreak\{\}Zmin u = sq (u - 2) \textgreater{}= ... & \texttt{0 ax.} \\
+10 & \lid{galGap\ub{}minimum\ub{}function\ub{}irrational\ub{}null\ub{}rational\ub{}synthesis} & For Z\_\allowbreak\{\}min(s) = (s\textasciicircum{}2 + s + 1)/(s\textasciicircum{}2 + s + 4): 1. Z\_\allowbreak\{\}min is strictly non-regular (not galGap\_\allowbreak\{\}IsRegularBiquad galGap\_\allowbreak\{\}Zmin) and its real-part numerator satisfies galGap\_\allowbreak\{\}reNum galGap\_\allowbreak\{\}Zmin u = sq (u - 2) \textgreater{}= ... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m168\ub{}richards\ub{}crossover\ub{}skew\ub{}symmetric\ub{}regularization} & 1. Universal (mu - s) Richards cancellation \& Bott-Duffin series KCL identity: for every biquadratic Z : m168\_\allowbreak\{\}Biquad F and mu, s : F, F\_\allowbreak\{\}mu := m168\_\allowbreak\{\}richardsBiquad Z mu satisfies (mu - s)... & \texttt{0 ax.} \\
+11 & \lid{galGap\ub{}richards\ub{}crossover\ub{}skew\ub{}symmetric\ub{}regularization} & 1. Universal (mu - s) Richards cancellation \& Bott-Duffin series KCL identity: for every biquadratic Z : galGap\_\allowbreak\{\}Biquad F and mu, s : F, F\_\allowbreak\{\}mu := galGap\_\allowbreak\{\}richardsBiquad Z mu satisfies (mu - s)... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m168\ub{}zstar\ub{}twelve\ub{}element\ub{}rational\ub{}richards\ub{}kcl\ub{}witness} & For Z*(s) = (4s\textasciicircum{}2 + s + 3)/(s\textasciicircum{}2 + 2s + 2) (which Theorem 9 proved lacks ANY Q-rational or R-real 2-reactive realization and has both Bott-Duffin series and shunt real-part minima in... & \texttt{0 ax.} \\
+12 & \lid{galGap\ub{}zstar\ub{}twelve\ub{}element\ub{}rational\ub{}richards\ub{}kcl\ub{}witness} & For Z*(s) = (4s\textasciicircum{}2 + s + 3)/(s\textasciicircum{}2 + 2s + 2) (which Theorem 9 proved lacks ANY Q-rational or R-real 2-reactive realization and has both Bott-Duffin series and shunt real-part minima in... & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

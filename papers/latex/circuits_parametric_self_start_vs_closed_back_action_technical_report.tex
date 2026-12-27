@@ -61,7 +61,7 @@ Parametric amplification in a resonant $RLC$ tank driven at twice its natural fr
   \item Coupled mechanical Newton's second law $M(v_1 - v_0) + \Delta t c_m \bar{v} + \Delta t k \bar{x} = \Delta t (F_{\mathrm{back}} + F_{\mathrm{ext}})$ derived from the joint potential $U(q,x)$.
 \end{enumerate}
 
-All 41 theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean} (16 public theorems \texttt{m174\_\allowbreak{}*} and 25 private algebraic lemmas) compile cleanly in Lean~4.15.0 with zero axioms (\texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx}) and zero external dependencies beyond \texttt{Init}.
+All 41 theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean} (16 public theorems \texttt{parPmp\_\allowbreak{}*} and 25 private algebraic lemmas) compile cleanly in Lean~4.15.0 with zero axioms (\texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx}) and zero external dependencies beyond \texttt{Init}.
 
 \section{Discrete Time-Varying Elastance and Reluctance Energy Identities}
 
@@ -77,7 +77,7 @@ From $q_1 - q_0 = \Delta t\,\bar{i}$ and $L(i_1 - i_0) + \Delta t R \bar{i} + \D
 \begin{equation}
   H_{\mathrm{elec}}(S_1,L,q_1,i_1) - H_{\mathrm{elec}}(S_0,L,q_0,i_0) = W_{\mathrm{pump}}(S_0,S_1,q_0,q_1) - Q_{\mathrm{Joule}}(\Delta t, R, \bar{i}).
 \end{equation}
-By exact electromagnetic duality $(S,L,R,q,i) \leftrightarrow (\mathcal{R}, C, G, \phi, v)$ where $\mathcal{R}(t) = 1/L(t)$ is time-varying magnetic reluctance, Faraday's law $\phi_1 - \phi_0 = \Delta t\,\bar{v}$ and discrete KCL $C(v_1 - v_0) + \Delta t G \bar{v} + \Delta t \bar{\mathcal{R}}\bar{\phi} = 0$ yield the identical dual energy balance $\Delta H_{\mathrm{dual}} = W_{\mathrm{pump,mag}} - Q_G$ (\texttt{m174\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}reluctance\_\allowbreak{}dual\_\allowbreak{}energy\_\allowbreak{}identity}).
+By exact electromagnetic duality $(S,L,R,q,i) \leftrightarrow (\mathcal{R}, C, G, \phi, v)$ where $\mathcal{R}(t) = 1/L(t)$ is time-varying magnetic reluctance, Faraday's law $\phi_1 - \phi_0 = \Delta t\,\bar{v}$ and discrete KCL $C(v_1 - v_0) + \Delta t G \bar{v} + \Delta t \bar{\mathcal{R}}\bar{\phi} = 0$ yield the identical dual energy balance $\Delta H_{\mathrm{dual}} = W_{\mathrm{pump,mag}} - Q_G$ (\texttt{parPmp\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}reluctance\_\allowbreak{}dual\_\allowbreak{}energy\_\allowbreak{}identity}).
 \end{theorem}
 
 The algebraic mechanism is the exact discrete product identity
@@ -89,8 +89,8 @@ which separates conservative electrical charge transport from mechanical paramet
 \begin{theorem}[Open Pull Work Sign \& 4-Phase $2\omega_0$ Cycle Gain; \texttt{T003}--\texttt{T004}]
 For any elastance transition $S_0 \to S_1$:
 \begin{enumerate}
-  \item Pulling plates apart ($S_0 < S_1$) at nonzero charge ($q_0 \neq 0 \lor q_1 \neq 0$) injects strictly positive work $W_{\mathrm{pump}} > 0$; at constant charge $q_0 = q_1 = q \neq 0$, $W_{\mathrm{pump}} = \frac{1}{2}(S_1 - S_0)q^2 > 0$. Pushing ($S_1 < S_0$) extracts work ($W_{\mathrm{pump}} < 0$), and modulating at zero charge ($q_0 = q_1 = 0$) does zero work (\texttt{m174\_\allowbreak{}open\_\allowbreak{}pump\_\allowbreak{}work\_\allowbreak{}pos\_\allowbreak{}on\_\allowbreak{}pull}).
-  \item Executing a 4-phase $2\omega_0$ cycle---pulling $S_{\min} \to S_{\max}$ at peak charges $\pm Q_m$ and pushing $S_{\max} \to S_{\min}$ at $q = 0$---with symmetric modulation $S_{\max} = S_0(1+m)$, $S_{\min} = S_0(1-m)$ ($S_0 > 0, m > 0, Q_m \neq 0$) yields exact net work $W_{\mathrm{cycle}} = 2 m S_0 Q_m^2 > 0$ and fractional energy gain per cycle $W_{\mathrm{cycle}} / E_0 = 4m > 0$ relative to $E_0 = \frac{1}{2} S_0 Q_m^2$ (\texttt{m174\_\allowbreak{}four\_\allowbreak{}phase\_\allowbreak{}2w0\_\allowbreak{}parametric\_\allowbreak{}cycle\_\allowbreak{}net\_\allowbreak{}gain}).
+  \item Pulling plates apart ($S_0 < S_1$) at nonzero charge ($q_0 \neq 0 \lor q_1 \neq 0$) injects strictly positive work $W_{\mathrm{pump}} > 0$; at constant charge $q_0 = q_1 = q \neq 0$, $W_{\mathrm{pump}} = \frac{1}{2}(S_1 - S_0)q^2 > 0$. Pushing ($S_1 < S_0$) extracts work ($W_{\mathrm{pump}} < 0$), and modulating at zero charge ($q_0 = q_1 = 0$) does zero work (\texttt{parPmp\_\allowbreak{}open\_\allowbreak{}pump\_\allowbreak{}work\_\allowbreak{}pos\_\allowbreak{}on\_\allowbreak{}pull}).
+  \item Executing a 4-phase $2\omega_0$ cycle---pulling $S_{\min} \to S_{\max}$ at peak charges $\pm Q_m$ and pushing $S_{\max} \to S_{\min}$ at $q = 0$---with symmetric modulation $S_{\max} = S_0(1+m)$, $S_{\min} = S_0(1-m)$ ($S_0 > 0, m > 0, Q_m \neq 0$) yields exact net work $W_{\mathrm{cycle}} = 2 m S_0 Q_m^2 > 0$ and fractional energy gain per cycle $W_{\mathrm{cycle}} / E_0 = 4m > 0$ relative to $E_0 = \frac{1}{2} S_0 Q_m^2$ (\texttt{parPmp\_\allowbreak{}four\_\allowbreak{}phase\_\allowbreak{}2w0\_\allowbreak{}parametric\_\allowbreak{}cycle\_\allowbreak{}net\_\allowbreak{}gain}).
 \end{enumerate}
 \end{theorem}
 
@@ -112,7 +112,7 @@ Consequently, for every nonzero oscillation amplitude $A \neq 0$:
 \begin{equation}
   P_{\mathrm{pump}} > P_{\mathrm{diss}} \iff m > \frac{2}{Q} \iff R - R_{\mathrm{neg}} < 0,
 \end{equation}
-with exact trichotomy ($P_{\mathrm{pump}} = P_{\mathrm{diss}} \iff m = 2/Q$ and $P_{\mathrm{pump}} < P_{\mathrm{diss}} \iff m < 2/Q$). Below threshold ($m < 2/Q$), every cycle step $\Delta T > 0$ loses energy ($\Delta E < 0$), and the geometric envelope update $E_{\mathrm{next}} = (1 - \gamma) E_{\mathrm{curr}}$ with $\gamma = \frac{1}{2}\Delta T \omega_0 (2/Q - m) \in (0,1)$ obeys $0 < E_{\mathrm{next}} < E_{\mathrm{curr}}$ (\texttt{m174\_\allowbreak{}sub\_\allowbreak{}threshold\_\allowbreak{}monotonic\_\allowbreak{}energy\_\allowbreak{}decay}).
+with exact trichotomy ($P_{\mathrm{pump}} = P_{\mathrm{diss}} \iff m = 2/Q$ and $P_{\mathrm{pump}} < P_{\mathrm{diss}} \iff m < 2/Q$). Below threshold ($m < 2/Q$), every cycle step $\Delta T > 0$ loses energy ($\Delta E < 0$), and the geometric envelope update $E_{\mathrm{next}} = (1 - \gamma) E_{\mathrm{curr}}$ with $\gamma = \frac{1}{2}\Delta T \omega_0 (2/Q - m) \in (0,1)$ obeys $0 < E_{\mathrm{next}} < E_{\mathrm{curr}}$ (\texttt{parPmp\_\allowbreak{}sub\_\allowbreak{}threshold\_\allowbreak{}monotonic\_\allowbreak{}energy\_\allowbreak{}decay}).
 \end{theorem}
 
 Above the loaded threshold $m > 2/Q_{\mathrm{tot}}$ (where $R_{\mathrm{tot}} = R_{\mathrm{coil}} + R_{\mathrm{diode}} + R_{\mathrm{load}}$), cubic varactor stiffening detunes the pump phase, reducing effective pump power to $P_{\mathrm{pump,det}}(A^2) = \frac{1}{4}\omega_0 S_0 A^2 (m - \kappa A^2)$ with $\kappa > 0$.
@@ -122,7 +122,7 @@ When $m > 2/Q_{\mathrm{tot}}$ and $\kappa > 0$:
 \begin{enumerate}
   \item There is a unique positive steady-state squared amplitude $A_*^2 = (m - 2/Q_{\mathrm{tot}})/\kappa > 0$ where $P_{\mathrm{pump,det}}(A_*^2) = P_{\mathrm{diss,tot}}(A_*^2)$, delivering strictly positive load power $P_{\mathrm{load}} = \frac{1}{2} R_{\mathrm{load}} \omega_0^2 A_*^2 > 0$.
   \item The limit cycle is globally attracting on $(0,\infty)$: $P_{\mathrm{pump,det}}(A^2) > P_{\mathrm{diss,tot}}(A^2)$ for $0 < A^2 < A_*^2$ (growth) and $P_{\mathrm{pump,det}}(A^2) < P_{\mathrm{diss,tot}}(A^2)$ for $A^2 > A_*^2$ (contraction).
-  \item At steady state, mechanical pull power balances all electrical sinks identically: $P_{\mathrm{mech}} = P_{\mathrm{coil}} + P_{\mathrm{diode}} + P_{\mathrm{load}}$, with strictly sub-unity conversion efficiency $P_{\mathrm{load}}/P_{\mathrm{mech}} = R_{\mathrm{load}} / (R_{\mathrm{coil}} + R_{\mathrm{diode}} + R_{\mathrm{load}}) < 1$ whenever $R_{\mathrm{coil}} + R_{\mathrm{diode}} > 0$ (\texttt{m174\_\allowbreak{}open\_\allowbreak{}mechanical\_\allowbreak{}to\_\allowbreak{}electrical\_\allowbreak{}work\_\allowbreak{}accounting}).
+  \item At steady state, mechanical pull power balances all electrical sinks identically: $P_{\mathrm{mech}} = P_{\mathrm{coil}} + P_{\mathrm{diode}} + P_{\mathrm{load}}$, with strictly sub-unity conversion efficiency $P_{\mathrm{load}}/P_{\mathrm{mech}} = R_{\mathrm{load}} / (R_{\mathrm{coil}} + R_{\mathrm{diode}} + R_{\mathrm{load}}) < 1$ whenever $R_{\mathrm{coil}} + R_{\mathrm{diode}} > 0$ (\texttt{parPmp\_\allowbreak{}open\_\allowbreak{}mechanical\_\allowbreak{}to\_\allowbreak{}electrical\_\allowbreak{}work\_\allowbreak{}accounting}).
 \end{enumerate}
 \end{theorem}
 
@@ -160,7 +160,7 @@ From the raw coupled discrete KVL and Newton's second law $M(v_1 - v_0) + \Delta
 \end{enumerate}
 \end{theorem}
 
-Finally, \texttt{m174\_\allowbreak{}concrete\_\allowbreak{}rational\_\allowbreak{}bench\_\allowbreak{}witness} (\texttt{T016}) instantiates all regimes simultaneously in any \texttt{[OrderedField F]} with exact rational bench parameters $L = 10\,\mathrm{mH}$, $C_0 = 1\,\mu\mathrm{F}$ ($\omega_0 = 10^4\,\mathrm{rad/s}$, $S_0 = 10^6\,\mathrm{F}^{-1}$), $R_{\mathrm{coil}} = 2\,\Omega$ ($Q = 50$, $2/Q = 1/25$), $m_{\mathrm{sub}} = 1/50 < 1/25$, $m_{\mathrm{sup}} = 3/20 > 1/25$, loaded limit cycle $A_*^2 = 1/20$, and closed-box back-action decay $H_1 < H_0$.
+Finally, \texttt{parPmp\_\allowbreak{}concrete\_\allowbreak{}rational\_\allowbreak{}bench\_\allowbreak{}witness} (\texttt{T016}) instantiates all regimes simultaneously in any \texttt{[OrderedField F]} with exact rational bench parameters $L = 10\,\mathrm{mH}$, $C_0 = 1\,\mu\mathrm{F}$ ($\omega_0 = 10^4\,\mathrm{rad/s}$, $S_0 = 10^6\,\mathrm{F}^{-1}$), $R_{\mathrm{coil}} = 2\,\Omega$ ($Q = 50$, $2/Q = 1/25$), $m_{\mathrm{sub}} = 1/50 < 1/25$, $m_{\mathrm{sup}} = 3/20 > 1/25$, loaded limit cycle $A_*^2 = 1/20$, and closed-box back-action decay $H_1 < H_0$.
 
 \section{Complete Index of Formalized Lean 4.15.0 Theorems}
 
@@ -174,22 +174,22 @@ Table~\ref{tab:theorems} catalogs all 16 public theorems in \texttt{FieldLean/\a
 \toprule
 \textbf{ID} & \textbf{Lean Theorem Name (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean})} & \textbf{Core Mathematical Result} & \textbf{Line} \\
 \midrule
-T001 & \texttt{m174\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}elastance\_\allowbreak{}discrete\_\allowbreak{}energy\_\allowbreak{}identity} & $\Delta H_{\mathrm{elec}} = W_{\mathrm{pump}} - Q_{\mathrm{Joule}}$ from raw discrete KVL & 214 \\
-T002 & \texttt{m174\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}reluctance\_\allowbreak{}dual\_\allowbreak{}energy\_\allowbreak{}identity} & Dual $\Delta H_{\mathrm{dual}} = W_{\mathrm{pump,mag}} - Q_G$ from Faraday + KCL & 270 \\
-T003 & \texttt{m174\_\allowbreak{}open\_\allowbreak{}pump\_\allowbreak{}work\_\allowbreak{}pos\_\allowbreak{}on\_\allowbreak{}pull} & Pull ($S_0<S_1$) $\implies W_{\mathrm{pump}}>0$; push $<0$; $q=0 \implies 0$ & 289 \\
-T004 & \texttt{m174\_\allowbreak{}four\_\allowbreak{}phase\_\allowbreak{}2w0\_\allowbreak{}parametric\_\allowbreak{}cycle\_\allowbreak{}net\_\allowbreak{}gain} & 4-phase $2\omega_0$ cycle: $W_{\mathrm{cycle}} = 2mS_0Q_m^2$, $W_{\mathrm{cycle}}/E_0 = 4m$ & 338 \\
-T005 & \texttt{m174\_\allowbreak{}2w0\_\allowbreak{}parametric\_\allowbreak{}power\_\allowbreak{}balance\_\allowbreak{}factorization} & $P_{\mathrm{pump}} - P_{\mathrm{diss}} = \frac{\omega_0 S_0 A^2}{4}(m - 2/Q) = -\frac{(R-R_{\mathrm{neg}})\omega_0^2 A^2}{2}$ & 441 \\
-T006 & \texttt{m174\_\allowbreak{}parametric\_\allowbreak{}self\_\allowbreak{}start\_\allowbreak{}threshold\_\allowbreak{}iff} & $P_{\mathrm{pump}} > P_{\mathrm{diss}} \iff m > 2/Q \iff R - R_{\mathrm{neg}} < 0$ (trichotomy) & 560 \\
-T007 & \texttt{m174\_\allowbreak{}sub\_\allowbreak{}threshold\_\allowbreak{}monotonic\_\allowbreak{}energy\_\allowbreak{}decay} & $m < 2/Q \implies \Delta E < 0$ and $0 < E_{\mathrm{next}} < E_{\mathrm{curr}}$ & 650 \\
-T008 & \texttt{m174\_\allowbreak{}super\_\allowbreak{}threshold\_\allowbreak{}varactor\_\allowbreak{}detuning\_\allowbreak{}limit\_\allowbreak{}cycle} & $m > 2/Q_{\mathrm{tot}} \implies$ attracting limit cycle $A_*^2=(m-2/Q_{\mathrm{tot}})/\kappa$ & 703 \\
-T009 & \texttt{m174\_\allowbreak{}open\_\allowbreak{}mechanical\_\allowbreak{}to\_\allowbreak{}electrical\_\allowbreak{}work\_\allowbreak{}accounting} & $P_{\mathrm{mech}} = P_{\mathrm{coil}} + P_{\mathrm{diode}} + P_{\mathrm{load}}$ and $P_{\mathrm{load}}/P_{\mathrm{mech}} < 1$ & 802 \\
-T010 & \texttt{m174\_\allowbreak{}closed\_\allowbreak{}electromechanical\_\allowbreak{}potential\_\allowbreak{}and\_\allowbreak{}back\_\allowbreak{}action\_\allowbreak{}force} & Exact discrete gradient of $U(q,x)$ yields $F_x = -\frac{1}{2}S_0\alpha q^2 < 0$ & 899 \\
-T011 & \texttt{m174\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}back\_\allowbreak{}action\_\allowbreak{}work\_\allowbreak{}cancellation} & Exact port-work cancellation $\Delta W_{\mathrm{elec}} + \Delta W_{\mathrm{mod}} = 0$ & 1011 \\
-T012 & \texttt{m174\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}lossless\_\allowbreak{}discrete\_\allowbreak{}conservation} & Lossless closed box ($R=c_m=F_{\mathrm{ext}}=0$) $\implies H_{\mathrm{tot},1} = H_{\mathrm{tot},0}$ & 1171 \\
-T013 & \texttt{m174\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}dissipative\_\allowbreak{}strict\_\allowbreak{}monotonic\_\allowbreak{}decay} & Dissipative closed box ($F_{\mathrm{ext}}=0$) $\implies \Delta H_{\mathrm{tot}} = -\Delta t(R\bar{i}^2+c_m\bar{v}^2) < 0$ & 1203 \\
-T014 & \texttt{m174\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}cumulative\_\allowbreak{}load\_\allowbreak{}energy\_\allowbreak{}ceiling} & $N$-step telescoping ceiling $\sum_{n<N} Q_{\mathrm{load}}(n) \le H_{\mathrm{tot}}(0)$ & 1259 \\
-T015 & \texttt{m174\_\allowbreak{}open\_\allowbreak{}vs\_\allowbreak{}closed\_\allowbreak{}parametric\_\allowbreak{}dichotomy\_\allowbreak{}iff} & Master dichotomy: open $m>2/Q$ vs.\ closed $F_{\mathrm{ext}}=0$ decay & 1339 \\
-T016 & \texttt{m174\_\allowbreak{}concrete\_\allowbreak{}rational\_\allowbreak{}bench\_\allowbreak{}witness} & Exact rational witness ($L=10\,\mathrm{mH}, C_0=1\,\mu\mathrm{F}, R=2\,\Omega, Q=50$) & 1401 \\
+T001 & \texttt{parPmp\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}elastance\_\allowbreak{}discrete\_\allowbreak{}energy\_\allowbreak{}identity} & $\Delta H_{\mathrm{elec}} = W_{\mathrm{pump}} - Q_{\mathrm{Joule}}$ from raw discrete KVL & 214 \\
+T002 & \texttt{parPmp\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}reluctance\_\allowbreak{}dual\_\allowbreak{}energy\_\allowbreak{}identity} & Dual $\Delta H_{\mathrm{dual}} = W_{\mathrm{pump,mag}} - Q_G$ from Faraday + KCL & 270 \\
+T003 & \texttt{parPmp\_\allowbreak{}open\_\allowbreak{}pump\_\allowbreak{}work\_\allowbreak{}pos\_\allowbreak{}on\_\allowbreak{}pull} & Pull ($S_0<S_1$) $\implies W_{\mathrm{pump}}>0$; push $<0$; $q=0 \implies 0$ & 289 \\
+T004 & \texttt{parPmp\_\allowbreak{}four\_\allowbreak{}phase\_\allowbreak{}2w0\_\allowbreak{}parametric\_\allowbreak{}cycle\_\allowbreak{}net\_\allowbreak{}gain} & 4-phase $2\omega_0$ cycle: $W_{\mathrm{cycle}} = 2mS_0Q_m^2$, $W_{\mathrm{cycle}}/E_0 = 4m$ & 338 \\
+T005 & \texttt{parPmp\_\allowbreak{}2w0\_\allowbreak{}parametric\_\allowbreak{}power\_\allowbreak{}balance\_\allowbreak{}factorization} & $P_{\mathrm{pump}} - P_{\mathrm{diss}} = \frac{\omega_0 S_0 A^2}{4}(m - 2/Q) = -\frac{(R-R_{\mathrm{neg}})\omega_0^2 A^2}{2}$ & 441 \\
+T006 & \texttt{parPmp\_\allowbreak{}parametric\_\allowbreak{}self\_\allowbreak{}start\_\allowbreak{}threshold\_\allowbreak{}iff} & $P_{\mathrm{pump}} > P_{\mathrm{diss}} \iff m > 2/Q \iff R - R_{\mathrm{neg}} < 0$ (trichotomy) & 560 \\
+T007 & \texttt{parPmp\_\allowbreak{}sub\_\allowbreak{}threshold\_\allowbreak{}monotonic\_\allowbreak{}energy\_\allowbreak{}decay} & $m < 2/Q \implies \Delta E < 0$ and $0 < E_{\mathrm{next}} < E_{\mathrm{curr}}$ & 650 \\
+T008 & \texttt{parPmp\_\allowbreak{}super\_\allowbreak{}threshold\_\allowbreak{}varactor\_\allowbreak{}detuning\_\allowbreak{}limit\_\allowbreak{}cycle} & $m > 2/Q_{\mathrm{tot}} \implies$ attracting limit cycle $A_*^2=(m-2/Q_{\mathrm{tot}})/\kappa$ & 703 \\
+T009 & \texttt{parPmp\_\allowbreak{}open\_\allowbreak{}mechanical\_\allowbreak{}to\_\allowbreak{}electrical\_\allowbreak{}work\_\allowbreak{}accounting} & $P_{\mathrm{mech}} = P_{\mathrm{coil}} + P_{\mathrm{diode}} + P_{\mathrm{load}}$ and $P_{\mathrm{load}}/P_{\mathrm{mech}} < 1$ & 802 \\
+T010 & \texttt{parPmp\_\allowbreak{}closed\_\allowbreak{}electromechanical\_\allowbreak{}potential\_\allowbreak{}and\_\allowbreak{}back\_\allowbreak{}action\_\allowbreak{}force} & Exact discrete gradient of $U(q,x)$ yields $F_x = -\frac{1}{2}S_0\alpha q^2 < 0$ & 899 \\
+T011 & \texttt{parPmp\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}back\_\allowbreak{}action\_\allowbreak{}work\_\allowbreak{}cancellation} & Exact port-work cancellation $\Delta W_{\mathrm{elec}} + \Delta W_{\mathrm{mod}} = 0$ & 1011 \\
+T012 & \texttt{parPmp\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}lossless\_\allowbreak{}discrete\_\allowbreak{}conservation} & Lossless closed box ($R=c_m=F_{\mathrm{ext}}=0$) $\implies H_{\mathrm{tot},1} = H_{\mathrm{tot},0}$ & 1171 \\
+T013 & \texttt{parPmp\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}dissipative\_\allowbreak{}strict\_\allowbreak{}monotonic\_\allowbreak{}decay} & Dissipative closed box ($F_{\mathrm{ext}}=0$) $\implies \Delta H_{\mathrm{tot}} = -\Delta t(R\bar{i}^2+c_m\bar{v}^2) < 0$ & 1203 \\
+T014 & \texttt{parPmp\_\allowbreak{}closed\_\allowbreak{}box\_\allowbreak{}cumulative\_\allowbreak{}load\_\allowbreak{}energy\_\allowbreak{}ceiling} & $N$-step telescoping ceiling $\sum_{n<N} Q_{\mathrm{load}}(n) \le H_{\mathrm{tot}}(0)$ & 1259 \\
+T015 & \texttt{parPmp\_\allowbreak{}open\_\allowbreak{}vs\_\allowbreak{}closed\_\allowbreak{}parametric\_\allowbreak{}dichotomy\_\allowbreak{}iff} & Master dichotomy: open $m>2/Q$ vs.\ closed $F_{\mathrm{ext}}=0$ decay & 1339 \\
+T016 & \texttt{parPmp\_\allowbreak{}concrete\_\allowbreak{}rational\_\allowbreak{}bench\_\allowbreak{}witness} & Exact rational witness ($L=10\,\mathrm{mH}, C_0=1\,\mu\mathrm{F}, R=2\,\Omega, Q=50$) & 1401 \\
 \bottomrule
 \end{tabularx}
 \caption{All 16 public zero-axiom theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean} (Lean~4.15.0, \texttt{[OrderedField F]}).}
@@ -198,7 +198,7 @@ T016 & \texttt{m174\_\allowbreak{}concrete\_\allowbreak{}rational\_\allowbreak{}
 
 \section{Pack 64 Hardware SPICE (\texttt{ngspice-39}) and \texttt{DOP853} Verification}
 
-Pack~64 (\texttt{pack\_\allowbreak{}64\_\allowbreak{}m174\_\allowbreak{}parametric\_\allowbreak{}threshold\_\allowbreak{}vs\_\allowbreak{}back\_\allowbreak{}action\_\allowbreak{}dichotomy}) validates \texttt{Module\_\allowbreak{}174} on a battery-free, zero-DC-supply series resonant tank ($L = 10\,\mathrm{mH}$, $R_{\mathrm{coil}} = 2.0\,\Omega$, $C_0 = 1.0\,\mu\mathrm{F}$, $f_0 = 1591.55\,\mathrm{Hz}$, $Q_0 = 50.0$, $2/Q_0 = 0.0400$) seeded solely with $V_{C0}(0) = 1.00\,\mathrm{mV}$ ($U_{\mathrm{elec}}(0) = 0.50\,\mathrm{pJ}$) and feeding a COTS $4\times\,\text{1N4148}$ bridge rectifier into a $10\,\mu\mathrm{F} \parallel 2.2\,\mathrm{k}\Omega$ floating DC load. Exact charge conservation ($i_C = \dot{q}$) is enforced in \texttt{ngspice-39} via physical capacitor $C_0$ in series with elastance modulation source $B_{\mathrm{mod}}(V_{C0})$.
+Pack~64 (\texttt{pack\_\allowbreak{}64\_\allowbreak{}parPmp\_\allowbreak{}parametric\_\allowbreak{}threshold\_\allowbreak{}vs\_\allowbreak{}back\_\allowbreak{}action\_\allowbreak{}dichotomy}) validates \texttt{Module\_\allowbreak{}174} on a battery-free, zero-DC-supply series resonant tank ($L = 10\,\mathrm{mH}$, $R_{\mathrm{coil}} = 2.0\,\Omega$, $C_0 = 1.0\,\mu\mathrm{F}$, $f_0 = 1591.55\,\mathrm{Hz}$, $Q_0 = 50.0$, $2/Q_0 = 0.0400$) seeded solely with $V_{C0}(0) = 1.00\,\mathrm{mV}$ ($U_{\mathrm{elec}}(0) = 0.50\,\mathrm{pJ}$) and feeding a COTS $4\times\,\text{1N4148}$ bridge rectifier into a $10\,\mu\mathrm{F} \parallel 2.2\,\mathrm{k}\Omega$ floating DC load. Exact charge conservation ($i_C = \dot{q}$) is enforced in \texttt{ngspice-39} via physical capacitor $C_0$ in series with elastance modulation source $B_{\mathrm{mod}}(V_{C0})$.
 
 \begin{table}[h!]
 \centering

@@ -11,7 +11,7 @@ IEEE 1149.1 JTAG/BIST Supervisor
 -/
 
 namespace AxiomaticCircuits
-namespace M188UniversalIrSpecs
+namespace TracedRtlIrSpecs
 
 universe u
 
@@ -216,7 +216,7 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
     have hnn : (0 : F) ≤ K * sq (d - (1 : F) / 2) := by
       cases le_iff_lt_or_eq (0 : F) (sq (d - (1 : F) / 2)) |>.1 (_root_.AxiomaticCircuits.sq_nonneg (d - (1 : F) / 2)) with
       | inl hp => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inl (OrderedField.mul_pos hK hp))
-      | inr h0 => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inr (by rw [← h0, _root_.AxiomaticCircuits.invented_m106_resonant_stub_hub_clamping_exact_transmission_zero]))
+      | inr h0 => exact le_iff_lt_or_eq (0 : F) _ |>.2 (Or.inr (by rw [← h0, _root_.AxiomaticCircuits.invented_flatB_resonant_stub_hub_clamping_exact_transmission_zero]))
     rw [← h_cts] at hnn
     apply (le_iff_lt_or_eq _ _).mpr
     cases (le_iff_lt_or_eq _ _).mp hnn with
@@ -268,11 +268,11 @@ theorem spec_universal_solar_mppt_dab_microgrid_sps_dab_max_power
 
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
     Bidirectional Solar MPPT + `d = 1/4` Isolated DAB Microgrid Controller, invoking:
-    1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
-    2. `m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
-    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
-    4. `m188_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem` (`T188.14`). -/
-theorem spec_universal_solar_mppt_dab_microgrid_m188_signoff
+    1. `rtl_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
+    2. `rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
+    3. `rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
+    4. `rtl_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem` (`T188.14`). -/
+theorem spec_universal_solar_mppt_dab_microgrid_rtl_signoff
     {F : Type u} [OrderedField F]
     (r0Pcb r0Asic gain dieW dieH : F) (hDieW : (0 : F) < dieW) (hDieH : (0 : F) < dieH)
     {N : Nat} (yBase pitchX pitchY wTrace wStub dPad dMin : F)
@@ -280,38 +280,38 @@ theorem spec_universal_solar_mppt_dab_microgrid_m188_signoff
     (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
     (h_sched : ∀ a b : Fin N, a ≠ b →
-      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
+      t a ≠ t b ∨ (t a = t b ∧ rtlBox_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
     (n V_1 V_2 f_sw L_k : F)
     (hn : (0 : F) < n) (hV1 : (0 : F) < V_1) (hV2 : (0 : F) < V_2)
     (hf : (0 : F) < f_sw) (hLk : (0 : F) < L_k) :
     let s := spec_universal_solar_mppt_dab_microgrid
     let A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic
     let hom := lowerSpecToGraphHom (F := F) s gain
-    let v := m188g_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
+    let v := rtlGds_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
     let K_dab := (n * V_1 * V_2) / (f_sw * L_k)
-    let P_max := m188c_dabMaxPower n V_1 V_2 f_sw L_k
-    ((((m188j_UniversalCompile F).map (A := A) (B := A) hom).1 =
-        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
-      ((m188j_UniversalCompile F).map (A := A) (B := A) hom).2 =
-        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
-     ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+    let P_max := rtlVsi_dabMaxPower n V_1 V_2 f_sw L_k
+    ((((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).1 =
+        (rtlDual_PcbEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
+      ((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).2 =
+        (rtlDual_GdsiiEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
+     ((rtlGds_gdsXyHeader 5).byte_len = 44 ∧
       v ⟨4, Nat.le.refl⟩ = v ⟨0, Nat.le.step (Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl)))⟩ ∧
-      m188g_gdsPoly5NetDx v = 0 ∧
-      m188g_gdsPoly5NetDy v = 0 ∧
-      m188g_gdsPoly5ShoelaceArea v = dieW * dieH ∧
-      (0 : F) < m188g_gdsPoly5ShoelaceArea v) ∧
+      rtlGds_gdsPoly5NetDx v = 0 ∧
+      rtlGds_gdsPoly5NetDy v = 0 ∧
+      rtlGds_gdsPoly5ShoelaceArea v = dieW * dieH ∧
+      (0 : F) < rtlGds_gdsPoly5ShoelaceArea v) ∧
      (∀ a b : Fin N, a ≠ b →
-       m188e_sameLayerSep2D
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+       rtlBox_sameLayerSep2D
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
        (∀ px py : F,
-         ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
-            m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
+         ¬ (rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+            rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
     ((0 : F) < K_dab ∧ (0 : F) < P_max ∧
-     m188c_dabForwardPower n V_1 V_2 f_sw L_k 0 = 0) := by
-  have hDab := m188_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem
+     rtlVsi_dabForwardPower n V_1 V_2 f_sw L_k 0 = 0) := by
+  have hDab := rtl_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem
     n V_1 V_2 f_sw L_k hn hV1 hV2 hf hLk
-  exact ⟨m188_ir_base_universal_compiler_signoff spec_universal_solar_mppt_dab_microgrid
+  exact ⟨rtl_ir_base_universal_compiler_signoff spec_universal_solar_mppt_dab_microgrid
       r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
       xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
     ⟨hDab.1.1, hDab.1.2, hDab.2.2.1.1⟩⟩
@@ -336,5 +336,5 @@ theorem spec_universal_solar_mppt_dab_microgrid_concrete_rat_signoff :
   · change Int.lt (0 * 4) (1 * 1); exact Int.NonNeg.mk 0
   · change Int.lt (1 * 2) (1 * 4); exact Int.NonNeg.mk 1
 
-end M188UniversalIrSpecs
+end TracedRtlIrSpecs
 end AxiomaticCircuits

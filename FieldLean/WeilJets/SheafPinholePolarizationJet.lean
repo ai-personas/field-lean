@@ -18,7 +18,7 @@ Composes:
   elliptic/unipotent holonomy dichotomy (`J_rot` vs `U_shear`)
 - `M190.S10` 4-phase passive RC Gingell polyphase quadrature filter over `C` and `GF5`
 - `Lift07` `lift07_GrandUnifiedEDStep` and `Lift08` `lift08_OmniPhysicalMasterStep`
-across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
+across `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`.
 -/
 
 /-! ## 1. Ring & Weil 2-Jet Helpers -/
@@ -31,22 +31,22 @@ across `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
 
 /-- Embeds a scalar `GF5` 2×2 matrix as a constant Weil 2-jet matrix (zero `ε, ε²` parts)
     plus arbitrary first-order (`Δ₁`) and second-order (`Δ₂`) tolerance matrices. -/
-def cross08_jet2Mat2Perturb (M0 Δ1 Δ2 : t19_Mat2 GF5) : t19_Mat2 (m186d_Jet2 GF5) :=
+def cross08_jet2Mat2Perturb (M0 Δ1 Δ2 : t19_Mat2 GF5) : t19_Mat2 (cotsJet_Jet2 GF5) :=
   ⟨⟨M0.a00, Δ1.a00, Δ2.a00⟩,
    ⟨M0.a01, Δ1.a01, Δ2.a01⟩,
    ⟨M0.a10, Δ1.a10, Δ2.a10⟩,
    ⟨M0.a11, Δ1.a11, Δ2.a11⟩⟩
 
-/-- Component projection of a `t19_Vec2 (m186d_Jet2 R)` to its nominal `.val` vector. -/
-def cross08_vecVal {R : Type u} (v : t19_Vec2 (m186d_Jet2 R)) : t19_Vec2 R :=
+/-- Component projection of a `t19_Vec2 (cotsJet_Jet2 R)` to its nominal `.val` vector. -/
+def cross08_vecVal {R : Type u} (v : t19_Vec2 (cotsJet_Jet2 R)) : t19_Vec2 R :=
   ⟨v.x0.val, v.x1.val⟩
 
-/-- Component projection of a `t19_Vec2 (m186d_Jet2 R)` to its first-order `.d1` vector. -/
-def cross08_vecD1 {R : Type u} (v : t19_Vec2 (m186d_Jet2 R)) : t19_Vec2 R :=
+/-- Component projection of a `t19_Vec2 (cotsJet_Jet2 R)` to its first-order `.d1` vector. -/
+def cross08_vecD1 {R : Type u} (v : t19_Vec2 (cotsJet_Jet2 R)) : t19_Vec2 R :=
   ⟨v.x0.d1, v.x1.d1⟩
 
-/-- Component projection of a `t19_Vec2 (m186d_Jet2 R)` to its second-order `.d2` vector. -/
-def cross08_vecD2 {R : Type u} (v : t19_Vec2 (m186d_Jet2 R)) : t19_Vec2 R :=
+/-- Component projection of a `t19_Vec2 (cotsJet_Jet2 R)` to its second-order `.d2` vector. -/
+def cross08_vecD2 {R : Type u} (v : t19_Vec2 (cotsJet_Jet2 R)) : t19_Vec2 R :=
   ⟨v.x0.d2, v.x1.d2⟩
 
 /-! ## 2. Theorem 1: Weil 2-Jet Cellular Sheaf Tellegen, Hodge Laplacian & 3D Cube Bianchi -/
@@ -59,13 +59,13 @@ def cross08_vecD2 {R : Type u} (v : t19_Vec2 (m186d_Jet2 R)) : t19_Vec2 R :=
     3. `M191.T19` 3D cube non-abelian sheaf Bianchi identity: `δ²(δ¹(δ⁰ x_c)) = 0`
        even for arbitrarily non-commuting / frustrated `0→1` restrictions `ρ`. -/
 theorem cross08_weil_2jet_sheaf_tellegen_laplacian_and_bianchi {R : Type u}
-    (C : m177_CommRingCore R)
-    (F2 : t09_PlaquetteSheaf (m186d_Jet2 R))
-    (x y : t09_C0 (m186d_Jet2 R))
-    (J : t09_C1 (m186d_Jet2 R))
-    (F3 : t19_CubeSheaf (m186d_Jet2 R))
-    (ρ : t19_CubeRho (m186d_Jet2 R))
-    (xc : t19_CubeC0 (m186d_Jet2 R))
+    (C : smc_CommRingCore R)
+    (F2 : t09_PlaquetteSheaf (cotsJet_Jet2 R))
+    (x y : t09_C0 (cotsJet_Jet2 R))
+    (J : t09_C1 (cotsJet_Jet2 R))
+    (F3 : t19_CubeSheaf (cotsJet_Jet2 R))
+    (ρ : t19_CubeRho (cotsJet_Jet2 R))
+    (xc : t19_CubeC0 (cotsJet_Jet2 R))
     (h_ex00 : t19_Mat2.mul (disc_ringJet2CommRingCore C) F3.W_fy0 F3.R_fy0_ex00 =
               t19_Mat2.mul (disc_ringJet2CommRingCore C) F3.W_fz0 F3.R_fz0_ex00)
     (h_ex10 : t19_Mat2.mul (disc_ringJet2CommRingCore C) F3.W_fz0 F3.R_fz0_ex10 =
@@ -127,10 +127,10 @@ theorem cross08_weil_2jet_sheaf_tellegen_laplacian_and_bianchi {R : Type u}
        across ALL 3 jet orders (`v.val = 0 ∧ v.d1 = 0 ∧ v.d2 = 0` at all 4 vertices).
     2. **Protected 1D global section under unipotent shear**:
        Lifting `t19_U_shear_GF5 = [[1, 1], [0, 1]]` to `J5` preserves an exact 1D global
-       section with `x1 = 0` and arbitrary free longitudinal 2-jet `a : m186d_Jet2 GF5`. -/
+       section with `x1 = 0` and arbitrary free longitudinal 2-jet `a : cotsJet_Jet2 GF5`. -/
 theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
     (Δ1 Δ2 : t19_Mat2 GF5)
-    (x : t19_SqC0 (m186d_Jet2 GF5)) :
+    (x : t19_SqC0 (cotsJet_Jet2 GF5)) :
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
     let J_jet := cross08_jet2Mat2Perturb t19_J_rot_GF5 Δ1 Δ2
     let U_jet := cross08_jet2Mat2Perturb t19_U_shear_GF5
@@ -139,14 +139,14 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
       (x.v00 = t19_Vec2.zero J5 ∧ x.v10 = t19_Vec2.zero J5 ∧
        x.v01 = t19_Vec2.zero J5 ∧ x.v11 = t19_Vec2.zero J5)) ∧
     (t19_is_H0_sq J5 U_jet x ↔
-      ∃ a : m186d_Jet2 GF5,
+      ∃ a : cotsJet_Jet2 GF5,
         x.v00 = ⟨a, J5.zero⟩ ∧ x.v10 = ⟨a, J5.zero⟩ ∧
         x.v01 = ⟨a, J5.zero⟩ ∧ x.v11 = ⟨a, J5.zero⟩) := by
   let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
   let J_jet := cross08_jet2Mat2Perturb t19_J_rot_GF5 Δ1 Δ2
   let U_jet := cross08_jet2Mat2Perturb t19_U_shear_GF5
     (t19_Mat2.zero univGF5CommRingCore) (t19_Mat2.zero univGF5CommRingCore)
-  have hJetFixedZero : ∀ (v : t19_Vec2 (m186d_Jet2 GF5)),
+  have hJetFixedZero : ∀ (v : t19_Vec2 (cotsJet_Jet2 GF5)),
       t19_Mat2.apply J5 J_jet v = v → v = t19_Vec2.zero J5 := by
     intro v hv
     have hv0 : t19_Mat2.apply univGF5CommRingCore t19_J_rot_GF5 (cross08_vecVal v) =
@@ -222,7 +222,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
       dsimp only at hx0v hx0d1 hx0d2 hx1v hx1d1 hx1d2
       rw [hx0v, hx0d1, hx0d2, hx1v, hx1d1, hx1d2]
       rfl
-  have hShearFixedIff : ∀ (v : t19_Vec2 (m186d_Jet2 GF5)),
+  have hShearFixedIff : ∀ (v : t19_Vec2 (cotsJet_Jet2 GF5)),
       t19_Mat2.apply J5 U_jet v = v ↔ v.x1 = J5.zero := by
     intro v
     constructor
@@ -304,7 +304,7 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
         rw [hx1, J5.one_mul, AlgebraStd.Ring.mul_zero J5, J5.add_zero]
       · change J5.add (J5.mul J5.zero v.x0) (J5.mul J5.one v.x1) = v.x1
         rw [hx1, AlgebraStd.Ring.zero_mul J5, J5.one_mul, J5.zero_add]
-  have hsub_self : ∀ u : t19_Vec2 (m186d_Jet2 GF5), t19_Vec2.sub J5 u u = t19_Vec2.zero J5 :=
+  have hsub_self : ∀ u : t19_Vec2 (cotsJet_Jet2 GF5), t19_Vec2.sub J5 u u = t19_Vec2.zero J5 :=
     fun u => _root_.AxiomaticCircuits.shared_136_vec_ext
       (by change J5.sub u.x0 u.x0 = J5.zero; rw [J5.sub_def, J5.add_neg_cancel])
       (by change J5.sub u.x1 u.x1 = J5.zero; rw [J5.sub_def, J5.add_neg_cancel])
@@ -355,12 +355,12 @@ theorem cross08_gf5_jet2_elliptic_pinhole_firewall_all_order
 /-! ## 4. Theorem 3: Weil 2-Jet `M190.S10` 4-Phase Gingell Polyphase SBSP Filter -/
 
 /-- Generic 4-phase Gingell polyphase quadrature filter identity over ANY commutative ring
-    `C : m177_CommRingCore R` with imaginary unit `j² = -1`. -/
-private theorem cross08_gingell_ring_id {R : Type u} (C : m177_CommRingCore R)
+    `C : smc_CommRingCore R` with imaginary unit `j² = -1`. -/
+private theorem cross08_gingell_ring_id {R : Type u} (C : smc_CommRingCore R)
     {j : R} (hj : C.mul j j = C.neg C.one) (V0 : R) :
-    (m190_s10_gingellRing C (C.neg j) (m190_s10_quadPosSeq C j V0) = m190_s10_quadZero C) ∧
-    (m190_s10_gingellRing C j (m190_s10_quadNegSeq C j V0) = m190_s10_quadZero C) ∧
-    ((m190_s10_gingellRing C j (m190_s10_quadPosSeq C j V0)).p0 =
+    (pv_s10_gingellRing C (C.neg j) (pv_s10_quadPosSeq C j V0) = pv_s10_quadZero C) ∧
+    (pv_s10_gingellRing C j (pv_s10_quadNegSeq C j V0) = pv_s10_quadZero C) ∧
+    ((pv_s10_gingellRing C j (pv_s10_quadPosSeq C j V0)).p0 =
       C.mul (C.add C.one C.one) V0) := by
   have hj2V : C.mul j (C.mul j V0) = C.neg V0 := by
     rw [← C.mul_assoc, hj, AlgebraStd.Ring.neg_mul C, C.one_mul]
@@ -369,54 +369,54 @@ private theorem cross08_gingell_ring_id {R : Type u} (C : m177_CommRingCore R)
   have hneg_mul_neg : C.mul (C.neg j) (C.neg V0) = C.mul j V0 := by
     rw [AlgebraStd.Ring.neg_mul C, AlgebraStd.Ring.mul_neg C, AlgebraStd.Ring.neg_neg C]
   refine ⟨?_, ?_, ?_⟩
-  · unfold m190_s10_gingellRing m190_s10_quadPosSeq m190_s10_quadZero
+  · unfold pv_s10_gingellRing pv_s10_quadPosSeq pv_s10_quadZero
     dsimp only
     rw [hneg_neg_mul, hneg_mul_neg, AlgebraStd.Ring.neg_mul C, hj2V, AlgebraStd.Ring.neg_neg C,
         AlgebraStd.Ring.neg_mul C,
         C.add_neg_cancel, C.neg_add_cancel, C.neg_add_cancel, C.add_neg_cancel]
-  · unfold m190_s10_gingellRing m190_s10_quadNegSeq m190_s10_quadZero
+  · unfold pv_s10_gingellRing pv_s10_quadNegSeq pv_s10_quadZero
     dsimp only
     rw [hj2V, AlgebraStd.Ring.mul_neg C, AlgebraStd.Ring.mul_neg C, hj2V, AlgebraStd.Ring.neg_neg C,
         C.add_neg_cancel, C.add_neg_cancel, C.neg_add_cancel, C.neg_add_cancel]
-  · unfold m190_s10_gingellRing m190_s10_quadPosSeq
+  · unfold pv_s10_gingellRing pv_s10_quadPosSeq
     dsimp only
     rw [AlgebraStd.Ring.mul_neg C, hj2V, AlgebraStd.Ring.neg_neg C, C.right_distrib, C.one_mul]
 
 /-- **Theorem 3 (`cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter`)**:
     Lifts `M190.S10`'s 4-phase passive RC Gingell polyphase SBSP polarization filter into
-    the Weil 2-jet ring `JR := disc_ringJet2CommRingCore C` for ANY `C : m177_CommRingCore R`
-    with `j² = -1` AND into the 125-element Galois 2-jet ring `m186d_Jet2 GF5` (`j5 = ⟨z2, 0, 0⟩`):
+    the Weil 2-jet ring `JR := disc_ringJet2CommRingCore C` for ANY `C : smc_CommRingCore R`
+    with `j² = -1` AND into the 125-element Galois 2-jet ring `cotsJet_Jet2 GF5` (`j5 = ⟨z2, 0, 0⟩`):
     1. All-order `(val, d1, d2)` image rejection at `(-ω₀, α = -j)` and mismatched handedness.
     2. Constructive `(1 + 1) * V_jet` passband gain across all 3 jet orders. -/
 theorem cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter {R : Type u}
-    (C : m177_CommRingCore R)
+    (C : smc_CommRingCore R)
     {j : R} (hj : C.mul j j = C.neg C.one)
-    (V_jet : m186d_Jet2 R) :
+    (V_jet : cotsJet_Jet2 R) :
     let JR := disc_ringJet2CommRingCore C
-    let j_jet : m186d_Jet2 R := ⟨j, C.zero, C.zero⟩
+    let j_jet : cotsJet_Jet2 R := ⟨j, C.zero, C.zero⟩
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
-    let j5_jet : m186d_Jet2 GF5 := ⟨GF5.z2, GF5.z0, GF5.z0⟩
-    let V5_jet : m186d_Jet2 GF5 := ⟨GF5.z1, GF5.z3, GF5.z2⟩
-    let outR := (m190_s10_gingellRing JR j_jet (m190_s10_quadPosSeq JR j_jet V_jet)).p0
+    let j5_jet : cotsJet_Jet2 GF5 := ⟨GF5.z2, GF5.z0, GF5.z0⟩
+    let V5_jet : cotsJet_Jet2 GF5 := ⟨GF5.z1, GF5.z3, GF5.z2⟩
+    let outR := (pv_s10_gingellRing JR j_jet (pv_s10_quadPosSeq JR j_jet V_jet)).p0
     let gainR := JR.mul (JR.add JR.one JR.one) V_jet
-    (m190_s10_gingellRing JR (JR.neg j_jet) (m190_s10_quadPosSeq JR j_jet V_jet) =
-      m190_s10_quadZero JR) ∧
-    (m190_s10_gingellRing JR j_jet (m190_s10_quadNegSeq JR j_jet V_jet) =
-      m190_s10_quadZero JR) ∧
+    (pv_s10_gingellRing JR (JR.neg j_jet) (pv_s10_quadPosSeq JR j_jet V_jet) =
+      pv_s10_quadZero JR) ∧
+    (pv_s10_gingellRing JR j_jet (pv_s10_quadNegSeq JR j_jet V_jet) =
+      pv_s10_quadZero JR) ∧
     (outR.val = gainR.val ∧ outR.d1 = gainR.d1 ∧ outR.d2 = gainR.d2) ∧
-    (m190_s10_gingellRing J5 (J5.neg j5_jet) (m190_s10_quadPosSeq J5 j5_jet V5_jet) =
-      m190_s10_quadZero J5) ∧
-    (m190_s10_gingellRing J5 j5_jet (m190_s10_quadNegSeq J5 j5_jet V5_jet) =
-      m190_s10_quadZero J5) ∧
-    ((m190_s10_gingellRing J5 j5_jet (m190_s10_quadPosSeq J5 j5_jet V5_jet)).p0 =
+    (pv_s10_gingellRing J5 (J5.neg j5_jet) (pv_s10_quadPosSeq J5 j5_jet V5_jet) =
+      pv_s10_quadZero J5) ∧
+    (pv_s10_gingellRing J5 j5_jet (pv_s10_quadNegSeq J5 j5_jet V5_jet) =
+      pv_s10_quadZero J5) ∧
+    ((pv_s10_gingellRing J5 j5_jet (pv_s10_quadPosSeq J5 j5_jet V5_jet)).p0 =
       ⟨GF5.z2, GF5.z1, GF5.z4⟩) := by
   let JR := disc_ringJet2CommRingCore C
-  let j_jet : m186d_Jet2 R := ⟨j, C.zero, C.zero⟩
+  let j_jet : cotsJet_Jet2 R := ⟨j, C.zero, C.zero⟩
   have hj_jet : JR.mul j_jet j_jet = JR.neg JR.one := by
-    change m186d_Jet2.mk (C.mul j j)
+    change cotsJet_Jet2.mk (C.mul j j)
       (C.add (C.mul j C.zero) (C.mul C.zero j))
       (C.add (C.add (C.mul j C.zero) (C.mul C.zero C.zero)) (C.mul C.zero j)) =
-      m186d_Jet2.mk (C.neg C.one) (C.neg C.zero) (C.neg C.zero)
+      cotsJet_Jet2.mk (C.neg C.one) (C.neg C.zero) (C.neg C.zero)
     have hneg0 : C.neg C.zero = C.zero := by
       have h := C.neg_add_cancel C.zero
       rwa [C.add_zero] at h
@@ -425,8 +425,8 @@ theorem cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter {R : Type u}
         C.add_zero, C.add_zero]
   have hR := cross08_gingell_ring_id JR hj_jet V_jet
   let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
-  let j5_jet : m186d_Jet2 GF5 := ⟨GF5.z2, GF5.z0, GF5.z0⟩
-  let V5_jet : m186d_Jet2 GF5 := ⟨GF5.z1, GF5.z3, GF5.z2⟩
+  let j5_jet : cotsJet_Jet2 GF5 := ⟨GF5.z2, GF5.z0, GF5.z0⟩
+  let V5_jet : cotsJet_Jet2 GF5 := ⟨GF5.z1, GF5.z3, GF5.z2⟩
   have h5 := cross08_gingell_ring_id J5 (j := j5_jet) rfl V5_jet
   refine ⟨hR.1, hR.2.1,
           ⟨congrArg FieldLean.Core.UJet2.val hR.2.2, congrArg FieldLean.Core.UJet2.d1 hR.2.2,
@@ -441,27 +441,27 @@ theorem cross08_gingell_polyphase_jet2_and_gf5_quadrature_filter {R : Type u}
     genuinely couples with **homogeneous energy units (`[J]`)**:
     - `M190.S10` Gingell polyphase positive-sequence output `g_out` (with `j² = -1`),
       converted from voltage `[V]` to load energy `[J]` via explicit load conductance ×
-      timestep `gLoadDt : m186d_Jet2 R` (`gLoadDt · g_out² = gLoadDt · (2·V_jet)²` `[S·s·V² = J]`,
+      timestep `gLoadDt : cotsJet_Jet2 R` (`gLoadDt · g_out² = gLoadDt · (2·V_jet)²` `[S·s·V² = J]`,
       plus the linear virtual-work scaling `gLoadDt · g_out = gLoadDt · (2·V_jet)`),
     - `M191.T09` sheaf Tellegen orthogonality (`⟨δ⁰ x, J_sh⟩₁ = ⟨x, (δ⁰)ᵀ J_sh⟩₀`),
-      scaled to energy units via `shEnergyScale : m186d_Jet2 R`,
+      scaled to energy units via `shEnergyScale : cotsJet_Jet2 R`,
     - `Lift08`'s `OmniPhysicalMasterStep` KCL-Tellegen energy partition (`pMain + pTE = pSrc`, `[J]`), and
     - `Lift07`'s `GrandUnifiedEDStep` electrodynamic stored+dissipated = source energy conservation (`[J]`)
     across all three jet orders `(val, d1, d2)` simultaneously. -/
 theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
-    (C : m177_CommRingCore R)
+    (C : smc_CommRingCore R)
     {j : R} (hj : C.mul j j = C.neg C.one)
-    (V_jet gLoadDt shEnergyScale : m186d_Jet2 R)
-    (F2 : t09_PlaquetteSheaf (m186d_Jet2 R))
-    (x_sh : t09_C0 (m186d_Jet2 R))
-    (J_sh : t09_C1 (m186d_Jet2 R))
+    (V_jet gLoadDt shEnergyScale : cotsJet_Jet2 R)
+    (F2 : t09_PlaquetteSheaf (cotsJet_Jet2 R))
+    (x_sh : t09_C0 (cotsJet_Jet2 R))
+    (J_sh : t09_C1 (cotsJet_Jet2 R))
     {V E E_th T K_mos : Nat}
     {G_elec : CircuitGraph V E} {G_th : CircuitGraph E E_th}
     (S_omni : lift08_OmniPhysicalMasterStep (disc_ringJet2CommRingCore C) G_elec G_th)
     (S_ed : lift07_GrandUnifiedEDStep (disc_ringJet2CommRingCore C) (T := T) (K_mos := K_mos) G_elec) :
     let JR := disc_ringJet2CommRingCore C
-    let j_jet : m186d_Jet2 R := ⟨j, C.zero, C.zero⟩
-    let g_out := (m190_s10_gingellRing JR j_jet (m190_s10_quadPosSeq JR j_jet V_jet)).p0
+    let j_jet : cotsJet_Jet2 R := ⟨j, C.zero, C.zero⟩
+    let g_out := (pv_s10_gingellRing JR j_jet (pv_s10_quadPosSeq JR j_jet V_jet)).p0
     let pMain := JR.mul S_omni.dt (univRingFinSum JR E (fun e =>
       JR.mul (univRingCoboundary JR G_elec S_omni.phi_bar e) (S_omni.iMain_bar e)))
     let pTE := JR.mul S_omni.dt (univRingFinSum JR E (fun e =>
@@ -498,15 +498,15 @@ theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
      coupledLHS.d2 = coupledRHS.d2) ∧
     (JR.mul gLoadDt g_out = JR.mul gLoadDt (JR.mul (JR.add JR.one JR.one) V_jet)) := by
   let JR := disc_ringJet2CommRingCore C
-  let j_jet : m186d_Jet2 R := ⟨j, C.zero, C.zero⟩
+  let j_jet : cotsJet_Jet2 R := ⟨j, C.zero, C.zero⟩
   have hOmni := (lift08_omni_master_kcl_and_tellegen_balance_ring JR S_omni).2
   have hED := lift07_grand_unified_ed_ring_conservation JR S_ed
   have hSh := t09_sheaf_tellegen_orthogonality JR F2 x_sh J_sh
   have hj_jet : JR.mul j_jet j_jet = JR.neg JR.one := by
-    change m186d_Jet2.mk (C.mul j j)
+    change cotsJet_Jet2.mk (C.mul j j)
       (C.add (C.mul j C.zero) (C.mul C.zero j))
       (C.add (C.add (C.mul j C.zero) (C.mul C.zero C.zero)) (C.mul C.zero j)) =
-      m186d_Jet2.mk (C.neg C.one) (C.neg C.zero) (C.neg C.zero)
+      cotsJet_Jet2.mk (C.neg C.one) (C.neg C.zero) (C.neg C.zero)
     have hneg0 : C.neg C.zero = C.zero := by
       have h := C.neg_add_cancel C.zero
       rwa [C.add_zero] at h
@@ -535,8 +535,8 @@ theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
           (lift07_grandMemristorDiss JR S_ed)))
         (JR.mul shEnergyScale (t09_inner1 JR (t09_delta0 JR F2 x_sh) J_sh)))
         (JR.mul gLoadDt
-          (JR.mul (m190_s10_gingellRing JR j_jet (m190_s10_quadPosSeq JR j_jet V_jet)).p0
-                  (m190_s10_gingellRing JR j_jet (m190_s10_quadPosSeq JR j_jet V_jet)).p0)) =
+          (JR.mul (pv_s10_gingellRing JR j_jet (pv_s10_quadPosSeq JR j_jet V_jet)).p0
+                  (pv_s10_gingellRing JR j_jet (pv_s10_quadPosSeq JR j_jet V_jet)).p0)) =
       JR.add (JR.add (JR.add
         (JR.mul S_omni.dt (univRingFinSum JR E (fun e =>
           JR.mul (univRingCoboundary JR G_elec S_omni.phi_bar e) (S_omni.iSrc_bar e))))
@@ -550,25 +550,25 @@ theorem cross08_sheaf_gingell_coupled_omni_and_grand_unified_jet2 {R : Type u}
           congrArg FieldLean.Core.UJet2.d2 hCoupled⟩,
          by rw [hGing]⟩
 
-/-! ## 6. Theorem 5: Track 8 Master Synthesis (`[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, `m186d_Jet2 GF5`) -/
+/-! ## 6. Theorem 5: Track 8 Master Synthesis (`[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, `cotsJet_Jet2 GF5`) -/
 
 /-- **Theorem 5 (`cross08_master_synthesis`)**:
     Unites all four Track-8 cross-domain pillars across `[NonOrderedField K]`, `GF5`,
-    `m186d_Jet2 K`, and the 125-element Galois 2-jet ring `m186d_Jet2 GF5`:
+    `cotsJet_Jet2 K`, and the 125-element Galois 2-jet ring `cotsJet_Jet2 GF5`:
     1. Weil 2-jet `M191.T09` sheaf Tellegen orthogonality & Hodge Laplacian self-adjointness
-       over `m186d_Jet2 K`.
+       over `cotsJet_Jet2 K`.
     2. All-order tolerance-immune `M191.T19` `SL(2, GF5)` elliptic pinhole firewall (`H⁰ = {0}`)
-       vs unipotent protected 1D global section over `m186d_Jet2 GF5`.
-    3. `M190.S10` 4-phase Gingell SBSP image rejection & constructive gain over `m186d_Jet2 GF5`.
+       vs unipotent protected 1D global section over `cotsJet_Jet2 GF5`.
+    3. `M190.S10` 4-phase Gingell SBSP image rejection & constructive gain over `cotsJet_Jet2 GF5`.
     4. Coupled `Lift08` OmniPhysical KCL-Tellegen power partition & `Lift07` Grand Unified ED
-       energy conservation across all three jet orders `(val, d1, d2)` over `m186d_Jet2 GF5`. -/
+       energy conservation across all three jet orders `(val, d1, d2)` over `cotsJet_Jet2 GF5`. -/
 theorem cross08_master_synthesis
     {K : Type u} [NonOrderedField K]
-    (F2K : t09_PlaquetteSheaf (m186d_Jet2 K))
-    (xK yK : t09_C0 (m186d_Jet2 K))
-    (JK_c1 : t09_C1 (m186d_Jet2 K))
+    (F2K : t09_PlaquetteSheaf (cotsJet_Jet2 K))
+    (xK yK : t09_C0 (cotsJet_Jet2 K))
+    (JK_c1 : t09_C1 (cotsJet_Jet2 K))
     (Δ1 Δ2 : t19_Mat2 GF5)
-    (x5 : t19_SqC0 (m186d_Jet2 GF5))
+    (x5 : t19_SqC0 (cotsJet_Jet2 GF5))
     {V E E_th T K_mos : Nat}
     {G_elec : CircuitGraph V E} {G_th : CircuitGraph E E_th}
     (S_omni : lift08_OmniPhysicalMasterStep (disc_ringJet2CommRingCore univGF5CommRingCore) G_elec G_th)
@@ -576,21 +576,21 @@ theorem cross08_master_synthesis
     let JK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
     let J_jet := cross08_jet2Mat2Perturb t19_J_rot_GF5 Δ1 Δ2
-    let j5_jet : m186d_Jet2 GF5 := ⟨GF5.z2, GF5.z0, GF5.z0⟩
-    let V5_jet : m186d_Jet2 GF5 := ⟨GF5.z1, GF5.z3, GF5.z2⟩
-    -- (1) T09 Sheaf Tellegen & Hodge Laplacian self-adjointness over m186d_Jet2 K
+    let j5_jet : cotsJet_Jet2 GF5 := ⟨GF5.z2, GF5.z0, GF5.z0⟩
+    let V5_jet : cotsJet_Jet2 GF5 := ⟨GF5.z1, GF5.z3, GF5.z2⟩
+    -- (1) T09 Sheaf Tellegen & Hodge Laplacian self-adjointness over cotsJet_Jet2 K
     (t09_inner1 JK (t09_delta0 JK F2K xK) JK_c1 = t09_inner0 JK xK (t09_delta0_adj JK F2K JK_c1) ∧
      t09_inner0 JK xK (t09_laplacian0 JK F2K yK) = t09_inner0 JK (t09_laplacian0 JK F2K xK) yK) ∧
-    -- (2) All-order tolerance-immune SL(2, GF5) elliptic pinhole firewall over m186d_Jet2 GF5
+    -- (2) All-order tolerance-immune SL(2, GF5) elliptic pinhole firewall over cotsJet_Jet2 GF5
     (t19_is_H0_sq J5 J_jet x5 ↔
       (x5.v00 = t19_Vec2.zero J5 ∧ x5.v10 = t19_Vec2.zero J5 ∧
        x5.v01 = t19_Vec2.zero J5 ∧ x5.v11 = t19_Vec2.zero J5)) ∧
-    -- (3) M190.S10 4-phase Gingell SBSP image rejection & gain over m186d_Jet2 GF5
-    (m190_s10_gingellRing J5 (J5.neg j5_jet) (m190_s10_quadPosSeq J5 j5_jet V5_jet) =
-      m190_s10_quadZero J5 ∧
-     (m190_s10_gingellRing J5 j5_jet (m190_s10_quadPosSeq J5 j5_jet V5_jet)).p0 =
+    -- (3) M190.S10 4-phase Gingell SBSP image rejection & gain over cotsJet_Jet2 GF5
+    (pv_s10_gingellRing J5 (J5.neg j5_jet) (pv_s10_quadPosSeq J5 j5_jet V5_jet) =
+      pv_s10_quadZero J5 ∧
+     (pv_s10_gingellRing J5 j5_jet (pv_s10_quadPosSeq J5 j5_jet V5_jet)).p0 =
       ⟨GF5.z2, GF5.z1, GF5.z4⟩) ∧
-    -- (4) Coupled Lift08 OmniPhysical KCL-Tellegen & Lift07 Grand Unified ED over m186d_Jet2 GF5
+    -- (4) Coupled Lift08 OmniPhysical KCL-Tellegen & Lift07 Grand Unified ED over cotsJet_Jet2 GF5
     ((univRingDot J5 (univRingCoboundary J5 G_elec S_omni.phi_bar) S_omni.iTot_bar = J5.zero) ∧
      (let lhs := J5.add (J5.add (J5.add (J5.add (J5.add (J5.add
         (J5.sub

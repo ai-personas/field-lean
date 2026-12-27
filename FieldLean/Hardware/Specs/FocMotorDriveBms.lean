@@ -10,7 +10,7 @@ Cascode AFE + `12-bit` SAR ADC + Synchronous PWM Deadtime FSM + Bandgap Referenc
 -/
 
 namespace AxiomaticCircuits
-namespace M188UniversalIrSpecs
+namespace TracedRtlIrSpecs
 
 universe u
 
@@ -221,11 +221,11 @@ theorem spec_universal_foc_motor_drive_bms_clarke_park_power_invariance
 
 /-- Genuine `Module_188` compiler-backed dual PCB + `Sky130A` GDSII signoff theorem for the
     `48 V` `3-Phase` FOC BLDC Motor Drive & BMS SoC/PCB, invoking:
-    1. `m188_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
-    2. `m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
-    3. `m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
-    4. `m188_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis` (`T188.13`). -/
-theorem spec_universal_foc_motor_drive_bms_m188_signoff
+    1. `rtl_universal_compositional_hardware_compiler_product_efunctor` (`T188.46`),
+    2. `rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance` (`T188.32`),
+    3. `rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem` (`T188.21`),
+    4. `rtl_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis` (`T188.13`). -/
+theorem spec_universal_foc_motor_drive_bms_rtl_signoff
     {F : Type u} [OrderedField F]
     (r0Pcb r0Asic gain dieW dieH : F) (hDieW : (0 : F) < dieW) (hDieH : (0 : F) < dieH)
     {N : Nat} (yBase pitchX pitchY wTrace wStub dPad dMin : F)
@@ -233,42 +233,42 @@ theorem spec_universal_foc_motor_drive_bms_m188_signoff
     (hw_pos : (0 : F) < wTrace) (hd_pos : (0 : F) < dMin) (hpad_pos : (0 : F) < dPad)
     (hstub_le : wStub ≤ dPad) (hpitch_y : wTrace + dMin ≤ pitchY) (hpitch_x : dPad + dMin ≤ pitchX)
     (h_sched : ∀ a b : Fin N, a ≠ b →
-      t a ≠ t b ∨ (t a = t b ∧ m188e_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
+      t a ≠ t b ∨ (t a = t b ∧ rtlBox_sep1D (xLo a) (xHi a) (xLo b) (xHi b) dMin))
     (V_dc s_a s_b s_c : F) :
     let s := spec_universal_foc_motor_drive_bms
     let A := lowerSpecToDualPortObj (F := F) s r0Pcb r0Asic
     let hom := lowerSpecToGraphHom (F := F) s gain
-    let v := m188g_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
-    let p := m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c
-    ((((m188j_UniversalCompile F).map (A := A) (B := A) hom).1 =
-        (m188j_PcbEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
-      ((m188j_UniversalCompile F).map (A := A) (B := A) hom).2 =
-        (m188j_GdsiiEmitF F).map ((m188j_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
-     ((m188g_gdsXyHeader 5).byte_len = 44 ∧
+    let v := rtlGds_gdsBox5Vertices (0 : F) (0 : F) dieW dieH
+    let p := rtlVsi_vsiStarPhaseVoltages V_dc s_a s_b s_c
+    ((((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).1 =
+        (rtlDual_PcbEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom) ∧
+      ((rtlDual_UniversalCompile F).map (A := A) (B := A) hom).2 =
+        (rtlDual_GdsiiEmitF F).map ((rtlDual_LowerGraphToIR F).map (A := A) (B := A) hom)) ∧
+     ((rtlGds_gdsXyHeader 5).byte_len = 44 ∧
       v ⟨4, Nat.le.refl⟩ = v ⟨0, Nat.le.step (Nat.le.step (Nat.le.step (Nat.le.step Nat.le.refl)))⟩ ∧
-      m188g_gdsPoly5NetDx v = 0 ∧
-      m188g_gdsPoly5NetDy v = 0 ∧
-      m188g_gdsPoly5ShoelaceArea v = dieW * dieH ∧
-      (0 : F) < m188g_gdsPoly5ShoelaceArea v) ∧
+      rtlGds_gdsPoly5NetDx v = 0 ∧
+      rtlGds_gdsPoly5NetDy v = 0 ∧
+      rtlGds_gdsPoly5ShoelaceArea v = dieW * dieH ∧
+      (0 : F) < rtlGds_gdsPoly5ShoelaceArea v) ∧
      (∀ a b : Fin N, a ≠ b →
-       m188e_sameLayerSep2D
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
-         (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
+       rtlBox_sameLayerSep2D
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a))
+         (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)) dMin ∧
        (∀ px py : F,
-         ¬ (m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
-            m188e_pointInBBox px py (m188e_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
+         ¬ (rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo a) (xHi a) (t a)) ∧
+            rtlBox_pointInBBox px py (rtlBox_hTrunkBox yBase pitchY wTrace (xLo b) (xHi b) (t b)))))) ∧
     ((p.1 + p.2.1) + p.2.2 = 0 ∧
-     m188c_clarkeZero p.1 p.2.1 p.2.2 = 0 ∧
-     m188c_clarkeAlpha p.1 p.2.1 p.2.2 = p.1) := by
-  have h3ph := m188_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis (F := F)
-  have hZero : (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).1 +
-      (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.1 +
-      (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.2 = 0 := h3ph.1 V_dc s_a s_b s_c
+     rtlVsi_clarkeZero p.1 p.2.1 p.2.2 = 0 ∧
+     rtlVsi_clarkeAlpha p.1 p.2.1 p.2.2 = p.1) := by
+  have h3ph := rtl_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis (F := F)
+  have hZero : (rtlVsi_vsiStarPhaseVoltages V_dc s_a s_b s_c).1 +
+      (rtlVsi_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.1 +
+      (rtlVsi_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.2 = 0 := h3ph.1 V_dc s_a s_b s_c
   have hClarke := h3ph.2.1
-    (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).1
-    (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.1
-    (m188c_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.2 hZero
-  exact ⟨m188_ir_base_universal_compiler_signoff spec_universal_foc_motor_drive_bms
+    (rtlVsi_vsiStarPhaseVoltages V_dc s_a s_b s_c).1
+    (rtlVsi_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.1
+    (rtlVsi_vsiStarPhaseVoltages V_dc s_a s_b s_c).2.2 hZero
+  exact ⟨rtl_ir_base_universal_compiler_signoff spec_universal_foc_motor_drive_bms
       r0Pcb r0Asic gain dieW dieH hDieW hDieH yBase pitchX pitchY wTrace wStub dPad dMin
       xLo xHi t hw_pos hd_pos hpad_pos hstub_le hpitch_y hpitch_x h_sched,
     ⟨hZero, hClarke.1, hClarke.2⟩⟩
@@ -288,5 +288,5 @@ theorem spec_universal_foc_motor_drive_bms_concrete_rat_signoff :
   change Int.lt (0 * 1) (600 * 1)
   exact Int.NonNeg.mk 599
 
-end M188UniversalIrSpecs
+end TracedRtlIrSpecs
 end AxiomaticCircuits

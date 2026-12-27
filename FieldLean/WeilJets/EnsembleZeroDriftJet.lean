@@ -14,31 +14,31 @@ universe u
 
 /-! # Lift09: Quantum `0-π` Qubits, Braid/EPR/Foster Traces, Circulator-Isolator,
     Partitioned Laplacian `DtN`, Cauer Non-Planar Duality & Thermodynamic Ensembles
-    across `m177_CommRingCore R`, `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, and `m186d_Jet2 GF5`.
+    across `smc_CommRingCore R`, `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`, and `cotsJet_Jet2 GF5`.
 
 Covers 15 `OrderFreeLifter` targets:
 1. `EnsembleSpace.sum_one`
-2. `m64_EnsembleSpace.sum_one`
-3. `m63_PeltierColdSkyHarvesterState.h_alpha`
-4. `m76_SquidHorizonProfile.h_horizon_match`
-5. `m79_ZeroPiLogicalPair.covariant_density`
-6. `m79_ZeroPiLogicalPair.shift_involution`
-7. `m85_ValidOnsagerNanopore.reciprocity`
-8. `m99_CauerIdealTransformerDualSynthesis.h_xfmr_v`
-9. `m100_ValidPartitionedLaplacian.sym_BB`
-10. `m100_ValidPartitionedLaplacian.sym_II`
-11. `invented_m108_dtn_equivalence_implies_identical_multiport_power`
-12. `invented_m115_multi_junction_epr_total_matrix_trace_conservation`
-13. `invented_m116_circulator_terminated_third_port_creates_ideal_two_port_isolator`
-14. `invented_m117_zero_dynamical_phase_purely_topological_braid_evolution`
-15. `invented_m120_foster_topological_trace_and_epr_participation_trace_duality`
+2. `tEff_EnsembleSpace.sum_one`
+3. `radSky_PeltierColdSkyHarvesterState.h_alpha`
+4. `hawkSq_SquidHorizonProfile.h_horizon_match`
+5. `piJunc_ZeroPiLogicalPair.covariant_density`
+6. `piJunc_ZeroPiLogicalPair.shift_involution`
+7. `hydroV_ValidOnsagerNanopore.reciprocity`
+8. `kurat_CauerIdealTransformerDualSynthesis.h_xfmr_v`
+9. `cloak_ValidPartitionedLaplacian.sym_BB`
+10. `cloak_ValidPartitionedLaplacian.sym_II`
+11. `invented_hodgeG_dtn_equivalence_implies_identical_multiport_power`
+12. `invented_bbqEpr_multi_junction_epr_total_matrix_trace_conservation`
+13. `invented_jtwpa_circulator_terminated_third_port_creates_ideal_two_port_isolator`
+14. `invented_majora_zero_dynamical_phase_purely_topological_braid_evolution`
+15. `invented_qGrand_foster_topological_trace_and_epr_participation_trace_duality`
 -/
 
-/-! ## Section 1: Zero-Axiom Commutative-Ring & `m186d_Jet2` Finite-Sum Helpers -/
+/-! ## Section 1: Zero-Axiom Commutative-Ring & `cotsJet_Jet2` Finite-Sum Helpers -/
 
-def lift09_sq {R : Type u} (C : m177_CommRingCore R) (a : R) : R := C.mul a a
+def lift09_sq {R : Type u} (C : smc_CommRingCore R) (a : R) : R := C.mul a a
 
-def lift09_two {R : Type u} (C : m177_CommRingCore R) : R := C.add C.one C.one
+def lift09_two {R : Type u} (C : smc_CommRingCore R) : R := C.add C.one C.one
 
 def lift09_transpose {R : Type u} {m n : Nat} (A : Fin m → Fin n → R) : Fin n → Fin m → R :=
   fun i j => A j i
@@ -50,7 +50,7 @@ def lift09_transpose {R : Type u} {m n : Nat} (A : Fin m → Fin n → R) : Fin 
 
 
 
-private theorem lift09_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R)
+private theorem lift09_finSum_ite_eq {R : Type u} (C : smc_CommRingCore R)
     (n : Nat) (k : Fin n) (f : Fin n → R) :
     univRingFinSum C n (fun i => if i.val = k.val then f i else C.zero) = f k := by
   induction n with
@@ -79,7 +79,7 @@ private theorem lift09_finSum_ite_eq {R : Type u} (C : m177_CommRingCore R)
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp k.isLt) (fun h => hm h.symm)
       exact ih ⟨k.val, hlt⟩ (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
 
-theorem lift09_finSum_involution_reindex {R : Type u} (C : m177_CommRingCore R)
+theorem lift09_finSum_involution_reindex {R : Type u} (C : smc_CommRingCore R)
     (M : Nat) (sigma : Fin M → Fin M)
     (h_inv : ∀ x : Fin M, sigma (sigma x) = x) (g : Fin M → R) :
     univRingFinSum C M (fun x => g (sigma x)) = univRingFinSum C M g := by
@@ -114,18 +114,18 @@ theorem lift09_finSum_involution_reindex {R : Type u} (C : m177_CommRingCore R)
 
 /-! ## Section 2: Group 1 — Thermodynamic Ensembles, Peltier, SQUID, `0-π` Qubit & Onsager (7 items) -/
 
-/-- Order-free finite probability normalization (`EnsembleSpace.sum_one` & `m64_EnsembleSpace.sum_one`). -/
-structure lift09_EnsembleSpace {R : Type u} (C : m177_CommRingCore R) (Omega : Nat) where
+/-- Order-free finite probability normalization (`EnsembleSpace.sum_one` & `tEff_EnsembleSpace.sum_one`). -/
+structure lift09_EnsembleSpace {R : Type u} (C : smc_CommRingCore R) (Omega : Nat) where
   p       : Fin Omega → R
   sum_one : univRingFinSum C Omega p = C.one
 
-/-- **Theorem 1 (`EnsembleSpace.sum_one`, `m64_EnsembleSpace.sum_one`)**:
-    Over `m186d_Jet2 R`, probability normalization `∑ p_i = ⟨1, 0, 0⟩` forces exact
+/-- **Theorem 1 (`EnsembleSpace.sum_one`, `tEff_EnsembleSpace.sum_one`)**:
+    Over `cotsJet_Jet2 R`, probability normalization `∑ p_i = ⟨1, 0, 0⟩` forces exact
     nominal normalization `∑ p_i.val = 1`, **zero-sum first-order sensitivity `∑ p_i.d1 = 0`**,
-    AND **zero-sum second-order curvature `∑ p_i.d2 = 0`** over any `m177_CommRingCore R`
-    (instantiating `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and `m186d_Jet2 GF5`). -/
+    AND **zero-sum second-order curvature `∑ p_i.d2 = 0`** over any `smc_CommRingCore R`
+    (instantiating `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`). -/
 theorem lift09_ensemble_jet2_zero_sum_sensitivities
-    {R : Type u} (C : m177_CommRingCore R) {Omega : Nat}
+    {R : Type u} (C : smc_CommRingCore R) {Omega : Nat}
     (E : lift09_EnsembleSpace (disc_ringJet2CommRingCore C) Omega) :
     univRingFinSum C Omega (fun i => (E.p i).val) = C.one ∧
     univRingFinSum C Omega (fun i => (E.p i).d1) = C.zero ∧
@@ -139,7 +139,7 @@ theorem lift09_ensemble_jet2_zero_sum_sensitivities
     hc.2.2.symm.trans (congrArg FieldLean.Core.UJet2.d2 E.sum_one)
   exact ⟨hv, h1, h2⟩
 
-/-- Order-free Peltier cold-sky harvester state (`m63_PeltierColdSkyHarvesterState.h_alpha`). -/
+/-- Order-free Peltier cold-sky harvester state (`radSky_PeltierColdSkyHarvesterState.h_alpha`). -/
 structure lift09_PeltierColdSkyHarvesterState (K : Type u) [NonOrderedField K] where
   alpha_S : K
   R_int   : K
@@ -176,7 +176,7 @@ def lift09_peltierElecPower {K : Type u} [NonOrderedField K]
   let I := lift09_peltierCurrent S
   S.R_load * I * I
 
-/-- **Theorem 2 (`m63_PeltierColdSkyHarvesterState.h_alpha`)**:
+/-- **Theorem 2 (`radSky_PeltierColdSkyHarvesterState.h_alpha`)**:
     Over ANY `[NonOrderedField K]` with `1 + 1 ≠ 0` (including `GF5`), the Peltier cold-sky
     harvester obeys the exact First Law energy balance `Q_air = P_elec + Q_sky` AND preserves
     nonzero Seebeck coefficient `alpha_S ≠ 0`, yielding `alpha_S * I = (alpha_S^2 / (R_int + R_load)) * ΔT`. -/
@@ -275,20 +275,20 @@ theorem lift09_peltier_first_law_nonordered
       _ = L + (A + K_ + H) := by rw [← NonOrderedField.add_assoc A K_ H]
   exact ⟨S.h_alpha, h_alpha_I, h_first⟩
 
-/-- Order-free SQUID horizon profile (`m76_SquidHorizonProfile.h_horizon_match`). -/
-structure lift09_SquidHorizonProfile {R : Type u} (C : m177_CommRingCore R) where
+/-- Order-free SQUID horizon profile (`hawkSq_SquidHorizonProfile.h_horizon_match`). -/
+structure lift09_SquidHorizonProfile {R : Type u} (C : smc_CommRingCore R) where
   v_h             : R
   c_ext           : R
   c_int           : R
   c_horizon       : R
   h_horizon_match : c_horizon = v_h
 
-/-- **Theorem 3 (`m76_SquidHorizonProfile.h_horizon_match`)**:
-    Over ANY `m177_CommRingCore R` (including `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`),
+/-- **Theorem 3 (`hawkSq_SquidHorizonProfile.h_horizon_match`)**:
+    Over ANY `smc_CommRingCore R` (including `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`),
     at the analog event horizon `c_horizon = v_h` the co-moving wave speed vanishes identically
-    (`c_horizon - v_h = 0`), and over `m186d_Jet2 R` the full 2-jet velocity is `⟨0, 0, 0⟩`. -/
+    (`c_horizon - v_h = 0`), and over `cotsJet_Jet2 R` the full 2-jet velocity is `⟨0, 0, 0⟩`. -/
 theorem lift09_squid_horizon_standstill_multi_carrier
-    {R : Type u} (C : m177_CommRingCore R)
+    {R : Type u} (C : smc_CommRingCore R)
     (P : lift09_SquidHorizonProfile C)
     (PJ : lift09_SquidHorizonProfile (disc_ringJet2CommRingCore C)) :
     C.sub P.c_horizon P.v_h = C.zero ∧
@@ -297,8 +297,8 @@ theorem lift09_squid_horizon_standstill_multi_carrier
    by rw [PJ.h_horizon_match]; exact AlgebraStd.SharedLemmas.cr_sub_self (disc_ringJet2CommRingCore C) PJ.v_h⟩
 
 /-- Order-free hardware-protected `0–π` logical basis pair
-    (`m79_ZeroPiLogicalPair.shift_involution`, `covariant_density`, `disjoint_support`). -/
-structure lift09_ZeroPiLogicalPair {R : Type u} (C : m177_CommRingCore R) (M : Nat) where
+    (`piJunc_ZeroPiLogicalPair.shift_involution`, `covariant_density`, `disjoint_support`). -/
+structure lift09_ZeroPiLogicalPair {R : Type u} (C : smc_CommRingCore R) (M : Nat) where
   psi0              : Fin M → R
   psi1              : Fin M → R
   pi_shift          : Fin M → Fin M
@@ -306,18 +306,18 @@ structure lift09_ZeroPiLogicalPair {R : Type u} (C : m177_CommRingCore R) (M : N
   shift_involution  : ∀ x : Fin M, pi_shift (pi_shift x) = x
   covariant_density : ∀ x : Fin M, lift09_sq C (psi1 (pi_shift x)) = lift09_sq C (psi0 x)
 
-def lift09_qubitMatrixElement {R : Type u} (C : m177_CommRingCore R)
+def lift09_qubitMatrixElement {R : Type u} (C : smc_CommRingCore R)
     (M : Nat) (psi_a V_noise psi_b : Fin M → R) : R :=
   univRingFinSum C M (fun x => C.mul (psi_a x) (C.mul (V_noise x) (psi_b x)))
 
-/-- **Theorem 4 (`m79_ZeroPiLogicalPair.shift_involution`, `m79_ZeroPiLogicalPair.covariant_density`)**:
-    Over ANY `m177_CommRingCore R` (including `[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 GF5`),
+/-- **Theorem 4 (`piJunc_ZeroPiLogicalPair.shift_involution`, `piJunc_ZeroPiLogicalPair.covariant_density`)**:
+    Over ANY `smc_CommRingCore R` (including `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`, `cotsJet_Jet2 GF5`),
     a `0-π` logical pair simultaneously achieves:
     1. Exact bit-flip (`T_1`) suppression `⟨0_L|V|1_L⟩ = 0 ∧ ⟨1_L|V|0_L⟩ = 0` for **every** local `V`.
     2. Exact phase-flip (`T_2`) suppression `⟨0_L|V_sym|0_L⟩ - ⟨1_L|V_sym|1_L⟩ = 0` for every
        `pi_shift`-symmetric operator `V_sym`. -/
 theorem lift09_zero_pi_qubit_protection_ring
-    {R : Type u} (C : m177_CommRingCore R) {M : Nat}
+    {R : Type u} (C : smc_CommRingCore R) {M : Nat}
     (Q : lift09_ZeroPiLogicalPair C M) :
     (∀ V_noise : Fin M → R,
       lift09_qubitMatrixElement C M Q.psi0 V_noise Q.psi1 = C.zero ∧
@@ -369,7 +369,7 @@ theorem lift09_zero_pi_qubit_protection_ring
     rw [h_eq]; exact AlgebraStd.SharedLemmas.cr_sub_self C _
   exact ⟨h_off, h_diag⟩
 
-/-- Order-free Onsager nanopore (`m85_ValidOnsagerNanopore.reciprocity`). -/
+/-- Order-free Onsager nanopore (`hydroV_ValidOnsagerNanopore.reciprocity`). -/
 structure lift09_OnsagerNanopore (R : Type u) where
   L_pp : R
   L_pe : R
@@ -379,12 +379,12 @@ structure lift09_OnsagerNanopore (R : Type u) where
 structure lift09_ValidOnsagerNanopore {R : Type u} (cell : lift09_OnsagerNanopore R) : Prop where
   reciprocity : cell.L_pe = cell.L_ep
 
-/-- **Theorem 5 (`m85_ValidOnsagerNanopore.reciprocity`)**:
-    Over ANY `m177_CommRingCore R`, Onsager reciprocity `L_pe = L_ep` guarantees exact
+/-- **Theorem 5 (`hydroV_ValidOnsagerNanopore.reciprocity`)**:
+    Over ANY `smc_CommRingCore R`, Onsager reciprocity `L_pe = L_ep` guarantees exact
     Betti-Maxwell bilinear reciprocity `dP1*J2 + (-V1)*I2 = dP2*J1 + (-V2)*I1` for ALL
     driving pairs `(dP1, V1)` and `(dP2, V2)`. -/
 theorem lift09_onsager_reciprocity_bilinear_ring
-    {R : Type u} (C : m177_CommRingCore R)
+    {R : Type u} (C : smc_CommRingCore R)
     (cell : lift09_OnsagerNanopore R) (hcell : lift09_ValidOnsagerNanopore cell)
     (dP1 V1 dP2 V2 : R) :
     let J := fun dP V => C.add (C.mul cell.L_pp dP) (C.mul cell.L_pe (C.neg V))
@@ -408,8 +408,8 @@ theorem lift09_onsager_reciprocity_bilinear_ring
 
 /-! ## Section 3: Group 2 — Cauer Transformer Duality & Partitioned Laplacian `DtN` (3 items) -/
 
-/-- Order-free Cauer ideal-transformer dual synthesis (`m99_CauerIdealTransformerDualSynthesis.h_xfmr_v`). -/
-structure lift09_CauerIdealTransformerDualSynthesis {R : Type u} (C : m177_CommRingCore R) (E : Nat) where
+/-- Order-free Cauer ideal-transformer dual synthesis (`kurat_CauerIdealTransformerDualSynthesis.h_xfmr_v`). -/
+structure lift09_CauerIdealTransformerDualSynthesis {R : Type u} (C : smc_CommRingCore R) (E : Nat) where
   R_0        : R
   v          : Fin E → R
   i          : Fin E → R
@@ -422,12 +422,12 @@ structure lift09_CauerIdealTransformerDualSynthesis {R : Type u} (C : m177_CommR
   h_xfmr_v   : ∀ e : Fin E, v_xfmr_sec e = v_xfmr_pri e
   h_xfmr_i   : ∀ e : Fin E, i_xfmr_sec e = C.neg (i_xfmr_pri e)
 
-/-- **Theorem 6 (`m99_CauerIdealTransformerDualSynthesis.h_xfmr_v`)**:
-    Over ANY `m177_CommRingCore R`, the `1:1` isolation transformer bank has identically zero
+/-- **Theorem 6 (`kurat_CauerIdealTransformerDualSynthesis.h_xfmr_v`)**:
+    Over ANY `smc_CommRingCore R`, the `1:1` isolation transformer bank has identically zero
     internal dissipation per branch and in total; over `[NonOrderedField K]` (with `R_0 ≠ 0`,
     `z_e ≠ 0`), dual Ohm's law `R_0 * i_e = (R_0^2 / z_e) * (v_e / R_0)` holds identically. -/
 theorem lift09_cauer_ideal_transformer_zero_dissipation_ring
-    {R : Type u} (C : m177_CommRingCore R) {E : Nat}
+    {R : Type u} (C : smc_CommRingCore R) {E : Nat}
     (S : lift09_CauerIdealTransformerDualSynthesis C E) :
     (∀ e : Fin E, C.add (C.mul (S.v_xfmr_pri e) (S.i_xfmr_pri e))
                         (C.mul (S.v_xfmr_sec e) (S.i_xfmr_sec e)) = C.zero) ∧
@@ -439,14 +439,14 @@ theorem lift09_cauer_ideal_transformer_zero_dissipation_ring
     rw [S.h_xfmr_v e, S.h_xfmr_i e, AlgebraStd.Ring.mul_neg, C.add_neg_cancel]
   exact ⟨hp0, (_root_.AxiomaticCircuits.lift_finSum_congr C E hp0).trans (lift_finSum_zero C E)⟩
 
-/-- Order-free partitioned `(B, I)` Laplacian (`m100_ValidPartitionedLaplacian.sym_BB`, `sym_II`). -/
+/-- Order-free partitioned `(B, I)` Laplacian (`cloak_ValidPartitionedLaplacian.sym_BB`, `sym_II`). -/
 structure lift09_PartitionedLaplacian (R : Type u) (B I : Nat) where
   L_BB : Fin B → Fin B → R
   L_BI : Fin B → Fin I → R
   L_II : Fin I → Fin I → R
   G_II : Fin I → Fin I → R
 
-structure lift09_ValidPartitionedLaplacian {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+structure lift09_ValidPartitionedLaplacian {R : Type u} (C : smc_CommRingCore R) {B I : Nat}
     (P : lift09_PartitionedLaplacian R B I) : Prop where
   sym_BB       : ∀ a b : Fin B, P.L_BB a b = P.L_BB b a
   sym_II       : ∀ i j : Fin I, P.L_II i j = P.L_II j i
@@ -457,17 +457,17 @@ structure lift09_ValidPartitionedLaplacian {R : Type u} (C : m177_CommRingCore R
   null_I       : ∀ i : Fin I, C.add (univRingFinSum C B (fun b => P.L_BI b i))
                                     (univRingFinSum C I (fun j => P.L_II i j)) = C.zero
 
-def lift09_schurDtNMatrix {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+def lift09_schurDtNMatrix {R : Type u} (C : smc_CommRingCore R) {B I : Nat}
     (P : lift09_PartitionedLaplacian R B I) (a b : Fin B) : R :=
   C.sub (P.L_BB a b)
     (lift09_matMul C P.L_BI (lift09_matMul C P.G_II (lift09_transpose P.L_BI)) a b)
 
-def lift09_schurDtNOp {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+def lift09_schurDtNOp {R : Type u} (C : smc_CommRingCore R) {B I : Nat}
     (P : lift09_PartitionedLaplacian R B I) (v_B : Fin B → R) : Fin B → R :=
   lift09_matVec C (lift09_schurDtNMatrix C P) v_B
 
 
-private theorem lift09_matMul_eye_left {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+private theorem lift09_matMul_eye_left {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (A : Fin n → Fin n → R) (i j : Fin n) :
     lift09_matMul C (lift09_eye C n) A i j = A i j := by
   unfold lift09_matMul lift09_eye
@@ -481,7 +481,7 @@ private theorem lift09_matMul_eye_left {R : Type u} (C : m177_CommRingCore R) {n
       exact AlgebraStd.Ring.zero_mul C (A k j)
   exact (_root_.AxiomaticCircuits.lift_finSum_congr C n h1).trans (lift09_finSum_ite_eq C n i (fun k => A k j))
 
-private theorem lift09_matMul_eye_right {R : Type u} (C : m177_CommRingCore R) {n : Nat}
+private theorem lift09_matMul_eye_right {R : Type u} (C : smc_CommRingCore R) {n : Nat}
     (A : Fin n → Fin n → R) (i j : Fin n) :
     lift09_matMul C A (lift09_eye C n) i j = A i j := by
   unfold lift09_matMul lift09_eye
@@ -495,15 +495,15 @@ private theorem lift09_matMul_eye_right {R : Type u} (C : m177_CommRingCore R) {
       exact AlgebraStd.Ring.mul_zero C (A i k)
   exact (_root_.AxiomaticCircuits.lift_finSum_congr C n h1).trans (lift09_finSum_ite_eq C n j (fun k => A i k))
 
-/-- **Theorem 7 (`m100_ValidPartitionedLaplacian.sym_BB`, `m100_ValidPartitionedLaplacian.sym_II`)**:
-    Over ANY `m177_CommRingCore R` (including `[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, and
-    `m186d_Jet2 GF5`), any valid partitioned Laplacian has:
+/-- **Theorem 7 (`cloak_ValidPartitionedLaplacian.sym_BB`, `cloak_ValidPartitionedLaplacian.sym_II`)**:
+    Over ANY `smc_CommRingCore R` (including `[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, and
+    `cotsJet_Jet2 GF5`), any valid partitioned Laplacian has:
     1. Symmetric interior Green's inverse `G_II i j = G_II j i`.
     2. Symmetric Schur-complement `DtN` matrix `Λ a b = Λ b a`.
     3. Self-adjoint `DtN` pairing `dot u (Λ v) = dot (Λ u) v`.
     4. Exact constant-potential nullspace `Λ(c · 1) = 0`. -/
 theorem lift09_dtn_schur_complement_symmetry_and_nullspace_ring
-    {R : Type u} (C : m177_CommRingCore R) {B I : Nat}
+    {R : Type u} (C : smc_CommRingCore R) {B I : Nat}
     (P : lift09_PartitionedLaplacian R B I) (hP : lift09_ValidPartitionedLaplacian C P) :
     (∀ i j : Fin I, P.G_II i j = P.G_II j i) ∧
     (∀ a b : Fin B, lift09_schurDtNMatrix C P a b = lift09_schurDtNMatrix C P b a) ∧
@@ -641,7 +641,7 @@ theorem lift09_dtn_schur_complement_symmetry_and_nullspace_ring
           _ = univRingFinSum C I (fun i => C.neg (P.L_BI b i)) :=
               _root_.AxiomaticCircuits.lift_finSum_congr C I (fun i => by rw [AlgebraStd.Ring.mul_neg, C.mul_one])
           _ = C.neg (univRingFinSum C I (fun i => P.L_BI b i)) := lift_finSum_neg C I _
-      rw [h_schur_row, _root_.AxiomaticCircuits.m177_CommRingCore.sub_def, AlgebraStd.Ring.neg_neg]
+      rw [h_schur_row, _root_.AxiomaticCircuits.smc_CommRingCore.sub_def, AlgebraStd.Ring.neg_neg]
       exact hP.null_B b
     unfold lift09_schurDtNOp lift09_matVec
     rw [← _root_.AxiomaticCircuits.shared_38_pdisc_ring_finSum_mul, h_row, AlgebraStd.Ring.zero_mul]
@@ -649,22 +649,22 @@ theorem lift09_dtn_schur_complement_symmetry_and_nullspace_ring
 
 /-! ## Section 4: Group 3 — Five Invented Cross-Module Topological/Quantum/Multi-Port Theorems -/
 
-/-- **Theorem 8 (`invented_m108_dtn_equivalence_implies_identical_multiport_power`)**:
-    Over ANY `m177_CommRingCore R` (`[NonOrderedField K]`, `GF5`, `m186d_Jet2 K`, `m186d_Jet2 GF5`),
+/-- **Theorem 8 (`invented_hodgeG_dtn_equivalence_implies_identical_multiport_power`)**:
+    Over ANY `smc_CommRingCore R` (`[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 K`, `cotsJet_Jet2 GF5`),
     pointwise `DtN` equivalence guarantees identical multi-port power `dot v (Λ1 v) = dot v (Λ2 v)`. -/
-theorem lift09_m108_dtn_equivalence_multiport_power_ring
-    {R : Type u} (C : m177_CommRingCore R) {B : Nat}
+theorem lift09_hodgeG_dtn_equivalence_multiport_power_ring
+    {R : Type u} (C : smc_CommRingCore R) {B : Nat}
     (L1 L2 : (Fin B → R) → (Fin B → R))
     (h_eq : ∀ (v : Fin B → R) (b : Fin B), L1 v b = L2 v b) :
     ∀ v : Fin B → R, univRingDot C v (L1 v) = univRingDot C v (L2 v) :=
   fun v => _root_.AxiomaticCircuits.lift_finSum_congr C B (fun b => by rw [h_eq v b])
 
-/-- **Theorem 9 (`invented_m115_multi_junction_epr_total_matrix_trace_conservation`)**:
-    Over ANY `m177_CommRingCore R`, if each junction's mode participations sum to `1`, then
-    the total mode-summed participation trace equals `∑_j 1`; and over `m186d_Jet2 R`, both
+/-- **Theorem 9 (`invented_bbqEpr_multi_junction_epr_total_matrix_trace_conservation`)**:
+    Over ANY `smc_CommRingCore R`, if each junction's mode participations sum to `1`, then
+    the total mode-summed participation trace equals `∑_j 1`; and over `cotsJet_Jet2 R`, both
     first-order sensitivity `∑_m ∑_j p_{m,j}.d1 = 0` and curvature `∑_m ∑_j p_{m,j}.d2 = 0` vanish! -/
-theorem lift09_m115_multi_junction_epr_trace_conservation_ring
-    {R : Type u} (C : m177_CommRingCore R) {M J : Nat}
+theorem lift09_bbqEpr_multi_junction_epr_trace_conservation_ring
+    {R : Type u} (C : smc_CommRingCore R) {M J : Nat}
     (p : Fin M → Fin J → R)
     (h_unit : ∀ j : Fin J, univRingFinSum C M (fun m => p m j) = C.one) :
     univRingFinSum C M (fun m => univRingFinSum C J (fun j => p m j)) =
@@ -672,16 +672,16 @@ theorem lift09_m115_multi_junction_epr_trace_conservation_ring
   rw [_root_.AxiomaticCircuits.lift03_finSum_comm C M J p]
   exact _root_.AxiomaticCircuits.lift_finSum_congr C J h_unit
 
-theorem lift09_m115_epr_jet2_zero_drift_trace
-    {R : Type u} (C : m177_CommRingCore R) {M J : Nat}
-    (p : Fin M → Fin J → m186d_Jet2 R)
+theorem lift09_bbqEpr_epr_jet2_zero_drift_trace
+    {R : Type u} (C : smc_CommRingCore R) {M J : Nat}
+    (p : Fin M → Fin J → cotsJet_Jet2 R)
     (h_unit : ∀ j : Fin J,
       univRingFinSum (disc_ringJet2CommRingCore C) M (fun m => p m j) = disc_ringJet2One C) :
     univRingFinSum C M (fun m => univRingFinSum C J (fun j => (p m j).val)) =
       univRingFinSum C J (fun _ => C.one) ∧
     univRingFinSum C M (fun m => univRingFinSum C J (fun j => (p m j).d1)) = C.zero ∧
     univRingFinSum C M (fun m => univRingFinSum C J (fun j => (p m j).d2)) = C.zero := by
-  have ht := lift09_m115_multi_junction_epr_trace_conservation_ring
+  have ht := lift09_bbqEpr_multi_junction_epr_trace_conservation_ring
     (disc_ringJet2CommRingCore C) p h_unit
   have hv : univRingFinSum C M (fun m => univRingFinSum C J (fun j => (p m j).val)) =
       univRingFinSum C J (fun _ => C.one) := by
@@ -701,19 +701,19 @@ theorem lift09_m115_epr_jet2_zero_drift_trace
         (congrArg FieldLean.Core.UJet2.d2 (h_unit j)))).trans (lift_finSum_zero C J)
   exact ⟨hv, h1, h2⟩
 
-/-- **Theorem 10 (`invented_m116_circulator_terminated_third_port_creates_ideal_two_port_isolator`)**:
-    Over ANY `m177_CommRingCore R`, terminating port 3 of an ideal 3-port circulator
+/-- **Theorem 10 (`invented_jtwpa_circulator_terminated_third_port_creates_ideal_two_port_isolator`)**:
+    Over ANY `smc_CommRingCore R`, terminating port 3 of an ideal 3-port circulator
     `(b1, b2, b3) = (a3, a1, a2)` in a matched absorber (`a3 = 0`) yields an ideal 2-port
     isolator (`S11 = 0, S21 = 1, S12 = 0, S22 = 0`), AND under a Weil 2-jet port-3 mismatch
     `Γ3 = ⟨0, δ1, δ2⟩` (`a3 = Γ3 * a2`), reverse kickback `b1` has **exact zero nominal leakage**,
     linear leakage `δ1 * a2.val`, and quadratic leakage `δ1 * a2.d1 + δ2 * a2.val`! -/
-theorem lift09_m116_circulator_isolator_and_jet2_mismatch_leakage
-    {R : Type u} (C : m177_CommRingCore R)
-    (a1 a2 : R) (δ1 δ2 : R) (a2_j : m186d_Jet2 R) :
+theorem lift09_jtwpa_circulator_isolator_and_jet2_mismatch_leakage
+    {R : Type u} (C : smc_CommRingCore R)
+    (a1 a2 : R) (δ1 δ2 : R) (a2_j : cotsJet_Jet2 R) :
     let S_circ : R × R × R → R × R × R := fun p => (p.2.2, p.1, p.2.1)
     let out := S_circ (a1, a2, C.zero)
     let JR := disc_ringJet2CommRingCore C
-    let Γ3 : m186d_Jet2 R := { val := C.zero, d1 := δ1, d2 := δ2 }
+    let Γ3 : cotsJet_Jet2 R := { val := C.zero, d1 := δ1, d2 := δ2 }
     let b1_leak := JR.mul Γ3 a2_j
     (out.1 = C.zero ∧ out.2.1 = a1 ∧ lift09_sq C out.2.2 = lift09_sq C a2) ∧
     (b1_leak.val = C.zero ∧
@@ -729,42 +729,42 @@ theorem lift09_m116_circulator_isolator_and_jet2_mismatch_leakage
       C.add (C.mul δ1 a2_j.d1) (C.mul δ2 a2_j.val)
     rw [AlgebraStd.Ring.zero_mul, C.zero_add]
 
-/-- **Theorem 11 (`invented_m117_zero_dynamical_phase_purely_topological_braid_evolution`)**:
-    Over ANY `m177_CommRingCore R` (`[NonOrderedField K]`, `GF5`, `m186d_Jet2 R`, `m186d_Jet2 GF5`),
+/-- **Theorem 11 (`invented_majora_zero_dynamical_phase_purely_topological_braid_evolution`)**:
+    Over ANY `smc_CommRingCore R` (`[NonOrderedField K]`, `GF5`, `cotsJet_Jet2 R`, `cotsJet_Jet2 GF5`),
     a `K`-step adiabatic zero-mode braid (`E_0(t) = 0`) accumulates identically zero dynamical phase. -/
-theorem lift09_m117_zero_dynamical_phase_topological_braid_ring
-    {R : Type u} (C : m177_CommRingCore R) (K : Nat) :
+theorem lift09_majora_zero_dynamical_phase_topological_braid_ring
+    {R : Type u} (C : smc_CommRingCore R) (K : Nat) :
     univRingFinSum C K (fun _ => C.zero) = C.zero ∧
     (∀ u : R, C.mul u (C.add C.one (univRingFinSum C K (fun _ => C.zero))) = u) := by
   have hz := lift_finSum_zero C K
   refine ⟨hz, fun u => ?_⟩
   rw [hz, C.add_zero, C.mul_one]
 
-/-- **Theorem 12 (`invented_m120_foster_topological_trace_and_epr_participation_trace_duality`)**:
-    Exact Ronald Foster / `BBQ`–`EPR` participation trace duality over ANY `m177_CommRingCore R`
-    (with `m186d_Jet2 R` zero-drift corollary): `∑_m ∑_j p_{m,j} = ∑_j 1`. -/
-theorem lift09_m120_foster_epr_participation_trace_duality_ring
-    {R : Type u} (C : m177_CommRingCore R) {M J : Nat}
+/-- **Theorem 12 (`invented_qGrand_foster_topological_trace_and_epr_participation_trace_duality`)**:
+    Exact Ronald Foster / `BBQ`–`EPR` participation trace duality over ANY `smc_CommRingCore R`
+    (with `cotsJet_Jet2 R` zero-drift corollary): `∑_m ∑_j p_{m,j} = ∑_j 1`. -/
+theorem lift09_qGrand_foster_epr_participation_trace_duality_ring
+    {R : Type u} (C : smc_CommRingCore R) {M J : Nat}
     (p : Fin M → Fin J → R)
     (h_unit : ∀ j : Fin J, univRingFinSum C M (fun m => p m j) = C.one) :
     univRingFinSum C M (fun m => univRingFinSum C J (fun j => p m j)) =
       univRingFinSum C J (fun _ => C.one) ∧
     (∀ c : R, univRingFinSum C M (fun m => C.mul c (univRingFinSum C J (fun j => p m j))) =
       C.mul c (univRingFinSum C J (fun _ => C.one))) := by
-  have htr := lift09_m115_multi_junction_epr_trace_conservation_ring C p h_unit
+  have htr := lift09_bbqEpr_multi_junction_epr_trace_conservation_ring C p h_unit
   refine ⟨htr, fun c => ?_⟩
   rw [lift_finSum_mul_left, htr]
 
-/-! ## Section 5: Concrete `GF5` & `m186d_Jet2 GF5` Witnesses + Master Synthesis -/
+/-! ## Section 5: Concrete `GF5` & `cotsJet_Jet2 GF5` Witnesses + Master Synthesis -/
 
-/-- Concrete witnesses in `GF5` and the 125-element Galois Weil 2-jet ring `m186d_Jet2 GF5`. -/
+/-- Concrete witnesses in `GF5` and the 125-element Galois Weil 2-jet ring `cotsJet_Jet2 GF5`. -/
 theorem lift09_gf5_and_jet2_gf5_concrete_witnesses :
     let J5 := disc_ringJet2CommRingCore univGF5CommRingCore
-    let pE : Fin 2 → m186d_Jet2 GF5 :=
+    let pE : Fin 2 → cotsJet_Jet2 GF5 :=
       fun i => if i.val = 0 then { val := GF5.z3, d1 := GF5.z2, d2 := GF5.z1 }
                else { val := GF5.z3, d1 := GF5.z3, d2 := GF5.z4 }
-    let Γ_leak : m186d_Jet2 GF5 := { val := GF5.z0, d1 := GF5.z2, d2 := GF5.z0 }
-    let a2_j : m186d_Jet2 GF5 := { val := GF5.z3, d1 := GF5.z1, d2 := GF5.z4 }
+    let Γ_leak : cotsJet_Jet2 GF5 := { val := GF5.z0, d1 := GF5.z2, d2 := GF5.z0 }
+    let a2_j : cotsJet_Jet2 GF5 := { val := GF5.z3, d1 := GF5.z1, d2 := GF5.z4 }
     (univRingFinSum J5 2 pE = disc_ringJet2One univGF5CommRingCore) ∧
     (univRingFinSum univGF5CommRingCore 2 (fun i => (pE i).d1) = GF5.z0) ∧
     (univRingFinSum univGF5CommRingCore 2 (fun i => (pE i).d2) = GF5.z0) ∧
@@ -774,7 +774,7 @@ theorem lift09_gf5_and_jet2_gf5_concrete_witnesses :
 
 /-- **Master Slice Synthesis Theorem (`Lift09`)**:
     Unifies all 15 `OrderFreeLifter` targets across `[NonOrderedField K]`, `GF5`,
-    `m186d_Jet2 K`, and `m186d_Jet2 GF5` in a single zero-axiom theorem. -/
+    `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5` in a single zero-axiom theorem. -/
 theorem lift09_slice_master_synthesis
     {K : Type u} [NonOrderedField K] (h2 : (1 + 1 : K) ≠ 0)
     {Omega M_q B_l I_l E_c M_j J_j K_b : Nat}
@@ -786,16 +786,16 @@ theorem lift09_slice_master_synthesis
     (cell : lift09_OnsagerNanopore K) (hcell : lift09_ValidOnsagerNanopore cell)
     (dP1 V1 dP2 V2 : K)
     (S_cau : lift09_CauerIdealTransformerDualSynthesis (univNoFToCommRingCore K) E_c)
-    (P_lap : lift09_PartitionedLaplacian (m186d_Jet2 K) B_l I_l)
+    (P_lap : lift09_PartitionedLaplacian (cotsJet_Jet2 K) B_l I_l)
     (h_lap : lift09_ValidPartitionedLaplacian (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) P_lap)
     (L1 L2 : (Fin B_l → K) → (Fin B_l → K))
     (h_dtn_eq : ∀ (v : Fin B_l → K) (b : Fin B_l), L1 v b = L2 v b)
     (v_port : Fin B_l → K)
-    (p_epr : Fin M_j → Fin J_j → m186d_Jet2 K)
+    (p_epr : Fin M_j → Fin J_j → cotsJet_Jet2 K)
     (h_epr : ∀ j : Fin J_j,
       univRingFinSum (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) M_j (fun m => p_epr m j) =
         disc_ringJet2One (univNoFToCommRingCore K))
-    (a1 a2 δ1 δ2 : K) (a2_j : m186d_Jet2 K) :
+    (a1 a2 δ1 δ2 : K) (a2_j : cotsJet_Jet2 K) :
     let CK := univNoFToCommRingCore K
     let JK := disc_ringJet2CommRingCore CK
     (univRingFinSum CK Omega (fun i => (Ens.p i).d1) = CK.zero ∧
@@ -830,10 +830,10 @@ theorem lift09_slice_master_synthesis
   have h5 := lift09_onsager_reciprocity_bilinear_ring CK cell hcell dP1 V1 dP2 V2
   have h6 := (lift09_cauer_ideal_transformer_zero_dissipation_ring CK S_cau).2
   have h7 := (lift09_dtn_schur_complement_symmetry_and_nullspace_ring JK P_lap h_lap).2.1
-  have h8 := lift09_m108_dtn_equivalence_multiport_power_ring CK L1 L2 h_dtn_eq v_port
-  have h9 := (lift09_m115_epr_jet2_zero_drift_trace CK p_epr h_epr).2.1
-  have h10 := (lift09_m116_circulator_isolator_and_jet2_mismatch_leakage CK a1 a2 δ1 δ2 a2_j).2
-  have h11 := (lift09_m117_zero_dynamical_phase_topological_braid_ring CK K_b).1
+  have h8 := lift09_hodgeG_dtn_equivalence_multiport_power_ring CK L1 L2 h_dtn_eq v_port
+  have h9 := (lift09_bbqEpr_epr_jet2_zero_drift_trace CK p_epr h_epr).2.1
+  have h10 := (lift09_jtwpa_circulator_isolator_and_jet2_mismatch_leakage CK a1 a2 δ1 δ2 a2_j).2
+  have h11 := (lift09_majora_zero_dynamical_phase_topological_braid_ring CK K_b).1
   have h12 := lift09_gf5_and_jet2_gf5_concrete_witnesses.1
   exact ⟨⟨h1.2.1, h1.2.2⟩, h2_p, h3, h4, h5, h6, h7, h8, h9, ⟨h10.1, h10.2.1⟩, h11, h12⟩
 

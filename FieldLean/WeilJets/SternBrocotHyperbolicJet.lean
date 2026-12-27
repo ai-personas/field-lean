@@ -15,18 +15,18 @@ universe u
 
     Every declaration carries the `cross07_` prefix and is verified with
     zero axioms (verified by `field_lean_discovery`) across `[NonOrderedField K]`, `GF5`,
-    `m186d_Jet2 R` / `m186d_Jet2 K`, and `m186d_Jet2 GF5`.
+    `cotsJet_Jet2 R` / `cotsJet_Jet2 K`, and `cotsJet_Jet2 GF5`.
 -/
 
-/-! ## Section 1: Minimal Order-Free `m177_CommRingCore` Helpers -/
+/-! ## Section 1: Minimal Order-Free `smc_CommRingCore` Helpers -/
 
 
 
 /-! ## Section 2: Weil 2-Jet Chebyshev-Cassini & Stern-Brocot Exact Zero-Sensitivity Unimodularity -/
 
 /-- **Theorem 1: Weil 2-Jet Chebyshev-Cassini & Stern-Brocot Unimodularity (`⟨1, 0, 0⟩`)**.
-    For ANY commutative unital ring `C : m177_CommRingCore R`, arbitrary perturbed Bloch
-    parameter `κ : m186d_Jet2 R`, hyperbolic depth `n : Nat`, and binary MPPT converter
+    For ANY commutative unital ring `C : smc_CommRingCore R`, arbitrary perturbed Bloch
+    parameter `κ : cotsJet_Jet2 R`, hyperbolic depth `n : Nat`, and binary MPPT converter
     walk `path : List Bool`, both:
     - `M191.T07`'s Chebyshev-Cassini determinant `U_{n+1}(κ)² - U_{n+2}(κ) U_n(κ)` and
     - `M190.S08`'s Stern-Brocot walk determinant `sbDet (sbWalk path sbRoot)` (and both child
@@ -34,13 +34,13 @@ universe u
     equal `⟨C.one, C.zero, C.zero⟩` identically: first-order sensitivity `d1 = 0` and
     second-order curvature `d2 = 0` vanish at every depth `n` and path `path`. -/
 theorem cross07_jet2_chebyshev_cassini_and_stern_brocot_unimodular
-    {R : Type u} (C : m177_CommRingCore R)
-    (κ : m186d_Jet2 R) (n : Nat) (path : List Bool) :
+    {R : Type u} (C : smc_CommRingCore R)
+    (κ : cotsJet_Jet2 R) (n : Nat) (path : List Bool) :
     let JR := disc_ringJet2CommRingCore C
     let detCass := JR.sub (JR.mul (t07_chebU JR κ (n + 1)) (t07_chebU JR κ (n + 1)))
                           (JR.mul (t07_chebU JR κ (n + 2)) (t07_chebU JR κ n))
-    let Ip := m190_s08_sbWalk JR path (m190_s08_sbRoot JR)
-    let detSB := m190_s08_sbDet JR Ip
+    let Ip := pv_s08_sbWalk JR path (pv_s08_sbRoot JR)
+    let detSB := pv_s08_sbDet JR Ip
     let detSBL := JR.sub (JR.mul Ip.b (JR.add Ip.a Ip.c)) (JR.mul Ip.a (JR.add Ip.b Ip.d))
     let detSBR := JR.sub (JR.mul (JR.add Ip.b Ip.d) Ip.c) (JR.mul (JR.add Ip.a Ip.c) Ip.d)
     detCass = ⟨C.one, C.zero, C.zero⟩ ∧
@@ -51,8 +51,8 @@ theorem cross07_jet2_chebyshev_cassini_and_stern_brocot_unimodular
     (detSB.val = C.one ∧ detSB.d1 = C.zero ∧ detSB.d2 = C.zero) := by
   let JR := disc_ringJet2CommRingCore C
   have hCass := t07_cassini_chebyshev_unimodular JR κ n
-  have hSB := m190_s08_sb_walk_unimodular JR path
-  have h1 : (JR.one : m186d_Jet2 R) = ⟨C.one, C.zero, C.zero⟩ := rfl
+  have hSB := pv_s08_sb_walk_unimodular JR path
+  have h1 : (JR.one : cotsJet_Jet2 R) = ⟨C.one, C.zero, C.zero⟩ := rfl
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hCass, h1]
   · rw [hSB.1, h1]
@@ -65,7 +65,7 @@ theorem cross07_jet2_chebyshev_cassini_and_stern_brocot_unimodular
     2D `{7,3}` (`> 1/2`) & 3D `{4,3,5}` (`> 2/3`) Hyperbolic Boundary Dominance**. -/
 theorem cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
     {K : Type u} [NonOrderedField K]
-    (κK : m186d_Jet2 K) (κG : m186d_Jet2 GF5) (n : Nat) (path : List Bool) :
+    (κK : cotsJet_Jet2 K) (κG : cotsJet_Jet2 GF5) (n : Nat) (path : List Bool) :
     let JKG := disc_ringJet2CommRingCore univGF5CommRingCore
     let JKK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
     ((∀ b : Bool,
@@ -77,11 +77,11 @@ theorem cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
       2 * t17_ball_nodes 4 (n + 1) < 3 * t07_shell 4 (n + 1)) ∧
     (JKG.sub (JKG.mul (t07_chebU JKG κG (n + 1)) (t07_chebU JKG κG (n + 1)))
              (JKG.mul (t07_chebU JKG κG (n + 2)) (t07_chebU JKG κG n)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩ ∧
-     m190_s08_sbDet JKG (m190_s08_sbWalk JKG path (m190_s08_sbRoot JKG)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩) ∧
+     pv_s08_sbDet JKG (pv_s08_sbWalk JKG path (pv_s08_sbRoot JKG)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩) ∧
     (JKK.sub (JKK.mul (t07_chebU JKK κK (n + 1)) (t07_chebU JKK κK (n + 1)))
              (JKK.mul (t07_chebU JKK κK (n + 2)) (t07_chebU JKK κK n)) =
        ⟨NonOrderedField.one, NonOrderedField.zero, NonOrderedField.zero⟩ ∧
-     m190_s08_sbDet JKK (m190_s08_sbWalk JKK path (m190_s08_sbRoot JKK)) =
+     pv_s08_sbDet JKK (pv_s08_sbWalk JKK path (pv_s08_sbRoot JKK)) =
        ⟨NonOrderedField.one, NonOrderedField.zero, NonOrderedField.zero⟩) := by
   have hG := cross07_jet2_chebyshev_cassini_and_stern_brocot_unimodular
     univGF5CommRingCore κG n path
@@ -103,15 +103,15 @@ theorem cross07_gf5_jet2_unimodular_and_hyperbolic_boundary
 
 /-! ## Section 3: Order-Free Ring Lift of `M190.S09` Bregman MPP Deficit & Weil 2-Jet Shielding -/
 
-def cross07_pvLoadCurrent {R : Type u} (C : m177_CommRingCore R)
+def cross07_pvLoadCurrent {R : Type u} (C : smc_CommRingCore R)
     (i_D : R → R) (G_sh I_ph v : R) : R :=
   C.sub I_ph (C.add (i_D v) (C.mul G_sh v))
 
-def cross07_pvHarvestedPower {R : Type u} (C : m177_CommRingCore R)
+def cross07_pvHarvestedPower {R : Type u} (C : smc_CommRingCore R)
     (i_D : R → R) (G_sh I_ph v : R) : R :=
   C.mul v (cross07_pvLoadCurrent C i_D G_sh I_ph v)
 
-private theorem cross07_pvLoadCurrent_diff {R : Type u} (C : m177_CommRingCore R)
+private theorem cross07_pvLoadCurrent_diff {R : Type u} (C : smc_CommRingCore R)
     (i_D : R → R) (G_sh I_ph v1 v2 : R) :
     C.sub (cross07_pvLoadCurrent C i_D G_sh I_ph v1)
           (cross07_pvLoadCurrent C i_D G_sh I_ph v2) =
@@ -135,13 +135,13 @@ private theorem cross07_pvLoadCurrent_diff {R : Type u} (C : m177_CommRingCore R
       ← C.sub_def, ← C.sub_def, ← AlgebraStd.SharedLemmas.cr_mul_sub]
 
 /-- **Theorem 3: Order-Free Bregman Quadratic MPP Identity & Weil 2-Jet Voltage-Ripple Shielding**.
-    Part A lifts `m190_s09_m41_bregman_quadratic_identity` to ANY `C : m177_CommRingCore R`.
+    Part A lifts `pv_s09_pvPn_bregman_quadratic_identity` to ANY `C : smc_CommRingCore R`.
     Part B instantiates over `JR := disc_ringJet2CommRingCore C` for a linearized PV cell at
     tracking voltage `V = ⟨v_mpp, δ₁, δ₂⟩`: nominal Bregman loss (`ΔP.val = 0`) and first-order
     voltage sensitivity (`ΔP.d1 = 0`) BOTH vanish identically, leaving pure second-order
     curvature `ΔP.d2 = (g_D_tan + G_sh) * δ₁²`. -/
 theorem cross07_bregman_mpp_ring_and_jet2_shielding
-    {R : Type u} (C : m177_CommRingCore R)
+    {R : Type u} (C : smc_CommRingCore R)
     (i_D : R → R) (G_sh I_ph v_mpp g_D_tan v : R)
     (h_inc_cond : cross07_pvLoadCurrent C i_D G_sh I_ph v_mpp =
       C.mul v_mpp (C.add g_D_tan G_sh))
@@ -149,13 +149,13 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
     let G_tot := C.add g_D_tan G_sh
     let dv := C.sub v v_mpp
     let JR := disc_ringJet2CommRingCore C
-    let iD_lin : m186d_Jet2 R → m186d_Jet2 R := fun u =>
+    let iD_lin : cotsJet_Jet2 R → cotsJet_Jet2 R := fun u =>
       JR.add ⟨i_D v_mpp, C.zero, C.zero⟩
              (JR.mul ⟨g_D_tan, C.zero, C.zero⟩ (JR.sub u ⟨v_mpp, C.zero, C.zero⟩))
-    let G_sh_j : m186d_Jet2 R := ⟨G_sh, C.zero, C.zero⟩
-    let I_ph_j : m186d_Jet2 R := ⟨I_ph, C.zero, C.zero⟩
-    let v_mpp_j : m186d_Jet2 R := ⟨v_mpp, C.zero, C.zero⟩
-    let V_j : m186d_Jet2 R := ⟨v_mpp, δ₁, δ₂⟩
+    let G_sh_j : cotsJet_Jet2 R := ⟨G_sh, C.zero, C.zero⟩
+    let I_ph_j : cotsJet_Jet2 R := ⟨I_ph, C.zero, C.zero⟩
+    let v_mpp_j : cotsJet_Jet2 R := ⟨v_mpp, C.zero, C.zero⟩
+    let V_j : cotsJet_Jet2 R := ⟨v_mpp, δ₁, δ₂⟩
     let ΔP_j := JR.sub (cross07_pvHarvestedPower JR iD_lin G_sh_j I_ph_j v_mpp_j)
                        (cross07_pvHarvestedPower JR iD_lin G_sh_j I_ph_j V_j)
     (C.sub (cross07_pvHarvestedPower C i_D G_sh I_ph v_mpp)
@@ -163,7 +163,7 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
       C.add (C.mul G_tot (C.mul dv dv))
             (C.mul v (C.sub (C.sub (i_D v) (i_D v_mpp)) (C.mul dv g_D_tan)))) ∧
     (ΔP_j.val = C.zero ∧ ΔP_j.d1 = C.zero ∧ ΔP_j.d2 = C.mul G_tot (C.mul δ₁ δ₁)) := by
-  have h_breg : ∀ {S : Type u} (CR : m177_CommRingCore S)
+  have h_breg : ∀ {S : Type u} (CR : smc_CommRingCore S)
       (f : S → S) (gsh iph vm gt w : S),
       cross07_pvLoadCurrent CR f gsh iph vm = CR.mul vm (CR.add gt gsh) →
       CR.sub (cross07_pvHarvestedPower CR f gsh iph vm)
@@ -225,7 +225,7 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
                  (CR.mul w (CR.sub (CR.sub (f w) (f vm)) (CR.mul (CR.sub w vm) gt))) := by
             rw [h_quad]
   let JR := disc_ringJet2CommRingCore C
-  let iD_lin : m186d_Jet2 R → m186d_Jet2 R := fun u =>
+  let iD_lin : cotsJet_Jet2 R → cotsJet_Jet2 R := fun u =>
     JR.add ⟨i_D v_mpp, C.zero, C.zero⟩
            (JR.mul ⟨g_D_tan, C.zero, C.zero⟩ (JR.sub u ⟨v_mpp, C.zero, C.zero⟩))
   have h_inc_j :
@@ -297,13 +297,13 @@ theorem cross07_bregman_mpp_ring_and_jet2_shielding
   · exact congrArg FieldLean.Core.UJet2.d1 h_ΔP_eq
   · exact congrArg FieldLean.Core.UJet2.d2 h_ΔP_eq
 
-/-! ## Section 4: 3D `{4,3,5}` Hyperbolic Tree Impedance Fixed Point & Error Contraction over `m186d_Jet2` -/
+/-! ## Section 4: 3D `{4,3,5}` Hyperbolic Tree Impedance Fixed Point & Error Contraction over `cotsJet_Jet2` -/
 
 /-- **Theorem 4: Order-Free Cleared-Denominator Hyperbolic Tree Impedance Fixed Point,
-    Geometric Error Contraction in `m186d_Jet2 R`, Elmore Linearity & Live `OrderedField` Bridge**. -/
+    Geometric Error Contraction in `cotsJet_Jet2 R`, Elmore Linearity & Live `OrderedField` Bridge**. -/
 theorem cross07_hyperbolic_tree_impedance_fixed_point_jet2
-    {R : Type u} (C : m177_CommRingCore R)
-    (Z_branch b Z Z_star : m186d_Jet2 R)
+    {R : Type u} (C : smc_CommRingCore R)
+    (Z_branch b Z Z_star : cotsJet_Jet2 R)
     (h_star : (disc_ringJet2CommRingCore C).mul
                 ((disc_ringJet2CommRingCore C).sub b (disc_ringJet2CommRingCore C).one) Z_star =
               (disc_ringJet2CommRingCore C).mul b Z_branch)
@@ -524,11 +524,11 @@ theorem cross07_hyperbolic_tree_true_metric_contraction
 /-! ## Section 5: Master Cross-Domain Synthesis (`Lift05` × `Lift06` × `M190.S08/S09` × `M191.T07/T17`) -/
 
 /-- **Theorem 5: Master Synthesis — Hyperbolic Solar Concentrator Tree × Dual-Nonlinear
-    Battery-Intercalation `m186d_Jet2` Trajectory × Unimodular Stern-Brocot & Bregman MPPT**.
+    Battery-Intercalation `cotsJet_Jet2` Trajectory × Unimodular Stern-Brocot & Bregman MPPT**.
     Composes:
     1. `M191.T07` & `M191.T17`: `{7,3}` (`> 1/2`) and `{4,3,5}` (`> 2/3`) hyperbolic boundary
        dominance, Elmore linear delay, and cleared-denominator impedance fixed-point contraction
-       in `m186d_Jet2`.
+       in `cotsJet_Jet2`.
     2. `M191.T07` & `M190.S08`: exact zero-sensitivity unimodularity `⟨1, 0, 0⟩` of BOTH
        Chebyshev-Cassini and Stern-Brocot converter walks over `J²(K)` and `J²(GF5)`.
     3. `M190.S09`: exact Bregman quadratic MPP shielding (`ΔP.val = 0`, `ΔP.d1 = 0`,
@@ -541,10 +541,10 @@ theorem cross07_hyperbolic_tree_true_metric_contraction
 theorem cross07_master_synthesis
     {K : Type u} [NonOrderedField K]
     -- Hyperbolic & Stern-Brocot parameters
-    (κK : m186d_Jet2 K) (κG : m186d_Jet2 GF5) (n : Nat) (path : List Bool)
+    (κK : cotsJet_Jet2 K) (κG : cotsJet_Jet2 GF5) (n : Nat) (path : List Bool)
     (τ_stage L : Nat)
     -- 3D `{4,3,5}` tree impedance parameters over `J²(K)`
-    (Z_branch b Z Z_star : m186d_Jet2 K)
+    (Z_branch b Z Z_star : cotsJet_Jet2 K)
     (h_star : (disc_ringJet2CommRingCore (univNoFToCommRingCore K)).mul
                 ((disc_ringJet2CommRingCore (univNoFToCommRingCore K)).sub b
                   (disc_ringJet2CommRingCore (univNoFToCommRingCore K)).one) Z_star =
@@ -557,16 +557,16 @@ theorem cross07_master_synthesis
     -- `Lift06` Dual-Nonlinear Simulator Step & `lift06_IntercalationGibbsLaw`
     {V E : Nat} {G : CircuitGraph V E}
     (step : lift06_DualNonlinearSimulatorStep (univNoFToCommRingCore K) G)
-    (mu_ocv G_chem : m186d_Jet2 K → m186d_Jet2 K)
-    (mu_sec : m186d_Jet2 K → m186d_Jet2 K → m186d_Jet2 K)
+    (mu_ocv G_chem : cotsJet_Jet2 K → cotsJet_Jet2 K)
+    (mu_sec : cotsJet_Jet2 K → cotsJet_Jet2 K → cotsJet_Jet2 K)
     (hGibbs : lift06_IntercalationGibbsLaw
       (disc_ringJet2CommRingCore (univNoFToCommRingCore K)) mu_ocv G_chem mu_sec)
     -- `Lift05` N-step battery-intercalation trajectory fed by Bregman-shielded solar work
-    (N : Nat) (q_traj : Nat → m186d_Jet2 K)
-    (dJ dD : Nat → m186d_Jet2 K)
+    (N : Nat) (q_traj : Nat → cotsJet_Jet2 K)
+    (dJ dD : Nat → cotsJet_Jet2 K)
     (h_traj_step : ∀ k : Nat,
       let JKK := disc_ringJet2CommRingCore (univNoFToCommRingCore K)
-      let iD_lin : m186d_Jet2 K → m186d_Jet2 K := fun u =>
+      let iD_lin : cotsJet_Jet2 K → cotsJet_Jet2 K := fun u =>
         JKK.add ⟨i_D v_mpp, NonOrderedField.zero, NonOrderedField.zero⟩
                 (JKK.mul ⟨g_D_tan, NonOrderedField.zero, NonOrderedField.zero⟩
                          (JKK.sub u ⟨v_mpp, NonOrderedField.zero, NonOrderedField.zero⟩))
@@ -586,7 +586,7 @@ theorem cross07_master_synthesis
     let CK := univNoFToCommRingCore K
     let JKK := disc_ringJet2CommRingCore CK
     let JKG := disc_ringJet2CommRingCore univGF5CommRingCore
-    let iD_lin : m186d_Jet2 K → m186d_Jet2 K := fun u =>
+    let iD_lin : cotsJet_Jet2 K → cotsJet_Jet2 K := fun u =>
       JKK.add ⟨i_D v_mpp, NonOrderedField.zero, NonOrderedField.zero⟩
               (JKK.mul ⟨g_D_tan, NonOrderedField.zero, NonOrderedField.zero⟩
                        (JKK.sub u ⟨v_mpp, NonOrderedField.zero, NonOrderedField.zero⟩))
@@ -599,19 +599,19 @@ theorem cross07_master_synthesis
         ⟨G_sh, NonOrderedField.zero, NonOrderedField.zero⟩
         ⟨I_ph, NonOrderedField.zero, NonOrderedField.zero⟩
         ⟨v_mpp, δ₁, δ₂⟩)
-    let U_traj : Nat → m186d_Jet2 K := fun k => G_chem (q_traj k)
-    let dW_solar : Nat → m186d_Jet2 K := fun _ => JKK.sub P_mpp ΔP_j
+    let U_traj : Nat → cotsJet_Jet2 K := fun k => G_chem (q_traj k)
+    let dW_solar : Nat → cotsJet_Jet2 K := fun _ => JKK.sub P_mpp ΔP_j
     let lhs := JKK.add (JKK.sub (U_traj N) (U_traj 0))
                        (lift05_cumTrajectorySum JKK (fun k => JKK.add (dJ k) (dD k)) N)
     let rhs := lift05_cumTrajectorySum JKK dW_solar N
     -- (1) `{7,3}` & `{4,3,5}` boundary dominance + `GF5` Weil 2-jet unimodularity
     ((t07_ball_nodes 3 (n + 1) < 2 * t07_shell 3 (n + 1) ∧
       2 * t17_ball_nodes 4 (n + 1) < 3 * t07_shell 4 (n + 1)) ∧
-     m190_s08_sbDet JKG (m190_s08_sbWalk JKG path (m190_s08_sbRoot JKG)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩ ∧
+     pv_s08_sbDet JKG (pv_s08_sbWalk JKG path (pv_s08_sbRoot JKG)) = ⟨GF5.z1, GF5.z0, GF5.z0⟩ ∧
      JKG.sub (JKG.mul (t07_chebU JKG κG (n + 1)) (t07_chebU JKG κG (n + 1)))
              (JKG.mul (t07_chebU JKG κG (n + 2)) (t07_chebU JKG κG n)) =
        ⟨GF5.z1, GF5.z0, GF5.z0⟩) ∧
-    -- (2) `{4,3,5}` impedance fixed-point contraction & Elmore linearity in `m186d_Jet2 K`
+    -- (2) `{4,3,5}` impedance fixed-point contraction & Elmore linearity in `cotsJet_Jet2 K`
     (JKK.sub (JKK.add (JKK.mul b Z_branch) Z) (JKK.mul b Z_star) = JKK.sub Z Z_star ∧
      t17_tree_elmore_delay τ_stage L = L * τ_stage) ∧
     -- (3) Bregman MPP shielding (`ΔP.val = 0`, `ΔP.d1 = 0`, `ΔP.d2 = (g_D_tan + G_sh) * δ₁²`)
@@ -637,7 +637,7 @@ theorem cross07_master_synthesis
      CK.mul step.dt (univRingDot CK step.phi_bar step.iS_bar)) := by
   let CK := univNoFToCommRingCore K
   let JKK := disc_ringJet2CommRingCore CK
-  let iD_lin : m186d_Jet2 K → m186d_Jet2 K := fun u =>
+  let iD_lin : cotsJet_Jet2 K → cotsJet_Jet2 K := fun u =>
     JKK.add ⟨i_D v_mpp, NonOrderedField.zero, NonOrderedField.zero⟩
             (JKK.mul ⟨g_D_tan, NonOrderedField.zero, NonOrderedField.zero⟩
                      (JKK.sub u ⟨v_mpp, NonOrderedField.zero, NonOrderedField.zero⟩))

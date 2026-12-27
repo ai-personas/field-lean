@@ -14,7 +14,7 @@ Shielding, and Star `AGND`/`DGND` Single-Point Bridge on `4`-Layer `50 Ohm` FR-4
 
 namespace AxiomaticCircuits
 
-open M187FormalSpecs
+open PcbTileFormalSpecs
 
 universe u
 
@@ -105,23 +105,23 @@ theorem spec_1m_param_analog_ai_consistency_certificate :
    Nat.le_of_ble_eq_true rfl⟩
 
 /-- `Module_187` compiler-backed foundry signoff theorem for `spec_1m_param_analog_ai_accelerator`:
-    Applies `m187_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
+    Applies `pcb_spec_ir_drc_gerber_and_via_signoff` (DRC monoidal guard-band, RS-274X grid
     closure, solder-mask web no-sliver, Excellon via DFM),
-    `m187_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion`
+    `pcb_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion`
     (exact zero-error wire IR-drop conductance pre-warping over `[OrderedField F]`), and
-    `m187_guard_ring_driven_shield_leakage_current_annihilation` (virtual-ground guard-ring
+    `pcb_guard_ring_driven_shield_leakage_current_annihilation` (virtual-ground guard-ring
     leakage elimination). -/
-theorem spec_1m_param_analog_ai_m187_foundry_signoff
+theorem spec_1m_param_analog_ai_pcb_foundry_signoff
     {F : Type u} [OrderedField F]
     {a b c : Nat}
-    (T1 : m187a_PcbTile F a b)
-    (T2 : m187a_PcbTile F b c)
+    (T1 : pcbTile_PcbTile F a b)
+    (T2 : pcbTile_PcbTile F b c)
     (hH : T1.height = T2.height)
     (hL : T1.layerCount = T2.layerCount)
-    (hClean1 : m187a_tileInternalDrcClean T1 (fabMinClearance analog_ai_1m_fab_rules))
-    (hClean2 : m187a_tileInternalDrcClean T2 (fabMinClearance analog_ai_1m_fab_rules))
-    (hRight1 : m187a_hasRightGuardBand T1 (fabMinClearance analog_ai_1m_fab_rules))
-    (hLeft2 : m187a_hasLeftGuardBand T2 (fabMinClearance analog_ai_1m_fab_rules))
+    (hClean1 : pcbTile_tileInternalDrcClean T1 (fabMinClearance analog_ai_1m_fab_rules))
+    (hClean2 : pcbTile_tileInternalDrcClean T2 (fabMinClearance analog_ai_1m_fab_rules))
+    (hRight1 : pcbTile_hasRightGuardBand T1 (fabMinClearance analog_ai_1m_fab_rules))
+    (hLeft2 : pcbTile_hasLeftGuardBand T2 (fabMinClearance analog_ai_1m_fab_rules))
     (N : Nat) (q : F) (hq : (0 : F) < q)
     (p : Fin (N + 1) → F)
     (ix iy : Fin (N + 1) → Int)
@@ -131,28 +131,28 @@ theorem spec_1m_param_analog_ai_m187_foundry_signoff
     (r_w G_target : F)
     (hG_pos : (0 : F) < G_target)
     (hRW : r_w * G_target < 1)
-    (st : m187g_DrivenGuardRingState F)
+    (st : pcbTia_DrivenGuardRingState F)
     (hGuardZero : st.δv_buf = 0) :
     let dMin : F := fabMinClearance analog_ai_1m_fab_rules
-    let px : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (ix k)
-    let py : Fin (N + 1) → F := fun k => m187i_gerberGridCoord q (iy k)
-    let G_phys : F := m187f_prewarpConductance r_w G_target
-    m187a_tileInternalDrcClean (m187a_tileCascade T1 T2 hH hL) dMin ∧
-    ((finSum N (m187i_gerberContourStep px) = 0 ∧
-      finSum N (m187i_gerberContourStep py) = 0) ↔
-     (ix (lastFin N) = ix (m187i_zeroFin N) ∧
-      iy (lastFin N) = iy (m187i_zeroFin N))) ∧
-    ((0 : F) < G_phys ∧ m187f_seriesCorruptedConductance r_w G_phys = G_target) ∧
+    let px : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (ix k)
+    let py : Fin (N + 1) → F := fun k => pcbMask_gerberGridCoord q (iy k)
+    let G_phys : F := pcbMac_prewarpConductance r_w G_target
+    pcbTile_tileInternalDrcClean (pcbTile_tileCascade T1 T2 hH hL) dMin ∧
+    ((finSum N (pcbMask_gerberContourStep px) = 0 ∧
+      finSum N (pcbMask_gerberContourStep py) = 0) ↔
+     (ix (lastFin N) = ix (pcbMask_zeroFin N) ∧
+      iy (lastFin N) = iy (pcbMask_zeroFin N))) ∧
+    ((0 : F) < G_phys ∧ pcbMac_seriesCorruptedConductance r_w G_phys = G_target) ∧
     (st.i_leak_guarded = 0) := by
   intro dMin px py G_phys
-  have hBase := m187_spec_ir_drc_gerber_and_via_signoff (F := F)
+  have hBase := pcb_spec_ir_drc_gerber_and_via_signoff (F := F)
     spec_1m_param_analog_ai_accelerator T1 T2 hH hL hClean1 hClean2 hRight1 hLeft2
     N q hq p ix iy x_pad1_right d_cu e_mask w_web_min he_mask hd_drill_pos
   have hPrewarp :=
-    (m187_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion.2.1)
+    (pcb_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion.2.1)
       r_w G_target hG_pos hRW
   have hGuard :=
-    (m187_guard_ring_driven_shield_leakage_current_annihilation.1 st).2.1 hGuardZero
+    (pcb_guard_ring_driven_shield_leakage_current_annihilation.1 st).2.1 hGuardZero
   exact ⟨hBase.1, hBase.2.1, ⟨hPrewarp.2.1, hPrewarp.2.2.2.2⟩, hGuard.1⟩
 
 /-- Recursive column-sum helper for a single row of a tiled `16 × 256 × 256` analog crossbar array. -/
@@ -313,9 +313,9 @@ theorem analog_ai_guard_ring_offset_leakage_bound
     (hhi : v_sig - v_guard ≤ δ_vos) :
     -(G_leak * δ_vos) ≤ G_leak * (v_sig - v_guard) ∧
     G_leak * (v_sig - v_guard) ≤ G_leak * δ_vos := by
-  have h1 := _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hlo
+  have h1 := _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left hG hlo
   rw [mul_neg] at h1
-  exact ⟨h1, _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hhi⟩
+  exact ⟨h1, _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left hG hhi⟩
 
 /-- **Non-Zero Buffer Offset Leakage & Time-Multiplexed Capacity Reconciliation**:
     For any surface conductance `0 ≤ G_surf` and non-zero driven-guard buffer input offset
@@ -334,9 +334,9 @@ theorem spec_1m_param_analog_ai_nonzero_vos_leakage_signoff
     (t.tile_rows * t.tile_cols / t.physical_synapses_per_tile = 1024) ∧
     (1024 * 1024 = t.total_params) ∧
     (-(G_surf * ε_vos) ≤ G_surf * δv_buf ∧ G_surf * δv_buf ≤ G_surf * ε_vos) := by
-  have h1 := _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hlo
+  have h1 := _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left hG hlo
   rw [mul_neg] at h1
-  exact ⟨rfl, rfl, rfl, h1, _root_.AxiomaticCircuits.m63_mul_le_mul_of_nonneg_left hG hhi⟩
+  exact ⟨rfl, rfl, rfl, h1, _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left hG hhi⟩
 
 end AxiomaticCircuits
 

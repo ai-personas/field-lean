@@ -14,10 +14,10 @@ quotient, finite-field, hypercomplex, dyadic, tropical, categorical, and constru
 
 1. **Legacy Algebraic & Categorical Class Bridges (`FieldLean` ↔ `FieldLean.Core`)**:
    - `UnivSemiringCore` / `UnivSemiringHom` ↔ `USetoidSemiring` / `USemiringHom`
-   - `m177_CommRingCore` ↔ `USetoidCommRing`
+   - `smc_CommRingCore` ↔ `USetoidCommRing`
    - `NonOrderedField` (`[DecidableEq K]`) / `NonOrderedFieldHom` → `UHeytingField` / `UHeytingFieldHom`
    - `OrderedField` (`[DecidableRel (<)]`) / `OrderedFieldHom` → `USetoidOrderedField` / `UOrderedFieldHom`
-   - `m177_ECategory` / `m177_EFunctor` ↔ `UCategory` / `UFunctor`
+   - `smc_ECategory` / `smc_EFunctor` ↔ `UCategory` / `UFunctor`
 2. **Rule-5 Constructive `SetoidIso` Equivalence Bridges**:
    - `UGrothIntSetoid ≅ ZPairSetoid` (`UGrothInt ≅ ZPair ≅ Int`)
    - `UTropSetoid (DiscreteSetoid Nat) ≅ DiscreteSetoid TropNat` + `USemiringHom`
@@ -89,8 +89,8 @@ def uSemiringHomToUnivSemiringHom {S1 : Type u1} {S2 : Type u2}
   map_add  := φ.map_add
   map_mul  := φ.map_mul
 
-/-- Lift any `m177_CommRingCore R` onto `USetoidCommRing (DiscreteSetoid R)`. -/
-def commRingCoreToUCommRing {R : Type u} (C : m177_CommRingCore R) :
+/-- Lift any `smc_CommRingCore R` onto `USetoidCommRing (DiscreteSetoid R)`. -/
+def commRingCoreToUCommRing {R : Type u} (C : smc_CommRingCore R) :
     USetoidCommRing (DiscreteSetoid R) where
   toUSetoidSemiring := univSemiringCoreToUSemiring (univCommRingToSemiring C)
   neg               := C.neg
@@ -282,8 +282,8 @@ def orderedFieldHomToUOrderedFieldHom {F1 : Type u} {F2 : Type v}
       | .inl hlt => le_of_lt (φ.map_lt hlt)
       | .inr heq => by rw [heq]; exact le_refl (φ.toFun y)
 
-/-- Round-trip bridge between `m177_ECategory` / `m177_EFunctor` and `FieldLean.Core.UCategory` / `UFunctor`. -/
-def eCategoryToUCategory {Obj : Type u} (C : m177_ECategory.{u, v} Obj) :
+/-- Round-trip bridge between `smc_ECategory` / `smc_EFunctor` and `FieldLean.Core.UCategory` / `UFunctor`. -/
+def eCategoryToUCategory {Obj : Type u} (C : smc_ECategory.{u, v} Obj) :
     UCategory.{u, v} Obj where
   Hom         := C.Hom
   equiv       := C.equiv
@@ -298,7 +298,7 @@ def eCategoryToUCategory {Obj : Type u} (C : m177_ECategory.{u, v} Obj) :
   assoc       := C.assoc
 
 def uCategoryToECategory {Obj : Type u} (C : UCategory.{u, v} Obj) :
-    m177_ECategory.{u, v} Obj where
+    smc_ECategory.{u, v} Obj where
   Hom         := C.Hom
   equiv       := C.equiv
   id          := C.id
@@ -312,8 +312,8 @@ def uCategoryToECategory {Obj : Type u} (C : UCategory.{u, v} Obj) :
   assoc       := C.assoc
 
 def eFunctorToUFunctor {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
-    (F : m177_EFunctor C D) :
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
+    (F : smc_EFunctor C D) :
     UFunctor (eCategoryToUCategory C) (eCategoryToUCategory D) where
   obj       := F.obj
   map       := F.map
@@ -322,9 +322,9 @@ def eFunctorToUFunctor {ObjC : Type u1} {ObjD : Type u2}
   map_comp  := F.map_comp
 
 def uFunctorToEFunctor {ObjC : Type u1} {ObjD : Type u2}
-    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
+    {C : smc_ECategory.{u1, v1} ObjC} {D : smc_ECategory.{u2, v2} ObjD}
     (F : UFunctor (eCategoryToUCategory C) (eCategoryToUCategory D)) :
-    m177_EFunctor C D where
+    smc_EFunctor C D where
   obj       := F.obj
   map       := F.map
   map_congr := F.map_congr
@@ -1648,6 +1648,23 @@ def uDyadicRealIsoCauchyReal : SetoidIso UDyadicRealSetoid uCauchyRealSetoid whe
             (realEquiv_trans hxy (realEquiv_symm (uDyadicReal_right_inv y)))) }
   left_inv  := fun d => (uDyadicReal_equiv_iff _ _).mpr (uDyadicReal_right_inv (uDyadicRealToCauchyReal d))
   right_inv := uDyadicReal_right_inv
+
+/-- **Rule-5 Algebraic SIP Structure Transport (`uDyadicRealCompleteField`)**:
+    Instantiates `UDyadicReal` (`ℤ[1/2]` binary Cauchy completion) as a full zero-axiom
+    `UCauchyCompleteField` (ordered field + modulus-carrying Cauchy completeness) in ONE line
+    by transporting `uCauchyRealCompleteField` across `uDyadicRealIsoCauchyReal.symm`! -/
+def uDyadicRealCompleteField : UCauchyCompleteField.{0, 0} UDyadicRealSetoid :=
+  uCauchyCompleteField_transport uDyadicRealIsoCauchyReal.symm uCauchyRealCompleteField
+
+/-- Certified order-preserving field isomorphism `UDyadicReal → CauchyReal` from SIP transport. -/
+def uDyadicRealToCauchyRealOrderedFieldHom :
+    UOrderedFieldHom uDyadicRealCompleteField.toUSetoidOrderedField uCauchyRealOrderedField :=
+  uSetoidOrderedField_transport_bwdHom uDyadicRealIsoCauchyReal.symm uCauchyRealOrderedField
+
+/-- Certified inverse order-preserving field isomorphism `CauchyReal → UDyadicReal` from SIP transport. -/
+def uCauchyRealToDyadicRealOrderedFieldHom :
+    UOrderedFieldHom uCauchyRealOrderedField uDyadicRealCompleteField.toUSetoidOrderedField :=
+  uSetoidOrderedField_transport_fwdHom uDyadicRealIsoCauchyReal.symm uCauchyRealOrderedField
 
 /-! ## 5. Constructive Continuum Maslov Dequantization (`CauchyReal → UTropical CauchyReal`) -/
 

@@ -52,25 +52,25 @@ section PiezoelectricSolenoidAndParametricPumpModule
 
 variable {F : Type u} [OrderedField F]
 
-/-! ### Local Algebraic & Mechanical Midpoint Helpers (`m28_`-prefixed) -/
+/-! ### Local Algebraic & Mechanical Midpoint Helpers (`absZero_`-prefixed) -/
 
 
-theorem m28_sub_swap (a b c d : F) : (a - b) + (c - d) = (a - d) + (c - b) := by
+theorem absZero_sub_swap (a b c d : F) : (a - b) + (c - d) = (a - d) + (c - b) := by
   rw [sub_add_sub_comm a b c d, sub_add_sub_comm a d c b, add_comm b d]
 
-theorem m28_half_diag (x : F) : (x + x) / 2 = x := by
+theorem absZero_half_diag (x : F) : (x + x) / 2 = x := by
   have h2 : (2 : F) = 1 + 1 := rfl
   have hxx : x + x = x * 2 := by
     rw [h2, mul_add x 1 1, mul_one]
   rw [hxx, mul_div_cancel_right x two_ne_zero]
 
-theorem m28_div_two_sub (a b : F) : a / 2 - b / 2 = (a - b) / 2 := by
+theorem absZero_div_two_sub (a b : F) : a / 2 - b / 2 = (a - b) / 2 := by
   rw [div_eq_mul_inv a 2, div_eq_mul_inv b 2, div_eq_mul_inv (a - b) 2, ← sub_mul]
 
-theorem m28_neg_div_two (a : F) : -(a / 2) = (-a) / 2 := by
+theorem absZero_neg_div_two (a : F) : -(a / 2) = (-a) / 2 := by
   rw [div_eq_mul_inv a 2, div_eq_mul_inv (-a) 2, neg_mul]
 
-theorem m28_three_energy_diff (e1 m1 k1 e0 m0 k0 : F) :
+theorem absZero_three_energy_diff (e1 m1 k1 e0 m0 k0 : F) :
     (e1 + m1 + k1) - (e0 + m0 + k0) = (e1 - e0) + ((m1 - m0) + (k1 - k0)) := by
   calc (e1 + m1 + k1) - (e0 + m0 + k0)
     _ = ((e1 + m1) - (e0 + m0)) + (k1 - k0) :=
@@ -85,7 +85,7 @@ theorem m28_three_energy_diff (e1 m1 k1 e0 m0 k0 : F) :
     from `M * (u1 - u0) = dt * ((F_drive - K * x_bar) - B_damp * u_bar + F_ext)` and
     `x1 - x0 = dt * u_bar` (`u_bar = (u1 + u0) / 2`, `x_bar = (x1 + x0) / 2`), kinetic + spring
     stored energy increment plus viscous damping equals transducer drive work plus external mechanical work. -/
-theorem m28_mech_step_balance
+theorem absZero_mech_step_balance
     {M K B_damp dt F_drive F_ext x0 x1 u0 u1 x_bar u_bar : F}
     (h_ubar : u_bar = (u1 + u0) / 2)
     (h_xbar : x_bar = (x1 + x0) / 2)
@@ -134,7 +134,7 @@ theorem m28_mech_step_balance
     and variable-air-gap solenoid inductors `L(x) = K_geom / (g0 - x)`:
     `((K_geom * (y0 * y1)) / (2 * ((g0 - x1) * (g0 - x0)))) * (x1 - x0) =
       (((K_geom / (g0 - x1)) - (K_geom / (g0 - x0))) * (y0 * y1)) / 2`. -/
-theorem m28_inverse_gap_secant_identity
+theorem absZero_inverse_gap_secant_identity
     (K_geom g0 x0 x1 y0 y1 : F)
     (hg0 : g0 - x0 ≠ 0) (hg1 : g0 - x1 ≠ 0) :
     ((K_geom * (y0 * y1)) / (2 * ((g0 - x1) * (g0 - x0)))) * (x1 - x0) =
@@ -203,12 +203,12 @@ theorem emergent_constant_voltage_fifty_fifty_law (C0 C1 V : F) :
     rw [← sub_mul C1 C0 V, mul_comm V ((C1 - C0) * V), mul_assoc (C1 - C0) V V]
   have h_ue : dU_elec = ((C1 - C0) * sq V) / 2 := by
     unfold dU_elec
-    rw [m28_div_two_sub, ← sub_mul C1 C0 (sq V)]
+    rw [absZero_div_two_sub, ← sub_mul C1 C0 (sq V)]
   have h_wm : dW_mech = ((C1 - C0) * sq V) / 2 := rfl
   have h_eq : dU_elec = dW_mech := h_ue.trans h_wm.symm
   have h_split : dW_batt = dU_elec + dW_mech := by
     have h_gen := emergent_moving_cap_coenergy_work_split C0 C1 V V
-    rw [m28_half_diag V] at h_gen
+    rw [absZero_half_diag V] at h_gen
     exact h_gen
   have h_pos : C0 < C1 → V ≠ 0 → (0 : F) < dW_mech := by
     intro hC hV
@@ -250,8 +250,8 @@ theorem emergent_voltage_form_mems_conservation
     apply add_right_cancel (c := dt * (F_elec * u_bar))
     rw [sub_add_cancel]
     exact h_elec_split.symm
-  have h_mech := m28_mech_step_balance h_ubar h_xbar h_kin h_newton
-  rw [m28_three_energy_diff, add_assoc dU_C (dU_M + dU_K) (dt * (B_damp * sq u_bar)),
+  have h_mech := absZero_mech_step_balance h_ubar h_xbar h_kin h_newton
+  rw [absZero_three_energy_diff, add_assoc dU_C (dU_M + dU_K) (dt * (B_damp * sq u_bar)),
       h_dUC, h_mech, mul_add dt (F_elec * u_bar) (F_ext * u_bar),
       ← add_assoc (dt * (v_bar * i_bar) - dt * (F_elec * u_bar))
         (dt * (F_elec * u_bar)) (dt * (F_ext * u_bar)),
@@ -287,10 +287,10 @@ theorem emergent_voltage_form_mems_passive_decay
   rw [h_diff] at h_nn
   exact hyst_sub_nonneg_iff.mp h_nn
 
-def m28_cParallelPlate (epsA g0 x : F) : F :=
+def absZero_cParallelPlate (epsA g0 x : F) : F :=
   epsA / (g0 - x)
 
-def m28_fElecParallelPlate (epsA g0 x0 x1 v0 v1 : F) : F :=
+def absZero_fElecParallelPlate (epsA g0 x0 x1 v0 v1 : F) : F :=
   (epsA * (v0 * v1)) / (2 * ((g0 - x1) * (g0 - x0)))
 
 /-- **Theorem 31.4 (`emergent_parallel_plate_voltage_secant_force`)**:
@@ -302,13 +302,13 @@ def m28_fElecParallelPlate (epsA g0 x0 x1 v0 v1 : F) : F :=
 theorem emergent_parallel_plate_voltage_secant_force
     (epsA g0 x0 x1 v0 v1 : F)
     (hx0 : x0 < g0) (hx1 : x1 < g0) :
-    m28_fElecParallelPlate epsA g0 x0 x1 v0 v1 * (x1 - x0) =
-      ((m28_cParallelPlate epsA g0 x1 - m28_cParallelPlate epsA g0 x0) * (v0 * v1)) / 2 ∧
-    m28_fElecParallelPlate epsA g0 x0 x0 v0 v0 =
+    absZero_fElecParallelPlate epsA g0 x0 x1 v0 v1 * (x1 - x0) =
+      ((absZero_cParallelPlate epsA g0 x1 - absZero_cParallelPlate epsA g0 x0) * (v0 * v1)) / 2 ∧
+    absZero_fElecParallelPlate epsA g0 x0 x0 v0 v0 =
       (epsA * sq v0) / (2 * sq (g0 - x0)) := by
   refine ⟨?_, rfl⟩
-  unfold m28_fElecParallelPlate m28_cParallelPlate
-  exact m28_inverse_gap_secant_identity epsA g0 x0 x1 v0 v1
+  unfold absZero_fElecParallelPlate absZero_cParallelPlate
+  exact absZero_inverse_gap_secant_identity epsA g0 x0 x1 v0 v1
     (ne_of_gt (sub_pos_of_lt hx0)) (ne_of_gt (sub_pos_of_lt hx1))
 
 /-! ### 2. Variable-Inductance `L(x)` Solenoid Reluctance Plunger Work Split & Conservation -/
@@ -397,8 +397,8 @@ theorem emergent_solenoid_reluctance_actuator_conservation
       _ = (dt * (v_bar * i_bar) - dt * (R * sq i_bar)) + dt * (R * sq i_bar) := by
           rw [← h_mag_split]
       _ = dt * (v_bar * i_bar) := sub_add_cancel _ _
-  have h_mech := m28_mech_step_balance h_ubar h_xbar h_kin h_newton
-  rw [m28_three_energy_diff, mul_add dt (R * sq i_bar) (B_damp * sq u_bar),
+  have h_mech := absZero_mech_step_balance h_ubar h_xbar h_kin h_newton
+  rw [absZero_three_energy_diff, mul_add dt (R * sq i_bar) (B_damp * sq u_bar),
       add_add_add_comm dU_L (dU_M + dU_K) (dt * (R * sq i_bar)) (dt * (B_damp * sq u_bar)),
       h_dUL_R, h_mech, mul_add dt (F_mag * u_bar) (F_ext * u_bar),
       ← add_assoc (dt * (v_bar * i_bar) - dt * (F_mag * u_bar))
@@ -438,10 +438,10 @@ theorem emergent_solenoid_reluctance_passive_decay
   rw [h_diff] at h_nn
   exact hyst_sub_nonneg_iff.mp h_nn
 
-def m28_lAirGapSolenoid (muN2A g0 x : F) : F :=
+def absZero_lAirGapSolenoid (muN2A g0 x : F) : F :=
   muN2A / (g0 - x)
 
-def m28_fMagAirGapSolenoid (muN2A g0 x0 x1 i0 i1 : F) : F :=
+def absZero_fMagAirGapSolenoid (muN2A g0 x0 x1 i0 i1 : F) : F :=
   (muN2A * (i0 * i1)) / (2 * ((g0 - x1) * (g0 - x0)))
 
 /-- **Theorem 31.8 (`emergent_solenoid_airgap_reluctance_secant_force`)**:
@@ -453,13 +453,13 @@ def m28_fMagAirGapSolenoid (muN2A g0 x0 x1 i0 i1 : F) : F :=
 theorem emergent_solenoid_airgap_reluctance_secant_force
     (muN2A g0 x0 x1 i0 i1 : F)
     (hx0 : x0 < g0) (hx1 : x1 < g0) :
-    m28_fMagAirGapSolenoid muN2A g0 x0 x1 i0 i1 * (x1 - x0) =
-      ((m28_lAirGapSolenoid muN2A g0 x1 - m28_lAirGapSolenoid muN2A g0 x0) * (i0 * i1)) / 2 ∧
-    m28_fMagAirGapSolenoid muN2A g0 x0 x0 i0 i0 =
+    absZero_fMagAirGapSolenoid muN2A g0 x0 x1 i0 i1 * (x1 - x0) =
+      ((absZero_lAirGapSolenoid muN2A g0 x1 - absZero_lAirGapSolenoid muN2A g0 x0) * (i0 * i1)) / 2 ∧
+    absZero_fMagAirGapSolenoid muN2A g0 x0 x0 i0 i0 =
       (muN2A * sq i0) / (2 * sq (g0 - x0)) := by
   refine ⟨?_, rfl⟩
-  unfold m28_fMagAirGapSolenoid m28_lAirGapSolenoid
-  exact m28_inverse_gap_secant_identity muN2A g0 x0 x1 i0 i1
+  unfold absZero_fMagAirGapSolenoid absZero_lAirGapSolenoid
+  exact absZero_inverse_gap_secant_identity muN2A g0 x0 x1 i0 i1
     (ne_of_gt (sub_pos_of_lt hx0)) (ne_of_gt (sub_pos_of_lt hx1))
 
 /-! ### 3. Coupled Piezoelectric Crystal Transducer & Curie-Lippmann Direct-Converse Reciprocity -/
@@ -530,11 +530,11 @@ theorem emergent_piezoelectric_general_reciprocity_defect
                 _root_.AxiomaticCircuits.shared_40_p187a_add_right_comm (e_converse * v_bar - k_E * x_bar) F_ext (-(B_damp * u_bar)),
                 ← sub_eq_add_neg (e_converse * v_bar - k_E * x_bar) (B_damp * u_bar)]
     rw [h_newton, h_restore, h_rearr]
-  have h_mech := m28_mech_step_balance h_ubar h_xbar h_kin h_newton_std
+  have h_mech := absZero_mech_step_balance h_ubar h_xbar h_kin h_newton_std
   have h_conv_assoc : (e_converse * v_bar) * u_bar = e_converse * (v_bar * u_bar) :=
     mul_assoc e_converse v_bar u_bar
   rw [h_conv_assoc] at h_mech
-  rw [m28_three_energy_diff, add_assoc dU_C (dU_M + dU_K) (dt * (B_damp * sq u_bar)),
+  rw [absZero_three_energy_diff, add_assoc dU_C (dU_M + dU_K) (dt * (B_damp * sq u_bar)),
       h_dUC, h_mech]
   let W_e := dt * (v_bar * i_bar)
   let W_f := dt * (F_ext * u_bar)
@@ -799,7 +799,7 @@ theorem emergent_parametric_varactor_pump_gain
     exact eq_neg_of_add_eq_zero (by rw [add_comm]; exact h_split.symm)
   have h_flip_pump :
       - (((C1 - C0) * (v0 * v1)) / 2) = ((C0 - C1) * (v0 * v1)) / 2 := by
-    rw [m28_neg_div_two, ← neg_mul (C1 - C0) (v0 * v1), neg_sub C1 C0]
+    rw [absZero_neg_div_two, ← neg_mul (C1 - C0) (v0 * v1), neg_sub C1 C0]
   have h_gain_eq :
       (C1 * sq v1) / 2 - (C0 * sq v0) / 2 = ((C0 - C1) * sq q0) / (2 * (C0 * C1)) := by
     rw [h_work_eq, h_flip_pump]
@@ -876,7 +876,7 @@ variable {F : Type u} [OrderedField F]
 
 
 
-private theorem m29_quartic_bregman_sos (q qf : F) :
+private theorem seebeck_quartic_bregman_sos (q qf : F) :
     (sq (sq q) - sq (sq qf)) - 4 * ((qf * sq qf) * (q - qf)) =
       sq (q - qf) * (sq (q + qf) + 2 * sq qf) := by
   have h_q4 : sq (sq q) - sq (sq qf) = (q - qf) * ((q + qf) * (sq q + sq qf)) := by
@@ -917,7 +917,7 @@ private theorem m29_quartic_bregman_sos (q qf : F) :
   rfl
 
 
-private theorem m29_maxF_pos_neg_decomp [DecidableRel (fun a b : F => a < b)] (w : F) :
+private theorem seebeck_maxF_pos_neg_decomp [DecidableRel (fun a b : F => a < b)] (w : F) :
     maxF w 0 - maxF (-w) 0 = w := by
   unfold maxF
   cases OrderedField.lt_trichotomy w 0 with
@@ -1087,7 +1087,7 @@ def muSecIntercalation (E0 k1 k3 q0 q1 : F) : F :=
 def gIntercalation (E0 k1 k3 q : F) : F :=
   E0 * q + (k1 * sq q) / 2 + (k3 * sq (sq q)) / 4
 
-private theorem m29_muIntercalation_diff_factor (E0 k1 k3 q0 q1 : F) :
+private theorem seebeck_muIntercalation_diff_factor (E0 k1 k3 q0 q1 : F) :
     muIntercalation E0 k1 k3 q1 - muIntercalation E0 k1 k3 q0 =
       (q1 - q0) * (k1 + k3 * ((sq q1 + q1 * q0) + sq q0)) := by
   unfold muIntercalation sq
@@ -1121,7 +1121,7 @@ theorem muIntercalation_strict_mono (E0 : F) {k1 k3 : F}
     ∀ q1 q2 : F, q1 < q2 → muIntercalation E0 k1 k3 q1 < muIntercalation E0 k1 k3 q2 := by
   intro q1 q2 hlt
   apply lt_of_sub_pos
-  rw [m29_muIntercalation_diff_factor]
+  rw [seebeck_muIntercalation_diff_factor]
   have h_fac_pos : (0 : F) < k1 + k3 * ((sq q2 + q2 * q1) + sq q1) :=
     add_pos_of_pos_of_nonneg hk1 (mul_nonneg hk3 (_root_.AxiomaticCircuits.quad_secant_nonneg q1 q2))
   exact OrderedField.mul_pos (sub_pos_of_lt hlt) h_fac_pos
@@ -1343,7 +1343,7 @@ theorem emergent_battery_roundtrip_work_in_gt_work_out
            finSum K (fun k => maxF (-(dt k * (v_term k * i_cell k))) 0) =
          finSum K (fun k => dt k * (v_term k * i_cell k))
     rw [← finSum_sub]
-    exact finSum_congr (fun k => m29_maxF_pos_neg_decomp (dt k * (v_term k * i_cell k)))
+    exact finSum_congr (fun k => seebeck_maxF_pos_neg_decomp (dt k * (v_term k * i_cell k)))
   have h_diff_eq : W_in - W_out = Q_loss := h_split.trans h_rt.1
   have h_pos : (0 : F) < W_in - W_out := by
     rw [h_split]
@@ -1494,7 +1494,7 @@ theorem bregmanIntercalation_four_mul_sos (E0 k1 k3 q qf : F) :
     have q2 : 4 * ((k3 * (qf * sq qf)) * (q - qf)) = k3 * (4 * ((qf * sq qf) * (q - qf))) := by
       rw [mul_assoc k3 (qf * sq qf) (q - qf), ← mul_assoc 4 k3 _,
           mul_comm 4 k3, mul_assoc k3 4 _]
-    rw [q1, q2, ← mul_sub k3, m29_quartic_bregman_sos q qf]
+    rw [q1, q2, ← mul_sub k3, seebeck_quartic_bregman_sos q qf]
   rw [mul_sub 4, ← sub_add_sub_comm ((k1 * sq q) / 2) _ _ _, mul_add 4,
       mul_sub 4, mul_sub 4, h_4half, h_4half, h_4quart, h_4quart,
       add_mul (k1 * qf) _ (q - qf), mul_add 4,
@@ -1836,7 +1836,7 @@ variable {F : Type u} [OrderedField F]
 
 
 /-- Local algebraic helper: left-cancellation of `(2 : F)` in `OrderedField F`. -/
-theorem m30_eq_of_two_mul_eq {a b : F} (h : 2 * a = 2 * b) : a = b := by
+theorem yeeCoh_eq_of_two_mul_eq {a b : F} (h : 2 * a = 2 * b) : a = b := by
   apply eq_of_mul_right_cancel two_ne_zero
   rw [mul_comm a 2, h, mul_comm 2 b]
 
@@ -1853,7 +1853,7 @@ theorem shared_189_add_sub_sub_cancel (s d : F) : (s + d) - (s - d) = 2 * d := b
 
 
 /-- Local algebraic helper: cyclic 3-port wave numerator identity `y - (z - x) = x + (y - z)`. -/
-theorem m30_cyclic_wave_id (x y z : F) : y - (z - x) = x + (y - z) := by
+theorem yeeCoh_cyclic_wave_id (x y z : F) : y - (z - x) = x + (y - z) := by
   calc y - (z - x)
     _ = y + (-(z - x)) := sub_eq_add_neg y (z - x)
     _ = y + (x - z) := by rw [neg_sub]
@@ -1867,7 +1867,7 @@ theorem m30_cyclic_wave_id (x y z : F) : y - (z - x) = x + (y - z) := by
     `Ex_A * Jx_B + Ey_A * Jy_B = eta * (Jx_A * Jx_B + Jy_A * Jy_B) + (R_H * B_ext) * (Jx_A * Jy_B - Jy_A * Jx_B)`
     separating the symmetric longitudinal Ohmic dot product from the skew-symmetric 2D magnetic
     cross-product area `J_A × J_B`. -/
-theorem m30_hall_bilinear_expand {eta R_H B_ext Jx_A Jy_A Jx_B Jy_B Ex_A Ey_A : F}
+theorem yeeCoh_hall_bilinear_expand {eta R_H B_ext Jx_A Jy_A Jx_B Jy_B Ex_A Ey_A : F}
     (hEx : Ex_A = eta * Jx_A - R_H * B_ext * Jy_A)
     (hEy : Ey_A = R_H * B_ext * Jx_A + eta * Jy_A) :
     Ex_A * Jx_B + Ey_A * Jy_B =
@@ -1907,7 +1907,7 @@ theorem emergent_lorentz_hall_zero_magnetic_work {eta R_H B_ext Jx Jy Ex Ey : F}
   have h_work : Ex * Jx + Ey * Jy = eta * (sq Jx + sq Jy) := by
     calc Ex * Jx + Ey * Jy
       _ = eta * (Jx * Jx + Jy * Jy) + (R_H * B_ext) * (Jx * Jy - Jy * Jx) :=
-          m30_hall_bilinear_expand hEx hEy
+          yeeCoh_hall_bilinear_expand hEx hEy
       _ = eta * (sq Jx + sq Jy) + (R_H * B_ext) * 0 := by
           unfold sq
           rw [mul_comm Jy Jx, sub_self]
@@ -1948,13 +1948,13 @@ theorem emergent_hall_reciprocity_breaking_exact
   let S := eta * (Jx_A * Jx_B + Jy_A * Jy_B)
   let D := (R_H * B_ext) * (Jx_A * Jy_B - Jy_A * Jx_B)
   have hAB : Ex_A * Jx_B + Ey_A * Jy_B = S + D :=
-    m30_hall_bilinear_expand hEx_A hEy_A
+    yeeCoh_hall_bilinear_expand hEx_A hEy_A
   have h_area_swap : Jx_B * Jy_A - Jy_B * Jx_A = -(Jx_A * Jy_B - Jy_A * Jx_B) := by
     rw [mul_comm Jx_B Jy_A, mul_comm Jy_B Jx_A, ← neg_sub (Jx_A * Jy_B) (Jy_A * Jx_B)]
   have hBA : Ex_B * Jx_A + Ey_B * Jy_A = S - D := by
     calc Ex_B * Jx_A + Ey_B * Jy_A
       _ = eta * (Jx_B * Jx_A + Jy_B * Jy_A) + (R_H * B_ext) * (Jx_B * Jy_A - Jy_B * Jx_A) :=
-          m30_hall_bilinear_expand hEx_B hEy_B
+          yeeCoh_hall_bilinear_expand hEx_B hEy_B
       _ = S + (R_H * B_ext) * (-(Jx_A * Jy_B - Jy_A * Jx_B)) := by
           rw [mul_comm Jx_B Jx_A, mul_comm Jy_B Jy_A, h_area_swap]
       _ = S - D := by rw [mul_neg, ← sub_eq_add_neg]
@@ -1990,8 +1990,8 @@ theorem emergent_onsager_casimir_field_reversal_reciprocity
     (hEx_B_rev : Ex_B_rev = eta * Jx_B - R_H * (-B_ext) * Jy_B)
     (hEy_B_rev : Ey_B_rev = R_H * (-B_ext) * Jx_B + eta * Jy_B) :
     Ex_A * Jx_B + Ey_A * Jy_B = Ex_B_rev * Jx_A + Ey_B_rev * Jy_A := by
-  have hAB := m30_hall_bilinear_expand (Jx_B := Jx_B) (Jy_B := Jy_B) hEx_A hEy_A
-  have hBA_rev := m30_hall_bilinear_expand (Jx_B := Jx_A) (Jy_B := Jy_A) hEx_B_rev hEy_B_rev
+  have hAB := yeeCoh_hall_bilinear_expand (Jx_B := Jx_B) (Jy_B := Jy_B) hEx_A hEy_A
+  have hBA_rev := yeeCoh_hall_bilinear_expand (Jx_B := Jx_A) (Jy_B := Jy_A) hEx_B_rev hEy_B_rev
   have h_area_swap : Jx_B * Jy_A - Jy_B * Jx_A = -(Jx_A * Jy_B - Jy_A * Jx_B) := by
     rw [mul_comm Jx_B Jy_A, mul_comm Jy_B Jx_A, ← neg_sub (Jx_A * Jy_B) (Jy_A * Jx_B)]
   calc Ex_A * Jx_B + Ey_A * Jy_B
@@ -2351,7 +2351,7 @@ theorem emergent_three_port_circulator_perfect_chiral_isolation
       _ = v1 - v2 := by rw [add_comm (-v2) v1, ← sub_eq_add_neg v1 v2]
   have hv3_self_neg : v3 = -v3 := hv3_eq_diff.trans h_eq3
   have hv3 : v3 = 0 := by
-    apply m30_eq_of_two_mul_eq
+    apply yeeCoh_eq_of_two_mul_eq
     calc 2 * v3
       _ = v3 + v3 := _root_.AxiomaticCircuits.shared_485_p06_two_mul v3
       _ = (-v3) + v3 := congrArg (fun x => x + v3) hv3_self_neg
@@ -2406,11 +2406,11 @@ theorem emergent_three_port_circulator_chiral_wave_routing
   have h_div3 : i3 / g = v1 - v2 := by
     rw [hi3, _root_.AxiomaticCircuits.shared_448_mul_div_cancel_left_ne (v1 - v2) hg_ne]
   have hb2_eq : b2 = a1 := by
-    rw [hb2, ha1, h_div2, h_div1, m30_cyclic_wave_id v1 v2 v3]
+    rw [hb2, ha1, h_div2, h_div1, yeeCoh_cyclic_wave_id v1 v2 v3]
   have hb3_eq : b3 = a2 := by
-    rw [hb3, ha2, h_div3, h_div2, m30_cyclic_wave_id v2 v3 v1]
+    rw [hb3, ha2, h_div3, h_div2, yeeCoh_cyclic_wave_id v2 v3 v1]
   have hb1_eq : b1 = a3 := by
-    rw [hb1, ha3, h_div1, h_div3, m30_cyclic_wave_id v3 v1 v2]
+    rw [hb1, ha3, h_div1, h_div3, yeeCoh_cyclic_wave_id v3 v1 v2]
   have h_unitary : (sq b1 + sq b2) + sq b3 = (sq a1 + sq a2) + sq a3 := by
     rw [hb1_eq, hb2_eq, hb3_eq, add_comm (sq a3) (sq a1),
         add_assoc (sq a1) (sq a3) (sq a2), add_comm (sq a3) (sq a2), ← add_assoc]
@@ -2457,7 +2457,7 @@ variable {F : Type u} [OrderedField F]
 /-- Constructive chord monotonicity helper: any strictly increasing one-port law `f : F → F`
     satisfies `0 < (vA - vB) * (f vA - f vB)` around arbitrary distinct operating points `vA ≠ vB`,
     without requiring `f 0 = 0`. -/
-theorem m31_strict_mono_incremental_pos {f : F → F}
+theorem coEn_strict_mono_incremental_pos {f : F → F}
     (h_mono : ∀ v1 v2 : F, v1 < v2 → f v1 < f v2)
     {vA vB : F} (hne : vA ≠ vB) :
     (0 : F) < (vA - vB) * (f vA - f vB) := by
@@ -2476,20 +2476,20 @@ theorem m31_strict_mono_incremental_pos {f : F → F}
 
 /-- Nonnegative chord monotonicity helper: any strictly increasing law `f : F → F` satisfies
     `0 ≤ (vA - vB) * (f vA - f vB)` for all `vA, vB : F`. -/
-theorem m31_strict_mono_incremental_nonneg {f : F → F}
+theorem coEn_strict_mono_incremental_nonneg {f : F → F}
     (h_mono : ∀ v1 v2 : F, v1 < v2 → f v1 < f v2) (vA vB : F) :
     (0 : F) ≤ (vA - vB) * (f vA - f vB) := by
   cases OrderedField.lt_trichotomy vA vB with
   | inl hlt =>
     have hne : vA ≠ vB := fun h => OrderedField.lt_irrefl vB (h ▸ hlt)
-    exact le_of_lt (m31_strict_mono_incremental_pos h_mono hne)
+    exact le_of_lt (coEn_strict_mono_incremental_pos h_mono hne)
   | inr hrest =>
     cases hrest with
     | inl heq =>
       rw [heq, sub_self, zero_mul]
       exact le_refl 0
     | inr hgt =>
-      exact le_of_lt (m31_strict_mono_incremental_pos h_mono (ne_of_gt hgt))
+      exact le_of_lt (coEn_strict_mono_incremental_pos h_mono (ne_of_gt hgt))
 
 /-- **Theorem 34.1a (`diode_incremental_strict_monotone_power`)**:
     From Module 8's `IsDriftDiffusionDiode i_D` ALONE (zero energy or small-signal calculus axioms),
@@ -2498,7 +2498,7 @@ theorem m31_strict_mono_incremental_nonneg {f : F → F}
 theorem diode_incremental_strict_monotone_power {i_D : F → F}
     (hd : IsDriftDiffusionDiode i_D) {vA vB : F} (hne : vA ≠ vB) :
     (0 : F) < (vA - vB) * (i_D vA - i_D vB) :=
-  m31_strict_mono_incremental_pos hd.strict_mono hne
+  coEn_strict_mono_incremental_pos hd.strict_mono hne
 
 /-- **Theorem 34.1b (`diode_incremental_nonneg_power`)**:
     From Module 8's `IsDriftDiffusionDiode i_D` ALONE, for ALL operating voltages `vA, vB : F`,
@@ -2506,10 +2506,10 @@ theorem diode_incremental_strict_monotone_power {i_D : F → F}
 theorem diode_incremental_nonneg_power {i_D : F → F}
     (hd : IsDriftDiffusionDiode i_D) (vA vB : F) :
     (0 : F) ≤ (vA - vB) * (i_D vA - i_D vB) :=
-  m31_strict_mono_incremental_nonneg hd.strict_mono vA vB
+  coEn_strict_mono_incremental_nonneg hd.strict_mono vA vB
 
 
-theorem m31_sub_lt_sub_left {a b : F} (hab : a < b) (c : F) : c - b < c - a := by
+theorem coEn_sub_lt_sub_left {a b : F} (hab : a < b) (c : F) : c - b < c - a := by
   apply lt_of_sub_pos
   rw [← sub_add_sub_cancel c b a, add_comm (c - b) (b - a), add_sub_cancel]
   exact sub_pos_of_lt hab
@@ -2542,9 +2542,9 @@ theorem mosfet_driven_gate_incremental_passivity {F_ch : F → F}
   have h_ch_mono : ∀ x y : F, x < y →
       F_ch (vG - vS) - F_ch (vG - x) < F_ch (vG - vS) - F_ch (vG - y) :=
     fun x y hxy =>
-      m31_sub_lt_sub_left (h_mono (vG - y) (vG - x) (m31_sub_lt_sub_left hxy vG)) (F_ch (vG - vS))
-  exact ⟨m31_strict_mono_incremental_nonneg h_ch_mono vD_A vD_B,
-         fun hne => m31_strict_mono_incremental_pos h_ch_mono hne⟩
+      coEn_sub_lt_sub_left (h_mono (vG - y) (vG - x) (coEn_sub_lt_sub_left hxy vG)) (F_ch (vG - vS))
+  exact ⟨coEn_strict_mono_incremental_nonneg h_ch_mono vD_A vD_B,
+         fun hne => coEn_strict_mono_incremental_pos h_ch_mono hne⟩
 
 /-- General incremental chord passivity predicate `(vA - vB) * (f vA - f vB) ≥ 0`, unifying:
     (1) Shockley / drift-diffusion diodes (`diode_incremental_nonneg_power`),
@@ -2554,14 +2554,14 @@ theorem mosfet_driven_gate_incremental_passivity {F_ch : F → F}
 def IsIncrementallyPassiveChannel (f : F → F) : Prop :=
   ∀ vA vB : F, (0 : F) ≤ (vA - vB) * (f vA - f vB)
 
-theorem m31_open_channel_incrementally_passive :
+theorem coEn_open_channel_incrementally_passive :
     IsIncrementallyPassiveChannel (fun _ : F => (0 : F)) := by
   intro vA vB
   rw [sub_self, mul_zero]
   exact le_refl 0
 
 
-theorem m31_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
+theorem coEn_coboundary_sub {V E : Nat} (G : CircuitGraph V E)
     (phi_A phi_B : Fin V → F) (e : Fin E) :
     coboundary G phi_A e - coboundary G phi_B e =
       coboundary G (fun v => phi_A v - phi_B v) e :=
@@ -2585,7 +2585,7 @@ theorem emergent_incremental_tellegen_identity {V E : Nat}
       dot (fun e => coboundary G phi_A e - coboundary G phi_B e) (fun e => i_A e - i_B e) =
       dot (coboundary G (fun v => phi_A v - phi_B v)) (fun e => i_A e - i_B e) :=
     finSum_congr (fun e => congrArg (fun x => x * (i_A e - i_B e))
-      (m31_coboundary_sub G phi_A phi_B e))
+      (coEn_coboundary_sub G phi_A phi_B e))
   rw [h_cob, discrete_green_gauss G (fun v => phi_A v - phi_B v) (fun e => i_A e - i_B e)]
   apply dot_zero_right
   intro w
@@ -2649,7 +2649,7 @@ def incrementalStepDiodeDiss {V E : Nat} {G : CircuitGraph V E}
 
 
 
-theorem m31_five_term_rearrange (a b c d e : F) :
+theorem coEn_five_term_rearrange (a b c d e : F) :
     ((a + b) + (c + d)) + e = ((a + c) + e) + (b + d) := by
   rw [add_add_add_comm a b c d,
       add_assoc (a + c) (b + d) e,
@@ -2780,7 +2780,7 @@ theorem emergent_two_trajectory_incremental_balance {V E : Nat} {G : CircuitGrap
       fun a b c d => (sub_add_sub_comm a c b d).symm
     rw [h_sub_pair,
         mul_add S_A.dt (S_A.G_ohm e * sq dv_mid) (S_A.R_L e * sq diL_mid),
-        m31_five_term_rearrange,
+        coEn_five_term_rearrange,
         h_cap_diff, h_ohm_diff, h_diode_diff, h_ind_plus_rl,
         h_ch_diff,
         mul_add dv_mid ((diC_mid + diR_mid) + diD_mid) diL_mid,
@@ -2961,12 +2961,12 @@ theorem emergent_multi_step_trajectory_l2_contraction
 
 
 
-theorem m31_half_weighted_sq_nonneg {M : F} (hM : (0 : F) < M) (x : F) :
+theorem coEn_half_weighted_sq_nonneg {M : F} (hM : (0 : F) < M) (x : F) :
     (0 : F) ≤ (M * sq x) / 2 := by
   rw [div_eq_mul_inv]
   exact mul_nonneg (mul_nonneg (le_of_lt hM) (sq_nonneg x)) (le_of_lt (inv_pos two_pos))
 
-theorem m31_eq_of_half_weighted_sq_eq_zero {M a b : F}
+theorem coEn_eq_of_half_weighted_sq_eq_zero {M a b : F}
     (hM : (0 : F) < M) (h0 : (M * sq (a - b)) / 2 = 0) :
     a = b := by
   cases OrderedField.lt_trichotomy a b with
@@ -3032,8 +3032,8 @@ theorem emergent_multi_node_implicit_step_uniqueness {V E : Nat} {G : CircuitGra
       (0 : F) ≤ (S_A.C e * sq (S_A.vC_1 e - S_B.vC_1 e)) / 2 +
                 (S_A.L e * sq (S_A.iL_1 e - S_B.iL_1 e)) / 2 :=
     fun e => add_nonneg
-      (m31_half_weighted_sq_nonneg (hCL_pos e).1 _)
-      (m31_half_weighted_sq_nonneg (hCL_pos e).2 _)
+      (coEn_half_weighted_sq_nonneg (hCL_pos e).1 _)
+      (coEn_half_weighted_sq_nonneg (hCL_pos e).2 _)
   have h_ge :
       (0 : F) ≤ incrementalStoredEnergy S_A.C S_A.L S_A.vC_1 S_B.vC_1 S_A.iL_1 S_B.iL_1 :=
     finSum_nonneg E _ h_term_nn
@@ -3046,11 +3046,11 @@ theorem emergent_multi_node_implicit_step_uniqueness {V E : Nat} {G : CircuitGra
     (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_98_finSum_eq_zero_of_nonneg _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) E _ h_term_nn h_e1_zero e
   have h_pair_zero :=
     _root_.AxiomaticCircuits.shared_5_p01_eq_zero_of_add_nonneg_eq_zero
-      (m31_half_weighted_sq_nonneg (hCL_pos e).1 _)
-      (m31_half_weighted_sq_nonneg (hCL_pos e).2 _)
+      (coEn_half_weighted_sq_nonneg (hCL_pos e).1 _)
+      (coEn_half_weighted_sq_nonneg (hCL_pos e).2 _)
       h_edge_zero
-  exact ⟨m31_eq_of_half_weighted_sq_eq_zero (hCL_pos e).1 h_pair_zero.1,
-         m31_eq_of_half_weighted_sq_eq_zero (hCL_pos e).2 h_pair_zero.2⟩
+  exact ⟨coEn_eq_of_half_weighted_sq_eq_zero (hCL_pos e).1 h_pair_zero.1,
+         coEn_eq_of_half_weighted_sq_eq_zero (hCL_pos e).2 h_pair_zero.2⟩
 
 /-- **Theorem 34.5b (`emergent_multi_node_implicit_branch_observables_unique`)**:
     When `0 < dt`, global uniqueness of the post-step reactive state `(vC_1, iL_1)` further forces
@@ -3963,9 +3963,9 @@ def cetmHarvestedWork {V E T M N_yee : Nat} {G : CircuitGraph V E}
     (S : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G) : F :=
   -(cetmStepSourceWork S)
 
-/-- Helper (`m33_tamb_mul_clausius_eq`): Multiplying universe Clausius entropy production by
+/-- Helper (`hallTr_tamb_mul_clausius_eq`): Multiplying universe Clausius entropy production by
     `S.T_amb ≠ 0` splits cleanly into `T_amb * ΔS_Device` plus Fourier ambient sink heat transfer. -/
-theorem m33_tamb_mul_clausius_eq {V E T M N_yee : Nat} {G : CircuitGraph V E}
+theorem hallTr_tamb_mul_clausius_eq {V E T M N_yee : Nat} {G : CircuitGraph V E}
     (S : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
     (hT_amb : S.T_amb ≠ 0) :
     S.T_amb * cetmStepClausiusEntropy S =
@@ -3981,30 +3981,30 @@ theorem m33_tamb_mul_clausius_eq {V E T M N_yee : Nat} {G : CircuitGraph V E}
     rw [mul_div_cancel_left _ hT_amb, mul_assoc S.dt (S.G_th e) (S.T_ln e - S.T_amb)]
   rw [h_sink]
 
-/-- Helper (`m33_exergy_rearrange`): Pure cancellation of reversible `T_amb * ΔS_Device` between
+/-- Helper (`hallTr_exergy_rearrange`): Pure cancellation of reversible `T_amb * ΔS_Device` between
     exergy change and Gouy-Stodola lost work. -/
-theorem m33_exergy_rearrange (DE tambDS QS QR : F) :
+theorem hallTr_exergy_rearrange (DE tambDS QS QR : F) :
     (DE - tambDS) + ((tambDS + QS) + QR) = (DE + QS) + QR := by
   rw [← add_assoc (DE - tambDS) (tambDS + QS) QR,
       ← add_assoc (DE - tambDS) tambDS QS,
       sub_add_cancel DE tambDS]
 
-/-- Helper (`m33_neg_sub_harvested`): Algebraic lost-work inversion from `DA + LW = WS`. -/
-theorem m33_neg_sub_harvested {DA LW WS : F} (h_bal : DA + LW = WS) :
+/-- Helper (`hallTr_neg_sub_harvested`): Algebraic lost-work inversion from `DA + LW = WS`. -/
+theorem hallTr_neg_sub_harvested {DA LW WS : F} (h_bal : DA + LW = WS) :
     ((-WS) = (-DA) - LW) ∧ ((-DA) - (-WS) = LW) := by
   refine ⟨?_, ?_⟩
   · rw [← h_bal, neg_add, ← sub_eq_add_neg]
   · rw [← h_bal, sub_eq_add_neg (-DA), neg_neg, ← add_assoc (-DA) DA LW,
         neg_add_cancel DA, zero_add]
 
-/-- Helper (`m33_sub_sub_swap`): `(a - b) - c = (a - c) - b` over `OrderedField F`. -/
-theorem m33_sub_sub_swap (a b c : F) : (a - b) - c = (a - c) - b := by
+/-- Helper (`hallTr_sub_sub_swap`): `(a - b) - c = (a - c) - b` over `OrderedField F`. -/
+theorem hallTr_sub_sub_swap (a b c : F) : (a - b) - c = (a - c) - b := by
   rw [sub_eq_add_neg (a - b) c, sub_eq_add_neg a b,
       add_assoc a (-b) (-c), add_comm (-b) (-c), ← add_assoc a (-c) (-b),
       ← sub_eq_add_neg a c, ← sub_eq_add_neg (a - c) b]
 
-/-- Helper (`m33_step_source_work_zero`): Unforced step (`∀ e, S.iS_bar e = 0`) performs zero source work. -/
-theorem m33_step_source_work_zero {V E T M N_yee : Nat} {G : CircuitGraph V E}
+/-- Helper (`hallTr_step_source_work_zero`): Unforced step (`∀ e, S.iS_bar e = 0`) performs zero source work. -/
+theorem hallTr_step_source_work_zero {V E T M N_yee : Nat} {G : CircuitGraph V E}
     (S : CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
     (h_no_src : ∀ e : Fin E, S.iS_bar e = 0) :
     cetmStepSourceWork S = 0 := by
@@ -4030,7 +4030,7 @@ theorem cetm_forced_gouy_stodola_exergy_identity
     cetmStepExergyChange S + (S.T_amb * cetmStepClausiusEntropy S + cetmStepRad2D S) =
       cetmStepSourceWork S := by
   unfold cetmStepExergyChange cetmTotalEnergy_1 cetmTotalEnergy_0
-  rw [m33_tamb_mul_clausius_eq S hT_amb, m33_exergy_rearrange]
+  rw [hallTr_tamb_mul_clausius_eq S hT_amb, hallTr_exergy_rearrange]
   exact complete_electrothermomagnetic_conservation S
 
 /-- **Theorem 36.2 (`cetm_maximum_harvested_work_exergy_bound`)**:
@@ -4065,7 +4065,7 @@ theorem cetm_maximum_harvested_work_exergy_bound
     ((0 : F) < cetmStepClausiusEntropy S ∨ (0 : F) < cetmStepRad2D S →
       cetmHarvestedWork S < -(cetmStepExergyChange S)) := by
   have h_id := cetm_forced_gouy_stodola_exergy_identity S (ne_of_gt hT_amb)
-  have h_inv := m33_neg_sub_harvested h_id
+  have h_inv := hallTr_neg_sub_harvested h_id
   have h_sig_nn : (0 : F) ≤ cetmStepClausiusEntropy S :=
     cetm_magnetocaloric_clausius_second_law S hdt hG_th hT_ln hT_amb hD hB hGeddy hExc hMos hMem
   have h_tsig_nn : (0 : F) ≤ S.T_amb * cetmStepClausiusEntropy S :=
@@ -4194,8 +4194,8 @@ theorem cumTrajectorySum_pos_of_pos_at (d : Nat → F) (N : Nat)
       rw [heq] at hpos
       exact add_pos_of_nonneg_of_pos (cumTrajectorySum_nonneg d n hd) hpos
 
-/-- Helper (`m33_cumTrajectorySum_congr`): Pointwise congruence on `k < N` for `cumTrajectorySum`. -/
-theorem m33_cumTrajectorySum_congr {f g : Nat → F} (N : Nat)
+/-- Helper (`hallTr_cumTrajectorySum_congr`): Pointwise congruence on `k < N` for `cumTrajectorySum`. -/
+theorem hallTr_cumTrajectorySum_congr {f g : Nat → F} (N : Nat)
     (h : ∀ k : Nat, f k = g k) :
     cumTrajectorySum f N = cumTrajectorySum g N := by
   induction N with
@@ -4205,8 +4205,8 @@ theorem m33_cumTrajectorySum_congr {f g : Nat → F} (N : Nat)
     rw [ih, h n]
 
 
-/-- Helper (`m33_cumTrajectorySum_add`): Additivity of `cumTrajectorySum`. -/
-private theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
+/-- Helper (`hallTr_cumTrajectorySum_add`): Additivity of `cumTrajectorySum`. -/
+private theorem hallTr_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
     cumTrajectorySum (fun k => f k + g k) N =
       cumTrajectorySum f N + cumTrajectorySum g N := by
   induction N with
@@ -4217,8 +4217,8 @@ private theorem m33_cumTrajectorySum_add (f g : Nat → F) (N : Nat) :
     rw [ih]
     exact add_add_add_comm _ _ _ _
 
-/-- Helper (`m33_cumTrajectorySum_neg`): Negation commutes with `cumTrajectorySum`. -/
-private theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
+/-- Helper (`hallTr_cumTrajectorySum_neg`): Negation commutes with `cumTrajectorySum`. -/
+private theorem hallTr_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
     cumTrajectorySum (fun k => -(f k)) N = -(cumTrajectorySum f N) := by
   induction N with
   | zero => exact (neg_zero (F := F)).symm
@@ -4226,8 +4226,8 @@ private theorem m33_cumTrajectorySum_neg (f : Nat → F) (N : Nat) :
     show cumTrajectorySum (fun k => -(f k)) n + (-(f n)) = -(cumTrajectorySum f n + f n)
     rw [ih, neg_add]
 
-/-- Helper (`m33_mul_cumTrajectorySum`): Scalar multiplication distributes over `cumTrajectorySum`. -/
-private theorem m33_mul_cumTrajectorySum (c : F) (f : Nat → F) (N : Nat) :
+/-- Helper (`hallTr_mul_cumTrajectorySum`): Scalar multiplication distributes over `cumTrajectorySum`. -/
+private theorem hallTr_mul_cumTrajectorySum (c : F) (f : Nat → F) (N : Nat) :
     c * cumTrajectorySum f N = cumTrajectorySum (fun k => c * f k) N := by
   induction N with
   | zero => exact mul_zero c
@@ -4261,7 +4261,7 @@ theorem cetm_trajectory_first_law_conservation
     (fun k => cetmStepAmbientSink (traj k) + cetmStepRad2D (traj k))
     (fun k => cetmStepSourceWork (traj k))
     h_step
-  rw [m33_cumTrajectorySum_add, ← add_assoc] at h_tele
+  rw [hallTr_cumTrajectorySum_add, ← add_assoc] at h_tele
   exact h_tele
 
 /-- **Pure Trajectory Forced Gouy-Stodola Identity (`cetm_trajectory_forced_gouy_stodola_identity`)**:
@@ -4284,18 +4284,18 @@ theorem cetm_trajectory_forced_gouy_stodola_identity
       T_amb * cumTrajectorySum (fun k => cetmStepClausiusEntropy (traj k)) N =
         T_amb * cumTrajectorySum (fun k => cetmStepDeviceEntropy (traj k)) N +
         cumTrajectorySum (fun k => cetmStepAmbientSink (traj k)) N := by
-    rw [m33_mul_cumTrajectorySum T_amb (fun k => cetmStepClausiusEntropy (traj k)) N,
-        m33_mul_cumTrajectorySum T_amb (fun k => cetmStepDeviceEntropy (traj k)) N,
-        ← m33_cumTrajectorySum_add]
-    apply m33_cumTrajectorySum_congr N
+    rw [hallTr_mul_cumTrajectorySum T_amb (fun k => cetmStepClausiusEntropy (traj k)) N,
+        hallTr_mul_cumTrajectorySum T_amb (fun k => cetmStepDeviceEntropy (traj k)) N,
+        ← hallTr_cumTrajectorySum_add]
+    apply hallTr_cumTrajectorySum_congr N
     intro k
     have hk_ne : (traj k).T_amb ≠ 0 := by
       rw [h_tamb_const k]
       exact hT_amb
-    have hk_eq := m33_tamb_mul_clausius_eq (traj k) hk_ne
+    have hk_eq := hallTr_tamb_mul_clausius_eq (traj k) hk_ne
     rw [h_tamb_const k] at hk_eq
     exact hk_eq
-  rw [h_clausius_sum, m33_exergy_rearrange]
+  rw [h_clausius_sum, hallTr_exergy_rearrange]
   exact cetm_trajectory_first_law_conservation traj N h_chain
 
 /-- **Theorem 36.3 (`cetm_trajectory_first_second_and_exergy_laws`)**:
@@ -4367,8 +4367,8 @@ theorem cetm_trajectory_first_second_and_exergy_laws
         -((cetmTotalEnergy_0 (traj N) - cetmTotalEnergy_0 (traj 0)) -
           T_amb * cumTrajectorySum (fun k => cetmStepDeviceEntropy (traj k)) N) := by
     unfold cetmHarvestedWork
-    rw [m33_cumTrajectorySum_neg]
-    have h_inv := m33_neg_sub_harvested h_exergy
+    rw [hallTr_cumTrajectorySum_neg]
+    have h_inv := hallTr_neg_sub_harvested h_exergy
     apply hyst_sub_nonneg_iff.mp
     rw [h_inv.2]
     exact h_lw_sum_nn
@@ -4417,8 +4417,8 @@ theorem cetm_trajectory_strict_lost_work_deficit
   have h_rad_sum_nn : (0 : F) ≤ cumTrajectorySum (fun k => cetmStepRad2D (traj k)) N :=
     cumTrajectorySum_nonneg _ N (fun k => (traj k).h_rad2d_nonneg)
   unfold cetmHarvestedWork
-  rw [m33_cumTrajectorySum_neg]
-  have h_inv := m33_neg_sub_harvested h_exergy
+  rw [hallTr_cumTrajectorySum_neg]
+  have h_inv := hallTr_neg_sub_harvested h_exergy
   apply lt_of_sub_pos
   rw [h_inv.2]
   cases h_act_k0 with
@@ -4458,7 +4458,7 @@ theorem cetm_infinite_horizon_dissipation_exhaustion_bound
   have h_work_zero : cumTrajectorySum (fun k => cetmStepSourceWork (traj k)) N = 0 := by
     calc cumTrajectorySum (fun k => cetmStepSourceWork (traj k)) N
       _ = cumTrajectorySum (fun _ => (0 : F)) N :=
-          m33_cumTrajectorySum_congr N (fun k => m33_step_source_work_zero (traj k) (h_no_src k))
+          hallTr_cumTrajectorySum_congr N (fun k => hallTr_step_source_work_zero (traj k) (h_no_src k))
       _ = 0 := _root_.AxiomaticCircuits.shared_268_cumTrajectorySum_zero N
   have h_gouy := (cetm_trajectory_forced_gouy_stodola_identity
     traj T_amb N h_chain h_tamb_const hT_amb).trans h_work_zero
@@ -4467,9 +4467,9 @@ theorem cetm_infinite_horizon_dissipation_exhaustion_bound
       cumTrajectorySum (fun k => cetmStepRad2D (traj k)) N =
         cumTrajectorySum
           (fun k => T_amb * cetmStepClausiusEntropy (traj k) + cetmStepRad2D (traj k)) N := by
-    rw [m33_mul_cumTrajectorySum, ← m33_cumTrajectorySum_add]
+    rw [hallTr_mul_cumTrajectorySum, ← hallTr_cumTrajectorySum_add]
   rw [h_lw_merge,
-      m33_sub_sub_swap
+      hallTr_sub_sub_swap
         (cetmTotalEnergy_0 (traj N))
         (cetmTotalEnergy_0 (traj 0))
         (T_amb * cumTrajectorySum (fun k => cetmStepDeviceEntropy (traj k)) N)] at h_gouy
@@ -4572,7 +4572,7 @@ theorem cetm_infinite_horizon_lost_work_monotone_and_partition_bounds
         (fun k => T_amb * cetmStepClausiusEntropy (traj k) + cetmStepRad2D (traj k)) N =
       T_amb * cumTrajectorySum (fun k => cetmStepClausiusEntropy (traj k)) N +
       cumTrajectorySum (fun k => cetmStepRad2D (traj k)) N := by
-    rw [m33_cumTrajectorySum_add, ← m33_mul_cumTrajectorySum]
+    rw [hallTr_cumTrajectorySum_add, ← hallTr_mul_cumTrajectorySum]
   have h_sig_sum_nn : (0 : F) ≤ cumTrajectorySum (fun k => cetmStepClausiusEntropy (traj k)) N :=
     cumTrajectorySum_nonneg _ N h_step_sig_nn
   have h_rad_sum_nn : (0 : F) ≤ cumTrajectorySum (fun k => cetmStepRad2D (traj k)) N :=
@@ -4621,20 +4621,20 @@ theorem cetm_infinite_horizon_lost_work_monotone_and_partition_bounds
     exact hyst_le_trans h_le_sum h_bound
   exact ⟨h_lw_nn, h_lw_mono, h_bound, h_sig_bound, h_rad_bound⟩
 
-/-- Helper (`m33_natScale`): Constructive `Nat`-fold repeated sum `N • eps` in `OrderedField F`. -/
-def m33_natScale : Nat → F → F
+/-- Helper (`hallTr_natScale`): Constructive `Nat`-fold repeated sum `N • eps` in `OrderedField F`. -/
+def hallTr_natScale : Nat → F → F
   | 0, _ => 0
-  | n + 1, x => m33_natScale n x + x
+  | n + 1, x => hallTr_natScale n x + x
 
-/-- Helper (`m33_cumTrajectorySum_ge_natScale`): Lower-bounding `N` trajectory steps by `eps`
-    yields `m33_natScale N eps ≤ cumTrajectorySum d N`. -/
-theorem m33_cumTrajectorySum_ge_natScale (d : Nat → F) (eps : F) (N : Nat)
+/-- Helper (`hallTr_cumTrajectorySum_ge_natScale`): Lower-bounding `N` trajectory steps by `eps`
+    yields `hallTr_natScale N eps ≤ cumTrajectorySum d N`. -/
+theorem hallTr_cumTrajectorySum_ge_natScale (d : Nat → F) (eps : F) (N : Nat)
     (h_lb : ∀ k : Nat, k < N → eps ≤ d k) :
-    m33_natScale N eps ≤ cumTrajectorySum d N := by
+    hallTr_natScale N eps ≤ cumTrajectorySum d N := by
   induction N with
   | zero => exact le_refl 0
   | succ n ih =>
-    show m33_natScale n eps + eps ≤ cumTrajectorySum d n + d n
+    show hallTr_natScale n eps + eps ≤ cumTrajectorySum d n + d n
     exact hyst_add_le_add
       (ih (fun k hk => h_lb k (Nat.le.step hk)))
       (h_lb n Nat.le.refl)
@@ -4643,7 +4643,7 @@ theorem m33_cumTrajectorySum_ge_natScale (d : Nat → F) (eps : F) (N : Nat)
     **Constructive Discrete Barbalat Finite-Burst Obstruction**:
     Along ANY unforced trajectory with exergy lower bound `E_min`, it is **impossible** for
     per-step irreversible lost work `T_amb * σ_Clausius(k) + Q_Rad2D(k)` to remain `≥ eps` across
-    `N` steps whenever `cetmTotalEnergy_0 (traj 0) - E_min < m33_natScale N eps`! -/
+    `N` steps whenever `cetmTotalEnergy_0 (traj 0) - E_min < hallTr_natScale N eps`! -/
 theorem cetm_discrete_barbalat_finite_burst_bound
     {V E T M N_yee : Nat} {G : CircuitGraph V E}
     (traj : Nat → CompleteElectroThermoMagneticStep (F := F) (T := T) (M := M) (N_yee := N_yee) G)
@@ -4657,8 +4657,8 @@ theorem cetm_discrete_barbalat_finite_burst_bound
       T_amb * cumTrajectorySum (fun k => cetmStepDeviceEntropy (traj k)) N) :
     ((∀ k : Nat, k < N →
        eps ≤ T_amb * cetmStepClausiusEntropy (traj k) + cetmStepRad2D (traj k)) →
-      m33_natScale N eps ≤ cetmTotalEnergy_0 (traj 0) - E_min) ∧
-    (cetmTotalEnergy_0 (traj 0) - E_min < m33_natScale N eps →
+      hallTr_natScale N eps ≤ cetmTotalEnergy_0 (traj 0) - E_min) ∧
+    (cetmTotalEnergy_0 (traj 0) - E_min < hallTr_natScale N eps →
       ¬ (∀ k : Nat, k < N →
            eps ≤ T_amb * cetmStepClausiusEntropy (traj k) + cetmStepRad2D (traj k))) := by
   have h_exhaust := cetm_infinite_horizon_dissipation_exhaustion_bound
@@ -4666,8 +4666,8 @@ theorem cetm_discrete_barbalat_finite_burst_bound
   have h_scale :
       (∀ k : Nat, k < N →
         eps ≤ T_amb * cetmStepClausiusEntropy (traj k) + cetmStepRad2D (traj k)) →
-      m33_natScale N eps ≤ cetmTotalEnergy_0 (traj 0) - E_min :=
-    fun h_burst => hyst_le_trans (m33_cumTrajectorySum_ge_natScale _ eps N h_burst) h_exhaust
+      hallTr_natScale N eps ≤ cetmTotalEnergy_0 (traj 0) - E_min :=
+    fun h_burst => hyst_le_trans (hallTr_cumTrajectorySum_ge_natScale _ eps N h_burst) h_exhaust
   refine ⟨h_scale, ?_⟩
   intro h_exceed h_burst
   exact (hyst_not_lt_iff_le.mpr (h_scale h_burst)) h_exceed
@@ -4714,8 +4714,8 @@ def bruneQuadratureAvgElecEnergy {E : Nat} (C_e v_c v_s : Fin E → F) : F :=
 
 
 
-/-- Helper (`m37_finSum_div`): `(∑_i f i) / c = ∑_i (f i / c)`. -/
-theorem m37_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
+/-- Helper (`foster_finSum_div`): `(∑_i f i) / c = ∑_i (f i / c)`. -/
+theorem foster_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
     finSum n f / c = finSum n (fun i => f i / c)
   | 0, _, c => by
     show (0 : F) / c = 0
@@ -4723,13 +4723,13 @@ theorem m37_finSum_div : ∀ (n : Nat) (f : Fin n → F) (c : F),
   | n + 1, f, c => by
     show (finSum n (fun i => f (castSuccFin i)) + f (lastFin n)) / c =
          finSum n (fun i => f (castSuccFin i) / c) + f (lastFin n) / c
-    rw [← _root_.AxiomaticCircuits.ord_div_add_div_same, m37_finSum_div n]
+    rw [← _root_.AxiomaticCircuits.ord_div_add_div_same, foster_finSum_div n]
 
 
 
 
-/-- Helper (`m37_ne_zero_of_mul_pos`): `0 < a * b` forces both `a ≠ 0` and `b ≠ 0`. -/
-theorem m37_ne_zero_of_mul_pos {a b : F} (h : (0 : F) < a * b) : a ≠ 0 ∧ b ≠ 0 := by
+/-- Helper (`foster_ne_zero_of_mul_pos`): `0 < a * b` forces both `a ≠ 0` and `b ≠ 0`. -/
+theorem foster_ne_zero_of_mul_pos {a b : F} (h : (0 : F) < a * b) : a ≠ 0 ∧ b ≠ 0 := by
   refine ⟨?_, ?_⟩
   · intro ha
     rw [ha, zero_mul] at h
@@ -4741,8 +4741,8 @@ theorem m37_ne_zero_of_mul_pos {a b : F} (h : (0 : F) < a * b) : a ≠ 0 ∧ b �
 
 
 
-/-- Helper (`m37_foster_series_secant_diff`): Exact secant difference for the series `(L0 * w - C0_inv / w)` branch. -/
-theorem m37_foster_series_secant_diff
+/-- Helper (`foster_foster_series_secant_diff`): Exact secant difference for the series `(L0 * w - C0_inv / w)` branch. -/
+theorem foster_foster_series_secant_diff
     (L0 C0_inv : F) {w1 w2 : F} (hw1 : w1 ≠ 0) (hw2 : w2 ≠ 0) :
     (L0 * w2 - C0_inv / w2) - (L0 * w1 - C0_inv / w1) =
       (w2 - w1) * (L0 + C0_inv / (w1 * w2)) := by
@@ -4771,8 +4771,8 @@ theorem m37_foster_series_secant_diff
     _ = (w2 - w1) * L0 + (w2 - w1) * (C0_inv / (w1 * w2)) := by rw [h_ind, h_cap]
     _ = (w2 - w1) * (L0 + C0_inv / (w1 * w2)) := (mul_add (w2 - w1) L0 _).symm
 
-/-- Helper (`m37_foster_tank_secant_diff`): Exact secant difference for a single Foster parallel LC tank. -/
-theorem m37_foster_tank_secant_diff
+/-- Helper (`foster_foster_tank_secant_diff`): Exact secant difference for a single Foster parallel LC tank. -/
+theorem foster_foster_tank_secant_diff
     (alpha w_res_sq : F) {w1 w2 : F}
     (hp1 : w_res_sq - sq w1 ≠ 0) (hp2 : w_res_sq - sq w2 ≠ 0) :
     fosterTankReactance alpha w_res_sq w2 - fosterTankReactance alpha w_res_sq w1 =
@@ -4862,7 +4862,7 @@ theorem emergent_foster_secant_slope_identity
       _ = finSum N (fun k =>
             (w2 - w1) * ((2 * alpha k * (w_res_sq k + w1 * w2)) /
               ((w_res_sq k - sq w1) * (w_res_sq k - sq w2)))) :=
-          finSum_congr (fun k => m37_foster_tank_secant_diff (alpha k) (w_res_sq k) (hp1 k) (hp2 k))
+          finSum_congr (fun k => foster_foster_tank_secant_diff (alpha k) (w_res_sq k) (hp1 k) (hp2 k))
       _ = (w2 - w1) * finSum N (fun k =>
             (2 * alpha k * (w_res_sq k + w1 * w2)) /
               ((w_res_sq k - sq w1) * (w_res_sq k - sq w2))) :=
@@ -4879,7 +4879,7 @@ theorem emergent_foster_secant_slope_identity
         (w2 - w1) * finSum N (fun k =>
           (2 * alpha k * (w_res_sq k + w1 * w2)) /
             ((w_res_sq k - sq w1) * (w_res_sq k - sq w2))) := by
-        rw [m37_foster_series_secant_diff L0 C0_inv hw1 hw2, h_tanks]
+        rw [foster_foster_series_secant_diff L0 C0_inv hw1 hw2, h_tanks]
     _ = (w2 - w1) * ((L0 + C0_inv / (w1 * w2)) +
           finSum N (fun k =>
             (2 * alpha k * (w_res_sq k + w1 * w2)) /
@@ -4910,9 +4910,9 @@ theorem emergent_foster_reactance_strict_increasing
   have hw2_ne : w2 ≠ 0 := ne_of_gt hw2
   have hw12_pos : (0 : F) < w1 * w2 := OrderedField.mul_pos hw1 hw2
   have hp1 : ∀ k : Fin N, w_res_sq k - sq w1 ≠ 0 :=
-    fun k => (m37_ne_zero_of_mul_pos (hpole k)).1
+    fun k => (foster_ne_zero_of_mul_pos (hpole k)).1
   have hp2 : ∀ k : Fin N, w_res_sq k - sq w2 ≠ 0 :=
-    fun k => (m37_ne_zero_of_mul_pos (hpole k)).2
+    fun k => (foster_ne_zero_of_mul_pos (hpole k)).2
   apply lt_of_sub_pos
   rw [emergent_foster_secant_slope_identity N L0 C0_inv alpha w_res_sq hw1_ne hw2_ne hp1 hp2]
   apply OrderedField.mul_pos (sub_pos_of_lt h12)
@@ -4946,9 +4946,9 @@ theorem emergent_foster_reactance_strict_increasing
           (finSum_pos_of_pos_at N tankTerm h_tank_nn k0 hk0_pos)
 
 
-/-- Helper (`m37_between_of_mul_sub_nonpos`): If `x < y`, `(p - x) * (p - y) ≤ 0`, `p - x ≠ 0`,
+/-- Helper (`foster_between_of_mul_sub_nonpos`): If `x < y`, `(p - x) * (p - y) ≤ 0`, `p - x ≠ 0`,
     and `p - y ≠ 0`, then `p` lies strictly between `x` and `y` (`x < p ∧ p < y`). -/
-theorem m37_between_of_mul_sub_nonpos {p x y : F}
+theorem foster_between_of_mul_sub_nonpos {p x y : F}
     (hxy : x < y)
     (hprod : (p - x) * (p - y) ≤ 0)
     (hpx : p - x ≠ 0)
@@ -4983,14 +4983,14 @@ theorem m37_between_of_mul_sub_nonpos {p x y : F}
           OrderedField.mul_pos (sub_pos_of_lt hxp_lt) (sub_pos_of_lt hgt)
         exact False.elim (hnot_pos hm)
 
-/-- Helper (`m37_fin_all_pos_or_exists_nonpos`): Purely constructive `Fin n` dichotomy using
+/-- Helper (`foster_fin_all_pos_or_exists_nonpos`): Purely constructive `Fin n` dichotomy using
     `OrderedField.lt_trichotomy` (zero `Classical.choice`, zero `DecidableRel`). -/
-theorem m37_fin_all_pos_or_exists_nonpos :
+theorem foster_fin_all_pos_or_exists_nonpos :
     ∀ (n : Nat) (f : Fin n → F),
       (∀ k : Fin n, (0 : F) < f k) ∨ (∃ k0 : Fin n, f k0 ≤ 0)
   | 0, _ => Or.inl (fun k => False.elim (by cases k.isLt))
   | n + 1, f => by
-    cases m37_fin_all_pos_or_exists_nonpos n (fun i => f (castSuccFin i)) with
+    cases foster_fin_all_pos_or_exists_nonpos n (fun i => f (castSuccFin i)) with
     | inr hex =>
       cases hex with
       | intro w hw => exact Or.inr ⟨castSuccFin w, hw⟩
@@ -5071,7 +5071,7 @@ theorem emergent_foster_pole_zero_alternation
         rw [hXz2, hXz1] at hlt
         exact False.elim (OrderedField.lt_irrefl 0 hlt)
   · intro z1 z2 hz1 h12 hp1 hp2 hXz1 hXz2
-    cases m37_fin_all_pos_or_exists_nonpos N
+    cases foster_fin_all_pos_or_exists_nonpos N
         (fun k => (w_res_sq k - sq z1) * (w_res_sq k - sq z2)) with
     | inl hall_pos =>
       have hlt := emergent_foster_reactance_strict_increasing
@@ -5081,10 +5081,10 @@ theorem emergent_foster_pole_zero_alternation
     | inr hex_nonpos =>
       cases hex_nonpos with
       | intro k0 hk0_np =>
-        exact ⟨k0, m37_between_of_mul_sub_nonpos (_root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos hz1 h12) hk0_np (hp1 k0) (hp2 k0)⟩
+        exact ⟨k0, foster_between_of_mul_sub_nonpos (_root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos hz1 h12) hk0_np (hp1 k0) (hp2 k0)⟩
 
-/-- Helper (`m37_foster_series_div_freq`): `(L0 * w - C0_inv / w) / w = L0 - C0_inv / sq w` for `w ≠ 0`. -/
-theorem m37_foster_series_div_freq (L0 C0_inv : F) {w : F} (hw : w ≠ 0) :
+/-- Helper (`foster_foster_series_div_freq`): `(L0 * w - C0_inv / w) / w = L0 - C0_inv / sq w` for `w ≠ 0`. -/
+theorem foster_foster_series_div_freq (L0 C0_inv : F) {w : F} (hw : w ≠ 0) :
     (L0 * w - C0_inv / w) / w = L0 - C0_inv / sq w := by
   have h_cap : (C0_inv / w) / w = C0_inv / sq w := by
     unfold sq
@@ -5092,9 +5092,9 @@ theorem m37_foster_series_div_freq (L0 C0_inv : F) {w : F} (hw : w ≠ 0) :
         mul_assoc C0_inv (inv w) (inv w), ← _root_.AxiomaticCircuits.shared_701_inv_mul hw hw, ← div_eq_mul_inv]
   rw [← _root_.AxiomaticCircuits.ord_div_sub_div_same, mul_div_cancel_right L0 hw, h_cap]
 
-/-- Helper (`m37_foster_tank_div_freq`): `fosterTankReactance alpha w_res_sq w / w =
+/-- Helper (`foster_foster_tank_div_freq`): `fosterTankReactance alpha w_res_sq w / w =
     (2 * alpha * (w_res_sq - sq w)) / sq (w_res_sq - sq w)` for `w ≠ 0` and `w_res_sq - sq w ≠ 0`. -/
-theorem m37_foster_tank_div_freq (alpha w_res_sq : F) {w : F}
+theorem foster_foster_tank_div_freq (alpha w_res_sq : F) {w : F}
     (hw : w ≠ 0) (hp : w_res_sq - sq w ≠ 0) :
     fosterTankReactance alpha w_res_sq w / w =
       (2 * alpha * (w_res_sq - sq w)) / sq (w_res_sq - sq w) := by
@@ -5170,11 +5170,11 @@ theorem emergent_foster_slope_exceeds_abs_secant
         (L0 - C0_inv / sq w) +
           finSum N (fun k => (2 * alpha k * (w_res_sq k - sq w)) / sq (w_res_sq k - sq w)) := by
     unfold X_w fosterTotalReactance
-    rw [← _root_.AxiomaticCircuits.ord_div_add_div_same, m37_foster_series_div_freq L0 C0_inv hw_ne, m37_finSum_div]
+    rw [← _root_.AxiomaticCircuits.ord_div_add_div_same, foster_foster_series_div_freq L0 C0_inv hw_ne, foster_finSum_div]
     have h_tanks_div :
         finSum N (fun k => fosterTankReactance (alpha k) (w_res_sq k) w / w) =
           finSum N (fun k => (2 * alpha k * (w_res_sq k - sq w)) / sq (w_res_sq k - sq w)) :=
-      finSum_congr (fun k => m37_foster_tank_div_freq (alpha k) (w_res_sq k) hw_ne (hp k))
+      finSum_congr (fun k => foster_foster_tank_div_freq (alpha k) (w_res_sq k) hw_ne (hp k))
     rw [h_tanks_div]
   have h_4a : ∀ a b : F, (2 * a) * (2 * b) = 4 * a * b := by
     intro a b
@@ -5314,9 +5314,9 @@ theorem emergent_foster_absF_reactance_over_freq_le_slope
   have h_str := h_core.2.2.2.2.2 h_both
   exact (_root_.AxiomaticCircuits.shared_632_absF_lt_iff _ _).mpr ⟨h_str.2.2.1, h_str.2.2.2⟩
 
-/-- Helper (`m37_brune_branch_real_power`): Exact quadrature branch dissipation cancellation:
+/-- Helper (`foster_brune_branch_real_power`): Exact quadrature branch dissipation cancellation:
     `vc * (g * vc - bc * vs + bl * vs) + vs * (g * vs + bc * vc - bl * vc) = g * (sq vc + sq vs)`. -/
-theorem m37_brune_branch_real_power (g bc bl vc vs : F) :
+theorem foster_brune_branch_real_power (g bc bl vc vs : F) :
     vc * (g * vc - bc * vs + bl * vs) + vs * (g * vs + bc * vc - bl * vc) =
       g * (sq vc + sq vs) := by
   have h_ic : g * vc - bc * vs + bl * vs = g * vc + (bl - bc) * vs := by
@@ -5357,10 +5357,10 @@ theorem m37_brune_branch_real_power (g bc bl vc vs : F) :
     _ = g * sq vc + g * sq vs := add_zero _
     _ = g * (sq vc + sq vs) := (mul_add g (sq vc) (sq vs)).symm
 
-/-- Helper (`m37_brune_branch_reactive_power`): Exact quadrature branch reactive power decomposition:
+/-- Helper (`foster_brune_branch_reactive_power`): Exact quadrature branch reactive power decomposition:
     `vs * (g * vc - bc * vs + bl * vs) - vc * (g * vs + bc * vc - bl * vc) =
       bl * (sq vc + sq vs) - bc * (sq vc + sq vs)`. -/
-theorem m37_brune_branch_reactive_power (g bc bl vc vs : F) :
+theorem foster_brune_branch_reactive_power (g bc bl vc vs : F) :
     vs * (g * vc - bc * vs + bl * vs) - vc * (g * vs + bc * vc - bl * vc) =
       bl * (sq vc + sq vs) - bc * (sq vc + sq vs) := by
   have h_ic : g * vc - bc * vs + bl * vs = g * vc + (bl - bc) * vs := by
@@ -5484,7 +5484,7 @@ theorem emergent_brune_quadrature_positive_real_network
     apply finSum_congr
     intro e
     rw [h_ic e, h_is e]
-    exact m37_brune_branch_real_power (G_e e) (w * C_e e) (Gamma_L e / w) (v_c e) (v_s e)
+    exact foster_brune_branch_real_power (G_e e) (w * C_e e) (Gamma_L e / w) (v_c e) (v_s e)
   have h_real_nn : (0 : F) ≤ dot phi_c J_port_c + dot phi_s J_port_s := by
     rw [h_real_id]
     apply finSum_nonneg
@@ -5501,7 +5501,7 @@ theorem emergent_brune_quadrature_positive_real_network
     apply finSum_congr
     intro e
     rw [h_ic e, h_is e]
-    exact m37_brune_branch_reactive_power (G_e e) (w * C_e e) (Gamma_L e / w) (v_c e) (v_s e)
+    exact foster_brune_branch_reactive_power (G_e e) (w * C_e e) (Gamma_L e / w) (v_c e) (v_s e)
   have h_4w_ne : 4 * w ≠ 0 := mul_ne_zero four_ne_zero hw
   have h_energy_scale :
       dot phi_s J_port_c - dot phi_c J_port_s = (4 * w) * (W_mag_avg - W_elec_avg) := by
@@ -5636,9 +5636,9 @@ theorem emergent_brune_resonance_rayleigh_quotient
     have h_sumC_pos : (0 : F) < sum_C := finSum_pos_of_pos_at E capTerm h_cap_nn e0 he0_pos
     exact (eq_div_iff_mul_eq (ne_of_gt h_sumC_pos)).mpr (by rw [mul_comm sum_C (sq w), h_bal])
 
-/-- Helper (`m37_one_port_dot_excitation`): Dot product of node potentials `phi` against a dipole
+/-- Helper (`foster_one_port_dot_excitation`): Dot product of node potentials `phi` against a dipole
     1-port current injection `(v_plus, v_minus)` collapses to `(phi v_plus - phi v_minus) * I`. -/
-theorem m37_one_port_dot_excitation {V : Nat}
+theorem foster_one_port_dot_excitation {V : Nat}
     (phi J : Fin V → F) (v_plus v_minus : Fin V) (I : F)
     (hJ : ∀ v : Fin V, J v = (if v_plus = v then I else 0) - (if v_minus = v then I else 0)) :
     dot phi J = (phi v_plus - phi v_minus) * I := by
@@ -5712,17 +5712,17 @@ theorem emergent_brune_one_port_driving_point_admittance
     exact h_adm_s
   have h_port_real :
       dot phi_c J_port_c + dot phi_s J_port_s = G_in * (sq V_port_c + sq V_port_s) := by
-    rw [m37_one_port_dot_excitation phi_c J_port_c v_plus v_minus I_c hJc,
-        m37_one_port_dot_excitation phi_s J_port_s v_plus v_minus I_s hJs]
+    rw [foster_one_port_dot_excitation phi_c J_port_c v_plus v_minus I_c hJc,
+        foster_one_port_dot_excitation phi_s J_port_s v_plus v_minus I_s hJs]
     show V_port_c * I_c + V_port_s * I_s = G_in * (sq V_port_c + sq V_port_s)
     rw [h_ic_0, h_is_0]
-    exact m37_brune_branch_real_power G_in B_in 0 V_port_c V_port_s
+    exact foster_brune_branch_real_power G_in B_in 0 V_port_c V_port_s
   have h_port_reac :
       dot phi_s J_port_c - dot phi_c J_port_s = -(B_in * (sq V_port_c + sq V_port_s)) := by
-    rw [m37_one_port_dot_excitation phi_s J_port_c v_plus v_minus I_c hJc,
-        m37_one_port_dot_excitation phi_c J_port_s v_plus v_minus I_s hJs]
+    rw [foster_one_port_dot_excitation phi_s J_port_c v_plus v_minus I_c hJc,
+        foster_one_port_dot_excitation phi_c J_port_s v_plus v_minus I_s hJs]
     show V_port_s * I_c - V_port_c * I_s = -(B_in * (sq V_port_c + sq V_port_s))
-    rw [h_ic_0, h_is_0, m37_brune_branch_reactive_power G_in B_in 0 V_port_c V_port_s,
+    rw [h_ic_0, h_is_0, foster_brune_branch_reactive_power G_in B_in 0 V_port_c V_port_s,
         zero_mul, sub_eq_add_neg, zero_add]
   have hG_eq :
       G_in = finSum E (fun e => G_e e * (sq (v_c e) + sq (v_s e))) / (sq V_port_c + sq V_port_s) := by
@@ -5822,7 +5822,7 @@ section ManleyRoweParametricMixingModule
 
 variable {F : Type u} [OrderedField F]
 
-/-! ### Local Algebraic, Division, Complex-Quadrature, & Natural-Harmonic Helpers (`m38_`) -/
+/-! ### Local Algebraic, Division, Complex-Quadrature, & Natural-Harmonic Helpers (`manRow_`) -/
 
 
 
@@ -5836,15 +5836,15 @@ variable {F : Type u} [OrderedField F]
 
 
 
-/-- Helper (`m38_cumTrajectorySum_telescope`):
+/-- Helper (`manRow_cumTrajectorySum_telescope`):
     If `E (k + 1) - E k = d k` for all `k`, then `cumTrajectorySum d K = E K - E 0`. -/
-theorem m38_cumTrajectorySum_telescope (E d : Nat → F)
+theorem manRow_cumTrajectorySum_telescope (E d : Nat → F)
     (h_step : ∀ k : Nat, E (k + 1) - E k = d k) :
     ∀ K : Nat, cumTrajectorySum d K = E K - E 0
   | 0 => (sub_self (E 0)).symm
   | k + 1 => by
     show cumTrajectorySum d k + d k = E (k + 1) - E 0
-    rw [m38_cumTrajectorySum_telescope E d h_step k, ← h_step k,
+    rw [manRow_cumTrajectorySum_telescope E d h_step k, ← h_step k,
         add_comm (E k - E 0) (E (k + 1) - E k),
         sub_add_sub_cancel (E (k + 1)) (E k) (E 0)]
 
@@ -5852,7 +5852,7 @@ theorem m38_cumTrajectorySum_telescope (E d : Nat → F)
 
 
 
-/-- Helper (`m38_sub_mul_sub`): `(a - b) * (c - d) = (a * c + b * d) - (a * d + b * c)`. -/
+/-- Helper (`manRow_sub_mul_sub`): `(a - b) * (c - d) = (a * c + b * d) - (a * d + b * c)`. -/
 theorem shared_712_sub_mul_sub (a b c d : F) :
     (a - b) * (c - d) = (a * c + b * d) - (a * d + b * c) := by
   calc (a - b) * (c - d)
@@ -5864,7 +5864,7 @@ theorem shared_712_sub_mul_sub (a b c d : F) :
     _ = (a * c + b * d) - (b * c + a * d) := sub_add_sub_comm (a * c) (b * c) (b * d) (a * d)
     _ = (a * c + b * d) - (a * d + b * c) := by rw [add_comm (b * c) (a * d)]
 
-/-- Helper (`m38_add_mul_add`): `(a + b) * (c + d) = (a * c + b * d) + (a * d + b * c)`. -/
+/-- Helper (`manRow_add_mul_add`): `(a + b) * (c + d) = (a * c + b * d) + (a * d + b * c)`. -/
 theorem shared_834_add_mul_add (a b c d : F) :
     (a + b) * (c + d) = (a * c + b * d) + (a * d + b * c) := by
   calc (a + b) * (c + d)
@@ -5873,17 +5873,17 @@ theorem shared_834_add_mul_add (a b c d : F) :
     _ = (a * c + a * d) + (b * d + b * c) := by rw [add_comm (b * c) (b * d)]
     _ = (a * c + b * d) + (a * d + b * c) := add_add_add_comm _ _ _ _
 
-/-- Helper (`m38_cmulX`): Real part of 2D quadrature product `(x1 + i y1)(x2 + i y2)`. -/
-def m38_cmulX (x1 y1 x2 y2 : F) : F := x1 * x2 - y1 * y2
+/-- Helper (`manRow_cmulX`): Real part of 2D quadrature product `(x1 + i y1)(x2 + i y2)`. -/
+def manRow_cmulX (x1 y1 x2 y2 : F) : F := x1 * x2 - y1 * y2
 
-/-- Helper (`m38_cmulY`): Imaginary part of 2D quadrature product `(x1 + i y1)(x2 + i y2)`. -/
-def m38_cmulY (x1 y1 x2 y2 : F) : F := x1 * y2 + y1 * x2
+/-- Helper (`manRow_cmulY`): Imaginary part of 2D quadrature product `(x1 + i y1)(x2 + i y2)`. -/
+def manRow_cmulY (x1 y1 x2 y2 : F) : F := x1 * y2 + y1 * x2
 
-/-- Helper (`m38_cdot`): 2D Euclidean quadrature inner product `Re(conj(u) * v) = uX * vX + uY * vY`. -/
-def m38_cdot (uX uY vX vY : F) : F := uX * vX + uY * vY
+/-- Helper (`manRow_cdot`): 2D Euclidean quadrature inner product `Re(conj(u) * v) = uX * vX + uY * vY`. -/
+def manRow_cdot (uX uY vX vY : F) : F := uX * vX + uY * vY
 
-/-- Helper (`m38_cwedge`): 2D symplectic quadrature torque `Im(conj(v) * u) = uY * vX - uX * vY`. -/
-def m38_cwedge (uX uY vX vY : F) : F := uY * vX - uX * vY
+/-- Helper (`manRow_cwedge`): 2D symplectic quadrature torque `Im(conj(v) * u) = uY * vX - uX * vY`. -/
+def manRow_cwedge (uX uY vX vY : F) : F := uY * vX - uX * vY
 
 /-- Planar `SO(2)` cosine-sine quadrature X-rotation `x' = c * x - s * y`. -/
 def threeWaveRotX (c s x y : F) : F := c * x - s * y
@@ -5891,27 +5891,27 @@ def threeWaveRotX (c s x y : F) : F := c * x - s * y
 /-- Planar `SO(2)` cosine-sine quadrature Y-rotation `y' = s * x + c * y`. -/
 def threeWaveRotY (c s x y : F) : F := s * x + c * y
 
-/-- Helper (`m38_rotQuad_as_cmul`): Planar `SO(2)` rotation `(threeWaveRotX, threeWaveRotY)` equals `(m38_cmulX, m38_cmulY)`. -/
-theorem m38_rotQuad_as_cmul (c s x y : F) :
-    threeWaveRotX c s x y = m38_cmulX c s x y ∧ threeWaveRotY c s x y = m38_cmulY c s x y := by
+/-- Helper (`manRow_rotQuad_as_cmul`): Planar `SO(2)` rotation `(threeWaveRotX, threeWaveRotY)` equals `(manRow_cmulX, manRow_cmulY)`. -/
+theorem manRow_rotQuad_as_cmul (c s x y : F) :
+    threeWaveRotX c s x y = manRow_cmulX c s x y ∧ threeWaveRotY c s x y = manRow_cmulY c s x y := by
   refine ⟨rfl, ?_⟩
-  unfold threeWaveRotY m38_cmulY
+  unfold threeWaveRotY manRow_cmulY
   exact add_comm (s * x) (c * y)
 
-/-- Helper (`m38_cmul_comm`): Commutativity of 2D quadrature multiplication. -/
-theorem m38_cmul_comm (a b c d : F) :
-    m38_cmulX a b c d = m38_cmulX c d a b ∧ m38_cmulY a b c d = m38_cmulY c d a b := by
-  unfold m38_cmulX m38_cmulY
+/-- Helper (`manRow_cmul_comm`): Commutativity of 2D quadrature multiplication. -/
+theorem manRow_cmul_comm (a b c d : F) :
+    manRow_cmulX a b c d = manRow_cmulX c d a b ∧ manRow_cmulY a b c d = manRow_cmulY c d a b := by
+  unfold manRow_cmulX manRow_cmulY
   refine ⟨by rw [mul_comm a c, mul_comm b d], ?_⟩
   rw [mul_comm a d, mul_comm b c, add_comm (d * a) (c * b)]
 
-/-- Helper (`m38_cmul_assoc`): Associativity of 2D quadrature multiplication. -/
-theorem m38_cmul_assoc (a1 b1 a2 b2 a3 b3 : F) :
-    m38_cmulX (m38_cmulX a1 b1 a2 b2) (m38_cmulY a1 b1 a2 b2) a3 b3 =
-      m38_cmulX a1 b1 (m38_cmulX a2 b2 a3 b3) (m38_cmulY a2 b2 a3 b3) ∧
-    m38_cmulY (m38_cmulX a1 b1 a2 b2) (m38_cmulY a1 b1 a2 b2) a3 b3 =
-      m38_cmulY a1 b1 (m38_cmulX a2 b2 a3 b3) (m38_cmulY a2 b2 a3 b3) := by
-  unfold m38_cmulX m38_cmulY
+/-- Helper (`manRow_cmul_assoc`): Associativity of 2D quadrature multiplication. -/
+theorem manRow_cmul_assoc (a1 b1 a2 b2 a3 b3 : F) :
+    manRow_cmulX (manRow_cmulX a1 b1 a2 b2) (manRow_cmulY a1 b1 a2 b2) a3 b3 =
+      manRow_cmulX a1 b1 (manRow_cmulX a2 b2 a3 b3) (manRow_cmulY a2 b2 a3 b3) ∧
+    manRow_cmulY (manRow_cmulX a1 b1 a2 b2) (manRow_cmulY a1 b1 a2 b2) a3 b3 =
+      manRow_cmulY a1 b1 (manRow_cmulX a2 b2 a3 b3) (manRow_cmulY a2 b2 a3 b3) := by
+  unfold manRow_cmulX manRow_cmulY
   constructor
   · have h_rearr : ∀ p q r s : F, (p - q) - (r + s) = (p - r) - (s + q) := by
       intro p q r s
@@ -5949,34 +5949,34 @@ theorem m38_cmul_assoc (a1 b1 a2 b2 a3 b3 : F) :
       _ = a1 * (a2 * b3 + b2 * a3) + b1 * (a2 * a3 - b2 * b3) := by
           rw [← mul_add, ← mul_sub]
 
-/-- Helper (`m38_cmul_four_interchange`):
+/-- Helper (`manRow_cmul_four_interchange`):
     `(w1 * z1) * (w2 * z2) = (w1 * w2) * (z1 * z2)` for 2D quadrature pairs! -/
-theorem m38_cmul_four_interchange (c1 s1 x1 y1 c2 s2 x2 y2 : F) :
-    m38_cmulX (m38_cmulX c1 s1 x1 y1) (m38_cmulY c1 s1 x1 y1)
-              (m38_cmulX c2 s2 x2 y2) (m38_cmulY c2 s2 x2 y2) =
-      m38_cmulX (m38_cmulX c1 s1 c2 s2) (m38_cmulY c1 s1 c2 s2)
-                (m38_cmulX x1 y1 x2 y2) (m38_cmulY x1 y1 x2 y2) ∧
-    m38_cmulY (m38_cmulX c1 s1 x1 y1) (m38_cmulY c1 s1 x1 y1)
-              (m38_cmulX c2 s2 x2 y2) (m38_cmulY c2 s2 x2 y2) =
-      m38_cmulY (m38_cmulX c1 s1 c2 s2) (m38_cmulY c1 s1 c2 s2)
-                (m38_cmulX x1 y1 x2 y2) (m38_cmulY x1 y1 x2 y2) := by
-  have h1 := m38_cmul_assoc c1 s1 x1 y1 (m38_cmulX c2 s2 x2 y2) (m38_cmulY c2 s2 x2 y2)
-  have h2 := m38_cmul_assoc x1 y1 c2 s2 x2 y2
-  have hc := m38_cmul_comm x1 y1 c2 s2
-  have h3 := m38_cmul_assoc c2 s2 x1 y1 x2 y2
-  have h4 := m38_cmul_assoc c1 s1 c2 s2 (m38_cmulX x1 y1 x2 y2) (m38_cmulY x1 y1 x2 y2)
+theorem manRow_cmul_four_interchange (c1 s1 x1 y1 c2 s2 x2 y2 : F) :
+    manRow_cmulX (manRow_cmulX c1 s1 x1 y1) (manRow_cmulY c1 s1 x1 y1)
+              (manRow_cmulX c2 s2 x2 y2) (manRow_cmulY c2 s2 x2 y2) =
+      manRow_cmulX (manRow_cmulX c1 s1 c2 s2) (manRow_cmulY c1 s1 c2 s2)
+                (manRow_cmulX x1 y1 x2 y2) (manRow_cmulY x1 y1 x2 y2) ∧
+    manRow_cmulY (manRow_cmulX c1 s1 x1 y1) (manRow_cmulY c1 s1 x1 y1)
+              (manRow_cmulX c2 s2 x2 y2) (manRow_cmulY c2 s2 x2 y2) =
+      manRow_cmulY (manRow_cmulX c1 s1 c2 s2) (manRow_cmulY c1 s1 c2 s2)
+                (manRow_cmulX x1 y1 x2 y2) (manRow_cmulY x1 y1 x2 y2) := by
+  have h1 := manRow_cmul_assoc c1 s1 x1 y1 (manRow_cmulX c2 s2 x2 y2) (manRow_cmulY c2 s2 x2 y2)
+  have h2 := manRow_cmul_assoc x1 y1 c2 s2 x2 y2
+  have hc := manRow_cmul_comm x1 y1 c2 s2
+  have h3 := manRow_cmul_assoc c2 s2 x1 y1 x2 y2
+  have h4 := manRow_cmul_assoc c1 s1 c2 s2 (manRow_cmulX x1 y1 x2 y2) (manRow_cmulY x1 y1 x2 y2)
   constructor
   · rw [h1.1, ← h2.1, ← h2.2, hc.1, hc.2, h3.1, h3.2, ← h4.1]
   · rw [h1.2, ← h2.1, ← h2.2, hc.1, hc.2, h3.1, h3.2, ← h4.2]
 
-/-- Helper (`m38_cdot_rot_scale`):
-    Rotating both arguments `(uX, uY)` and `(vX, vY)` of `m38_cdot` by `(c, s)` scales the inner
+/-- Helper (`manRow_cdot_rot_scale`):
+    Rotating both arguments `(uX, uY)` and `(vX, vY)` of `manRow_cdot` by `(c, s)` scales the inner
     product by `sq c + sq s` (`= 1` on `SO(2)`). -/
-theorem m38_cdot_rot_scale (c s uX uY vX vY : F) :
-    m38_cdot (threeWaveRotX c s uX uY) (threeWaveRotY c s uX uY)
+theorem manRow_cdot_rot_scale (c s uX uY vX vY : F) :
+    manRow_cdot (threeWaveRotX c s uX uY) (threeWaveRotY c s uX uY)
              (threeWaveRotX c s vX vY) (threeWaveRotY c s vX vY) =
-      (sq c + sq s) * m38_cdot uX uY vX vY := by
-  unfold m38_cdot threeWaveRotX threeWaveRotY sq
+      (sq c + sq s) * manRow_cdot uX uY vX vY := by
+  unfold manRow_cdot threeWaveRotX threeWaveRotY sq
   have h_t1 :
       (c * uX - s * uY) * (c * vX - s * vY) =
         ((c * c) * (uX * vX) + (s * s) * (uY * vY)) -
@@ -6010,17 +6010,17 @@ theorem m38_cdot_rot_scale (c s uX uY vX vY : F) :
         rw [← add_mul, ← add_mul]
     _ = (c * c + s * s) * (uX * vX + uY * vY) := (mul_add _ _ _).symm
 
-/-- Helper (`m38_cwedge_rot_scale`):
-    Rotating both arguments `(uX, uY)` and `(vX, vY)` of `m38_cwedge` by `(c, s)` scales the
-    symplectic torque by `sq c + sq s` (`= 1` on `SO(2)`), proved directly from `m38_cdot_rot_scale`
+/-- Helper (`manRow_cwedge_rot_scale`):
+    Rotating both arguments `(uX, uY)` and `(vX, vY)` of `manRow_cwedge` by `(c, s)` scales the
+    symplectic torque by `sq c + sq s` (`= 1` on `SO(2)`), proved directly from `manRow_cdot_rot_scale`
     via 90-degree phase conjugation `(uY, -uX)`. -/
-theorem m38_cwedge_rot_scale (c s uX uY vX vY : F) :
-    m38_cwedge (threeWaveRotX c s uX uY) (threeWaveRotY c s uX uY)
+theorem manRow_cwedge_rot_scale (c s uX uY vX vY : F) :
+    manRow_cwedge (threeWaveRotX c s uX uY) (threeWaveRotY c s uX uY)
                (threeWaveRotX c s vX vY) (threeWaveRotY c s vX vY) =
-      (sq c + sq s) * m38_cwedge uX uY vX vY := by
-  have h_wedge_as_dot : ∀ a b x y : F, m38_cwedge a b x y = m38_cdot b (-a) x y := by
+      (sq c + sq s) * manRow_cwedge uX uY vX vY := by
+  have h_wedge_as_dot : ∀ a b x y : F, manRow_cwedge a b x y = manRow_cdot b (-a) x y := by
     intro a b x y
-    unfold m38_cwedge m38_cdot
+    unfold manRow_cwedge manRow_cdot
     rw [neg_mul, ← sub_eq_add_neg]
   have h_rotX_j : threeWaveRotX c s uY (-uX) = threeWaveRotY c s uX uY := by
     unfold threeWaveRotX threeWaveRotY
@@ -6029,29 +6029,29 @@ theorem m38_cwedge_rot_scale (c s uX uY vX vY : F) :
     unfold threeWaveRotX threeWaveRotY
     rw [neg_sub, mul_neg, ← sub_eq_add_neg]
   rw [h_wedge_as_dot, ← h_rotX_j, ← h_rotY_j,
-      m38_cdot_rot_scale c s uY (-uX) vX vY, ← h_wedge_as_dot]
+      manRow_cdot_rot_scale c s uY (-uX) vX vY, ← h_wedge_as_dot]
 
 
-/-- Helper (`m38_natScale`): Constructive `Nat`-fold repeated addition `k • x` in `OrderedField F`. -/
-abbrev m38_natScale : Nat → F → F := m33_natScale
+/-- Helper (`manRow_natScale`): Constructive `Nat`-fold repeated addition `k • x` in `OrderedField F`. -/
+abbrev manRow_natScale : Nat → F → F := hallTr_natScale
 
-/-- Helper (`m38_natScale_mul`): `(k • 1) * x = k • x`. -/
-theorem m38_natScale_mul : ∀ (k : Nat) (x : F),
-    m33_natScale k (1 : F) * x = m33_natScale k x
+/-- Helper (`manRow_natScale_mul`): `(k • 1) * x = k • x`. -/
+theorem manRow_natScale_mul : ∀ (k : Nat) (x : F),
+    hallTr_natScale k (1 : F) * x = hallTr_natScale k x
   | 0, x => zero_mul x
   | k + 1, x => by
-    show (m33_natScale k (1 : F) + 1) * x = m33_natScale k x + x
-    rw [add_mul, m38_natScale_mul k x, one_mul]
+    show (hallTr_natScale k (1 : F) + 1) * x = hallTr_natScale k x + x
+    rw [add_mul, manRow_natScale_mul k x, one_mul]
 
-/-- Helper (`m38_natScale_nonneg`): `0 ≤ x → 0 ≤ m38_natScale k x`. -/
-theorem m38_natScale_nonneg : ∀ (k : Nat) {x : F}, (0 : F) ≤ x → (0 : F) ≤ m33_natScale k x
+/-- Helper (`manRow_natScale_nonneg`): `0 ≤ x → 0 ≤ manRow_natScale k x`. -/
+theorem manRow_natScale_nonneg : ∀ (k : Nat) {x : F}, (0 : F) ≤ x → (0 : F) ≤ hallTr_natScale k x
   | 0, _, _ => le_refl 0
-  | k + 1, _, hx => add_nonneg (m38_natScale_nonneg k hx) hx
+  | k + 1, _, hx => add_nonneg (manRow_natScale_nonneg k hx) hx
 
-/-- Helper (`m38_natScale_succ_pos`): `0 < x → 0 < m38_natScale (k + 1) x`. -/
-theorem m38_natScale_succ_pos (k : Nat) {x : F} (hx : (0 : F) < x) :
-    (0 : F) < m33_natScale (k + 1) x :=
-  add_pos_of_nonneg_of_pos (m38_natScale_nonneg k (le_of_lt hx)) hx
+/-- Helper (`manRow_natScale_succ_pos`): `0 < x → 0 < manRow_natScale (k + 1) x`. -/
+theorem manRow_natScale_succ_pos (k : Nat) {x : F} (hx : (0 : F) < x) :
+    (0 : F) < hallTr_natScale (k + 1) x :=
+  add_pos_of_nonneg_of_pos (manRow_natScale_nonneg k (le_of_lt hx)) hx
 
 /-! ### 1. Discrete-Time 3-Port Phase-Secant Coupler & Exact Action-Torque Manley-Rowe Emergence -/
 
@@ -6108,7 +6108,7 @@ theorem emergent_three_port_phase_secant_action_coupling
   · intro hU
     have h0 : ((w1 + w2) - w3) * (dt * tau_bar) = 0 := by
       rw [← h_detune, hU, sub_self]
-    exact (sub_eq_zero_iff.mp (m38_eq_zero_of_mul_right h_act h0)).symm
+    exact (sub_eq_zero_iff.mp (manRow_eq_zero_of_mul_right h_act h0)).symm
   · intro hw
     apply sub_eq_zero_iff.mp
     rw [h_detune, hw, sub_self, zero_mul]
@@ -6144,7 +6144,7 @@ theorem emergent_three_wave_action_resonance_iff
     rw [h_cpl]
     constructor
     · intro h0
-      exact sub_eq_zero_iff.mp (m38_eq_zero_of_mul_right hdJ h0)
+      exact sub_eq_zero_iff.mp (manRow_eq_zero_of_mul_right hdJ h0)
     · intro hw
       rw [hw, sub_self, zero_mul]
   · intro hw
@@ -6229,14 +6229,14 @@ theorem emergent_manley_rowe_periodic_trajectory_invariants
     (W1 + W2 + W3 = 0) := by
   let J_tot := cumTrajectorySum dJ K
   have h1 : E1 K - E1 0 = -(w1 * J_tot) + cumTrajectorySum dW1 K := by
-    rw [← m38_cumTrajectorySum_telescope E1 _ h_step1 K,
-        m33_cumTrajectorySum_add, m33_cumTrajectorySum_neg, ← m33_mul_cumTrajectorySum]
+    rw [← manRow_cumTrajectorySum_telescope E1 _ h_step1 K,
+        hallTr_cumTrajectorySum_add, hallTr_cumTrajectorySum_neg, ← hallTr_mul_cumTrajectorySum]
   have h2 : E2 K - E2 0 = -(w2 * J_tot) + cumTrajectorySum dW2 K := by
-    rw [← m38_cumTrajectorySum_telescope E2 _ h_step2 K,
-        m33_cumTrajectorySum_add, m33_cumTrajectorySum_neg, ← m33_mul_cumTrajectorySum]
+    rw [← manRow_cumTrajectorySum_telescope E2 _ h_step2 K,
+        hallTr_cumTrajectorySum_add, hallTr_cumTrajectorySum_neg, ← hallTr_mul_cumTrajectorySum]
   have h3 : E3 K - E3 0 = w3 * J_tot + cumTrajectorySum dW3 K := by
-    rw [← m38_cumTrajectorySum_telescope E3 _ h_step3 K,
-        m33_cumTrajectorySum_add, ← m33_mul_cumTrajectorySum]
+    rw [← manRow_cumTrajectorySum_telescope E3 _ h_step3 K,
+        hallTr_cumTrajectorySum_add, ← hallTr_mul_cumTrajectorySum]
   exact emergent_manley_rowe_two_invariants hw1 hw2 hw3 h_res h1 h2 h3
     (sub_eq_zero_iff.mpr h_per1)
     (sub_eq_zero_iff.mpr h_per2)
@@ -6292,36 +6292,36 @@ theorem emergent_three_wave_quadrature_rotation_invariance
     rw [hc3, hs3, _root_.AxiomaticCircuits.shared_792_rot2_pythagoras, h_u1, h_u2, mul_one]
   have h_as_dot : ∀ g a1 b1 a2 b2 a3 b3 : F,
       threeWaveMixPotential g a1 b1 a2 b2 a3 b3 =
-        g * m38_cdot (m38_cmulX a1 b1 a2 b2) (m38_cmulY a1 b1 a2 b2) a3 b3 :=
+        g * manRow_cdot (manRow_cmulX a1 b1 a2 b2) (manRow_cmulY a1 b1 a2 b2) a3 b3 :=
     fun _ _ _ _ _ _ _ => rfl
   have h_as_wedge : ∀ g a1 b1 a2 b2 a3 b3 : F,
       threeWaveMixTorque g a1 b1 a2 b2 a3 b3 =
-        g * m38_cwedge (m38_cmulX a1 b1 a2 b2) (m38_cmulY a1 b1 a2 b2) a3 b3 :=
+        g * manRow_cwedge (manRow_cmulX a1 b1 a2 b2) (manRow_cmulY a1 b1 a2 b2) a3 b3 :=
     fun _ _ _ _ _ _ _ => rfl
-  have hr1 := m38_rotQuad_as_cmul c1 s1 x1 y1
-  have hr2 := m38_rotQuad_as_cmul c2 s2 x2 y2
-  have hr12 := m38_rotQuad_as_cmul c3 s3 (m38_cmulX x1 y1 x2 y2) (m38_cmulY x1 y1 x2 y2)
-  have h_c3_eq : m38_cmulX c1 s1 c2 s2 = c3 := hc3.symm
-  have h_s3_eq : m38_cmulY c1 s1 c2 s2 = s3 := by
-    unfold m38_cmulY
+  have hr1 := manRow_rotQuad_as_cmul c1 s1 x1 y1
+  have hr2 := manRow_rotQuad_as_cmul c2 s2 x2 y2
+  have hr12 := manRow_rotQuad_as_cmul c3 s3 (manRow_cmulX x1 y1 x2 y2) (manRow_cmulY x1 y1 x2 y2)
+  have h_c3_eq : manRow_cmulX c1 s1 c2 s2 = c3 := hc3.symm
+  have h_s3_eq : manRow_cmulY c1 s1 c2 s2 = s3 := by
+    unfold manRow_cmulY
     rw [add_comm (c1 * s2) (s1 * c2)]
     exact hs3.symm
-  have h_prod := m38_cmul_four_interchange c1 s1 x1 y1 c2 s2 x2 y2
+  have h_prod := manRow_cmul_four_interchange c1 s1 x1 y1 c2 s2 x2 y2
   have h_prodX :
-      m38_cmulX (threeWaveRotX c1 s1 x1 y1) (threeWaveRotY c1 s1 x1 y1)
+      manRow_cmulX (threeWaveRotX c1 s1 x1 y1) (threeWaveRotY c1 s1 x1 y1)
                 (threeWaveRotX c2 s2 x2 y2) (threeWaveRotY c2 s2 x2 y2) =
-        threeWaveRotX c3 s3 (m38_cmulX x1 y1 x2 y2) (m38_cmulY x1 y1 x2 y2) := by
+        threeWaveRotX c3 s3 (manRow_cmulX x1 y1 x2 y2) (manRow_cmulY x1 y1 x2 y2) := by
     rw [hr1.1, hr1.2, hr2.1, hr2.2, h_prod.1, h_c3_eq, h_s3_eq, ← hr12.1]
   have h_prodY :
-      m38_cmulY (threeWaveRotX c1 s1 x1 y1) (threeWaveRotY c1 s1 x1 y1)
+      manRow_cmulY (threeWaveRotX c1 s1 x1 y1) (threeWaveRotY c1 s1 x1 y1)
                 (threeWaveRotX c2 s2 x2 y2) (threeWaveRotY c2 s2 x2 y2) =
-        threeWaveRotY c3 s3 (m38_cmulX x1 y1 x2 y2) (m38_cmulY x1 y1 x2 y2) := by
+        threeWaveRotY c3 s3 (manRow_cmulX x1 y1 x2 y2) (manRow_cmulY x1 y1 x2 y2) := by
     rw [hr1.1, hr1.2, hr2.1, hr2.2, h_prod.2, h_c3_eq, h_s3_eq, ← hr12.2]
   refine ⟨h_u3, ?_, ?_⟩
   · rw [h_as_dot, h_as_dot g_mix x1 y1 x2 y2 x3 y3, h_prodX, h_prodY,
-        m38_cdot_rot_scale, h_u3, one_mul]
+        manRow_cdot_rot_scale, h_u3, one_mul]
   · rw [h_as_wedge, h_as_wedge g_mix x1 y1 x2 y2 x3 y3, h_prodX, h_prodY,
-        m38_cwedge_rot_scale, h_u3, one_mul]
+        manRow_cwedge_rot_scale, h_u3, one_mul]
 
 /-- **Theorem 38.5 (`emergent_three_wave_quadrature_hamiltonian_torque`)**:
     **Exact Polynomial Directional-Derivative / Hamiltonian Torque Emergence from `U_mix`**:
@@ -7059,48 +7059,48 @@ theorem emergent_nat_harmonic_grid_manley_rowe
     {M N : Nat} {w1 w2 : F}
     (hw1 : (0 : F) < w1) (hw2 : (0 : F) < w2)
     (dJ : Fin M → Fin N → F) :
-    let a : Fin M → F := fun m => m33_natScale (m.val + 1) (1 : F)
-    let b : Fin N → F := fun n => m33_natScale (n.val + 1) (1 : F)
+    let a : Fin M → F := fun m => hallTr_natScale (m.val + 1) (1 : F)
+    let b : Fin N → F := fun n => hallTr_natScale (n.val + 1) (1 : F)
     let w : Fin M → Fin N → F :=
-      fun m n => m33_natScale (m.val + 1) w1 + m33_natScale (n.val + 1) w2
-    let W1 : F := finSum M (fun m => finSum N (fun n => m33_natScale (m.val + 1) w1 * dJ m n))
-    let W2 : F := finSum N (fun n => finSum M (fun m => m33_natScale (n.val + 1) w2 * dJ m n))
+      fun m n => hallTr_natScale (m.val + 1) w1 + hallTr_natScale (n.val + 1) w2
+    let W1 : F := finSum M (fun m => finSum N (fun n => hallTr_natScale (m.val + 1) w1 * dJ m n))
+    let W2 : F := finSum N (fun n => finSum M (fun m => hallTr_natScale (n.val + 1) w2 * dJ m n))
     let W_sb : Fin M → Fin N → F := fun m n => -(w m n * dJ m n)
     (∀ (m : Fin M) (n : Fin N), (0 : F) < w m n) ∧
     (W1 + W2 + finSum M (fun m => finSum N (fun n => W_sb m n)) = 0) ∧
     (W1 / w1 + finSum M (fun m => finSum N (fun n => (a m * W_sb m n) / w m n)) = 0) ∧
     (W2 / w2 + finSum N (fun n => finSum M (fun m => (b n * W_sb m n) / w m n)) = 0 ∧
      W2 / w2 + finSum M (fun m => finSum N (fun n => (b n * W_sb m n) / w m n)) = 0) := by
-  let a : Fin M → F := fun m => m33_natScale (m.val + 1) (1 : F)
-  let b : Fin N → F := fun n => m33_natScale (n.val + 1) (1 : F)
+  let a : Fin M → F := fun m => hallTr_natScale (m.val + 1) (1 : F)
+  let b : Fin N → F := fun n => hallTr_natScale (n.val + 1) (1 : F)
   let w : Fin M → Fin N → F :=
-    fun m n => m33_natScale (m.val + 1) w1 + m33_natScale (n.val + 1) w2
-  let W1 : F := finSum M (fun m => finSum N (fun n => m33_natScale (m.val + 1) w1 * dJ m n))
-  let W2 : F := finSum N (fun n => finSum M (fun m => m33_natScale (n.val + 1) w2 * dJ m n))
+    fun m n => hallTr_natScale (m.val + 1) w1 + hallTr_natScale (n.val + 1) w2
+  let W1 : F := finSum M (fun m => finSum N (fun n => hallTr_natScale (m.val + 1) w1 * dJ m n))
+  let W2 : F := finSum N (fun n => finSum M (fun m => hallTr_natScale (n.val + 1) w2 * dJ m n))
   let W_sb : Fin M → Fin N → F := fun m n => -(w m n * dJ m n)
   have hw_pos : ∀ (m : Fin M) (n : Fin N), (0 : F) < w m n :=
-    fun m n => add_pos (m38_natScale_succ_pos m.val hw1) (m38_natScale_succ_pos n.val hw2)
+    fun m n => add_pos (manRow_natScale_succ_pos m.val hw1) (manRow_natScale_succ_pos n.val hw2)
   have hw_ne : ∀ (m : Fin M) (n : Fin N), w m n ≠ 0 :=
     fun m n => ne_of_gt (hw_pos m n)
   have hw_def : ∀ (m : Fin M) (n : Fin N), w m n = a m * w1 + b n * w2 := by
     intro m n
-    show m33_natScale (m.val + 1) w1 + m33_natScale (n.val + 1) w2 =
-         m33_natScale (m.val + 1) (1 : F) * w1 + m33_natScale (n.val + 1) (1 : F) * w2
-    rw [m38_natScale_mul, m38_natScale_mul]
+    show hallTr_natScale (m.val + 1) w1 + hallTr_natScale (n.val + 1) w2 =
+         hallTr_natScale (m.val + 1) (1 : F) * w1 + hallTr_natScale (n.val + 1) (1 : F) * w2
+    rw [manRow_natScale_mul, manRow_natScale_mul]
   have hW1_eq : W1 = finSum M (fun m => finSum N (fun n => (a m * w1) * dJ m n)) := by
     apply finSum_congr
     intro m
     apply finSum_congr
     intro n
-    show m33_natScale (m.val + 1) w1 * dJ m n = (m33_natScale (m.val + 1) (1 : F) * w1) * dJ m n
-    rw [m38_natScale_mul]
+    show hallTr_natScale (m.val + 1) w1 * dJ m n = (hallTr_natScale (m.val + 1) (1 : F) * w1) * dJ m n
+    rw [manRow_natScale_mul]
   have hW2_eq : W2 = finSum N (fun n => finSum M (fun m => (b n * w2) * dJ m n)) := by
     apply finSum_congr
     intro n
     apply finSum_congr
     intro m
-    show m33_natScale (n.val + 1) w2 * dJ m n = (m33_natScale (n.val + 1) (1 : F) * w2) * dJ m n
-    rw [m38_natScale_mul]
+    show hallTr_natScale (n.val + 1) w2 * dJ m n = (hallTr_natScale (n.val + 1) (1 : F) * w2) * dJ m n
+    rw [manRow_natScale_mul]
   have h_main := emergent_general_mn_manley_rowe_lattice
     a b w dJ W_sb hw_def hW1_eq hW2_eq (fun _ _ => rfl)
   exact ⟨hw_pos,
@@ -7159,13 +7159,11 @@ def rademacherPairNoise2 (sigma2 : F) (s : Fin 4) : F :=
   if s.val = 0 then sigma2 else if s.val = 2 then sigma2 else -sigma2
 
 /-- Constructive natural-number power `a^k` in `OrderedField F` for multi-step Langevin contraction. -/
-def m39_powF (a : F) : Nat → F
+def nyqFdt_powF (a : F) : Nat → F
   | 0 => 1
-  | k + 1 => m39_powF a k * a
+  | k + 1 => nyqFdt_powF a k * a
 
-/-! ### Local Field & Finite-Sum Algebraic Helpers (`m39_` prefixed) -/
-
-
+/-! ### Local Field & Finite-Sum Algebraic Helpers (`nyqFdt_` prefixed) -/
 
 
 
@@ -7181,7 +7179,9 @@ def m39_powF (a : F) : Nat → F
 
 
 
-theorem m39_mul_eq_zero_iff_right {k x : F} (hk : k ≠ 0) : k * x = 0 ↔ x = 0 := by
+
+
+theorem nyqFdt_mul_eq_zero_iff_right {k x : F} (hk : k ≠ 0) : k * x = 0 ↔ x = 0 := by
   constructor
   · intro h
     apply _root_.AxiomaticCircuits.shared_737_eq_of_mul_left_cancel hk
@@ -7194,10 +7194,10 @@ theorem m39_mul_eq_zero_iff_right {k x : F} (hk : k ≠ 0) : k * x = 0 ↔ x = 0
 
 
 
-theorem m39_sq_sub_add_four_mul (a b : F) : sq (a - b) + 4 * (a * b) = sq (a + b) := by
+theorem nyqFdt_sq_sub_add_four_mul (a b : F) : sq (a - b) + 4 * (a * b) = sq (a + b) := by
   rw [← _root_.AxiomaticCircuits.shared_645_p01_add_sq_sub_sub_sq a b, add_comm (sq (a - b)), sub_add_cancel]
 
-theorem m39_sq_sub_sub_sq_add (a b : F) : sq (a - b) - sq (a + b) = -(4 * (a * b)) := by
+theorem nyqFdt_sq_sub_sub_sq_add (a b : F) : sq (a - b) - sq (a + b) = -(4 * (a * b)) := by
   rw [← neg_sub (sq (a + b)) (sq (a - b)), _root_.AxiomaticCircuits.shared_645_p01_add_sq_sub_sub_sq]
 
 
@@ -7442,12 +7442,12 @@ theorem ensExpect_cauchy_schwarz {Omega : Nat}
   unfold ensCov ensVar
   exact h_cs_core (fun s => X s - ensExpect p X) (fun s => Y s - ensExpect p Y)
 
-theorem m39_fin2_lt0 : 0 < 2 := Nat.zero_lt_succ 1
-theorem m39_fin2_lt1 : 1 < 2 := Nat.succ_lt_succ (Nat.zero_lt_succ 0)
+theorem nyqFdt_fin2_lt0 : 0 < 2 := Nat.zero_lt_succ 1
+theorem nyqFdt_fin2_lt1 : 1 < 2 := Nat.succ_lt_succ (Nat.zero_lt_succ 0)
 
-theorem m39_finSum_two (f : Fin 2 → F) :
-    finSum 2 f = f ⟨0, m39_fin2_lt0⟩ + f ⟨1, m39_fin2_lt1⟩ := by
-  show (0 + f ⟨0, _⟩) + f ⟨1, _⟩ = f ⟨0, m39_fin2_lt0⟩ + f ⟨1, m39_fin2_lt1⟩
+theorem nyqFdt_finSum_two (f : Fin 2 → F) :
+    finSum 2 f = f ⟨0, nyqFdt_fin2_lt0⟩ + f ⟨1, nyqFdt_fin2_lt1⟩ := by
+  show (0 + f ⟨0, _⟩) + f ⟨1, _⟩ = f ⟨0, nyqFdt_fin2_lt0⟩ + f ⟨1, nyqFdt_fin2_lt1⟩
   rw [zero_add]
 
 
@@ -7456,7 +7456,7 @@ def rademacherEnsemble : EnsembleSpace F 2 where
   p := rademacherProb
   nonneg := fun _ => le_of_lt (div_pos OrderedField.zero_lt_one two_pos)
   sum_one := by
-    rw [m39_finSum_two]
+    rw [nyqFdt_finSum_two]
     exact _root_.AxiomaticCircuits.shared_429_p10_half_add_half
 
 /-- **Theorem 39.4 (`rademacher_coin_flip_ensemble_witness`)**:
@@ -7467,8 +7467,8 @@ def rademacherEnsemble : EnsembleSpace F 2 where
 theorem rademacher_coin_flip_ensemble_witness (sigma : F) :
     (∀ s : Fin 2, (0 : F) < rademacherProb (F := F) s) ∧
     (finSum 2 (rademacherProb (F := F)) = 1) ∧
-    (rademacherNoise sigma ⟨0, m39_fin2_lt0⟩ = sigma) ∧
-    (rademacherNoise sigma ⟨1, m39_fin2_lt1⟩ = -sigma) ∧
+    (rademacherNoise sigma ⟨0, nyqFdt_fin2_lt0⟩ = sigma) ∧
+    (rademacherNoise sigma ⟨1, nyqFdt_fin2_lt1⟩ = -sigma) ∧
     (ensExpect rademacherProb (rademacherNoise sigma) = 0) ∧
     (ensExpect rademacherProb (fun s => sq (rademacherNoise sigma s)) = sq sigma) ∧
     (ensVar rademacherProb (rademacherNoise sigma) = sq sigma) := by
@@ -7478,12 +7478,12 @@ theorem rademacher_coin_flip_ensemble_witness (sigma : F) :
     rademacherEnsemble.sum_one
   have h_mean : ensExpect rademacherProb (rademacherNoise sigma) = 0 := by
     unfold ensExpect
-    rw [m39_finSum_two]
+    rw [nyqFdt_finSum_two]
     show ((1 : F) / 2) * sigma + ((1 : F) / 2) * (-sigma) = 0
     rw [← mul_add ((1 : F) / 2) sigma (-sigma), add_neg_cancel, mul_zero]
   have h_sq : ensExpect rademacherProb (fun s => sq (rademacherNoise sigma s)) = sq sigma := by
     unfold ensExpect
-    rw [m39_finSum_two]
+    rw [nyqFdt_finSum_two]
     show ((1 : F) / 2) * sq sigma + ((1 : F) / 2) * sq (-sigma) = sq sigma
     rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, ← add_mul ((1 : F) / 2) ((1 : F) / 2) (sq sigma),
         _root_.AxiomaticCircuits.shared_429_p10_half_add_half, one_mul]
@@ -7494,19 +7494,19 @@ theorem rademacher_coin_flip_ensemble_witness (sigma : F) :
         h_sq, h_mean, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, sub_zero]
   exact ⟨hp_pos, hp_one, rfl, rfl, h_mean, h_sq, h_var⟩
 
-theorem m39_fin4_lt0 : 0 < 4 := Nat.zero_lt_succ 3
-theorem m39_fin4_lt1 : 1 < 4 := Nat.succ_lt_succ (Nat.zero_lt_succ 2)
-theorem m39_fin4_lt2 : 2 < 4 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))
-theorem m39_fin4_lt3 : 3 < 4 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0)))
+theorem nyqFdt_fin4_lt0 : 0 < 4 := Nat.zero_lt_succ 3
+theorem nyqFdt_fin4_lt1 : 1 < 4 := Nat.succ_lt_succ (Nat.zero_lt_succ 2)
+theorem nyqFdt_fin4_lt2 : 2 < 4 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 1))
+theorem nyqFdt_fin4_lt3 : 3 < 4 := Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.succ_lt_succ (Nat.zero_lt_succ 0)))
 
-theorem m39_finSum_four (f : Fin 4 → F) :
+theorem nyqFdt_finSum_four (f : Fin 4 → F) :
     finSum 4 f =
-      ((f ⟨0, m39_fin4_lt0⟩ + f ⟨1, m39_fin4_lt1⟩) + f ⟨2, m39_fin4_lt2⟩) + f ⟨3, m39_fin4_lt3⟩ := by
+      ((f ⟨0, nyqFdt_fin4_lt0⟩ + f ⟨1, nyqFdt_fin4_lt1⟩) + f ⟨2, nyqFdt_fin4_lt2⟩) + f ⟨3, nyqFdt_fin4_lt3⟩ := by
   show (((0 + f ⟨0, _⟩) + f ⟨1, _⟩) + f ⟨2, _⟩) + f ⟨3, _⟩ =
-       ((f ⟨0, m39_fin4_lt0⟩ + f ⟨1, m39_fin4_lt1⟩) + f ⟨2, m39_fin4_lt2⟩) + f ⟨3, m39_fin4_lt3⟩
+       ((f ⟨0, nyqFdt_fin4_lt0⟩ + f ⟨1, nyqFdt_fin4_lt1⟩) + f ⟨2, nyqFdt_fin4_lt2⟩) + f ⟨3, nyqFdt_fin4_lt3⟩
   rw [zero_add]
 
-theorem m39_quarter_sum_four :
+theorem nyqFdt_quarter_sum_four :
     ((((1 : F) / 4 + (1 : F) / 4) + (1 : F) / 4) + (1 : F) / 4) = 1 := by
   rw [← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div 1 1 4, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div (1 + 1) 1 4, ← _root_.AxiomaticCircuits.ComplexExt.shared_296_p05_add_div ((1 + 1) + 1) 1 4]
   have h4 : (((1 : F) + 1) + 1) + 1 = 4 := by
@@ -7531,11 +7531,11 @@ theorem independent_two_rademacher_ensemble_witness (sigma1 sigma2 : F) :
   have hp_pos : ∀ s : Fin 4, (0 : F) < rademacherPairProb (F := F) s :=
     fun _ => div_pos OrderedField.zero_lt_one four_pos
   have hp_one : finSum 4 (rademacherPairProb (F := F)) = 1 := by
-    rw [m39_finSum_four]
-    exact m39_quarter_sum_four
+    rw [nyqFdt_finSum_four]
+    exact nyqFdt_quarter_sum_four
   have hm1 : ensExpect rademacherPairProb (rademacherPairNoise1 sigma1) = 0 := by
     unfold ensExpect
-    rw [m39_finSum_four]
+    rw [nyqFdt_finSum_four]
     show ((((1 : F) / 4) * sigma1 + ((1 : F) / 4) * sigma1) + ((1 : F) / 4) * (-sigma1)) +
          ((1 : F) / 4) * (-sigma1) = 0
     rw [← mul_add ((1 : F) / 4) sigma1 sigma1,
@@ -7545,7 +7545,7 @@ theorem independent_two_rademacher_ensemble_witness (sigma1 sigma2 : F) :
         ← neg_add sigma1 sigma1, add_neg_cancel, mul_zero]
   have hm2 : ensExpect rademacherPairProb (rademacherPairNoise2 sigma2) = 0 := by
     unfold ensExpect
-    rw [m39_finSum_four]
+    rw [nyqFdt_finSum_four]
     show ((((1 : F) / 4) * sigma2 + ((1 : F) / 4) * (-sigma2)) + ((1 : F) / 4) * sigma2) +
          ((1 : F) / 4) * (-sigma2) = 0
     rw [← mul_add ((1 : F) / 4) sigma2 (-sigma2), add_neg_cancel, mul_zero, zero_add,
@@ -7553,22 +7553,22 @@ theorem independent_two_rademacher_ensemble_witness (sigma1 sigma2 : F) :
   have hv1 :
       ensExpect rademacherPairProb (fun s => sq (rademacherPairNoise1 sigma1 s)) = sq sigma1 := by
     unfold ensExpect
-    rw [m39_finSum_four]
+    rw [nyqFdt_finSum_four]
     show ((((1 : F) / 4) * sq sigma1 + ((1 : F) / 4) * sq sigma1) +
           ((1 : F) / 4) * sq (-sigma1)) + ((1 : F) / 4) * sq (-sigma1) = sq sigma1
-    rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, ← add_mul, ← add_mul, ← add_mul, m39_quarter_sum_four, one_mul]
+    rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, ← add_mul, ← add_mul, ← add_mul, nyqFdt_quarter_sum_four, one_mul]
   have hv2 :
       ensExpect rademacherPairProb (fun s => sq (rademacherPairNoise2 sigma2 s)) = sq sigma2 := by
     unfold ensExpect
-    rw [m39_finSum_four]
+    rw [nyqFdt_finSum_four]
     show ((((1 : F) / 4) * sq sigma2 + ((1 : F) / 4) * sq (-sigma2)) +
           ((1 : F) / 4) * sq sigma2) + ((1 : F) / 4) * sq (-sigma2) = sq sigma2
-    rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, ← add_mul, ← add_mul, ← add_mul, m39_quarter_sum_four, one_mul]
+    rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg, ← add_mul, ← add_mul, ← add_mul, nyqFdt_quarter_sum_four, one_mul]
   have hind :
       ensExpect rademacherPairProb
         (fun s => rademacherPairNoise1 sigma1 s * rademacherPairNoise2 sigma2 s) = 0 := by
     unfold ensExpect
-    rw [m39_finSum_four]
+    rw [nyqFdt_finSum_four]
     show ((((1 : F) / 4) * (sigma1 * sigma2) + ((1 : F) / 4) * (sigma1 * (-sigma2))) +
           ((1 : F) / 4) * ((-sigma1) * sigma2)) + ((1 : F) / 4) * ((-sigma1) * (-sigma2)) = 0
     rw [mul_neg sigma1 sigma2, neg_mul sigma1 sigma2, neg_mul_neg sigma1 sigma2,
@@ -7580,14 +7580,14 @@ theorem independent_two_rademacher_ensemble_witness (sigma1 sigma2 : F) :
 
 /-! ### Part 2: Exact Step-Size-Invariant Implicit-Midpoint Johnson-Nyquist Fluctuation-Dissipation Theorem -/
 
-/-- Helper (`m39_four_mul_half`): `(4 * K) * (x / 2) = (2 * K) * x`. -/
-theorem m39_four_mul_half (K x : F) : (4 * K) * (x / 2) = (2 * K) * x := by
+/-- Helper (`nyqFdt_four_mul_half`): `(4 * K) * (x / 2) = (2 * K) * x`. -/
+theorem nyqFdt_four_mul_half (K x : F) : (4 * K) * (x / 2) = (2 * K) * x := by
   rw [_root_.AxiomaticCircuits.shared_252_p06_four_eq_two_mul_two, mul_assoc 2 2 K, mul_comm 2 (2 * K),
       mul_assoc (2 * K) 2 (x / 2), mul_div_cancel_left x two_ne_zero]
 
-/-- Helper (`m39_midpoint_linear_step_iff`): Single-sample Implicit-Midpoint linear branch equivalence
+/-- Helper (`nyqFdt_midpoint_linear_step_iff`): Single-sample Implicit-Midpoint linear branch equivalence
     `M * (x1 - x0) = dt * (-(K * ((x1 + x0) / 2)) + f) ↔ (2 * M + dt * K) * x1 = (2 * M - dt * K) * x0 + 2 * dt * f`. -/
-theorem m39_midpoint_linear_step_iff (M K dt x0 x1 f : F) :
+theorem nyqFdt_midpoint_linear_step_iff (M K dt x0 x1 f : F) :
     M * (x1 - x0) = dt * (-(K * ((x1 + x0) / 2)) + f) ↔
       (2 * M + dt * K) * x1 = (2 * M - dt * K) * x0 + 2 * dt * f := by
   have h_lhs : (M * (x1 - x0)) * 2 = (2 * M) * x1 - (2 * M) * x0 := by
@@ -7685,17 +7685,17 @@ theorem implicit_midpoint_rc_langevin_step_solvability {Omega : Nat}
   refine ⟨hD_pos, ?_⟩
   constructor
   · intro h s
-    exact (eq_div_iff_mul_eq hD_ne).mpr ((m39_midpoint_linear_step_iff C G dt (v0 s) (v1 s) (i_N s)).mp (h s))
+    exact (eq_div_iff_mul_eq hD_ne).mpr ((nyqFdt_midpoint_linear_step_iff C G dt (v0 s) (v1 s) (i_N s)).mp (h s))
   · intro h s
-    exact (m39_midpoint_linear_step_iff C G dt (v0 s) (v1 s) (i_N s)).mpr ((eq_div_iff_mul_eq hD_ne).mp (h s))
+    exact (nyqFdt_midpoint_linear_step_iff C G dt (v0 s) (v1 s) (i_N s)).mpr ((eq_div_iff_mul_eq hD_ne).mp (h s))
 
-/-- Helper (`m39_midpoint_samplewise_energy_identity`):
+/-- Helper (`nyqFdt_midpoint_samplewise_energy_identity`):
     Exact samplewise energy increment identity for ANY Implicit-Midpoint linear dissipative branch
     `(2 * M + dt * K) * x1 = (2 * M - dt * K) * x0 + 2 * dt * f` (`2 * M + dt * K ≠ 0`):
     `(M * sq x1) / 2 - (M * sq x0) / 2 =
       ((2 * M * dt) / sq (2 * M + dt * K)) *
         ((dt * sq f - 4 * K * ((M * sq x0) / 2)) + (2 * M - dt * K) * (x0 * f))`. -/
-theorem m39_midpoint_samplewise_energy_identity
+theorem nyqFdt_midpoint_samplewise_energy_identity
     {M K dt x0 x1 f : F}
     (hD_ne : 2 * M + dt * K ≠ 0)
     (h_lin : (2 * M + dt * K) * x1 = (2 * M - dt * K) * x0 + 2 * dt * f) :
@@ -7738,7 +7738,7 @@ theorem m39_midpoint_samplewise_energy_identity
     have h_nd : sq N * sq x0 - sq D * sq x0 = -((4 * ((2 * M) * (dt * K))) * sq x0) := by
       rw [← sub_mul (sq N) (sq D) (sq x0)]
       show (sq (2 * M - dt * K) - sq (2 * M + dt * K)) * sq x0 = _
-      rw [m39_sq_sub_sub_sq_add (2 * M) (dt * K), neg_mul]
+      rw [nyqFdt_sq_sub_sub_sq_add (2 * M) (dt * K), neg_mul]
     rw [h2dt_sq, h_cross]
     calc ((sq N * sq x0 + (4 * dt * N) * (x0 * f)) + (4 * sq dt) * sq f) - sq D * sq x0
       _ = ((4 * sq dt) * sq f + (sq N * sq x0 - sq D * sq x0)) + (4 * dt * N) * (x0 * f) := by
@@ -7764,7 +7764,7 @@ theorem m39_midpoint_samplewise_energy_identity
           mul_assoc _ ((2 * M * dt) / sq D) (sq D),
           div_mul_cancel _ hD2_ne, mul_comm]
     have h_4K_half : (4 * K) * ((M * sq x0) / 2) = (2 * K * M) * sq x0 := by
-      rw [m39_four_mul_half K (M * sq x0), mul_assoc (2 * K) M (sq x0)]
+      rw [nyqFdt_four_mul_half K (M * sq x0), mul_assoc (2 * K) M (sq x0)]
     rw [h_cancel_D2, h_4K_half]
     calc ((2 * M * dt) * ((dt * sq f - (2 * K * M) * sq x0) + N * (x0 * f))) * 2
       _ = (M * (4 * dt)) * ((dt * sq f - (2 * K * M) * sq x0) + N * (x0 * f)) := by
@@ -7818,8 +7818,8 @@ theorem emergent_implicit_midpoint_rc_energy_evolution {Omega : Nat}
         ((2 * C * dt) / sq (2 * C + dt * G)) *
           ((dt * sq (i_N s) - 4 * G * ((C * sq (v0 s)) / 2)) +
            (2 * C - dt * G) * (v0 s * i_N s)) :=
-    fun s => m39_midpoint_samplewise_energy_identity hD_ne
-      ((m39_midpoint_linear_step_iff C G dt (v0 s) (v1 s) (i_N s)).mp (h_step s))
+    fun s => nyqFdt_midpoint_samplewise_energy_identity hD_ne
+      ((nyqFdt_midpoint_linear_step_iff C G dt (v0 s) (v1 s) (i_N s)).mp (h_step s))
   rw [← ensExpect_sub, ensExpect_congr p h_pt,
       ensExpect_smul p ((2 * C * dt) / sq (2 * C + dt * G)),
       ensExpect_add, ensExpect_sub,
@@ -7845,7 +7845,7 @@ theorem emergent_implicit_midpoint_fluctuation_dissipation_iff {Omega : Nat}
     ensExpect p (fun s => (C * sq (v1 s)) / 2) = kB_T / 2 ↔
       ensExpect p (fun s => sq (i_N s)) = (2 * G * kB_T) / dt := by
   have h_evol := emergent_implicit_midpoint_rc_energy_evolution hC hG hdt p v0 v1 i_N h_uncorr h_step
-  rw [h_eq0, m39_four_mul_half G kB_T] at h_evol
+  rw [h_eq0, nyqFdt_four_mul_half G kB_T] at h_evol
   have hD_pos : (0 : F) < 2 * C + dt * G :=
     add_pos (OrderedField.mul_pos two_pos hC) (OrderedField.mul_pos hdt hG)
   have h_pref_pos : (0 : F) < (2 * C * dt) / sq (2 * C + dt * G) :=
@@ -7858,7 +7858,7 @@ theorem emergent_implicit_midpoint_fluctuation_dissipation_iff {Omega : Nat}
     _ ↔ ((2 * C * dt) / sq (2 * C + dt * G)) *
           (dt * ensExpect p (fun s => sq (i_N s)) - 2 * G * kB_T) = 0 := by rw [h_evol]
     _ ↔ dt * ensExpect p (fun s => sq (i_N s)) - 2 * G * kB_T = 0 :=
-        m39_mul_eq_zero_iff_right h_pref_ne
+        nyqFdt_mul_eq_zero_iff_right h_pref_ne
     _ ↔ dt * ensExpect p (fun s => sq (i_N s)) = 2 * G * kB_T := sub_eq_zero_iff
     _ ↔ ensExpect p (fun s => sq (i_N s)) = (2 * G * kB_T) / dt := (eq_div_iff_mul_eq hdt_ne).symm
 
@@ -7898,7 +7898,7 @@ theorem emergent_implicit_midpoint_equipartition_geometric_convergence {Omega : 
         (OrderedField.mul_pos (OrderedField.mul_pos two_pos hC) (OrderedField.mul_pos hdt hG)))
       hD2_pos
   have h_evol := emergent_implicit_midpoint_rc_energy_evolution hC hG hdt p v0 v1 i_N h_uncorr h_step
-  rw [h_fdt, mul_div_cancel_left (2 * G * kB_T) hdt_ne, ← m39_four_mul_half G kB_T] at h_evol
+  rw [h_fdt, mul_div_cancel_left (2 * G * kB_T) hdt_ne, ← nyqFdt_four_mul_half G kB_T] at h_evol
   let U1 := ensExpect p (fun s => (C * sq (v1 s)) / 2)
   let U0 := ensExpect p (fun s => (C * sq (v0 s)) / 2)
   have h_contract :
@@ -7947,7 +7947,7 @@ theorem emergent_multi_step_equipartition_geometric_convergence {Omega : Nat}
     (h_fdt : ∀ k : Nat, ensExpect p (fun s => sq (i_N k s)) = (2 * G * kB_T) / dt)
     (K : Nat) :
     ensExpect p (fun s => (C * sq (v K s)) / 2) - kB_T / 2 =
-      m39_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) K *
+      nyqFdt_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) K *
         (ensExpect p (fun s => (C * sq (v 0 s)) / 2) - kB_T / 2) := by
   induction K with
   | zero =>
@@ -7959,13 +7959,13 @@ theorem emergent_multi_step_equipartition_geometric_convergence {Omega : Nat}
       hC hG hdt p (v k) (v (k + 1)) (i_N k) (h_uncorr k) (h_step k) (h_fdt k)).1
     rw [h_k, ih]
     show sq ((2 * C - dt * G) / (2 * C + dt * G)) *
-           (m39_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) k *
+           (nyqFdt_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) k *
              (ensExpect p (fun s => (C * sq (v 0 s)) / 2) - kB_T / 2)) =
-         (m39_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) k *
+         (nyqFdt_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) k *
            sq ((2 * C - dt * G) / (2 * C + dt * G))) *
            (ensExpect p (fun s => (C * sq (v 0 s)) / 2) - kB_T / 2)
     rw [← mul_assoc, mul_comm (sq ((2 * C - dt * G) / (2 * C + dt * G)))
-                              (m39_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) k)]
+                              (nyqFdt_powF (sq ((2 * C - dt * G) / (2 * C + dt * G))) k)]
 
 /-! ### Part 3: Dual Magnetic Inductor Equipartition & Coupled Damped R-L-C Joint Equipartition Invariance -/
 
@@ -8010,9 +8010,9 @@ theorem emergent_inductor_johnson_nyquist_voltage_equipartition {Omega : Nat}
           fun h_fdt => emergent_implicit_midpoint_equipartition_geometric_convergence
             hL hR hdt p i0 i1 v_N h_uncorr h_step h_fdt⟩
 
-/-- Helper (`m39_orthog_bilinear_expect`): Bilinear ensemble expectation expansion for orthogonal
+/-- Helper (`nyqFdt_orthog_bilinear_expect`): Bilinear ensemble expectation expansion for orthogonal
     initial state channels `(A, B)` and noise channels `(W1, W2)`. -/
-theorem m39_orthog_bilinear_expect {Omega : Nat}
+theorem nyqFdt_orthog_bilinear_expect {Omega : Nat}
     (p A B W1 W2 : Fin Omega → F)
     (c1 c2 c3 d1 d2 d3 : F)
     (hAB  : ensExpect p (fun s => A s * B s) = 0)
@@ -8060,9 +8060,9 @@ theorem m39_orthog_bilinear_expect {Omega : Nat}
       mul_zero, mul_zero, mul_zero, mul_zero, mul_zero, mul_zero,
       add_zero, zero_add, add_zero, zero_add, add_zero]
 
-/-- Helper (`m39_rlc_cramer_solve`): Samplewise 2×2 Cayley-Cramér linear inversion for the
+/-- Helper (`nyqFdt_rlc_cramer_solve`): Samplewise 2×2 Cayley-Cramér linear inversion for the
     coupled Implicit-Midpoint damped R-L-C resonator. -/
-theorem m39_rlc_cramer_solve
+theorem nyqFdt_rlc_cramer_solve
     {C L G R dt v0 v1 i0 i1 i_N v_N : F}
     (h_cap : C * (v1 - v0) = dt * (-(G * ((v1 + v0) / 2) + (i1 + i0) / 2) + i_N))
     (h_ind : L * (i1 - i0) = dt * (-(R * ((i1 + i0) / 2) - (v1 + v0) / 2) + v_N)) :
@@ -8201,9 +8201,9 @@ theorem m39_rlc_cramer_solve
               ← mul_assoc dt a_p v1, ← mul_assoc dt dt i1,
               ← mul_assoc a_p b_p i1, ← mul_assoc a_p dt v1]
 
-/-- Helper (`m39_rlc_poly_identities`): Pure polynomial identities underlying exact step-size-invariant
+/-- Helper (`nyqFdt_rlc_poly_identities`): Pure polynomial identities underlying exact step-size-invariant
     joint equipartition of the coupled damped R-L-C resonator. -/
-theorem m39_rlc_poly_identities (C L G R dt : F) :
+theorem nyqFdt_rlc_poly_identities (C L G R dt : F) :
     let a_p := 2 * C + dt * G
     let a_m := 2 * C - dt * G
     let b_p := 2 * L + dt * R
@@ -8496,7 +8496,7 @@ theorem emergent_coupled_rlc_joint_equipartition_invariance {Omega : Nat}
         (sq a_m * ensExpect p (fun s => sq (v0 s)) +
          sq (-dt) * ensExpect p (fun s => sq (i0 s))) +
         sq (2 * dt) * ensExpect p (fun s => i_N s * i_N s) :=
-      m39_orthog_bilinear_expect p v0 i0 i_N i_N a_m (-dt) (2 * dt) a_m (-dt) (2 * dt)
+      nyqFdt_orthog_bilinear_expect p v0 i0 i_N i_N a_m (-dt) (2 * dt) a_m (-dt) (2 * dt)
         h_vi0 h_viN h_viN h_iiN h_iiN
     rw [hm, _root_.AxiomaticCircuits.shared_490_p06_sq_neg dt]
     have ht1 : (C * L) * (sq a_m * ensExpect p (fun s => sq (v0 s))) = (L * sq a_m) * kB_T := by
@@ -8533,7 +8533,7 @@ theorem emergent_coupled_rlc_joint_equipartition_invariance {Omega : Nat}
         add_comm (L * sq a_m) (C * sq dt),
         add_assoc (C * sq dt) (L * sq a_m) (L * (4 * ((2 * C) * (dt * G)))),
         ← mul_add L (sq a_m) (4 * ((2 * C) * (dt * G))),
-        m39_sq_sub_add_four_mul (2 * C) (dt * G),
+        nyqFdt_sq_sub_add_four_mul (2 * C) (dt * G),
         add_comm (C * sq dt) (L * sq a_p)]
   have h_yL2 :
       (C * L) * ensExpect p (fun s => sq (yL s)) = (L * sq dt + C * sq b_p) * kB_T := by
@@ -8541,7 +8541,7 @@ theorem emergent_coupled_rlc_joint_equipartition_invariance {Omega : Nat}
         (sq dt * ensExpect p (fun s => sq (v0 s)) +
          sq b_m * ensExpect p (fun s => sq (i0 s))) +
         sq (2 * dt) * ensExpect p (fun s => v_N s * v_N s) :=
-      m39_orthog_bilinear_expect p v0 i0 v_N v_N dt b_m (2 * dt) dt b_m (2 * dt)
+      nyqFdt_orthog_bilinear_expect p v0 i0 v_N v_N dt b_m (2 * dt) dt b_m (2 * dt)
         h_vi0 h_vvN h_vvN h_ivN h_ivN
     rw [hm]
     have ht1 : (C * L) * (sq dt * ensExpect p (fun s => sq (v0 s))) = (L * sq dt) * kB_T := by
@@ -8577,11 +8577,11 @@ theorem emergent_coupled_rlc_joint_equipartition_invariance {Omega : Nat}
         ← add_mul, ← add_mul,
         add_assoc (L * sq dt) (C * sq b_m) (C * (4 * ((2 * L) * (dt * R)))),
         ← mul_add C (sq b_m) (4 * ((2 * L) * (dt * R))),
-        m39_sq_sub_add_four_mul (2 * L) (dt * R)]
-  have h_poly := m39_rlc_poly_identities C L G R dt
+        nyqFdt_sq_sub_add_four_mul (2 * L) (dt * R)]
+  have h_poly := nyqFdt_rlc_poly_identities C L G R dt
   have h_yCyL :
       (C * L) * ensExpect p (fun s => yC s * yL s) = (dt * (C * b_p - L * a_p)) * kB_T := by
-    have hm := m39_orthog_bilinear_expect p v0 i0 i_N v_N a_m (-dt) (2 * dt) dt b_m (2 * dt)
+    have hm := nyqFdt_orthog_bilinear_expect p v0 i0 i_N v_N a_m (-dt) (2 * dt) dt b_m (2 * dt)
       h_vi0 h_viN h_vvN h_iiN h_ivN
     rw [h_iNvN, mul_zero, add_zero] at hm
     change ensExpect p (fun s => yC s * yL s) = _ at hm
@@ -8605,7 +8605,7 @@ theorem emergent_coupled_rlc_joint_equipartition_invariance {Omega : Nat}
   have h_cramer : ∀ s : Fin Omega,
       (Delta * v1 s = b_p * yC s - dt * yL s) ∧
       (Delta * i1 s = dt * yC s + a_p * yL s) :=
-    fun s => m39_rlc_cramer_solve (h_cap s) (h_ind s)
+    fun s => nyqFdt_rlc_cramer_solve (h_cap s) (h_ind s)
   have h_eqC1 : ensExpect p (fun s => (C * sq (v1 s)) / 2) = kB_T / 2 := by
     have h_Dv1 :
         (C * L) * ensExpect p (fun s => sq (Delta * v1 s)) = (L * sq Delta) * kB_T := by
@@ -8711,16 +8711,16 @@ theorem emergent_coupled_rlc_joint_equipartition_invariance {Omega : Nat}
         fun s => mul_mul_mul_comm Delta (v1 s) Delta (i1 s)
       rw [ensExpect_congr p h_pt, ensExpect_smul, mul_assoc (C * L) (sq Delta)]
     rw [h_scale_lhs] at h_Dvi1
-    exact (m39_mul_eq_zero_iff_right (mul_ne_zero (mul_ne_zero hC_ne hL_ne) hDelta2_ne)).mp h_Dvi1
+    exact (nyqFdt_mul_eq_zero_iff_right (mul_ne_zero (mul_ne_zero hC_ne hL_ne) hDelta2_ne)).mp h_Dvi1
   exact ⟨h_eqC1, h_eqL1, h_vi1⟩
 
 /-! ### Part 4: Two-Resistor Thermal Noise Heat-Transfer Second Law, Zero Self-Rectification, Nyquist Matched Bound, & Stochastic Clausius Entropy -/
 
-/-- Helper (`m39_two_resistor_samplewise_power`):
+/-- Helper (`nyqFdt_two_resistor_samplewise_power`):
     Under parallel KCL `(G1 + G2) * v = i_N1 + i_N2`,
     1. `i_N2 - G2 * v = -(i_N1 - G1 * v)` (exact branch-current anti-symmetry),
     2. `sq (G1 + G2) * (v * (i_N1 - G1 * v)) = (G2 * sq i_N1 - G1 * sq i_N2) + (G2 - G1) * (i_N1 * i_N2)`. -/
-theorem m39_two_resistor_samplewise_power
+theorem nyqFdt_two_resistor_samplewise_power
     {G1 G2 v i_N1 i_N2 : F}
     (h_kcl : (G1 + G2) * v = i_N1 + i_N2) :
     (i_N2 - G2 * v = -(i_N1 - G1 * v)) ∧
@@ -8815,7 +8815,7 @@ theorem emergent_nyquist_two_temperature_heat_flow_second_law {Omega : Nat}
     calc ensExpect p (fun s => v s * (i_N2 s - G2 * v s))
       _ = ensExpect p (fun s => -(v s * (i_N1 s - G1 * v s))) :=
           ensExpect_congr p (fun s => by
-            rw [(m39_two_resistor_samplewise_power (h_kcl s)).1, mul_neg])
+            rw [(nyqFdt_two_resistor_samplewise_power (h_kcl s)).1, mul_neg])
       _ = -P_1_to_2 := ensExpect_neg p _
   have h_scaled :
       sq (G1 + G2) * P_1_to_2 = ((2 * (G1 * G2)) / dt) * (kB_T1 - kB_T2) := by
@@ -8824,7 +8824,7 @@ theorem emergent_nyquist_two_temperature_heat_flow_second_law {Omega : Nat}
           (ensExpect_smul p (sq (G1 + G2)) _).symm
       _ = ensExpect p (fun s =>
             (G2 * sq (i_N1 s) - G1 * sq (i_N2 s)) + (G2 - G1) * (i_N1 s * i_N2 s)) :=
-          ensExpect_congr p (fun s => (m39_two_resistor_samplewise_power (h_kcl s)).2)
+          ensExpect_congr p (fun s => (nyqFdt_two_resistor_samplewise_power (h_kcl s)).2)
       _ = (G2 * ((2 * G1 * kB_T1) / dt) - G1 * ((2 * G2 * kB_T2) / dt)) + (G2 - G1) * 0 := by
           rw [ensExpect_add, ensExpect_sub,
               ensExpect_smul p G2, ensExpect_smul p G1, ensExpect_smul p (G2 - G1),
@@ -8882,7 +8882,7 @@ theorem emergent_nyquist_two_temperature_heat_flow_second_law {Omega : Nat}
   have h_coeff_ne : (2 * (G1 * G2)) / (sq (G1 + G2) * dt) ≠ 0 := ne_of_gt h_coeff_pos
   have h_zero_iff : P_1_to_2 = 0 ↔ kB_T1 = kB_T2 := by
     rw [h_law]
-    exact (m39_mul_eq_zero_iff_right h_coeff_ne).trans sub_eq_zero_iff
+    exact (nyqFdt_mul_eq_zero_iff_right h_coeff_ne).trans sub_eq_zero_iff
   have h_second_law : (0 : F) < P_1_to_2 ↔ kB_T2 < kB_T1 := by
     rw [h_law]
     constructor
@@ -8948,7 +8948,7 @@ theorem emergent_nyquist_universal_matched_power_bound {Omega : Nat}
               mul_inv_cancel two_ne_zero, one_mul, ← div_eq_mul_inv]
   have h_deficit :
       1 - (4 * (G1 * G2)) / sq (G1 + G2) = sq (G1 - G2) / sq (G1 + G2) := by
-    rw [← _root_.AxiomaticCircuits.ord_div_self hG12_sq_ne, ← _root_.AxiomaticCircuits.shared_565_p09_sub_div, ← m39_sq_sub_add_four_mul G1 G2,
+    rw [← _root_.AxiomaticCircuits.ord_div_self hG12_sq_ne, ← _root_.AxiomaticCircuits.shared_565_p09_sub_div, ← nyqFdt_sq_sub_add_four_mul G1 G2,
         add_sub_cancel]
   refine ⟨h_decomp, ?_, ?_⟩
   · intro hT_le
@@ -8972,7 +8972,7 @@ theorem emergent_nyquist_universal_matched_power_bound {Omega : Nat}
     rw [h_decomp, h_eqG]
     have h_match : (4 * (G2 * G2)) / sq (G2 + G2) = 1 := by
       have h_num_den : 4 * (G2 * G2) = sq (G2 + G2) := by
-        rw [← m39_sq_sub_add_four_mul G2 G2, sub_self, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add]
+        rw [← nyqFdt_sq_sub_add_four_mul G2 G2, sub_self, _root_.AxiomaticCircuits.shared_104_p01_sq_zero, zero_add]
       rw [h_num_den]
       have h2G_ne : G2 + G2 ≠ 0 := ne_of_gt (add_pos hG2 hG2)
       exact _root_.AxiomaticCircuits.ord_div_self (mul_ne_zero h2G_ne h2G_ne)
@@ -9065,7 +9065,7 @@ section KronReductionAndResistanceMetricModule
 
 variable {F : Type u} [OrderedField F]
 
-/-! ### 40.1 Algebraic, Quadratic, & Finite-Sum Foundation Helpers (`m40_*`) -/
+/-! ### 40.1 Algebraic, Quadratic, & Finite-Sum Foundation Helpers (`kronYd_*`) -/
 
 
 
@@ -9085,19 +9085,19 @@ variable {F : Type u} [OrderedField F]
 
 /-! ### 40.2 Exact Wye-to-Delta (`Y ↔ Δ`) 3-Terminal Equivalence, Dissipation Invariance, & Inverse Synthesis -/
 
-theorem m40_three_sum_cycle1 (a b c : F) : (b + c) + a = (a + b) + c := by
+theorem kronYd_three_sum_cycle1 (a b c : F) : (b + c) + a = (a + b) + c := by
   calc (b + c) + a
     _ = a + (b + c) := add_comm (b + c) a
     _ = (a + b) + c := (add_assoc a b c).symm
 
-theorem m40_three_sum_cycle2 (a b c : F) : (c + a) + b = (a + b) + c := by
+theorem kronYd_three_sum_cycle2 (a b c : F) : (c + a) + b = (a + b) + c := by
   calc (c + a) + b
     _ = ((a + c) + b) := by rw [add_comm c a]
     _ = a + (c + b) := add_assoc a c b
     _ = a + (b + c) := by rw [add_comm c b]
     _ = (a + b) + c := (add_assoc a b c).symm
 
-theorem m40_wye_kcl_expand (G1 G2 G3 phi0 phi1 phi2 phi3 : F) :
+theorem kronYd_wye_kcl_expand (G1 G2 G3 phi0 phi1 phi2 phi3 : F) :
     (G1 * (phi1 - phi0) + G2 * (phi2 - phi0)) + G3 * (phi3 - phi0) =
       ((G1 * phi1 + G2 * phi2) + G3 * phi3) - ((G1 + G2) + G3) * phi0 := by
   calc (G1 * (phi1 - phi0) + G2 * (phi2 - phi0)) + G3 * (phi3 - phi0)
@@ -9110,7 +9110,7 @@ theorem m40_wye_kcl_expand (G1 G2 G3 phi0 phi1 phi2 phi3 : F) :
     _ = ((G1 * phi1 + G2 * phi2) + G3 * phi3) - ((G1 + G2) + G3) * phi0 := by
         rw [← add_mul G1 G2 phi0, ← add_mul (G1 + G2) G3 phi0]
 
-theorem m40_wye_port1_poly (G1 G2 G3 phi1 phi2 phi3 : F) :
+theorem kronYd_wye_port1_poly (G1 G2 G3 phi1 phi2 phi3 : F) :
     G1 * (phi1 * ((G1 + G2) + G3) - ((G1 * phi1 + G2 * phi2) + G3 * phi3)) =
       (G1 * G2) * (phi1 - phi2) + (G3 * G1) * (phi1 - phi3) := by
   have h_inner :
@@ -9132,7 +9132,7 @@ theorem m40_wye_port1_poly (G1 G2 G3 phi1 phi2 phi3 : F) :
   rw [h_inner, mul_add, ← mul_assoc G1 G2 (phi1 - phi2),
       ← mul_assoc G1 G3 (phi1 - phi3), mul_comm G1 G3]
 
-theorem m40_wye_port1_current {G1 G2 G3 phi0 phi1 phi2 phi3 : F}
+theorem kronYd_wye_port1_current {G1 G2 G3 phi0 phi1 phi2 phi3 : F}
     (hG_sum_ne : (G1 + G2) + G3 ≠ 0)
     (h_phi0_mul : ((G1 + G2) + G3) * phi0 = (G1 * phi1 + G2 * phi2) + G3 * phi3) :
     G1 * (phi1 - phi0) =
@@ -9149,7 +9149,7 @@ theorem m40_wye_port1_current {G1 G2 G3 phi0 phi1 phi2 phi3 : F}
       _ = G1 * (phi1 * G_sum - ((G1 * phi1 + G2 * phi2) + G3 * phi3)) := by
           rw [mul_comm phi0 G_sum, h_phi0_mul]
       _ = (G1 * G2) * (phi1 - phi2) + (G3 * G1) * (phi1 - phi3) :=
-          m40_wye_port1_poly G1 G2 G3 phi1 phi2 phi3
+          kronYd_wye_port1_poly G1 G2 G3 phi1 phi2 phi3
   have h_rhs :
       (((G1 * G2) / G_sum) * (phi1 - phi2) + ((G3 * G1) / G_sum) * (phi1 - phi3)) * G_sum =
         (G1 * G2) * (phi1 - phi2) + (G3 * G1) * (phi1 - phi3) := by
@@ -9168,7 +9168,7 @@ theorem m40_wye_port1_current {G1 G2 G3 phi0 phi1 phi2 phi3 : F}
           rw [div_mul_cancel _ hG_sum_ne, div_mul_cancel _ hG_sum_ne]
   exact h_lhs.trans h_rhs.symm
 
-theorem m40_delta_branch_pair (g a b : F) :
+theorem kronYd_delta_branch_pair (g a b : F) :
     (g * (a - b)) * a + (g * (b - a)) * b = g * sq (a - b) := by
   unfold sq
   calc (g * (a - b)) * a + (g * (b - a)) * b
@@ -9222,41 +9222,41 @@ theorem emergent_wye_delta_exact_equivalence
         phi0 = ((G1 * phi1 + G2 * phi2) + G3 * phi3) / G_sum := by
     constructor
     · intro h
-      rw [m40_wye_kcl_expand G1 G2 G3 phi0 phi1 phi2 phi3] at h
+      rw [kronYd_wye_kcl_expand G1 G2 G3 phi0 phi1 phi2 phi3] at h
       exact (eq_div_iff_mul_eq hG_sum_ne).mpr (sub_eq_zero_iff.mp h).symm
     · intro h
-      rw [m40_wye_kcl_expand G1 G2 G3 phi0 phi1 phi2 phi3]
+      rw [kronYd_wye_kcl_expand G1 G2 G3 phi0 phi1 phi2 phi3]
       exact sub_eq_zero_iff.mpr ((eq_div_iff_mul_eq hG_sum_ne).mp h).symm
   refine ⟨⟨hG_sum_pos, hG12_pos, hG23_pos, hG31_pos⟩, h_kcl_iff, ?_⟩
   intro h_kcl
   have h_phi0_mul : G_sum * phi0 = (G1 * phi1 + G2 * phi2) + G3 * phi3 :=
     (eq_div_iff_mul_eq hG_sum_ne).mp (h_kcl_iff.mp h_kcl)
   have h_i1 : G1 * (phi1 - phi0) = G12 * (phi1 - phi2) + G31 * (phi1 - phi3) :=
-    m40_wye_port1_current hG_sum_ne h_phi0_mul
+    kronYd_wye_port1_current hG_sum_ne h_phi0_mul
   have h_i2 : G2 * (phi2 - phi0) = G23 * (phi2 - phi3) + G12 * (phi2 - phi1) := by
-    have hG_cyc : (G2 + G3) + G1 = G_sum := m40_three_sum_cycle1 G1 G2 G3
+    have hG_cyc : (G2 + G3) + G1 = G_sum := kronYd_three_sum_cycle1 G1 G2 G3
     have h_num_cyc : (G2 * phi2 + G3 * phi3) + G1 * phi1 = (G1 * phi1 + G2 * phi2) + G3 * phi3 :=
-      m40_three_sum_cycle1 (G1 * phi1) (G2 * phi2) (G3 * phi3)
+      kronYd_three_sum_cycle1 (G1 * phi1) (G2 * phi2) (G3 * phi3)
     have hG_ne2 : (G2 + G3) + G1 ≠ 0 := by
       rw [hG_cyc]
       exact hG_sum_ne
     have h_mul2 : ((G2 + G3) + G1) * phi0 = (G2 * phi2 + G3 * phi3) + G1 * phi1 := by
       rw [hG_cyc, h_num_cyc]
       exact h_phi0_mul
-    have h_raw := m40_wye_port1_current hG_ne2 h_mul2
+    have h_raw := kronYd_wye_port1_current hG_ne2 h_mul2
     rw [hG_cyc] at h_raw
     exact h_raw
   have h_i3 : G3 * (phi3 - phi0) = G31 * (phi3 - phi1) + G23 * (phi3 - phi2) := by
-    have hG_cyc : (G3 + G1) + G2 = G_sum := m40_three_sum_cycle2 G1 G2 G3
+    have hG_cyc : (G3 + G1) + G2 = G_sum := kronYd_three_sum_cycle2 G1 G2 G3
     have h_num_cyc : (G3 * phi3 + G1 * phi1) + G2 * phi2 = (G1 * phi1 + G2 * phi2) + G3 * phi3 :=
-      m40_three_sum_cycle2 (G1 * phi1) (G2 * phi2) (G3 * phi3)
+      kronYd_three_sum_cycle2 (G1 * phi1) (G2 * phi2) (G3 * phi3)
     have hG_ne3 : (G3 + G1) + G2 ≠ 0 := by
       rw [hG_cyc]
       exact hG_sum_ne
     have h_mul3 : ((G3 + G1) + G2) * phi0 = (G3 * phi3 + G1 * phi1) + G2 * phi2 := by
       rw [hG_cyc, h_num_cyc]
       exact h_phi0_mul
-    have h_raw := m40_wye_port1_current hG_ne3 h_mul3
+    have h_raw := kronYd_wye_port1_current hG_ne3 h_mul3
     rw [hG_cyc] at h_raw
     exact h_raw
   have h_diss :
@@ -9277,7 +9277,7 @@ theorem emergent_wye_delta_exact_equivalence
         _ = ((G1 * (phi1 - phi0)) * phi1 + (G2 * (phi2 - phi0)) * phi2) +
             (G3 * (phi3 - phi0)) * phi3 -
             ((G1 * (phi1 - phi0) + G2 * (phi2 - phi0)) + G3 * (phi3 - phi0)) * phi0 :=
-            m40_wye_kcl_expand (G1 * (phi1 - phi0)) (G2 * (phi2 - phi0)) (G3 * (phi3 - phi0))
+            kronYd_wye_kcl_expand (G1 * (phi1 - phi0)) (G2 * (phi2 - phi0)) (G3 * (phi3 - phi0))
               phi0 phi1 phi2 phi3
         _ = ((G1 * (phi1 - phi0)) * phi1 + (G2 * (phi2 - phi0)) * phi2) +
             (G3 * (phi3 - phi0)) * phi3 := by
@@ -9302,7 +9302,7 @@ theorem emergent_wye_delta_exact_equivalence
       _ = (G12 * sq (phi1 - phi2) +
            ((G23 * (phi2 - phi3)) * phi2 + (G31 * (phi1 - phi3)) * phi1)) +
           ((G23 * (phi3 - phi2)) * phi3 + (G31 * (phi3 - phi1)) * phi3) := by
-          rw [m40_delta_branch_pair G12 phi1 phi2,
+          rw [kronYd_delta_branch_pair G12 phi1 phi2,
               add_comm ((G31 * (phi1 - phi3)) * phi1) ((G23 * (phi2 - phi3)) * phi2)]
       _ = G12 * sq (phi1 - phi2) +
           (((G23 * (phi2 - phi3)) * phi2 + (G23 * (phi3 - phi2)) * phi3) +
@@ -9313,9 +9313,9 @@ theorem emergent_wye_delta_exact_equivalence
               add_add_add_comm ((G23 * (phi2 - phi3)) * phi2) ((G31 * (phi1 - phi3)) * phi1)
                 ((G23 * (phi3 - phi2)) * phi3) ((G31 * (phi3 - phi1)) * phi3)]
       _ = (G12 * sq (phi1 - phi2) + G23 * sq (phi2 - phi3)) + G31 * sq (phi3 - phi1) := by
-          rw [m40_delta_branch_pair G23 phi2 phi3,
+          rw [kronYd_delta_branch_pair G23 phi2 phi3,
               add_comm ((G31 * (phi1 - phi3)) * phi1) ((G31 * (phi3 - phi1)) * phi3),
-              m40_delta_branch_pair G31 phi3 phi1,
+              kronYd_delta_branch_pair G31 phi3 phi1,
               ← add_assoc (G12 * sq (phi1 - phi2)) (G23 * sq (phi2 - phi3)) (G31 * sq (phi3 - phi1))]
   exact ⟨h_i1, h_i2, h_i3, h_diss⟩
 
@@ -9419,7 +9419,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
       _ = (G1 * P + G2 * P) + G3 * P := by rw [add_mul (G1 + G2) G3 P, add_mul G1 G2 P]
       _ = (R_loop * R23 + R_loop * R31) + R_loop * R12 := by rw [hG1_P, hG2_P, hG3_P]
       _ = R_loop * ((R23 + R31) + R12) := by rw [← mul_add R_loop R23 R31, ← mul_add R_loop (R23 + R31) R12]
-      _ = R_loop * R_loop := by rw [m40_three_sum_cycle1 R12 R23 R31]
+      _ = R_loop * R_loop := by rw [kronYd_three_sum_cycle1 R12 R23 R31]
   have h_rec12 : (G1 * G2) / ((G1 + G2) + G3) = inv R12 := by
     apply Eq.symm
     apply (eq_div_iff_mul_eq hG_sum_ne).mpr
@@ -9572,7 +9572,7 @@ theorem emergent_delta_to_wye_resistance_synthesis
 
 /-! ### 40.3 General `N`-Terminal Kron Star-Mesh Schur Complement Elimination & Cauchy-Lagrange Identity -/
 
-theorem m40_n_star_kcl_expand (N : Nat) (g phi : Fin N → F) (phi0 : F) :
+theorem kronYd_n_star_kcl_expand (N : Nat) (g phi : Fin N → F) (phi0 : F) :
     finSum N (fun k => g k * (phi k - phi0)) =
       finSum N (fun k => g k * phi k) - (finSum N g) * phi0 := by
   calc finSum N (fun k => g k * (phi k - phi0))
@@ -9613,10 +9613,10 @@ theorem emergent_n_port_kron_star_mesh_invariance
         phi0 = finSum N (fun k => g k * phi k) / G_sum := by
     constructor
     · intro h
-      rw [m40_n_star_kcl_expand N g phi phi0] at h
+      rw [kronYd_n_star_kcl_expand N g phi phi0] at h
       exact (eq_div_iff_mul_eq hG_sum).mpr (sub_eq_zero_iff.mp h).symm
     · intro h
-      rw [m40_n_star_kcl_expand N g phi phi0]
+      rw [kronYd_n_star_kcl_expand N g phi phi0]
       exact sub_eq_zero_iff.mpr ((eq_div_iff_mul_eq hG_sum).mp h).symm
   refine ⟨h_kcl_iff, ?_⟩
   intro h_kcl
@@ -9711,7 +9711,7 @@ theorem emergent_n_port_kron_star_mesh_invariance
           apply finSum_congr
           intro j
           rw [mul_comm (g j) (g i)]
-          exact m40_delta_branch_pair ((g i * g j) / G_sum) (phi i) (phi j)
+          exact kronYd_delta_branch_pair ((g i * g j) / G_sum) (phi i) (phi j)
   exact ⟨h_curr, h_diss⟩
 
 /-- **Theorem 40.4 (`emergent_n_port_kron_variational_schur_minimum`)**:
@@ -9796,12 +9796,12 @@ theorem emergent_n_port_kron_variational_schur_minimum
 
 /-- Abstract order-clamping relation `fz = max(m, z)` over `OrderedField F`
     (usable both with explicit `maxF` under `[DecidableRel]` and `[DecidableRel]`-free over `Fin V`). -/
-def m40_IsClamped (m z fz : F) : Prop :=
+def kronYd_IsClamped (m z fz : F) : Prop :=
   (m ≤ z ∧ fz = z) ∨ (z < m ∧ fz = m)
 
-theorem m40_maxF_is_clamped [DecidableRel (fun a b : F => a < b)] (m z : F) :
-    m40_IsClamped m z (maxF m z) := by
-  unfold m40_IsClamped maxF
+theorem kronYd_maxF_is_clamped [DecidableRel (fun a b : F => a < b)] (m z : F) :
+    kronYd_IsClamped m z (maxF m z) := by
+  unfold kronYd_IsClamped maxF
   by_cases h : m < z
   · rw [if_pos h]
     exact Or.inl ⟨le_of_lt h, rfl⟩
@@ -9812,17 +9812,17 @@ theorem m40_maxF_is_clamped [DecidableRel (fun a b : F => a < b)] (m z : F) :
       rw [heq]
       exact Or.inl ⟨le_refl m, rfl⟩
 
-theorem m40_clamped_at_self {m fm : F} (h : m40_IsClamped m m fm) : fm = m := by
+theorem kronYd_clamped_at_self {m fm : F} (h : kronYd_IsClamped m m fm) : fm = m := by
   cases h with
   | inl hl => exact hl.2
   | inr hr => exact hr.2
 
-theorem m40_clamped_of_le {m z fz : F} (h : m40_IsClamped m z fz) (hle : m ≤ z) : fz = z := by
+theorem kronYd_clamped_of_le {m z fz : F} (h : kronYd_IsClamped m z fz) (hle : m ≤ z) : fz = z := by
   cases h with
   | inl hl => exact hl.2
   | inr hr => exact False.elim ((hyst_not_lt_iff_le.mpr hle) hr.1)
 
-theorem m40_le_of_clamped_eq {m z fz : F} (h : m40_IsClamped m z fz) (heq : fz = z) : m ≤ z := by
+theorem kronYd_le_of_clamped_eq {m z fz : F} (h : kronYd_IsClamped m z fz) (heq : fz = z) : m ≤ z := by
   cases h with
   | inl hl => exact hl.1
   | inr hr =>
@@ -9833,8 +9833,8 @@ theorem m40_le_of_clamped_eq {m z fz : F} (h : m40_IsClamped m z fz) (heq : fz =
 
 /-- Pointwise co-monotonicity of `(z ↦ max(m, z))` and `(z ↦ z - max(m, z))`:
     `0 ≤ (fx - fy) * ((x - y) - (fx - fy))` for all `x, y, m : F`. -/
-theorem m40_clamped_comonotone_prod_nonneg {m x y fx fy : F}
-    (hx : m40_IsClamped m x fx) (hy : m40_IsClamped m y fy) :
+theorem kronYd_clamped_comonotone_prod_nonneg {m x y fx fy : F}
+    (hx : kronYd_IsClamped m x fx) (hy : kronYd_IsClamped m y fy) :
     (0 : F) ≤ (fx - fy) * ((x - y) - (fx - fy)) := by
   cases hx with
   | inl hx_ge =>
@@ -9868,8 +9868,8 @@ theorem m40_clamped_comonotone_prod_nonneg {m x y fx fy : F}
       rw [hx_lt.2, hy_lt.2, sub_self, zero_mul]
       exact le_refl 0
 
-theorem m40_clamped_sq_diff_decomp {m x y fx fy : F}
-    (hx : m40_IsClamped m x fx) (hy : m40_IsClamped m y fy) :
+theorem kronYd_clamped_sq_diff_decomp {m x y fx fy : F}
+    (hx : kronYd_IsClamped m x fx) (hy : kronYd_IsClamped m y fy) :
     (sq (x - y) - sq (fx - fy) =
       sq ((x - y) - (fx - fy)) +
       ((fx - fy) * ((x - y) - (fx - fy)) + (fx - fy) * ((x - y) - (fx - fy)))) ∧
@@ -9879,7 +9879,7 @@ theorem m40_clamped_sq_diff_decomp {m x y fx fy : F}
   let dh := (x - y) - (fx - fy)
   have h_exp : sq (x - y) - sq df = sq dh + (df * dh + df * dh) :=
     _root_.AxiomaticCircuits.shared_468_sq_diff_expand df (x - y)
-  have h_prod : (0 : F) ≤ df * dh := m40_clamped_comonotone_prod_nonneg hx hy
+  have h_prod : (0 : F) ≤ df * dh := kronYd_clamped_comonotone_prod_nonneg hx hy
   have h_dh_bound : sq dh ≤ (x - y) * dh := by
     apply hyst_sub_nonneg_iff.mp
     have h_split : (x - y) * dh - sq dh = df * dh := by
@@ -9914,21 +9914,21 @@ theorem emergent_maxF_truncation_one_lipschitz
     (sq (maxF m x - maxF m y) ≤ sq (x - y)) ∧
     (((x < m ∧ m ≤ y) ∨ (y < m ∧ m ≤ x)) →
       sq (maxF m x - maxF m y) < sq (x - y)) := by
-  have hx := m40_maxF_is_clamped m x
-  have hy := m40_maxF_is_clamped m y
-  have h_dec := m40_clamped_sq_diff_decomp hx hy
+  have hx := kronYd_maxF_is_clamped m x
+  have hy := kronYd_maxF_is_clamped m y
+  have h_dec := kronYd_clamped_sq_diff_decomp hx hy
   refine ⟨h_dec.2.2, ?_⟩
   intro h_cross
   apply lt_of_sub_pos
   rw [h_dec.1]
-  have h_prod := m40_clamped_comonotone_prod_nonneg hx hy
+  have h_prod := kronYd_clamped_comonotone_prod_nonneg hx hy
   have h_dh_ne : (x - y) - (maxF m x - maxF m y) ≠ 0 := by
     cases h_cross with
     | inl hxy =>
       have hfx : maxF m x = m := by
         unfold maxF
         rw [if_neg (hyst_not_lt_iff_le.mpr (le_of_lt hxy.1))]
-      have hfy : maxF m y = y := m40_clamped_of_le hy hxy.2
+      have hfy : maxF m y = y := kronYd_clamped_of_le hy hxy.2
       rw [hfx, hfy]
       have h_id : (x - y) - (m - y) = x - m := by
         calc (x - y) - (m - y)
@@ -9940,7 +9940,7 @@ theorem emergent_maxF_truncation_one_lipschitz
       rw [hxm] at hxy
       exact OrderedField.lt_irrefl m hxy.1
     | inr hyx =>
-      have hfx : maxF m x = x := m40_clamped_of_le hx hyx.2
+      have hfx : maxF m x = x := kronYd_clamped_of_le hx hyx.2
       have hfy : maxF m y = m := by
         unfold maxF
         rw [if_neg (hyst_not_lt_iff_le.mpr (le_of_lt hyx.1))]
@@ -9954,13 +9954,13 @@ theorem emergent_maxF_truncation_one_lipschitz
   exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h_dh_ne) (add_nonneg h_prod h_prod)
 
 /-- `[DecidableRel]`-free constructive existence of a clamped vector on `Fin n` (zero `Classical.choice`!). -/
-theorem m40_exists_clamped_vec :
+theorem kronYd_exists_clamped_vec :
     ∀ (n : Nat) (m : F) (phi : Fin n → F),
-      ∃ phi_c : Fin n → F, ∀ v : Fin n, m40_IsClamped m (phi v) (phi_c v)
+      ∃ phi_c : Fin n → F, ∀ v : Fin n, kronYd_IsClamped m (phi v) (phi_c v)
   | 0, _, phi =>
     ⟨phi, fun v => False.elim (by cases v.isLt)⟩
   | n + 1, m, phi => by
-    cases m40_exists_clamped_vec n m (fun i => phi (castSuccFin i)) with
+    cases kronYd_exists_clamped_vec n m (fun i => phi (castSuccFin i)) with
     | intro phi_init h_init =>
       cases OrderedField.lt_trichotomy (phi (lastFin n)) m with
       | inl h_lt =>
@@ -10014,7 +10014,7 @@ theorem m40_exists_clamped_vec :
 
 /-! ### 40.5 Discrete Green-Gauss Unit-Dipole Algebra & Metric Space Axioms -/
 
-theorem m40_dot_unit_dipole {V : Nat} (psi : Fin V → F) (a b : Fin V) :
+theorem kronYd_dot_unit_dipole {V : Nat} (psi : Fin V → F) (a b : Fin V) :
     dot psi (fun v => (if a = v then (1 : F) else 0) - (if b = v then (1 : F) else 0)) =
       psi a - psi b := by
   unfold dot
@@ -10032,14 +10032,14 @@ theorem m40_dot_unit_dipole {V : Nat} (psi : Fin V → F) (a b : Fin V) :
 
 
 
-theorem m40_ite_neg (p : Prop) [inst : Decidable p] (a : F) :
+theorem kronYd_ite_neg (p : Prop) [inst : Decidable p] (a : F) :
     (if p then -a else (0 : F)) = -(if p then a else 0) := by
   cases inst with
   | isFalse _ => exact (neg_zero (F := F)).symm
   | isTrue _  => rfl
 
 omit [OrderedField F] in
-theorem m40_ite_zero [NonOrderedField F] (p : Prop) [inst : Decidable p] :
+theorem kronYd_ite_zero [NonOrderedField F] (p : Prop) [inst : Decidable p] :
     (if p then (0 : F) else 0) = 0 := by
   cases inst with
   | isFalse _ => rfl
@@ -10047,7 +10047,7 @@ theorem m40_ite_zero [NonOrderedField F] (p : Prop) [inst : Decidable p] :
 
 
 
-theorem m40_divergence_neg {V E : Nat}
+theorem kronYd_divergence_neg {V E : Nat}
     (G : CircuitGraph V E) (i : Fin E → F) (v : Fin V) :
     divergence G (fun e => -(i e)) v = -(divergence G i v) := by
   unfold divergence
@@ -10058,11 +10058,11 @@ theorem m40_divergence_neg {V E : Nat}
           -((if G.src e = v then i e else 0) - (if G.dst e = v then i e else 0))) := by
         apply finSum_congr
         intro e
-        rw [m40_ite_neg (G.src e = v) (i e), m40_ite_neg (G.dst e = v) (i e),
+        rw [kronYd_ite_neg (G.src e = v) (i e), kronYd_ite_neg (G.dst e = v) (i e),
             _root_.AxiomaticCircuits.shared_20_neg_sub_neg]
     _ = -(divergence G i v) := finSum_neg E _
 
-theorem m40_divergence_zero {V E : Nat} (G : CircuitGraph V E) (v : Fin V) :
+theorem kronYd_divergence_zero {V E : Nat} (G : CircuitGraph V E) (v : Fin V) :
     divergence G (fun _ => (0 : F)) v = 0 := by
   unfold divergence
   calc finSum E (fun e =>
@@ -10070,11 +10070,11 @@ theorem m40_divergence_zero {V E : Nat} (G : CircuitGraph V E) (v : Fin V) :
     _ = finSum E (fun _ => (0 : F)) := by
         apply finSum_congr
         intro e
-        rw [m40_ite_zero (G.src e = v), m40_ite_zero (G.dst e = v), sub_self]
+        rw [kronYd_ite_zero (G.src e = v), kronYd_ite_zero (G.dst e = v), sub_self]
     _ = 0 := finSum_zero E
 
 
-theorem m40_coboundary_neg {V E : Nat}
+theorem kronYd_coboundary_neg {V E : Nat}
     (G : CircuitGraph V E) (phi : Fin V → F) (e : Fin E) :
     coboundary G (fun v => -(phi v)) e = -(coboundary G phi e) := by
   unfold coboundary
@@ -10132,7 +10132,7 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
   have h_energy : phi_ab a - phi_ab b = finSum E (fun e => R e * sq (i_ab e)) := by
     calc phi_ab a - phi_ab b
       _ = dot phi_ab (fun v => (if a = v then (1 : F) else 0) - (if b = v then (1 : F) else 0)) :=
-          (m40_dot_unit_dipole phi_ab a b).symm
+          (kronYd_dot_unit_dipole phi_ab a b).symm
       _ = dot phi_ab (divergence G i_ab) :=
           finSum_congr (fun v => by rw [h_kcl_ab v])
       _ = dot (coboundary G phi_ab) i_ab := (discrete_green_gauss G phi_ab i_ab).symm
@@ -10154,7 +10154,7 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
     have h1 : phi_ab' a - phi_ab' b = finSum E (fun e => (R e * i_ab' e) * i_ab e) := by
       calc phi_ab' a - phi_ab' b
         _ = dot phi_ab' (fun v => (if a = v then (1 : F) else 0) - (if b = v then (1 : F) else 0)) :=
-            (m40_dot_unit_dipole phi_ab' a b).symm
+            (kronYd_dot_unit_dipole phi_ab' a b).symm
         _ = dot phi_ab' (divergence G i_ab) := finSum_congr (fun v => by rw [h_kcl_ab v])
         _ = dot (coboundary G phi_ab') i_ab := (discrete_green_gauss G phi_ab' i_ab).symm
         _ = finSum E (fun e => (R e * i_ab' e) * i_ab e) :=
@@ -10162,7 +10162,7 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
     have h2 : phi_ab a - phi_ab b = finSum E (fun e => (R e * i_ab e) * i_ab' e) := by
       calc phi_ab a - phi_ab b
         _ = dot phi_ab (fun v => (if a = v then (1 : F) else 0) - (if b = v then (1 : F) else 0)) :=
-            (m40_dot_unit_dipole phi_ab a b).symm
+            (kronYd_dot_unit_dipole phi_ab a b).symm
         _ = dot phi_ab (divergence G i_ab') := finSum_congr (fun v => by rw [h_kcl' v])
         _ = dot (coboundary G phi_ab) i_ab' := (discrete_green_gauss G phi_ab i_ab').symm
         _ = finSum E (fun e => (R e * i_ab e) * i_ab' e) :=
@@ -10184,7 +10184,7 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
       rw [hab, sub_self]
     refine ⟨h_zero_drop, h_energy.symm.trans h_zero_drop, ?_⟩
     intro v
-    rw [m40_divergence_zero, hab, sub_self]
+    rw [kronYd_divergence_zero, hab, sub_self]
   have h_sep :
       (∀ e : Fin E, (0 : F) < R e) → (phi_ab a - phi_ab b = 0 ↔ a = b) := by
     intro hR_pos
@@ -10207,7 +10207,7 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
               apply finSum_congr
               intro e
               rw [h_i0 e]
-          _ = 0 := m40_divergence_zero G a
+          _ = 0 := kronYd_divergence_zero G a
       have h_kcl_a := h_kcl_ab a
       rw [h_div_a, if_pos rfl] at h_kcl_a
       cases (inferInstance : Decidable (b = a)) with
@@ -10219,13 +10219,13 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
       rw [hab, sub_self]
   have h_neg_ohm : ∀ e : Fin E, R e * (-(i_ab e)) = coboundary G (fun v => -(phi_ab v)) e := by
     intro e
-    rw [mul_neg, h_ohm_ab e, m40_coboundary_neg]
+    rw [mul_neg, h_ohm_ab e, kronYd_coboundary_neg]
   have h_neg_kcl :
       ∀ v : Fin V,
         divergence G (fun e => -(i_ab e)) v =
           (if b = v then (1 : F) else 0) - (if a = v then (1 : F) else 0) := by
     intro v
-    rw [m40_divergence_neg, h_kcl_ab v, neg_sub]
+    rw [kronYd_divergence_neg, h_kcl_ab v, neg_sub]
   have h_neg_drop : (-(phi_ab b)) - (-(phi_ab a)) = phi_ab a - phi_ab b := by
     rw [sub_eq_add_neg (-(phi_ab b)) (-(phi_ab a)), neg_neg, add_comm, ← sub_eq_add_neg]
   have h_symm_all :
@@ -10239,7 +10239,7 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
       have h1 : phi_ba b - phi_ba a = finSum E (fun e => (R e * i_ba e) * (-(i_ab e))) := by
         calc phi_ba b - phi_ba a
           _ = dot phi_ba (fun v => (if b = v then (1 : F) else 0) - (if a = v then (1 : F) else 0)) :=
-              (m40_dot_unit_dipole phi_ba b a).symm
+              (kronYd_dot_unit_dipole phi_ba b a).symm
           _ = dot phi_ba (divergence G (fun e => -(i_ab e))) :=
               finSum_congr (fun v => by rw [h_neg_kcl v])
           _ = dot (coboundary G phi_ba) (fun e => -(i_ab e)) :=
@@ -10251,7 +10251,7 @@ theorem emergent_effective_resistance_metric_axioms {V E : Nat}
         calc (-(phi_ab b)) - (-(phi_ab a))
           _ = dot (fun v => -(phi_ab v))
                 (fun v => (if b = v then (1 : F) else 0) - (if a = v then (1 : F) else 0)) :=
-              (m40_dot_unit_dipole (fun v => -(phi_ab v)) b a).symm
+              (kronYd_dot_unit_dipole (fun v => -(phi_ab v)) b a).symm
           _ = dot (fun v => -(phi_ab v)) (divergence G i_ba) :=
               finSum_congr (fun v => by rw [h_kcl_ba v])
           _ = dot (coboundary G (fun v => -(phi_ab v))) i_ba :=
@@ -10313,7 +10313,7 @@ theorem emergent_cross_dipole_reciprocity_and_thomson_bound {V E : Nat}
       _ = dot phi_ab (divergence G i_bc) := discrete_green_gauss G phi_ab i_bc
       _ = dot phi_ab (fun v => (if b = v then (1 : F) else 0) - (if c = v then (1 : F) else 0)) :=
           finSum_congr (fun v => by rw [h_kcl_bc v])
-      _ = phi_ab b - phi_ab c := m40_dot_unit_dipole phi_ab b c
+      _ = phi_ab b - phi_ab c := kronYd_dot_unit_dipole phi_ab b c
   have h_cross_bc : finSum E (fun e => R e * (i_ab e * i_bc e)) = phi_bc a - phi_bc b := by
     calc finSum E (fun e => R e * (i_ab e * i_bc e))
       _ = finSum E (fun e => (R e * i_bc e) * i_ab e) := by
@@ -10325,7 +10325,7 @@ theorem emergent_cross_dipole_reciprocity_and_thomson_bound {V E : Nat}
       _ = dot phi_bc (divergence G i_ab) := discrete_green_gauss G phi_bc i_ab
       _ = dot phi_bc (fun v => (if a = v then (1 : F) else 0) - (if b = v then (1 : F) else 0)) :=
           finSum_congr (fun v => by rw [h_kcl_ab v])
-      _ = phi_bc a - phi_bc b := m40_dot_unit_dipole phi_bc a b
+      _ = phi_bc a - phi_bc b := kronYd_dot_unit_dipole phi_bc a b
   have h_div_sum :
       ∀ v : Fin V,
         divergence G (fun e => i_ab e + i_bc e) v =
@@ -10359,7 +10359,7 @@ theorem emergent_cross_dipole_reciprocity_and_thomson_bound {V E : Nat}
       phi_ac a - phi_ac c ≤ finSum E (fun e => R e * sq (i_ab e + i_bc e)) := by
     rw [h_rac]
     apply hyst_sub_nonneg_iff.mp
-    rw [_root_.AxiomaticCircuits.m24_thomson_pythagorean_identity G R i_ac (fun e => i_ab e + i_bc e) phi_ac
+    rw [_root_.AxiomaticCircuits.jos_thomson_pythagorean_identity G R i_ac (fun e => i_ab e + i_bc e) phi_ac
       h_ohm_ac (fun w => (h_div_sum w).trans (h_kcl_ac w).symm)]
     exact finSum_nonneg E _ (fun e => mul_nonneg (hR_nonneg e) (sq_nonneg _))
   exact ⟨⟨h_cross_ab, h_cross_ab.symm.trans h_cross_bc⟩, h_div_sum, h_expand_sum, h_thom⟩
@@ -10400,10 +10400,10 @@ theorem emergent_unit_dipole_harmonic_potential_bounds {V E : Nat}
       hyst_sub_nonneg_iff.mp
         (emergent_effective_resistance_metric_axioms G R x y phi_xy i_xy
           hR_nonneg h_ohm_xy h_kcl_xy).1.2
-    cases m40_exists_clamped_vec V (phi_xy y) phi_xy with
+    cases kronYd_exists_clamped_vec V (phi_xy y) phi_xy with
     | intro phi_c h_clamp =>
-      have h_cy : phi_c y = phi_xy y := m40_clamped_at_self (h_clamp y)
-      have h_cx : phi_c x = phi_xy x := m40_clamped_of_le (h_clamp x) h_yx_le
+      have h_cy : phi_c y = phi_xy y := kronYd_clamped_at_self (h_clamp y)
+      have h_cx : phi_c x = phi_xy x := kronYd_clamped_of_le (h_clamp x) h_yx_le
       let dphi : Fin V → F := fun v => phi_xy v - phi_c v
       have h_orth_xy : finSum E (fun e => coboundary G dphi e * i_xy e) = 0 := by
         calc finSum E (fun e => coboundary G dphi e * i_xy e)
@@ -10411,7 +10411,7 @@ theorem emergent_unit_dipole_harmonic_potential_bounds {V E : Nat}
           _ = dot dphi (divergence G i_xy) := discrete_green_gauss G dphi i_xy
           _ = dot dphi (fun v => (if x = v then (1 : F) else 0) - (if y = v then (1 : F) else 0)) :=
               finSum_congr (fun v => by rw [h_kcl_xy v])
-          _ = dphi x - dphi y := m40_dot_unit_dipole dphi x y
+          _ = dphi x - dphi y := kronYd_dot_unit_dipole dphi x y
           _ = 0 := by
               show (phi_xy x - phi_c x) - (phi_xy y - phi_c y) = 0
               rw [h_cx, h_cy, sub_self, sub_self, sub_self]
@@ -10423,7 +10423,7 @@ theorem emergent_unit_dipole_harmonic_potential_bounds {V E : Nat}
             coboundary G dphi e =
               (phi_xy (G.src e) - phi_xy (G.dst e)) - (phi_c (G.src e) - phi_c (G.dst e)) :=
           _root_.AxiomaticCircuits.shared_795_coboundary_sub G phi_xy phi_c e
-        have h_dec := (m40_clamped_sq_diff_decomp
+        have h_dec := (kronYd_clamped_sq_diff_decomp
           (h_clamp (G.src e)) (h_clamp (G.dst e))).2.1
         rw [← h_dh_eq] at h_dec
         have h_dz : phi_xy (G.src e) - phi_xy (G.dst e) = R e * i_xy e := (h_ohm_xy e).symm
@@ -10455,7 +10455,7 @@ theorem emergent_unit_dipole_harmonic_potential_bounds {V E : Nat}
       have h_pair_yz : dphi y - dphi z = 0 := by
         calc dphi y - dphi z
           _ = dot dphi (fun v => (if y = v then (1 : F) else 0) - (if z = v then (1 : F) else 0)) :=
-              (m40_dot_unit_dipole dphi y z).symm
+              (kronYd_dot_unit_dipole dphi y z).symm
           _ = dot dphi (divergence G i_yz) := finSum_congr (fun v => by rw [h_kcl_yz v])
           _ = dot (coboundary G dphi) i_yz := (discrete_green_gauss G dphi i_yz).symm
           _ = finSum E (fun _ => (0 : F)) :=
@@ -10468,7 +10468,7 @@ theorem emergent_unit_dipole_harmonic_potential_bounds {V E : Nat}
         rw [h_dy0, sub_eq_add_neg 0 (dphi z), zero_add] at h_pair_yz
         have h_dphi_z : dphi z = 0 := eq_zero_of_neg_eq_zero h_pair_yz
         exact (sub_eq_zero_iff.mp h_dphi_z).symm
-      exact m40_le_of_clamped_eq (h_clamp z) h_dz0
+      exact kronYd_le_of_clamped_eq (h_clamp z) h_dz0
   refine ⟨fun i_bc h_kcl_bc => h_sink_min h_ohm_ab h_kcl_ab h_kcl_bc, ?_⟩
   intro i_ac h_kcl_ac
   have h_sym := (emergent_effective_resistance_metric_axioms G R a b phi_ab i_ab
@@ -10516,7 +10516,7 @@ theorem emergent_effective_resistance_triangle_inequality {V E : Nat}
   have h_ca_bound : phi_ab c ≤ phi_ab a := h_harm.2 i_ac h_kcl_ac
   have h_rac := (emergent_effective_resistance_metric_axioms G R a c phi_ac i_ac
     hR_nonneg h_ohm_ac h_kcl_ac).1.1
-  have h_pyth := _root_.AxiomaticCircuits.m24_thomson_pythagorean_identity G R i_ac (fun e => i_ab e + i_bc e) phi_ac
+  have h_pyth := _root_.AxiomaticCircuits.jos_thomson_pythagorean_identity G R i_ac (fun e => i_ab e + i_bc e) phi_ac
     h_ohm_ac (fun w => (h_rec.2.1 w).trans (h_kcl_ac w).symm)
   rw [← h_rac, h_rec.2.2.1] at h_pyth
   have h_defect :
@@ -10667,7 +10667,7 @@ def pvOptoEntropyProd (E_ph q_e v dN Q_nonrad T_cell T_sun : F) : F :=
 
 
 
-theorem m41_nonneg_of_mul_nonneg_right {a b : F} (hab : (0 : F) ≤ a * b) (hb : (0 : F) < b) :
+theorem pvPn_nonneg_of_mul_nonneg_right {a b : F} (hab : (0 : F) ≤ a * b) (hb : (0 : F) < b) :
     (0 : F) ≤ a := by
   have hinv : (0 : F) ≤ inv b := le_of_lt (inv_pos hb)
   have hm : (0 : F) ≤ (a * b) * inv b := mul_nonneg hab hinv
@@ -10679,7 +10679,7 @@ theorem m41_nonneg_of_mul_nonneg_right {a b : F} (hab : (0 : F) ≤ a * b) (hb :
 
 
 
-theorem m41_exp_pos_of_hom {exp : F → F}
+theorem pvPn_exp_pos_of_hom {exp : F → F}
     (h_zero : exp 0 = 1) (h_add : ∀ a b : F, exp (a + b) = exp a * exp b) (u : F) :
     (0 : F) < exp u := by
   have h_prod_one : exp (u / 2) * exp (-(u / 2)) = 1 := by
@@ -10694,7 +10694,7 @@ theorem m41_exp_pos_of_hom {exp : F → F}
   rw [h_sq]
   exact sq_pos_of_ne_zero h_half_ne
 
-theorem m41_pvLoadCurrent_diff (i_D : F → F) (G_sh I_ph v1 v2 : F) :
+theorem pvPn_pvLoadCurrent_diff (i_D : F → F) (G_sh I_ph v1 v2 : F) :
     pvLoadCurrent i_D G_sh I_ph v1 - pvLoadCurrent i_D G_sh I_ph v2 =
       (i_D v2 - i_D v1) + G_sh * (v2 - v1) := by
   unfold pvLoadCurrent
@@ -10731,7 +10731,7 @@ theorem emergent_dark_photodiode_zero_harvesting {i_D : F → F} {G_sh : F}
     exact zero_mul _
   · intro v
     rw [h_dark_id v]
-    exact m41_neg_nonpos_of_nonneg (add_nonneg (diode_nonneg_power hd v) (mul_nonneg hG (sq_nonneg v)))
+    exact pvPn_neg_nonpos_of_nonneg (add_nonneg (diode_nonneg_power hd v) (mul_nonneg hG (sq_nonneg v)))
   · intro v hv
     rw [h_dark_id v]
     exact _root_.AxiomaticCircuits.shared_284_p08_neg_lt_zero_of_pos
@@ -10751,7 +10751,7 @@ theorem emergent_pv_load_current_strict_anti {i_D : F → F} {G_sh : F}
     rw [hd.zero_bias, mul_zero, add_zero, sub_zero]
   · intro v1 v2 hlt
     apply lt_of_sub_pos
-    rw [m41_pvLoadCurrent_diff]
+    rw [pvPn_pvLoadCurrent_diff]
     have h_diode : (0 : F) < i_D v2 - i_D v1 := sub_pos_of_lt (hd.strict_mono v1 v2 hlt)
     have h_shunt : (0 : F) ≤ G_sh * (v2 - v1) := mul_nonneg hG (le_of_lt (sub_pos_of_lt hlt))
     exact add_pos_of_pos_of_nonneg h_diode h_shunt
@@ -11015,7 +11015,7 @@ theorem emergent_pv_mpp_bregman_quadratic_identity
   have h_diff_split :
       pvLoadCurrent i_D G_sh I_ph v_mpp - pvLoadCurrent i_D G_sh I_ph v =
         ((i_D v - i_D v_mpp) - (v - v_mpp) * g_D_tan) + (v - v_mpp) * (g_D_tan + G_sh) := by
-    rw [m41_pvLoadCurrent_diff, mul_add (v - v_mpp) g_D_tan G_sh,
+    rw [pvPn_pvLoadCurrent_diff, mul_add (v - v_mpp) g_D_tan G_sh,
         ← add_assoc ((i_D v - i_D v_mpp) - (v - v_mpp) * g_D_tan),
         sub_add_cancel, mul_comm (v - v_mpp) G_sh]
   have h_quad_combine : ∀ G_tot : F,
@@ -11199,7 +11199,7 @@ theorem emergent_shockley_supporting_tangent_inequality
     (v0 v : F) :
     (v - v0) * shockleyTangentConductance Is vt_inv exp v0 ≤
       shockleyCurrent Is vt_inv exp v - shockleyCurrent Is vt_inv exp v0 := by
-  have hexp0_pos : (0 : F) < exp (v0 * vt_inv) := m41_exp_pos_of_hom h_zero h_add (v0 * vt_inv)
+  have hexp0_pos : (0 : F) < exp (v0 * vt_inv) := pvPn_exp_pos_of_hom h_zero h_add (v0 * vt_inv)
   have h_scale_pos : (0 : F) < Is * exp (v0 * vt_inv) := OrderedField.mul_pos hIs hexp0_pos
   let x : F := (v - v0) * vt_inv
   have hx_le : x ≤ exp x - 1 := by
@@ -11237,7 +11237,7 @@ theorem emergent_shockley_supporting_tangent_inequality
               exp (v * vt_inv) - exp (v0 * vt_inv) := by
             calc (exp (v * vt_inv) - 1) - (exp (v0 * vt_inv) - 1)
               _ = ((exp (v * vt_inv) - 1) + 1) - exp (v0 * vt_inv) :=
-                  m41_sub_sub_eq_add_sub (exp (v * vt_inv) - 1) (exp (v0 * vt_inv)) 1
+                  pvPn_sub_sub_eq_add_sub (exp (v * vt_inv) - 1) (exp (v0 * vt_inv)) 1
               _ = exp (v * vt_inv) - exp (v0 * vt_inv) := by rw [sub_add_cancel]
           rw [hc]
       _ = Is * (exp (v * vt_inv) - 1) - Is * (exp (v0 * vt_inv) - 1) := mul_sub Is _ _
@@ -11379,7 +11379,7 @@ theorem emergent_photonic_carnot_voc_bound
     mul_nonneg (le_of_lt hTcell) h2nd
   rw [h_gs] at h_TdS_nn
   have h_diff_nn : (0 : F) ≤ ((T_sun - T_cell) / T_sun) * E_ph - q_e * v :=
-    m41_nonneg_of_mul_nonneg_right h_TdS_nn hdN
+    pvPn_nonneg_of_mul_nonneg_right h_TdS_nn hdN
   have h_qv_le : q_e * v ≤ ((T_sun - T_cell) / T_sun) * E_ph :=
     hyst_sub_nonneg_iff.mp h_diff_nn
   have h_carnot_lt_one : (T_sun - T_cell) / T_sun < 1 := by
@@ -11551,7 +11551,7 @@ theorem emergent_electroluminescent_led_cooling_carnot_bound
       _ = (T_cell / T_hot) * (E_ph * dN_emit) - ((E_ph * dN_emit) - W_elec) := by
           rw [h_hot_term, mul_div_cancel_left ((E_ph * dN_emit) - W_elec) hTcell_ne]
       _ = ((T_cell / T_hot) * (E_ph * dN_emit) + W_elec) - (E_ph * dN_emit) :=
-          m41_sub_sub_eq_add_sub _ _ _
+          pvPn_sub_sub_eq_add_sub _ _ _
       _ = W_elec - ((E_ph * dN_emit) - (T_cell / T_hot) * (E_ph * dN_emit)) := by
           rw [add_comm ((T_cell / T_hot) * (E_ph * dN_emit)) W_elec,
               sub_eq_add_neg (W_elec + (T_cell / T_hot) * (E_ph * dN_emit)) (E_ph * dN_emit),
@@ -11570,7 +11570,7 @@ theorem emergent_electroluminescent_led_cooling_carnot_bound
       ∀ q_e v : F, W_elec = (q_e * v) * dN_emit → ((T_hot - T_cell) / T_hot) * E_ph ≤ q_e * v := by
     intro q_e v hW_eq
     apply hyst_sub_nonneg_iff.mp
-    apply m41_nonneg_of_mul_nonneg_right (b := dN_emit) _ hdN
+    apply pvPn_nonneg_of_mul_nonneg_right (b := dN_emit) _ hdN
     rw [sub_mul, ← hW_eq, mul_assoc ((T_hot - T_cell) / T_hot) E_ph dN_emit]
     exact h_TdS_nn
   have h_cop : ((E_ph * dN_emit) - W_elec) * (T_hot - T_cell) ≤ W_elec * T_cell := by
@@ -11590,7 +11590,7 @@ theorem emergent_electroluminescent_led_cooling_carnot_bound
             rw [sub_mul (E_ph * dN_emit) W_elec (T_hot - T_cell)]
         _ = (W_elec * T_cell + W_elec * (T_hot - T_cell)) -
               (E_ph * dN_emit) * (T_hot - T_cell) :=
-            m41_sub_sub_eq_add_sub _ _ _
+            pvPn_sub_sub_eq_add_sub _ _ _
         _ = W_elec * (T_cell + (T_hot - T_cell)) -
               (E_ph * dN_emit) * (T_hot - T_cell) := by
             rw [← mul_add W_elec T_cell (T_hot - T_cell)]
@@ -11610,18 +11610,18 @@ section MemcapacitorMeminductorPeriodicTableModule
 
 variable {F : Type u} [OrderedField F]
 
-/-! ### 42.0 Local Algebraic & Finite-Trajectory Helpers (`m42_*`) -/
+/-! ### 42.0 Local Algebraic & Finite-Trajectory Helpers (`memEl_*`) -/
 
 
 
 
 
-/-- Local helper (`m42_one_add_three`): `(1 : F) + 3 = 4`. -/
+/-- Local helper (`memEl_one_add_three`): `(1 : F) + 3 = 4`. -/
 theorem shared_242_one_add_three : (1 : F) + 3 = 4 := by
   rw [add_comm, _root_.AxiomaticCircuits.shared_547_three_add_one]
 
-/-- Local helper (`m42_four_sub_one`): `(4 : F) - 1 = 3`. -/
-theorem m42_four_sub_one : (4 : F) - 1 = 3 := by
+/-- Local helper (`memEl_four_sub_one`): `(4 : F) - 1 = 3`. -/
+theorem memEl_four_sub_one : (4 : F) - 1 = 3 := by
   rw [← _root_.AxiomaticCircuits.shared_547_three_add_one, add_sub_cancel]
 
 
@@ -11632,7 +11632,7 @@ theorem m42_four_sub_one : (4 : F) - 1 = 3 := by
 
 
 
-/-- Local helper (`m42_half_div_two`): `(a / 2) / 2 = a / 4`. -/
+/-- Local helper (`memEl_half_div_two`): `(a / 2) / 2 = a / 4`. -/
 theorem shared_956_half_div_two (a : F) : (a / 2) / 2 = a / 4 := by
   apply eq_of_mul_right_cancel four_ne_zero
   rw [div_mul_cancel a four_ne_zero, ← _root_.AxiomaticCircuits.shared_625_p09_two_mul_two,
@@ -11640,16 +11640,16 @@ theorem shared_956_half_div_two (a : F) : (a / 2) / 2 = a / 4 := by
       div_mul_cancel (a / 2) two_ne_zero,
       div_mul_cancel a two_ne_zero]
 
-/-- Local helper (`m42_half_mul_half`): `(a / 2) * (b / 2) = (a * b) / 4`. -/
-theorem m42_half_mul_half (a b : F) : (a / 2) * (b / 2) = (a * b) / 4 := by
+/-- Local helper (`memEl_half_mul_half`): `(a / 2) * (b / 2) = (a * b) / 4`. -/
+theorem memEl_half_mul_half (a b : F) : (a / 2) * (b / 2) = (a * b) / 4 := by
   apply eq_of_mul_right_cancel four_ne_zero
   rw [div_mul_cancel (a * b) four_ne_zero, ← _root_.AxiomaticCircuits.shared_625_p09_two_mul_two,
       mul_mul_mul_comm (a / 2) (b / 2) 2 2,
       div_mul_cancel a two_ne_zero,
       div_mul_cancel b two_ne_zero]
 
-/-- Local helper (`m42_half_diff_sq`): `(sq x1 - sq x0) / 2 = ((x1 + x0) / 2) * (x1 - x0)`. -/
-theorem m42_half_diff_sq (x0 x1 : F) :
+/-- Local helper (`memEl_half_diff_sq`): `(sq x1 - sq x0) / 2 = ((x1 + x0) / 2) * (x1 - x0)`. -/
+theorem memEl_half_diff_sq (x0 x1 : F) :
     (sq x1 - sq x0) / 2 = ((x1 + x0) / 2) * (x1 - x0) := by
   apply eq_of_mul_right_cancel two_ne_zero
   rw [div_mul_cancel _ two_ne_zero,
@@ -11707,7 +11707,7 @@ theorem emergent_naive_memcapacitor_step_discrepancy
       _ = ((S1 + S0) / 2) * ((sq q1 - sq q0) / 2) := by
           rw [div_eq_mul_inv, mul_assoc, ← div_eq_mul_inv]
       _ = ((S1 + S0) / 2) * (((q1 + q0) / 2) * (q1 - q0)) := by
-          rw [m42_half_diff_sq q0 q1]
+          rw [memEl_half_diff_sq q0 q1]
       _ = (((S1 + S0) / 2) * ((q1 + q0) / 2)) * (q1 - q0) :=
           (mul_assoc _ _ _).symm
   have h_term2 :
@@ -11939,7 +11939,7 @@ theorem emergent_naive_memcapacitor_free_energy_violation
   have h_dS2 : S s2 - S s1 = 3 * k_S := by
     show (S_base + k_S * sq (2 : F)) - (S_base + k_S * sq (1 : F)) = 3 * k_S
     rw [h_sq2, h_sq1, ← sub_add_sub_comm S_base S_base (k_S * 4) (k_S * 1),
-        sub_self, zero_add, ← mul_sub k_S 4 1, m42_four_sub_one, mul_comm]
+        sub_self, zero_add, ← mul_sub k_S 4 1, memEl_four_sub_one, mul_comm]
   have h_dS3 : S s3 - S s2 = -(3 * k_S) := by
     show S s1 - S s2 = -(3 * k_S)
     rw [← neg_sub (S s2) (S s1), h_dS2]
@@ -12125,7 +12125,7 @@ theorem emergent_memcapacitor_free_energy_gradient_and_positivity
                   ← div_eq_mul_inv (sq z1 - sq z0) 2]
           _ = (((sq z1 + sq z0) / 2) * ((q1 + q0) / 2)) * (q1 - q0) +
               (((sq q1 + sq q0) / 2) * ((z1 + z0) / 2)) * (z1 - z0) := by
-              rw [m42_half_diff_sq q0 q1, m42_half_diff_sq z0 z1,
+              rw [memEl_half_diff_sq q0 q1, memEl_half_diff_sq z0 z1,
                   ← mul_assoc ((sq z1 + sq z0) / 2) ((q1 + q0) / 2) (q1 - q0),
                   ← mul_assoc ((sq q1 + sq q0) / 2) ((z1 + z0) / 2) (z1 - z0)]
       calc ((ds * sq z1) * sq q1) / 2 - ((ds * sq z0) * sq q0) / 2
@@ -13068,7 +13068,7 @@ def pupinLoadingInductance (dR dG dL dC : F) : F :=
 
 
 
-theorem m43_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
+theorem heavTl_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
     a / b = c / d ↔ a * d = b * c := by
   constructor
   · intro h
@@ -13096,7 +13096,7 @@ theorem m43_div_eq_div_iff {a b c d : F} (hb : b ≠ 0) (hd : d ≠ 0) :
 
 
 
-theorem m43_pos_le_of_sq_le {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
+theorem heavTl_pos_le_of_sq_le {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
     (hsq : sq a ≤ sq b) : a ≤ b := by
   apply hyst_sub_nonneg_iff.mp
   have hsum_pos : (0 : F) < b + a := add_pos hb ha
@@ -13108,7 +13108,7 @@ theorem m43_pos_le_of_sq_le {a b : F} (ha : (0 : F) < a) (hb : (0 : F) < b)
 
 
 
-theorem m43_bilinear_plus_minus (A B X Y : F) :
+theorem heavTl_bilinear_plus_minus (A B X Y : F) :
     (A + B) * (X + Y) + (A - B) * (X - Y) = 2 * (A * X + B * Y) ∧
     (A - B) * (X + Y) + (A + B) * (X - Y) = 2 * (A * X - B * Y) := by
   let P := X + Y
@@ -13141,7 +13141,7 @@ theorem m43_bilinear_plus_minus (A B X Y : F) :
               ← mul_assoc B 2 Y, mul_comm B 2, mul_assoc 2 B Y]
       _ = 2 * (A * X - B * Y) := (mul_sub 2 (A * X) (B * Y)).symm
 
-theorem m43_div_sq_mul_cancel {Z0 : F} (hZ0 : Z0 ≠ 0) (dR i_bar : F) :
+theorem heavTl_div_sq_mul_cancel {Z0 : F} (hZ0 : Z0 ≠ 0) (dR i_bar : F) :
     (dR / sq Z0) * (Z0 * i_bar) = (dR * i_bar) / Z0 := by
   unfold sq
   rw [div_eq_mul_inv dR (Z0 * Z0), _root_.AxiomaticCircuits.shared_701_inv_mul hZ0 hZ0]
@@ -13221,19 +13221,19 @@ theorem emergent_lossy_telegrapher_riemann_coupling_identity
       _ = (dt * (dx_v - dR * i_bar)) / Z0 := by rw [h_faraday]
       _ = dt * ((dx_v - dR * i_bar) / Z0) := (_root_.AxiomaticCircuits.ord_mul_div_assoc dt _ Z0).symm
       _ = dt * (dx_v / Z0 - (dR * i_bar) / Z0) := by rw [_root_.AxiomaticCircuits.ord_div_sub_div_same]
-  have h_bilin := m43_bilinear_plus_minus dG (dR / sq Z0) v_bar (Z0 * i_bar)
+  have h_bilin := heavTl_bilinear_plus_minus dG (dR / sq Z0) v_bar (Z0 * i_bar)
   have h_loss_p :
       (dG + dR / sq Z0) * w_plus_bar + (dG - dR / sq Z0) * w_minus_bar =
         2 * (dG * v_bar + (dR * i_bar) / Z0) := by
     rw [hw_p_bar, hw_m_bar]
     unfold heavisideWavePlus heavisideWaveMinus
-    rw [h_bilin.1, m43_div_sq_mul_cancel hZ0_ne dR i_bar]
+    rw [h_bilin.1, heavTl_div_sq_mul_cancel hZ0_ne dR i_bar]
   have h_loss_m :
       (dG - dR / sq Z0) * w_plus_bar + (dG + dR / sq Z0) * w_minus_bar =
         2 * (dG * v_bar - (dR * i_bar) / Z0) := by
     rw [hw_p_bar, hw_m_bar]
     unfold heavisideWavePlus heavisideWaveMinus
-    rw [h_bilin.2, m43_div_sq_mul_cancel hZ0_ne dR i_bar]
+    rw [h_bilin.2, heavTl_div_sq_mul_cancel hZ0_ne dR i_bar]
   have h_evol_p :
       2 * dC * (w_plus_1 - w_plus_0) =
         dt * (2 * (dx_i + dx_v / Z0) -
@@ -13339,7 +13339,7 @@ theorem emergent_heaviside_zero_backscatter_iff
     · intro h
       exact h_cross_iff_sq.mpr (h_heav_iff_sq.mp h)
   have h_heav_iff_div : dR * dC = dL * dG ↔ dR / dL = dG / dC :=
-    (m43_div_eq_div_iff hdL_ne hdC_ne).symm
+    (heavTl_div_eq_div_iff hdL_ne hdC_ne).symm
   have h_active :
       ∀ w_plus_bar : F, w_plus_bar ≠ 0 →
         ((dG - dR / sq Z0) * w_plus_bar = 0 ↔ dR * dC = dL * dG) := by
@@ -13587,7 +13587,7 @@ theorem emergent_heaviside_energy_dissipation_diagonalization
             rw [_root_.AxiomaticCircuits.ord_div_add_div_same, ← mul_add dC (sq w_plus) (sq w_minus)]
         _ = dC * (sq (v + Z0 * i) + sq (v - Z0 * i)) :=
             div_mul_cancel _ four_ne_zero
-        _ = dC * (2 * (sq v + sq (Z0 * i))) := by rw [_root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram v (Z0 * i)]
+        _ = dC * (2 * (sq v + sq (Z0 * i))) := by rw [_root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram v (Z0 * i)]
         _ = 2 * (dC * (sq v + sq (Z0 * i))) := by
             rw [← mul_assoc dC 2 _, mul_comm dC 2, mul_assoc 2 dC _]
     exact h_lhs.trans h_rhs.symm
@@ -13598,7 +13598,7 @@ theorem emergent_heaviside_energy_dissipation_diagonalization
     have h2v : w_plus_bar + w_minus_bar = 2 * v_bar := _root_.AxiomaticCircuits.shared_718_sum_add_diff v_bar (Z0 * i_bar)
     have h2i : w_plus_bar - w_minus_bar = 2 * (Z0 * i_bar) := _root_.AxiomaticCircuits.shared_189_add_sub_sub_cancel v_bar (Z0 * i_bar)
     have h_par : sq (w_plus_bar + w_minus_bar) + sq (w_plus_bar - w_minus_bar) =
-        2 * (sq w_plus_bar + sq w_minus_bar) := _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram w_plus_bar w_minus_bar
+        2 * (sq w_plus_bar + sq w_minus_bar) := _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram w_plus_bar w_minus_bar
     have h_pol : sq (w_plus_bar + w_minus_bar) - sq (w_plus_bar - w_minus_bar) =
         4 * (w_plus_bar * w_minus_bar) := _root_.AxiomaticCircuits.shared_645_p01_add_sq_sub_sub_sq w_plus_bar w_minus_bar
     have h_sum_sq :
@@ -13997,7 +13997,7 @@ theorem emergent_heaviside_minimizes_spatial_wave_attenuation
       have h_ab : dR / (2 * Z0) = (dG * Z0) / 2 :=
         sub_eq_zero_iff.mp (_root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mp h_sq0)
       have h_cross : dR * 2 = (2 * Z0) * (dG * Z0) :=
-        (m43_div_eq_div_iff h2Z0_ne two_ne_zero).mp h_ab
+        (heavTl_div_eq_div_iff h2Z0_ne two_ne_zero).mp h_ab
       have h_rearr : (2 * Z0) * (dG * Z0) = (dG * sq Z0) * 2 := by
         unfold sq
         calc (2 * Z0) * (dG * Z0)
@@ -14017,7 +14017,7 @@ theorem emergent_heaviside_minimizes_spatial_wave_attenuation
           _ = (2 * dG) * (Z0 * Z0) := (mul_assoc 2 dG (Z0 * Z0)).symm
           _ = (2 * Z0) * (dG * Z0) := mul_mul_mul_comm 2 dG Z0 Z0
       have h_ab : dR / (2 * Z0) = (dG * Z0) / 2 :=
-        (m43_div_eq_div_iff h2Z0_ne two_ne_zero).mpr h_cross
+        (heavTl_div_eq_div_iff h2Z0_ne two_ne_zero).mpr h_cross
       apply sub_eq_zero_iff.mp
       rw [h_gap, h_ab, sub_self]
       exact _root_.AxiomaticCircuits.shared_446_p01_sq_eq_zero_iff.mpr rfl
@@ -14052,7 +14052,7 @@ theorem emergent_heaviside_minimizes_spatial_wave_attenuation
     have h_opt_val : spatialWaveAtten dR dG Z_opt = dG * Z_opt := by
       unfold spatialWaveAtten
       have h_first : dR / (2 * Z_opt) = (dG * Z_opt) / 2 := by
-        apply (m43_div_eq_div_iff h2Z_opt_ne two_ne_zero).mpr
+        apply (heavTl_div_eq_div_iff h2Z_opt_ne two_ne_zero).mpr
         rw [hdR_opt]
         unfold sq
         calc (dG * (Z_opt * Z_opt)) * 2
@@ -14072,7 +14072,7 @@ theorem emergent_heaviside_minimizes_spatial_wave_attenuation
         _ = dG * dR := by rw [← hdR_opt]
         _ = dR * dG := mul_comm dG dR
     have h_le : spatialWaveAtten dR dG Z_opt ≤ spatialWaveAtten dR dG Z0 := by
-      apply m43_pos_le_of_sq_le h_opt_pos h_pos
+      apply heavTl_pos_le_of_sq_le h_opt_pos h_pos
       rw [h_opt_sq]
       exact h_lb
     have h_strict_ne : Z0 ≠ Z_opt → spatialWaveAtten dR dG Z_opt < spatialWaveAtten dR dG Z0 := by
@@ -14083,7 +14083,7 @@ theorem emergent_heaviside_minimizes_spatial_wave_attenuation
       | inl hlt => exact hlt
       | inr heq =>
         have hz_eq : sq Z0 = sq Z_opt := (h_eq_iff.mp heq.symm).trans hZ_opt_sq.symm
-        exact False.elim (hne (_root_.AxiomaticCircuits.m43_pos_eq_of_sq_eq hZ0 hZ_opt hz_eq))
+        exact False.elim (hne (_root_.AxiomaticCircuits.heavTl_pos_eq_of_sq_eq hZ0 hZ_opt hz_eq))
     exact ⟨h_opt_val, h_le, h_strict_ne⟩
   exact ⟨h_gap, h_pos, h_lb, h_eq_iff, h_cell_iff, h_opt⟩
 
@@ -14146,7 +14146,7 @@ theorem emergent_pupin_inductive_loading_reduces_attenuation
     rw [div_eq_mul_inv dL dC, div_eq_mul_inv dL_new dC]
     exact mul_lt_mul_of_pos_right hdL_lt (inv_pos hdC)
   have h_imp_eq : dL_new / dC = dR / dG := by
-    apply (m43_div_eq_div_iff hdC_ne hdG_ne).mpr
+    apply (heavTl_div_eq_div_iff hdC_ne hdG_ne).mpr
     calc dL_new * dG
       _ = dR * dC := h_heav_new.symm
       _ = dC * dR := mul_comm dR dC
@@ -14175,7 +14175,7 @@ theorem emergent_pupin_inductive_loading_reduces_attenuation
       _ = (dG * sq Z0_old) * inv (2 * Z0_old) := by
           unfold sq
           rw [← div_eq_mul_inv]
-          apply (m43_div_eq_div_iff two_ne_zero (ne_of_gt (OrderedField.mul_pos two_pos hZ_old_pos))).mpr
+          apply (heavTl_div_eq_div_iff two_ne_zero (ne_of_gt (OrderedField.mul_pos two_pos hZ_old_pos))).mpr
           calc (dG * Z0_old) * (2 * Z0_old)
             _ = (dG * 2) * (Z0_old * Z0_old) := mul_mul_mul_comm dG Z0_old 2 Z0_old
             _ = (2 * dG) * (Z0_old * Z0_old) := by rw [mul_comm dG 2]

@@ -24,56 +24,56 @@ Axioms:  ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`,
                `0` custom `axiom`, `0 simp`, `0 funext`)
 
 Constructively proves 50 zero-axiom public theorems (`Theorems 186.1–186.50`):
-  - `T186.1` `m186_cots_stock_catalog_monoidal_embedding_functor`
-  - `T186.2` `m186_matched_scattering_redheffer_zero_backaction_monoid_hom`
-  - `T186.3` `m186_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter`
-  - `T186.4` `m186_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis`
-  - `T186.5` `m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy`
-  - `T186.6` `m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis`
-  - `T186.7` `m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity`
-  - `T186.8` `m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding`
-  - `T186.9` `m186_capacitor_inductor_dual_unit_stock_cauer_isomorphism`
-  - `T186.10` `m186_r2r_ladder_single_ratio_stock_dac_exact_binary_superposition`
-  - `T186.11` `m186_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank`
-  - `T186.12` `m186_darlington_uniform_dissipation_prewarped_pole_shift_compensation`
-  - `T186.13` `m186_compensated_attenuator_probe_rc_time_constant_all_frequency_flatness`
-  - `T186.14` `m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance`
-  - `T186.15` `m186_symmetric_differential_pair_common_mode_parasitic_and_supply_rejection`
-  - `T186.16` `m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity`
-  - `T186.17` `m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem`
-  - `T186.18` `m186_homogeneous_ratio_stock_exact_global_thermal_and_lot_drift_invariance`
-  - `T186.19` `m186_parallel_ensemble_variance_reduction_and_worst_case_convex_hull_bound`
-  - `T186.20` `m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stability`
-  - `T186.21` `m186_cost_graded_open_port_monoidal_functor_and_bellman_optimality`
-  - `T186.22` `m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra`
-  - `T186.23` `m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression`
-  - `T186.24` `m186_three_terminal_delta_to_wye_closed_form_oneshot_cost_neutral_inversion`
-  - `T186.25` `m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover`
-  - `T186.26` `m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance`
-  - `T186.27` `m186_antoniou_gyrator_floating_inductor_back_to_back_exact_equivalence`
-  - `T186.28` `m186_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancellation`
-  - `T186.29` `m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunity`
-  - `T186.30` `m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression`
-  - `T186.31` `m186_brune_cayley_passive_stock_scattering_contraction_unconditional_stability`
-  - `T186.32` `m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot`
-  - `T186.33` `m186_constant_power_load_negative_resistance_zobel_snubber_stabilization`
-  - `T186.34` `m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression`
-  - `T186.35` `m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling`
-  - `T186.36` `m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival`
-  - `T186.37` `m186_boucherot_lc_stock_tank_voltage_to_current_conversion_and_short_firewall`
-  - `T186.38` `m186_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinction`
-  - `T186.39` `m186_coupled_inductor_integrated_ripple_steering_exact_zero_ripple_condition`
-  - `T186.40` `m186_triple_modular_analog_voting_bridge_outlier_fault_attenuation`
-  - `T186.41` `m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_insensitivity`
-  - `T186.42` `m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis`
-  - `T186.43` `m186_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor_tolerance`
-  - `T186.44` `m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis`
-  - `T186.45` `m186_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_independence`
-  - `T186.46` `m186_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunctor`
-  - `T186.47` `m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem`
-  - `T186.48` `m186_certified_out_of_the_box_benchtop_error_budget_composition_theorem`
-  - `T186.49` `m186_base_change_universal_synthesis_across_ordered_complex_and_gf5_fields`
-  - `T186.50` `m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone`
+  - `T186.1` `cots_cots_stock_catalog_monoidal_embedding_functor`
+  - `T186.2` `cots_matched_scattering_redheffer_zero_backaction_monoid_hom`
+  - `T186.3` `cots_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter`
+  - `T186.4` `cots_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis`
+  - `T186.5` `cots_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy`
+  - `T186.6` `cots_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis`
+  - `T186.7` `cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity`
+  - `T186.8` `cots_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding`
+  - `T186.9` `cots_capacitor_inductor_dual_unit_stock_cauer_isomorphism`
+  - `T186.10` `cots_r2r_ladder_single_ratio_stock_dac_exact_binary_superposition`
+  - `T186.11` `cots_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank`
+  - `T186.12` `cots_darlington_uniform_dissipation_prewarped_pole_shift_compensation`
+  - `T186.13` `cots_compensated_attenuator_probe_rc_time_constant_all_frequency_flatness`
+  - `T186.14` `cots_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance`
+  - `T186.15` `cots_symmetric_differential_pair_common_mode_parasitic_and_supply_rejection`
+  - `T186.16` `cots_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity`
+  - `T186.17` `cots_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem`
+  - `T186.18` `cots_homogeneous_ratio_stock_exact_global_thermal_and_lot_drift_invariance`
+  - `T186.19` `cots_parallel_ensemble_variance_reduction_and_worst_case_convex_hull_bound`
+  - `T186.20` `cots_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stability`
+  - `T186.21` `cots_cost_graded_open_port_monoidal_functor_and_bellman_optimality`
+  - `T186.22` `cots_tropical_min_plus_semiring_shortest_path_synthesis_algebra`
+  - `T186.23` `cots_kron_clique_to_star_quadratic_to_linear_bom_cost_compression`
+  - `T186.24` `cots_three_terminal_delta_to_wye_closed_form_oneshot_cost_neutral_inversion`
+  - `T186.25` `cots_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover`
+  - `T186.26` `cots_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance`
+  - `T186.27` `cots_antoniou_gyrator_floating_inductor_back_to_back_exact_equivalence`
+  - `T186.28` `cots_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancellation`
+  - `T186.29` `cots_emitter_degeneration_and_precompensated_stock_resistor_beta_immunity`
+  - `T186.30` `cots_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression`
+  - `T186.31` `cots_brune_cayley_passive_stock_scattering_contraction_unconditional_stability`
+  - `T186.32` `cots_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot`
+  - `T186.33` `cots_constant_power_load_negative_resistance_zobel_snubber_stabilization`
+  - `T186.34` `cots_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression`
+  - `T186.35` `cots_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling`
+  - `T186.36` `cots_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival`
+  - `T186.37` `cots_boucherot_lc_stock_tank_voltage_to_current_conversion_and_short_firewall`
+  - `T186.38` `cots_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinction`
+  - `T186.39` `cots_coupled_inductor_integrated_ripple_steering_exact_zero_ripple_condition`
+  - `T186.40` `cots_triple_modular_analog_voting_bridge_outlier_fault_attenuation`
+  - `T186.41` `cots_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_insensitivity`
+  - `T186.42` `cots_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis`
+  - `T186.43` `cots_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor_tolerance`
+  - `T186.44` `cots_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis`
+  - `T186.45` `cots_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_independence`
+  - `T186.46` `cots_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunctor`
+  - `T186.47` `cots_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem`
+  - `T186.48` `cots_certified_out_of_the_box_benchtop_error_budget_composition_theorem`
+  - `T186.49` `cots_base_change_universal_synthesis_across_ordered_complex_and_gf5_fields`
+  - `T186.50` `cots_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone`
 -/
 
 section M186CategoricalStockOneShotSynthesisModule
@@ -85,27 +85,27 @@ section M186PartACategoricalStockAndZeroLoadingGluing
 
     Constructive, `Init`-only, pure constructive resolution of **Root Cause #1 of Iterative Circuit Design:
     Inter-Stage Loading & Cascade Back-Action**:
-    - `T186.1` (`m186_cots_stock_catalog_monoidal_embedding_functor`):
-      Discrete COTS Stock Catalog `m186a_StockCatalog K`, inductive series/shunt/cascade/parallel-tensor
+    - `T186.1` (`cots_cots_stock_catalog_monoidal_embedding_functor`):
+      Discrete COTS Stock Catalog `cotsCat_StockCatalog K`, inductive series/shunt/cascade/parallel-tensor
       stock port expressions with unit BOM part counts, and a faithful Setoid-enriched functor
-      (`m177_EFunctor`) into `m177_OpenPortECat K` preserving identities, compositions, `m177_EIso`
+      (`smc_EFunctor`) into `smc_OpenPortECat K` preserving identities, compositions, `smc_EIso`
       equivalences, monoidal parallel tensoring, and exact series/parallel impedance realizations (using explicit relational port bi-implication).
-    - `T186.2` (`m186_matched_scattering_redheffer_zero_backaction_monoid_hom`):
+    - `T186.2` (`cots_matched_scattering_redheffer_zero_backaction_monoid_hom`):
       2-port scattering matrices over `[NonOrderedField K]` and the Redheffer star product `S1 ⋆ S2`.
       On the Image-Matched Zero-Reflection Subcategory (`s11 = 0 ∧ s22 = 0`), the Redheffer loop
       denominator collapses identically to `1`, zero-reflection is closed under cascading, and
       arbitrary `N`-stage forward/reverse gains factor in one shot with zero back-action.
-    - `T186.3` (`m186_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter`):
+    - `T186.3` (`cots_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter`):
       Zobel–Boucherot Bridged-T Constant-Resistance Stock Cell (`Z1 * Z2 = R0 * R0`): direct nodal
       and branch Ohm proof of exact Wheatstone detector balance (`iRight = 0`, `vMid = vOut`),
       constant input impedance `Z_in = R0` independent of `Z1`, one-shot transfer `R0 / (R0 + Z1)`,
       and exact `N`-stage Bridged-T cascade product factorization.
-    - `T186.4` (`m186_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis`):
+    - `T186.4` (`cots_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis`):
       Symmetric Constant-Resistance Lattice (X-Bridge) 2-port (`Za * Zb = R0 * R0`, `R0 + Za ≠ 0`):
       gauge-invariant 4-terminal branch/KCL proof of `Z_in = R0`, exact transfer `(R0 - Za) / (R0 + Za)`,
       and unit-magnitude all-pass phase equalization `normSq ((ofReal R0 - Za) / (ofReal R0 + Za)) = 1`
       over `ComplexExt F` for pure reactive stock arms `Za = I * ofReal X` (`R0 > 0`).
-    - `T186.5` (`m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy`):
+    - `T186.5` (`cots_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy`):
       Algebraic Loading-Corruption Dichotomy over `[OrderedField F]`: naive direct cascading of a
       voltage divider `(R1, R2)` into a finite load `R_load > 0` suffers strict gain drop
       `G_loaded < G_ideal` with exact strictly positive error
@@ -165,11 +165,11 @@ private theorem p186a_left_ne_zero_of_mul {K : Type u} [NonOrderedField K] {a b 
 /-! ### Part 1 (`T186.1`): Discrete COTS Stock Catalog & Monoidal Open-Port Realization Functor -/
 
 /-- Canonical index `0 : Fin 1` for single-channel (`1 → 1`) series and shunt stock ports. -/
-def m186a_port0 : Fin 1 := ⟨0, Nat.zero_lt_succ 0⟩
+def cotsCat_port0 : Fin 1 := ⟨0, Nat.zero_lt_succ 0⟩
 
 /-- Discrete COTS Stock Catalog over field `K`, indexing `S` off-the-shelf component
     impedances `val : Fin S → K` together with per-item BOM unit costs `unitBomCost`. -/
-structure m186a_StockCatalog (K : Type u) where
+structure cotsCat_StockCatalog (K : Type u) where
   S : Nat
   val : Fin S → K
   unitBomCost : Fin S → Nat := fun _ => 1
@@ -177,246 +177,246 @@ structure m186a_StockCatalog (K : Type u) where
 /-- Syntactic multi-port COTS stock network morphisms `m → n` generated solely from
     lossless interconnect wires, discrete catalog series/shunt stock branches, sequential
     cascade gluing, and parallel monoidal port tensoring. -/
-inductive m186a_StockPortExpr {K : Type u} (cat : m186a_StockCatalog K) : Nat → Nat → Type where
-  | wire (n : Nat) : m186a_StockPortExpr cat n n
-  | seriesStock (idx : Fin cat.S) : m186a_StockPortExpr cat 1 1
-  | shuntStock (idx : Fin cat.S) : m186a_StockPortExpr cat 1 1
+inductive cotsCat_StockPortExpr {K : Type u} (cat : cotsCat_StockCatalog K) : Nat → Nat → Type where
+  | wire (n : Nat) : cotsCat_StockPortExpr cat n n
+  | seriesStock (idx : Fin cat.S) : cotsCat_StockPortExpr cat 1 1
+  | shuntStock (idx : Fin cat.S) : cotsCat_StockPortExpr cat 1 1
   | cascade {a b c : Nat} :
-      m186a_StockPortExpr cat a b → m186a_StockPortExpr cat b c → m186a_StockPortExpr cat a c
+      cotsCat_StockPortExpr cat a b → cotsCat_StockPortExpr cat b c → cotsCat_StockPortExpr cat a c
   | parallelTensor {m1 n1 m2 n2 : Nat} :
-      m186a_StockPortExpr cat m1 n1 → m186a_StockPortExpr cat m2 n2 →
-      m186a_StockPortExpr cat (m1 + m2) (n1 + n2)
+      cotsCat_StockPortExpr cat m1 n1 → cotsCat_StockPortExpr cat m2 n2 →
+      cotsCat_StockPortExpr cat (m1 + m2) (n1 + n2)
 
 /-- Discrete physical part count (each COTS stock placement has unit BOM count `1`, ideal wires `0`). -/
-def m186a_stockPartCount {K : Type u} {cat : m186a_StockCatalog K} :
-    {m n : Nat} → m186a_StockPortExpr cat m n → Nat
+def cotsCat_stockPartCount {K : Type u} {cat : cotsCat_StockCatalog K} :
+    {m n : Nat} → cotsCat_StockPortExpr cat m n → Nat
   | _, _, .wire _ => 0
   | _, _, .seriesStock _ => 1
   | _, _, .shuntStock _ => 1
-  | _, _, .cascade e1 e2 => m186a_stockPartCount e1 + m186a_stockPartCount e2
-  | _, _, .parallelTensor e1 e2 => m186a_stockPartCount e1 + m186a_stockPartCount e2
+  | _, _, .cascade e1 e2 => cotsCat_stockPartCount e1 + cotsCat_stockPartCount e2
+  | _, _, .parallelTensor e1 e2 => cotsCat_stockPartCount e1 + cotsCat_stockPartCount e2
 
 /-- Catalog-weighted BOM cost accumulating `cat.unitBomCost idx` across all placed COTS parts. -/
-def m186a_stockCatalogBomCost {K : Type u} {cat : m186a_StockCatalog K} :
-    {m n : Nat} → m186a_StockPortExpr cat m n → Nat
+def cotsCat_stockCatalogBomCost {K : Type u} {cat : cotsCat_StockCatalog K} :
+    {m n : Nat} → cotsCat_StockPortExpr cat m n → Nat
   | _, _, .wire _ => 0
   | _, _, .seriesStock idx => cat.unitBomCost idx
   | _, _, .shuntStock idx => cat.unitBomCost idx
-  | _, _, .cascade e1 e2 => m186a_stockCatalogBomCost e1 + m186a_stockCatalogBomCost e2
-  | _, _, .parallelTensor e1 e2 => m186a_stockCatalogBomCost e1 + m186a_stockCatalogBomCost e2
+  | _, _, .cascade e1 e2 => cotsCat_stockCatalogBomCost e1 + cotsCat_stockCatalogBomCost e2
+  | _, _, .parallelTensor e1 e2 => cotsCat_stockCatalogBomCost e1 + cotsCat_stockCatalogBomCost e2
 
 /-- Relational `1 → 1` open-port realization of a series impedance `Z : K`:
     series voltage drop `vIn 0 - vOut 0 = Z * iIn 0` with current continuity `iOut 0 = iIn 0`. -/
-def m186a_seriesImpedanceOpenPort {K : Type u} [NonOrderedField K] (Z : K) :
-    m177_OpenPortRel K 1 1 where
+def cotsCat_seriesImpedanceOpenPort {K : Type u} [NonOrderedField K] (Z : K) :
+    smc_OpenPortRel K 1 1 where
   rel := fun vIn iIn vOut iOut =>
-    vIn m186a_port0 - vOut m186a_port0 = Z * iIn m186a_port0 ∧
-    iOut m186a_port0 = iIn m186a_port0
+    vIn cotsCat_port0 - vOut cotsCat_port0 = Z * iIn cotsCat_port0 ∧
+    iOut cotsCat_port0 = iIn cotsCat_port0
 
 /-- Relational `1 → 1` open-port realization of a parallel/shunt impedance `Z : K` across the bus:
     voltage continuity `vOut 0 = vIn 0` with shunt branch Ohm relation `Z * (iIn 0 - iOut 0) = vIn 0`
     (handling both nonzero stock impedances and `Z = 0` dead-short jumpers without division!). -/
-def m186a_shuntImpedanceOpenPort {K : Type u} [NonOrderedField K] (Z : K) :
-    m177_OpenPortRel K 1 1 where
+def cotsCat_shuntImpedanceOpenPort {K : Type u} [NonOrderedField K] (Z : K) :
+    smc_OpenPortRel K 1 1 where
   rel := fun vIn iIn vOut iOut =>
-    vOut m186a_port0 = vIn m186a_port0 ∧
-    Z * (iIn m186a_port0 - iOut m186a_port0) = vIn m186a_port0
+    vOut cotsCat_port0 = vIn cotsCat_port0 ∧
+    Z * (iIn cotsCat_port0 - iOut cotsCat_port0) = vIn cotsCat_port0
 
-/-- Open-port multiphysics realization of any discrete COTS stock expression in `m177_OpenPortECat K`. -/
-def m186a_realizeStockPort {K : Type u} [NonOrderedField K] (cat : m186a_StockCatalog K) :
-    {m n : Nat} → m186a_StockPortExpr cat m n → m177_OpenPortRel K m n
-  | _, _, .wire n => (m177_OpenPortECat K).id n
-  | _, _, .seriesStock idx => m186a_seriesImpedanceOpenPort (cat.val idx)
-  | _, _, .shuntStock idx => m186a_shuntImpedanceOpenPort (cat.val idx)
+/-- Open-port multiphysics realization of any discrete COTS stock expression in `smc_OpenPortECat K`. -/
+def cotsCat_realizeStockPort {K : Type u} [NonOrderedField K] (cat : cotsCat_StockCatalog K) :
+    {m n : Nat} → cotsCat_StockPortExpr cat m n → smc_OpenPortRel K m n
+  | _, _, .wire n => (smc_OpenPortECat K).id n
+  | _, _, .seriesStock idx => cotsCat_seriesImpedanceOpenPort (cat.val idx)
+  | _, _, .shuntStock idx => cotsCat_shuntImpedanceOpenPort (cat.val idx)
   | _, _, .cascade e1 e2 =>
-      (m177_OpenPortECat K).comp (m186a_realizeStockPort cat e1) (m186a_realizeStockPort cat e2)
+      (smc_OpenPortECat K).comp (cotsCat_realizeStockPort cat e1) (cotsCat_realizeStockPort cat e2)
   | _, _, .parallelTensor e1 e2 =>
-      m177_tensorOpenPort (m186a_realizeStockPort cat e1) (m186a_realizeStockPort cat e2)
+      smc_tensorOpenPort (cotsCat_realizeStockPort cat e1) (cotsCat_realizeStockPort cat e2)
 
-/-- Setoid-enriched E-Category of COTS stock circuits generated by `cat : m186a_StockCatalog K`,
-    with behavioral port-relation equivalence inherited from `m177_OpenPortECat K` (using explicit relational port bi-implication). -/
-def m186a_StockPortECat {K : Type u} [NonOrderedField K] (cat : m186a_StockCatalog K) :
-    m177_ECategory.{0, 0} Nat where
-  Hom := m186a_StockPortExpr cat
+/-- Setoid-enriched E-Category of COTS stock circuits generated by `cat : cotsCat_StockCatalog K`,
+    with behavioral port-relation equivalence inherited from `smc_OpenPortECat K` (using explicit relational port bi-implication). -/
+def cotsCat_StockPortECat {K : Type u} [NonOrderedField K] (cat : cotsCat_StockCatalog K) :
+    smc_ECategory.{0, 0} Nat where
+  Hom := cotsCat_StockPortExpr cat
   equiv := fun {_ _} e1 e2 =>
-    (m177_OpenPortECat K).equiv (m186a_realizeStockPort cat e1) (m186a_realizeStockPort cat e2)
+    (smc_OpenPortECat K).equiv (cotsCat_realizeStockPort cat e1) (cotsCat_realizeStockPort cat e2)
   id := fun n => .wire n
   comp := fun e1 e2 => .cascade e1 e2
-  equiv_refl := fun e => (m177_OpenPortECat K).equiv_refl (m186a_realizeStockPort cat e)
-  equiv_symm := fun h => (m177_OpenPortECat K).equiv_symm h
-  equiv_trans := fun h1 h2 => (m177_OpenPortECat K).equiv_trans h1 h2
-  comp_congr := fun hf hg => (m177_OpenPortECat K).comp_congr hf hg
-  id_comp := fun e => (m177_OpenPortECat K).id_comp (m186a_realizeStockPort cat e)
-  comp_id := fun e => (m177_OpenPortECat K).comp_id (m186a_realizeStockPort cat e)
+  equiv_refl := fun e => (smc_OpenPortECat K).equiv_refl (cotsCat_realizeStockPort cat e)
+  equiv_symm := fun h => (smc_OpenPortECat K).equiv_symm h
+  equiv_trans := fun h1 h2 => (smc_OpenPortECat K).equiv_trans h1 h2
+  comp_congr := fun hf hg => (smc_OpenPortECat K).comp_congr hf hg
+  id_comp := fun e => (smc_OpenPortECat K).id_comp (cotsCat_realizeStockPort cat e)
+  comp_id := fun e => (smc_OpenPortECat K).comp_id (cotsCat_realizeStockPort cat e)
   assoc := fun f g h =>
-    (m177_OpenPortECat K).assoc
-      (m186a_realizeStockPort cat f)
-      (m186a_realizeStockPort cat g)
-      (m186a_realizeStockPort cat h)
+    (smc_OpenPortECat K).assoc
+      (cotsCat_realizeStockPort cat f)
+      (cotsCat_realizeStockPort cat g)
+      (cotsCat_realizeStockPort cat h)
 
-/-- Faithful Setoid-enriched realization functor embedding `m186a_StockPortECat cat` into `m177_OpenPortECat K`. -/
-def m186a_stockRealizationFunctor {K : Type u} [NonOrderedField K] (cat : m186a_StockCatalog K) :
-    m177_EFunctor (m186a_StockPortECat cat) (m177_OpenPortECat K) where
+/-- Faithful Setoid-enriched realization functor embedding `cotsCat_StockPortECat cat` into `smc_OpenPortECat K`. -/
+def cotsCat_stockRealizationFunctor {K : Type u} [NonOrderedField K] (cat : cotsCat_StockCatalog K) :
+    smc_EFunctor (cotsCat_StockPortECat cat) (smc_OpenPortECat K) where
   obj := fun n => n
-  map := fun e => m186a_realizeStockPort cat e
+  map := fun e => cotsCat_realizeStockPort cat e
   map_congr := fun h => h
-  map_id := fun n => (m177_OpenPortECat K).equiv_refl ((m177_OpenPortECat K).id n)
+  map_id := fun n => (smc_OpenPortECat K).equiv_refl ((smc_OpenPortECat K).id n)
   map_comp := fun e1 e2 =>
-    (m177_OpenPortECat K).equiv_refl
-      ((m177_OpenPortECat K).comp (m186a_realizeStockPort cat e1) (m186a_realizeStockPort cat e2))
+    (smc_OpenPortECat K).equiv_refl
+      ((smc_OpenPortECat K).comp (cotsCat_realizeStockPort cat e1) (cotsCat_realizeStockPort cat e2))
 
-/-- Action of `m186a_stockRealizationFunctor` lifting any COTS stock `m177_EIso` isomorphism
-    directly to an open-port `m177_EIso` isomorphism in `m177_OpenPortECat K`. -/
-def m186a_mapStockEIso {K : Type u} [NonOrderedField K] (cat : m186a_StockCatalog K)
-    {m n : Nat} (iso : m177_EIso (m186a_StockPortECat cat) m n) :
-    m177_EIso (m177_OpenPortECat K) m n where
-  hom := (m186a_stockRealizationFunctor cat).map iso.hom
-  inv := (m186a_stockRealizationFunctor cat).map iso.inv
-  hom_inv_id := (m177_efunctor_preserves_eiso (m186a_stockRealizationFunctor cat) iso).1
-  inv_hom_id := (m177_efunctor_preserves_eiso (m186a_stockRealizationFunctor cat) iso).2
+/-- Action of `cotsCat_stockRealizationFunctor` lifting any COTS stock `smc_EIso` isomorphism
+    directly to an open-port `smc_EIso` isomorphism in `smc_OpenPortECat K`. -/
+def cotsCat_mapStockEIso {K : Type u} [NonOrderedField K] (cat : cotsCat_StockCatalog K)
+    {m n : Nat} (iso : smc_EIso (cotsCat_StockPortECat cat) m n) :
+    smc_EIso (smc_OpenPortECat K) m n where
+  hom := (cotsCat_stockRealizationFunctor cat).map iso.hom
+  inv := (cotsCat_stockRealizationFunctor cat).map iso.inv
+  hom_inv_id := (smc_efunctor_preserves_eiso (cotsCat_stockRealizationFunctor cat) iso).1
+  inv_hom_id := (smc_efunctor_preserves_eiso (cotsCat_stockRealizationFunctor cat) iso).2
 
-private theorem p186a_unit_bom_eq_part_count {K : Type u} {cat : m186a_StockCatalog K}
+private theorem p186a_unit_bom_eq_part_count {K : Type u} {cat : cotsCat_StockCatalog K}
     (h_unit : ∀ idx : Fin cat.S, cat.unitBomCost idx = 1) :
-    ∀ {m n : Nat} (e : m186a_StockPortExpr cat m n),
-      m186a_stockCatalogBomCost e = m186a_stockPartCount e := by
+    ∀ {m n : Nat} (e : cotsCat_StockPortExpr cat m n),
+      cotsCat_stockCatalogBomCost e = cotsCat_stockPartCount e := by
   intro m n e
   induction e with
   | wire _ => rfl
   | seriesStock idx => exact h_unit idx
   | shuntStock idx => exact h_unit idx
   | cascade _ _ ih1 ih2 =>
-    show m186a_stockCatalogBomCost _ + m186a_stockCatalogBomCost _ =
-         m186a_stockPartCount _ + m186a_stockPartCount _
+    show cotsCat_stockCatalogBomCost _ + cotsCat_stockCatalogBomCost _ =
+         cotsCat_stockPartCount _ + cotsCat_stockPartCount _
     rw [ih1, ih2]
   | parallelTensor _ _ ih1 ih2 =>
-    show m186a_stockCatalogBomCost _ + m186a_stockCatalogBomCost _ =
-         m186a_stockPartCount _ + m186a_stockPartCount _
+    show cotsCat_stockCatalogBomCost _ + cotsCat_stockCatalogBomCost _ =
+         cotsCat_stockPartCount _ + cotsCat_stockPartCount _
     rw [ih1, ih2]
 
 private theorem p186a_series_stock_add_equiv {K : Type u} [NonOrderedField K] (Z1 Z2 : K) :
-    (m177_OpenPortECat K).equiv
-      ((m177_OpenPortECat K).comp (m186a_seriesImpedanceOpenPort Z1) (m186a_seriesImpedanceOpenPort Z2))
-      (m186a_seriesImpedanceOpenPort (Z1 + Z2)) := by
+    (smc_OpenPortECat K).equiv
+      ((smc_OpenPortECat K).comp (cotsCat_seriesImpedanceOpenPort Z1) (cotsCat_seriesImpedanceOpenPort Z2))
+      (cotsCat_seriesImpedanceOpenPort (Z1 + Z2)) := by
   intro vA iA vC iC
   constructor
   · intro ⟨vB, iB, ⟨hv1, hi1⟩, ⟨hv2, hi2⟩⟩
     refine ⟨?_, ?_⟩
-    · calc vA m186a_port0 - vC m186a_port0
-        _ = (vA m186a_port0 - vB m186a_port0) + (vB m186a_port0 - vC m186a_port0) :=
+    · calc vA cotsCat_port0 - vC cotsCat_port0
+        _ = (vA cotsCat_port0 - vB cotsCat_port0) + (vB cotsCat_port0 - vC cotsCat_port0) :=
           (_root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel _ _ _).symm
-        _ = Z1 * iA m186a_port0 + Z2 * iB m186a_port0 := by rw [hv1, hv2]
-        _ = Z1 * iA m186a_port0 + Z2 * iA m186a_port0 := by rw [hi1]
-        _ = (Z1 + Z2) * iA m186a_port0 := (NonOrderedField.right_distrib Z1 Z2 _).symm
+        _ = Z1 * iA cotsCat_port0 + Z2 * iB cotsCat_port0 := by rw [hv1, hv2]
+        _ = Z1 * iA cotsCat_port0 + Z2 * iA cotsCat_port0 := by rw [hi1]
+        _ = (Z1 + Z2) * iA cotsCat_port0 := (NonOrderedField.right_distrib Z1 Z2 _).symm
     · exact hi2.trans hi1
   · intro ⟨hv, hi⟩
-    refine ⟨fun _ => vA m186a_port0 - Z1 * iA m186a_port0, fun _ => iA m186a_port0, ?_, ?_⟩
+    refine ⟨fun _ => vA cotsCat_port0 - Z1 * iA cotsCat_port0, fun _ => iA cotsCat_port0, ?_, ?_⟩
     · refine ⟨?_, rfl⟩
-      show vA m186a_port0 - (vA m186a_port0 - Z1 * iA m186a_port0) = Z1 * iA m186a_port0
-      calc vA m186a_port0 - (vA m186a_port0 - Z1 * iA m186a_port0)
-        _ = vA m186a_port0 + (-(vA m186a_port0 + (-(Z1 * iA m186a_port0)))) := by
+      show vA cotsCat_port0 - (vA cotsCat_port0 - Z1 * iA cotsCat_port0) = Z1 * iA cotsCat_port0
+      calc vA cotsCat_port0 - (vA cotsCat_port0 - Z1 * iA cotsCat_port0)
+        _ = vA cotsCat_port0 + (-(vA cotsCat_port0 + (-(Z1 * iA cotsCat_port0)))) := by
           rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.sub_eq_add_neg]
-        _ = vA m186a_port0 + ((-vA m186a_port0) + Z1 * iA m186a_port0) := by
+        _ = vA cotsCat_port0 + ((-vA cotsCat_port0) + Z1 * iA cotsCat_port0) := by
           rw [_root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
-        _ = (vA m186a_port0 + (-vA m186a_port0)) + Z1 * iA m186a_port0 :=
+        _ = (vA cotsCat_port0 + (-vA cotsCat_port0)) + Z1 * iA cotsCat_port0 :=
           (NonOrderedField.add_assoc _ _ _).symm
-        _ = 0 + Z1 * iA m186a_port0 := by rw [_root_.AxiomaticCircuits.add_neg_cancel]
-        _ = Z1 * iA m186a_port0 := _root_.AxiomaticCircuits.zero_add _
+        _ = 0 + Z1 * iA cotsCat_port0 := by rw [_root_.AxiomaticCircuits.add_neg_cancel]
+        _ = Z1 * iA cotsCat_port0 := _root_.AxiomaticCircuits.zero_add _
     · refine ⟨?_, hi⟩
-      show (vA m186a_port0 - Z1 * iA m186a_port0) - vC m186a_port0 = Z2 * iA m186a_port0
-      calc (vA m186a_port0 - Z1 * iA m186a_port0) - vC m186a_port0
-        _ = (vA m186a_port0 + (-(Z1 * iA m186a_port0))) + (-vC m186a_port0) := by
+      show (vA cotsCat_port0 - Z1 * iA cotsCat_port0) - vC cotsCat_port0 = Z2 * iA cotsCat_port0
+      calc (vA cotsCat_port0 - Z1 * iA cotsCat_port0) - vC cotsCat_port0
+        _ = (vA cotsCat_port0 + (-(Z1 * iA cotsCat_port0))) + (-vC cotsCat_port0) := by
           rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.sub_eq_add_neg]
-        _ = (vA m186a_port0 - vC m186a_port0) - Z1 * iA m186a_port0 := by
+        _ = (vA cotsCat_port0 - vC cotsCat_port0) - Z1 * iA cotsCat_port0 := by
           rw [_root_.AxiomaticCircuits.shared_687_p186a_add_right_comm, ← NonOrderedField.sub_eq_add_neg,
               ← NonOrderedField.sub_eq_add_neg]
-        _ = (Z1 * iA m186a_port0 + Z2 * iA m186a_port0) - Z1 * iA m186a_port0 := by
+        _ = (Z1 * iA cotsCat_port0 + Z2 * iA cotsCat_port0) - Z1 * iA cotsCat_port0 := by
           rw [hv, NonOrderedField.right_distrib]
-        _ = (Z2 * iA m186a_port0 + Z1 * iA m186a_port0) - Z1 * iA m186a_port0 := by
-          rw [NonOrderedField.add_comm (Z1 * iA m186a_port0) (Z2 * iA m186a_port0)]
-        _ = Z2 * iA m186a_port0 := _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _
+        _ = (Z2 * iA cotsCat_port0 + Z1 * iA cotsCat_port0) - Z1 * iA cotsCat_port0 := by
+          rw [NonOrderedField.add_comm (Z1 * iA cotsCat_port0) (Z2 * iA cotsCat_port0)]
+        _ = Z2 * iA cotsCat_port0 := _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _
 
 private theorem p186a_shunt_stock_parallel_equiv {K : Type u} [NonOrderedField K]
     (Z1 Z2 : K) (hZ1 : Z1 ≠ 0) (hZ12 : Z1 + Z2 ≠ 0) :
-    (m177_OpenPortECat K).equiv
-      ((m177_OpenPortECat K).comp (m186a_shuntImpedanceOpenPort Z1) (m186a_shuntImpedanceOpenPort Z2))
-      (m186a_shuntImpedanceOpenPort ((Z1 * Z2) / (Z1 + Z2))) := by
+    (smc_OpenPortECat K).equiv
+      ((smc_OpenPortECat K).comp (cotsCat_shuntImpedanceOpenPort Z1) (cotsCat_shuntImpedanceOpenPort Z2))
+      (cotsCat_shuntImpedanceOpenPort ((Z1 * Z2) / (Z1 + Z2))) := by
   intro vA iA vC iC
   constructor
   · intro ⟨vB, iB, ⟨hv1, hi1⟩, ⟨hv2, hi2⟩⟩
     refine ⟨hv2.trans hv1, ?_⟩
-    have h_prod : (Z1 * Z2) * (iA m186a_port0 - iC m186a_port0) = (Z1 + Z2) * vA m186a_port0 := by
-      calc (Z1 * Z2) * (iA m186a_port0 - iC m186a_port0)
-        _ = (Z1 * Z2) * ((iA m186a_port0 - iB m186a_port0) + (iB m186a_port0 - iC m186a_port0)) := by
+    have h_prod : (Z1 * Z2) * (iA cotsCat_port0 - iC cotsCat_port0) = (Z1 + Z2) * vA cotsCat_port0 := by
+      calc (Z1 * Z2) * (iA cotsCat_port0 - iC cotsCat_port0)
+        _ = (Z1 * Z2) * ((iA cotsCat_port0 - iB cotsCat_port0) + (iB cotsCat_port0 - iC cotsCat_port0)) := by
           rw [_root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel]
-        _ = (Z1 * Z2) * (iA m186a_port0 - iB m186a_port0) +
-            (Z1 * Z2) * (iB m186a_port0 - iC m186a_port0) :=
+        _ = (Z1 * Z2) * (iA cotsCat_port0 - iB cotsCat_port0) +
+            (Z1 * Z2) * (iB cotsCat_port0 - iC cotsCat_port0) :=
           NonOrderedField.left_distrib _ _ _
-        _ = Z2 * (Z1 * (iA m186a_port0 - iB m186a_port0)) +
-            Z1 * (Z2 * (iB m186a_port0 - iC m186a_port0)) := by
+        _ = Z2 * (Z1 * (iA cotsCat_port0 - iB cotsCat_port0)) +
+            Z1 * (Z2 * (iB cotsCat_port0 - iC cotsCat_port0)) := by
           rw [NonOrderedField.mul_comm Z1 Z2, NonOrderedField.mul_assoc Z2 Z1 _,
               NonOrderedField.mul_comm Z2 Z1, NonOrderedField.mul_assoc Z1 Z2 _]
-        _ = Z2 * vA m186a_port0 + Z1 * vA m186a_port0 := by rw [hi1, hi2, hv1]
-        _ = Z1 * vA m186a_port0 + Z2 * vA m186a_port0 := NonOrderedField.add_comm _ _
-        _ = (Z1 + Z2) * vA m186a_port0 := (NonOrderedField.right_distrib Z1 Z2 _).symm
+        _ = Z2 * vA cotsCat_port0 + Z1 * vA cotsCat_port0 := by rw [hi1, hi2, hv1]
+        _ = Z1 * vA cotsCat_port0 + Z2 * vA cotsCat_port0 := NonOrderedField.add_comm _ _
+        _ = (Z1 + Z2) * vA cotsCat_port0 := (NonOrderedField.right_distrib Z1 Z2 _).symm
     apply NonOrderedField.eq_of_mul_left_cancel hZ12
-    calc (Z1 + Z2) * (((Z1 * Z2) / (Z1 + Z2)) * (iA m186a_port0 - iC m186a_port0))
-      _ = ((Z1 + Z2) * ((Z1 * Z2) / (Z1 + Z2))) * (iA m186a_port0 - iC m186a_port0) :=
+    calc (Z1 + Z2) * (((Z1 * Z2) / (Z1 + Z2)) * (iA cotsCat_port0 - iC cotsCat_port0))
+      _ = ((Z1 + Z2) * ((Z1 * Z2) / (Z1 + Z2))) * (iA cotsCat_port0 - iC cotsCat_port0) :=
         (NonOrderedField.mul_assoc _ _ _).symm
-      _ = (Z1 * Z2) * (iA m186a_port0 - iC m186a_port0) := by
+      _ = (Z1 * Z2) * (iA cotsCat_port0 - iC cotsCat_port0) := by
         rw [NonOrderedField.mul_div_cancel_left (Z1 * Z2) hZ12]
-      _ = (Z1 + Z2) * vA m186a_port0 := h_prod
+      _ = (Z1 + Z2) * vA cotsCat_port0 := h_prod
   · intro ⟨hv, hi⟩
-    refine ⟨fun _ => vA m186a_port0, fun _ => iA m186a_port0 - vA m186a_port0 / Z1, ?_, ?_⟩
+    refine ⟨fun _ => vA cotsCat_port0, fun _ => iA cotsCat_port0 - vA cotsCat_port0 / Z1, ?_, ?_⟩
     · refine ⟨rfl, ?_⟩
-      show Z1 * (iA m186a_port0 - (iA m186a_port0 - vA m186a_port0 / Z1)) = vA m186a_port0
-      have h_diff : iA m186a_port0 - (iA m186a_port0 - vA m186a_port0 / Z1) = vA m186a_port0 / Z1 := by
-        calc iA m186a_port0 - (iA m186a_port0 - vA m186a_port0 / Z1)
-          _ = iA m186a_port0 + (-(iA m186a_port0 + (-(vA m186a_port0 / Z1)))) := by
+      show Z1 * (iA cotsCat_port0 - (iA cotsCat_port0 - vA cotsCat_port0 / Z1)) = vA cotsCat_port0
+      have h_diff : iA cotsCat_port0 - (iA cotsCat_port0 - vA cotsCat_port0 / Z1) = vA cotsCat_port0 / Z1 := by
+        calc iA cotsCat_port0 - (iA cotsCat_port0 - vA cotsCat_port0 / Z1)
+          _ = iA cotsCat_port0 + (-(iA cotsCat_port0 + (-(vA cotsCat_port0 / Z1)))) := by
             rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.sub_eq_add_neg]
-          _ = (iA m186a_port0 + (-iA m186a_port0)) + vA m186a_port0 / Z1 := by
+          _ = (iA cotsCat_port0 + (-iA cotsCat_port0)) + vA cotsCat_port0 / Z1 := by
             rw [_root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_neg, ← NonOrderedField.add_assoc]
-          _ = vA m186a_port0 / Z1 := by
+          _ = vA cotsCat_port0 / Z1 := by
             rw [_root_.AxiomaticCircuits.add_neg_cancel, _root_.AxiomaticCircuits.zero_add]
       rw [h_diff]
       exact NonOrderedField.mul_div_cancel_left _ hZ1
     · refine ⟨hv, ?_⟩
-      show Z2 * ((iA m186a_port0 - vA m186a_port0 / Z1) - iC m186a_port0) = vA m186a_port0
-      have h_prod : (Z1 * Z2) * (iA m186a_port0 - iC m186a_port0) = (Z1 + Z2) * vA m186a_port0 := by
-        calc (Z1 * Z2) * (iA m186a_port0 - iC m186a_port0)
-          _ = ((Z1 + Z2) * ((Z1 * Z2) / (Z1 + Z2))) * (iA m186a_port0 - iC m186a_port0) := by
+      show Z2 * ((iA cotsCat_port0 - vA cotsCat_port0 / Z1) - iC cotsCat_port0) = vA cotsCat_port0
+      have h_prod : (Z1 * Z2) * (iA cotsCat_port0 - iC cotsCat_port0) = (Z1 + Z2) * vA cotsCat_port0 := by
+        calc (Z1 * Z2) * (iA cotsCat_port0 - iC cotsCat_port0)
+          _ = ((Z1 + Z2) * ((Z1 * Z2) / (Z1 + Z2))) * (iA cotsCat_port0 - iC cotsCat_port0) := by
             rw [NonOrderedField.mul_div_cancel_left (Z1 * Z2) hZ12]
-          _ = (Z1 + Z2) * (((Z1 * Z2) / (Z1 + Z2)) * (iA m186a_port0 - iC m186a_port0)) :=
+          _ = (Z1 + Z2) * (((Z1 * Z2) / (Z1 + Z2)) * (iA cotsCat_port0 - iC cotsCat_port0)) :=
             NonOrderedField.mul_assoc _ _ _
-          _ = (Z1 + Z2) * vA m186a_port0 := by rw [hi]
+          _ = (Z1 + Z2) * vA cotsCat_port0 := by rw [hi]
       have h_rearr :
-          (iA m186a_port0 - vA m186a_port0 / Z1) - iC m186a_port0 =
-          (iA m186a_port0 - iC m186a_port0) - vA m186a_port0 / Z1 := by
-        calc (iA m186a_port0 - vA m186a_port0 / Z1) - iC m186a_port0
-          _ = (iA m186a_port0 + (-(vA m186a_port0 / Z1))) + (-iC m186a_port0) := by
+          (iA cotsCat_port0 - vA cotsCat_port0 / Z1) - iC cotsCat_port0 =
+          (iA cotsCat_port0 - iC cotsCat_port0) - vA cotsCat_port0 / Z1 := by
+        calc (iA cotsCat_port0 - vA cotsCat_port0 / Z1) - iC cotsCat_port0
+          _ = (iA cotsCat_port0 + (-(vA cotsCat_port0 / Z1))) + (-iC cotsCat_port0) := by
             rw [NonOrderedField.sub_eq_add_neg, NonOrderedField.sub_eq_add_neg]
-          _ = (iA m186a_port0 - iC m186a_port0) - vA m186a_port0 / Z1 := by
+          _ = (iA cotsCat_port0 - iC cotsCat_port0) - vA cotsCat_port0 / Z1 := by
             rw [_root_.AxiomaticCircuits.shared_687_p186a_add_right_comm, ← NonOrderedField.sub_eq_add_neg,
                 ← NonOrderedField.sub_eq_add_neg]
       apply NonOrderedField.eq_of_mul_left_cancel hZ1
-      calc Z1 * (Z2 * ((iA m186a_port0 - vA m186a_port0 / Z1) - iC m186a_port0))
-        _ = (Z1 * Z2) * ((iA m186a_port0 - iC m186a_port0) - vA m186a_port0 / Z1) := by
+      calc Z1 * (Z2 * ((iA cotsCat_port0 - vA cotsCat_port0 / Z1) - iC cotsCat_port0))
+        _ = (Z1 * Z2) * ((iA cotsCat_port0 - iC cotsCat_port0) - vA cotsCat_port0 / Z1) := by
           rw [h_rearr, ← NonOrderedField.mul_assoc]
-        _ = (Z1 * Z2) * (iA m186a_port0 - iC m186a_port0) -
-            (Z1 * Z2) * (vA m186a_port0 / Z1) := _root_.AxiomaticCircuits.NonOrderedField.mul_sub _ _ _
-        _ = (Z1 * vA m186a_port0 + Z2 * vA m186a_port0) -
-            Z2 * (Z1 * (vA m186a_port0 / Z1)) := by
+        _ = (Z1 * Z2) * (iA cotsCat_port0 - iC cotsCat_port0) -
+            (Z1 * Z2) * (vA cotsCat_port0 / Z1) := _root_.AxiomaticCircuits.NonOrderedField.mul_sub _ _ _
+        _ = (Z1 * vA cotsCat_port0 + Z2 * vA cotsCat_port0) -
+            Z2 * (Z1 * (vA cotsCat_port0 / Z1)) := by
           rw [h_prod, NonOrderedField.right_distrib,
               NonOrderedField.mul_comm Z1 Z2, NonOrderedField.mul_assoc Z2 Z1 _]
-        _ = (Z1 * vA m186a_port0 + Z2 * vA m186a_port0) - Z2 * vA m186a_port0 := by
+        _ = (Z1 * vA cotsCat_port0 + Z2 * vA cotsCat_port0) - Z2 * vA cotsCat_port0 := by
           rw [NonOrderedField.mul_div_cancel_left _ hZ1]
-        _ = Z1 * vA m186a_port0 := _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _
+        _ = Z1 * vA cotsCat_port0 := _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _
 
 private theorem p186a_tensor_open_port_congr {K : Type u}
     {m1 n1 m2 n2 : Nat}
-    {R1 R1' : m177_OpenPortRel K m1 n1} {R2 R2' : m177_OpenPortRel K m2 n2}
-    (h1 : (m177_OpenPortECat K).equiv R1 R1')
-    (h2 : (m177_OpenPortECat K).equiv R2 R2') :
-    (m177_OpenPortECat K).equiv (m177_tensorOpenPort R1 R2) (m177_tensorOpenPort R1' R2') := by
+    {R1 R1' : smc_OpenPortRel K m1 n1} {R2 R2' : smc_OpenPortRel K m2 n2}
+    (h1 : (smc_OpenPortECat K).equiv R1 R1')
+    (h2 : (smc_OpenPortECat K).equiv R2 R2') :
+    (smc_OpenPortECat K).equiv (smc_tensorOpenPort R1 R2) (smc_tensorOpenPort R1' R2') := by
   intro vIn iIn vOut iOut
   constructor
   · intro ⟨vIn1, iIn1, vIn2, iIn2, vOut1, iOut1, vOut2, iOut2, hvI, hiI, hvO, hiO, hr1, hr2⟩
@@ -426,58 +426,58 @@ private theorem p186a_tensor_open_port_congr {K : Type u}
     exact ⟨vIn1, iIn1, vIn2, iIn2, vOut1, iOut1, vOut2, iOut2, hvI, hiI, hvO, hiO,
            (h1 vIn1 iIn1 vOut1 iOut1).mpr hr1, (h2 vIn2 iIn2 vOut2 iOut2).mpr hr2⟩
 
-/-- **Theorem 186.1 (`m186_cots_stock_catalog_monoidal_embedding_functor`)**:
-    For any discrete COTS Stock Catalog `cat : m186a_StockCatalog K` over `[NonOrderedField K]`,
-    the Setoid-enriched realization functor `F := m186a_stockRealizationFunctor cat` embeds
-    `m186a_StockPortECat cat` into `m177_OpenPortECat K` via explicit relational port bi-implication:
+/-- **Theorem 186.1 (`cots_cots_stock_catalog_monoidal_embedding_functor`)**:
+    For any discrete COTS Stock Catalog `cat : cotsCat_StockCatalog K` over `[NonOrderedField K]`,
+    the Setoid-enriched realization functor `F := cotsCat_stockRealizationFunctor cat` embeds
+    `cotsCat_StockPortECat cat` into `smc_OpenPortECat K` via explicit relational port bi-implication:
     1. **Identity, Cascade Composition & Faithfulness**: `F` preserves `id`, `comp`, and reflects
        behavioral equivalence (`D.equiv (F.map e1) (F.map e2) → C.equiv e1 e2`),
-    2. **`m177_EIso` Isomorphism Preservation**: every stock isomorphism `iso` maps to a verified
-       `m177_EIso (m177_OpenPortECat K) m n` via `m186a_mapStockEIso cat iso`,
+    2. **`smc_EIso` Isomorphism Preservation**: every stock isomorphism `iso` maps to a verified
+       `smc_EIso (smc_OpenPortECat K) m n` via `cotsCat_mapStockEIso cat iso`,
     3. **Monoidal Parallel Tensoring & Additive Unit BOM Cost**: `F` maps `.parallelTensor e1 e2`
-       compatibly to `m177_tensorOpenPort` respecting behavioral equivalence, with exact additive
+       compatibly to `smc_tensorOpenPort` respecting behavioral equivalence, with exact additive
        BOM part counts (`partCount = 1` on stock leaves, additive across cascade & tensor, and
-       agreeing identically with `m186a_stockCatalogBomCost` whenever `∀ idx, cat.unitBomCost idx = 1`),
+       agreeing identically with `cotsCat_stockCatalogBomCost` whenever `∀ idx, cat.unitBomCost idx = 1`),
     4. **Series & Parallel COTS Stock Combination Laws**: cascading two series stock items `i, j`
-       is equivalent in `m177_OpenPortECat K` to lumped series impedance `cat.val i + cat.val j`,
+       is equivalent in `smc_OpenPortECat K` to lumped series impedance `cat.val i + cat.val j`,
        and cascading two shunt stock items `i, j` (`cat.val i ≠ 0`, `cat.val i + cat.val j ≠ 0`)
        is equivalent to lumped parallel impedance `(cat.val i * cat.val j) / (cat.val i + cat.val j)`. -/
-theorem m186_cots_stock_catalog_monoidal_embedding_functor
-    {K : Type u} [NonOrderedField K] (cat : m186a_StockCatalog K) :
-    let C := m186a_StockPortECat cat
-    let D := m177_OpenPortECat K
-    let F := m186a_stockRealizationFunctor cat
+theorem cots_cots_stock_catalog_monoidal_embedding_functor
+    {K : Type u} [NonOrderedField K] (cat : cotsCat_StockCatalog K) :
+    let C := cotsCat_StockPortECat cat
+    let D := smc_OpenPortECat K
+    let F := cotsCat_stockRealizationFunctor cat
     (∀ n : Nat, D.equiv (F.map (C.id n)) (D.id (F.obj n))) ∧
     (∀ {a b c : Nat} (e1 : C.Hom a b) (e2 : C.Hom b c),
       D.equiv (F.map (C.comp e1 e2)) (D.comp (F.map e1) (F.map e2))) ∧
     (∀ {m n : Nat} {e1 e2 : C.Hom m n},
       D.equiv (F.map e1) (F.map e2) → C.equiv e1 e2) ∧
-    (∀ {m n : Nat} (iso : m177_EIso C m n),
-      D.equiv (D.comp (m186a_mapStockEIso cat iso).hom (m186a_mapStockEIso cat iso).inv) (D.id m) ∧
-      D.equiv (D.comp (m186a_mapStockEIso cat iso).inv (m186a_mapStockEIso cat iso).hom) (D.id n)) ∧
+    (∀ {m n : Nat} (iso : smc_EIso C m n),
+      D.equiv (D.comp (cotsCat_mapStockEIso cat iso).hom (cotsCat_mapStockEIso cat iso).inv) (D.id m) ∧
+      D.equiv (D.comp (cotsCat_mapStockEIso cat iso).inv (cotsCat_mapStockEIso cat iso).hom) (D.id n)) ∧
     (∀ {m1 n1 m2 n2 : Nat} (e1 e1' : C.Hom m1 n1) (e2 e2' : C.Hom m2 n2),
       C.equiv e1 e1' → C.equiv e2 e2' →
-      D.equiv (F.map (.parallelTensor e1 e2)) (m177_tensorOpenPort (F.map e1') (F.map e2')) ∧
-      m186a_stockPartCount (.parallelTensor e1 e2) =
-        m186a_stockPartCount e1 + m186a_stockPartCount e2) ∧
+      D.equiv (F.map (.parallelTensor e1 e2)) (smc_tensorOpenPort (F.map e1') (F.map e2')) ∧
+      cotsCat_stockPartCount (.parallelTensor e1 e2) =
+        cotsCat_stockPartCount e1 + cotsCat_stockPartCount e2) ∧
     ((∀ idx : Fin cat.S, cat.unitBomCost idx = 1) →
-      ∀ {m n : Nat} (e : C.Hom m n), m186a_stockCatalogBomCost e = m186a_stockPartCount e) ∧
+      ∀ {m n : Nat} (e : C.Hom m n), cotsCat_stockCatalogBomCost e = cotsCat_stockPartCount e) ∧
     (∀ (i j : Fin cat.S),
       D.equiv (F.map (C.comp (.seriesStock i) (.seriesStock j)))
-              (m186a_seriesImpedanceOpenPort (cat.val i + cat.val j)) ∧
-      m186a_stockPartCount (C.comp (.seriesStock i) (.seriesStock j)) = 2) ∧
+              (cotsCat_seriesImpedanceOpenPort (cat.val i + cat.val j)) ∧
+      cotsCat_stockPartCount (C.comp (.seriesStock i) (.seriesStock j)) = 2) ∧
     (∀ (i j : Fin cat.S), cat.val i ≠ 0 → cat.val i + cat.val j ≠ 0 →
       D.equiv (F.map (C.comp (.shuntStock i) (.shuntStock j)))
-              (m186a_shuntImpedanceOpenPort ((cat.val i * cat.val j) / (cat.val i + cat.val j)))) := by
+              (cotsCat_shuntImpedanceOpenPort ((cat.val i * cat.val j) / (cat.val i + cat.val j)))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n
-    exact (m186a_stockRealizationFunctor cat).map_id n
+    exact (cotsCat_stockRealizationFunctor cat).map_id n
   · intro a b c e1 e2
-    exact (m186a_stockRealizationFunctor cat).map_comp e1 e2
+    exact (cotsCat_stockRealizationFunctor cat).map_comp e1 e2
   · intro m n e1 e2 h
     exact h
   · intro m n iso
-    exact ⟨(m186a_mapStockEIso cat iso).hom_inv_id, (m186a_mapStockEIso cat iso).inv_hom_id⟩
+    exact ⟨(cotsCat_mapStockEIso cat iso).hom_inv_id, (cotsCat_mapStockEIso cat iso).inv_hom_id⟩
   · intro m1 n1 m2 n2 e1 e1' e2 e2' h1 h2
     exact ⟨p186a_tensor_open_port_congr h1 h2, rfl⟩
   · intro h_unit m n e
@@ -491,80 +491,80 @@ theorem m186_cots_stock_catalog_monoidal_embedding_functor
 
 /-- General 2-port scattering matrix `((s11, s12), (s21, s22))` over `[NonOrderedField K]`,
     canonically unified onto `FieldLean.Core.UScatter2Port K`. -/
-abbrev m186a_Scattering2Port (K : Type u) : Type u := FieldLean.Core.UScatter2Port K
+abbrev cotsCat_Scattering2Port (K : Type u) : Type u := FieldLean.Core.UScatter2Port K
 
 /-- Lossless zero-length matched reference thru-line identity 2-port (`s11 = 0, s12 = 1, s21 = 1, s22 = 0`). -/
-def m186a_scatteringId {K : Type u} [NonOrderedField K] : m186a_Scattering2Port K where
+def cotsCat_scatteringId {K : Type u} [NonOrderedField K] : cotsCat_Scattering2Port K where
   s11 := 0
   s12 := 1
   s21 := 1
   s22 := 0
 
 /-- Predicate characterizing the **Image-Matched Zero-Reflection Subcategory** (`s11 = 0 ∧ s22 = 0`). -/
-def m186a_isImageMatched {K : Type u} [NonOrderedField K] (S : m186a_Scattering2Port K) : Prop :=
+def cotsCat_isImageMatched {K : Type u} [NonOrderedField K] (S : cotsCat_Scattering2Port K) : Prop :=
   S.s11 = 0 ∧ S.s22 = 0
 
 /-- Redheffer inter-stage multiple-reflection loop denominator `1 - S1.s22 * S2.s11`. -/
-def m186a_redhefferDenom {K : Type u} [NonOrderedField K]
-    (S1 S2 : m186a_Scattering2Port K) : K :=
+def cotsCat_redhefferDenom {K : Type u} [NonOrderedField K]
+    (S1 S2 : cotsCat_Scattering2Port K) : K :=
   1 - S1.s22 * S2.s11
 
 /-- Redheffer star cascade `S1 ⋆ S2` of two 2-port scattering networks over `[NonOrderedField K]`. -/
-def m186a_redhefferStar {K : Type u} [NonOrderedField K]
-    (S1 S2 : m186a_Scattering2Port K) : m186a_Scattering2Port K where
-  s11 := S1.s11 + (S1.s12 * S2.s11 * S1.s21) / m186a_redhefferDenom S1 S2
-  s12 := (S1.s12 * S2.s12) / m186a_redhefferDenom S1 S2
-  s21 := (S2.s21 * S1.s21) / m186a_redhefferDenom S1 S2
-  s22 := S2.s22 + (S2.s21 * S1.s22 * S2.s12) / m186a_redhefferDenom S1 S2
+def cotsCat_redhefferStar {K : Type u} [NonOrderedField K]
+    (S1 S2 : cotsCat_Scattering2Port K) : cotsCat_Scattering2Port K where
+  s11 := S1.s11 + (S1.s12 * S2.s11 * S1.s21) / cotsCat_redhefferDenom S1 S2
+  s12 := (S1.s12 * S2.s12) / cotsCat_redhefferDenom S1 S2
+  s21 := (S2.s21 * S1.s21) / cotsCat_redhefferDenom S1 S2
+  s22 := S2.s22 + (S2.s21 * S1.s22 * S2.s12) / cotsCat_redhefferDenom S1 S2
 
 /-- Finite product `∏_{k < N} f(k)` over any `[NonOrderedField K]`. -/
-def m186a_finProd {K : Type u} [NonOrderedField K] : (N : Nat) → (Fin N → K) → K
+def cotsCat_finProd {K : Type u} [NonOrderedField K] : (N : Nat) → (Fin N → K) → K
   | 0, _ => 1
-  | n + 1, f => m186a_finProd n (fun i => f (castSuccFin i)) * f (lastFin n)
+  | n + 1, f => cotsCat_finProd n (fun i => f (castSuccFin i)) * f (lastFin n)
 
 /-- Left-to-right `N`-stage Redheffer star cascade `S_0 ⋆ S_1 ⋆ ⋯ ⋆ S_{N-1}`. -/
-def m186a_cascadeScatteringN {K : Type u} [NonOrderedField K] :
-    (N : Nat) → (Fin N → m186a_Scattering2Port K) → m186a_Scattering2Port K
-  | 0, _ => m186a_scatteringId
+def cotsCat_cascadeScatteringN {K : Type u} [NonOrderedField K] :
+    (N : Nat) → (Fin N → cotsCat_Scattering2Port K) → cotsCat_Scattering2Port K
+  | 0, _ => cotsCat_scatteringId
   | n + 1, stages =>
-      m186a_redhefferStar
-        (m186a_cascadeScatteringN n (fun i => stages (castSuccFin i)))
+      cotsCat_redhefferStar
+        (cotsCat_cascadeScatteringN n (fun i => stages (castSuccFin i)))
         (stages (lastFin n))
 
 private theorem p186a_matched_denom_eq_one {K : Type u} [NonOrderedField K]
-    {S1 S2 : m186a_Scattering2Port K}
-    (h1 : m186a_isImageMatched S1) (h2 : m186a_isImageMatched S2) :
-    m186a_redhefferDenom S1 S2 = 1 := by
-  unfold m186a_redhefferDenom
+    {S1 S2 : cotsCat_Scattering2Port K}
+    (h1 : cotsCat_isImageMatched S1) (h2 : cotsCat_isImageMatched S2) :
+    cotsCat_redhefferDenom S1 S2 = 1 := by
+  unfold cotsCat_redhefferDenom
   rw [h1.2, h2.1, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
 
 private theorem p186a_matched_star_laws {K : Type u} [NonOrderedField K]
-    {S1 S2 : m186a_Scattering2Port K}
-    (h1 : m186a_isImageMatched S1) (h2 : m186a_isImageMatched S2) :
-    m186a_redhefferDenom S1 S2 = 1 ∧
-    (m186a_redhefferStar S1 S2).s11 = 0 ∧
-    (m186a_redhefferStar S1 S2).s22 = 0 ∧
-    (m186a_redhefferStar S1 S2).s21 = S2.s21 * S1.s21 ∧
-    (m186a_redhefferStar S1 S2).s12 = S1.s12 * S2.s12 := by
-  have hd : m186a_redhefferDenom S1 S2 = 1 := p186a_matched_denom_eq_one h1 h2
+    {S1 S2 : cotsCat_Scattering2Port K}
+    (h1 : cotsCat_isImageMatched S1) (h2 : cotsCat_isImageMatched S2) :
+    cotsCat_redhefferDenom S1 S2 = 1 ∧
+    (cotsCat_redhefferStar S1 S2).s11 = 0 ∧
+    (cotsCat_redhefferStar S1 S2).s22 = 0 ∧
+    (cotsCat_redhefferStar S1 S2).s21 = S2.s21 * S1.s21 ∧
+    (cotsCat_redhefferStar S1 S2).s12 = S1.s12 * S2.s12 := by
+  have hd : cotsCat_redhefferDenom S1 S2 = 1 := p186a_matched_denom_eq_one h1 h2
   refine ⟨hd, ?_, ?_, ?_, ?_⟩
-  · show S1.s11 + (S1.s12 * S2.s11 * S1.s21) / m186a_redhefferDenom S1 S2 = 0
+  · show S1.s11 + (S1.s12 * S2.s11 * S1.s21) / cotsCat_redhefferDenom S1 S2 = 0
     rw [hd, h1.1, h2.1, NonOrderedField.mul_zero, NonOrderedField.zero_mul,
         _root_.AxiomaticCircuits.NonOrderedField.zero_div, _root_.AxiomaticCircuits.add_zero]
-  · show S2.s22 + (S2.s21 * S1.s22 * S2.s12) / m186a_redhefferDenom S1 S2 = 0
+  · show S2.s22 + (S2.s21 * S1.s22 * S2.s12) / cotsCat_redhefferDenom S1 S2 = 0
     rw [hd, h2.2, h1.2, NonOrderedField.mul_zero, NonOrderedField.zero_mul,
         _root_.AxiomaticCircuits.NonOrderedField.zero_div, _root_.AxiomaticCircuits.add_zero]
-  · show (S2.s21 * S1.s21) / m186a_redhefferDenom S1 S2 = S2.s21 * S1.s21
+  · show (S2.s21 * S1.s21) / cotsCat_redhefferDenom S1 S2 = S2.s21 * S1.s21
     rw [hd, _root_.AxiomaticCircuits.NonOrderedField.div_one]
-  · show (S1.s12 * S2.s12) / m186a_redhefferDenom S1 S2 = S1.s12 * S2.s12
+  · show (S1.s12 * S2.s12) / cotsCat_redhefferDenom S1 S2 = S1.s12 * S2.s12
     rw [hd, _root_.AxiomaticCircuits.NonOrderedField.div_one]
 
 private theorem p186a_matched_cascadeN_factorization {K : Type u} [NonOrderedField K] :
-    ∀ (N : Nat) (stages : Fin N → m186a_Scattering2Port K),
-      (∀ k : Fin N, m186a_isImageMatched (stages k)) →
-      m186a_isImageMatched (m186a_cascadeScatteringN N stages) ∧
-      (m186a_cascadeScatteringN N stages).s21 = m186a_finProd N (fun k => (stages k).s21) ∧
-      (m186a_cascadeScatteringN N stages).s12 = m186a_finProd N (fun k => (stages k).s12) := by
+    ∀ (N : Nat) (stages : Fin N → cotsCat_Scattering2Port K),
+      (∀ k : Fin N, cotsCat_isImageMatched (stages k)) →
+      cotsCat_isImageMatched (cotsCat_cascadeScatteringN N stages) ∧
+      (cotsCat_cascadeScatteringN N stages).s21 = cotsCat_finProd N (fun k => (stages k).s21) ∧
+      (cotsCat_cascadeScatteringN N stages).s12 = cotsCat_finProd N (fun k => (stages k).s12) := by
   intro N
   induction N with
   | zero =>
@@ -576,51 +576,51 @@ private theorem p186a_matched_cascadeN_factorization {K : Type u} [NonOrderedFie
     have h_last := h_matched (lastFin n)
     have h_step := p186a_matched_star_laws h_pre.1 h_last
     refine ⟨⟨h_step.2.1, h_step.2.2.1⟩, ?_, ?_⟩
-    · show (m186a_redhefferStar _ (stages (lastFin n))).s21 =
-           m186a_finProd n (fun i => (stages (castSuccFin i)).s21) * (stages (lastFin n)).s21
+    · show (cotsCat_redhefferStar _ (stages (lastFin n))).s21 =
+           cotsCat_finProd n (fun i => (stages (castSuccFin i)).s21) * (stages (lastFin n)).s21
       rw [h_step.2.2.2.1, h_pre.2.1, NonOrderedField.mul_comm]
-    · show (m186a_redhefferStar _ (stages (lastFin n))).s12 =
-           m186a_finProd n (fun i => (stages (castSuccFin i)).s12) * (stages (lastFin n)).s12
+    · show (cotsCat_redhefferStar _ (stages (lastFin n))).s12 =
+           cotsCat_finProd n (fun i => (stages (castSuccFin i)).s12) * (stages (lastFin n)).s12
       rw [h_step.2.2.2.2, h_pre.2.2]
 
-/-- **Theorem 186.2 (`m186_matched_scattering_redheffer_zero_backaction_monoid_hom`)**:
-    Over ANY `[NonOrderedField K]`, restricting the 2-port Redheffer star product `m186a_redhefferStar`
-    to the **Image-Matched Zero-Reflection Subcategory** (`m186a_isImageMatched`: `s11 = 0 ∧ s22 = 0`)
+/-- **Theorem 186.2 (`cots_matched_scattering_redheffer_zero_backaction_monoid_hom`)**:
+    Over ANY `[NonOrderedField K]`, restricting the 2-port Redheffer star product `cotsCat_redhefferStar`
+    to the **Image-Matched Zero-Reflection Subcategory** (`cotsCat_isImageMatched`: `s11 = 0 ∧ s22 = 0`)
     eliminates inter-stage multiple-reflection loading 100% without denominator side-conditions:
-    1. `m186a_redhefferDenom S1 S2 = 1` identically (`1 - 0 * 0 = 1`),
+    1. `cotsCat_redhefferDenom S1 S2 = 1` identically (`1 - 0 * 0 = 1`),
     2. Zero-reflection is strictly closed: `(S1 ⋆ S2).s11 = 0` and `(S1 ⋆ S2).s22 = 0`,
     3. Forward transmission factors in one shot: `(S1 ⋆ S2).s21 = S2.s21 * S1.s21`,
     4. Reverse transmission factors in one shot: `(S1 ⋆ S2).s12 = S1.s12 * S2.s12`,
-    5. Matched Redheffer cascading forms an associative monoid with identity `m186a_scatteringId`,
-    6. Arbitrary `N`-stage cascade gain `(m186a_cascadeScatteringN N stages).s21` (and `.s12`)
-       equals the exact single-stage product `m186a_finProd N (fun k => (stages k).s21)` with zero reflection. -/
-theorem m186_matched_scattering_redheffer_zero_backaction_monoid_hom
+    5. Matched Redheffer cascading forms an associative monoid with identity `cotsCat_scatteringId`,
+    6. Arbitrary `N`-stage cascade gain `(cotsCat_cascadeScatteringN N stages).s21` (and `.s12`)
+       equals the exact single-stage product `cotsCat_finProd N (fun k => (stages k).s21)` with zero reflection. -/
+theorem cots_matched_scattering_redheffer_zero_backaction_monoid_hom
     {K : Type u} [NonOrderedField K] :
-    (∀ {S1 S2 : m186a_Scattering2Port K},
-      m186a_isImageMatched S1 → m186a_isImageMatched S2 →
-      m186a_redhefferDenom S1 S2 = 1 ∧
-      (m186a_redhefferStar S1 S2).s11 = 0 ∧
-      (m186a_redhefferStar S1 S2).s22 = 0 ∧
-      (m186a_redhefferStar S1 S2).s21 = S2.s21 * S1.s21 ∧
-      (m186a_redhefferStar S1 S2).s12 = S1.s12 * S2.s12) ∧
-    (∀ {S : m186a_Scattering2Port K},
-      m186a_isImageMatched S →
-      m186a_redhefferStar m186a_scatteringId S = S ∧
-      m186a_redhefferStar S m186a_scatteringId = S) ∧
-    (∀ {S1 S2 S3 : m186a_Scattering2Port K},
-      m186a_isImageMatched S1 → m186a_isImageMatched S2 → m186a_isImageMatched S3 →
-      m186a_redhefferStar (m186a_redhefferStar S1 S2) S3 =
-      m186a_redhefferStar S1 (m186a_redhefferStar S2 S3)) ∧
-    (∀ (N : Nat) (stages : Fin N → m186a_Scattering2Port K),
-      (∀ k : Fin N, m186a_isImageMatched (stages k)) →
-      m186a_isImageMatched (m186a_cascadeScatteringN N stages) ∧
-      (m186a_cascadeScatteringN N stages).s21 = m186a_finProd N (fun k => (stages k).s21) ∧
-      (m186a_cascadeScatteringN N stages).s12 = m186a_finProd N (fun k => (stages k).s12)) := by
+    (∀ {S1 S2 : cotsCat_Scattering2Port K},
+      cotsCat_isImageMatched S1 → cotsCat_isImageMatched S2 →
+      cotsCat_redhefferDenom S1 S2 = 1 ∧
+      (cotsCat_redhefferStar S1 S2).s11 = 0 ∧
+      (cotsCat_redhefferStar S1 S2).s22 = 0 ∧
+      (cotsCat_redhefferStar S1 S2).s21 = S2.s21 * S1.s21 ∧
+      (cotsCat_redhefferStar S1 S2).s12 = S1.s12 * S2.s12) ∧
+    (∀ {S : cotsCat_Scattering2Port K},
+      cotsCat_isImageMatched S →
+      cotsCat_redhefferStar cotsCat_scatteringId S = S ∧
+      cotsCat_redhefferStar S cotsCat_scatteringId = S) ∧
+    (∀ {S1 S2 S3 : cotsCat_Scattering2Port K},
+      cotsCat_isImageMatched S1 → cotsCat_isImageMatched S2 → cotsCat_isImageMatched S3 →
+      cotsCat_redhefferStar (cotsCat_redhefferStar S1 S2) S3 =
+      cotsCat_redhefferStar S1 (cotsCat_redhefferStar S2 S3)) ∧
+    (∀ (N : Nat) (stages : Fin N → cotsCat_Scattering2Port K),
+      (∀ k : Fin N, cotsCat_isImageMatched (stages k)) →
+      cotsCat_isImageMatched (cotsCat_cascadeScatteringN N stages) ∧
+      (cotsCat_cascadeScatteringN N stages).s21 = cotsCat_finProd N (fun k => (stages k).s21) ∧
+      (cotsCat_cascadeScatteringN N stages).s12 = cotsCat_finProd N (fun k => (stages k).s12)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro S1 S2 h1 h2
     exact p186a_matched_star_laws h1 h2
   · intro S hS
-    have hId : m186a_isImageMatched (m186a_scatteringId (K := K)) := ⟨rfl, rfl⟩
+    have hId : cotsCat_isImageMatched (cotsCat_scatteringId (K := K)) := ⟨rfl, rfl⟩
     have hL := p186a_matched_star_laws hId hS
     have hR := p186a_matched_star_laws hS hId
     constructor
@@ -653,20 +653,20 @@ theorem m186_matched_scattering_redheffer_zero_backaction_monoid_hom
     left and right T-arms equal characteristic stock resistance `R0`, top bridge impedance `Z1`
     spans port 1 to port 2, and center stem impedance `Z2` shunts the T-junction to ground under
     the Boucherot duality product `Z1 * Z2 = R0 * R0`. -/
-structure m186a_BridgedTStockCell (K : Type u) where
+structure cotsCat_BridgedTStockCell (K : Type u) where
   R0 : K
   Z1 : K
   Z2 : K
 
 /-- Exact 2-node nodal determinant `R0^2 + 2*R0*Z1 + 2*R0*Z2 + 3*Z1*Z2` of a Bridged-T cell
     terminated in `R0` (which factors identically as `2 * ((R0 + Z1) * (R0 + Z2))` when `Z1 * Z2 = R0^2`). -/
-def m186a_bridgedTNodalDenom {K : Type u} [NonOrderedField K] (R0 Z1 Z2 : K) : K :=
+def cotsCat_bridgedTNodalDenom {K : Type u} [NonOrderedField K] (R0 Z1 Z2 : K) : K :=
   R0 * R0 + 2 * (R0 * Z1) + 2 * (R0 * Z2) + 3 * (Z1 * Z2)
 
 /-- Complete microscopic 5-branch Ohm + 3-node current-continuity state of a Bridged-T cell
     `c` terminated at its output port by characteristic load impedance `c.R0` (`vOut = c.R0 * iLoad`). -/
-structure m186a_BridgedTTerminatedState {K : Type u} [NonOrderedField K]
-    (c : m186a_BridgedTStockCell K) where
+structure cotsCat_BridgedTTerminatedState {K : Type u} [NonOrderedField K]
+    (c : cotsCat_BridgedTStockCell K) where
   vIn : K
   vMid : K
   vOut : K
@@ -688,13 +688,13 @@ structure m186a_BridgedTTerminatedState {K : Type u} [NonOrderedField K]
 /-- Inductive `N`-stage physical cascade predicate gluing `N` distinct Bridged-T stock cells
     (all sharing characteristic stock resistance `R0`) end-to-end into a final `R0` load termination,
     recording every stage's microscopic internal branch currents and node potentials. -/
-def m186a_bridgedTCascadeRel {K : Type u} [NonOrderedField K] (R0 : K) :
+def cotsCat_bridgedTCascadeRel {K : Type u} [NonOrderedField K] (R0 : K) :
     (N : Nat) → (Fin N → K) → (Fin N → K) → K → K → K → Prop
   | 0, _, _, vIn, iIn, vOut => vIn = R0 * iIn ∧ vOut = vIn
   | n + 1, Z1s, Z2s, vIn, iIn, vOut =>
       ∃ (vPen iPen : K)
-        (stLast : m186a_BridgedTTerminatedState ⟨R0, Z1s (lastFin n), Z2s (lastFin n)⟩),
-        m186a_bridgedTCascadeRel R0 n
+        (stLast : cotsCat_BridgedTTerminatedState ⟨R0, Z1s (lastFin n), Z2s (lastFin n)⟩),
+        cotsCat_bridgedTCascadeRel R0 n
           (fun k => Z1s (castSuccFin k)) (fun k => Z2s (castSuccFin k))
           vIn iIn vPen ∧
         stLast.vIn = vPen ∧
@@ -703,7 +703,7 @@ def m186a_bridgedTCascadeRel {K : Type u} [NonOrderedField K] (R0 : K) :
 
 private theorem p186a_bridged_t_nodal_denom_factor {K : Type u} [NonOrderedField K]
     (R0 Z1 Z2 : K) (h_bouch : Z1 * Z2 = R0 * R0) :
-    m186a_bridgedTNodalDenom R0 Z1 Z2 = 2 * ((R0 + Z1) * (R0 + Z2)) := by
+    cotsCat_bridgedTNodalDenom R0 Z1 Z2 = 2 * ((R0 + Z1) * (R0 + Z2)) := by
   let A := R0 * R0
   let B := R0 * Z1
   let C := R0 * Z2
@@ -716,9 +716,9 @@ private theorem p186a_bridged_t_nodal_denom_factor {K : Type u} [NonOrderedField
       _ = (A + C) + (A + B) := by rw [NonOrderedField.add_comm B A]
       _ = (A + A) + (C + B) := NonOrderedField.add_add_add_comm A C A B
       _ = (A + A) + (B + C) := by rw [NonOrderedField.add_comm C B]
-  unfold m186a_bridgedTNodalDenom
-  rw [h_bouch, h_prod, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul B, _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul C, p186a_three_mul A,
-      _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul ((A + A) + (B + C))]
+  unfold cotsCat_bridgedTNodalDenom
+  rw [h_bouch, h_prod, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul B, _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul C, p186a_three_mul A,
+      _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul ((A + A) + (B + C))]
   calc ((A + (B + B)) + (C + C)) + ((A + A) + A)
     _ = (A + ((B + B) + (C + C))) + ((A + A) + A) := by
       rw [NonOrderedField.add_assoc A (B + B) (C + C)]
@@ -736,11 +736,11 @@ private theorem p186a_bridged_t_nodal_denom_factor {K : Type u} [NonOrderedField
       exact NonOrderedField.add_add_add_comm (A + A) (A + A) (B + C) (B + C)
 
 private theorem p186a_bridged_t_single_stage {K : Type u} [NonOrderedField K]
-    (c : m186a_BridgedTStockCell K)
-    (st : m186a_BridgedTTerminatedState c)
+    (c : cotsCat_BridgedTStockCell K)
+    (st : cotsCat_BridgedTTerminatedState c)
     (hR0 : c.R0 ≠ 0)
     (hZ1 : c.R0 + c.Z1 ≠ 0)
-    (hDen : m186a_bridgedTNodalDenom c.R0 c.Z1 c.Z2 ≠ 0)
+    (hDen : cotsCat_bridgedTNodalDenom c.R0 c.Z1 c.Z2 ≠ 0)
     (hBouch : c.Z1 * c.Z2 = c.R0 * c.R0) :
     st.vIn = c.R0 * st.iIn ∧
     st.iRight = 0 ∧
@@ -841,7 +841,7 @@ private theorem p186a_bridged_t_single_stage {K : Type u} [NonOrderedField K]
           _ = 0 := _root_.AxiomaticCircuits.neg_add_cancel _
       calc (2 * c.R0) * st.iRight
         _ = 2 * (c.R0 * st.iRight) := NonOrderedField.mul_assoc 2 c.R0 st.iRight
-        _ = c.R0 * st.iRight + c.R0 * st.iRight := _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul _
+        _ = c.R0 * st.iRight + c.R0 * st.iRight := _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul _
         _ = 0 := h_r
     exact _root_.AxiomaticCircuits.shared_w2_61_eq_zero_of_mul_eq_zero_left (NonOrderedField.mul_ne_zero h_two_ne hR0) h_2r0
   have h_vmid_eq_vout : st.vMid = st.vOut := by
@@ -874,12 +874,12 @@ private theorem p186a_bridged_t_cascade_n {K : Type u} [NonOrderedField K]
     (R0 : K) (hR0 : R0 ≠ 0) :
     ∀ (N : Nat) (Z1s Z2s : Fin N → K),
       (∀ k : Fin N, R0 + Z1s k ≠ 0) →
-      (∀ k : Fin N, m186a_bridgedTNodalDenom R0 (Z1s k) (Z2s k) ≠ 0) →
+      (∀ k : Fin N, cotsCat_bridgedTNodalDenom R0 (Z1s k) (Z2s k) ≠ 0) →
       (∀ k : Fin N, Z1s k * Z2s k = R0 * R0) →
       ∀ (vIn iIn vOut : K),
-        m186a_bridgedTCascadeRel R0 N Z1s Z2s vIn iIn vOut →
+        cotsCat_bridgedTCascadeRel R0 N Z1s Z2s vIn iIn vOut →
         vIn = R0 * iIn ∧
-        vOut = m186a_finProd N (fun k => R0 / (R0 + Z1s k)) * vIn := by
+        vOut = cotsCat_finProd N (fun k => R0 / (R0 + Z1s k)) * vIn := by
   intro N
   induction N with
   | zero =>
@@ -901,28 +901,28 @@ private theorem p186a_bridged_t_cascade_n {K : Type u} [NonOrderedField K]
       (fun k => hBouchs (castSuccFin k))
       vIn iIn vPen hPreRel
     refine ⟨h_pre.1, ?_⟩
-    show vOut = (m186a_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k))) *
+    show vOut = (cotsCat_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k))) *
                  (R0 / (R0 + Z1s (lastFin n)))) * vIn
     calc vOut
       _ = stLast.vOut := hvOut.symm
       _ = (R0 / (R0 + Z1s (lastFin n))) * vPen := by rw [h_last.2.2.2, hvPen]
       _ = (R0 / (R0 + Z1s (lastFin n))) *
-          (m186a_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k))) * vIn) := by
+          (cotsCat_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k))) * vIn) := by
         rw [h_pre.2]
       _ = ((R0 / (R0 + Z1s (lastFin n))) *
-           m186a_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k)))) * vIn :=
+           cotsCat_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k)))) * vIn :=
         (NonOrderedField.mul_assoc _ _ _).symm
-      _ = (m186a_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k))) *
+      _ = (cotsCat_finProd n (fun k => R0 / (R0 + Z1s (castSuccFin k))) *
            (R0 / (R0 + Z1s (lastFin n)))) * vIn := by
         rw [NonOrderedField.mul_comm (R0 / (R0 + Z1s (lastFin n))) _]
 
-/-- **Theorem 186.3 (`m186_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter`)**:
-    For any **Bridged-T Constant-Resistance Stock Cell** `c : m186a_BridgedTStockCell K` over
+/-- **Theorem 186.3 (`cots_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter`)**:
+    For any **Bridged-T Constant-Resistance Stock Cell** `c : cotsCat_BridgedTStockCell K` over
     `[NonOrderedField K]` with characteristic stock resistance `c.R0 ≠ 0`, bridge impedance `c.Z1`,
     and shunt impedance `c.Z2` satisfying Boucherot duality `c.Z1 * c.Z2 = c.R0 * c.R0`
-    (`c.R0 + c.Z1 ≠ 0` and nodal determinant `m186a_bridgedTNodalDenom c.R0 c.Z1 c.Z2 ≠ 0`):
+    (`c.R0 + c.Z1 ≠ 0` and nodal determinant `cotsCat_bridgedTNodalDenom c.R0 c.Z1 c.Z2 ≠ 0`):
     1. **Exact Nodal Determinant Factorization**:
-       `m186a_bridgedTNodalDenom c.R0 c.Z1 c.Z2 = 2 * ((c.R0 + c.Z1) * (c.R0 + c.Z2))`,
+       `cotsCat_bridgedTNodalDenom c.R0 c.Z1 c.Z2 = 2 * ((c.R0 + c.Z1) * (c.R0 + c.Z2))`,
     2. **Constant Input Resistance (`Z_in = R0`, Zero Reflection)**:
        Directly from the 5 branch Ohm laws and 3 nodal KCL equations when terminated in `c.R0`,
        `st.vIn = c.R0 * st.iIn` (and `st.vIn / st.iIn = c.R0` whenever `st.iIn ≠ 0`),
@@ -934,14 +934,14 @@ private theorem p186a_bridged_t_cascade_n {K : Type u} [NonOrderedField K]
        Cascading `N` distinct Bridged-T stock cells `(Z1_k, Z2_k)` (`Z1_k * Z2_k = R0 * R0`)
        into a final `R0` termination preserves exact input impedance `R0` (`vIn = R0 * iIn`) and
        realizes total voltage transfer `vOut = (∏_{k < N} R0 / (R0 + Z1_k)) * vIn` in one shot! -/
-theorem m186_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter
+theorem cots_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter
     {K : Type u} [NonOrderedField K] :
-    (∀ (c : m186a_BridgedTStockCell K),
+    (∀ (c : cotsCat_BridgedTStockCell K),
       c.Z1 * c.Z2 = c.R0 * c.R0 →
-      m186a_bridgedTNodalDenom c.R0 c.Z1 c.Z2 = 2 * ((c.R0 + c.Z1) * (c.R0 + c.Z2))) ∧
-    (∀ (c : m186a_BridgedTStockCell K) (st : m186a_BridgedTTerminatedState c),
+      cotsCat_bridgedTNodalDenom c.R0 c.Z1 c.Z2 = 2 * ((c.R0 + c.Z1) * (c.R0 + c.Z2))) ∧
+    (∀ (c : cotsCat_BridgedTStockCell K) (st : cotsCat_BridgedTTerminatedState c),
       c.R0 ≠ 0 → c.R0 + c.Z1 ≠ 0 →
-      m186a_bridgedTNodalDenom c.R0 c.Z1 c.Z2 ≠ 0 →
+      cotsCat_bridgedTNodalDenom c.R0 c.Z1 c.Z2 ≠ 0 →
       c.Z1 * c.Z2 = c.R0 * c.R0 →
       st.vIn = c.R0 * st.iIn ∧
       (st.iIn ≠ 0 → st.vIn / st.iIn = c.R0) ∧
@@ -952,12 +952,12 @@ theorem m186_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter
     (∀ (R0 : K), R0 ≠ 0 →
       ∀ (N : Nat) (Z1s Z2s : Fin N → K),
         (∀ k : Fin N, R0 + Z1s k ≠ 0) →
-        (∀ k : Fin N, m186a_bridgedTNodalDenom R0 (Z1s k) (Z2s k) ≠ 0) →
+        (∀ k : Fin N, cotsCat_bridgedTNodalDenom R0 (Z1s k) (Z2s k) ≠ 0) →
         (∀ k : Fin N, Z1s k * Z2s k = R0 * R0) →
         ∀ (vIn iIn vOut : K),
-          m186a_bridgedTCascadeRel R0 N Z1s Z2s vIn iIn vOut →
+          cotsCat_bridgedTCascadeRel R0 N Z1s Z2s vIn iIn vOut →
           vIn = R0 * iIn ∧
-          vOut = m186a_finProd N (fun k => R0 / (R0 + Z1s k)) * vIn) := by
+          vOut = cotsCat_finProd N (fun k => R0 / (R0 + Z1s k)) * vIn) := by
   refine ⟨?_, ?_, ?_⟩
   · intro c hB
     exact p186a_bridged_t_nodal_denom_factor c.R0 c.Z1 c.Z2 hB
@@ -975,15 +975,15 @@ theorem m186_zobel_bridged_t_constant_resistance_oneshot_attenuator_and_filter
 
 /-- Symmetric Constant-Resistance Lattice (X-Bridge) 2-Port COTS Stock Cell over `[NonOrderedField K]`
     with series top/bottom arms `Za`, diagonal cross arms `Zb`, and characteristic impedance `R0`. -/
-structure m186a_SymmetricLatticeStockCell (K : Type u) where
+structure cotsCat_SymmetricLatticeStockCell (K : Type u) where
   R0 : K
   Za : K
   Zb : K
 
 /-- Gauge-invariant 4-terminal (`v1p, v1m, v2p, v2m`) branch-Ohm and terminal-KCL state of a
     symmetric Lattice (X-bridge) cell `c` terminated at port 2 (`2+, 2-`) in load `c.R0`. -/
-structure m186a_LatticeTerminatedState {K : Type u} [NonOrderedField K]
-    (c : m186a_SymmetricLatticeStockCell K) where
+structure cotsCat_LatticeTerminatedState {K : Type u} [NonOrderedField K]
+    (c : cotsCat_SymmetricLatticeStockCell K) where
   v1p : K
   v1m : K
   v2p : K
@@ -1004,8 +1004,8 @@ structure m186a_LatticeTerminatedState {K : Type u} [NonOrderedField K]
   kcl_2p : iTop + iCross2 = iLoad
 
 private theorem p186a_lattice_constant_impedance_and_transfer {K : Type u} [NonOrderedField K]
-    (c : m186a_SymmetricLatticeStockCell K)
-    (st : m186a_LatticeTerminatedState c)
+    (c : cotsCat_SymmetricLatticeStockCell K)
+    (st : cotsCat_LatticeTerminatedState c)
     (hZa : c.R0 + c.Za ≠ 0)
     (hBouch : c.Za * c.Zb = c.R0 * c.R0) :
     (st.v1p - st.v1m) = c.R0 * st.iIn ∧
@@ -1425,9 +1425,9 @@ private theorem p186a_complex_allpass_unit_normSq {F : Type u} [OrderedField F]
     _ = ComplexExt.normSq (ComplexExt.ofReal R0 + Za) := h_norm_eq
     _ = ComplexExt.normSq (ComplexExt.ofReal R0 + Za) * 1 := (mul_one _).symm
 
-/-- **Theorem 186.4 (`m186_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis`)**:
+/-- **Theorem 186.4 (`cots_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis`)**:
     For any symmetric constant-resistance Lattice (X-bridge) 2-port cell
-    `c : m186a_SymmetricLatticeStockCell K` over `[NonOrderedField K]` with series arms `c.Za`
+    `c : cotsCat_SymmetricLatticeStockCell K` over `[NonOrderedField K]` with series arms `c.Za`
     and cross arms `c.Zb` satisfying `c.Za * c.Zb = c.R0 * c.R0` (`c.R0 + c.Za ≠ 0`), when
     terminated in load `c.R0`:
     1. **Exact Constant Input Impedance (`Z_in = R0`)**:
@@ -1439,9 +1439,9 @@ private theorem p186a_complex_allpass_unit_normSq {F : Type u} [OrderedField F]
        Over any `[OrderedField F]` with `0 < R0` and pure reactive stock arm
        `Za = ComplexExt.I * ComplexExt.ofReal X`, `ComplexExt.ofReal R0 + Za ≠ ComplexExt.zero` and
        `ComplexExt.normSq ((ComplexExt.ofReal R0 - Za) / (ComplexExt.ofReal R0 + Za)) = 1`! -/
-theorem m186_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis :
+theorem cots_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis :
     (∀ {K : Type u} [NonOrderedField K]
-       (c : m186a_SymmetricLatticeStockCell K) (st : m186a_LatticeTerminatedState c),
+       (c : cotsCat_SymmetricLatticeStockCell K) (st : cotsCat_LatticeTerminatedState c),
       c.R0 + c.Za ≠ 0 → c.Za * c.Zb = c.R0 * c.R0 →
       (st.v1p - st.v1m) = c.R0 * st.iIn ∧
       (st.iIn ≠ 0 → (st.v1p - st.v1m) / st.iIn = c.R0) ∧
@@ -1466,7 +1466,7 @@ theorem m186_symmetric_lattice_bartlett_constant_impedance_allpass_synthesis :
 /-! ### Part 5 (`T186.5`): Naive Cascade Loading-Error vs. Zobel Zero-Perturbation Dichotomy -/
 
 /-- Microscopic open-circuit (unloaded) state of a resistive voltage divider `(R1, R2)`. -/
-structure m186a_DividerUnloadedState {F : Type u} [OrderedField F] (R1 R2 : F) where
+structure cotsCat_DividerUnloadedState {F : Type u} [OrderedField F] (R1 R2 : F) where
   vIn : F
   vOut : F
   i1 : F
@@ -1477,7 +1477,7 @@ structure m186a_DividerUnloadedState {F : Type u} [OrderedField F] (R1 R2 : F) w
 
 /-- Microscopic loaded state of a resistive voltage divider `(R1, R2)` connected directly
     to a finite next-stage input resistance `Rload` (`vOut = Rload * iLoad`). -/
-structure m186a_DividerLoadedState {F : Type u} [OrderedField F] (R1 R2 Rload : F) where
+structure cotsCat_DividerLoadedState {F : Type u} [OrderedField F] (R1 R2 Rload : F) where
   vIn : F
   vOut : F
   i1 : F
@@ -1489,23 +1489,23 @@ structure m186a_DividerLoadedState {F : Type u} [OrderedField F] (R1 R2 Rload : 
   kcl_mid : i1 = i2 + iLoad
 
 /-- Open-circuit unloaded voltage divider gain `R2 / (R1 + R2)`. -/
-def m186a_dividerIdealGain {F : Type u} [OrderedField F] (R1 R2 : F) : F :=
+def cotsCat_dividerIdealGain {F : Type u} [OrderedField F] (R1 R2 : F) : F :=
   R2 / (R1 + R2)
 
 /-- Loaded voltage divider gain `(R2 * Rload) / (R1 * R2 + R1 * Rload + R2 * Rload)` when driving `Rload`. -/
-def m186a_dividerLoadedGain {F : Type u} [OrderedField F] (R1 R2 Rload : F) : F :=
+def cotsCat_dividerLoadedGain {F : Type u} [OrderedField F] (R1 R2 Rload : F) : F :=
   (R2 * Rload) / (R1 * R2 + R1 * Rload + R2 * Rload)
 
 
 
 
-/-- **Theorem 186.5 (`m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy`)**:
+/-- **Theorem 186.5 (`cots_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy`)**:
     **Exact Algebraic Loading-Corruption Dichotomy over `[OrderedField F]`**:
     1. **Unloaded vs. Loaded Divider Derivation from Branch/KCL Laws**:
        For any resistive voltage divider `(R1, R2)` with `0 < R1` and `0 < R2`, open-circuit
-       operation forces `vOut = m186a_dividerIdealGain R1 R2 * vIn` (`G_ideal = R2 / (R1 + R2)`),
+       operation forces `vOut = cotsCat_dividerIdealGain R1 R2 * vIn` (`G_ideal = R2 / (R1 + R2)`),
        whereas connecting a finite second-stage input resistance `0 < Rload` forces
-       `vOut = m186a_dividerLoadedGain R1 R2 Rload * vIn`
+       `vOut = cotsCat_dividerLoadedGain R1 R2 Rload * vIn`
        (`G_loaded = (R2 * Rload) / (R1 * R2 + R1 * Rload + R2 * Rload)`),
     2. **Exact Nonzero Loading Corruption & Strict Gain Drop (`G_loaded < G_ideal`)**:
        `G_ideal - G_loaded = (R1 * sq R2) / ((R1 + R2) * (R1 * R2 + R1 * Rload + R2 * Rload))`,
@@ -1514,22 +1514,22 @@ def m186a_dividerLoadedGain {F : Type u} [OrderedField F] (R1 R2 Rload : F) : F 
        For ANY Zobel constant-resistance `R0`-matched Bridged-T stage `(R0, Z1, Z2)` (`0 < R0`,
        `0 < Z1`, `Z1 * Z2 = R0 * R0`) cascaded into ANY `R0`-input downstream stage
        (`st.ohm_load : st.vOut = R0 * st.iLoad`), all nodal regularity conditions hold
-       automatically (`R0 ≠ 0`, `R0 + Z1 ≠ 0`, `m186a_bridgedTNodalDenom R0 Z1 Z2 ≠ 0`),
+       automatically (`R0 ≠ 0`, `R0 + Z1 ≠ 0`, `cotsCat_bridgedTNodalDenom R0 Z1 Z2 ≠ 0`),
        in-situ loaded stage transfer equals `R0 / (R0 + Z1)` identically (`st.vOut = (R0 / (R0 + Z1)) * st.vIn`),
        and the inter-stage loading gain shift vanishes identically (`(st.vOut / st.vIn) - (R0 / (R0 + Z1)) = 0`
        for all `st.vIn ≠ 0`)! -/
-theorem m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy
+theorem cots_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy
     {F : Type u} [OrderedField F] :
     (∀ {R1 R2 Rload : F}, (0 : F) < R1 → (0 : F) < R2 → (0 : F) < Rload →
-      (∀ stU : m186a_DividerUnloadedState R1 R2,
-        stU.vOut = m186a_dividerIdealGain R1 R2 * stU.vIn) ∧
-      (∀ stL : m186a_DividerLoadedState R1 R2 Rload,
-        stL.vOut = m186a_dividerLoadedGain R1 R2 Rload * stL.vIn) ∧
-      m186a_dividerIdealGain R1 R2 - m186a_dividerLoadedGain R1 R2 Rload =
+      (∀ stU : cotsCat_DividerUnloadedState R1 R2,
+        stU.vOut = cotsCat_dividerIdealGain R1 R2 * stU.vIn) ∧
+      (∀ stL : cotsCat_DividerLoadedState R1 R2 Rload,
+        stL.vOut = cotsCat_dividerLoadedGain R1 R2 Rload * stL.vIn) ∧
+      cotsCat_dividerIdealGain R1 R2 - cotsCat_dividerLoadedGain R1 R2 Rload =
         (R1 * sq R2) / ((R1 + R2) * (R1 * R2 + R1 * Rload + R2 * Rload)) ∧
-      (0 : F) < m186a_dividerIdealGain R1 R2 - m186a_dividerLoadedGain R1 R2 Rload ∧
-      m186a_dividerLoadedGain R1 R2 Rload < m186a_dividerIdealGain R1 R2) ∧
-    (∀ (c : m186a_BridgedTStockCell F) (st : m186a_BridgedTTerminatedState c),
+      (0 : F) < cotsCat_dividerIdealGain R1 R2 - cotsCat_dividerLoadedGain R1 R2 Rload ∧
+      cotsCat_dividerLoadedGain R1 R2 Rload < cotsCat_dividerIdealGain R1 R2) ∧
+    (∀ (c : cotsCat_BridgedTStockCell F) (st : cotsCat_BridgedTTerminatedState c),
       (0 : F) < c.R0 → (0 : F) < c.Z1 → c.Z1 * c.Z2 = c.R0 * c.R0 →
       st.vIn = c.R0 * st.iIn ∧
       st.vOut = (c.R0 / (c.R0 + c.Z1)) * st.vIn ∧
@@ -1546,9 +1546,9 @@ theorem m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy
       OrderedField.mul_pos hD1_pos hD2_pos
     have hD12_ne : (R1 + R2) * (R1 * R2 + R1 * Rload + R2 * Rload) ≠ 0 := ne_of_gt hD12_pos
     have h_err_eq :
-        m186a_dividerIdealGain R1 R2 - m186a_dividerLoadedGain R1 R2 Rload =
+        cotsCat_dividerIdealGain R1 R2 - cotsCat_dividerLoadedGain R1 R2 Rload =
         (R1 * sq R2) / ((R1 + R2) * (R1 * R2 + R1 * Rload + R2 * Rload)) := by
-      unfold m186a_dividerIdealGain m186a_dividerLoadedGain
+      unfold cotsCat_dividerIdealGain cotsCat_dividerLoadedGain
       apply (NonOrderedField.eq_div_iff_mul_eq hD12_ne).mpr
       let D1 := R1 + R2
       let D2 := R1 * R2 + R1 * Rload + R2 * Rload
@@ -1579,7 +1579,7 @@ theorem m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy
         _ = R1 * sq R2 := _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel _ _
     have h_num_pos : (0 : F) < R1 * sq R2 :=
       OrderedField.mul_pos hR1 (sq_pos_of_ne_zero (ne_of_gt hR2))
-    have h_err_pos : (0 : F) < m186a_dividerIdealGain R1 R2 - m186a_dividerLoadedGain R1 R2 Rload := by
+    have h_err_pos : (0 : F) < cotsCat_dividerIdealGain R1 R2 - cotsCat_dividerLoadedGain R1 R2 Rload := by
       rw [h_err_eq]
       exact _root_.AxiomaticCircuits.div_pos h_num_pos hD12_pos
     refine ⟨?_, ?_, h_err_eq, h_err_pos, _root_.AxiomaticCircuits.lt_of_sub_pos h_err_pos⟩
@@ -1589,7 +1589,7 @@ theorem m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy
           _ = (stU.vIn - stU.vOut) + stU.vOut := (_root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel _ _).symm
           _ = R1 * stU.i2 + R2 * stU.i2 := by rw [stU.ohm_r1, stU.kcl_mid, stU.ohm_r2]
           _ = (R1 + R2) * stU.i2 := (add_mul R1 R2 stU.i2).symm
-      unfold m186a_dividerIdealGain
+      unfold cotsCat_dividerIdealGain
       apply NonOrderedField.eq_of_mul_left_cancel hD1_ne
       calc (R1 + R2) * stU.vOut
         _ = (R1 + R2) * (R2 * stU.i2) := by rw [stU.ohm_r2]
@@ -1629,7 +1629,7 @@ theorem m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy
             rw [← h_kcl_scaled]
           _ = (R2 * Rload) * ((stL.vIn - stL.vOut) + stL.vOut) := (mul_add _ _ _).symm
           _ = (R2 * Rload) * stL.vIn := by rw [_root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel]
-      unfold m186a_dividerLoadedGain
+      unfold cotsCat_dividerLoadedGain
       apply NonOrderedField.eq_of_mul_left_cancel hD2_ne
       calc (R1 * R2 + R1 * Rload + R2 * Rload) * stL.vOut
         _ = (R2 * Rload) * stL.vIn := h_rel
@@ -1650,7 +1650,7 @@ theorem m186_loading_error_naive_cascade_vs_zobel_zero_perturbation_dichotomy
       exact _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hR0_pos hR0_pos) hZ1_pos
     have hTwo_pos : (0 : F) < (2 : F) :=
       add_pos OrderedField.zero_lt_one OrderedField.zero_lt_one
-    have hDen_pos : (0 : F) < m186a_bridgedTNodalDenom c.R0 c.Z1 c.Z2 := by
+    have hDen_pos : (0 : F) < cotsCat_bridgedTNodalDenom c.R0 c.Z1 c.Z2 := by
       rw [p186a_bridged_t_nodal_denom_factor c.R0 c.Z1 c.Z2 hBouch]
       exact OrderedField.mul_pos hTwo_pos
         (OrderedField.mul_pos (add_pos hR0_pos hZ1_pos) (add_pos hR0_pos hZ2_pos))
@@ -1675,13 +1675,13 @@ or `ofReduceBool`).
 -/
 
 -- ============================================================================
--- 1. Constructive Field & Order Algebra Helpers (`m186b_*` / `p186b_*`)
+-- 1. Constructive Field & Order Algebra Helpers (`cotsCauer_*` / `p186b_*`)
 -- ============================================================================
 
 /-- Embeds a natural number `n : Nat` into any `[NonOrderedField K]` via iterated `+ 1`. -/
-def m186b_natCast {K : Type u} [NonOrderedField K] : Nat → K
+def cotsCauer_natCast {K : Type u} [NonOrderedField K] : Nat → K
   | 0 => 0
-  | n + 1 => m186b_natCast n + 1
+  | n + 1 => cotsCauer_natCast n + 1
 
 
 
@@ -1738,40 +1738,40 @@ private theorem p186b_nof_one_div_div {K : Type u} [NonOrderedField K]
     _ = b / a := by rw [_root_.AxiomaticCircuits.one_mul b, _root_.AxiomaticCircuits.one_mul a]
 
 private theorem p186b_natCast_add {K : Type u} [NonOrderedField K] :
-    ∀ (m n : Nat), m186b_natCast (K := K) (m + n) = m186b_natCast m + m186b_natCast n
+    ∀ (m n : Nat), cotsCauer_natCast (K := K) (m + n) = cotsCauer_natCast m + cotsCauer_natCast n
   | m, 0 => by
-    show m186b_natCast m = m186b_natCast m + 0
-    exact (_root_.AxiomaticCircuits.add_zero (m186b_natCast m)).symm
+    show cotsCauer_natCast m = cotsCauer_natCast m + 0
+    exact (_root_.AxiomaticCircuits.add_zero (cotsCauer_natCast m)).symm
   | m, n + 1 => by
-    show m186b_natCast (m + n) + 1 = m186b_natCast m + (m186b_natCast n + 1)
+    show cotsCauer_natCast (m + n) + 1 = cotsCauer_natCast m + (cotsCauer_natCast n + 1)
     rw [p186b_natCast_add m n]
-    exact NonOrderedField.add_assoc (m186b_natCast m) (m186b_natCast n) 1
+    exact NonOrderedField.add_assoc (cotsCauer_natCast m) (cotsCauer_natCast n) 1
 
 private theorem p186b_natCast_mul {K : Type u} [NonOrderedField K] :
-    ∀ (m n : Nat), m186b_natCast (K := K) (m * n) = m186b_natCast m * m186b_natCast n
+    ∀ (m n : Nat), cotsCauer_natCast (K := K) (m * n) = cotsCauer_natCast m * cotsCauer_natCast n
   | m, 0 => by
-    show (0 : K) = m186b_natCast m * 0
-    exact (NonOrderedField.mul_zero (m186b_natCast m)).symm
+    show (0 : K) = cotsCauer_natCast m * 0
+    exact (NonOrderedField.mul_zero (cotsCauer_natCast m)).symm
   | m, n + 1 => by
     have hstep : m * (n + 1) = m * n + m := Nat.mul_succ m n
     rw [hstep, p186b_natCast_add (m * n) m, p186b_natCast_mul m n]
-    show m186b_natCast m * m186b_natCast n + m186b_natCast m =
-         m186b_natCast m * (m186b_natCast n + 1)
-    rw [NonOrderedField.left_distrib (m186b_natCast m) (m186b_natCast n) 1,
-        _root_.AxiomaticCircuits.mul_one (m186b_natCast m)]
+    show cotsCauer_natCast m * cotsCauer_natCast n + cotsCauer_natCast m =
+         cotsCauer_natCast m * (cotsCauer_natCast n + 1)
+    rw [NonOrderedField.left_distrib (cotsCauer_natCast m) (cotsCauer_natCast n) 1,
+        _root_.AxiomaticCircuits.mul_one (cotsCauer_natCast m)]
 
 private theorem p186b_natCast_one {K : Type u} [NonOrderedField K] :
-    m186b_natCast (K := K) 1 = 1 :=
+    cotsCauer_natCast (K := K) 1 = 1 :=
   _root_.AxiomaticCircuits.zero_add 1
 
 private theorem p186b_natCast_nonneg {F : Type u} [OrderedField F] :
-    ∀ (n : Nat), (0 : F) ≤ m186b_natCast n
+    ∀ (n : Nat), (0 : F) ≤ cotsCauer_natCast n
   | 0 => le_refl 0
   | n + 1 =>
     add_nonneg (p186b_natCast_nonneg n) (le_of_lt OrderedField.zero_lt_one)
 
 private theorem p186b_natCast_pos_of_pos {F : Type u} [OrderedField F] :
-    ∀ {n : Nat}, 0 < n → (0 : F) < m186b_natCast n
+    ∀ {n : Nat}, 0 < n → (0 : F) < cotsCauer_natCast n
   | 0, h => False.elim (not_lt_zero h)
   | n + 1, _ =>
     add_pos_of_nonneg_of_pos (p186b_natCast_nonneg n) OrderedField.zero_lt_one
@@ -1786,41 +1786,41 @@ private theorem p186b_natCast_pos_of_pos {F : Type u} [OrderedField F] :
 -- ============================================================================
 
 /-- Strictly positive continued-fraction partial-quotient certificate (`a_k ≥ 1`). -/
-def m186b_allPos : List Nat → Prop
+def cotsCauer_allPos : List Nat → Prop
   | [] => False
   | [c] => 0 < c
-  | c :: d :: rest => 0 < c ∧ m186b_allPos (d :: rest)
+  | c :: d :: rest => 0 < c ∧ cotsCauer_allPos (d :: rest)
 
 /-- Exact division-safe rational continued-fraction convergent `(num, den)` for `[a0; a1, ..., ak]`. -/
-def m186b_cauerRat : List Nat → Nat × Nat
+def cotsCauer_cauerRat : List Nat → Nat × Nat
   | [] => (0, 1)
   | [a] => (a, 1)
   | a :: b :: rest =>
-      let pq := m186b_cauerRat (b :: rest)
+      let pq := cotsCauer_cauerRat (b :: rest)
       (a * pq.1 + pq.2, pq.1)
 
 /-- Total count of single-SKU unit stock resistors `R_stock` used by a Cauer I ladder `coeffs`. -/
-def m186b_cauerUnitCount : List Nat → Nat
+def cotsCauer_cauerUnitCount : List Nat → Nat
   | [] => 0
-  | a :: rest => a + m186b_cauerUnitCount rest
+  | a :: rest => a + cotsCauer_cauerUnitCount rest
 
 /-- Mode-indexed physical Cauer I single-SKU series-parallel resistor ladder evaluator:
     - `mode = true` (series stage): `a` unit stock resistors `R_stock` in series with the dual stage,
     - `mode = false` (parallel stage): `b` unit stock resistors `R_stock` in parallel with the series stage
       (`(R_stock / b) || Z = (R_stock * Z) / (R_stock + b * Z)`). -/
-def m186b_cauerAux {F : Type u} [OrderedField F] (R_stock : F) : Bool → List Nat → F
+def cotsCauer_cauerAux {F : Type u} [OrderedField F] (R_stock : F) : Bool → List Nat → F
   | _, [] => 0
-  | true, [a] => m186b_natCast a * R_stock
-  | false, [b] => R_stock / m186b_natCast b
+  | true, [a] => cotsCauer_natCast a * R_stock
+  | false, [b] => R_stock / cotsCauer_natCast b
   | true, a :: b :: rest =>
-      m186b_natCast a * R_stock + m186b_cauerAux R_stock false (b :: rest)
+      cotsCauer_natCast a * R_stock + cotsCauer_cauerAux R_stock false (b :: rest)
   | false, a :: b :: rest =>
-      let zSub := m186b_cauerAux R_stock true (b :: rest)
-      (R_stock * zSub) / (R_stock + m186b_natCast a * zSub)
+      let zSub := cotsCauer_cauerAux R_stock true (b :: rest)
+      (R_stock * zSub) / (R_stock + cotsCauer_natCast a * zSub)
 
-/-- Recursive physical Cauer I series-parallel single-SKU ladder impedance `m186b_cauerEval R_stock coeffs`. -/
-def m186b_cauerEval {F : Type u} [OrderedField F] (R_stock : F) (coeffs : List Nat) : F :=
-  m186b_cauerAux R_stock true coeffs
+/-- Recursive physical Cauer I series-parallel single-SKU ladder impedance `cotsCauer_cauerEval R_stock coeffs`. -/
+def cotsCauer_cauerEval {F : Type u} [OrderedField F] (R_stock : F) (coeffs : List Nat) : F :=
+  cotsCauer_cauerAux R_stock true coeffs
 
 private theorem p186b_euclidean_series_step {F : Type u} [OrderedField F]
     {pF qF rF aF R_stock : F}
@@ -1880,57 +1880,57 @@ private theorem p186b_euclidean_parallel_step_pos {F : Type u} [OrderedField F]
 
 private theorem p186b_cauerAux_sound {F : Type u} [OrderedField F]
     (R_stock : F) (hR : (0 : F) < R_stock) :
-    ∀ (coeffs : List Nat), m186b_allPos coeffs →
-      (0 : F) < m186b_natCast (m186b_cauerRat coeffs).1 ∧
-      (0 : F) < m186b_natCast (m186b_cauerRat coeffs).2 ∧
-      m186b_cauerAux R_stock true coeffs =
-        (m186b_natCast (m186b_cauerRat coeffs).1 /
-         m186b_natCast (m186b_cauerRat coeffs).2) * R_stock ∧
-      m186b_cauerAux R_stock false coeffs =
-        (m186b_natCast (m186b_cauerRat coeffs).2 /
-         m186b_natCast (m186b_cauerRat coeffs).1) * R_stock
+    ∀ (coeffs : List Nat), cotsCauer_allPos coeffs →
+      (0 : F) < cotsCauer_natCast (cotsCauer_cauerRat coeffs).1 ∧
+      (0 : F) < cotsCauer_natCast (cotsCauer_cauerRat coeffs).2 ∧
+      cotsCauer_cauerAux R_stock true coeffs =
+        (cotsCauer_natCast (cotsCauer_cauerRat coeffs).1 /
+         cotsCauer_natCast (cotsCauer_cauerRat coeffs).2) * R_stock ∧
+      cotsCauer_cauerAux R_stock false coeffs =
+        (cotsCauer_natCast (cotsCauer_cauerRat coeffs).2 /
+         cotsCauer_natCast (cotsCauer_cauerRat coeffs).1) * R_stock
   | [], h => False.elim h
   | [a], ha => by
-    have haF : (0 : F) < m186b_natCast a := p186b_natCast_pos_of_pos ha
-    have h1F : (0 : F) < m186b_natCast 1 := by
+    have haF : (0 : F) < cotsCauer_natCast a := p186b_natCast_pos_of_pos ha
+    have h1F : (0 : F) < cotsCauer_natCast 1 := by
       rw [p186b_natCast_one]
       exact OrderedField.zero_lt_one
     refine ⟨haF, h1F, ?_, ?_⟩
-    · show m186b_natCast a * R_stock = (m186b_natCast a / m186b_natCast 1) * R_stock
+    · show cotsCauer_natCast a * R_stock = (cotsCauer_natCast a / cotsCauer_natCast 1) * R_stock
       rw [p186b_natCast_one, _root_.AxiomaticCircuits.NonOrderedField.div_one]
-    · show R_stock / m186b_natCast a = (m186b_natCast 1 / m186b_natCast a) * R_stock
-      have ha_ne : m186b_natCast (K := F) a ≠ 0 := ne_of_gt haF
+    · show R_stock / cotsCauer_natCast a = (cotsCauer_natCast 1 / cotsCauer_natCast a) * R_stock
+      have ha_ne : cotsCauer_natCast (K := F) a ≠ 0 := ne_of_gt haF
       rw [p186b_natCast_one]
-      calc R_stock / m186b_natCast a
-        _ = (1 * R_stock) / (m186b_natCast a * 1) := by
-          rw [one_mul R_stock, mul_one (m186b_natCast a)]
-        _ = (1 / m186b_natCast a) * (R_stock / 1) :=
+      calc R_stock / cotsCauer_natCast a
+        _ = (1 * R_stock) / (cotsCauer_natCast a * 1) := by
+          rw [one_mul R_stock, mul_one (cotsCauer_natCast a)]
+        _ = (1 / cotsCauer_natCast a) * (R_stock / 1) :=
           ((fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) ha_ne NonOrderedField.one_ne_zero).symm
-        _ = (1 / m186b_natCast a) * R_stock := by rw [_root_.AxiomaticCircuits.NonOrderedField.div_one R_stock]
+        _ = (1 / cotsCauer_natCast a) * R_stock := by rw [_root_.AxiomaticCircuits.NonOrderedField.div_one R_stock]
   | a :: b :: rest, ⟨ha, hrest⟩ => by
     have ih := p186b_cauerAux_sound R_stock hR (b :: rest) hrest
     rcases ih with ⟨hp_pos, hq_pos, ih_true, ih_false⟩
-    let pq := m186b_cauerRat (b :: rest)
-    have haF : (0 : F) < m186b_natCast a := p186b_natCast_pos_of_pos ha
+    let pq := cotsCauer_cauerRat (b :: rest)
+    have haF : (0 : F) < cotsCauer_natCast a := p186b_natCast_pos_of_pos ha
     have hnum_cast :
-        m186b_natCast (K := F) (a * pq.1 + pq.2) =
-          m186b_natCast a * m186b_natCast pq.1 + m186b_natCast pq.2 := by
+        cotsCauer_natCast (K := F) (a * pq.1 + pq.2) =
+          cotsCauer_natCast a * cotsCauer_natCast pq.1 + cotsCauer_natCast pq.2 := by
       rw [p186b_natCast_add, p186b_natCast_mul]
-    have hnum_pos : (0 : F) < m186b_natCast (a * pq.1 + pq.2) := by
+    have hnum_pos : (0 : F) < cotsCauer_natCast (a * pq.1 + pq.2) := by
       rw [hnum_cast]
       exact add_pos (OrderedField.mul_pos haF hp_pos) hq_pos
     refine ⟨hnum_pos, hp_pos, ?_, ?_⟩
-    · show m186b_natCast a * R_stock + m186b_cauerAux R_stock false (b :: rest) =
-           (m186b_natCast (a * pq.1 + pq.2) / m186b_natCast pq.1) * R_stock
+    · show cotsCauer_natCast a * R_stock + cotsCauer_cauerAux R_stock false (b :: rest) =
+           (cotsCauer_natCast (a * pq.1 + pq.2) / cotsCauer_natCast pq.1) * R_stock
       rw [ih_false]
       exact p186b_euclidean_series_step hnum_cast hp_pos
-    · show (R_stock * m186b_cauerAux R_stock true (b :: rest)) /
-             (R_stock + m186b_natCast a * m186b_cauerAux R_stock true (b :: rest)) =
-           (m186b_natCast pq.1 / m186b_natCast (a * pq.1 + pq.2)) * R_stock
+    · show (R_stock * cotsCauer_cauerAux R_stock true (b :: rest)) /
+             (R_stock + cotsCauer_natCast a * cotsCauer_cauerAux R_stock true (b :: rest)) =
+           (cotsCauer_natCast pq.1 / cotsCauer_natCast (a * pq.1 + pq.2)) * R_stock
       rw [ih_true]
       exact p186b_euclidean_parallel_step_pos hnum_cast hnum_pos hq_pos hR
 
-/-- **Theorem 186.6 (`m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis`)**:
+/-- **Theorem 186.6 (`cots_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis`)**:
     **Single-SKU Unit-Stock Euclidean Cauer Continued-Fraction Synthesis**:
     Over any `[OrderedField F]` with single unit stock resistor `R_stock > 0`:
     1. **Exact Euclidean Series Step**: for every Euclidean division step `pF = aF * qF + rF` (`qF > 0, rF > 0`),
@@ -1940,15 +1940,15 @@ private theorem p186b_cauerAux_sound {F : Type u} [OrderedField F]
        with `(qF / rF) * R_stock` yields exact impedance `(qF / pF) * R_stock`, and taking the direct
        unit-stock reciprocal `(R_stock * R_stock) / ((pF / qF) * R_stock)` yields `(qF / pF) * R_stock`,
     3. **Universal One-Pass Single-SKU Cauer Ladder Soundness**: for EVERY positive continued fraction
-       `coeffs : List Nat` (`m186b_allPos coeffs`), `m186b_cauerEval R_stock coeffs` realizes the exact
-       rational multiple `(p / q) * R_stock` (`(p, q) = m186b_cauerRat coeffs`, `q > 0`) with zero
+       `coeffs : List Nat` (`cotsCauer_allPos coeffs`), `cotsCauer_cauerEval R_stock coeffs` realizes the exact
+       rational multiple `(p / q) * R_stock` (`(p, q) = cotsCauer_cauerRat coeffs`, `q > 0`) with zero
        quantization error,
     4. **Concrete Fibonacci Golden-Ratio Single-SKU Stock Certificates**:
        - `[1; 1, 1, 1, 1]` synthesizes `(8 / 5) * R_stock` (`5` unit stock resistors),
        - `[1; 1, 1, 1, 1, 1]` synthesizes `(13 / 8) * R_stock` (`6` unit stock resistors),
        - `[1; 1, 1, 1, 1, 1, 1, 1]` synthesizes `(34 / 21) * R_stock` (`8` unit stock resistors), and
        - `[1; 1, 1, 1, 1, 1, 1, 1, 1]` synthesizes `(55 / 34) * R_stock` (`9` unit stock resistors). -/
-theorem m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis
+theorem cots_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthesis
     {F : Type u} [OrderedField F]
     (R_stock pF qF rF aF : F)
     (hR : (0 : F) < R_stock) (hq : (0 : F) < qF) (hr : (0 : F) < rF)
@@ -1957,21 +1957,21 @@ theorem m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthes
     ((R_stock * ((qF / rF) * R_stock)) / (R_stock + aF * ((qF / rF) * R_stock)) =
       (qF / pF) * R_stock) ∧
     ((R_stock * R_stock) / ((pF / qF) * R_stock) = (qF / pF) * R_stock) ∧
-    (∀ (coeffs : List Nat), m186b_allPos coeffs →
-      (0 : F) < m186b_natCast (m186b_cauerRat coeffs).2 ∧
-      m186b_cauerEval R_stock coeffs =
-        (m186b_natCast (m186b_cauerRat coeffs).1 /
-         m186b_natCast (m186b_cauerRat coeffs).2) * R_stock) ∧
-    (m186b_cauerEval R_stock [1, 1, 1, 1, 1] =
-       (m186b_natCast 8 / m186b_natCast 5) * R_stock ∧
-     m186b_cauerEval R_stock [1, 1, 1, 1, 1, 1] =
-       (m186b_natCast 13 / m186b_natCast 8) * R_stock ∧
-     m186b_cauerUnitCount [1, 1, 1, 1, 1, 1, 1, 1] = 8 ∧
-     m186b_cauerEval R_stock [1, 1, 1, 1, 1, 1, 1, 1] =
-       (m186b_natCast 34 / m186b_natCast 21) * R_stock ∧
-     m186b_cauerUnitCount [1, 1, 1, 1, 1, 1, 1, 1, 1] = 9 ∧
-     m186b_cauerEval R_stock [1, 1, 1, 1, 1, 1, 1, 1, 1] =
-       (m186b_natCast 55 / m186b_natCast 34) * R_stock) := by
+    (∀ (coeffs : List Nat), cotsCauer_allPos coeffs →
+      (0 : F) < cotsCauer_natCast (cotsCauer_cauerRat coeffs).2 ∧
+      cotsCauer_cauerEval R_stock coeffs =
+        (cotsCauer_natCast (cotsCauer_cauerRat coeffs).1 /
+         cotsCauer_natCast (cotsCauer_cauerRat coeffs).2) * R_stock) ∧
+    (cotsCauer_cauerEval R_stock [1, 1, 1, 1, 1] =
+       (cotsCauer_natCast 8 / cotsCauer_natCast 5) * R_stock ∧
+     cotsCauer_cauerEval R_stock [1, 1, 1, 1, 1, 1] =
+       (cotsCauer_natCast 13 / cotsCauer_natCast 8) * R_stock ∧
+     cotsCauer_cauerUnitCount [1, 1, 1, 1, 1, 1, 1, 1] = 8 ∧
+     cotsCauer_cauerEval R_stock [1, 1, 1, 1, 1, 1, 1, 1] =
+       (cotsCauer_natCast 34 / cotsCauer_natCast 21) * R_stock ∧
+     cotsCauer_cauerUnitCount [1, 1, 1, 1, 1, 1, 1, 1, 1] = 9 ∧
+     cotsCauer_cauerEval R_stock [1, 1, 1, 1, 1, 1, 1, 1, 1] =
+       (cotsCauer_natCast 55 / cotsCauer_natCast 34) * R_stock) := by
   have haq_nonneg : (0 : F) ≤ aF * qF := by
     rcases (le_iff_lt_or_eq 0 aF).mp ha_nonneg with ha_pos | ha_zero
     · exact le_of_lt (OrderedField.mul_pos ha_pos hq)
@@ -2003,10 +2003,10 @@ theorem m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthes
     have hs := p186b_cauerAux_sound R_stock hR coeffs hpos
     exact ⟨hs.2.1, hs.2.2.1⟩
   · have h1 : (0 : Nat) < 1 := Nat.zero_lt_succ 0
-    have hpos5 : m186b_allPos [1, 1, 1, 1, 1] := ⟨h1, h1, h1, h1, h1⟩
-    have hpos6 : m186b_allPos [1, 1, 1, 1, 1, 1] := ⟨h1, hpos5⟩
-    have hpos8 : m186b_allPos [1, 1, 1, 1, 1, 1, 1, 1] := ⟨h1, h1, hpos6⟩
-    have hpos9 : m186b_allPos [1, 1, 1, 1, 1, 1, 1, 1, 1] := ⟨h1, hpos8⟩
+    have hpos5 : cotsCauer_allPos [1, 1, 1, 1, 1] := ⟨h1, h1, h1, h1, h1⟩
+    have hpos6 : cotsCauer_allPos [1, 1, 1, 1, 1, 1] := ⟨h1, hpos5⟩
+    have hpos8 : cotsCauer_allPos [1, 1, 1, 1, 1, 1, 1, 1] := ⟨h1, h1, hpos6⟩
+    have hpos9 : cotsCauer_allPos [1, 1, 1, 1, 1, 1, 1, 1, 1] := ⟨h1, hpos8⟩
     refine ⟨(p186b_cauerAux_sound R_stock hR [1, 1, 1, 1, 1] hpos5).2.2.1,
             (p186b_cauerAux_sound R_stock hR [1, 1, 1, 1, 1, 1] hpos6).2.2.1,
             rfl,
@@ -2019,7 +2019,7 @@ theorem m186_cauer_continued_fraction_unit_stock_step_and_exact_rational_synthes
 -- ============================================================================
 
 /-- Stern–Brocot rational stock mediant `(a + c) / (b + d)` of bounds `a / b` and `c / d`. -/
-def m186b_sternBrocotMediant {F : Type u} [OrderedField F] (a b c d : F) : F :=
+def cotsCauer_sternBrocotMediant {F : Type u} [OrderedField F] (a b c d : F) : F :=
   (a + c) / (b + d)
 
 private theorem p186b_mediant_left_det {F : Type u} [OrderedField F] (a b c d : F) :
@@ -2033,7 +2033,7 @@ private theorem p186b_mediant_right_det {F : Type u} [OrderedField F] (a b c d :
       add_comm (b * c) (c * d), add_comm (a * d) (c * d)]
   exact _root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left (c * d) (b * c) (a * d)
 
-/-- **Theorem 186.7 (`m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity`)**:
+/-- **Theorem 186.7 (`cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity`)**:
     **Stern–Brocot Stock Mediant Strict Bracketing & Unimodularity Invariance**:
     Over `[OrderedField F]`, for any rational bounds `a / b < c / d` (`b > 0, d > 0`, `a * d < b * c`):
     1. `(0 : F) < b + d`,
@@ -2043,23 +2043,23 @@ private theorem p186b_mediant_right_det {F : Type u} [OrderedField F] (a b c d :
     4. **Unimodular Child-Interval Invariance**: whenever `b * c - a * d = 1`, both child intervals
        remain strictly unimodular (`b * (a + c) - a * (b + d) = 1` and `(b + d) * c - (a + c) * d = 1`),
        guaranteeing binary-tree one-shot rational stock convergence with zero backtracking! -/
-theorem m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity
+theorem cots_stern_brocot_mediant_monotonicity_and_determinant_unimodularity
     {F : Type u} [OrderedField F]
     (a b c d : F) (hb : (0 : F) < b) (hd : (0 : F) < d) (h_lt : a * d < b * c) :
     (0 : F) < b + d ∧
-    (a / b < m186b_sternBrocotMediant a b c d ∧
-     m186b_sternBrocotMediant a b c d < c / d) ∧
+    (a / b < cotsCauer_sternBrocotMediant a b c d ∧
+     cotsCauer_sternBrocotMediant a b c d < c / d) ∧
     (b * (a + c) - a * (b + d) = b * c - a * d ∧
      (b + d) * c - (a + c) * d = b * c - a * d) ∧
     (b * c - a * d = 1 →
       b * (a + c) - a * (b + d) = 1 ∧ (b + d) * c - (a + c) * d = 1) := by
   have hbd : (0 : F) < b + d := add_pos hb hd
   refine ⟨hbd, ⟨?_, ?_⟩, ⟨p186b_mediant_left_det a b c d, p186b_mediant_right_det a b c d⟩, ?_⟩
-  · unfold m186b_sternBrocotMediant
+  · unfold cotsCauer_sternBrocotMediant
     apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff hb hbd).mpr
     rw [mul_add a b d, add_mul a c b, mul_comm c b]
     exact OrderedField.add_lt_add_left h_lt (a * b)
-  · unfold m186b_sternBrocotMediant
+  · unfold cotsCauer_sternBrocotMediant
     apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff hbd hd).mpr
     rw [add_mul a c d, mul_add c b d, add_comm (a * d) (c * d),
         mul_comm c b, add_comm (b * c) (c * d)]
@@ -2074,25 +2074,25 @@ theorem m186_stern_brocot_mediant_monotonicity_and_determinant_unimodularity
 -- ============================================================================
 
 /-- 3-Part Trim-Free Vernier Stock Cell impedance `Z_vernier(Ra, Rb, Rc) = Ra + (Rb * Rc) / (Rb + Rc)`. -/
-def m186b_vernierImpedance {F : Type u} [OrderedField F] (Ra Rb Rc : F) : F :=
+def cotsCauer_vernierImpedance {F : Type u} [OrderedField F] (Ra Rb Rc : F) : F :=
   Ra + (Rb * Rc) / (Rb + Rc)
 
 /-- First-order Vernier fine-trim sensitivity leverage weight `sq (Rb / (Rb + Rc))`. -/
-def m186b_vernierSensitivityWeight {F : Type u} [OrderedField F] (Rb Rc : F) : F :=
+def cotsCauer_vernierSensitivityWeight {F : Type u} [OrderedField F] (Rb Rc : F) : F :=
   sq (Rb / (Rb + Rc))
 
 private theorem p186b_vernier_closed_form {F : Type u} [OrderedField F]
     {Ra Rb Rc : F} (hRbc : Rb + Rc ≠ 0) :
-    m186b_vernierImpedance Ra Rb Rc = (Ra * Rb + Ra * Rc + Rb * Rc) / (Rb + Rc) := by
-  unfold m186b_vernierImpedance
+    cotsCauer_vernierImpedance Ra Rb Rc = (Ra * Rb + Ra * Rc + Rb * Rc) / (Rb + Rc) := by
+  unfold cotsCauer_vernierImpedance
   rw [_root_.AxiomaticCircuits.shared_27_p186b_nof_add_div hRbc, mul_add Ra Rb Rc]
 
 private theorem p186b_vernier_perturbation_diff {F : Type u} [OrderedField F]
     {Ra Rb Rc δ : F}
     (hRbc : Rb + Rc ≠ 0) (hRbc_pert : Rb + Rc * (1 + δ) ≠ 0) :
-    m186b_vernierImpedance Ra Rb (Rc * (1 + δ)) - m186b_vernierImpedance Ra Rb Rc =
+    cotsCauer_vernierImpedance Ra Rb (Rc * (1 + δ)) - cotsCauer_vernierImpedance Ra Rb Rc =
       (sq Rb * Rc * δ) / ((Rb + Rc) * (Rb + Rc * (1 + δ))) := by
-  unfold m186b_vernierImpedance
+  unfold cotsCauer_vernierImpedance
   rw [_root_.AxiomaticCircuits.shared_151_nof_add_sub_add_left Ra
         ((Rb * (Rc * (1 + δ))) / (Rb + Rc * (1 + δ)))
         ((Rb * Rc) / (Rb + Rc))]
@@ -2141,7 +2141,7 @@ private theorem p186b_vernier_perturbation_diff {F : Type u} [OrderedField F]
     exact _root_.AxiomaticCircuits.shared_423_p188i_nof_add_sub_cancel _ (sq Rb * Rc * δ)
   rw [hnum]
 
-/-- **Theorem 186.8 (`m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding`)**:
+/-- **Theorem 186.8 (`cots_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding`)**:
     **3-Part Trim-Free Vernier Stock Cell Closed-Form Synthesis & Quadratic Leverage Attenuation**:
     For strictly positive stock resistors `Ra, Rb, Rc > 0` in `[OrderedField F]` and relative tolerance
     perturbation `Rc' = Rc * (1 + δ)` with `1 + δ > 0`:
@@ -2155,38 +2155,38 @@ private theorem p186b_vernier_perturbation_diff {F : Type u} [OrderedField F]
        for a `+10%` error in `Rc` (`δ = 1 / 10`, e.g., `Ra = 900, Rb = 100, Rc = 900`), the linearized
        relative shift is `9 / 9900 = 1 / 1100 < 1 / 1000` (`< 0.1%`), and the exact finite-perturbation
        relative error `(Z_vernier' - Z_vernier) / Z_vernier` equals `1 / 1199 < 1 / 1100 < 1 / 1000` (`< 0.1%`)! -/
-theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding
+theorem cots_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity_shielding
     {F : Type u} [OrderedField F]
     (Ra Rb Rc δ : F)
     (hRa : (0 : F) < Ra) (hRb : (0 : F) < Rb) (hRc : (0 : F) < Rc)
     (h1d : (0 : F) < 1 + δ) :
-    (m186b_vernierImpedance Ra Rb Rc = (Ra * Rb + Ra * Rc + Rb * Rc) / (Rb + Rc) ∧
-     Ra < m186b_vernierImpedance Ra Rb Rc ∧
-     m186b_vernierImpedance Ra Rb Rc < Ra + Rb) ∧
-    (m186b_vernierImpedance Ra Rb (Rc * (1 + δ)) - m186b_vernierImpedance Ra Rb Rc =
+    (cotsCauer_vernierImpedance Ra Rb Rc = (Ra * Rb + Ra * Rc + Rb * Rc) / (Rb + Rc) ∧
+     Ra < cotsCauer_vernierImpedance Ra Rb Rc ∧
+     cotsCauer_vernierImpedance Ra Rb Rc < Ra + Rb) ∧
+    (cotsCauer_vernierImpedance Ra Rb (Rc * (1 + δ)) - cotsCauer_vernierImpedance Ra Rb Rc =
        (sq Rb * Rc * δ) / ((Rb + Rc) * (Rb + Rc * (1 + δ))) ∧
-     m186b_vernierSensitivityWeight Rb Rc * (Rc * δ) =
+     cotsCauer_vernierSensitivityWeight Rb Rc * (Rc * δ) =
        (sq Rb * Rc * δ) / ((Rb + Rc) * (Rb + Rc))) ∧
-    (let n9 : F := m186b_natCast 9
-     let n10 : F := m186b_natCast 10
-     let n1000 : F := m186b_natCast 1000
-     let n1100 : F := m186b_natCast 1100
-     let n9900 : F := m186b_natCast 9900
-     let zNom : F := m186b_vernierImpedance (n9 * Rb) Rb (n9 * Rb)
-     let zPert : F := m186b_vernierImpedance (n9 * Rb) Rb ((n9 * Rb) * (1 + 1 / n10))
-     (m186b_vernierSensitivityWeight Rb (n9 * Rb) * ((n9 * Rb) * (1 / n10))) / zNom =
+    (let n9 : F := cotsCauer_natCast 9
+     let n10 : F := cotsCauer_natCast 10
+     let n1000 : F := cotsCauer_natCast 1000
+     let n1100 : F := cotsCauer_natCast 1100
+     let n9900 : F := cotsCauer_natCast 9900
+     let zNom : F := cotsCauer_vernierImpedance (n9 * Rb) Rb (n9 * Rb)
+     let zPert : F := cotsCauer_vernierImpedance (n9 * Rb) Rb ((n9 * Rb) * (1 + 1 / n10))
+     (cotsCauer_vernierSensitivityWeight Rb (n9 * Rb) * ((n9 * Rb) * (1 / n10))) / zNom =
        n9 / n9900 ∧
      n9 / n9900 = 1 / n1100 ∧
      (zPert - zNom) / zNom < 1 / n1100 ∧
      (zPert - zNom) / zNom < 1 / n1000) ∧
-    (0 : F) < m186b_vernierImpedance Ra Rb Rc := by
+    (0 : F) < cotsCauer_vernierImpedance Ra Rb Rc := by
   have hRbc_pos : (0 : F) < Rb + Rc := add_pos hRb hRc
   have hRbc_ne : Rb + Rc ≠ 0 := ne_of_gt hRbc_pos
   have hRc_pert_pos : (0 : F) < Rc * (1 + δ) := OrderedField.mul_pos hRc h1d
   have hRbc_pert_pos : (0 : F) < Rb + Rc * (1 + δ) := add_pos hRb hRc_pert_pos
   have hRbc_pert_ne : Rb + Rc * (1 + δ) ≠ 0 := ne_of_gt hRbc_pert_pos
-  have h_gt_Ra : Ra < m186b_vernierImpedance Ra Rb Rc := by
-    unfold m186b_vernierImpedance
+  have h_gt_Ra : Ra < cotsCauer_vernierImpedance Ra Rb Rc := by
+    unfold cotsCauer_vernierImpedance
     have hpar_pos : (0 : F) < (Rb * Rc) / (Rb + Rc) :=
       _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hRb hRc) hRbc_pos
     have hlt : Ra + (0 : F) < Ra + (Rb * Rc) / (Rb + Rc) :=
@@ -2196,7 +2196,7 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
   refine ⟨⟨p186b_vernier_closed_form hRbc_ne, h_gt_Ra, ?_⟩,
           ⟨p186b_vernier_perturbation_diff hRbc_ne hRbc_pert_ne, ?_⟩,
           ?_, OrderedField.lt_trans hRa h_gt_Ra⟩
-  · unfold m186b_vernierImpedance
+  · unfold cotsCauer_vernierImpedance
     apply OrderedField.add_lt_add_left _ Ra
     have h1 : (Rb * Rc) / (Rb + Rc) < (Rb * (Rb + Rc)) / (Rb + Rc) := by
       apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff hRbc_pos hRbc_pos).mpr
@@ -2204,18 +2204,18 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
         have h0 : (0 : F) + Rc < Rb + Rc := _root_.AxiomaticCircuits.shared_819_p01_add_lt_add_right hRb Rc
         rw [zero_add Rc] at h0
         exact h0
-      have hsub1 : (0 : F) < (Rb + Rc) - Rc := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hRc_lt
+      have hsub1 : (0 : F) < (Rb + Rc) - Rc := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hRc_lt
       have hsub2 : (0 : F) < Rb * ((Rb + Rc) - Rc) := OrderedField.mul_pos hRb hsub1
       have hsub3 : (0 : F) < (Rb * ((Rb + Rc) - Rc)) * (Rb + Rc) :=
         OrderedField.mul_pos hsub2 hRbc_pos
       rw [mul_sub Rb (Rb + Rc) Rc,
           sub_mul (Rb * (Rb + Rc)) (Rb * Rc) (Rb + Rc)] at hsub3
-      exact _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp hsub3
+      exact _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp hsub3
     have hcancel : (Rb * (Rb + Rc)) / (Rb + Rc) = Rb :=
       NonOrderedField.mul_div_cancel_right Rb hRbc_ne
     rw [hcancel] at h1
     exact h1
-  · unfold m186b_vernierSensitivityWeight sq
+  · unfold cotsCauer_vernierSensitivityWeight sq
     calc ((Rb / (Rb + Rc)) * (Rb / (Rb + Rc))) * (Rc * δ)
       _ = ((Rb * Rb) / ((Rb + Rc) * (Rb + Rc))) * ((Rc * δ) / 1) := by
         rw [(fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) hRbc_ne hRbc_ne, _root_.AxiomaticCircuits.NonOrderedField.div_one (Rc * δ)]
@@ -2225,58 +2225,58 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
       _ = (Rb * Rb * Rc * δ) / ((Rb + Rc) * (Rb + Rc)) := by
         rw [mul_one ((Rb + Rc) * (Rb + Rc)), ← mul_assoc (Rb * Rb) Rc δ]
   · have hRb_ne : Rb ≠ 0 := ne_of_gt hRb
-    let c9 : F := m186b_natCast 9
-    let c10 : F := m186b_natCast 10
-    let c11 : F := m186b_natCast 11
-    let c99 : F := m186b_natCast 99
-    let c100 : F := m186b_natCast 100
-    let c109 : F := m186b_natCast 109
-    let c1000 : F := m186b_natCast 1000
-    let c1090 : F := m186b_natCast 1090
-    let c1100 : F := m186b_natCast 1100
-    let c1199 : F := m186b_natCast 1199
-    let c9900 : F := m186b_natCast 9900
+    let c9 : F := cotsCauer_natCast 9
+    let c10 : F := cotsCauer_natCast 10
+    let c11 : F := cotsCauer_natCast 11
+    let c99 : F := cotsCauer_natCast 99
+    let c100 : F := cotsCauer_natCast 100
+    let c109 : F := cotsCauer_natCast 109
+    let c1000 : F := cotsCauer_natCast 1000
+    let c1090 : F := cotsCauer_natCast 1090
+    let c1100 : F := cotsCauer_natCast 1100
+    let c1199 : F := cotsCauer_natCast 1199
+    let c9900 : F := cotsCauer_natCast 9900
     have h9_pos : (0 : F) < c9 := p186b_natCast_pos_of_pos (Nat.zero_lt_succ 8)
     have h10_pos : (0 : F) < c10 := p186b_natCast_pos_of_pos (Nat.zero_lt_succ 9)
     have h11_pos : (0 : F) < c11 := p186b_natCast_pos_of_pos (Nat.zero_lt_succ 10)
     have h99_pos : (0 : F) < c99 := by
       have hf : (9 * 11 : Nat) = 99 := rfl
-      show (0 : F) < m186b_natCast 99
+      show (0 : F) < cotsCauer_natCast 99
       rw [← hf, p186b_natCast_mul (K := F) 9 11]
       exact OrderedField.mul_pos h9_pos h11_pos
     have h100_pos : (0 : F) < c100 := by
       have hf : (10 * 10 : Nat) = 100 := rfl
-      show (0 : F) < m186b_natCast 100
+      show (0 : F) < cotsCauer_natCast 100
       rw [← hf, p186b_natCast_mul (K := F) 10 10]
       exact OrderedField.mul_pos h10_pos h10_pos
     have h109_pos : (0 : F) < c109 := by
       have hf : (100 + 9 : Nat) = 109 := rfl
-      show (0 : F) < m186b_natCast 109
+      show (0 : F) < cotsCauer_natCast 109
       rw [← hf, p186b_natCast_add (K := F) 100 9]
       exact add_pos h100_pos h9_pos
     have h1000_pos : (0 : F) < c1000 := by
       have hf : (10 * 100 : Nat) = 1000 := rfl
-      show (0 : F) < m186b_natCast 1000
+      show (0 : F) < cotsCauer_natCast 1000
       rw [← hf, p186b_natCast_mul (K := F) 10 100]
       exact OrderedField.mul_pos h10_pos h100_pos
     have h1090_pos : (0 : F) < c1090 := by
       have hf : (109 * 10 : Nat) = 1090 := rfl
-      show (0 : F) < m186b_natCast 1090
+      show (0 : F) < cotsCauer_natCast 1090
       rw [← hf, p186b_natCast_mul (K := F) 109 10]
       exact OrderedField.mul_pos h109_pos h10_pos
     have h1100_pos : (0 : F) < c1100 := by
       have hf : (11 * 100 : Nat) = 1100 := rfl
-      show (0 : F) < m186b_natCast 1100
+      show (0 : F) < cotsCauer_natCast 1100
       rw [← hf, p186b_natCast_mul (K := F) 11 100]
       exact OrderedField.mul_pos h11_pos h100_pos
     have h1199_pos : (0 : F) < c1199 := by
       have hf : (11 * 109 : Nat) = 1199 := rfl
-      show (0 : F) < m186b_natCast 1199
+      show (0 : F) < cotsCauer_natCast 1199
       rw [← hf, p186b_natCast_mul (K := F) 11 109]
       exact OrderedField.mul_pos h11_pos h109_pos
     have h9900_pos : (0 : F) < c9900 := by
       have hf : (9 * 1100 : Nat) = 9900 := rfl
-      show (0 : F) < m186b_natCast 9900
+      show (0 : F) < cotsCauer_natCast 9900
       rw [← hf, p186b_natCast_mul (K := F) 9 1100]
       exact OrderedField.mul_pos h9_pos h1100_pos
     have h10_ne : c10 ≠ 0 := ne_of_gt h10_pos
@@ -2289,7 +2289,7 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
     have h9900_ne : c9900 ≠ 0 := ne_of_gt h9900_pos
     have h_1_plus_9 : (1 : F) + c9 = c10 := by
       have h10_nat : (1 + 9 : Nat) = 10 := rfl
-      show (1 : F) + m186b_natCast 9 = m186b_natCast 10
+      show (1 : F) + cotsCauer_natCast 9 = cotsCauer_natCast 10
       rw [← p186b_natCast_one (K := F), ← p186b_natCast_add (K := F) 1 9, h10_nat]
     have h_sum10 : Rb + c9 * Rb = c10 * Rb := by
       calc Rb + c9 * Rb
@@ -2297,8 +2297,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
         _ = (1 + c9) * Rb := (add_mul 1 c9 Rb).symm
         _ = c10 * Rb := by rw [h_1_plus_9]
     have h_zNom :
-        m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb) = (c99 / c10) * Rb := by
-      unfold m186b_vernierImpedance
+        cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb) = (c99 / c10) * Rb := by
+      unfold cotsCauer_vernierImpedance
       rw [h_sum10]
       have hpar : (Rb * (c9 * Rb)) / (c10 * Rb) = (c9 / c10) * Rb := by
         apply (_root_.AxiomaticCircuits.shared_115_p186b_div_eq_iff (NonOrderedField.mul_ne_zero h10_ne hRb_ne)).mpr
@@ -2310,18 +2310,18 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
           _ = Rb * (c9 * Rb) := mul_comm (c9 * Rb) Rb
       have h99_eq : c9 * c10 + c9 = c99 := by
         have h99_nat : (9 * 10 + 9 : Nat) = 99 := rfl
-        show m186b_natCast (K := F) 9 * m186b_natCast 10 + m186b_natCast 9 = m186b_natCast 99
+        show cotsCauer_natCast (K := F) 9 * cotsCauer_natCast 10 + cotsCauer_natCast 9 = cotsCauer_natCast 99
         rw [← p186b_natCast_mul (K := F) 9 10, ← p186b_natCast_add (K := F) (9 * 10) 9, h99_nat]
       rw [hpar, ← add_mul c9 (c9 / c10) Rb, _root_.AxiomaticCircuits.shared_27_p186b_nof_add_div h10_ne, h99_eq]
     have h_9_9900_eq_1_1100 : c9 / c9900 = (1 : F) / c1100 := by
       apply (_root_.AxiomaticCircuits.NonOrderedField.div_eq_div_iff h9900_ne h1100_ne).mpr
       have hnat : (9 * 1100 : Nat) = 9900 := rfl
-      show m186b_natCast (K := F) 9 * m186b_natCast 1100 = 1 * m186b_natCast 9900
+      show cotsCauer_natCast (K := F) 9 * cotsCauer_natCast 1100 = 1 * cotsCauer_natCast 9900
       rw [one_mul, ← p186b_natCast_mul (K := F) 9 1100, hnat]
     have h_lin_num :
-        m186b_vernierSensitivityWeight Rb (c9 * Rb) * ((c9 * Rb) * ((1 : F) / c10)) =
+        cotsCauer_vernierSensitivityWeight Rb (c9 * Rb) * ((c9 * Rb) * ((1 : F) / c10)) =
           (c9 / c1000) * Rb := by
-      unfold m186b_vernierSensitivityWeight sq
+      unfold cotsCauer_vernierSensitivityWeight sq
       rw [h_sum10]
       have h_ratio : Rb / (c10 * Rb) = (1 : F) / c10 := by
         apply (_root_.AxiomaticCircuits.shared_115_p186b_div_eq_iff (NonOrderedField.mul_ne_zero h10_ne hRb_ne)).mpr
@@ -2333,8 +2333,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
       rw [h_ratio]
       have h1000_eq : (c10 * c10) * c10 = c1000 := by
         have h1000_nat : ((10 * 10) * 10 : Nat) = 1000 := rfl
-        show (m186b_natCast (K := F) 10 * m186b_natCast 10) * m186b_natCast 10 =
-             m186b_natCast 1000
+        show (cotsCauer_natCast (K := F) 10 * cotsCauer_natCast 10) * cotsCauer_natCast 10 =
+             cotsCauer_natCast 1000
         rw [← p186b_natCast_mul (K := F) 10 10,
             ← p186b_natCast_mul (K := F) (10 * 10) 10, h1000_nat]
       calc (((1 : F) / c10) * ((1 : F) / c10)) * ((c9 * Rb) * ((1 : F) / c10))
@@ -2352,8 +2352,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
               (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) (NonOrderedField.mul_ne_zero h10_ne h10_ne) h10_ne,
               one_mul c9, h1000_eq]
     have h_lin_rel :
-        (m186b_vernierSensitivityWeight Rb (c9 * Rb) * ((c9 * Rb) * ((1 : F) / c10))) /
-          m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb) =
+        (cotsCauer_vernierSensitivityWeight Rb (c9 * Rb) * ((c9 * Rb) * ((1 : F) / c10))) /
+          cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb) =
           c9 / c9900 := by
       rw [h_lin_num, h_zNom]
       have hden : (c99 / c10) * Rb ≠ 0 :=
@@ -2369,8 +2369,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
           have hfrac : (c99 * c9) / (c10 * c9900) = c9 / c1000 := by
             apply (_root_.AxiomaticCircuits.NonOrderedField.div_eq_div_iff
                     (NonOrderedField.mul_ne_zero h10_ne h9900_ne) h1000_ne).mpr
-            show (m186b_natCast (K := F) 99 * m186b_natCast 9) * m186b_natCast 1000 =
-                 m186b_natCast 9 * (m186b_natCast 10 * m186b_natCast 9900)
+            show (cotsCauer_natCast (K := F) 99 * cotsCauer_natCast 9) * cotsCauer_natCast 1000 =
+                 cotsCauer_natCast 9 * (cotsCauer_natCast 10 * cotsCauer_natCast 9900)
             have hmul_eq : ((99 * 9) * 1000 : Nat) = 9 * (10 * 9900) := rfl
             rw [← p186b_natCast_mul (K := F) 99 9,
                 ← p186b_natCast_mul (K := F) (99 * 9) 1000,
@@ -2380,8 +2380,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
     have h_1_plus_d10 : (1 : F) + (1 : F) / c10 = c11 / c10 := by
       have hnat : (10 + 1 : Nat) = 11 := rfl
       rw [_root_.AxiomaticCircuits.shared_27_p186b_nof_add_div h10_ne, one_mul]
-      show (m186b_natCast (K := F) 10 + 1) / m186b_natCast 10 =
-           m186b_natCast 11 / m186b_natCast 10
+      show (cotsCauer_natCast (K := F) 10 + 1) / cotsCauer_natCast 10 =
+           cotsCauer_natCast 11 / cotsCauer_natCast 10
       rw [← p186b_natCast_one (K := F), ← p186b_natCast_add (K := F) 10 1, hnat]
     have h_sum109 :
         Rb + (c9 * Rb) * ((1 : F) + (1 : F) / c10) = (c109 / c10) * Rb := by
@@ -2389,7 +2389,7 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
       have hterm : (c9 * Rb) * (c11 / c10) = (c99 / c10) * Rb := by
         have h99_mul : c9 * c11 = c99 := by
           have hnat : (9 * 11 : Nat) = 99 := rfl
-          show m186b_natCast (K := F) 9 * m186b_natCast 11 = m186b_natCast 99
+          show cotsCauer_natCast (K := F) 9 * cotsCauer_natCast 11 = cotsCauer_natCast 99
           rw [← p186b_natCast_mul (K := F) 9 11, hnat]
         calc (c9 * Rb) * (c11 / c10)
           _ = ((c9 / (1 : F)) * (c11 / c10)) * Rb := by
@@ -2400,7 +2400,7 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
                 one_mul c10, h99_mul]
       have h109_add : c10 + c99 = c109 := by
         have hnat109 : (10 + 99 : Nat) = 109 := rfl
-        show m186b_natCast (K := F) 10 + m186b_natCast 99 = m186b_natCast 109
+        show cotsCauer_natCast (K := F) 10 + cotsCauer_natCast 99 = cotsCauer_natCast 109
         rw [← p186b_natCast_add (K := F) 10 99, hnat109]
       calc Rb + (c9 * Rb) * (c11 / c10)
         _ = 1 * Rb + (c99 / c10) * Rb := by rw [one_mul Rb, hterm]
@@ -2414,8 +2414,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
       rw [h_sum109]
       exact NonOrderedField.mul_ne_zero (_root_.AxiomaticCircuits.shared_635_p177f2_nof_div_ne_zero h109_ne h10_ne) hRb_ne
     have h_dz :
-        m186b_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
-          m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb) =
+        cotsCauer_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
+          cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb) =
           (c9 / c1090) * Rb := by
       rw [p186b_vernier_perturbation_diff h_sum10_ne h_sum109_ne, h_sum10, h_sum109]
       have hden_prod : (c10 * Rb) * ((c109 / c10) * Rb) = c109 * sq Rb := by
@@ -2432,8 +2432,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
       have h_coeff : c109 * (c9 / c1090) = c9 * ((1 : F) / c10) := by
         have h_frac_step : (c109 * c9) / c1090 = c9 / c10 := by
           apply (_root_.AxiomaticCircuits.NonOrderedField.div_eq_div_iff h1090_ne h10_ne).mpr
-          show (m186b_natCast (K := F) 109 * m186b_natCast 9) * m186b_natCast 10 =
-               m186b_natCast 9 * m186b_natCast 1090
+          show (cotsCauer_natCast (K := F) 109 * cotsCauer_natCast 9) * cotsCauer_natCast 10 =
+               cotsCauer_natCast 9 * cotsCauer_natCast 1090
           have hmul_eq : ((109 * 9) * 10 : Nat) = 9 * 1090 := rfl
           rw [← p186b_natCast_mul (K := F) 109 9,
               ← p186b_natCast_mul (K := F) (109 * 9) 10,
@@ -2460,9 +2460,9 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
             _ = (sq Rb * (c9 * Rb)) * ((1 : F) / c10) := by
               rw [mul_comm Rb c9]
     have h_exact_rel :
-        (m186b_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
-          m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb)) /
-          m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb) =
+        (cotsCauer_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
+          cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb)) /
+          cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb) =
           (1 : F) / c1199 := by
       rw [h_dz, h_zNom]
       have hden : (c99 / c10) * Rb ≠ 0 :=
@@ -2479,8 +2479,8 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
             rw [mul_one c99]
             apply (_root_.AxiomaticCircuits.NonOrderedField.div_eq_div_iff
                     (NonOrderedField.mul_ne_zero h10_ne h1199_ne) h1090_ne).mpr
-            show m186b_natCast (K := F) 99 * m186b_natCast 1090 =
-                 m186b_natCast 9 * (m186b_natCast 10 * m186b_natCast 1199)
+            show cotsCauer_natCast (K := F) 99 * cotsCauer_natCast 1090 =
+                 cotsCauer_natCast 9 * (cotsCauer_natCast 10 * cotsCauer_natCast 1199)
             have hmul_eq : (99 * 1090 : Nat) = 9 * (10 * 1199) := rfl
             rw [← p186b_natCast_mul (K := F) 99 1090,
                 ← p186b_natCast_mul (K := F) 10 1199,
@@ -2490,7 +2490,7 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
       apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff h1199_pos h1100_pos).mpr
       rw [one_mul, one_mul]
       have h_add_nat : (1100 + 99 : Nat) = 1199 := rfl
-      show m186b_natCast (K := F) 1100 < m186b_natCast 1199
+      show cotsCauer_natCast (K := F) 1100 < cotsCauer_natCast 1199
       rw [← h_add_nat, p186b_natCast_add (K := F) 1100 99]
       have h0 : c1100 + (0 : F) < c1100 + c99 := OrderedField.add_lt_add_left h99_pos c1100
       rw [add_zero c1100] at h0
@@ -2499,20 +2499,20 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
       apply (_root_.AxiomaticCircuits.shared_144_div_lt_div_iff h1100_pos h1000_pos).mpr
       rw [one_mul, one_mul]
       have h_add_nat : (1000 + 100 : Nat) = 1100 := rfl
-      show m186b_natCast (K := F) 1000 < m186b_natCast 1100
+      show cotsCauer_natCast (K := F) 1000 < cotsCauer_natCast 1100
       rw [← h_add_nat, p186b_natCast_add (K := F) 1000 100]
       have h0 : c1000 + (0 : F) < c1000 + c100 := OrderedField.add_lt_add_left h100_pos c1000
       rw [add_zero c1000] at h0
       exact h0
     refine ⟨h_lin_rel, h_9_9900_eq_1_1100, ?_, ?_⟩
-    · show (m186b_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
-            m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb)) /
-            m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb) < (1 : F) / c1100
+    · show (cotsCauer_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
+            cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb)) /
+            cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb) < (1 : F) / c1100
       rw [h_exact_rel]
       exact h_lt_1100
-    · show (m186b_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
-            m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb)) /
-            m186b_vernierImpedance (c9 * Rb) Rb (c9 * Rb) < (1 : F) / c1000
+    · show (cotsCauer_vernierImpedance (c9 * Rb) Rb ((c9 * Rb) * ((1 : F) + (1 : F) / c10)) -
+            cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb)) /
+            cotsCauer_vernierImpedance (c9 * Rb) Rb (c9 * Rb) < (1 : F) / c1000
       rw [h_exact_rel]
       exact OrderedField.lt_trans h_lt_1100 h_lt_1000
 
@@ -2521,46 +2521,46 @@ theorem m186_three_part_vernier_stock_cell_closed_form_synthesis_and_sensitivity
 -- ============================================================================
 
 /-- Single-SKU series-parallel reactive network topology tree. -/
-inductive m186b_SPNet : Type where
-  | unit : m186b_SPNet
-  | ser  : m186b_SPNet → m186b_SPNet → m186b_SPNet
-  | par  : m186b_SPNet → m186b_SPNet → m186b_SPNet
+inductive cotsCauer_SPNet : Type where
+  | unit : cotsCauer_SPNet
+  | ser  : cotsCauer_SPNet → cotsCauer_SPNet → cotsCauer_SPNet
+  | par  : cotsCauer_SPNet → cotsCauer_SPNet → cotsCauer_SPNet
 
 /-- Topological graph dual exchanging every series branch with a parallel branch. -/
-def m186b_dualNet : m186b_SPNet → m186b_SPNet
-  | m186b_SPNet.unit => m186b_SPNet.unit
-  | m186b_SPNet.ser t1 t2 => m186b_SPNet.par (m186b_dualNet t1) (m186b_dualNet t2)
-  | m186b_SPNet.par t1 t2 => m186b_SPNet.ser (m186b_dualNet t1) (m186b_dualNet t2)
+def cotsCauer_dualNet : cotsCauer_SPNet → cotsCauer_SPNet
+  | cotsCauer_SPNet.unit => cotsCauer_SPNet.unit
+  | cotsCauer_SPNet.ser t1 t2 => cotsCauer_SPNet.par (cotsCauer_dualNet t1) (cotsCauer_dualNet t2)
+  | cotsCauer_SPNet.par t1 t2 => cotsCauer_SPNet.ser (cotsCauer_dualNet t1) (cotsCauer_dualNet t2)
 
 /-- Effective inductance (or resistance) multiplier of a single-SKU topology tree `T`. -/
-def m186b_indScale {F : Type u} [OrderedField F] : m186b_SPNet → F
-  | m186b_SPNet.unit => 1
-  | m186b_SPNet.ser t1 t2 => m186b_indScale t1 + m186b_indScale t2
-  | m186b_SPNet.par t1 t2 =>
-      (m186b_indScale t1 * m186b_indScale t2) / (m186b_indScale t1 + m186b_indScale t2)
+def cotsCauer_indScale {F : Type u} [OrderedField F] : cotsCauer_SPNet → F
+  | cotsCauer_SPNet.unit => 1
+  | cotsCauer_SPNet.ser t1 t2 => cotsCauer_indScale t1 + cotsCauer_indScale t2
+  | cotsCauer_SPNet.par t1 t2 =>
+      (cotsCauer_indScale t1 * cotsCauer_indScale t2) / (cotsCauer_indScale t1 + cotsCauer_indScale t2)
 
 /-- Effective capacitance multiplier of a single-SKU capacitor topology tree `T`
     (parallel adds capacitance; series takes harmonic capacitance `(C1 * C2) / (C1 + C2)`). -/
-def m186b_capScale {F : Type u} [OrderedField F] : m186b_SPNet → F
-  | m186b_SPNet.unit => 1
-  | m186b_SPNet.ser t1 t2 =>
-      (m186b_capScale t1 * m186b_capScale t2) / (m186b_capScale t1 + m186b_capScale t2)
-  | m186b_SPNet.par t1 t2 => m186b_capScale t1 + m186b_capScale t2
+def cotsCauer_capScale {F : Type u} [OrderedField F] : cotsCauer_SPNet → F
+  | cotsCauer_SPNet.unit => 1
+  | cotsCauer_SPNet.ser t1 t2 =>
+      (cotsCauer_capScale t1 * cotsCauer_capScale t2) / (cotsCauer_capScale t1 + cotsCauer_capScale t2)
+  | cotsCauer_SPNet.par t1 t2 => cotsCauer_capScale t1 + cotsCauer_capScale t2
 
 /-- Physical series-parallel AC impedance of a single-SKU network `T` with unit impedance `Z_unit`. -/
-def m186b_spImpedance {K : Type u} [NonOrderedField K] (Z_unit : K) : m186b_SPNet → K
-  | m186b_SPNet.unit => Z_unit
-  | m186b_SPNet.ser t1 t2 => m186b_spImpedance Z_unit t1 + m186b_spImpedance Z_unit t2
-  | m186b_SPNet.par t1 t2 =>
-      (m186b_spImpedance Z_unit t1 * m186b_spImpedance Z_unit t2) /
-      (m186b_spImpedance Z_unit t1 + m186b_spImpedance Z_unit t2)
+def cotsCauer_spImpedance {K : Type u} [NonOrderedField K] (Z_unit : K) : cotsCauer_SPNet → K
+  | cotsCauer_SPNet.unit => Z_unit
+  | cotsCauer_SPNet.ser t1 t2 => cotsCauer_spImpedance Z_unit t1 + cotsCauer_spImpedance Z_unit t2
+  | cotsCauer_SPNet.par t1 t2 =>
+      (cotsCauer_spImpedance Z_unit t1 * cotsCauer_spImpedance Z_unit t2) /
+      (cotsCauer_spImpedance Z_unit t1 + cotsCauer_spImpedance Z_unit t2)
 
 /-- AC inductor impedance `j ω L = ComplexExt.I * ComplexExt.ofReal (ω * L)`. -/
-def m186b_indImpedance {F : Type u} [OrderedField F] (ω L : F) : ComplexExt F :=
+def cotsCauer_indImpedance {F : Type u} [OrderedField F] (ω L : F) : ComplexExt F :=
   ComplexExt.I * ComplexExt.ofReal (ω * L)
 
 /-- AC capacitor impedance `1 / (j ω C) = ComplexExt.one / (ComplexExt.I * ComplexExt.ofReal (ω * C))`. -/
-def m186b_capImpedance {F : Type u} [OrderedField F] (ω C : F) : ComplexExt F :=
+def cotsCauer_capImpedance {F : Type u} [OrderedField F] (ω C : F) : ComplexExt F :=
   ComplexExt.one / (ComplexExt.I * ComplexExt.ofReal (ω * C))
 
 
@@ -2573,235 +2573,235 @@ theorem shared_576_p186b_ofReal_div {F : Type u} [OrderedField F]
 
 
 private theorem p186b_indScale_pos {F : Type u} [OrderedField F] :
-    ∀ (t : m186b_SPNet), (0 : F) < m186b_indScale t
-  | m186b_SPNet.unit => OrderedField.zero_lt_one
-  | m186b_SPNet.ser t1 t2 => add_pos (p186b_indScale_pos t1) (p186b_indScale_pos t2)
-  | m186b_SPNet.par t1 t2 =>
+    ∀ (t : cotsCauer_SPNet), (0 : F) < cotsCauer_indScale t
+  | cotsCauer_SPNet.unit => OrderedField.zero_lt_one
+  | cotsCauer_SPNet.ser t1 t2 => add_pos (p186b_indScale_pos t1) (p186b_indScale_pos t2)
+  | cotsCauer_SPNet.par t1 t2 =>
       _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos (p186b_indScale_pos t1) (p186b_indScale_pos t2))
                     (add_pos (p186b_indScale_pos t1) (p186b_indScale_pos t2))
 
 private theorem p186b_capScale_dual {F : Type u} [OrderedField F] :
-    ∀ (t : m186b_SPNet), m186b_capScale (F := F) (m186b_dualNet t) = m186b_indScale t
-  | m186b_SPNet.unit => rfl
-  | m186b_SPNet.ser t1 t2 => by
-    show m186b_capScale (m186b_dualNet t1) + m186b_capScale (m186b_dualNet t2) =
-         m186b_indScale t1 + m186b_indScale t2
+    ∀ (t : cotsCauer_SPNet), cotsCauer_capScale (F := F) (cotsCauer_dualNet t) = cotsCauer_indScale t
+  | cotsCauer_SPNet.unit => rfl
+  | cotsCauer_SPNet.ser t1 t2 => by
+    show cotsCauer_capScale (cotsCauer_dualNet t1) + cotsCauer_capScale (cotsCauer_dualNet t2) =
+         cotsCauer_indScale t1 + cotsCauer_indScale t2
     rw [p186b_capScale_dual t1, p186b_capScale_dual t2]
-  | m186b_SPNet.par t1 t2 => by
-    show (m186b_capScale (m186b_dualNet t1) * m186b_capScale (m186b_dualNet t2)) /
-         (m186b_capScale (m186b_dualNet t1) + m186b_capScale (m186b_dualNet t2)) =
-         (m186b_indScale t1 * m186b_indScale t2) /
-         (m186b_indScale t1 + m186b_indScale t2)
+  | cotsCauer_SPNet.par t1 t2 => by
+    show (cotsCauer_capScale (cotsCauer_dualNet t1) * cotsCauer_capScale (cotsCauer_dualNet t2)) /
+         (cotsCauer_capScale (cotsCauer_dualNet t1) + cotsCauer_capScale (cotsCauer_dualNet t2)) =
+         (cotsCauer_indScale t1 * cotsCauer_indScale t2) /
+         (cotsCauer_indScale t1 + cotsCauer_indScale t2)
     rw [p186b_capScale_dual t1, p186b_capScale_dual t2]
 
 private theorem p186b_indScale_dual_inv {F : Type u} [OrderedField F] :
-    ∀ (t : m186b_SPNet), m186b_indScale (F := F) (m186b_dualNet t) = 1 / m186b_indScale t
-  | m186b_SPNet.unit => (_root_.AxiomaticCircuits.NonOrderedField.div_one (1 : F)).symm
-  | m186b_SPNet.ser t1 t2 => by
-    show (m186b_indScale (m186b_dualNet t1) * m186b_indScale (m186b_dualNet t2)) /
-         (m186b_indScale (m186b_dualNet t1) + m186b_indScale (m186b_dualNet t2)) =
-         1 / (m186b_indScale t1 + m186b_indScale t2)
+    ∀ (t : cotsCauer_SPNet), cotsCauer_indScale (F := F) (cotsCauer_dualNet t) = 1 / cotsCauer_indScale t
+  | cotsCauer_SPNet.unit => (_root_.AxiomaticCircuits.NonOrderedField.div_one (1 : F)).symm
+  | cotsCauer_SPNet.ser t1 t2 => by
+    show (cotsCauer_indScale (cotsCauer_dualNet t1) * cotsCauer_indScale (cotsCauer_dualNet t2)) /
+         (cotsCauer_indScale (cotsCauer_dualNet t1) + cotsCauer_indScale (cotsCauer_dualNet t2)) =
+         1 / (cotsCauer_indScale t1 + cotsCauer_indScale t2)
     rw [p186b_indScale_dual_inv t1, p186b_indScale_dual_inv t2]
-    have h1 : m186b_indScale (F := F) t1 ≠ 0 := ne_of_gt (p186b_indScale_pos t1)
-    have h2 : m186b_indScale (F := F) t2 ≠ 0 := ne_of_gt (p186b_indScale_pos t2)
-    have h12 : m186b_indScale (F := F) t1 + m186b_indScale t2 ≠ 0 :=
+    have h1 : cotsCauer_indScale (F := F) t1 ≠ 0 := ne_of_gt (p186b_indScale_pos t1)
+    have h2 : cotsCauer_indScale (F := F) t2 ≠ 0 := ne_of_gt (p186b_indScale_pos t2)
+    have h12 : cotsCauer_indScale (F := F) t1 + cotsCauer_indScale t2 ≠ 0 :=
       ne_of_gt (add_pos (p186b_indScale_pos t1) (p186b_indScale_pos t2))
-    have hprod : m186b_indScale (F := F) t1 * m186b_indScale t2 ≠ 0 :=
+    have hprod : cotsCauer_indScale (F := F) t1 * cotsCauer_indScale t2 ≠ 0 :=
       NonOrderedField.mul_ne_zero h1 h2
     rw [(fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) h1 h2, _root_.AxiomaticCircuits.shared_623_p186b_nof_div_add_div h1 h2,
-        one_mul (1 : F), one_mul (m186b_indScale t2), one_mul (m186b_indScale t1),
-        add_comm (m186b_indScale t2) (m186b_indScale t1),
+        one_mul (1 : F), one_mul (cotsCauer_indScale t2), one_mul (cotsCauer_indScale t1),
+        add_comm (cotsCauer_indScale t2) (cotsCauer_indScale t1),
         _root_.AxiomaticCircuits.NonOrderedField.div_div_eq_mul_div hprod h12 hprod]
     apply (_root_.AxiomaticCircuits.NonOrderedField.div_eq_div_iff
             (NonOrderedField.mul_ne_zero hprod h12) h12).mpr
     rw [one_mul, one_mul]
-  | m186b_SPNet.par t1 t2 => by
-    show m186b_indScale (m186b_dualNet t1) + m186b_indScale (m186b_dualNet t2) =
-         1 / ((m186b_indScale t1 * m186b_indScale t2) /
-              (m186b_indScale t1 + m186b_indScale t2))
+  | cotsCauer_SPNet.par t1 t2 => by
+    show cotsCauer_indScale (cotsCauer_dualNet t1) + cotsCauer_indScale (cotsCauer_dualNet t2) =
+         1 / ((cotsCauer_indScale t1 * cotsCauer_indScale t2) /
+              (cotsCauer_indScale t1 + cotsCauer_indScale t2))
     rw [p186b_indScale_dual_inv t1, p186b_indScale_dual_inv t2]
-    have h1 : m186b_indScale (F := F) t1 ≠ 0 := ne_of_gt (p186b_indScale_pos t1)
-    have h2 : m186b_indScale (F := F) t2 ≠ 0 := ne_of_gt (p186b_indScale_pos t2)
-    have h12 : m186b_indScale (F := F) t1 + m186b_indScale t2 ≠ 0 :=
+    have h1 : cotsCauer_indScale (F := F) t1 ≠ 0 := ne_of_gt (p186b_indScale_pos t1)
+    have h2 : cotsCauer_indScale (F := F) t2 ≠ 0 := ne_of_gt (p186b_indScale_pos t2)
+    have h12 : cotsCauer_indScale (F := F) t1 + cotsCauer_indScale t2 ≠ 0 :=
       ne_of_gt (add_pos (p186b_indScale_pos t1) (p186b_indScale_pos t2))
-    have hprod : m186b_indScale (F := F) t1 * m186b_indScale t2 ≠ 0 :=
+    have hprod : cotsCauer_indScale (F := F) t1 * cotsCauer_indScale t2 ≠ 0 :=
       NonOrderedField.mul_ne_zero h1 h2
-    rw [_root_.AxiomaticCircuits.shared_623_p186b_nof_div_add_div h1 h2, one_mul (m186b_indScale t2),
-        one_mul (m186b_indScale t1), add_comm (m186b_indScale t2) (m186b_indScale t1),
+    rw [_root_.AxiomaticCircuits.shared_623_p186b_nof_div_add_div h1 h2, one_mul (cotsCauer_indScale t2),
+        one_mul (cotsCauer_indScale t1), add_comm (cotsCauer_indScale t2) (cotsCauer_indScale t1),
         p186b_nof_one_div_div hprod h12]
 
 private theorem p186b_spImpedance_hom {F : Type u} [OrderedField F]
     {Z_unit : ComplexExt F} (hZ : Z_unit ≠ ComplexExt.zero) :
-    ∀ (t : m186b_SPNet),
-      m186b_spImpedance Z_unit t = ComplexExt.ofReal (m186b_indScale t) * Z_unit
-  | m186b_SPNet.unit => by
+    ∀ (t : cotsCauer_SPNet),
+      cotsCauer_spImpedance Z_unit t = ComplexExt.ofReal (cotsCauer_indScale t) * Z_unit
+  | cotsCauer_SPNet.unit => by
     show Z_unit = ComplexExt.one * Z_unit
     exact (NonOrderedField.one_mul Z_unit).symm
-  | m186b_SPNet.ser t1 t2 => by
-    show m186b_spImpedance Z_unit t1 + m186b_spImpedance Z_unit t2 =
-         ComplexExt.ofReal (m186b_indScale t1 + m186b_indScale t2) * Z_unit
+  | cotsCauer_SPNet.ser t1 t2 => by
+    show cotsCauer_spImpedance Z_unit t1 + cotsCauer_spImpedance Z_unit t2 =
+         ComplexExt.ofReal (cotsCauer_indScale t1 + cotsCauer_indScale t2) * Z_unit
     rw [p186b_spImpedance_hom hZ t1, p186b_spImpedance_hom hZ t2,
         ComplexExt.ofReal_add, NonOrderedField.right_distrib]
-  | m186b_SPNet.par t1 t2 => by
-    show (m186b_spImpedance Z_unit t1 * m186b_spImpedance Z_unit t2) /
-         (m186b_spImpedance Z_unit t1 + m186b_spImpedance Z_unit t2) =
+  | cotsCauer_SPNet.par t1 t2 => by
+    show (cotsCauer_spImpedance Z_unit t1 * cotsCauer_spImpedance Z_unit t2) /
+         (cotsCauer_spImpedance Z_unit t1 + cotsCauer_spImpedance Z_unit t2) =
          ComplexExt.ofReal
-           ((m186b_indScale t1 * m186b_indScale t2) /
-            (m186b_indScale t1 + m186b_indScale t2)) * Z_unit
+           ((cotsCauer_indScale t1 * cotsCauer_indScale t2) /
+            (cotsCauer_indScale t1 + cotsCauer_indScale t2)) * Z_unit
     rw [p186b_spImpedance_hom hZ t1, p186b_spImpedance_hom hZ t2]
-    have h12 : m186b_indScale (F := F) t1 + m186b_indScale t2 ≠ 0 :=
+    have h12 : cotsCauer_indScale (F := F) t1 + cotsCauer_indScale t2 ≠ 0 :=
       ne_of_gt (add_pos (p186b_indScale_pos t1) (p186b_indScale_pos t2))
     have hsum_eq :
-        ComplexExt.ofReal (m186b_indScale t1) * Z_unit +
-        ComplexExt.ofReal (m186b_indScale t2) * Z_unit =
-          ComplexExt.ofReal (m186b_indScale t1 + m186b_indScale t2) * Z_unit := by
+        ComplexExt.ofReal (cotsCauer_indScale t1) * Z_unit +
+        ComplexExt.ofReal (cotsCauer_indScale t2) * Z_unit =
+          ComplexExt.ofReal (cotsCauer_indScale t1 + cotsCauer_indScale t2) * Z_unit := by
       rw [← NonOrderedField.right_distrib, ← ComplexExt.ofReal_add]
     rw [hsum_eq]
     have hden_ne :
-        ComplexExt.ofReal (m186b_indScale t1 + m186b_indScale t2) * Z_unit ≠
+        ComplexExt.ofReal (cotsCauer_indScale t1 + cotsCauer_indScale t2) * Z_unit ≠
           ComplexExt.zero :=
       NonOrderedField.mul_ne_zero (_root_.AxiomaticCircuits.shared_507_p08_ofReal_ne_zero h12) hZ
     apply (_root_.AxiomaticCircuits.shared_115_p186b_div_eq_iff hden_ne).mpr
-    calc (ComplexExt.ofReal (m186b_indScale t1 + m186b_indScale t2) * Z_unit) *
+    calc (ComplexExt.ofReal (cotsCauer_indScale t1 + cotsCauer_indScale t2) * Z_unit) *
            (ComplexExt.ofReal
-             ((m186b_indScale t1 * m186b_indScale t2) /
-              (m186b_indScale t1 + m186b_indScale t2)) * Z_unit)
-      _ = (ComplexExt.ofReal (m186b_indScale t1 + m186b_indScale t2) *
+             ((cotsCauer_indScale t1 * cotsCauer_indScale t2) /
+              (cotsCauer_indScale t1 + cotsCauer_indScale t2)) * Z_unit)
+      _ = (ComplexExt.ofReal (cotsCauer_indScale t1 + cotsCauer_indScale t2) *
            ComplexExt.ofReal
-             ((m186b_indScale t1 * m186b_indScale t2) /
-              (m186b_indScale t1 + m186b_indScale t2))) * (Z_unit * Z_unit) :=
+             ((cotsCauer_indScale t1 * cotsCauer_indScale t2) /
+              (cotsCauer_indScale t1 + cotsCauer_indScale t2))) * (Z_unit * Z_unit) :=
         NonOrderedField.mul_mul_mul_comm _ _ _ _
       _ = ComplexExt.ofReal
-            ((m186b_indScale t1 + m186b_indScale t2) *
-             ((m186b_indScale t1 * m186b_indScale t2) /
-              (m186b_indScale t1 + m186b_indScale t2))) * (Z_unit * Z_unit) := by
+            ((cotsCauer_indScale t1 + cotsCauer_indScale t2) *
+             ((cotsCauer_indScale t1 * cotsCauer_indScale t2) /
+              (cotsCauer_indScale t1 + cotsCauer_indScale t2))) * (Z_unit * Z_unit) := by
         rw [← ComplexExt.ofReal_mul]
-      _ = ComplexExt.ofReal (m186b_indScale t1 * m186b_indScale t2) * (Z_unit * Z_unit) := by
+      _ = ComplexExt.ofReal (cotsCauer_indScale t1 * cotsCauer_indScale t2) * (Z_unit * Z_unit) := by
         rw [NonOrderedField.mul_div_cancel_left _ h12]
-      _ = (ComplexExt.ofReal (m186b_indScale t1) * ComplexExt.ofReal (m186b_indScale t2)) *
+      _ = (ComplexExt.ofReal (cotsCauer_indScale t1) * ComplexExt.ofReal (cotsCauer_indScale t2)) *
             (Z_unit * Z_unit) := by
         rw [ComplexExt.ofReal_mul]
-      _ = (ComplexExt.ofReal (m186b_indScale t1) * Z_unit) *
-            (ComplexExt.ofReal (m186b_indScale t2) * Z_unit) :=
+      _ = (ComplexExt.ofReal (cotsCauer_indScale t1) * Z_unit) *
+            (ComplexExt.ofReal (cotsCauer_indScale t2) * Z_unit) :=
         NonOrderedField.mul_mul_mul_comm _ _ _ _
 
-/-- **Theorem 186.9 (`m186_capacitor_inductor_dual_unit_stock_cauer_isomorphism`)**:
+/-- **Theorem 186.9 (`cots_capacitor_inductor_dual_unit_stock_cauer_isomorphism`)**:
     **Reactive Stock Duality Isomorphism & Resonant Frequency Invariance over `ComplexExt F`**:
     For nonzero angular frequency `ω ≠ 0` and nonzero unit stock reactive parts `L_stock ≠ 0, C_stock ≠ 0`
     and nonzero rational scale factors `p ≠ 0, q ≠ 0` over `[OrderedField F]`:
-    1. **Single-SKU Inductor Series-Parallel Isomorphism**: for EVERY series-parallel topology `T : m186b_SPNet`,
-       its physical AC impedance on `L_stock` equals `ComplexExt.I * ComplexExt.ofReal (ω * (m186b_indScale T * L_stock))`
-       (and when `m186b_indScale T = p / q`, equals `ComplexExt.I * ComplexExt.ofReal (ω * (p / q) * L_stock)`),
+    1. **Single-SKU Inductor Series-Parallel Isomorphism**: for EVERY series-parallel topology `T : cotsCauer_SPNet`,
+       its physical AC impedance on `L_stock` equals `ComplexExt.I * ComplexExt.ofReal (ω * (cotsCauer_indScale T * L_stock))`
+       (and when `cotsCauer_indScale T = p / q`, equals `ComplexExt.I * ComplexExt.ofReal (ω * (p / q) * L_stock)`),
     2. **Series-to-Parallel Topological Dual Capacitor Scaling**: dualizing every series branch to parallel
-       and every parallel branch to series (`m186b_dualNet T`) on unit capacitor SKU `C_stock` scales effective
-       capacitance by `m186b_capScale (m186b_dualNet T) = m186b_indScale T` (`(p / q) * C_stock`) and physical
+       and every parallel branch to series (`cotsCauer_dualNet T`) on unit capacitor SKU `C_stock` scales effective
+       capacitance by `cotsCauer_capScale (cotsCauer_dualNet T) = cotsCauer_indScale T` (`(p / q) * C_stock`) and physical
        AC impedance by `1 / (i ω (p / q) C_stock)`,
     3. **Exact `L_eq * C_eq = L_stock * C_stock` & Resonant Frequency Invariance**: pairing any inductor
        network `L_eq = (p / q) * L_stock` with its reciprocal-scale capacitor network `C_eq = (q / p) * C_stock`
        satisfies `L_eq * C_eq = L_stock * C_stock` and `1 / (L_eq * C_eq) = 1 / (L_stock * C_stock)` identically,
        and at resonance `sq ω * (L_stock * C_stock) = 1` gives exact AC impedance cancellation
-       `m186b_indImpedance ω L_eq + m186b_capImpedance ω C_eq = ComplexExt.zero` across all `(p / q)` impedance levels! -/
-theorem m186_capacitor_inductor_dual_unit_stock_cauer_isomorphism
+       `cotsCauer_indImpedance ω L_eq + cotsCauer_capImpedance ω C_eq = ComplexExt.zero` across all `(p / q)` impedance levels! -/
+theorem cots_capacitor_inductor_dual_unit_stock_cauer_isomorphism
     {F : Type u} [OrderedField F]
     (ω L_stock C_stock p q : F)
     (hω : ω ≠ 0) (hL : L_stock ≠ 0) (hC : C_stock ≠ 0) (hp : p ≠ 0) (hq : q ≠ 0) :
-    (∀ (t : m186b_SPNet),
-      m186b_spImpedance (m186b_indImpedance ω L_stock) t =
-        ComplexExt.I * ComplexExt.ofReal (ω * (m186b_indScale t * L_stock)) ∧
-      (m186b_indScale t = p / q →
-        m186b_spImpedance (m186b_indImpedance ω L_stock) t =
+    (∀ (t : cotsCauer_SPNet),
+      cotsCauer_spImpedance (cotsCauer_indImpedance ω L_stock) t =
+        ComplexExt.I * ComplexExt.ofReal (ω * (cotsCauer_indScale t * L_stock)) ∧
+      (cotsCauer_indScale t = p / q →
+        cotsCauer_spImpedance (cotsCauer_indImpedance ω L_stock) t =
           ComplexExt.I * ComplexExt.ofReal (ω * (p / q) * L_stock))) ∧
-    (∀ (t : m186b_SPNet),
-      m186b_capScale (F := F) (m186b_dualNet t) = m186b_indScale t ∧
-      m186b_spImpedance (m186b_capImpedance ω C_stock) (m186b_dualNet t) =
-        m186b_capImpedance ω (m186b_capScale (m186b_dualNet t) * C_stock) ∧
-      (m186b_indScale t = p / q →
-        m186b_capScale (F := F) (m186b_dualNet t) * C_stock = (p / q) * C_stock ∧
-        m186b_spImpedance (m186b_capImpedance ω C_stock) (m186b_dualNet t) =
+    (∀ (t : cotsCauer_SPNet),
+      cotsCauer_capScale (F := F) (cotsCauer_dualNet t) = cotsCauer_indScale t ∧
+      cotsCauer_spImpedance (cotsCauer_capImpedance ω C_stock) (cotsCauer_dualNet t) =
+        cotsCauer_capImpedance ω (cotsCauer_capScale (cotsCauer_dualNet t) * C_stock) ∧
+      (cotsCauer_indScale t = p / q →
+        cotsCauer_capScale (F := F) (cotsCauer_dualNet t) * C_stock = (p / q) * C_stock ∧
+        cotsCauer_spImpedance (cotsCauer_capImpedance ω C_stock) (cotsCauer_dualNet t) =
           ComplexExt.one / (ComplexExt.I * ComplexExt.ofReal (ω * (p / q) * C_stock)))) ∧
     (let L_eq : F := (p / q) * L_stock
      let C_eq : F := (q / p) * C_stock
      L_eq * C_eq = L_stock * C_stock ∧
      1 / (L_eq * C_eq) = 1 / (L_stock * C_stock) ∧
      (sq ω * (L_stock * C_stock) = 1 →
-       m186b_indImpedance ω L_eq + m186b_capImpedance ω C_eq = ComplexExt.zero)) := by
+       cotsCauer_indImpedance ω L_eq + cotsCauer_capImpedance ω C_eq = ComplexExt.zero)) := by
   have hωL : ω * L_stock ≠ 0 := NonOrderedField.mul_ne_zero hω hL
   have hωC : ω * C_stock ≠ 0 := NonOrderedField.mul_ne_zero hω hC
-  have hZL_ne : m186b_indImpedance ω L_stock ≠ ComplexExt.zero :=
+  have hZL_ne : cotsCauer_indImpedance ω L_stock ≠ ComplexExt.zero :=
     NonOrderedField.mul_ne_zero _root_.AxiomaticCircuits.ComplexExt.shared_13_p05_I_ne_zero (_root_.AxiomaticCircuits.shared_507_p08_ofReal_ne_zero hωL)
   have hYC_den_ne : ComplexExt.I * ComplexExt.ofReal (ω * C_stock) ≠ ComplexExt.zero :=
     NonOrderedField.mul_ne_zero _root_.AxiomaticCircuits.ComplexExt.shared_13_p05_I_ne_zero (_root_.AxiomaticCircuits.shared_507_p08_ofReal_ne_zero hωC)
-  have hZC_ne : m186b_capImpedance ω C_stock ≠ ComplexExt.zero :=
+  have hZC_ne : cotsCauer_capImpedance ω C_stock ≠ ComplexExt.zero :=
     _root_.AxiomaticCircuits.shared_635_p177f2_nof_div_ne_zero NonOrderedField.one_ne_zero hYC_den_ne
   refine ⟨?_, ?_, ?_⟩
   · intro t
     have h_hom :
-        m186b_spImpedance (m186b_indImpedance ω L_stock) t =
-          ComplexExt.I * ComplexExt.ofReal (ω * (m186b_indScale t * L_stock)) := by
+        cotsCauer_spImpedance (cotsCauer_indImpedance ω L_stock) t =
+          ComplexExt.I * ComplexExt.ofReal (ω * (cotsCauer_indScale t * L_stock)) := by
       rw [p186b_spImpedance_hom hZL_ne t]
-      unfold m186b_indImpedance
-      calc ComplexExt.ofReal (m186b_indScale t) * (ComplexExt.I * ComplexExt.ofReal (ω * L_stock))
-        _ = ComplexExt.I * (ComplexExt.ofReal (m186b_indScale t) * ComplexExt.ofReal (ω * L_stock)) := by
+      unfold cotsCauer_indImpedance
+      calc ComplexExt.ofReal (cotsCauer_indScale t) * (ComplexExt.I * ComplexExt.ofReal (ω * L_stock))
+        _ = ComplexExt.I * (ComplexExt.ofReal (cotsCauer_indScale t) * ComplexExt.ofReal (ω * L_stock)) := by
           rw [← NonOrderedField.mul_assoc,
-              NonOrderedField.mul_comm (ComplexExt.ofReal (m186b_indScale t)) ComplexExt.I,
+              NonOrderedField.mul_comm (ComplexExt.ofReal (cotsCauer_indScale t)) ComplexExt.I,
               NonOrderedField.mul_assoc]
-        _ = ComplexExt.I * ComplexExt.ofReal (m186b_indScale t * (ω * L_stock)) := by
+        _ = ComplexExt.I * ComplexExt.ofReal (cotsCauer_indScale t * (ω * L_stock)) := by
           rw [← ComplexExt.ofReal_mul]
-        _ = ComplexExt.I * ComplexExt.ofReal (ω * (m186b_indScale t * L_stock)) := by
-          have hreal : m186b_indScale t * (ω * L_stock) = ω * (m186b_indScale t * L_stock) := by
-            rw [← mul_assoc (m186b_indScale t) ω L_stock,
-                mul_comm (m186b_indScale t) ω,
-                mul_assoc ω (m186b_indScale t) L_stock]
+        _ = ComplexExt.I * ComplexExt.ofReal (ω * (cotsCauer_indScale t * L_stock)) := by
+          have hreal : cotsCauer_indScale t * (ω * L_stock) = ω * (cotsCauer_indScale t * L_stock) := by
+            rw [← mul_assoc (cotsCauer_indScale t) ω L_stock,
+                mul_comm (cotsCauer_indScale t) ω,
+                mul_assoc ω (cotsCauer_indScale t) L_stock]
           rw [hreal]
     refine ⟨h_hom, ?_⟩
     intro hpq
     rw [h_hom, hpq, mul_assoc ω (p / q) L_stock]
   · intro t
-    have h_cap_dual : m186b_capScale (F := F) (m186b_dualNet t) = m186b_indScale t :=
+    have h_cap_dual : cotsCauer_capScale (F := F) (cotsCauer_dualNet t) = cotsCauer_indScale t :=
       p186b_capScale_dual t
-    have h_alpha_ne : m186b_indScale (F := F) t ≠ 0 := ne_of_gt (p186b_indScale_pos t)
+    have h_alpha_ne : cotsCauer_indScale (F := F) t ≠ 0 := ne_of_gt (p186b_indScale_pos t)
     have h_sp_cap :
-        m186b_spImpedance (m186b_capImpedance ω C_stock) (m186b_dualNet t) =
-          m186b_capImpedance ω (m186b_capScale (m186b_dualNet t) * C_stock) := by
-      rw [p186b_spImpedance_hom hZC_ne (m186b_dualNet t),
+        cotsCauer_spImpedance (cotsCauer_capImpedance ω C_stock) (cotsCauer_dualNet t) =
+          cotsCauer_capImpedance ω (cotsCauer_capScale (cotsCauer_dualNet t) * C_stock) := by
+      rw [p186b_spImpedance_hom hZC_ne (cotsCauer_dualNet t),
           p186b_indScale_dual_inv t, h_cap_dual]
-      unfold m186b_capImpedance
+      unfold cotsCauer_capImpedance
       rw [_root_.AxiomaticCircuits.shared_576_p186b_ofReal_div h_alpha_ne]
-      have h_of_alpha_ne : ComplexExt.ofReal (m186b_indScale t) ≠ ComplexExt.zero :=
+      have h_of_alpha_ne : ComplexExt.ofReal (cotsCauer_indScale t) ≠ ComplexExt.zero :=
         _root_.AxiomaticCircuits.shared_507_p08_ofReal_ne_zero h_alpha_ne
-      calc (ComplexExt.ofReal (1 : F) / ComplexExt.ofReal (m186b_indScale t)) *
+      calc (ComplexExt.ofReal (1 : F) / ComplexExt.ofReal (cotsCauer_indScale t)) *
              (ComplexExt.one / (ComplexExt.I * ComplexExt.ofReal (ω * C_stock)))
         _ = (ComplexExt.one * ComplexExt.one) /
-              (ComplexExt.ofReal (m186b_indScale t) *
+              (ComplexExt.ofReal (cotsCauer_indScale t) *
                (ComplexExt.I * ComplexExt.ofReal (ω * C_stock))) :=
           (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) h_of_alpha_ne hYC_den_ne
         _ = ComplexExt.one /
-              (ComplexExt.I * ComplexExt.ofReal (ω * (m186b_indScale t * C_stock))) := by
+              (ComplexExt.I * ComplexExt.ofReal (ω * (cotsCauer_indScale t * C_stock))) := by
           have h11 : (ComplexExt.one : ComplexExt F) * ComplexExt.one = ComplexExt.one :=
             NonOrderedField.one_mul ComplexExt.one
           have hden_rearr :
-              ComplexExt.ofReal (m186b_indScale t) *
+              ComplexExt.ofReal (cotsCauer_indScale t) *
                 (ComplexExt.I * ComplexExt.ofReal (ω * C_stock)) =
-              ComplexExt.I * ComplexExt.ofReal (ω * (m186b_indScale t * C_stock)) := by
-            calc ComplexExt.ofReal (m186b_indScale t) *
+              ComplexExt.I * ComplexExt.ofReal (ω * (cotsCauer_indScale t * C_stock)) := by
+            calc ComplexExt.ofReal (cotsCauer_indScale t) *
                    (ComplexExt.I * ComplexExt.ofReal (ω * C_stock))
               _ = ComplexExt.I *
-                    (ComplexExt.ofReal (m186b_indScale t) * ComplexExt.ofReal (ω * C_stock)) := by
+                    (ComplexExt.ofReal (cotsCauer_indScale t) * ComplexExt.ofReal (ω * C_stock)) := by
                 rw [← NonOrderedField.mul_assoc,
-                    NonOrderedField.mul_comm (ComplexExt.ofReal (m186b_indScale t)) ComplexExt.I,
+                    NonOrderedField.mul_comm (ComplexExt.ofReal (cotsCauer_indScale t)) ComplexExt.I,
                     NonOrderedField.mul_assoc]
-              _ = ComplexExt.I * ComplexExt.ofReal (m186b_indScale t * (ω * C_stock)) := by
+              _ = ComplexExt.I * ComplexExt.ofReal (cotsCauer_indScale t * (ω * C_stock)) := by
                 rw [← ComplexExt.ofReal_mul]
-              _ = ComplexExt.I * ComplexExt.ofReal (ω * (m186b_indScale t * C_stock)) := by
-                rw [← mul_assoc (m186b_indScale t) ω C_stock,
-                    mul_comm (m186b_indScale t) ω,
-                    mul_assoc ω (m186b_indScale t) C_stock]
+              _ = ComplexExt.I * ComplexExt.ofReal (ω * (cotsCauer_indScale t * C_stock)) := by
+                rw [← mul_assoc (cotsCauer_indScale t) ω C_stock,
+                    mul_comm (cotsCauer_indScale t) ω,
+                    mul_assoc ω (cotsCauer_indScale t) C_stock]
           rw [h11, hden_rearr]
     refine ⟨h_cap_dual, h_sp_cap, ?_⟩
     intro hpq
     refine ⟨by rw [h_cap_dual, hpq], ?_⟩
     rw [h_sp_cap, h_cap_dual, hpq]
-    unfold m186b_capImpedance
+    unfold cotsCauer_capImpedance
     rw [mul_assoc ω (p / q) C_stock]
   · have h_prod : ((p / q) * L_stock) * ((q / p) * C_stock) = L_stock * C_stock := by
       calc ((p / q) * L_stock) * ((q / p) * C_stock)
@@ -2816,7 +2816,7 @@ theorem m186_capacitor_inductor_dual_unit_stock_cauer_isomorphism
         _ = L_stock * C_stock := one_mul (L_stock * C_stock)
     refine ⟨h_prod, by rw [h_prod], ?_⟩
     intro h_res
-    unfold m186b_indImpedance m186b_capImpedance
+    unfold cotsCauer_indImpedance cotsCauer_capImpedance
     have hqp_ne : q / p ≠ 0 := _root_.AxiomaticCircuits.shared_635_p177f2_nof_div_ne_zero hq hp
     have hωCeq_ne : ω * ((q / p) * C_stock) ≠ 0 :=
       NonOrderedField.mul_ne_zero hω (NonOrderedField.mul_ne_zero hqp_ne hC)
@@ -2866,68 +2866,68 @@ theorem m186_capacitor_inductor_dual_unit_stock_cauer_isomorphism
 -- ============================================================================
 
 /-- Single-SKU `2R` resistor branch constructed purely from two unit stock resistors `R_stock` in series. -/
-def m186b_twoUnitSeries {K : Type u} [NonOrderedField K] (R_stock : K) : K :=
+def cotsCauer_twoUnitSeries {K : Type u} [NonOrderedField K] (R_stock : K) : K :=
   R_stock + R_stock
 
 /-- Bottom-up nodal KCL equation at an `R-2R` ladder node connecting upstream `(V_prev, R_prev)`
     through series unit stock rung `R_stock` and bit voltage `V_bit` through two-in-series leg `R_stock + R_stock`,
     delivering external port current `I_out`. -/
-def m186b_r2rStageKCL {K : Type u} [NonOrderedField K]
+def cotsCauer_r2rStageKCL {K : Type u} [NonOrderedField K]
     (R_stock R_prev V_prev V_bit V_node I_out : K) : Prop :=
   (V_prev - V_node) / (R_prev + R_stock) +
-    (V_bit - V_node) / m186b_twoUnitSeries R_stock = I_out
+    (V_bit - V_node) / cotsCauer_twoUnitSeries R_stock = I_out
 
 /-- Recursive stage-by-stage Thevenin output resistance of an `N`-stage single-SKU `R-2R` ladder
     (`R_th(0) = R_stock`, `R_th(n+1) = (R_th(n) + R_stock) || (R_stock + R_stock)`). -/
-def m186b_r2rRth {K : Type u} [NonOrderedField K] (R_stock : K) : Nat → K
+def cotsCauer_r2rRth {K : Type u} [NonOrderedField K] (R_stock : K) : Nat → K
   | 0 => R_stock
   | n + 1 =>
-      let rLeft := m186b_r2rRth R_stock n + R_stock
-      let rBit := m186b_twoUnitSeries R_stock
+      let rLeft := cotsCauer_r2rRth R_stock n + R_stock
+      let rBit := cotsCauer_twoUnitSeries R_stock
       (rLeft * rBit) / (rLeft + rBit)
 
 /-- Binary power `((1 : K) + 1)^n` over any `[NonOrderedField K]`. -/
-def m186b_pow2 {K : Type u} [NonOrderedField K] : Nat → K
+def cotsCauer_pow2 {K : Type u} [NonOrderedField K] : Nat → K
   | 0 => 1
-  | n + 1 => ((1 : K) + 1) * m186b_pow2 n
+  | n + 1 => ((1 : K) + 1) * cotsCauer_pow2 n
 
 /-- Recursive stage-by-stage open-circuit Thevenin output voltage of an `N`-bit single-SKU `R-2R` ladder. -/
-def m186b_r2rVth {K : Type u} [NonOrderedField K] : (N : Nat) → (Fin N → K) → K
+def cotsCauer_r2rVth {K : Type u} [NonOrderedField K] : (N : Nat) → (Fin N → K) → K
   | 0, _ => 0
   | n + 1, vBits =>
-      (m186b_r2rVth n (fun i => vBits (castSuccFin i)) + vBits (lastFin n)) / ((1 : K) + 1)
+      (cotsCauer_r2rVth n (fun i => vBits (castSuccFin i)) + vBits (lastFin n)) / ((1 : K) + 1)
 
 /-- Closed-form one-pass binary-weighted superposition voltage `(∑_{i < N} 2^i * vBits_i) / 2^N`. -/
-def m186b_r2rBinarySuperposition {K : Type u} [NonOrderedField K]
+def cotsCauer_r2rBinarySuperposition {K : Type u} [NonOrderedField K]
     (N : Nat) (vBits : Fin N → K) : K :=
-  finSum N (fun i => m186b_pow2 i.val * vBits i) / m186b_pow2 N
+  finSum N (fun i => cotsCauer_pow2 i.val * vBits i) / cotsCauer_pow2 N
 
 
 private theorem p186b_pow2_ne_zero {K : Type u} [NonOrderedField K]
-    (h2 : (1 : K) + 1 ≠ 0) : ∀ (n : Nat), m186b_pow2 (K := K) n ≠ 0
+    (h2 : (1 : K) + 1 ≠ 0) : ∀ (n : Nat), cotsCauer_pow2 (K := K) n ≠ 0
   | 0 => NonOrderedField.one_ne_zero
   | n + 1 => by
-    show ((1 : K) + 1) * m186b_pow2 (K := K) n ≠ 0
+    show ((1 : K) + 1) * cotsCauer_pow2 (K := K) n ≠ 0
     exact NonOrderedField.mul_ne_zero h2 (p186b_pow2_ne_zero h2 n)
 
 private theorem p186b_r2rRth_invariant {K : Type u} [NonOrderedField K]
     {R_stock : K} (h2 : (1 : K) + 1 ≠ 0) (hR : R_stock ≠ 0) :
-    ∀ (N : Nat), m186b_r2rRth R_stock N = R_stock
+    ∀ (N : Nat), cotsCauer_r2rRth R_stock N = R_stock
   | 0 => rfl
   | n + 1 => by
-    show ((m186b_r2rRth R_stock n + R_stock) * m186b_twoUnitSeries R_stock) /
-         ((m186b_r2rRth R_stock n + R_stock) + m186b_twoUnitSeries R_stock) = R_stock
+    show ((cotsCauer_r2rRth R_stock n + R_stock) * cotsCauer_twoUnitSeries R_stock) /
+         ((cotsCauer_r2rRth R_stock n + R_stock) + cotsCauer_twoUnitSeries R_stock) = R_stock
     rw [p186b_r2rRth_invariant h2 hR n]
-    unfold m186b_twoUnitSeries
+    unfold cotsCauer_twoUnitSeries
     have h2R_eq : R_stock + R_stock = ((1 : K) + 1) * R_stock :=
-      (_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul R_stock).symm
+      (_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul R_stock).symm
     have h2R_ne : R_stock + R_stock ≠ 0 := by
       rw [h2R_eq]
       exact NonOrderedField.mul_ne_zero h2 hR
     have hden_eq :
         (R_stock + R_stock) + (R_stock + R_stock) =
           ((1 : K) + 1) * (R_stock + R_stock) :=
-      (_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul (R_stock + R_stock)).symm
+      (_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul (R_stock + R_stock)).symm
     have hden_ne : (R_stock + R_stock) + (R_stock + R_stock) ≠ 0 := by
       rw [hden_eq]
       exact NonOrderedField.mul_ne_zero h2 h2R_ne
@@ -2942,11 +2942,11 @@ private theorem p186b_r2rRth_invariant {K : Type u} [NonOrderedField K]
 private theorem p186b_r2r_kcl_iff {K : Type u} [NonOrderedField K]
     {R_stock : K} (h2 : (1 : K) + 1 ≠ 0) (hR : R_stock ≠ 0)
     (V_prev V_bit V_node I_out : K) :
-    m186b_r2rStageKCL R_stock R_stock V_prev V_bit V_node I_out ↔
+    cotsCauer_r2rStageKCL R_stock R_stock V_prev V_bit V_node I_out ↔
       V_node = (V_prev + V_bit) / ((1 : K) + 1) - R_stock * I_out := by
-  unfold m186b_r2rStageKCL m186b_twoUnitSeries
+  unfold cotsCauer_r2rStageKCL cotsCauer_twoUnitSeries
   have h2R_eq : R_stock + R_stock = ((1 : K) + 1) * R_stock :=
-    (_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul R_stock).symm
+    (_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul R_stock).symm
   have h2R_ne : R_stock + R_stock ≠ 0 := by
     rw [h2R_eq]
     exact NonOrderedField.mul_ne_zero h2 hR
@@ -2954,7 +2954,7 @@ private theorem p186b_r2r_kcl_iff {K : Type u} [NonOrderedField K]
       (V_prev - V_node) + (V_bit - V_node) =
         (V_prev + V_bit) - ((1 : K) + 1) * V_node := by
     show (V_prev - V_node) + (V_bit - V_node) = (V_prev + V_bit) - (2 : K) * V_node
-    rw [_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul V_node, NonOrderedField.sub_def V_prev V_node,
+    rw [_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul V_node, NonOrderedField.sub_def V_prev V_node,
         NonOrderedField.sub_def V_bit V_node,
         NonOrderedField.add_add_add_comm V_prev (-V_node) V_bit (-V_node),
         ← _root_.AxiomaticCircuits.NonOrderedField.neg_add V_node V_node,
@@ -3018,68 +3018,68 @@ private theorem p186b_finSum_div_const {K : Type u} [NonOrderedField K]
 private theorem p186b_r2rVth_superposition {K : Type u} [NonOrderedField K]
     (h2 : (1 : K) + 1 ≠ 0) :
     ∀ (N : Nat) (vBits : Fin N → K),
-      m186b_r2rVth N vBits = m186b_r2rBinarySuperposition N vBits
+      cotsCauer_r2rVth N vBits = cotsCauer_r2rBinarySuperposition N vBits
   | 0, _ => by
-    unfold m186b_r2rVth m186b_r2rBinarySuperposition finSum m186b_pow2
+    unfold cotsCauer_r2rVth cotsCauer_r2rBinarySuperposition finSum cotsCauer_pow2
     exact (_root_.AxiomaticCircuits.NonOrderedField.zero_div (1 : K)).symm
   | n + 1, vBits => by
-    show (m186b_r2rVth n (fun i => vBits (castSuccFin i)) + vBits (lastFin n)) / ((1 : K) + 1) =
-         finSum (n + 1) (fun i => m186b_pow2 i.val * vBits i) / m186b_pow2 (n + 1)
+    show (cotsCauer_r2rVth n (fun i => vBits (castSuccFin i)) + vBits (lastFin n)) / ((1 : K) + 1) =
+         finSum (n + 1) (fun i => cotsCauer_pow2 i.val * vBits i) / cotsCauer_pow2 (n + 1)
     rw [p186b_r2rVth_superposition h2 n (fun i => vBits (castSuccFin i))]
-    unfold m186b_r2rBinarySuperposition
-    have hpow_ne : m186b_pow2 (K := K) n ≠ 0 := p186b_pow2_ne_zero h2 n
+    unfold cotsCauer_r2rBinarySuperposition
+    have hpow_ne : cotsCauer_pow2 (K := K) n ≠ 0 := p186b_pow2_ne_zero h2 n
     rw [p186b_nof_div_add hpow_ne,
         (fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.NonOrderedField.div_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) hpow_ne h2]
-    have hden_comm : m186b_pow2 (K := K) n * ((1 : K) + 1) = m186b_pow2 (n + 1) := by
-      show m186b_pow2 n * ((1 : K) + 1) = ((1 : K) + 1) * m186b_pow2 n
-      exact NonOrderedField.mul_comm (m186b_pow2 n) ((1 : K) + 1)
+    have hden_comm : cotsCauer_pow2 (K := K) n * ((1 : K) + 1) = cotsCauer_pow2 (n + 1) := by
+      show cotsCauer_pow2 n * ((1 : K) + 1) = ((1 : K) + 1) * cotsCauer_pow2 n
+      exact NonOrderedField.mul_comm (cotsCauer_pow2 n) ((1 : K) + 1)
     have hnum_eq :
-        finSum n (fun i => m186b_pow2 i.val * vBits (castSuccFin i)) +
-          vBits (lastFin n) * m186b_pow2 n =
-        finSum (n + 1) (fun i => m186b_pow2 i.val * vBits i) := by
-      show finSum n (fun i => m186b_pow2 i.val * vBits (castSuccFin i)) +
-             vBits (lastFin n) * m186b_pow2 n =
-           finSum n (fun i => m186b_pow2 (castSuccFin i).val * vBits (castSuccFin i)) +
-             m186b_pow2 (lastFin n).val * vBits (lastFin n)
-      have hlast : vBits (lastFin n) * m186b_pow2 n =
-                   m186b_pow2 (lastFin n).val * vBits (lastFin n) :=
-        NonOrderedField.mul_comm (vBits (lastFin n)) (m186b_pow2 n)
+        finSum n (fun i => cotsCauer_pow2 i.val * vBits (castSuccFin i)) +
+          vBits (lastFin n) * cotsCauer_pow2 n =
+        finSum (n + 1) (fun i => cotsCauer_pow2 i.val * vBits i) := by
+      show finSum n (fun i => cotsCauer_pow2 i.val * vBits (castSuccFin i)) +
+             vBits (lastFin n) * cotsCauer_pow2 n =
+           finSum n (fun i => cotsCauer_pow2 (castSuccFin i).val * vBits (castSuccFin i)) +
+             cotsCauer_pow2 (lastFin n).val * vBits (lastFin n)
+      have hlast : vBits (lastFin n) * cotsCauer_pow2 n =
+                   cotsCauer_pow2 (lastFin n).val * vBits (lastFin n) :=
+        NonOrderedField.mul_comm (vBits (lastFin n)) (cotsCauer_pow2 n)
       have hsum_cast :
-          finSum n (fun i => m186b_pow2 i.val * vBits (castSuccFin i)) =
-          finSum n (fun i => m186b_pow2 (castSuccFin i).val * vBits (castSuccFin i)) :=
+          finSum n (fun i => cotsCauer_pow2 i.val * vBits (castSuccFin i)) =
+          finSum n (fun i => cotsCauer_pow2 (castSuccFin i).val * vBits (castSuccFin i)) :=
         _root_.AxiomaticCircuits.finSum_congr (fun _ => rfl)
       rw [hsum_cast, hlast]
     rw [hden_comm, hnum_eq]
 
-/-- **Theorem 186.10 (`m186_r2r_ladder_single_ratio_stock_dac_exact_binary_superposition`)**:
+/-- **Theorem 186.10 (`cots_r2r_ladder_single_ratio_stock_dac_exact_binary_superposition`)**:
     **Single-SKU `R-2R` Stock Ladder DAC Stage-Invariant Resistance & Binary Superposition**:
     Over ANY `[NonOrderedField K]` with `(1 : K) + 1 ≠ 0` and single unit stock resistor `R_stock ≠ 0`
-    (realizing every `2R` leg as `m186b_twoUnitSeries R_stock = R_stock + R_stock` two-in-series):
-    1. **Exact Stage-Invariant Single-SKU Output Resistance**: `m186b_r2rRth R_stock N = R_stock`
+    (realizing every `2R` leg as `cotsCauer_twoUnitSeries R_stock = R_stock + R_stock` two-in-series):
+    1. **Exact Stage-Invariant Single-SKU Output Resistance**: `cotsCauer_r2rRth R_stock N = R_stock`
        holds for EVERY bit-width `N : Nat` with zero iterative resistor tuning,
     2. **Bottom-Up Nodal KCL Port Law at Every Stage `n : Nat`**: nodal KCL at stage `n + 1` holds
        if and only if `V_node = (V_prev + V_bit) / ((1 : K) + 1) - R_stock * I_out`,
     3. **Exact One-Pass Binary-Weighted Open-Circuit Superposition**: for every `N : Nat` and bit-rail
        vector `vBits : Fin N → K`,
-       `m186b_r2rVth N vBits = (∑_{i < N} 2^i * vBits_i) / 2^N = ∑_{i < N} (2^i / 2^N) * vBits_i`,
+       `cotsCauer_r2rVth N vBits = (∑_{i < N} 2^i * vBits_i) / 2^N = ∑_{i < N} (2^i / 2^N) * vBits_i`,
     4. **Exact Full-Ladder Terminal Load KCL Transfer**: at terminal stage `N + 1` under arbitrary load
-       current `I_out`, nodal KCL yields `V_out = m186b_r2rBinarySuperposition (N + 1) vBits - R_stock * I_out`! -/
-theorem m186_r2r_ladder_single_ratio_stock_dac_exact_binary_superposition
+       current `I_out`, nodal KCL yields `V_out = cotsCauer_r2rBinarySuperposition (N + 1) vBits - R_stock * I_out`! -/
+theorem cots_r2r_ladder_single_ratio_stock_dac_exact_binary_superposition
     {K : Type u} [NonOrderedField K]
     (R_stock : K) (h2 : (1 : K) + 1 ≠ 0) (hR : R_stock ≠ 0) :
-    (∀ (N : Nat), m186b_r2rRth R_stock N = R_stock) ∧
+    (∀ (N : Nat), cotsCauer_r2rRth R_stock N = R_stock) ∧
     (∀ (n : Nat) (V_prev V_bit V_node I_out : K),
-      m186b_r2rStageKCL R_stock (m186b_r2rRth R_stock n) V_prev V_bit V_node I_out ↔
+      cotsCauer_r2rStageKCL R_stock (cotsCauer_r2rRth R_stock n) V_prev V_bit V_node I_out ↔
         V_node = (V_prev + V_bit) / ((1 : K) + 1) - R_stock * I_out) ∧
     (∀ (N : Nat) (vBits : Fin N → K),
-      m186b_r2rVth N vBits = m186b_r2rBinarySuperposition N vBits ∧
-      m186b_r2rVth N vBits =
-        finSum N (fun i => (m186b_pow2 i.val / m186b_pow2 N) * vBits i)) ∧
+      cotsCauer_r2rVth N vBits = cotsCauer_r2rBinarySuperposition N vBits ∧
+      cotsCauer_r2rVth N vBits =
+        finSum N (fun i => (cotsCauer_pow2 i.val / cotsCauer_pow2 N) * vBits i)) ∧
     (∀ (N : Nat) (vBits : Fin (N + 1) → K) (V_out I_out : K),
-      m186b_r2rStageKCL R_stock (m186b_r2rRth R_stock N)
-        (m186b_r2rVth N (fun i => vBits (castSuccFin i)))
+      cotsCauer_r2rStageKCL R_stock (cotsCauer_r2rRth R_stock N)
+        (cotsCauer_r2rVth N (fun i => vBits (castSuccFin i)))
         (vBits (lastFin N)) V_out I_out ↔
-        V_out = m186b_r2rBinarySuperposition (N + 1) vBits - R_stock * I_out) := by
+        V_out = cotsCauer_r2rBinarySuperposition (N + 1) vBits - R_stock * I_out) := by
   refine ⟨p186b_r2rRth_invariant h2 hR, ?_, ?_, ?_⟩
   · intro n V_prev V_bit V_node I_out
     rw [p186b_r2rRth_invariant h2 hR n]
@@ -3088,27 +3088,27 @@ theorem m186_r2r_ladder_single_ratio_stock_dac_exact_binary_superposition
     have hsup := p186b_r2rVth_superposition h2 N vBits
     refine ⟨hsup, ?_⟩
     rw [hsup]
-    unfold m186b_r2rBinarySuperposition
-    rw [p186b_finSum_div_const (m186b_pow2 N) N (fun i => m186b_pow2 i.val * vBits i)]
+    unfold cotsCauer_r2rBinarySuperposition
+    rw [p186b_finSum_div_const (cotsCauer_pow2 N) N (fun i => cotsCauer_pow2 i.val * vBits i)]
     apply _root_.AxiomaticCircuits.finSum_congr
     intro i
-    have hpowN : m186b_pow2 (K := K) N ≠ 0 := p186b_pow2_ne_zero h2 N
-    calc (m186b_pow2 i.val * vBits i) / m186b_pow2 N
-      _ = (m186b_pow2 i.val * vBits i) / (m186b_pow2 N * 1) := by
-        rw [_root_.AxiomaticCircuits.mul_one (m186b_pow2 N)]
-      _ = (m186b_pow2 i.val / m186b_pow2 N) * (vBits i / 1) :=
+    have hpowN : cotsCauer_pow2 (K := K) N ≠ 0 := p186b_pow2_ne_zero h2 N
+    calc (cotsCauer_pow2 i.val * vBits i) / cotsCauer_pow2 N
+      _ = (cotsCauer_pow2 i.val * vBits i) / (cotsCauer_pow2 N * 1) := by
+        rw [_root_.AxiomaticCircuits.mul_one (cotsCauer_pow2 N)]
+      _ = (cotsCauer_pow2 i.val / cotsCauer_pow2 N) * (vBits i / 1) :=
         ((fun {_dx0} [_dx1 : _] {_dx2} {_dx3} {_dx4} {_dx5} _dx6 _dx7 => @_root_.AxiomaticCircuits.NonOrderedField.div_mul_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7) hpowN NonOrderedField.one_ne_zero).symm
-      _ = (m186b_pow2 i.val / m186b_pow2 N) * vBits i := by
+      _ = (cotsCauer_pow2 i.val / cotsCauer_pow2 N) * vBits i := by
         rw [_root_.AxiomaticCircuits.NonOrderedField.div_one (vBits i)]
   · intro N vBits V_out I_out
     rw [p186b_r2rRth_invariant h2 hR N]
     have hkcl :=
       p186b_r2r_kcl_iff h2 hR
-        (m186b_r2rVth N (fun i => vBits (castSuccFin i)))
+        (cotsCauer_r2rVth N (fun i => vBits (castSuccFin i)))
         (vBits (lastFin N)) V_out I_out
     have hvth :
-        (m186b_r2rVth N (fun i => vBits (castSuccFin i)) + vBits (lastFin N)) / ((1 : K) + 1) =
-          m186b_r2rBinarySuperposition (N + 1) vBits :=
+        (cotsCauer_r2rVth N (fun i => vBits (castSuccFin i)) + vBits (lastFin N)) / ((1 : K) + 1) =
+          cotsCauer_r2rBinarySuperposition (N + 1) vBits :=
       p186b_r2rVth_superposition h2 (N + 1) vBits
     rw [hvth] at hkcl
     exact hkcl
@@ -3189,14 +3189,14 @@ private theorem p186c_ofReal_sub_I_mul_ofReal {F : Type u} [OrderedField F] (a b
 /-! ### Theorem 186.11 (`T186.11`): Lossy LC ESR/DCR One-Shot Pre-Absorption into All-Frequency Constant-Impedance Zobel Tank -/
 
 /-- Complex AC impedance of a real stock inductor `(L, rL)` padded in series with `RpadL`. -/
-def m186c_paddedInductorBranchZ {F : Type u} [OrderedField F] (rL RpadL ω L : F) : ComplexExt F :=
+def cotsZob_paddedInductorBranchZ {F : Type u} [OrderedField F] (rL RpadL ω L : F) : ComplexExt F :=
   ComplexExt.ofReal (rL + RpadL) + ComplexExt.I * ComplexExt.ofReal (ω * L)
 
 /-- Complex AC impedance of a real stock capacitor `(C, rC)` padded in series with `RpadC`. -/
-def m186c_paddedCapacitorBranchZ {F : Type u} [OrderedField F] (rC RpadC ω C : F) : ComplexExt F :=
+def cotsZob_paddedCapacitorBranchZ {F : Type u} [OrderedField F] (rC RpadC ω C : F) : ComplexExt F :=
   ComplexExt.ofReal (rC + RpadC) - ComplexExt.I * ComplexExt.ofReal ((1 : F) / (ω * C))
 
-/-- **Theorem 186.11 (`m186_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank`)**:
+/-- **Theorem 186.11 (`cots_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank`)**:
     **Breakthrough One-Shot Parasitic Absorption Theorem** over `ComplexExt F` (`[OrderedField F]`):
     Given a real stock inductor `(L, rL)` with parasitic winding DCR `rL` and a real stock capacitor
     `(C, rC)` with parasitic ESR `rC` satisfying `L = sq R0 * C` (`R0 > 0, C > 0, ω ≠ 0`), placing
@@ -3208,7 +3208,7 @@ def m186c_paddedCapacitorBranchZ {F : Type u} [OrderedField F] (rC RpadC ω C : 
     (c) `(ZL * ZC) / (ZL + ZC) = ComplexExt.ofReal R0` **IDENTICALLY AT EVERY NONZERO FREQUENCY `ω`**
         (`Re(Z_in) = R0`, `Im(Z_in) = 0`, ZERO resonant spike, ZERO ESR/DCR error), and
     (d) Whenever `rL ≤ R0` and `rC ≤ R0`, both series padding resistors `RpadL, RpadC` are non-negative passive stock values. -/
-theorem m186_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank
+theorem cots_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank
     {F : Type u} [OrderedField F]
     (R0 L C rL rC ω : F)
     (hR0 : (0 : F) < R0)
@@ -3240,7 +3240,7 @@ theorem m186_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank
     rw [hrC_abs]
     exact p186c_ofReal_sub_I_mul_ofReal R0 XC
   have hSum_ne : ZL + ZC ≠ ComplexExt.zero := by
-    apply _root_.AxiomaticCircuits.shared_780_p10_m176_re_ne_zero_imp_ne_zero
+    apply _root_.AxiomaticCircuits.shared_780_p10_nofOsc_re_ne_zero_imp_ne_zero
     rw [hZL_eq, hZC_eq]
     exact ne_of_gt (add_pos hR0 hR0)
   have hC_ne : C ≠ 0 := ne_of_gt hC
@@ -3269,25 +3269,25 @@ theorem m186_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank
   refine ⟨hSum_ne, hProd, hZin, ?_, ?_⟩
   · rw [hZin]
     exact ⟨rfl, rfl⟩
-  · exact ⟨fun hle => _root_.AxiomaticCircuits.m52_sub_nonneg_of_le hle, fun hle => _root_.AxiomaticCircuits.m52_sub_nonneg_of_le hle⟩
+  · exact ⟨fun hle => _root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hle, fun hle => _root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hle⟩
 
 
 /-! ### Theorem 186.12 (`T186.12`): Darlington Uniform-Dissipation (`d = r/L = g/C`) Multi-Stage Ladder Shift & Pre-Warped Pole Compensation -/
 
 /-- `2×2` ABCD transmission chain matrix over any `[NonOrderedField K]` (including `ComplexExt F`). -/
-structure m186c_ABCD2x2 (K : Type u) where
+structure cotsZob_ABCD2x2 (K : Type u) where
   a : K
   b : K
   c : K
   d_mat : K
 
 /-- Identity `2×2` ABCD chain matrix. -/
-def m186c_abcdId {K : Type u} [NonOrderedField K] : m186c_ABCD2x2 K :=
+def cotsZob_abcdId {K : Type u} [NonOrderedField K] : cotsZob_ABCD2x2 K :=
   ⟨1, 0, 0, 1⟩
 
 /-- Cascade multiplication of `2×2` ABCD transmission matrices. -/
-def m186c_abcdMul {K : Type u} [NonOrderedField K]
-    (M1 M2 : m186c_ABCD2x2 K) : m186c_ABCD2x2 K where
+def cotsZob_abcdMul {K : Type u} [NonOrderedField K]
+    (M1 M2 : cotsZob_ABCD2x2 K) : cotsZob_ABCD2x2 K where
   a := M1.a * M2.a + M1.b * M2.c
   b := M1.a * M2.b + M1.b * M2.d_mat
   c := M1.c * M2.a + M1.d_mat * M2.c
@@ -3297,102 +3297,102 @@ def m186c_abcdMul {K : Type u} [NonOrderedField K]
     - `seriesInductor L r` with lossy impedance `Z_L(s) = s * L + r` (ideal lossless `s * L`),
     - `shuntCapacitor C g` with lossy admittance `Y_C(s) = s * C + g` (ideal lossless `s * C`),
     - `constTwoPort M` for any frequency-independent resistive / transformer / gyrator stage. -/
-inductive m186c_DarlingtonStage (K : Type u) : Type u
-  | seriesInductor (L r : K) : m186c_DarlingtonStage K
-  | shuntCapacitor (C g : K) : m186c_DarlingtonStage K
-  | constTwoPort (M : m186c_ABCD2x2 K) : m186c_DarlingtonStage K
+inductive cotsZob_DarlingtonStage (K : Type u) : Type u
+  | seriesInductor (L r : K) : cotsZob_DarlingtonStage K
+  | shuntCapacitor (C g : K) : cotsZob_DarlingtonStage K
+  | constTwoPort (M : cotsZob_ABCD2x2 K) : cotsZob_DarlingtonStage K
 
 /-- Darlington uniform-dissipation condition `d = r_k / L_k = g_k / C_k` (`r_k = d * L_k`, `g_k = d * C_k`). -/
-def m186c_hasUniformDissipation {K : Type u} [NonOrderedField K]
-    (d : K) : m186c_DarlingtonStage K → Prop
+def cotsZob_hasUniformDissipation {K : Type u} [NonOrderedField K]
+    (d : K) : cotsZob_DarlingtonStage K → Prop
   | .seriesInductor L r => r = d * L
   | .shuntCapacitor C g => g = d * C
   | .constTwoPort _ => True
 
 /-- Lossy `2×2` ABCD matrix of a single ladder stage at complex Laplace frequency `s : K`. -/
-def m186c_stageLossyABCD {K : Type u} [NonOrderedField K]
-    (st : m186c_DarlingtonStage K) (s : K) : m186c_ABCD2x2 K :=
+def cotsZob_stageLossyABCD {K : Type u} [NonOrderedField K]
+    (st : cotsZob_DarlingtonStage K) (s : K) : cotsZob_ABCD2x2 K :=
   match st with
   | .seriesInductor L r => ⟨1, s * L + r, 0, 1⟩
   | .shuntCapacitor C g => ⟨1, 0, s * C + g, 1⟩
   | .constTwoPort M => M
 
 /-- Ideal lossless (`r = 0, g = 0`) `2×2` ABCD matrix of a single ladder stage at `s : K`. -/
-def m186c_stageIdealABCD {K : Type u} [NonOrderedField K]
-    (st : m186c_DarlingtonStage K) (s : K) : m186c_ABCD2x2 K :=
+def cotsZob_stageIdealABCD {K : Type u} [NonOrderedField K]
+    (st : cotsZob_DarlingtonStage K) (s : K) : cotsZob_ABCD2x2 K :=
   match st with
   | .seriesInductor L _ => ⟨1, s * L, 0, 1⟩
   | .shuntCapacitor C _ => ⟨1, 0, s * C, 1⟩
   | .constTwoPort M => M
 
 /-- Cascaded `N`-stage lossy ladder ABCD matrix evaluated at complex variable `s : K`. -/
-def m186c_ladderLossyABCD {K : Type u} [NonOrderedField K] :
-    (N : Nat) → (Fin N → m186c_DarlingtonStage K) → K → m186c_ABCD2x2 K
-  | 0, _, _ => m186c_abcdId
+def cotsZob_ladderLossyABCD {K : Type u} [NonOrderedField K] :
+    (N : Nat) → (Fin N → cotsZob_DarlingtonStage K) → K → cotsZob_ABCD2x2 K
+  | 0, _, _ => cotsZob_abcdId
   | n + 1, stages, s =>
-    m186c_abcdMul
-      (m186c_ladderLossyABCD n (fun i => stages (castSuccFin i)) s)
-      (m186c_stageLossyABCD (stages (lastFin n)) s)
+    cotsZob_abcdMul
+      (cotsZob_ladderLossyABCD n (fun i => stages (castSuccFin i)) s)
+      (cotsZob_stageLossyABCD (stages (lastFin n)) s)
 
 /-- Cascaded `N`-stage lossless prototype ladder ABCD matrix evaluated at complex variable `s : K`. -/
-def m186c_ladderIdealABCD {K : Type u} [NonOrderedField K] :
-    (N : Nat) → (Fin N → m186c_DarlingtonStage K) → K → m186c_ABCD2x2 K
-  | 0, _, _ => m186c_abcdId
+def cotsZob_ladderIdealABCD {K : Type u} [NonOrderedField K] :
+    (N : Nat) → (Fin N → cotsZob_DarlingtonStage K) → K → cotsZob_ABCD2x2 K
+  | 0, _, _ => cotsZob_abcdId
   | n + 1, stages, s =>
-    m186c_abcdMul
-      (m186c_ladderIdealABCD n (fun i => stages (castSuccFin i)) s)
-      (m186c_stageIdealABCD (stages (lastFin n)) s)
+    cotsZob_abcdMul
+      (cotsZob_ladderIdealABCD n (fun i => stages (castSuccFin i)) s)
+      (cotsZob_stageIdealABCD (stages (lastFin n)) s)
 
 /-- Rational voltage transfer function `H(s) = V_L / V_S` of an ABCD 2-port terminated in `(R_S, R_L)`. -/
-def m186c_abcdTransfer {K : Type u} [NonOrderedField K]
-    (M : m186c_ABCD2x2 K) (R_S R_L : K) : K :=
+def cotsZob_abcdTransfer {K : Type u} [NonOrderedField K]
+    (M : cotsZob_ABCD2x2 K) (R_S R_L : K) : K :=
   R_L / ((M.a * R_L + M.b) + R_S * (M.c * R_L + M.d_mat))
 
 /-- Driving-point input impedance `Z_in(s)` of an ABCD 2-port terminated in `R_L`. -/
-def m186c_abcdInputImpedance {K : Type u} [NonOrderedField K]
-    (M : m186c_ABCD2x2 K) (R_L : K) : K :=
+def cotsZob_abcdInputImpedance {K : Type u} [NonOrderedField K]
+    (M : cotsZob_ABCD2x2 K) (R_L : K) : K :=
   (M.a * R_L + M.b) / (M.c * R_L + M.d_mat)
 
 /-- Multi-pole Hurwitz denominator product `∏_{m < M} (s + poles m)` over `[NonOrderedField K]`. -/
-def m186c_hurwitzPoleProduct {K : Type u} [NonOrderedField K] :
+def cotsZob_hurwitzPoleProduct {K : Type u} [NonOrderedField K] :
     (M : Nat) → (Fin M → K) → K → K
   | 0, _, _ => 1
   | m + 1, poles, s =>
-    m186c_hurwitzPoleProduct m (fun i => poles (castSuccFin i)) s * (s + poles (lastFin m))
+    cotsZob_hurwitzPoleProduct m (fun i => poles (castSuccFin i)) s * (s + poles (lastFin m))
 
 /-- Rational `M`-pole transfer function `gain / ∏_{m < M} (s + poles m)`. -/
-def m186c_rationalPoleTransfer {K : Type u} [NonOrderedField K]
+def cotsZob_rationalPoleTransfer {K : Type u} [NonOrderedField K]
     (M : Nat) (gain : K) (poles : Fin M → K) (s : K) : K :=
-  gain / m186c_hurwitzPoleProduct M poles s
+  gain / cotsZob_hurwitzPoleProduct M poles s
 
 private theorem p186c_stage_lossy_eq_ideal_shift {K : Type u} [NonOrderedField K]
-    (d : K) (st : m186c_DarlingtonStage K)
-    (hd : m186c_hasUniformDissipation d st) (s : K) :
-    m186c_stageLossyABCD st s = m186c_stageIdealABCD st (s + d) := by
+    (d : K) (st : cotsZob_DarlingtonStage K)
+    (hd : cotsZob_hasUniformDissipation d st) (s : K) :
+    cotsZob_stageLossyABCD st s = cotsZob_stageIdealABCD st (s + d) := by
   cases st with
   | seriesInductor L r =>
-    show (⟨1, s * L + r, 0, 1⟩ : m186c_ABCD2x2 K) = ⟨1, (s + d) * L, 0, 1⟩
+    show (⟨1, s * L + r, 0, 1⟩ : cotsZob_ABCD2x2 K) = ⟨1, (s + d) * L, 0, 1⟩
     have hr : r = d * L := hd
     rw [hr, ← NonOrderedField.right_distrib s d L]
   | shuntCapacitor C g =>
-    show (⟨1, 0, s * C + g, 1⟩ : m186c_ABCD2x2 K) = ⟨1, 0, (s + d) * C, 1⟩
+    show (⟨1, 0, s * C + g, 1⟩ : cotsZob_ABCD2x2 K) = ⟨1, 0, (s + d) * C, 1⟩
     have hg : g = d * C := hd
     rw [hg, ← NonOrderedField.right_distrib s d C]
   | constTwoPort _ => rfl
 
 private theorem p186c_ladder_lossy_eq_ideal_shift {K : Type u} [NonOrderedField K]
     (d : K) :
-    ∀ (N : Nat) (stages : Fin N → m186c_DarlingtonStage K),
-      (∀ k : Fin N, m186c_hasUniformDissipation d (stages k)) →
-      ∀ s : K, m186c_ladderLossyABCD N stages s = m186c_ladderIdealABCD N stages (s + d)
+    ∀ (N : Nat) (stages : Fin N → cotsZob_DarlingtonStage K),
+      (∀ k : Fin N, cotsZob_hasUniformDissipation d (stages k)) →
+      ∀ s : K, cotsZob_ladderLossyABCD N stages s = cotsZob_ladderIdealABCD N stages (s + d)
   | 0, _, _, _ => rfl
   | n + 1, stages, h_unif, s => by
-    show m186c_abcdMul
-           (m186c_ladderLossyABCD n (fun i => stages (castSuccFin i)) s)
-           (m186c_stageLossyABCD (stages (lastFin n)) s) =
-         m186c_abcdMul
-           (m186c_ladderIdealABCD n (fun i => stages (castSuccFin i)) (s + d))
-           (m186c_stageIdealABCD (stages (lastFin n)) (s + d))
+    show cotsZob_abcdMul
+           (cotsZob_ladderLossyABCD n (fun i => stages (castSuccFin i)) s)
+           (cotsZob_stageLossyABCD (stages (lastFin n)) s) =
+         cotsZob_abcdMul
+           (cotsZob_ladderIdealABCD n (fun i => stages (castSuccFin i)) (s + d))
+           (cotsZob_stageIdealABCD (stages (lastFin n)) (s + d))
     rw [p186c_ladder_lossy_eq_ideal_shift d n (fun i => stages (castSuccFin i))
           (fun i => h_unif (castSuccFin i)) s,
         p186c_stage_lossy_eq_ideal_shift d (stages (lastFin n)) (h_unif (lastFin n)) s]
@@ -3400,13 +3400,13 @@ private theorem p186c_ladder_lossy_eq_ideal_shift {K : Type u} [NonOrderedField 
 private theorem p186c_hurwitz_prewarped_product_cancel {K : Type u} [NonOrderedField K]
     (d : K) :
     ∀ (M : Nat) (targetPoles : Fin M → K) (s : K),
-      m186c_hurwitzPoleProduct M (fun m => targetPoles m - d) (s + d) =
-      m186c_hurwitzPoleProduct M targetPoles s
+      cotsZob_hurwitzPoleProduct M (fun m => targetPoles m - d) (s + d) =
+      cotsZob_hurwitzPoleProduct M targetPoles s
   | 0, _, _ => rfl
   | m + 1, targetPoles, s => by
-    show m186c_hurwitzPoleProduct m (fun i => targetPoles (castSuccFin i) - d) (s + d) *
+    show cotsZob_hurwitzPoleProduct m (fun i => targetPoles (castSuccFin i) - d) (s + d) *
            ((s + d) + (targetPoles (lastFin m) - d)) =
-         m186c_hurwitzPoleProduct m (fun i => targetPoles (castSuccFin i)) s *
+         cotsZob_hurwitzPoleProduct m (fun i => targetPoles (castSuccFin i)) s *
            (s + targetPoles (lastFin m))
     have h_pole : (s + d) + (targetPoles (lastFin m) - d) = s + targetPoles (lastFin m) := by
       rw [NonOrderedField.add_assoc s d (targetPoles (lastFin m) - d),
@@ -3414,12 +3414,12 @@ private theorem p186c_hurwitz_prewarped_product_cancel {K : Type u} [NonOrderedF
     rw [p186c_hurwitz_prewarped_product_cancel d m (fun i => targetPoles (castSuccFin i)) s,
         h_pole]
 
-/-- **Theorem 186.12 (`m186_darlington_uniform_dissipation_prewarped_pole_shift_compensation`)**:
+/-- **Theorem 186.12 (`cots_darlington_uniform_dissipation_prewarped_pole_shift_compensation`)**:
     **Darlington Uniform-Loss (`d = r/L = g/C`) Multi-Stage Ladder Shift & Pre-Warped Pole Compensation Theorem**
     over any `[NonOrderedField K]` (including `ComplexExt F` for every `[OrderedField F]`):
     1. When every inductor `L_k` has series loss `r_k = d * L_k` and every capacitor `C_k` has shunt
        conductance `g_k = d * C_k`, `Z_Lk(s) = s * L_k + r_k = (s + d) * L_k` and `Y_Ck(s) = s * C_k + g_k = (s + d) * C_k`.
-    2. For ANY `N`-stage reactive/resistive ladder `stages : Fin N → m186c_DarlingtonStage K` satisfying
+    2. For ANY `N`-stage reactive/resistive ladder `stages : Fin N → cotsZob_DarlingtonStage K` satisfying
        uniform dissipation `d`, the cascaded ABCD matrix, rational ladder transfer function `H_lossy(s)`,
        and driving-point input impedance `Z_in,lossy(s)` equal the **exact lossless prototype** shifted by `+d`:
        `H_lossy(s) = H_ideal(s + d)` and `Z_in,lossy(s) = Z_in,ideal(s + d)`.
@@ -3430,34 +3430,34 @@ private theorem p186c_hurwitz_prewarped_product_cancel {K : Type u} [NonOrderedF
          its uniformly lossy hardware realization satisfies `H_lossy_prewarped(s_target) = H_target(s_target)`, and
        - For any `M`-pole rational filter `H_target(s) = gain / ∏_{m < M} (s + p_m)`, pre-warping each
          prototype pole to `p_proto,m := p_m - d` yields `H_lossy_prewarped(s) = H_target(s)` identically for ALL `s : K`! -/
-theorem m186_darlington_uniform_dissipation_prewarped_pole_shift_compensation
+theorem cots_darlington_uniform_dissipation_prewarped_pole_shift_compensation
     {K : Type u} [NonOrderedField K]
     (d : K) :
     ((∀ L r s : K, r = d * L → s * L + r = (s + d) * L) ∧
      (∀ C g s : K, g = d * C → s * C + g = (s + d) * C)) ∧
-    (∀ (N : Nat) (stages : Fin N → m186c_DarlingtonStage K),
-      (∀ k : Fin N, m186c_hasUniformDissipation d (stages k)) →
+    (∀ (N : Nat) (stages : Fin N → cotsZob_DarlingtonStage K),
+      (∀ k : Fin N, cotsZob_hasUniformDissipation d (stages k)) →
       ∀ (R_S R_L s : K),
-        m186c_ladderLossyABCD N stages s = m186c_ladderIdealABCD N stages (s + d) ∧
-        m186c_abcdTransfer (m186c_ladderLossyABCD N stages s) R_S R_L =
-          m186c_abcdTransfer (m186c_ladderIdealABCD N stages (s + d)) R_S R_L ∧
-        m186c_abcdInputImpedance (m186c_ladderLossyABCD N stages s) R_L =
-          m186c_abcdInputImpedance (m186c_ladderIdealABCD N stages (s + d)) R_L) ∧
-    (∀ (N : Nat) (stages : Fin N → m186c_DarlingtonStage K),
-      (∀ k : Fin N, m186c_hasUniformDissipation d (stages k)) →
+        cotsZob_ladderLossyABCD N stages s = cotsZob_ladderIdealABCD N stages (s + d) ∧
+        cotsZob_abcdTransfer (cotsZob_ladderLossyABCD N stages s) R_S R_L =
+          cotsZob_abcdTransfer (cotsZob_ladderIdealABCD N stages (s + d)) R_S R_L ∧
+        cotsZob_abcdInputImpedance (cotsZob_ladderLossyABCD N stages s) R_L =
+          cotsZob_abcdInputImpedance (cotsZob_ladderIdealABCD N stages (s + d)) R_L) ∧
+    (∀ (N : Nat) (stages : Fin N → cotsZob_DarlingtonStage K),
+      (∀ k : Fin N, cotsZob_hasUniformDissipation d (stages k)) →
       ∀ (R_S R_L s_target : K),
         let s_proto : K := s_target - d
-        m186c_abcdTransfer (m186c_ladderLossyABCD N stages s_proto) R_S R_L =
-          m186c_abcdTransfer (m186c_ladderIdealABCD N stages s_target) R_S R_L) ∧
-    (∀ (N : Nat) (stages : Fin N → m186c_DarlingtonStage K)
+        cotsZob_abcdTransfer (cotsZob_ladderLossyABCD N stages s_proto) R_S R_L =
+          cotsZob_abcdTransfer (cotsZob_ladderIdealABCD N stages s_target) R_S R_L) ∧
+    (∀ (N : Nat) (stages : Fin N → cotsZob_DarlingtonStage K)
        (H_target : K → K) (R_S R_L s_target : K),
-      (∀ k : Fin N, m186c_hasUniformDissipation d (stages k)) →
-      (∀ w : K, m186c_abcdTransfer (m186c_ladderIdealABCD N stages w) R_S R_L = H_target (w - d)) →
-      m186c_abcdTransfer (m186c_ladderLossyABCD N stages s_target) R_S R_L = H_target s_target) ∧
+      (∀ k : Fin N, cotsZob_hasUniformDissipation d (stages k)) →
+      (∀ w : K, cotsZob_abcdTransfer (cotsZob_ladderIdealABCD N stages w) R_S R_L = H_target (w - d)) →
+      cotsZob_abcdTransfer (cotsZob_ladderLossyABCD N stages s_target) R_S R_L = H_target s_target) ∧
     (∀ (M : Nat) (gain : K) (targetPoles : Fin M → K) (s_target : K),
       let protoPoles : Fin M → K := fun m => targetPoles m - d
-      m186c_rationalPoleTransfer M gain protoPoles (s_target + d) =
-        m186c_rationalPoleTransfer M gain targetPoles s_target) := by
+      cotsZob_rationalPoleTransfer M gain protoPoles (s_target + d) =
+        cotsZob_rationalPoleTransfer M gain targetPoles s_target) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨?_, ?_⟩
     · intro L r s hr
@@ -3476,33 +3476,33 @@ theorem m186_darlington_uniform_dissipation_prewarped_pole_shift_compensation
     have hM := p186c_ladder_lossy_eq_ideal_shift d N stages h_unif s_target
     rw [hM, h_prewarp (s_target + d), _root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel s_target d]
   · intro M gain targetPoles s_target protoPoles
-    unfold m186c_rationalPoleTransfer
+    unfold cotsZob_rationalPoleTransfer
     rw [p186c_hurwitz_prewarped_product_cancel d M targetPoles s_target]
 
 
 /-! ### Theorem 186.13 (`T186.13`): Compensated Attenuator / Oscilloscope Probe `R1 * C1 = R2 * C2` All-Frequency Flatness -/
 
 /-- Complex AC admittance `Y(ω) = 1/R + j ω C` of a parallel `R || C` divider section over `ComplexExt F`. -/
-def m186c_parallelRCAdmittance {F : Type u} [OrderedField F] (R C ω : F) : ComplexExt F :=
+def cotsZob_parallelRCAdmittance {F : Type u} [OrderedField F] (R C ω : F) : ComplexExt F :=
   ComplexExt.ofReal ((1 : F) / R) + ComplexExt.I * ComplexExt.ofReal (ω * C)
 
 /-- Complex AC impedance `Z(ω) = 1 / (1/R + j ω C)` of a parallel `R || C` divider section,
     well-defined at EVERY frequency `ω : F` from DC (`ω = 0`) to infinity. -/
-def m186c_parallelRCImpedance {F : Type u} [OrderedField F] (R C ω : F) : ComplexExt F :=
-  ComplexExt.one / m186c_parallelRCAdmittance R C ω
+def cotsZob_parallelRCImpedance {F : Type u} [OrderedField F] (R C ω : F) : ComplexExt F :=
+  ComplexExt.one / cotsZob_parallelRCAdmittance R C ω
 
 /-- Closed-form one-shot compensation capacitance `C1 = (R2 * C2) / R1` balancing `R1 * C1 = R2 * C2`. -/
-def m186c_compensatedProbeCap {F : Type u} [OrderedField F] (R1 R2 C2 : F) : F :=
+def cotsZob_compensatedProbeCap {F : Type u} [OrderedField F] (R1 R2 C2 : F) : F :=
   (R2 * C2) / R1
 
 private theorem p186c_ofReal_mul_parallelRCAdmittance {F : Type u} [OrderedField F]
     (R C ω : F) (hR : (0 : F) < R) :
-    ComplexExt.ofReal R * m186c_parallelRCAdmittance R C ω = ⟨1, ω * (R * C)⟩ ∧
-    m186c_parallelRCAdmittance R C ω ≠ ComplexExt.zero := by
+    ComplexExt.ofReal R * cotsZob_parallelRCAdmittance R C ω = ⟨1, ω * (R * C)⟩ ∧
+    cotsZob_parallelRCAdmittance R C ω ≠ ComplexExt.zero := by
   have hR_ne : R ≠ 0 := ne_of_gt hR
-  have hY_coord : m186c_parallelRCAdmittance R C ω = ⟨(1 : F) / R, ω * C⟩ :=
+  have hY_coord : cotsZob_parallelRCAdmittance R C ω = ⟨(1 : F) / R, ω * C⟩ :=
     p186c_ofReal_add_I_mul_ofReal ((1 : F) / R) (ω * C)
-  have hProd : ComplexExt.ofReal R * m186c_parallelRCAdmittance R C ω = ⟨1, ω * (R * C)⟩ := by
+  have hProd : ComplexExt.ofReal R * cotsZob_parallelRCAdmittance R C ω = ⟨1, ω * (R * C)⟩ := by
     rw [hY_coord]
     apply ComplexExt.ext
     · show R * ((1 : F) / R) - (0 : F) * (ω * C) = 1
@@ -3510,10 +3510,10 @@ private theorem p186c_ofReal_mul_parallelRCAdmittance {F : Type u} [OrderedField
     · show R * (ω * C) + (0 : F) * ((1 : F) / R) = ω * (R * C)
       rw [zero_mul, add_zero, ← mul_assoc R ω C, mul_comm R ω, mul_assoc ω R C]
   have hD_ne : (⟨1, ω * (R * C)⟩ : ComplexExt F) ≠ ComplexExt.zero :=
-    _root_.AxiomaticCircuits.shared_780_p10_m176_re_ne_zero_imp_ne_zero (ne_of_gt OrderedField.zero_lt_one)
-  have hY_ne : m186c_parallelRCAdmittance R C ω ≠ ComplexExt.zero := by
+    _root_.AxiomaticCircuits.shared_780_p10_nofOsc_re_ne_zero_imp_ne_zero (ne_of_gt OrderedField.zero_lt_one)
+  have hY_ne : cotsZob_parallelRCAdmittance R C ω ≠ ComplexExt.zero := by
     intro hY0
-    have h0 : ComplexExt.ofReal R * m186c_parallelRCAdmittance R C ω = ComplexExt.zero := by
+    have h0 : ComplexExt.ofReal R * cotsZob_parallelRCAdmittance R C ω = ComplexExt.zero := by
       rw [hY0]
       exact NonOrderedField.mul_zero (ComplexExt.ofReal R)
     rw [hProd] at h0
@@ -3522,14 +3522,14 @@ private theorem p186c_ofReal_mul_parallelRCAdmittance {F : Type u} [OrderedField
 
 private theorem p186c_denom_mul_parallelRCImpedance {F : Type u} [OrderedField F]
     (R C ω : F) (hR : (0 : F) < R) :
-    (⟨1, ω * (R * C)⟩ : ComplexExt F) * m186c_parallelRCImpedance R C ω = ComplexExt.ofReal R := by
+    (⟨1, ω * (R * C)⟩ : ComplexExt F) * cotsZob_parallelRCImpedance R C ω = ComplexExt.ofReal R := by
   have hBase := p186c_ofReal_mul_parallelRCAdmittance R C ω hR
-  unfold m186c_parallelRCImpedance
+  unfold cotsZob_parallelRCImpedance
   rw [← hBase.1, NonOrderedField.mul_assoc,
       NonOrderedField.mul_div_cancel_left ComplexExt.one hBase.2,
       _root_.AxiomaticCircuits.ComplexExt.mul_one]
 
-/-- **Theorem 186.13 (`m186_compensated_attenuator_probe_rc_time_constant_all_frequency_flatness`)**:
+/-- **Theorem 186.13 (`cots_compensated_attenuator_probe_rc_time_constant_all_frequency_flatness`)**:
     **One-Shot `R1 * C1 = R2 * C2` Compensated Attenuator / Probe All-Frequency Flatness Theorem** over `ComplexExt F`:
     Given a resistive divider `(R1, R2)` (`R1 > 0, R2 > 0`) corrupted by real parasitic shunt load/input
     capacitance `C2 > 0` across `R2`, placing a single stock compensation capacitor `C1` across `R1`
@@ -3541,25 +3541,25 @@ private theorem p186c_denom_mul_parallelRCImpedance {F : Type u} [OrderedField F
        `ComplexExt.normSq (Z2(ω) / (Z1(ω) + Z2(ω))) = sq (R2 / (R1 + R2))` across all `ω : F`,
     4. Conversely, the naive uncompensated divider (`C1 = 0`) suffers nonzero phase shift (`im ≠ 0`) and
        strict high-frequency amplitude droop `ComplexExt.normSq H_uncomp(ω) < sq (R2 / (R1 + R2))` at every `ω ≠ 0`! -/
-theorem m186_compensated_attenuator_probe_rc_time_constant_all_frequency_flatness
+theorem cots_compensated_attenuator_probe_rc_time_constant_all_frequency_flatness
     {F : Type u} [OrderedField F]
     (R1 R2 C1 C2 : F)
     (hR1 : (0 : F) < R1)
     (hR2 : (0 : F) < R2)
     (hC2 : (0 : F) < C2)
     (h_tc : R1 * C1 = R2 * C2) :
-    (R1 * m186c_compensatedProbeCap R1 R2 C2 = R2 * C2 ∧
-     (0 : F) < m186c_compensatedProbeCap R1 R2 C2) ∧
+    (R1 * cotsZob_compensatedProbeCap R1 R2 C2 = R2 * C2 ∧
+     (0 : F) < cotsZob_compensatedProbeCap R1 R2 C2) ∧
     (∀ ω : F,
-      let Z1 : ComplexExt F := m186c_parallelRCImpedance R1 C1 ω
-      let Z2 : ComplexExt F := m186c_parallelRCImpedance R2 C2 ω
+      let Z1 : ComplexExt F := cotsZob_parallelRCImpedance R1 C1 ω
+      let Z2 : ComplexExt F := cotsZob_parallelRCImpedance R2 C2 ω
       Z1 + Z2 ≠ ComplexExt.zero ∧
       Z2 / (Z1 + Z2) = ComplexExt.ofReal (R2 / (R1 + R2)) ∧
       ((Z2 / (Z1 + Z2)).re = R2 / (R1 + R2) ∧ (Z2 / (Z1 + Z2)).im = 0) ∧
       ComplexExt.normSq (Z2 / (Z1 + Z2)) = sq (R2 / (R1 + R2))) ∧
     (∀ ω : F, ω ≠ 0 →
-      let Z1_naive : ComplexExt F := m186c_parallelRCImpedance R1 0 ω
-      let Z2 : ComplexExt F := m186c_parallelRCImpedance R2 C2 ω
+      let Z1_naive : ComplexExt F := cotsZob_parallelRCImpedance R1 0 ω
+      let Z2 : ComplexExt F := cotsZob_parallelRCImpedance R2 C2 ω
       Z1_naive + Z2 ≠ ComplexExt.zero ∧
       (Z2 / (Z1_naive + Z2)).im ≠ 0 ∧
       ComplexExt.normSq (Z2 / (Z1_naive + Z2)) < sq (R2 / (R1 + R2))) := by
@@ -3567,16 +3567,16 @@ theorem m186_compensated_attenuator_probe_rc_time_constant_all_frequency_flatnes
   have hRsum_pos : (0 : F) < R1 + R2 := add_pos hR1 hR2
   have hRsum_ne : R1 + R2 ≠ 0 := ne_of_gt hRsum_pos
   refine ⟨?_, ?_, ?_⟩
-  · unfold m186c_compensatedProbeCap
+  · unfold cotsZob_compensatedProbeCap
     exact ⟨NonOrderedField.mul_div_cancel_left (R2 * C2) hR1_ne,
            _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hR2 hC2) hR1⟩
   · intro ω Z1 Z2
     let τ : F := R2 * C2
     let D : ComplexExt F := ⟨1, ω * τ⟩
     have hD_ne : D ≠ ComplexExt.zero :=
-      _root_.AxiomaticCircuits.shared_780_p10_m176_re_ne_zero_imp_ne_zero (ne_of_gt OrderedField.zero_lt_one)
+      _root_.AxiomaticCircuits.shared_780_p10_nofOsc_re_ne_zero_imp_ne_zero (ne_of_gt OrderedField.zero_lt_one)
     have hDZ1 : D * Z1 = ComplexExt.ofReal R1 := by
-      show (⟨1, ω * (R2 * C2)⟩ : ComplexExt F) * m186c_parallelRCImpedance R1 C1 ω =
+      show (⟨1, ω * (R2 * C2)⟩ : ComplexExt F) * cotsZob_parallelRCImpedance R1 C1 ω =
            ComplexExt.ofReal R1
       rw [← h_tc]
       exact p186c_denom_mul_parallelRCImpedance R1 C1 ω hR1
@@ -3585,7 +3585,7 @@ theorem m186_compensated_attenuator_probe_rc_time_constant_all_frequency_flatnes
     have hDSum : D * (Z1 + Z2) = ComplexExt.ofReal (R1 + R2) := by
       rw [NonOrderedField.left_distrib, hDZ1, hDZ2, ← ComplexExt.ofReal_add]
     have hOfRealSum_ne : ComplexExt.ofReal (R1 + R2) ≠ ComplexExt.zero :=
-      _root_.AxiomaticCircuits.shared_780_p10_m176_re_ne_zero_imp_ne_zero hRsum_ne
+      _root_.AxiomaticCircuits.shared_780_p10_nofOsc_re_ne_zero_imp_ne_zero hRsum_ne
     have hSum_ne : Z1 + Z2 ≠ ComplexExt.zero := by
       intro h0
       have hD0 : D * (Z1 + Z2) = ComplexExt.zero := by
@@ -3633,7 +3633,7 @@ theorem m186_compensated_attenuator_probe_rc_time_constant_all_frequency_flatnes
       · show (R1 * (ω * (R2 * C2)) + (0 : F) * 1) + 0 = R1 * (ω * (R2 * C2))
         rw [zero_mul, add_zero, add_zero]
     have hAB_ne : (⟨A, B⟩ : ComplexExt F) ≠ ComplexExt.zero :=
-      _root_.AxiomaticCircuits.shared_780_p10_m176_re_ne_zero_imp_ne_zero hRsum_ne
+      _root_.AxiomaticCircuits.shared_780_p10_nofOsc_re_ne_zero_imp_ne_zero hRsum_ne
     have hSum_naive_ne : Z1_naive + Z2 ≠ ComplexExt.zero := by
       intro h0
       have hD0 : D2 * (Z1_naive + Z2) = ComplexExt.zero := by
@@ -3720,14 +3720,14 @@ theorem m186_compensated_attenuator_probe_rc_time_constant_all_frequency_flatnes
         rw [div_eq_mul_inv, NonOrderedField.mul_mul_mul_comm R2 (inv A) R2 (inv A), h_inv_sqA]
       show sq R2 / N < sq (R2 / A)
       rw [div_eq_mul_inv, h_rhs]
-      apply _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left (sq_pos_of_ne_zero (ne_of_gt hR2))
+      apply _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left (sq_pos_of_ne_zero (ne_of_gt hR2))
       have h_sqA_lt_N : sq A < N := by
         have hstep := OrderedField.add_lt_add_left hsqB_pos (sq A)
         rw [add_zero] at hstep
         exact hstep
       have h_inv_prod : (0 : F) < inv N * inv (sq A) :=
         OrderedField.mul_pos (_root_.AxiomaticCircuits.inv_pos hN_pos) (_root_.AxiomaticCircuits.inv_pos hsqA_pos)
-      have h_scaled := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left h_inv_prod h_sqA_lt_N
+      have h_scaled := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left h_inv_prod h_sqA_lt_N
       have h_lhs_red : (inv N * inv (sq A)) * sq A = inv N := by
         rw [mul_assoc (inv N) (inv (sq A)) (sq A),
             inv_mul_cancel (ne_of_gt hsqA_pos), mul_one]
@@ -3755,20 +3755,20 @@ private theorem p186c_lt6_5 : 5 < 6 :=
   Nat.le.refl
 
 /-- Node indices (`Fin 6`) of the 4-wire Kelvin sense / load-regulation circuit graph. -/
-def m186c_vForceHi : Fin 6 := ⟨0, p186c_lt6_0⟩
-def m186c_vKelvinHi : Fin 6 := ⟨1, p186c_lt6_1⟩
-def m186c_vKelvinLo : Fin 6 := ⟨2, p186c_lt6_2⟩
-def m186c_vForceLo : Fin 6 := ⟨3, p186c_lt6_3⟩
-def m186c_vSenseHi : Fin 6 := ⟨4, p186c_lt6_4⟩
-def m186c_vSenseLo : Fin 6 := ⟨5, p186c_lt6_5⟩
+def cotsZob_vForceHi : Fin 6 := ⟨0, p186c_lt6_0⟩
+def cotsZob_vKelvinHi : Fin 6 := ⟨1, p186c_lt6_1⟩
+def cotsZob_vKelvinLo : Fin 6 := ⟨2, p186c_lt6_2⟩
+def cotsZob_vForceLo : Fin 6 := ⟨3, p186c_lt6_3⟩
+def cotsZob_vSenseHi : Fin 6 := ⟨4, p186c_lt6_4⟩
+def cotsZob_vSenseLo : Fin 6 := ⟨5, p186c_lt6_5⟩
 
 /-- Directed branch indices (`Fin 6`) of the 4-wire Kelvin sense / load-regulation circuit graph. -/
-def m186c_eForceHi : Fin 6 := ⟨0, p186c_lt6_0⟩
-def m186c_eRef : Fin 6 := ⟨1, p186c_lt6_1⟩
-def m186c_eForceLo : Fin 6 := ⟨2, p186c_lt6_2⟩
-def m186c_eSenseHi : Fin 6 := ⟨3, p186c_lt6_3⟩
-def m186c_eSensePort : Fin 6 := ⟨4, p186c_lt6_4⟩
-def m186c_eSenseLo : Fin 6 := ⟨5, p186c_lt6_5⟩
+def cotsZob_eForceHi : Fin 6 := ⟨0, p186c_lt6_0⟩
+def cotsZob_eRef : Fin 6 := ⟨1, p186c_lt6_1⟩
+def cotsZob_eForceLo : Fin 6 := ⟨2, p186c_lt6_2⟩
+def cotsZob_eSenseHi : Fin 6 := ⟨3, p186c_lt6_3⟩
+def cotsZob_eSensePort : Fin 6 := ⟨4, p186c_lt6_4⟩
+def cotsZob_eSenseLo : Fin 6 := ⟨5, p186c_lt6_5⟩
 
 /-- Explicit 6-node, 6-branch 4-wire Kelvin directed `CircuitGraph 6 6`:
     - `e0` (`Force_Hi → Kelvin_Hi`): high force lead (`r_force_hi`),
@@ -3777,51 +3777,51 @@ def m186c_eSenseLo : Fin 6 := ⟨5, p186c_lt6_5⟩
     - `e3` (`Kelvin_Hi → Sense_Hi`): high sense lead (`r_sense_hi`),
     - `e4` (`Sense_Hi → Sense_Lo`): differential sense input port (`i_sense = 0` or finite `R_in`),
     - `e5` (`Sense_Lo → Kelvin_Lo`): low sense lead (`r_sense_lo`). -/
-def m186c_kelvinGraph : CircuitGraph 6 6 where
+def cotsZob_kelvinGraph : CircuitGraph 6 6 where
   src := fun e =>
     match e.val with
-    | 0 => m186c_vForceHi
-    | 1 => m186c_vKelvinHi
-    | 2 => m186c_vKelvinLo
-    | 3 => m186c_vKelvinHi
-    | 4 => m186c_vSenseHi
-    | _ => m186c_vSenseLo
+    | 0 => cotsZob_vForceHi
+    | 1 => cotsZob_vKelvinHi
+    | 2 => cotsZob_vKelvinLo
+    | 3 => cotsZob_vKelvinHi
+    | 4 => cotsZob_vSenseHi
+    | _ => cotsZob_vSenseLo
   dst := fun e =>
     match e.val with
-    | 0 => m186c_vKelvinHi
-    | 1 => m186c_vKelvinLo
-    | 2 => m186c_vForceLo
-    | 3 => m186c_vSenseHi
-    | 4 => m186c_vSenseLo
-    | _ => m186c_vKelvinLo
+    | 0 => cotsZob_vKelvinHi
+    | 1 => cotsZob_vKelvinLo
+    | 2 => cotsZob_vForceLo
+    | 3 => cotsZob_vSenseHi
+    | 4 => cotsZob_vSenseLo
+    | _ => cotsZob_vKelvinLo
 
 /-- Exact closed-form pre-compensated stock reference `R_stock_comp` cancelling finite differential
     sense input resistance `R_in` (and any calibrated sense-lead resistance `r_sense_hi + r_sense_lo`)
     in one formula: `R_stock_comp = (R_ref * (R_in + r_sense_hi + r_sense_lo)) / (R_in - R_ref)`. -/
-def m186c_kelvinPrecompStock {F : Type u} [OrderedField F]
+def cotsZob_kelvinPrecompStock {F : Type u} [OrderedField F]
     (R_ref R_in r_sense_hi r_sense_lo : F) : F :=
   (R_ref * (R_in + r_sense_hi + r_sense_lo)) / (R_in - R_ref)
 
 /-- Direct-shunt specialization (`r_sense_hi = 0, r_sense_lo = 0`) of the pre-compensated stock
     reference `R_stock_comp = (R_ref * R_in) / (R_in - R_ref)` satisfying `(R_stock_comp || R_in) = R_ref`. -/
-def m186c_kelvinDirectPrecompStock {F : Type u} [OrderedField F] (R_ref R_in : F) : F :=
+def cotsZob_kelvinDirectPrecompStock {F : Type u} [OrderedField F] (R_ref R_in : F) : F :=
   (R_ref * R_in) / (R_in - R_ref)
 
 private theorem p186c_finSum6_expand {K : Type u} [NonOrderedField K] (f : Fin 6 → K) :
     finSum 6 f =
-      (((((0 + f m186c_eForceHi) + f m186c_eRef) + f m186c_eForceLo) +
-        f m186c_eSenseHi) + f m186c_eSensePort) + f m186c_eSenseLo := by
+      (((((0 + f cotsZob_eForceHi) + f cotsZob_eRef) + f cotsZob_eForceLo) +
+        f cotsZob_eSenseHi) + f cotsZob_eSensePort) + f cotsZob_eSenseLo := by
   have h0 : castSuccFin (castSuccFin (castSuccFin (castSuccFin (castSuccFin (lastFin 0))))) =
-      m186c_eForceHi := fin_eq_of_val_eq rfl
+      cotsZob_eForceHi := fin_eq_of_val_eq rfl
   have h1 : castSuccFin (castSuccFin (castSuccFin (castSuccFin (lastFin 1)))) =
-      m186c_eRef := fin_eq_of_val_eq rfl
+      cotsZob_eRef := fin_eq_of_val_eq rfl
   have h2 : castSuccFin (castSuccFin (castSuccFin (lastFin 2))) =
-      m186c_eForceLo := fin_eq_of_val_eq rfl
+      cotsZob_eForceLo := fin_eq_of_val_eq rfl
   have h3 : castSuccFin (castSuccFin (lastFin 3)) =
-      m186c_eSenseHi := fin_eq_of_val_eq rfl
+      cotsZob_eSenseHi := fin_eq_of_val_eq rfl
   have h4 : castSuccFin (lastFin 4) =
-      m186c_eSensePort := fin_eq_of_val_eq rfl
-  have h5 : lastFin 5 = m186c_eSenseLo := fin_eq_of_val_eq rfl
+      cotsZob_eSensePort := fin_eq_of_val_eq rfl
+  have h5 : lastFin 5 = cotsZob_eSenseLo := fin_eq_of_val_eq rfl
   show (((((0 + f (castSuccFin (castSuccFin (castSuccFin (castSuccFin (castSuccFin (lastFin 0))))))) +
             f (castSuccFin (castSuccFin (castSuccFin (castSuccFin (lastFin 1)))))) +
             f (castSuccFin (castSuccFin (castSuccFin (lastFin 2))))) +
@@ -3832,186 +3832,186 @@ private theorem p186c_finSum6_expand {K : Type u} [NonOrderedField K] (f : Fin 6
 
 private theorem p186c_kelvin_internal_kcl {F : Type u} [OrderedField F]
     (i : Fin 6 → F)
-    (hkcl_hi : m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinHi = 0)
-    (hkcl_lo : m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinLo = 0)
-    (hkcl_shi : m175_nof_divergence m186c_kelvinGraph i m186c_vSenseHi = 0)
-    (hkcl_slo : m175_nof_divergence m186c_kelvinGraph i m186c_vSenseLo = 0) :
-    i m186c_eSenseHi = i m186c_eSensePort ∧
-    i m186c_eSenseLo = i m186c_eSensePort ∧
-    i m186c_eRef = i m186c_eForceHi - i m186c_eSensePort ∧
-    i m186c_eForceLo = i m186c_eForceHi := by
-  have h_shi : i m186c_eSensePort - i m186c_eSenseHi = 0 := by
-    calc i m186c_eSensePort - i m186c_eSenseHi
-      _ = (((((0 + ((0 : F) - 0)) + (0 - 0)) + (0 - 0)) + (0 - i m186c_eSenseHi)) +
-           (i m186c_eSensePort - 0)) + (0 - 0) := by
+    (hkcl_hi : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinHi = 0)
+    (hkcl_lo : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinLo = 0)
+    (hkcl_shi : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseHi = 0)
+    (hkcl_slo : nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseLo = 0) :
+    i cotsZob_eSenseHi = i cotsZob_eSensePort ∧
+    i cotsZob_eSenseLo = i cotsZob_eSensePort ∧
+    i cotsZob_eRef = i cotsZob_eForceHi - i cotsZob_eSensePort ∧
+    i cotsZob_eForceLo = i cotsZob_eForceHi := by
+  have h_shi : i cotsZob_eSensePort - i cotsZob_eSenseHi = 0 := by
+    calc i cotsZob_eSensePort - i cotsZob_eSenseHi
+      _ = (((((0 + ((0 : F) - 0)) + (0 - 0)) + (0 - 0)) + (0 - i cotsZob_eSenseHi)) +
+           (i cotsZob_eSensePort - 0)) + (0 - 0) := by
         rw [sub_self, add_zero, add_zero, add_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, sub_zero,
-            zero_add, zero_add, add_comm (-(i m186c_eSenseHi)) (i m186c_eSensePort),
+            zero_add, zero_add, add_comm (-(i cotsZob_eSenseHi)) (i cotsZob_eSensePort),
             ← sub_eq_add_neg]
-      _ = m175_nof_divergence m186c_kelvinGraph i m186c_vSenseHi := by
-        unfold m175_nof_divergence
+      _ = nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseHi := by
+        unfold nofFld_nof_divergence
         rw [p186c_finSum6_expand]
         rfl
       _ = 0 := hkcl_shi
-  have heq_shi : i m186c_eSenseHi = i m186c_eSensePort :=
+  have heq_shi : i cotsZob_eSenseHi = i cotsZob_eSensePort :=
     (NonOrderedField.sub_eq_zero_iff.mp h_shi).symm
-  have h_slo : i m186c_eSenseLo - i m186c_eSensePort = 0 := by
-    calc i m186c_eSenseLo - i m186c_eSensePort
+  have h_slo : i cotsZob_eSenseLo - i cotsZob_eSensePort = 0 := by
+    calc i cotsZob_eSenseLo - i cotsZob_eSensePort
       _ = (((((0 + ((0 : F) - 0)) + (0 - 0)) + (0 - 0)) + (0 - 0)) +
-           (0 - i m186c_eSensePort)) + (i m186c_eSenseLo - 0) := by
+           (0 - i cotsZob_eSensePort)) + (i cotsZob_eSenseLo - 0) := by
         rw [sub_self, add_zero, add_zero, add_zero, add_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, sub_zero,
-            zero_add, add_comm (-(i m186c_eSensePort)) (i m186c_eSenseLo),
+            zero_add, add_comm (-(i cotsZob_eSensePort)) (i cotsZob_eSenseLo),
             ← sub_eq_add_neg]
-      _ = m175_nof_divergence m186c_kelvinGraph i m186c_vSenseLo := by
-        unfold m175_nof_divergence
+      _ = nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseLo := by
+        unfold nofFld_nof_divergence
         rw [p186c_finSum6_expand]
         rfl
       _ = 0 := hkcl_slo
-  have heq_slo : i m186c_eSenseLo = i m186c_eSensePort :=
+  have heq_slo : i cotsZob_eSenseLo = i cotsZob_eSensePort :=
     NonOrderedField.sub_eq_zero_iff.mp h_slo
-  have h_hi : (i m186c_eRef + i m186c_eSenseHi) - i m186c_eForceHi = 0 := by
-    calc (i m186c_eRef + i m186c_eSenseHi) - i m186c_eForceHi
-      _ = (((((0 + ((0 : F) - i m186c_eForceHi)) + (i m186c_eRef - 0)) + (0 - 0)) +
-           (i m186c_eSenseHi - 0)) + (0 - 0)) + (0 - 0) := by
+  have h_hi : (i cotsZob_eRef + i cotsZob_eSenseHi) - i cotsZob_eForceHi = 0 := by
+    calc (i cotsZob_eRef + i cotsZob_eSenseHi) - i cotsZob_eForceHi
+      _ = (((((0 + ((0 : F) - i cotsZob_eForceHi)) + (i cotsZob_eRef - 0)) + (0 - 0)) +
+           (i cotsZob_eSenseHi - 0)) + (0 - 0)) + (0 - 0) := by
         rw [sub_self, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, sub_zero, sub_zero, zero_add, add_zero, add_zero, add_zero,
-            add_assoc (-(i m186c_eForceHi)) (i m186c_eRef) (i m186c_eSenseHi),
-            add_comm (-(i m186c_eForceHi)) (i m186c_eRef + i m186c_eSenseHi),
+            add_assoc (-(i cotsZob_eForceHi)) (i cotsZob_eRef) (i cotsZob_eSenseHi),
+            add_comm (-(i cotsZob_eForceHi)) (i cotsZob_eRef + i cotsZob_eSenseHi),
             ← sub_eq_add_neg]
-      _ = m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinHi := by
-        unfold m175_nof_divergence
+      _ = nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinHi := by
+        unfold nofFld_nof_divergence
         rw [p186c_finSum6_expand]
         rfl
       _ = 0 := hkcl_hi
-  have heq_ref : i m186c_eRef = i m186c_eForceHi - i m186c_eSensePort := by
-    have hsum : i m186c_eRef + i m186c_eSensePort = i m186c_eForceHi := by
+  have heq_ref : i cotsZob_eRef = i cotsZob_eForceHi - i cotsZob_eSensePort := by
+    have hsum : i cotsZob_eRef + i cotsZob_eSensePort = i cotsZob_eForceHi := by
       rw [← heq_shi]
       exact NonOrderedField.sub_eq_zero_iff.mp h_hi
     rw [← hsum]
-    exact (_root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel (i m186c_eRef) (i m186c_eSensePort)).symm
-  have h_lo : (i m186c_eForceLo - i m186c_eRef) - i m186c_eSenseLo = 0 := by
-    calc (i m186c_eForceLo - i m186c_eRef) - i m186c_eSenseLo
-      _ = (((((0 + ((0 : F) - 0)) + (0 - i m186c_eRef)) + (i m186c_eForceLo - 0)) +
-           (0 - 0)) + (0 - 0)) + (0 - i m186c_eSenseLo) := by
+    exact (_root_.AxiomaticCircuits.NonOrderedField.add_sub_cancel (i cotsZob_eRef) (i cotsZob_eSensePort)).symm
+  have h_lo : (i cotsZob_eForceLo - i cotsZob_eRef) - i cotsZob_eSenseLo = 0 := by
+    calc (i cotsZob_eForceLo - i cotsZob_eRef) - i cotsZob_eSenseLo
+      _ = (((((0 + ((0 : F) - 0)) + (0 - i cotsZob_eRef)) + (i cotsZob_eForceLo - 0)) +
+           (0 - 0)) + (0 - 0)) + (0 - i cotsZob_eSenseLo) := by
         rw [sub_self, add_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, _root_.AxiomaticCircuits.NonOrderedField.zero_sub, sub_zero,
             add_zero, add_zero, zero_add,
-            add_comm (-(i m186c_eRef)) (i m186c_eForceLo),
+            add_comm (-(i cotsZob_eRef)) (i cotsZob_eForceLo),
             ← sub_eq_add_neg, ← sub_eq_add_neg]
-      _ = m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinLo := by
-        unfold m175_nof_divergence
+      _ = nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinLo := by
+        unfold nofFld_nof_divergence
         rw [p186c_finSum6_expand]
         rfl
       _ = 0 := hkcl_lo
-  have heq_flo : i m186c_eForceLo = i m186c_eForceHi := by
-    have h1 : i m186c_eForceLo - i m186c_eRef = i m186c_eSenseLo :=
+  have heq_flo : i cotsZob_eForceLo = i cotsZob_eForceHi := by
+    have h1 : i cotsZob_eForceLo - i cotsZob_eRef = i cotsZob_eSenseLo :=
       NonOrderedField.sub_eq_zero_iff.mp h_lo
-    calc i m186c_eForceLo
-      _ = (i m186c_eForceLo - i m186c_eRef) + i m186c_eRef :=
-        (_root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel (i m186c_eForceLo) (i m186c_eRef)).symm
-      _ = i m186c_eSensePort + (i m186c_eForceHi - i m186c_eSensePort) := by
+    calc i cotsZob_eForceLo
+      _ = (i cotsZob_eForceLo - i cotsZob_eRef) + i cotsZob_eRef :=
+        (_root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel (i cotsZob_eForceLo) (i cotsZob_eRef)).symm
+      _ = i cotsZob_eSensePort + (i cotsZob_eForceHi - i cotsZob_eSensePort) := by
         rw [h1, heq_slo, heq_ref]
-      _ = i m186c_eForceHi := _root_.AxiomaticCircuits.shared_709_p186c_add_sub_cancel (i m186c_eSensePort) (i m186c_eForceHi)
+      _ = i cotsZob_eForceHi := _root_.AxiomaticCircuits.shared_709_p186c_add_sub_cancel (i cotsZob_eSensePort) (i cotsZob_eForceHi)
   exact ⟨heq_shi, heq_slo, heq_ref, heq_flo⟩
 
-/-- **Theorem 186.14 (`m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance`)**:
+/-- **Theorem 186.14 (`cots_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance`)**:
     **Constructive Four-Wire Kelvin Sense Lead/Contact Invariance & One-Shot Finite-`R_in` Pre-Compensation Theorem**:
-    Derived constructively from internal KCL (`m175_nof_divergence = 0`) and branch Ohm equations
-    (`m175_nof_coboundary`) on `m186c_kelvinGraph`:
+    Derived constructively from internal KCL (`nofFld_nof_divergence = 0`) and branch Ohm equations
+    (`nofFld_nof_coboundary`) on `cotsZob_kelvinGraph`:
     (a) With high-input-impedance differential sense (`i eSensePort = 0`) across stock reference `R_ref`,
         the differential sensed voltage `phi vSenseHi - phi vSenseLo` equals `R_ref * I_load` with
         **ZERO dependence on arbitrary unknown `r_force_hi, r_force_lo, r_sense_hi, r_sense_lo`**,
         whereas the naive 2-wire force-port reading `phi vForceHi - phi vForceLo` suffers systematic error
         `(r_force_hi + r_force_lo) * I_load` (strictly positive whenever `r_force_hi + r_force_lo > 0` and `I_load > 0`);
     (b) For finite sense input resistance `R_in` (`0 < R_ref < R_in`), placing the one-shot pre-compensated
-        stock reference `R_stock_comp := m186c_kelvinPrecompStock R_ref R_in r_sense_hi r_sense_lo > 0`
-        (which equals `m186c_kelvinDirectPrecompStock R_ref R_in = (R_ref * R_in) / (R_in - R_ref)` at zero
+        stock reference `R_stock_comp := cotsZob_kelvinPrecompStock R_ref R_in r_sense_hi r_sense_lo > 0`
+        (which equals `cotsZob_kelvinDirectPrecompStock R_ref R_in = (R_ref * R_in) / (R_in - R_ref)` at zero
         sense-lead resistance) cancels finite-`R_in` shunting in one closed-form formula (`phi vSenseHi - phi vSenseLo = R_ref * I_load`,
         still completely invariant to arbitrary `r_force_hi, r_force_lo`). -/
-theorem m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance
+theorem cots_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resistance
     {F : Type u} [OrderedField F] :
     (∀ (R_ref I_load r_force_hi r_force_lo r_sense_hi r_sense_lo : F)
        (phi : Fin 6 → F) (i : Fin 6 → F),
-      m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinHi = 0 →
-      m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinLo = 0 →
-      m175_nof_divergence m186c_kelvinGraph i m186c_vSenseHi = 0 →
-      m175_nof_divergence m186c_kelvinGraph i m186c_vSenseLo = 0 →
-      i m186c_eForceHi = I_load →
-      i m186c_eSensePort = 0 →
-      m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceHi = r_force_hi * i m186c_eForceHi →
-      m175_nof_coboundary m186c_kelvinGraph phi m186c_eRef = R_ref * i m186c_eRef →
-      m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceLo = r_force_lo * i m186c_eForceLo →
-      m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseHi = r_sense_hi * i m186c_eSenseHi →
-      m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseLo = r_sense_lo * i m186c_eSenseLo →
-      phi m186c_vSenseHi - phi m186c_vSenseLo = R_ref * I_load ∧
-      (phi m186c_vForceHi - phi m186c_vForceLo) - R_ref * I_load =
+      nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinHi = 0 →
+      nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinLo = 0 →
+      nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseHi = 0 →
+      nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseLo = 0 →
+      i cotsZob_eForceHi = I_load →
+      i cotsZob_eSensePort = 0 →
+      nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eForceHi = r_force_hi * i cotsZob_eForceHi →
+      nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eRef = R_ref * i cotsZob_eRef →
+      nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eForceLo = r_force_lo * i cotsZob_eForceLo →
+      nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eSenseHi = r_sense_hi * i cotsZob_eSenseHi →
+      nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eSenseLo = r_sense_lo * i cotsZob_eSenseLo →
+      phi cotsZob_vSenseHi - phi cotsZob_vSenseLo = R_ref * I_load ∧
+      (phi cotsZob_vForceHi - phi cotsZob_vForceLo) - R_ref * I_load =
         (r_force_hi + r_force_lo) * I_load ∧
       ((0 : F) < r_force_hi + r_force_lo → (0 : F) < I_load →
-        (0 : F) < (phi m186c_vForceHi - phi m186c_vForceLo) - R_ref * I_load)) ∧
+        (0 : F) < (phi cotsZob_vForceHi - phi cotsZob_vForceLo) - R_ref * I_load)) ∧
     (∀ (R_ref R_in I_load r_force_hi r_force_lo r_sense_hi r_sense_lo : F),
       (0 : F) < R_ref →
       R_ref < R_in →
       (0 : F) ≤ r_sense_hi →
       (0 : F) ≤ r_sense_lo →
-      let R_stock_comp : F := m186c_kelvinPrecompStock R_ref R_in r_sense_hi r_sense_lo
+      let R_stock_comp : F := cotsZob_kelvinPrecompStock R_ref R_in r_sense_hi r_sense_lo
       (0 : F) < R_stock_comp ∧
-      (m186c_kelvinDirectPrecompStock R_ref R_in * R_in) /
-        (m186c_kelvinDirectPrecompStock R_ref R_in + R_in) = R_ref ∧
+      (cotsZob_kelvinDirectPrecompStock R_ref R_in * R_in) /
+        (cotsZob_kelvinDirectPrecompStock R_ref R_in + R_in) = R_ref ∧
       (∀ (phi : Fin 6 → F) (i : Fin 6 → F),
-        m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinHi = 0 →
-        m175_nof_divergence m186c_kelvinGraph i m186c_vKelvinLo = 0 →
-        m175_nof_divergence m186c_kelvinGraph i m186c_vSenseHi = 0 →
-        m175_nof_divergence m186c_kelvinGraph i m186c_vSenseLo = 0 →
-        i m186c_eForceHi = I_load →
-        m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceHi = r_force_hi * i m186c_eForceHi →
-        m175_nof_coboundary m186c_kelvinGraph phi m186c_eRef = R_stock_comp * i m186c_eRef →
-        m175_nof_coboundary m186c_kelvinGraph phi m186c_eForceLo = r_force_lo * i m186c_eForceLo →
-        m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseHi = r_sense_hi * i m186c_eSenseHi →
-        m175_nof_coboundary m186c_kelvinGraph phi m186c_eSensePort = R_in * i m186c_eSensePort →
-        m175_nof_coboundary m186c_kelvinGraph phi m186c_eSenseLo = r_sense_lo * i m186c_eSenseLo →
-        phi m186c_vSenseHi - phi m186c_vSenseLo = R_ref * I_load)) := by
+        nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinHi = 0 →
+        nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vKelvinLo = 0 →
+        nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseHi = 0 →
+        nofFld_nof_divergence cotsZob_kelvinGraph i cotsZob_vSenseLo = 0 →
+        i cotsZob_eForceHi = I_load →
+        nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eForceHi = r_force_hi * i cotsZob_eForceHi →
+        nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eRef = R_stock_comp * i cotsZob_eRef →
+        nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eForceLo = r_force_lo * i cotsZob_eForceLo →
+        nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eSenseHi = r_sense_hi * i cotsZob_eSenseHi →
+        nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eSensePort = R_in * i cotsZob_eSensePort →
+        nofFld_nof_coboundary cotsZob_kelvinGraph phi cotsZob_eSenseLo = r_sense_lo * i cotsZob_eSenseLo →
+        phi cotsZob_vSenseHi - phi cotsZob_vSenseLo = R_ref * I_load)) := by
   refine ⟨?_, ?_⟩
   · intro R_ref I_load r_force_hi r_force_lo r_sense_hi r_sense_lo phi i
       hkcl_hi hkcl_lo hkcl_shi hkcl_slo hi_force hi_sense
       hohm_fhi hohm_ref hohm_flo hohm_shi hohm_slo
     have hkcl := p186c_kelvin_internal_kcl i hkcl_hi hkcl_lo hkcl_shi hkcl_slo
-    have hi_shi0 : i m186c_eSenseHi = 0 := hkcl.1.trans hi_sense
-    have hi_slo0 : i m186c_eSenseLo = 0 := hkcl.2.1.trans hi_sense
-    have hi_ref : i m186c_eRef = I_load := by
+    have hi_shi0 : i cotsZob_eSenseHi = 0 := hkcl.1.trans hi_sense
+    have hi_slo0 : i cotsZob_eSenseLo = 0 := hkcl.2.1.trans hi_sense
+    have hi_ref : i cotsZob_eRef = I_load := by
       rw [hkcl.2.2.1, hi_force, hi_sense, sub_zero]
-    have hi_flo : i m186c_eForceLo = I_load := hkcl.2.2.2.trans hi_force
-    have hdrop_shi : phi m186c_vKelvinHi - phi m186c_vSenseHi = 0 := by
-      have h : phi m186c_vKelvinHi - phi m186c_vSenseHi = r_sense_hi * i m186c_eSenseHi := hohm_shi
+    have hi_flo : i cotsZob_eForceLo = I_load := hkcl.2.2.2.trans hi_force
+    have hdrop_shi : phi cotsZob_vKelvinHi - phi cotsZob_vSenseHi = 0 := by
+      have h : phi cotsZob_vKelvinHi - phi cotsZob_vSenseHi = r_sense_hi * i cotsZob_eSenseHi := hohm_shi
       rw [hi_shi0, mul_zero] at h
       exact h
-    have hdrop_slo : phi m186c_vSenseLo - phi m186c_vKelvinLo = 0 := by
-      have h : phi m186c_vSenseLo - phi m186c_vKelvinLo = r_sense_lo * i m186c_eSenseLo := hohm_slo
+    have hdrop_slo : phi cotsZob_vSenseLo - phi cotsZob_vKelvinLo = 0 := by
+      have h : phi cotsZob_vSenseLo - phi cotsZob_vKelvinLo = r_sense_lo * i cotsZob_eSenseLo := hohm_slo
       rw [hi_slo0, mul_zero] at h
       exact h
-    have hpot_shi : phi m186c_vSenseHi = phi m186c_vKelvinHi :=
+    have hpot_shi : phi cotsZob_vSenseHi = phi cotsZob_vKelvinHi :=
       (NonOrderedField.sub_eq_zero_iff.mp hdrop_shi).symm
-    have hpot_slo : phi m186c_vSenseLo = phi m186c_vKelvinLo :=
+    have hpot_slo : phi cotsZob_vSenseLo = phi cotsZob_vKelvinLo :=
       NonOrderedField.sub_eq_zero_iff.mp hdrop_slo
-    have hdrop_ref : phi m186c_vKelvinHi - phi m186c_vKelvinLo = R_ref * I_load := by
-      have h : phi m186c_vKelvinHi - phi m186c_vKelvinLo = R_ref * i m186c_eRef := hohm_ref
+    have hdrop_ref : phi cotsZob_vKelvinHi - phi cotsZob_vKelvinLo = R_ref * I_load := by
+      have h : phi cotsZob_vKelvinHi - phi cotsZob_vKelvinLo = R_ref * i cotsZob_eRef := hohm_ref
       rw [hi_ref] at h
       exact h
-    have h_sensed : phi m186c_vSenseHi - phi m186c_vSenseLo = R_ref * I_load := by
+    have h_sensed : phi cotsZob_vSenseHi - phi cotsZob_vSenseLo = R_ref * I_load := by
       rw [hpot_shi, hpot_slo]
       exact hdrop_ref
-    have hdrop_fhi : phi m186c_vForceHi - phi m186c_vKelvinHi = r_force_hi * I_load := by
-      have h : phi m186c_vForceHi - phi m186c_vKelvinHi = r_force_hi * i m186c_eForceHi := hohm_fhi
+    have hdrop_fhi : phi cotsZob_vForceHi - phi cotsZob_vKelvinHi = r_force_hi * I_load := by
+      have h : phi cotsZob_vForceHi - phi cotsZob_vKelvinHi = r_force_hi * i cotsZob_eForceHi := hohm_fhi
       rw [hi_force] at h
       exact h
-    have hdrop_flo : phi m186c_vKelvinLo - phi m186c_vForceLo = r_force_lo * I_load := by
-      have h : phi m186c_vKelvinLo - phi m186c_vForceLo = r_force_lo * i m186c_eForceLo := hohm_flo
+    have hdrop_flo : phi cotsZob_vKelvinLo - phi cotsZob_vForceLo = r_force_lo * I_load := by
+      have h : phi cotsZob_vKelvinLo - phi cotsZob_vForceLo = r_force_lo * i cotsZob_eForceLo := hohm_flo
       rw [hi_flo] at h
       exact h
     have h_2wire_err :
-        (phi m186c_vForceHi - phi m186c_vForceLo) - R_ref * I_load =
+        (phi cotsZob_vForceHi - phi cotsZob_vForceLo) - R_ref * I_load =
         (r_force_hi + r_force_lo) * I_load := by
       have h_tele :
-          phi m186c_vForceHi - phi m186c_vForceLo =
-          ((phi m186c_vForceHi - phi m186c_vKelvinHi) +
-           (phi m186c_vKelvinHi - phi m186c_vKelvinLo)) +
-          (phi m186c_vKelvinLo - phi m186c_vForceLo) := by
+          phi cotsZob_vForceHi - phi cotsZob_vForceLo =
+          ((phi cotsZob_vForceHi - phi cotsZob_vKelvinHi) +
+           (phi cotsZob_vKelvinHi - phi cotsZob_vKelvinLo)) +
+          (phi cotsZob_vKelvinLo - phi cotsZob_vForceLo) := by
         rw [sub_add_sub_cancel, sub_add_sub_cancel]
       rw [h_tele, hdrop_fhi, hdrop_ref, hdrop_flo,
           add_comm (r_force_hi * I_load) (R_ref * I_load),
@@ -4032,9 +4032,9 @@ theorem m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resis
     have hStock_pos : (0 : F) < R_stock_comp :=
       _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hRref hLoop_pos) hDiff_pos
     have hDirect :
-        (m186c_kelvinDirectPrecompStock R_ref R_in * R_in) /
-          (m186c_kelvinDirectPrecompStock R_ref R_in + R_in) = R_ref := by
-      unfold m186c_kelvinDirectPrecompStock
+        (cotsZob_kelvinDirectPrecompStock R_ref R_in * R_in) /
+          (cotsZob_kelvinDirectPrecompStock R_ref R_in + R_in) = R_ref := by
+      unfold cotsZob_kelvinDirectPrecompStock
       let X : F := (R_ref * R_in) / (R_in - R_ref) + R_in
       have hDen_eq : X * (R_in - R_ref) = R_in * R_in := by
         show ((R_ref * R_in) / (R_in - R_ref) + R_in) * (R_in - R_ref) = R_in * R_in
@@ -4065,30 +4065,30 @@ theorem m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resis
     intro phi i hkcl_hi hkcl_lo hkcl_shi hkcl_slo hi_force
       _hohm_fhi hohm_ref _hohm_flo hohm_shi hohm_port hohm_slo
     have hkcl := p186c_kelvin_internal_kcl i hkcl_hi hkcl_lo hkcl_shi hkcl_slo
-    let isense : F := i m186c_eSensePort
+    let isense : F := i cotsZob_eSensePort
     have hloop_pot :
-        phi m186c_vKelvinHi - phi m186c_vKelvinLo =
-        ((phi m186c_vKelvinHi - phi m186c_vSenseHi) +
-         (phi m186c_vSenseHi - phi m186c_vSenseLo)) +
-        (phi m186c_vSenseLo - phi m186c_vKelvinLo) := by
+        phi cotsZob_vKelvinHi - phi cotsZob_vKelvinLo =
+        ((phi cotsZob_vKelvinHi - phi cotsZob_vSenseHi) +
+         (phi cotsZob_vSenseHi - phi cotsZob_vSenseLo)) +
+        (phi cotsZob_vSenseLo - phi cotsZob_vKelvinLo) := by
       rw [sub_add_sub_cancel, sub_add_sub_cancel]
-    have h_ref_eq : phi m186c_vKelvinHi - phi m186c_vKelvinLo = R_stock_comp * (I_load - isense) := by
-      have h : phi m186c_vKelvinHi - phi m186c_vKelvinLo = R_stock_comp * i m186c_eRef := hohm_ref
+    have h_ref_eq : phi cotsZob_vKelvinHi - phi cotsZob_vKelvinLo = R_stock_comp * (I_load - isense) := by
+      have h : phi cotsZob_vKelvinHi - phi cotsZob_vKelvinLo = R_stock_comp * i cotsZob_eRef := hohm_ref
       rw [hkcl.2.2.1, hi_force] at h
       exact h
-    have h_shi_eq : phi m186c_vKelvinHi - phi m186c_vSenseHi = r_sense_hi * isense := by
-      have h : phi m186c_vKelvinHi - phi m186c_vSenseHi = r_sense_hi * i m186c_eSenseHi := hohm_shi
+    have h_shi_eq : phi cotsZob_vKelvinHi - phi cotsZob_vSenseHi = r_sense_hi * isense := by
+      have h : phi cotsZob_vKelvinHi - phi cotsZob_vSenseHi = r_sense_hi * i cotsZob_eSenseHi := hohm_shi
       rw [hkcl.1] at h
       exact h
-    have h_port_eq : phi m186c_vSenseHi - phi m186c_vSenseLo = R_in * isense := hohm_port
-    have h_slo_eq : phi m186c_vSenseLo - phi m186c_vKelvinLo = r_sense_lo * isense := by
-      have h : phi m186c_vSenseLo - phi m186c_vKelvinLo = r_sense_lo * i m186c_eSenseLo := hohm_slo
+    have h_port_eq : phi cotsZob_vSenseHi - phi cotsZob_vSenseLo = R_in * isense := hohm_port
+    have h_slo_eq : phi cotsZob_vSenseLo - phi cotsZob_vKelvinLo = r_sense_lo * isense := by
+      have h : phi cotsZob_vSenseLo - phi cotsZob_vKelvinLo = r_sense_lo * i cotsZob_eSenseLo := hohm_slo
       rw [hkcl.2.1] at h
       exact h
     have h_loop_balance : (R_stock_comp + R_loop) * isense = R_stock_comp * I_load := by
       have h1 : R_stock_comp * (I_load - isense) = R_loop * isense := by
         calc R_stock_comp * (I_load - isense)
-          _ = phi m186c_vKelvinHi - phi m186c_vKelvinLo := h_ref_eq.symm
+          _ = phi cotsZob_vKelvinHi - phi cotsZob_vKelvinLo := h_ref_eq.symm
           _ = (r_sense_hi * isense + R_in * isense) + r_sense_lo * isense := by
             rw [hloop_pot, h_shi_eq, h_port_eq, h_slo_eq]
           _ = ((R_in + r_sense_hi) + r_sense_lo) * isense := by
@@ -4131,11 +4131,11 @@ theorem m186_kelvin_four_wire_sense_annihilates_arbitrary_lead_and_contact_resis
 
 /-- Receiver rail potential on a differential transmission / bridge rail carrying signal `v_sig`,
     supply ripple `dV_supply`, thermal offset `dV_therm`, and series trace drop `r_rail * i_rail`. -/
-def m186c_diffRailPotential {F : Type u} [OrderedField F]
+def cotsZob_diffRailPotential {F : Type u} [OrderedField F]
     (v_sig dV_supply dV_therm r_rail i_rail : F) : F :=
   ((v_sig + dV_supply) + dV_therm) - r_rail * i_rail
 
-/-- **Theorem 186.15 (`m186_symmetric_differential_pair_common_mode_parasitic_and_supply_rejection`)**:
+/-- **Theorem 186.15 (`cots_symmetric_differential_pair_common_mode_parasitic_and_supply_rejection`)**:
     **Balanced Differential Pair Common-Mode Annihilation & Exact Bilinear Mismatch Residual Theorem**:
     For a two-rail differential bridge / transmission pair `V_plus, V_minus`:
     1. **Exact Matched Common-Mode Cancellation**: when both rails carry arbitrary common-mode supply
@@ -4149,14 +4149,14 @@ def m186c_diffRailPotential {F : Type u} [OrderedField F]
        - `r_plus * I_plus - r_minus * I_minus = ((r_plus + r_minus) / 2) * (I_plus - I_minus) + (r_plus - r_minus) * ((I_plus + I_minus) / 2)`,
        - `r_plus * I_plus + r_minus * I_minus = ((r_plus + r_minus) * (I_plus + I_minus)) / 2 + ((r_plus - r_minus) * (I_plus - I_minus)) / 2`, and
        - `(V_plus - V_minus) - ((v_sig_plus - v_sig_minus) - r_minus * (I_plus - I_minus)) = (dV_supply_plus - dV_supply_minus) + (dV_therm_plus - dV_therm_minus) - (((r_plus - r_minus) * (I_plus - I_minus)) / 2 + ((r_plus - r_minus) * (I_plus + I_minus)) / 2)`. -/
-theorem m186_symmetric_differential_pair_common_mode_parasitic_and_supply_rejection
+theorem cots_symmetric_differential_pair_common_mode_parasitic_and_supply_rejection
     {F : Type u} [OrderedField F] :
     (∀ (v_cm dV_supply dV_therm r_trace I_cm : F),
-      m186c_diffRailPotential v_cm dV_supply dV_therm r_trace I_cm -
-        m186c_diffRailPotential v_cm dV_supply dV_therm r_trace I_cm = 0) ∧
+      cotsZob_diffRailPotential v_cm dV_supply dV_therm r_trace I_cm -
+        cotsZob_diffRailPotential v_cm dV_supply dV_therm r_trace I_cm = 0) ∧
     (∀ (v_sig_plus v_sig_minus dV_supply dV_therm r_trace I_cm I_dm : F),
-      m186c_diffRailPotential v_sig_plus dV_supply dV_therm r_trace (I_cm + I_dm) -
-        m186c_diffRailPotential v_sig_minus dV_supply dV_therm r_trace (I_cm - I_dm) =
+      cotsZob_diffRailPotential v_sig_plus dV_supply dV_therm r_trace (I_cm + I_dm) -
+        cotsZob_diffRailPotential v_sig_minus dV_supply dV_therm r_trace (I_cm - I_dm) =
       (v_sig_plus - v_sig_minus) - ((2 : F) * r_trace) * I_dm) ∧
     (∀ (r_plus r_minus I_plus I_minus : F),
       r_plus * I_plus - r_minus * I_minus =
@@ -4171,8 +4171,8 @@ theorem m186_symmetric_differential_pair_common_mode_parasitic_and_supply_reject
         ((r_plus - r_minus) * (I_plus - I_minus)) / (2 : F)) ∧
     (∀ (v_sig_plus v_sig_minus dV_supply_plus dV_supply_minus
         dV_therm_plus dV_therm_minus r_plus r_minus I_plus I_minus : F),
-      let V_plus := m186c_diffRailPotential v_sig_plus dV_supply_plus dV_therm_plus r_plus I_plus
-      let V_minus := m186c_diffRailPotential v_sig_minus dV_supply_minus dV_therm_minus r_minus I_minus
+      let V_plus := cotsZob_diffRailPotential v_sig_plus dV_supply_plus dV_therm_plus r_plus I_plus
+      let V_minus := cotsZob_diffRailPotential v_sig_minus dV_supply_minus dV_therm_minus r_minus I_minus
       (V_plus - V_minus) - ((v_sig_plus - v_sig_minus) - r_minus * (I_plus - I_minus)) =
         (dV_supply_plus - dV_supply_minus) + (dV_therm_plus - dV_therm_minus) -
         (((r_plus - r_minus) * (I_plus - I_minus)) / (2 : F) +
@@ -4217,7 +4217,7 @@ theorem m186_symmetric_differential_pair_common_mode_parasitic_and_supply_reject
                 rw [sub_eq_add_neg, add_comm I_plus I_minus, add_assoc]
               _ = I_plus + I_plus := by
                 rw [← add_assoc (-I_minus) I_minus I_plus, neg_add_cancel, zero_add]
-              _ = (2 : F) * I_plus := (_root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul I_plus).symm
+              _ = (2 : F) * I_plus := (_root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul I_plus).symm
           rw [hI]
         _ = (2 : F) * ((r_plus - r_minus) * I_plus) := by
           rw [← mul_assoc (r_plus - r_minus) 2 I_plus,
@@ -4234,7 +4234,7 @@ theorem m186_symmetric_differential_pair_common_mode_parasitic_and_supply_reject
   · intro v_cm dV_supply dV_therm r_trace I_cm
     exact sub_self _
   · intro v_sig_plus v_sig_minus dV_supply dV_therm r_trace I_cm I_dm
-    unfold m186c_diffRailPotential
+    unfold cotsZob_diffRailPotential
     have h_cancel_add : ∀ x y c : F, (x + c) - (y + c) = x - y := by
       intro x y c
       calc (x + c) - (y + c)
@@ -4259,7 +4259,7 @@ theorem m186_symmetric_differential_pair_common_mode_parasitic_and_supply_reject
       calc r_trace * (I_cm + I_dm) - r_trace * (I_cm - I_dm)
         _ = r_trace * ((I_cm + I_dm) - (I_cm - I_dm)) := (mul_sub r_trace _ _).symm
         _ = r_trace * (I_dm + I_dm) := by rw [hdm2]
-        _ = r_trace * ((2 : F) * I_dm) := by rw [← _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul I_dm]
+        _ = r_trace * ((2 : F) * I_dm) := by rw [← _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul I_dm]
         _ = ((2 : F) * r_trace) * I_dm := by
           rw [← mul_assoc r_trace 2 I_dm, mul_comm r_trace 2]
     rw [h_sub_sub_comm, h_sig_only, h_trace_diff]
@@ -4268,7 +4268,7 @@ theorem m186_symmetric_differential_pair_common_mode_parasitic_and_supply_reject
     · apply NonOrderedField.eq_of_mul_left_cancel h2_ne
       calc (2 : F) * (r_plus * I_plus - r_minus * I_minus)
         _ = (r_plus * I_plus - r_minus * I_minus) + (r_plus * I_plus - r_minus * I_minus) :=
-          _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul _
+          _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul _
         _ = ((r_plus + r_minus) * (I_plus - I_minus)) +
             ((r_plus - r_minus) * (I_plus + I_minus)) := by
           have hrhs :
@@ -4322,7 +4322,7 @@ theorem m186_symmetric_differential_pair_common_mode_parasitic_and_supply_reject
     · apply NonOrderedField.eq_of_mul_left_cancel h2_ne
       calc (2 : F) * (r_plus * I_plus + r_minus * I_minus)
         _ = (r_plus * I_plus + r_minus * I_minus) + (r_plus * I_plus + r_minus * I_minus) :=
-          _root_.AxiomaticCircuits.shared_190_p03_m176_nof_two_mul _
+          _root_.AxiomaticCircuits.shared_190_p03_nofOsc_nof_two_mul _
         _ = ((r_plus + r_minus) * (I_plus + I_minus)) +
             ((r_plus - r_minus) * (I_plus - I_minus)) := by
           have hrhs :
@@ -4457,68 +4457,68 @@ theorem shared_370_p186d_nof_cancel_factor_div_denom {K : Type u} [NonOrderedFie
 
 /-- The **Weil Second-Order Jet Carrier** `J²(K) = K[ε] / (ε³)` over any `[NonOrderedField K]`,
     unified onto `FieldLean.Core.UJet2 K`. -/
-abbrev m186d_Jet2 (K : Type u) : Type u := FieldLean.Core.UJet2 K
+abbrev cotsJet_Jet2 (K : Type u) : Type u := FieldLean.Core.UJet2 K
 
-abbrev m186d_Jet2.mk {K : Type u} (val d1 d2 : K) : m186d_Jet2 K := FieldLean.Core.UJet2.mk val d1 d2
+abbrev cotsJet_Jet2.mk {K : Type u} (val d1 d2 : K) : cotsJet_Jet2 K := FieldLean.Core.UJet2.mk val d1 d2
 
-/-- Additive identity `(0, 0, 0)` in `m186d_Jet2 K`. -/
-def m186d_zeroJet2 {K : Type u} [NonOrderedField K] : m186d_Jet2 K :=
+/-- Additive identity `(0, 0, 0)` in `cotsJet_Jet2 K`. -/
+def cotsJet_zeroJet2 {K : Type u} [NonOrderedField K] : cotsJet_Jet2 K :=
   ⟨0, 0, 0⟩
 
-/-- Multiplicative identity `(1, 0, 0)` in `m186d_Jet2 K`. -/
-def m186d_oneJet2 {K : Type u} [NonOrderedField K] : m186d_Jet2 K :=
+/-- Multiplicative identity `(1, 0, 0)` in `cotsJet_Jet2 K`. -/
+def cotsJet_oneJet2 {K : Type u} [NonOrderedField K] : cotsJet_Jet2 K :=
   ⟨1, 0, 0⟩
 
-/-- Constant scalar embedding `c ↦ (c, 0, 0)` into `m186d_Jet2 K`. -/
-def m186d_constJet2 {K : Type u} [NonOrderedField K] (c : K) : m186d_Jet2 K :=
+/-- Constant scalar embedding `c ↦ (c, 0, 0)` into `cotsJet_Jet2 K`. -/
+def cotsJet_constJet2 {K : Type u} [NonOrderedField K] (c : K) : cotsJet_Jet2 K :=
   ⟨c, 0, 0⟩
 
 /-- Nilpotent first-order tolerance generator `ε = (0, 1, 0)` (`ε³ = 0`). -/
-def m186d_epsJet2 {K : Type u} [NonOrderedField K] : m186d_Jet2 K :=
+def cotsJet_epsJet2 {K : Type u} [NonOrderedField K] : cotsJet_Jet2 K :=
   ⟨0, 1, 0⟩
 
-/-- Addition in `m186d_Jet2 K`. -/
-def m186d_addJet2 {K : Type u} [NonOrderedField K] (x y : m186d_Jet2 K) : m186d_Jet2 K :=
+/-- Addition in `cotsJet_Jet2 K`. -/
+def cotsJet_addJet2 {K : Type u} [NonOrderedField K] (x y : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
   ⟨x.val + y.val, x.d1 + y.d1, x.d2 + y.d2⟩
 
-/-- Negation in `m186d_Jet2 K`. -/
-def m186d_negJet2 {K : Type u} [NonOrderedField K] (x : m186d_Jet2 K) : m186d_Jet2 K :=
+/-- Negation in `cotsJet_Jet2 K`. -/
+def cotsJet_negJet2 {K : Type u} [NonOrderedField K] (x : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
   ⟨-x.val, -x.d1, -x.d2⟩
 
-/-- Subtraction in `m186d_Jet2 K`. -/
-def m186d_subJet2 {K : Type u} [NonOrderedField K] (x y : m186d_Jet2 K) : m186d_Jet2 K :=
+/-- Subtraction in `cotsJet_Jet2 K`. -/
+def cotsJet_subJet2 {K : Type u} [NonOrderedField K] (x y : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
   ⟨x.val - y.val, x.d1 - y.d1, x.d2 - y.d2⟩
 
 /-- Truncated Cauchy product `(a0, a1, a2) * (b0, b1, b2) = (a0*b0, a0*b1 + a1*b0, a0*b2 + a1*b1 + a2*b0)`
-    modulo `ε³ = 0` in `m186d_Jet2 K`. -/
-def m186d_mulJet2 {K : Type u} [NonOrderedField K] (x y : m186d_Jet2 K) : m186d_Jet2 K :=
+    modulo `ε³ = 0` in `cotsJet_Jet2 K`. -/
+def cotsJet_mulJet2 {K : Type u} [NonOrderedField K] (x y : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
   ⟨x.val * y.val,
    x.val * y.d1 + x.d1 * y.val,
    (x.val * y.d2 + x.d1 * y.d1) + x.d2 * y.val⟩
 
-/-- Squaring `x ↦ x * x` in `m186d_Jet2 K`. -/
-def m186d_sqJet2 {K : Type u} [NonOrderedField K] (x : m186d_Jet2 K) : m186d_Jet2 K :=
-  m186d_mulJet2 x x
+/-- Squaring `x ↦ x * x` in `cotsJet_Jet2 K`. -/
+def cotsJet_sqJet2 {K : Type u} [NonOrderedField K] (x : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
+  cotsJet_mulJet2 x x
 
-/-- Closed-form unit reciprocal `(1/a0, -a1/a0², (a1² - a0*a2)/a0³)` for `a0 ≠ 0` in `m186d_Jet2 K`. -/
-def m186d_invJet2 {K : Type u} [NonOrderedField K] (x : m186d_Jet2 K) : m186d_Jet2 K :=
+/-- Closed-form unit reciprocal `(1/a0, -a1/a0², (a1² - a0*a2)/a0³)` for `a0 ≠ 0` in `cotsJet_Jet2 K`. -/
+def cotsJet_invJet2 {K : Type u} [NonOrderedField K] (x : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
   ⟨(1 : K) / x.val,
    (-x.d1) / NonOrderedField.sq x.val,
    (NonOrderedField.sq x.d1 - x.val * x.d2) / (x.val * NonOrderedField.sq x.val)⟩
 
-/-- Division `x / y = x * invJet2 y` in `m186d_Jet2 K`. -/
-def m186d_divJet2 {K : Type u} [NonOrderedField K] (x y : m186d_Jet2 K) : m186d_Jet2 K :=
-  m186d_mulJet2 x (m186d_invJet2 y)
+/-- Division `x / y = x * invJet2 y` in `cotsJet_Jet2 K`. -/
+def cotsJet_divJet2 {K : Type u} [NonOrderedField K] (x y : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
+  cotsJet_mulJet2 x (cotsJet_invJet2 y)
 
 /-- Conjugate-matched normalized power transfer 2-jet functional `f(u) = (4 * u) / (1 + u)²`. -/
-def m186d_powerMatchJet2 {K : Type u} [NonOrderedField K] (u : m186d_Jet2 K) : m186d_Jet2 K :=
-  m186d_divJet2
-    (m186d_mulJet2 (m186d_constJet2 4) u)
-    (m186d_sqJet2 (m186d_addJet2 m186d_oneJet2 u))
+def cotsJet_powerMatchJet2 {K : Type u} [NonOrderedField K] (u : cotsJet_Jet2 K) : cotsJet_Jet2 K :=
+  cotsJet_divJet2
+    (cotsJet_mulJet2 (cotsJet_constJet2 4) u)
+    (cotsJet_sqJet2 (cotsJet_addJet2 cotsJet_oneJet2 u))
 
 private theorem p186d_jet2_mul_comm {K : Type u} [NonOrderedField K]
-    (x y : m186d_Jet2 K) :
-    m186d_mulJet2 x y = m186d_mulJet2 y x := by
+    (x y : cotsJet_Jet2 K) :
+    cotsJet_mulJet2 x y = cotsJet_mulJet2 y x := by
   apply _root_.FieldLean.Core.UJet2.ext
   · exact NonOrderedField.mul_comm x.val y.val
   · calc x.val * y.d1 + x.d1 * y.val
@@ -4538,8 +4538,8 @@ private theorem p186d_jet2_mul_comm {K : Type u} [NonOrderedField K]
             NonOrderedField.mul_comm x.val y.d2]
 
 private theorem p186d_jet2_mul_assoc {K : Type u} [NonOrderedField K]
-    (x y z : m186d_Jet2 K) :
-    m186d_mulJet2 (m186d_mulJet2 x y) z = m186d_mulJet2 x (m186d_mulJet2 y z) := by
+    (x y z : cotsJet_Jet2 K) :
+    cotsJet_mulJet2 (cotsJet_mulJet2 x y) z = cotsJet_mulJet2 x (cotsJet_mulJet2 y z) := by
   apply _root_.FieldLean.Core.UJet2.ext
   · exact NonOrderedField.mul_assoc x.val y.val z.val
   · calc (x.val * y.val) * z.d1 + (x.val * y.d1 + x.d1 * y.val) * z.val
@@ -4585,8 +4585,8 @@ private theorem p186d_jet2_mul_assoc {K : Type u} [NonOrderedField K]
             ← NonOrderedField.left_distrib x.val (y.val * z.d2 + y.d1 * z.d1) (y.d2 * z.val),
             ← NonOrderedField.left_distrib x.d1 (y.val * z.d1) (y.d1 * z.val)]
 
-private theorem p186d_jet2_one_mul {K : Type u} [NonOrderedField K] (x : m186d_Jet2 K) :
-    m186d_mulJet2 m186d_oneJet2 x = x := by
+private theorem p186d_jet2_one_mul {K : Type u} [NonOrderedField K] (x : cotsJet_Jet2 K) :
+    cotsJet_mulJet2 cotsJet_oneJet2 x = x := by
   apply _root_.FieldLean.Core.UJet2.ext
   · exact _root_.AxiomaticCircuits.one_mul x.val
   · change (1 : K) * x.d1 + (0 : K) * x.val = x.d1
@@ -4595,15 +4595,15 @@ private theorem p186d_jet2_one_mul {K : Type u} [NonOrderedField K] (x : m186d_J
     rw [_root_.AxiomaticCircuits.one_mul, NonOrderedField.zero_mul, NonOrderedField.zero_mul,
         _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
 
-private theorem p186d_jet2_mul_one {K : Type u} [NonOrderedField K] (x : m186d_Jet2 K) :
-    m186d_mulJet2 x m186d_oneJet2 = x := by
+private theorem p186d_jet2_mul_one {K : Type u} [NonOrderedField K] (x : cotsJet_Jet2 K) :
+    cotsJet_mulJet2 x cotsJet_oneJet2 = x := by
   rw [p186d_jet2_mul_comm]
   exact p186d_jet2_one_mul x
 
 private theorem p186d_jet2_left_distrib {K : Type u} [NonOrderedField K]
-    (x y z : m186d_Jet2 K) :
-    m186d_mulJet2 x (m186d_addJet2 y z) =
-      m186d_addJet2 (m186d_mulJet2 x y) (m186d_mulJet2 x z) := by
+    (x y z : cotsJet_Jet2 K) :
+    cotsJet_mulJet2 x (cotsJet_addJet2 y z) =
+      cotsJet_addJet2 (cotsJet_mulJet2 x y) (cotsJet_mulJet2 x z) := by
   apply _root_.FieldLean.Core.UJet2.ext
   · exact NonOrderedField.left_distrib x.val y.val z.val
   · change x.val * (y.d1 + z.d1) + x.d1 * (y.val + z.val) =
@@ -4621,23 +4621,23 @@ private theorem p186d_jet2_left_distrib {K : Type u} [NonOrderedField K]
         NonOrderedField.add_add_add_comm]
 
 private theorem p186d_jet2_right_distrib {K : Type u} [NonOrderedField K]
-    (x y z : m186d_Jet2 K) :
-    m186d_mulJet2 (m186d_addJet2 x y) z =
-      m186d_addJet2 (m186d_mulJet2 x z) (m186d_mulJet2 y z) := by
-  rw [p186d_jet2_mul_comm (m186d_addJet2 x y) z,
+    (x y z : cotsJet_Jet2 K) :
+    cotsJet_mulJet2 (cotsJet_addJet2 x y) z =
+      cotsJet_addJet2 (cotsJet_mulJet2 x z) (cotsJet_mulJet2 y z) := by
+  rw [p186d_jet2_mul_comm (cotsJet_addJet2 x y) z,
       p186d_jet2_left_distrib z x y,
       p186d_jet2_mul_comm z x,
       p186d_jet2_mul_comm z y]
 
-/-- Commutative unital ring structure `m177_CommRingCore (m186d_Jet2 K)` on the Weil 2-Jet Algebra. -/
-def m186d_jet2CommRingCore (K : Type u) [NonOrderedField K] :
-    m177_CommRingCore (m186d_Jet2 K) where
-  zero := m186d_zeroJet2
-  one := m186d_oneJet2
-  add := m186d_addJet2
-  neg := m186d_negJet2
-  sub := m186d_subJet2
-  mul := m186d_mulJet2
+/-- Commutative unital ring structure `smc_CommRingCore (cotsJet_Jet2 K)` on the Weil 2-Jet Algebra. -/
+def cotsJet_jet2CommRingCore (K : Type u) [NonOrderedField K] :
+    smc_CommRingCore (cotsJet_Jet2 K) where
+  zero := cotsJet_zeroJet2
+  one := cotsJet_oneJet2
+  add := cotsJet_addJet2
+  neg := cotsJet_negJet2
+  sub := cotsJet_subJet2
+  mul := cotsJet_mulJet2
   sub_def := fun a b => by
     apply _root_.FieldLean.Core.UJet2.ext
     · exact NonOrderedField.sub_def a.val b.val
@@ -4681,9 +4681,9 @@ def m186d_jet2CommRingCore (K : Type u) [NonOrderedField K] :
   right_distrib := p186d_jet2_right_distrib
 
 /-- Unital ring homomorphism `constJet2 : K → J²(K)` embedding scalars into constant 2-jets. -/
-def m186d_constJet2RingHom (K : Type u) [NonOrderedField K] :
-    m177_RingHom (m177_nonOrderedToCommRingCore K) (m186d_jet2CommRingCore K) where
-  toFun := m186d_constJet2
+def cotsJet_constJet2RingHom (K : Type u) [NonOrderedField K] :
+    smc_RingHom (smc_nonOrderedToCommRingCore K) (cotsJet_jet2CommRingCore K) where
+  toFun := cotsJet_constJet2
   map_zero := rfl
   map_one := rfl
   map_add := fun _a _b => by
@@ -4701,8 +4701,8 @@ def m186d_constJet2RingHom (K : Type u) [NonOrderedField K] :
           NonOrderedField.zero_mul b, _root_.AxiomaticCircuits.add_zero, _root_.AxiomaticCircuits.add_zero]
 
 /-- Unital ring homomorphism `val : J²(K) → K` projecting any 2-jet onto its nominal basepoint value. -/
-def m186d_valJet2RingHom (K : Type u) [NonOrderedField K] :
-    m177_RingHom (m186d_jet2CommRingCore K) (m177_nonOrderedToCommRingCore K) where
+def cotsJet_valJet2RingHom (K : Type u) [NonOrderedField K] :
+    smc_RingHom (cotsJet_jet2CommRingCore K) (smc_nonOrderedToCommRingCore K) where
   toFun := FieldLean.Core.UJet2.val
   map_zero := rfl
   map_one := rfl
@@ -4710,8 +4710,8 @@ def m186d_valJet2RingHom (K : Type u) [NonOrderedField K] :
   map_mul := fun _a _b => rfl
 
 theorem _root_.AxiomaticCircuits.lift01_jet2_mul_inv_cancel {K : Type u} [NonOrderedField K]
-    {x : m186d_Jet2 K} (hx : x.val ≠ 0) :
-    m186d_mulJet2 x (m186d_invJet2 x) = m186d_oneJet2 := by
+    {x : cotsJet_Jet2 K} (hx : x.val ≠ 0) :
+    cotsJet_mulJet2 x (cotsJet_invJet2 x) = cotsJet_oneJet2 := by
   have hsq : NonOrderedField.sq x.val ≠ 0 := NonOrderedField.mul_ne_zero hx hx
   apply _root_.FieldLean.Core.UJet2.ext
   · change x.val * ((1 : K) / x.val) = 1
@@ -4761,29 +4761,29 @@ theorem _root_.AxiomaticCircuits.lift01_jet2_mul_inv_cancel {K : Type u} [NonOrd
 
 /-- **`T186.16` — Weil Second-Order Jet Ring Homomorphism & Stationary-Point Zero First-Order Sensitivity**:
     Over any `[NonOrderedField K]`:
-    (a) `m186d_Jet2 K` forms a commutative unital ring (`m186d_jet2CommRingCore K`) equipped with unital
+    (a) `cotsJet_Jet2 K` forms a commutative unital ring (`cotsJet_jet2CommRingCore K`) equipped with unital
         ring homomorphisms `constJet2 : K → J²(K)` and `val : J²(K) → K` (`val (constJet2 c) = c`),
         nilpotent generator `ε³ = 0`, and two-sided unit inverse `x * invJet2 x = 1` for `x.val ≠ 0`;
     (b) Evaluating the conjugate-matched normalized power transfer functional `f(u) = (4 * u) / (1 + u)²`
         at the nominal match 2-jet `u = 1 + ε = (1, 1, 0)` (whenever `(2 : K) ≠ 0`) yields the exact 2-jet
         `(1, 0, -(1/4))` — **nominal peak `val = 1`, exact zero first-order tolerance derivative `d1 = 0`,
         and exact quadratic curvature `d2 = -(1/4)`**! -/
-theorem m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity
+theorem cots_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_sensitivity
     {K : Type u} [NonOrderedField K] :
-    (∀ c : K, (m186d_valJet2RingHom K).toFun ((m186d_constJet2RingHom K).toFun c) = c) ∧
-    (m186d_mulJet2 (m186d_mulJet2 (m186d_epsJet2 (K := K)) m186d_epsJet2) m186d_epsJet2 =
-      m186d_zeroJet2) ∧
-    (∀ x y z : m186d_Jet2 K,
-      m186d_mulJet2 x y = m186d_mulJet2 y x ∧
-      m186d_mulJet2 (m186d_mulJet2 x y) z = m186d_mulJet2 x (m186d_mulJet2 y z) ∧
-      m186d_mulJet2 x (m186d_addJet2 y z) =
-        m186d_addJet2 (m186d_mulJet2 x y) (m186d_mulJet2 x z)) ∧
-    (∀ x : m186d_Jet2 K, x.val ≠ 0 →
-      m186d_mulJet2 x (m186d_invJet2 x) = m186d_oneJet2 ∧
-      m186d_mulJet2 (m186d_invJet2 x) x = m186d_oneJet2) ∧
+    (∀ c : K, (cotsJet_valJet2RingHom K).toFun ((cotsJet_constJet2RingHom K).toFun c) = c) ∧
+    (cotsJet_mulJet2 (cotsJet_mulJet2 (cotsJet_epsJet2 (K := K)) cotsJet_epsJet2) cotsJet_epsJet2 =
+      cotsJet_zeroJet2) ∧
+    (∀ x y z : cotsJet_Jet2 K,
+      cotsJet_mulJet2 x y = cotsJet_mulJet2 y x ∧
+      cotsJet_mulJet2 (cotsJet_mulJet2 x y) z = cotsJet_mulJet2 x (cotsJet_mulJet2 y z) ∧
+      cotsJet_mulJet2 x (cotsJet_addJet2 y z) =
+        cotsJet_addJet2 (cotsJet_mulJet2 x y) (cotsJet_mulJet2 x z)) ∧
+    (∀ x : cotsJet_Jet2 K, x.val ≠ 0 →
+      cotsJet_mulJet2 x (cotsJet_invJet2 x) = cotsJet_oneJet2 ∧
+      cotsJet_mulJet2 (cotsJet_invJet2 x) x = cotsJet_oneJet2) ∧
     ((2 : K) ≠ 0 →
-      m186d_powerMatchJet2 (⟨(1 : K), 1, 0⟩ : m186d_Jet2 K) = ⟨(1 : K), 0, -((1 : K) / 4)⟩ ∧
-      (m186d_powerMatchJet2 (⟨(1 : K), 1, 0⟩ : m186d_Jet2 K)).d1 = 0) := by
+      cotsJet_powerMatchJet2 (⟨(1 : K), 1, 0⟩ : cotsJet_Jet2 K) = ⟨(1 : K), 0, -((1 : K) / 4)⟩ ∧
+      (cotsJet_powerMatchJet2 (⟨(1 : K), 1, 0⟩ : cotsJet_Jet2 K)).d1 = 0) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro _c
     rfl
@@ -4803,7 +4803,7 @@ theorem m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_s
   · intro x y z
     exact ⟨p186d_jet2_mul_comm x y, p186d_jet2_mul_assoc x y z, p186d_jet2_left_distrib x y z⟩
   · intro x hx
-    have hr : m186d_mulJet2 x (m186d_invJet2 x) = m186d_oneJet2 :=
+    have hr : cotsJet_mulJet2 x (cotsJet_invJet2 x) = cotsJet_oneJet2 :=
       (fun {_dx0} [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.lift01_jet2_mul_inv_cancel _dx0 _dx1 _dx2 _dx3) x hx
     refine ⟨hr, ?_⟩
     rw [p186d_jet2_mul_comm]
@@ -4815,10 +4815,10 @@ theorem m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_s
     have h4 : (4 : K) ≠ 0 := by
       rw [← h22_eq_4]
       exact NonOrderedField.mul_ne_zero h2 h2
-    let u : m186d_Jet2 K := ⟨1, 1, 0⟩
-    let num : m186d_Jet2 K := m186d_mulJet2 (m186d_constJet2 4) u
-    let den : m186d_Jet2 K := m186d_sqJet2 (m186d_addJet2 m186d_oneJet2 u)
-    let target : m186d_Jet2 K := ⟨1, 0, -((1 : K) / 4)⟩
+    let u : cotsJet_Jet2 K := ⟨1, 1, 0⟩
+    let num : cotsJet_Jet2 K := cotsJet_mulJet2 (cotsJet_constJet2 4) u
+    let den : cotsJet_Jet2 K := cotsJet_sqJet2 (cotsJet_addJet2 cotsJet_oneJet2 u)
+    let target : cotsJet_Jet2 K := ⟨1, 0, -((1 : K) / 4)⟩
     have h_num : num = ⟨4, 4, 0⟩ := by
       apply _root_.FieldLean.Core.UJet2.ext
       · exact _root_.AxiomaticCircuits.mul_one 4
@@ -4842,7 +4842,7 @@ theorem m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_s
     have h_den_val : den.val ≠ 0 := by
       rw [h_den]
       exact h4
-    have h_prod : m186d_mulJet2 den target = num := by
+    have h_prod : cotsJet_mulJet2 den target = num := by
       rw [h_den, h_num]
       apply _root_.FieldLean.Core.UJet2.ext
       · exact _root_.AxiomaticCircuits.mul_one 4
@@ -4853,16 +4853,16 @@ theorem m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_s
           rw [NonOrderedField.mul_neg, NonOrderedField.mul_div_cancel_left 1 h4]
         rw [h4inv, NonOrderedField.mul_zero, _root_.AxiomaticCircuits.add_zero,
             _root_.AxiomaticCircuits.mul_one, _root_.AxiomaticCircuits.neg_add_cancel]
-    have h_eval : m186d_powerMatchJet2 u = target := by
-      change m186d_mulJet2 num (m186d_invJet2 den) = target
-      calc m186d_mulJet2 num (m186d_invJet2 den)
-        _ = m186d_mulJet2 (m186d_mulJet2 den target) (m186d_invJet2 den) := by
+    have h_eval : cotsJet_powerMatchJet2 u = target := by
+      change cotsJet_mulJet2 num (cotsJet_invJet2 den) = target
+      calc cotsJet_mulJet2 num (cotsJet_invJet2 den)
+        _ = cotsJet_mulJet2 (cotsJet_mulJet2 den target) (cotsJet_invJet2 den) := by
           rw [← h_prod]
-        _ = m186d_mulJet2 (m186d_mulJet2 target den) (m186d_invJet2 den) := by
+        _ = cotsJet_mulJet2 (cotsJet_mulJet2 target den) (cotsJet_invJet2 den) := by
           rw [p186d_jet2_mul_comm den target]
-        _ = m186d_mulJet2 target (m186d_mulJet2 den (m186d_invJet2 den)) :=
-          p186d_jet2_mul_assoc target den (m186d_invJet2 den)
-        _ = m186d_mulJet2 target m186d_oneJet2 := by
+        _ = cotsJet_mulJet2 target (cotsJet_mulJet2 den (cotsJet_invJet2 den)) :=
+          p186d_jet2_mul_assoc target den (cotsJet_invJet2 den)
+        _ = cotsJet_mulJet2 target cotsJet_oneJet2 := by
           rw [(fun {_dx0} [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.lift01_jet2_mul_inv_cancel _dx0 _dx1 _dx2 _dx3) den h_den_val]
         _ = target := p186d_jet2_mul_one target
     refine ⟨h_eval, ?_⟩
@@ -4896,52 +4896,52 @@ theorem m186_weil_2jet_ring_homomorphism_and_stationary_point_zero_first_order_s
 /-! ### Section D.3: Non-Asymptotic `84×` Cheap-Stock Quadratic Power Shielding (`T186.17`) -/
 
 /-- Exact normalized load-power ratio `P(δ) / P_max = (4 * (1 + δ)) / (2 + δ)²`. -/
-def m186d_normPowerTransfer {F : Type u} [OrderedField F] (δ : F) : F :=
+def cotsJet_normPowerTransfer {F : Type u} [OrderedField F] (δ : F) : F :=
   ((4 : F) * ((1 : F) + δ)) / sq ((2 : F) + δ)
 
 /-- Physical delivered load power `P(Vs, Rs, RL) = RL * (Vs / (Rs + RL))²`. -/
-def m186d_deliveredPower {F : Type u} [OrderedField F] (Vs Rs RL : F) : F :=
+def cotsJet_deliveredPower {F : Type u} [OrderedField F] (Vs Rs RL : F) : F :=
   RL * sq (Vs / (Rs + RL))
 
 /-- Available conjugate-matched maximum power `P_max(Vs, Rs) = Vs² / (4 * Rs)`. -/
-def m186d_matchedMaxPower {F : Type u} [OrderedField F] (Vs Rs : F) : F :=
+def cotsJet_matchedMaxPower {F : Type u} [OrderedField F] (Vs Rs : F) : F :=
   sq Vs / ((4 : F) * Rs)
 
 /-- Canonical `10 : F` built without extra `OfNat` instances: `2 * (4 + 1)`. -/
-def m186d_ten {F : Type u} [OrderedField F] : F :=
+def cotsJet_ten {F : Type u} [OrderedField F] : F :=
   (2 : F) * ((4 : F) + 1)
 
 /-- Canonical `20 : F` built without extra `OfNat` instances: `4 * (4 + 1)`. -/
-def m186d_twenty {F : Type u} [OrderedField F] : F :=
+def cotsJet_twenty {F : Type u} [OrderedField F] : F :=
   (4 : F) * ((4 : F) + 1)
 
 /-- Canonical `1681 : F = 41² = (2 * 20 + 1)²` (`±5%` exact denominator). -/
-def m186d_c1681 {F : Type u} [OrderedField F] : F :=
-  sq ((2 : F) * m186d_twenty + 1)
+def cotsJet_c1681 {F : Type u} [OrderedField F] : F :=
+  sq ((2 : F) * cotsJet_twenty + 1)
 
 /-- Canonical `1600 : F = 40² = (2 * 20)²`. -/
-def m186d_c1600 {F : Type u} [OrderedField F] : F :=
-  sq ((2 : F) * m186d_twenty)
+def cotsJet_c1600 {F : Type u} [OrderedField F] : F :=
+  sq ((2 : F) * cotsJet_twenty)
 
 /-- Canonical `1000 : F = 10 * 10²` (`0.1%` precision parts denominator `1 / 1000`). -/
-def m186d_c1000 {F : Type u} [OrderedField F] : F :=
-  m186d_ten * sq m186d_ten
+def cotsJet_c1000 {F : Type u} [OrderedField F] : F :=
+  cotsJet_ten * sq cotsJet_ten
 
 /-- Canonical `441 : F = 21² = (2 * 10 + 1)²` (`±10%` exact denominator). -/
-def m186d_c441 {F : Type u} [OrderedField F] : F :=
-  sq ((2 : F) * m186d_ten + 1)
+def cotsJet_c441 {F : Type u} [OrderedField F] : F :=
+  sq ((2 : F) * cotsJet_ten + 1)
 
 /-- Canonical `400 : F = 20²`. -/
-def m186d_c400 {F : Type u} [OrderedField F] : F :=
-  sq m186d_twenty
+def cotsJet_c400 {F : Type u} [OrderedField F] : F :=
+  sq cotsJet_twenty
 
 /-- Canonical `84 : F = 4 * 20 + 4` (`> 84×` suppression threshold for `±5%` stock). -/
-def m186d_eightyFour {F : Type u} [OrderedField F] : F :=
-  (4 : F) * m186d_twenty + 4
+def cotsJet_eightyFour {F : Type u} [OrderedField F] : F :=
+  (4 : F) * cotsJet_twenty + 4
 
 /-- Canonical `44 : F = 2 * 20 + 4` (`> 44×` suppression threshold for `±10%` stock). -/
-def m186d_fortyFour {F : Type u} [OrderedField F] : F :=
-  (2 : F) * m186d_twenty + 4
+def cotsJet_fortyFour {F : Type u} [OrderedField F] : F :=
+  (2 : F) * cotsJet_twenty + 4
 
 private theorem p186d_sq_two_add_sub_sq {F : Type u} [OrderedField F] (δ : F) :
     sq ((2 : F) + δ) - sq δ = (4 : F) * ((1 : F) + δ) := by
@@ -4964,7 +4964,7 @@ private theorem p186d_sq_two_add_sub_sq {F : Type u} [OrderedField F] (δ : F) :
 
 private theorem p186d_reciprocal_tolerance_error_identity {F : Type u} [OrderedField F]
     {N : F} (hN : (0 : F) < N) :
-    (1 : F) - m186d_normPowerTransfer ((1 : F) / N) =
+    (1 : F) - cotsJet_normPowerTransfer ((1 : F) / N) =
       (1 : F) / sq ((2 : F) * N + 1) ∧
     ((1 : F) / N) / ((1 : F) / sq ((2 : F) * N + 1)) > (4 : F) * N + 4 := by
   have hN_ne : N ≠ 0 := ne_of_gt hN
@@ -4984,9 +4984,9 @@ private theorem p186d_reciprocal_tolerance_error_identity {F : Type u} [OrderedF
   have h_sq_den_ne : sq ((2 : F) + (1 : F) / N) ≠ 0 :=
     NonOrderedField.mul_ne_zero h_den_ne h_den_ne
   have h_norm_sub :
-      (1 : F) - m186d_normPowerTransfer ((1 : F) / N) =
+      (1 : F) - cotsJet_normPowerTransfer ((1 : F) / N) =
         sq ((1 : F) / N) / sq ((2 : F) + (1 : F) / N) := by
-    unfold m186d_normPowerTransfer
+    unfold cotsJet_normPowerTransfer
     have h1 : (1 : F) = sq ((2 : F) + (1 : F) / N) / sq ((2 : F) + (1 : F) / N) :=
       (_root_.AxiomaticCircuits.NonOrderedField.div_self h_sq_den_ne).symm
     calc (1 : F) - ((4 : F) * ((1 : F) + (1 : F) / N)) / sq ((2 : F) + (1 : F) / N)
@@ -5077,34 +5077,34 @@ private theorem p186d_reciprocal_tolerance_error_identity {F : Type u} [OrderedF
     Over any `[OrderedField F]`, for any source voltage `Vs : F`, source resistance `Rs > 0`, and nominal
     matched cheap COTS stock load `RL = Rs * (1 + δ)` with `1 + δ > 0`:
     (a) Exact physical & normalized delivered power satisfies `2 + δ > 0`,
-        `P(Vs, Rs, Rs*(1+δ)) = P_max(Vs, Rs) * m186d_normPowerTransfer δ`, and
-        `m186d_normPowerTransfer δ = (4 * (1 + δ)) / (2 + δ)² = 1 - δ² / (2 + δ)²`;
-    (b) `m186d_normPowerTransfer δ ≤ 1` and `P(δ) ≤ P_max` globally, with `m186d_normPowerTransfer δ = 1 ↔ δ = 0`;
+        `P(Vs, Rs, Rs*(1+δ)) = P_max(Vs, Rs) * cotsJet_normPowerTransfer δ`, and
+        `cotsJet_normPowerTransfer δ = (4 * (1 + δ)) / (2 + δ)² = 1 - δ² / (2 + δ)²`;
+    (b) `cotsJet_normPowerTransfer δ ≤ 1` and `P(δ) ≤ P_max` globally, with `cotsJet_normPowerTransfer δ = 1 ↔ δ = 0`;
     (c) **Concrete `84.05×` & `44.1×` Cheap-Stock Precision Certificates**:
         - At `±5%` cheap COTS tolerance (`δ = 1 / 20`), exact relative power error is `1 / 1681`
           (`< 1 / 1600` and `< 1 / 1000`, outperforming unshielded `0.1%` precision parts out of the box
           with `> 84×` error suppression);
         - At `±10%` cheap COTS tolerance (`δ = 1 / 10`), exact relative power error is `1 / 441`
           (`< 1 / 400`, `> 44×` error suppression)! -/
-theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
+theorem cots_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
     {F : Type u} [OrderedField F] :
     (∀ (Vs Rs δ : F), (0 : F) < Rs → (0 : F) < (1 : F) + δ →
       (0 : F) < (2 : F) + δ ∧
-      m186d_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) =
-        m186d_matchedMaxPower Vs Rs * m186d_normPowerTransfer δ ∧
-      m186d_normPowerTransfer δ = (1 : F) - sq δ / sq ((2 : F) + δ) ∧
-      m186d_normPowerTransfer δ ≤ 1 ∧
-      m186d_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) ≤ m186d_matchedMaxPower Vs Rs ∧
-      (m186d_normPowerTransfer δ = 1 ↔ δ = 0)) ∧
-    ((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_twenty (F := F))) =
-        (1 : F) / m186d_c1681 ∧
-      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1600 ∧
-      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1000 ∧
-      ((1 : F) / (m186d_twenty (F := F))) / ((1 : F) / m186d_c1681) > m186d_eightyFour) ∧
-    ((1 : F) - m186d_normPowerTransfer ((1 : F) / (m186d_ten (F := F))) =
-        (1 : F) / m186d_c441 ∧
-      (1 : F) / (m186d_c441 (F := F)) < (1 : F) / m186d_c400 ∧
-      ((1 : F) / (m186d_ten (F := F))) / ((1 : F) / m186d_c441) > m186d_fortyFour) := by
+      cotsJet_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) =
+        cotsJet_matchedMaxPower Vs Rs * cotsJet_normPowerTransfer δ ∧
+      cotsJet_normPowerTransfer δ = (1 : F) - sq δ / sq ((2 : F) + δ) ∧
+      cotsJet_normPowerTransfer δ ≤ 1 ∧
+      cotsJet_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) ≤ cotsJet_matchedMaxPower Vs Rs ∧
+      (cotsJet_normPowerTransfer δ = 1 ↔ δ = 0)) ∧
+    ((1 : F) - cotsJet_normPowerTransfer ((1 : F) / (cotsJet_twenty (F := F))) =
+        (1 : F) / cotsJet_c1681 ∧
+      (1 : F) / (cotsJet_c1681 (F := F)) < (1 : F) / cotsJet_c1600 ∧
+      (1 : F) / (cotsJet_c1681 (F := F)) < (1 : F) / cotsJet_c1000 ∧
+      ((1 : F) / (cotsJet_twenty (F := F))) / ((1 : F) / cotsJet_c1681) > cotsJet_eightyFour) ∧
+    ((1 : F) - cotsJet_normPowerTransfer ((1 : F) / (cotsJet_ten (F := F))) =
+        (1 : F) / cotsJet_c441 ∧
+      (1 : F) / (cotsJet_c441 (F := F)) < (1 : F) / cotsJet_c400 ∧
+      ((1 : F) / (cotsJet_ten (F := F))) / ((1 : F) / cotsJet_c441) > cotsJet_fortyFour) := by
   refine ⟨?_, ?_, ?_⟩
   · intro Vs Rs δ hRs h1d
     have h2d_eq : (2 : F) + δ = (1 : F) + ((1 : F) + δ) :=
@@ -5124,9 +5124,9 @@ theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
         _ = Rs * ((1 : F) + ((1 : F) + δ)) := (mul_add Rs 1 ((1 : F) + δ)).symm
         _ = Rs * ((2 : F) + δ) := by rw [← h2d_eq]
     have h_deliv :
-        m186d_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) =
-          m186d_matchedMaxPower Vs Rs * m186d_normPowerTransfer δ := by
-      unfold m186d_deliveredPower m186d_matchedMaxPower m186d_normPowerTransfer
+        cotsJet_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) =
+          cotsJet_matchedMaxPower Vs Rs * cotsJet_normPowerTransfer δ := by
+      unfold cotsJet_deliveredPower cotsJet_matchedMaxPower cotsJet_normPowerTransfer
       rw [h_sum_R]
       have h_denom_prod : ((4 : F) * Rs) * sq ((2 : F) + δ) ≠ 0 :=
         NonOrderedField.mul_ne_zero h4Rs_ne hsq2d_ne
@@ -5192,30 +5192,30 @@ theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
             _ = ((Vs * Vs) * ((4 : F) * ((1 : F) + δ))) * ((Rs * Rs) * (((2 : F) + δ) * ((2 : F) + δ))) := by
               rw [mul_assoc ((Vs * Vs) * ((4 : F) * ((1 : F) + δ))) Rs,
                   ← mul_assoc Rs Rs]
-    have h_quad_id : m186d_normPowerTransfer δ = (1 : F) - sq δ / sq ((2 : F) + δ) := by
-      unfold m186d_normPowerTransfer
+    have h_quad_id : cotsJet_normPowerTransfer δ = (1 : F) - sq δ / sq ((2 : F) + δ) := by
+      unfold cotsJet_normPowerTransfer
       rw [← p186d_sq_two_add_sub_sq δ, NonOrderedField.sub_def,
           _root_.AxiomaticCircuits.AlgebraStd.SharedLemmas.nof_add_div, _root_.AxiomaticCircuits.shared_146_p186i_nof_neg_div, _root_.AxiomaticCircuits.NonOrderedField.div_self hsq2d_ne,
           ← NonOrderedField.sub_def]
     have h_err_nonneg : (0 : F) ≤ sq δ / sq ((2 : F) + δ) :=
       _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg δ) hsq2d_pos
-    have h_norm_le_one : m186d_normPowerTransfer δ ≤ 1 := by
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
-      have h_diff : (1 : F) - m186d_normPowerTransfer δ = sq δ / sq ((2 : F) + δ) := by
+    have h_norm_le_one : cotsJet_normPowerTransfer δ ≤ 1 := by
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
+      have h_diff : (1 : F) - cotsJet_normPowerTransfer δ = sq δ / sq ((2 : F) + δ) := by
         rw [h_quad_id, NonOrderedField.sub_def 1 (sq δ / sq ((2 : F) + δ)),
             NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_neg,
             ← add_assoc, add_neg_cancel, zero_add]
       rw [h_diff]
       exact h_err_nonneg
-    have h_pmax_nonneg : (0 : F) ≤ m186d_matchedMaxPower Vs Rs :=
+    have h_pmax_nonneg : (0 : F) ≤ cotsJet_matchedMaxPower Vs Rs :=
       _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg Vs) (OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hRs)
     have h_deliv_le :
-        m186d_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) ≤ m186d_matchedMaxPower Vs Rs := by
+        cotsJet_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) ≤ cotsJet_matchedMaxPower Vs Rs := by
       rw [h_deliv]
       have h_mul := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h_norm_le_one h_pmax_nonneg
       rw [mul_one] at h_mul
       exact h_mul
-    have h_eq_iff : m186d_normPowerTransfer δ = 1 ↔ δ = 0 := by
+    have h_eq_iff : cotsJet_normPowerTransfer δ = 1 ↔ δ = 0 := by
       constructor
       · intro h_eq
         cases OrderedField.lt_trichotomy δ 0 with
@@ -5224,7 +5224,7 @@ theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
           have hpos_err : (0 : F) < sq δ / sq ((2 : F) + δ) :=
             _root_.AxiomaticCircuits.div_pos (sq_pos_of_ne_zero hne) hsq2d_pos
           have h_zero_err : sq δ / sq ((2 : F) + δ) = 0 := by
-            have h1 : (1 : F) - m186d_normPowerTransfer δ = 0 := by
+            have h1 : (1 : F) - cotsJet_normPowerTransfer δ = 0 := by
               rw [h_eq, sub_self]
             rw [h_quad_id, NonOrderedField.sub_def 1 (sq δ / sq ((2 : F) + δ)),
                 NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_neg,
@@ -5239,7 +5239,7 @@ theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
             have hpos_err : (0 : F) < sq δ / sq ((2 : F) + δ) :=
               _root_.AxiomaticCircuits.div_pos (sq_pos_of_ne_zero (ne_of_gt hgt)) hsq2d_pos
             have h_zero_err : sq δ / sq ((2 : F) + δ) = 0 := by
-              have h1 : (1 : F) - m186d_normPowerTransfer δ = 0 := by
+              have h1 : (1 : F) - cotsJet_normPowerTransfer δ = 0 := by
                 rw [h_eq, sub_self]
               rw [h_quad_id, NonOrderedField.sub_def 1 (sq δ / sq ((2 : F) + δ)),
                   NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add, _root_.AxiomaticCircuits.NonOrderedField.neg_neg,
@@ -5253,38 +5253,38 @@ theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
         rw [mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_div, sub_zero]
     exact ⟨h2d, h_deliv, h_quad_id, h_norm_le_one, h_deliv_le, h_eq_iff⟩
   · have h5_pos : (0 : F) < (4 : F) + 1 := add_pos _root_.AxiomaticCircuits.four_pos OrderedField.zero_lt_one
-    have h10_pos : (0 : F) < m186d_ten := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos h5_pos
-    have h20_pos : (0 : F) < m186d_twenty := OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos h5_pos
+    have h10_pos : (0 : F) < cotsJet_ten := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos h5_pos
+    have h20_pos : (0 : F) < cotsJet_twenty := OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos h5_pos
     have h_cert20 := p186d_reciprocal_tolerance_error_identity h20_pos
-    have h40_pos : (0 : F) < (2 : F) * m186d_twenty := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos h20_pos
-    have h40_lt_41 : (2 : F) * m186d_twenty < (2 : F) * m186d_twenty + 1 := by
+    have h40_pos : (0 : F) < (2 : F) * cotsJet_twenty := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos h20_pos
+    have h40_lt_41 : (2 : F) * cotsJet_twenty < (2 : F) * cotsJet_twenty + 1 := by
       have hz1 : (0 : F) < 1 := OrderedField.zero_lt_one
-      have h := OrderedField.add_lt_add_left hz1 ((2 : F) * m186d_twenty)
+      have h := OrderedField.add_lt_add_left hz1 ((2 : F) * cotsJet_twenty)
       rw [add_zero] at h
       exact h
-    have h1600_pos : (0 : F) < m186d_c1600 := sq_pos_of_ne_zero (ne_of_gt h40_pos)
-    have h1600_lt_1681 : (m186d_c1600 : F) < m186d_c1681 :=
+    have h1600_pos : (0 : F) < cotsJet_c1600 := sq_pos_of_ne_zero (ne_of_gt h40_pos)
+    have h1600_lt_1681 : (cotsJet_c1600 : F) < cotsJet_c1681 :=
       _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h40_pos h40_lt_41
-    have h1000_pos : (0 : F) < m186d_c1000 :=
+    have h1000_pos : (0 : F) < cotsJet_c1000 :=
       OrderedField.mul_pos h10_pos (sq_pos_of_ne_zero (ne_of_gt h10_pos))
-    have h20_eq_2x10 : (m186d_twenty : F) = (2 : F) * m186d_ten := by
-      unfold m186d_twenty m186d_ten
+    have h20_eq_2x10 : (cotsJet_twenty : F) = (2 : F) * cotsJet_ten := by
+      unfold cotsJet_twenty cotsJet_ten
       have h4 : (4 : F) = (2 : F) * 2 := by
         apply Eq.symm
         change ((1 : F) + 1) * ((1 : F) + 1) = ((1 : F) + 1) + ((1 : F) + 1)
         rw [mul_add, mul_one]
       rw [← mul_assoc 2 2 ((4 : F) + 1), ← h4]
-    have h1600_eq : (m186d_c1600 : F) = ((4 : F) * (4 : F)) * sq m186d_ten := by
-      unfold m186d_c1600
-      rw [h20_eq_2x10, ← mul_assoc 2 2 m186d_ten]
+    have h1600_eq : (cotsJet_c1600 : F) = ((4 : F) * (4 : F)) * sq cotsJet_ten := by
+      unfold cotsJet_c1600
+      rw [h20_eq_2x10, ← mul_assoc 2 2 cotsJet_ten]
       have h22 : (2 : F) * 2 = 4 := by
         change ((1 : F) + 1) * ((1 : F) + 1) = ((1 : F) + 1) + ((1 : F) + 1)
         rw [mul_add, mul_one]
       rw [h22]
       unfold sq
-      exact NonOrderedField.mul_mul_mul_comm 4 m186d_ten 4 m186d_ten
-    have h10_lt_16 : (m186d_ten : F) < (4 : F) * 4 := by
-      unfold m186d_ten
+      exact NonOrderedField.mul_mul_mul_comm 4 cotsJet_ten 4 cotsJet_ten
+    have h10_lt_16 : (cotsJet_ten : F) < (4 : F) * 4 := by
+      unfold cotsJet_ten
       have h5_lt_8 : (4 : F) + 1 < (2 : F) * 4 := by
         have h1_lt_4 : (1 : F) < 4 := by
           have h12 : (1 : F) < (1 : F) + 1 := by
@@ -5313,64 +5313,64 @@ theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
         rw [h22]
       rw [h224] at h_mul
       exact h_mul
-    have h1000_lt_1600 : (m186d_c1000 : F) < m186d_c1600 := by
-      unfold m186d_c1000
+    have h1000_lt_1600 : (cotsJet_c1000 : F) < cotsJet_c1600 := by
+      unfold cotsJet_c1000
       rw [h1600_eq]
       exact _root_.AxiomaticCircuits.mul_lt_mul_of_pos_right h10_lt_16 (sq_pos_of_ne_zero (ne_of_gt h10_pos))
-    have h1000_lt_1681 : (m186d_c1000 : F) < m186d_c1681 :=
+    have h1000_lt_1681 : (cotsJet_c1000 : F) < cotsJet_c1681 :=
       OrderedField.lt_trans h1000_lt_1600 h1600_lt_1681
     exact ⟨h_cert20.1,
-           _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos h1600_pos h1600_lt_1681,
-           _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos h1000_pos h1000_lt_1681,
+           _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos h1600_pos h1600_lt_1681,
+           _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos h1000_pos h1000_lt_1681,
            h_cert20.2⟩
   · have h5_pos : (0 : F) < (4 : F) + 1 := add_pos _root_.AxiomaticCircuits.four_pos OrderedField.zero_lt_one
-    have h10_pos : (0 : F) < m186d_ten := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos h5_pos
+    have h10_pos : (0 : F) < cotsJet_ten := OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos h5_pos
     have h_cert10 := p186d_reciprocal_tolerance_error_identity h10_pos
-    have h20_eq_2x10 : (m186d_twenty : F) = (2 : F) * m186d_ten := by
-      unfold m186d_twenty m186d_ten
+    have h20_eq_2x10 : (cotsJet_twenty : F) = (2 : F) * cotsJet_ten := by
+      unfold cotsJet_twenty cotsJet_ten
       have h4 : (4 : F) = (2 : F) * 2 := by
         apply Eq.symm
         change ((1 : F) + 1) * ((1 : F) + 1) = ((1 : F) + 1) + ((1 : F) + 1)
         rw [mul_add, mul_one]
       rw [← mul_assoc 2 2 ((4 : F) + 1), ← h4]
-    have h20_pos : (0 : F) < m186d_twenty := OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos h5_pos
-    have h20_lt_21 : (m186d_twenty : F) < (2 : F) * m186d_ten + 1 := by
+    have h20_pos : (0 : F) < cotsJet_twenty := OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos h5_pos
+    have h20_lt_21 : (cotsJet_twenty : F) < (2 : F) * cotsJet_ten + 1 := by
       rw [h20_eq_2x10]
       have hz1 : (0 : F) < 1 := OrderedField.zero_lt_one
-      have h := OrderedField.add_lt_add_left hz1 ((2 : F) * m186d_ten)
+      have h := OrderedField.add_lt_add_left hz1 ((2 : F) * cotsJet_ten)
       rw [add_zero] at h
       exact h
-    have h400_pos : (0 : F) < m186d_c400 := sq_pos_of_ne_zero (ne_of_gt h20_pos)
-    have h400_lt_441 : (m186d_c400 : F) < m186d_c441 :=
+    have h400_pos : (0 : F) < cotsJet_c400 := sq_pos_of_ne_zero (ne_of_gt h20_pos)
+    have h400_lt_441 : (cotsJet_c400 : F) < cotsJet_c441 :=
       _root_.AxiomaticCircuits.shared_657_sq_lt_sq_of_pos h20_pos h20_lt_21
-    have h44_eq : (4 : F) * (m186d_ten : F) + 4 = m186d_fortyFour := by
-      unfold m186d_fortyFour
-      rw [h20_eq_2x10, ← mul_assoc 2 2 m186d_ten]
+    have h44_eq : (4 : F) * (cotsJet_ten : F) + 4 = cotsJet_fortyFour := by
+      unfold cotsJet_fortyFour
+      rw [h20_eq_2x10, ← mul_assoc 2 2 cotsJet_ten]
       have h22 : (2 : F) * 2 = 4 := by
         change ((1 : F) + 1) * ((1 : F) + 1) = ((1 : F) + 1) + ((1 : F) + 1)
         rw [mul_add, mul_one]
       rw [h22]
     have h_supp44 :
-        ((1 : F) / (m186d_ten (F := F))) / ((1 : F) / m186d_c441) > m186d_fortyFour := by
+        ((1 : F) / (cotsJet_ten (F := F))) / ((1 : F) / cotsJet_c441) > cotsJet_fortyFour := by
       rw [← h44_eq]
       exact h_cert10.2
     exact ⟨h_cert10.1,
-           _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos h400_pos h400_lt_441,
+           _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos h400_pos h400_lt_441,
            h_supp44⟩
 
 /-! ### Section D.4: Global Homogeneous Lot/Thermal Ratio Invariance (`T186.18`) -/
 
 /-- Homogeneous resistive voltage-divider transfer `R2 / (R1 + R2)`. -/
-def m186d_dividerTransfer {K : Type u} [NonOrderedField K] (R1 R2 : K) : K :=
+def cotsJet_dividerTransfer {K : Type u} [NonOrderedField K] (R1 R2 : K) : K :=
   R2 / (R1 + R2)
 
 /-- Non-inverting op-amp feedback gain `1 + Rf / Rg`. -/
-def m186d_nonInvFeedbackGain {K : Type u} [NonOrderedField K] (Rg Rf : K) : K :=
+def cotsJet_nonInvFeedbackGain {K : Type u} [NonOrderedField K] (Rg Rf : K) : K :=
   (1 : K) + Rf / Rg
 
 /-- Wheatstone bridge differential transfer `R2 / (R1 + R2) - R4 / (R3 + R4)`. -/
-def m186d_bridgeDiffTransfer {K : Type u} [NonOrderedField K] (R1 R2 R3 R4 : K) : K :=
-  m186d_dividerTransfer R1 R2 - m186d_dividerTransfer R3 R4
+def cotsJet_bridgeDiffTransfer {K : Type u} [NonOrderedField K] (R1 R2 R3 R4 : K) : K :=
+  cotsJet_dividerTransfer R1 R2 - cotsJet_dividerTransfer R3 R4
 
 /-- **`T186.18` — Homogeneous Ratio-Stock Exact Global Thermal & Wafer-Lot Drift Invariance**:
     Over any `[NonOrderedField K]`:
@@ -5380,41 +5380,41 @@ def m186d_bridgeDiffTransfer {K : Type u} [NonOrderedField K] (R1 R2 R3 R4 : K) 
     (b) Under differential TCR mismatch `(α1 = 1 + ε1, α2 = 1 + ε2)`, the exact non-asymptotic divider
         shift equals `(R1 * R2 * (ε2 - ε1)) / ((R1 + R2) * (R1 * (1 + ε1) + R2 * (1 + ε2)))`,
         vanishing identically whenever `ε1 = ε2`! -/
-theorem m186_homogeneous_ratio_stock_exact_global_thermal_and_lot_drift_invariance
+theorem cots_homogeneous_ratio_stock_exact_global_thermal_and_lot_drift_invariance
     {K : Type u} [NonOrderedField K] :
     (∀ (α R1 R2 : K), α ≠ 0 → R1 + R2 ≠ 0 →
-      m186d_dividerTransfer (α * R1) (α * R2) = m186d_dividerTransfer R1 R2) ∧
+      cotsJet_dividerTransfer (α * R1) (α * R2) = cotsJet_dividerTransfer R1 R2) ∧
     (∀ (α Rg Rf : K), α ≠ 0 → Rg ≠ 0 →
-      m186d_nonInvFeedbackGain (α * Rg) (α * Rf) = m186d_nonInvFeedbackGain Rg Rf) ∧
+      cotsJet_nonInvFeedbackGain (α * Rg) (α * Rf) = cotsJet_nonInvFeedbackGain Rg Rf) ∧
     (∀ (α R1 R2 R3 R4 : K), α ≠ 0 → R1 + R2 ≠ 0 → R3 + R4 ≠ 0 →
-      m186d_bridgeDiffTransfer (α * R1) (α * R2) (α * R3) (α * R4) =
-        m186d_bridgeDiffTransfer R1 R2 R3 R4) ∧
+      cotsJet_bridgeDiffTransfer (α * R1) (α * R2) (α * R3) (α * R4) =
+        cotsJet_bridgeDiffTransfer R1 R2 R3 R4) ∧
     (∀ (R1 R2 ε1 ε2 : K),
       R1 + R2 ≠ 0 →
       R1 * ((1 : K) + ε1) + R2 * ((1 : K) + ε2) ≠ 0 →
-      m186d_dividerTransfer (R1 * ((1 : K) + ε1)) (R2 * ((1 : K) + ε2)) -
-        m186d_dividerTransfer R1 R2 =
+      cotsJet_dividerTransfer (R1 * ((1 : K) + ε1)) (R2 * ((1 : K) + ε2)) -
+        cotsJet_dividerTransfer R1 R2 =
           ((R1 * R2) * (ε2 - ε1)) /
             ((R1 + R2) * (R1 * ((1 : K) + ε1) + R2 * ((1 : K) + ε2))) ∧
       (ε1 = ε2 →
-        m186d_dividerTransfer (R1 * ((1 : K) + ε1)) (R2 * ((1 : K) + ε2)) -
-          m186d_dividerTransfer R1 R2 = 0)) := by
+        cotsJet_dividerTransfer (R1 * ((1 : K) + ε1)) (R2 * ((1 : K) + ε2)) -
+          cotsJet_dividerTransfer R1 R2 = 0)) := by
   have h_div_inv :
       ∀ (α R1 R2 : K), α ≠ 0 → R1 + R2 ≠ 0 →
-        m186d_dividerTransfer (α * R1) (α * R2) = m186d_dividerTransfer R1 R2 := by
+        cotsJet_dividerTransfer (α * R1) (α * R2) = cotsJet_dividerTransfer R1 R2 := by
     intro α R1 R2 hα hR12
-    unfold m186d_dividerTransfer
+    unfold cotsJet_dividerTransfer
     rw [← NonOrderedField.left_distrib α R1 R2]
     exact _root_.AxiomaticCircuits.shared_1003_p186d_nof_mul_div_mul_left R2 (R1 + R2) α hα hR12
   refine ⟨h_div_inv, ?_, ?_, ?_⟩
   · intro α Rg Rf hα hRg
-    unfold m186d_nonInvFeedbackGain
+    unfold cotsJet_nonInvFeedbackGain
     rw [_root_.AxiomaticCircuits.shared_1003_p186d_nof_mul_div_mul_left Rf Rg α hα hRg]
   · intro α R1 R2 R3 R4 hα h12 h34
-    unfold m186d_bridgeDiffTransfer
+    unfold cotsJet_bridgeDiffTransfer
     rw [h_div_inv α R1 R2 hα h12, h_div_inv α R3 R4 hα h34]
   · intro R1 R2 ε1 ε2 h12 h_pert
-    unfold m186d_dividerTransfer
+    unfold cotsJet_dividerTransfer
     have h_diff :=
       (fun {_dx0} [_dx1 : _] _dx2 _dx3 _dx4 _dx5 _dx6 _dx7 => @_root_.AxiomaticCircuits.shared_594_p177g1_nof_div_sub_div _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6 _dx7)
         (R2 * ((1 : K) + ε2)) (R1 * ((1 : K) + ε1) + R2 * ((1 : K) + ε2))
@@ -5471,30 +5471,30 @@ theorem m186_homogeneous_ratio_stock_exact_global_thermal_and_lot_drift_invarian
 /-! ### Section D.5: Parallel Ensemble Variance Compression & Convex-Hull Bound (`T186.19`) -/
 
 /-- Constructive embedding `Nat → F` into `[OrderedField F]` (`0 ↦ 0`, `n + 1 ↦ natScalar n + 1`). -/
-def m186d_natScalar {F : Type u} [OrderedField F] : Nat → F
+def cotsJet_natScalar {F : Type u} [OrderedField F] : Nat → F
   | 0 => 0
-  | n + 1 => m186d_natScalar n + 1
+  | n + 1 => cotsJet_natScalar n + 1
 
 /-- Mean value `(1 / (N + 1)) * ∑_{k=0}^{N} x_k` of an `(N + 1)`-element stock ensemble. -/
-def m186d_ensembleMean {F : Type u} [OrderedField F] (N : Nat) (x : Fin (N + 1) → F) : F :=
-  finSum (N + 1) x / m186d_natScalar (N + 1)
+def cotsJet_ensembleMean {F : Type u} [OrderedField F] (N : Nat) (x : Fin (N + 1) → F) : F :=
+  finSum (N + 1) x / cotsJet_natScalar (N + 1)
 
 private theorem p186d_natScalar_nonneg {F : Type u} [OrderedField F] :
-    ∀ n : Nat, (0 : F) ≤ m186d_natScalar n
+    ∀ n : Nat, (0 : F) ≤ cotsJet_natScalar n
   | 0 => le_refl 0
   | n + 1 => add_nonneg (p186d_natScalar_nonneg n) (le_of_lt OrderedField.zero_lt_one)
 
 private theorem p186d_natScalar_succ_pos {F : Type u} [OrderedField F] (n : Nat) :
-    (0 : F) < m186d_natScalar (n + 1) :=
+    (0 : F) < cotsJet_natScalar (n + 1) :=
   add_pos_of_nonneg_of_pos (p186d_natScalar_nonneg n) OrderedField.zero_lt_one
 
 private theorem p186d_finSum_const {F : Type u} [OrderedField F] :
-    ∀ (n : Nat) (c : F), finSum n (fun _ => c) = m186d_natScalar n * c
+    ∀ (n : Nat) (c : F), finSum n (fun _ => c) = cotsJet_natScalar n * c
   | 0, c => by
     change (0 : F) = (0 : F) * c
     exact (zero_mul c).symm
   | n + 1, c => by
-    change finSum n (fun _ => c) + c = (m186d_natScalar n + 1) * c
+    change finSum n (fun _ => c) + c = (cotsJet_natScalar n + 1) * c
     rw [p186d_finSum_const n c, add_mul, one_mul]
 
 
@@ -5509,42 +5509,42 @@ private theorem p186d_mul_finSum {F : Type u} [OrderedField F] (n : Nat) (c : F)
 /-- **`T186.19` — Parallel-Series Ensemble Variance Compression & Worst-Case Convex-Hull Enclosure**:
     Over any `[OrderedField F]`, when `N + 1` nominal-`g0` (`g0 > 0`) stock resistors with individual
     perturbed conductances `g k = g0 * (1 + δ k)` are wired in an `(N + 1)`-way parallel-series invariant
-    ensemble cell (`g_bar = m186d_ensembleMean N g`, `δ_bar = m186d_ensembleMean N δ`):
+    ensemble cell (`g_bar = cotsJet_ensembleMean N g`, `δ_bar = cotsJet_ensembleMean N δ`):
     (a) **Exact Affine Factored Mean & Worst-Case Convex-Hull Bound**:
         `g_bar = g0 * (1 + δ_bar)`, and if `δ_min ≤ δ k ≤ δ_max` for all `k` (in particular `-B ≤ δ k ≤ B`),
         then `δ_min ≤ δ_bar ≤ δ_max` (and `-B ≤ δ_bar ≤ B`);
     (b) **Exact Variance-Bias Energy Decomposition & Mean-Square Compression**:
         `∑_k (δ k - δ_bar)² + (N + 1) * δ_bar² = ∑_k (δ k)²`, so `δ_bar² ≤ (∑_k (δ k)²) / (N + 1)`,
         and for antithetic/balanced reel pairings (`∑_k δ k = 0`), `δ_bar = 0` and `g_bar = g0` **identically**! -/
-theorem m186_parallel_ensemble_variance_reduction_and_worst_case_convex_hull_bound
+theorem cots_parallel_ensemble_variance_reduction_and_worst_case_convex_hull_bound
     {F : Type u} [OrderedField F] (N : Nat) :
     (∀ (g0 : F) (δ : Fin (N + 1) → F),
-      m186d_ensembleMean N (fun k => g0 * ((1 : F) + δ k)) =
-        g0 * ((1 : F) + m186d_ensembleMean N δ)) ∧
+      cotsJet_ensembleMean N (fun k => g0 * ((1 : F) + δ k)) =
+        g0 * ((1 : F) + cotsJet_ensembleMean N δ)) ∧
     (∀ (δ : Fin (N + 1) → F) (δ_min δ_max : F),
       (∀ k : Fin (N + 1), δ_min ≤ δ k ∧ δ k ≤ δ_max) →
-      δ_min ≤ m186d_ensembleMean N δ ∧ m186d_ensembleMean N δ ≤ δ_max) ∧
+      δ_min ≤ cotsJet_ensembleMean N δ ∧ cotsJet_ensembleMean N δ ≤ δ_max) ∧
     (∀ (δ : Fin (N + 1) → F) (B : F),
       (∀ k : Fin (N + 1), -B ≤ δ k ∧ δ k ≤ B) →
-      -B ≤ m186d_ensembleMean N δ ∧ m186d_ensembleMean N δ ≤ B) ∧
+      -B ≤ cotsJet_ensembleMean N δ ∧ cotsJet_ensembleMean N δ ≤ B) ∧
     (∀ (δ : Fin (N + 1) → F),
-      finSum (N + 1) (fun k => sq (δ k - m186d_ensembleMean N δ)) +
-          m186d_natScalar (N + 1) * sq (m186d_ensembleMean N δ) =
+      finSum (N + 1) (fun k => sq (δ k - cotsJet_ensembleMean N δ)) +
+          cotsJet_natScalar (N + 1) * sq (cotsJet_ensembleMean N δ) =
         finSum (N + 1) (fun k => sq (δ k)) ∧
-      sq (m186d_ensembleMean N δ) ≤
-        finSum (N + 1) (fun k => sq (δ k)) / m186d_natScalar (N + 1)) ∧
+      sq (cotsJet_ensembleMean N δ) ≤
+        finSum (N + 1) (fun k => sq (δ k)) / cotsJet_natScalar (N + 1)) ∧
     (∀ (g0 : F) (δ : Fin (N + 1) → F),
       finSum (N + 1) δ = 0 →
-      m186d_ensembleMean N δ = 0 ∧
-      m186d_ensembleMean N (fun k => g0 * ((1 : F) + δ k)) = g0) := by
-  have hM_pos : (0 : F) < m186d_natScalar (N + 1) := p186d_natScalar_succ_pos N
-  have hM_ne : (m186d_natScalar (N + 1) : F) ≠ 0 := ne_of_gt hM_pos
+      cotsJet_ensembleMean N δ = 0 ∧
+      cotsJet_ensembleMean N (fun k => g0 * ((1 : F) + δ k)) = g0) := by
+  have hM_pos : (0 : F) < cotsJet_natScalar (N + 1) := p186d_natScalar_succ_pos N
+  have hM_ne : (cotsJet_natScalar (N + 1) : F) ≠ 0 := ne_of_gt hM_pos
   have h_affine :
       ∀ (g0 : F) (δ : Fin (N + 1) → F),
-        m186d_ensembleMean N (fun k => g0 * ((1 : F) + δ k)) =
-          g0 * ((1 : F) + m186d_ensembleMean N δ) := by
+        cotsJet_ensembleMean N (fun k => g0 * ((1 : F) + δ k)) =
+          g0 * ((1 : F) + cotsJet_ensembleMean N δ) := by
     intro g0 δ
-    unfold m186d_ensembleMean
+    unfold cotsJet_ensembleMean
     rw [← p186d_mul_finSum (N + 1) g0 (fun k => (1 : F) + δ k),
         _root_.AxiomaticCircuits.shared_651_p186e_finSum_add (N + 1) (fun _ => (1 : F)) δ,
         p186d_finSum_const (N + 1) 1, mul_one,
@@ -5553,28 +5553,28 @@ theorem m186_parallel_ensemble_variance_reduction_and_worst_case_convex_hull_bou
   have h_hull :
       ∀ (δ : Fin (N + 1) → F) (δ_min δ_max : F),
         (∀ k : Fin (N + 1), δ_min ≤ δ k ∧ δ k ≤ δ_max) →
-        δ_min ≤ m186d_ensembleMean N δ ∧ m186d_ensembleMean N δ ≤ δ_max := by
+        δ_min ≤ cotsJet_ensembleMean N δ ∧ cotsJet_ensembleMean N δ ≤ δ_max := by
     intro δ δ_min δ_max h_bnd
-    unfold m186d_ensembleMean
+    unfold cotsJet_ensembleMean
     have h_lo_sum : finSum (N + 1) (fun _ => δ_min) ≤ finSum (N + 1) δ :=
       _root_.AxiomaticCircuits.shared_816_finSum_le (N + 1) (fun _ => δ_min) δ (fun k => (h_bnd k).1)
     have h_hi_sum : finSum (N + 1) δ ≤ finSum (N + 1) (fun _ => δ_max) :=
       _root_.AxiomaticCircuits.shared_816_finSum_le (N + 1) δ (fun _ => δ_max) (fun k => (h_bnd k).2)
     rw [p186d_finSum_const (N + 1) δ_min] at h_lo_sum
     rw [p186d_finSum_const (N + 1) δ_max] at h_hi_sum
-    have h_lo := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right h_lo_sum hM_pos
-    have h_hi := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right h_hi_sum hM_pos
-    rw [mul_comm (m186d_natScalar (N + 1)) δ_min,
+    have h_lo := _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right h_lo_sum hM_pos
+    have h_hi := _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right h_hi_sum hM_pos
+    rw [mul_comm (cotsJet_natScalar (N + 1)) δ_min,
         NonOrderedField.mul_div_cancel_right δ_min hM_ne] at h_lo
-    rw [mul_comm (m186d_natScalar (N + 1)) δ_max,
+    rw [mul_comm (cotsJet_natScalar (N + 1)) δ_max,
         NonOrderedField.mul_div_cancel_right δ_max hM_ne] at h_hi
     exact ⟨h_lo, h_hi⟩
   refine ⟨h_affine, h_hull, ?_, ?_, ?_⟩
   · intro δ B hB
     exact h_hull δ (-B) B hB
   · intro δ
-    let μ : F := m186d_ensembleMean N δ
-    have h_M_mu : m186d_natScalar (N + 1) * μ = finSum (N + 1) δ :=
+    let μ : F := cotsJet_ensembleMean N δ
+    have h_M_mu : cotsJet_natScalar (N + 1) * μ = finSum (N + 1) δ :=
       NonOrderedField.mul_div_cancel_left (finSum (N + 1) δ) hM_ne
     have h_pt :
         ∀ k : Fin (N + 1), sq (δ k - μ) = (sq (δ k) + sq μ) - ((2 : F) * μ) * δ k := by
@@ -5602,66 +5602,66 @@ theorem m186_parallel_ensemble_variance_reduction_and_worst_case_convex_hull_bou
           rw [h2]
     have h_sum_dev :
         finSum (N + 1) (fun k => sq (δ k - μ)) =
-          finSum (N + 1) (fun k => sq (δ k)) - m186d_natScalar (N + 1) * sq μ := by
+          finSum (N + 1) (fun k => sq (δ k)) - cotsJet_natScalar (N + 1) * sq μ := by
       calc finSum (N + 1) (fun k => sq (δ k - μ))
         _ = finSum (N + 1) (fun k => (sq (δ k) + sq μ) - ((2 : F) * μ) * δ k) :=
           _root_.AxiomaticCircuits.shared_922_p177g4_finSum_congr h_pt
         _ = (finSum (N + 1) (fun k => sq (δ k)) + finSum (N + 1) (fun _ => sq μ)) -
             ((2 : F) * μ) * finSum (N + 1) δ := by
           rw [_root_.AxiomaticCircuits.shared_954_p186e_finSum_sub, _root_.AxiomaticCircuits.shared_651_p186e_finSum_add, ← p186d_mul_finSum]
-        _ = (finSum (N + 1) (fun k => sq (δ k)) + m186d_natScalar (N + 1) * sq μ) -
-            ((2 : F) * μ) * (m186d_natScalar (N + 1) * μ) := by
+        _ = (finSum (N + 1) (fun k => sq (δ k)) + cotsJet_natScalar (N + 1) * sq μ) -
+            ((2 : F) * μ) * (cotsJet_natScalar (N + 1) * μ) := by
           rw [p186d_finSum_const (N + 1) (sq μ), h_M_mu]
-        _ = (finSum (N + 1) (fun k => sq (δ k)) + m186d_natScalar (N + 1) * sq μ) -
-            (m186d_natScalar (N + 1) * sq μ + m186d_natScalar (N + 1) * sq μ) := by
+        _ = (finSum (N + 1) (fun k => sq (δ k)) + cotsJet_natScalar (N + 1) * sq μ) -
+            (cotsJet_natScalar (N + 1) * sq μ + cotsJet_natScalar (N + 1) * sq μ) := by
           have h_dbl :
-              ((2 : F) * μ) * (m186d_natScalar (N + 1) * μ) =
-                m186d_natScalar (N + 1) * sq μ + m186d_natScalar (N + 1) * sq μ := by
+              ((2 : F) * μ) * (cotsJet_natScalar (N + 1) * μ) =
+                cotsJet_natScalar (N + 1) * sq μ + cotsJet_natScalar (N + 1) * sq μ := by
             unfold sq
-            calc ((2 : F) * μ) * (m186d_natScalar (N + 1) * μ)
-              _ = ((2 : F) * m186d_natScalar (N + 1)) * (μ * μ) :=
-                NonOrderedField.mul_mul_mul_comm 2 μ (m186d_natScalar (N + 1)) μ
-              _ = (m186d_natScalar (N + 1) + m186d_natScalar (N + 1)) * (μ * μ) := by
-                change (((1 : F) + 1) * m186d_natScalar (N + 1)) * (μ * μ) = _
-                rw [add_mul 1 1 (m186d_natScalar (N + 1)), one_mul]
-              _ = m186d_natScalar (N + 1) * (μ * μ) + m186d_natScalar (N + 1) * (μ * μ) :=
+            calc ((2 : F) * μ) * (cotsJet_natScalar (N + 1) * μ)
+              _ = ((2 : F) * cotsJet_natScalar (N + 1)) * (μ * μ) :=
+                NonOrderedField.mul_mul_mul_comm 2 μ (cotsJet_natScalar (N + 1)) μ
+              _ = (cotsJet_natScalar (N + 1) + cotsJet_natScalar (N + 1)) * (μ * μ) := by
+                change (((1 : F) + 1) * cotsJet_natScalar (N + 1)) * (μ * μ) = _
+                rw [add_mul 1 1 (cotsJet_natScalar (N + 1)), one_mul]
+              _ = cotsJet_natScalar (N + 1) * (μ * μ) + cotsJet_natScalar (N + 1) * (μ * μ) :=
                 add_mul _ _ _
           rw [h_dbl]
-        _ = finSum (N + 1) (fun k => sq (δ k)) - m186d_natScalar (N + 1) * sq μ := by
+        _ = finSum (N + 1) (fun k => sq (δ k)) - cotsJet_natScalar (N + 1) * sq μ := by
           rw [NonOrderedField.sub_def, _root_.AxiomaticCircuits.NonOrderedField.neg_add,
               add_assoc (finSum (N + 1) (fun k => sq (δ k))),
-              ← add_assoc (m186d_natScalar (N + 1) * sq μ),
+              ← add_assoc (cotsJet_natScalar (N + 1) * sq μ),
               add_neg_cancel, zero_add, ← NonOrderedField.sub_def]
     have h_decomp :
-        finSum (N + 1) (fun k => sq (δ k - μ)) + m186d_natScalar (N + 1) * sq μ =
+        finSum (N + 1) (fun k => sq (δ k - μ)) + cotsJet_natScalar (N + 1) * sq μ =
           finSum (N + 1) (fun k => sq (δ k)) := by
       rw [h_sum_dev, _root_.AxiomaticCircuits.NonOrderedField.sub_add_cancel]
     have h_var_nonneg : (0 : F) ≤ finSum (N + 1) (fun k => sq (δ k - μ)) :=
       _root_.AxiomaticCircuits.finSum_nonneg (N + 1) (fun k => sq (δ k - μ)) (fun k => sq_nonneg (δ k - μ))
-    have h_bias_le : m186d_natScalar (N + 1) * sq μ ≤ finSum (N + 1) (fun k => sq (δ k)) := by
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+    have h_bias_le : cotsJet_natScalar (N + 1) * sq μ ≤ finSum (N + 1) (fun k => sq (δ k)) := by
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [← h_sum_dev]
       exact h_var_nonneg
-    have h_cs := _root_.AxiomaticCircuits.m49_div_le_div_of_nonneg_right h_bias_le hM_pos
-    rw [mul_comm (m186d_natScalar (N + 1)) (sq μ),
+    have h_cs := _root_.AxiomaticCircuits.deadbt_div_le_div_of_nonneg_right h_bias_le hM_pos
+    rw [mul_comm (cotsJet_natScalar (N + 1)) (sq μ),
         NonOrderedField.mul_div_cancel_right (sq μ) hM_ne] at h_cs
     exact ⟨h_decomp, h_cs⟩
   · intro g0 δ h_sum0
-    have h_m0 : m186d_ensembleMean N δ = 0 := by
-      unfold m186d_ensembleMean
+    have h_m0 : cotsJet_ensembleMean N δ = 0 := by
+      unfold cotsJet_ensembleMean
       rw [h_sum0, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
     refine ⟨h_m0, ?_⟩
     rw [h_affine, h_m0, add_zero, mul_one]
 
 /-! ### Section D.6: Self-Dual Wheatstone Bridge & Gyrator Resonant Notch Null Stability (`T186.20`) -/
 
-/-- Normalized detector leakage power `sq (m186d_bridgeDiffTransfer R1 R2 R3 R4)` of a Wheatstone bridge. -/
-def m186d_bridgeNormNullPower {F : Type u} [OrderedField F] (R1 R2 R3 R4 : F) : F :=
-  sq (m186d_bridgeDiffTransfer R1 R2 R3 R4)
+/-- Normalized detector leakage power `sq (cotsJet_bridgeDiffTransfer R1 R2 R3 R4)` of a Wheatstone bridge. -/
+def cotsJet_bridgeNormNullPower {F : Type u} [OrderedField F] (R1 R2 R3 R4 : F) : F :=
+  sq (cotsJet_bridgeDiffTransfer R1 R2 R3 R4)
 
 /-- Normalized resonant gyrator/LC notch power transmission under fractional reactance ratio `u = 1 + δ`
     and normalized damping `γ > 0`: `|H_notch(u)|² = (u - 1)² / ((u - 1)² + γ² * u²)`. -/
-def m186d_gyratorNotchPower {F : Type u} [OrderedField F] (γ u : F) : F :=
+def cotsJet_gyratorNotchPower {F : Type u} [OrderedField F] (γ u : F) : F :=
   sq (u - 1) / (sq (u - 1) + sq (γ * u))
 
 /-- **`T186.20` — Self-Dual Wheatstone Bridge & Gyrator Resonant Notch Quadratic Null Stability**:
@@ -5676,27 +5676,27 @@ def m186d_gyratorNotchPower {F : Type u} [OrderedField F] (γ u : F) : F :=
           power `δ² / (4 * (2 + δ)²)`, strictly `16×` (`1 / (4 * (2 + δ)²) < 1 / 16` for `δ > 0`, and
           `≤ δ² / 4` whenever `-1 ≤ δ`) smaller than `δ²`;
     (c) **Self-Dual Gyrator / LC Resonant Notch Quadratic Null Stability**:
-        At nominal match `u = 1` (`δ = 0`), `m186d_gyratorNotchPower γ 1 = 0` (`100%` transmission null),
-        and for any finite tolerance `u = 1 + δ > 0` (`γ > 0`), `0 ≤ m186d_gyratorNotchPower γ (1 + δ)` and
-        `m186d_gyratorNotchPower γ (1 + δ) ≤ sq δ / sq (γ * (1 + δ))` (pure `O(δ²)` quadratic null floor)! -/
-theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stability
+        At nominal match `u = 1` (`δ = 0`), `cotsJet_gyratorNotchPower γ 1 = 0` (`100%` transmission null),
+        and for any finite tolerance `u = 1 + δ > 0` (`γ > 0`), `0 ≤ cotsJet_gyratorNotchPower γ (1 + δ)` and
+        `cotsJet_gyratorNotchPower γ (1 + δ) ≤ sq δ / sq (γ * (1 + δ))` (pure `O(δ²)` quadratic null floor)! -/
+theorem cots_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stability
     {F : Type u} [OrderedField F] :
     (∀ (R α β : F), (0 : F) < R → (0 : F) < α → (0 : F) < β →
-      m186d_bridgeDiffTransfer (α * R) (α * R) (β * R) (β * R) = 0 ∧
-      m186d_bridgeNormNullPower (α * R) (α * R) (β * R) (β * R) = 0) ∧
+      cotsJet_bridgeDiffTransfer (α * R) (α * R) (β * R) (β * R) = 0 ∧
+      cotsJet_bridgeNormNullPower (α * R) (α * R) (β * R) (β * R) = 0) ∧
     (∀ (R δ : F), (0 : F) < R →
-      m186d_bridgeNormNullPower
+      cotsJet_bridgeNormNullPower
         (R * ((1 : F) + δ)) (R * ((1 : F) - δ))
         (R * ((1 : F) - δ)) (R * ((1 : F) + δ)) = sq δ) ∧
     (∀ (R δ : F), (0 : F) < R → (0 : F) < (1 : F) + δ →
-      m186d_bridgeNormNullPower (R * ((1 : F) + δ)) R R R =
+      cotsJet_bridgeNormNullPower (R * ((1 : F) + δ)) R R R =
         sq δ / ((4 : F) * sq ((2 : F) + δ)) ∧
       ((0 : F) ≤ δ →
-        m186d_bridgeNormNullPower (R * ((1 : F) + δ)) R R R ≤ sq δ / ((4 : F) * 4))) ∧
+        cotsJet_bridgeNormNullPower (R * ((1 : F) + δ)) R R R ≤ sq δ / ((4 : F) * 4))) ∧
     (∀ (γ δ : F), (0 : F) < γ → (0 : F) < (1 : F) + δ →
-      m186d_gyratorNotchPower γ 1 = 0 ∧
-      (0 : F) ≤ m186d_gyratorNotchPower γ ((1 : F) + δ) ∧
-      m186d_gyratorNotchPower γ ((1 : F) + δ) ≤ sq δ / sq (γ * ((1 : F) + δ))) := by
+      cotsJet_gyratorNotchPower γ 1 = 0 ∧
+      (0 : F) ≤ cotsJet_gyratorNotchPower γ ((1 : F) + δ) ∧
+      cotsJet_gyratorNotchPower γ ((1 : F) + δ) ≤ sq δ / sq (γ * ((1 : F) + δ))) := by
   have h2_ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
   have h_half : ∀ (X : F), X ≠ 0 → X / (X + X) = (1 : F) / 2 := by
     intro X hX
@@ -5712,11 +5712,11 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
   · intro R α β hR hα hβ
     have hαR : α * R ≠ 0 := ne_of_gt (OrderedField.mul_pos hα hR)
     have hβR : β * R ≠ 0 := ne_of_gt (OrderedField.mul_pos hβ hR)
-    have h_diff0 : m186d_bridgeDiffTransfer (α * R) (α * R) (β * R) (β * R) = 0 := by
-      unfold m186d_bridgeDiffTransfer m186d_dividerTransfer
+    have h_diff0 : cotsJet_bridgeDiffTransfer (α * R) (α * R) (β * R) (β * R) = 0 := by
+      unfold cotsJet_bridgeDiffTransfer cotsJet_dividerTransfer
       rw [h_half (α * R) hαR, h_half (β * R) hβR, sub_self]
     refine ⟨h_diff0, ?_⟩
-    unfold m186d_bridgeNormNullPower
+    unfold cotsJet_bridgeNormNullPower
     rw [h_diff0]
     unfold sq
     exact mul_zero 0
@@ -5730,7 +5730,7 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
     have h_sum_mp : ((1 : F) - δ) + ((1 : F) + δ) = 2 := by
       rw [add_comm ((1 : F) - δ) ((1 : F) + δ)]
       exact h_sum_pm
-    unfold m186d_bridgeNormNullPower m186d_bridgeDiffTransfer m186d_dividerTransfer
+    unfold cotsJet_bridgeNormNullPower cotsJet_bridgeDiffTransfer cotsJet_dividerTransfer
     rw [← mul_add R ((1 : F) + δ) ((1 : F) - δ),
         ← mul_add R ((1 : F) - δ) ((1 : F) + δ),
         h_sum_pm, h_sum_mp,
@@ -5769,8 +5769,8 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
       exact add_pos h1d OrderedField.zero_lt_one
     have h2d_ne : (2 : F) + δ ≠ 0 := ne_of_gt h2d_pos
     have h_arm1 :
-        m186d_dividerTransfer (R * ((1 : F) + δ)) R = (1 : F) / ((2 : F) + δ) := by
-      unfold m186d_dividerTransfer
+        cotsJet_dividerTransfer (R * ((1 : F) + δ)) R = (1 : F) / ((2 : F) + δ) := by
+      unfold cotsJet_dividerTransfer
       have h_den : R * ((1 : F) + δ) + R = R * ((2 : F) + δ) := by
         calc R * ((1 : F) + δ) + R
           _ = R * ((1 : F) + δ) + R * 1 := by rw [mul_one R]
@@ -5783,9 +5783,9 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
         _ = (1 : F) / ((2 : F) + δ) :=
           _root_.AxiomaticCircuits.shared_1003_p186d_nof_mul_div_mul_left 1 ((2 : F) + δ) R hR_ne h2d_ne
     have h_diff_single :
-        m186d_bridgeDiffTransfer (R * ((1 : F) + δ)) R R R =
+        cotsJet_bridgeDiffTransfer (R * ((1 : F) + δ)) R R R =
           (-δ) / ((2 : F) * ((2 : F) + δ)) := by
-      unfold m186d_bridgeDiffTransfer
+      unfold cotsJet_bridgeDiffTransfer
       rw [h_arm1]
       change (1 : F) / ((2 : F) + δ) - R / (R + R) = (-δ) / ((2 : F) * ((2 : F) + δ))
       rw [h_half R hR_ne,
@@ -5795,9 +5795,9 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
             _root_.AxiomaticCircuits.NonOrderedField.neg_add, ← add_assoc, add_neg_cancel, zero_add]
       rw [h_num, mul_comm ((2 : F) + δ) 2]
     have h_pwr_single :
-        m186d_bridgeNormNullPower (R * ((1 : F) + δ)) R R R =
+        cotsJet_bridgeNormNullPower (R * ((1 : F) + δ)) R R R =
           sq δ / ((4 : F) * sq ((2 : F) + δ)) := by
-      unfold m186d_bridgeNormNullPower
+      unfold cotsJet_bridgeNormNullPower
       rw [h_diff_single]
       have h2_2d_ne : (2 : F) * ((2 : F) + δ) ≠ 0 := NonOrderedField.mul_ne_zero h2_ne h2d_ne
       have h22 : (2 : F) * 2 = 4 := by
@@ -5845,14 +5845,14 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
         OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos _root_.AxiomaticCircuits.four_pos
       have h16_lt_den : (4 : F) * 4 < (4 : F) * sq ((2 : F) + δ) :=
         _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h4_lt_sq2d _root_.AxiomaticCircuits.four_pos
-      have h_inv_lt := _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos h16_pos h16_lt_den
+      have h_inv_lt := _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos h16_pos h16_lt_den
       have h_mul :=
         _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_inv_lt (sq_pos_of_ne_zero (ne_of_gt hδ_pos))
       rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, mul_one] at h_mul
       exact le_of_lt h_mul
   · intro γ δ hγ h1d
-    have h_u1 : m186d_gyratorNotchPower γ 1 = 0 := by
-      unfold m186d_gyratorNotchPower
+    have h_u1 : cotsJet_gyratorNotchPower γ 1 = 0 := by
+      unfold cotsJet_gyratorNotchPower
       rw [sub_self]
       have h0sq : sq (0 : F) = 0 := by unfold sq; exact mul_zero 0
       rw [h0sq, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
@@ -5865,12 +5865,12 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
     have h_den_pos :
         (0 : F) < sq (((1 : F) + δ) - 1) + sq (γ * ((1 : F) + δ)) :=
       add_pos_of_nonneg_of_pos (sq_nonneg (((1 : F) + δ) - 1)) h_sq_gu_pos
-    have h_nonneg : (0 : F) ≤ m186d_gyratorNotchPower γ ((1 : F) + δ) := by
-      unfold m186d_gyratorNotchPower
+    have h_nonneg : (0 : F) ≤ cotsJet_gyratorNotchPower γ ((1 : F) + δ) := by
+      unfold cotsJet_gyratorNotchPower
       exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg (((1 : F) + δ) - 1)) h_den_pos
     have h_upper :
-        m186d_gyratorNotchPower γ ((1 : F) + δ) ≤ sq δ / sq (γ * ((1 : F) + δ)) := by
-      unfold m186d_gyratorNotchPower
+        cotsJet_gyratorNotchPower γ ((1 : F) + δ) ≤ sq δ / sq (γ * ((1 : F) + δ)) := by
+      unfold cotsJet_gyratorNotchPower
       rw [h_sub_u]
       cases OrderedField.lt_trichotomy δ 0 with
       | inl hlt =>
@@ -5880,7 +5880,7 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
           have h := OrderedField.add_lt_add_left h_sqd_pos (sq (γ * ((1 : F) + δ)))
           rw [add_zero, add_comm (sq (γ * ((1 : F) + δ))) (sq δ)] at h
           exact h
-        have h_inv_lt := _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos h_sq_gu_pos h_lt_den
+        have h_inv_lt := _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos h_sq_gu_pos h_lt_den
         have h_mul := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_inv_lt h_sqd_pos
         rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, mul_one] at h_mul
         exact le_of_lt h_mul
@@ -5897,7 +5897,7 @@ theorem m186_self_dual_wheatstone_and_gyrator_resonant_notch_quadratic_null_stab
             have h := OrderedField.add_lt_add_left h_sqd_pos (sq (γ * ((1 : F) + δ)))
             rw [add_zero, add_comm (sq (γ * ((1 : F) + δ))) (sq δ)] at h
             exact h
-          have h_inv_lt := _root_.AxiomaticCircuits.m89_inv_lt_inv_of_pos h_sq_gu_pos h_lt_den
+          have h_inv_lt := _root_.AxiomaticCircuits.thMag_inv_lt_inv_of_pos h_sq_gu_pos h_lt_den
           have h_mul := _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left h_inv_lt h_sqd_pos
           rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, mul_one] at h_mul
           exact le_of_lt h_mul
@@ -5939,7 +5939,7 @@ Suboptimality, completely constructively (`Init`-only, zero kernel postulates).
 theorem shared_749_p186e_mul_le_mul_of_pos_left {F : Type u} [OrderedField F] {a b c : F}
     (hc : (0 : F) < c) (hab : a ≤ b) : c * a ≤ c * b := by
   cases (le_iff_lt_or_eq a b).mp hab with
-  | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hc hlt)
+  | inl hlt => exact le_of_lt (_root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left hc hlt)
   | inr heq =>
     rw [heq]
     exact le_refl (c * b)
@@ -5963,95 +5963,95 @@ theorem shared_580_p186e_mul_le_mul_of_pos_right {F : Type u} [OrderedField F] {
 /-! ### Theorem 186.21: Cost-Graded Open-Port Monoidal Functor & Bellman Principle of Optimality -/
 
 /-- BOM-Cost-Annotated Open-Port Morphism `m → n` over `[OrderedField F]`, pairing an open
-    relational multi-port network `port : m177_OpenPortRel F m n` with a non-negative physical
+    relational multi-port network `port : smc_OpenPortRel F m n` with a non-negative physical
     BOM dollar cost `bomCost : F` (`0 ≤ bomCost`) and discrete COTS component count `partCount : Nat`. -/
-structure m186e_CostOpenPort (F : Type u) [OrderedField F] (m n : Nat) : Type (u + 1) where
-  port : m177_OpenPortRel F m n
+structure cotsCost_CostOpenPort (F : Type u) [OrderedField F] (m n : Nat) : Type (u + 1) where
+  port : smc_OpenPortRel F m n
   bomCost : F
   bomCost_nonneg : (0 : F) ≤ bomCost
   partCount : Nat
 
 /-- Zero-cost, zero-component lossless multi-port wire identity `n → n`. -/
-def m186e_costId {F : Type u} [OrderedField F] (n : Nat) : m186e_CostOpenPort F n n where
-  port := (m177_OpenPortECat F).id n
+def cotsCost_costId {F : Type u} [OrderedField F] (n : Nat) : cotsCost_CostOpenPort F n n where
+  port := (smc_OpenPortECat F).id n
   bomCost := 0
   bomCost_nonneg := le_refl 0
   partCount := 0
 
 /-- Sequential cascade composition `M1 ∘ M2 : a → c` of cost-graded open-port networks,
     accumulating additive BOM costs (`cost1 + cost2`) and discrete component counts (`parts1 + parts2`). -/
-def m186e_costComp {F : Type u} [OrderedField F] {a b c : Nat}
-    (M1 : m186e_CostOpenPort F a b) (M2 : m186e_CostOpenPort F b c) :
-    m186e_CostOpenPort F a c where
-  port := (m177_OpenPortECat F).comp M1.port M2.port
+def cotsCost_costComp {F : Type u} [OrderedField F] {a b c : Nat}
+    (M1 : cotsCost_CostOpenPort F a b) (M2 : cotsCost_CostOpenPort F b c) :
+    cotsCost_CostOpenPort F a c where
+  port := (smc_OpenPortECat F).comp M1.port M2.port
   bomCost := M1.bomCost + M2.bomCost
   bomCost_nonneg := add_nonneg M1.bomCost_nonneg M2.bomCost_nonneg
   partCount := M1.partCount + M2.partCount
 
 /-- Parallel monoidal tensor `MA ⊗ MB : (m1 + m2) → (n1 + n2)` of cost-graded open-port networks,
     accumulating additive BOM costs (`costA + costB`) and discrete component counts (`partsA + partsB`). -/
-def m186e_costTensor {F : Type u} [OrderedField F] {m1 n1 m2 n2 : Nat}
-    (MA : m186e_CostOpenPort F m1 n1) (MB : m186e_CostOpenPort F m2 n2) :
-    m186e_CostOpenPort F (m1 + m2) (n1 + n2) where
-  port := m177_tensorOpenPort MA.port MB.port
+def cotsCost_costTensor {F : Type u} [OrderedField F] {m1 n1 m2 n2 : Nat}
+    (MA : cotsCost_CostOpenPort F m1 n1) (MB : cotsCost_CostOpenPort F m2 n2) :
+    cotsCost_CostOpenPort F (m1 + m2) (n1 + n2) where
+  port := smc_tensorOpenPort MA.port MB.port
   bomCost := MA.bomCost + MB.bomCost
   bomCost_nonneg := add_nonneg MA.bomCost_nonneg MB.bomCost_nonneg
   partCount := MA.partCount + MB.partCount
 
 /-- Cost-graded Setoid-enriched E-Category `CostOpenPort(F)` whose morphisms preserve
     exterior open-port relations together with exact BOM cost and part-count ledgers. -/
-def m186e_CostOpenPortECat (F : Type u) [OrderedField F] : m177_ECategory.{0, u + 1} Nat where
-  Hom := m186e_CostOpenPort F
+def cotsCost_CostOpenPortECat (F : Type u) [OrderedField F] : smc_ECategory.{0, u + 1} Nat where
+  Hom := cotsCost_CostOpenPort F
   equiv := fun {_ _} M N =>
-    (m177_OpenPortECat F).equiv M.port N.port ∧
+    (smc_OpenPortECat F).equiv M.port N.port ∧
     M.bomCost = N.bomCost ∧
     M.partCount = N.partCount
-  id := m186e_costId
-  comp := m186e_costComp
-  equiv_refl := fun {_ _} M => ⟨(m177_OpenPortECat F).equiv_refl M.port, rfl, rfl⟩
+  id := cotsCost_costId
+  comp := cotsCost_costComp
+  equiv_refl := fun {_ _} M => ⟨(smc_OpenPortECat F).equiv_refl M.port, rfl, rfl⟩
   equiv_symm := fun {_ _} {_ _} ⟨hp, hc, hk⟩ =>
-    ⟨(m177_OpenPortECat F).equiv_symm hp, hc.symm, hk.symm⟩
+    ⟨(smc_OpenPortECat F).equiv_symm hp, hc.symm, hk.symm⟩
   equiv_trans := fun {_ _} {_ _ _} ⟨hp1, hc1, hk1⟩ ⟨hp2, hc2, hk2⟩ =>
-    ⟨(m177_OpenPortECat F).equiv_trans hp1 hp2, hc1.trans hc2, hk1.trans hk2⟩
+    ⟨(smc_OpenPortECat F).equiv_trans hp1 hp2, hc1.trans hc2, hk1.trans hk2⟩
   comp_congr := fun {_ _ _} {_ _ _ _} ⟨hp1, hc1, hk1⟩ ⟨hp2, hc2, hk2⟩ =>
-    ⟨(m177_OpenPortECat F).comp_congr hp1 hp2,
+    ⟨(smc_OpenPortECat F).comp_congr hp1 hp2,
      by show _ + _ = _ + _; rw [hc1, hc2],
      by show _ + _ = _ + _; rw [hk1, hk2]⟩
   id_comp := fun {_ _} M =>
-    ⟨(m177_OpenPortECat F).id_comp M.port, zero_add M.bomCost, Nat.zero_add M.partCount⟩
+    ⟨(smc_OpenPortECat F).id_comp M.port, zero_add M.bomCost, Nat.zero_add M.partCount⟩
   comp_id := fun {_ _} M =>
-    ⟨(m177_OpenPortECat F).comp_id M.port, add_zero M.bomCost, Nat.add_zero M.partCount⟩
+    ⟨(smc_OpenPortECat F).comp_id M.port, add_zero M.bomCost, Nat.add_zero M.partCount⟩
   assoc := fun {_ _ _ _} M1 M2 M3 =>
-    ⟨(m177_OpenPortECat F).assoc M1.port M2.port M3.port,
+    ⟨(smc_OpenPortECat F).assoc M1.port M2.port M3.port,
      add_assoc M1.bomCost M2.bomCost M3.bomCost,
      Nat.add_assoc M1.partCount M2.partCount M3.partCount⟩
 
 /-- Forgetful projection E-Functor `Π_port : CostOpenPort(F) ⥤ OpenPort(F)` forgetting BOM cost
     and discrete component counts while strictly preserving open-port semantics. -/
-def m186e_forgetCostFunctor (F : Type u) [OrderedField F] :
-    m177_EFunctor (m186e_CostOpenPortECat F) (m177_OpenPortECat F) where
+def cotsCost_forgetCostFunctor (F : Type u) [OrderedField F] :
+    smc_EFunctor (cotsCost_CostOpenPortECat F) (smc_OpenPortECat F) where
   obj := fun n => n
   map := fun M => M.port
   map_congr := fun h => h.1
-  map_id := fun n => (m177_OpenPortECat F).equiv_refl ((m177_OpenPortECat F).id n)
+  map_id := fun n => (smc_OpenPortECat F).equiv_refl ((smc_OpenPortECat F).id n)
   map_comp := fun M1 M2 =>
-    (m177_OpenPortECat F).equiv_refl ((m177_OpenPortECat F).comp M1.port M2.port)
+    (smc_OpenPortECat F).equiv_refl ((smc_OpenPortECat F).comp M1.port M2.port)
 
-/-- Global BOM-cost optimality predicate for `M : m186e_CostOpenPort F m n` inside the semantic
-    equivalence class `[R]_≈` of a target behavioral open-port specification `R : m177_OpenPortRel F m n`. -/
-def m186e_isCostOptimalInClass {F : Type u} [OrderedField F] {m n : Nat}
-    (R : m177_OpenPortRel F m n) (M : m186e_CostOpenPort F m n) : Prop :=
-  (m177_OpenPortECat F).equiv M.port R ∧
-  ∀ M' : m186e_CostOpenPort F m n,
-    (m177_OpenPortECat F).equiv M'.port R → M.bomCost ≤ M'.bomCost
+/-- Global BOM-cost optimality predicate for `M : cotsCost_CostOpenPort F m n` inside the semantic
+    equivalence class `[R]_≈` of a target behavioral open-port specification `R : smc_OpenPortRel F m n`. -/
+def cotsCost_isCostOptimalInClass {F : Type u} [OrderedField F] {m n : Nat}
+    (R : smc_OpenPortRel F m n) (M : cotsCost_CostOpenPort F m n) : Prop :=
+  (smc_OpenPortECat F).equiv M.port R ∧
+  ∀ M' : cotsCost_CostOpenPort F m n,
+    (smc_OpenPortECat F).equiv M'.port R → M.bomCost ≤ M'.bomCost
 
 
-/-- **Theorem 186.21 (`m186_cost_graded_open_port_monoidal_functor_and_bellman_optimality`)**:
+/-- **Theorem 186.21 (`cots_cost_graded_open_port_monoidal_functor_and_bellman_optimality`)**:
     **Cost-Graded Open-Port Monoidal Functoriality & Bellman Principle of Categorical Cost Optimality**:
     1. **Non-Negativity Closure & Exact Associativity of Cost/Part Ledgers**: Sequential cascade
-       `m186e_costComp` and parallel monoidal tensor `m186e_costTensor` preserve `0 ≤ bomCost`
+       `cotsCost_costComp` and parallel monoidal tensor `cotsCost_costTensor` preserve `0 ≤ bomCost`
        and satisfy strict associativity and unit laws on `bomCost` and `partCount`.
-    2. **Strict Monoidal Forgetful Functoriality**: `m186e_forgetCostFunctor F` is an E-Functor
+    2. **Strict Monoidal Forgetful Functoriality**: `cotsCost_forgetCostFunctor F` is an E-Functor
        `CostOpenPort(F) ⥤ OpenPort(F)` strictly commuting with identity buses, sequential cascades,
        and parallel monoidal tensoring.
     3. **Bellman Principle of Categorical Cost Optimality**: If `M1` is globally cost-minimal in
@@ -6059,63 +6059,63 @@ def m186e_isCostOptimalInClass {F : Type u} [OrderedField F] {m n : Nat}
        and dominates EVERY factored realization `M1' ∘ M2'` (`cost(M1 ∘ M2) ≤ cost(M1' ∘ M2')`),
        and likewise `MA ⊗ MB` realizes `[RA ⊗ RB]_≈` and dominates EVERY parallel factored
        realization `MA' ⊗ MB'` (`cost(MA ⊗ MB) ≤ cost(MA' ⊗ MB')`)! -/
-theorem m186_cost_graded_open_port_monoidal_functor_and_bellman_optimality
+theorem cots_cost_graded_open_port_monoidal_functor_and_bellman_optimality
     {F : Type u} [OrderedField F] :
-    (∀ {a b c : Nat} (M1 : m186e_CostOpenPort F a b) (M2 : m186e_CostOpenPort F b c),
-      (0 : F) ≤ (m186e_costComp M1 M2).bomCost ∧
-      (m186e_costComp M1 M2).bomCost = M1.bomCost + M2.bomCost ∧
-      (m186e_costComp M1 M2).partCount = M1.partCount + M2.partCount) ∧
-    (∀ {m1 n1 m2 n2 : Nat} (MA : m186e_CostOpenPort F m1 n1) (MB : m186e_CostOpenPort F m2 n2),
-      (0 : F) ≤ (m186e_costTensor MA MB).bomCost ∧
-      (m186e_costTensor MA MB).bomCost = MA.bomCost + MB.bomCost ∧
-      (m186e_costTensor MA MB).partCount = MA.partCount + MB.partCount) ∧
-    (∀ {a b c d : Nat} (M1 : m186e_CostOpenPort F a b)
-       (M2 : m186e_CostOpenPort F b c) (M3 : m186e_CostOpenPort F c d),
-      (m186e_costComp (m186e_costComp M1 M2) M3).bomCost =
-        (m186e_costComp M1 (m186e_costComp M2 M3)).bomCost ∧
-      (m186e_costComp (m186e_costComp M1 M2) M3).partCount =
-        (m186e_costComp M1 (m186e_costComp M2 M3)).partCount) ∧
+    (∀ {a b c : Nat} (M1 : cotsCost_CostOpenPort F a b) (M2 : cotsCost_CostOpenPort F b c),
+      (0 : F) ≤ (cotsCost_costComp M1 M2).bomCost ∧
+      (cotsCost_costComp M1 M2).bomCost = M1.bomCost + M2.bomCost ∧
+      (cotsCost_costComp M1 M2).partCount = M1.partCount + M2.partCount) ∧
+    (∀ {m1 n1 m2 n2 : Nat} (MA : cotsCost_CostOpenPort F m1 n1) (MB : cotsCost_CostOpenPort F m2 n2),
+      (0 : F) ≤ (cotsCost_costTensor MA MB).bomCost ∧
+      (cotsCost_costTensor MA MB).bomCost = MA.bomCost + MB.bomCost ∧
+      (cotsCost_costTensor MA MB).partCount = MA.partCount + MB.partCount) ∧
+    (∀ {a b c d : Nat} (M1 : cotsCost_CostOpenPort F a b)
+       (M2 : cotsCost_CostOpenPort F b c) (M3 : cotsCost_CostOpenPort F c d),
+      (cotsCost_costComp (cotsCost_costComp M1 M2) M3).bomCost =
+        (cotsCost_costComp M1 (cotsCost_costComp M2 M3)).bomCost ∧
+      (cotsCost_costComp (cotsCost_costComp M1 M2) M3).partCount =
+        (cotsCost_costComp M1 (cotsCost_costComp M2 M3)).partCount) ∧
     (∀ {m1 n1 m2 n2 m3 n3 : Nat}
-       (MA : m186e_CostOpenPort F m1 n1)
-       (MB : m186e_CostOpenPort F m2 n2)
-       (MC : m186e_CostOpenPort F m3 n3),
-      (m186e_costTensor (m186e_costTensor MA MB) MC).bomCost =
-        (m186e_costTensor MA (m186e_costTensor MB MC)).bomCost ∧
-      (m186e_costTensor (m186e_costTensor MA MB) MC).partCount =
-        (m186e_costTensor MA (m186e_costTensor MB MC)).partCount) ∧
-    (∀ {a b c : Nat} (M1 : m186e_CostOpenPort F a b) (M2 : m186e_CostOpenPort F b c),
-      (m177_OpenPortECat F).equiv
-        ((m186e_forgetCostFunctor F).map (m186e_costComp M1 M2))
-        ((m177_OpenPortECat F).comp
-          ((m186e_forgetCostFunctor F).map M1)
-          ((m186e_forgetCostFunctor F).map M2))) ∧
-    (∀ {m1 n1 m2 n2 : Nat} (MA : m186e_CostOpenPort F m1 n1) (MB : m186e_CostOpenPort F m2 n2),
-      (m186e_forgetCostFunctor F).map (m186e_costTensor MA MB) =
-        m177_tensorOpenPort ((m186e_forgetCostFunctor F).map MA)
-                            ((m186e_forgetCostFunctor F).map MB)) ∧
-    (∀ {a b c : Nat} {R1 : m177_OpenPortRel F a b} {R2 : m177_OpenPortRel F b c}
-       {M1 M1' : m186e_CostOpenPort F a b} {M2 M2' : m186e_CostOpenPort F b c},
-      m186e_isCostOptimalInClass R1 M1 →
-      m186e_isCostOptimalInClass R2 M2 →
-      (m177_OpenPortECat F).equiv M1'.port R1 →
-      (m177_OpenPortECat F).equiv M2'.port R2 →
-      (m177_OpenPortECat F).equiv
-        (m186e_costComp M1 M2).port ((m177_OpenPortECat F).comp R1 R2) ∧
-      (m186e_costComp M1 M2).bomCost ≤ (m186e_costComp M1' M2').bomCost) ∧
-    (∀ {m1 n1 m2 n2 : Nat} {RA : m177_OpenPortRel F m1 n1} {RB : m177_OpenPortRel F m2 n2}
-       {MA MA' : m186e_CostOpenPort F m1 n1} {MB MB' : m186e_CostOpenPort F m2 n2},
-      m186e_isCostOptimalInClass RA MA →
-      m186e_isCostOptimalInClass RB MB →
-      (m177_OpenPortECat F).equiv MA'.port RA →
-      (m177_OpenPortECat F).equiv MB'.port RB →
-      (m177_OpenPortECat F).equiv
-        (m186e_costTensor MA MB).port (m177_tensorOpenPort RA RB) ∧
-      (m186e_costTensor MA MB).bomCost ≤ (m186e_costTensor MA' MB').bomCost) := by
+       (MA : cotsCost_CostOpenPort F m1 n1)
+       (MB : cotsCost_CostOpenPort F m2 n2)
+       (MC : cotsCost_CostOpenPort F m3 n3),
+      (cotsCost_costTensor (cotsCost_costTensor MA MB) MC).bomCost =
+        (cotsCost_costTensor MA (cotsCost_costTensor MB MC)).bomCost ∧
+      (cotsCost_costTensor (cotsCost_costTensor MA MB) MC).partCount =
+        (cotsCost_costTensor MA (cotsCost_costTensor MB MC)).partCount) ∧
+    (∀ {a b c : Nat} (M1 : cotsCost_CostOpenPort F a b) (M2 : cotsCost_CostOpenPort F b c),
+      (smc_OpenPortECat F).equiv
+        ((cotsCost_forgetCostFunctor F).map (cotsCost_costComp M1 M2))
+        ((smc_OpenPortECat F).comp
+          ((cotsCost_forgetCostFunctor F).map M1)
+          ((cotsCost_forgetCostFunctor F).map M2))) ∧
+    (∀ {m1 n1 m2 n2 : Nat} (MA : cotsCost_CostOpenPort F m1 n1) (MB : cotsCost_CostOpenPort F m2 n2),
+      (cotsCost_forgetCostFunctor F).map (cotsCost_costTensor MA MB) =
+        smc_tensorOpenPort ((cotsCost_forgetCostFunctor F).map MA)
+                            ((cotsCost_forgetCostFunctor F).map MB)) ∧
+    (∀ {a b c : Nat} {R1 : smc_OpenPortRel F a b} {R2 : smc_OpenPortRel F b c}
+       {M1 M1' : cotsCost_CostOpenPort F a b} {M2 M2' : cotsCost_CostOpenPort F b c},
+      cotsCost_isCostOptimalInClass R1 M1 →
+      cotsCost_isCostOptimalInClass R2 M2 →
+      (smc_OpenPortECat F).equiv M1'.port R1 →
+      (smc_OpenPortECat F).equiv M2'.port R2 →
+      (smc_OpenPortECat F).equiv
+        (cotsCost_costComp M1 M2).port ((smc_OpenPortECat F).comp R1 R2) ∧
+      (cotsCost_costComp M1 M2).bomCost ≤ (cotsCost_costComp M1' M2').bomCost) ∧
+    (∀ {m1 n1 m2 n2 : Nat} {RA : smc_OpenPortRel F m1 n1} {RB : smc_OpenPortRel F m2 n2}
+       {MA MA' : cotsCost_CostOpenPort F m1 n1} {MB MB' : cotsCost_CostOpenPort F m2 n2},
+      cotsCost_isCostOptimalInClass RA MA →
+      cotsCost_isCostOptimalInClass RB MB →
+      (smc_OpenPortECat F).equiv MA'.port RA →
+      (smc_OpenPortECat F).equiv MB'.port RB →
+      (smc_OpenPortECat F).equiv
+        (cotsCost_costTensor MA MB).port (smc_tensorOpenPort RA RB) ∧
+      (cotsCost_costTensor MA MB).bomCost ≤ (cotsCost_costTensor MA' MB').bomCost) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro a b c M1 M2
-    exact ⟨(m186e_costComp M1 M2).bomCost_nonneg, rfl, rfl⟩
+    exact ⟨(cotsCost_costComp M1 M2).bomCost_nonneg, rfl, rfl⟩
   · intro m1 n1 m2 n2 MA MB
-    exact ⟨(m186e_costTensor MA MB).bomCost_nonneg, rfl, rfl⟩
+    exact ⟨(cotsCost_costTensor MA MB).bomCost_nonneg, rfl, rfl⟩
   · intro a b c d M1 M2 M3
     exact ⟨add_assoc M1.bomCost M2.bomCost M3.bomCost,
            Nat.add_assoc M1.partCount M2.partCount M3.partCount⟩
@@ -6123,11 +6123,11 @@ theorem m186_cost_graded_open_port_monoidal_functor_and_bellman_optimality
     exact ⟨add_assoc MA.bomCost MB.bomCost MC.bomCost,
            Nat.add_assoc MA.partCount MB.partCount MC.partCount⟩
   · intro a b c M1 M2
-    exact (m186e_forgetCostFunctor F).map_comp M1 M2
+    exact (cotsCost_forgetCostFunctor F).map_comp M1 M2
   · intro m1 n1 m2 n2 _ _
     rfl
   · intro a b c R1 R2 M1 M1' M2 M2' hOpt1 hOpt2 hEq1' hEq2'
-    exact ⟨(m177_OpenPortECat F).comp_congr hOpt1.1 hOpt2.1,
+    exact ⟨(smc_OpenPortECat F).comp_congr hOpt1.1 hOpt2.1,
            _root_.AxiomaticCircuits.hyst_add_le_add (hOpt1.2 M1' hEq1') (hOpt2.2 M2' hEq2')⟩
   · intro m1 n1 m2 n2 RA RB MA MA' MB MB' hOptA hOptB hEqA' hEqB'
     exact ⟨p186a_tensor_open_port_congr hOptA.1 hOptB.1,
@@ -6138,10 +6138,10 @@ theorem m186_cost_graded_open_port_monoidal_functor_and_bellman_optimality
 
 /-- Constructive Tropical `(min, +)` BOM Cost Semiring carrier over `F`,
     unified directly onto `FieldLean.Core.UTrop F`. -/
-abbrev m186e_Tropical (F : Type u) : Type u := FieldLean.Core.UTrop F
+abbrev cotsCost_Tropical (F : Type u) : Type u := FieldLean.Core.UTrop F
 
-abbrev m186e_Tropical.InfCost {F : Type u} : m186e_Tropical F := FieldLean.Core.UTrop.inf
-abbrev m186e_Tropical.FinCost {F : Type u} (c : F) : m186e_Tropical F := FieldLean.Core.UTrop.fin c
+abbrev cotsCost_Tropical.InfCost {F : Type u} : cotsCost_Tropical F := FieldLean.Core.UTrop.inf
+abbrev cotsCost_Tropical.FinCost {F : Type u} (c : F) : cotsCost_Tropical F := FieldLean.Core.UTrop.fin c
 
 private def p186e_fMin {F : Type u} [OrderedField F] [DecidableRel (LE.le : F → F → Prop)]
     (a b : F) : F :=
@@ -6241,54 +6241,54 @@ private theorem p186e_add_fMin_left {F : Type u} [OrderedField F]
     rw [if_neg hnbc, if_neg hnabc]
 
 /-- Tropical pareto-selection (`⊕ = min`) choosing the minimum-cost COTS realization. -/
-def m186e_tropMin {F : Type u} [OrderedField F] [DecidableRel (LE.le : F → F → Prop)] :
-    m186e_Tropical F → m186e_Tropical F → m186e_Tropical F
+def cotsCost_tropMin {F : Type u} [OrderedField F] [DecidableRel (LE.le : F → F → Prop)] :
+    cotsCost_Tropical F → cotsCost_Tropical F → cotsCost_Tropical F
   | .inf, y => y
   | .fin a, .inf => .fin a
   | .fin a, .fin b => .fin (p186e_fMin a b)
 
 /-- Tropical cascade/tensor cost accumulation (`⊙ = +`) with `InfCost` infeasibility absorption. -/
-def m186e_tropAdd {F : Type u} [OrderedField F] :
-    m186e_Tropical F → m186e_Tropical F → m186e_Tropical F
+def cotsCost_tropAdd {F : Type u} [OrderedField F] :
+    cotsCost_Tropical F → cotsCost_Tropical F → cotsCost_Tropical F
   | .inf, _ => .inf
   | .fin _, .inf => .inf
   | .fin a, .fin b => .fin (a + b)
 
-/-- **Theorem 186.22 (`m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra`)**:
+/-- **Theorem 186.22 (`cots_tropical_min_plus_semiring_shortest_path_synthesis_algebra`)**:
     **Constructive Tropical `(min, +)` Idempotent Semiring for One-Pass Stock Circuit Synthesis**:
     Over `[OrderedField F]` with decidable `≤` (using constructive `OrderedField.lt_trichotomy`
     and zero non-constructive choice):
-    (a) `(m186e_Tropical F, m186e_tropMin, InfCost)` is an idempotent commutative monoid,
-    (b) `(m186e_Tropical F, m186e_tropAdd, FinCost 0)` is a commutative monoid with `InfCost` absorption,
-    (c) `m186e_tropAdd` distributes strictly from both left and right over `m186e_tropMin`, reducing
+    (a) `(cotsCost_Tropical F, cotsCost_tropMin, InfCost)` is an idempotent commutative monoid,
+    (b) `(cotsCost_Tropical F, cotsCost_tropAdd, FinCost 0)` is a commutative monoid with `InfCost` absorption,
+    (c) `cotsCost_tropAdd` distributes strictly from both left and right over `cotsCost_tropMin`, reducing
         multi-stage `2 × 2` candidate stock architecture selection `(a1 ⊕ a2) ⊙ (b1 ⊕ b2)` to
         one-pass dynamic programming without iterative backtracking! -/
-theorem m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra
+theorem cots_tropical_min_plus_semiring_shortest_path_synthesis_algebra
     {F : Type u} [OrderedField F] [DecidableRel (LE.le : F → F → Prop)] :
-    (∀ a b : m186e_Tropical F, m186e_tropMin a b = m186e_tropMin b a) ∧
-    (∀ a b c : m186e_Tropical F,
-      m186e_tropMin (m186e_tropMin a b) c = m186e_tropMin a (m186e_tropMin b c)) ∧
-    (∀ a : m186e_Tropical F,
-      m186e_tropMin .InfCost a = a ∧ m186e_tropMin a .InfCost = a ∧ m186e_tropMin a a = a) ∧
-    (∀ a b : m186e_Tropical F, m186e_tropAdd a b = m186e_tropAdd b a) ∧
-    (∀ a b c : m186e_Tropical F,
-      m186e_tropAdd (m186e_tropAdd a b) c = m186e_tropAdd a (m186e_tropAdd b c)) ∧
-    (∀ a : m186e_Tropical F,
-      m186e_tropAdd (.FinCost 0) a = a ∧
-      m186e_tropAdd a (.FinCost 0) = a ∧
-      m186e_tropAdd .InfCost a = .InfCost ∧
-      m186e_tropAdd a .InfCost = .InfCost) ∧
-    (∀ a b c : m186e_Tropical F,
-      m186e_tropAdd a (m186e_tropMin b c) =
-        m186e_tropMin (m186e_tropAdd a b) (m186e_tropAdd a c) ∧
-      m186e_tropAdd (m186e_tropMin a b) c =
-        m186e_tropMin (m186e_tropAdd a c) (m186e_tropAdd b c)) ∧
-    (∀ a1 a2 b1 b2 : m186e_Tropical F,
-      m186e_tropAdd (m186e_tropMin a1 a2) (m186e_tropMin b1 b2) =
-        m186e_tropMin
-          (m186e_tropMin (m186e_tropAdd a1 b1) (m186e_tropAdd a1 b2))
-          (m186e_tropMin (m186e_tropAdd a2 b1) (m186e_tropAdd a2 b2))) := by
-  have h_min_comm : ∀ a b : m186e_Tropical F, m186e_tropMin a b = m186e_tropMin b a := by
+    (∀ a b : cotsCost_Tropical F, cotsCost_tropMin a b = cotsCost_tropMin b a) ∧
+    (∀ a b c : cotsCost_Tropical F,
+      cotsCost_tropMin (cotsCost_tropMin a b) c = cotsCost_tropMin a (cotsCost_tropMin b c)) ∧
+    (∀ a : cotsCost_Tropical F,
+      cotsCost_tropMin .InfCost a = a ∧ cotsCost_tropMin a .InfCost = a ∧ cotsCost_tropMin a a = a) ∧
+    (∀ a b : cotsCost_Tropical F, cotsCost_tropAdd a b = cotsCost_tropAdd b a) ∧
+    (∀ a b c : cotsCost_Tropical F,
+      cotsCost_tropAdd (cotsCost_tropAdd a b) c = cotsCost_tropAdd a (cotsCost_tropAdd b c)) ∧
+    (∀ a : cotsCost_Tropical F,
+      cotsCost_tropAdd (.FinCost 0) a = a ∧
+      cotsCost_tropAdd a (.FinCost 0) = a ∧
+      cotsCost_tropAdd .InfCost a = .InfCost ∧
+      cotsCost_tropAdd a .InfCost = .InfCost) ∧
+    (∀ a b c : cotsCost_Tropical F,
+      cotsCost_tropAdd a (cotsCost_tropMin b c) =
+        cotsCost_tropMin (cotsCost_tropAdd a b) (cotsCost_tropAdd a c) ∧
+      cotsCost_tropAdd (cotsCost_tropMin a b) c =
+        cotsCost_tropMin (cotsCost_tropAdd a c) (cotsCost_tropAdd b c)) ∧
+    (∀ a1 a2 b1 b2 : cotsCost_Tropical F,
+      cotsCost_tropAdd (cotsCost_tropMin a1 a2) (cotsCost_tropMin b1 b2) =
+        cotsCost_tropMin
+          (cotsCost_tropMin (cotsCost_tropAdd a1 b1) (cotsCost_tropAdd a1 b2))
+          (cotsCost_tropMin (cotsCost_tropAdd a2 b1) (cotsCost_tropAdd a2 b2))) := by
+  have h_min_comm : ∀ a b : cotsCost_Tropical F, cotsCost_tropMin a b = cotsCost_tropMin b a := by
     intro a b
     cases a with
     | inf =>
@@ -6298,9 +6298,9 @@ theorem m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra
     | fin x =>
       cases b with
       | inf => rfl
-      | fin y => exact congrArg m186e_Tropical.FinCost (p186e_fMin_comm x y)
-  have h_min_assoc : ∀ a b c : m186e_Tropical F,
-      m186e_tropMin (m186e_tropMin a b) c = m186e_tropMin a (m186e_tropMin b c) := by
+      | fin y => exact congrArg cotsCost_Tropical.FinCost (p186e_fMin_comm x y)
+  have h_min_assoc : ∀ a b c : cotsCost_Tropical F,
+      cotsCost_tropMin (cotsCost_tropMin a b) c = cotsCost_tropMin a (cotsCost_tropMin b c) := by
     intro a b c
     cases a with
     | inf => rfl
@@ -6310,14 +6310,14 @@ theorem m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra
       | fin y =>
         cases c with
         | inf => rfl
-        | fin z => exact congrArg m186e_Tropical.FinCost (p186e_fMin_assoc x y z)
-  have h_min_id_idem : ∀ a : m186e_Tropical F,
-      m186e_tropMin .InfCost a = a ∧ m186e_tropMin a .InfCost = a ∧ m186e_tropMin a a = a := by
+        | fin z => exact congrArg cotsCost_Tropical.FinCost (p186e_fMin_assoc x y z)
+  have h_min_id_idem : ∀ a : cotsCost_Tropical F,
+      cotsCost_tropMin .InfCost a = a ∧ cotsCost_tropMin a .InfCost = a ∧ cotsCost_tropMin a a = a := by
     intro a
     cases a with
     | inf => exact ⟨rfl, rfl, rfl⟩
-    | fin x => exact ⟨rfl, rfl, congrArg m186e_Tropical.FinCost (p186e_fMin_self x)⟩
-  have h_add_comm : ∀ a b : m186e_Tropical F, m186e_tropAdd a b = m186e_tropAdd b a := by
+    | fin x => exact ⟨rfl, rfl, congrArg cotsCost_Tropical.FinCost (p186e_fMin_self x)⟩
+  have h_add_comm : ∀ a b : cotsCost_Tropical F, cotsCost_tropAdd a b = cotsCost_tropAdd b a := by
     intro a b
     cases a with
     | inf =>
@@ -6327,9 +6327,9 @@ theorem m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra
     | fin x =>
       cases b with
       | inf => rfl
-      | fin y => exact congrArg m186e_Tropical.FinCost (add_comm x y)
-  have h_add_assoc : ∀ a b c : m186e_Tropical F,
-      m186e_tropAdd (m186e_tropAdd a b) c = m186e_tropAdd a (m186e_tropAdd b c) := by
+      | fin y => exact congrArg cotsCost_Tropical.FinCost (add_comm x y)
+  have h_add_assoc : ∀ a b c : cotsCost_Tropical F,
+      cotsCost_tropAdd (cotsCost_tropAdd a b) c = cotsCost_tropAdd a (cotsCost_tropAdd b c) := by
     intro a b c
     cases a with
     | inf => rfl
@@ -6339,22 +6339,22 @@ theorem m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra
       | fin y =>
         cases c with
         | inf => rfl
-        | fin z => exact congrArg m186e_Tropical.FinCost (add_assoc x y z)
-  have h_add_unit_abs : ∀ a : m186e_Tropical F,
-      m186e_tropAdd (.FinCost 0) a = a ∧
-      m186e_tropAdd a (.FinCost 0) = a ∧
-      m186e_tropAdd .InfCost a = .InfCost ∧
-      m186e_tropAdd a .InfCost = .InfCost := by
+        | fin z => exact congrArg cotsCost_Tropical.FinCost (add_assoc x y z)
+  have h_add_unit_abs : ∀ a : cotsCost_Tropical F,
+      cotsCost_tropAdd (.FinCost 0) a = a ∧
+      cotsCost_tropAdd a (.FinCost 0) = a ∧
+      cotsCost_tropAdd .InfCost a = .InfCost ∧
+      cotsCost_tropAdd a .InfCost = .InfCost := by
     intro a
     cases a with
     | inf => exact ⟨rfl, rfl, rfl, rfl⟩
     | fin x =>
-      exact ⟨congrArg m186e_Tropical.FinCost (zero_add x),
-             congrArg m186e_Tropical.FinCost (add_zero x),
+      exact ⟨congrArg cotsCost_Tropical.FinCost (zero_add x),
+             congrArg cotsCost_Tropical.FinCost (add_zero x),
              rfl, rfl⟩
-  have h_left_dist : ∀ a b c : m186e_Tropical F,
-      m186e_tropAdd a (m186e_tropMin b c) =
-        m186e_tropMin (m186e_tropAdd a b) (m186e_tropAdd a c) := by
+  have h_left_dist : ∀ a b c : cotsCost_Tropical F,
+      cotsCost_tropAdd a (cotsCost_tropMin b c) =
+        cotsCost_tropMin (cotsCost_tropAdd a b) (cotsCost_tropAdd a c) := by
     intro a b c
     cases a with
     | inf => rfl
@@ -6367,16 +6367,16 @@ theorem m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra
       | fin y =>
         cases c with
         | inf => rfl
-        | fin z => exact congrArg m186e_Tropical.FinCost (p186e_add_fMin_left x y z)
-  have h_right_dist : ∀ a b c : m186e_Tropical F,
-      m186e_tropAdd (m186e_tropMin a b) c =
-        m186e_tropMin (m186e_tropAdd a c) (m186e_tropAdd b c) := by
+        | fin z => exact congrArg cotsCost_Tropical.FinCost (p186e_add_fMin_left x y z)
+  have h_right_dist : ∀ a b c : cotsCost_Tropical F,
+      cotsCost_tropAdd (cotsCost_tropMin a b) c =
+        cotsCost_tropMin (cotsCost_tropAdd a c) (cotsCost_tropAdd b c) := by
     intro a b c
-    rw [h_add_comm (m186e_tropMin a b) c, h_left_dist c a b, h_add_comm c a, h_add_comm c b]
+    rw [h_add_comm (cotsCost_tropMin a b) c, h_left_dist c a b, h_add_comm c a, h_add_comm c b]
   refine ⟨h_min_comm, h_min_assoc, h_min_id_idem, h_add_comm, h_add_assoc, h_add_unit_abs,
           fun a b c => ⟨h_left_dist a b c, h_right_dist a b c⟩, ?_⟩
   intro a1 a2 b1 b2
-  rw [h_right_dist a1 a2 (m186e_tropMin b1 b2),
+  rw [h_right_dist a1 a2 (cotsCost_tropMin b1 b2),
       h_left_dist a1 b1 b2,
       h_left_dist a2 b1 b2]
 
@@ -6384,38 +6384,38 @@ theorem m186_tropical_min_plus_semiring_shortest_path_synthesis_algebra
 /-! ### Theorem 186.23: Kron Clique-to-Star `N(N-1)/2 → N` Quadratic-to-Linear BOM Cost Compression -/
 
 /-- Total boundary pin conductance `G_sum = ∑_{a < N} g_a` of an `N`-terminal Star (`Y`) network. -/
-def m186e_starSumG {F : Type u} [OrderedField F] (N : Nat) (g : Fin N → F) : F :=
+def cotsCost_starSumG {F : Type u} [OrderedField F] (N : Nat) (g : Fin N → F) : F :=
   finSum N g
 
 /-- Eliminated interior Star hub node potential `v_hub = (∑_{a < N} g_a v_a) / G_sum`. -/
-def m186e_starHubPotential {F : Type u} [OrderedField F] (N : Nat) (g v : Fin N → F) : F :=
-  (finSum N (fun a => g a * v a)) / m186e_starSumG N g
+def cotsCost_starHubPotential {F : Type u} [OrderedField F] (N : Nat) (g v : Fin N → F) : F :=
+  (finSum N (fun a => g a * v a)) / cotsCost_starSumG N g
 
 /-- Exterior terminal injection current `i_star(a) = g_a (v_a - v_hub)` of the `N`-resistor Star network. -/
-def m186e_starCurrent {F : Type u} [OrderedField F] (N : Nat) (g v : Fin N → F) (a : Fin N) : F :=
-  g a * (v a - m186e_starHubPotential N g v)
+def cotsCost_starCurrent {F : Type u} [OrderedField F] (N : Nat) (g v : Fin N → F) (a : Fin N) : F :=
+  g a * (v a - cotsCost_starHubPotential N g v)
 
 /-- Kron Schur-eliminated all-pairs `Δ`-Clique edge conductance `G_{ab} = (g_a g_b) / G_sum`. -/
-def m186e_kronCliqueConductance {F : Type u} [OrderedField F]
+def cotsCost_kronCliqueConductance {F : Type u} [OrderedField F]
     (N : Nat) (g : Fin N → F) (a b : Fin N) : F :=
-  (g a * g b) / m186e_starSumG N g
+  (g a * g b) / cotsCost_starSumG N g
 
 /-- Exterior terminal injection current `i_clique(a) = ∑_{b < N} G_{ab} (v_a - v_b)` of the full Clique mesh. -/
-def m186e_cliqueCurrent {F : Type u} [OrderedField F]
+def cotsCost_cliqueCurrent {F : Type u} [OrderedField F]
     (N : Nat) (g v : Fin N → F) (a : Fin N) : F :=
-  finSum N (fun b => m186e_kronCliqueConductance N g a b * (v a - v b))
+  finSum N (fun b => cotsCost_kronCliqueConductance N g a b * (v a - v b))
 
 /-- Unreduced `N`-terminal all-pairs `Δ`-Clique stock resistor count `N(N - 1)/2`. -/
-def m186e_cliquePartCount (N : Nat) : Nat :=
+def cotsCost_cliquePartCount (N : Nat) : Nat :=
   N * (N - 1) / 2
 
 /-- Kron-compressed `N`-terminal interior-hub Star (`Y`) stock resistor count `N`. -/
-def m186e_starPartCount (N : Nat) : Nat :=
+def cotsCost_starPartCount (N : Nat) : Nat :=
   N
 
 /-- Total component BOM cost `k * c_unit` for `k : Nat` stock resistors at unit cost `c_unit : F`. -/
-def m186e_partBomCost {F : Type u} [OrderedField F] (k : Nat) (c_unit : F) : F :=
-  m186d_natScalar k * c_unit
+def cotsCost_partBomCost {F : Type u} [OrderedField F] (k : Nat) (c_unit : F) : F :=
+  cotsJet_natScalar k * c_unit
 
 private theorem p186e_sq_sub_decomp {F : Type u} [OrderedField F] (x y : F) :
     sq (x - y) = (sq x - x * y) + (sq y - x * y) := by
@@ -6531,37 +6531,37 @@ private theorem p186e_star_lt_tri_add_four : ∀ n : Nat, n + 4 < p186e_tri (n +
 
 
 private theorem p186e_natCast_add {F : Type u} [OrderedField F] :
-    ∀ a b : Nat, (m186d_natScalar (a + b) : F) = m186d_natScalar a + m186d_natScalar b
-  | a, 0 => (add_zero (m186d_natScalar a)).symm
+    ∀ a b : Nat, (cotsJet_natScalar (a + b) : F) = cotsJet_natScalar a + cotsJet_natScalar b
+  | a, 0 => (add_zero (cotsJet_natScalar a)).symm
   | a, b + 1 => by
-    show m186d_natScalar (a + b) + 1 = m186d_natScalar a + (m186d_natScalar b + 1)
+    show cotsJet_natScalar (a + b) + 1 = cotsJet_natScalar a + (cotsJet_natScalar b + 1)
     rw [p186e_natCast_add a b, add_assoc]
 
 private theorem p186e_natCast_mul {F : Type u} [OrderedField F] :
-    ∀ a b : Nat, (m186d_natScalar (a * b) : F) = m186d_natScalar a * m186d_natScalar b
+    ∀ a b : Nat, (cotsJet_natScalar (a * b) : F) = cotsJet_natScalar a * cotsJet_natScalar b
   | _, 0 => (mul_zero _).symm
   | a, b + 1 => by
-    show m186d_natScalar (a * b + a) = m186d_natScalar a * (m186d_natScalar b + 1)
+    show cotsJet_natScalar (a * b + a) = cotsJet_natScalar a * (cotsJet_natScalar b + 1)
     rw [p186e_natCast_add (a * b) a, p186e_natCast_mul a b, mul_add, mul_one]
 
 private theorem p186e_natCast_lt_of_lt {F : Type u} [OrderedField F] {a b : Nat}
-    (h : a < b) : (m186d_natScalar a : F) < m186d_natScalar b :=
-  @Nat.le.rec (a + 1) (fun m _ => (m186d_natScalar a : F) < m186d_natScalar m)
+    (h : a < b) : (cotsJet_natScalar a : F) < cotsJet_natScalar b :=
+  @Nat.le.rec (a + 1) (fun m _ => (cotsJet_natScalar a : F) < cotsJet_natScalar m)
     (by
-      have h01 : (m186d_natScalar a : F) + 0 < m186d_natScalar a + 1 :=
-        OrderedField.add_lt_add_left OrderedField.zero_lt_one (m186d_natScalar a)
+      have h01 : (cotsJet_natScalar a : F) + 0 < cotsJet_natScalar a + 1 :=
+        OrderedField.add_lt_add_left OrderedField.zero_lt_one (cotsJet_natScalar a)
       rw [add_zero] at h01
       exact h01)
     (fun {m} _ ih =>
-      have hstep : (m186d_natScalar m : F) < m186d_natScalar m + 1 := by
-        have h01 : (m186d_natScalar m : F) + 0 < m186d_natScalar m + 1 :=
-          OrderedField.add_lt_add_left OrderedField.zero_lt_one (m186d_natScalar m)
+      have hstep : (cotsJet_natScalar m : F) < cotsJet_natScalar m + 1 := by
+        have h01 : (cotsJet_natScalar m : F) + 0 < cotsJet_natScalar m + 1 :=
+          OrderedField.add_lt_add_left OrderedField.zero_lt_one (cotsJet_natScalar m)
         rw [add_zero] at h01
         exact h01
       OrderedField.lt_trans ih hstep)
     b h
 
-/-- **Theorem 186.23 (`m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression`)**:
+/-- **Theorem 186.23 (`cots_kron_clique_to_star_quadratic_to_linear_bom_cost_compression`)**:
     **Kron Clique-to-Star `N(N-1)/2 → N` Exact Exterior Equivalence & Quadratic BOM Cost Compression**:
     (a) **100% Identical Exterior Boundary Behavior**: For ANY `N`-terminal Star (`Y`) stock network
         `g : Fin N → F` with `G_sum = finSum N g ≠ 0` and ANY boundary voltage vector `v : Fin N → F`,
@@ -6574,40 +6574,40 @@ private theorem p186e_natCast_lt_of_lt {F : Type u} [OrderedField F] {a b : Nat}
         - `N = 6`: `15` Clique resistors vs. `6` Star resistors (`2.5×` = `5/2` BOM cost reduction),
         - `N = 10`: `45` Clique resistors vs. `10` Star resistors (`4.5×` = `9/2` BOM cost reduction),
         - General `N = n + 4` (`∀ n : Nat`): `2 * (n + 4) < (n + 4) * (n + 3)`, strict part-count
-          compression `m186e_starPartCount (n + 4) < m186e_cliquePartCount (n + 4)`, strict BOM dollar
+          compression `cotsCost_starPartCount (n + 4) < cotsCost_cliquePartCount (n + 4)`, strict BOM dollar
           savings `starCost < cliqueCost`, and exact `(N - 1)/2` BOM compression ratio! -/
-theorem m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression
+theorem cots_kron_clique_to_star_quadratic_to_linear_bom_cost_compression
     {F : Type u} [OrderedField F] :
     (∀ (N : Nat) (g : Fin N → F),
-      m186e_starSumG N g ≠ 0 →
+      cotsCost_starSumG N g ≠ 0 →
       ∀ (v : Fin N → F),
-        finSum N (fun a => g a * (v a - m186e_starHubPotential N g v)) = 0 ∧
-        (∀ a : Fin N, m186e_starCurrent N g v a = m186e_cliqueCurrent N g v a) ∧
-        finSum N (fun a => v a * m186e_starCurrent N g v a) =
-          (1 / (2 * m186e_starSumG N g)) *
+        finSum N (fun a => g a * (v a - cotsCost_starHubPotential N g v)) = 0 ∧
+        (∀ a : Fin N, cotsCost_starCurrent N g v a = cotsCost_cliqueCurrent N g v a) ∧
+        finSum N (fun a => v a * cotsCost_starCurrent N g v a) =
+          (1 / (2 * cotsCost_starSumG N g)) *
             finSum N (fun a => finSum N (fun b => g a * g b * sq (v a - v b)))) ∧
     (∀ (c_unit : F), (0 : F) < c_unit →
-      m186e_cliquePartCount 6 = 15 ∧
-      m186e_starPartCount 6 = 6 ∧
-      2 * m186e_partBomCost (m186e_cliquePartCount 6) c_unit =
-        m186d_natScalar 5 * m186e_partBomCost (m186e_starPartCount 6) c_unit ∧
-      m186e_cliquePartCount 10 = 45 ∧
-      m186e_starPartCount 10 = 10 ∧
-      2 * m186e_partBomCost (m186e_cliquePartCount 10) c_unit =
-        m186d_natScalar 9 * m186e_partBomCost (m186e_starPartCount 10) c_unit ∧
+      cotsCost_cliquePartCount 6 = 15 ∧
+      cotsCost_starPartCount 6 = 6 ∧
+      2 * cotsCost_partBomCost (cotsCost_cliquePartCount 6) c_unit =
+        cotsJet_natScalar 5 * cotsCost_partBomCost (cotsCost_starPartCount 6) c_unit ∧
+      cotsCost_cliquePartCount 10 = 45 ∧
+      cotsCost_starPartCount 10 = 10 ∧
+      2 * cotsCost_partBomCost (cotsCost_cliquePartCount 10) c_unit =
+        cotsJet_natScalar 9 * cotsCost_partBomCost (cotsCost_starPartCount 10) c_unit ∧
       (∀ n : Nat,
         2 * (n + 4) < (n + 4) * (n + 3) ∧
-        m186e_starPartCount (n + 4) < m186e_cliquePartCount (n + 4) ∧
-        m186e_partBomCost (m186e_starPartCount (n + 4)) c_unit <
-          m186e_partBomCost (m186e_cliquePartCount (n + 4)) c_unit ∧
-        2 * m186e_partBomCost (m186e_cliquePartCount (n + 4)) c_unit =
-          m186d_natScalar (n + 3) * m186e_partBomCost (m186e_starPartCount (n + 4)) c_unit)) := by
+        cotsCost_starPartCount (n + 4) < cotsCost_cliquePartCount (n + 4) ∧
+        cotsCost_partBomCost (cotsCost_starPartCount (n + 4)) c_unit <
+          cotsCost_partBomCost (cotsCost_cliquePartCount (n + 4)) c_unit ∧
+        2 * cotsCost_partBomCost (cotsCost_cliquePartCount (n + 4)) c_unit =
+          cotsJet_natScalar (n + 3) * cotsCost_partBomCost (cotsCost_starPartCount (n + 4)) c_unit)) := by
   refine ⟨?_, ?_⟩
   · intro N g hG v
-    let G_sum := m186e_starSumG N g
+    let G_sum := cotsCost_starSumG N g
     let S_gv := finSum N (fun a => g a * v a)
     let S_gv2 := finSum N (fun a => g a * sq (v a))
-    let v_hub := m186e_starHubPotential N g v
+    let v_hub := cotsCost_starHubPotential N g v
     have h_vhub_mul : G_sum * v_hub = S_gv :=
       NonOrderedField.mul_div_cancel_left S_gv hG
     have h_kcl : finSum N (fun a => g a * (v a - v_hub)) = 0 := by
@@ -6621,19 +6621,19 @@ theorem m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression
           rfl
         _ = S_gv - S_gv := by rw [h_vhub_mul]
         _ = 0 := sub_self S_gv
-    have h_curr : ∀ a : Fin N, m186e_starCurrent N g v a = m186e_cliqueCurrent N g v a := by
+    have h_curr : ∀ a : Fin N, cotsCost_starCurrent N g v a = cotsCost_cliqueCurrent N g v a := by
       intro a
       apply NonOrderedField.eq_of_mul_left_cancel hG
-      have h_lhs : G_sum * m186e_starCurrent N g v a = g a * (G_sum * v a - S_gv) := by
-        unfold m186e_starCurrent
+      have h_lhs : G_sum * cotsCost_starCurrent N g v a = g a * (G_sum * v a - S_gv) := by
+        unfold cotsCost_starCurrent
         calc G_sum * (g a * (v a - v_hub))
           _ = (G_sum * g a) * (v a - v_hub) := (mul_assoc G_sum (g a) _).symm
           _ = (g a * G_sum) * (v a - v_hub) := by rw [mul_comm G_sum (g a)]
           _ = g a * (G_sum * (v a - v_hub)) := mul_assoc (g a) G_sum _
           _ = g a * (G_sum * v a - G_sum * v_hub) := by rw [mul_sub G_sum (v a) v_hub]
           _ = g a * (G_sum * v a - S_gv) := by rw [h_vhub_mul]
-      have h_rhs : G_sum * m186e_cliqueCurrent N g v a = g a * (G_sum * v a - S_gv) := by
-        unfold m186e_cliqueCurrent m186e_kronCliqueConductance
+      have h_rhs : G_sum * cotsCost_cliqueCurrent N g v a = g a * (G_sum * v a - S_gv) := by
+        unfold cotsCost_cliqueCurrent cotsCost_kronCliqueConductance
         calc G_sum * finSum N (fun b => ((g a * g b) / G_sum) * (v a - v b))
           _ = finSum N (fun b => G_sum * (((g a * g b) / G_sum) * (v a - v b))) :=
             p186d_mul_finSum N G_sum _
@@ -6653,7 +6653,7 @@ theorem m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression
             rfl
       exact h_lhs.trans h_rhs.symm
     have h_pow :
-        finSum N (fun a => v a * m186e_starCurrent N g v a) =
+        finSum N (fun a => v a * cotsCost_starCurrent N g v a) =
           (1 / (2 * G_sum)) *
             finSum N (fun a => finSum N (fun b => g a * g b * sq (v a - v b))) := by
       have h2_ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
@@ -6668,14 +6668,14 @@ theorem m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression
             NonOrderedField.mul_div_cancel_left 1 h2G_ne, one_mul]
       rw [h_cancel_rhs]
       have h_G_Pstar :
-          G_sum * finSum N (fun a => v a * m186e_starCurrent N g v a) =
+          G_sum * finSum N (fun a => v a * cotsCost_starCurrent N g v a) =
             G_sum * S_gv2 - sq S_gv := by
         have h_p_decomp :
-            finSum N (fun a => v a * m186e_starCurrent N g v a) = S_gv2 - S_gv * v_hub := by
-          calc finSum N (fun a => v a * m186e_starCurrent N g v a)
+            finSum N (fun a => v a * cotsCost_starCurrent N g v a) = S_gv2 - S_gv * v_hub := by
+          calc finSum N (fun a => v a * cotsCost_starCurrent N g v a)
             _ = finSum N (fun a => g a * sq (v a) - (g a * v a) * v_hub) :=
               _root_.AxiomaticCircuits.shared_922_p177g4_finSum_congr (fun a => by
-                unfold m186e_starCurrent sq
+                unfold cotsCost_starCurrent sq
                 calc v a * (g a * (v a - v_hub))
                   _ = (v a * g a) * (v a - v_hub) := (mul_assoc (v a) (g a) _).symm
                   _ = (g a * v a) * (v a - v_hub) := by rw [mul_comm (v a) (g a)]
@@ -6728,8 +6728,8 @@ theorem m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression
           _ = (G_sum * S_gv2 - sq S_gv) + (G_sum * S_gv2 - sq S_gv) := by
             unfold sq
             rw [mul_comm S_gv2 G_sum]
-      calc (2 * G_sum) * finSum N (fun a => v a * m186e_starCurrent N g v a)
-        _ = 2 * (G_sum * finSum N (fun a => v a * m186e_starCurrent N g v a)) :=
+      calc (2 * G_sum) * finSum N (fun a => v a * cotsCost_starCurrent N g v a)
+        _ = 2 * (G_sum * finSum N (fun a => v a * cotsCost_starCurrent N g v a)) :=
           mul_assoc 2 G_sum _
         _ = 2 * (G_sum * S_gv2 - sq S_gv) := by rw [h_G_Pstar]
         _ = (G_sum * S_gv2 - sq S_gv) + (G_sum * S_gv2 - sq S_gv) := by
@@ -6739,63 +6739,63 @@ theorem m186_kron_clique_to_star_quadratic_to_linear_bom_cost_compression
           h_D_eval.symm
     exact ⟨h_kcl, h_curr, h_pow⟩
   · intro c_unit hc_pos
-    have h_two_eq : m186d_natScalar 2 = (2 : F) := by
+    have h_two_eq : cotsJet_natScalar 2 = (2 : F) := by
       show ((0 : F) + 1) + 1 = 1 + 1
       rw [zero_add]
     have h_ratio_gen : ∀ n : Nat,
-        2 * m186e_partBomCost (m186e_cliquePartCount (n + 4)) c_unit =
-          m186d_natScalar (n + 3) * m186e_partBomCost (m186e_starPartCount (n + 4)) c_unit := by
+        2 * cotsCost_partBomCost (cotsCost_cliquePartCount (n + 4)) c_unit =
+          cotsJet_natScalar (n + 3) * cotsCost_partBomCost (cotsCost_starPartCount (n + 4)) c_unit := by
       intro n
-      have h_clq_eq : m186e_cliquePartCount (n + 4) = p186e_tri (n + 4) := by
-        unfold m186e_cliquePartCount
+      have h_clq_eq : cotsCost_cliquePartCount (n + 4) = p186e_tri (n + 4) := by
+        unfold cotsCost_cliquePartCount
         show ((n + 4) * (n + 3)) / 2 = p186e_tri (n + 4)
         rw [p186e_tri_mul_two (n + 3), p186e_mul_two_div_two (p186e_tri (n + 4))]
-      have h_nat_rel : 2 * m186e_cliquePartCount (n + 4) = (n + 3) * m186e_starPartCount (n + 4) := by
-        unfold m186e_starPartCount
+      have h_nat_rel : 2 * cotsCost_cliquePartCount (n + 4) = (n + 3) * cotsCost_starPartCount (n + 4) := by
+        unfold cotsCost_starPartCount
         rw [h_clq_eq, Nat.mul_comm 2 (p186e_tri (n + 4)),
             ← p186e_tri_mul_two (n + 3), Nat.mul_comm (n + 4) (n + 3)]
-      unfold m186e_partBomCost
-      calc 2 * (m186d_natScalar (m186e_cliquePartCount (n + 4)) * c_unit)
-        _ = (m186d_natScalar 2 * m186d_natScalar (m186e_cliquePartCount (n + 4))) * c_unit := by
+      unfold cotsCost_partBomCost
+      calc 2 * (cotsJet_natScalar (cotsCost_cliquePartCount (n + 4)) * c_unit)
+        _ = (cotsJet_natScalar 2 * cotsJet_natScalar (cotsCost_cliquePartCount (n + 4))) * c_unit := by
           rw [h_two_eq, mul_assoc]
-        _ = m186d_natScalar (2 * m186e_cliquePartCount (n + 4)) * c_unit := by
+        _ = cotsJet_natScalar (2 * cotsCost_cliquePartCount (n + 4)) * c_unit := by
           rw [← p186e_natCast_mul]
-        _ = m186d_natScalar ((n + 3) * m186e_starPartCount (n + 4)) * c_unit := by
+        _ = cotsJet_natScalar ((n + 3) * cotsCost_starPartCount (n + 4)) * c_unit := by
           rw [h_nat_rel]
-        _ = (m186d_natScalar (n + 3) * m186d_natScalar (m186e_starPartCount (n + 4))) * c_unit := by
+        _ = (cotsJet_natScalar (n + 3) * cotsJet_natScalar (cotsCost_starPartCount (n + 4))) * c_unit := by
           rw [p186e_natCast_mul]
-        _ = m186d_natScalar (n + 3) * (m186d_natScalar (m186e_starPartCount (n + 4)) * c_unit) :=
+        _ = cotsJet_natScalar (n + 3) * (cotsJet_natScalar (cotsCost_starPartCount (n + 4)) * c_unit) :=
           mul_assoc _ _ _
     refine ⟨rfl, rfl, h_ratio_gen 2, rfl, rfl, h_ratio_gen 6, ?_⟩
     intro n
-    have h_clq_eq : m186e_cliquePartCount (n + 4) = p186e_tri (n + 4) := by
-      unfold m186e_cliquePartCount
+    have h_clq_eq : cotsCost_cliquePartCount (n + 4) = p186e_tri (n + 4) := by
+      unfold cotsCost_cliquePartCount
       show ((n + 4) * (n + 3)) / 2 = p186e_tri (n + 4)
       rw [p186e_tri_mul_two (n + 3), p186e_mul_two_div_two (p186e_tri (n + 4))]
-    have h_parts_lt : m186e_starPartCount (n + 4) < m186e_cliquePartCount (n + 4) := by
-      unfold m186e_starPartCount
+    have h_parts_lt : cotsCost_starPartCount (n + 4) < cotsCost_cliquePartCount (n + 4) := by
+      unfold cotsCost_starPartCount
       rw [h_clq_eq]
       exact p186e_star_lt_tri_add_four n
     have h_cost_lt :
-        m186e_partBomCost (m186e_starPartCount (n + 4)) c_unit <
-          m186e_partBomCost (m186e_cliquePartCount (n + 4)) c_unit := by
-      unfold m186e_partBomCost
-      exact _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right hc_pos (p186e_natCast_lt_of_lt h_parts_lt)
-    exact ⟨_root_.AxiomaticCircuits.m100_kron_clique_to_star_bom_compression_ratio n, h_parts_lt, h_cost_lt, h_ratio_gen n⟩
+        cotsCost_partBomCost (cotsCost_starPartCount (n + 4)) c_unit <
+          cotsCost_partBomCost (cotsCost_cliquePartCount (n + 4)) c_unit := by
+      unfold cotsCost_partBomCost
+      exact _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right hc_pos (p186e_natCast_lt_of_lt h_parts_lt)
+    exact ⟨_root_.AxiomaticCircuits.cloak_kron_clique_to_star_bom_compression_ratio n, h_parts_lt, h_cost_lt, h_ratio_gen n⟩
 
 
 /-! ### Theorem 186.24: Three-Terminal `Δ → Y` Closed-Form One-Shot Inversion & `3×` Total Resistance Reduction -/
 
 /-- Closed-form Kennelly `Δ → Y` one-shot star branch `R1 = (R12 * R31) / (R12 + R23 + R31)`. -/
-def m186e_deltaToWyeR1 {F : Type u} [OrderedField F] (R12 R23 R31 : F) : F :=
+def cotsCost_deltaToWyeR1 {F : Type u} [OrderedField F] (R12 R23 R31 : F) : F :=
   (R12 * R31) / (R12 + R23 + R31)
 
 /-- Closed-form Kennelly `Δ → Y` one-shot star branch `R2 = (R12 * R23) / (R12 + R23 + R31)`. -/
-def m186e_deltaToWyeR2 {F : Type u} [OrderedField F] (R12 R23 R31 : F) : F :=
+def cotsCost_deltaToWyeR2 {F : Type u} [OrderedField F] (R12 R23 R31 : F) : F :=
   (R12 * R23) / (R12 + R23 + R31)
 
 /-- Closed-form Kennelly `Δ → Y` one-shot star branch `R3 = (R23 * R31) / (R12 + R23 + R31)`. -/
-def m186e_deltaToWyeR3 {F : Type u} [OrderedField F] (R12 R23 R31 : F) : F :=
+def cotsCost_deltaToWyeR3 {F : Type u} [OrderedField F] (R12 R23 R31 : F) : F :=
   (R23 * R31) / (R12 + R23 + R31)
 
 private theorem p186e_nonneg_of_double_nonneg {F : Type u} [OrderedField F] {x : F}
@@ -6875,7 +6875,7 @@ private theorem p186e_sq_sum_three_expand {F : Type u} [OrderedField F] (a b c :
     _ = (sq a + sq b + sq c) + ((a * b + b * c + c * a) + (a * b + b * c + c * a)) := by
       rw [h_cross]
 
-/-- **Theorem 186.24 (`m186_three_terminal_delta_to_wye_closed_form_oneshot_cost_neutral_inversion`)**:
+/-- **Theorem 186.24 (`cots_three_terminal_delta_to_wye_closed_form_oneshot_cost_neutral_inversion`)**:
     **Closed-Form One-Shot `Δ → Y` Kennelly Inversion & `3×` Total IC Resistor Area Reduction**:
     Over `[OrderedField F]`, for ANY positive 3-terminal `Δ` stock network `R12, R23, R31 > 0`,
     the closed-form `Y` star values
@@ -6888,12 +6888,12 @@ private theorem p186e_sq_sum_three_expand {F : Type u} [OrderedField F] (a b c :
     (c) **Constructive `3×` Total Resistance Sum Reduction** (from
         `0 ≤ sq (R12 - R23) + sq (R23 - R31) + sq (R31 - R12)`):
         `3 * (R1 + R2 + R3) ≤ R12 + R23 + R31` and `R1 + R2 + R3 ≤ (R12 + R23 + R31) / 3`! -/
-theorem m186_three_terminal_delta_to_wye_closed_form_oneshot_cost_neutral_inversion
+theorem cots_three_terminal_delta_to_wye_closed_form_oneshot_cost_neutral_inversion
     {F : Type u} [OrderedField F] (R12 R23 R31 : F)
     (h12 : (0 : F) < R12) (h23 : (0 : F) < R23) (h31 : (0 : F) < R31) :
-    let R1 := m186e_deltaToWyeR1 R12 R23 R31
-    let R2 := m186e_deltaToWyeR2 R12 R23 R31
-    let R3 := m186e_deltaToWyeR3 R12 R23 R31
+    let R1 := cotsCost_deltaToWyeR1 R12 R23 R31
+    let R2 := cotsCost_deltaToWyeR2 R12 R23 R31
+    let R3 := cotsCost_deltaToWyeR3 R12 R23 R31
     ((0 : F) < R1 ∧ (0 : F) < R2 ∧ (0 : F) < R3) ∧
     (R1 + R2 = (R12 * (R23 + R31)) / (R12 + R23 + R31) ∧
      R2 + R3 = (R23 * (R12 + R31)) / (R12 + R23 + R31) ∧
@@ -7055,17 +7055,17 @@ theorem m186_three_terminal_delta_to_wye_closed_form_oneshot_cost_neutral_invers
 
 /-- Total PCB assembly BOM cost `C_feeder + N_unit * c_bulk` when synthesizing all target network
     values via Euclidean Cauer ladders from **1 single bulk reel SKU** (`1` SMT feeder slot). -/
-def m186e_singleSkuBomCost {F : Type u} [OrderedField F]
+def cotsCost_singleSkuBomCost {F : Type u} [OrderedField F]
     (C_feeder N_unit c_bulk : F) : F :=
   C_feeder + N_unit * c_bulk
 
 /-- Total PCB assembly BOM cost `M * C_feeder + M * c_prec` when loading **`M` distinct custom
     precision SKUs** (`M` separate SMT feeder/setup overheads + `M` precision components). -/
-def m186e_multiSkuBomCost {F : Type u} [OrderedField F]
+def cotsCost_multiSkuBomCost {F : Type u} [OrderedField F]
     (M C_feeder c_prec : F) : F :=
   M * C_feeder + M * c_prec
 
-/-- **Theorem 186.25 (`m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover`)**:
+/-- **Theorem 186.25 (`cots_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover`)**:
     **Exact Electronics Manufacturing BOM Economics & Single-SKU vs. Multi-SKU Assembly Crossover**:
     Over `[OrderedField F]`, given per-SKU SMT feeder/setup overhead `C_feeder > 0`, bulk reel
     per-part cost `c_bulk > 0`, and custom precision per-part cost `c_prec > 0`:
@@ -7081,25 +7081,25 @@ def m186e_multiSkuBomCost {F : Type u} [OrderedField F]
     5. **Unconditional Win Under Bulk Volume Discount**:
        Whenever `1 < M` and `N_unit * c_bulk ≤ M * c_prec`, single-SKU synthesis strictly wins for
        EVERY `C_feeder > 0`! -/
-theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
+theorem cots_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
     {F : Type u} [OrderedField F]
     (C_feeder c_bulk c_prec M N_unit : F)
     (h_feeder : (0 : F) < C_feeder)
     (h_bulk : (0 : F) < c_bulk)
     (h_prec : (0 : F) < c_prec) :
-    m186e_multiSkuBomCost M C_feeder c_prec - m186e_singleSkuBomCost C_feeder N_unit c_bulk =
+    cotsCost_multiSkuBomCost M C_feeder c_prec - cotsCost_singleSkuBomCost C_feeder N_unit c_bulk =
       (M - 1) * C_feeder - (N_unit * c_bulk - M * c_prec) ∧
-    (m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec ↔
+    (cotsCost_singleSkuBomCost C_feeder N_unit c_bulk < cotsCost_multiSkuBomCost M C_feeder c_prec ↔
       (N_unit * c_bulk - M * c_prec) < (M - 1) * C_feeder) ∧
-    (m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec ↔
+    (cotsCost_singleSkuBomCost C_feeder N_unit c_bulk < cotsCost_multiSkuBomCost M C_feeder c_prec ↔
       N_unit < ((M - 1) * C_feeder + M * c_prec) / c_bulk) ∧
     ((1 : F) < M →
-      (m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec ↔
+      (cotsCost_singleSkuBomCost C_feeder N_unit c_bulk < cotsCost_multiSkuBomCost M C_feeder c_prec ↔
         (N_unit * c_bulk - M * c_prec) / (M - 1) < C_feeder)) ∧
     ((1 : F) < M → N_unit * c_bulk ≤ M * c_prec →
-      m186e_singleSkuBomCost C_feeder N_unit c_bulk < m186e_multiSkuBomCost M C_feeder c_prec) ∧
+      cotsCost_singleSkuBomCost C_feeder N_unit c_bulk < cotsCost_multiSkuBomCost M C_feeder c_prec) ∧
     (0 : F) < C_feeder + c_prec := by
-  unfold m186e_singleSkuBomCost m186e_multiSkuBomCost
+  unfold cotsCost_singleSkuBomCost cotsCost_multiSkuBomCost
   have h_diff :
       (M * C_feeder + M * c_prec) - (C_feeder + N_unit * c_bulk) =
         (M - 1) * C_feeder - (N_unit * c_bulk - M * c_prec) := by
@@ -7123,14 +7123,14 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
     constructor
     · intro hlt
       have hpos : (0 : F) < (M * C_feeder + M * c_prec) - (C_feeder + N_unit * c_bulk) :=
-        _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hlt
+        _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hlt
       rw [h_diff] at hpos
-      exact _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp hpos
+      exact _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp hpos
     · intro hlt
       have hpos : (0 : F) < (M - 1) * C_feeder - (N_unit * c_bulk - M * c_prec) :=
-        _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hlt
+        _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hlt
       rw [← h_diff] at hpos
-      exact _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mp hpos
+      exact _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mp hpos
   have h_nmax_iff :
       C_feeder + N_unit * c_bulk < M * C_feeder + M * c_prec ↔
         N_unit < ((M - 1) * C_feeder + M * c_prec) / c_bulk := by
@@ -7156,12 +7156,12 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
     · intro h
       have h1 : N_unit * c_bulk < (M - 1) * C_feeder + M * c_prec :=
         h_shift.mp (h_main_iff.mp h)
-      have h2 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right (_root_.AxiomaticCircuits.inv_pos h_bulk) h1
+      have h2 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right (_root_.AxiomaticCircuits.inv_pos h_bulk) h1
       rw [mul_assoc N_unit c_bulk (inv c_bulk), mul_inv_cancel h_bulk_ne, mul_one,
           ← div_eq_mul_inv] at h2
       exact h2
     · intro h
-      have h1 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right h_bulk h
+      have h1 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right h_bulk h
       have h_rhs_c :
           (((M - 1) * C_feeder + M * c_prec) / c_bulk) * c_bulk =
             (M - 1) * C_feeder + M * c_prec := by
@@ -7174,12 +7174,12 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
       (C_feeder + N_unit * c_bulk < M * C_feeder + M * c_prec ↔
         (N_unit * c_bulk - M * c_prec) / (M - 1) < C_feeder) := by
     intro hM1
-    have hM_pos : (0 : F) < M - 1 := _root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hM1
+    have hM_pos : (0 : F) < M - 1 := _root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hM1
     have hM_ne : M - 1 ≠ 0 := ne_of_gt hM_pos
     constructor
     · intro h
       have h1 : (N_unit * c_bulk - M * c_prec) < (M - 1) * C_feeder := h_main_iff.mp h
-      have h2 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_right (_root_.AxiomaticCircuits.inv_pos hM_pos) h1
+      have h2 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_right (_root_.AxiomaticCircuits.inv_pos hM_pos) h1
       have h_rhs_c : ((M - 1) * C_feeder) * inv (M - 1) = C_feeder := by
         calc ((M - 1) * C_feeder) * inv (M - 1)
           _ = (C_feeder * (M - 1)) * inv (M - 1) := by rw [mul_comm (M - 1) C_feeder]
@@ -7189,7 +7189,7 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
       rw [← div_eq_mul_inv, h_rhs_c] at h2
       exact h2
     · intro h
-      have h1 := _root_.AxiomaticCircuits.m190_s04_mul_lt_mul_of_pos_left hM_pos h
+      have h1 := _root_.AxiomaticCircuits.pv_s04_mul_lt_mul_of_pos_left hM_pos h
       rw [NonOrderedField.mul_div_cancel_left _ hM_ne] at h1
       exact h_main_iff.mpr h1
   have h_uncond :
@@ -7206,7 +7206,7 @@ theorem m186_bulk_reel_single_sku_volume_discount_vs_multi_sku_cost_crossover
       rw [zero_add, h_sum0] at h1
       exact h1
     have h_rhs_pos : (0 : F) < (M - 1) * C_feeder :=
-      OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff.mpr hM1) h_feeder
+      OrderedField.mul_pos (_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff.mpr hM1) h_feeder
     exact _root_.AxiomaticCircuits.ord_lt_of_le_of_lt h_nonpos h_rhs_pos
   exact ⟨h_diff, h_main_iff, h_nmax_iff, h_fmin_iff, h_uncond, add_pos h_feeder h_prec⟩
 
@@ -7227,19 +7227,19 @@ hardware design: bulky saturating wound magnetics and discrete BJT `V_BE(T)` / f
 /-! ### Constructive Ordered-Field & Complex Phasor Algebraic Lemmas (`p186f_*`) -/
 
 /-- Constructive choice-free magnitude bound `|x| ≤ B` (`-B ≤ x ∧ x ≤ B`). -/
-def m186f_absLe {F : Type u} [OrderedField F] (x B : F) : Prop :=
+def cotsGyr_absLe {F : Type u} [OrderedField F] (x B : F) : Prop :=
   -B ≤ x ∧ x ≤ B
 
 /-- Constructive choice-free strict magnitude bound `|x| < B` (`-B < x ∧ x < B`). -/
-def m186f_absLt {F : Type u} [OrderedField F] (x B : F) : Prop :=
+def cotsGyr_absLt {F : Type u} [OrderedField F] (x B : F) : Prop :=
   -B < x ∧ x < B
 
 private theorem p186f_ofNat_one {F : Type u} [OrderedField F] :
-    m186d_natScalar (F := F) 1 = 1 :=
+    cotsJet_natScalar (F := F) 1 = 1 :=
   zero_add 1
 
 private theorem p186f_ofNat_two {F : Type u} [OrderedField F] :
-    m186d_natScalar (F := F) 2 = 2 := by
+    cotsJet_natScalar (F := F) 2 = 2 := by
   show ((0 : F) + 1) + 1 = (1 : F) + 1
   rw [zero_add]
 
@@ -7276,35 +7276,35 @@ private theorem p186f_ofNat_two {F : Type u} [OrderedField F] :
 
 /-- Synthesized equivalent inductance `L_eq = Rg1 * Rg2 * C_stock` of an Asymmetric
     Dual-Transconductance Stock Gyrator terminated by a stock MLCC capacitor. -/
-def m186f_gyratorSynthInductance {F : Type u} [OrderedField F] (Rg1 Rg2 C_stock : F) : F :=
+def cotsGyr_gyratorSynthInductance {F : Type u} [OrderedField F] (Rg1 Rg2 C_stock : F) : F :=
   Rg1 * Rg2 * C_stock
 
 /-- Synthesized series ESR `R_eq = Rg1 * Rg2 * G_leak` induced by MLCC parallel leakage `G_leak`. -/
-def m186f_gyratorSynthLossRes {F : Type u} [OrderedField F] (Rg1 Rg2 G_leak : F) : F :=
+def cotsGyr_gyratorSynthLossRes {F : Type u} [OrderedField F] (Rg1 Rg2 G_leak : F) : F :=
   Rg1 * Rg2 * G_leak
 
 /-- Port-2 complex admittance `Y_C(ω) = G_leak + j * (ω * C_stock)` of a leaky stock MLCC. -/
-def m186f_leakyMlccAdmittance {F : Type u} [OrderedField F]
+def cotsGyr_leakyMlccAdmittance {F : Type u} [OrderedField F]
     (G_leak ω C_stock : F) : ComplexExt F :=
   ComplexExt.ofReal G_leak + ComplexExt.I * ComplexExt.ofReal (ω * C_stock)
 
 /-- Closed-form driving-point input impedance
     `Z_in(ω) = Rg1 * Rg2 * G_leak + j * (ω * (Rg1 * Rg2 * C_stock))`. -/
-def m186f_gyratorSynthImpedance {F : Type u} [OrderedField F]
+def cotsGyr_gyratorSynthImpedance {F : Type u} [OrderedField F]
     (Rg1 Rg2 G_leak ω C_stock : F) : ComplexExt F :=
   ComplexExt.ofReal (Rg1 * Rg2 * G_leak) +
     ComplexExt.I * ComplexExt.ofReal (ω * (Rg1 * Rg2 * C_stock))
 
 /-- Total active BJT+MLCC gyrator BOM cost `c_gyr = 2 * c_Q + 2 * c_R + c_C`. -/
-def m186f_gyratorBomCost {F : Type u} [OrderedField F] (c_Q c_R c_C : F) : F :=
+def cotsGyr_gyratorBomCost {F : Type u} [OrderedField F] (c_Q c_R c_C : F) : F :=
   2 * c_Q + 2 * c_R + c_C
 
 /-- DC-bias-dependent incremental permeability roll-off `L_wound(I_dc) = L0 / (1 + (I_dc / I_sat)²)`
     of a saturating wound ferrite-core inductor. -/
-def m186f_saturatingCoreInductance {F : Type u} [OrderedField F] (L0 I_dc I_sat : F) : F :=
+def cotsGyr_saturatingCoreInductance {F : Type u} [OrderedField F] (L0 I_dc I_sat : F) : F :=
   L0 / (1 + sq (I_dc / I_sat))
 
-/-- **Theorem 186.26 (`m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance`)**:
+/-- **Theorem 186.26 (`cots_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance`)**:
     Over `ComplexExt F` (`[OrderedField F]`), an Asymmetric Dual-Transconductance Stock Gyrator
     (`i1 = v2 / Rg2`, `i2 = -v1 / Rg1`, `Rg1 > 0, Rg2 > 0`) terminated at Port 2 by a stock MLCC
     capacitor with parallel leakage `G_leak ≥ 0` (`i2 = -(ofReal G_leak + I * ofReal (ω * C_stock)) * v2`)
@@ -7318,7 +7318,7 @@ def m186f_saturatingCoreInductance {F : Type u} [OrderedField F] (L0 I_dc I_sat 
     (b) BOM cost dominance `c_gyr < c_wound` whenever `c_wound > 2 * c_Q + 2 * c_R + c_C`, with
         DC-bias-invariant `L_eq` versus strict ferrite saturation collapse `L_wound(I_dc) < L0`
         for all `I_dc ≠ 0`. -/
-theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
+theorem cots_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
     {F : Type u} [OrderedField F]
     (Rg1 Rg2 C_stock G_leak ω : F)
     (hRg1 : (0 : F) < Rg1) (hRg2 : (0 : F) < Rg2)
@@ -7326,29 +7326,29 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
     (∀ (v1 v2 i1 i2 : ComplexExt F),
       i1 = v2 / ComplexExt.ofReal Rg2 →
       i2 = (-v1) / ComplexExt.ofReal Rg1 →
-      i2 = -(m186f_leakyMlccAdmittance G_leak ω C_stock * v2) →
+      i2 = -(cotsGyr_leakyMlccAdmittance G_leak ω C_stock * v2) →
       i1 ≠ ComplexExt.zero →
       v1 / i1 =
         ComplexExt.ofReal (Rg1 * Rg2 * G_leak) +
           ComplexExt.I * ComplexExt.ofReal (ω * (Rg1 * Rg2 * C_stock)) ∧
-      v1 / i1 = m186f_gyratorSynthImpedance Rg1 Rg2 G_leak ω C_stock) ∧
-    ((0 : F) < m186f_gyratorSynthInductance Rg1 Rg2 C_stock ∧
-     m186f_gyratorSynthImpedance Rg1 Rg2 0 ω C_stock =
+      v1 / i1 = cotsGyr_gyratorSynthImpedance Rg1 Rg2 G_leak ω C_stock) ∧
+    ((0 : F) < cotsGyr_gyratorSynthInductance Rg1 Rg2 C_stock ∧
+     cotsGyr_gyratorSynthImpedance Rg1 Rg2 0 ω C_stock =
        ComplexExt.I * ComplexExt.ofReal (ω * (Rg1 * Rg2 * C_stock)) ∧
      ((0 : F) < G_leak → (0 : F) < ω →
-       (ω * m186f_gyratorSynthInductance Rg1 Rg2 C_stock) /
-         m186f_gyratorSynthLossRes Rg1 Rg2 G_leak = (ω * C_stock) / G_leak ∧
+       (ω * cotsGyr_gyratorSynthInductance Rg1 Rg2 C_stock) /
+         cotsGyr_gyratorSynthLossRes Rg1 Rg2 G_leak = (ω * C_stock) / G_leak ∧
        (0 : F) < (ω * C_stock) / G_leak) ∧
-     m186f_gyratorSynthInductance
-       (m186d_natScalar (F := F) 1000) (m186d_natScalar (F := F) 1000)
-       (1 / m186d_natScalar (F := F) 10000000) =
-       1 / m186d_natScalar (F := F) 10) ∧
+     cotsGyr_gyratorSynthInductance
+       (cotsJet_natScalar (F := F) 1000) (cotsJet_natScalar (F := F) 1000)
+       (1 / cotsJet_natScalar (F := F) 10000000) =
+       1 / cotsJet_natScalar (F := F) 10) ∧
     (∀ (c_Q c_R c_C c_wound L0 I_dc I_sat : F),
       2 * c_Q + 2 * c_R + c_C < c_wound →
       (0 : F) < L0 → (0 : F) < I_sat → I_dc ≠ 0 →
-      m186f_gyratorBomCost c_Q c_R c_C < c_wound ∧
-      m186f_saturatingCoreInductance L0 I_dc I_sat < L0) ∧
-    (0 : F) ≤ m186f_gyratorSynthLossRes Rg1 Rg2 G_leak := by
+      cotsGyr_gyratorBomCost c_Q c_R c_C < c_wound ∧
+      cotsGyr_saturatingCoreInductance L0 I_dc I_sat < L0) ∧
+    (0 : F) ≤ cotsGyr_gyratorSynthLossRes Rg1 Rg2 G_leak := by
   have hRg1_ne : Rg1 ≠ 0 := ne_of_gt hRg1
   have hRg2_ne : Rg2 ≠ 0 := ne_of_gt hRg2
   have hRg12_pos : (0 : F) < Rg1 * Rg2 := OrderedField.mul_pos hRg1 hRg2
@@ -7363,7 +7363,7 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
     have h_neg_v1 : ComplexExt.ofReal Rg1 * i2 = -v1 :=
       (@NonOrderedField.eq_div_iff_mul_eq (ComplexExt F) ComplexExt.instNonOrderedField
         i2 (ComplexExt.ofReal Rg1) (-v1) hRg1_cne).mp hi2
-    let Yc := m186f_leakyMlccAdmittance G_leak ω C_stock
+    let Yc := cotsGyr_leakyMlccAdmittance G_leak ω C_stock
     have hv1_eq : v1 = ComplexExt.ofReal Rg1 * (Yc * v2) := by
       have h1 : -v1 = -(ComplexExt.ofReal Rg1 * (Yc * v2)) := by
         calc -v1
@@ -7386,7 +7386,7 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
         ComplexExt.I * ComplexExt.ofReal (ω * (Rg1 * Rg2 * C_stock))
     have hZ_scale :
         (ComplexExt.ofReal Rg1 * ComplexExt.ofReal Rg2) * Yc = Z_target := by
-      unfold Yc m186f_leakyMlccAdmittance Z_target
+      unfold Yc cotsGyr_leakyMlccAdmittance Z_target
       rw [← ComplexExt.ofReal_mul Rg1 Rg2]
       calc ComplexExt.ofReal (Rg1 * Rg2) *
              (ComplexExt.ofReal G_leak + ComplexExt.I * ComplexExt.ofReal (ω * C_stock))
@@ -7430,20 +7430,20 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
         v1 i1 Z_target hi1_ne hv1_zin
     exact ⟨hZ, hZ⟩
   · refine ⟨OrderedField.mul_pos hRg12_pos hC, ?_, ?_, ?_⟩
-    · unfold m186f_gyratorSynthImpedance
+    · unfold cotsGyr_gyratorSynthImpedance
       rw [mul_zero]
       apply ComplexExt.ext
       · exact zero_add _
       · exact zero_add _
     · intro hG_pos hω_pos
       have hG_ne : G_leak ≠ 0 := ne_of_gt hG_pos
-      have hRloss_ne : m186f_gyratorSynthLossRes Rg1 Rg2 G_leak ≠ 0 :=
+      have hRloss_ne : cotsGyr_gyratorSynthLossRes Rg1 Rg2 G_leak ≠ 0 :=
         NonOrderedField.mul_ne_zero hRg12_ne hG_ne
       have hQ_eq :
-          (ω * m186f_gyratorSynthInductance Rg1 Rg2 C_stock) /
-            m186f_gyratorSynthLossRes Rg1 Rg2 G_leak = (ω * C_stock) / G_leak := by
+          (ω * cotsGyr_gyratorSynthInductance Rg1 Rg2 C_stock) /
+            cotsGyr_gyratorSynthLossRes Rg1 Rg2 G_leak = (ω * C_stock) / G_leak := by
         apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hRloss_ne
-        unfold m186f_gyratorSynthLossRes m186f_gyratorSynthInductance
+        unfold cotsGyr_gyratorSynthLossRes cotsGyr_gyratorSynthInductance
         calc ((Rg1 * Rg2) * G_leak) * ((ω * C_stock) / G_leak)
           _ = (Rg1 * Rg2) * (G_leak * ((ω * C_stock) / G_leak)) :=
             mul_assoc (Rg1 * Rg2) G_leak _
@@ -7454,32 +7454,32 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
                 mul_comm (Rg1 * Rg2) ω,
                 mul_assoc ω (Rg1 * Rg2) C_stock]
       exact ⟨hQ_eq, _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hω_pos hC) hG_pos⟩
-    · unfold m186f_gyratorSynthInductance
-      have h10_pos : (0 : F) < m186d_natScalar 10 := p186d_natScalar_succ_pos 9
-      have h1e7_pos : (0 : F) < m186d_natScalar 10000000 := p186d_natScalar_succ_pos 9999999
-      have h10_ne : m186d_natScalar (F := F) 10 ≠ 0 := ne_of_gt h10_pos
-      have h1e7_ne : m186d_natScalar (F := F) 10000000 ≠ 0 := ne_of_gt h1e7_pos
+    · unfold cotsGyr_gyratorSynthInductance
+      have h10_pos : (0 : F) < cotsJet_natScalar 10 := p186d_natScalar_succ_pos 9
+      have h1e7_pos : (0 : F) < cotsJet_natScalar 10000000 := p186d_natScalar_succ_pos 9999999
+      have h10_ne : cotsJet_natScalar (F := F) 10 ≠ 0 := ne_of_gt h10_pos
+      have h1e7_ne : cotsJet_natScalar (F := F) 10000000 ≠ 0 := ne_of_gt h1e7_pos
       have h_prod_nat : (1000 * 1000) * 10 = 10000000 := rfl
       have h_prod_F :
-          (m186d_natScalar (F := F) 1000 * m186d_natScalar 1000) * m186d_natScalar 10 =
-          m186d_natScalar 10000000 := by
+          (cotsJet_natScalar (F := F) 1000 * cotsJet_natScalar 1000) * cotsJet_natScalar 10 =
+          cotsJet_natScalar 10000000 := by
         rw [← p186e_natCast_mul 1000 1000, ← p186e_natCast_mul (1000 * 1000) 10, h_prod_nat]
       apply Eq.symm
       apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq h10_ne
-      calc m186d_natScalar (F := F) 10 *
-             ((m186d_natScalar 1000 * m186d_natScalar 1000) * (1 / m186d_natScalar 10000000))
-        _ = (m186d_natScalar 10 * (m186d_natScalar 1000 * m186d_natScalar 1000)) *
-              (1 / m186d_natScalar 10000000) :=
+      calc cotsJet_natScalar (F := F) 10 *
+             ((cotsJet_natScalar 1000 * cotsJet_natScalar 1000) * (1 / cotsJet_natScalar 10000000))
+        _ = (cotsJet_natScalar 10 * (cotsJet_natScalar 1000 * cotsJet_natScalar 1000)) *
+              (1 / cotsJet_natScalar 10000000) :=
           (mul_assoc _ _ _).symm
-        _ = ((m186d_natScalar 1000 * m186d_natScalar 1000) * m186d_natScalar 10) *
-              (1 / m186d_natScalar 10000000) := by
-          rw [mul_comm (m186d_natScalar 10) _]
-        _ = m186d_natScalar 10000000 * (1 / m186d_natScalar 10000000) := by
+        _ = ((cotsJet_natScalar 1000 * cotsJet_natScalar 1000) * cotsJet_natScalar 10) *
+              (1 / cotsJet_natScalar 10000000) := by
+          rw [mul_comm (cotsJet_natScalar 10) _]
+        _ = cotsJet_natScalar 10000000 * (1 / cotsJet_natScalar 10000000) := by
           rw [h_prod_F]
         _ = 1 := NonOrderedField.mul_div_cancel_left 1 h1e7_ne
   · intro c_Q c_R c_C c_wound L0 I_dc I_sat hbom hL0 hIsat hIdc
     refine ⟨hbom, ?_⟩
-    unfold m186f_saturatingCoreInductance
+    unfold cotsGyr_saturatingCoreInductance
     have hIsat_ne : I_sat ≠ 0 := ne_of_gt hIsat
     have h_ratio_ne : I_dc / I_sat ≠ 0 := by
       intro h0
@@ -7500,7 +7500,7 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
 
 /-! ### Theorem 186.27 (`T186.27`): Antoniou Back-to-Back Floating Synthetic Inductor -/
 
-/-- **Theorem 186.27 (`m186_antoniou_gyrator_floating_inductor_back_to_back_exact_equivalence`)**:
+/-- **Theorem 186.27 (`cots_antoniou_gyrator_floating_inductor_back_to_back_exact_equivalence`)**:
     Over `[NonOrderedField K]` (`Rg ≠ 0`, `Y_C ≠ 0`), sandwiching a grounded stock capacitor
     admittance `Y_C` between two back-to-back stock gyrators `Gyr(Rg)`
     (`iA = v_mid / Rg`, `i_mid1 = (-vA) / Rg`, `iB = (-v_mid) / Rg`, `i_mid2 = vB / Rg`, and
@@ -7509,7 +7509,7 @@ theorem m186_active_bjt_mlcc_gyrator_inductance_synthesis_and_bom_cost_dominance
     (b) `vA - vB = (sq Rg * Y_C) * iA` and `v_mid = (vA - vB) / (Rg * Y_C)` (**100% exterior
         2-pin equivalence to a true floating inductor of impedance `Z_L = Rg² * Y_C`**), and
     (c) constructive state existence for every `(vA, vB)` with exact common-mode shift invariance. -/
-theorem m186_antoniou_gyrator_floating_inductor_back_to_back_exact_equivalence
+theorem cots_antoniou_gyrator_floating_inductor_back_to_back_exact_equivalence
     {K : Type u} [NonOrderedField K]
     (Rg Y_C : K) (hRg : Rg ≠ 0) (hYC : Y_C ≠ 0) :
     (∀ (vA vB v_mid iA iB i_mid1 i_mid2 : K),
@@ -7624,27 +7624,27 @@ theorem m186_antoniou_gyrator_floating_inductor_back_to_back_exact_equivalence
 /-! ### Theorem 186.28 (`T186.28`): Complementary Diode-BJT `V_BE(T)` Offset & Drift Cancellation -/
 
 /-- Linear thermal PN-junction forward drop `V_BE(T) = V_BE0 - α_T * (T - T0)` (`~ -2 mV/K`). -/
-def m186f_vbeTempLaw {F : Type u} [OrderedField F] (V_BE0 α_T T0 T : F) : F :=
+def cotsGyr_vbeTempLaw {F : Type u} [OrderedField F] (V_BE0 α_T T0 T : F) : F :=
   V_BE0 - α_T * (T - T0)
 
 private theorem p186f_absLe_neg {F : Type u} [OrderedField F] {x B : F}
-    (hx : m186f_absLe x B) : m186f_absLe (-x) B := by
+    (hx : cotsGyr_absLe x B) : cotsGyr_absLe (-x) B := by
   refine ⟨_root_.AxiomaticCircuits.hyst_neg_le_neg hx.2, ?_⟩
   have h1 := _root_.AxiomaticCircuits.hyst_neg_le_neg hx.1
   rw [neg_neg] at h1
   exact h1
 
 private theorem p186f_absLe_add {F : Type u} [OrderedField F] {x y A B : F}
-    (hx : m186f_absLe x A) (hy : m186f_absLe y B) :
-    m186f_absLe (x + y) (A + B) := by
+    (hx : cotsGyr_absLe x A) (hy : cotsGyr_absLe y B) :
+    cotsGyr_absLe (x + y) (A + B) := by
   refine ⟨?_, _root_.AxiomaticCircuits.hyst_add_le_add hx.2 hy.2⟩
   rw [neg_add]
   exact _root_.AxiomaticCircuits.hyst_add_le_add hx.1 hy.1
 
 private theorem p186f_absLe_mul {F : Type u} [OrderedField F] {a b A B : F}
     (hA : (0 : F) ≤ A)
-    (ha : m186f_absLe a A) (hb : m186f_absLe b B) :
-    m186f_absLe (a * b) (A * B) := by
+    (ha : cotsGyr_absLe a A) (hb : cotsGyr_absLe b B) :
+    cotsGyr_absLe (a * b) (A * B) := by
   cases OrderedField.lt_trichotomy b 0 with
   | inl hb_neg =>
     have h_negb_nn : (0 : F) ≤ -b := le_of_lt (neg_pos_of_neg hb_neg)
@@ -7652,7 +7652,7 @@ private theorem p186f_absLe_mul {F : Type u} [OrderedField F] {a b A B : F}
       have h1 := _root_.AxiomaticCircuits.hyst_neg_le_neg hb.1
       rw [neg_neg] at h1
       exact h1
-    have h_nega : m186f_absLe (-a) A := p186f_absLe_neg ha
+    have h_nega : cotsGyr_absLe (-a) A := p186f_absLe_neg ha
     have h_up1 : a * b ≤ A * (-b) := by
       have hm := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right h_nega.2 h_negb_nn
       rw [neg_mul_neg] at hm
@@ -7685,7 +7685,7 @@ private theorem p186f_absLe_mul {F : Type u} [OrderedField F] {a b A B : F}
     have h_lo2 : -(A * B) ≤ -(A * b) := _root_.AxiomaticCircuits.hyst_neg_le_neg h_up2
     exact ⟨_root_.AxiomaticCircuits.hyst_le_trans h_lo2 h_lo1, _root_.AxiomaticCircuits.hyst_le_trans h_up1 h_up2⟩
 
-/-- **Theorem 186.28 (`m186_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancellation`)**:
+/-- **Theorem 186.28 (`cots_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancellation`)**:
     In a complementary Diamond / Push-Pull Follower (`V_mid_hi = V_in + V_D_pnp(T)`,
     `V_out = V_mid_hi - V_BE_npn(T)`) with `V_BE(T) = V_BE0 - α_T * (T - T0)` over `[OrderedField F]`:
     (a) Exact universal residual `V_out - V_in = (V_D0 - V_BE0) - (α_D - α_Q) * (T - T0)`; under
@@ -7695,32 +7695,32 @@ private theorem p186f_absLe_mul {F : Type u} [OrderedField F] {a b A B : F}
     (b) Under finite lot mismatch `|V_D0 - V_BE0| ≤ ε_V`, slope mismatch `|α_D - α_Q| ≤ ε_α`,
         and temperature excursion `|T - T0| ≤ ΔT_max`, `|V_out - V_in| ≤ ε_V + ε_α * ΔT_max`
         in one shot without calibration or iteration. -/
-theorem m186_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancellation
+theorem cots_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancellation
     {F : Type u} [OrderedField F]
     (V_in T0 V_D0 V_BE0 α_D α_Q : F) :
     (∀ T : F,
-      let V_mid_hi := V_in + m186f_vbeTempLaw V_D0 α_D T0 T
-      let V_out := V_mid_hi - m186f_vbeTempLaw V_BE0 α_Q T0 T
+      let V_mid_hi := V_in + cotsGyr_vbeTempLaw V_D0 α_D T0 T
+      let V_out := V_mid_hi - cotsGyr_vbeTempLaw V_BE0 α_Q T0 T
       V_out - V_in = (V_D0 - V_BE0) - (α_D - α_Q) * (T - T0)) ∧
     (V_D0 = V_BE0 → α_D = α_Q →
       (∀ T : F,
-        (V_in + m186f_vbeTempLaw V_D0 α_D T0 T) - m186f_vbeTempLaw V_BE0 α_Q T0 T = V_in) ∧
+        (V_in + cotsGyr_vbeTempLaw V_D0 α_D T0 T) - cotsGyr_vbeTempLaw V_BE0 α_Q T0 T = V_in) ∧
       (∀ T1 T2 : F,
-        (V_in - m186f_vbeTempLaw V_BE0 α_Q T0 T2) -
-          (V_in - m186f_vbeTempLaw V_BE0 α_Q T0 T1) = α_Q * (T2 - T1))) ∧
+        (V_in - cotsGyr_vbeTempLaw V_BE0 α_Q T0 T2) -
+          (V_in - cotsGyr_vbeTempLaw V_BE0 α_Q T0 T1) = α_Q * (T2 - T1))) ∧
     (∀ (T ε_V ε_α ΔT_max : F),
       (0 : F) ≤ ε_V → (0 : F) ≤ ε_α → (0 : F) ≤ ΔT_max →
-      m186f_absLe (V_D0 - V_BE0) ε_V →
-      m186f_absLe (α_D - α_Q) ε_α →
-      m186f_absLe (T - T0) ΔT_max →
-      m186f_absLe
-        (((V_in + m186f_vbeTempLaw V_D0 α_D T0 T) - m186f_vbeTempLaw V_BE0 α_Q T0 T) - V_in)
+      cotsGyr_absLe (V_D0 - V_BE0) ε_V →
+      cotsGyr_absLe (α_D - α_Q) ε_α →
+      cotsGyr_absLe (T - T0) ΔT_max →
+      cotsGyr_absLe
+        (((V_in + cotsGyr_vbeTempLaw V_D0 α_D T0 T) - cotsGyr_vbeTempLaw V_BE0 α_Q T0 T) - V_in)
         (ε_V + ε_α * ΔT_max)) := by
   have h_res : ∀ T : F,
-      ((V_in + m186f_vbeTempLaw V_D0 α_D T0 T) - m186f_vbeTempLaw V_BE0 α_Q T0 T) - V_in =
+      ((V_in + cotsGyr_vbeTempLaw V_D0 α_D T0 T) - cotsGyr_vbeTempLaw V_BE0 α_Q T0 T) - V_in =
       (V_D0 - V_BE0) - (α_D - α_Q) * (T - T0) := by
     intro T
-    unfold m186f_vbeTempLaw
+    unfold cotsGyr_vbeTempLaw
     let d := T - T0
     show ((V_in + (V_D0 - α_D * d)) - (V_BE0 - α_Q * d)) - V_in =
          (V_D0 - V_BE0) - (α_D - α_Q) * d
@@ -7753,7 +7753,7 @@ theorem m186_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancella
       apply NonOrderedField.sub_eq_zero_iff.mp
       rw [h_res T, hV, hα, sub_self, sub_self, zero_mul, sub_zero]
     · intro T1 T2
-      unfold m186f_vbeTempLaw
+      unfold cotsGyr_vbeTempLaw
       calc (V_in - (V_BE0 - α_Q * (T2 - T0))) - (V_in - (V_BE0 - α_Q * (T1 - T0)))
         _ = (V_BE0 - α_Q * (T1 - T0)) - (V_BE0 - α_Q * (T2 - T0)) :=
           _root_.AxiomaticCircuits.shared_421_s09_of_sub_sub_sub_cancel_left V_in _ _
@@ -7770,7 +7770,7 @@ theorem m186_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancella
             _ = T2 - T1 := sub_add_sub_cancel T2 T0 T1
   · intro T ε_V ε_α ΔT_max _hεV hεα hΔT hV_b hα_b hT_b
     rw [h_res T, sub_eq_add_neg (V_D0 - V_BE0)]
-    have h_prod : m186f_absLe ((α_D - α_Q) * (T - T0)) (ε_α * ΔT_max) :=
+    have h_prod : cotsGyr_absLe ((α_D - α_Q) * (T - T0)) (ε_α * ΔT_max) :=
       p186f_absLe_mul hεα hα_b hT_b
     exact p186f_absLe_add hV_b (p186f_absLe_neg h_prod)
 
@@ -7778,19 +7778,19 @@ theorem m186_complementary_diode_bjt_vbe_offset_and_thermal_drift_exact_cancella
 /-! ### Theorem 186.29 (`T186.29`): Emitter Degeneration & `β_nom`-Precompensated Stock Gain -/
 
 /-- Exact emitter-degenerated BJT stage voltage gain `A_v(β) = -((β / (β + 1)) * (R_C / R_E))`. -/
-def m186f_bjtDegeneratedGain {F : Type u} [OrderedField F] (R_C R_E β : F) : F :=
+def cotsGyr_bjtDegeneratedGain {F : Type u} [OrderedField F] (R_C R_E β : F) : F :=
   -((β / (β + 1)) * (R_C / R_E))
 
 /-- One-shot `β_nom`-precompensated stock collector resistance
     `R_C_pre = R_C_target * ((β_nom + 1) / β_nom)`. -/
-def m186f_precompensatedCollectorRes {F : Type u} [OrderedField F] (R_C_target β_nom : F) : F :=
+def cotsGyr_precompensatedCollectorRes {F : Type u} [OrderedField F] (R_C_target β_nom : F) : F :=
   R_C_target * ((β_nom + 1) / β_nom)
 
 private theorem p186f_precomp_drift_identity {F : Type u} [OrderedField F]
     {R_C R_E β_nom b : F}
     (hRC : (0 : F) < R_C) (hRE : (0 : F) < R_E)
     (hβnom : (0 : F) < β_nom) (hb : (0 : F) < b) :
-    (m186f_bjtDegeneratedGain (m186f_precompensatedCollectorRes R_C β_nom) R_E b -
+    (cotsGyr_bjtDegeneratedGain (cotsGyr_precompensatedCollectorRes R_C β_nom) R_E b -
       (-(R_C / R_E))) / (-(R_C / R_E)) =
     (b - β_nom) / (β_nom * (b + 1)) := by
   have hRatio_ne : R_C / R_E ≠ 0 := ne_of_gt (_root_.AxiomaticCircuits.div_pos hRC hRE)
@@ -7803,15 +7803,15 @@ private theorem p186f_precomp_drift_identity {F : Type u} [OrderedField F]
   have hb1_ne : b + 1 ≠ 0 := ne_of_gt (add_pos hb OrderedField.zero_lt_one)
   have hden_ne : β_nom * (b + 1) ≠ 0 := NonOrderedField.mul_ne_zero hβnom_ne hb1_ne
   have h_pre_ratio :
-      m186f_precompensatedCollectorRes R_C β_nom / R_E =
+      cotsGyr_precompensatedCollectorRes R_C β_nom / R_E =
       ((β_nom + 1) / β_nom) * (R_C / R_E) := by
-    unfold m186f_precompensatedCollectorRes
+    unfold cotsGyr_precompensatedCollectorRes
     rw [div_eq_mul_inv (R_C * ((β_nom + 1) / β_nom)) R_E,
         mul_comm R_C ((β_nom + 1) / β_nom),
         mul_assoc ((β_nom + 1) / β_nom) R_C (inv R_E),
         ← div_eq_mul_inv R_C R_E]
   apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hA_ne
-  unfold m186f_bjtDegeneratedGain
+  unfold cotsGyr_bjtDegeneratedGain
   rw [h_pre_ratio]
   apply NonOrderedField.eq_of_mul_left_cancel hden_ne
   have h_lhs :
@@ -7856,7 +7856,7 @@ private theorem p186f_precomp_drift_identity {F : Type u} [OrderedField F]
       rw [mul_add b β_nom 1, mul_one, neg_add,
           mul_add β_nom b 1, mul_one, mul_comm β_nom b]
 
-/-- **Theorem 186.29 (`m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunity`)**:
+/-- **Theorem 186.29 (`cots_emitter_degeneration_and_precompensated_stock_resistor_beta_immunity`)**:
     For a real COTS BJT amplifier (`I_C = β * I_B`, `I_E = I_B + I_C`, `β > 0`) with stock
     collector resistor `R_C > 0` and emitter-degeneration resistor `R_E > 0` over `[OrderedField F]`:
     (a) Directly from KCL/Ohm (`V_in = R_E * I_E`, `V_out = -(R_C * I_C)`), `I_E = (β + 1) * I_B`,
@@ -7866,7 +7866,7 @@ private theorem p186f_precomp_drift_identity {F : Type u} [OrderedField F]
         ZERO error at `β = β_nom`, exact relative drift `(β - β_nom) / (β_nom * (β + 1))`, and
         strictly `< 1 / 300` (`0.33%`) gain error across the entire `3:1` spread
         `β ∈ [100, 300]` around `β_nom = 150`. -/
-theorem m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunity
+theorem cots_emitter_degeneration_and_precompensated_stock_resistor_beta_immunity
     {F : Type u} [OrderedField F]
     (R_C R_E β : F)
     (hRC : (0 : F) < R_C) (hRE : (0 : F) < R_E) (hβ : (0 : F) < β) :
@@ -7878,23 +7878,23 @@ theorem m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunit
         V_out = -(R_C * I_C) →
         V_in ≠ 0 →
         I_E = (β + 1) * I_B ∧
-        V_out / V_in = m186f_bjtDegeneratedGain R_C R_E β) ∧
-     (A_ideal - m186f_bjtDegeneratedGain R_C R_E β) / A_ideal = 1 / (β + 1) ∧
-     1 / (m186d_natScalar (F := F) 200 + 1) < 1 / m186d_natScalar (F := F) 200) ∧
+        V_out / V_in = cotsGyr_bjtDegeneratedGain R_C R_E β) ∧
+     (A_ideal - cotsGyr_bjtDegeneratedGain R_C R_E β) / A_ideal = 1 / (β + 1) ∧
+     1 / (cotsJet_natScalar (F := F) 200 + 1) < 1 / cotsJet_natScalar (F := F) 200) ∧
     ((∀ (β_nom : F), (0 : F) < β_nom →
-        let R_C_pre := m186f_precompensatedCollectorRes R_C β_nom
-        m186f_bjtDegeneratedGain R_C_pre R_E β_nom = A_ideal ∧
-        (m186f_bjtDegeneratedGain R_C_pre R_E β - A_ideal) / A_ideal =
+        let R_C_pre := cotsGyr_precompensatedCollectorRes R_C β_nom
+        cotsGyr_bjtDegeneratedGain R_C_pre R_E β_nom = A_ideal ∧
+        (cotsGyr_bjtDegeneratedGain R_C_pre R_E β - A_ideal) / A_ideal =
           (β - β_nom) / (β_nom * (β + 1))) ∧
      (∀ β_cur : F,
-        m186d_natScalar (F := F) 100 ≤ β_cur →
-        β_cur ≤ m186d_natScalar (F := F) 300 →
-        let β_nom := m186d_natScalar (F := F) 150
-        let R_C_pre := m186f_precompensatedCollectorRes R_C β_nom
-        m186f_absLt ((β_cur - β_nom) / (β_nom * (β_cur + 1))) (1 / m186d_natScalar (F := F) 300) ∧
-        m186f_absLt
-          ((m186f_bjtDegeneratedGain R_C_pre R_E β_cur - A_ideal) / A_ideal)
-          (1 / m186d_natScalar (F := F) 300))) := by
+        cotsJet_natScalar (F := F) 100 ≤ β_cur →
+        β_cur ≤ cotsJet_natScalar (F := F) 300 →
+        let β_nom := cotsJet_natScalar (F := F) 150
+        let R_C_pre := cotsGyr_precompensatedCollectorRes R_C β_nom
+        cotsGyr_absLt ((β_cur - β_nom) / (β_nom * (β_cur + 1))) (1 / cotsJet_natScalar (F := F) 300) ∧
+        cotsGyr_absLt
+          ((cotsGyr_bjtDegeneratedGain R_C_pre R_E β_cur - A_ideal) / A_ideal)
+          (1 / cotsJet_natScalar (F := F) 300))) := by
   intro A_ideal
   have hRE_ne : R_E ≠ 0 := ne_of_gt hRE
   have hβ1_pos : (0 : F) < β + 1 := add_pos hβ OrderedField.zero_lt_one
@@ -7911,7 +7911,7 @@ theorem m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunit
       rw [hIE, hIC, add_mul, one_mul, add_comm]
     refine ⟨hIE_law, ?_⟩
     apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hVin_ne
-    unfold m186f_bjtDegeneratedGain
+    unfold cotsGyr_bjtDegeneratedGain
     rw [hVin, hVout, hIE_law, hIC, mul_neg]
     apply congrArg Neg.neg
     calc (R_E * ((β + 1) * I_B)) * ((β / (β + 1)) * (R_C / R_E))
@@ -7930,7 +7930,7 @@ theorem m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunit
             NonOrderedField.mul_div_cancel_left β hβ1_ne]
       _ = R_C * (β * I_B) := mul_assoc R_C β I_B
   · apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hAideal_ne
-    unfold A_ideal m186f_bjtDegeneratedGain
+    unfold A_ideal cotsGyr_bjtDegeneratedGain
     have h_lhs : (-(R_C / R_E)) * (1 / (β + 1)) = -((1 / (β + 1)) * (R_C / R_E)) := by
       rw [neg_mul, mul_comm (R_C / R_E) (1 / (β + 1))]
     rw [h_lhs, sub_eq_add_neg (-(R_C / R_E)), neg_neg]
@@ -7943,23 +7943,23 @@ theorem m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunit
         add_comm (-(β * (R_C / R_E))) (-(R_C / R_E)),
         add_assoc (-(R_C / R_E)) (-(β * (R_C / R_E))) (β * (R_C / R_E)),
         neg_add_cancel, add_zero]
-  · have h200 : (0 : F) < m186d_natScalar 200 := p186d_natScalar_succ_pos 199
-    have h201 : (0 : F) < m186d_natScalar 200 + 1 := add_pos h200 OrderedField.zero_lt_one
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h201 h200
+  · have h200 : (0 : F) < cotsJet_natScalar 200 := p186d_natScalar_succ_pos 199
+    have h201 : (0 : F) < cotsJet_natScalar 200 + 1 := add_pos h200 OrderedField.zero_lt_one
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h201 h200
     rw [one_mul, one_mul]
-    have h1 : m186d_natScalar (F := F) 200 + 0 < m186d_natScalar 200 + 1 :=
-      OrderedField.add_lt_add_left OrderedField.zero_lt_one (m186d_natScalar 200)
+    have h1 : cotsJet_natScalar (F := F) 200 + 0 < cotsJet_natScalar 200 + 1 :=
+      OrderedField.add_lt_add_left OrderedField.zero_lt_one (cotsJet_natScalar 200)
     rw [add_zero] at h1
     exact h1
   · intro β_nom hβnom
     have h_drift_nom := p186f_precomp_drift_identity hRC hRE hβnom hβnom
     have h_zero_nom :
-        m186f_bjtDegeneratedGain (m186f_precompensatedCollectorRes R_C β_nom) R_E β_nom =
+        cotsGyr_bjtDegeneratedGain (cotsGyr_precompensatedCollectorRes R_C β_nom) R_E β_nom =
         A_ideal := by
       apply NonOrderedField.sub_eq_zero_iff.mp
-      calc m186f_bjtDegeneratedGain (m186f_precompensatedCollectorRes R_C β_nom) R_E β_nom - A_ideal
+      calc cotsGyr_bjtDegeneratedGain (cotsGyr_precompensatedCollectorRes R_C β_nom) R_E β_nom - A_ideal
         _ = A_ideal *
-              ((m186f_bjtDegeneratedGain (m186f_precompensatedCollectorRes R_C β_nom) R_E β_nom -
+              ((cotsGyr_bjtDegeneratedGain (cotsGyr_precompensatedCollectorRes R_C β_nom) R_E β_nom -
                 A_ideal) / A_ideal) :=
           (NonOrderedField.mul_div_cancel_left _ hAideal_ne).symm
         _ = A_ideal * ((β_nom - β_nom) / (β_nom * (β_nom + 1))) := by
@@ -7968,101 +7968,101 @@ theorem m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunit
         _ = 0 := by rw [sub_self, div_eq_mul_inv, zero_mul, mul_zero]
     exact ⟨h_zero_nom, p186f_precomp_drift_identity hRC hRE hβnom hβ⟩
   · intro β_cur h100_le h_le_300
-    have h100_pos : (0 : F) < m186d_natScalar 100 := p186d_natScalar_succ_pos 99
-    have h150_pos : (0 : F) < m186d_natScalar 150 := p186d_natScalar_succ_pos 149
-    have h300_pos : (0 : F) < m186d_natScalar 300 := p186d_natScalar_succ_pos 299
+    have h100_pos : (0 : F) < cotsJet_natScalar 100 := p186d_natScalar_succ_pos 99
+    have h150_pos : (0 : F) < cotsJet_natScalar 150 := p186d_natScalar_succ_pos 149
+    have h300_pos : (0 : F) < cotsJet_natScalar 300 := p186d_natScalar_succ_pos 299
     have hβcur_pos : (0 : F) < β_cur := _root_.AxiomaticCircuits.ord_lt_of_lt_of_le h100_pos h100_le
     have hβcur1_pos : (0 : F) < β_cur + 1 := add_pos hβcur_pos OrderedField.zero_lt_one
-    have hden_pos : (0 : F) < m186d_natScalar 150 * (β_cur + 1) :=
+    have hden_pos : (0 : F) < cotsJet_natScalar 150 * (β_cur + 1) :=
       OrderedField.mul_pos h150_pos hβcur1_pos
-    have h300_eq : m186d_natScalar (F := F) 300 = 2 * m186d_natScalar 150 := by
+    have h300_eq : cotsJet_natScalar (F := F) 300 = 2 * cotsJet_natScalar 150 := by
       have hn : 2 * 150 = 300 := rfl
       rw [← p186f_ofNat_two, ← p186e_natCast_mul 2 150, hn]
     have h_abs :
-        m186f_absLt
-          ((β_cur - m186d_natScalar 150) / (m186d_natScalar 150 * (β_cur + 1)))
-          (1 / m186d_natScalar 300) := by
+        cotsGyr_absLt
+          ((β_cur - cotsJet_natScalar 150) / (cotsJet_natScalar 150 * (β_cur + 1)))
+          (1 / cotsJet_natScalar 300) := by
       refine ⟨?_, ?_⟩
-      · have hneg_div : -(1 / m186d_natScalar (F := F) 300) = (-1) / m186d_natScalar 300 := by
+      · have hneg_div : -(1 / cotsJet_natScalar (F := F) 300) = (-1) / cotsJet_natScalar 300 := by
           rw [div_eq_mul_inv, div_eq_mul_inv, neg_mul]
         rw [hneg_div]
-        apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h300_pos hden_pos
+        apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h300_pos hden_pos
         apply _root_.AxiomaticCircuits.lt_of_sub_pos
         have h_diff2 :
-            (β_cur - m186d_natScalar 150) * m186d_natScalar 300 -
-              ((-1) * (m186d_natScalar 150 * (β_cur + 1))) =
-            m186d_natScalar 150 * ((2 * β_cur + β_cur) - m186d_natScalar 299) := by
-          rw [neg_mul, one_mul, sub_eq_add_neg _ (-(m186d_natScalar 150 * (β_cur + 1))), neg_neg,
+            (β_cur - cotsJet_natScalar 150) * cotsJet_natScalar 300 -
+              ((-1) * (cotsJet_natScalar 150 * (β_cur + 1))) =
+            cotsJet_natScalar 150 * ((2 * β_cur + β_cur) - cotsJet_natScalar 299) := by
+          rw [neg_mul, one_mul, sub_eq_add_neg _ (-(cotsJet_natScalar 150 * (β_cur + 1))), neg_neg,
               h300_eq,
-              ← mul_assoc (β_cur - m186d_natScalar 150) 2 (m186d_natScalar 150),
-              mul_comm ((β_cur - m186d_natScalar 150) * 2) (m186d_natScalar 150),
-              ← mul_add (m186d_natScalar 150)]
-          apply congrArg (fun u => m186d_natScalar 150 * u)
-          rw [mul_comm (β_cur - m186d_natScalar 150) 2, mul_sub 2 β_cur (m186d_natScalar 150),
+              ← mul_assoc (β_cur - cotsJet_natScalar 150) 2 (cotsJet_natScalar 150),
+              mul_comm ((β_cur - cotsJet_natScalar 150) * 2) (cotsJet_natScalar 150),
+              ← mul_add (cotsJet_natScalar 150)]
+          apply congrArg (fun u => cotsJet_natScalar 150 * u)
+          rw [mul_comm (β_cur - cotsJet_natScalar 150) 2, mul_sub 2 β_cur (cotsJet_natScalar 150),
               ← h300_eq]
-          have h300_299 : m186d_natScalar (F := F) 300 = m186d_natScalar 299 + 1 := rfl
-          calc 2 * β_cur - m186d_natScalar 300 + (β_cur + 1)
-            _ = (2 * β_cur + ((-m186d_natScalar 299) + (-1))) + (β_cur + 1) := by
+          have h300_299 : cotsJet_natScalar (F := F) 300 = cotsJet_natScalar 299 + 1 := rfl
+          calc 2 * β_cur - cotsJet_natScalar 300 + (β_cur + 1)
+            _ = (2 * β_cur + ((-cotsJet_natScalar 299) + (-1))) + (β_cur + 1) := by
               rw [h300_299, sub_eq_add_neg (2 * β_cur), neg_add]
-            _ = (2 * β_cur + β_cur) + (((-m186d_natScalar 299) + (-1)) + 1) :=
-              add_add_add_comm (2 * β_cur) ((-m186d_natScalar 299) + (-1)) β_cur 1
-            _ = (2 * β_cur + β_cur) - m186d_natScalar 299 := by
-              rw [add_assoc (-m186d_natScalar 299) (-1) 1, neg_add_cancel 1, add_zero,
+            _ = (2 * β_cur + β_cur) + (((-cotsJet_natScalar 299) + (-1)) + 1) :=
+              add_add_add_comm (2 * β_cur) ((-cotsJet_natScalar 299) + (-1)) β_cur 1
+            _ = (2 * β_cur + β_cur) - cotsJet_natScalar 299 := by
+              rw [add_assoc (-cotsJet_natScalar 299) (-1) 1, neg_add_cancel 1, add_zero,
                   ← sub_eq_add_neg]
         rw [h_diff2]
         apply OrderedField.mul_pos h150_pos
         apply _root_.AxiomaticCircuits.sub_pos_of_lt
-        have h300_le_3b : m186d_natScalar 300 ≤ 2 * β_cur + β_cur := by
-          have h2b : 2 * m186d_natScalar 100 ≤ 2 * β_cur :=
+        have h300_le_3b : cotsJet_natScalar 300 ≤ 2 * β_cur + β_cur := by
+          have h2b : 2 * cotsJet_natScalar 100 ≤ 2 * β_cur :=
             _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_left h100_le (le_of_lt _root_.AxiomaticCircuits.two_pos)
-          have hsum : 2 * m186d_natScalar 100 + m186d_natScalar 100 ≤ 2 * β_cur + β_cur :=
+          have hsum : 2 * cotsJet_natScalar 100 + cotsJet_natScalar 100 ≤ 2 * β_cur + β_cur :=
             _root_.AxiomaticCircuits.hyst_add_le_add h2b h100_le
-          have h300_100 : 2 * m186d_natScalar (F := F) 100 + m186d_natScalar 100 = m186d_natScalar 300 := by
+          have h300_100 : 2 * cotsJet_natScalar (F := F) 100 + cotsJet_natScalar 100 = cotsJet_natScalar 300 := by
             have hn2 : 2 * 100 = 200 := rfl
             have hn3 : 200 + 100 = 300 := rfl
             rw [← p186f_ofNat_two, ← p186e_natCast_mul 2 100, hn2, ← p186e_natCast_add 200 100, hn3]
           rw [h300_100] at hsum
           exact hsum
-        have h299_lt_300 : m186d_natScalar (F := F) 299 < m186d_natScalar 300 := by
-          have h1 : m186d_natScalar (F := F) 299 + 0 < m186d_natScalar 299 + 1 :=
-            OrderedField.add_lt_add_left OrderedField.zero_lt_one (m186d_natScalar 299)
+        have h299_lt_300 : cotsJet_natScalar (F := F) 299 < cotsJet_natScalar 300 := by
+          have h1 : cotsJet_natScalar (F := F) 299 + 0 < cotsJet_natScalar 299 + 1 :=
+            OrderedField.add_lt_add_left OrderedField.zero_lt_one (cotsJet_natScalar 299)
           rw [add_zero] at h1
           exact h1
         exact _root_.AxiomaticCircuits.ord_lt_of_lt_of_le h299_lt_300 h300_le_3b
-      · apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div hden_pos h300_pos
+      · apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div hden_pos h300_pos
         rw [one_mul]
         apply _root_.AxiomaticCircuits.lt_of_sub_pos
         have h_diff3 :
-            m186d_natScalar 150 * (β_cur + 1) - (β_cur - m186d_natScalar 150) * m186d_natScalar 300 =
-            m186d_natScalar 150 * (m186d_natScalar 301 - β_cur) := by
+            cotsJet_natScalar 150 * (β_cur + 1) - (β_cur - cotsJet_natScalar 150) * cotsJet_natScalar 300 =
+            cotsJet_natScalar 150 * (cotsJet_natScalar 301 - β_cur) := by
           rw [h300_eq,
-              ← mul_assoc (β_cur - m186d_natScalar 150) 2 (m186d_natScalar 150),
-              mul_comm ((β_cur - m186d_natScalar 150) * 2) (m186d_natScalar 150),
-              ← mul_sub (m186d_natScalar 150)]
-          apply congrArg (fun u => m186d_natScalar 150 * u)
-          rw [mul_comm (β_cur - m186d_natScalar 150) 2, mul_sub 2 β_cur (m186d_natScalar 150),
+              ← mul_assoc (β_cur - cotsJet_natScalar 150) 2 (cotsJet_natScalar 150),
+              mul_comm ((β_cur - cotsJet_natScalar 150) * 2) (cotsJet_natScalar 150),
+              ← mul_sub (cotsJet_natScalar 150)]
+          apply congrArg (fun u => cotsJet_natScalar 150 * u)
+          rw [mul_comm (β_cur - cotsJet_natScalar 150) 2, mul_sub 2 β_cur (cotsJet_natScalar 150),
               ← h300_eq, _root_.AxiomaticCircuits.shared_485_p06_two_mul β_cur]
-          have h301 : m186d_natScalar (F := F) 301 = m186d_natScalar 300 + 1 := rfl
-          calc (β_cur + 1) - ((β_cur + β_cur) - m186d_natScalar 300)
-            _ = (β_cur + 1) + ((-β_cur) + ((-β_cur) + m186d_natScalar 300)) := by
+          have h301 : cotsJet_natScalar (F := F) 301 = cotsJet_natScalar 300 + 1 := rfl
+          calc (β_cur + 1) - ((β_cur + β_cur) - cotsJet_natScalar 300)
+            _ = (β_cur + 1) + ((-β_cur) + ((-β_cur) + cotsJet_natScalar 300)) := by
               rw [sub_eq_add_neg (β_cur + 1),
-                  sub_eq_add_neg (β_cur + β_cur) (m186d_natScalar 300),
+                  sub_eq_add_neg (β_cur + β_cur) (cotsJet_natScalar 300),
                   neg_add, neg_neg, neg_add,
-                  add_assoc (-β_cur) (-β_cur) (m186d_natScalar 300)]
-            _ = (β_cur + (-β_cur)) + (1 + ((-β_cur) + m186d_natScalar 300)) :=
-              add_add_add_comm β_cur 1 (-β_cur) ((-β_cur) + m186d_natScalar 300)
-            _ = m186d_natScalar 301 - β_cur := by
+                  add_assoc (-β_cur) (-β_cur) (cotsJet_natScalar 300)]
+            _ = (β_cur + (-β_cur)) + (1 + ((-β_cur) + cotsJet_natScalar 300)) :=
+              add_add_add_comm β_cur 1 (-β_cur) ((-β_cur) + cotsJet_natScalar 300)
+            _ = cotsJet_natScalar 301 - β_cur := by
               rw [add_neg_cancel β_cur, zero_add,
-                  add_comm (-β_cur) (m186d_natScalar 300),
-                  ← add_assoc 1 (m186d_natScalar 300) (-β_cur),
-                  add_comm 1 (m186d_natScalar 300),
+                  add_comm (-β_cur) (cotsJet_natScalar 300),
+                  ← add_assoc 1 (cotsJet_natScalar 300) (-β_cur),
+                  add_comm 1 (cotsJet_natScalar 300),
                   ← h301, ← sub_eq_add_neg]
         rw [h_diff3]
         apply OrderedField.mul_pos h150_pos
         apply _root_.AxiomaticCircuits.sub_pos_of_lt
-        have h300_lt_301 : m186d_natScalar (F := F) 300 < m186d_natScalar 301 := by
-          have h1 : m186d_natScalar (F := F) 300 + 0 < m186d_natScalar 300 + 1 :=
-            OrderedField.add_lt_add_left OrderedField.zero_lt_one (m186d_natScalar 300)
+        have h300_lt_301 : cotsJet_natScalar (F := F) 300 < cotsJet_natScalar 301 := by
+          have h1 : cotsJet_natScalar (F := F) 300 + 0 < cotsJet_natScalar 300 + 1 :=
+            OrderedField.add_lt_add_left OrderedField.zero_lt_one (cotsJet_natScalar 300)
           rw [add_zero] at h1
           exact h1
         exact _root_.AxiomaticCircuits.ord_lt_of_le_of_lt h_le_300 h300_lt_301
@@ -8076,24 +8076,24 @@ theorem m186_emitter_degeneration_and_precompensated_stock_resistor_beta_immunit
 /-! ### Theorem 186.30 (`T186.30`): 3-BJT Wilson / Beta-Helper Mirror Quadratic Error Suppression -/
 
 /-- Naive 2-BJT current mirror transfer ratio `I_out / I_ref = β / (β + 2)`. -/
-def m186f_naiveMirrorRatio {F : Type u} [OrderedField F] (β : F) : F :=
+def cotsGyr_naiveMirrorRatio {F : Type u} [OrderedField F] (β : F) : F :=
   β / (β + 2)
 
 /-- Naive 2-BJT current mirror first-order fractional error `2 / (β + 2)`. -/
-def m186f_naiveMirrorError {F : Type u} [OrderedField F] (β : F) : F :=
+def cotsGyr_naiveMirrorError {F : Type u} [OrderedField F] (β : F) : F :=
   2 / (β + 2)
 
 /-- 3-BJT Wilson / Beta-Helper stock current mirror transfer ratio
     `I_out / I_ref = (β² + 2β) / (β² + 2β + 2)`. -/
-def m186f_wilsonMirrorRatio {F : Type u} [OrderedField F] (β : F) : F :=
+def cotsGyr_wilsonMirrorRatio {F : Type u} [OrderedField F] (β : F) : F :=
   (sq β + 2 * β) / (sq β + 2 * β + 2)
 
 /-- 3-BJT Wilson / Beta-Helper stock current mirror quadratic fractional error
     `2 / (β² + 2β + 2)`. -/
-def m186f_wilsonMirrorError {F : Type u} [OrderedField F] (β : F) : F :=
+def cotsGyr_wilsonMirrorError {F : Type u} [OrderedField F] (β : F) : F :=
   2 / (sq β + 2 * β + 2)
 
-/-- **Theorem 186.30 (`m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression`)**:
+/-- **Theorem 186.30 (`cots_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression`)**:
     Constructively from nodal KCL and `I_C = β * I_B`, `I_E = I_B + I_C` (`β > 0`) over `[OrderedField F]`:
     (a) Naive 2-BJT mirror (`I_ref = I_C1 + I_B + I_B`, `I_out = β * I_B`) yields
         `I_out / I_ref = β / (β + 2)` with first-order linear error `1 - I_out / I_ref = 2 / (β + 2)`
@@ -8104,7 +8104,7 @@ def m186f_wilsonMirrorError {F : Type u} [OrderedField F] (β : F) : F :=
         universally achieving `β * (2 / (sq β + 2 * β + 2)) < 2 / (β + 2)` (`> β×` suppression!),
         and at `β = 100` achieving `2 / 10202 < 2 / 10000` (`< 0.02%`) and `> 100×` accuracy
         improvement over the naive 2-BJT mirror with zero trim calibration. -/
-theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
+theorem cots_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
     {F : Type u} [OrderedField F]
     (β : F) (hβ : (0 : F) < β) :
     ((∀ (I_ref I_B I_C1 I_out : F),
@@ -8112,9 +8112,9 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
         I_out = β * I_B →
         I_ref = I_C1 + I_B + I_B →
         I_ref ≠ 0 →
-        I_out / I_ref = m186f_naiveMirrorRatio β ∧
-        1 - I_out / I_ref = m186f_naiveMirrorError β) ∧
-     m186f_naiveMirrorError (m186d_natScalar (F := F) 100) = 2 / m186d_natScalar (F := F) 102) ∧
+        I_out / I_ref = cotsGyr_naiveMirrorRatio β ∧
+        1 - I_out / I_ref = cotsGyr_naiveMirrorError β) ∧
+     cotsGyr_naiveMirrorError (cotsJet_natScalar (F := F) 100) = 2 / cotsJet_natScalar (F := F) 102) ∧
     ((∀ (I_ref I_B12 I_C1 I_C2 I_B3 I_E3 I_out : F),
         I_C1 = β * I_B12 →
         I_C2 = β * I_B12 →
@@ -8123,16 +8123,16 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
         I_ref = I_C1 + I_B3 →
         I_E3 = I_C2 + I_B12 + I_B12 →
         I_ref ≠ 0 →
-        I_out / I_ref = m186f_wilsonMirrorRatio β ∧
-        1 - I_out / I_ref = m186f_wilsonMirrorError β) ∧
-     m186f_wilsonMirrorRatio β = 1 - m186f_wilsonMirrorError β ∧
-     (0 : F) < m186f_wilsonMirrorError β ∧
-     m186f_wilsonMirrorError β < m186f_naiveMirrorError β ∧
-     β * m186f_wilsonMirrorError β < m186f_naiveMirrorError β ∧
-     m186f_wilsonMirrorError (m186d_natScalar (F := F) 100) = 2 / m186d_natScalar (F := F) 10202 ∧
-     m186f_wilsonMirrorError (m186d_natScalar (F := F) 100) < 2 / m186d_natScalar (F := F) 10000 ∧
-     m186d_natScalar (F := F) 100 * m186f_wilsonMirrorError (m186d_natScalar (F := F) 100) <
-       m186f_naiveMirrorError (m186d_natScalar (F := F) 100)) := by
+        I_out / I_ref = cotsGyr_wilsonMirrorRatio β ∧
+        1 - I_out / I_ref = cotsGyr_wilsonMirrorError β) ∧
+     cotsGyr_wilsonMirrorRatio β = 1 - cotsGyr_wilsonMirrorError β ∧
+     (0 : F) < cotsGyr_wilsonMirrorError β ∧
+     cotsGyr_wilsonMirrorError β < cotsGyr_naiveMirrorError β ∧
+     β * cotsGyr_wilsonMirrorError β < cotsGyr_naiveMirrorError β ∧
+     cotsGyr_wilsonMirrorError (cotsJet_natScalar (F := F) 100) = 2 / cotsJet_natScalar (F := F) 10202 ∧
+     cotsGyr_wilsonMirrorError (cotsJet_natScalar (F := F) 100) < 2 / cotsJet_natScalar (F := F) 10000 ∧
+     cotsJet_natScalar (F := F) 100 * cotsGyr_wilsonMirrorError (cotsJet_natScalar (F := F) 100) <
+       cotsGyr_naiveMirrorError (cotsJet_natScalar (F := F) 100)) := by
   have h2_pos : (0 : F) < 2 := _root_.AxiomaticCircuits.two_pos
   have hβ2_pos : (0 : F) < β + 2 := add_pos hβ h2_pos
   have hβ2_ne : β + 2 ≠ 0 := ne_of_gt hβ2_pos
@@ -8141,22 +8141,22 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
   have hdenW_pos : (0 : F) < sq β + 2 * β + 2 :=
     add_pos (add_pos hsqβ_pos h2β_pos) h2_pos
   have hdenW_ne : sq β + 2 * β + 2 ≠ 0 := ne_of_gt hdenW_pos
-  have h_wilson_decomp : m186f_wilsonMirrorRatio β = 1 - m186f_wilsonMirrorError β := by
-    unfold m186f_wilsonMirrorRatio m186f_wilsonMirrorError
+  have h_wilson_decomp : cotsGyr_wilsonMirrorRatio β = 1 - cotsGyr_wilsonMirrorError β := by
+    unfold cotsGyr_wilsonMirrorRatio cotsGyr_wilsonMirrorError
     apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hdenW_ne
     rw [mul_sub, mul_one, NonOrderedField.mul_div_cancel_left 2 hdenW_ne,
         _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
   have h_univ_quad : ∀ (b : F), (0 : F) < b →
-      b * m186f_wilsonMirrorError b < m186f_naiveMirrorError b := by
+      b * cotsGyr_wilsonMirrorError b < cotsGyr_naiveMirrorError b := by
     intro b hb
-    unfold m186f_wilsonMirrorError m186f_naiveMirrorError
+    unfold cotsGyr_wilsonMirrorError cotsGyr_naiveMirrorError
     have hb2_pos : (0 : F) < b + 2 := add_pos hb h2_pos
     have hdw_pos : (0 : F) < sq b + 2 * b + 2 :=
       add_pos (add_pos (OrderedField.mul_pos hb hb) (OrderedField.mul_pos h2_pos hb)) h2_pos
     have h_bmul : b * (2 / (sq b + 2 * b + 2)) = (2 * b) / (sq b + 2 * b + 2) := by
       rw [div_eq_mul_inv, ← mul_assoc b 2 _, mul_comm b 2, ← div_eq_mul_inv]
     rw [h_bmul]
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div hdw_pos hb2_pos
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div hdw_pos hb2_pos
     unfold sq
     calc (2 * b) * (b + 2)
       _ = 2 * (b * b + 2 * b) := by
@@ -8170,9 +8170,9 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
     have hIref_law : I_ref = (β + 2) * I_B := by
       rw [hIref, hIC1, add_assoc (β * I_B) I_B I_B, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul I_B,
           ← add_mul β 2 I_B]
-    have h_ratio : I_out / I_ref = m186f_naiveMirrorRatio β := by
+    have h_ratio : I_out / I_ref = cotsGyr_naiveMirrorRatio β := by
       apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hIref_ne
-      unfold m186f_naiveMirrorRatio
+      unfold cotsGyr_naiveMirrorRatio
       rw [hIref_law, hIout,
           mul_comm (β + 2) I_B,
           mul_assoc I_B (β + 2) (β / (β + 2)),
@@ -8180,13 +8180,13 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
           mul_comm I_B β]
     refine ⟨h_ratio, ?_⟩
     rw [h_ratio]
-    unfold m186f_naiveMirrorRatio m186f_naiveMirrorError
+    unfold cotsGyr_naiveMirrorRatio cotsGyr_naiveMirrorError
     apply Eq.symm
     apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hβ2_ne
     rw [mul_sub, mul_one, NonOrderedField.mul_div_cancel_left β hβ2_ne,
         add_comm β 2, _root_.AxiomaticCircuits.ord_add_sub_cancel_right]
-  · unfold m186f_naiveMirrorError
-    have h102 : m186d_natScalar (F := F) 100 + 2 = m186d_natScalar 102 := by
+  · unfold cotsGyr_naiveMirrorError
+    have h102 : cotsJet_natScalar (F := F) 100 + 2 = cotsJet_natScalar 102 := by
       have hn : 100 + 2 = 102 := rfl
       rw [← p186f_ofNat_two, ← p186e_natCast_add 100 2, hn]
     rw [h102]
@@ -8215,9 +8215,9 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
           rw [mul_add β β 1, mul_one, ← add_assoc (β * β + β) β 2,
               add_assoc (β * β) β β, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul β]
     have h_scaled_out : (β + 2) * I_out = (β + 2) * (β * I_B3) := by rw [hIout]
-    have h_ratio : I_out / I_ref = m186f_wilsonMirrorRatio β := by
+    have h_ratio : I_out / I_ref = cotsGyr_wilsonMirrorRatio β := by
       apply _root_.AxiomaticCircuits.shared_262_p186f_nof_div_eq_of_mul_eq hIref_ne
-      unfold m186f_wilsonMirrorRatio
+      unfold cotsGyr_wilsonMirrorRatio
       apply NonOrderedField.eq_of_mul_left_cancel hβ2_ne
       rw [← mul_assoc (β + 2) I_ref _, h_scaled_ref, h_scaled_out,
           mul_comm (sq β + 2 * β + 2) I_B3,
@@ -8233,13 +8233,13 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
           rw [mul_comm β (β + 2), mul_assoc (β + 2) β I_B3]
     refine ⟨h_ratio, ?_⟩
     rw [h_ratio, h_wilson_decomp,
-        sub_eq_add_neg 1 (1 - m186f_wilsonMirrorError β),
-        sub_eq_add_neg 1 (m186f_wilsonMirrorError β),
+        sub_eq_add_neg 1 (1 - cotsGyr_wilsonMirrorError β),
+        sub_eq_add_neg 1 (cotsGyr_wilsonMirrorError β),
         neg_add, neg_neg,
-        ← add_assoc 1 (-1) (m186f_wilsonMirrorError β),
+        ← add_assoc 1 (-1) (cotsGyr_wilsonMirrorError β),
         add_neg_cancel, zero_add]
-  · unfold m186f_wilsonMirrorError m186f_naiveMirrorError
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div hdenW_pos hβ2_pos
+  · unfold cotsGyr_wilsonMirrorError cotsGyr_naiveMirrorError
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div hdenW_pos hβ2_pos
     apply _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left _ h2_pos
     apply _root_.AxiomaticCircuits.lt_of_sub_pos
     have h_diff : (sq β + 2 * β + 2) - (β + 2) = sq β + β := by
@@ -8249,39 +8249,39 @@ theorem m186_wilson_beta_helper_current_mirror_quadratic_beta_error_suppression
         _ = sq β + β := _root_.AxiomaticCircuits.ord_add_sub_cancel_right (sq β + β) (β + 2)
     rw [h_diff]
     exact add_pos hsqβ_pos hβ
-  · unfold m186f_wilsonMirrorError sq
-    have h1 : m186d_natScalar (F := F) 100 * m186d_natScalar 100 = m186d_natScalar 10000 := by
+  · unfold cotsGyr_wilsonMirrorError sq
+    have h1 : cotsJet_natScalar (F := F) 100 * cotsJet_natScalar 100 = cotsJet_natScalar 10000 := by
       have hn : 100 * 100 = 10000 := rfl
       rw [← p186e_natCast_mul 100 100, hn]
-    have h2 : (2 : F) * m186d_natScalar 100 = m186d_natScalar 200 := by
+    have h2 : (2 : F) * cotsJet_natScalar 100 = cotsJet_natScalar 200 := by
       have hn : 2 * 100 = 200 := rfl
       rw [← p186f_ofNat_two, ← p186e_natCast_mul 2 100, hn]
-    have h3 : m186d_natScalar (F := F) 10000 + m186d_natScalar 200 + 2 = m186d_natScalar 10202 := by
+    have h3 : cotsJet_natScalar (F := F) 10000 + cotsJet_natScalar 200 + 2 = cotsJet_natScalar 10202 := by
       have hn1 : 10000 + 200 = 10200 := rfl
       have hn2 : 10200 + 2 = 10202 := rfl
       rw [← p186e_natCast_add 10000 200, hn1, ← p186f_ofNat_two, ← p186e_natCast_add 10200 2, hn2]
     rw [h1, h2, h3]
-  · unfold m186f_wilsonMirrorError sq
-    have h1 : m186d_natScalar (F := F) 100 * m186d_natScalar 100 = m186d_natScalar 10000 := by
+  · unfold cotsGyr_wilsonMirrorError sq
+    have h1 : cotsJet_natScalar (F := F) 100 * cotsJet_natScalar 100 = cotsJet_natScalar 10000 := by
       have hn : 100 * 100 = 10000 := rfl
       rw [← p186e_natCast_mul 100 100, hn]
-    have h2 : (2 : F) * m186d_natScalar 100 = m186d_natScalar 200 := by
+    have h2 : (2 : F) * cotsJet_natScalar 100 = cotsJet_natScalar 200 := by
       have hn : 2 * 100 = 200 := rfl
       rw [← p186f_ofNat_two, ← p186e_natCast_mul 2 100, hn]
     rw [h1, h2]
-    have h1e4_pos : (0 : F) < m186d_natScalar 10000 := p186d_natScalar_succ_pos 9999
-    have h200_pos : (0 : F) < m186d_natScalar 200 := p186d_natScalar_succ_pos 199
-    have h202_pos : (0 : F) < m186d_natScalar 200 + 2 := add_pos h200_pos h2_pos
-    have h10202_pos : (0 : F) < m186d_natScalar 10000 + m186d_natScalar 200 + 2 :=
+    have h1e4_pos : (0 : F) < cotsJet_natScalar 10000 := p186d_natScalar_succ_pos 9999
+    have h200_pos : (0 : F) < cotsJet_natScalar 200 := p186d_natScalar_succ_pos 199
+    have h202_pos : (0 : F) < cotsJet_natScalar 200 + 2 := add_pos h200_pos h2_pos
+    have h10202_pos : (0 : F) < cotsJet_natScalar 10000 + cotsJet_natScalar 200 + 2 :=
       add_pos (add_pos h1e4_pos h200_pos) h2_pos
-    apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h10202_pos h1e4_pos
+    apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h10202_pos h1e4_pos
     apply _root_.AxiomaticCircuits.mul_lt_mul_of_pos_left _ h2_pos
-    rw [add_assoc (m186d_natScalar 10000) (m186d_natScalar 200) 2]
-    have hlt : m186d_natScalar (F := F) 10000 + 0 < m186d_natScalar 10000 + (m186d_natScalar 200 + 2) :=
-      OrderedField.add_lt_add_left h202_pos (m186d_natScalar 10000)
+    rw [add_assoc (cotsJet_natScalar 10000) (cotsJet_natScalar 200) 2]
+    have hlt : cotsJet_natScalar (F := F) 10000 + 0 < cotsJet_natScalar 10000 + (cotsJet_natScalar 200 + 2) :=
+      OrderedField.add_lt_add_left h202_pos (cotsJet_natScalar 10000)
     rw [add_zero] at hlt
     exact hlt
-  · exact h_univ_quad (m186d_natScalar 100) (p186d_natScalar_succ_pos 99)
+  · exact h_univ_quad (cotsJet_natScalar 100) (p186d_natScalar_succ_pos 99)
 
 end M186PartFTransformerlessGyratorAndSemiconductorStock
 -- END M186 PART F
@@ -8360,7 +8360,7 @@ theorem shared_209_p186g_mul_lt_mul_left_iff {F : Type u} [OrderedField F] {k a 
     have hsub : (0 : F) < k * (b - a) := by
       rw [mul_sub]
       exact (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos (k * a) (k * b)).mp h
-    exact (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos a b).mpr (_root_.AxiomaticCircuits.m65_pos_of_mul_pos_left hk hsub)
+    exact (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos a b).mpr (_root_.AxiomaticCircuits.guill_pos_of_mul_pos_left hk hsub)
   · intro h
     apply (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos (k * a) (k * b)).mpr
     rw [← mul_sub]
@@ -8431,7 +8431,7 @@ theorem shared_349_p186g_sq_lt_sq_iff_of_nonneg {F : Type u} [OrderedField F] {a
     cases (le_iff_lt_or_eq 0 (b + a)).mp (add_nonneg hb ha) with
     | inl hsum_pos =>
       rw [mul_comm (b - a) (b + a)] at hprod
-      exact (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos a b).mpr (_root_.AxiomaticCircuits.m65_pos_of_mul_pos_left hsum_pos hprod)
+      exact (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos a b).mpr (_root_.AxiomaticCircuits.guill_pos_of_mul_pos_left hsum_pos hprod)
     | inr hsum0 =>
       rw [← hsum0, mul_zero] at hprod
       exact False.elim (OrderedField.lt_irrefl 0 hprod)
@@ -8466,47 +8466,47 @@ theorem shared_722_p186g_sq_le_sq_iff_of_nonneg {F : Type u} [OrderedField F] {a
 
 
 
-/-! ### Theorem 186.31 (`m186_brune_cayley_passive_stock_scattering_contraction_unconditional_stability`) -/
+/-! ### Theorem 186.31 (`cots_brune_cayley_passive_stock_scattering_contraction_unconditional_stability`) -/
 
 /-- Brune–Cayley Complex Scattering Reflection Coefficient
     `Γ(Z; R0) = (Z - R0) / (Z + R0)` of a 1-port driving-point impedance `Z : ComplexExt F`
     referenced to positive characteristic port resistance `R0 : F`. -/
-def m186g_cayleyReflection {F : Type u} [OrderedField F]
+def cotsRefl_cayleyReflection {F : Type u} [OrderedField F]
     (R0 : F) (Z : ComplexExt F) : ComplexExt F :=
   (Z - ComplexExt.ofReal R0) / (Z + ComplexExt.ofReal R0)
 
 /-- Parallel 1-port impedance composition `(Z1 * Z2) / (Z1 + Z2)` over `ComplexExt F`. -/
-def m186g_complexParallel {F : Type u} [OrderedField F]
+def cotsRefl_complexParallel {F : Type u} [OrderedField F]
     (Z1 Z2 : ComplexExt F) : ComplexExt F :=
   (Z1 * Z2) / (Z1 + Z2)
 
 /-- Inductive AST of arbitrary series-parallel 1-port COTS stock networks over `ComplexExt F`. -/
-inductive m186g_PassiveStockNet (F : Type u) : Type u
-  | res : F → m186g_PassiveStockNet F
-  | react : F → m186g_PassiveStockNet F
-  | series : m186g_PassiveStockNet F → m186g_PassiveStockNet F → m186g_PassiveStockNet F
-  | parallel : m186g_PassiveStockNet F → m186g_PassiveStockNet F → m186g_PassiveStockNet F
+inductive cotsRefl_PassiveStockNet (F : Type u) : Type u
+  | res : F → cotsRefl_PassiveStockNet F
+  | react : F → cotsRefl_PassiveStockNet F
+  | series : cotsRefl_PassiveStockNet F → cotsRefl_PassiveStockNet F → cotsRefl_PassiveStockNet F
+  | parallel : cotsRefl_PassiveStockNet F → cotsRefl_PassiveStockNet F → cotsRefl_PassiveStockNet F
 
 /-- Driving-point complex impedance evaluation of an inductive COTS stock tree. -/
-def m186g_evalPassiveStockNet {F : Type u} [OrderedField F] :
-    m186g_PassiveStockNet F → ComplexExt F
+def cotsRefl_evalPassiveStockNet {F : Type u} [OrderedField F] :
+    cotsRefl_PassiveStockNet F → ComplexExt F
   | .res r => ComplexExt.ofReal r
   | .react x => ⟨0, x⟩
-  | .series n1 n2 => m186g_evalPassiveStockNet n1 + m186g_evalPassiveStockNet n2
+  | .series n1 n2 => cotsRefl_evalPassiveStockNet n1 + cotsRefl_evalPassiveStockNet n2
   | .parallel n1 n2 =>
-    m186g_complexParallel (m186g_evalPassiveStockNet n1) (m186g_evalPassiveStockNet n2)
+    cotsRefl_complexParallel (cotsRefl_evalPassiveStockNet n1) (cotsRefl_evalPassiveStockNet n2)
 
 /-- Well-formed passive COTS stock predicate: every resistor is non-negative (`0 ≤ r`)
     and every parallel junction has non-vanishing loop-sum impedance `Z1 + Z2 ≠ 0`. -/
-def m186g_wfPassiveStockNet {F : Type u} [OrderedField F] :
-    m186g_PassiveStockNet F → Prop
+def cotsRefl_wfPassiveStockNet {F : Type u} [OrderedField F] :
+    cotsRefl_PassiveStockNet F → Prop
   | .res r => (0 : F) ≤ r
   | .react _ => True
-  | .series n1 n2 => m186g_wfPassiveStockNet n1 ∧ m186g_wfPassiveStockNet n2
+  | .series n1 n2 => cotsRefl_wfPassiveStockNet n1 ∧ cotsRefl_wfPassiveStockNet n2
   | .parallel n1 n2 =>
-    m186g_wfPassiveStockNet n1 ∧
-    m186g_wfPassiveStockNet n2 ∧
-    (m186g_evalPassiveStockNet n1 + m186g_evalPassiveStockNet n2 ≠ ComplexExt.zero)
+    cotsRefl_wfPassiveStockNet n1 ∧
+    cotsRefl_wfPassiveStockNet n2 ∧
+    (cotsRefl_evalPassiveStockNet n1 + cotsRefl_evalPassiveStockNet n2 ≠ ComplexExt.zero)
 
 
 
@@ -8575,7 +8575,7 @@ private theorem p186g_parallel_re_identity {F : Type u} [OrderedField F]
           ← add_mul (r1 * r1) (x1 * x1) r2,
           ← add_mul (r2 * r2) (x2 * x2) r1]
 
-/-- **Theorem 186.31 (`m186_brune_cayley_passive_stock_scattering_contraction_unconditional_stability`)**:
+/-- **Theorem 186.31 (`cots_brune_cayley_passive_stock_scattering_contraction_unconditional_stability`)**:
     **Unconditional Brune–Cayley Passive Stock Scattering Contraction (`|Γ|² ≤ 1` — Zero RHP Poles
     Under ANY Passive Load Without Iterative Nyquist Sweeps)**:
     Over `ComplexExt F` (`[OrderedField F]`, port reference resistance `R0 > 0`), for ANY driving-point
@@ -8588,8 +8588,8 @@ private theorem p186g_parallel_re_identity {F : Type u} [OrderedField F]
         with strict contraction `< 1 ↔ 0 < Z.re` and unitary reflection `= 1 ↔ Z.re = 0`,
     (d) **Structural Series-Parallel Passivity Closure**: `0 ≤ Z.re` is closed under series addition
         `Z1 + Z2`, parallel composition `(Z1 * Z2) / (Z1 + Z2)` (`Z1 + Z2 ≠ 0`), and structural
-        induction over every well-formed passive COTS stock tree `m186g_PassiveStockNet F`! -/
-theorem m186_brune_cayley_passive_stock_scattering_contraction_unconditional_stability
+        induction over every well-formed passive COTS stock tree `cotsRefl_PassiveStockNet F`! -/
+theorem cots_brune_cayley_passive_stock_scattering_contraction_unconditional_stability
     {F : Type u} [OrderedField F] {R0 : F} (hR0 : (0 : F) < R0) :
     (∀ {Z : ComplexExt F}, (0 : F) ≤ Z.re →
       Z + ComplexExt.ofReal R0 ≠ ComplexExt.zero ∧
@@ -8605,9 +8605,9 @@ theorem m186_brune_cayley_passive_stock_scattering_contraction_unconditional_sta
     (∀ {Z1 Z2 : ComplexExt F}, (0 : F) ≤ Z1.re → (0 : F) ≤ Z2.re →
       Z1 + Z2 ≠ ComplexExt.zero →
       (0 : F) ≤ ((Z1 * Z2) / (Z1 + Z2)).re) ∧
-    (∀ (net : m186g_PassiveStockNet F), m186g_wfPassiveStockNet net →
-      (0 : F) ≤ (m186g_evalPassiveStockNet net).re ∧
-      ComplexExt.normSq (m186g_cayleyReflection R0 (m186g_evalPassiveStockNet net)) ≤ 1) := by
+    (∀ (net : cotsRefl_PassiveStockNet F), cotsRefl_wfPassiveStockNet net →
+      (0 : F) ≤ (cotsRefl_evalPassiveStockNet net).re ∧
+      ComplexExt.normSq (cotsRefl_cayleyReflection R0 (cotsRefl_evalPassiveStockNet net)) ≤ 1) := by
   have h_cayley_id : ∀ Z : ComplexExt F,
       ComplexExt.normSq (Z + ComplexExt.ofReal R0) -
         ComplexExt.normSq (Z - ComplexExt.ofReal R0) = 4 * R0 * Z.re := by
@@ -8667,7 +8667,7 @@ theorem m186_brune_cayley_passive_stock_scattering_contraction_unconditional_sta
         ComplexExt.normSq ((Z - ComplexExt.ofReal R0) / (Z + ComplexExt.ofReal R0)) =
         ComplexExt.normSq (Z - ComplexExt.ofReal R0) /
           ComplexExt.normSq (Z + ComplexExt.ofReal R0) :=
-      _root_.AxiomaticCircuits.shared_279_p09_m176_normSq_div (Z - ComplexExt.ofReal R0) h_denom_ne
+      _root_.AxiomaticCircuits.shared_279_p09_nofOsc_normSq_div (Z - ComplexExt.ofReal R0) h_denom_ne
     have h4R0_pos : (0 : F) < 4 * R0 := OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hR0
     have h4R0_ne : (4 : F) * R0 ≠ 0 := ne_of_gt h4R0_pos
     have h_bal : ComplexExt.normSq (Z + ComplexExt.ofReal R0) -
@@ -8690,7 +8690,7 @@ theorem m186_brune_cayley_passive_stock_scattering_contraction_unconditional_sta
         rw [mul_one] at hm
         have hsub := (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos _ _).mp hm
         rw [h_bal] at hsub
-        exact _root_.AxiomaticCircuits.m65_pos_of_mul_pos_left h4R0_pos hsub
+        exact _root_.AxiomaticCircuits.guill_pos_of_mul_pos_left h4R0_pos hsub
       · intro hre_pos
         apply (_root_.AxiomaticCircuits.shared_193_p186g_div_lt_iff_lt_mul hD_pos).mpr
         rw [mul_one]
@@ -8740,7 +8740,7 @@ theorem m186_brune_cayley_passive_stock_scattering_contraction_unconditional_sta
     exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg h_num (_root_.AxiomaticCircuits.ComplexExt.normSq_pos_of_ne_zero hsum_ne)
   refine ⟨h_core, h_ser, h_par, ?_⟩
   intro net hwf
-  have h_re_net : (0 : F) ≤ (m186g_evalPassiveStockNet net).re := by
+  have h_re_net : (0 : F) ≤ (cotsRefl_evalPassiveStockNet net).re := by
     induction net with
     | res r => exact hwf
     | react _ => exact le_refl 0
@@ -8751,46 +8751,46 @@ theorem m186_brune_cayley_passive_stock_scattering_contraction_unconditional_sta
   exact ⟨h_re_net, (h_core h_re_net).2.2.1⟩
 
 
-/-! ### Theorem 186.32 (`m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot`) -/
+/-! ### Theorem 186.32 (`cots_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot`) -/
 
 /-- Second-order series RLC stock power-input filter characteristic polynomial
     `p(s) = L * s² + R * s + (1 / C)`. -/
-def m186g_rlcCharPoly {F : Type u} [OrderedField F] (L R C s : F) : F :=
+def cotsRefl_rlcCharPoly {F : Type u} [OrderedField F] (L R C s : F) : F :=
   L * sq s + R * s + (1 / C)
 
 /-- Quadratic discriminant `Δ = R² - 4 * (L / C)` of the series RLC characteristic polynomial. -/
-def m186g_rlcDiscriminant {F : Type u} [OrderedField F] (L R C : F) : F :=
+def cotsRefl_rlcDiscriminant {F : Type u} [OrderedField F] (L R C : F) : F :=
   sq R - 4 * (L / C)
 
 /-- One-shot critical-damping stock series damper resistor `R_damp_stock = 2 * R0 - R_esr`
     pre-absorbing inductor/capacitor parasitic loop ESR `R_esr`. -/
-def m186g_rlcCritDampStock {F : Type u} [OrderedField F] (R0 R_esr : F) : F :=
+def cotsRefl_rlcCritDampStock {F : Type u} [OrderedField F] (R0 R_esr : F) : F :=
   2 * R0 - R_esr
 
-/-- **Theorem 186.32 (`m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot`)**:
+/-- **Theorem 186.32 (`cots_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot`)**:
     **One-Shot RLC Critical-Damping Discriminant Zeroing (`R_crit = 2 R0` — Zero Overshoot & Zero Ringing)**:
     For any second-order series RLC stock filter `p(s) = L * s² + R * s + (1 / C)` over `[OrderedField F]`
     with `L > 0`, `C > 0`, and characteristic impedance `R0 > 0` satisfying `L = R0² * C`:
     (a) **Closed-Form Discriminant Zeroing & Repeated Negative-Real Root Factorization**:
-        `R = R_esr + m186g_rlcCritDampStock R0 R_esr = 2 * R0` sets `Δ = R² - 4 * (L / C) = 0` identically
+        `R = R_esr + cotsRefl_rlcCritDampStock R0 R_esr = 2 * R0` sets `Δ = R² - 4 * (L / C) = 0` identically
         and factors `p(s) = L * (s + 1 / (R0 * C))²` for all `s : F`,
     (b) **Exact Ringing vs. Overdamped Dichotomy**: for all `R ≥ 0`,
         underdamped complex-root ringing (`Δ < 0`, with strictly `p(s) > 0` for all real `s : F` so zero real roots exist)
         holds iff `R < 2 * R0`, while overdamped real splitting (`Δ > 0`) holds iff `2 * R0 < R`,
     (c) **Strict Right-Half-Plane Positivity**: at critical damping `R = 2 * R0`,
         `p(s) > 0` strictly for all `s ≥ 0` (zero right-half-plane roots)! -/
-theorem m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
+theorem cots_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
     {F : Type u} [OrderedField F] {L C R0 : F}
     (hL : (0 : F) < L) (hC : (0 : F) < C) (hR0 : (0 : F) < R0)
     (hLC : L = sq R0 * C) :
-    (∀ R_esr : F, R_esr + m186g_rlcCritDampStock R0 R_esr = 2 * R0) ∧
-    m186g_rlcDiscriminant L (2 * R0) C = 0 ∧
-    (∀ s : F, m186g_rlcCharPoly L (2 * R0) C s = L * sq (s + 1 / (R0 * C))) ∧
+    (∀ R_esr : F, R_esr + cotsRefl_rlcCritDampStock R0 R_esr = 2 * R0) ∧
+    cotsRefl_rlcDiscriminant L (2 * R0) C = 0 ∧
+    (∀ s : F, cotsRefl_rlcCharPoly L (2 * R0) C s = L * sq (s + 1 / (R0 * C))) ∧
     (∀ {R : F}, (0 : F) ≤ R →
-      (m186g_rlcDiscriminant L R C < 0 ↔ R < 2 * R0) ∧
-      (m186g_rlcDiscriminant L R C < 0 → ∀ s : F, (0 : F) < m186g_rlcCharPoly L R C s) ∧
-      ((0 : F) < m186g_rlcDiscriminant L R C ↔ 2 * R0 < R)) ∧
-    (∀ {s : F}, (0 : F) ≤ s → (0 : F) < m186g_rlcCharPoly L (2 * R0) C s) := by
+      (cotsRefl_rlcDiscriminant L R C < 0 ↔ R < 2 * R0) ∧
+      (cotsRefl_rlcDiscriminant L R C < 0 → ∀ s : F, (0 : F) < cotsRefl_rlcCharPoly L R C s) ∧
+      ((0 : F) < cotsRefl_rlcDiscriminant L R C ↔ 2 * R0 < R)) ∧
+    (∀ {s : F}, (0 : F) ≤ s → (0 : F) < cotsRefl_rlcCharPoly L (2 * R0) C s) := by
   have hC_ne : C ≠ 0 := ne_of_gt hC
   have hR0_ne : R0 ≠ 0 := ne_of_gt hR0
   have hR0C_pos : (0 : F) < R0 * C := OrderedField.mul_pos hR0 hC
@@ -8804,17 +8804,17 @@ theorem m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
     calc 4 * (R0 * R0)
       _ = (2 * 2) * (R0 * R0) := by rw [_root_.AxiomaticCircuits.shared_252_p06_four_eq_two_mul_two]
       _ = (2 * R0) * (2 * R0) := NonOrderedField.mul_mul_mul_comm (K := F) 2 2 R0 R0
-  have h_esr_cancel : ∀ R_esr : F, R_esr + m186g_rlcCritDampStock R0 R_esr = 2 * R0 := by
+  have h_esr_cancel : ∀ R_esr : F, R_esr + cotsRefl_rlcCritDampStock R0 R_esr = 2 * R0 := by
     intro R_esr
-    unfold m186g_rlcCritDampStock
+    unfold cotsRefl_rlcCritDampStock
     rw [add_comm R_esr _]
     exact _root_.AxiomaticCircuits.ord_sub_add_cancel (2 * R0) R_esr
-  have h_disc_zero : m186g_rlcDiscriminant L (2 * R0) C = 0 := by
-    unfold m186g_rlcDiscriminant
+  have h_disc_zero : cotsRefl_rlcDiscriminant L (2 * R0) C = 0 := by
+    unfold cotsRefl_rlcDiscriminant
     rw [h_4LoC, sub_self]
-  have h_factor : ∀ s : F, m186g_rlcCharPoly L (2 * R0) C s = L * sq (s + 1 / (R0 * C)) := by
+  have h_factor : ∀ s : F, cotsRefl_rlcCharPoly L (2 * R0) C s = L * sq (s + 1 / (R0 * C)) := by
     intro s
-    unfold m186g_rlcCharPoly
+    unfold cotsRefl_rlcCharPoly
     let w := (1 : F) / (R0 * C)
     have hLw : L * w = R0 := by
       show L * (1 / (R0 * C)) = R0
@@ -8855,9 +8855,9 @@ theorem m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
   have h2R0_nonneg : (0 : F) ≤ 2 * R0 :=
     le_of_lt (OrderedField.mul_pos _root_.AxiomaticCircuits.two_pos hR0)
   have h_complete_sq : ∀ R s : F,
-      4 * L * m186g_rlcCharPoly L R C s = sq (2 * L * s + R) - m186g_rlcDiscriminant L R C := by
+      4 * L * cotsRefl_rlcCharPoly L R C s = sq (2 * L * s + R) - cotsRefl_rlcDiscriminant L R C := by
     intro R s
-    unfold m186g_rlcCharPoly m186g_rlcDiscriminant
+    unfold cotsRefl_rlcCharPoly cotsRefl_rlcDiscriminant
     have h4L_divC : (4 * L) * (1 / C) = 4 * (L / C) := by
       rw [div_eq_mul_inv 1 C, one_mul, mul_assoc 4 L (inv C), ← div_eq_mul_inv L C]
     have h_exp : sq (2 * L * s + R) = (4 * L) * (L * sq s) + (4 * L) * (R * s) + sq R := by
@@ -8896,9 +8896,9 @@ theorem m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
             rw [neg_add B (-D), neg_neg D, add_comm (-B) D, add_add_add_comm A B D (-B)]
           _ = A + D := by rw [add_neg_cancel, add_zero]
   have h_dichotomy : ∀ {R : F}, (0 : F) ≤ R →
-      (m186g_rlcDiscriminant L R C < 0 ↔ R < 2 * R0) ∧
-      (m186g_rlcDiscriminant L R C < 0 → ∀ s : F, (0 : F) < m186g_rlcCharPoly L R C s) ∧
-      ((0 : F) < m186g_rlcDiscriminant L R C ↔ 2 * R0 < R) := by
+      (cotsRefl_rlcDiscriminant L R C < 0 ↔ R < 2 * R0) ∧
+      (cotsRefl_rlcDiscriminant L R C < 0 → ∀ s : F, (0 : F) < cotsRefl_rlcCharPoly L R C s) ∧
+      ((0 : F) < cotsRefl_rlcDiscriminant L R C ↔ 2 * R0 < R) := by
     intro R hR
     have h_neg_sub : (0 : F) - (sq R - sq (2 * R0)) = sq (2 * R0) - sq R := by
       calc (0 : F) - (sq R - sq (2 * R0))
@@ -8906,8 +8906,8 @@ theorem m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
           rw [sub_eq_add_neg 0 _, zero_add, sub_eq_add_neg]
         _ = sq (2 * R0) - sq R := by
           rw [neg_add, neg_neg, add_comm (-sq R) (sq (2 * R0)), ← sub_eq_add_neg]
-    have h_under : m186g_rlcDiscriminant L R C < 0 ↔ R < 2 * R0 := by
-      unfold m186g_rlcDiscriminant
+    have h_under : cotsRefl_rlcDiscriminant L R C < 0 ↔ R < 2 * R0 := by
+      unfold cotsRefl_rlcDiscriminant
       rw [h_4LoC]
       constructor
       · intro hlt
@@ -8922,14 +8922,14 @@ theorem m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
         rw [h_neg_sub]
         exact hpos
     have h_no_real_root :
-        m186g_rlcDiscriminant L R C < 0 → ∀ s : F, (0 : F) < m186g_rlcCharPoly L R C s := by
+        cotsRefl_rlcDiscriminant L R C < 0 → ∀ s : F, (0 : F) < cotsRefl_rlcCharPoly L R C s := by
       intro h_neg s
       have h4L_pos : (0 : F) < 4 * L := OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hL
-      apply _root_.AxiomaticCircuits.m65_pos_of_mul_pos_left h4L_pos
+      apply _root_.AxiomaticCircuits.guill_pos_of_mul_pos_left h4L_pos
       rw [h_complete_sq R s, sub_eq_add_neg]
       exact add_pos_of_nonneg_of_pos (sq_nonneg (2 * L * s + R)) (neg_pos_of_neg h_neg)
-    have h_over : (0 : F) < m186g_rlcDiscriminant L R C ↔ 2 * R0 < R := by
-      unfold m186g_rlcDiscriminant
+    have h_over : (0 : F) < cotsRefl_rlcDiscriminant L R C ↔ 2 * R0 < R := by
+      unfold cotsRefl_rlcDiscriminant
       rw [h_4LoC]
       exact Iff.trans (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos (sq (2 * R0)) (sq R)).symm
                       (_root_.AxiomaticCircuits.shared_349_p186g_sq_lt_sq_iff_of_nonneg h2R0_nonneg hR)
@@ -8944,45 +8944,45 @@ theorem m186_rlc_critical_damping_discriminant_zeroing_oneshot_no_overshoot
   exact OrderedField.mul_pos hL (sq_pos_of_ne_zero (ne_of_gt hsw_pos))
 
 
-/-! ### Theorem 186.33 (`m186_constant_power_load_negative_resistance_zobel_snubber_stabilization`) -/
+/-! ### Theorem 186.33 (`cots_constant_power_load_negative_resistance_zobel_snubber_stabilization`) -/
 
 /-- Incremental negative-conductance magnitude `G_neg = P_cpl / V_bus²` of a regulated
     Constant-Power Load (`I_cpl(V) = P_cpl / V ⇒ dI/dV = -P_cpl / V_bus² < 0`). -/
-def m186g_cplNegConductance {F : Type u} [OrderedField F] (P_cpl V_bus : F) : F :=
+def cotsRefl_cplNegConductance {F : Type u} [OrderedField F] (P_cpl V_bus : F) : F :=
   P_cpl / sq V_bus
 
 /-- High-frequency conductance `G_damp = 1 / R_d` and Laplace admittance
     `Y_zobel(s) = (C_d * s) / (R_d * C_d * s + 1)` of a shunt Zobel RC stock damper `(R_d, C_d)`. -/
-def m186g_zobelDamperConductance {F : Type u} [OrderedField F] (R_d : F) : F :=
+def cotsRefl_zobelDamperConductance {F : Type u} [OrderedField F] (R_d : F) : F :=
   1 / R_d
 
-def m186g_zobelDamperAdmittance {F : Type u} [OrderedField F] (R_d C_d s : F) : F :=
+def cotsRefl_zobelDamperAdmittance {F : Type u} [OrderedField F] (R_d C_d s : F) : F :=
   (C_d * s) / (R_d * C_d * s + 1)
 
 /-- Exact 3rd-order Routh–Hurwitz characteristic polynomial coefficients `(a0, a1, a2, a3)`
     of an LC DC-DC input bus `(R_s, L_f, C_bus)` feeding a Constant-Power Load `G_neg = P_cpl / V_bus²`
     stabilized by a shunt Zobel RC stock damper `(R_d, C_d)`:
     `P(s) = a3 * s³ + a2 * s² + a1 * s + a0`. -/
-def m186g_cplZobelA0 {F : Type u} [OrderedField F] (R_s G_neg : F) : F :=
+def cotsRefl_cplZobelA0 {F : Type u} [OrderedField F] (R_s G_neg : F) : F :=
   1 - R_s * G_neg
 
-def m186g_cplZobelA1 {F : Type u} [OrderedField F] (R_s L_f C_bus G_neg R_d C_d : F) : F :=
+def cotsRefl_cplZobelA1 {F : Type u} [OrderedField F] (R_s L_f C_bus G_neg R_d C_d : F) : F :=
   R_s * C_bus - G_neg * L_f + C_d * (R_d + R_s * (1 - G_neg * R_d))
 
-def m186g_cplZobelA2 {F : Type u} [OrderedField F] (R_s L_f C_bus G_neg R_d C_d : F) : F :=
+def cotsRefl_cplZobelA2 {F : Type u} [OrderedField F] (R_s L_f C_bus G_neg R_d C_d : F) : F :=
   L_f * C_bus + R_s * C_bus * R_d * C_d + L_f * C_d * (1 - G_neg * R_d)
 
-def m186g_cplZobelA3 {F : Type u} [OrderedField F] (L_f C_bus R_d C_d : F) : F :=
+def cotsRefl_cplZobelA3 {F : Type u} [OrderedField F] (L_f C_bus R_d C_d : F) : F :=
   L_f * C_bus * R_d * C_d
 
-def m186g_cplZobelCharPoly {F : Type u} [OrderedField F]
+def cotsRefl_cplZobelCharPoly {F : Type u} [OrderedField F]
     (R_s L_f C_bus G_neg R_d C_d s : F) : F :=
-  m186g_cplZobelA3 L_f C_bus R_d C_d * (s * sq s) +
-  m186g_cplZobelA2 R_s L_f C_bus G_neg R_d C_d * sq s +
-  m186g_cplZobelA1 R_s L_f C_bus G_neg R_d C_d * s +
-  m186g_cplZobelA0 R_s G_neg
+  cotsRefl_cplZobelA3 L_f C_bus R_d C_d * (s * sq s) +
+  cotsRefl_cplZobelA2 R_s L_f C_bus G_neg R_d C_d * sq s +
+  cotsRefl_cplZobelA1 R_s L_f C_bus G_neg R_d C_d * s +
+  cotsRefl_cplZobelA0 R_s G_neg
 
-/-- **Theorem 186.33 (`m186_constant_power_load_negative_resistance_zobel_snubber_stabilization`)**:
+/-- **Theorem 186.33 (`cots_constant_power_load_negative_resistance_zobel_snubber_stabilization`)**:
     **Constant-Power-Load Negative-Resistance DC-DC Bus Stabilization via Zero-DC-Loss Zobel RC Stock Damper**:
     For a DC-DC LC input filter (`R_s > 0`, `L_f > 0`, `C_bus > 0`) driving a Constant-Power Load
     (`P_cpl > 0` at `V_bus > 0`, exhibiting incremental negative conductance `-G_neg = -(P_cpl / sq V_bus) < 0`)
@@ -8999,26 +8999,26 @@ def m186g_cplZobelCharPoly {F : Type u} [OrderedField F]
        and `C_bus` satisfies the rational Routh trace-determinant margin `0 < a1 * a2 - a0 * a3`,
        ALL Routh–Hurwitz invariants hold strictly (`a0 > 0`, `a1 > 0`, `a2 > 0`, `a3 > 0`, `a0 * a3 < a1 * a2`,
        and `P(s) > 0` for all `s ≥ 0`)! -/
-theorem m186_constant_power_load_negative_resistance_zobel_snubber_stabilization
+theorem cots_constant_power_load_negative_resistance_zobel_snubber_stabilization
     {F : Type u} [OrderedField F]
     {P_cpl V_bus R_s L_f C_bus R_d C_d : F}
     (hP : (0 : F) < P_cpl) (hV : (0 : F) < V_bus)
     (hRs : (0 : F) < R_s) (hLf : (0 : F) < L_f) (hCbus : (0 : F) < C_bus)
     (hRd : (0 : F) < R_d) (hCd : (0 : F) < C_d) :
-    let G_neg := m186g_cplNegConductance P_cpl V_bus
-    let G_damp := m186g_zobelDamperConductance R_d
-    let I_dc_damper := m186g_zobelDamperAdmittance R_d C_d 0 * V_bus
-    let a0 := m186g_cplZobelA0 R_s G_neg
-    let a1 := m186g_cplZobelA1 R_s L_f C_bus G_neg R_d C_d
-    let a2 := m186g_cplZobelA2 R_s L_f C_bus G_neg R_d C_d
-    let a3 := m186g_cplZobelA3 L_f C_bus R_d C_d
+    let G_neg := cotsRefl_cplNegConductance P_cpl V_bus
+    let G_damp := cotsRefl_zobelDamperConductance R_d
+    let I_dc_damper := cotsRefl_zobelDamperAdmittance R_d C_d 0 * V_bus
+    let a0 := cotsRefl_cplZobelA0 R_s G_neg
+    let a1 := cotsRefl_cplZobelA1 R_s L_f C_bus G_neg R_d C_d
+    let a2 := cotsRefl_cplZobelA2 R_s L_f C_bus G_neg R_d C_d
+    let a3 := cotsRefl_cplZobelA3 L_f C_bus R_d C_d
     (0 : F) < G_neg ∧
     I_dc_damper = 0 ∧
     R_d * sq I_dc_damper = 0 ∧
     (∀ s : F,
       (C_bus * s - G_neg) * ((L_f * s + R_s) * (R_d * C_d * s + 1)) +
         C_d * s * (L_f * s + R_s) + (R_d * C_d * s + 1) =
-      m186g_cplZobelCharPoly R_s L_f C_bus G_neg R_d C_d s) ∧
+      cotsRefl_cplZobelCharPoly R_s L_f C_bus G_neg R_d C_d s) ∧
     ((0 : F) < G_damp - G_neg ↔ R_d < sq V_bus / P_cpl) ∧
     (R_s < sq V_bus / P_cpl →
      R_d < sq V_bus / P_cpl →
@@ -9026,7 +9026,7 @@ theorem m186_constant_power_load_negative_resistance_zobel_snubber_stabilization
      (0 : F) < a1 * a2 - a0 * a3 →
       (0 : F) < a0 ∧ (0 : F) < a1 ∧ (0 : F) < a2 ∧ (0 : F) < a3 ∧
       a0 * a3 < a1 * a2 ∧
-      (∀ s : F, (0 : F) ≤ s → (0 : F) < m186g_cplZobelCharPoly R_s L_f C_bus G_neg R_d C_d s)) := by
+      (∀ s : F, (0 : F) ≤ s → (0 : F) < cotsRefl_cplZobelCharPoly R_s L_f C_bus G_neg R_d C_d s)) := by
   intro G_neg G_damp I_dc_damper a0 a1 a2 a3
   have hV2_pos : (0 : F) < sq V_bus := sq_pos_of_ne_zero (ne_of_gt hV)
   have hGneg_pos : (0 : F) < G_neg := _root_.AxiomaticCircuits.div_pos hP hV2_pos
@@ -9040,10 +9040,10 @@ theorem m186_constant_power_load_negative_resistance_zobel_snubber_stabilization
   have h_poly : ∀ s : F,
       (C_bus * s - G_neg) * ((L_f * s + R_s) * (R_d * C_d * s + 1)) +
         C_d * s * (L_f * s + R_s) + (R_d * C_d * s + 1) =
-      m186g_cplZobelCharPoly R_s L_f C_bus G_neg R_d C_d s := by
+      cotsRefl_cplZobelCharPoly R_s L_f C_bus G_neg R_d C_d s := by
     intro s
-    unfold m186g_cplZobelCharPoly m186g_cplZobelA3 m186g_cplZobelA2
-           m186g_cplZobelA1 m186g_cplZobelA0 sq
+    unfold cotsRefl_cplZobelCharPoly cotsRefl_cplZobelA3 cotsRefl_cplZobelA2
+           cotsRefl_cplZobelA1 cotsRefl_cplZobelA0 sq
     let τ := R_d * C_d
     have h_quad : (L_f * s + R_s) * (τ * s + 1) =
         (L_f * τ) * (s * s) + (L_f + R_s * τ) * s + R_s := by
@@ -9295,7 +9295,7 @@ theorem m186_constant_power_load_negative_resistance_zobel_snubber_stabilization
     (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos (a0 * a3) (a1 * a2)).mpr h_routh
   refine ⟨ha0_pos, ha1_pos, ha2_pos, ha3_pos, h_routh_lt, ?_⟩
   intro s hs
-  unfold m186g_cplZobelCharPoly
+  unfold cotsRefl_cplZobelCharPoly
   have hs2 : (0 : F) ≤ sq s := sq_nonneg s
   have hs3 : (0 : F) ≤ s * sq s := _root_.AxiomaticCircuits.mul_nonneg hs hs2
   have hp3 : (0 : F) ≤ a3 * (s * sq s) := _root_.AxiomaticCircuits.mul_nonneg (le_of_lt ha3_pos) hs3
@@ -9304,48 +9304,48 @@ theorem m186_constant_power_load_negative_resistance_zobel_snubber_stabilization
   exact add_pos_of_nonneg_of_pos (add_nonneg (add_nonneg hp3 hp2) hp1) ha0_pos
 
 
-/-! ### Theorem 186.34 (`m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression`) -/
+/-! ### Theorem 186.34 (`cots_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression`) -/
 
 
 /-- Electrostatic energy `(1 / 2) * C * V²` stored on capacitor `C` at voltage `V`. -/
-def m186g_capEnergy {F : Type u} [OrderedField F] (C V : F) : F :=
+def cotsRefl_capEnergy {F : Type u} [OrderedField F] (C V : F) : F :=
   ((1 : F) / 2) * C * sq V
 
 /-- Charge `ΔQ = C * (V_next - V_prev)` and rail energy `E_supply = V_next * ΔQ` delivered when
     connecting capacitor `C` (initially at `V_prev`) to step voltage rail `V_next`. -/
-def m186g_stepSupplyEnergy {F : Type u} [OrderedField F] (C V_prev V_next : F) : F :=
+def cotsRefl_stepSupplyEnergy {F : Type u} [OrderedField F] (C V_prev V_next : F) : F :=
   V_next * (C * (V_next - V_prev))
 
 /-- Exact step energy increase `ΔE_cap = E_cap(V_next) - E_cap(V_prev)` on capacitor `C`. -/
-def m186g_stepCapEnergyDelta {F : Type u} [OrderedField F] (C V_prev V_next : F) : F :=
-  m186g_capEnergy C V_next - m186g_capEnergy C V_prev
+def cotsRefl_stepCapEnergyDelta {F : Type u} [OrderedField F] (C V_prev V_next : F) : F :=
+  cotsRefl_capEnergy C V_next - cotsRefl_capEnergy C V_prev
 
 /-- Staircase voltage rail `V_k = (k / N) * V_dd` at step `k : Nat` of an `N`-step equal-increment precharger. -/
-def m186g_staircaseRail {F : Type u} [OrderedField F] (V_dd : F) (N k : Nat) : F :=
-  (m186d_natScalar k / m186d_natScalar N) * V_dd
+def cotsRefl_staircaseRail {F : Type u} [OrderedField F] (V_dd : F) (N k : Nat) : F :=
+  (cotsJet_natScalar k / cotsJet_natScalar N) * V_dd
 
 /-- Total bottom-up Joule energy dissipated across all `N = n + 1` steps of an equal-increment
     staircase rail precharger (`∑_{k < N} (E_supply(V_k → V_{k+1}) - ΔE_cap(V_k → V_{k+1}))`). -/
-def m186g_nStepPrechargeDiss {F : Type u} [OrderedField F] (C V_dd : F) (n : Nat) : F :=
+def cotsRefl_nStepPrechargeDiss {F : Type u} [OrderedField F] (C V_dd : F) (n : Nat) : F :=
   finSum (n + 1) (fun k =>
-    m186g_stepSupplyEnergy C (m186g_staircaseRail V_dd (n + 1) k.val)
-                             (m186g_staircaseRail V_dd (n + 1) (k.val + 1)) -
-    m186g_stepCapEnergyDelta C (m186g_staircaseRail V_dd (n + 1) k.val)
-                               (m186g_staircaseRail V_dd (n + 1) (k.val + 1)))
+    cotsRefl_stepSupplyEnergy C (cotsRefl_staircaseRail V_dd (n + 1) k.val)
+                             (cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1)) -
+    cotsRefl_stepCapEnergyDelta C (cotsRefl_staircaseRail V_dd (n + 1) k.val)
+                               (cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1)))
 
 private theorem p186g_finSum_const {F : Type u} [OrderedField F] (c : F) :
-    ∀ m : Nat, finSum m (fun _ => c) = m186d_natScalar m * c
+    ∀ m : Nat, finSum m (fun _ => c) = cotsJet_natScalar m * c
   | 0 => (zero_mul c).symm
   | m + 1 => by
-    show finSum m (fun _ => c) + c = (m186d_natScalar m + 1) * c
+    show finSum m (fun _ => c) + c = (cotsJet_natScalar m + 1) * c
     rw [p186g_finSum_const c m, add_mul, one_mul]
 
 
 private theorem p186g_step_energy_conservation_law {F : Type u} [OrderedField F]
     (C V_prev V_next : F) :
-    m186g_stepSupplyEnergy C V_prev V_next - m186g_stepCapEnergyDelta C V_prev V_next =
+    cotsRefl_stepSupplyEnergy C V_prev V_next - cotsRefl_stepCapEnergyDelta C V_prev V_next =
     ((1 : F) / 2) * C * sq (V_next - V_prev) := by
-  unfold m186g_stepSupplyEnergy m186g_stepCapEnergyDelta m186g_capEnergy
+  unfold cotsRefl_stepSupplyEnergy cotsRefl_stepCapEnergyDelta cotsRefl_capEnergy
   apply NonOrderedField.eq_of_mul_left_cancel (K := F) _root_.AxiomaticCircuits.two_ne_zero
   have h2_half : (2 : F) * (((1 : F) / 2) * C) = C := by
     calc (2 : F) * (((1 : F) / 2) * C)
@@ -9389,7 +9389,7 @@ private theorem p186g_step_energy_conservation_law {F : Type u} [OrderedField F]
         _ = (A + (-A)) + ((A - B) + D) := add_add_add_comm A (A - B) (-A) D
         _ = (A - B) + D := by rw [add_neg_cancel, zero_add]
 
-/-- **Theorem 186.34 (`m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression`)**:
+/-- **Theorem 186.34 (`cots_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression`)**:
     **Adiabatic `N`-Step Stock Rail Precharger — Bottom-Up Charge-Conservation Loss & Inrush Compression**:
     Constructively from bottom-up step charge conservation `E_diss = ∑ (E_supply_k - ΔE_cap_k)` over
     `[OrderedField F]` (`C > 0`, `V_dd > 0`, arbitrary parasitic switch/trace resistance `R > 0`):
@@ -9400,54 +9400,54 @@ private theorem p186g_step_energy_conservation_law {F : Type u} [OrderedField F]
         `((V_dd / 2) / R) = ((1 : F) / 2) * (V_dd / R)` (**exact 50% heat and 50% inrush reduction**),
     (c) **General `(n + 1)`-Step Equal-Increment Staircase (`N = n + 1 ≥ 1`)**:
         dissipates `E_Nstep = E_1step / N` and compresses peak step inrush current to `(V_dd / R) / N`! -/
-theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
+theorem cots_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
     {F : Type u} [OrderedField F] {C V_dd R : F}
     (hC : (0 : F) < C) (hV : (0 : F) < V_dd) (hR : (0 : F) < R) :
     let E_1step := ((1 : F) / 2) * C * sq V_dd
     (∀ V_prev V_next : F,
-      m186g_stepSupplyEnergy C V_prev V_next - m186g_stepCapEnergyDelta C V_prev V_next =
+      cotsRefl_stepSupplyEnergy C V_prev V_next - cotsRefl_stepCapEnergyDelta C V_prev V_next =
       ((1 : F) / 2) * C * sq (V_next - V_prev)) ∧
-    m186g_nStepPrechargeDiss C V_dd 0 = E_1step ∧
-    (m186g_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 4) * C * sq V_dd ∧
-     m186g_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 2) * E_1step ∧
+    cotsRefl_nStepPrechargeDiss C V_dd 0 = E_1step ∧
+    (cotsRefl_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 4) * C * sq V_dd ∧
+     cotsRefl_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 2) * E_1step ∧
      (V_dd / 2) / R = ((1 : F) / 2) * (V_dd / R)) ∧
     (∀ n : Nat,
-      let N := m186d_natScalar (n + 1)
-      m186g_nStepPrechargeDiss C V_dd n = E_1step / N ∧
+      let N := cotsJet_natScalar (n + 1)
+      cotsRefl_nStepPrechargeDiss C V_dd n = E_1step / N ∧
       (∀ k : Fin (n + 1),
-        (m186g_staircaseRail V_dd (n + 1) (k.val + 1) -
-         m186g_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N)) ∧
+        (cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1) -
+         cotsRefl_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N)) ∧
     ((0 : F) < E_1step ∧ (0 : F) < V_dd / R) := by
   intro E_1step
   have h_gen : ∀ n : Nat,
-      let N := m186d_natScalar (n + 1)
-      m186g_nStepPrechargeDiss C V_dd n = E_1step / N ∧
+      let N := cotsJet_natScalar (n + 1)
+      cotsRefl_nStepPrechargeDiss C V_dd n = E_1step / N ∧
       (∀ k : Fin (n + 1),
-        (m186g_staircaseRail V_dd (n + 1) (k.val + 1) -
-         m186g_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N) := by
+        (cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1) -
+         cotsRefl_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N) := by
     intro n
-    let N : F := m186d_natScalar (n + 1)
+    let N : F := cotsJet_natScalar (n + 1)
     have hN_pos : (0 : F) < N := p186d_natScalar_succ_pos n
     have hN_ne : N ≠ 0 := ne_of_gt hN_pos
     have h_dv : ∀ k : Fin (n + 1),
-        m186g_staircaseRail V_dd (n + 1) (k.val + 1) -
-        m186g_staircaseRail V_dd (n + 1) k.val = V_dd / N := by
+        cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1) -
+        cotsRefl_staircaseRail V_dd (n + 1) k.val = V_dd / N := by
       intro k
-      unfold m186g_staircaseRail
-      let kf : F := m186d_natScalar k.val
+      unfold cotsRefl_staircaseRail
+      let kf : F := cotsJet_natScalar k.val
       show ((kf + 1) / N) * V_dd - (kf / N) * V_dd = V_dd / N
       rw [← sub_mul ((kf + 1) / N) (kf / N) V_dd,
           ← _root_.AxiomaticCircuits.shared_565_p09_sub_div (kf + 1) kf N,
-          _root_.AxiomaticCircuits.invented_m116_nonreciprocal_parametric_first_law_pump_power_balance kf 1,
+          _root_.AxiomaticCircuits.invented_jtwpa_nonreciprocal_parametric_first_law_pump_power_balance kf 1,
           div_eq_mul_inv 1 N, one_mul, mul_comm (inv N) V_dd, ← div_eq_mul_inv V_dd N]
-    have h_sum : m186g_nStepPrechargeDiss C V_dd n = E_1step / N := by
-      unfold m186g_nStepPrechargeDiss
+    have h_sum : cotsRefl_nStepPrechargeDiss C V_dd n = E_1step / N := by
+      unfold cotsRefl_nStepPrechargeDiss
       have h_congr :
           finSum (n + 1) (fun k =>
-            m186g_stepSupplyEnergy C (m186g_staircaseRail V_dd (n + 1) k.val)
-                                     (m186g_staircaseRail V_dd (n + 1) (k.val + 1)) -
-            m186g_stepCapEnergyDelta C (m186g_staircaseRail V_dd (n + 1) k.val)
-                                       (m186g_staircaseRail V_dd (n + 1) (k.val + 1))) =
+            cotsRefl_stepSupplyEnergy C (cotsRefl_staircaseRail V_dd (n + 1) k.val)
+                                     (cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1)) -
+            cotsRefl_stepCapEnergyDelta C (cotsRefl_staircaseRail V_dd (n + 1) k.val)
+                                       (cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1))) =
           finSum (n + 1) (fun _ => ((1 : F) / 2) * C * sq (V_dd / N)) := by
         apply _root_.AxiomaticCircuits.shared_922_p177g4_finSum_congr
         intro k
@@ -9471,28 +9471,28 @@ theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
         _ = (K0 * sq V_dd) * inv N := by rw [mul_inv_cancel hN_ne, one_mul]
         _ = (K0 * sq V_dd) / N := (div_eq_mul_inv (K0 * sq V_dd) N).symm
     have h_ipk : ∀ k : Fin (n + 1),
-        (m186g_staircaseRail V_dd (n + 1) (k.val + 1) -
-         m186g_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N := by
+        (cotsRefl_staircaseRail V_dd (n + 1) (k.val + 1) -
+         cotsRefl_staircaseRail V_dd (n + 1) k.val) / R = (V_dd / R) / N := by
       intro k
       rw [h_dv k, div_eq_mul_inv (V_dd / N) R, div_eq_mul_inv V_dd N,
           mul_assoc V_dd (inv N) (inv R), mul_comm (inv N) (inv R),
           ← mul_assoc V_dd (inv R) (inv N), ← div_eq_mul_inv V_dd R,
           ← div_eq_mul_inv (V_dd / R) N]
     exact ⟨h_sum, h_ipk⟩
-  have h1 : m186g_nStepPrechargeDiss C V_dd 0 = E_1step := by
+  have h1 : cotsRefl_nStepPrechargeDiss C V_dd 0 = E_1step := by
     have h0 := (h_gen 0).1
-    have hN1 : m186d_natScalar 1 = (1 : F) := zero_add 1
+    have hN1 : cotsJet_natScalar 1 = (1 : F) := zero_add 1
     rw [hN1, _root_.AxiomaticCircuits.ord_div_one] at h0
     exact h0
-  have h2_half : m186g_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 2) * E_1step := by
+  have h2_half : cotsRefl_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 2) * E_1step := by
     have h1s := (h_gen 1).1
-    have hN2 : m186d_natScalar 2 = (2 : F) := by
+    have hN2 : cotsJet_natScalar 2 = (2 : F) := by
       show (0 + (1 : F)) + 1 = 1 + 1
       rw [zero_add]
     rw [hN2, div_eq_mul_inv E_1step 2, mul_comm E_1step (inv 2),
         ← one_mul (inv 2), ← div_eq_mul_inv 1 2] at h1s
     exact h1s
-  have h2_quarter : m186g_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 4) * C * sq V_dd := by
+  have h2_quarter : cotsRefl_nStepPrechargeDiss C V_dd 1 = ((1 : F) / 4) * C * sq V_dd := by
     rw [h2_half]
     show ((1 : F) / 2) * (((1 : F) / 2) * C * sq V_dd) = ((1 : F) / 4) * C * sq V_dd
     have h_q : ((1 : F) / 2) * ((1 : F) / 2) = (1 : F) / 4 := by
@@ -9510,18 +9510,18 @@ theorem m186_adiabatic_k_step_stock_rail_precharger_inrush_and_loss_compression
   exact ⟨p186g_step_energy_conservation_law C, h1, ⟨h2_quarter, h2_half, h2_inrush⟩, h_gen, ⟨hE1_pos, _root_.AxiomaticCircuits.div_pos hV hR⟩⟩
 
 
-/-! ### Theorem 186.35 (`m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling`) -/
+/-! ### Theorem 186.35 (`cots_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling`) -/
 
 /-- Stored magnetic turn-off energy `E_L = (1 / 2) * L * I_pk²` in switched inductor `L` at peak current `I_pk`. -/
-def m186g_inductorTurnoffEnergy {F : Type u} [OrderedField F] (L I_pk : F) : F :=
+def cotsRefl_inductorTurnoffEnergy {F : Type u} [OrderedField F] (L I_pk : F) : F :=
   ((1 : F) / 2) * L * sq I_pk
 
 /-- Closed-form One-Shot Minimum Stock Snubber / RCD Clamp Capacitance
     `C_min = (L * I_pk²) / (V_max² - V_rail²)` guaranteeing peak switch voltage `V_peak ≤ V_max`. -/
-def m186g_minClampCap {F : Type u} [OrderedField F] (L I_pk V_rail V_max : F) : F :=
+def cotsRefl_minClampCap {F : Type u} [OrderedField F] (L I_pk V_rail V_max : F) : F :=
   (L * sq I_pk) / (sq V_max - sq V_rail)
 
-/-- **Theorem 186.35 (`m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling`)**:
+/-- **Theorem 186.35 (`cots_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling`)**:
     **One-Shot Flyback / Inductive Turn-Off RCD Clamp Exact Peak-Voltage Ceiling & Avalanche Prevention**:
     Over `[OrderedField F]`, given switched inductance `L > 0` carrying peak turn-off current `I_pk > 0`
     dumped into a clamp capacitor `C_clamp > 0` pre-biased at `V_rail ≥ 0` with transistor avalanche
@@ -9532,31 +9532,31 @@ def m186g_minClampCap {F : Type u} [OrderedField F] (L I_pk V_rail V_max : F) : 
     (b) **Lossless Upper-Envelope Monotonicity**: any resistive RCD clamp dissipation `E_diss ≥ 0`
         satisfying `((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) + E_diss = ((1 : F) / 2) * L * sq I_pk`
         satisfies `V_peak_diss ≤ V_peak` (for `V_peak_diss ≥ 0`, `V_peak ≥ 0`),
-    (c) **One-Shot Minimum Stock Clamp Sizing Certificate**: `0 < m186g_minClampCap L I_pk V_rail V_max`,
-        and choosing any stock capacitor `C_clamp ≥ m186g_minClampCap L I_pk V_rail V_max` guarantees
+    (c) **One-Shot Minimum Stock Clamp Sizing Certificate**: `0 < cotsRefl_minClampCap L I_pk V_rail V_max`,
+        and choosing any stock capacitor `C_clamp ≥ cotsRefl_minClampCap L I_pk V_rail V_max` guarantees
         `V_peak_diss ≤ V_max` (and strictly `V_peak_diss < V_max` whenever `C_clamp > C_min` or `E_diss > 0`)! -/
-theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
+theorem cots_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
     {F : Type u} [OrderedField F]
     {L I_pk C_clamp V_rail V_max : F}
     (hL : (0 : F) < L) (hI : (0 : F) < I_pk) (hC : (0 : F) < C_clamp)
     (hVrail : (0 : F) ≤ V_rail) (hVmax : V_rail < V_max) :
-    let C_min := m186g_minClampCap L I_pk V_rail V_max
+    let C_min := cotsRefl_minClampCap L I_pk V_rail V_max
     (0 : F) < C_min ∧
     (∀ {V_peak : F},
       ((1 : F) / 2) * C_clamp * (sq V_peak - sq V_rail) =
-        m186g_inductorTurnoffEnergy L I_pk →
+        cotsRefl_inductorTurnoffEnergy L I_pk →
       sq V_peak = sq V_rail + (L * sq I_pk) / C_clamp) ∧
     (∀ {V_peak V_peak_diss E_diss : F},
       (0 : F) ≤ V_peak → (0 : F) ≤ V_peak_diss → (0 : F) ≤ E_diss →
       ((1 : F) / 2) * C_clamp * (sq V_peak - sq V_rail) =
-        m186g_inductorTurnoffEnergy L I_pk →
+        cotsRefl_inductorTurnoffEnergy L I_pk →
       ((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) + E_diss =
-        m186g_inductorTurnoffEnergy L I_pk →
+        cotsRefl_inductorTurnoffEnergy L I_pk →
       V_peak_diss ≤ V_peak) ∧
     (∀ {V_peak_diss E_diss : F},
       (0 : F) ≤ V_peak_diss → (0 : F) ≤ E_diss →
       ((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) + E_diss =
-        m186g_inductorTurnoffEnergy L I_pk →
+        cotsRefl_inductorTurnoffEnergy L I_pk →
       (C_min ≤ C_clamp → V_peak_diss ≤ V_max) ∧
       (C_min < C_clamp ∨ (0 : F) < E_diss → C_min ≤ C_clamp → V_peak_diss < V_max)) := by
   intro C_min
@@ -9576,10 +9576,10 @@ theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
   have hC_ne : C_clamp ≠ 0 := ne_of_gt hC
   have h_lossless_eq : ∀ {V_peak : F},
       ((1 : F) / 2) * C_clamp * (sq V_peak - sq V_rail) =
-        m186g_inductorTurnoffEnergy L I_pk →
+        cotsRefl_inductorTurnoffEnergy L I_pk →
       sq V_peak = sq V_rail + (L * sq I_pk) / C_clamp := by
     intro V_peak hbal
-    unfold m186g_inductorTurnoffEnergy at hbal
+    unfold cotsRefl_inductorTurnoffEnergy at hbal
     rw [mul_assoc ((1 : F) / 2) C_clamp (sq V_peak - sq V_rail),
         mul_assoc ((1 : F) / 2) L (sq I_pk)] at hbal
     have h_c_eq : C_clamp * (sq V_peak - sq V_rail) = L * sq I_pk :=
@@ -9594,9 +9594,9 @@ theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
   have h_envelope : ∀ {V_peak V_peak_diss E_diss : F},
       (0 : F) ≤ V_peak → (0 : F) ≤ V_peak_diss → (0 : F) ≤ E_diss →
       ((1 : F) / 2) * C_clamp * (sq V_peak - sq V_rail) =
-        m186g_inductorTurnoffEnergy L I_pk →
+        cotsRefl_inductorTurnoffEnergy L I_pk →
       ((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) + E_diss =
-        m186g_inductorTurnoffEnergy L I_pk →
+        cotsRefl_inductorTurnoffEnergy L I_pk →
       V_peak_diss ≤ V_peak := by
     intro V_peak V_peak_diss E_diss hVp hVpd hEd h0 hd
     have h_diff_eq :
@@ -9605,7 +9605,7 @@ theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
           ((1 : F) / 2) * C_clamp * (sq V_peak - sq V_rail) -
           ((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) = E_diss := by
         rw [h0, ← hd]
-        exact _root_.AxiomaticCircuits.invented_m116_nonreciprocal_parametric_first_law_pump_power_balance _ E_diss
+        exact _root_.AxiomaticCircuits.invented_jtwpa_nonreciprocal_parametric_first_law_pump_power_balance _ E_diss
       rw [← mul_sub (((1 : F) / 2) * C_clamp),
           _root_.AxiomaticCircuits.shared_727_sub_sub_sub_cancel_right (sq V_peak) (sq V_peak_diss) (sq V_rail)] at h_sub
       exact h_sub
@@ -9618,7 +9618,7 @@ theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
     exact (_root_.AxiomaticCircuits.shared_722_p186g_sq_le_sq_iff_of_nonneg hVpd hVp).mp h_sq_le
   refine ⟨hCmin_pos, h_lossless_eq, h_envelope, ?_⟩
   intro V_peak_diss E_diss hVpd hEd hd
-  unfold m186g_inductorTurnoffEnergy at hd
+  unfold cotsRefl_inductorTurnoffEnergy at hd
   have h_cmin_eq : C_min * (sq V_max - sq V_rail) = L * sq I_pk := by
     show ((L * sq I_pk) / (sq V_max - sq V_rail)) * (sq V_max - sq V_rail) = L * sq I_pk
     rw [mul_comm _ (sq V_max - sq V_rail)]
@@ -9637,7 +9637,7 @@ theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
         ((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) ≤
         ((1 : F) / 2) * L * sq I_pk := by
       apply (_root_.AxiomaticCircuits.shared_97_p186g_le_iff_sub_nonneg _ _).mpr
-      rw [← hd, _root_.AxiomaticCircuits.invented_m116_nonreciprocal_parametric_first_law_pump_power_balance]
+      rw [← hd, _root_.AxiomaticCircuits.invented_jtwpa_nonreciprocal_parametric_first_law_pump_power_balance]
       exact hEd
     have h_chain := _root_.AxiomaticCircuits.hyst_le_trans h_lhs_le h_half_le
     have h_sub_le : sq V_peak_diss - sq V_rail ≤ sq V_max - sq V_rail :=
@@ -9667,7 +9667,7 @@ theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
             ((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) ≤
             ((1 : F) / 2) * L * sq I_pk := by
           apply (_root_.AxiomaticCircuits.shared_97_p186g_le_iff_sub_nonneg _ _).mpr
-          rw [← hd, _root_.AxiomaticCircuits.invented_m116_nonreciprocal_parametric_first_law_pump_power_balance]
+          rw [← hd, _root_.AxiomaticCircuits.invented_jtwpa_nonreciprocal_parametric_first_law_pump_power_balance]
           exact hEd
         exact _root_.AxiomaticCircuits.ord_lt_of_le_of_lt h_lhs_le h_half_lt
       | inr hEd_pos =>
@@ -9683,7 +9683,7 @@ theorem m186_flyback_inductive_turnoff_rcd_clamp_exact_peak_voltage_ceiling
             ((1 : F) / 2) * C_clamp * (sq V_peak_diss - sq V_rail) <
             ((1 : F) / 2) * L * sq I_pk := by
           apply (_root_.AxiomaticCircuits.shared_465_p186g_lt_iff_sub_pos _ _).mpr
-          rw [← hd, _root_.AxiomaticCircuits.invented_m116_nonreciprocal_parametric_first_law_pump_power_balance]
+          rw [← hd, _root_.AxiomaticCircuits.invented_jtwpa_nonreciprocal_parametric_first_law_pump_power_balance]
           exact hEd_pos
         exact _root_.AxiomaticCircuits.ord_lt_of_lt_of_le h_lhs_lt h_half_le
     have h_sub_lt : sq V_peak_diss - sq V_rail < sq V_max - sq V_rail :=
@@ -9761,28 +9761,28 @@ theorem shared_681_p186h_nof_mul_div_assoc {K : Type u} [NonOrderedField K] (a b
 
 
 
-/-! ### Public Definitions (`m186h_*`) for Fault-Immune Quad-Stock, Boucherot Tank, Quadrature/`GF5`, Coupled Inductor & Passive Voting -/
+/-! ### Public Definitions (`cotsQuad_*`) for Fault-Immune Quad-Stock, Boucherot Tank, Quadrature/`GF5`, Coupled Inductor & Passive Voting -/
 
 /-- Parallel resistance combination `R₁ ∥ R₂ = (R₁ * R₂) / (R₁ + R₂)` over `[OrderedField F]`,
     evaluating cleanly to `0` when either branch suffers a `0 Ω` dead short while the partner stays positive. -/
-def m186h_parRes {F : Type u} [OrderedField F] (R1 R2 : F) : F :=
+def cotsQuad_parRes {F : Type u} [OrderedField F] (R1 R2 : F) : F :=
   (R1 * R2) / (R1 + R2)
 
 /-- `2×2` Moore–Shannon Series-of-Parallels Quad-Stock Cell `(R₁₁ ∥ R₁₂) + (R₂₁ ∥ R₂₂)`. -/
-def m186h_quadSeriesParRes {F : Type u} [OrderedField F] (R11 R12 R21 R22 : F) : F :=
-  m186h_parRes R11 R12 + m186h_parRes R21 R22
+def cotsQuad_quadSeriesParRes {F : Type u} [OrderedField F] (R11 R12 R21 R22 : F) : F :=
+  cotsQuad_parRes R11 R12 + cotsQuad_parRes R21 R22
 
 /-- `2×2` Moore–Shannon Parallel-of-Series Dual Quad-Stock Cell `(R₁₁ + R₂₁) ∥ (R₁₂ + R₂₂)`. -/
-def m186h_quadParSeriesRes {F : Type u} [OrderedField F] (R11 R21 R12 R22 : F) : F :=
-  m186h_parRes (R11 + R21) (R12 + R22)
+def cotsQuad_quadParSeriesRes {F : Type u} [OrderedField F] (R11 R21 R12 R22 : F) : F :=
+  cotsQuad_parRes (R11 + R21) (R12 + R22)
 
 /-- Conductance-domain `2×2` Series-of-Parallels Quad-Stock Resistance `1 / (g₁₁ + g₁₂) + 1 / (g₂₁ + g₂₂)`,
     capturing open-circuit (`0 S` conductance) burn-out faults directly without singular `∞ Ω` values. -/
-def m186h_quadCondStageRes {F : Type u} [OrderedField F] (g11 g12 g21 g22 : F) : F :=
+def cotsQuad_quadCondStageRes {F : Type u} [OrderedField F] (g11 g12 g21 g22 : F) : F :=
   (1 : F) / (g11 + g12) + (1 : F) / (g21 + g22)
 
 /-- Symmetric 4-phase `90°`-quadrature AC bus `(c, s, -c, -s) : Fin 4 → F`. -/
-def m186h_quad4PhaseVec {F : Type u} [OrderedField F] (c s : F) : Fin 4 → F :=
+def cotsQuad_quad4PhaseVec {F : Type u} [OrderedField F] (c s : F) : Fin 4 → F :=
   fun k =>
     if k.val = 0 then c
     else if k.val = 1 then s
@@ -9790,17 +9790,17 @@ def m186h_quad4PhaseVec {F : Type u} [OrderedField F] (c s : F) : Fin 4 → F :=
     else -s
 
 /-- Natural-number exponentiation `base^k` in `GF5` for cyclic Galois NTT harmonic clocks. -/
-def m186h_gf5Pow (base : GF5) : Nat → GF5
+def cotsQuad_gf5Pow (base : GF5) : Nat → GF5
   | 0 => GF5.z1
-  | k + 1 => m186h_gf5Pow base k * base
+  | k + 1 => cotsQuad_gf5Pow base k * base
 
 /-- 4-point `GF5` cyclic harmonic sum `∑_{k=0}^3 (2^m)^k` over the 4-phase Galois clock `2^k`. -/
-def m186h_gf5HarmonicSum (m : Nat) : GF5 :=
-  finSum 4 (fun k => m186h_gf5Pow (m186h_gf5Pow GF5.z2 m) k.val)
+def cotsQuad_gf5HarmonicSum (m : Nat) : GF5 :=
+  finSum 4 (fun k => cotsQuad_gf5Pow (cotsQuad_gf5Pow GF5.z2 m) k.val)
 
 /-- `(N + 1)`-branch redundant reference bus with `N` healthy channels at `V_nom` and `1` faulted
     channel `k_fault : Fin (N + 1)` carrying `V_nom + dV_fault`. -/
-def m186h_votingBranchSrc {F : Type u} [OrderedField F]
+def cotsQuad_votingBranchSrc {F : Type u} [OrderedField F]
     (N : Nat) (k_fault : Fin (N + 1)) (V_nom dV_fault : F) : Fin (N + 1) → F :=
   fun i => V_nom + (if k_fault = i then dV_fault else 0)
 
@@ -9808,8 +9808,8 @@ def m186h_votingBranchSrc {F : Type u} [OrderedField F]
 /-! ### Theorem 186.36: Moore–Shannon `2×2` Quad-Stock Synthesis (`T186.36`) -/
 
 private theorem p186h_parRes_self {F : Type u} [OrderedField F] {R_s : F} (hR : (0 : F) < R_s) :
-    m186h_parRes R_s R_s = R_s / 2 := by
-  unfold m186h_parRes
+    cotsQuad_parRes R_s R_s = R_s / 2 := by
+  unfold cotsQuad_parRes
   have hRs_ne : R_s ≠ 0 := ne_of_gt hR
   have hsum_pos : (0 : F) < R_s + R_s := add_pos hR hR
   have hsum_ne : R_s + R_s ≠ 0 := ne_of_gt hsum_pos
@@ -9823,13 +9823,13 @@ private theorem p186h_parRes_self {F : Type u} [OrderedField F] {R_s : F} (hR : 
       rw [NonOrderedField.mul_div_cancel_left R_s _root_.AxiomaticCircuits.two_ne_zero]
 
 private theorem p186h_parRes_zero_left {F : Type u} [OrderedField F] (R_s : F) :
-    m186h_parRes 0 R_s = 0 := by
-  unfold m186h_parRes
+    cotsQuad_parRes 0 R_s = 0 := by
+  unfold cotsQuad_parRes
   rw [zero_mul, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
 
 private theorem p186h_parRes_zero_right {F : Type u} [OrderedField F] (R_s : F) :
-    m186h_parRes R_s 0 = 0 := by
-  unfold m186h_parRes
+    cotsQuad_parRes R_s 0 = 0 := by
+  unfold cotsQuad_parRes
   rw [mul_zero, _root_.AxiomaticCircuits.NonOrderedField.zero_div]
 
 private theorem p186h_one_div_one_div {F : Type u} [OrderedField F] {R_s : F} (hR : R_s ≠ 0) :
@@ -9879,7 +9879,7 @@ private theorem p186h_one_plus_half_mul {F : Type u} [OrderedField F] (R_s : F) 
     _ = ((3 : F) / 2) * R_s := by
       rw [mul_comm (3 : F) R_s, _root_.AxiomaticCircuits.shared_681_p186h_nof_mul_div_assoc, mul_comm R_s ((3 : F) / 2)]
 
-/-- **Theorem 186.36 (`m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival`)**:
+/-- **Theorem 186.36 (`cots_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival`)**:
     **`2×2` Series-Parallel Moore–Shannon Quad-Stock Cell Synthesis over `[OrderedField F]`**:
     Built from 4 identical COTS stock resistors `R_s > 0`:
     1. **Zero Nominal Value Shift**: `R_s / 2 + R_s / 2 = R_s`, and `(R_s ∥ R_s) + (R_s ∥ R_s)`,
@@ -9892,12 +9892,12 @@ private theorem p186h_one_plus_half_mul {F : Type u} [OrderedField F] (R_s : F) 
     3. **Single-Open & Single-Short Catastrophic Fault Survival**: across ALL 4 component positions,
        any single dead short (`0 Ω`) yields effective resistance `R_s / 2 > 0` (zero bus short), and
        any single burn-open fault (`0 S` conductance) yields `(3 / 2) * R_s > 0` (zero blackout)! -/
-theorem m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
+theorem cots_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_short_survival
     {F : Type u} [OrderedField F] (R_s : F) (hR : (0 : F) < R_s) :
     (R_s / 2 + R_s / 2 = R_s ∧
-     m186h_quadSeriesParRes R_s R_s R_s R_s = R_s ∧
-     m186h_quadParSeriesRes R_s R_s R_s R_s = R_s ∧
-     m186h_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s)
+     cotsQuad_quadSeriesParRes R_s R_s R_s R_s = R_s ∧
+     cotsQuad_quadParSeriesRes R_s R_s R_s R_s = R_s ∧
+     cotsQuad_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s)
                             ((1 : F) / R_s) ((1 : F) / R_s) = R_s) ∧
     (∀ (V V_A V_B g_br : F),
       (0 : F) ≤ g_br →
@@ -9910,34 +9910,34 @@ theorem m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_sho
       (V / 2) / R_s = (V / R_s) / 2 ∧
       (V / 2) * ((V / R_s) / 2) = sq V / (4 * R_s) ∧
       sq V / (4 * R_s) = (V * (V / R_s)) / 4) ∧
-    (m186h_quadSeriesParRes 0 R_s R_s R_s = R_s / 2 ∧
-     m186h_quadSeriesParRes R_s 0 R_s R_s = R_s / 2 ∧
-     m186h_quadSeriesParRes R_s R_s 0 R_s = R_s / 2 ∧
-     m186h_quadSeriesParRes R_s R_s R_s 0 = R_s / 2 ∧
+    (cotsQuad_quadSeriesParRes 0 R_s R_s R_s = R_s / 2 ∧
+     cotsQuad_quadSeriesParRes R_s 0 R_s R_s = R_s / 2 ∧
+     cotsQuad_quadSeriesParRes R_s R_s 0 R_s = R_s / 2 ∧
+     cotsQuad_quadSeriesParRes R_s R_s R_s 0 = R_s / 2 ∧
      (0 : F) < R_s / 2 ∧
-     m186h_quadCondStageRes 0 ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) =
+     cotsQuad_quadCondStageRes 0 ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) =
        ((3 : F) / 2) * R_s ∧
-     m186h_quadCondStageRes ((1 : F) / R_s) 0 ((1 : F) / R_s) ((1 : F) / R_s) =
+     cotsQuad_quadCondStageRes ((1 : F) / R_s) 0 ((1 : F) / R_s) ((1 : F) / R_s) =
        ((3 : F) / 2) * R_s ∧
-     m186h_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) 0 ((1 : F) / R_s) =
+     cotsQuad_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) 0 ((1 : F) / R_s) =
        ((3 : F) / 2) * R_s ∧
-     m186h_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) 0 =
+     cotsQuad_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) 0 =
        ((3 : F) / 2) * R_s ∧
      (0 : F) < ((3 : F) / 2) * R_s) := by
   have hRs_ne : R_s ≠ 0 := ne_of_gt hR
-  have h_par_self : m186h_parRes R_s R_s = R_s / 2 := p186h_parRes_self hR
-  have h_nom_sp : m186h_quadSeriesParRes R_s R_s R_s R_s = R_s := by
-    unfold m186h_quadSeriesParRes
+  have h_par_self : cotsQuad_parRes R_s R_s = R_s / 2 := p186h_parRes_self hR
+  have h_nom_sp : cotsQuad_quadSeriesParRes R_s R_s R_s R_s = R_s := by
+    unfold cotsQuad_quadSeriesParRes
     rw [h_par_self, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
-  have h_nom_ps : m186h_quadParSeriesRes R_s R_s R_s R_s = R_s := by
-    unfold m186h_quadParSeriesRes
+  have h_nom_ps : cotsQuad_quadParSeriesRes R_s R_s R_s R_s = R_s := by
+    unfold cotsQuad_quadParSeriesRes
     have h2R_pos : (0 : F) < R_s + R_s := add_pos hR hR
     rw [p186h_parRes_self h2R_pos, ← _root_.AxiomaticCircuits.shared_485_p06_two_mul R_s, mul_comm 2 R_s,
         NonOrderedField.mul_div_cancel_right R_s _root_.AxiomaticCircuits.two_ne_zero]
   have h_nom_cond :
-      m186h_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s)
+      cotsQuad_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s)
                              ((1 : F) / R_s) ((1 : F) / R_s) = R_s := by
-    unfold m186h_quadCondStageRes
+    unfold cotsQuad_quadCondStageRes
     rw [p186h_one_div_double_cond hR, _root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half]
   refine ⟨⟨_root_.AxiomaticCircuits.shared_844_ecg_div_mul_two_half R_s, h_nom_sp, h_nom_ps, h_nom_cond⟩, ?_, ?_⟩
   · intro V V_A V_B g_br hg_nonneg h_kclA h_kclB
@@ -10015,7 +10015,7 @@ theorem m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_sho
     have h_VB : V_B = V / 2 := h_AB_eq.symm.trans h_VA
     have h_Vdrop : V - V_A = V / 2 := by
       rw [h_VA]
-      exact _root_.AxiomaticCircuits.m51_sub_half V
+      exact _root_.AxiomaticCircuits.harvRc_sub_half V
     have h_Ipart : (V / 2) / R_s = (V / R_s) / 2 := by
       rw [_root_.AxiomaticCircuits.NonOrderedField.div_div V _root_.AxiomaticCircuits.two_ne_zero hRs_ne,
           _root_.AxiomaticCircuits.NonOrderedField.div_div V hRs_ne _root_.AxiomaticCircuits.two_ne_zero,
@@ -10037,47 +10037,47 @@ theorem m186_moore_shannon_quad_stock_exact_value_4x_power_derating_and_open_sho
           mul_comm R_s 4]
       rfl
     exact ⟨h_VA, h_VB, h_Ibr0, h_Vdrop, h_Ipart, h_Ppart, h_Pquarter⟩
-  · have h_sh1 : m186h_quadSeriesParRes 0 R_s R_s R_s = R_s / 2 := by
-      unfold m186h_quadSeriesParRes
+  · have h_sh1 : cotsQuad_quadSeriesParRes 0 R_s R_s R_s = R_s / 2 := by
+      unfold cotsQuad_quadSeriesParRes
       rw [p186h_parRes_zero_left, h_par_self, zero_add]
-    have h_sh2 : m186h_quadSeriesParRes R_s 0 R_s R_s = R_s / 2 := by
-      unfold m186h_quadSeriesParRes
+    have h_sh2 : cotsQuad_quadSeriesParRes R_s 0 R_s R_s = R_s / 2 := by
+      unfold cotsQuad_quadSeriesParRes
       rw [p186h_parRes_zero_right, h_par_self, zero_add]
-    have h_sh3 : m186h_quadSeriesParRes R_s R_s 0 R_s = R_s / 2 := by
-      unfold m186h_quadSeriesParRes
+    have h_sh3 : cotsQuad_quadSeriesParRes R_s R_s 0 R_s = R_s / 2 := by
+      unfold cotsQuad_quadSeriesParRes
       rw [h_par_self, p186h_parRes_zero_left, add_zero]
-    have h_sh4 : m186h_quadSeriesParRes R_s R_s R_s 0 = R_s / 2 := by
-      unfold m186h_quadSeriesParRes
+    have h_sh4 : cotsQuad_quadSeriesParRes R_s R_s R_s 0 = R_s / 2 := by
+      unfold cotsQuad_quadSeriesParRes
       rw [h_par_self, p186h_parRes_zero_right, add_zero]
     have h_half_pos : (0 : F) < R_s / 2 := _root_.AxiomaticCircuits.div_pos hR _root_.AxiomaticCircuits.two_pos
     have h_op1 :
-        m186h_quadCondStageRes 0 ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) =
+        cotsQuad_quadCondStageRes 0 ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) =
         ((3 : F) / 2) * R_s := by
-      unfold m186h_quadCondStageRes
+      unfold cotsQuad_quadCondStageRes
       rw [zero_add, p186h_one_div_one_div hRs_ne, p186h_one_div_double_cond hR,
           p186h_one_plus_half_mul]
     have h_op2 :
-        m186h_quadCondStageRes ((1 : F) / R_s) 0 ((1 : F) / R_s) ((1 : F) / R_s) =
+        cotsQuad_quadCondStageRes ((1 : F) / R_s) 0 ((1 : F) / R_s) ((1 : F) / R_s) =
         ((3 : F) / 2) * R_s := by
-      unfold m186h_quadCondStageRes
+      unfold cotsQuad_quadCondStageRes
       rw [add_zero, p186h_one_div_one_div hRs_ne, p186h_one_div_double_cond hR,
           p186h_one_plus_half_mul]
     have h_op3 :
-        m186h_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) 0 ((1 : F) / R_s) =
+        cotsQuad_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) 0 ((1 : F) / R_s) =
         ((3 : F) / 2) * R_s := by
-      unfold m186h_quadCondStageRes
+      unfold cotsQuad_quadCondStageRes
       rw [zero_add, p186h_one_div_double_cond hR, p186h_one_div_one_div hRs_ne,
           add_comm (R_s / 2) R_s, p186h_one_plus_half_mul]
     have h_op4 :
-        m186h_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) 0 =
+        cotsQuad_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) 0 =
         ((3 : F) / R_s) * 0 + ((3 : F) / 2) * R_s - ((3 : F) / R_s) * 0 := by
-      unfold m186h_quadCondStageRes
+      unfold cotsQuad_quadCondStageRes
       rw [add_zero, p186h_one_div_double_cond hR, p186h_one_div_one_div hRs_ne,
           add_comm (R_s / 2) R_s, p186h_one_plus_half_mul, mul_zero, zero_add, sub_zero]
     have h_op4_clean :
-        m186h_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) 0 =
+        cotsQuad_quadCondStageRes ((1 : F) / R_s) ((1 : F) / R_s) ((1 : F) / R_s) 0 =
         ((3 : F) / 2) * R_s := by
-      unfold m186h_quadCondStageRes
+      unfold cotsQuad_quadCondStageRes
       rw [add_zero, p186h_one_div_double_cond hR, p186h_one_div_one_div hRs_ne,
           add_comm (R_s / 2) R_s, p186h_one_plus_half_mul]
     have h_3half_pos : (0 : F) < ((3 : F) / 2) * R_s :=
@@ -10103,7 +10103,7 @@ private theorem p186h_complex_sub_zero {F : Type u} [OrderedField F] (z : Comple
   rw [NonOrderedField.sub_def, hneg0]
   exact NonOrderedField.add_zero z
 
-/-- **Theorem 186.37 (`m186_boucherot_lc_stock_tank_voltage_to_current_conversion_and_short_firewall`)**:
+/-- **Theorem 186.37 (`cots_boucherot_lc_stock_tank_voltage_to_current_conversion_and_short_firewall`)**:
     **Physical Passive COTS Boucherot LC Stock Network Voltage-to-Current Conversion & Dead-Short Firewall**:
     With resonant stock inductor `Z_L = I * ofReal X0` and resonant stock capacitor `Z_C = -(I * ofReal X0)`
     (`X0 ≠ 0`, i.e., `ω₀ L_stock = 1 / (ω₀ C_stock) = X0`) over `ComplexExt F`:
@@ -10118,7 +10118,7 @@ private theorem p186h_complex_sub_zero {F : Type u} [OrderedField F] (z : Comple
        (`V_mid - V_load = Z_L * I_load`, `V_load = Z_load * I_load`, `I_in_T = (V_in - V_mid) / Z_L`),
        `V_load = ComplexExt.zero` and upstream source current likewise collapses identically to
        `I_in_T = ComplexExt.zero`! -/
-theorem m186_boucherot_lc_stock_tank_voltage_to_current_conversion_and_short_firewall
+theorem cots_boucherot_lc_stock_tank_voltage_to_current_conversion_and_short_firewall
     {F : Type u} [OrderedField F] (X0 : F) (hX0 : X0 ≠ 0) :
     let Z_L : ComplexExt F := ComplexExt.I * ComplexExt.ofReal X0
     let Z_C : ComplexExt F := -(ComplexExt.I * ComplexExt.ofReal X0)
@@ -10205,38 +10205,38 @@ theorem m186_boucherot_lc_stock_tank_voltage_to_current_conversion_and_short_fir
 /-! ### Theorem 186.38: Four-Phase Quadrature & `GF5` NTT Ripple Extinction (`T186.38`) -/
 
 
-/-- **Theorem 186.38 (`m186_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinction`)**:
+/-- **Theorem 186.38 (`cots_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinction`)**:
     **One-Shot Multi-Phase Power-Ripple Extinction Across `[OrderedField F]` & `GF5`**:
     1. **Continuous Quadrature AC Bus (`[OrderedField F]`)**: for any quadrature stock phases `(c, s)`
        satisfying `sq c + sq s = sq V_pk`, the 4 symmetric `90°`-shifted phases `(c, s, -c, -s)` deliver
        strictly constant instantaneous power sum `sq c + sq s + sq (-c) + sq (-s) = 2 * sq V_pk`
        (both explicitly and via `finSum 4`), cancel opposite-phase `2ω` pulsating ripples
        `(sq c - sq s) + (sq s - sq c) = 0`, and achieve exact neutral return cancellation
-       `c + s + (-c) + (-s) = 0` (`finSum 4 (m186h_quad4PhaseVec c s) = 0`);
+       `c + s + (-c) + (-s) = 0` (`finSum 4 (cotsQuad_quad4PhaseVec c s) = 0`);
     2. **Discrete `GF5` 4-Phase Galois Character Clock**: the 4-phase clock `2^k = (1, 2, 4, 3)` in `GF5`
        satisfies `2^4 = 1` and sums identically to `GF5.z0` for all non-DC cyclic harmonics `m = 1, 2, 3`
        (`∑_{k=0}^3 (2^m)^k = 0` in `GF5`, while DC `m = 0` sums to `GF5.z4 ≠ GF5.z0`), and universally
        over any `[NonOrderedField K]` any nontrivial 4th root of unity (`ω^4 = 1`, `ω ≠ 1`) obeys
        `1 + ω + ω^2 + ω^3 = 0`! -/
-theorem m186_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinction
+theorem cots_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinction
     {F : Type u} [OrderedField F] (c s V_pk : F) (h_quad : sq c + sq s = sq V_pk) :
     (sq c + sq s + sq (-c) + sq (-s) = 2 * sq V_pk ∧
-     finSum 4 (fun k => sq (m186h_quad4PhaseVec c s k)) = 2 * sq V_pk ∧
+     finSum 4 (fun k => sq (cotsQuad_quad4PhaseVec c s k)) = 2 * sq V_pk ∧
      (sq c - sq s) + (sq s - sq c) = 0 ∧
      c + s + (-c) + (-s) = 0 ∧
-     finSum 4 (m186h_quad4PhaseVec c s) = 0) ∧
+     finSum 4 (cotsQuad_quad4PhaseVec c s) = 0) ∧
     ((∀ i : Fin 10,
         match i.val with
-        | 0 => m186h_gf5Pow GF5.z2 0 = GF5.z1
-        | 1 => m186h_gf5Pow GF5.z2 1 = GF5.z2
-        | 2 => m186h_gf5Pow GF5.z2 2 = GF5.z4
-        | 3 => m186h_gf5Pow GF5.z2 3 = GF5.z3
-        | 4 => m186h_gf5Pow GF5.z2 4 = GF5.z1
+        | 0 => cotsQuad_gf5Pow GF5.z2 0 = GF5.z1
+        | 1 => cotsQuad_gf5Pow GF5.z2 1 = GF5.z2
+        | 2 => cotsQuad_gf5Pow GF5.z2 2 = GF5.z4
+        | 3 => cotsQuad_gf5Pow GF5.z2 3 = GF5.z3
+        | 4 => cotsQuad_gf5Pow GF5.z2 4 = GF5.z1
         | 5 => GF5.z1 + GF5.z2 + GF5.z4 + GF5.z3 = GF5.z0
-        | 6 => m186h_gf5HarmonicSum 1 = GF5.z0
-        | 7 => m186h_gf5HarmonicSum 2 = GF5.z0
-        | 8 => m186h_gf5HarmonicSum 3 = GF5.z0
-        | _ => m186h_gf5HarmonicSum 0 = GF5.z4)) ∧
+        | 6 => cotsQuad_gf5HarmonicSum 1 = GF5.z0
+        | 7 => cotsQuad_gf5HarmonicSum 2 = GF5.z0
+        | 8 => cotsQuad_gf5HarmonicSum 3 = GF5.z0
+        | _ => cotsQuad_gf5HarmonicSum 0 = GF5.z4)) ∧
     (∀ {K : Type u} [NonOrderedField K] (ω : K),
       (ω * ω) * (ω * ω) = 1 →
       ω ≠ 1 →
@@ -10244,7 +10244,7 @@ theorem m186_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinc
   have h_pow4 : sq c + sq s + sq (-c) + sq (-s) = 2 * sq V_pk := by
     rw [_root_.AxiomaticCircuits.shared_490_p06_sq_neg c, _root_.AxiomaticCircuits.shared_490_p06_sq_neg s, add_assoc (sq c + sq s) (sq c) (sq s),
         h_quad, _root_.AxiomaticCircuits.shared_485_p06_two_mul]
-  have h_finsum_pow : finSum 4 (fun k => sq (m186h_quad4PhaseVec c s k)) = 2 * sq V_pk := by
+  have h_finsum_pow : finSum 4 (fun k => sq (cotsQuad_quad4PhaseVec c s k)) = 2 * sq V_pk := by
     show (((0 + sq c) + sq s) + sq (-c)) + sq (-s) = 2 * sq V_pk
     rw [zero_add]
     exact h_pow4
@@ -10256,7 +10256,7 @@ theorem m186_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinc
       _ = (c + (-c)) + (s + (-s)) := add_add_add_comm c s (-c) (-s)
       _ = 0 + 0 := by rw [add_neg_cancel c, add_neg_cancel s]
       _ = 0 := add_zero 0
-  have h_finsum_neut : finSum 4 (m186h_quad4PhaseVec c s) = 0 := by
+  have h_finsum_neut : finSum 4 (cotsQuad_quad4PhaseVec c s) = 0 := by
     show (((0 + c) + s) + (-c)) + (-s) = 0
     rw [zero_add]
     exact h_neut4
@@ -10326,7 +10326,7 @@ theorem m186_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinc
 
 /-! ### Theorem 186.39: Coupled-Inductor Integrated Ripple-Steering Zero-Ripple Synthesis (`T186.39`) -/
 
-/-- **Theorem 186.39 (`m186_coupled_inductor_integrated_ripple_steering_exact_zero_ripple_condition`)**:
+/-- **Theorem 186.39 (`cots_coupled_inductor_integrated_ripple_steering_exact_zero_ripple_condition`)**:
     **Coupled-Inductor Integrated Ripple-Steering Exact Zero-Ripple Synthesis over `[OrderedField F]`**:
     For any two-winding coupled-inductor Cuk / SEPIC / interleaved buck filter with primary inductance `L1`,
     secondary filter inductance `L2`, mutual inductance `M` satisfying positive-definite magnetic energy
@@ -10338,7 +10338,7 @@ theorem m186_four_phase_quadrature_and_gf5_ntt_instantaneous_power_ripple_extinc
     3. **One-Shot Zero-Ripple Steering (`L1 = M`)**: under the single stock turns-ratio condition `L1 = M`,
        output current ripple slope collapses identically to `di2_dt = 0` at ALL switching instants `v_sw`,
        while primary magnetizing slope absorbs `di1_dt = v_sw / L1` (for `L1 ≠ 0`)! -/
-theorem m186_coupled_inductor_integrated_ripple_steering_exact_zero_ripple_condition
+theorem cots_coupled_inductor_integrated_ripple_steering_exact_zero_ripple_condition
     {F : Type u} [OrderedField F]
     (L1 L2 M v1 v2 v_sw di1_dt di2_dt : F)
     (h_det : (0 : F) < L1 * L2 - sq M)
@@ -10424,46 +10424,46 @@ theorem m186_coupled_inductor_integrated_ripple_steering_exact_zero_ripple_condi
 
 
 private theorem p186h_natCast_succ_pos {F : Type u} [OrderedField F] (n : Nat) :
-    (0 : F) < m186d_natScalar n + 1 :=
+    (0 : F) < cotsJet_natScalar n + 1 :=
   add_pos_of_nonneg_of_pos (p186d_natScalar_nonneg n) OrderedField.zero_lt_one
 
 
 
 
-/-- **Theorem 186.40 (`m186_triple_modular_analog_voting_bridge_outlier_fault_attenuation`)**:
+/-- **Theorem 186.40 (`cots_triple_modular_analog_voting_bridge_outlier_fault_attenuation`)**:
     **Passive Redundant Stock Analog Voting Summer Outlier Fault Attenuation over `[OrderedField F]`**:
     1. **3-Branch Triple Modular Redundancy (TMR) Summer**: for equal stock summing conductances `g_s > 0`
        feeding `(V_nom, V_nom, V_nom + dV_fault)` into common node `V_vote` obeying nodal KCL
        `g_s * (V_nom - V_vote) + g_s * (V_nom - V_vote) + g_s * (V_nom + dV_fault - V_vote) = 0`,
-       `V_vote - V_nom = dV_fault / 3` and `sq (V_vote - V_nom) = sq dV_fault / m186d_natScalar 9`
+       `V_vote - V_nom = dV_fault / 3` and `sq (V_vote - V_nom) = sq dV_fault / cotsJet_natScalar 9`
        (`9×` error-energy suppression with zero active comparators);
     2. **Arbitrary `(N + 1)`-Branch Stock Bus (`N` Healthy + `1` Faulted at Any Channel `k_fault`)**:
        nodal KCL `∑_{i=0}^N g_s * (V_i - V_vote) = 0` yields `V_vote - V_nom = dV_fault / (N + 1)` and
        `sq (V_vote - V_nom) = sq dV_fault / sq (N + 1)`, achieving `9×` energy suppression for 3 branches
        (`N = 2`) and `100×` energy suppression for 10 branches (`N = 9`)! -/
-theorem m186_triple_modular_analog_voting_bridge_outlier_fault_attenuation
+theorem cots_triple_modular_analog_voting_bridge_outlier_fault_attenuation
     {F : Type u} [OrderedField F] (g_s V_nom dV_fault : F) (hg : (0 : F) < g_s) :
     (∀ V_vote : F,
       g_s * (V_nom - V_vote) + g_s * (V_nom - V_vote) +
         g_s * (V_nom + dV_fault - V_vote) = 0 →
       V_vote - V_nom = dV_fault / 3 ∧
-      sq (V_vote - V_nom) = sq dV_fault / m186d_natScalar 9) ∧
+      sq (V_vote - V_nom) = sq dV_fault / cotsJet_natScalar 9) ∧
     (∀ (N : Nat) (k_fault : Fin (N + 1)) (V_vote : F),
       finSum (N + 1)
-        (fun i => g_s * (m186h_votingBranchSrc N k_fault V_nom dV_fault i - V_vote)) = 0 →
-      V_vote - V_nom = dV_fault / (m186d_natScalar N + 1) ∧
-      sq (V_vote - V_nom) = sq dV_fault / sq (m186d_natScalar N + 1)) ∧
-    (sq ((m186d_natScalar 2 : F) + 1) = m186d_natScalar 9 ∧
-     sq ((m186d_natScalar 9 : F) + 1) = m186d_natScalar 100) := by
+        (fun i => g_s * (cotsQuad_votingBranchSrc N k_fault V_nom dV_fault i - V_vote)) = 0 →
+      V_vote - V_nom = dV_fault / (cotsJet_natScalar N + 1) ∧
+      sq (V_vote - V_nom) = sq dV_fault / sq (cotsJet_natScalar N + 1)) ∧
+    (sq ((cotsJet_natScalar 2 : F) + 1) = cotsJet_natScalar 9 ∧
+     sq ((cotsJet_natScalar 9 : F) + 1) = cotsJet_natScalar 100) := by
   have hg_ne : g_s ≠ 0 := ne_of_gt hg
   have h3_ne : (3 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.three_pos
-  have h_cast3 : (m186d_natScalar 2 : F) + 1 = 3 := by
+  have h_cast3 : (cotsJet_natScalar 2 : F) + 1 = 3 := by
     show ((0 + 1) + 1) + 1 = ((1 : F) + 1) + 1
     rw [zero_add]
-  have h_sq3_eq9 : sq (3 : F) = m186d_natScalar 9 := by
+  have h_sq3_eq9 : sq (3 : F) = cotsJet_natScalar 9 := by
     rw [← h_cast3]
     exact (p186e_natCast_mul 3 3).symm
-  have h_sq10_eq100 : sq ((m186d_natScalar 9 : F) + 1) = m186d_natScalar 100 :=
+  have h_sq10_eq100 : sq ((cotsJet_natScalar 9 : F) + 1) = cotsJet_natScalar 100 :=
     (p186e_natCast_mul 10 10).symm
   refine ⟨?_, ?_, ⟨by rw [h_cast3]; exact h_sq3_eq9, h_sq10_eq100⟩⟩
   · intro V_vote h_kcl3
@@ -10509,18 +10509,18 @@ theorem m186_triple_modular_analog_voting_bridge_outlier_fault_attenuation
           rw [h_cancel3, zero_add]
     have h_v3 : V_vote - V_nom = dV_fault / 3 :=
       (NonOrderedField.eq_div_iff_mul_eq h3_ne).mpr h_3err
-    have h_sq3 : sq (V_vote - V_nom) = sq dV_fault / m186d_natScalar 9 := by
+    have h_sq3 : sq (V_vote - V_nom) = sq dV_fault / cotsJet_natScalar 9 := by
       rw [h_v3, ← h_sq3_eq9]
       unfold sq
       exact _root_.AxiomaticCircuits.shared_730_p187h_nof_div_mul_div dV_fault dV_fault h3_ne h3_ne
     exact ⟨h_v3, h_sq3⟩
   · intro N k_fault V_vote h_kclN
-    let denom : F := m186d_natScalar N + 1
+    let denom : F := cotsJet_natScalar N + 1
     have h_denom_pos : (0 : F) < denom := p186h_natCast_succ_pos N
     have h_denom_ne : denom ≠ 0 := ne_of_gt h_denom_pos
     have h_unscaled0 :
         finSum (N + 1)
-          (fun i => m186h_votingBranchSrc N k_fault V_nom dV_fault i - V_vote) = 0 := by
+          (fun i => cotsQuad_votingBranchSrc N k_fault V_nom dV_fault i - V_vote) = 0 := by
       apply NonOrderedField.eq_of_mul_left_cancel hg_ne
       rw [_root_.AxiomaticCircuits.mul_finSum,
           h_kclN,
@@ -10533,13 +10533,13 @@ theorem m186_triple_modular_analog_voting_bridge_outlier_fault_attenuation
         _ = 0 := sub_self V_vote
     have h_split :
         finSum (N + 1)
-          (fun i => m186h_votingBranchSrc N k_fault V_nom dV_fault i - V_vote) =
+          (fun i => cotsQuad_votingBranchSrc N k_fault V_nom dV_fault i - V_vote) =
         denom * (-e) + dV_fault := by
       have h_term : ∀ i : Fin (N + 1),
-          m186h_votingBranchSrc N k_fault V_nom dV_fault i - V_vote =
+          cotsQuad_votingBranchSrc N k_fault V_nom dV_fault i - V_vote =
           (-e) + (if k_fault = i then dV_fault else 0) := by
         intro i
-        unfold m186h_votingBranchSrc
+        unfold cotsQuad_votingBranchSrc
         rw [sub_eq_add_neg, add_assoc V_nom _ (-V_vote),
             add_comm (if k_fault = i then dV_fault else 0) (-V_vote),
             ← add_assoc V_nom (-V_vote) _,
@@ -10689,31 +10689,31 @@ private theorem p186i_complex_rect_im {F : Type u} [OrderedField F] (a b : F) :
 
 /-- Physical bank capacitance `C_k = w_k * C_u` synthesized by placing `w_k` identical
     unit stock MLCCs of capacitance `C_u` in parallel. -/
-def m186i_unitStockCap {F : Type u} [OrderedField F] (w_k C_u : F) : F :=
+def cotsCap_unitStockCap {F : Type u} [OrderedField F] (w_k C_u : F) : F :=
   w_k * C_u
 
 /-- Total top-plate nodal charge of an `N`-bank bottom-plate-switched unit-stock capacitor array
     in direct charge-sharing mode with top-plate-to-ground parasitic capacitance `C_par`:
     `Q_top(vBot, vTop) = ∑_{k < N} (w_k * C_u) * (vTop - vBot_k) + C_par * vTop`. -/
-def m186i_capArrayDirectCharge {F : Type u} [OrderedField F]
+def cotsCap_capArrayDirectCharge {F : Type u} [OrderedField F]
     (N : Nat) (w : Fin N → F) (C_u C_par : F) (vBot : Fin N → F) (vTop : F) : F :=
-  finSum N (fun k => m186i_unitStockCap (w k) C_u * (vTop - vBot k)) + C_par * vTop
+  finSum N (fun k => cotsCap_unitStockCap (w k) C_u * (vTop - vBot k)) + C_par * vTop
 
 /-- Total top-plate nodal charge of an `N`-bank unit-stock capacitor array in virtual-ground
     charge-transfer integration mode into feedback bank `C_fb = w_fb * C_u` in the presence
     of an ARBITRARY nonlinear voltage-dependent top-plate parasitic law `C_par_nl : F → F`:
     `Q_vg(vBot, vTop, vAmp) = ∑_{k < N} (w_k * C_u) * (vTop - vBot_k) + (w_fb * C_u) * (vTop - vAmp) + C_par_nl(vTop) * vTop`. -/
-def m186i_capArrayVirtualGroundCharge {F : Type u} [OrderedField F]
+def cotsCap_capArrayVirtualGroundCharge {F : Type u} [OrderedField F]
     (N : Nat) (w : Fin N → F) (w_fb C_u : F) (C_par_nl : F → F)
     (vBot : Fin N → F) (vTop vAmp : F) : F :=
-  finSum N (fun k => m186i_unitStockCap (w k) C_u * (vTop - vBot k)) +
-    m186i_unitStockCap w_fb C_u * (vTop - vAmp) +
+  finSum N (fun k => cotsCap_unitStockCap (w k) C_u * (vTop - vBot k)) +
+    cotsCap_unitStockCap w_fb C_u * (vTop - vAmp) +
     C_par_nl vTop * vTop
 
 private theorem p186i_direct_charge_reset {F : Type u} [OrderedField F]
     (N : Nat) (w : Fin N → F) (C_u C_par : F) :
-    m186i_capArrayDirectCharge N w C_u C_par (fun _ => 0) 0 = 0 := by
-  unfold m186i_capArrayDirectCharge m186i_unitStockCap
+    cotsCap_capArrayDirectCharge N w C_u C_par (fun _ => 0) 0 = 0 := by
+  unfold cotsCap_capArrayDirectCharge cotsCap_unitStockCap
   have hsum : finSum N (fun k => (w k * C_u) * ((0 : F) - 0)) = 0 := by
     calc finSum N (fun k => (w k * C_u) * ((0 : F) - 0))
       _ = finSum N (fun _ => (0 : F)) :=
@@ -10723,10 +10723,10 @@ private theorem p186i_direct_charge_reset {F : Type u} [OrderedField F]
 
 private theorem p186i_direct_charge_expand {F : Type u} [OrderedField F]
     (N : Nat) (w b : Fin N → F) (C_u C_par V_ref V_out : F) :
-    m186i_capArrayDirectCharge N w C_u C_par (fun k => b k * V_ref) V_out =
+    cotsCap_capArrayDirectCharge N w C_u C_par (fun k => b k * V_ref) V_out =
       (finSum N w * C_u + C_par) * V_out -
         ((finSum N (fun k => w k * b k) * C_u) * V_ref) := by
-  unfold m186i_capArrayDirectCharge m186i_unitStockCap
+  unfold cotsCap_capArrayDirectCharge cotsCap_unitStockCap
   have hterm : ∀ k : Fin N,
       (w k * C_u) * (V_out - b k * V_ref) =
         w k * (C_u * V_out) - (w k * b k) * (C_u * V_ref) := by
@@ -10743,8 +10743,8 @@ private theorem p186i_direct_charge_expand {F : Type u} [OrderedField F]
       rw [_root_.AxiomaticCircuits.shared_954_p186e_finSum_sub]
     _ = ((finSum N w * C_u) * V_out -
           (finSum N (fun k => w k * b k) * C_u) * V_ref) + C_par * V_out := by
-      rw [_root_.AxiomaticCircuits.m69_finSum_mul_right N w (C_u * V_out),
-          _root_.AxiomaticCircuits.m69_finSum_mul_right N (fun k => w k * b k) (C_u * V_ref),
+      rw [_root_.AxiomaticCircuits.walsh_finSum_mul_right N w (C_u * V_out),
+          _root_.AxiomaticCircuits.walsh_finSum_mul_right N (fun k => w k * b k) (C_u * V_ref),
           ← mul_assoc (finSum N w) C_u V_out,
           ← mul_assoc (finSum N (fun k => w k * b k)) C_u V_ref]
     _ = ((finSum N w * C_u) * V_out + C_par * V_out) -
@@ -10756,7 +10756,7 @@ private theorem p186i_direct_charge_expand {F : Type u} [OrderedField F]
           ((finSum N (fun k => w k * b k) * C_u) * V_ref) := by
       rw [← add_mul]
 
-/-- **Theorem 186.41 (`m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_insensitivity`)**:
+/-- **Theorem 186.41 (`cots_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_insensitivity`)**:
     **One-Shot Charge-Redistribution Unit-Stock Capacitor Array DAC & Nonlinear Parasitic Insensitivity**:
     For an `N`-bank bottom-plate-referenced unit-stock capacitor array `C_k = w k * C_u` built from
     identical unit stock capacitance `C_u > 0` (`W_tot = finSum N w > 0`) switched by digital/ratio vector
@@ -10774,32 +10774,32 @@ private theorem p186i_direct_charge_expand {F : Type u} [OrderedField F]
        `Q_final = Q_initial` holds if and only if
        `V_amp = (-(finSum N (fun k => w k * b k)) / w_fb) * V_ref`
        (exact gain `-(finSum N (fun k => w k * b k)) / w_fb`, independent of BOTH `C_u` and `C_par_nl`!). -/
-theorem m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_insensitivity
+theorem cots_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_insensitivity
     {F : Type u} [OrderedField F]
     (N : Nat) (w b : Fin N → F) (C_u C_par w_fb V_ref : F)
     (hCu : (0 : F) < C_u) (hW : (0 : F) < finSum N w)
     (hCpar : (0 : F) ≤ C_par) (hw_fb : (0 : F) < w_fb) :
     let W_tot := finSum N w
     let W_code := finSum N (fun k => w k * b k)
-    (m186i_capArrayDirectCharge N w C_u C_par (fun _ => 0) 0 = 0 ∧
+    (cotsCap_capArrayDirectCharge N w C_u C_par (fun _ => 0) 0 = 0 ∧
       ∀ V_out : F,
-        m186i_capArrayDirectCharge N w C_u C_par (fun k => b k * V_ref) V_out =
-          m186i_capArrayDirectCharge N w C_u C_par (fun _ => 0) 0 ↔
+        cotsCap_capArrayDirectCharge N w C_u C_par (fun k => b k * V_ref) V_out =
+          cotsCap_capArrayDirectCharge N w C_u C_par (fun _ => 0) 0 ↔
         V_out = ((W_code * C_u) / (W_tot * C_u + C_par)) * V_ref) ∧
     ((∀ V_out : F,
-        m186i_capArrayDirectCharge N w C_u 0 (fun k => b k * V_ref) V_out =
-          m186i_capArrayDirectCharge N w C_u 0 (fun _ => 0) 0 ↔
+        cotsCap_capArrayDirectCharge N w C_u 0 (fun k => b k * V_ref) V_out =
+          cotsCap_capArrayDirectCharge N w C_u 0 (fun _ => 0) 0 ↔
         V_out = (W_code / W_tot) * V_ref) ∧
       (∀ (C_u' : F), (0 : F) < C_u' → ∀ V_out : F,
-        m186i_capArrayDirectCharge N w C_u 0 (fun k => b k * V_ref) V_out = 0 ↔
-        m186i_capArrayDirectCharge N w C_u' 0 (fun k => b k * V_ref) V_out = 0)) ∧
+        cotsCap_capArrayDirectCharge N w C_u 0 (fun k => b k * V_ref) V_out = 0 ↔
+        cotsCap_capArrayDirectCharge N w C_u' 0 (fun k => b k * V_ref) V_out = 0)) ∧
     (∀ (C_par_nl : F → F),
       C_par_nl 0 * 0 = 0 ∧
-      m186i_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl (fun _ => 0) 0 0 = 0 ∧
+      cotsCap_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl (fun _ => 0) 0 0 = 0 ∧
       (∀ V_amp : F,
-        m186i_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl
+        cotsCap_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl
           (fun k => b k * V_ref) 0 V_amp =
-        m186i_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl (fun _ => 0) 0 0 ↔
+        cotsCap_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl (fun _ => 0) 0 0 ↔
         V_amp = ((-W_code) / w_fb) * V_ref)) := by
   intro W_tot W_code
   have hCu_ne : C_u ≠ 0 := ne_of_gt hCu
@@ -10808,15 +10808,15 @@ theorem m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_
   have hDen_pos : (0 : F) < W_tot * C_u + C_par := add_pos_of_pos_of_nonneg hWCu_pos hCpar
   have hDen_ne : W_tot * C_u + C_par ≠ 0 := ne_of_gt hDen_pos
   have h_gen : ∀ (Cp : F), W_tot * C_u + Cp ≠ 0 → ∀ V_out : F,
-      m186i_capArrayDirectCharge N w C_u Cp (fun k => b k * V_ref) V_out =
-        m186i_capArrayDirectCharge N w C_u Cp (fun _ => 0) 0 ↔
+      cotsCap_capArrayDirectCharge N w C_u Cp (fun k => b k * V_ref) V_out =
+        cotsCap_capArrayDirectCharge N w C_u Cp (fun _ => 0) 0 ↔
       V_out = ((W_code * C_u) / (W_tot * C_u + Cp)) * V_ref := by
     intro Cp hCp_ne V_out
     have hexp := p186i_direct_charge_expand N w b C_u Cp V_ref V_out
     have hrst := p186i_direct_charge_reset N w C_u Cp
     have h1 :
-        m186i_capArrayDirectCharge N w C_u Cp (fun k => b k * V_ref) V_out =
-          m186i_capArrayDirectCharge N w C_u Cp (fun _ => 0) 0 ↔
+        cotsCap_capArrayDirectCharge N w C_u Cp (fun k => b k * V_ref) V_out =
+          cotsCap_capArrayDirectCharge N w C_u Cp (fun _ => 0) 0 ↔
         (W_tot * C_u + Cp) * V_out - ((W_code * C_u) * V_ref) = 0 := by
       constructor
       · intro h
@@ -10843,8 +10843,8 @@ theorem m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_
         exact (NonOrderedField.eq_div_iff_mul_eq hCp_ne).mp hv
     exact _root_.AxiomaticCircuits.shared_259_p186i_iff_trans h1 (_root_.AxiomaticCircuits.shared_259_p186i_iff_trans h2 h3)
   have h_cpar0 : ∀ (Cu1 : F), (0 : F) < Cu1 → ∀ V_out : F,
-      m186i_capArrayDirectCharge N w Cu1 0 (fun k => b k * V_ref) V_out =
-        m186i_capArrayDirectCharge N w Cu1 0 (fun _ => 0) 0 ↔
+      cotsCap_capArrayDirectCharge N w Cu1 0 (fun k => b k * V_ref) V_out =
+        cotsCap_capArrayDirectCharge N w Cu1 0 (fun _ => 0) 0 ↔
       V_out = (W_code / W_tot) * V_ref := by
     intro Cu1 hCu1 V_out
     have hCu1_ne : Cu1 ≠ 0 := ne_of_gt hCu1
@@ -10887,8 +10887,8 @@ theorem m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_
   · intro C_par_nl
     have h_par0 : C_par_nl 0 * 0 = 0 := mul_zero (C_par_nl 0)
     have h_vg_rst :
-        m186i_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl (fun _ => 0) 0 0 = 0 := by
-      unfold m186i_capArrayVirtualGroundCharge m186i_unitStockCap
+        cotsCap_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl (fun _ => 0) 0 0 = 0 := by
+      unfold cotsCap_capArrayVirtualGroundCharge cotsCap_unitStockCap
       have hs0 : finSum N (fun k => (w k * C_u) * ((0 : F) - 0)) = 0 := by
         calc finSum N (fun k => (w k * C_u) * ((0 : F) - 0))
           _ = finSum N (fun _ => (0 : F)) :=
@@ -10899,10 +10899,10 @@ theorem m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_
     intro V_amp
     have hw_fb_ne : w_fb ≠ 0 := ne_of_gt hw_fb
     have h_vg_exp :
-        m186i_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl
+        cotsCap_capArrayVirtualGroundCharge N w w_fb C_u C_par_nl
           (fun k => b k * V_ref) 0 V_amp =
         -((W_code * V_ref + w_fb * V_amp) * C_u) := by
-      unfold m186i_capArrayVirtualGroundCharge m186i_unitStockCap
+      unfold cotsCap_capArrayVirtualGroundCharge cotsCap_unitStockCap
       have hsum_vg :
           finSum N (fun k => (w k * C_u) * ((0 : F) - b k * V_ref)) =
           -((W_code * V_ref) * C_u) := by
@@ -10919,7 +10919,7 @@ theorem m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_
                 finSum N (fun k => (w k * b k) * (V_ref * C_u)) :=
             _root_.AxiomaticCircuits.shared_954_p186e_finSum_sub N _ _
           _ = (0 : F) - (W_code * (V_ref * C_u)) := by
-            rw [_root_.AxiomaticCircuits.shared_127_p186i_finSum_zero, _root_.AxiomaticCircuits.m69_finSum_mul_right]
+            rw [_root_.AxiomaticCircuits.shared_127_p186i_finSum_zero, _root_.AxiomaticCircuits.walsh_finSum_mul_right]
           _ = -((W_code * V_ref) * C_u) := by
             rw [_root_.AxiomaticCircuits.NonOrderedField.zero_sub, mul_assoc W_code V_ref C_u]
       have hfb_vg : (w_fb * C_u) * ((0 : F) - V_amp) = -((w_fb * V_amp) * C_u) := by
@@ -10957,18 +10957,18 @@ theorem m186_charge_redistribution_unit_capacitor_array_exact_dac_and_parasitic_
 
 /-- Shunt capacitance of the Single-SKU Twin-T low-pass T-branch formed by placing
     2 identical stock capacitors `C_s` in parallel (`C_s + C_s = 2 * C_s`). -/
-def m186i_twinTLowShuntCap {F : Type u} [OrderedField F] (C_s : F) : F :=
+def cotsCap_twinTLowShuntCap {F : Type u} [OrderedField F] (C_s : F) : F :=
   C_s + C_s
 
 /-- Shunt resistance of the Single-SKU Twin-T high-pass T-branch formed by placing
     2 identical stock resistors `R_s` in parallel (`(R_s * R_s) / (R_s + R_s) = R_s / 2`). -/
-def m186i_twinTHighShuntRes {F : Type u} [OrderedField F] (R_s : F) : F :=
+def cotsCap_twinTHighShuntRes {F : Type u} [OrderedField F] (R_s : F) : F :=
   (R_s * R_s) / (R_s + R_s)
 
 /-- Exact nodal KCL of the Single-SKU Twin-T low-pass T-branch (`R_s` — shunt `2 * C_s` — `R_s`)
     over `ComplexExt F` at angular frequency `ω`, relating `(V_in, V_mid_low, V_out)` and
     branch output current `I_out_low` entering the output node. -/
-def m186i_twinTLowPassKCL {F : Type u} [OrderedField F]
+def cotsCap_twinTLowPassKCL {F : Type u} [OrderedField F]
     (R_s C_s ω : F) (V_in V_mid_low V_out I_out_low : ComplexExt F) : Prop :=
   ((V_mid_low - V_in) / ComplexExt.ofReal R_s +
     (ComplexExt.I * ComplexExt.ofReal (ω * (2 * C_s))) * V_mid_low +
@@ -10978,7 +10978,7 @@ def m186i_twinTLowPassKCL {F : Type u} [OrderedField F]
 /-- Exact nodal KCL of the Single-SKU Twin-T high-pass T-branch (`C_s` — shunt `R_s / 2` — `C_s`)
     over `ComplexExt F` at angular frequency `ω`, relating `(V_in, V_mid_high, V_out)` and
     branch output current `I_out_high` entering the output node. -/
-def m186i_twinTHighPassKCL {F : Type u} [OrderedField F]
+def cotsCap_twinTHighPassKCL {F : Type u} [OrderedField F]
     (R_s C_s ω : F) (V_in V_mid_high V_out I_out_high : ComplexExt F) : Prop :=
   ((ComplexExt.I * ComplexExt.ofReal (ω * C_s)) * (V_mid_high - V_in) +
     ComplexExt.ofReal (1 / (R_s / 2)) * V_mid_high +
@@ -10986,11 +10986,11 @@ def m186i_twinTHighPassKCL {F : Type u} [OrderedField F]
   (I_out_high = (ComplexExt.I * ComplexExt.ofReal (ω * C_s)) * (V_mid_high - V_out))
 
 /-- Short-circuit forward transfer admittance `Y21_low(ω0)` of the low-pass T-branch at `ω0`. -/
-def m186i_twinTY21Low {F : Type u} [OrderedField F] (R_s : F) : ComplexExt F :=
+def cotsCap_twinTY21Low {F : Type u} [OrderedField F] (R_s : F) : ComplexExt F :=
   ComplexExt.one / (ComplexExt.ofReal (2 * R_s) * (ComplexExt.one + ComplexExt.I))
 
 /-- Short-circuit forward transfer admittance `Y21_high(ω0)` of the high-pass T-branch at `ω0`. -/
-def m186i_twinTY21High {F : Type u} [OrderedField F] (R_s : F) : ComplexExt F :=
+def cotsCap_twinTY21High {F : Type u} [OrderedField F] (R_s : F) : ComplexExt F :=
   (ComplexExt.I * ComplexExt.I) / (ComplexExt.ofReal (2 * R_s) * (ComplexExt.one + ComplexExt.I))
 
 private theorem p186i_twin_low_rearrange {F : Type u} [OrderedField F]
@@ -11064,7 +11064,7 @@ private theorem p186i_twin_high_rearrange {F : Type u} [OrderedField F]
       ← NonOrderedField.sub_def (ComplexExt.I * vm) (ComplexExt.I * vin),
       ← _root_.AxiomaticCircuits.NonOrderedField.mul_sub ComplexExt.I vm vin]
 
-/-- **Theorem 186.42 (`m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis`)**:
+/-- **Theorem 186.42 (`cots_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis`)**:
     **Single-SKU Twin-T Passive RC Exact `0`-Transmission Notch Filter Synthesis (`3 × R_s + 3 × C_s`)**:
     Using ONLY a single resistor SKU `R_s > 0` (3 copies) and a single capacitor SKU `C_s > 0` (3 copies)
     at the natural stock frequency `ω0` satisfying `ω0 * R_s * C_s = 1`:
@@ -11078,30 +11078,30 @@ private theorem p186i_twin_high_rearrange {F : Type u} [OrderedField F]
        `Y21_low + Y21_high = ComplexExt.zero` identically, AND for EVERY input phasor `V_in : ComplexExt F`,
        the full 2-branch open-circuit nodal KCL system (`I_out_low + I_out_high = ComplexExt.zero`)
        admits an exact internal solution and uniquely forces `V_out = ComplexExt.zero`! -/
-theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
+theorem cots_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
     {F : Type u} [OrderedField F]
     (R_s C_s ω0 : F)
     (hR : (0 : F) < R_s) (hC : (0 : F) < C_s) (hω0 : ω0 * R_s * C_s = 1) :
-    (m186i_twinTLowShuntCap C_s = 2 * C_s ∧
-      m186i_twinTHighShuntRes R_s = R_s / 2 ∧
+    (cotsCap_twinTLowShuntCap C_s = 2 * C_s ∧
+      cotsCap_twinTHighShuntRes R_s = R_s / 2 ∧
       ω0 = 1 / (R_s * C_s)) ∧
     (∀ (V_in V_mid_low V_mid_high I_low I_high : ComplexExt F),
-      m186i_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low ComplexExt.zero I_low →
-      m186i_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high ComplexExt.zero I_high →
+      cotsCap_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low ComplexExt.zero I_low →
+      cotsCap_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high ComplexExt.zero I_high →
       I_low = V_in / (ComplexExt.ofReal (2 * R_s) * (ComplexExt.one + ComplexExt.I)) ∧
-      I_low = m186i_twinTY21Low R_s * V_in ∧
-      I_high = m186i_twinTY21High R_s * V_in ∧
-      m186i_twinTY21High R_s = - m186i_twinTY21Low R_s ∧
+      I_low = cotsCap_twinTY21Low R_s * V_in ∧
+      I_high = cotsCap_twinTY21High R_s * V_in ∧
+      cotsCap_twinTY21High R_s = - cotsCap_twinTY21Low R_s ∧
       I_high = - I_low) ∧
-    (m186i_twinTY21Low R_s + m186i_twinTY21High R_s = ComplexExt.zero ∧
+    (cotsCap_twinTY21Low R_s + cotsCap_twinTY21High R_s = ComplexExt.zero ∧
       (∀ (V_in : ComplexExt F),
         ∃ (V_mid_low V_mid_high I_low I_high : ComplexExt F),
-          m186i_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low ComplexExt.zero I_low ∧
-          m186i_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high ComplexExt.zero I_high ∧
+          cotsCap_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low ComplexExt.zero I_low ∧
+          cotsCap_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high ComplexExt.zero I_high ∧
           I_low + I_high = ComplexExt.zero) ∧
       (∀ (V_in V_mid_low V_mid_high V_out I_out_low I_out_high : ComplexExt F),
-        m186i_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low V_out I_out_low →
-        m186i_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high V_out I_out_high →
+        cotsCap_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low V_out I_out_low →
+        cotsCap_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high V_out I_out_high →
         I_out_low + I_out_high = ComplexExt.zero →
         V_out = ComplexExt.zero)) := by
   have hR_ne : R_s ≠ 0 := ne_of_gt hR
@@ -11111,9 +11111,9 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
     intro x
     show x + x = ((1 : F) + 1) * x
     rw [add_mul, one_mul]
-  have h_cap_par : m186i_twinTLowShuntCap C_s = 2 * C_s := h_double C_s
-  have h_res_par : m186i_twinTHighShuntRes R_s = R_s / 2 := by
-    unfold m186i_twinTHighShuntRes
+  have h_cap_par : cotsCap_twinTLowShuntCap C_s = 2 * C_s := h_double C_s
+  have h_res_par : cotsCap_twinTHighShuntRes R_s = R_s / 2 := by
+    unfold cotsCap_twinTHighShuntRes
     rw [h_double R_s]
     exact (fun {_dx0} [_dx1 : _] _dx2 {_dx3} {_dx4} _dx5 _dx6 => @_root_.AxiomaticCircuits.shared_634_p177g2_nof_mul_div_mul_right _dx0 _dx1 _dx2 _dx3 _dx4 _dx5 _dx6) R_s _root_.AxiomaticCircuits.two_ne_zero hR_ne
   have h_omega0_eq : ω0 = 1 / (R_s * C_s) := by
@@ -11171,7 +11171,7 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
       _ = ComplexExt.ofReal (2 : F) * ComplexExt.I := by
         rw [← ComplexExt.ofReal_mul, h_w2Cs_Rs]
   have h_low_rel : ∀ (V_in V_mid_low V_out I_out_low : ComplexExt F),
-      m186i_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low V_out I_out_low →
+      cotsCap_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low V_out I_out_low →
       (ComplexExt.ofReal (2 * R_s) * (ComplexExt.one + ComplexExt.I)) * I_out_low =
         (V_in + V_out) -
           (ComplexExt.ofReal (2 : F) * (ComplexExt.one + ComplexExt.I)) * V_out := by
@@ -11213,7 +11213,7 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
             (ComplexExt.ofReal (2 : F) * (ComplexExt.one + ComplexExt.I)) * V_out := by
         rw [_root_.AxiomaticCircuits.NonOrderedField.mul_sub, h_vmid]
   have h_high_rel : ∀ (V_in V_mid_high V_out I_out_high : ComplexExt F),
-      m186i_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high V_out I_out_high →
+      cotsCap_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high V_out I_out_high →
       (ComplexExt.ofReal (2 * R_s) * (ComplexExt.one + ComplexExt.I)) * I_out_high =
         (ComplexExt.I * ComplexExt.I) * (V_in + V_out) -
           (ComplexExt.I * (ComplexExt.ofReal (2 : F) * (ComplexExt.one + ComplexExt.I))) * V_out := by
@@ -11266,11 +11266,11 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
             ← NonOrderedField.mul_assoc ComplexExt.I ComplexExt.I (V_in + V_out),
             ← NonOrderedField.mul_assoc ComplexExt.I
               (ComplexExt.ofReal (2 : F) * (ComplexExt.one + ComplexExt.I)) V_out]
-  have hY_neg : m186i_twinTY21High R_s = - m186i_twinTY21Low R_s := by
-    unfold m186i_twinTY21High m186i_twinTY21Low
+  have hY_neg : cotsCap_twinTY21High R_s = - cotsCap_twinTY21Low R_s := by
+    unfold cotsCap_twinTY21High cotsCap_twinTY21Low
     rw [_root_.AxiomaticCircuits.ComplexExt.I_mul_I]
     exact _root_.AxiomaticCircuits.shared_146_p186i_nof_neg_div ComplexExt.one _
-  have hY_sum : m186i_twinTY21Low R_s + m186i_twinTY21High R_s = ComplexExt.zero := by
+  have hY_sum : cotsCap_twinTY21Low R_s + cotsCap_twinTY21High R_s = ComplexExt.zero := by
     rw [hY_neg]
     exact _root_.AxiomaticCircuits.ComplexExt.add_neg_cancel _
   refine ⟨⟨h_cap_par, h_res_par, h_omega0_eq⟩, ?_, ⟨hY_sum, ?_, ?_⟩⟩
@@ -11282,12 +11282,12 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
     have hI_low :
         I_low = V_in / (ComplexExt.ofReal (2 * R_s) * (ComplexExt.one + ComplexExt.I)) :=
       (NonOrderedField.eq_div_iff_mul_eq hDen_ne).mpr hL
-    have hI_low_Y : I_low = m186i_twinTY21Low R_s * V_in := by
-      unfold m186i_twinTY21Low
+    have hI_low_Y : I_low = cotsCap_twinTY21Low R_s * V_in := by
+      unfold cotsCap_twinTY21Low
       rw [_root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq, _root_.AxiomaticCircuits.ComplexExt.one_mul]
       exact hI_low
-    have hI_high_Y : I_high = m186i_twinTY21High R_s * V_in := by
-      unfold m186i_twinTY21High
+    have hI_high_Y : I_high = cotsCap_twinTY21High R_s * V_in := by
+      unfold cotsCap_twinTY21High
       rw [_root_.AxiomaticCircuits.shared_955_p185n_nof_div_mul_eq]
       exact (NonOrderedField.eq_div_iff_mul_eq hDen_ne).mpr hH
     have hI_high_neg : I_high = - I_low := by
@@ -11303,7 +11303,7 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
       NonOrderedField.mul_div_cancel_left V_in h2_1I_ne
     have hVm_high : D2 * V_mid_high = ComplexExt.I * V_in :=
       NonOrderedField.mul_div_cancel_left (ComplexExt.I * V_in) h2_1I_ne
-    have hKCL_low : m186i_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low ComplexExt.zero I_low := by
+    have hKCL_low : cotsCap_twinTLowPassKCL R_s C_s ω0 V_in V_mid_low ComplexExt.zero I_low := by
       refine ⟨?_, rfl⟩
       apply NonOrderedField.eq_of_mul_left_cancel hRsC_ne
       rw [_root_.AxiomaticCircuits.ComplexExt.mul_zero, NonOrderedField.left_distrib, NonOrderedField.left_distrib,
@@ -11316,7 +11316,7 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
           _root_.AxiomaticCircuits.ComplexExt.add_zero]
       show D2 * V_mid_low - V_in = ComplexExt.zero
       rw [hVm_low, _root_.AxiomaticCircuits.ComplexExt.sub_self]
-    have hKCL_high : m186i_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high ComplexExt.zero I_high := by
+    have hKCL_high : cotsCap_twinTHighPassKCL R_s C_s ω0 V_in V_mid_high ComplexExt.zero I_high := by
       refine ⟨?_, rfl⟩
       apply NonOrderedField.eq_of_mul_left_cancel hRsC_ne
       rw [_root_.AxiomaticCircuits.ComplexExt.mul_zero, NonOrderedField.left_distrib, NonOrderedField.left_distrib,
@@ -11382,7 +11382,7 @@ theorem m186_twin_t_single_sku_rc_notch_exact_zero_transmission_synthesis
     (generalized to feedback resistors `R_f1`, `R_f2` and shared gain resistor `R_g'`):
     virtual shorts place the two inverting inputs at `V_p` and `V_n`, so current `(V_p - V_n) / R_g'`
     flows from `R_f1` through `R_g'` into `R_f2`. -/
-def m186i_instAmpInputStageKCL {F : Type u} [OrderedField F]
+def cotsCap_instAmpInputStageKCL {F : Type u} [OrderedField F]
     (R_f1 R_f2 R_g' V_p V_n V_out1 V_out2 : F) : Prop :=
   ((V_out1 - V_p) / R_f1 = (V_p - V_n) / R_g') ∧
   ((V_out2 - V_n) / R_f2 = (V_n - V_p) / R_g')
@@ -11391,7 +11391,7 @@ def m186i_instAmpInputStageKCL {F : Type u} [OrderedField F]
     (built from 4 identical copies of a single resistor SKU `R_u`, with virtual-short node `V_sub`):
     non-inverting `R_u : R_u` divider from `V_out1` to ground + inverting `R_u : R_u` summer from
     `V_out2` to `V_diff`. -/
-def m186i_instAmpUnitSubtractorKCL {F : Type u} [OrderedField F]
+def cotsCap_instAmpUnitSubtractorKCL {F : Type u} [OrderedField F]
     (R_u V_out1 V_out2 V_sub V_diff : F) : Prop :=
   ((V_sub - V_out1) / R_u + V_sub / R_u = 0) ∧
   ((V_sub - V_out2) / R_u + (V_sub - V_diff) / R_u = 0)
@@ -11420,7 +11420,7 @@ private theorem p186i_inst_rail_solve {F : Type u} [OrderedField F]
 
 private theorem p186i_inst_subtractor_solve {F : Type u} [OrderedField F]
     {R_u : F} (hRu : R_u ≠ 0) (V_out1 V_out2 V_sub V_diff : F)
-    (hsub : m186i_instAmpUnitSubtractorKCL R_u V_out1 V_out2 V_sub V_diff) :
+    (hsub : cotsCap_instAmpUnitSubtractorKCL R_u V_out1 V_out2 V_sub V_diff) :
     V_diff = V_out1 - V_out2 := by
   have h1 : (V_sub - V_out1) + V_sub = 0 := by
     calc (V_sub - V_out1) + V_sub
@@ -11455,7 +11455,7 @@ private theorem p186i_inst_subtractor_solve {F : Type u} [OrderedField F]
   rw [hsum, sub_eq_add_neg, add_comm V_out1 (-V_out2),
       ← add_assoc V_out2 (-V_out2) V_out1, add_neg_cancel, zero_add]
 
-/-- **Theorem 186.43 (`m186_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor_tolerance`)**:
+/-- **Theorem 186.43 (`cots_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor_tolerance`)**:
     **Three-Op-Amp Instrumentation Bridge Gain-From-One-Resistor & Complete CMRR Invariance to Input Tolerances**:
     From exact nodal KCL of the 2-op-amp differential input instrumentation stage (`R_f > 0`, `R_g > 0`)
     followed by the 4-resistor single-SKU (`R_u > 0`) difference subtractor:
@@ -11471,14 +11471,14 @@ private theorem p186i_inst_subtractor_solve {F : Type u} [OrderedField F]
        at exact unity gain (`(1 + R_fi / (R_g + δ_g)) * V_cm - (R_fi / (R_g + δ_g)) * V_cm = V_cm`),
        and nodal KCL forces `V_out1 = V_cm`, `V_out2 = V_cm`, `V_out1 - V_out2 = 0`, and `V_diff = 0`
        identically — proving input-stage resistor tolerances have ZERO effect on CMRR! -/
-theorem m186_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor_tolerance
+theorem cots_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor_tolerance
     {F : Type u} [OrderedField F]
     (R_f R_g R_u : F)
     (hRf : (0 : F) < R_f) (hRg : (0 : F) < R_g) (hRu : (0 : F) < R_u) :
     ((1 : F) < 1 + (2 * R_f) / R_g ∧
       ∀ (V_p V_n V_out1 V_out2 V_sub V_diff : F),
-        m186i_instAmpInputStageKCL R_f R_f R_g V_p V_n V_out1 V_out2 →
-        m186i_instAmpUnitSubtractorKCL R_u V_out1 V_out2 V_sub V_diff →
+        cotsCap_instAmpInputStageKCL R_f R_f R_g V_p V_n V_out1 V_out2 →
+        cotsCap_instAmpUnitSubtractorKCL R_u V_out1 V_out2 V_sub V_diff →
         V_out1 = (1 + R_f / R_g) * V_p - (R_f / R_g) * V_n ∧
         V_out2 = (1 + R_f / R_g) * V_n - (R_f / R_g) * V_p ∧
         V_diff = V_out1 - V_out2 ∧
@@ -11488,8 +11488,8 @@ theorem m186_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor
         (1 + R_f2 / (R_g + δ_g)) * V_cm - (R_f2 / (R_g + δ_g)) * V_cm = V_cm) ∧
       (R_f1 ≠ 0 → R_f2 ≠ 0 →
         ∀ (V_out1 V_out2 V_sub V_diff : F),
-          m186i_instAmpInputStageKCL R_f1 R_f2 (R_g + δ_g) V_cm V_cm V_out1 V_out2 →
-          m186i_instAmpUnitSubtractorKCL R_u V_out1 V_out2 V_sub V_diff →
+          cotsCap_instAmpInputStageKCL R_f1 R_f2 (R_g + δ_g) V_cm V_cm V_out1 V_out2 →
+          cotsCap_instAmpUnitSubtractorKCL R_u V_out1 V_out2 V_sub V_diff →
           V_out1 = V_cm ∧ V_out2 = V_cm ∧ V_out1 - V_out2 = 0 ∧ V_diff = 0)) := by
   have hRf_ne : R_f ≠ 0 := ne_of_gt hRf
   have hRu_ne : R_u ≠ 0 := ne_of_gt hRu
@@ -11547,25 +11547,25 @@ theorem m186_three_opamp_instrumentation_bridge_cmrr_invariance_to_gain_resistor
 /-! ### Theorem 186.44: Equal-Component Single-SKU Sallen–Key One-Shot Synthesis -/
 
 /-- Non-inverting stock resistor-ratio gain `K_gain = 1 + R_b / R_a` of a Sallen–Key stage. -/
-def m186i_sallenKeyGain {F : Type u} [OrderedField F] (R_a R_b : F) : F :=
+def cotsCap_sallenKeyGain {F : Type u} [OrderedField F] (R_a R_b : F) : F :=
   1 + R_b / R_a
 
 /-- Natural cutoff angular frequency `ω0 = 1 / (R_s * C_s)` of an equal-component
     single-SKU (`R_1 = R_2 = R_s`, `C_1 = C_2 = C_s`) Sallen–Key filter. -/
-def m186i_sallenKeyOmega0 {F : Type u} [OrderedField F] (R_s C_s : F) : F :=
+def cotsCap_sallenKeyOmega0 {F : Type u} [OrderedField F] (R_s C_s : F) : F :=
   1 / (R_s * C_s)
 
 /-- Quality factor `Q = 1 / (3 - K_gain)` of an equal-component Sallen–Key filter. -/
-def m186i_sallenKeyQ {F : Type u} [OrderedField F] (K_gain : F) : F :=
+def cotsCap_sallenKeyQ {F : Type u} [OrderedField F] (K_gain : F) : F :=
   1 / (3 - K_gain)
 
 /-- Scalar Laplace denominator polynomial `D(s) = (τ * s)² + (3 - K_gain) * (τ * s) + 1`. -/
-def m186i_sallenKeyDenom {F : Type u} [OrderedField F] (τ K_gain s : F) : F :=
+def cotsCap_sallenKeyDenom {F : Type u} [OrderedField F] (τ K_gain s : F) : F :=
   sq (τ * s) + (3 - K_gain) * (τ * s) + 1
 
 /-- Complex Laplace denominator polynomial `D_ℂ(s) = (τ * s)² + (3 - K_gain) * (τ * s) + 1`
     over `ComplexExt F`. -/
-def m186i_sallenKeyComplexDenom {F : Type u} [OrderedField F]
+def cotsCap_sallenKeyComplexDenom {F : Type u} [OrderedField F]
     (τ K_gain : F) (s : ComplexExt F) : ComplexExt F :=
   NonOrderedField.sq (ComplexExt.ofReal τ * s) +
     ComplexExt.ofReal (3 - K_gain) * (ComplexExt.ofReal τ * s) +
@@ -11576,7 +11576,7 @@ def m186i_sallenKeyComplexDenom {F : Type u} [OrderedField F]
     - Node 1 KCL: `(V_1 - V_in) / R_s + (V_1 - V_2) / R_s + (C_s * s) * (V_1 - V_out) = 0`,
     - Node 2 KCL: `(V_2 - V_1) / R_s + (C_s * s) * V_2 = 0`,
     - Non-inverting gain divider KCL at `V_minus = V_2`: `R_b * V_2 + R_a * (V_2 - V_out) = 0`. -/
-def m186i_sallenKeyNodalKCL {F : Type u} [OrderedField F]
+def cotsCap_sallenKeyNodalKCL {F : Type u} [OrderedField F]
     (R_s C_s R_a R_b s V_in V_1 V_2 V_out : F) : Prop :=
   ((V_1 - V_in) / R_s + (V_1 - V_2) / R_s + (C_s * s) * (V_1 - V_out) = 0) ∧
   ((V_2 - V_1) / R_s + (C_s * s) * V_2 = 0) ∧
@@ -11624,7 +11624,7 @@ private theorem p186i_sk_poly_id {F : Type u} [OrderedField F]
           ← sub_eq_add_neg ((1 + x) * V_2) V_in,
           mul_assoc x ((1 - K_gain) + x) V_2]
 
-/-- **Theorem 186.44 (`m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis`)**:
+/-- **Theorem 186.44 (`cots_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis`)**:
     **Equal-Component (`R_1 = R_2 = R_s`, `C_1 = C_2 = C_s`) Single-SKU Sallen–Key One-Shot `(ω0, Q)` Synthesis**:
     For single resistor SKU `R_s > 0`, single capacitor SKU `C_s > 0` (`τ = R_s * C_s > 0`), and
     non-inverting stock divider `R_a > 0`, `R_b : F` (`K_gain = 1 + R_b / R_a`):
@@ -11641,22 +11641,22 @@ private theorem p186i_sk_poly_id {F : Type u} [OrderedField F]
          throughout the entire closed complex right half-plane (`∀ s : ComplexExt F, 0 ≤ s.re → D_ℂ(s) ≠ 0`);
        - At `s = i * ω0` over `ComplexExt F`, `D_ℂ(i * ω0) = ofReal (3 - K_gain) * I`, and whenever
          `K_gain ≠ 3`, `ComplexExt.normSq (one / D_ℂ(i * ω0)) = 1 / sq (3 - K_gain) = sq Q`! -/
-theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
+theorem cots_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
     {F : Type u} [OrderedField F]
     (R_s C_s R_a R_b : F)
     (hRs : (0 : F) < R_s) (hCs : (0 : F) < C_s) (hRa : (0 : F) < R_a) :
     let τ := R_s * C_s
-    let K_gain := m186i_sallenKeyGain R_a R_b
-    let ω0 := m186i_sallenKeyOmega0 R_s C_s
-    let Q := m186i_sallenKeyQ K_gain
+    let K_gain := cotsCap_sallenKeyGain R_a R_b
+    let ω0 := cotsCap_sallenKeyOmega0 R_s C_s
+    let Q := cotsCap_sallenKeyQ K_gain
     ((0 : F) < τ ∧ τ * ω0 = 1) ∧
     ((∀ (s V_in V_1 V_2 V_out : F),
-        m186i_sallenKeyNodalKCL R_s C_s R_a R_b s V_in V_1 V_2 V_out →
+        cotsCap_sallenKeyNodalKCL R_s C_s R_a R_b s V_in V_1 V_2 V_out →
         V_out = K_gain * V_2 ∧
-        m186i_sallenKeyDenom τ K_gain s * V_2 = V_in ∧
-        m186i_sallenKeyDenom τ K_gain s * V_out = K_gain * V_in) ∧
+        cotsCap_sallenKeyDenom τ K_gain s * V_2 = V_in ∧
+        cotsCap_sallenKeyDenom τ K_gain s * V_out = K_gain * V_in) ∧
       (K_gain ≠ 3 → ∀ s : F,
-        m186i_sallenKeyDenom τ K_gain s = sq (s / ω0) + (1 / Q) * (s / ω0) + 1)) ∧
+        cotsCap_sallenKeyDenom τ K_gain s = sq (s / ω0) + (1 / Q) * (s / ω0) + 1)) ∧
     (((∀ R_u : F, (0 : F) < R_u → R_u / (2 * R_u) = (1 : F) / 2) ∧
       (R_b / R_a = (1 : F) / 2 → K_gain = (3 : F) / 2 ∧ Q = (2 : F) / 3)) ∧
       ((R_b < 2 * R_a ↔ K_gain < 3) ∧
@@ -11664,13 +11664,13 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
         (K_gain < 3 →
           (0 : F) < Q ∧
           ∀ s : ComplexExt F, (0 : F) ≤ s.re →
-            m186i_sallenKeyComplexDenom τ K_gain s ≠ ComplexExt.zero)) ∧
-      (m186i_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0) =
+            cotsCap_sallenKeyComplexDenom τ K_gain s ≠ ComplexExt.zero)) ∧
+      (cotsCap_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0) =
         ComplexExt.ofReal (3 - K_gain) * ComplexExt.I ∧
         (K_gain ≠ 3 →
           ComplexExt.normSq
             (ComplexExt.one /
-              m186i_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0)) =
+              cotsCap_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0)) =
             1 / sq (3 - K_gain) ∧
           (1 : F) / sq (3 - K_gain) = sq Q))) := by
   intro τ K_gain ω0 Q
@@ -11728,9 +11728,9 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
           rw [← mul_add, ← mul_add]
         _ = R_s * 0 := by rw [hkcl1]
         _ = 0 := mul_zero R_s
-    have h_v2_eq : m186i_sallenKeyDenom τ K_gain s * V_2 = V_in := by
+    have h_v2_eq : cotsCap_sallenKeyDenom τ K_gain s * V_2 = V_in := by
       apply NonOrderedField.sub_eq_zero_iff.mp
-      unfold m186i_sallenKeyDenom sq
+      unfold cotsCap_sallenKeyDenom sq
       let x := τ * s
       have hv1_sub_v2 : V_1 - V_2 = x * V_2 := by
         rw [hv_1, add_mul, one_mul, sub_eq_add_neg, add_comm V_2 (x * V_2),
@@ -11741,11 +11741,11 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
             ← sub_eq_add_neg 1 K_gain]
       rw [p186i_sk_poly_id x K_gain V_2 V_in, ← hv_1, ← hv1_sub_v2, ← hv1_sub_vout]
       exact hm1
-    have h_vout_eq : m186i_sallenKeyDenom τ K_gain s * V_out = K_gain * V_in := by
-      calc m186i_sallenKeyDenom τ K_gain s * V_out
-        _ = m186i_sallenKeyDenom τ K_gain s * (K_gain * V_2) := by rw [hv_out]
-        _ = K_gain * (m186i_sallenKeyDenom τ K_gain s * V_2) := by
-          rw [← mul_assoc, mul_comm (m186i_sallenKeyDenom τ K_gain s) K_gain, mul_assoc]
+    have h_vout_eq : cotsCap_sallenKeyDenom τ K_gain s * V_out = K_gain * V_in := by
+      calc cotsCap_sallenKeyDenom τ K_gain s * V_out
+        _ = cotsCap_sallenKeyDenom τ K_gain s * (K_gain * V_2) := by rw [hv_out]
+        _ = K_gain * (cotsCap_sallenKeyDenom τ K_gain s * V_2) := by
+          rw [← mul_assoc, mul_comm (cotsCap_sallenKeyDenom τ K_gain s) K_gain, mul_assoc]
         _ = K_gain * V_in := by rw [h_v2_eq]
     exact ⟨hv_out, h_v2_eq, h_vout_eq⟩
   · intro hK_ne s
@@ -11756,13 +11756,13 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
       apply (NonOrderedField.eq_div_iff_mul_eq hω0_ne).mpr
       rw [← mul_assoc ω0 τ s, mul_comm ω0 τ, hτω0, one_mul]
     have h_1Q : 3 - K_gain = 1 / Q := by
-      unfold Q m186i_sallenKeyQ
+      unfold Q cotsCap_sallenKeyQ
       rw [p186i_nof_div_div_eq_mul_div 1 NonOrderedField.one_ne_zero h3K_ne, one_mul]
       calc 3 - K_gain
         _ = ((3 - K_gain) * 1) / 1 :=
           (NonOrderedField.mul_div_cancel_right (3 - K_gain) NonOrderedField.one_ne_zero).symm
         _ = (3 - K_gain) / 1 := by rw [mul_one]
-    unfold m186i_sallenKeyDenom
+    unfold cotsCap_sallenKeyDenom
     rw [h_ts, h_1Q]
   · intro R_u hRu
     have hRu_ne : R_u ≠ 0 := ne_of_gt hRu
@@ -11816,8 +11816,8 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
           exact hm
         exact (_root_.AxiomaticCircuits.shared_857_div_lt_iff_lt_mul hRa).mp hdiv
     have h_K_iff : K_gain < 3 ↔ (0 : F) < 3 - K_gain :=
-      ⟨fun h => ((fun {_dx0} [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff _dx0 _dx1 _dx2 _dx3) K_gain 3).mpr h,
-       fun h => ((fun {_dx0} [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_58_p06_m176_sub_pos_iff _dx0 _dx1 _dx2 _dx3) K_gain 3).mp h⟩
+      ⟨fun h => ((fun {_dx0} [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff _dx0 _dx1 _dx2 _dx3) K_gain 3).mpr h,
+       fun h => ((fun {_dx0} [_dx1 : _] _dx2 _dx3 => @_root_.AxiomaticCircuits.shared_58_p06_nofOsc_sub_pos_iff _dx0 _dx1 _dx2 _dx3) K_gain 3).mp h⟩
     refine ⟨h_Rb_iff, h_K_iff, ?_⟩
     intro hK_lt3
     have hd_pos : (0 : F) < 3 - K_gain := h_K_iff.mp hK_lt3
@@ -11832,12 +11832,12 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
     have hu_re_nonneg : (0 : F) ≤ u.re := by
       rw [hu_re_eq]
       exact _root_.AxiomaticCircuits.mul_nonneg (le_of_lt hτ_pos) hs_re
-    have hDim : (m186i_sallenKeyComplexDenom τ K_gain s).im = 0 :=
+    have hDim : (cotsCap_sallenKeyComplexDenom τ K_gain s).im = 0 :=
       congrArg ComplexExt.im hD0
-    have hDre : (m186i_sallenKeyComplexDenom τ K_gain s).re = 0 :=
+    have hDre : (cotsCap_sallenKeyComplexDenom τ K_gain s).re = 0 :=
       congrArg ComplexExt.re hD0
     have hDim_eval :
-        (m186i_sallenKeyComplexDenom τ K_gain s).im = ((u.re + u.re) + d) * u.im := by
+        (cotsCap_sallenKeyComplexDenom τ K_gain s).im = ((u.re + u.re) + d) * u.im := by
       show ((u.re * u.im + u.im * u.re) + (d * u.im + (0 : F) * u.re)) + 0 =
            ((u.re + u.re) + d) * u.im
       rw [zero_mul, add_zero, add_zero, mul_comm u.im u.re,
@@ -11849,7 +11849,7 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
       apply NonOrderedField.eq_of_mul_left_cancel (ne_of_gt hcoeff_pos)
       rw [hDim, mul_zero]
     have hDre_eval :
-        (m186i_sallenKeyComplexDenom τ K_gain s).re = (u.re * u.re + d * u.re) + 1 := by
+        (cotsCap_sallenKeyComplexDenom τ K_gain s).re = (u.re * u.re + d * u.re) + 1 := by
       show ((u.re * u.re - u.im * u.im) + (d * u.re - (0 : F) * u.im)) + 1 =
            (u.re * u.re + d * u.re) + 1
       rw [hu_im0, mul_zero, sub_zero, sub_zero]
@@ -11869,9 +11869,9 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
           rw [← ComplexExt.ofReal_mul, hτω0, _root_.AxiomaticCircuits.shared_394_p186i_c_ofReal_one]
         _ = ComplexExt.I := _root_.AxiomaticCircuits.ComplexExt.one_mul ComplexExt.I
     have hD_at_w0 :
-        m186i_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0) =
+        cotsCap_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0) =
         ComplexExt.ofReal (3 - K_gain) * ComplexExt.I := by
-      unfold m186i_sallenKeyComplexDenom NonOrderedField.sq
+      unfold cotsCap_sallenKeyComplexDenom NonOrderedField.sq
       rw [h_tau_iw0, _root_.AxiomaticCircuits.ComplexExt.I_mul_I,
           NonOrderedField.add_comm (-ComplexExt.one)
             (ComplexExt.ofReal (3 - K_gain) * ComplexExt.I),
@@ -11889,13 +11889,13 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
     have hNorm :
         ComplexExt.normSq
           (ComplexExt.one /
-            m186i_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0)) =
+            cotsCap_sallenKeyComplexDenom τ K_gain (ComplexExt.I * ComplexExt.ofReal ω0)) =
         1 / sq (3 - K_gain) := by
-      rw [hD_at_w0, _root_.AxiomaticCircuits.shared_279_p09_m176_normSq_div ComplexExt.one hDC_ne,
+      rw [hD_at_w0, _root_.AxiomaticCircuits.shared_279_p09_nofOsc_normSq_div ComplexExt.one hDC_ne,
           _root_.AxiomaticCircuits.ComplexExt.normSq_one, _root_.AxiomaticCircuits.ComplexExt.normSq_mul,
           _root_.AxiomaticCircuits.ComplexExt.normSq_ofReal, _root_.AxiomaticCircuits.ComplexExt.normSq_I, mul_one]
     have hSqQ : (1 : F) / sq (3 - K_gain) = sq Q := by
-      unfold Q m186i_sallenKeyQ sq
+      unfold Q cotsCap_sallenKeyQ sq
       have hsq_ne : (3 - K_gain) * (3 - K_gain) ≠ 0 :=
         NonOrderedField.mul_ne_zero h3K_ne h3K_ne
       apply Eq.symm
@@ -11911,11 +11911,11 @@ theorem m186_equal_component_sallen_key_single_sku_butterworth_oneshot_synthesis
 /-! ### Theorem 186.45: Maxwell–Wien Bridge & Gyrator-Capacitor All-Pass Stock Synthesis -/
 
 /-- Complex impedance `Z_1(ω) = r_x + j ω L_x` of the lossy inductor in Arm 1 of the Maxwell–Wien bridge. -/
-def m186i_maxwellWienArm1Z {F : Type u} [OrderedField F] (r_x L_x ω : F) : ComplexExt F :=
+def cotsCap_maxwellWienArm1Z {F : Type u} [OrderedField F] (r_x L_x ω : F) : ComplexExt F :=
   ComplexExt.ofReal r_x + ComplexExt.I * ComplexExt.ofReal (ω * L_x)
 
 /-- Complex admittance `Y_4(ω) = (1 / R_4) + j ω C_4` of the parallel RC COTS stock standard in Arm 4. -/
-def m186i_maxwellWienArm4Y {F : Type u} [OrderedField F] (R_4 C_4 ω : F) : ComplexExt F :=
+def cotsCap_maxwellWienArm4Y {F : Type u} [OrderedField F] (R_4 C_4 ω : F) : ComplexExt F :=
   ComplexExt.ofReal (1 / R_4) + ComplexExt.I * ComplexExt.ofReal (ω * C_4)
 
 /-- Exact 4-arm nodal KCL of the Maxwell–Wien AC bridge driven by excitation phasor `V_ex`:
@@ -11923,30 +11923,30 @@ def m186i_maxwellWienArm4Y {F : Type u} [OrderedField F] (R_4 C_4 ω : F) : Comp
       `ofReal R_3 * (V_A - V_ex) + Z_1(ω) * V_A = 0` (cleared form of `(V_A - V_ex)/Z_1 + V_A/R_3 = 0`),
     - Detector node `V_B` (between Arm 2 stock resistor `R_2` and Arm 4 parallel RC admittance `Y_4(ω)`):
       `(V_B - V_ex) + ofReal R_2 * Y_4(ω) * V_B = 0` (cleared form of `(V_B - V_ex)/R_2 + Y_4 * V_B = 0`). -/
-def m186i_maxwellWienBridgeKCL {F : Type u} [OrderedField F]
+def cotsCap_maxwellWienBridgeKCL {F : Type u} [OrderedField F]
     (r_x L_x R_2 R_3 R_4 C_4 ω : F) (V_ex V_A V_B : ComplexExt F) : Prop :=
   (ComplexExt.ofReal R_3 * (V_A - V_ex) +
-    m186i_maxwellWienArm1Z r_x L_x ω * V_A = ComplexExt.zero) ∧
+    cotsCap_maxwellWienArm1Z r_x L_x ω * V_A = ComplexExt.zero) ∧
   ((V_B - V_ex) +
-    (ComplexExt.ofReal R_2 * m186i_maxwellWienArm4Y R_4 C_4 ω) * V_B = ComplexExt.zero)
+    (ComplexExt.ofReal R_2 * cotsCap_maxwellWienArm4Y R_4 C_4 ω) * V_B = ComplexExt.zero)
 
 /-- First-order Gyrator-Capacitor All-Pass Group-Delay Equalizer transfer function
     synthesized by terminating a gyrator of gyration resistance `R_g` in capacitive stock `C_4`
     (realizing lossless synthetic inductance `L_syn = R_g² * C_4`, impedance `j ω R_g² C_4`)
     against reference stock resistance `R_0`:
     `H_ap(ω) = (R_0 - j ω (R_g² * C_4)) / (R_0 + j ω (R_g² * C_4))`. -/
-def m186i_gyratorCapAllPassH {F : Type u} [OrderedField F]
+def cotsCap_gyratorCapAllPassH {F : Type u} [OrderedField F]
     (R_0 R_g C_4 ω : F) : ComplexExt F :=
   (ComplexExt.ofReal R_0 - ComplexExt.I * ComplexExt.ofReal (ω * (sq R_g * C_4))) /
   (ComplexExt.ofReal R_0 + ComplexExt.I * ComplexExt.ofReal (ω * (sq R_g * C_4)))
 
-/-- **Theorem 186.45 (`m186_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_independence`)**:
+/-- **Theorem 186.45 (`cots_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_independence`)**:
     **Maxwell–Wien Bridge Frequency-Independent Inductive Synthesis from Capacitive Stock & Gyrator-Capacitor All-Pass Equalizer**:
     Over `ComplexExt F` with stock resistors `R_2 > 0`, `R_3 > 0`, `R_4 > 0`, capacitor `C_4 : F`,
     and nonzero test frequency `ω ≠ 0`:
     1. **Exact 4-Arm Nodal KCL Null Equivalence**:
        For any nonzero bridge excitation `V_ex ≠ 0`, detector null `V_A = V_B` holds under
-       `m186i_maxwellWienBridgeKCL` if and only if `Z_1(ω) = Z_2 * Z_3 * Y_4(ω)`;
+       `cotsCap_maxwellWienBridgeKCL` if and only if `Z_1(ω) = Z_2 * Z_3 * Y_4(ω)`;
     2. **One-Shot Frequency-Independent Stock Balance Equations**:
        `Z_1(ω) / (Z_2 * Z_3) = Y_4(ω)` (`Z_1(ω) = Z_2 * Z_3 * Y_4(ω)`) splits into TWO completely
        frequency-independent COTS stock equations: `r_x = (R_2 * R_3) / R_4` AND `L_x = R_2 * R_3 * C_4`;
@@ -11956,18 +11956,18 @@ def m186i_gyratorCapAllPassH {F : Type u} [OrderedField F]
        and yields exact quality-factor duality `(ω * L_x) / r_x = ω * R_4 * C_4`;
     4. **Gyrator-Capacitor Synthetic Inductance All-Pass Group-Delay Unity Magnitude**:
        For EVERY reference resistor `R_0 > 0`, gyration resistor `R_g : F`, and frequency `ω' : F`,
-       `ComplexExt.normSq (m186i_gyratorCapAllPassH R_0 R_g C_4 ω') = 1` identically! -/
-theorem m186_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_independence
+       `ComplexExt.normSq (cotsCap_gyratorCapAllPassH R_0 R_g C_4 ω') = 1` identically! -/
+theorem cots_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_independence
     {F : Type u} [OrderedField F]
     (r_x L_x R_2 R_3 R_4 C_4 ω : F)
     (hR2 : (0 : F) < R_2) (hR3 : (0 : F) < R_3) (hR4 : (0 : F) < R_4) (hω : ω ≠ 0) :
-    let Z_1 := fun w : F => m186i_maxwellWienArm1Z r_x L_x w
+    let Z_1 := fun w : F => cotsCap_maxwellWienArm1Z r_x L_x w
     let Z_2 := ComplexExt.ofReal R_2
     let Z_3 := ComplexExt.ofReal R_3
-    let Y_4 := fun w : F => m186i_maxwellWienArm4Y R_4 C_4 w
+    let Y_4 := fun w : F => cotsCap_maxwellWienArm4Y R_4 C_4 w
     (∀ (V_ex V_A V_B : ComplexExt F),
       V_ex ≠ ComplexExt.zero →
-      m186i_maxwellWienBridgeKCL r_x L_x R_2 R_3 R_4 C_4 ω V_ex V_A V_B →
+      cotsCap_maxwellWienBridgeKCL r_x L_x R_2 R_3 R_4 C_4 ω V_ex V_A V_B →
       (V_A = V_B ↔ Z_1 ω = (Z_2 * Z_3) * Y_4 ω)) ∧
     ((Z_1 ω / (Z_2 * Z_3) = Y_4 ω ↔ Z_1 ω = (Z_2 * Z_3) * Y_4 ω) ∧
       (Z_1 ω = (Z_2 * Z_3) * Y_4 ω ↔
@@ -11976,7 +11976,7 @@ theorem m186_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_inde
       (∀ ω' : F, Z_1 ω' = (Z_2 * Z_3) * Y_4 ω') ∧
       (ω * L_x) / r_x = ω * R_4 * C_4) ∧
     (∀ (R_0 R_g ω' : F), (0 : F) < R_0 →
-      ComplexExt.normSq (m186i_gyratorCapAllPassH R_0 R_g C_4 ω') = 1) := by
+      ComplexExt.normSq (cotsCap_gyratorCapAllPassH R_0 R_g C_4 ω') = 1) := by
   intro Z_1 Z_2 Z_3 Y_4
   have hR2_ne : R_2 ≠ 0 := ne_of_gt hR2
   have hR3_ne : R_3 ≠ 0 := ne_of_gt hR3
@@ -12118,7 +12118,7 @@ theorem m186_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_inde
       rw [h_num]
       exact NonOrderedField.mul_div_cancel_right (ω * R_4 * C_4) hR2R3_ne
   · intro R_0 R_g ω' hR0
-    unfold m186i_gyratorCapAllPassH
+    unfold cotsCap_gyratorCapAllPassH
     let X := ω' * (sq R_g * C_4)
     let num := ComplexExt.ofReal R_0 - ComplexExt.I * ComplexExt.ofReal X
     let den := ComplexExt.ofReal R_0 + ComplexExt.I * ComplexExt.ofReal X
@@ -12144,7 +12144,7 @@ theorem m186_maxwell_wien_bridge_inductance_from_capacitive_stock_frequency_inde
       show (0 : F) < sq den.re + sq den.im
       rw [hden_re]
       exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (ne_of_gt hR0)) (sq_nonneg den.im)
-    rw [_root_.AxiomaticCircuits.shared_279_p09_m176_normSq_div num hden_ne, hnorm_eq]
+    rw [_root_.AxiomaticCircuits.shared_279_p09_nofOsc_normSq_div num hden_ne, hnorm_eq]
     exact _root_.AxiomaticCircuits.NonOrderedField.div_self (ne_of_gt hden_norm_pos)
 
 end M186PartIPrecisionAnalogAndFilterStockSynthesis
@@ -12155,13 +12155,13 @@ section M186PartJMasterOneGoCategoricalStockCompiler
 
 /-! ## Module 186, Part J (`T186.46–T186.50`): Master One-Go Zero-Iteration Categorical Stock Circuit Compiler
     Constructive zero-axiom formalization in stock Lean 4.15.0 (`Init`-only):
-    - `T186.46`: Declarative Matched-Circuit Specification Category `m186j_SpecECat F`, Synthesized COTS Stock
-      Network Category `m186j_StockNetECat F`, and Deterministic One-Go Compiler `m186j_compileStockFunctor`.
+    - `T186.46`: Declarative Matched-Circuit Specification Category `cotsComp_SpecECat F`, Synthesized COTS Stock
+      Network Category `cotsComp_StockNetECat F`, and Deterministic One-Go Compiler `cotsComp_compileStockFunctor`.
     - `T186.47`: Zero-Iteration First-Pass Compiler Soundness (`Z1 * Z2 = sq R0`, `Z_in = R0`, `V_out / V_in = g_spec`,
       full 5-branch/3-node Bridged-T KCL/KVL/Ohm satisfaction, and strict passivity `0 < Z1 ∧ 0 < Z2`).
     - `T186.48`: Certified Out-of-the-Box Benchtop Error Budget Composition (`e_esr = 0`, `e_quant = 0`,
       stationary-point quadratic tolerance bound `sq δ_s / sq (2 + δ_s) ≤ sq δ`, and `M`-stage `finSum` envelope).
-    - `T186.49`: Universal `m177_FieldHom` Base-Change Synthesis across `OrderedField F`, `ComplexExt F`, and `GF5`.
+    - `T186.49`: Universal `smc_FieldHom` Base-Change Synthesis across `OrderedField F`, `ComplexExt F`, and `GF5`.
     - `T186.50`: Eight-Pillar Module 186 Categorical COTS-Stock One-Shot Synthesis Grand Capstone. -/
 
 /-! ### 1. Private Constructive Field, Order & Summation Helpers (`p186j_*`) -/
@@ -12221,19 +12221,19 @@ private theorem p186j_finSum_le_finSum_mul_const {F : Type u} [OrderedField F] :
         w (fun i => hfc (castSuccFin i)))
       (hfc (lastFin n))
 
-/-! ### 2. Public Categorical & Physical Structures (`m186j_*`) -/
+/-! ### 2. Public Categorical & Physical Structures (`cotsComp_*`) -/
 
 /-- Exact 2-port scattering matrix over an arbitrary `[NonOrderedField K]`,
     canonically unified onto `FieldLean.Core.UScatter2Port K`. -/
-abbrev m186j_Scatter2Port (K : Type u) : Type u := FieldLean.Core.UScatter2Port K
+abbrev cotsComp_Scatter2Port (K : Type u) : Type u := FieldLean.Core.UScatter2Port K
 
 /-- Identity (zero-length Ideal Through) 2-port scattering matrix `⟨0, 1, 1, 0⟩`. -/
-def m186j_scatterId {K : Type u} [NonOrderedField K] : m186j_Scatter2Port K :=
+def cotsComp_scatterId {K : Type u} [NonOrderedField K] : cotsComp_Scatter2Port K :=
   ⟨0, 1, 1, 0⟩
 
 /-- Exact Redheffer star product `A ⋆ B` of two 2-port scattering matrices over `[NonOrderedField K]`. -/
-def m186j_redhefferStar {K : Type u} [NonOrderedField K]
-    (A B : m186j_Scatter2Port K) : m186j_Scatter2Port K :=
+def cotsComp_redhefferStar {K : Type u} [NonOrderedField K]
+    (A B : cotsComp_Scatter2Port K) : cotsComp_Scatter2Port K :=
   let denom : K := 1 - A.s22 * B.s11
   { s11 := A.s11 + ((A.s12 * B.s11) * A.s21) / denom
     s12 := (A.s12 * B.s12) / denom
@@ -12241,10 +12241,10 @@ def m186j_redhefferStar {K : Type u} [NonOrderedField K]
     s22 := B.s22 + ((B.s21 * A.s22) * B.s12) / denom }
 
 theorem shared_208_p186j_redheffer_matched {K : Type u} [NonOrderedField K]
-    (A B : m186j_Scatter2Port K)
+    (A B : cotsComp_Scatter2Port K)
     (ha11 : A.s11 = 0) (ha22 : A.s22 = 0) (hb11 : B.s11 = 0) (hb22 : B.s22 = 0) :
-    m186j_redhefferStar A B = ⟨0, A.s12 * B.s12, B.s21 * A.s21, 0⟩ := by
-  unfold m186j_redhefferStar
+    cotsComp_redhefferStar A B = ⟨0, A.s12 * B.s12, B.s21 * A.s21, 0⟩ := by
+  unfold cotsComp_redhefferStar
   dsimp only
   have hden : (1 : K) - A.s22 * B.s11 = 1 := by
     rw [ha22, NonOrderedField.zero_mul, _root_.AxiomaticCircuits.NonOrderedField.sub_zero]
@@ -12262,56 +12262,56 @@ theorem shared_208_p186j_redheffer_matched {K : Type u} [NonOrderedField K]
 
 /-- Declarative matched-circuit specification morphism carrying target linear voltage transfer
     `gain : F` and additive BOM cost ceiling/budget `bomBudget : F`. -/
-structure m186j_SpecHom (F : Type u) where
+structure cotsComp_SpecHom (F : Type u) where
   gain : F
   bomBudget : F
 
 /-- Setoid equivalence on declarative specifications. -/
-def m186j_specEquiv {F : Type u} (s1 s2 : m186j_SpecHom F) : Prop :=
+def cotsComp_specEquiv {F : Type u} (s1 s2 : cotsComp_SpecHom F) : Prop :=
   s1.gain = s2.gain ∧ s1.bomBudget = s2.bomBudget
 
 /-- Identity specification `(gain = 1, bomBudget = 0)`. -/
-def m186j_specId (F : Type u) [OrderedField F] : m186j_SpecHom F :=
+def cotsComp_specId (F : Type u) [OrderedField F] : cotsComp_SpecHom F :=
   ⟨1, 0⟩
 
 /-- Cascade composition of declarative specifications (`gain` multiplies, `bomBudget` adds). -/
-def m186j_specComp {F : Type u} [OrderedField F]
-    (s1 s2 : m186j_SpecHom F) : m186j_SpecHom F :=
+def cotsComp_specComp {F : Type u} [OrderedField F]
+    (s1 s2 : cotsComp_SpecHom F) : cotsComp_SpecHom F :=
   ⟨s2.gain * s1.gain, s1.bomBudget + s2.bomBudget⟩
 
-/-- Setoid-enriched Declarative Matched-Circuit Specification Category `m186j_SpecECat F`
+/-- Setoid-enriched Declarative Matched-Circuit Specification Category `cotsComp_SpecECat F`
     (objects = characteristic port impedance `R0 : F`). -/
-def m186j_SpecECat (F : Type u) [OrderedField F] : m177_ECategory.{u, u} F where
-  Hom := fun _ _ => m186j_SpecHom F
-  equiv := m186j_specEquiv
-  id := fun _ => m186j_specId F
-  comp := m186j_specComp
+def cotsComp_SpecECat (F : Type u) [OrderedField F] : smc_ECategory.{u, u} F where
+  Hom := fun _ _ => cotsComp_SpecHom F
+  equiv := cotsComp_specEquiv
+  id := fun _ => cotsComp_specId F
+  comp := cotsComp_specComp
   equiv_refl := fun _ => ⟨rfl, rfl⟩
   equiv_symm := fun h => ⟨h.1.symm, h.2.symm⟩
   equiv_trans := fun h1 h2 => ⟨Eq.trans h1.1 h2.1, Eq.trans h1.2 h2.2⟩
   comp_congr := fun {_ _ _} {_ _ _ _} hf hg => by
-    unfold m186j_specEquiv m186j_specComp
+    unfold cotsComp_specEquiv cotsComp_specComp
     dsimp only
     rw [hf.1, hg.1, hf.2, hg.2]
     exact ⟨rfl, rfl⟩
   id_comp := fun f => by
-    unfold m186j_specEquiv m186j_specComp m186j_specId
+    unfold cotsComp_specEquiv cotsComp_specComp cotsComp_specId
     dsimp only
     exact ⟨mul_one f.gain, zero_add f.bomBudget⟩
   comp_id := fun f => by
-    unfold m186j_specEquiv m186j_specComp m186j_specId
+    unfold cotsComp_specEquiv cotsComp_specComp cotsComp_specId
     dsimp only
     exact ⟨one_mul f.gain, add_zero f.bomBudget⟩
   assoc := fun f g h => by
-    unfold m186j_specEquiv m186j_specComp
+    unfold cotsComp_specEquiv cotsComp_specComp
     dsimp only
     exact ⟨(mul_assoc h.gain g.gain f.gain).symm, add_assoc f.bomBudget g.bomBudget h.bomBudget⟩
 
 /-- Synthesized matched COTS stock 2-port network morphism carrying full `2×2` scattering matrix
     `sMat` (certified zero-reflection `s11 = 0, s22 = 0`), Bridged-T stock impedances
     `(zBridge, zShunt)`, and realized `bomCost`. -/
-structure m186j_StockNetHom (F : Type u) [OrderedField F] where
-  sMat : m186j_Scatter2Port F
+structure cotsComp_StockNetHom (F : Type u) [OrderedField F] where
+  sMat : cotsComp_Scatter2Port F
   zBridge : F
   zShunt : F
   bomCost : F
@@ -12319,13 +12319,13 @@ structure m186j_StockNetHom (F : Type u) [OrderedField F] where
   hs22 : sMat.s22 = 0
 
 /-- Observable 2-port scattering and BOM equivalence on synthesized COTS stock networks. -/
-def m186j_stockNetEquiv {F : Type u} [OrderedField F]
-    (n1 n2 : m186j_StockNetHom F) : Prop :=
+def cotsComp_stockNetEquiv {F : Type u} [OrderedField F]
+    (n1 n2 : cotsComp_StockNetHom F) : Prop :=
   n1.sMat = n2.sMat ∧ n1.bomCost = n2.bomCost
 
 /-- Identity COTS stock 2-port network (zero-cost direct port feedthrough). -/
-def m186j_stockNetId (F : Type u) [OrderedField F] : m186j_StockNetHom F where
-  sMat := m186j_scatterId
+def cotsComp_stockNetId (F : Type u) [OrderedField F] : cotsComp_StockNetHom F where
+  sMat := cotsComp_scatterId
   zBridge := 0
   zShunt := 0
   bomCost := 0
@@ -12333,9 +12333,9 @@ def m186j_stockNetId (F : Type u) [OrderedField F] : m186j_StockNetHom F where
   hs22 := rfl
 
 /-- Physical Redheffer star cascade composition of synthesized COTS stock 2-port networks. -/
-def m186j_stockNetComp {F : Type u} [OrderedField F]
-    (n1 n2 : m186j_StockNetHom F) : m186j_StockNetHom F where
-  sMat := m186j_redhefferStar n1.sMat n2.sMat
+def cotsComp_stockNetComp {F : Type u} [OrderedField F]
+    (n1 n2 : cotsComp_StockNetHom F) : cotsComp_StockNetHom F where
+  sMat := cotsComp_redhefferStar n1.sMat n2.sMat
   zBridge := n1.zBridge + n2.zBridge
   zShunt := n1.zShunt + n2.zShunt
   bomCost := n1.bomCost + n2.bomCost
@@ -12344,26 +12344,26 @@ def m186j_stockNetComp {F : Type u} [OrderedField F]
   hs22 := by
     rw [_root_.AxiomaticCircuits.shared_208_p186j_redheffer_matched n1.sMat n2.sMat n1.hs11 n1.hs22 n2.hs11 n2.hs22]
 
-/-- Setoid-enriched Synthesized COTS Stock Network Category `m186j_StockNetECat F`. -/
-def m186j_StockNetECat (F : Type u) [OrderedField F] : m177_ECategory.{u, u} F where
-  Hom := fun _ _ => m186j_StockNetHom F
-  equiv := m186j_stockNetEquiv
-  id := fun _ => m186j_stockNetId F
-  comp := m186j_stockNetComp
+/-- Setoid-enriched Synthesized COTS Stock Network Category `cotsComp_StockNetECat F`. -/
+def cotsComp_StockNetECat (F : Type u) [OrderedField F] : smc_ECategory.{u, u} F where
+  Hom := fun _ _ => cotsComp_StockNetHom F
+  equiv := cotsComp_stockNetEquiv
+  id := fun _ => cotsComp_stockNetId F
+  comp := cotsComp_stockNetComp
   equiv_refl := fun _ => ⟨rfl, rfl⟩
   equiv_symm := fun h => ⟨h.1.symm, h.2.symm⟩
   equiv_trans := fun h1 h2 => ⟨Eq.trans h1.1 h2.1, Eq.trans h1.2 h2.2⟩
   comp_congr := fun {_ _ _} {_ _ _ _} ha hb => by
-    unfold m186j_stockNetEquiv m186j_stockNetComp
+    unfold cotsComp_stockNetEquiv cotsComp_stockNetComp
     dsimp only
     rw [ha.1, hb.1, ha.2, hb.2]
     exact ⟨rfl, rfl⟩
   id_comp := fun n => by
-    unfold m186j_stockNetEquiv m186j_stockNetComp m186j_stockNetId
+    unfold cotsComp_stockNetEquiv cotsComp_stockNetComp cotsComp_stockNetId
     dsimp only
     constructor
-    · rw [_root_.AxiomaticCircuits.shared_208_p186j_redheffer_matched m186j_scatterId n.sMat rfl rfl n.hs11 n.hs22]
-      unfold m186j_scatterId
+    · rw [_root_.AxiomaticCircuits.shared_208_p186j_redheffer_matched cotsComp_scatterId n.sMat rfl rfl n.hs11 n.hs22]
+      unfold cotsComp_scatterId
       apply _root_.FieldLean.Core.uScatter2PortExt
       · exact n.hs11.symm
       · exact one_mul n.sMat.s12
@@ -12371,11 +12371,11 @@ def m186j_StockNetECat (F : Type u) [OrderedField F] : m177_ECategory.{u, u} F w
       · exact n.hs22.symm
     · exact zero_add n.bomCost
   comp_id := fun n => by
-    unfold m186j_stockNetEquiv m186j_stockNetComp m186j_stockNetId
+    unfold cotsComp_stockNetEquiv cotsComp_stockNetComp cotsComp_stockNetId
     dsimp only
     constructor
-    · rw [_root_.AxiomaticCircuits.shared_208_p186j_redheffer_matched n.sMat m186j_scatterId n.hs11 n.hs22 rfl rfl]
-      unfold m186j_scatterId
+    · rw [_root_.AxiomaticCircuits.shared_208_p186j_redheffer_matched n.sMat cotsComp_scatterId n.hs11 n.hs22 rfl rfl]
+      unfold cotsComp_scatterId
       apply _root_.FieldLean.Core.uScatter2PortExt
       · exact n.hs11.symm
       · exact mul_one n.sMat.s12
@@ -12383,12 +12383,12 @@ def m186j_StockNetECat (F : Type u) [OrderedField F] : m177_ECategory.{u, u} F w
       · exact n.hs22.symm
     · exact add_zero n.bomCost
   assoc := fun a b c => by
-    unfold m186j_stockNetEquiv m186j_stockNetComp
+    unfold cotsComp_stockNetEquiv cotsComp_stockNetComp
     dsimp only
-    have hab : m186j_redhefferStar a.sMat b.sMat =
+    have hab : cotsComp_redhefferStar a.sMat b.sMat =
         ⟨0, a.sMat.s12 * b.sMat.s12, b.sMat.s21 * a.sMat.s21, 0⟩ :=
       _root_.AxiomaticCircuits.shared_208_p186j_redheffer_matched a.sMat b.sMat a.hs11 a.hs22 b.hs11 b.hs22
-    have hbc : m186j_redhefferStar b.sMat c.sMat =
+    have hbc : cotsComp_redhefferStar b.sMat c.sMat =
         ⟨0, b.sMat.s12 * c.sMat.s12, c.sMat.s21 * b.sMat.s21, 0⟩ :=
       _root_.AxiomaticCircuits.shared_208_p186j_redheffer_matched b.sMat c.sMat b.hs11 b.hs22 c.hs11 c.hs22
     constructor
@@ -12409,8 +12409,8 @@ def m186j_StockNetECat (F : Type u) [OrderedField F] : m177_ECategory.{u, u} F w
     Uses `[DecidableEq F]` to guard against both `s.gain = 0`
     (matched termination: `zBridge = R0`, `zShunt = R0`) and `s.gain = 1` (zero-loss feedthrough:
     `zBridge = 0`, `zShunt = 0`), ensuring zero division by zero across all specifications. -/
-def m186j_compileStockMap {F : Type u} [OrderedField F] [DecidableEq F]
-    (R0 : F) (s : m186j_SpecHom F) : m186j_StockNetHom F :=
+def cotsComp_compileStockMap {F : Type u} [OrderedField F] [DecidableEq F]
+    (R0 : F) (s : cotsComp_SpecHom F) : cotsComp_StockNetHom F :=
   if s.gain = 0 then
     { sMat := ⟨0, s.gain, s.gain, 0⟩
       zBridge := R0
@@ -12436,53 +12436,53 @@ def m186j_compileStockMap {F : Type u} [OrderedField F] [DecidableEq F]
       hs22 := rfl }
 
 private theorem p186j_compileStockMap_sMat {F : Type u} [OrderedField F] [DecidableEq F]
-    (R0 : F) (s : m186j_SpecHom F) :
-    (m186j_compileStockMap R0 s).sMat = ⟨0, s.gain, s.gain, 0⟩ := by
-  unfold m186j_compileStockMap
+    (R0 : F) (s : cotsComp_SpecHom F) :
+    (cotsComp_compileStockMap R0 s).sMat = ⟨0, s.gain, s.gain, 0⟩ := by
+  unfold cotsComp_compileStockMap
   split
   · rfl
   · split <;> rfl
 
 private theorem p186j_compileStockMap_bomCost {F : Type u} [OrderedField F] [DecidableEq F]
-    (R0 : F) (s : m186j_SpecHom F) :
-    (m186j_compileStockMap R0 s).bomCost = s.bomBudget := by
-  unfold m186j_compileStockMap
+    (R0 : F) (s : cotsComp_SpecHom F) :
+    (cotsComp_compileStockMap R0 s).bomCost = s.bomBudget := by
+  unfold cotsComp_compileStockMap
   split
   · rfl
   · split <;> rfl
 
 private theorem p186j_compileStockMap_zBridge_ne {F : Type u} [OrderedField F] [DecidableEq F]
-    (R0 : F) (s : m186j_SpecHom F) (hg0 : s.gain ≠ 0) (hg1 : s.gain ≠ 1) :
-    (m186j_compileStockMap R0 s).zBridge = (R0 * (1 - s.gain)) / s.gain ∧
-    (m186j_compileStockMap R0 s).zShunt = sq R0 / ((R0 * (1 - s.gain)) / s.gain) := by
-  unfold m186j_compileStockMap
+    (R0 : F) (s : cotsComp_SpecHom F) (hg0 : s.gain ≠ 0) (hg1 : s.gain ≠ 1) :
+    (cotsComp_compileStockMap R0 s).zBridge = (R0 * (1 - s.gain)) / s.gain ∧
+    (cotsComp_compileStockMap R0 s).zShunt = sq R0 / ((R0 * (1 - s.gain)) / s.gain) := by
+  unfold cotsComp_compileStockMap
   rw [if_neg hg0, if_neg hg1]
   exact ⟨rfl, rfl⟩
 
 /-- Deterministic One-Go Categorical Stock Circuit Compiler E-Functor
-    `m186j_compileStockFunctor : m177_EFunctor (m186j_SpecECat F) (m186j_StockNetECat F)`. -/
-def m186j_compileStockFunctor (F : Type u) [OrderedField F] [DecidableEq F] :
-    m177_EFunctor (m186j_SpecECat F) (m186j_StockNetECat F) where
+    `cotsComp_compileStockFunctor : smc_EFunctor (cotsComp_SpecECat F) (cotsComp_StockNetECat F)`. -/
+def cotsComp_compileStockFunctor (F : Type u) [OrderedField F] [DecidableEq F] :
+    smc_EFunctor (cotsComp_SpecECat F) (cotsComp_StockNetECat F) where
   obj := fun R0 => R0
-  map := fun {R0 _} s => m186j_compileStockMap R0 s
+  map := fun {R0 _} s => cotsComp_compileStockMap R0 s
   map_congr := fun {R0 _} {f g} hfg => by
-    unfold m186j_StockNetECat m186j_stockNetEquiv
+    unfold cotsComp_StockNetECat cotsComp_stockNetEquiv
     dsimp only
     rw [p186j_compileStockMap_sMat, p186j_compileStockMap_sMat,
         p186j_compileStockMap_bomCost, p186j_compileStockMap_bomCost, hfg.1, hfg.2]
     exact ⟨rfl, rfl⟩
   map_id := fun R0 => by
-    unfold m186j_StockNetECat m186j_SpecECat m186j_stockNetEquiv
+    unfold cotsComp_StockNetECat cotsComp_SpecECat cotsComp_stockNetEquiv
     dsimp only
     rw [p186j_compileStockMap_sMat, p186j_compileStockMap_bomCost]
     exact ⟨rfl, rfl⟩
   map_comp := fun {R0 R1 _} f g => by
-    unfold m186j_StockNetECat m186j_SpecECat m186j_stockNetEquiv
-    unfold m186j_stockNetComp m186j_specComp
+    unfold cotsComp_StockNetECat cotsComp_SpecECat cotsComp_stockNetEquiv
+    unfold cotsComp_stockNetComp cotsComp_specComp
     dsimp only
-    have hf_s : (m186j_compileStockMap R0 f).sMat = ⟨0, f.gain, f.gain, 0⟩ :=
+    have hf_s : (cotsComp_compileStockMap R0 f).sMat = ⟨0, f.gain, f.gain, 0⟩ :=
       p186j_compileStockMap_sMat R0 f
-    have hg_s : (m186j_compileStockMap R1 g).sMat = ⟨0, g.gain, g.gain, 0⟩ :=
+    have hg_s : (cotsComp_compileStockMap R1 g).sMat = ⟨0, g.gain, g.gain, 0⟩ :=
       p186j_compileStockMap_sMat R1 g
     constructor
     · rw [p186j_compileStockMap_sMat, hf_s, hg_s,
@@ -12496,30 +12496,30 @@ def m186j_compileStockFunctor (F : Type u) [OrderedField F] [DecidableEq F] :
           p186j_compileStockMap_bomCost]
 
 /-- Closed-form single-SKU bridge stock impedance `Z1 = (pF / qF) * R_stock`. -/
-def m186j_compileBridgeZ {F : Type u} [OrderedField F] (pF qF R_stock : F) : F :=
+def cotsComp_compileBridgeZ {F : Type u} [OrderedField F] (pF qF R_stock : F) : F :=
   (pF / qF) * R_stock
 
 /-- Closed-form single-SKU dual shunt stock impedance `Z2 = (qF / pF) * (sq R0 / R_stock)`. -/
-def m186j_compileShuntZ {F : Type u} [OrderedField F] (pF qF R0 R_stock : F) : F :=
+def cotsComp_compileShuntZ {F : Type u} [OrderedField F] (pF qF R0 R_stock : F) : F :=
   (qF / pF) * (sq R0 / R_stock)
 
 /-- Exact Bridged-T nodal MNA denominator `3 * R0² + 2 * R0 * (Z1 + Z2) + Z1 * Z2`
     over an arbitrary `[NonOrderedField K]`. -/
-def m186j_bridgedTNodeExpr {K : Type u} [NonOrderedField K] (R0 Z1 Z2 : K) : K :=
+def cotsComp_bridgedTNodeExpr {K : Type u} [NonOrderedField K] (R0 Z1 Z2 : K) : K :=
   let sqR0 : K := R0 * R0
   (sqR0 + sqR0 + sqR0) + (R0 + R0) * (Z1 + Z2) + Z1 * Z2
 
 /-- Exact terminated Bridged-T driving-point input impedance
     `R0 * (R0² + 2 * R0 * (Z1 + Z2) + 3 * Z1 * Z2) / (3 * R0² + 2 * R0 * (Z1 + Z2) + Z1 * Z2)`
     derived directly from 3-node Modified Nodal Analysis over `[NonOrderedField K]`. -/
-def m186j_nofBridgedTZin {K : Type u} [NonOrderedField K] (R0 Z1 Z2 : K) : K :=
+def cotsComp_nofBridgedTZin {K : Type u} [NonOrderedField K] (R0 Z1 Z2 : K) : K :=
   let sqR0 : K := R0 * R0
   let z12 : K := Z1 * Z2
   (R0 * (sqR0 + (R0 + R0) * (Z1 + Z2) + (z12 + z12 + z12))) /
-    m186j_bridgedTNodeExpr R0 Z1 Z2
+    cotsComp_bridgedTNodeExpr R0 Z1 Z2
 
 /-- Complete 3-node, 5-branch physical voltage/current state of a terminated Bridged-T circuit. -/
-structure m186j_BridgedTState (K : Type u) where
+structure cotsComp_BridgedTState (K : Type u) where
   vIn : K
   vMid : K
   vOut : K
@@ -12532,8 +12532,8 @@ structure m186j_BridgedTState (K : Type u) where
 
 /-- First-principles 5-branch Ohm's laws and 3-node Kirchhoff Current Laws (KCL)
     for a Bridged-T network `(R0, R0, Z1, Z2)` terminated in `R0`. -/
-def m186j_isBridgedTSolution {K : Type u} [NonOrderedField K]
-    (R0 Z1 Z2 : K) (st : m186j_BridgedTState K) : Prop :=
+def cotsComp_isBridgedTSolution {K : Type u} [NonOrderedField K]
+    (R0 Z1 Z2 : K) (st : cotsComp_BridgedTState K) : Prop :=
   st.vIn - st.vMid = R0 * st.iLeft ∧
   st.vMid - st.vOut = R0 * st.iRight ∧
   st.vIn - st.vOut = Z1 * st.iBridge ∧
@@ -12544,8 +12544,8 @@ def m186j_isBridgedTSolution {K : Type u} [NonOrderedField K]
   st.iBridge + st.iRight = st.iLoad
 
 /-- Closed-form Pass-1 Bridged-T branch/node state for arbitrary input current `iIn : K`. -/
-def m186j_solveBridgedT {K : Type u} [NonOrderedField K]
-    (R0 Z1 iIn : K) : m186j_BridgedTState K :=
+def cotsComp_solveBridgedT {K : Type u} [NonOrderedField K]
+    (R0 Z1 iIn : K) : cotsComp_BridgedTState K :=
   let vIn : K := R0 * iIn
   let iBridge : K := (R0 / (R0 + Z1)) * iIn
   let iLeft : K := (Z1 / (R0 + Z1)) * iIn
@@ -12560,14 +12560,14 @@ def m186j_solveBridgedT {K : Type u} [NonOrderedField K]
     iShunt := iLeft
     iLoad := iBridge }
 
-/-- Functorial pushforward of a `2×2` scattering matrix along `φ : m177_FieldHom K L`. -/
-def m186j_mapScatter {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
-    (φ : m177_FieldHom K L) (S : m186j_Scatter2Port K) : m186j_Scatter2Port L :=
+/-- Functorial pushforward of a `2×2` scattering matrix along `φ : smc_FieldHom K L`. -/
+def cotsComp_mapScatter {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
+    (φ : smc_FieldHom K L) (S : cotsComp_Scatter2Port K) : cotsComp_Scatter2Port L :=
   ⟨φ.toFun S.s11, φ.toFun S.s12, φ.toFun S.s21, φ.toFun S.s22⟩
 
 /-- Functorial pushforward of a 3-node, 5-branch Bridged-T circuit state along `φ`. -/
-def m186j_mapBridgedTState {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
-    (φ : m177_FieldHom K L) (st : m186j_BridgedTState K) : m186j_BridgedTState L :=
+def cotsComp_mapBridgedTState {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
+    (φ : smc_FieldHom K L) (st : cotsComp_BridgedTState K) : cotsComp_BridgedTState L :=
   { vIn := φ.toFun st.vIn
     vMid := φ.toFun st.vMid
     vOut := φ.toFun st.vOut
@@ -12579,7 +12579,7 @@ def m186j_mapBridgedTState {K : Type u} [NonOrderedField K] {L : Type v} [NonOrd
     iLoad := φ.toFun st.iLoad }
 
 /-- Canonical DC identity field homomorphism on `[OrderedField F]`. -/
-def m186j_idFieldHom (F : Type u) [OrderedField F] : m177_FieldHom F F where
+def cotsComp_idFieldHom (F : Type u) [OrderedField F] : smc_FieldHom F F where
   toFun := fun x => x
   map_zero := rfl
   map_one := rfl
@@ -12587,16 +12587,16 @@ def m186j_idFieldHom (F : Type u) [OrderedField F] : m177_FieldHom F F where
   map_mul := fun _ _ => rfl
 
 /-- Canonical DC-to-AC phasor field embedding `ComplexExt.ofReal : F →+* ComplexExt F`. -/
-def m186j_ofRealFieldHom (F : Type u) [OrderedField F] : m177_FieldHom F (ComplexExt F) where
+def cotsComp_ofRealFieldHom (F : Type u) [OrderedField F] : smc_FieldHom F (ComplexExt F) where
   toFun := ComplexExt.ofReal
   map_zero := rfl
   map_one := rfl
   map_add := ComplexExt.ofReal_add
   map_mul := ComplexExt.ofReal_mul
 
-/-- Canonical Galois prime-field homomorphism on `GF5` via `m177_gf5PrimeMap`. -/
-def m186j_gf5IdFieldHom : m177_FieldHom GF5 GF5 where
-  toFun := m177_gf5PrimeMap
+/-- Canonical Galois prime-field homomorphism on `GF5` via `smc_gf5PrimeMap`. -/
+def cotsComp_gf5IdFieldHom : smc_FieldHom GF5 GF5 where
+  toFun := smc_gf5PrimeMap
   map_zero := rfl
   map_one := rfl
   map_add := fun a b => by cases a <;> cases b <;> rfl
@@ -12604,9 +12604,9 @@ def m186j_gf5IdFieldHom : m177_FieldHom GF5 GF5 where
 
 theorem shared_p186j_bridgedT_zin_eq_r0 {K : Type u} [NonOrderedField K]
     (R0 Z1 Z2 : K) (hdual : Z1 * Z2 = NonOrderedField.sq R0)
-    (hden : m186j_bridgedTNodeExpr R0 Z1 Z2 ≠ 0) :
-    m186j_nofBridgedTZin R0 Z1 Z2 = R0 := by
-  unfold m186j_nofBridgedTZin m186j_bridgedTNodeExpr
+    (hden : cotsComp_bridgedTNodeExpr R0 Z1 Z2 ≠ 0) :
+    cotsComp_nofBridgedTZin R0 Z1 Z2 = R0 := by
+  unfold cotsComp_nofBridgedTZin cotsComp_bridgedTNodeExpr
   dsimp only
   unfold NonOrderedField.sq at hdual
   have hnum_eq_den :
@@ -12627,8 +12627,8 @@ theorem shared_p186j_solveBridgedT_is_solution {K : Type u} [NonOrderedField K]
     (R0 Z1 Z2 iIn : K)
     (hdual : Z1 * Z2 = NonOrderedField.sq R0)
     (hsum : R0 + Z1 ≠ 0) :
-    m186j_isBridgedTSolution R0 Z1 Z2 (m186j_solveBridgedT R0 Z1 iIn) := by
-  unfold m186j_isBridgedTSolution m186j_solveBridgedT
+    cotsComp_isBridgedTSolution R0 Z1 Z2 (cotsComp_solveBridgedT R0 Z1 iIn) := by
+  unfold cotsComp_isBridgedTSolution cotsComp_solveBridgedT
   dsimp only
   unfold NonOrderedField.sq at hdual
   have h_vdiff : R0 * iIn - R0 * ((R0 / (R0 + Z1)) * iIn) = ((R0 * Z1) / (R0 + Z1)) * iIn := by
@@ -12684,76 +12684,76 @@ theorem shared_p186j_solveBridgedT_is_solution {K : Type u} [NonOrderedField K]
 
 /-! ### 3. Theorem `T186.46` — Declarative Circuit Specification Category & One-Shot Stock Compiler E-Functor -/
 
-/-- **Theorem 186.46 (`m186_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunctor`)**:
-    Constructs the Setoid-enriched Declarative Matched-Circuit Specification Category `m186j_SpecECat F`
-    and Synthesized COTS Stock Network Category `m186j_StockNetECat F`, together with the `O(1)`
-    zero-iteration deterministic stock compiler `m186j_compileStockFunctor`, proving:
+/-- **Theorem 186.46 (`cots_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunctor`)**:
+    Constructs the Setoid-enriched Declarative Matched-Circuit Specification Category `cotsComp_SpecECat F`
+    and Synthesized COTS Stock Network Category `cotsComp_StockNetECat F`, together with the `O(1)`
+    zero-iteration deterministic stock compiler `cotsComp_compileStockFunctor`, proving:
     (1) `map_id` with exact zero-cost feedthrough `(zBridge = 0, bomCost = 0, sMat = scatterId)`,
     (2) `map_comp` (`Compile(S2 ∘ S1) ≈ Compile(S2) ∘ Compile(S1)`) with zero-reflection matched
         Redheffer cascade `s11 = 0, s22 = 0, s21 = s2.gain * s1.gain, bomCost = b1 + b2`,
     (3) Setoid congruence compatibility `f ≈ g → Compile(f) ≈ Compile(g)`,
     (4) Exact Zobel–Boucherot constant-resistance duality `zBridge * zShunt = sq R0` for every
         non-degenerate stage (`R0 ≠ 0`, `s.gain ≠ 0`, `s.gain ≠ 1`), and
-    (5) Functorial preservation of `m177_EIso` across the one-go compiler! -/
-theorem m186_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunctor
+    (5) Functorial preservation of `smc_EIso` across the one-go compiler! -/
+theorem cots_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunctor
     {F : Type u} [OrderedField F] [DecidableEq F] :
     (∀ R0 : F,
-      (m186j_StockNetECat F).equiv
-        ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).id R0))
-        ((m186j_StockNetECat F).id ((m186j_compileStockFunctor F).obj R0)) ∧
-      (m186j_compileStockMap R0 (m186j_specId F)).zBridge = 0 ∧
-      (m186j_compileStockMap R0 (m186j_specId F)).bomCost = 0) ∧
-    (∀ {R0 R1 R2 : F} (s1 : (m186j_SpecECat F).Hom R0 R1) (s2 : (m186j_SpecECat F).Hom R1 R2),
-      (m186j_StockNetECat F).equiv
-        ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2))
-        ((m186j_StockNetECat F).comp
-          ((m186j_compileStockFunctor F).map s1)
-          ((m186j_compileStockFunctor F).map s2)) ∧
-      ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s11 = 0 ∧
-      ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s22 = 0 ∧
-      ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s21 =
+      (cotsComp_StockNetECat F).equiv
+        ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).id R0))
+        ((cotsComp_StockNetECat F).id ((cotsComp_compileStockFunctor F).obj R0)) ∧
+      (cotsComp_compileStockMap R0 (cotsComp_specId F)).zBridge = 0 ∧
+      (cotsComp_compileStockMap R0 (cotsComp_specId F)).bomCost = 0) ∧
+    (∀ {R0 R1 R2 : F} (s1 : (cotsComp_SpecECat F).Hom R0 R1) (s2 : (cotsComp_SpecECat F).Hom R1 R2),
+      (cotsComp_StockNetECat F).equiv
+        ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2))
+        ((cotsComp_StockNetECat F).comp
+          ((cotsComp_compileStockFunctor F).map s1)
+          ((cotsComp_compileStockFunctor F).map s2)) ∧
+      ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).sMat.s11 = 0 ∧
+      ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).sMat.s22 = 0 ∧
+      ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).sMat.s21 =
         s2.gain * s1.gain ∧
-      ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).bomCost =
+      ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).bomCost =
         s1.bomBudget + s2.bomBudget) ∧
-    (∀ {R0 R1 : F} {f g : (m186j_SpecECat F).Hom R0 R1},
-      (m186j_SpecECat F).equiv f g →
-      (m186j_StockNetECat F).equiv
-        ((m186j_compileStockFunctor F).map f)
-        ((m186j_compileStockFunctor F).map g)) ∧
-    (∀ (R0 : F) (s : m186j_SpecHom F),
+    (∀ {R0 R1 : F} {f g : (cotsComp_SpecECat F).Hom R0 R1},
+      (cotsComp_SpecECat F).equiv f g →
+      (cotsComp_StockNetECat F).equiv
+        ((cotsComp_compileStockFunctor F).map f)
+        ((cotsComp_compileStockFunctor F).map g)) ∧
+    (∀ (R0 : F) (s : cotsComp_SpecHom F),
       R0 ≠ 0 → s.gain ≠ 0 → s.gain ≠ 1 →
-      (m186j_compileStockMap R0 s).zBridge * (m186j_compileStockMap R0 s).zShunt = sq R0) ∧
-    (∀ {R0 R1 : F} (e : m177_EIso (m186j_SpecECat F) R0 R1),
-      (m186j_StockNetECat F).equiv
-        ((m186j_StockNetECat F).comp
-          ((m186j_compileStockFunctor F).map e.hom)
-          ((m186j_compileStockFunctor F).map e.inv))
-        ((m186j_StockNetECat F).id ((m186j_compileStockFunctor F).obj R0)) ∧
-      (m186j_StockNetECat F).equiv
-        ((m186j_StockNetECat F).comp
-          ((m186j_compileStockFunctor F).map e.inv)
-          ((m186j_compileStockFunctor F).map e.hom))
-        ((m186j_StockNetECat F).id ((m186j_compileStockFunctor F).obj R1))) := by
+      (cotsComp_compileStockMap R0 s).zBridge * (cotsComp_compileStockMap R0 s).zShunt = sq R0) ∧
+    (∀ {R0 R1 : F} (e : smc_EIso (cotsComp_SpecECat F) R0 R1),
+      (cotsComp_StockNetECat F).equiv
+        ((cotsComp_StockNetECat F).comp
+          ((cotsComp_compileStockFunctor F).map e.hom)
+          ((cotsComp_compileStockFunctor F).map e.inv))
+        ((cotsComp_StockNetECat F).id ((cotsComp_compileStockFunctor F).obj R0)) ∧
+      (cotsComp_StockNetECat F).equiv
+        ((cotsComp_StockNetECat F).comp
+          ((cotsComp_compileStockFunctor F).map e.inv)
+          ((cotsComp_compileStockFunctor F).map e.hom))
+        ((cotsComp_StockNetECat F).id ((cotsComp_compileStockFunctor F).obj R1))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro R0
     have h10 : (1 : F) ≠ 0 := ne_of_gt OrderedField.zero_lt_one
-    refine ⟨(m186j_compileStockFunctor F).map_id R0, ?_, ?_⟩
-    · unfold m186j_compileStockMap m186j_specId
+    refine ⟨(cotsComp_compileStockFunctor F).map_id R0, ?_, ?_⟩
+    · unfold cotsComp_compileStockMap cotsComp_specId
       dsimp only
       rw [if_neg h10, if_pos rfl]
-    · exact p186j_compileStockMap_bomCost R0 (m186j_specId F)
+    · exact p186j_compileStockMap_bomCost R0 (cotsComp_specId F)
   · intro R0 R1 R2 s1 s2
-    refine ⟨(m186j_compileStockFunctor F).map_comp s1 s2, ?_, ?_, ?_, ?_⟩
-    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s11 = 0
+    refine ⟨(cotsComp_compileStockFunctor F).map_comp s1 s2, ?_, ?_, ?_, ?_⟩
+    · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).sMat.s11 = 0
       rw [p186j_compileStockMap_sMat]
-    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s22 = 0
+    · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).sMat.s22 = 0
       rw [p186j_compileStockMap_sMat]
-    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s21 = s2.gain * s1.gain
+    · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).sMat.s21 = s2.gain * s1.gain
       rw [p186j_compileStockMap_sMat]; rfl
-    · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget
+    · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget
       rw [p186j_compileStockMap_bomCost]; rfl
   · intro R0 R1 f g hfg
-    exact (m186j_compileStockFunctor F).map_congr hfg
+    exact (cotsComp_compileStockFunctor F).map_congr hfg
   · intro R0 s hR0 hgain hne1
     have ⟨hzb, hzs⟩ := p186j_compileStockMap_zBridge_ne R0 s hgain hne1
     rw [hzb, hzs]
@@ -12775,23 +12775,23 @@ theorem m186_declarative_circuit_spec_ecategory_and_oneshot_stock_compiler_efunc
       exact NonOrderedField.mul_ne_zero hnum hinv
     exact NonOrderedField.mul_div_cancel_left (sq R0) hz1
   · intro R0 R1 e
-    exact m177_efunctor_preserves_eiso (m186j_compileStockFunctor F) e
+    exact smc_efunctor_preserves_eiso (cotsComp_compileStockFunctor F) e
 
 /-! ### 4. Theorem `T186.47` — Zero-Iteration First-Pass Stock Compiler Soundness -/
 
-/-- **Theorem 186.47 (`m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem`)**:
+/-- **Theorem 186.47 (`cots_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem`)**:
     For any characteristic port impedance `R0 > 0`, target matched transfer specification
     `0 < g_spec < 1`, single COTS stock unit `R_stock > 0`, and positive rational representation
     `(R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock` (`pF > 0, qF > 0`), the one-go closed-form
-    assignments `Z1 = m186j_compileBridgeZ pF qF R_stock` and `Z2 = m186j_compileShuntZ pF qF R0 R_stock`
+    assignments `Z1 = cotsComp_compileBridgeZ pF qF R_stock` and `Z2 = cotsComp_compileShuntZ pF qF R0 R_stock`
     satisfy on Pass 1 (`0` iterations, `0` SPICE simulation loops):
     (a) Exact Boucherot constant-resistance duality `Z1 * Z2 = sq R0`,
-    (b) Exact Pass-1 input impedance matching `m186j_nofBridgedTZin R0 Z1 Z2 = R0` (zero reflection),
+    (b) Exact Pass-1 input impedance matching `cotsComp_nofBridgedTZin R0 Z1 Z2 = R0` (zero reflection),
     (c) Exact Pass-1 transfer hit `R0 / (R0 + Z1) = g_spec` and full 3-node/5-branch KCL+Ohm
-        satisfaction `m186j_isBridgedTSolution R0 Z1 Z2 (m186j_solveBridgedT R0 Z1 iIn)` with
+        satisfaction `cotsComp_isBridgedTSolution R0 Z1 Z2 (cotsComp_solveBridgedT R0 Z1 iIn)` with
         `st.vIn / st.iIn = R0` and `st.vOut / st.vIn = g_spec` for every nonzero drive `iIn ≠ 0`, and
     (d) Strict physical passivity `0 < Z1 ∧ 0 < Z2`! -/
-theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
+theorem cots_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
     {F : Type u} [OrderedField F]
     (R0 g_spec R_stock pF qF : F)
     (hR0 : (0 : F) < R0)
@@ -12801,14 +12801,14 @@ theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
     (hp : (0 : F) < pF)
     (hq : (0 : F) < qF)
     (hrat : (R0 * (1 - g_spec)) / g_spec = (pF / qF) * R_stock) :
-    let Z1 : F := m186j_compileBridgeZ pF qF R_stock
-    let Z2 : F := m186j_compileShuntZ pF qF R0 R_stock
+    let Z1 : F := cotsComp_compileBridgeZ pF qF R_stock
+    let Z2 : F := cotsComp_compileShuntZ pF qF R0 R_stock
     Z1 * Z2 = sq R0 ∧
-    m186j_nofBridgedTZin R0 Z1 Z2 = R0 ∧
+    cotsComp_nofBridgedTZin R0 Z1 Z2 = R0 ∧
     R0 / (R0 + Z1) = g_spec ∧
     (∀ iIn : F, iIn ≠ 0 →
-      let st := m186j_solveBridgedT R0 Z1 iIn
-      m186j_isBridgedTSolution R0 Z1 Z2 st ∧
+      let st := cotsComp_solveBridgedT R0 Z1 iIn
+      cotsComp_isBridgedTSolution R0 Z1 Z2 st ∧
       st.vIn / st.iIn = R0 ∧
       st.vOut / st.vIn = R0 / (R0 + Z1) ∧
       st.vOut / st.vIn = g_spec) ∧
@@ -12820,15 +12820,15 @@ theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
   have hp_ne : pF ≠ 0 := ne_of_gt hp
   have hq_ne : qF ≠ 0 := ne_of_gt hq
   have h1mg_pos : (0 : F) < 1 - g_spec := _root_.AxiomaticCircuits.sub_pos_of_lt hg_lt1
-  have hZ1_pos : (0 : F) < m186j_compileBridgeZ pF qF R_stock := by
-    unfold m186j_compileBridgeZ
+  have hZ1_pos : (0 : F) < cotsComp_compileBridgeZ pF qF R_stock := by
+    unfold cotsComp_compileBridgeZ
     rw [← hrat]
     exact _root_.AxiomaticCircuits.div_pos (OrderedField.mul_pos hR0 h1mg_pos) hg_pos
   have hsqR0_pos : (0 : F) < sq R0 := sq_pos_of_ne_zero hR0_ne
-  have hZ2_pos : (0 : F) < m186j_compileShuntZ pF qF R0 R_stock :=
+  have hZ2_pos : (0 : F) < cotsComp_compileShuntZ pF qF R0 R_stock :=
     OrderedField.mul_pos (_root_.AxiomaticCircuits.div_pos hq hp) (_root_.AxiomaticCircuits.div_pos hsqR0_pos hR_stock)
-  have hdual : m186j_compileBridgeZ pF qF R_stock * m186j_compileShuntZ pF qF R0 R_stock = sq R0 := by
-    unfold m186j_compileBridgeZ m186j_compileShuntZ
+  have hdual : cotsComp_compileBridgeZ pF qF R_stock * cotsComp_compileShuntZ pF qF R0 R_stock = sq R0 := by
+    unfold cotsComp_compileBridgeZ cotsComp_compileShuntZ
     have hratios : (pF / qF) * (qF / pF) = 1 := by
       calc (pF / qF) * (qF / pF)
         _ = (pF * qF) / (qF * pF) := _root_.AxiomaticCircuits.shared_730_p187h_nof_div_mul_div pF qF hq_ne hp_ne
@@ -12840,32 +12840,32 @@ theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
       _ = 1 * sq R0 := by rw [hratios, NonOrderedField.mul_div_cancel_left (sq R0) hRs_ne]
       _ = sq R0 := one_mul (sq R0)
   have hden_pos :
-      (0 : F) < m186j_bridgedTNodeExpr R0
-        (m186j_compileBridgeZ pF qF R_stock) (m186j_compileShuntZ pF qF R0 R_stock) := by
-    unfold m186j_bridgedTNodeExpr
+      (0 : F) < cotsComp_bridgedTNodeExpr R0
+        (cotsComp_compileBridgeZ pF qF R_stock) (cotsComp_compileShuntZ pF qF R0 R_stock) := by
+    unfold cotsComp_bridgedTNodeExpr
     dsimp only
     have h3sq : (0 : F) < R0 * R0 + R0 * R0 + R0 * R0 :=
       add_pos (add_pos hsqR0_pos hsqR0_pos) hsqR0_pos
     have hmid : (0 : F) < (R0 + R0) *
-        (m186j_compileBridgeZ pF qF R_stock + m186j_compileShuntZ pF qF R0 R_stock) :=
+        (cotsComp_compileBridgeZ pF qF R_stock + cotsComp_compileShuntZ pF qF R0 R_stock) :=
       OrderedField.mul_pos (add_pos hR0 hR0) (add_pos hZ1_pos hZ2_pos)
     have hprod : (0 : F) <
-        m186j_compileBridgeZ pF qF R_stock * m186j_compileShuntZ pF qF R0 R_stock :=
+        cotsComp_compileBridgeZ pF qF R_stock * cotsComp_compileShuntZ pF qF R0 R_stock :=
       OrderedField.mul_pos hZ1_pos hZ2_pos
     exact add_pos (add_pos h3sq hmid) hprod
   have hzin :
-      m186j_nofBridgedTZin R0
-        (m186j_compileBridgeZ pF qF R_stock) (m186j_compileShuntZ pF qF R0 R_stock) = R0 := by
+      cotsComp_nofBridgedTZin R0
+        (cotsComp_compileBridgeZ pF qF R_stock) (cotsComp_compileShuntZ pF qF R0 R_stock) = R0 := by
     have hdual_nof :
-        m186j_compileBridgeZ pF qF R_stock * m186j_compileShuntZ pF qF R0 R_stock =
+        cotsComp_compileBridgeZ pF qF R_stock * cotsComp_compileShuntZ pF qF R0 R_stock =
         NonOrderedField.sq R0 := hdual
     exact shared_p186j_bridgedT_zin_eq_r0 R0
-      (m186j_compileBridgeZ pF qF R_stock) (m186j_compileShuntZ pF qF R0 R_stock)
+      (cotsComp_compileBridgeZ pF qF R_stock) (cotsComp_compileShuntZ pF qF R0 R_stock)
       hdual_nof (ne_of_gt hden_pos)
-  have hsum_pos : (0 : F) < R0 + m186j_compileBridgeZ pF qF R_stock := add_pos hR0 hZ1_pos
-  have hsum_ne : R0 + m186j_compileBridgeZ pF qF R_stock ≠ 0 := ne_of_gt hsum_pos
-  have hsum_eq : R0 + m186j_compileBridgeZ pF qF R_stock = R0 / g_spec := by
-    unfold m186j_compileBridgeZ
+  have hsum_pos : (0 : F) < R0 + cotsComp_compileBridgeZ pF qF R_stock := add_pos hR0 hZ1_pos
+  have hsum_ne : R0 + cotsComp_compileBridgeZ pF qF R_stock ≠ 0 := ne_of_gt hsum_pos
+  have hsum_eq : R0 + cotsComp_compileBridgeZ pF qF R_stock = R0 / g_spec := by
+    unfold cotsComp_compileBridgeZ
     rw [← hrat]
     calc R0 + (R0 * (1 - g_spec)) / g_spec
       _ = (R0 * g_spec) / g_spec + (R0 * (1 - g_spec)) / g_spec := by
@@ -12883,52 +12883,52 @@ theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
             _ = 1 := add_zero 1
         rw [hg1]
       _ = R0 / g_spec := by rw [mul_one]
-  have hgain_hit : R0 / (R0 + m186j_compileBridgeZ pF qF R_stock) = g_spec := by
+  have hgain_hit : R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock) = g_spec := by
     apply Eq.symm
     apply (NonOrderedField.eq_div_iff_mul_eq hsum_ne).mpr
     rw [hsum_eq, _root_.AxiomaticCircuits.shared_957_p177f2_nof_div_mul_eq_mul_div, NonOrderedField.mul_div_cancel_right R0 hg_ne]
   refine ⟨hdual, hzin, hgain_hit, ?_, ⟨hZ1_pos, hZ2_pos⟩⟩
   intro iIn hiIn
-  have hsol : m186j_isBridgedTSolution R0
-      (m186j_compileBridgeZ pF qF R_stock)
-      (m186j_compileShuntZ pF qF R0 R_stock)
-      (m186j_solveBridgedT R0 (m186j_compileBridgeZ pF qF R_stock) iIn) :=
+  have hsol : cotsComp_isBridgedTSolution R0
+      (cotsComp_compileBridgeZ pF qF R_stock)
+      (cotsComp_compileShuntZ pF qF R0 R_stock)
+      (cotsComp_solveBridgedT R0 (cotsComp_compileBridgeZ pF qF R_stock) iIn) :=
     shared_p186j_solveBridgedT_is_solution R0
-      (m186j_compileBridgeZ pF qF R_stock) (m186j_compileShuntZ pF qF R0 R_stock)
+      (cotsComp_compileBridgeZ pF qF R_stock) (cotsComp_compileShuntZ pF qF R0 R_stock)
       iIn hdual hsum_ne
   have hvin_div :
-      (m186j_solveBridgedT R0 (m186j_compileBridgeZ pF qF R_stock) iIn).vIn /
-      (m186j_solveBridgedT R0 (m186j_compileBridgeZ pF qF R_stock) iIn).iIn = R0 := by
-    unfold m186j_solveBridgedT
+      (cotsComp_solveBridgedT R0 (cotsComp_compileBridgeZ pF qF R_stock) iIn).vIn /
+      (cotsComp_solveBridgedT R0 (cotsComp_compileBridgeZ pF qF R_stock) iIn).iIn = R0 := by
+    unfold cotsComp_solveBridgedT
     dsimp only
     exact NonOrderedField.mul_div_cancel_right R0 hiIn
   have hvout_ratio :
-      (m186j_solveBridgedT R0 (m186j_compileBridgeZ pF qF R_stock) iIn).vOut /
-      (m186j_solveBridgedT R0 (m186j_compileBridgeZ pF qF R_stock) iIn).vIn =
-      R0 / (R0 + m186j_compileBridgeZ pF qF R_stock) := by
-    unfold m186j_solveBridgedT
+      (cotsComp_solveBridgedT R0 (cotsComp_compileBridgeZ pF qF R_stock) iIn).vOut /
+      (cotsComp_solveBridgedT R0 (cotsComp_compileBridgeZ pF qF R_stock) iIn).vIn =
+      R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock) := by
+    unfold cotsComp_solveBridgedT
     dsimp only
     have hvin_ne : R0 * iIn ≠ 0 := NonOrderedField.mul_ne_zero hR0_ne hiIn
-    calc (R0 * ((R0 / (R0 + m186j_compileBridgeZ pF qF R_stock)) * iIn)) / (R0 * iIn)
-      _ = ((R0 / (R0 + m186j_compileBridgeZ pF qF R_stock)) * (R0 * iIn)) / (R0 * iIn) := by
+    calc (R0 * ((R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock)) * iIn)) / (R0 * iIn)
+      _ = ((R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock)) * (R0 * iIn)) / (R0 * iIn) := by
         have hswap :
-            R0 * ((R0 / (R0 + m186j_compileBridgeZ pF qF R_stock)) * iIn) =
-            (R0 / (R0 + m186j_compileBridgeZ pF qF R_stock)) * (R0 * iIn) := by
-          calc R0 * ((R0 / (R0 + m186j_compileBridgeZ pF qF R_stock)) * iIn)
-            _ = (R0 * (R0 / (R0 + m186j_compileBridgeZ pF qF R_stock))) * iIn :=
+            R0 * ((R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock)) * iIn) =
+            (R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock)) * (R0 * iIn) := by
+          calc R0 * ((R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock)) * iIn)
+            _ = (R0 * (R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock))) * iIn :=
               (mul_assoc R0 _ iIn).symm
-            _ = ((R0 / (R0 + m186j_compileBridgeZ pF qF R_stock)) * R0) * iIn := by
-              rw [mul_comm R0 (R0 / (R0 + m186j_compileBridgeZ pF qF R_stock))]
-            _ = (R0 / (R0 + m186j_compileBridgeZ pF qF R_stock)) * (R0 * iIn) :=
+            _ = ((R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock)) * R0) * iIn := by
+              rw [mul_comm R0 (R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock))]
+            _ = (R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock)) * (R0 * iIn) :=
               mul_assoc _ R0 iIn
         rw [hswap]
-      _ = R0 / (R0 + m186j_compileBridgeZ pF qF R_stock) :=
+      _ = R0 / (R0 + cotsComp_compileBridgeZ pF qF R_stock) :=
         NonOrderedField.mul_div_cancel_right _ hvin_ne
   exact ⟨hsol, hvin_div, hvout_ratio, Eq.trans hvout_ratio hgain_hit⟩
 
 /-! ### 5. Theorem `T186.48` — Certified Out-of-the-Box Benchtop Error Budget Composition -/
 
-/-- **Theorem 186.48 (`m186_certified_out_of_the_box_benchtop_error_budget_composition_theorem`)**:
+/-- **Theorem 186.48 (`cots_certified_out_of_the_box_benchtop_error_budget_composition_theorem`)**:
     Proves the Out-of-the-Box Total Hardware Error Certificate over `[OrderedField F]`:
     (1) Exact ESR pre-absorption (`R_pad = R0 - r_raw` for `r_raw < R0`) satisfies `0 < R_pad` and
         zero residual `(r_raw + R_pad) - R0 = 0` (`e_esr = 0`),
@@ -12942,7 +12942,7 @@ theorem m186_oneshot_compiler_soundness_zero_iteration_exact_realization_theorem
         `0 ≤ e_esr + e_quant + finSum M Δ_err ≤ (finSum M c) * sq δ`, certifying first-power-on
         benchtop compliance `e_esr + e_quant + finSum M Δ_err ≤ ε_spec` whenever
         `(finSum M c) * sq δ ≤ ε_spec` without Monte-Carlo SPICE loops! -/
-theorem m186_certified_out_of_the_box_benchtop_error_budget_composition_theorem
+theorem cots_certified_out_of_the_box_benchtop_error_budget_composition_theorem
     {F : Type u} [OrderedField F] :
     (∀ {R0 r_raw : F}, r_raw < R0 →
       let R_pad : F := R0 - r_raw
@@ -13045,12 +13045,12 @@ theorem m186_certified_out_of_the_box_benchtop_error_budget_composition_theorem
             rw [← sub_mul δ δ_s δ, ← mul_sub δ_s δ δ_s]
           _ = (δ - δ_s) * δ + (δ - δ_s) * δ_s := by rw [mul_comm δ_s (δ - δ_s)]
           _ = (δ - δ_s) * (δ + δ_s) := (mul_add (δ - δ_s) δ δ_s).symm
-      have h1 : (0 : F) ≤ δ - δ_s := _root_.AxiomaticCircuits.m52_sub_nonneg_of_le hhi
+      have h1 : (0 : F) ≤ δ - δ_s := _root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hhi
       have h2 : (0 : F) ≤ δ + δ_s := by
         have hsum := _root_.AxiomaticCircuits.hyst_add_le_add (le_refl δ) hlo
         rw [add_neg_cancel] at hsum
         exact hsum
-      apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
       rw [hfactor]
       exact _root_.AxiomaticCircuits.mul_nonneg h1 h2
     have h_one_le_sq_den : (1 : F) ≤ sq (2 + δ_s) := by
@@ -13073,13 +13073,13 @@ theorem m186_certified_out_of_the_box_benchtop_error_budget_composition_theorem
       rw [h_ident]
       apply _root_.AxiomaticCircuits.shared_474_div_le_of_le_mul h_sq_den_pos
       have hmul : sq δ ≤ sq δ * sq (2 + δ_s) := by
-        apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+        apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
         have hf : sq δ * sq (2 + δ_s) - sq δ = sq δ * (sq (2 + δ_s) - 1) := by
           calc sq δ * sq (2 + δ_s) - sq δ
             _ = sq δ * sq (2 + δ_s) - sq δ * 1 := by rw [mul_one]
             _ = sq δ * (sq (2 + δ_s) - 1) := (mul_sub (sq δ) (sq (2 + δ_s)) 1).symm
         rw [hf]
-        exact _root_.AxiomaticCircuits.mul_nonneg (sq_nonneg δ) (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le h_one_le_sq_den)
+        exact _root_.AxiomaticCircuits.mul_nonneg (sq_nonneg δ) (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le h_one_le_sq_den)
       exact _root_.AxiomaticCircuits.hyst_le_trans h_sq_le hmul
     exact ⟨h_ident, h_nonneg, h_upper⟩
   · intro M e_esr e_quant δ ε_spec Δ_err c hesr hquant hstage
@@ -13090,69 +13090,69 @@ theorem m186_certified_out_of_the_box_benchtop_error_budget_composition_theorem
       p186j_finSum_le_finSum_mul_const M Δ_err c (sq δ) (fun k => (hstage k).2)
     exact ⟨hnn, hbd, fun hspec => _root_.AxiomaticCircuits.hyst_le_trans hbd hspec⟩
 
-/-! ### 6. Theorem `T186.49` — Universal `m177_FieldHom` Base-Change Synthesis Across `F`, `ComplexExt F` & `GF5` -/
+/-! ### 6. Theorem `T186.49` — Universal `smc_FieldHom` Base-Change Synthesis Across `F`, `ComplexExt F` & `GF5` -/
 
 theorem shared_920_p186j_fieldHom_map_div
     {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
-    (φ : m177_FieldHom K L) (a : K) {b : K} (hb : b ≠ 0) :
+    (φ : smc_FieldHom K L) (a : K) {b : K} (hb : b ≠ 0) :
     φ.toFun (a / b) = φ.toFun a / φ.toFun b := by
-  have hbase := m177_fieldHom_preserves_neg_sub_nonzero_and_inv φ
+  have hbase := smc_fieldHom_preserves_neg_sub_nonzero_and_inv φ
   rw [NonOrderedField.div_def, φ.map_mul, hbase.2.2.2 hb, ← NonOrderedField.div_def]
 
-/-- **Theorem 186.49 (`m186_base_change_universal_synthesis_across_ordered_complex_and_gf5_fields`)**:
+/-- **Theorem 186.49 (`cots_base_change_universal_synthesis_across_ordered_complex_and_gf5_fields`)**:
     Proves Categorical Base-Change Universality of One-Shot Stock Circuit Synthesis:
-    along ANY field homomorphism `φ : m177_FieldHom K L` between arbitrary `[NonOrderedField]`s
-    (instantiated simultaneously to `m186j_idFieldHom F` on `[OrderedField F]`,
-    `m186j_ofRealFieldHom F` into `ComplexExt F`, and `m186j_gf5IdFieldHom` / `m177_gf5PrimeMap` on `GF5`),
+    along ANY field homomorphism `φ : smc_FieldHom K L` between arbitrary `[NonOrderedField]`s
+    (instantiated simultaneously to `cotsComp_idFieldHom F` on `[OrderedField F]`,
+    `cotsComp_ofRealFieldHom F` into `ComplexExt F`, and `cotsComp_gf5IdFieldHom` / `smc_gf5PrimeMap` on `GF5`),
     every division-safe compiled stock circuit law commutes functorially with `φ`:
     (1) Zobel–Boucherot constant-resistance duality `Z1 * Z2 = R0²`,
-    (2) Terminated Bridged-T nodal denominator `m186j_bridgedTNodeExpr`, driving-point input impedance
-        `m186j_nofBridgedTZin` (`= φ(R0)` under duality), and constant-resistance rational expression
+    (2) Terminated Bridged-T nodal denominator `cotsComp_bridgedTNodeExpr`, driving-point input impedance
+        `cotsComp_nofBridgedTZin` (`= φ(R0)` under duality), and constant-resistance rational expression
         `(R0 * (R0 + Z1 + (Z2 + Z2)) + Z1 * Z2) / (R0 + Z1 + (Z2 + Z2))`,
-    (3) Full 3-node, 5-branch Bridged-T KCL/KVL/Ohm physical solution `m186j_isBridgedTSolution`,
+    (3) Full 3-node, 5-branch Bridged-T KCL/KVL/Ohm physical solution `cotsComp_isBridgedTSolution`,
     (4) Self-dual Wheatstone bridge balance `W1 * W4 = W2 * W3`,
     (5) General and matched Redheffer 2-port cascade transfer `(S1 ⋆ S2).s21`, and
     (6) Concrete three-field instantiations including the discrete Galois `GF5` Bridged-T witness
         `(R0, Z1, Z2) = (GF5.z1, GF5.z2, GF5.z3)` with `Z1 * Z2 = R0²`, `nodeExpr = GF5.z4 ≠ GF5.z0`,
-        and `m186j_nofBridgedTZin GF5.z1 GF5.z2 GF5.z3 = GF5.z1`! -/
-theorem m186_base_change_universal_synthesis_across_ordered_complex_and_gf5_fields
+        and `cotsComp_nofBridgedTZin GF5.z1 GF5.z2 GF5.z3 = GF5.z1`! -/
+theorem cots_base_change_universal_synthesis_across_ordered_complex_and_gf5_fields
     {K : Type u} [NonOrderedField K] {L : Type v} [NonOrderedField L]
-    (φ : m177_FieldHom K L) {F : Type w} [OrderedField F] :
+    (φ : smc_FieldHom K L) {F : Type w} [OrderedField F] :
     ((∀ {R0 Z1 Z2 : K}, Z1 * Z2 = NonOrderedField.sq R0 →
         φ.toFun Z1 * φ.toFun Z2 = NonOrderedField.sq (φ.toFun R0)) ∧
      (∀ (R0 Z1 Z2 : K),
-        φ.toFun (m186j_bridgedTNodeExpr R0 Z1 Z2) =
-          m186j_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ∧
-        (m186j_bridgedTNodeExpr R0 Z1 Z2 ≠ 0 →
-          m186j_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ≠ 0 ∧
-          φ.toFun (m186j_nofBridgedTZin R0 Z1 Z2) =
-            m186j_nofBridgedTZin (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ∧
+        φ.toFun (cotsComp_bridgedTNodeExpr R0 Z1 Z2) =
+          cotsComp_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ∧
+        (cotsComp_bridgedTNodeExpr R0 Z1 Z2 ≠ 0 →
+          cotsComp_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ≠ 0 ∧
+          φ.toFun (cotsComp_nofBridgedTZin R0 Z1 Z2) =
+            cotsComp_nofBridgedTZin (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ∧
           (Z1 * Z2 = NonOrderedField.sq R0 →
-            m186j_nofBridgedTZin (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) = φ.toFun R0))) ∧
+            cotsComp_nofBridgedTZin (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) = φ.toFun R0))) ∧
      (∀ (R0 Z1 Z2 : K), R0 + Z1 + (Z2 + Z2) ≠ 0 →
         φ.toFun ((R0 * (R0 + Z1 + (Z2 + Z2)) + Z1 * Z2) / (R0 + Z1 + (Z2 + Z2))) =
           (φ.toFun R0 * (φ.toFun R0 + φ.toFun Z1 + (φ.toFun Z2 + φ.toFun Z2)) +
             φ.toFun Z1 * φ.toFun Z2) /
           (φ.toFun R0 + φ.toFun Z1 + (φ.toFun Z2 + φ.toFun Z2))) ∧
-     (∀ {R0 Z1 Z2 : K} {st : m186j_BridgedTState K},
-        m186j_isBridgedTSolution R0 Z1 Z2 st →
-        m186j_isBridgedTSolution (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2)
-          (m186j_mapBridgedTState φ st)) ∧
+     (∀ {R0 Z1 Z2 : K} {st : cotsComp_BridgedTState K},
+        cotsComp_isBridgedTSolution R0 Z1 Z2 st →
+        cotsComp_isBridgedTSolution (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2)
+          (cotsComp_mapBridgedTState φ st)) ∧
      (∀ {W1 W2 W3 W4 : K}, W1 * W4 = W2 * W3 →
         φ.toFun W1 * φ.toFun W4 = φ.toFun W2 * φ.toFun W3) ∧
-     (∀ (S1 S2 : m186j_Scatter2Port K), (1 : K) - S1.s22 * S2.s11 ≠ 0 →
-        φ.toFun (m186j_redhefferStar S1 S2).s21 =
-          (m186j_redhefferStar (m186j_mapScatter φ S1) (m186j_mapScatter φ S2)).s21)) ∧
-    (((∀ x : F, (m186j_idFieldHom F).toFun x = x) ∧
-      (∀ x : F, (m186j_ofRealFieldHom F).toFun x = ComplexExt.ofReal x)) ∧
-     (∀ g : GF5, m186j_gf5IdFieldHom.toFun g = g) ∧
+     (∀ (S1 S2 : cotsComp_Scatter2Port K), (1 : K) - S1.s22 * S2.s11 ≠ 0 →
+        φ.toFun (cotsComp_redhefferStar S1 S2).s21 =
+          (cotsComp_redhefferStar (cotsComp_mapScatter φ S1) (cotsComp_mapScatter φ S2)).s21)) ∧
+    (((∀ x : F, (cotsComp_idFieldHom F).toFun x = x) ∧
+      (∀ x : F, (cotsComp_ofRealFieldHom F).toFun x = ComplexExt.ofReal x)) ∧
+     (∀ g : GF5, cotsComp_gf5IdFieldHom.toFun g = g) ∧
      (∀ i : Fin 4,
        match i.val with
        | 0 => GF5.z2 * GF5.z3 = NonOrderedField.sq GF5.z1
-       | 1 => m186j_bridgedTNodeExpr GF5.z1 GF5.z2 GF5.z3 = GF5.z4
-       | 2 => m186j_bridgedTNodeExpr GF5.z1 GF5.z2 GF5.z3 ≠ GF5.z0
-       | _ => m186j_nofBridgedTZin GF5.z1 GF5.z2 GF5.z3 = GF5.z1)) := by
-  have hbase := m177_fieldHom_preserves_neg_sub_nonzero_and_inv φ
+       | 1 => cotsComp_bridgedTNodeExpr GF5.z1 GF5.z2 GF5.z3 = GF5.z4
+       | 2 => cotsComp_bridgedTNodeExpr GF5.z1 GF5.z2 GF5.z3 ≠ GF5.z0
+       | _ => cotsComp_nofBridgedTZin GF5.z1 GF5.z2 GF5.z3 = GF5.z1)) := by
+  have hbase := smc_fieldHom_preserves_neg_sub_nonzero_and_inv φ
   constructor
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro R0 Z1 Z2 hdual
@@ -13160,21 +13160,21 @@ theorem m186_base_change_universal_synthesis_across_ordered_complex_and_gf5_fiel
       rw [← φ.map_mul, hdual, φ.map_mul]
     · intro R0 Z1 Z2
       have hnode :
-          φ.toFun (m186j_bridgedTNodeExpr R0 Z1 Z2) =
-          m186j_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) := by
-        unfold m186j_bridgedTNodeExpr
+          φ.toFun (cotsComp_bridgedTNodeExpr R0 Z1 Z2) =
+          cotsComp_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) := by
+        unfold cotsComp_bridgedTNodeExpr
         dsimp only
         rw [φ.map_add, φ.map_add, φ.map_add, φ.map_add,
             φ.map_mul, φ.map_mul, φ.map_mul, φ.map_add, φ.map_add]
       refine ⟨hnode, ?_⟩
       intro hden
-      have hdenL : m186j_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ≠ 0 := by
+      have hdenL : cotsComp_bridgedTNodeExpr (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) ≠ 0 := by
         rw [← hnode]
         exact hbase.2.2.1 hden
       have hzin :
-          φ.toFun (m186j_nofBridgedTZin R0 Z1 Z2) =
-          m186j_nofBridgedTZin (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) := by
-        unfold m186j_nofBridgedTZin
+          φ.toFun (cotsComp_nofBridgedTZin R0 Z1 Z2) =
+          cotsComp_nofBridgedTZin (φ.toFun R0) (φ.toFun Z1) (φ.toFun Z2) := by
+        unfold cotsComp_nofBridgedTZin
         dsimp only
         rw [_root_.AxiomaticCircuits.shared_920_p186j_fieldHom_map_div φ _ hden, hnode,
             φ.map_mul, φ.map_add, φ.map_add, φ.map_mul, φ.map_mul,
@@ -13190,8 +13190,8 @@ theorem m186_base_change_universal_synthesis_across_ordered_complex_and_gf5_fiel
           φ.map_add, φ.map_mul, φ.map_mul,
           φ.map_add, φ.map_add, φ.map_add]
     · intro R0 Z1 Z2 st hsol
-      unfold m186j_isBridgedTSolution at hsol
-      unfold m186j_isBridgedTSolution m186j_mapBridgedTState
+      unfold cotsComp_isBridgedTSolution at hsol
+      unfold cotsComp_isBridgedTSolution cotsComp_mapBridgedTState
       dsimp only
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · rw [← hbase.2.1, hsol.1, φ.map_mul]
@@ -13205,7 +13205,7 @@ theorem m186_base_change_universal_synthesis_across_ordered_complex_and_gf5_fiel
     · intro W1 W2 W3 W4 hw
       rw [← φ.map_mul, hw, φ.map_mul]
     · intro S1 S2 hden
-      unfold m186j_redhefferStar m186j_mapScatter
+      unfold cotsComp_redhefferStar cotsComp_mapScatter
       dsimp only
       rw [_root_.AxiomaticCircuits.shared_920_p186j_fieldHom_map_div φ (S2.s21 * S1.s21) hden,
           φ.map_mul, hbase.2.1, φ.map_one, φ.map_mul]
@@ -13341,9 +13341,9 @@ private theorem p186j_kron_star_clique_4pin_equivalence
   have h_hadamard_sum :
       (sq w1 + sq w2) + sq w3 = 4 * ((sq u0 + sq u1) + (sq u2 + sq u3)) := by
     have hp01 : sq w0 + sq w1 = 2 * (sq (u0 + u1) + sq (u2 + u3)) :=
-      _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (u0 + u1) (u2 + u3)
+      _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (u0 + u1) (u2 + u3)
     have hp23 : sq w2 + sq w3 = 2 * (sq (u0 - u1) + sq (u2 - u3)) :=
-      _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (u0 - u1) (u2 - u3)
+      _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (u0 - u1) (u2 - u3)
     rw [hsq_w0, zero_add] at hp01
     calc (sq w1 + sq w2) + sq w3
       _ = sq w1 + (sq w2 + sq w3) := add_assoc (sq w1) (sq w2) (sq w3)
@@ -13354,7 +13354,7 @@ private theorem p186j_kron_star_clique_4pin_equivalence
       _ = 2 * ((sq (u0 + u1) + sq (u0 - u1)) + (sq (u2 + u3) + sq (u2 - u3))) := by
         rw [add_add_add_comm]
       _ = 2 * (2 * (sq u0 + sq u1) + 2 * (sq u2 + sq u3)) := by
-        rw [_root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram u0 u1, _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram u2 u3]
+        rw [_root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram u0 u1, _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram u2 u3]
       _ = (2 * 2) * ((sq u0 + sq u1) + (sq u2 + sq u3)) := by
         rw [← mul_add 2 (sq u0 + sq u1) (sq u2 + sq u3), ← mul_assoc]
       _ = 4 * ((sq u0 + sq u1) + (sq u2 + sq u3)) := by rw [_root_.AxiomaticCircuits.shared_625_p09_two_mul_two]
@@ -13384,13 +13384,13 @@ private theorem p186j_kron_star_clique_4pin_equivalence
         rw [sub_eq_add_neg (u0 - u3), sub_eq_add_neg u0 u3, sub_eq_add_neg u1 u2,
             neg_add, neg_neg]
   have hpA : sq w2 + sq w3 = 2 * (sq (u0 - u1) + sq (u2 - u3)) :=
-    _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (u0 - u1) (u2 - u3)
+    _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (u0 - u1) (u2 - u3)
   have hpB : sq w1 + sq w3 = 2 * (sq (u0 - u2) + sq (u1 - u3)) := by
     rw [hw1_ac, hw3_ac]
-    exact _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (u0 - u2) (u1 - u3)
+    exact _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (u0 - u2) (u1 - u3)
   have hpC : sq w1 + sq w2 = 2 * (sq (u0 - u3) + sq (u1 - u2)) := by
     rw [hw1_ad, hw2_ad]
-    exact _root_.AxiomaticCircuits.shared_492_w2_m175_real_parallelogram (u0 - u3) (u1 - u2)
+    exact _root_.AxiomaticCircuits.shared_492_w2_nofFld_real_parallelogram (u0 - u3) (u1 - u2)
   have h_2clique :
       2 * ((sq (u0 - u1) + sq (u2 - u3)) +
            ((sq (u0 - u2) + sq (u1 - u3)) + (sq (u0 - u3) + sq (u1 - u2)))) =
@@ -13585,13 +13585,13 @@ private theorem p186j_brune_cayley_passivity
   rw [hnorm_quot]
   apply _root_.AxiomaticCircuits.shared_474_div_le_of_le_mul hden_norm_pos
   rw [one_mul]
-  apply _root_.AxiomaticCircuits.m52_le_of_sub_nonneg
+  apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
   rw [hnorm_diff]
   exact _root_.AxiomaticCircuits.mul_nonneg (le_of_lt (OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hR0)) hZ
 
 /-! ### 8. Theorem `T186.50` — Fifty-Theorem Categorical Stock One-Shot Synthesis Grand Capstone -/
 
-/-- **Theorem 186.50 (`m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone`)**:
+/-- **Theorem 186.50 (`cots_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone`)**:
     Unified Eight-Pillar Module 186 Grand Capstone packaging Correct-by-Construction Zero-Iteration
     COTS Stock Circuit Synthesis across `[OrderedField F]`, `ComplexExt F`, and `GF5`:
     (1) **Zero-Back-Action Matched Redheffer Cascade**: `(S1 ⋆ S2)` preserves `s11 = 0, s22 = 0`
@@ -13619,21 +13619,21 @@ private theorem p186j_brune_cayley_passivity
         `v1 - 0 = ⟨0, X0⟩ * iLoad`) dead-short source firewall `iIn = 0` & clamped load current
         `iLoad = -ComplexExt.I * (vSrc / ofReal X0)`, and `GF5` 4-phase quadrature ripple cancellation
         `GF5.z1 + GF5.z2 + GF5.z4 + GF5.z3 = GF5.z0 ∧ (GF5.z2 * GF5.z2) * (GF5.z2 * GF5.z2) = GF5.z1`! -/
-theorem m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
+theorem cots_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
     {F : Type u} [OrderedField F] {K : Type v} [NonOrderedField K] :
     let twenty : F := 4 * 4 + 4
     let eightyFour : F := 4 * twenty + 4
     let sixteenEightyOne : F := sq (2 * twenty + 1)
     let hundred : F := (twenty + twenty) + (twenty + twenty) + twenty
     -- Pillar 1: Zero-back-action matched Redheffer cascade factorization
-    ((∀ (S1 S2 : m186j_Scatter2Port K),
+    ((∀ (S1 S2 : cotsComp_Scatter2Port K),
         S1.s11 = 0 → S1.s22 = 0 → S2.s11 = 0 → S2.s22 = 0 →
-        (m186j_redhefferStar S1 S2).s11 = 0 ∧
-        (m186j_redhefferStar S1 S2).s22 = 0) ∧
-     (∀ (S1 S2 : m186j_Scatter2Port K),
+        (cotsComp_redhefferStar S1 S2).s11 = 0 ∧
+        (cotsComp_redhefferStar S1 S2).s22 = 0) ∧
+     (∀ (S1 S2 : cotsComp_Scatter2Port K),
         S1.s11 = 0 → S1.s22 = 0 → S2.s11 = 0 → S2.s22 = 0 →
-        (m186j_redhefferStar S1 S2).s12 = S1.s12 * S2.s12 ∧
-        (m186j_redhefferStar S1 S2).s21 = S2.s21 * S1.s21)) ∧
+        (cotsComp_redhefferStar S1 S2).s12 = S1.s12 * S2.s12 ∧
+        (cotsComp_redhefferStar S1 S2).s21 = S2.s21 * S1.s21)) ∧
     -- Pillar 2: Single-SKU Euclidean Cauer exact rational stock synthesis
     (∀ (a q r R_stock : F), q ≠ 0 →
       a * R_stock + (r / q) * R_stock = ((a * q + r) / q) * R_stock) ∧
@@ -13783,7 +13783,7 @@ theorem m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
                 add_neg_cancel, add_zero]
           rw [h1]
     · rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc, mul_one]
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div h1681_pos ht_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div h1681_pos ht_pos
       rw [one_mul, mul_comm (4 * t + 4) t, h_1681_expand]
       have h01 : (0 : F) < 1 := OrderedField.zero_lt_one
       have hlt := OrderedField.add_lt_add_left h01 (t * (4 * t + 4))
@@ -13821,7 +13821,7 @@ theorem m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
         add_pos (add_pos (sq_pos_of_ne_zero (ne_of_gt hβ_pos))
                          (OrderedField.mul_pos h2_pos hβ_pos)) h2_pos
       rw [_root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc H 2 (sq β + 2 * β + 2)]
-      apply _root_.AxiomaticCircuits.m90_cross_mul_lt_div hden_w_pos hβp2_pos
+      apply _root_.AxiomaticCircuits.olsen_cross_mul_lt_div hden_w_pos hβp2_pos
       have hpoly :
           2 * (sq β + 2 * β + 2) - (H * 2) * (β + 2) =
           2 * ((β - H) * (β + 2) + 2) := by
@@ -13842,7 +13842,7 @@ theorem m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
       apply _root_.AxiomaticCircuits.lt_of_sub_pos
       rw [hpoly]
       have hterm_nn : (0 : F) ≤ (β - H) * (β + 2) :=
-        _root_.AxiomaticCircuits.mul_nonneg (_root_.AxiomaticCircuits.m52_sub_nonneg_of_le hβ) (le_of_lt hβp2_pos)
+        _root_.AxiomaticCircuits.mul_nonneg (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hβ) (le_of_lt hβp2_pos)
       exact OrderedField.mul_pos h2_pos (add_pos_of_nonneg_of_pos hterm_nn h2_pos)
   -- (7) Brune-Cayley scattering passivity & RLC critical damping
   · constructor
@@ -13950,37 +13950,37 @@ theorem m186_fifty_theorem_categorical_stock_oneshot_synthesis_grand_capstone
       exact ⟨hiIn_zero, hiLoad_eq⟩
 
 
-/-- **Companion Certificate (`m186_oneshot_compiler_passivity_dissipation_certificate`)**:
+/-- **Companion Certificate (`cots_oneshot_compiler_passivity_dissipation_certificate`)**:
     Certifies safe total compilation and strict passivity dissipation of
-    `m186j_compileStockMap` across all three regimes:
+    `cotsComp_compileStockMap` across all three regimes:
     (1) Zero-gain open/matched termination (`s.gain = 0`) avoids division by zero and satisfies
         exact Boucherot duality `zBridge * zShunt = sq R0`;
     (2) Unity-gain feedthrough (`s.gain = 1`) avoids division by zero with `zBridge = 0, zShunt = 0`;
     (3) Strictly passive attenuator (`0 < s.gain < 1, 0 < R0`) yields strictly positive bridge/shunt
         impedances, exact duality `zBridge * zShunt = sq R0`, and strictly positive power dissipation
         `0 < 1 - s.gain * s.gain`. -/
-theorem m186_oneshot_compiler_passivity_dissipation_certificate
-    {F : Type u} [OrderedField F] [DecidableEq F] (R0 : F) (s : m186j_SpecHom F) :
+theorem cots_oneshot_compiler_passivity_dissipation_certificate
+    {F : Type u} [OrderedField F] [DecidableEq F] (R0 : F) (s : cotsComp_SpecHom F) :
     (s.gain = 0 →
-      (m186j_compileStockMap R0 s).zBridge = R0 ∧
-      (m186j_compileStockMap R0 s).zShunt = R0 ∧
-      (m186j_compileStockMap R0 s).zBridge * (m186j_compileStockMap R0 s).zShunt = sq R0) ∧
+      (cotsComp_compileStockMap R0 s).zBridge = R0 ∧
+      (cotsComp_compileStockMap R0 s).zShunt = R0 ∧
+      (cotsComp_compileStockMap R0 s).zBridge * (cotsComp_compileStockMap R0 s).zShunt = sq R0) ∧
     (s.gain = 1 →
-      (m186j_compileStockMap R0 s).zBridge = 0 ∧
-      (m186j_compileStockMap R0 s).zShunt = 0) ∧
+      (cotsComp_compileStockMap R0 s).zBridge = 0 ∧
+      (cotsComp_compileStockMap R0 s).zShunt = 0) ∧
     ((0 : F) < R0 → (0 : F) < s.gain → s.gain < 1 →
-      (0 : F) < (m186j_compileStockMap R0 s).zBridge ∧
-      (0 : F) < (m186j_compileStockMap R0 s).zShunt ∧
-      (m186j_compileStockMap R0 s).zBridge * (m186j_compileStockMap R0 s).zShunt = sq R0 ∧
+      (0 : F) < (cotsComp_compileStockMap R0 s).zBridge ∧
+      (0 : F) < (cotsComp_compileStockMap R0 s).zShunt ∧
+      (cotsComp_compileStockMap R0 s).zBridge * (cotsComp_compileStockMap R0 s).zShunt = sq R0 ∧
       (0 : F) < 1 - s.gain * s.gain) := by
   refine ⟨?_, ?_, ?_⟩
   · intro hg0
-    unfold m186j_compileStockMap
+    unfold cotsComp_compileStockMap
     rw [if_pos hg0]
     exact ⟨rfl, rfl, rfl⟩
   · intro hg1
     have hnot0 : s.gain ≠ 0 := by rw [hg1]; exact ne_of_gt OrderedField.zero_lt_one
-    unfold m186j_compileStockMap
+    unfold cotsComp_compileStockMap
     rw [if_neg hnot0, if_pos hg1]
     exact ⟨rfl, rfl⟩
   · intro hR0 hg_pos hg_lt1
@@ -14001,60 +14001,60 @@ theorem m186_oneshot_compiler_passivity_dissipation_certificate
            NonOrderedField.mul_div_cancel_left (sq R0) (ne_of_gt hz1_pos),
            _root_.AxiomaticCircuits.sub_pos_of_lt hgg_lt_1⟩
 
-/-- **Wave 2 Certificate (`m186_guarded_stock_functor_zero_unity_and_passive_laws`)**:
-    Certifies that `m186j_compileStockFunctor` preserves matched zero-reflection scattering
+/-- **Wave 2 Certificate (`cots_guarded_stock_functor_zero_unity_and_passive_laws`)**:
+    Certifies that `cotsComp_compileStockFunctor` preserves matched zero-reflection scattering
     `⟨0, s.gain, s.gain, 0⟩` and exact `bomBudget` across all three guarded branches
     (`s.gain = 0`, `s.gain = 1`, `0 < s.gain < 1`), with exact Boucherot duality in the
     zero-gain and strictly passive branches. -/
-theorem m186_guarded_stock_functor_zero_unity_and_passive_laws
+theorem cots_guarded_stock_functor_zero_unity_and_passive_laws
     {F : Type u} [OrderedField F] [DecidableEq F]
-    {R0 R1 : F} (s : (m186j_SpecECat F).Hom R0 R1) :
-    ((m186j_compileStockFunctor F).map s).sMat = ⟨0, s.gain, s.gain, 0⟩ ∧
-    ((m186j_compileStockFunctor F).map s).bomCost = s.bomBudget ∧
+    {R0 R1 : F} (s : (cotsComp_SpecECat F).Hom R0 R1) :
+    ((cotsComp_compileStockFunctor F).map s).sMat = ⟨0, s.gain, s.gain, 0⟩ ∧
+    ((cotsComp_compileStockFunctor F).map s).bomCost = s.bomBudget ∧
     (s.gain = 0 →
-      ((m186j_compileStockFunctor F).map s).zBridge = R0 ∧
-      ((m186j_compileStockFunctor F).map s).zShunt = R0 ∧
-      ((m186j_compileStockFunctor F).map s).zBridge *
-        ((m186j_compileStockFunctor F).map s).zShunt = sq R0) ∧
+      ((cotsComp_compileStockFunctor F).map s).zBridge = R0 ∧
+      ((cotsComp_compileStockFunctor F).map s).zShunt = R0 ∧
+      ((cotsComp_compileStockFunctor F).map s).zBridge *
+        ((cotsComp_compileStockFunctor F).map s).zShunt = sq R0) ∧
     (s.gain = 1 →
-      ((m186j_compileStockFunctor F).map s).zBridge = 0 ∧
-      ((m186j_compileStockFunctor F).map s).zShunt = 0) ∧
+      ((cotsComp_compileStockFunctor F).map s).zBridge = 0 ∧
+      ((cotsComp_compileStockFunctor F).map s).zShunt = 0) ∧
     ((0 : F) < R0 → (0 : F) < s.gain → s.gain < 1 →
-      (0 : F) < ((m186j_compileStockFunctor F).map s).zBridge ∧
-      (0 : F) < ((m186j_compileStockFunctor F).map s).zShunt ∧
-      ((m186j_compileStockFunctor F).map s).zBridge *
-        ((m186j_compileStockFunctor F).map s).zShunt = sq R0) := by
-  have hcert := m186_oneshot_compiler_passivity_dissipation_certificate R0 s
+      (0 : F) < ((cotsComp_compileStockFunctor F).map s).zBridge ∧
+      (0 : F) < ((cotsComp_compileStockFunctor F).map s).zShunt ∧
+      ((cotsComp_compileStockFunctor F).map s).zBridge *
+        ((cotsComp_compileStockFunctor F).map s).zShunt = sq R0) := by
+  have hcert := cots_oneshot_compiler_passivity_dissipation_certificate R0 s
   refine ⟨p186j_compileStockMap_sMat R0 s, p186j_compileStockMap_bomCost R0 s,
           hcert.1, hcert.2.1, ?_⟩
   intro hR0 hg0 hg1
   have hp := hcert.2.2 hR0 hg0 hg1
   exact ⟨hp.1, hp.2.1, hp.2.2.1⟩
 
-/-- **Wave 2 Certificate (`m186_open_port_boucherot_stock_duality_and_cascade_cost`)**:
-    For any two cascaded stock specifications `s1, s2`, `m186j_compileStockFunctor` preserves
+/-- **Wave 2 Certificate (`cots_open_port_boucherot_stock_duality_and_cascade_cost`)**:
+    For any two cascaded stock specifications `s1, s2`, `cotsComp_compileStockFunctor` preserves
     zero port reflection, multiplies transmission gain, adds BOM cost, and strictly preserves
     passivity dissipation `0 < 1 - sq (s2.gain * s1.gain)` whenever `0 < s1.gain < 1` and
     `0 < s2.gain < 1`. -/
-theorem m186_open_port_boucherot_stock_duality_and_cascade_cost
+theorem cots_open_port_boucherot_stock_duality_and_cascade_cost
     {F : Type u} [OrderedField F] [DecidableEq F]
     {R0 R1 R2 : F}
-    (s1 : (m186j_SpecECat F).Hom R0 R1)
-    (s2 : (m186j_SpecECat F).Hom R1 R2) :
-    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s11 = 0 ∧
-    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s22 = 0 ∧
-    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).sMat.s21 = s2.gain * s1.gain ∧
-    ((m186j_compileStockFunctor F).map ((m186j_SpecECat F).comp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget ∧
+    (s1 : (cotsComp_SpecECat F).Hom R0 R1)
+    (s2 : (cotsComp_SpecECat F).Hom R1 R2) :
+    ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).sMat.s11 = 0 ∧
+    ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).sMat.s22 = 0 ∧
+    ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).sMat.s21 = s2.gain * s1.gain ∧
+    ((cotsComp_compileStockFunctor F).map ((cotsComp_SpecECat F).comp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget ∧
     ((0 : F) < s1.gain → s1.gain < 1 → (0 : F) < s2.gain → s2.gain < 1 →
       (0 : F) < 1 - sq (s2.gain * s1.gain)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s11 = 0
+  · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).sMat.s11 = 0
     rw [p186j_compileStockMap_sMat]
-  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s22 = 0
+  · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).sMat.s22 = 0
     rw [p186j_compileStockMap_sMat]
-  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).sMat.s21 = s2.gain * s1.gain
+  · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).sMat.s21 = s2.gain * s1.gain
     rw [p186j_compileStockMap_sMat]; rfl
-  · show (m186j_compileStockMap R0 (m186j_specComp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget
+  · show (cotsComp_compileStockMap R0 (cotsComp_specComp s1 s2)).bomCost = s1.bomBudget + s2.bomBudget
     rw [p186j_compileStockMap_bomCost]; rfl
   · intro hg1_pos hg1_lt1 hg2_pos hg2_lt1
     have hprod_pos : (0 : F) < s2.gain * s1.gain := OrderedField.mul_pos hg2_pos hg1_pos

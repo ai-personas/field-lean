@@ -169,7 +169,7 @@ Section 1: Bottom-Up Combinatorics, `fieldNatCast`, `fieldPow`, and `fieldSum`
 | [`L4626`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4626) | `ratRepeatedSq_one` | — |
 | [`L4632`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4632) | `ratRepeatedSq_nonneg` | — |
 | [`L4647`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4647) | `ratExpFast_zero` | — |
-| [`L4654`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4654) | `_root_.AxiomaticCircuits.m178_nat_sub_add_cancel` | — |
+| [`L4654`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4654) | `_root_.AxiomaticCircuits.cdi_nat_sub_add_cancel` | — |
 | [`L4657`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4657) | `ratExpFast_nonneg_of_nonneg` | — |
 | [`L4673`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4673) | `ratExpFast_scaled_abs_le_one` | Range-reduction guarantee: for any `\|x\| ≤ B`, dividing by `2^(expHalvings B)` yields `≤ 1`. |
 | [`L4704`](../../../FieldLean/Analysis/ExponentialHyperbolic.lean#L4704) | `realRepeatedSq_congr` | — |

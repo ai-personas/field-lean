@@ -97,7 +97,7 @@
 
 Varactor parametric amplifiers, Josephson parametric amplifiers (JPAs)~\cite{roy2016}, electrostatic MEMS vibrational harvesters, explosive/electromagnetic magnetic flux-compression generators~\cite{fowler1960}, and spacetime-modulated metamaterial transmission lines~\cite{morgenthaler1958} operate precisely by breaking time-translation symmetry $C(t) \neq \text{const}$, $L(t) \neq \text{const}$, or $G(t) \neq \text{const}$. When time-translation symmetry is postulated top-down via constant-energy axioms, parametric amplification and non-Hermitian isolation appear paradoxical.
 
-Module~\texttt{M155} constructs all 15 public theorems (Table~\ref{tab:m155_theorems}) strictly bottom-up from constitutive charge/flux definitions $q = C v$, $\psi = L i$, and discrete energy functionals $U_C(q,C) := \frac{q^2}{2C}$, $U_L(\psi,L) := \frac{\psi^2}{2L}$ over any \texttt{OrderedField F}. By \code{m155\ub constitutive\ub electrostatic\ub magnetic\ub energy\ub equivalence}, $U_C(C v, C) = \frac{1}{2}C v^2$ and $U_L(L i, L) = \frac{1}{2}L i^2$ hold unconditionally for $C,L \neq 0$.
+Module~\texttt{M155} constructs all 15 public theorems (Table~\ref{tab:tmEnrg_theorems}) strictly bottom-up from constitutive charge/flux definitions $q = C v$, $\psi = L i$, and discrete energy functionals $U_C(q,C) := \frac{q^2}{2C}$, $U_L(\psi,L) := \frac{\psi^2}{2L}$ over any \texttt{OrderedField F}. By \code{m155\ub constitutive\ub electrostatic\ub magnetic\ub energy\ub equivalence}, $U_C(C v, C) = \frac{1}{2}C v^2$ and $U_L(L i, L) = \frac{1}{2}L i^2$ hold unconditionally for $C,L \neq 0$.
 
 \section{Discrete Noether Breaking, 4-Stroke $2f_0$ Pumping, and Flux Compression}
 \label{sec:noether}
@@ -182,13 +182,13 @@ When $G_1=G_2=0$ and $a_1,a_2\neq 0$, Manley--Rowe balance~\cite{manley1956} hol
 \end{tikzpicture}
 \vspace{-4pt}
 \caption{Module~\texttt{M155} parametric hardware verifications: (a) quadrature $C(t)+G(t)$ unidirectional isolator breaking Manley--Rowe and eliminating reverse idler back-action; (b) 4-stroke $2f_0$ LC pump achieving $16\times$ exponential energy growth.}
-\label{fig:m155_schem}
+\label{fig:tmEnrg_schem}
 \end{figure*}
 
 \begin{table}[!t]
 \centering
 \caption{Complete Roster of All 15 Public Zero-Axiom Theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean}.}
-\label{tab:m155_theorems}
+\label{tab:tmEnrg_theorems}
 \scriptsize
 \setlength{\tabcolsep}{2.8pt}
 \renewcommand{\arraystretch}{1.10}

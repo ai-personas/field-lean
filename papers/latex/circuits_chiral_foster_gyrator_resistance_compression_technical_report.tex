@@ -94,14 +94,14 @@ Module~\texttt{M165} adheres to two strict engineering and foundational invarian
 \label{sec:math}
 
 \subsection{Universal $N$-Node Dirichlet Deflection Compression}
-Let $G$ be the symmetric positive-semidefinite conductance Laplacian of a connected $N$-node resistor graph and $\Gamma = -\Gamma^\top$ be any lossless gyrator coupling. Because $v^\top(G+\Gamma)v = v^\top G v$ (\lid{m165\ub{}gyrator\ub{}zero\ub{}power\ub{}orthogonality}), decomposing the chiral solution $v = v_{\mathrm{rec}} + \delta$ reveals that the chiral deflection $\delta$ adds non-negative Dirichlet energy $\delta^\top G \delta \ge 0$ under fixed terminal current, strictly compressing driving-point resistance $R_{ij}^{\mathrm{eff}}(\Gamma) \le R_{ij}^{\mathrm{eff}}(0)$ (\lid{m165\ub{}universal\ub{}dirichlet\ub{}deflection\ub{}resistance\ub{}compression}) and forcing a non-negative Foster sum defect (\lid{m165\ub{}universal\ub{}n\ub{}node\ub{}chiral\ub{}foster\ub{}defect\ub{}nonneg}).
+Let $G$ be the symmetric positive-semidefinite conductance Laplacian of a connected $N$-node resistor graph and $\Gamma = -\Gamma^\top$ be any lossless gyrator coupling. Because $v^\top(G+\Gamma)v = v^\top G v$ (\lid{chiFst\ub{}gyrator\ub{}zero\ub{}power\ub{}orthogonality}), decomposing the chiral solution $v = v_{\mathrm{rec}} + \delta$ reveals that the chiral deflection $\delta$ adds non-negative Dirichlet energy $\delta^\top G \delta \ge 0$ under fixed terminal current, strictly compressing driving-point resistance $R_{ij}^{\mathrm{eff}}(\Gamma) \le R_{ij}^{\mathrm{eff}}(0)$ (\lid{chiFst\ub{}universal\ub{}dirichlet\ub{}deflection\ub{}resistance\ub{}compression}) and forcing a non-negative Foster sum defect (\lid{chiFst\ub{}universal\ub{}n\ub{}node\ub{}chiral\ub{}foster\ub{}defect\ub{}nonneg}).
 
 \begin{theorem}[Chiral Foster's First Theorem on $K_3$ \& Disjoint-Edge Compression on $K_4$]
 On a resistive triangle $(g_{12},g_{23},g_{31})>0$ with gyration $\gamma\neq 0$ across $(1,2)$ and $\tau = g_{12}g_{23}+g_{23}g_{31}+g_{31}g_{12}$, all three pairwise effective resistances compress strictly and satisfy
 \begin{equation}
   \sum_{i<j} g_{ij} R_{ij}^{\mathrm{eff}}(\gamma) = \frac{2\tau}{\tau + \gamma^2} = 2 - \frac{2\gamma^2}{\tau + \gamma^2} < 2 = V - 1,
 \end{equation}
-invariant under $\gamma \mapsto -\gamma$ (\lid{m165\ub{}triangle\ub{}chiral\ub{}foster\ub{}determinant\ub{}law}, \lid{m165\ub{}gyrator\ub{}chirality\ub{}reversal\ub{}invariance}). On $K_4$, a gyrator on $(1,2)$ compresses the completely disjoint edge $(3,4)$ from $40{{,}}000/57 \approx 701.75\,\Omega$ to $56{{,}}000/89 \approx 629.21\,\Omega$ (\lid{m165\ub{}k4\ub{}disjoint\ub{}edge\ub{}nonlocal\ub{}compression\ub{}identity}).
+invariant under $\gamma \mapsto -\gamma$ (\lid{chiFst\ub{}triangle\ub{}chiral\ub{}foster\ub{}determinant\ub{}law}, \lid{chiFst\ub{}gyrator\ub{}chirality\ub{}reversal\ub{}invariance}). On $K_4$, a gyrator on $(1,2)$ compresses the completely disjoint edge $(3,4)$ from $40{{,}}000/57 \approx 701.75\,\Omega$ to $56{{,}}000/89 \approx 629.21\,\Omega$ (\lid{chiFst\ub{}k4\ub{}disjoint\ub{}edge\ub{}nonlocal\ub{}compression\ub{}identity}).
 \end{theorem}
 
 
@@ -127,7 +127,7 @@ invariant under $\gamma \mapsto -\gamma$ (\lid{m165\ub{}triangle\ub{}chiral\ub{}
 \end{axis}
 \end{tikzpicture}
 \caption{Strict monotone driving-point resistance compression $R_{13}^{\mathrm{eff}}(\gamma)$ versus Howland gyration conductance $|\gamma|$ (\texttt{B165\_\allowbreak{}04}), confirming $\gamma \mapsto -\gamma$ invariance and $P_{\mathrm{in}}/P_{\mathrm{Joule}} = 1.00025$.}
-\label{fig:m165_main}
+\label{fig:chiFst_main}
 \end{figure}
 
 
@@ -145,29 +145,29 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 \toprule
 \textbf{\#} & \textbf{Exact Lean~4.15.0 Theorem Identifier} & \textbf{Constructive Statement over \texttt{OrderedField F}} & \textbf{Audit} \\
 \midrule
-1 & \lid{m165\ub{}gyrator\ub{}zero\ub{}power\ub{}orthogonality} & Any skew-symmetric gyrator coupling S i j = -(S j i) on an arbitrary V-node graph dissipates identically zero power u\textasciicircum{}T S u = 0 for every node potential vector u, derived constructively... & \texttt{0 ax.} \\
+1 & \lid{chiFst\ub{}gyrator\ub{}zero\ub{}power\ub{}orthogonality} & Any skew-symmetric gyrator coupling S i j = -(S j i) on an arbitrary V-node graph dissipates identically zero power u\textasciicircum{}T S u = 0 for every node potential vector u, derived constructively... & \texttt{0 ax.} \\
 \midrule
-2 & \lid{m165\ub{}emergent\ub{}chiral\ub{}joule\ub{}balance} & If node potentials vS satisfy chiral KCL dirichletForm(vS, w) + gyratorBilinear(w, vS) = dot(Iext, w) for all virtual test potentials w, then total supplied terminal power dot(Iext, vS)... & \texttt{0 ax.} \\
+2 & \lid{chiFst\ub{}emergent\ub{}chiral\ub{}joule\ub{}balance} & If node potentials vS satisfy chiral KCL dirichletForm(vS, w) + gyratorBilinear(w, vS) = dot(Iext, w) for all virtual test potentials w, then total supplied terminal power dot(Iext, vS)... & \texttt{0 ax.} \\
 \midrule
-3 & \lid{m165\ub{}universal\ub{}dirichlet\ub{}deflection\ub{}resistance\ub{}compression} & UNIVERSAL N-NODE GYRATOR EFFECTIVE-RESISTANCE COMPRESSION THEOREM (Zero Matrices / Zero Eigenvalues!). On ANY finite graph (V, E, G \textgreater{}= 0) pierced by ANY lossless skew-symmetric gyrators S:... & \texttt{0 ax.} \\
+3 & \lid{chiFst\ub{}universal\ub{}dirichlet\ub{}deflection\ub{}resistance\ub{}compression} & UNIVERSAL N-NODE GYRATOR EFFECTIVE-RESISTANCE COMPRESSION THEOREM (Zero Matrices / Zero Eigenvalues!). On ANY finite graph (V, E, G \textgreater{}= 0) pierced by ANY lossless skew-symmetric gyrators S:... & \texttt{0 ax.} \\
 \midrule
-4 & \lid{m165\ub{}universal\ub{}n\ub{}node\ub{}chiral\ub{}foster\ub{}defect\ub{}nonneg} & GENERAL N-NODE CHIRAL FOSTER DEFECT POSITIVITY THEOREM. Summing G\_\allowbreak\{\}e * R\_\allowbreak\{\}eff(e) across all E edges of ANY finite resistive graph pierced by lossless skew gyrators S satisfies: FosterSum(0)... & \texttt{0 ax.} \\
+4 & \lid{chiFst\ub{}universal\ub{}n\ub{}node\ub{}chiral\ub{}foster\ub{}defect\ub{}nonneg} & GENERAL N-NODE CHIRAL FOSTER DEFECT POSITIVITY THEOREM. Summing G\_\allowbreak\{\}e * R\_\allowbreak\{\}eff(e) across all E edges of ANY finite resistive graph pierced by lossless skew gyrators S satisfies: FosterSum(0)... & \texttt{0 ax.} \\
 \midrule
-5 & \lid{m165\ub{}triangle\ub{}emergent\ub{}kcl\ub{}exact\ub{}effective\ub{}resistances} & Direct bottom-up emergence from raw 2-node KCL (Node 3 grounded at 0): (g12 + g31)v1 + (-g12 + gam)v2 = I1 and (-g12 - gam)v1 + (g12 + g23)v2 = I2. Proves that the unique KCL solutions... & \texttt{0 ax.} \\
+5 & \lid{chiFst\ub{}triangle\ub{}emergent\ub{}kcl\ub{}exact\ub{}effective\ub{}resistances} & Direct bottom-up emergence from raw 2-node KCL (Node 3 grounded at 0): (g12 + g31)v1 + (-g12 + gam)v2 = I1 and (-g12 - gam)v1 + (g12 + g23)v2 = I2. Proves that the unique KCL solutions... & \texttt{0 ax.} \\
 \midrule
-6 & \lid{m165\ub{}triangle\ub{}strict\ub{}compression\ub{}all\ub{}three\ub{}edges} & Whenever gam != 0, ALL THREE driving-point resistances of ANY positive resistive triangle are strictly compressed simultaneously (R\_\allowbreak\{\}ij(S) \textless{} R\_\allowbreak\{\}ij(0)). & \texttt{0 ax.} \\
+6 & \lid{chiFst\ub{}triangle\ub{}strict\ub{}compression\ub{}all\ub{}three\ub{}edges} & Whenever gam != 0, ALL THREE driving-point resistances of ANY positive resistive triangle are strictly compressed simultaneously (R\_\allowbreak\{\}ij(S) \textless{} R\_\allowbreak\{\}ij(0)). & \texttt{0 ax.} \\
 \midrule
-7 & \lid{m165\ub{}triangle\ub{}chiral\ub{}foster\ub{}determinant\ub{}law} & EXACT CHIRAL FOSTER'S FIRST THEOREM ON K3: g31R13(S) + g23R23(S) + g12R12(S) = (2 tau) / (tau + gam\textasciicircum{}2) = 2 det(L) / det(L + S), and the Chiral Foster Defect 2 - FosterSum(S) = (2 ... & \texttt{0 ax.} \\
+7 & \lid{chiFst\ub{}triangle\ub{}chiral\ub{}foster\ub{}determinant\ub{}law} & EXACT CHIRAL FOSTER'S FIRST THEOREM ON K3: g31R13(S) + g23R23(S) + g12R12(S) = (2 tau) / (tau + gam\textasciicircum{}2) = 2 det(L) / det(L + S), and the Chiral Foster Defect 2 - FosterSum(S) = (2 ... & \texttt{0 ax.} \\
 \midrule
-8 & \lid{m165\ub{}gyrator\ub{}chirality\ub{}reversal\ub{}invariance} & Reversing gyrator magnetic/Howland chirality (gam -\textgreater{} -gam) flips non-reciprocal transfer asymmetry while leaving ALL driving-point resistances and the Chiral Foster Sum invariant. & \texttt{0 ax.} \\
+8 & \lid{chiFst\ub{}gyrator\ub{}chirality\ub{}reversal\ub{}invariance} & Reversing gyrator magnetic/Howland chirality (gam -\textgreater{} -gam) flips non-reciprocal transfer asymmetry while leaving ALL driving-point resistances and the Chiral Foster Sum invariant. & \texttt{0 ax.} \\
 \midrule
-9 & \lid{m165\ub{}monotone\ub{}compression\ub{}in\ub{}gyration\ub{}strength} & Strictly stronger gyration gam1\textasciicircum{}2 \textless{} gam2\textasciicircum{}2 strictly compresses every driving-point resistance and strictly decreases the Chiral Foster Sum. & \texttt{0 ax.} \\
+9 & \lid{chiFst\ub{}monotone\ub{}compression\ub{}in\ub{}gyration\ub{}strength} & Strictly stronger gyration gam1\textasciicircum{}2 \textless{} gam2\textasciicircum{}2 strictly compresses every driving-point resistance and strictly decreases the Chiral Foster Sum. & \texttt{0 ax.} \\
 \midrule
-10 & \lid{m165\ub{}k4\ub{}disjoint\ub{}edge\ub{}nonlocal\ub{}compression\ub{}identity} & NONLOCAL GYRATOR COMPRESSION ON DISJOINT EDGES OF K4: Even though edge (3,4) shares ZERO active terminals with the (1,2) gyrator branch, its driving-point resistance R34(0) - R34(gam)... & \texttt{0 ax.} \\
+10 & \lid{chiFst\ub{}k4\ub{}disjoint\ub{}edge\ub{}nonlocal\ub{}compression\ub{}identity} & NONLOCAL GYRATOR COMPRESSION ON DISJOINT EDGES OF K4: Even though edge (3,4) shares ZERO active terminals with the (1,2) gyrator branch, its driving-point resistance R34(0) - R34(gam)... & \texttt{0 ax.} \\
 \midrule
-11 & \lid{m165\ub{}chiral\ub{}foster\ub{}scaled\ub{}conductance\ub{}homogeneity} & Scaling all resistor conductances AND gyrator conductances uniformly by k \textgreater{} 0 scales every driving-point resistance by 1/k while leaving the dimensionless Chiral Foster Sum sum G\_\allowbreak\{\}e... & \texttt{0 ax.} \\
+11 & \lid{chiFst\ub{}chiral\ub{}foster\ub{}scaled\ub{}conductance\ub{}homogeneity} & Scaling all resistor conductances AND gyrator conductances uniformly by k \textgreater{} 0 scales every driving-point resistance by 1/k while leaving the dimensionless Chiral Foster Sum sum G\_\allowbreak\{\}e... & \texttt{0 ax.} \\
 \midrule
-12 & \lid{m165\ub{}k4\ub{}howland\ub{}gyrator\ub{}rational\ub{}master\ub{}witness} & CONCRETE RATIONAL \& ngspice-39 HARDWARE MASTER WITNESS (Scaled in mS / kOhm): - K3 witness: g12 = 1, g23 = 2, g31 = 1 mS (R12=1k, R23=500, R31=1k), gam = 2 mS: tau = 5, det(L+S) =... & \texttt{0 ax.} \\
+12 & \lid{chiFst\ub{}k4\ub{}howland\ub{}gyrator\ub{}rational\ub{}master\ub{}witness} & CONCRETE RATIONAL \& ngspice-39 HARDWARE MASTER WITNESS (Scaled in mS / kOhm): - K3 witness: g12 = 1, g23 = 2, g31 = 1 mS (R12=1k, R23=500, R31=1k), gam = 2 mS: tau = 5, det(L+S) =... & \texttt{0 ax.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

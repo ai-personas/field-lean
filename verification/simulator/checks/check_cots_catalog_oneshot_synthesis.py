@@ -7,9 +7,9 @@ Zero-flakiness 50-theorem pytest verification suite auditing all 10 sections (`P
 & Zero-Iteration Compiler) across:
   1. Exact rational field `Q` (`fractions.Fraction`) + exact arbitrary-field Gaussian elimination,
   2. Exact Gaussian rational extension `ComplexExt(Fraction)` (`Q(i)`, matching Lean `ComplexExt F`),
-  3. Exact second-order Weil jet ring `WeilJet2(T)` (`K[eps]/(eps^3)`, matching Lean `m186d_Jet2 K`),
+  3. Exact second-order Weil jet ring `WeilJet2(T)` (`K[eps]/(eps^3)`, matching Lean `cotsJet_Jet2 K`),
   4. Exact 5-element finite prime field `GF5` (`F_5`, matching Lean `GF5`),
-  5. Exact Tropical `(min, +)` BOM cost semiring (`TropicalCost`, matching Lean `m186e_Tropical F`),
+  5. Exact Tropical `(min, +)` BOM cost semiring (`TropicalCost`, matching Lean `cotsCost_Tropical F`),
   6. Floating-point `numpy` / `scipy.linalg` complex & real Modified Nodal Analysis (MNA) cross-checks.
 """
 
@@ -153,7 +153,7 @@ T = TypeVar("T", Fraction, ComplexExt, GF5)
 
 @dataclass(frozen=True)
 class WeilJet2(Generic[T]):
-    """Exact second-order Weil jet ring K[eps]/(eps^3) matching Lean `m186d_Jet2 K`."""
+    """Exact second-order Weil jet ring K[eps]/(eps^3) matching Lean `cotsJet_Jet2 K`."""
 
     val: T
     d1: T
@@ -209,7 +209,7 @@ class WeilJet2(Generic[T]):
 
 @dataclass(frozen=True)
 class TropicalCost:
-    """Exact Tropical `(min, +)` BOM cost semiring matching Lean `m186e_Tropical F`."""
+    """Exact Tropical `(min, +)` BOM cost semiring matching Lean `cotsCost_Tropical F`."""
 
     value: Fraction | None  # None represents InfCost (+infinity)
 
@@ -226,7 +226,7 @@ class TropicalCost:
         return self.value is None
 
     def trop_min(self, other: "TropicalCost") -> "TropicalCost":
-        """Tropical addition `a (+) b = min(a, b)` matching `m186e_tropMin`."""
+        """Tropical addition `a (+) b = min(a, b)` matching `cotsCost_tropMin`."""
         if self.value is None:
             return other
         if other.value is None:
@@ -234,7 +234,7 @@ class TropicalCost:
         return TropicalCost(self.value if self.value <= other.value else other.value)
 
     def trop_add(self, other: "TropicalCost") -> "TropicalCost":
-        """Tropical multiplication `a (*) b = a + b` matching `m186e_tropAdd`."""
+        """Tropical multiplication `a (*) b = a + b` matching `cotsCost_tropAdd`."""
         if self.value is None or other.value is None:
             return TropicalCost(None)
         return TropicalCost(self.value + other.value)
@@ -272,7 +272,7 @@ def exact_solve(mat: Sequence[Sequence[T]], rhs: Sequence[T], zero: T) -> list[T
 
 @dataclass(frozen=True)
 class Scatter2Port(Generic[T]):
-    """2-port scattering matrix matching Lean `m186a_Scattering2Port K`."""
+    """2-port scattering matrix matching Lean `cotsCat_Scattering2Port K`."""
 
     s11: T
     s12: T
@@ -312,7 +312,7 @@ def cascade_scattering_n(
 
 @dataclass(frozen=True)
 class ABCD2x2(Generic[T]):
-    """2x2 ABCD transmission chain matrix matching Lean `m186c_ABCD2x2 K`."""
+    """2x2 ABCD transmission chain matrix matching Lean `cotsZob_ABCD2x2 K`."""
 
     a: T
     b: T
@@ -350,7 +350,7 @@ def euclidean_cf_coeffs(p: int, q: int) -> list[int]:
 
 
 def cauer_ladder_aux(r_stock: Fraction, is_ser: bool, coeffs: Sequence[int]) -> Fraction:
-    """Exact mirror of Lean `m186b_cauerLadderAux`."""
+    """Exact mirror of Lean `cotsCauer_cauerLadderAux`."""
     if not coeffs:
         return Fraction(0)
     a = coeffs[0]
@@ -365,7 +365,7 @@ def cauer_ladder_aux(r_stock: Fraction, is_ser: bool, coeffs: Sequence[int]) -> 
 
 
 def cauer_rat_pair(coeffs: Sequence[int]) -> tuple[int, int]:
-    """Exact mirror of Lean `m186b_cauerRatPair`."""
+    """Exact mirror of Lean `cotsCauer_cauerRatPair`."""
     if not coeffs:
         return (0, 1)
     a = coeffs[0]
@@ -412,7 +412,7 @@ def test_t186_01_cots_stock_catalog_monoidal_embedding_functor() -> None:
         return bom_cost(cat, e.arg1) + bom_cost(cat, e.arg2)  # type: ignore[arg-type]
 
     def realize_1port_abcd(cat: StockCatalog, e: StockExpr) -> ABCD2x2[Fraction]:
-        """Exact 1->1 open-port realization matching `m186a_realizeStockPort`."""
+        """Exact 1->1 open-port realization matching `cotsCat_realizeStockPort`."""
         assert e.ports == (1, 1)
         if e.kind == "wire":
             return ABCD2x2.identity(Fraction(0), Fraction(1))
@@ -2185,7 +2185,7 @@ def _p2_stock_net_comp(a: _p2_StockNetHom, b: _p2_StockNetHom) -> _p2_StockNetHo
 
 
 def _p2_compile_stock_map(r0: Fraction, f: _p2_SpecHom) -> _p2_StockNetHom:
-    """One-shot Bridged-T stock compiler functor action on morphisms (`m186j_compileStockMap`)."""
+    """One-shot Bridged-T stock compiler functor action on morphisms (`cotsComp_compileStockMap`)."""
     z1 = (r0 * (Fraction(1) - f.gain)) / f.gain
     z2 = Fraction(0) if z1 == 0 else (r0 * r0) / z1
     s_mat = _p2_Scatter2Port(Fraction(0), f.gain, f.gain, Fraction(0))
@@ -2193,7 +2193,7 @@ def _p2_compile_stock_map(r0: Fraction, f: _p2_SpecHom) -> _p2_StockNetHom:
 
 
 def _p2_bridged_t_node_expr(r0: _p2_T, z1: _p2_T, z2: _p2_T) -> _p2_T:
-    """Nodal Bridged-T denominator `3*R0² + 2*R0*(Z1 + Z2) + Z1*Z2` (`m186j_bridgedTNodeExpr`)."""
+    """Nodal Bridged-T denominator `3*R0² + 2*R0*(Z1 + Z2) + Z1*Z2` (`cotsComp_bridgedTNodeExpr`)."""
     sq_r0 = r0 * r0  # type: ignore[operator]
     three_sq_r0 = sq_r0 + sq_r0 + sq_r0  # type: ignore[operator]
     two_r0 = r0 + r0  # type: ignore[operator]
@@ -2201,7 +2201,7 @@ def _p2_bridged_t_node_expr(r0: _p2_T, z1: _p2_T, z2: _p2_T) -> _p2_T:
 
 
 def _p2_nof_bridged_t_zin(r0: _p2_T, z1: _p2_T, z2: _p2_T) -> _p2_T:
-    """Exact terminated Bridged-T driving-point input impedance (`m186j_nofBridgedTZin`)."""
+    """Exact terminated Bridged-T driving-point input impedance (`cotsComp_nofBridgedTZin`)."""
     sq_r0 = r0 * r0  # type: ignore[operator]
     two_r0 = r0 + r0  # type: ignore[operator]
     z12 = z1 * z2  # type: ignore[operator]

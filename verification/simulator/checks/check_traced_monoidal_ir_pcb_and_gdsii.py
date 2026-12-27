@@ -269,7 +269,7 @@ class _p1_IrNode:
 
 
 def _p1_eval_ir_linear(node: _p1_IrNode, zero: Any, one: Any) -> list[list[Any]]:
-    """Evaluates an `m188a_HwIrExpr` operator AST into its exact `n x m` port transfer matrix
+    """Evaluates an `rtlTr_HwIrExpr` operator AST into its exact `n x m` port transfer matrix
     (including exact `k`-wire feedback Schur complement for `.trace k e`)."""
     if node.op == "prim":
         return [list(r) for r in node.mat]
@@ -2323,7 +2323,7 @@ def _p2_decode_gds_stream(stream: bytes) -> list[tuple[int, int, bytes]]:
 
 @dataclass(frozen=True)
 class _p2_BipartiteNetlist:
-    """Bipartite device-pin-to-net hypergraph mirroring Lean `m188h_BipartiteNetlist`."""
+    """Bipartite device-pin-to-net hypergraph mirroring Lean `rtlIr_BipartiteNetlist`."""
 
     devices: tuple[str, ...]
     pins: tuple[str, ...]
@@ -2511,56 +2511,56 @@ def _p2_nof_bridged_t_zin(r0: _p2_T, z1: _p2_T, z2: _p2_T) -> _p2_T:
 
 
 _p2_M188_ALL_50_THEOREMS: tuple[str, ...] = (
-    "m188_open_compositional_hardware_ast_and_free_traced_smc_ecategory",
-    "m188_traced_monoidal_feedback_yanking_vanishing_and_superposing_coherence",
-    "m188_universal_primitive_cell_basis_completeness_for_port_operators",
-    "m188_compile_time_physical_realizability_and_infeasibility_certificate_dichotomy",
-    "m188_target_independent_ir_to_dual_pcb_and_cmos_gdsii_backend_functor_factorization",
-    "m188_arbitrary_biquad_transfer_function_tow_thomas_and_khn_oneshot_lowering",
-    "m188_nth_order_rational_cascade_and_leapfrog_ladder_decomposition",
-    "m188_state_space_ode_companion_and_modal_integrator_network_realization",
-    "m188_switched_capacitor_parasitic_insensitive_resistor_emulation_for_cmos_pdk",
-    "m188_gm_c_continuous_time_transconductance_filter_pdk_scaling_invariance",
-    "m188_multi_rail_power_tree_dag_current_aggregation_and_sequencing_order",
-    "m188_canonical_pwm_switch_cell_unification_of_buck_boost_and_buck_boost",
-    "m188_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis",
-    "m188_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem",
-    "m188_switched_capacitor_charge_pump_dickson_and_fibonacci_voltage_ratios",
-    "m188_complementary_static_cmos_pullup_pulldown_duality_no_contention_and_rail_to_rail",
-    "m188_shannon_bdd_mux_dag_and_nand2_universal_technology_mapping",
-    "m188_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure",
-    "m188_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence",
-    "m188_delta_sigma_modulator_quantization_noise_highpass_shaping_identity",
-    "m188_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem",
-    "m188_interval_graph_left_edge_greedy_minimum_channel_track_optimality",
-    "m188_channel_routed_interconnect_rc_elmore_delay_and_zobel_preabsorption",
-    "m188_planar_bus_braid_crossover_two_layer_bridge_drc_and_impedance_preservation",
-    "m188_hierarchical_2d_slicing_floorplan_tree_area_and_aspect_ratio_bounds",
-    "m188_cmos_mosfet_square_law_and_velocity_saturated_transconductance_sizing",
-    "m188_interdigitated_ab_ba_multi_finger_cmos_layout_oxide_gradient_cancellation",
-    "m188_cmos_cascode_and_regulated_gain_boosted_ota_quadratic_rout_multiplication",
-    "m188_cmos_bandgap_brokaw_kuijk_ptat_ctat_first_order_zero_tcr_reference",
-    "m188_cmos_pwell_nwell_tap_ring_substrate_resistance_latchup_immunity",
-    "m188_pdk_layer_rule_table_abstraction_sky130_and_foundry_node_scaling",
-    "m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance",
-    "m188_sky130_poly_resistor_and_mim_capacitor_unit_array_pcell_exact_realization",
-    "m188_plasma_etch_antenna_ratio_violation_and_automatic_reverse_diode_tie_cure",
-    "m188_metal_electromigration_black_current_density_and_power_strap_via_array_sizing",
-    "m188_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction",
-    "m188_silicon_interconnect_sheet_r_and_parallel_plate_fringe_c_preabsorption",
-    "m188_standard_cell_row_placement_power_rail_abutment_and_filler_decap_continuity",
-    "m188_padring_esd_clamp_io_cell_and_core_limited_vs_pad_limited_die_area",
-    "m188_reticle_wafer_die_yield_murphy_poisson_and_multi_project_shuttle_cost",
-    "m188_chip_package_board_co_design_pinout_bijection_and_zero_escape_crossing",
-    "m188_wirebond_and_leadframe_inductance_onchip_offchip_decap_damping_resonance",
-    "m188_optimal_hardware_partitioning_hv_power_on_cots_pcb_vs_dense_mac_logic_on_cmos_die",
-    "m188_kelvin_package_sense_pins_eliminate_bondwire_drop_in_mixed_signal_asic",
-    "m188_jtag_boundary_scan_and_bist_lfsr_signature_observability_certificate",
-    "m188_universal_compositional_hardware_compiler_product_efunctor",
-    "m188_dual_backend_post_extraction_behavioral_equivalence_pcb_vs_gdsii",
-    "m188_arbitrary_mixed_domain_soc_and_board_composition_certificate",
-    "m188_universal_base_change_across_ordered_complex_and_gf5_for_dual_foundry_ir",
-    "m188_fifty_theorem_universal_monoidal_ir_pcb_and_cmos_gdsii_grand_capstone",
+    "rtl_open_compositional_hardware_ast_and_free_traced_smc_ecategory",
+    "rtl_traced_monoidal_feedback_yanking_vanishing_and_superposing_coherence",
+    "rtl_universal_primitive_cell_basis_completeness_for_port_operators",
+    "rtl_compile_time_physical_realizability_and_infeasibility_certificate_dichotomy",
+    "rtl_target_independent_ir_to_dual_pcb_and_cmos_gdsii_backend_functor_factorization",
+    "rtl_arbitrary_biquad_transfer_function_tow_thomas_and_khn_oneshot_lowering",
+    "rtl_nth_order_rational_cascade_and_leapfrog_ladder_decomposition",
+    "rtl_state_space_ode_companion_and_modal_integrator_network_realization",
+    "rtl_switched_capacitor_parasitic_insensitive_resistor_emulation_for_cmos_pdk",
+    "rtl_gm_c_continuous_time_transconductance_filter_pdk_scaling_invariance",
+    "rtl_multi_rail_power_tree_dag_current_aggregation_and_sequencing_order",
+    "rtl_canonical_pwm_switch_cell_unification_of_buck_boost_and_buck_boost",
+    "rtl_three_phase_inverter_clarke_park_space_vector_zero_neutral_synthesis",
+    "rtl_bidirectional_dual_active_bridge_phase_shift_power_flow_theorem",
+    "rtl_switched_capacitor_charge_pump_dickson_and_fibonacci_voltage_ratios",
+    "rtl_complementary_static_cmos_pullup_pulldown_duality_no_contention_and_rail_to_rail",
+    "rtl_shannon_bdd_mux_dag_and_nand2_universal_technology_mapping",
+    "rtl_synchronous_fsm_setup_hold_clock_period_and_zero_hold_race_closure",
+    "rtl_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence",
+    "rtl_delta_sigma_modulator_quantization_noise_highpass_shaping_identity",
+    "rtl_manhattan_hv_two_layer_dogleg_free_channel_routing_zero_short_theorem",
+    "rtl_interval_graph_left_edge_greedy_minimum_channel_track_optimality",
+    "rtl_channel_routed_interconnect_rc_elmore_delay_and_zobel_preabsorption",
+    "rtl_planar_bus_braid_crossover_two_layer_bridge_drc_and_impedance_preservation",
+    "rtl_hierarchical_2d_slicing_floorplan_tree_area_and_aspect_ratio_bounds",
+    "rtl_cmos_mosfet_square_law_and_velocity_saturated_transconductance_sizing",
+    "rtl_interdigitated_ab_ba_multi_finger_cmos_layout_oxide_gradient_cancellation",
+    "rtl_cmos_cascode_and_regulated_gain_boosted_ota_quadratic_rout_multiplication",
+    "rtl_cmos_bandgap_brokaw_kuijk_ptat_ctat_first_order_zero_tcr_reference",
+    "rtl_cmos_pwell_nwell_tap_ring_substrate_resistance_latchup_immunity",
+    "rtl_pdk_layer_rule_table_abstraction_sky130_and_foundry_node_scaling",
+    "rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance",
+    "rtl_sky130_poly_resistor_and_mim_capacitor_unit_array_pcell_exact_realization",
+    "rtl_plasma_etch_antenna_ratio_violation_and_automatic_reverse_diode_tie_cure",
+    "rtl_metal_electromigration_black_current_density_and_power_strap_via_array_sizing",
+    "rtl_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction",
+    "rtl_silicon_interconnect_sheet_r_and_parallel_plate_fringe_c_preabsorption",
+    "rtl_standard_cell_row_placement_power_rail_abutment_and_filler_decap_continuity",
+    "rtl_padring_esd_clamp_io_cell_and_core_limited_vs_pad_limited_die_area",
+    "rtl_reticle_wafer_die_yield_murphy_poisson_and_multi_project_shuttle_cost",
+    "rtl_chip_package_board_co_design_pinout_bijection_and_zero_escape_crossing",
+    "rtl_wirebond_and_leadframe_inductance_onchip_offchip_decap_damping_resonance",
+    "rtl_optimal_hardware_partitioning_hv_power_on_cots_pcb_vs_dense_mac_logic_on_cmos_die",
+    "rtl_kelvin_package_sense_pins_eliminate_bondwire_drop_in_mixed_signal_asic",
+    "rtl_jtag_boundary_scan_and_bist_lfsr_signature_observability_certificate",
+    "rtl_universal_compositional_hardware_compiler_product_efunctor",
+    "rtl_dual_backend_post_extraction_behavioral_equivalence_pcb_vs_gdsii",
+    "rtl_arbitrary_mixed_domain_soc_and_board_composition_certificate",
+    "rtl_universal_base_change_across_ordered_complex_and_gf5_for_dual_foundry_ir",
+    "rtl_fifty_theorem_universal_monoidal_ir_pcb_and_cmos_gdsii_grand_capstone",
 )
 
 
@@ -2570,7 +2570,7 @@ _p2_M188_ALL_50_THEOREMS: tuple[str, ...] = (
 
 
 def test_t188_26_cmos_mosfet_square_law_and_velocity_saturated_gm_id_sizing() -> None:
-    """T188.26 (`m188_cmos_mosfet_square_law_and_velocity_saturated_transconductance_sizing`):
+    """T188.26 (`rtl_cmos_mosfet_square_law_and_velocity_saturated_transconductance_sizing`):
     Zero-iteration CMOS gm/I_D one-shot sizing (g_m = g_m_spec, g_m/I_D = eta_gm, g_m*r_o >= A_intr_min)
     and short-channel velocity-saturated width synthesis.
     """
@@ -2628,7 +2628,7 @@ def test_t188_26_cmos_mosfet_square_law_and_velocity_saturated_gm_id_sizing() ->
 
 
 def test_t188_27_interdigitated_ab_ba_multi_finger_oxide_gradient_cancellation() -> None:
-    """T188.27 (`m188_interdigitated_ab_ba_multi_finger_cmos_layout_oxide_gradient_cancellation`):
+    """T188.27 (`rtl_interdigitated_ab_ba_multi_finger_cmos_layout_oxide_gradient_cancellation`):
     A-B-B-A 4-finger & general 2K-finger palindromic common-centroid V_th / beta gradient
     cancellation over Q and GF(5), STI/LOD dummy-finger edge parity, and 2D [[A,B],[B,A]] quad.
     """
@@ -2698,7 +2698,7 @@ def test_t188_27_interdigitated_ab_ba_multi_finger_oxide_gradient_cancellation()
 
 
 def test_t188_28_cmos_cascode_and_regulated_gain_boosted_ota_rout_multiplication() -> None:
-    """T188.28 (`m188_cmos_cascode_and_regulated_gain_boosted_ota_quadratic_rout_multiplication`):
+    """T188.28 (`rtl_cmos_cascode_and_regulated_gain_boosted_ota_quadratic_rout_multiplication`):
     Two-node small-signal cascode & gain-boosted cascode MNA verification of
     R_out = r_o1 + r_o2 + (1 + A_aux)*g_m2*r_o1*r_o2 and cubic (g_m * r_o)^3 OTA voltage gain.
     """
@@ -2760,7 +2760,7 @@ def test_t188_28_cmos_cascode_and_regulated_gain_boosted_ota_rout_multiplication
 
 
 def test_t188_29_cmos_bandgap_brokaw_kuijk_ptat_ctat_first_order_zero_tcr() -> None:
-    """T188.29 (`m188_cmos_bandgap_brokaw_kuijk_ptat_ctat_first_order_zero_tcr_reference`):
+    """T188.29 (`rtl_cmos_bandgap_brokaw_kuijk_ptat_ctat_first_order_zero_tcr_reference`):
     Parasitic-PNP (sky130_fd_pr__pnp_05v5) Kuijk/Brokaw CMOS bandgap zero-TCR synthesis,
     uniqueness iff, sheet-rho scaling invariance, and unit-poly-cell quantization drift bound.
     """
@@ -2820,7 +2820,7 @@ def test_t188_29_cmos_bandgap_brokaw_kuijk_ptat_ctat_first_order_zero_tcr() -> N
 
 
 def test_t188_30_cmos_pwell_nwell_tap_ring_substrate_latchup_immunity() -> None:
-    """T188.30 (`m188_cmos_pwell_nwell_tap_ring_substrate_resistance_latchup_immunity`):
+    """T188.30 (`rtl_cmos_pwell_nwell_tap_ring_substrate_resistance_latchup_immunity`):
     Coupled PNPN thyristor non-regeneration (beta_n * beta_p < 1) and Sky130 < 15 um
     well-tap geometric shunt latchup immunity.
     """
@@ -2876,7 +2876,7 @@ def test_t188_30_cmos_pwell_nwell_tap_ring_substrate_latchup_immunity() -> None:
 
 
 def test_t188_31_pdk_layer_rule_table_sky130_and_foundry_node_scaling() -> None:
-    """T188.31 (`m188_pdk_layer_rule_table_abstraction_sky130_and_foundry_node_scaling`):
+    """T188.31 (`rtl_pdk_layer_rule_table_abstraction_sky130_and_foundry_node_scaling`):
     Sky130A & GF180MCU layer rule tables, 5 nm manufacturing grid divisibility,
     lambda node scaling DRC covariance, and one-shot DRC-clean feature synthesis.
     """
@@ -2941,7 +2941,7 @@ def test_t188_31_pdk_layer_rule_table_sky130_and_foundry_node_scaling() -> None:
 
 
 def test_t188_32_gdsii_binary_stream_ibm_8byte_real_and_closed_5pt_boundary() -> None:
-    """T188.32 (`m188_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance`):
+    """T188.32 (`rtl_gdsii_binary_stream_record_encoding_8byte_real_and_closed_5pt_box_invariance`):
     Real big-endian binary Calma GDSII v6.0 encoder/decoder verifying exact IBM System/360
     8-byte base-16 reals `0x3E4189374BC6A7EF` (1e-3) & `0x3944B82FA09B5A52` (1e-9),
     44-byte 5-point `XY` boundary closure, shoelace signed area, and `SREF`/`AREF` transforms.
@@ -3036,7 +3036,7 @@ def test_t188_32_gdsii_binary_stream_ibm_8byte_real_and_closed_5pt_boundary() ->
 
 
 def test_t188_33_sky130_xhrpoly_head_compensated_and_mim_unit_array_pcell() -> None:
-    """T188.33 (`m188_sky130_poly_resistor_and_mim_capacitor_unit_array_pcell_exact_realization`):
+    """T188.33 (`rtl_sky130_poly_resistor_and_mim_capacitor_unit_array_pcell_exact_realization`):
     Sky130 xhrpoly licon head-contact pre-compensation (0 Ohm error vs 2*R_head naive error)
     and MiM unit-capacitor array perimeter-fringe ratio cancellation.
     """
@@ -3082,7 +3082,7 @@ def test_t188_33_sky130_xhrpoly_head_compensated_and_mim_unit_array_pcell() -> N
 
 
 def test_t188_34_plasma_etch_antenna_ratio_violation_and_reverse_diode_cure() -> None:
-    """T188.34 (`m188_plasma_etch_antenna_ratio_violation_and_automatic_reverse_diode_tie_cure`):
+    """T188.34 (`rtl_plasma_etch_antenna_ratio_violation_and_automatic_reverse_diode_tie_cure`):
     RIE plasma-charging Fowler-Nordheim oxide voltage V_ox proportional to A_metal/A_gate,
     upper-metal jumper segmentation, and Sky130 reverse-biased N+/Pwell antenna diode sizing.
     """
@@ -3118,7 +3118,7 @@ def test_t188_34_plasma_etch_antenna_ratio_violation_and_reverse_diode_cure() ->
 
 
 def test_t188_35_metal_electromigration_black_current_density_and_via_array() -> None:
-    """T188.35 (`m188_metal_electromigration_black_current_density_and_power_strap_via_array_sizing`):
+    """T188.35 (`rtl_metal_electromigration_black_current_density_and_power_strap_via_array_sizing`):
     Simultaneous Black's-law EM + IR-drop power-strap width max(w_em, w_ir), redundant via-cut
     current sharing, and Black's n = 2 MTTF lower bound.
     """
@@ -3167,7 +3167,7 @@ def test_t188_35_metal_electromigration_black_current_density_and_via_array() ->
 
 
 def test_t188_36_lvs_bipartite_net_device_graph_isomorphism_by_construction() -> None:
-    """T188.36 (`m188_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction`):
+    """T188.36 (`rtl_lvs_bipartite_net_device_graph_isomorphism_by_monoidal_construction`):
     Bipartite net-device LVS graph isomorphism across composed `prim`, `seq`, `par`, `braid`,
     and `trace` monoidal cells under arbitrary layout polygon/net relabeling.
     """
@@ -3285,7 +3285,7 @@ def test_t188_36_lvs_bipartite_net_device_graph_isomorphism_by_construction() ->
 
 
 def test_t188_37_silicon_interconnect_sheet_r_and_fringe_c_preabsorption() -> None:
-    """T188.37 (`m188_silicon_interconnect_sheet_r_and_parallel_plate_fringe_c_preabsorption`):
+    """T188.37 (`rtl_silicon_interconnect_sheet_r_and_parallel_plate_fringe_c_preabsorption`):
     Post-layout PEX sheet-R + via-R and plate/fringe/coupling-C pre-absorption into
     xhrpoly & MiM PCells restoring exact ComplexExt H(jw) and Y(jw) at all frequencies.
     """
@@ -3343,7 +3343,7 @@ def test_t188_37_silicon_interconnect_sheet_r_and_fringe_c_preabsorption() -> No
 
 
 def test_t188_38_standard_cell_unithd_power_rail_abutment_and_decap_continuity() -> None:
-    """T188.38 (`m188_standard_cell_row_placement_power_rail_abutment_and_filler_decap_continuity`):
+    """T188.38 (`rtl_standard_cell_row_placement_power_rail_abutment_and_filler_decap_continuity`):
     Sky130 unithd (0.46 um x 2.72 um) standard-cell row placement, zero-gap VGND/VPWR rail
     abutment, pairwise disjointness, interval coverage, and decap-filler capacitance synthesis.
     """
@@ -3396,7 +3396,7 @@ def test_t188_38_standard_cell_unithd_power_rail_abutment_and_decap_continuity()
 
 
 def test_t188_39_padring_esd_clamp_and_core_limited_vs_pad_limited_die_area() -> None:
-    """T188.39 (`m188_padring_esd_clamp_io_cell_and_core_limited_vs_pad_limited_die_area`):
+    """T188.39 (`rtl_padring_esd_clamp_io_cell_and_core_limited_vs_pad_limited_die_area`):
     Core-limited vs pad-limited die bounding-box dichotomy, bondpad pitch placement,
     and dual-rail IO ESD diode clamp below gate-oxide breakdown V_ox_max.
     """
@@ -3450,7 +3450,7 @@ def test_t188_39_padring_esd_clamp_and_core_limited_vs_pad_limited_die_area() ->
 
 
 def test_t188_40_reticle_wafer_die_yield_seeds_poisson_and_mpw_shuttle_crossover() -> None:
-    """T188.40 (`m188_reticle_wafer_die_yield_murphy_poisson_and_multi_project_shuttle_cost`):
+    """T188.40 (`rtl_reticle_wafer_die_yield_murphy_poisson_and_multi_project_shuttle_cost`):
     Seeds/Murphy wafer die yield Y = 1 / (1 + D0 * A_die), MPW shuttle vs full-mask NRE
     prototype dominance, and full-mask ASIC vs discrete COTS PCBA crossover volume N*.
     """
@@ -3493,7 +3493,7 @@ def test_t188_40_reticle_wafer_die_yield_seeds_poisson_and_mpw_shuttle_crossover
 
 
 def test_t188_41_chip_package_board_pinout_bijection_and_zero_escape_crossing() -> None:
-    """T188.41 (`m188_chip_package_board_co_design_pinout_bijection_and_zero_escape_crossing`):
+    """T188.41 (`rtl_chip_package_board_co_design_pinout_bijection_and_zero_escape_crossing`):
     Monotone die-pad -> QFN-lead -> PCB-pad escape homotopy zero-crossing separation
     vs exact intermediate-value intersection witness t_cross in (0, 1) under any pin inversion.
     """
@@ -3531,7 +3531,7 @@ def test_t188_41_chip_package_board_pinout_bijection_and_zero_escape_crossing() 
 
 
 def test_t188_42_wirebond_inductance_onchip_offchip_decap_pdn_resonance_damping() -> None:
-    """T188.42 (`m188_wirebond_and_leadframe_inductance_onchip_offchip_decap_damping_resonance`):
+    """T188.42 (`rtl_wirebond_and_leadframe_inductance_onchip_offchip_decap_damping_resonance`):
     Bondwire L_pkg || on-chip C_die anti-resonance pole, single-sided vs all-frequency Zobel
     R = Z_char = sqrt(L_pkg / C_die) damping, and N_vdd parallel bondwire inductance compression.
     """
@@ -3578,7 +3578,7 @@ def test_t188_42_wirebond_inductance_onchip_offchip_decap_pdn_resonance_damping(
 
 
 def test_t188_43_optimal_hardware_partitioning_hv_pcb_vs_dense_cmos_die() -> None:
-    """T188.43 (`m188_optimal_hardware_partitioning_hv_power_on_cots_pcb_vs_dense_mac_logic_on_cmos_die`):
+    """T188.43 (`rtl_optimal_hardware_partitioning_hv_power_on_cots_pcb_vs_dense_mac_logic_on_cmos_die`):
     400 V / 800 V HV breakdown mandate onto COTS PCB (> 5.5 V Sky130 limit), 1,048,576-synapse
     area & C*V_dd^2 switching-energy compression on CMOS die, and shuttle cost crossover.
     """
@@ -3621,7 +3621,7 @@ def test_t188_43_optimal_hardware_partitioning_hv_pcb_vs_dense_cmos_die() -> Non
 
 
 def test_t188_44_kelvin_package_sense_pins_eliminate_bondwire_ground_bounce() -> None:
-    """T188.44 (`m188_kelvin_package_sense_pins_eliminate_bondwire_drop_in_mixed_signal_asic`):
+    """T188.44 (`rtl_kelvin_package_sense_pins_eliminate_bondwire_drop_in_mixed_signal_asic`):
     Dedicated VREF_SENSE / VSS_SENSE Kelvin package pins completely annihilate I_core * R_bond_gnd
     ground-wire bounce across Q and GF(5).
     """
@@ -3678,7 +3678,7 @@ def test_t188_44_kelvin_package_sense_pins_eliminate_bondwire_ground_bounce() ->
 
 
 def test_t188_45_jtag_boundary_scan_and_gf5_bist_lfsr_signature_observability() -> None:
-    """T188.45 (`m188_jtag_boundary_scan_and_bist_lfsr_signature_observability_certificate`):
+    """T188.45 (`rtl_jtag_boundary_scan_and_bist_lfsr_signature_observability_certificate`):
     IEEE 1149.1 JTAG N-clock serial TDO boundary-scan bijection and GF(5) primitive-root (c = 2)
     MISR/LFSR BIST signature 100% single-fault detection & unique block fault localization.
     """
@@ -3739,7 +3739,7 @@ def test_t188_45_jtag_boundary_scan_and_gf5_bist_lfsr_signature_observability() 
 
 
 def test_t188_46_universal_compositional_hardware_compiler_product_functor() -> None:
-    """T188.46 (`m188_universal_compositional_hardware_compiler_product_efunctor`):
+    """T188.46 (`rtl_universal_compositional_hardware_compiler_product_efunctor`):
     UniversalCompile : HwGraphSpecECat -> PcbGerberFabECat x CmosGdsiiFabECat product E-functor
     laws, middle-four tensor interchange, EIso preservation, and dual-domain zero-DRC guard bands.
     """
@@ -3842,7 +3842,7 @@ def test_t188_46_universal_compositional_hardware_compiler_product_functor() -> 
 
 
 def test_t188_47_dual_backend_post_extraction_behavioral_equivalence_pcb_vs_gdsii() -> None:
-    """T188.47 (`m188_dual_backend_post_extraction_behavioral_equivalence_pcb_vs_gdsii`):
+    """T188.47 (`rtl_dual_backend_post_extraction_behavioral_equivalence_pcb_vs_gdsii`):
     50-Ohm COTS PCB (copper trace + pad ESR pre-absorption) vs 1-kOhm Sky130 CMOS GDSII
     (xhrpoly 2*R_head + met1 sheet-R pre-absorption) post-PEX Bridged-T MNA behavioral identity.
     """
@@ -3913,7 +3913,7 @@ def test_t188_47_dual_backend_post_extraction_behavioral_equivalence_pcb_vs_gdsi
 
 
 def test_t188_48_arbitrary_mixed_domain_five_block_soc_and_board_composition() -> None:
-    """T188.48 (`m188_arbitrary_mixed_domain_soc_and_board_composition_certificate`):
+    """T188.48 (`rtl_arbitrary_mixed_domain_soc_and_board_composition_certificate`):
     5-block heterogeneous mixed-signal SoC + board composition: (1) PWM buck regulator,
     (2) 0-TCR bandgap, (3) ComplexExt biquad + parasitic-free switched-cap AFE,
     (4) wire-prewarped M x N Analog AI MAC crossbar, and (5) static CMOS + B-bit SAR ADC + LVS/DRC.
@@ -3985,7 +3985,7 @@ def test_t188_48_arbitrary_mixed_domain_five_block_soc_and_board_composition() -
 
 
 def test_t188_49_universal_base_change_across_ordered_complex_and_gf5() -> None:
-    """T188.49 (`m188_universal_base_change_across_ordered_complex_and_gf5_for_dual_foundry_ir`):
+    """T188.49 (`rtl_universal_base_change_across_ordered_complex_and_gf5_for_dual_foundry_ir`):
     Universal FieldHom commutativity across traced feedback G/(1 + G*beta), Bridged-T Z_in,
     crossbar dot products, wire pre-warping, switched-cap f_clk*C_u, and closed GDSII/Gerber
     polygons over Fraction -> ComplexExt(Fraction) and Z_(5) -> GF(5).
@@ -4044,7 +4044,7 @@ def test_t188_49_universal_base_change_across_ordered_complex_and_gf5() -> None:
 
 
 def test_t188_50_fifty_theorem_universal_monoidal_ir_pcb_and_gdsii_capstone() -> None:
-    """T188.50 (`m188_fifty_theorem_universal_monoidal_ir_pcb_and_cmos_gdsii_grand_capstone`):
+    """T188.50 (`rtl_fifty_theorem_universal_monoidal_ir_pcb_and_cmos_gdsii_grand_capstone`):
     10-pillar end-to-end Grand Capstone verification AND repository `lean/FieldLean/Frontier/M188.lean`
     50-theorem declaration audit (skipped gracefully only when executed outside the repository).
     """
