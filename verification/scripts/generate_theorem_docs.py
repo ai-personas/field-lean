@@ -1068,16 +1068,19 @@ def generate_all() -> dict[pathlib.Path, str]:
     tot_defs = sum(x["defs"] for x in all_infos)
 
     spice_table = render_spice_table()
+    lake_raw = (REPO / "lakefile.toml").read_text(encoding="utf-8")
+    m_ver = re.search(r'^version\s*=\s*"([^"]+)"', lake_raw, flags=re.M)
+    repo_ver = m_ver.group(1).strip() if m_ver else "2.0.1"
 
     # Build clean domain-first docs/THEOREM_INDEX.md
     idx: list[str] = [
-        "# FieldLean `v2.0.0` — Domain-First Master Theorem Index",
+        f"# FieldLean `v{repo_ver}` — Domain-First Master Theorem Index",
         "",
         f"**`{len(all_infos)}` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `{tot_lines:,}` Lines · `{tot_pub:,}` Public + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `59` LaTeX Manuscripts**",
         "",
         "> Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).",
         "",
-        "## Verification Summary (`v2.0.0`)",
+        f"## Verification Summary (`v{repo_ver}`)",
         "",
         "| Metric | Verified Value |",
         "| :--- | :--- |",

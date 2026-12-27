@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Dual-Lyapunov Gyrator-RLC Sub-Unity TUR Breach (M166) (\texttt{Wave 13}, \texttt{FieldLean v2.0.0})}}
+\fancyhead[L]{\footnotesize\textit{Dual-Lyapunov Gyrator-RLC Sub-Unity TUR Breach (M166) (\texttt{Wave 13}, \texttt{FieldLean v2.0.1})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Dual-Lyapunov Gyrator--$RLC$ Quadrature Clocks: Quartic Routh--Hurwitz Dynamic Stabilization, Reciprocal $LC$ Inertia No-Go ($\mathcal{Q}>2$), and Sub-Unity TUR Breaching ($\mathcal{Q}=7/9 < 1 < 2$)}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.0}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M166} (\texttt{Pack 56})\\
+\small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M166} (\texttt{Pack 56})\\
 \small 3{{,}}734 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 33 Zero-Axiom Theorems (12 Public + 21 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-The classical overdamped Thermodynamic Uncertainty Relation (TUR) imposes $\mathcal{Q} = \frac{2 D_W}{\langle \dot{W}\rangle k_B T} \ge 2$ on steady-state current precision. Module~\texttt{M166} of \emph{FieldLean} (\texttt{v2.0.0}, 3{{,}}734 lines, 33 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 21 private lemmas over constructive \texttt{OrderedField F}) solves both the $4\times 4$ Primal Sylvester--Lyapunov covariance equation and the $4\times 4$ Dual Green--Kubo equation in exact closed rational form for a 2-loop rotational quadrature-driven $RLC$ clock coupled by a lossless Tellegen gyrator $R_g$. We prove quartic Routh--Hurwitz stability iff $\Delta = C R^2 + C R R_g \alpha - L\alpha^2 > 0$, showing that passive gyration dynamically stabilizes unstable curl regimes; prove a strict reciprocal $LC$ inertia No-Go ($\mathcal{Q}|_{R_g=0} > 2$); and prove the Lorentz-gyrator lower envelope $\mathcal{Q} > \frac{2 R^2}{R^2+R_g^2}$, achieving exact sub-unity $\mathcal{Q} = 7/9 < 1 < 2$ with $6\times$ charge-noise localization below $k_B T/C$. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 56}) pass (measuring $\mathcal{Q}_{\mathrm{gyr}} = 0.7661$ vs.\ reciprocal $\mathcal{Q}_{\mathrm{rec}} = 9.7753$ and $6.0041\times$ thermal noise localization).
+The classical overdamped Thermodynamic Uncertainty Relation (TUR) imposes $\mathcal{Q} = \frac{2 D_W}{\langle \dot{W}\rangle k_B T} \ge 2$ on steady-state current precision. Module~\texttt{M166} of \emph{FieldLean} (\texttt{v2.0.1}, 3{{,}}734 lines, 33 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 21 private lemmas over constructive \texttt{OrderedField F}) solves both the $4\times 4$ Primal Sylvester--Lyapunov covariance equation and the $4\times 4$ Dual Green--Kubo equation in exact closed rational form for a 2-loop rotational quadrature-driven $RLC$ clock coupled by a lossless Tellegen gyrator $R_g$. We prove quartic Routh--Hurwitz stability iff $\Delta = C R^2 + C R R_g \alpha - L\alpha^2 > 0$, showing that passive gyration dynamically stabilizes unstable curl regimes; prove a strict reciprocal $LC$ inertia No-Go ($\mathcal{Q}|_{R_g=0} > 2$); and prove the Lorentz-gyrator lower envelope $\mathcal{Q} > \frac{2 R^2}{R^2+R_g^2}$, achieving exact sub-unity $\mathcal{Q} = 7/9 < 1 < 2$ with $6\times$ charge-noise localization below $k_B T/C$. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 56}) pass (measuring $\mathcal{Q}_{\mathrm{gyr}} = 0.7661$ vs.\ reciprocal $\mathcal{Q}_{\mathrm{rec}} = 9.7753$ and $6.0041\times$ thermal noise localization).
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 The Barato--Seifert Thermodynamic Uncertainty Relation~\cite{BaratoSeifert2015} bounds steady-state precision by $\mathcal{Q} \ge 2$ in overdamped time-reversible Langevin dynamics. Whether classical underdamped magnetic inertia ($L > 0$) alone can breach $\mathcal{Q} < 2$ in linear rotational $RLC$ clocks, or whether explicit time-reversal breaking via a passive Tellegen gyrator $R_g$ is required, is resolved completely and constructively by Module~\texttt{M166}.
 
-Module~\texttt{M166} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.0} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M166} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.1} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 56} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -187,7 +187,7 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 56})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M166} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 56}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.0} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M166} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 56}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.1} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -210,9 +210,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M166}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.0} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.1} Integration}
 \label{sec:discussion}
-Module~\texttt{M166} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.0} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M166} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M166} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.1} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M166} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{BaratoSeifert2015} A.~C. Barato and U.~Seifert, ``Thermodynamic uncertainty relation for biomolecular processes,'' \emph{Phys.\ Rev.\ Lett.}, vol.~114, p.~158101, 2015.
@@ -221,5 +221,5 @@ Module~\texttt{M166} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25669175}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.1}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25669175}).}\par
 \end{document}

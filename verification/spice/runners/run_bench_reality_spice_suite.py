@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Bench-Reality Hardware-Error SPICE Suite Runner for FieldLean v2.0.0 (Packs 01–42 Baseline Cohort).
+Bench-Reality Hardware-Error SPICE Suite Runner for FieldLean v2.0.1 (Packs 01–42 Baseline Cohort).
 Transforms all 224 .cir netlists by injecting realistic COTS hardware parasitics:
   - Resistor tolerance (+/-1% Precision Bench, +/-5% Standard Breadboard)
   - Capacitor ESR (10 mOhm film/C0G, 50 mOhm >=10uF) + parallel leakage (10 MOhm / 100 kOhm) + tolerance
@@ -375,7 +375,7 @@ def main():
 
     # Generate Markdown report
     md = []
-    md.append("# FieldLean `v2.0.0` (Packs 01–42 Baseline Cohort: 224 Netlists) — Bench-Reality Hardware-Error SPICE Validation Report\n")
+    md.append("# FieldLean `v2.0.1` (Packs 01–42 Baseline Cohort: 224 Netlists) — Bench-Reality Hardware-Error SPICE Validation Report\n")
     md.append("Every single `.cir` netlist (`224/224` across all `42` packs) was re-simulated live in `ngspice-39` (`672` total runs in "
               f"`{dt:.1f} s`) with **physical COTS hardware errors injected directly into the circuit topology**:")
     md.append("- **Precision Bench Tier (`±1%` COTS)**: `R` `±1%`, `C` `±1%` + `10–50 mΩ` ESR + `100 kΩ–10 MΩ` leakage, `L` `±2%` + `0.15 Ω` winding DCR (preserving `K` coupling), `S` MOSFET `Ron ≥ 50 mΩ`, `Roff ≤ 10 MΩ`.")

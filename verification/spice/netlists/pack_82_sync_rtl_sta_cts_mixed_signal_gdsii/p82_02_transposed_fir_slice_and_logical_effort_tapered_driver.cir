@@ -1,5 +1,5 @@
 * B189_02: Sutherland-Sproull 4-Stage Logical-Effort Tapered CMOS Driver, Liberty NLDM Monotonicity & Transposed FIR Slice (100% PHYSICAL_COTS)
-* FieldLean v2.0.0 Module 189 (Pack 82) - Parts B-C, Theorems T189.7-T189.12
+* FieldLean v2.0.1 Module 189 (Pack 82) - Parts B-C, Theorems T189.7-T189.12
 * Zero behavioral/controlled/switch/coupled cards (0 B/E/G/H/F/S/W/K);
 * 100% transistor-level physical V, R, C, M static CMOS devices.
 *

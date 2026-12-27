@@ -15,7 +15,7 @@ LIBERTY `NLDM` & `OCV` STATIC TIMING ANALYSIS (`STA`), ZERO-SKEW BALANCED
 INTEGRATION, `SPEF`/`SDF` CLOSURE, FULL-SCAN `DFT`/`ATPG` & DUAL-`Vt` SIGNOFF
 ================================================================================
 
-Project: FieldLean (`ai-personas/field-lean`, Release `v2.0.0`)
+Project: FieldLean (`ai-personas/field-lean`)
 Author:  Ramesh Ganesan
 License: Apache License 2.0
 Target:  Stock `leanprover/lean4:v4.15.0` (`Init`-only, `-DwarningAsError=true`)
@@ -81,7 +81,7 @@ section M189SyncRtlStaCtsAndMixedSignalGdsiiModule
 section M189PartASynchronousStreamIrFirrtlVerilogAndRetiming
 
 /-!
-# Module 189 (`v2.0.0`) Part A (`Theorems 189.1–189.5`)
+# Module 189 Part A (`Theorems 189.1–189.5`)
 ## Synchronous Stream Monoidal IR (`SyncTracedSMC`), Mealy/Moore Coalgebras,
 ## Synthesizable `FIRRTL` & `Verilog-2005` AST Equivalence, Combinational Loop
 ## Dichotomy & Leiserson–Saxe Register Retiming
@@ -12902,7 +12902,7 @@ end M189PartFMixedSignalStdCellAndAnalogMacroIntegration
 -- BEGIN M189 PART G
 section M189PartGSpefSdfCrosstalkGdsiiMergeAndCmpFill
 
-/-! ## Module 189 (`v2.0.0`) Part G (`Theorems 189.31–189.35`):
+/-! ## Module 189 Part G (`Theorems 189.31–189.35`):
     IEEE 1481 `SPEF` Parasitic `RC` Pi-Model Reduction,
     IEEE 1497 `SDF` Back-Annotated Gate-Upsizing Timing Closure,
     Aggressor–Victim Capacitive Crosstalk & Coplanar `VSS` `H`-Tree Shielding,
@@ -18084,7 +18084,7 @@ section M189PartJUniversalSyncRtlStaCtsMixedSignalGrandCapstone
 /-! ## Module 189, Part J (`T189.46–T189.50`): Master `CompileSyncMixedSignalSoC` Product Functor,
     Cycle-Accurate RTL vs. Post-CTS/PEX Transistor SPICE Bit-Exactness, Complete 6-Subsystem
     `RV32I + DSP + AFE + Power` Mixed-Signal SoC & PCB Certificate, Multi-Field Base Change &
-    Grand 50-Theorem Capstone (`v2.0.0`)
+    Grand 50-Theorem Capstone
 
     Constructive zero-axiom formalization in stock Lean 4.15.0 (`Init`-only):
     - `T189.46` (`m189_universal_sync_rtl_sta_cts_and_mixed_signal_dual_foundry_compiler_efunctor`):
@@ -20079,7 +20079,7 @@ private theorem p189j_logical_effort_two_stage_opt
   exact _root_.AxiomaticCircuits.shared_715_p05_div_nonneg (sq_nonneg (u - f)) hu
 
 /-- **Theorem 189.50 (`m189_fifty_theorem_sync_rtl_sta_cts_and_mixed_signal_gdsii_grand_capstone`)**:
-    **Grand 50-Theorem Capstone of Module 189 (`v2.0.0`)**, uniting in a single self-contained
+    **Grand 50-Theorem Capstone of Module 189**, uniting in a single self-contained
     zero-axiom master certificate all **10 Domain Pillars** of Synchronous RTL/STA/CTS &
     Mixed-Signal `GDSII` + COTS PCB Compilation:
     (1) **`SyncTracedSMC` + `Verilog`/`FIRRTL` Lowering & Leiserson–Saxe Cutset Retiming**:

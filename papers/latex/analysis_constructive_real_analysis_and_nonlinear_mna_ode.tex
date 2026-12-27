@@ -71,7 +71,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.0}): Zero-Axiom Constructive Real Analysis \& Nonlinear MNA ODEs}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Zero-Axiom Constructive Real Analysis \& Nonlinear MNA ODEs}
 \fancyhead[R]{\footnotesize\itshape CPP / ITP / JAR Technical Manuscript}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -101,7 +101,7 @@
 \large Bishop--Bridges Automatic Derivative Continuity, Clamped-Integral Transcendentals, and Charge-Controlled Itoh--Abe Discrete-Gradient Integration}
 
 \author{\textbf{Ramesh Ganesan}\\
-\footnotesize \textsc{FieldLean} Formalization Project (\texttt{v2.0.0}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
 \footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
 \date{\footnotesize December 26, 2026}
 
@@ -112,7 +112,7 @@
 \begin{abstract}
 Formalizations of real analysis and ordinary differential equations (ODEs) in mainstream interactive theorem provers routinely rely on classical axioms---propositional extensionality (\texttt{propext}), quotient soundness (\texttt{Quot.sound}), and Hilbert's choice operator (\texttt{Classical.choice}). While convenient for classical mathematics, these axioms obstruct direct computational extraction of convergence moduli and blur the boundary between constructive algorithms and non-computational existence proofs. Conversely, purely algebraic circuit formalizations over abstract ordered fields avoid classical axioms but cannot express transcendental device physics, continuum differential equations, or global time-discretization error bounds.
 
-We present the constructive continuum and nonlinear circuit-ODE stack of \textsc{FieldLean} (\texttt{v2.0.0}), a self-contained, Mathlib-free library built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across 9 modules ($37{,}450$ lines, $839$ public and $510$ private theorems, $451$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). Starting from fuel-halving reduced rationals (\FieldLeanRat), symbolic quadratic radical extensions $\mathbb{Q}(\sqrt{2}),\mathbb{Q}(\sqrt{3}),\mathbb{Q}(\sqrt{5})$, and regular Cauchy reals (\CauchyReal) with \texttt{Type}-valued positivity (\RealPos) and Setoid congruence ($\req$), we construct range-reduced $\exp$, $\sinh$, $\cosh$, $\tanh$, certified rational bisection for $\pi$, $\sin$, $\cos$ (with exact special-angle radical bridges), and a trichotomy-free clamped-integral natural logarithm \lid{realLnPos} on $(0,\infty)$ proved mutually inverse to $\exp$. We formalize Bishop--Bridges Proposition~5.4---deriving the uniform continuity modulus and compact bounds of $f'$ directly from uniform differentiability on any non-degenerate interval $b-a>0$---yielding bound-free Fundamental Theorems of Calculus (Parts~I and~II) and chain/product rules. Lifting multi-node nonlinear Modified Nodal Analysis (MNA) circuit graphs with skew-symmetric gyrators and monotone branches to \CauchyReal, we prove Gr\"onwall-free $L^2_C$ contraction and IVP uniqueness, construct an executable Banach--Picard implicit-midpoint solver via \lid{realLim}, prove exact charge-controlled Itoh--Abe discrete-gradient energy conservation versus a certified strict midpoint energy violation of $8$ on quartic varactors, establish global $C^3 \implies O(h^2)$ convergence across both zero-leakage ($g_{\min}=0$) and graph-Poincar\'e networks, and derive bottom-up Gibbs/Landauer/Carnot thermodynamic bounds. Every constant is independently verified by a \texttt{trustLevel := 0} Lean kernel reflection tool ($15$ Pass-5 hygiene gates) and a 12-gate anti-smuggling audit.
+We present the constructive continuum and nonlinear circuit-ODE stack of \textsc{FieldLean} (\texttt{v2.0.1}), a self-contained, Mathlib-free library built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across 9 modules ($37{,}450$ lines, $839$ public and $510$ private theorems, $451$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). Starting from fuel-halving reduced rationals (\FieldLeanRat), symbolic quadratic radical extensions $\mathbb{Q}(\sqrt{2}),\mathbb{Q}(\sqrt{3}),\mathbb{Q}(\sqrt{5})$, and regular Cauchy reals (\CauchyReal) with \texttt{Type}-valued positivity (\RealPos) and Setoid congruence ($\req$), we construct range-reduced $\exp$, $\sinh$, $\cosh$, $\tanh$, certified rational bisection for $\pi$, $\sin$, $\cos$ (with exact special-angle radical bridges), and a trichotomy-free clamped-integral natural logarithm \lid{realLnPos} on $(0,\infty)$ proved mutually inverse to $\exp$. We formalize Bishop--Bridges Proposition~5.4---deriving the uniform continuity modulus and compact bounds of $f'$ directly from uniform differentiability on any non-degenerate interval $b-a>0$---yielding bound-free Fundamental Theorems of Calculus (Parts~I and~II) and chain/product rules. Lifting multi-node nonlinear Modified Nodal Analysis (MNA) circuit graphs with skew-symmetric gyrators and monotone branches to \CauchyReal, we prove Gr\"onwall-free $L^2_C$ contraction and IVP uniqueness, construct an executable Banach--Picard implicit-midpoint solver via \lid{realLim}, prove exact charge-controlled Itoh--Abe discrete-gradient energy conservation versus a certified strict midpoint energy violation of $8$ on quartic varactors, establish global $C^3 \implies O(h^2)$ convergence across both zero-leakage ($g_{\min}=0$) and graph-Poincar\'e networks, and derive bottom-up Gibbs/Landauer/Carnot thermodynamic bounds. Every constant is independently verified by a \texttt{trustLevel := 0} Lean kernel reflection tool ($15$ Pass-5 hygiene gates) and a 12-gate anti-smuggling audit.
 \end{abstract}
 
 % =============================================================================
@@ -129,7 +129,7 @@ In widely used proof-assistant libraries, this entire stack rests on classical f
 \end{enumerate}
 
 \paragraph{Contributions.}
-This paper presents the architecture, formalization techniques, and empirical evaluation of the \lid{FieldLean/Analysis/} tower and \lid{FieldLean/Synthesis/ContinuumEquivalence.lean} bridge inside \textsc{FieldLean} (\texttt{v2.0.0})~\cite{FieldLean2026}. Built from scratch exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and verified at \texttt{trustLevel := 0} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
+This paper presents the architecture, formalization techniques, and empirical evaluation of the \lid{FieldLean/Analysis/} tower and \lid{FieldLean/Synthesis/ContinuumEquivalence.lean} bridge inside \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}. Built from scratch exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and verified at \texttt{trustLevel := 0} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
 \begin{enumerate}
   \item \textbf{Choice-Free Setoid Continuum Tower (\S\ref{sec:tower}):} A complete constructive pipeline $\FieldLeanRat \hookrightarrow \mathbb{Q}(\sqrt{d}) \hookrightarrow \CauchyReal$ using fuel-halving Euclidean reduction, \texttt{Type}-valued positivity (\RealPos), computable reciprocals (\lid{realInvPos}), explicit sequential limits (\lid{realLim}), and universe-polymorphic Setoid field homomorphisms (\lid{SetoidOrderedFieldHom}).
   \item \textbf{Range-Reduced Transcendentals and Trichotomy-Free $\ln$ (\S\ref{sec:transcend}):} Certified dyadic range reduction for $\exp/\sinh/\cosh/\tanh$, bisection-certified $\pi/\sin/\cos$, and a clamped-integral logarithm \lid{realLnPos} on $(0,\infty)$ that eliminates constructive order trichotomy ($x < 1 \lor x = 1 \lor x > 1$) while proving exact mutual inverses with $\exp$.
@@ -159,7 +159,7 @@ This paper presents the architecture, formalization techniques, and empirical ev
 \textbf{Total Continuum \& ODE Suite} & \textbf{Audited in \lid{FieldLean/All.lean} \& \lid{FieldLean/Audit/DiscoveryCli.lean} (\texttt{0} axioms, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext})} & \textbf{839} & \textbf{510} & \textbf{451} & \textbf{37{,}450} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.0}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
+\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.1}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
 \label{tab:modules}
 \end{table*}
 
@@ -590,7 +590,7 @@ C-CoRN~\cite{CruzFilipe2004} & Coq & Constructive (Setoid) & Constr. & Manual $f
 Coq Stdlib Reals~\cite{Semeria2020} & Coq & Constructive Cauchy & Constr. & No & No & No \\
 Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Constr. & No & Scalar Picard existence & Local Picard only \\
 \midrule
-\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.0})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Yes ($(V,E)$ + varactor gap)} & \textbf{Yes ($g_{\min}=0$ \& Poincar\'e)} \\
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.1})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Yes ($(V,E)$ + varactor gap)} & \textbf{Yes ($g_{\min}=0$ \& Poincar\'e)} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s zero-axiom constructive analysis and MNA ODE stack against established real-analysis and ODE formalizations in Lean 4, Coq, and Isabelle/HOL.}
@@ -603,7 +603,7 @@ Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Con
 \renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\columnwidth}{@{}Y r@{}}
 \toprule
-\textbf{Audit / Verification Metric (FieldLean \textup{\fontseries{b}\ttfamily v2.0.0})} & \textbf{Verified Result} \\
+\textbf{Audit / Verification Metric (FieldLean \textup{\fontseries{b}\ttfamily v2.0.1})} & \textbf{Verified Result} \\
 \midrule
 Toolchain & Lean 4.15.0 (\texttt{Init}-only) \\
 Compiler flags & \texttt{-DwarningAsError=true --tstack=131072} \\
@@ -616,7 +616,7 @@ Kernel axioms (\texttt{trustLevel := 0}) & \textbf{0} (\texttt{propext}=\texttt{
 Regression suite (\texttt{pytest}) & 533 / 533 PASS (30 suites) \\
 \bottomrule
 \end{tabularx}
-\caption{Summary of verified kernel and audit metrics for the continuum and ODE suite in \textsc{FieldLean} (\texttt{v2.0.0}).}
+\caption{Summary of verified kernel and audit metrics for the continuum and ODE suite in \textsc{FieldLean} (\texttt{v2.0.1}).}
 \label{tab:audit}
 \end{table}
 
@@ -680,7 +680,7 @@ L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language
 C.~A.~Desoer and E.~S.~Kuh, \emph{Basic Circuit Theory}. New York: McGraw-Hill, 1969.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.0}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25669175}{10.5281/zenodo.25669175}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25669175}{10.5281/zenodo.25669175}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{Gonzalez1996}
 O.~Gonzalez, ``Time integration and discrete Hamiltonian systems,'' \emph{J.\ Nonlinear Sci.}, vol.~6, pp.~449--467, 1996.

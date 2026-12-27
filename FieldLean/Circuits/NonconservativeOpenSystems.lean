@@ -12441,7 +12441,7 @@ end M159NumericalIntegratorConservationBreakingAndDGCureModule
 ================================================================================
 MODULE M160: THE UNIVERSAL WAVE 12 EIGHT-REALM NON-CONSERVATIVE OPEN-SYSTEM & WEIGHTED-GRAPH
 ADJOINT-DEFECT META-THEOREM, ARBITRARY `N`-CYCLE GAUGE-HOLONOMY OBSTRUCTION,
-EXACT ANOMALY-RESTORATION LEDGER, & UNIFIED `v2.0.0` RATIONAL MASTER WITNESS
+EXACT ANOMALY-RESTORATION LEDGER, & UNIFIED `FieldLean` RATIONAL MASTER WITNESS
 ================================================================================
 Self-contained Wave 12 master unification module built strictly on top of
 `prelude_header.lean` (`OrderedField F`, `finSum`, `finSum_comm`, `dot`, and

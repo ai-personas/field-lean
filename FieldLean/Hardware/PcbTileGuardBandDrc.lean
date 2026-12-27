@@ -14,7 +14,7 @@ IEC 60664-1 HV CREEPAGE TRENCHES, `2 oz` HEAVY-COPPER AMPACITY, `1 kW` ZVS LLC
 ANALOG AI CROSSBAR MANUFACTURING REALIZATION
 ================================================================================
 
-Project: FieldLean (`ai-personas/field-lean`, Release `v2.0.0`)
+Project: FieldLean (`ai-personas/field-lean`)
 Author:  Ramesh Ganesan
 License: Apache License 2.0
 Target:  Stock `leanprover/lean4:v4.15.0` (`Init`-only, `-DwarningAsError=true`)
@@ -9351,7 +9351,7 @@ end M187PartFMillionParamAnalogAiCrossbarSynthesis
 -- BEGIN M187 PART G
 section M187PartGAnalogAiPrecisionStabilityAndShielding
 
-/-! ## Module 187 (`v2.0.0`) Part G (`Theorems 187.31–187.35`):
+/-! ## Module 187 Part G (`Theorems 187.31–187.35`):
     Analog AI TIA Stability (`C_f` Lead Compensation), Finite Op-Amp Gain Pre-Scaling,
     Certified ENOB Inference Error Budget, Driven Guard-Ring Zero Leakage &
     Mixed-Signal `AGND`/`DGND` Star Ground Isolation

@@ -1,7 +1,7 @@
-# FieldLean (`v2.0.0`) — Papers, LaTeX Sources & Archival Assets Manifest
+# FieldLean (`v2.0.1`) — Papers, LaTeX Sources & Archival Assets Manifest
 
 **Last Updated:** 2026-12-26  
-**Release:** `v2.0.0` (`113` canonical Lean 4.15.0 files across `9` domain folders + `Audit/` + `All.lean` [`10` Lake libraries] under [`FieldLean/`](../FieldLean/), `584,005` lines, `8,417` public + `4,467` private = `12,884` deduplicated zero-axiom theorems, `31,422` audited library constants + `18,134` hardware spec constants, `0` axioms via `trustLevel := 0` kernel reflection and `15`-gate Pass-5 hygiene in [`FieldLean/Audit/DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean))
+**Release:** `v2.0.1` (`113` canonical Lean 4.15.0 files across `9` domain folders + `Audit/` + `All.lean` [`10` Lake libraries] under [`FieldLean/`](../FieldLean/), `584,005` lines, `8,417` public + `4,467` private = `12,884` deduplicated zero-axiom theorems, `31,422` audited library constants + `18,134` hardware spec constants, `0` axioms via `trustLevel := 0` kernel reflection and `15`-gate Pass-5 hygiene in [`FieldLean/Audit/DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean))
 
 ## 1. Domain-First Paper Naming Convention (`papers/latex/`)
 

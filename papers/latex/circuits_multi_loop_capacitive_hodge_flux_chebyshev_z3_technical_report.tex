@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Capacitive-Hodge Flux Gauging \& Chebyshev Z3 (M172) (\texttt{Wave 13}, \texttt{FieldLean v2.0.0})}}
+\fancyhead[L]{\footnotesize\textit{Capacitive-Hodge Flux Gauging \& Chebyshev Z3 (M172) (\texttt{Wave 13}, \texttt{FieldLean v2.0.1})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Multi-Loop Capacitive-Hodge Non-Local Time-Dependent Faraday Flux Gauging and All-Order 6-Element $\mathbb{Z}_3$ Chebyshev Cyclotomic Harmonic Resummation over Constructive Ordered Fields}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.0}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M172} (\texttt{Pack 62})\\
+\small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M172} (\texttt{Pack 62})\\
 \small 2{{,}}790 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 48 Zero-Axiom Theorems (13 Public + 35 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Allocating time-dependent external magnetic flux $\Phi_{\mathrm{ext}}(t)$ onto naive spanning-tree chords in multi-loop nonlinear or superconducting circuits generates spurious gauge-dependent accelerations proportional to $\ddot{\Phi}_{\mathrm{ext}}$. Module~\texttt{M172} of \emph{FieldLean} (\texttt{v2.0.0}, 2{{,}}790 lines, 48 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 35 private lemmas over constructive \texttt{OrderedField F}) proves from 2-jet Faraday--KCL cutset dynamics that spurious $\ddot{\Phi}_{\mathrm{ext}}$ drive vanishes if and only if the flux allocation matrix equals the Capacitive-Hodge irrotational projector $W_{\mathrm{irr}} = C^{-1} B^\top (B C^{-1} B^\top)^{-1}$, which coincides identically with Thomson's minimum-electrostatic-energy allocation and the opened-branch capacitive divider while inducing non-local cross-loop weights even in unthreaded remote loops. In the second half of \texttt{M172}, constructive Chebyshev algebra proves a 4-element 2-arm $m=1\implies m=2>0$ No-Go, a 5-element quadrature+shunt $4f_0$ doubling theorem, and an exact all-order 6-element $\mathbb{Z}_3$ triskelion cyclotomic resummation extracting pure $3f_0$ harmonics. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 62}) pass (max error $2.54\times 10^{-4}$), rejecting $f_0, 2f_0, 4f_0$ by $101.3$--$147.6\,\text{dB}$.
+Allocating time-dependent external magnetic flux $\Phi_{\mathrm{ext}}(t)$ onto naive spanning-tree chords in multi-loop nonlinear or superconducting circuits generates spurious gauge-dependent accelerations proportional to $\ddot{\Phi}_{\mathrm{ext}}$. Module~\texttt{M172} of \emph{FieldLean} (\texttt{v2.0.1}, 2{{,}}790 lines, 48 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 35 private lemmas over constructive \texttt{OrderedField F}) proves from 2-jet Faraday--KCL cutset dynamics that spurious $\ddot{\Phi}_{\mathrm{ext}}$ drive vanishes if and only if the flux allocation matrix equals the Capacitive-Hodge irrotational projector $W_{\mathrm{irr}} = C^{-1} B^\top (B C^{-1} B^\top)^{-1}$, which coincides identically with Thomson's minimum-electrostatic-energy allocation and the opened-branch capacitive divider while inducing non-local cross-loop weights even in unthreaded remote loops. In the second half of \texttt{M172}, constructive Chebyshev algebra proves a 4-element 2-arm $m=1\implies m=2>0$ No-Go, a 5-element quadrature+shunt $4f_0$ doubling theorem, and an exact all-order 6-element $\mathbb{Z}_3$ triskelion cyclotomic resummation extracting pure $3f_0$ harmonics. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 62}) pass (max error $2.54\times 10^{-4}$), rejecting $f_0, 2f_0, 4f_0$ by $101.3$--$147.6\,\text{dB}$.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 Time-dependent external magnetic flux in multi-loop nonlinear and circuit-QED meshes~\cite{You2019,Bryon2023} requires careful irrotational gauge allocation to avoid unphysical EMF artifacts. Module~\texttt{M172} unifies multi-loop Capacitive-Hodge flux gauging with an all-order rational $\mathbb{Z}_3$ Chebyshev cyclotomic harmonic resummation theory—both verified constructively over \texttt{OrderedField F} and on benchtop COTS hardware.
 
-Module~\texttt{M172} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.0} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M172} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.1} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 62} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -179,7 +179,7 @@ Table~\ref{tab:thm_ledger} enumerates all 13 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 62})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M172} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 62}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.0} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M172} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 62}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.1} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -202,9 +202,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M172}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.0} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.1} Integration}
 \label{sec:discussion}
-Module~\texttt{M172} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.0} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M172} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M172} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.1} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M172} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{You2019} X.~You, J.~A. Sauls, and J.~Koch, ``Circuit quantization in the presence of time-dependent external flux,'' \emph{Phys.\ Rev.\ B}, vol.~99, p.~174512, 2019.
@@ -214,5 +214,5 @@ Module~\texttt{M172} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.0}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25669175}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.1}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25669175}).}\par
 \end{document}

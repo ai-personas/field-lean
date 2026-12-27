@@ -4,6 +4,14 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-26
+
+### Changed
+- **59-Manuscript Formal-Methods Suite & Pre-Submission Physics Hygiene (`FieldLean/Physics/`, `papers/latex/`, `docs/`, `web/`)**:
+  - Added and upgraded the 4 flagship formal-methods manuscripts (`core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex`, `analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex`, `topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex`, `hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex`) alongside `synthesis_field_lean_multiphysics_circuit_foundation.tex` and [`papers/MANIFEST.md`](../papers/MANIFEST.md) (`59/59` self-contained LaTeX sources compiling with `0` errors).
+  - Adopted sober algebraic, finite-matrix, Hochschild-cochain, and lumped-network terminology with explicit modeling-scope notes across all `10` modules in `FieldLean/Physics/*.lean` (`100%` token-identical executable Lean 4.15.0 code, `0` axioms), top-level/domain READMEs, [`docs/THEOREM_INDEX.md`](THEOREM_INDEX.md), `74` generated theorem reference pages, and `web/*.html` interactive browser laboratories.
+  - Synchronized release version headers, repository metrics, security policy ([`.github/SECURITY.md`](../.github/SECURITY.md)), simulator/compiler banners, SPICE pack metadata/reports, and all `59` LaTeX manuscripts to `v2.0.1`, and added one-command + GitHub-Actions-automated version/Zenodo synchronization ([`verification/scripts/bump_version.py`](../verification/scripts/bump_version.py), [`.github/workflows/sync-zenodo-swh-citation.yml`](../.github/workflows/sync-zenodo-swh-citation.yml)).
+
 ## [2.0.0] - 2026-12-26
 
 ### Added

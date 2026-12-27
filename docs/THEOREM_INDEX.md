@@ -1,10 +1,10 @@
-# FieldLean `v2.0.0` — Domain-First Master Theorem Index
+# FieldLean `v2.0.1` — Domain-First Master Theorem Index
 
 **`113` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `584,044` Lines · `8,417` Public + `4,467` Private = `12,884` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `59` LaTeX Manuscripts**
 
 > Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).
 
-## Verification Summary (`v2.0.0`)
+## Verification Summary (`v2.0.1`)
 
 | Metric | Verified Value |
 | :--- | :--- |

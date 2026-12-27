@@ -1,7 +1,7 @@
-# FieldLean v2.0.0 — Wave 12 (M153–M160, Packs 43–50) Nonconservative Open-System ngspice-39 Verification Report (32/32 PASS; Full v2.0.0 Suite: 465/465 PASS)
+# FieldLean v2.0.1 — Wave 12 (M153–M160, Packs 43–50) Nonconservative Open-System ngspice-39 Verification Report (32/32 PASS; Full v2.0.1 Suite: 465/465 PASS)
 
 - **Simulator:** `ngspice-39` : Circuit level simulation program
-- **Packs 01–50 Cohort Result:** **256 / 256 PASS (100.0%)** across **50 parallel packs** covering **160 / 160 M-modules** (M01–M160 + S27); **Full FieldLean v2.0.0 Suite:** **465 / 465 PASS (100.0%)** across **85 packs**
+- **Packs 01–50 Cohort Result:** **256 / 256 PASS (100.0%)** across **50 parallel packs** covering **160 / 160 M-modules** (M01–M160 + S27); **Full FieldLean v2.0.1 Suite:** **465 / 465 PASS (100.0%)** across **85 packs**
 - **Wave 12 (Packs 43–50) Result:** **32 / 32 PASS (100.0%)** across **32 new `.cir` netlists** (M153–M160)
 - **Parallel Wall-Clock Runtime (10 worker threads, all 50 packs / 256 netlists):** 24.61 s
 

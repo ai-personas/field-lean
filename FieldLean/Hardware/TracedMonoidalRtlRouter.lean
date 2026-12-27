@@ -14,7 +14,7 @@ LEFT-EDGE MANHATTAN CHANNEL ROUTING & DUAL TURNKEY COTS PCB GERBER +
 OPEN-PDK `Sky130A` (`130 nm`) CMOS BINARY `GDSII` SILICON COMPILER
 ================================================================================
 
-Project: FieldLean (`ai-personas/field-lean`, Release `v2.0.0`)
+Project: FieldLean (`ai-personas/field-lean`)
 Author:  Ramesh Ganesan
 License: Apache License 2.0
 Target:  Stock `leanprover/lean4:v4.15.0` (`Init`-only, `-DwarningAsError=true`)
@@ -11758,7 +11758,7 @@ end M188PartFCmosSiliconTransistorPhysicsAndBandgap
 -- BEGIN M188 PART G
 section M188PartGPdkRulesBinaryGdsiiAndPcellSynthesis
 
-/-! ## Module 188 (`v2.0.0`) Part G (`Theorems 188.31–188.35`):
+/-! ## Module 188 Part G (`Theorems 188.31–188.35`):
     Pluggable Foundry PDK Rule Tables (`Sky130A` & Scaled Nodes),
     Calma `GDSII` v6.0 Binary Stream Record & 5-Point Polygon Algebra,
     Contact-Compensated Poly-Resistor & Fringe-Matched Unit-Array `MiM` Capacitor P-Cells,
