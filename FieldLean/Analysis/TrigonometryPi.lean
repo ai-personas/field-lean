@@ -68,12 +68,12 @@ private theorem ct_nat_succ_sub {m n : Nat} (h : n ≤ m) : Nat.succ m - n = Nat
 
 private theorem ct_nat_le_of_add_le_add_right {a b c : Nat} (h : a + b ≤ c + b) : a ≤ c := by
   rw [Nat.add_comm a b, Nat.add_comm c b] at h
-  exact _root_.FieldLean.Core.shared_482_ct_nat_le_of_add_le_add_left h
+  exact _root_.FieldLean.Core.uNat_le_of_add_le_add_left h
 
 private theorem ct_nat_le_sub_of_add_le' {a b c : Nat} (h : a + b ≤ c) : b ≤ c - a := by
   have h1 : a ≤ c := Nat.le_trans (Nat.le_add_right a b) h
   have h2 : a + b ≤ a + (c - a) := by rw [_root_.AxiomaticCircuits.z_nat_add_sub_cancel' h1]; exact h
-  exact _root_.FieldLean.Core.shared_482_ct_nat_le_of_add_le_add_left h2
+  exact _root_.FieldLean.Core.uNat_le_of_add_le_add_left h2
 
 private theorem ct_nat_sub_sub_self {n m : Nat} (h : m ≤ n) : n - (n - m) = m := by
   apply ct_nat_add_right_cancel (m := n - m)
@@ -90,7 +90,7 @@ private theorem ct_nat_lt_of_sub_eq_succ {a b k : Nat} (h : b - a = k + 1) : a <
   | succ a' ih =>
     cases b with
     | zero =>
-      rw [_root_.FieldLean.Core.shared_334_uNat_zero_sub (a' + 1)] at h
+      rw [_root_.FieldLean.Core.uNat_zero_sub (a' + 1)] at h
       exact False.elim (Nat.noConfusion h)
     | succ b' =>
       rw [Nat.succ_sub_succ] at h
@@ -1483,7 +1483,7 @@ private theorem ct_triangle_eq_indicator (f : Nat → Nat → F) (N : Nat) :
         | succ r' ihr' =>
           rw [ctSum_succ, ihr']
           have hnot : ¬ ((m + 1) + (r' + 1) ≤ m + 1) := fun h => by
-            have : r' + 1 ≤ 0 := _root_.FieldLean.Core.shared_482_ct_nat_le_of_add_le_add_left (a := m + 1) (b := r' + 1) (c := 0) (by rw [Nat.add_zero]; exact h)
+            have : r' + 1 ≤ 0 := _root_.FieldLean.Core.uNat_le_of_add_le_add_left (a := m + 1) (b := r' + 1) (c := 0) (by rw [Nat.add_zero]; exact h)
             exact Nat.not_succ_le_zero r' this
           rw [_root_.FieldLean.Core.uIte_neg hnot, add_zero]
       exact aux (m + 1)
@@ -1572,7 +1572,7 @@ private theorem ct_triangle_eq_indicator (f : Nat → Nat → F) (N : Nat) :
                   apply hne
                   have := congrArg (fun x => x - (j' + 1)) h
                   dsimp only at this
-                  rw [_root_.FieldLean.Core.shared_976_spec14_add_sub_cancel_left_za] at this; exact this.symm
+                  rw [_root_.FieldLean.Core.uNat_add_sub_cancel_left] at this; exact this.symm
                 rw [_root_.FieldLean.Core.uIte_neg hadd_ne, add_zero]
                 cases (inferInstance : Decidable (m + 1 - (j' + 1) ≤ r')) with
                 | isTrue hle =>
@@ -2550,7 +2550,7 @@ theorem isArchimedean_FieldLeanRat : IsArchimedeanF FieldLeanRat := by
       unfold Int.subNatNat
       rw [← hd]
       have hz1 : ((m + 1) + (n - (m + 1))) - (m + 1) = n - (m + 1) :=
-        _root_.FieldLean.Core.shared_976_spec14_add_sub_cancel_left_za (m + 1) (n - (m + 1))
+        _root_.FieldLean.Core.uNat_add_sub_cancel_left (m + 1) (n - (m + 1))
       rw [hz1, z_nat_self_sub_add]
     rw [heq]; exact Int.NonNeg.mk (n - (m + 1))
   cases r with
@@ -2907,7 +2907,7 @@ private theorem natFrac_term_scale {F : Type u} [OrderedField F]
       natCastF (p ^ k) / (natCastF (q ^ k) * factF k) := by
     rw [div_eq_mul_inv, div_eq_mul_inv, mul_assoc, ← _root_.AxiomaticCircuits.shared_701_inv_mul hqk_ne hfk_ne, ← div_eq_mul_inv]
   rw [hdiv2]
-  have hpowN : q ^ N = q ^ k * q ^ rem := by rw [← hk]; exact _root_.FieldLean.Core.shared_155_ct_nat_pow_add q k rem
+  have hpowN : q ^ N = q ^ k * q ^ rem := by rw [← hk]; exact _root_.FieldLean.Core.uNat_pow_add q k rem
   have hN_split : q ^ N * factNat N = (q ^ rem * mult) * (q ^ k * factNat k) := by
     rw [hpowN, ← hf]
     calc (q ^ k * q ^ rem) * (mult * factNat k)

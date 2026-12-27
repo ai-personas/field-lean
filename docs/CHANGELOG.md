@@ -4,6 +4,19 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.7] - 2026-12-27
+
+### Added
+- **$\mathbb{Z}_p$-Native General-Valuation Polynomial Hensel's Lemma (`FieldLean/Core/Functors/TropicalAndPadic.lean`, `AxiomAudit.lean`)**:
+  - Added `uPadicIntDerivEval_approx`, `uPadicHenselGeneralRootOfPadic`, and `uPadicHenselGeneralRootOfPadic_spec` (`0` axioms) accepting arbitrary `a : UPadicIntSeq p` directly (truncating via `a.approx (2 * d)` with explicit constructive valuation witness `d = v_p(P'(a))` and unit cofactor `c`, avoiding LPO) and proving existence (`P(r) ≈ 0`), proximity (`r.approx d ≈ a.approx d (mod p^{d+1})`), and uniqueness across all `b : UPadicIntSeq p` (`409 + 10` `#print axioms` checks, all `0` axioms).
+
+### Changed
+- **Zero Auto-Dedup Identifiers in Universal Core (`FieldLean/Core/`)**:
+  - Renamed all `18` legacy auto-dedup `shared_<num>_*` helper theorems in `GrothendieckAndLocalization.lean` (`4`) and `CayleyDicksonAndJets.lean` (`14`)—and all callers across `21` files—to idiomatic `uNat_*` / `uInt_*` / `uUInt8_*` / `uList_*` names (`0` `shared_<num>_*` identifiers remain anywhere in `FieldLean/Core/`, `UniversalCoreBridge.lean`, or `FieldLean/Automation/`).
+- **Exact Suite C Output Label & Manuscript Algorithmic Deep-Dives (`verification/benchmarks/run_audit_benchmarks.py`, Paper #1)**:
+  - Aligned Suite C's `--agnostic-only` terminal output to report `other8AgnosticGates=0` (`0/8` false positives across the 8 remaining project-agnostic hygiene gates alongside the 2 genuine upstream `Std` defects and 9 leaf API endpoints).
+  - Updated canonical Paper #1 and ITP 2027 submission package (`v2.0.7`: `15,321` L featured suite, `31,544` unified + `18,249` spec audited constants, `97,859` raw constants verified by Pass-0 replay in `149.7 s` and external `Lean4Lean --fresh` in `471.7 s`, `0` errors) with sharper algorithmic deep-dives on $\mathbb{Z}_p$-native general-valuation Hensel, elaboration-time `Type v` `u_ring_auto`/`u_ring_rw`, and `canonDefEqType` + $O(1)$-stack iterative `Nat.brecOn` `OfNat` checking.
+
 ## [2.0.6] - 2026-12-27
 
 ### Added

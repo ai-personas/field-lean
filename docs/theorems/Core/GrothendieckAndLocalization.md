@@ -13,13 +13,13 @@ FieldLean.Core.Functors.GrothendieckAndLocalization — Grothendieck Ring Comple
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
-| [`L380`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L380) | `shared_510_uNat_mul_comm_aux` | — |
+| [`L380`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L380) | `uNat_mul_comm` | — |
 | [`L390`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L390) | `z_nat_add_left_cancel` | — |
 | [`L431`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L431) | `uGrothInt_initial_unique` | **Uniqueness of the Initial Integer Morphism (`uGrothInt_initial_unique`)**: Any `URingHom ψ : UGrothIntRing → R` agrees up to `S.equiv` with… |
 | [`L461`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L461) | `uNat_succ_sub_succ` | — |
-| [`L465`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L465) | `shared_334_uNat_zero_sub` | — |
-| [`L469`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L469) | `shared_593_subNatNat_zero_right` | — |
-| [`L511`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L511) | `shared_522_uGrothToInt_congr_aux` | — |
+| [`L465`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L465) | `uNat_zero_sub` | — |
+| [`L469`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L469) | `uInt_subNatNat_zero_right` | — |
+| [`L511`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L511) | `uGrothToInt_congr` | — |
 | [`L602`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L602) | `uCommRing_mul4_swap` | Four-term multiplicative inner swap `(a * b) * (c * d) ≈ (a * c) * (b * d)` in `USetoidCommRing`. |
 | [`L823`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L823) | `uLocalization_inverts_submonoid` | — |
 | [`L838`](../../../FieldLean/Core/Functors/GrothendieckAndLocalization.lean#L838) | `ee_two_pow_pos` | — |

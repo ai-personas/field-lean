@@ -2564,7 +2564,7 @@ private theorem cwNat_sub_lt_sub_left : ∀ {k m n : Nat}, m < k → m < n → k
 
 
 private theorem cwNat_sub_eq_succ_imp : ∀ {a b k : Nat}, a - b = k + 1 → a = b + (k + 1)
-  | 0, b, k, h => by rw [_root_.FieldLean.Core.shared_334_uNat_zero_sub] at h; exact Nat.noConfusion h
+  | 0, b, k, h => by rw [_root_.FieldLean.Core.uNat_zero_sub] at h; exact Nat.noConfusion h
   | a + 1, 0, k, h => by
     have ha : a = k := Nat.succ.inj h
     rw [ha, Nat.zero_add]
@@ -2584,14 +2584,14 @@ private theorem cwInt_ofNat_add_sub (m a b : Nat) :
   unfold Int.subNatNat
   cases hba : b - a with
   | zero =>
-    have hle : b ≤ a := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hba
+    have hle : b ≤ a := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero hba
     change Int.ofNat (m + (a - b)) = _
-    exact (_root_.FieldLean.Core.shared_593_subNatNat_zero_right _).symm.trans ((fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
+    exact (_root_.FieldLean.Core.uInt_subNatNat_zero_right _).symm.trans ((fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.uGrothToInt_congr _dx0 _dx1 _dx2 _dx3 _dx4) (by
       rw [Nat.add_zero, Nat.add_assoc, _root_.AxiomaticCircuits.nat_sub_add_cancel hle]))
   | succ k =>
     have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hba
     change Int.subNatNat m (k + 1) = Int.subNatNat (m + a) b
-    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
+    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.uGrothToInt_congr _dx0 _dx1 _dx2 _dx3 _dx4) (by
       rw [hb, Nat.add_assoc m a (k + 1), Nat.add_comm a (k + 1), ← Nat.add_assoc m (k + 1) a])
 
 private theorem cwInt_negSucc_add_sub (m a b : Nat) :
@@ -2599,9 +2599,9 @@ private theorem cwInt_negSucc_add_sub (m a b : Nat) :
   unfold Int.subNatNat
   cases hba : b - a with
   | zero =>
-    have hle : b ≤ a := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hba
+    have hle : b ≤ a := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero hba
     change Int.subNatNat (a - b) (m + 1) = Int.subNatNat a ((m + 1) + b)
-    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
+    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.uGrothToInt_congr _dx0 _dx1 _dx2 _dx3 _dx4) (by
       rw [Nat.add_comm (m + 1) b, ← Nat.add_assoc, _root_.AxiomaticCircuits.nat_sub_add_cancel hle, Nat.add_comm])
   | succ k =>
     have hb : b = a + (k + 1) := cwNat_sub_eq_succ_imp hba
@@ -2612,7 +2612,7 @@ private theorem cwInt_negSucc_add_sub (m a b : Nat) :
             Nat.add_assoc m k 1]
       rw [hAdd]; rfl
     rw [hL]
-    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4) (by
+    exact (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.uGrothToInt_congr _dx0 _dx1 _dx2 _dx3 _dx4) (by
       rw [Nat.zero_add, hb, ← Nat.add_assoc (m + 1) a (k + 1), Nat.add_comm (m + 1) a,
           Nat.add_assoc a (m + 1) (k + 1)])
 

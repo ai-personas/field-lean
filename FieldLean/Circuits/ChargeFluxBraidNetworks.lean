@@ -12935,8 +12935,8 @@ private theorem dickCp_nat_two_sumId :
   | 0 => rfl
   | Nat.succ n => by
       show 2 * (dickCp_sumIdNat n + (n + 1)) = (n + 1) * (n + 2)
-      rw [_root_.FieldLean.Core.uNat_mul_add, dickCp_nat_two_sumId n, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux n (n + 1),
-          _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux 2 (n + 1), ← _root_.FieldLean.Core.uNat_mul_add (n + 1) n 2]
+      rw [_root_.FieldLean.Core.uNat_mul_add, dickCp_nat_two_sumId n, _root_.FieldLean.Core.uNat_mul_comm n (n + 1),
+          _root_.FieldLean.Core.uNat_mul_comm 2 (n + 1), ← _root_.FieldLean.Core.uNat_mul_add (n + 1) n 2]
 
 private theorem dickCp_nat_six_sumSq :
     ∀ (N : Nat), 6 * dickCp_sumSqNat N = (N * (N + 1)) * (2 * N + 1)
@@ -12948,9 +12948,9 @@ private theorem dickCp_nat_six_sumSq :
       have hL :
           (n * (n + 1)) * (2 * n + 1) + 6 * ((n + 1) * (n + 1)) =
             (n + 1) * (n * (2 * n + 1) + 6 * (n + 1)) := by
-        rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux n (n + 1), _root_.FieldLean.Core.uNat_mul_assoc_aux (n + 1) n (2 * n + 1)]
+        rw [_root_.FieldLean.Core.uNat_mul_comm n (n + 1), _root_.FieldLean.Core.uNat_mul_assoc_aux (n + 1) n (2 * n + 1)]
         rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux 6 (n + 1) (n + 1),
-            _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (6 * (n + 1)) (n + 1)]
+            _root_.FieldLean.Core.uNat_mul_comm (6 * (n + 1)) (n + 1)]
         rw [← _root_.FieldLean.Core.uNat_mul_add (n + 1) (n * (2 * n + 1)) (6 * (n + 1))]
       have hR :
           ((n + 1) * (n + 2)) * (2 * (n + 1) + 1) =
@@ -12974,7 +12974,7 @@ private theorem dickCp_nat_six_sumSq :
               _root_.FieldLean.Core.uNat_mul_add n (2 * n) 3, _root_.FieldLean.Core.uNat_mul_add 2 (2 * n) 3]
           have h22 : 2 * (2 * n) = 4 * n := by
             rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux 2 2 n]
-          have hn3 : n * 3 = 3 * n := _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux n 3
+          have hn3 : n * 3 = 3 * n := _root_.FieldLean.Core.uNat_mul_comm n 3
           have h23 : 2 * 3 = 6 := rfl
           rw [h22, hn3, h23]
           rw [← _root_.FieldLean.Core.uNat_add_assoc (n * (2 * n) + 3 * n) (4 * n) 6]
@@ -13253,8 +13253,8 @@ theorem dickCp_cubic_cw_vs_linear_dickson_ssl_impedance_dominance
         rw [h1, _root_.FieldLean.Core.uNat_add_mul m 3 (2 * m + 5),
             _root_.FieldLean.Core.uNat_mul_add m (2 * m) 5, _root_.FieldLean.Core.uNat_mul_add 3 (2 * m) 5]
         have hm2 : m * (2 * m) = 2 * (m * m) := by
-          rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux m 2 m, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m 2, _root_.FieldLean.Core.uNat_mul_assoc_aux 2 m m]
-        have hm5 : m * 5 = 5 * m := _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m 5
+          rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux m 2 m, _root_.FieldLean.Core.uNat_mul_comm m 2, _root_.FieldLean.Core.uNat_mul_assoc_aux 2 m m]
+        have hm5 : m * 5 = 5 * m := _root_.FieldLean.Core.uNat_mul_comm m 5
         have h32 : 3 * (2 * m) = 6 * m := by rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux 3 2 m]
         have h35 : 3 * 5 = 9 + 6 := rfl
         rw [hm2, hm5, h32, h35]

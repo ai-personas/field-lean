@@ -18,7 +18,7 @@ assignees: ""
 
 ## 2. Environment & Version
 
-- **Repository Version / Commit**: e.g., `v2.0.6`
+- **Repository Version / Commit**: e.g., `v2.0.7`
 - **OS & Architecture**: e.g., Ubuntu 22.04 x86_64
 - **Lean Version**: (output of `lean --version`)
 - **ngspice Version**: (output of `ngspice --version`)

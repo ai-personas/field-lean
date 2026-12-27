@@ -983,7 +983,7 @@ private theorem gds_sub_neg (a b : Int) : -a - -b = -(a - b) := by
   repeat rw [Int.sub_eq_add_neg]
   rw [_root_.AxiomaticCircuits.shared_713_zi_neg_neg, _root_.AxiomaticCircuits.shared_781_zi_neg_add, _root_.AxiomaticCircuits.shared_713_zi_neg_neg]
 
-private theorem gds_sq_neg (a : Int) : (-a) * (-a) = a * a := _root_.FieldLean.Core.shared_839_za_int_neg_mul_neg a a
+private theorem gds_sq_neg (a : Int) : (-a) * (-a) = a * a := _root_.FieldLean.Core.uInt_neg_mul_neg a a
 
 /-- Exact `L1`, `L∞`, squared-Euclidean distance, and bounding-box area invariance
     across all 8 GDSII `STRANS` mirror/rotation modes. -/

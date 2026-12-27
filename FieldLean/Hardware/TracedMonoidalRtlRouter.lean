@@ -12393,7 +12393,7 @@ theorem rtlGds_gdsReal8_byte_codec_roundtrip
       have hnot : ¬ (128 + exp7 < 128) := Nat.not_lt_of_ge (Nat.le_add_right 128 exp7)
       rw [if_neg hnot]
       dsimp only
-      have hsub : (128 + exp7) - 128 = exp7 := _root_.FieldLean.Core.shared_976_spec14_add_sub_cancel_left_za 128 exp7
+      have hsub : (128 + exp7) - 128 = exp7 := _root_.FieldLean.Core.uNat_add_sub_cancel_left 128 exp7
       rw [hsub]
       cases exp7 with
       | zero =>
@@ -15466,7 +15466,7 @@ theorem rtl_chip_package_board_co_design_pinout_bijection_and_zero_escape_crossi
     exact ⟨fun h => h.2, fun h => ⟨hij, h⟩⟩
   · refine ⟨fun _ => rfl, ?_⟩
     intro i j ⟨hij, hji⟩
-    exact not_lt_self i.val (_root_.FieldLean.Core.shared_567_p185e_nat_lt_trans hij hji)
+    exact not_lt_self i.val (_root_.FieldLean.Core.uNat_lt_trans hij hji)
   · intro i j h_die_ij
     have hij : i.val < j.val := (p188i_strictMono_lt_iff h_die i j).mpr h_die_ij
     have h_pkg_ij : x_pkg i < x_pkg j := h_pkg i j hij
@@ -16364,7 +16364,7 @@ private theorem p188i_jtagShiftIter_at {α : Type u} {N : Nat} :
       rtlPin_jtagShiftIter tdi_seq t reg ⟨i, hi⟩ = reg ⟨i + t, hit⟩
   | 0, _, _, _, _, _ => rfl
   | t + 1, tdi_seq, reg, i, hi, hit => by
-    have h_le : Nat.le (i + 1) ((i + 1) + t) := _root_.FieldLean.Core.shared_935_p185e_le_add_right (i + 1) t
+    have h_le : Nat.le (i + 1) ((i + 1) + t) := _root_.FieldLean.Core.uNat_le_add_right (i + 1) t
     have hit_swap : (i + 1) + t < N :=
       Eq.subst (motive := fun x => x < N) (_root_.FieldLean.Core.uNat_succ_add i t).symm hit
     have hi1 : i + 1 < N := _root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans (_root_.AxiomaticCircuits.hfProx_succ_le_succ_proof h_le) hit_swap
@@ -18722,7 +18722,7 @@ private theorem t7m188_mem_filter_edge {u a b : Nat} {edges : List (Nat × Nat)}
     | mk x y =>
       unfold List.filter
       cases hmem with
-      | head => rw [_root_.FieldLean.Core.shared_289_beq_false hne]; exact List.Mem.head _
+      | head => rw [_root_.FieldLean.Core.uNat_beq_false_of_ne hne]; exact List.Mem.head _
       | tail _ ht =>
         have iht := ih ht
         cases (!(Nat.beq x u)) <;> dsimp only
@@ -18795,12 +18795,12 @@ private theorem t7m188_kahnOrder_sound :
           unfold rtl_posInList
           cases ha : Nat.beq u a with
           | true =>
-            rw [_root_.FieldLean.Core.shared_289_beq_false (fun h => hne_b h.symm)]
+            rw [_root_.FieldLean.Core.uNat_beq_false_of_ne (fun h => hne_b h.symm)]
             change 0 < 1 + rtl_posInList b rest
             rw [Nat.add_comm]; exact Nat.succ_pos _
           | false =>
             have hne_a : a ≠ u := fun h => _root_.AxiomaticCircuits.shared_230_beq_ne ha h.symm
-            rw [_root_.FieldLean.Core.shared_289_beq_false (fun h => hne_b h.symm)]
+            rw [_root_.FieldLean.Core.uNat_beq_false_of_ne (fun h => hne_b h.symm)]
             change 1 + rtl_posInList a rest < 1 + rtl_posInList b rest
             rw [Nat.add_comm 1, Nat.add_comm 1]
             exact Nat.succ_lt_succ (hih (a, b) (t7m188_mem_filter_edge he hne_a))

@@ -1,7 +1,7 @@
 # `FieldLean.Core.Functors.TropicalAndPadic`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Core/Functors/TropicalAndPadic.lean`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean)
-- **Verified Metrics:** `2,192` lines · `28` public theorems · `26` private theorems · `44` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `2,285` lines · `30` public theorems · `26` private theorems · `45` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -9,7 +9,7 @@
 
 FieldLean.Core.Functors.TropicalAndPadic — Tropical Semirings, Ultrametric Valuations & `p`-adic `ℤ_p / ℚ_p` Universal non-Archimedean and idempotent system-generating functors (`0` axioms, `0` `simp`, `0` `funext`): 1. **Universal Tropical Min-Plus Semiring (`UTropical M`, $(M \cup \{\infty\}, \min, +)$)**: - Instantiates BOTH `UIdempSemiring` and…
 
-## Public Zero-Axiom Theorems (`28`)
+## Public Zero-Axiom Theorems (`30`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -41,3 +41,5 @@ FieldLean.Core.Functors.TropicalAndPadic — Tropical Semirings, Ultrametric Val
 | [`L2146`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L2146) | `uPadicSqrt17InZ2_root_val` | — |
 | [`L2152`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L2152) | `uPadicSqrt17InZ2_deriv_factor` | — |
 | [`L2166`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L2166) | `uPadicSqrt17InZ2_sq_eq_seventeen` | Certified `2`-adic square root of `17` in `ℤ_2`: `uPadicSqrt17InZ2 * uPadicSqrt17InZ2 ≈ 17` in `ℤ_2` (`0` axioms)! |
+| [`L2193`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L2193) | `uPadicIntDerivEval_approx` | Level-`k` projection of the formal derivative in `ℤ_p[X]`. |
+| [`L2242`](../../../FieldLean/Core/Functors/TropicalAndPadic.lean#L2242) | `uPadicHenselGeneralRootOfPadic_spec` | **Full `ℤ_p`-Native General-Valuation Hensel Specification (`uPadicHenselGeneralRootOfPadic_spec`)**: Existence (`P(r) ≈ 0`), proximity… |

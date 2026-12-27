@@ -267,7 +267,7 @@ private theorem lift01_filter_append {α : Type u} (p : α → Bool) :
 private theorem lift01_filter_length_append {α : Type u} (p : α → Bool) (xs ys : List α) :
     ((xs ++ ys).filter p).length = (xs.filter p).length + (ys.filter p).length :=
   Eq.trans (congrArg List.length (lift01_filter_append p xs ys))
-           (_root_.FieldLean.Core.shared_963_hs_list_length_append (xs.filter p) (ys.filter p))
+           (_root_.FieldLean.Core.uList_length_append (xs.filter p) (ys.filter p))
 
 private def lift01_gf5Cell (a b : GF5) : List (cotsJet_Jet2 GF5) :=
   lift01_gf5All.map fun c => cotsJet_Jet2.mk a b c
@@ -298,8 +298,8 @@ theorem lift01_gf5_jet2_counts :
       lift01_gf5Row GF5.z0 ++ (lift01_gf5Row GF5.z1 ++
       (lift01_gf5Row GF5.z2 ++ (lift01_gf5Row GF5.z3 ++ lift01_gf5Row GF5.z4))) := rfl
   refine ⟨?_, ?_, ?_⟩
-  · rw [heq, _root_.FieldLean.Core.shared_963_hs_list_length_append, _root_.FieldLean.Core.shared_963_hs_list_length_append, _root_.FieldLean.Core.shared_963_hs_list_length_append,
-        _root_.FieldLean.Core.shared_963_hs_list_length_append, lift01_gf5Row_length, lift01_gf5Row_length,
+  · rw [heq, _root_.FieldLean.Core.uList_length_append, _root_.FieldLean.Core.uList_length_append, _root_.FieldLean.Core.uList_length_append,
+        _root_.FieldLean.Core.uList_length_append, lift01_gf5Row_length, lift01_gf5Row_length,
         lift01_gf5Row_length, lift01_gf5Row_length, lift01_gf5Row_length]
   · rw [heq, lift01_filter_length_append, lift01_filter_length_append,
         lift01_filter_length_append, lift01_filter_length_append,

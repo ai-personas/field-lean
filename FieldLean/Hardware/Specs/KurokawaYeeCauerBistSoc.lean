@@ -1875,7 +1875,7 @@ theorem spec14_euler_nonplanar_of_girth_bound
     (hGirth : g * F ≤ 2 * E)
     (hContra : 2 * E < g * (E + 2 - V)) : False := by
   have h1 : V + F - V = E + 2 - V := congrArg (fun n => n - V) hEuler
-  have hF : F = E + 2 - V := Eq.trans (_root_.FieldLean.Core.shared_976_spec14_add_sub_cancel_left_za V F).symm h1
+  have hF : F = E + 2 - V := Eq.trans (_root_.FieldLean.Core.uNat_add_sub_cancel_left V F).symm h1
   have hG' : g * (E + 2 - V) ≤ 2 * E := Eq.subst (motive := fun n => g * n ≤ 2 * E) hF hGirth
   exact spec14_lt_irrefl_za (2 * E) (spec14_lt_of_lt_of_le_za hContra hG')
 

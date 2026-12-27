@@ -160,7 +160,7 @@ private theorem cr_nat_le_of_sub_eq_ofNat {a b n : Nat}
   rw [cr_int_ofNat_sub_ofNat] at h
   unfold Int.subNatNat at h
   cases hsub : a - b with
-  | zero => exact _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hsub
+  | zero => exact _root_.FieldLean.Core.uNat_le_of_sub_eq_zero hsub
   | succ m => rw [hsub] at h; exact nomatch h
 
 private theorem cr_int_ofNat_le_iff (a b : Nat) :
@@ -181,7 +181,7 @@ private theorem cr_int_le_of_not_lt {x y : Int} (h : ¬ y < x) : x ≤ y := by
     cases y with
     | ofNat b =>
       cases hsub : a - b with
-      | zero => exact cr_int_ofNat_le_of_nat_le (_root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hsub)
+      | zero => exact cr_int_ofNat_le_of_nat_le (_root_.FieldLean.Core.uNat_le_of_sub_eq_zero hsub)
       | succ m =>
         have hlt : Int.ofNat b < Int.ofNat a := by
           show Int.NonNeg (Int.ofNat a - Int.ofNat (b + 1))
@@ -2661,7 +2661,7 @@ def instSetoidOrderedFieldOfOrderedField (F : Type u) [OrderedField F] :
 section SharedKernelDedup
 
 theorem shared_78_ct_nat_mul_left_comm (a b c : Nat) : a * (b * c) = b * (a * c) := by
-  rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux a b c, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux a b, _root_.FieldLean.Core.uNat_mul_assoc_aux b a c]
+  rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux a b c, _root_.FieldLean.Core.uNat_mul_comm a b, _root_.FieldLean.Core.uNat_mul_assoc_aux b a c]
 
 theorem shared_311_cae_add_right_comm (a b c : FieldLeanRat) : (a + b) + c = (a + c) + b := by
   rw [add_assoc, add_comm b c, ← add_assoc]

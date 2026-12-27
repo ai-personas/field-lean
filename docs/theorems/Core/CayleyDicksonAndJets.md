@@ -22,22 +22,22 @@ FieldLean.Core.Functors.CayleyDicksonAndJets — Cayley–Dickson Tower (`ℂ, �
 | [`L672`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L672) | `uOct_left_and_right_alternativity` | **Octonion Left & Right Alternativity and Conjugate Anti-Involution** over ANY `USetoidCommRing R`, proved universally via Rule-1 `uCommRingNorm_decide`! |
 | [`L708`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L708) | `uOct_degen_graves_eight_square` | **Degen–Graves 8-Square Identity (`uOct_degen_graves_eight_square`)**: For ANY `USetoidCommRing R` and `x, y : UOct S.Carrier`, `N(x * y) ≈ N(x) * N(y)` and… |
 | [`L750`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L750) | `uSeriesMul_congr_upto` | — |
-| [`L1012`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1012) | `shared_897_uNat_le_add_right_aux` | — |
+| [`L1012`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1012) | `uNat_le_add_right_param` | — |
 | [`L1029`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1029) | `uSeries_mul_inv_cancel` | — |
 | [`L1119`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1119) | `UJet2.ext` | — |
 | [`L1225`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1225) | `uDualExt` | — |
 | [`L1339`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1339) | `uScatter2PortExt` | — |
-| [`L1382`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1382) | `shared_108_u8_lt` | — |
-| [`L1388`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1388) | `shared_155_ct_nat_pow_add` | — |
-| [`L1395`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1395) | `shared_289_beq_false` | Helper: `nat_beq_false` when `a ≠ b`. |
-| [`L1400`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1400) | `shared_482_ct_nat_le_of_add_le_add_left` | — |
-| [`L1407`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1407) | `shared_567_p185e_nat_lt_trans` | — |
+| [`L1382`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1382) | `uUInt8_toNat_lt_256` | — |
+| [`L1388`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1388) | `uNat_pow_add` | — |
+| [`L1395`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1395) | `uNat_beq_false_of_ne` | Helper: `nat_beq_false` when `a ≠ b`. |
+| [`L1400`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1400) | `uNat_le_of_add_le_add_left` | — |
+| [`L1407`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1407) | `uNat_lt_trans` | — |
 | [`L1413`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1413) | `_root_.AxiomaticCircuits.pohS17_nat_mul_pos` | — |
-| [`L1423`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1423) | `shared_587_p189b_nat_mul_zero` | — |
-| [`L1425`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1425) | `shared_808_nat_sub_sub` | — |
-| [`L1431`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1431) | `shared_839_za_int_neg_mul_neg` | — |
-| [`L1450`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1450) | `shared_921_cr_nat_le_of_sub_eq_zero` | — |
-| [`L1460`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1460) | `shared_932_cr_two_pow_le_two_pow` | — |
-| [`L1468`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1468) | `shared_935_p185e_le_add_right` | — |
-| [`L1472`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1472) | `shared_963_hs_list_length_append` | — |
-| [`L1487`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1487) | `shared_976_spec14_add_sub_cancel_left_za` | **General Euler-Characteristic Planar Non-Embedding Lemma**: For any connected finite planar graph with `V` vertices, `E` edges, `F` faces satisfying Euler's… |
+| [`L1423`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1423) | `uNat_mul_zero` | — |
+| [`L1425`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1425) | `uNat_sub_sub` | — |
+| [`L1431`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1431) | `uInt_neg_mul_neg` | — |
+| [`L1450`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1450) | `uNat_le_of_sub_eq_zero` | — |
+| [`L1460`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1460) | `uNat_two_pow_le_two_pow` | — |
+| [`L1468`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1468) | `uNat_le_add_right` | — |
+| [`L1472`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1472) | `uList_length_append` | — |
+| [`L1487`](../../../FieldLean/Core/Functors/CayleyDicksonAndJets.lean#L1487) | `uNat_add_sub_cancel_left` | **General Euler-Characteristic Planar Non-Embedding Lemma**: For any connected finite planar graph with `V` vertices, `E` edges, `F` faces satisfying Euler's… |

@@ -13795,7 +13795,7 @@ theorem shared_406_n_le_of_sub_eq_zero : ∀ {a b : Nat}, b - a = 0 → b ≤ a
     rw [Nat.succ_sub_succ_eq_sub] at h
     exact Nat.succ_le_succ (shared_406_n_le_of_sub_eq_zero h)
 private theorem n_sub_eq_zero_of_le : ∀ {a b : Nat}, b ≤ a → b - a = 0
-  | _, 0, _ => _root_.FieldLean.Core.shared_334_uNat_zero_sub _
+  | _, 0, _ => _root_.FieldLean.Core.uNat_zero_sub _
   | 0, b + 1, h => False.elim (Nat.not_succ_le_zero b h)
   | a + 1, b + 1, h => by
     rw [Nat.succ_sub_succ_eq_sub]
@@ -13804,7 +13804,7 @@ private theorem n_sub_eq_zero_of_le : ∀ {a b : Nat}, b ≤ a → b - a = 0
 theorem shared_50_n_lt_of_sub_eq_succ : ∀ {a b k : Nat}, b - a = k + 1 → b = a + (k + 1)
   | 0, b, k, h => by rw [Nat.zero_add]; exact h
   | a + 1, 0, k, h => by
-    rw [_root_.FieldLean.Core.shared_334_uNat_zero_sub] at h; cases h
+    rw [_root_.FieldLean.Core.uNat_zero_sub] at h; cases h
 
   | a + 1, b + 1, k, h => by
     rw [Nat.succ_sub_succ_eq_sub] at h

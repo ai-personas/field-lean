@@ -477,7 +477,7 @@ def run_suite_lean_std() -> bool:
         print(
             f"  {mod:18s}: constants={loaded:3d} (pubThms={pub_thms:3d}, pubDefs={pub_defs:3d}), "
             f"axioms={ax:3d}, unusedPropHyps={unused}, dupTypeGroups={dups}, "
-            f"leafApiZeroCross={zce}, other12Gates={other_gates} ({dt:.2f} s)"
+            f"leafApiZeroCross={zce}, other8AgnosticGates={other_gates} ({dt:.2f} s)"
         )
         if other_gates != 0 or ax == 0:
             all_ok = False
@@ -485,7 +485,7 @@ def run_suite_lean_std() -> bool:
             all_ok = False
         if mod == "Std.Data.HashMap" and "Std.HashMap.getKey_insert" not in out:
             all_ok = False
-    print(f"  => Suite C Summary: {'PASS' if all_ok else 'FAIL'} (confirmed 2 real upstream Lean 4.15.0 Std defects + 0/12 false positives on remaining hygiene gates).\n")
+    print(f"  => Suite C Summary: {'PASS' if all_ok else 'FAIL'} (confirmed 2 real upstream Lean 4.15.0 Std defects + 0/8 false positives on remaining project-agnostic hygiene gates).\n")
     return all_ok
 
 

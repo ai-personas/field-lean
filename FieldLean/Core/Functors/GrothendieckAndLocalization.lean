@@ -377,11 +377,11 @@ def grothendieck_universal_lift {S : SetoidCarrier.{u1}} {S' : SetoidCarrier.{u2
 
 /-! ## 2. Initiality of Constructive Integers `UGrothInt` & `SetoidIso` to Lean `Int` -/
 
-theorem shared_510_uNat_mul_comm_aux : ∀ (a b : Nat), a * b = b * a
+theorem uNat_mul_comm : ∀ (a b : Nat), a * b = b * a
   | a, 0     => (uNatSemiring.zero_mul a).symm
   | a, b + 1 => by
     show a * b + a = (b + 1) * a
-    rw [uNat_succ_mul b a, shared_510_uNat_mul_comm_aux a b]
+    rw [uNat_succ_mul b a, uNat_mul_comm a b]
 
 end FieldLean.Core
 
@@ -404,7 +404,7 @@ namespace FieldLean.Core
 /-- `Nat` as a `UCancellativeCommSemiring`. -/
 def uNatCancellativeSemiring : UCancellativeCommSemiring (DiscreteSetoid Nat) where
   toUSetoidSemiring := uNatSemiring
-  mul_comm          := _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux
+  mul_comm          := _root_.FieldLean.Core.uNat_mul_comm
   add_left_cancel   := _root_.AxiomaticCircuits.z_nat_add_left_cancel
 
 /-- Universal Grothendieck Integer Setoid and Commutative Ring `UGrothInt = 𝒢(ℕ)`. -/
@@ -462,13 +462,13 @@ theorem uNat_succ_sub_succ : ∀ (x y : Nat), (x + 1) - (y + 1) = x - y
   | _, 0     => rfl
   | x, y + 1 => congrArg Nat.pred (uNat_succ_sub_succ x y)
 
-theorem shared_334_uNat_zero_sub : ∀ (p : Nat), 0 - p = 0
+theorem uNat_zero_sub : ∀ (p : Nat), 0 - p = 0
   | 0     => rfl
-  | p + 1 => congrArg Nat.pred (shared_334_uNat_zero_sub p)
+  | p + 1 => congrArg Nat.pred (uNat_zero_sub p)
 
-theorem shared_593_subNatNat_zero_right (p : Nat) : Int.subNatNat p 0 = Int.ofNat p := by
+theorem uInt_subNatNat_zero_right (p : Nat) : Int.subNatNat p 0 = Int.ofNat p := by
   unfold Int.subNatNat
-  rw [_root_.FieldLean.Core.shared_334_uNat_zero_sub p]
+  rw [_root_.FieldLean.Core.uNat_zero_sub p]
   rfl
 
 private theorem subNatNat_succ_succ (a b : Nat) :
@@ -508,7 +508,7 @@ private theorem uGrothToInt_zero_n1 : ∀ (n2 p1 p2 : Nat),
     rw [subNatNat_succ_succ p2 n2]
     exact uGrothToInt_zero_n1 n2 p1 p2 (Nat.succ.inj h)
 
-theorem shared_522_uGrothToInt_congr_aux : ∀ (p1 n1 p2 n2 : Nat),
+theorem uGrothToInt_congr : ∀ (p1 n1 p2 n2 : Nat),
     p1 + n2 = p2 + n1 → Int.subNatNat p1 n1 = Int.subNatNat p2 n2
   | 0, n1, p2, n2, h => uGrothToInt_zero_p1 n2 n1 p2 h
   | p1 + 1, 0, p2, n2, h => uGrothToInt_zero_n1 n2 (p1 + 1) p2 h
@@ -516,14 +516,14 @@ theorem shared_522_uGrothToInt_congr_aux : ∀ (p1 n1 p2 n2 : Nat),
     rw [subNatNat_succ_succ p1 n1]
     have h' : (p1 + n2) + 1 = (p2 + n1) + 1 :=
       (uNat_succ_add p1 n2).symm.trans h
-    exact shared_522_uGrothToInt_congr_aux p1 n1 p2 n2 (Nat.succ.inj h')
+    exact uGrothToInt_congr p1 n1 p2 n2 (Nat.succ.inj h')
 
 /-- **Rule 5 `SetoidIso` (`uGrothInt_iso_discreteInt`)**:
     `UGrothIntSetoid` (`ℕ × ℕ / ≈`) is constructively Setoid-isomorphic to Lean `Int` (`0` axioms). -/
 def uGrothInt_iso_discreteInt : SetoidIso UGrothIntSetoid (DiscreteSetoid Int) where
   fwd :=
     { toFun := uGrothToInt
-      congr := fun {x y} h => _root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux x.pos x.neg y.pos y.neg h }
+      congr := fun {x y} h => _root_.FieldLean.Core.uGrothToInt_congr x.pos x.neg y.pos y.neg h }
   bwd :=
     { toFun := intToUGroth
       congr := fun h => h ▸ UGrothIntSetoid.refl _ }
@@ -531,7 +531,7 @@ def uGrothInt_iso_discreteInt : SetoidIso UGrothIntSetoid (DiscreteSetoid Int) w
     let rec go : ∀ (p n : Nat),
         UGrothIntSetoid.equiv (intToUGroth (Int.subNatNat p n)) ⟨p, n⟩
       | p, 0 => by
-        rw [_root_.FieldLean.Core.shared_593_subNatNat_zero_right p]
+        rw [_root_.FieldLean.Core.uInt_subNatNat_zero_right p]
         rfl
       | 0, n + 1 => rfl
       | p + 1, n + 1 => by
@@ -545,7 +545,7 @@ def uGrothInt_iso_discreteInt : SetoidIso UGrothIntSetoid (DiscreteSetoid Int) w
     exact go z.pos z.neg
   right_inv := fun z =>
     match z with
-    | .ofNat p   => _root_.FieldLean.Core.shared_593_subNatNat_zero_right p
+    | .ofNat p   => _root_.FieldLean.Core.uInt_subNatNat_zero_right p
     | .negSucc _ => rfl
 
 /-! ## 3. Universal Multiplicative Localization (`S⁻¹R`) & Dyadic Rationals `ℤ[1/2]` -/
@@ -901,8 +901,8 @@ def uPowersOfTwoSubmonoid : URegularSubmonoid.{0, 0} UGrothIntRing where
     change (2 ^ k) * a.pos + (2 ^ k) * b.neg = (2 ^ k) * b.pos + (2 ^ k) * a.neg at h
     rw [← uNat_mul_add (2 ^ k) a.pos b.neg,
         ← uNat_mul_add (2 ^ k) b.pos a.neg,
-        _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (2 ^ k) (a.pos + b.neg),
-        _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (2 ^ k) (b.pos + a.neg)] at h
+        _root_.FieldLean.Core.uNat_mul_comm (2 ^ k) (a.pos + b.neg),
+        _root_.FieldLean.Core.uNat_mul_comm (2 ^ k) (b.pos + a.neg)] at h
     exact uNat_mul_right_cancel_pos (_root_.AxiomaticCircuits.ee_two_pow_pos k) h
 
 /-- Constructive Dyadic Rational Setoid & Commutative Ring `UDyadicRat = ℤ[1/2]`. -/
@@ -935,14 +935,14 @@ private theorem uInt_neg_eq_groth (x : Int) :
     -x = uGrothToInt (UGrothIntRing.neg (intToUGroth x)) := by
   cases x with
   | ofNat a => exact uInt_negOfNat_eq_subNatNat a
-  | negSucc b => exact (shared_593_subNatNat_zero_right (b + 1)).symm
+  | negSucc b => exact (uInt_subNatNat_zero_right (b + 1)).symm
 
 private theorem uInt_add_eq_groth (x y : Int) :
     x + y = uGrothToInt (UGrothIntRing.add (intToUGroth x) (intToUGroth y)) := by
   cases x with
   | ofNat a =>
     cases y with
-    | ofNat c => exact (shared_593_subNatNat_zero_right (a + c)).symm
+    | ofNat c => exact (uInt_subNatNat_zero_right (a + c)).symm
     | negSucc d =>
       show Int.subNatNat a (d + 1) = Int.subNatNat (a + 0) (0 + (d + 1))
       rw [uNat_zero_add (d + 1)]
@@ -968,7 +968,7 @@ private theorem uInt_mul_eq_groth (x y : Int) :
     | ofNat c =>
       show Int.ofNat (a * c) = Int.subNatNat (a * c + 0 * 0) (a * 0 + 0 * c)
       rw [uNat_zero_mul 0, uNat_zero_mul c, Nat.mul_zero a]
-      exact (shared_593_subNatNat_zero_right (a * c)).symm
+      exact (uInt_subNatNat_zero_right (a * c)).symm
     | negSucc d =>
       show Int.negOfNat (a * (d + 1)) = Int.subNatNat (a * 0 + 0 * (d + 1)) (a * (d + 1) + 0 * 0)
       rw [Nat.mul_zero a, uNat_zero_mul (d + 1), uNat_zero_mul 0, uInt_negOfNat_eq_subNatNat]
@@ -982,7 +982,7 @@ private theorem uInt_mul_eq_groth (x y : Int) :
     | negSucc d =>
       show Int.ofNat ((b + 1) * (d + 1)) = Int.subNatNat (0 * 0 + (b + 1) * (d + 1)) (0 * (d + 1) + (b + 1) * 0)
       rw [uNat_zero_mul 0, uNat_zero_mul (d + 1), Nat.mul_zero (b + 1), uNat_zero_add ((b + 1) * (d + 1))]
-      exact (shared_593_subNatNat_zero_right ((b + 1) * (d + 1))).symm
+      exact (uInt_subNatNat_zero_right ((b + 1) * (d + 1))).symm
 
 theorem uInt_subNatNat_add (a b c d : Nat) :
     Int.subNatNat a b + Int.subNatNat c d = Int.subNatNat (a + c) (b + d) := by
@@ -1002,7 +1002,7 @@ theorem uInt_subNatNat_mul (a b c d : Nat) :
 
 theorem uInt_ofNat_mul_subNatNat (m a b : Nat) :
     Int.ofNat m * Int.subNatNat a b = Int.subNatNat (m * a) (m * b) := by
-  rw [← shared_593_subNatNat_zero_right m, uInt_subNatNat_mul m 0 a b, uNat_zero_mul b, uNat_zero_mul a]
+  rw [← uInt_subNatNat_zero_right m, uInt_subNatNat_mul m 0 a b, uNat_zero_mul b, uNat_zero_mul a]
   rfl
 
 theorem uInt_negSucc_mul_subNatNat (m a b : Nat) :

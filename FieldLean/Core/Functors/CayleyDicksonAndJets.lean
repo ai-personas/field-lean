@@ -1009,15 +1009,15 @@ private theorem uSeriesInvPrefix_stable {S : SetoidCarrier.{u}} (K : UHeytingFie
   rw [uNatLeBool_of_le him]
   rfl
 
-theorem shared_897_uNat_le_add_right_aux (i : Nat) : ∀ d : Nat, i ≤ i + d
+theorem uNat_le_add_right_param (i : Nat) : ∀ d : Nat, i ≤ i + d
   | 0     => Nat.le_refl i
-  | d + 1 => Nat.le_succ_of_le (shared_897_uNat_le_add_right_aux i d)
+  | d + 1 => Nat.le_succ_of_le (uNat_le_add_right_param i d)
 private theorem uSeriesInvPrefix_eq_uSeriesInv {S : SetoidCarrier.{u}} (K : UHeytingField.{u, v} S)
     (a : Nat → S.Carrier) (ha0 : K.apartZero (a 0)) (i : Nat) :
     ∀ d : Nat, uSeriesInvPrefix K a ha0 (i + d) i = uSeriesInv K a ha0 i
   | 0     => rfl
   | d + 1 =>
-    (uSeriesInvPrefix_stable K a ha0 (i + d) i (_root_.FieldLean.Core.shared_897_uNat_le_add_right_aux i d)).trans
+    (uSeriesInvPrefix_stable K a ha0 (i + d) i (_root_.FieldLean.Core.uNat_le_add_right_param i d)).trans
       (uSeriesInvPrefix_eq_uSeriesInv K a ha0 i d)
 
 private theorem uSeriesInvPrefix_agree_upto {S : SetoidCarrier.{u}} (K : UHeytingField.{u, v} S)
@@ -1379,32 +1379,32 @@ def uMapScatter2Port {S1 : SetoidCarrier.{u}} {S2 : SetoidCarrier.{v}}
 /-! ### Shared Canonical Lemmas (Zero-Duplication Kernel Promotion) -/
 section SharedKernelDedup
 
-theorem shared_108_u8_lt (b : UInt8) : b.toNat < 256 := by
+theorem uUInt8_toNat_lt_256 (b : UInt8) : b.toNat < 256 := by
   cases b with
   | mk bv =>
     cases bv with
     | ofFin f => exact f.isLt
 
-theorem shared_155_ct_nat_pow_add (a m n : Nat) : a ^ (m + n) = a ^ m * a ^ n := by
+theorem uNat_pow_add (a m n : Nat) : a ^ (m + n) = a ^ m * a ^ n := by
   induction n with
   | zero => rw [Nat.add_zero, Nat.pow_zero, Nat.mul_one]
   | succ n' ih =>
     rw [Nat.add_succ, Nat.pow_succ, Nat.pow_succ, ih, _root_.FieldLean.Core.uNat_mul_assoc_aux]
 
 /-- Helper: `nat_beq_false` when `a ≠ b`. -/
-theorem shared_289_beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
+theorem uNat_beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
   cases hb : Nat.beq a b with
   | true => exact False.elim (h (Nat.eq_of_beq_eq_true hb))
   | false => rfl
 
-theorem shared_482_ct_nat_le_of_add_le_add_left {a b c : Nat} (h : a + b ≤ a + c) : b ≤ c := by
+theorem uNat_le_of_add_le_add_left {a b c : Nat} (h : a + b ≤ a + c) : b ≤ c := by
   induction a with
   | zero => rw [Nat.zero_add, Nat.zero_add] at h; exact h
   | succ a' ih =>
     rw [Nat.succ_add, Nat.succ_add] at h
     exact ih (Nat.le_of_succ_le_succ h)
 
-theorem shared_567_p185e_nat_lt_trans {a b c : Nat} (hab : a < b) (hbc : b < c) : a < c :=
+theorem uNat_lt_trans {a b c : Nat} (hab : a < b) (hbc : b < c) : a < c :=
   @Nat.le.rec (Nat.succ b) (fun m _ => Nat.le (Nat.succ a) m)
     (Nat.le.step hab)
     (fun {_} _ ih => Nat.le.step ih)
@@ -1420,15 +1420,15 @@ theorem _root_.AxiomaticCircuits.pohS17_nat_mul_pos {a b : Nat} (ha : 0 < a) (hb
       rw [Nat.mul_succ]
       exact Nat.succ_pos _
 
-theorem shared_587_p189b_nat_mul_zero (a : Nat) : a * 0 = 0 := rfl
+theorem uNat_mul_zero (a : Nat) : a * 0 = 0 := rfl
 
-theorem shared_808_nat_sub_sub : ∀ (n m k : Nat), n - (m + k) = n - m - k
+theorem uNat_sub_sub : ∀ (n m k : Nat), n - (m + k) = n - m - k
   | n, m, 0 => rfl
   | n, m, k + 1 => by
     show n - ((m + k) + 1) = (n - m - k) - 1
-    exact congrArg Nat.pred (shared_808_nat_sub_sub n m k)
+    exact congrArg Nat.pred (uNat_sub_sub n m k)
 
-theorem shared_839_za_int_neg_mul_neg : ∀ a b : Int, (-a) * (-b) = a * b
+theorem uInt_neg_mul_neg : ∀ a b : Int, (-a) * (-b) = a * b
   | .ofNat 0, .ofNat 0 => rfl
   | .ofNat 0, .ofNat (n + 1) => by
       change Int.negOfNat (0 * (n + 1)) = Int.ofNat (0 * (n + 1))
@@ -1447,7 +1447,7 @@ theorem shared_839_za_int_neg_mul_neg : ∀ a b : Int, (-a) * (-b) = a * b
   | .negSucc _, .ofNat (_ + 1) => rfl
   | .negSucc _, .negSucc _ => rfl
 
-theorem shared_921_cr_nat_le_of_sub_eq_zero {x y : Nat} (h : x - y = 0) : x ≤ y := by
+theorem uNat_le_of_sub_eq_zero {x y : Nat} (h : x - y = 0) : x ≤ y := by
   induction x generalizing y with
   | zero => exact Nat.zero_le y
   | succ x ih =>
@@ -1457,7 +1457,7 @@ theorem shared_921_cr_nat_le_of_sub_eq_zero {x y : Nat} (h : x - y = 0) : x ≤ 
       rw [Nat.succ_sub_succ] at h
       exact Nat.succ_le_succ (ih h)
 
-theorem shared_932_cr_two_pow_le_two_pow {a b : Nat} (h : a ≤ b) : 2 ^ a ≤ 2 ^ b := by
+theorem uNat_two_pow_le_two_pow {a b : Nat} (h : a ≤ b) : 2 ^ a ≤ 2 ^ b := by
   induction h with
   | refl => exact Nat.le_refl _
   | @step m _ ih =>
@@ -1465,11 +1465,11 @@ theorem shared_932_cr_two_pow_le_two_pow {a b : Nat} (h : a ≤ b) : 2 ^ a ≤ 2
       _ = 2 ^ m * 1 := (Nat.mul_one _).symm
       _ ≤ 2 ^ m * 2 := Nat.mul_le_mul_left (2 ^ m) (Nat.le_succ 1)
 
-theorem shared_935_p185e_le_add_right (a : Nat) : ∀ k : Nat, Nat.le a (a + k)
+theorem uNat_le_add_right (a : Nat) : ∀ k : Nat, Nat.le a (a + k)
   | 0 => Nat.le.refl
-  | k + 1 => Nat.le.step (shared_935_p185e_le_add_right a k)
+  | k + 1 => Nat.le.step (uNat_le_add_right a k)
 
-theorem shared_963_hs_list_length_append {α : Type u} (a b : List α) :
+theorem uList_length_append {α : Type u} (a b : List α) :
     (a ++ b).length = a.length + b.length := by
   induction a with
   | nil =>
@@ -1484,7 +1484,7 @@ theorem shared_963_hs_list_length_append {α : Type u} (a b : List α) :
     Euler's formula `V + F = E + 2` and face-girth bound `g * F ≤ 2 * E`, if the required
     Euler face count `E + 2 - V` violates the girth inequality (`2 * E < g * (E + 2 - V)`),
     then no planar embedding exists. -/
-theorem shared_976_spec14_add_sub_cancel_left_za (a b : Nat) : a + b - a = b := by
+theorem uNat_add_sub_cancel_left (a b : Nat) : a + b - a = b := by
   induction a with
   | zero =>
     rw [Nat.zero_add, Nat.sub_zero]

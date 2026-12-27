@@ -177,14 +177,14 @@ def encodeBE16 (u : GdsU16) : UInt8 × UInt8 :=
 
 /-- Big-endian 16-bit unsigned integer decoder from two raw bytes. -/
 def decodeBE16 (p : UInt8 × UInt8) : GdsU16 :=
-  ⟨⟨p.1.toNat, _root_.FieldLean.Core.shared_108_u8_lt p.1⟩, ⟨p.2.toNat, _root_.FieldLean.Core.shared_108_u8_lt p.2⟩⟩
+  ⟨⟨p.1.toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 p.1⟩, ⟨p.2.toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 p.2⟩⟩
 
 /-- Decode raw BE16 bytes directly to `Nat` (`hi * 256 + lo`). -/
 def decodeBE16Nat (p : UInt8 × UInt8) : Nat :=
   (decodeBE16 p).toNat
 
 private theorem hs_fin256_mkU8 (m : Fin 256) :
-    (⟨(mkU8 m.val).toNat, _root_.FieldLean.Core.shared_108_u8_lt (mkU8 m.val)⟩ : Fin 256) = m :=
+    (⟨(mkU8 m.val).toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 (mkU8 m.val)⟩ : Fin 256) = m :=
   Fin.eq_of_val_eq (Eq.trans (hs_mkU8_toNat m.val) (Nat.mod_eq_of_lt m.isLt))
 
 /-- **Theorem A.1**: Exact big-endian `UInt16` byte-pair round-trip (`decodeBE16 (encodeBE16 u) = u`). -/
@@ -220,10 +220,10 @@ def encodeBE32 (x : GdsU32) : List UInt8 :=
 /-- Decode exactly 4 big-endian `UInt8` bytes into `GdsU32` with remaining suffix. -/
 def decodeBE32 : List UInt8 → Option (GdsU32 × List UInt8)
   | b3 :: b2 :: b1 :: b0 :: rest =>
-    some (⟨⟨b3.toNat, _root_.FieldLean.Core.shared_108_u8_lt b3⟩,
-           ⟨b2.toNat, _root_.FieldLean.Core.shared_108_u8_lt b2⟩,
-           ⟨b1.toNat, _root_.FieldLean.Core.shared_108_u8_lt b1⟩,
-           ⟨b0.toNat, _root_.FieldLean.Core.shared_108_u8_lt b0⟩⟩, rest)
+    some (⟨⟨b3.toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 b3⟩,
+           ⟨b2.toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 b2⟩,
+           ⟨b1.toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 b1⟩,
+           ⟨b0.toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 b0⟩⟩, rest)
   | _ => none
 
 /-- **Theorem A.2**: Exact big-endian 32-bit 4-byte stream round-trip with arbitrary suffix. -/
@@ -232,10 +232,10 @@ theorem decodeBE32_encodeBE32_append (x : GdsU32) (rest : List UInt8) :
   cases x with
   | mk b3 b2 b1 b0 =>
     change some (GdsU32.mk
-                  (Fin.mk (mkU8 b3.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b3.val)))
-                  (Fin.mk (mkU8 b2.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b2.val)))
-                  (Fin.mk (mkU8 b1.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b1.val)))
-                  (Fin.mk (mkU8 b0.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt (mkU8 b0.val))), rest) =
+                  (Fin.mk (mkU8 b3.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 (mkU8 b3.val)))
+                  (Fin.mk (mkU8 b2.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 (mkU8 b2.val)))
+                  (Fin.mk (mkU8 b1.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 (mkU8 b1.val)))
+                  (Fin.mk (mkU8 b0.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 (mkU8 b0.val))), rest) =
       some (GdsU32.mk b3 b2 b1 b0, rest)
     rw [hs_fin256_mkU8 b3, hs_fin256_mkU8 b2, hs_fin256_mkU8 b1, hs_fin256_mkU8 b0]
 
@@ -276,7 +276,7 @@ theorem encodePointsBytes_length (pts : List (GdsU32 × GdsU32)) :
     cases p with
     | mk x y =>
       change (encodeBE32 x ++ encodeBE32 y ++ encodePointsBytes rest).length = 8 * (rest.length + 1)
-      rw [_root_.FieldLean.Core.shared_963_hs_list_length_append, _root_.FieldLean.Core.shared_963_hs_list_length_append, encodeBE32_length, encodeBE32_length, ih]
+      rw [_root_.FieldLean.Core.uList_length_append, _root_.FieldLean.Core.uList_length_append, encodeBE32_length, encodeBE32_length, ih]
       rw [Nat.mul_add, Nat.mul_one, Nat.add_comm 8 (8 * rest.length)]
 
 theorem decodePointsBytes_encodePointsBytes (pts : List (GdsU32 × GdsU32)) (rest : List UInt8) :
@@ -547,7 +547,7 @@ def decodeGdsReal8Bytes : List UInt8 → Option GdsReal8
   | [b0, b1, b2, b3, b4, b5, b6, b7] =>
     let sign := decide (128 ≤ b0.toNat)
     let exp7 : Fin 128 := ⟨b0.toNat % 128, Nat.mod_lt _ (by decide)⟩
-    let toF (b : UInt8) : Fin 256 := ⟨b.toNat, _root_.FieldLean.Core.shared_108_u8_lt b⟩
+    let toF (b : UInt8) : Fin 256 := ⟨b.toNat, _root_.FieldLean.Core.uUInt8_toNat_lt_256 b⟩
     some ⟨sign, exp7, toF b1, toF b2, toF b3, toF b4, toF b5, toF b6, toF b7⟩
   | _ => none
 
@@ -575,13 +575,13 @@ theorem decodeGdsReal8Bytes_encodeGdsReal8Bytes (r : GdsReal8) :
       change some (GdsReal8.mk
                    (decide (128 ≤ (mkU8 (0 + exp7.val)).toNat))
                    (Fin.mk ((mkU8 (0 + exp7.val)).toNat % 128) (Nat.mod_lt _ (by decide)))
-                   (Fin.mk (mkU8 m0.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m1.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m2.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m3.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m4.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m5.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m6.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))) =
+                   (Fin.mk (mkU8 m0.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m1.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m2.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m3.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m4.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m5.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m6.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))) =
         some (GdsReal8.mk false exp7 m0 m1 m2 m3 m4 m5 m6)
       rw [h_sign, h_exp, hs_fin256_mkU8 m0, hs_fin256_mkU8 m1, hs_fin256_mkU8 m2,
           hs_fin256_mkU8 m3, hs_fin256_mkU8 m4, hs_fin256_mkU8 m5, hs_fin256_mkU8 m6]
@@ -611,13 +611,13 @@ theorem decodeGdsReal8Bytes_encodeGdsReal8Bytes (r : GdsReal8) :
       change some (GdsReal8.mk
                    (decide (128 ≤ (mkU8 (128 + exp7.val)).toNat))
                    (Fin.mk ((mkU8 (128 + exp7.val)).toNat % 128) (Nat.mod_lt _ (by decide)))
-                   (Fin.mk (mkU8 m0.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m1.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m2.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m3.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m4.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m5.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))
-                   (Fin.mk (mkU8 m6.val).toNat (_root_.FieldLean.Core.shared_108_u8_lt _))) =
+                   (Fin.mk (mkU8 m0.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m1.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m2.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m3.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m4.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m5.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))
+                   (Fin.mk (mkU8 m6.val).toNat (_root_.FieldLean.Core.uUInt8_toNat_lt_256 _))) =
         some (GdsReal8.mk true exp7 m0 m1 m2 m3 m4 m5 m6)
       rw [h_sign, h_exp, hs_fin256_mkU8 m0, hs_fin256_mkU8 m1, hs_fin256_mkU8 m2,
           hs_fin256_mkU8 m3, hs_fin256_mkU8 m4, hs_fin256_mkU8 m5, hs_fin256_mkU8 m6]
@@ -1164,7 +1164,7 @@ private theorem hs_parseGerberStream_aux (cmds : List GerberCmd) (fuel : Nat)
   | cons cmd rest ih =>
     have hpos : 0 < (emitGerberCmd cmd).length := hs_emitGerberCmd_pos cmd
     have hlen : (emitGerberCmd cmd).length + (emitGerberAsciiStream rest).length ≤ fuel := by
-      have heq := _root_.FieldLean.Core.shared_963_hs_list_length_append (emitGerberCmd cmd) (emitGerberAsciiStream rest)
+      have heq := _root_.FieldLean.Core.uList_length_append (emitGerberCmd cmd) (emitGerberAsciiStream rest)
       exact Eq.subst (motive := fun t => t ≤ fuel) heq hf
     cases fuel with
     | zero =>
@@ -1184,7 +1184,7 @@ private theorem hs_parseGerberStream_aux (cmds : List GerberCmd) (fuel : Nat)
       cases hc : (emitGerberCmd cmd ++ emitGerberAsciiStream rest) with
       | nil =>
         have hzero : (emitGerberCmd cmd ++ emitGerberAsciiStream rest).length = 0 := by rw [hc]; rfl
-        rw [_root_.FieldLean.Core.shared_963_hs_list_length_append] at hzero
+        rw [_root_.FieldLean.Core.uList_length_append] at hzero
         exact False.elim (Nat.lt_irrefl 0 (Eq.subst (motive := fun t => 0 < t) hzero
           (Nat.lt_of_lt_of_le hpos (Nat.le_add_right _ _))))
       | cons ch chs =>
@@ -2006,7 +2006,7 @@ private theorem decodeU16BE_encodeU16BE (n : Nat) (rest : List Nat) :
     decodeU16BE (encodeU16BE n ++ rest) = some (n, rest) := by
   unfold encodeU16BE decodeU16BE
   change some (ediv n 256 * 256 + emod n 256, rest) = some (n, rest)
-  rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv n 256) 256, ediv_mod_spec n 256 (by decide)]
+  rw [_root_.FieldLean.Core.uNat_mul_comm (ediv n 256) 256, ediv_mod_spec n 256 (by decide)]
 
 def encodeU32BE (n : Nat) : List Nat :=
   encodeU16BE (ediv n 65536) ++ encodeU16BE (emod n 65536)
@@ -2026,7 +2026,7 @@ theorem shared_996_decodeU32BE_encodeU32BE (n : Nat) (rest : List Nat) :
   dsimp only
   rw [decodeU16BE_encodeU16BE]
   dsimp only
-  rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv n 65536) 65536, ediv_mod_spec n 65536 (by decide)]
+  rw [_root_.FieldLean.Core.uNat_mul_comm (ediv n 65536) 65536, ediv_mod_spec n 65536 (by decide)]
 
 private def encodeAsciiChars (cs : List Char) : List Nat := cs.map Char.toNat
 
@@ -2665,7 +2665,7 @@ private theorem emitNatDigits_foldl (fuel n : Nat) (acc : List Nat) (hf : n < fu
           have h2 : ediv n 10 < 10 * ediv n 10 := by
             have : ediv n 10 * 1 < ediv n 10 * 10 :=
               Nat.mul_lt_mul_of_pos_left (by decide) hq_pos
-            rw [Nat.mul_one, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux] at this
+            rw [Nat.mul_one, _root_.FieldLean.Core.uNat_mul_comm] at this
             exact this
           have hle : 10 * ediv n 10 ≤ 10 * ediv n 10 + emod n 10 :=
             Nat.le_add_right (10 * ediv n 10) (emod n 10)
@@ -2676,7 +2676,7 @@ private theorem emitNatDigits_foldl (fuel n : Nat) (acc : List Nat) (hf : n < fu
       rw [hrec]
       change acc.foldl (fun a d => a * 10 + d) (ediv n 10 * 10 + emod n 10) =
         acc.foldl (fun a d => a * 10 + d) n
-      rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv n 10) 10, ediv_mod_spec n 10 (by decide)]
+      rw [_root_.FieldLean.Core.uNat_mul_comm (ediv n 10) 10, ediv_mod_spec n 10 (by decide)]
 
 private theorem parseNatCs_emitNatCs (n : Nat) (rest : List Char)
     (hstop : match rest with | [] => True | c :: _ => _root_.AxiomaticCircuits.charToDigit? c = none) :
@@ -3588,27 +3588,27 @@ private theorem getBits_middle (lo mid high p q : Nat)
                 _root_.FieldLean.Core.uNat_add_comm lo (high * (p * q)), ← _root_.FieldLean.Core.uNat_add_assoc]
       _ = (p * mid + p * (high * q)) + lo := by
             congr 1; congr 1
-            · exact _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux mid p
-            · rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux high p q, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux high p, _root_.FieldLean.Core.uNat_mul_assoc_aux p high q]
+            · exact _root_.FieldLean.Core.uNat_mul_comm mid p
+            · rw [← _root_.FieldLean.Core.uNat_mul_assoc_aux high p q, _root_.FieldLean.Core.uNat_mul_comm high p, _root_.FieldLean.Core.uNat_mul_assoc_aux p high q]
       _ = p * (mid + high * q) + lo := by rw [← _root_.FieldLean.Core.uNat_mul_add]
   rw [heq, ediv_add_mul p (mid + high * q) lo hp hlo]
-  have heq2 : mid + high * q = q * high + mid := by rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux high q, _root_.FieldLean.Core.uNat_add_comm]
+  have heq2 : mid + high * q = q * high + mid := by rw [_root_.FieldLean.Core.uNat_mul_comm high q, _root_.FieldLean.Core.uNat_add_comm]
   rw [heq2, emod_add_mul q high mid hq hmid]
 
 private theorem getBits_high (lo hi p : Nat) (hlo : lo < p) (hp : 0 < p) :
     ediv (lo + hi * p) p = hi := by
-  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux hi p, ediv_add_mul p hi lo hp hlo]
+  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.uNat_mul_comm hi p, ediv_add_mul p hi lo hp hlo]
 
 private theorem getBits_low (lo hi q : Nat) (hlo : lo < q) (hq : 0 < q) :
     emod (lo + hi * q) q = lo := by
-  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux hi q, emod_add_mul q hi lo hq hlo]
+  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.uNat_mul_comm hi q, emod_add_mul q hi lo hq hlo]
 
 private theorem pack_lt (a b pa pb : Nat) (ha : a < pa) (hb : b < pb) :
     a + b * pa < pa * pb := by
   have h1 : a + b * pa < pa + b * pa := Nat.add_lt_add_right ha (b * pa)
   have h2 : pa + b * pa = (b + 1) * pa := by rw [_root_.FieldLean.Core.uNat_add_mul, Nat.one_mul, _root_.FieldLean.Core.uNat_add_comm]
   have h3 : (b + 1) * pa ≤ pb * pa := Nat.mul_le_mul_right pa hb
-  rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux pb pa] at h3
+  rw [_root_.FieldLean.Core.uNat_mul_comm pb pa] at h3
   exact Nat.lt_of_lt_of_le (h2 ▸ h1) h3
 
 private theorem ediv_ediv_rv (a b c : Nat) (hb : 0 < b) (hc : 0 < c) :
@@ -3622,7 +3622,7 @@ private theorem ediv_ediv_rv (a b c : Nat) (hb : 0 < b) (hc : 0 < c) :
       _ = (b * c) * ediv (ediv a b) c + (b * emod (ediv a b) c + emod a b) := by
             rw [_root_.FieldLean.Core.uNat_mul_add, ← _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_add_assoc]
   have hrlt : b * emod (ediv a b) c + emod a b < b * c := by
-    rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux b]
+    rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.uNat_mul_comm b]
     exact pack_lt (emod a b) (emod (ediv a b) c) b c (emod_lt a b hb) (emod_lt _ c hc)
   calc ediv (ediv a b) c
       = ediv ((b * c) * ediv (ediv a b) c + (b * emod (ediv a b) c + emod a b)) (b * c) :=
@@ -3640,7 +3640,7 @@ private theorem emod_concat (y p q : Nat) (hp : 0 < p) (hq : 0 < q) :
       _ = (p * q) * ediv (ediv y p) q + p * emod (ediv y p) q + emod y p := by
             rw [_root_.FieldLean.Core.uNat_mul_add, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
       _ = (p * q) * ediv (ediv y p) q + (emod y p + emod (ediv y p) q * p) := by
-            rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm (p * emod (ediv y p) q), _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux p (emod (ediv y p) q)]
+            rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm (p * emod (ediv y p) q), _root_.FieldLean.Core.uNat_mul_comm p (emod (ediv y p) q)]
   have hrlt : emod y p + emod (ediv y p) q * p < p * q :=
     pack_lt (emod y p) (emod (ediv y p) q) p q (emod_lt y p hp) (emod_lt _ q hq)
   calc emod y p + emod (ediv y p) q * p
@@ -4331,17 +4331,17 @@ private theorem emod_add_right_mod (x y m : Nat) (hm : 0 < m) :
   have h1 : x + y = (x + emod y m) + ediv y m * m := by
     calc x + y
         = x + (m * ediv y m + emod y m) := congrArg (x + ·) hy.symm
-      _ = x + (emod y m + ediv y m * m) := by rw [_root_.FieldLean.Core.uNat_add_comm (m * ediv y m), _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m]
+      _ = x + (emod y m + ediv y m * m) := by rw [_root_.FieldLean.Core.uNat_add_comm (m * ediv y m), _root_.FieldLean.Core.uNat_mul_comm m]
       _ = (x + emod y m) + ediv y m * m := (_root_.FieldLean.Core.uNat_add_assoc _ _ _).symm
   rw [h1]
   have hr : emod (x + emod y m) m < m := emod_lt _ m hm
   have h2 : (x + emod y m) + ediv y m * m = m * (ediv (x + emod y m) m + ediv y m) + emod (x + emod y m) m := by
-    rw [_root_.FieldLean.Core.uNat_mul_add, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m (ediv (x + emod y m) m), _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m (ediv y m)]
+    rw [_root_.FieldLean.Core.uNat_mul_add, _root_.FieldLean.Core.uNat_mul_comm m (ediv (x + emod y m) m), _root_.FieldLean.Core.uNat_mul_comm m (ediv y m)]
     calc (x + emod y m) + ediv y m * m
         = (m * ediv (x + emod y m) m + emod (x + emod y m) m) + ediv y m * m :=
             congrArg (· + ediv y m * m) (ediv_mod_spec (x + emod y m) m hm).symm
       _ = ediv (x + emod y m) m * m + emod (x + emod y m) m + ediv y m * m := by
-            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux m (ediv (x + emod y m) m)]
+            rw [_root_.FieldLean.Core.uNat_mul_comm m (ediv (x + emod y m) m)]
       _ = ediv (x + emod y m) m * m + ediv y m * m + emod (x + emod y m) m := by
             rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm (emod (x + emod y m) m), ← _root_.FieldLean.Core.uNat_add_assoc]
   rw [h2, emod_add_mul m _ _ hm hr]
@@ -4363,7 +4363,7 @@ theorem rv32i_sub_add_cancel32 (a b : Nat) :
         = (a + (POW2_32 * ediv b POW2_32 + emod b POW2_32)) + (POW2_32 - emod b POW2_32) := by
             rw [hbr]
       _ = (a + ediv b POW2_32 * POW2_32) + (emod b POW2_32 + (POW2_32 - emod b POW2_32)) := by
-            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux POW2_32 (ediv b POW2_32), ← _root_.FieldLean.Core.uNat_add_assoc a, _root_.FieldLean.Core.uNat_add_assoc]
+            rw [_root_.FieldLean.Core.uNat_mul_comm POW2_32 (ediv b POW2_32), ← _root_.FieldLean.Core.uNat_add_assoc a, _root_.FieldLean.Core.uNat_add_assoc]
       _ = (a + ediv b POW2_32 * POW2_32) + POW2_32 := by
             rw [_root_.FieldLean.Core.uNat_add_comm (emod b POW2_32), _root_.AxiomaticCircuits.nat_sub_add_cancel hble]
       _ = a + (ediv b POW2_32 * POW2_32 + 1 * POW2_32) := by
@@ -4378,7 +4378,7 @@ theorem rv32i_sub_add_cancel32 (a b : Nat) :
       _ = POW2_32 * ediv a POW2_32 + (ediv b POW2_32 + 1) * POW2_32 + emod a POW2_32 := by
             rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_comm (emod a POW2_32), ← _root_.FieldLean.Core.uNat_add_assoc]
       _ = POW2_32 * (ediv a POW2_32 + (ediv b POW2_32 + 1)) + emod a POW2_32 := by
-            rw [_root_.FieldLean.Core.uNat_mul_add, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux POW2_32 (ediv b POW2_32 + 1)]
+            rw [_root_.FieldLean.Core.uNat_mul_add, _root_.FieldLean.Core.uNat_mul_comm POW2_32 (ediv b POW2_32 + 1)]
   rw [hfinal, emod_add_mul POW2_32 _ _ hp (emod_lt a POW2_32 hp)]
 
 private theorem bitOpN_xor_self_zero : ∀ k x : Nat, bitOpN bitXorStep k x x = 0
@@ -4488,7 +4488,7 @@ theorem mem_half_write_read_exact (mem : Nat → Nat) (addr v : Nat) (hv : v < 6
   rw [emod_eq_of_lt (emod v 256) 256 (emod_lt v 256 (by decide))]
   have hq : ediv v 256 < 256 := ediv_lt_of_lt_mul v 256 256 (by decide) hv
   rw [emod_eq_of_lt (ediv v 256) 256 hq, emod_eq_of_lt (ediv v 256) 256 hq]
-  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv v 256) 256]
+  rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.uNat_mul_comm (ediv v 256) 256]
   exact ediv_mod_spec v 256 (by decide)
 
 /-- **Signed Byte Store-to-Load (`sb`/`lb`) Round-Trip Theorem** (0 axioms). -/
@@ -4552,16 +4552,16 @@ theorem rv32i_store_to_load_word_consistent (mem : Nat → Nat) (addr v : Nat)
   have h4 : emod (ediv v 65536) 256 * 65536 + ediv v 16777216 * 16777216 = ediv v 65536 * 65536 := by
     calc emod (ediv v 65536) 256 * 65536 + ediv v 16777216 * 16777216
         = emod (ediv v 65536) 256 * 65536 + (256 * ediv (ediv v 65536) 256) * 65536 := by
-            rw [hd3, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv (ediv v 65536) 256) 16777216]; congr 1
-            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (256 * _) 65536, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
+            rw [hd3, _root_.FieldLean.Core.uNat_mul_comm (ediv (ediv v 65536) 256) 16777216]; congr 1
+            rw [_root_.FieldLean.Core.uNat_mul_comm (256 * _) 65536, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
       _ = (256 * ediv (ediv v 65536) 256 + emod (ediv v 65536) 256) * 65536 := by
             rw [_root_.FieldLean.Core.uNat_add_comm, ← _root_.FieldLean.Core.uNat_add_mul]
       _ = ediv v 65536 * 65536 := congrArg (· * 65536) h3
   have h5 : emod (ediv v 256) 256 * 256 + ediv v 65536 * 65536 = ediv v 256 * 256 := by
     calc emod (ediv v 256) 256 * 256 + ediv v 65536 * 65536
         = emod (ediv v 256) 256 * 256 + (256 * ediv (ediv v 256) 256) * 256 := by
-            rw [hd2, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (ediv (ediv v 256) 256) 65536]; congr 1
-            rw [_root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (256 * _) 256, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
+            rw [hd2, _root_.FieldLean.Core.uNat_mul_comm (ediv (ediv v 256) 256) 65536]; congr 1
+            rw [_root_.FieldLean.Core.uNat_mul_comm (256 * _) 256, ← _root_.FieldLean.Core.uNat_mul_assoc_aux]
       _ = (256 * ediv (ediv v 256) 256 + emod (ediv v 256) 256) * 256 := by
             rw [_root_.FieldLean.Core.uNat_add_comm, ← _root_.FieldLean.Core.uNat_add_mul]
       _ = ediv v 256 * 256 := congrArg (· * 256) h2
@@ -4570,7 +4570,7 @@ theorem rv32i_store_to_load_word_consistent (mem : Nat → Nat) (addr v : Nat)
           rw [_root_.FieldLean.Core.uNat_add_assoc, _root_.FieldLean.Core.uNat_add_assoc]
     _ = emod v 256 + (emod (ediv v 256) 256 * 256 + ediv v 65536 * 65536) := by rw [h4]
     _ = emod v 256 + ediv v 256 * 256 := by rw [h5]
-    _ = 256 * ediv v 256 + emod v 256 := by rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux]
+    _ = 256 * ediv v 256 + emod v 256 := by rw [_root_.FieldLean.Core.uNat_add_comm, _root_.FieldLean.Core.uNat_mul_comm]
     _ = v := h1
 
 structure PipeState where

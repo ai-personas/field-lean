@@ -14082,8 +14082,8 @@ def pcbFab_leanSpecComp {F : Type u} [OrderedField F]
   partAnchors := s1.partAnchors ++ List.map (fun x => x + s1.stageWidth) s2.partAnchors
   partCells := s1.partCells ++ List.map (pcbFab_shiftPartX s1.stageWidth) s2.partCells
   hPartLen := by
-    rw [_root_.FieldLean.Core.shared_963_hs_list_length_append, p187j_list_length_map,
-        _root_.FieldLean.Core.shared_963_hs_list_length_append, p187j_list_length_map,
+    rw [_root_.FieldLean.Core.uList_length_append, p187j_list_length_map,
+        _root_.FieldLean.Core.uList_length_append, p187j_list_length_map,
         s1.hPartLen, s2.hPartLen]
 
 /-- Stage 1 Setoid-enriched Category `pcbFab_LeanSpecECat F`. -/
@@ -14600,12 +14600,12 @@ theorem pcb_master_lean_spec_to_fab_bundle_compiler_efunctor
     · unfold pcbFab_CompileToFab smc_compEFunctor pcbFab_LayoutFabF pcbFab_CompileStockF
       unfold pcbFab_layoutFabMap pcbFab_compileStockMap pcbFab_LeanSpecECat pcbFab_leanSpecComp
       dsimp only
-      rw [p187j_list_length_map, _root_.FieldLean.Core.shared_963_hs_list_length_append, p187j_list_length_map,
+      rw [p187j_list_length_map, _root_.FieldLean.Core.uList_length_append, p187j_list_length_map,
           s1.hPartLen, s2.hPartLen]
     · unfold pcbFab_CompileToFab smc_compEFunctor pcbFab_LayoutFabF pcbFab_CompileStockF
       unfold pcbFab_layoutFabMap pcbFab_compileStockMap pcbFab_LeanSpecECat pcbFab_leanSpecComp
       dsimp only
-      rw [p187j_list_length_map, _root_.FieldLean.Core.shared_963_hs_list_length_append, p187j_list_length_map,
+      rw [p187j_list_length_map, _root_.FieldLean.Core.uList_length_append, p187j_list_length_map,
           s1.hPartLen, s2.hPartLen]
   · intro A B e
     exact smc_efunctor_preserves_eiso (pcbFab_CompileToFab F) e

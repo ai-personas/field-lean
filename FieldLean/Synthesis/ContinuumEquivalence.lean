@@ -749,7 +749,7 @@ private theorem ce_realFinSum_delta : ∀ (n : Nat) (t : Nat) (ht : t < n) (a : 
       have hpref : ce_realFinSum n
           (fun v => if Nat.beq v.val t then a ⟨v.val, Nat.lt_succ_of_lt v.isLt⟩ else realZero) ≈ᵣ realZero :=
         ce_realFinSum_zero (fun v => by
-          have hne : (Nat.beq v.val t) = false := _root_.FieldLean.Core.shared_289_beq_false (fun hvt => by
+          have hne : (Nat.beq v.val t) = false := _root_.FieldLean.Core.uNat_beq_false_of_ne (fun hvt => by
             have hlt : v.val < n := v.isLt
             rw [hvt, ← hnt] at hlt
             exact Nat.lt_irrefl n hlt)

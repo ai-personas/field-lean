@@ -770,4 +770,6 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.b11_universal_core_special_angle_trig_and_mna_ode
 #print axioms AxiomaticCircuits.b11_universal_core_continuum_physical_laws
 #print axioms FieldLean.Core.uRing_gauss_cubic_identity
+#print axioms FieldLean.Core.uPadicHenselGeneralRootOfPadic
+#print axioms FieldLean.Core.uPadicHenselGeneralRootOfPadic_spec
 #print axioms AxiomaticCircuits.uDyadicRealCompleteField_and_hensel_compute_by_rfl

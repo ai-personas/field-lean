@@ -211,7 +211,7 @@ private theorem fl_nat_mul_le_mul_left (d : Nat) {a b : Nat} (h : a ≤ b) : d *
   | refl => exact Nat.le_refl _
   | step _ ih =>
     rw [Nat.mul_succ]
-    exact Nat.le_trans ih (_root_.FieldLean.Core.shared_897_uNat_le_add_right_aux _ _)
+    exact Nat.le_trans ih (_root_.FieldLean.Core.uNat_le_add_right_param _ _)
 
 private theorem fl_nat_div_add_mod_aux : ∀ (bound x y : Nat), x < bound →
     y * (x / y) + x % y = x := by
@@ -233,7 +233,7 @@ private theorem fl_nat_div_add_mod_aux : ∀ (bound x y : Nat), x < bound →
             have heq : (x - (y' + 1)) + (y' + 1) = x := _root_.AxiomaticCircuits.nat_sub_add_cancel hcond.2
             have hlt : x - (y' + 1) < (x - (y' + 1)) + (y' + 1) := by
               rw [Nat.add_succ]
-              exact Nat.succ_le_succ (_root_.FieldLean.Core.shared_897_uNat_le_add_right_aux (x - (y' + 1)) y')
+              exact Nat.succ_le_succ (_root_.FieldLean.Core.uNat_le_add_right_param (x - (y' + 1)) y')
             rw [heq] at hlt
             exact hlt
         exact Nat.lt_of_lt_of_le h1 (Nat.le_of_succ_le_succ hx)
@@ -269,7 +269,7 @@ private theorem fl_nat_div_mul_cancel {d n : Nat} (hd : 0 < d) (h : d ∣ n) :
       have h1 : d * k ≤ d * (n / d) := fl_nat_mul_le_mul_left d hge_q
       have h2 : d * (n / d) ≤ d * k := by
         rw [← hsum]
-        exact _root_.FieldLean.Core.shared_897_uNat_le_add_right_aux _ _
+        exact _root_.FieldLean.Core.uNat_le_add_right_param _ _
       have heq_mul : d * (n / d) = d * k := Nat.le_antisymm h2 h1
       rw [heq_mul] at hsum
       exact _root_.AxiomaticCircuits.z_nat_add_left_cancel (by rw [hsum, Nat.add_zero])
@@ -309,11 +309,11 @@ theorem shared_988_fl_int_subNatNat_eq_iff (a b c d : Nat) :
   unfold Int.subNatNat
   cases h1 : b - a with
   | zero =>
-    have hab : b ≤ a := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h1
+    have hab : b ≤ a := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero h1
     have ha_eq : a = (a - b) + b := (_root_.AxiomaticCircuits.nat_sub_add_cancel hab).symm
     cases h2 : d - c with
     | zero =>
-      have hcd : d ≤ c := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h2
+      have hcd : d ≤ c := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero h2
       have hc_eq : c = (c - d) + d := (_root_.AxiomaticCircuits.nat_sub_add_cancel hcd).symm
       constructor
       · intro heq
@@ -367,7 +367,7 @@ theorem shared_988_fl_int_subNatNat_eq_iff (a b c d : Nat) :
       exact this.symm
     cases h2 : d - c with
     | zero =>
-      have hcd : d ≤ c := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h2
+      have hcd : d ≤ c := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero h2
       have hc_eq : c = (c - d) + d := (_root_.AxiomaticCircuits.nat_sub_add_cancel hcd).symm
       constructor
       · intro heq; exact nomatch heq
@@ -422,7 +422,7 @@ theorem shared_227_fl_int_subNatNat_neg (a b : Nat) :
   unfold Int.subNatNat
   cases h1 : b - a with
   | zero =>
-    have hab : b ≤ a := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h1
+    have hab : b ≤ a := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero h1
     cases h2 : a - b with
     | zero =>
       change -(Int.ofNat 0) = Int.ofNat 0
@@ -547,7 +547,7 @@ private theorem fl_int_ediv_mul_cancel_of_dvd {n : Int} {d : Nat} (hd : 0 < d) (
           rw [← heq] at hmul_le
           have hlt2 : d * (a / d) < d * (a / d) + (a % d + 1) := by
             rw [Nat.add_succ]
-            exact Nat.succ_le_succ (_root_.FieldLean.Core.shared_897_uNat_le_add_right_aux _ _)
+            exact Nat.succ_le_succ (_root_.FieldLean.Core.uNat_le_add_right_param _ _)
           exact False.elim (Nat.lt_irrefl _ (Nat.lt_of_lt_of_le hlt2 hmul_le))
       have hge_q : (a + 1) / d ≤ a / d + 1 := by
         cases Nat.lt_or_ge (a / d + 1) ((a + 1) / d) with
@@ -583,11 +583,11 @@ private theorem fl_int_subNatNat_lt_iff (a b c d : Nat) :
   unfold Int.subNatNat
   cases h1 : b - a with
   | zero =>
-    have hab : b ≤ a := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h1
+    have hab : b ≤ a := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero h1
     have ha_eq : a = (a - b) + b := (_root_.AxiomaticCircuits.nat_sub_add_cancel hab).symm
     cases h2 : d - c with
     | zero =>
-      have hcd : d ≤ c := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h2
+      have hcd : d ≤ c := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero h2
       have hc_eq : c = (c - d) + d := (_root_.AxiomaticCircuits.nat_sub_add_cancel hcd).symm
       constructor
       · intro h
@@ -595,7 +595,7 @@ private theorem fl_int_subNatNat_lt_iff (a b c d : Nat) :
           change Int.NonNeg (Int.subNatNat (c - d) ((a - b) + 1)) at h
           unfold Int.subNatNat at h
           cases hsub : ((a - b) + 1) - (c - d) with
-          | zero => exact _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hsub
+          | zero => exact _root_.FieldLean.Core.uNat_le_of_sub_eq_zero hsub
           | succ m =>
             rw [hsub] at h
             exact nomatch h
@@ -638,7 +638,7 @@ private theorem fl_int_subNatNat_lt_iff (a b c d : Nat) :
         rw [ha_eq, hd_eq] at h
         have h' : c + b < c + b := by
           calc c + b
-            _ ≤ (c + b) + ((a - b) + (k2 + 1)) := _root_.FieldLean.Core.shared_897_uNat_le_add_right_aux _ _
+            _ ≤ (c + b) + ((a - b) + (k2 + 1)) := _root_.FieldLean.Core.uNat_le_add_right_param _ _
             _ = (c + (a - b)) + (b + (k2 + 1)) := _root_.AxiomaticCircuits.shared_248_n_swap_inner_b c b (a - b) (k2 + 1)
             _ = ((a - b) + c) + (b + (k2 + 1)) := by rw [Nat.add_comm c (a - b)]
             _ = ((a - b) + b) + (c + (k2 + 1)) := by
@@ -657,7 +657,7 @@ private theorem fl_int_subNatNat_lt_iff (a b c d : Nat) :
       exact this.symm
     cases h2 : d - c with
     | zero =>
-      have hcd : d ≤ c := _root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h2
+      have hcd : d ≤ c := _root_.FieldLean.Core.uNat_le_of_sub_eq_zero h2
       have hc_eq : c = (c - d) + d := (_root_.AxiomaticCircuits.nat_sub_add_cancel hcd).symm
       constructor
       · intro _
@@ -665,7 +665,7 @@ private theorem fl_int_subNatNat_lt_iff (a b c d : Nat) :
         calc a + d
           _ < (a + d) + ((c - d) + (k1 + 1)) := by
             rw [Nat.add_succ (c - d) k1, Nat.add_succ (a + d) ((c - d) + k1)]
-            exact Nat.succ_le_succ (_root_.FieldLean.Core.shared_897_uNat_le_add_right_aux _ _)
+            exact Nat.succ_le_succ (_root_.FieldLean.Core.uNat_le_add_right_param _ _)
           _ = (a + (c - d)) + (d + (k1 + 1)) := _root_.AxiomaticCircuits.shared_248_n_swap_inner_b a d (c - d) (k1 + 1)
           _ = ((c - d) + a) + (d + (k1 + 1)) := by rw [Nat.add_comm a (c - d)]
           _ = ((c - d) + d) + (a + (k1 + 1)) := by
@@ -701,7 +701,7 @@ private theorem fl_int_subNatNat_lt_iff (a b c d : Nat) :
             unfold Int.subNatNat at h
             cases hsub : (k2 + 1) - (k1' + 1) with
             | zero =>
-              have hle : k2 ≤ k1' := Nat.le_of_succ_le_succ (_root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero hsub)
+              have hle : k2 ≤ k1' := Nat.le_of_succ_le_succ (_root_.FieldLean.Core.uNat_le_of_sub_eq_zero hsub)
               exact Nat.succ_le_succ hle
             | succ m =>
               rw [hsub] at h
@@ -782,7 +782,7 @@ private theorem fl_int_add_lt_add_right {x y : Int} (h : x < y) (z : Int) : x + 
 
 private theorem fl_int_ofNat_lt_ofNat_iff (a b : Nat) :
     Int.ofNat a < Int.ofNat b ↔ a < b := by
-  rw [← _root_.FieldLean.Core.shared_593_subNatNat_zero_right a, ← _root_.FieldLean.Core.shared_593_subNatNat_zero_right b]
+  rw [← _root_.FieldLean.Core.uInt_subNatNat_zero_right a, ← _root_.FieldLean.Core.uInt_subNatNat_zero_right b]
   refine Iff.trans (fl_int_subNatNat_lt_iff a 0 b 0) ?_
   rw [Nat.add_zero, Nat.add_zero]
 
@@ -808,7 +808,7 @@ private theorem fl_int_mul_lt_mul_of_pos_right {x y : Int} {z : Int} (hz : 0 < z
     rcases _root_.AxiomaticCircuits.shared_578_i_toSub x with ⟨a, b, rfl⟩
     rcases _root_.AxiomaticCircuits.shared_578_i_toSub y with ⟨c, e, rfl⟩
     have h := (fl_int_subNatNat_lt_iff a b c e).mp h
-    rw [← _root_.FieldLean.Core.shared_593_subNatNat_zero_right d]
+    rw [← _root_.FieldLean.Core.uInt_subNatNat_zero_right d]
     rw [_root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul,
         Nat.mul_zero, Nat.mul_zero, Nat.mul_zero, Nat.mul_zero,
         Nat.add_zero, Nat.zero_add, Nat.add_zero, Nat.zero_add]
@@ -1468,7 +1468,7 @@ private theorem mul_inv_cancel_rat {a : FieldLeanRat} (ha : a ≠ zero) : mul a 
     rw [hneg_eq, _root_.FieldLean.Core.uInt_neg_mul]
     have hnn : -(-(Int.ofNat a.den * Int.ofNat (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den)) =
         Int.ofNat (a.den * (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den) := by
-      rw [fl_int_ofNat_mul, ← _root_.FieldLean.Core.shared_593_subNatNat_zero_right, _root_.AxiomaticCircuits.shared_227_fl_int_subNatNat_neg, _root_.AxiomaticCircuits.shared_227_fl_int_subNatNat_neg]
+      rw [fl_int_ofNat_mul, ← _root_.FieldLean.Core.uInt_subNatNat_zero_right, _root_.AxiomaticCircuits.shared_227_fl_int_subNatNat_neg, _root_.AxiomaticCircuits.shared_227_fl_int_subNatNat_neg]
     calc Int.ofNat (a.den * (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den)
       _ = -(-(Int.ofNat a.den * Int.ofNat (mkRat (-(Int.ofNat a.den)) (n + 1) (Nat.succ_pos n)).den)) :=
         hnn.symm

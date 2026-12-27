@@ -10782,38 +10782,38 @@ private theorem p185e_tesseract_edge_bounds (e : Fin 32) :
     cas_tesseractDstNat e.val < 16 := by
   have h_all : ∀ n : Nat, n < 32 →
       cas_tesseractSrcNat n < cas_tesseractDstNat n ∧ cas_tesseractDstNat n < 16
-    | 0, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 1 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 2 14⟩
-    | 1, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 3 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 4 12⟩
-    | 2, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 5 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 6 10⟩
-    | 3, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 7 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 8 8⟩
-    | 4, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 9 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 10 6⟩
-    | 5, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 11 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 12 4⟩
-    | 6, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 13 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 14 2⟩
-    | 7, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 15 0, _root_.FieldLean.Core.shared_935_p185e_le_add_right 16 0⟩
-    | 8, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 1 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 3 13⟩
-    | 9, _  => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 2 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 4 12⟩
-    | 10, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 5 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 7 9⟩
-    | 11, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 6 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 8 8⟩
-    | 12, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 9 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 11 5⟩
-    | 13, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 10 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 12 4⟩
-    | 14, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 13 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 15 1⟩
-    | 15, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 14 1, _root_.FieldLean.Core.shared_935_p185e_le_add_right 16 0⟩
-    | 16, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 1 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 5 11⟩
-    | 17, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 2 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 6 10⟩
-    | 18, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 3 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 7 9⟩
-    | 19, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 4 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 8 8⟩
-    | 20, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 9 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 13 3⟩
-    | 21, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 10 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 14 2⟩
-    | 22, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 11 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 15 1⟩
-    | 23, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 12 3, _root_.FieldLean.Core.shared_935_p185e_le_add_right 16 0⟩
-    | 24, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 1 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 9 7⟩
-    | 25, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 2 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 10 6⟩
-    | 26, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 3 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 11 5⟩
-    | 27, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 4 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 12 4⟩
-    | 28, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 5 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 13 3⟩
-    | 29, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 6 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 14 2⟩
-    | 30, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 7 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 15 1⟩
-    | 31, _ => ⟨_root_.FieldLean.Core.shared_935_p185e_le_add_right 8 7, _root_.FieldLean.Core.shared_935_p185e_le_add_right 16 0⟩
+    | 0, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 1 0, _root_.FieldLean.Core.uNat_le_add_right 2 14⟩
+    | 1, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 3 0, _root_.FieldLean.Core.uNat_le_add_right 4 12⟩
+    | 2, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 5 0, _root_.FieldLean.Core.uNat_le_add_right 6 10⟩
+    | 3, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 7 0, _root_.FieldLean.Core.uNat_le_add_right 8 8⟩
+    | 4, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 9 0, _root_.FieldLean.Core.uNat_le_add_right 10 6⟩
+    | 5, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 11 0, _root_.FieldLean.Core.uNat_le_add_right 12 4⟩
+    | 6, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 13 0, _root_.FieldLean.Core.uNat_le_add_right 14 2⟩
+    | 7, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 15 0, _root_.FieldLean.Core.uNat_le_add_right 16 0⟩
+    | 8, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 1 1, _root_.FieldLean.Core.uNat_le_add_right 3 13⟩
+    | 9, _  => ⟨_root_.FieldLean.Core.uNat_le_add_right 2 1, _root_.FieldLean.Core.uNat_le_add_right 4 12⟩
+    | 10, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 5 1, _root_.FieldLean.Core.uNat_le_add_right 7 9⟩
+    | 11, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 6 1, _root_.FieldLean.Core.uNat_le_add_right 8 8⟩
+    | 12, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 9 1, _root_.FieldLean.Core.uNat_le_add_right 11 5⟩
+    | 13, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 10 1, _root_.FieldLean.Core.uNat_le_add_right 12 4⟩
+    | 14, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 13 1, _root_.FieldLean.Core.uNat_le_add_right 15 1⟩
+    | 15, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 14 1, _root_.FieldLean.Core.uNat_le_add_right 16 0⟩
+    | 16, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 1 3, _root_.FieldLean.Core.uNat_le_add_right 5 11⟩
+    | 17, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 2 3, _root_.FieldLean.Core.uNat_le_add_right 6 10⟩
+    | 18, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 3 3, _root_.FieldLean.Core.uNat_le_add_right 7 9⟩
+    | 19, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 4 3, _root_.FieldLean.Core.uNat_le_add_right 8 8⟩
+    | 20, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 9 3, _root_.FieldLean.Core.uNat_le_add_right 13 3⟩
+    | 21, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 10 3, _root_.FieldLean.Core.uNat_le_add_right 14 2⟩
+    | 22, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 11 3, _root_.FieldLean.Core.uNat_le_add_right 15 1⟩
+    | 23, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 12 3, _root_.FieldLean.Core.uNat_le_add_right 16 0⟩
+    | 24, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 1 7, _root_.FieldLean.Core.uNat_le_add_right 9 7⟩
+    | 25, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 2 7, _root_.FieldLean.Core.uNat_le_add_right 10 6⟩
+    | 26, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 3 7, _root_.FieldLean.Core.uNat_le_add_right 11 5⟩
+    | 27, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 4 7, _root_.FieldLean.Core.uNat_le_add_right 12 4⟩
+    | 28, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 5 7, _root_.FieldLean.Core.uNat_le_add_right 13 3⟩
+    | 29, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 6 7, _root_.FieldLean.Core.uNat_le_add_right 14 2⟩
+    | 30, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 7 7, _root_.FieldLean.Core.uNat_le_add_right 15 1⟩
+    | 31, _ => ⟨_root_.FieldLean.Core.uNat_le_add_right 8 7, _root_.FieldLean.Core.uNat_le_add_right 16 0⟩
     | m + 32, h => False.elim (p185e_not_add_lt_right m 32 h)
   exact h_all e.val e.isLt
 
@@ -10821,7 +10821,7 @@ private theorem p185e_tesseract_edge_bounds (e : Fin 32) :
 def cas_tesseractGraph : CircuitGraph 16 32 where
   src := fun e =>
     ⟨cas_tesseractSrcNat e.val,
-     _root_.FieldLean.Core.shared_567_p185e_nat_lt_trans (p185e_tesseract_edge_bounds e).1 (p185e_tesseract_edge_bounds e).2⟩
+     _root_.FieldLean.Core.uNat_lt_trans (p185e_tesseract_edge_bounds e).1 (p185e_tesseract_edge_bounds e).2⟩
   dst := fun e =>
     ⟨cas_tesseractDstNat e.val, (p185e_tesseract_edge_bounds e).2⟩
 

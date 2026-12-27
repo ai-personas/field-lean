@@ -75,7 +75,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.6}): Kirchhoff Matrix-Tree, CW Homotopy \& Lattices}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.7}): Kirchhoff Matrix-Tree, CW Homotopy \& Lattices}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -101,7 +101,7 @@
 \large Permutation-Free Laplace Determinants, Quotient-Free Integral $\RPtwo$ Torsion, Hyperbolic Expansion, and Higher-Dimensional Topological Lattices}
 
 \author{\textbf{Ramesh Ganesan}\\
-\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.6}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.7}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
 \footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{Lean.Environment.replay}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
 \date{\footnotesize December 27, 2026}
 
@@ -112,7 +112,7 @@
 \begin{abstract}
 Formalizing algebraic topology and spectral graph theory inside interactive theorem provers traditionally depends on classical foundational axioms: quotient soundness (\texttt{Quot.sound}) to form homology groups $H_k = \ker \partial_k / \operatorname{im} \partial_{k+1}$, propositional extensionality (\texttt{propext}) and choice (\texttt{Classical.choice}) for permutation-sign determinants over finite sets, and non-computational linear algebra for Laplacian solvers and quantum stabilizer codes. Eliminating these axioms while proving general theorems---not merely fixed finite instances---requires rethinking determinants, chain-homotopy equivalence, and multi-dimensional lattice algebra from first principles.
 
-We present \lid{FieldLean/Topology/} (\texttt{v2.0.6}), a self-contained, Mathlib-free algebraic topology, spectral graph, and topological-lattice stack built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across $3$ canonical modules ($42{,}064$ lines, $996$ public and $578$ private deduplicated theorems, $1{,}267$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). First, we develop a permutation-free recursive Laplace minor determinant \lid{detMat}, prove row/column operations, Cramer's rule, and Schur-complement positive-definiteness, construct an inductive SPD Kron/Schur solver \lid{kronSolve}, establish unique weighted orthogonal cut/cycle Hodge decomposition on arbitrary connected multigraphs, and prove the general-$(n,E)$ Kirchhoff Matrix-Tree Theorem ($\det L_{\mathrm{gnd}} = \mathcal{T}_G(g)$), Two-Tree effective-resistance ratio, Thomson--Rayleigh monotonicity, and an exact $8$-tree Wheatstone witness. Second, we formalize quotient-free Setoid CW chain-homotopy towers over any commutative ring \lid{smc\ub{}CommRingCore}, certifying integer order-$2$ torsion $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ across both a $2$-step cellular tower and a $15$-edge simplicial triangulation. Third, we verify $14$-vertex $3$-regular $\{7,3\}$ hyperbolic Cheeger expansion versus Euclidean $\{4,4\}$ vanishing, Borromean/Brunnian higher-order unlink invariants, regular $4$-polytopes and the unimodular $E_8$ Cartan lattice over $\mathbb{Q}/\mathbb{C}/\mathbb{F}_5$, finite projective geometries $\mathrm{PG}(2,2)$ and $\mathrm{PG}(2,3)$, and Prouhet--Thue--Morse multipole cancellation. Fourth, we prove arbitrary-torus $(L_x,L_y,L_z)$ symplectic commutativity, translation equivariance, universal single-site weight-$4$ syndromes, weight-$1$/adjacent weight-$2$ error exclusion ($L \ge 3$), an explicit $L=2$ logical qubit pair, and Type-II fracton/lineon immobility for Haah's 3D cubic stabilizer code. Every constant is independently replayed from scratch via Pass~0 \texttt{Lean.Environment.replay} ($28{,}086$ raw transitive constants in $81.5\,\mathrm{s}$; $97{,}591$ across \lid{FieldLean.All} in $148.5\,\mathrm{s}$, $0$ errors) and audited at \texttt{trustLevel := 0} by a $15$-gate Pass-5 kernel auditor and a $12$-gate static/semantic verifier.
+We present \lid{FieldLean/Topology/} (\texttt{v2.0.7}), a self-contained, Mathlib-free algebraic topology, spectral graph, and topological-lattice stack built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across $3$ canonical modules ($42{,}064$ lines, $996$ public and $578$ private deduplicated theorems, $1{,}267$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). First, we develop a permutation-free recursive Laplace minor determinant \lid{detMat}, prove row/column operations, Cramer's rule, and Schur-complement positive-definiteness, construct an inductive SPD Kron/Schur solver \lid{kronSolve}, establish unique weighted orthogonal cut/cycle Hodge decomposition on arbitrary connected multigraphs, and prove the general-$(n,E)$ Kirchhoff Matrix-Tree Theorem ($\det L_{\mathrm{gnd}} = \mathcal{T}_G(g)$), Two-Tree effective-resistance ratio, Thomson--Rayleigh monotonicity, and an exact $8$-tree Wheatstone witness. Second, we formalize quotient-free Setoid CW chain-homotopy towers over any commutative ring \lid{smc\ub{}CommRingCore}, certifying integer order-$2$ torsion $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ across both a $2$-step cellular tower and a $15$-edge simplicial triangulation. Third, we verify $14$-vertex $3$-regular $\{7,3\}$ hyperbolic Cheeger expansion versus Euclidean $\{4,4\}$ vanishing, Borromean/Brunnian higher-order unlink invariants, regular $4$-polytopes and the unimodular $E_8$ Cartan lattice over $\mathbb{Q}/\mathbb{C}/\mathbb{F}_5$, finite projective geometries $\mathrm{PG}(2,2)$ and $\mathrm{PG}(2,3)$, and Prouhet--Thue--Morse multipole cancellation. Fourth, we prove arbitrary-torus $(L_x,L_y,L_z)$ symplectic commutativity, translation equivariance, universal single-site weight-$4$ syndromes, weight-$1$/adjacent weight-$2$ error exclusion ($L \ge 3$), an explicit $L=2$ logical qubit pair, and Type-II fracton/lineon immobility for Haah's 3D cubic stabilizer code. Every constant is independently replayed from scratch via Pass~0 \texttt{Lean.Environment.replay} ($28{,}086$ raw transitive constants in $81.5\,\mathrm{s}$; $97{,}591$ across \lid{FieldLean.All} in $148.5\,\mathrm{s}$, $0$ errors) and audited at \texttt{trustLevel := 0} by a $15$-gate Pass-5 kernel auditor and a $12$-gate static/semantic verifier.
 
 \vspace{4pt}\noindent\textbf{Keywords:} Kirchhoff matrix-tree theorem, discrete Hodge decomposition, CW chain homotopy, integral torsion, Haah cubic code, Lean~4, zero-axiom formalization.
 \end{abstract}
@@ -145,12 +145,12 @@ In established interactive theorem provers, formalizations across these domains 
 \textbf{Total} \lid{FieldLean/Topology/} \textbf{Stack} & \textbf{Audited in} \lid{FieldLean/All.lean} \textbf{\&} \lid{FieldLean/Audit/DiscoveryCli.lean} (\texttt{0} axioms, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext}) & \textbf{996} & \textbf{578} & \textbf{1{,}267} & \textbf{42{,}064} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact per-file inventory of the $3$ canonical modules in \lid{FieldLean/Topology/} (\textsc{FieldLean} \texttt{v2.0.6}, measured directly on disk; \textbf{Pub}/\textbf{Priv} count deduplicated public/private theorems and lemmas; \textbf{Defs} counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, and \texttt{inductive} declarations).}
+\caption{Exact per-file inventory of the $3$ canonical modules in \lid{FieldLean/Topology/} (\textsc{FieldLean} \texttt{v2.0.7}, measured directly on disk; \textbf{Pub}/\textbf{Priv} count deduplicated public/private theorems and lemmas; \textbf{Defs} counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, and \texttt{inductive} declarations).}
 \label{tab:topo_modules}
 \end{table*}
 
 \paragraph{Contributions.}
-We report on the \lid{FieldLean/Topology/} stack inside \textsc{FieldLean} (\texttt{v2.0.6})~\cite{FieldLean2026}, built from scratch strictly inside stock Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} under \texttt{-DwarningAsError=true} with \textbf{zero kernel axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), zero \texttt{simp}, and zero \texttt{funext}. Table~\ref{tab:topo_modules} summarizes the $3$ modules ($42{,}064$ lines, $1{,}574$ theorems, $1{,}267$ definitions/structures). Our main contributions are:
+We report on the \lid{FieldLean/Topology/} stack inside \textsc{FieldLean} (\texttt{v2.0.7})~\cite{FieldLean2026}, built from scratch strictly inside stock Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} under \texttt{-DwarningAsError=true} with \textbf{zero kernel axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), zero \texttt{simp}, and zero \texttt{funext}. Table~\ref{tab:topo_modules} summarizes the $3$ modules ($42{,}064$ lines, $1{,}574$ theorems, $1{,}267$ definitions/structures). Our main contributions are:
 \begin{enumerate}
   \item \textbf{Permutation-Free Determinant Algebra, General-$(n,E)$ Matrix-Tree Theorem \& Hodge Decomposition (\S\ref{sec:kirchhoff}):} A recursive Laplace minor determinant \lid{detMat} with full row/column algebra, Cramer's rule, Schur-complement SPD positivity, inductive \lid{kronSolve}, unique weighted cut/cycle Hodge splitting on any connected multigraph, oracle-free spanning-tree deletion--contraction, the general-$(n,E)$ Kirchhoff Matrix-Tree and Two-Tree effective-resistance theorems, gauge-invariant two-terminal resistance, Thomson--Rayleigh monotonicity, and an exact $8$-tree Wheatstone witness.
   \item \textbf{Quotient-Free Ring-Polymorphic Setoid CW Homotopy Towers \& Integral $\RPtwo$ Torsion (\S\ref{sec:cw}):} All-degree homology bijectivity across arbitrary finite subdivision/collapse towers over any commutative ring \lid{smc\ub{}CommRingCore}, instantiated on a $2$-step \texttt{Int} $\RPtwo$ tower preserving order-$2$ torsion ($H_0 \cong \mathbb{Z}$, $H_1 \cong \mathbb{Z}/2\mathbb{Z}$, $H_2 = 0$), alongside a $15$-edge simplicial $\RPtwo$ Setoid isomorphism and general edge-subdivision $H_1$ invariance.
@@ -666,10 +666,10 @@ Isabelle AFP~\cite{Noschinski2015,Divason2020} & Isabelle & HOL + choice & \text
 SQIR~\cite{Hietala2021} & Coq & Classical / Stdlib & No & No & No & Quantum circuit opt. \\
 Lean-QEC~\cite{Ehatamm2026} & Lean 4 & Mathlib4 axioms & No & No & No & CSS / BB codes + SAT dist. \\
 \midrule
-\textbf{FieldLean/Topology/} (\texttt{v2.0.6}) & \textbf{Lean 4} & \textbf{Zero} (\texttt{Init}-only) & \textbf{General $(n,E)$ + $R_{\mathrm{eff}}$} & \textbf{Yes} (\texttt{Int} $\RPtwo$ torsion) & \textbf{$4$-polytopes, $E_8$, $\{7,3\}$} & \textbf{All-$L$ Haah 3D torus} \\
+\textbf{FieldLean/Topology/} (\texttt{v2.0.7}) & \textbf{Lean 4} & \textbf{Zero} (\texttt{Init}-only) & \textbf{General $(n,E)$ + $R_{\mathrm{eff}}$} & \textbf{Yes} (\texttt{Int} $\RPtwo$ torsion) & \textbf{$4$-polytopes, $E_8$, $\{7,3\}$} & \textbf{All-$L$ Haah 3D torus} \\
 \bottomrule
 \end{tabularx}
-\caption{Comparison of \lid{FieldLean/Topology/} (\texttt{v2.0.6}) against established formal mathematics, algebraic-topology, graph-theory, and quantum-code verification libraries across Lean 4, Coq, and Isabelle/HOL.}
+\caption{Comparison of \lid{FieldLean/Topology/} (\texttt{v2.0.7}) against established formal mathematics, algebraic-topology, graph-theory, and quantum-code verification libraries across Lean 4, Coq, and Isabelle/HOL.}
 \label{tab:topo_compare}
 \end{table*}
 
@@ -679,7 +679,7 @@ Lean-QEC~\cite{Ehatamm2026} & Lean 4 & Mathlib4 axioms & No & No & No & CSS / BB
 \renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\columnwidth}{@{}Y r@{}}
 \toprule
-\textbf{Kernel Replay \& Audit Metric (FieldLean} \texttt{v2.0.6}\textbf{)} & \textbf{Measured Result} \\
+\textbf{Kernel Replay \& Audit Metric (FieldLean} \texttt{v2.0.7}\textbf{)} & \textbf{Measured Result} \\
 \midrule
 Toolchain \& flags & Lean 4.15.0 (\texttt{-DwarningAsError=true}) \\
 Topology cluster (modules / lines) & 3 files / 42{,}064 lines \\
@@ -697,7 +697,7 @@ Kernel axioms / Pass-5 findings & \textbf{0} axioms / \textbf{0} findings \\
 Companion \texttt{ngspice} (Packs 84--85) & 30/30 decks PASS (non-TCB) \\
 \bottomrule
 \end{tabularx}
-\caption{Live Pass-0 independent kernel replay (\texttt{--replay-kernel}), \lid{DiscoveryCli.lean} ($1{,}800$ lines) audit, and empirical cross-check metrics for \lid{FieldLean/Topology/} and \lid{FieldLean.All} (\textsc{FieldLean} \texttt{v2.0.6}).}
+\caption{Live Pass-0 independent kernel replay (\texttt{--replay-kernel}), \lid{DiscoveryCli.lean} ($1{,}800$ lines) audit, and empirical cross-check metrics for \lid{FieldLean/Topology/} and \lid{FieldLean.All} (\textsc{FieldLean} \texttt{v2.0.7}).}
 \label{tab:topo_audit}
 \end{table}
 
@@ -730,7 +730,7 @@ On the higher-dimensional geometry and quantum-code side, classical foundations 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have presented \lid{FieldLean/Topology/} (\texttt{v2.0.6}), a $42{,}064$-line, $1{,}574$-theorem zero-axiom formalization in stock \texttt{Init}-only Lean 4.15.0 unifying spectral graph theory, cellular algebraic topology, higher-dimensional geometric lattices, and $3$D fracton quantum stabilizer codes. By replacing permutation-sum determinants with recursive Laplace minors, quotient homology with ring-polymorphic Setoid CW homotopy towers, and fixed-size stabilizer checks with sparse Laurent convolution over $\mathbb{F}_2[x^{\pm 1},y^{\pm 1},z^{\pm 1}]$, we establish general-$(n,E)$ Kirchhoff Matrix-Tree and Two-Tree effective-resistance laws, integral $\RPtwo$ order-$2$ torsion invariance, $3$-regular hyperbolic expansion, unimodular $E_8$ and projective-plane invariants, and arbitrary-$L$ Haah cubic-code theorems under Pass-0 \texttt{Lean.Environment.replay} ($28{,}086$ transitive constants replayed in $81.5\,\mathrm{s}$, $0$ errors) and a \texttt{trustLevel := 0} zero-axiom audit.
+We have presented \lid{FieldLean/Topology/} (\texttt{v2.0.7}), a $42{,}064$-line, $1{,}574$-theorem zero-axiom formalization in stock \texttt{Init}-only Lean 4.15.0 unifying spectral graph theory, cellular algebraic topology, higher-dimensional geometric lattices, and $3$D fracton quantum stabilizer codes. By replacing permutation-sum determinants with recursive Laplace minors, quotient homology with ring-polymorphic Setoid CW homotopy towers, and fixed-size stabilizer checks with sparse Laurent convolution over $\mathbb{F}_2[x^{\pm 1},y^{\pm 1},z^{\pm 1}]$, we establish general-$(n,E)$ Kirchhoff Matrix-Tree and Two-Tree effective-resistance laws, integral $\RPtwo$ order-$2$ torsion invariance, $3$-regular hyperbolic expansion, unimodular $E_8$ and projective-plane invariants, and arbitrary-$L$ Haah cubic-code theorems under Pass-0 \texttt{Lean.Environment.replay} ($28{,}086$ transitive constants replayed in $81.5\,\mathrm{s}$, $0$ errors) and a \texttt{trustLevel := 0} zero-axiom audit.
 
 % =============================================================================
 \section*{Statements and Declarations}
@@ -787,7 +787,7 @@ B.~Eckmann, ``Harmonische Funktionen und Randwertaufgaben in einem Komplex,'' \e
 M.~Ehatamm, Y.~Lee, X.~Wu, and R.~Tao, ``End-to-end formalization of quantum error correction,'' \emph{arXiv:2605.16523 [quant-ph]}, 2026.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.6}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Version DOI: \href{https://doi.org/10.5281/zenodo.25694879}{10.5281/zenodo.25694879}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.7}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Version DOI: \href{https://doi.org/10.5281/zenodo.25694879}{10.5281/zenodo.25694879}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{Gonthier2013}
 G.~Gonthier \emph{et al.}, ``A machine-checked proof of the odd order theorem,'' in \emph{Proc.\ ITP 2013 (LNCS 7998)}, Springer, 2013, pp.~163--179.

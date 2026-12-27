@@ -863,7 +863,7 @@ theorem bottom_up_foster_cycle_graph_kcl {F : Type u} [OrderedField F]
         rw [ite_eq_else (fun h => nomatch h)]
       rw [h_ps, h_pd, ← sub_mul, div_eq_mul_inv, div_eq_mul_inv, ← sub_mul]
       have h_nat : N + 2 - e.val = (N + 2 - (e.val + 1)) + 1 := by
-        have h1 : N + 2 - (e.val + 1) = (N + 2 - e.val) - 1 := _root_.FieldLean.Core.shared_808_nat_sub_sub (N + 2) e.val 1
+        have h1 : N + 2 - (e.val + 1) = (N + 2 - e.val) - 1 := _root_.FieldLean.Core.uNat_sub_sub (N + 2) e.val 1
         have h_pos_d : 1 ≤ N + 2 - e.val :=
           _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (by rw [Nat.add_comm]; exact Nat.le_of_lt hlt)
         rw [h1, nat_sub_add_cancel h_pos_d]

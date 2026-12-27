@@ -2439,7 +2439,7 @@ private theorem p189b_natLeBool_eq_true_of_le :
 private theorem p189b_pow2_succ (n : Nat) : 2 ^ (n + 1) = 2 * (2 ^ n) := by
   calc 2 ^ (n + 1)
     _ = (2 ^ n) * 2 := Nat.pow_succ 2 n
-    _ = 2 * (2 ^ n) := _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux (2 ^ n) 2
+    _ = 2 * (2 ^ n) := _root_.FieldLean.Core.uNat_mul_comm (2 ^ n) 2
 
 private theorem p189b_pow2_double (n : Nat) : 2 ^ n + 2 ^ n = 2 ^ (n + 1) := by
   calc 2 ^ n + 2 ^ n
@@ -2619,7 +2619,7 @@ private theorem p189b_wordValNat_append_singleton (bs : List Bool) (b : Bool) :
   induction bs with
   | nil =>
     show syncBit_bitNat b + 2 * 0 = 0 + 1 * syncBit_bitNat b
-    rw [_root_.FieldLean.Core.shared_587_p189b_nat_mul_zero 2, p189b_nat_add_zero, _root_.FieldLean.Core.uNat_zero_add, _root_.FieldLean.Core.uNat_one_mul]
+    rw [_root_.FieldLean.Core.uNat_mul_zero 2, p189b_nat_add_zero, _root_.FieldLean.Core.uNat_zero_add, _root_.FieldLean.Core.uNat_one_mul]
   | cons x xs ih =>
     show syncBit_bitNat x + 2 * syncBit_wordValNat (xs ++ [b]) =
          (syncBit_bitNat x + 2 * syncBit_wordValNat xs) + (2 ^ (xs.length + 1)) * syncBit_bitNat b
@@ -2725,7 +2725,7 @@ private theorem p189b_addBits_len_and_carry (a b : Nat → Bool) (W : Nat) (c_in
         _ = (vs + p2 * syncBit_bitNat (syncBit_faSum (a k) (b k) res_k.2)) +
               (2 ^ (k + 1)) * syncBit_bitNat (syncBit_faCarry (a k) (b k) res_k.2) := by
           rw [_root_.FieldLean.Core.uNat_mul_add p2, ← _root_.FieldLean.Core.uNat_add_assoc vs,
-              ← _root_.FieldLean.Core.uNat_mul_assoc_aux p2 2, _root_.FieldLean.Core.shared_510_uNat_mul_comm_aux p2 2, ← p189b_pow2_succ k]
+              ← _root_.FieldLean.Core.uNat_mul_assoc_aux p2 2, _root_.FieldLean.Core.uNat_mul_comm p2 2, ← p189b_pow2_succ k]
     exact ⟨h1, h2, h3⟩
 
 private theorem p189b_natMax_le (a b : Nat) : a ≤ syncBit_natMax a b ∧ b ≤ syncBit_natMax a b := by
@@ -2753,9 +2753,9 @@ private theorem p189b_tree_width_le_pow2_depth (t : syncBit_PrefixTree) :
     let M := syncBit_natMax (syncBit_treeDepth hi) (syncBit_treeDepth lo)
     rcases p189b_natMax_le (syncBit_treeDepth hi) (syncBit_treeDepth lo) with ⟨h1, h2⟩
     have hw_hi : syncBit_treeWidth hi ≤ 2 ^ M :=
-      _root_.AxiomaticCircuits.shared_304_p189c_nat_le_trans ih_hi (_root_.FieldLean.Core.shared_932_cr_two_pow_le_two_pow h1)
+      _root_.AxiomaticCircuits.shared_304_p189c_nat_le_trans ih_hi (_root_.FieldLean.Core.uNat_two_pow_le_two_pow h1)
     have hw_lo : syncBit_treeWidth lo ≤ 2 ^ M :=
-      _root_.AxiomaticCircuits.shared_304_p189c_nat_le_trans ih_lo (_root_.FieldLean.Core.shared_932_cr_two_pow_le_two_pow h2)
+      _root_.AxiomaticCircuits.shared_304_p189c_nat_le_trans ih_lo (_root_.FieldLean.Core.uNat_two_pow_le_two_pow h2)
     have hsum : syncBit_treeWidth hi + syncBit_treeWidth lo ≤ 2 ^ M + 2 ^ M :=
       _root_.AxiomaticCircuits.shared_178_p189b_nat_add_le_add hw_hi hw_lo
     rw [p189b_pow2_double M] at hsum
@@ -6456,7 +6456,7 @@ private theorem p189c_exists_crit_suffix {F : Type u} [OrderedField F]
             _root_.AxiomaticCircuits.shared_441_p186e_nat_add_le_add_right htopo.1 (rW + 1)
           rw [hrW, ← hsum1] at h2
           have hrW_le_rem : rW + 1 ≤ rem :=
-            _root_.FieldLean.Core.shared_482_ct_nat_le_of_add_le_add_left h2
+            _root_.FieldLean.Core.uNat_le_of_add_le_add_left h2
           exact ⟨rW + 1, _root_.AxiomaticCircuits.shared_304_p189c_nat_le_trans hrW_le_rem href, hrW⟩
       | inr hw_eqN =>
         exact ⟨0, _root_.AxiomaticCircuits.shared_447_p189b_nat_zero_le fuel, hw_eqN⟩
@@ -8713,7 +8713,7 @@ private theorem p189e_nat_mul_le_mul_left {a b : Nat} (c : Nat) (h : Nat.le a b)
     Nat.le (c * a) (c * b) :=
   @Nat.le.rec a (fun m _ => Nat.le (c * a) (c * m))
     Nat.le.refl
-    (fun {m} _ ih => _root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans ih (_root_.FieldLean.Core.shared_935_p185e_le_add_right (c * m) c))
+    (fun {m} _ ih => _root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans ih (_root_.FieldLean.Core.uNat_le_add_right (c * m) c))
     b h
 
 private theorem p189e_nat_mul_le_mul_right {a b : Nat} (c : Nat) (h : Nat.le a b) :
@@ -8723,7 +8723,7 @@ private theorem p189e_nat_mul_le_mul_right {a b : Nat} (c : Nat) (h : Nat.le a b
   | @step m _ ih =>
     change Nat.le (a * c) ((m + 1) * c)
     rw [_root_.FieldLean.Core.uNat_succ_mul]
-    exact _root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans ih (_root_.FieldLean.Core.shared_935_p185e_le_add_right (m * c) c)
+    exact _root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans ih (_root_.FieldLean.Core.uNat_le_add_right (m * c) c)
 
 private theorem p189e_nat_lt_of_add_succ_eq {a k b : Nat} (h : a + (k + 1) = b) : a < b := by
   rw [← h]
@@ -8731,7 +8731,7 @@ private theorem p189e_nat_lt_of_add_succ_eq {a k b : Nat} (h : a + (k + 1) = b) 
     rw [_root_.FieldLean.Core.uNat_succ_add]
     rfl
   rw [← h1]
-  exact _root_.FieldLean.Core.shared_935_p185e_le_add_right (a + 1) k
+  exact _root_.FieldLean.Core.uNat_le_add_right (a + 1) k
 
 
 
@@ -9225,7 +9225,7 @@ private theorem p189e_legalizeAt_chain_sep {m : Nat} (x w : Fin m → Nat) :
       have hw_irrel : w ⟨a, ha_lt_m1⟩ = w ⟨a, ha_lt_m2⟩ := congrArg w (fin_eq_of_val_eq rfl)
       rw [h_irrel, hw_irrel]
       exact _root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans h_ih
-        (_root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans (_root_.FieldLean.Core.shared_935_p185e_le_add_right (syncStd_legalizeAt x w b hb) (w ⟨b, hb⟩)) h_step)
+        (_root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans (_root_.FieldLean.Core.uNat_le_add_right (syncStd_legalizeAt x w b hb) (w ⟨b, hb⟩)) h_step)
 
 private theorem p189e_legalizeAt_min_shift {m : Nat} (x w z : Fin m → Nat)
     (hz_ge : ∀ idx : Fin m, Nat.le (x idx) (z idx))
@@ -9603,7 +9603,7 @@ theorem sync_periodic_well_tap_column_and_filler_decap_gapless_row_closure :
     let tRight := syncStd_minNat ((qr.1 + 1) * P) w0
     have htL_le_s : Nat.le tLeft s := by
       rw [← h_qr_eq]
-      exact _root_.FieldLean.Core.shared_935_p185e_le_add_right tLeft qr.2
+      exact _root_.FieldLean.Core.uNat_le_add_right tLeft qr.2
     have htL_tap : syncStd_isRowTapSite p0 w0 tLeft :=
       ⟨_root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans htL_le_s hs_le, Or.inl ⟨qr.1, rfl⟩⟩
     have hd_left : syncStd_natDist s tLeft = qr.2 := by
@@ -9827,7 +9827,7 @@ theorem sync_periodic_well_tap_column_and_filler_decap_gapless_row_closure :
       have h1 : Nat.le (8 * q.n8) G := by
         rw [← hq_tot, _root_.FieldLean.Core.uNat_add_assoc (8 * q.n8) (4 * q.n4) (2 * q.n2),
             _root_.FieldLean.Core.uNat_add_assoc (8 * q.n8) (4 * q.n4 + 2 * q.n2) (1 * q.n1)]
-        exact _root_.FieldLean.Core.shared_935_p185e_le_add_right (8 * q.n8) _
+        exact _root_.FieldLean.Core.uNat_le_add_right (8 * q.n8) _
       rw [h_G_eq_p] at h1
       exact _root_.AxiomaticCircuits.shared_826_p187i_nat_le_trans h1 (p189e_nat_add_le_add_left h_rem7 (8 * p.n8))
     have h_qn8_le : Nat.le q.n8 p.n8 := by
@@ -9861,7 +9861,7 @@ theorem sync_periodic_well_tap_column_and_filler_decap_gapless_row_closure :
       have h_4A_le : Nat.le (4 * A) (4 * B + 3) := by
         have h1 : Nat.le (8 * q.n8 + 4 * q.n4) G := by
           rw [← hq_tot, _root_.FieldLean.Core.uNat_add_assoc (8 * q.n8 + 4 * q.n4) (2 * q.n2) (1 * q.n1)]
-          exact _root_.FieldLean.Core.shared_935_p185e_le_add_right (8 * q.n8 + 4 * q.n4) _
+          exact _root_.FieldLean.Core.uNat_le_add_right (8 * q.n8 + 4 * q.n4) _
         have hG2 : G = (8 * p.n8 + 4 * p.n4) + (2 * p.n2 + 1 * p.n1) := by
           rw [← h_tot]
           unfold syncStd_planSiteTotal

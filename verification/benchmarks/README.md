@@ -34,8 +34,8 @@ up automatically (maintaining zero binary artifacts in Git).
    `11` project-agnostic kernel gates) on `Std.Sat.CNF`, `Std.Sat.AIG`, and `Std.Data.HashMap` from
    the stock Lean 4.15.0 toolchain, verifying axiom detection, two genuine upstream Lean 4.15.0
    defects (`Std.Sat.AIG.denote_mkGate_cached` unused hypothesis and `Std.HashMap.getKey_insert`
-   copy-paste duplicate of `Std.HashMap.getElem_insert`), and `0` false positives across the
-   remaining theorem/definition hygiene gates.
+   copy-paste duplicate of `Std.HashMap.getElem_insert`), and `0/8` false positives across the
+   remaining project-agnostic theorem/definition hygiene gates.
 4. **Suite D — Head-to-Head Ring Automation Profiler (`--suite ring_profiler`)**:
    Profiles `FieldLean.Core`'s `Init`-only HOAS DSL macro (`u_ring`) against `FieldLean.Automation`'s
    `MetaM` goal-reifying automation (`u_ring_auto`) and deep Setoid subterm rewriter (`u_ring_rw`)
@@ -51,5 +51,5 @@ Carneiro's Lean-in-Lean typechecker (`digama0/lean4lean` @ `9787817` built on st
 ```bash
 bash verification/scripts/verify_lean4lean.sh            # Core (all 10 modules) + AutomationTests
 bash verification/scripts/verify_lean4lean.sh --bridge   # Also verify UniversalCoreBridge
-bash verification/scripts/verify_lean4lean.sh --all      # Full 113-file FieldLean.All DAG (97,852 raw consts)
+bash verification/scripts/verify_lean4lean.sh --all      # Full 113-file FieldLean.All DAG (97,859 raw consts)
 ```

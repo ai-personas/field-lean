@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "2.0.6"
+version = "2.0.7"
 srcDir = "."
 defaultTargets = [
   "FieldLeanCore",

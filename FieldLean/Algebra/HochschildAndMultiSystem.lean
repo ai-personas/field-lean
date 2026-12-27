@@ -1615,7 +1615,7 @@ theorem shared_329_i_mul_comm (a b : Int) : a * b = b * a := by
 
 theorem shared_578_i_toSub (a : Int) : ∃ m n : Nat, a = Int.subNatNat m n := by
   cases a with
-  | ofNat m => exact ⟨m, 0, (_root_.FieldLean.Core.shared_593_subNatNat_zero_right m).symm⟩
+  | ofNat m => exact ⟨m, 0, (_root_.FieldLean.Core.uInt_subNatNat_zero_right m).symm⟩
   | negSucc n => exact ⟨0, n + 1, rfl⟩
 
 theorem shared_353_cwInt_mul_add (a b c : Int) : a * (b + c) = a * b + a * c := by
@@ -1901,7 +1901,7 @@ theorem shared_880_cwInt_mul_assoc (a b c : Int) : (a * b) * c = a * (b * c) := 
   rcases _root_.AxiomaticCircuits.shared_578_i_toSub b with ⟨b1, b2, rfl⟩
   rcases _root_.AxiomaticCircuits.shared_578_i_toSub c with ⟨c1, c2, rfl⟩
   rw [_root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul, _root_.FieldLean.Core.uInt_subNatNat_mul]
-  apply (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.shared_522_uGrothToInt_congr_aux _dx0 _dx1 _dx2 _dx3 _dx4)
+  apply (fun {_dx0} {_dx1} {_dx2} {_dx3} _dx4 => @_root_.FieldLean.Core.uGrothToInt_congr _dx0 _dx1 _dx2 _dx3 _dx4)
   rw [_root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul, _root_.FieldLean.Core.uNat_add_mul,
       Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_add,
       _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux, _root_.FieldLean.Core.uNat_mul_assoc_aux,

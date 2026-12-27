@@ -74,7 +74,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.6}): Verified SKY130 GDSII Compiler \& RV32I Pipeline}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.7}): Verified SKY130 GDSII Compiler \& RV32I Pipeline}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -96,7 +96,7 @@
 \large End-to-End \texttt{HwGraphIr}-to-\texttt{UInt8} SKY130 Positive-Spacing DRC, Tag-Blind Geometric LVS, Calma GDSII v6.0 Serialization, and a 40-Instruction RV32I 5-Stage Pipeline}
 
 \author{\textbf{Ramesh Ganesan}\\
-\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.6})\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.7})\\
 \footnotesize \url{https://github.com/ai-personas/field-lean} $\cdot$ Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0} Axioms)}
 \date{\footnotesize December 26, 2026}
 
@@ -105,7 +105,7 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-Formal hardware verification traditionally terminates at register-transfer-level (RTL) Verilog emission or abstract instruction-set refinement, leaving back-end physical routing, foundry Design-Rule Checking (DRC), Layout-Versus-Schematic (LVS) extraction, binary mask serialization (Calma GDSII v6.0), and binary-IMEM pipeline livelock freedom outside the trusted proof kernel. We close both gaps inside \textsc{FieldLean} (\texttt{v2.0.6}), presenting a zero-axiom, Mathlib-free silicon layout compiler and RISC-V processor verification stack built strictly in stock \texttt{Init}-only Lean 4.15.0 ($102{,}839$ lines across $8$ core hardware compiler modules and $18$ SoC specification modules; $719$ public and $1{,}181$ private deduplicated theorems, $2{,}671$ definitions/structures, $0$ axioms, $0$ \texttt{simp}, $0$ \texttt{funext}), with the $4$-file SKY130+RV32I core cluster ($16{,}744$ lines, $161$ public and $313$ private theorems, $446$ definitions) independently re-typechecked via Pass-0 \texttt{Lean.Environment.replay} across $39{,}097$ raw transitive constants in $63.9\,\mathrm{s}$ ($0$ replay errors, $0$ axioms).
+Formal hardware verification traditionally terminates at register-transfer-level (RTL) Verilog emission or abstract instruction-set refinement, leaving back-end physical routing, foundry Design-Rule Checking (DRC), Layout-Versus-Schematic (LVS) extraction, binary mask serialization (Calma GDSII v6.0), and binary-IMEM pipeline livelock freedom outside the trusted proof kernel. We close both gaps inside \textsc{FieldLean} (\texttt{v2.0.7}), presenting a zero-axiom, Mathlib-free silicon layout compiler and RISC-V processor verification stack built strictly in stock \texttt{Init}-only Lean 4.15.0 ($102{,}839$ lines across $8$ core hardware compiler modules and $18$ SoC specification modules; $719$ public and $1{,}181$ private deduplicated theorems, $2{,}671$ definitions/structures, $0$ axioms, $0$ \texttt{simp}, $0$ \texttt{funext}), with the $4$-file SKY130+RV32I core cluster ($16{,}744$ lines, $161$ public and $313$ private theorems, $446$ definitions) independently re-typechecked via Pass-0 \texttt{Lean.Environment.replay} across $39{,}097$ raw transitive constants in $63.9\,\mathrm{s}$ ($0$ replay errors, $0$ axioms).
 
 First, we formalize an end-to-end physical back-end pipeline from net-tagged compositional hardware graphs (\lid{HwGraphIr}) through a Hashimoto--Stevens Left-Edge channel router proved clique-density optimal with exact multiset track conservation, lowering multi-pin nets onto a 2-layer back-end-of-line (BEOL) SkyWater SKY130 grid (\texttt{M1}/\texttt{M2} + centered $150\times 150\,\mathrm{nm}$ via-cut) certified for positive-spacing DRC ($\ge 140\,\mathrm{nm}$), 4-sided $55\,\mathrm{nm}$ via enclosure, tag-blind geometric LVS reachability equivalence (stripping all net-ID tags), and byte-exact \texttt{List UInt8} Calma GDSII v6.0 stream round-trips (\texttt{PROPATTR}/\texttt{PROPVALUE}, \texttt{SREF}, IBM excess-64 \texttt{REAL8}, and $D_4$ \texttt{STRANS}). Complementing layout synthesis, we verify Kahn/dogleg vertical constraint resolution, Euclidean single-SKU Cauer impedance synthesis, and an executable Bellman--Ford clock-retiming solver. Second, we verify a layered 40-instruction unprivileged RV32I processor verification stack (37 base control/memory/ALU opcodes plus \texttt{FENCE}, \texttt{ECALL}, and \texttt{EBREAK}) comprising a 5-stage forwarded pipeline with Burch--Dill flushing commutation, raw byte-addressed binary-IMEM decoding, and a sharp linear forward-progress bound ($n \le 3k$) ruling out livelock; a refined 5-stage \texttt{EX/MEM}-memory pipeline with \texttt{EX/MEM}-over-\texttt{MEM/WB} priority forwarding and full-state PC/register/memory drain equality; and a 2-stage trap-checked 40-instruction pipeline enforcing \texttt{IALIGN=32} and load/store alignment trap halting. We evaluate all proofs via Pass-0 independent kernel replay, \texttt{trustLevel := 0} reflection across $15$ hygiene gates, concrete kernel-checked witnesses, independent Python GDSII/Gerber codec oracles, and a candid analysis of physical and microarchitectural scope limits.
 \end{abstract}
@@ -128,7 +128,7 @@ Mechanized hardware verification frameworks such as Kami~\cite{Choi2017}, K\^oik
 \end{enumerate}
 
 \paragraph{Contributions.}
-Within \textsc{FieldLean} (\texttt{v2.0.6})~\cite{FieldLean2026}, we close both verification gaps end-to-end inside stock \texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} (\texttt{-DwarningAsError=true}), independently re-typechecked via Pass-0 \texttt{Lean.Environment.replay} (\texttt{--replay-kernel}) and audited at \texttt{trustLevel := 0} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, \texttt{0 simp}, \texttt{0 funext}). Table~\ref{tab:hw_modules} summarizes the 8 core hardware modules and 18 formal SoC specifications ($102{,}839$ lines, $719$ public and $1{,}181$ private deduplicated theorems, $2{,}671$ definitions), led by our $4$-file SKY130+RV32I core cluster ($16{,}744$ lines, $161$ public and $313$ private theorems, $446$ definitions). Our primary contributions are:
+Within \textsc{FieldLean} (\texttt{v2.0.7})~\cite{FieldLean2026}, we close both verification gaps end-to-end inside stock \texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} (\texttt{-DwarningAsError=true}), independently re-typechecked via Pass-0 \texttt{Lean.Environment.replay} (\texttt{--replay-kernel}) and audited at \texttt{trustLevel := 0} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, \texttt{0 simp}, \texttt{0 funext}). Table~\ref{tab:hw_modules} summarizes the 8 core hardware modules and 18 formal SoC specifications ($102{,}839$ lines, $719$ public and $1{,}181$ private deduplicated theorems, $2{,}671$ definitions), led by our $4$-file SKY130+RV32I core cluster ($16{,}744$ lines, $161$ public and $313$ private theorems, $446$ definitions). Our primary contributions are:
 \begin{enumerate}
   \item \textbf{Optimal Multiset Left-Edge Routing, Single-SKU Synthesis, and Verified Retiming (\S\ref{sec:routing}):} Clique-density optimal Hashimoto--Stevens channel routing with multiset preservation, Kahn/dogleg VCG cycle resolution, Euclidean single-SKU Cauer impedance synthesis, and an executable Bellman--Ford clock-retiming checker.
   \item \textbf{SKY130 Positive-Spacing DRC, Via Enclosure, and Tag-Blind Geometric LVS (\S\ref{sec:drc_lvs}):} End-to-end geometric lowering onto a SkyWater SKY130 BEOL channel grid certified for $140\,\mathrm{nm}$ spacing clearance, $55\,\mathrm{nm}$ 4-sided via enclosure, pin coverage, and tag-blind geometric reachability LVS isomorphism.
@@ -161,7 +161,7 @@ Within \textsc{FieldLean} (\texttt{v2.0.6})~\cite{FieldLean2026}, we close both 
 \textbf{Total Verified Hardware Stack (\texttt{26} files)} & \textbf{Audited via \lid{DiscoveryCli.lean} (Pass-0 replay + 15 Pass-5 + 12 static gates; \texttt{0} axioms)} & \textbf{719} & \textbf{1{,}181} & \textbf{2{,}671} & \textbf{102{,}839} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact module inventory and verified metrics of \textsc{FieldLean}'s hardware compiler and RV32I verification stack (\texttt{v2.0.6}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
+\caption{Exact module inventory and verified metrics of \textsc{FieldLean}'s hardware compiler and RV32I verification stack (\texttt{v2.0.7}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
 \label{tab:hw_modules}
 \end{table*}
 
@@ -568,7 +568,7 @@ Bedrock2~\cite{Erbsen2021} & Coq & Classical/Stdlib & RV32I embedded SoC & Integ
 Sail RISC-V~\cite{Armstrong2019} & Isa/Coq & Classical & Full RV32/64 + priv. & ISA spec only & No & No \\
 ACL2~\cite{Hunt1989,SawadaHunt1998} & ACL2 & First-order & Custom / speculative & Precise exceptions & No (gate-level) & No \\
 \midrule
-\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.6})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{40-inst RV32I + traps} & \textbf{Sharp $n \le 3k$} & \textbf{SKY130 $140/55\,\mathrm{nm}$} & \textbf{Calma v6.0 \textup{\fontseries{b}\ttfamily UInt8}} \\
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.7})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{40-inst RV32I + traps} & \textbf{Sharp $n \le 3k$} & \textbf{SKY130 $140/55\,\mathrm{nm}$} & \textbf{Calma v6.0 \textup{\fontseries{b}\ttfamily UInt8}} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s verified hardware compiler and RV32I pipeline stack against representative formal hardware verification frameworks.}
@@ -606,7 +606,7 @@ We have presented a zero-axiom hardware verification stack in stock \texttt{Init
 \section*{Statements and Declarations}
 
 \paragraph{Data and Artifact Availability.}
-All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.6}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25694879}{10.5281/zenodo.25694879} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:\allowbreak{}27ae424c4207bee6\allowbreak{}61e313d339eabf47\allowbreak{}5411ad8a}. All theorems, Pass-0 kernel replay, and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --specs --strict-audit}.
+All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.7}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25694879}{10.5281/zenodo.25694879} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:\allowbreak{}27ae424c4207bee6\allowbreak{}61e313d339eabf47\allowbreak{}5411ad8a}. All theorems, Pass-0 kernel replay, and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --specs --strict-audit}.
 
 \paragraph{Funding and Competing Interests.}
 This work received no external funding. The author declares no competing financial or non-financial interests.
@@ -657,7 +657,7 @@ W.~C.~Elmore, ``The transient response of damped linear networks with particular
 A.~Erbsen, S.~Gruetter, J.~Choi, C.~Wood, and A.~Chlipala, ``Integration verification across software and hardware for a simple embedded system,'' in \emph{Proc.\ 42nd ACM SIGPLAN Conf.\ Programming Language Design and Implementation (PLDI)}, 2021, pp.~604--619.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.6}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25694879}{10.5281/\allowbreak{}zenodo.25694879}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/\allowbreak{}zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.7}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25694879}{10.5281/\allowbreak{}zenodo.25694879}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/\allowbreak{}zenodo.25278540}, 2026.
 
 \bibitem{HashimotoStevens1971}
 A.~Hashimoto and J.~Stevens, ``Wire routing by optimizing channel assignment within large apertures,'' in \emph{Proc.\ 8th Design Automation Workshop (DAC)}, 1971, pp.~155--169.

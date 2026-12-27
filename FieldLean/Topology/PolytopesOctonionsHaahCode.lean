@@ -6938,7 +6938,7 @@ theorem pohS20_ptmSigns_length (m : Nat) :
   | succ m ih =>
     change (pohS20_ptmSigns CR m ++ pohS20_negList CR (pohS20_ptmSigns CR m)).length =
            2 ^ m * 2
-    rw [_root_.FieldLean.Core.shared_963_hs_list_length_append, pohS20_negList_length, ih]
+    rw [_root_.FieldLean.Core.uList_length_append, pohS20_negList_length, ih]
     exact Eq.symm (Nat.mul_two (2 ^ m))
 
 private theorem pohS20_dotAt_append (xs ys : List R) (f : Nat → R) (z : Nat) :
@@ -17415,10 +17415,10 @@ private theorem pohS40_pack4_lt (b0 b1 b2 b3 : UInt8) :
     have h3 : (q + 1) * 256 ≤ k * 256 := Nat.mul_le_mul_right 256 hq
     exact Nat.lt_of_lt_of_le (Eq.ndrec (motive := fun t => q * 256 + r < t) h1 h2) h3
   have h1 : b0.toNat * 256 + b1.toNat < 256 * 256 :=
-    hstep (_root_.FieldLean.Core.shared_108_u8_lt b1) (_root_.FieldLean.Core.shared_108_u8_lt b0)
+    hstep (_root_.FieldLean.Core.uUInt8_toNat_lt_256 b1) (_root_.FieldLean.Core.uUInt8_toNat_lt_256 b0)
   have h2 : (b0.toNat * 256 + b1.toNat) * 256 + b2.toNat < (256 * 256) * 256 :=
-    hstep (_root_.FieldLean.Core.shared_108_u8_lt b2) h1
-  exact hstep (_root_.FieldLean.Core.shared_108_u8_lt b3) h2
+    hstep (_root_.FieldLean.Core.uUInt8_toNat_lt_256 b2) h1
+  exact hstep (_root_.FieldLean.Core.uUInt8_toNat_lt_256 b3) h2
 
 /-- Big-endian 4-byte decoding of a 32-bit GDSII coordinate (`0` axioms). -/
 def pohS40_decode_u32_be (b0 b1 b2 b3 : UInt8) : UInt32 :=
@@ -17629,7 +17629,7 @@ theorem pohS40_decodeGdsiiXyRecord_rejects_bad_len
               Nat.beq tag.toNat 16 && Nat.beq dt.toNat 3) = true then
             some (pohS40_decodeGdsiiXyCoords payload)
           else none) = none
-  rw [(fun _dx0 _dx1 _dx2 => @_root_.FieldLean.Core.shared_289_beq_false _dx0 _dx1 _dx2) _ _ hBad]
+  rw [(fun _dx0 _dx1 _dx2 => @_root_.FieldLean.Core.uNat_beq_false_of_ne _dx0 _dx1 _dx2) _ _ hBad]
   rfl
 
 /-- **Theorem 6 (`pohS40_8tier_gdsii_koz_budget`)**:
@@ -17840,7 +17840,7 @@ private theorem ib_h2_pair (x1 x2 y1 y2 : Int) :
     (x1 + x2) * (y1 + y2) + (x1 + (-x2)) * (y1 + (-y2)) = 2 * (x1 * y1 + x2 * y2) := by
   rw [_root_.FieldLean.Core.uInt_add_mul x1 x2 (y1 + y2), _root_.AxiomaticCircuits.shared_353_cwInt_mul_add x1 y1 y2, _root_.AxiomaticCircuits.shared_353_cwInt_mul_add x2 y1 y2,
       _root_.FieldLean.Core.uInt_add_mul x1 (-x2) (y1 + (-y2)), _root_.AxiomaticCircuits.shared_353_cwInt_mul_add x1 y1 (-y2), _root_.AxiomaticCircuits.shared_353_cwInt_mul_add (-x2) y1 (-y2),
-      _root_.AxiomaticCircuits.shared_590_fl_int_mul_neg x1 y2, _root_.FieldLean.Core.uInt_neg_mul x2 y1, _root_.FieldLean.Core.shared_839_za_int_neg_mul_neg x2 y2,
+      _root_.AxiomaticCircuits.shared_590_fl_int_mul_neg x1 y2, _root_.FieldLean.Core.uInt_neg_mul x2 y1, _root_.FieldLean.Core.uInt_neg_mul_neg x2 y2,
       _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (x1 * y1 + x1 * y2) (x2 * y1 + x2 * y2)
                         (x1 * y1 + -(x1 * y2)) (-(x2 * y1) + x2 * y2),
       _root_.AxiomaticCircuits.W1A7.shared_895_zi_add_swap_inner (x1 * y1) (x1 * y2) (x1 * y1) (-(x1 * y2)),
@@ -19087,7 +19087,7 @@ private theorem t7m192_subMod_eq_zero_iff (L : Nat) (hL : 0 < L) (q p : Fin L) :
           _ = (q.val - p.val) + L := by rw [_root_.FieldLean.Core.uNat_add_sub_cancel_le (Nat.le_of_lt hp)]
           _ = L + (q.val - p.val) := Nat.add_comm _ _
       rw [hsplit, t7m192_add_mod_left, Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (t7m192_sub_le _ _) hq)] at h
-      exact Fin.ext (Nat.le_antisymm (_root_.FieldLean.Core.shared_921_cr_nat_le_of_sub_eq_zero h) hge)
+      exact Fin.ext (Nat.le_antisymm (_root_.FieldLean.Core.uNat_le_of_sub_eq_zero h) hge)
   · intro heq; subst heq; exact t7m192_subMod_self L hL q
 
 private theorem t7m192_subMod_add_rev_mod (L : Nat) (hL : 0 < L) (q p : Fin L) :
@@ -19177,7 +19177,7 @@ private theorem t7m192_subMod_add_right (L : Nat) (hL : 0 < L) (q p t : Fin L) :
   | inl hpt =>
     rw [Nat.mod_eq_of_lt hpt]
     have h1 : q.val + t.val + (L - (p.val + t.val)) = q.val + (L - p.val) := by
-      have hsub : L - (p.val + t.val) = (L - p.val) - t.val := _root_.FieldLean.Core.shared_808_nat_sub_sub L p.val t.val
+      have hsub : L - (p.val + t.val) = (L - p.val) - t.val := _root_.FieldLean.Core.uNat_sub_sub L p.val t.val
       have htle : t.val ≤ L - p.val := by
         rw [Nat.add_comm] at hpt
         exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le (Nat.le_of_lt hpt)
@@ -19286,14 +19286,14 @@ theorem haah_torus_no_weight1_or_adjacent_weight2_undetectable_error
         poh_haahSynA L hLpos q1 q2 e1 = false ∧ poh_haahSynB L hLpos q1 q2 e1 = false := by
       rcases hadj with ⟨hx1, _, _⟩ | ⟨_, hy1, _⟩ | ⟨_, _, hz1⟩ | ⟨hx1, _, _⟩
       · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.x q1.x hx1
-        have hf0 := _root_.FieldLean.Core.shared_289_beq_false hn0
-        have hf1 := _root_.FieldLean.Core.shared_289_beq_false hn1
+        have hf0 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn0
+        have hf1 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn1
         constructor
         · unfold poh_haahSynA; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
         · unfold poh_haahSynB; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
       · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.y q1.y hy1
-        have hf0 := _root_.FieldLean.Core.shared_289_beq_false hn0
-        have hf1 := _root_.FieldLean.Core.shared_289_beq_false hn1
+        have hf0 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn0
+        have hf1 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn1
         constructor
         · unfold poh_haahSynA; dsimp only; rw [hf0, hf1]
           cases e1.a <;> cases e1.b <;>
@@ -19304,8 +19304,8 @@ theorem haah_torus_no_weight1_or_adjacent_weight2_undetectable_error
           cases Nat.beq (poh_subMod L hLpos q1.x q2.x).val 0 <;>
           cases Nat.beq (poh_subMod L hLpos q1.x q2.x).val 1 <;> rfl
       · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.z q1.z hz1
-        have hf0 := _root_.FieldLean.Core.shared_289_beq_false hn0
-        have hf1 := _root_.FieldLean.Core.shared_289_beq_false hn1
+        have hf0 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn0
+        have hf1 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn1
         constructor
         · unfold poh_haahSynA; dsimp only; rw [hf0, hf1]
           cases e1.a <;> cases e1.b <;>
@@ -19320,8 +19320,8 @@ theorem haah_torus_no_weight1_or_adjacent_weight2_undetectable_error
           cases Nat.beq (poh_subMod L hLpos q1.y q2.y).val 0 <;>
           cases Nat.beq (poh_subMod L hLpos q1.y q2.y).val 1 <;> rfl
       · obtain ⟨hn0, hn1⟩ := t7m192_subMod_one_rev_ne_01 L hL q2.x q1.x hx1
-        have hf0 := _root_.FieldLean.Core.shared_289_beq_false hn0
-        have hf1 := _root_.FieldLean.Core.shared_289_beq_false hn1
+        have hf0 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn0
+        have hf1 := _root_.FieldLean.Core.uNat_beq_false_of_ne hn1
         constructor
         · unfold poh_haahSynA; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
         · unfold poh_haahSynB; dsimp only; rw [hf0, hf1]; cases e1.a <;> cases e1.b <;> rfl
