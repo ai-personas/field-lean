@@ -86,13 +86,20 @@ def sync_latex_file(txt: str, vtag: str, zenodo_doi: str | None) -> str:
         #    Preserve `v1.76.0` and `v1.84.0`, update only `v2.x.y` -> vtag
         line = re.sub(r"\bv2\.\d+\.\d+\b", vtag, line)
 
-        # 4. Update canonical archival footer Zenodo DOI if provided
-        if zenodo_doi and "Canonical FieldLean" in line and "archived DOI:" in line:
-            line = re.sub(
-                r"\(archived DOI:\s*\\texttt\{10\.5281/zenodo\.\d+\}\)",
-                rf"(archived DOI: \\texttt{{{zenodo_doi}}})",
-                line,
-            )
+        # 4. Update canonical archival footer & bibliography Release/Version Zenodo DOI if provided
+        if zenodo_doi:
+            if "Canonical FieldLean" in line and "archived DOI:" in line:
+                line = re.sub(
+                    r"\(archived DOI:\s*\\texttt\{10\.5281/zenodo\.\d+\}\)",
+                    rf"(archived DOI: \\texttt{{{zenodo_doi}}})",
+                    line,
+                )
+            if "Release DOI:" in line or "Version DOI:" in line:
+                line = re.sub(
+                    r"((?:Release|Version) DOI:\s*\\href\{https://doi\.org/)10\.5281/zenodo\.\d+(\}\{)10\.5281/zenodo\.\d+(\})",
+                    rf"\g<1>{zenodo_doi}\g<2>{zenodo_doi}\g<3>",
+                    line,
+                )
         out_lines.append(line)
     return "".join(out_lines)
 
