@@ -1,5 +1,5 @@
 """
-FieldLean Module 186 (`v2.0.4`) — 50-Theorem Multi-Field Python Algebraic & MNA Circuit Oracle
+FieldLean Module 186 (`v2.0.5`) — 50-Theorem Multi-Field Python Algebraic & MNA Circuit Oracle
 `simulator/checks/check_cots_catalog_oneshot_synthesis.py` (`Theorems T186.1–T186.50`)
 
 Zero-flakiness 50-theorem pytest verification suite auditing all 10 sections (`Parts A–J`,

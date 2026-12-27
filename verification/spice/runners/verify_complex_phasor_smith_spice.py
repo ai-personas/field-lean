@@ -878,7 +878,7 @@ def main() -> None:
         tier_counts[tn] = tier_counts.get(tn, 0) + 1
 
     payload = {
-        "release": "v2.0.4",
+        "release": "v2.0.5",
         "simulator": "** ngspice-39 : Circuit level simulation program (+ scipy.linalg.solve exact complex MNA)",
         "total_packs": 1,
         "total_netlists": 4,

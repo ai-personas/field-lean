@@ -485,7 +485,7 @@
     <header class="glass-card header-bar">
       <div>
         <div class="pill-row">
-          <span class="pill pill-emerald">FieldLean Module 188 &bull; v2.0.4</span>
+          <span class="pill pill-emerald">FieldLean Module 188 &bull; v2.0.5</span>
           <span class="pill pill-sky">50/50 Zero-Axiom Theorems (20,090L Module &bull; 22,548L Monograph)</span>
           <span class="pill pill-violet">Traced SMC IR &bull; Gerber X2 &bull; Sky130A Binary GDSII v6.0</span>
           <span class="pill pill-amber">5,417 Axiom Audits &bull; 81 SPICE Packs (408/408 PASS)</span>
@@ -947,7 +947,7 @@
     </div>
 
     <footer class="glass-card footer-bar">
-      FieldLean <code>v2.0.4</code> &bull; Module 188 Universal Monoidal Hardware IR, Gerber X2 &amp; Open-PDK <code>Sky130A</code> Binary <code>GDSII</code> Foundry Studio &bull; 100% Zero-CDN Offline Client-Side Synthesis
+      FieldLean <code>v2.0.5</code> &bull; Module 188 Universal Monoidal Hardware IR, Gerber X2 &amp; Open-PDK <code>Sky130A</code> Binary <code>GDSII</code> Foundry Studio &bull; 100% Zero-CDN Offline Client-Side Synthesis
     </footer>
   </div>
 
@@ -985,7 +985,7 @@
         biomed_soc: {
           name: 'arch_biomed_ecg_ai_sar_soc.lean',
           code:
-`-- FieldLean v2.0.4 • Open Compositional Traced Monoidal Hardware IR
+`-- FieldLean v2.0.5 • Open Compositional Traced Monoidal Hardware IR
 -- Architecture 1: Biomedical ECG + 60Hz Notch + 16x16 Analog AI + 10b SAR + Harvesting SoC
 namespace AxiomaticCircuits.M188UniversalIR
 
@@ -1007,7 +1007,7 @@ end AxiomaticCircuits.M188UniversalIR`
         bldc_foc: {
           name: 'arch_48v_foc_bldc_motor_drive_asic.lean',
           code:
-`-- FieldLean v2.0.4 • Open Compositional Traced Monoidal Hardware IR
+`-- FieldLean v2.0.5 • Open Compositional Traced Monoidal Hardware IR
 -- Architecture 2: 48V 3-Phase FOC BLDC Motor Drive + Kelvin Sense + PWM Deadtime ASIC
 namespace AxiomaticCircuits.M188UniversalIR
 
@@ -1028,7 +1028,7 @@ end AxiomaticCircuits.M188UniversalIR`
         sdr_iq: {
           name: 'arch_quadrature_iq_sdr_deltasigma_trx.lean',
           code:
-`-- FieldLean v2.0.4 • Open Compositional Traced Monoidal Hardware IR
+`-- FieldLean v2.0.5 • Open Compositional Traced Monoidal Hardware IR
 -- Architecture 3: Quadrature I/Q Software-Defined Radio + 4th-Order Baseband + Delta-Sigma
 namespace AxiomaticCircuits.M188UniversalIR
 
@@ -1049,7 +1049,7 @@ end AxiomaticCircuits.M188UniversalIR`
         solar_dab: {
           name: 'arch_solar_mppt_dab_neural_microgrid.lean',
           code:
-`-- FieldLean v2.0.4 • Open Compositional Traced Monoidal Hardware IR
+`-- FieldLean v2.0.5 • Open Compositional Traced Monoidal Hardware IR
 -- Architecture 4: Solar MPPT + d=1/4 Dual-Active-Bridge + Neural Load Predictor Microgrid
 namespace AxiomaticCircuits.M188UniversalIR
 
@@ -1952,7 +1952,7 @@ end AxiomaticCircuits.M188UniversalIR`
         const pl = c.pcbLayout;
         if (kind === 'f_cu') {
           const lines = [
-            'G04 FieldLean v2.0.4 Module 188 Top Copper + Left-Edge Horizontal Trunks (F_Cu.gbr)*',
+            'G04 FieldLean v2.0.5 Module 188 Top Copper + Left-Edge Horizontal Trunks (F_Cu.gbr)*',
             '%FSLAX46Y46*%', '%MOMM*%', '%TF.FileFunction,Copper,L1,Top*%', '%LPD*%',
             '%ADD10C,0.250000*%', '%ADD11R,1.600000X1.200000*%', 'G01*', 'D10*'
           ];
@@ -1970,7 +1970,7 @@ end AxiomaticCircuits.M188UniversalIR`
         }
         if (kind === 'b_cu') {
           const lines = [
-            'G04 FieldLean v2.0.4 Module 188 Bottom Copper Vertical Channel Branches (B_Cu.gbr)*',
+            'G04 FieldLean v2.0.5 Module 188 Bottom Copper Vertical Channel Branches (B_Cu.gbr)*',
             '%FSLAX46Y46*%', '%MOMM*%', '%TF.FileFunction,Copper,L4,Bot*%', '%LPD*%',
             '%ADD10C,0.250000*%', 'G01*', 'D10*'
           ];
@@ -1986,7 +1986,7 @@ end AxiomaticCircuits.M188UniversalIR`
         if (kind === 'edge_cuts') {
           const x0 = gbrInt(0), y0 = gbrInt(0), xW = gbrInt(c.pcbW), yH = gbrInt(c.pcbH);
           const txt = [
-            'G04 FieldLean v2.0.4 Watertight Integer-Grid Outline (Edge_Cuts.gbr)*',
+            'G04 FieldLean v2.0.5 Watertight Integer-Grid Outline (Edge_Cuts.gbr)*',
             '%FSLAX46Y46*%', '%MOMM*%', '%LPD*%', '%ADD10C,0.150000*%', 'G01*', 'D10*',
             'X' + x0 + 'Y' + y0 + 'D02*', 'X' + xW + 'Y' + y0 + 'D01*',
             'X' + xW + 'Y' + yH + 'D01*', 'X' + x0 + 'Y' + yH + 'D01*',
@@ -1995,7 +1995,7 @@ end AxiomaticCircuits.M188UniversalIR`
           return { name: 'Edge_Cuts.gbr', mime: 'application/x-gerber', data: txt };
         }
         if (kind === 'drill') {
-          const lines = ['M48', '; FieldLean v2.0.4 Excellon Channel-Via Drill', 'METRIC,TZ', 'T01C0.300', '%', 'G90', 'T01'];
+          const lines = ['M48', '; FieldLean v2.0.5 Excellon Channel-Via Drill', 'METRIC,TZ', 'T01C0.300', '%', 'G90', 'T01'];
           pl.vias.forEach(v => lines.push('X' + v.x.toFixed(3) + 'Y' + v.y.toFixed(3)));
           lines.push('T00', 'M30');
           return { name: 'drill.drl', mime: 'text/plain', data: lines.join('\n') };
@@ -2014,7 +2014,7 @@ end AxiomaticCircuits.M188UniversalIR`
           const fHz = Math.max(10, c.budgets.fCenterKhz * 1000);
           const cVal = (1 / (2 * Math.PI * fHz * 1000)).toExponential(4);
           const txt = [
-            '* FieldLean v2.0.4 Post-Layout Copper-Extracted PCB Netlist (100% PHYSICAL_COTS)',
+            '* FieldLean v2.0.5 Post-Layout Copper-Extracted PCB Netlist (100% PHYSICAL_COTS)',
             '* Active Graph Primitives: ' + c.leaves.length + ' | Channel Tracks: ' + pl.tracksUsed,
             'VIN n_in 0 DC 0.0 AC 1.0',
             'RS_ZOBEL n_in n_tr1 49.98',
@@ -2083,7 +2083,7 @@ end AxiomaticCircuits.M188UniversalIR`
           const cTarget = Math.max(100e-15, 1 / (2 * Math.PI * fHz * rTarget));
           const cMim = Math.max(20e-15, cTarget - cPex).toExponential(4);
           const txt = [
-            '* FieldLean v2.0.4 Sky130A Post-PEX Extracted Silicon Netlist (T188.33, 37, 42, 47)',
+            '* FieldLean v2.0.5 Sky130A Post-PEX Extracted Silicon Netlist (T188.33, 37, 42, 47)',
             '* PDK: ' + c.pdk.name + ' | Die: ' + c.dieSideUm + 'x' + c.dieSideUm + ' um | LVS: CLEAN',
             '.model NMOS_1V8 NMOS(LEVEL=1 VTO=0.48 KP=240u LAMBDA=0.04)',
             '.model PMOS_1V8 PMOS(LEVEL=1 VTO=-0.50 KP=95u LAMBDA=0.05)',
@@ -2111,7 +2111,7 @@ end AxiomaticCircuits.M188UniversalIR`
         }
         if (kind === 'signoff_json') {
           const obj = {
-            generator: 'FieldLean v2.0.4 Module 188 Universal Monoidal Dual-Foundry Compiler',
+            generator: 'FieldLean v2.0.5 Module 188 Universal Monoidal Dual-Foundry Compiler',
             zero_axiom_theorems_verified: 50,
             pdk_target: c.pdk.name,
             compile_time_envelope_status: c.violations.length === 0 ? 'REALIZABLE_PASS' : 'INFEASIBLE_CERTIFICATE',
